@@ -41,7 +41,8 @@ struct QuizView: View {
     }
 
     private func start() {
-        let source = finds.compactMap { find -> (name: String, quiz: [QuizQuestion])? in
+        // Nur Funde, die nicht bloß vermutet sind: Eine Vermutung wird nie als richtige Quiz-Antwort abgefragt (Nr. 37).
+        let source = finds.filter(\.isQuizzable).compactMap { find -> (name: String, quiz: [QuizQuestion])? in
             (find.name, find.analysis?.quiz ?? [])
         }
         let seed = UInt64(bitPattern: Int64(DailyAllowance.dayStamp().hashValue)) &+ UInt64(round)

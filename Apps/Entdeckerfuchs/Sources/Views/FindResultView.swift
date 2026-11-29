@@ -281,13 +281,7 @@ struct FindResultView: View {
 
     private func save() {
         var final = analysis
-        if !correctedName.isEmpty {
-            final.name = correctedName
-            final.displayName = correctedName
-        } else if lookAnswer == false, !analysis.alternative.isEmpty {
-            final.displayName = analysis.alternative
-            final.name = Self.stripArticle(analysis.alternative)
-        }
+        final = Self.finalized(final, correctedName: correctedName, lookAnswer: lookAnswer)
         // Gleiches Ding = gleicher Album-Eintrag: vorhandenen Fund mit gleichem Namen auffrischen.
         let name = final.name
         let existing = (try? context.fetch(FetchDescriptor<Find>(predicate: #Predicate { $0.name == name }))) ?? []
@@ -296,6 +290,7 @@ struct FindResultView: View {
         if let first = existing.first {
             find = first
             find.date = .now
+            find.merge(certainty: final.certainty)
             if photo != nil { find.photo = photo }
         } else {
             find = Find(analysis: final, photo: photo)
@@ -309,6 +304,23 @@ struct FindResultView: View {
         Haptics.success()
         withAnimation { saved = true }
         Achievements.evaluate(context: context, badges: badges)
+    }
+
+    /// Was gespeichert wird (Nr. 37): Ein von Eltern oder Kind eingetragener Name gilt als bestätigt („sicher“).
+    /// „Nein“ beim Nachschauen nimmt die zweite Vermutung der KI, und die bleibt eine Vermutung.
+    static func finalized(_ analysis: FindAnalysis, correctedName: String, lookAnswer: Bool?) -> FindAnalysis {
+        var final = analysis
+        let corrected = correctedName.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !corrected.isEmpty {
+            final.name = corrected
+            final.displayName = corrected
+            final.confidence = Certainty.sure.rawValue
+        } else if lookAnswer == false, !analysis.alternative.isEmpty {
+            final.displayName = analysis.alternative
+            final.name = stripArticle(analysis.alternative)
+            final.confidence = Certainty.guess.rawValue
+        }
+        return final
     }
 
     /// "ein Marienkäfer" → "Marienkäfer" (für den Album-Namen der zweiten Vermutung).

@@ -32,8 +32,9 @@ struct AlbumView: View {
                             HStack(spacing: 14) {
                                 FindThumb(find: find, size: 52)
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text(find.name).font(theme.font(.headline, weight: .semibold))
-                                    Text(find.category.title).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                                    Text(find.listName).font(theme.font(.headline, weight: .semibold))
+                                    Text([find.category.title, find.certaintyNote].compactMap { $0 }.joined(separator: " · "))
+                                        .font(theme.font(.footnote)).foregroundStyle(.secondary)
                                 }
                                 Spacer()
                                 Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
@@ -127,7 +128,7 @@ struct AlbumPageView: View {
                         } label: {
                             VStack(spacing: 6) {
                                 FindThumb(find: find, size: 84)
-                                Text(find.name).font(theme.font(.subheadline, weight: .semibold)).lineLimit(2).multilineTextAlignment(.center)
+                                Text(find.listName).font(theme.font(.subheadline, weight: .semibold)).lineLimit(2).multilineTextAlignment(.center)
                             }
                         }
                         .buttonStyle(.plain)
@@ -153,7 +154,11 @@ struct FindDetailView: View {
                 HStack(spacing: 14) {
                     FindThumb(find: find, size: 96)
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(find.name).font(theme.heading(.title))
+                        Text(find.listName).font(theme.heading(.title))
+                        if let note = find.certaintyNote {
+                            Label(note, systemImage: find.certainty.symbol)
+                                .font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.secondary)
+                        }
                         Text(find.date.formatted(date: .abbreviated, time: .omitted))
                             .font(theme.font(.footnote)).foregroundStyle(.secondary)
                     }
@@ -170,7 +175,7 @@ struct FindDetailView: View {
                     FoxBubble {
                         VStack(alignment: .leading, spacing: 8) {
                             ForEach(Array(analysis.explanation.enumerated()), id: \.offset) { _, s in Text(s).font(theme.font(.body)) }
-                            Button { reader.toggle([find.name] + analysis.explanation) } label: {
+                            Button { reader.toggle([find.listName, find.certaintyNote ?? ""] + analysis.explanation) } label: {
                                 Label(reader.isSpeaking ? T("read.stop") : T("read.start"), systemImage: "speaker.wave.2.circle.fill")
                                     .font(theme.font(.headline, weight: .bold))
                             }

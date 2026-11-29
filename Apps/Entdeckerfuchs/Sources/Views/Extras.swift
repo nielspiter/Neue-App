@@ -126,6 +126,16 @@ struct BookEntry: Sendable {
     let photo: Data?
 }
 
+extension BookEntry {
+    /// Liest denselben Zustand wie Album und Verlauf: Vermutungen tragen ihr Fragezeichen auch im PDF (Nr. 37).
+    init(find: Find) {
+        let a = find.analysis
+        self.init(name: find.listName, date: find.date,
+                  category: [find.category.title, find.certaintyNote].compactMap { $0 }.joined(separator: " · "),
+                  explanation: a?.explanation ?? [], funFact: a?.funFact ?? "", photo: find.photo)
+    }
+}
+
 struct ExplorerBook: Transferable {
     let title: String
     let entries: [BookEntry]

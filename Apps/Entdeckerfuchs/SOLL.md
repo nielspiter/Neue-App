@@ -109,6 +109,12 @@ Familien-Baustein (Sammlung, Verlauf, Tagebuch) im Kern ist, keine großen Umbau
 Erlaubt bis dahin: Soll, Vorlagen-Blatt, Rezept-Qualität, Fehler. Zweite Vorlagen-Liste:
 `docs/branche/funktionen/Entdeckerfuchs.md` (Seek, BioSnap, Naturblick).
 
+**Nr. 37 (offener Zustand bleibt offen), Runde 6:** Eine Vermutung trägt in Album, Startseite, Verlauf, Fund-Seite und
+Entdecker-Buch (PDF) ein Fragezeichen und den Hinweis „Vermutung“ bzw. „ziemlich sicher“; das Quiz fragt Vermutungen nie
+als Wissen ab. Ein von Eltern oder Kind eingetragener Name gilt als bestätigt; „Nein“ beim Nachschauen ergibt die zweite
+Vermutung und bleibt Vermutung; eine zweite Sichtung hebt die Sicherheit nur an. Fester Testfall:
+`testGuessStaysGuessInEveryView`. Alle Zählungen (Wochenbericht, Rang, Abzeichen) zählen alle gespeicherten Funde.
+
 **Weggelassene Nachteile:** Kauf-Knöpfe und Punkte für Kinder (Spark, VATTS, BioSnap), 5-Nachrichten-Grenze mitten im
 Gespräch (ChatKids; wir: 3 ganze Entdeckungen am Tag, Album, Quiz und Nachfragen immer frei), fehlender Gefahren-Hinweis
 (Seek; wir: feste Schutzsätze), freies Gespräch mit KI-Figuren und Mikrofon (nicht prüfbar), Wochenabo, Testphase ohne

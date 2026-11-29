@@ -296,3 +296,5 @@
 "parents.reminder" = "Remind us on Saturdays to go exploring";
 "parents.share.footer" = "The book is made on this iPhone, with all finds and, if kept, the photos. You decide who gets it.";
 "features.title" = "How to spot it";
+"certainty.short.fairly_sure" = "fairly sure";
+"certainty.short.guess" = "a guess";

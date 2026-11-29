@@ -109,11 +109,7 @@ struct ParentsView: View {
     }
 
     private var book: ExplorerBook {
-        ExplorerBook(title: T("book.title"), entries: finds.reversed().map { find in
-            let a = find.analysis
-            return BookEntry(name: find.name, date: find.date, category: find.category.title,
-                             explanation: a?.explanation ?? [], funFact: a?.funFact ?? "", photo: find.photo)
-        })
+        ExplorerBook(title: T("book.title"), entries: finds.reversed().map(BookEntry.init(find:)))
     }
 
     private var childSection: some View {

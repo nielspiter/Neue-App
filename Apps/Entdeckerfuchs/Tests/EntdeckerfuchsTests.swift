@@ -348,4 +348,49 @@ final class EntdeckerfuchsTests: XCTestCase {
         let url = try ExplorerBook(title: "Test", entries: entries).write()
         XCTAssertEqual(url.pathExtension, "pdf")
     }
+
+    // MARK: Messlatte Nr. 37: Eine Vermutung bleibt überall eine Vermutung (fester Testfall)
+
+    @MainActor
+    func testGuessStaysGuessInEveryView() throws {
+        var guess = try demo().cleaned
+        guess.confidence = Certainty.guess.rawValue
+        guess.name = "Käfer"
+        let find = Find(analysis: guess, photo: nil)
+        container?.mainContext.insert(find)
+        // Album, Startseite, Verlauf, Detail
+        XCTAssertEqual(find.listName, "Käfer?")
+        XCTAssertNotNil(find.certaintyNote)
+        // PDF (dieselbe Funktion wie im Elternbereich)
+        let entry = BookEntry(find: find)
+        XCTAssertEqual(entry.name, "Käfer?")
+        XCTAssertTrue(entry.category.contains(find.certaintyNote!))
+        // Quiz fragt eine Vermutung nie als Wissen ab
+        XCTAssertFalse(find.isQuizzable)
+        // Statistik zählt dieselbe Grundmenge (alle gespeicherten Funde)
+        XCTAssertEqual(WeekReport.make(finds: [find], now: Date().addingTimeInterval(60)).finds, 1)
+
+        // Bestätigt durch Eltern/Kind (eigener Name): sicher, überall ohne Fragezeichen
+        let confirmed = FindResultView.finalized(guess, correctedName: " Marienkäfer ", lookAnswer: nil)
+        XCTAssertEqual(confirmed.certainty, .sure)
+        let sure = Find(analysis: confirmed, photo: nil)
+        container?.mainContext.insert(sure)
+        XCTAssertEqual(sure.listName, "Marienkäfer")
+        XCTAssertNil(sure.certaintyNote)
+        XCTAssertTrue(sure.isQuizzable)
+        XCTAssertFalse(BookEntry(find: sure).name.hasSuffix("?"))
+
+        // Abgelehnt beim Nachschauen: zweite Vermutung bleibt Vermutung
+        var fairly = try demo().cleaned
+        fairly.confidence = Certainty.fairlySure.rawValue
+        let rejected = FindResultView.finalized(fairly, correctedName: "", lookAnswer: false)
+        XCTAssertEqual(rejected.certainty, .guess)
+        XCTAssertEqual(rejected.name, "Feuerwanzen-Käfer")
+
+        // Zweite Sichtung: Sicherheit steigt, fällt aber nie
+        find.merge(certainty: .sure)
+        XCTAssertEqual(find.certainty, .sure)
+        find.merge(certainty: .guess)
+        XCTAssertEqual(find.certainty, .sure)
+    }
 }

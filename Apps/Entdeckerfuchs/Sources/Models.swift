@@ -341,6 +341,21 @@ final class Find {
     }
     var category: FindCategory { FindCategory(rawValue: categoryRaw) ?? .home }
     var traits: Set<String> { Set(traitsRaw.split(separator: ",").map(String.init)) }
+
+    // Messlatte Nr. 37: Eine Vermutung bleibt in jeder Ansicht eine Vermutung (Album, Verlauf, Detail, Quiz, PDF).
+    var certainty: Certainty { Certainty(rawValue: confidenceRaw) ?? .guess }
+    /// Name für Listen und Kacheln: bei einer Vermutung mit Fragezeichen.
+    var listName: String { certainty == .guess ? "\(name)?" : name }
+    /// Kurzer Hinweis für Detail, Verlauf und PDF; `nil`, wenn sicher.
+    var certaintyNote: String? { certainty == .sure ? nil : T("certainty.short.\(certainty.rawValue)") }
+    /// Darf als Wissen abgefragt werden (Bilderrätsel im Quiz)? Nur, was nicht bloß vermutet ist.
+    var isQuizzable: Bool { certainty != .guess }
+
+    /// Gleicher Name ein zweites Mal entdeckt: Sicherheit steigt auf die bessere der beiden, fällt nie.
+    func merge(certainty new: Certainty) {
+        let order: [Certainty] = [.guess, .fairlySure, .sure]
+        if (order.firstIndex(of: new) ?? 0) > (order.firstIndex(of: certainty) ?? 0) { confidenceRaw = new.rawValue }
+    }
 }
 
 // MARK: - Entdecker-Aufgaben (auf dem Gerät, ohne KI geprüft)

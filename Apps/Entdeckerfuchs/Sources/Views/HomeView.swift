@@ -110,7 +110,7 @@ struct HomeView: View {
                     ForEach(finds.prefix(8)) { find in
                         VStack(spacing: 6) {
                             FindThumb(find: find, size: 76)
-                            Text(find.name)
+                            Text(find.listName)
                                 .font(theme.font(.caption, weight: .semibold))
                                 .lineLimit(2)
                                 .multilineTextAlignment(.center)
