@@ -210,7 +210,7 @@ enum ShelfExport {
     }
 }
 
-/// Einkaufsliste aus gemerkten Produkten: abhaken im Laden, teilen mit der Familie.
+/// Einkaufsliste aus gemerkten Produkten: abhaken im Laden, teilen mit der Familie. Zustand je Produkt wie im Regal (Nr. 37).
 struct ShoppingListView: View {
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
