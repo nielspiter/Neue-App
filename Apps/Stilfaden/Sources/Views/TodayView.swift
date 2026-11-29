@@ -382,7 +382,7 @@ struct LookTile: View {
             ZStack(alignment: .bottomLeading) {
                 Group {
                     if let data = look.photo, let image = UIImage(data: data) {
-                        Image(uiImage: image).resizable().scaledToFill()
+                        Color.clear.overlay { Image(uiImage: image).resizable().scaledToFill() }.clipped()
                     } else {
                         ZStack {
                             LinearGradient(colors: [theme.accent.opacity(0.85), theme.accentSecondary.opacity(0.7)], startPoint: .topLeading, endPoint: .bottomTrailing)
