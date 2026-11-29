@@ -15,8 +15,11 @@
    "carbs_g": 0,
    "fat_g": 0
   },
-  "confidence": "high",
-  "gain_tip": "Füge eine Portion Joghurt mit Nüssen hinzu, um mehr Kalorien und Protein zu bekommen.",
-  "note": "Auf dem Bild ist kein Essen oder Getränk zu sehen."
+  "confidence": "low",
+  "confidence_reason": "Es ist kein Essen zu sehen, nur ein leerer Teller.",
+  "mixed_dish": false,
+  "hidden_fat": "unlikely",
+  "gain_tip": "",
+  "note": ""
  }
 }

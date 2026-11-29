@@ -25,6 +25,9 @@ Look at the photo and estimate what is on the plate, the portion size in grams a
 Rules:
 - Be realistic. Use typical restaurant/home portions when unsure and use visible cues (plate size, cutlery, packaging) to judge size.
 - If the photo shows no food or drink, set is_food to false, use empty items and zero totals.
+- An empty or nearly empty plate, bowl or packaging (only crumbs, sauce traces or scraps, together clearly under about 50 kcal), a menu, a recipe page or a picture of food on a screen is NOT a meal to log: is_food false.
+- When is_food is false: meal_name says briefly what is shown, gain_tip is an empty string, confidence is "low".
+- Consistency: the same photo must give the same numbers. Estimate grams from fixed anchors (dinner plate about 26 cm, bowl about 15 cm, fork about 19 cm, slice of bread about 40 g, egg about 55 g), round each item to 10 g and use standard nutrition values (USDA / BLS) for the named food, not a guess of your own.
 - total must equal the sum of the items.
 - confidence: "high" only if items and portions are clearly visible; "low" if guessing a lot. Mixed dishes (stew, casserole, curry, pasta with sauce, burrito, salad with dressing) are never "high".
 - confidence_reason: one short sentence on why you chose this confidence (what is clearly visible, what is hidden).

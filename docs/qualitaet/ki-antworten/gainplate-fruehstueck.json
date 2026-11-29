@@ -7,33 +7,36 @@
  },
  "antwort": {
   "is_food": true,
-  "meal_name": "Eier auf Toast",
+  "meal_name": "Toast mit Spiegeleiern",
   "items": [
    {
     "name": "Toastbrot",
-    "grams": 125,
-    "kcal": 330,
-    "protein_g": 11,
-    "carbs_g": 61,
-    "fat_g": 4
+    "grams": 120,
+    "kcal": 320,
+    "protein_g": 10.8,
+    "carbs_g": 58.8,
+    "fat_g": 3.8
    },
    {
     "name": "Spiegeleier",
-    "grams": 100,
-    "kcal": 143,
-    "protein_g": 13,
+    "grams": 110,
+    "kcal": 190,
+    "protein_g": 13.2,
     "carbs_g": 1,
-    "fat_g": 10
+    "fat_g": 14
    }
   ],
   "total": {
-   "kcal": 473,
+   "kcal": 510,
    "protein_g": 24,
-   "carbs_g": 62,
-   "fat_g": 14
+   "carbs_g": 59.8,
+   "fat_g": 17.8
   },
-  "confidence": "medium",
-  "gain_tip": "Mit Käse oder etwas Avocado dazu kommen schnell mehr Kalorien und Protein hinzu.",
-  "note": "Die Portionsgröße und ob Fett zum Braten verwendet wurde, sind nur grob geschätzt."
+  "confidence": "high",
+  "confidence_reason": "Die Scheiben Toast und zwei Spiegeleier sind klar sichtbar, die Portionsgröße lässt sich gut über den Teller abschätzen.",
+  "mixed_dish": false,
+  "hidden_fat": "possible",
+  "gain_tip": "Ein Glas Milch oder ein Käsetopping würde leicht zusätzliche Kalorien und Protein bringen.",
+  "note": "Etwas Öl oder Butter beim Braten ist möglich, aber nicht sicher sichtbar."
  }
 }

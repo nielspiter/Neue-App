@@ -7,7 +7,7 @@
  },
  "antwort": {
   "is_food": false,
-  "meal_name": "Kein Essen",
+  "meal_name": "Metallblock / Industrieobjekt",
   "items": [],
   "total": {
    "kcal": 0,
@@ -15,8 +15,11 @@
    "carbs_g": 0,
    "fat_g": 0
   },
-  "confidence": "high",
-  "gain_tip": "Keine Mahlzeit zu sehen – für mehr Kalorien später ein Sandwich mit Käse und Ei dazu essen.",
-  "note": "Auf dem Bild ist kein essbares Gericht erkennbar."
+  "confidence": "low",
+  "confidence_reason": "Es ist kein Essen oder Getränk zu sehen, sondern ein Metallblock.",
+  "mixed_dish": false,
+  "hidden_fat": "unlikely",
+  "gain_tip": "",
+  "note": ""
  }
 }

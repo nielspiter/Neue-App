@@ -1,6 +1,6 @@
 # Kennzahlen aller Apps
 
-Stand: 2026-11-28 22:35 UTC. Details je App in `<App>/kennzahlen.md`.
+Stand: 2026-11-29 01:18 UTC. Details je App in `<App>/kennzahlen.md`.
 
 | App | gemessen | unter Schwelle |
 | --- | --- | --- |
@@ -9,9 +9,9 @@ Stand: 2026-11-28 22:35 UTC. Details je App in `<App>/kennzahlen.md`.
 | [Entdeckerfuchs](Entdeckerfuchs/kennzahlen.md) | 7 von 18 | Wiederholbarkeit (gleiches Foto 5×), Ablehnung von Fehlfotos |
 | [Fangbuch](Fangbuch/kennzahlen.md) | 1 von 18 | – |
 | [Farbsaison](Farbsaison/kennzahlen.md) | 1 von 18 | – |
-| [Formwerk](Formwerk/kennzahlen.md) | 2 von 18 | – |
+| [Formwerk](Formwerk/kennzahlen.md) | 6 von 18 | – |
 | [Fundwert](Fundwert/kennzahlen.md) | 8 von 18 | Erkennungsrate Testfotos, Wiederholbarkeit (gleiches Foto 5×) |
-| [GainPlate](GainPlate/kennzahlen.md) | 10 von 18 | Wiederholbarkeit (gleiches Foto 5×), Ablehnung von Fehlfotos |
+| [GainPlate](GainPlate/kennzahlen.md) | 10 von 18 | Wiederholbarkeit (gleiches Foto 5×) |
 | [Gruenteller](Gruenteller/kennzahlen.md) | 10 von 18 | Sperrfehler im verdeckten Freigabesatz, Startzeit im Simulator, Kontrast-Verstöße, Abgeschnitten bei größter Schrift, Knöpfe ohne Vorlese-Beschriftung |
 | [Haarbild](Haarbild/kennzahlen.md) | 2 von 18 | – |
 | [Habgut](Habgut/kennzahlen.md) | 2 von 18 | – |
