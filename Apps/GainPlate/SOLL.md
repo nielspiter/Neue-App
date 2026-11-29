@@ -108,6 +108,20 @@ Beleg: `docs/qualitaet/GainPlate/hauptablauf.md` (Simulator, Stand `379f920`). D
 
 Befunde aus dem Lauf, bitte beheben: Spanne beim Curry 550 bis 1.140 kcal (Faktor 2) ist für ein Tagebuch zu breit, eingetragen wird trotzdem ein Mittelwert ohne Hinweis; „1 Tage“ statt „1 Tag“.
 
+### Fünftes Nachsehen (2026-11-29, 10:20 UTC, Sammelzweig `76a465f` mit `c71a1f7`; 25 Fotos von 08:03 bis 10:01 UTC; nur aus Code, Tests und Bildern)
+
+**Geprüfte Punktzahl (F3.2): 84,6 von 100, unverändert** · Teil A 35 von 42 · Teil B 7 von 8 · Eigenes Soll 27 von 32 · Produkt 28 von 34, Genauigkeit 7 von 8. Die Verbesserungen liegen in Punkten, die schon voll gewertet waren (A7, A12, A14); sie machen diese Punkte aber deutlich belastbarer.
+
+**Messlatte Nr. 37 (offener Zustand bleibt überall offen): erfüllt, mit Foto und Test.** Die Spanne und die Herkunft stehen jetzt in jeder Folgeansicht: Tagebuch je Zeile („540–900 kcal, gezählt 720, KI-Schätzung vom Foto, mittel sicher“ gegen „260 kcal, Packungswert“), Tagessumme mit „≈“, „Mit Schätzungen lag der Tag zwischen 1.340 und 1.900 kcal“, „Oft gegessen“ mit Spanne, Ring mit „≈1.340“. Tests: `testPhotoEstimateKeepsItsRangeAndOrigin`, `testDayIsOnlyReachedWhenTheLowEndReaches`, `testExportCarriesRangeAndOrigin`, `testFixedNumbersHaveNoRange`. Das ist die sauberste Umsetzung dieser Regel im Bestand.
+
+**Weiter belegt:** Hauptaktion „Mahlzeit fotografieren“ oben auf Heute; Tagebuch stellt je Tag Ziel gegen erreicht („1.340 kcal unter Ziel, 55 % geschafft“); Begrüßung mit echtem Beispiel; dunkle Ansichten; große Schrift auf Heute und Tagebuch ohne abgeschnittene Texte.
+
+**Was zur 85 fehlt (je ein Punkt in Teil A)**
+1. A19: Bei großer Schrift verdeckt der Kaufknopf den Monatstarif (`9d-bezahlseite-gross`). Das liegt im Kern und trifft alle Apps.
+2. A16: Der Weg über einen neuen KI-Chat ist weiter nur geschätzt.
+
+**Kleinere Befunde:** Die Beispielwerte der Begrüßung stammen aus einer Beispieldatei, nicht aus einem Lauf mit diesem Foto (der Strang sagt das selbst; bei der nächsten Rezept-Änderung mitmessen). Samstag und Sonntag zeigen im Beispiel dieselbe Summe. Strichcode und Suche sind am Gerät nicht belegt. Rechtsfrage 18+ beim Inhaber.
+
 Quelle der Marktdaten: `docs/branche/01-essen-ziele.md`, Abschnitt „GainPlate“ und „Gruppenübergreifende Lehren“.
 
 Hinweis zum Ist-Stand: Bewertet wurden Code und die neun Bildschirmfotos `docs/screenshots/GainPlate-*.jpg`.
