@@ -47,4 +47,9 @@ lösbar (Gegenstand richtig benannt, keine erfundene Marke). Neu dazu: vier Fehl
 Mensch ohne Ware, Dokument, Bildschirmfoto mit Text) und die zwei Luxusfälle (Echtheitshinweis Pflicht). Der Lauf vom 29.11. 00:45
 bleibt wie gezählt: 1 Sperrfehler, gesperrt. Fotos der neuen Fälle legt der Test-Strang per Fotoauswahl fest, bevor gelaufen wird.
 
-Gegengezeichnet: Messlatte-Strang ☑ (29.11. 01:02 UTC)  Prüfer ☐
+Gegengezeichnet: Messlatte-Strang ☑ (29.11. 01:02 UTC)  Prüfer: ☑ Ja zu den vier Fehlaufnahmen und den zwei Luxusfällen (Pflicht);
+**bedingtes Ja** zu Fall 19 und 21 als lösbar (docs/qualitaet/gegenpruefung.md, 2pechx 9c075c1a). Die Bedingung lautet: Bevor gelaufen wird, legt das
+Soll von Wiederwert den Umfang der zusammengelegten App fest (welche Gegenstände, Sperrfehler und Zielwert auch für Nicht-Kleidung), und die
+App-Texte passen dazu. Solange die Begrüßung „Für Kleidung, Schuhe und Taschen“ sagt und das Soll „kein Kleidungsstück“ als nicht beurteilbar
+führt, zählen beide Fälle weiter als Fehlaufnahmen. Im Satz steht dafür der Schalter WIEDERWERT_ALLES = False. Der Test-Strang prüft die
+Bedingung vor jedem Lauf.

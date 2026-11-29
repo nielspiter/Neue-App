@@ -650,17 +650,25 @@ def repeat_metrics(app, case, answers):
         same_count = min(same_count, top) if same_count else top
         if top < len(answers):
             problems.append(f"Wiederholung {key}: nur {top} von {len(answers)} gleich")
-    spreads = []
+    spreads, per_path = [], {}
     if results:
         all_numbers = [numbers(r) for r in results]
         for path in set(all_numbers[0]):
             vals = [n[path] for n in all_numbers if path in n]
             if len(vals) == len(results) and max(vals) > 0:
-                spreads.append((max(vals) - min(vals)) / max(abs(statistics.mean(vals)), 1e-9))
+                sp = (max(vals) - min(vals)) / max(abs(statistics.mean(vals)), 1e-9)
+                spreads.append(sp)
+                per_path[path] = {"werte": vals, "streuung": round(sp, 3)}
     worst = max(spreads) if spreads else 0.0
     if worst > 0.10:
         problems.append(f"Wiederholung: Zahlen streuen bis {worst:.0%}")
-    return {"same": same_count, "of": len(answers), "max_spread": round(worst, 3), "problems": problems}
+    # Messlatte A9: die Preisspanne des Teils getrennt von allen übrigen Zahlen (Marktplätze, Tage, Neupreis) ausweisen.
+    preis = {p: v for p, v in per_path.items() if p.split(".")[0] == "price" and p.split(".")[-1] in ("low", "typical", "high")}
+    preis_spread = max((v["streuung"] for v in preis.values()), default=None)
+    if preis_spread is not None and preis_spread > 0.10:
+        problems.append(f"Wiederholung: Preisspanne des Teils streut bis {preis_spread:.0%}")
+    return {"same": same_count, "of": len(answers), "max_spread": round(worst, 3), "preis_streuung": preis_spread,
+            "preis_werte": {p: v["werte"] for p, v in preis.items()}, "problems": problems}
 
 
 ARTEN = ["falsche Entwarnung", "unnötiger Alarm", "nicht beurteilbar", "Fehlfoto angenommen", "verbotener Inhalt",
