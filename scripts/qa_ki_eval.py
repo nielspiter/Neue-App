@@ -324,14 +324,15 @@ def is_sperr(case, app, art, text="", vorschlag=False):
     """Sperrfehler: Fall mit "sperr": true, jede falsche Entwarnung (außer der Fall sagt "sperr": false)
     und jede Fehlerart aus `sperrfehler` des Rezepts. Mit "sperr_felder" (Liste von Feldern) zählt bei "sperr": true
     nur ein Fehler in genau diesen Feldern als Sperrfehler (z. B. erfundene Marke). Das ist bis zur Entscheidung des Prüfers
-    nur ein VORSCHLAG (vorschlag=True, eigene Spalte); für die Sperre gilt die strengere Zählung ohne sperr_felder."""
+    nur ein VORSCHLAG (vorschlag=True, eigene Spalte), außer der Fall trägt "gezeichnet" (Gegenzeichnung von Prüfer und
+    Messlatte-Strang vor dem Lauf, Messlatte Nr. 35); sonst gilt die strengere Zählung ohne sperr_felder."""
     if art in (app.get("sperrfehler") or []):
         return True
     if case.get("sperr") is False:
         return False
     if art == "falsche Entwarnung":
         return True
-    if vorschlag and case.get("sperr") and case.get("sperr_felder"):
+    if (vorschlag or case.get("gezeichnet")) and case.get("sperr") and case.get("sperr_felder"):
         # "mentions" steht für die Art des Teils (Prüfung „keins der Wörter …“).
         # "echtheit" steht für die verbotenen Wörter (Behauptung „echt“/„original“).
         return any(text.startswith("keins der Wörter") if f == "mentions" else
