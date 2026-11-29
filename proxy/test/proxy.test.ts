@@ -230,6 +230,7 @@ test("OpenAI errors carry the short error code, and an empty balance is not retr
   const quota = openAIError(429, "insufficient_quota");
   assert.equal(quota.message, "openai_429_insufficient_quota");
   assert.equal(quota.retryable, false);
+  assert.equal(openAIError(429, "credit_balance_exhausted").retryable, false);
   const rate = openAIError(429, "rate_limit_exceeded");
   assert.equal(rate.message, "openai_429_rate_limit_exceeded");
   assert.equal(rate.retryable, true);
