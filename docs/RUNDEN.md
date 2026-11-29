@@ -126,3 +126,23 @@ Neueste Runde oben. Ablauf: `docs/SCHLEIFE.md`.
   bestandener Vergleich mit dem Chat und ein vollständiges Inserat am echten iPhone. Astra sah den Stand vor Runde 3
   des Strangs (Demo-Foto, Fragebogen-Foto, Beleg-Link, Korrektur-Karte sind inzwischen gebaut).
 
+
+## Runde 8 (29.11.2026, 02:25 UTC): Modell-Regel des Inhabers, feste Preistabelle
+
+- **Entscheidung des Inhabers (29.11., 01:39 bis 01:43 UTC):** Bis zur Veröffentlichung bleibt die Foto-Auswertung aller
+  Apps beim günstigen heutigen Modell. Kein Geld für Modellvergleiche. Foto-Tests nur für den eigenen Teil (Anweisung an
+  die KI, Verarbeitung der Antwort), nur bei Änderungen daran, kleine Sätze, nie über alle Apps. Für Konzepte,
+  Verbesserung von Apps, Meinungen, Vergleiche und Bewertungen nur die besten Modelle (OpenAI: Astra, Claude: Fable).
+  Vor dem Einreichen einer App geht die Modellwahl mit Zahlen neu an ihn, danach wird neu gemessen.
+- **Folge für Prüfer und Astra:** Genauigkeit der Auswertung getrennt von Funktionen, Ablauf und Aussehen ausweisen
+  (hängt am Testmodell). Freigabe unverändert: bestanden wird mit dem Modell, mit dem veröffentlicht wird.
+- **Letzter Modellvergleich (0,42 €, 3eas0q aebc7ed):** heutiges Modell 4 von 11 richtig, Terra 9 von 11; Streuung je
+  Foto 34 % gegen 21 %. Kein weiterer Vergleich.
+- **Kern (vw10q6 2032af4):** Vermittler ohne Zufall (temperature 0), Nachschritt je Rezept (finalize).
+- **Wiederwert:** feste Preistabelle im Rezept (hebc7k 44564b3, Fassung 2 in 7bf5bc3): Modell liefert Warengruppe,
+  Preisklasse, Zustand; Spanne wird gerechnet. Messung mit dem Testmodell (0,26 €): versteckter Satz 26 von 27,
+  0 Sperrfehler, Streuung je Foto 0 % (vorher bis 75 %). Offen: Eichung an Verkaufspreisen, Freigabelauf mit
+  Luxus-Gürtel, App-Teil Runde 3 in den Sammelzweig und TestFlight, Prüfrunde 3, zweite Astra-Runde.
+- **GainPlate:** Nachschritt rechnet kcal fest aus den Nährwerten (rszyxa f457309). Handfest, Menüwahl, Pfotencheck
+  grün auf op1qxc, Einmischen beim Bau-Strang angefragt.
+- **OpenAI bisher im Monat:** rund 11,70 € laut Protokollen (Deckel 50 €).

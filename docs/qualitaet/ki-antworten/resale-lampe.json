@@ -8,68 +8,80 @@
  "antwort": {
   "is_fashion_item": false,
   "item": {
-   "title": "",
+   "title": "Deckenleuchte",
    "brand": "",
-   "category": "",
+   "category": "Deckenleuchte",
    "size": "",
-   "color": "",
-   "material": "",
+   "color": "Weiß",
+   "material": "vermutlich Glas und Metall",
    "audience": "unknown"
   },
   "brand_confidence": "low",
+  "brand_clues": [],
+  "material_basis": "visual",
+  "tags_attached": false,
+  "luxury_suspected": false,
+  "new_price": 0,
+  "notable": "",
+  "asking_price_seen": 0,
+  "price_reason": "Die Deckenleuchte ist stark beschädigt und die Glasschirme sind zerbrochen, daher hat sie praktisch nur noch Wert für Bastler oder als Ersatzteil.",
   "condition": {
    "grade": "poor",
    "flaws": [
-    "zerbrochen",
-    "viele Glasscherben",
-    "stark beschädigt"
+    "mehrere Glasstücke und Schirme zerbrochen",
+    "Leuchte offensichtlich nicht funktionsfähig bzw. unvollständig"
    ],
-   "summary": "Der Gegenstand ist stark zerbrochen und offenbar nicht mehr funktionsfähig. Eine genaue Marken- oder Modellbestimmung ist nicht möglich."
+   "summary": "Stark beschädigte Deckenleuchte mit vielen Bruchstellen; nur noch für Ersatzteile oder Deko geeignet."
   },
   "price": {
    "low": 0,
-   "typical": 0,
-   "high": 5,
+   "typical": 5,
+   "high": 10,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
     "low": 0,
-    "typical": 0,
-    "high": 0,
+    "typical": 5,
+    "high": 10,
     "sell_days": 999,
-    "note": "Nicht passend für Vinted, da es sich nicht um Fashion handelt."
+    "note": "Für Haushaltswaren nur bedingt passend, bei Bruch eher kaum gefragt."
    },
    {
     "marketplace": "kleinanzeigen",
     "low": 0,
-    "typical": 0,
-    "high": 5,
-    "sell_days": 999,
-    "note": "Nur als defektes Ersatzteil oder Schrott lokal interessant."
+    "typical": 5,
+    "high": 10,
+    "sell_days": 30,
+    "note": "Am ehesten lokal als Bastler- oder Ersatzteilobjekt verkäuflich."
    },
    {
     "marketplace": "ebay",
     "low": 0,
-    "typical": 0,
-    "high": 5,
-    "sell_days": 999,
-    "note": "Allenfalls für Bastler oder Ersatzteilkäufer geeignet."
+    "typical": 5,
+    "high": 10,
+    "sell_days": 45,
+    "note": "Nur sinnvoll für Ersatzteile oder Abholung, ansonsten wenig Nachfrage."
    }
   ],
   "best_market": "kleinanzeigen",
   "listing": {
-   "title": "",
-   "description": "",
-   "hashtags": []
+   "title": "Deckenleuchte defekt, nur Ersatzteile",
+   "description": "Deckenleuchte in stark beschädigtem Zustand. Mehrere Glasschirme sind zerbrochen, daher nur noch als Ersatzteil oder für Bastler geeignet. Zustand siehe Fotos. Privatverkauf.",
+   "hashtags": [
+    "Deckenleuchte",
+    "Ersatzteile",
+    "Bastler",
+    "defekt"
+   ]
   },
   "tips": [
-   "Als defekt und zur Ersatzteilgewinnung anbieten.",
-   "Falls noch brauchbare Teile vorhanden sind, einzeln fotografieren.",
-   "Sonst entsorgen statt lange zu verkaufen."
+   "Bruchstellen und Vollständigkeit klar fotografieren.",
+   "Als Ersatzteil oder Bastlerobjekt anbieten.",
+   "Nur lokal einstellen, um Rückfragen und Versandrisiko zu vermeiden."
   ],
-  "search_query": "defekte Lampe",
-  "note": "Auf dem Bild ist nur ein stark zerbrochenes Lampenteil zu sehen; eine seriöse Preisbewertung ist kaum möglich."
+  "search_query": "Deckenleuchte defekt",
+  "note": ""
  }
 }

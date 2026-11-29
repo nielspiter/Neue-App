@@ -162,13 +162,17 @@ struct PaperCard: View {
     let correction: Correction
 
     var body: some View {
-        let grade = GradingScale.current.grade(percent: correction.percent, passMark: GradingScale.currentPassMark)
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .top) {
                 Image(systemName: correction.subject.symbol)
                     .font(.headline).foregroundStyle(theme.accentSecondary)
                 Spacer()
-                GradeStamp(grade: grade, size: 52)
+                if let grade = correction.grade {
+                    GradeStamp(grade: grade, size: 52)
+                } else {
+                    Text(correction.percent.percentText)
+                        .font(theme.font(.subheadline, weight: .semibold)).monospacedDigit().foregroundStyle(.secondary)
+                }
             }
             Spacer(minLength: 0)
             Text(correction.subject.title).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)

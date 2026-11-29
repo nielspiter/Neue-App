@@ -13,7 +13,7 @@ enum AppRecipe {
         onAccent: .white,
         fontDesign: .default,
         cornerRadius: 16,
-        scanSymbol: "tag.fill",
+        scanSymbol: "camera.fill",
         surface: .filled,
         buttonShape: .rounded,
         buttonFill: .solid,

@@ -71,6 +71,11 @@ struct ListingCheckCard: View {
                     Text(fact.label).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
                     Text(fact.value).font(theme.font(.body)).multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
+                    if let hint = fact.hint {
+                        Text(hint).font(theme.font(.caption)).foregroundStyle(.secondary)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
                 Spacer(minLength: 0)
             }
