@@ -178,3 +178,5 @@ Bis zur Veröffentlichung läuft die Foto-Auswertung auf dem günstigen Testmode
 
 Die Gesamtzahl bleibt wie bisher gerechnet, damit die Reihe vergleichbar ist; daneben steht der Anteil je Teil. An der Freigabe ändert das nichts: Nr. 24, Nr. 35 und der Freigabetest gelten unverändert und müssen mit dem Modell bestanden werden, mit dem die App veröffentlicht wird.
 
+**Nachtrag 01:41 UTC (Vorgabe des Inhabers, weitergegeben):** Kein Geld mehr für Modellvergleiche und große Wiederholungsläufe. Der Prüfer verlangt sie nicht mehr. Bei der Auswertung bewerte ich, ob die App mit der Antwort der KI ehrlich und sicher umgeht (Belege, „unsicher“, Ablehnung, feste Tabellen, keine erfundenen Angaben im Ergebnis). Die reine Treffgenauigkeit steht getrennt als Sache des Testmodells und wird als „nicht mit dem Veröffentlichungs-Modell gemessen“ geführt, nicht als Mangel der App. Offene Messpunkte (A9, Nr. 24) bleiben für die Freigabe offen, bis vor dem Einreichen einmal mit dem gewählten Modell gemessen wird.
+
