@@ -4,26 +4,68 @@ Stand: 2026-11-28 · Messlatte-Fassung: 1.1 · Punktzahl: 55 von 100 (A 21,0 + B
 
 ## Geprüft (unabhängige Gegenprüfung)
 
-Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · **Fassung 3.0** · Code-Stand: Sammelzweig `8e23c72` (App-Code `777d501`, 19:39 UTC) · 10 Bildschirmfotos, 6 davon neuer als der Code (20:34 UTC); Start, Teile, Einnahmen und Start dunkel sind von 19:08 UTC und zählen nicht neu
+Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · **Fassung 3.2**, Pilot-Prüfung · Code-Stand: Sammelzweig `f11ad63` (App-Code `b1cd52c`, 22:07 UTC) · 12 Bildschirmfotos, alle neuer als der Code (22:25 UTC)
 
-Erste Prüfung nach Fassung 3.0 (Kurzprüfung nach 2.0 am Stand `fcac965`: 50,0; wegen der neuen Fassung nicht direkt vergleichbar). „Erfüllt“ nur mit Foto oder Test; nur Code zählt als „teilweise“. A17 höchstens „teilweise“, bis das Datenblatt am gebauten Stand geprüft ist. Die Status-Tabelle weiter unten ist veraltet (nennt noch das Wochen-Abo) und wurde nicht als Beleg verwendet.
+„Erfüllt“ nur mit Foto oder Test; nur Code zählt als „teilweise“; eine gemessene Verfehlung zählt als „offen“. A16 höchstens „teilweise“ bis zum bestandenen Direktvergleich, A17 höchstens „teilweise“, bis das Datenblatt am gebauten Stand geprüft ist. Die Tabellen in Abschnitt 3 bis 6 sind veraltet und wurden nicht als Beleg verwendet.
 
-**Geprüfte Punktzahl (F3.0): 64,8 von 100** (Selbstbewertung des Strangs: ca. 82, zählt nicht) · Teil A 28,6 (30 von 42) · Teil B 12,5 (5 von 8) · Eigenes Soll 23,8 (19 von 32)
+**Geprüfte Punktzahl (F3.2): 72,0 von 100** (vorher 64,8 nach Fassung 3.0) · Teil A 29,5 (31 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 27,5 (22 von 32)
 
-| Freigabe nach 3.0 | Stand |
+Die Zahl gibt nichts frei. Alle Ergebnisse in den Fotos sind Beispiele ohne echtes Produktfoto.
+
+| Freigabe nach 3.2 | Stand |
 | --- | --- |
-| Freigabetest (verdeckte Fotos, Sperrfehler) | **nicht geprüft** (nicht „durchgefallen“): es gab noch keinen Lauf |
-| Sperrfehler und Zielwert im Soll festgelegt | vorhanden |
-| Anspruch formuliert | vorhanden |
-| Datenblatt in `APP.md` | vorhanden, am gebauten Stand noch nicht geprüft |
-| Nicht voll erfüllte Sperrpunkte | A12, A19, A20 |
+| Freigabetest (verdeckte Fotos, Sperrfehler) | **nicht geprüft**. Entwicklungs-Lauf (19:01 UTC, älterer Code): 16 von 21 Fällen in Ordnung, Erkennung 71 %, Fehlfotos 4 von 4 abgelehnt, kein Sperrfehler, aber **dasselbe Foto ergab Preise mit bis zu 75 % Abstand** |
+| Nr. 24 Direktvergleich, Nr. 25 Modell, Nr. 26 Rezept | **folgt** (neue Vorgaben an die KI kommen mit dem nächsten Stand) |
+| Nr. 27 und 34 Umfang gegen die Vorlagen | **eigene Zählung: 66 %** (Strang: 75 %), siehe unten |
+| Nr. 27a Tiefe des Ergebnisses | teilweise: Spanne, Sicherheit mit Grund, drei Preise nach Geduld, Einstell- und Untergrenze sind gut; es fehlen Belege am Preis (Kern der Vorlage Bidstitch) |
+| Nr. 28 eigener Aufbau | teilweise: „Dein Stapel“ mit Zähler ist klar eigen. Menüleiste, schwebender Knopf, Begrüßung und Bezahlseite sind derselbe Baukasten wie bei den Schwester-Apps |
+| Nr. 29 Hauptvorteil führt | erfüllt an den Fotos: „Ein Foto. Inserat für jede Plattform“, Stapel für drei Plattformen, Umschalter Vinted, Kleinanzeigen, eBay im Ergebnis |
+| Nr. 30 Grundabläufe, Nr. 32 | **nicht geprüft** (kein Rundgang am gebauten Stand; Nachfragen zum Ergebnis fehlt) |
+| Nr. 31 Aussehen | **teilweise**, siehe unten |
+| Nr. 33 Tipper und Zeit | Tipper gezählt (siehe unten), Zeit gegen ChatGPT **nicht gemessen**, Übergabe an die Plattform **nicht am Gerät geprüft** |
+| Nicht voll erfüllte Sperrpunkte | A12, A16, A19, A20; dazu A9 offen |
 
-**Belegt und gut:** Bezahlseite mit echten Produktdaten (Jahr und Monat, 7 Tage gratis, erste Abbuchung mit Datum, Schließen, Wiederherstellen), kein Wochen-Abo. „KI-Schätzung: realistischer Verkaufspreis“ mit Spanne, „Recht sicher“ und Grund („Marke am Etikett gut lesbar“). Ehrlicher Datenschutz-Satz schon in der Begrüßung, Zustimmung mit Namen des KI-Dienstes, Kündigen im Profil, „Alle Preise sind Schätzungen“.
+**Behoben und belegt (Fotos):** Begrüßung nennt jetzt, dass Antworten zu Marktplätzen und Ziel mitgehen. Preis und „jederzeit kündbar“ schon im Fragebogen. Bezahlseite sagt, was ohne Abo bleibt, mit 7 Tagen, Abbuchungstag, Schließen, Wiederherstellen. Profil mit „Abo verwalten oder kündigen“ und Erklärung, Schalter für Preis-Schätzung, Versandart, Abend-Runde, Sparziel. Ergebnis mit „KI-Schätzung“, Spanne, „Recht sicher“ mit Grund, „So kommt die Schätzung zustande“. Inserat erst nach Bestätigen der Angaben. Dunkle Ansicht aktuell und lesbar.
+
+### Eigene Zählung der Vorlagen-Abdeckung (19 Zeilen ohne den weggelassenen Ratgeber)
+
+Die Tabelle des Strangs hat 19 Zeilen, nicht 20 (3 teilweise, nicht 4); nach seiner eigenen Wertung wären es 76 %.
+
+| Wertung | Zeilen |
+| --- | --- |
+| gebaut (10) | Reiter je Plattform mit Kopieren (Foto), Ändern je Feld (Foto), Inventar mit Ständen und Suche (Foto), Ziel-Ring (Foto), Bestätigen oder ändern (Foto), Abend-Runde (Schalter im Foto, Code), Ladenhüter (Code, Test), Prüfliste (Code), Teilen-Karte (Code), Tabelle teilen (Code) |
+| teilweise (5) | „Plattform öffnen“: bei uns das Teilen-Menü, die Plattform wird nicht geöffnet und es ist nicht geprüft, ob Vinted oder Kleinanzeigen Foto und Text aus dem Teilen-Menü annehmen. Gewinn je Teil. Wert mit Belegen (keine Belege). Sammlung mit Gesamtwert (nur Summe, kein Verlauf). Start mit zwei Knöpfen |
+| offen (4) | Fotostudio, Wochen-Rückblick, viele Teile aus einem Foto, **Menü mit Plus in der Mitte** (vom Strang als gebaut gemeldet; alle Fotos zeigen vier Reiter und einen schwebenden Knopf rechts) |
+
+(10 + 5 × 0,5) / 19 = **66 %**. Nur sechs der zehn gebauten Zeilen sind an einem Foto zu sehen.
+
+### Tipper im Hauptablauf (zweites Teil, am Code und an den Fotos gezählt, nicht am Gerät)
+
+1 „Nächstes Teil fotografieren“, 2 Auslöser, 3 „Weiter“ (ohne Etikett- und Mängelfoto), 4 „Angaben stimmen, an Vinted übergeben“, 5 App im Teilen-Menü wählen: **5 Tipper bis zum Teilen-Menü** (Strang: 4, er zählt das Öffnen der Kamera nicht). Die Vorlage Vendly liegt geschätzt bei 3 bis 5. Offen ist das Entscheidende: In der Plattform muss man sehr wahrscheinlich Titel und Text einfügen und Preis, Kategorie und Größe von Hand eintragen. Der Weg „bis das Inserat online ist“ ist nicht gezählt und nicht gemessen. Wer ohne Etikettfoto durchtippt, bekommt Marke und Größe unsicherer; schnell und richtig zugleich ist nicht belegt.
+
+### Aussehen nach Nr. 31, Bildschirm für Bildschirm
+
+| Bildschirm | Urteil |
+| --- | --- |
+| Begrüßung | ruhig, klare Aussage. Der dritte Haken ist ein ganzer Rechtsabsatz in einer Aufzählung; viel leere Fläche um ein Allerwelts-Symbol |
+| Fragebogen | gut, aufgeräumt. Preis als „$29.99“ in Dollar und mit Punkt (Testdaten des Ladens, im echten Laden prüfen) |
+| Zustimmung | sauber, aber Textwand; der wichtigste Satz geht unter |
+| Stapel (Start) | bester Bildschirm: Zähler, ein klarer Knopf. Aber zwei Knöpfe für dasselbe („Nächstes Teil fotografieren“ und schwebend „Teil bewerten“), der schwebende verdeckt die Zeile Patagonia, darunter ragt ein abgeschnittener Streifen über die Menüleiste. Alle Teile ohne Foto, nur Kleiderbügel-Symbol: wirkt leer, nicht hochwertig. Zwei Symbole oben ohne Beschriftung |
+| Ergebnis | gehaltvoll und geordnet, große Zahl gut lesbar. Statt des Fotos eine lila Fläche. Der Hauptknopf bricht auf zwei Zeilen um, dahinter läuft Text unter den Knopf |
+| Ergebnis ohne Preis | ordentlich; die Bestätigungs-Kreise sehen wie eine Auswahl aus, nicht wie Abhaken |
+| Teile | zeigt dieselben Teile wie der Stapel noch einmal in anderer Liste. Zwei Reiter für dasselbe |
+| Einnahmen | Ring und Zahlen gut. Das Abzeichen-Raster mit Schlössern ist Baukasten und wirkt verspielt; der Knopf verdeckt ein Abzeichen |
+| Profil | Standardliste, in Ordnung; der Knopf verdeckt „Begrüßung neu starten“ |
+| Bezahlseite | ehrlich und ruhig; über dem Knopf ragt eine abgeschnittene Kachel hervor; Dollar-Preis |
+| Dunkel | lesbar, stimmig |
+
+Gesamturteil: ruhig und sauber, ein deutlicher Schritt. „Hochwertig wie Apple“ ist es noch nicht: Es fehlen echte Produktfotos in den Beispielen, der schwebende Knopf stört auf jedem Reiter, und Stapel und Teile doppeln sich.
 
 **Die drei wichtigsten Mängel**
-1. Der Preis ist weiter eine reine KI-Schätzung ohne Vergleichsverkäufe, und kein Lauf hat gemessen, wie weit sie danebenliegt. Auf dem Start steht groß „In deinen Teilen stecken etwa 108 €“. Für den Piloten liegt der Vorschlag „ohne Euro-Schätzung starten“ beim Inhaber; bis dahin bleibt A12 teilweise. Das Ergebnis im Foto ist ein Beispiel.
-2. Korrigieren und neu bewerten ist laut Strang gebaut, aber auf keinem Foto und in keinem genannten Test zu sehen (A11, P6 teilweise). Vier Fotos sind älter als der Code, darunter die dunkle Ansicht.
-3. Der Knopf „Teil bewerten“ verdeckt im Profil den Datenschutz-Abschnitt und auf dem Start eine Zeile. Die Bezahlseite zeigt vier Kacheln, ohne zu sagen, was gratis bleibt. Begrüßung und Zustimmung nennen nicht, dass bevorzugte Marktplätze und Verkaufsziel mitgeschickt werden (steht nur im Datenblatt).
+1. Der Preis ist nicht verlässlich und wird trotzdem groß mit „Recht sicher“ gezeigt: Im einzigen Lauf ergab dasselbe Foto Preise mit bis zu 75 % Abstand, und Belege am Preis fehlen. Der Lauf ist älter als der heutige Code und muss mit den neuen Vorgaben wiederholt werden; bis dahin A9 offen, A12 teilweise.
+2. Das Versprechen „ein Knopf zur Plattform“ endet im Teilen-Menü. Ob das Inserat dort ankommt und wie viele Schritte bis „online“ bleiben, hat niemand am Gerät geprüft; ebenso wenig die Zeit gegen ChatGPT. Das ist für den Inhaber der wichtigste Punkt (Nr. 33).
+3. Abdeckung der Vorlagen nach eigener Zählung 66 % statt 75 %, das Menü ist nicht wie gemeldet umgebaut, und der schwebende Knopf verdeckt weiter Inhalte auf allen vier Reitern (A19).
+
 
 ## Funktionsvergleich (Stand 2026-11-28)
 

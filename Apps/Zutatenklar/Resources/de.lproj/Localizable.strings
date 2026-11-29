@@ -104,7 +104,7 @@
 "result.edit" = "Text berichtigen und neu prüfen";
 "result.traces" = "Kann Spuren enthalten: %@. Spuren sind keine Zutat; ob sie dich betreffen, entscheidest du.";
 "result.disclaimer" = "Zutatenklar fällt kein religiöses Urteil. „Keine fragliche Zutat gefunden“ heißt nur, dass auf der Liste nichts dagegen spricht. Im Zweifel zählen das Siegel, der Hersteller oder deine religiöse Stelle.";
-"result.source" = "Einstufung aus der Zutatenklar-Tabelle (Stand %@). Zutaten, die nicht in der Tabelle stehen, sind als „von der KI vermutet“ markiert.";
+"result.source" = "Einstufung aus der Zutatenklar-Tabelle (Stand %@, gültig bis %@). Zutaten, die nicht in der Tabelle stehen, sind als „von der KI vermutet“ markiert.";
 "product.unknown" = "Produkt ohne Namen";
 "product.fits" = "Keine fragliche Zutat gefunden";
 "product.unclear" = "Fraglich";
@@ -123,6 +123,8 @@
 "topic.applied.avoid" = "Deine Wahl bei „%@“: meidest du.";
 "profile.topics" = "Strittige Punkte";
 "profile.topics.footer" = "Hier sehen Auslegungen es unterschiedlich. Du entscheidest selbst, die App nennt keine Rechtsschule und urteilt nicht.";
+"result.share" = "Ergebnis teilen";
+"shelf.search" = "Produkt oder Marke suchen";
 "note.expired" = "Die Zutaten-Tabelle galt bis %@ und wird gerade überarbeitet. Bis dahin höchstens „fraglich“.";
 "note.partial" = "Die Liste war nicht vollständig lesbar. Deshalb höchstens „fraglich“.";
 "note.meat_dairy" = "Fleisch und Milch zusammen in einem Produkt.";
@@ -248,10 +250,8 @@
 "profile.badges" = "Abzeichen";
 "paywall.headline" = "Zutatenklar ohne Grenze";
 "paywall.sub" = "%d Prüfungen waren gratis. Mit dem Abo prüfst du so viele Zutatenlisten, wie du willst. Lexikon, Hersteller-Fragen und Regal bleiben immer frei.";
-"paywall.b.scans" = "Zutatenlisten prüfen";
-"paywall.b.lexicon" = "E-Nummern-Lexikon ohne Netz";
-"paywall.b.ask" = "Fertige Fragen an Hersteller";
-"paywall.b.shelf" = "Regal und Verlauf";
+"paywall.b.scans" = "Unbegrenzt Zutatenlisten prüfen";
+"paywall.b.free" = "Ohne Abo frei: Lexikon, Hersteller-Fragen, Regal";
 "badge.first_check" = "Erste Liste";
 "badge.first_check.d" = "Die erste Zutatenliste geprüft.";
 "badge.checks_10" = "Genau hingeschaut";

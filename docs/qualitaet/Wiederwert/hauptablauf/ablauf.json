@@ -1,0 +1,81 @@
+[
+ {
+  "knopf": "Erstes Teil fotografieren",
+  "schritt": 1,
+  "sekunden": 1.3251630067825317,
+  "sichtbar": [
+   "Teil bewerten",
+   "Stapel",
+   "Teile",
+   "Einnahmen",
+   "Profil",
+   "Erstes Teil fotografieren"
+  ],
+  "teil": 1
+ },
+ {
+  "knopf": "Einverstanden, weiter zur Kamera",
+  "schritt": 2,
+  "sekunden": 11.357668042182922,
+  "sichtbar": [
+   "Einverstanden, weiter zur Kamera",
+   "Nicht jetzt",
+   "Schließen",
+   "Datenschutz von Wiederwert",
+   "Datenschutz von OpenAI"
+  ],
+  "teil": 1
+ },
+ {
+  "knopf": "Angaben stimmen – an Vinted übergeben",
+  "schritt": 4,
+  "sekunden": 52.37372398376465,
+  "sichtbar": [
+   "Als Karte teilen",
+   "Schließen",
+   "Angaben stimmen – an Vinted übergeben",
+   "Ablegen und nächstes Teil",
+   "Schnell, 8 €. Niedriger Preis, meist in wenigen Tagen verkauft.",
+   "Realistisch, 15 €. Der Preis, zu dem solche Artikel üblicherweise weggehen.",
+   "Mit Geduld, 25 €. Höherer Preis, kann einige Wochen dauern."
+  ],
+  "teil": 1
+ },
+ {
+  "ergebnis": "Übergabe erreicht",
+  "sekunden_bis_uebergabe": 55.637266993522644,
+  "teil": 1,
+  "tipper_im_test": 3
+ },
+ {
+  "knopf": "Nächstes Teil fotografieren",
+  "schritt": 1,
+  "sekunden": 1.103706955909729,
+  "sichtbar": [
+   "Teil bewerten",
+   "Stapel",
+   "Teile",
+   "Einnahmen",
+   "Profil",
+   "Als Tabelle teilen",
+   "Nächstes Teil fotografieren",
+   "Jeans im Used-Look, Inserat fertig · 18 €"
+  ],
+  "teil": 2
+ },
+ {
+  "knopf": "Angaben stimmen – an Vinted übergeben",
+  "schritt": 2,
+  "sekunden": 30.024362921714783,
+  "sichtbar": [
+   "Als Karte teilen"
+  ],
+  "teil": 2
+ },
+ {
+  "ergebnis": "Übergabe erreicht",
+  "sekunden_bis_uebergabe": 33.38919997215271,
+  "teil": 2,
+  "tipper_im_test": 2
+ }
+]

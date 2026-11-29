@@ -39,6 +39,8 @@ targets:
         NSCameraUsageDescription: "Habgut fotografiert Räume und Gegenstände, um daraus deine Inventarliste mit Neuwerten zu erstellen."
         NSFaceIDUsageDescription: "Habgut kann deine Inventarliste mit Face ID sperren, damit niemand sonst deine Wertsachen sieht."
         ITSAppUsesNonExemptEncryption: false
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
         ProxyBaseURL: $(PROXY_BASE_URL)
         AppSharedSecret: $(APP_SHARED_SECRET)
     settings:

@@ -9,12 +9,18 @@ struct ShelfView: View {
     @Query(sort: \Check.date, order: .reverse) private var checks: [Check]
     let onScan: () -> Void
     @State private var onlyShelf = false
+    @State private var search = ""
 
     @AppStorage(DietProfile.dietsKey) private var dietsRaw = ""
     @AppStorage(DietProfile.strictKey) private var strictRaw = ""
     private var profile: DietProfile { DietProfile.from(dietsRaw: dietsRaw, strictRaw: strictRaw) }
 
-    private var visible: [Check] { onlyShelf ? checks.filter(\.onShelf) : checks }
+    private var visible: [Check] {
+        let base = onlyShelf ? checks.filter(\.onShelf) : checks
+        let query = Lexicon.fold(search.trimmingCharacters(in: .whitespaces))
+        guard !query.isEmpty else { return base }
+        return base.filter { Lexicon.fold($0.displayName + " " + $0.brand).contains(query) }
+    }
 
     private func verdict(_ check: Check) -> Verdict {
         guard let reading = check.reading else { return .unclear }
@@ -32,7 +38,9 @@ struct ShelfView: View {
                 }
             }
             .screenBackground()
+            .contentMargins(.bottom, 96, for: .scrollContent)
             .navigationTitle(T("tab.shelf"))
+            .searchable(text: $search, prompt: T("shelf.search"))
             .toolbar {
                 if !checks.isEmpty {
                     ToolbarItem(placement: .primaryAction) {
@@ -127,6 +135,25 @@ struct ShelfRow: View {
 
 /// Regal als Liste zum Teilen (Notizen, Mail, Drucken). Reine Rechenlogik, getestet.
 enum ShelfExport {
+    /// Ein einzelnes Ergebnis als Text (für Familie, Hersteller-Hotline, Einkaufszettel).
+    static func single(_ check: Check, profile: DietProfile) -> String {
+        guard let reading = check.reading else { return check.displayName }
+        let results = Rules.results(for: reading, overrides: check.overrides, profile: profile)
+        var lines = [check.displayName, ""]
+        for diet in profile.diets {
+            let product = Rules.product(diet, results: results, reading: reading)
+            lines.append("\(diet.title): \(product.headline)")
+            for note in product.notes { lines.append("   \(note)") }
+        }
+        let flagged = results.filter { $0.worst != .fits }.sorted { $0.worst > $1.worst }
+        if !flagged.isEmpty {
+            lines.append("")
+            for item in flagged { lines.append("• \(item.displayName) (\(item.worst.word))") }
+        }
+        lines += ["", T("shelf.export.foot")]
+        return lines.joined(separator: "\n")
+    }
+
     static func text(_ checks: [Check], profile: DietProfile) -> String {
         var lines = [T("shelf.export.head", profile.summary), ""]
         for check in checks {

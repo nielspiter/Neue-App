@@ -85,6 +85,30 @@ Fundwert (4,99 € Tagespass), Stilfaden (2,99 € Monat), Fangbuch (9,99 € Ja
 Erst eine App ganz fertig, dann zwei bis drei weitere, dann die übrigen: **1. Wiederwert, 2. Rotstift, 3. GainPlate.**
 Was „fertig“ heißt, steht in `docs/SCHLEIFE.md` („Reihenfolge: erst eine App ganz fertig“).
 
+## Familien und Champions (Inhaber, 28.11. 23:26 Wien)
+
+Vorgehen: Die Apps sind nach Ähnlichkeit ihrer Abläufe in Familien geordnet. Je Familie wird **eine App (Champion)
+zur Perfektion gebracht**, der Inhaber testet nach jeder Runde über TestFlight. Was dabei entsteht, wird ein
+**Familien-Baustein** im gemeinsamen Code. Erst danach werden die Geschwister umgebaut. Neue Apps entstehen nur noch
+in Familien, die schon einen Champion haben. Die Familie ist für Kunden unsichtbar; jede App behält eigenen Nutzen
+und eigenen Aufbau (Apple-Regel 4.3, Messlatte Nr. 28).
+
+| Nr. | Familie (gemeinsamer Ablauf) | Champion | Geschwister | Familien-Baustein |
+|---|---|---|---|---|
+| 1 | Verkaufen und Wert: Foto, Wert, Liste der Stücke, Übergabe | **Wiederwert** | Kartenwert, Fundwert, Habgut | Sammlung mit Wert und Verlauf, Stapel-Aufnahme, Übergabe an den nächsten Schritt, Export |
+| 2 | Verstehen und Korrigieren: Dokument, markierte Stellen, Erklärung | **Rotstift** | Briefklar | Dokument mit markierten Stellen, Rückfrage, Ablage mit Suche, PDF, Schwärzen vor dem Senden |
+| 3 | Essen und Tagesziel: Mahlzeit, Werte, Tagebuch | **GainPlate** | Grünteller, Ketoblick, Restlos, Menüwahl | Tagebuch mit Tagesziel, schnelles Wieder-Eintragen, Wochenblick, Eintragen ohne Foto |
+| 4 | Schaden und Rat: Problem-Foto, Einschätzung, Plan, Nachkontrolle | Wandklar | Handfest, Pfotencheck, Rasenrat, Leichtraum | Fall-Akte mit Dringlichkeit, Schritte, Erinnerung und Vergleichsfoto |
+| 5 | Verträglichkeit prüfen: Packung oder Karte gegen eigenes Profil | Zutatenklar | Spurenfrei, Bauchgefühl | Profil, Ampel-Ergebnis mit Begründung und Quelle, Nachschlagen, Merkliste |
+| 6 | Verlauf am Körper: gleiches Foto in Abständen, Vorher und Nachher | offen (Vorschlag Haltungscheck) | Formwerk, Haarbild, Lächelcheck | Aufnahme-Hilfe mit letztem Foto, Vergleich, Verlauf, Erinnerung |
+| 7 | Stil und Kleiderschrank | Stilfaden | Farbsaison | Schrank als Sammlung, Kombinieren, Planen |
+| 8 | Entdecken und Logbuch | Fangbuch | Entdeckerfuchs | Logbuch mit Ort und Datum, Sammlung, Regeln und Wissen zum Fund |
+
+Reihenfolge: 1 Wiederwert, 2 Rotstift, 3 GainPlate; die Champions der Familien 4 bis 8 folgen in dieser Reihenfolge,
+wenn die ersten drei durch sind. Menüwahl und Restlos passen nur lose zur Familie 3 (Auswahl und Rezept statt
+Tagebuch); ob sie dort bleiben, zeigt sich beim Umbau. Verkaufsklar, Kaufradar und Möbelwert sind schon in Wiederwert
+und Fundwert aufgegangen.
+
 ## Abstand zum Vorlagen-Blatt (Dauerauftrag des Inhabers, wird jede Runde fortgeschrieben)
 
 Ziel je App: so gut wie die besten ähnlichen Apps bei Funktionen, Design und Nutzererlebnis (Messlatte Nr. 34, 33, 31).
@@ -93,27 +117,30 @@ An keiner App wird angehalten.
 
 | App | Vorlage-Apps benannt | Vorlagen-Blatt im Soll | Abdeckung (Strang) | Abdeckung (Prüfer) | Größte Lücke |
 |---|---|---|---|---|---|
-| Wiederwert | Vendly, Bidstitch, Flippr | ja, in SOLL.md | 75 % | offen | „Angebot prüfen“ als zweiter Einstieg, echte Belege am Preis aus erlaubter Quelle, viele Teile auf einem Foto |
+| Wiederwert | Vendly, Bidstitch, Flippr | ja, in SOLL.md | 80 % | 66 % | „Angebot prüfen“ als zweiter Einstieg, echte Belege am Preis aus erlaubter Quelle, viele Teile auf einem Foto |
 | Habgut | Home Contents, Retinelle, Under My Roof | Blatt liegt in docs/branche/funktionen/Habgut.md, Übernahme ins Soll offen | offen | offen | Export und Wiederherstellung auf zweitem Gerät |
 | Rotstift | GradeUp, ZipGrade, teachify | ja, 16 Zeilen | 75 % | offen | Rückfrage zum Ergebnis, Namen vor dem Senden abdecken, Fehler im Foto anstreichen; Modell-Entscheidung offen |
-| GainPlate | BULKR, MacroFactor, Yazio | ja, 16 Zeilen in SOLL.md | 63 % | offen | Eintragen ohne Foto (Text, Strichcode), Wochenplan mit Einkaufsliste, Tage wechseln |
+| GainPlate | BULKR, MacroFactor, Yazio | ja, 16 Zeilen in SOLL.md | 73 % (ungebaut) | offen | Eintragen ohne Foto (Text, Strichcode), Wochenplan mit Einkaufsliste, Körpermaße und Fortschrittsfotos |
 | Restlos | Foodoholic, SuperCook, FoodShiner | ja | etwa 80 % | offen | Küchenhelfer zum Fragen, Wochenplan mit Tagen, Einkauf-Foto füllt Vorrat |
 | Formwerk | GainFrame, Body tracker, MuscleMax | ja | etwa 75 % | offen | letztes Foto durchscheinend in der Kamera, ältere Fotos einlesen, Wiederholbarkeit messen |
 | Fundwert | im Soll benannt | ja | 79 % | offen | Direktvergleich Nr. 24, Erinnerungen, Wert-Verlauf der Sammlung |
 | Briefklar | Brief verstanden, Levamio, Amtwise, Postklar | ja | 73 % | offen | Rückfragen, Abdecken vor dem Senden, PDF oder Bildschirmfoto statt Kamera (alle Kern) |
 | Wandklar | MoldIQ, RepairLens, „Soll ich lüften?“ | ja | 75 % | offen | Messgerät fotografieren, Rückfrage (Kern), Außenwerte von Hand |
-| Fangbuch | LogIT, AngelStratege, Fangzeit, FishVerify | ja | 92 % | offen | 11 Bundesländer ungeprüft, Direktvergleich Nr. 24, Stand mit Wetter noch ungebaut |
+| Menüwahl | Menu Order AI, VikSchewa, Nellie | ja | 88 % | offen | alle Gerichte nach Passung sortiert, „hat geschmeckt“ fließt ein, Karte aus anderer App teilen |
+| Handfest | Toolbox, BauSmart, BauBudget | ja | 79 % | offen | Angebot fotografieren und erklären, Annahmen neu schätzen, Rückfrage je Schritt |
+| Pfotencheck | VetGPT, Voyage, FellAkte | ja | 77 % | offen | Futter prüfen, Monatsfrage, Impfung als eine Zeile |
+| Fangbuch | LogIT, AngelStratege, Fangzeit, FishVerify | ja | 86 % | offen | 11 Bundesländer ungeprüft, Beispiel-Fotos mit Lizenz, Direktvergleich Nr. 24 |
 | Zutatenklar | TagHalal, Halal Check, Halal AI, KosherScan | ja | 93 % | offen | Nachfragen zum Ergebnis, Direktvergleich Nr. 24, Tipper am Gerät messen |
 | Haltungscheck | im Soll benannt | ja | 89 % | offen | Prüfung vor dem Senden (Kern), erste Auswertung je Übung gratis (Kern), Nachfragen und Video-Standbild |
 | Farbsaison | Palette Hunt u. a. | ja | 86 % | offen | Ausschnitt vor dem Senden (Kern), Übergabe an Stilfaden, Direktvergleich Nr. 24 |
 | Leichtraum | Clean AI u. a. | ja | 86 % | offen | Direktvergleich Nr. 24, Plan mit Korrekturen neu auswerten, Familien-Zuhause (später) |
-| Grünteller | Foodnoms, GapPlate, Plant Power | ja | 86 % | offen | Nachfragen zum Ergebnis (Kern), Zutat ergänzen und neu auswerten (Kern), CSV-Export |
-| Lächelcheck | Enamel, WhiteSmile, Tooth Shade Scanner | ja | 85 % | offen | Nachfragen (Kern), Mund-Schablone und Vorher-Foto (Kern-Runde 2), Direktvergleich Nr. 24; Vorsprung gegenüber Enamel fehlt |
+| Grünteller | Foodnoms, GapPlate, Plant Power | ja | 93 % (ungebaut) | offen | Nachfragen und Zutat ergänzen (Kern), Beispiel-Teller mit echten Fotos |
+| Lächelcheck | Enamel, WhiteSmile, Tooth Shade Scanner | ja | 85 % | offen | Nachfragen (Kern), Mund-Schablone (Kern), Licht-Testfotos und Nr. 24; neuer eigener Vorteil V4 „Ursachen-Spur“ im Soll |
 | Rasenrat | RasenCoach, Lawn Dominator, RASN/Rasenfreude | ja | 75 % | offen | Direktvergleich Nr. 24, Regen und Bodentemperatur, Widget und Kalender-Datei |
 | Haarbild | HairKit, Plume, Regrowl | ja | 80 % (Code, ungebaut) | offen | Neigung und Vorher-Foto in der Kamera (Kern), Widget, Direktvergleich Nr. 24 |
 | Entdeckerfuchs | Seek, BioSnap, ChatKids | ja | 88 % (Code, ungebaut) | offen | Direktvergleich Nr. 24, Familienfreigabe des Abos, Erkennen ohne Internet |
-| Bauchgefühl | Nevie u. a. | ja | 82 % (Code, ungebaut) | offen | Lebensmittel-Liste 69 statt 400, Nachfragen (Kern), Quelle antippbar |
+| Bauchgefühl | Nevie u. a. | ja | 82 % | offen | Lebensmittel-Liste 89 statt 400, Nachfragen (Familien-Baustein), Beispiel-Fotos |
 | Ketoblick | Carb Manager, Stupid Simple Keto, CarbZen | ja | 100 % (2 Zeilen ungebaut) | offen | Freigabe und Direktvergleich Nr. 24, Preis erst auf der Bezahlseite (Kern), Belegfotos |
 | Spurenfrei | SafeBite, Gluten Free Scanner, ALLiCANEAT | ja | 94 % (ungebaut) | offen | Bau und Fotos, Erinnerung als Mitteilung, Familienfreigabe des Abos |
-| Stilfaden | Alta, Whering, Indyx (dazu Acloset, Fits) | ja | 87 % | offen | Nachfragen zum Ergebnis, Wochenplan, Belege Nr. 24 |
-| alle übrigen | ja, siehe `docs/branche/funktionen/README.md` | Blatt liegt vor, Übernahme ins Soll offen | offen | offen | nachrangig, bis Wiederwert, Rotstift und GainPlate fertig sind |
+| Stilfaden | Alta, Whering, Indyx (dazu Acloset, Fits) | ja | 93 % (ungebaut) | offen | Wochenplan, Beispiel-Einträge mit echten Fotos, Belege Nr. 24 |
+| Habgut, Kartenwert und Rest | siehe `docs/branche/funktionen/README.md` | Blatt liegt vor | offen | offen | nachrangig, bis Wiederwert, Rotstift und GainPlate fertig sind |
