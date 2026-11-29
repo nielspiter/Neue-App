@@ -161,9 +161,17 @@ enum ShelfExport {
             let verdict = Rules.overall(reading, overrides: check.overrides, profile: profile)
             let date = check.date.formatted(.dateTime.day().month().year())
             var line = "\(check.onShelf ? "★ " : "")\(check.displayName) · \(verdict.word) · \(date)"
-            let open = Rules.results(for: reading, overrides: check.overrides, profile: profile)
-                .filter { $0.worst != .fits }.map(\.displayName)
+            let results = Rules.results(for: reading, overrides: check.overrides, profile: profile)
+            let open = results.filter { $0.worst != .fits }.map(\.displayName)
             if !open.isEmpty { line += "\n   " + open.joined(separator: ", ") }
+            // Nr. 37: Gründe auf Produktebene (Liste unvollständig, Tabelle abgelaufen) gehen nicht verloren.
+            var notes: [String] = []
+            for diet in profile.diets {
+                for note in Rules.product(diet, results: results, reading: reading).notes where !notes.contains(note) {
+                    notes.append(note)
+                }
+            }
+            if !notes.isEmpty { line += "\n   " + notes.joined(separator: " ") }
             lines.append(line)
         }
         lines += ["", T("shelf.export.foot")]

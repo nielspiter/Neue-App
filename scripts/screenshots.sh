@@ -45,6 +45,8 @@ shot() {
   xcrun simctl terminate "$SIM" "$BUNDLE" 2>/dev/null || true
   xcrun simctl launch "$SIM" "$BUNDLE" -AppleLanguages "(de)" -AppleLocale de_DE "$@" >/dev/null
   sleep 7
+  # Fotos mit Analyse (-shotScan) brauchen auf langsamen Rechnern etwas länger bis zum Ergebnis.
+  case " $* " in *" -shotScan "*) sleep 4 ;; esac
   xcrun simctl io "$SIM" screenshot "$OUT/$APP-$name.png" >/dev/null
   # Ein leeres Foto (einfarbige Fläche, evtl. mit Statusleiste) ist klein. Dann war die Ansicht noch nicht da:
   # einmal länger warten und neu aufnehmen. Bleibt es leer, deutlich melden (App abgestürzt oder Ansicht hängt).
@@ -80,4 +82,11 @@ while read -r name args; do
   # shellcheck disable=SC2086
   shot "$name" $args
 done < "$LIST"
+# Belegbild der Bezahlseite mit größter Schrift für jede App, auch wenn ihre eigene Liste keines hat
+# (Messlatte: beide Tarife und der Kaufknopf müssen erreichbar sein, nichts bricht mitten im Wort um).
+if ! grep -q "showPaywall.*ContentSizeCategory" "$LIST"; then
+  xcrun simctl ui "$SIM" appearance light
+  shot "bezahlseite-groesste-schrift" -shotStage 2 -seedDemo YES -showPaywall YES \
+    -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+fi
 xcrun simctl ui "$SIM" appearance light

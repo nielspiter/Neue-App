@@ -113,6 +113,8 @@
 "discovery.cancel" = "Cancel";
 "paywall.col.free" = "Free";
 "paywall.col.premium" = "Premium";
+"paywall.trialNote.ask" = "If you allow notifications, we will remind you on day %d before the free trial ends.";
+"trial.reminder.detail.ask" = "If you allow notifications, we will remind you that the trial ends soon.";
 "paywall.trialNote" = "We will remind you on day %d with a notification before the free trial ends.";
 "paywall.pending.title" = "Purchase awaiting approval";
 "paywall.pending.message" = "As soon as the purchase is approved, Premium becomes active automatically.";
@@ -180,6 +182,7 @@
 "settings.consent.none" = "No consent to analysis by %@. You will be asked before the next photo.";
 "capture.private" = "Your photo is only sent for analysis, not stored by us and not used for training. Results stay on your iPhone.";
 "onboarding.price" = "Free analyses to start: %1$d. Premium afterwards %2$@ per %3$@, cancel anytime. Nothing is charged before that.";
+"onboarding.price.trial" = "Free analyses to start: %1$d. Premium: %4$d days free, then %2$@ per %3$@, cancel anytime. Nothing is charged before that.";
 "onboarding.price.free" = "Free analyses to start: %d. You will see the Premium price before anything is charged.";
 "capture.switch" = "Switch camera";
 "paywall.fine.sample" = "Sample prices, for screenshots only.";
@@ -248,3 +251,12 @@
 "onboarding.multiple" = "Choose several";
 "settings.help" = "Help";
 "settings.restartIntro" = "Restart the introduction";
+
+/* Zustand eines Ergebnisses (offen, bestätigt, ungeklärt) */
+"state.open" = "Still open";
+"state.confirmed" = "Confirmed";
+"state.unclear" = "Unclear";
+"state.tally.none" = "No entries yet";
+"state.tally.settled" = "%d entries, all confirmed";
+"state.tally.mixed" = "%1$d entries, %2$d confirmed, %3$d still open";
+"state.tally.sumNote" = "includes %d still open";

@@ -451,3 +451,29 @@ final class RedactionTests: XCTestCase {
         XCTAssertEqual(rect.height, 0.2, accuracy: 0.001)
     }
 }
+
+final class ResultStateTests: XCTestCase {
+    func testOnlyCertainAnalysisCountsWithoutConfirmation() {
+        XCTAssertEqual(ResultState.afterAnalysis(.high), .confirmed)
+        XCTAssertEqual(ResultState.afterAnalysis(.medium), .open)
+        XCTAssertEqual(ResultState.afterAnalysis(.low), .open)
+        XCTAssertEqual(ResultState.afterAnalysis(nil), .open)
+        XCTAssertTrue(ResultState.confirmed.countsAsCertain)
+        XCTAssertFalse(ResultState.open.countsAsCertain)
+        XCTAssertFalse(ResultState.unclear.countsAsCertain)
+    }
+
+    func testTallyUsesOneBase() {
+        let tally = ResultTally([.confirmed, .open, .unclear, .confirmed, .open])
+        XCTAssertEqual(tally.total, 5)
+        XCTAssertEqual(tally.confirmed, 2)
+        XCTAssertEqual(tally.open + tally.unclear, 3)
+        XCTAssertEqual(tally.confirmed + tally.open + tally.unclear, tally.total)
+        XCTAssertFalse(tally.isSettled)
+        XCTAssertFalse(tally.sumNote.isEmpty)
+        let settled = ResultTally([.confirmed, .confirmed])
+        XCTAssertTrue(settled.isSettled)
+        XCTAssertTrue(settled.sumNote.isEmpty)
+    }
+}
+
