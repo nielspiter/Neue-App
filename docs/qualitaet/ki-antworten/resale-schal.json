@@ -22,13 +22,14 @@
   "brand_clues": [],
   "material_basis": "unknown",
   "tags_attached": false,
+  "close_up": true,
   "luxury_suspected": false,
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Auf dem Foto ist kein klar verkäuflicher Gegenstand erkennbar, sondern nur ein kleines Textilfragment/Objekt mit Inventarnummer. Dafür lässt sich kein sinnvoller Wiederverkaufswert ansetzen.",
+  "price_reason": "Auf dem Foto ist nur ein stark beschädigtes Stofffragment bzw. eine Textilprobe zu sehen; als Sammlungs- oder Dekorationsobjekt ist der Wert sehr gering.",
   "evidence": {
-   "kind": "",
+   "kind": "Textilfragment auf Trägerpapier",
    "brand": "",
    "size": "",
    "material": ""
@@ -38,54 +39,62 @@
    "flaws": [
     "stark beschädigt",
     "ausgefranst",
-    "unvollständig",
-    "verschmutzt/vergilbt"
+    "mehrere Löcher",
+    "abgenutzt/fehlende Teile"
    ],
-   "summary": "Das Foto zeigt nur ein stark beschädigtes, fragmentarisches Textilstück; eine Funktion oder ein vollständiger Gegenstand ist nicht erkennbar."
+   "summary": "Der Zustand ist sehr schlecht; es ist nur ein kleines, beschädigtes Textilfragment sichtbar."
   },
   "price": {
    "low": 0,
-   "typical": 0,
-   "high": 0,
+   "typical": 5,
+   "high": 10,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
     "low": 0,
-    "typical": 0,
-    "high": 0,
-    "sell_days": 0,
-    "note": "Nicht sinnvoll als Modeartikel verkäuflich."
+    "typical": 5,
+    "high": 10,
+    "sell_days": 999,
+    "note": "Für Modekäufer kaum relevant, höchstens als Kuriosität."
    },
    {
     "marketplace": "kleinanzeigen",
     "low": 0,
-    "typical": 0,
-    "high": 0,
-    "sell_days": 0,
-    "note": "Kein normaler Privatverkauf erkennbar."
+    "typical": 5,
+    "high": 10,
+    "sell_days": 60,
+    "note": "Lokale Sammler oder Bastler könnten Interesse haben."
    },
    {
     "marketplace": "ebay",
     "low": 0,
-    "typical": 0,
-    "high": 0,
-    "sell_days": 0,
-    "note": "Nur als Sammlungs-/Archivobjekt denkbar, aber ohne klaren Marktwert."
+    "typical": 5,
+    "high": 10,
+    "sell_days": 90,
+    "note": "Am ehesten für Sammler oder als Archiv-/Dekostück geeignet."
    }
   ],
-  "best_market": "kleinanzeigen",
+  "best_market": "ebay",
   "listing": {
-   "title": "",
-   "description": "",
-   "hashtags": []
+   "title": "Textilfragment / Stoffprobe 1933.510C",
+   "description": "Kleines Textilfragment bzw. Stoffprobe wie auf den Fotos zu sehen. Der Zustand ist deutlich beschädigt mit Löchern und Ausfransungen. Verkauf als privater Verkauf. Bitte die Fotos genau beachten.",
+   "hashtags": [
+    "stoffprobe",
+    "textilfragment",
+    "sammler",
+    "vintage",
+    "deko"
+   ]
   },
   "tips": [
-   "Falls es ein Museums- oder Sammlungsobjekt ist, Herkunft und Kontext dokumentieren.",
-   "Nur mit genauer Identifikation und Provenienz überhaupt anbieten."
+   "Das Fragment sauber und flach fotografieren, damit Struktur und Schäden besser sichtbar sind.",
+   "Falls vorhanden, Herkunft oder Kontext in der Anzeige nennen.",
+   "Als Sammler- oder Archivstück einstellen, nicht als Modeartikel."
   ],
-  "search_query": "Textilfragment Inventarnummer",
-  "note": "Wert unklar, Fachleute fragen."
+  "search_query": "Textilfragment Stoffprobe",
+  "note": "Nur ein beschädigtes Fragment ist sichtbar; eine genaue Einordnung ist nicht möglich.",
+  "price_source": "unclear"
  }
 }

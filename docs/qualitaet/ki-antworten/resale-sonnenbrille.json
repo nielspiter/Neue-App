@@ -8,13 +8,13 @@
  "antwort": {
   "is_fashion_item": false,
   "item": {
-   "title": "Arbeitsoverall",
+   "title": "Schutzoverall",
    "brand": "",
    "category": "Arbeitskleidung",
    "size": "",
    "color": "dunkelblau",
-   "material": "vermutlich Mischgewebe",
-   "audience": "unisex"
+   "material": "vermutlich Baumwollmischung",
+   "audience": "unknown"
   },
   "brand_confidence": "low",
   "item_group": "other",
@@ -22,24 +22,26 @@
   "brand_clues": [],
   "material_basis": "visual",
   "tags_attached": false,
+  "close_up": false,
   "luxury_suspected": false,
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Ein gebrauchter Arbeitsoverall ohne erkennbare Marke hat nur einen kleinen Wiederverkaufswert; sichtbare Gebrauchsspuren drücken den Preis zusätzlich etwas.",
+  "price_reason": "Ein gebrauchter Schutzoverall bzw. Arbeitsanzug ohne erkennbare Marke hat nur einen kleinen Wiederverkaufswert; sichtbare Nutzungsspuren drücken den Preis zusätzlich.",
   "evidence": {
-   "kind": "Form und Einsatz als Schutzkleidung",
+   "kind": "Arbeitsanzug im Einsatz",
    "brand": "",
    "size": "",
-   "material": "optisch robustes Gewebe"
+   "material": "Optik des Stoffes"
   },
   "condition": {
    "grade": "good",
    "flaws": [
     "sichtbare Gebrauchsspuren",
-    "verschmutzt/abgenutzt an mehreren Stellen"
+    "verschmutzt",
+    "Abnutzung an den Hosenbeinen und Ärmeln"
    ],
-   "summary": "Der Overall wirkt gebraucht, aber noch tragbar; die Funktion wurde aus dem Foto nicht getestet."
+   "summary": "Gebraucht mit deutlichen Arbeitsspuren; Funktion nicht getestet, nur nach Foto beurteilt."
   },
   "price": {
    "low": 8,
@@ -52,44 +54,46 @@
     "marketplace": "vinted",
     "low": 8,
     "typical": 15,
-    "high": 22,
+    "high": 20,
     "sell_days": 30,
-    "note": "Für Arbeitskleidung möglich, aber die Nachfrage ist eher begrenzt."
+    "note": "Für Arbeitskleidung möglich, aber eher kleine Zielgruppe."
    },
    {
     "marketplace": "kleinanzeigen",
     "low": 10,
-    "typical": 18,
+    "typical": 15,
     "high": 25,
     "sell_days": 14,
-    "note": "Lokale Abholung und günstiger Preis passen hier am besten."
+    "note": "Lokal für Arbeitskleidung und Abholung oft am passendsten."
    },
    {
     "marketplace": "ebay",
     "low": 8,
     "typical": 15,
-    "high": 23,
+    "high": 22,
     "sell_days": 35,
-    "note": "Online verkäuflich, aber ohne Marke meist nur mit niedrigem Preis."
+    "note": "Weniger ideal ohne Marke, aber bundesweit sichtbar."
    }
   ],
   "best_market": "kleinanzeigen",
   "listing": {
-   "title": "Arbeitsoverall dunkelblau",
-   "description": "Gebrauchter Arbeitsoverall in gut tragbarem Zustand. Sichtbare Gebrauchsspuren und Verschmutzungen sind vorhanden. Privatverkauf. Die Funktion wurde nicht getestet.",
+   "title": "Schutzoverall Arbeitsanzug dunkelblau",
+   "description": "Gebrauchter Schutzoverall bzw. Arbeitsanzug in dunkler Farbe. Der Zustand ist gebraucht mit sichtbaren Arbeitsspuren und Abnutzung an den Hosenbeinen und Ärmeln. Privatverkauf.",
    "hashtags": [
     "Arbeitskleidung",
-    "Overall",
-    "Workwear",
-    "Schutzkleidung"
+    "Schutzoverall",
+    "Arbeitsanzug",
+    "Werkstatt",
+    "gebraucht"
    ]
   },
   "tips": [
-   "Vor dem Verkauf reinigen und gut auslüften lassen.",
-   "Nahaufnahmen von Etikett, Reißverschluss und eventuellen Größenangaben ergänzen.",
-   "Als günstige Arbeitskleidung oder für Bastel-/Werkstattzwecke einstellen."
+   "Vor dem Einstellen reinigen oder abbürsten.",
+   "Die Marke oder ein Etikett fotografieren, falls vorhanden.",
+   "Als Arbeitskleidung für Werkstatt, Garten oder Hobby gezielt anbieten."
   ],
-  "search_query": "Arbeitsoverall dunkelblau",
-  "note": "Marke und Größe sind auf dem Foto nicht erkennbar."
+  "search_query": "Schutzoverall Arbeitsanzug",
+  "note": "",
+  "price_source": "unclear"
  }
 }

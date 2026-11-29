@@ -154,6 +154,16 @@ struct TaskCard: View {
     var onChange: (() -> Void)?
     @State private var expanded = false
 
+    init(task: Binding<TaskResult>, audience: Audience, editable: Bool = true, maxEditable: Bool = false, onChange: (() -> Void)? = nil) {
+        _task = task
+        self.audience = audience
+        self.editable = editable
+        self.maxEditable = maxEditable
+        self.onChange = onChange
+        // Nur für Bildschirmfotos (`-shotExpand YES`): unsichere Aufgaben aufgeklappt zeigen.
+        _expanded = State(initialValue: UserDefaults.standard.bool(forKey: "shotExpand") && task.wrappedValue.needsCheck)
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Button {
@@ -199,6 +209,12 @@ struct TaskCard: View {
         }
     }
 
+    private var originText: String {
+        if task.confirmed { return T("task.origin.confirmed") }
+        let points = maxEditable ? T("task.origin.pointsEstimated") : T("task.origin.pointsPrinted")
+        return T(task.needsCheck ? "task.origin.unsure" : "task.origin.ai", points)
+    }
+
     @ViewBuilder
     private var details: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -222,6 +238,10 @@ struct TaskCard: View {
                         .font(theme.font(.caption, weight: .semibold))
                         .foregroundStyle(theme.accentSecondary)
                 }
+                // Herkunft der Bewertung: woher Punkte und Urteil stammen und wie sicher sie sind.
+                Label(originText, systemImage: task.confirmed ? "person.crop.circle.badge.checkmark" : "sparkles")
+                    .font(theme.font(.caption)).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
                 if editable { editor }
             } else {
                 HStack(alignment: .top, spacing: 10) {
@@ -467,6 +487,10 @@ struct TextReviewCard: View {
                         Label(T("text.mostly", top.0.title, top.1), systemImage: "target")
                             .font(theme.font(.footnote, weight: .semibold)).foregroundStyle(theme.accentSecondary)
                     }
+                    // Ehrlich: Bei Handschrift kann die KI beim Lesen einzelne Fehler „glätten“ und übersehen.
+                    Label(T("text.limit"), systemImage: "info.circle")
+                        .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
             if !review.correctedText.isEmpty {

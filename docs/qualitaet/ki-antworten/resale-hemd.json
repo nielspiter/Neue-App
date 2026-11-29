@@ -8,9 +8,9 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "Vintage Hemd",
+   "title": "Hemdbluse",
    "brand": "",
-   "category": "Hemd",
+   "category": "Hemdbluse",
    "size": "",
    "color": "Creme",
    "material": "vermutlich Baumwolle",
@@ -22,13 +22,14 @@
   "brand_clues": [],
   "material_basis": "visual",
   "tags_attached": false,
+  "close_up": false,
   "luxury_suspected": false,
   "new_price": 0,
-  "notable": "Wirkt wie ein älteres, traditionelles Hemd mit Stehkragen und verdeckter Knopfleiste.",
+  "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Ein ungebrandetes Vintage-Hemd in sichtbarem gebrauchten Zustand erzielt meist nur einen kleinen Betrag; die Flecken und Knitter drücken den Preis deutlich.",
+  "price_reason": "Unmarkierte Hemdbluse in deutlich getragener, fleckiger Optik; ohne Marke liegt der Wiederverkaufswert niedrig.",
   "evidence": {
-   "kind": "Form und Stehkragen",
+   "kind": "Form und Knopfleiste",
    "brand": "",
    "size": "",
    "material": "Optik des Stoffes"
@@ -36,62 +37,63 @@
   "condition": {
    "grade": "fair",
    "flaws": [
-    "sichtbare Flecken/Verfärbungen vorne",
-    "starke Knitterfalten",
-    "allgemeine Gebrauchsspuren"
+    "sichtbare Flecken/Verfärbungen",
+    "starke Knitterung",
+    "gebrauchsspuren an den Ärmeln und Bündchen"
    ],
-   "summary": "Gebrauchter Zustand mit deutlichen Flecken und Falten; keine Funktion zu prüfen."
+   "summary": "Deutlich getragen und verschmutzt, aber noch verkäuflich. Keine Marke oder Größe erkennbar."
   },
   "price": {
-   "low": 2,
-   "typical": 3,
+   "low": 3,
+   "typical": 4,
    "high": 5,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 2,
-    "typical": 3,
+    "low": 3,
+    "typical": 4,
     "high": 5,
-    "sell_days": 14,
-    "note": "Gut für Vintage- und Kleidungsstücke, aber der Zustand begrenzt den Preis."
+    "sell_days": 30,
+    "note": "Für günstige Vintage- oder Basic-Teile geeignet, aber der Zustand drückt den Preis."
    },
    {
     "marketplace": "kleinanzeigen",
     "low": 2,
     "typical": 3,
     "high": 4,
-    "sell_days": 21,
-    "note": "Lokal eher günstig, besonders bei unklarem Brand und sichtbaren Flecken."
+    "sell_days": 20,
+    "note": "Lokal als günstiges Einzelteil oder im Paket am ehesten verkäuflich."
    },
    {
     "marketplace": "ebay",
-    "low": 2,
-    "typical": 3,
-    "high": 4,
-    "sell_days": 30,
-    "note": "Für Vintage-Käufer interessant, aber ohne Marke nur begrenzt gefragt."
+    "low": 3,
+    "typical": 4,
+    "high": 5,
+    "sell_days": 35,
+    "note": "Ohne Marke und mit Flecken eher nur für Schnäppchenjäger interessant."
    }
   ],
-  "best_market": "vinted",
+  "best_market": "kleinanzeigen",
   "listing": {
-   "title": "Vintage Hemd Stehkragen creme",
-   "description": "Älteres Hemd mit Stehkragen und verdeckter Knopfleiste. Der Stoff wirkt leicht und angenehm, die Passform ist eher locker. Sichtbare Flecken/Verfärbungen vorne sowie deutliche Knitterfalten sind vorhanden. Privatverkauf.",
+   "title": "Hemdbluse creme",
+   "description": "Hemdbluse in cremefarbener Optik mit langer Knopfleiste. Der Zustand ist gebraucht mit sichtbaren Flecken/Verfärbungen und deutlicher Knitterung. Privatverkauf.",
    "hashtags": [
-    "vintagehemd",
-    "stehkragen",
-    "hemd",
+    "Hemdbluse",
     "creme",
-    "retro"
+    "Vintage",
+    "Basic",
+    "gebraucht"
    ]
   },
   "tips": [
-   "Vor dem Fotografieren waschen oder professionell reinigen, das hebt den Preis am stärksten.",
-   "Den Kragen und die Flecken in Nahaufnahme zeigen, damit Käufer den Zustand einschätzen können.",
-   "Als Vintage-/Retro-Hemd mit passenden Suchbegriffen einstellen."
+   "Vor dem Einstellen waschen und gut bügeln, das verbessert den Eindruck deutlich.",
+   "Flecken ehrlich in Nahaufnahme zeigen, damit es keine Rückfragen gibt.",
+   "Als günstiges Paket mit weiteren Oberteilen anbieten."
   ],
-  "search_query": "Vintage Hemd Stehkragen",
-  "note": "Marke und Größe sind nicht erkennbar, daher nur eine vorsichtige Schätzung."
+  "search_query": "Hemdbluse creme",
+  "note": "Marke, Größe und exakter Materialmix sind auf dem Foto nicht erkennbar.",
+  "price_source": "table"
  }
 }

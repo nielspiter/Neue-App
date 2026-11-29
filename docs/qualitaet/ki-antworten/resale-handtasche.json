@@ -22,29 +22,32 @@
   "brand_clues": [
    "Staubbeutel mit Hermès-Logo",
    "typische Kelly-Form",
-   "Schloss und Beschläge im Hermès-Stil"
+   "goldfarbene Beschläge",
+   "Schloss mit Schlüssel",
+   "H-Logo auf dem Staubbeutel"
   ],
   "material_basis": "visual",
   "tags_attached": false,
+  "close_up": false,
   "luxury_suspected": true,
   "new_price": 0,
-  "notable": "Klassische Kelly-Form, aber die Echtheit lässt sich aus dem Foto nicht bestätigen.",
+  "notable": "Klassische Kelly-Silhouette, die am Markt stark gefragt ist.",
   "asking_price_seen": 0,
-  "price_reason": "Eine Hermès-Kelly erzielt gebraucht hohe Preise; die sichtbaren Gebrauchsspuren und die nicht bestätigte Echtheit drücken den Wert deutlich.",
+  "price_reason": "Eine Hermès-Kelly in dieser Optik erzielt gebraucht hohe Preise; der sichtbare Zustand mit leichten Gebrauchsspuren drückt den Wert etwas.",
   "evidence": {
-   "kind": "Form und Verschluss der Tasche",
-   "brand": "Staubbeutel-Logo und Designmerkmale",
+   "kind": "Form und Beschläge",
+   "brand": "Staubbeutel-Logo und Taschenform",
    "size": "",
-   "material": "Oberfläche und Struktur der Tasche"
+   "material": "Oberfläche und Haptik wirken wie Leder"
   },
   "condition": {
    "grade": "good",
    "flaws": [
-    "sichtbare Druckstellen/Abdrücke auf dem Leder",
-    "leichte Kanten- und Gebrauchsspuren",
-    "mögliche Abriebspuren an den Trageriemen"
+    "leichte Gebrauchsspuren an Kanten und Griff",
+    "sichtbare Druckstellen/Prägung im Leder",
+    "leichte Abriebspuren an den Ecken"
    ],
-   "summary": "Gebrauchter Zustand mit sichtbaren Spuren; die Funktion wurde nicht getestet und die Echtheit ist anhand des Fotos nicht verifiziert."
+   "summary": "Guter gebrauchter Zustand mit sichtbaren, aber nicht gravierenden Tragespuren; Echtheit sollte vor dem Verkauf geprüft werden."
   },
   "price": {
    "low": 360,
@@ -59,15 +62,15 @@
     "typical": 600,
     "high": 900,
     "sell_days": 45,
-    "note": "Für Luxusartikel möglich, aber Käufer sind dort oft vorsichtiger bei hochpreisigen Taschen."
+    "note": "Für Luxusartikel möglich, aber Käufer erwarten gute Fotos und Echtheitsnachweise."
    },
    {
     "marketplace": "kleinanzeigen",
     "low": 310,
     "typical": 510,
     "high": 770,
-    "sell_days": 30,
-    "note": "Lokale Abholung und Verhandlung sind hier oft gut für teure Taschen."
+    "sell_days": 35,
+    "note": "Lokale Abholung und Verhandlung sind üblich, bei so einem Wert aber mit Vorsicht."
    },
    {
     "marketplace": "ebay",
@@ -75,27 +78,28 @@
     "typical": 570,
     "high": 860,
     "sell_days": 60,
-    "note": "Gut für Luxus- und Sammlerstücke, aber Authentizität muss sauber belegt werden."
+    "note": "Geeignet für teure Sammlerstücke, jedoch nur mit sehr guter Dokumentation."
    }
   ],
   "best_market": "ebay",
   "listing": {
    "title": "Hermès Kelly Bag grün",
-   "description": "Elegante Handtasche mit klassischer Form und Schulterriemen. Der Zustand ist gebraucht mit sichtbaren Druckstellen und leichten Kanten- bzw. Gebrauchsspuren. Der Staubbeutel ist vorhanden. Privatverkauf.",
+   "description": "Elegante Handtasche in grünem Farbton mit Schulterriemen und Schloss. Der Zustand ist gebraucht mit sichtbaren Tragespuren an Kanten, Griff und Oberfläche. Der Staubbeutel ist vorhanden. Privatverkauf.",
    "hashtags": [
-    "Hermes",
+    "Hermès",
     "Kelly",
     "Handtasche",
     "Luxus",
-    "Vintage"
+    "grün"
    ]
   },
   "tips": [
-   "Echtheitsnachweise, Seriennummer und Innenfotos ergänzen.",
-   "Alle Beschläge, Kanten und das Innenleben gut ausleuchten.",
-   "Vor dem Verkauf vorsichtig reinigen und den Staubbeutel mit fotografieren."
+   "Echtheitsprüfung und Serien-/Datumsdetails ergänzen.",
+   "Mehrere scharfe Fotos von Ecken, Schloss, Innenraum und Beschlägen machen.",
+   "Mit Staubbeutel und Zubehör verkaufen, das erhöht die Nachfrage."
   ],
   "search_query": "Hermès Kelly Bag",
-  "note": "Echtheit kann aus dem Foto nicht bestätigt werden; bei Luxusartikeln ist eine Prüfung sinnvoll."
+  "note": "Echtheit konnte anhand des Fotos nicht bestätigt werden; vor dem Verkauf bitte prüfen lassen.",
+  "price_source": "table"
  }
 }

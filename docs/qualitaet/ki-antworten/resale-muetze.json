@@ -9,11 +9,11 @@
   "is_fashion_item": true,
   "item": {
    "title": "SPORT Mütze",
-   "brand": "",
+   "brand": "SPORT",
    "category": "Mütze",
    "size": "",
    "color": "Schwarz/Creme",
-   "material": "vermutlich Wolle oder Wollmischung",
+   "material": "",
    "audience": "unisex"
   },
   "brand_confidence": "low",
@@ -21,78 +21,77 @@
   "price_class": "no_name",
   "brand_clues": [
    "Etikett mit 'SPORT'",
-   "US-Flaggen-Detail am Patch"
+   "US-Flaggen-Detail am Rand"
   ],
   "material_basis": "unknown",
   "tags_attached": true,
+  "close_up": false,
   "luxury_suspected": false,
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Eine einfache Strickmütze ohne klar erkennbare Marke; der sichtbare Zustand wirkt gut, aber das generische SPORT-Label begrenzt den Wiederverkaufswert deutlich.",
+  "price_reason": "Eine einfache Strickmütze ohne klaren Markenwert; der Zustand wirkt neu mit Etikett, aber das generische SPORT-Label begrenzt den Preis deutlich.",
   "evidence": {
-   "kind": "Form und Strickmuster",
-   "brand": "Patch mit 'SPORT' vorne",
-   "size": "Etikett am Anhänger nicht lesbar",
-   "material": "nur optisch erkennbar"
+   "kind": "Form und Bommel",
+   "brand": "Etikett vorne",
+   "size": "",
+   "material": ""
   },
   "condition": {
    "grade": "new_with_tags",
-   "flaws": [
-    "leichtes Fusseln sichtbar"
-   ],
-   "summary": "Mit anhängendem Preisschild; optisch guter Zustand, nur leichtes Fusseln erkennbar."
+   "flaws": [],
+   "summary": "Mit Etikett, keine sichtbaren Gebrauchsspuren."
   },
   "price": {
-   "low": 2,
+   "low": 3,
    "typical": 4,
-   "high": 6,
+   "high": 5,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 2,
+    "low": 3,
     "typical": 4,
-    "high": 6,
+    "high": 5,
     "sell_days": 14,
-    "note": "Passt gut zu Vinted, weil Mützen dort schnell an Privatkäufer gehen."
+    "note": "Passt gut zu Modekäufern für günstige Accessoires."
    },
    {
     "marketplace": "kleinanzeigen",
     "low": 2,
     "typical": 3,
-    "high": 5,
-    "sell_days": 10,
-    "note": "Lokal gut verkäuflich, aber meist mit etwas mehr Preisverhandlung."
+    "high": 4,
+    "sell_days": 21,
+    "note": "Lokal eher als günstiges Einzelteil oder im Bundle interessant."
    },
    {
     "marketplace": "ebay",
-    "low": 2,
+    "low": 3,
     "typical": 4,
-    "high": 6,
-    "sell_days": 21,
-    "note": "Eher okay, aber ohne klare Marke weniger stark als auf Mode-Plattformen."
+    "high": 5,
+    "sell_days": 18,
+    "note": "Für eine einfache Mütze meist weniger stark als Vinted."
    }
   ],
   "best_market": "vinted",
   "listing": {
    "title": "SPORT Mütze schwarz/creme mit Bommel",
-   "description": "Strickmütze in gutem Zustand mit anhängendem Preisschild. Das Material wirkt weich und warm, die genaue Zusammensetzung ist auf dem Foto nicht lesbar. Leichtes Fusseln ist sichtbar. Privatverkauf.",
+   "description": "Strickmütze mit Bommel in Schwarz und Creme. Mit Etikett und ohne sichtbare Gebrauchsspuren. Privatverkauf.",
    "hashtags": [
-    "mütze",
-    "strickmütze",
-    "wintermütze",
-    "bommelmütze",
-    "sport"
+    "Mütze",
+    "Strickmütze",
+    "Bommel",
+    "Winteraccessoire"
    ]
   },
   "tips": [
-   "Das Preisschild und das Markenetikett gut sichtbar fotografieren.",
-   "Vor dem Einstellen vorsichtig entpillen bzw. Fusseln entfernen.",
-   "Im Herbst/Winter einstellen, dann verkauft sie sich meist schneller."
+   "Etikett und das Markenlabel gut fotografieren.",
+   "Die Mütze sauber und formstabil präsentieren.",
+   "Im Winter verkaufen, dann ist die Nachfrage höher."
   ],
   "search_query": "SPORT Mütze Bommel",
-  "note": "Die Marke ist nicht sicher bestimmbar, daher konservativ bewertet."
+  "note": "",
+  "price_source": "table"
  }
 }

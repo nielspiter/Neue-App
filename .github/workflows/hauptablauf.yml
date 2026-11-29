@@ -36,8 +36,12 @@ jobs:
           rm -rf proxy Packages
           git checkout "origin/$SAMMEL" -- proxy Packages Apps && git reset -q
           line=$(grep -v '^#' qa/hauptablauf-anfrage.txt | grep -v '^\s*$' | tail -n 1)
-          app=${line%% *}; files=${line#* }
+          # Zeile: App Foto1|Foto2 [;; Knöpfe in Vorrang-Reihenfolge, | getrennt [;; Ziel-Knöpfe, | getrennt]]
+          rest=${line#* }; app=${line%% *}
+          files=$(awk -F ' ;; ' '{print $1}' <<< "$rest"); knoepfe=$(awk -F ' ;; ' '{print $2}' <<< "$rest"); ziel=$(awk -F ' ;; ' '{print $3}' <<< "$rest")
           echo "APP=$app" >> "$GITHUB_ENV"
+          [ -n "$knoepfe" ] && echo "QA_KNOEPFE=$knoepfe" >> "$GITHUB_ENV"
+          [ -n "$ziel" ] && echo "QA_ZIEL=$ziel" >> "$GITHUB_ENV"
           mkdir -p "$RUNNER_TEMP/fotos"; paths=""; i=0
           IFS='|' read -ra list <<< "$files"
           for f in "${list[@]}"; do

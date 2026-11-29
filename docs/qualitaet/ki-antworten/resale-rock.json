@@ -8,11 +8,11 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "Hose mit braunem Seitenstreifen",
+   "title": "Hose",
    "brand": "",
    "category": "Hose",
    "size": "",
-   "color": "Dunkelblau/Braun",
+   "color": "Dunkelblau",
    "material": "",
    "audience": "unknown"
   },
@@ -22,13 +22,14 @@
   "brand_clues": [],
   "material_basis": "unknown",
   "tags_attached": false,
+  "close_up": true,
   "luxury_suspected": false,
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Eine schlichte Hose ohne erkennbare Marke oder Materialangabe erzielt gebraucht meist nur einen kleinen Betrag; der sichtbare Seitenstreifen macht sie etwas auffälliger, aber nicht deutlich wertvoller.",
+  "price_reason": "Die Hose wirkt schlicht und ohne erkennbaren Markenhinweis; der sichtbare Zustand ist ordentlich, aber ohne Label ist der Wiederverkaufswert eher niedrig.",
   "evidence": {
-   "kind": "Form und Bundbereich",
+   "kind": "Form und Bund der Hose",
    "brand": "",
    "size": "",
    "material": ""
@@ -36,61 +37,60 @@
   "condition": {
    "grade": "good",
    "flaws": [
-    "leichte Gebrauchsspuren sichtbar",
-    "mögliche kleine Druck-/Faltspuren am Stoff"
+    "leichte Falten/Abdrücke durch die Aufhängung"
    ],
-   "summary": "Der Zustand wirkt insgesamt ordentlich, genaue Material- oder Markendetails sind auf dem Foto nicht erkennbar."
+   "summary": "Der Zustand wirkt insgesamt ordentlich; nur leichte Druckstellen sind sichtbar."
   },
   "price": {
-   "low": 4,
-   "typical": 6,
-   "high": 9,
+   "low": 6,
+   "typical": 8,
+   "high": 10,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 4,
-    "typical": 6,
-    "high": 9,
+    "low": 6,
+    "typical": 8,
+    "high": 10,
     "sell_days": 14,
-    "note": "Gut für Modekäufer, wenn die Hose sauber fotografiert und gut beschrieben ist."
+    "note": "Für einfache Kleidung gut geeignet, wenn die Hose sauber und gut fotografiert ist."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 3,
-    "typical": 5,
-    "high": 8,
+    "low": 5,
+    "typical": 7,
+    "high": 9,
     "sell_days": 10,
-    "note": "Vor Ort und für günstige Hosen oft passend, aber meist mit Verhandlung."
+    "note": "Lokal oft schneller verkäuflich, aber meist mit etwas mehr Preisverhandlung."
    },
    {
     "marketplace": "ebay",
-    "low": 3,
-    "typical": 6,
-    "high": 9,
+    "low": 6,
+    "typical": 8,
+    "high": 10,
     "sell_days": 21,
-    "note": "Eher für Käufer, die gezielt nach einer bestimmten Optik suchen."
+    "note": "Ohne Marke eher weniger stark, aber bundesweit erreichbar."
    }
   ],
   "best_market": "vinted",
   "listing": {
-   "title": "Hose mit braunem Seitenstreifen",
-   "description": "Schlichte Hose in dunkler Farbe mit braunem Seitenstreifen. Der Zustand ist insgesamt ordentlich, leichte Gebrauchsspuren sind sichtbar. Weitere Details zu Marke, Größe oder Material sind auf dem Foto nicht erkennbar. Privatverkauf.",
+   "title": "Hose dunkelblau",
+   "description": "Schlichte Hose in Dunkelblau. Der Zustand ist insgesamt gut, sichtbar sind nur leichte Druckstellen durch die Aufhängung. Private sale.",
    "hashtags": [
-    "hose",
-    "streifen",
+    "Hose",
     "dunkelblau",
-    "vintage",
-    "casual"
+    "basic",
+    "secondhand"
    ]
   },
   "tips": [
-   "Ein Foto der kompletten Hose und des Etiketts ergänzt die Anzeige sinnvoll.",
-   "Vor dem Einstellen waschen und glatt aufhängen, damit der Stoff besser wirkt.",
-   "Mit genauer Größenangabe lässt sich die Hose meist schneller verkaufen."
+   "Die Hose glatt bügeln und bei Tageslicht fotografieren.",
+   "Ein Foto von Vorder- und Rückseite erhöht die Chancen.",
+   "Sauberkeit und genaue Passform in der Anzeige betonen."
   ],
-  "search_query": "Hose Seitenstreifen",
-  "note": "Marke, Größe und Material sind auf dem Foto nicht erkennbar, daher nur eine vorsichtige Schätzung."
+  "search_query": "dunkelblaue Hose",
+  "note": "Ohne Marke und ohne Größenetikett ist die Schätzung nur grob möglich.",
+  "price_source": "table"
  }
 }

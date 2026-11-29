@@ -56,6 +56,19 @@ Getrennt ausgewiesen: **Produkt** 28 von 34 Punkten in Teil A. **Genauigkeit der
 2. Belege: Auf dem Schwärzen-Foto liegt die Kamera-Abfrage des Systems über dem Bild, sodass das Schwärzen selbst nur halb zu sehen ist (der englische Text kommt von der Sprache des Simulators; der deutsche Text ist in `project.yml` und `InfoPlist.strings` vorhanden). Fragebogen-Foto vom 28.11. Tipper und Zeit gegen einen neuen KI-Chat sind nicht gemessen (A16).
 3. Rechtsfrage Arbeiten von Kindern an einen KI-Dienst in den USA bleibt beim Inhaber; das Schwärzen mildert sie, löst sie aber nicht.
 
+### Fünfte Prüfung (2026-11-29, 08:30 UTC, Sammelzweig `5050e3b`; Fotos von 08:17 UTC; Rezepttest 3 auf Zweig 3eas0q `rotstift-2026-11-29-c`)
+
+**Geprüfte Punktzahl (F3.2): 83,3 von 100** (vierte Prüfung 81,1) · Teil A 33,3 (35 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 35,0 (28 von 32). Diese Zahl gilt. Sie gibt nichts frei.
+
+Getrennt ausgewiesen: **Produkt** 28 von 34 Punkten in Teil A. **Genauigkeit der Auswertung** 7 von 8 (Testmodell).
+
+**Behoben und mit Foto belegt:** Die Begrüßung verspricht nicht mehr „findet jeden Fehler“, sondern „prüft, erklärt und übt mit dir“, und zeigt ein echtes Beispiel mit angestrichenen Fehlern. Am korrigierten Text steht „Bei Handschrift kann die KI einzelne Fehler übersehen, weil sie beim Lesen glättet. Lies den Text am besten noch einmal selbst.“ Die unsichere Aufgabe zeigt aufgeklappt „Schwer zu lesen. Gelesen als: 124 oder 144?“. Damit ist A12 erfüllt: Die App behauptet nicht mehr, als sie kann.
+
+**Was bleibt**
+1. Die Sache selbst ist nicht gelöst, nur ehrlich gesagt: Im deutschen Aufsatz findet das Testmodell 2 von 4 Fehlern (vorläufig, die Prüfliste enthielt Wörter aus dem Testfall; der Strang hat das selbst gemeldet und ersetzt). Das ist der wichtigste Punkt für die Modellwahl vor dem Einreichen. Der Hinweis steht klein und grau unter dem Text; bei einem Aufsatz in Kinderhandschrift gehört er an den Anfang.
+2. Tipper und Zeit gegen einen neuen KI-Chat sind nur geschätzt (A16 bleibt „teilweise“). Schwärzen-Foto weiter mit Kamera-Abfrage im Bild, Fragebogen-Foto vom 28.11.
+3. Rechtsfrage Arbeiten von Kindern an einen KI-Dienst in den USA liegt beim Inhaber.
+
 Quelle der Marktdaten: `docs/branche/06-alltag-natur-schrift.md`, Abschnitt „Rotstift“.
 Geprüft wurde nur am Code und an den neun Bildschirmfotos `docs/screenshots/Rotstift-*.jpg`. Es gab noch keinen
 Rundgang im Simulator (Stufe 1) und keine Testfotos gegen die KI (Stufe 2). Was nur so zu prüfen wäre, ist höchstens
@@ -66,7 +79,7 @@ Rundgang im Simulator (Stufe 1) und keine Testfotos gegen die KI (Stufe 2). Was 
 **Vorlage-Apps** (nach `docs/branche/funktionen/Rotstift.md`, Vorlagen-Blatt): **GradeUp** (Hauptvorlage: Blatt scannen,
 Fehler markieren, sammeln, neu üben), **ZipGrade** (Ergebnisse nach Kind, Fach, Arbeit; Export), **teachify** (Datenschutz vor
 der KI, Lösungsblatt, Notenspiegel). Dazu Einzelideen von Korektly und Rotfeder. Gegner im Alltag: Foto direkt in ChatGPT.
-**Hauptvorteil (Nr. 29):** Ein Foto, jeder Fehler markiert und erklärt (Mathe und jede Sprache), Note nur, wenn sicher.
+**Hauptvorteil (Nr. 29):** Ein Foto, gefundene Fehler markiert und erklärt (bei Handschrift mit ehrlichem Hinweis, dass einzelne übersehen werden können) (Mathe und jede Sprache), Note nur, wenn sicher.
 
 | Übernommen von | Funktion oder Ablauf | Stand |
 |---|---|---|
@@ -232,3 +245,6 @@ Aus der Gegenprüfung vom 29.11. (69,8):
 | 2 | 2026-11-28 | nicht nach 3.0 bewertet | Eigene Notengrenzen, Lösungsblatt freiwillig als Maßstab, 7 Tage gratis, Messlatte-3.0-Abschnitte (Freigabetest, Anspruch, Bedarf, Tabellen, Datenblatt). Bau und Tests grün am Stand `191341c` (CI-Lauf 46178424965) |
 | 3 | 2026-11-29 | 69,8 (Gegenprüfung am Stand vor Runde 3) | Sätze und Texte in jeder Sprache korrigieren (jeder Fehler mit Regel, richtige und bessere Fassung), erst wörtlich abschreiben, bei unlesbaren Wörtern nachfragen, Fehler-Sammlung und Übungsblatt mit Vorschau, „Das kommt immer wieder“, „Frag nach“, Beispiel-Heftseiten und Bildschirmfotos vom Herzstück, ehrliches Datenblatt zu Namen |
 | 3b | 2026-11-29 | 76,7 (dritte Prüfung, Stand `2781a84`) | Antwort auf die dritte Prüfung: Englisch-Beispiel mit Punkten (zeigte „Keine Schularbeit“), Laufberichte des Rezepttests abgelegt (`docs/qualitaet/rezepttest/rotstift-2026-11-29` und `-b`), neue Bildschirmfotos `2-schwaerzen` (Heftseite mit Name und Klasse, `qa-schwaerzen.jpg`) und `4f-fuerskind`, Übungsblatt ohne doppelte Aufgaben und ohne die Schreibaufgabe selbst, „Erst 1 Aufgabe prüfen“, Fehler-Sammlung ohne schwebenden Knopf; Schwärz-Foto als letztes (Kamera-Abfrage) |
+| 3c | 2026-11-29 | 81,1 (vierte Prüfung, Stand `fedcdd5`) | Antwort auf die vierte Prüfung: Begrüßung ehrlich („prüft, erklärt und übt mit dir“ statt „findet jeden Fehler“, „Fehler markiert“ statt „jeder Fehler“), Hinweis an jedem korrigierten Text „Bei Handschrift kann die KI einzelne Fehler übersehen“, Rezept: Prüfliste für typische Fehler deutscher Kindertexte (das/dass, Großschreibung, ie/i, Dehnung, Doppelkonsonanten, tz/ck, ss/ß), noch nicht im Test gemessen. Zeit- und Tipper-Messung gegen einen KI-Chat beim Test-Strang angefragt. Abzählung am Ablauf: Rotstift 3 Tipper vom Start bis zum Ergebnis (Arbeit korrigieren, Auslöser, So senden), ein KI-Chat mindestens 6 Tipper plus getippte Anweisung (neuer Chat, Plus, Kamera, Auslöser, Foto verwenden, Anweisung schreiben, Senden); Stoppuhr-Zeiten folgen |
+| 3d | 2026-11-29 | – | Rezepttest 3 (`3eas0q`, `rotstift-2026-11-29-c`, 8 Auswertungen, 0,05 €): Aufsatz 2 von 4 statt 1 von 4, Englisch 6/6 ohne falsche Treffer, krakelig 3/3, Einmaleins 2/2. **Vorläufig:** Die Prüfliste nannte Wörter aus dem Testfall; sie sind in `c6515879` durch allgemeine Beispiele ersetzt, die in keinem Test- oder Freigabefall vorkommen. Nachmessung zusammen mit der nächsten Rezept-Änderung. Zeit und Tipper (geschätzt, nicht gestoppt): Rotstift 3 Tipper, ca. 10–15 s bis zum Ergebnis (Auswertung gemessen 3,3–4,8 s); neuer KI-Chat ab 6 Tipper plus getippte Anweisung, ca. 30–45 s |
+| 4 | 2026-11-29 | – | Begrüßung mit echtem Beispiel (Kern-Baustein `.showcase`: Ausschnitt der englischen Beispielseite, go → went, freinds → friends, „Warum went?“, darunter „3 Korrekturen gratis, kein Konto“), Herkunft und Sicherheit je Aufgabe (KI sicher/unsicher gelesen, von dir bestätigt, Höchstpunkte vom Blatt oder geschätzt), Bildschirmfoto mit aufgeklappter unsicherer Aufgabe; Kern-Runde mit Bezahlseite (Abos unter dem Kopf, große Schrift) übernommen; Begrüßungsbild im Kachel-Verhältnis (breites Bild schob die Seite über den Rand) |

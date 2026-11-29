@@ -10,9 +10,15 @@
 
 /* Fragebogen */
 "q.welcome.title" = "A second pair of eyes";
-"q.welcome.sub" = "Photo of homework, a test or a sentence in any language: Rotstift finds every mistake, you decide.";
-"q.welcome.b1" = "Maths, languages and more: every mistake marked, fixed and explained";
+"q.welcome.sub" = "Photo of homework, a test or a sentence in any language: Rotstift checks, explains and practises with you, you decide.";
+"q.welcome.b1" = "Maths, languages and more: mistakes marked, fixed and explained";
 "q.welcome.b2" = "Mistakes explained for children, plus matching exercises";
+"q.welcome.l1" = "go → went";
+"q.welcome.l1.detail" = "Past tense (simple past)";
+"q.welcome.l2" = "freinds → friends";
+"q.welcome.l2.detail" = "Spelling";
+"q.welcome.l3" = "Why “went”?";
+"q.welcome.l3.detail" = "Ask, Rotstift explains";
 "q.welcome.b3" = "3 free checks, no account. Before any photo is sent, Rotstift asks you and says where it goes.";
 "q.role.title" = "Who is correcting?";
 "q.role.sub" = "This sets the tone and the explanations.";
@@ -294,11 +300,12 @@
 "scan.key.hint" = "Do you have the answers from the book or the teacher? Add a photo and Rotstift will follow them.";
 "text.title" = "Text and language";
 "text.count" = "%d mistakes";
+"text.limit" = "With handwriting the AI can miss single mistakes because it smooths words while reading. Best read the text once more yourself.";
 "text.marked" = "Mistakes in the text";
 "text.mostly" = "Most often: %@ (%d×)";
 "text.corrected" = "Correct version";
 "text.improved" = "Sounds even better like this";
-"text.errors" = "Every mistake explained";
+"text.errors" = "Mistakes found, explained";
 "text.copy" = "Copy";
 "text.kind.spelling" = "Spelling";
 "text.kind.grammar" = "Grammar";
@@ -341,3 +348,8 @@
 
 "shot.ask.question" = "Why is it \"went\" and not \"go\"?";
 "sheet.preview.title" = "Correction sheet";
+"task.origin.confirmed" = "Checked and confirmed by you.";
+"task.origin.ai" = "AI suggestion, read clearly. %@";
+"task.origin.unsure" = "AI suggestion, read with doubt. %@";
+"task.origin.pointsPrinted" = "Maximum points taken from the sheet.";
+"task.origin.pointsEstimated" = "Maximum points estimated, none were printed on the sheet.";
