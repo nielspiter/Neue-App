@@ -9,6 +9,7 @@
 3e-wochenplan -shotStage 2 -seedDemo YES -showWeekPlan YES
 4-verlauf -shotStage 2 -seedDemo YES -startTab diary
 5-fortschritt -shotStage 2 -seedDemo YES -startTab progress
+5b-koerpermasse -shotStage 2 -seedDemo YES -startTab progress -scrollTo measures
 6-profil -shotStage 2 -seedDemo YES -startTab profile
 7-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 dark

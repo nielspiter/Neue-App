@@ -184,8 +184,8 @@ final class GainPlanTests: XCTestCase {
         XCTAssertEqual(cal.component(.weekday, from: plan.weekStart), 2) // Montag
         for day in plan.days {
             XCTAssertEqual(day.dishes.count, 4)
-            XCTAssertEqual(day.kcal, 3000, accuracy: 500)
-            XCTAssertTrue([0.75, 1, 1.25, 1.5].contains(day.factor))
+            XCTAssertEqual(day.kcal, 3000, accuracy: 200)
+            XCTAssertTrue((0.75...1.5).contains(day.factor))
         }
         // Einkauf = Summe aller Zutaten, auf 50 g aufgerundet.
         let oatsNeeded = plan.days.reduce(0.0) { sum, day in
@@ -195,12 +195,20 @@ final class GainPlanTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(oats, oatsNeeded)
         XCTAssertLessThan(oats - oatsNeeded, 50)
         XCTAssertEqual(WeekPlan.factor(target: 5000, base: 2000), 1.5)
-        XCTAssertEqual(WeekPlan.factor(target: 1000, base: 2000), 0.75)
+        XCTAssertEqual(WeekPlan.factor(target: 1000, base: 2000), 0.8) // 0,75 → auf Zehntel gerundet
+        XCTAssertEqual(WeekPlan.factor(target: 2960, base: 3350), 0.9)
     }
 
     func testWeekPlanPrefersEasyDishesForSmallAppetite() {
         let plan = WeekPlan.make(kcalTarget: 2800, appetite: "hard", start: Date(timeIntervalSince1970: 1_800_000_000))
         let easyShare = Double(plan.days.flatMap(\.dishes).filter(\.easy).count) / 28
         XCTAssertGreaterThan(easyShare, 0.5)
+    }
+
+    func testMeasureChangeRoundsAndSkipsMissing() {
+        XCTAssertEqual(MeasureChange.diff(first: 31.5, last: 33.2), 1.5)
+        XCTAssertEqual(MeasureChange.diff(first: 80, last: 79.1), -1)
+        XCTAssertNil(MeasureChange.diff(first: 0, last: 33))
+        XCTAssertNil(MeasureChange.diff(first: 31, last: 0))
     }
 }
