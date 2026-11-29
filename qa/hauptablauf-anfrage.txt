@@ -2,3 +2,5 @@
 Wiederwert Denimjeans2.JPG|A pair of white shoes.jpg
 # 23:10 UTC erneut: Lauf 1 lief im Demo-Modus (App nimmt nur https), jetzt mit HTTPS-Vorschaltung.
 Wiederwert Denimjeans2.JPG|A pair of white shoes.jpg
+# 29.11. 01:50 UTC: neuer Stand (Rezept mit Preistabelle 44564b3, ohne Zufall), heutiges Modell
+Wiederwert Denimjeans2.JPG|A pair of white shoes.jpg
