@@ -8,6 +8,8 @@ struct RootView: View {
     @Environment(\.modelContext) private var context
     @State private var tab = "water"
     @State private var showScan = false
+    @State private var shotCatch: Catch?
+    @State private var shotCalendar = false
 
     var body: some View {
         TabShell(
@@ -33,6 +35,20 @@ struct RootView: View {
         .onAppear {
             if let start = ScreenshotSupport.startTab { tab = start }
             ScreenshotSupport.seedIfRequested(context: context, badges: badges)
+            switch ScreenshotSupport.shotOpen {
+            case "calendar": shotCalendar = true
+            case "detail": shotCatch = ScreenshotSupport.newestCatch(of: .perch, context: context)
+            case "club":
+                ClubRules.set(ClubRule(minSizeCm: 60), for: .pike)
+                shotCatch = ScreenshotSupport.newestCatch(of: .pike, context: context)
+            default: break
+            }
+        }
+        .sheet(item: $shotCatch) { item in
+            NavigationStack { CatchDetailView(item: item) }
+        }
+        .sheet(isPresented: $shotCalendar) {
+            NavigationStack { SeasonCalendarView(region: AnglerProfile(answers: OnboardingStore.load()).region) }
         }
         .fullScreenCover(isPresented: $showScan) {
             ScanFlowView<CatchAnalysis, CatchResultView>(
@@ -63,6 +79,15 @@ struct RootView: View {
 @MainActor
 enum ScreenshotSupport {
     static var startTab: String? { UserDefaults.standard.string(forKey: "startTab") }
+    /// `-shotOpen calendar|detail|club`: öffnet eine Ansicht für die Gegenprüfung.
+    static var shotOpen: String? { UserDefaults.standard.string(forKey: "shotOpen") }
+    /// `-shotFocus bite`: Rekorde bis zur Beißzeit-Auswertung scrollen.
+    static var shotFocus: String? { UserDefaults.standard.string(forKey: "shotFocus") }
+
+    static func newestCatch(of species: FishSpecies, context: ModelContext) -> Catch? {
+        let all = (try? context.fetch(FetchDescriptor<Catch>(sortBy: [SortDescriptor(\.date, order: .reverse)]))) ?? []
+        return all.first { $0.fishSpecies == species }
+    }
 
     static func seedIfRequested(context: ModelContext, badges: BadgeStore) {
         let defaults = UserDefaults.standard
@@ -100,6 +125,12 @@ enum ScreenshotSupport {
             let date = Calendar.current.date(byAdding: .day, value: -sample.6, to: .now) ?? .now
             let item = Catch(analysis: analysis, region: .by, lengthCm: sample.1, measured: sample.2, bait: sample.3,
                              water: sample.4, released: sample.5, photo: Self.demoPhoto(for: sample.0), date: date)
+            // Von Hand eingetragenes Beispiel-Wetter (kein Abruf im Demo-Modus).
+            let weather: [(Double, Double, CatchWeather.Sky)] = [(6, 1012, .cloudy), (9, 1004, .rain), (4, 1018, .clear), (11, 1007, .cloudy)]
+            let pick = weather[sample.6 % weather.count]
+            item.weatherTempC = pick.0
+            item.pressureHPa = pick.1
+            item.skyRaw = pick.2.rawValue
             context.insert(item)
         }
         try? context.save()

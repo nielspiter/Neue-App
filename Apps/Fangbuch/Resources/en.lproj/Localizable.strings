@@ -346,3 +346,4 @@
 "bite.pressure" = "Most catches with air pressure: at %@.";
 "detail.share" = "Share catch";
 "share.footer" = "From my catch log.";
+"bite.basis" = "Based only on your %d own catches (air pressure: %d catches with weather). Not a forecast.";

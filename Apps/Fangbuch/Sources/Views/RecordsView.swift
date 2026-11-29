@@ -14,6 +14,7 @@ struct RecordsView: View {
 
     var body: some View {
         NavigationStack {
+            ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     if catches.isEmpty {
@@ -23,7 +24,7 @@ struct RecordsView: View {
                     } else {
                         recordSection
                         baitSection
-                        biteSection
+                        biteSection.id("bite")
                     }
                     VStack(alignment: .leading, spacing: 10) {
                         SectionHeader(T("records.badges"))
@@ -32,6 +33,10 @@ struct RecordsView: View {
                 }
                 .padding(.horizontal, 18)
                 .padding(.bottom, 24)
+            }
+            .onAppear {
+                if ScreenshotSupport.shotFocus == "bite" { proxy.scrollTo("bite", anchor: .top) }
+            }
             }
             .screenBackground()
             .navigationTitle(T("tab.records"))
@@ -188,6 +193,8 @@ struct RecordsView: View {
                             .accessibilityElement(children: .combine)
                         }
                     }
+                    Text(T("bite.basis", catches.count, catches.filter { $0.pressureHPa != nil }.count))
+                        .font(theme.font(.caption)).foregroundStyle(.secondary)
                     let pressure = CatchInsights.bitePressure(catches)
                     if let top = pressure.max(by: { $0.count < $1.count }), pressure.map(\.count).reduce(0, +) >= 3 {
                         Label(T("bite.pressure", top.band.title), systemImage: "gauge.with.dots.needle.50percent")

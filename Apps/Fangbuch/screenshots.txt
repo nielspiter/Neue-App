@@ -10,6 +10,10 @@
 6-rekorde -shotStage 2 -seedDemo YES -startTab records
 7-profil -shotStage 2 -seedDemo YES -startTab profile
 8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+10-fang-detail -shotStage 2 -seedDemo YES -startTab log -shotOpen detail
+10-vereinsregel -shotStage 2 -seedDemo YES -startTab log -shotOpen club
+10-schonzeiten -shotStage 2 -seedDemo YES -shotOpen calendar
+10-beisszeit -shotStage 2 -seedDemo YES -startTab records -shotFocus bite
 dark
 9-fangkarte-dunkel -shotStage 2 -seedDemo YES -shotScan YES
 9-fangbuch-dunkel -shotStage 2 -seedDemo YES -startTab log

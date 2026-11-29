@@ -346,3 +346,4 @@
 "bite.pressure" = "Die meisten Fänge mit Luftdruck: bei %@.";
 "detail.share" = "Fang teilen";
 "share.footer" = "Aus meinem Fangbuch.";
+"bite.basis" = "Beruht nur auf deinen %d eigenen Fängen (Luftdruck: %d Fänge mit Wetter). Keine Vorhersage.";
