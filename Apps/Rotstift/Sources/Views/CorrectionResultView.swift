@@ -139,7 +139,9 @@ struct CorrectionResultView: View {
 
                 if let review = analysis.shownTextReview { TextReviewCard(review: review).id("text") }
 
-                SectionHeader(T("result.tasks"), trailing: T("result.tasks.count", analysis.correctCount, analysis.tasks.count))
+                SectionHeader(T("result.tasks"), trailing: analysis.openCount > 0
+                    ? T("result.counts", analysis.correctCount, analysis.mistakes.count, analysis.openCount)
+                    : T("result.tasks.count", analysis.correctCount, analysis.tasks.count))
                     .id("tasks")
                 if audience == .adult {
                     Text(T("result.tasks.edit")).font(.system(.footnote)).foregroundStyle(Color.subtleText)
