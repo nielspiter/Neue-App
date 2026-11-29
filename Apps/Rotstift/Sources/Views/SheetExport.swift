@@ -123,7 +123,7 @@ struct CorrectionSheetPage: View {
                 Rectangle().fill(Color.gray.opacity(0.4)).frame(height: 0.5)
                 Text(T("detail.practice")).font(.system(size: 12, weight: .semibold))
                 ForEach(analysis.practice.indices, id: \.self) { index in
-                    Text("\(index + 1). \(analysis.practice[index].question)").font(.system(size: 11))
+                    Text("\(index + 1). \(PracticeSheet.normalized(analysis.practice[index].question))").font(.system(size: 11))
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -140,7 +140,7 @@ struct CorrectionSheetPage: View {
         switch analysis.gradeHold {
         case nil:
             let grade = GradingScale.current.grade(percent: analysis.percent, passMark: GradingScale.currentPassMark)
-            return T("sheet.grade", grade.short, GradingScale.current.title)
+            return T("sheet.grade", grade.short, GradingScale.current.titleWithSource)
         case .openWork: return T("hold.open.title")
         case .needsCheck(let n): return n == 1 ? T("hold.check.title.one") : T("hold.check.title", n)
         case .estimatedPoints: return T("hold.points.title")
