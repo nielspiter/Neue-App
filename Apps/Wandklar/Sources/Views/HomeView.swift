@@ -61,6 +61,7 @@ struct HomeView: View {
 
     private var headline: String {
         if spots.isEmpty { return T("home.headline.empty") }
+        if due.count == 1 { return T("home.headline.due.one") }
         if !due.isEmpty { return T("home.headline.due", "\(due.count)") }
         if open.isEmpty { return T("home.headline.clear") }
         return T("home.headline.open", "\(open.count)")

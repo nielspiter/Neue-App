@@ -62,7 +62,8 @@ enum QuoteCheck {
         case fair
         /// Etwas über der Spanne: begründen lassen.
         case high
-        /// Weit über der Spanne: weiteres Angebot einholen.
+        /// Weit über der Spanne: mögliche Gründe erfragen, weiteres Angebot einholen. Kein Urteil "Abzocke":
+        /// die Spanne ist selbst nur eine Schätzung aus einem Foto.
         case tooHigh
 
         var title: String { T("quote.\(rawValue)") }
@@ -75,6 +76,24 @@ enum QuoteCheck {
         if amount <= range.high { return .fair }
         if amount <= range.high * 1.25 { return .high }
         return .tooHigh
+    }
+
+    /// Posten, die man in einem Angebot erwarten darf: feste Grundposten plus die der KI, ohne doppelte.
+    static func expectedItems(_ analysis: RepairAnalysis) -> [String] {
+        var seen = Set<String>()
+        let base = [T("quote.item.callout"), T("quote.item.labour"), T("quote.item.material"), T("quote.item.vat")]
+        return (base + analysis.quoteItems)
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty && seen.insert($0.lowercased()).inserted }
+            .prefix(8)
+            .map { $0 }
+    }
+
+    /// Was im Angebot fehlt (nur, wenn der Nutzer die Posten abgehakt hat).
+    static func missing(in quote: Quote, expected: [String]) -> [String] {
+        guard let included = quote.included else { return [] }
+        let have = Set(included.map { $0.lowercased() })
+        return expected.filter { !have.contains($0.lowercased()) }
     }
 
     /// Günstigstes Angebot, das nicht auffällig billig ist.
@@ -97,6 +116,7 @@ enum Ledger {
     }
 
     /// Ersparnis eines erledigten Schadens: Profi-Preis (typisch) minus eigene Kosten, nie unter null.
+    /// Angezeigt wird sie immer mit "etwa", weil der Profi-Preis eine Schätzung ist.
     static func savings(path: RepairPath, isDone: Bool, finalCost: Double, analysis: RepairAnalysis?) -> Double {
         guard isDone, path == .diy, let analysis else { return 0 }
         let own = finalCost > 0 ? finalCost : analysis.diy.costMid
@@ -134,6 +154,11 @@ enum Euro {
 
     static func range(_ low: Double, _ high: Double, currency: String = "EUR") -> String {
         Money.range(PriceEstimate(low: low, typical: (low + high) / 2, high: high, currency: currency))
+    }
+
+    /// Ungefährer Betrag, gerundet auf 10, z. B. "etwa 170 €".
+    static func approx(_ value: Double, currency: String = "EUR") -> String {
+        T("approx", Money.format((value / 10).rounded() * 10, currency: currency))
     }
 
     static func duration(minutes: Int) -> String {

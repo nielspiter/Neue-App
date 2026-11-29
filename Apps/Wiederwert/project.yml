@@ -37,6 +37,7 @@ targets:
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSCameraUsageDescription: "Wiederwert fotografiert dein Kleidungsstück, um Marke, Zustand und Verkaufspreis zu schätzen."
+        NSPhotoLibraryAddUsageDescription: "Wiederwert sichert deine Inserat-Fotos auf Wunsch in deiner Mediathek."
         ITSAppUsesNonExemptEncryption: false
         ProxyBaseURL: $(PROXY_BASE_URL)
         AppSharedSecret: $(APP_SHARED_SECRET)

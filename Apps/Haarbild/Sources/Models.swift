@@ -122,15 +122,26 @@ struct HairAnalysis: Codable, Equatable {
     var doctorReason: String
     var summary: String
     var note: String
+    /// Direkte Antwort auf die Frage oder Ergänzung des Nutzers ("" ohne Frage). Ältere Checks haben das Feld nicht.
+    var answer: String?
+    /// Zustand der Haare selbst (Glanz, Trockenheit, Bruch, Spliss), ein Satz oder "".
+    var hairCondition: String?
 
     enum CodingKeys: String, CodingKey {
         case usable, issue, confidence, scale, zones, pattern, scalp, summary, note
         case stageLow = "stage_low", stageHigh = "stage_high", densityIndex = "density_index"
         case hairType = "hair_type", scalpNote = "scalp_note", carePlan = "care_plan"
         case changeVsPrevious = "change_vs_previous", comparable, comparableNote = "comparable_note", seeDoctor = "see_doctor", doctorReason = "doctor_reason"
+        case answer, hairCondition = "hair_condition"
     }
 
-    var isUsable: Bool { usable && issue == "none" && !visibleZones.isEmpty }
+    /// Brauchbar ist auch eine Nahaufnahme von Kopfhaut oder Längen ohne Zone (Frage zu Schuppen, Spliss ...).
+    var isUsable: Bool {
+        usable && issue == "none" && (hasZones || scalp != "not_visible" || !(hairCondition ?? "").isEmpty)
+    }
+
+    /// Mindestens eine Zone (Ansatz, Oberkopf, Hinterkopf) bewertet: zählt für den Verlauf.
+    var hasZones: Bool { !visibleZones.isEmpty }
 
     /// Fotos sind laut KI nicht gut mit dem letzten Check vergleichbar (Licht, Winkel, nasses Haar).
     var weakComparison: Bool { comparable == "no" || comparable == "partly" }
@@ -330,5 +341,5 @@ enum CheckCorrection: String, CaseIterable, Identifiable {
 
 extension Array where Element == HairCheck {
     /// Neuester Check, der für Vergleiche taugt (Liste neueste zuerst).
-    var latestReliable: HairCheck? { first { !$0.isCorrected && !$0.isImported } }
+    var latestReliable: HairCheck? { first { !$0.isCorrected && !$0.isImported && $0.analysis?.hasZones == true } }
 }

@@ -104,6 +104,9 @@ struct LetterView: View {
 
     @State private var text = ""
     @State private var deadlineDays = 14
+    @State private var pdf: URL?
+    @AppStorage(DefectPDF.senderNameKey) private var senderName = ""
+    @AppStorage(DefectPDF.senderAddressKey) private var senderAddress = ""
 
     var body: some View {
         NavigationStack {
@@ -123,10 +126,32 @@ struct LetterView: View {
                         .frame(minHeight: 380)
                         .padding(8)
                         .cardSurface()
-                    ShareLink(item: text) {
-                        Label(T("letter.share"), systemImage: "square.and.arrow.up")
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(T("letter.sender")).font(theme.font(.caption, weight: .bold)).foregroundStyle(.secondary)
+                        TextField(T("letter.sender.name"), text: $senderName)
+                            .textContentType(.name).textFieldStyle(.roundedBorder)
+                        TextField(T("letter.sender.address"), text: $senderAddress, axis: .vertical)
+                            .lineLimit(2...4).textContentType(.fullStreetAddress).textFieldStyle(.roundedBorder)
+                        Text(T("letter.sender.note")).font(theme.font(.caption)).foregroundStyle(.secondary)
                     }
-                    .buttonStyle(.primary)
+                    if let pdf {
+                        ShareLink(item: pdf) {
+                            Label(T("letter.pdf.share"), systemImage: "square.and.arrow.up")
+                        }
+                        .buttonStyle(.primary)
+                    } else {
+                        Button {
+                            pdf = makePDF()
+                            Haptics.success()
+                        } label: {
+                            Label(T("letter.pdf", spot.checks.count), systemImage: "doc.richtext")
+                        }
+                        .buttonStyle(.primary)
+                    }
+                    ShareLink(item: text) {
+                        Label(T("letter.share"), systemImage: "text.alignleft")
+                    }
+                    .buttonStyle(.secondary)
                     if let photo = spot.latest?.photo, let image = UIImage(data: photo) {
                         ShareLink(item: Image(uiImage: image), preview: SharePreview(spot.title, image: Image(uiImage: image))) {
                             Label(T("letter.photo"), systemImage: "photo")
@@ -148,7 +173,19 @@ struct LetterView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { dismiss() } } }
             .onAppear { if text.isEmpty { text = build() } }
+            .onChange(of: text) { _, _ in pdf = nil }
+            .onChange(of: senderName) { _, _ in pdf = nil }
+            .onChange(of: senderAddress) { _, _ in pdf = nil }
         }
+    }
+
+    private func makePDF() -> URL? {
+        let photos = spot.timeline.compactMap { check -> DefectPDF.Photo? in
+            guard let data = check.photo, let image = UIImage(data: data) else { return nil }
+            return DefectPDF.Photo(image: image, date: check.date, areaCm2: check.areaCm2)
+        }
+        return DefectPDF.make(senderName: senderName, senderAddress: senderAddress, text: text, photos: photos,
+                              fileName: T("pdf.filename"))
     }
 
     private func build() -> String {

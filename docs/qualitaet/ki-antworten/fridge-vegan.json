@@ -9,192 +9,160 @@
   "is_food_scene": true,
   "ingredients": [
    {
-    "name": "Eier",
-    "amount": "ca. 6 Stück",
+    "name": "Kopfsalat/Blattsalat",
+    "amount": "1 Kopf",
+    "category": "produce",
+    "use_within_days": 3,
+    "est_value": 1.5,
+    "confidence": "medium"
+   },
+   {
+    "name": "Bananen",
+    "amount": "2 Stück",
+    "category": "produce",
+    "use_within_days": 3,
+    "est_value": 0.8,
+    "confidence": "medium"
+   },
+   {
+    "name": "Zitronensaft oder Zitronensaftflasche",
+    "amount": "1 Flasche",
     "category": "other",
-    "use_within_days": 14,
-    "est_value": 2.5
-   },
-   {
-    "name": "Milch",
-    "amount": "ca. 1 Liter",
-    "category": "dairy",
-    "use_within_days": 4,
-    "est_value": 1.2
-   },
-   {
-    "name": "Joghurt",
-    "amount": "1 Becher",
-    "category": "dairy",
-    "use_within_days": 5,
-    "est_value": 0.8
+    "use_within_days": 90,
+    "est_value": 1.5,
+    "confidence": "medium"
    },
    {
     "name": "Senf",
     "amount": "1 Flasche",
     "category": "other",
-    "use_within_days": 90,
-    "est_value": 1.5
-   },
-   {
-    "name": "Mayonnaise",
-    "amount": "1 Glas/Flasche",
-    "category": "other",
-    "use_within_days": 30,
-    "est_value": 1.8
+    "use_within_days": 180,
+    "est_value": 1.2,
+    "confidence": "high"
    },
    {
     "name": "Ketchup",
     "amount": "1 Flasche",
     "category": "other",
-    "use_within_days": 60,
-    "est_value": 1.5
+    "use_within_days": 180,
+    "est_value": 1.5,
+    "confidence": "high"
    },
    {
-    "name": "Zitronensaft",
+    "name": "Sojasauce",
     "amount": "1 Flasche",
     "category": "other",
-    "use_within_days": 90,
-    "est_value": 1.5
+    "use_within_days": 180,
+    "est_value": 2,
+    "confidence": "high"
    },
    {
-    "name": "Chilisauce",
+    "name": "Essig",
     "amount": "1 Flasche",
     "category": "other",
-    "use_within_days": 90,
-    "est_value": 2
+    "use_within_days": 180,
+    "est_value": 1.5,
+    "confidence": "high"
    },
    {
-    "name": "Hot Sauce",
+    "name": "Olivenöl",
     "amount": "1 Flasche",
     "category": "other",
-    "use_within_days": 90,
-    "est_value": 2
+    "use_within_days": 180,
+    "est_value": 5,
+    "confidence": "medium"
    },
    {
-    "name": "Butter",
-    "amount": "1 Packung",
-    "category": "dairy",
-    "use_within_days": 14,
-    "est_value": 2
-   },
-   {
-    "name": "Salatgurke",
-    "amount": "1 Stück",
-    "category": "produce",
-    "use_within_days": 5,
-    "est_value": 1
-   },
-   {
-    "name": "Sprossen/Keimlinge",
-    "amount": "kleine Menge",
-    "category": "produce",
-    "use_within_days": 2,
-    "est_value": 1
-   },
-   {
-    "name": "Karotten",
-    "amount": "mehrere Stück",
-    "category": "produce",
-    "use_within_days": 7,
-    "est_value": 1.2
-   },
-   {
-    "name": "Weißkohl oder Salat",
-    "amount": "teilweise sichtbar",
-    "category": "produce",
-    "use_within_days": 5,
-    "est_value": 1.5
-   },
-   {
-    "name": "Apfelmus oder Fruchtpüree",
-    "amount": "1 Behälter",
+    "name": "Salsa/Chili-Sauce",
+    "amount": "1 Glas/Flasche",
     "category": "other",
-    "use_within_days": 7,
-    "est_value": 1.5
+    "use_within_days": 30,
+    "est_value": 2,
+    "confidence": "medium"
    },
    {
-    "name": "Konserven/Gläser mit Gemüse und Saucen",
-    "amount": "mehrere Gläser",
+    "name": "Gewürzgurken/Essiggurken",
+    "amount": "1 Glas",
     "category": "other",
-    "use_within_days": 120,
-    "est_value": 8
+    "use_within_days": 30,
+    "est_value": 2,
+    "confidence": "medium"
    }
   ],
   "recipes": [
    {
-    "title": "Gurkensalat mit Joghurt-Dressing",
+    "title": "Knackiger Blattsalat mit Senf-Zitronen-Dressing",
     "minutes": 10,
     "difficulty": "easy",
     "servings": 2,
     "uses": [
-     "Salatgurke",
-     "Joghurt",
+     "Kopfsalat/Blattsalat",
+     "Senf",
      "Zitronensaft",
-     "Senf"
+     "Olivenöl",
+     "Essig"
     ],
     "missing": [
-     "Dill oder Kräuter",
      "Zucker"
     ],
     "steps": [
-     "Salatgurke in dünne Scheiben schneiden.",
-     "Joghurt mit etwas Zitronensaft und Senf verrühren.",
-     "Mit Salz, Pfeffer und optional etwas Zucker abschmecken.",
-     "Gurkenscheiben unterheben und 5 Minuten ziehen lassen.",
-     "Kalt servieren."
+     "Den Salat waschen, trocken schleudern und in Stücke zupfen.",
+     "Aus Senf, Zitronensaft, Essig und Olivenöl ein Dressing rühren.",
+     "Mit etwas Zucker abschmecken.",
+     "Den Salat mit dem Dressing mischen und sofort servieren."
     ],
-    "kcal_per_serving": 120
+    "kcal_per_serving": 110,
+    "animal_products": []
    },
    {
-    "title": "Schneller Gemüsereis mit Ei",
-    "minutes": 20,
+    "title": "Schneller Bananen-Senf-Salat mit Gurken",
+    "minutes": 12,
     "difficulty": "easy",
     "servings": 2,
     "uses": [
-     "Eier",
-     "Karotten",
-     "Sprossen/Keimlinge",
-     "Butter"
+     "Bananen",
+     "Gewürzgurken/Essiggurken",
+     "Senf",
+     "Zitronensaft"
     ],
     "missing": [
-     "Reis",
-     "Sojasauce"
+     "Kopfsalat oder anderer Blattsalat"
     ],
     "steps": [
-     "Reis nach Packung garen.",
-     "Karotten fein würfeln oder raspeln und in Butter kurz anbraten.",
-     "Sprossen dazugeben und 1–2 Minuten mitbraten.",
-     "Eier verquirlen und in der Pfanne zu Rührei stocken lassen.",
-     "Reis untermischen und mit Sojasauce würzen."
+     "Den Salat grob zupfen und auf zwei Teller verteilen.",
+     "Bananen in Scheiben schneiden und die Gurken klein würfeln.",
+     "Senf mit Zitronensaft und etwas Wasser zu einem leichten Dressing verrühren.",
+     "Alles locker mischen und direkt essen."
     ],
-    "kcal_per_serving": 420
+    "kcal_per_serving": 140,
+    "animal_products": []
    },
    {
-    "title": "Kalter Gemüseteller mit Senf-Dip",
-    "minutes": 15,
+    "title": "Veganer Kräuterdip-Teller mit Rohkost",
+    "minutes": 10,
     "difficulty": "easy",
     "servings": 2,
     "uses": [
-     "Karotten",
-     "Salatgurke",
-     "Weißkohl oder Salat",
      "Senf",
-     "Joghurt"
+     "Ketchup",
+     "Salsa/Chili-Sauce",
+     "Gewürzgurken/Essiggurken",
+     "Olivenöl"
     ],
     "missing": [
+     "Karotten",
      "Brot oder Cracker"
     ],
     "steps": [
-     "Karotten, Gurke und Kohl/Salat in mundgerechte Stücke schneiden.",
-     "Joghurt mit Senf und etwas Zitronensaft zu einem Dip verrühren.",
-     "Gemüse auf zwei Teller verteilen.",
-     "Dip dazureichen und alles frisch servieren.",
-     "Optional mit etwas Chilisauce schärfen."
+     "Senf, Ketchup und Salsa in kleine Schalen geben.",
+     "Mit ein paar Tropfen Olivenöl glattrühren und nach Wunsch mit etwas Essig abschmecken.",
+     "Gewürzgurken klein schneiden und als Topping dazu reichen.",
+     "Mit Karotten und Brot oder Crackern servieren."
     ],
-    "kcal_per_serving": 160
+    "kcal_per_serving": 180,
+    "animal_products": []
    }
   ],
-  "tip": "Verderbliche Zutaten wie Joghurt, Gurke und Sprossen am besten in den nächsten 1–2 Tagen verbrauchen."
+  "tip": "Den frischen Salat ganz vorne lagern und in 1–3 Tagen verbrauchen."
  }
 }

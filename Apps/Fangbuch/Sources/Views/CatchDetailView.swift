@@ -69,8 +69,11 @@ struct CatchDetailView: View {
                         }
                         .pickerStyle(.segmented)
                         KeyValueRow(T("detail.date"), value: item.date.formatted(date: .long, time: .shortened), systemImage: "calendar")
+                        let moon = CatchInsights.MoonPhase.of(item.date)
+                        KeyValueRow(T("detail.moon"), value: moon.title, systemImage: moon.symbol)
                     }
                 }
+                weatherCard
                 Card {
                     VStack(alignment: .leading, spacing: 8) {
                         HStack {
@@ -97,6 +100,21 @@ struct CatchDetailView: View {
         .navigationTitle(item.species)
         .onChange(of: clubRaw) { _, _ in item.refreshVerdict() }
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                if let data = item.photo, let image = UIImage(data: data) {
+                    let picture = Image(uiImage: image)
+                    ShareLink(item: picture, subject: Text(item.species), message: Text(item.shareText),
+                              preview: SharePreview(item.species, image: picture)) {
+                        Label(T("detail.share"), systemImage: "square.and.arrow.up")
+                    }
+                } else {
+                    ShareLink(item: item.shareText) {
+                        Label(T("detail.share"), systemImage: "square.and.arrow.up")
+                    }
+                }
+            }
+        }
         .sheet(isPresented: $pickingSpecies) {
             SpeciesPicker(selection: Binding(get: { item.fishSpecies }, set: { new in
                 item.fishSpecies = new
@@ -114,6 +132,53 @@ struct CatchDetailView: View {
                 dismiss()
             }
             Button(T("common.cancel"), role: .cancel) {}
+        }
+    }
+
+    private var weatherCard: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack {
+                    Text(T("weather.title")).font(theme.heading(.headline))
+                    Spacer()
+                    if let sky = item.sky {
+                        Image(systemName: sky.symbol).symbolRenderingMode(.multicolor).font(.title3)
+                            .accessibilityHidden(true)
+                    }
+                }
+                Picker(selection: $item.skyRaw) {
+                    Text(T("weather.sky.none")).tag("")
+                    ForEach(CatchWeather.Sky.allCases) { sky in
+                        Label(sky.title, systemImage: sky.symbol).tag(sky.rawValue)
+                    }
+                } label: {
+                    Label(T("weather.sky"), systemImage: "cloud.sun").foregroundStyle(.primary)
+                }
+                HStack(spacing: 10) {
+                    Image(systemName: "thermometer.medium").foregroundStyle(theme.accent).frame(width: 22)
+                    TextField(T("weather.temp.placeholder"), value: $item.weatherTempC, format: .number.precision(.fractionLength(0...1)))
+                        .keyboardType(.numbersAndPunctuation)
+                    Text("°C").foregroundStyle(.secondary)
+                }
+                HStack(spacing: 10) {
+                    Image(systemName: "gauge.with.dots.needle.50percent").foregroundStyle(theme.accent).frame(width: 22)
+                    TextField(T("weather.pressure.placeholder"), value: $item.pressureHPa, format: .number.precision(.fractionLength(0)))
+                        .keyboardType(.numberPad)
+                    if let trend = item.pressureTrend {
+                        Label(trend.title, systemImage: trend.symbol).font(theme.font(.caption)).foregroundStyle(.secondary)
+                    }
+                    Text("hPa").foregroundStyle(.secondary)
+                }
+                if item.weatherAuto {
+                    HStack(spacing: 6) {
+                        Text("\u{F8FF} Weather").font(theme.font(.caption, weight: .semibold))
+                        Link(T("weather.legal"), destination: CatchWeather.legalURL).font(theme.font(.caption))
+                    }
+                    .foregroundStyle(.secondary)
+                } else {
+                    Text(T("weather.manual.hint")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                }
+            }
         }
     }
 

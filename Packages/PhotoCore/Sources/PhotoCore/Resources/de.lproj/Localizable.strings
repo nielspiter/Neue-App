@@ -56,7 +56,7 @@
 "paywall.cta.trial" = "%d Tage kostenlos testen";
 "paywall.cta.start" = "Jetzt starten";
 "paywall.fine.plain" = "%1$@ pro %2$@. Verlängert sich automatisch, jederzeit in den Einstellungen kündbar.";
-"paywall.restore" = "Wiederherstellen";
+"paywall.restore" = "Käufe wiederherstellen";
 "paywall.terms" = "Nutzungsbedingungen";
 "paywall.privacy" = "Datenschutz";
 "paywall.unavailable" = "Die Abos konnten gerade nicht geladen werden. Prüfe deine Internetverbindung.";
@@ -225,3 +225,14 @@
 "studio.use" = "Übernehmen";
 "studio.save" = "In Fotos sichern";
 "studio.private" = "Entsteht auf deinem iPhone. Nichts wird verschickt.";
+"plan.cheaperPerMonth" = "Günstiger pro Monat";
+"consent.what.title" = "Gesendet wird dein Foto";
+"consent.what.lead" = "Verschlüsselt, ohne Standort- und Kameradaten.";
+"consent.who.title" = "Empfänger ist der KI-Dienst %@";
+"consent.who.lead" = "Wir speichern dein Foto nicht. %@ kann Anfragen kurz vorhalten, um Missbrauch zu erkennen.";
+"consent.stays.title" = "Auf deinem iPhone bleiben Ergebnisse und Verlauf";
+"consent.stays.lead" = "Ohne Konto. Deine Zustimmung nimmst du jederzeit im Profil zurück.";
+"consent.details" = "Mehr dazu";
+"consent.details.text" = "Mitgeschickt wird nur, was die Auswertung braucht, zum Beispiel deine Angaben zum Foto. Die Übertragung dient allein der Auswertung, nicht dem Training der KI. Wie lange der Dienst Anfragen vorhält, steht in seinem Datenschutz.";
+"price.proceeds" = "Dir bleiben %@";
+"price.proceeds.open" = "Dir bleiben %@, Porto noch offen";
