@@ -4,9 +4,9 @@
 "tab.items" = "Items";
 "tab.earnings" = "Earnings";
 "tab.profile" = "Profile";
-"q.welcome.title" = "One photo. Price and listing.";
+"q.welcome.title" = "One photo. A ready listing.";
 "q.welcome.sub" = "For Vinted, Kleinanzeigen and eBay. You decide where to list.";
-"q.welcome.b1" = "Brand, condition and an estimated price range";
+"q.welcome.b1" = "Brand, condition and a rough price guide";
 "q.welcome.b2" = "Ready-made text for your listing";
 "q.welcome.b3" = "No account. The photo is sent for the analysis, not stored by us and not used for training; the AI service may keep requests briefly. Only language, country and your answers on marketplaces and goal go along with the photo";
 "q.markets.title" = "Where do you already sell?";
@@ -90,7 +90,7 @@
 "plan.broken.body" = "Delete this item and photograph it again.";
 "plan.header.sold" = "Sold for %@";
 "plan.header.asking" = "Listed for %1$@ on %2$@";
-"plan.header.estimate" = "Estimated %@";
+"plan.header.estimate" = "Rough guide: about %@";
 "plan.s1.title" = "Set the price";
 "plan.s1.detail" = "Choose platform and speed, we suggest the listing price.";
 "plan.s1.action" = "List for %@";
@@ -145,9 +145,9 @@
 "profile.redo" = "Restart the introduction";
 "profile.independent" = "Wiederwert is independent and not affiliated with Vinted, Kleinanzeigen or eBay. All prices are estimates.";
 "paywall.headline" = "Turn your wardrobe into money";
-"paywall.sub" = "Value 3 items for free. Valued items, listings and plans stay available without a subscription.";
-"paywall.b.scans" = "Items valued";
-"paywall.b.markets" = "Estimate for each marketplace";
+"paywall.sub" = "Add 3 items for free. Added items, listings and plans stay available without a subscription.";
+"paywall.b.scans" = "Items added";
+"paywall.b.markets" = "A way to real sold prices";
 "paywall.b.listing" = "Ready-made listing text";
 "paywall.b.plan" = "Selling plan for every item";
 "badge.first_scan" = "First valuation";
@@ -168,13 +168,13 @@
 "badge.goal.d" = "You reached your savings goal.";
 
 /* Runde 1 nach Soll-Konzept */
-"verdict.question" = "Worth listing?";
-"verdict.worthIt" = "Yes, list it on its own";
-"verdict.worthIt.d" = "The amount is worth the few minutes for photos and a listing.";
-"verdict.bundle" = "Better sell it as a bundle";
-"verdict.bundle.d" = "On its own the item only brings a few euros. Together with similar items (same size or brand) it sells better.";
-"verdict.donate" = "Hardly worth it: donate or give away";
-"verdict.donate.d" = "It would bring less than about 5 €. Donate it, give it away or add it to a large bundle.";
+"verdict.question" = "Rough call: worth listing?";
+"verdict.worthIt" = "Probably list it on its own";
+"verdict.worthIt.d" = "By the rough guide it is worth the few minutes. Check the price against sold items.";
+"verdict.bundle" = "Probably sell it as a bundle";
+"verdict.bundle.d" = "By the rough guide the item alone likely brings only a few euros. Together with similar items (same size or brand) it usually sells better.";
+"verdict.donate" = "Probably hardly worth it";
+"verdict.donate.d" = "By the rough guide it likely brings less than about €5. Donate it, give it away or add it to a large bundle. Check sold items if you are unsure.";
 "result.fakes" = "This brand is often counterfeited. Wiederwert cannot check authenticity from a photo; the price only applies to a genuine item.";
 "result.keep" = "On Vinted, Kleinanzeigen and eBay private sellers usually pay no fee and the buyer pays postage. So you keep almost the whole price, minus some packaging.";
 "correct.title" = "Change details";
@@ -302,7 +302,7 @@
 "bargain.hero.body" = "Pick a photo or screenshot of a listing. Enter the price. Get a counter-offer.";
 "bargain.history" = "Recently checked";
 "bargain.result.title" = "Check offer";
-"bargain.value" = "Estimated used value: %@";
+"bargain.value" = "Rough guide: about %@";
 "bargain.asking" = "Asking price";
 "bargain.asking.placeholder" = "e.g. 40";
 "bargain.offer" = "Suggested counter-offer";
@@ -332,7 +332,7 @@
 "result.soldProof" = "See sold items";
 "correct.kind.ph" = "e.g. knit sweater";
 "result.labelHint.title" = "Brand or size missing";
-"result.labelHint.body" = "On the label? Type it in and the price gets more accurate. Does not use up a check.";
+"result.labelHint.body" = "On the label? Type it in and the listing and the search for sold items fit better. Does not use up a check.";
 "months.title" = "Earnings per month";
 "bargain.margin.explain" = "%@ comparison price minus %@ purchase price";
 "bargain.delta.below" = "%@ below the comparison price";
@@ -361,8 +361,8 @@
 "result.closeUp.body" = "Price and listing depend on the whole item. Take an overview photo and add the close-up as a second photo.";
 "q.welcome.ex1" = "Aran jumper by Carraig Donn";
 "q.welcome.ex1.d" = "Brand from the neck label, condition very good";
-"q.welcome.ex2" = "Estimated €22–40";
-"q.welcome.ex2.d" = "With a line on where the number comes from";
+"q.welcome.ex2" = "Rough guide: about €22–40";
+"q.welcome.ex2.d" = "Plus a button to real sold items";
 "q.welcome.ex3" = "Listing ready for Vinted";
 "q.welcome.ex3.d" = "Title, text and photo, only with backed-up details";
 "price.approx" = "approx. %@";
