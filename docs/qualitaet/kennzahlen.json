@@ -1,5 +1,5 @@
 {
- "stand": "2026-11-29 02:27 UTC",
+ "stand": "2026-11-29 02:30 UTC",
  "apps": {
   "Bauchgefuehl": {
    "gemessen": 7,
@@ -835,7 +835,7 @@
    ],
    "werte": {
     "freigabe_sperrfehler": 0,
-    "freigabe_quote": 0.963,
+    "freigabe_quote": 0.964,
     "erkennungsrate": 0.765,
     "wiederholbarkeit": {
      "same": 3,
