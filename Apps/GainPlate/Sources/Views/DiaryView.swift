@@ -104,11 +104,11 @@ struct DiaryView: View {
                 Label(verdict.text, systemImage: verdict.symbol)
                     .foregroundStyle(verdict.reached ? AnyShapeStyle(theme.accent) : AnyShapeStyle(.secondary))
                     .fontWeight(verdict.reached ? .semibold : .regular)
-                Text(T("diary.protein", totals.protein.whole, plan.proteinTarget.whole))
                 if meals.hasEstimates {
                     let span = meals.kcalSpan
-                    Text(T("diary.span", span.low.whole, span.high.whole))
+                    Text(T("diary.eaten", span.low.whole, span.high.whole, totals.kcal.whole))
                 }
+                Text(T("diary.protein", totals.protein.whole, plan.proteinTarget.whole))
             }
             .font(.footnote)
             .foregroundStyle(.secondary)
@@ -271,7 +271,8 @@ struct QuickAddView: View {
                 ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
             }
         }
-        .presentationDetents(ScreenshotSupport.foodSearch == nil ? [.medium, .large] : [.large])
+        // Ganz deckend: ohne halbe Höhe scheint „Heute“ nicht mehr durch (Urteil Runde 1, Punkt 8).
+        .presentationDetents([.large])
         // Ruhiger, deckender Hintergrund statt durchscheinendem Glas (Gegenprüfung 3).
         .presentationBackground(Color(uiColor: .systemGroupedBackground))
     }
@@ -339,6 +340,10 @@ struct DayVerdict {
             reached = true; text = T("diary.reached"); symbol = "checkmark.seal.fill"
         } else if total >= kcalTarget {
             reached = false; text = T("diary.reachedLikely"); symbol = "checkmark.seal"
+        } else if meals.hasEstimates {
+            // Eine Spanne, kein zweites „1.340“ mit anderer Bedeutung (Urteil Runde 1, Punkt 5).
+            let high = meals.kcalSpan.high
+            reached = false; text = T("diary.missingSpan", max(kcalTarget - high, 0).whole, (kcalTarget - low).whole); symbol = "circle.dashed"
         } else {
             reached = false; text = T("diary.missing", (kcalTarget - total).whole, Int((total / kcalTarget * 100).rounded())); symbol = "circle.dashed"
         }
