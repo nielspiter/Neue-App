@@ -1,0 +1,164 @@
+{
+ "fall": {
+  "recipe": "correction",
+  "id": "de-krakelig",
+  "synth": "de-krakelig",
+  "context": {
+   "region": "DE",
+   "level": "Klasse 3"
+  },
+  "wahrheit": "Krakelige Schrift. 3 Fehler: Hunt→Hund, fil→viel, schpielen→spielen. Unlesbares Wort: nachfragen statt raten."
+ },
+ "foto": "",
+ "varianten": {
+  "A heute": {
+   "model": "gpt-5.4-mini",
+   "detail": "auto",
+   "px": [
+    960,
+    1280
+   ],
+   "sekunden": 3.7,
+   "tokens": {
+    "input": 3930,
+    "output": 948,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0066,
+   "antwort": {
+    "is_schoolwork": true,
+    "subject": "german",
+    "topic": "Kurzer Text: Mein Haustier",
+    "level_guess": "Klasse 3",
+    "tasks": [
+     {
+      "number": "1",
+      "question": "Titel",
+      "student_answer": "Mein Haustier",
+      "correct_answer": "Mein Haustier",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Der Titel ist richtig geschrieben und passt gut zum Text.",
+      "note_adult": "",
+      "certainty": "sure",
+      "reading_note": ""
+     },
+     {
+      "number": "2",
+      "question": "Satz 1",
+      "student_answer": "Ich habe einen Huxt.",
+      "correct_answer": "Ich habe einen Hund.",
+      "verdict": "wrong",
+      "points_awarded": 0,
+      "points_max": 1,
+      "error_type": "spelling",
+      "explanation_child": "Du hast fast alles richtig. Bei dem Tier heißt das Wort „Hund“ mit d und nicht mit x.",
+      "note_adult": "Das Tierwort ist falsch geschrieben; der Satzbau ist sonst richtig.",
+      "certainty": "sure",
+      "reading_note": "Huxt oder Hund?"
+     },
+     {
+      "number": "3",
+      "question": "Satz 2",
+      "student_answer": "Er heißt Bello und frisst fil.",
+      "correct_answer": "Er heißt Bello und frisst viel.",
+      "verdict": "partly",
+      "points_awarded": 0.5,
+      "points_max": 1,
+      "error_type": "spelling",
+      "explanation_child": "Der Satz ist schon gut. Nur „viel“ ist falsch geschrieben: Es heißt mit v und ie.",
+      "note_adult": "Nur ein Rechtschreibfehler im letzten Wort; der Rest des Satzes ist korrekt.",
+      "certainty": "sure",
+      "reading_note": ""
+     },
+     {
+      "number": "4",
+      "question": "Satz 3",
+      "student_answer": "Wir schpielen jeden Tag im Garten.",
+      "correct_answer": "Wir spielen jeden Tag im Garten.",
+      "verdict": "partly",
+      "points_awarded": 0.5,
+      "points_max": 1,
+      "error_type": "spelling",
+      "explanation_child": "Der Satz ist verständlich. Das Wort heißt „spielen“ ohne sch am Anfang.",
+      "note_adult": "Anlautfehler bei „spielen“; Satz sonst korrekt.",
+      "certainty": "sure",
+      "reading_note": ""
+     }
+    ],
+    "points_printed": false,
+    "strengths": [
+     "Du schreibst schon ganze Sätze.",
+     "Du kannst einen passenden Text über dein Haustier schreiben.",
+     "Du benutzt schon gute Satzzeichen."
+    ],
+    "practice_focus": [
+     "Wörter genau abschreiben",
+     "Laut-Buchstaben-Zuordnung am Wortanfang",
+     "häufige Wörter wie „viel“ und „Hund“ üben"
+    ],
+    "practice": [
+     {
+      "question": "Schreibe richtig: Ich habe einen ___.",
+      "hint": "Das Tierwort beginnt mit H und endet auf d.",
+      "answer": "Hund"
+     },
+     {
+      "question": "Schreibe richtig: Er frisst ___.",
+      "hint": "Das Wort hat ie in der Mitte.",
+      "answer": "viel"
+     },
+     {
+      "question": "Schreibe richtig: Wir ___ im Garten.",
+      "hint": "Am Anfang steht nur ein s, kein sch.",
+      "answer": "spielen"
+     }
+    ],
+    "summary_child": "Du hast einen schönen kleinen Text über dein Haustier geschrieben. Achte jetzt noch auf die genaue Schreibweise einzelner Wörter.",
+    "summary_adult": "Der Text ist inhaltlich passend und gut verständlich. Auffällig sind vor allem Rechtschreibfehler bei einfachen Wörtern und am Wortanfang.",
+    "legibility": "good",
+    "work_type": "open",
+    "text_review": {
+     "present": true,
+     "language": "de",
+     "original_text": "Mein Haustier\n\nIch habe einen Huxt.\nEr heißt Bello und frisst fil.\nWir schpielen jeden Tag im Garten.",
+     "corrected_text": "Mein Haustier\n\nIch habe einen Hund.\nEr heißt Bello und frisst viel.\nWir spielen jeden Tag im Garten.",
+     "improved_text": "Mein Haustier\n\nIch habe einen Hund. Er heißt Bello und frisst viel. Wir spielen jeden Tag im Garten.",
+     "corrections": [
+      {
+       "original": "Huxt",
+       "corrected": "Hund",
+       "kind": "spelling",
+       "explanation": "Das Wort für das Tier ist falsch geschrieben.",
+       "rule": "Wortschreibung"
+      },
+      {
+       "original": "fil",
+       "corrected": "viel",
+       "kind": "spelling",
+       "explanation": "Das Wort ist falsch geschrieben.",
+       "rule": "ie-Schreibung"
+      },
+      {
+       "original": "schpielen",
+       "corrected": "spielen",
+       "kind": "spelling",
+       "explanation": "Am Wortanfang steht hier nur s, nicht sch.",
+       "rule": "Wortanfang sp- / st-"
+      }
+     ],
+     "level_feedback": "Du kannst schon kurze Texte über ein Haustier schreiben und passende Sätze bilden. Übe jetzt vor allem die Rechtschreibung von häufigen Wörtern und achte auf den genauen Wortanfang."
+    },
+    "note": "",
+    "answer": ""
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "correction@1"
+   }
+  }
+ }
+}

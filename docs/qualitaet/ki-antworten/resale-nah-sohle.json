@@ -1,0 +1,100 @@
+{
+ "foto": {
+  "title": "File:Roman footwear, shoe or sandal (inner sole close-up). (FindID 590470).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Roman_footwear,_shoe_or_sandal_(inner_sole_close-up)._(FindID_590470).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Roman_footwear%2C_shoe_or_sandal_%28inner_sole_close-up%29._%28FindID_590470%29.jpg/1280px-Roman_footwear%2C_shoe_or_sandal_%28inner_sole_close-up%29._%28FindID_590470%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 2.0"
+ },
+ "antwort": {
+  "is_fashion_item": true,
+  "item": {
+   "title": "Lederfragment",
+   "brand": "",
+   "category": "Lederfragment",
+   "size": "",
+   "color": "braun",
+   "material": "vermutlich Leder",
+   "audience": "unknown"
+  },
+  "brand_confidence": "low",
+  "item_group": "other",
+  "price_class": "no_name",
+  "brand_clues": [],
+  "material_basis": "visual",
+  "tags_attached": false,
+  "close_up": true,
+  "luxury_suspected": false,
+  "new_price": 0,
+  "notable": "",
+  "asking_price_seen": 0,
+  "price_reason": "Es ist nur ein stark beschädigtes Lederfragment erkennbar; als Bastel- oder Deko-Material hat es nur sehr geringen Wiederverkaufswert.",
+  "evidence": {
+   "kind": "Form und Oberfläche",
+   "brand": "",
+   "size": "",
+   "material": "Optik der Oberfläche"
+  },
+  "condition": {
+   "grade": "poor",
+   "flaws": [
+    "starke Risse",
+    "ausgetrocknetes und brüchiges Material",
+    "Abnutzung an der Kante",
+    "Farbverlust/Verfärbungen"
+   ],
+   "summary": "Nur ein beschädigtes Lederfragment sichtbar, keine Funktion erkennbar."
+  },
+  "price": {
+   "low": 1,
+   "typical": 3,
+   "high": 5,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 1,
+    "typical": 3,
+    "high": 5,
+    "sell_days": 60,
+    "note": "Für Modeartikel ungeeignet, höchstens als Bastelmaterial interessant."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 1,
+    "typical": 3,
+    "high": 5,
+    "sell_days": 30,
+    "note": "Lokale Abholung kann bei Bastel- oder Deko-Nutzung am ehesten funktionieren."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 1,
+    "typical": 4,
+    "high": 6,
+    "sell_days": 45,
+    "note": "Nischenkäufer für Materialproben oder Restaurierung möglich."
+   }
+  ],
+  "best_market": "kleinanzeigen",
+  "listing": {
+   "title": "Lederfragment braun",
+   "description": "Beschädigtes braunes Lederfragment mit deutlichen Rissen und brüchiger Oberfläche. Nur für Bastel-, Deko- oder Restaurierungszwecke geeignet. Zustand siehe Fotos. Privatverkauf.",
+   "hashtags": [
+    "leder",
+    "fragment",
+    "bastelmaterial",
+    "deko",
+    "restaurierung"
+   ]
+  },
+  "tips": [
+   "Als Bastel- oder Restaurierungsmaterial anbieten, nicht als Kleidungsstück.",
+   "Nahaufnahme der Struktur und Kanten ergänzen.",
+   "Ehrlich die Risse und Brüchigkeit nennen, damit es schneller verkauft wird."
+  ],
+  "search_query": "Lederfragment braun",
+  "note": "Nur ein Detailfoto ohne erkennbares Gesamtobjekt; die Einordnung als Leder ist nur visuell.",
+  "price_source": "model"
+ }
+}

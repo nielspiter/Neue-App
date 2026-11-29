@@ -325,3 +325,16 @@
 "edit.duplicate" = "Duplizieren";
 "edit.duplicate.footer" = "Für gleiche Stücke, z. B. einen zweiten Stuhl. Seriennummer und Beleg werden nicht kopiert.";
 "export.auto" = "Automatisch gesichert: %@, auf diesem iPhone (Dateien-App, „Auf meinem iPhone“ › Habgut). Schützt nicht bei Verlust des iPhones.";
+"edit.photos.more" = "Weitere Fotos (Rückseite, Typenschild, Schaden)";
+"edit.photos.remove" = "Foto entfernen";
+"pdf.photos" = "%@ Fotos";
+"report.title" = "Inventarliste als PDF";
+"report.group" = "Ordnen nach";
+"report.group.room" = "Raum";
+"report.group.category" = "Warengruppe";
+"report.group.value" = "Wert, teuerste zuerst";
+"report.group.value.title" = "Alle Gegenstände nach Wert";
+"report.large" = "Große Fotos";
+"report.all" = "Alle Fotos je Gegenstand";
+"report.receipts" = "Belege im Anhang";
+"report.create" = "Erstellen";

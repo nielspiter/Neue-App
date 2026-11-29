@@ -8,6 +8,8 @@ struct ProfileScreen: View {
     @Environment(\.modelContext) private var context
     @Environment(PlanStore.self) private var planStore
     @Environment(BadgeStore.self) private var badges
+    @Query(sort: \Meal.date) private var meals: [Meal]
+    @Query(sort: \WeightEntry.date) private var weights: [WeightEntry]
     @AppStorage("gain.reminders.meals") private var mealReminders = false
     @AppStorage("gain.reminders.weight") private var weightReminder = false
 
@@ -16,6 +18,7 @@ struct ProfileScreen: View {
             CoreSettingsView(onDeleteAllData: deleteAll) {
                 goalsSection
                 remindersSection
+                exportSection
             }
             .navigationTitle(T("tab.profile"))
         }
@@ -43,6 +46,18 @@ struct ProfileScreen: View {
                     OnboardingStore.reset()
                 }
             }
+        }
+    }
+
+    /// Daten nie einsperren: Export ist immer frei.
+    private var exportSection: some View {
+        Section {
+            ShareLink(item: DiaryExport.make(meals: meals, weights: weights), preview: SharePreview("GainPlate.csv")) {
+                Label(T("export.button"), systemImage: "square.and.arrow.up")
+            }
+            .disabled(meals.isEmpty && weights.isEmpty)
+        } footer: {
+            Text(T("export.footer"))
         }
     }
 

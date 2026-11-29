@@ -1,5 +1,5 @@
 import OpenAI from "openai";
-import { ProviderError, type VisionProvider, type VisionRequest } from "./types.ts";
+import { ProviderError, rejectsTemperature, type VisionProvider, type VisionRequest } from "./types.ts";
 
 export class OpenAIProvider implements VisionProvider {
   readonly name = "openai";
@@ -13,36 +13,66 @@ export class OpenAIProvider implements VisionProvider {
   }
 
   async analyze(req: VisionRequest): Promise<string> {
+    const key = `openai:${this.model}`;
+    const fixed = req.deterministic === true && !rejectsTemperature.has(key);
     try {
-      const response = await this.client.responses.create({
-        model: this.model,
-        instructions: req.system,
-        input: [
-          {
-            role: "user",
-            content: [
-              ...req.imagesBase64.map((data) => ({
-                type: "input_image" as const,
-                image_url: `data:image/jpeg;base64,${data}`,
-                detail: (req.detail ?? "auto") as "auto" | "high",
-              })),
-              { type: "input_text", text: req.userText },
-            ],
-          },
-        ],
-        text: { format: { type: "json_schema", name: req.schemaName, schema: req.schema, strict: true } },
-        store: false, // nichts beim Anbieter speichern
-      });
-      const text = response.output_text;
-      if (!text) throw new ProviderError("empty_response", true);
-      return text;
+      return await this.call(req, fixed);
     } catch (err) {
-      if (err instanceof ProviderError) throw err;
-      if (err instanceof OpenAI.APIError) {
-        const retryable = err.status === 429 || (err.status ?? 500) >= 500;
-        throw new ProviderError(`openai_${err.status ?? "error"}`, retryable);
+      // Manche Modelle nehmen `temperature` nicht an (Antwort 400). Dann einmal ohne, und für später merken.
+      if (fixed && err instanceof OpenAI.APIError && err.status === 400) {
+        rejectsTemperature.add(key);
+        try {
+          return await this.call(req, false);
+        } catch (second) {
+          throw this.wrap(second);
+        }
       }
-      throw new ProviderError("openai_network", true);
+      throw this.wrap(err);
     }
   }
+
+  private wrap(err: unknown): ProviderError {
+    if (err instanceof ProviderError) return err;
+    if (err instanceof OpenAI.APIError) {
+      return openAIError(err.status, err.code);
+    }
+    return new ProviderError("openai_network", true);
+  }
+
+  private async call(req: VisionRequest, fixed: boolean): Promise<string> {
+    const response = await this.client.responses.create({
+      model: this.model,
+      instructions: req.system,
+      input: [
+        {
+          role: "user",
+          content: [
+            ...req.imagesBase64.map((data) => ({
+              type: "input_image" as const,
+              image_url: `data:image/jpeg;base64,${data}`,
+              detail: (req.detail ?? "auto") as "auto" | "high",
+            })),
+            { type: "input_text", text: req.userText },
+          ],
+        },
+      ],
+      text: { format: { type: "json_schema", name: req.schemaName, schema: req.schema, strict: true } },
+      store: false, // nichts beim Anbieter speichern
+      ...(fixed ? { temperature: 0 } : {}),
+    });
+    const text = response.output_text;
+    if (!text) throw new ProviderError("empty_response", true);
+    return text;
+  }
+}
+
+/**
+ * Fehler von OpenAI als kurze Meldung. Nur Status und der kurze Fehlercode kommen mit (kein Text, kein Schlüssel),
+ * damit man bei 429 sieht, ob es das Minutenlimit ist (rate_limit_exceeded) oder das Guthaben bzw. der Deckel
+ * (insufficient_quota). Bei aufgebrauchtem Guthaben hilft kein neuer Versuch.
+ */
+export function openAIError(status: number | undefined, rawCode: unknown): ProviderError {
+  const code = typeof rawCode === "string" && /^[a-z0-9_]{1,40}$/.test(rawCode) ? rawCode : "";
+  const retryable = code !== "insufficient_quota" && (status === 429 || (status ?? 500) >= 500);
+  return new ProviderError(`openai_${status ?? "error"}${code ? "_" + code : ""}`, retryable);
 }

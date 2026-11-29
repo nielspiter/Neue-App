@@ -51,7 +51,8 @@ struct RootView: View {
                 onClose: { showScan = false; mealText = nil }
             ) { scan in
                 KetoResultView(image: scan.image, analysis: scan.output, isDemo: scan.isDemo, isDescribed: mealText != nil,
-                               onDone: scan.close, onRetake: scan.retake)
+                               onDone: scan.close, onRetake: scan.retake,
+                               onCorrect: scan.canReanalyze ? scan.reanalyze : nil)
             }
         }
         .reviewPrompt(core: core, isBusy: showScan || showManual)

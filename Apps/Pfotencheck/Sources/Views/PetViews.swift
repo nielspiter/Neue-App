@@ -118,6 +118,8 @@ struct PetEditor: View {
     @State private var age: AgeGroup = .adult
     @State private var lastCheckup = Date.now
     @State private var knowsCheckup = false
+    @State private var weight: Double?
+    @State private var conditions = ""
 
     var body: some View {
         NavigationStack {
@@ -131,6 +133,23 @@ struct PetEditor: View {
                     Picker(T("pet.age"), selection: $age) {
                         ForEach(AgeGroup.allCases, id: \.self) { Text(T("age.\($0.rawValue)")).tag($0) }
                     }
+                }
+                Section {
+                    HStack {
+                        Text(T("pet.weight"))
+                        Spacer()
+                        TextField(T("pet.weight.placeholder"), value: $weight, format: .number.precision(.fractionLength(0...1)))
+                            .keyboardType(.decimalPad)
+                            .multilineTextAlignment(.trailing)
+                            .frame(maxWidth: 90)
+                        Text("kg").foregroundStyle(.secondary)
+                    }
+                    TextField(T("pet.conditions.placeholder"), text: $conditions, axis: .vertical)
+                        .lineLimit(1...4)
+                } header: {
+                    Text(T("pet.health"))
+                } footer: {
+                    Text(T("pet.health.footer"))
                 }
                 Section {
                     Toggle(T("pet.checkupKnown"), isOn: $knowsCheckup)
@@ -159,6 +178,8 @@ struct PetEditor: View {
         name = pet.name
         species = pet.species
         age = pet.ageGroup
+        weight = pet.weightKg > 0 ? pet.weightKg : nil
+        conditions = pet.conditions
         if let last = pet.lastCheckup {
             knowsCheckup = true
             lastCheckup = last
@@ -172,8 +193,12 @@ struct PetEditor: View {
             pet.speciesRaw = species.rawValue
             pet.ageGroupRaw = age.rawValue
             pet.lastCheckup = knowsCheckup ? lastCheckup : nil
+            pet.weightKg = max(0, min(weight ?? 0, 200))
+            pet.conditions = conditions.trimmingCharacters(in: .whitespacesAndNewlines)
         } else {
             let new = Pet(name: trimmed, species: species, ageGroup: age, lastCheckup: knowsCheckup ? lastCheckup : nil)
+            new.weightKg = max(0, min(weight ?? 0, 200))
+            new.conditions = conditions.trimmingCharacters(in: .whitespacesAndNewlines)
             context.insert(new)
             UserDefaults.standard.set(new.id.uuidString, forKey: "pfote.selectedPet")
         }

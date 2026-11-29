@@ -8,72 +8,92 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "SPORT Strickmütze mit Bommel",
-   "brand": "SPORT",
+   "title": "SPORT Mütze",
+   "brand": "",
    "category": "Mütze",
    "size": "",
    "color": "Schwarz/Creme",
-   "material": "Wolle/Strick (nicht sicher erkennbar)",
+   "material": "",
    "audience": "unisex"
   },
   "brand_confidence": "low",
+  "item_group": "small_accessory",
+  "price_class": "no_name",
+  "brand_clues": [
+   "Etikett mit Aufdruck „SPORT“",
+   "US-Flaggen-Detail am Label"
+  ],
+  "material_basis": "unknown",
+  "tags_attached": true,
+  "close_up": false,
+  "luxury_suspected": false,
+  "new_price": 0,
+  "notable": "",
+  "asking_price_seen": 0,
+  "price_reason": "Eine einfache Strickmütze ohne klar erkennbare Marke; der Zustand wirkt gut, aber das sichtbare Preisschild und der generische Look begrenzen den Wiederverkaufswert.",
+  "evidence": {
+   "kind": "Form und Bündchen einer Mütze",
+   "brand": "Etikett mit „SPORT“ vorne",
+   "size": "",
+   "material": ""
+  },
   "condition": {
-   "grade": "good",
+   "grade": "new_with_tags",
    "flaws": [
-    "leichte Fussel/Materialnutzung sichtbar"
+    "leichtes Fusseln/vereinzelte Fäden sichtbar"
    ],
-   "summary": "Der Zustand wirkt insgesamt gut; kleine Gebrauchsspuren und Fussel sind sichtbar, sonst keine klaren Schäden erkennbar."
+   "summary": "Mit noch befestigtem Preisschild; insgesamt guter Eindruck, nur leichtes Fusseln sichtbar."
   },
   "price": {
-   "low": 8,
-   "typical": 12,
-   "high": 18,
+   "low": 3,
+   "typical": 4,
+   "high": 5,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 8,
-    "typical": 12,
-    "high": 18,
+    "low": 3,
+    "typical": 4,
+    "high": 5,
     "sell_days": 14,
-    "note": "Passt gut zu Modekäufern und für eine einfache Einzelmütze."
+    "note": "Passt gut zu günstiger Mode und Accessoires."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 5,
-    "typical": 10,
-    "high": 15,
-    "sell_days": 21,
-    "note": "Lokaler Verkauf ist möglich, aber bei einer einzelnen Mütze oft mit etwas Haggling."
+    "low": 2,
+    "typical": 3,
+    "high": 4,
+    "sell_days": 10,
+    "note": "Vor Ort oft nur mit kleinem Preis interessant."
    },
    {
     "marketplace": "ebay",
-    "low": 7,
-    "typical": 11,
-    "high": 17,
-    "sell_days": 30,
-    "note": "Weniger ideal als Vinted, außer bei gezielter Suche nach Winter-Accessoires."
+    "low": 3,
+    "typical": 4,
+    "high": 5,
+    "sell_days": 21,
+    "note": "Für Marken-/Vintage-Sucher möglich, aber ohne klare Marke eher schwächer."
    }
   ],
   "best_market": "vinted",
   "listing": {
-   "title": "SPORT Strickmütze Bommel schwarz/creme",
-   "description": "Strickmütze von SPORT in Schwarz/Creme mit Bommel. Einheitsgröße, das Material ist auf dem Foto nicht sicher erkennbar. Der Zustand ist gut, leichte Fussel bzw. Materialnutzung sind sichtbar. Privatverkauf.",
+   "title": "SPORT Mütze schwarz/creme",
+   "description": "Strickmütze mit Bommel in Schwarz und Creme. Mit noch befestigtem Preisschild. Leichtes Fusseln ist sichtbar. Privatverkauf.",
    "hashtags": [
-    "strickmütze",
-    "bommelmütze",
-    "wintermütze",
-    "sport",
-    "unisex"
+    "Mütze",
+    "Strickmütze",
+    "Bommelmütze",
+    "Winteraccessoire"
    ]
   },
   "tips": [
-   "Das Label und die seitliche Flagge zusätzlich scharf fotografieren.",
-   "Vor dem Einstellen kurz entpillen bzw. Fussel entfernen.",
-   "Im Herbst/Winter verkaufen, dann ist die Nachfrage höher."
+   "Das Preisschild und das Etikett gut fotografieren.",
+   "Vor dem Einstellen vorsichtig entflusen.",
+   "Im Herbst/Winter anbieten, dann verkauft sie sich meist schneller."
   ],
-  "search_query": "SPORT Strickmütze Bommel",
-  "note": "Marke und Material sind nur schwach erkennbar, daher konservative Schätzung."
+  "search_query": "SPORT Mütze",
+  "note": "Die Marke ist nicht sicher lesbar; „SPORT“ wirkt eher wie ein generisches Label.",
+  "price_source": "table"
  }
 }

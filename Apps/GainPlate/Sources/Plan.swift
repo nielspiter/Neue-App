@@ -24,6 +24,8 @@ struct GainPlan: Codable, Equatable {
     var lowBMI: Bool
     /// Angabe "in Behandlung wegen Essstörung" oder "möchte ich nicht sagen".
     var edCaution: Bool
+    /// Antwort auf „Wie leicht fällt dir Essen?“ ("hard", "sometimes", "easy"): steuert die Auffüll-Vorschläge.
+    var appetite: String? = nil
 
     var totalGain: Double { max(targetWeight - startWeight, 0) }
     var weeksToGoal: Int { weeklyGainKg > 0 ? Int((totalGain / weeklyGainKg).rounded(.up)) : 0 }
@@ -86,7 +88,8 @@ struct GainPlan: Codable, Equatable {
         return GainPlan(
             goal: goal, sex: sex, age: age, heightCm: height, startWeight: weight, targetWeight: target,
             activityFactor: factor, kcalTarget: kcal, proteinTarget: protein, carbsTarget: carbs, fatTarget: fat,
-            weeklyGainKg: weekly, startDate: now, lowBMI: bmi < 17.5, edCaution: ed
+            weeklyGainKg: weekly, startDate: now, lowBMI: bmi < 17.5, edCaution: ed,
+            appetite: answers["appetite"]
         )
     }
 }

@@ -12,6 +12,7 @@ struct ParentsView: View {
     @AppStorage("kids.keepPhotos") private var keepPhotos = false
     @State private var profile = FamilyProfile(answers: OnboardingStore.load())
     @State private var showConsent = false
+    @AppStorage(WeekendReminder.key) private var weekendReminder = false
     let unlocked: Bool
     let onUnlock: () -> Void
     let onLeave: () -> Void
@@ -21,13 +22,13 @@ struct ParentsView: View {
             NavigationStack {
                 CoreSettingsView(onDeleteAllData: deleteAll) {
                     weekSection
+                    bookSection
                     childSection
                     photoSection
                     consentSection
                     aiSection
                 }
-                .safeAreaPadding(.bottom, 72)
-                .navigationTitle(T("tab.parents"))
+                    .navigationTitle(T("tab.parents"))
                 .onChange(of: profile) { _, new in
                     var answers = OnboardingStore.load()
                     new.apply(to: &answers)
@@ -69,7 +70,50 @@ struct ParentsView: View {
 
     /// Gesprächsideen aus den Funden der letzten Tage (von der KI, je Fund eine).
     private var talkTips: [String] {
-        Array(finds.prefix(3).compactMap { $0.analysis?.parentTip }.filter { !$0.isEmpty })
+        Self.uniqueTips(finds.prefix(12).compactMap { $0.analysis?.parentTip })
+    }
+
+    /// Jede Idee nur einmal, höchstens drei. Groß/klein und Leerzeichen zählen nicht.
+    static func uniqueTips(_ tips: [String], limit: Int = 3) -> [String] {
+        var seen = Set<String>()
+        var result: [String] = []
+        for tip in tips {
+            let clean = tip.trimmingCharacters(in: .whitespacesAndNewlines)
+            let key = clean.lowercased()
+            guard !clean.isEmpty, seen.insert(key).inserted else { continue }
+            result.append(clean)
+            if result.count == limit { break }
+        }
+        return result
+    }
+
+    /// Entdecker-Buch (PDF) und Erinnerung: das Ergebnis mit einem Tipper zu Oma, Kita oder Drucker.
+    private var bookSection: some View {
+        Section {
+            ShareLink(item: book, preview: SharePreview(T("book.file"), image: Image(systemName: "book.closed.fill"))) {
+                Label(T("parents.book"), systemImage: "book.closed.fill")
+            }
+            .disabled(finds.isEmpty)
+            Toggle(isOn: Binding(get: { weekendReminder }, set: { on in
+                weekendReminder = on
+                Task { weekendReminder = await WeekendReminder.set(on) }
+            })) {
+                Label(T("parents.reminder"), systemImage: "bell.fill")
+            }
+            .tint(theme.accent)
+        } header: {
+            Text(T("parents.share"))
+        } footer: {
+            Text(T("parents.share.footer"))
+        }
+    }
+
+    private var book: ExplorerBook {
+        ExplorerBook(title: T("book.title"), entries: finds.reversed().map { find in
+            let a = find.analysis
+            return BookEntry(name: find.name, date: find.date, category: find.category.title,
+                             explanation: a?.explanation ?? [], funFact: a?.funFact ?? "", photo: find.photo)
+        })
     }
 
     private var childSection: some View {
@@ -140,5 +184,7 @@ struct ParentsView: View {
         badges.reset()
         ParentConsent.withdraw(core: core)
         UserDefaults.standard.removeObject(forKey: "kids.keepPhotos")
+        weekendReminder = false
+        Task { _ = await WeekendReminder.set(false) }
     }
 }
