@@ -16,6 +16,10 @@ on:
       - scripts/asc_abos.py
       - scripts/asc_preise.json
 
+concurrency:
+  group: asc-abos
+  cancel-in-progress: false
+
 jobs:
   abos:
     name: Abos anlegen

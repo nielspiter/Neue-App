@@ -26,4 +26,6 @@ Jede App braucht echten eigenen Nutzen (Apple-Regel 4.3) und eine eigene Aufbau-
 
 Optimierung: Jede Arbeit an Apps, Kern und Tests folgt der Schleife in `docs/SCHLEIFE.md` (Markt lesen, Soll-Konzept,
 bauen, testen, übertragen, Messlatte anheben). Marktberichte: `docs/branche/`, Soll-Konzept je App: `Apps/<Name>/SOLL.md`
-(Vorlage `docs/SOLL_VORLAGE.md`), gemeinsame Messlatte: `docs/MESSLATTE.md`. Einreichen erst ab 85 Punkten, kein Zeitdruck.
+(Vorlage `docs/SOLL_VORLAGE.md`), gemeinsame Messlatte: `docs/MESSLATTE.md`. Punktzahl und Freigabe sind getrennt: Einreichen nur nach der
+Freigaberegel der Messlatte (Fassung 3.1 Nr. 11) und mit dem Ja des Inhabers, kein Zeitdruck. Welche Apps es gibt, welche
+zusammengelegt oder zurückgestellt sind und welche die Pilot-App ist: `docs/PORTFOLIO.md` (einzige gültige Liste).

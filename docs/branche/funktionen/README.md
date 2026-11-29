@@ -101,3 +101,44 @@ Muss-Funktionen das Soll-Konzept (`docs/soll/<App>.md`) abdeckt.
 | Zutatenklar | 12 | 8 von 9 | TagHalal (4.182 in DE), KosherScan | Strenge-Fragen, Einmal-Kauf | kein Urteil, Frage an den Hersteller |
 
 Was sich durch die zweite Welle zieht, steht in `docs/ERKENNTNISSE.md`, Zeilen 22 bis 28.
+
+## Vorlagen-Blätter (Stand 2026-11-28)
+
+Jede App-Datei endet mit dem Abschnitt **„Vorlagen-Blatt“** (Messlatte Nr. 34, „beste Vorlage“): die drei Vorlagen
+mit Begründung, der Ablauf der Hauptvorlage Bildschirm für Bildschirm, das Drumherum als Pflicht-Umfang, die
+Nachteile, die wir weglassen, und die Übernahme-Liste für das Soll. Ohne eigenes Blatt: Verkaufsklar und Kaufradar
+(stehen im Blatt von Wiederwert), Möbelwert (steht im Blatt von Fundwert).
+
+Grenzen: Keine fremde App wurde installiert, es gab keine Videos. Abläufe stammen aus Store-Fotos, Store-Texten,
+Versionshinweisen und Bewertungen; die Zahl der Tipper ist geschätzt. Vor dem Bau eines Ablaufs lohnt ein Blick in
+die echte App auf einem iPhone.
+
+| App | Hauptvorlage | Weitere Vorlagen |
+| --- | --- | --- |
+| Wiederwert | Vendly | Bidstitch, Flippr |
+| Habgut | Home Contents | Retinelle, Under My Roof |
+| Rotstift | GradeUp | ZipGrade, teachify |
+| GainPlate | BULKR | MacroFactor, Yazio |
+| Restlos | Foodoholic | FoodShiner, SuperCook |
+| Formwerk | GainFrame | Progress, Body tracker |
+| Briefklar | Postklar | Brief verstanden, DocuWhale |
+| Handfest | BauSmart | Toolbox, BauBudget |
+| Pfotencheck | FellAkte | VetGPT, Pawrate |
+| Kartenwert | Collectr | Dragon Shield, PokéCardex |
+| Menüwahl | Menu Order AI | MenuWizard, VikSchewa |
+| Wandklar | Mold Finder AI | Lüften- und Taupunkt-Apps |
+| Fundwert | Curio | Collectibles.com, Antiquitäten erkennen |
+| Haarbild | Kera | Hair Snap, Hairly |
+| Rasenrat | RasenCoach | Lawn Dominator, Yard Mastery |
+| Stilfaden | Alta Daily | Whering, Indyx |
+| Bauchgefühl | MamaCheck | SafeMom, PregnancyPlate |
+| Entdeckerfuchs | Seek | BioSnap, Naturblick |
+| Fangbuch | LogIT | ALLE ANGELN, AngelStratege |
+| Farbsaison | Dressika (Umfang, nicht Güte) | Show My Colors |
+| Grünteller | GapPlate | Foodnoms, Cronometer |
+| Haltungscheck | FormLens | Sculptor, SetBuddy |
+| Ketoblick | Carb Manager | Stupid Simple Keto, Senza |
+| Lächelcheck | Enamel | Tooth Shade Scanner, Dental Monitoring |
+| Leichtraum | Mopkin | Tody, Clean AI |
+| Spurenfrei | Ampelo | SafeBite, ALLiCANEAT |
+| Zutatenklar | TagHalal | Halal AI, KosherScan |

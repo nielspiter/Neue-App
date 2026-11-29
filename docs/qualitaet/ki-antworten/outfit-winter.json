@@ -9,10 +9,10 @@
   "is_clothing": true,
   "items": [
    {
-    "name": "Weißes langes Kleid",
+    "name": "Helles langes Kleid",
     "category": "dress",
-    "color_name": "Weiß",
-    "color_hex": "#F5F5F0",
+    "color_name": "Creme",
+    "color_hex": "#E8E0CF",
     "pattern": "plain",
     "material": "",
     "formality": 3,
@@ -20,51 +20,52 @@
     "occasions": [
      "casual",
      "work",
-     "festive"
+     "outdoor"
     ],
     "confidence": "medium",
     "owned_match": ""
    }
   ],
-  "detected_occasion": "festive",
+  "detected_occasion": "outdoor",
   "rating": {
-   "verdict": "Schlicht und stimmig",
-   "colors": "strong",
+   "verdict": "Schlicht und passend",
+   "colors": "good",
    "coherence": "good",
    "occasion_match": "good",
-   "colors_why": "Das helle Weiß wirkt einheitlich und ruhig.",
-   "coherence_why": "Das lange, schlichte Kleid passt in Schnitt und Wirkung gut zusammen.",
-   "occasion_why": "Das Outfit wirkt passend für eine feierliche oder traditionelle Gelegenheit.",
-   "confidence": "low",
-   "summary": "Das Outfit ist schlicht, klar und insgesamt harmonisch. Die helle Farbwirkung unterstützt den ruhigen, festlichen Eindruck."
+   "colors_why": "Die hellen, neutralen Töne des Kleids wirken ruhig und einheitlich.",
+   "coherence_why": "Das einfache, lange Kleid passt als einzelnes Kleidungsstück gut zusammen und wirkt stimmig.",
+   "occasion_why": "Für die sichtbare Outdoor-Situation wirkt das Kleid praktisch und angemessen, auch wenn es eher schlicht ist.",
+   "confidence": "medium",
+   "summary": "Das Outfit wirkt schlicht, ruhig und passend zur Umgebung. Durch die klare, helle Farbigkeit bleibt es unkompliziert und stimmig."
   },
   "strengths": [
-   "Einheitliche, ruhige Farbwirkung",
-   "Klarer, sauberer Gesamteindruck",
-   "Gut passend für einen festlichen Rahmen"
+   "Die helle, neutrale Farbe wirkt ruhig.",
+   "Das lange, schlichte Kleid ist als Gesamtlook stimmig.",
+   "Der Look passt gut zur Outdoor-Situation."
   ],
   "improvements": [
    {
-    "tip": "Wenn gewünscht, würde ein farbiger Akzent das Outfit lebendiger machen.",
-    "swap_from": "Weißes langes Kleid",
-    "swap_to": "ein farbiges Tuch oder Gürtel"
+    "tip": "Ein Gürtel oder eine leichte Jacke könnte dem Look mehr Struktur geben.",
+    "swap_from": "Helles langes Kleid",
+    "swap_to": "Gürtel oder leichte Jacke"
+   },
+   {
+    "tip": "Etwas mehr Kontrast in den Accessoires würde den Look lebendiger machen.",
+    "swap_from": "Helles langes Kleid",
+    "swap_to": "Farbiges Tuch"
    }
   ],
   "pairings": [
    {
+    "owned_piece": "Einfarbige Strickjacke",
+    "idea": "Für kühlere Tage darüber tragen."
+   },
+   {
     "owned_piece": "Schlichte Sandalen",
-    "idea": "Für eine leichtere, alltagstaugliche Wirkung"
-   },
-   {
-    "owned_piece": "Einfarbiger Schal",
-    "idea": "Für etwas mehr Struktur und Kontrast"
-   },
-   {
-    "owned_piece": "Kleine Tasche",
-    "idea": "Für einen vollständigen, praktischen Look"
+    "idea": "Für einen lässigeren, luftigen Look dazu kombinieren."
    }
   ],
-  "care_tip": "Weiße Stoffe am besten getrennt und schonend waschen, damit sie hell bleiben.",
-  "note": "Das Foto ist alt und etwas unscharf, daher ist die genaue Einordnung nur eingeschränkt sicher."
+  "care_tip": "Helle Stoffe am besten schonend waschen, damit sie sauber und gleichmäßig bleiben.",
+  "note": "Das Bild ist alt und etwas blass, daher sind Details nur eingeschränkt erkennbar."
  }
 }

@@ -24,6 +24,8 @@ export const recipe: AnalysisRecipe = {
       year: str,
     }),
     identification_confidence: oneOf("low", "medium", "high"),
+    alternatives: arr(obj({ name: str, set_name: str, number: str, variant: str })),
+    other_cards: arr(obj({ name: str, set_name: str, number: str, typical: num })),
     condition: obj({
       grade: oneOf(...GRADES),
       centering: int,
@@ -51,8 +53,11 @@ You get one to three photos of ONE trading card: the front, optionally the back 
 
 What to return:
 - is_trading_card: false if the photos do not show a single collectible trading card (game card or sports card). Then use empty strings, empty lists, zeros and explain in note.
+- Several cards, a binder page or a stack in one photo is still a trading-card photo: set is_trading_card to true, evaluate the single card that is sharpest and most fully visible, and say in note which card you chose and that one card per photo gives the best result (e.g. "Ich habe die Karte oben links bewertet. Für jede weitere Karte bitte ein eigenes Foto."). If no single card is readable at all, set is_trading_card to true only if you can still name one card; otherwise false with the tip to photograph one card flat, without sleeve glare, in the note.
+- other_cards: when the photo shows more cards (binder page, several cards on a table), list up to 12 of the OTHER readable cards with name, set_name, number (empty if not readable) and typical: a rough single raw value in the requested currency (0 if you cannot tell). Never list the evaluated main card again, never guess names you cannot read. Empty list for a photo of one card.
 - card.name exactly as printed. card.name_en: the official English name of the same card (same as name if printed in English; empty if unknown), used to look up market prices. card.game: the game or "sports"/"other". card.set_name and card.set_code as printed or as you know them (set_code like "SV03", "MH3", "LOB-EN", or the set symbol's official abbreviation; empty if unknown). card.number: the collector number as printed, e.g. "125/197" or "LOB-EN005" (empty if not readable). card.rarity, card.variant (e.g. "Holo", "Reverse Holo", "1st Edition", "Foil", "Full Art"; empty if normal), card.language (the printed language, e.g. "Deutsch", "English", "日本語"), card.year if printed.
 - identification_confidence: "high" only if name, set and number are clearly readable. Never invent a set or number; leave it empty instead.
+- alternatives: when identification_confidence is not "high", up to 3 other prints this card could be (same card from another set, another variant, another number), most likely first. Empty list when you are sure. Never list the main answer again.
 - condition: judge from what is visible, using the European grading words: mint, near_mint, excellent, good, light_played, played, poor. Rate centering, corners, edges and surface each from 1 (bad) to 10 (perfect). Photos hide small flaws, so be careful with mint and with 10. List every visible flaw (whitening, scratches, dents, bends, print lines, off-centre). If the photo is too blurry to judge, choose near_mint at most "good" confidence and say so in summary.
 - price: what this card, in THIS condition and language, sells for as a single raw (not graded) card. German, Italian, French and Japanese prints often differ from English ones; reflect that.
 - markets: exactly one entry for each of ${MARKETS.join(", ")}. Cardmarket is the main European market for singles and has the most reliable prices for game cards; eBay suits graded, vintage, sports and very rare cards (sold listings); Kleinanzeigen suits local sales and bulk lots and usually sells lower. sell_days is your estimate for the typical price. note: one short sentence why this market fits or not.

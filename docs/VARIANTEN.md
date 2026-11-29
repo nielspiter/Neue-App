@@ -65,7 +65,7 @@ andere App hat, und trägt die Änderung hier ein.
 | Leichtraum (Ausmisten-Coach) | floating | segments | rows | mittig | planThenMain | spotlight | checklist | none | stepper | filled | block, solid | plain | rounded, bold |
 | Haltungscheck (Übungs-Technik) | floating | segments | tiles | links | planThenMain | spotlight | rings | corners | timeline | elevated | capsule, solid | grouped | default, bold |
 | Ketoblick (Keto & Low-Carb) | dock | segments | rows | mittig | planThenMain | timeline | checklist | corners | stepper | filled | capsule, gradient | tinted | default, heavy |
-| Spurenfrei (Allergie-Check) | floating | counter | rows | links | straightToScan | spotlight | checklist | none | timeline | filled | capsule, gradient | grouped | default, semibold |
+| Spurenfrei (Allergie-Check) | floating | counter | rows | links | planThenPaywall | spotlight | checklist | none | timeline | filled | capsule, gradient | grouped | default, semibold |
 | ~~Kaufradar (Schnäppchen-Käufer)~~ (seit 28.11. Bereich in Wiederwert, Zeile nicht mehr vergeben) | floating | bar | rows | mittig | straightToScan | spotlight | rings | corners | cards | outlined | rounded, solid | tinted | rounded, bold |
 | Farbsaison (Farbtyp) | dock | bar | tiles | links | planThenMain | spotlight | checklist | rounded | stepper | outlined | capsule, gradient | plain | default, bold |
 | Fangbuch (Angeln) | classic | counter | rows | mittig | planThenMain | comparison | rings | corners | timeline | outlined | block, gradient | grouped | default, semibold |
@@ -102,3 +102,5 @@ andere App hat, und trägt die Änderung hier ein.
 Wiederwert nimmt das Inserat (aus Verkaufsklar) und die Angebots-Prüfung (aus Kaufradar) als Bereiche auf (Träger laut `docs/ZAHLUNGSBEREITSCHAFT.md`), Fundwert
 nimmt Möbel (aus Möbelwert) als Bereich auf. Die Träger-Apps behalten ihre eigene Zeile; die Zeilen der
 aufgegangenen Apps werden nicht neu vergeben.
+
+Neu seit 28.11. abends: Analyse-Moment `.calm` (Foto, Satz, Balken) und Bezahlseite `.calm` (ohne Farbverlauf, mit Abbuchungstag und „was gratis bleibt“). Beide sind die ruhige Apple-Richtung; zuerst für Wiederwert gedacht, weitere Apps nur mit eigener Farbe, eigener Menüleiste und eigenem Einstieg kombinieren.

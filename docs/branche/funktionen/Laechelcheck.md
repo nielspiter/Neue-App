@@ -89,3 +89,61 @@ in einigen Wochen noch einmal ansehen. Wenn Enamel Bewertungen sammelt, gibt es 
 2. **Ehrlich „unverändert“.**
 3. **Kein Versprechen in Tagen, kein Produkt, keine Werbung.**
 4. **Kein Wochenabo.**
+
+## Vorlagen-Blatt (Stand 2026-11-28)
+
+Für die Methode „beste Vorlage“ (`docs/MESSLATTE.md`, Nr. 34). **Belegt:** Store-Text (S), Store-Fotos (F),
+Versionshinweise (V), Bewertungen (B). **Vermutet:** aus den Fotos geschlossen. Keine App wurde installiert; Tipper
+sind Schätzungen.
+
+### Die drei Vorlagen
+
+| Vorlage | Wofür | Warum gerade diese |
+| --- | --- | --- |
+| **1. Enamel** (deutsch, neu, noch ohne Noten) | **Hauptvorlage:** geführter Scan, Skala, Verlauf | Einzige App, die das Licht beherrscht und ehrlich vergleicht; ganzer Kreis mit Plan, Tagesroutine, Wochen-Scan, Widget, alles auf dem Gerät |
+| **2. Tooth Shade Scanner** (US 4,8 / 11) | Fairer Preis, schlichter Vergleich | Stufe und Vorher / Nachher ohne Routine-Zwang, 22,99 € im Jahr |
+| **3. Dental Monitoring** (DE 4,7 / 985, nur mit Praxis) | Aufnahme-Schulung | Bester Weg zu brauchbaren Fotos: Einweisung, Ablehnen schlechter Bilder |
+
+### Ablauf der Hauptvorlage Enamel: „Wochen-Scan“
+
+| Schritt | Was man sieht | Was man tippt | Beleg |
+| --- | --- | --- | --- |
+| 0. Einmalig | Kurzes Quiz (Ziel, Methode, Getränke), danach „Dein Plan ist bereit“: Zyklus von 14 Tagen mit 7 Anwendungen, Wochenraster, Block „Was deine Antworten entschieden haben“, Knopf „Meinen Plan aktivieren“ | Antworten, 1 Tipper | F, S |
+| 1. Heute | Datum, „Tag 12 deines 14-tägigen Zyklus“, heutige Anwendung mit **Timer (30:00)**, „Dein Tag: 2 von 5 erledigt“ mit fünf Zeichen (Putzen, Zahnseide …), Getränke heute | Start, abhaken | F |
+| 2. Geführter Scan | Raum abdunkeln; **der Bildschirm ist die einzige Lichtquelle**, das Augenweiß dient als Farb-Bezug; Scan wird abgelehnt, wenn er nicht mit sich selbst übereinstimmt | Start, stillhalten | F, S |
+| 3. Fortschritt | Große Stufe **„9 / 16“**, Farbleiste mit Marke, Satz **„2 Stufen heller seit Tag 0“** oder „Keine klare Veränderung“; Scanverlauf mit Datum, Stufe, kleiner Leiste; nächster Wochenscan mit „Scan machen“ | – | F |
+| 4. Zyklen | Je Methode ein Abschnitt (Streifen, Zahnpasta) mit Leiste und Urteil | – | F |
+| 5. Fragen | Aufklappbare Antworten (Skala, Kronen, Zahnpasta, Daten); Kasten **„Wann in die Zahnarztpraxis?“** | antippen | F |
+
+**Tipper bis zur Stufe:** 2 bis 3, dazu das Abdunkeln. Geschätzt.
+
+### Drumherum der Vorlagen (das ist Pflicht-Umfang)
+
+| Funktion | Bei wem | Tiefe | Beleg |
+| --- | --- | --- | --- |
+| **Licht beherrschen, unstimmige Scans ablehnen** | Enamel | Bildschirm als Licht, feste Kamera-Werte | S |
+| **Veränderung in Worten, auch „keine klare“** | Enamel | nur zwischen gleichartigen Scans | F, S |
+| **Verlauf je Woche** | Enamel | Liste und Leiste, nach Zyklen | F |
+| **Plan aus Antworten, mit Begründung** | Enamel | Anwendungen und Pausen nach Packung | F, S |
+| **Tagesroutine mit Timer und Serie** | Enamel | „9 Tage in Folge“ | F |
+| **Widgets** | Enamel | Zahnfarbe und Tag auf dem Startbildschirm | F |
+| **Ohne Konto, Fotos bleiben auf dem iPhone** | Enamel | ausdrücklich, „Alle meine Daten löschen“ | F |
+| **Hinweis zur Zahnarztpraxis** | Enamel | eigener Kasten | F |
+| **Vorher / Nachher nebeneinander** | Tooth Shade Scanner | schlicht | S |
+| **Einweisung für gute Fotos** | Dental Monitoring | Schulung | S |
+
+**Wichtig für unser Soll:** Enamel hat „ehrlich unverändert“ und das beherrschte Licht schon. Beides ist damit kein Vorsprung mehr, sondern Pflicht (die Tabelle oben nennt es noch Vorsprung).
+
+### Nachteile der Vorlagen, die wir weglassen
+
+- Enamel: Aufhellungs-Routine als Kern (Nähe zum Heilversprechen), Wochenabo 7,99 €, Abdunkeln ist umständlich.
+- Dental Monitoring: nur mit Praxis, Hochladen dauert.
+
+### Was das für unser Soll heißt (Übernahme-Liste)
+
+1. **Geführter Scan mit festem Licht-Bezug**, unstimmige Aufnahmen ablehnen und nicht zählen.
+2. **Eine Skala, große Stufe, Satz in Worten**, auch „keine klare Veränderung“.
+3. **Verlauf je Woche mit Erinnerung und Widget.**
+4. **Protokoll (Kaffee, Tee, Rauchen, laufende Methode)** als Abschnitte im Verlauf.
+5. **Fragen-Seite und Kasten zur Zahnarztpraxis; ohne Konto.**
+6. Eigenes obendrauf: Bezug über ein weißes Blatt bei normalem Licht (ohne Abdunkeln), Vorher / Nachher mit Schieber, kein Wochenabo, keine Aufhellungs-Routine.

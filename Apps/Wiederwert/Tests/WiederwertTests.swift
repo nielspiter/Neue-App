@@ -41,4 +41,117 @@ final class WiederwertTests: XCTestCase {
         XCTAssertNotNil(Selling.sellURL(for: "vinted"))
         XCTAssertNil(Selling.sellURL(for: "unbekannt"))
     }
+
+    func testVerdictThresholds() throws {
+        var analysis = try demo()
+        analysis.price = PriceEstimate(low: 20, typical: 30, high: 40)
+        XCTAssertEqual(SellVerdict.judge(analysis), .worthIt)
+        analysis.price = PriceEstimate(low: 5, typical: 8, high: 10)
+        XCTAssertEqual(SellVerdict.judge(analysis), .bundle)
+        analysis.price = PriceEstimate(low: 1, typical: 3, high: 4)
+        XCTAssertEqual(SellVerdict.judge(analysis), .donate)
+    }
+
+    func testOftenFakedBrands() {
+        XCTAssertTrue(Selling.isOftenFaked(brand: "Louis Vuitton"))
+        XCTAssertTrue(Selling.isOftenFaked(brand: "", title: "Moncler Daunenjacke"))
+        XCTAssertFalse(Selling.isOftenFaked(brand: "Esprit", title: "Esprit Pullover"))
+    }
+
+    func testConfidenceDropsWithoutBrand() throws {
+        var analysis = try demo()
+        analysis.brandConfidence = "high"
+        analysis.note = ""
+        analysis.item.brand = "Levi's"
+        XCTAssertEqual(Selling.confidence(of: analysis), .high)
+        analysis.item.brand = ""
+        XCTAssertNotEqual(Selling.confidence(of: analysis), .high)
+    }
+
+    func testListingWithoutPriceHasNoPriceAndNoInventedFacts() throws {
+        var analysis = try demo()
+        analysis.item.brand = ""
+        analysis.item.material = ""
+        analysis.listing.description = "Schöne Jacke."
+        let text = Selling.listing(analysis, for: .kleinanzeigen, price: nil).text
+        XCTAssertFalse(text.contains(T("listing.f.price", "")))
+        XCTAssertFalse(text.contains("€"))
+        XCTAssertFalse(text.contains(T("listing.f.brand", "")))
+        XCTAssertFalse(text.contains(T("listing.f.material", "")))
+        XCTAssertFalse(text.contains("#"), "Kleinanzeigen ohne Hashtags")
+        let facts = Selling.factsToConfirm(analysis).map(\.value)
+        XCTAssertTrue(facts.contains(T("check.noBrand")))
+        XCTAssertTrue(facts.contains(T("check.noMaterial")))
+    }
+
+    func testListingWithPriceUsesSamePriceAndVintedHashtags() throws {
+        var analysis = try demo()
+        analysis.listing.hashtags = ["levis", "jeans"]
+        let text = Selling.listing(analysis, for: .vinted, price: 28).text
+        XCTAssertTrue(text.contains(T("listing.f.price", Money.format(28, currency: analysis.price.normalized.currency))))
+        XCTAssertTrue(text.contains("#levis"))
+    }
+
+    func testTitleIsShortenedAtWordBoundary() {
+        let long = "Levi's 501 Original Fit Jeans Dunkelblau Herren W32 L34 sehr guter Zustand kaum getragen"
+        let short = Selling.shorten(long, to: 60)
+        XCTAssertLessThanOrEqual(short.count, 60)
+        XCTAssertFalse(short.hasSuffix(" "))
+        XCTAssertTrue(long.hasPrefix(short))
+        XCTAssertEqual(Selling.shorten("Kurz", to: 60), "Kurz")
+    }
+
+    func testStackStatusFollowsStageAndReadyDate() {
+        XCTAssertEqual(Selling.stackStatus(stage: .valued, listingReadyAt: nil), .toCheck)
+        XCTAssertEqual(Selling.stackStatus(stage: .priced, listingReadyAt: .now), .ready)
+        XCTAssertEqual(Selling.stackStatus(stage: .listed, listingReadyAt: nil), .online)
+        XCTAssertEqual(Selling.stackStatus(stage: .sold, listingReadyAt: .now), .sold)
+        XCTAssertEqual(Selling.stackStatus(stage: .done, listingReadyAt: nil), .sold)
+    }
+
+    func testListingPriceMatchesSellPlan() throws {
+        let analysis = try demo()
+        let price = Selling.listingPrice(analysis, marketplace: "vinted", strategy: .fair)
+        XCTAssertEqual(price, Selling.estimate(for: analysis, marketplace: "vinted").listingPrice(for: .fair))
+        XCTAssertGreaterThan(price, 0)
+    }
+
+    func testPlatformPreselectionPrefersLastUsed() {
+        XCTAssertEqual(Selling.preselectedPlatform(lastUsed: "ebay", recommended: "vinted"), .ebay)
+        XCTAssertEqual(Selling.preselectedPlatform(lastUsed: "", recommended: "kleinanzeigen"), .kleinanzeigen)
+        XCTAssertEqual(Selling.preselectedPlatform(lastUsed: "", recommended: "unbekannt"), .vinted)
+    }
+
+    func testShippingLineOnlyWhenChosen() throws {
+        let analysis = try demo()
+        let none = Selling.listing(analysis, for: .kleinanzeigen, price: nil).text
+        let both = Selling.listing(analysis, for: .kleinanzeigen, price: nil, shipping: .both).text
+        XCTAssertFalse(none.contains(T("listing.f.shipping.both")))
+        XCTAssertTrue(both.contains(T("listing.f.shipping.both")))
+    }
+
+    func testAcceptFromIsNeverAboveListingPrice() throws {
+        let analysis = try demo()
+        for strategy in PriceStrategy.allCases {
+            XCTAssertLessThanOrEqual(Selling.acceptFrom(analysis, marketplace: "vinted", strategy: strategy),
+                                     Selling.listingPrice(analysis, marketplace: "vinted", strategy: strategy))
+        }
+    }
+
+    func testStaleSuggestionAfterTwoWeeksNeverBelowQuickPrice() {
+        let listed = Calendar.current.date(byAdding: .day, value: -15, to: .now)
+        XCTAssertNil(Selling.staleSuggestion(stage: .listed, listedAt: .now, askingPrice: 40, quickPrice: 20))
+        XCTAssertEqual(Selling.staleSuggestion(stage: .listed, listedAt: listed, askingPrice: 40, quickPrice: 20), 35)
+        XCTAssertNil(Selling.staleSuggestion(stage: .listed, listedAt: listed, askingPrice: 20, quickPrice: 20))
+        XCTAssertNil(Selling.staleSuggestion(stage: .sold, listedAt: listed, askingPrice: 40, quickPrice: 20))
+    }
+
+    func testOwnEditsWinOverDraft() {
+        let draft = (title: "Entwurf", text: "Text")
+        let edited = Selling.applying(["vinted.title": "Mein Titel"], to: draft, platform: .vinted)
+        XCTAssertEqual(edited.title, "Mein Titel")
+        XCTAssertEqual(edited.text, "Text")
+        XCTAssertEqual(Selling.applying(["vinted.title": "X"], to: draft, platform: .ebay).title, "Entwurf")
+    }
 }
+

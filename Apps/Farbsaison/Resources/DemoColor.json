@@ -1,0 +1,21 @@
+{
+  "face_found": true,
+  "lighting": "good",
+  "lighting_issue": "",
+  "subtype": "soft_summer",
+  "confidence": "medium",
+  "runner_up": "soft_autumn",
+  "runner_up_confidence": "low",
+  "runner_up_difference": "Der Unterton wirkt eher kühl als warm. Bei Soft Autumn läge ein goldener Schimmer auf der Haut.",
+  "undertone": "cool",
+  "depth": "medium",
+  "chroma": "soft",
+  "contrast": "low",
+  "skin": "Heller bis mittlerer Hautton mit leicht rosigem Schimmer, kein Gelbstich.",
+  "eyes": "Graugrüne Augen, eher gedämpft als leuchtend.",
+  "hair": "Aschiges Mittelblond ohne Goldreflexe.",
+  "contrast_note": "Haar, Haut und Augen liegen nah beieinander, daher wenig Kontrast.",
+  "metal": "silver",
+  "why": "Gedämpfte, kühle Töne und wenig Kontrast zwischen Haar, Haut und Augen sprechen für Soft Summer.",
+  "tip": "Rauchblau, Rosé und weiches Grau stehen dir nah am Gesicht."
+}

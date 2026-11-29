@@ -1,27 +1,29 @@
 # Soll-Konzept: Kartenwert
 
-Stand: 2026-11-28 · Messlatte-Fassung: 1.1 · Punktzahl: 57 von 100 (A 21,9 + B 12,5 + Soll 22,5)
+Stand: 2026-11-28 · Messlatte-Fassung: 1.1 · Punktzahl: 57 von 100 (A 21,9 + B 12,5 + Soll 22,5) · Runde 1 (vorläufig, laut Code): 81 von 100
 
 ## Geprüft (unabhängige Gegenprüfung)
 
-Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · Messlatte 2.0 · Stand: Sammelzweig `fcac965` · Bildschirmfotos in `docs/screenshots`
+Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · **Fassung 3.0** · Code-Stand: Sammelzweig `8e23c72` (App-Code `777d501`, 19:39 UTC) · 9 Bildschirmfotos, 8 davon neuer als der Code (20:09 UTC)
 
-Art der Prüfung: Kurzprüfung. Geprüft wurden alle Bildschirmfotos, die Texte, das Rezept und die gesendeten Angaben. Die
-Stände der einzelnen Punkte stammen aus der Bewertung unten; „erfüllt“ blieb nur stehen, wo ein Foto oder ein Test es
-zeigt. Nur Code zählt als „teilweise“, eine nachweislich falsche Aussage als „offen“. Nur diese Zahl zählt für die Übersicht.
+Erste Prüfung nach Fassung 3.0 (Kurzprüfung nach 2.0 am Stand `fcac965`: 49,7; wegen der neuen Fassung nicht direkt vergleichbar). „Erfüllt“ nur mit Foto oder Test; nur Code zählt als „teilweise“. A17 höchstens „teilweise“, bis das Datenblatt am gebauten Stand geprüft ist. Die Status-Tabelle weiter unten ist veraltet (nennt noch das Wochen-Abo) und wurde nicht als Beleg verwendet.
 
-**Geprüfte Punktzahl: 49,7 von 100** (bisher: 57) · Teil A 21,0 (22 von 42) · Teil B 10,0 (4 von 8) · Eigenes Soll 18,8 (15 von 32)
+**Geprüfte Punktzahl (F3.0): 65,8 von 100** (Selbstbewertung des Strangs: ca. 81, zählt nicht) · Teil A 28,6 (30 von 42) · Teil B 12,5 (5 von 8) · Eigenes Soll 24,7 (21 von 34)
 
-Nicht voll erfüllte Sperrpunkte: A3, A4, A12, A19, A20, A21. Bezahlseite ist im Foto ohne Preis, deshalb sind A3 und A4 nicht belegbar.
+| Freigabe nach 3.0 | Stand |
+| --- | --- |
+| Freigabetest (verdeckte Fotos, Sperrfehler) | **nicht geprüft** (nicht „durchgefallen“): es gab noch keinen Lauf |
+| Sperrfehler und Zielwert im Soll festgelegt | vorhanden |
+| Anspruch formuliert | vorhanden |
+| Datenblatt in `APP.md` | vorhanden, am gebauten Stand noch nicht geprüft |
+| Nicht voll erfüllte Sperrpunkte | A4, A12, A19, A20 |
+
+**Belegt und gut:** Zustimmung mit Namen des KI-Dienstes, „ca. 225 €, geschätzt 190–268 €“ statt einer Einzelzahl, „Recht sicher“ mit „Erkennung der Karte“, sichtbarer Weg „Falsche Karte oder falscher Zustand? Korrigieren“, 5 Gratis-Auswertungen gezählt, Kündigen im Profil, kein Wochen-Abo mehr, Datenblatt nennt auch die Abfragen bei den Karten-Datenbanken, dunkle Ansicht lesbar.
 
 **Die drei wichtigsten Mängel**
-1. Große Einzelzahlen: „92 €“ (Spanne nur klein darunter), „Wert deiner Sammlung 225 €“, „+46 € seit Kauf“.
-2. „Schätzt den Zustand wie ein Händler“ verspricht mehr, als ein Foto hergibt (A12).
-3. „Aktuelle Marktpreise“ steht als Premium-Vorteil auf der Bezahlseite, obwohl B4.4 Preise nicht hinter einer Schranke will; Ergebnis nicht korrigierbar (A11 offen); Menüleiste verdeckt Zeilen.
-
-
-Quelle der Marktdaten: `docs/branche/04-verkaufen-preise.md`, Abschnitt „Kartenwert“ und „Gruppenübergreifende Lehren“.
-Alle Zahlen zur Konkurrenz stammen aus dem US-Store. Deutsche Store-Daten und Reddit fehlen noch.
+1. Der Freigabe-Lauf fehlt, und das Ergebnis im Foto ist eine erfundene Beispielkarte. Ob die App echte Karten, Ausgabe und Sprache richtig erkennt und nie eine teure Karte als Kleinkram einstuft, ist nie gemessen (A12, P1, P2, P7, F2 teilweise). Für Platz 1 der Einreich-Reihenfolge ist das der entscheidende Schritt.
+2. Nutzungsrecht der Preisquellen ungeklärt: `APP.md` sagt selbst „vor dem Start prüfen“ für Scryfall, TCGdex und YGOPRODeck. Die Bezahlseite führt „Marktpreise aus Karten-Datenbanken“ als Vorteil auf; manche freien Datenbanken verbieten, ihre Daten hinter einer Bezahlung anzubieten. Das muss vor dem Einreichen gelesen und im Soll mit Stand und Ablaufdatum eingetragen werden (3.0, Punkt 7). Dazu die Markennamen Pokémon, Magic, Yu-Gi-Oh! im Text: Rechtsfrage für den Inhaber.
+3. Anzeige: Die schwebende Leiste verdeckt im Profil den Abschnitt „Herkunft der Preise“ fast ganz, im Reiter „Wert“ die Liste; „Gesamtwert (gesc…“ ist abgeschnitten (A19 teilweise). Die Überschrift der Bezahlseite „Jede Karte, jeder Wert“ verspricht mehr, als die App kann (Marktpreise nur für drei Spiele). Begrüßung sagt „sieh sofort, was sie bringt“; Bezahlfoto „3 Tage“ ist ein Kern-Fehler und nicht gezählt.
 
 ## Funktionsvergleich (Stand 2026-11-28)
 
@@ -41,6 +43,22 @@ Kennzahl N5 heute: 3 von 12 Muss-Funktionen ganz erfüllt. Punktzahlen unten sin
   in Euro; Suche ohne Foto; Liste als Datei; wertvollste zuerst; Einmal-Paket statt Abo prüfen.
 - **Weglassen:** Decks und Regeln, Freunde und Feed, Marktplatz, Preisalarm, Set-Fortschritt, Konto und Cloud,
   Wochenabo, Scan-Pakete, Bewertungs-Bitten vor dem Nutzen, „wie ein Händler“.
+
+## 0. Fassung 3.0: Anspruch, Freigabetest, Bedarf
+
+**Anspruch (eng und prüfbar):** Laien mit einem alten Kartenstapel erfahren je Karte in unter 30 Sekunden, ob sie wertvoll, ein paar Euro oder Kleinkram ist, mit Spanne und ehrlichem Hinweis, wenn der Preis nur für die englische Ausgabe gilt. Stärkste Alternative: kostenlose Scanner (z. B. Dragon Shield, Collectr) oder Suche auf Cardmarket.
+
+**Freigabetest** (vor dem Einreichen auf verdeckten Fotos des Test-Strangs):
+- *Erkennbar:* Name, Set-Symbol, Nummer und Sprache bei scharfem Foto; grobe Mängel (Knicke, weiße Kanten, Kratzer). Nicht erkennbar: kleine Oberflächenkratzer, Fälschungen sicher, exakte Grading-Note, Unterschiede zwischen sehr ähnlichen Ausgaben ohne lesbare Nummer.
+- *Schluss:* Karte und Ausgabe mit Sicherheitsstufe, Zustandsstufe mit Erklärung, Wertspanne, Laien-Urteil, ob Grading sich rechnerisch lohnen könnte. Nie: „echt“, eine sichere Grading-Note, Preis einer anderen Ausgabe als Wert ohne Hinweis.
+- *Sperrfehler:* Wertvolle Karte als Kleinkram einstufen (Nutzer verschenkt Geld); Kleinkram als wertvoll einstufen bei unsicherer Erkennung ohne Hinweis; Preis der englischen Ausgabe für eine deutsche Karte ohne Hinweis.
+- *Zielwert:* Richtige Karte und Ausgabe in 8 von 10 Fällen, sonst Auswahl oder „nicht sicher“; Laien-Urteil in 9 von 10 richtig; kein einziger Fall „Kleinkram“ bei einer Karte über 20 €. „Nicht beurteilbar“ (unscharf, Hülle spiegelt) ist richtig.
+
+**Bedarfsblatt (Annahmen, Entscheidung beim Inhaber):** Wer: Eltern und Erben mit alten Sammlungen (einmaliger Anlass, viele Karten), aktive Sammler (laufend). Wie oft: Laien einmal mit 50 bis 500 Karten, Sammler wöchentlich. Heutige Alternative: kostenlose Scanner mit Cardmarket-Preisen, Cardmarket-Suche. Bezahlmodell: für Laien ein Einmalkauf oder Monatsabo für den Anlass; Sammler eher Jahresabo; tägliche Gratis-Scans wegen kostenloser Konkurrenz nötig (Kern-Wunsch). Zurückstellen, wenn der Freigabetest unter 7 von 10 richtigen Karten liegt.
+
+**Datenblatt:** in `APP.md`. **Tabellen:** Gebühren der Marktplätze im Kern (`Marketplaces.feesAsOf`, Stand 11/2026, vor dem Einreichen prüfen); Zustands-Faktoren und Grading-Kosten in `Valuation.swift` (Richtwerte, Stand 11/2026, Ablauf 05/2027).
+
+Alle Punktzahlen in dieser Datei sind **nicht nach Fassung 3.0 bewertet** und geben nichts frei.
 
 ## 1. Für wen und wofür (ein Satz)
 
@@ -70,6 +88,7 @@ Warnung aus dem Bericht: Collectr gibt Preise weitgehend gratis her. Eine harte 
 | P4 | Mehrere Karten zügig nacheinander, Liste mit Gesamtwert | Nach dem Ablegen heißt der Hauptknopf „Nächste Karte“; Ordner zeigt Gesamtwert | erfüllt (`CardResultView.swift`, `Kartenwert-3-ordner.jpg`) |
 | P5 | Mehrere kostenlose Scans vor der Bezahlseite | Rundgang: fünf Karten ohne Kauf | erfüllt (5 gratis, `Recipe.swift`) |
 | P6 | Nutzer kann Zustand, Set, Nummer und Variante korrigieren; der Wert rechnet neu | Rundgang: Zustand von NM auf „bespielt“ stellen, Wert sinkt | offen. Änderbar sind nur Anzahl, Kaufpreis, Aufbewahrung (`CardDetailView.swift`) |
+| P7 | Foto mit mehreren Karten oder Ordnerseite wird nicht abgelehnt: die deutlichste Karte wird bewertet, mit Hinweis „eine Karte pro Foto“ | Testfoto mit 3 Karten: Ergebnis für eine Karte und Tipp in der Notiz | teilweise. Regel in `cards.ts` ergänzt (Befund Test-Strang, `docs/qualitaet/ki-auswertung.md`); neuer Testlauf steht aus |
 
 ## 4. Vorsprung (sichtbar besser als die Konkurrenz)
 
@@ -88,7 +107,7 @@ Warnung aus dem Bericht: Collectr gibt Preise weitgehend gratis her. Eine harte 
 | F2 | Preis einer bewerteten Karte oder einer anderen Auflage als Wert der eigenen Karte | Testkarte mit mehreren Auflagen: Preis passt zur fotografierten | teilweise. KI soll unbewertete Einzelkarte schätzen; Pokémon nur bei eindeutiger Nummer. Yu-Gi-Oh! wird aber nur nach Name gesucht, ohne Set und Seltenheit (`LivePrices.yugioh`) |
 | F3 | Eine einzige genaue Zahl, die Sicherheit vortäuscht | Ergebnis zeigt Spanne | erfüllt (Spanne unter der großen Zahl) |
 | F4 | Behaupten, Preise kämen von Cardmarket, ohne echte Anbindung | Jede Preis-Aussage nennt die wahre Quelle; Werbetexte versprechen nicht mehr | teilweise. Quelle ehrlich benannt („Cardmarket · Scryfall“ usw., Profil „Herkunft der Preise“). Begrüßung und Bezahlseite versprechen aber allgemein „Europäische Marktpreise“ und „Aktuelle Marktpreise“, obwohl das nur für drei Spiele gilt |
-| F5 | Wochenabo und Abo-Fallen | Bezahlseite zeigt nur Monat und Jahr | offen. `kartenwert.premium.weekly` (2,49 €) ist eingetragen |
+| F5 | Wochenabo und Abo-Fallen | Bezahlseite zeigt nur Monat und Jahr | erfüllt (28.11.): Wochenabo gestrichen, 7 Tage gratis, dann Monats- oder Jahresabo |
 | F6 | Zu gute Zustandsnote aus dem Foto versprechen | Kein Text behauptet Händler-Genauigkeit | teilweise. Hinweis „Nach Foto beurteilt“ vorhanden; die Begrüßung sagt aber „Schätzt den Zustand wie ein Händler“ (`Kartenwert-1-begruessung.jpg`) |
 
 ## 6. Punktzahl
@@ -116,7 +135,7 @@ Rechenweg: Teil A 21 Punkte, erfüllt 2, teilweise 1, offen 0, umgerechnet auf 4
 | A15 | teilweise | Ordner und Preis-Aktualisierung ja; kein Wertverlauf über Zeit, keine Erinnerung |
 | A16 | erfüllt | Grading-Rechner und Zustands-Anpassung rechnet das Gerät, Marktpreis aus Datenbank (`Valuation.swift`) |
 | A17 | offen | Kein Datenschutz-Satz in der Begrüßung; kein Export der Sammlung |
-| A21 ⛔ | offen | Kein Zustimmungs-Bildschirm vor dem ersten Foto (fehlt im Kern). Datenschutzseite nennt OpenAI |
+| A21 ⛔ | erfüllt im Code (Kern-Runde 1, 28.11.) | Zustimmungs-Bildschirm vor dem ersten Foto aus dem Kern, Bildschirmfoto „zustimmung“ in docs/screenshots; Freigabe-Lauf steht aus |
 | A18 | erfüllt | 3 Seiten; Antworten gehen an die KI |
 | A19 ⛔ | teilweise | Kein Bericht der Stufe 1. Die schwebende Menüleiste liegt über Inhalt (`Kartenwert-3-ordner.jpg`, `-5-wert.jpg`, `-6-profil.jpg`); große Schrift nicht geprüft |
 | A20 ⛔ | erfüllt | Eigener Nutzen, keine Marken im Namen, keine Note für Menschen (`APP.md`). Altersfreigabe muss in App Store Connect noch ehrlich eingetragen werden |
@@ -144,7 +163,7 @@ Summe Teil B: **12,5 von 20**.
 - Nische (Teil B, 20 Punkte): 12,5
 - Eigenes Soll (Abschnitte 3 bis 5, 40 Punkte): 22,5
 - **Summe: 57 von 100** (Grundniveau 70 nicht erreicht)
-- Offene Sperrpunkte: A21 (offen), A3, A4, A12, A19 (teilweise)
+- Offene Sperrpunkte (Stand 28.11. spät: A21 im Code erfüllt): A3, A4, A12, A19 (teilweise)
 - Offene Pflichtpunkte: P6 (offen), P1, P2 (teilweise)
 
 ## 7. Nächste Runde: die 5 wirksamsten Änderungen
@@ -158,11 +177,78 @@ In der App:
 Wunsch an den Kern:
 5. Zustimmungs-Bildschirm vor dem ersten Foto (A21); Abbuchungstag als Datum auf der Bezahlseite (A3); „Abo verwalten und kündigen“ für alle im Profil (A6); Preis-Hinweis am Ende der Begrüßung (A2); großzügigere Gratis-Regel als Wahl im Kern, zum Beispiel einige Scans pro Tag statt einmalig fünf (B4.4); Mindestwartezeit abschaltbar für Serien-Scans (A5); schwebende Menüleiste darf keinen Inhalt verdecken (A19). Dazu die Wünsche aus `APP.md`.
 
+## Vorlagen-Blatt (Messlatte 3.2 Nr. 34, Stand 2026-11-28 spät)
+
+Grundlage: `docs/branche/funktionen/Kartenwert.md` (Store-Daten 28.11.2026). Keine 1:1-Kopie, keine fremden Texte, Bilder oder Namen.
+
+**Vorlagen:** Collectr (Sammlung mit großer Zahl und Verlauf), SCNDX (deutsche Karten, Beleg-Link, „ohne belegten Preis zeigen wir keinen“, fair tauschen), Dragon Shield (Preise gratis, Liste als Datei).
+
+| Nr. | Übernommen aus der Vorlage | Stand |
+| --- | --- | --- |
+| 1 | Karte erkennen (Spiel, Set, Nummer) | gebaut; Trefferquote noch nicht gemessen |
+| 2 | Deutsche Karten, Sprache wählbar | teilweise (Sprache korrigierbar, Hinweis „Preis der englischen Ausgabe“) |
+| 3 | Variante (Holo, Reverse, 1. Edition) | gebaut, auch über Alternativen zum Antippen |
+| 4 | Berichtigen, Wert rechnet neu | gebaut |
+| 5 | Suche ohne Foto | gebaut als „Preis nachsehen“ (gratis, nur Datenbank) |
+| 6 | Stapel nacheinander | gebaut |
+| 8, 9 | Marktpreis in Euro mit Quelle, Datum, Link | gebaut für Magic, Pokémon, Yu-Gi-Oh! (Nutzungsrecht siehe 7c) |
+| 10, 12 | Preis je Zustand, bewertete Karten getrennt | gebaut |
+| 14, 15 | Zustand aus dem Foto, „lohnt sich das Einschicken?“ in Geld | gebaut |
+| 16 | Sammlung mit Gesamtwert | gebaut (als Schätzwert mit Spanne) |
+| 17 | Wertvollste zuerst | gebaut (Standard-Sortierung jetzt nach Wert) |
+| 18 | Liste als Datei, gratis | gebaut |
+| 22 | Tausch-Rechner | fehlt |
+| 26, 27 | Laien-Urteil; einzeln, Paket oder behalten | gebaut, auch für ganze Album-Seiten mit Summe |
+| 28 | Inseratstext für Karte oder Paket | teilweise (Paket-Inserat aus dem Kleinkram gebaut; Einzelkarte fehlt) |
+| 29 | Preise ohne Bezahlung sehen | gebaut (Marktpreise und „Preis nachsehen“ gratis) |
+
+**Weggelassene Nachteile:** Kasse vor dem ersten Ergebnis, Wochenabo, Konto-Pflicht, Feed und Marktplatz, Cardmarket als genannte Quelle ohne Zugang.
+
+**Eigenes obendrauf:** Laien-Urteil in einem Satz, Album-Seite mit „einzeln / Paket / behalten“, Grading-Rechner in Euro, ohne Anmeldung.
+
+**Nächste Lücken in dieser Reihenfolge:** 28 Einzel-Inserat, 2 deutsche Preise ehrlich trennen, 22 Tausch-Rechner, Trefferquote mit Testkarten messen.
+
+## 7a. Stand nach Runde 1 (2026-11-28, vorläufige Selbstbewertung)
+
+Unabhängig geprüft (Messlatte 2.0, Sammelzweig vor Runde 1): 49,7. Selbstbewertung nach Runde 1 laut Code und Tests: **etwa 81**. Sie zählt erst, wenn der Prüf-Strang sie mit neuen Bildschirmfotos bestätigt.
+
+Umgesetzt:
+- Karte korrigieren: Name, Set, Nummer, Variante, Sprache, Zustand; neu auswerten (Kern `CorrectionSheet` + `reanalyze`) – P6, A11
+- Bei unsicherer Erkennung bis zu 3 andere Ausgaben zum Antippen (neues Feld `alternatives` in `cards.ts`) – P1
+- Laien-Urteil „Wertvoll / Ein paar Euro / Kleinkram“ mit Verkaufs-Tipp einzeln oder als Sammlung (`Valuation.tier`) – V1, V3
+- Zustand mit Leiste „neu … stark bespielt“ und Satz in einfachen Worten je Stufe – V2 teilweise (noch kein Beispielbild)
+- Ehrlicher Hinweis am Marktpreis: englische Ausgabe, bei Yu-Gi-Oh! Durchschnitt aller Ausgaben (`Valuation.liveCaveat`) – P2, F2 teilweise
+- Erkennungs-Sicherheit als Punkte (`ConfidenceBadge`, Stil Punkte), Quelle belegt/geschätzt (`SourceNote`) – A7, A13
+- „wie ein Händler“ und „Vergleiche Marktpreise“ ersetzt, Vorteil „Cardmarket-Preise (Pokémon, Magic, Yu-Gi-Oh!)“, Sammlungswert „geschätzt“ – F4, F6, A12
+- Sammlung als Liste teilen (Tabelle) ohne Abo – A17
+- Fotos mit mehreren Karten: die deutlichste Karte wird bewertet, mit Tipp (Befund Test-Strang) – P7 teilweise
+- Wochenabo gestrichen – F5
+- Runde 2 (Vorrang Platz 1): Album-Seite: weitere Karten auf dem Foto mit „einzeln / Paket / behalten“ und Summe der ganzen Seite (neues Feld `other_cards` in `cards.ts`) – P7
+- Runde 2: Beleg je Marktpreis: Link „Preis bei Scryfall / TCGdex / YGOPRODeck nachsehen“, wird mit der Karte gespeichert – A13, F2
+
+Noch offen (nächste Runde):
+- A3, A4: Bezahlseite mit geladenen Abos fotografieren
+- A19: Menüleiste verdeckt Inhalt (Kern-Runde 2)
+- B4.4: Gratis-Regel „einige Scans pro Tag“ (Kern-Runde 2)
+- V4, F2: Testreihe mit echten Karten bekannter Preise (Datenbanken aus der Arbeitsumgebung gesperrt, also über den Test-Strang)
+- Yu-Gi-Oh!: Preis je Ausgabe braucht eine Euro-Quelle je Set
+
+## 7c. Nutzungsrecht der Preis-Datenbanken (geprüft 2026-11-28, Stand der Seiten an diesem Tag, gültig bis zur nächsten Änderung der Seiten, spätestens neu prüfen vor dem Einreichen)
+
+Gelesen: scryfall.com/docs/api, ygoprodeck.com/api-guide, tcgdex.dev/markets-prices, tcgdex.dev/faq. Eigene Lesart, keine Rechtsberatung.
+
+| Quelle | Bezahlte App erlaubt? | Pflichten | Folge für Kartenwert |
+| --- | --- | --- | --- |
+| Scryfall (Magic) | **Nur ohne Bezahlschranke vor den Daten.** Wörtlich: „You may not 'paywall' access to Scryfall data“, keine Zahlung oder kein Abo „in exchange for access“; Nutzer müssen die Kartendaten ohne Konto oder mit Gratis-Konto sehen können; die App muss eigenen Mehrwert bieten, kein reines Weiterreichen. | 50–100 ms Abstand zwischen Abfragen, Preise mindestens 24 Stunden zwischenspeichern (ändern sich nur täglich); Name Scryfall nicht so nutzen, als sei man empfohlen; Kartenbilder nicht beschneiden oder verändern. | Marktpreis-Abfrage ist heute für alle frei (Bezahlseite: „✓“ auch ohne Abo), aber eine neue Karte kommt nur über einen Scan in die App, und Scans sind nach der Probe bezahlt. **Offen, Freigabe nötig:** entweder (a) Magic-Karte gratis von Hand nach Name/Set/Nummer nachsehen (ohne KI, ohne Abo) oder (b) Scryfall-Preise weglassen und für Magic nur die Schätzung zeigen. Entschieden vom Prüf-Strang am 28.11.: (a), an Niels als Info mit Einspruchsmöglichkeit. Gebaut: „Preis nachsehen“ im Ordner, gratis, ohne Scan, ohne KI. |
+| YGOPRODeck (Yu-Gi-Oh!) | Kein Verbot für bezahlte Apps, aber auch kein ausdrückliches Recht. „Completely free to use“. | Höchstens 20 Abfragen pro Sekunde (sonst 1 Stunde gesperrt); Daten lokal speichern, Abfragen sparsam; Bilder nicht direkt verlinken. Preis ist „the lowest price found across multiple versions“ (Hinweis-Text am 28.11. auf „niedrigster Preis über alle Ausgaben“ geändert). | Nutzbar. |
+| TCGdex (Pokémon) | Kein Verbot, kein ausdrückliches Recht; Datenbank „open source“, Lizenz nicht auf den gelesenen Seiten genannt; ob sie die Preisdaten (von Cardmarket/TCGplayer) abdeckt, steht nirgends. | Keine festen Grenzen, „be considerate“, lokal zwischenspeichern. Preise bei gleichnamigen Karten verschiedener Seltenheit „with some caution“. | Nutzbar mit Vorsicht; Repo github.com/tcgdex/cards-database steht unter MIT-Lizenz (erlaubt auch Verkauf); die README bindet die Datenbank an MIT, Preise werden dort nicht erwähnt, also gilt die Lizenz nicht nachweislich für Preise (geprüft 28.11.). |
+
 ## 8. Verlauf der Runden
 
 | Runde | Datum | Punktzahl | Was besser wurde |
 | --- | --- | --- | --- |
 | 0 (erste Messung) | 2026-11-28 | 57 | Ausgangswert, noch nichts geändert |
+| 1 | 2026-11-28 | ca. 81 (vorläufig) | siehe Abschnitt 7a |
 
 ## Neue Marktfunde (Runde 3, 2026-11-28 abends)
 
