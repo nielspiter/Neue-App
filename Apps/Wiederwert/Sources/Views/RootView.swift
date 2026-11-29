@@ -133,6 +133,21 @@ enum ScreenshotSupport {
             context.insert(item)
         }
         try? context.save()
+        if Selling.loadBargains().isEmpty {
+            let checks: [(String, Double, PriceEstimate)] = [
+                ("Wollmantel, Kamel", 35, PriceEstimate(low: 40, typical: 55, high: 70)),
+                ("Ledergürtel, braun", 15, PriceEstimate(low: 8, typical: 12, high: 16)),
+                ("Sneaker, weiß", 60, PriceEstimate(low: 25, typical: 35, high: 45))
+            ]
+            for (offset, check) in checks.enumerated().reversed() {
+                Selling.saveBargain(BargainCheck(
+                    title: check.0, asking: check.1, estimate: check.2,
+                    verdict: Selling.bargainVerdict(asking: check.1, estimate: check.2),
+                    offer: Selling.counterOffer(asking: check.1, estimate: check.2),
+                    date: Calendar.current.date(byAdding: .day, value: -offset, to: .now) ?? .now
+                ))
+            }
+        }
         let all = (try? context.fetch(FetchDescriptor<ClosetItem>())) ?? []
         Achievements.evaluate(items: all, badges: badges)
         badges.justUnlocked = nil
