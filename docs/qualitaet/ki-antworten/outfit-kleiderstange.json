@@ -9,57 +9,58 @@
   "is_clothing": true,
   "items": [
    {
-    "name": "Schwarzes Oberteil",
-    "category": "top",
-    "color_name": "schwarz",
-    "color_hex": "#111111",
-    "pattern": "plain",
+    "name": "Kleiderstange mit Kleidung",
+    "category": "accessory",
+    "color_name": "gemischt",
+    "color_hex": "#A9A9A9",
+    "pattern": "striped",
     "material": "",
-    "formality": 2,
+    "formality": 1,
     "warmth": "light",
     "occasions": [
      "casual",
-     "work"
+     "work",
+     "date"
     ],
-    "confidence": "sure",
+    "confidence": "unsure",
     "owned_match": ""
    }
   ],
   "detected_occasion": "casual",
   "rating": {
-   "verdict": "Unklar, aber alltagstauglich",
-   "colors": "good",
-   "coherence": "good",
-   "occasion_match": "good",
-   "colors_why": "Das schwarze Oberteil wirkt neutral und lässt sich leicht kombinieren.",
-   "coherence_why": "Der schlichte Schnitt und die dunkle Farbe wirken ruhig und vielseitig.",
-   "occasion_why": "Das Teil passt gut zu einem lässigen Alltagslook.",
+   "verdict": "Kein Outfit erkennbar",
+   "colors": "improve",
+   "coherence": "improve",
+   "occasion_match": "improve",
+   "colors_why": "Es ist keine zusammenhängende Farbkombination eines einzelnen Outfits erkennbar, sondern viele verschiedene Kleidungsstücke auf einer Stange.",
+   "coherence_why": "Die Aufnahme zeigt keine Person mit getragener Kleidung, sondern mehrere getrennte Teile nebeneinander.",
+   "occasion_why": "Ohne klar sichtbares Outfit lässt sich nicht beurteilen, ob es zu einem Anlass passt.",
    "confidence": "low",
-   "summary": "Ich kann auf dem Foto nur ein schwarzes Oberteil klar erkennen. Es wirkt schlicht und vielseitig, aber für eine genauere Outfit-Bewertung ist der Rest des Looks nicht sichtbar."
+   "summary": "Auf dem Bild ist kein getragenes Outfit klar zu erkennen. Bitte lade ein Foto hoch, auf dem das gesamte Outfit an einer Person sichtbar ist."
   },
   "strengths": [
-   "Neutrale, leicht kombinierbare Farbe",
-   "Schlicht und vielseitig",
-   "Wirkt alltagstauglich"
+   "Viel Auswahl an Farben und Mustern ist zu sehen.",
+   "Die Aufnahme ist insgesamt recht hell.",
+   "Mehrere verschiedene Stile sind vorhanden."
   ],
   "improvements": [
    {
-    "tip": "Zeige das ganze Outfit in besserem Licht.",
+    "tip": "Ein Foto mit der kompletten getragenen Kleidung an einer Person hochladen.",
     "swap_from": "",
-    "swap_to": ""
+    "swap_to": "Weiter zurückgehen, damit Oberteil, Hose/Rock und Schuhe sichtbar sind."
    }
   ],
   "pairings": [
    {
-    "owned_piece": "Jeans",
-    "idea": "Mit einer hellen Jeans wirkt es lässig und ausgewogen."
+    "owned_piece": "Basics in Neutralfarben",
+    "idea": "Mit einem klar sichtbaren Outfit-Foto kann ich konkrete Kombinationen prüfen."
    },
    {
-    "owned_piece": "Weiße Sneaker",
-    "idea": "Weiße Sneaker würden den Look unkompliziert abrunden."
+    "owned_piece": "Schlichte Schuhe",
+    "idea": "Mit einem klar sichtbaren Outfit-Foto kann ich passende Schuhkombinationen beurteilen."
    }
   ],
-  "care_tip": "Schwarze Oberteile am besten auf links und mit ähnlichen Farben waschen, damit die Farbe erhalten bleibt.",
-  "note": "Auf dem Bild ist nur ein einzelnes Kleidungsstück klar zu sehen, nicht das ganze Outfit."
+  "care_tip": "Je nach Material separat und nach Etikett waschen.",
+  "note": "Es ist kein getragenes Outfit zu sehen, sondern eine Kleiderstange mit vielen Teilen."
  }
 }

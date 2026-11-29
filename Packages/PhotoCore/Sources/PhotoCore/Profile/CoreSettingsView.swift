@@ -71,6 +71,18 @@ public struct CoreSettingsView<AppSection: View>: View {
                     freeBanner
                 }
             }
+            if core.purchases.packCredits > 0 {
+                HStack {
+                    Text(L("settings.paidLeft"))
+                    Spacer()
+                    Text("\(core.purchases.packCredits)").foregroundStyle(.secondary).monospacedDigit()
+                }
+            }
+            if let until = core.purchases.passExpires {
+                Label(L("settings.passUntil", until.formatted(date: .long, time: .omitted)), systemImage: "calendar")
+                    .font(theme.font(.footnote))
+                    .foregroundStyle(.secondary)
+            }
             Button(L("paywall.restore")) { Task { await core.purchases.restore() } }
             // Kündigen ist immer erklärt und einen Fingertipp entfernt (Messlatte A6).
             Button {

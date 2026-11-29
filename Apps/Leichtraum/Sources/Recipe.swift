@@ -40,7 +40,7 @@ enum AppRecipe {
             yearlyID: "leichtraum.premium.yearly",
             monthlyID: "leichtraum.premium.monthly",
             weeklyID: nil,
-            trialDays: 3
+            trialDays: 7
         ),
         legal: LegalLinks(
             privacy: URL(string: "https://nielspiter.github.io/Neue-App/leichtraum/privacy.html")!,
@@ -65,8 +65,14 @@ enum AppRecipe {
         symbol: "sparkles"
     )
 
-    /// Länge eines Ausmist-Blocks in Minuten (aus dem Fragebogen, Standard 15).
-    static var sessionMinutes: Int { OnboardingStore.load().int("minutes") ?? 15 }
+    /// Länge eines Ausmist-Blocks in Minuten: heute gewählte Kraft, sonst aus dem Fragebogen, Standard 15.
+    static var sessionMinutes: Int {
+        let today = UserDefaults.standard.integer(forKey: todayMinutesKey)
+        return today > 0 ? today : (OnboardingStore.load().int("minutes") ?? 15)
+    }
+
+    /// Speicher für „Wie viel Zeit hast du heute?“ (5, 15 oder 60; 0 = wie im Fragebogen).
+    static let todayMinutesKey = "leichtraum.minutesToday"
 
     /// Dinge, die laut Nutzer immer bleiben (nur auf dem Gerät, geht als Hinweis an die KI).
     static var alwaysKeep: [String] {
@@ -90,7 +96,7 @@ enum AppRecipe {
             descriptionPrompt: isAfter ? nil : T("scan.describe"),
             consentNote: T("consent.note"),
             context: {
-                var context: [String: String] = ["session_minutes": "\(answers.int("minutes") ?? 15)"]
+                var context: [String: String] = ["session_minutes": "\(sessionMinutes)"]
                 if let goal = answers["goal"] { context["goal"] = goal }
                 let keep = alwaysKeep
                 if !keep.isEmpty { context["always_keep"] = keep.joined(separator: ", ") }

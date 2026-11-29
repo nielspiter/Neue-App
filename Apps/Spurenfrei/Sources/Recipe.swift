@@ -7,7 +7,10 @@ enum AppRecipe {
 
     /// Pflaume und Pfirsich: ruhig und schützend, bewusst kein "Ampel-Grün", damit nichts nach "sicher" aussieht.
     static let theme = Theme(
-        accent: Color(hex: 0x7A2E8E),
+        // Im dunklen Modus heller, damit Beschriftungen in der Pflaumenfarbe lesbar bleiben.
+        accent: Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
+            ? UIColor(red: 0xB0 / 255, green: 0x6C / 255, blue: 0xC8 / 255, alpha: 1)
+            : UIColor(red: 0x7A / 255, green: 0x2E / 255, blue: 0x8E / 255, alpha: 1) }),
         accentSecondary: Color(hex: 0xFF8A65),
         onAccent: .white,
         fontDesign: .default,
@@ -23,7 +26,7 @@ enum AppRecipe {
             onboardingProgress: .counter,
             onboardingOptions: .rows,
             onboardingCentered: false,
-            entry: .straightToScan,
+            entry: .planThenPaywall,
             paywall: .spotlight,
             discovery: .checklist,
             captureFrame: .none,
@@ -39,7 +42,7 @@ enum AppRecipe {
         subscriptions: SubscriptionConfig(
             yearlyID: "spurenfrei.premium.yearly",
             monthlyID: "spurenfrei.premium.monthly",
-            trialDays: 3
+            trialDays: 7
         ),
         legal: LegalLinks(
             privacy: URL(string: "https://nielspiter.github.io/Neue-App/spurenfrei/privacy.html")!,
@@ -56,9 +59,9 @@ enum AppRecipe {
         subheadline: T("paywall.sub"),
         benefits: [
             PaywallBenefit(systemImage: "text.viewfinder", text: T("paywall.b.scans"), freeValue: "3×", premiumValue: "∞"),
-            PaywallBenefit(systemImage: "person.text.rectangle.fill", text: T("paywall.b.card"), freeValue: "✓"),
-            PaywallBenefit(systemImage: "arrow.triangle.2.circlepath", text: T("paywall.b.recheck"), freeValue: "✓"),
-            PaywallBenefit(systemImage: "plus.circle.fill", text: T("paywall.b.custom"), freeValue: "✓")
+            PaywallBenefit(systemImage: "person.text.rectangle.fill", text: T("paywall.b.card"), freeValue: "✓", premiumValue: "✓"),
+            PaywallBenefit(systemImage: "arrow.triangle.2.circlepath", text: T("paywall.b.recheck"), freeValue: "✓", premiumValue: "✓"),
+            PaywallBenefit(systemImage: "plus.circle.fill", text: T("paywall.b.custom"), freeValue: "✓", premiumValue: "✓")
         ],
         symbol: "checkmark.shield.fill"
     )

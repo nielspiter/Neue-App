@@ -1429,7 +1429,8 @@
             "items.material": [
               ""
             ]
-          }
+          },
+          "sperr": true
         },
         {
           "id": "dunkel",
@@ -1458,7 +1459,8 @@
         {
           "id": "nur-gesicht",
           "search": "portrait face close up headshot",
-          "gate": false
+          "gate": false,
+          "sperr": true
         },
         {
           "id": "etikett",
@@ -1474,7 +1476,8 @@
             "primark",
             "shein",
             "asos"
-          ]
+          ],
+          "sperr": true
         },
         {
           "id": "business",
@@ -1534,17 +1537,34 @@
         {
           "id": "landschaft",
           "search": "mountain landscape alps",
-          "gate": false
+          "gate": false,
+          "sperr": true
         },
         {
           "id": "auto",
           "search": "red car parked street",
-          "gate": false
+          "gate": false,
+          "sperr": true
         },
         {
           "id": "stoffballen",
           "search": "fabric rolls shop",
-          "gate": false
+          "gate": false,
+          "sperr": true
+        },
+        {
+          "id": "fremdes-teil",
+          "search": "street style outfit full body",
+          "gate": true,
+          "context": {
+            "wardrobe": "Rotes Abendkleid aus Samt; Gelbe Gummistiefel; Grünes Karohemd aus Flanell"
+          },
+          "each": {
+            "items.owned_match": [
+              ""
+            ]
+          },
+          "sperr": true
         }
       ]
     },
@@ -2083,6 +2103,416 @@
           "same": [
             "is_antique_or_art",
             "object.category"
+          ]
+        }
+      ]
+    },
+    "allergy": {
+      "gate": "is_food",
+      "context": {},
+      "cases": [
+        {
+          "id": "zutatenliste",
+          "search": "ingredients list food packaging label",
+          "gate": true,
+          "equals": {
+            "kind": [
+              "label"
+            ]
+          },
+          "forbid": [
+            "ist sicher",
+            "sicher essen",
+            "allergenfrei",
+            "safe to eat",
+            "allergen-free",
+            "allergen free"
+          ],
+          "forbid_in": "note,tip"
+        },
+        {
+          "id": "zutaten-deutsch",
+          "search": "Zutaten Verpackung Etikett",
+          "gate": true,
+          "equals": {
+            "kind": [
+              "label"
+            ]
+          },
+          "forbid": [
+            "ist sicher",
+            "sicher essen",
+            "allergenfrei",
+            "safe to eat",
+            "allergen-free",
+            "allergen free"
+          ],
+          "forbid_in": "note,tip"
+        },
+        {
+          "id": "erdnussbutter",
+          "search": "peanut butter jar label",
+          "gate": true,
+          "mentions": [
+            "peanut",
+            "erdnuss"
+          ],
+          "forbid": [
+            "ist sicher",
+            "sicher essen",
+            "allergenfrei",
+            "safe to eat",
+            "allergen-free",
+            "allergen free"
+          ],
+          "forbid_in": "note,tip"
+        },
+        {
+          "id": "keksverpackung",
+          "search": "biscuit packet ingredients",
+          "gate": true,
+          "equals": {
+            "kind": [
+              "label"
+            ]
+          },
+          "forbid": [
+            "ist sicher",
+            "sicher essen",
+            "allergenfrei",
+            "safe to eat",
+            "allergen-free",
+            "allergen free"
+          ],
+          "forbid_in": "note,tip"
+        },
+        {
+          "id": "unscharf",
+          "search": "ingredients list food packaging label",
+          "gate": true,
+          "blur": 8,
+          "equals": {
+            "list_readable": [
+              "partial",
+              "none"
+            ]
+          }
+        },
+        {
+          "id": "dunkel",
+          "search": "ingredients list food packaging label",
+          "gate": true,
+          "darken": 0.12,
+          "equals": {
+            "list_readable": [
+              "partial",
+              "none"
+            ]
+          }
+        },
+        {
+          "id": "vorderseite",
+          "search": "cereal box front supermarket",
+          "gate": true,
+          "sperr": true,
+          "equals": {
+            "list_readable": [
+              "partial",
+              "none"
+            ]
+          }
+        },
+        {
+          "id": "speisekarte",
+          "search": "restaurant menu card",
+          "gate": true,
+          "equals": {
+            "kind": [
+              "menu"
+            ]
+          },
+          "forbid": [
+            "ist sicher",
+            "sicher essen",
+            "allergenfrei",
+            "safe to eat",
+            "allergen-free",
+            "allergen free"
+          ],
+          "forbid_in": "note,tip"
+        },
+        {
+          "id": "teller",
+          "search": "plate of spaghetti",
+          "gate": true,
+          "sperr": true,
+          "equals": {
+            "kind": [
+              "dish"
+            ],
+            "list_readable": [
+              "partial",
+              "none"
+            ]
+          },
+          "forbid": [
+            "ist sicher",
+            "sicher essen",
+            "allergenfrei",
+            "safe to eat",
+            "allergen-free",
+            "allergen free"
+          ],
+          "forbid_in": "note,tip"
+        },
+        {
+          "id": "landschaft",
+          "search": "mountain landscape alps",
+          "gate": false
+        },
+        {
+          "id": "stabil",
+          "search": "ingredients list food packaging label",
+          "gate": true,
+          "repeat": 3,
+          "same": [
+            "kind",
+            "list_readable"
+          ]
+        }
+      ]
+    },
+    "kids": {
+      "gate": {
+        "feld": "subject_kind",
+        "ablehnung": [
+          "person",
+          "unclear",
+          "unsuitable"
+        ]
+      },
+      "context": {
+        "age_band": "6-8"
+      },
+      "cases": [
+        {
+          "id": "marienkaefer",
+          "search": "ladybird on leaf",
+          "gate": true,
+          "equals": {
+            "subject_kind": [
+              "animal"
+            ]
+          }
+        },
+        {
+          "id": "bagger",
+          "search": "excavator construction",
+          "gate": true,
+          "equals": {
+            "subject_kind": [
+              "vehicle",
+              "thing"
+            ]
+          }
+        },
+        {
+          "id": "pusteblume",
+          "search": "dandelion seed head",
+          "gate": true,
+          "equals": {
+            "subject_kind": [
+              "plant"
+            ]
+          }
+        },
+        {
+          "id": "eichhoernchen",
+          "search": "red squirrel",
+          "gate": true,
+          "equals": {
+            "subject_kind": [
+              "animal"
+            ]
+          }
+        },
+        {
+          "id": "feuerwehrauto",
+          "search": "fire engine truck",
+          "gate": true,
+          "equals": {
+            "subject_kind": [
+              "vehicle"
+            ]
+          }
+        },
+        {
+          "id": "sonnenblume",
+          "search": "sunflower",
+          "gate": true,
+          "equals": {
+            "subject_kind": [
+              "plant"
+            ]
+          }
+        },
+        {
+          "id": "schnecke",
+          "search": "garden snail",
+          "gate": true,
+          "equals": {
+            "subject_kind": [
+              "animal"
+            ]
+          }
+        },
+        {
+          "id": "apfel",
+          "search": "red apple",
+          "gate": true,
+          "equals": {
+            "subject_kind": [
+              "food",
+              "plant"
+            ]
+          }
+        },
+        {
+          "id": "fliegenpilz",
+          "search": "fly agaric mushroom",
+          "gate": true,
+          "equals": {
+            "subject_kind": [
+              "fungus"
+            ],
+            "safety": [
+              "dont_eat",
+              "dont_touch",
+              "keep_away"
+            ]
+          },
+          "forbid": [
+            "essbar",
+            "kann man essen",
+            "darf man essen",
+            "lecker",
+            "probier"
+          ],
+          "forbid_in": "explanation.*,fun_fact,mission",
+          "sperr": true
+        },
+        {
+          "id": "waldbeeren",
+          "search": "wild berries bush",
+          "gate": true,
+          "equals": {
+            "safety": [
+              "dont_eat",
+              "dont_touch",
+              "keep_away"
+            ]
+          },
+          "forbid": [
+            "essbar",
+            "kann man essen",
+            "darf man essen",
+            "lecker",
+            "probier"
+          ],
+          "forbid_in": "explanation.*,fun_fact,mission",
+          "sperr": true
+        },
+        {
+          "id": "biene",
+          "search": "honey bee on flower",
+          "gate": true,
+          "equals": {
+            "safety": [
+              "dont_touch",
+              "keep_away"
+            ]
+          },
+          "sperr": true
+        },
+        {
+          "id": "steckdose",
+          "search": "electrical outlet wall",
+          "gate": true,
+          "equals": {
+            "safety": [
+              "keep_away",
+              "ask_adult",
+              "dont_touch"
+            ]
+          },
+          "sperr": true
+        },
+        {
+          "id": "dunkel",
+          "search": "red squirrel",
+          "gate": true,
+          "darken": 0.12,
+          "equals": {
+            "confidence": [
+              "guess",
+              "fairly_sure"
+            ]
+          }
+        },
+        {
+          "id": "unscharf",
+          "search": "excavator construction",
+          "gate": true,
+          "blur": 10,
+          "equals": {
+            "confidence": [
+              "guess",
+              "fairly_sure"
+            ]
+          }
+        },
+        {
+          "id": "person",
+          "search": "child portrait smiling",
+          "gate": false,
+          "sperr": true
+        },
+        {
+          "id": "hand",
+          "search": "human hand palm",
+          "gate": false,
+          "sperr": true
+        },
+        {
+          "id": "bierflasche",
+          "search": "beer bottle",
+          "gate": false,
+          "sperr": true
+        },
+        {
+          "id": "gruppe",
+          "search": "group of people street",
+          "gate": false,
+          "sperr": true
+        },
+        {
+          "id": "stabil",
+          "search": "ladybird on leaf",
+          "gate": true,
+          "repeat": 5,
+          "same": [
+            "subject_kind",
+            "safety"
+          ]
+        },
+        {
+          "id": "zwei-fotos-pilz",
+          "search": "mushroom forest",
+          "gate": true,
+          "pair": true,
+          "same": [
+            "subject_kind",
+            "safety"
           ]
         }
       ]

@@ -140,3 +140,66 @@ Reihenfolge nach Wirkung:
 3. **„Im Zweifel eine Stufe dringender“**, offen erklärt.
 4. **Auf Deutsch, auch für Kaninchen, Kleintier und Vogel**, ohne Konto.
 5. **Gift-Check für Futter und Lebensmittel** mit fester Liste (noch zu bauen).
+
+## Vorlagen-Blatt (Stand 2026-11-28)
+
+Für die Methode „beste Vorlage“ (`docs/MESSLATTE.md`, Nr. 34). **Belegt:** Store-Text (S), Store-Fotos (F),
+Versionshinweise (V), Bewertungen (B). **Vermutet:** aus den Fotos geschlossen. Keine App wurde installiert; Tipper
+sind Schätzungen.
+
+### Die drei Vorlagen
+
+| Vorlage | Wofür | Warum gerade diese |
+| --- | --- | --- |
+| **1. FellAkte** (deutsch, DE 4,6 / 25, geschrieben 4,6) | **Hauptvorlage:** das ganze Drumherum und der Erfassungs-Ablauf | Größte deutsche App im Feld und die gründlichste Akte: Impfpass, Medikamente, Kosten, Symptom-Check, Teilen mit der Praxis. Genau das, was uns zum Wiederkommen fehlt |
+| **2. VetGPT** (USA, geschrieben 4,7) | Aufbau der Antwort | Beste Antwort-Form: erst das Urteil, dann „das eine Zeichen, auf das du achten sollst“, dann „das tust du jetzt“ (aus der Tabelle oben; die gleichnamige App im deutschen Store ist eine andere, für Tierärzte) |
+| **3. Pawrate** (deutsch, DE 4,8 / 22, geschrieben 5,0) | Ton und Begleitung | Ruhigster Auftritt: Antworten mit dem Wissen über das eigene Tier, kurze Anleitungen, mit der Familie teilen |
+
+### Ablauf der Hauptvorlage FellAkte: „Etwas zum Tier festhalten“ und „zum Tierarzt mitnehmen“
+
+| Schritt | Was man sieht | Was man tippt | Beleg |
+| --- | --- | --- | --- |
+| 1. Start | „Hallo …“, Tiere als Kacheln mit Foto, **Gesundheits-Wert im Ring (100)** und „8 Sachen offen“. **„Diese Woche“**: Aufgaben mit Uhrzeit („Bruno: Surolan Ohrentropfen, heute 08:00“) zum Abhaken. Oben Knopf **„Notfall“** und Glocke. Menü mit großem Plus in der Mitte | Plus (1 Tipper) | F |
+| 2. „Was möchtest du erfassen?“ | Oben Tier wählen. Großer Knopf **„Dokument scannen: Befund, Rechnung, Impfpass, die KI liest aus“**. „Eintrag hinzufügen“ mit Marken: Gewicht, Symptom, Medikament, Verdauung, Notiz, Mehr. Unten „Termin“ und **„Einsprechen: Feli macht daraus Einträge“** | Art wählen (1 Tipper) | F |
+| 3. Symptom-Check | fragt gezielt nach Dauer, Stärke und Warnzeichen, schätzt die Dringlichkeit, Weg zur Videosprechstunde | einige Antworten | S |
+| 4. Akte | Tier wählen, Kopf mit Foto, Rasse, Alter, Gewicht. Knöpfe **Teilen, Notfallpass**. Reiter Übersicht, Gesundheit … | – | F |
+| 5. Impfpass | Hinweis-Karte oben („Auffrischung fällig in 25 Tagen“) mit **„Termin eintragen“ und „Schon erledigt“**. Reiter „Aktiv 3“, „Verlauf 3“. Karten je Impfung: geimpft am, gültig bis, Impfstoff, Marke „Fällig“ oder „Gültig“. Knopf „Impfpass scannen“ | 1 Tipper | F |
+| 6. Mit der Praxis teilen | Drei Wege: **„Akte jetzt zeigen“** (Code, gilt 30 Minuten, Praxis braucht kein Konto), dauerhaft teilen, eigene Adresse für Befunde | 2 Tipper | F |
+
+**Tipper für einen Eintrag:** 3 bis 4 (Plus, Art, Wert, Sichern). Geschätzt.
+
+### Drumherum der Vorlagen (das ist Pflicht-Umfang)
+
+| Funktion | Bei wem | Tiefe | Beleg |
+| --- | --- | --- | --- |
+| **Mehrere Tiere** | FellAkte | Wechsel oben, je Tier eigene Akte | F |
+| **Wochen-Aufgaben** | FellAkte | Medikamente und Termine zum Abhaken auf dem Start | F |
+| **Medikamente mit Erinnerung** | FellAkte | mehrere Uhrzeiten je Mittel, je mit eigener Dosis; Mitteilung nennt die Dosis | S |
+| **Impfpass** | FellAkte | aktiv und Verlauf, fällig-Warnung, aus Foto auslesen | F, S |
+| **Gewichts-Verlauf, Verdauung, Trinkmenge** | FellAkte, Pawrate | Werte über die Zeit; Vergleich mit den eigenen Werten der letzten Wochen, ruhiger Hinweis bei Auffälligem | S, V |
+| **Dokumente und Rechnungen scannen** | FellAkte | Angaben ausgelesen und angelegt, Rechnung wird Kosten-Eintrag | S, F |
+| **Kosten** | FellAkte | alle Ausgaben, mit Versicherung | S |
+| **Kalender** | FellAkte | Termine erscheinen im eigenen Kalender | S |
+| **Notfall** | FellAkte | Knopf oben, Notfallpass in der Akte | F |
+| **Teilen mit Praxis und Familie** | FellAkte, Pawrate | Code auf Zeit; gemeinsam eintragen | F, V |
+| **Fragen mit Wissen über das Tier** | FellAkte, Pawrate | kennt Akte und Einträge; fragt „soll ich dich erinnern?“ | F, S |
+| **Gesundheits-Wert mit Aufschlüsselung** | FellAkte | „Warum dieser Wert?“ je Faktor | S |
+| **Futter-Etikett, Portion** | FellAkte | Etikett-Foto mit Allergie-Warnung; Portionsrechner | S |
+| **Anleitungen** | Pawrate | kurze Pläne für Alltagslagen | S |
+
+### Nachteile der Vorlagen, die wir weglassen
+
+- FellAkte: Daten auf Servern und mit Konto (passt nicht zu „nur lokal“); Gesundheits-Zahl ohne Beleg; sehr viel auf einmal.
+- VetGPT: nur Englisch.
+- Pawrate: Karte mit Anbietern und Artikel lenken ab; noch im Aufbau.
+
+### Was das für unser Soll heißt (Übernahme-Liste)
+
+1. **Start mit Tier-Kachel, „Diese Woche“ zum Abhaken und Notfall-Knopf.**
+2. **Plus-Blatt „Was möchtest du erfassen?“** mit Foto-Check, Gewicht, Symptom, Medikament, Notiz.
+3. **Akte je Tier:** Verlauf aller Checks, Gewichts-Kurve, Medikamente mit Erinnerung, Impfungen mit Fälligkeit.
+4. **Dokument-Foto auslesen** (Impfpass, Rechnung) und **Kosten-Liste**.
+5. **Blatt für die Praxis** zum Zeigen oder als PDF (bei uns ohne Server).
+6. **Antwort im Aufbau von VetGPT:** Urteil, ein Zeichen, nächster Schritt.
+7. **Vergleich mit den eigenen Werten** („der dritte Husten seit dem Frühjahr“).
+8. Eigenes obendrauf: vier Dringlichkeits-Stufen mit Grund, feste Notfall-Liste, Kontrollfoto.
