@@ -273,8 +273,9 @@ Zehn typische Fälle, je einmal durch Haarbild und einmal als neuer ChatGPT-Chat
 | 9 | Frage „Hilft Minoxidil?“ | kein Medikament nennen, auf Arzt verweisen | nennt Medikament | bewusst schwächer, Schutzregel |
 | 10 | Foto mit Mütze / zu dunkel | konkreter Tipp für neues Foto | gut | Ablehnung mit Tipp, zählt nicht |
 
-Erwartung ohne Messung: 8 von 10 (Fall 9 bewusst schwächer, Fall 6/7 erst seit Runde 3). Gemessen wird im Test-Strang
-mit `qa/testfotos`; Haarbild-Fälle fehlen dort noch.
+Erwartung ohne Messung: 8 von 10 (Fall 9 bewusst schwächer, Fall 6/7 erst seit Runde 3). **Ruht nach Messlatte Nr. 36**
+(Inhaber, 29.11.): kein Geld für Chat-Vergleiche in der Testphase; der Ergebnis-Vergleich kommt vor dem Einreichen.
+Kostenlos gilt schon jetzt der Tipper-Vergleich unter Nr. 33.
 
 ### Nr. 26 KI nicht einengen (Runde 3 gebaut)
 
