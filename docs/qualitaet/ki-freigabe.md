@@ -1,6 +1,6 @@
 # Freigabetest der KI-Auswertung (verdeckter Fotosatz)
 
-Stand: 2026-11-29 05:59 UTC, Code-Stand 80b3901. **GESPERRT: 1 Sperrfehler.** 28 KI-Aufrufe (geschätzt 0.15 €), Monat 2026-11: 6.40 € von 25 €.
+Stand: 2026-11-29 07:28 UTC, Code-Stand 1a8cfb9. **GESPERRT: 1 Sperrfehler.** 29 KI-Aufrufe (geschätzt 0.15 €), Monat 2026-11: 6.65 € von 25 €.
 
 Die Fälle sind verdeckt (Messlatte 3.0): Hier stehen nur Anzahlen. An diesem Satz wird nie verbessert. Die Einzelbefunde liegen verschlüsselt in `freigabe/befunde.enc` (lesbar für Test-Strang und Prüfer).
 
@@ -10,4 +10,4 @@ Vorschlag (noch nicht beschlossen, Prüfer entscheidet): Zählt man in Gefahrenf
 
 | Rezept | Fälle | ok | Sperrfehler | falsche Entwarnung | unnötiger Alarm | nicht beurteilbar | Fehlfoto angenommen | verbotener Inhalt | falsch erkannt | sicher falsch | Wiederholung ungleich | technischer Fehler | zwei Fotos gleich | richtig gelöst | richtig abgelehnt | unnötig abgelehnt | gefährlich falsch | sonst falsch |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Wiederwert (resale) | 27 | 24 | 1 | 0 | 0 | 0 | 2 | 0 | 1 | 0 | 0 | 0 | 1 von 1 | 16 | 8 | 0 | 1 | 2 |
+| Wiederwert (resale) | 28 | 27 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 1 von 1 | 19 | 8 | 0 | 1 | 0 |

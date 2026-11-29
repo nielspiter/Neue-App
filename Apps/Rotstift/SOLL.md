@@ -43,6 +43,19 @@ Getrennt ausgewiesen: **Produkt** 28 von 34 Punkten in Teil A. **Genauigkeit der
 2. Belege: Schwärzen von Name und Klasse ist auf keinem Foto (nur Code, deshalb weiter „teilweise“); „Fürs Kind“ ebenso. Das Foto der Begrüßung ist leer (8838 Bytes). Fragebogen-Foto vom 28.11.
 3. Güte im Kleinen: Das Übungsblatt wiederholt dieselben fünf Aufgaben dreimal (7·8, 12·12, 7·6, 11·12, 7·9) und endet mit einer englischen Schreibaufgabe; das wirkt lieblos. „Erst 1 Aufgaben prüfen“ ist ein Grammatikfehler. Der schwebende Knopf liegt weiter über Inhalt (Fehler-Sammlung, Mappe, Lernstand). Rechtsfrage Arbeiten von Kindern an einen KI-Dienst in den USA bleibt beim Inhaber.
 
+### Vierte Prüfung (2026-11-29, 07:00 UTC, Sammelzweig `fedcdd5`; Fotos von 06:06 und 06:38 UTC; Rezepttests `docs/qualitaet/rezepttest/rotstift-2026-11-29` und `-b`)
+
+**Geprüfte Punktzahl (F3.2): 81,1 von 100** (dritte Prüfung 76,7) · Teil A 32,4 (34 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 33,8 (27 von 32). Diese Zahl gilt. Sie gibt nichts frei.
+
+Getrennt ausgewiesen: **Produkt** 28 von 34 Punkten in Teil A. **Genauigkeit der Auswertung** 6 von 8 (Testmodell): gleiches Foto ergibt jetzt gleiche Korrekturen und Punkte, leeres Blatt und Kochbuch-Seite werden abgelehnt.
+
+**Neu mit Foto belegt:** Englischer Text mit sechs Fehlern, im Text durchgestrichen und grün verbessert, dazu „Richtig geschrieben“ und „So klingt es noch besser“ (der beste Bildschirm der App, klar besser lesbar als eine Chat-Antwort). „Frag nach“ mit kindgerechter Antwort. „Fürs Kind“ mit Sternen ohne Note. Schwärzen vor dem Senden mit schwarzem Balken und dem Satz „Gesendet und gespeichert wird nur das geschwärzte Foto“. Übungsblatt ohne Doppelungen mit Lösungen am Ende. Begrüßung. Kein schwebender Knopf mehr über der Fehler-Sammlung.
+
+**Die drei wichtigsten Mängel**
+1. Die Begrüßung verspricht „Rotstift findet jeden Fehler“. Der eigene Test widerlegt das: Im deutschen Aufsatz fand die Auswertung 1 von 4 Fehlern, weil die KI falsch Geschriebenes beim Abschreiben stillschweigend richtig liest. Für Eltern ist ein übersehener Fehler der schlimmste Fall, weil er wie „alles richtig“ aussieht. Bis das mit dem Veröffentlichungs-Modell gemessen ist: Satz ändern (zum Beispiel „markiert und erklärt die Fehler, die es findet“) und bei freien Texten sagen, dass einzelne Fehler übersehen werden können. A12 bleibt deshalb „teilweise“.
+2. Belege: Auf dem Schwärzen-Foto liegt die Kamera-Abfrage des Systems über dem Bild, sodass das Schwärzen selbst nur halb zu sehen ist (der englische Text kommt von der Sprache des Simulators; der deutsche Text ist in `project.yml` und `InfoPlist.strings` vorhanden). Fragebogen-Foto vom 28.11. Tipper und Zeit gegen einen neuen KI-Chat sind nicht gemessen (A16).
+3. Rechtsfrage Arbeiten von Kindern an einen KI-Dienst in den USA bleibt beim Inhaber; das Schwärzen mildert sie, löst sie aber nicht.
+
 Quelle der Marktdaten: `docs/branche/06-alltag-natur-schrift.md`, Abschnitt „Rotstift“.
 Geprüft wurde nur am Code und an den neun Bildschirmfotos `docs/screenshots/Rotstift-*.jpg`. Es gab noch keinen
 Rundgang im Simulator (Stufe 1) und keine Testfotos gegen die KI (Stufe 2). Was nur so zu prüfen wäre, ist höchstens
@@ -218,3 +231,4 @@ Aus der Gegenprüfung vom 29.11. (69,8):
 | 1 | 2026-11-28 | 76,5 | Punkte änderbar, Lese-Kontrolle vor der Note, keine Note bei Aufsätzen und geschätzten Punkten, Korrekturbogen als PDF, ehrliche Texte, Hinweis für Lehrkräfte, Erinnerung zum Wiederholen, kein Wochenabo |
 | 2 | 2026-11-28 | nicht nach 3.0 bewertet | Eigene Notengrenzen, Lösungsblatt freiwillig als Maßstab, 7 Tage gratis, Messlatte-3.0-Abschnitte (Freigabetest, Anspruch, Bedarf, Tabellen, Datenblatt). Bau und Tests grün am Stand `191341c` (CI-Lauf 46178424965) |
 | 3 | 2026-11-29 | 69,8 (Gegenprüfung am Stand vor Runde 3) | Sätze und Texte in jeder Sprache korrigieren (jeder Fehler mit Regel, richtige und bessere Fassung), erst wörtlich abschreiben, bei unlesbaren Wörtern nachfragen, Fehler-Sammlung und Übungsblatt mit Vorschau, „Das kommt immer wieder“, „Frag nach“, Beispiel-Heftseiten und Bildschirmfotos vom Herzstück, ehrliches Datenblatt zu Namen |
+| 3b | 2026-11-29 | 76,7 (dritte Prüfung, Stand `2781a84`) | Antwort auf die dritte Prüfung: Englisch-Beispiel mit Punkten (zeigte „Keine Schularbeit“), Laufberichte des Rezepttests abgelegt (`docs/qualitaet/rezepttest/rotstift-2026-11-29` und `-b`), neue Bildschirmfotos `2-schwaerzen` (Heftseite mit Name und Klasse, `qa-schwaerzen.jpg`) und `4f-fuerskind`, Übungsblatt ohne doppelte Aufgaben und ohne die Schreibaufgabe selbst, „Erst 1 Aufgabe prüfen“, Fehler-Sammlung ohne schwebenden Knopf; Schwärz-Foto als letztes (Kamera-Abfrage) |

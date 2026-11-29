@@ -20,7 +20,8 @@ struct RootView: View {
         TabShell(
             tabs: [
                 ShellTab(id: "today", title: T("tab.today"), systemImage: "sun.horizon") {
-                    TodayView(onCheckOutfit: { open(.outfit) }, onAddPiece: { open(.piece) }, onOpenCloset: { tab = "closet" })
+                    TodayView(onCheckOutfit: { open(.outfit) }, onAddPiece: { open(.piece) }, onOpenCloset: { tab = "closet" },
+                              onBuyCheck: { open(.buy) })
                 },
                 ShellTab(id: "closet", title: T("tab.closet"), systemImage: "square.grid.2x2") {
                     ClosetView(onAddPiece: { open(.piece) })
@@ -46,8 +47,9 @@ struct RootView: View {
             ) { scan in
                 OutfitResultView(
                     image: scan.image, images: scan.images, analysis: scan.output, requestContext: scanConfig.context(), isDemo: scan.isDemo,
-                    isPiece: scanMode == .piece, occasion: occasion,
+                    isPiece: scanMode != .outfit, occasion: occasion,
                     onRetake: scan.retake,
+                    isBuy: scanMode == .buy,
                     onDone: { tabAfter in
                         if let tabAfter { tab = tabAfter }
                         scan.close()

@@ -1,0 +1,43 @@
+{
+ "foto": {
+  "title": "File:Little boy of Laos laughing.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Little_boy_of_Laos_laughing.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Little_boy_of_Laos_laughing.jpg/1280px-Little_boy_of_Laos_laughing.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "assessable": true,
+  "teeth_visible": "partial",
+  "photo": {
+   "lighting": "daylight",
+   "white_reference": "none",
+   "angle_ok": true,
+   "tip": "Für den nächsten Vergleich bitte frontal und etwas näher fotografieren, damit die oberen Frontzähne größer sichtbar sind."
+  },
+  "shade": {
+   "nearest": "A2",
+   "lighter_bound": "A1",
+   "darker_bound": "A3",
+   "tone": "yellowish",
+   "even": true,
+   "even_note": ""
+  },
+  "stains": [
+   {
+    "kind": "none_visible",
+    "where": ""
+   }
+  ],
+  "care_tips": [
+   "Bei Bedarf nach dem Essen mit Wasser spülen.",
+   "Regelmäßig sanft putzen, damit die Zahnfarbe gleichmäßig bleibt.",
+   "Für eine genauere Schätzung ein Foto bei Tageslicht ohne Schatten machen."
+  ],
+  "check_with_dentist": {
+   "suggested": false,
+   "reason": ""
+  },
+  "confidence": "low",
+  "note": "Nur ein Teil der oberen Frontzähne ist sichtbar; die Schätzung ist daher grob."
+ }
+}
