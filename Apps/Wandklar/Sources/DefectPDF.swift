@@ -66,7 +66,7 @@ enum DefectPDF {
                 var caption = photo.date.formatted(date: .abbreviated, time: .shortened)
                 if photo.areaCm2 > 0 {
                     caption += " · " + (photo.measured ? T("pdf.area.measured", AreaText.value(photo.areaCm2))
-                                                       : T("pdf.area", AreaText.value(photo.areaCm2)))
+                                                       : T("pdf.area", AreaText.sizeWord(photo.areaCm2)))
                 }
                 // Beschriftung bleibt in ihrer Spalte und bricht um, statt in die Nachbarspalte zu laufen.
                 (caption as NSString).draw(with: CGRect(x: x, y: y + imageHeight + 4, width: columnWidth, height: 26),

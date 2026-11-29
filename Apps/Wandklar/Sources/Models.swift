@@ -103,6 +103,8 @@ enum FindingKind: String, CaseIterable {
     case paintDamage = "paint_damage", other
 
     var title: String { T("kind.\(rawValue)") }
+    /// Mit Vorbehalt, wie es nach außen geht: „Verdacht auf Schimmel“, „Vermutlich Feuchtefleck“ (Nr. 37, kein Gutachten).
+    var suspectedTitle: String { T("kind.suspected.\(rawValue)") }
 
     var symbol: String {
         switch self {
@@ -275,10 +277,10 @@ final class SpotCheck {
 
     /// Fläche mit dem Zollstock nachgemessen (sonst aus dem Foto geschätzt).
     var isMeasured: Bool { analysis?.isMeasured ?? false }
-    /// Herkunft der Fläche in einem Wort: „nachgemessen“ oder „geschätzt“.
+    /// Herkunft der Fläche: „selbst gemessen“ oder „aus dem Foto geschätzt“.
     var areaSource: String { isMeasured ? T("area.source.self") : T("area.source.photo") }
     /// Fläche mit Herkunft: geschätzt „etwa 900 cm²“, gemessen „900 cm²“.
-    var areaText: String { isMeasured ? AreaText.value(areaCm2) : T("area.approx", AreaText.value(areaCm2)) }
+    var areaText: String { AreaText.label(areaCm2, measured: isMeasured) }
 }
 
 /// Ein Messwert vom Hygrometer (Luftfeuchte und Temperatur).
