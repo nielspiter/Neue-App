@@ -270,3 +270,48 @@ struct Override: Codable, Equatable, Hashable {
     var source: Source
     var alcoholFree: Bool
 }
+
+// MARK: - Rückfrage zu einer Zutat (ohne Foto, Rezept "halal-frage")
+
+/// Antwort der KI auf eine Rückfrage. Ändert die Einstufung nie; die rechnet weiter das Gerät.
+struct IngredientAnswer: Codable, Equatable {
+    enum Needs: String, Codable { case none, maker, photo }
+    var answer: String
+    var needs: Needs
+
+    init(answer: String, needs: Needs) {
+        self.answer = answer
+        self.needs = needs
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        answer = try c.decode(String.self, forKey: .answer)
+        needs = (try? c.decode(Needs.self, forKey: .needs)) ?? .none
+    }
+}
+
+enum IngredientQuestion {
+    static let recipeID = "halal-frage"
+
+    /// Was zur Rückfrage übertragen wird (steht so im Datenblatt): nur Angaben zur Zutat und ein Ausschnitt der
+    /// gelesenen Liste. Nie das Profil, nie eine Einstufung (die verriete die Ernährungsweise).
+    static func summary(for ingredient: ReadIngredient, reading: LabelReading) -> String {
+        var parts = ["Ingredient as printed: \(ingredient.printed)", "Common name: \(ingredient.name)"]
+        if !ingredient.eNumber.isEmpty { parts.append("E-number: \(ingredient.eNumber)") }
+        parts.append(ingredient.sourceStated
+                     ? "Source stated on the label: \(ingredient.source.rawValue)"
+                     : "Source not stated on the label")
+        if ingredient.alcohol { parts.append("Label mentions alcohol for this ingredient") }
+        if !reading.product.name.isEmpty { parts.append("Product: \(reading.product.name)") }
+        if !reading.rawText.isEmpty { parts.append("Ingredient list (excerpt): \(reading.rawText.prefix(900))") }
+        return String(parts.joined(separator: "; ").prefix(2000))
+    }
+
+    /// Vorschläge, damit niemand tippen muss (Messlatte Nr. 33).
+    static func suggestions(for ingredient: ReadIngredient) -> [String] {
+        var list = [T("followup.s.source"), T("followup.s.label")]
+        if ingredient.alcohol { list.append(T("followup.s.alcohol")) } else { list.append(T("followup.s.alternative")) }
+        return list
+    }
+}

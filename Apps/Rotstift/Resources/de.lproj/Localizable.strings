@@ -405,3 +405,4 @@
 "goal.remind.denied" = "Mitteilungen sind aus. Du kannst sie in den iPhone-Einstellungen erlauben.";
 "goal.notify.title" = "Kurz wiederholen";
 "goal.notify.body" = "Vor einer Woche geübt: %@. Fünf Minuten auffrischen?";
+"result.child.count.open" = "%d von %d Aufgaben richtig, %d schauen wir noch an";
