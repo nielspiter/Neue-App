@@ -278,7 +278,7 @@ Essstörung in der Vorgeschichte nie weniger). Der Nutzer übernimmt oder lehnt 
 
 **KI-Test danach (Entwicklungs-Satz, 29.11. 01:18 UTC, Stand 567e752):** 18 von 20 richtig, 0 Sperrfehler, 4 von 4 Fehlfotos abgelehnt
 (leerer Teller und Speisekarte jetzt richtig „kein Essen“, ohne Tipp). Die zwei Abweichungen waren falsche Testfotos (Stahl-„Sandwich-Platte“,
-leere Museums-Suppenschüssel) und sind in `qa/testfotos/faelle.json` getauscht. Wiederholung: 5 von 5 gleich erkannt, Gesamt-kcal
-550 → 570 (4 %); das Werkzeug meldet 45 %, weil es auch kleine Einzelwerte (Fett 2–4 g je Posten) mitzählt. Mit dem Test-Strang
+leere Museums-Suppenschüssel) und sind in `qa/testfotos/faelle.json` getauscht. Wiederholung: 5 von 5 gleich erkannt; Gesamt-kcal gegenüber dem Lauf von 19:10
+550 → 570 (4 %). Das Werkzeug meldet 45 % über alle Zahlen einschließlich kleiner Einzelwerte (vermutlich Fett 2–4 g je Posten; die fünf Einzelantworten speichert es nicht). Mit dem Test-Strang
 geklärt werden muss, ob A9 die Gesamtwerte oder jeden Einzelwert meint.
 
