@@ -370,3 +370,7 @@ Noch offen (nächste Runde):
 Quelle: Nachrecherche in `docs/branche/` (dort mit Belegstufe). Bitte in Pflicht, Vorsprung und Vermeiden einarbeiten.
 
 - Kleinanzeigen kündigt einen eigenen Foto-Scanner für Wert und Nachfrage an: Vorsprung muss plattformübergreifend und bei Kleidung genauer sein (Marke, Zustand, Größe).
+
+## Preistabelle (seit 29.11., `proxy/src/recipes/shared/resale_table.ts`)
+
+Das Modell liefert nur Merkmale (Warengruppe, Preisklasse der Marke, Zustand, Neupreis); die Spanne rechnet der Vermittler nach einer festen Tabelle (Warengruppe × Preisklasse, Zustandsfaktor, Neupreis höchstens halbierend oder verdoppelnd, breitere Spanne bei unsicherer Marke oder Luxusverdacht, Kleinanzeigen ×0,85, eBay ×0,95). Erste Fassung aus Erfahrungswerten: **Schätzung, nicht gemessen.** Eichung durch den Test-Strang an von Hand nachgeschlagenen Verkaufspreisen; jede Änderung mit Quelle und Datum hier eintragen. Nicht aus der Tabelle: Warengruppe „other“ (Haushalt, Elektronik …), Preis 0 („Wert unklar“), andere Währungen als Euro. Am Preis bleibt der Hinweis „KI-Schätzung ohne bestätigte Vergleichsverkäufe“ mit Link zu verkauften Artikeln.

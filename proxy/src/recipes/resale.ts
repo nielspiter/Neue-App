@@ -1,4 +1,5 @@
 import { arr, bool, languageName, num, obj, oneOf, str, type AnalysisRecipe } from "./types.ts";
+import { ITEM_GROUPS, PRICE_CLASSES, finalizeResale } from "./shared/resale_table.ts";
 import { PRICE_RULES, marketFor, marketQuotesSchema, priceEstimateSchema } from "./shared/price.ts";
 
 const MARKETS = ["vinted", "kleinanzeigen", "ebay"] as const;
@@ -21,6 +22,8 @@ export const recipe: AnalysisRecipe = {
       audience: oneOf("women", "men", "unisex", "kids", "unknown"),
     }),
     brand_confidence: oneOf("low", "medium", "high"),
+    item_group: oneOf(...ITEM_GROUPS),
+    price_class: oneOf(...PRICE_CLASSES),
     brand_clues: arr(str),
     material_basis: oneOf("label", "visual", "unknown"),
     tags_attached: bool,
@@ -49,6 +52,8 @@ Use everything you know as an expert: do not hold back knowledge because a field
 
 What to return:
 - is_fashion_item: true for clothing, shoes, bags and accessories, and also for any other second-hand item a private person could sell (toys, small electronics, home decor, books); then estimate it the same way. A close-up of fabric, a seam, a sole, a label or a flaw counts as a fashion item too: then report the visible flaw and estimate as well as you can with brand_confidence "low". Never accept people, animals, documents, food, weapons or medicine (is_fashion_item false). For electrical or electronic items always say in condition.summary that the function was not tested from the photo and never claim it works. Dirt, stains or wear never make an item unsellable: a dirty toaster or a worn bicycle is still accepted, priced lower, and the dirt is listed as a flaw. False only if no sellable object is visible; then use empty strings, empty lists, zero prices, and explain in note.
+- item_group: the group of the item for the price table (tshirt_top, shirt_blouse, knitwear, jeans_trousers, dress_skirt, jacket_coat, blazer_suit, sportswear, sneakers_shoes, boots, bag, small_accessory, kids for children's clothing, other for everything that is not clothing, shoes, bags or accessories).
+- price_class: the brand's price class: no_name (no brand visible), fast_fashion (e.g. H&M, Zara, Primark, Shein, C&A), mid (e.g. Levi's, Esprit, s.Oliver, Tommy Hilfiger, Nike, Adidas), premium (e.g. COS, Arket, Patagonia, The North Face, Ralph Lauren, Hugo Boss), designer (e.g. Acne Studios, Ganni, Isabel Marant, Vivienne Westwood), luxury (e.g. Gucci, Louis Vuitton, Chanel, Prada, Hermès). Choose by the brand you identified, never by look alone.
 - brand_clues: every visible hint at brand or price class beyond the item itself: dust bag, box, care label, logo hardware, authenticity card, receipt, hang tag, engraving, typical design features. Use them to identify the brand and the price class. If they point to a luxury or designer brand, set item.brand to that brand with brand_confidence at most "medium", set luxury_suspected true, price it as the genuine item would sell second-hand (never a cheap no-name range), and say in note that authenticity must be checked by a service before selling. Never declare it genuine.
 - luxury_suspected: true when clues suggest a luxury or designer item; otherwise false.
 - tags_attached: true if an original hang tag or price tag is still attached (then condition.grade is "new_with_tags" unless flaws are visible). Mention the tag in condition.summary.
@@ -91,4 +96,7 @@ Write all text in ${languageName(language)}. Keep brand names as they are.`,
     if (ctx.goal) lines.push(`The seller's priority: ${ctx.goal}.`);
     return lines.join("\n");
   },
+  // Nachschritt: Spanne nach fester Tabelle (shared/resale_table.ts). Als Spread eingehängt, damit es auch mit älteren
+  // Typen baut; der Vermittler ruft `finalize` auf, sobald der Kern-Stand mit Nachschritt im Sammelzweig ist.
+  ...({ finalize: finalizeResale } as object),
 };
