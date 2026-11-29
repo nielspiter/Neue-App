@@ -43,7 +43,7 @@ GUT ZU WISSEN
 • Wiederwert ist unabhängig und nicht mit Vinted, Kleinanzeigen oder eBay verbunden.
 • 3 Teile gratis erfassen. Danach Abo mit 7 Tagen gratis, jederzeit kündbar. Erfasste Teile, Inserate und Fahrplan bleiben auch ohne Abo erhalten.
 
-**Stichwörter (108):** inserat,second hand,kleidung verkaufen,flohmarkt,kleiderschrank,ausmisten,gebraucht,verkaufen,schuhe,taschen
+**Stichwörter (98):** inserat,second hand,kleidung verkaufen,flohmarkt,kleiderschrank,ausmisten,gebraucht,schuhe,taschen
 
 ## English
 
