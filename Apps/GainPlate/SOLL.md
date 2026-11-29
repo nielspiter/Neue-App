@@ -212,7 +212,7 @@ Foto in Sekunden). Übernommen wird die Funktion und der Ablauf, nie Texte, Bild
 | 6 | Vier Eingabewege: Foto, Text/Sprache, Strichcode, Suche | teilweise: Foto und **Text gebaut 29.11.** (Kern-Text-Modus, Sprache über die Diktier-Taste der Tastatur); Strichcode und Suche offen |
 | 7 | Wochen-Abgleich: Gewicht gegen Plan, neues Ziel, Übernehmen/Beibehalten | gebaut (Karte im Fortschritt, Foto) |
 | 8 | Gewichts-Trend statt Tageszahl, keine roten Zahlen | **gebaut 28.11.** (Trendlinie, Punkte für Tageswerte) |
-| 9 | Wochenplan mit Rezepten und Einkaufsliste | **gebaut 29.11.**: 7 Tage aus fester Gericht-Liste, Portionen aufs Tagesziel, kleiner Appetit → leichte Gerichte, Einkauf zusammengerechnet zum Abhaken und Teilen, heutiges Gericht mit einem Tipp eintragen; ohne KI, nichts verlässt das iPhone |
+| 9 | Wochenplan mit Rezepten und Einkaufsliste | **gebaut 29.11.**: 7 Tage aus fester Gericht-Liste, Portionen aufs Tagesziel, kleiner Appetit → leichte Gerichte, Einkauf zusammengerechnet zum Abhaken und Teilen, heutiges Gericht mit einem Tipp eintragen; ohne KI, nichts verlässt das iPhone; Foto `3e-wochenplan`, Tests `testWeekPlan*` |
 | 10 | Rezepte „viel Energie, kleine Portion“ | teilweise (feste Auffüll-Liste) |
 | 11 | Wasser, Supplemente | bewusst weggelassen (lenkt vom Ziel ab; Shake steht in der Auffüll-Liste) |
 | 12 | Körpermaße und Fortschrittsfotos | offen |
