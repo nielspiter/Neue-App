@@ -18,11 +18,8 @@
 "macro.fat" = "Fat";
 
 /* Onboarding */
-"q.welcome.title" = "Gain weight without counting";
-"q.welcome.sub" = "Snap your food, GainPlate estimates calories and protein and shows what you still need today.";
-"q.welcome.b1" = "One photo instead of weighing and searching";
-"q.welcome.b2" = "A plan that fits your body and training";
-"q.welcome.b3" = "Plan, diary and weight stay on your iPhone; meal photos are only sent briefly for the estimate";
+"q.welcome.title" = "Snap your food. See what's still missing today.";
+"q.welcome.sub" = "This is what a result in GainPlate looks like:";
 "q.goal.title" = "What's your goal?";
 "q.goal.muscle" = "Build muscle";
 "q.goal.muscle.sub" = "Gain slowly, as much muscle as possible";
@@ -65,11 +62,6 @@
 "q.ed.no" = "No";
 "q.ed.yes" = "Yes";
 "q.ed.skip" = "Prefer not to say";
-"q.ready.title" = "How GainPlate helps";
-"q.ready.sub" = "Your personal plan is coming up.";
-"q.ready.b1" = "Take a photo, check the values, save: done";
-"q.ready.b2" = "Always see what you still need today";
-"q.ready.b3" = "All values are estimates, not medical advice";
 
 /* Plan */
 "plan.building" = "Creating your plan …";
@@ -119,6 +111,7 @@
 "result.notFood.body" = "We couldn't find any food in this photo. Shoot your plate from slightly above with some light. This photo does not count as a scan.";
 
 /* Today */
+"today.streak.one" = "1 day";
 "today.streak" = "%d days";
 "today.free" = "%d free";
 "today.kcalLeft" = "kcal still to go";
@@ -135,6 +128,7 @@
 "next.protein" = "%d g protein to go";
 "next.protein.d" = "Some quark, skyr or a shake gets you there fast.";
 "next.remaining" = "%d kcal to your goal";
+"next.remaining.approx" = "About %d kcal to your goal";
 "next.remaining.d" = "Snap your next meal or snack.";
 "next.scan" = "Snap your food";
 
@@ -362,3 +356,53 @@
 "measure.thigh" = "Thigh";
 "measure.hint" = "Measure the same spot each time, relaxed, in the morning. Empty fields count as not measured. Stays on this iPhone only.";
 "week.eggs" = "%d pcs";
+
+/* Strichcode und Suche (Open Food Facts) */
+"food.title" = "Barcode or search";
+"food.placeholder" = "Search foods, e.g. skyr";
+"food.scan" = "Scan barcode";
+"food.empty" = "Nothing found. Try another word or describe it as text.";
+"food.notFound" = "This barcode is not in Open Food Facts yet. Describe it as text or enter your own numbers.";
+"food.offline" = "No connection to Open Food Facts. Please try again in a moment.";
+"food.per100" = "%d kcal · %d g\nper 100 g";
+"food.footer" = "Label values from Open Food Facts (open database, ODbL). Only the search word or barcode number is sent; no analysis is used up.";
+"food.amount" = "Amount";
+"food.serving" = "Serving (%d g)";
+"food.servings2" = "2 servings";
+"food.portion" = "Choose amount";
+"food.source" = "Nutrition per the label, source Open Food Facts (ODbL). Converted to your amount on the iPhone.";
+"result.wide" = "Wide range: the most likely value, %d kcal, is counted; the range stays visible in your diary. It gets more precise with the fat question, with “Something's off?” or when you add ingredients via search.";
+
+/* Herkunft und Spanne überall gleich (29.11.) */
+"kcal.span" = "%1$@–%2$@ kcal";
+"kcal.counted" = "counted %@";
+"origin.photo" = "AI estimate from photo · %@";
+"origin.text" = "AI estimate from your description · %@";
+"origin.package" = "Package value (Open Food Facts)";
+"origin.list" = "Fixed GainPlate list";
+"origin.own" = "Entered by you";
+"origin.confirmed" = "Confirmed by you";
+"diary.ofTarget" = "%1$@ of %2$@ kcal";
+"diary.protein" = "Protein %1$@ of %2$@ g";
+"diary.span" = "With estimates, the day was between %1$@ and %2$@ kcal.";
+"diary.reached" = "Goal reached";
+"diary.reachedLikely" = "Goal probably reached (includes estimates)";
+"diary.missing" = "%1$@ kcal below goal (%2$d %% done)";
+"detail.origin" = "Source";
+"detail.span" = "Range";
+"detail.origin.estimate" = "The most likely value is counted. If you enter your own calorie number below, it counts as confirmed by you and shows everywhere without a range.";
+"detail.origin.fixed" = "Fixed number: from the package, the fixed GainPlate list or from you.";
+"today.span" = "Includes estimates: the day is between %1$@ and %2$@ kcal.";
+"today.scanMeal" = "Photograph a meal";
+"scan.short" = "Photo";
+"export.col.low" = "kcal from";
+"export.col.high" = "kcal to";
+"export.col.origin" = "Source";
+"q.welcome.l1" = "Grilled chicken thighs: 560–940 kcal";
+"q.welcome.l1.d" = "72 g protein · Medium confidence, because the fat in skin and marinade is hard to see in a photo.";
+"q.welcome.l2" = "Into your diary with the range";
+"q.welcome.l2.d" = "The most likely value, 750 kcal, is counted. The range stays visible until you confirm the number.";
+"q.welcome.l3" = "Packaged food? Scan the barcode";
+"q.welcome.l3.d" = "Then the package values apply, no estimate at all.";
+"q.welcome.foot" = "3 free photos · no account · your plan, diary and weight are saved only on this iPhone; photos go out briefly for the estimate";
+"share.kcalEstimated" = "kcal, estimated";

@@ -8,6 +8,7 @@ struct DiaryView: View {
     @Environment(\.modelContext) private var context
     @Environment(PlanStore.self) private var planStore
     @Query(sort: \Meal.date, order: .reverse) private var meals: [Meal]
+    @Environment(\.dynamicTypeSize) private var typeSize
     let onScan: () -> Void
 
     private var days: [(day: Date, meals: [Meal])] {
@@ -29,14 +30,19 @@ struct DiaryView: View {
                                     NavigationLink {
                                         MealDetailView(meal: meal)
                                     } label: {
-                                        HStack(spacing: 12) {
-                                            MealThumb(data: meal.photo, size: 44)
-                                            VStack(alignment: .leading) {
-                                                Text(meal.name).lineLimit(2)
-                                                Text(meal.date.formatted(date: .omitted, time: .shortened)).font(.caption).foregroundStyle(.secondary)
+                                        // Große Schrift: Werte unter den Namen, damit nichts Silbe für Silbe umbricht.
+                                        let layout = typeSize >= .xxLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(spacing: 12))
+                                        layout {
+                                            HStack(spacing: 12) {
+                                                MealThumb(data: meal.photo, size: 44)
+                                                VStack(alignment: .leading, spacing: 2) {
+                                                    Text(meal.name).fixedSize(horizontal: false, vertical: true)
+                                                    Text(meal.date.formatted(date: .omitted, time: .shortened)).font(.caption).foregroundStyle(.secondary)
+                                                    OriginLabel(meal: meal)
+                                                }
+                                                .frame(maxWidth: .infinity, alignment: .leading)
                                             }
-                                            Spacer()
-                                            Text("\(meal.kcal.whole) kcal").font(.subheadline.monospacedDigit()).foregroundStyle(.secondary)
+                                            KcalValue(meal: meal)
                                         }
                                     }
                                     .swipeActions(edge: .leading) {
@@ -52,7 +58,9 @@ struct DiaryView: View {
                                     for index in offsets { context.delete(entry.meals[index]) }
                                 }
                             } header: {
-                                dayHeader(entry.day, totals: entry.meals.totals)
+                                dayHeader(entry.day, meals: entry.meals)
+                            } footer: {
+                                dayFooter(entry.meals)
                             }
                         }
                     }
@@ -63,16 +71,49 @@ struct DiaryView: View {
         }
     }
 
-    private func dayHeader(_ day: Date, totals: Nutrients) -> some View {
+    /// Tag als Werkzeug: geplant (Ziel) gegen erreicht, mit Spanne, solange Schätzungen drin sind (Lehre 6 und 1).
+    private func dayHeader(_ day: Date, meals: [Meal]) -> some View {
+        let totals = meals.totals
         let target = planStore.plan?.kcalTarget ?? 0
-        let reached = target > 0 && totals.kcal >= target
-        return HStack {
-            Text(day.formatted(.dateTime.weekday(.abbreviated).day().month()))
-            Spacer()
-            if reached { Image(systemName: "checkmark.seal.fill").foregroundStyle(theme.accent) }
-            Text("\(totals.kcal.whole) kcal · \(totals.protein.whole) g").monospacedDigit()
+        let approx = meals.hasEstimates ? "≈" : ""
+        return ViewThatFits(in: .horizontal) {
+            HStack {
+                Text(day.formatted(.dateTime.weekday(.abbreviated).day().month()))
+                Spacer()
+                Text(target > 0 ? T("diary.ofTarget", approx + totals.kcal.whole, target.whole) : "\(approx)\(totals.kcal.whole) kcal")
+                    .monospacedDigit()
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(day.formatted(.dateTime.weekday(.abbreviated).day().month()))
+                Text(target > 0 ? T("diary.ofTarget", approx + totals.kcal.whole, target.whole) : "\(approx)\(totals.kcal.whole) kcal")
+                    .monospacedDigit()
+            }
         }
-        .font(theme.font(.footnote, weight: .semibold))
+        .font(.footnote.weight(.semibold))
+        .foregroundStyle(.primary)
+        .textCase(nil)
+    }
+
+    /// Unter jedem Tag: erreicht oder wie viel fehlte, Eiweiß, und wie weit die Schätzungen den Tag offenlassen.
+    @ViewBuilder
+    private func dayFooter(_ meals: [Meal]) -> some View {
+        let totals = meals.totals
+        if let plan = planStore.plan {
+            let verdict = DayVerdict(meals: meals, kcalTarget: plan.kcalTarget)
+            VStack(alignment: .leading, spacing: 4) {
+                Label(verdict.text, systemImage: verdict.symbol)
+                    .foregroundStyle(verdict.reached ? AnyShapeStyle(theme.accent) : AnyShapeStyle(.secondary))
+                    .fontWeight(verdict.reached ? .semibold : .regular)
+                Text(T("diary.protein", totals.protein.whole, plan.proteinTarget.whole))
+                if meals.hasEstimates {
+                    let span = meals.kcalSpan
+                    Text(T("diary.span", span.low.whole, span.high.whole))
+                }
+            }
+            .font(.footnote)
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+        }
     }
 }
 
@@ -92,9 +133,25 @@ struct MealDetailView: View {
                         .listRowInsets(EdgeInsets())
                 }
             }
+            Section {
+                Label(meal.originText, systemImage: meal.originSymbol)
+                if meal.isEstimate {
+                    let span = meal.kcalSpan
+                    LabeledContent(T("detail.span"), value: T("kcal.span", span.low.whole, span.high.whole))
+                        .monospacedDigit()
+                }
+            } header: {
+                Text(T("detail.origin"))
+            } footer: {
+                Text(meal.isEstimate ? T("detail.origin.estimate") : T("detail.origin.fixed"))
+            }
             Section(T("detail.values")) {
                 TextField(T("result.name"), text: $meal.name)
-                numberRow(T("macro.kcal"), value: $meal.kcal, unit: "kcal")
+                // Eigene Kalorienzahl = vom Nutzer bestätigt: dann gilt sie ohne Spanne, überall.
+                numberRow(T("macro.kcal"), value: Binding(
+                    get: { meal.kcal },
+                    set: { meal.kcal = $0; meal.confirmed = true }
+                ), unit: "kcal")
                 numberRow(T("macro.protein"), value: $meal.protein, unit: "g")
                 numberRow(T("macro.carbs"), value: $meal.carbs, unit: "g")
                 numberRow(T("macro.fat"), value: $meal.fat, unit: "g")
@@ -167,18 +224,27 @@ struct QuickAddView: View {
     var body: some View {
         NavigationStack {
             Form {
+                FoodLookupSection { product, grams in
+                    let a = product.amount(grams: grams)
+                    let item = MealItem(name: product.displayName, grams: grams, kcal: a.kcal, protein: a.protein, carbs: a.carbs, fat: a.fat)
+                    // Werte von der Packung: „high“, nicht geschätzt.
+                    insert(Meal(name: "\(product.name) (\(Int(grams)) g)", kcal: a.kcal, protein: a.protein,
+                                carbs: a.carbs, fat: a.fat, confidence: "high", items: [item], origin: .package))
+                }
                 TextEntrySection(
                     remainingKcal: (planStore.plan?.kcalTarget ?? 2500) - meals.on(.now).totals.kcal,
                     remainingProtein: (planStore.plan?.proteinTarget ?? 120) - meals.on(.now).totals.protein
                 ) { analysis, text in
                     let t = analysis.total
-                    insert(Meal(name: analysis.mealName.isEmpty ? text : analysis.mealName, kcal: t.kcal, protein: t.protein,
-                                carbs: t.carbs, fat: t.fat, confidence: analysis.confidence, items: analysis.items))
+                    let span = MealEstimate.span(for: analysis)
+                    insert(Meal(name: analysis.mealName.isEmpty ? text : analysis.mealName, kcal: MealEstimate.rounded(t.kcal), protein: t.protein,
+                                carbs: t.carbs, fat: t.fat, confidence: span.shown.rawValue, items: analysis.items,
+                                origin: .text, kcalLow: span.low, kcalHigh: span.high))
                 }
                 Section(T("quick.presets")) {
                     ForEach(presets, id: \.0) { preset in
                         Button {
-                            add(name: preset.0, kcal: preset.1, protein: preset.2)
+                            insert(Meal(name: preset.0, kcal: preset.1, protein: preset.2, origin: .list))
                         } label: {
                             HStack {
                                 Text(preset.0)
@@ -205,13 +271,13 @@ struct QuickAddView: View {
                 ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
             }
         }
-        .presentationDetents([.medium, .large])
+        .presentationDetents(ScreenshotSupport.foodSearch == nil ? [.medium, .large] : [.large])
         // Ruhiger, deckender Hintergrund statt durchscheinendem Glas (Gegenprüfung 3).
         .presentationBackground(Color(uiColor: .systemGroupedBackground))
     }
 
     private func add(name: String, kcal: Double, protein: Double) {
-        insert(Meal(name: name, kcal: kcal, protein: protein))
+        insert(Meal(name: name, kcal: kcal, protein: protein, origin: .own))
     }
 
     private func insert(_ meal: Meal) {
@@ -220,5 +286,61 @@ struct QuickAddView: View {
         Haptics.success()
         Achievements.evaluate(context: context, badges: badges, plan: planStore.plan)
         dismiss()
+    }
+}
+
+/// Herkunft einer Mahlzeit in einer Zeile, gleich im Tagebuch und auf „Heute“.
+struct OriginLabel: View {
+    let meal: Meal
+
+    var body: some View {
+        Label(meal.originText, systemImage: meal.originSymbol)
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// Kalorien einer Mahlzeit: Spanne bei einer Schätzung, sonst die feste Zahl.
+struct KcalValue: View {
+    let meal: Meal
+    var emphasized = false
+
+    var body: some View {
+        VStack(alignment: .trailing, spacing: 2) {
+            Text(meal.kcalText)
+                .font(emphasized ? .subheadline.weight(.bold) : .subheadline)
+                .monospacedDigit()
+                .foregroundStyle(emphasized ? .primary : .secondary)
+                .multilineTextAlignment(.trailing)
+            if meal.isEstimate {
+                Text(T("kcal.counted", meal.kcal.whole))
+                    .font(.caption2.monospacedDigit())
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .fixedSize()
+    }
+}
+
+/// Urteil über einen Tag: Ziel erreicht oder wie viel fehlte. Mit Schätzungen nur „erreicht“, wenn auch das
+/// untere Ende der Spanne reicht; liegt nur die Mitte drüber, heißt es „wahrscheinlich erreicht“.
+struct DayVerdict {
+    let reached: Bool
+    let text: String
+    let symbol: String
+
+    init(meals: [Meal], kcalTarget: Double) {
+        let total = meals.totals.kcal
+        let low = meals.kcalSpan.low
+        if kcalTarget <= 0 {
+            reached = false; text = ""; symbol = "circle"
+        } else if low >= kcalTarget {
+            reached = true; text = T("diary.reached"); symbol = "checkmark.seal.fill"
+        } else if total >= kcalTarget {
+            reached = false; text = T("diary.reachedLikely"); symbol = "checkmark.seal"
+        } else {
+            reached = false; text = T("diary.missing", (kcalTarget - total).whole, Int((total / kcalTarget * 100).rounded())); symbol = "circle.dashed"
+        }
     }
 }

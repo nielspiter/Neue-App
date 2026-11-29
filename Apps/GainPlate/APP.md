@@ -4,7 +4,7 @@ Steckbrief: Ziel, Zielgruppe, Varianten und Stand stehen in `SOLL.md` und `docs/
 
 ## Datenblatt (Messlatte 3.0): was das iPhone verlässt
 
-Stand 2026-11-28.
+Stand 2026-11-29 (Strichcode und Suche ergänzt).
 
 | Feld | Warum | Wann | An wen |
 | --- | --- | --- | --- |
@@ -14,6 +14,7 @@ Stand 2026-11-28.
 | Beschreibung als Text (statt Foto, „Beschreiben statt fotografieren“, höchstens 200 Zeichen) und die Kennung `input = text` | Schätzung ohne Foto | nur wenn der Nutzer im Blatt „Schnell eintragen“ auf Schätzen tippt; dann geht kein Foto hinaus | wie oben |
 | Ergänzung des Nutzers (Freitext aus „Stimmt was nicht?“) | damit die KI korrigiert | nur wenn der Nutzer etwas einträgt | wie oben |
 | Heute noch offene kcal und Eiweiß (gerundet) | nur für den Tipp, nicht für die Schätzung | bei jeder Auswertung | wie oben |
+| Suchbegriff (z. B. „Skyr“) oder Strichcode-Nummer, dazu die App-Kennung „GainPlate/1.0 (iOS)“ | Nährwerte von der Packung nachschlagen | nur wenn der Nutzer im Blatt „Schnell eintragen“ sucht oder einen Strichcode scannt; kein Foto, keine Kennung des Geräts | direkt an Open Food Facts (gemeinnützige offene Datenbank, Frankreich); die Kamera liest den Strichcode auf dem iPhone |
 
 Nicht gesendet: Gewicht, Körpermaße, Größe, Alter, Ziel, Tagebuch, Wochenplan, Einkaufsliste. Bewusst: die offenen kcal färben die Schätzung nicht, sie stehen nur im Tipp-Teil der Anweisung.
 
@@ -43,3 +44,12 @@ Ansichten lesen nur daraus. So lassen sie sich ohne Umbau herauslösen. Ernähru
 `ScreenshotSupport` hängt an die Beispiel-Mahlzeiten Fotos aus dem Paket (`demo-oats.jpg`, `demo-chicken.jpg`, `demo-skyr.jpg`), sobald sie
 in `Resources/DemoPhotos/` liegen. Stand 29.11.: demo-oats.jpg und demo-chicken.jpg liegen da (gemeinfrei, Quellen in `Resources/DemoPhotos/LIZENZEN.md`, geholt vom Test-Strang nach
 `qa/beispielfotos/GainPlate/`); Skyr wird noch gesucht und bleibt bis dahin ohne Foto.
+
+## Strichcode und Lebensmittel-Suche (29.11.)
+
+Familien-Baustein „Essen“: `Sources/FoodDatabase.swift` (reine Daten und Rechnung: Open-Food-Facts-Antwort lesen,
+Prüfziffer, Portion aus „30 g“, Werte für eine Menge) und `Views/FoodLookupSection.swift` (Suche, Strichcode-Leser mit
+VisionKit, Mengen-Blatt). Kostet keine KI-Auswertung und zählt nicht gegen das Gratis-Kontingent. Daten: Open Food Facts,
+Lizenz ODbL (Quelle steht unter der Suche und im Mengen-Blatt). Für den Inhaber vor dem Einreichen: In den App-Datenschutz-Angaben
+bei Apple ist „Suchverlauf“ nicht betroffen (nichts wird gespeichert oder verknüpft), Open Food Facts ist ein Drittanbieter, den
+die Datenschutzseite nennen sollte.
