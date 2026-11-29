@@ -36,7 +36,7 @@ struct CorrectionResultView: View {
         _analysis = State(initialValue: analysis)
     }
 
-    @State private var audience: Audience = OnboardingStore.load()["role"] == "parent" ? .child : .adult
+    @State private var audience: Audience = ScreenshotSupport.audience ?? (OnboardingStore.load()["role"] == "parent" ? .child : .adult)
     @State private var learner: Learner = Learner.active.first ?? .hare
     @State private var saved: Correction?
     @State private var showFollowUp = false

@@ -62,6 +62,8 @@ struct MistakeCollectionView: View {
         }
         .screenBackground()
         .navigationTitle(T("collection.title"))
+        // Die Seite hat ihre eigene Aktion (Übungsblatt); der schwebende Foto-Knopf würde nur die Liste verdecken.
+        .hidesShellScanButton()
         .sheet(isPresented: $showSheet) {
             SheetPreview(title: T("collection.sheet.title"), page: PracticeSheetPage(analyses: sheetAnalyses, date: .now)) {
                 PracticeSheet.makePDF(analyses: sheetAnalyses, date: .now)
@@ -151,7 +153,13 @@ struct PracticeSheetPage: View {
         var answer: String
     }
 
+    /// Gleiche Aufgaben aus mehreren Arbeiten nur einmal aufs Blatt.
     private var items: [Item] {
+        var seen = Set<String>()
+        return allItems.filter { seen.insert($0.question.lowercased().trimmingCharacters(in: .whitespaces)).inserted }
+    }
+
+    private var allItems: [Item] {
         analyses.flatMap { analysis -> [Item] in
             // Bei freien Texten ist die Schreibaufgabe selbst keine Übung: dort zählen die Textkorrekturen.
             let redo = analysis.isOpenWork ? [] : analysis.mistakes.filter { !$0.question.isEmpty }
