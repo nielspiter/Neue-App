@@ -320,6 +320,8 @@ final class ZutatenklarTests: XCTestCase {
         let single = ShelfExport.single(check, profile: halal)
         XCTAssertFalse(single.contains(T("product.fits")))
         XCTAssertTrue(single.contains(T("note.partial")))
+        // A12: Das Schild in Regal und Einkaufsliste sagt nie pauschal „passt“, sondern nur, dass nichts Fragliches gefunden wurde.
+        XCTAssertNotEqual(CheckStatus.fits.word, T("verdict.fits"))
         // Einkaufsliste: derselbe Zustand.
         check.onList = true
         let shopping = ShelfExport.shoppingList([check], profile: halal)

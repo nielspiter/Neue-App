@@ -273,7 +273,7 @@
 "shelf.section.unclear" = "Unclear";
 "shelf.section.incomplete" = "Not fully read";
 "shelf.section.conflicts" = "Does not fit";
-"status.fits" = "fits";
+"status.fits" = "nothing questionable found";
 "status.unclear" = "unclear";
 "status.incomplete" = "not fully read";
 "status.conflicts" = "does not fit";
