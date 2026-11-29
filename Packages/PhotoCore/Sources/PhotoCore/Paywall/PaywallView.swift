@@ -533,10 +533,11 @@ public struct PaywallView: View {
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            // Passen die drei Verweise nicht in eine Zeile, stehen sie untereinander (kein Umbruch mitten im Wort).
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 18) { footerLinks }
-                VStack(spacing: 10) { footerLinks }
+            HStack(spacing: 18) {
+                Button(L("paywall.restore")) { Task { await restore() } }
+                    .disabled(isRestoring)
+                Button(L("paywall.terms")) { openURL(core.config.legal.terms) }
+                Button(L("paywall.privacy")) { openURL(core.config.legal.privacy) }
             }
             .font(.caption.weight(.medium))
             .foregroundStyle(.secondary)
@@ -545,16 +546,6 @@ public struct PaywallView: View {
         .padding(.top, 12)
         .padding(.bottom, 8)
         .background(.bar)
-    }
-
-    @ViewBuilder private var footerLinks: some View {
-        Button(L("paywall.restore")) { Task { await restore() } }
-            .disabled(isRestoring)
-            .lineLimit(1)
-        Button(L("paywall.terms")) { openURL(core.config.legal.terms) }
-            .lineLimit(1)
-        Button(L("paywall.privacy")) { openURL(core.config.legal.privacy) }
-            .lineLimit(1)
     }
 
     private var ctaTitle: String {

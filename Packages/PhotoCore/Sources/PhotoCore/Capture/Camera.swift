@@ -25,10 +25,6 @@ final class CameraModel: NSObject, ObservableObject, AVCapturePhotoCaptureDelega
     func start() {
         // Bei automatischen Bildschirmfotos keine Kamera-Abfrage auslösen (sie bliebe über allen Fotos stehen).
         if UserDefaults.standard.bool(forKey: "shotScan") { return }
-        #if DEBUG
-        // Auch mit einem Testfoto (`-qaPhoto`) wird die Kamera nicht gebraucht.
-        if let name = UserDefaults.standard.string(forKey: "qaPhoto"), !name.isEmpty { return }
-        #endif
         switch AVCaptureDevice.authorizationStatus(for: .video) {
         case .authorized:
             configureAndRun()
