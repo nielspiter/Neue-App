@@ -27,7 +27,7 @@
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Unmarkierte Jeans in sichtbarem, aber unscharfem Zustand; ohne erkennbare Marke liegt der Wiederverkaufswert eher niedrig.",
+  "price_reason": "Unmarkierte Jeans ohne erkennbare Marke; der starke Unschärfegrad lässt nur eine grobe Einordnung zu, daher eher niedriger Gebrauchtpreis.",
   "evidence": {
    "kind": "Form und Schnitt",
    "brand": "",
@@ -37,7 +37,7 @@
   "condition": {
    "grade": "good",
    "flaws": [],
-   "summary": "Der Zustand ist auf dem unscharfen Foto nur grob beurteilbar; keine klaren Schäden erkennbar."
+   "summary": "Der Zustand wirkt insgesamt gebraucht, aber ohne klar erkennbare Schäden; wegen der Unschärfe nur eingeschränkt beurteilbar."
   },
   "price": {
    "low": 6,
@@ -52,39 +52,39 @@
     "typical": 8,
     "high": 10,
     "sell_days": 14,
-    "note": "Gut für günstige Jeans ohne Marke, wenn sauber und gut fotografiert."
+    "note": "Gut für günstige Jeans und schnelle Verkäufe an Privatkäufer."
    },
    {
     "marketplace": "kleinanzeigen",
     "low": 5,
     "typical": 7,
     "high": 9,
-    "sell_days": 21,
-    "note": "Lokal oft nur mit kleinem Preis interessant, besonders ohne Marke."
+    "sell_days": 10,
+    "note": "Lokal oft nur mit Verhandlung, dafür schnell abholbar."
    },
    {
     "marketplace": "ebay",
     "low": 6,
     "typical": 8,
     "high": 10,
-    "sell_days": 25,
-    "note": "Nur sinnvoll, wenn Versand okay ist; ohne Marke meist kein starker eBay-Vorteil."
+    "sell_days": 21,
+    "note": "Ohne Marke meist weniger stark, aber bundesweit sichtbar."
    }
   ],
   "best_market": "vinted",
   "listing": {
-   "title": "Jeans blau",
-   "description": "Blaue Jeans in gebrauchtem Zustand. Größe und Material sind auf dem Foto nicht erkennbar. Keine klaren Schäden auf dem Bild sichtbar, der Zustand ist wegen der Unschärfe aber nur grob beurteilbar. Privatverkauf.",
+   "title": "Jeans blau Gr. ",
+   "description": "Blaue Jeans in gebrauchtem Zustand. Die genaue Größe ist auf dem Foto nicht lesbar. Keine klar erkennbaren Schäden, der Zustand ist aber wegen der Bildunschärfe nur eingeschränkt beurteilbar. Privatverkauf.",
    "hashtags": [
-    "jeans",
+    "Jeans",
     "blau",
-    "denim",
-    "hose"
+    "Denim",
+    "gebraucht"
    ]
   },
   "tips": [
-   "Ein scharfes Foto vom Etikett erhöht die Chance auf einen besseren Preis.",
-   "Die Jeans sauber und glatt fotografieren, besonders Bund und Beinabschlüsse.",
+   "Ein scharfes Foto vom Etikett erhöht die Chancen deutlich.",
+   "Die Jeans gewaschen und glatt fotografiert einstellen.",
    "Maße ergänzen, wenn du sie nachmessen kannst."
   ],
   "search_query": "blaue Jeans",

@@ -1,6 +1,6 @@
 # Kennzahlen Spurenfrei
 
-Stand: 2026-11-29 08:29 UTC. 7 von 18 gemessen, 0 unter der Schwelle.
+Stand: 2026-11-29 08:46 UTC. 7 von 18 gemessen, 0 unter der Schwelle.
 Quellen: Rundgang-Roboter (`qualitaet.yml`), KI-Testfotos (`ki-testfotos.yml`), Bildvergleich der Rundgang-Fotos.
 
 | Kennzahl | Wert | Schwelle | Stand | Hinweis |

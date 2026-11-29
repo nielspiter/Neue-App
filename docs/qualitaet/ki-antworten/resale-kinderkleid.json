@@ -27,7 +27,7 @@
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Ein unmarkierter Pullover mit Pferde-Motiv erzielt gebraucht meist nur einen kleinen Betrag; ohne Marke und ohne Größenangabe ist die Nachfrage begrenzt.",
+  "price_reason": "Ein einfacher Pullover mit Pferde-Motiv ohne erkennbare Marke; solche Teile verkaufen sich gebraucht meist nur günstig, das Motiv kann etwas helfen.",
   "evidence": {
    "kind": "Motiv und Stoffausschnitt",
    "brand": "",
@@ -37,7 +37,7 @@
   "condition": {
    "grade": "good",
    "flaws": [],
-   "summary": "Nur ein Detailfoto sichtbar; der Zustand wirkt insgesamt gebraucht, aber ohne klar erkennbare Schäden."
+   "summary": "Nur ein Detailfoto sichtbar, daher Zustand nur eingeschränkt beurteilbar."
   },
   "price": {
    "low": 5,
@@ -52,7 +52,7 @@
     "typical": 7,
     "high": 9,
     "sell_days": 14,
-    "note": "Passt gut zu Vinted, weil Motivkleidung dort oft gesucht wird."
+    "note": "Passt gut zu Vinted, wenn das Motiv gefragt ist und der Pullover sauber präsentiert wird."
    },
    {
     "marketplace": "kleinanzeigen",
@@ -60,7 +60,7 @@
     "typical": 6,
     "high": 8,
     "sell_days": 21,
-    "note": "Lokal eher günstiger, besonders ohne Marke und Größe."
+    "note": "Lokal eher günstiger, besonders ohne Marke oder Größenangabe."
    },
    {
     "marketplace": "ebay",
@@ -68,28 +68,28 @@
     "typical": 7,
     "high": 9,
     "sell_days": 30,
-    "note": "Eher nur interessant, wenn das Motiv speziell oder vintage wirkt."
+    "note": "Eher nur interessant, wenn das Motiv gesucht wird; sonst langsamer Verkauf."
    }
   ],
   "best_market": "vinted",
   "listing": {
    "title": "Pferde-Pullover rot",
-   "description": "Pullover mit großem Pferde-Motiv auf der Vorderseite. Der Zustand ist gebraucht, sichtbare Schäden sind auf dem Foto nicht erkennbar. Privatverkauf.",
+   "description": "Pullover mit Pferde-Motiv in Rot. Der Zustand ist auf dem Foto nur eingeschränkt beurteilbar, da nur ein Detail zu sehen ist. Keine Marke oder Größe erkennbar. Privatverkauf.",
    "hashtags": [
     "Pferde",
     "Motivpullover",
-    "Pullover",
     "rot",
+    "Pullover",
     "Vintage"
    ]
   },
   "tips": [
-   "Ein Foto vom gesamten Pullover und vom Etikett ergänzt die Anzeige deutlich.",
+   "Ein Foto vom ganzen Pullover und vom Etikett ergänzen.",
    "Vor dem Einstellen waschen und glatt fotografieren.",
-   "Mit genauer Größenangabe lässt er sich schneller verkaufen."
+   "Das Motiv im Titel nennen, das erhöht die Auffindbarkeit."
   ],
   "search_query": "Pferde Pullover",
-  "note": "Marke, Größe und Material sind auf dem Foto nicht erkennbar.",
+  "note": "Nur ein Detailfoto vorhanden, daher Marke, Größe und Material nicht erkennbar.",
   "price_source": "table"
  }
 }
