@@ -280,3 +280,19 @@ Essstörung in der Vorgeschichte nie weniger). Der Nutzer übernimmt oder lehnt 
 | --- | --- | --- | --- |
 | 0 (erste Messung) | 2026-11-28 | 57,9 | Ausgangsstand, noch nichts geändert |
 | 1 | 2026-11-28 | 87 (nach Code, Fotos und KI-Test stehen aus) | Erstes Foto direkt nach dem Plan, Bezahlseite erst nach den Gratis-Fotos (planThenMain); Kalorien als Spanne mit Sicherheitsstufe und Grund; Frage „Öl, Butter oder Soße?“; Posten abwählbar; Ergänzen und neu schätzen; gemischte Gerichte breiter; „noch offen“ statt „übrig“; Auffüll-Ideen aus fester Liste, Appetit-Antwort genutzt; „Noch einmal eintragen“; Zustimmungs-Seite und Datenschutz-Satz mit eigenem Wortlaut; Export als CSV; Quelle der Plan-Formel; Zieldatum nur als Monat |
+
+## Antwort auf Gegenprüfung 2 (29.11., 71,1 Punkte)
+
+| Mangel | Änderung |
+| --- | --- |
+| Schätzung nicht verlässlich (43 % Abstand beim selben Foto, leerer Teller als Essen) | `gainplate.ts`: feste Größen-Anker, auf 10 g runden, Standard-Nährwerte (USDA/BLS); leerer Teller, Speisekarte, Bild auf Bildschirm = kein Essen, dann kein Tipp. KI-Test auf dem Entwicklungs-Satz danach neu. |
+| Neues auf keinem Foto | Neues Foto `3c-ohne-foto` (Beschreiben, Extras); „Oft gegessen“ steht auf `3-start`. Ergebnis-Foto: orange Fläche und Systemmeldung kommen aus dem Kern-Bildschirmfoto-Modus (Kern-Wunsch: Beispielfoto der App statt Farbfläche). |
+| Plan klingt wie Zusage, Bezahlseite nennt Freies | Plan: „wärst du etwa im … bei … kg. Das ist eine Rechnung, keine Zusage“. Bezahlseite nennt nur, was das Abo freischaltet (unbegrenzt schätzen per Foto und Text, Spanne/Fett-Frage/Korrektur, Tipp je Mahlzeit) und sagt dazu, was immer gratis bleibt. |
+| „6 Tage“ bricht um, Plus ohne Erklärung | Pillen umbrechen nicht mehr; Plus auf Heute heißt jetzt „Ohne Foto“; das Plus auf Fortschritt ist weg (doppelte Funktion zu „Gewicht eintragen“). |
+
+**KI-Test danach (Entwicklungs-Satz, 29.11. 01:18 UTC, Stand 567e752):** 18 von 20 richtig, 0 Sperrfehler, 4 von 4 Fehlfotos abgelehnt
+(leerer Teller und Speisekarte jetzt richtig „kein Essen“, ohne Tipp). Die zwei Abweichungen waren falsche Testfotos (Stahl-„Sandwich-Platte“,
+leere Museums-Suppenschüssel) und sind in `qa/testfotos/faelle.json` getauscht. Wiederholung: 5 von 5 gleich erkannt; Gesamt-kcal gegenüber dem Lauf von 19:10
+550 → 570 (4 %). Das Werkzeug meldet 45 % über alle Zahlen einschließlich kleiner Einzelwerte (vermutlich Fett 2–4 g je Posten; die fünf Einzelantworten speichert es nicht). Mit dem Test-Strang
+geklärt werden muss, ob A9 die Gesamtwerte oder jeden Einzelwert meint.
+

@@ -47,12 +47,7 @@ struct ProgressScreen: View {
             }
             .screenBackground()
             .navigationTitle(T("tab.progress"))
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button { showWeight = true } label: { Image(systemName: "plus.circle.fill").font(.title3) }
-                        .accessibilityLabel(T("weight.add"))
-                }
-            }
+            // Kein Plus oben: „Gewicht eintragen“ steht schon in der Karte (kein doppelter Knopf).
             .sheet(isPresented: $showWeight) {
                 WeightEntrySheet(initial: current ?? 70)
             }

@@ -43,10 +43,12 @@ struct TodayView: View {
             .navigationTitle(T("tab.today"))
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
+                    // Mit Wort statt nur Plus: Eintragen ohne Foto (Text, Extras, eigene Zahlen).
                     Button(action: onQuickAdd) {
-                        Image(systemName: "plus.circle.fill").font(.title3)
+                        Label(T("today.addNoPhoto"), systemImage: "square.and.pencil")
+                            .labelStyle(.titleAndIcon)
+                            .font(theme.font(.subheadline, weight: .semibold))
                     }
-                    .accessibilityLabel(T("quick.title"))
                 }
             }
         }
@@ -71,9 +73,11 @@ struct TodayView: View {
             Spacer()
             if streak > 0 {
                 InfoPill(T("today.streak", streak), systemImage: "flame.fill", tint: theme.accent)
+                    .fixedSize()
             }
             if !core.purchases.hasAccess {
                 InfoPill(T("today.free", core.gate.freeScansLeft), systemImage: "camera", tint: .secondary)
+                    .fixedSize()
             }
         }
     }

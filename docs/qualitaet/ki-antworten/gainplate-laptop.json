@@ -7,7 +7,7 @@
  },
  "antwort": {
   "is_food": false,
-  "meal_name": "Kein Essen",
+  "meal_name": "Arbeitsplatz mit Laptop und Büchern",
   "items": [],
   "total": {
    "kcal": 0,
@@ -15,8 +15,11 @@
    "carbs_g": 0,
    "fat_g": 0
   },
-  "confidence": "high",
-  "gain_tip": "Füge zu einer Mahlzeit einen Joghurt mit Nüssen hinzu, um Kalorien und Protein zu erhöhen.",
-  "note": "Auf dem Bild ist ein Schreibtisch mit Laptop und Büchern zu sehen, kein Essen."
+  "confidence": "low",
+  "confidence_reason": "Es ist kein Essen oder Getränk zu sehen, sondern ein Schreibtisch mit Laptop, Lampe und Büchern.",
+  "mixed_dish": false,
+  "hidden_fat": "unlikely",
+  "gain_tip": "",
+  "note": ""
  }
 }
