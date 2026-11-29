@@ -175,4 +175,32 @@ final class GainPlanTests: XCTestCase {
         XCTAssertEqual(picked, [2, 0])
         XCTAssertTrue(FrequentMeals.pick(names: [], dates: [], now: now).isEmpty)
     }
+
+    func testWeekPlanFitsTargetAndAddsUpShopping() {
+        let cal = Calendar(identifier: .iso8601)
+        let start = cal.date(from: DateComponents(year: 2026, month: 12, day: 2))!
+        let plan = WeekPlan.make(kcalTarget: 3000, appetite: nil, start: start, calendar: cal)
+        XCTAssertEqual(plan.days.count, 7)
+        XCTAssertEqual(cal.component(.weekday, from: plan.weekStart), 2) // Montag
+        for day in plan.days {
+            XCTAssertEqual(day.dishes.count, 4)
+            XCTAssertEqual(day.kcal, 3000, accuracy: 500)
+            XCTAssertTrue([0.75, 1, 1.25, 1.5].contains(day.factor))
+        }
+        // Einkauf = Summe aller Zutaten, auf 50 g aufgerundet.
+        let oatsNeeded = plan.days.reduce(0.0) { sum, day in
+            sum + day.dishes.flatMap(\.ingredients).filter { $0.id == "oats" }.reduce(0) { $0 + $1.grams } * day.factor
+        }
+        let oats = plan.shopping.first { $0.id == "oats" }!.grams
+        XCTAssertGreaterThanOrEqual(oats, oatsNeeded)
+        XCTAssertLessThan(oats - oatsNeeded, 50)
+        XCTAssertEqual(WeekPlan.factor(target: 5000, base: 2000), 1.5)
+        XCTAssertEqual(WeekPlan.factor(target: 1000, base: 2000), 0.75)
+    }
+
+    func testWeekPlanPrefersEasyDishesForSmallAppetite() {
+        let plan = WeekPlan.make(kcalTarget: 2800, appetite: "hard", start: Date(timeIntervalSince1970: 1_800_000_000))
+        let easyShare = Double(plan.days.flatMap(\.dishes).filter(\.easy).count) / 28
+        XCTAssertGreaterThan(easyShare, 0.5)
+    }
 }

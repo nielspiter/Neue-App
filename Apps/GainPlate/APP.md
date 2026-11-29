@@ -33,6 +33,7 @@ Stand 2026-11-28. Was aus GainPlate später als Baustein in den Kern wandern sol
 | Ziele | `GainPlan` (kcal, Eiweiß), Ring und Balken in `goalCard` | Ziel mit Zielwert je Feld und Tagesfortschritt; App liefert Felder und Rechenweg |
 | Wochen-Abgleich | `WeeklyCheck.evaluate` (rein), `WeightTrend.smooth` | Messreihe mit Trendlinie plus „Plan anpassen?“-Karte, Regel liefert die App |
 | Export | `Export.swift` (CSV) | CSV-Export aus dem Tagebuch-Baustein |
+| Wochenplan und Einkauf | `WeekPlan` (rein: Gerichte, Portionsfaktor, Einkaufssumme), `WeekPlanView` | Plan aus einer Gericht-Liste der App, Einkauf zum Abhaken und Teilen (auch für Restlos, Menüwahl, Grünteller, Ketoblick) |
 
 Bauregel bis dahin: Rechenteile bleiben reine Funktionen ohne Ansicht (`FrequentMeals`, `WeeklyCheck`, `WeightTrend`, `MealSlot`),
 Ansichten lesen nur daraus. So lassen sie sich ohne Umbau herauslösen. Ernährungswissen (Auffüll-Liste, Fett-Frage, Spanne) bleibt in der App.
