@@ -1,6 +1,6 @@
 # Kennzahlen Zutatenklar
 
-Stand: 2026-11-28 22:35 UTC. 1 von 18 gemessen, 0 unter der Schwelle.
+Stand: 2026-11-29 00:31 UTC. 1 von 18 gemessen, 0 unter der Schwelle.
 Quellen: Rundgang-Roboter (`qualitaet.yml`), KI-Testfotos (`ki-testfotos.yml`), Bildvergleich der Rundgang-Fotos.
 
 | Kennzahl | Wert | Schwelle | Stand | Hinweis |
