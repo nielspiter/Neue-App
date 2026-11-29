@@ -22,7 +22,7 @@
 "q.welcome.sub" = "Snap your food, GainPlate estimates calories and protein and shows what you still need today.";
 "q.welcome.b1" = "One photo instead of weighing and searching";
 "q.welcome.b2" = "A plan that fits your body and training";
-"q.welcome.b3" = "Your data stays on your iPhone";
+"q.welcome.b3" = "Plan, diary and weight stay on your iPhone; meal photos are only sent briefly for the estimate";
 "q.goal.title" = "What's your goal?";
 "q.goal.muscle" = "Build muscle";
 "q.goal.muscle.sub" = "Gain slowly, as much muscle as possible";
@@ -77,7 +77,7 @@
 "plan.building.2" = "Including your training";
 "plan.building.3" = "Planning a healthy path";
 "plan.title" = "Your plan is ready";
-"plan.subtitle" = "With this plan you'll reach %1$@ kg around %2$@.";
+"plan.subtitle" = "If your weight rises as planned, you would be at %1$@ kg around %2$@. This is a calculation, not a promise: bodies don't follow plans.";
 "plan.daily" = "Your daily goal";
 "plan.path" = "About %@ kg per week: slow enough for muscle, not just fat";
 "plan.weeks" = "About %d weeks to your goal. We'll adjust as you log your weight.";
@@ -88,13 +88,11 @@
 "safety.help" = "View support services";
 
 /* Paywall */
-"paywall.headline" = "Reach your goal weight";
-"paywall.headline.plan" = "Reach %1$@ kg by %2$@";
-"paywall.sub" = "With unlimited photos and your personal plan.";
-"paywall.b.scans" = "Unlimited food photos";
-"paywall.b.protein" = "Calories and protein at a glance";
-"paywall.b.progress" = "Progress, roadmap and badges";
-"paywall.b.tips" = "Tips to eat more with ease";
+"paywall.headline" = "Estimate every meal without counting";
+"paywall.headline.plan" = "Estimate every meal, for your goal of %1$@ kg";
+"paywall.sub" = "With a subscription you can estimate as often as you like.";
+"paywall.b.scans" = "Unlimited meal photos and estimates";
+"paywall.b.tips" = "A tip with every meal on how to eat more easily";
 
 /* Scan */
 "scan.title" = "Snap your food";
@@ -109,9 +107,6 @@
 
 /* Result */
 "result.name" = "Meal name";
-"result.conf.high" = "High confidence";
-"result.conf.medium" = "Medium confidence";
-"result.conf.low" = "Rough estimate";
 "result.portion" = "Adjust portion";
 "result.portion.hint" = "Ate more or less? Move the slider.";
 "result.tip" = "Tip for more";
@@ -121,12 +116,12 @@
 "result.share" = "Share";
 "result.done" = "Done";
 "result.notFood.title" = "No food found";
-"result.notFood.body" = "We couldn't find any food in this photo. Try a new photo of your plate.";
+"result.notFood.body" = "We couldn't find any food in this photo. Shoot your plate from slightly above with some light. This photo does not count as a scan.";
 
 /* Today */
 "today.streak" = "%d days";
 "today.free" = "%d free";
-"today.kcalLeft" = "kcal left";
+"today.kcalLeft" = "kcal still to go";
 "today.meals" = "Eaten today";
 "today.mealsCount" = "%d meals";
 "today.empty.title" = "Nothing logged yet";
@@ -218,5 +213,152 @@
 "badge.gained_1.d" = "Your first kilo gained";
 "badge.goal_reached" = "Goal reached";
 "badge.goal_reached.d" = "Reached your goal weight";
-"result.notFood.free" = "This photo does not count as a scan.";
-"result.notFood.retake" = "Take a new photo";
+
+/* Runde 1 nach Messlatte: Spanne, Fett-Frage, Ergänzen, Auffüllen */
+"result.range.caption" = "Calories, estimated";
+"result.mixed" = "Mixed dish: ingredients are hard to tell apart, so the range is wider.";
+"result.items.hint" = "Tap to leave out";
+"fat.question" = "Was there oil, butter or sauce?";
+"fat.hint" = "Fat barely shows on photos. One tablespoon of oil is about 90 kcal.";
+"fat.hint.likely" = "Looks fried, creamy or sauced. Fat barely shows on photos: one tablespoon of oil is about 90 kcal.";
+"fat.none" = "No";
+"fat.little" = "Some";
+"fat.lot" = "A lot";
+"fat.item" = "Oil, butter or sauce";
+"correct.title" = "Add details";
+"correct.meal" = "What was it?";
+"correct.items" = "Ingredients and amounts";
+"correct.items.ph" = "e.g. pasta 250 g, pesto 2 tbsp";
+"correct.open" = "Something off? Add details and re-estimate";
+"fill.title" = "How to fill the %d kcal";
+"fill.smallAppetite" = "You get full quickly: drinks and snacks go down easier than a big meal.";
+"fill.add" = "Log %@";
+"fill.source" = "fixed GainPlate list, typical portions";
+"fill.shake" = "Weight-gain shake (milk, banana, oats, peanut butter)";
+"fill.milk" = "Glass of whole milk";
+"fill.nuts" = "Handful of nuts";
+"fill.oil" = "1 tbsp olive oil over your food";
+"fill.pbtoast" = "Toast with peanut butter";
+"fill.skyr" = "Skyr with honey";
+"fill.trail" = "Trail mix";
+"fill.cheesebread" = "Cheese sandwich";
+"fill.eggs" = "Two scrambled eggs";
+"fill.banana" = "Banana";
+"meal.again" = "Log again";
+"meal.again.hint" = "Logs the same meal again at the current time, no new photo needed.";
+
+/* Eigene Wortlaute für Kern-Texte (Zustimmung, Datenschutz-Satz an der Kamera) */
+"kern.consent.title" = "Before you snap your first plate";
+"kern.consent.send.title" = "%@ estimates your meal photo";
+"kern.consent.send.detail" = "It is sent encrypted for this estimate only. We do not store it and it is not used for training; the AI service may keep requests briefly. Location and camera data stay out.";
+"kern.consent.local.title" = "Plan, diary and weight stay with you";
+"kern.consent.local.detail" = "Everything lives on this iPhone only, no account.";
+"kern.consent.control.title" = "Change it anytime";
+"kern.consent.control.detail" = "You can withdraw your consent in your profile.";
+"kern.consent.agree" = "Got it, snap my plate";
+"kern.capture.private" = "Meal photo used for the estimate only: not stored by us, not used for training. Diary stays on your iPhone.";
+"export.button" = "Export diary as a table";
+"export.footer" = "All meals and weights as a CSV file, e.g. for Excel or Numbers. Always free.";
+"export.col.type" = "Type";
+"export.col.date" = "Date";
+"export.col.name" = "Name";
+"export.meal" = "Meal";
+"export.weight" = "Weight";
+"plan.source" = "Mifflin-St Jeor formula plus a surplus for your goal";
+
+/* Weekly check */
+"weekly.title" = "Weekly check";
+"weekly.actual" = "Your scale shows about %1$@ kg per week; the plan is %2$@ kg.";
+"weekly.raise" = "Suggestion: %1$@ kcal more per day, new goal %2$@ kcal.";
+"weekly.lower" = "Suggestion: %1$@ kcal less per day, new goal %2$@ kcal.";
+"weekly.keep" = "On track: your goal stays at %1$@ kcal.";
+"weekly.apply" = "Apply";
+"weekly.later" = "Not now";
+"weekly.done" = "Next check in one week.";
+"weekly.need" = "Log your weight at least twice, 10 days apart. Then GainPlate adjusts your goal to your real weight.";
+"weekly.source" = "your weight entries of the last 4 weeks; rule of thumb: 1 kg is about 7,700 kcal";
+
+/* Day switch, meal slots */
+"today.today" = "Today";
+"today.prevDay" = "Previous day";
+"today.nextDay" = "Next day";
+"slot.breakfast" = "Breakfast";
+"slot.lunch" = "Lunch";
+"slot.afternoon" = "Afternoon";
+"slot.dinner" = "Dinner";
+"slot.late" = "Late";
+"frequent.title" = "Eaten often";
+"frequent.add" = "Log %@ again";
+"frequent.footer" = "One tap logs the dish with the current time. Shows what you ate at least twice in 30 days.";
+"today.mealsDay" = "Eaten that day";
+"text.title" = "Describe instead of a photo";
+"text.placeholder" = "e.g. 2 slices of wholegrain bread with cheese and a glass of milk";
+"text.estimate" = "Estimate";
+"text.agreeEstimate" = "Agree and estimate";
+"text.error" = "That didn't work just now. Check your connection and try again.";
+"text.notFood" = "We couldn't find any food or drink in that. Try e.g. \"bowl of pasta with pesto\".";
+"text.check" = "Estimated from your text only, less precise without a photo. Naming amounts helps.";
+"text.footer" = "Only this text is sent for the estimate, no photo. Counts like a photo analysis.";
+"paywall.b.text" = "Unlimited text descriptions instead of photos";
+"paywall.b.range" = "Range, fat question and correction with every estimate";
+"paywall.free" = "Always free, even without a subscription: diary, goals, progress, weekly check, reminders and export.";
+"today.addNoPhoto" = "No photo";
+"week.title" = "Week plan";
+"week.tab.plan" = "Plan";
+"week.tab.shopping" = "Shopping";
+"week.intro" = "Seven days of simple meals that fit your daily goal. Today you can log a meal with one tap.";
+"week.factor" = "Portions today ×%@ so the day fits your goal";
+"week.log" = "Log today";
+"week.source" = "fixed GainPlate list, standard nutrition values (BLS/USDA), portions scaled to your daily goal";
+"week.shopping.intro" = "Everything for the whole week, amounts added up. Ticks stay on this iPhone.";
+"week.shopping.footer" = "Amounts rounded up to 50 g. You may already have oil, spices and drinks.";
+"week.share" = "Share shopping list";
+"week.share.title" = "GainPlate shopping list (this week)";
+"week.slot.snack" = "Snack";
+"week.card.title" = "Week plan and shopping list";
+"week.card.body" = "Seven days of meals for your goal, a shopping list to tick off and share.";
+"dish.oatbowl" = "Porridge with banana and peanut butter";
+"dish.eggtoast" = "Scrambled eggs on bread with cheese";
+"dish.skyrbowl" = "Skyr with oats, berries and nuts";
+"dish.chickenrice" = "Chicken with rice and broccoli";
+"dish.bolognese" = "Pasta bolognese";
+"dish.beanwrap" = "Bean wraps with cheese and rice";
+"dish.salmonpotato" = "Salmon with potatoes and broccoli";
+"dish.chickenpasta" = "Chicken pasta with tomato sauce";
+"dish.potatoeggpan" = "Fried potatoes with egg and cheese";
+"dish.shake" = "Weight-gain shake";
+"dish.yoghurtnuts" = "Yoghurt with nuts and honey";
+"dish.cheesebread" = "Cheese sandwich";
+"ing.oats" = "Rolled oats";
+"ing.milk" = "Whole milk";
+"ing.banana" = "Bananas";
+"ing.peanutbutter" = "Peanut butter";
+"ing.eggs" = "Eggs";
+"ing.bread" = "Bread";
+"ing.cheese" = "Cheese";
+"ing.oil" = "Olive oil";
+"ing.skyr" = "Skyr";
+"ing.berries" = "Berries (frozen is fine)";
+"ing.honey" = "Honey";
+"ing.nuts" = "Nuts";
+"ing.chicken" = "Chicken breast";
+"ing.rice" = "Rice (dry)";
+"ing.broccoli" = "Broccoli";
+"ing.pasta" = "Pasta (dry)";
+"ing.beef" = "Ground beef";
+"ing.tomatosauce" = "Tomato sauce";
+"ing.wraps" = "Wheat wraps";
+"ing.beans" = "Kidney beans (canned, drained)";
+"ing.salmon" = "Salmon";
+"ing.potatoes" = "Potatoes";
+"ing.yoghurt" = "Whole-milk yoghurt";
+"measure.title" = "Body measurements";
+"measure.empty" = "Measure arm, chest, waist and thigh once a month. You will see where the weight goes, even when the scale jumps around.";
+"measure.add" = "Add measurements";
+"measure.since" = "%@ cm since your first measurement";
+"measure.arm" = "Upper arm";
+"measure.chest" = "Chest";
+"measure.waist" = "Waist";
+"measure.thigh" = "Thigh";
+"measure.hint" = "Measure the same spot each time, relaxed, in the morning. Empty fields count as not measured. Stays on this iPhone only.";
+"week.eggs" = "%d pcs";

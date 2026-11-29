@@ -11,11 +11,11 @@
 "q.welcome.sub" = "Take a photo of the menu. Menüwahl shows you the three best dishes for your goal.";
 "q.welcome.b1" = "Your top 3 at the table, with reasons";
 "q.welcome.b2" = "Ordering tips and a sentence for the waiter";
-"q.welcome.b3" = "Everything stays on your iPhone";
+"q.welcome.b3" = "The menu photo only goes to an AI service for the analysis; we don't store it or use it for training (the service may keep requests briefly). Your visits stay on your iPhone";
 "q.goal.title" = "What matters to you when eating out?";
 "q.goal.sub" = "Menüwahl picks for you based on this. You can change it any time in your profile.";
 "q.restrictions.title" = "What should I watch out for?";
-"q.restrictions.sub" = "I won't suggest dishes that don't fit.";
+"q.restrictions.sub" = "I sort by your answers. With allergies, always ask the staff.";
 "q.restrictions.none" = "None of these";
 "q.finish" = "Photograph my first menu";
 
@@ -30,7 +30,7 @@
 "restriction.vegan" = "Vegan";
 "restriction.gluten" = "Gluten-free";
 "restriction.lactose" = "Lactose-free";
-"restriction.nuts" = "No nuts";
+"restriction.nuts" = "No tree nuts";
 "restriction.seafood" = "No fish or seafood";
 "restriction.pork" = "No pork";
 
@@ -67,14 +67,12 @@
 "result.none.retake" = "New photo";
 
 "dish.rank" = "Rank %d";
-"dish.fit.label" = "out of 100 fit";
-"dish.fit.short" = "Fit %d · %@";
-"dish.fit.a11y" = "Fit %d out of 100, %@";
+"dish.fit.label" = "Fit with your goal";
+"dish.fit.a11y" = "Fit: %@";
 "dish.kcal.range" = "approx. %d–%d kcal";
-"dish.kcal.one" = "approx. %d kcal";
 "dish.kcal.unknown" = "Calories unknown";
 "dish.tips" = "How to order it better";
-"dish.watch" = "Ask about: %@";
+"dish.watch" = "Not on the menu, but often in it: %@. Please ask.";
 "dish.choose" = "I'll have this";
 "dish.chosen" = "Chosen";
 "dish.waiter" = "Show at the table";
@@ -96,8 +94,9 @@
 "table.afternoon" = "Hello";
 "table.evening" = "Good evening";
 "table.scan.title" = "What are you ordering today?";
-"table.scan.sub" = "Photograph the menu and see your top 3 in seconds.";
-"table.hunger" = "HOW HUNGRY ARE YOU?";
+"table.scan.sub" = "Tap how hungry you are and the camera opens. Your top 3 in seconds.";
+"table.hunger" = "HOW HUNGRY ARE YOU? TAP TO OPEN THE CAMERA";
+"table.hunger.hint" = "Opens the camera for the menu";
 "table.free" = "%d free menus left";
 "table.open.title" = "Still deciding?";
 "table.open.sub" = "Your top 3 from %@ are waiting.";
@@ -177,3 +176,43 @@
 "profile.goal" = "Goal";
 "profile.section.restrictions" = "What I watch out for";
 "profile.restrictions.footer" = "Applies from the next menu. If you have allergies, always ask the staff anyway.";
+
+/* Runde 1 (Soll-Konzept) */
+"heaviness.light" = "Rather light";
+"heaviness.medium" = "Medium";
+"heaviness.heavy" = "Rather heavy";
+"certainty.high" = "Easy to judge";
+"certainty.medium" = "Roughly judged";
+"certainty.low" = "Hard to judge";
+"result.read" = "%d dishes read, see all";
+"result.read.wrong" = "Not right? Take a new photo of the menu";
+"result.dislike" = "No %@";
+"dish.kcal.hint" = "Tap to see the rough calorie range.";
+"waiter.allergy.title" = "Please ask";
+"waiter.allergy.fallback" = "I have an allergy: %@. Does this dish contain it?";
+"record.fit.good" = "%d of %d good choices";
+"profile.section.dislikes" = "I don't like";
+"profile.dislikes.placeholder" = "e.g. coriander, mushrooms, olives";
+"profile.dislikes.footer" = "Separate with commas. Dishes whose main ingredient is listed here move down.";
+"restriction.peanuts" = "No peanuts";
+"restriction.egg" = "No egg";
+"restriction.soy" = "No soy";
+"restriction.sesame" = "No sesame";
+"restriction.celery" = "No celery";
+"restriction.mustard" = "No mustard";
+"restriction.lupin" = "No lupin";
+"restriction.sulphites" = "No sulphites";
+"avoid.restriction" = "Doesn't fit your restrictions";
+
+/* Alle Gerichte nach Passung */
+"allDishes.top" = "Your top 3";
+"allDishes.good" = "Good fit";
+"allDishes.ok" = "Fine";
+"allDishes.poor" = "Less of a fit";
+"allDishes.clash" = "Doesn't match your settings";
+
+/* Hat es geschmeckt? */
+"taste.question" = "Did you enjoy “%@”?";
+"taste.liked" = "Yes, again";
+"taste.disliked" = "Not really";
+"taste.footer" = "Menüwahl remembers this on your iPhone and suggests something similar next time, or not.";

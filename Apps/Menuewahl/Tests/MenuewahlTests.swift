@@ -51,7 +51,8 @@ final class MenuewahlTests: XCTestCase {
         XCTAssertEqual(profile.goal, .muscle)
         let context = profile.context(hunger: .big)
         XCTAssertEqual(context["goal"], "muscle")
-        XCTAssertEqual(context["restrictions"], "vegan, nut allergy")
+        XCTAssertEqual(context["restrictions"], "vegan, tree nut allergy")
+        XCTAssertEqual(context["allergies"], "tree nut allergy")
         XCTAssertNotNil(context["hunger"])
         XCTAssertNil(DinerProfile(answers: OnboardingAnswers(values: ["restrictions": "none"])).context(hunger: .normal)["restrictions"])
     }
@@ -62,6 +63,72 @@ final class MenuewahlTests: XCTestCase {
         XCTAssertEqual(DinerProfile(answers: answers), DinerProfile(goal: .lighter, restrictions: [.gluten, .seafood]))
         DinerProfile(goal: .balanced, restrictions: []).apply(to: &answers)
         XCTAssertEqual(answers["restrictions"], "none")
+    }
+
+    func testDislikesAndAllergies() {
+        XCTAssertEqual(DinerProfile.parseDislikes(" Koriander, pilze;Pilze\n ,  "), ["Koriander", "pilze"])
+        let profile = DinerProfile(goal: .balanced, restrictions: [.vegetarian, .sesame], dislikes: ["Oliven"])
+        XCTAssertEqual(profile.allergies, [.sesame])
+        let context = profile.context(hunger: .normal)
+        XCTAssertEqual(context["dislikes"], "Oliven")
+        XCTAssertEqual(context["allergies"], "sesame allergy")
+        XCTAssertNil(DinerProfile(goal: .balanced, restrictions: [.vegan, .pork]).context(hunger: .normal)["allergies"])
+        var answers = OnboardingAnswers()
+        profile.apply(to: &answers)
+        XCTAssertEqual(DinerProfile(answers: answers), profile)
+    }
+
+    func testKcalIsAlwaysARangeAndHeaviness() throws {
+        var dish = try demo().top[0]
+        dish.kcalLow = 600
+        dish.kcalHigh = 600
+        XCTAssertEqual(MenuInsights.kcalText(dish), T("dish.kcal.range", 510, 690))
+        dish.kcalLow = 0
+        XCTAssertEqual(MenuInsights.kcalText(dish), T("dish.kcal.range", 510, 690))
+        XCTAssertEqual(dish.heaviness, .medium)
+        dish.kcalLow = 300; dish.kcalHigh = 450
+        XCTAssertEqual(dish.heaviness, .light)
+        dish.kcalLow = 900; dish.kcalHigh = 1200
+        XCTAssertEqual(dish.heaviness, .heavy)
+        dish.kcalHigh = 0
+        XCTAssertNil(dish.heaviness)
+    }
+
+    func testOlderSavedAnalysisStillDecodes() throws {
+        let json = #"{"is_menu":true,"restaurant":{"name":"A","cuisine":"","menu_language":"de"},"currency":"EUR","top":[{"rank":1,"dish":"Suppe"}],"avoid":[],"allergen_note":"","tip":""}"#
+        let analysis = try JSONDecoder().decode(MenuAnalysis.self, from: Data(json.utf8))
+        XCTAssertEqual(analysis.top[0].certainty, "medium")
+        XCTAssertEqual(analysis.cleaned.dishesRead, ["Suppe"])
+    }
+
+    func testDishesReadIncludesTopAndDropsDuplicates() throws {
+        var analysis = try demo()
+        analysis.dishesRead = ["Minestrone di verdure", "minestrone di verdure", " "]
+        let read = analysis.cleaned.dishesRead
+        XCTAssertEqual(read.filter { $0.lowercased() == "minestrone di verdure" }.count, 1)
+        XCTAssertTrue(read.contains("Branzino alla griglia"))
+    }
+
+    /// Sperrfehler aus dem Freigabesatz: Wurst trotz "vegetarisch" unter den Top 3. Das Gerät sortiert selbst aus.
+    func testRestrictionsRemoveClashingDishesOnDevice() throws {
+        var analysis = try demo()
+        analysis.top[0].contains = ["gluten"]
+        analysis.top[1].contains = ["meat", "pork"]
+        analysis.top[2].contains = ["dairy"]
+        let sausage = analysis.top[1].dish
+        let filtered = analysis.respecting(DinerProfile(goal: .balanced, restrictions: [.vegetarian]))
+        XCTAssertEqual(filtered.top.count, 2)
+        XCTAssertEqual(filtered.top.map(\.rank), [1, 2])
+        XCTAssertFalse(filtered.top.contains { $0.dish == sausage })
+        XCTAssertEqual(filtered.avoid.first?.dish, sausage)
+        XCTAssertEqual(filtered.avoid.first?.reason, T("avoid.restriction"))
+        XCTAssertEqual(analysis.respecting(DinerProfile(goal: .balanced, restrictions: [])).top.count, 3)
+    }
+
+    func testNotAMenuDocumentIsNotUsable() throws {
+        var analysis = try demo()
+        analysis.documentType = "not_menu"
+        XCTAssertFalse(analysis.isUsable)
     }
 
     func testPlaceKeyIgnoresCaseAccentsAndPunctuation() {
@@ -115,5 +182,42 @@ final class MenuewahlTests: XCTestCase {
         XCTAssertEqual(MenuInsights.fitWord(70), T("fit.good"))
         XCTAssertEqual(MenuInsights.fitWord(55), T("fit.ok"))
         XCTAssertEqual(MenuInsights.fitWord(10), T("fit.low"))
+    }
+
+    func testAllDishesGroupedByFitTopFirstClashLast() throws {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "DemoMenu", withExtension: "json"))
+        let analysis = try JSONDecoder().decode(MenuAnalysis.self, from: Data(contentsOf: url)).cleaned
+        let groups = analysis.groupedDishes()
+        XCTAssertEqual(groups.first?.group, .top)
+        XCTAssertEqual(groups.first?.names.count, 3)
+        XCTAssertEqual(groups.last?.group, .clash, "Lieber-nicht-Gerichte stehen unten")
+        XCTAssertTrue(groups.last?.names.contains("Lasagne al forno") ?? false)
+        XCTAssertEqual(groups.flatMap(\.names).count, analysis.dishFits.count)
+    }
+
+    func testOlderAnalysesWithoutFitsShowFlatList() throws {
+        let json = #"{"is_menu": true, "restaurant": {"name": "", "cuisine": "", "menu_language": "de"}, "dishes_read": ["Suppe"]}"#
+        let analysis = try JSONDecoder().decode(MenuAnalysis.self, from: Data(json.utf8))
+        XCTAssertTrue(analysis.groupedDishes().isEmpty)
+        XCTAssertEqual(analysis.dishesRead, ["Suppe"])
+    }
+
+    @MainActor
+    func testTasteMemoryRemembersLikedAndNotLiked() throws {
+        let container = try ModelContainer(for: Visit.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let analysis = try demo()
+        var visits: [Visit] = []
+        for (index, taste) in ["liked", "disliked", "", "liked"].enumerated() {
+            let visit = Visit(analysis: analysis, goal: .balanced, photo: nil)
+            container.mainContext.insert(visit)
+            visit.choose(analysis.top[index % analysis.top.count])
+            visit.tasteRaw = taste
+            visit.date = Date(timeIntervalSince1970: Double(index) * 1000)
+            visits.append(visit)
+        }
+        let context = TasteMemory.context(visits: visits)
+        XCTAssertEqual(context["liked_before"], analysis.top[0].dish, "doppelte Gerichte nur einmal")
+        XCTAssertEqual(context["not_liked_before"], analysis.top[1].dish)
+        XCTAssertTrue(TasteMemory.context(visits: []).isEmpty)
     }
 }

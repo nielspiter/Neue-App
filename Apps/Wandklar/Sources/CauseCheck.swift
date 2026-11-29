@@ -18,6 +18,31 @@ enum CauseCheck {
     struct Ranked: Equatable {
         let cause: Cause
         let percent: Int
+
+        /// Grobe Stufe statt scheinbar genauer Prozent (Messlatte A7, Soll F5).
+        var level: Likelihood { Likelihood(percent: percent) }
+    }
+
+    enum Likelihood: String {
+        case likely, possible, unlikely
+
+        init(percent: Int) {
+            switch percent {
+            case 45...: self = .likely
+            case 20..<45: self = .possible
+            default: self = .unlikely
+            }
+        }
+
+        var title: String { T("likely.\(rawValue)") }
+        /// Balkenlänge: drei feste Stufen.
+        var fraction: Double {
+            switch self {
+            case .likely: return 1
+            case .possible: return 0.6
+            case .unlikely: return 0.25
+            }
+        }
     }
 
     static let questions: [Question] = [

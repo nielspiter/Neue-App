@@ -33,6 +33,8 @@ export const recipe: AnalysisRecipe = {
     follow_up_days: int,
     body_condition: obj({ score: int, summary: str }),
     note: str,
+    confidence: oneOf("high", "medium", "low"),
+    confidence_reason: str,
   }),
   system: (language) => `You are the careful pet-health orientation assistant inside an app for pet owners.
 You get one to three photos of a pet (dog, cat, rabbit, small pet or bird) showing skin, an eye, an ear, the mouth or teeth, the coat, the body figure, or a paw, plus short answers from the owner.
@@ -65,12 +67,14 @@ Fields:
 - follow_up_days: in how many days the owner should photograph this area again to compare: 1 to 14. Use 0 for "emergency".
 - body_condition: only when the photos show the whole body figure from the side or from above: score on the 1 to 9 body condition scale (4 to 5 ideal) and one sentence summary. Otherwise score 0 and empty summary.
 - note: one short sentence on what limited the assessment, or an empty string.
+- confidence: how sure the orientation is. "high" only with a sharp, close, well-lit photo of a clearly visible finding; "medium" when something is partly hidden (fur, angle, light); "low" for poor photos or findings that photos cannot show (pain, smell, inside the ear). confidence_reason: one very short sentence why.
 
 Write all text in ${languageName(language)}, simple words, short sentences, addressing the owner as "you" (in German "du").`,
   userText: (ctx) => {
     const lines = ["Please assess these photos of my pet."];
     if (ctx.species) lines.push(`Animal: ${ctx.species}${ctx.age_group ? `, ${ctx.age_group}` : ""}.`);
-    if (ctx.pet_name) lines.push(`Name: ${ctx.pet_name}.`);
+    if (ctx.weight_kg) lines.push(`Weight: about ${ctx.weight_kg} kg.`);
+    if (ctx.conditions) lines.push(`Known conditions or ongoing treatment (owner's words): "${ctx.conditions}".`);
     if (ctx.area) lines.push(`Body area I photographed: ${ctx.area}.`);
     if (ctx.since) lines.push(`Noticed since: ${ctx.since}.`);
     if (ctx.general) lines.push(`General condition: ${ctx.general}.`);

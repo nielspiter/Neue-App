@@ -19,7 +19,7 @@ enum AppRecipe {
         backdrop: .plain,
         headingWeight: .heavy,
         layout: LayoutVariants(
-            shell: .classic,
+            shell: .dock,
             onboardingProgress: .bar,
             onboardingOptions: .tiles,
             onboardingCentered: false,

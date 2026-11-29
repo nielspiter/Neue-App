@@ -19,6 +19,9 @@ struct KetoResultView: View {
     var isDescribed = false
     let onDone: () -> Void
     let onRetake: () -> Void
+    /// Dasselbe Foto mit Angaben des Nutzers neu auswerten (`nil` = nicht mehr möglich).
+    var onCorrect: (([String: String]) -> Void)? = nil
+    @State private var showCorrection = false
 
     @State private var portion: Double = 1
     @State private var applied: Set<Int> = []
@@ -71,6 +74,19 @@ struct KetoResultView: View {
         }
         .screenBackground()
         .onAppear { name = analysis.mealName }
+        .sheet(isPresented: $showCorrection) {
+            CorrectionSheet(
+                title: T("correct.title"),
+                fields: [
+                    CorrectionField(label: T("correct.what"), placeholder: analysis.mealName),
+                    CorrectionField(label: T("correct.amount"), placeholder: T("correct.amount.placeholder")),
+                    CorrectionField(label: T("correct.sauce"), placeholder: T("correct.sauce.placeholder"))
+                ]
+            ) { changes in
+                showCorrection = false
+                if !changes.isEmpty { onCorrect?(changes) }
+            }
+        }
     }
 
     private var notFood: some View {
@@ -448,7 +464,15 @@ struct KetoResultView: View {
             .buttonStyle(.primary)
             .disabled(saved)
             if !saved {
-                Button(T("result.retake"), action: onRetake).buttonStyle(.secondary)
+                HStack(spacing: 10) {
+                    if onCorrect != nil {
+                        Button { showCorrection = true } label: {
+                            Label(T("result.correct"), systemImage: "pencil")
+                        }
+                        .buttonStyle(.secondary)
+                    }
+                    Button(T("result.retake"), action: onRetake).buttonStyle(.secondary)
+                }
             }
         }
         .padding(.horizontal, 20)

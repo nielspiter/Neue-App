@@ -8,73 +8,84 @@
  "antwort": {
   "is_fashion_item": false,
   "item": {
-   "title": "",
-   "brand": "",
-   "category": "",
+   "title": "Hamilton Beach Mini-Backofen",
+   "brand": "Hamilton Beach",
+   "category": "Küchengerät",
    "size": "",
-   "color": "",
+   "color": "Weiß",
    "material": "",
    "audience": "unknown"
   },
-  "brand_confidence": "low",
+  "brand_confidence": "medium",
+  "brand_clues": [
+   "sichtbarer Schriftzug Hamilton Beach",
+   "typisches kleines Küchengerät/Toasterofen-Design"
+  ],
+  "material_basis": "unknown",
+  "tags_attached": false,
+  "luxury_suspected": false,
+  "new_price": 0,
+  "notable": "",
+  "asking_price_seen": 0,
+  "price_reason": "Hamilton Beach Mini-Backöfen sind gebraucht nur begrenzt gefragt; der sichtbare Rost und die starke Verschmutzung drücken den Preis deutlich.",
   "condition": {
    "grade": "fair",
    "flaws": [
-    "sichtbare Verschmutzungen",
-    "Rost/Verfärbungen an der Klappe",
-    "deutliche Gebrauchsspuren"
+    "deutliche Roststellen an der Tür/Unterkante",
+    "starke Verschmutzung innen und außen",
+    "Vergilbung/Abnutzung am Gehäuse"
    ],
-   "summary": "Der Toaster/kleine Ofen wirkt gebraucht und ungepflegt; der Zustand ist nur fair. Eine genaue Funktionsprüfung ist auf dem Foto nicht erkennbar."
+   "summary": "Gebrauchter Zustand mit sichtbaren Rost- und Schmutzspuren; Funktion ist auf dem Foto nicht prüfbar."
   },
   "price": {
    "low": 5,
-   "typical": 15,
-   "high": 25,
+   "typical": 10,
+   "high": 15,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 0,
-    "typical": 0,
-    "high": 0,
-    "sell_days": 999,
-    "note": "Nicht passend für Haushaltsgerät dieser Art."
+    "low": 5,
+    "typical": 10,
+    "high": 15,
+    "sell_days": 60,
+    "note": "Für Elektronik/Küchengeräte eher weniger passend, Nachfrage ist dort begrenzt."
    },
    {
     "marketplace": "kleinanzeigen",
     "low": 5,
-    "typical": 15,
-    "high": 25,
-    "sell_days": 14,
-    "note": "Für lokale Abholung geeignet, aber wegen Zustand eher günstig."
+    "typical": 10,
+    "high": 15,
+    "sell_days": 21,
+    "note": "Lokale Abholung passt gut bei sperrigen kleinen Haushaltsgeräten."
    },
    {
     "marketplace": "ebay",
-    "low": 8,
-    "typical": 18,
-    "high": 30,
-    "sell_days": 21,
-    "note": "Kann bundesweit Interessenten finden, aber nur bei funktionierendem Gerät sinnvoll."
+    "low": 5,
+    "typical": 15,
+    "high": 20,
+    "sell_days": 45,
+    "note": "Online erreichbar, aber Zustand und Versandkosten bremsen den Verkauf."
    }
   ],
   "best_market": "kleinanzeigen",
   "listing": {
-   "title": "Hamilton Beach Mini-Ofen / Toaster",
-   "description": "Kleiner Ofen/Toaster von Hamilton Beach. Sichtbar gebraucht mit Verschmutzungen und Rost/Verfärbungen an der Klappe. Funktionszustand wurde nicht geprüft bzw. ist auf dem Foto nicht erkennbar. Privatverkauf.",
+   "title": "Hamilton Beach Mini-Backofen",
+   "description": "Kleiner Mini-Backofen von Hamilton Beach in gebrauchten Zustand.\nSichtbare Roststellen an der Tür/Unterkante sowie deutliche Verschmutzungen innen und außen.\nFunktion wurde nicht getestet.\nPrivatverkauf.",
    "hashtags": [
-    "Mini-Ofen",
-    "Toaster",
-    "HamiltonBeach",
-    "Kleinanzeige"
+    "mini-backofen",
+    "toasterofen",
+    "küchengerät",
+    "hamiltonbeach"
    ]
   },
   "tips": [
-   "Vor dem Fotografieren gründlich reinigen, das erhöht den Verkaufspreis deutlich.",
-   "Ein Foto vom Typenschild und ein Funktionsvideo ergänzen.",
-   "Nur als Abholung anbieten, wenn das Gerät schwer ist oder der Zustand unsicher wirkt."
+   "Vor dem Verkauf gründlich reinigen, das hebt den Preis etwas.",
+   "Funktionsprüfung mit kurzem Testlauf erwähnen, falls er einwandfrei heizt.",
+   "Für Abholung auf Kleinanzeigen einstellen, da Versand unpraktisch ist."
   ],
-  "search_query": "Hamilton Beach Toaster Ofen",
-  "note": "Die Marke ist nur teilweise erkennbar und die Funktion ist nicht überprüfbar."
+  "search_query": "Hamilton Beach Mini-Backofen",
+  "note": "Funktion und Modellbezeichnung sind nur teilweise erkennbar, daher vorsichtig geschätzt."
  }
 }

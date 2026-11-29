@@ -21,11 +21,13 @@ enum Recipe {
             shell: .dock,
             onboardingProgress: .bar,
             onboardingOptions: .rows,
-            entry: .planThenPaywall,
+            entry: .planThenMain,
             paywall: .timeline,
             discovery: .beam,
             captureFrame: .corners,
-            roadmap: .timeline
+            roadmap: .timeline,
+            consent: .cards,
+            privacyLine: .belowShutter
         )
     )
 
@@ -37,8 +39,7 @@ enum Recipe {
         subscriptions: SubscriptionConfig(
             yearlyID: "gainplate.premium.yearly",
             monthlyID: "gainplate.premium.monthly",
-            weeklyID: "gainplate.premium.weekly",
-            trialDays: 3
+            trialDays: 7
         ),
         legal: LegalLinks(
             privacy: URL(string: "https://nielspiter.github.io/Neue-App/gainplate/privacy.html")!,
@@ -47,25 +48,38 @@ enum Recipe {
         ),
         minimumAge: 18,
         showsEatingDisorderHelp: true,
-        showsMedicalDisclaimer: true
+        showsMedicalDisclaimer: true,
+        texts: [
+            "consent.title": T("kern.consent.title"),
+            "consent.send.title": T("kern.consent.send.title"),
+            "consent.send.detail": T("kern.consent.send.detail"),
+            "consent.local.title": T("kern.consent.local.title"),
+            "consent.local.detail": T("kern.consent.local.detail"),
+            "consent.control.title": T("kern.consent.control.title"),
+            "consent.control.detail": T("kern.consent.control.detail"),
+            "consent.agree": T("kern.consent.agree"),
+            "capture.private": T("kern.capture.private")
+        ]
     )
 
     static func paywall(plan: GainPlan?) -> PaywallContent {
         let headline: String
         if let plan {
-            headline = T("paywall.headline.plan", plan.targetWeight.oneDecimal, plan.goalDate.formatted(.dateTime.day().month(.wide)))
+            headline = T("paywall.headline.plan", plan.targetWeight.whole)
         } else {
             headline = T("paywall.headline")
         }
         return PaywallContent(
             headline: headline,
             subheadline: T("paywall.sub"),
+            // Nur, was das Abo wirklich freischaltet (Gegenprüfung 29.11.): unbegrenzte Schätzungen. Freies steht im Hinweis.
             benefits: [
                 PaywallBenefit(systemImage: "camera.viewfinder", text: T("paywall.b.scans")),
-                PaywallBenefit(systemImage: "bolt.heart.fill", text: T("paywall.b.protein")),
-                PaywallBenefit(systemImage: "chart.line.uptrend.xyaxis", text: T("paywall.b.progress")),
+                PaywallBenefit(systemImage: "text.bubble", text: T("paywall.b.text")),
+                PaywallBenefit(systemImage: "slider.horizontal.3", text: T("paywall.b.range")),
                 PaywallBenefit(systemImage: "lightbulb.fill", text: T("paywall.b.tips"))
-            ]
+            ],
+            freeNote: T("paywall.free")
         )
     }
 

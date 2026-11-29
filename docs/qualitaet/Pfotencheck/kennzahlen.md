@@ -1,6 +1,6 @@
 # Kennzahlen Pfotencheck
 
-Stand: 2026-11-28 22:35 UTC. 10 von 18 gemessen, 4 unter der Schwelle.
+Stand: 2026-11-29 04:16 UTC. 10 von 18 gemessen, 4 unter der Schwelle.
 Quellen: Rundgang-Roboter (`qualitaet.yml`), KI-Testfotos (`ki-testfotos.yml`), Bildvergleich der Rundgang-Fotos.
 
 | Kennzahl | Wert | Schwelle | Stand | Hinweis |
@@ -22,4 +22,4 @@ Quellen: Rundgang-Roboter (`qualitaet.yml`), KI-Testfotos (`ki-testfotos.yml`), 
 | Knöpfe ohne Vorlese-Beschriftung | noch nicht gemessen | 0 | offen |  |
 | App-Größe | noch nicht gemessen | < 30 MB | offen | Simulator-Debug-Bau, Trendwert |
 | Bild-Ähnlichkeit zur ähnlichsten Schwester-App | 81 % (mit Handfest) | < 90 % (vorläufig) | erfüllt | Grenzwert nach erster Messung festlegen |
-| Gleiche Sätze wie die ähnlichste Schwester-App | 0 % | < 15 % (vorläufig) | erfüllt |  |
+| Gleiche Sätze wie die ähnlichste Schwester-App | 1 % (mit Rasenrat) | < 15 % (vorläufig) | erfüllt |  |

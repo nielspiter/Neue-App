@@ -2,7 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Ergebnis-Karte nach dem Foto: Bild oben, große Zahl, Details, nächster Schritt.
+/// Ergebnis-Karte nach dem Foto: Bild oben, ehrliche Spanne, Frage nach verstecktem Fett,
+/// änderbare Posten, Ergänzen und neu auswerten, Tipp für mehr.
 struct MealResultView: View {
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
@@ -10,76 +11,103 @@ struct MealResultView: View {
     @Environment(BadgeStore.self) private var badges
     @Query(sort: \Meal.date, order: .reverse) private var meals: [Meal]
 
-    let image: UIImage
-    let analysis: MealAnalysis
-    let isDemo: Bool
-    let onDone: () -> Void
-    let onRetake: () -> Void
+    let scan: ScanResult<MealAnalysis>
+
+    private var image: UIImage { scan.image }
+    private var analysis: MealAnalysis { scan.output }
 
     @State private var portion: Double = 1
     @State private var name: String = ""
+    @State private var fat: HiddenFat?
+    @State private var excluded: Set<Int> = []
     @State private var saved = false
     @State private var celebrate = false
+    @State private var showCorrection = false
     @State private var shareImage: Image?
 
+    private var confidence: Confidence { Confidence(analysis.confidence) }
+
+    /// Posten, die der Nutzer nicht abgewählt hat.
+    private var includedItems: [MealItem] {
+        analysis.items.enumerated().filter { !excluded.contains($0.offset) }.map(\.element)
+    }
+
+    /// Summe der gewählten Posten mal Portion, plus Öl/Butter laut Antwort.
     private var scaled: Nutrients {
-        Nutrients(
-            kcal: analysis.total.kcal * portion,
-            protein: analysis.total.protein * portion,
-            carbs: analysis.total.carbs * portion,
-            fat: analysis.total.fat * portion
+        let base: Nutrients
+        if analysis.items.isEmpty {
+            base = analysis.total
+        } else {
+            base = includedItems.reduce(into: Nutrients.zero) { sum, item in
+                sum.kcal += item.kcal; sum.protein += item.protein; sum.carbs += item.carbs; sum.fat += item.fat
+            }
+        }
+        let extra = fat ?? HiddenFat.none
+        return Nutrients(
+            kcal: base.kcal * portion + extra.extraKcal,
+            protein: base.protein * portion,
+            carbs: base.carbs * portion,
+            fat: base.fat * portion + extra.extraFat
         )
+    }
+
+    private var range: (low: Double, high: Double) {
+        MealEstimate.range(kcal: scaled.kcal, confidence: confidence, mixedDish: analysis.mixedDish)
     }
 
     var body: some View {
         ZStack {
-            if analysis.isFood {
-                content
-            } else {
-                notFood
-            }
+            content
             if celebrate { ConfettiView() }
         }
         .screenBackground()
-        .onAppear { name = analysis.mealName }
-    }
-
-    private var notFood: some View {
-        VStack(spacing: 18) {
-            Spacer()
-            Image(uiImage: image).resizable().scaledToFill()
-                .frame(width: 160, height: 160)
-                .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
-            Text(T("result.notFood.title")).font(theme.font(.title2, weight: .bold))
-            Text(T("result.notFood.body")).foregroundStyle(.secondary).multilineTextAlignment(.center)
-            Text(T("result.notFood.free")).font(theme.font(.footnote)).foregroundStyle(.secondary)
-            Spacer()
-            Button(T("result.notFood.retake"), action: onRetake).buttonStyle(.primary)
-            Button(T("common.close"), action: onDone).buttonStyle(.secondary)
+        .onAppear {
+            name = analysis.mealName
+            if analysis.hiddenFat == "unlikely" { fat = HiddenFat.none }
         }
-        .padding(28)
+        .onChange(of: analysis) { _, new in
+            // Nach „Ergänzen und neu auswerten“: neue Posten, Auswahl zurücksetzen.
+            name = new.mealName
+            excluded = []
+        }
+        .sheet(isPresented: $showCorrection) {
+            CorrectionSheet(
+                title: T("correct.title"),
+                fields: [
+                    CorrectionField(label: T("correct.meal"), value: analysis.mealName),
+                    CorrectionField(label: T("correct.items"), placeholder: T("correct.items.ph"),
+                                    value: analysis.items.map { "\($0.name) \($0.grams.whole) g" }.joined(separator: ", "))
+                ]
+            ) { changes in
+                scan.reanalyze(changes)
+            }
+        }
     }
 
     private var content: some View {
         ScrollView {
             VStack(spacing: 18) {
                 photoHeader
-                VStack(spacing: 6) {
+                VStack(spacing: 10) {
                     TextField(T("result.name"), text: $name)
                         .font(theme.font(.title3, weight: .bold))
                         .multilineTextAlignment(.center)
-                    HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        CountUp(scaled.kcal, font: .system(size: 64, weight: .heavy, design: theme.fontDesign))
-                            .foregroundStyle(theme.gradient)
-                        Text("kcal").font(theme.font(.title3, weight: .semibold)).foregroundStyle(.secondary)
-                    }
-                    confidence
+                    EstimateRange(
+                        low: range.low, high: range.high, typical: MealEstimate.rounded(scaled.kcal),
+                        caption: T("result.range.caption"), style: .bar, format: { "\($0.whole) kcal" }
+                    )
+                    ConfidenceBadge(confidence, reason: confidenceReason)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    SourceNote(.estimated)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
+                fatCard
                 macroChips
                 portionCard
                 if !analysis.gainTip.isEmpty { tipCard }
                 itemsCard
-                if isDemo { DemoPill() }
+                // Bildschirmfotos (`-shotScan`) zeigen die App wie im echten Gebrauch; sonst ehrlich als Beispiel markiert.
+                if scan.isDemo && !UserDefaults.standard.bool(forKey: "shotScan") { DemoPill() }
                 MedicalDisclaimer()
             }
             .padding(.horizontal, 20)
@@ -88,15 +116,23 @@ struct MealResultView: View {
         .safeAreaInset(edge: .bottom) { actions }
     }
 
+    private var confidenceReason: String? {
+        var parts: [String] = []
+        if !analysis.confidenceReason.isEmpty { parts.append(analysis.confidenceReason) }
+        if analysis.mixedDish { parts.append(T("result.mixed")) }
+        if !analysis.note.isEmpty, analysis.note != analysis.confidenceReason { parts.append(analysis.note) }
+        return parts.isEmpty ? nil : parts.joined(separator: " ")
+    }
+
     private var photoHeader: some View {
         Image(uiImage: image)
             .resizable()
             .scaledToFill()
-            .frame(height: 240)
+            .frame(height: 220)
             .frame(maxWidth: .infinity)
             .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius + 6, style: .continuous))
             .overlay(alignment: .topLeading) {
-                Button(action: onDone) {
+                Button(action: scan.close) {
                     Image(systemName: "xmark")
                         .font(.body.weight(.bold))
                         .foregroundStyle(.white)
@@ -109,18 +145,40 @@ struct MealResultView: View {
             .padding(.top, 8)
     }
 
-    private var confidence: some View {
-        let (text, icon, tint): (String, String, Color) = {
-            switch analysis.confidence {
-            case "high": return (T("result.conf.high"), "checkmark.shield.fill", .green)
-            case "low": return (T("result.conf.low"), "questionmark.circle.fill", .orange)
-            default: return (T("result.conf.medium"), "shield.lefthalf.filled", .blue)
-            }
-        }()
-        return VStack(spacing: 6) {
-            InfoPill(text, systemImage: icon, tint: tint)
-            if !analysis.note.isEmpty {
-                Text(analysis.note).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
+    /// „War Öl, Butter oder Soße dabei?“ – das größte Loch jeder Foto-Schätzung (Messlatte B1.1).
+    private var fatCard: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 8) {
+                    Image(systemName: "drop.fill").foregroundStyle(theme.accent)
+                    Text(T("fat.question")).font(theme.font(.subheadline, weight: .semibold))
+                }
+                Text(analysis.hiddenFat == "likely" ? T("fat.hint.likely") : T("fat.hint"))
+                    .font(.caption).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: 8) {
+                    ForEach(HiddenFat.allCases) { option in
+                        Button {
+                            Haptics.tick()
+                            withAnimation(.snappy) { fat = option }
+                        } label: {
+                            VStack(spacing: 2) {
+                                Text(option.title).font(theme.font(.subheadline, weight: .semibold))
+                                Text(option == .none ? "±0" : "+\(option.extraKcal.whole)")
+                                    .font(.caption2.monospacedDigit())
+                                    .opacity(0.8)
+                            }
+                            .frame(maxWidth: .infinity, minHeight: 48)
+                            .foregroundStyle(fat == option ? theme.onAccent : Color.primary)
+                            .background(
+                                fat == option ? AnyShapeStyle(theme.gradient) : AnyShapeStyle(Color.secondary.opacity(0.12)),
+                                in: Capsule()
+                            )
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(fat == option ? .isSelected : [])
+                    }
+                }
             }
         }
     }
@@ -145,6 +203,7 @@ struct MealResultView: View {
                 }
                 Slider(value: $portion, in: 0.25...2.5, step: 0.25, onEditingChanged: { _ in Haptics.tick() })
                     .tint(theme.accent)
+                    .accessibilityLabel(T("result.portion"))
                 Text(T("result.portion.hint")).font(.caption).foregroundStyle(.secondary)
             }
         }
@@ -160,25 +219,55 @@ struct MealResultView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(T("result.tip")).font(.caption.weight(.semibold)).foregroundStyle(theme.accent)
                     Text(analysis.gainTip).font(theme.font(.subheadline))
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
         }
     }
 
+    /// Erkannte Posten: abwählen, was nicht gegessen wurde; Rest ergänzen und neu auswerten lassen.
     private var itemsCard: some View {
         Card {
             VStack(alignment: .leading, spacing: 10) {
-                Text(T("result.items")).font(theme.font(.subheadline, weight: .semibold))
-                ForEach(analysis.items) { item in
-                    HStack {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(item.name).font(.subheadline)
-                            Text("\((item.grams * portion).whole) g").font(.caption).foregroundStyle(.secondary)
+                HStack {
+                    Text(T("result.items")).font(theme.font(.subheadline, weight: .semibold))
+                    Spacer()
+                    Text(T("result.items.hint")).font(.caption).foregroundStyle(.secondary)
+                }
+                ForEach(Array(analysis.items.enumerated()), id: \.offset) { index, item in
+                    let on = !excluded.contains(index)
+                    Button {
+                        Haptics.tick()
+                        if on { excluded.insert(index) } else { excluded.remove(index) }
+                    } label: {
+                        HStack(alignment: .top, spacing: 10) {
+                            Image(systemName: on ? "checkmark.circle.fill" : "circle")
+                                .foregroundStyle(on ? theme.accent : .secondary)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(item.name).font(.subheadline)
+                                    .strikethrough(!on)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                Text("\((item.grams * portion).whole) g").font(.caption).foregroundStyle(.secondary)
+                            }
+                            Spacer()
+                            Text("\((item.kcal * portion).whole) kcal")
+                                .font(.subheadline.monospacedDigit())
+                                .foregroundStyle(on ? .primary : .secondary)
                         }
-                        Spacer()
-                        Text("\((item.kcal * portion).whole) kcal").font(.subheadline.monospacedDigit())
+                        .contentShape(Rectangle())
                     }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(on ? .isSelected : [])
                     Divider()
+                }
+                if scan.canReanalyze {
+                    Button {
+                        showCorrection = true
+                    } label: {
+                        Label(T("correct.open"), systemImage: "pencil.and.list.clipboard")
+                    }
+                    .font(theme.font(.subheadline, weight: .semibold))
+                    .foregroundStyle(theme.accent)
                 }
             }
         }
@@ -202,18 +291,19 @@ struct MealResultView: View {
                     .buttonStyle(.secondary)
                 }
                 if saved {
-                    Button(T("result.done"), action: onDone).buttonStyle(.secondary)
+                    Button(T("result.done"), action: scan.close).buttonStyle(.secondary)
                 }
             }
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 10)
         .background(.bar)
-        .task(id: portion) { renderShare() }
+        .task(id: "\(portion)-\(fat?.rawValue ?? "")-\(excluded.count)") { renderShare() }
     }
 
     private func renderShare() {
-        let card = ShareCardView(image: image, title: name.isEmpty ? analysis.mealName : name, kcal: scaled.kcal, protein: scaled.protein, theme: theme)
+        let card = ShareCardView(image: image, title: name.isEmpty ? analysis.mealName : name,
+                                 kcal: MealEstimate.rounded(scaled.kcal), protein: scaled.protein, theme: theme)
         if let uiImage = ShareImage.render(card) {
             shareImage = Image(uiImage: uiImage)
         }
@@ -221,28 +311,35 @@ struct MealResultView: View {
 
     private func save() {
         let before = meals.on(.now).totals
+        let total = scaled
+        let kcal = MealEstimate.rounded(total.kcal)
+        var items = includedItems.map { item in
+            MealItem(name: item.name, grams: item.grams * portion, kcal: item.kcal * portion,
+                     protein: item.protein * portion, carbs: item.carbs * portion, fat: item.fat * portion)
+        }
+        if let fat, fat != .none {
+            items.append(MealItem(name: T("fat.item"), grams: fat.tablespoons * 10, kcal: fat.extraKcal,
+                                  protein: 0, carbs: 0, fat: fat.extraFat))
+        }
         let meal = Meal(
             name: name.isEmpty ? analysis.mealName : name,
-            kcal: scaled.kcal, protein: scaled.protein, carbs: scaled.carbs, fat: scaled.fat,
+            kcal: kcal, protein: total.protein, carbs: total.carbs, fat: total.fat,
             confidence: analysis.confidence,
             photo: ImagePrep.thumbnailJPEG(image),
-            items: analysis.items.map { item in
-                MealItem(name: item.name, grams: item.grams * portion, kcal: item.kcal * portion,
-                         protein: item.protein * portion, carbs: item.carbs * portion, fat: item.fat * portion)
-            }
+            items: items
         )
         context.insert(meal)
         try? context.save()
         Haptics.success()
         withAnimation(.spring) { saved = true }
 
-        if let plan = planStore.plan, before.kcal < plan.kcalTarget, before.kcal + scaled.kcal >= plan.kcalTarget {
+        if let plan = planStore.plan, before.kcal < plan.kcalTarget, before.kcal + kcal >= plan.kcalTarget {
             celebrate = true
         }
         Achievements.evaluate(context: context, badges: badges, plan: planStore.plan)
         Task {
             try? await Task.sleep(nanoseconds: celebrate ? 2_200_000_000 : 900_000_000)
-            onDone()
+            scan.close()
         }
     }
 }
