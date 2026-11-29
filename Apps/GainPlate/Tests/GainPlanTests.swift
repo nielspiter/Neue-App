@@ -377,4 +377,44 @@ final class GainPlanTests: XCTestCase {
         XCTAssertFalse(OpenFoodFacts.isSearchResponse(Data("<html>503</html>".utf8)))
         XCTAssertTrue(OpenFoodFacts.isSearchResponse(Data(#"{"count":0,"products":[]}"#.utf8)))
     }
+
+    func testBrokenProductAnswerIsOfflineNotNotFound() {
+        XCTAssertFalse(OpenFoodFacts.isDatabaseAnswer(Data("<html>502 Bad Gateway</html>".utf8)))
+        let missing = Data(#"{"status":0,"status_verbose":"product not found"}"#.utf8)
+        XCTAssertTrue(OpenFoodFacts.isDatabaseAnswer(missing))
+        XCTAssertNil(OpenFoodFacts.parseProductResponse(missing))
+    }
+
+    /// Fester Testfall Messlatte Nr. 37: dieselbe Schätzung, einmal nach oben, einmal nach unten bestätigt, einmal unklar.
+    @MainActor
+    func testFixedCaseConfirmedBothWaysAndUnclear() throws {
+        let ctx = try context()
+        let base = Meal(name: "Liste", kcal: 2000, protein: 80, origin: .list)
+        let photo = Meal(name: "Foto", kcal: 800, protein: 40, confidence: "medium", origin: .photo, kcalLow: 600, kcalHigh: 1000)
+        ctx.insert(base); ctx.insert(photo)
+        let target = 2700.0
+        XCTAssertEqual(DayVerdict(meals: [base, photo], kcalTarget: target).symbol, "checkmark.seal", "offen: nur wahrscheinlich")
+
+        // Nach oben bestätigt: Ziel erreicht, überall ohne Spanne.
+        photo.kcal = 900; photo.confirmed = true
+        XCTAssertTrue(DayVerdict(meals: [base, photo], kcalTarget: target).reached)
+        XCTAssertFalse([base, photo].hasEstimates)
+        XCTAssertEqual([base, photo].kcalSpan.low, 2900)
+
+        // Nach unten bestätigt: nicht erreicht, Fehlbetrag aus der bestätigten Zahl.
+        photo.kcal = 500
+        let low = DayVerdict(meals: [base, photo], kcalTarget: target)
+        XCTAssertFalse(low.reached)
+        XCTAssertEqual(low.symbol, "circle.dashed")
+        XCTAssertEqual([base, photo].kcalSpan.high, 2500)
+
+        // Unklar (unbekannte Stufe): gilt als unsicher, breiteste Spanne, nie „erreicht“.
+        let unclear = Meal(name: "Unklar", kcal: 800, protein: 30, confidence: "unbekannt", origin: .photo)
+        ctx.insert(unclear)
+        let wide = MealEstimate.range(kcal: 800, confidence: .low, mixedDish: false)
+        XCTAssertTrue(unclear.isEstimate)
+        XCTAssertEqual(unclear.kcalSpan.low, wide.low)
+        XCTAssertEqual(unclear.kcalSpan.high, wide.high)
+        XCTAssertFalse(DayVerdict(meals: [base, unclear], kcalTarget: target).reached)
+    }
 }
