@@ -52,6 +52,8 @@ Stand: Sammelzweig `f89b634`, App-Code `3f187f06` (29.11. 17:55 UTC, davor Nr.-3
 
 **Rest:** In der Woche sind im Beispiel alle Balken hell, und nirgends steht, was hell bedeutet. Bitte eine kurze Zeile („hell = enthält Schätzungen“) und ein Beispiel mit beiden Arten. Sonst gilt die Liste der zweiten Prüfung: kein Freigabe-Lauf, Kaufknopf bei größter Schrift ohne Bild, Quelle im Plan, Rechtsprüfung.
 
+**Nachtrag 19:30 UTC (Sammelzweig `dd01803f`, Foto `5-woche` von 18:56 UTC):** Der Rest ist behoben und belegt. Drei kräftige und vier helle Balken, darunter „Helle Balken: Tag enthält Schätzungen, Höhe ist die Mitte der Spanne“. Punktzahl bleibt 80,5. Kleiner Rest ohne Abzug: „6/7 grüne Tage“ zählt geschätzte Tage wie genaue.
+
 Quelle der Marktdaten: `docs/branche/01-essen-ziele.md`, Abschnitt „Ketoblick“, dazu die gruppenübergreifenden
 Lehren dort. Gruppe der Messlatte: B1 (Essen und Ziele). Steckbrief: `docs/WELLE2.md`, Zeile 20 (Ordner `Ketoblick`,
 Proxy-ID `keto`, 18+).
