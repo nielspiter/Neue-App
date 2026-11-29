@@ -171,6 +171,18 @@ Anlass: Umsetzung von Urteil 3 (`docs/qualitaet/gegenlesen/app-wiederwert-3.md`,
 2. Kleinigkeiten wie gemeldet: „1 Teile“, abgeschnittener Platzhalter im Preisfeld. Dazu: Im Bild `4-ergebnis-inserat` schimmert oben Inhalt unter den Knöpfen durch. „Bei Weiterverkauf, vor Kosten −7 €“ bleibt Händlersprache.
 3. Unverändert offen: gültiger Freigabe-Lauf, Übergabe an Vinted am iPhone, gründlicher Weg mit eBay gemessen.
 
+### Nachsehen zur sechsten Runde (2026-11-29, 20:00 UTC, Sammelzweig `6e3bfb60`, App-Code `81afd28d` von 19:05 UTC, Fotos von 19:24 UTC)
+
+**Geprüfte Punktzahl (F3.2): 84,3 von 100** (vorher 83,0) · Teil A 34,3 (36 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 35,0 (28 von 32). Produkt 29 von 34, Genauigkeit 7 von 8. Diese Zahl gilt. Nicht einreichbar.
+
+**Behoben und mit Bild belegt:** Ein übernommener Orientierungspreis trägt im Inserat den Hinweis „30 € ist nur grobe Orientierung, noch nicht von dir bestätigt“ mit „Preis bestätigen“ (`4-ergebnis-orientierung`). Nach der Rückkehr von eBay ist das Preisfeld mit Tastatur offen, die letzte Suche steht darunter, der feste Knopf verdeckt nichts (`4-ergebnis-nach-ebay`, Punkt 5 aus Urteil 3). Platzhalter „Eigener Preis“ und „Angaben prüfen und übergeben (1)“ sind sauber.
+
+**Rest**
+1. Im Stapel ist der unbestätigte Preis im Bild nicht zu sehen (die Zeile dort zeigt ein Teil mit eigenem Preis). Bitte ein Bild der Stapel-Zeile mit „ca.“ und „Preis bestätigen“.
+2. Der feste Knopf „an Vinted übergeben“ ist im Bild auch bei unbestätigtem Preis aktiv. Bitte festlegen und belegen, was dann passiert (Preis geht mit „ca.“ nicht ins Inserat, oder Nachfrage).
+3. In `4-ergebnis-orientierung` und `4-ergebnis-inserat` schimmert oben weiter Inhalt unter „Schließen“ durch.
+4. Unverändert offen: gültiger Freigabe-Lauf, Übergabe am iPhone, Zeit des gründlichen Wegs gemessen (A16).
+
 ## Funktionsvergleich (Stand 2026-11-28)
 
 Tabelle aller zwölf Konkurrenz-Apps mit jeder Funktion, Note und Urteil: `docs/branche/funktionen/Wiederwert.md`.
