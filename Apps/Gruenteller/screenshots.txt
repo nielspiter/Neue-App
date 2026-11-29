@@ -2,6 +2,7 @@
 1-fragebogen -shotStage 0
 2-ziele -shotStage 1 -seedDemo YES
 3-woche -shotStage 2 -seedDemo YES -startTab week
+3c-licht-blatt -shotStage 2 -seedDemo YES -startTab week -shotDetail iodine
 3b-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
 5-einkauf -shotStage 2 -seedDemo YES -startTab shop
