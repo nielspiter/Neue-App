@@ -7,6 +7,8 @@ import PhotoCore
 enum Rules {
     /// 0,5 m² in cm².
     static let proAreaCm2: Double = 5000
+    /// Stand der Regeln (Umweltbundesamt, Schimmelleitfaden 2017 und Ratgeber). Bei Änderungen anpassen.
+    static let asOf = "11/2026"
 
     /// Wohnen empfindliche Menschen im Haushalt (Kinder, Asthma, Allergie, Schwangerschaft, schwaches Immunsystem)?
     static func isSensitive(_ answers: OnboardingAnswers) -> Bool {
@@ -16,7 +18,9 @@ enum Rules {
     /// Muss eine Fachfirma oder ein Fachmann ran?
     static func needsProfessional(_ analysis: MoldAnalysis, sensitive: Bool) -> Bool {
         if analysis.professional.needed { return true }
-        if analysis.areaCm2 >= proAreaCm2 { return true }
+        // Die Fläche ist aus einem Foto ohne Maßstab nur geschätzt. Reicht die Spanne über die Grenze,
+        // gibt die App keine Entwarnung (Freigabetest, Sperrfehler 1).
+        if analysis.areaCm2 >= proAreaCm2 || analysis.mayExceedAreaLimit { return true }
         if analysis.isIntoMaterial && (analysis.moldLikely || analysis.kind == .dampStain) { return true }
         if sensitive && analysis.moldLikely { return true }
         if [.waterDamage, .crack].contains(analysis.kind) { return true }
@@ -28,6 +32,7 @@ enum Rules {
     /// Darf die App eine Anleitung zum Selbst-Entfernen zeigen?
     static func diyRemovalAllowed(_ analysis: MoldAnalysis, sensitive: Bool) -> Bool {
         analysis.moldLikely
+            && analysis.areaCm2 > 0 // ohne geschätzte Fläche keine Anleitung zum Selbst-Entfernen
             && analysis.removal.diyOk
             && !analysis.removal.steps.isEmpty
             && !needsProfessional(analysis, sensitive: sensitive)
@@ -56,6 +61,25 @@ enum AreaText {
         if cm2 >= 10_000 { return T("area.m2", (cm2 / 10_000).oneDecimal) }
         return T("area.cm2", cm2.whole)
     }
+
+    /// Spanne statt scheinbar genauer Zahl: Fotos ohne Maßstab irren leicht um ein Drittel und mehr.
+    static func bounds(_ cm2: Double) -> (low: Double, high: Double) {
+        func nice(_ v: Double) -> Double {
+            let step: Double = v >= 10_000 ? 1_000 : (v >= 1_000 ? 100 : 10)
+            return max(step, (v / step).rounded() * step)
+        }
+        return (nice(cm2 * 0.7), nice(cm2 * 1.4))
+    }
+
+    static func range(_ cm2: Double) -> String {
+        guard cm2 > 0 else { return value(0) }
+        let b = bounds(cm2)
+        if b.high >= 10_000 { return T("area.range.m2", (b.low / 10_000).oneDecimal, (b.high / 10_000).oneDecimal) }
+        return T("area.range.cm2", b.low.whole, b.high.whole)
+    }
+
+    /// Die Schätzung liegt unter der Grenze, die Spanne reicht aber darüber.
+    static func mayExceedLimit(_ cm2: Double) -> Bool { cm2 < Rules.proAreaCm2 && bounds(cm2).high >= Rules.proAreaCm2 }
 
     static func comparison(_ cm2: Double) -> String {
         switch cm2 {

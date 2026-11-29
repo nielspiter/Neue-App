@@ -1,0 +1,147 @@
+import SwiftUI
+import PhotoCore
+
+/// Korrekturbogen als PDF: Aufgabe für Aufgabe mit Punkten, Fehlerart und Hinweis, dazu Übungen.
+/// Wird auf dem Gerät erzeugt und ist frei, auch ohne Abo. Enthält keine Namen.
+enum CorrectionSheet {
+    /// Breite einer A4-Seite in Punkten.
+    static let pageWidth: CGFloat = 595
+
+    @MainActor
+    static func makePDF(analysis: CorrectionAnalysis, date: Date) -> URL? {
+        let renderer = ImageRenderer(content: CorrectionSheetPage(analysis: analysis, date: date).frame(width: pageWidth))
+        renderer.proposedSize = ProposedViewSize(width: pageWidth, height: nil)
+        let name = T("sheet.filename", date.formatted(.iso8601.year().month().day()))
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(name).pdf")
+        var ok = false
+        renderer.render { size, draw in
+            var box = CGRect(origin: .zero, size: size)
+            guard let pdf = CGContext(url as CFURL, mediaBox: &box, nil) else { return }
+            pdf.beginPDFPage(nil)
+            draw(pdf)
+            pdf.endPDFPage()
+            pdf.closePDF()
+            ok = true
+        }
+        return ok ? url : nil
+    }
+}
+
+/// Knopf „Korrekturbogen teilen“: erzeugt das PDF und öffnet das Teilen-Fenster.
+struct SheetShareButton: View {
+    let analysis: CorrectionAnalysis
+    let date: Date
+    @State private var url: URL?
+
+    var body: some View {
+        Group {
+            if let url {
+                ShareLink(item: url) { Label(T("sheet.share"), systemImage: "square.and.arrow.up") }
+            } else {
+                Button { url = CorrectionSheet.makePDF(analysis: analysis, date: date) } label: {
+                    Label(T("sheet.share"), systemImage: "doc.richtext")
+                }
+            }
+        }
+        .onChange(of: analysis) { _, _ in url = nil }
+        .accessibilityLabel(T("sheet.share"))
+    }
+}
+
+/// Inhalt des PDFs, immer hell und schlicht wie ein Blatt Papier.
+struct CorrectionSheetPage: View {
+    let analysis: CorrectionAnalysis
+    let date: Date
+
+    private let red = Color(hex: 0xC62F3A)
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .firstTextBaseline) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(T("sheet.title")).font(.system(size: 22, weight: .semibold, design: .serif))
+                    Text("\(analysis.subjectKind.title) · \(analysis.topic)").font(.system(size: 12))
+                    Text(date.formatted(date: .long, time: .omitted)).font(.system(size: 11)).foregroundStyle(.gray)
+                }
+                Spacer()
+                VStack(alignment: .trailing, spacing: 4) {
+                    Text(T("task.points", analysis.pointsAwarded.points, analysis.pointsMax.points))
+                        .font(.system(size: 16, weight: .semibold, design: .serif))
+                    Text(gradeLine).font(.system(size: 12, weight: .semibold)).foregroundStyle(red)
+                        .multilineTextAlignment(.trailing)
+                }
+            }
+            Rectangle().fill(red).frame(height: 1.5)
+
+            ForEach(analysis.tasks.indices, id: \.self) { index in
+                let task = analysis.tasks[index]
+                HStack(alignment: .top, spacing: 10) {
+                    Text(mark(task.verdict)).font(.system(size: 14, weight: .bold)).foregroundStyle(red).frame(width: 18)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text("\(task.number)  \(task.question)").font(.system(size: 12, weight: .semibold))
+                        Text(T("sheet.answer", task.studentAnswer.isEmpty ? T("task.noAnswer") : task.studentAnswer)).font(.system(size: 11))
+                        if task.verdict != .correct && !task.correctAnswer.isEmpty {
+                            Text(T("sheet.correct", task.correctAnswer)).font(.system(size: 11))
+                        }
+                        if !task.noteAdult.isEmpty {
+                            Text(task.noteAdult).font(.system(size: 11)).foregroundStyle(.gray)
+                        }
+                        if task.errorKind != .none {
+                            Text(task.errorKind.title).font(.system(size: 10, weight: .semibold)).foregroundStyle(red)
+                        }
+                    }
+                    Spacer()
+                    Text(T("task.points", task.pointsAwarded.points, task.pointsMax.points))
+                        .font(.system(size: 11, weight: .semibold)).monospacedDigit()
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            }
+
+            if !analysis.strengths.isEmpty || !analysis.practiceFocus.isEmpty {
+                Rectangle().fill(Color.gray.opacity(0.4)).frame(height: 0.5)
+                if !analysis.strengths.isEmpty {
+                    Text(T("result.strengths")).font(.system(size: 12, weight: .semibold))
+                    ForEach(analysis.strengths, id: \.self) { Text("• \($0)").font(.system(size: 11)) }
+                }
+                if !analysis.practiceFocus.isEmpty {
+                    Text(T("result.focus")).font(.system(size: 12, weight: .semibold))
+                    ForEach(analysis.practiceFocus, id: \.self) { Text("• \($0)").font(.system(size: 11)) }
+                }
+            }
+            if !analysis.practice.isEmpty {
+                Rectangle().fill(Color.gray.opacity(0.4)).frame(height: 0.5)
+                Text(T("detail.practice")).font(.system(size: 12, weight: .semibold))
+                ForEach(analysis.practice.indices, id: \.self) { index in
+                    Text("\(index + 1). \(analysis.practice[index].question)").font(.system(size: 11))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            Text(T("result.disclaimer")).font(.system(size: 9)).foregroundStyle(.gray).padding(.top, 8)
+            Text(T("sheet.footer")).font(.system(size: 9)).foregroundStyle(.gray)
+        }
+        .padding(40)
+        .foregroundStyle(.black)
+        .background(Color.white)
+        .environment(\.colorScheme, .light)
+    }
+
+    private var gradeLine: String {
+        switch analysis.gradeHold {
+        case nil:
+            let grade = GradingScale.current.grade(percent: analysis.percent, passMark: GradingScale.currentPassMark)
+            return T("sheet.grade", grade.short, GradingScale.current.title)
+        case .openWork: return T("hold.open.title")
+        case .needsCheck(let n): return T("hold.check.title", n)
+        case .estimatedPoints: return T("hold.points.title")
+        }
+    }
+
+    private func mark(_ verdict: Verdict) -> String {
+        switch verdict {
+        case .correct: return "✓"
+        case .partly: return "½"
+        case .wrong: return "✗"
+        case .unanswered: return "–"
+        }
+    }
+}

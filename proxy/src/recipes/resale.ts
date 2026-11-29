@@ -96,7 +96,6 @@ Write all text in ${languageName(language)}. Keep brand names as they are.`,
     if (ctx.goal) lines.push(`The seller's priority: ${ctx.goal}.`);
     return lines.join("\n");
   },
-  // Nachschritt: Spanne nach fester Tabelle (shared/resale_table.ts). Als Spread eingehängt, damit es auch mit älteren
-  // Typen baut; der Vermittler ruft `finalize` auf, sobald der Kern-Stand mit Nachschritt im Sammelzweig ist.
-  ...({ finalize: finalizeResale } as object),
+  // Nachschritt: Spanne nach fester Tabelle (shared/resale_table.ts).
+  finalize: (result) => finalizeResale(result),
 };
