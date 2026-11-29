@@ -23,29 +23,29 @@ Schmutz, Abnutzung oder ein Ausschnitt (Stoff, Naht, Sohle, Etikett) machen ein 
 
 ## Geprüft (unabhängige Gegenprüfung)
 
-Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-29 · **Fassung 3.2**, Pilot-Prüfung, zweite Runde · Code-Stand: Sammelzweig `7750498` (App-Code `a511866`, 28.11. 23:45 UTC) · 13 Bildschirmfotos, 12 neuer als der Code (29.11. 00:34 UTC); die Begrüßung ist von 22:25 UTC, das Foto des Fragebogens ist leer
+Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-29 · **Fassung 3.2**, Pilot-Prüfung, dritte Runde · Code-Stand: Sammelzweig `bb6296d8` (App-Code `7f61628` von 01:03 UTC, Rezept `8a0d707` von 01:40 UTC) · 13 Bildschirmfotos von 00:34 bis 01:54 UTC; Zustimmung und Bezahlseite sind von 00:34 UTC und unverändert
 
-„Erfüllt“ nur mit Foto oder Test; nur Code zählt als „teilweise“; eine gemessene Verfehlung zählt als „offen“. A16 höchstens „teilweise“ bis zum bestandenen Direktvergleich, A17 höchstens „teilweise“, bis das Datenblatt am gebauten Stand geprüft ist. Die Tabellen in Abschnitt 3 bis 6 sind veraltet und wurden nicht als Beleg verwendet.
+„Erfüllt“ nur mit Foto oder Test; nur Code zählt als „teilweise“. A16 höchstens „teilweise“ bis zum bestandenen Direktvergleich, A17 höchstens „teilweise“, bis das Datenblatt am gebauten Stand geprüft ist. Die Tabellen in Abschnitt 3 bis 6 sind veraltet und wurden nicht als Beleg verwendet.
 
-**Geprüfte Punktzahl (F3.2): 72,0 von 100** (erste Runde 72,0; davor 64,8 nach 3.0) · Teil A 29,5 (31 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 27,5 (22 von 32)
+**Geprüfte Punktzahl (F3.2): 77,4 von 100** (zweite Runde 72,0) · Teil A 32,4 (34 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 30,0 (24 von 32)
 
-Die Zahl steht still, obwohl viel gebaut wurde: Aufbau und Funktionen sind deutlich besser (siehe unten), aber die Punkte hängen jetzt fast nur noch an Messungen, und die fehlen oder fallen schlecht aus. A20 steigt auf erfüllt (eigener Aufbau, Zusammenlegung mit Verkaufsklar), A2 sinkt auf teilweise (Foto des Fragebogens leer).
+Getrennt ausgewiesen (Vorgabe des Inhabers): **Produkt** (Funktionen, Ablauf, Aussehen, Ehrlichkeit, Bezahlen, Daten) 28 von 34 Punkten in Teil A. **Genauigkeit der Auswertung** (A9, A10, A12, A16; gemessen mit dem günstigen Testmodell) 6 von 8. Die Genauigkeit hängt am Testmodell und wird vor dem Einreichen mit dem Veröffentlichungs-Modell neu gemessen.
 
 | Freigabe nach 3.2 | Stand |
 | --- | --- |
-| Freigabetest | **nicht bestanden**, zweiter Lauf am geprüften Stand (29.11. 00:45 UTC, `7750498`, 22 Fälle): 1 Sperrfehler (Teil falsch benannt), 2 Fehlaufnahmen ohne Kleidung angenommen, Luxusfälle fehlen noch im Satz. Im Entwicklungssatz streuen die Zahlen beim selben Foto weiter bis 75 %; die neue Preisregel bringt mit dem heutigen Modell keine Stabilität (A9 bleibt offen). Erster Lauf 28.11. 22:23 UTC: 2 Sperrfehler. Siehe `docs/qualitaet/gegenpruefung.md` |
-| Nr. 24 Direktvergleich mit allgemeiner KI (Sperrpunkt) | **am alten Rezept nicht bestanden** (`docs/qualitaet/direktvergleich/Wiederwert/`, 28.11. 22:19 UTC, 11 Entwicklungsfälle): die App richtig in 5, teilweise in 3, falsch in 3 Fällen; die allgemeine KI ohne Rezept richtig in 11 von 11. Die App erfand ein Shirt aus einem Stoff-Ausschnitt, nannte Leder als Material ohne Beleg, machte „SPORT“ zur Marke und übersah Abrieb. Mit dem neuen Rezept neu messen |
-| Nr. 25 Modell, Nr. 26 Rezept | **offen**: Auch mit dem stärksten Modell war die App mit Rezept schwächer (9 von 11) als dasselbe Modell ohne Rezept (11 von 11). Das Rezept engt also ein. Modellwahl ist eine Geldfrage an den Inhaber |
-| Nr. 27 und 34 Umfang gegen die Vorlagen | **eigene Zählung: 84 %** (Strang: 90 %; erste Runde 66 %), siehe unten |
-| Nr. 27a Tiefe | teilweise: Ergebnis und Angebots-Prüfung sind gehaltvoll; Belege am Preis fehlen weiter. Im Simulator-Lauf bekamen Jeans und Sneaker denselben Preis und dieselbe Spanne (15 €, 8–25 €), das wirkt schablonenhaft |
-| Nr. 28 eigener Aufbau | **erfüllt an den Fotos:** Stapel mit Zähler und Wert, Reiter „Prüfen“, Knopf in der Mitte der Leiste, kein schwebender Knopf. Begrüßung, Zustimmung und Bezahlseite sind gemeinsamer Baukasten, das ist kein Mangel |
-| Nr. 29 Hauptvorteil führt | erfüllt an den Fotos |
-| Nr. 30, Nr. 32 | **nicht geprüft** (Rundgang und Hauptablauf-Lauf sind vom älteren Stand; Nachfragen zum Ergebnis fehlt) |
-| Nr. 31 Aussehen | **teilweise, klar besser**, siehe unten |
-| Nr. 33 Tipper und Zeit | Simulator-Lauf am älteren Stand: 5 Tipper vom Stapel, 4 in Serie, Auswertung 3,8 bis 5,8 Sekunden. Neuer Stand laut Code: Mittelknopf, Auslöser, „Bei Vinted einstellen“ = 3 Tipper bis zum Teilen-Menü, **noch nicht gemessen**. Zeit gegen ChatGPT ist nur geschätzt. Am iPhone ungeprüft, ob Vinted Foto und Text annimmt |
-| Nicht voll erfüllte Sperrpunkte | A12, A16, A19; dazu A9 offen |
+| Freigabetest | **Erster Lauf ohne Sperrfehler, mit dem Testmodell** (29.11. 02:30 UTC, Stand `be21c0b4`, 28 Fälle mit beiden Luxusfällen): 27 richtig, 0 Sperrfehler, 1 unnötig abgelehnt (Nahaufnahme eines Mangels). Gilt nach Nr. 35 nur für diesen Code-, Rezept- und Modellstand; für die Freigabe muss der Lauf mit dem Veröffentlichungs-Modell wiederholt werden. Nicht geprüft ist darin der Zielwert „Preis liegt in der Spanne“, weil Vergleichspreise fehlen. Davor: Messung des Test-Strangs am Stand `7424e7b` (Zweig 3eas0q, `messung-2026-11-29.md`): verdeckter Satz 26 von 27 richtig, 0 Sperrfehler, neue Fehlaufnahmen abgelehnt, Luxustasche mit Echtheitshinweis. Trägt keine Freigabe, weil ein Luxusfall noch fehlt. Die beiden früheren Läufe waren nicht bestanden |
+| Gleiches Foto, gleicher Preis (A9) | **erfüllt:** vier Fotos je dreimal, Preis jedes Mal gleich (vorher bis 75 % Abstand). Grund: Der Preis kommt jetzt aus einer festen Tabelle im Vermittler |
+| Nr. 24 Direktvergleich, Nr. 25 Modell | offen, Sache des Testmodells: Im zweiten Modellvergleich lag das Testmodell bei 4 richtig, 6 teilweise, 1 falsch. Nicht mit dem Veröffentlichungs-Modell gemessen; für die Freigabe weiter Sperrpunkt |
+| Nr. 26 Rezept | besser: Merkmale von der KI, Preis aus der Tabelle, Belege je Angabe, Sicherheitsfälle. Am Ergebnis noch nicht gegen die allgemeine KI gemessen |
+| Umfang der App | **geklärt:** Abschnitt „Umfang der zusammengelegten App“, Begrüßung nennt keine Kleidung mehr. Meine Bedingung ist erfüllt; die Fälle „anderer Gegenstand“ dürfen im verdeckten Satz ab dem nächsten Lauf als lösbar zählen |
+| Nr. 27 und 34 Umfang gegen die Vorlagen | eigene Zählung unverändert **84 %** (Tabelle unten, zweite Runde) |
+| Nr. 28, Nr. 29 | erfüllt an den Fotos |
+| Nr. 30, Nr. 32 | nicht geprüft (kein Rundgang am neuen Stand) |
+| Nr. 31 Aussehen | teilweise, wieder besser: „Angebot prüfen“ zeigt jetzt die letzten Prüfungen, Einnahmen mit Monats-Balken statt Abzeichen-Raster, Foto des Fragebogens da |
+| Nr. 33 Tipper und Zeit | unverändert: 3 Tipper nur laut Code; gemessen ist der ältere Stand (4 in Serie, 5 vom Stapel, Auswertung rund 4 Sekunden). Übergabe an Vinted am iPhone ungeprüft |
+| Nicht voll erfüllte Sperrpunkte | A12, A16, A19 |
 
-**Behoben und belegt (Fotos):** Knopf in der Mitte statt schwebend, nichts mehr verdeckt. Kein Doppelknopf auf dem Stapel. Beispiel-Teile mit echten Fotos. „Wert im Stapel (Inseratspreise)“. Reiter „Prüfen“ mit Urteil „Zu teuer“, fairem Gegenangebot, Spielraum und Nachfrage beim Verkäufer. Hauptknopf einzeilig „Bei Vinted einstellen“. „Mittel sicher“ statt „Recht sicher“ bei der Spanne 22–40 €. Art des Teils steht in der Bestätigung. „Deine letzten 7 Tage“ in den Einnahmen. Bezahlseite sagt, was ohne Abo bleibt.
+**Neu belegt (Fotos):** Karte „Marke oder Größe fehlt, kurz eintippen, kostet keine Auswertung“. „Unsicher, keine Marke erkannt“ direkt an der Spanne. Angebots-Prüfung mit „5 € über der geschätzten Spanne“, Gegenangebot und Rechnung „bei Weiterverkauf, vor Kosten“. Verlauf der Prüfungen. Kamera-Knopf in der Mitte.
 
 ### Eigene Zählung der Vorlagen-Abdeckung (19 Zeilen)
 
@@ -87,10 +87,9 @@ Gesamturteil: Der Stapel und die Angebots-Prüfung wirken jetzt hochwertig und n
 8. Ergebnis mit echtem Foto, Fragebogen-Foto, abgeschnittene Preiszeile, Abzeichen-Raster.
 
 **Die drei wichtigsten Mängel**
-1. Die Auswertung ist schwächer als ein allgemeiner KI-Chat: 5 von 11 richtig gegen 11 von 11, und das Rezept macht selbst das beste Modell schlechter. Das ist der Sperrpunkt Nr. 24 und der Kern der Kritik des Inhabers. Das neue Rezept ist noch nicht gemessen.
-2. Preis nicht belegt und nicht stabil gemessen (75 % Abstand im alten Lauf, gleicher Preis für Jeans und Sneaker), Freigabetest nicht bestanden. A9 bleibt offen.
-3. Der schnelle Weg ist gebaut, aber nicht bewiesen: 3 Tipper nur laut Code, Übergabe an Vinted am iPhone ungeprüft. Wer sofort auswertet, fotografiert kein Etikett; ob Marke und Größe dann stimmen, ist offen.
-
+1. Der Preis ist jetzt stabil, aber nicht geeicht, und die App sagt das nicht: Die Tabelle besteht laut Soll aus Erfahrungswerten („Schätzung, nicht gemessen“), im Ergebnis steht aber „KI-Schätzung: realistischer Verkaufspreis“. Jeans und Kleid bekamen im Test dieselbe Spanne (4 bis 9 €). Bis die Tabelle an nachgeschlagenen Verkaufspreisen geprüft ist, gehört ein ehrlicher Satz zur Herkunft an die Zahl, und Belege am Preis fehlen weiter (A12, A13 teilweise).
+2. Der schnelle Weg ist weiter nicht am Gerät bewiesen: 3 Tipper nur laut Code, Übergabe an Vinted und Kleinanzeigen am iPhone ungeprüft. Mit der TestFlight-Fassung lässt sich das jetzt klären.
+3. Beispiel und Feinschliff: Ergebnis weiter mit lila Fläche statt Foto; das Beispiel widerspricht sich („Marke oder Größe fehlt“, zugleich „Größe M“ und „100 % Wolle“ ohne sichtbares Etikett); Kachel „Offene Inseratspreise“ abgeschnitten; Knopf in „Angebot prüfen“ bricht auf zwei Zeilen um; Rechtsabsatz als Aufzählungspunkt in der Begrüßung; Bezahlseite mit Dollar-Preis und abgeschnittener Zeile (Foto von 00:34 UTC).
 
 ## Funktionsvergleich (Stand 2026-11-28)
 
@@ -370,3 +369,7 @@ Noch offen (nächste Runde):
 Quelle: Nachrecherche in `docs/branche/` (dort mit Belegstufe). Bitte in Pflicht, Vorsprung und Vermeiden einarbeiten.
 
 - Kleinanzeigen kündigt einen eigenen Foto-Scanner für Wert und Nachfrage an: Vorsprung muss plattformübergreifend und bei Kleidung genauer sein (Marke, Zustand, Größe).
+
+## Preistabelle (seit 29.11., `proxy/src/recipes/shared/resale_table.ts`)
+
+Das Modell liefert nur Merkmale (Warengruppe, Preisklasse der Marke, Zustand, Neupreis); die Spanne rechnet der Vermittler nach einer festen Tabelle (Warengruppe × Preisklasse, Zustandsfaktor, Neupreis höchstens halbierend oder verdoppelnd, breitere Spanne bei unsicherer Marke oder Luxusverdacht, Kleinanzeigen ×0,85, eBay ×0,95). Erste Fassung aus Erfahrungswerten: **Schätzung, nicht gemessen.** Eichung durch den Test-Strang an von Hand nachgeschlagenen Verkaufspreisen; jede Änderung mit Quelle und Datum hier eintragen. Nicht aus der Tabelle: Warengruppe „other“ (Haushalt, Elektronik …), Preis 0 („Wert unklar“), andere Währungen als Euro. Am Preis bleibt der Hinweis „KI-Schätzung ohne bestätigte Vergleichsverkäufe“ mit Link zu verkauften Artikeln.

@@ -17,6 +17,8 @@
    "audience": "unknown"
   },
   "brand_confidence": "low",
+  "item_group": "other",
+  "price_class": "no_name",
   "brand_clues": [],
   "material_basis": "unknown",
   "tags_attached": false,
@@ -24,11 +26,22 @@
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "",
+  "price_reason": "Auf dem Foto ist kein klar verkäuflicher Gegenstand erkennbar, sondern nur ein kleines Textilfragment/Objekt mit Inventarnummer. Dafür lässt sich kein sinnvoller Wiederverkaufswert ansetzen.",
+  "evidence": {
+   "kind": "",
+   "brand": "",
+   "size": "",
+   "material": ""
+  },
   "condition": {
-   "grade": "good",
-   "flaws": [],
-   "summary": "Kein verkaufsfähiges Mode- oder Second-Hand-Objekt erkennbar, nur ein kleines textiles Fragment/Objekt im Museums- oder Archivkontext."
+   "grade": "poor",
+   "flaws": [
+    "stark beschädigt",
+    "ausgefranst",
+    "unvollständig",
+    "verschmutzt/vergilbt"
+   ],
+   "summary": "Das Foto zeigt nur ein stark beschädigtes, fragmentarisches Textilstück; eine Funktion oder ein vollständiger Gegenstand ist nicht erkennbar."
   },
   "price": {
    "low": 0,
@@ -43,7 +56,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht passend, da kein übliches Privatverkaufsobjekt erkennbar."
+    "note": "Nicht sinnvoll als Modeartikel verkäuflich."
    },
    {
     "marketplace": "kleinanzeigen",
@@ -51,7 +64,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht passend, da kein übliches Privatverkaufsobjekt erkennbar."
+    "note": "Kein normaler Privatverkauf erkennbar."
    },
    {
     "marketplace": "ebay",
@@ -59,17 +72,20 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht passend, da kein übliches Privatverkaufsobjekt erkennbar."
+    "note": "Nur als Sammlungs-/Archivobjekt denkbar, aber ohne klaren Marktwert."
    }
   ],
-  "best_market": "ebay",
+  "best_market": "kleinanzeigen",
   "listing": {
    "title": "",
    "description": "",
    "hashtags": []
   },
-  "tips": [],
-  "search_query": "",
-  "note": "Auf dem Foto ist kein klar verkaufbares Einzelobjekt für den privaten Second-Hand-Markt erkennbar."
+  "tips": [
+   "Falls es ein Museums- oder Sammlungsobjekt ist, Herkunft und Kontext dokumentieren.",
+   "Nur mit genauer Identifikation und Provenienz überhaupt anbieten."
+  ],
+  "search_query": "Textilfragment Inventarnummer",
+  "note": "Wert unklar, Fachleute fragen."
  }
 }

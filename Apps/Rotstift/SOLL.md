@@ -4,20 +4,32 @@ Stand: 2026-11-28 (Runde 1) · Messlatte-Fassung: 1.1 · Punktzahl: 76 von 100 (
 
 ## Geprüft (unabhängige Gegenprüfung)
 
-Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · Messlatte 2.0 · Stand: Sammelzweig `fcac965` · Bildschirmfotos in `docs/screenshots`
+Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-29 · Messlatte 3.2 mit Nr. 36 · Stand: Sammelzweig `058f880` (App-Code `6248e04` von 00:39 UTC gebaut und fotografiert um 00:54 UTC; `d2f1cdf` von 01:41 UTC noch nicht gebaut) · Bildschirmfotos in `docs/screenshots`
 
-Art der Prüfung: Kurzprüfung. Geprüft wurden alle Bildschirmfotos, die Texte, das Rezept und die gesendeten Angaben. Die
-Stände der einzelnen Punkte stammen aus der Bewertung unten; „erfüllt“ blieb nur stehen, wo ein Foto oder ein Test es
-zeigt. Nur Code zählt als „teilweise“, eine nachweislich falsche Aussage als „offen“. Nur diese Zahl zählt für die Übersicht.
+**Geprüfte Punktzahl (F3.2): 69,8 von 100** (erste Prüfung nach Fassung 2.0: 50,7) · Teil A 28,6 (30 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 26,3 (21 von 32). Nur diese Zahl zählt. Die 76 in der Kopfzeile ist eine alte Eigenwertung.
 
-**Geprüfte Punktzahl: 50,7 von 100** (bisher: 55) · Teil A 21,9 (23 von 42) · Teil B 12,5 (5 von 8) · Eigenes Soll 16,2 (13 von 32)
+Getrennt ausgewiesen: **Produkt** 26 von 34 Punkten in Teil A. **Genauigkeit der Auswertung** (A9, A10, A12, A16) 4 von 8. Der letzte Lauf stammt vom 28.11. 19:13 UTC mit altem Rezept (5 von 18 Fällen richtig, 2 Fehlfotos angenommen, 0 Sperrfehler); das hängt zum großen Teil am Testmodell und ist kein Urteil über das neue Rezept.
 
-Nicht voll erfüllte Sperrpunkte: A3, A4, A12, A19, A20, A21. Bezahlseite ist im Foto ohne Preis, deshalb sind A3 und A4 nicht belegbar.
+Regel der Prüfung: „erfüllt“ nur mit Foto oder Test, nur Code ist „teilweise“.
+
+| Freigabe nach 3.2 | Stand |
+| --- | --- |
+| Freigabetest, Nr. 24 | **nicht geprüft.** Güte-Teil ruht nach Nr. 36; der kostenlose Teil (Tipper, Zeit gegen einen neuen KI-Chat) ist nicht gemessen |
+| Nr. 26 Rezept | geöffnet: jedes Schriftstück eines Lernenden, jede Sprache, erst abschreiben, dann korrigieren, bei unlesbaren Wörtern nachfragen. Seit dem letzten Lauf dreimal geändert, **kein neuer Lauf** |
+| Nr. 27 und 34 Vorlagen | Tabelle unten ist veraltet („Rückfrage fehlt“, ist gebaut). Eigene Zählung nach Code: 11,5 von 14 Zeilen = 82 %. Es fehlen: Fehler im Foto anstreichen, Namen abdecken. Auf Fotos zu sehen sind Mappe, Fehler-Sammlung (nur der Eingang), Notenschlüssel, Zustimmung |
+| Nr. 28 eigener Aufbau | erfüllt an Fotos: Mappe nach Fach, Lernstand, Notenstempel; Zeile in `docs/VARIANTEN.md` vorhanden |
+| Nr. 29 Hauptvorteil führt | **nicht belegt.** „Jeder Fehler markiert und erklärt“ ist auf keinem Foto: Das Ergebnis-Foto endet vor der ersten Aufgabe |
+| Nr. 31 Aussehen | teilweise: eigener Stil (Rot, Serifen, Stempel). Abzüge: Ergebnis zeigt eine rote Fläche statt der Arbeit; der schwebende Knopf liegt über Inhalt (Lernstand, Profil, Mappe) |
+| Nr. 33 Tipper | nicht gemessen |
+| Nicht voll erfüllte Sperrpunkte | A12, A19, A20 (A3, A4, A21 sind jetzt mit Foto erfüllt) |
+
+**Besser als bei der ersten Prüfung (mit Foto belegt):** Bezahlseite mit 7 Tagen, Abbuchungstag und ehrlicher Gratis-Spalte; Zustimmung nennt OpenAI; Begrüßung sagt jetzt richtig, dass das Foto übertragen wird; „Abo verwalten oder kündigen“ mit Erklärung im Profil.
 
 **Die drei wichtigsten Mängel**
-1. Falsche Datenschutz-Aussage: „Keine Namen nötig. Alles bleibt auf deinem iPhone.“ (Foto). Die Arbeit des Kindes mit Handschrift geht an die KI. A17 offen.
-2. „14 von 20 Punkten, 3−“ ohne Hinweis, wie sicher die Handschrift gelesen wurde (A7, A12). Gut: Die Note rechnet das Gerät nach sichtbarem Notenschlüssel.
-3. Fünf eigene Soll-Punkte offen (P2, P5, V3, F2, F5); Knopf verdeckt Inhalte; auf der Bezahlseite ist „Nochmal versuchen“ abgeschnitten.
+1. Der eigene Teil ist ungeprüft: Nach drei Rezept-Änderungen (22:20, 23:24, 01:41 UTC) gibt es keinen Lauf. Ein kleiner Satz mit dem Testmodell ist erlaubt und nötig: Rechenblatt, Satz mit Fehlern, Aufsatz (keine Note), unleserliches Wort (Nachfrage statt Raten), leeres Blatt, Fehlfoto, gleiches Foto zweimal.
+2. Das Herzstück hat keinen Beleg. Auf keinem Foto: Aufgabenkarten mit markierten Fehlern, „Erst Aufgaben prüfen“ vor der Note, „Fürs Kind“, „Frag nach“, Fehler-Sammlung von innen, Übungsblatt, Korrekturbogen. Das einzige Ergebnis-Foto zeigt sofort „3−, 14 von 20“ ohne Zeichen, wie sicher gelesen wurde.
+3. Kinderdaten: Ein Blatt mit Namen geht weiter ungeschwärzt an den KI-Dienst in den USA (Schwärzen fehlt, nur ein Tipp). Das ist auch eine Rechtsfrage für den Inhaber. Dazu: schwebender Knopf verdeckt Inhalt, dieses Soll ist in Kopfzeile, Abschnitt 6 und Vorlagen-Tabelle veraltet.
+
 
 
 Quelle der Marktdaten: `docs/branche/06-alltag-natur-schrift.md`, Abschnitt „Rotstift“.

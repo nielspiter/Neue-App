@@ -40,9 +40,7 @@ struct TimelineScreen: View {
                             EmptyStateView(
                                 systemImage: "square.2.layers.3d",
                                 title: T("timeline.empty.title"),
-                                message: checks.isEmpty ? T("timeline.empty.none") : T("timeline.empty.one"),
-                                actionTitle: T("today.first.cta"),
-                                action: onCheck
+                                message: checks.isEmpty ? T("timeline.empty.none") : T("timeline.empty.one")
                             )
                         }
                     } else if let before, let after {

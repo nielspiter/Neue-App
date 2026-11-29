@@ -39,7 +39,7 @@
 "result.none.body" = "Nothing on the photo can be sold second-hand.";
 "result.none.free" = "This photo does not count as a scan.";
 "result.none.retake" = "Take a new photo";
-"result.price" = "AI estimate: realistic selling price";
+"result.price" = "Estimated selling price";
 "result.size" = "Size %@";
 "result.brandUnsure" = "Brand not identified with certainty";
 "result.condition" = "Condition";
@@ -136,7 +136,7 @@
 "earn.goal.left" = "%1$@ to go to your goal of %2$@";
 "earn.sold" = "Sold";
 "earn.average" = "Avg per item";
-"earn.open" = "Open listing prices";
+"earn.open" = "Listed";
 "earn.more.title" = "There is more to earn";
 "earn.more.body" = "Most wardrobes hold many unworn items. Value the next one.";
 "earn.badges" = "Badges";
@@ -339,7 +339,7 @@
 "bargain.delta.inside" = "Within the estimated range";
 "bargain.delta.above" = "%@ above the estimated range";
 "bargain.ask.prefix" = "Ask: how noticeable is “%@”?";
-"result.noProof" = "AI estimate without confirmed comparable sales.";
+"result.noProof" = "Price from a fixed table (experience values, not yet checked against real sales). The AI recognises type, brand and condition.";
 "reason.flaw.one" = "flaw: %@";
 "evidence.none" = "not visible";
 "evidence.from" = "Hint: %@";
@@ -348,3 +348,5 @@
 "online.no" = "Not yet";
 "recent.title" = "Recent sales";
 "recent.line" = "estimated %@ · received %@";
+"result.labelHint.brand" = "Brand missing";
+"result.labelHint.size" = "Size missing";

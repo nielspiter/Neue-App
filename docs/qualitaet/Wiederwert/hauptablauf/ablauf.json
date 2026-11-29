@@ -2,11 +2,11 @@
  {
   "knopf": "Erstes Teil fotografieren",
   "schritt": 1,
-  "sekunden": 1.3251630067825317,
+  "sekunden": 1.1192419528961182,
   "sichtbar": [
-   "Teil bewerten",
    "Stapel",
-   "Teile",
+   "Angebot prüfen",
+   "Erfassen",
    "Einnahmen",
    "Profil",
    "Erstes Teil fotografieren"
@@ -16,66 +16,38 @@
  {
   "knopf": "Einverstanden, weiter zur Kamera",
   "schritt": 2,
-  "sekunden": 11.357668042182922,
+  "sekunden": 7.677044987678528,
   "sichtbar": [
    "Einverstanden, weiter zur Kamera",
    "Nicht jetzt",
-   "Schließen",
-   "Datenschutz von Wiederwert",
-   "Datenschutz von OpenAI"
+   "Schließen"
   ],
   "teil": 1
  },
  {
-  "knopf": "Angaben stimmen – an Vinted übergeben",
-  "schritt": 4,
-  "sekunden": 52.37372398376465,
-  "sichtbar": [
-   "Als Karte teilen",
-   "Schließen",
-   "Angaben stimmen – an Vinted übergeben",
-   "Ablegen und nächstes Teil",
-   "Schnell, 8 €. Niedriger Preis, meist in wenigen Tagen verkauft.",
-   "Realistisch, 15 €. Der Preis, zu dem solche Artikel üblicherweise weggehen.",
-   "Mit Geduld, 25 €. Höherer Preis, kann einige Wochen dauern."
-  ],
-  "teil": 1
- },
- {
-  "ergebnis": "Übergabe erreicht",
-  "sekunden_bis_uebergabe": 55.637266993522644,
+  "ergebnis": "Übergabe NICHT erreicht",
+  "sekunden_bis_uebergabe": 756.6975359916687,
   "teil": 1,
-  "tipper_im_test": 3
+  "tipper_im_test": 2
  },
  {
-  "knopf": "Nächstes Teil fotografieren",
+  "knopf": "Erstes Teil fotografieren",
   "schritt": 1,
-  "sekunden": 1.103706955909729,
+  "sekunden": 1.1715999841690063,
   "sichtbar": [
-   "Teil bewerten",
    "Stapel",
-   "Teile",
+   "Angebot prüfen",
+   "Erfassen",
    "Einnahmen",
    "Profil",
-   "Als Tabelle teilen",
-   "Nächstes Teil fotografieren",
-   "Jeans im Used-Look, Inserat fertig · 18 €"
+   "Erstes Teil fotografieren"
   ],
   "teil": 2
  },
  {
-  "knopf": "Angaben stimmen – an Vinted übergeben",
-  "schritt": 2,
-  "sekunden": 30.024362921714783,
-  "sichtbar": [
-   "Als Karte teilen"
-  ],
-  "teil": 2
- },
- {
-  "ergebnis": "Übergabe erreicht",
-  "sekunden_bis_uebergabe": 33.38919997215271,
+  "ergebnis": "Übergabe NICHT erreicht",
+  "sekunden_bis_uebergabe": 694.3021919727325,
   "teil": 2,
-  "tipper_im_test": 2
+  "tipper_im_test": 1
  }
 ]

@@ -105,8 +105,8 @@
 "paywall.headline.plan" = "Your hair in view until %@";
 "paywall.sub" = "Regular checks show change you don't notice in the mirror.";
 "paywall.b.checks" = "Unlimited hair checks for all three zones";
-"paywall.b.compare" = "Time travel: fade photos and compare density";
-"paywall.b.care" = "Care plan after every check, with a weekly routine";
+"paywall.b.compare" = "Every new check is compared with your last one: overlay photos, change per zone";
+"paywall.b.care" = "Care plan that adapts after every new check";
 "paywall.b.private" = "Checks only on your iPhone. Photos not stored by us, no training, no tracking, no ads";
 
 "scan.title" = "Hair check";
@@ -117,7 +117,7 @@
 "scan.step.2" = "Estimating density per zone …";
 "scan.step.3" = "Comparing with your last check …";
 "scan.step.4" = "Putting together your care plan …";
-"scan.describe" = "Optional: what have you noticed? (e.g. more hair in the brush)";
+"scan.describe" = "Optional: a question or what you noticed (e.g. \"Is this dandruff?\", \"More hair in the brush\")";
 "scan.extra.top" = "Top from above";
 "scan.extra.top.hint" = "Tilt your head slightly forward, hold the phone above your head, part as usual.";
 "scan.extra.crown" = "Crown from behind";
@@ -278,8 +278,8 @@
 "profile.routine.reset" = "Restore basic routine";
 "profile.reminders" = "Reminders";
 "profile.rem.check" = "On the day of the next check";
-"profile.rem.care" = "Routine in the evening (9 pm)";
-"profile.reminders.footer" = "After each check Haarbild schedules the reminder for the next date, never daily: hair only changes over weeks. Reminders come only from your iPhone, without an account.";
+"profile.rem.care" = "Routine in the evening (9 pm, only if nothing is ticked yet)";
+"profile.reminders.footer" = "After each check Haarbild schedules the reminder for your next check, not daily: hair only changes over weeks. The routine reminder stays quiet on days you have already ticked something. Reminders come only from your iPhone, without an account.";
 "rem.check" = "Time for your hair check. Same light as last time.";
 "rem.care" = "Have you thought of your scalp routine?";
 
@@ -394,3 +394,14 @@
 "photo.delete.title" = "Delete this photo?";
 "photo.delete.hint" = "Press and hold a photo to delete just that photo.";
 "correction.row" = "Corrected, not counted in your trend";
+"ask.title" = "Ask or add details";
+"ask.question" = "Your question about this result";
+"ask.question.p" = "e.g. Is this from colouring my hair?";
+"ask.fact" = "What Haarbild should know";
+"ask.fact.p" = "e.g. Hair was freshly washed";
+"ask.answer" = "Answer to your question";
+"ask.button" = "Ask";
+"result.condition" = "Hair condition";
+"result.share" = "Share";
+"paywall.b.free" = "Free without a subscription: 3 checks, your full history, time travel, treatments and the sheet for your dermatologist";
+"today.due.hint" = "Tap “Hair check” below";

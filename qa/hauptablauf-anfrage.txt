@@ -2,3 +2,7 @@
 Wiederwert Denimjeans2.JPG|A pair of white shoes.jpg
 # 23:10 UTC erneut: Lauf 1 lief im Demo-Modus (App nimmt nur https), jetzt mit HTTPS-Vorschaltung.
 Wiederwert Denimjeans2.JPG|A pair of white shoes.jpg
+# 29.11. 01:50 UTC: neuer Stand (Rezept mit Preistabelle 44564b3, ohne Zufall), heutiges Modell
+Wiederwert Denimjeans2.JPG|A pair of white shoes.jpg
+# 29.11. 02:45 UTC: erneut, Knopf heißt jetzt „An Vinted übergeben“ (Lauf 02:34 erreichte die Übergabe nicht, weil der Test den Knopf nicht kannte)
+Wiederwert Denimjeans2.JPG|A pair of white shoes.jpg

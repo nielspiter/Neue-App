@@ -6,84 +6,91 @@
   "license": "CC BY-SA 4.0"
  },
  "antwort": {
-  "is_fashion_item": false,
+  "is_fashion_item": true,
   "item": {
-   "title": "Stoffprobe mit Farbkarte",
+   "title": "Hose mit braunem Seitenstreifen",
    "brand": "",
-   "category": "Sonstiger Gebrauchsgegenstand",
+   "category": "Hose",
    "size": "",
-   "color": "blau, braun",
+   "color": "Dunkelblau/Braun",
    "material": "",
    "audience": "unknown"
   },
   "brand_confidence": "low",
-  "brand_clues": [
-   "KODAK Color Control Patches"
-  ],
+  "item_group": "jeans_trousers",
+  "price_class": "no_name",
+  "brand_clues": [],
   "material_basis": "unknown",
   "tags_attached": false,
   "luxury_suspected": false,
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Für eine einzelne Stoffprobe bzw. ein technisches Muster ist der Wiederverkaufswert sehr gering; das Bild zeigt keinen klaren Sammler- oder Markenartikel, sondern vor allem die Farbkarte und ein Textilstück.",
+  "price_reason": "Eine schlichte Hose ohne erkennbare Marke oder Materialangabe erzielt gebraucht meist nur einen kleinen Betrag; der sichtbare Seitenstreifen macht sie etwas auffälliger, aber nicht deutlich wertvoller.",
+  "evidence": {
+   "kind": "Form und Bundbereich",
+   "brand": "",
+   "size": "",
+   "material": ""
+  },
   "condition": {
    "grade": "good",
    "flaws": [
-    "Licht- und Farbschatten im Bild",
-    "keine weiteren klaren Gebrauchsspuren sicher erkennbar"
+    "leichte Gebrauchsspuren sichtbar",
+    "mögliche kleine Druck-/Faltspuren am Stoff"
    ],
-   "summary": "Insgesamt ordentlich, aber der genaue Zustand des Materials ist nur eingeschränkt beurteilbar."
+   "summary": "Der Zustand wirkt insgesamt ordentlich, genaue Material- oder Markendetails sind auf dem Foto nicht erkennbar."
   },
   "price": {
-   "low": 0,
-   "typical": 5,
-   "high": 10,
+   "low": 4,
+   "typical": 6,
+   "high": 9,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 0,
-    "typical": 5,
-    "high": 10,
-    "sell_days": 60,
-    "note": "Eher ungeeignet, da kein klassisches Mode- oder Accessoire-Teil."
+    "low": 4,
+    "typical": 6,
+    "high": 9,
+    "sell_days": 14,
+    "note": "Gut für Modekäufer, wenn die Hose sauber fotografiert und gut beschrieben ist."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 0,
+    "low": 3,
     "typical": 5,
-    "high": 10,
-    "sell_days": 30,
-    "note": "Am ehesten lokal oder als Deko/Sammlerobjekt verkäuflich."
+    "high": 8,
+    "sell_days": 10,
+    "note": "Vor Ort und für günstige Hosen oft passend, aber meist mit Verhandlung."
    },
    {
     "marketplace": "ebay",
-    "low": 0,
-    "typical": 5,
-    "high": 15,
-    "sell_days": 45,
-    "note": "Für Sammel- oder Technikinteressierte möglich, aber Nische."
+    "low": 3,
+    "typical": 6,
+    "high": 9,
+    "sell_days": 21,
+    "note": "Eher für Käufer, die gezielt nach einer bestimmten Optik suchen."
    }
   ],
-  "best_market": "kleinanzeigen",
+  "best_market": "vinted",
   "listing": {
-   "title": "Stoffprobe mit Farbkarte",
-   "description": "Verkaufe die abgebildete Stoffprobe mit Farbkarte.\nDer Zustand ist gebraucht, der genaue Materialzustand ist auf dem Foto nur eingeschränkt beurteilbar.\nPrivate sale.\n",
+   "title": "Hose mit braunem Seitenstreifen",
+   "description": "Schlichte Hose in dunkler Farbe mit braunem Seitenstreifen. Der Zustand ist insgesamt ordentlich, leichte Gebrauchsspuren sind sichtbar. Weitere Details zu Marke, Größe oder Material sind auf dem Foto nicht erkennbar. Privatverkauf.",
    "hashtags": [
-    "Stoffprobe",
-    "Farbkarte",
-    "Vintage",
-    "Textilmuster"
+    "hose",
+    "streifen",
+    "dunkelblau",
+    "vintage",
+    "casual"
    ]
   },
   "tips": [
-   "Möglichst scharf und frontal fotografieren, damit die Farben und die Oberfläche besser erkennbar sind.",
-   "Falls vorhanden, Herkunft oder Verwendungszweck dazuschreiben; das hilft bei Sammlern.",
-   "Als Deko-, Foto- oder Musterobjekt einstellen, nicht als Modeartikel."
+   "Ein Foto der kompletten Hose und des Etiketts ergänzt die Anzeige sinnvoll.",
+   "Vor dem Einstellen waschen und glatt aufhängen, damit der Stoff besser wirkt.",
+   "Mit genauer Größenangabe lässt sich die Hose meist schneller verkaufen."
   ],
-  "search_query": "Kodak Farbkarte Stoffprobe",
-  "note": "Die Zuordnung ist unsicher, weil auf dem Foto kein klarer regulärer Verkaufsartikel erkennbar ist."
+  "search_query": "Hose Seitenstreifen",
+  "note": "Marke, Größe und Material sind auf dem Foto nicht erkennbar, daher nur eine vorsichtige Schätzung."
  }
 }
