@@ -2,7 +2,7 @@
  {
   "knopf": "Essen fotografieren",
   "schritt": 1,
-  "sekunden": 1.2049459218978882,
+  "sekunden": 21.98751699924469,
   "sichtbar": [
    "Heute",
    "Tagebuch",
@@ -17,36 +17,36 @@
   "teil": 1
  },
  {
-  "alle_knoepfe": [
+  "knopf": "Passt, Teller fotografieren",
+  "schritt": 2,
+  "sekunden": 33.06747508049011,
+  "sichtbar": [
    "Passt, Teller fotografieren",
    "Nicht jetzt",
    "Schließen",
-   "Heute (verdeckt)",
-   "Tagebuch (verdeckt)",
-   "Essen fotografieren (verdeckt)",
-   "Fortschritt (verdeckt)",
-   "Profil (verdeckt)",
-   "Mehr dazu (verdeckt)",
-   "Datenschutz von GainPlate",
-   "Datenschutz von OpenAI (verdeckt)",
-   "Ohne Foto (verdeckt)",
-   "Vorheriger Tag (verdeckt)",
-   "Nächster Tag (verdeckt)",
-   "Wochenplan und Einkaufsliste, Sieben Tage Gerichte für dein Ziel, Einkauf zum Abhaken und Teilen. (verdeckt)"
+   "Datenschutz von GainPlate"
   ],
-  "teil": 1,
-  "wartet": true
+  "teil": 1
  },
  {
-  "ergebnis": "Übergabe NICHT erreicht",
-  "sekunden_bis_uebergabe": 93.54800999164581,
+  "knopf": "Zum Tagebuch hinzufügen",
+  "schritt": 3,
+  "sekunden": 54.49405300617218,
+  "sichtbar": [
+   "Abbrechen"
+  ],
+  "teil": 1
+ },
+ {
+  "ergebnis": "Übergabe erreicht",
+  "sekunden_bis_uebergabe": 57.705751061439514,
   "teil": 1,
-  "tipper_im_test": 1
+  "tipper_im_test": 3
  },
  {
   "knopf": "Essen fotografieren",
   "schritt": 1,
-  "sekunden": 1.2107219696044922,
+  "sekunden": 1.1725980043411255,
   "sichtbar": [
    "Heute",
    "Tagebuch",
@@ -56,41 +56,32 @@
    "Ohne Foto",
    "Vorheriger Tag",
    "Nächster Tag",
+   "Zunehm-Shake (Milch, Banane, Haferflocken, Erdnussbutter) eintragen",
+   "Käsebrot eintragen",
+   "Toast mit Erdnussbutter eintragen",
    "Wochenplan und Einkaufsliste, Sieben Tage Gerichte für dein Ziel, Einkauf zum Abhaken und Teilen."
   ],
   "teil": 2
  },
  {
-  "alle_knoepfe": [
-   "Passt, Teller fotografieren",
-   "Nicht jetzt",
-   "Schließen",
-   "Heute (verdeckt)",
-   "Tagebuch (verdeckt)",
-   "Essen fotografieren (verdeckt)",
-   "Fortschritt (verdeckt)",
-   "Profil (verdeckt)",
-   "Mehr dazu (verdeckt)",
-   "Datenschutz von GainPlate",
-   "Datenschutz von OpenAI (verdeckt)",
-   "Ohne Foto (verdeckt)",
-   "Vorheriger Tag (verdeckt)",
-   "Nächster Tag (verdeckt)",
-   "Wochenplan und Einkaufsliste, Sieben Tage Gerichte für dein Ziel, Einkauf zum Abhaken und Teilen. (verdeckt)"
+  "knopf": "Zum Tagebuch hinzufügen",
+  "schritt": 2,
+  "sekunden": 16.476317048072815,
+  "sichtbar": [
+   "Fortschritt"
   ],
-  "teil": 2,
-  "wartet": true
+  "teil": 2
  },
  {
-  "ergebnis": "Übergabe NICHT erreicht",
-  "sekunden_bis_uebergabe": 96.5140860080719,
+  "ergebnis": "Übergabe erreicht",
+  "sekunden_bis_uebergabe": 19.662755012512207,
   "teil": 2,
-  "tipper_im_test": 1
+  "tipper_im_test": 2
  },
  {
   "knopf": "Essen fotografieren",
   "schritt": 1,
-  "sekunden": 2.3951399326324463,
+  "sekunden": 1.224668025970459,
   "sichtbar": [
    "Heute",
    "Tagebuch",
@@ -100,35 +91,25 @@
    "Ohne Foto",
    "Vorheriger Tag",
    "Nächster Tag",
+   "Zunehm-Shake (Milch, Banane, Haferflocken, Erdnussbutter) eintragen",
+   "Käsebrot eintragen",
    "Wochenplan und Einkaufsliste, Sieben Tage Gerichte für dein Ziel, Einkauf zum Abhaken und Teilen."
   ],
   "teil": 3
  },
  {
-  "alle_knoepfe": [
-   "Passt, Teller fotografieren",
-   "Nicht jetzt",
-   "Schließen",
-   "Heute (verdeckt)",
-   "Tagebuch (verdeckt)",
-   "Essen fotografieren (verdeckt)",
-   "Fortschritt (verdeckt)",
-   "Profil (verdeckt)",
-   "Mehr dazu (verdeckt)",
-   "Datenschutz von GainPlate",
-   "Datenschutz von OpenAI (verdeckt)",
-   "Ohne Foto (verdeckt)",
-   "Vorheriger Tag (verdeckt)",
-   "Nächster Tag (verdeckt)",
-   "Wochenplan und Einkaufsliste, Sieben Tage Gerichte für dein Ziel, Einkauf zum Abhaken und Teilen. (verdeckt)"
+  "knopf": "Zum Tagebuch hinzufügen",
+  "schritt": 2,
+  "sekunden": 25.77969002723694,
+  "sichtbar": [
+   "Fortschritt"
   ],
-  "teil": 3,
-  "wartet": true
+  "teil": 3
  },
  {
-  "ergebnis": "Übergabe NICHT erreicht",
-  "sekunden_bis_uebergabe": 115.3677579164505,
+  "ergebnis": "Übergabe erreicht",
+  "sekunden_bis_uebergabe": 29.009305000305176,
   "teil": 3,
-  "tipper_im_test": 1
+  "tipper_im_test": 2
  }
 ]
