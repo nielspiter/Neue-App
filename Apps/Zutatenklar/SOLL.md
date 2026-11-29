@@ -291,6 +291,10 @@ keine Testfotos gegen die KI. Was nur am Bild zu prüfen ist, zählt höchstens 
 und wird neu berechnet, sobald die Belegfotos aus der CI vorliegen. Erwartung ehrlich: deutlich niedriger.
 
 ## 11. Nächste Runde (in dieser Reihenfolge; nachrangig, höchstens ein Mac-Lauf je Runde, erst nach Wiederwert)
+- **Nr. 38 (keine Scheinzahlen) prüfen:** Zutatenklar schätzt keine Größen aus dem Foto; die Zahl der Zutaten ist gezählt,
+  nicht geschätzt. Offen ist nur die Herkunft einer Zutat, die nicht in der Tabelle steht und die die KI einordnet: Sie muss
+  in Ergebnis, Bildkarte, Text-Export und Herstellerfrage als Vermutung erscheinen („laut KI vermutlich …“), nie als
+  Tatsache. Dazu ein Test. Kein eigener Lauf, in der nächsten Runde mitnehmen.
 
 1. **Nachfragen zum Ergebnis (Nr. 32):** gebaut mit Kern-Aufruf `followUp` und Rezept `halal-frage` (Proxy-Tests grün, Swift wartet auf den Mac-Lauf). Mit echtem Guthaben einmal an 5 Zutaten prüfen (Gelatine, E471, Aroma mit Alkohol, Karmin, Lab): kein religiöses Urteil, Antwort passt zur Zutat.
 2. Freigabetest und Direktvergleich mit ChatGPT (Nr. 24): ruht nach Nr. 36 bis vor dem Einreichen (keine bezahlten Vergleiche in der Testphase). Foto-Tests nur nach Änderungen an Rezept oder Antwort-Verarbeitung, kleiner Satz, günstiges Modell.
