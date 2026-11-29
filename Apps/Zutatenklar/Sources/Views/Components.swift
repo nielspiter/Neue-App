@@ -37,7 +37,7 @@ extension CheckStatus {
     var color: Color { tone.color }
 }
 
-/// Zustand eines Produkts als Zeichen + Wort (Listen).
+/// Zustand eines Produkts als Zeichen + Wort (Listen); gleiches Wort wie die Gruppen-Überschrift (A12).
 struct StatusMark: View {
     @Environment(\.theme) private var theme
     let status: CheckStatus

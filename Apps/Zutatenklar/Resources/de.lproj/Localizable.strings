@@ -273,7 +273,7 @@
 "shelf.section.unclear" = "Fraglich";
 "shelf.section.incomplete" = "Nicht vollständig gelesen";
 "shelf.section.conflicts" = "Passt nicht";
-"status.fits" = "passt";
+"status.fits" = "nichts Fragliches gefunden";
 "status.unclear" = "fraglich";
 "status.incomplete" = "nicht vollständig gelesen";
 "status.conflicts" = "passt nicht";
