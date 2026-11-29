@@ -25,6 +25,24 @@ enum Climate {
     /// Ab etwa 80 % Feuchte an der Oberfläche kann Schimmel wachsen.
     static let moldSurfaceHumidity: Double = 80
 
+    /// Höchste Raumfeuchte, bei der die kalte Ecke (`drop` Grad kälter) unter 80 % bleibt. Ganze Prozent, abgerundet.
+    static func maxRoomHumidity(temperature: Double, drop: Double = 5) -> Int {
+        let value = moldSurfaceHumidity * saturationPressure(temperature - drop) / saturationPressure(temperature)
+        return Int(min(max(value, 0), 100).rounded(.down))
+    }
+
+    /// Wasser in der Luft in g/m³ (absolute Feuchte).
+    static func absoluteHumidity(temperature: Double, humidity: Double) -> Double {
+        216.7 * saturationPressure(temperature) * min(max(humidity, 0), 100) / 100 / (273.15 + temperature)
+    }
+
+    /// Bringt Lüften jetzt etwas? Ja, wenn die Außenluft deutlich weniger Wasser trägt als die Raumluft.
+    static func airingHelps(insideTemperature: Double, insideHumidity: Double,
+                            outsideTemperature: Double, outsideHumidity: Double) -> Bool {
+        absoluteHumidity(temperature: outsideTemperature, humidity: outsideHumidity)
+            < absoluteHumidity(temperature: insideTemperature, humidity: insideHumidity) * 0.9
+    }
+
     enum Rating: String {
         case dry, good, elevated, high
 

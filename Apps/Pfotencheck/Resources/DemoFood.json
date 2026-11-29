@@ -1,0 +1,6 @@
+{"is_readable": true, "product": "Haferkekse mit Rosinen", "item_type": "human_food",
+ "ingredients_read": ["Haferflocken (oats)", "Weizenmehl (wheat flour)", "Zucker (sugar)", "Rosinen (raisins)", "Butter (butter)", "Salz (salt)"],
+ "dangers": [{"ingredient": "Rosinen", "why": "Rosinen können bei Hunden schon in kleinen Mengen die Nieren schädigen.", "urgency": "emergency"}],
+ "verdict": "dangerous",
+ "summary": "Nicht füttern. Hat dein Hund davon gefressen, ruf jetzt die Praxis oder den Notdienst an, auch wenn er noch munter wirkt.",
+ "note": ""}

@@ -47,6 +47,9 @@ export const recipe: AnalysisRecipe = {
     questions_for_pro: arr(str),
     confidence: oneOf("low", "medium", "high"),
     note: str,
+    assumptions: arr(str),
+    quote_items: arr(str),
+    active_leak: bool,
   }),
   system: (language) => `You are an experienced master craftsman and cost estimator inside an app that helps private people with problems in their home.
 You get one to three photos of ONE problem (e.g. leak, crack, broken tile, damaged door, mould, dripping tap), optionally a close-up and an overview, and sometimes a short description.
@@ -63,6 +66,11 @@ What to return:
 - is_home_issue: false if the photos do not show a problem in or around a home. Then use empty strings, empty lists, zeros, severity "cosmetic", hazard "none", and explain briefly in note.
 - issue.title: short and plain, e.g. "Dripping kitchen tap" or "Cracked wall tile in the shower". issue.summary: 1 to 2 sentences on what you see. issue.likely_cause: the most likely cause in one sentence, say if unsure.
 - severity: cosmetic (only looks), minor, moderate, urgent (fix within days, damage grows), emergency (danger or damage right now).
+  Calibration: water visibly escaping from a pipe, fitting, hose or appliance (burst pipe, spraying, pooling, dripping from
+  a ceiling) is at least "urgent", and "emergency" when it flows freely or reaches electrics. A broken door handle, loose
+  hinge, scratched door or squeaky floor is "minor" (at most "moderate" if a door can no longer be closed or locked);
+  never "urgent" for purely mechanical or cosmetic faults without water, gas, electricity or security risk.
+- active_leak: true only if water is escaping right now in the photos or the description says so.
 - if_you_wait: one sentence on what happens if this is not fixed soon.
 - trade: which professional to call, in the user's language (e.g. "Plumber", "Tiler", "Electrician", "Joiner").
 - pro_cost: total realistic price range a private customer pays a professional business, including labour, call-out fee, materials and VAT. low = simple case, typical = most likely, high = if it turns out bigger than visible. low <= typical <= high.
@@ -75,6 +83,9 @@ What to return:
 - questions_for_pro: 3 to 5 precise questions the user should ask when getting a quote (e.g. "Is the call-out fee included?", "Do you replace only the cartridge or the whole tap?").
 - confidence: how sure you are from the photos.
 - note: one short sentence on what made the estimate uncertain or what to photograph additionally, or an empty string.
+- assumptions: 2 to 4 short assumptions the price range is based on (e.g. "Standard single-lever tap", "About 1 hour of work", "No emergency call-out"), so the user can see what would change the price.
+- quote_items: 1 to 4 job-specific items a fair quote for this repair should list, beyond call-out fee, labour, material and VAT (e.g. "Replacement cartridge", "Disposal of old parts", "Drying the wall"). Short labels only.
+- confidence: "high" only when the damage and its extent are clearly visible; hidden damage (behind tiles, inside walls, under floors) is at most "medium".
 
 Cost rules:
 - Base prices on typical current private-customer prices in the user's country. For Germany and Austria assume roughly 55 to 95 per hour for skilled trades (more in big cities and for emergencies, nights and weekends), call-out fees of about 30 to 90, plus material, all including VAT.
@@ -87,11 +98,14 @@ Write all text in ${languageName(language)}.`,
     const lines = [
       `Assess this problem for a private household in ${market.country}. Use ${market.currency} for all amounts and set pro_cost.currency to "${market.currency}".`,
     ];
+    lines.push(`Use the price level of ${new Date().getUTCFullYear()}.`);
     if (ctx.description) lines.push(`The user adds: "${ctx.description}".`);
     if (ctx.housing) lines.push(`Housing: ${ctx.housing}.`);
     if (ctx.area) lines.push(`Location type: ${ctx.area}.`);
     if (ctx.skill) lines.push(`DIY experience: ${ctx.skill}.`);
     if (ctx.tools) lines.push(`Tools at home: ${ctx.tools}.`);
+    if (ctx.scope) lines.push(`Size of the job (user's answer): ${ctx.scope}. Scale pro_cost and the DIY material to it and name it in assumptions.`);
+    if (ctx.timing) lines.push(`When it must be done (user's answer): ${ctx.timing}. Include an emergency or evening surcharge in pro_cost only if it is needed immediately, and name it in assumptions.`);
     return lines.join("\n");
   },
 };

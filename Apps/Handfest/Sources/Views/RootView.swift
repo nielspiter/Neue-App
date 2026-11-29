@@ -8,19 +8,22 @@ struct RootView: View {
     @Environment(\.modelContext) private var context
     @State private var tab = "home"
     @State private var showScan = false
+    @State private var showQuick = false
+    @State private var quick = QuickAnswers()
+    @State private var startAfterQuick = false
     @State private var openCase: RepairCase?
 
     var body: some View {
         TabShell(
             tabs: [
                 ShellTab(id: "home", title: T("tab.home"), systemImage: "house") {
-                    HomeView(onScan: { showScan = true })
+                    HomeView(onScan: { askFirst() })
                 },
                 ShellTab(id: "cases", title: T("tab.cases"), systemImage: "list.clipboard") {
-                    CasesView(onScan: { showScan = true }, openCase: $openCase)
+                    CasesView(onScan: { askFirst() }, openCase: $openCase)
                 },
                 ShellTab(id: "ledger", title: T("tab.ledger"), systemImage: "eurosign.circle") {
-                    LedgerView(onScan: { showScan = true })
+                    LedgerView(onScan: { askFirst() })
                 },
                 ShellTab(id: "profile", title: T("tab.profile"), systemImage: "person.crop.circle") {
                     ProfileScreen()
@@ -28,7 +31,7 @@ struct RootView: View {
             ],
             selection: $tab,
             scanLabel: T("scan.button"),
-            onScan: { showScan = true }
+            onScan: { askFirst() }
         )
         .badgeCelebration(store: badges)
         .onAppear {
@@ -38,14 +41,26 @@ struct RootView: View {
                 openCase = Ledger.sortedOpen((try? context.fetch(FetchDescriptor<RepairCase>())) ?? []).first
             }
         }
+        .sheet(isPresented: $showQuick, onDismiss: {
+            if startAfterQuick {
+                startAfterQuick = false
+                showScan = true
+            }
+        }) {
+            QuickQuestionsSheet { answers in
+                quick = answers
+                startAfterQuick = true
+                showQuick = false
+            }
+        }
         .fullScreenCover(isPresented: $showScan) {
             ScanFlowView<RepairAnalysis, ProblemResultView>(
-                config: AppRecipe.scanConfig(answers: OnboardingStore.load()),
+                config: AppRecipe.scanConfig(answers: OnboardingStore.load(), quick: quick),
                 countsAsScan: { $0.isUsable },
                 onClose: { showScan = false }
             ) { scan in
                 ProblemResultView(
-                    image: scan.image, analysis: scan.output, isDemo: scan.isDemo,
+                    image: ScreenshotSupport.shotImage ?? scan.image, analysis: scan.output, isDemo: scan.isDemo,
                     onRetake: scan.retake,
                     onDone: { saved in
                         if let saved {
@@ -61,8 +76,15 @@ struct RootView: View {
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
             guard wants else { return }
             core.wantsImmediateScan = false
+            quick = QuickAnswers()
             showScan = true
         }
+    }
+
+    /// Vor jedem Foto zwei Fragen zum Antippen (überspringbar).
+    private func askFirst() {
+        quick = QuickAnswers()
+        showQuick = true
     }
 }
 
@@ -71,6 +93,16 @@ struct RootView: View {
 enum ScreenshotSupport {
     static var startTab: String? { UserDefaults.standard.string(forKey: "startTab") }
     static var opensCase: Bool { UserDefaults.standard.bool(forKey: "openCase") }
+
+    /// Freies Beispielfoto des tropfenden Hahns (Resources/Samples/LIZENZEN.md).
+    static var sampleTap: UIImage? {
+        Bundle.main.url(forResource: "demo-wasserhahn", withExtension: "jpg").flatMap { UIImage(contentsOfFile: $0.path) }
+    }
+
+    /// Bei automatischen Bildschirmfotos das Beispielfoto statt des einfarbigen Platzhalters.
+    static var shotImage: UIImage? {
+        UserDefaults.standard.bool(forKey: "shotScan") ? sampleTap : nil
+    }
 
     /// Beispiel-Antworten des Fragebogens, damit Plan- und Profil-Fotos echte Werte zeigen.
     nonisolated static func seedAnswersIfRequested() {
@@ -87,10 +119,14 @@ enum ScreenshotSupport {
               let demo = try? JSONDecoder().decode(RepairAnalysis.self, from: data) else { return }
 
         // Der Beispiel-Schaden (tropfender Wasserhahn) als laufendes Projekt mit zwei Angeboten.
-        let tap = RepairCase(analysis: demo, photo: nil)
+        let tap = RepairCase(analysis: demo, photo: sampleTap.flatMap { ImagePrep.thumbnailJPEG($0) })
         tap.path = .pro
         tap.doneSteps = ["secure"]
-        tap.quotes = [Quote(company: "Sanitär Becker", amount: 145), Quote(company: "Hahn & Söhne", amount: 239)]
+        tap.quotes = [
+            Quote(company: "Sanitär Becker", amount: 145,
+                  included: [T("quote.item.callout"), T("quote.item.labour"), T("quote.item.material"), T("quote.item.vat")]),
+            Quote(company: "Hahn & Söhne", amount: 239)
+        ]
         tap.createdAt = Calendar.current.date(byAdding: .day, value: -4, to: .now) ?? .now
         context.insert(tap)
 
