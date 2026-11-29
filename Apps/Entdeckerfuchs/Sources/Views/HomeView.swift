@@ -20,21 +20,16 @@ struct HomeView: View {
                     greeting
                     missionCard
                     monthCard
-                    Button(action: onDiscover) {
-                        Label(T("home.discover"), systemImage: "binoculars.fill")
-                    }
-                    .buttonStyle(.primary)
-                    if !core.purchases.hasAccess {
-                        Text(T("home.left", DailyAllowance.left()))
-                            .font(theme.font(.footnote))
-                            .foregroundStyle(.secondary)
-                            .frame(maxWidth: .infinity)
-                    }
+                    // Ein einziger Entdecken-Knopf: der runde in der Leiste unten. Hier nur der Hinweis darauf.
+                    Label(core.purchases.hasAccess ? T("home.where") : T("home.where.left", DailyAllowance.left()),
+                          systemImage: "arrow.down.circle.fill")
+                        .font(theme.font(.subheadline, weight: .semibold))
+                        .foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity)
                     recent
                 }
                 .padding(20)
             }
-            .safeAreaPadding(.bottom, 72)
             .screenBackground()
             .navigationTitle(T("tab.home"))
         }

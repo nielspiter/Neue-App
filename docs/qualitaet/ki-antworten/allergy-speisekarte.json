@@ -9,8 +9,8 @@
   "is_food": true,
   "kind": "menu",
   "product": {
-   "name": "Sando Restaurant",
-   "brand": "Sando"
+   "name": "Scandia Restaurant",
+   "brand": ""
   },
   "list_readable": "none",
   "label_language": "",
@@ -19,7 +19,8 @@
   "traces_original": "",
   "traces_statement": "",
   "dishes": [],
-  "note": "Es ist nur die Vorderseite bzw. der Umschlag eines Menüs/Restaurants sichtbar, keine Zutaten- oder Gerichtsliste. Allergene sind daraus nicht lesbar.",
-  "tip": "Bitte die Rückseite oder eine Innenseite mit den Gerichten und Allergenangaben fotografieren."
+  "claims": [],
+  "note": "Es ist nur die Vorderseite eines Menüs/Restaurants zu sehen, keine Speisekarte oder Zutatenliste. Allergene lassen sich daraus nicht ablesen.",
+  "tip": "Bitte die Speisekarte oder die Rückseite mit den Gerichten und Allergenhinweisen fotografieren."
  }
 }
