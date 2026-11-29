@@ -176,4 +176,67 @@ final class WandklarTests: XCTestCase {
         XCTAssertEqual(Set(context.keys), ["housing", "sensitive"])
         XCTAssertEqual(context["sensitive"], "baby or small children")
     }
+
+    // MARK: Runde 1: ehrlicher Befund
+
+    func testAlternativesExcludeTheMainFinding() throws {
+        var analysis = try demo()
+        XCTAssertEqual(analysis.alternatives.count, 2)
+        analysis.alternativesRaw?.append(Alternative(kind: "mold", tellApart: "gleich"))
+        XCTAssertEqual(analysis.alternatives.count, 2)
+        analysis.alternativesRaw = nil
+        XCTAssertTrue(analysis.alternatives.isEmpty)
+    }
+
+    func testCausesAreCoarseLevels() {
+        XCTAssertEqual(CauseCheck.Likelihood(percent: 70), .likely)
+        XCTAssertEqual(CauseCheck.Likelihood(percent: 30), .possible)
+        XCTAssertEqual(CauseCheck.Likelihood(percent: 5), .unlikely)
+    }
+
+    func testDemoTitleNamesNoSpecies() throws {
+        XCTAssertFalse(try demo().finding.title.localizedCaseInsensitiveContains("schwarz"))
+    }
+
+    func testAreaRange() {
+        let b = AreaText.bounds(600)
+        XCTAssertEqual(b.low, 420)
+        XCTAssertEqual(b.high, 840)
+        XCTAssertTrue(AreaText.mayExceedLimit(4000))
+        XCTAssertFalse(AreaText.mayExceedLimit(1000))
+        XCTAssertFalse(AreaText.mayExceedLimit(6000))
+    }
+
+    /// Freigabetest: Eine geschätzte Fläche knapp unter der Grenze gibt keine Entwarnung, eine fehlende auch nicht.
+    func testEstimatedAreaNearLimitNeverAllowsDIY() throws {
+        var near = try demo()
+        near.areaCm2 = 4000
+        XCTAssertTrue(Rules.needsProfessional(near, sensitive: false))
+        XCTAssertFalse(Rules.diyRemovalAllowed(near, sensitive: false))
+        var unknown = try demo()
+        unknown.areaCm2 = 0
+        XCTAssertFalse(Rules.diyRemovalAllowed(unknown, sensitive: false))
+    }
+
+    /// Nachgemessen: Dann zählt die Zahl, nicht die Spanne, und alte Befunde ohne Feld bleiben lesbar.
+    func testMeasuredAreaReplacesEstimate() throws {
+        var spot = try demo()
+        XCTAssertFalse(spot.isMeasured)
+        spot.setMeasured(widthCm: 60, heightCm: 60) // 3600 cm²: geschätzt wäre das "könnte über 0,5 m² sein"
+        XCTAssertTrue(spot.isMeasured)
+        XCTAssertEqual(spot.areaCm2, 3600)
+        XCTAssertFalse(spot.mayExceedAreaLimit)
+        XCTAssertTrue(Rules.diyRemovalAllowed(spot, sensitive: false))
+        let data = try JSONEncoder().encode(spot)
+        XCTAssertTrue(try JSONDecoder().decode(MoldAnalysis.self, from: data).isMeasured)
+        spot.setMeasured(widthCm: 80, heightCm: 70)
+        XCTAssertTrue(Rules.needsProfessional(spot, sensitive: false))
+    }
+
+    /// Bei 20 °C und 5 Grad kälterer Ecke darf die Raumluft höchstens etwa 58 % haben.
+    func testMaxRoomHumidityAndAiring() {
+        XCTAssertEqual(Climate.maxRoomHumidity(temperature: 20), 58)
+        XCTAssertTrue(Climate.airingHelps(insideTemperature: 20, insideHumidity: 60, outsideTemperature: 5, outsideHumidity: 85))
+        XCTAssertFalse(Climate.airingHelps(insideTemperature: 20, insideHumidity: 40, outsideTemperature: 22, outsideHumidity: 70))
+    }
 }
