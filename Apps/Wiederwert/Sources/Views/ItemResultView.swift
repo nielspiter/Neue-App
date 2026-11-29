@@ -93,11 +93,31 @@ struct ItemResultView: View {
     }
 
     private var content: some View {
+        ScrollViewReader { reader in
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 header
                 if analysis.needsAuthenticityCheck || Selling.isOftenFaked(brand: analysis.item.brand, title: analysis.item.title) {
                     FakeChecklist()
+                }
+                // Mangel- oder Stoff-Nahaufnahme ohne Gesamtbild: Übersichtsfoto statt Ablehnung (Astra-Urteil 2, Nr. 4).
+                if analysis.closeUp == true {
+                    Button(action: onRetake) {
+                        HStack(spacing: 12) {
+                            Image(systemName: "viewfinder").font(.title3).foregroundStyle(.orange)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(T("result.closeUp.title")).font(theme.font(.subheadline, weight: .semibold))
+                                Text(T("result.closeUp.body")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                            Spacer(minLength: 0)
+                            Image(systemName: "camera.fill").font(.footnote.weight(.bold)).foregroundStyle(theme.accent)
+                        }
+                        .padding(14)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(Color.orange.opacity(0.08), in: RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
                 }
                 // Sofort ausgewertet, ohne Etikettfoto: fehlende Marke oder Größe gleich hier ergänzen (genauerer Preis).
                 if canReanalyze && (analysis.item.brand.isEmpty || analysis.item.size.isEmpty) {
@@ -120,9 +140,10 @@ struct ItemResultView: View {
                     }
                     .buttonStyle(.plain)
                 }
+                // Reihenfolge (Astra-Urteil 2): Foto und Teil, Verkaufsurteil, Spanne mit Herkunft, Einstellpreis als Wahl, Inserat.
                 if showPrice {
-                    priceCard
                     VerdictCard(verdict: SellVerdict.judge(analysis))
+                    priceCard
                 }
                 ListingCheckCard(
                     analysis: analysis,
@@ -134,6 +155,7 @@ struct ItemResultView: View {
                     onChange: { showCorrection = true },
                     onCopied: markCopied
                 )
+                .id("listing")
                 if showPrice {
                     SectionHeader(T("result.markets"))
                     MarketComparison(
@@ -153,6 +175,13 @@ struct ItemResultView: View {
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
+        }
+        .onAppear {
+            // Nur für Belegbilder (`-shotScrollTo listing`): direkt zur Inseratskarte mit „Dir bleiben“-Rechnung.
+            if UserDefaults.standard.string(forKey: "shotScrollTo") == "listing" {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { reader.scrollTo("listing", anchor: .top) }
+            }
+        }
         }
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 8) {
@@ -303,7 +332,19 @@ struct ItemResultView: View {
     private var priceCard: some View {
         Card(padding: 20) {
             VStack(alignment: .leading, spacing: 14) {
-                PriceHero(estimate: analysis.price, caption: T("result.price"))
+                // Hauptwert ist die Spanne, nicht eine Einzelzahl: die Zahl ist eine Schätzung.
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(T("result.price")).font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.secondary)
+                    Text(EstimateRange.text(low: analysis.price.normalized.low, high: analysis.price.normalized.high) {
+                        Money.format($0, currency: analysis.price.normalized.currency)
+                    })
+                    .font(.system(size: 40, weight: .bold, design: theme.fontDesign))
+                    .foregroundStyle(theme.accent)
+                    .minimumScaleFactor(0.6).lineLimit(1)
+                    Text(Selling.priceSourceNote(of: analysis)).font(theme.font(.caption)).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .accessibilityElement(children: .combine)
                 ConfidenceBadge(Selling.confidence(of: analysis), reason: Selling.confidenceReason(of: analysis), style: .meter)
                 PriceStrategyPicker(estimate: analysis.price, selection: $strategy)
                 Label(T("result.haggle",
@@ -313,12 +354,9 @@ struct ItemResultView: View {
                     .font(theme.font(.footnote, weight: .medium))
                     .fixedSize(horizontal: false, vertical: true)
                 ReasonRow(T("reason.price"), because: Selling.priceReason(of: analysis), systemImage: "text.magnifyingglass")
-                Text(T("result.keep")).font(theme.font(.caption)).foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
                 SourceNote(.estimated)
                 // Beleg direkt an der Zahl (Vorlage Bidstitch): verkaufte, nicht angebotene Artikel bei eBay.
                 if let url = Marketplaces.ebay.searchURL(for: analysis.searchQuery.isEmpty ? analysis.item.title : analysis.searchQuery) {
-                    Text(T("result.noProof")).font(theme.font(.caption)).foregroundStyle(.secondary)
                     Link(destination: url) {
                         Label(T("result.soldProof"), systemImage: "checkmark.seal")
                             .font(theme.font(.footnote, weight: .semibold))

@@ -6,86 +6,97 @@
   "license": "CC BY-SA 4.0"
  },
  "antwort": {
-  "is_fashion_item": false,
+  "is_fashion_item": true,
   "item": {
-   "title": "Hamilton Beach Mini-Backofen",
+   "title": "Hamilton Beach Toaster-Ofen",
    "brand": "Hamilton Beach",
-   "category": "Küchengerät",
+   "category": "Toaster-Ofen",
    "size": "",
    "color": "Weiß",
-   "material": "",
-   "audience": "unknown"
+   "material": "Metall/Kunststoff",
+   "audience": "unisex"
   },
   "brand_confidence": "medium",
+  "item_group": "other",
+  "price_class": "mid",
   "brand_clues": [
-   "sichtbarer Schriftzug Hamilton Beach",
-   "typisches kleines Küchengerät/Toasterofen-Design"
+   "Logo/Schriftzug Hamilton Beach auf der Front",
+   "Bedienknöpfe und Typik eines kleinen Toaster-Ofens"
   ],
-  "material_basis": "unknown",
+  "material_basis": "visual",
   "tags_attached": false,
+  "close_up": false,
   "luxury_suspected": false,
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Hamilton Beach Mini-Backöfen sind gebraucht nur begrenzt gefragt; der sichtbare Rost und die starke Verschmutzung drücken den Preis deutlich.",
+  "price_reason": "Hamilton Beach Toaster-Öfen sind gebraucht eher Nischenware; der sichtbare Rost und die starke Nutzung drücken den Preis deutlich.",
+  "evidence": {
+   "kind": "Frontansicht eines Toaster-Ofens",
+   "brand": "Schriftzug auf der Front unten rechts",
+   "size": "",
+   "material": "sichtbare Gehäuseoberfläche"
+  },
   "condition": {
    "grade": "fair",
    "flaws": [
-    "deutliche Roststellen an der Tür/Unterkante",
-    "starke Verschmutzung innen und außen",
-    "Vergilbung/Abnutzung am Gehäuse"
+    "deutlicher Rost an der Türkante",
+    "starke Gebrauchsspuren und Verschmutzung",
+    "verfärbte/abgenutzte Innenfläche"
    ],
-   "summary": "Gebrauchter Zustand mit sichtbaren Rost- und Schmutzspuren; Funktion ist auf dem Foto nicht prüfbar."
+   "summary": "Zustand deutlich gebraucht; Funktion wurde vom Foto nicht getestet."
   },
   "price": {
-   "low": 5,
-   "typical": 10,
-   "high": 15,
+   "low": 10,
+   "typical": 20,
+   "high": 30,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 5,
-    "typical": 10,
-    "high": 15,
-    "sell_days": 60,
-    "note": "Für Elektronik/Küchengeräte eher weniger passend, Nachfrage ist dort begrenzt."
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Für Haushaltsgeräte hier kaum passend."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 5,
-    "typical": 10,
-    "high": 15,
-    "sell_days": 21,
-    "note": "Lokale Abholung passt gut bei sperrigen kleinen Haushaltsgeräten."
+    "low": 10,
+    "typical": 20,
+    "high": 30,
+    "sell_days": 14,
+    "note": "Lokale Abholung passt bei kleinem Küchengerät am besten."
    },
    {
     "marketplace": "ebay",
-    "low": 5,
-    "typical": 15,
-    "high": 20,
-    "sell_days": 45,
-    "note": "Online erreichbar, aber Zustand und Versandkosten bremsen den Verkauf."
+    "low": 10,
+    "typical": 20,
+    "high": 30,
+    "sell_days": 21,
+    "note": "Bundesweite Käufer möglich, aber Versand und Zustand bremsen."
    }
   ],
   "best_market": "kleinanzeigen",
   "listing": {
-   "title": "Hamilton Beach Mini-Backofen",
-   "description": "Kleiner Mini-Backofen von Hamilton Beach in gebrauchten Zustand.\nSichtbare Roststellen an der Tür/Unterkante sowie deutliche Verschmutzungen innen und außen.\nFunktion wurde nicht getestet.\nPrivatverkauf.",
+   "title": "Hamilton Beach Toaster-Ofen",
+   "description": "Kleiner Toaster-Ofen von Hamilton Beach in gebrauchtem Zustand.\nDie Tür und das Innere zeigen deutliche Gebrauchsspuren und Rost an der Kante.\nFunktion wurde nicht getestet.\nPrivatverkauf.",
    "hashtags": [
-    "mini-backofen",
-    "toasterofen",
-    "küchengerät",
-    "hamiltonbeach"
+    "ToasterOfen",
+    "HamiltonBeach",
+    "Küchengerät",
+    "Backofen",
+    "gebraucht"
    ]
   },
   "tips": [
-   "Vor dem Verkauf gründlich reinigen, das hebt den Preis etwas.",
-   "Funktionsprüfung mit kurzem Testlauf erwähnen, falls er einwandfrei heizt.",
-   "Für Abholung auf Kleinanzeigen einstellen, da Versand unpraktisch ist."
+   "Vor dem Verkauf gründlich reinigen und den Rost ehrlich zeigen.",
+   "Ein Foto vom Typenschild und vom Innenraum ergänzt die Anzeige.",
+   "Am besten als Abholung anbieten, da das Gerät sperrig ist."
   ],
-  "search_query": "Hamilton Beach Mini-Backofen",
-  "note": "Funktion und Modellbezeichnung sind nur teilweise erkennbar, daher vorsichtig geschätzt."
+  "search_query": "Hamilton Beach Toaster Ofen",
+  "note": "Funktion und genaue Modellbezeichnung sind auf dem Foto nicht sicher erkennbar.",
+  "price_source": "model"
  }
 }

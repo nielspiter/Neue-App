@@ -8,82 +8,92 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "Vintage Hemd",
+   "title": "Hemdbluse",
    "brand": "",
-   "category": "Hemd",
+   "category": "Hemdbluse",
    "size": "",
    "color": "Creme",
    "material": "vermutlich Baumwolle",
    "audience": "men"
   },
   "brand_confidence": "low",
+  "item_group": "shirt_blouse",
+  "price_class": "no_name",
   "brand_clues": [],
   "material_basis": "visual",
   "tags_attached": false,
+  "close_up": false,
   "luxury_suspected": false,
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Ein schlichtes Vintage-Hemd ohne erkennbaren Markenhinweis erzielt gebraucht nur einen kleinen Betrag; der sichtbare Tragezustand drückt den Preis etwas.",
+  "price_reason": "Eine schlichte Hemdbluse ohne erkennbare Marke hat gebraucht nur einen geringen Wert; die sichtbaren Knitter und leichten Flecken drücken den Preis zusätzlich.",
+  "evidence": {
+   "kind": "Form und Knopfleiste",
+   "brand": "",
+   "size": "",
+   "material": "Optik des Stoffes"
+  },
   "condition": {
-   "grade": "good",
+   "grade": "fair",
    "flaws": [
     "starke Knitterfalten",
-    "sichtbare Verfärbungen/Schmutzspuren",
-    "leichte Gebrauchsspuren an den Ärmeln und am Saum"
+    "sichtbare Flecken/Verfärbungen vorne",
+    "leichte Gebrauchsspuren an den Ärmeln"
    ],
-   "summary": "Gebrauchter Zustand mit deutlichen Falten und sichtbaren Verschmutzungen, insgesamt noch verkäuflich."
+   "summary": "Gebrauchtzustand mit deutlichen Knitterfalten und sichtbaren Flecken; keine Etiketten erkennbar."
   },
   "price": {
-   "low": 10,
-   "typical": 15,
-   "high": 20,
+   "low": 3,
+   "typical": 4,
+   "high": 5,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 10,
-    "typical": 15,
-    "high": 20,
+    "low": 3,
+    "typical": 4,
+    "high": 5,
     "sell_days": 21,
-    "note": "Gut für günstige Vintage-Mode und unkomplizierten Versand."
+    "note": "Für günstige Kleidung gut geeignet, wenn die Flecken ehrlich gezeigt werden."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 8,
-    "typical": 12,
-    "high": 18,
-    "sell_days": 18,
-    "note": "Lokal interessant, wenn jemand ein schlichtes Hemd abholt."
+    "low": 2,
+    "typical": 3,
+    "high": 4,
+    "sell_days": 14,
+    "note": "Lokal eher als günstiges Einzelteil oder im Paket verkäuflich."
    },
    {
     "marketplace": "ebay",
-    "low": 10,
-    "typical": 15,
-    "high": 20,
+    "low": 3,
+    "typical": 4,
+    "high": 5,
     "sell_days": 30,
-    "note": "Nur sinnvoll, wenn es als Vintage-/Kostümteil gesucht wird."
+    "note": "Ohne Marke und mit Flecken meist nur mit Geduld verkäuflich."
    }
   ],
   "best_market": "vinted",
   "listing": {
-   "title": "Vintage Hemd creme",
-   "description": "Schlichtes Vintage-Hemd in creme. Der Zustand ist gebraucht mit sichtbaren Verfärbungen, Schmutzspuren und starken Knitterfalten. Bitte die Fotos genau ansehen. Privatverkauf.",
+   "title": "Hemdbluse creme, langarm",
+   "description": "Schlichte Hemdbluse in Creme mit langen Ärmeln. Der Zustand ist gebraucht mit deutlichen Knitterfalten und sichtbaren Flecken/Verfärbungen vorne. Privatverkauf.",
    "hashtags": [
-    "vintage",
-    "hemd",
-    "creme",
-    "retro",
-    "langarm"
+    "Hemdbluse",
+    "Langarm",
+    "Creme",
+    "Vintage",
+    "gebraucht"
    ]
   },
   "tips": [
-   "Vor dem Einstellen waschen und gut dämpfen/bügeln.",
-   "Die Verfärbungen und Bündchen nah fotografieren, damit der Zustand transparent ist.",
-   "Als Vintage-, Kostüm- oder Basic-Teil mit passenden Keywords einstellen."
+   "Vor dem Einstellen waschen und gut bügeln.",
+   "Flecken in Nahaufnahme ehrlich zeigen.",
+   "Als günstiges Einzelteil oder im Paket anbieten."
   ],
-  "search_query": "Vintage Hemd creme",
-  "note": "Marke, Größe und genaues Material sind auf dem Foto nicht erkennbar."
+  "search_query": "Hemdbluse creme",
+  "note": "Marke und Größe sind auf dem Foto nicht erkennbar.",
+  "price_source": "table"
  }
 }

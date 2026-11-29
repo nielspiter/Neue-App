@@ -22,13 +22,16 @@ public struct TabShell: View {
     let scanLabel: String
     let onScan: () -> Void
     let hidesScanButtonOn: Set<String>
+    let scanTitle: String?
     @Binding var selection: String
 
     /// `tabs`: zwei bis vier Einträge. Bei der Leiste mit Mittelknopf am besten vier (zwei links, zwei rechts).
     /// `hidesScanButtonOn`: Kennungen der Bereiche, in denen der schwebende Kamera-Knopf fehlt, weil der Bereich
     /// selbst schon groß zur Kamera führt (sonst doppelte Knöpfe). Wirkt bei der schwebenden und der klassischen
     /// Leiste; der Mittelknopf der Leiste `.dock` gehört zur Leiste und bleibt.
-    public init(tabs: [ShellTab], selection: Binding<String>, scanLabel: String, hidesScanButtonOn: Set<String> = [], onScan: @escaping () -> Void) {
+    /// `scanTitle`: kurzes Wort unter dem Mittelknopf der Leiste `.dock` (z. B. „Erfassen"). `nil` = nur das Symbol.
+    public init(tabs: [ShellTab], selection: Binding<String>, scanLabel: String, scanTitle: String? = nil, hidesScanButtonOn: Set<String> = [], onScan: @escaping () -> Void) {
+        self.scanTitle = scanTitle
         self.hidesScanButtonOn = hidesScanButtonOn
         self.tabs = tabs
         self._selection = selection
@@ -90,6 +93,23 @@ public struct TabShell: View {
         return HStack(alignment: .center, spacing: 0) {
             ForEach(tabs.prefix(half)) { stackedTab($0) }
             Button(action: scan) {
+                if let scanTitle {
+                    // Mit Wort: etwas kleinerer Knopf, das Wort steht auf der Höhe der anderen Beschriftungen.
+                    VStack(spacing: 3) {
+                        Image(systemName: theme.scanSymbol)
+                            .font(.system(size: 21, weight: .bold))
+                            .foregroundStyle(theme.onAccent)
+                            .frame(width: 54, height: 54)
+                            .background(theme.actionFill, in: Circle())
+                            .shadow(color: theme.accent.opacity(0.35), radius: 10, y: 4)
+                        Text(scanTitle)
+                            .font(.system(size: 10.5, weight: .semibold, design: theme.fontDesign))
+                            .foregroundStyle(theme.accent)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                    }
+                    .offset(y: -12)
+                } else {
                 Image(systemName: theme.scanSymbol)
                     .font(.system(size: 24, weight: .bold))
                     .foregroundStyle(theme.onAccent)
@@ -97,6 +117,7 @@ public struct TabShell: View {
                     .background(theme.actionFill, in: Circle())
                     .shadow(color: theme.accent.opacity(0.4), radius: 12, y: 5)
                     .offset(y: -14)
+                }
             }
             .buttonStyle(ScaleButtonStyle())
             .frame(maxWidth: .infinity)

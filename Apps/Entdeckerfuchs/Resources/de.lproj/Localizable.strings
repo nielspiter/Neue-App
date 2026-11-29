@@ -1,5 +1,5 @@
 /* Texte der App Entdeckerfuchs */
-"tab.home" = "Entdecken";
+"tab.home" = "Start";
 "tab.album" = "Album";
 "tab.quiz" = "Quiz";
 "tab.parents" = "Eltern";
@@ -66,7 +66,7 @@
 "consent.price" = "%d Entdeckungen am Tag sind kostenlos, für immer. Wer mehr möchte, kann im Elternbereich ein Familien-Abo abschließen.";
 "consent.price.real" = "%d Entdeckungen am Tag sind kostenlos, für immer. Für unbegrenzt viele gibt es im Elternbereich ein Familien-Abo, zum Beispiel %@ im Jahr.";
 "consent.keep" = "Fotos im Album behalten";
-"consent.keep.sub" = "Aus: Im Album klebt ein Sticker statt des Fotos. An: Ein kleines Foto bleibt auf diesem iPhone.";
+"consent.keep.sub" = "Aus: Im Album klebt ein Sticker statt des Fotos. An: Das Foto wird zusätzlich klein ins Album gelegt.";
 "consent.agree" = "Ich bin einverstanden";
 "consent.later" = "Später entscheiden";
 "consent.footer" = "Du kannst die Erlaubnis jederzeit im Elternbereich zurücknehmen. Mehr steht in der Datenschutzerklärung im Elternbereich.";
@@ -261,3 +261,38 @@
 "num.17" = "siebzehn";
 "num.18" = "achtzehn";
 "num.19" = "neunzehn";
+
+"home.where" = "Zum Entdecken unten auf das Fernglas tippen.";
+"home.where.left" = "Unten auf das Fernglas tippen. Heute noch %d frei.";
+"seed.tip.vehicles" = "Fragt beim Abendessen: Welche Fahrzeuge habt ihr heute gesehen?";
+"seed.tip.plants" = "Pustet zusammen eine Pusteblume und zählt, wie weit die Schirmchen fliegen.";
+"seed.tip.animals" = "Sucht morgen gemeinsam nach Schneckenspuren auf dem Weg.";
+"seed.tip.nature" = "Welche Form hat die nächste Wolke? Ratet abwechselnd.";
+"seed.tip.home" = "Lasst euer Kind beim nächsten Kuchen mit dem Schneebesen helfen.";
+"seed.tip.buildings" = "Zählt auf dem nächsten Spaziergang alle Brücken.";
+
+"followup.title" = "Frag den Fuchs";
+"followup.hint" = "Zeigt die Antwort und liest sie vor.";
+"rank.0" = "Fuchsjunges";
+"rank.1" = "Spurensucher";
+"rank.2" = "Pfadfinder";
+"rank.3" = "Naturkenner";
+"rank.4" = "Weltentdecker";
+"rank.5" = "Meister-Fuchs";
+"rank.label" = "Dein Rang: %@";
+"rank.next" = "Noch %d Funde bis „%@“";
+"rank.top" = "Höchster Rang erreicht. Weiter so!";
+"album.mode" = "Ansicht";
+"album.mode.pages" = "Seiten";
+"album.mode.timeline" = "Verlauf";
+"book.file" = "Entdecker-Buch";
+"book.title" = "Unser Entdecker-Buch";
+"book.cover" = "%d Entdeckungen, gesammelt mit dem Entdeckerfuchs.";
+"book.footer" = "Erklärungen von einer KI, für Kinder vereinfacht. Pilze, Beeren und Wildpflanzen nie essen.";
+"reminder.title" = "Zeit für eine Entdeckertour";
+"reminder.body" = "Was findet ihr heute draußen? Der Fuchs wartet auf neue Sticker.";
+"parents.share" = "Teilen und erinnern";
+"parents.book" = "Entdecker-Buch als PDF teilen";
+"parents.reminder" = "Samstags an eine Entdeckertour erinnern";
+"parents.share.footer" = "Das Buch entsteht auf diesem iPhone, mit allen Funden und, falls gespeichert, den Fotos. Ihr entscheidet, an wen es geht.";
+"features.title" = "So erkennst du es";

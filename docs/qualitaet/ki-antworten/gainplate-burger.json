@@ -10,33 +10,33 @@
   "meal_name": "Burger mit Pommes",
   "items": [
    {
-    "name": "Burger",
-    "grams": 300,
-    "kcal": 780,
-    "protein_g": 34,
-    "carbs_g": 45,
-    "fat_g": 48
+    "name": "Burger mit Sesambrötchen, Patty, Käse und Gemüse",
+    "grams": 250,
+    "kcal": 630,
+    "protein_g": 32,
+    "carbs_g": 40,
+    "fat_g": 38
    },
    {
     "name": "Pommes frites",
     "grams": 220,
-    "kcal": 690,
-    "protein_g": 8,
+    "kcal": 685,
+    "protein_g": 7,
     "carbs_g": 90,
     "fat_g": 33
    }
   ],
   "total": {
-   "kcal": 1470,
-   "protein_g": 42,
-   "carbs_g": 135,
-   "fat_g": 81
+   "kcal": 1315,
+   "protein_g": 39,
+   "carbs_g": 130,
+   "fat_g": 71
   },
-  "confidence": "high",
-  "confidence_reason": "Burger und Pommes sind klar sichtbar, und die Portionsgröße lässt sich gut über den Teller und die Menge abschätzen.",
+  "confidence": "medium",
+  "confidence_reason": "Burger und Pommes sind klar sichtbar, aber die genaue Patty- und Ölmenge ist nicht erkennbar.",
   "mixed_dish": false,
   "hidden_fat": "likely",
-  "gain_tip": "Ein Glas Milch oder ein Joghurt dazu bringt extra Kalorien und Protein.",
-  "note": "Die genaue Sauce und der Fettgehalt der Zubereitung sind nicht vollständig sichtbar."
+  "gain_tip": "Füge einen Milchshake oder ein Glas Vollmilch hinzu, um leicht mehr Kalorien und Protein zu bekommen.",
+  "note": "Die Portionsgröße der Pommes und der Fettgehalt des Burgers sind nur grob abschätzbar."
  }
 }

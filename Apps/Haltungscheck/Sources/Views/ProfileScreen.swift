@@ -9,12 +9,15 @@ struct ProfileScreen: View {
     @Environment(BadgeStore.self) private var badges
     @AppStorage("haltungscheck.reminders.drill") private var drillReminder = false
     @AppStorage("haltungscheck.reminders.recheck") private var recheckReminder = false
+    @Query(sort: \TechniqueCheck.date) private var checks: [TechniqueCheck]
+    @State private var exportURL: URL?
 
     var body: some View {
         NavigationStack {
             CoreSettingsView(onDeleteAllData: deleteAll) {
                 planSection
                 remindersSection
+                exportSection
                 safetySection
             }
             .navigationTitle(T("tab.profile"))
@@ -74,6 +77,23 @@ struct ProfileScreen: View {
         } footer: {
             Text(T("profile.reminders.footer"))
         }
+    }
+
+    private var exportSection: some View {
+        Section {
+            if let exportURL {
+                ShareLink(item: exportURL) {
+                    Label(T("profile.export"), systemImage: "tablecells")
+                }
+            } else {
+                Label(T("profile.export.empty"), systemImage: "tablecells").foregroundStyle(.secondary)
+            }
+        } header: {
+            Text(T("profile.export.header"))
+        } footer: {
+            Text(T("profile.export.footer"))
+        }
+        .task(id: checks.count) { exportURL = ExportFile.writeCSV(checks) }
     }
 
     private var safetySection: some View {

@@ -83,6 +83,8 @@ enum AppRecipe {
                 ExtraShot(title: T("scan.extra.start"), hint: T("scan.extra.start.hint")),
                 ExtraShot(title: T("scan.extra.front"), hint: T("scan.extra.front.hint"))
             ],
+            // Letztes Foto derselben Übung durchscheinend in der Kamera: gleiche Position, vergleichbarer Verlauf.
+            referenceImages: previous.flatMap { $0.photo }.flatMap(UIImage.init(data:)).map { [$0] } ?? [],
             context: { analysisContext(exercise: exercise, plan: plan, previous: previous) }
         )
     }

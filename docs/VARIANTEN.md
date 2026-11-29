@@ -70,7 +70,7 @@ andere App hat, und trägt die Änderung hier ein.
 | Farbsaison (Farbtyp) | dock | bar | tiles | links | planThenMain | spotlight | checklist | rounded | stepper | outlined | capsule, gradient | plain | default, bold |
 | Fangbuch (Angeln) | classic | counter | rows | mittig | planThenMain | comparison | rings | corners | timeline | outlined | block, gradient | grouped | default, semibold |
 | Rasenrat (Rasen & Unkraut) | dock | counter | tiles | mittig | planThenMain | comparison | beam | portrait | cards | filled | block, solid | grouped | serif, heavy |
-| Entdeckerfuchs (Kinder-Entdecker) | classic | bar | tiles | links | planThenMain | comparison | rings | rounded | cards | elevated | block, gradient | plain | rounded, heavy |
+| Entdeckerfuchs (Kinder-Entdecker) | dock | bar | tiles | links | planThenMain | comparison | rings | rounded | cards | elevated | block, gradient | plain | rounded, heavy |
 | Zutatenklar (Halal & Koscher) | classic | segments | tiles | links | planThenMain | timeline | checklist | none | stepper | elevated | rounded, gradient | plain | serif, semibold |
 | Habgut (Hausrat-Inventar) | classic | bar | rows | mittig | planThenMain | timeline | checklist | portrait | cards | outlined | capsule, solid | plain | rounded, heavy |
 | ~~Möbelwert (Vintage-Möbel)~~ (seit 28.11. Bereich in Fundwert, Zeile nicht mehr vergeben) | dock | counter | rows | links | planThenMain | timeline | beam | rounded | cards | outlined | rounded, gradient | tinted | serif, heavy |
