@@ -72,19 +72,40 @@ struct WeekPlan: Equatable {
 
     /// Plan für die Woche ab `start` (Montag). Gerichte wechseln sich ab, jede Woche anders begonnen.
     /// Kleiner Appetit: leicht zu essende Gerichte bevorzugt.
-    static func make(kcalTarget: Double, appetite: String?, start: Date = .now, calendar: Calendar = Calendar(identifier: .iso8601)) -> WeekPlan {
+    /// Gerichte zur Auswahl für einen Platz (bei kleinem Appetit nur leicht zu essende, solange es welche gibt).
+    static func options(slot: PlanDish.Slot, appetite: String?) -> [PlanDish] {
+        var options = PlanDish.all.filter { $0.slot == slot }
+        if appetite == "hard" {
+            let easy = options.filter(\.easy)
+            if !easy.isEmpty { options = easy }
+        }
+        return options
+    }
+
+    /// Nächstes Gericht für denselben Platz (ein Tipper „anderes Gericht“).
+    static func alternative(to id: String, slot: PlanDish.Slot, appetite: String?) -> PlanDish? {
+        let options = options(slot: slot, appetite: appetite)
+        guard options.count > 1 else { return nil }
+        let i = options.firstIndex { $0.id == id } ?? -1
+        return options[(i + 1) % options.count]
+    }
+
+    /// Schlüssel eines getauschten Platzes: „Tag-Platz“, z. B. „2-1“ für Mittwoch Mittag.
+    static func swapKey(day: Int, slot: PlanDish.Slot) -> String { "\(day)-\(slot.rawValue)" }
+
+    /// `swaps`: vom Nutzer getauschte Gerichte (Schlüssel `swapKey`, Wert Gericht-Kennung); der Faktor rechnet neu.
+    static func make(kcalTarget: Double, appetite: String?, start: Date = .now, swaps: [String: String] = [:],
+                     calendar: Calendar = Calendar(identifier: .iso8601)) -> WeekPlan {
         let monday = calendar.dateInterval(of: .weekOfYear, for: start)?.start ?? calendar.startOfDay(for: start)
         let week = calendar.component(.weekOfYear, from: monday)
         let small = appetite == "hard"
         let days: [Day] = (0..<7).map { i in
             let date = calendar.date(byAdding: .day, value: i, to: monday) ?? monday
             let dishes = PlanDish.Slot.allCases.map { slot -> PlanDish in
-                var options = PlanDish.all.filter { $0.slot == slot }
-                // Kleiner Appetit: nur leicht zu essende Gerichte, solange es welche gibt.
-                if small {
-                    let easy = options.filter(\.easy)
-                    if !easy.isEmpty { options = easy }
+                if let id = swaps[swapKey(day: i, slot: slot)], let swapped = PlanDish.all.first(where: { $0.id == id && $0.slot == slot }) {
+                    return swapped
                 }
+                let options = options(slot: slot, appetite: small ? "hard" : appetite)
                 return options[(i + week + slot.rawValue) % options.count]
             }
             let base = dishes.reduce(0) { $0 + $1.kcal }

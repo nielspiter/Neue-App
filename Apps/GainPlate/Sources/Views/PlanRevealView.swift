@@ -80,7 +80,7 @@ struct PlanRevealView: View {
 
                 Card {
                     VStack(alignment: .leading, spacing: 10) {
-                        Text(T("plan.path", plan.weeklyGainKg.formatted(.number.precision(.fractionLength(2)))))
+                        Text(T("plan.path", plan.weeklyGainKg.formatted(.number.precision(.fractionLength(0...2)))))
                             .font(.system(.subheadline, weight: .semibold))
                         Chart {
                             LineMark(x: .value("t", plan.startDate), y: .value("kg", plan.startWeight))
