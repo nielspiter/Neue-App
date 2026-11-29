@@ -182,7 +182,7 @@ struct PaletteView: View {
     }
 
     private func passCard(_ type: SeasonType) -> some View {
-        let image = ShareImage.render(ColorPassCard(type: type), width: 340)
+        let image = ShareImage.render(ColorPassCard(type: type, status: ColorInsights.status(readings)), width: 340)
         return Card {
             VStack(alignment: .leading, spacing: 12) {
                 Text(T("palette.pass")).font(theme.font(.headline, weight: .semibold))

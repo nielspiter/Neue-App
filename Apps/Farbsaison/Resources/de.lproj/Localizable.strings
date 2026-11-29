@@ -339,6 +339,10 @@
 "export.valid" = "Gilt";
 "export.light" = "Licht";
 "export.certainty" = "Sicherheit der KI";
+"status.none" = "Noch kein Farbtyp";
+"status.manual" = "Selbst gewählt, nicht per Selfie bestätigt";
+"status.open" = "Noch nicht bestätigt · Sicherheit: %@";
+"status.confirmed" = "Bestätigt durch %1$d Selfies · Sicherheit: %2$@";
 "palette.compare" = "Dein Typ und der Nachbartyp";
 "correct.button" = "Haar oder Augen stimmen nicht?";
 "correct.title" = "Angaben berichtigen";

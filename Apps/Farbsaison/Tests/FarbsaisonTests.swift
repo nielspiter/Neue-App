@@ -215,9 +215,30 @@ final class FarbsaisonTests: XCTestCase {
         let manual = TypeReading(manual: .deepWinter)
         [first, manual].forEach { container.mainContext.insert($0) }
         let lines = ColorInsights.exportCSV([first, manual]).split(separator: "\n")
-        XCTAssertEqual(lines.count, 3)
-        XCTAssertTrue(lines[1].contains(SeasonType.softSummer.title))
-        XCTAssertTrue(lines[2].contains(SeasonType.deepWinter.title))
+        XCTAssertEqual(lines.count, 4)
+        XCTAssertTrue(lines[0].contains(ColorInsights.status([first, manual])))
+        XCTAssertTrue(lines[2].contains(SeasonType.softSummer.title))
+        XCTAssertTrue(lines[3].contains(SeasonType.deepWinter.title))
+    }
+
+    /// Fester Testfall Messlatte Nr. 37: Ein Selfie mit KI-Sicherheit „hoch“ ist nirgends „bestätigt“ oder „hoch“.
+    @MainActor
+    func testUnconfirmedNeverLooksCertain() throws {
+        let container = try ModelContainer(for: TypeReading.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        var sure = try demo()
+        sure.confidence = "high"
+        let only = TypeReading(analysis: sure, photoHash: "x")
+        container.mainContext.insert(only)
+        let status = ColorInsights.status([only])
+        XCTAssertEqual(status, T("status.open", Certainty.medium.title))
+        XCTAssertNotEqual(ColorInsights.currentCertainty([only]), .high)
+        XCTAssertTrue(ColorInsights.exportCSV([only]).contains(status))
+        XCTAssertEqual(ColorInsights.nextStep(confirmations: ColorInsights.confirmations([only], for: only.type), hasPhoto: true), .confirm)
+        let second = TypeReading(analysis: sure, photoHash: "y")
+        container.mainContext.insert(second)
+        XCTAssertEqual(ColorInsights.status([second, only]), T("status.confirmed", 2, Certainty.high.title))
+        let manual = TypeReading(manual: .coolWinter)
+        XCTAssertEqual(ColorInsights.status([manual]), T("status.manual"))
     }
 
     func testScale() {

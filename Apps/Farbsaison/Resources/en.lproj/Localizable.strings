@@ -339,6 +339,10 @@
 "export.valid" = "Valid type";
 "export.light" = "Light";
 "export.certainty" = "AI certainty";
+"status.none" = "No colour type yet";
+"status.manual" = "Chosen by you, not confirmed by selfie";
+"status.open" = "Not confirmed yet · Certainty: %@";
+"status.confirmed" = "Confirmed by %1$d selfies · Certainty: %2$@";
 "palette.compare" = "Your type and the neighbouring type";
 "correct.button" = "Hair or eyes not right?";
 "correct.title" = "Correct your details";

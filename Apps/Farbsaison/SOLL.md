@@ -173,7 +173,11 @@ im Inhalt, die dasselbe tun, sind nur noch Zweitknöpfe. Beispiel-Einträge: Fü
 gezeichnetes Porträt statt eines echten Gesichts genutzt (Gesichtsfotos fremder Menschen nur mit Rechten); ein
 lizenziertes Beispiel-Selfie ist eine Frage an den Inhaber.
 
-**Direktvergleich mit ChatGPT (Nr. 24):** noch nicht gemessen; Plan im Freigabetest (Abschnitt 11): zehn Selfies durch
+**Nr. 37 (unsicher bleibt unsicher):** Ergebnis, Typ-Seite, Farbpass und Export lesen denselben Zustand
+(`ColorInsights.status` und `currentCertainty`). Fester Testfall: `testUnconfirmedNeverLooksCertain` (ein Selfie mit
+KI-Sicherheit „hoch“ erscheint überall als „noch nicht bestätigt, Sicherheit mittel“).
+
+**Direktvergleich mit ChatGPT (Nr. 24):** ruht nach Nr. 36 bis vor dem Einreichen; Plan im Freigabetest (Abschnitt 11): zehn Selfies durch
 App und ChatGPT, Wiederholbarkeit und Begründung vergleichen.
 
 ## 15. Funktionsvergleich: übernommen
