@@ -263,4 +263,14 @@ final class RotstiftTests: XCTestCase {
         XCTAssertEqual(goals.first?.works, 2)
         XCTAssertEqual(goals.first?.text, settled.practiceFocus.first)
     }
+
+    func testDecidedReadingMarksSummaryAsOutdated() throws {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "DemoRechnen", withExtension: "json"))
+        var analysis = try JSONDecoder().decode(CorrectionAnalysis.self, from: Data(contentsOf: url))
+        // Vor der Entscheidung gilt der KI-Satz, danach ersetzt die App ihn (Kinderansicht).
+        XCTAssertFalse(analysis.tasks.contains { $0.confirmed && !$0.readingNote.isEmpty })
+        let e = try XCTUnwrap(analysis.tasks.firstIndex { $0.number == "e" })
+        analysis.tasks[e].decide(correct: true)
+        XCTAssertTrue(analysis.tasks.contains { $0.confirmed && !$0.readingNote.isEmpty })
+    }
 }
