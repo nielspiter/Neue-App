@@ -15,13 +15,25 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from qa_ki_eval import analyze, jpeg_base64  # noqa: E402
 
-# Gleiche Breite wie MealEstimate.spread in Apps/GainPlate/Sources/Estimate.swift
-SPREAD = {"high": 0.12, "medium": 0.2, "low": 0.3}
+# Gleiche Rechnung wie MealEstimate in Apps/GainPlate/Sources/Estimate.swift (seit 29.11. 06:10 UTC)
+SPREAD = {"high": 0.15, "medium": 0.25, "low": 0.35}
+MIXED_EXTRA_HIGH = 0.3
 
 
 def app_range(kcal, confidence, mixed):
-    s = SPREAD.get(confidence, 0.3) + (0.08 if mixed else 0)
-    return kcal * (1 - s), kcal * (1 + s)
+    s = SPREAD.get(confidence, 0.35)
+    return kcal * (1 - s), kcal * (1 + s + (MIXED_EXTRA_HIGH if mixed else 0))
+
+
+def stored_answers(path):
+    """--nachrechnen: gespeicherte Antworten des letzten Laufs neu bewerten (kein KI-Aufruf, keine Kosten)."""
+    old = {r["id"]: r for r in json.loads(Path(path).read_text(encoding="utf-8"))["faelle_einzeln"] if "geschaetzt" in r}
+
+    def fake(case):
+        r = old[case["id"]]
+        return {"result": {"is_food": True, "total": {"kcal": r["geschaetzt"], "protein_g": r.get("eiweiss_geschaetzt")},
+                           "confidence": r["sicherheit"], "mixed_dish": r["gemischt"], "hidden_fat": r.get("hidden_fat")}}
+    return fake
 
 
 def main():
@@ -29,9 +41,10 @@ def main():
     spec = json.loads(spec_path.read_text(encoding="utf-8"))
     recipe = spec["recipe"]
     rows = []
+    fake = stored_answers(f"docs/qualitaet/teller/{recipe}.json") if "--nachrechnen" in sys.argv else None
     for case in spec["faelle"]:
         started = time.time()
-        reply, _ = analyze(recipe, jpeg_base64(case["url"]), {})
+        reply, _ = (fake(case), None) if fake else analyze(recipe, jpeg_base64(case["url"]), {})
         secs = time.time() - started
         res = (reply or {}).get("result", reply) or {}
         total = res.get("total") or {}
@@ -56,7 +69,8 @@ def main():
             "eiweiss_wahr": case.get("protein_g"), "eiweiss_geschaetzt": total.get("protein_g"),
             "sekunden": round(secs, 1),
         })
-        time.sleep(1)
+        if not fake:
+            time.sleep(1)
     teile = {}
     for name in sorted({r["satz"] for r in rows}):
         sub = [r for r in rows if r["satz"] == name and "geschaetzt" in r]
@@ -74,6 +88,7 @@ def main():
     # Welche halbe Breite hätte 8 von 10 getroffen? (Hilfe zum Einstellen der Spanne, ohne Ziel nachträglich zu ändern)
     needed = sorted(errs)[max(0, int(len(errs) * 0.8) - 1)] if errs else None
     summary = {
+        "nachgerechnet": bool(fake),
         "recipe": recipe, "stand": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         "quelle": "Nutrition5k (CC BY 4.0)", "faelle": len(rows), "ausgewertet": len(ok),
         "in_spanne": sum(r["in_spanne"] for r in ok),
@@ -90,6 +105,7 @@ def main():
     (out / f"{recipe}.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     md = [f"# {recipe}: Teller mit bekanntem Wert", "",
           f"Stand {summary['stand']}, Quelle Nutrition5k (nachgewogen, CC BY 4.0). Ziel: {summary['ziel']}.", "",
+          *(["_Nachgerechnet mit der Spannen-Rechnung von heute aus den gespeicherten Antworten des letzten Laufs, ohne neuen KI-Aufruf._", ""] if fake else []),
           f"**{summary['in_spanne']} von {len(ok)} in der Spanne**, mittlere Abweichung "
           f"{(summary['mittlere_abweichung'] or 0) * 100:.0f} %, Tendenz {(summary['tendenz'] or 0) * 100:+.0f} %.", "",
           ]

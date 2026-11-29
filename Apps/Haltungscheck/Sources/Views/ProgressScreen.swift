@@ -130,6 +130,7 @@ struct ExerciseDetailView: View {
 
     let exercise: Exercise
     let onCheck: (Exercise?) -> Void
+    @State private var editing: TechniqueCheck?
 
     private var checks: [TechniqueCheck] { allChecks.filter { $0.exercise == exercise.rawValue } }
 
@@ -212,6 +213,9 @@ struct ExerciseDetailView: View {
         }
         .screenBackground()
         .navigationTitle(exercise.title)
+        .sheet(item: $editing) { check in
+            DiaryEditor(check: check).presentationDetents([.medium])
+        }
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Button { onCheck(exercise) } label: { Image(systemName: "camera.fill") }
@@ -260,18 +264,65 @@ struct ExerciseDetailView: View {
                 if check.anglesTotal > 0 {
                     Text(T("result.hits", check.anglesInside, check.anglesTotal)).font(.caption2).foregroundStyle(.secondary)
                 }
+                if !check.load.isEmpty || !check.note.isEmpty {
+                    Text([check.load, check.note].filter { !$0.isEmpty }.joined(separator: " · "))
+                        .font(.caption2).foregroundStyle(theme.accent).lineLimit(2)
+                }
             }
             Spacer()
             FaultCountBadge(count: check.faultCount, size: 44)
         }
         .padding(12)
         .cardSurface()
+        .contentShape(Rectangle())
+        .onTapGesture { editing = check }
+        .accessibilityAction(named: T("diary.edit")) { editing = check }
         .contextMenu {
+            Button { editing = check } label: {
+                Label(T("diary.edit"), systemImage: "square.and.pencil")
+            }
             Button(role: .destructive) {
                 context.delete(check)
                 try? context.save()
             } label: {
                 Label(T("common.delete"), systemImage: "trash")
+            }
+        }
+    }
+}
+
+/// Tagebuch je Aufnahme: Gewicht oder Wiederholungen und eine Notiz. Bleibt auf dem iPhone.
+struct DiaryEditor: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var context
+    @Bindable var check: TechniqueCheck
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    TextField(T("diary.load.placeholder"), text: $check.load)
+                } header: {
+                    Text(T("diary.load"))
+                }
+                Section {
+                    TextField(T("diary.note.placeholder"), text: $check.note, axis: .vertical)
+                        .lineLimit(3...6)
+                } header: {
+                    Text(T("diary.note"))
+                } footer: {
+                    Text(T("diary.footer"))
+                }
+            }
+            .navigationTitle(check.date.formatted(date: .abbreviated, time: .omitted))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(T("common.done")) {
+                        try? context.save()
+                        dismiss()
+                    }
+                }
             }
         }
     }
