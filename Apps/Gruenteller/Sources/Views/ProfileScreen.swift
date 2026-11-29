@@ -27,6 +27,8 @@ struct ProfileScreen: View {
                 remindersSection
             }
             .navigationTitle(T("tab.profile"))
+            // Platz unter der letzten Zeile, damit der Foto-Knopf der Menüleiste nichts verdeckt.
+            .safeAreaInset(edge: .bottom) { Color.clear.frame(height: 44) }
         }
     }
 

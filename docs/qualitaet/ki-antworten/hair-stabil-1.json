@@ -1,0 +1,81 @@
+{
+ "foto": {
+  "title": "File:Receding Hairline.png",
+  "page": "https://commons.wikimedia.org/wiki/File:Receding_Hairline.png",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/3/3a/Receding_Hairline.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "CC BY-SA 4.0"
+ },
+ "lauf": 1,
+ "antwort": {
+  "usable": true,
+  "issue": "none",
+  "confidence": "medium",
+  "scale": "norwood",
+  "stage_low": 2,
+  "stage_high": 3,
+  "density_index": 7.3,
+  "zones": [
+   {
+    "zone": "hairline",
+    "density": 6,
+    "comment": "Die Schläfen sind sichtbar zurückgewichen, besonders an den Seiten der Stirn."
+   },
+   {
+    "zone": "top",
+    "density": 7,
+    "comment": "Am Oberkopf wirkt das Haar insgesamt noch recht dicht, mit etwas mehr Kopfhaut an der Front."
+   },
+   {
+    "zone": "crown",
+    "density": 9,
+    "comment": "Die Krone ist auf diesem Foto nicht klar sichtbar, wirkt aber nicht auffällig ausgedünnt."
+   }
+  ],
+  "pattern": "An den Schläfen und im vorderen Bereich wirkt das Haar etwas lichter, passend zu einem leichten Geheimratsecken-Muster.",
+  "hair_type": "kurz, glatt, hellbraun",
+  "scalp": "not_visible",
+  "scalp_note": "",
+  "care_plan": [
+   {
+    "title": "Schonend trocknen",
+    "detail": "Nach dem Waschen das Haar sanft ausdrücken und nicht stark rubbeln.",
+    "reason": "Weil das Haar am Vorderkopf kurz ist und Reibung dort schneller zu Haarbruch führen kann.",
+    "frequency": "per_wash"
+   },
+   {
+    "title": "Sanft kämmen",
+    "detail": "Mit einem grobzinkigen Kamm oder den Fingern entwirren, besonders vorne.",
+    "reason": "Weil die Frontpartie auf dem Foto etwas feiner und weniger dicht wirkt.",
+    "frequency": "daily"
+   },
+   {
+    "title": "Weniger Hitze",
+    "detail": "Föhn und andere Hitze möglichst niedrig halten und nicht direkt auf die Haarlinie richten.",
+    "reason": "Weil die vordere Zone auf dem Foto schon etwas empfindlicher wirkt.",
+    "frequency": "per_wash"
+   },
+   {
+    "title": "Locker stylen",
+    "detail": "Haare nicht straff nach hinten ziehen oder stark spannen.",
+    "reason": "Weil die Schläfen auf dem Foto bereits zurückweichen und Zug die Haarlinie zusätzlich betonen kann.",
+    "frequency": "daily"
+   },
+   {
+    "title": "Licht prüfen",
+    "detail": "Die Haarlinie bei gutem, gleichmäßigem Licht von vorne dokumentieren.",
+    "reason": "Weil die Stirn und der Oberkopf auf diesem Foto durch den Blickwinkel und das Licht unterschiedlich wirken.",
+    "frequency": "weekly"
+   }
+  ],
+  "change_vs_previous": "",
+  "comparable": "first",
+  "comparable_note": "",
+  "see_doctor": false,
+  "doctor_reason": "",
+  "summary": "Auf dem Foto sieht man vor allem an den Schläfen eine leichte Ausdünnung, während der Oberkopf insgesamt noch ordentlich dicht wirkt. Für den Verlauf ist ein Foto bei geradem Blick und gleichmäßigem Licht am besten.",
+  "note": "",
+  "answer": "",
+  "hair_condition": "Das Haar wirkt insgesamt glatt und eher gepflegt, ohne klar sichtbare Trockenheit oder starke Schäden."
+ },
+ "fehler": null
+}

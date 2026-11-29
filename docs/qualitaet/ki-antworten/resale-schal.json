@@ -17,18 +17,32 @@
    "audience": "unknown"
   },
   "brand_confidence": "low",
+  "item_group": "other",
+  "price_class": "no_name",
   "brand_clues": [],
   "material_basis": "unknown",
   "tags_attached": false,
+  "close_up": true,
   "luxury_suspected": false,
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "",
+  "price_reason": "Es ist nur ein stark beschädigter Stoff-/Textilrest mit Inventarnummer zu sehen; als eigenständiger Gebrauchsgegenstand ist kein sinnvoller Wiederverkaufswert erkennbar.",
+  "evidence": {
+   "kind": "",
+   "brand": "",
+   "size": "",
+   "material": ""
+  },
   "condition": {
-   "grade": "good",
-   "flaws": [],
-   "summary": "Kein verkaufsfähiges Mode- oder Second-Hand-Objekt erkennbar, nur ein kleines textiles Fragment/Objekt im Museums- oder Archivkontext."
+   "grade": "poor",
+   "flaws": [
+    "stark beschädigt",
+    "ausgefranst",
+    "mehrere Löcher",
+    "nur Fragment erhalten"
+   ],
+   "summary": "Nur ein kleiner, stark beschädigter Textilrest ist sichtbar; der Zustand ist sehr schlecht."
   },
   "price": {
    "low": 0,
@@ -43,7 +57,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht passend, da kein übliches Privatverkaufsobjekt erkennbar."
+    "note": "Nicht sinnvoll als Modeartikel verkäuflich."
    },
    {
     "marketplace": "kleinanzeigen",
@@ -51,7 +65,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht passend, da kein übliches Privatverkaufsobjekt erkennbar."
+    "note": "Als Fragment ohne Nutzwert kaum verkäuflich."
    },
    {
     "marketplace": "ebay",
@@ -59,17 +73,28 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht passend, da kein übliches Privatverkaufsobjekt erkennbar."
+    "note": "Allenfalls als Sammler-/Archivstück, aber ohne klaren Gegenstand kein Marktwert."
    }
   ],
-  "best_market": "ebay",
+  "best_market": "kleinanzeigen",
   "listing": {
-   "title": "",
-   "description": "",
-   "hashtags": []
+   "title": "Textilfragment mit Inventarnummer",
+   "description": "Zu sehen ist nur ein stark beschädigtes Textilfragment mit Inventarnummer. Der Zustand ist sehr schlecht, mit Ausfransungen und mehreren Löchern. Verkauf als Privatverkauf. Für Sammler oder Archivzwecke eventuell interessant, sonst kaum nutzbar.",
+   "hashtags": [
+    "textilfragment",
+    "fragment",
+    "sammler",
+    "archiv",
+    "defekt"
+   ]
   },
-  "tips": [],
-  "search_query": "",
-  "note": "Auf dem Foto ist kein klar verkaufbares Einzelobjekt für den privaten Second-Hand-Markt erkennbar."
+  "tips": [
+   "Falls es aus einem Archiv oder Museum stammt, Herkunft und Kontext angeben.",
+   "Einzeln als Sammlerfragment statt als Gebrauchsartikel einstellen.",
+   "Klare Fotos von Vorder- und Rückseite sowie der Nummer helfen bei der Einordnung."
+  ],
+  "search_query": "Textilfragment Inventarnummer",
+  "note": "Kein regulärer Verkaufsgegenstand erkennbar, daher kein verwertbarer Marktpreis.",
+  "price_source": "unclear"
  }
 }

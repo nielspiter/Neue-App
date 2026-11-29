@@ -17,18 +17,27 @@
    "audience": "unknown"
   },
   "brand_confidence": "low",
+  "item_group": "other",
+  "price_class": "no_name",
   "brand_clues": [],
   "material_basis": "unknown",
   "tags_attached": false,
+  "close_up": false,
   "luxury_suspected": false,
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "",
+  "price_reason": "Kein verkaufbares Einzelobjekt erkennbar, sondern ein Foto von Personen mit Urkunden.",
+  "evidence": {
+   "kind": "",
+   "brand": "",
+   "size": "",
+   "material": ""
+  },
   "condition": {
-   "grade": "good",
+   "grade": "poor",
    "flaws": [],
-   "summary": "Auf dem Bild ist kein klar einzeln verkäufliches Objekt erkennbar, sondern eine Auszeichnungs-/Zeremonieszene mit mehreren Personen und Urkunden."
+   "summary": "Kein einzelnes Second-Hand-Objekt sichtbar."
   },
   "price": {
    "low": 0,
@@ -43,7 +52,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht sinnvoll, da kein einzelnes Fashion- oder Verkaufsobjekt klar sichtbar ist."
+    "note": "Nicht passend, da kein verkaufbares Objekt sichtbar ist."
    },
    {
     "marketplace": "kleinanzeigen",
@@ -51,7 +60,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht sinnvoll, da kein einzelnes Verkaufsobjekt erkennbar ist."
+    "note": "Nicht passend, da kein verkaufbares Objekt sichtbar ist."
    },
    {
     "marketplace": "ebay",
@@ -59,7 +68,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht sinnvoll, da kein einzelnes sammelbares Objekt klar identifizierbar ist."
+    "note": "Nicht passend, da kein verkaufbares Objekt sichtbar ist."
    }
   ],
   "best_market": "kleinanzeigen",
@@ -70,6 +79,7 @@
   },
   "tips": [],
   "search_query": "",
-  "note": "Kein klar abgrenzbares, privat verkäufliches Einzelobjekt erkennbar; deshalb keine sinnvolle Preisabschätzung möglich."
+  "note": "Kein einzelnes verkaufbares Objekt erkennbar.",
+  "price_source": "unclear"
  }
 }

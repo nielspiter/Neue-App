@@ -131,6 +131,12 @@ public struct OnboardingFlow: View {
                 .buttonStyle(.primary)
                 .disabled(question.needsAnswer && answers[question.id] == nil)
             }
+            if question.isSkippable, question.needsAnswer, !isBirthYear(question), answers[question.id] == nil {
+                Button(L("onboarding.skip")) { next(from: question.id) }
+                    .font(theme.font(.subheadline, weight: .medium))
+                    .foregroundStyle(.secondary)
+                    .frame(minHeight: 44)
+            }
             // Der Preis wird schon hier genannt, nicht erst nach dem Fragebogen (Messlatte A2).
             if index == visible.count - 1, let core, !core.purchases.hasAccess {
                 Text(priceHint(core))
@@ -146,10 +152,22 @@ public struct OnboardingFlow: View {
         .frame(minHeight: hideButton ? 16 : 80)
     }
 
+    /// Das Geburtsjahr (Altersgrenze) lässt sich nie überspringen.
+    private func isBirthYear(_ question: OnboardingQuestion) -> Bool {
+        if case .birthYear = question.kind { return true }
+        return false
+    }
+
     private func priceHint(_ core: CoreServices) -> String {
         let free = core.gate.freeScans
         if let product = core.purchases.yearly ?? core.purchases.monthly {
             return L("onboarding.price", free, product.displayPrice, PlanOffer.periodName(product))
+        }
+        // Automatische Bildschirmfotos: Apple liefert im Simulator keinen Preis, dann den geplanten Beispielpreis zeigen,
+        // damit prüfbar ist, dass der Preis schon hier steht.
+        if UserDefaults.standard.object(forKey: "shotStage") != nil, !core.purchases.config.yearlyID.isEmpty {
+            let sample = core.purchases.config.sampleYearlyPrice.formatted(.currency(code: "EUR"))
+            return L("onboarding.price", free, sample, L("period.year"))
         }
         return L("onboarding.price.free", free)
     }
@@ -216,6 +234,8 @@ struct QuestionPage: View {
         switch question.kind {
         case .info(let systemImage, let bullets):
             InfoContent(systemImage: systemImage, bullets: bullets)
+        case .showcase(let imageName, let lines, let footnote):
+            ShowcaseContent(imageName: imageName, lines: lines, footnote: footnote)
         case .choice(let options):
             optionContainer {
                 ForEach(options) { option in
@@ -227,16 +247,23 @@ struct QuestionPage: View {
                 }
             }
         case .multiChoice(let options):
+            Label(L("onboarding.multiple"), systemImage: "checklist")
+                .font(theme.font(.footnote, weight: .medium))
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, alignment: centered ? .center : .leading)
+                .padding(.top, -8)
             optionContainer {
                 ForEach(options) { option in
                     let selectedIDs = answers.list(question.id)
                     OptionButton(option: option, selected: selectedIDs.contains(option.id), multi: true) {
                         Haptics.tick()
                         var ids = selectedIDs
-                        if option.id == "none" {
-                            ids = ["none"]
+                        if option.isExclusive {
+                            // Ausschließende Antwort: an- und abwählbar, verdrängt alle anderen.
+                            ids = ids == [option.id] ? [] : [option.id]
                         } else {
-                            ids.removeAll { $0 == "none" }
+                            let exclusive = Set(options.filter(\.isExclusive).map(\.id))
+                            ids.removeAll { exclusive.contains($0) }
                             if let i = ids.firstIndex(of: option.id) { ids.remove(at: i) } else { ids.append(option.id) }
                         }
                         answers[question.id] = ids.isEmpty ? nil : ids.joined(separator: ",")
@@ -361,7 +388,7 @@ struct OptionButton: View {
                     .opacity(option.systemImage == nil ? 0 : 1)
                     .frame(height: option.systemImage == nil ? 0 : 34)
                 if multi {
-                    Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                    Image(systemName: selected ? "checkmark.square.fill" : "square")
                         .font(.body)
                         .foregroundStyle(selected ? theme.onAccent : .secondary)
                 }
@@ -401,7 +428,7 @@ struct OptionButton: View {
                 }
                 Spacer(minLength: 0)
                 if multi {
-                    Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                    Image(systemName: selected ? "checkmark.square.fill" : "square")
                         .font(.title3)
                         .foregroundStyle(selected ? theme.onAccent : .secondary)
                 }
@@ -463,5 +490,73 @@ struct NumberInput: View {
                 .foregroundStyle(theme.accent)
         }
         .buttonRepeatBehavior(.enabled)
+    }
+}
+
+/// Begrüßung mit echtem Beispiel: Foto, darunter die Ergebniszeilen wie in der App.
+struct ShowcaseContent: View {
+    @Environment(\.theme) private var theme
+    let imageName: String
+    let lines: [ShowcaseLine]
+    let footnote: String?
+
+    private var image: UIImage? {
+        if let image = UIImage(named: imageName) { return image }
+        let file = imageName as NSString
+        let type = file.pathExtension.isEmpty ? "jpg" : file.pathExtension
+        guard let path = Bundle.main.path(forResource: file.deletingPathExtension, ofType: type) else { return nil }
+        return UIImage(contentsOfFile: path)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            VStack(spacing: 0) {
+                if let image {
+                    Image(uiImage: image)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 220)
+                        .clipped()
+                        .accessibilityHidden(true)
+                }
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(Array(lines.enumerated()), id: \.element.id) { index, line in
+                        if index > 0 { Divider() }
+                        HStack(alignment: .firstTextBaseline, spacing: 12) {
+                            Image(systemName: line.systemImage ?? "checkmark.circle.fill")
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(theme.accent)
+                                .frame(width: 22)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(line.title)
+                                    .font(theme.font(.headline, weight: .semibold))
+                                    .fixedSize(horizontal: false, vertical: true)
+                                if let detail = line.detail {
+                                    Text(detail)
+                                        .font(theme.font(.subheadline))
+                                        .foregroundStyle(.secondary)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
+                            }
+                            Spacer(minLength: 0)
+                        }
+                        .padding(.vertical, 12)
+                        .accessibilityElement(children: .combine)
+                    }
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 4)
+            }
+            .cardSurface()
+            .clipShape(RoundedRectangle(cornerRadius: min(theme.cornerRadius, 24), style: .continuous))
+            if let footnote {
+                Text(footnote)
+                    .font(theme.font(.footnote))
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
     }
 }

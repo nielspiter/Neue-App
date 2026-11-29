@@ -1,6 +1,6 @@
 # Soll-Konzept: Stilfaden
 
-Stand: 2026-11-28 · Messlatte-Fassung: 3.0 · Punktzahl: 67,3 von 100 (A 26,7 + B 10,0 + Soll 30,7), unabhängig geprüft
+Stand: 2026-11-28 · Messlatte-Fassung: 3.0 · Punktzahl: 69,2 von 100 (inkl. A21 nach Zustimmungs-Foto), unabhängig geprüft
 auf Sammelzweig `f6d1e87`; Freigabetest noch nicht geprüft. Danach behoben (Stand nach `f6d1e87`): Datenschutz-Satz nennt alle
 übertragenen Angaben, Bezahlseite zeigt nur, was das Abo bringt, 7 Tage gratis. Frühere 81 (Fassung 1.2) gelten nicht mehr.
 
@@ -262,3 +262,58 @@ Spiegel. Prüfbar an: Zeit bis zum Outfit, Anteil getragener Schläfer nach 30 T
 ### Tabellen
 Keine fremden Tabellen. Farbregeln (`ColorHarmony`) und 30-mal-Regel sind eigene Faustregeln, im Code erklärt;
 Kosten pro Tragen rechnet nur mit den eigenen Eingaben.
+
+## Messlatte 3.2 (Stand 2026-11-28 spät)
+
+**Hauptvorteil (Nr. 29):** Stilfaden kennt deinen Schrank. Eine allgemeine KI sieht nur das eine Foto; Stilfaden
+schlägt jeden Morgen Kombis aus dem vor, was du wirklich hast, erkennt bekannte Teile wieder und zählt, was du trägst.
+Deshalb öffnet die App auf „Heute“ mit drei Kombis, nicht auf der Kamera.
+
+**Wiederkehrende Hauptaufgabe und Tipper bis zum Ziel (Nr. 33):**
+| Aufgabe | Weg in Stilfaden (2. Mal und später) | Tipper | Weg in einer allgemeinen KI |
+| --- | --- | --- | --- |
+| Morgens: Was ziehe ich an? | App öffnen → „Heute“ zeigt drei Kombis (Anlass und Wetter gemerkt) → „Trage ich heute“ | 1 | Chat öffnen, Schrank jedes Mal beschreiben oder mehrere Fotos schicken, Frage tippen; Tragen wird nicht gezählt |
+| Outfit prüfen | Mitte-Knopf → Foto → Ergebnis (Anlass, Wetter, Schrank gehen automatisch mit) → „Look speichern“ | 3 | Chat, Foto, Anlass und Stil tippen, Antwort lesen; kein Speichern im Schrank |
+| Neues Teil in den Schrank | „Schrank“ → „+“ → Foto → Teil übernehmen | 4 | nicht möglich |
+Zielwert: Hauptaufgabe mit 1 Tipper, Outfit-Prüfung mit höchstens 3. Nichts wird zweimal gefragt (Anlass, Wetter,
+Stil, Farben, Ziel bleiben gespeichert).
+
+**Übergabe:** Ergebnis mit einem Tipper teilen (Foto plus Kurzfassung, z. B. an Freunde vor dem Abend); Schrank als
+Tabelle teilen; Sicherung als Datei; Schrank-Zahl teilen.
+
+**Direktvergleich (Nr. 24):** Zehn typische Fotos (Alltags-Outfit, Büro, Abend, Sport, Winter, Einzelteil, dunkles
+Foto, Outfit mit Muster, Kleid, Spiegel-Selfie), Laienfrage an die allgemeine KI: „Passt mein Outfit für [Anlass]?
+Was würdest du ändern?“. Verglichen wird, was am Ende in der Hand liegt. Erwarteter Vorteil Stilfaden: Tipps aus dem
+eigenen Schrank statt Kaufideen, kein Körperurteil, gespeichert und gezählt. Durchführung: Test-Strang (angefragt).
+
+**Nachfragen zum Ergebnis (Nr. 32):** gebaut, siehe Vorlagen-Blatt.
+
+## Vorlagen-Blatt (Messlatte 3.2 Nr. 34, Stand 2026-11-28)
+
+**Vorlage-Apps:** Alta (4,9; Vorschläge aus dem eigenen Schrank, Wetter, Anlass, Reise), Whering (4,7; Wetter-Planer,
+Schrank-Zahlen), Indyx (4,7 DE; Kosten pro Tragen, ruhige Oberfläche). Für Einzelideen: Acloset (Kauf-Check),
+Fits und Stylebook (Kalender, Freistellen).
+
+| Übernommen (eigene Umsetzung) | Vorbild | Stand |
+| --- | --- | --- |
+| Kombis nur aus eigenen Teilen, nach Anlass und Wetter, mit Grund | Alta, Whering | gebaut (`OutfitPlanner`, Test) |
+| Mehrere Teile aus einem Outfit-Foto | Cladwell, Alta | gebaut |
+| Start-Auswahl häufiger Teile | Cladwell | gebaut (`StarterPicker`) |
+| Kalender: was wann getragen | Fits, Stylebook | gebaut (Monatsansicht in der Bilanz) |
+| Kosten pro Tragen, 30-mal-Ziel | Indyx, Stylebook | gebaut |
+| Schrank-Zahlen und eine Zahl zum Teilen | Whering | gebaut |
+| Kauf-Check gegen den eigenen Schrank | Acloset | gebaut (Modus „buy“, `BuyCheckCard`, Gegenprobe der Namen auf dem Gerät, Test) |
+| Reise packen | Alta, Stylebook | gebaut (`TripPlanner`, Packliste teilen, Test) |
+| Teil freistellen | Fits | gebaut (Apple Vision auf dem Gerät, Rückfall auf das Foto) |
+| Erinnerung | Whering | gebaut (7:15, Profil) |
+| Export und Sicherung | Stylebook | gebaut (Tabelle, Datei mit Fotos) |
+| Outfit für morgen vormerken, morgens mit einem Tipper tragen | Whering | gebaut (`PlanStore`, Test) |
+| Collage einer Kombi als Bild teilen | Fits, GetWardrobe | gebaut (`CollageExport`, auf dem Gerät) |
+| Wochenplan über mehrere Tage | Whering | fehlt (Vormerken nur für morgen) |
+| Nachfragen zum Ergebnis („Was würdest du tauschen?“, eigene Frage) | allgemeine KI | gebaut (`FollowUpSection`, 3 je Foto, kostet keinen Check, Proxy-Test) |
+
+**Weggelassene Nachteile:** Obergrenze nach der Eingabearbeit, KI-Guthaben, Wochenabo, Körpertyp und Noten, Anprobe
+im Bild, Postfach durchsuchen, Gemeinschaft und Läden, Konto-Pflicht, Bezahlseite vor dem ersten Ergebnis.
+
+**Eigenes obendrauf:** Rückmeldung aufs erste Foto ohne angelegten Schrank; Wiedererkennen bekannter Teile; Lücken statt
+Kauf-Tipps; korrigieren und neu auswerten; ein ehrlicher Datenschutz-Satz mit Datenblatt.

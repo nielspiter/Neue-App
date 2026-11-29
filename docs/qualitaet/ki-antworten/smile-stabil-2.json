@@ -1,0 +1,45 @@
+{
+ "foto": {
+  "title": "File:Closeup of woman smiling (48546099182).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Closeup_of_woman_smiling_(48546099182).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Closeup_of_woman_smiling_%2848546099182%29.jpg/1280px-Closeup_of_woman_smiling_%2848546099182%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY 2.0"
+ },
+ "lauf": 2,
+ "antwort": {
+  "assessable": true,
+  "teeth_visible": "partial",
+  "photo": {
+   "lighting": "daylight",
+   "white_reference": "none",
+   "angle_ok": true,
+   "tip": "Beim nächsten Foto die oberen Frontzähne etwas breiter zeigen und ein weißes Blatt neben die Wange halten."
+  },
+  "shade": {
+   "nearest": "A1",
+   "lighter_bound": "B1",
+   "darker_bound": "B2",
+   "tone": "yellowish",
+   "even": true,
+   "even_note": ""
+  },
+  "stains": [
+   {
+    "kind": "none_visible",
+    "where": ""
+   }
+  ],
+  "care_tips": [
+   "Für einen besseren Vergleich ein weißes Blatt neben die Wange halten.",
+   "Bei Bedarf die Aufnahme bei weichem Tageslicht ohne Blitz machen.",
+   "Die oberen Frontzähne etwas vollständiger zeigen, damit die Schattierung genauer wird."
+  ],
+  "check_with_dentist": {
+   "suggested": false,
+   "reason": ""
+  },
+  "confidence": "low",
+  "note": "Nur ein Teil der oberen Frontzähne ist sichtbar, daher ist die Schätzung eingeschränkt."
+ },
+ "fehler": null
+}

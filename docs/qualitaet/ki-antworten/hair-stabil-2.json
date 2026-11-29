@@ -1,0 +1,81 @@
+{
+ "foto": {
+  "title": "File:Receding Hairline.png",
+  "page": "https://commons.wikimedia.org/wiki/File:Receding_Hairline.png",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/3/3a/Receding_Hairline.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "CC BY-SA 4.0"
+ },
+ "lauf": 2,
+ "antwort": {
+  "usable": true,
+  "issue": "none",
+  "confidence": "medium",
+  "scale": "norwood",
+  "stage_low": 2,
+  "stage_high": 3,
+  "density_index": 7.3,
+  "zones": [
+   {
+    "zone": "hairline",
+    "density": 6,
+    "comment": "Die Schläfen sind sichtbar zurückgewichen, besonders vorne an den Ecken."
+   },
+   {
+    "zone": "top",
+    "density": 7,
+    "comment": "Am Oberkopf ist noch Haar vorhanden, aber die Kopfhaut scheint im Licht etwas durch."
+   },
+   {
+    "zone": "crown",
+    "density": 9,
+    "comment": "Der Wirbelbereich ist auf diesem Foto nicht klar sichtbar, wirkt aber dicht."
+   }
+  ],
+  "pattern": "Ein leicht bis mäßig zurückweichender Haaransatz mit etwas Ausdünnung am Oberkopf ist sichtbar.",
+  "hair_type": "fein, glatt, hellbraun",
+  "scalp": "not_visible",
+  "scalp_note": "",
+  "care_plan": [
+   {
+    "title": "Schonend trocknen",
+    "detail": "Trockne das Haar möglichst sanft und vermeide starkes Rubbeln mit dem Handtuch.",
+    "reason": "Weil das Haar am Ansatz etwas feiner wirkt und Reibung unnötig Haarbruch fördern kann.",
+    "frequency": "daily"
+   },
+   {
+    "title": "Milde Wäsche",
+    "detail": "Wasche mit lauwarmem Wasser und einem sanften Shampoo, ohne die Kopfhaut stark zu reizen.",
+    "reason": "Weil auf dem Foto keine Kopfhautprobleme sichtbar sind und schonende Pflege die Haare entlastet.",
+    "frequency": "per_wash"
+   },
+   {
+    "title": "Weniger Hitze",
+    "detail": "Reduziere Föhn-Hitze und andere starke Wärmequellen so weit wie möglich.",
+    "reason": "Weil feines Haar am Oberkopf schneller trocken und spröde wirken kann.",
+    "frequency": "per_wash"
+   },
+   {
+    "title": "Locker stylen",
+    "detail": "Trage Frisuren eher locker und vermeide starkes Ziehen an den Schläfen.",
+    "reason": "Weil die Haarlinie an den Schläfen zurückweicht und Zug die Zone zusätzlich betonen kann.",
+    "frequency": "daily"
+   },
+   {
+    "title": "Regelmäßig vergleichen",
+    "detail": "Mache das nächste Foto bei gleichem Licht, gleicher Kopfhaltung und trockenem Haar.",
+    "reason": "Weil der aktuelle Eindruck vor allem vom Frontbereich kommt und nur so Veränderungen gut vergleichbar sind.",
+    "frequency": "weekly"
+   }
+  ],
+  "change_vs_previous": "",
+  "comparable": "first",
+  "comparable_note": "",
+  "see_doctor": false,
+  "doctor_reason": "",
+  "summary": "Es zeigt sich ein leichter bis mäßiger männlicher Haarmuster-Verlauf mit zurückweichenden Schläfen und etwas weniger Dichte am Oberkopf. Für die nächste Kontrolle ist ein Foto von vorne und zusätzlich vom Oberkopf bei gleichem Licht am hilfreichsten.",
+  "note": "",
+  "answer": "",
+  "hair_condition": "Das Haar wirkt insgesamt glatt und eher fein, ohne klar erkennbare Schäden an den Längen."
+ },
+ "fehler": null
+}

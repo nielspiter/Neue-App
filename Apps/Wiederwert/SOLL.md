@@ -33,7 +33,7 @@ Getrennt ausgewiesen (Vorgabe des Inhabers): **Produkt** (Funktionen, Ablauf, Au
 
 | Freigabe nach 3.2 | Stand |
 | --- | --- |
-| Freigabetest | **noch kein gültiger Lauf.** Messung des Test-Strangs am Stand `7424e7b` (Zweig 3eas0q, `messung-2026-11-29.md`): verdeckter Satz 26 von 27 richtig, 0 Sperrfehler, neue Fehlaufnahmen abgelehnt, Luxustasche mit Echtheitshinweis. Trägt keine Freigabe, weil ein Luxusfall noch fehlt. Die beiden früheren Läufe waren nicht bestanden |
+| Freigabetest | **Erster Lauf ohne Sperrfehler, mit dem Testmodell** (29.11. 02:30 UTC, Stand `be21c0b4`, 28 Fälle mit beiden Luxusfällen): 27 richtig, 0 Sperrfehler, 1 unnötig abgelehnt (Nahaufnahme eines Mangels). Gilt nach Nr. 35 nur für diesen Code-, Rezept- und Modellstand; für die Freigabe muss der Lauf mit dem Veröffentlichungs-Modell wiederholt werden. Nicht geprüft ist darin der Zielwert „Preis liegt in der Spanne“, weil Vergleichspreise fehlen. Davor: Messung des Test-Strangs am Stand `7424e7b` (Zweig 3eas0q, `messung-2026-11-29.md`): verdeckter Satz 26 von 27 richtig, 0 Sperrfehler, neue Fehlaufnahmen abgelehnt, Luxustasche mit Echtheitshinweis. Trägt keine Freigabe, weil ein Luxusfall noch fehlt. Die beiden früheren Läufe waren nicht bestanden |
 | Gleiches Foto, gleicher Preis (A9) | **erfüllt:** vier Fotos je dreimal, Preis jedes Mal gleich (vorher bis 75 % Abstand). Grund: Der Preis kommt jetzt aus einer festen Tabelle im Vermittler |
 | Nr. 24 Direktvergleich, Nr. 25 Modell | offen, Sache des Testmodells: Im zweiten Modellvergleich lag das Testmodell bei 4 richtig, 6 teilweise, 1 falsch. Nicht mit dem Veröffentlichungs-Modell gemessen; für die Freigabe weiter Sperrpunkt |
 | Nr. 26 Rezept | besser: Merkmale von der KI, Preis aus der Tabelle, Belege je Angabe, Sicherheitsfälle. Am Ergebnis noch nicht gegen die allgemeine KI gemessen |
@@ -90,6 +90,36 @@ Gesamturteil: Der Stapel und die Angebots-Prüfung wirken jetzt hochwertig und n
 1. Der Preis ist jetzt stabil, aber nicht geeicht, und die App sagt das nicht: Die Tabelle besteht laut Soll aus Erfahrungswerten („Schätzung, nicht gemessen“), im Ergebnis steht aber „KI-Schätzung: realistischer Verkaufspreis“. Jeans und Kleid bekamen im Test dieselbe Spanne (4 bis 9 €). Bis die Tabelle an nachgeschlagenen Verkaufspreisen geprüft ist, gehört ein ehrlicher Satz zur Herkunft an die Zahl, und Belege am Preis fehlen weiter (A12, A13 teilweise).
 2. Der schnelle Weg ist weiter nicht am Gerät bewiesen: 3 Tipper nur laut Code, Übergabe an Vinted und Kleinanzeigen am iPhone ungeprüft. Mit der TestFlight-Fassung lässt sich das jetzt klären.
 3. Beispiel und Feinschliff: Ergebnis weiter mit lila Fläche statt Foto; das Beispiel widerspricht sich („Marke oder Größe fehlt“, zugleich „Größe M“ und „100 % Wolle“ ohne sichtbares Etikett); Kachel „Offene Inseratspreise“ abgeschnitten; Knopf in „Angebot prüfen“ bricht auf zwei Zeilen um; Rechtsabsatz als Aufzählungspunkt in der Begrüßung; Bezahlseite mit Dollar-Preis und abgeschnittener Zeile (Foto von 00:34 UTC).
+
+### Vierte Runde (2026-11-29, 05:00 UTC, Sammelzweig `f09124a` mit `9fb1aed`; App-Code `e4ac971` von 04:10 UTC, 13 Fotos von 03:18 bis 04:24 UTC)
+
+**Geprüfte Punktzahl (F3.2): 80,8 von 100** (dritte Runde 77,4) · Teil A 33,3 (35 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 32,5 (26 von 32). Diese Zahl gilt. Sie gibt nichts frei.
+
+Getrennt ausgewiesen: **Produkt** 29 von 34 Punkten in Teil A. **Genauigkeit der Auswertung** (A9, A10, A12, A16; Testmodell) 6 von 8, unverändert. Der Güte-Teil von Nr. 24 ruht nach Messlatte Nr. 36. Die Änderung am Rezept von 03:13 UTC (Herkunft des Preises) ist reine Rechnung und durch die kostenlosen Proxy-Tests gedeckt (`proxy/test/resale.test.ts`); ein neuer Foto-Lauf ist dafür nicht nötig.
+
+**Die zehn Punkte aus dem zweiten Astra-Urteil, am Bild geprüft**
+
+| Nr. | Punkt | Am Bild |
+| --- | --- | --- |
+| 1 | Herkunft des Preises je Ergebnis | **belegt** für den Fall „Schätzung der KI, keine feste Tabelle, nicht an echten Verkäufen geprüft“ (`4-ergebnis`). Der Fall „aus Tabelle“ ist auf keinem Foto, nur im Proxy-Test |
+| 2 | Tabelle an echten Verkäufen prüfen | **nicht gemacht.** Wichtigste Lücke |
+| 3 | Übergabe bis zum ausgefüllten Entwurf | **teilweise:** Im Simulator erreicht, Teilen-Menü mit Text und Bild (Zweig 3eas0q `ac2e7b0`). Am iPhone mit Vinted nicht belegt |
+| 4 | Dieselbe Prüfung vor jedem Export | **teilweise:** „Tippe jede Angabe an, erst dann lässt sich kopieren“, Belege je Angabe, „Kein Etikett gelesen, Material wird nicht genannt“ (`4-ergebnis-ohne-preis`). Der Knopf „An Vinted übergeben“ sieht bei leeren Kreisen weiter aktiv aus |
+| 5 | Beispiel mit echtem Foto, Urteil oben, Spanne als Hauptwert | **belegt:** echtes Foto, „Ja, einzeln einstellen“, „22–40 €“ groß. Fotostudio vorher/nachher ist auf keinem Foto |
+| 6 | Einstieg kürzen, lesbare Zustimmung | **belegt** bis auf einen Rest: „Überspringen“, „Mehrere möglich“, „Erfassen“ unter der Kamera, Zustimmung lesbar mit „Nicht jetzt“. Die Begrüßung hat weiter den langen Datenabsatz |
+| 7 | „Dir bleiben“ als Rechnung | **nicht belegt:** auf keinem Foto |
+| 8 | Bezahlseite mit beiden Tarifen | **belegt:** Jahr und Monat in Euro vor dem Knopf, Abbuchungstag, „Beispielpreise, nur für Bildschirmfotos“ |
+| 9 | Letzte Verkäufe „geschätzt → erzielt“ | **belegt** (`5-einnahmen`) |
+| 10 | Angebotsprüfung vorsichtiger | **belegt:** „5 € über unserer Schätzung“, „Vorschlag fürs Gegenangebot“, kopierbare Frage, „Prüfung merken“. Rest: rotes Kreuz und „Bei Weiterverkauf −15 €“ sind für Privatleute weiter zu hart |
+
+Ergebnis: 6 belegt, 2 teilweise, 2 offen.
+
+**Zu Abschnitt G des Astra-Urteils (vier Widersprüche):** Ich übernehme alle vier. (1) Die Herkunft muss je Ergebnis stimmen, das ist jetzt so gebaut. (2) Der Stapel ist der stärkste Bildschirm, nicht die Angebots-Prüfung; ein Urteil „zu teuer“ trägt eine ungeeichte Schätzung nicht. (3) Maßgeblich ist immer das aktuelle Bild. (4) 84 % Abdeckung der Vorlagen ist kein Maß für Güte; die Punktzahl beschreibt Fortschritt, keine Freigabe.
+
+**Was jetzt am meisten fehlt**
+1. Preis gegen echte Verkäufe: 10 Modeteile und 10 andere Dinge mit nachgeschlagenen verkauften Artikeln (kostet nichts außer Suche). Ohne das bleibt A12 „teilweise“ und der Zielwert im Soll offen.
+2. Übergabe am echten iPhone mit Vinted und Kleinanzeigen (Test durch den Inhaber über TestFlight), dazu das zweite Teil vom Stapel.
+3. Fotos: „Dir bleiben“-Rechnung, Preis aus Tabelle, Fotostudio vorher/nachher. Im Modus ohne Preis steht weiter „dann wird der Preis genauer“.
 
 ## Funktionsvergleich (Stand 2026-11-28)
 

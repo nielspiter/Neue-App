@@ -50,6 +50,8 @@ struct SmileAnalysis: Codable, Equatable, Sendable {
         var reason: String
     }
 
+    /// Ja/Nein der KI, ob sich die Zahnfarbe beurteilen lässt (für die Testfotos). Fehlt bei älteren Antworten.
+    var assessable: Bool?
     var teethVisible: String
     var photo: PhotoInfo
     var shade: ShadeInfo
@@ -60,14 +62,14 @@ struct SmileAnalysis: Codable, Equatable, Sendable {
     var note: String
 
     enum CodingKeys: String, CodingKey {
-        case photo, shade, stains, confidence, note
+        case photo, shade, stains, confidence, note, assessable
         case teethVisible = "teeth_visible"
         case careTips = "care_tips"
         case checkWithDentist = "check_with_dentist"
     }
 
     /// Unbrauchbar, wenn keine Zähne zu sehen sind: kostet keine Gratis-Auswertung.
-    var isUsable: Bool { teethVisible != "none" }
+    var isUsable: Bool { teethVisible != "none" && assessable != false }
 
     /// Stufe 1 (hellste) bis 16 (dunkelste), auf dem iPhone aus dem Farbton berechnet.
     var stage: Int { ShadeScale.stage(of: shade.nearest) }

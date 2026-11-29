@@ -111,6 +111,17 @@ Erste Prüfung nach Fassung 3.0. Alle fünf Apps haben frische Fotos. Freigabete
 | Fangbuch (dritte Prüfung, `4e88726`) | keine nach 3.0 | **80,7** (vorher 79,5) | ja | ja | Freigabe-Lauf fehlt; Knopf verdeckt Zeilen (Kern); Regeln für 3 von 16 Bundesländern |
 | Leichtraum (`83274f8`, **Fassung 3.2**) | 81,4 (F1.2) | **69,5** | ja | ja | Direktvergleich mit allgemeiner KI fehlt; Testphase 3 statt 7 Tage; Hauptfunktionen ohne Foto |
 | Haarbild (zweite Prüfung, `9a78d28`, **Fassung 3.2**) | keine | **80,7** (vorher 64,5 nach 2.0) | ja | ja | Trend und Stufe nie gemessen, Direktvergleich fehlt; Gesundheitsangaben an KI-Dienst (Rechtsfrage); Leiste verdeckt Inhalte |
+| Haarbild (dritte Prüfung, `573faeb`, **Fassung 3.2**) | keine | **80,3** (vorher 80,7); Produkt 27 von 34, Genauigkeit 4 von 8 (kein Lauf) | ja (1 leer, 2 alt) | ja | kein Testfall nach Rezept-Änderung; Zeitreise-Foto leer, Neues ohne Foto; Rechtsfrage, Leiste verdeckt Text |
+| Rotstift (zweite Prüfung, `058f880`, **Fassung 3.2**) | 76 (alt) | **69,8** (vorher 50,7 nach F2.0); Produkt 26 von 34, Genauigkeit 4 von 8 | ja | ja | kein Lauf nach drei Rezept-Änderungen; Herzstück (Fehler je Aufgabe, Lese-Kontrolle) auf keinem Foto; Namen ungeschwärzt an KI, Knopf verdeckt Inhalt |
+| GainPlate (Nachsehen, `9b64385`, **Fassung 3.2**) | keine | **81,4** unverändert; Produkt 27 von 34, Genauigkeit 6 von 8 | ja (2 leer) | ja | Fotos Plan und Start leer, Einkaufsliste ohne Foto; Ergebnis weiter Demo; Teller mit bekanntem Wert fehlen |
+| Wiederwert (Pilot, vierte Runde, `f09124a`, **Fassung 3.2**) | keine | **80,8** (vorher 77,4); Produkt 29 von 34, Genauigkeit 6 von 8 | ja | ja | Preis nicht an echten Verkäufen geprüft; Übergabe am iPhone unbelegt; „Dir bleiben“ und Tabellen-Fall ohne Foto. Astra-Punkte: 6 belegt, 2 teilweise, 2 offen |
+| GainPlate (zweites Nachsehen, `3f8e1f7`, **Fassung 3.2**) | keine | **82,7** (vorher 81,4); Produkt 27 von 34, Genauigkeit 6 von 8 | ja | ja | Teller mit bekanntem Wert und Zeit gegen KI-Chat fehlen; Hilfe-Karte und Alterstor ohne Foto; Rechtsfrage 18+ |
+| Rotstift (dritte Prüfung, `2781a84`, **Fassung 3.2**) | 76 (alt) | **76,7** (vorher 69,8); Produkt 28 von 34, Genauigkeit 4 von 8 | ja (1 leer) | ja | Englisch-Beispiel zeigt „Keine Schularbeit erkannt“, freier Text und Frag nach ohne Beleg, kein Laufbericht; Schwärzen ohne Foto; Übungsblatt wiederholt sich |
+| GainPlate (drittes Nachsehen, `47738c4`, **Fassung 3.2**) | keine | **83,6** (vorher 82,7); Produkt 28 von 34, Genauigkeit 6 von 8 | ja (2 leer) | ja | Teller: nur 12 von 20 in der Spanne, Stufe immer „mittel“; Zeit gegen KI-Chat nur geschätzt |
+| GainPlate (viertes Nachsehen, `379f920`, **Fassung 3.2**) | keine | **84,6** (vorher 83,6); Produkt 28 von 34, Genauigkeit 7 von 8 | ja (1 leer) | ja | A12 erfüllt (15 von 20 Tellern in der Spanne); Zeit gegen KI-Chat nur geschätzt; Spannen teils sehr breit, Stufe immer „mittel“ |
+| Rotstift (vierte Prüfung, `fedcdd5`, **Fassung 3.2**) | 76 (alt) | **81,1** (vorher 76,7); Produkt 28 von 34, Genauigkeit 6 von 8 | ja | ja | „findet jeden Fehler“ ist widerlegt (Aufsatz 1 von 4); Kamera-Abfrage liegt über dem Schwärzen-Foto; Zeit gegen KI-Chat nicht gemessen |
+| Rotstift (fünfte Prüfung, `5050e3b`, **Fassung 3.2**) | 76 (alt) | **83,3** (vorher 81,1); Produkt 28 von 34, Genauigkeit 7 von 8 | ja | ja | Aufsatz weiter nur 2 von 4 (Testmodell), jetzt ehrlich gesagt; Zeit gegen KI-Chat nur geschätzt; Rechtsfrage Kinderdaten |
+| Rotstift (sechste Prüfung nach Astra, `3a88338`, **Fassung 3.2**) | 76 (alt) | **83,3** unverändert; Astra-Punkte: 7 belegt, 3 teilweise | ja | ja | Versand nicht nachgeprüft; Zeit gegen KI-Chat nur geschätzt; Güte bei Kinderhandschrift offen |
 | Fundwert mit Bereich Möbel (zweite Prüfung, `153ae88`, **Fassung 3.2**) | 76 (alt) | **74,7** (vorher 58,2 nach 2.0) | ja | ja | Bereich Möbel ungeprüft und nennt eigenes Ergebnis „Gutachten“; Kernaussage nicht gemessen, „Schnäppchen“ bei Wert mittel; Knopf verdeckt Inhalte, Bezahlseite wirbt mit freien Funktionen |
 | Wiederwert, Pilot (`f11ad63`, **Fassung 3.2**) | keine | **72,0** (vorher 64,8 nach 3.0) | ja | ja | Preis streut bis 75 % und steht groß mit „Recht sicher“; Übergabe endet im Teilen-Menü, am Gerät ungeprüft; Vorlagen-Abdeckung 66 % statt 75 %, Knopf verdeckt Inhalte |
 | Wiederwert, Pilot, zweite Runde (`7750498`, **Fassung 3.2**) | keine | **72,0** (unverändert) | ja (1 leer, 1 alt) | ja | Direktvergleich am alten Rezept verloren (5 von 11 gegen 11 von 11); Preis nicht stabil, Freigabetest nicht bestanden; 3 Tipper und Übergabe nicht am Gerät belegt. Vorlagen 84 %, Nr. 28 erfüllt |
@@ -182,3 +193,15 @@ Die Gesamtzahl bleibt wie bisher gerechnet, damit die Reihe vergleichbar ist; da
 
 **Nachtrag 01:41 UTC (Vorgabe des Inhabers, weitergegeben):** Kein Geld mehr für Modellvergleiche und große Wiederholungsläufe. Der Prüfer verlangt sie nicht mehr. Bei der Auswertung bewerte ich, ob die App mit der Antwort der KI ehrlich und sicher umgeht (Belege, „unsicher“, Ablehnung, feste Tabellen, keine erfundenen Angaben im Ergebnis). Die reine Treffgenauigkeit steht getrennt als Sache des Testmodells und wird als „nicht mit dem Veröffentlichungs-Modell gemessen“ geführt, nicht als Mangel der App. Offene Messpunkte (A9, Nr. 24) bleiben für die Freigabe offen, bis vor dem Einreichen einmal mit dem gewählten Modell gemessen wird.
 
+**Freigabelauf Wiederwert vom 29.11. 02:30 UTC (Stand `be21c0b4`, Testmodell):** 28 Fälle, 27 richtig, 0 Sperrfehler, 1 unnötig abgelehnt. Wertung des Prüfers: Der Lauf ist gültig gezählt (Sperr-Felder und Fälle vorher gegengezeichnet, Luxusfälle enthalten) und **ohne Sperrfehler bestanden, aber nur für das Testmodell.** Er trägt die Freigabe nicht allein: Es fehlen der Lauf mit dem Veröffentlichungs-Modell und die Prüfung des Zielwerts „Preis in der Spanne“ an nachgeschlagenen Verkaufspreisen.
+
+
+
+## Messlatte Nr. 36 (Testphase), Anwendung durch den Prüfer (2026-11-29)
+
+Der Güte-Teil des Direktvergleichs Nr. 24 ruht und ist kein Abzug. A16 bleibt trotzdem höchstens „teilweise“, solange der kostenlose Teil (Tipper und Zeit gegen einen neuen KI-Chat) nicht gemessen ist. Die Punktzahl wird sonst gerechnet wie bisher, Genauigkeit steht getrennt.
+
+
+## Neue Prüfregel aus dem Astra-Urteil zu Rotstift (2026-11-29)
+
+Ein offener Zustand (unsicher gelesen, nicht entscheidbar) muss in allen Ansichten offen bleiben: Ergebnis, Liste, Kinder- oder Teilen-Ansicht, PDF, Sammlung, Verlauf. Erscheint er irgendwo schon als Urteil, ist A12 höchstens „teilweise“. Der Prüfer hat das bei Rotstift in der fünften Prüfung übersehen und prüft es ab jetzt bei jeder App.

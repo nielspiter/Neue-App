@@ -116,6 +116,32 @@ struct EarningsView: View {
                             }
                         }
                     }
+                    // Statt Abzeichen: letzte Verkäufe mit Schätzung und erzieltem Preis (hilft beim nächsten Preis).
+                    let recent = items.filter { $0.soldPrice > 0 }.sorted { ($0.soldAt ?? .distantPast) > ($1.soldAt ?? .distantPast) }.prefix(5)
+                    if !recent.isEmpty {
+                        SectionHeader(T("recent.title"))
+                        Card(padding: 12) {
+                            VStack(spacing: 10) {
+                                ForEach(Array(recent)) { item in
+                                    HStack(spacing: 12) {
+                                        ItemThumb(data: item.photo, size: 40)
+                                        VStack(alignment: .leading, spacing: 2) {
+                                            Text(item.title).font(theme.font(.subheadline, weight: .semibold)).lineLimit(1)
+                                            Text(T("recent.line",
+                                                   item.analysis.map { Money.range($0.price) } ?? "–",
+                                                   Money.format(item.soldPrice)))
+                                                .font(theme.font(.caption)).foregroundStyle(.secondary).lineLimit(1)
+                                        }
+                                        Spacer(minLength: 0)
+                                        if let date = item.soldAt {
+                                            Text(date.formatted(.dateTime.day().month(.abbreviated)))
+                                                .font(theme.font(.caption)).foregroundStyle(.secondary)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
                     let months = Selling.monthly(items)
                     if months.contains(where: { $0.sold > 0 }) {
                         let top = max(months.map(\.earned).max() ?? 1, 1)
@@ -157,32 +183,6 @@ struct EarningsView: View {
                             }
                         }
                     }
-                    // Statt Abzeichen: letzte Verkäufe mit Schätzung und erzieltem Preis (hilft beim nächsten Preis).
-                    let recent = items.filter { $0.soldPrice > 0 }.sorted { ($0.soldAt ?? .distantPast) > ($1.soldAt ?? .distantPast) }.prefix(5)
-                    if !recent.isEmpty {
-                        SectionHeader(T("recent.title"))
-                        Card(padding: 12) {
-                            VStack(spacing: 10) {
-                                ForEach(Array(recent)) { item in
-                                    HStack(spacing: 12) {
-                                        ItemThumb(data: item.photo, size: 40)
-                                        VStack(alignment: .leading, spacing: 2) {
-                                            Text(item.title).font(theme.font(.subheadline, weight: .semibold)).lineLimit(1)
-                                            Text(T("recent.line",
-                                                   item.analysis.map { Money.range($0.price) } ?? "–",
-                                                   Money.format(item.soldPrice)))
-                                                .font(theme.font(.caption)).foregroundStyle(.secondary).lineLimit(1)
-                                        }
-                                        Spacer(minLength: 0)
-                                        if let date = item.soldAt {
-                                            Text(date.formatted(.dateTime.day().month(.abbreviated)))
-                                                .font(theme.font(.caption)).foregroundStyle(.secondary)
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
                 }
                 .padding(.horizontal, 20)
                 .padding(.bottom, 24)
@@ -204,7 +204,7 @@ struct ProfileScreen: View {
 
     var body: some View {
         NavigationStack {
-            CoreSettingsView(onDeleteAllData: deleteAll) {
+            CoreSettingsView(appSectionFirst: true, onDeleteAllData: deleteAll) {
                 Section {
                     Toggle(T("profile.showPrice"), isOn: $showPrice)
                     Picker(T("profile.shipping"), selection: $shippingRaw) {
