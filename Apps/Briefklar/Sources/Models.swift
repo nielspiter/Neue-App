@@ -19,8 +19,20 @@ struct LetterAnalysis: Codable, Equatable {
     var terms: [Term]
     var help: HelpAdvice
     var note: String
+    /// Warnzeichen für einen gefälschten Brief laut KI (fehlt bei älteren Briefen).
+    var scamSignsRaw: [String]?
+    /// Antwort auf eine Rückfrage zum Brief (fehlt ohne Rückfrage).
+    var answerRaw: String?
+    var answer: String { answerRaw?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "" }
+    /// Das Wichtigste in einem Satz, und was passiert, wenn man nichts tut (fehlen bei älteren Briefen).
+    var inOneSentenceRaw: String?
+    var ifIgnoredRaw: String?
+
+    var inOneSentence: String { inOneSentenceRaw?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "" }
+    var ifIgnored: String { ifIgnoredRaw?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "" }
 
     enum CodingKeys: String, CodingKey {
+        case scamSignsRaw = "scam_signs", inOneSentenceRaw = "in_one_sentence", ifIgnoredRaw = "if_ignored", answerRaw = "answer"
         case isLetter = "is_letter", sender, subject, letterDate = "letter_date", letterType = "letter_type"
         case summary, keyPoints = "key_points", deadline, urgency, amounts, references, steps, reply, terms, help, note
     }
@@ -35,10 +47,34 @@ struct LetterAnalysis: Codable, Equatable {
         var kind: String
         var description: String
         var isEstimated: Bool
+        /// Wovon die Frist abhängt: "fixed_date", "after_receipt", "after_letter_date" oder "none".
+        var basis: String = "fixed_date"
+        /// Zeitraum, z. B. 1 Monat oder 14 Tage (0, wenn ein festes Datum genannt ist).
+        var periodAmount: Double = 0
+        /// "days", "weeks", "months" oder "none".
+        var periodUnit: String = "none"
+        /// Die Stelle im Brief, wörtlich.
+        var quote: String = ""
 
         enum CodingKeys: String, CodingKey {
             case date, kind, description, isEstimated = "is_estimated"
+            case basis, periodAmount = "period_amount", periodUnit = "period_unit", quote
         }
+
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            date = try c.decodeIfPresent(String.self, forKey: .date) ?? ""
+            kind = try c.decodeIfPresent(String.self, forKey: .kind) ?? "none"
+            description = try c.decodeIfPresent(String.self, forKey: .description) ?? ""
+            isEstimated = try c.decodeIfPresent(Bool.self, forKey: .isEstimated) ?? false
+            basis = try c.decodeIfPresent(String.self, forKey: .basis) ?? (kind == "none" ? "none" : "fixed_date")
+            periodAmount = try c.decodeIfPresent(Double.self, forKey: .periodAmount) ?? 0
+            periodUnit = try c.decodeIfPresent(String.self, forKey: .periodUnit) ?? "none"
+            quote = try c.decodeIfPresent(String.self, forKey: .quote) ?? ""
+        }
+
+        /// Der Zeitraum ist brauchbar, um auf dem Gerät zu rechnen.
+        var hasPeriod: Bool { periodAmount >= 1 && ["days", "weeks", "months"].contains(periodUnit) }
     }
 
     struct Amount: Codable, Equatable, Hashable {
@@ -83,6 +119,7 @@ struct LetterAnalysis: Codable, Equatable {
     var isUsable: Bool { isLetter && !summary.isEmpty }
 
     var urgencyLevel: Urgency { Urgency(rawValue: urgency) ?? .medium }
+    /// Frist laut KI (nur Rückfall, wenn auf dem Gerät nicht gerechnet werden kann).
     var deadlineDate: Date? { Letters.parseDay(deadline.date) }
     var dateOfLetter: Date? { Letters.parseDay(letterDate) }
 }
@@ -115,6 +152,8 @@ final class LetterCase {
     /// Frist; vom Nutzer änderbar.
     var deadline: Date?
     var deadlineConfirmed: Bool = false
+    /// Tag, an dem der Brief angekommen ist (Beginn der Frist), vom Nutzer bestätigt.
+    var receivedAt: Date?
     /// So viele Schritte des Fahrplans sind erledigt.
     var completedSteps: Int = 0
     var closedAt: Date?
@@ -122,14 +161,16 @@ final class LetterCase {
     /// Eigene Notiz (z. B. "Am 3.12. angerufen, Frau Meier").
     var notes: String = ""
 
-    init(analysis: LetterAnalysis, pages: [Data]) {
+    init(analysis: LetterAnalysis, pages: [Data], receivedAt: Date? = nil) {
         self.sender = analysis.sender.name
         self.senderKind = analysis.sender.kind
         self.subject = analysis.subject
         self.analysisData = try? JSONEncoder().encode(analysis)
         self.pagesData = try? JSONEncoder().encode(pages)
-        self.deadline = analysis.deadlineDate
-        self.deadlineConfirmed = !analysis.deadline.isEstimated
+        self.receivedAt = receivedAt
+        let plan = DeadlineRules.plan(for: analysis, receivedAt: receivedAt)
+        self.deadline = plan.date
+        self.deadlineConfirmed = !plan.isEstimated
     }
 
     var analysis: LetterAnalysis? {

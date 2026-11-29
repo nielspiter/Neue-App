@@ -94,6 +94,22 @@ enum Triage {
         }
     }
 
+    /// Zählt diese Auswertung als Gratis-Check? Nicht bei unbrauchbarem Foto und nicht beim Kontrollfoto,
+    /// sonst stimmt die Tabelle der Bezahlseite ("Kontrollfotos inklusive") nicht.
+    static func countsAsCheck(_ analysis: PetCheckAnalysis, isFollowUp: Bool) -> Bool {
+        analysis.isUsable && analysis.photoQuality != "poor" && !isFollowUp
+    }
+
+    /// Antworten der Kurz-Abfrage als lesbarer Satz für die Praxis, z. B. "Seit ein paar Tagen · wirkt ruhiger".
+    static func answersText(since: String, general: String, flags: String) -> String {
+        var parts: [String] = []
+        if ["today", "days", "week"].contains(since) { parts.append(T("report.since.\(since)")) }
+        if ["normal", "quiet", "ill"].contains(general) { parts.append(T("report.general.\(general)")) }
+        let signs = flags.split(separator: ",").map { T("flag.\($0)") }
+        if !signs.isEmpty { parts.append(T("report.signs", signs.joined(separator: ", "))) }
+        return parts.joined(separator: " · ")
+    }
+
     /// Text zum Teilen mit der Tierarztpraxis.
     static func vetReport(petName: String, speciesName: String, checks: [HealthCheck]) -> String {
         let dateStyle = Date.FormatStyle(date: .abbreviated, time: .omitted)
@@ -101,6 +117,8 @@ enum Triage {
         for check in checks.sorted(by: { $0.date > $1.date }) {
             lines.append("• \(check.date.formatted(dateStyle)) · \(T("area.\(check.areaRaw)")) · \(T("urgency.\(check.urgencyRaw).short"))")
             lines.append("  \(check.headline)")
+            let answers = answersText(since: check.sinceRaw, general: check.generalRaw, flags: check.flagsRaw)
+            if !answers.isEmpty { lines.append("  " + answers) }
             if let analysis = check.analysis {
                 for observation in analysis.observations { lines.append("  – \(observation)") }
             }

@@ -16,6 +16,26 @@ final class PfotencheckTests: XCTestCase {
         XCTAssertEqual(analysis.bodyCondition.score, 0)
     }
 
+    func testPoorPhotosAndFollowUpsDoNotCount() throws {
+        var analysis = try demo()
+        analysis.photoQuality = "good"
+        XCTAssertTrue(Triage.countsAsCheck(analysis, isFollowUp: false))
+        XCTAssertFalse(Triage.countsAsCheck(analysis, isFollowUp: true))
+        analysis.photoQuality = "poor"
+        XCTAssertFalse(Triage.countsAsCheck(analysis, isFollowUp: false))
+        // Schlechtes Foto heißt trotzdem nie "nur beobachten".
+        analysis.urgency = "watch"
+        XCTAssertGreaterThanOrEqual(Triage.finalUrgency(analysis: analysis, floor: .watch), .soon)
+    }
+
+    func testAnswersTextForTheVet() {
+        XCTAssertEqual(Triage.answersText(since: "", general: "", flags: ""), "")
+        let text = Triage.answersText(since: "week", general: "quiet", flags: "bleeding")
+        XCTAssertTrue(text.contains(T("report.since.week")))
+        XCTAssertTrue(text.contains(T("report.general.quiet")))
+        XCTAssertTrue(text.contains(T("flag.bleeding")))
+    }
+
     func testRedFlagAlwaysMeansEmergency() {
         var session = CheckSession()
         session.flags = ["poison"]
@@ -87,5 +107,49 @@ final class PfotencheckTests: XCTestCase {
         let watch = CheckPlan.steps(level: .watch, followUp: nil, vetVisited: false, followUpDone: false)
         XCTAssertEqual(watch.map(\.id), ["check", "done"])
         XCTAssertEqual(watch.last?.state, .done)
+    }
+
+    func testToxinListFindsWholeAndCompoundWords() {
+        XCTAssertEqual(FoodSafety.matches(in: ["Weintrauben, kernlos"], species: .dog).first?.id, "grapes")
+        XCTAssertTrue(FoodSafety.matches(in: ["Zutaten: Traubenzucker, Schweinefleisch, Reis"], species: .dog).isEmpty)
+        XCTAssertEqual(FoodSafety.matches(in: ["Kaugummi mit Xylitol"], species: .dog).first?.urgency, .emergency)
+        XCTAssertEqual(FoodSafety.matches(in: ["Taglilie im Strauß"], species: .cat).map(\.id), ["lily"])
+        XCTAssertTrue(FoodSafety.matches(in: ["Taglilie im Strauß"], species: .dog).isEmpty)
+        XCTAssertEqual(FoodSafety.matches(in: ["Rotwein"], species: .dog).first?.id, "alcohol")
+        XCTAssertTrue(FoodSafety.matches(in: ["Weinstein, Rumpsteak"], species: .dog).isEmpty, "kurze Wörter nur als ganzes Wort")
+        XCTAssertEqual(FoodSafety.matches(in: ["ein Glas Wein"], species: .dog).first?.id, "alcohol")
+    }
+
+    func testListOnlyTightensTheAIVerdict() throws {
+        let json = #"{"is_readable": true, "product": "Keks", "item_type": "human_food", "ingredients_read": ["Mehl", "Rosinen"], "dangers": [], "verdict": "fine", "summary": "", "note": ""}"#
+        let result = try JSONDecoder().decode(FoodCheckResult.self, from: Data(json.utf8))
+        let verdict = FoodVerdict.make(result: result, typed: "", species: .dog)
+        XCTAssertEqual(verdict.level, .dangerous)
+        XCTAssertEqual(verdict.urgency, .emergency)
+        let typedOnly = FoodVerdict.make(result: nil, typed: "Gurke", species: .dog)
+        XCTAssertEqual(typedOnly.level, .unclear, "Die Liste allein sagt nie „unbedenklich“")
+    }
+
+    func testDemoFoodDecodes() throws {
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "DemoFood", withExtension: "json"))
+        let result = try JSONDecoder().decode(FoodCheckResult.self, from: Data(contentsOf: url))
+        XCTAssertEqual(FoodVerdict.make(result: result, typed: "", species: .dog).level, .dangerous)
+    }
+
+    func testMonthlyCheckFindsChangesAgainstOwnHistory() {
+        let day: TimeInterval = 24 * 3600
+        let created = Date(timeIntervalSince1970: 0)
+        XCTAssertFalse(MonthlyCheck.isDue([], petCreated: created, now: created.addingTimeInterval(3 * day)))
+        XCTAssertTrue(MonthlyCheck.isDue([], petCreated: created, now: created.addingTimeInterval(8 * day)))
+
+        let first = CheckIn(date: created, appetite: "less", drinking: "normal", energy: "normal", weightKg: 10)
+        XCTAssertTrue(MonthlyCheck.findings([first]).isEmpty, "einmal weniger Appetit ist noch kein Muster")
+        XCTAssertFalse(MonthlyCheck.isDue([first], petCreated: created, now: created.addingTimeInterval(20 * day)))
+
+        let second = CheckIn(date: created.addingTimeInterval(31 * day), appetite: "less", drinking: "more", energy: "normal", weightKg: 8.8)
+        let findings = MonthlyCheck.findings([first, second])
+        XCTAssertEqual(findings.first, "checkin.find.drinking")
+        XCTAssertTrue(findings.contains("checkin.find.appetite"))
+        XCTAssertTrue(findings.contains("checkin.find.weightDown"))
     }
 }

@@ -24,12 +24,12 @@
 
 /* Paywall */
 "paywall.headline" = "Stay within your carb budget with every photo";
-"paywall.headline.plan" = "Stay under %@ g net carbs every day";
-"paywall.sub" = "Check unlimited meals, with swap ideas and your weekly history.";
+"paywall.headline.plan" = "Your budget: %@ g a day. Check every meal before you eat";
+"paywall.sub" = "Free forever: logging without a photo, the light, week and milestones. The subscription unlocks unlimited photos and descriptions.";
 "paywall.b.scans" = "Photograph and analyse unlimited meals";
+"paywall.b.describe" = "Describe meals in one sentence, no photo needed";
+"paywall.b.hidden" = "Follow-up on hidden carbs in sauces and breading";
 "paywall.b.swaps" = "Low-carb swap for every photo, applied instantly";
-"paywall.b.light" = "Budget traffic light before you eat";
-"paywall.b.week" = "Weekly history, streaks and milestones";
 
 /* Badges */
 "badge.first_scan" = "First look";
@@ -178,7 +178,7 @@
 "plan.light.yellow" = "Yellow: up to %@ g, slightly over";
 "plan.light.red" = "Red: over %@ g";
 "plan.first.title" = "Your first days";
-"plan.first.1" = "Days 1 to 3: drink plenty and don't skimp on salt, for example with a broth. Feeling tired at first is common.";
+"plan.first.1" = "Days 1 to 3: drink plenty. Tiredness or headaches at the start are common; if you take blood pressure or water pills, check salt and the switch with your doctor first.";
 "plan.first.2" = "From day 4: above-ground vegetables, eggs, fish, meat and good fats as your base.";
 "plan.first.3" = "From week 2: swap ideas become a habit. Watch out for sauces and drinks.";
 "plan.start" = "Let's go";
@@ -199,7 +199,7 @@
 "result.notFood.body" = "We couldn't find a meal in the photo. Try again with more light and the whole plate in view.";
 "result.notFood.free" = "This attempt doesn't count as an analysis.";
 "result.retake" = "New photo";
-"result.netCarbs" = "g net carbs, estimated";
+"result.netCarbs" = "net carbs, estimated";
 "result.share" = "≈ %@ of your daily budget";
 "result.after" = "Budget light after this meal";
 "result.after.sub" = "%@ of %@ g net";
@@ -291,7 +291,7 @@
 "today.longpress" = "Long press: log again or delete.";
 "row.saved.a11y" = "%@ g saved by swapping";
 /* Runde 2: Bauvorgabe docs/soll */
-"result.netCarbs.label" = "g net carbs, from the label";
+"result.netCarbs.label" = "net carbs, from the label";
 "result.range.a11y" = "About %@ to %@ grams net carbs";
 "result.source.label" = "From the label";
 "result.source.label.d" = "Values read from the label and converted to your portion. Net = carbs minus fibre.";
@@ -323,3 +323,26 @@
 /* Blocks picture */
 "blocks.caption" = "Each square = %@ g net carbs";
 "blocks.a11y" = "%@ of %@ grams of net carbs used";
+
+/* Plan: Herkunft der Zielwerte */
+"plan.targets.title" = "Guide values, not rules";
+"plan.targets.source" = "Rounded. Protein: 1.5 g per kg of normal weight. Calories: Mifflin-St Jeor formula with your activity%@. Fat fills the rest. You can change everything in your profile.";
+"plan.targets.deficit" = ", minus 400 kcal to lose weight";
+
+/* Template round */
+"result.correct" = "Correct";
+"correct.title" = "Something wrong?";
+"correct.what" = "What is it really?";
+"correct.amount" = "Amount";
+"correct.amount.placeholder" = "e.g. 150 g rice, 2 slices";
+"correct.sauce" = "Sauce, dressing, breading";
+"correct.sauce.placeholder" = "e.g. sweet chili sauce";
+"manual.when" = "When";
+"manual.edit" = "Edit entry";
+"meal.edit" = "Edit";
+"today.again" = "Log again quickly";
+"today.again.a11y" = "Log %@ again";
+"month.title" = "Last five weeks";
+"month.caption" = "Each square is a day, in the colour of the budget light. Grey: nothing logged.";
+"month.day.a11y" = "%@: %@ grams net, %@";
+"month.empty.a11y" = "%@: nothing logged";

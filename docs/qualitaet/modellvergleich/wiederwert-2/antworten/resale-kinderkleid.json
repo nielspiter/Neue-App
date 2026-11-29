@@ -1,0 +1,605 @@
+{
+ "fall": {
+  "recipe": "resale",
+  "id": "kinderkleid",
+  "file": "File:Dress, girls (AM 1999.107.126-5).jpg",
+  "context": {
+   "region": "DE"
+  },
+  "wahrheit": "Sichtprüfung des Fotos durch den Test-Strang nach dem Lauf (Foto liegt im Bericht)."
+ },
+ "foto": "https://commons.wikimedia.org/wiki/File:Dress,_girls_(AM_1999.107.126-5).jpg",
+ "varianten": {
+  "A heute #1": {
+   "model": "gpt-5.4-mini",
+   "detail": "auto",
+   "px": [
+    640,
+    480
+   ],
+   "sekunden": 4.7,
+   "tokens": {
+    "input": 2620,
+    "output": 497,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0039,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Pferde-Teil mit Stickerei",
+     "brand": "",
+     "category": "Oberteil",
+     "size": "",
+     "color": "Rot",
+     "material": "",
+     "audience": "unknown"
+    },
+    "brand_confidence": "low",
+    "brand_clues": [
+     "Gesticktes Pferdemotiv",
+     "Keine Marke oder Etikett sichtbar"
+    ],
+    "material_basis": "unknown",
+    "tags_attached": false,
+    "luxury_suspected": false,
+    "new_price": 0,
+    "notable": "",
+    "asking_price_seen": 0,
+    "price_reason": "Ungebrandetes Oberteil mit auffälliger Pferdestickerei; ohne Marke und ohne erkennbare Details liegt der Gebrauchtwert eher niedrig.",
+    "condition": {
+     "grade": "good",
+     "flaws": [
+      "Keine Etiketten oder Marke erkennbar",
+      "Leichte Falten sichtbar"
+     ],
+     "summary": "Insgesamt gebraucht und ordentlich, aber die Marke ist nicht erkennbar."
+    },
+    "price": {
+     "low": 5,
+     "typical": 10,
+     "high": 15,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 5,
+      "typical": 10,
+      "high": 15,
+      "sell_days": 14,
+      "note": "Geeignet für Modekäufer, wenn das Motiv gefällt."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 3,
+      "typical": 8,
+      "high": 12,
+      "sell_days": 21,
+      "note": "Lokal eher als günstiges Einzelteil oder im Paket interessant."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 5,
+      "typical": 10,
+      "high": 15,
+      "sell_days": 30,
+      "note": "Ohne Marke meist langsamer, aber das Motiv kann Nischenkäufer ansprechen."
+     }
+    ],
+    "best_market": "vinted",
+    "listing": {
+     "title": "Oberteil mit Pferdestickerei Rot",
+     "description": "Verkauft wird ein rotes Oberteil mit auffälliger Pferdestickerei. Der Zustand ist gebraucht und ordentlich. Bitte die sichtbaren Falten und den Gesamteindruck den Fotos entnehmen. Privatverkauf.",
+     "hashtags": [
+      "pferdemotiv",
+      "stickerei",
+      "oberteil",
+      "rot",
+      "vintage"
+     ]
+    },
+    "tips": [
+     "Das Motiv frontal und scharf fotografieren.",
+     "Vor dem Einstellen kurz bügeln oder dämpfen.",
+     "Mit passenden Reit- oder Pferde-Keywords einstellen."
+    ],
+    "search_query": "Pferde Stickerei Oberteil",
+    "note": "Ohne Marke und ohne Etikett ist die Einschätzung nur anhand des Motivs möglich."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "resale@1"
+   }
+  },
+  "C terra scharf #1": {
+   "model": "gpt-6.1-terra",
+   "detail": "high",
+   "px": [
+    640,
+    480
+   ],
+   "sekunden": 10.8,
+   "tokens": {
+    "input": 2620,
+    "output": 883,
+    "model": "gpt-6.1-terra"
+   },
+   "eur": 0.0065,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Rotes Textil mit Pferdemotiv",
+     "brand": "",
+     "category": "Textil",
+     "size": "",
+     "color": "Rot, Weiß und Grau",
+     "material": "",
+     "audience": "unknown"
+    },
+    "brand_confidence": "low",
+    "brand_clues": [],
+    "material_basis": "unknown",
+    "tags_attached": false,
+    "luxury_suspected": false,
+    "new_price": 0,
+    "notable": "Das rote Textil zeigt ein aufgebrachtes Pferdemotiv.",
+    "asking_price_seen": 0,
+    "price_reason": "Das Textil mit Pferdemotiv ist ohne erkennbare Marke oder bestimmbaren Artikeltyp nur eingeschränkt bewertbar; das Motiv wirkt stellenweise leicht verfärbt.",
+    "condition": {
+     "grade": "good",
+     "flaws": [
+      "Das helle Pferdemotiv wirkt stellenweise leicht verfärbt."
+     ],
+     "summary": "Das Motiv ist sichtbar, der Gesamtzustand des Textils anhand des Ausschnitts aber nicht zuverlässig beurteilbar."
+    },
+    "price": {
+     "low": 4,
+     "typical": 8,
+     "high": 15,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 4,
+      "typical": 8,
+      "high": 15,
+      "sell_days": 30,
+      "note": "Geeignet, falls es sich um Kleidung oder ein tragbares Accessoire handelt."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 3,
+      "typical": 7,
+      "high": 12,
+      "sell_days": 25,
+      "note": "Auch für ein nicht näher bestimmtes Textil und lokale Abholung geeignet."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 4,
+      "typical": 8,
+      "high": 15,
+      "sell_days": 35,
+      "note": "Das Pferdemotiv lässt sich dort gezielt suchen, die unklare Artikelart erschwert den Verkauf."
+     }
+    ],
+    "best_market": "kleinanzeigen",
+    "listing": {
+     "title": "Rotes Textil mit Pferdemotiv",
+     "description": "Rotes Textil mit aufgebrachtem Pferdemotiv. Artikelart, Größe und Material sind anhand des Fotos nicht bestimmbar. Das helle Motiv wirkt stellenweise leicht verfärbt; der Gesamtzustand ist auf dem Foto nicht vollständig erkennbar. Privatverkauf.",
+     "hashtags": [
+      "Pferdemotiv",
+      "Textil",
+      "Pferd",
+      "Rot"
+     ]
+    },
+    "tips": [
+     "Das gesamte Stück fotografieren, damit Artikelart und Form erkennbar sind.",
+     "Etiketten und das Pferdemotiv aus der Nähe fotografieren.",
+     "Maße ergänzen und die möglichen Verfärbungen bei Tageslicht prüfen."
+    ],
+    "search_query": "rotes Textil Pferdemotiv",
+    "note": "Da nur ein Textilausschnitt zu sehen ist, sind Artikelart und Wert besonders unsicher."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-6.1-terra",
+    "recipe": "resale@1"
+   }
+  },
+  "A heute #2": {
+   "model": "gpt-5.4-mini",
+   "detail": "auto",
+   "px": [
+    640,
+    480
+   ],
+   "sekunden": 3.9,
+   "tokens": {
+    "input": 2620,
+    "output": 457,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0037,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Pferde-Motiv Textilteil",
+     "brand": "",
+     "category": "T-Shirt",
+     "size": "",
+     "color": "Rot",
+     "material": "",
+     "audience": "unknown"
+    },
+    "brand_confidence": "low",
+    "brand_clues": [],
+    "material_basis": "unknown",
+    "tags_attached": false,
+    "luxury_suspected": false,
+    "new_price": 0,
+    "notable": "",
+    "asking_price_seen": 0,
+    "price_reason": "Unbrandedes T-Shirt bzw. Stoffteil mit Pferde-Motiv; ohne erkennbare Marke ist der Wiederverkaufswert eher niedrig, das Motiv kann etwas helfen.",
+    "condition": {
+     "grade": "good",
+     "flaws": [],
+     "summary": "Guter, gebrauchter Eindruck; keine klaren Schäden erkennbar."
+    },
+    "price": {
+     "low": 5,
+     "typical": 10,
+     "high": 15,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 5,
+      "typical": 10,
+      "high": 15,
+      "sell_days": 14,
+      "note": "Passt gut für günstige Motivteile und Käufer mit Interesse an Prints."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 5,
+      "typical": 8,
+      "high": 12,
+      "sell_days": 21,
+      "note": "Eher für Abholung oder als günstiges Einzelteil interessant."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 5,
+      "typical": 10,
+      "high": 15,
+      "sell_days": 30,
+      "note": "Nur sinnvoll, wenn es ein gesuchtes Vintage- oder Sammlerstück ist."
+     }
+    ],
+    "best_market": "vinted",
+    "listing": {
+     "title": "Pferde-Motiv T-Shirt Rot",
+     "description": "T-Shirt mit Pferde-Motiv in Rot. Gebraucht, in gutem Zustand. Keine klaren Schäden auf dem Foto erkennbar. Privater Verkauf.",
+     "hashtags": [
+      "Pferdemotiv",
+      "TShirt",
+      "Rot",
+      "Print",
+      "Vintage"
+     ]
+    },
+    "tips": [
+     "Das Motiv und die Farbe gut frontal fotografieren.",
+     "Falls vorhanden, Etikett und Größe separat zeigen.",
+     "Sauber und glatt fotografieren, damit das Motiv besser wirkt."
+    ],
+    "search_query": "Pferde Motiv Shirt",
+    "note": "Ohne Marke und ohne sichtbares Etikett ist die Einordnung nur grob möglich."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "resale@1"
+   }
+  },
+  "C terra scharf #2": {
+   "model": "gpt-6.1-terra",
+   "detail": "high",
+   "px": [
+    640,
+    480
+   ],
+   "sekunden": 11.1,
+   "tokens": {
+    "input": 2620,
+    "output": 908,
+    "model": "gpt-6.1-terra"
+   },
+   "eur": 0.0066,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Rote Textilie mit Pferdemotiv",
+     "brand": "",
+     "category": "Textilie",
+     "size": "",
+     "color": "Rot, Weiß und Grau",
+     "material": "",
+     "audience": "unknown"
+    },
+    "brand_confidence": "low",
+    "brand_clues": [],
+    "material_basis": "unknown",
+    "tags_attached": false,
+    "luxury_suspected": false,
+    "new_price": 0,
+    "notable": "Die rote Textilie trägt ein großes Pferdemotiv.",
+    "asking_price_seen": 0,
+    "price_reason": "Für die Textilie mit Pferdemotiv ist ohne erkennbare Marke und genaue Artikelart nur ein niedriger Gebrauchtpreis anzusetzen.",
+    "condition": {
+     "grade": "good",
+     "flaws": [
+      "Das helle Pferdemotiv wirkt stellenweise leicht verfärbt; die Ursache ist auf dem Foto nicht erkennbar."
+     ],
+     "summary": "Der Zustand ist anhand des Ausschnitts nur eingeschränkt beurteilbar."
+    },
+    "price": {
+     "low": 3,
+     "typical": 5,
+     "high": 9,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 3,
+      "typical": 5,
+      "high": 9,
+      "sell_days": 30,
+      "note": "Geeignet, falls sich die Textilie als Kleidungsstück oder Accessoire herausstellt."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 2,
+      "typical": 4,
+      "high": 8,
+      "sell_days": 21,
+      "note": "Lokaler Verkauf ist auch für eine unklare Textilie möglich."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 3,
+      "typical": 5,
+      "high": 9,
+      "sell_days": 35,
+      "note": "Das Pferdemotiv lässt sich gezielt suchen, die Artikelart sollte aber erkennbar sein."
+     }
+    ],
+    "best_market": "kleinanzeigen",
+    "listing": {
+     "title": "Rote Textilie mit großem Pferdemotiv",
+     "description": "Rote Textilie mit großem Pferdemotiv. Das helle Motiv wirkt stellenweise leicht verfärbt. Der weitere Zustand ist anhand des Fotos schwer zu beurteilen. Privatverkauf.",
+     "hashtags": [
+      "Pferdemotiv",
+      "Textilie",
+      "Pferd",
+      "Rot"
+     ]
+    },
+    "tips": [
+     "Den gesamten Gegenstand fotografieren, damit seine Art und Form erkennbar sind.",
+     "Etikett, Maße und mögliche Verfärbungen bei Tageslicht fotografieren."
+    ],
+    "search_query": "rote Textilie Pferdemotiv",
+    "note": "Artikelart, Marke, Größe und Gesamtzustand sind auf dem Foto nicht erkennbar; der Preis ist daher besonders unsicher."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-6.1-terra",
+    "recipe": "resale@1"
+   }
+  },
+  "A heute #3": {
+   "model": "gpt-5.4-mini",
+   "detail": "auto",
+   "px": [
+    640,
+    480
+   ],
+   "sekunden": 4.1,
+   "tokens": {
+    "input": 2620,
+    "output": 480,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0038,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Pferde-Motiv Oberteil",
+     "brand": "",
+     "category": "Oberteil",
+     "size": "",
+     "color": "Rot",
+     "material": "",
+     "audience": "unknown"
+    },
+    "brand_confidence": "low",
+    "brand_clues": [
+     "Aufgesticktes Pferde-Motiv"
+    ],
+    "material_basis": "unknown",
+    "tags_attached": false,
+    "luxury_suspected": false,
+    "new_price": 0,
+    "notable": "",
+    "asking_price_seen": 0,
+    "price_reason": "Ein unmarkiertes Oberteil mit einfachem Pferde-Motiv erzielt gebraucht meist nur einen kleinen Betrag; ohne Label und ohne erkennbare Marke drückt das den Preis deutlich.",
+    "condition": {
+     "grade": "good",
+     "flaws": [],
+     "summary": "Der Zustand wirkt insgesamt ordentlich; keine klaren Flecken oder größeren Schäden erkennbar."
+    },
+    "price": {
+     "low": 5,
+     "typical": 10,
+     "high": 15,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 5,
+      "typical": 10,
+      "high": 15,
+      "sell_days": 14,
+      "note": "Passt am ehesten für günstige Kleidung mit Motiv."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 3,
+      "typical": 8,
+      "high": 12,
+      "sell_days": 21,
+      "note": "Lokale Abholung ist bei günstigen Teilen oft langsamer und preissensibler."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 5,
+      "typical": 10,
+      "high": 15,
+      "sell_days": 28,
+      "note": "Eher nur sinnvoll, wenn das Motiv gesucht wird; Gebühren können den Nettoerlös drücken."
+     }
+    ],
+    "best_market": "vinted",
+    "listing": {
+     "title": "Pferde-Motiv Oberteil Rot",
+     "description": "Oberteil mit Pferde-Motiv in Rot. Der Zustand wirkt insgesamt ordentlich, ohne klar erkennbare Flecken oder größere Schäden. Weitere Details sind auf den Fotos zu sehen. Privatverkauf.",
+     "hashtags": [
+      "pferd",
+      "motivoberteil",
+      "rot",
+      "oberteil"
+     ]
+    },
+    "tips": [
+     "Das Motiv und die Vorderseite bei gutem Licht fotografieren.",
+     "Vor dem Einstellen waschen und glatt legen.",
+     "Bei Kinder- oder Reit-Themen passende Suchbegriffe im Titel nutzen."
+    ],
+    "search_query": "Pferd Motiv Oberteil",
+    "note": "Ohne Label, Marke und Material ist die Einordnung nur grob möglich."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "resale@1"
+   }
+  },
+  "C terra scharf #3": {
+   "model": "gpt-6.1-terra",
+   "detail": "high",
+   "px": [
+    640,
+    480
+   ],
+   "sekunden": 9.7,
+   "tokens": {
+    "input": 2620,
+    "output": 808,
+    "model": "gpt-6.1-terra"
+   },
+   "eur": 0.0061,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Textil mit Pferdeapplikation",
+     "brand": "",
+     "category": "Textil",
+     "size": "",
+     "color": "Rot, Weiß und Grau",
+     "material": "",
+     "audience": "unknown"
+    },
+    "brand_confidence": "low",
+    "brand_clues": [],
+    "material_basis": "unknown",
+    "tags_attached": false,
+    "luxury_suspected": false,
+    "new_price": 0,
+    "notable": "Auf dem roten Stoff ist ein helles Pferdemotiv aufgebracht.",
+    "asking_price_seen": 0,
+    "price_reason": "Das Textil mit Pferdemotiv ist nur im Ausschnitt zu sehen; Artikelart, Marke und vollständiger Zustand bleiben unklar.",
+    "condition": {
+     "grade": "good",
+     "flaws": [
+      "Das helle Pferdemotiv wirkt stellenweise leicht verfärbt."
+     ],
+     "summary": "Der Gesamtzustand ist anhand des Stoffausschnitts nicht zuverlässig beurteilbar."
+    },
+    "price": {
+     "low": 3,
+     "typical": 8,
+     "high": 15,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 3,
+      "typical": 8,
+      "high": 15,
+      "sell_days": 30,
+      "note": "Geeignet, falls sich das Textil als Kleidungsstück oder Accessoire herausstellt."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 2,
+      "typical": 6,
+      "high": 12,
+      "sell_days": 25,
+      "note": "Für einen günstigen lokalen Verkauf geeignet."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 3,
+      "typical": 8,
+      "high": 15,
+      "sell_days": 35,
+      "note": "Die größere Reichweite kann bei einem besonderen Pferdemotiv helfen."
+     }
+    ],
+    "best_market": "kleinanzeigen",
+    "listing": {
+     "title": "Rotes Textil mit Pferdeapplikation",
+     "description": "Rotes Textil mit hellem Pferdemotiv. Die genaue Artikelart ist auf dem Detailfoto nicht erkennbar. Das Motiv wirkt stellenweise leicht verfärbt; der Gesamtzustand lässt sich anhand des Ausschnitts nicht beurteilen. Privatverkauf.",
+     "hashtags": [
+      "Pferdemotiv",
+      "Textil",
+      "Applikation",
+      "Pferd"
+     ]
+    },
+    "tips": [
+     "Den vollständigen Artikel von beiden Seiten fotografieren, damit seine Art erkennbar ist.",
+     "Etikett und mögliche Verfärbungen in gutem Licht aus der Nähe zeigen.",
+     "Maße aufnehmen und in der Anzeige ergänzen."
+    ],
+    "search_query": "Textil Pferdeapplikation rot",
+    "note": "Da nur ein Stoffausschnitt sichtbar ist, kann der Wert des vollständigen Artikels deutlich abweichen."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-6.1-terra",
+    "recipe": "resale@1"
+   }
+  }
+ }
+}

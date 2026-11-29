@@ -195,6 +195,16 @@ struct CatchResultView: View {
                             .contentTransition(.numericText())
                     }
                     Spacer()
+                    // Schonmaß gut sichtbar neben der Länge, nicht nur am Rand des Maßbands.
+                    if let min = outcome.rule?.minSizeCm {
+                        VStack(alignment: .trailing, spacing: 2) {
+                            Text(T("result.rules.min")).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
+                            Text(outcome.rule?.maxSizeCm.map { T("rules.window", min.whole, CatchInsights.cm($0)) } ?? CatchInsights.cm(min))
+                                .font(theme.font(.title3, weight: .semibold))
+                                .foregroundStyle(.red)
+                                .multilineTextAlignment(.trailing)
+                        }
+                    }
                 }
                 if let best = lengthInfo.best {
                     MeasureBoard(length: best, range: boardRange, minSize: outcome.rule?.minSizeCm ?? 0)
@@ -369,6 +379,10 @@ struct CatchResultView: View {
                          released: released, photo: ImagePrep.thumbnailJPEG(image), date: now)
         context.insert(item)
         try? context.save()
+        Task { @MainActor in
+            await CatchWeather.attach(to: item)
+            try? context.save()
+        }
         let trimmed = water.trimmingCharacters(in: .whitespacesAndNewlines)
         if !trimmed.isEmpty { defaultWater = trimmed }
         defaultBait = bait.rawValue
@@ -433,6 +447,7 @@ struct RulesSummary: View {
 
     private func minText(_ rule: FishRule) -> String {
         guard let min = rule.minSizeCm else { return T("result.rules.none") }
+        if let max = rule.maxSizeCm { return T("rules.window", min.whole, CatchInsights.cm(max)) }
         return CatchInsights.cm(min)
     }
 

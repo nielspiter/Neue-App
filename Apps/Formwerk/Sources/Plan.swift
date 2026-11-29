@@ -137,6 +137,34 @@ final class PlanStore {
     }
 }
 
+/// Erinnerung an den nächsten Check-in, passend zum gewählten Rhythmus (1, 2 oder 4 Wochen).
+/// Eine einzige Mitteilung am Termin um 9 Uhr; nach jedem Check-in wird sie neu gesetzt.
+enum CheckInReminder {
+    static let id = "formwerk.checkin"
+    static let storageKey = "formwerk.reminders.checkin"
+
+    static var isOn: Bool { UserDefaults.standard.bool(forKey: storageKey) }
+
+    /// Termin der Mitteilung: Tag des nächsten Check-ins, 9 Uhr; liegt er in der Vergangenheit, morgen 9 Uhr.
+    static func date(plan: BodyPlan, last: Date?, now: Date = .now, calendar: Calendar = .current) -> Date {
+        let day = plan.nextCheckIn(after: last)
+        let atNine = calendar.date(bySettingHour: 9, minute: 0, second: 0, of: day) ?? day
+        if atNine > now { return atNine }
+        let tomorrow = calendar.date(byAdding: .day, value: 1, to: now) ?? now
+        return calendar.date(bySettingHour: 9, minute: 0, second: 0, of: tomorrow) ?? tomorrow
+    }
+
+    /// Setzt die Mitteilung neu, wenn Erinnerungen an sind. Gibt `false` zurück, wenn der Nutzer Mitteilungen verbietet.
+    @MainActor @discardableResult
+    static func reschedule(plan: BodyPlan?, last: Date?) async -> Bool {
+        Reminders.cancel([id])
+        guard isOn, let plan else { return true }
+        guard await Reminders.requestPermission() else { return false }
+        await Reminders.scheduleOnce(id: id, at: date(plan: plan, last: last), title: "Formwerk", body: T("rem.checkin"))
+        return true
+    }
+}
+
 /// Reine Rechenlogik rund um Check-ins (testbar ohne Ansichten).
 enum CheckInMath {
     /// Veränderung je Bereich zwischen zwei Check-ins (nur Bereiche, die beide Male sichtbar waren).

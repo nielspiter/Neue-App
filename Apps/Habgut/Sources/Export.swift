@@ -16,6 +16,34 @@ enum Export {
         var items: [Item]
     }
 
+    /// Wie der Bericht aufgebaut ist (wie bei den besten Inventar-Apps einstellbar).
+    struct Options: Equatable {
+        enum Grouping: String, CaseIterable, Identifiable {
+            case room, category, value
+            var id: String { rawValue }
+            var title: String { T("report.group.\(rawValue)") }
+        }
+        var grouping: Grouping = .room
+        var largePhotos = false
+        var allPhotos = false
+        var receipts = true
+    }
+
+    /// Abschnitte nach gewählter Ordnung: Raum, Warengruppe oder eine Liste nach Wert.
+    static func sections(rooms: [Room], grouping: Options.Grouping) -> [Section] {
+        let items = rooms.flatMap(\.items).sorted { $0.totalRange.high > $1.totalRange.high }
+        switch grouping {
+        case .room:
+            return sections(rooms: rooms)
+        case .category:
+            return Dictionary(grouping: items, by: \.category)
+                .map { Section(title: $0.key.title, items: $0.value) }
+                .sorted { Totals(items: $0.items).all.high > Totals(items: $1.items).all.high }
+        case .value:
+            return items.isEmpty ? [] : [Section(title: T("report.group.value.title"), items: items)]
+        }
+    }
+
     static func sections(rooms: [Room], only selected: Set<UUID>? = nil) -> [Section] {
         rooms.compactMap { room in
             let items = room.sortedItems.filter { selected?.contains($0.id) ?? true }
@@ -76,14 +104,14 @@ enum Export {
 
     // MARK: PDF
 
-    static func writePDF(kind: Kind, sections: [Section], check: SumComparison?) -> URL? {
+    static func writePDF(kind: Kind, sections: [Section], check: SumComparison?, options: Options = Options()) -> URL? {
         let base: String
         switch kind {
         case .inventory: base = T("file.inventory")
         case .claim: base = T("file.claim")
         }
         let url = fileURL(base, ext: "pdf")
-        let data = pdfData(kind: kind, sections: sections, check: check)
+        let data = pdfData(kind: kind, sections: sections, check: check, options: options)
         do {
             try data.write(to: url)
             return url
@@ -92,7 +120,7 @@ enum Export {
         }
     }
 
-    static func pdfData(kind: Kind, sections: [Section], check: SumComparison?) -> Data {
+    static func pdfData(kind: Kind, sections: [Section], check: SumComparison?, options: Options = Options()) -> Data {
         let page = CGRect(x: 0, y: 0, width: 595, height: 842) // A4
         let renderer = UIGraphicsPDFRenderer(bounds: page)
         return renderer.pdfData { context in
@@ -127,7 +155,7 @@ enum Export {
             for section in sections {
                 let sum = Totals(items: section.items)
                 writer.heading("\(section.title) · \(sum.all.text)")
-                for item in section.items { writer.item(item) }
+                for item in section.items { writer.item(item, options: options) }
                 writer.gap(10)
             }
 
@@ -150,7 +178,7 @@ enum Export {
             for item in all {
                 if let data = item.receipt, let image = UIImage(data: data) { receipts.append((item.name, image)) }
             }
-            if !receipts.isEmpty {
+            if options.receipts, !receipts.isEmpty {
                 writer.newPage()
                 writer.title(T("pdf.receipts.title"))
                 for (name, image) in receipts { writer.image(image, caption: name) }
@@ -216,8 +244,8 @@ struct PDFWriter {
     }
 
     /// Ein Eintrag: kleines Foto links, rechts Bezeichnung und alle Angaben, die ein Versicherer sehen will.
-    mutating func item(_ item: Item) {
-        let thumb: CGFloat = 54
+    mutating func item(_ item: Item, options: Export.Options = Export.Options()) {
+        let thumb: CGFloat = options.largePhotos ? 110 : 54
         ensure(thumb + 8)
         let top = y
         if let data = item.photo, let image = UIImage(data: data) {
@@ -237,8 +265,27 @@ struct PDFWriter {
         if !item.serial.isEmpty { extra.append("\(T("pdf.serial")) \(item.serial)") }
         if item.isValuable { extra.append(T("pdf.valuable")) }
         if !item.note.isEmpty { extra.append(item.note) }
+        let more = item.morePhotos
+        if !more.isEmpty { extra.append(T("pdf.photos", "\(more.count + (item.photo == nil ? 0 : 1))")) }
         line(extra.joined(separator: " · "), style: .small, indent: indent)
         y = max(y, top + thumb) + 8
+        // Weitere Fotos als Reihe darunter, wenn gewünscht.
+        if options.allPhotos, !more.isEmpty {
+            let side: CGFloat = options.largePhotos ? 90 : 60
+            ensure(side + 8)
+            var x = margin + indent
+            for data in more {
+                guard let image = UIImage(data: data) else { continue }
+                if x + side > margin + width {
+                    y += side + 6
+                    ensure(side + 8)
+                    x = margin + indent
+                }
+                draw(image, in: CGRect(x: x, y: y, width: side, height: side))
+                x += side + 6
+            }
+            y += side + 10
+        }
     }
 
     mutating func image(_ image: UIImage, caption: String) {
