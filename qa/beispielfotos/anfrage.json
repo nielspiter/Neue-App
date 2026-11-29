@@ -139,39 +139,43 @@
  "Stilfaden": [
   {
    "name": "demo-pullover-salbei",
-   "search": "green knit sweater flat lay"
+   "search": "sweater unsplash"
   },
   {
    "name": "demo-jeans",
-   "search": "dark blue jeans folded"
+   "search": "jeans unsplash"
   },
   {
    "name": "demo-sneaker",
-   "search": "white leather sneakers"
+   "search": "white sneakers unsplash"
   },
   {
    "name": "demo-mantel",
-   "search": "camel wool coat hanger"
+   "search": "coat hanger unsplash"
   },
   {
    "name": "demo-rollkragen",
-   "search": "cream turtleneck sweater"
+   "search": "turtleneck unsplash"
   },
   {
    "name": "demo-stoffhose",
-   "search": "black trousers hanger"
+   "search": "trousers pants unsplash"
   },
   {
    "name": "demo-kleid",
-   "search": "black dress hanger"
+   "search": "black dress unsplash"
+  },
+  {
+   "name": "demo-kleiderstange",
+   "search": "clothes rack hangers unsplash"
   },
   {
    "name": "demo-outfit",
-   "search": "outfit mirror selfie"
+   "search": "fashion outfit unsplash"
   },
   {
-   "name": "demo-outfit2",
-   "search": "street style outfit legs"
+   "name": "demo-flatlay",
+   "search": "clothing flat lay"
   }
  ]
 }
