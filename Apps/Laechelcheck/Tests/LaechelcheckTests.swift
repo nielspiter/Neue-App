@@ -103,4 +103,14 @@ final class LaechelcheckTests: XCTestCase {
         XCTAssertEqual(months, 6)
         XCTAssertNil(DentistPlan.nextDue(lastVisit: nil, months: 6))
     }
+
+    func testColourCastIsNeverComparable() throws {
+        var warm = try demo()
+        warm.photo.lighting = "too_warm"
+        XCTAssertEqual(warm.conditions.comparability, .poor)
+        var cool = try demo()
+        cool.photo.lighting = "too_cool"
+        XCTAssertEqual(cool.conditions.comparability, .poor)
+        XCTAssertEqual(ShadeTrend.between(previous: 9, previousQuality: .good, current: 4, currentQuality: .poor), .notComparable)
+    }
 }

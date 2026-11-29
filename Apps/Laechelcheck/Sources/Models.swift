@@ -165,7 +165,10 @@ struct PhotoConditions: Equatable, Sendable {
     }
 
     /// Gut: Tageslicht, weißes Blatt, gerade, alle Frontzähne. Mäßig: Tageslicht oder Blatt. Sonst schwach.
+    /// Farbstich (zu warm, zu kalt) oder Blitz: immer schwach, also nie Teil eines Trends. Der Foto-Test vom 29.11.
+    /// zeigte, dass dasselbe Foto warm und kalt eingefärbt eine andere Stufe ergibt.
     var comparability: Comparability {
+        if ["too_warm", "too_cool", "flash"].contains(lighting) { return .poor }
         if daylight && paper && straight && fullView { return .good }
         if (daylight || paper) && lighting != "flash" && fullView { return .fair }
         return .poor
