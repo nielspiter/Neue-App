@@ -1,0 +1,214 @@
+import SwiftUI
+import PhotoCore
+
+/// Bereich „Angebot prüfen“: Foto oder Bildschirmfoto eines fremden Angebots, verlangten Preis eintippen,
+/// Urteil mit Gegenangebot und Spielraum beim Weiterverkauf (Vorlagen: Flippr, Kaufradar-Konzept).
+struct BargainView: View {
+    @Environment(\.theme) private var theme
+    @State private var history: [BargainCheck] = Selling.loadBargains()
+    let onCheck: () -> Void
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    VStack(alignment: .leading, spacing: 14) {
+                        Image(systemName: "magnifyingglass.circle.fill")
+                            .font(.system(size: 40)).foregroundStyle(theme.accent)
+                        Text(T("bargain.hero.title")).font(theme.heading(.title3))
+                        Text(T("bargain.hero.body")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Button(action: onCheck) {
+                            Label(T("bargain.scan"), systemImage: "camera.viewfinder")
+                        }
+                        .buttonStyle(.primary)
+                    }
+                    .padding(20)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .cardSurface()
+
+                    if !history.isEmpty {
+                        Text(T("bargain.history")).font(theme.font(.subheadline, weight: .bold)).foregroundStyle(.secondary)
+                        ForEach(history) { check in
+                            Card(padding: 12) {
+                                HStack(spacing: 12) {
+                                    Image(systemName: check.verdict.systemImage)
+                                        .font(.title3).foregroundStyle(BargainCard.tint(check.verdict, accent: theme.accent))
+                                    VStack(alignment: .leading, spacing: 3) {
+                                        Text(check.title).font(theme.font(.headline, weight: .semibold)).lineLimit(1)
+                                        Text("\(check.verdict.title) · \(Money.format(check.asking, currency: check.estimate.currency)) · \(check.date.formatted(date: .abbreviated, time: .omitted))")
+                                            .font(theme.font(.caption)).foregroundStyle(.secondary).lineLimit(1)
+                                    }
+                                    Spacer(minLength: 0)
+                                }
+                            }
+                        }
+                    }
+                }
+                .padding(.horizontal, 20)
+                .padding(.bottom, 24)
+            }
+            .screenBackground()
+            .navigationTitle(T("tab.bargain"))
+            .onAppear { history = Selling.loadBargains() }
+        }
+    }
+}
+
+/// Ergebnis einer Angebots-Prüfung.
+struct BargainResultView: View {
+    @Environment(\.theme) private var theme
+    let image: UIImage
+    let analysis: ResaleAnalysis
+    let isDemo: Bool
+    let onRetake: () -> Void
+    let onDone: () -> Void
+
+    @State private var askingText = ""
+    @State private var saved = false
+    @FocusState private var focused: Bool
+
+    private var estimate: PriceEstimate { analysis.price.normalized }
+    private var asking: Double? {
+        let cleaned = askingText.replacingOccurrences(of: ",", with: ".").filter { $0.isNumber || $0 == "." }
+        guard let value = Double(cleaned), value > 0 else { return nil }
+        return value
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    HStack(alignment: .top, spacing: 16) {
+                        Image(uiImage: image).resizable().scaledToFill()
+                            .frame(width: 88, height: 112)
+                            .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(analysis.item.title).font(theme.heading(.title3)).fixedSize(horizontal: false, vertical: true)
+                            Text(analysis.condition.title).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                            Text(T("bargain.value", EstimateRange.text(low: estimate.low, high: estimate.high, format: { Money.format($0, currency: estimate.currency) })))
+                                .font(theme.font(.subheadline, weight: .semibold))
+                        }
+                    }
+                    if analysis.needsAuthenticityCheck || Selling.isOftenFaked(brand: analysis.item.brand, title: analysis.item.title) {
+                        FakeChecklist()
+                    }
+                    Card {
+                        VStack(alignment: .leading, spacing: 10) {
+                            Text(T("bargain.asking")).font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.secondary)
+                            HStack {
+                                TextField(T("bargain.asking.placeholder"), text: $askingText)
+                                    .keyboardType(.decimalPad)
+                                    .font(.system(size: 28, weight: .semibold, design: theme.fontDesign))
+                                    .focused($focused)
+                                Text(Locale.current.currencySymbol ?? "€").font(.title2).foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                    if let asking {
+                        BargainCard(asking: asking, estimate: estimate)
+                    }
+                    if !analysis.condition.flaws.isEmpty {
+                        Card {
+                            VStack(alignment: .leading, spacing: 6) {
+                                Text(T("bargain.ask.seller")).font(theme.font(.subheadline, weight: .semibold))
+                                ForEach(analysis.condition.flaws, id: \.self) { flaw in
+                                    Label(flaw, systemImage: "questionmark.bubble").font(theme.font(.footnote))
+                                }
+                            }
+                        }
+                    }
+                    if isDemo { DemoPill() }
+                    Text(T("bargain.disclaimer")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.horizontal, 20)
+                .padding(.bottom, 24)
+            }
+            .screenBackground()
+            .navigationTitle(T("bargain.result.title"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(T("common.close"), action: onDone) }
+                ToolbarItem(placement: .keyboard) { Button(T("common.done")) { focused = false } }
+            }
+            .safeAreaInset(edge: .bottom) {
+                VStack(spacing: 8) {
+                    Button {
+                        save()
+                        onDone()
+                    } label: {
+                        Label(T("bargain.save"), systemImage: "checkmark")
+                    }
+                    .buttonStyle(.primary)
+                    .disabled(asking == nil)
+                    Button(T("bargain.next"), action: { save(); onRetake() })
+                        .font(theme.font(.subheadline, weight: .semibold))
+                        .tint(theme.accent)
+                }
+                .padding(.horizontal, 20)
+                .padding(.vertical, 10)
+                .background(.bar)
+            }
+            .onAppear {
+                let shotAsking = UserDefaults.standard.double(forKey: "shotAsking")
+                if shotAsking > 0, askingText.isEmpty { askingText = shotAsking.formatted(.number.precision(.fractionLength(0))) }
+                if let seen = analysis.askingPriceSeen, seen > 0, askingText.isEmpty {
+                    askingText = seen.formatted(.number.precision(.fractionLength(0...2)))
+                }
+            }
+        }
+    }
+
+    private func save() {
+        guard !saved, let asking else { return }
+        saved = true
+        Selling.saveBargain(BargainCheck(
+            title: analysis.item.title, asking: asking, estimate: estimate,
+            verdict: Selling.bargainVerdict(asking: asking, estimate: estimate),
+            offer: Selling.counterOffer(asking: asking, estimate: estimate), date: .now
+        ))
+    }
+}
+
+struct BargainCard: View {
+    @Environment(\.theme) private var theme
+    let asking: Double
+    let estimate: PriceEstimate
+
+    static func tint(_ verdict: BargainVerdict, accent: Color) -> Color {
+        switch verdict {
+        case .great: return .green
+        case .fair: return accent
+        case .pricey: return .orange
+        case .tooHigh: return .red
+        }
+    }
+
+    var body: some View {
+        let verdict = Selling.bargainVerdict(asking: asking, estimate: estimate)
+        let offer = Selling.counterOffer(asking: asking, estimate: estimate)
+        let margin = Selling.resaleMargin(asking: asking, estimate: estimate)
+        Card {
+            VStack(alignment: .leading, spacing: 12) {
+                Label(verdict.title, systemImage: verdict.systemImage)
+                    .font(theme.heading(.title3))
+                    .foregroundStyle(Self.tint(verdict, accent: theme.accent))
+                Text(T("bargain.verdict.\(verdict.rawValue).body")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Divider()
+                row(T("bargain.offer"), Money.format(offer, currency: estimate.currency))
+                row(T("bargain.margin"), (margin >= 0 ? "+" : "−") + Money.format(abs(margin), currency: estimate.currency))
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func row(_ label: String, _ value: String) -> some View {
+        HStack {
+            Text(label).font(theme.font(.subheadline))
+            Spacer()
+            Text(value).font(theme.font(.headline, weight: .semibold)).monospacedDigit()
+        }
+    }
+}

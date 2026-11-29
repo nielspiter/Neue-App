@@ -133,6 +133,12 @@ extension Selling {
         var level = Confidence(analysis.brandConfidence).level
         if analysis.item.brand.isEmpty { level = min(level, 2) }
         if !analysis.note.isEmpty { level -= 1 }
+        // Ehrlich bleiben (Gegenprüfung 28.11.: dasselbe Foto streute bis 75 %): „Recht sicher" nur, wenn die Marke
+        // vom Etikett stammt, nichts auf Echtheit geprüft werden muss und die Spanne eng ist.
+        let spread = analysis.price.low > 0 ? analysis.price.high / analysis.price.low : 99
+        if spread > 1.8 || analysis.needsAuthenticityCheck || analysis.materialBasis == "unknown" && analysis.brandClues?.isEmpty != false {
+            level = min(level, 2)
+        }
         switch max(level, 1) {
         case 3...: return .high
         case 2: return .medium
@@ -151,6 +157,8 @@ extension Selling {
 extension Selling {
     /// "weil"-Zeile zum Preis: woraus die Schätzung entsteht (Soll A8).
     static func priceReason(of analysis: ResaleAnalysis) -> String {
+        // Konkrete Begründung der KI für genau dieses Teil, sonst die allgemeine Zeile.
+        if let reason = analysis.priceReason?.trimmingCharacters(in: .whitespacesAndNewlines), !reason.isEmpty { return reason }
         var parts: [String] = []
         parts.append(analysis.item.brand.isEmpty ? T("reason.nobrand") : T("reason.brand", analysis.item.brand))
         parts.append(T("reason.condition", analysis.condition.title))
@@ -167,6 +175,15 @@ enum ListingPlatform: String, CaseIterable, Identifiable {
     case vinted, kleinanzeigen, ebay
 
     var id: String { rawValue }
+
+    /// Seite „Artikel einstellen“ der Plattform. Öffnet die App der Plattform, wenn sie installiert ist (universeller Link).
+    var sellURL: URL {
+        switch self {
+        case .vinted: return URL(string: "https://www.vinted.de/items/new")!
+        case .kleinanzeigen: return URL(string: "https://www.kleinanzeigen.de/p-anzeige-aufgeben.html")!
+        case .ebay: return URL(string: "https://www.ebay.de/sl/sell")!
+        }
+    }
 
     var name: String {
         switch self {
@@ -218,7 +235,10 @@ extension Selling {
     /// Angaben, die vor dem Inserat bestätigt werden müssen (Sperrfehler: erfundene Marke, Material oder Zustand).
     static func factsToConfirm(_ analysis: ResaleAnalysis) -> [CheckedFact] {
         let item = analysis.item
+        let kind = clean(item.category).isEmpty ? clean(item.title) : clean(item.category)
         var facts: [CheckedFact] = [
+            // Art des Teils zuerst (Gegenprüfung 28.11.: falsch benannte Teile müssen beim Bestätigen auffallen).
+            CheckedFact(id: "kind", label: T("check.kind"), value: kind),
             CheckedFact(id: "brand", label: T("check.brand"), value: clean(item.brand).isEmpty ? T("check.noBrand") : clean(item.brand))
         ]
         if !clean(item.size).isEmpty { facts.append(CheckedFact(id: "size", label: T("check.size"), value: clean(item.size))) }
@@ -235,6 +255,7 @@ extension Selling {
         let item = analysis.item
         let title = shorten(clean(analysis.listing.title).isEmpty ? clean(item.title) : clean(analysis.listing.title), to: platform.titleLimit)
         var lines: [String] = []
+        if !clean(item.category).isEmpty { lines.append(T("listing.f.kind", clean(item.category))) }
         if !clean(item.brand).isEmpty { lines.append(T("listing.f.brand", clean(item.brand))) }
         if !clean(item.size).isEmpty { lines.append(T("listing.f.size", clean(item.size))) }
         if !clean(item.material).isEmpty { lines.append(T("listing.f.material", clean(item.material))) }
@@ -382,3 +403,94 @@ extension Selling {
     }
 }
 
+// MARK: Wochen-Rückblick (Vorlage Vendly „Deine Woche“)
+
+struct WeekReview: Equatable {
+    var added = 0
+    var listed = 0
+    var sold = 0
+    var earned: Double = 0
+}
+
+extension Selling {
+    /// Was in den letzten 7 Tagen passiert ist.
+    static func week(_ items: [ClosetItem], now: Date = .now) -> WeekReview {
+        week(entries: items.map { ($0.createdAt, $0.listedAt, $0.soldAt, $0.soldPrice) }, now: now)
+    }
+
+    static func week(entries: [(created: Date, listed: Date?, sold: Date?, soldPrice: Double)], now: Date = .now) -> WeekReview {
+        let start = now.addingTimeInterval(-7 * 24 * 3600)
+        var review = WeekReview()
+        for entry in entries {
+            if entry.created >= start { review.added += 1 }
+            if let listed = entry.listed, listed >= start { review.listed += 1 }
+            if let sold = entry.sold, sold >= start { review.sold += 1; review.earned += entry.soldPrice }
+        }
+        return review
+    }
+}
+
+
+
+// MARK: Angebot prüfen (Bereich aus Kaufradar, Entscheidung des Inhabers 28.11.)
+
+/// Urteil über ein fremdes Angebot: verlangter Preis gegen die Schätzung.
+enum BargainVerdict: String, Codable {
+    case great, fair, pricey, tooHigh
+
+    var title: String { T("bargain.verdict.\(rawValue)") }
+    var systemImage: String {
+        switch self {
+        case .great: return "hand.thumbsup.fill"
+        case .fair: return "checkmark.circle.fill"
+        case .pricey: return "exclamationmark.circle.fill"
+        case .tooHigh: return "xmark.octagon.fill"
+        }
+    }
+}
+
+/// Eine gespeicherte Prüfung (nur auf dem Gerät, ohne Foto).
+struct BargainCheck: Codable, Identifiable, Equatable {
+    var id = UUID()
+    var title: String
+    var asking: Double
+    var estimate: PriceEstimate
+    var verdict: BargainVerdict
+    var offer: Double
+    var date: Date
+}
+
+extension Selling {
+    static func bargainVerdict(asking: Double, estimate: PriceEstimate) -> BargainVerdict {
+        let value = estimate.normalized
+        if asking <= value.low { return .great }
+        if asking <= value.typical { return .fair }
+        if asking <= value.high { return .pricey }
+        return .tooHigh
+    }
+
+    /// Gegenangebot: etwa 15 % unter dem verlangten Preis, nie über dem realistischen Wert und nie unter dem Preis für schnellen Verkauf.
+    static func counterOffer(asking: Double, estimate: PriceEstimate) -> Double {
+        let value = estimate.normalized
+        guard asking > 0 else { return 0 }
+        let target = min(asking * 0.85, value.typical)
+        return min(Money.roundedToFriendly(max(target, value.low)), asking)
+    }
+
+    /// Spielraum beim Weiterverkauf (realistischer Wert minus Kaufpreis); negativ heißt Verlust.
+    static func resaleMargin(asking: Double, estimate: PriceEstimate) -> Double {
+        estimate.normalized.typical - asking
+    }
+
+    static let bargainHistoryKey = "wiederwert.bargains"
+
+    static func loadBargains(_ defaults: UserDefaults = .standard) -> [BargainCheck] {
+        guard let data = defaults.data(forKey: bargainHistoryKey) else { return [] }
+        return (try? JSONDecoder().decode([BargainCheck].self, from: data)) ?? []
+    }
+
+    static func saveBargain(_ check: BargainCheck, _ defaults: UserDefaults = .standard) {
+        let all = Array(([check] + loadBargains(defaults).filter { $0.id != check.id }).prefix(50))
+        if let data = try? JSONEncoder().encode(all) { defaults.set(data, forKey: bargainHistoryKey) }
+    }
+}
