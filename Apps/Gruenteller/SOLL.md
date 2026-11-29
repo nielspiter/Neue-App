@@ -240,8 +240,7 @@ höchstens als „teilweise“, wenn es vom Kern abhängt.
   Nachtragen ohne Foto, Essstörungs-Hilfe und kein Abnehm-Versprechen.
 - **Eigenes Soll (40):** 33 von 34 (P5 teilweise) → **38,8.**
 - **Summe: 95,0.** Nicht einreichbar, solange A19 ⛔ nicht voll belegt ist. Zählt erst nach Gegenprüfung.
-- Einstieg wieder `.planThenPaywall` (eigene Variante laut `docs/VARIANTEN.md`); der Kern zeigt die Bezahlseite
-  jetzt erst nach dem ersten Ergebnis, damit ist A1 erfüllt.
+- Einstieg `.planThenMain` (Variante laut `docs/VARIANTEN.md`): Bezahlseite erst, wenn die Gratis-Fotos verbraucht sind.
 
 ## 7. Kommt aus dem Kern, nicht selbst bauen
 
@@ -279,6 +278,7 @@ höchstens als „teilweise“, wenn es vom Kern abhängt.
 | 3b | 2026-11-28 | Gegenprüfung 67,3 (Fassung 3.0, Stand 03cc531) | Antwort auf die drei Mängel: (1) Jod, B12, Calcium und Omega-3 nur noch als Stufe in Worten, Zahlen nur für Eiweiß und Eisen oder für Angehaktes; „fehlt ca. … pro Tag“ und Prozente entfernt; Abzeichen heißt „B12 im Blick“. (2) Fragebogen von 12 auf 10 Schritte (Aktivität und Einkaufstag gestrichen, Einkaufstag jetzt im Profil); A1-Beleg kommt aus dem Rundgang. (3) Tabellen-Quelle auf USDA FoodData Central (gemeinfrei) umgestellt, mit Stand und Ablaufdatum in der App |
 | 3c | 2026-11-28 | nicht neu bewertet | Familie mit Champion GainPlate: nur noch Soll, Rezept und Fehler. Rezept liest Etiketten und Speisekarten (Nr. 26) und schätzt bei geteilten Gerichten eine Portion; Wochen-Seite ohne doppelten Foto-Knopf (Hauptweg ist der runde Knopf); Verlauf als CSV. Beispiel-Teller mit echten, gemeinfreien Fotos (Curry, Bowl, Tofu-Pfanne; Lizenzen in `Resources/DemoPhotos/LIZENZEN.md`) |
 | 3d | 2026-11-29 | nicht neu bewertet | Messlatte Nr. 37: unsichere Teller zählen mit, bleiben aber in Woche („2 von 9 Tellern nur unsicher geschätzt“), Text-Export und CSV als unsicher erkennbar, mit Vegan-Einschätzung; ein Export-Baustein für alle Ansichten; fester Testfall `testUncertainPlateStaysUncertainEverywhere` (Beleg: Code, Test; ungebaut) |
+| 3e | 2026-11-29 | Gegenprüfung 76,3 (Fassung 3.2, Stand b349107d) | Antwort auf die dritte Prüfung: (2) Einstieg auf `.planThenMain` wie in `docs/VARIANTEN.md`, die Bezahlseite kommt erst, wenn die Gratis-Fotos verbraucht sind. (3) Beispieldaten mit einem unsicher erkannten Mittagessen, damit Woche und Verlauf Nr. 37 im Bild zeigen. (4) Verlauf-Zeile zeigt „unsicher geschätzt“ und Eiweiß als „ca. … g“. Neues Bild vom Licht-Blatt (`3c-licht-blatt`), Einkauf und Verlauf werden beim nächsten Bau neu aufgenommen (Beleg: Code; ungebaut) |
 
 **Nächste Runde:** Zutat ergänzen und neu auswerten (P5, A11); Datenschutz-Satz direkt vor der Kamera (A17, besser im
 Kern); Bildschirmfotos der neuen Fassung prüfen; Testfotos gegen das Rezept (Stufe 2).
