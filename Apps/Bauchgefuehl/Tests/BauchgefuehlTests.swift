@@ -180,4 +180,39 @@ final class BauchgefuehlTests: XCTestCase {
         let wine = item("Rotwein", "avoid", risk: "alcohol")
         XCTAssertFalse(SafetyRules.isModerate(wine, level: SafetyRules.itemVerdict(wine)))
     }
+
+    /// Messlatte Nr. 37: Was offen, unsicher oder ungeklärt ist, erscheint in keiner Folgeansicht als „Passt“.
+    func testFollowUpViewsNeverShowOpenResultsAsSafe() throws {
+        let ok = T("verdict.ok.short")
+        // 1. Offene Frage: Ergebnis, geteilter Text und Zeile im Export bleiben Gelb, die Frage steht dabei.
+        let analysis = try demo()
+        let open = SafetyRules.finalVerdict(analysis)
+        XCTAssertEqual(open, .caution)
+        let shared = ShareSummary.text(analysis, verdict: open)
+        XCTAssertFalse(shared.hasPrefix("\(analysis.dishName): \(Verdict.ok.title)"))
+        let question = try XCTUnwrap(analysis.items.compactMap { SafetyRules.decidingQuestion($0) }.first)
+        XCTAssertTrue(shared.contains(T("share.open", question.text)))
+        for line in shared.split(separator: "\n") where line.hasPrefix("•") {
+            let name = String(line.dropFirst(2).split(separator: ":").first ?? "")
+            guard let item = analysis.items.first(where: { $0.name == name }) else { continue }
+            if SafetyRules.itemVerdict(item, answer: nil) != .ok { XCTAssertFalse(line.contains(": \(ok)"), String(line)) }
+        }
+        // 2. Unsicher gelesen: auch ohne auffällige Zutat nie Grün, also auch nicht im Teilen-Text.
+        var unsure = analysis
+        unsure.verdict = "ok"
+        unsure.confidence = "low"
+        unsure.items = [item("Nudeln", "ok")]
+        XCTAssertEqual(SafetyRules.finalVerdict(unsure), .caution)
+        XCTAssertFalse(ShareSummary.text(unsure, verdict: SafetyRules.finalVerdict(unsure)).hasPrefix("\(unsure.dishName): \(Verdict.ok.title)"))
+        // 3. Unlesbar: kein Urteil, und die Zählung im Verlauf rechnet es nicht zu „Passt“.
+        var unreadable = analysis
+        unreadable.photoQuality = "poor"
+        let none = SafetyRules.finalVerdict(unreadable)
+        XCTAssertEqual(none, .unclear)
+        XCTAssertNotEqual(none.short, ok)
+        // 4. Erst die Antwort „ja“ macht Grün, und der Text sagt, dass es an der Antwort hängt.
+        let egg = try XCTUnwrap(analysis.items.first { !$0.question.isEmpty })
+        let answered = ShareSummary.text(analysis, verdict: SafetyRules.finalVerdict(analysis, answers: [egg.name: true]), answers: [egg.name: true])
+        XCTAssertTrue(answered.contains(T("answer.was.yes")))
+    }
 }

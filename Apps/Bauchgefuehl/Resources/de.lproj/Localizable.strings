@@ -480,3 +480,5 @@
 "demo.s.salad.r" = "Frisch gewaschenes Gemüse: nichts Auffälliges.";
 "demo.s.toast" = "Toast mit Obst und Frischkäse";
 "demo.s.toast.r" = "Pasteurisierter Frischkäse und gewaschenes Obst: nichts Auffälliges.";
+"share.open" = "Offen: %@";
+"history.export.byAnswer" = "(nach deiner Antwort)";

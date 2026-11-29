@@ -480,3 +480,5 @@
 "demo.s.salad.r" = "Freshly washed vegetables: nothing stands out.";
 "demo.s.toast" = "Toast with fruit and cream cheese";
 "demo.s.toast.r" = "Pasteurised cream cheese and washed fruit: nothing stands out.";
+"share.open" = "Open: %@";
+"history.export.byAnswer" = "(based on your answer)";

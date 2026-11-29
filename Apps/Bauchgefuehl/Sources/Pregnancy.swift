@@ -253,6 +253,12 @@ enum ShareSummary {
         for item in SafetyRules.sortedItems(analysis, answers: answers) {
             let level = SafetyRules.itemVerdict(item, answer: answers[item.name])
             lines.append("• \(item.name): \(level.short)" + (item.reason.isEmpty ? "" : " – \(item.reason)"))
+            // Offene Frage bleibt im geteilten Text sichtbar, damit Gelb nicht wie Grün wirkt (Messlatte Nr. 37).
+            if let answer = answers[item.name] {
+                lines.append("  " + T(answer ? "answer.was.yes" : "answer.was.no"))
+            } else if let question = SafetyRules.decidingQuestion(item) {
+                lines.append("  " + T("share.open", question.text))
+            }
         }
         lines.append("")
         lines.append(T("share.footer"))
@@ -265,7 +271,8 @@ enum ShareSummary {
         for check in checks {
             let date = check.date.formatted(date: .abbreviated, time: .shortened)
             let week = check.week > 0 ? " · " + T("history.export.week", check.week) : ""
-            lines.append("\(date)\(week) · \(check.dishName): \(check.verdict.short)")
+            let byAnswer = check.answers.isEmpty ? "" : " " + T("history.export.byAnswer")
+            lines.append("\(date)\(week) · \(check.dishName): \(check.verdict.short)\(byAnswer)")
             if let reason = check.analysis?.verdictReason, !reason.isEmpty { lines.append("  \(reason)") }
         }
         lines.append("")

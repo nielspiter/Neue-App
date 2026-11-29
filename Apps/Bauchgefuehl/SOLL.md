@@ -299,6 +299,14 @@ gelaufen ist und die Fotos die Punkte bestätigen, gilt die Rechnung darunter (F
 4. Export des Verlaufs als Text (A17).
 5. Kern: Einmalkauf (V4, B2.4).
 
+## 12a. Messlatte Nr. 37: Folgeansichten (Stand 29.11.)
+
+Alle Folgeansichten lesen dieselbe gespeicherte Stufe (`FoodCheck.verdict`, berechnet von `SafetyRules.finalVerdict`):
+Ergebnis, Verlauf-Zeile, Verlauf-Zählung (Passt / Je nachdem / Lieber nicht, Summe = Wochenzahl), Detail, Teilen und Verlauf-Export.
+Speichern und Teilen gehen bei Tellerfotos erst nach der Zutaten-Bestätigung. Offene Fragen stehen im geteilten Text als „Offen: …“,
+Grün nach einer Antwort ist im Export als „(nach deiner Antwort)“ markiert. Unlesbar zählt nie zu „Passt“, unsicher gelesen ist nie Grün.
+Fester Testfall: `testFollowUpViewsNeverShowOpenResultsAsSafe` in `Tests/BauchgefuehlTests.swift`.
+
 ## 13. Verlauf der Runden
 
 | Runde | Datum | Punktzahl | Was besser wurde |
