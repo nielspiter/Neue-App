@@ -236,3 +236,11 @@
 "consent.details.text" = "Mitgeschickt wird nur, was die Auswertung braucht, zum Beispiel deine Angaben zum Foto. Die Übertragung dient allein der Auswertung, nicht dem Training der KI. Wie lange der Dienst Anfragen vorhält, steht in seinem Datenschutz.";
 "price.proceeds" = "Dir bleiben %@";
 "price.proceeds.open" = "Dir bleiben %@, Porto noch offen";
+"redact.title" = "Vor dem Senden schwärzen";
+"redact.hint" = "Namen und persönliche Angaben sind schon überdeckt, wo wir sie gefunden haben. Zieh mit dem Finger über weitere Stellen. Tippe einen Balken an, um ihn zu entfernen.";
+"redact.undo" = "Letzten entfernen";
+"redact.next" = "Nächstes Foto";
+"redact.send" = "So senden";
+"redact.private" = "Geschwärzt wird auf deinem iPhone. Gesendet und gespeichert wird nur das geschwärzte Foto.";
+"redact.bar" = "Schwarzer Balken";
+"redact.bar.hint" = "Doppeltippen entfernt den Balken";

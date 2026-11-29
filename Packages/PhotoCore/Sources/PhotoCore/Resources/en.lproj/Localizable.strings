@@ -236,3 +236,11 @@
 "consent.details.text" = "Only what the analysis needs is sent along, for example your notes about the photo. The transfer is for the analysis only, not for training the AI. How long the service keeps requests is described in its privacy policy.";
 "price.proceeds" = "You keep %@";
 "price.proceeds.open" = "You keep %@, shipping still open";
+"redact.title" = "Black out before sending";
+"redact.hint" = "Names and personal details are already covered where we found them. Drag your finger over more areas. Tap a bar to remove it.";
+"redact.undo" = "Remove last";
+"redact.next" = "Next photo";
+"redact.send" = "Send like this";
+"redact.private" = "Blacking out happens on your iPhone. Only the blacked-out photo is sent and stored.";
+"redact.bar" = "Black bar";
+"redact.bar.hint" = "Double tap removes the bar";
