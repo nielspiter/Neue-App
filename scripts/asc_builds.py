@@ -23,5 +23,25 @@ def main():
               f"{','.join(g for g in groups if g)}")
 
 
+
+
+def uploads(name_part):
+    """Zeigt die letzten Uploads einer App samt Fehlern (auch abgelehnte, die nie als Build erscheinen)."""
+    from asc_abos import call
+    apps, _ = get_all("/v1/apps?limit=200&fields[apps]=name,bundleId")
+    for a in apps:
+        if name_part.lower() not in a["attributes"]["name"].lower():
+            continue
+        for path in (f"/v1/buildUploads?filter[app]={a['id']}&limit=5",
+                     f"/v1/apps/{a['id']}/buildUploads?limit=5",
+                     f"/v1/builds?filter[app]={a['id']}&filter[processingState]=PROCESSING,FAILED,INVALID&limit=5"):
+            s, d = call("GET", path)
+            print(f"\n--- {a['attributes']['name']} {path} → HTTP {s}")
+            print(json.dumps(d.get("data", d.get("errors", d)), ensure_ascii=False, indent=1)[:4000])
+
+
 if __name__ == "__main__":
+    import os
     main()
+    if os.environ.get("UPLOADS_VON"):
+        uploads(os.environ["UPLOADS_VON"])
