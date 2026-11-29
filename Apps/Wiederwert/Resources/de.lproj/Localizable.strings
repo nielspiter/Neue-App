@@ -144,7 +144,7 @@
 "profile.goal" = "Sparziel";
 "profile.redo" = "Begrüßung neu starten";
 "profile.independent" = "Wiederwert ist unabhängig und nicht mit Vinted, Kleinanzeigen oder eBay verbunden. Alle Preise sind Schätzungen.";
-"paywall.headline" = "Mach deinen Schrank zu Geld";
+"paywall.headline" = "Schneller zum fertigen Inserat";
 "paywall.sub" = "3 Teile gratis erfassen. Erfasste Teile, Inserate und Fahrplan bleiben auch ohne Abo erhalten.";
 "paywall.b.scans" = "Teile erfassen";
 "paywall.b.markets" = "Weg zu echten Verkaufspreisen";
@@ -199,7 +199,7 @@
 
 /* Geprüftes Inserat */
 "check.title" = "Inserat prüfen und kopieren";
-"check.body" = "Tippe jede Angabe an, die stimmt. Erst dann lässt sich das Inserat kopieren. So steht nichts drin, was nicht stimmt.";
+"check.body" = "Tipp an, was stimmt. Mit dem Knopf unten bestätigst du alle sicheren Angaben auf einmal. Unsichere Angaben kommen nur ins Inserat, wenn du sie selbst antippst.";
 "check.brand" = "Marke";
 "check.noBrand" = "Keine Marke erkennbar";
 "check.size" = "Größe";
@@ -368,11 +368,11 @@
 "price.approx" = "ca. %@";
 "result.orientation" = "Grobe Orientierung";
 "result.orientation.range" = "etwa %@";
-"result.orientation.honest" = "Einzelne Teile verkaufen sich oft deutlich darüber oder darunter. Im Test an neuen Teilen lag nur etwa jedes zweite bis jedes zehnte Teil in dieser Spanne. Sieh dir verkaufte Artikel an und leg deinen Preis selbst fest.";
+"result.orientation.honest" = "Im Test lag etwa jedes dritte Teil in dieser Spanne. Prüf verkaufte Artikel oder nimm die Orientierung.";
 "result.soldProof.query" = "Suche bei eBay, nur verkaufte: „%@“";
 "result.own" = "Deine eigenen Verkäufe ähnlicher Teile: %@";
 "result.ownPrice.title" = "Dein Preis";
-"result.ownPrice.placeholder" = "z. B. 25";
+"result.ownPrice.placeholder" = "Eigener Preis, z. B. 25";
 "result.ownPrice.take" = "Übernehmen";
 "result.ownPrice.hint" = "Nur dieser Preis kommt ins Inserat. Danach siehst du, was dir nach Gebühren bleibt.";
 "result.ownPrice.change" = "Ändern";
@@ -390,3 +390,13 @@
 "result.ownPrice.origin.lastSale" = "Wie dein letzter ähnlicher Verkauf";
 "result.ownPrice.useOrientation" = "Orientierung nehmen: %@";
 "result.ownPrice.useLastSale" = "Wie letzter Verkauf: %@";
+"check.unsure" = "Unsicher: kommt nur ins Inserat, wenn du es antippst";
+"result.handover.confirm" = "Angaben stimmen, an %@ übergeben";
+"result.handover.summary" = "Du bestätigst: %@";
+"verdict.line.worthIt" = "Grobe Einschätzung: eher einzeln einstellen";
+"verdict.line.bundle" = "Grobe Einschätzung: eher im Paket verkaufen";
+"verdict.line.donate" = "Grobe Einschätzung: lohnt vermutlich kaum, eher spenden";
+"stack.next.check" = "Als Nächstes: %d Teile prüfen und übergeben";
+"stack.next.list" = "Als Nächstes: %d fertige Inserate einstellen";
+"stack.next.sold" = "Als Nächstes: Verkäufe eintragen";
+"stack.next.scan" = "Als Nächstes: neues Teil fotografieren";
