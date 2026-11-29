@@ -116,7 +116,12 @@ enum Recipe {
         [
             OnboardingQuestion(
                 id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .info(systemImage: "fork.knife.circle.fill", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
+                // Echtes Beispiel statt Symbol und Häkchenliste (Lehre 3): Foto, Spanne mit Grund, nächster Schritt.
+                kind: .showcase(imageName: "demo-scan", lines: [
+                    ShowcaseLine(T("q.welcome.l1"), detail: T("q.welcome.l1.d"), systemImage: "flame.fill"),
+                    ShowcaseLine(T("q.welcome.l2"), detail: T("q.welcome.l2.d"), systemImage: "target"),
+                    ShowcaseLine(T("q.welcome.l3"), detail: T("q.welcome.l3.d"), systemImage: "barcode.viewfinder")
+                ], footnote: T("q.welcome.foot"))
             ),
             OnboardingQuestion(
                 id: "goal", title: T("q.goal.title"),
@@ -186,11 +191,9 @@ enum Recipe {
                     OnboardingOption("yes", title: T("q.ed.yes")),
                     OnboardingOption("skip", title: T("q.ed.skip"))
                 ])
-            ),
-            OnboardingQuestion(
-                id: "ready", title: T("q.ready.title"), subtitle: T("q.ready.sub"),
-                kind: .info(systemImage: "wand.and.stars", bullets: [T("q.ready.b1"), T("q.ready.b2"), T("q.ready.b3")])
             )
+            // Die frühere Seite „So hilft dir GainPlate“ ist weg: kürzerer Weg zum ersten Foto (Lehre 3);
+            // der Hinweis „Schätzungen, keine medizinische Beratung“ steht auf dem Plan und unter „Heute“.
         ]
     }
 }

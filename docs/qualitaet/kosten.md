@@ -35,6 +35,8 @@
 | 2026-11-29 01:52 | Testfotos freigabe (claude/project-thread-3eas0q) | 28 | 0.15 € |
 | 2026-11-29 01:40 | Testfotos entwicklung (claude/project-thread-hebc7k) | 24 | 0.05 € |
 | 2026-11-29 01:42 | Testfotos freigabe (claude/project-thread-hebc7k) | 23 | 0.12 € |
+| 2026-11-29 03:01 | Testfotos entwicklung (claude/project-thread-2ya2rn) | 11 | 0.04 € |
+| 2026-11-29 03:04 | Testfotos freigabe (claude/project-thread-2ya2rn) | 28 | 0.15 € |
 | 2026-11-29 02:30 | Testfotos freigabe (claude/project-thread-3eas0q) | 29 | 0.15 € |
 | 2026-11-29 02:59 | Modellvergleich (claude/project-thread-3eas0q) | 8 | 0.06 € |
 | 2026-11-29 03:10 | Modellvergleich (claude/project-thread-3eas0q) | 8 | 0.05 € |
@@ -45,5 +47,12 @@
 | 2026-11-29 05:56 | Testfotos entwicklung (claude/project-thread-rszyxa) | 24 | 0.06 € |
 | 2026-11-29 05:59 | Testfotos freigabe (claude/project-thread-rszyxa) | 28 | 0.15 € |
 | 2026-11-29 06:11 | Testfotos entwicklung (claude/project-thread-rszyxa) | 24 | 0.06 € |
+| 2026-11-29 06:45 | Modellvergleich (claude/project-thread-3eas0q) | 8 | 0.05 € |
 | 2026-11-29 07:26 | Testfotos entwicklung (claude/project-thread-hebc7k) | 14 | 0.04 € |
 | 2026-11-29 07:28 | Testfotos freigabe (claude/project-thread-hebc7k) | 29 | 0.15 € |
+| 2026-11-29 08:08 | Testfotos entwicklung (claude/project-thread-hebc7k) | 47 | 0.21 € |
+| 2026-11-29 08:11 | Testfotos freigabe (claude/project-thread-hebc7k) | 29 | 0.16 € |
+| 2026-11-29 08:27 | Testfotos entwicklung (claude/project-thread-hebc7k) | 31 | 0.16 € |
+| 2026-11-29 08:29 | Testfotos freigabe (claude/project-thread-hebc7k) | 29 | 0.15 € |
+| 2026-11-29 08:42 | Testfotos entwicklung (claude/project-thread-hebc7k) | 31 | 0.15 € |
+| 2026-11-29 08:46 | Testfotos freigabe (claude/project-thread-hebc7k) | 4 | 0.00 € |

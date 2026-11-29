@@ -33,6 +33,7 @@ struct RootView: View {
             ],
             selection: $tab,
             scanLabel: T("scan.title"),
+            scanTitle: T("scan.short"),
             onScan: { showScan = true }
         )
         .badgeCelebration(store: badges)

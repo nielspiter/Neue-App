@@ -8,9 +8,9 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "Vintage Hemd",
+   "title": "Hemdbluse",
    "brand": "",
-   "category": "Hemd",
+   "category": "Hemdbluse",
    "size": "",
    "color": "Creme",
    "material": "vermutlich Baumwolle",
@@ -22,13 +22,14 @@
   "brand_clues": [],
   "material_basis": "visual",
   "tags_attached": false,
+  "close_up": false,
   "luxury_suspected": false,
   "new_price": 0,
-  "notable": "Wirkt wie ein älteres, traditionelles Hemd mit Stehkragen und verdeckter Knopfleiste.",
+  "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Ein ungebrandetes Vintage-Hemd in sichtbarem gebrauchten Zustand erzielt meist nur einen kleinen Betrag; die Flecken und Knitter drücken den Preis deutlich.",
+  "price_reason": "Eine schlichte Hemdbluse ohne erkennbare Marke hat gebraucht nur einen geringen Wert; die sichtbaren Knitter und leichten Flecken drücken den Preis zusätzlich.",
   "evidence": {
-   "kind": "Form und Stehkragen",
+   "kind": "Form und Knopfleiste",
    "brand": "",
    "size": "",
    "material": "Optik des Stoffes"
@@ -36,62 +37,63 @@
   "condition": {
    "grade": "fair",
    "flaws": [
-    "sichtbare Flecken/Verfärbungen vorne",
     "starke Knitterfalten",
-    "allgemeine Gebrauchsspuren"
+    "sichtbare Flecken/Verfärbungen vorne",
+    "leichte Gebrauchsspuren an den Ärmeln"
    ],
-   "summary": "Gebrauchter Zustand mit deutlichen Flecken und Falten; keine Funktion zu prüfen."
+   "summary": "Gebrauchtzustand mit deutlichen Knitterfalten und sichtbaren Flecken; keine Etiketten erkennbar."
   },
   "price": {
-   "low": 2,
-   "typical": 3,
+   "low": 3,
+   "typical": 4,
    "high": 5,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 2,
-    "typical": 3,
+    "low": 3,
+    "typical": 4,
     "high": 5,
-    "sell_days": 14,
-    "note": "Gut für Vintage- und Kleidungsstücke, aber der Zustand begrenzt den Preis."
+    "sell_days": 21,
+    "note": "Für günstige Kleidung gut geeignet, wenn die Flecken ehrlich gezeigt werden."
    },
    {
     "marketplace": "kleinanzeigen",
     "low": 2,
     "typical": 3,
     "high": 4,
-    "sell_days": 21,
-    "note": "Lokal eher günstig, besonders bei unklarem Brand und sichtbaren Flecken."
+    "sell_days": 14,
+    "note": "Lokal eher als günstiges Einzelteil oder im Paket verkäuflich."
    },
    {
     "marketplace": "ebay",
-    "low": 2,
-    "typical": 3,
-    "high": 4,
+    "low": 3,
+    "typical": 4,
+    "high": 5,
     "sell_days": 30,
-    "note": "Für Vintage-Käufer interessant, aber ohne Marke nur begrenzt gefragt."
+    "note": "Ohne Marke und mit Flecken meist nur mit Geduld verkäuflich."
    }
   ],
   "best_market": "vinted",
   "listing": {
-   "title": "Vintage Hemd Stehkragen creme",
-   "description": "Älteres Hemd mit Stehkragen und verdeckter Knopfleiste. Der Stoff wirkt leicht und angenehm, die Passform ist eher locker. Sichtbare Flecken/Verfärbungen vorne sowie deutliche Knitterfalten sind vorhanden. Privatverkauf.",
+   "title": "Hemdbluse creme, langarm",
+   "description": "Schlichte Hemdbluse in Creme mit langen Ärmeln. Der Zustand ist gebraucht mit deutlichen Knitterfalten und sichtbaren Flecken/Verfärbungen vorne. Privatverkauf.",
    "hashtags": [
-    "vintagehemd",
-    "stehkragen",
-    "hemd",
-    "creme",
-    "retro"
+    "Hemdbluse",
+    "Langarm",
+    "Creme",
+    "Vintage",
+    "gebraucht"
    ]
   },
   "tips": [
-   "Vor dem Fotografieren waschen oder professionell reinigen, das hebt den Preis am stärksten.",
-   "Den Kragen und die Flecken in Nahaufnahme zeigen, damit Käufer den Zustand einschätzen können.",
-   "Als Vintage-/Retro-Hemd mit passenden Suchbegriffen einstellen."
+   "Vor dem Einstellen waschen und gut bügeln.",
+   "Flecken in Nahaufnahme ehrlich zeigen.",
+   "Als günstiges Einzelteil oder im Paket anbieten."
   ],
-  "search_query": "Vintage Hemd Stehkragen",
-  "note": "Marke und Größe sind nicht erkennbar, daher nur eine vorsichtige Schätzung."
+  "search_query": "Hemdbluse creme",
+  "note": "Marke und Größe sind auf dem Foto nicht erkennbar.",
+  "price_source": "table"
  }
 }

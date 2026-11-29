@@ -30,27 +30,27 @@
     "comment": "Nicht sichtbar."
    }
   ],
-  "pattern": "Kein Haarmuster beurteilbar, da nur eine Infografik und keine Kopfhaut zu sehen ist.",
+  "pattern": "Kein Haarmuster sichtbar, da nur eine Infografik und keine Kopfhaut zu sehen ist.",
   "hair_type": "",
   "scalp": "not_visible",
-  "scalp_note": "Die Kopfhaut ist auf diesem Bild nicht sichtbar.",
+  "scalp_note": "Keine Kopfhaut sichtbar; das Bild zeigt nur eine Erklärung zu Schuppen und Seborrhoe.",
   "care_plan": [
    {
-    "title": "Kopfhautfoto senden",
-    "detail": "Bitte ein scharfes Foto von Haaransatz oder Scheitel bei gutem Tageslicht schicken.",
-    "reason": "Because auf dem aktuellen Bild keine echte Kopfhaut zu sehen ist und Schuppen so nicht beurteilbar sind.",
+    "title": "Foto vom Scheitel",
+    "detail": "Lade ein klares Foto von Haaransatz, Oberkopf oder Wirbel bei gutem Licht hoch.",
+    "reason": "Weil auf dem aktuellen Bild keine eigene Kopfhaut oder Haare zu sehen sind.",
     "frequency": "daily"
    },
    {
-    "title": "Trockenes Haar fotografieren",
-    "detail": "Das Haar vor dem Foto nicht nass machen und keine starken Stylingprodukte verwenden.",
-    "reason": "Because nasses oder gestyltes Haar Schuppen und Kopfhautveränderungen verdecken kann.",
+    "title": "Trockene Aufnahme",
+    "detail": "Achte darauf, dass die Haare trocken und nicht gestylt sind.",
+    "reason": "Weil nur so Schuppen, Fettigkeit oder Ausdünnung zuverlässig beurteilt werden können.",
     "frequency": "per_wash"
    },
    {
     "title": "Nahaufnahme der Kopfhaut",
-    "detail": "Falls möglich, zusätzlich eine Nahaufnahme von der betroffenen Stelle senden.",
-    "reason": "Because nur so lässt sich erkennen, ob es eher trockene Schuppen, fettige Schuppen oder etwas anderes ist.",
+    "detail": "Wenn es um Schuppen geht, fotografiere die Kopfhaut nah und scharf.",
+    "reason": "Weil das aktuelle Bild nur allgemeine Beispiele zeigt und keine eigene Kopfhaut.",
     "frequency": "weekly"
    }
   ],
@@ -59,9 +59,9 @@
   "comparable_note": "",
   "see_doctor": false,
   "doctor_reason": "",
-  "summary": "Auf diesem Bild ist keine echte Kopfhaut zu sehen, sondern eine Erklärungsgrafik. Daher kann ich nicht sagen, ob es Schuppen sind; dafür brauche ich ein Foto deiner Kopfhaut bei gutem Licht.",
-  "note": "Wenn du magst, lade ein Foto vom Scheitel, Haaransatz oder Hinterkopf hoch.",
-  "answer": "Auf diesem Bild sind keine Schuppen an deiner Kopfhaut erkennbar, weil es nur eine Infografik ist. Wenn du wissen willst, ob es bei dir Schuppen sind, brauche ich ein echtes Foto deiner Kopfhaut bei gutem Licht. Dann kann ich auch besser einschätzen, ob es eher trockene, fettige oder entzündete Schuppen sind.",
+  "summary": "Auf diesem Bild ist keine eigene Kopfhaut oder Haarlinie sichtbar, daher ist keine Haar- oder Schuppenbeurteilung möglich. Wenn du magst, lade ein scharfes Foto deiner Kopfhaut hoch, dann kann ich Schuppen, Fettigkeit oder Reizung besser einschätzen.",
+  "note": "Das Bild zeigt eine Infografik zu Schuppen und Seborrhoe, nicht dein Haar.",
+  "answer": "Ja, das Bild zeigt Beispiele für Schuppen und andere Kopfhautzustände, aber nicht deine eigene Kopfhaut. Deshalb kann ich nicht sagen, ob du selbst Schuppen hast. Wenn du ein Foto deiner Kopfhaut bei gutem Licht hochlädst, kann ich das genauer einschätzen.",
   "hair_condition": ""
  }
 }

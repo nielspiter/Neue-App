@@ -133,6 +133,25 @@ enum ColorMath {
     }
 
     /// Helligkeit 0 (schwarz) bis 1 (weiß), für lesbare Schrift auf Farbflächen.
+    /// Mittlere Farbe eines kleinen Bereichs um einen Bildpunkt (Pixel-Koordinaten). Auf dem Gerät gerechnet.
+    static func averageColor(of image: CGImage, around point: CGPoint, radius: Int = 6) -> UInt32? {
+        let bounds = CGRect(x: 0, y: 0, width: image.width, height: image.height)
+        let r = CGFloat(radius)
+        let area = CGRect(x: point.x - r, y: point.y - r, width: 2 * r, height: 2 * r).intersection(bounds)
+        guard !area.isNull, area.width >= 1, area.height >= 1, let crop = image.cropping(to: area.integral) else { return nil }
+        var pixel = [UInt8](repeating: 0, count: 4)
+        let drawn: Bool = pixel.withUnsafeMutableBytes { buffer in
+            guard let context = CGContext(data: buffer.baseAddress, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
+                                          space: CGColorSpaceCreateDeviceRGB(),
+                                          bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
+            context.interpolationQuality = .medium
+            context.draw(crop, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+            return true
+        }
+        guard drawn else { return nil }
+        return UInt32(pixel[0]) << 16 | UInt32(pixel[1]) << 8 | UInt32(pixel[2])
+    }
+
     static func luminance(_ value: UInt32) -> Double {
         let (r, g, b) = rgb(value)
         return 0.299 * r + 0.587 * g + 0.114 * b
@@ -185,6 +204,13 @@ enum DistanceStage: String {
         case ..<30: return .medium
         default: return .far
         }
+    }
+
+    /// Liegt die Farbe näher an einer Meide-Farbe als an der Palette?
+    static func closerToAvoid(_ color: UInt32, type: SeasonType) -> Bool {
+        guard let own = ColorMath.nearest(to: color, in: type.palette),
+              let avoid = ColorMath.nearest(to: color, in: type.avoid) else { return false }
+        return avoid.distance < own.distance
     }
 
     /// Nächste Farbe der Palette und Stufe.

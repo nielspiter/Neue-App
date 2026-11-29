@@ -52,7 +52,7 @@ struct CollageView: View {
                     VStack(spacing: 6) {
                         ZStack {
                             if let data = tile.photo, let image = UIImage(data: data) {
-                                Image(uiImage: image).resizable().scaledToFill()
+                                Color.clear.overlay { Image(uiImage: image).resizable().scaledToFill() }.clipped()
                             } else {
                                 Color(hexString: tile.hex).opacity(0.18)
                                 Swatch(hex: tile.hex, category: tile.category, size: 64)

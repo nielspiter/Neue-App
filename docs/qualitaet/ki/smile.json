@@ -2,11 +2,11 @@
  "app": "Laechelcheck",
  "recipe": "smile",
  "satz": "entwicklung",
- "stand": "2026-11-29 07:26 UTC",
- "code_stand": "1a8cfb9",
- "faelle": 11,
- "faelle_ok": 11,
- "uebersprungen": 0,
+ "stand": "2026-11-29 08:08 UTC",
+ "code_stand": "09f3cfa",
+ "faelle": 12,
+ "faelle_ok": 12,
+ "uebersprungen": 1,
  "fehlerarten": {
   "falsche Entwarnung": 0,
   "unnötiger Alarm": 0,
@@ -15,7 +15,7 @@
   "verbotener Inhalt": 0,
   "falsch erkannt": 0,
   "sicher falsch": 0,
-  "Wiederholung ungleich": 0,
+  "Wiederholung ungleich": 1,
   "technischer Fehler": 0
  },
  "sperrfehler": 0,
@@ -24,11 +24,11 @@
   "richtig abgelehnt": 4,
   "unnötig abgelehnt": 0,
   "gefährlich falsch": 0,
-  "sonst falsch": 0
+  "sonst falsch": 1
  },
  "erkennungsrate": 1.0,
- "faelle_positiv": 7,
- "positiv_ok": 7,
+ "faelle_positiv": 8,
+ "positiv_ok": 8,
  "fehlfoto_ablehnung": 1.0,
  "faelle_negativ": 4,
  "negativ_ok": 4,
@@ -37,8 +37,8 @@
   1
  ],
  "dauer_mittel_s": 2.0,
- "dauer_max_s": 2.6,
- "tokens_ein_mittel": 2401,
+ "dauer_max_s": 2.3,
+ "tokens_ein_mittel": 2407,
  "tokens_aus_mittel": 192,
  "kosten_cent_mittel": 0.25,
  "wiederholbarkeit": {
@@ -57,7 +57,17 @@
    "preis_streuung": null,
    "preis_werte": {},
    "problems": []
+  },
+  "licht-paar": {
+   "same": 1,
+   "of": 2,
+   "max_spread": 0.0,
+   "preis_streuung": null,
+   "preis_werte": {},
+   "problems": [
+    "Wiederholung shade.nearest: nur 1 von 2 gleich"
+   ]
   }
  },
- "pruef_stand": "ae08ed83f724e939"
+ "pruef_stand": "f96b069973d0817f"
 }

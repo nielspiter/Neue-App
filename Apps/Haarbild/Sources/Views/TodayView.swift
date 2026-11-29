@@ -37,7 +37,7 @@ struct TodayView: View {
                     MedicalDisclaimer(text: T("disclaimer")).padding(.top, 4)
                 }
                 .padding(.horizontal, 20)
-                .padding(.bottom, 150)
+                .padding(.bottom, 24)
             }
             .screenBackground()
             .navigationTitle(T("tab.today"))
