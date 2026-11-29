@@ -231,6 +231,7 @@ PDF fürs Projekt, neutral ohne Vermittlung. „Vorsprung ungeprüft“ bis zum 
 | Runde | Datum | Punktzahl | Was besser wurde |
 | --- | --- | --- | --- |
 | 0 | 2026-11-28 | 64,0 | Erste Messung an Code und Bildschirmfotos, noch nichts geändert |
+| 1–3 | 2026-11-29 | vorläufig etwa 63 (eigene Schätzung, Prüfer-Stand 56,4; zählt erst nach Gegenprüfung) | Zwei Kurzfragen vor dem Foto, Angebot lesen (Foto oder PDF, jede Zeile erklärt, Fragen zum Teilen), echtes Beispielfoto, doppelter Kamera-Knopf weg; CI grün 581c4cf5, Beleg: Handfest-4-ergebnis, Handfest-5-angebot-lesen |
 
 ## Neue Marktfunde (Runde 3, 2026-11-28 abends)
 

@@ -231,6 +231,7 @@ Praxis-Bericht als PDF, nie Medikamente. „Vorsprung ungeprüft“ bis zum Verg
 | Runde | Datum | Punktzahl | Was besser wurde |
 | --- | --- | --- | --- |
 | 0 | 2026-11-28 | 70,7 | Erste Messung an Code und Bildschirmfotos, noch nichts geändert |
+| 1–3 | 2026-11-29 | vorläufig etwa 66 (eigene Schätzung, Prüfer-Stand 58,8; zählt erst nach Gegenprüfung) | „Darf mein Tier das?“ mit fester Gift-Liste und Notdienst-Knopf, Monatsblick „Wie geht es …?“, echte Tierfotos, Sicherheitsstufe im Ergebnis; CI grün 581c4cf5, Beleg: Pfotencheck-4-ergebnis, -6-darf-es-das, -6-monatsblick |
 
 ## Neue Marktfunde (Runde 3, 2026-11-28 abends)
 

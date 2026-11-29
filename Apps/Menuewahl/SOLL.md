@@ -218,6 +218,7 @@ Keine festen Tabellen in der App (Allergene nur als Liste der 14 EU-Hauptallerge
 | Runde | Datum | Punktzahl | Was besser wurde |
 | --- | --- | --- | --- |
 | 0 | 2026-11-28 | 57,2 | Erste Messung, nur am Code, noch nichts geändert |
+| 1–3 | 2026-11-29 | vorläufig etwa 55 (eigene Schätzung, Prüfer-Stand 44,6; zählt erst nach Gegenprüfung) | Alle gelesenen Gerichte gruppiert (Top 3 bis „passt nicht“), Geschmacks-Gedächtnis aus Besuchen, Lupine und Sulfite, Hunger-Knopf startet Kamera, echte Beispielkarte; CI grün 581c4cf5, Beleg: Menuewahl-3-am-tisch, Menuewahl-4-alle-gerichte |
 
 ## Neue Marktfunde (Runde 3, 2026-11-28 abends)
 
