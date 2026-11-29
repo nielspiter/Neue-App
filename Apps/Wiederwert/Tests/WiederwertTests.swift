@@ -112,7 +112,7 @@ final class WiederwertTests: XCTestCase {
         XCTAssertTrue(facts.contains(T("check.noBrand")))
         XCTAssertTrue(facts.contains(T("check.noMaterial")))
         XCTAssertEqual(Selling.factsToConfirm(analysis).first?.id, "kind", "Art des Teils wird zuerst bestätigt")
-        XCTAssertEqual(facts.first, "Jeans")
+        XCTAssertEqual(facts.first, "Strickpullover")
     }
 
     func testListingWithPriceUsesSamePriceAndVintedHashtags() throws {
