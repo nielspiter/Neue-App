@@ -80,4 +80,11 @@ while read -r name args; do
   # shellcheck disable=SC2086
   shot "$name" $args
 done < "$LIST"
+# Belegbild der Bezahlseite mit größter Schrift für jede App, auch wenn ihre eigene Liste keines hat
+# (Messlatte: beide Tarife und der Kaufknopf müssen erreichbar sein, nichts bricht mitten im Wort um).
+if ! grep -q "showPaywall.*ContentSizeCategory" "$LIST"; then
+  xcrun simctl ui "$SIM" appearance light
+  shot "bezahlseite-groesste-schrift" -shotStage 2 -seedDemo YES -showPaywall YES \
+    -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+fi
 xcrun simctl ui "$SIM" appearance light

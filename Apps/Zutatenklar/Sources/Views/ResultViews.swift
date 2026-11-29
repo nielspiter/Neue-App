@@ -95,6 +95,7 @@ struct CheckResultContent: View {
     let onRetake: (() -> Void)?
 
     @State private var editing: IngredientResult?
+    @State private var questioning: IngredientResult?
     @State private var editText = false
     @State private var asking = false
     @State private var reporting = false
@@ -130,7 +131,8 @@ struct CheckResultContent: View {
                     ForEach(flagged) { item in
                         IngredientCard(result: item, diets: profile.diets,
                                        onKnowMore: { editing = item },
-                                       onLexicon: lexiconAction(for: item))
+                                       onLexicon: lexiconAction(for: item),
+                                       onAsk: isDemo ? nil : { questioning = item })
                     }
                 }
                 readText(results: results)
@@ -142,6 +144,9 @@ struct CheckResultContent: View {
                 if isDemo { DemoPill() }
             }
             .padding(20)
+        }
+        .sheet(item: $questioning) { item in
+            AskIngredientSheet(result: item, reading: reading, onKnowMore: { editing = item })
         }
         .sheet(item: $editing) { item in
             OverrideSheet(result: item, current: check.overrides[Rules.key(item.ingredient)]) { override in
@@ -310,6 +315,7 @@ struct IngredientCard: View {
     let diets: [Diet]
     let onKnowMore: () -> Void
     let onLexicon: (() -> Void)?
+    var onAsk: (() -> Void)? = nil
 
     private struct ReasonLine: Hashable {
         let text: String
@@ -358,6 +364,7 @@ struct IngredientCard: View {
             HStack(spacing: 16) {
                 Button(T("result.knowmore"), action: onKnowMore)
                 if let onLexicon { Button(T("result.lexicon"), action: onLexicon) }
+                if let onAsk { Button(T("result.ask"), action: onAsk) }
             }
             .font(theme.font(.subheadline, weight: .semibold))
         }
