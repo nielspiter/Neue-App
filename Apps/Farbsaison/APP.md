@@ -37,7 +37,8 @@ begründet ist und morgen noch derselbe ist. Soll-Konzept und Bewertung: `SOLL.m
   Schmuck, Make-up und Haarfarbe als kurze, feste Hinweise je Jahreszeit (keine Anprobe-Funktion).
 - **Beide Paletten nebeneinander:** Haupttyp und Nachbartyp unter „Palette“, mit dem Satz zum Unterschied.
 - **Verlauf:** jedes Selfie mit Licht-Angabe und ob es den Typ bestätigt; Erinnerung an das Bestätigungs-Selfie
-  (morgen 11 Uhr), Abzeichen, Verlauf als Tabelle teilen (ohne Abo).
+  (morgen 11 Uhr), Abzeichen, Verlauf als Tabelle teilen (ohne Abo). Farbpass und Export tragen denselben Stand wie die App
+  („Noch nicht bestätigt“ oder „Bestätigt durch n Selfies“), damit ein unbestätigter Typ nirgends sicher wirkt.
 - **Nächster Schritt:** bestätigen → Tücher-Probe → Farben nutzen.
 - **Kurzer Fragebogen:** natürliche Haarfarbe, gefärbt ja/nein, Sonnenreaktion, Adern. Daraus die erste Richtung auf
   der Plan-Seite; die KI bekommt die Angaben als Hinweise. Im Profil berichtigbar, dazu die Augenfarbe; im Ergebnis „Haar oder Augen stimmen nicht?“ berichtigt die Angaben und wertet neu aus (auch dasselbe Foto); Typ selbst wählen oder zurück zum
