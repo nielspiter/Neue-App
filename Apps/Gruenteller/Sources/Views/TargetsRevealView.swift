@@ -8,6 +8,7 @@ struct TargetsRevealView: View {
     @Environment(TargetsStore.self) private var targetsStore
     @Environment(BadgeStore.self) private var badges
     @Environment(\.modelContext) private var context
+    @Environment(CoreServices.self) private var core
     let onContinue: () -> Void
 
     @State private var litCount = 0
