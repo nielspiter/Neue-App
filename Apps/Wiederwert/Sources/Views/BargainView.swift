@@ -128,7 +128,7 @@ struct BargainResultView: View {
                         VStack(alignment: .leading, spacing: 6) {
                             Text(analysis.item.title).font(theme.heading(.title3)).fixedSize(horizontal: false, vertical: true)
                             Text(analysis.condition.title).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                            Text(T("result.orientation.range", EstimateRange.text(low: estimate.low, high: estimate.high, format: { Money.format($0, currency: estimate.currency) })))
+                            Text(T("bargain.value", EstimateRange.text(low: estimate.low, high: estimate.high, format: { Money.format($0, currency: estimate.currency) })))
                                 .font(theme.font(.subheadline, weight: .semibold))
                         }
                     }
