@@ -320,7 +320,7 @@ struct GradeHoldCard: View {
     private var title: String {
         switch hold {
         case .openWork: return T("hold.open.title")
-        case .needsCheck(let n): return T("hold.check.title", n)
+        case .needsCheck(let n): return n == 1 ? T("hold.check.title.one") : T("hold.check.title", n)
         case .estimatedPoints: return T("hold.points.title")
         }
     }

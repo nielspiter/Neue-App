@@ -100,6 +100,7 @@ struct CorrectionResultView: View {
     }
 
     private var content: some View {
+        ScrollViewReader { reader in
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 header
@@ -116,12 +117,13 @@ struct CorrectionResultView: View {
                 }
 
                 if let question, !analysis.answer.isEmpty {
-                    AnswerCard(question: question, answer: analysis.answer)
+                    AnswerCard(question: question, answer: analysis.answer).id("answer")
                 }
 
-                if let review = analysis.shownTextReview { TextReviewCard(review: review) }
+                if let review = analysis.shownTextReview { TextReviewCard(review: review).id("text") }
 
                 SectionHeader(T("result.tasks"), trailing: T("result.tasks.count", analysis.correctCount, analysis.tasks.count))
+                    .id("tasks")
                 if audience == .adult {
                     Text(T("result.tasks.edit")).font(theme.font(.footnote)).foregroundStyle(.secondary)
                 }
@@ -148,7 +150,7 @@ struct CorrectionResultView: View {
                 }
 
                 if !isDemo {
-                    AskCard(asksLeft: asksLeft, suggestions: askSuggestions, onAsk: onAsk)
+                    AskCard(asksLeft: asksLeft, suggestions: askSuggestions, onAsk: onAsk).id("ask")
                 }
 
                 if !analysis.note.isEmpty {
@@ -167,6 +169,12 @@ struct CorrectionResultView: View {
             .padding(.bottom, 24)
         }
         .safeAreaInset(edge: .bottom) { saveBar }
+        .onAppear {
+            // Nur für automatische Bildschirmfotos: zum gezeigten Teil rollen.
+            guard let focus = ScreenshotSupport.focus else { return }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { reader.scrollTo(focus, anchor: .top) }
+        }
+        }
     }
 
     private var header: some View {
