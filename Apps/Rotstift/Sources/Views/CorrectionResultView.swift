@@ -294,7 +294,10 @@ struct CorrectionResultView: View {
                     }
                 }
                 .accessibilityHidden(true)
-                if !analysis.summaryChild.isEmpty {
+                // Der KI-Satz wurde vor der Entscheidung geschrieben; nach einer entschiedenen Lesung wäre er veraltet.
+                if analysis.tasks.contains(where: { $0.confirmed && !$0.readingNote.isEmpty }) {
+                    Text(T("child.summary.decided")).font(theme.font(.title3)).fixedSize(horizontal: false, vertical: true)
+                } else if !analysis.summaryChild.isEmpty {
                     Text(analysis.summaryChild).font(theme.font(.title3)).fixedSize(horizontal: false, vertical: true)
                 }
                 if analysis.openCount > 0 {
