@@ -6,6 +6,8 @@ und die Gegenprüfung Runde 5 und 6. Regeln für diesen Text:
 - keine Erlös-Versprechen
 - keine Bestwerte
 - keine Verbindung zu Vinted, Kleinanzeigen oder eBay behaupten
+- keine fremden Marken in den Stichwörtern (Richtlinie 2.3.7)
+- Übergabe so beschreiben, wie sie technisch läuft (kopieren und Teilen-Menü), bis der Gerätetest belegt ist
 - Datenschutz nur mit dem A17-Satz
 
 Den Store-Namen legt der Inhaber in App Store Connect fest. Längen sind nachgezählt (Untertitel höchstens 30, Werbetext höchstens 170,
@@ -15,17 +17,17 @@ Stichwörter höchstens 100 Zeichen).
 
 **Untertitel (29):** Vom Foto zum fertigen Inserat
 
-**Werbetext (143):** Foto machen, Angaben abhaken, eigenen Preis festlegen und das Inserat an Vinted, Kleinanzeigen oder eBay übergeben. Mit Stapel für viele Teile.
+**Werbetext (136):** Foto machen, Angaben abhaken, eigenen Preis festlegen, Inserat kopieren und auf deiner Plattform einstellen. Mit Stapel für viele Teile.
 
 **Beschreibung:**
 
-Wiederwert macht aus einem Foto ein geprüftes Inserat für deine gebrauchte Kleidung, Schuhe und Taschen.
+Wiederwert macht aus einem Foto ein geprüftes Inserat für deine gebrauchte Kleidung, Schuhe und Taschen. Andere gebrauchte Dinge wie Spielzeug, Bücher oder Haushaltsgeräte gehen auch.
 
 SO GEHT'S
 • Foto machen. Wiederwert erkennt Art, Marke, Größe und Zustand, soweit sie im Bild zu sehen sind, und zeigt dir, wo es sie gesehen hat.
 • Angaben abhaken. Ins Inserat kommt nur, was du bestätigt hast. Steht etwas nicht fest, bleibt es weg.
 • Preis festlegen. Du bekommst eine grobe Orientierung und mit einem Tipp die verkauften Artikel bei eBay zum Vergleich. Den Preis legst du selbst fest. Einzelne Teile verkaufen sich oft deutlich darüber oder darunter, darum sagt die App das auch so.
-• Übergeben. Titel, Text und Foto gehen mit einem Knopf an Vinted, Kleinanzeigen oder eBay. Vorher siehst du, was dir nach Gebühren bleibt.
+• Übergeben. Wiederwert kopiert Titel und Text und öffnet das Teilen-Menü mit dem Foto, damit du es in der App deiner Plattform einstellst (Vinted, Kleinanzeigen oder eBay). Vorher siehst du, was dir nach Gebühren bleibt.
 
 FÜR VIELE TEILE
 • Stapel: mehrere Teile nacheinander fotografieren und später in Ruhe einstellen.
@@ -41,23 +43,23 @@ GUT ZU WISSEN
 • Wiederwert ist unabhängig und nicht mit Vinted, Kleinanzeigen oder eBay verbunden.
 • 3 Teile gratis erfassen. Danach Abo mit 7 Tagen gratis, jederzeit kündbar. Erfasste Teile, Inserate und Fahrplan bleiben auch ohne Abo erhalten.
 
-**Stichwörter (99):** vinted,kleinanzeigen,ebay,inserat,second hand,kleidung verkaufen,flohmarkt,kleiderschrank,ausmisten
+**Stichwörter (98):** inserat,second hand,kleidung verkaufen,flohmarkt,kleiderschrank,ausmisten,gebraucht,schuhe,taschen
 
 ## English
 
 **Subtitle (27):** From photo to ready listing
 
-**Promotional text (132):** Take a photo, tick the facts, set your own price and hand the listing to Vinted, Kleinanzeigen or eBay. With a stack for many items.
+**Promotional text (125):** Take a photo, tick the facts, set your own price, copy the listing and post it on your platform. With a stack for many items.
 
 **Description:**
 
-Wiederwert turns a photo into a checked listing for your used clothes, shoes and bags.
+Wiederwert turns a photo into a checked listing for your used clothes, shoes and bags. Other used things such as toys, books or household items work too.
 
 HOW IT WORKS
 • Take a photo. Wiederwert reads item type, brand, size and condition as far as they are visible, and shows where it saw them.
 • Tick the facts. Only what you confirmed goes into the listing. Anything unclear is left out.
 • Set your price. You get a rough guide and, with one tap, sold items on eBay to compare. You set the price yourself. Single items often sell well above or below the guide, and the app says so.
-• Hand it over. Title, text and photo go to Vinted, Kleinanzeigen or eBay with one button. Before that, you see what you keep after fees.
+• Hand it over. Wiederwert copies title and text and opens the share sheet with the photo, so you can post it in your platform's app (Vinted, Kleinanzeigen or eBay). Before that, you see what you keep after fees.
 
 FOR MANY ITEMS
 • Stack: photograph several items in a row and list them later.
@@ -73,4 +75,4 @@ GOOD TO KNOW
 • Wiederwert is independent and not affiliated with Vinted, Kleinanzeigen or eBay.
 • Add 3 items for free. Then a subscription with a 7-day free trial, cancel any time. Added items, listings and plans stay available without a subscription.
 
-**Keywords (89):** vinted,kleinanzeigen,ebay,listing,second hand,sell clothes,resale,closet,declutter,thrift
+**Keywords (88):** listing,second hand,sell clothes,resale,closet,declutter,thrift,preloved,used,shoes,bags
