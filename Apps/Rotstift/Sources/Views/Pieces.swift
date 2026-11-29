@@ -467,6 +467,10 @@ struct TextReviewCard: View {
                         Label(T("text.mostly", top.0.title, top.1), systemImage: "target")
                             .font(theme.font(.footnote, weight: .semibold)).foregroundStyle(theme.accentSecondary)
                     }
+                    // Ehrlich: Bei Handschrift kann die KI beim Lesen einzelne Fehler „glätten“ und übersehen.
+                    Label(T("text.limit"), systemImage: "info.circle")
+                        .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
             if !review.correctedText.isEmpty {

@@ -10,8 +10,8 @@
 
 /* Fragebogen */
 "q.welcome.title" = "Ein zweites Paar Augen";
-"q.welcome.sub" = "Foto von Hausaufgabe, Test oder einem Satz in jeder Sprache: Rotstift findet jeden Fehler, du entscheidest.";
-"q.welcome.b1" = "Mathe, Deutsch, Englisch und mehr: jeder Fehler markiert, verbessert und erklärt";
+"q.welcome.sub" = "Foto von Hausaufgabe, Test oder einem Satz in jeder Sprache: Rotstift prüft, erklärt und übt mit dir, du entscheidest.";
+"q.welcome.b1" = "Mathe, Deutsch, Englisch und mehr: Fehler markiert, verbessert und erklärt";
 "q.welcome.b2" = "Fehler kindgerecht erklärt, dazu passende Übungen";
 "q.welcome.b3" = "3 Korrekturen gratis, kein Konto. Bevor ein Foto gesendet wird, fragt Rotstift dich und sagt, wohin es geht.";
 "q.role.title" = "Wer korrigiert?";
@@ -294,11 +294,12 @@
 "scan.key.hint" = "Hast du die Lösungen aus dem Buch oder von der Lehrkraft? Fotografiere sie mit, dann richtet sich Rotstift danach.";
 "text.title" = "Text und Sprache";
 "text.count" = "%d Fehler";
+"text.limit" = "Bei Handschrift kann die KI einzelne Fehler übersehen, weil sie beim Lesen glättet. Lies den Text am besten noch einmal selbst.";
 "text.marked" = "Fehler im Text";
 "text.mostly" = "Am häufigsten: %@ (%d×)";
 "text.corrected" = "Richtig geschrieben";
 "text.improved" = "So klingt es noch besser";
-"text.errors" = "Jeder Fehler erklärt";
+"text.errors" = "Gefundene Fehler erklärt";
 "text.copy" = "Kopieren";
 "text.kind.spelling" = "Rechtschreibung";
 "text.kind.grammar" = "Grammatik";
