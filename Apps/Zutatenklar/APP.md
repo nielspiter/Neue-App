@@ -62,6 +62,8 @@ Gespeichert wird nur auf dem iPhone. Zur Auswertung werden Foto und die hier gen
 **Nie übertragen:** das Prüfprofil (Religion bzw. Ernährungsweise, Strenge, eigene Wahl bei strittigen Punkten), die Einstufung (sie verriete das Profil), Regal, Herstellerfragen, eigene
 Korrekturen. Das Urteil entsteht auf dem Gerät aus Tabelle und Profil. Der Vermittler speichert nichts und schreibt
 keine Fotos in Fehlerprotokolle; der KI-Dienst nutzt die Daten nicht zum Training und kann Anfragen kurz vorhalten.
+
+**Beleg (A17):** `Tests/DataSheetTests.swift` fängt jede Anfrage im Test ab und vergleicht sie Feld für Feld mit dieser Tabelle (Foto-Prüfung ohne Zusammenhang; Nachfragen ohne Foto, ohne Profil, ohne Einstufung).
 Am gebauten Stand noch zu prüfen (Messlatte 3.0 Punkt 4): kein Aufruf vor der Zustimmung, keiner nach Ablehnung,
 keine Ortsangaben im übertragenen Foto. Bis dahin gilt A17 als „teilweise“.
 
