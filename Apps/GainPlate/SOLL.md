@@ -276,3 +276,9 @@ Essstörung in der Vorgeschichte nie weniger). Der Nutzer übernimmt oder lehnt 
 | Plan klingt wie Zusage, Bezahlseite nennt Freies | Plan: „wärst du etwa im … bei … kg. Das ist eine Rechnung, keine Zusage“. Bezahlseite nennt nur, was das Abo freischaltet (unbegrenzt schätzen per Foto und Text, Spanne/Fett-Frage/Korrektur, Tipp je Mahlzeit) und sagt dazu, was immer gratis bleibt. |
 | „6 Tage“ bricht um, Plus ohne Erklärung | Pillen umbrechen nicht mehr; Plus auf Heute heißt jetzt „Ohne Foto“; das Plus auf Fortschritt ist weg (doppelte Funktion zu „Gewicht eintragen“). |
 
+**KI-Test danach (Entwicklungs-Satz, 29.11. 01:18 UTC, Stand 567e752):** 18 von 20 richtig, 0 Sperrfehler, 4 von 4 Fehlfotos abgelehnt
+(leerer Teller und Speisekarte jetzt richtig „kein Essen“, ohne Tipp). Die zwei Abweichungen waren falsche Testfotos (Stahl-„Sandwich-Platte“,
+leere Museums-Suppenschüssel) und sind in `qa/testfotos/faelle.json` getauscht. Wiederholung: 5 von 5 gleich erkannt, Gesamt-kcal
+550 → 570 (4 %); das Werkzeug meldet 45 %, weil es auch kleine Einzelwerte (Fett 2–4 g je Posten) mitzählt. Mit dem Test-Strang
+geklärt werden muss, ob A9 die Gesamtwerte oder jeden Einzelwert meint.
+
