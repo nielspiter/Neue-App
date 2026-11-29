@@ -1,5 +1,5 @@
 {
- "stand": "2026-11-29 08:11 UTC",
+ "stand": "2026-11-29 08:29 UTC",
  "apps": {
   "Bauchgefuehl": {
    "gemessen": 7,
@@ -853,37 +853,37 @@
    "werte": {
     "freigabe_sperrfehler": 1,
     "freigabe_quote": 0.964,
-    "erkennungsrate": 0.737,
+    "erkennungsrate": 0.714,
     "wiederholbarkeit": {
      "same": 3,
      "of": 3,
-     "max_spread": 0.15,
+     "max_spread": 0.635,
      "preis_streuung": 0.0,
      "preis_werte": {
-      "price.high": [
-       18.0,
-       18.0,
-       18.0
+      "price.low": [
+       11.0,
+       11.0,
+       11.0
       ],
       "price.typical": [
        14.0,
        14.0,
        14.0
       ],
-      "price.low": [
-       11.0,
-       11.0,
-       11.0
+      "price.high": [
+       18.0,
+       18.0,
+       18.0
       ]
      },
      "problems": [
-      "Wiederholung: Zahlen streuen bis 15%"
+      "Wiederholung: Zahlen streuen bis 63%"
      ]
     },
     "fehlfoto_ablehnung": 0.5,
-    "dauer_mittel_s": 4.4,
-    "dauer_max_s": 5.5,
-    "kosten_cent_mittel": 0.55,
+    "dauer_mittel_s": 4.0,
+    "dauer_max_s": 4.7,
+    "kosten_cent_mittel": 0.53,
     "startzeit_s": 48.85,
     "tipps_bis_hauptbereich": null,
     "zeit_bis_hauptbereich_s": null,

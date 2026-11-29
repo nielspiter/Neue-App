@@ -2,8 +2,8 @@
  "app": "Wiederwert",
  "recipe": "resale",
  "satz": "freigabe",
- "stand": "2026-11-29 08:11 UTC",
- "code_stand": "09f3cfa",
+ "stand": "2026-11-29 08:29 UTC",
+ "code_stand": "5960656",
  "faelle": 28,
  "faelle_ok": 27,
  "uebersprungen": 0,
@@ -36,12 +36,12 @@
   1,
   1
  ],
- "dauer_mittel_s": 4.0,
- "dauer_max_s": 4.9,
- "tokens_ein_mittel": 4472,
- "tokens_aus_mittel": 531,
- "kosten_cent_mittel": 0.55,
+ "dauer_mittel_s": 3.7,
+ "dauer_max_s": 4.7,
+ "tokens_ein_mittel": 4331,
+ "tokens_aus_mittel": 517,
+ "kosten_cent_mittel": 0.53,
  "wiederholbarkeit": null,
  "wiederholungen_je_fall": {},
- "pruef_stand": "54b7000c4726f8c9"
+ "pruef_stand": "1af2d55353c3619c"
 }

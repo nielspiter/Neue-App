@@ -6,50 +6,50 @@
   "license": "CC BY-SA 4.0"
  },
  "antwort": {
-  "is_fashion_item": true,
+  "is_fashion_item": false,
   "item": {
-   "title": "Hamilton Beach Toasterofen",
+   "title": "Toasterofen",
    "brand": "Hamilton Beach",
    "category": "Küchengerät",
    "size": "",
-   "color": "weiß",
-   "material": "Metall/Kunststoff",
+   "color": "Weiß",
+   "material": "",
    "audience": "unknown"
   },
   "brand_confidence": "medium",
   "item_group": "other",
   "price_class": "mid",
   "brand_clues": [
-   "Logo und Schriftzug auf der Front",
-   "typischer Markenname am Bedienfeld"
+   "Logo/Schriftzug Hamilton Beach auf der Front",
+   "Bedienknöpfe und Typ des Geräts"
   ],
-  "material_basis": "visual",
+  "material_basis": "unknown",
   "tags_attached": false,
   "close_up": false,
   "luxury_suspected": false,
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Der Hamilton Beach Toasterofen ist gebraucht und deutlich verschmutzt/angeschlagen; solche kleinen Küchengeräte erzielen privat meist nur einen niedrigen Preis.",
+  "price_reason": "Der Hamilton Beach Toasterofen ist gebraucht und deutlich verschmutzt bzw. verrostet; das drückt den Preis stark.",
   "evidence": {
-   "kind": "kompletter Toasterofen",
-   "brand": "Schriftzug vorne rechts",
+   "kind": "Frontansicht eines Toasterofens",
+   "brand": "Schriftzug auf der Front unten rechts",
    "size": "",
-   "material": "sichtbare Gehäuseoberfläche"
+   "material": ""
   },
   "condition": {
    "grade": "fair",
    "flaws": [
-    "starke Verschmutzung",
-    "Rost/Verfärbungen an der Türkante",
-    "deutliche Gebrauchsspuren am Gehäuse"
+    "deutliche Rostspuren an der Tür/Unterkante",
+    "starke Verschmutzung im Innenraum",
+    "Gebrauchsspuren am Gehäuse"
    ],
-   "summary": "Funktion wurde auf dem Foto nicht getestet; sichtbar stark gebraucht und verschmutzt."
+   "summary": "Gebraucht mit sichtbarem Rost und Verschmutzung; die Funktion wurde auf dem Foto nicht getestet."
   },
   "price": {
-   "low": 8,
-   "typical": 15,
-   "high": 25,
+   "low": 5,
+   "typical": 10,
+   "high": 20,
    "currency": "EUR"
   },
   "markets": [
@@ -59,44 +59,44 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Für Küchengeräte eher ungeeignet."
+    "note": "Für Haushaltsgeräte kaum passend."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 8,
-    "typical": 15,
-    "high": 25,
+    "low": 5,
+    "typical": 10,
+    "high": 20,
     "sell_days": 14,
-    "note": "Lokale Abholung passt bei sperrigen Haushaltsgeräten am besten."
+    "note": "Lokale Abholung ist hier am sinnvollsten."
    },
    {
     "marketplace": "ebay",
-    "low": 10,
-    "typical": 18,
-    "high": 28,
+    "low": 8,
+    "typical": 15,
+    "high": 25,
     "sell_days": 21,
-    "note": "Bundesweite Suche hilft, aber Versand ist bei so einem Gerät unpraktisch."
+    "note": "Nur interessant, wenn Versand und Funktion klar angegeben werden."
    }
   ],
   "best_market": "kleinanzeigen",
   "listing": {
-   "title": "Hamilton Beach Toasterofen weiß",
-   "description": "Kleiner Toasterofen von Hamilton Beach in Weiß. Gebraucht mit sichtbaren Verschmutzungen und Rost-/Verfärbungsspuren an der Türkante. Funktion wurde auf dem Foto nicht getestet. Privatverkauf.",
+   "title": "Hamilton Beach Toasterofen",
+   "description": "Gebrauchter Toasterofen mit sichtbaren Rostspuren und Verschmutzungen. Der Innenraum und die Tür zeigen deutliche Gebrauchsspuren. Funktion wurde auf dem Foto nicht getestet. Privatverkauf.",
    "hashtags": [
     "Toasterofen",
     "HamiltonBeach",
     "Küchengerät",
     "Backofen",
-    "Haushalt"
+    "gebraucht"
    ]
   },
   "tips": [
-   "Vor dem Verkauf gründlich reinigen und die Roststellen ehrlich zeigen.",
-   "Ein Foto vom Typenschild und von innen erhöht das Vertrauen.",
-   "Am besten als Abholung anbieten, das erleichtert den Verkauf."
+   "Vor dem Verkauf gründlich reinigen und Roststellen ehrlich fotografieren.",
+   "Ein Foto vom Typenschild und von der Innenansicht erhöht das Vertrauen.",
+   "Am besten als Abholung anbieten, da das Gerät sperrig ist."
   ],
   "search_query": "Hamilton Beach Toasterofen",
-  "note": "Funktion und genaue Modellbezeichnung sind auf dem Foto nicht sicher erkennbar.",
-  "price_source": "model"
+  "note": "Die Funktion ist auf dem Foto nicht prüfbar, daher konservativ bewertet.",
+  "price_source": "unclear"
  }
 }
