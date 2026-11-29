@@ -33,7 +33,14 @@ struct TextEntrySection: View {
                     failed = false
                 }
             if !core.hasAIConsent {
-                Text(T("kern.consent.send.detail")).font(.footnote).foregroundStyle(.secondary)
+                // Ein Satz vor dem Knopf, der Rest auf Wunsch (Urteil Runde 1, Punkt 8); nichts geht ohne Tipp hinaus.
+                Text(T("text.consent.short")).font(.footnote).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                DisclosureGroup(T("text.consent.more")) {
+                    Text(T("kern.consent.send.detail")).font(.footnote).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .font(.footnote)
             }
             Button {
                 Task { await estimate() }

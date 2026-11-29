@@ -20,6 +20,19 @@ struct FoodLookupSection: View {
 
     var body: some View {
         Section {
+            // Strichcode als erste und größte Aktion im Blatt (Urteil Runde 1, Punkt 8).
+            if BarcodeScanner.isAvailable {
+                Button {
+                    showScanner = true
+                } label: {
+                    Label(T("food.scan"), systemImage: "barcode.viewfinder")
+                        .font(.body.weight(.semibold))
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(theme.accent)
+                .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+            }
             HStack {
                 Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
                 TextField(T("food.placeholder"), text: $query)
@@ -27,13 +40,6 @@ struct FoodLookupSection: View {
                     .autocorrectionDisabled()
                     .onSubmit { Task { await search() } }
                 if state == .loading { ProgressView() }
-            }
-            if BarcodeScanner.isAvailable {
-                Button {
-                    showScanner = true
-                } label: {
-                    Label(T("food.scan"), systemImage: "barcode.viewfinder")
-                }
             }
             switch state {
             case .empty: hint(T("food.empty"))
