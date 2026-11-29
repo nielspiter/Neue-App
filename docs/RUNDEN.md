@@ -106,3 +106,23 @@ Neueste Runde oben. Ablauf: `docs/SCHLEIFE.md`.
 - **Beispielfotos:** fünf freie Fotos für Wiederwert (cznay1), Test-Strang holt sie für die übrigen Apps.
 - **Offen beim Inhaber:** Wahl des KI-Modells (Empfehlung Terra), Test der Übergabe an Vinted am iPhone.
 
+## Runde 7 (29.11.2026, 00:50 UTC): Astra beurteilt Wiederwert
+
+- **Auftrag des Inhabers:** fertige App testen und Astra nach seinen Vorgaben und im Vergleich zu den Wettbewerbern
+  urteilen lassen. Lauf 9 mit zehn Bildschirmfotos, Stand hebc7k 7750498, 0,44 $
+  (`docs/qualitaet/gegenlesen/app-wiederwert-1.md`).
+- **Urteil:** Nutzer der Vorlage-Apps würden vorerst bleiben. Funktionen nein, Bedienung fast, Aussehen fast. Noten
+  (1 bis 6): Ergebnis gegenüber KI-Chat 5, Tempo und Drumherum 3, beste Vorlage 3, Spitzenklasse im engen Gebiet 4,
+  Aussehen 3, Hauptvorteil führt 3. Nicht freigeben, bis der neue Stand den Vergleich mit dem Chat besteht.
+- **Übernommen (an den Wiederwert-Strang, Reihenfolge von Astra):** 1 nur belegte oder bestätigte Angaben ins Inserat,
+  3 Preisregel messen (gleiches Foto dreimal, Spanne trifft 8 von 10), 4 Übergabe bis zum ausgefüllten Entwurf am
+  iPhone messen, 5 Ergebnis als Entscheidung ordnen (Foto, einzeln/Paket/spenden, Spanne mit Grund, Plattform,
+  Übergabe), 6 Weg zur ersten Aufnahme (beschrifteter Mittelknopf „Erfassen“, „Angaben prüfen“ gegen „Angebot
+  prüfen“), 7 „Dir bleibt“ in Euro, 8 Bezahlseite (beide Tarife sichtbar), 9 Verlauf als Werkzeug statt Abzeichen.
+- **Zurückgestellt, mit Grund:** 2 echte Vergleichsverkäufe am Preis brauchen eine erlaubte Datenquelle (eBay-Zugang
+  ist eine Entscheidung des Inhabers); bis dahin klare Kennzeichnung „KI-Schätzung ohne bestätigte Vergleichsverkäufe“
+  und Link zu verkauften Artikeln. 10 mehrere Teile auf einem Foto erst nach den Messungen.
+- **Eigene Einschätzung:** Astra hat im Kern recht: Der nächste Schritt ist kein weiterer Bildschirm, sondern ein
+  bestandener Vergleich mit dem Chat und ein vollständiges Inserat am echten iPhone. Astra sah den Stand vor Runde 3
+  des Strangs (Demo-Foto, Fragebogen-Foto, Beleg-Link, Korrektur-Karte sind inzwischen gebaut).
+
