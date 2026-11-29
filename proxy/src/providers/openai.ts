@@ -76,5 +76,5 @@ export function openAIError(status: number | undefined, rawCode: unknown): Provi
   const code = typeof rawCode === "string" && /^[a-z0-9_]{1,40}$/.test(rawCode) ? rawCode : "";
   const empty = code === "insufficient_quota" || code === "credit_balance_exhausted" || code === "billing_hard_limit_reached";
   const retryable = !empty && (status === 429 || (status ?? 500) >= 500);
-  return new ProviderError(`openai_${status ?? "error"}${code ? "_" + code : ""}`, retryable);
+  return new ProviderError(`openai_${status ?? "error"}${code ? "_" + code : ""}`, retryable, empty);
 }

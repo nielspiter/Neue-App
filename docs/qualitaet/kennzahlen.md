@@ -1,6 +1,6 @@
 # Kennzahlen aller Apps
 
-Stand: 2026-11-29 08:46 UTC. Details je App in `<App>/kennzahlen.md`.
+Stand: 2026-11-29 20:44 UTC. Details je App in `<App>/kennzahlen.md`.
 
 | App | gemessen | unter Schwelle |
 | --- | --- | --- |
@@ -16,10 +16,10 @@ Stand: 2026-11-29 08:46 UTC. Details je App in `<App>/kennzahlen.md`.
 | [Haarbild](Haarbild/kennzahlen.md) | 8 von 18 | Wiederholbarkeit (gleiches Foto 5×) |
 | [Habgut](Habgut/kennzahlen.md) | 2 von 18 | – |
 | [Haltungscheck](Haltungscheck/kennzahlen.md) | 2 von 18 | – |
-| [Handfest](Handfest/kennzahlen.md) | 10 von 18 | Sperrfehler im verdeckten Freigabesatz, Richtige Fälle im Freigabesatz, Wiederholbarkeit (gleiches Foto 5×), Ablehnung von Fehlfotos, Bild-Ähnlichkeit zur ähnlichsten Schwester-App |
+| [Handfest](Handfest/kennzahlen.md) | 10 von 18 | Sperrfehler im verdeckten Freigabesatz, Richtige Fälle im Freigabesatz, Wiederholbarkeit (gleiches Foto 5×), Ablehnung von Fehlfotos |
 | [Kartenwert](Kartenwert/kennzahlen.md) | 9 von 18 | Richtige Fälle im Freigabesatz, Erkennungsrate Testfotos, Wiederholbarkeit (gleiches Foto 5×), Ablehnung von Fehlfotos |
 | [Ketoblick](Ketoblick/kennzahlen.md) | 2 von 18 | – |
-| [Laechelcheck](Laechelcheck/kennzahlen.md) | 8 von 18 | Bild-Ähnlichkeit zur ähnlichsten Schwester-App |
+| [Laechelcheck](Laechelcheck/kennzahlen.md) | 8 von 18 | – |
 | [Leichtraum](Leichtraum/kennzahlen.md) | 2 von 18 | – |
 | [Menuewahl](Menuewahl/kennzahlen.md) | 9 von 18 | Sperrfehler im verdeckten Freigabesatz, Richtige Fälle im Freigabesatz, Erkennungsrate Testfotos |
 | [Pfotencheck](Pfotencheck/kennzahlen.md) | 10 von 18 | Sperrfehler im verdeckten Freigabesatz, Richtige Fälle im Freigabesatz, Erkennungsrate Testfotos, Wiederholbarkeit (gleiches Foto 5×) |

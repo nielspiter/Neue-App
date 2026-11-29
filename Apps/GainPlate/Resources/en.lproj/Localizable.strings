@@ -168,6 +168,9 @@
 "weight.add" = "Log weight";
 "weight.date" = "Date";
 "weight.hint" = "Weigh yourself in the morning after getting up, once a week is enough.";
+"weight.health" = "Use Apple Health";
+"weight.health.taken" = "Taken from Apple Health, measured on %@. Kept only in GainPlate on this iPhone.";
+"weight.health.none" = "No weight found in Apple Health, or access is not allowed. You can allow it in the Health app under Sharing, Apps, GainPlate.";
 
 /* Profile */
 "profile.goals" = "Your goals";
@@ -412,8 +415,8 @@
 "diary.missingSpan" = "Still %1$@ to %2$@ kcal to your goal.";
 "diary.eaten" = "Eaten: about %1$@ to %2$@ kcal (counted %3$@).";
 "week.dayTotal" = "%1$@ kcal · %2$@ g protein";
-"week.factor.smaller" = "Slightly smaller portions so the day fits your goal";
-"week.factor.bigger" = "Slightly bigger portions so the day fits your goal";
+"week.factor.smaller" = "Slightly smaller portions so the day lands close to your %@ kcal goal";
+"week.factor.bigger" = "Slightly bigger portions so the day lands close to your %@ kcal goal";
 "week.dishValues" = "%1$@ kcal · %2$@ g protein";
 "week.ingredients.hint" = "Shows the ingredients with amounts";
 "week.swap" = "Other dish";

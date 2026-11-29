@@ -23,8 +23,11 @@ export interface VisionProvider {
 
 export class ProviderError extends Error {
   readonly retryable: boolean;
-  constructor(message: string, retryable: boolean) {
+  /** Dienst steht still (z. B. Guthaben leer): Die App zeigt dann die Pause-Meldung, der Versuch zählt nicht. */
+  readonly paused: boolean;
+  constructor(message: string, retryable: boolean, paused = false) {
     super(message);
     this.retryable = retryable;
+    this.paused = paused;
   }
 }

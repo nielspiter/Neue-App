@@ -23,6 +23,10 @@ struct TodayView: View {
     private var kcalTarget: Double { planStore.plan?.kcalTarget ?? 2500 }
     private var proteinTarget: Double { planStore.plan?.proteinTarget ?? 120 }
     private var streak: Int { Streaks.compute(dates: meals.map(\.date)).current }
+    /// Für das Startbildschirm-Widget: immer der heutige Tag, egal welcher Tag gerade gezeigt wird.
+    private var widgetValues: GainWidgetValues {
+        GainWidgetValues(todayMeals: meals.on(.now), kcalTarget: kcalTarget, proteinTarget: proteinTarget)
+    }
 
     var body: some View {
         NavigationStack {
@@ -48,6 +52,7 @@ struct TodayView: View {
                 .padding(.bottom, 24)
             }
             .navigationDestination(isPresented: $showWeekPlan) { WeekPlanView() }
+            .onChange(of: widgetValues, initial: true) { _, values in values.write(to: GainWidget.store) }
             .onAppear {
                 // Nur für Bildschirmfotos (`-showWeekPlan YES`, `-scrollTo meals`).
                 // Kurz warten, bis die Navigation steht; sofortiges Öffnen ließ den Wochenplan auf Bildschirmfotos leer.
