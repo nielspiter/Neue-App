@@ -2,7 +2,6 @@
 1-begruessung -shotStage 0
 1-fragebogen-rolle -shotStage 0 -shotQuestion 1
 3-heute -shotStage 2 -seedDemo YES
-2-schwaerzen -shotStage 2 -shotRedact YES -qaPhoto qa-schwaerzen.jpg
 3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
 4b-aufgaben -shotStage 2 -seedDemo YES -shotScan YES -shotFocus tasks
@@ -18,3 +17,6 @@
 8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 dark
 9-heute-dunkel -shotStage 2 -seedDemo YES -startTab home
+light
+# Zuletzt: Dieser Ablauf startet die Kamera, die Kamera-Abfrage des Systems bliebe sonst über allen folgenden Fotos stehen.
+2-schwaerzen -shotStage 2 -shotRedact YES -qaPhoto qa-schwaerzen.jpg
