@@ -15,6 +15,13 @@ Echte Fotos für Beispiel-Einträge kommen nicht mehr aus euren Umgebungen (Wiki
   demo-aufsatz, demo-rechnen, demo-englisch). In Arbeit: GainPlate Hähnchen/Skyr, Entdeckerfuchs, Fangbuch, Rasenrat, Fundwert,
   Bauchgefühl, Grünteller, Haarbild (nur ohne Gesicht).
 
+## 29.11.2026, 01:25 Wien — BAU-REIHENFOLGE und weniger Mac-Last (scripts/changed_apps.sh, bitte übernehmen)
+1. Wiederwert, Rotstift und GainPlate stehen in jedem Lauf vorn.
+2. Ein App-Zweig, der einen neueren Kern einmischt, baut nur noch **seine eigenen Apps**. Alle Apps bauen nur der Kern-Zweig
+   (vw10q6) und der Sammelzweig.
+3. Einmisch-Commits und reine Unterlagen immer mit **[skip ci]**. **Nie pushen, solange ein eigener Lauf wartet** (jeder Push
+   stellt den Lauf hinten an).
+
 ## 28.11.2026, 23:30 Wien — FAMILIEN UND CHAMPIONS (docs/PORTFOLIO.md „Familien und Champions“, Zustimmung des Inhabers)
 Acht Familien. Je Familie wird zuerst der **Champion** perfekt, daraus entsteht ein Familien-Baustein im Kern, erst dann werden die
 Geschwister umgebaut. Champions: Wiederwert (Kartenwert, Fundwert, Habgut) · Rotstift (Briefklar) · GainPlate (Grünteller, Ketoblick,
