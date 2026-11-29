@@ -98,7 +98,7 @@ struct PlaceDetailView: View {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(spacing: 10) {
                     StatTile(value: "\(visits.count)", label: T("place.stat.visits"), systemImage: "calendar")
-                    StatTile(value: MenuInsights.averageFit(visits).map { "\($0)" } ?? "–", label: T("place.stat.fit"), systemImage: "target")
+                    StatTile(value: MenuInsights.averageFit(visits).map(MenuInsights.fitWord) ?? "–", label: T("place.stat.fit"), systemImage: "target")
                 }
                 if let favourite = place.favourite {
                     Card {
@@ -161,6 +161,7 @@ struct VisitDetailView: View {
                             onWaiter: { showWaiter(dish) }
                         )
                     }
+                    if !visit.chosenDish.isEmpty { tasteCard }
                     MedicalDisclaimer(text: T("result.estimate"))
                 }
                 Button(T("visit.delete"), role: .destructive) { confirmDelete = true }
@@ -187,6 +188,39 @@ struct VisitDetailView: View {
                 }
             }
         }
+    }
+
+    /// „Hat es geschmeckt?“: ein Tipper, fließt in die nächste Empfehlung.
+    private var tasteCard: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(T("taste.question", visit.chosenDish)).font(theme.font(.headline, weight: .semibold))
+                HStack(spacing: 10) {
+                    tasteButton("liked", title: T("taste.liked"), symbol: "hand.thumbsup.fill")
+                    tasteButton("disliked", title: T("taste.disliked"), symbol: "hand.thumbsdown.fill")
+                }
+                Text(T("taste.footer")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private func tasteButton(_ value: String, title: String, symbol: String) -> some View {
+        let selected = visit.tasteRaw == value
+        return Button {
+            Haptics.tick()
+            visit.tasteRaw = selected ? "" : value
+            try? context.save()
+        } label: {
+            Label(title, systemImage: symbol)
+                .font(theme.font(.subheadline, weight: .semibold))
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .foregroundStyle(selected ? theme.onAccent : .primary)
+                .background(selected ? AnyShapeStyle(theme.accent) : AnyShapeStyle(theme.accent.opacity(0.1)),
+                            in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
     private func choose(_ dish: TopDish) {
