@@ -58,7 +58,7 @@ final class DataSheetTests: XCTestCase {
 
     /// Wie der Kern-Ablauf den Zusammenhang baut: Fragebogen-Angaben plus optionaler Text und Ergänzung.
     private func scanContext(_ answers: OnboardingAnswers, offer: Bool = false) -> [String: String] {
-        var context = Recipe.scanConfig(answers: answers, checkingOffer: offer).context()
+        var context = AppRecipe.scanConfig(answers: answers, checkingOffer: offer).context()
         context["description"] = "Wollpullover, kaum getragen \(UUID().uuidString)"
         context["user_correction"] = "Größe: M"
         return context
@@ -106,9 +106,9 @@ final class DataSheetTests: XCTestCase {
     func testScanContextCarriesOnlyMarketsGoalAndMode() {
         let answers = OnboardingAnswers(values: ["markets": "none", "goal": "patient", "age": "30", "savings": "200"])
         for offer in [false, true] {
-            let keys = Set(Recipe.scanConfig(answers: answers, checkingOffer: offer).context().keys)
+            let keys = Set(AppRecipe.scanConfig(answers: answers, checkingOffer: offer).context().keys)
             XCTAssertTrue(keys.isSubset(of: ["mode", "preferred_markets", "goal"]), "\(keys)")
-            XCTAssertNil(Recipe.scanConfig(answers: answers).context()["preferred_markets"], "„keine“ wird nicht gesendet")
+            XCTAssertNil(AppRecipe.scanConfig(answers: answers).context()["preferred_markets"], "„keine“ wird nicht gesendet")
         }
     }
 
