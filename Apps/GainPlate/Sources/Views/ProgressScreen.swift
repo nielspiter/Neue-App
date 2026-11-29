@@ -37,6 +37,7 @@ struct ProgressScreen: View {
                     chartCard
                     weeklyCard
                     MeasuresCard().id("measures")
+                    ProgressPhotosCard().id("photos")
                     stats
                     if planStore.plan != nil {
                         SectionHeader(T("progress.roadmap"))

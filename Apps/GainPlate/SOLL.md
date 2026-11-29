@@ -345,7 +345,7 @@ Foto in Sekunden). Übernommen wird die Funktion und der Ablauf, nie Texte, Bild
 | 9 | Wochenplan mit Rezepten und Einkaufsliste | **gebaut 29.11.**: 7 Tage aus fester Gericht-Liste, Portionen aufs Tagesziel, kleiner Appetit → leichte Gerichte, Einkauf zusammengerechnet zum Abhaken und Teilen, heutiges Gericht mit einem Tipp eintragen; ohne KI, nichts verlässt das iPhone; Foto `3e-wochenplan`, Tests `testWeekPlan*` |
 | 10 | Rezepte „viel Energie, kleine Portion“ | teilweise (feste Auffüll-Liste) |
 | 11 | Wasser, Supplemente | bewusst weggelassen (lenkt vom Ziel ab; Shake steht in der Auffüll-Liste) |
-| 12 | Körpermaße und Fortschrittsfotos | teilweise: **Körpermaße gebaut 29.11.** (Oberarm, Brust, Taille, Oberschenkel, Veränderung seit erster Messung, neutral ohne rote Zahlen, nur auf dem iPhone); Fortschrittsfotos offen (Familie Körper-Verlauf, Baustein) |
+| 12 | Körpermaße und Fortschrittsfotos | gebaut: **Körpermaße gebaut 29.11.** (Oberarm, Brust, Taille, Oberschenkel, Veränderung seit erster Messung, neutral ohne rote Zahlen, nur auf dem iPhone); **Fortschrittsfotos gebaut 29.11.** (erstes neben neuestem Foto, Wochen und Waage dazwischen, nur im App-Ordner, nie gesendet) |
 | 13 | Widget, Apple Health | gebaut 29.11. (Widget „Noch x kcal“, Gewicht aus Health nur lesen; am iPhone noch ungeprüft) |
 | 14 | Erinnerungen (Essenszeit, Wiegen) | gebaut |
 | 15 | Export | gebaut (CSV) |
@@ -574,3 +574,9 @@ KI-Chat-Wegs am iPhone steht auf Niels' gebündelter Liste.
 **29.11. 22:35 Wien (nach Achtem Nachsehen, ohne Guthaben und ohne Inhaber):** A17 Datenblatt am gebauten Stand: Abfang-Test `DataSheetTests` (fünf Tests) prüft jede Anfrage Feld für Feld gegen APP.md, statt nur den Code zu lesen. Foto- und Text-Weg nutzen jetzt dieselbe Funktion `Recipe.analysisContext`. Abdeckung Zeile 13 auf „gebaut“.
 
 **29.11. 22:15 Wien:** Bau für den Abfang-Test angestoßen.
+
+**29.11. 22:50 Wien:** Fortschrittsfotos (Abdeckung Zeile 12 jetzt gebaut) mit Tests `testProgressPhotosStayInTheAppFolderAndCanBeRemoved`, `testProgressPhotoCompareUsesNearbyWeightOnly`. Fehler behoben: „Alle Daten löschen“ ließ Körpermaße stehen und das Widget zeigte alte Zahlen; jetzt werden Körpermaße, Fotos samt Dateien und die Widget-Zahlen mit gelöscht (`testDeletingAllDataClearsTheWidget`). Belegbild zeigt die leere Karte; Beispielfotos von Körpern legen wir bewusst nicht an.
+
+**29.11. 22:36 Wien:** Bau für Fortschrittsfotos angestoßen.
+
+**29.11. 22:46 Wien:** Apple lehnte Build 79 ab (ITMS-90683: NSHealthUpdateUsageDescription fehlt, Pflicht bei HealthKit auch nur zum Lesen). Ehrlicher Text ergänzt (DE/EN): GainPlate schreibt nichts in Health. Signierung, App-Gruppe und Widget-Profil liefen durch.

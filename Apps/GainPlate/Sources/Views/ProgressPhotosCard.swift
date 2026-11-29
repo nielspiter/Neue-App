@@ -1,0 +1,173 @@
+import SwiftUI
+import SwiftData
+import PhotosUI
+import PhotoCore
+
+/// Fortschrittsfotos im Fortschritt: erstes und letztes Foto nebeneinander, darunter alle Fotos.
+/// Die Waage schwankt; ein Foto alle zwei bis vier Wochen zeigt, wo das Zunehmen ankommt (Vorlagen: MacroFactor, BULKR).
+struct ProgressPhotosCard: View {
+    @Environment(\.theme) private var theme
+    @Environment(\.modelContext) private var context
+    @Query(sort: \ProgressPhoto.date) private var photos: [ProgressPhoto]
+    @Query(sort: \WeightEntry.date) private var weights: [WeightEntry]
+
+    @State private var pickerItem: PhotosPickerItem?
+    @State private var opened: ProgressPhoto?
+    @State private var saveFailed = false
+
+    private let files = ProgressPhotoFiles.standard
+
+    var body: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 12) {
+                Label(T("photos.title"), systemImage: "person.crop.rectangle.stack")
+                    .font(theme.font(.headline, weight: .semibold))
+                if let first = photos.first, let last = photos.last, photos.count > 1 {
+                    compare(first, last)
+                    strip
+                } else if let only = photos.first {
+                    thumbnail(only, height: 220)
+                    Text(T("photos.one")).font(.subheadline).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else {
+                    Text(T("photos.empty")).font(.subheadline).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Text(T("photos.private")).font(.caption).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                if saveFailed {
+                    Text(T("photos.failed")).font(.caption).foregroundStyle(.secondary)
+                }
+                PhotosPicker(selection: $pickerItem, matching: .images) {
+                    Label(T("photos.add"), systemImage: "plus")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+                .tint(theme.accent)
+            }
+        }
+        .onChange(of: pickerItem) { _, item in
+            guard let item else { return }
+            Task { await add(item) }
+        }
+        .sheet(item: $opened) { photo in
+            PhotoDetail(photo: photo, files: files)
+        }
+    }
+
+    private func compare(_ first: ProgressPhoto, _ last: ProgressPhoto) -> some View {
+        let samples = weights.map { (date: $0.date, kg: $0.kg) }
+        let weeks = ProgressPhotoCompare.weeks(from: first.date, to: last.date)
+        let before = ProgressPhotoCompare.weight(near: first.date, in: samples)
+        let after = ProgressPhotoCompare.weight(near: last.date, in: samples)
+        return VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 10) {
+                labeled(first, title: T("photos.first"), kg: before)
+                labeled(last, title: T("photos.last"), kg: after)
+            }
+            Group {
+                if let before, let after {
+                    Text(T("photos.between.kg", "\(weeks)", (after - before >= 0 ? "+" : "") + (after - before).oneDecimal))
+                } else {
+                    Text(T("photos.between", "\(weeks)"))
+                }
+            }
+            .font(.subheadline)
+            .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func labeled(_ photo: ProgressPhoto, title: String, kg: Double?) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            thumbnail(photo, height: 200)
+            Text(title).font(.caption.weight(.semibold))
+            Text(photo.date.formatted(date: .abbreviated, time: .omitted) + (kg.map { " · \($0.oneDecimal) kg" } ?? ""))
+                .font(.caption).foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var strip: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(photos.reversed()) { photo in
+                    thumbnail(photo, height: 72).frame(width: 54)
+                }
+            }
+        }
+    }
+
+    private func thumbnail(_ photo: ProgressPhoto, height: CGFloat) -> some View {
+        Button {
+            opened = photo
+        } label: {
+            ZStack {
+                Rectangle().fill(theme.accent.opacity(0.08))
+                if let data = files.load(photo.fileName), let image = UIImage(data: data) {
+                    Image(uiImage: image).resizable().scaledToFill()
+                } else {
+                    Image(systemName: "photo").foregroundStyle(.secondary)
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .frame(height: height)
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(T("photos.a11y", photo.date.formatted(date: .long, time: .omitted)))
+    }
+
+    private func add(_ item: PhotosPickerItem) async {
+        defer { pickerItem = nil }
+        // Neu gerechnet wie beim Foto für die Auswertung: ohne Ort und Kameradaten, kleiner. Bleibt aber hier.
+        guard let data = try? await item.loadTransferable(type: Data.self),
+              let image = UIImage(data: data),
+              let jpeg = ImagePrep.uploadJPEG(image, fine: false),
+              let name = files.save(jpeg) else {
+            saveFailed = true
+            return
+        }
+        saveFailed = false
+        context.insert(ProgressPhoto(date: .now, fileName: name))
+        try? context.save()
+        Haptics.success()
+    }
+}
+
+/// Ein Foto groß, mit Datum und Löschen.
+private struct PhotoDetail: View {
+    @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
+    let photo: ProgressPhoto
+    let files: ProgressPhotoFiles
+    @State private var confirmDelete = false
+
+    var body: some View {
+        NavigationStack {
+            VStack {
+                if let data = files.load(photo.fileName), let image = UIImage(data: data) {
+                    Image(uiImage: image).resizable().scaledToFit()
+                        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(20)
+            .navigationTitle(photo.date.formatted(date: .abbreviated, time: .omitted))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { dismiss() } }
+                ToolbarItem(placement: .destructiveAction) {
+                    Button(T("photos.delete"), role: .destructive) { confirmDelete = true }
+                }
+            }
+            .confirmationDialog(T("photos.delete.ask"), isPresented: $confirmDelete, titleVisibility: .visible) {
+                Button(T("photos.delete"), role: .destructive) {
+                    files.remove(photo.fileName)
+                    context.delete(photo)
+                    try? context.save()
+                    dismiss()
+                }
+            }
+        }
+    }
+}
