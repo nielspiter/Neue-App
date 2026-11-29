@@ -31,6 +31,16 @@ shot() {
   xcrun simctl launch "$SIM" "$BUNDLE" -AppleLanguages "(de)" -AppleLocale de_DE "$@" >/dev/null
   sleep 7
   xcrun simctl io "$SIM" screenshot "$OUT/$APP-$name.png" >/dev/null
+  # Ein leeres Foto (einfarbige Fläche) ist als PNG winzig. Dann war die Ansicht noch nicht da:
+  # einmal länger warten und neu aufnehmen. Bleibt es leer, deutlich melden (App abgestürzt oder Ansicht hängt).
+  if [ "$(wc -c < "$OUT/$APP-$name.png")" -lt 60000 ]; then
+    sleep 8
+    xcrun simctl io "$SIM" screenshot "$OUT/$APP-$name.png" >/dev/null
+    if [ "$(wc -c < "$OUT/$APP-$name.png")" -lt 60000 ]; then
+      if xcrun simctl spawn "$SIM" launchctl list 2>/dev/null | grep -q "$BUNDLE"; then state="App läuft, Ansicht bleibt leer"; else state="App läuft nicht mehr (Absturz beim Start mit diesen Argumenten?)"; fi
+      echo "::warning::Leeres Bildschirmfoto $APP-$name ($*): $state"
+    fi
+  fi
   echo "Foto: $APP-$name"
 }
 
