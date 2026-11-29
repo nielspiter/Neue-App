@@ -413,3 +413,41 @@ final class ProceedsTests: XCTestCase {
         XCTAssertFalse(Marketplaces.vinted.proceeds(price: 30).isShippingOpen)
     }
 }
+
+final class RedactionTests: XCTestCase {
+    func testNameLineInHeaderIsCoveredToTheRightEdgeAndBodyIsLeftAlone() {
+        let lines: [(String, CGRect)] = [
+            ("Name: ________", CGRect(x: 0.1, y: 0.05, width: 0.3, height: 0.03)),
+            ("Aufgabe 1: Nenne den Namen des Flusses", CGRect(x: 0.1, y: 0.6, width: 0.6, height: 0.03))
+        ]
+        let rects = Redaction.rects(from: lines, config: RedactionConfig())
+        XCTAssertEqual(rects.count, 1)
+        XCTAssertEqual(rects[0].maxX, 1, accuracy: 0.001)
+        XCTAssertLessThan(rects[0].minY, 0.05)
+    }
+
+    func testApplyDrawsBlackAndKeepsSize() throws {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let white = UIGraphicsImageRenderer(size: CGSize(width: 100, height: 100), format: format).image { context in
+            UIColor.white.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 100, height: 100))
+        }
+        let redacted = Redaction.apply([CGRect(x: 0, y: 0, width: 1, height: 0.5)], to: white)
+        XCTAssertEqual(redacted.size.width, 100, accuracy: 0.5)
+        let cgImage = try XCTUnwrap(redacted.cgImage)
+        let pixels = try XCTUnwrap(cgImage.dataProvider?.data as Data?)
+        // Erster Bildpunkt (oben links) liegt im Balken, der erste der letzten Zeile darunter.
+        XCTAssertLessThan(pixels[0], 10)
+        XCTAssertLessThan(pixels[1], 10)
+        let lastRow = cgImage.bytesPerRow * (cgImage.height - 1)
+        XCTAssertGreaterThan(pixels[lastRow + 1], 245)
+    }
+
+    func testDragIsNormalizedAndClamped() {
+        let rect = RedactionView.normalized(from: CGPoint(x: 150, y: 20), to: CGPoint(x: 50, y: 60), in: CGSize(width: 100, height: 200))
+        XCTAssertEqual(rect.minX, 0.5, accuracy: 0.001)
+        XCTAssertEqual(rect.maxX, 1, accuracy: 0.001)
+        XCTAssertEqual(rect.height, 0.2, accuracy: 0.001)
+    }
+}
