@@ -174,6 +174,16 @@ Anlass: Runde 1 nach dem Urteil „Claude statt Astra“ (`docs/qualitaet/gegenl
 
 **Vorbehalt für die Freigabe (kein Abzug):** Ein Mitschnitt am echten iPhone steht noch aus, und der Test prüft die App, nicht, was der Vermittler an den KI-Dienst weitergibt (dafür gelten die Proxy-Tests).
 
+### Zehntes Nachsehen (2026-11-29, 22:40 UTC, Sammelzweig mit `aa15c1e1`, Foto `5c` von 22:09 UTC)
+
+**Geprüfte Punktzahl (F3.2): 90,2 von 100** (vorher 89,0) · Teil A 35,2 (37 von 42) · Teil B 17,5 (7 von 8) · Eigenes Soll 37,5 (30 von 32). Produkt 30 von 34, Genauigkeit 7 von 8. Diese Zahl gilt. Weiter nicht einreichbar.
+
+**Neu belegt:** Karte „Fortschrittsfotos“ mit dem Satz „Deine Fotos werden nie gesendet und nicht ausgewertet. Sie liegen nur in GainPlate“ (`5c`), dazu Tests für Speicherort, Entfernen und den Vergleich mit dem nächsten Gewicht. „Alle Daten löschen“ entfernt jetzt auch Maße, Fotos und die Zahlen im Widget (Test `testDeletingAllDataClearsTheWidget`); das war ein echter Fehler gegen das eigene Datenschutz-Versprechen und ist gut, dass er vor der Freigabe gefunden wurde. Health fragt nur Lesen an (`toShare: []`), der Text sagt das ehrlich.
+
+**Gewertet als „teilweise“:** Der Vergleich erstes gegen neuestes Foto hat kein Bild (bewusst keine Körperfotos als Beispiel). Ein neutrales Platzhalter-Motiv würde reichen. Widget und Health bleiben bis zum Gerätetest „teilweise“, auch wenn sie im Soll auf „gebaut“ stehen.
+
+**Datenblatt:** Fortschrittsfotos und Health stehen bereits in `APP.md` und in `docs/gainplate/privacy.html` (nachgesehen am Sammelzweig `09f900e7`). Für die Freigabe bleibt, dass die Store-Angaben dasselbe sagen.
+
 Quelle der Marktdaten: `docs/branche/01-essen-ziele.md`, Abschnitt „GainPlate“ und „Gruppenübergreifende Lehren“.
 
 Hinweis zum Ist-Stand: Bewertet wurden Code und die neun Bildschirmfotos `docs/screenshots/GainPlate-*.jpg`.
