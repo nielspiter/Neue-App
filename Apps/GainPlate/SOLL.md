@@ -355,3 +355,29 @@ geklärt werden muss, ob A9 die Gesamtwerte oder jeden Einzelwert meint.
 Gleiches Foto fünfmal: kcal 571, 550, 571, 550, 550 → Streuung **3,8 %**; Eiweiß 25,1 / 23,2 / 25,1 / 23,3 / 23,0 g → **8,8 %**.
 Die 53 % „alle Zahlen“ kommen aus kleinen Einzelwerten. Mit `finalizeMeal` (gerundet, kcal fest aus Nährwerten) erwartet kleiner; Nachmessung nach dem Einmischen.
 
+
+## Antwort auf das zweite Nachsehen (29.11., 82,7 Punkte)
+
+**Tipper und Zeit gegen einen neuen KI-Chat (Nr. 33, kostenloser Teil von Nr. 24).** Geschätzt nach dem
+Tastendruck-Modell (KLM, angepasst an Touch: Tipp 1,0 s, Nachdenken 1,35 s, Tippen 0,3 s je Zeichen). Gilt für die
+Hauptaufgabe „Mahlzeit eintragen“ beim zweiten und jedem weiteren Mal. Am Gerät mit Stoppuhr noch nicht gemessen.
+
+| Weg | Schritte | Tipper | Zeit (geschätzt) | Was man danach hat |
+| --- | --- | --- | --- | --- |
+| GainPlate, Foto | App öffnen, Kamera in der Leiste, Auslöser, (Antwort 2,5 s + 2,4 s Anzeige), „Zum Tagebuch hinzufügen“ | 4 (+1 für die Fett-Frage) | etwa 11 s | Eintrag im Tagebuch, Tagesrest und Eiweiß aktualisiert, Serie, Wochen-Abgleich |
+| GainPlate, „Oft gegessen“ | App öffnen, Gericht antippen | 2 | etwa 3 s | wie oben, ohne KI-Aufruf |
+| Allgemeine KI-App | App öffnen, neuer Chat, Plus, Kamera, Auslöser, Foto verwenden, Frage tippen (rund 40 Zeichen: „Wie viele kcal und Eiweiß hat das?“), Senden, Antwort abwarten (8 bis 15 s), Zahl im Text suchen | 8 + Tippen | etwa 40 s | eine Zahl im Chat-Text; keine Tagessumme, kein Rest bis zum Ziel, kein Verlauf. Für den Tagesstand müsste man selbst addieren oder in einen Tracker übertragen (weitere 15 bis 30 s) |
+
+Ergebnis: GainPlate ist beim Foto-Weg etwa viermal so schnell und beim wiederholten Gericht über zehnmal so schnell,
+und nur GainPlate liefert den Tagesstand. Das erfüllt den kostenlosen Teil von Nr. 24/33 nach Schätzung; die Messung
+am Gerät (Stoppuhr, je Weg dreimal) bleibt offen, ebenso der inhaltliche Direktvergleich (Nr. 24, ruht nach Nr. 36).
+
+**Teller mit bekanntem Wert (A12).** Vorbereitet: zehn echte, nachgewogene Kantinen-Teller aus Nutrition5k
+(Google Research, CC BY 4.0) in `qa/testfotos/bekannte_teller_gainplate.json`, Auswertung `scripts/qa_bekannte_teller.py`,
+Lauf von Hand über „KI-Testfotos“ mit Eingabe `teller` (rund 10 Aufrufe, unter 5 Cent, günstiges Modell; der
+verdeckte Freigabesatz läuft dabei nicht mit). Ziel vorab festgelegt: mindestens 7 von 10 wahren Werten in der
+angezeigten Spanne, mittlere Abweichung höchstens 25 %. Das Ergebnis entscheidet auch über die Breite der Spanne
+(Beobachtung des Prüfers „600 bis 900 ist breit“): Die Breite wird nur enger, wenn die Treffer das hergeben.
+
+**Hilfe-Karte und Alterstor auf Foto.** Neue Bildschirmfotos `2b-hilfe` (Plan mit Hilfe-Karte nach der Antwort
+„Essstörung in der Vorgeschichte“) und `1b-alter` (Frage nach dem Geburtsjahr mit „ab 18 Jahren“).

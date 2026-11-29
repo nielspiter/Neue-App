@@ -1,0 +1,214 @@
+{
+ "_hinweis": "Teller mit bekanntem Wert für GainPlate (Messlatte A12, Gegenprüfung). Quelle: Nutrition5k (Google Research, Thames u. a., CVPR 2021), Lizenz CC BY 4.0; Werte nachgewogen in einer Kantine (Gewicht je Zutat, Nährwerte nach USDA). Bewertung: Treffer, wenn der wahre Wert in der Spanne liegt, die die App anzeigt (MealEstimate.range: hoch ±12 %, mittel ±20 %, niedrig ±30 %, gemischt +8 Punkte). Ziel: mindestens 7 von 10 in der Spanne, mittlere Abweichung des wahrscheinlichsten Werts höchstens 25 %. Hinweis zur Fett-Frage: die Werte enthalten das Öl schon, die App-Schätzung wird ohne Fett-Antwort verglichen.",
+ "recipe": "gainplate",
+ "faelle": [
+  {
+   "id": "n5k-1559668314",
+   "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1559668314/rgb.png",
+   "kcal": 552,
+   "protein_g": 21.0,
+   "gramm": 300,
+   "zutaten": [
+    "scrambled eggs",
+    "garden salad",
+    "hash browns"
+   ]
+  },
+  {
+   "id": "n5k-1561753075",
+   "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1561753075/rgb.png",
+   "kcal": 946,
+   "protein_g": 82.7,
+   "gramm": 668,
+   "zutaten": [
+    "garlic",
+    "salmon",
+    "chicken thighs",
+    "onions",
+    "olive oil",
+    "chili",
+    "caesar salad",
+    "cilantro",
+    "cheese",
+    "pepper",
+    "brown rice",
+    "arugula",
+    "squash",
+    "thyme",
+    "tortilla",
+    "salt",
+    "tomatoes"
+   ]
+  },
+  {
+   "id": "n5k-1562602657",
+   "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1562602657/rgb.png",
+   "kcal": 610,
+   "protein_g": 24.3,
+   "gramm": 236,
+   "zutaten": [
+    "pepper",
+    "salt",
+    "hash browns",
+    "brussels sprouts",
+    "sausage",
+    "olive oil"
+   ]
+  },
+  {
+   "id": "n5k-1562690112",
+   "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1562690112/rgb.png",
+   "kcal": 428,
+   "protein_g": 28.7,
+   "gramm": 207,
+   "zutaten": [
+    "lettuce",
+    "lime",
+    "chicken apple sausage",
+    "mixed greens",
+    "olive oil",
+    "cucumbers",
+    "onions",
+    "vinegar",
+    "bacon",
+    "pepper",
+    "salt",
+    "cherry tomatoes"
+   ]
+  },
+  {
+   "id": "n5k-1562790259",
+   "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1562790259/rgb.png",
+   "kcal": 519,
+   "protein_g": 27.4,
+   "gramm": 207,
+   "zutaten": [
+    "walnuts",
+    "salt",
+    "olive oil",
+    "mustard",
+    "grilled chicken",
+    "arugula",
+    "vinegar",
+    "blueberries",
+    "chard",
+    "pepper"
+   ]
+  },
+  {
+   "id": "n5k-1564775182",
+   "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1564775182/rgb.png",
+   "kcal": 398,
+   "protein_g": 27.5,
+   "gramm": 277,
+   "zutaten": [
+    "salmon",
+    "pickles",
+    "lentils",
+    "olive oil",
+    "parsley",
+    "kale",
+    "salt",
+    "shallots",
+    "garlic",
+    "pepper",
+    "arugula",
+    "cherry tomatoes",
+    "mayonnaise",
+    "chive",
+    "lemon juice",
+    "broccoli"
+   ]
+  },
+  {
+   "id": "n5k-1565036953",
+   "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1565036953/rgb.png",
+   "kcal": 587,
+   "protein_g": 40.4,
+   "gramm": 443,
+   "zutaten": [
+    "green onions",
+    "chili",
+    "chicken thighs",
+    "white rice",
+    "cauliflower",
+    "vinegar",
+    "caesar salad",
+    "brown rice",
+    "onions",
+    "basil",
+    "orange juice",
+    "soy sauce",
+    "olive oil",
+    "lemon juice",
+    "broccoli",
+    "salt",
+    "beef",
+    "radishes",
+    "roasted potatoes",
+    "parsley",
+    "kale",
+    "arugula",
+    "thyme",
+    "garlic",
+    "cheese pizza"
+   ]
+  },
+  {
+   "id": "n5k-1566328831",
+   "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1566328831/rgb.png",
+   "kcal": 942,
+   "protein_g": 78.1,
+   "gramm": 500,
+   "zutaten": [
+    "pizza",
+    "cherry tomatoes",
+    "chicken",
+    "pineapple",
+    "olives"
+   ]
+  },
+  {
+   "id": "n5k-1566329021",
+   "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1566329021/rgb.png",
+   "kcal": 793,
+   "protein_g": 59.3,
+   "gramm": 486,
+   "zutaten": [
+    "bell peppers",
+    "shallots",
+    "beef",
+    "garlic",
+    "vinegar",
+    "spinach (raw)",
+    "pepper",
+    "olive oil",
+    "tomatoes",
+    "cheese pizza",
+    "salt",
+    "chicken",
+    "bok choy",
+    "jalapenos",
+    "brussels sprouts",
+    "onions",
+    "fried rice",
+    "spinach (cooked)",
+    "millet"
+   ]
+  },
+  {
+   "id": "n5k-1566849327",
+   "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1566849327/rgb.png",
+   "kcal": 552,
+   "protein_g": 55.1,
+   "gramm": 362,
+   "zutaten": [
+    "parmesan cheese",
+    "mixed greens",
+    "avocado",
+    "olives",
+    "chicken"
+   ]
+  }
+ ]
+}
