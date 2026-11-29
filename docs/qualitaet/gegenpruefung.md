@@ -147,6 +147,7 @@ Erste Prüfung nach Fassung 3.0. Alle fünf Apps haben frische Fotos. Freigabete
 | Wandklar (zweite Prüfung, `6bd2b84d`, **Fassung 3.2**) | keine | **70,1** (vorher 50,9 nach 2.0, ohne Fotos); Produkt 26 von 34, Genauigkeit 3 von 8 | ja (2 alt) | ja | letzter Lauf 3 von 8 mit Sperrfehler, nichts neu gemessen; „Schimmel“ als Tatsache, auch im Brief an den Vermieter; cm² aus Foto ohne Maßstab |
 | GainPlate (neuntes Nachsehen, `d9c6691e`, **Fassung 3.2**) | keine | **89,0** (vorher 88,0); Produkt 30 von 34, Genauigkeit 7 von 8 | ja | ja | A17 durch Abfang-Test erfüllt (Muster für alle Apps); Mitschnitt am iPhone, Freigabetest, Rechtsfrage offen |
 | Ketoblick (zweites Nachsehen, `c1e960eb`, **Fassung 3.2**) | keine | **81,5** (vorher 80,5); Produkt 30 von 34, Genauigkeit 4 von 8 | ja | ja | A17 durch Abfang-Test erfüllt; kein Freigabe-Lauf; größte Schrift; Rechtsprüfung |
+| GainPlate (zehntes Nachsehen, `aa15c1e1`, **Fassung 3.2**) | keine | **90,2** (vorher 89,0); Produkt 30 von 34, Genauigkeit 7 von 8 | ja | ja | Foto-Vergleich ohne Bild; Widget und Health erst am Gerät; Körperfotos ins Datenblatt; nicht einreichbar |
 
 Die Zahlen aus Teil eins und zwei sind **nicht nach Fassung 3.0 bewertet** (Fassung 2.0, Stände `319e6f0` und `fcac965`) und geben nichts frei.
 
