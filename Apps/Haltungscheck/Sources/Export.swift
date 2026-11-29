@@ -11,7 +11,8 @@ enum ExportFile {
         let formatter = ISO8601DateFormatter()
         formatter.formatOptions = [.withFullDate]
         for check in checks.sorted(by: { $0.date < $1.date }) {
-            let faults = (check.analysis?.sortedFaults ?? []).map(\.title).joined(separator: " | ")
+            // Unsichere Fehlerbilder bleiben auch im Export als unsicher gekennzeichnet (Messlatte Nr. 37).
+            let faults = (check.analysis?.sortedFaults ?? []).map(label).joined(separator: " | ")
             let angles = check.anglesTotal > 0 ? "\(check.anglesInside)/\(check.anglesTotal)" : ""
             lines.append([formatter.string(from: check.date), Exercise.title(for: check.exercise),
                           check.source == "video" ? T("export.video") : T("export.photo"), faults, angles, check.load, check.note]
@@ -37,11 +38,17 @@ enum ExportFile {
         var parts = ["\(exercise.title), \(date.formatted(date: .abbreviated, time: .omitted))"]
         if !analysis.mainCue.isEmpty { parts.append(T("share.cue", analysis.mainCue)) }
         for (index, fault) in analysis.sortedFaults.enumerated() {
-            parts.append("\(index + 1). \(fault.title): \(fault.cue)")
+            parts.append("\(index + 1). \(label(fault)): \(fault.cue)")
         }
         if analysis.sortedFaults.isEmpty { parts.append(T("result.noFaults")) }
+        if analysis.confidence == "low" { parts.append(T("share.lowView")) }
         parts.append(T("share.footer"))
         return parts.joined(separator: "\n")
+    }
+
+    /// Titel eines Fehlerbilds, bei unsicherer KI mit Zusatz „unsicher“.
+    static func label(_ fault: TechniqueFault) -> String {
+        fault.confidence == "low" ? T("fault.uncertain", fault.title) : fault.title
     }
 
     private static func escape(_ value: String) -> String {

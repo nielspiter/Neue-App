@@ -404,3 +404,5 @@
 "video.analyzeStill" = "AI fault list for this still";
 "result.ask.placeholder" = "Ask about the result, e.g. “Why does this matter?”";
 "result.ask.send" = "Send question";
+"fault.uncertain" = "%@ (uncertain)";
+"share.lowView" = "Note: unclear view in the photo, assessment uncertain.";

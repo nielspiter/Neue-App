@@ -404,3 +404,5 @@
 "video.analyzeStill" = "KI-Fehlerliste für dieses Standbild";
 "result.ask.placeholder" = "Frage zum Ergebnis, z. B. „Warum ist das wichtig?“";
 "result.ask.send" = "Frage senden";
+"fault.uncertain" = "%@ (unsicher)";
+"share.lowView" = "Hinweis: unklare Sicht auf dem Foto, Einschätzung unsicher.";

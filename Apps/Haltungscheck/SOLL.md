@@ -104,6 +104,13 @@ hinaus, P1/V2); Rückfrage zum Ergebnis (Feld `answer`, Nr. 32); letztes Foto de
 **Noch offen:** Direktvergleich mit ChatGPT an zehn
 Fotos (Nr. 24) über den Test-Strang; Video-Standbild an die KI (P1).
 
+## 1e. Folgeansichten (Messlatte Nr. 37)
+
+Ein unsicheres Fehlerbild (KI-Sicherheit „low“) heißt überall „(unsicher)“: Ergebnis (Sicherheitsstufe je Karte), Teilen,
+Export-Tabelle. Unbrauchbare Fotos werden nie gespeichert und zählen nirgends. Verlauf, Statistik und Abzeichen zählen
+dieselbe Grundmenge (`TechniqueCheck.codes`, höchstens drei Fehlerbilder). Fester Testfall:
+`testUncertainFaultStaysUncertainEverywhere`. Offen: die Zahl im Verlauf zählt unsichere Fehlerbilder mit, ohne sie zu kennzeichnen.
+
 ## 2. Die drei stärksten Konkurrenten
 
 | App | Größte Stärke | Größte Schwäche |

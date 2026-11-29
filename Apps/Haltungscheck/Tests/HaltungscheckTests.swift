@@ -119,6 +119,18 @@ final class HaltungscheckTests: XCTestCase {
         XCTAssertTrue(ExportFile.summary(exercise: .squat, analysis: analysis).contains("1. "))
     }
 
+    /// Messlatte Nr. 37: Ein unsicheres Fehlerbild erscheint in Teilen und Export nie als sicher.
+    func testUncertainFaultStaysUncertainEverywhere() throws {
+        var analysis = try demo()
+        analysis.faults[0].confidence = "low"
+        let label = ExportFile.label(analysis.faults[0])
+        XCTAssertNotEqual(label, analysis.faults[0].title)
+        XCTAssertTrue(ExportFile.summary(exercise: .squat, analysis: analysis).contains(label))
+        let saved = TechniqueCheck(exercise: "squat", photo: nil, analysis: analysis)
+        container.mainContext.insert(saved)
+        XCTAssertTrue(ExportFile.csv([saved]).contains(label))
+    }
+
     func testSquatDepthLine() {
         XCTAssertEqual(TechniqueMath.squatDepth(knee: 85), .yes)
         XCTAssertEqual(TechniqueMath.squatDepth(knee: 110), .almost)
