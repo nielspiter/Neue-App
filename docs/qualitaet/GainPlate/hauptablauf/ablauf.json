@@ -1,0 +1,134 @@
+[
+ {
+  "knopf": "Essen fotografieren",
+  "schritt": 1,
+  "sekunden": 1.2049459218978882,
+  "sichtbar": [
+   "Heute",
+   "Tagebuch",
+   "Essen fotografieren",
+   "Fortschritt",
+   "Profil",
+   "Ohne Foto",
+   "Vorheriger Tag",
+   "Nächster Tag",
+   "Wochenplan und Einkaufsliste, Sieben Tage Gerichte für dein Ziel, Einkauf zum Abhaken und Teilen."
+  ],
+  "teil": 1
+ },
+ {
+  "alle_knoepfe": [
+   "Passt, Teller fotografieren",
+   "Nicht jetzt",
+   "Schließen",
+   "Heute (verdeckt)",
+   "Tagebuch (verdeckt)",
+   "Essen fotografieren (verdeckt)",
+   "Fortschritt (verdeckt)",
+   "Profil (verdeckt)",
+   "Mehr dazu (verdeckt)",
+   "Datenschutz von GainPlate",
+   "Datenschutz von OpenAI (verdeckt)",
+   "Ohne Foto (verdeckt)",
+   "Vorheriger Tag (verdeckt)",
+   "Nächster Tag (verdeckt)",
+   "Wochenplan und Einkaufsliste, Sieben Tage Gerichte für dein Ziel, Einkauf zum Abhaken und Teilen. (verdeckt)"
+  ],
+  "teil": 1,
+  "wartet": true
+ },
+ {
+  "ergebnis": "Übergabe NICHT erreicht",
+  "sekunden_bis_uebergabe": 93.54800999164581,
+  "teil": 1,
+  "tipper_im_test": 1
+ },
+ {
+  "knopf": "Essen fotografieren",
+  "schritt": 1,
+  "sekunden": 1.2107219696044922,
+  "sichtbar": [
+   "Heute",
+   "Tagebuch",
+   "Essen fotografieren",
+   "Fortschritt",
+   "Profil",
+   "Ohne Foto",
+   "Vorheriger Tag",
+   "Nächster Tag",
+   "Wochenplan und Einkaufsliste, Sieben Tage Gerichte für dein Ziel, Einkauf zum Abhaken und Teilen."
+  ],
+  "teil": 2
+ },
+ {
+  "alle_knoepfe": [
+   "Passt, Teller fotografieren",
+   "Nicht jetzt",
+   "Schließen",
+   "Heute (verdeckt)",
+   "Tagebuch (verdeckt)",
+   "Essen fotografieren (verdeckt)",
+   "Fortschritt (verdeckt)",
+   "Profil (verdeckt)",
+   "Mehr dazu (verdeckt)",
+   "Datenschutz von GainPlate",
+   "Datenschutz von OpenAI (verdeckt)",
+   "Ohne Foto (verdeckt)",
+   "Vorheriger Tag (verdeckt)",
+   "Nächster Tag (verdeckt)",
+   "Wochenplan und Einkaufsliste, Sieben Tage Gerichte für dein Ziel, Einkauf zum Abhaken und Teilen. (verdeckt)"
+  ],
+  "teil": 2,
+  "wartet": true
+ },
+ {
+  "ergebnis": "Übergabe NICHT erreicht",
+  "sekunden_bis_uebergabe": 96.5140860080719,
+  "teil": 2,
+  "tipper_im_test": 1
+ },
+ {
+  "knopf": "Essen fotografieren",
+  "schritt": 1,
+  "sekunden": 2.3951399326324463,
+  "sichtbar": [
+   "Heute",
+   "Tagebuch",
+   "Essen fotografieren",
+   "Fortschritt",
+   "Profil",
+   "Ohne Foto",
+   "Vorheriger Tag",
+   "Nächster Tag",
+   "Wochenplan und Einkaufsliste, Sieben Tage Gerichte für dein Ziel, Einkauf zum Abhaken und Teilen."
+  ],
+  "teil": 3
+ },
+ {
+  "alle_knoepfe": [
+   "Passt, Teller fotografieren",
+   "Nicht jetzt",
+   "Schließen",
+   "Heute (verdeckt)",
+   "Tagebuch (verdeckt)",
+   "Essen fotografieren (verdeckt)",
+   "Fortschritt (verdeckt)",
+   "Profil (verdeckt)",
+   "Mehr dazu (verdeckt)",
+   "Datenschutz von GainPlate",
+   "Datenschutz von OpenAI (verdeckt)",
+   "Ohne Foto (verdeckt)",
+   "Vorheriger Tag (verdeckt)",
+   "Nächster Tag (verdeckt)",
+   "Wochenplan und Einkaufsliste, Sieben Tage Gerichte für dein Ziel, Einkauf zum Abhaken und Teilen. (verdeckt)"
+  ],
+  "teil": 3,
+  "wartet": true
+ },
+ {
+  "ergebnis": "Übergabe NICHT erreicht",
+  "sekunden_bis_uebergabe": 115.3677579164505,
+  "teil": 3,
+  "tipper_im_test": 1
+ }
+]
