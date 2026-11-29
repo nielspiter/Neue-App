@@ -73,30 +73,15 @@
    },
    {
     "text": "концентрат спирулины",
-    "translation": "Spirulina-Extrakt"
+    "translation": "Spirulina-Konzentrat"
    }
   ],
-  "findings": [
-   {
-    "allergen": "gluten",
-    "status": "possible",
-    "evidence": "maltodextrin"
-   },
-   {
-    "allergen": "soy",
-    "status": "possible",
-    "evidence": "E470"
-   },
-   {
-    "allergen": "milk",
-    "status": "possible",
-    "evidence": "E470"
-   }
-  ],
+  "findings": [],
   "traces_original": "",
   "traces_statement": "",
   "dishes": [],
-  "note": "Die Zutatenliste ist nur teilweise scharf, aber größtenteils lesbar. Es sind keine direkten EU-Hauptallergene klar als Zutat erkennbar; einzelne Zusatzstoffe können je nach Herkunft unklar sein.",
-  "tip": "Für eine sichere Prüfung die Rückseite mit der kompletten Zutaten- und Spurenangabe noch einmal näher fotografieren."
+  "claims": [],
+  "note": "Die Zutatenliste ist nur teilweise scharf, aber die wesentlichen Zutaten sind lesbar. Es sind keine der 14 EU-Allergene klar erkennbar aufgeführt.",
+  "tip": "Wenn du die Rückseite mit der vollständigen Zutaten- und Spurenangabe fotografierst, kann ich genauer prüfen."
  }
 }

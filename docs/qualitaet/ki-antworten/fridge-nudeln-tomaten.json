@@ -9,88 +9,93 @@
   "is_food_scene": true,
   "ingredients": [
    {
-    "name": "Pasta (kurze Röhrennudeln)",
-    "amount": "ca. 2 Portionen gekocht",
+    "name": "weiße Bohnen",
+    "amount": "ca. 1 Tellerportion gekocht",
     "category": "grains",
     "use_within_days": 3,
-    "est_value": 1
+    "est_value": 1.2,
+    "confidence": "high"
    },
    {
-    "name": "Weiße Bohnen",
-    "amount": "ca. 1 bis 1,5 Tassen gekocht",
-    "category": "other",
+    "name": "Pasta-Röhren",
+    "amount": "ca. 1 Tellerportion gekocht",
+    "category": "grains",
     "use_within_days": 3,
-    "est_value": 1.2
+    "est_value": 1,
+    "confidence": "medium"
    }
   ],
   "recipes": [
    {
-    "title": "Pasta mit weißen Bohnen in schneller Tomatensauce",
+    "title": "Cremige Bohnen-Pasta-Pfanne",
     "minutes": 15,
     "difficulty": "easy",
     "servings": 2,
     "uses": [
-     "Pasta",
-     "Weiße Bohnen"
+     "weiße Bohnen",
+     "Pasta-Röhren"
     ],
     "missing": [
-     "Tomaten aus der Dose",
-     "Zwiebel"
+     "Zwiebel",
+     "Knoblauch"
     ],
     "steps": [
-     "Zwiebel fein würfeln und in etwas Öl anschwitzen.",
-     "Tomaten zugeben und 5 Minuten köcheln lassen.",
-     "Weiße Bohnen einrühren und kurz erwärmen.",
-     "Die gekochte Pasta unterheben und alles gut mischen.",
-     "Nach Geschmack abschmecken und sofort servieren."
+     "Pasta und Bohnen bereitstellen, falls nötig etwas Kochwasser aufheben.",
+     "Zwiebel und Knoblauch fein hacken und in Öl anschwitzen.",
+     "Bohnen zugeben und kurz mitbraten.",
+     "Pasta unterheben, etwas Kochwasser dazugeben und cremig rühren.",
+     "Mit Salz und Pfeffer abschmecken und sofort servieren."
     ],
-    "kcal_per_serving": 420
+    "kcal_per_serving": 420,
+    "animal_products": []
    },
    {
-    "title": "Bohnige Pasta-Pfanne mit Knoblauch",
-    "minutes": 12,
+    "title": "Schnelle Bohnen-Nudel-Suppe",
+    "minutes": 20,
     "difficulty": "easy",
     "servings": 2,
     "uses": [
-     "Pasta",
-     "Weiße Bohnen"
-    ],
-    "missing": [
-     "Knoblauch",
-     "Parmesan"
-    ],
-    "steps": [
-     "Pasta in einer Pfanne oder einem Topf mit etwas Wasser erhitzen.",
-     "Knoblauch in Öl kurz anbraten.",
-     "Weiße Bohnen dazugeben und vorsichtig erwärmen.",
-     "Die Pasta untermischen und bei Bedarf etwas Kochwasser zugeben.",
-     "Mit Parmesan servieren."
-    ],
-    "kcal_per_serving": 390
-   },
-   {
-    "title": "Cremige Bohnen-Pasta-Suppe",
-    "minutes": 20,
-    "difficulty": "medium",
-    "servings": 2,
-    "uses": [
-     "Pasta",
-     "Weiße Bohnen"
+     "weiße Bohnen",
+     "Pasta-Röhren"
     ],
     "missing": [
      "Gemüsebrühe",
      "Karotte"
     ],
     "steps": [
-     "Karotte klein schneiden und in einem Topf kurz anbraten.",
-     "Mit Brühe aufgießen und 8 Minuten köcheln lassen.",
-     "Weiße Bohnen und Pasta zugeben und garen, bis alles heiß ist.",
-     "Einen Teil der Bohnen leicht zerdrücken, damit die Suppe cremiger wird.",
-     "Heiß servieren."
+     "Karotte klein würfeln und in einem Topf kurz anrösten.",
+     "Mit Wasser und Gemüsebrühe aufgießen und aufkochen.",
+     "Pasta und Bohnen einrühren und 8 bis 10 Minuten sanft kochen.",
+     "Falls nötig noch etwas Wasser zugeben, bis die Suppe passt.",
+     "Abschmecken und heiß servieren."
     ],
-    "kcal_per_serving": 360
+    "kcal_per_serving": 330,
+    "animal_products": []
+   },
+   {
+    "title": "Bohnensalat mit Pasta",
+    "minutes": 10,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "weiße Bohnen",
+     "Pasta-Röhren"
+    ],
+    "missing": [
+     "Essig",
+     "rote Zwiebel"
+    ],
+    "steps": [
+     "Pasta abkühlen lassen oder lauwarm verwenden.",
+     "Bohnen und Pasta in eine Schüssel geben.",
+     "Mit Essig, Öl, Salz und Pfeffer mischen.",
+     "Rote Zwiebel fein schneiden und unterheben.",
+     "Kurz ziehen lassen und servieren."
+    ],
+    "kcal_per_serving": 360,
+    "animal_products": []
    }
   ],
-  "tip": "Reste von gekochter Pasta und Bohnen am besten innerhalb von 3 Tagen kühl lagern und gut durcherhitzen."
+  "tip": "Gekochte Bohnen und Pasta am besten rasch kühlen und innerhalb von 2 bis 3 Tagen verbrauchen."
  }
 }

@@ -8,70 +8,89 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "Schwarze Lederjacke mit Reißverschlüssen",
+   "title": "Lederjacke",
    "brand": "",
-   "category": "Jacke",
+   "category": "Lederjacke",
    "size": "",
    "color": "Schwarz",
-   "material": "Leder",
-   "audience": "unisex"
+   "material": "vermutlich Leder",
+   "audience": "unknown"
   },
   "brand_confidence": "low",
+  "item_group": "jacket_coat",
+  "price_class": "no_name",
+  "brand_clues": [],
+  "material_basis": "visual",
+  "tags_attached": false,
+  "luxury_suspected": false,
+  "new_price": 0,
+  "notable": "",
+  "asking_price_seen": 0,
+  "price_reason": "Die schwarze Lederjacke wirkt gebraucht mit sichtbaren Falten und Tragespuren; ohne erkennbare Marke liegt der Wiederverkaufspreis eher im unteren Bereich.",
+  "evidence": {
+   "kind": "Form und Reißverschlüsse",
+   "brand": "",
+   "size": "",
+   "material": "Oberfläche und Struktur"
+  },
   "condition": {
    "grade": "good",
-   "flaws": [],
-   "summary": "Der Zustand wirkt insgesamt gut, aber wegen der dunklen Aufnahme sind Details nur eingeschränkt beurteilbar."
+   "flaws": [
+    "sichtbare Falten/Knitter",
+    "leichte Tragespuren an der Oberfläche"
+   ],
+   "summary": "Der Zustand wirkt insgesamt gebraucht, aber noch ordentlich; die Funktion der Reißverschlüsse ist auf dem Foto nicht geprüft."
   },
   "price": {
-   "low": 25,
-   "typical": 45,
-   "high": 70,
+   "low": 7,
+   "typical": 12,
+   "high": 18,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 30,
-    "typical": 45,
-    "high": 70,
-    "sell_days": 21,
-    "note": "Gute Plattform für modische Lederjacken und private Käufer."
+    "low": 7,
+    "typical": 12,
+    "high": 18,
+    "sell_days": 14,
+    "note": "Für Modeartikel wie Lederjacken oft die beste Reichweite."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 20,
-    "typical": 40,
-    "high": 60,
-    "sell_days": 18,
-    "note": "Lokal oft schneller, aber mit mehr Preisverhandlung."
+    "low": 6,
+    "typical": 10,
+    "high": 15,
+    "sell_days": 10,
+    "note": "Lokal gut verkäuflich, oft mit etwas Verhandlung."
    },
    {
     "marketplace": "ebay",
-    "low": 25,
-    "typical": 45,
-    "high": 75,
-    "sell_days": 30,
-    "note": "Kann für Lederjacken funktionieren, wenn Marke und Zustand überzeugend sind."
+    "low": 7,
+    "typical": 11,
+    "high": 17,
+    "sell_days": 21,
+    "note": "Bundesweite Suche hilft, wenn die Jacke gut präsentiert wird."
    }
   ],
   "best_market": "vinted",
   "listing": {
-   "title": "Schwarze Lederjacke mit Reißverschlüssen",
-   "description": "Schwarze Lederjacke ohne erkennbare Marke. Größe ist auf den Fotos nicht lesbar. Material: Leder. Zustand gut, keine sichtbaren Flaws erkennbar; bitte die Fotos beachten. Privater Verkauf.",
+   "title": "Lederjacke Schwarz",
+   "description": "Schwarze Lederjacke in gebrauchtem, aber ordentlichem Zustand. Die Oberfläche zeigt sichtbare Falten und leichte Tragespuren. Bitte die Fotos genau ansehen, weitere Details sind nicht erkennbar. Privatverkauf.",
    "hashtags": [
     "lederjacke",
     "schwarz",
     "jacke",
-    "reissverschluss",
-    "unisex"
+    "vintage",
+    "gebraucht"
    ]
   },
   "tips": [
-   "Ein helles Foto bei Tageslicht macht Material und Zustand besser sichtbar.",
-   "Etikett, Innenfutter und Reißverschlüsse separat fotografieren, falls vorhanden.",
-   "Geruchsneutral und glatt aufgehängt einstellen, das erhöht die Verkaufschancen."
+   "Die Jacke gründlich reinigen und glatt aufhängen, damit die Oberfläche besser wirkt.",
+   "Nahaufnahmen von Reißverschlüssen, Nähten und eventuellen Etiketten ergänzen.",
+   "Im Herbst/Winter einstellen, dann ist die Nachfrage meist höher."
   ],
   "search_query": "Lederjacke schwarz",
-  "note": "Marke und Größe sind auf dem Bild nicht erkennbar, daher nur eine konservative Schätzung."
+  "note": "Marke, Größe und Material sind auf dem Foto nicht lesbar; die Schätzung basiert nur auf der Optik."
  }
 }

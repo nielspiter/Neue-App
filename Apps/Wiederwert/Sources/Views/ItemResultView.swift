@@ -9,6 +9,10 @@ struct ItemResultView: View {
     @Environment(BadgeStore.self) private var badges
 
     let image: UIImage
+    /// Freigestelltes Foto aus dem Fotostudio (Vorlage Vendly); ersetzt das Originalfoto in Inserat, Stapel und Karte.
+    @State private var studioImage: UIImage?
+    @State private var showStudio = false
+    private var listingImage: UIImage { studioImage ?? image }
     let analysis: ResaleAnalysis
     let isDemo: Bool
     let onRetake: () -> Void
@@ -28,6 +32,10 @@ struct ItemResultView: View {
     @State private var confirmed: Set<String> = []
     @State private var platform: ListingPlatform = .vinted
     @State private var handedOver = false
+    /// Nach der Übergabe die App verlassen (z. B. zu Vinted): bei der Rückkehr fragen, ob das Inserat online ist.
+    @State private var leftAfterHandover = false
+    @State private var askOnline = false
+    @Environment(\.scenePhase) private var scenePhase
     @State private var edits: [String: String] = [:]
     @State private var shareItems: [Any]?
 
@@ -48,7 +56,7 @@ struct ItemResultView: View {
                 if analysis.isUsable {
                     ToolbarItem(placement: .topBarTrailing) {
                         Button {
-                            if let card = ShareCard.render(image: image, analysis: analysis, showPrice: showPrice, theme: theme) {
+                            if let card = ShareCard.render(image: listingImage, analysis: analysis, showPrice: showPrice, theme: theme) {
                                 shareItems = [card]
                             }
                         } label: {
@@ -85,15 +93,57 @@ struct ItemResultView: View {
     }
 
     private var content: some View {
+        ScrollViewReader { reader in
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 header
-                if Selling.isOftenFaked(brand: analysis.item.brand, title: analysis.item.title) {
+                if analysis.needsAuthenticityCheck || Selling.isOftenFaked(brand: analysis.item.brand, title: analysis.item.title) {
                     FakeChecklist()
                 }
+                // Mangel- oder Stoff-Nahaufnahme ohne Gesamtbild: Übersichtsfoto statt Ablehnung (Astra-Urteil 2, Nr. 4).
+                if analysis.closeUp == true {
+                    Button(action: onRetake) {
+                        HStack(spacing: 12) {
+                            Image(systemName: "viewfinder").font(.title3).foregroundStyle(.orange)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(T("result.closeUp.title")).font(theme.font(.subheadline, weight: .semibold))
+                                Text(T("result.closeUp.body")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                            Spacer(minLength: 0)
+                            Image(systemName: "camera.fill").font(.footnote.weight(.bold)).foregroundStyle(theme.accent)
+                        }
+                        .padding(14)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .background(Color.orange.opacity(0.08), in: RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
+                }
+                // Sofort ausgewertet, ohne Etikettfoto: fehlende Marke oder Größe gleich hier ergänzen (genauerer Preis).
+                if canReanalyze && (analysis.item.brand.isEmpty || analysis.item.size.isEmpty) {
+                    Button {
+                        showCorrection = true
+                    } label: {
+                        HStack(spacing: 12) {
+                            Image(systemName: "tag").font(.title3).foregroundStyle(theme.accent)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(T(analysis.item.brand.isEmpty && analysis.item.size.isEmpty ? "result.labelHint.title" : analysis.item.brand.isEmpty ? "result.labelHint.brand" : "result.labelHint.size")).font(theme.font(.subheadline, weight: .semibold))
+                                Text(T("result.labelHint.body")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                            Spacer(minLength: 0)
+                            Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(.secondary)
+                        }
+                        .padding(14)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .cardSurface()
+                    }
+                    .buttonStyle(.plain)
+                }
+                // Reihenfolge (Astra-Urteil 2): Foto und Teil, Verkaufsurteil, Spanne mit Herkunft, Einstellpreis als Wahl, Inserat.
                 if showPrice {
-                    priceCard
                     VerdictCard(verdict: SellVerdict.judge(analysis))
+                    priceCard
                 }
                 ListingCheckCard(
                     analysis: analysis,
@@ -105,6 +155,7 @@ struct ItemResultView: View {
                     onChange: { showCorrection = true },
                     onCopied: markCopied
                 )
+                .id("listing")
                 if showPrice {
                     SectionHeader(T("result.markets"))
                     MarketComparison(
@@ -125,6 +176,13 @@ struct ItemResultView: View {
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
         }
+        .onAppear {
+            // Nur für Belegbilder (`-shotScrollTo listing`): direkt zur Inseratskarte mit „Dir bleiben“-Rechnung.
+            if UserDefaults.standard.string(forKey: "shotScrollTo") == "listing" {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { reader.scrollTo("listing", anchor: .top) }
+            }
+        }
+        }
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 8) {
                 if handedOver {
@@ -135,12 +193,27 @@ struct ItemResultView: View {
                         Label(T("result.next.only"), systemImage: "camera.fill")
                     }
                     .buttonStyle(.primary)
+                    // Falls die Plattform im Teilen-Menü fehlt oder das Foto nicht übernimmt: Foto in die Mediathek (obenauf),
+                    // Text liegt in der Zwischenablage, dann direkt die Seite „Artikel einstellen“ öffnen.
+                    Button {
+                        Task {
+                            _ = await Handover.saveToPhotos([listingImage])
+                            await UIApplication.shared.open(platform.sellURL)
+                        }
+                    } label: {
+                        Label(T("result.open.platform", platform.name), systemImage: "arrow.up.forward.app")
+                            .font(theme.font(.subheadline, weight: .semibold))
+                    }
+                    .tint(theme.accent)
+                    Text(T("result.open.hint")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
                 } else {
                     // Ein Knopf: Angaben bestätigen, ablegen, Text kopieren, Teilen-Menü mit Foto und Text öffnen.
                     Button {
                         handOver()
                     } label: {
                         Label(T("result.handover", platform.name), systemImage: "square.and.arrow.up")
+                            .lineLimit(1).minimumScaleFactor(0.85)
                     }
                     .buttonStyle(.primary)
                     Button {
@@ -161,6 +234,17 @@ struct ItemResultView: View {
             platform = Selling.preselectedPlatform(lastUsed: lastPlatform, recommended: analysis.bestMarket)
         }
         .onChange(of: platform) { _, new in lastPlatform = new.rawValue }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .background, handedOver { leftAfterHandover = true }
+            if phase == .active, leftAfterHandover, let savedItem, savedItem.stage < .listed {
+                leftAfterHandover = false
+                askOnline = true
+            }
+        }
+        .confirmationDialog(T("online.title"), isPresented: $askOnline, titleVisibility: .visible) {
+            Button(T("online.yes")) { if let savedItem { markOnline(savedItem, context: context) } }
+            Button(T("online.no"), role: .cancel) {}
+        }
         .sheet(isPresented: Binding(get: { shareItems != nil }, set: { if !$0 { shareItems = nil } })) {
             if let shareItems {
                 ShareSheet(items: shareItems) { _ in }
@@ -188,16 +272,34 @@ struct ItemResultView: View {
             try? context.save()
         }
         let text = Selling.applying(edits, to: Selling.listing(analysis, for: platform, price: listingPrice, shipping: Selling.shipping), platform: platform)
-        shareItems = Handover.items(title: text.title, text: text.text, photo: image)
+        shareItems = ListingHandover.items(title: text.title, text: text.text, photo: listingImage)
         handedOver = true
     }
 
     private var header: some View {
         HStack(alignment: .top, spacing: 16) {
-            Image(uiImage: image)
-                .resizable().scaledToFill()
-                .frame(width: 104, height: 138)
-                .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
+            VStack(spacing: 8) {
+                Image(uiImage: listingImage)
+                    .resizable().scaledToFill()
+                    .frame(width: 104, height: 138)
+                    .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
+                Button {
+                    showStudio = true
+                } label: {
+                    Label(T("result.studio"), systemImage: "wand.and.stars")
+                        .font(theme.font(.caption, weight: .semibold))
+                }
+                .tint(theme.accent)
+            }
+            .sheet(isPresented: $showStudio) {
+                PhotoStudioView(image: image) { cleaned in
+                    studioImage = cleaned
+                    if let savedItem {
+                        savedItem.photo = ImagePrep.thumbnailJPEG(cleaned)
+                        try? context.save()
+                    }
+                }
+            }
             VStack(alignment: .leading, spacing: 8) {
                 if !analysis.item.brand.isEmpty {
                     HStack(spacing: 6) {
@@ -230,7 +332,19 @@ struct ItemResultView: View {
     private var priceCard: some View {
         Card(padding: 20) {
             VStack(alignment: .leading, spacing: 14) {
-                PriceHero(estimate: analysis.price, caption: T("result.price"))
+                // Hauptwert ist die Spanne, nicht eine Einzelzahl: die Zahl ist eine Schätzung.
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(T("result.price")).font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.secondary)
+                    Text(EstimateRange.text(low: analysis.price.normalized.low, high: analysis.price.normalized.high) {
+                        Money.format($0, currency: analysis.price.normalized.currency)
+                    })
+                    .font(.system(size: 40, weight: .bold, design: theme.fontDesign))
+                    .foregroundStyle(theme.accent)
+                    .minimumScaleFactor(0.6).lineLimit(1)
+                    Text(Selling.priceSourceNote(of: analysis)).font(theme.font(.caption)).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .accessibilityElement(children: .combine)
                 ConfidenceBadge(Selling.confidence(of: analysis), reason: Selling.confidenceReason(of: analysis), style: .meter)
                 PriceStrategyPicker(estimate: analysis.price, selection: $strategy)
                 Label(T("result.haggle",
@@ -243,6 +357,14 @@ struct ItemResultView: View {
                 Text(T("result.keep")).font(theme.font(.caption)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 SourceNote(.estimated)
+                // Beleg direkt an der Zahl (Vorlage Bidstitch): verkaufte, nicht angebotene Artikel bei eBay.
+                if let url = Marketplaces.ebay.searchURL(for: analysis.searchQuery.isEmpty ? analysis.item.title : analysis.searchQuery) {
+                    Link(destination: url) {
+                        Label(T("result.soldProof"), systemImage: "checkmark.seal")
+                            .font(theme.font(.footnote, weight: .semibold))
+                    }
+                    .tint(theme.accent)
+                }
             }
         }
     }
@@ -250,6 +372,7 @@ struct ItemResultView: View {
     /// Was der Nutzer am Ergebnis ändern kann (Soll P3, P6).
     private var correctionFields: [CorrectionField] {
         [
+            CorrectionField(label: T("check.kind"), placeholder: T("correct.kind.ph"), value: analysis.item.category),
             CorrectionField(label: T("correct.brand"), placeholder: T("correct.brand.ph"), value: analysis.item.brand),
             CorrectionField(label: T("correct.size"), placeholder: "M, 38, W32/L34", value: analysis.item.size),
             CorrectionField(label: T("correct.material"), placeholder: T("correct.material.ph"), value: analysis.item.material),
@@ -270,7 +393,7 @@ struct ItemResultView: View {
     private func saveOnly() {
         Haptics.tap()
         guard savedItem == nil else { return }
-        let item = ClosetItem(analysis: analysis, photo: ImagePrep.thumbnailJPEG(image), strategy: strategy)
+        let item = ClosetItem(analysis: analysis, photo: ImagePrep.thumbnailJPEG(listingImage), strategy: strategy)
         context.insert(item)
         try? context.save()
         savedItem = item
@@ -282,7 +405,7 @@ struct ItemResultView: View {
     private func startSelling() {
         Haptics.tap()
         if savedItem == nil {
-            let item = ClosetItem(analysis: analysis, photo: ImagePrep.thumbnailJPEG(image), strategy: strategy)
+            let item = ClosetItem(analysis: analysis, photo: ImagePrep.thumbnailJPEG(listingImage), strategy: strategy)
             context.insert(item)
             try? context.save()
             savedItem = item

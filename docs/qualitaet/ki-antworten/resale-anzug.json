@@ -17,10 +17,26 @@
    "audience": "unknown"
   },
   "brand_confidence": "low",
+  "item_group": "other",
+  "price_class": "no_name",
+  "brand_clues": [],
+  "material_basis": "unknown",
+  "tags_attached": false,
+  "luxury_suspected": false,
+  "new_price": 0,
+  "notable": "",
+  "asking_price_seen": 0,
+  "price_reason": "Auf dem Bild ist kein einzelner verkaufbarer Gegenstand erkennbar, sondern eine Preisverleihung mit Personen und Urkunden.",
+  "evidence": {
+   "kind": "",
+   "brand": "",
+   "size": "",
+   "material": ""
+  },
   "condition": {
    "grade": "good",
    "flaws": [],
-   "summary": "Auf dem Bild ist kein verkäufliches Mode-/Accessoire-Item erkennbar, sondern eine Personenaufnahme mit Urkunden/Medaillen."
+   "summary": "Kein verkaufbarer Gegenstand sichtbar."
   },
   "price": {
    "low": 0,
@@ -35,7 +51,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht passend für diese Plattform, da kein Modeartikel erkennbar ist."
+    "note": "Nicht passend, da kein einzelner Second-Hand-Artikel erkennbar ist."
    },
    {
     "marketplace": "kleinanzeigen",
@@ -43,7 +59,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht passend, da kein einzelner Gebrauchsgegenstand aus Kleidung/Schuhe/Tasche/Accessoire sichtbar ist."
+    "note": "Nicht passend, da kein einzelner Second-Hand-Artikel erkennbar ist."
    },
    {
     "marketplace": "ebay",
@@ -51,17 +67,20 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht passend, da das Bild keinen klar identifizierbaren Verkaufsartikel zeigt."
+    "note": "Nicht passend, da kein einzelner Second-Hand-Artikel erkennbar ist."
    }
   ],
-  "best_market": "ebay",
+  "best_market": "kleinanzeigen",
   "listing": {
    "title": "",
    "description": "",
    "hashtags": []
   },
-  "tips": [],
+  "tips": [
+   "Bitte ein Foto des konkreten Verkaufsobjekts hochladen.",
+   "Bei Dokumenten/Urkunden ist ein Wiederverkauf meist nicht sinnvoll."
+  ],
   "search_query": "",
-  "note": "Das Foto zeigt Personen mit Auszeichnungen, aber keinen eindeutig identifizierbaren Modeartikel."
+  "note": "Kein verkaufbarer Gegenstand sichtbar."
  }
 }

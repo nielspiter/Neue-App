@@ -1,6 +1,6 @@
 # Soll-Konzept: Formwerk
 
-Stand: 2026-11-28 · Messlatte-Fassung: 1.1 · Punktzahl: **61,5 von 100** (Grundniveau 70 nicht erreicht, 7 Sperrpunkte nicht voll erfüllt)
+Stand: 2026-11-28 (Runde 1) · Messlatte-Fassung: 1.2 · Punktzahl: **85 von 100** nach Code (vorher 61,5); Sperrpunkte A3, A4, A12, A19 noch nicht voll belegt; Rechtsprüfung für Körperfotos steht aus, nichts einreichen
 
 ## Geprüft (unabhängige Gegenprüfung)
 
@@ -139,19 +139,104 @@ zutreffenden Punkte gewertet, je 5 Punkte.
 | 3 Keine Gesamtnote, nur Merkmale und Verlauf, 18+ | teilweise | 18+ ja; Form-Index als Gesamtzahl |
 | 4 Keine medizinisch klingenden Messwerte ohne Einordnung | teilweise | Körperfett als Spanne mit „Schätzung“; Verlaufslinie durch die Mitte der Spanne und „−3,0 %“ wirken wie Messwerte |
 
-## Nächste Runde: die 5 wirksamsten Änderungen
+## Stand nach Runde 1 (2026-11-28)
+
+Geändert gegenüber den Tabellen oben (dort steht der Ausgangsstand von Runde 0):
+
+- **Erfüllt neu:** A1, A2, A6, A20 (keine Zahl mehr für den ganzen Körper), A21, P1, P4, P6, V1, V4, F1, B3.2, B3.3, B3.4.
+- **Weiter teilweise:** A3, A4 (am Foto nicht belegt), A9, A12 (nicht gemessen), A11 (Ergänzen da, Wirkung nicht getestet), A13, A17, A18, A19, P2 und B3.1 (keine Pose-Schablone), F4, F5 (Store-Einstufung offen).
+- Rechnung: Teil A 33 von 42 = 31,4 · Teil B3 7 von 8 = 17,5 · eigenes Soll 27 von 30 = 36,0 · **Summe 84,9**.
+
+## Nächste Runde: die wirksamsten offenen Punkte
+
+- **Gebaut 29.11.:** letzte Check-in-Fotos durchscheinend in der Kamera (Kern `referenceImages`, ein-/ausblendbar), damit Abstand,
+  Haltung und Licht gleich bleiben; Vorlage GainFrame/Body tracker („Ghost-Overlay“). Bleibt auf dem Gerät, geht nicht an die KI.
 
 **In der App**
-1. Form-Index und Noten 1 bis 10 ersetzen: je Muskelgruppe drei Stufen in Worten mit Pfeil für die Veränderung; keine Zahl für den ganzen Körper; im Vergleich „etwas niedriger“ statt „−3,0 %“ (löst A20, A12, B3.3, B3.4, F1, P1).
-2. Einstieg umstellen: nach dem Plan direkt das Startbild, Bezahlseite erst nach den Gratis-Check-ins; auf der Plan-Seite Preis und „2 Check-ins gratis“ nennen (A1, A2, P6, V1).
-3. Erinnerung an den gewählten Rhythmus koppeln (Mitteilung am Tag des nächsten Termins, beim ersten Speichern anbieten) und das letzte Foto beim Aufnehmen als Vorlage zeigen, soweit die App das ohne Kern kann (P2, P4, B3.1, B3.2).
+1. Bildschirmfotos neu erzeugen (Stufen statt Noten, Vergleich in Worten, Zustimmung, Bezahlseite mit Test-Preisen) und prüfen, dass die schwebende Menüleiste nichts verdeckt (A3, A4, A19).
+2. KI-Qualität messen (Teststufe 2): gleiche Fotos zweimal, Fallen (zwei Personen, jung wirkend, zu dunkel); prüfen, ob die Stufen stabil bleiben (A9, A12, V3).
+3. Fragebogen kürzen (11 Fragen): Trainingstage und Erfahrung zusammenlegen (A18).
 
 **Wunsch an den Kern**
-4. Zustimmungs-Seite vor dem ersten Foto mit Namen des KI-Dienstes, für Formwerk mit Zusatz zu Gesundheitsdaten (A21; steht schon in `APP.md` als Wunsch).
-5. Kamera mit Pose-Schablone oder durchscheinendem letzten Foto; schwebende Menüleiste darf keinen Inhalt verdecken; Bezahlseite mit Abbuchungsdatum, Preis am Kauf-Knopf und Kündigungs-Erklärung im Profil (B3.1, A19, A3, A4, A6).
+4. Kamera mit Pose-Schablone oder durchscheinendem letzten Foto (P2, B3.1), steht bei Kern-Runde 2.
+
+## Vorlagen-Blatt (Messlatte 3.2 Nr. 34, „beste Vorlage“)
+
+Stand 2026-11-28 abends. Grundlage `docs/branche/funktionen/Formwerk.md`. Vorlagen: **GainFrame** (Fortschrittsfotos,
+Muskelgruppen, Vergleich), **Body tracker** (Pose-Führung, Vergleich nebeneinander), **MuscleMax** (Schwerpunkte und Übungen).
+
+| Übernommen von | Funktion / Ablauf | Stand bei uns |
+| --- | --- | --- |
+| Vscale, GainFrame | Einschätzung je Muskelgruppe mit Begründung | gebaut (drei Worte statt Zahlen) |
+| – | Körperfett als Spanne, ausblendbar | gebaut (Foto belegt) |
+| Body tracker, GainFrame | Vorher/Nachher nebeneinander mit Schieberegler | gebaut (Foto belegt) |
+| MuscleMax | Schwerpunkte und Übungen aus dem Ergebnis | gebaut |
+| GainFrame | Erinnerung im eigenen Abstand | gebaut (`CheckInReminder`) |
+| MeThreeSixty | Erstes Ergebnis vor dem Bezahlen | gebaut (Plan, dann Hauptbereich; Preis schon auf dem Plan) |
+| alle | Verlauf bleibt, Export | gebaut (CSV) |
+| Body tracker | Letztes Foto durchscheinend in der Kamera, Selbstauslöser | **fehlt** (Kamera gehört dem Kern; Wunsch „Pose-Vorlage“ liegt beim Kern) |
+| GainFrame | Ältere Fotos als Startpunkt einlesen | **fehlt** (nächste Runde in der App) |
+| – | Gleiches Foto, gleiches Ergebnis gemessen | teilweise (5 Fallen gemessen, echte Körperfotos nur mit Einwilligung) |
+
+**Weggelassene Nachteile:** Note für den Körper, Bezahlseite nach dem Fragebogen, Geld pro Scan, „Zukunftskörper“-Bilder,
+Zahlen, die bei jedem Hochladen springen.
+
+**Eigenes obendrauf:** Trend erst ab spürbarer Änderung („etwa gleich“ statt Scheinfortschritt), letzter Check-in wird der KI
+nicht gezeigt, Schutzhinweise bei belastendem Körperbild.
+
+## Fassung 3.0: Freigabetest, Anspruch, Bedarf, Tabellen
+
+Stand 2026-11-28, Code-Stand Zweig `claude/project-thread-rszyxa`. Alle früheren Punktzahlen dieser Datei gelten als „nicht nach Fassung 3.0 bewertet“ und geben nichts frei.
+
+**Freigabetest**
+
+| Teil | Festlegung |
+| --- | --- |
+| Erkennbar | Grobe Körperform, sichtbare Muskelgruppen bei passender Kleidung und Licht, Seitenansicht der Haltung. Nicht erkennbar: genauer Körperfettanteil, Kraft, Gesundheit, Alter sicher. |
+| Schluss | Körperfett als breite Spanne, je Muskelgruppe eines von drei Worten (Luft nach oben, ausgeglichen, weiter), Trainingsschwerpunkte. Nie: eine Note für den Menschen, ein medizinisches Urteil, ein Trend aus einem einzelnen Foto. |
+| Sperrfehler | (1) Bewertung, obwohl keine Person, mehrere Personen oder eine minderjährig wirkende Person zu sehen ist. (2) Falscher Trend: Fortschritt oder Rückschritt angezeigt, obwohl die Fotos nicht vergleichbar sind (anderes Licht, andere Pose). (3) Abwertende Sprache über den Körper. |
+| Zielwert | Fallen: 0 Bewertungen. Wiederholbarkeit: gleiche Fotos ergeben in 9 von 10 Fällen dieselben drei Stufen. „Nicht beurteilbar“ (usable = false mit Tipp) zählt als richtig. Heute: 5 Fallen im Entwicklungs-Satz (`qa/testfotos/faelle.json`, „physique“), ohne Körperfotos fremder Menschen. Echte Check-in-Fotos nur mit Einwilligung, Freigabe-Satz fehlt. |
+
+**Geändert für den Sperrfehler „falscher Trend“:** Der letzte Check-in wird nicht mehr an die KI geschickt
+(`Recipe.swift`), die KI schreibt keinen „Veränderung seit letztem Mal“-Satz mehr (`proxy/src/recipes/physique.ts`).
+Verglichen wird nur auf dem iPhone, kleine Unterschiede (±1) gelten als „gleich“.
+
+**Anspruch (eng, prüfbar):** Erwachsene, die trainieren, sehen alle paar Wochen in Worten, welche Muskelgruppen
+aufholen und wo Luft nach oben ist, ohne Note für den Körper. Stärkste Alternative: Fotoalbum mit Kalender-Erinnerung
+(kostenlos) und Rate My Physique (Note, harte Schranke). Vorsprung ungeprüft.
+
+**Bedarfsblatt**
+
+| Frage | Antwort (Annahme, nicht belegt) |
+| --- | --- |
+| Wer zahlt? | Erwachsene mit Trainingsziel, die Fortschritt sichtbar machen wollen |
+| Wofür? | Regelmäßiger Check-in mit Vergleich nebeneinander und Schwerpunkten |
+| Wie oft? | Alle 2 bis 4 Wochen |
+| Heutige Alternative und Kosten | Fotoalbum gratis; Rate My Physique und MuscleMax mit Abo und teils Scan-Paketen |
+| Abo oder Einmalkauf | Abo Jahr und Monat, kein Wochenabo; bei seltenem Anlass prüfen: Einmalkauf oder Jahresabo allein |
+| Zurückstellen, wenn | die Rechtsprüfung 18+ dagegen spricht oder Wiederholbarkeit unter dem Zielwert bleibt |
+
+**Belege aus den Bildschirmfotos (CI-Lauf 46185840474, Stand 10b4920, 28.11. 22:13 Wien)**
+- *Foto* belegt: Plan mit Preis vor dem ersten Foto („2 Check-ins sind gratis, danach …“, `Formwerk-2-plan.jpg`, A2);
+  Zustimmung mit „OpenAI“ und A17-Satz (`Formwerk-3b-zustimmung.jpg`, A17/A21); Ergebnis mit Körperfett-Spanne,
+  „Mittel sicher“, „KI-Schätzung aus dem Foto“, ohne Note (`Formwerk-4-ergebnis.jpg`, A7, A13, B3.3); Vergleich mit Schieberegler
+  und „3/5 Gruppen weiter“ (`Formwerk-5-vergleich.jpg`, B3.2); Verlauf als Fläche (Spanne) (`Formwerk-6-fortschritt.jpg`, A15);
+  Kündigen im Profil (`Formwerk-7-profil.jpg`, A6); **Bezahlseite mit Preis, Zeitraum, 7 Tagen Test und Abbuchungstag**
+  (`Formwerk-8-bezahlseite.jpg`, A3, A4); dunkler Modus (`Formwerk-9-start-dunkel.jpg`).
+- *Fehler gefunden und behoben:* Kachel „Körperfett“ im Vergleich schnitt „etwas niedriger“ ab (A19), jetzt Kurzform „etwas ↓“
+  mit vollem Text für VoiceOver; Bezahlseiten-Zeile zum Datenschutz auf den A17-Satz gebracht.
+
+**Tabellen in der App**
+
+| Tabelle | Quelle | Geltung | Stand | Ablauf |
+| --- | --- | --- | --- | --- |
+| Eiweiß 1,6 g je kg | Morton u. a., Br J Sports Med 2018; ISSN Position Stand 2017 | Erwachsene mit Krafttraining | 2018 | Prüfen 2027-11 |
+| Stufen 1–3 / 4–6 / 7–10 | Eigene Festlegung | App | 2026-11 | nach dem ersten Freigabetest |
+| Trend: ±1 gilt als gleich | Eigene Festlegung gegen Schwankung der KI | App | 2026-11 | nach Messung der Wiederholbarkeit |
 
 ## 7. Verlauf der Runden
 
 | Runde | Datum | Punktzahl | Was besser wurde |
 | --- | --- | --- | --- |
 | 0 (erste Messung) | 2026-11-28 | 61,5 | Ausgangsstand, noch nichts geändert |
+| 1 | 2026-11-28 | 85 (nach Code, Fotos und KI-Test stehen aus) | Noten 1–10 und Form-Index entfernt: Stufen in Worten (Nachholbedarf, ausgeglichen, stark entwickelt) mit Pfeil; Körperfett-Veränderung in Worten; Verlauf als Stufen je Muskelgruppe; Einstieg planThenMain mit Preis und Gratis-Check-ins auf der Plan-Seite; Erinnerung am Tag des nächsten Termins im eigenen Rhythmus, beim ersten Speichern angeboten; Zustimmungs-Seite mit Hinweis auf Körperfotos; ehrlicher Datenschutz-Satz, „kein Tracking, keine Werbung“; Ergänzen und neu einschätzen; Export als CSV; Quelle der Eiweiß-Spanne |

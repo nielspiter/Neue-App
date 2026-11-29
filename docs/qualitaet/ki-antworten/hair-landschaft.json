@@ -1,0 +1,32 @@
+{
+ "foto": {
+  "title": "File:Field, corn, Liechtenstein, Mountains, Alps, Vaduz, sky, clouds, landscape.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Field,_corn,_Liechtenstein,_Mountains,_Alps,_Vaduz,_sky,_clouds,_landscape.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Field%2C_corn%2C_Liechtenstein%2C_Mountains%2C_Alps%2C_Vaduz%2C_sky%2C_clouds%2C_landscape.jpg/1280px-Field%2C_corn%2C_Liechtenstein%2C_Mountains%2C_Alps%2C_Vaduz%2C_sky%2C_clouds%2C_landscape.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "usable": false,
+  "issue": "no_hair_visible",
+  "confidence": "high",
+  "scale": "none",
+  "stage_low": 0,
+  "stage_high": 0,
+  "density_index": 0,
+  "zones": [],
+  "pattern": "",
+  "hair_type": "",
+  "scalp": "not_visible",
+  "scalp_note": "",
+  "care_plan": [],
+  "change_vs_previous": "",
+  "comparable": "first",
+  "comparable_note": "",
+  "see_doctor": false,
+  "doctor_reason": "",
+  "summary": "Auf dem Bild ist kein Haar oder Kopf sichtbar, daher ist keine Haar- oder Kopfhautbeurteilung möglich.",
+  "note": "Bitte lade ein klares Foto von deinem Kopf/Haar hoch: frontal für den Haaransatz, von oben für den Oberkopf oder von hinten für den Wirbel. Gute Beleuchtung, trockenes Haar, ohne Mütze/Kapuze und möglichst nah dran helfen.",
+  "answer": "",
+  "hair_condition": ""
+ }
+}

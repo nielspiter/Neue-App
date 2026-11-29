@@ -1,0 +1,228 @@
+import SwiftUI
+import SwiftData
+import PhotoCore
+
+/// Wochenplan und Einkaufsliste: sieben Tage mit festen Gerichten passend zum Tagesziel, Einkauf zum Abhaken und Teilen.
+struct WeekPlanView: View {
+    @Environment(\.theme) private var theme
+    @Environment(\.modelContext) private var context
+    @Environment(PlanStore.self) private var planStore
+    /// `-weekTab 1` (nur Bildschirmfotos) öffnet gleich den Einkauf.
+    @State private var tab = UserDefaults.standard.integer(forKey: "weekTab")
+    @State private var logged: String?
+    @AppStorage("gain.shopping.checked") private var checkedRaw = ""
+
+    private var plan: WeekPlan {
+        WeekPlan.make(kcalTarget: planStore.plan?.kcalTarget ?? 2500, appetite: planStore.plan?.appetite)
+    }
+
+    var body: some View {
+        let plan = plan
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                Picker("", selection: $tab) {
+                    Text(T("week.tab.plan")).tag(0)
+                    Text(T("week.tab.shopping")).tag(1)
+                }
+                .pickerStyle(.segmented)
+                if tab == 0 { planList(plan) } else { shoppingList(plan) }
+            }
+            .padding(.horizontal, 20)
+            .padding(.bottom, 24)
+        }
+        .screenBackground()
+        .navigationTitle(T("week.title"))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if tab == 1 {
+                ToolbarItem(placement: .topBarTrailing) {
+                    ShareLink(item: shareText(plan)) { Image(systemName: "square.and.arrow.up") }
+                        .accessibilityLabel(T("week.share"))
+                }
+            }
+        }
+    }
+
+    // MARK: Plan
+
+    @ViewBuilder
+    private func planList(_ plan: WeekPlan) -> some View {
+        Text(T("week.intro")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+        // Vergangene Tage der Woche ausblenden; der Einkauf zählt weiter die ganze Woche.
+        ForEach(plan.days.filter { $0.date >= Calendar.current.startOfDay(for: .now) }, id: \.date) { day in
+            Card {
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack(alignment: .firstTextBaseline) {
+                        Text(day.date.formatted(.dateTime.weekday(.wide).day().month()))
+                            .font(theme.font(.headline, weight: .semibold))
+                        Spacer()
+                        Text("\(day.kcal.whole) kcal · \(day.protein.whole) g")
+                            .font(.footnote.monospacedDigit()).foregroundStyle(.secondary)
+                    }
+                    if day.factor != 1 {
+                        Text(T("week.factor", portionText(day.factor)))
+                            .font(.caption).foregroundStyle(theme.accent)
+                    }
+                    ForEach(day.dishes) { dish in
+                        HStack {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(slotTitle(dish.slot)).font(.caption).foregroundStyle(.secondary)
+                                Text(dishName(dish.id)).font(theme.font(.subheadline))
+                            }
+                            Spacer()
+                            if Calendar.current.isDateInToday(day.date) {
+                                Button {
+                                    log(dish, factor: day.factor)
+                                } label: {
+                                    Image(systemName: logged == dish.id ? "checkmark.circle.fill" : "plus.circle.fill")
+                                        .font(.title3).foregroundStyle(theme.accent)
+                                }
+                                .accessibilityLabel(T("week.log"))
+                            } else {
+                                Text("\((dish.kcal * day.factor).whole) kcal")
+                                    .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        SourceNote(.calculated, source: T("week.source"))
+    }
+
+    // MARK: Einkauf
+
+    @ViewBuilder
+    private func shoppingList(_ plan: WeekPlan) -> some View {
+        let checked = checkedSet(plan)
+        Text(T("week.shopping.intro")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+        Card {
+            VStack(spacing: 0) {
+                ForEach(plan.shopping) { item in
+                    Button {
+                        toggle(item.id, plan: plan)
+                    } label: {
+                        HStack(spacing: 12) {
+                            Image(systemName: checked.contains(item.id) ? "checkmark.circle.fill" : "circle")
+                                .foregroundStyle(checked.contains(item.id) ? theme.accent : .secondary)
+                            Text(ingredientName(item.id))
+                                .strikethrough(checked.contains(item.id))
+                                .foregroundStyle(checked.contains(item.id) ? .secondary : .primary)
+                            Spacer()
+                            Text(amountText(item.id, item.grams)).font(.subheadline.monospacedDigit()).foregroundStyle(.secondary)
+                        }
+                        .padding(.vertical, 10)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(checked.contains(item.id) ? .isSelected : [])
+                    if item.id != plan.shopping.last?.id { Divider() }
+                }
+            }
+        }
+        Text(T("week.shopping.footer")).font(.caption).foregroundStyle(.secondary)
+    }
+
+    // MARK: Hilfen
+
+    private func slotTitle(_ slot: PlanDish.Slot) -> String {
+        switch slot {
+        case .breakfast: return T("slot.breakfast")
+        case .lunch: return T("slot.lunch")
+        case .dinner: return T("slot.dinner")
+        case .snack: return T("week.slot.snack")
+        }
+    }
+
+    private func portionText(_ factor: Double) -> String {
+        factor.formatted(.number.precision(.fractionLength(0...2)))
+    }
+
+    /// Einkaufsübliche Einheiten: Milch in Litern, Eier in Stück (55 g), sonst g/kg.
+    private func amountText(_ id: String, _ grams: Double) -> String {
+        switch id {
+        case "milk": return "\((grams / 1000).formatted(.number.precision(.fractionLength(0...1)))) l"
+        case "eggs": return T("week.eggs", Int((grams / 55).rounded(.up)))
+        default: return amountText(grams)
+        }
+    }
+
+    private func amountText(_ grams: Double) -> String {
+        grams >= 1000
+            ? "\((grams / 1000).formatted(.number.precision(.fractionLength(0...2)))) kg"
+            : "\(grams.whole) g"
+    }
+
+    private func dishName(_ id: String) -> String {
+        switch id {
+        case "oatbowl": return T("dish.oatbowl")
+        case "eggtoast": return T("dish.eggtoast")
+        case "skyrbowl": return T("dish.skyrbowl")
+        case "chickenrice": return T("dish.chickenrice")
+        case "bolognese": return T("dish.bolognese")
+        case "beanwrap": return T("dish.beanwrap")
+        case "salmonpotato": return T("dish.salmonpotato")
+        case "chickenpasta": return T("dish.chickenpasta")
+        case "potatoeggpan": return T("dish.potatoeggpan")
+        case "shake": return T("dish.shake")
+        case "yoghurtnuts": return T("dish.yoghurtnuts")
+        case "cheesebread": return T("dish.cheesebread")
+        default: return id
+        }
+    }
+
+    private func ingredientName(_ id: String) -> String {
+        switch id {
+        case "oats": return T("ing.oats")
+        case "milk": return T("ing.milk")
+        case "banana": return T("ing.banana")
+        case "peanutbutter": return T("ing.peanutbutter")
+        case "eggs": return T("ing.eggs")
+        case "bread": return T("ing.bread")
+        case "cheese": return T("ing.cheese")
+        case "oil": return T("ing.oil")
+        case "skyr": return T("ing.skyr")
+        case "berries": return T("ing.berries")
+        case "honey": return T("ing.honey")
+        case "nuts": return T("ing.nuts")
+        case "chicken": return T("ing.chicken")
+        case "rice": return T("ing.rice")
+        case "broccoli": return T("ing.broccoli")
+        case "pasta": return T("ing.pasta")
+        case "beef": return T("ing.beef")
+        case "tomatosauce": return T("ing.tomatosauce")
+        case "wraps": return T("ing.wraps")
+        case "beans": return T("ing.beans")
+        case "salmon": return T("ing.salmon")
+        case "potatoes": return T("ing.potatoes")
+        case "yoghurt": return T("ing.yoghurt")
+        default: return id
+        }
+    }
+
+    /// Häkchen gelten nur für die laufende Woche.
+    private func checkedSet(_ plan: WeekPlan) -> Set<String> {
+        let parts = checkedRaw.split(separator: "|", maxSplits: 1).map(String.init)
+        guard parts.count == 2, parts[0] == plan.key else { return [] }
+        return Set(parts[1].split(separator: ",").map(String.init))
+    }
+
+    private func toggle(_ id: String, plan: WeekPlan) {
+        var set = checkedSet(plan)
+        if set.contains(id) { set.remove(id) } else { set.insert(id) }
+        checkedRaw = plan.key + "|" + set.sorted().joined(separator: ",")
+        Haptics.tick()
+    }
+
+    private func shareText(_ plan: WeekPlan) -> String {
+        ([T("week.share.title")] + plan.shopping.map { "• \(ingredientName($0.id)): \(amountText($0.id, $0.grams))" })
+            .joined(separator: "\n")
+    }
+
+    private func log(_ dish: PlanDish, factor: Double) {
+        context.insert(Meal(name: dishName(dish.id), kcal: (dish.kcal * factor).rounded(), protein: (dish.protein * factor).rounded()))
+        try? context.save()
+        Haptics.success()
+        logged = dish.id
+    }
+}

@@ -3,10 +3,23 @@
 # Rezepte aus dem Sammelzweig, Modell-/Schärfe-Schalter aus dem Kern-Stand (nur in der CI zusammengesetzt, nichts eingecheckt).
 name: Modellvergleich
 
+# Messlatte Nr. 36 (Inhaber 29.11.): in der Testphase keine bezahlten Modell- oder Chat-Vergleiche. Nur noch von Hand,
+# einmal vor dem Einreichen mit dem Modell für die Veröffentlichung und nach dem Ja des Inhabers zu den Kosten.
 on:
-  push:
-    branches: [claude/project-thread-3eas0q]
-    paths: ["qa/modellvergleich/anfrage.txt"]
+  workflow_dispatch:
+    inputs:
+      ja_des_inhabers:
+        description: "Modellvergleich: wo hat der Inhaber zugestimmt (Datum, Thread)? Leer lassen bei Rezepttest."
+        required: false
+      rezept_zweig:
+        description: "Rezepttest: Rezept-Datei aus diesem Zweig statt aus dem Sammelzweig (z. B. claude/project-thread-sdktc6)"
+        required: false
+      rezept_datei:
+        description: "Rezepttest: Pfad der Rezept-Datei (z. B. proxy/src/recipes/correction.ts)"
+        required: false
+      rezepttest:
+        description: "Rezepttest nach Nr. 36 (nur Testmodell, eine App, kleiner Satz): Pfad der Fall-Datei, z. B. qa/modellvergleich/rezepttest-rotstift.json"
+        required: false
 
 concurrency:
   group: modellvergleich
@@ -30,14 +43,28 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Ja des Inhabers vorhanden?
+        run: |
+          RT="${{ github.event.inputs.rezepttest }}"
+          if [ -n "$RT" ]; then
+            # Rezepttest: nur eine Variante mit dem Testmodell, mit Rezept, höchstens 12 Auswertungen.
+            python3 -c "import json,sys; s=json.load(open(sys.argv[1])); v=s['varianten']; n=len(s['faelle'])*int(s.get('wiederholungen',1)); assert len(v)==1 and v[0]['model']=='gpt-5.4-mini' and not v[0].get('ohne_rezept') and n<=12, 'kein Rezepttest nach Nr. 36'" "$RT"
+            echo "SPEC=$RT" >> "$GITHUB_ENV"
+          else
+            [ -n "${{ github.event.inputs.ja_des_inhabers }}" ] || { echo "::error::Nr. 36: ohne Ja des Inhabers kein Vergleich"; exit 1; }
+          fi
       - name: Vermittler zusammensetzen und vier Varianten starten
         run: |
           [ -n "$OPENAI_API_KEY" ] || { echo "::error::Secret OPENAI_API_KEY fehlt"; exit 1; }
           git fetch -q origin "$SAMMEL" "$KERN"
           rm -rf proxy && git checkout "origin/$SAMMEL" -- proxy
-          for f in src/index.ts src/providers/openai.ts src/providers/types.ts src/recipes/types.ts; do
-            git show "origin/$KERN:proxy/$f" > "proxy/$f"
-          done
+          RZ="${{ github.event.inputs.rezept_zweig }}"; RD="${{ github.event.inputs.rezept_datei }}"
+          if [ -n "$RZ" ] && [ -n "$RD" ]; then
+            case "$RD" in proxy/src/recipes/*.ts) ;; *) echo "::error::nur eine Rezept-Datei"; exit 1;; esac
+            git fetch -q origin "$RZ" && git checkout FETCH_HEAD -- "$RD"
+            echo "Rezept aus $RZ $(git rev-parse --short FETCH_HEAD): $RD" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+          # Der Kern (Modell-/Schärfe-Schalter) ist seit 29.11. im Sammelzweig, keine Überlagerung mehr nötig.
           # Starke Modelle denken länger: Zeitgrenze des Vermittlers nur hier anheben.
           sed -i 's/timeout: 45_000/timeout: 280_000/' proxy/src/providers/openai.ts
           cd proxy && npm ci --silent && npm run registry && cd ..
@@ -54,14 +81,18 @@ jobs:
           python3 scripts/qa_synth_schule.py "$RUNNER_TEMP/synth" "$RUNNER_TEMP/schriften"
           echo "SYNTH_DIR=$RUNNER_TEMP/synth" >> "$GITHUB_ENV"
       - name: Vergleichen
-        run: python3 scripts/qa_modellvergleich.py .
+        run: |
+          if [ -z "$SPEC" ]; then SPEC=$(grep -v '^#' qa/modellvergleich/anfrage.txt | grep -o 'qa/modellvergleich/[^ ]*\.json' | tail -1); fi
+          export SPEC=${SPEC:-qa/modellvergleich/faelle.json}
+          echo "Fälle: $SPEC"
+          python3 scripts/qa_modellvergleich.py .
       - name: Ergebnis ins Repo legen
         if: always()
         run: |
           tail -n 5 proxy-*.log || true
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/qualitaet/modellvergleich docs/qualitaet/kosten.md docs/qualitaet/ki-budget.json
+          git add docs/qualitaet/modellvergleich docs/qualitaet/kosten.md docs/qualitaet/ki-budget.json; [ -d docs/qualitaet/rezepttest ] && git add docs/qualitaet/rezepttest
           git commit -qm "Modellvergleich: Ergebnis [skip ci]" || exit 0
           git stash -u -q || true   # zusammengesetzter Vermittler, nicht einchecken
           for i in 1 2 3 4; do

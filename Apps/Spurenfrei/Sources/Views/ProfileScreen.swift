@@ -9,6 +9,9 @@ struct ProfileScreen: View {
     @AppStorage(AllergyProfile.storageKey) private var answersData = Data()
     @AppStorage(Household.extrasKey) private var extrasData = Data()
     @AppStorage(Household.activeKey) private var activeID = Person.meID
+    @AppStorage(RecheckReminder.enabledKey) private var reminderOn = false
+    @State private var reminderDenied = false
+    @Query private var checks: [Check]
 
     private var people: [Person] { Household.people(answersData: answersData, extrasData: extrasData) }
     private var extras: [ExtraPerson] { Household.extras(from: extrasData) }
@@ -41,6 +44,22 @@ struct ProfileScreen: View {
                 } footer: {
                     Text(T("profile.people.footer"))
                 }
+                Section {
+                    Toggle(isOn: Binding(get: { reminderOn }, set: setReminder)) {
+                        Label(T("reminder.toggle"), systemImage: "bell.badge")
+                    }
+                } footer: {
+                    Text(reminderDenied ? T("reminder.denied") : T("reminder.footer"))
+                }
+                Section {
+                    NavigationLink {
+                        AliasLookupView()
+                    } label: {
+                        Label(T("lookup.title"), systemImage: "character.book.closed")
+                    }
+                } footer: {
+                    Text(T("lookup.link.footer"))
+                }
                 Section(T("profile.section.badges")) {
                     BadgeGrid(store: badges)
                 }
@@ -72,11 +91,27 @@ struct ProfileScreen: View {
         if ids.contains(activeID) { activeID = Person.meID }
     }
 
+    private func setReminder(_ on: Bool) {
+        reminderDenied = false
+        guard on else {
+            reminderOn = false
+            RecheckReminder.reschedule(checks: checks)
+            return
+        }
+        Task { @MainActor in
+            let allowed = await RecheckReminder.requestPermission()
+            reminderOn = allowed
+            reminderDenied = !allowed
+            RecheckReminder.reschedule(checks: checks)
+        }
+    }
+
     private func deleteAll() {
+        RecheckReminder.removeAll()
         try? context.delete(model: Check.self)
         try? context.save()
         badges.reset()
-        for key in [Keys.cardShown, Keys.cardLanguage, Household.extrasKey, Household.activeKey] {
+        for key in [Keys.cardShown, Keys.cardLanguage, Household.extrasKey, Household.activeKey, RecheckReminder.enabledKey] {
             UserDefaults.standard.removeObject(forKey: key)
         }
     }

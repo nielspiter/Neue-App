@@ -8,70 +8,89 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "Unbekannte schwarze Lederjacke",
+   "title": "Lederjacke",
    "brand": "",
-   "category": "Jacke",
-   "size": "unknown",
-   "color": "schwarz",
-   "material": "Leder",
-   "audience": "unisex"
+   "category": "Lederjacke",
+   "size": "",
+   "color": "Schwarz",
+   "material": "vermutlich Leder",
+   "audience": "unknown"
   },
   "brand_confidence": "low",
+  "item_group": "jacket_coat",
+  "price_class": "no_name",
+  "brand_clues": [],
+  "material_basis": "visual",
+  "tags_attached": false,
+  "luxury_suspected": false,
+  "new_price": 0,
+  "notable": "",
+  "asking_price_seen": 0,
+  "price_reason": "Eine schwarze Lederjacke ohne erkennbare Marke erzielt gebraucht je nach Zustand meist nur einen mittleren zweistelligen Betrag; die sichtbaren Falten und Gebrauchsspuren drücken den Preis etwas.",
+  "evidence": {
+   "kind": "Form und Reißverschlüsse",
+   "brand": "",
+   "size": "",
+   "material": "Oberfläche und Narbung sichtbar"
+  },
   "condition": {
    "grade": "good",
-   "flaws": [],
-   "summary": "Der Zustand wirkt insgesamt gut; die Oberfläche zeigt normale Gebrauchsspuren und Falten, aber keine klar erkennbaren größeren Schäden."
+   "flaws": [
+    "sichtbare Falten",
+    "leichte Gebrauchsspuren an der Oberfläche"
+   ],
+   "summary": "Gebrauchtzustand mit sichtbaren Falten und leichten Tragespuren; insgesamt noch gut verkäuflich."
   },
   "price": {
-   "low": 25,
-   "typical": 45,
-   "high": 70,
+   "low": 7,
+   "typical": 12,
+   "high": 18,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 25,
-    "typical": 45,
-    "high": 70,
+    "low": 7,
+    "typical": 12,
+    "high": 18,
     "sell_days": 14,
-    "note": "Gute Plattform für Lederjacken, wenn die Fotos den Zustand klar zeigen."
+    "note": "Gut für Modekäufer, Lederjacken verkaufen sich hier meist zügig."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 20,
-    "typical": 40,
-    "high": 60,
+    "low": 6,
+    "typical": 10,
+    "high": 15,
     "sell_days": 10,
-    "note": "Lokal oft schneller verkäuflich, aber mit mehr Verhandlungsspielraum."
+    "note": "Lokal oft schneller verkäuflich, aber mit etwas mehr Verhandlungsspielraum."
    },
    {
     "marketplace": "ebay",
-    "low": 25,
-    "typical": 45,
-    "high": 75,
+    "low": 7,
+    "typical": 11,
+    "high": 17,
     "sell_days": 21,
-    "note": "Kann für Lederjacken mit guten Fotos funktionieren, besonders bei genauer Beschreibung."
+    "note": "Bundesweite Reichweite hilft, wenn die Jacke gut präsentiert wird."
    }
   ],
-  "best_market": "kleinanzeigen",
+  "best_market": "vinted",
   "listing": {
-   "title": "Schwarze Lederjacke Unisex, gut erhalten",
-   "description": "Schwarze Lederjacke in gutem gebrauchten Zustand. Größe ist auf dem Foto nicht erkennbar, daher bitte anhand der Bilder kaufen. Material: Leder. Normale Gebrauchsspuren und Falten sichtbar, keine weiteren Schäden erkennbar. Privatverkauf.",
+   "title": "Lederjacke schwarz",
+   "description": "Schwarze Lederjacke in gebrauchtem Zustand mit sichtbaren Falten und leichten Tragespuren. Die Jacke wirkt insgesamt noch gut tragbar. Privatverkauf.",
    "hashtags": [
-    "lederjacke",
+    "Lederjacke",
     "schwarz",
-    "jacke",
-    "unisex",
+    "Vintage",
+    "Jacke",
     "gebraucht"
    ]
   },
   "tips": [
-   "Die Marke bzw. das Größenetikett noch fotografieren, falls vorhanden.",
-   "Die Jacke glatt aufhängen und bei Tageslicht von vorne und innen fotografieren.",
-   "Falls echte Lederjacke: den Materialhinweis klar in die Anzeige schreiben."
+   "Die Jacke glatt aufhängen und bei Tageslicht fotografieren.",
+   "Innenetikett und Reißverschlüsse mit ablichten, falls vorhanden.",
+   "Im Herbst/Winter einstellen, dann ist die Nachfrage höher."
   ],
-  "search_query": "schwarze Lederjacke",
-  "note": "Marke und Größe sind auf dem Bild nicht erkennbar, daher nur eine vorsichtige Schätzung."
+  "search_query": "Lederjacke schwarz",
+  "note": "Marke und Größe sind auf dem Foto nicht erkennbar."
  }
 }

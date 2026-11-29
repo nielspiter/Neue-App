@@ -104,6 +104,21 @@ final class HaltungscheckTests: XCTestCase {
         XCTAssertEqual(result.rangeText, "85–95°")
     }
 
+    func testExportCSV() throws {
+        let first = check("squat", daysAgo: 3, faults: ["knees_cave_in"])
+        first.note = "schwer; aber gut"
+        first.load = "60 kg × 5"
+        let csv = ExportFile.csv([first])
+        let lines = csv.split(separator: "\n")
+        XCTAssertEqual(lines.count, 2)
+        XCTAssertTrue(lines[1].contains("60 kg × 5"))
+        // Semikolon im Text wird in Anführungszeichen gesetzt.
+        XCTAssertTrue(lines[1].contains("\"schwer; aber gut\""))
+        XCTAssertNil(ExportFile.writeCSV([]))
+        let analysis = try demo()
+        XCTAssertTrue(ExportFile.summary(exercise: .squat, analysis: analysis).contains("1. "))
+    }
+
     func testSquatDepthLine() {
         XCTAssertEqual(TechniqueMath.squatDepth(knee: 85), .yes)
         XCTAssertEqual(TechniqueMath.squatDepth(knee: 110), .almost)

@@ -13,20 +13,20 @@ enum AppRecipe {
         onAccent: .white,
         fontDesign: .default,
         cornerRadius: 16,
-        scanSymbol: "tag.fill",
+        scanSymbol: "camera.fill",
         surface: .filled,
         buttonShape: .rounded,
         buttonFill: .solid,
         backdrop: .grouped,
         headingWeight: .bold,
         layout: LayoutVariants(
-            shell: .classic,
+            shell: .dock,
             onboardingProgress: .counter,
             onboardingOptions: .rows,
             onboardingCentered: true,
             entry: .straightToScan,
-            paywall: .spotlight,
-            discovery: .rings,
+            paywall: .calm,
+            discovery: .calm,
             captureFrame: .portrait,
             roadmap: .stepper
         )
@@ -61,12 +61,13 @@ enum AppRecipe {
             PaywallBenefit(systemImage: "text.badge.checkmark", text: T("paywall.b.listing"), freeValue: "✓"),
             PaywallBenefit(systemImage: "shippingbox.fill", text: T("paywall.b.plan"), freeValue: "✓")
         ],
-        symbol: "tag.fill"
+        symbol: "tag.fill",
+        freeNote: T("paywall.free")
     )
 
-    static func scanConfig(answers: OnboardingAnswers) -> ScanFlowConfig {
+    static func scanConfig(answers: OnboardingAnswers, checkingOffer: Bool = false) -> ScanFlowConfig {
         ScanFlowConfig(
-            title: T("scan.title"),
+            title: checkingOffer ? T("bargain.scan.title") : T("scan.title"),
             tips: [T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3")],
             analyzingSteps: [T("scan.step.1"), T("scan.step.2"), T("scan.step.3"), T("scan.step.4")],
             descriptionPrompt: T("scan.describe"),
@@ -74,8 +75,11 @@ enum AppRecipe {
                 ExtraShot(title: T("scan.extra.label"), hint: T("scan.extra.label.hint")),
                 ExtraShot(title: T("scan.extra.flaw"), hint: T("scan.extra.flaw.hint"))
             ],
+            // Ein Fingertipp weniger: gleich nach dem Foto auswerten (Zusatzfotos bleiben vor dem Auslösen möglich).
+            autoAnalyzeAfterFirstShot: true,
             context: {
                 var context: [String: String] = [:]
+                if checkingOffer { context["mode"] = "check_offer" }
                 let markets = answers.list("markets").filter { $0 != "none" }
                 if !markets.isEmpty { context["preferred_markets"] = markets.joined(separator: ", ") }
                 switch answers["goal"] {
@@ -117,8 +121,9 @@ enum AppRecipe {
                     OnboardingOption("vinted", title: "Vinted", systemImage: "tshirt.fill"),
                     OnboardingOption("kleinanzeigen", title: "Kleinanzeigen", systemImage: "mappin.and.ellipse"),
                     OnboardingOption("ebay", title: "eBay", systemImage: "hammer.fill"),
-                    OnboardingOption("none", title: T("q.markets.none"), systemImage: "sparkles")
-                ])
+                    OnboardingOption("none", title: T("q.markets.none"), systemImage: "sparkles", isExclusive: true)
+                ]),
+                isSkippable: true
             ),
             OnboardingQuestion(
                 id: "goal", title: T("q.goal.title"), subtitle: T("q.goal.sub"),

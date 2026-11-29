@@ -31,6 +31,7 @@ struct CheckReport: View {
             VerdictBanner(verdict: verdict, productName: productName, brand: brand)
             nextStepCard
             if analysis.kind == .label { readingLine }
+            if let claims = analysis.claims, !claims.isEmpty { claimsLine(claims) }
             if !photos.isEmpty { photoStrip }
             if let changes { changeCard(changes) }
             if profile.isEmpty { emptyProfileCard }
@@ -69,6 +70,14 @@ struct CheckReport: View {
         }()
         return Label(text, systemImage: symbol)
             .font(theme.font(.footnote, weight: .semibold))
+            .foregroundStyle(.secondary)
+            .padding(.horizontal, 4)
+    }
+
+    /// Was der Hersteller selbst angibt (z. B. "glutenfrei"). Wie bei Is It GF: Information, du entscheidest selbst.
+    private func claimsLine(_ claims: [String]) -> some View {
+        Label(T("report.claims", claims.joined(separator: ", ")), systemImage: "tag")
+            .font(theme.font(.footnote))
             .foregroundStyle(.secondary)
             .padding(.horizontal, 4)
     }

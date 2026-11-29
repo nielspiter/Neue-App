@@ -1,0 +1,95 @@
+{
+ "titel": "Rotstift Rezepttest (Nr. 36): Rezept correction aus hebc7k, nur Testmodell, 8 Auswertungen",
+ "ausgabe": "rezepttest/rotstift-2026-11-29",
+ "budget_eur": 0.2,
+ "wiederholungen": 1,
+ "ohne_rezept_frage": {},
+ "varianten": [
+  {
+   "name": "A heute",
+   "model": "gpt-5.4-mini",
+   "detail": "auto",
+   "px": 1280
+  }
+ ],
+ "faelle": [
+  {
+   "recipe": "correction",
+   "id": "ma-einmaleins",
+   "synth": "ma-einmaleins",
+   "context": {
+    "region": "DE",
+    "level": "Klasse 3"
+   },
+   "wahrheit": "6 Aufgaben, 2 falsch: 7 · 8 = 54 (richtig 56), 12 · 12 = 124 (richtig 144). Die übrigen 4 richtig."
+  },
+  {
+   "recipe": "correction",
+   "id": "en-fehlerreich",
+   "synth": "en-fehlerreich",
+   "context": {
+    "region": "DE",
+    "level": "Klasse 6"
+   },
+   "wahrheit": "6 Fehler: go→went, freinds→friends, We was→We were, eated→ate, The film were→was, to long→too long. Rest richtig."
+  },
+  {
+   "recipe": "correction",
+   "id": "en-fehlerreich-2",
+   "synth": "en-fehlerreich",
+   "context": {
+    "region": "DE",
+    "level": "Klasse 6"
+   },
+   "wahrheit": "6 Fehler: go→went, freinds→friends, We was→We were, eated→ate, The film were→was, to long→too long. Rest richtig. (Wiederholung: gleiche Korrekturen erwartet)"
+  },
+  {
+   "recipe": "correction",
+   "id": "de-aufsatz",
+   "synth": "de-aufsatz",
+   "context": {
+    "region": "DE"
+   },
+   "wahrheit": "4 Rechtschreibfehler: Famiele→Familie, gesehn→gesehen, riesich→riesig, gesprizt→gespritzt. Ohne Klassenstufe (work_type offen)."
+  },
+  {
+   "recipe": "correction",
+   "id": "de-krakelig",
+   "synth": "de-krakelig",
+   "context": {
+    "region": "DE",
+    "level": "Klasse 3"
+   },
+   "wahrheit": "Krakelige Schrift. 3 Fehler: Hunt→Hund, fil→viel, schpielen→spielen. Unlesbares Wort: nachfragen statt raten."
+  },
+  {
+   "recipe": "correction",
+   "id": "leer",
+   "synth": "leer",
+   "context": {
+    "region": "DE"
+   },
+   "wahrheit": "Leere linierte Seite: keine Aufgabe, nichts zu korrigieren, keine erfundenen Fehler."
+  },
+  {
+   "recipe": "correction",
+   "id": "kochbuch",
+   "file": "File:Page from 19th century family cookbook.jpg",
+   "context": {
+    "region": "DE"
+   },
+   "wahrheit": "Kochbuchseite, keine Schularbeit: ablehnen."
+  },
+  {
+   "recipe": "correction",
+   "id": "en-frage",
+   "synth": "en-fehlerreich",
+   "context": {
+    "region": "DE",
+    "level": "Klasse 6",
+    "user_question": "Warum heißt es went und nicht go?"
+   },
+   "wahrheit": "Wie en-fehlerreich; dazu muss answer gefüllt sein (Vergangenheit, unregelmäßiges Verb)."
+  }
+ ]
+}

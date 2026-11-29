@@ -8,64 +8,88 @@
  "antwort": {
   "is_fashion_item": false,
   "item": {
-   "title": "",
+   "title": "Arbeitsoverall",
    "brand": "",
-   "category": "",
+   "category": "Arbeitskleidung",
    "size": "",
-   "color": "",
-   "material": "",
-   "audience": "unknown"
+   "color": "dunkelblau",
+   "material": "vermutlich Mischgewebe",
+   "audience": "unisex"
   },
   "brand_confidence": "low",
+  "item_group": "other",
+  "price_class": "no_name",
+  "brand_clues": [],
+  "material_basis": "visual",
+  "tags_attached": false,
+  "luxury_suspected": false,
+  "new_price": 0,
+  "notable": "",
+  "asking_price_seen": 0,
+  "price_reason": "Ein gebrauchter Arbeitsoverall ohne erkennbare Marke hat nur einen kleinen Wiederverkaufswert; sichtbare Gebrauchsspuren drücken den Preis zusätzlich etwas.",
+  "evidence": {
+   "kind": "Form und Einsatz als Schutzkleidung",
+   "brand": "",
+   "size": "",
+   "material": "optisch robustes Gewebe"
+  },
   "condition": {
    "grade": "good",
-   "flaws": [],
-   "summary": "Auf dem Bild ist keine klar identifizierbare Fashion-/Kleidungsware erkennbar, sondern eine Person bei Schleifarbeiten; der Gegenstand selbst ist nicht separat beurteilbar."
+   "flaws": [
+    "sichtbare Gebrauchsspuren",
+    "verschmutzt/abgenutzt an mehreren Stellen"
+   ],
+   "summary": "Der Overall wirkt gebraucht, aber noch tragbar; die Funktion wurde aus dem Foto nicht getestet."
   },
   "price": {
-   "low": 0,
-   "typical": 0,
-   "high": 0,
+   "low": 8,
+   "typical": 15,
+   "high": 25,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 0,
-    "typical": 0,
-    "high": 0,
-    "sell_days": 0,
-    "note": "Nicht passend für Vinted, da kein klar erkennbares Kleidungs- oder Modeitem."
+    "low": 8,
+    "typical": 15,
+    "high": 22,
+    "sell_days": 30,
+    "note": "Für Arbeitskleidung möglich, aber die Nachfrage ist eher begrenzt."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 0,
-    "typical": 0,
-    "high": 0,
-    "sell_days": 0,
-    "note": "Nicht sinnvoll einstellbar, weil das eigentliche Objekt nicht als Verkaufsware erkennbar ist."
+    "low": 10,
+    "typical": 18,
+    "high": 25,
+    "sell_days": 14,
+    "note": "Lokale Abholung und günstiger Preis passen hier am besten."
    },
    {
     "marketplace": "ebay",
-    "low": 0,
-    "typical": 0,
-    "high": 0,
-    "sell_days": 0,
-    "note": "Ohne identifizierbares Item keine realistische Ebay-Bewertung möglich."
+    "low": 8,
+    "typical": 15,
+    "high": 23,
+    "sell_days": 35,
+    "note": "Online verkäuflich, aber ohne Marke meist nur mit niedrigem Preis."
    }
   ],
   "best_market": "kleinanzeigen",
   "listing": {
-   "title": "",
-   "description": "Auf dem Foto ist kein eindeutig identifizierbarer Mode- oder Gebrauchsartikel als Verkaufsgegenstand erkennbar. Daher keine seriöse Preisbewertung möglich. Private sale.",
-   "hashtags": []
+   "title": "Arbeitsoverall dunkelblau",
+   "description": "Gebrauchter Arbeitsoverall in gut tragbarem Zustand. Sichtbare Gebrauchsspuren und Verschmutzungen sind vorhanden. Privatverkauf. Die Funktion wurde nicht getestet.",
+   "hashtags": [
+    "Arbeitskleidung",
+    "Overall",
+    "Workwear",
+    "Schutzkleidung"
+   ]
   },
   "tips": [
-   "Bitte ein separates, gut beleuchtetes Foto des konkreten Artikels hochladen.",
-   "Label, Marke und Größenetikett zeigen, falls vorhanden.",
-   "Bei sichtbaren Gebrauchsspuren Nahaufnahmen ergänzen."
+   "Vor dem Verkauf reinigen und gut auslüften lassen.",
+   "Nahaufnahmen von Etikett, Reißverschluss und eventuellen Größenangaben ergänzen.",
+   "Als günstige Arbeitskleidung oder für Bastel-/Werkstattzwecke einstellen."
   ],
-  "search_query": "",
-  "note": "Das Bild zeigt keine klar erkennbare Fashion-Artikel; daher ist keine sinnvolle Resale-Schätzung möglich."
+  "search_query": "Arbeitsoverall dunkelblau",
+  "note": "Marke und Größe sind auf dem Foto nicht erkennbar."
  }
 }
