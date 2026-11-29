@@ -25,6 +25,32 @@ Zweite Prüfung (erste: 67,3 am Stand `03cc531`). „Erfüllt“ nur mit Foto od
 2. Einstieg: Das Rezept führt nach dem Plan weiter zur Bezahlseite (`entry: .planThenPaywall`). Dass man vorher ein Gratis-Ergebnis sieht, ist nicht belegt (A1 teilweise). Die Begrüßung verspricht weiter „Nährstoffe in Sekunden“, obwohl die App jetzt zu Recht nur „erfasst“ sagt.
 3. Im Profil stehen die Tagesziele als genaue Zahlen (Jod 150 µg, B12 4,0 µg) neben einer Ampel, die bewusst keine Zahlen mehr zeigt; das passt nicht zusammen und sollte erklärt werden. Der schwebende Knopf verdeckt im Profil die Zeile „Jod-Tablette“. Kündigen ist im Profil-Foto nicht zu sehen. „Verlauf“ hat kein neues Foto.
 
+### Dritte Prüfung (2026-11-29, Fassung 3.2 mit Nr. 36 und Nr. 37)
+
+Stand: Sammelzweig `b349107d`, App-Code `f6c07a9c` (29.11. 09:13 UTC). Fotos „Ergebnis“, „Ohne Foto“ und „Bezahlseite größte Schrift“ sind von 17:54 UTC und gelten. „Einkauf“ und „Verlauf“ sind vom 28.11. und älter als der Code, der Rundgang (`docs/qualitaet/Gruenteller`, 28.11. 20:45 UTC) ebenfalls. Guthaben leer, deshalb nur Code, Tests und Bilder.
+
+**Geprüfte Punktzahl (F3.2): 76,3 von 100** (zweite Prüfung 74,5) · Teil A 30,5 (32 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 30,8 (20 von 26, neu mit Vorlagen-Blatt und Nr. 37). Getrennt: Produkt 28 von 34, Genauigkeit 4 von 8. Diese Zahl gilt. Nicht einreichbar.
+
+**Behoben und belegt:** Die Begrüßung verspricht keine „Nährstoffe in Sekunden“ mehr, sondern „Ergebnis in Worten statt Milligramm-Listen“. Das Profil nennt die Zahlen „Richtwerte pro Tag (keine Messung)“ mit Quelle. Eintragen ohne Foto hat ein Bild und sagt, dass nichts verschickt wird. Bezahlseite mit Preis, Gratis-Tagen und Tabelle.
+
+**Nr. 37 (Unsicheres bleibt unsicher):** Der Test `testUncertainPlateStaysUncertainEverywhere` belegt Woche (Zähler), Text-Export und CSV. Ein Bild eines unsicheren Tellers in Woche oder Verlauf gibt es nicht, und die Zeile im Verlauf zeigt die Sicherheitsstufe gar nicht (nur „vegan unklar“). A12 bleibt „teilweise“.
+
+**Die wichtigsten Mängel**
+1. Der Freigabe-Lauf vom 28.11. 19:50 UTC (19 von 20, 1 Sperrfehler) gilt nicht mehr: Das Rezept wurde um 22:53 UTC geändert (Etiketten, Speisekarten). Für den heutigen Stand ist nichts gemessen. Das ist nach Nr. 36 kein Abzug, aber auch kein Beleg für „Sieht vegan aus“ und „Gut erkannt“.
+2. Einstieg weiter `entry: .planThenPaywall`. Ein Gratis-Ergebnis vor der Bezahlseite ist nicht belegt (A1 teilweise).
+3. Der alte Rundgang zeigt im Licht-Blatt noch „Im Schnitt ca. 17 µg pro Tag, Ziel 150 µg“ und auf der Woche „fehlt ca. 133 µg“. Das neue Wochen-Foto zeigt nur Wörter, das Blatt hinter dem Tipp hat aber kein neues Bild. Bitte ein Foto des Blatts am heutigen Stand.
+4. Größte Schrift: Das Foto der Bezahlseite zeigt nur den Kopf, der Kaufknopf ist nicht zu sehen. Im alten Rundgang liegen auf der Kamera-Seite Texte übereinander (Kern). A19 bleibt „teilweise“. Kennzahlen: 101 Kontrast-Verstöße, 5 abgeschnittene Stellen, 3 Knöpfe ohne Vorlese-Text.
+5. Vorlagen-Blatt: „Zutat ergänzen mit neuer Auswertung“ und „Nachfragen zum Ergebnis“ fehlen (beide brauchen den Kern). CSV-Export ohne Bild.
+
+### Nachsehen zur dritten Prüfung (2026-11-29, 19:20 UTC, Sammelzweig `26ae0ee7`, App-Code `ecc83d6f` von 18:19 UTC, Fotos von 18:36 UTC)
+
+**Geprüfte Punktzahl (F3.2): 77,8 von 100** (vorher 76,3) · Teil A 30,5 (32 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 32,3 (21 von 26). Produkt 28 von 34, Genauigkeit 4 von 8. Diese Zahl gilt. Nicht einreichbar.
+
+**Behoben und mit Bild belegt:** Die Woche zeigt „1 von 20 Tellern nur unsicher geschätzt, die Ampel ist entsprechend grob“ (Nr. 37). Das Jod-Blatt sagt „Aus Fotos nur grob als Stufe schätzbar. Sicher zählt, was du abhakst“ und nennt keine µg-Tageswerte mehr.
+
+**Nur im Code, noch ohne Bild (deshalb „teilweise“):** Einstieg `.planThenMain` (A1: bitte ein Rundgang-Bild vom ersten Gratis-Ergebnis vor jeder Bezahlseite), die Zeile „unsicher geschätzt“ im Verlauf.
+
+**Rest:** Das Bild `2-ziele` ist mit 21 KB auffällig klein, bitte prüfen, ob es den fertigen Bildschirm zeigt. „Einkauf“ und „Verlauf“ sind weiter vom 28.11. Sonst gilt die Liste der dritten Prüfung (kein gültiger Lauf, größte Schrift, Kennzahlen des Rundgangs).
 
 Quelle der Marktdaten: `docs/branche/01-essen-ziele.md`, Abschnitt „Grünteller“, dazu die gruppenübergreifenden
 Lehren dort. Gruppe der Messlatte: B1 (Essen und Ziele). Steckbrief: `docs/WELLE2.md`, Zeile 11 (Ordner `Gruenteller`,
