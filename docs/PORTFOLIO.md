@@ -117,10 +117,10 @@ An keiner App wird angehalten.
 
 | App | Vorlage-Apps benannt | Vorlagen-Blatt im Soll | Abdeckung (Strang) | Abdeckung (Prüfer) | Größte Lücke |
 |---|---|---|---|---|---|
-| Wiederwert | Vendly, Bidstitch, Flippr | ja, in SOLL.md | 90 % | 84 % (Prüfrunde 4: 80,8 Punkte; Freigabelauf mit Testmodell 27 von 28, 0 Sperrfehler; Astra Runde 2: überall „fast“) | Preistabelle an echten Verkaufspreisen eichen (wartet auf Browser), Übergabe an Vinted am iPhone ungeprüft, Begrüßung mit echtem Beispiel, viele Teile auf einem Foto |
+| Wiederwert | Vendly, Bidstitch, Flippr | ja, in SOLL.md | 90 % | 84 % (Prüfrunde 4: 80,8 Punkte; Freigabelauf mit Testmodell 27 von 28, 0 Sperrfehler; Astra Runde 2: überall „fast“) | Eichung an echten eBay-Verkäufen erledigt (Tabelle trifft einzelne Teile nicht: 5 von 10, dann 1 von 10); darum Preis nur als grobe Orientierung mit Link zu verkauften Artikeln (Entscheidung des Inhabers 29.11.), neue Fassung auf dem Weg nach TestFlight; Übergabe an Vinted am iPhone ungeprüft, Begrüßung mit echtem Beispiel, viele Teile auf einem Foto |
 | Habgut | Home Contents, Retinelle, Under My Roof | Blatt liegt in docs/branche/funktionen/Habgut.md, Übernahme ins Soll offen | offen | offen | Export und Wiederherstellung auf zweitem Gerät |
-| Rotstift | GradeUp, ZipGrade, teachify | ja, 16 Zeilen | 88 % | 76,7 Punkte (Prüfrunde 3) | Fehler im Foto anstreichen, deutsche Kinderschrift mit dem Testmodell (1 von 4), Begrüßung mit echtem Beispiel, Lehren aus den Astra-Urteilen über Wiederwert |
-| GainPlate | BULKR, MacroFactor, Yazio | ja, 16 Zeilen in SOLL.md | 80 % | 81,4 Punkte | Strichcode und Suche, Körpermaße und Fortschrittsfotos, Widget und Apple Health |
+| Rotstift | GradeUp, ZipGrade, teachify | ja, 16 Zeilen | 88 % | 83,3 Punkte (Prüfer; Astra Runde 1: überall „fast“) | gleiche Zählbasis in allen Ansichten (Nr. 37), Belegbilder zum Fall 144/124/unlesbar, Ausschnitt je Aufgabe, Verlauf mit mehreren Arbeiten; Rechtsfrage Kinderarbeiten beim Inhaber |
+| GainPlate | BULKR, MacroFactor, Yazio | ja, 16 Zeilen in SOLL.md | 87 % | 84,6 Punkte (Astra Runde 1 wartet auf OpenAI-Guthaben) | Strichcode und Suche, Körpermaße und Fortschrittsfotos, Widget und Apple Health |
 | Restlos | Foodoholic, SuperCook, FoodShiner | ja | etwa 80 % | offen | Küchenhelfer zum Fragen, Wochenplan mit Tagen, Einkauf-Foto füllt Vorrat |
 | Formwerk | GainFrame, Body tracker, MuscleMax | ja | etwa 75 % | offen | letztes Foto durchscheinend in der Kamera, ältere Fotos einlesen, Wiederholbarkeit messen |
 | Fundwert | im Soll benannt | ja | 79 % | offen | Direktvergleich Nr. 24, Erinnerungen, Wert-Verlauf der Sammlung |
