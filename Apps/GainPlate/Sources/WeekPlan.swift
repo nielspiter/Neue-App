@@ -50,7 +50,7 @@ struct WeekPlan: Equatable {
     struct Day: Equatable {
         let date: Date
         let dishes: [PlanDish]
-        /// Portionsfaktor für den Tag (0,75 bis 1,5 in Viertel-Schritten), damit der Tag zum Ziel passt.
+        /// Portionsfaktor für den Tag (0,75 bis 1,5 in Zehntel-Schritten), damit der Tag zum Ziel passt.
         let factor: Double
         var kcal: Double { dishes.reduce(0) { $0 + $1.kcal } * factor }
         var protein: Double { dishes.reduce(0) { $0 + $1.protein } * factor }
@@ -96,7 +96,7 @@ struct WeekPlan: Equatable {
     static func factor(target: Double, base: Double) -> Double {
         guard base > 0, target > 0 else { return 1 }
         let raw = min(max(target / base, 0.75), 1.5)
-        return (raw * 4).rounded() / 4
+        return (raw * 10).rounded() / 10
     }
 
     /// Einkaufsliste für die ganzen 7 Tage: Mengen addiert, auf 50 g aufgerundet, größte zuerst.

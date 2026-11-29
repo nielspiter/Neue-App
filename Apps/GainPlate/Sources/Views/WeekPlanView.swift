@@ -47,7 +47,8 @@ struct WeekPlanView: View {
     @ViewBuilder
     private func planList(_ plan: WeekPlan) -> some View {
         Text(T("week.intro")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-        ForEach(plan.days, id: \.date) { day in
+        // Vergangene Tage der Woche ausblenden; der Einkauf zählt weiter die ganze Woche.
+        ForEach(plan.days.filter { $0.date >= Calendar.current.startOfDay(for: .now) }, id: \.date) { day in
             Card {
                 VStack(alignment: .leading, spacing: 10) {
                     HStack(alignment: .firstTextBaseline) {
