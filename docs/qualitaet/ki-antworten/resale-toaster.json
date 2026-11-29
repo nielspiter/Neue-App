@@ -13,15 +13,15 @@
    "category": "Backofen",
    "size": "",
    "color": "Weiß",
-   "material": "vermutlich Metall/Kunststoff",
+   "material": "Metall/Kunststoff",
    "audience": "unisex"
   },
   "brand_confidence": "medium",
   "item_group": "other",
   "price_class": "mid",
   "brand_clues": [
-   "Logo/Schriftzug \"Hamilton Beach\" auf der Front",
-   "Bedienknöpfe und Typenschild-Optik"
+   "Logo/Schriftzug unten rechts auf der Front",
+   "typisches Design eines kleinen Toaster-Ofens"
   ],
   "material_basis": "visual",
   "tags_attached": false,
@@ -29,26 +29,26 @@
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Hamilton Beach ist als Küchenmarke mittelpreisig, aber der sichtbare Rost und die starke Gebrauchsspuren drücken den Wiederverkaufswert deutlich.",
+  "price_reason": "Hamilton Beach ist als kleiner Küchenofen gebraucht nur begrenzt gefragt; sichtbarer Rost und starke Gebrauchsspuren drücken den Preis deutlich.",
   "evidence": {
    "kind": "Frontansicht eines kleinen Tischofens",
-   "brand": "Schriftzug unten rechts auf der Front",
+   "brand": "Schriftzug unten rechts",
    "size": "",
-   "material": "Optisch Metallgehäuse mit Kunststoffknöpfen"
+   "material": "Gehäuse und Tür aus Metall/Kunststoff sichtbar"
   },
   "condition": {
    "grade": "fair",
    "flaws": [
     "deutlicher Rost an der Türkante",
     "starke Verschmutzung/Verfärbungen innen",
-    "sichtbare Gebrauchsspuren am Gehäuse"
+    "Gebrauchsspuren am Gehäuse"
    ],
-   "summary": "Zustand deutlich gebraucht; Funktion wurde auf dem Foto nicht getestet."
+   "summary": "Zustand deutlich gebraucht mit sichtbarem Rost und Verschmutzung; Funktion wurde vom Foto nicht getestet."
   },
   "price": {
    "low": 5,
-   "typical": 15,
-   "high": 25,
+   "typical": 12,
+   "high": 20,
    "currency": "EUR"
   },
   "markets": [
@@ -57,43 +57,44 @@
     "low": 5,
     "typical": 10,
     "high": 15,
-    "sell_days": 30,
-    "note": "Für kleine Haushaltsgeräte eher weniger passend, aber möglich bei Abholung."
+    "sell_days": 60,
+    "note": "Eher ungeeignet für Haushaltsgeräte, aber möglich für günstige Abholung."
    },
    {
     "marketplace": "kleinanzeigen",
     "low": 5,
-    "typical": 15,
-    "high": 25,
-    "sell_days": 14,
-    "note": "Lokale Abholung passt gut, besonders wegen Größe und Zustand."
+    "typical": 12,
+    "high": 20,
+    "sell_days": 21,
+    "note": "Lokale Abholung passt bei einem kleinen Küchenofen am besten."
    },
    {
     "marketplace": "ebay",
     "low": 8,
-    "typical": 18,
-    "high": 28,
-    "sell_days": 21,
-    "note": "Für Marken-Küchengeräte mit Versand möglich, aber der Zustand bremst."
+    "typical": 15,
+    "high": 25,
+    "sell_days": 30,
+    "note": "Bundesweite Suche hilft, aber Versand und Zustand begrenzen den Preis."
    }
   ],
   "best_market": "kleinanzeigen",
   "listing": {
    "title": "Hamilton Beach Toaster Oven",
-   "description": "Kleiner Tischofen von Hamilton Beach in gebrauchtem Zustand. Sichtbar sind Rost an der Türkante sowie deutliche Verschmutzungen und Gebrauchsspuren. Funktion wurde auf dem Foto nicht getestet. Privatverkauf.",
+   "description": "Kleiner Tischofen mit sichtbaren Gebrauchsspuren und Rost an der Türkante. Innen deutlich verschmutzt, daher bitte den Zustand den Fotos entnehmen. Funktion wurde nicht getestet. Privatverkauf.",
    "hashtags": [
-    "Toasterofen",
-    "Tischofen",
-    "HamiltonBeach",
-    "Küchengerät"
+    "toasterofen",
+    "tischofen",
+    "backofen",
+    "küchengerät",
+    "hamiltonbeach"
    ]
   },
   "tips": [
    "Vor dem Verkauf gründlich reinigen und den Rost ehrlich zeigen.",
-   "Ein Foto vom Typenschild und von innen erhöht das Vertrauen.",
+   "Ein Foto vom Typenschild und vom Innenraum erhöht das Vertrauen.",
    "Am besten als Abholung anbieten, da das Gerät sperrig ist."
   ],
   "search_query": "Hamilton Beach Toaster Oven",
-  "note": "Funktion und genaue Modellbezeichnung sind auf dem Foto nicht sicher erkennbar."
+  "note": "Funktion wurde vom Foto nicht geprüft; die Preisrange ist wegen des sichtbaren Rosts konservativ."
  }
 }

@@ -26,9 +26,9 @@
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Ein unmarkierter Pullover mit Pferde-Motiv erzielt gebraucht meist nur einen kleinen Betrag; ohne Marke und Größenangabe ist die Nachfrage begrenzt.",
+  "price_reason": "Ein einfacher Pullover mit Pferde-Motiv ohne erkennbare Marke erzielt gebraucht meist nur einen kleinen Betrag; das auffällige Motiv hilft etwas, aber ohne Label bleibt der Wert niedrig.",
   "evidence": {
-   "kind": "Motiv und Stoffoberfläche im Foto",
+   "kind": "Motiv und Stoffoberfläche",
    "brand": "",
    "size": "",
    "material": ""
@@ -36,7 +36,7 @@
   "condition": {
    "grade": "good",
    "flaws": [],
-   "summary": "Der Zustand wirkt insgesamt ordentlich; auf dem Foto sind keine klaren Schäden erkennbar, die genaue Abnutzung ist aber nur eingeschränkt beurteilbar."
+   "summary": "Der Zustand wirkt gebraucht, aber ohne klar erkennbare Schäden auf dem Foto."
   },
   "price": {
    "low": 4,
@@ -50,42 +50,41 @@
     "low": 4,
     "typical": 6,
     "high": 9,
-    "sell_days": 21,
-    "note": "Passt gut zu Vinted, weil solche Motiv-Pullover dort am ehesten nachgefragt werden."
+    "sell_days": 14,
+    "note": "Passt gut zu Vinted, weil Motiv-Pullover dort gefragt sind."
    },
    {
     "marketplace": "kleinanzeigen",
     "low": 3,
     "typical": 5,
     "high": 8,
-    "sell_days": 28,
-    "note": "Lokal eher günstiger, aber für Abholung und kleine Modeartikel brauchbar."
+    "sell_days": 21,
+    "note": "Lokal eher günstiger, besonders ohne Markenangabe."
    },
    {
     "marketplace": "ebay",
     "low": 3,
     "typical": 6,
     "high": 9,
-    "sell_days": 35,
-    "note": "Online möglich, aber ohne Marke meist nur mit etwas Geduld verkäuflich."
+    "sell_days": 28,
+    "note": "Über eBay möglich, aber ohne Marke meist nur mit etwas Geduld."
    }
   ],
   "best_market": "vinted",
   "listing": {
-   "title": "Pferde-Pullover Rot",
-   "description": "Pullover mit großem Pferde-Motiv auf der Vorderseite. Der Zustand wirkt auf dem Foto ordentlich, genaue Abnutzung ist aber nur eingeschränkt beurteilbar. Keine sichtbaren Schäden erkennbar. Privatverkauf.",
+   "title": "Pferde-Pullover rot",
+   "description": "Verkaufe einen roten Pullover mit großem Pferde-Motiv. Der Pullover ist gebraucht und zeigt auf dem Foto keine klar erkennbaren Schäden. Privatverkauf.",
    "hashtags": [
-    "PferdeMotiv",
-    "Pullover",
-    "Rot",
-    "Vintage",
-    "Damenmode"
+    "Pferde",
+    "Motivpullover",
+    "rot",
+    "Pullover"
    ]
   },
   "tips": [
-   "Ein Foto vom Etikett mit Größe und Material erhöht die Chancen.",
-   "Den Pullover frisch gewaschen und glatt fotografieren.",
-   "Bei Vinted mit Motiv- und Vintage-Stichworten einstellen."
+   "Ein Foto vom Etikett würde die Einordnung verbessern.",
+   "Gereinigt und glatt fotografiert wirkt der Pullover deutlich attraktiver.",
+   "Mit guter Motivbeschreibung auf Vinted einstellen."
   ],
   "search_query": "Pferde Pullover",
   "note": "Marke, Größe und Material sind auf dem Foto nicht erkennbar."

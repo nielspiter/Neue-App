@@ -22,30 +22,29 @@
   "brand_clues": [
    "Staubbeutel mit Hermès-Logo",
    "typische Kelly-Form",
-   "goldfarbene Beschläge",
-   "Schloss mit Schlüssel"
+   "Schloss und Beschläge im Hermès-Stil"
   ],
   "material_basis": "visual",
   "tags_attached": false,
   "luxury_suspected": true,
   "new_price": 0,
-  "notable": "Klassische Kelly-Silhouette, die am Zweitmarkt stark gesucht ist.",
+  "notable": "Klassische Kelly-Form, aber die Echtheit lässt sich aus dem Foto nicht bestätigen.",
   "asking_price_seen": 0,
-  "price_reason": "Eine Hermès Kelly erzielt gebraucht hohe Preise; die sichtbaren Gebrauchsspuren und die nicht verifizierte Echtheit drücken den Wert etwas.",
+  "price_reason": "Eine Hermès-Kelly erzielt gebraucht hohe Preise; die sichtbaren Gebrauchsspuren und die nicht bestätigte Echtheit drücken den Wert deutlich.",
   "evidence": {
-   "kind": "Form und Beschläge",
-   "brand": "Staubbeutel-Logo und Taschenform",
+   "kind": "Form und Verschluss der Tasche",
+   "brand": "Staubbeutel-Logo und Designmerkmale",
    "size": "",
-   "material": "Oberfläche und Struktur"
+   "material": "Oberfläche und Struktur der Tasche"
   },
   "condition": {
    "grade": "good",
    "flaws": [
-    "leichte Gebrauchsspuren an der Oberfläche",
-    "mögliche Abriebspuren an Kanten und Griff",
-    "Echtheit anhand des Fotos nicht prüfbar"
+    "sichtbare Druckstellen/Abdrücke auf dem Leder",
+    "leichte Kanten- und Gebrauchsspuren",
+    "mögliche Abriebspuren an den Trageriemen"
    ],
-   "summary": "In gutem gebrauchten Zustand mit sichtbaren leichten Spuren; der Staubbeutel ist vorhanden."
+   "summary": "Gebrauchter Zustand mit sichtbaren Spuren; die Funktion wurde nicht getestet und die Echtheit ist anhand des Fotos nicht verifiziert."
   },
   "price": {
    "low": 360,
@@ -60,7 +59,7 @@
     "typical": 600,
     "high": 900,
     "sell_days": 45,
-    "note": "Für Luxus-Handtaschen möglich, aber Käufer erwarten viele Detailfotos und Echtheitsnachweise."
+    "note": "Für Luxusartikel möglich, aber Käufer sind dort oft vorsichtiger bei hochpreisigen Taschen."
    },
    {
     "marketplace": "kleinanzeigen",
@@ -68,7 +67,7 @@
     "typical": 510,
     "high": 770,
     "sell_days": 30,
-    "note": "Lokale Abholung und Verhandlung sind üblich, bei teuren Taschen aber vorsichtig."
+    "note": "Lokale Abholung und Verhandlung sind hier oft gut für teure Taschen."
    },
    {
     "marketplace": "ebay",
@@ -76,15 +75,15 @@
     "typical": 570,
     "high": 860,
     "sell_days": 60,
-    "note": "Für seltene Luxusmodelle gut geeignet, besonders mit guter Dokumentation."
+    "note": "Gut für Luxus- und Sammlerstücke, aber Authentizität muss sauber belegt werden."
    }
   ],
   "best_market": "ebay",
   "listing": {
    "title": "Hermès Kelly Bag grün",
-   "description": "Elegante Handtasche im Kelly-Stil mit Schulterriemen und Schloss. Der Zustand ist gebraucht mit leichten sichtbaren Spuren an der Oberfläche und an den Kanten. Der Staubbeutel ist vorhanden. Privatverkauf.",
+   "description": "Elegante Handtasche mit klassischer Form und Schulterriemen. Der Zustand ist gebraucht mit sichtbaren Druckstellen und leichten Kanten- bzw. Gebrauchsspuren. Der Staubbeutel ist vorhanden. Privatverkauf.",
    "hashtags": [
-    "Hermès",
+    "Hermes",
     "Kelly",
     "Handtasche",
     "Luxus",
@@ -92,11 +91,11 @@
    ]
   },
   "tips": [
-   "Viele Nahaufnahmen von Ecken, Griffen, Schloss und Innenraum machen.",
-   "Echtheitsunterlagen, Rechnung oder Serien-/Datumsmerkmale mitfotografieren.",
-   "Für Luxusartikel ist eine professionelle Echtheitsprüfung vor dem Verkauf sinnvoll."
+   "Echtheitsnachweise, Seriennummer und Innenfotos ergänzen.",
+   "Alle Beschläge, Kanten und das Innenleben gut ausleuchten.",
+   "Vor dem Verkauf vorsichtig reinigen und den Staubbeutel mit fotografieren."
   ],
   "search_query": "Hermès Kelly Bag",
-  "note": "Echtheit kann vom Foto nicht bestätigt werden; bei Luxusartikeln ist eine Prüfung vor dem Verkauf wichtig."
+  "note": "Echtheit kann aus dem Foto nicht bestätigt werden; bei Luxusartikeln ist eine Prüfung sinnvoll."
  }
 }

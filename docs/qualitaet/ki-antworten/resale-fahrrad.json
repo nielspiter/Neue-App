@@ -13,7 +13,7 @@
    "category": "Fahrrad",
    "size": "",
    "color": "silber/schwarz",
-   "material": "vermutlich Aluminium/Stahl",
+   "material": "vermutlich Metall, Gummi",
    "audience": "unisex"
   },
   "brand_confidence": "low",
@@ -26,71 +26,71 @@
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Ein gebrauchtes Fahrrad ohne erkennbare Marke oder Modellangabe erzielt privat meist nur einen mittleren zweistelligen Betrag; der sichtbare Zustand wirkt gebraucht, aber fahrbereit nicht beurteilbar.",
+  "price_reason": "Ein gebrauchtes Fahrrad ohne erkennbare Marke liegt je nach Zustand und Ausstattung meist im unteren zweistelligen bis niedrigen dreistelligen Bereich.",
   "evidence": {
-   "kind": "Form und Rahmen",
+   "kind": "Form und Räder",
    "brand": "",
    "size": "",
-   "material": "Rahmen und Komponenten optisch"
+   "material": "Rahmen und Reifen sichtbar"
   },
   "condition": {
    "grade": "good",
    "flaws": [
-    "sichtbare Gebrauchsspuren am Rahmen",
-    "mögliche Kratzer und Abrieb an Lack und Teilen"
+    "Gebrauchsspuren am Rahmen",
+    "Verschmutzung/Staub sichtbar"
    ],
-   "summary": "Zustand nur vom Foto eingeschätzt; Funktion wurde nicht getestet."
+   "summary": "Der Zustand wirkt gebraucht, aber insgesamt ordentlich; die Funktion wurde auf dem Foto nicht getestet."
   },
   "price": {
-   "low": 60,
-   "typical": 120,
-   "high": 180,
+   "low": 80,
+   "typical": 140,
+   "high": 220,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 50,
-    "typical": 100,
-    "high": 150,
+    "low": 70,
+    "typical": 120,
+    "high": 180,
     "sell_days": 30,
-    "note": "Für Fahrräder eher ungeeignet, da Versand und Abholung schwierig sind."
+    "note": "Für Fahrräder weniger passend, eher für kleinere Teile oder Zubehör."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 60,
-    "typical": 120,
-    "high": 180,
+    "low": 80,
+    "typical": 140,
+    "high": 220,
     "sell_days": 14,
-    "note": "Am besten für lokale Abholung und Verhandlung geeignet."
+    "note": "Lokale Abholung passt gut für ein Fahrrad und erleichtert den Verkauf."
    },
    {
     "marketplace": "ebay",
-    "low": 50,
-    "typical": 110,
-    "high": 170,
+    "low": 90,
+    "typical": 150,
+    "high": 240,
     "sell_days": 21,
-    "note": "Kann funktionieren, aber Versand und Sperrgut machen es weniger attraktiv."
+    "note": "Geeignet, wenn Marke, Modell und Zustand gut beschrieben sind."
    }
   ],
   "best_market": "kleinanzeigen",
   "listing": {
    "title": "Fahrrad silber/schwarz",
-   "description": "Gebrauchtes Fahrrad in silber/schwarz. Der Zustand ist dem Foto entsprechend gebraucht mit sichtbaren Gebrauchsspuren am Rahmen. Die Funktion wurde nicht getestet. Privatverkauf.",
+   "description": "Verkaufe ein gebrauchtes Fahrrad in silber/schwarz. Der Zustand ist insgesamt ordentlich, mit sichtbaren Gebrauchsspuren und etwas Verschmutzung. Die Funktion wurde auf dem Foto nicht getestet. Privatverkauf.",
    "hashtags": [
     "Fahrrad",
     "gebraucht",
     "Citybike",
     "Kleinanzeigen",
-    "Abholung"
+    "Rad"
    ]
   },
   "tips": [
-   "Ein Foto von Marke, Schaltung und Bremsen erhöht die Chance auf einen besseren Preis.",
-   "Reifen aufpumpen und das Rad reinigen, damit es gepflegter wirkt.",
-   "Nur mit genauer Beschreibung und Abholung einstellen, das verkauft sich meist schneller."
+   "Rahmen, Antrieb und Reifen sauber fotografieren.",
+   "Marke, Schaltung und Bremsen nennen, falls bekannt.",
+   "Vor dem Verkauf reinigen und Luft aufpumpen."
   ],
   "search_query": "gebrauchtes Fahrrad",
-  "note": "Marke, Modell und technische Funktion sind auf dem Foto nicht erkennbar."
+  "note": "Marke und Ausstattung sind auf dem Foto nicht erkennbar, daher nur eine grobe Schätzung."
  }
 }

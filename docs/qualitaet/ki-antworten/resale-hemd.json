@@ -24,14 +24,14 @@
   "tags_attached": false,
   "luxury_suspected": false,
   "new_price": 0,
-  "notable": "Wirkt wie ein älteres, traditionelles Hemd mit Stehkragen und Zierfalte.",
+  "notable": "Wirkt wie ein älteres, traditionelles Hemd mit Stehkragen und verdeckter Knopfleiste.",
   "asking_price_seen": 0,
-  "price_reason": "Ein ungebrachtes, markenloses Vintage-Hemd in sichtbarem Gebrauchtzustand erzielt meist nur einen kleinen Betrag; die Flecken und Knitter drücken den Preis deutlich.",
+  "price_reason": "Ein ungebrandetes Vintage-Hemd in sichtbarem gebrauchten Zustand erzielt meist nur einen kleinen Betrag; die Flecken und Knitter drücken den Preis deutlich.",
   "evidence": {
-   "kind": "Form und Kragen",
+   "kind": "Form und Stehkragen",
    "brand": "",
    "size": "",
-   "material": "Optik und Stoffstruktur"
+   "material": "Optik des Stoffes"
   },
   "condition": {
    "grade": "fair",
@@ -40,7 +40,7 @@
     "starke Knitterfalten",
     "allgemeine Gebrauchsspuren"
    ],
-   "summary": "Deutlich getragen, mit sichtbaren Flecken und Falten; Funktion als Hemd ist erkennbar, aber der Zustand ist nur mittelmäßig."
+   "summary": "Gebrauchter Zustand mit deutlichen Flecken und Falten; keine Funktion zu prüfen."
   },
   "price": {
    "low": 2,
@@ -54,16 +54,16 @@
     "low": 2,
     "typical": 3,
     "high": 5,
-    "sell_days": 21,
-    "note": "Für Vintage-Kleidung gut geeignet, wenn die Flecken ehrlich gezeigt werden."
+    "sell_days": 14,
+    "note": "Gut für Vintage- und Kleidungsstücke, aber der Zustand begrenzt den Preis."
    },
    {
     "marketplace": "kleinanzeigen",
     "low": 2,
     "typical": 3,
     "high": 4,
-    "sell_days": 14,
-    "note": "Lokal als günstiges Einzelteil oder im Paket oft schneller verkäuflich."
+    "sell_days": 21,
+    "note": "Lokal eher günstig, besonders bei unklarem Brand und sichtbaren Flecken."
    },
    {
     "marketplace": "ebay",
@@ -71,27 +71,27 @@
     "typical": 3,
     "high": 4,
     "sell_days": 30,
-    "note": "Nur interessant, wenn Käufer gezielt nach Vintage-Hemden suchen."
+    "note": "Für Vintage-Käufer interessant, aber ohne Marke nur begrenzt gefragt."
    }
   ],
   "best_market": "vinted",
   "listing": {
    "title": "Vintage Hemd Stehkragen creme",
-   "description": "Vintage-Hemd mit Stehkragen und Zierfalte vorne. Der Zustand ist gebraucht mit sichtbaren Flecken/Verfärbungen und starken Knitterfalten. Privatverkauf. Bitte die Fotos genau ansehen, weitere Details sind auf den Bildern erkennbar.",
+   "description": "Älteres Hemd mit Stehkragen und verdeckter Knopfleiste. Der Stoff wirkt leicht und angenehm, die Passform ist eher locker. Sichtbare Flecken/Verfärbungen vorne sowie deutliche Knitterfalten sind vorhanden. Privatverkauf.",
    "hashtags": [
-    "Vintage",
-    "Hemd",
-    "Stehkragen",
+    "vintagehemd",
+    "stehkragen",
+    "hemd",
     "creme",
-    "gebraucht"
+    "retro"
    ]
   },
   "tips": [
-   "Vor dem Einstellen waschen und gut bügeln, das verbessert den Eindruck deutlich.",
-   "Die Flecken in Nahaufnahme zeigen, damit es keine Rückfragen gibt.",
-   "Als Vintage-/Themenstück mit passenden Hosen oder Jacken zusammen anbieten."
+   "Vor dem Fotografieren waschen oder professionell reinigen, das hebt den Preis am stärksten.",
+   "Den Kragen und die Flecken in Nahaufnahme zeigen, damit Käufer den Zustand einschätzen können.",
+   "Als Vintage-/Retro-Hemd mit passenden Suchbegriffen einstellen."
   ],
   "search_query": "Vintage Hemd Stehkragen",
-  "note": "Marke und Größe sind auf dem Foto nicht erkennbar."
+  "note": "Marke und Größe sind nicht erkennbar, daher nur eine vorsichtige Schätzung."
  }
 }

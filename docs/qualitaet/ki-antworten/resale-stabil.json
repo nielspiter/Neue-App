@@ -26,21 +26,20 @@
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Eine schwarze Lederjacke ohne erkennbare Marke verkauft sich gebraucht vor allem über Zustand und Passform; das Leder wirkt getragen, aber ordentlich.",
+  "price_reason": "Eine schwarze Lederjacke ohne erkennbare Marke erzielt gebraucht je nach Zustand meist nur einen mittleren zweistelligen Betrag; die sichtbaren Falten und Gebrauchsspuren drücken den Preis etwas.",
   "evidence": {
    "kind": "Form und Reißverschlüsse",
    "brand": "",
    "size": "",
-   "material": "Oberfläche und Narbung des Materials"
+   "material": "Oberfläche und Struktur"
   },
   "condition": {
    "grade": "good",
    "flaws": [
-    "sichtbare Tragespuren",
-    "leichte Knitter- und Druckstellen",
-    "mögliche Abriebspuren an Kanten und Nähten"
+    "sichtbare Falten und Knicke im Material",
+    "leichte Gebrauchsspuren an den Kanten und Nähten"
    ],
-   "summary": "Gebrauchter, aber noch gut verkäuflicher Zustand; die Funktion der Reißverschlüsse ist auf dem Foto nicht geprüft."
+   "summary": "Gebrauchtzustand mit sichtbaren Falten; keine starken Schäden erkennbar."
   },
   "price": {
    "low": 7,
@@ -55,43 +54,43 @@
     "typical": 12,
     "high": 18,
     "sell_days": 14,
-    "note": "Passt gut zu Modekäufern, die Lederjacken gezielt suchen."
+    "note": "Passt gut zu Modekäufern, wenn die Jacke sauber und gut fotografiert ist."
    },
    {
     "marketplace": "kleinanzeigen",
     "low": 6,
     "typical": 10,
     "high": 15,
-    "sell_days": 21,
-    "note": "Vor Ort oft etwas günstiger, dafür gut für Abholung und Verhandlung."
+    "sell_days": 10,
+    "note": "Lokal oft schneller verkäuflich, aber meist mit etwas mehr Verhandlung."
    },
    {
     "marketplace": "ebay",
     "low": 7,
     "typical": 11,
     "high": 17,
-    "sell_days": 28,
-    "note": "Sinnvoll, wenn die Jacke markant ist oder bundesweit Käufer erreicht werden sollen."
+    "sell_days": 21,
+    "note": "Geeignet, wenn Marke oder Details später noch ergänzt werden können."
    }
   ],
   "best_market": "vinted",
   "listing": {
    "title": "Lederjacke schwarz",
-   "description": "Schwarze Lederjacke in gebrauchtem, gut tragbarem Zustand. Die Jacke zeigt sichtbare Tragespuren sowie Knitter- und Druckstellen. Bitte die Fotos genau ansehen, da die Reißverschlüsse und Details nur nach Bild beurteilt wurden. Privatverkauf.",
+   "description": "Schwarze Lederjacke in gebrauchtem Zustand. Das Material zeigt sichtbare Falten und normale Gebrauchsspuren an Kanten und Nähten. Keine Marke oder Größe erkennbar. Privatverkauf.",
    "hashtags": [
-    "lederjacke",
+    "Lederjacke",
     "schwarz",
-    "jacke",
-    "vintage",
+    "Jacke",
+    "Vintage",
     "gebraucht"
    ]
   },
   "tips": [
-   "Die Jacke glatt aufhängen und bei Tageslicht fotografieren.",
-   "Reißverschlüsse, Innenfutter und eventuelle Etiketten separat zeigen.",
-   "Geruch, Flecken und Abrieb ehrlich angeben, das spart Rückfragen."
+   "Die Jacke gründlich reinigen und glatt aufhängen, damit die Oberfläche besser wirkt.",
+   "Nahaufnahmen von Reißverschlüssen, Nähten und eventuellen Etiketten ergänzen.",
+   "Im Herbst und Winter einstellen, dann ist die Nachfrage meist höher."
   ],
   "search_query": "Lederjacke schwarz",
-  "note": "Marke und Material sind nur visuell geschätzt, daher ist die Spanne etwas breiter."
+  "note": "Marke und Größe sind auf dem Foto nicht erkennbar."
  }
 }

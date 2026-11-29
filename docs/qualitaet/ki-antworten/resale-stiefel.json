@@ -8,7 +8,7 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "Chelsea Boots",
+   "title": "Schwarze Leder-Stiefeletten",
    "brand": "",
    "category": "Chelsea Boots",
    "size": "",
@@ -26,20 +26,20 @@
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Unmarkierte schwarze Boots in gutem Zustand erzielen gebraucht meist nur einen mittleren zweistelligen Betrag; die sichtbaren Gebrauchsspuren an Leder und Sohle drücken den Preis etwas.",
+  "price_reason": "Unmarkierte Leder-Stiefeletten in gutem Zustand erzielen gebraucht meist nur einen mittleren zweistelligen Betrag; die sichtbaren Knicke und leichten Tragespuren drücken den Preis etwas.",
   "evidence": {
    "kind": "Form und Schnürung",
    "brand": "",
    "size": "",
-   "material": "Oberfläche und Glanz des Obermaterials"
+   "material": "Oberfläche und Glanz"
   },
   "condition": {
    "grade": "good",
    "flaws": [
-    "leichte Knick- und Tragespuren am Leder",
-    "sichtbare Gebrauchsspuren an der Sohle"
+    "sichtbare Knickfalten im Leder",
+    "leichte Tragespuren an der Sohle"
    ],
-   "summary": "Insgesamt guter gebrauchter Zustand mit normalen Tragespuren."
+   "summary": "Guter gebrauchter Zustand mit sichtbaren Knickfalten; die Funktion ist auf dem Foto nicht prüfbar."
   },
   "price": {
    "low": 6,
@@ -54,7 +54,7 @@
     "typical": 10,
     "high": 15,
     "sell_days": 14,
-    "note": "Gut für Modeartikel, wenn die Boots sauber und gut fotografiert sind."
+    "note": "Passt gut zu Modekäufern, wenn die Schuhe sauber und gut fotografiert sind."
    },
    {
     "marketplace": "kleinanzeigen",
@@ -62,7 +62,7 @@
     "typical": 9,
     "high": 13,
     "sell_days": 10,
-    "note": "Lokale Abholung funktioniert oft gut, der Preis liegt aber meist etwas niedriger."
+    "note": "Lokale Abholung funktioniert bei Stiefeletten oft schnell, der Preis liegt aber meist etwas niedriger."
    },
    {
     "marketplace": "ebay",
@@ -70,27 +70,27 @@
     "typical": 10,
     "high": 14,
     "sell_days": 21,
-    "note": "Geeignet, wenn man mehr Reichweite für unmarkierte Boots möchte."
+    "note": "Geeignet, wenn Marke oder Größe später ergänzt werden; ohne Marke ist die Nachfrage etwas breiter."
    }
   ],
   "best_market": "vinted",
   "listing": {
-   "title": "Chelsea Boots Schwarz Gr. ",
-   "description": "Schwarze Boots in gutem gebrauchten Zustand mit normalen Tragespuren. Das Obermaterial zeigt leichte Knickspuren, die Sohle hat sichtbare Gebrauchsspuren. Privatverkauf.",
+   "title": "Schwarze Leder-Stiefeletten",
+   "description": "Schwarze Stiefeletten in gebrauchtem, gutem Zustand. Das Leder zeigt sichtbare Knickfalten und leichte Tragespuren an der Sohle. Privatverkauf.",
    "hashtags": [
-    "boots",
+    "Stiefeletten",
+    "Leder",
     "schwarz",
-    "lederoptik",
-    "herbst",
-    "winter"
+    "Boots",
+    "Herbst"
    ]
   },
   "tips": [
-   "Vor dem Einstellen reinigen und die Sohle kurz säubern.",
-   "Ein Foto von Innenlabel und Sohle ergänzt die Anzeige.",
-   "Im Herbst/Winter einstellen, dann ist die Nachfrage höher."
+   "Sohle und Innenraum vor dem Fotografieren reinigen.",
+   "Mehrere klare Fotos von Seiten, Ferse und Sohle einstellen.",
+   "Im Herbst/Winter anbieten, dann ist die Nachfrage höher."
   ],
-  "search_query": "schwarze Boots",
-  "note": "Marke und Größe sind auf dem Foto nicht erkennbar."
+  "search_query": "schwarze Leder Stiefeletten",
+  "note": "Ohne Marke und Größe ist die Schätzung nur grob möglich."
  }
 }

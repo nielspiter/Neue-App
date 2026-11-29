@@ -8,88 +8,88 @@
  "antwort": {
   "is_fashion_item": false,
   "item": {
-   "title": "Winkelschleifer",
+   "title": "Arbeitsoverall",
    "brand": "",
-   "category": "Werkzeug",
+   "category": "Arbeitskleidung",
    "size": "",
-   "color": "blau",
-   "material": "",
-   "audience": "unknown"
+   "color": "dunkelblau",
+   "material": "vermutlich Mischgewebe",
+   "audience": "unisex"
   },
   "brand_confidence": "low",
   "item_group": "other",
   "price_class": "no_name",
   "brand_clues": [],
-  "material_basis": "unknown",
+  "material_basis": "visual",
   "tags_attached": false,
   "luxury_suspected": false,
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Ein gebrauchter Winkelschleifer ohne erkennbare Marke liegt gebraucht meist im unteren zweistelligen Bereich; sichtbarer Gebrauch senkt den Preis etwas.",
+  "price_reason": "Ein gebrauchter Arbeitsoverall ohne erkennbare Marke hat nur einen kleinen Wiederverkaufswert; sichtbare Gebrauchsspuren drücken den Preis zusätzlich etwas.",
   "evidence": {
-   "kind": "Im Einsatz beim Schleifen",
+   "kind": "Form und Einsatz als Schutzkleidung",
    "brand": "",
    "size": "",
-   "material": ""
+   "material": "optisch robustes Gewebe"
   },
   "condition": {
    "grade": "good",
    "flaws": [
     "sichtbare Gebrauchsspuren",
-    "Staub/Schmutz am Gerät und Umfeld"
+    "verschmutzt/abgenutzt an mehreren Stellen"
    ],
-   "summary": "Das Gerät ist auf dem Foto im Einsatz zu sehen; die Funktion wurde nicht getestet. Sichtbare Gebrauchsspuren und Verschmutzung vorhanden."
+   "summary": "Der Overall wirkt gebraucht, aber noch tragbar; die Funktion wurde aus dem Foto nicht getestet."
   },
   "price": {
-   "low": 10,
-   "typical": 20,
-   "high": 30,
+   "low": 8,
+   "typical": 15,
+   "high": 25,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 0,
-    "typical": 0,
-    "high": 0,
-    "sell_days": 0,
-    "note": "Für Werkzeug kaum passend."
+    "low": 8,
+    "typical": 15,
+    "high": 22,
+    "sell_days": 30,
+    "note": "Für Arbeitskleidung möglich, aber die Nachfrage ist eher begrenzt."
    },
    {
     "marketplace": "kleinanzeigen",
     "low": 10,
-    "typical": 20,
-    "high": 30,
+    "typical": 18,
+    "high": 25,
     "sell_days": 14,
-    "note": "Lokale Abholung ist für Werkzeug meist am sinnvollsten."
+    "note": "Lokale Abholung und günstiger Preis passen hier am besten."
    },
    {
     "marketplace": "ebay",
-    "low": 12,
-    "typical": 22,
-    "high": 35,
-    "sell_days": 21,
-    "note": "Bundesweite Suche kann bei Markenware helfen, hier aber ohne Marke eher mittel."
+    "low": 8,
+    "typical": 15,
+    "high": 23,
+    "sell_days": 35,
+    "note": "Online verkäuflich, aber ohne Marke meist nur mit niedrigem Preis."
    }
   ],
   "best_market": "kleinanzeigen",
   "listing": {
-   "title": "Winkelschleifer blau",
-   "description": "Gebrauchter Winkelschleifer in blau. Sichtbare Gebrauchsspuren und Verschmutzung vorhanden. Die Funktion wurde auf dem Foto nicht getestet. Privatverkauf.",
+   "title": "Arbeitsoverall dunkelblau",
+   "description": "Gebrauchter Arbeitsoverall in gut tragbarem Zustand. Sichtbare Gebrauchsspuren und Verschmutzungen sind vorhanden. Privatverkauf. Die Funktion wurde nicht getestet.",
    "hashtags": [
-    "Winkelschleifer",
-    "Werkzeug",
-    "Schleifer",
-    "gebraucht"
+    "Arbeitskleidung",
+    "Overall",
+    "Workwear",
+    "Schutzkleidung"
    ]
   },
   "tips": [
-   "Gerät und Kabel vor dem Fotografieren reinigen.",
-   "Falls vorhanden, Marke und Leistung vom Typenschild zeigen.",
-   "Mit passender Trennscheibe oder Zubehör zusammen anbieten."
+   "Vor dem Verkauf reinigen und gut auslüften lassen.",
+   "Nahaufnahmen von Etikett, Reißverschluss und eventuellen Größenangaben ergänzen.",
+   "Als günstige Arbeitskleidung oder für Bastel-/Werkstattzwecke einstellen."
   ],
-  "search_query": "Winkelschleifer gebraucht",
-  "note": "Marke und genaue Leistung sind auf dem Foto nicht erkennbar."
+  "search_query": "Arbeitsoverall dunkelblau",
+  "note": "Marke und Größe sind auf dem Foto nicht erkennbar."
  }
 }

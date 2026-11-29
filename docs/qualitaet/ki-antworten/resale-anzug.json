@@ -26,7 +26,7 @@
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Auf dem Foto ist kein einzelnes verkaufbares Objekt erkennbar, sondern eine Preisverleihung mit Personen und Urkunden.",
+  "price_reason": "Auf dem Bild ist kein einzelner verkaufbarer Gegenstand erkennbar, sondern eine Preisverleihung mit Personen und Urkunden.",
   "evidence": {
    "kind": "",
    "brand": "",
@@ -36,7 +36,7 @@
   "condition": {
    "grade": "good",
    "flaws": [],
-   "summary": "Kein einzelnes Objekt erkennbar; daher nicht als Verkaufsartikel bewertbar."
+   "summary": "Kein verkaufbarer Gegenstand sichtbar."
   },
   "price": {
    "low": 0,
@@ -51,7 +51,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht passend, da kein einzelner Second-Hand-Artikel sichtbar ist."
+    "note": "Nicht passend, da kein einzelner Second-Hand-Artikel erkennbar ist."
    },
    {
     "marketplace": "kleinanzeigen",
@@ -59,7 +59,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht passend, da kein einzelner Second-Hand-Artikel sichtbar ist."
+    "note": "Nicht passend, da kein einzelner Second-Hand-Artikel erkennbar ist."
    },
    {
     "marketplace": "ebay",
@@ -67,7 +67,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht passend, da kein einzelner Second-Hand-Artikel sichtbar ist."
+    "note": "Nicht passend, da kein einzelner Second-Hand-Artikel erkennbar ist."
    }
   ],
   "best_market": "kleinanzeigen",
@@ -81,6 +81,6 @@
    "Bei Dokumenten/Urkunden ist ein Wiederverkauf meist nicht sinnvoll."
   ],
   "search_query": "",
-  "note": "Kein einzelnes verkaufbares Objekt sichtbar."
+  "note": "Kein verkaufbarer Gegenstand sichtbar."
  }
 }
