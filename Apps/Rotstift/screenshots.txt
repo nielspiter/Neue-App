@@ -13,6 +13,8 @@
 4g-entschieden-richtig -shotStage 2 -seedDemo YES -shotScan YES -shotDecide correct -shotAudience child
 4h-entschieden-falsch -shotStage 2 -seedDemo YES -shotScan YES -shotDecide wrong -shotFocus tasks
 4i-unlesbar -shotStage 2 -seedDemo YES -shotScan YES -shotDecide unreadable
+4j-ohne-aufgabe -shotStage 2 -seedDemo YES -shotScan YES -shotDecide exclude
+4k-ohne-aufgabe-kind -shotStage 2 -seedDemo YES -shotScan YES -shotDecide exclude -shotAudience child
 5-mappe -shotStage 2 -seedDemo YES -startTab folder
 6-lernstand -shotStage 2 -seedDemo YES -startTab progress
 6b-fehlersammlung -shotStage 2 -seedDemo YES -startTab progress -shotOpen collection

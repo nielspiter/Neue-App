@@ -169,7 +169,7 @@
 "detail.broken.body" = "Die gespeicherten Daten sind beschädigt. Du kannst die Arbeit löschen und neu fotografieren.";
 
 /* Start */
-"home.free" = "%d gratis";
+"home.free" = "Noch %d gratis";
 "home.first.title" = "Erste Arbeit korrigieren";
 "home.first.body" = "Fotografiere eine Hausaufgabe oder einen Test. Nach einer Minute siehst du, was richtig ist, und bekommst Erklärungen fürs Kind.";
 "home.how" = "So geht's";
@@ -408,3 +408,16 @@
 "result.child.count.open" = "%d von %d Aufgaben richtig, %d schauen wir noch an";
 "child.summary.decided" = "Schau dir die Aufgaben mit Kreuz an. Wir üben sie zusammen.";
 "child.summary.allright" = "Alles richtig gelöst. Super gemacht!";
+
+/* Runde 6 (Urteil 2) */
+"collection.sheet.name" = "Name:";
+"collection.sheet.date" = "Datum:";
+"task.decide.exclude" = "Ohne diese Aufgabe werten";
+"task.excluded.body" = "Nicht gewertet: Die Note kommt aus den übrigen Aufgaben. Du kannst die Aufgabe jederzeit doch noch entscheiden.";
+"child.excluded.detail" = "Diese Aufgabe zählt diesmal nicht mit.";
+"excluded.one" = "1 Aufgabe nicht gewertet";
+"excluded.many" = "%d Aufgaben nicht gewertet";
+"excluded.short" = "nicht gewertet";
+"progress.excluded" = "Bei Arbeiten mit nicht gewerteten Aufgaben zählt nur der Rest.";
+"folder.open" = "Lesung prüfen (%d)";
+"result.next" = "Nächste Arbeit fotografieren";

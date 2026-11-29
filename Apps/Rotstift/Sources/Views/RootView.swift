@@ -50,6 +50,15 @@ struct RootView: View {
                     onDone: { saved in
                         if saved { tab = "home" }
                         scan.close()
+                    },
+                    onNext: {
+                        // Mehrere Arbeiten am Stück: schließen und gleich wieder die Kamera öffnen.
+                        tab = "home"
+                        scan.close()
+                        Task { @MainActor in
+                            try? await Task.sleep(for: .milliseconds(600))
+                            showScan = true
+                        }
                     }
                 )
                 // Neue Antwort (Rückfrage) = neues Ergebnis; sonst behielte die Ansicht die alte Arbeitskopie.
@@ -100,6 +109,7 @@ enum ScreenshotSupport {
             switch mode {
             case "correct": analysis.tasks[index].decide(correct: true)
             case "wrong": analysis.tasks[index].decide(correct: false)
+            case "exclude": analysis.tasks[index].exclude()
             default: analysis.tasks[index].markUnreadable()
             }
         }

@@ -144,7 +144,7 @@
 "profile.goal" = "Savings goal";
 "profile.redo" = "Restart the introduction";
 "profile.independent" = "Wiederwert is independent and not affiliated with Vinted, Kleinanzeigen or eBay. All prices are estimates.";
-"paywall.headline" = "Turn your wardrobe into money";
+"paywall.headline" = "Get to a ready listing faster";
 "paywall.sub" = "Add 3 items for free. Added items, listings and plans stay available without a subscription.";
 "paywall.b.scans" = "Items added";
 "paywall.b.markets" = "A way to real sold prices";
@@ -199,7 +199,7 @@
 
 /* Geprüftes Inserat */
 "check.title" = "Check and copy your listing";
-"check.body" = "Tap every detail that is correct. Only then can you copy the listing, so nothing in it is wrong.";
+"check.body" = "Tap what is right. The button below confirms all sure facts at once. Unsure facts only go into the listing if you tap them yourself.";
 "check.brand" = "Brand";
 "check.noBrand" = "No brand visible";
 "check.size" = "Size";
@@ -368,11 +368,11 @@
 "price.approx" = "approx. %@";
 "result.orientation" = "Rough guide";
 "result.orientation.range" = "about %@";
-"result.orientation.honest" = "Single items often sell well above or below this. In our test on new items, only about one in two to one in ten fell inside this range. Look at sold items and set your own price.";
+"result.orientation.honest" = "In our test, about one in three items fell inside this range. Check sold items or take the guide.";
 "result.soldProof.query" = "eBay search, sold only: “%@”";
 "result.own" = "Your own sales of similar items: %@";
 "result.ownPrice.title" = "Your price";
-"result.ownPrice.placeholder" = "e.g. 25";
+"result.ownPrice.placeholder" = "Own price";
 "result.ownPrice.take" = "Use";
 "result.ownPrice.hint" = "Only this price goes into the listing. Then you see what you keep after fees.";
 "result.ownPrice.change" = "Change";
@@ -390,3 +390,15 @@
 "result.ownPrice.origin.lastSale" = "Same as your last similar sale";
 "result.ownPrice.useOrientation" = "Use guide: %@";
 "result.ownPrice.useLastSale" = "Like last sale: %@";
+"check.unsure" = "Unsure: only goes into the listing if you tap it";
+"result.handover.confirm" = "Facts are right, hand to %@";
+"result.handover.summary" = "You confirm: %@";
+"verdict.line.worthIt" = "Rough call: probably list it on its own";
+"verdict.line.bundle" = "Rough call: probably sell it as a bundle";
+"verdict.line.donate" = "Rough call: probably hardly worth it, rather donate";
+"stack.next.check" = "Next: check and hand over items (%d)";
+"stack.next.list" = "Next: post ready listings (%d)";
+"stack.next.sold" = "Next: record your sales";
+"stack.next.scan" = "Next: photograph a new item";
+"check.price.orientation" = "%@ is only a rough guide, not yet confirmed by you";
+"check.price.confirm" = "Confirm price";

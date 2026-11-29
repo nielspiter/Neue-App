@@ -44,7 +44,8 @@ struct TodayView: View {
                     MedicalDisclaimer(text: T("disclaimer"))
                 }
                 .padding(.horizontal, 20)
-                .padding(.bottom, 24)
+                // Platz für den großen Mittelknopf der Menüleiste, damit kein Knopf darunter liegt.
+                .padding(.bottom, 64)
             }
             .screenBackground()
             .navigationTitle(Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide)))
