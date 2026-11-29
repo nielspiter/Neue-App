@@ -181,23 +181,35 @@
  "Wandklar": [
   {
    "name": "demo-schimmel-ecke",
-   "search": "black mold wall corner"
+   "search": "Schimmelbefall"
   },
   {
    "name": "demo-schimmel-ecke2",
-   "search": "mould ceiling corner"
+   "search": "mould damp wall"
   },
   {
    "name": "demo-schimmel-wand",
-   "search": "Schimmel Wand"
+   "search": "Schimmelpilz Wand Ecke"
+  },
+  {
+   "name": "demo-schimmel-decke",
+   "search": "mold ceiling water damage"
   },
   {
    "name": "demo-schimmel-fuge",
-   "search": "mold shower silicone"
+   "search": "mould bathroom"
   },
   {
-   "name": "demo-schimmel-fliesen",
-   "search": "mould bathroom tiles"
+   "name": "demo-schimmel-fuge2",
+   "search": "mold grout tiles"
+  },
+  {
+   "name": "demo-schimmel-fuge3",
+   "search": "Schimmel Bad"
+  },
+  {
+   "name": "demo-schimmel-stachy",
+   "search": "Stachybotrys wall"
   }
  ]
 }
