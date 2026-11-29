@@ -40,12 +40,13 @@ struct AIConsentView: View {
         let detail: String
     }
 
+    /// Drei gleich gewichtete Aussagen: Was wird gesendet? An wen? Was bleibt auf dem iPhone?
+    /// Dass der Dienst Anfragen kurz vorhalten kann, steht in derselben Größe wie „nicht gespeichert".
     private var points: [Point] {
         [
-            Point(id: 0, symbol: "paperplane.fill", title: L("consent.send.title", service.name), detail: L("consent.send.detail")),
-            Point(id: 1, symbol: "eye.slash.fill", title: L("consent.keep.title"), detail: L("consent.keep.detail")),
-            Point(id: 2, symbol: "lock.iphone", title: L("consent.local.title"), detail: L("consent.local.detail")),
-            Point(id: 3, symbol: "hand.raised.fill", title: L("consent.control.title"), detail: L("consent.control.detail"))
+            Point(id: 0, symbol: "paperplane.fill", title: L("consent.what.title"), detail: L("consent.what.lead")),
+            Point(id: 1, symbol: "server.rack", title: L("consent.who.title", service.name), detail: L("consent.who.lead", service.name)),
+            Point(id: 2, symbol: "lock.iphone", title: L("consent.stays.title"), detail: L("consent.stays.lead"))
         ]
     }
 
@@ -76,6 +77,16 @@ struct AIConsentView: View {
                         }
                     }
                 }
+                DisclosureGroup(L("consent.details")) {
+                    Text(L("consent.details.text"))
+                        .font(theme.font(.subheadline))
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.top, 8)
+                }
+                .font(theme.font(.subheadline, weight: .medium))
+                .tint(theme.accent)
                 if let note {
                     Label(note, systemImage: "exclamationmark.shield")
                         .font(theme.font(.footnote))
@@ -135,8 +146,8 @@ struct AIConsentView: View {
                     .font(theme.font(.headline, weight: .semibold))
                     .fixedSize(horizontal: false, vertical: true)
                 Text(point.detail)
-                    .font(theme.font(.subheadline))
-                    .foregroundStyle(.secondary)
+                    .font(theme.font(.body))
+                    .foregroundStyle(.primary.opacity(0.8))
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)

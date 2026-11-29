@@ -298,7 +298,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
         .onAppear {
             // Nur für automatische Bildschirmfotos (`-shotScan YES`): direkt ein Beispiel auswerten.
             if isShotScan, case .capture = phase {
-                start([ImagePrep.placeholder(color: UIColor(core.config.theme.accent))], reanalysis: false)
+                start([QA.shotPhoto ?? ImagePrep.placeholder(color: UIColor(core.config.theme.accent))], reanalysis: false)
             } else {
                 startPresetIfReady()
             }

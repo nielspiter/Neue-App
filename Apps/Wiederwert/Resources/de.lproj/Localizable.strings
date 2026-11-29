@@ -39,7 +39,7 @@
 "result.none.body" = "Auf dem Foto ist nichts zu erkennen, das sich gebraucht verkaufen lässt.";
 "result.none.free" = "Dieses Foto zählt nicht als Analyse.";
 "result.none.retake" = "Neues Foto machen";
-"result.price" = "KI-Schätzung: realistischer Verkaufspreis";
+"result.price" = "Geschätzter Verkaufspreis";
 "result.size" = "Größe %@";
 "result.brandUnsure" = "Marke nicht sicher erkannt";
 "result.condition" = "Zustand";
@@ -136,7 +136,7 @@
 "earn.goal.left" = "Noch %1$@ bis zu deinem Ziel von %2$@";
 "earn.sold" = "Verkauft";
 "earn.average" = "Ø pro Teil";
-"earn.open" = "Offene Inseratspreise";
+"earn.open" = "Im Angebot";
 "earn.more.title" = "Da geht noch mehr";
 "earn.more.body" = "Im Schnitt liegen in jedem Schrank viele ungetragene Teile. Bewerte das nächste.";
 "earn.badges" = "Abzeichen";
@@ -339,7 +339,7 @@
 "bargain.delta.inside" = "Innerhalb der geschätzten Spanne";
 "bargain.delta.above" = "%@ über der geschätzten Spanne";
 "bargain.ask.prefix" = "Frag nach: Wie deutlich ist „%@“?";
-"result.noProof" = "KI-Schätzung ohne bestätigte Vergleichsverkäufe.";
+"result.noProof" = "Preis nach fester Tabelle (Erfahrungswerte, noch nicht an echten Verkäufen geprüft). Die KI erkennt Art, Marke und Zustand.";
 "reason.flaw.one" = "Mangel: %@";
 "evidence.none" = "nicht erkennbar";
 "evidence.from" = "Hinweis: %@";
@@ -348,3 +348,5 @@
 "online.no" = "Noch nicht";
 "recent.title" = "Letzte Verkäufe";
 "recent.line" = "geschätzt %@ · erzielt %@";
+"result.labelHint.brand" = "Marke fehlt";
+"result.labelHint.size" = "Größe fehlt";
