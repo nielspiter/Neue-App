@@ -275,3 +275,20 @@ Urteil aus dem Tellerfoto, Angst-Themen (Pestizide, Mikroplastik).
 
 **Eigenes obendrauf:** Allergie-Karte in neun Sprachen (gratis, ohne Netz), Schutzplan nach dem Fragebogen, Text
 berichtigen und offline neu prüfen, Rezeptur-Vergleich beim erneuten Prüfen, Stand der Tabelle sichtbar.
+
+## 14. Messlatte Nr. 37: Unsicher bleibt in jeder Ansicht unsicher (Stand 2026-11-29)
+
+Ein Zustand für alle Ansichten: `AllergenCheck.verdict` mit der Regel `ShelfInsights.isComplete` (Packung, Liste vollständig
+gelesen, Zutaten vorhanden). Nur dann gibt es „Nichts gefunden“. Daraus lesen Bericht, Produkte-Liste (Filter „Ohne Treffer“),
+Kennzahl „Zum Meiden“, Export als Text und Abzeichen. Gezählt wird überall dieselbe Grundmenge: nur verwertbare Prüfungen
+(unverwertbare werden gar nicht gespeichert).
+
+| Ansicht | Verhalten bei unvollständiger Liste, Gericht oder Speisekarte |
+|---|---|
+| Bericht | „Unklar“, nie „Nichts gefunden“ |
+| Produkte-Liste | nicht unter „Ohne Treffer“ |
+| Export | Urteil „Unklar“ mit Grund |
+| Vergleich mit früherer Prüfung | neu: statt „Gleiche Allergene“ heißt es „Kein sicherer Vergleich“, wenn eine der beiden Listen unvollständig war |
+| Erinnerung | unabhängig vom Urteil, sagt nichts über Sicherheit |
+
+Fester Testfall: `testUnsureNeverLooksSafeInAnyView` (Spurenfrei-Tests). Gebaut mit der nächsten Runde.

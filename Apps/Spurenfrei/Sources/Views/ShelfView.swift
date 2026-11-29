@@ -18,6 +18,15 @@ struct ShelfView: View {
         case all, avoid, nothing, saved
         var id: String { rawValue }
         var title: String { T("shelf.filter.\(rawValue)") }
+
+        /// Gleiche Regel wie im Bericht: „Ohne Treffer“ nur bei vollständig gelesener Liste (Messlatte Nr. 37).
+        func matches(_ verdict: Verdict) -> Bool {
+            switch self {
+            case .all, .saved: return true
+            case .avoid: return verdict.level >= .traces
+            case .nothing: return verdict.level == .nothingFound
+            }
+        }
     }
 
     @State private var filter: Filter = .all
@@ -33,12 +42,7 @@ struct ShelfView: View {
             if filter == .saved { return check.isFavorite(for: person.id) }
             guard let analysis = check.analysis else { return filter == .all }
             let verdict = AllergenCheck.verdict(for: analysis, profile: profile)
-            switch filter {
-            case .all: return true
-            case .avoid: return verdict.level >= .traces
-            case .nothing: return verdict.level == .nothingFound
-            case .saved: return check.isFavorite(for: person.id)
-            }
+            return filter.matches(verdict)
         }
     }
 
@@ -171,6 +175,7 @@ struct CheckDetailView: View {
                         photos: check.photo.flatMap(UIImage.init(data:)).map { [$0] } ?? [],
                         changes: previous.flatMap { $0.analysis }.map { ShelfInsights.changes(from: $0, to: analysis, custom: person.profile.custom) },
                         previousDate: previous?.date,
+                        comparable: previous?.analysis.map { ShelfInsights.comparable($0, analysis) } ?? true,
                         personName: person.isMe ? nil : person.name,
                         onCorrect: analysis.kind == .label ? { correcting = true } : nil
                     )

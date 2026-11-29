@@ -243,7 +243,7 @@ enum AllergenCheck {
         case .possible: level = .unclear
         case nil:
             // "Nichts gefunden" gibt es nur bei vollständig gelesener Zutatenliste einer Packung.
-            level = (analysis.kind == .label && analysis.listReadable == .full && !analysis.ingredients.isEmpty) ? .nothingFound : .unclear
+            level = ShelfInsights.isComplete(analysis) ? .nothingFound : .unclear
         }
         // Gerichte und Speisekarten: Zutaten sind nie vollständig sichtbar, also nie "nichts gefunden".
         if level == .nothingFound && analysis.kind != .label { level = .unclear }
@@ -400,6 +400,17 @@ enum ShelfInsights {
             }
         }
         return out.sorted { $0.isWorse && !$1.isWorse }
+    }
+
+    /// Vollständig gelesene Zutatenliste einer Packung: nur dann darf irgendeine Ansicht „nichts gefunden“
+    /// oder „gleich geblieben“ sagen (Messlatte Nr. 37).
+    static func isComplete(_ analysis: AllergenAnalysis) -> Bool {
+        analysis.kind == .label && analysis.listReadable == .full && !analysis.ingredients.isEmpty
+    }
+
+    /// „Rezeptur unverändert“ nur, wenn beide Listen vollständig gelesen wurden.
+    static func comparable(_ old: AllergenAnalysis, _ new: AllergenAnalysis) -> Bool {
+        isComplete(old) && isComplete(new)
     }
 
     /// Je Produkt nur die neueste Prüfung (Etiketten mit Namen), älteste zuerst, die erneut geprüft werden sollten.

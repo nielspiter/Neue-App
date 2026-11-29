@@ -14,6 +14,8 @@ struct CheckReport: View {
     /// Unterschiede zur letzten Prüfung desselben Produkts (nil = keine frühere Prüfung).
     let changes: [RecipeChange]?
     let previousDate: Date?
+    /// Beide Listen vollständig gelesen? Sonst kein „gleich geblieben“.
+    var comparable: Bool = true
     /// Name der Person, wenn nicht "ich".
     var personName: String? = nil
     /// Berichtigung des gelesenen Texts (nil = nicht möglich).
@@ -103,7 +105,11 @@ struct CheckReport: View {
     private func changeCard(_ changes: [RecipeChange]) -> some View {
         Card {
             VStack(alignment: .leading, spacing: 10) {
-                if changes.isEmpty {
+                if changes.isEmpty && !comparable {
+                    Label(T("report.same.unsure", previousText), systemImage: "questionmark.circle.fill")
+                        .font(theme.font(.subheadline, weight: .semibold))
+                        .foregroundStyle(.orange)
+                } else if changes.isEmpty {
                     Label(T("report.same", previousText), systemImage: "equal.circle.fill")
                         .font(theme.font(.subheadline, weight: .semibold))
                         .foregroundStyle(theme.accent)

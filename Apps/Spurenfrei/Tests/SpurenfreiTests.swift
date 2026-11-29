@@ -317,4 +317,28 @@ final class SpurenfreiTests: XCTestCase {
         XCTAssertEqual(ShelfInsights.daysSince(now, now: plans[0].date), 90, accuracy: 1)
         XCTAssertTrue(RecheckReminder.plans(for: [], now: now).isEmpty)
     }
+
+    /// Fester Testfall Messlatte Nr. 37: eine unvollständig gelesene Liste erscheint in keiner Folgeansicht als sicher.
+    func testUnsureNeverLooksSafeInAnyView() throws {
+        let full = try demo()
+        var partial = full
+        partial.listReadable = .partial
+        let profile = AllergyProfile(allergens: [.fish])
+        let verdict = AllergenCheck.verdict(for: partial, profile: profile)
+        // Bericht und Export (lesen dasselbe Urteil)
+        XCTAssertEqual(verdict.level, .unclear)
+        XCTAssertNotEqual(verdict.level, .nothingFound)
+        // Liste: nicht unter „Ohne Treffer“
+        XCTAssertFalse(ShelfView.Filter.nothing.matches(verdict))
+        XCTAssertTrue(ShelfView.Filter.nothing.matches(AllergenCheck.verdict(for: full, profile: profile)))
+        // Vergleich mit früherer Prüfung: kein „gleiche Allergene“, wenn eine Liste unvollständig war
+        XCTAssertTrue(ShelfInsights.changes(from: full, to: partial).isEmpty)
+        XCTAssertFalse(ShelfInsights.comparable(full, partial))
+        XCTAssertFalse(ShelfInsights.comparable(partial, full))
+        XCTAssertTrue(ShelfInsights.comparable(full, full))
+        // Gericht: nie vollständig
+        var dish = full
+        dish.kind = .dish
+        XCTAssertFalse(ShelfInsights.isComplete(dish))
+    }
 }

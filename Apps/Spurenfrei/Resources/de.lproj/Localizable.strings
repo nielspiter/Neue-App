@@ -305,3 +305,4 @@
 "reminder.body.one" = "„%@“ hast du vor drei Monaten geprüft. Rezepturen ändern sich: fotografiere die Zutatenliste noch einmal.";
 "reminder.body.many" = "%d Produkte sind älter als drei Monate. Fotografiere ihre Zutatenlisten noch einmal.";
 "home.recheck.title.one" = "1 Produkt erneut prüfen";
+"report.same.unsure" = "Kein sicherer Vergleich mit deiner Prüfung am %@: eine der beiden Zutatenlisten war nicht vollständig lesbar.";

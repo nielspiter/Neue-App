@@ -305,3 +305,4 @@
 "reminder.body.one" = "You checked “%@” three months ago. Recipes change: photograph the ingredient list again.";
 "reminder.body.many" = "%d products are older than three months. Photograph their ingredient lists again.";
 "home.recheck.title.one" = "Check 1 product again";
+"report.same.unsure" = "No reliable comparison with your check on %@: one of the two ingredient lists was not fully readable.";

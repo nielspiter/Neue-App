@@ -76,6 +76,7 @@ struct CheckResultView: View {
                     photos: images,
                     changes: previous.flatMap { $0.analysis }.map { ShelfInsights.changes(from: $0, to: current, custom: profile.custom) },
                     previousDate: previous?.date,
+                    comparable: previous?.analysis.map { ShelfInsights.comparable($0, current) } ?? true,
                     personName: person.isMe ? nil : person.name,
                     onCorrect: current.kind == .label ? { correcting = true } : nil
                 )
