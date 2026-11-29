@@ -28,6 +28,33 @@ Test; nur Code zählt als „teilweise“. A17 höchstens „teilweise“, bis d
 
 Berichtigung 28.11., 20:45 UTC: A21 (Zustimmung mit Namen des KI-Dienstes) ist durch das Foto der Zustimmung belegt und zählt jetzt wie bei den anderen Apps als erfüllt. Die Zahl steigt dadurch um einen Punkt in Teil A.
 
+### Zweite Prüfung (2026-11-29, 23:55 UTC, Fassung 3.2 mit Nr. 36 bis 38)
+
+Stand: Sammelzweig `65e15551`, App-Code `65f6d18b` (22:09 UTC), 13 Fotos von 22:06 und 22:32 UTC; „Profil“, „Zustimmung“ und ein Fragebogen-Bild sind älter und zählen nicht. Anlass: Urteil 1 (`docs/qualitaet/gegenlesen/app-zutatenklar-1.md`, Abschnitt E). Nur aus Code, Tests und Bildern.
+
+**Geprüfte Punktzahl (F3.2): 83,2 von 100** (vorher 76,8 nach 3.0) · Teil A 32,4 (34 von 42) · Teil B 16,7 (5 von 6) · Eigenes Soll 34,1 (29 von 34). Getrennt: Produkt 28 von 34, Genauigkeit 6 von 8. Diese Zahl gilt. Nicht einreichbar.
+
+| Punkt aus Abschnitt E | Stand |
+| --- | --- |
+| 1 Ergebnis-Fotos (hell, dunkel, drei Fälle) | belegt; große Schrift nur für die Bezahlseite |
+| 2 Unvollständige Liste bleibt offen (Nr. 37) | belegt: „Nicht vollständig gelesen. Deshalb höchstens fraglich“, Test `testPartialListIsNeverFits`; im Regal nur per Test |
+| 3 Begrüßung mit echtem Beispiel | belegt |
+| 4 Tempo: „Nächstes Produkt prüfen“, Wiedererkennen | belegt („Schon am 29. Nov. geprüft: damals fraglich“) |
+| 5 Regal mit Packungsfoto | belegt; im Lexikon schwebt weiter ein Knopf über der Liste |
+| 6 Prüfprofil kürzer | belegt |
+| 7 Lexikon mit Einstufung, „Für mich“ | belegt |
+| 8 Zweites Foto anbieten | belegt („Der Rest der Liste fehlt. Noch ein Foto?“) |
+| 9 Teilen als Karte mit Stand | ohne Bild |
+| 10 Einkaufsliste | Zeichen im Regal sichtbar, Liste selbst ohne Bild |
+
+**A17 ist erfüllt** (`Tests/DataSheetTests.swift`: nur Fotos, Sprache und Region; die Nachfrage schickt weder Foto noch Profil noch Urteil). **A12 ist erfüllt:** Die KI liest nur den Text, das Urteil entsteht auf dem iPhone aus der eigenen Tabelle; „passt“ steht nie da, es heißt „Keine fragliche Zutat“, mit dem Satz, dass das kein religiöses Urteil ist. **Nr. 38:** keine geschätzten Zahlen gefunden.
+
+**Mängel**
+1. Messung: Es gibt nur den Entwicklungs-Satz (29.11. 04:13 UTC, 10 von 11, kein Sperrfehler), keinen verdeckten Freigabe-Satz. Der Sperrfehler dieser App (übersehene Zutat bei „Ganze Liste gelesen“) hängt allein am Lesen der KI. „Ganze Liste gelesen“ ist deshalb die heikelste Aussage; elf Fälle reichen dafür nicht.
+2. „Nachfragen“ mit echter KI-Antwort ist ungetestet (kein Guthaben).
+3. Bezahlseite sagt „10 Prüfungen waren gratis“, auch wenn noch welche übrig sind. „Passt nicht: 1 Zutaten“ ist falsches Deutsch.
+4. Rechtlich für den Inhaber vor dem Einreichen: Aussagen zu Halal und Allergenen brauchen den sichtbaren Vorbehalt (vorhanden) und eine kurze Prüfung, ob die Store-Texte nichts versprechen.
+
 Quelle der Marktdaten: `docs/branche/02-etiketten-familie.md`, Abschnitt „Zutatenklar“, dazu die gruppenübergreifenden
 Lehren dort. Gruppe der Messlatte: B2 (Etiketten, Vorsicht und Familie). Steckbrief: `docs/WELLE2.md`, Zeile 27
 (Ordner `Zutatenklar`, Proxy-ID `halal`).
