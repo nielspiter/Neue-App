@@ -280,3 +280,19 @@
 "group.sorbitol.ex" = "Sorbit, Sorbitol, E420";
 "group.glutamate" = "Glutamat";
 "group.glutamate.ex" = "Glutamat, E620 bis E625, Hefeextrakt";
+
+"shelf.export" = "Exportieren";
+"shelf.export.header" = "Spurenfrei: Prüfungen für %1$@, Stand %2$@";
+"shelf.export.footer" = "Lesehilfe, keine Garantie. Maßgeblich ist das Etikett auf der Packung.";
+"lookup.title" = "Decknamen nachschlagen";
+"lookup.intro" = "Unter diesen Namen stehen Allergene in Zutatenlisten. Mit genau dieser Liste gleicht Spurenfrei auf deinem iPhone ab (Stand %@). Ohne Gewähr, die Liste ist nicht vollständig.";
+"lookup.allergens" = "Die 14 Hauptallergene";
+"lookup.groups" = "Unverträglichkeiten";
+"lookup.unsure" = "Herkunft oft unklar (gilt als „möglich“): %@";
+"lookup.excluded" = "Zählt nicht dazu: %@";
+"lookup.footer" = "Histamin steht nie auf der Packung. Die Liste nennt Zutaten, die oft viel Histamin enthalten, und ist nur ein Hinweis.";
+"lookup.search" = "Name suchen, z. B. Molke";
+"lookup.link.footer" = "Ohne Foto nachsehen, welche Namen zu einem Allergen gehören. Gratis.";
+"group.histamine" = "Histamin (Hinweis)";
+"group.histamine.ex" = "Hefeextrakt, Rotwein, Sauerkraut, Salami, gereifter Käse, Tomatenmark";
+"report.claims" = "Angabe auf der Packung: %@. Das ist eine Angabe des Herstellers, du entscheidest selbst.";

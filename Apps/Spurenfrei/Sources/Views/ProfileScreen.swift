@@ -41,6 +41,15 @@ struct ProfileScreen: View {
                 } footer: {
                     Text(T("profile.people.footer"))
                 }
+                Section {
+                    NavigationLink {
+                        AliasLookupView()
+                    } label: {
+                        Label(T("lookup.title"), systemImage: "character.book.closed")
+                    }
+                } footer: {
+                    Text(T("lookup.link.footer"))
+                }
                 Section(T("profile.section.badges")) {
                     BadgeGrid(store: badges)
                 }
