@@ -269,6 +269,12 @@ Nur noch Soll, Vorlagen-Blatt, Rezept-Qualität und Fehler; Tagebuch und Verlauf
 - Doppelter Foto-Knopf auf Heute entfernt (der Mittelknopf der Menüleiste ist der eine Weg zum Foto).
 - Beispiel-Einträge und Beispiel-Ergebnis mit echten gemeinfreien Essensfotos (CC0, `Resources/DemoPhotos/LIZENZEN.md`); Beispiel-Ergebnis passt jetzt zum Foto (Falafel-Bowl).
 
+## Messlatte Nr. 37 (Schätzung bleibt Schätzung)
+
+Fester Testfall: `testEstimateStaysUncertainDownstream`. KI-Schätzungen (Sicherheit niedrig/mittel/hoch) erscheinen in
+Tagebuch-Zeile, Tagessumme, Wochen-Durchschnitt und Export mit „≈“ bzw. Spanne; Etikett und eigene Angaben genau.
+Alle Ansichten zählen dieselbe Grundmenge (`[KetoMeal]`), Ampel/Serie rechnen mit der Mitte der Spanne und sagen das.
+
 ## Runde 3 nach Gegenprüfung (74,7 nach Fassung 3.0)
 
 - Doppeltes „g“ im Ergebnis entfernt (Zahl trägt das g, darunter nur „Netto-Kohlenhydrate, geschätzt“).

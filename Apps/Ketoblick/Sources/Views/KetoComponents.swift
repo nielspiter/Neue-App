@@ -148,6 +148,8 @@ struct PlanCautions: View {
 struct CarbBadge: View {
     let netCarbs: Double
     let budget: Double
+    /// KI-Schätzung: mit „≈“ zeigen, nie als genaue Zahl.
+    var isEstimate = false
 
     private var tint: Color {
         let share = budget > 0 ? netCarbs / budget : 0
@@ -157,7 +159,7 @@ struct CarbBadge: View {
     }
 
     var body: some View {
-        Text(T("unit.net", netCarbs.whole))
+        Text(isEstimate ? T("unit.net.approx", netCarbs.whole) : T("unit.net", netCarbs.whole))
             .font(.subheadline.weight(.heavy).monospacedDigit())
             .padding(.horizontal, 10)
             .padding(.vertical, 5)
@@ -203,7 +205,10 @@ struct MealRow: View {
                 .lineLimit(1)
             }
             Spacer(minLength: 8)
-            CarbBadge(netCarbs: meal.netCarbs, budget: budget)
+            CarbBadge(netCarbs: meal.netCarbs, budget: budget, isEstimate: meal.isEstimate)
+                .accessibilityLabel(meal.isEstimate
+                    ? T("row.range.a11y", meal.netRange.low.whole, meal.netRange.high.whole)
+                    : T("unit.net", meal.netCarbs.whole))
         }
         .accessibilityElement(children: .combine)
     }
