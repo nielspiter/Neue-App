@@ -298,7 +298,7 @@ und wird neu berechnet, sobald die Belegfotos aus der CI vorliegen. Erwartung eh
    darf kein religiöses Urteil enthalten und ändert die Stufe nicht (nur „Ich weiß mehr“ tut das). Braucht ein
    Folge-Rezept ohne Bild im Vermittler; der Kern kennt heute nur Aufrufe mit Foto, deshalb erst als Kern-Wunsch
    (Text-Aufruf) klären. Datenblatt in APP.md dann ergänzen.
-2. Freigabetest und Direktvergleich mit ChatGPT (Nr. 24) über den verdeckten Fotosatz des Test-Strangs.
+2. Freigabetest und Direktvergleich mit ChatGPT (Nr. 24): ruht nach Nr. 36 bis vor dem Einreichen (keine bezahlten Vergleiche in der Testphase). Foto-Tests nur nach Änderungen an Rezept oder Antwort-Verarbeitung, kleiner Satz, günstiges Modell.
 3. Tipper und Zeit bis zum Ziel am Gerät messen (Rundgang über `qa/anfrage.txt`, sparsam).
 4. Tabelle erweitern (häufige „KI-Vermutungen“ aus den Testfotos) und fachkundig gegenlesen lassen (nur mit Niels' Ja).
 5. Nach Kern-Update: Sammelzweig einmischen (7 Tage in Beispielpreisen ab 20e9033), `sampleYearlyPrice: 19.99, sampleMonthlyPrice: 2.99` setzen, sobald der Kern-Schub (77a6a79) im Sammelzweig ist; tägliche Gratis-Prüfungen (V4).
