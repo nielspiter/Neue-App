@@ -22,7 +22,7 @@ final class KetoblickTests: XCTestCase {
         XCTAssertEqual(swapped.netCarbs, 16, accuracy: 0.01)
         XCTAssertEqual(analysis.carbsSaved(applying: [0, 1], portion: 1), 53, accuracy: 0.01)
         let items = analysis.adjustedItems(applying: [0], portion: 1)
-        XCTAssertTrue(items.contains { $0.name == "Gegrillter Halloumi" })
+        XCTAssertTrue(items.contains { $0.name == "Halloumi, gegrillt" })
         XCTAssertFalse(items.contains { $0.name == "Falafel" })
     }
 
