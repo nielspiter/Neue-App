@@ -3,7 +3,11 @@
  * Zustand, Neupreis), die Spanne wird hier nach festen Regeln gerechnet. So kippt der Preis beim selben Foto nur,
  * wenn ein Merkmal kippt (Gegenprüfung 28./29.11.: bis 75 % Streuung bei freier Schätzung).
  *
- * Stand 29.11.2026, Fassung 3: an eBay-Verkäufen geeicht (docs/qualitaet/Wiederwert/eichung-2026-11-29.md, 3eas0q 3971d476):
+ * Stand 29.11.2026, Fassung 4 (Aufbau statt Zellen, nach der zählenden Runde 2 an 10 neuen Teilen: 5 von 10, alle zu niedrig;
+ * Grundlage alle 19 auswertbaren Mode-Datenpunkte aus 3eas0q 14cd82bc): allgemeines Niveau LEVEL 1,15 (Median Verkauf/Tabelle
+ * ohne bekannte Modelle 1,13), Spanne nach oben weiter als nach unten (Verkaufspreise streuen nach oben), Zuschlag 1,5 nur für
+ * ein belegt erkanntes bekanntes Modell (known_model mit evidence.model). Abschläge für Kleinanzeigen und eBay sind ungeprüft.
+ * Fassung 3: an eBay-Verkäufen geeicht (docs/qualitaet/Wiederwert/eichung-2026-11-29.md, 3eas0q 3971d476):
  * Schuhe No-Name 19, Blusen No-Name 6, Taschen Luxus 950, eigene Zeilen für Westen und Kinderjacken.
  * Fassung 2 (No-Name-Werte nach erster Messung angehoben: Jeans und Kleid lagen beide bei 4–9 €):
  * erste Fassung: geschätzte typische Verkaufspreise privater Gebraucht-Verkäufe in Deutschland
@@ -43,6 +47,25 @@ export const TABLE: Record<Exclude<Group, "other">, Record<PriceClass, number>> 
   kids_outerwear: { no_name: 5, fast_fashion: 6, mid: 12, premium: 20, designer: 40, luxury: 120 },
 };
 
+/**
+ * Allgemeines Niveau: Die Zellen sind Ausgangswerte, verkauft wird im Mittel etwa 15 % darüber
+ * (Eichung 29.11., Median Verkaufspreis/Tabellenwert über 15 Teile ohne bekanntes Modell: 1,13; Runde 2 allein 1,28).
+ */
+export const LEVEL = 1.15;
+
+/** Spanne um den typischen Preis: nach oben weiter als nach unten (obere Viertel liegen oft beim Doppelten des Medians). */
+export const RANGE = { low: 0.7, high: 1.45 } as const;
+/** Unsichere Marke oder Luxusverdacht: breiter statt scheingenau. */
+export const RANGE_UNSURE = { low: 0.55, high: 1.7 } as const;
+
+/**
+ * Bekanntes Modell (z. B. ein Jeans- oder Sneaker-Klassiker einer Marke) verkauft sich deutlich über der Zelle
+ * (Eichung Runde 2: 1,45 bis 2,2 × Tabelle). Gilt nur mit Beleg im Foto und nur für mid bis designer:
+ * No-Name und Fast Fashion haben keine gesuchten Modelle, Luxus-Zellen sind schon an Klassikern ausgerichtet.
+ */
+export const KNOWN_MODEL_FACTOR = 1.5;
+const KNOWN_MODEL_CLASSES = new Set(["mid", "premium", "designer"]);
+
 /** Zustand verschiebt den Preis. */
 export const CONDITION_FACTOR: Record<string, number> = {
   new_with_tags: 1.3, very_good: 1.1, good: 1.0, fair: 0.75, poor: 0.5,
@@ -53,7 +76,7 @@ const NEW_PRICE_RATIO: Record<PriceClass, number> = {
   no_name: 0.25, fast_fashion: 0.2, mid: 0.3, premium: 0.35, designer: 0.4, luxury: 0.5,
 };
 
-/** Kleinanzeigen bringt nach Handeln meist etwas weniger, eBay liegt dazwischen. */
+/** Kleinanzeigen bringt nach Handeln meist etwas weniger, eBay liegt dazwischen. UNGEPRÜFT: geschätzte Abschläge, nicht geeicht. */
 const MARKET_FACTOR: Record<string, number> = { vinted: 1, kleinanzeigen: 0.85, ebay: 0.95 };
 
 /** Unter 30 auf ganze Euro, bis 100 auf 5er, darüber auf 10er. Nie unter 1. */
@@ -68,7 +91,7 @@ export function tablePrice(group: string, priceClass: string, grade: string, new
   const row = (TABLE as Record<string, Record<string, number>>)[group];
   const base = row?.[priceClass];
   if (!base) return null;
-  let typical = base * (CONDITION_FACTOR[grade] ?? 1);
+  let typical = base * LEVEL * (CONDITION_FACTOR[grade] ?? 1);
   const ratio = NEW_PRICE_RATIO[priceClass as PriceClass];
   if (newPrice > 0 && ratio) {
     // Neupreis mitteln, aber höchstens halbieren oder verdoppeln: ein falsch geschätzter Neupreis kippt die Zahl nicht.
@@ -85,6 +108,8 @@ type Result = {
   price_class?: string;
   brand_confidence?: string;
   luxury_suspected?: boolean;
+  known_model?: string;
+  evidence?: { model?: string };
   new_price?: number;
   condition?: { grade?: string };
   price?: { low: number; typical: number; high: number; currency: string };
@@ -102,17 +127,15 @@ export function finalizeResale(raw: unknown): unknown {
   // Herkunft des Preises je Ergebnis (Astra-Urteil 2): Die App nennt „feste Tabelle“ nur, wenn die Zahl wirklich daher kommt.
   if (result.is_fashion_item === false || !result.price || result.price.high <= 0) return { ...result, price_source: "unclear" };
   if ((result.price.currency ?? "EUR").toUpperCase() !== "EUR") return { ...result, price_source: "model" };
-  const typicalRaw = tablePrice(result.item_group ?? "other", result.price_class ?? "", result.condition?.grade ?? "good", result.new_price ?? 0);
-  if (typicalRaw === null) return { ...result, price_source: "model" };
+  const tableRaw = tablePrice(result.item_group ?? "other", result.price_class ?? "", result.condition?.grade ?? "good", result.new_price ?? 0);
+  if (tableRaw === null) return { ...result, price_source: "model" };
 
-  let lowFactor = 0.75;
-  let highFactor = 1.3;
   // Unsichere Marke oder Luxus-Verdacht: breitere Spanne statt Scheingenauigkeit.
   // Bei No-Name ist „Marke unsicher“ der Normalfall und kein Grund für eine breitere Spanne.
-  if ((result.brand_confidence === "low" && result.price_class !== "no_name") || result.luxury_suspected) {
-    lowFactor = 0.6;
-    highFactor = 1.5;
-  }
+  const unsure = (result.brand_confidence === "low" && result.price_class !== "no_name") || result.luxury_suspected === true;
+  const { low: lowFactor, high: highFactor } = unsure ? RANGE_UNSURE : RANGE;
+  const knownModel = hasKnownModel(result);
+  const typicalRaw = tableRaw * (knownModel ? KNOWN_MODEL_FACTOR : 1);
   const typical = roundPrice(typicalRaw);
   const price = {
     low: Math.min(roundPrice(typicalRaw * lowFactor), typical),
@@ -130,5 +153,14 @@ export function finalizeResale(raw: unknown): unknown {
       high: Math.max(roundPrice(typicalRaw * factor * highFactor), t),
     };
   });
-  return { ...result, price, markets, price_source: "table" };
+  return { ...result, price, markets, price_source: "table", known_model_applied: knownModel };
+}
+
+/** Zuschlag nur mit Beleg: Modellname, Fundstelle im Foto, sichere Marke und passende Preisklasse. Nie nach bloßem Aussehen. */
+export function hasKnownModel(result: Result): boolean {
+  return (result.known_model ?? "").trim() !== ""
+    && (result.evidence?.model ?? "").trim() !== ""
+    && result.brand_confidence !== "low"
+    && result.luxury_suspected !== true
+    && KNOWN_MODEL_CLASSES.has(result.price_class ?? "");
 }

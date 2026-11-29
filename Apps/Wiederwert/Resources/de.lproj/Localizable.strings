@@ -350,7 +350,7 @@
 "recent.line" = "geschätzt %@ · erzielt %@";
 "result.labelHint.brand" = "Marke fehlt";
 "result.labelHint.size" = "Größe fehlt";
-"result.source.table" = "Aus einer festen Preistabelle nach Warengruppe, Preisklasse und Zustand, ausgerichtet an verkauften eBay-Artikeln vom 29.11.2026. Noch nicht an neuen Teilen nachgeprüft.";
+"result.source.table" = "Aus einer festen Preistabelle nach Warengruppe, Preisklasse und Zustand, ausgerichtet an verkauften eBay-Artikeln vom 29.11.2026, mit Zuschlag nur für ein im Foto belegtes bekanntes Modell. Die Abschläge für Kleinanzeigen und eBay sind geschätzt und nicht nachgeprüft.";
 "result.source.model" = "Schätzung der KI mit Richtwerten aus verkauften eBay-Artikeln vom 29.11.2026. Für diese Art von Gegenstand gibt es noch keine feste Preistabelle.";
 "proceeds.calc" = "%1$@ − %2$@ Gebühr − Porto: %3$@ = %4$@ (Gebühren bei %5$@, Stand %6$@)";
 "proceeds.shipping.buyer" = "zahlt der Käufer";

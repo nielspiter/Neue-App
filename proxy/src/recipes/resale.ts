@@ -29,11 +29,12 @@ export const recipe: AnalysisRecipe = {
     tags_attached: bool,
     close_up: bool,
     luxury_suspected: bool,
+    known_model: str,
     new_price: num,
     notable: str,
     asking_price_seen: num,
     price_reason: str,
-    evidence: obj({ kind: str, brand: str, size: str, material: str }),
+    evidence: obj({ kind: str, brand: str, size: str, material: str, model: str }),
     condition: obj({
       grade: oneOf("new_with_tags", "very_good", "good", "fair", "poor"),
       flaws: arr(str),
@@ -57,6 +58,7 @@ What to return:
 - price_class: the brand's price class: no_name (no brand visible), fast_fashion (e.g. H&M, Zara, Primark, Shein, C&A), mid (e.g. Levi's, Esprit, s.Oliver, Tommy Hilfiger, Nike, Adidas), premium (e.g. COS, Arket, Patagonia, The North Face, Ralph Lauren, Hugo Boss, and outdoor footwear brands such as Lowa, Meindl, Hanwag), designer (e.g. Acne Studios, Ganni, Isabel Marant, Vivienne Westwood), luxury (e.g. Gucci, Louis Vuitton, Chanel, Prada, Hermès). Choose by the brand you identified, never by look alone.
 - brand_clues: every visible hint at brand or price class beyond the item itself: dust bag, box, care label, logo hardware, authenticity card, receipt, hang tag, engraving, typical design features. Use them to identify the brand and the price class. If they point to a luxury or designer brand, set item.brand to that brand with brand_confidence at most "medium", set luxury_suspected true, price it as the genuine item would sell second-hand (never a cheap no-name range), and say in note that authenticity must be checked by a service before selling. Never declare it genuine.
 - luxury_suspected: true when clues suggest a luxury or designer item; otherwise false.
+- known_model: the name of a well-known, sought-after model line of the brand (e.g. "Levi's 501", "Nike Air Max 90", "Adidas Stan Smith", "Dr. Martens 1460", "Longchamp Le Pliage") only if the photo proves it: a readable model name or number on a label, tag, tongue, insole or print, or a model-specific logo/lettering. Never by look or shape alone; if in doubt, empty string. Put where you saw it in evidence.model. Leave it empty for no-name and fast-fashion items.
 - close_up: true if the photos show only a detail (fabric, seam, flaw, label, sole) and no photo shows the whole item. This flag only shows a hint in the app; it changes nothing else: name, describe and price the item exactly as you would without it.
 - tags_attached: true if an original hang tag or price tag is still attached (then condition.grade is "new_with_tags" unless flaws are visible). Mention the tag in condition.summary.
 - material_basis: "label" if read from a care label or printed on the item, "visual" if only judged from the look, "unknown" otherwise. With "visual" write item.material as "vermutlich …" (or the same word in the answer language) and never claim real leather, silk, cashmere or similar from the look alone.
@@ -72,7 +74,7 @@ What to return:
 - Leather and shoes: check toe caps, heels, soles, creases at the flex point, scuffs, cracks, colour loss at edges and handles; list each visible one as a flaw. Leather that shows creases or scuffs is never "new_with_tags" or "very_good".
 - Shoe type: use the precise word only when the shape is clear (Sneaker, Halbschuh, Loafer, Chelsea Boots, Stiefelette, Stiefel, Pumps, Ballerina, Sandale, Wanderschuh); if unsure, use the broader word ("Lederschuhe", "Schuhe", "Stiefel") and set brand_confidence no higher than "medium". A broader correct word is always better than a precise wrong one; the same applies to every other item type.
 - condition.grade from what is visible; look closely for wear: pilling, fading, stretched cuffs, worn soles and heels, scuffed corners and handles, cracked leather, loose threads. List every visible flaw in flaws. If you cannot judge well, choose "good" and say so in condition.summary.
-- evidence: for kind, brand, size and material, a few words on WHERE in the photo you saw it (e.g. "Etikett im Kragen", "Logo auf dem Knopf", "Form und Sohle"); empty string if it is not visible. A logo on a dust bag is a hint, not proof the item itself is genuine; a fabric close-up does not show the garment type, so say so. If the context contains user_correction, use those values only where the photo does not contradict them (the photo decides the item type; a claimed brand never proves the item is genuine), and set the evidence of each value you take over to "Angabe des Verkäufers" (English: "seller's entry").
+- evidence: for kind, brand, size, material and model, a few words on WHERE in the photo you saw it (e.g. "Etikett im Kragen", "Logo auf dem Knopf", "Form und Sohle"); empty string if it is not visible. A logo on a dust bag is a hint, not proof the item itself is genuine; a fabric close-up does not show the garment type, so say so. If the context contains user_correction, use those values only where the photo does not contradict them (the photo decides the item type; a claimed brand never proves the item is genuine), and set the evidence of each value you take over to "Angabe des Verkäufers" (English: "seller's entry").
 - Only state brand, size, material and item type when you have a visible hint for it; otherwise leave the field empty rather than guessing. Never invent "leather", a brand name from generic print (e.g. "SPORT") or a garment type you cannot see.
 - price_reason: one short sentence in the answer language that explains THIS item's price concretely: name the item type, brand or model if known, the condition and what drives the value (e.g. "Levi's 501 sind gefragt; leichte Aufhellung an den Knien drückt den Preis etwas."). Never a generic sentence that would fit any item.
 - Every item gets its own price from its type, brand, model, material and condition (and new_price if known). Never use a default or fallback price; a plain T-shirt, jeans and sneakers must not end up at the same numbers unless that is really their market value.
