@@ -2,7 +2,7 @@
  {
   "knopf": "Erstes Teil fotografieren",
   "schritt": 1,
-  "sekunden": 1.1192419528961182,
+  "sekunden": 1.899042010307312,
   "sichtbar": [
    "Stapel",
    "Angebot prüfen",
@@ -16,7 +16,7 @@
  {
   "knopf": "Einverstanden, weiter zur Kamera",
   "schritt": 2,
-  "sekunden": 7.677044987678528,
+  "sekunden": 8.437677025794983,
   "sichtbar": [
    "Einverstanden, weiter zur Kamera",
    "Nicht jetzt",
@@ -26,14 +26,14 @@
  },
  {
   "ergebnis": "Übergabe NICHT erreicht",
-  "sekunden_bis_uebergabe": 756.6975359916687,
+  "sekunden_bis_uebergabe": 765.3901909589767,
   "teil": 1,
   "tipper_im_test": 2
  },
  {
   "knopf": "Erstes Teil fotografieren",
   "schritt": 1,
-  "sekunden": 1.1715999841690063,
+  "sekunden": 0.7771680355072021,
   "sichtbar": [
    "Stapel",
    "Angebot prüfen",
@@ -46,7 +46,7 @@
  },
  {
   "ergebnis": "Übergabe NICHT erreicht",
-  "sekunden_bis_uebergabe": 694.3021919727325,
+  "sekunden_bis_uebergabe": 642.769721031189,
   "teil": 2,
   "tipper_im_test": 1
  }

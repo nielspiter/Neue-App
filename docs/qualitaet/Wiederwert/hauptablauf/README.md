@@ -1,15 +1,15 @@
 # Hauptablauf Wiederwert im Simulator (Rohdaten)
 
-Stand: 2026-11-29 02:34 UTC. Status des Testlaufs: 0.
+Stand: 2026-11-29 03:29 UTC. Status des Testlaufs: 0.
 
 | Teil | Schritt | Knopf | Sekunden seit erstem Tipper |
 | --- | --- | --- | --- |
-| 1 | 1 | Erstes Teil fotografieren | 1.1 |
-| 1 | 2 | Einverstanden, weiter zur Kamera | 7.7 |
-| 2 | 1 | Erstes Teil fotografieren | 1.2 |
+| 1 | 1 | Erstes Teil fotografieren | 1.9 |
+| 1 | 2 | Einverstanden, weiter zur Kamera | 8.4 |
+| 2 | 1 | Erstes Teil fotografieren | 0.8 |
 
-- Teil 1: Übergabe NICHT erreicht, 2 Tipper im Test, 757 s
-- Teil 2: Übergabe NICHT erreicht, 1 Tipper im Test, 694 s
+- Teil 1: Übergabe NICHT erreicht, 2 Tipper im Test, 765 s
+- Teil 2: Übergabe NICHT erreicht, 1 Tipper im Test, 643 s
 
 ## Bildschirmfotos
 
