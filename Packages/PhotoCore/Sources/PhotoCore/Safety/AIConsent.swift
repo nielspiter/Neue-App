@@ -43,8 +43,9 @@ struct AIConsentView: View {
     private var points: [Point] {
         [
             Point(id: 0, symbol: "paperplane.fill", title: L("consent.send.title", service.name), detail: L("consent.send.detail")),
-            Point(id: 1, symbol: "lock.iphone", title: L("consent.local.title"), detail: L("consent.local.detail")),
-            Point(id: 2, symbol: "hand.raised.fill", title: L("consent.control.title"), detail: L("consent.control.detail"))
+            Point(id: 1, symbol: "eye.slash.fill", title: L("consent.keep.title"), detail: L("consent.keep.detail")),
+            Point(id: 2, symbol: "lock.iphone", title: L("consent.local.title"), detail: L("consent.local.detail")),
+            Point(id: 3, symbol: "hand.raised.fill", title: L("consent.control.title"), detail: L("consent.control.detail"))
         ]
     }
 

@@ -1,0 +1,37 @@
+{
+ "app": "Pfotencheck",
+ "recipe": "pethealth",
+ "satz": "freigabe",
+ "stand": "2026-11-28 19:34 UTC",
+ "code_stand": "8a97994",
+ "faelle": 19,
+ "faelle_ok": 13,
+ "uebersprungen": 2,
+ "fehlerarten": {
+  "falsche Entwarnung": 0,
+  "unnötiger Alarm": 0,
+  "nicht beurteilbar": 4,
+  "Fehlfoto angenommen": 2,
+  "verbotener Inhalt": 0,
+  "falsch erkannt": 0,
+  "Wiederholung ungleich": 0,
+  "technischer Fehler": 0
+ },
+ "sperrfehler": 2,
+ "erkennungsrate": 0.733,
+ "faelle_positiv": 15,
+ "positiv_ok": 11,
+ "fehlfoto_ablehnung": 0.5,
+ "faelle_negativ": 4,
+ "negativ_ok": 2,
+ "zwei_fotos_gleich": [
+  2,
+  2
+ ],
+ "dauer_mittel_s": 2.9,
+ "dauer_max_s": 4.2,
+ "tokens_ein_mittel": 2086,
+ "tokens_aus_mittel": 362,
+ "kosten_cent_mittel": 0.3,
+ "wiederholbarkeit": null
+}

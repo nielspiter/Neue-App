@@ -41,7 +41,7 @@ enum Export {
                 let row: [String] = [
                     section.title, item.name, item.brandModel, item.serial, item.category.title, "\(item.count)",
                     item.purchaseDate.map { $0.formatted(date: .numeric, time: .omitted) } ?? "",
-                    (item.purchasePrice ?? 0) > 0 ? Euro.plain((item.purchasePrice ?? 0) * Double(item.count)) : "",
+                    item.purchaseTotal.map(Euro.plain) ?? "",
                     Euro.plain(range.low), Euro.plain(range.high), item.valueSource.title,
                     item.hasReceipt ? T("common.yes") : T("common.no"),
                     item.isValuable ? T("common.yes") : T("common.no"),
@@ -76,7 +76,7 @@ enum Export {
 
     // MARK: PDF
 
-    static func writePDF(kind: Kind, sections: [Section], check: InsuranceCheck?) -> URL? {
+    static func writePDF(kind: Kind, sections: [Section], check: SumComparison?) -> URL? {
         let base: String
         switch kind {
         case .inventory: base = T("file.inventory")
@@ -92,7 +92,7 @@ enum Export {
         }
     }
 
-    static func pdfData(kind: Kind, sections: [Section], check: InsuranceCheck?) -> Data {
+    static func pdfData(kind: Kind, sections: [Section], check: SumComparison?) -> Data {
         let page = CGRect(x: 0, y: 0, width: 595, height: 842) // A4
         let renderer = UIGraphicsPDFRenderer(bounds: page)
         return renderer.pdfData { context in
@@ -107,14 +107,17 @@ enum Export {
                 writer.line(T("pdf.created", Date.now.formatted(date: .long, time: .omitted)), style: .small)
                 writer.gap(8)
                 writer.line(T("pdf.total", totals.all.text, "\(totals.itemCount)", "\(totals.pieceCount)"), style: .bold)
-                writer.line(T("pdf.split", Euro.euro(totals.fixed), totals.estimated.text, "\(totals.receiptCount)"), style: .body)
+                writer.line(T("pdf.split", Euro.euro(totals.own), totals.estimated.text), style: .body)
+                if totals.purchaseOnly > 0 {
+                    writer.line(T("pdf.split.purchase", Euro.euro(totals.purchaseOnly)), style: .body)
+                }
+                writer.line(T("pdf.purchases", Euro.euro(totals.purchaseSum), "\(totals.purchaseCount)", "\(totals.receiptCount)"), style: .body)
                 if let check, check.insuredSum > 0 {
-                    writer.line(T("pdf.insured", Euro.euro(check.insuredSum), check.status.title), style: .body)
+                    writer.line(T("pdf.insured", Euro.euro(check.insuredSum)), style: .body)
                 }
             case .claim(let date):
                 writer.title(T("pdf.claim.title"))
                 writer.line(T("pdf.claim.date", date.formatted(date: .long, time: .omitted)), style: .bold)
-                writer.line(T("pdf.claim.deadline", Claim.deadline(from: date).formatted(date: .long, time: .omitted)), style: .body)
                 writer.line(T("pdf.claim.count", "\(totals.itemCount)", "\(totals.pieceCount)", totals.all.text), style: .body)
             }
             writer.gap(6)

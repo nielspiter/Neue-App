@@ -19,7 +19,8 @@
     "warmth": "light",
     "occasions": [
      "casual",
-     "work"
+     "work",
+     "date"
     ],
     "confidence": "sure",
     "owned_match": ""
@@ -28,79 +29,82 @@
     "name": "Dunkle Jeans",
     "category": "bottom",
     "color_name": "dunkelblau",
-    "color_hex": "#1F2A44",
+    "color_hex": "#2F3B4A",
     "pattern": "plain",
     "material": "",
     "formality": 2,
     "warmth": "medium",
     "occasions": [
      "casual",
-     "work"
+     "work",
+     "date",
+     "outdoor"
     ],
     "confidence": "sure",
     "owned_match": ""
    },
    {
-    "name": "Weiße Schuhe mit Schleife",
+    "name": "Slingback-Pumps",
     "category": "shoes",
-    "color_name": "weiß",
-    "color_hex": "#F5F5F5",
+    "color_name": "hell",
+    "color_hex": "#E8E0D8",
     "pattern": "plain",
     "material": "",
-    "formality": 2,
+    "formality": 4,
     "warmth": "light",
     "occasions": [
-     "casual",
-     "date"
+     "date",
+     "festive",
+     "work"
     ],
     "confidence": "medium",
     "owned_match": ""
    }
   ],
-  "detected_occasion": "casual",
+  "detected_occasion": "date",
   "rating": {
-   "verdict": "Schlicht und stimmig",
+   "verdict": "Schlicht und elegant",
    "colors": "strong",
    "coherence": "good",
-   "occasion_match": "strong",
+   "occasion_match": "good",
    "colors_why": "Das weiße T-Shirt, die dunkle Jeans und die hellen Schuhe bilden einen klaren, ruhigen Kontrast.",
-   "coherence_why": "Die Teile sind alle lässig und schlicht, daher wirkt das Outfit insgesamt sehr geschlossen.",
-   "occasion_why": "Mit T-Shirt, Jeans und dekorativen Flats passt der Look sehr gut in einen entspannten Alltag.",
+   "coherence_why": "Das einfache Oberteil und die schmal geschnittene Jeans passen gut zusammen; die eleganten Schuhe setzen einen stärkeren Akzent.",
+   "occasion_why": "Für ein Date wirkt die Kombination aus T-Shirt, Jeans und Pumps gepflegt und lässig-elegant.",
    "confidence": "high",
-   "summary": "Ein unkomplizierter, sauberer Alltagslook mit gutem Farbkontrast. Die Kombination wirkt ruhig und zusammenhängend."
+   "summary": "Ein cleanes, unkompliziertes Outfit mit gutem Kontrast. Die Schuhe heben den Look etwas an und machen ihn sofort angezogener."
   },
   "strengths": [
-   "Klarer Farbkontrast zwischen Oberteil und Jeans",
-   "Die Silhouette wirkt klassisch und unkompliziert",
-   "Die Schuhe setzen einen feinen, femininen Akzent"
+   "Klarer, zeitloser Farbkontrast",
+   "Gute Balance aus lässig und elegant",
+   "Die Schuhe geben dem Look Struktur"
   ],
   "improvements": [
    {
-    "tip": "Für mehr Spannung könntest du eine Jacke oder ein Accessoire ergänzen.",
-    "swap_from": "",
-    "swap_to": "Jeansjacke oder leichte Overshirt"
+    "tip": "Wenn es noch stimmiger wirken soll, ersetze die sehr eleganten Schuhe durch etwas schlichtere Heels oder Loafer.",
+    "swap_from": "Slingback-Pumps",
+    "swap_to": "schlichtere Pumps"
    },
    {
-    "tip": "Wenn du es etwas lässiger möchtest, funktionieren schlichte Sneaker statt der dekorativen Schuhe.",
-    "swap_from": "Weiße Schuhe mit Schleife",
-    "swap_to": "schlichte weiße Sneaker"
+    "tip": "Ein Gürtel in einer ähnlichen Farbe wie die Schuhe könnte den Look optisch abrunden.",
+    "swap_from": "",
+    "swap_to": "schmaler Gürtel"
    }
   ],
   "pairings": [
    {
     "owned_piece": "Blazer",
-    "idea": "Mit einem schwarzen oder grauen Blazer wirkt der Look direkt etwas angezogener."
+    "idea": "Für mehr Struktur über dem weißen T-Shirt tragen."
    },
    {
-    "owned_piece": "Strickcardigan",
-    "idea": "Ein weicher Cardigan würde das Outfit noch gemütlicher machen."
+    "owned_piece": "Jeansjacke",
+    "idea": "Für einen lässigeren Alltagslook darüber kombinieren."
    },
    {
-    "owned_piece": "Lederjacke",
-    "idea": "Eine Lederjacke gibt dem schlichten Look mehr Kante."
+    "owned_piece": "Trenchcoat",
+    "idea": "Als leichte Außenschicht für einen gepflegten Eindruck."
    }
   ],
-  "care_tip": "Weiße Oberteile am besten bei niedriger Temperatur waschen, damit sie lange klar bleiben.",
-  "note": ""
+  "care_tip": "Weiße Baumwoll-Tops am besten getrennt und bei niedriger Temperatur waschen.",
+  "note": "Das Foto ist monochrom, daher ist die genaue Farbwirkung nur eingeschränkt beurteilbar."
  }
 }

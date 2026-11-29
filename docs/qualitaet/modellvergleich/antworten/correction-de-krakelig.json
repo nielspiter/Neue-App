@@ -1,0 +1,319 @@
+{
+ "fall": {
+  "recipe": "correction",
+  "id": "de-krakelig",
+  "synth": "de-krakelig",
+  "context": {
+   "region": "DE",
+   "level": "Klasse 3"
+  },
+  "wahrheit": "Krakelige Schrift. 3 Fehler: Hunt→Hund, fil→viel, schpielen→spielen."
+ },
+ "foto": "",
+ "varianten": {
+  "A heute": {
+   "model": "gpt-5.4-mini",
+   "detail": "auto",
+   "px": [
+    960,
+    1280
+   ],
+   "sekunden": 3.5,
+   "tokens": {
+    "input": 2388,
+    "output": 464,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0036,
+   "antwort": {
+    "is_schoolwork": true,
+    "subject": "german",
+    "topic": "Kurzer Text zum Thema Haustier",
+    "level_guess": "Klasse 3",
+    "tasks": [
+     {
+      "number": "1",
+      "question": "Titel und kurzer Text zum Haustier schreiben",
+      "student_answer": "Mein Haustier\n\nIch habe einen Huxt.\nEr heißt Bello und frisst fil.\nWir schpielen jeden Tag im Garten.",
+      "correct_answer": "Mein Haustier\n\nIch habe einen Hund.\nEr heißt Bello und frisst viel.\nWir spielen jeden Tag im Garten.",
+      "verdict": "partly",
+      "points_awarded": 2,
+      "points_max": 4,
+      "error_type": "spelling",
+      "explanation_child": "Du hast schon einen passenden Text über dein Haustier geschrieben. Achte noch auf die richtige Schreibweise: „Hund“, „viel“ und „spielen“ schreibt man so. Dann ist dein Text noch leserlicher und korrekter.",
+      "note_adult": "Mehrere Rechtschreibfehler, aber der Text ist inhaltlich klar und sinnvoll aufgebaut."
+     }
+    ],
+    "points_printed": false,
+    "strengths": [
+     "Du hast ein passendes Thema gewählt.",
+     "Du schreibst ganze Sätze.",
+     "Du erzählst etwas zu deinem Haustier und zu einer gemeinsamen Handlung."
+    ],
+    "practice_focus": [
+     "Wörter richtig schreiben, besonders Hund/viel/spielen.",
+     "Groß- und Kleinschreibung im Satz üben.",
+     "Einfache Sätze mit einem Haustier bilden."
+    ],
+    "practice": [
+     {
+      "question": "Schreibe richtig: Ich habe einen ___ .",
+      "hint": "Das Wort für „dog“ wird mit d am Ende geschrieben.",
+      "answer": "Hund"
+     },
+     {
+      "question": "Schreibe richtig: Er frisst ___ .",
+      "hint": "Hier passt das Wort für „a lot“.",
+      "answer": "viel"
+     },
+     {
+      "question": "Schreibe richtig: Wir ___ jeden Tag im Garten.",
+      "hint": "Das Verb heißt „spielen“.",
+      "answer": "spielen"
+     }
+    ],
+    "summary_child": "Du hast schon einen guten kleinen Text geschrieben. Wenn du die Wörter noch richtig schreibst, wird er noch besser.",
+    "summary_adult": "Der Text ist verständlich und für Klasse 3 passend aufgebaut. Vor allem die Rechtschreibung einzelner Wörter sollte weiter geübt werden.",
+    "legibility": "good",
+    "note": ""
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "correction@1"
+   }
+  },
+  "B mini scharf": {
+   "model": "gpt-5.4-mini",
+   "detail": "high",
+   "px": [
+    1536,
+    2048
+   ],
+   "sekunden": 3.4,
+   "tokens": {
+    "input": 3889,
+    "output": 472,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0046,
+   "antwort": {
+    "is_schoolwork": true,
+    "subject": "german",
+    "topic": "Kurzer Text zum Thema „Mein Haustier“",
+    "level_guess": "Klasse 3",
+    "tasks": [
+     {
+      "number": "1",
+      "question": "Kurzen Text über ein Haustier schreiben",
+      "student_answer": "Mein Haustier\n\nIch habe einen Hunt.\nEr heißt Bello und frisst fil.\nWir schpielen jeden Tag im Garten.",
+      "correct_answer": "Mein Haustier\n\nIch habe einen Hund.\nEr heißt Bello und frisst viel.\nWir spielen jeden Tag im Garten.",
+      "verdict": "partly",
+      "points_awarded": 2,
+      "points_max": 4,
+      "error_type": "spelling",
+      "explanation_child": "Du hast schon einen passenden Text geschrieben und die Sätze passen gut zusammen. Achte noch auf die richtige Schreibweise von schwierigen Wörtern wie „Hund“, „viel“ und „spielen“.",
+      "note_adult": "Mehrere Rechtschreibfehler bei häufigen Wörtern, der Satzbau ist aber verständlich und passend zum Thema."
+     }
+    ],
+    "points_printed": false,
+    "strengths": [
+     "Passendes Thema gewählt",
+     "Klare, einfache Sätze geschrieben",
+     "Den Text gut gegliedert"
+    ],
+    "practice_focus": [
+     "Häufige Wörter richtig schreiben",
+     "Laute beim Schreiben genau hören",
+     "Verben wie „spielen“ richtig schreiben"
+    ],
+    "practice": [
+     {
+      "question": "Schreibe den Satz richtig: Ich habe einen ___ .",
+      "hint": "Achte auf den Anfangsbuchstaben und die richtige Schreibweise des Tieres.",
+      "answer": "Ich habe einen Hund."
+     },
+     {
+      "question": "Schreibe das Wort richtig: frisst ___.",
+      "hint": "Höre genau auf den Vokal in der Mitte.",
+      "answer": "viel"
+     },
+     {
+      "question": "Schreibe den Satz richtig: Wir ___ im Garten.",
+      "hint": "Das Verb braucht ein „ie“.",
+      "answer": "Wir spielen im Garten."
+     }
+    ],
+    "summary_child": "Du hast einen schönen kleinen Text geschrieben! Mit ein bisschen Übung bei den schwierigen Wörtern wird er noch viel besser.",
+    "summary_adult": "Der Text ist inhaltlich passend und gut verständlich. Auffällig sind vor allem Rechtschreibfehler bei häufigen Wörtern; daran sollte gezielt weitergeübt werden.",
+    "legibility": "good",
+    "note": ""
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "correction@1"
+   }
+  },
+  "C terra scharf": {
+   "model": "gpt-6.1-terra",
+   "detail": "high",
+   "px": [
+    1536,
+    2048
+   ],
+   "sekunden": 10.4,
+   "tokens": {
+    "input": 3889,
+    "output": 812,
+    "model": "gpt-6.1-terra"
+   },
+   "eur": 0.0073,
+   "antwort": {
+    "is_schoolwork": true,
+    "subject": "german",
+    "topic": "Einen Text über ein Haustier schreiben",
+    "level_guess": "Klasse 3",
+    "tasks": [
+     {
+      "number": "1",
+      "question": "Text über ein Haustier",
+      "student_answer": "Mein Haustier\n\nIch habe einen Hunt.\nEr heißt Bello und frisst fil.\nWir schpielen jeden Tag im Garten.",
+      "correct_answer": "Mein Haustier\n\nIch habe einen Hund.\nEr heißt Bello und frisst viel.\nWir spielen jeden Tag im Garten.",
+      "verdict": "partly",
+      "points_awarded": 3,
+      "points_max": 4,
+      "error_type": "spelling",
+      "explanation_child": "Du hast verständliche Sätze über dein Haustier geschrieben. Schreibe „Hund“ mit d, „viel“ mit V und „spielen“ mit sp. Bei „Hund“ hilft dir die Verlängerung „Hunde“.",
+      "note_adult": "Drei Wörter sind lautgetreu, aber nicht rechtschriftlich korrekt geschrieben."
+     }
+    ],
+    "points_printed": false,
+    "strengths": [
+     "Der Text ist verständlich und bleibt beim Thema.",
+     "Die Sätze beginnen groß und enden mit einem Punkt.",
+     "Nomen wie „Tag“ und „Garten“ sind großgeschrieben."
+    ],
+    "practice_focus": [
+     "Wörter verlängern, um den Endbuchstaben zu erkennen",
+     "Häufige Wörter mit V und ie üben",
+     "Wörter mit Sp am Anfang schreiben"
+    ],
+    "practice": [
+     {
+      "question": "Ergänze: Der Hun_ schläft.",
+      "hint": "Verlängere das Wort: die Hunde.",
+      "answer": "Der Hund schläft."
+     },
+     {
+      "question": "Schreibe richtig: Die Katze trinkt fil.",
+      "hint": "Das Wort beginnt mit V und enthält ie.",
+      "answer": "Die Katze trinkt viel."
+     },
+     {
+      "question": "Schreibe richtig: Wir schpielen im Garten.",
+      "hint": "Am Wortanfang schreibst du für diesen Laut Sp.",
+      "answer": "Wir spielen im Garten."
+     }
+    ],
+    "summary_child": "Du hast schön verständlich über dein Haustier geschrieben. Übe noch die Schreibweise von „Hund“, „viel“ und „spielen“ – du schaffst das!",
+    "summary_adult": "Der kurze Text ist verständlich und in vollständige Sätze gegliedert. Übungsbedarf zeigt sich bei der Auslautverhärtung und den Schreibweisen „viel“ und „spielen“.",
+    "legibility": "good",
+    "note": "Eine Aufgabenstellung ist auf dem Foto nicht sichtbar; bewertet wurde der vorhandene Text."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-6.1-terra",
+    "recipe": "correction@1"
+   }
+  },
+  "D astra scharf": {
+   "model": "gpt-6.2-astra",
+   "detail": "high",
+   "px": [
+    1536,
+    2048
+   ],
+   "sekunden": 11.5,
+   "tokens": {
+    "input": 3987,
+    "output": 764,
+    "model": "gpt-6.2-astra"
+   },
+   "eur": 0.0575,
+   "antwort": {
+    "is_schoolwork": true,
+    "subject": "german",
+    "topic": "Einen kurzen Text über das eigene Haustier schreiben",
+    "level_guess": "Klasse 3",
+    "tasks": [
+     {
+      "number": "1",
+      "question": "Kurzer Text: Mein Haustier",
+      "student_answer": "Mein Haustier\nIch habe einen Hunt.\nEr heißt Bello und frisst fil.\nWir schpielen jeden Tag im Garten.",
+      "correct_answer": "Mein Haustier\nIch habe einen Hund.\nEr heißt Bello und frisst viel.\nWir spielen jeden Tag im Garten.",
+      "verdict": "partly",
+      "points_awarded": 3,
+      "points_max": 4,
+      "error_type": "spelling",
+      "explanation_child": "Bei „Hund“ hilft dir die Mehrzahl „Hunde“: Da hörst du das d. Merke dir „viel“ mit v und ie. Bei „spielen“ hörst du am Anfang „schp“, schreibst aber nur sp.",
+      "note_adult": "Drei Wörter sind lautorientiert statt nach der üblichen Rechtschreibung geschrieben."
+     }
+    ],
+    "points_printed": false,
+    "strengths": [
+     "Die Überschrift passt zu allen drei Sätzen.",
+     "Die Sätze beginnen abwechslungsreich mit „Ich“, „Er“ und „Wir“ und enden jeweils mit einem Punkt.",
+     "Die Verbformen „heißt“ und „frisst“ sind richtig geschrieben."
+    ],
+    "practice_focus": [
+     "Mit der Mehrzahl prüfen, ob ein Wort am Ende mit d oder t geschrieben wird.",
+     "Sich „viel“ und „viele“ mit v und ie einprägen.",
+     "Den Laut „schp“ am Wortanfang als sp schreiben."
+    ],
+    "practice": [
+     {
+      "question": "Ein Kin_ lacht. Setze d oder t ein und schreibe die Mehrzahl dazu.",
+      "hint": "Sprich das Wort mit „viele“: Welchen Laut hörst du nun vor dem e?",
+      "answer": "Ein Kind lacht. Die Mehrzahl lautet: viele Kinder."
+     },
+     {
+      "question": "Im Korb liegen ___ Bälle. Setze die passende Form von „viel“ ein.",
+      "hint": "Behalte v und ie bei und hänge für die Mehrzahl ein e an.",
+      "answer": "Im Korb liegen viele Bälle."
+     },
+     {
+      "question": "Der Hund ___ringt über einen Ast. Ergänze den Wortanfang.",
+      "hint": "Du hörst „schp“ wie bei „spielen“. Dafür brauchst du nur zwei Buchstaben.",
+      "answer": "Der Hund springt über einen Ast."
+     }
+    ],
+    "summary_child": "Du erzählst in drei Sätzen, wie dein Hund heißt, was er tut und was ihr zusammen macht. Lies deinen Text noch einmal und prüfe dabei besonders die Wörter „Hund“, „viel“ und „spielen“.",
+    "summary_adult": "Der Text bleibt beim Thema und besteht aus drei verständlichen, grammatisch richtigen Sätzen. Für die Überarbeitung bieten sich die Mehrzahlprobe bei „Hund“, das Merkwort „viel“ und die Schreibung von sp am Wortanfang an.",
+    "legibility": "good",
+    "note": "Es sind keine Aufgabenstellung und keine Punkte auf dem Blatt angegeben. Der Text wurde als eine zusammenhängende Schreibaufgabe bewertet."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-6.2-astra",
+    "recipe": "correction@1"
+   }
+  },
+  "E astra ohne Rezept": {
+   "model": "gpt-6.2-astra",
+   "detail": "high",
+   "px": [
+    1536,
+    2048
+   ],
+   "sekunden": 2.3,
+   "tokens": {
+    "input": 2955,
+    "output": 37
+   },
+   "eur": 0.0231,
+   "antwort": "**Mein Haustier**\n\nIch habe einen **Hund**.  \nEr heißt Bello und frisst **viel**.  \nWir **spielen** jeden Tag im Garten.",
+   "meta": null
+  }
+ }
+}
