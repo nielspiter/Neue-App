@@ -220,6 +220,7 @@ final class WiederwertTests: XCTestCase {
 
     func testConcretePriceReasonWinsOverGenericLine() throws {
         var analysis = try demo()
+        analysis.priceReason = nil
         let generic = Selling.priceReason(of: analysis)
         analysis.priceReason = "Levi's 501 sind gefragt."
         XCTAssertEqual(Selling.priceReason(of: analysis), "Levi's 501 sind gefragt.")
