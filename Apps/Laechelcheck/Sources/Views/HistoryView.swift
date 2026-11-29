@@ -108,7 +108,7 @@ struct HistoryView: View {
                 }
             }
             .frame(height: 200)
-            .accessibilityLabel(T("history.chart.a11y", checks.count))
+            .accessibilityLabel(T("history.chart.a11y", trendChecks.count))
             Text(T("history.chart.footer")).font(theme.font(.caption)).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
