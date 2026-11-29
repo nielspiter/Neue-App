@@ -243,11 +243,16 @@ struct CheckResultContent: View {
         let worst = products.map(\.verdict).max() ?? .unclear
         VStack(alignment: .leading, spacing: 10) {
             Text(T("result.next")).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
-            if reading.readable != .full, let onRetake {
+            if reading.readable != .full, worst != .conflicts {
+                // Nr. 37: auch im Regal nie „keine fragliche Zutat“, solange die Liste nicht ganz gelesen ist.
                 Text(T("result.next.partial")).font(theme.font(.headline, weight: .semibold))
                 Text(T("result.next.partial.d")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                Button { onRetake() } label: { Label(T("result.next.partial.button"), systemImage: "camera.viewfinder") }
-                    .buttonStyle(.primary)
+                if let onRetake {
+                    Button { onRetake() } label: { Label(T("result.next.partial.button"), systemImage: "camera.viewfinder") }
+                        .buttonStyle(.primary)
+                } else {
+                    Toggle(T("result.shelf"), isOn: $check.onShelf).font(theme.font(.subheadline))
+                }
             } else if worst == .unclear, !questions.isEmpty {
                 Text(T("result.next.ask", questions.count)).font(theme.font(.headline, weight: .semibold))
                 Button { asking = true } label: { Label(T("ask.button"), systemImage: "envelope") }
