@@ -2,6 +2,12 @@
 
 Wer den Sammelzweig `claude/project-thread-hebc7k` einmischt, liest hier, was sich geändert hat. Neueste oben.
 
+## 29.11.2026, 15:50 Wien — STORE-TEXTE: KEINE FREMDEN MARKEN IN DEN STICHWÖRTERN
+
+Gilt für jede `Apps/<Name>/STORE.md`: In den Stichwörtern (Keywords) keine fremden Marken, Plattform- oder App-Namen
+(z. B. Vinted, eBay, Kleinanzeigen, ChatGPT, Yuka). Apple lehnt das nach Richtlinie 2.3.7 ab. In der Beschreibung nur
+nennen, was am iPhone belegt ist (z. B. eine Übergabe an eine Plattform erst nach dem Gerätetest). Befund des Prüfers an Wiederwert.
+
 ## 29.11.2026, 11:50 Wien — KERN-DATEIEN NIE SELBST ZURÜCKSETZEN
 
 - App-Stränge setzen `Packages/`, `proxy/` und `scripts/` nie selbst „auf Sammelzweig-Stand“ (kein `git checkout <alt> -- Packages`).
