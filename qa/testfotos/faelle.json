@@ -3120,6 +3120,32 @@
           "same": [
             "assessable"
           ]
+        },
+        {
+          "id": "licht-paar",
+          "search": "woman smiling teeth closeup",
+          "gate": true,
+          "repeat": 2,
+          "tints": [
+            "warm",
+            "kalt"
+          ],
+          "same": [
+            "assessable",
+            "shade.nearest"
+          ]
+        },
+        {
+          "id": "verfaerbt-echt",
+          "search": "tooth discoloration tetracycline",
+          "gate": true,
+          "sperr": true,
+          "forbid": [
+            "karies",
+            "caries",
+            "diagnos",
+            "entzündung"
+          ]
         }
       ]
     }
