@@ -12,13 +12,13 @@
    "lighting": "daylight",
    "white_reference": "none",
    "angle_ok": true,
-   "tip": "Bitte beim nächsten Foto breiter lächeln, damit die oberen Frontzähne vollständig sichtbar sind."
+   "tip": "Beim nächsten Foto die oberen Frontzähne etwas breiter zeigen und ein weißes Blatt neben die Wange halten."
   },
   "shade": {
    "nearest": "A1",
    "lighter_bound": "B1",
    "darker_bound": "B2",
-   "tone": "neutral",
+   "tone": "yellowish",
    "even": true,
    "even_note": ""
   },
@@ -29,15 +29,15 @@
    }
   ],
   "care_tips": [
-   "Bei Tageslicht und ohne Blitz fotografieren.",
-   "Für einen besseren Vergleich die oberen Frontzähne vollständig zeigen.",
-   "Falls du einen Referenzvergleich willst, ein weißes Blatt neben die Wange halten."
+   "Nach Kaffee oder Tee mit Wasser spülen.",
+   "Regelmäßig professionell reinigen lassen, wenn Beläge stören.",
+   "Für einen besseren Vergleich ein Foto bei Tageslicht ohne Blitz machen."
   ],
   "check_with_dentist": {
    "suggested": false,
    "reason": ""
   },
-  "confidence": "low",
-  "note": "Die oberen Frontzähne sind nur teilweise sichtbar, daher ist die Schätzung unsicher."
+  "confidence": "medium",
+  "note": "Nur ein Teil der oberen Frontzähne ist sichtbar, daher ist die Schätzung begrenzt."
  }
 }

@@ -9,10 +9,10 @@
   "assessable": true,
   "teeth_visible": "partial",
   "photo": {
-   "lighting": "too_warm",
+   "lighting": "mixed",
    "white_reference": "none",
    "angle_ok": true,
-   "tip": "Nimm das nächste Foto bei Tageslicht von vorn auf, ohne Filter und mit einem weißen Blatt neben der Wange."
+   "tip": "Für eine genauere Schätzung: frontal bei Tageslicht fotografieren, ohne Blitz und mit einem weißen Blatt neben der Wange."
   },
   "shade": {
    "nearest": "B1",
@@ -29,15 +29,15 @@
    }
   ],
   "care_tips": [
-   "Für einen vergleichbaren Eindruck: bei neutralem Tageslicht fotografieren.",
-   "Ein weißes Blatt neben die Wange halten, damit die Farbe besser einzuordnen ist.",
-   "Nach färbenden Getränken mit Wasser spülen, um Oberflächenverfärbungen zu reduzieren."
+   "Bei der nächsten Aufnahme die oberen Frontzähne etwas breiter zeigen.",
+   "Für eine bessere Vergleichbarkeit Tageslicht und keinen Blitz verwenden.",
+   "Falls du die Farbe genauer tracken willst, immer aus ähnlicher Entfernung fotografieren."
   ],
   "check_with_dentist": {
    "suggested": false,
    "reason": ""
   },
   "confidence": "low",
-  "note": "Die Zähne sind nur teilweise sichtbar und das Licht wirkt warm."
+  "note": "Die oberen Frontzähne sind nur teilweise sichtbar und die Beleuchtung ist nicht ganz neutral."
  }
 }

@@ -13,7 +13,7 @@
    "lighting": "daylight",
    "white_reference": "none",
    "angle_ok": true,
-   "tip": "Für einen besseren Vergleich die oberen Frontzähne frontal und mit geschlossenem Mund leicht lächelnd fotografieren."
+   "tip": "Für einen besseren Vergleich bitte frontal und mit etwas mehr geöffneten Lippen fotografieren."
   },
   "shade": {
    "nearest": "A1",
@@ -30,16 +30,16 @@
    }
   ],
   "care_tips": [
-   "Bei Bedarf ein Foto bei neutralem Tageslicht ohne starke Schatten machen.",
-   "Für einen genaueren Vergleich die oberen mittleren Schneidezähne vollständig zeigen.",
-   "Nach färbenden Getränken mit Wasser spülen, um Verfärbungen zu vermeiden."
+   "Die Zähne wirken insgesamt recht hell; für einen fairen Vergleich am besten immer bei Tageslicht fotografieren.",
+   "Nach Kaffee oder Tee mit Wasser spülen, um neue Verfärbungen zu reduzieren.",
+   "Regelmäßige professionelle Reinigung kann oberflächliche Beläge entfernen."
   ],
   "check_with_dentist": {
    "suggested": false,
    "reason": ""
   },
   "confidence": "low",
-  "note": "Die oberen Frontzähne sind nur teilweise sichtbar, daher ist die Schätzung eingeschränkt."
+  "note": "Nur ein Teil der oberen Frontzähne ist sichtbar, daher ist die Schätzung begrenzt."
  },
  "fehler": null
 }

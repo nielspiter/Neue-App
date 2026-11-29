@@ -1,6 +1,6 @@
 # Freigabetest der KI-Auswertung (verdeckter Fotosatz)
 
-Stand: 2026-11-29 07:28 UTC, Code-Stand 1a8cfb9. **GESPERRT: 1 Sperrfehler.** 29 KI-Aufrufe (geschätzt 0.15 €), Monat 2026-11: 6.65 € von 25 €.
+Stand: 2026-11-29 08:11 UTC, Code-Stand 09f3cfa. **GESPERRT: 1 Sperrfehler.** 29 KI-Aufrufe (geschätzt 0.16 €), Monat 2026-11: 8.27 € von 25 €.
 
 Die Fälle sind verdeckt (Messlatte 3.0): Hier stehen nur Anzahlen. An diesem Satz wird nie verbessert. Die Einzelbefunde liegen verschlüsselt in `freigabe/befunde.enc` (lesbar für Test-Strang und Prüfer).
 

@@ -22,78 +22,77 @@
   "brand_clues": [],
   "material_basis": "visual",
   "tags_attached": false,
+  "close_up": false,
   "luxury_suspected": false,
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "No-Name-Jeans in deutlich getragener, aber noch tragbarer Qualität; die sichtbare Waschung und Abnutzung drücken den Preis.",
+  "price_reason": "No-Name-Jeans in deutlich getragenem Zustand mit sichtbarer Aufhellung und Abrieb erzielen gebraucht nur einen niedrigen Preis.",
   "evidence": {
-   "kind": "Form und Five-Pocket-Schnitt",
+   "kind": "Jeansform und Denim",
    "brand": "",
    "size": "",
-   "material": "Denim-Optik"
+   "material": "Optik des Denims"
   },
   "condition": {
    "grade": "good",
    "flaws": [
-    "deutliche Waschung",
-    "sichtbare Tragespuren an den Oberschenkeln",
-    "ausgebleichte Stellen",
-    "leichte Kantenabnutzung am Saum"
+    "deutliche Aufhellungen an den Oberschenkeln und Knien",
+    "sichtbare Tragespuren und Abrieb",
+    "ausgewaschene Farbe an mehreren Stellen"
    ],
-   "summary": "Gebraucht mit sichtbarer Waschung und Tragespuren, insgesamt noch gut verkäuflich."
+   "summary": "Gebraucht mit klar sichtbaren Tragespuren, aber ohne erkennbare Löcher oder starke Schäden."
   },
   "price": {
-   "low": 4,
-   "typical": 6,
-   "high": 9,
+   "low": 6,
+   "typical": 8,
+   "high": 10,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 4,
-    "typical": 6,
-    "high": 9,
+    "low": 6,
+    "typical": 8,
+    "high": 10,
     "sell_days": 14,
-    "note": "Für günstige Jeans gut geeignet, wenn die Fotos die Waschung ehrlich zeigen."
+    "note": "Passt gut zu Modekäufern, wenn die Jeans sauber und gut fotografiert ist."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 3,
-    "typical": 5,
-    "high": 8,
+    "low": 5,
+    "typical": 7,
+    "high": 9,
     "sell_days": 10,
-    "note": "Lokal oft nur mit kleinem Preis interessant, besonders ohne Markenlabel."
+    "note": "Lokal oft nur mit Verhandlung interessant, besonders ohne Marke."
    },
    {
     "marketplace": "ebay",
-    "low": 3,
-    "typical": 6,
-    "high": 9,
+    "low": 6,
+    "typical": 8,
+    "high": 10,
     "sell_days": 21,
-    "note": "Möglich, aber bei No-Name-Jeans meist weniger Nachfrage als auf Vinted."
+    "note": "Für No-Name-Jeans möglich, aber meist langsamer als auf Vinted."
    }
   ],
   "best_market": "vinted",
   "listing": {
-   "title": "Jeans blau, Used-Look",
-   "description": "Verkauft wird eine blaue Jeans mit sichtbarer Waschung und Tragespuren. Der Schnitt wirkt gerade bis leicht ausgestellt. An den Säumen und an den Beinen sind Gebrauchsspuren sichtbar. Privatverkauf.",
+   "title": "Jeans blau, gebraucht",
+   "description": "Blaue Jeans in getragenem Zustand mit sichtbarer Aufhellung und Abrieb. Keine erkennbaren Löcher oder starken Schäden auf dem Foto. Privatverkauf.",
    "hashtags": [
     "Jeans",
     "Denim",
     "blau",
-    "UsedLook",
-    "Denim",
-    "Secondhand"
+    "gebraucht"
    ]
   },
   "tips": [
-   "Die Jeans vor dem Fotografieren waschen und glatt legen.",
-   "Nahaufnahme von Bund, Innenetikett und Saum ergänzen.",
-   "Mit weiteren Jeans zusammen einstellen, wenn du mehrere hast."
+   "Vor dem Einstellen waschen und glatt fotografieren.",
+   "Nahaufnahme von Bund, Taschen und Beinabschlüssen ergänzen.",
+   "Mit exakten Maßen und guter Lichtaufnahme lässt sie sich schneller verkaufen."
   ],
-  "search_query": "blaue Jeans Used",
-  "note": "Marke und Größe sind auf dem Foto nicht lesbar, daher nur eine konservative Schätzung."
+  "search_query": "blaue Jeans gebraucht",
+  "note": "Marke und Größe sind auf dem Foto nicht lesbar.",
+  "price_source": "table"
  }
 }

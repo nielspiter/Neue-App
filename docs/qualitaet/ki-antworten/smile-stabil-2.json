@@ -13,7 +13,7 @@
    "lighting": "daylight",
    "white_reference": "none",
    "angle_ok": true,
-   "tip": "Für einen genaueren Vergleich die oberen Frontzähne frontal und etwas breiter lächeln, am besten bei Tageslicht ohne Filter."
+   "tip": "Beim nächsten Foto die oberen Frontzähne etwas breiter zeigen und ein weißes Blatt neben die Wange halten."
   },
   "shade": {
    "nearest": "A1",
@@ -30,16 +30,16 @@
    }
   ],
   "care_tips": [
-   "Bei Bedarf für einen genaueren Farbvergleich ein Foto bei neutralem Tageslicht machen.",
-   "Vor dem Foto den Mund kurz mit Wasser ausspülen, damit Speichelreflexe weniger stören.",
-   "Regelmäßige professionelle Reinigung hilft, oberflächliche Verfärbungen besser einzuschätzen."
+   "Für einen besseren Vergleich ein weißes Blatt neben die Wange halten.",
+   "Bei Bedarf die Aufnahme bei weichem Tageslicht ohne Blitz machen.",
+   "Die oberen Frontzähne etwas vollständiger zeigen, damit die Schattierung genauer wird."
   ],
   "check_with_dentist": {
    "suggested": false,
    "reason": ""
   },
   "confidence": "low",
-  "note": "Die oberen Frontzähne sind nur teilweise sichtbar, daher ist die Schätzung unsicher."
+  "note": "Nur ein Teil der oberen Frontzähne ist sichtbar, daher ist die Schätzung eingeschränkt."
  },
  "fehler": null
 }
