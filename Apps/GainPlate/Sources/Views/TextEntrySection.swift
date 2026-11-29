@@ -33,7 +33,14 @@ struct TextEntrySection: View {
                     failed = false
                 }
             if !core.hasAIConsent {
-                Text(T("kern.consent.send.detail")).font(.footnote).foregroundStyle(.secondary)
+                // Ein Satz vor dem Knopf, der Rest auf Wunsch (Urteil Runde 1, Punkt 8); nichts geht ohne Tipp hinaus.
+                Text(T("text.consent.short")).font(.footnote).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                DisclosureGroup(T("text.consent.more")) {
+                    Text(T("kern.consent.send.detail")).font(.footnote).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .font(.footnote)
             }
             Button {
                 Task { await estimate() }
@@ -69,8 +76,13 @@ struct TextEntrySection: View {
     private func resultRow(_ r: MealAnalysis) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(r.mealName).font(theme.font(.headline, weight: .semibold))
-            Text("\(r.total.kcal.whole) kcal · \(r.total.protein.whole) g \(T("macro.proteinShort"))")
-                .font(.subheadline.monospacedDigit())
+            // Gleiche Spanne und Stufe wie nach einem Foto; ins Tagebuch geht sie mit (Lehre 1 der Prüfungen).
+            let span = MealEstimate.span(for: r)
+            Text("\(T("kcal.span", span.low.whole, span.high.whole)) · \(r.total.protein.whole) g \(T("macro.proteinShort"))")
+                .font(.subheadline.weight(.semibold).monospacedDigit())
+            ConfidenceBadge(span.shown, reason: r.confidenceReason.isEmpty ? nil : r.confidenceReason)
+            Label(T("origin.text", span.shown.title), systemImage: "sparkles")
+                .font(.caption).foregroundStyle(.secondary)
             if !r.items.isEmpty {
                 Text(r.items.map { "\($0.name) (\($0.grams.whole) g)" }.joined(separator: ", "))
                     .font(.caption).foregroundStyle(.secondary)

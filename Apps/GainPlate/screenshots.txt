@@ -1,4 +1,4 @@
-# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
+# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Größte Schrift: Bezahlseite für A19.
 1-fragebogen -shotStage 0
 3b-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
@@ -14,7 +14,16 @@
 3f-einkauf -shotStage 2 -seedDemo YES -showWeekPlan YES -weekTab 1
 1b-alter -shotStage 0 -shotQuestion 3
 7-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+9a-start-gross -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXXXL
+9b-verlauf-gross -shotStage 2 -seedDemo YES -startTab diary -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXXXL
+9c-ergebnis-gross -shotStage 2 -seedDemo YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXXXL
+9d-bezahlseite-gross -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXXXL
+9e-begruessung-gross -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXXXL
+bezahlseite-groesste-schrift -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
 8-start-dunkel -shotStage 2 -seedDemo YES -startTab today
+8b-verlauf-dunkel -shotStage 2 -seedDemo YES -startTab diary
+8c-ergebnis-dunkel -shotStage 2 -seedDemo YES -shotScan YES
+8d-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
 light
 2b-hilfe -shotStage 1 -seedDemo YES -seedED YES -scrollTo safety

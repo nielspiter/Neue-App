@@ -1,4 +1,5 @@
 import XCTest
+import SwiftData
 import PhotoCore
 @testable import GainPlate
 
@@ -218,5 +219,225 @@ final class GainPlanTests: XCTestCase {
         XCTAssertEqual(MeasureChange.diff(first: 80, last: 79.1), -1)
         XCTAssertNil(MeasureChange.diff(first: 0, last: 33))
         XCTAssertNil(MeasureChange.diff(first: 31, last: 0))
+    }
+
+    // MARK: Strichcode und Suche (Open Food Facts)
+
+    func testBarcodeCheckDigit() {
+        XCTAssertTrue(OpenFoodFacts.isValidBarcode("3017624010701"))
+        XCTAssertTrue(OpenFoodFacts.isValidBarcode("96385074"))
+        XCTAssertFalse(OpenFoodFacts.isValidBarcode("3017624010702"))
+        XCTAssertFalse(OpenFoodFacts.isValidBarcode("12345"))
+        XCTAssertFalse(OpenFoodFacts.isValidBarcode("30176240107a1"))
+    }
+
+    func testServingGramsFromLabelText() {
+        XCTAssertEqual(OpenFoodFacts.servingGrams("30 g"), 30)
+        XCTAssertEqual(OpenFoodFacts.servingGrams("1 Riegel (45 g)"), 45)
+        XCTAssertEqual(OpenFoodFacts.servingGrams("250ml"), 250)
+        XCTAssertEqual(OpenFoodFacts.servingGrams("1,5 g"), 1.5)
+        XCTAssertNil(OpenFoodFacts.servingGrams("1 Stück"))
+        XCTAssertEqual(OpenFoodFacts.servingGrams("bad", quantity: 40), 40)
+    }
+
+    func testProductResponseParsesAndScales() throws {
+        let json = #"{"code":"4000000000000","status":1,"product":{"product_name":"Skyr","product_name_de":"Skyr Natur","brands":"Milbona, Lidl","serving_size":"150 g","nutriments":{"energy-kcal_100g":63,"proteins_100g":11,"carbohydrates_100g":4,"fat_100g":0.2}}}"#
+        let p = try XCTUnwrap(OpenFoodFacts.parseProductResponse(Data(json.utf8), language: "de"))
+        XCTAssertEqual(p.name, "Skyr Natur")
+        XCTAssertEqual(p.brand, "Milbona")
+        XCTAssertEqual(p.servingGrams, 150)
+        let a = p.amount(grams: 150)
+        XCTAssertEqual(a.kcal, 95)      // 94,5 → auf 5 gerundet
+        XCTAssertEqual(a.protein, 17)   // 16,5 → 17
+        XCTAssertEqual(p.amount(grams: 0).kcal, 0)
+    }
+
+    func testProductWithoutKcalUsesKilojouleOrIsDropped() {
+        let kj = #"{"status":1,"code":"1","product":{"product_name":"Brot","nutriments":{"energy_100g":1046,"proteins_100g":8}}}"#
+        XCTAssertEqual(OpenFoodFacts.parseProductResponse(Data(kj.utf8))?.kcal100, 250)
+        let none = #"{"status":1,"code":"1","product":{"product_name":"Wasser","nutriments":{}}}"#
+        XCTAssertNil(OpenFoodFacts.parseProductResponse(Data(none.utf8)))
+        let missing = #"{"status":0,"code":"1","status_verbose":"product not found"}"#
+        XCTAssertNil(OpenFoodFacts.parseProductResponse(Data(missing.utf8)))
+    }
+
+    func testSearchDropsDuplicatesAndNamelessProducts() {
+        let json = #"{"products":[{"code":"1","product_name":"Haferflocken","nutriments":{"energy-kcal_100g":372}},{"code":"1","product_name":"Haferflocken","nutriments":{"energy-kcal_100g":372}},{"code":"2","product_name":"","nutriments":{"energy-kcal_100g":100}},{"code":"3","product_name":"Hafer zart","nutriments":{"energy-kcal_100g":"370"}}]}"#
+        let list = OpenFoodFacts.parseSearchResponse(Data(json.utf8))
+        XCTAssertEqual(list.map(\.id), ["1", "3"])
+        XCTAssertEqual(list.last?.kcal100, 370)
+    }
+
+    func testSearchUsesOwnCountryAndRanksNameMatchesFirst() {
+        XCTAssertEqual(OpenFoodFacts.countryTag(region: "DE"), "en:germany")
+        XCTAssertNil(OpenFoodFacts.countryTag(region: "ZZ"))
+        XCTAssertTrue(OpenFoodFacts.searchURL(query: "skyr", region: "AT")?.absoluteString.contains("tag_0=en:austria") ?? false)
+        XCTAssertFalse(OpenFoodFacts.searchURL(query: "skyr", region: nil)?.absoluteString.contains("tag_0") ?? true)
+        XCTAssertNil(OpenFoodFacts.searchURL(query: " a "))
+        let a = FoodProduct(id: "1", name: "Fromage blanc", brand: "X", kcal100: 80, protein100: 7, carbs100: 4, fat100: 3, servingGrams: nil)
+        let b = FoodProduct(id: "2", name: "Skyr Natur", brand: "Y", kcal100: 63, protein100: 11, carbs100: 4, fat100: 0, servingGrams: nil)
+        XCTAssertEqual(OpenFoodFacts.rank([a, b], query: "skyr").map(\.id), ["2", "1"])
+    }
+
+    func testWideRangeGetsAHint() {
+        let mixedLow = MealEstimate.range(kcal: 690, confidence: .low, mixedDish: true)
+        XCTAssertTrue(MealEstimate.isWide(low: mixedLow.low, high: mixedLow.high))
+        let medium = MealEstimate.range(kcal: 750, confidence: .medium, mixedDish: false)
+        XCTAssertFalse(MealEstimate.isWide(low: medium.low, high: medium.high))
+    }
+
+    // MARK: Ein unsicherer Wert bleibt überall unsicher (Lehre 1 und 2 der Prüfungen)
+
+    /// Behalten, solange der Test läuft: ohne Behälter verlieren eingefügte Einträge ihre Daten.
+    private var container: ModelContainer?
+
+    @MainActor
+    private func context() throws -> ModelContext {
+        let made = try ModelContainer(for: Meal.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        container = made
+        return made.mainContext
+    }
+
+    @MainActor
+    func testPhotoEstimateKeepsItsRangeAndOrigin() throws {
+        let ctx = try context()
+        let meal = Meal(name: "Hähnchen", kcal: 750, protein: 72, confidence: "medium", origin: .photo, kcalLow: 560, kcalHigh: 940)
+        ctx.insert(meal)
+        XCTAssertTrue(meal.isEstimate)
+        XCTAssertEqual(meal.kcalSpan.low, 560)
+        XCTAssertEqual(meal.kcalSpan.high, 940)
+        XCTAssertTrue(meal.kcalText.contains("560"))
+        XCTAssertTrue(meal.kcalText.contains("940"))
+        XCTAssertTrue([meal].hasEstimates)
+        // Eigene Zahl = bestätigt: keine Spanne mehr, nirgends.
+        meal.confirmed = true
+        XCTAssertFalse(meal.isEstimate)
+        XCTAssertEqual(meal.kcalSpan.low, 750)
+        XCTAssertFalse([meal].hasEstimates)
+    }
+
+    @MainActor
+    func testFixedNumbersHaveNoRange() throws {
+        let ctx = try context()
+        let package = Meal(name: "Skyr", kcal: 260, protein: 24, confidence: "high", origin: .package)
+        let list = Meal(name: "Shake", kcal: 600, protein: 35)
+        ctx.insert(package); ctx.insert(list)
+        XCTAssertFalse(package.isEstimate)
+        XCTAssertEqual(list.origin, .list)
+        XCTAssertEqual([package, list].kcalSpan.low, 860)
+        XCTAssertEqual([package, list].kcalSpan.high, 860)
+    }
+
+    @MainActor
+    func testOlderEntriesWithoutOriginStillCountAsEstimates() throws {
+        let ctx = try context()
+        let text = Meal(name: "Brot", kcal: 400, protein: 12, confidence: "low")
+        ctx.insert(text)
+        XCTAssertEqual(text.origin, .text)
+        XCTAssertTrue(text.isEstimate)
+        let r = MealEstimate.range(kcal: 400, confidence: .low, mixedDish: false)
+        XCTAssertEqual(text.kcalSpan.low, r.low)
+        XCTAssertEqual(text.kcalSpan.high, r.high)
+    }
+
+    @MainActor
+    func testDayIsOnlyReachedWhenTheLowEndReaches() throws {
+        let ctx = try context()
+        let sure = Meal(name: "Liste", kcal: 2000, protein: 80, origin: .list)
+        let guess = Meal(name: "Foto", kcal: 800, protein: 40, confidence: "medium", origin: .photo, kcalLow: 600, kcalHigh: 1000)
+        ctx.insert(sure); ctx.insert(guess)
+        XCTAssertFalse(DayVerdict(meals: [sure, guess], kcalTarget: 2700).reached, "Mitte drüber, unteres Ende nicht: nur „wahrscheinlich“")
+        XCTAssertEqual(DayVerdict(meals: [sure, guess], kcalTarget: 2700).symbol, "checkmark.seal")
+        XCTAssertTrue(DayVerdict(meals: [sure, guess], kcalTarget: 2500).reached)
+        XCTAssertEqual(DayVerdict(meals: [sure], kcalTarget: 2500).symbol, "circle.dashed")
+    }
+
+    @MainActor
+    func testExportCarriesRangeAndOrigin() throws {
+        let ctx = try context()
+        let guess = Meal(name: "Foto", kcal: 750, protein: 72, confidence: "medium", origin: .photo, kcalLow: 560, kcalHigh: 940)
+        ctx.insert(guess)
+        let csv = DiaryExport.make(meals: [guess], weights: []).csv
+        let row = csv.split(separator: "\n")[1].split(separator: ";", omittingEmptySubsequences: false).map(String.init)
+        XCTAssertEqual(Array(row[3...5]), ["750", "560", "940"])
+        XCTAssertEqual(row.count, csv.split(separator: "\n")[0].split(separator: ";").count)
+    }
+
+    func testTextEstimateUsesSameRuleAsPhoto() {
+        let a = MealAnalysis(isFood: true, mealName: "Eintopf", items: [], total: Nutrients(kcal: 600, protein: 30, carbs: 50, fat: 20),
+                             confidence: "high", gainTip: "", note: "", mixedDish: true)
+        let span = MealEstimate.span(for: a)
+        let r = MealEstimate.range(kcal: 600, confidence: .high, mixedDish: true)
+        XCTAssertEqual(span.low, r.low)
+        XCTAssertEqual(span.high, r.high)
+        XCTAssertEqual(span.shown, .medium)
+    }
+
+    func testBrokenSearchAnswerIsOfflineNotEmpty() {
+        XCTAssertFalse(OpenFoodFacts.isSearchResponse(Data("<html>503</html>".utf8)))
+        XCTAssertTrue(OpenFoodFacts.isSearchResponse(Data(#"{"count":0,"products":[]}"#.utf8)))
+    }
+
+    func testBrokenProductAnswerIsOfflineNotNotFound() {
+        XCTAssertFalse(OpenFoodFacts.isDatabaseAnswer(Data("<html>502 Bad Gateway</html>".utf8)))
+        let missing = Data(#"{"status":0,"status_verbose":"product not found"}"#.utf8)
+        XCTAssertTrue(OpenFoodFacts.isDatabaseAnswer(missing))
+        XCTAssertNil(OpenFoodFacts.parseProductResponse(missing))
+    }
+
+    /// Fester Testfall Messlatte Nr. 37: dieselbe Schätzung, einmal nach oben, einmal nach unten bestätigt, einmal unklar.
+    @MainActor
+    func testFixedCaseConfirmedBothWaysAndUnclear() throws {
+        let ctx = try context()
+        let base = Meal(name: "Liste", kcal: 2000, protein: 80, origin: .list)
+        let photo = Meal(name: "Foto", kcal: 800, protein: 40, confidence: "medium", origin: .photo, kcalLow: 600, kcalHigh: 1000)
+        ctx.insert(base); ctx.insert(photo)
+        let target = 2700.0
+        XCTAssertEqual(DayVerdict(meals: [base, photo], kcalTarget: target).symbol, "checkmark.seal", "offen: nur wahrscheinlich")
+
+        // Nach oben bestätigt: Ziel erreicht, überall ohne Spanne.
+        photo.kcal = 900; photo.confirmed = true
+        XCTAssertTrue(DayVerdict(meals: [base, photo], kcalTarget: target).reached)
+        XCTAssertFalse([base, photo].hasEstimates)
+        XCTAssertEqual([base, photo].kcalSpan.low, 2900)
+
+        // Nach unten bestätigt: nicht erreicht, Fehlbetrag aus der bestätigten Zahl.
+        photo.kcal = 500
+        let low = DayVerdict(meals: [base, photo], kcalTarget: target)
+        XCTAssertFalse(low.reached)
+        XCTAssertEqual(low.symbol, "circle.dashed")
+        XCTAssertEqual([base, photo].kcalSpan.high, 2500)
+
+        // Unklar (unbekannte Stufe): gilt als unsicher, breiteste Spanne, nie „erreicht“.
+        let unclear = Meal(name: "Unklar", kcal: 800, protein: 30, confidence: "unbekannt", origin: .photo)
+        ctx.insert(unclear)
+        let wide = MealEstimate.range(kcal: 800, confidence: .low, mixedDish: false)
+        XCTAssertTrue(unclear.isEstimate)
+        XCTAssertEqual(unclear.kcalSpan.low, wide.low)
+        XCTAssertEqual(unclear.kcalSpan.high, wide.high)
+        XCTAssertFalse(DayVerdict(meals: [base, unclear], kcalTarget: target).reached)
+    }
+
+    func testSwapReplacesOneDishAndKeepsTheRest() {
+        let start = Date(timeIntervalSince1970: 1_796_000_000)
+        let plan = WeekPlan.make(kcalTarget: 3000, appetite: nil, start: start)
+        let lunch = plan.days[2].dishes.first { $0.slot == .lunch }!
+        let next = WeekPlan.alternative(to: lunch.id, slot: .lunch, appetite: nil)!
+        XCTAssertNotEqual(next.id, lunch.id)
+        let swapped = WeekPlan.make(kcalTarget: 3000, appetite: nil, start: start,
+                                    swaps: [WeekPlan.swapKey(day: 2, slot: .lunch): next.id])
+        XCTAssertEqual(swapped.days[2].dishes.first { $0.slot == .lunch }?.id, next.id)
+        XCTAssertEqual(swapped.days[1].dishes.map(\.id), plan.days[1].dishes.map(\.id))
+        // Faktor rechnet mit dem neuen Gericht.
+        let base = swapped.days[2].dishes.reduce(0) { $0 + $1.kcal }
+        XCTAssertEqual(swapped.days[2].factor, WeekPlan.factor(target: 3000, base: base))
+    }
+
+    func testProteinRangeUsesSameWidthAsCalories() {
+        let r = MealEstimate.proteinRange(protein: 40, confidence: .medium, mixedDish: false)
+        XCTAssertEqual(r.low, 30)
+        XCTAssertEqual(r.high, 50)
+        let mixed = MealEstimate.proteinRange(protein: 40, confidence: .medium, mixedDish: true)
+        XCTAssertGreaterThan(mixed.high, r.high)
     }
 }

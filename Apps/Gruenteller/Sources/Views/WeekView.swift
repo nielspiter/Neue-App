@@ -53,6 +53,7 @@ struct WeekView: View {
             }
             .onAppear {
                 if UserDefaults.standard.bool(forKey: "shotQuick") { showQuick = true }
+                if let shot = UserDefaults.standard.string(forKey: "shotDetail") { selected = Nutrient(rawValue: shot) }
             }
             .task(id: todayPlates.count) {
                 await MealReminder.refresh(todayDates: todayPlates.map(\.date))
@@ -103,6 +104,11 @@ struct WeekView: View {
                         }
                         Text(T("week.green")).font(theme.font(.headline, weight: .semibold))
                         Text(T("week.basis", week.loggedDays)).font(.caption).foregroundStyle(.secondary)
+                        if week.uncertainCount > 0 {
+                            Label(T("week.uncertain", week.uncertainCount, week.plateCount), systemImage: "questionmark.circle")
+                                .font(.caption)
+                                .foregroundStyle(.orange)
+                        }
                     }
                 }
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 16) {

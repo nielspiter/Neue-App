@@ -15,8 +15,9 @@ struct TodayView: View {
 
     @State private var brushTick = 0
 
-    private var latest: SmileCheck? { checks.first }
-    private var nextPhoto: Date? { PhotoRhythm.nextPhoto(after: latest?.date) }
+    private var latest: SmileCheck? { TrendSet.comparable(checks).first }
+    private var newestIsPoor: Bool { checks.first.map { !$0.countsInTrend } ?? false }
+    private var nextPhoto: Date? { PhotoRhythm.nextPhoto(after: checks.first?.date) }
     private var photoDue: Bool { nextPhoto.map { $0 <= .now } ?? true }
 
     var body: some View {
@@ -25,6 +26,11 @@ struct TodayView: View {
                 VStack(alignment: .leading, spacing: 16) {
                     Text(greeting).font(theme.heading(.title)).frame(maxWidth: .infinity)
                         .multilineTextAlignment(.center)
+                    if newestIsPoor {
+                        Label(T("today.newestPoor"), systemImage: "exclamationmark.circle")
+                            .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                     if let latest { latestCard(latest) } else { firstPhotoCard }
                     brushCard
                     stainCard

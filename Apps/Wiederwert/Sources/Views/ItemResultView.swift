@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import SafariServices
 import PhotoCore
 
 /// Ergebnis nach dem Foto: Was ist es, was ist es wert, wo verkauft es sich am besten.
@@ -38,6 +39,17 @@ struct ItemResultView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var edits: [String: String] = [:]
     @State private var shareItems: [Any]?
+    /// Preis, den der Verkäufer nach dem Blick auf verkaufte Artikel selbst festlegt. Nur dieser Preis kommt ins Inserat.
+    @State private var ownPrice: Double?
+    @State private var ownPriceOrigin: PriceOrigin = .own
+    @State private var ownPriceText = ""
+    /// eBay-Seite „verkaufte Artikel“ in der App (SFSafariViewController); beim Schließen Preisfeld öffnen.
+    @State private var soldURL: URL?
+    @State private var lastSearch: String?
+    /// Übergabe mit unbestätigtem Orientierungspreis: erst fragen (Nr. 37).
+    @State private var askPrice = false
+    @FocusState private var priceFocused: Bool
+    @Query private var allItems: [ClosetItem]
 
     var body: some View {
         NavigationStack {
@@ -49,10 +61,13 @@ struct ItemResultView: View {
                 }
             }
             .screenBackground()
+            // Unter „Schließen“ darf kein Inhalt durchschimmern (Gegenprüfung Runde 7).
+            .toolbarBackground(.visible, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(T("common.close")) { onDone(savedItem != nil) }
                 }
+                ToolbarItem(placement: .keyboard) { Button(T("common.done")) { priceFocused = false } }
                 if analysis.isUsable {
                     ToolbarItem(placement: .topBarTrailing) {
                         Button {
@@ -97,6 +112,7 @@ struct ItemResultView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 header
+                if handedOver { openPlatformCard }
                 if analysis.needsAuthenticityCheck || Selling.isOftenFaked(brand: analysis.item.brand, title: analysis.item.title) {
                     FakeChecklist()
                 }
@@ -119,52 +135,24 @@ struct ItemResultView: View {
                     }
                     .buttonStyle(.plain)
                 }
-                // Sofort ausgewertet, ohne Etikettfoto: fehlende Marke oder Größe gleich hier ergänzen (genauerer Preis).
-                if canReanalyze && (analysis.item.brand.isEmpty || analysis.item.size.isEmpty) {
-                    Button {
-                        showCorrection = true
-                    } label: {
-                        HStack(spacing: 12) {
-                            Image(systemName: "tag").font(.title3).foregroundStyle(theme.accent)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(T(analysis.item.brand.isEmpty && analysis.item.size.isEmpty ? "result.labelHint.title" : analysis.item.brand.isEmpty ? "result.labelHint.brand" : "result.labelHint.size")).font(theme.font(.subheadline, weight: .semibold))
-                                Text(T("result.labelHint.body")).font(theme.font(.caption)).foregroundStyle(.secondary)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                            Spacer(minLength: 0)
-                            Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(.secondary)
-                        }
-                        .padding(14)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .cardSurface()
-                    }
-                    .buttonStyle(.plain)
-                }
-                // Reihenfolge (Astra-Urteil 2): Foto und Teil, Verkaufsurteil, Spanne mit Herkunft, Einstellpreis als Wahl, Inserat.
-                if showPrice {
-                    VerdictCard(verdict: SellVerdict.judge(analysis))
-                    priceCard
-                }
+                // Urteil 3, Punkt 2: Preis direkt unter dem Kopf, dann Angaben, dann Inserat.
+                if showPrice { priceCard }
                 ListingCheckCard(
                     analysis: analysis,
                     price: listingPrice,
+                    priceHint: showPrice,
                     canCorrect: canReanalyze,
                     confirmed: $confirmed,
                     platform: $platform,
                     edits: $edits,
                     onChange: { showCorrection = true },
+                    missingTitle: missingTitle,
+                    priceIsOrientation: ownPrice != nil && ownPriceOrigin == .orientation,
+                    onConfirmPrice: confirmOrientationPrice,
                     onCopied: markCopied
                 )
                 .id("listing")
-                if showPrice {
-                    SectionHeader(T("result.markets"))
-                    MarketComparison(
-                        quotes: Selling.orderedMarkets(analysis),
-                        currency: analysis.price.normalized.currency,
-                        searchQuery: analysis.searchQuery.isEmpty ? analysis.item.title : analysis.searchQuery,
-                        recommended: analysis.bestMarket
-                    )
-                }
+                if showPrice { priceSourceSection }
                 if !analysis.tips.isEmpty { TipsCard(tips: analysis.tips) }
                 if !analysis.note.isEmpty {
                     Label(analysis.note, systemImage: "info.circle")
@@ -172,11 +160,41 @@ struct ItemResultView: View {
                 }
                 if isDemo { DemoPill() }
                 Text(T("result.disclaimer")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                // Urteil 3, Punkt 7: nur ein fester Knopf unten; „Ablegen und nächstes Teil“ steht am Ende der Seite.
+                if !handedOver {
+                    Button {
+                        saveOnly()
+                        onRetake()
+                    } label: {
+                        Label(T("result.next"), systemImage: "camera")
+                            .font(theme.font(.subheadline, weight: .semibold))
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
+                    .tint(theme.accent)
+                }
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
         }
         .onAppear {
+            // Nur für Belegbilder (`-shotOwnPrice 30`): eigener Preis gesetzt, damit „Dir bleiben“ zu sehen ist.
+            let shotPrice = UserDefaults.standard.double(forKey: "shotOwnPrice")
+            if shotPrice > 0, ownPrice == nil { setPrice(shotPrice, origin: .own) }
+            // Nur für Belegbilder (`-shotOrientation YES`): Orientierung übernommen, noch nicht bestätigt (Nr. 37).
+            if UserDefaults.standard.bool(forKey: "shotOrientation"), ownPrice == nil, let mid = Selling.orientationPrice(analysis) {
+                setPrice(mid, origin: .orientation)
+            }
+            // Nur für Belegbilder (`-shotHandoverAsk YES`): Frage vor der Übergabe mit unbestätigtem Orientierungspreis.
+            if UserDefaults.standard.bool(forKey: "shotHandoverAsk") {
+                if ownPrice == nil, let mid = Selling.orientationPrice(analysis) { setPrice(mid, origin: .orientation) }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { askPrice = true }
+            }
+            // Nur für Belegbilder (`-shotSoldReturn YES`): Zustand nach der Rückkehr von eBay (letzte Suche, Preisfeld offen).
+            if UserDefaults.standard.bool(forKey: "shotSoldReturn") {
+                lastSearch = Selling.soldSearchQuery(analysis)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { priceFocused = true }
+            }
             // Nur für Belegbilder (`-shotScrollTo listing`): direkt zur Inseratskarte mit „Dir bleiben“-Rechnung.
             if UserDefaults.standard.string(forKey: "shotScrollTo") == "listing" {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { reader.scrollTo("listing", anchor: .top) }
@@ -184,7 +202,9 @@ struct ItemResultView: View {
         }
         }
         .safeAreaInset(edge: .bottom) {
-            VStack(spacing: 8) {
+            // Beim Tippen des Preises verdeckt der feste Knopf nichts (Urteil 3, Punkt 7).
+            if !priceFocused {
+            VStack(spacing: 6) {
                 if handedOver {
                     // Übergeben: sofort das nächste Teil (Stapel).
                     Button {
@@ -193,42 +213,26 @@ struct ItemResultView: View {
                         Label(T("result.next.only"), systemImage: "camera.fill")
                     }
                     .buttonStyle(.primary)
-                    // Falls die Plattform im Teilen-Menü fehlt oder das Foto nicht übernimmt: Foto in die Mediathek (obenauf),
-                    // Text liegt in der Zwischenablage, dann direkt die Seite „Artikel einstellen“ öffnen.
-                    Button {
-                        Task {
-                            _ = await Handover.saveToPhotos([listingImage])
-                            await UIApplication.shared.open(platform.sellURL)
-                        }
-                    } label: {
-                        Label(T("result.open.platform", platform.name), systemImage: "arrow.up.forward.app")
-                            .font(theme.font(.subheadline, weight: .semibold))
-                    }
-                    .tint(theme.accent)
-                    Text(T("result.open.hint")).font(theme.font(.caption)).foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
                 } else {
-                    // Ein Knopf: Angaben bestätigen, ablegen, Text kopieren, Teilen-Menü mit Foto und Text öffnen.
+                    // Ein Knopf (Urteil 3, Punkt 1): bestätigt alle sicheren Angaben, die darüber genannt sind; unsichere nur einzeln.
+                    if !requiredConfirmed {
+                        Text(T("result.handover.summary", Selling.bulkSummary(analysis)))
+                            .font(theme.font(.caption)).foregroundStyle(.secondary)
+                            .lineLimit(2).multilineTextAlignment(.center)
+                    }
                     Button {
-                        handOver()
+                        if ownPrice != nil && ownPriceOrigin == .orientation { askPrice = true } else { handOver() }
                     } label: {
-                        Label(T("result.handover", platform.name), systemImage: "square.and.arrow.up")
-                            .lineLimit(1).minimumScaleFactor(0.85)
+                        Label(T(requiredConfirmed ? "result.handover" : "result.handover.confirm", platform.name), systemImage: "square.and.arrow.up")
+                            .lineLimit(1).minimumScaleFactor(0.8)
                     }
                     .buttonStyle(.primary)
-                    Button {
-                        saveOnly()
-                        onRetake()
-                    } label: {
-                        Label(T("result.next"), systemImage: "camera")
-                            .font(theme.font(.subheadline, weight: .semibold))
-                    }
-                    .tint(theme.accent)
                 }
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 10)
             .background(.bar)
+            }
         }
         .onAppear {
             platform = Selling.preselectedPlatform(lastUsed: lastPlatform, recommended: analysis.bestMarket)
@@ -241,7 +245,28 @@ struct ItemResultView: View {
                 askOnline = true
             }
         }
-        .confirmationDialog(T("online.title"), isPresented: $askOnline, titleVisibility: .visible) {
+        .sheet(isPresented: Binding(get: { soldURL != nil }, set: { if !$0 { soldURL = nil } }), onDismiss: {
+            // Zurück von eBay: Preisfeld mit Tastatur öffnen (Urteil 3, Punkt 5).
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { priceFocused = true }
+        }) {
+            if let soldURL { SafariView(url: soldURL).ignoresSafeArea() }
+        }
+        .confirmationDialog(T("handover.price.title", ownPrice.map { Money.format($0, currency: analysis.price.normalized.currency) } ?? ""),
+                            isPresented: $askPrice, titleVisibility: .visible) {
+            Button(T("handover.price.confirm")) {
+                confirmOrientationPrice()
+                handOver()
+            }
+            Button(T("handover.price.change")) {
+                ownPriceText = ownPrice.map { $0.formatted(.number.precision(.fractionLength(0...2))) } ?? ""
+                ownPrice = nil
+                priceFocused = true
+            }
+            Button(T("common.cancel"), role: .cancel) {}
+        } message: {
+            Text(T("handover.price.body"))
+        }
+                .confirmationDialog(T("online.title"), isPresented: $askOnline, titleVisibility: .visible) {
             Button(T("online.yes")) { if let savedItem { markOnline(savedItem, context: context) } }
             Button(T("online.no"), role: .cancel) {}
         }
@@ -253,25 +278,77 @@ struct ItemResultView: View {
         }
     }
 
+    private var requiredConfirmed: Bool {
+        Selling.requiredFacts(analysis).allSatisfy { confirmed.contains($0.id) }
+    }
+
+    /// „Größe fehlt“ und Co. als Zeile in der Angaben-Karte (Urteil 3, Punkt 2).
+    private var missingTitle: String? {
+        guard canReanalyze, analysis.item.brand.isEmpty || analysis.item.size.isEmpty else { return nil }
+        return T(analysis.item.brand.isEmpty && analysis.item.size.isEmpty ? "result.labelHint.title"
+                 : analysis.item.brand.isEmpty ? "result.labelHint.brand" : "result.labelHint.size")
+    }
+
+    /// Nach der Übergabe: Plattform direkt öffnen, falls das Teilen-Menü das Foto nicht übernimmt.
+    private var openPlatformCard: some View {
+        Card(padding: 14) {
+            VStack(alignment: .leading, spacing: 6) {
+                Button {
+                    Task {
+                        _ = await Handover.saveToPhotos([listingImage])
+                        await UIApplication.shared.open(platform.sellURL)
+                    }
+                } label: {
+                    Label(T("result.open.platform", platform.name), systemImage: "arrow.up.forward.app")
+                        .font(theme.font(.subheadline, weight: .semibold))
+                }
+                .tint(theme.accent)
+                Text(T("result.open.hint")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    /// Ins Inserat kommt nur ein Preis, den der Verkäufer selbst festgelegt hat (die Tabelle ist nur grobe Orientierung).
     private var listingPrice: Double? {
-        showPrice ? Selling.listingPrice(analysis, marketplace: platform.rawValue, strategy: strategy) : nil
+        showPrice ? ownPrice : nil
+    }
+
+    /// Orientierungspreis bewusst als eigenen Preis bestätigen (danach ohne „ca.“).
+    private func confirmOrientationPrice() {
+        guard let ownPrice else { return }
+        setPrice(ownPrice, origin: .own)
+    }
+
+    private func setPrice(_ value: Double, origin: PriceOrigin) {
+        Haptics.tick()
+        ownPrice = value
+        ownPriceOrigin = origin
+        priceFocused = false
+        applyOwnPrice()
+    }
+
+    /// Eigenen Preis am gespeicherten Teil merken: zählt dann als „von dir festgelegt“ (Stapel, Einnahmen, „Dir bleiben“).
+    private func applyOwnPrice() {
+        guard let savedItem, let ownPrice, ownPrice > 0 else { return }
+        savedItem.askingPrice = ownPrice
+        savedItem.priceOrigin = ownPriceOrigin.rawValue
+        if savedItem.stage < .priced { savedItem.stage = .priced }
+        try? context.save()
     }
 
     /// „Stimmt, an … übergeben“: zählt als Bestätigung aller Angaben durch den Verkäufer (Tipp auf den Knopf, der sie nennt).
     private func handOver() {
         Haptics.success()
-        confirmed = Set(Selling.factsToConfirm(analysis).map(\.id))
+        confirmed = Selling.bulkConfirm(analysis, alreadyConfirmed: confirmed)
         lastPlatform = platform.rawValue
         markCopied()
         if let savedItem {
             savedItem.marketplace = platform.rawValue
-            if showPrice, let price = listingPrice, savedItem.askingPrice == 0 {
-                savedItem.askingPrice = price
-                if savedItem.stage < .priced { savedItem.stage = .priced }
-            }
             try? context.save()
+            applyOwnPrice()
         }
-        let text = Selling.applying(edits, to: Selling.listing(analysis, for: platform, price: listingPrice, shipping: Selling.shipping), platform: platform)
+        let text = Selling.applying(edits, to: Selling.listing(analysis, for: platform, price: listingPrice, shipping: Selling.shipping, confirmed: confirmed), platform: platform)
         shareItems = ListingHandover.items(title: text.title, text: text.text, photo: listingImage)
         handedOver = true
     }
@@ -329,41 +406,131 @@ struct ItemResultView: View {
             .filter { !$0.isEmpty }
     }
 
+    /// Preis-Karte (Urteil 3, Punkte 2 bis 5): Orientierung und die beiden schnellen Wege ohne Wischen sichtbar, direkt unter dem Kopf.
+    /// „Verkaufte Artikel ansehen“ öffnet eBay in der App; beim Zurückkommen ist das Preisfeld mit Tastatur offen.
     private var priceCard: some View {
-        Card(padding: 20) {
-            VStack(alignment: .leading, spacing: 14) {
-                // Hauptwert ist die Spanne, nicht eine Einzelzahl: die Zahl ist eine Schätzung.
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(T("result.price")).font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.secondary)
-                    Text(EstimateRange.text(low: analysis.price.normalized.low, high: analysis.price.normalized.high) {
-                        Money.format($0, currency: analysis.price.normalized.currency)
-                    })
-                    .font(.system(size: 40, weight: .bold, design: theme.fontDesign))
-                    .foregroundStyle(theme.accent)
-                    .minimumScaleFactor(0.6).lineLimit(1)
-                    Text(Selling.priceSourceNote(of: analysis)).font(theme.font(.caption)).foregroundStyle(.secondary)
+        let estimate = analysis.price.normalized
+        let currency = estimate.currency
+        let own = Selling.ownComparables(for: analysis, in: allItems)
+        return Card(padding: 18) {
+            VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(alignment: .firstTextBaseline) {
+                        Text(T("result.orientation")).font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.secondary)
+                        Spacer()
+                        Text(T("result.orientation.range", EstimateRange.text(low: estimate.low, high: estimate.high) { Money.format($0, currency: currency) }))
+                            .font(theme.font(.title3, weight: .semibold))
+                    }
+                    Text(T("result.orientation.honest")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                        .lineLimit(2).minimumScaleFactor(0.9)
+                    Text(SellVerdict.judge(analysis).line).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .accessibilityElement(children: .combine)
-                ConfidenceBadge(Selling.confidence(of: analysis), reason: Selling.confidenceReason(of: analysis), style: .meter)
-                PriceStrategyPicker(estimate: analysis.price, selection: $strategy)
-                Label(T("result.haggle",
-                        Money.format(Selling.listingPrice(analysis, marketplace: platform.rawValue, strategy: strategy), currency: analysis.price.normalized.currency),
-                        Money.format(Selling.acceptFrom(analysis, marketplace: platform.rawValue, strategy: strategy), currency: analysis.price.normalized.currency)),
-                      systemImage: "arrow.left.arrow.right")
-                    .font(theme.font(.footnote, weight: .medium))
-                    .fixedSize(horizontal: false, vertical: true)
-                ReasonRow(T("reason.price"), because: Selling.priceReason(of: analysis), systemImage: "text.magnifyingglass")
-                SourceNote(.estimated)
-                // Beleg direkt an der Zahl (Vorlage Bidstitch): verkaufte, nicht angebotene Artikel bei eBay.
-                if let url = Marketplaces.ebay.searchURL(for: analysis.searchQuery.isEmpty ? analysis.item.title : analysis.searchQuery) {
-                    Link(destination: url) {
-                        Label(T("result.soldProof"), systemImage: "checkmark.seal")
-                            .font(theme.font(.footnote, weight: .semibold))
+                if let ownPrice {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(ownPriceOrigin.label).font(theme.font(.caption)).foregroundStyle(.secondary)
+                            Text(ownPriceOrigin.isConfirmed ? Money.format(ownPrice, currency: currency) : T("price.approx", Money.format(ownPrice, currency: currency)))
+                                .font(.system(size: 26, weight: .bold, design: theme.fontDesign))
+                                .foregroundStyle(theme.accent).monospacedDigit()
+                        }
+                        Spacer()
+                        if ownPriceOrigin == .orientation {
+                            Button(T("check.price.confirm"), action: confirmOrientationPrice)
+                                .font(theme.font(.subheadline, weight: .semibold))
+                                .buttonStyle(.bordered)
+                                .tint(theme.accent)
+                        }
+                        Button(T("result.ownPrice.change")) {
+                            ownPriceText = ownPrice.formatted(.number.precision(.fractionLength(0...2)))
+                            self.ownPrice = nil
+                            priceFocused = true
+                        }
+                        .font(theme.font(.subheadline, weight: .semibold))
+                        .tint(theme.accent)
                     }
-                    .tint(theme.accent)
+                    .accessibilityElement(children: .combine)
+                } else {
+                    // Die zwei schnellen Wege nebeneinander (bei großer Schrift untereinander).
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 10) { quickPriceButtons(currency: currency) }
+                        VStack(alignment: .leading, spacing: 10) { quickPriceButtons(currency: currency) }
+                    }
+                    HStack(spacing: 10) {
+                        TextField(T("result.ownPrice.placeholder"), text: $ownPriceText)
+                            .keyboardType(.decimalPad)
+                            .font(theme.font(.body, weight: .semibold))
+                            .focused($priceFocused)
+                            .padding(.horizontal, 12).padding(.vertical, 9)
+                            .background(Color.secondary.opacity(0.08), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        Button(T("result.ownPrice.take")) {
+                            guard let value = Selling.parsePrice(ownPriceText) else { return }
+                            setPrice(value, origin: .own)
+                        }
+                        .buttonStyle(.bordered)
+                        .tint(theme.accent)
+                        .disabled(Selling.parsePrice(ownPriceText) == nil)
+                    }
+                    if let last = own.first {
+                        Button {
+                            setPrice(last, origin: .lastSale)
+                        } label: {
+                            Label(T("result.ownPrice.useLastSale", Money.format(last, currency: currency)), systemImage: "clock.arrow.circlepath")
+                                .font(theme.font(.footnote, weight: .semibold))
+                        }
+                        .tint(theme.accent)
+                    }
+                    if let lastSearch {
+                        Text(T("result.soldProof.query", lastSearch)).font(theme.font(.caption)).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                if !own.isEmpty {
+                    Label(T("result.own", own.map { Money.format($0, currency: currency) }.joined(separator: ", ")), systemImage: "person.crop.circle.badge.checkmark")
+                        .font(theme.font(.caption, weight: .medium))
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
+        }
+    }
+
+    /// „Orientierung nehmen: x €“ und „Verkaufte Artikel ansehen“.
+    @ViewBuilder
+    private func quickPriceButtons(currency: String) -> some View {
+        if let mid = Selling.orientationPrice(analysis) {
+            Button {
+                setPrice(mid, origin: .orientation)
+            } label: {
+                Text(T("result.ownPrice.useOrientation", Money.format(mid, currency: currency)))
+                    .font(theme.font(.subheadline, weight: .semibold))
+                    .lineLimit(1).minimumScaleFactor(0.8)
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.bordered)
+            .tint(theme.accent)
+        }
+        if let url = Marketplaces.ebay.searchURL(for: Selling.soldSearchQuery(analysis)) {
+            Button {
+                lastSearch = Selling.soldSearchQuery(analysis)
+                soldURL = url
+            } label: {
+                Label(T("result.soldProof"), systemImage: "checkmark.seal")
+                    .font(theme.font(.subheadline, weight: .semibold))
+                    .lineLimit(1).minimumScaleFactor(0.8)
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(theme.accent)
+        }
+    }
+
+    /// Woher die Zahl kommt: unten auf der Seite, damit die Preis-Karte kurz bleibt.
+    private var priceSourceSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            ReasonRow(T("reason.price"), because: Selling.priceReason(of: analysis), systemImage: "text.magnifyingglass")
+            Text(Selling.priceSourceNote(of: analysis)).font(theme.font(.caption2)).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -395,6 +562,7 @@ struct ItemResultView: View {
         context.insert(item)
         try? context.save()
         savedItem = item
+        applyOwnPrice()
         let all = (try? context.fetch(FetchDescriptor<ClosetItem>())) ?? []
         Achievements.evaluate(items: all, badges: badges)
     }
@@ -407,6 +575,7 @@ struct ItemResultView: View {
             context.insert(item)
             try? context.save()
             savedItem = item
+            applyOwnPrice()
             let all = (try? context.fetch(FetchDescriptor<ClosetItem>())) ?? []
             Achievements.evaluate(items: all, badges: badges)
         }
@@ -546,7 +715,8 @@ struct VerdictCard: View {
 
     private var tint: Color {
         switch verdict {
-        case .worthIt: return .green
+        // Grobe Einschätzung (Nr. 37): keine grüne „sicher“-Farbe über einer unsicheren Zahl.
+        case .worthIt: return theme.accent
         case .bundle: return .orange
         case .donate: return .pink
         }
@@ -571,4 +741,11 @@ struct VerdictCard: View {
         .background(tint.opacity(0.1), in: RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
         .accessibilityElement(children: .combine)
     }
+}
+
+/// eBay-Seite in der App (Urteil 3, Punkt 5): der Nutzer verlässt Wiederwert nicht und landet danach im Preisfeld.
+struct SafariView: UIViewControllerRepresentable {
+    let url: URL
+    func makeUIViewController(context: Context) -> SFSafariViewController { SFSafariViewController(url: url) }
+    func updateUIViewController(_ controller: SFSafariViewController, context: Context) {}
 }

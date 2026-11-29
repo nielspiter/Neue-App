@@ -50,6 +50,15 @@ struct RootView: View {
                     onDone: { saved in
                         if saved { tab = "home" }
                         scan.close()
+                    },
+                    onNext: {
+                        // Mehrere Arbeiten am Stück: schließen und gleich wieder die Kamera öffnen.
+                        tab = "home"
+                        scan.close()
+                        Task { @MainActor in
+                            try? await Task.sleep(for: .milliseconds(600))
+                            showScan = true
+                        }
                     }
                 )
                 // Neue Antwort (Rückfrage) = neues Ergebnis; sonst behielte die Ansicht die alte Arbeitskopie.
@@ -90,6 +99,22 @@ enum ScreenshotSupport {
     }
 
     static func demo() -> CorrectionAnalysis? { load("DemoRechnen") }
+
+    /// `-shotDecide correct|wrong|unreadable`: offene Stellen im Beispiel so entscheiden, als hätte ein Erwachsener
+    /// aufs Blatt geschaut. Belegbilder für den Abnahmetest (144 überall richtig, 124 überall falsch, unlesbar gesperrt).
+    static func decided(_ data: Data?) -> Data? {
+        guard let data, let mode = UserDefaults.standard.string(forKey: "shotDecide"),
+              var analysis = try? JSONDecoder().decode(CorrectionAnalysis.self, from: data) else { return data }
+        for index in analysis.tasksToCheck {
+            switch mode {
+            case "correct": analysis.tasks[index].decide(correct: true)
+            case "wrong": analysis.tasks[index].decide(correct: false)
+            case "exclude": analysis.tasks[index].exclude()
+            default: analysis.tasks[index].markUnreadable()
+            }
+        }
+        return (try? JSONEncoder().encode(analysis)) ?? data
+    }
 
     private static var isShotScan: Bool { UserDefaults.standard.bool(forKey: "shotScan") }
 
@@ -139,8 +164,13 @@ enum ScreenshotSupport {
         let text = load("DemoText")
         for sample in samples {
             var analysis = sample.0 == .english ? (text ?? demo) : demo
+            // Ältere Arbeiten hat ein Erwachsener schon geprüft; nur die heutige hat noch eine offene Stelle.
+            if sample.2 > 0 { for index in analysis.tasksToCheck { analysis.tasks[index].decide(correct: true) } }
             analysis.subject = sample.0.rawValue
             analysis.topic = sample.1
+            // Schwerpunkte passend zum Fach (sonst stünde die Siebener-Reihe unter Deutsch).
+            if sample.0 == .german { analysis.practiceFocus = ["Wörter mit ie"] }
+            if sample.0 == .science { analysis.practiceFocus = [] }
             let correction = Correction(analysis: analysis, photo: samplePhoto(for: sample.0), learner: .hare)
             correction.createdAt = Calendar.current.date(byAdding: .day, value: -sample.2, to: .now) ?? .now
             correction.pointsMax = 20

@@ -246,6 +246,8 @@ struct WeekStatus: Equatable, Sendable {
     struct Entry: Sendable {
         var date: Date
         var amounts: NutrientAmounts
+        /// KI war unsicher („low“). Zählt mit, wird aber überall als unsicher ausgewiesen (Messlatte Nr. 37).
+        var uncertain: Bool = false
     }
 
     struct SupplementTaken: Sendable {
@@ -256,6 +258,9 @@ struct WeekStatus: Equatable, Sendable {
     var weekStart: Date
     var loggedDays: Int
     var coverage: [Coverage]
+    /// Teller dieser Woche und wie viele davon unsicher geschätzt sind (gleiche Grundmenge wie die Ampel).
+    var plateCount: Int = 0
+    var uncertainCount: Int = 0
 
     var greenCount: Int { coverage.filter { $0.light == .green }.count }
     /// Lücken, die größte zuerst.
@@ -311,7 +316,8 @@ struct WeekStatus: Equatable, Sendable {
             let ratio = ratioSum / Double(days.count)
             return Coverage(nutrient: nutrient, ratio: ratio, light: .from(ratio: ratio), averagePerDay: amountSum / Double(days.count))
         }
-        return WeekStatus(weekStart: interval.start, loggedDays: days.count, coverage: coverage)
+        return WeekStatus(weekStart: interval.start, loggedDays: days.count, coverage: coverage,
+                          plateCount: weekEntries.count, uncertainCount: weekEntries.filter(\.uncertain).count)
     }
 }
 

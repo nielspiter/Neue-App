@@ -257,6 +257,20 @@ final class HairCheck {
 
     var isCorrected: Bool { CheckCorrection(rawValue: correction) != nil }
 
+    /// Messlatte Nr. 37: die eine Grundmenge für Verlauf, Vergleich, Diagramm, Abzeichen und Bericht.
+    /// Nicht dabei: korrigierte, eingelesene (ohne Auswertung), nicht vergleichbare Checks und Nahaufnahmen ohne Zone.
+    var countsForTrend: Bool { trendExclusion == nil }
+
+    /// Warum ein Check nicht für den Verlauf zählt (Text für Zeile und Bericht), `nil` = zählt.
+    var trendExclusion: String? {
+        if isImported { return T("import.row") }
+        if let fix = CheckCorrection(rawValue: correction) { return T("exclude.corrected", fix.title) }
+        guard let analysis, analysis.isUsable else { return T("exclude.unusable") }
+        if !analysis.hasZones { return T("exclude.closeUp") }
+        if analysis.comparable == "no" { return T("exclude.notComparable") }
+        return nil
+    }
+
     private var otherPhotos: [Data] {
         guard let extraPhotos else { return [] }
         return (try? JSONDecoder().decode([Data].self, from: extraPhotos)) ?? []
@@ -341,5 +355,8 @@ enum CheckCorrection: String, CaseIterable, Identifiable {
 
 extension Array where Element == HairCheck {
     /// Neuester Check, der für Vergleiche taugt (Liste neueste zuerst).
-    var latestReliable: HairCheck? { first { !$0.isCorrected && !$0.isImported && $0.analysis?.hasZones == true } }
+    var latestReliable: HairCheck? { first { $0.countsForTrend } }
+
+    /// Dieselbe Grundmenge für alle Ansichten (Messlatte Nr. 37).
+    var forTrend: [HairCheck] { filter(\.countsForTrend) }
 }

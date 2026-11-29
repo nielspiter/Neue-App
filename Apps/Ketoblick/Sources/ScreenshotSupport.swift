@@ -48,7 +48,8 @@ enum ScreenshotSupport {
             let day = calendar.date(byAdding: .day, value: -sample.0, to: .now) ?? .now
             let date = calendar.date(bySettingHour: sample.1, minute: 10, second: 0, of: day) ?? day
             let macros = KetoMacros(netCarbs: sample.3, fiber: 6, protein: sample.4, fat: sample.5, kcal: sample.6)
-            context.insert(KetoMeal(date: date, name: sample.2, macros: macros, confidence: "high",
+            // Ältere Tage vom Etikett (sicher), jüngere als Foto-Schätzung: die Woche zeigt beide Arten von Tagen.
+            context.insert(KetoMeal(date: date, name: sample.2, macros: macros, confidence: sample.0 >= 4 ? "label" : "high",
                                     swapsUsed: sample.7, carbsSaved: sample.8, photo: photos[sample.2]))
         }
         try? context.save()

@@ -138,7 +138,7 @@
 "history.empty.body" = "Nach dem ersten Foto siehst du hier deine Farbstufe über die Zeit.";
 "history.chart" = "Farbstufe über die Zeit";
 "history.chart.a11y" = "Verlauf aus %d Fotos";
-"history.chart.footer" = "Oben ist heller. Der breite Strich zeigt die Spanne je Foto. Große Punkte: gut vergleichbar, grau: kaum vergleichbar.";
+"history.chart.footer" = "Oben ist heller. Der breite Strich zeigt die Spanne je Foto. Große Punkte: gut vergleichbar. Graue Ringe unten: kaum vergleichbar, zählen nicht.";
 "history.axis.date" = "Datum";
 "history.axis.brightness" = "Helligkeit";
 "history.compare" = "Nebeneinander";
@@ -247,7 +247,7 @@
 "profile.badges" = "Abzeichen (%d von %d)";
 "export.action" = "Verlauf teilen (Tabelle)";
 "export.title" = "Lächelcheck-Verlauf";
-"export.header" = "Datum;Stufe;Spanne;Vergleichbarkeit";
+"export.header" = "Datum;Stufe;Spanne;Vergleichbarkeit;Verlauf";
 "export.footer" = "Der Export ist immer frei, auch ohne Abo. Du teilst ihn selbst, zum Beispiel mit deiner Praxis.";
 "paywall.headline" = "Vergleichen, so oft du willst";
 "paywall.sub" = "Unbegrenzte Auswertungen für deine Vergleichsfotos. Alles andere bleibt gratis.";
@@ -289,3 +289,7 @@
 "history.share.title" = "Lächelcheck: Vorher/Nachher";
 "history.share.footer" = "Handyfotos, kein Messgerät. Die Farbe kann je nach Licht abweichen. Keine zahnärztliche Aussage.";
 "today.button.hint" = "Unten rechts auf „Lächeln“ tippen";
+"export.inTrend.yes" = "im Verlauf";
+"export.inTrend.no" = "nicht im Verlauf (kaum vergleichbar)";
+"history.notInTrend" = "Kaum vergleichbar, nicht im Verlauf";
+"today.newestPoor" = "Dein letztes Foto war kaum vergleichbar (Licht oder Blitz) und zählt nicht. Hier steht das letzte vergleichbare.";

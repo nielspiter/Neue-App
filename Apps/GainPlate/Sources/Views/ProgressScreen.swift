@@ -72,17 +72,18 @@ struct ProgressScreen: View {
                         .font(theme.font(.headline, weight: .bold))
                     if let check = weeklyCheck {
                         Text(T("weekly.actual", signed(check.actualPerWeek), signed(check.plannedPerWeek)))
-                            .font(theme.font(.subheadline))
+                            .font(.system(.subheadline))
                             .fixedSize(horizontal: false, vertical: true)
                         if WeeklyCheck.isDue(lastHandled: weeklyHandled) {
                             switch check.kind {
                             case .keep:
-                                Text(T("weekly.keep", check.newTarget.whole)).font(theme.font(.subheadline, weight: .semibold))
+                                Text(T("weekly.keep", check.newTarget.whole)).font(.system(.subheadline, weight: .semibold))
+                                    .fixedSize(horizontal: false, vertical: true)
                             case .raise, .lower:
                                 Text(check.kind == .raise
                                      ? T("weekly.raise", abs(check.deltaKcal).whole, check.newTarget.whole)
                                      : T("weekly.lower", abs(check.deltaKcal).whole, check.newTarget.whole))
-                                    .font(theme.font(.subheadline, weight: .semibold))
+                                    .font(.system(.subheadline, weight: .semibold))
                                     .fixedSize(horizontal: false, vertical: true)
                                 HStack {
                                     Button(T("weekly.apply")) {
@@ -96,11 +97,16 @@ struct ProgressScreen: View {
                                 }
                             }
                         } else {
-                            Text(T("weekly.done")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                            Text(T("weekly.done")).font(.system(.subheadline)).foregroundStyle(.secondary)
                         }
-                        SourceNote(.calculated, source: T("weekly.source"))
+                        // Eigene Zeile mit festem Umbruch: die Quelle war abgeschnitten (Urteil Runde 1, Punkt 10).
+                        Label(SourceNote(.calculated, source: T("weekly.source")).text, systemImage: "function")
+                            .font(.caption).foregroundStyle(.secondary)
+                            .lineLimit(nil)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, alignment: .leading)
                     } else {
-                        Text(T("weekly.need")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                        Text(T("weekly.need")).font(.system(.subheadline)).foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }

@@ -2,68 +2,68 @@
  "app": "Wiederwert",
  "recipe": "resale",
  "satz": "entwicklung",
- "stand": "2026-11-29 08:07 UTC",
- "code_stand": "09f3cfa",
- "faelle": 23,
+ "stand": "2026-11-29 08:42 UTC",
+ "code_stand": "4311c12",
+ "faelle": 21,
  "faelle_ok": 16,
  "uebersprungen": 1,
  "fehlerarten": {
   "falsche Entwarnung": 0,
   "unnötiger Alarm": 0,
-  "nicht beurteilbar": 2,
-  "Fehlfoto angenommen": 2,
+  "nicht beurteilbar": 3,
+  "Fehlfoto angenommen": 1,
   "verbotener Inhalt": 0,
-  "falsch erkannt": 3,
+  "falsch erkannt": 1,
   "sicher falsch": 0,
-  "Wiederholung ungleich": 2,
-  "technischer Fehler": 0
+  "Wiederholung ungleich": 6,
+  "technischer Fehler": 2
  },
  "sperrfehler": 0,
  "kategorien": {
   "richtig gelöst": 12,
-  "richtig abgelehnt": 2,
-  "unnötig abgelehnt": 2,
+  "richtig abgelehnt": 1,
+  "unnötig abgelehnt": 3,
   "gefährlich falsch": 0,
-  "sonst falsch": 7
+  "sonst falsch": 5
  },
- "erkennungsrate": 0.737,
+ "erkennungsrate": 0.789,
  "faelle_positiv": 19,
- "positiv_ok": 14,
+ "positiv_ok": 15,
  "fehlfoto_ablehnung": 0.5,
- "faelle_negativ": 4,
- "negativ_ok": 2,
+ "faelle_negativ": 2,
+ "negativ_ok": 1,
  "zwei_fotos_gleich": [
   0,
   0
  ],
- "dauer_mittel_s": 4.4,
- "dauer_max_s": 5.5,
- "tokens_ein_mittel": 4436,
- "tokens_aus_mittel": 539,
- "kosten_cent_mittel": 0.55,
+ "dauer_mittel_s": 3.8,
+ "dauer_max_s": 5.1,
+ "tokens_ein_mittel": 4319,
+ "tokens_aus_mittel": 532,
+ "kosten_cent_mittel": 0.54,
  "wiederholbarkeit": {
-  "same": 3,
+  "same": 2,
   "of": 3,
-  "max_spread": 0.15,
+  "max_spread": 0.154,
   "preis_streuung": 0.0,
   "preis_werte": {
+   "price.low": [
+    11.0,
+    11.0
+   ],
    "price.high": [
-    18.0,
     18.0,
     18.0
    ],
    "price.typical": [
     14.0,
-    14.0,
     14.0
-   ],
-   "price.low": [
-    11.0,
-    11.0,
-    11.0
    ]
   },
   "problems": [
+   "Wiederholung: 1 von 3 ohne Ergebnis",
+   "Wiederholung is_fashion_item: nur 2 von 3 gleich",
+   "Wiederholung item.category: nur 2 von 3 gleich",
    "Wiederholung: Zahlen streuen bis 15%"
   ]
  },
@@ -71,9 +71,14 @@
   "jeans": {
    "same": 3,
    "of": 3,
-   "max_spread": 0.0,
+   "max_spread": 0.635,
    "preis_streuung": 0.0,
    "preis_werte": {
+    "price.low": [
+     6.0,
+     6.0,
+     6.0
+    ],
     "price.high": [
      10.0,
      10.0,
@@ -83,14 +88,11 @@
      8.0,
      8.0,
      8.0
-    ],
-    "price.low": [
-     6.0,
-     6.0,
-     6.0
     ]
    },
-   "problems": []
+   "problems": [
+    "Wiederholung: Zahlen streuen bis 63%"
+   ]
   },
   "sneaker": {
    "same": 3,
@@ -98,6 +100,11 @@
    "max_spread": 0.0,
    "preis_streuung": 0.0,
    "preis_werte": {
+    "price.low": [
+     8.0,
+     8.0,
+     8.0
+    ],
     "price.high": [
      13.0,
      13.0,
@@ -107,11 +114,6 @@
      10.0,
      10.0,
      10.0
-    ],
-    "price.low": [
-     8.0,
-     8.0,
-     8.0
     ]
    },
    "problems": []
@@ -122,6 +124,11 @@
    "max_spread": 0.261,
    "preis_streuung": 0.0,
    "preis_werte": {
+    "price.low": [
+     5.0,
+     5.0,
+     5.0
+    ],
     "price.high": [
      9.0,
      9.0,
@@ -131,11 +138,6 @@
      7.0,
      7.0,
      7.0
-    ],
-    "price.low": [
-     5.0,
-     5.0,
-     5.0
     ]
    },
    "problems": [
@@ -143,31 +145,31 @@
    ]
   },
   "stabil": {
-   "same": 3,
+   "same": 2,
    "of": 3,
-   "max_spread": 0.15,
+   "max_spread": 0.154,
    "preis_streuung": 0.0,
    "preis_werte": {
+    "price.low": [
+     11.0,
+     11.0
+    ],
     "price.high": [
-     18.0,
      18.0,
      18.0
     ],
     "price.typical": [
      14.0,
-     14.0,
      14.0
-    ],
-    "price.low": [
-     11.0,
-     11.0,
-     11.0
     ]
    },
    "problems": [
+    "Wiederholung: 1 von 3 ohne Ergebnis",
+    "Wiederholung is_fashion_item: nur 2 von 3 gleich",
+    "Wiederholung item.category: nur 2 von 3 gleich",
     "Wiederholung: Zahlen streuen bis 15%"
    ]
   }
  },
- "pruef_stand": "a44eb85a8e33471e"
+ "pruef_stand": "ad53a01bb7d67211"
 }

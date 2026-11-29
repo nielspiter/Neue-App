@@ -1,6 +1,7 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
 1-begruessung -shotStage 0
 1-fragebogen-rolle -shotStage 0 -shotQuestion 1
+2-schwaerzen -shotStage 2 -shotRedact YES -qaPhoto qa-schwaerzen.jpg
 3-heute -shotStage 2 -seedDemo YES
 3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
@@ -9,14 +10,19 @@
 4d-fragnach -shotStage 2 -seedDemo YES -shotScan YES -shotDemo text -shotAsk YES -shotFocus answer
 4f-fuerskind -shotStage 2 -seedDemo YES -shotScan YES -shotAudience child
 4e-korrekturbogen -shotStage 2 -seedDemo YES -shotScan YES -shotOpen bogen
+4g-entschieden-richtig -shotStage 2 -seedDemo YES -shotScan YES -shotDecide correct -shotAudience child
+4h-entschieden-falsch -shotStage 2 -seedDemo YES -shotScan YES -shotDecide wrong -shotFocus tasks
+4i-unlesbar -shotStage 2 -seedDemo YES -shotScan YES -shotDecide unreadable
+4j-ohne-aufgabe -shotStage 2 -seedDemo YES -shotScan YES -shotDecide exclude
+4k-ohne-aufgabe-kind -shotStage 2 -seedDemo YES -shotScan YES -shotDecide exclude -shotAudience child
 5-mappe -shotStage 2 -seedDemo YES -startTab folder
 6-lernstand -shotStage 2 -seedDemo YES -startTab progress
 6b-fehlersammlung -shotStage 2 -seedDemo YES -startTab progress -shotOpen collection
 6c-uebungsblatt -shotStage 2 -seedDemo YES -startTab progress -shotOpen sheet
 7-profil -shotStage 2 -seedDemo YES -startTab profile
 8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+10-heute-grosse-schrift -shotStage 2 -seedDemo YES -startTab home -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
+10b-lernstand-grosse-schrift -shotStage 2 -seedDemo YES -startTab progress -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
 dark
 9-heute-dunkel -shotStage 2 -seedDemo YES -startTab home
 light
-# Zuletzt: Dieser Ablauf startet die Kamera, die Kamera-Abfrage des Systems bliebe sonst über allen folgenden Fotos stehen.
-2-schwaerzen -shotStage 2 -shotRedact YES -qaPhoto qa-schwaerzen.jpg
