@@ -79,12 +79,22 @@ struct WeekPlanView: View {
     }
 
     private func loadOccasions() {
-        let saved = (UserDefaults.standard.string(forKey: "stilfaden.week.occasions") ?? "").split(separator: ",")
-            .compactMap { Occasion(rawValue: String($0)) }
-        if saved.count == 7 { occasions = saved }
+        if let saved = WeekOccasions.load() { occasions = saved }
     }
 
-    private func saveOccasions() {
-        UserDefaults.standard.set(occasions.map(\.rawValue).joined(separator: ","), forKey: "stilfaden.week.occasions")
+    private func saveOccasions() { WeekOccasions.save(occasions) }
+}
+
+/// Anlass je Wochentag, nur auf dem iPhone gespeichert.
+enum WeekOccasions {
+    static let key = "stilfaden.week.occasions"
+
+    static func load(defaults: UserDefaults = .standard) -> [Occasion]? {
+        let saved = (defaults.string(forKey: key) ?? "").split(separator: ",").compactMap { Occasion(rawValue: String($0)) }
+        return saved.count == 7 ? saved : nil
+    }
+
+    static func save(_ occasions: [Occasion], defaults: UserDefaults = .standard) {
+        defaults.set(occasions.map(\.rawValue).joined(separator: ","), forKey: key)
     }
 }
