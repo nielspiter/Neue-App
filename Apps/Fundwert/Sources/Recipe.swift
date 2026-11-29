@@ -170,11 +170,14 @@ enum Achievements {
         badges.evaluate("checked", when: finds.contains { Valuation.checkProgress($0) >= 1 && !($0.analysis?.checklist.isEmpty ?? true) })
         badges.evaluate("dossier", when: finds.contains { Valuation.stage(of: $0) >= .documented })
         badges.evaluate("bargain", when: finds.contains { find in
-            guard find.paidPrice > 0, let value = find.analysis?.value else { return false }
-            return Valuation.verdict(asking: find.paidPrice, value: value) == .bargain
+            guard find.paidPrice > 0, let analysis = find.analysis else { return false }
+            return Valuation.priceCall(for: analysis, price: find.paidPrice) == .bargain
         })
         badges.evaluate("collection_10", when: collection.count >= 10)
         badges.evaluate("centuries_3", when: Valuation.eras(of: collection).filter { $0.century > 0 }.count >= 3)
-        badges.evaluate("treasure", when: collection.contains { ($0.analysis?.value.normalized.typical ?? 0) >= 500 || $0.appraisedValue >= 500 })
+        badges.evaluate("treasure", when: collection.contains { find in
+            find.appraisedValue >= 500
+                || (find.analysis.map { !Valuation.isValueUnclear($0) && $0.value.normalized.typical >= 500 } ?? false)
+        })
     }
 }

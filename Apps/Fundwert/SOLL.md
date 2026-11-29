@@ -249,6 +249,15 @@ Was sich seit der Prüfung geändert hat (Runde 4, eigener Zweig, Belegfotos fol
 3. Familie Wiederwert (seit 28.11. 23:30): Sammlung, Wert-Verlauf, Erinnerungen und Export kommen als Familien-Baustein; hier nur Soll, Rezept-Qualität und Fehler. Offen nach dem Familien-Muster: Beispiel-Einträge mit echten, frei nutzbaren Fotos (Wikimedia ist aus dieser Arbeitsumgebung gesperrt, also über die CI holen).
 4. Fotos der Schwester-Apps nebeneinander prüfen (Nr. 28), vor allem Kartenwert und Wiederwert.
 
+## Messlatte Nr. 37: unsicher bleibt überall unsicher
+
+Ein Wert mit Sicherheit „unklar“ (ohne Gutachten) zählt nirgends mit und sieht nirgends sicher aus. Eine gemeinsame
+Quelle (`Valuation.priceCall`, `Valuation.isValueUnclear`, `Valuation.totals`) speist Urteil, Flohmarkt-Liste, Statistik
+„unter Schätzung gekauft“, Abzeichen „Schnäppchen“ und „Schatz“, Summe, Bestandsliste und Listenzeile („Wert unklar“).
+„Schnäppchen“ nur bei Wert-Sicherheit „hoch“, sonst „Unter der Schätzung“. Möbel: Listenzeile, Summe und CSV-Export
+tragen dieselbe Stufe wie das Ergebnis (inklusive Abwertung bei nur einem Foto). Fester Testfall:
+`testUnclearValueNeverLooksCertainAnywhere`.
+
 ## Vorlagen-Blatt (Messlatte 3.2 Nr. 27, 29, 33)
 
 Vorlagen sind die drei besten gleichen Apps laut `docs/branche/funktionen/Fundwert.md`: **„Antiquitäten erkennen per

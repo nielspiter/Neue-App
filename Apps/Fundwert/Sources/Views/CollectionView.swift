@@ -265,7 +265,7 @@ struct FleaMarketView: View {
     private var bought: [Find] { finds.filter { $0.paidPrice > 0 } }
     /// Käufe unter der unteren Schätzung (Anzahl statt scheingenauer Geldsumme).
     private var belowEstimate: Int {
-        bought.filter { find in (find.analysis?.value.normalized.low ?? 0) > find.paidPrice }.count
+        bought.filter(Valuation.boughtBelowEstimate).count
     }
 
     var body: some View {
@@ -351,11 +351,11 @@ private struct FleaRow: View {
             FindThumb(data: find.photo, symbol: find.analysis?.object.categorySymbol ?? "shippingbox.fill", size: 50)
             VStack(alignment: .leading, spacing: 4) {
                 Text(find.title).font(theme.font(.headline, weight: .semibold)).lineLimit(1)
-                if let value = find.analysis?.value {
-                    let verdict = Valuation.verdict(asking: find.paidPrice > 0 ? find.paidPrice : find.askingPrice, value: value)
-                    Label(verdict.title, systemImage: verdict.symbol)
+                if let analysis = find.analysis {
+                    let call = Valuation.priceCall(for: analysis, price: find.paidPrice > 0 ? find.paidPrice : find.askingPrice)
+                    Label(call.title, systemImage: call.symbol)
                         .font(theme.font(.caption, weight: .semibold))
-                        .foregroundStyle(verdict == .bargain || verdict == .fair ? Color.green : .orange)
+                        .foregroundStyle(call.isGood ? Color.green : .orange)
                 }
             }
             Spacer(minLength: 4)

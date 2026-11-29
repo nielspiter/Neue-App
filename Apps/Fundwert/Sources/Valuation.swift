@@ -30,6 +30,51 @@ enum Valuation {
         return .tooExpensive
     }
 
+    /// Eine gemeinsame Aussage zum Preis für alle Ansichten (Urteil, Flohmarkt-Liste, Statistik, Abzeichen),
+    /// damit ein unsicherer Wert nirgends sicher wirkt (Messlatte Nr. 37).
+    enum PriceCall: Equatable {
+        case unclear, below, bargain, fair, pricey, tooExpensive
+
+        var title: String {
+            switch self {
+            case .unclear: return T("verdict.unclear")
+            case .below: return T("verdict.below")
+            case .bargain: return Verdict.bargain.title
+            case .fair: return Verdict.fair.title
+            case .pricey: return Verdict.pricey.title
+            case .tooExpensive: return Verdict.tooExpensive.title
+            }
+        }
+        var symbol: String {
+            switch self {
+            case .unclear: return "questionmark.circle.fill"
+            case .below: return "arrow.down.right.circle.fill"
+            case .bargain: return Verdict.bargain.symbol
+            case .fair: return Verdict.fair.symbol
+            case .pricey: return Verdict.pricey.symbol
+            case .tooExpensive: return Verdict.tooExpensive.symbol
+            }
+        }
+        /// Unter oder in der Schätzung bei geklärtem Wert.
+        var isGood: Bool { self == .below || self == .bargain || self == .fair }
+    }
+
+    static func priceCall(for analysis: AntiqueAnalysis, price: Double) -> PriceCall {
+        if isValueUnclear(analysis) { return .unclear }
+        switch verdict(asking: price, value: analysis.value) {
+        case .bargain: return Certainty(analysis.valueConfidence) == .high ? .bargain : .below
+        case .fair: return .fair
+        case .pricey: return .pricey
+        case .tooExpensive: return .tooExpensive
+        }
+    }
+
+    /// Gekauft unter der unteren Schätzung, und der Wert ist nicht unklar.
+    static func boughtBelowEstimate(_ find: Find) -> Bool {
+        guard find.paidPrice > 0, let analysis = find.analysis, !isValueUnclear(analysis) else { return false }
+        return find.paidPrice < analysis.value.normalized.low
+    }
+
     /// Vorschlag für das eigene Angebot: deutlich unter dem verlangten Preis, höchstens der schnelle Verkaufswert.
     static func offer(asking: Double, value: PriceEstimate) -> Double {
         let value = value.normalized

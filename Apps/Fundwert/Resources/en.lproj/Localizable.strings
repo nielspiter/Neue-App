@@ -468,7 +468,7 @@
 "mw.detail.sold.title" = "Sold for how much?";
 "mw.detail.valueNow" = "Value as it is";
 "mw.export.button" = "Share list";
-"mw.export.header" = "Piece;Maker;Period;Classification;Value from;Value typical;Value to;Currency;Decision;Dimensions;Purchase price;Purchase date";
+"mw.export.header" = "Piece;Maker;Period;Classification;Value from;Value typical;Value to;Currency;Decision;Dimensions;Purchase price;Purchase date;Value certainty;Classification certainty";
 "mw.export.name" = "Möbelwert list";
 "mw.finish.intact" = "Original finish";
 "mw.finish.partly" = "Partly original";
@@ -741,3 +741,4 @@
 "sample.answer" = "For painted porcelain, lukewarm water with a drop of washing-up liquid and a soft brush is enough. Not in the dishwasher: heat and detergent attack the glaze and gilding. Do not glue the small chip on the lid rim yourself, that lowers the value more than the damage. Do not stack it, and keep it out of direct sunlight.";
 "home.mode.furniture.short" = "Keep, restore or sell?";
 "next.first.hint" = "Tap “Assess an object” at the bottom right.";
+"row.unclear" = "Value unclear";

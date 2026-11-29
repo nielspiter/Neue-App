@@ -128,8 +128,14 @@ struct PieceRow: View {
                 VStack(alignment: .trailing, spacing: 2) {
                     Text(piece.decision == .sold ? Money.format(piece.soldPrice, currency: v.currency) : Money.range(v))
                         .font(theme.font(.subheadline, weight: .bold)).monospacedDigit()
-                    Text(piece.decision == .sold ? T("mw.pieces.sold.for") : T("mw.pieces.worth"))
-                        .font(theme.font(.caption2)).foregroundStyle(.secondary)
+                    if piece.decision == .sold {
+                        Text(T("mw.pieces.sold.for")).font(theme.font(.caption2)).foregroundStyle(.secondary)
+                    } else if FurnitureCertainty.level(piece.effectiveAnalysis?.valueConfidence ?? "low", photoCount: piece.photoCount) == "low" {
+                        // Messlatte Nr. 37: unklarer Wert sieht auch in der Liste nicht sicher aus.
+                        Text(T("row.unclear")).font(theme.font(.caption2, weight: .semibold)).foregroundStyle(.orange)
+                    } else {
+                        Text(T("mw.pieces.worth")).font(theme.font(.caption2)).foregroundStyle(.secondary)
+                    }
                 }
             }
         }

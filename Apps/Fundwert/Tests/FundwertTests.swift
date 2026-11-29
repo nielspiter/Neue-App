@@ -273,4 +273,29 @@ final class FundwertTests: XCTestCase {
         XCTAssertEqual(file.finds[0].id, find.id)
         XCTAssertThrowsError(try Backup.decode(Data("{}".utf8)))
     }
+
+    /// Messlatte Nr. 37: Ein unklarer Wert erscheint in keiner Folgeansicht als sicher.
+    func testUnclearValueNeverLooksCertainAnywhere() throws {
+        var analysis = try demo()
+        analysis.valueConfidence = "low"
+        let find = try makeFind(analysis, asking: 20)
+        find.paidPrice = 20
+        find.inCollection = true
+        // Urteil und Flohmarkt-Liste
+        XCTAssertEqual(Valuation.priceCall(for: analysis, price: 20), .unclear)
+        XCTAssertEqual(Valuation.recommendation(for: analysis, asking: 20), .dontBuyUnclear)
+        // Statistik „unter Schätzung gekauft“
+        XCTAssertFalse(Valuation.boughtBelowEstimate(find))
+        // Summe und Anzahl
+        let totals = Valuation.totals(of: [find])
+        XCTAssertEqual(totals.count, 0)
+        XCTAssertEqual(totals.unclearCount, 1)
+        // Bestandsliste nennt den Wert ausdrücklich unklar
+        XCTAssertTrue(Valuation.inventory(of: [find]).contains(T("inventory.unclear")))
+        // Mittlere Sicherheit: kein „Schnäppchen“, nur „Unter der Schätzung“
+        analysis.valueConfidence = "medium"
+        XCTAssertEqual(Valuation.priceCall(for: analysis, price: 20), .below)
+        analysis.valueConfidence = "high"
+        XCTAssertEqual(Valuation.priceCall(for: analysis, price: 20), .bargain)
+    }
 }

@@ -205,10 +205,13 @@ struct FindRow: View {
                     Text(Money.format(find.appraisedValue, currency: currency))
                         .font(theme.font(.subheadline, weight: .bold)).monospacedDigit()
                     Text(T("row.appraised")).font(theme.font(.caption2)).foregroundStyle(.secondary)
-                } else if let value = find.analysis?.value {
-                    Text(Money.range(value)).font(theme.font(.subheadline, weight: .bold)).monospacedDigit()
-                        .foregroundStyle(theme.accent)
-                    Text(T("row.estimate")).font(theme.font(.caption2)).foregroundStyle(.secondary)
+                } else if let analysis = find.analysis {
+                    let unclear = Valuation.isValueUnclear(analysis)
+                    Text(Money.range(analysis.value)).font(theme.font(.subheadline, weight: .bold)).monospacedDigit()
+                        .foregroundStyle(unclear ? Color.secondary : theme.accent)
+                    Text(unclear ? T("row.unclear") : T("row.estimate"))
+                        .font(theme.font(.caption2, weight: unclear ? .semibold : .regular))
+                        .foregroundStyle(unclear ? Color.orange : .secondary)
                 }
             }
         }

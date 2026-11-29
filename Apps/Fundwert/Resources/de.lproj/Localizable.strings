@@ -468,7 +468,7 @@
 "mw.detail.sold.title" = "Für wie viel verkauft?";
 "mw.detail.valueNow" = "Wert so wie es ist";
 "mw.export.button" = "Liste teilen";
-"mw.export.header" = "Stück;Hersteller;Epoche;Einordnung;Wert von;Wert typisch;Wert bis;Währung;Entscheidung;Maße;Kaufpreis;Kaufdatum";
+"mw.export.header" = "Stück;Hersteller;Epoche;Einordnung;Wert von;Wert typisch;Wert bis;Währung;Entscheidung;Maße;Kaufpreis;Kaufdatum;Sicherheit Wert;Sicherheit Einordnung";
 "mw.export.name" = "Möbelwert-Liste";
 "mw.finish.intact" = "Originaloberfläche";
 "mw.finish.partly" = "Teils original";
@@ -741,3 +741,4 @@
 "sample.answer" = "Bei bemaltem Porzellan reicht lauwarmes Wasser mit einem Tropfen Spülmittel und ein weicher Pinsel. Nicht in die Spülmaschine: Hitze und Lauge greifen Glasur und Goldrand an. Den kleinen Abplatzer am Deckelrand nicht selbst kleben, das mindert den Wert mehr als der Schaden. Zum Aufbewahren nicht stapeln und vor direkter Sonne schützen.";
 "home.mode.furniture.short" = "Behalten, herrichten oder verkaufen?";
 "next.first.hint" = "Tipp unten rechts auf „Stück einschätzen“.";
+"row.unclear" = "Wert unklar";
