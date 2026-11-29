@@ -12,6 +12,10 @@
   {
    "name": "demo-skyr",
    "search": "yogurt berries bowl unsplash"
+  },
+  {
+   "name": "demo-skyr2",
+   "search": "yogurt granola bowl"
   }
  ],
  "Handfest": [
@@ -40,8 +44,8 @@
    "search": "dandelion seed head"
   },
   {
-   "name": "demo-bagger",
-   "search": "excavator construction site"
+   "name": "demo-bagger2",
+   "search": "toy excavator sandbox"
   }
  ],
  "Fangbuch": [
@@ -60,12 +64,16 @@
  ],
  "Rasenrat": [
   {
-   "name": "demo-moos",
-   "search": "moss in lawn"
+   "name": "demo-moos2",
+   "search": "moss growing in grass lawn"
   },
   {
-   "name": "demo-unkraut",
-   "search": "weeds in lawn clover"
+   "name": "demo-klee",
+   "search": "white clover in lawn"
+  },
+  {
+   "name": "demo-rasen",
+   "search": "lawn grass closeup unsplash"
   }
  ],
  "Fundwert": [
@@ -84,6 +92,10 @@
   {
    "name": "demo-stuhl",
    "search": "bentwood chair"
+  },
+  {
+   "name": "demo-kommode2",
+   "search": "antique dresser furniture unsplash"
   }
  ],
  "Bauchgefuehl": [
@@ -116,12 +128,12 @@
  ],
  "Haarbild": [
   {
-   "name": "demo-haar-hinten",
-   "search": "hair back of head"
+   "name": "demo-haar2",
+   "search": "woman hair from behind unsplash"
   },
   {
-   "name": "demo-zopf",
-   "search": "braid hairstyle back"
+   "name": "demo-locken",
+   "search": "curly hair back view"
   }
  ]
 }
