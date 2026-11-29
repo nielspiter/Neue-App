@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+import PhotoCore
 
 // MARK: - Antwort der KI (Format im Proxy unter recipes/pethealth.ts)
 
