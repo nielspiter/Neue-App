@@ -329,3 +329,4 @@
 "bargain.how.2" = "Type in the asking price (if it is in the screenshot, it is filled in).";
 "bargain.how.3" = "See the verdict, a fair counter-offer and the room for reselling.";
 "bargain.offer.short" = "Counter-offer";
+"result.soldProof" = "Check sold prices on eBay";

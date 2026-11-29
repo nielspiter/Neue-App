@@ -280,6 +280,14 @@ struct ItemResultView: View {
                 Text(T("result.keep")).font(theme.font(.caption)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 SourceNote(.estimated)
+                // Beleg direkt an der Zahl (Vorlage Bidstitch): verkaufte, nicht angebotene Artikel bei eBay.
+                if let url = Marketplaces.ebay.searchURL(for: analysis.searchQuery.isEmpty ? analysis.item.title : analysis.searchQuery) {
+                    Link(destination: url) {
+                        Label(T("result.soldProof"), systemImage: "checkmark.seal")
+                            .font(theme.font(.footnote, weight: .semibold))
+                    }
+                    .tint(theme.accent)
+                }
             }
         }
     }
