@@ -1,1 +1,2 @@
 "NSCameraUsageDescription" = "GainPlate takes photos of your food to estimate calories and protein, and reads barcodes on packaging.";
+"NSHealthShareUsageDescription" = "GainPlate reads your latest weight from Apple Health when you ask, so you do not have to type it. The value stays on this iPhone.";
