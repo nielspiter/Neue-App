@@ -60,7 +60,7 @@ enum DefectPDF {
                 let ratio = photo.image.size.width > 0 ? photo.image.size.height / photo.image.size.width : 0.75
                 let imageHeight = min(columnWidth * ratio, 260)
                 let column = index % 2
-                if column == 0 { ensure(imageHeight + 30) }
+                if column == 0 { ensure(imageHeight + 40) }
                 let x = margin + CGFloat(column) * (columnWidth + 16)
                 photo.image.draw(in: CGRect(x: x, y: y, width: columnWidth, height: imageHeight))
                 var caption = photo.date.formatted(date: .abbreviated, time: .shortened)
@@ -68,9 +68,12 @@ enum DefectPDF {
                     caption += " · " + (photo.measured ? T("pdf.area.measured", AreaText.value(photo.areaCm2))
                                                        : T("pdf.area", AreaText.value(photo.areaCm2)))
                 }
-                (caption as NSString).draw(at: CGPoint(x: x, y: y + imageHeight + 4),
-                                           withAttributes: [.font: UIFont.systemFont(ofSize: 9), .foregroundColor: UIColor.darkGray])
-                if column == 1 || index == photos.count - 1 { y += imageHeight + 26 }
+                // Beschriftung bleibt in ihrer Spalte und bricht um, statt in die Nachbarspalte zu laufen.
+                (caption as NSString).draw(with: CGRect(x: x, y: y + imageHeight + 4, width: columnWidth, height: 26),
+                                           options: [.usesLineFragmentOrigin, .usesFontLeading],
+                                           attributes: [.font: UIFont.systemFont(ofSize: 9), .foregroundColor: UIColor.darkGray],
+                                           context: nil)
+                if column == 1 || index == photos.count - 1 { y += imageHeight + 36 }
             }
             ensure(30)
             draw(T("pdf.footer"), font: .systemFont(ofSize: 8), color: .gray, spacingAfter: 0)

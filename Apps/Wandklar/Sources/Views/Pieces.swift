@@ -169,7 +169,10 @@ struct NumberedList: View {
                         .foregroundStyle(theme.onAccent)
                         .frame(width: 22, height: 22)
                         .background(theme.accent, in: RoundedRectangle(cornerRadius: 4))
-                    Text(item).font(theme.font(.subheadline)).fixedSize(horizontal: false, vertical: true)
+                    Text(item).font(theme.font(.subheadline)).lineLimit(nil)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .layoutPriority(1)
                 }
             }
         }
@@ -264,21 +267,28 @@ struct SpotRow: View {
     @Environment(\.theme) private var theme
     let spot: Spot
 
+    @ViewBuilder private var statusTags: some View {
+        TrendTag(trend: spot.trend).fixedSize()
+        if spot.isCheckDue {
+            Label(T("spot.due"), systemImage: "camera.badge.clock")
+                .font(theme.font(.caption, weight: .semibold)).foregroundStyle(theme.accentSecondary)
+                .fixedSize()
+        }
+    }
+
     var body: some View {
         HStack(spacing: 12) {
             SpotThumb(photo: spot.latest?.photo, kind: spot.kind)
             VStack(alignment: .leading, spacing: 3) {
                 SpotTitle(spot: spot)
-                HStack(spacing: 10) {
-                    if spot.isResolved {
-                        Label(T("spot.resolved"), systemImage: "checkmark.seal.fill")
-                            .font(theme.font(.caption, weight: .semibold)).foregroundStyle(.green)
-                    } else {
-                        TrendTag(trend: spot.trend)
-                        if spot.isCheckDue {
-                            Label(T("spot.due"), systemImage: "camera.badge.clock")
-                                .font(theme.font(.caption, weight: .semibold)).foregroundStyle(theme.accentSecondary)
-                        }
+                if spot.isResolved {
+                    Label(T("spot.resolved"), systemImage: "checkmark.seal.fill")
+                        .font(theme.font(.caption, weight: .semibold)).foregroundStyle(.green)
+                } else {
+                    // Nebeneinander, wenn Platz ist, sonst untereinander (nie abgeschnitten).
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 10) { statusTags }
+                        VStack(alignment: .leading, spacing: 2) { statusTags }
                     }
                 }
             }
