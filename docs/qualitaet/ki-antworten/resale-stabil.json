@@ -8,70 +8,83 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "Schwarze Lederjacke mit Reißverschluss",
+   "title": "Lederjacke",
    "brand": "",
-   "category": "Jacke",
+   "category": "Lederjacke",
    "size": "",
    "color": "Schwarz",
-   "material": "Leder",
+   "material": "vermutlich Leder",
    "audience": "unknown"
   },
   "brand_confidence": "low",
+  "brand_clues": [
+   "Metalldruckknöpfe/Reißverschlüsse sichtbar",
+   "typische Lederjacken-Nähte und Steppung"
+  ],
+  "material_basis": "visual",
+  "tags_attached": false,
+  "luxury_suspected": false,
+  "new_price": 0,
+  "notable": "",
+  "asking_price_seen": 0,
+  "price_reason": "Unmarkierte Lederjacke in gutem gebrauchten Zustand; der Preis hängt vor allem von sichtbarer Abnutzung und davon ab, ob es echtes Leder ist.",
   "condition": {
    "grade": "good",
-   "flaws": [],
-   "summary": "Der Zustand wirkt insgesamt ordentlich; Leder mit normaler Nutzungsspuren und ohne klar erkennbare größere Schäden. Eine genaue Beurteilung ist wegen des Bildausschnitts eingeschränkt."
+   "flaws": [
+    "leichte Knitter- und Gebrauchsspuren sichtbar"
+   ],
+   "summary": "Insgesamt ordentlich, aber ohne Label nicht näher einzuordnen; keine starken Schäden erkennbar."
   },
   "price": {
-   "low": 25,
+   "low": 30,
    "typical": 45,
-   "high": 70,
+   "high": 60,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 25,
+    "low": 30,
     "typical": 45,
-    "high": 70,
+    "high": 60,
     "sell_days": 14,
-    "note": "Passt gut für Modekäufer, wenn die Jacke sauber präsentiert und gut vermessen ist."
+    "note": "Gut für Modeartikel und erreicht private Käufer schnell."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 20,
+    "low": 25,
     "typical": 40,
-    "high": 60,
-    "sell_days": 10,
-    "note": "Gut für lokale Abholung, aber Lederjacken werden dort oft etwas günstiger verhandelt."
+    "high": 55,
+    "sell_days": 18,
+    "note": "Regional gut für Abholung, meist etwas mehr Verhandlungsspielraum."
    },
    {
     "marketplace": "ebay",
     "low": 30,
-    "typical": 50,
-    "high": 80,
-    "sell_days": 21,
-    "note": "Sinnvoll, wenn die Jacke hochwertig wirkt oder Käufer überregional suchen."
+    "typical": 45,
+    "high": 65,
+    "sell_days": 25,
+    "note": "Sinnvoll, wenn du bundesweit mehr Reichweite willst."
    }
   ],
   "best_market": "vinted",
   "listing": {
-   "title": "Lederjacke schwarz Reißverschluss",
-   "description": "Schwarze Lederjacke für Damen oder Herren, genaue Größe ist auf dem Foto nicht erkennbar. Material: Leder. Zustand: gebraucht mit normalen Nutzungsspuren, keine größeren Mängel erkennbar. Private sale.",
+   "title": "Lederjacke schwarz",
+   "description": "Schwarze Jacke im Leder-Look bzw. aus Leder. Zustand gebraucht mit leichten Knitter- und Gebrauchsspuren. Keine starken Schäden auf dem Bild erkennbar. Privatverkauf.",
    "hashtags": [
     "lederjacke",
     "schwarz",
     "jacke",
-    "reissverschluss",
-    "vintage"
+    "gebraucht",
+    "mode"
    ]
   },
   "tips": [
-   "Ein Foto vom Etikett und von allen Verschlüssen hinzufügen.",
-   "Die Jacke lüften, reinigen und glatt auslegen; das verbessert den Ersteindruck.",
-   "Maße und Größe nachreichen, das erhöht die Nachfrage deutlich."
+   "Das Material- und Größenetikett fotografieren, das erhöht Vertrauen.",
+   "Die Jacke glatt aufhängen und bei Tageslicht fotografieren.",
+   "Kleine Details wie Reißverschlüsse und Nähte separat zeigen."
   ],
   "search_query": "Lederjacke schwarz",
-  "note": "Marke und Größe sind nicht erkennbar, daher nur eine konservative Schätzung."
+  "note": "Ohne Label und Marke ist die Einordnung des Materials und damit der Preis nur grob möglich."
  }
 }

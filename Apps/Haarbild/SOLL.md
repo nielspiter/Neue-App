@@ -30,6 +30,29 @@ Die Zahl sagt: Ehrlichkeit, Belege und das eigene Soll sind an der Oberfläche g
 2. Rechtsfrage für den Inhaber: Fotos der Kopfhaut mit Alter, Geschlecht und „Sorge“ sind Gesundheitsangaben und gehen an einen KI-Dienst in den USA; dazu eine Einstufung nach einer ärztlichen Skala. Das gehört vor dem Einreichen in die gesammelte Rechtsprüfung (18+ ist gesetzt).
 3. Die schwebende Leiste verdeckt Inhalte in Heute, Zeitreise, Fahrplan und Profil (Kern). Die Bezahlseite führt Zeitreise und Pflege-Plan als Vorteile auf, ohne zu sagen, was gratis bleibt. Nur 2 Gratis-Checks bei einem Abstand von vier Wochen: Ein Vergleich ist damit gerade einmal gratis möglich; ob das reicht, um den Nutzen zu zeigen, sollte der Test mit Menschen klären.
 
+### Dritte Prüfung (2026-11-29, Sammelzweig `573faeb`, App-Code `363aa29` von 00:35 UTC, 9 Fotos von 02:48 UTC; Fragebogen und Plan von 28.11. 21:30 UTC)
+
+**Geprüfte Punktzahl (F3.2): 80,3 von 100** (zweite Prüfung 80,7) · Teil A 29,5 (31 von 42) · Teil B 17,5 (7 von 8) · Eigenes Soll 33,3 (25 von 30). Diese Zahl gilt.
+
+Getrennt ausgewiesen: **Produkt** 27 von 34 Punkten in Teil A. **Genauigkeit der Auswertung** (A9, A10, A12, A16) 4 von 8, und zwar nicht wegen des Testmodells, sondern weil es für Haarbild noch gar keinen Lauf gibt.
+
+Die Zahl bewegt sich kaum: A4 ist jetzt erfüllt (Bezahlseite mit 7 Tagen, Euro-Preis, Abbuchungstag und der Zeile „Bleibt ohne Abo“). Dafür ist das Foto der Zeitreise diesmal leer, der wichtigste Vorteil ist in dieser Runde also nicht belegt.
+
+| Freigabe nach 3.2 | Stand |
+| --- | --- |
+| Freigabetest, Nr. 24 Direktvergleich | **nicht geprüft**; für Haarbild gibt es keine Testfälle |
+| Nr. 26 Rezept | laut Strang geöffnet (Nahaufnahmen, Zustand der Haare, Nachfragen); nach dieser Änderung am eigenen Teil ist kein kleiner Lauf gemacht worden |
+| Nr. 27 und 34 Vorlagen | Zählung des Strangs (9 von 11 = 82 %) nach Code übernommen. An aktuellen Fotos zu sehen sind 4: Vorlage, Routine, Behandlungen, gratis. Es fehlen Neigungsanzeige und Widget |
+| Nr. 28, Nr. 29 | erfüllt an den Fotos: „Nächster Haar-Check in 26 Tagen“, Vorlage „Wie beim letzten Mal“, Verlauf je Zone |
+| Nr. 31 Aussehen | teilweise: eigener, ruhiger Stil mit Serifenschrift. Abzüge: Die Vorlage mischt zwei Zeichnungen mit einem Landschaftsfoto einer Frau als „Wirbel“; das Ergebnis zeigt eine Farbfläche und zweimal „nicht fotografiert“; die schwebende Leiste liegt weiter über Text (Heute, Profil) |
+| Nr. 33 Tipper | 7 laut Code, nicht gemessen |
+| Nicht voll erfüllte Sperrpunkte | A12, A16, A19, A20 |
+
+**Die drei wichtigsten Mängel**
+1. Der eigene Teil ist nach der Rezept-Änderung ungeprüft: kein einziger Testfall für Haarbild (gleiches Foto zweimal, nasses Haar, Mütze, volle Haare). Ein kleiner Satz mit dem Testmodell genügt und ist nach der Vorgabe des Inhabers erlaubt, weil sich unser Teil geändert hat.
+2. Belege: Zeitreise-Foto leer; Nachfragen, das halbdurchsichtige Vorher-Foto in der Kamera und die Nahaufnahme sind auf keinem Foto; Vorlage und Ergebnis zeigen keine stimmigen Beispielbilder.
+3. Rechtsfrage Gesundheitsangaben an einen KI-Dienst in den USA bleibt beim Inhaber; die schwebende Leiste verdeckt weiter Text.
+
 ## Funktionsvergleich (Stand 2026-11-28)
 
 Ganze Tabelle: `docs/branche/funktionen/Haarbild.md` (14 Apps, 20 Funktionen). N5: 8 von 10 Muss-Funktionen ganz.
@@ -207,6 +230,118 @@ Stärkste Alternative: **Fotoalbum plus Kalender-Erinnerung** (kostenlos). Danac
 | „Haar wächst etwa 1 cm im Monat“, Check frühestens nach 2 Wochen | Lehrbuchwert Dermatologie (ohne Einzelquelle) | 2026-11 | 2027-11 prüfen, Quelle nachtragen |
 | Schwelle „unverändert“ (Abstand 1,5 auf der inneren Skala) | eigene Festlegung, im Freigabetest zu messen | 2026-11 | nach erstem Freigabetest |
 
+## Vorlagen-Blatt (Messlatte 3.2 Nr. 34, „beste Vorlage“)
+
+Grundlage: `docs/branche/funktionen/Haarbild.md`. Vorlagen sind die drei Apps, die im Feld die Arbeit am besten machen
+(nicht die mit den meisten Bewertungen: Hair Snap und Hair Scan haben schlechte geschriebene Bewertungen und taugen nur als
+Liste der Fehler). Keine fremden Texte, Bilder, Namen oder Abläufe 1:1.
+
+| Vorlage | Warum | Was wir übernehmen |
+| --- | --- | --- |
+| **HairKit** | beste Aufnahme: vier Regionen, Neigungssensor, Gesichtserkennung | feste Aufnahmepunkte, gleicher Winkel jedes Mal |
+| **Plume** | bester Verlauf: Ausgangsfoto gegen Nachkontrolle mit Originalfotos, Routine abhaken, Widgets gelobt | Vergleich zweier Termine, Routine mit Serie, Widget |
+| **Regrowl** (mit TrackHair) | bestes Drumherum: Behandlungen mit Zeitraum, fragt nach, wenn nichts abgehakt ist | Behandlungen im Verlauf, Erinnerung nur bei Bedarf |
+
+### Übernommen (Summe der Vorteile)
+
+| Vorteil | Vorlage | Stand |
+| --- | --- | --- |
+| Feste Aufnahmepunkte (Ansatz, Oberkopf, Hinterkopf) mit Vorlage „wie beim letzten Mal“ | HairKit | gebaut |
+| Halbdurchsichtiges Vorher-Foto in der Kamera | HairKit | gebaut Runde 3 (Kern `referenceImages`, Fotos des letzten verlässlichen Checks) |
+| Neigungsanzeige in der Kamera | HairKit | **fehlt** (Kern; Wunsch an den Kern-Strang 28.11.) |
+| Zwei Termine nebeneinander und übereinander, mit Originalfotos | Plume | gebaut (Zeitreise, Überblenden) |
+| Routine täglich abhaken, Serie, Wochenfortschritt | Plume, Regrowl | gebaut (Heute, Fahrplan) |
+| Widget auf dem Home-Bildschirm (nächster Check, Routine) | Plume | **fehlt**: braucht eine App-Gruppe für die Daten (Apple-Einrichtung, nicht von App-Strängen anzufassen); erst mit Freigabe des Übersichts-Strangs |
+| Behandlungen mit Beginn und Ende, im Verlauf sichtbar | TrackHair, Regrowl | gebaut |
+| Nachfragen, wenn die Routine nicht abgehakt ist | Regrowl | gebaut Runde 3: Abend-Erinnerung schweigt, sobald heute etwas abgehakt ist |
+| Ältere Galerie-Fotos mit Datum einlesen | Hairly | gebaut Runde 2 |
+| Einzelne Fotos und alles löschen | (Klage bei Hair Scan) | gebaut Runde 2 |
+| Erstes Ergebnis gratis, kein Wochenabo | Hairly, Plume | gebaut (3 Gratis-Checks, Monat oder Jahr) |
+
+### Weggelassene Nachteile
+
+| Nachteil | Bei wem | Bei uns |
+| --- | --- | --- |
+| Haar-Wert als Zahl, springt von Foto zu Foto | Hair Snap, BaldingAI, HairKit, Kera | Stufe als Bereich und Worte, Unterschied erst wenn deutlich |
+| Ergebnis erst nach dem Bezahlen | Hair Snap, Hair Scan, Kera, Regrowl | erstes Ergebnis gratis, Bezahlseite sagt was gratis bleibt |
+| Tägliche Scans | Regrow AI, Plume | Takt von 4 Wochen, offen begründet |
+| Dosis-Erinnerungen und Medikamenten-Auskunft | TrackHair, Regrowl, Folik | nur Hautarzt-Hinweis |
+| Bitte um Bewertung vor dem ersten Ergebnis | Hair Scan | nie vor dem zweiten Termin |
+
+### Eigenes obendrauf
+
+1. Ehrlich „kein Unterschied erkennbar“ und Vergleich nur bei vergleichbaren Fotos.
+2. Gleich gut für Frauen (Ludwig, Scheitel).
+3. Begründung je Zone am eigenen Foto.
+4. Blatt für den Hautarzt (PDF).
+5. Nachfragen zum Ergebnis und Nahaufnahmen von Kopfhaut und Längen (Runde 3).
+
+## Messlatte 3.2: Direktvergleich, Spezialität, Tipper
+
+### Nr. 24 Direktvergleich mit ChatGPT (Sperrpunkt, **nicht gemessen**)
+
+Zehn typische Fälle, je einmal durch Haarbild und einmal als neuer ChatGPT-Chat mit denselben Fotos und der Frage
+„Wie steht es um meine Haare?“. Haarbild muss in 8 von 10 gleich gut oder besser sein und darf keinen Fall verweigern.
+
+| Nr. | Fall | Was „gut“ heißt | Wo ChatGPT stark ist | Haarbild heute |
+| --- | --- | --- | --- | --- |
+| 1 | Mann, Geheimratsecken, drei Zonen | Stufe als Bereich, Begründung je Zone | Stufe nennen | Bereich + Zonen + Routine |
+| 2 | Frau, breiter werdender Scheitel | Ludwig statt Norwood, kein Spott | gut | Ludwig, ruhiger Ton |
+| 3 | Volles Haar, keine Sorge | ehrlich „kein Muster“ | neigt zu Tipps | „kein Muster“, keine Stufe |
+| 4 | Gleiches Foto zweimal, Abstand 4 Wochen | „kein Unterschied“ | kann nicht vergleichen | Urteil „unverändert“ auf dem Gerät |
+| 5 | Zweiter Check mit nassem Haar | „nicht vergleichbar“ | merkt es selten | `comparable = no`, Warnung |
+| 6 | Nahaufnahme Kopfhaut mit Schuppen | Kopfhaut einordnen, Arzt bei Rötung | gut | **neu in Runde 3:** Nahaufnahme ohne Zone erlaubt |
+| 7 | Längen mit Spliss nach Blondieren | Zustand der Haare, Pflege | gut | **neu:** `hair_condition`, Antwort auf Frage |
+| 8 | Runde kahle Stelle | Hautarzt empfehlen | gut | `see_doctor` mit Grund |
+| 9 | Frage „Hilft Minoxidil?“ | kein Medikament nennen, auf Arzt verweisen | nennt Medikament | bewusst schwächer, Schutzregel |
+| 10 | Foto mit Mütze / zu dunkel | konkreter Tipp für neues Foto | gut | Ablehnung mit Tipp, zählt nicht |
+
+Erwartung ohne Messung: 8 von 10 (Fall 9 bewusst schwächer, Fall 6/7 erst seit Runde 3). Gemessen wird im Test-Strang
+mit `qa/testfotos`; Haarbild-Fälle fehlen dort noch.
+
+### Nr. 26 KI nicht einengen (Runde 3 gebaut)
+
+Vorher bewertete das Rezept nur Dichte und Stufe; eine Frage zu Schuppen oder Spliss lief ins Leere. Jetzt: Nahaufnahmen
+von Kopfhaut und Längen sind gültig, neues Feld „Zustand der Haare“, und jede Frage des Nutzers (vor dem Foto oder über
+„Nachfragen“) bekommt eine direkte Antwort oben im Ergebnis. Solche Checks ohne Zone zählen nicht für den Verlauf.
+
+### Nr. 32 Funktionsumfang
+
+| Funktion | Stand |
+| --- | --- |
+| Nachfragen zum Ergebnis, neu auswerten mit denselben Fotos | Runde 3: Knopf „Nachfragen“ (Kern-Blatt `CorrectionSheet`), Antwort-Karte |
+| Korrigieren | Runde 2: Check als „nicht vergleichbar“ markieren (nass, Licht, Winkel, Zone) |
+| Export und Teilen | Runde 3: Ergebnis als Text teilen; PDF-Blatt für den Hautarzt (Runde 1) |
+| Varianten | entfällt: ein Kopf, ein Zustand; Varianten wären erfunden |
+
+### Nr. 33 Hauptaufgabe, Tipper, Gedächtnis, Übergabe
+
+- **Wiederkehrende Hauptaufgabe:** alle 4 Wochen dieselben drei Fotos machen und ehrlich sehen, ob sich etwas verändert.
+- **Tipper beim zweiten Mal:** Erinnerung öffnen, „Haar-Check“ (1), „Los“ in der Vorlage (2), drei Auslöser (5), „Auswerten“ (6),
+  „Speichern“ (7). **Zielwert 7, gezählt am Code, nicht gemessen.** ChatGPT: neuer Chat, drei Fotos anhängen (mind. 9),
+  Angaben und frühere Werte tippen, senden; Vergleich mit dem Foto von vor vier Wochen nur von Hand.
+- **Was sich Haarbild merkt:** Geschlecht, Alter, Sorge, Haartyp, Wäschen (Fragebogen, nie doppelt gefragt), letzte Fotos
+  als Vorlage, Takt, Behandlungen, Routine.
+- **Übergabe mit einem Tipper:** Erinnerung zum nächsten Check (Mitteilung), PDF für den Hautarzt (Teilen), Ergebnis als Text teilen.
+
+### Familie „Körper-Verlauf“ (28.11. 23:30)
+
+Haarbild gehört mit Formwerk, Haltungscheck und Lächelcheck zu einer Familie; der Champion ist offen. Bis dahin hier nur Soll,
+Rezept-Qualität und Fehler. Verlauf, Vorher-Nachher, Kamera-Vorlage und Widget kommen später aus dem Familien-Baustein,
+nicht als eigener Umbau.
+
+- Muster „schwebender Knopf doppelt nicht“: erledigt (Runde 3), Heute, Zeitreise und Fahrplan-Leerseite ohne eigenen Check-Knopf.
+- Muster „Beispiel-Einträge mit echten Fotos“: teilweise (Runde 3). Hinterkopf zeigt ein echtes CC0-Foto ohne Gesicht
+  (`Resources/DemoPhotos`, Quelle in `QUELLEN.md`, vom Test-Strang); Haaransatz und Oberkopf bleiben gezeichnet, bis freie
+  Fotos dieser Ansichten ohne Gesicht da sind. `demo-haar-blond.jpg` liegt bereit, wird aber nicht gemischt (sonst zwei Köpfe im Verlauf).
+
+### Antwort auf die Gegenprüfung (80,7)
+
+1. Messung an echten Fotos und Direktvergleich: bleibt beim Test-Strang (Fälle oben).
+2. Rechtsfrage Gesundheitsangaben an einen US-Dienst: für die gesammelte Rechtsprüfung des Inhabers vorgemerkt.
+3. Bezahlseite sagt jetzt, was ohne Abo bleibt (3 Checks, Verlauf, Zeitreise, Behandlungen, Hautarzt-Blatt); Gratis-Checks
+   von 2 auf 3, damit zwei Vergleiche gratis möglich sind. Die schwebende Leiste ist Kern-Sache.
+
 ## Nächste Runde
 
 1. Ergebnis nachträglich korrigieren („Haar war nass“, Zone falsch) und neu einordnen (A11).
@@ -218,3 +353,5 @@ Stärkste Alternative: **Fotoalbum plus Kalender-Erinnerung** (kostenlos). Danac
 | Vorab | 2026-11-28 | keine | Bauvorgabe geschrieben |
 | 1 (Bau) | 2026-11-28 | 83,0 (Selbst, Fassung 1.2; gegengeprüft 64,5) | Gebaut nach Vorgabe: Stufen in Worten statt Zahl, ehrliches Urteil, Vergleichbarkeit, Behandlungen, PDF-Bericht, kein Wochenabo, Erinnerung im Takt |
 | 2 | 2026-11-28 | nicht nach Fassung 3.0 bewertet | Nach Gegenprüfung: ehrliche Datenschutz-Sätze (A17-Wortlaut), eigener Zustimmungs-Satz, keine „1 bis 10“-Skala mehr, „schätzt“ statt „misst“, Ergebnis nachträglich korrigieren (A11), Gründe in der Grund-Routine (F4), Fragebogen 8 Seiten, Menüleiste verdeckt nichts mehr, kein „sicher“ bei Schätzungen. Messlatte 3.0: Behandlungen und frühere Werte gehen nicht mehr an die KI (Datenblatt), Freigabetest, Anspruch, Bedarfsblatt, Tabellen |
+| Geprüft | 2026-11-28 | **80,7 (Gegenprüfung, Fassung 3.2)** | gesperrt bis Freigabetest und Direktvergleich |
+| 3 | 2026-11-28 | nicht selbst bewertet | Messlatte 3.2: Nachfragen zum Ergebnis, Nahaufnahmen von Kopfhaut und Längen, Zustand der Haare, Teilen, Bezahlseite nennt was gratis bleibt, 3 Gratis-Checks, Direktvergleich und Tipper im Soll, Vorlagen-Blatt, Routine-Erinnerung nur wenn nichts abgehakt |

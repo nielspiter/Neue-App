@@ -388,3 +388,28 @@ final class PhotoStudioTests: XCTestCase {
         XCTAssertEqual(small.size.height, 1024, accuracy: 1)
     }
 }
+
+final class PlanBadgeTests: XCTestCase {
+    func testCheaperPerMonthOnlyWhenTrue() {
+        XCTAssertTrue(PlanOffer.yearlyIsCheaperPerMonth(yearly: 29.99, monthly: 4.99))
+        XCTAssertFalse(PlanOffer.yearlyIsCheaperPerMonth(yearly: 60, monthly: 4.99))
+        let both = PlanOffer.samples(for: SubscriptionConfig(yearlyID: "y", monthlyID: "m"))
+        XCTAssertNotNil(both.first { $0.isYearly }?.badge)
+        let yearlyOnly = PlanOffer.samples(for: SubscriptionConfig(yearlyID: "y"))
+        XCTAssertNil(yearlyOnly.first?.badge)
+    }
+}
+
+final class ProceedsTests: XCTestCase {
+    func testProceedsWithFeeAndOpenShipping() {
+        let market = Marketplace(id: "x", name: "X", systemImage: "tag", tint: .blue, fee: SellerFee(percent: 0.1, fixed: 0.5),
+                                 buyerPaysShipping: false, searchURLTemplate: "https://example.com/?q={q}")
+        let open = market.proceeds(price: 30)
+        XCTAssertTrue(open.isShippingOpen)
+        XCTAssertEqual(open.net, 26.5, accuracy: 0.001)
+        let known = market.proceeds(price: 30, sellerShipping: 4.5)
+        XCTAssertFalse(known.isShippingOpen)
+        XCTAssertEqual(known.net, 22, accuracy: 0.001)
+        XCTAssertFalse(Marketplaces.vinted.proceeds(price: 30).isShippingOpen)
+    }
+}

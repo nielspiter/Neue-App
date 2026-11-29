@@ -80,7 +80,7 @@ struct DiscoverFlow: View {
         .animation(.spring(response: 0.45, dampingFraction: 0.85), value: phase)
         .onAppear {
             if isScreenshot, case .intro = phase {
-                send(ImagePrep.placeholder(color: UIColor(theme.accentSecondary)))
+                send(DemoPhotos.image("demo-kaefer") ?? ImagePrep.placeholder(color: UIColor(theme.accentSecondary)))
             }
         }
         .onDisappear { task?.cancel() }
@@ -211,34 +211,76 @@ struct DiscoverFlow: View {
 
 /// Sucht auf dem iPhone (ohne Internet) nach Gesichtern und Menschen.
 enum PersonCheck {
+    enum Verdict: Equatable {
+        /// Kein Mensch gefunden: darf gesendet werden.
+        case clear
+        /// Mensch, Gesicht, Körper oder Hand als Hauptmotiv gefunden.
+        case person
+        /// Prüfung nicht möglich (Bild unlesbar, Vision-Fehler): im Zweifel nicht senden.
+        case unknown
+    }
+
+    /// Was Vision gefunden hat, als einfache Zahlen. Getrennt von Vision, damit die Regeln testbar sind.
+    struct Findings {
+        var faceConfidences: [Float] = []
+        /// Sicherheit und Bildanteil (0...1) je gefundenem Menschen.
+        var humans: [(confidence: Float, area: CGFloat)] = []
+        var bodyConfidences: [Float] = []
+        /// Bildanteil (0...1), den jede gefundene Hand überspannt.
+        var handAreas: [CGFloat] = []
+    }
+
+    /// Bewusst vorsichtig: lieber ein Foto zu viel ablehnen (auch Puppen, Plakate, Spiegelbilder).
+    /// Eine Hand, die etwas hält, ist erlaubt; eine Hand als Hauptmotiv (über ein Viertel des Bildes) nicht.
+    static func decide(_ f: Findings) -> Verdict {
+        let found = f.faceConfidences.contains { $0 > 0.4 }
+            || f.humans.contains { $0.confidence > 0.4 && $0.area > 0.02 }
+            || f.bodyConfidences.contains { $0 > 0.4 }
+            || f.handAreas.contains { $0 > 0.25 }
+        return found ? .person : .clear
+    }
+
     static func containsPerson(_ image: UIImage) async -> Bool {
-        guard let cg = image.cgImage else { return false }
-        return await Task.detached(priority: .userInitiated) {
-            let faces = VNDetectFaceRectanglesRequest()
-            let humans = VNDetectHumanRectanglesRequest()
-            humans.upperBodyOnly = false
-            let bodies = VNDetectHumanBodyPoseRequest()
-            let hands = VNDetectHumanHandPoseRequest()
-            hands.maximumHandCount = 2
-            let handler = VNImageRequestHandler(cgImage: cg, orientation: CGImagePropertyOrientation(image.imageOrientation))
-            do {
-                try handler.perform([faces, humans, bodies, hands])
-            } catch {
-                // Im Zweifel nicht senden.
-                return true
-            }
-            // Bewusst vorsichtig: lieber ein Foto zu viel ablehnen (auch Puppen, Plakate, Spiegelbilder).
-            let faceFound = (faces.results ?? []).contains { $0.confidence > 0.4 }
-            let humanFound = (humans.results ?? []).contains { $0.confidence > 0.4 && $0.boundingBox.width * $0.boundingBox.height > 0.02 }
-            let bodyFound = (bodies.results ?? []).contains { $0.confidence > 0.4 }
-            // Eine Hand, die etwas hält, ist erlaubt; eine Hand als Hauptmotiv (großer Bildanteil) nicht.
-            let handFound = (hands.results ?? []).contains { obs in
-                guard let points = try? obs.recognizedPoints(.all).values.filter({ $0.confidence > 0.3 }), points.count > 5 else { return false }
-                let xs = points.map(\.location.x), ys = points.map(\.location.y)
-                return ((xs.max() ?? 0) - (xs.min() ?? 0)) * ((ys.max() ?? 0) - (ys.min() ?? 0)) > 0.25
-            }
-            return faceFound || humanFound || bodyFound || handFound
-        }.value
+        await verdict(for: image) != .clear
+    }
+
+    static func verdict(for image: UIImage) async -> Verdict {
+        // Bilder ohne CGImage (z. B. aus CIImage) erst zeichnen; geht das nicht, wird nicht gesendet.
+        let drawn: CGImage? = image.cgImage ?? (image.size.width > 0 && image.size.height > 0
+            ? UIGraphicsImageRenderer(size: image.size).image { _ in image.draw(at: .zero) }.cgImage : nil)
+        guard let cg = drawn, cg.width > 0, cg.height > 0 else { return .unknown }
+        let orientation = image.cgImage == nil ? CGImagePropertyOrientation.up : CGImagePropertyOrientation(image.imageOrientation)
+        return await Task.detached(priority: .userInitiated) { PersonCheck.verdict(for: cg, orientation: orientation) }.value
+    }
+
+    static func verdict(for cg: CGImage, orientation: CGImagePropertyOrientation = .up) -> Verdict {
+        let faces = VNDetectFaceRectanglesRequest()
+        let humans = VNDetectHumanRectanglesRequest()
+        humans.upperBodyOnly = false
+        let bodies = VNDetectHumanBodyPoseRequest()
+        let hands = VNDetectHumanHandPoseRequest()
+        hands.maximumHandCount = 2
+        let handler = VNImageRequestHandler(cgImage: cg, orientation: orientation)
+        // Gesichter und Menschen-Umrisse sind Pflicht: geht das nicht, wird nicht gesendet.
+        do {
+            try handler.perform([faces, humans])
+        } catch {
+            return .unknown
+        }
+        // Körperhaltung und Hände sind Zusatz: Manche Geräte (und der Simulator) haben diese Modelle nicht.
+        // Fehlen sie, entscheiden Gesicht und Umriss allein, statt jedes Foto abzulehnen.
+        try? handler.perform([bodies])
+        try? handler.perform([hands])
+        var f = Findings()
+        f.faceConfidences = (faces.results ?? []).map(\.confidence)
+        f.humans = (humans.results ?? []).map { (confidence: $0.confidence, area: $0.boundingBox.width * $0.boundingBox.height) }
+        f.bodyConfidences = (bodies.results ?? []).map(\.confidence)
+        f.handAreas = (hands.results ?? []).map { obs in
+            guard let points = try? obs.recognizedPoints(.all).values.filter({ $0.confidence > 0.3 }), points.count > 5 else { return 0 }
+            let xs = points.map(\.location.x), ys = points.map(\.location.y)
+            return ((xs.max() ?? 0) - (xs.min() ?? 0)) * ((ys.max() ?? 0) - (ys.min() ?? 0))
+        }
+        return decide(f)
     }
 }
 

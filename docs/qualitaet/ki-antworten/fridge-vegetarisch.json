@@ -10,184 +10,210 @@
   "ingredients": [
    {
     "name": "Eier",
-    "amount": "ca. 6 Stück",
+    "amount": "mehrere (ca. 6 Stück sichtbar im Karton)",
     "category": "dairy",
-    "use_within_days": 10,
-    "est_value": 2
+    "use_within_days": 14,
+    "est_value": 2,
+    "confidence": "high"
    },
    {
     "name": "Milch",
-    "amount": "ca. 1/2 Liter",
+    "amount": "1 große Flasche/Kanne",
     "category": "dairy",
-    "use_within_days": 3,
-    "est_value": 0.9
+    "use_within_days": 5,
+    "est_value": 2,
+    "confidence": "high"
    },
    {
     "name": "Joghurt/Quark-Becher",
-    "amount": "1 Becher",
+    "amount": "mehrere Becher, teils angebrochen",
     "category": "dairy",
     "use_within_days": 3,
-    "est_value": 0.8
+    "est_value": 3,
+    "confidence": "medium"
    },
    {
-    "name": "Gurkenscheiben im Behälter",
-    "amount": "1 Behälter",
-    "category": "produce",
-    "use_within_days": 3,
-    "est_value": 1.5
-   },
-   {
-    "name": "Tomaten/geschnittene Tomaten im Behälter",
-    "amount": "1 Behälter",
-    "category": "produce",
-    "use_within_days": 3,
-    "est_value": 2
-   },
-   {
-    "name": "Blattsalat im unteren Fach",
-    "amount": "1 Kopf/Beutel, teilweise sichtbar",
-    "category": "produce",
-    "use_within_days": 2,
-    "est_value": 1.5
-   },
-   {
-    "name": "Zitronen/ Limetten",
-    "amount": "2 Stück",
-    "category": "produce",
-    "use_within_days": 7,
-    "est_value": 1
-   },
-   {
-    "name": "Hartkäse (vermutlich gerieben/aufbewahrt)",
-    "amount": "kleine Menge",
+    "name": "Butter/Margarine",
+    "amount": "1 Becher/Packung",
     "category": "dairy",
     "use_within_days": 14,
-    "est_value": 1.5
+    "est_value": 1.5,
+    "confidence": "medium"
    },
    {
-    "name": "Tortillas/Wraps",
-    "amount": "1 Packung",
-    "category": "grains",
+    "name": "Käse",
+    "amount": "1 Stück/Packung im Kühlschrank",
+    "category": "dairy",
     "use_within_days": 7,
-    "est_value": 2.5
+    "est_value": 2.5,
+    "confidence": "medium"
    },
    {
-    "name": "Mayonnaise",
+    "name": "Salat/Fertigsalat im Beutel",
+    "amount": "1 Beutel",
+    "category": "produce",
+    "use_within_days": 3,
+    "est_value": 2,
+    "confidence": "medium"
+   },
+   {
+    "name": "Tomaten/Salsa im Behälter",
+    "amount": "1 Behälter",
+    "category": "produce",
+    "use_within_days": 4,
+    "est_value": 1.5,
+    "confidence": "medium"
+   },
+   {
+    "name": "Paprika",
+    "amount": "1-2 Stück, sichtbar im Gemüsefach/oben",
+    "category": "produce",
+    "use_within_days": 5,
+    "est_value": 1.5,
+    "confidence": "medium"
+   },
+   {
+    "name": "Zwiebeln",
+    "amount": "mehrere",
+    "category": "produce",
+    "use_within_days": 7,
+    "est_value": 1,
+    "confidence": "medium"
+   },
+   {
+    "name": "Honig/Sirup",
     "amount": "1 Flasche/Glas",
     "category": "other",
-    "use_within_days": 60,
-    "est_value": 1.8
+    "use_within_days": 180,
+    "est_value": 4,
+    "confidence": "medium"
    },
    {
     "name": "Senf",
     "amount": "1 Flasche",
     "category": "other",
-    "use_within_days": 60,
-    "est_value": 1.2
+    "use_within_days": 90,
+    "est_value": 1.5,
+    "confidence": "high"
    },
    {
     "name": "Ketchup",
     "amount": "1 Flasche",
     "category": "other",
-    "use_within_days": 60,
-    "est_value": 1.5
+    "use_within_days": 90,
+    "est_value": 1.5,
+    "confidence": "high"
    },
    {
-    "name": "Scharfe Saucen",
-    "amount": "mehrere Flaschen",
+    "name": "Saucen und Dressings",
+    "amount": "mehrere Flaschen/Gläser",
     "category": "other",
-    "use_within_days": 180,
-    "est_value": 4
+    "use_within_days": 90,
+    "est_value": 6,
+    "confidence": "medium"
    },
    {
-    "name": "Pickles/Gewürzgurken",
-    "amount": "1 Glas",
-    "category": "produce",
-    "use_within_days": 60,
-    "est_value": 1.8
-   },
-   {
-    "name": "Bohnen aus der Dose/Glas",
-    "amount": "1 Dose/Glas",
-    "category": "other",
-    "use_within_days": 180,
-    "est_value": 1
+    "name": "Brot/Wraps (vermutlich)",
+    "amount": "Packung im unteren Fach, Inhalt nicht klar",
+    "category": "grains",
+    "use_within_days": 4,
+    "est_value": 2,
+    "confidence": "low"
    }
   ],
   "recipes": [
    {
     "title": "Gemüse-Omelett mit Käse",
-    "minutes": 15,
+    "minutes": 20,
     "difficulty": "easy",
     "servings": 2,
     "uses": [
      "Eier",
      "Milch",
-     "Hartkäse (vermutlich gerieben/aufbewahrt)",
-     "Gurkenscheiben im Behälter",
-     "Tomaten/geschnittene Tomaten im Behälter"
+     "Käse",
+     "Paprika",
+     "Zwiebeln",
+     "Butter/Margarine"
     ],
-    "missing": [],
+    "missing": [
+     "Salz",
+     "Pfeffer"
+    ],
     "steps": [
-     "Eier mit einem Schuss Milch verquirlen und leicht salzen.",
-     "Gurke und Tomaten klein schneiden.",
-     "Gemüse in einer Pfanne kurz anbraten oder erwärmen.",
-     "Eimasse dazugeben und stocken lassen.",
-     "Käse darüberstreuen, zusammenklappen und sofort servieren."
+     "Paprika und Zwiebeln klein schneiden.",
+     "In einer Pfanne etwas Butter erhitzen und das Gemüse 3–4 Minuten anbraten.",
+     "Eier mit Milch verquirlen, salzen und pfeffern.",
+     "Die Eimasse in die Pfanne geben, Käse darüberstreuen und bei mittlerer Hitze stocken lassen.",
+     "Das Omelett halbieren und sofort servieren."
     ],
-    "kcal_per_serving": 280
+    "kcal_per_serving": 380,
+    "animal_products": [
+     "Eier",
+     "Milch",
+     "Käse",
+     "Butter/Margarine"
+    ]
    },
    {
-    "title": "Wraps mit Ei, Salat und Senf-Joghurt-Sauce",
-    "minutes": 20,
+    "title": "Ofengemüse mit Joghurt-Dip",
+    "minutes": 30,
     "difficulty": "easy",
     "servings": 2,
     "uses": [
-     "Tortillas/Wraps",
-     "Eier",
-     "Blattsalat im unteren Fach",
+     "Paprika",
+     "Zwiebeln",
+     "Salat/Fertigsalat im Beutel",
      "Joghurt/Quark-Becher",
-     "Senf",
-     "Gurkenscheiben im Behälter"
+     "Senf"
     ],
     "missing": [
-     "Zwiebel"
+     "Olivenöl",
+     "Knoblauch"
     ],
     "steps": [
-     "Joghurt mit etwas Senf zu einer schnellen Sauce verrühren.",
-     "Eier hart kochen oder als Rührei zubereiten.",
-     "Salat und Gurke waschen bzw. bereitstellen, Eier in Scheiben schneiden.",
-     "Wraps füllen: Salat, Ei, Gurke und Sauce hineinlegen.",
-     "Fest einrollen und nach Wunsch in der Pfanne kurz anrösten."
+     "Den Ofen auf 220 °C vorheizen.",
+     "Paprika und Zwiebeln grob schneiden und mit etwas Öl mischen.",
+     "Das Gemüse 20–25 Minuten rösten, bis es weich und leicht gebräunt ist.",
+     "Joghurt mit etwas Senf verrühren und nach Wunsch mit Salz und Pfeffer abschmecken.",
+     "Ofengemüse auf dem Salat anrichten und mit dem Dip servieren."
     ],
-    "kcal_per_serving": 340
+    "kcal_per_serving": 260,
+    "animal_products": [
+     "Joghurt/Quark-Becher"
+    ]
    },
    {
-    "title": "Warmer Bohnen-Tomaten-Salat mit Ei",
-    "minutes": 18,
-    "difficulty": "easy",
+    "title": "Schnelle Gemüse-Frittata aus dem Kühlschrank",
+    "minutes": 25,
+    "difficulty": "medium",
     "servings": 2,
     "uses": [
-     "Bohnen aus der Dose/Glas",
-     "Tomaten/geschnittene Tomaten im Behälter",
      "Eier",
-     "Zitronen/ Limetten",
-     "Blattsalat im unteren Fach"
+     "Milch",
+     "Käse",
+     "Paprika",
+     "Zwiebeln",
+     "Salat/Fertigsalat im Beutel"
     ],
     "missing": [
-     "Zwiebel",
-     "Kräuter"
+     "Öl",
+     "Mehl"
     ],
     "steps": [
-     "Bohnen abspülen und abtropfen lassen.",
-     "Tomaten kurz in einer Pfanne erwärmen und die Bohnen dazugeben.",
-     "Eier kochen, pellen und halbieren.",
-     "Salat auf Tellern verteilen und die warme Bohnen-Tomaten-Mischung darauf geben.",
-     "Mit Zitronen- oder Limettensaft abschmecken und die Eier darauflegen."
+     "Paprika und Zwiebeln klein schneiden und in einer ofenfesten Pfanne kurz anbraten.",
+     "Eier mit Milch verrühren und leicht würzen.",
+     "Das Gemüse mit der Eimasse übergießen und den Käse darüber verteilen.",
+     "Bei mittlerer Hitze 4–5 Minuten anziehen lassen, dann bei Bedarf kurz in den Ofen geben.",
+     "Mit dem Salat servieren."
     ],
-    "kcal_per_serving": 320
+    "kcal_per_serving": 410,
+    "animal_products": [
+     "Eier",
+     "Milch",
+     "Käse"
+    ]
    }
   ],
-  "tip": "Verbrauchen Sie zuerst Milch, Joghurt und den Blattsalat, da sie am schnellsten verderben."
+  "tip": "Verderbliche Sachen wie Eier, Milch und angebrochene Becher am besten ganz vorne lagern und in den nächsten Tagen verbrauchen."
  }
 }

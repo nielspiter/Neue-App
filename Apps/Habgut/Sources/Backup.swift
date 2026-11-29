@@ -44,6 +44,8 @@ struct BackupFile: Codable, Equatable {
         var warrantyUntil: Date?
         var note: String
         var photo: Data?
+        /// Weitere Fotos; ältere Sicherungen haben das Feld nicht.
+        var morePhotos: [Data]?
         var receipt: Data?
         var createdAt: Date
     }
@@ -146,7 +148,8 @@ extension BackupFile.ItemRecord {
             condition: item.conditionRaw, aiLow: item.aiLow, aiHigh: item.aiHigh,
             aiConfidence: item.aiConfidence, aiReason: item.aiReason, aiValuable: item.aiValuable,
             ownNewValue: item.ownNewValue, purchasePrice: item.purchasePrice, purchaseDate: item.purchaseDate,
-            warrantyUntil: item.warrantyUntil, note: item.note, photo: item.photo, receipt: item.receipt, createdAt: item.createdAt
+            warrantyUntil: item.warrantyUntil, note: item.note, photo: item.photo,
+            morePhotos: item.morePhotos.isEmpty ? nil : item.morePhotos, receipt: item.receipt, createdAt: item.createdAt
         )
     }
 
@@ -172,6 +175,18 @@ extension BackupFile.ItemRecord {
         item.photo = photo
         item.receipt = receipt
         item.createdAt = createdAt
+        let wanted = morePhotos ?? []
+        if item.morePhotos != wanted {
+            for old in item.extraPhotos { item.modelContext?.delete(old) }
+            item.extraPhotos = []
+            for (index, data) in wanted.enumerated() {
+                let extra = ItemPhoto(data: data)
+                // Reihenfolge bleibt erhalten.
+                extra.createdAt = createdAt.addingTimeInterval(Double(index + 1))
+                item.modelContext?.insert(extra)
+                extra.item = item
+            }
+        }
     }
 
     /// Gleicher Stand wie der Eintrag auf dem Gerät?

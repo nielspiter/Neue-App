@@ -1,6 +1,6 @@
 # Kennzahlen Formwerk
 
-Stand: 2026-11-28 22:35 UTC. 2 von 18 gemessen, 0 unter der Schwelle.
+Stand: 2026-11-29 02:59 UTC. 6 von 18 gemessen, 0 unter der Schwelle.
 Quellen: Rundgang-Roboter (`qualitaet.yml`), KI-Testfotos (`ki-testfotos.yml`), Bildvergleich der Rundgang-Fotos.
 
 | Kennzahl | Wert | Schwelle | Stand | Hinweis |
@@ -9,10 +9,10 @@ Quellen: Rundgang-Roboter (`qualitaet.yml`), KI-Testfotos (`ki-testfotos.yml`), 
 | Richtige Fälle im Freigabesatz | noch nicht gemessen | ≥ 85 % | offen | Anzahl siehe Wert |
 | Erkennungsrate Testfotos | noch nicht gemessen | ≥ 85 % | offen |  |
 | Wiederholbarkeit (gleiches Foto 5×) | noch nicht gemessen | 5 von 5 gleich, Streuung ≤ 10 % | offen |  |
-| Ablehnung von Fehlfotos | noch nicht gemessen | ≥ 90 % | offen |  |
-| Dauer je Auswertung (Mittel) | noch nicht gemessen | < 8 s | offen | gemessen ab CI-Server inkl. Netz |
-| Dauer je Auswertung (längste) | noch nicht gemessen | ≤ 15 s | offen |  |
-| Kosten je Auswertung | noch nicht gemessen | < 1 Cent | offen | aus gezählten Tokens, Preis-Annahme siehe qa_ki_eval.py |
+| Ablehnung von Fehlfotos | 100 % | ≥ 90 % | erfüllt |  |
+| Dauer je Auswertung (Mittel) | 1.1 s | < 8 s | erfüllt | gemessen ab CI-Server inkl. Netz |
+| Dauer je Auswertung (längste) | 1.2 s | ≤ 15 s | erfüllt |  |
+| Kosten je Auswertung | 0.18 Cent | < 1 Cent | erfüllt | aus gezählten Tokens, Preis-Annahme siehe qa_ki_eval.py |
 | Startzeit im Simulator | noch nicht gemessen | < 2 s | offen | enthält den Start des Test-Roboters (meist 3–6 s); Vorschlag nach erster Messung: < 6 s |
 | Tipps vom Start bis Hauptbereich | noch nicht gemessen | ≤ 12 | offen | Konkurrenz-Wert noch offen; ohne Foto-Schritt |
 | Zeit vom Öffnen bis Hauptbereich | noch nicht gemessen | < 90 s | offen | Roboter tippt schneller als Menschen |

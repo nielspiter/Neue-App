@@ -14,7 +14,12 @@ public struct CoreSettingsView<AppSection: View>: View {
     @State private var confirmDelete = false
     @State private var versionTaps = 0
 
-    public init(onDeleteAllData: @escaping () -> Void, @ViewBuilder appSection: () -> AppSection) {
+    let appSectionFirst: Bool?
+
+    /// - Parameter appSectionFirst: `true` = die eigenen Einstellungen der App stehen vor dem Abo-Block,
+    ///   `false` = danach, `nil` = wie es der Aufbau der App vorgibt (`theme.resolvedProfile`).
+    public init(appSectionFirst: Bool? = nil, onDeleteAllData: @escaping () -> Void, @ViewBuilder appSection: () -> AppSection) {
+        self.appSectionFirst = appSectionFirst
         self.onDeleteAllData = onDeleteAllData
         self.appSection = appSection()
     }
@@ -22,9 +27,10 @@ public struct CoreSettingsView<AppSection: View>: View {
     public var body: some View {
         List {
             // Reihenfolge und Aufbau des Abo-Blocks unterscheiden sich je App (`theme.resolvedProfile`).
-            if theme.resolvedProfile != .banner { subscriptionSection }
+            let appFirst = appSectionFirst ?? (theme.resolvedProfile == .banner)
+            if !appFirst { subscriptionSection }
             appSection
-            if theme.resolvedProfile == .banner { subscriptionSection }
+            if appFirst { subscriptionSection }
             privacySection
             if core.config.showsEatingDisorderHelp || core.config.showsMedicalDisclaimer {
                 healthSection
