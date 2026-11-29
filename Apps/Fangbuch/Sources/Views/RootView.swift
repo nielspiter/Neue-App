@@ -99,11 +99,24 @@ enum ScreenshotSupport {
             analysis.lengthHighCm = sample.1 + 3
             let date = Calendar.current.date(byAdding: .day, value: -sample.6, to: .now) ?? .now
             let item = Catch(analysis: analysis, region: .by, lengthCm: sample.1, measured: sample.2, bait: sample.3,
-                             water: sample.4, released: sample.5, photo: nil, date: date)
+                             water: sample.4, released: sample.5, photo: Self.demoPhoto(for: sample.0), date: date)
             context.insert(item)
         }
         try? context.save()
         Achievements.evaluate(context: context, badges: badges, newRecord: true)
         badges.justUnlocked = nil
+    }
+
+    /// Gemeinfreie Beispielfotos (Resources/DemoPhotos, Herkunft in LIZENZEN.md), nur im Bildschirmfoto-/Demo-Modus.
+    static func demoPhoto(for species: FishSpecies) -> Data? {
+        let name: String
+        switch species {
+        case .pike: name = "demo-hecht"
+        case .perch: name = "demo-barsch"
+        case .brown_trout: name = "demo-forelle"
+        default: return nil
+        }
+        guard let url = Bundle.main.url(forResource: name, withExtension: "jpg") else { return nil }
+        return try? Data(contentsOf: url)
     }
 }
