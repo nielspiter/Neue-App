@@ -38,6 +38,8 @@ Jede Stelle, an der Daten das iPhone verlassen, mit Fundstelle:
 | Open Food Facts | `FoodDatabase.swift` `fetch`: GET mit User-Agent „GainPlate/1.0 (iOS)“, Suchbegriff bzw. Strichcode, Land als Filter (`tag_0`, z. B. „en:germany“), Sprache nur für die Namensauswahl auf dem iPhone | kein Foto, keine Geräte-Kennung | ja (Land als Filter heute ergänzt) |
 | Sonst | keine weiteren Netzaufrufe in `Apps/GainPlate/Sources` (Suche nach `URLSession`, `URLRequest`); Teilen und Export nur über das Teilen-Menü des iPhones, auf Wunsch des Nutzers | — | — |
 
+**Abfang-Test am gebauten Stand (29.11. abends):** `Tests/DataSheetTests.swift` fängt jede Anfrage im Simulator ab, bevor sie hinausgeht, und vergleicht sie Feld für Feld mit dieser Liste: Foto-Auswertung (1 Bild, nur `remaining_kcal`, `remaining_protein`, `description`, `user_correction`; Kopfzeilen nur Content-Type, X-App-Secret, X-Device-Id), Text-Schätzung (kein Bild, `input = text`), Suche und Strichcode (nur Open Food Facts, nur Suchbegriff/Nummer, Land, Felder, Kennung „GainPlate/1.0 (iOS)“, keine Geräte-Kennung, kein Inhalt). Beide Wege nutzen dieselbe Funktion `Recipe.analysisContext`, die kein Gewicht, Alter oder Ziel kennt. Ein Mitschnitt am echten iPhone bleibt für die Freigabe.
+
 Ergebnis: Zwei Lücken im Datenblatt geschlossen (Beschreibung zum Foto, App-Schlüssel); dazu das Land als Suchfilter. Kein Weg sendet Gewicht, Körpermaße, Alter, Ziel oder Tagebuch. Offen bis zur Freigabe: Mitschnitt am echten iPhone (Netzwerk-Protokoll) bestätigt die Liste.
 
 Wann: nur nach der Zustimmungs-Seite (beim Text: nach „Einverstanden, schätzen“, gleiche Zustimmung) (Kern-Runde 1) und nur beim Tippen auf Auslösen oder „neu auswerten“. Kein Aufruf
