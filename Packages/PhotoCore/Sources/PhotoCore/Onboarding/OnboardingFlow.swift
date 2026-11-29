@@ -234,6 +234,8 @@ struct QuestionPage: View {
         switch question.kind {
         case .info(let systemImage, let bullets):
             InfoContent(systemImage: systemImage, bullets: bullets)
+        case .showcase(let imageName, let lines, let footnote):
+            ShowcaseContent(imageName: imageName, lines: lines, footnote: footnote)
         case .choice(let options):
             optionContainer {
                 ForEach(options) { option in
@@ -488,5 +490,73 @@ struct NumberInput: View {
                 .foregroundStyle(theme.accent)
         }
         .buttonRepeatBehavior(.enabled)
+    }
+}
+
+/// Begrüßung mit echtem Beispiel: Foto, darunter die Ergebniszeilen wie in der App.
+struct ShowcaseContent: View {
+    @Environment(\.theme) private var theme
+    let imageName: String
+    let lines: [ShowcaseLine]
+    let footnote: String?
+
+    private var image: UIImage? {
+        if let image = UIImage(named: imageName) { return image }
+        let file = imageName as NSString
+        let type = file.pathExtension.isEmpty ? "jpg" : file.pathExtension
+        guard let path = Bundle.main.path(forResource: file.deletingPathExtension, ofType: type) else { return nil }
+        return UIImage(contentsOfFile: path)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            VStack(spacing: 0) {
+                if let image {
+                    Image(uiImage: image)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 220)
+                        .clipped()
+                        .accessibilityHidden(true)
+                }
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(Array(lines.enumerated()), id: \.element.id) { index, line in
+                        if index > 0 { Divider() }
+                        HStack(alignment: .firstTextBaseline, spacing: 12) {
+                            Image(systemName: line.systemImage ?? "checkmark.circle.fill")
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(theme.accent)
+                                .frame(width: 22)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(line.title)
+                                    .font(theme.font(.headline, weight: .semibold))
+                                    .fixedSize(horizontal: false, vertical: true)
+                                if let detail = line.detail {
+                                    Text(detail)
+                                        .font(theme.font(.subheadline))
+                                        .foregroundStyle(.secondary)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
+                            }
+                            Spacer(minLength: 0)
+                        }
+                        .padding(.vertical, 12)
+                        .accessibilityElement(children: .combine)
+                    }
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 4)
+            }
+            .cardSurface()
+            .clipShape(RoundedRectangle(cornerRadius: min(theme.cornerRadius, 24), style: .continuous))
+            if let footnote {
+                Text(footnote)
+                    .font(theme.font(.footnote))
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
     }
 }
