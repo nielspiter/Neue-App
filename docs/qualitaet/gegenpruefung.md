@@ -114,8 +114,10 @@ Erste Prüfung nach Fassung 3.0. Alle fünf Apps haben frische Fotos. Freigabete
 | Fundwert mit Bereich Möbel (zweite Prüfung, `153ae88`, **Fassung 3.2**) | 76 (alt) | **74,7** (vorher 58,2 nach 2.0) | ja | ja | Bereich Möbel ungeprüft und nennt eigenes Ergebnis „Gutachten“; Kernaussage nicht gemessen, „Schnäppchen“ bei Wert mittel; Knopf verdeckt Inhalte, Bezahlseite wirbt mit freien Funktionen |
 | Wiederwert, Pilot (`f11ad63`, **Fassung 3.2**) | keine | **72,0** (vorher 64,8 nach 3.0) | ja | ja | Preis streut bis 75 % und steht groß mit „Recht sicher“; Übergabe endet im Teilen-Menü, am Gerät ungeprüft; Vorlagen-Abdeckung 66 % statt 75 %, Knopf verdeckt Inhalte |
 | Wiederwert, Pilot, zweite Runde (`7750498`, **Fassung 3.2**) | keine | **72,0** (unverändert) | ja (1 leer, 1 alt) | ja | Direktvergleich am alten Rezept verloren (5 von 11 gegen 11 von 11); Preis nicht stabil, Freigabetest nicht bestanden; 3 Tipper und Übergabe nicht am Gerät belegt. Vorlagen 84 %, Nr. 28 erfüllt |
+| Wiederwert, Pilot, dritte Runde (`bb6296d8`, **Fassung 3.2**) | keine | **77,4** (vorher 72,0); Produkt 28 von 34, Genauigkeit 6 von 8 (Testmodell) | ja | ja | Preistabelle nicht geeicht und in der App nicht als solche benannt; Übergabe und Tipper nicht am Gerät belegt; Beispiel-Ergebnis mit Platzhalter und Widerspruch |
 | GainPlate (zweite Prüfung, `fdbd788`, **Fassung 3.2**) | 87 (alt) | **71,1** (vorher 51,2 nach 2.0) | teils (3 alt) | ja | Schätzung streut 43 %, Nicht-Essen angenommen; Neues auf keinem Foto; Zusage „74,0 kg im Mai 2027“, Bezahlseite wirbt mit Freiem |
 | GainPlate (dritte Prüfung, `9c173bb`, **Fassung 3.2**) | keine | **77,0** (vorher 71,1) | ja (2 alt) | ja | Stabilität von Kalorien und Eiweiß nicht getrennt gemessen (45 % über alle Zahlen), keine Teller mit bekanntem Wert; Ergebnis-Foto ohne Essen; Rechtsfrage 18+ |
+| GainPlate (Nachtrag: Wiederholung getrennt gemessen, Lauf 01:40 UTC) | keine | **81,4** (vorher 77,0) | wie zuvor | ja | Teller mit bekanntem Wert und Direktvergleich fehlen; Ergebnis-Foto ohne Essen; Rechtsfrage 18+ |
 
 Die Zahlen aus Teil eins und zwei sind **nicht nach Fassung 3.0 bewertet** (Fassung 2.0, Stände `319e6f0` und `fcac965`) und geben nichts frei.
 
@@ -169,4 +171,14 @@ Auch nach der künftigen Regel bliebe bei Wiederwert also 1 Sperrfehler.
 1. Der Lauf ist **nicht bestanden**: 1 Sperrfehler nach den gegengezeichneten Sperr-Feldern (Fall 7, Art des Teils falsch). Er könnte ohnehin keine Freigabe tragen, weil die Luxusfälle fehlen.
 2. Fall 19 und 21 (kein Kleidungsstück, trotzdem bewertet): Die Umdeutung zu „lösbar“ zeichne ich **noch nicht** gegen. Erst muss das Soll sagen, was die zusammengelegte App annimmt. Heute widersprechen sich drei Stellen: die Begrüßung („Für Kleidung, Schuhe und Taschen“), der Freigabetest im Soll („kein Kleidungsstück“ ist nicht beurteilbar) und das Rezept (jeder verkaufbare Gegenstand). Dazu kommt, dass ein Fahrrad bewertet und ein Toaster abgelehnt wird. Bedingungen für die Gegenzeichnung: Umfang im Soll festgelegt (mit Anspruch, Sperrfehlern und Zielwert auch für Gegenstände, die keine Kleidung sind), Texte der App passen dazu, die richtigen Antworten legt der Test-Strang fest, neue Fehlaufnahmen ohne verkaufbaren Gegenstand kommen dazu. Bis dahin zählen beide Fälle wie im Bericht als falsch angenommen.
 3. Stabilität: Am neuen Stand streuen die Zahlen beim selben Foto weiter bis 75 %. A9 bleibt offen. Die Messung zählt alle Zahlen der Antwort; für A9 bitte künftig die Preisspanne des Teils getrennt ausweisen.
+
+## Getrennte Ausweisung ab 2026-11-29 (Vorgabe des Inhabers, weitergegeben vom Messlatte-Strang, 01:40 UTC)
+
+Bis zur Veröffentlichung läuft die Foto-Auswertung auf dem günstigen Testmodell. Ab der nächsten Prüfung weise ich deshalb zwei Teile getrennt aus:
+- **Produkt** (Funktionen, Ablauf, Aussehen, Ehrlichkeit, Bezahlen, Datenschutz, Drumherum): alle Punkte außer den unten genannten.
+- **Genauigkeit der Auswertung** (hängt am Testmodell): A9, A10, A12, A16 und die Punkte des eigenen Solls, die eine Messung an Fotos verlangen (bei Wiederwert zum Beispiel F5, bei GainPlate V3). Vermerk je App: „gemessen mit dem Testmodell“.
+
+Die Gesamtzahl bleibt wie bisher gerechnet, damit die Reihe vergleichbar ist; daneben steht der Anteil je Teil. An der Freigabe ändert das nichts: Nr. 24, Nr. 35 und der Freigabetest gelten unverändert und müssen mit dem Modell bestanden werden, mit dem die App veröffentlicht wird.
+
+**Nachtrag 01:41 UTC (Vorgabe des Inhabers, weitergegeben):** Kein Geld mehr für Modellvergleiche und große Wiederholungsläufe. Der Prüfer verlangt sie nicht mehr. Bei der Auswertung bewerte ich, ob die App mit der Antwort der KI ehrlich und sicher umgeht (Belege, „unsicher“, Ablehnung, feste Tabellen, keine erfundenen Angaben im Ergebnis). Die reine Treffgenauigkeit steht getrennt als Sache des Testmodells und wird als „nicht mit dem Veröffentlichungs-Modell gemessen“ geführt, nicht als Mangel der App. Offene Messpunkte (A9, Nr. 24) bleiben für die Freigabe offen, bis vor dem Einreichen einmal mit dem gewählten Modell gemessen wird.
 

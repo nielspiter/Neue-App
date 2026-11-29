@@ -33,3 +33,5 @@
 | 2026-11-29 01:46 | Testfotos freigabe (claude/project-thread-3eas0q) | 28 | 0.14 € |
 | 2026-11-29 01:49 | Testfotos entwicklung (claude/project-thread-3eas0q) | 29 | 0.15 € |
 | 2026-11-29 01:52 | Testfotos freigabe (claude/project-thread-3eas0q) | 28 | 0.15 € |
+| 2026-11-29 01:40 | Testfotos entwicklung (claude/project-thread-hebc7k) | 24 | 0.05 € |
+| 2026-11-29 01:42 | Testfotos freigabe (claude/project-thread-hebc7k) | 23 | 0.12 € |

@@ -7,28 +7,28 @@
  },
  "antwort": {
   "is_food": true,
-  "meal_name": "Beeren-Smoothie",
+  "meal_name": "Frucht-Smoothie",
   "items": [
    {
-    "name": "Beeren-Smoothie",
+    "name": "Frucht-Smoothie",
     "grams": 350,
     "kcal": 210,
     "protein_g": 3,
-    "carbs_g": 48,
+    "carbs_g": 50,
     "fat_g": 1
    }
   ],
   "total": {
    "kcal": 210,
    "protein_g": 3,
-   "carbs_g": 48,
+   "carbs_g": 50,
    "fat_g": 1
   },
   "confidence": "medium",
-  "confidence_reason": "Der Inhalt ist klar als Smoothie erkennbar, aber die genaue Rezeptur und Glasfüllmenge sind nicht exakt sichtbar.",
+  "confidence_reason": "Das Getränk ist klar sichtbar, aber die genaue Zusammensetzung und Menge im Glas sind nicht sicher erkennbar.",
   "mixed_dish": true,
   "hidden_fat": "unlikely",
-  "gain_tip": "Dazu passt ein Joghurt oder Skyr für mehr Protein, zum Beispiel +150 kcal und +15 g Protein.",
-  "note": "Die genaue Fruchtmischung und ob Zucker oder Joghurt enthalten sind, ist nicht erkennbar."
+  "gain_tip": "Mit Joghurt oder Milch mixen: mehr Kalorien und Protein bei ähnlicher Menge.",
+  "note": "Die Zutaten sind nicht erkennbar, daher ist es eine typische Smoothie-Schätzung."
  }
 }

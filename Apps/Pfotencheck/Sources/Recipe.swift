@@ -38,7 +38,6 @@ enum AppRecipe {
         subscriptions: SubscriptionConfig(
             yearlyID: "pfotencheck.premium.yearly",
             monthlyID: "pfotencheck.premium.monthly",
-            weeklyID: "pfotencheck.premium.weekly",
             trialDays: 7
         ),
         legal: LegalLinks(
@@ -59,7 +58,8 @@ enum AppRecipe {
             PaywallBenefit(systemImage: "stethoscope", text: T("paywall.b.checks"), freeValue: "3×", premiumValue: "∞"),
             PaywallBenefit(systemImage: "arrow.triangle.2.circlepath.camera.fill", text: T("paywall.b.followup"), freeValue: "✓"),
             PaywallBenefit(systemImage: "folder.fill.badge.plus", text: T("paywall.b.record"), freeValue: "✓"),
-            PaywallBenefit(systemImage: "cross.case.fill", text: T("paywall.b.emergency"), freeValue: "✓")
+            PaywallBenefit(systemImage: "cross.case.fill", text: T("paywall.b.emergency"), freeValue: "✓"),
+            PaywallBenefit(systemImage: "pawprint.2.fill", text: T("paywall.b.allpets"), freeValue: "✓")
         ],
         symbol: "pawprint.fill"
     )
@@ -77,12 +77,17 @@ enum AppRecipe {
                     ExtraShot(title: T("scan.extra.close"), hint: T("scan.extra.close.hint")),
                     ExtraShot(title: T("scan.extra.compare"), hint: T("scan.extra.compare.hint"))
                 ],
+            // Kontrollfoto zu einem früheren Check: immer frei, auch nach den Gratis-Checks (Bezahlseite verspricht das).
+            isFreeOfCharge: session.followUpOf != nil,
             context: {
                 var context: [String: String] = ["area": area.rawValue, "since": since(session.since), "general": general(session.general)]
                 if let pet {
                     context["species"] = pet.species.rawValue.replacingOccurrences(of: "_", with: " ")
                     context["age_group"] = ageText(pet.ageGroup)
-                    context["pet_name"] = pet.name
+                    // Der Name des Tiers bleibt auf dem iPhone: die KI braucht ihn nicht.
+                    if pet.weightKg > 0 { context["weight_kg"] = String(format: "%.1f", pet.weightKg) }
+                    let conditions = pet.conditions.trimmingCharacters(in: .whitespacesAndNewlines)
+                    if !conditions.isEmpty { context["conditions"] = String(conditions.prefix(200)) }
                 }
                 if !session.flags.isEmpty {
                     context["signs"] = session.flags.sorted().map { $0.replacingOccurrences(of: "_", with: " ") }.joined(separator: ", ")

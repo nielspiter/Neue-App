@@ -31,9 +31,10 @@ test("resale table: different item types do not collapse to the same steps", () 
   const sneakers = finalizeResale(structuredClone({ ...base, item_group: "sneakers_shoes", price_class: "no_name" })) as typeof base;
   const dress = finalizeResale(structuredClone({ ...base, item_group: "dress_skirt", price_class: "no_name" })) as typeof base;
   assert.notDeepEqual(jeans.price, sneakers.price);
-  assert.equal(jeans.price.typical, 6);
+  assert.equal(jeans.price.typical, 8);
   assert.notEqual(jeans.price.high, 15);
-  assert.equal(dress.price.typical, 6);
+  assert.equal(dress.price.typical, 7);
+  assert.notDeepEqual(jeans.price, dress.price);
 });
 
 test("resale table: condition, unsure brand and markets", () => {
@@ -68,4 +69,10 @@ test("resale recipe asks for features used by the table", () => {
   const props = (recipe.schema as { properties: Record<string, unknown> }).properties;
   assert.ok(props.item_group && props.price_class);
   assert.match(recipe.system("de"), /item_group/);
+});
+
+test("resale table: no-name with unsure brand keeps the normal range", () => {
+  const a = finalizeResale(structuredClone({ ...base, price_class: "no_name", brand_confidence: "low" })) as typeof base;
+  const b = finalizeResale(structuredClone({ ...base, price_class: "no_name", brand_confidence: "high" })) as typeof base;
+  assert.deepEqual(a.price, b.price);
 });

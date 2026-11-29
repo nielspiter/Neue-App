@@ -16,10 +16,10 @@
    "fat_g": 0
   },
   "confidence": "low",
-  "confidence_reason": "Die Schale ist fast leer; nur Essensreste und Spuren sind sichtbar, kein logbares Essen.",
+  "confidence_reason": "Die Schale ist fast leer; nur Spuren und wenige Reste sind sichtbar, keine echte Mahlzeit.",
   "mixed_dish": false,
   "hidden_fat": "unlikely",
   "gain_tip": "",
-  "note": "Nur Reste und Anhaftungen sichtbar, unterhalb einer relevanten Mahlzeit."
+  "note": "Nur Essensreste und keine nennenswerte Portion erkennbar."
  }
 }

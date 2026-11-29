@@ -44,6 +44,14 @@ Die Zahl gibt nichts frei. Das Ergebnis im Foto ist ein Beispiel.
 2. Fotos: Das Ergebnis zeigt weiter eine orange Fläche statt Essen. Fragebogen und Profil sind von 19:40 UTC. Hilfe-Karte, Alterstor und „Oft gegessen“ habe ich auf keinem Foto gesehen. Das Blatt „Schnell eintragen“ ist durchscheinend, der Hintergrund schlägt unruhig durch.
 3. Für den Inhaber bleibt die Rechtsfrage 18+ und Gesundheitsangaben.
 
+### Nachtrag zur dritten Prüfung (2026-11-29, 02:25 UTC): Wiederholung getrennt gemessen
+
+Beleg im Sammelzweig (`docs/qualitaet/ki/gainplate.json`, Lauf 01:40 UTC, Testmodell): dasselbe Foto fünfmal, Kalorien 550 bis 571 kcal (3,8 % Abstand), Eiweiß 23,0 bis 25,1 g (8,8 %); 20 von 20 Fällen in Ordnung, Fehlfotos abgelehnt, kein Sperrfehler. A9 und V3 sind damit erfüllt (ein Foto, kleiner Satz; größere Läufe verlange ich nach Vorgabe des Inhabers nicht).
+
+**Geprüfte Punktzahl (F3.2): 81,4 von 100** · Teil A 31,4 (33 von 42) · Teil B 17,5 (7 von 8) · Eigenes Soll 32,5 (26 von 32). Diese Zahl gilt.
+
+Getrennt ausgewiesen: **Produkt** (Funktionen, Ablauf, Aussehen, Ehrlichkeit, Bezahlen, Daten) 27 von 34 Punkten in Teil A. **Genauigkeit der Auswertung** (A9, A10, A12, A16; gemessen mit dem Testmodell) 6 von 8. Offen bleiben dort A12 und A16: Teller mit bekanntem Wert und der Direktvergleich fehlen; das wird vor dem Einreichen einmal mit dem Veröffentlichungs-Modell gemessen. Die Freigabe bleibt davon unberührt gesperrt.
+
 Quelle der Marktdaten: `docs/branche/01-essen-ziele.md`, Abschnitt „GainPlate“ und „Gruppenübergreifende Lehren“.
 
 Hinweis zum Ist-Stand: Bewertet wurden Code und die neun Bildschirmfotos `docs/screenshots/GainPlate-*.jpg`.
@@ -305,4 +313,23 @@ Essstörung in der Vorgeschichte nie weniger). Der Nutzer übernimmt oder lehnt 
 leere Museums-Suppenschüssel) und sind in `qa/testfotos/faelle.json` getauscht. Wiederholung: 5 von 5 gleich erkannt; Gesamt-kcal gegenüber dem Lauf von 19:10
 550 → 570 (4 %). Das Werkzeug meldet 45 % über alle Zahlen einschließlich kleiner Einzelwerte (vermutlich Fett 2–4 g je Posten; die fünf Einzelantworten speichert es nicht). Mit dem Test-Strang
 geklärt werden muss, ob A9 die Gesamtwerte oder jeden Einzelwert meint.
+
+## Antwort auf Gegenprüfung 3 (29.11., 77,0 Punkte)
+
+- „Oft gegessen“ steht jetzt oben auf Heute (direkt unter dem Ziel-Ring), damit Wiederkehrendes mit einem Tipp geht; sichtbar auf `3-start`.
+- Neues Foto `3d-mahlzeiten` (Heute bei den Mahlzeiten nach Tageszeit).
+- Blatt „Ohne Foto eintragen“ mit ruhigem, deckendem Hintergrund statt Glas.
+- Offen bei anderen: A9 getrennt für kcal und Eiweiß (Test-Strang), Ergebnis-Foto mit Beispielfoto statt Farbfläche (Kern), Alterstor und Hilfe-Karte im Bildschirmfoto-Modus (Kern-Fragebogen), Rechtsfrage 18+ (Inhaber).
+
+## Genauigkeit ohne Mehrkosten (Entscheidung des Inhabers 29.11. 02:39 Wien: günstiges Modell bis zur Veröffentlichung)
+
+- Auswertung ohne Zufall (Kern, Standard) und Nachschritt `finalizeMeal` in `gainplate.ts`: Gramm auf 10 g, Nährwerte auf 1 g,
+  kcal je Posten fest aus Eiweiß/Kohlenhydraten/Fett (4/4/9, Alkohol ausgenommen) auf 5 kcal, Summe = Posten, Nicht-Essen = null.
+  Tests: `proxy/test/gainplate.test.ts`. Damit schwanken die kcal nur noch, wenn die KI Posten oder Mengen anders sieht.
+- Nächster Ausbau ohne Mehrkosten: feste Nährwert-Tabelle für die häufigsten 100 Lebensmittel (wie die Preistabelle von Wiederwert),
+  KI liefert nur Posten und Gramm. Modellwahl vor dem Einreichen mit Zahlen an den Inhaber.
+
+**A9 getrennt gemessen (KI-Test Entwicklungs-Satz 29.11. 01:40 UTC, hebc7k 8a8cbe5, vor dem Nachschritt):** 20 von 20 richtig, 0 Sperrfehler.
+Gleiches Foto fünfmal: kcal 571, 550, 571, 550, 550 → Streuung **3,8 %**; Eiweiß 25,1 / 23,2 / 25,1 / 23,3 / 23,0 g → **8,8 %**.
+Die 53 % „alle Zahlen“ kommen aus kleinen Einzelwerten. Mit `finalizeMeal` (gerundet, kcal fest aus Nährwerten) erwartet kleiner; Nachmessung nach dem Einmischen.
 
