@@ -314,6 +314,27 @@ extension Selling {
                  shipping, Money.format(proceeds.net, currency: currency), platform, Marketplaces.feesAsOf)
     }
 
+    /// Messlatte Nr. 37: Ein nicht bestätigter Preis erscheint in keiner Folgeansicht als sicher.
+    /// Bestätigt ist nur ein Inseratspreis, den der Verkäufer gesetzt hat; sonst „ca.“ vor der Schätzung.
+    static func priceText(_ price: Double?, confirmed: Bool, currency: String = "EUR") -> String? {
+        guard let price, price > 0 else { return nil }
+        let amount = Money.format(price, currency: currency)
+        return confirmed ? amount : T("price.approx", amount)
+    }
+
+    /// Summe für Stapel und Einnahmen: „ca.“, sobald ein Teil nur geschätzt ist. Teile ohne Preis (Wert unklar) zählen nicht.
+    static func sumText(_ prices: [(price: Double, confirmed: Bool)], currency: String = "EUR") -> String? {
+        let valid = prices.filter { $0.price > 0 }
+        guard !valid.isEmpty else { return nil }
+        return priceText(valid.map(\.price).reduce(0, +), confirmed: valid.allSatisfy(\.confirmed), currency: currency)
+    }
+
+    /// Preis eines Teils im Stapel mit Angabe, ob der Verkäufer ihn gesetzt hat.
+    static func stackPrice(of item: ClosetItem) -> (price: Double, confirmed: Bool)? {
+        guard let price = listingPrice(of: item), price > 0 else { return nil }
+        return (price, item.askingPrice > 0)
+    }
+
     /// Satz zur Herkunft der Zahl, passend zu diesem Ergebnis.
     static func priceSourceNote(of analysis: ResaleAnalysis) -> String {
         analysis.priceSource == "table" ? T("result.source.table") : T("result.source.model")

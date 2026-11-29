@@ -303,4 +303,14 @@ final class WiederwertTests: XCTestCase {
         let own = Selling.proceedsCalculation(Marketplaces.vinted.proceeds(price: 30, sellerShipping: 4.5), platform: "Vinted")
         XCTAssertTrue(own.contains(Money.format(25.5, currency: "EUR")))
     }
+
+    /// Messlatte Nr. 37, fester Fall „Preis unklar / nicht bestätigt“: nichts Unsicheres erscheint als sicher.
+    func testUnconfirmedOrUnclearPriceNeverLooksSure() {
+        XCTAssertNil(Selling.priceText(0, confirmed: false), "Wert unklar: kein Preis")
+        XCTAssertEqual(Selling.priceText(30, confirmed: false), T("price.approx", Money.format(30, currency: "EUR")))
+        XCTAssertEqual(Selling.priceText(30, confirmed: true), Money.format(30, currency: "EUR"))
+        XCTAssertEqual(Selling.sumText([(30, true), (20, false)]), T("price.approx", Money.format(50, currency: "EUR")))
+        XCTAssertEqual(Selling.sumText([(30, true), (0, false)]), Money.format(30, currency: "EUR"), "unklare Teile zählen nicht mit")
+        XCTAssertNil(Selling.sumText([(0, false)]))
+    }
 }
