@@ -50,7 +50,7 @@ struct RecipeDetailView: View {
             HStack(spacing: 8) {
                 InfoPill(T("recipe.minutes", idea.minutes), systemImage: "clock", tint: theme.accent)
                 InfoPill(T("recipe.servings", idea.servings), systemImage: "person.2", tint: .secondary)
-                InfoPill("\(idea.kcalPerServing) kcal", systemImage: "flame", tint: .secondary)
+                InfoPill(idea.kcalText, systemImage: "flame", tint: .secondary)
             }
             if saved.cookedAt != nil {
                 InfoPill(T("recipe.cooked"), systemImage: "checkmark.seal.fill", tint: theme.accent)
@@ -74,6 +74,8 @@ struct RecipeDetailView: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text(T("recipe.youHave")).font(theme.font(.headline, weight: .bold))
                 ForEach(idea.uses, id: \.self) { Label($0, systemImage: "checkmark.circle.fill").foregroundStyle(theme.accent) }
+                // Nichts stillschweigend voraussetzen (Soll F2).
+                Text(T("recipe.basics")).font(.caption).foregroundStyle(.secondary)
                 if !idea.missing.isEmpty {
                     Text(T("recipe.toBuy")).font(theme.font(.headline, weight: .bold)).padding(.top, 6)
                     ForEach(idea.missing, id: \.self) { Label($0, systemImage: "cart").foregroundStyle(.orange) }

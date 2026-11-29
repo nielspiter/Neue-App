@@ -11,6 +11,7 @@ struct HomeView: View {
     private var pantry: [PantryItem]
     let onScan: () -> Void
     var onOpenPantry: () -> Void = {}
+    var onOpenProfile: () -> Void = {}
 
     private var urgent: [PantryItem] { pantry.filter { $0.daysLeft() <= 2 } }
     @Query private var allPantry: [PantryItem]
@@ -40,6 +41,14 @@ struct HomeView: View {
             }
             .screenBackground()
             .navigationTitle(greeting)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(action: onOpenProfile) {
+                        Image(systemName: "person.crop.circle").font(.title3)
+                    }
+                    .accessibilityLabel(T("tab.profile"))
+                }
+            }
         }
     }
 
