@@ -407,5 +407,5 @@
 "handover.price.confirm" = "Confirm price and hand over";
 "handover.price.change" = "Change price";
 "stack.status.ready.priceOpen" = "Confirm price";
-"check.proceeds.approx" = "You keep about %@";
-"check.proceeds.approx.open" = "You keep about %@, shipping still open";
+"check.proceeds.afterConfirm" = "You see what you keep after fees once you confirm the price.";
+"stack.total.open" = "Items with an open price are not counted: %d";
