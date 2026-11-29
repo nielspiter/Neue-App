@@ -178,6 +178,7 @@
 "row.uncertain" = "rough estimate";
 "row.protein" = "%@ g";
 "row.protein.approx" = "approx. %@ g";
+"plan.free" = "Your first %d photos are free, no subscription needed";
 "vegan.unsure" = "Please check if everything is vegan";
 "vegan.not" = "Probably contains animal products";
 "vegan.check" = "Only an estimate from the photo. The ingredient list or asking brings certainty.";
