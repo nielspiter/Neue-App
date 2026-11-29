@@ -244,3 +244,7 @@
 "redact.private" = "Blacking out happens on your iPhone. Only the blacked-out photo is sent and stored.";
 "redact.bar" = "Black bar";
 "redact.bar.hint" = "Double tap removes the bar";
+"onboarding.skip" = "Skip";
+"onboarding.multiple" = "Choose several";
+"settings.help" = "Help";
+"settings.restartIntro" = "Restart the introduction";

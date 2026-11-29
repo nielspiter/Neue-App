@@ -35,6 +35,7 @@ public struct CoreSettingsView<AppSection: View>: View {
             if core.config.showsEatingDisorderHelp || core.config.showsMedicalDisclaimer {
                 healthSection
             }
+            helpSection
             legalSection
             footer
         }
@@ -203,16 +204,26 @@ public struct CoreSettingsView<AppSection: View>: View {
         }
     }
 
-    private var legalSection: some View {
-        Section(L("settings.legal")) {
-            Button(L("paywall.privacy")) { openURL(core.config.legal.privacy) }
-            Button(L("paywall.terms")) { openURL(core.config.legal.terms) }
+    private var helpSection: some View {
+        Section(L("settings.help")) {
             if let support = core.config.legal.support {
                 Button(L("settings.support")) { openURL(support) }
             }
             Button(L("settings.language")) {
                 if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
             }
+            // Zeigt die Begrüßung noch einmal. Antworten und gespeicherte Ergebnisse bleiben erhalten.
+            Button(L("settings.restartIntro")) {
+                OnboardingStore.savedIndex = 0
+                UserDefaults.standard.set(CoreRootStage.questions.rawValue, forKey: CoreRootStage.storageKey)
+            }
+        }
+    }
+
+    private var legalSection: some View {
+        Section(L("settings.legal")) {
+            Button(L("paywall.privacy")) { openURL(core.config.legal.privacy) }
+            Button(L("paywall.terms")) { openURL(core.config.legal.terms) }
         }
     }
 

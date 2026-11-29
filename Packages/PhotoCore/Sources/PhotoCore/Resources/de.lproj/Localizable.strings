@@ -244,3 +244,7 @@
 "redact.private" = "Geschwärzt wird auf deinem iPhone. Gesendet und gespeichert wird nur das geschwärzte Foto.";
 "redact.bar" = "Schwarzer Balken";
 "redact.bar.hint" = "Doppeltippen entfernt den Balken";
+"onboarding.skip" = "Überspringen";
+"onboarding.multiple" = "Mehrere möglich";
+"settings.help" = "Hilfe";
+"settings.restartIntro" = "Begrüßung neu starten";
