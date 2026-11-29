@@ -17,6 +17,11 @@ export interface AnalysisRecipe {
   detail?: "auto" | "high";
   /** Erlaubt Anfragen ohne Foto: Der Text des Nutzers steht dann in `context.description`. */
   allowsTextOnly?: boolean;
+  /**
+   * Zufall herausnehmen (temperature 0), damit dasselbe Foto denselben Preis, dieselben Kalorien, dasselbe Urteil gibt.
+   * Standard: an. Nur für Rezepte abschalten, die bewusst jedes Mal anders schreiben sollen (`false`).
+   */
+  deterministic?: boolean;
 }
 
 /** Hilfsfunktion: Objekt-Schema im strengen Format (alle Felder Pflicht, keine Extras). */

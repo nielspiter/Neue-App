@@ -22,6 +22,8 @@ export interface Env {
   /** Stärkeres Modell für Rezepte mit `model: "strong"`. Leer = diese Rezepte nutzen das Standard-Modell. */
   /** Bildgenauigkeit für alle Rezepte erzwingen ("high" oder "auto"), z. B. für Vergleichsmessungen. Leer = wie im Rezept. */
   DETAIL?: string;
+  /** "on" = Zufall wieder zulassen (nur für Vergleichsmessungen). Leer = ohne Zufall. */
+  RANDOMNESS?: string;
   OPENAI_MODEL_STRONG?: string;
   ANTHROPIC_MODEL_STRONG?: string;
   PER_DEVICE?: { limit(opts: { key: string }): Promise<{ success: boolean }> };
@@ -164,6 +166,8 @@ export async function handleAnalyze(request: Request, env: Env, provider?: Visio
       schema: recipe.schema,
       // Rezepte mit viel kleiner Schrift (Briefe, Schularbeiten, Zutatenlisten) können `detail: "high"` angeben.
       detail: env.DETAIL === "high" || env.DETAIL === "auto" ? env.DETAIL : recipe.detail === "high" ? "high" : "auto",
+      // Ohne Zufall: dasselbe Foto soll dasselbe Ergebnis geben. Abschaltbar je Rezept oder mit RANDOMNESS = "on".
+      deterministic: env.RANDOMNESS === "on" ? false : recipe.deterministic !== false,
     });
     let result: unknown;
     try {
