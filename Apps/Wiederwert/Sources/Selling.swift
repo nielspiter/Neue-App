@@ -43,11 +43,8 @@ enum Selling {
             } else {
                 result.openCount += 1
                 if item.stage == .listed { result.listedCount += 1 }
-                if item.askingPrice > 0 {
-                    result.openValue += item.askingPrice
-                } else if let analysis = item.analysis {
-                    result.openValue += estimate(for: analysis, marketplace: item.marketplace).typical
-                }
+                // Dieselbe Regel wie „Wert im Stapel“: Inseratspreis, sonst der Einstellpreis der gewählten Strategie.
+                if let price = listingPrice(of: item) { result.openValue += price }
             }
         }
         return result
@@ -280,9 +277,10 @@ extension Selling {
         let title = shorten(clean(analysis.listing.title).isEmpty ? clean(item.title) : clean(analysis.listing.title), to: platform.titleLimit)
         var lines: [String] = []
         if !clean(item.category).isEmpty { lines.append(T("listing.f.kind", clean(item.category))) }
-        if !clean(item.brand).isEmpty { lines.append(T("listing.f.brand", clean(item.brand))) }
-        if !clean(item.size).isEmpty { lines.append(T("listing.f.size", clean(item.size))) }
-        if !clean(item.material).isEmpty { lines.append(T("listing.f.material", clean(item.material))) }
+        // Nur belegte Angaben als Tatsache: Sagt die KI „nicht erkennbar“, bleibt die Angabe weg (bis der Verkäufer sie einträgt).
+        if isBacked(item.brand, analysis.evidence?.brand) { lines.append(T("listing.f.brand", clean(item.brand))) }
+        if isBacked(item.size, analysis.evidence?.size) { lines.append(T("listing.f.size", clean(item.size))) }
+        if isBacked(item.material, analysis.evidence?.material) { lines.append(T("listing.f.material", clean(item.material))) }
         lines.append(T("listing.f.condition", analysis.condition.title))
         let flaws = analysis.condition.flaws.map(clean).filter { !$0.isEmpty }
         if !flaws.isEmpty { lines.append(T("listing.f.flaws", flaws.joined(separator: ", "))) }
@@ -295,6 +293,30 @@ extension Selling {
             blocks.append(analysis.listing.hashtags.map { "#" + $0.replacingOccurrences(of: " ", with: "") }.joined(separator: " "))
         }
         return (title, blocks.filter { !$0.isEmpty }.joined(separator: "\n\n"))
+    }
+
+    /// Angabe vorhanden und nicht als „nicht erkennbar“ markiert. Ältere Antworten ohne Hinweis gelten als belegt.
+    static func isBacked(_ value: String, _ evidence: String?) -> Bool {
+        guard !clean(value).isEmpty else { return false }
+        guard let evidence else { return true }
+        return !clean(evidence).isEmpty
+    }
+
+    /// Nachrechenbar: „30 € − 0 € Gebühr − Porto zahlt der Käufer = 30 €“; unbekanntes Porto heißt „noch offen“, nie 0.
+    static func proceedsCalculation(_ proceeds: Proceeds, platform: String, currency: String = "EUR") -> String {
+        let shipping: String
+        if let own = proceeds.sellerShipping {
+            shipping = own == 0 ? T("proceeds.shipping.buyer") : T("proceeds.shipping.own", Money.format(own, currency: currency))
+        } else {
+            shipping = T("proceeds.shipping.open")
+        }
+        return T("proceeds.calc", Money.format(proceeds.price, currency: currency), Money.format(proceeds.fee, currency: currency),
+                 shipping, Money.format(proceeds.net, currency: currency), platform, Marketplaces.feesAsOf)
+    }
+
+    /// Satz zur Herkunft der Zahl, passend zu diesem Ergebnis.
+    static func priceSourceNote(of analysis: ResaleAnalysis) -> String {
+        analysis.priceSource == "table" ? T("result.source.table") : T("result.source.model")
     }
 
     /// Kürzt an einer Wortgrenze, ohne Auslassungszeichen (Plattformen zählen jedes Zeichen).

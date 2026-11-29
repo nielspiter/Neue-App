@@ -249,6 +249,7 @@ final class WiederwertTests: XCTestCase {
 
     func testEvidenceHintShownOrNotVisible() throws {
         var analysis = try demo()
+        analysis.evidence = nil
         XCTAssertNil(Selling.factsToConfirm(analysis).first?.hint, "Ältere Antworten ohne Hinweise zeigen nichts")
         analysis.evidence = FactEvidence(kind: "Form und Zopfmuster", brand: "", size: "", material: "")
         let facts = Selling.factsToConfirm(analysis)
@@ -267,5 +268,36 @@ final class WiederwertTests: XCTestCase {
             XCTAssertEqual(platform.marketplace.id, platform.rawValue)
             XCTAssertEqual(platform.marketplace.proceeds(price: 30).net, 30, accuracy: 0.01, "keine Verkäufergebühr in DE")
         }
+    }
+
+    func testUnbackedFactsStayOutOfListing() throws {
+        var analysis = try demo()
+        analysis.item.size = "M"
+        analysis.item.material = "Wolle"
+        analysis.evidence = FactEvidence(kind: "Form", brand: "Etikett im Nacken", size: "", material: "")
+        let text = Selling.listing(analysis, for: .vinted, price: nil).text
+        XCTAssertTrue(text.contains(T("listing.f.brand", "Carraig Donn")))
+        XCTAssertFalse(text.contains(T("listing.f.size", "M")))
+        XCTAssertFalse(text.contains(T("listing.f.material", "Wolle")))
+        analysis.evidence = nil
+        XCTAssertTrue(Selling.listing(analysis, for: .vinted, price: nil).text.contains(T("listing.f.material", "Wolle")))
+    }
+
+    func testPriceSourceNoteFollowsResult() throws {
+        var analysis = try demo()
+        analysis.priceSource = "table"
+        XCTAssertEqual(Selling.priceSourceNote(of: analysis), T("result.source.table"))
+        analysis.priceSource = "model"
+        XCTAssertEqual(Selling.priceSourceNote(of: analysis), T("result.source.model"))
+        analysis.priceSource = nil
+        XCTAssertEqual(Selling.priceSourceNote(of: analysis), T("result.source.model"))
+    }
+
+    func testProceedsCalculationNamesShipping() {
+        let line = Selling.proceedsCalculation(Marketplaces.vinted.proceeds(price: 30), platform: "Vinted")
+        XCTAssertTrue(line.contains(T("proceeds.shipping.buyer")))
+        XCTAssertTrue(line.contains(Marketplaces.feesAsOf))
+        let own = Selling.proceedsCalculation(Marketplaces.vinted.proceeds(price: 30, sellerShipping: 4.5), platform: "Vinted")
+        XCTAssertTrue(own.contains(Money.format(25.5, currency: "EUR")))
     }
 }

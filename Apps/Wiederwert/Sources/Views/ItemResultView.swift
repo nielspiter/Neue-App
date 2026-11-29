@@ -120,9 +120,10 @@ struct ItemResultView: View {
                     }
                     .buttonStyle(.plain)
                 }
+                // Reihenfolge (Astra-Urteil 2): Foto und Teil, Verkaufsurteil, Spanne mit Herkunft, Einstellpreis als Wahl, Inserat.
                 if showPrice {
-                    priceCard
                     VerdictCard(verdict: SellVerdict.judge(analysis))
+                    priceCard
                 }
                 ListingCheckCard(
                     analysis: analysis,
@@ -303,7 +304,19 @@ struct ItemResultView: View {
     private var priceCard: some View {
         Card(padding: 20) {
             VStack(alignment: .leading, spacing: 14) {
-                PriceHero(estimate: analysis.price, caption: T("result.price"))
+                // Hauptwert ist die Spanne, nicht eine Einzelzahl: die Zahl ist eine Schätzung.
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(T("result.price")).font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.secondary)
+                    Text(EstimateRange.text(low: analysis.price.normalized.low, high: analysis.price.normalized.high) {
+                        Money.format($0, currency: analysis.price.normalized.currency)
+                    })
+                    .font(.system(size: 40, weight: .bold, design: theme.fontDesign))
+                    .foregroundStyle(theme.accent)
+                    .minimumScaleFactor(0.6).lineLimit(1)
+                    Text(Selling.priceSourceNote(of: analysis)).font(theme.font(.caption)).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .accessibilityElement(children: .combine)
                 ConfidenceBadge(Selling.confidence(of: analysis), reason: Selling.confidenceReason(of: analysis), style: .meter)
                 PriceStrategyPicker(estimate: analysis.price, selection: $strategy)
                 Label(T("result.haggle",
@@ -318,7 +331,6 @@ struct ItemResultView: View {
                 SourceNote(.estimated)
                 // Beleg direkt an der Zahl (Vorlage Bidstitch): verkaufte, nicht angebotene Artikel bei eBay.
                 if let url = Marketplaces.ebay.searchURL(for: analysis.searchQuery.isEmpty ? analysis.item.title : analysis.searchQuery) {
-                    Text(T("result.noProof")).font(theme.font(.caption)).foregroundStyle(.secondary)
                     Link(destination: url) {
                         Label(T("result.soldProof"), systemImage: "checkmark.seal")
                             .font(theme.font(.footnote, weight: .semibold))
