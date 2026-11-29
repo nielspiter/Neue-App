@@ -283,7 +283,7 @@
 
 /* Teilen-Karte */
 "sharecard.button" = "Als Karte teilen";
-"sharecard.price" = "Geschätzt: %@";
+"sharecard.price" = "Grobe Orientierung: etwa %@";
 
 /* Wochen-Rückblick */
 "week.title" = "Deine letzten 7 Tage";
@@ -312,10 +312,10 @@
 "bargain.next" = "Nächstes Angebot prüfen";
 "bargain.none.body" = "Auf dem Foto ist kein Teil zu erkennen, das sich schätzen lässt. Fotografiere das Teil oder die Anzeige ganz.";
 "bargain.disclaimer" = "KI-Schätzung aus dem Foto, kein Gutachten. Echtheit lässt sich per Foto nicht prüfen. Nur auf diesem iPhone gespeichert.";
-"bargain.verdict.great" = "Unter unserer Schätzung";
-"bargain.verdict.fair" = "Im unteren Teil unserer Schätzung";
-"bargain.verdict.pricey" = "Im oberen Teil unserer Schätzung";
-"bargain.verdict.tooHigh" = "Über unserer Schätzung";
+"bargain.verdict.great" = "Deutlich unter dem Vergleich";
+"bargain.verdict.fair" = "Bis zum Vergleichspreis";
+"bargain.verdict.pricey" = "Etwas über dem Vergleich";
+"bargain.verdict.tooHigh" = "Deutlich über dem Vergleich";
 "bargain.verdict.great.body" = "Der Preis liegt unter der KI-Schätzung für einen schnellen Verkauf.";
 "bargain.verdict.fair.body" = "Der Preis liegt im unteren Teil der geschätzten Spanne. Ein kleines Gegenangebot ist meist trotzdem drin.";
 "bargain.verdict.pricey.body" = "Der Preis liegt im oberen Teil der geschätzten Spanne. Handeln lohnt sich.";
@@ -327,17 +327,17 @@
 "bargain.how" = "So geht's";
 "bargain.how.1" = "Teil fotografieren oder ein Bildschirmfoto der Anzeige wählen.";
 "bargain.how.2" = "Verlangten Preis eintippen (steht er im Bildschirmfoto, ist er schon da).";
-"bargain.how.3" = "Abstand zu unserer Schätzung, Vorschlag fürs Gegenangebot und Spielraum beim Weiterverkauf ansehen.";
+"bargain.how.3" = "Verkaufte Artikel ansehen und einen Vergleichspreis eintragen. Dann siehst du Abstand, Gegenangebot und Spielraum.";
 "bargain.offer.short" = "Vorschlag";
-"result.soldProof" = "Verkaufte Preise bei eBay nachsehen";
+"result.soldProof" = "Verkaufte Artikel ansehen";
 "correct.kind.ph" = "z. B. Strickpullover";
 "result.labelHint.title" = "Marke oder Größe fehlt";
 "result.labelHint.body" = "Steht auf dem Etikett? Kurz eintippen, dann wird der Preis genauer. Kostet keine Auswertung.";
 "months.title" = "Einnahmen je Monat";
-"bargain.margin.explain" = "%@ geschätzter Wiederverkauf minus %@ Kaufpreis";
-"bargain.delta.below" = "%@ unter unserer Schätzung";
+"bargain.margin.explain" = "%@ Vergleichspreis minus %@ Kaufpreis";
+"bargain.delta.below" = "%@ unter dem Vergleichspreis";
 "bargain.delta.inside" = "Innerhalb unserer Schätzung";
-"bargain.delta.above" = "%@ über unserer Schätzung";
+"bargain.delta.above" = "%@ über dem Vergleichspreis";
 "bargain.ask.prefix" = "Kannst du „%@“ aus der Nähe fotografieren?";
 "result.noProof" = "Preis nach fester Tabelle (Erfahrungswerte, noch nicht an echten Verkäufen geprüft). Die KI erkennt Art, Marke und Zustand.";
 "reason.flaw.one" = "Mangel: %@";
@@ -346,12 +346,12 @@
 "online.title" = "Ist das Inserat online?";
 "online.yes" = "Ja, ist online";
 "online.no" = "Noch nicht";
-"recent.title" = "Letzte Verkäufe";
-"recent.line" = "geschätzt %@ · erzielt %@";
+"recent.title" = "Deine Verkäufe als Richtwert";
+"recent.line" = "geschätzt %@ → erzielt %@";
 "result.labelHint.brand" = "Marke fehlt";
 "result.labelHint.size" = "Größe fehlt";
-"result.source.table" = "Aus einer festen Preistabelle nach Warengruppe, Preisklasse und Zustand. Erfahrungswerte, noch nicht an echten Verkäufen geprüft.";
-"result.source.model" = "Schätzung der KI. Für diese Art von Gegenstand gibt es noch keine feste Preistabelle; nicht an echten Verkäufen geprüft.";
+"result.source.table" = "Aus einer festen Tabelle nach Warengruppe, Preisklasse und Zustand (Mediane verkaufter eBay-Artikel vom 29.11.2026). Die Abschläge für Kleinanzeigen und eBay sind geschätzt und nicht nachgeprüft.";
+"result.source.model" = "Schätzung der KI mit Richtwerten aus verkauften eBay-Artikeln vom 29.11.2026. Für diese Art von Gegenstand gibt es noch keine feste Preistabelle.";
 "proceeds.calc" = "%1$@ − %2$@ Gebühr − Porto: %3$@ = %4$@ (Gebühren bei %5$@, Stand %6$@)";
 "proceeds.shipping.buyer" = "zahlt der Käufer";
 "proceeds.shipping.own" = "%@ trägst du";
@@ -366,3 +366,27 @@
 "q.welcome.ex3" = "Inserat für Vinted vorbereitet";
 "q.welcome.ex3.d" = "Titel, Text und Foto, nur mit belegten Angaben";
 "price.approx" = "ca. %@";
+"result.orientation" = "Grobe Orientierung";
+"result.orientation.range" = "etwa %@";
+"result.orientation.honest" = "Einzelne Teile verkaufen sich oft deutlich darüber oder darunter. Im Test an neuen Teilen lag nur etwa jedes zweite bis jedes zehnte Teil in dieser Spanne. Sieh dir verkaufte Artikel an und leg deinen Preis selbst fest.";
+"result.soldProof.query" = "Suche bei eBay, nur verkaufte: „%@“";
+"result.own" = "Deine eigenen Verkäufe ähnlicher Teile: %@";
+"result.ownPrice.title" = "Dein Preis";
+"result.ownPrice.placeholder" = "z. B. 25";
+"result.ownPrice.take" = "Übernehmen";
+"result.ownPrice.hint" = "Nur dieser Preis kommt ins Inserat. Danach siehst du, was dir nach Gebühren bleibt.";
+"result.ownPrice.change" = "Ändern";
+"check.priceHint" = "Leg deinen Preis fest, dann steht hier, was dir nach Gebühren bleibt.";
+"bargain.compare" = "Vergleichspreis";
+"bargain.compare.placeholder" = "Preis verkaufter Artikel";
+"bargain.compare.hint" = "Sieh dir verkaufte Artikel an und trag einen typischen Preis ein. Ohne Vergleichspreis gibt es kein Urteil, ob das Angebot teuer oder günstig ist.";
+"bargain.noVerdict" = "Kein Urteil ohne Vergleichspreis. Trag oben den Preis verkaufter Artikel ein.";
+"bargain.offer.calc" = "Rechnung: etwa 15 %% unter %@, glatt gerundet.";
+"bargain.delta.same" = "Genau beim Vergleichspreis";
+"bargain.history.compared" = "Vergleich %@";
+"bargain.history.noCompare" = "ohne Vergleich";
+"result.ownPrice.origin.own" = "Von dir festgelegt";
+"result.ownPrice.origin.orientation" = "Aus grober Orientierung übernommen";
+"result.ownPrice.origin.lastSale" = "Wie dein letzter ähnlicher Verkauf";
+"result.ownPrice.useOrientation" = "Orientierung nehmen: %@";
+"result.ownPrice.useLastSale" = "Wie letzter Verkauf: %@";

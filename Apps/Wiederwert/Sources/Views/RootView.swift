@@ -135,17 +135,19 @@ enum ScreenshotSupport {
         }
         try? context.save()
         if Selling.loadBargains().isEmpty {
-            let checks: [(String, Double, PriceEstimate)] = [
-                ("Wollmantel, Kamel", 35, PriceEstimate(low: 40, typical: 55, high: 70)),
-                ("Ledergürtel, braun", 15, PriceEstimate(low: 8, typical: 12, high: 16)),
-                ("Sneaker, weiß", 60, PriceEstimate(low: 25, typical: 35, high: 45))
+            // Beispiel-Verlauf: zwei Prüfungen mit nachgesehenem Vergleichspreis, eine ohne (dann kein Urteil).
+            let checks: [(String, Double, PriceEstimate, Double?)] = [
+                ("Wollmantel, Kamel", 35, PriceEstimate(low: 40, typical: 55, high: 70), 52),
+                ("Ledergürtel, braun", 15, PriceEstimate(low: 8, typical: 12, high: 16), nil),
+                ("Sneaker, weiß", 60, PriceEstimate(low: 25, typical: 35, high: 45), 38)
             ]
             for (offset, check) in checks.enumerated().reversed() {
                 Selling.saveBargain(BargainCheck(
                     title: check.0, asking: check.1, estimate: check.2,
-                    verdict: Selling.bargainVerdict(asking: check.1, estimate: check.2),
-                    offer: Selling.counterOffer(asking: check.1, estimate: check.2),
-                    date: Calendar.current.date(byAdding: .day, value: -offset, to: .now) ?? .now
+                    verdict: Selling.bargainVerdict(asking: check.1, comparison: check.3),
+                    offer: Selling.counterOffer(asking: check.1, comparison: check.3),
+                    date: Calendar.current.date(byAdding: .day, value: -offset, to: .now) ?? .now,
+                    comparison: check.3
                 ))
             }
         }

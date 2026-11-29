@@ -283,7 +283,7 @@
 
 /* Share card */
 "sharecard.button" = "Share as card";
-"sharecard.price" = "Estimated: %@";
+"sharecard.price" = "Rough guide: about %@";
 
 /* Week review */
 "week.title" = "Your last 7 days";
@@ -312,10 +312,10 @@
 "bargain.next" = "Check next offer";
 "bargain.none.body" = "No item that can be valued is visible. Photograph the whole item or listing.";
 "bargain.disclaimer" = "AI estimate from the photo, not an appraisal. Authenticity cannot be checked from a photo. Saved only on this iPhone.";
-"bargain.verdict.great" = "Below our estimate";
-"bargain.verdict.fair" = "In the lower part of our estimate";
-"bargain.verdict.pricey" = "In the upper part of our estimate";
-"bargain.verdict.tooHigh" = "Above our estimate";
+"bargain.verdict.great" = "Well below comparison";
+"bargain.verdict.fair" = "Up to the comparison price";
+"bargain.verdict.pricey" = "A bit above comparison";
+"bargain.verdict.tooHigh" = "Well above comparison";
 "bargain.verdict.great.body" = "The price is below the AI estimate for a quick sale.";
 "bargain.verdict.fair.body" = "The price is in the lower part of the estimated range. A small counter-offer is usually still possible.";
 "bargain.verdict.pricey.body" = "The price is in the upper part of the estimated range. Haggling pays off.";
@@ -327,17 +327,17 @@
 "bargain.how" = "How it works";
 "bargain.how.1" = "Photograph the item or pick a screenshot of the listing.";
 "bargain.how.2" = "Type in the asking price (if it is in the screenshot, it is filled in).";
-"bargain.how.3" = "See the gap to our estimate, a suggested counter-offer and your resale margin.";
+"bargain.how.3" = "Look at sold items and enter a comparison price. Then you see the gap, a counter-offer and your margin.";
 "bargain.offer.short" = "Suggestion";
-"result.soldProof" = "Check sold prices on eBay";
+"result.soldProof" = "See sold items";
 "correct.kind.ph" = "e.g. knit sweater";
 "result.labelHint.title" = "Brand or size missing";
 "result.labelHint.body" = "On the label? Type it in and the price gets more accurate. Does not use up a check.";
 "months.title" = "Earnings per month";
-"bargain.margin.explain" = "%@ estimated resale minus %@ purchase price";
-"bargain.delta.below" = "%@ below our estimate";
+"bargain.margin.explain" = "%@ comparison price minus %@ purchase price";
+"bargain.delta.below" = "%@ below the comparison price";
 "bargain.delta.inside" = "Within our estimate";
-"bargain.delta.above" = "%@ above our estimate";
+"bargain.delta.above" = "%@ above the comparison price";
 "bargain.ask.prefix" = "Could you send a close-up of “%@”?";
 "result.noProof" = "Price from a fixed table (experience values, not yet checked against real sales). The AI recognises type, brand and condition.";
 "reason.flaw.one" = "flaw: %@";
@@ -346,12 +346,12 @@
 "online.title" = "Is the listing online?";
 "online.yes" = "Yes, it is online";
 "online.no" = "Not yet";
-"recent.title" = "Recent sales";
-"recent.line" = "estimated %@ · received %@";
+"recent.title" = "Your sales as a guide";
+"recent.line" = "estimated %@ → received %@";
 "result.labelHint.brand" = "Brand missing";
 "result.labelHint.size" = "Size missing";
-"result.source.table" = "From a fixed price table by item group, price class and condition. Experience values, not yet checked against real sales.";
-"result.source.model" = "AI estimate. There is no fixed price table for this kind of item yet; not checked against real sales.";
+"result.source.table" = "From a fixed table by item group, price class and condition (medians of sold eBay items from 29 Nov 2026). The lower values for Kleinanzeigen and eBay are estimates and not checked.";
+"result.source.model" = "AI estimate using reference values from sold eBay items from 29 Nov 2026. There is no fixed price table for this kind of item yet.";
 "proceeds.calc" = "%1$@ − %2$@ fee − postage: %3$@ = %4$@ (fees on %5$@, as of %6$@)";
 "proceeds.shipping.buyer" = "paid by the buyer";
 "proceeds.shipping.own" = "%@ paid by you";
@@ -366,3 +366,27 @@
 "q.welcome.ex3" = "Listing ready for Vinted";
 "q.welcome.ex3.d" = "Title, text and photo, only with backed-up details";
 "price.approx" = "approx. %@";
+"result.orientation" = "Rough guide";
+"result.orientation.range" = "about %@";
+"result.orientation.honest" = "Single items often sell well above or below this. In our test on new items, only about one in two to one in ten fell inside this range. Look at sold items and set your own price.";
+"result.soldProof.query" = "eBay search, sold only: “%@”";
+"result.own" = "Your own sales of similar items: %@";
+"result.ownPrice.title" = "Your price";
+"result.ownPrice.placeholder" = "e.g. 25";
+"result.ownPrice.take" = "Use";
+"result.ownPrice.hint" = "Only this price goes into the listing. Then you see what you keep after fees.";
+"result.ownPrice.change" = "Change";
+"check.priceHint" = "Set your price to see what you keep after fees.";
+"bargain.compare" = "Comparison price";
+"bargain.compare.placeholder" = "Price of sold items";
+"bargain.compare.hint" = "Look at sold items and enter a typical price. Without a comparison price there is no verdict on whether the offer is expensive or cheap.";
+"bargain.noVerdict" = "No verdict without a comparison price. Enter the price of sold items above.";
+"bargain.offer.calc" = "Calculation: about 15 %% below %@, rounded.";
+"bargain.delta.same" = "Right at the comparison price";
+"bargain.history.compared" = "compared %@";
+"bargain.history.noCompare" = "no comparison";
+"result.ownPrice.origin.own" = "Set by you";
+"result.ownPrice.origin.orientation" = "Taken from the rough guide";
+"result.ownPrice.origin.lastSale" = "Same as your last similar sale";
+"result.ownPrice.useOrientation" = "Use guide: %@";
+"result.ownPrice.useLastSale" = "Like last sale: %@";
