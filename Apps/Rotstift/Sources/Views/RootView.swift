@@ -158,6 +158,9 @@ enum ScreenshotSupport {
             if sample.2 > 0 { for index in analysis.tasksToCheck { analysis.tasks[index].decide(correct: true) } }
             analysis.subject = sample.0.rawValue
             analysis.topic = sample.1
+            // Schwerpunkte passend zum Fach (sonst stünde die Siebener-Reihe unter Deutsch).
+            if sample.0 == .german { analysis.practiceFocus = ["Wörter mit ie"] }
+            if sample.0 == .science { analysis.practiceFocus = [] }
             let correction = Correction(analysis: analysis, photo: samplePhoto(for: sample.0), learner: .hare)
             correction.createdAt = Calendar.current.date(byAdding: .day, value: -sample.2, to: .now) ?? .now
             correction.pointsMax = 20
