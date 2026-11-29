@@ -146,3 +146,24 @@ Neueste Runde oben. Ablauf: `docs/SCHLEIFE.md`.
 - **GainPlate:** Nachschritt rechnet kcal fest aus den Nährwerten (rszyxa f457309). Handfest, Menüwahl, Pfotencheck
   grün auf op1qxc, Einmischen beim Bau-Strang angefragt.
 - **OpenAI bisher im Monat:** rund 11,70 € laut Protokollen (Deckel 50 €).
+
+## Runde 9 (29.11.2026, 03:15 UTC): zweites Astra-Urteil über Wiederwert, Messlatte Nr. 36
+
+- **Messlatte Nr. 36** (Testphase ohne bezahlten Modell- oder Chat-Vergleich) geschrieben, vom Prüfer bestätigt, in den
+  Sammelzweig übernommen und an alle Stränge verteilt.
+- **Wiederwert vor dem Urteil:** Prüfrunde 3 mit 77,4 Punkten (vorher 72,0); Freigabelauf mit dem Testmodell 27 von 28,
+  0 Sperrfehler (gilt nur für das Testmodell); Runde 3 in TestFlight (Lauf 46215679931).
+- **Astra, Lauf 10 (0,57 $, `docs/qualitaet/gegenlesen/app-wiederwert-2.md`):** Funktionen fast, Bedienung fast,
+  Aussehen fast (vorher nein, fast, fast). Noten: Ergebnis gegenüber KI-Chat 4 (vorher 5), Tempo und Drumherum 2 (3),
+  beste Vorlage 3 (3), Spitzenklasse im engen Gebiet 4 (4), Aussehen 3 (3), Hauptvorteil führt 2 (3). TestFlight
+  weiterführen, noch nicht freigeben. Stärkster Bildschirm: der Stapel.
+- **Übernommen (an den Wiederwert-Strang):** 1 Herkunft des Preises je Ergebnis richtig ausweisen (Tabelle,
+  Modellschätzung, Wert unklar; kein „Zu teuer“ bei unklarem Wert), 4 dieselbe Prüfung vor jedem Export, 5 Beispiel mit
+  echtem Set und Reihenfolge des Ergebnisses (Spanne statt Einzelzahl als Hauptwert), 6 kürzerer Weg zur ersten
+  Aufnahme und lesbare Zustimmung, 7 „Dir bleibt“ nachrechenbar, 8 Bezahlseite auf kleinem Display, 9 „geschätzt →
+  erzielt“ im Verlauf, 10 Angebotsprüfung vorsichtiger formulieren. Dazu Belegbilder neu aufnehmen (Zustimmung war
+  weiß, „Erfassen“ und zweiter Tarif nicht sichtbar).
+- **Braucht Messung, kein Bau:** 2 Tabelle an nachgeschlagenen Verkäufen eichen (Test-Strang, von Hand), 3 Übergabe
+  bis zum ausgefüllten Entwurf am echten iPhone (Inhaber über TestFlight).
+- **Eigene Einschätzung:** Astra und Prüfer sind sich im Kern einig. Die nächste Runde zählt keine Funktionen mehr,
+  sondern legt zwei Belege vor: Vergleichsverkäufe und einen ausgefüllten Entwurf am iPhone.
