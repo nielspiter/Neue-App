@@ -19,7 +19,7 @@ struct BargainView: View {
                         Text(T("bargain.hero.body")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                         Button(action: onCheck) {
-                            Label(T("bargain.scan"), systemImage: "camera.viewfinder")
+                            Label(T("bargain.scan"), systemImage: "photo.on.rectangle.angled")
                         }
                         .buttonStyle(.primary)
                     }
@@ -137,7 +137,8 @@ struct BargainResultView: View {
                             VStack(alignment: .leading, spacing: 6) {
                                 Text(T("bargain.ask.seller")).font(theme.font(.subheadline, weight: .semibold))
                                 ForEach(analysis.condition.flaws, id: \.self) { flaw in
-                                    Label(flaw, systemImage: "questionmark.bubble").font(theme.font(.footnote))
+                                    Label(T("bargain.ask.prefix", flaw), systemImage: "questionmark.bubble").font(theme.font(.footnote))
+                                        .fixedSize(horizontal: false, vertical: true)
                                 }
                             }
                         }
@@ -218,11 +219,14 @@ struct BargainCard: View {
                 Label(verdict.title, systemImage: verdict.systemImage)
                     .font(theme.heading(.title3))
                     .foregroundStyle(Self.tint(verdict, accent: theme.accent))
+                Text(Selling.bargainDelta(asking: asking, estimate: estimate)).font(theme.font(.subheadline, weight: .semibold))
                 Text(T("bargain.verdict.\(verdict.rawValue).body")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 Divider()
                 row(T("bargain.offer"), Money.format(offer, currency: estimate.currency))
                 row(T("bargain.margin"), (margin >= 0 ? "+" : "−") + Money.format(abs(margin), currency: estimate.currency))
+                Text(T("bargain.margin.explain", Money.format(estimate.typical, currency: estimate.currency), Money.format(asking, currency: estimate.currency)))
+                    .font(theme.font(.caption)).foregroundStyle(.secondary)
             }
         }
         .accessibilityElement(children: .combine)

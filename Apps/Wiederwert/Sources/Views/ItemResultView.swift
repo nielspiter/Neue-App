@@ -32,6 +32,10 @@ struct ItemResultView: View {
     @State private var confirmed: Set<String> = []
     @State private var platform: ListingPlatform = .vinted
     @State private var handedOver = false
+    /// Nach der Übergabe die App verlassen (z. B. zu Vinted): bei der Rückkehr fragen, ob das Inserat online ist.
+    @State private var leftAfterHandover = false
+    @State private var askOnline = false
+    @Environment(\.scenePhase) private var scenePhase
     @State private var edits: [String: String] = [:]
     @State private var shareItems: [Any]?
 
@@ -201,6 +205,17 @@ struct ItemResultView: View {
             platform = Selling.preselectedPlatform(lastUsed: lastPlatform, recommended: analysis.bestMarket)
         }
         .onChange(of: platform) { _, new in lastPlatform = new.rawValue }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .background, handedOver { leftAfterHandover = true }
+            if phase == .active, leftAfterHandover, let savedItem, savedItem.stage < .listed {
+                leftAfterHandover = false
+                askOnline = true
+            }
+        }
+        .confirmationDialog(T("online.title"), isPresented: $askOnline, titleVisibility: .visible) {
+            Button(T("online.yes")) { if let savedItem { markOnline(savedItem, context: context) } }
+            Button(T("online.no"), role: .cancel) {}
+        }
         .sheet(isPresented: Binding(get: { shareItems != nil }, set: { if !$0 { shareItems = nil } })) {
             if let shareItems {
                 ShareSheet(items: shareItems) { _ in }
@@ -303,6 +318,7 @@ struct ItemResultView: View {
                 SourceNote(.estimated)
                 // Beleg direkt an der Zahl (Vorlage Bidstitch): verkaufte, nicht angebotene Artikel bei eBay.
                 if let url = Marketplaces.ebay.searchURL(for: analysis.searchQuery.isEmpty ? analysis.item.title : analysis.searchQuery) {
+                    Text(T("result.noProof")).font(theme.font(.caption)).foregroundStyle(.secondary)
                     Link(destination: url) {
                         Label(T("result.soldProof"), systemImage: "checkmark.seal")
                             .font(theme.font(.footnote, weight: .semibold))

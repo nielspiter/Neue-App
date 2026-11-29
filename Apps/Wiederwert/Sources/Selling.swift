@@ -163,7 +163,11 @@ extension Selling {
         parts.append(analysis.item.brand.isEmpty ? T("reason.nobrand") : T("reason.brand", analysis.item.brand))
         parts.append(T("reason.condition", analysis.condition.title))
         let flaws = analysis.condition.flaws.count
-        parts.append(flaws == 0 ? T("reason.noflaws") : T("reason.flaws", flaws))
+        if flaws == 1, let flaw = analysis.condition.flaws.first {
+            parts.append(T("reason.flaw.one", flaw))
+        } else {
+            parts.append(flaws == 0 ? T("reason.noflaws") : T("reason.flaws", flaws))
+        }
         return parts.joined(separator: ", ")
     }
 }
@@ -213,6 +217,8 @@ struct CheckedFact: Identifiable, Hashable {
     var id: String
     var label: String
     var value: String
+    /// Woran die KI die Angabe erkannt hat („Etikett innen“) oder „nicht erkennbar“; `nil` = keine Angabe der KI.
+    var hint: String? = nil
 }
 
 extension Selling {
@@ -238,15 +244,24 @@ extension Selling {
         let kind = clean(item.category).isEmpty ? clean(item.title) : clean(item.category)
         var facts: [CheckedFact] = [
             // Art des Teils zuerst (Gegenprüfung 28.11.: falsch benannte Teile müssen beim Bestätigen auffallen).
-            CheckedFact(id: "kind", label: T("check.kind"), value: kind),
-            CheckedFact(id: "brand", label: T("check.brand"), value: clean(item.brand).isEmpty ? T("check.noBrand") : clean(item.brand))
+            CheckedFact(id: "kind", label: T("check.kind"), value: kind, hint: hint(analysis.evidence?.kind)),
+            CheckedFact(id: "brand", label: T("check.brand"), value: clean(item.brand).isEmpty ? T("check.noBrand") : clean(item.brand),
+                        hint: clean(item.brand).isEmpty ? nil : hint(analysis.evidence?.brand))
         ]
-        if !clean(item.size).isEmpty { facts.append(CheckedFact(id: "size", label: T("check.size"), value: clean(item.size))) }
-        facts.append(CheckedFact(id: "material", label: T("check.material"), value: clean(item.material).isEmpty ? T("check.noMaterial") : clean(item.material)))
+        if !clean(item.size).isEmpty { facts.append(CheckedFact(id: "size", label: T("check.size"), value: clean(item.size), hint: hint(analysis.evidence?.size))) }
+        facts.append(CheckedFact(id: "material", label: T("check.material"), value: clean(item.material).isEmpty ? T("check.noMaterial") : clean(item.material),
+                                 hint: clean(item.material).isEmpty ? nil : hint(analysis.evidence?.material)))
         let flaws = analysis.condition.flaws.map(clean).filter { !$0.isEmpty }
         let condition = ([analysis.condition.title] + flaws).joined(separator: ", ")
         facts.append(CheckedFact(id: "condition", label: T("check.condition"), value: condition))
         return facts
+    }
+
+    /// Sichtbarer Hinweis zu einer Angabe; leer heißt „nicht erkennbar“. `nil`, wenn die KI (ältere Antwort) nichts geliefert hat.
+    static func hint(_ raw: String?) -> String? {
+        guard let raw else { return nil }
+        let value = clean(raw)
+        return value.isEmpty ? T("evidence.none") : T("evidence.from", value)
     }
 
     /// Titel und Text für eine Plattform. Die Angaben-Liste stammt nur aus bestätigten, nicht leeren Feldern.
@@ -519,5 +534,16 @@ extension Selling {
 
     static func monthly(_ items: [ClosetItem], months: Int = 6, now: Date = .now) -> [MonthEarning] {
         monthly(sales: items.compactMap { item in item.soldAt.map { ($0, item.soldPrice) } }, months: months, now: now)
+    }
+}
+
+
+extension Selling {
+    /// Abstand des verlangten Preises zur geschätzten Spanne, in Worten („5 € über der geschätzten Spanne“).
+    static func bargainDelta(asking: Double, estimate: PriceEstimate) -> String {
+        let value = estimate.normalized
+        if asking < value.low { return T("bargain.delta.below", Money.format(value.low - asking, currency: value.currency)) }
+        if asking > value.high { return T("bargain.delta.above", Money.format(asking - value.high, currency: value.currency)) }
+        return T("bargain.delta.inside")
     }
 }

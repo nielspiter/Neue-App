@@ -239,4 +239,25 @@ final class WiederwertTests: XCTestCase {
         XCTAssertEqual(months[4].earned, 20)
         XCTAssertEqual(months.first?.earned, 0)
     }
+
+    func testBargainDeltaNamesDistanceToRange() {
+        let estimate = PriceEstimate(low: 22, typical: 30, high: 40, currency: "EUR")
+        XCTAssertTrue(Selling.bargainDelta(asking: 45, estimate: estimate).contains("5"))
+        XCTAssertEqual(Selling.bargainDelta(asking: 30, estimate: estimate), T("bargain.delta.inside"))
+    }
+
+    func testEvidenceHintShownOrNotVisible() throws {
+        var analysis = try demo()
+        XCTAssertNil(Selling.factsToConfirm(analysis).first?.hint, "Ältere Antworten ohne Hinweise zeigen nichts")
+        analysis.evidence = FactEvidence(kind: "Form und Zopfmuster", brand: "", size: "", material: "")
+        let facts = Selling.factsToConfirm(analysis)
+        XCTAssertEqual(facts.first?.hint, T("evidence.from", "Form und Zopfmuster"))
+    }
+
+    func testSingleFlawIsNamedInReason() throws {
+        var analysis = try demo()
+        analysis.priceReason = nil
+        analysis.condition.flaws = ["Fleck am Ärmel"]
+        XCTAssertTrue(Selling.priceReason(of: analysis).contains("Fleck am Ärmel"))
+    }
 }

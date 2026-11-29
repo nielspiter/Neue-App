@@ -29,6 +29,7 @@ export const recipe: AnalysisRecipe = {
     notable: str,
     asking_price_seen: num,
     price_reason: str,
+    evidence: obj({ kind: str, brand: str, size: str, material: str }),
     condition: obj({
       grade: oneOf("new_with_tags", "very_good", "good", "fair", "poor"),
       flaws: arr(str),
@@ -61,6 +62,8 @@ What to return:
 - item.title: short and searchable, using the usual shop name of the item type (e.g. "Seidentuch", "Gürtel", "Clutch", "Fliege", "Manschettenknöpfe", "Bauchtasche", "Pilotenbrille"), brand first if known (e.g. "Levi's 501 Jeans"). item.brand: empty string if neither the item nor brand_clues identify it; never guess a luxury brand from style alone without clues (see brand_clues).
 - brand_confidence: "high" only if a logo or label is clearly readable.
 - condition.grade from what is visible; look closely for wear: pilling, fading, stretched cuffs, worn soles and heels, scuffed corners and handles, cracked leather, loose threads. List every visible flaw in flaws. If you cannot judge well, choose "good" and say so in condition.summary.
+- evidence: for kind, brand, size and material, a few words on WHERE in the photo you saw it (e.g. "Etikett im Kragen", "Logo auf dem Knopf", "Form und Sohle"); empty string if it is not visible. A logo on a dust bag is a hint, not proof the item itself is genuine; a fabric close-up does not show the garment type, so say so.
+- Only state brand, size, material and item type when you have a visible hint for it; otherwise leave the field empty rather than guessing. Never invent "leather", a brand name from generic print (e.g. "SPORT") or a garment type you cannot see.
 - price_reason: one short sentence in the answer language that explains THIS item's price concretely: name the item type, brand or model if known, the condition and what drives the value (e.g. "Levi's 501 sind gefragt; leichte Aufhellung an den Knien drückt den Preis etwas."). Never a generic sentence that would fit any item.
 - Every item gets its own price from its type, brand, model, material and condition (and new_price if known). Never use a default or fallback price; a plain T-shirt, jeans and sneakers must not end up at the same numbers unless that is really their market value.
 - Price the same way every time (the same photo must give the same price): 1. start from the typical sold price of this brand and category in good used condition; 2. adjust only by condition: new_with_tags +30 %, very_good +10 %, good ±0, fair -25 %, poor -50 %; 3. low about 25 % below typical, high about 25 % above; 4. round every price to whole units under 20 and to multiples of 5 above. If brand or model are unclear, widen low and high and set brand_confidence "low".
