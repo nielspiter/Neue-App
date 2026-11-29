@@ -372,7 +372,7 @@
 "result.soldProof.query" = "eBay search, sold only: “%@”";
 "result.own" = "Your own sales of similar items: %@";
 "result.ownPrice.title" = "Your price";
-"result.ownPrice.placeholder" = "Own price, e.g. 25";
+"result.ownPrice.placeholder" = "Own price";
 "result.ownPrice.take" = "Use";
 "result.ownPrice.hint" = "Only this price goes into the listing. Then you see what you keep after fees.";
 "result.ownPrice.change" = "Change";
@@ -396,7 +396,9 @@
 "verdict.line.worthIt" = "Rough call: probably list it on its own";
 "verdict.line.bundle" = "Rough call: probably sell it as a bundle";
 "verdict.line.donate" = "Rough call: probably hardly worth it, rather donate";
-"stack.next.check" = "Next: check and hand over %d items";
-"stack.next.list" = "Next: post %d ready listings";
+"stack.next.check" = "Next: check and hand over items (%d)";
+"stack.next.list" = "Next: post ready listings (%d)";
 "stack.next.sold" = "Next: record your sales";
 "stack.next.scan" = "Next: photograph a new item";
+"check.price.orientation" = "%@ is only a rough guide, not yet confirmed by you";
+"check.price.confirm" = "Confirm price";
