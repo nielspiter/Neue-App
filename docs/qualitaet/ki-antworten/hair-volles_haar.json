@@ -1,0 +1,67 @@
+{
+ "foto": {
+  "title": "File:Head of a man with thick curly hair in profile to the left MET DP823763.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Head_of_a_man_with_thick_curly_hair_in_profile_to_the_left_MET_DP823763.jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/7/72/Head_of_a_man_with_thick_curly_hair_in_profile_to_the_left_MET_DP823763.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "CC0"
+ },
+ "antwort": {
+  "usable": true,
+  "issue": "none",
+  "confidence": "low",
+  "scale": "none",
+  "stage_low": 0,
+  "stage_high": 0,
+  "density_index": 0,
+  "zones": [
+   {
+    "zone": "hairline",
+    "density": 0,
+    "comment": "Die Haarlinie ist in dieser Zeichnung nicht als echte Kopfhautaufnahme beurteilbar."
+   },
+   {
+    "zone": "top",
+    "density": 0,
+    "comment": "Der Oberkopf ist nicht als Foto mit sichtbarer Kopfhaut erkennbar."
+   },
+   {
+    "zone": "crown",
+    "density": 0,
+    "comment": "Der Wirbelbereich ist nicht realistisch sichtbar, da es sich um eine Zeichnung handelt."
+   }
+  ],
+  "pattern": "Kein verlässliches Haarmuster beurteilbar, da kein echtes Foto einer Kopfhaut vorliegt.",
+  "hair_type": "lockig, dicht, dunkel",
+  "scalp": "not_visible",
+  "scalp_note": "",
+  "care_plan": [
+   {
+    "title": "Foto neu aufnehmen",
+    "detail": "Bitte lade ein echtes, gut beleuchtetes Foto von vorne oder von oben hoch.",
+    "reason": "Weil diese Aufnahme eine Zeichnung ist und keine echte Haar- oder Kopfhautbeurteilung zulässt.",
+    "frequency": "weekly"
+   },
+   {
+    "title": "Gleiche Perspektive",
+    "detail": "Halte beim nächsten Bild denselben Winkel und dieselbe Entfernung ein.",
+    "reason": "Weil nur so Veränderungen an Haarlinie, Oberkopf oder Wirbel fair verglichen werden können.",
+    "frequency": "weekly"
+   },
+   {
+    "title": "Trockene Haare",
+    "detail": "Fotografiere die Haare trocken und ohne starke Stylings.",
+    "reason": "Weil nasse oder gestylte Haare die Sicht auf Dichte und Ansatz verfälschen würden.",
+    "frequency": "weekly"
+   }
+  ],
+  "change_vs_previous": "",
+  "comparable": "no",
+  "comparable_note": "Für einen Vergleich bitte ein echtes Foto mit ähnlichem Winkel und Licht hochladen.",
+  "see_doctor": false,
+  "doctor_reason": "",
+  "summary": "Diese Aufnahme ist keine echte Haarfoto-Analyse, sondern eine Zeichnung, daher ist keine verlässliche Beurteilung möglich. Für eine sinnvolle Einschätzung brauche ich ein reales, gut beleuchtetes Foto von Haarlinie, Oberkopf oder Wirbel.",
+  "note": "Bitte lade ein echtes Foto hoch, idealerweise trocken, frontal oder von oben, ohne Hut oder starke Schatten.",
+  "answer": "",
+  "hair_condition": ""
+ }
+}

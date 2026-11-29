@@ -1,0 +1,75 @@
+{
+ "foto": {
+  "title": "File:Receding Hairline.png",
+  "page": "https://commons.wikimedia.org/wiki/File:Receding_Hairline.png",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/3/3a/Receding_Hairline.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "CC BY-SA 4.0"
+ },
+ "lauf": 1,
+ "antwort": {
+  "usable": true,
+  "issue": "none",
+  "confidence": "high",
+  "scale": "norwood",
+  "stage_low": 2,
+  "stage_high": 3,
+  "density_index": 7,
+  "zones": [
+   {
+    "zone": "hairline",
+    "density": 6,
+    "comment": "Die Haarlinie wirkt an den Schläfen zurückweichend und die Stirn ist dort deutlich freier sichtbar."
+   },
+   {
+    "zone": "top",
+    "density": 7,
+    "comment": "Am Oberkopf ist noch gutes Haar vorhanden, mit etwas sichtbarer Kopfhaut im vorderen Bereich unter dem Licht."
+   },
+   {
+    "zone": "crown",
+    "density": 8,
+    "comment": "Der Wirbelbereich ist nicht klar von oben zu sehen, wirkt aber insgesamt noch dicht."
+   }
+  ],
+  "pattern": "Die Haare wirken vor allem an den Schläfen und im vorderen Oberkopfbereich etwas ausgedünnt, passend zu einem leichten männlichen Muster.",
+  "hair_type": "kurz, glatt, hellbraun",
+  "scalp": "not_visible",
+  "scalp_note": "",
+  "care_plan": [
+   {
+    "title": "Schonend trocknen",
+    "detail": "Nach dem Waschen die Haare sanft trocken tupfen statt stark zu rubbeln.",
+    "reason": "Weil die Haare am Vorderkopf kurz sind und Reibung dort schneller zu Haarbruch führen kann.",
+    "frequency": "per_wash"
+   },
+   {
+    "title": "Sanfte Scheitelwahl",
+    "detail": "Den Scheitel oder die Frisur nicht immer exakt an derselben Stelle tragen.",
+    "reason": "Weil am vorderen Oberkopf etwas Kopfhaut durchscheint und ein fester Scheitel das sichtbarer machen kann.",
+    "frequency": "daily"
+   },
+   {
+    "title": "Weniger Zug",
+    "detail": "Enge Frisuren, starkes Zurückkämmen und häufiges Ziehen an den Schläfen vermeiden.",
+    "reason": "Weil die Schläfen auf dem Foto etwas zurückweichend wirken.",
+    "frequency": "daily"
+   },
+   {
+    "title": "Lauwarm waschen",
+    "detail": "Mit lauwarmem Wasser waschen und die Kopfhaut nur sanft massieren.",
+    "reason": "Weil die Kopfhaut auf dem Foto nicht auffällig ist und schonende Pflege die Haare nicht zusätzlich belastet.",
+    "frequency": "per_wash"
+   }
+  ],
+  "change_vs_previous": "",
+  "comparable": "first",
+  "comparable_note": "",
+  "see_doctor": false,
+  "doctor_reason": "",
+  "summary": "Es zeigt sich eine leichte Ausdünnung an den Schläfen und vorne am Oberkopf, insgesamt aber noch gute Dichte. Am sinnvollsten ist jetzt eine konstante, schonende Pflege und bei Bedarf eine Verlaufskontrolle unter ähnlichen Bedingungen.",
+  "note": "",
+  "answer": "",
+  "hair_condition": "Die Haare wirken insgesamt glatt und gepflegt, ohne klar sichtbare Trockenheit oder starke Schäden."
+ },
+ "fehler": null
+}

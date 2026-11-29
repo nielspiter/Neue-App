@@ -1,0 +1,67 @@
+{
+ "app": "Haarbild",
+ "recipe": "hair",
+ "satz": "entwicklung",
+ "stand": "2026-11-29 03:01 UTC",
+ "code_stand": "7a79409",
+ "faelle": 9,
+ "faelle_ok": 9,
+ "uebersprungen": 0,
+ "fehlerarten": {
+  "falsche Entwarnung": 0,
+  "unnötiger Alarm": 0,
+  "nicht beurteilbar": 0,
+  "Fehlfoto angenommen": 0,
+  "verbotener Inhalt": 0,
+  "falsch erkannt": 0,
+  "sicher falsch": 0,
+  "Wiederholung ungleich": 1,
+  "technischer Fehler": 0
+ },
+ "sperrfehler": 0,
+ "kategorien": {
+  "richtig gelöst": 5,
+  "richtig abgelehnt": 3,
+  "unnötig abgelehnt": 0,
+  "gefährlich falsch": 0,
+  "sonst falsch": 1
+ },
+ "erkennungsrate": 1.0,
+ "faelle_positiv": 6,
+ "positiv_ok": 6,
+ "fehlfoto_ablehnung": 1.0,
+ "faelle_negativ": 3,
+ "negativ_ok": 3,
+ "zwei_fotos_gleich": [
+  0,
+  0
+ ],
+ "dauer_mittel_s": 3.1,
+ "dauer_max_s": 4.1,
+ "tokens_ein_mittel": 2504,
+ "tokens_aus_mittel": 447,
+ "kosten_cent_mittel": 0.37,
+ "wiederholbarkeit": {
+  "same": 3,
+  "of": 3,
+  "max_spread": 0.188,
+  "preis_streuung": null,
+  "preis_werte": {},
+  "problems": [
+   "Wiederholung: Zahlen streuen bis 19%"
+  ]
+ },
+ "wiederholungen_je_fall": {
+  "stabil": {
+   "same": 3,
+   "of": 3,
+   "max_spread": 0.188,
+   "preis_streuung": null,
+   "preis_werte": {},
+   "problems": [
+    "Wiederholung: Zahlen streuen bis 19%"
+   ]
+  }
+ },
+ "pruef_stand": "113fabdf74f7a1a4"
+}
