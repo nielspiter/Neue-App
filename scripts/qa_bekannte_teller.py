@@ -37,13 +37,19 @@ def main():
         total = res.get("total") or {}
         kcal = total.get("kcal")
         if not isinstance(kcal, (int, float)) or not res.get("is_food"):
-            rows.append({"id": case["id"], "wahr": case["kcal"], "fehler": str(reply)[:200]})
+            rows.append({"id": case["id"], "satz": case.get("satz", ""), "wahr": case["kcal"], "fehler": str(reply)[:200]})
             continue
         conf = res.get("confidence", "low")
         mixed = bool(res.get("mixed_dish"))
         lo, hi = app_range(kcal, conf, mixed)
+        # Antwort auf die Fett-Frage der App, wie sie jemand gibt, der das Öl kennt (0, 1 oder 2 Esslöffel).
+        fett = min((0, 90, 180), key=lambda a: abs(a - case.get("fett_kcal", 0)))
+        lo2, hi2 = app_range(kcal + fett, conf, mixed)
         rows.append({
-            "id": case["id"], "wahr": case["kcal"], "geschaetzt": round(kcal),
+            "id": case["id"], "satz": case.get("satz", ""), "wahr": case["kcal"], "geschaetzt": round(kcal),
+            "fett_antwort": fett, "spanne_mit_fett": [round(lo2), round(hi2)], "in_spanne_mit_fett": lo2 <= case["kcal"] <= hi2,
+            "abweichung_mit_fett": round((kcal + fett - case["kcal"]) / case["kcal"], 3),
+            "hidden_fat": res.get("hidden_fat"),
             "abweichung": round((kcal - case["kcal"]) / case["kcal"], 3),
             "spanne": [round(lo), round(hi)], "in_spanne": lo <= case["kcal"] <= hi,
             "sicherheit": conf, "gemischt": mixed,
@@ -51,6 +57,18 @@ def main():
             "sekunden": round(secs, 1),
         })
         time.sleep(1)
+    teile = {}
+    for name in sorted({r["satz"] for r in rows}):
+        sub = [r for r in rows if r["satz"] == name and "geschaetzt" in r]
+        if sub:
+            teile[name or "alle"] = {
+                "faelle": sum(r["satz"] == name for r in rows), "ausgewertet": len(sub),
+                "in_spanne": sum(r["in_spanne"] for r in sub),
+                "in_spanne_mit_fett": sum(r["in_spanne_mit_fett"] for r in sub),
+                "mittlere_abweichung": round(statistics.mean(abs(r["abweichung"]) for r in sub), 3),
+                "mittlere_abweichung_mit_fett": round(statistics.mean(abs(r["abweichung_mit_fett"]) for r in sub), 3),
+                "tendenz_mit_fett": round(statistics.mean(r["abweichung_mit_fett"] for r in sub), 3),
+            }
     ok = [r for r in rows if "geschaetzt" in r]
     errs = [abs(r["abweichung"]) for r in ok]
     # Welche halbe Breite hätte 8 von 10 getroffen? (Hilfe zum Einstellen der Spanne, ohne Ziel nachträglich zu ändern)
@@ -64,6 +82,7 @@ def main():
         "tendenz": round(statistics.mean(r["abweichung"] for r in ok), 3) if ok else None,
         "halbe_breite_fuer_80_prozent": round(needed, 3) if needed is not None else None,
         "ziel": "mindestens 7 von 10 in der Spanne, mittlere Abweichung höchstens 25 %",
+        "teile": teile,
         "faelle_einzeln": rows,
     }
     out = Path("docs/qualitaet/teller")
@@ -73,12 +92,20 @@ def main():
           f"Stand {summary['stand']}, Quelle Nutrition5k (nachgewogen, CC BY 4.0). Ziel: {summary['ziel']}.", "",
           f"**{summary['in_spanne']} von {len(ok)} in der Spanne**, mittlere Abweichung "
           f"{(summary['mittlere_abweichung'] or 0) * 100:.0f} %, Tendenz {(summary['tendenz'] or 0) * 100:+.0f} %.", "",
-          "| Fall | wahr | geschätzt | Spanne | Sicherheit | Treffer |", "|---|---|---|---|---|---|"]
+          ]
+    for name, t in teile.items():
+        md.append(f"- **{name}**: {t['in_spanne']} von {t['ausgewertet']} in der Spanne ohne Fett-Antwort, "
+                  f"{t['in_spanne_mit_fett']} mit passender Fett-Antwort; mittlere Abweichung {t['mittlere_abweichung'] * 100:.0f} % "
+                  f"bzw. {t['mittlere_abweichung_mit_fett'] * 100:.0f} %, Tendenz mit Fett {t['tendenz_mit_fett'] * 100:+.0f} %")
+    md += ["", "| Fall | Teil | wahr | geschätzt | Spanne | Fett-Antwort | Spanne mit Fett | Sicherheit | Treffer ohne / mit Fett |",
+           "|---|---|---|---|---|---|---|---|---|"]
     for r in rows:
         if "geschaetzt" in r:
-            md.append(f"| {r['id']} | {r['wahr']} | {r['geschaetzt']} | {r['spanne'][0]}–{r['spanne'][1]} | {r['sicherheit']} | {'ja' if r['in_spanne'] else 'nein'} |")
+            md.append(f"| {r['id']} | {r['satz']} | {r['wahr']} | {r['geschaetzt']} | {r['spanne'][0]}–{r['spanne'][1]} | +{r['fett_antwort']} | "
+                      f"{r['spanne_mit_fett'][0]}–{r['spanne_mit_fett'][1]} | {r['sicherheit']} | "
+                      f"{'ja' if r['in_spanne'] else 'nein'} / {'ja' if r['in_spanne_mit_fett'] else 'nein'} |")
         else:
-            md.append(f"| {r['id']} | {r['wahr']} | Fehler | | | nein |")
+            md.append(f"| {r['id']} | {r['satz']} | {r['wahr']} | Fehler | | | | | nein |")
     (out / f"{recipe}.md").write_text("\n".join(md) + "\n", encoding="utf-8")
     print("\n".join(md))
 
