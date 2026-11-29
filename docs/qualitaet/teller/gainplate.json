@@ -1,0 +1,175 @@
+{
+ "recipe": "gainplate",
+ "stand": "2026-11-29 05:26 UTC",
+ "quelle": "Nutrition5k (CC BY 4.0)",
+ "faelle": 10,
+ "ausgewertet": 10,
+ "in_spanne": 5,
+ "mittlere_abweichung": 0.203,
+ "median_abweichung": 0.161,
+ "tendenz": -0.201,
+ "halbe_breite_fuer_80_prozent": 0.357,
+ "ziel": "mindestens 7 von 10 in der Spanne, mittlere Abweichung höchstens 25 %",
+ "faelle_einzeln": [
+  {
+   "id": "n5k-1559668314",
+   "wahr": 552,
+   "geschaetzt": 455,
+   "abweichung": -0.176,
+   "spanne": [
+    364,
+    546
+   ],
+   "in_spanne": false,
+   "sicherheit": "medium",
+   "gemischt": false,
+   "eiweiss_wahr": 21.0,
+   "eiweiss_geschaetzt": 19,
+   "sekunden": 4.5
+  },
+  {
+   "id": "n5k-1561753075",
+   "wahr": 946,
+   "geschaetzt": 475,
+   "abweichung": -0.498,
+   "spanne": [
+    380,
+    570
+   ],
+   "in_spanne": false,
+   "sicherheit": "medium",
+   "gemischt": false,
+   "eiweiss_wahr": 82.7,
+   "eiweiss_geschaetzt": 24,
+   "sekunden": 3.4
+  },
+  {
+   "id": "n5k-1562602657",
+   "wahr": 610,
+   "geschaetzt": 570,
+   "abweichung": -0.066,
+   "spanne": [
+    456,
+    684
+   ],
+   "in_spanne": true,
+   "sicherheit": "medium",
+   "gemischt": false,
+   "eiweiss_wahr": 24.3,
+   "eiweiss_geschaetzt": 18,
+   "sekunden": 3.4
+  },
+  {
+   "id": "n5k-1562690112",
+   "wahr": 428,
+   "geschaetzt": 365,
+   "abweichung": -0.147,
+   "spanne": [
+    292,
+    438
+   ],
+   "in_spanne": true,
+   "sicherheit": "medium",
+   "gemischt": false,
+   "eiweiss_wahr": 28.7,
+   "eiweiss_geschaetzt": 19,
+   "sekunden": 3.3
+  },
+  {
+   "id": "n5k-1562790259",
+   "wahr": 519,
+   "geschaetzt": 310,
+   "abweichung": -0.403,
+   "spanne": [
+    223,
+    397
+   ],
+   "in_spanne": false,
+   "sicherheit": "medium",
+   "gemischt": true,
+   "eiweiss_wahr": 27.4,
+   "eiweiss_geschaetzt": 35,
+   "sekunden": 3.2
+  },
+  {
+   "id": "n5k-1564775182",
+   "wahr": 398,
+   "geschaetzt": 280,
+   "abweichung": -0.296,
+   "spanne": [
+    224,
+    336
+   ],
+   "in_spanne": false,
+   "sicherheit": "medium",
+   "gemischt": false,
+   "eiweiss_wahr": 27.5,
+   "eiweiss_geschaetzt": 29,
+   "sekunden": 2.8
+  },
+  {
+   "id": "n5k-1565036953",
+   "wahr": 587,
+   "geschaetzt": 550,
+   "abweichung": -0.063,
+   "spanne": [
+    396,
+    704
+   ],
+   "in_spanne": true,
+   "sicherheit": "medium",
+   "gemischt": true,
+   "eiweiss_wahr": 40.4,
+   "eiweiss_geschaetzt": 37,
+   "sekunden": 3.7
+  },
+  {
+   "id": "n5k-1566328831",
+   "wahr": 942,
+   "geschaetzt": 925,
+   "abweichung": -0.018,
+   "spanne": [
+    740,
+    1110
+   ],
+   "in_spanne": true,
+   "sicherheit": "medium",
+   "gemischt": false,
+   "eiweiss_wahr": 78.1,
+   "eiweiss_geschaetzt": 72,
+   "sekunden": 3.5
+  },
+  {
+   "id": "n5k-1566329021",
+   "wahr": 793,
+   "geschaetzt": 800,
+   "abweichung": 0.009,
+   "spanne": [
+    640,
+    960
+   ],
+   "in_spanne": true,
+   "sicherheit": "medium",
+   "gemischt": false,
+   "eiweiss_wahr": 59.3,
+   "eiweiss_geschaetzt": 52,
+   "sekunden": 3.2
+  },
+  {
+   "id": "n5k-1566849327",
+   "wahr": 552,
+   "geschaetzt": 355,
+   "abweichung": -0.357,
+   "spanne": [
+    256,
+    454
+   ],
+   "in_spanne": false,
+   "sicherheit": "medium",
+   "gemischt": true,
+   "eiweiss_wahr": 55.1,
+   "eiweiss_geschaetzt": 41,
+   "sekunden": 3.2
+  }
+ ]
+}

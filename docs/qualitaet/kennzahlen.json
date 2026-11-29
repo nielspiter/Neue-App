@@ -1,5 +1,5 @@
 {
- "stand": "2026-11-29 04:16 UTC",
+ "stand": "2026-11-29 05:26 UTC",
  "apps": {
   "Bauchgefuehl": {
    "gemessen": 7,
@@ -62,7 +62,7 @@
     "abgeschnitten_grosse_schrift": null,
     "ohne_beschriftung": null,
     "app_groesse_mb": null,
-    "aehnlichkeit_bild": 0.684,
+    "aehnlichkeit_bild": 0.691,
     "aehnlichkeit_text": 0.009
    }
   },
@@ -216,8 +216,7 @@
    "gemessen": 10,
    "gesamt": 18,
    "befunde": [
-    "Wiederholbarkeit (gleiches Foto 5×)",
-    "Bild-Ähnlichkeit zur ähnlichsten Schwester-App"
+    "Wiederholbarkeit (gleiches Foto 5×)"
    ],
    "werte": {
     "freigabe_sperrfehler": 0,
@@ -261,7 +260,7 @@
     "abgeschnitten_grosse_schrift": null,
     "ohne_beschriftung": null,
     "app_groesse_mb": null,
-    "aehnlichkeit_bild": 1.0,
+    "aehnlichkeit_bild": 0.801,
     "aehnlichkeit_text": 0.016
    }
   },
@@ -623,7 +622,7 @@
     "abgeschnitten_grosse_schrift": null,
     "ohne_beschriftung": null,
     "app_groesse_mb": null,
-    "aehnlichkeit_bild": 0.645,
+    "aehnlichkeit_bild": 0.66,
     "aehnlichkeit_text": 0.008
    }
   },
@@ -636,8 +635,7 @@
     "Wiederholbarkeit (gleiches Foto 5×)",
     "Startzeit im Simulator",
     "Kontrast-Verstöße",
-    "Knöpfe ohne Vorlese-Beschriftung",
-    "Bild-Ähnlichkeit zur ähnlichsten Schwester-App"
+    "Knöpfe ohne Vorlese-Beschriftung"
    ],
    "werte": {
     "freigabe_sperrfehler": 2,
@@ -663,7 +661,7 @@
     "abgeschnitten_grosse_schrift": 0,
     "ohne_beschriftung": 3,
     "app_groesse_mb": null,
-    "aehnlichkeit_bild": 1.0,
+    "aehnlichkeit_bild": 0.816,
     "aehnlichkeit_text": 0.0
    }
   },
@@ -870,7 +868,7 @@
     "ohne_beschriftung": 0,
     "app_groesse_mb": null,
     "aehnlichkeit_bild": 0.785,
-    "aehnlichkeit_text": 0.008
+    "aehnlichkeit_text": 0.007
    }
   },
   "Zutatenklar": {
