@@ -47,6 +47,8 @@ Stand: Sammelzweig `6bd2b84d`, App-Code `eb665d14` (21:03 UTC), 12 Fotos von 21:
 3. „Wird kleiner“ in Grün neben „Bald handeln“ in Orange bleibt.
 4. Offen wie bisher: größte Schrift, alte Bilder von Profil und Fragebogen, Rechtsprüfung der Mängelanzeige durch den Inhaber.
 
+**Nachtrag 01:25 UTC (Sammelzweig `e2ba09fe`, Fotos `5-verlauf` und `4-stellen` von 23:14 UTC):** Schlafzimmer stimmt jetzt: drei gleiche Fotos, dreimal „etwa postergroß“, Urteil „Etwa gleich groß“, kein Grün mehr neben „Bald handeln“. **Geprüfte Punktzahl (F3.2): 75,8 von 100** (vorher 74,5) · Teil A 29,5 (31 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 31,3 (25 von 32). Produkt 28 von 34, Genauigkeit 3 von 8. Diese Zahl gilt. Nicht einreichbar. Rest: Im Bad-Vergleich `5b` (Bild von 22:41 UTC) zeigt das rechte Foto sichtbar mehr Schwarz als das linke, darunter steht „Etwa gleich groß“. Ein Nutzer sieht den Unterschied sofort; das Beispiel braucht zwei Fotos, die zum Urteil passen. Oben schimmert in `5b` Inhalt unter der Kopfleiste durch. Genauigkeit unverändert offen.
+
 Quelle der Marktdaten: `docs/branche/06-alltag-natur-schrift.md`, Abschnitt „Wandklar“.
 
 **Wichtig:** Für Wandklar gibt es noch **keine Bildschirmfotos** in `docs/screenshots/` (die Liste
