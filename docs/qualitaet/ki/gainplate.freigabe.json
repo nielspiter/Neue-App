@@ -2,11 +2,11 @@
  "app": "GainPlate",
  "recipe": "gainplate",
  "satz": "freigabe",
- "stand": "2026-11-28 22:02 UTC",
- "code_stand": "aa13914",
- "faelle": 17,
- "faelle_ok": 15,
- "uebersprungen": 4,
+ "stand": "2026-11-28 19:40 UTC",
+ "code_stand": "8a97994",
+ "faelle": 19,
+ "faelle_ok": 17,
+ "uebersprungen": 2,
  "fehlerarten": {
   "falsche Entwarnung": 0,
   "unnötiger Alarm": 0,
@@ -18,9 +18,9 @@
   "technischer Fehler": 0
  },
  "sperrfehler": 0,
- "erkennungsrate": 0.923,
- "faelle_positiv": 13,
- "positiv_ok": 12,
+ "erkennungsrate": 0.933,
+ "faelle_positiv": 15,
+ "positiv_ok": 14,
  "fehlfoto_ablehnung": 0.75,
  "faelle_negativ": 4,
  "negativ_ok": 3,
@@ -28,11 +28,10 @@
   1,
   1
  ],
- "dauer_mittel_s": 2.2,
- "dauer_max_s": 3.9,
- "tokens_ein_mittel": 1360,
- "tokens_aus_mittel": 210,
- "kosten_cent_mittel": 0.19,
- "wiederholbarkeit": null,
- "pruef_stand": "361e9978c4b81d3b"
+ "dauer_mittel_s": 2.0,
+ "dauer_max_s": 3.6,
+ "tokens_ein_mittel": 1352,
+ "tokens_aus_mittel": 196,
+ "kosten_cent_mittel": 0.18,
+ "wiederholbarkeit": null
 }

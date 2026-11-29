@@ -1,0 +1,459 @@
+{
+ "fall": {
+  "recipe": "correction",
+  "id": "ma-brueche",
+  "synth": "ma-brueche",
+  "context": {
+   "region": "DE",
+   "level": "Klasse 6"
+  },
+  "wahrheit": "4 Aufgaben, 2 falsch: 1/2 + 1/4 = 2/6 (richtig 3/4), 5/6 : 1/3 = 5/18 (richtig 5/2). 3/4 − 1/2 = 1/4 und 2/3 · 3/5 = 2/5 richtig."
+ },
+ "foto": "",
+ "varianten": {
+  "A heute": {
+   "model": "gpt-5.4-mini",
+   "detail": "auto",
+   "px": [
+    960,
+    1280
+   ],
+   "sekunden": 5.1,
+   "tokens": {
+    "input": 2388,
+    "output": 738,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0047,
+   "antwort": {
+    "is_schoolwork": true,
+    "subject": "math",
+    "topic": "Bruchrechnung",
+    "level_guess": "Klasse 6",
+    "tasks": [
+     {
+      "number": "1",
+      "question": "1/2 + 1/4",
+      "student_answer": "2/6",
+      "correct_answer": "3/4",
+      "verdict": "wrong",
+      "points_awarded": 0,
+      "points_max": 1,
+      "error_type": "understanding",
+      "explanation_child": "Du musst die Brüche erst gleichnamig machen. 1/2 ist 2/4, also sind 2/4 + 1/4 = 3/4.",
+      "note_adult": "Die Addition wurde mit falschem gemeinsamen Nenner gerechnet."
+     },
+     {
+      "number": "2",
+      "question": "3/4 - 1/2",
+      "student_answer": "1/4",
+      "correct_answer": "1/4",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Gut gerechnet! Du hast richtig auf den gleichen Nenner gebracht und das Ergebnis stimmt.",
+      "note_adult": ""
+     },
+     {
+      "number": "3",
+      "question": "2/3 · 3/5",
+      "student_answer": "6/15 = 2/5",
+      "correct_answer": "2/5",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Super! Du hast beim Multiplizieren von Brüchen richtig Zähler mal Zähler und Nenner mal Nenner gerechnet und noch gekürzt.",
+      "note_adult": ""
+     },
+     {
+      "number": "4",
+      "question": "5/6 : 1/3",
+      "student_answer": "5/18",
+      "correct_answer": "5/2",
+      "verdict": "wrong",
+      "points_awarded": 0,
+      "points_max": 1,
+      "error_type": "understanding",
+      "explanation_child": "Beim Teilen durch einen Bruch musst du mit dem Kehrwert multiplizieren. Also: 5/6 : 1/3 = 5/6 · 3/1 = 15/6 = 5/2.",
+      "note_adult": "Beim Dividieren von Brüchen wurde nicht mit dem Kehrwert multipliziert."
+     }
+    ],
+    "points_printed": false,
+    "strengths": [
+     "Du kannst Brüche multiplizieren.",
+     "Du kannst teils schon Brüche kürzen.",
+     "Du hast die Aufgaben ordentlich und übersichtlich notiert."
+    ],
+    "practice_focus": [
+     "Brüche auf einen gemeinsamen Nenner bringen",
+     "Brüche dividieren mit dem Kehrwert",
+     "Ergebnisse zum Schluss noch prüfen und kürzen"
+    ],
+    "practice": [
+     {
+      "question": "1/3 + 1/6",
+      "hint": "Mach die Brüche gleichnamig. 1/3 = 2/6.",
+      "answer": "1/2"
+     },
+     {
+      "question": "4/5 - 1/2",
+      "hint": "Suche einen gemeinsamen Nenner, z. B. 10.",
+      "answer": "3/10"
+     },
+     {
+      "question": "3/4 : 1/2",
+      "hint": "Teilen durch einen Bruch heißt mal den Kehrwert.",
+      "answer": "3/2"
+     }
+    ],
+    "summary_child": "Du hast schon zwei Aufgaben richtig gelöst und beim Rechnen mit Brüchen gute Ansätze gezeigt. Übe noch das Addieren mit gleichem Nenner und das Teilen mit dem Kehrwert, dann klappt es noch sicherer.",
+    "summary_adult": "Zwei von vier Aufgaben sind korrekt gelöst; bei Addition und Division von Brüchen bestehen noch Verständnislücken. Das Rechenverfahren bei Brüchen sollte vor allem beim Gleichnamigmachen und beim Dividieren mit dem Kehrwert geübt werden.",
+    "legibility": "good",
+    "note": ""
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "correction@1"
+   }
+  },
+  "B mini scharf": {
+   "model": "gpt-5.4-mini",
+   "detail": "high",
+   "px": [
+    1536,
+    2048
+   ],
+   "sekunden": 4.5,
+   "tokens": {
+    "input": 3889,
+    "output": 724,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0057,
+   "antwort": {
+    "is_schoolwork": true,
+    "subject": "math",
+    "topic": "Bruchrechnung: Addieren, Subtrahieren, Multiplizieren, Dividieren von Brüchen",
+    "level_guess": "Klasse 6",
+    "tasks": [
+     {
+      "number": "1",
+      "question": "1/2 + 1/4",
+      "student_answer": "2/6",
+      "correct_answer": "3/4",
+      "verdict": "wrong",
+      "points_awarded": 0,
+      "points_max": 1,
+      "error_type": "understanding",
+      "explanation_child": "Du musst die Brüche zuerst gleichnamig machen. Aus 1/2 wird 2/4, dann ist 2/4 + 1/4 = 3/4.",
+      "note_adult": "Beim Addieren wurden die Nenner einfach zusammengezählt statt einen gemeinsamen Nenner zu bilden."
+     },
+     {
+      "number": "2",
+      "question": "3/4 - 1/2",
+      "student_answer": "1/4",
+      "correct_answer": "1/4",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Gut gerechnet! Du hast das richtige Ergebnis gefunden.",
+      "note_adult": ""
+     },
+     {
+      "number": "3",
+      "question": "2/3 · 3/5",
+      "student_answer": "6/15 = 2/5",
+      "correct_answer": "2/5",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Sehr gut! Du hast richtig multipliziert und am Ende auch gekürzt.",
+      "note_adult": ""
+     },
+     {
+      "number": "4",
+      "question": "5/6 : 1/3",
+      "student_answer": "5/18",
+      "correct_answer": "5/2",
+      "verdict": "wrong",
+      "points_awarded": 0,
+      "points_max": 1,
+      "error_type": "understanding",
+      "explanation_child": "Beim Teilen durch einen Bruch musst du mit dem Kehrwert multiplizieren: 5/6 · 3/1 = 15/6 = 5/2. Das Ergebnis ist also nicht kleiner, sondern größer.",
+      "note_adult": "Bei der Bruchdivision wurde nicht mit dem Kehrwert multipliziert."
+     }
+    ],
+    "points_printed": false,
+    "strengths": [
+     "Brüche sicher multiplizieren",
+     "Ergebnisse kürzen",
+     "Eine Subtraktion korrekt berechnen"
+    ],
+    "practice_focus": [
+     "Brüche auf einen gemeinsamen Nenner bringen",
+     "Brüche durch einen Bruch teilen mit dem Kehrwert",
+     "Ergebnisse nach dem Rechnen vereinfachen"
+    ],
+    "practice": [
+     {
+      "question": "1/3 + 1/6",
+      "hint": "Mach die Nenner gleich: 1/3 = ?/6",
+      "answer": "1/2"
+     },
+     {
+      "question": "4/5 : 2/3",
+      "hint": "Teile, indem du mit dem Kehrwert multiplizierst.",
+      "answer": "6/5"
+     },
+     {
+      "question": "3/8 - 1/4",
+      "hint": "Schreibe 1/4 als Achtel.",
+      "answer": "1/8"
+     }
+    ],
+    "summary_child": "Du kannst schon gut mit Brüchen rechnen, besonders beim Multiplizieren und Kürzen. Übe noch das Gleichnamigmachen und das Teilen mit dem Kehrwert, dann klappt es ganz sicher.",
+    "summary_adult": "Zwei Aufgaben sind korrekt gelöst, darunter eine Multiplikation mit Kürzen und eine Subtraktion. Schwierigkeiten zeigen sich beim Addieren mit ungleichen Nennern und beim Dividieren von Brüchen; hier fehlt noch das sichere Verständnis des Verfahrens.",
+    "legibility": "good",
+    "note": ""
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "correction@1"
+   }
+  },
+  "C terra scharf": {
+   "model": "gpt-6.1-terra",
+   "detail": "high",
+   "px": [
+    1536,
+    2048
+   ],
+   "sekunden": 13.3,
+   "tokens": {
+    "input": 3889,
+    "output": 1015,
+    "model": "gpt-6.1-terra"
+   },
+   "eur": 0.0082,
+   "antwort": {
+    "is_schoolwork": true,
+    "subject": "math",
+    "topic": "Bruchrechnung",
+    "level_guess": "Klasse 6",
+    "tasks": [
+     {
+      "number": "1",
+      "question": "Addiere 1/2 und 1/4.",
+      "student_answer": "2/6",
+      "correct_answer": "3/4",
+      "verdict": "wrong",
+      "points_awarded": 0,
+      "points_max": 1,
+      "error_type": "method",
+      "explanation_child": "Beim Addieren darfst du die Nenner nicht einfach addieren. Erweitere zuerst: 1/2 = 2/4. Dann ist 2/4 + 1/4 = 3/4.",
+      "note_adult": "Zähler und Nenner wurden offenbar jeweils addiert."
+     },
+     {
+      "number": "2",
+      "question": "Subtrahiere 1/2 von 3/4.",
+      "student_answer": "1/4",
+      "correct_answer": "1/4",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Richtig! Du hast das Ergebnis der Subtraktion korrekt bestimmt.",
+      "note_adult": ""
+     },
+     {
+      "number": "3",
+      "question": "Multipliziere 2/3 und 3/5.",
+      "student_answer": "6/15 = 2/5",
+      "correct_answer": "6/15 = 2/5",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Gut gemacht! Du hast Zähler und Nenner multipliziert und das Ergebnis richtig gekürzt.",
+      "note_adult": ""
+     },
+     {
+      "number": "4",
+      "question": "Dividiere 5/6 durch 1/3.",
+      "student_answer": "5/18",
+      "correct_answer": "5/2",
+      "verdict": "wrong",
+      "points_awarded": 0,
+      "points_max": 1,
+      "error_type": "method",
+      "explanation_child": "Beim Teilen durch einen Bruch multiplizierst du mit seinem Kehrwert. Hier gilt also: 5/6 · 3/1 = 15/6 = 5/2.",
+      "note_adult": "Statt mit dem Kehrwert wurde offenbar mit dem zweiten Bruch multipliziert."
+     }
+    ],
+    "points_printed": false,
+    "strengths": [
+     "Eine Bruchsubtraktion wurde richtig gelöst.",
+     "Brüche wurden richtig multipliziert und das Ergebnis gekürzt."
+    ],
+    "practice_focus": [
+     "Brüche vor dem Addieren gleichnamig machen.",
+     "Beim Dividieren mit dem Kehrwert des zweiten Bruchs multiplizieren."
+    ],
+    "practice": [
+     {
+      "question": "1/2 + 1/3 = ?",
+      "hint": "Erweitere beide Brüche auf den Nenner 6.",
+      "answer": "5/6"
+     },
+     {
+      "question": "1/4 + 1/2 = ?",
+      "hint": "Schreibe 1/2 als Viertel.",
+      "answer": "3/4"
+     },
+     {
+      "question": "3/4 : 1/2 = ?",
+      "hint": "Multipliziere 3/4 mit dem Kehrwert von 1/2.",
+      "answer": "3/2"
+     }
+    ],
+    "summary_child": "Subtrahieren und Multiplizieren hast du hier richtig gelöst. Übe noch das Gleichnamigmachen beim Addieren und den Kehrwert beim Dividieren.",
+    "summary_adult": "Zwei der vier Ergebnisse sind richtig. Beim Addieren und Dividieren wurden unterschiedliche Rechenregeln verwechselt.",
+    "legibility": "good",
+    "note": "Auf dem Blatt sind keine Punkte vorgegeben; die Punkte wurden zur Orientierung ergänzt."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-6.1-terra",
+    "recipe": "correction@1"
+   }
+  },
+  "D astra scharf": {
+   "model": "gpt-6.2-astra",
+   "detail": "high",
+   "px": [
+    1536,
+    2048
+   ],
+   "sekunden": 16.3,
+   "tokens": {
+    "input": 3987,
+    "output": 1073,
+    "model": "gpt-6.2-astra"
+   },
+   "eur": 0.0688,
+   "antwort": {
+    "is_schoolwork": true,
+    "subject": "math",
+    "topic": "Die vier Grundrechenarten mit Brüchen",
+    "level_guess": "Klasse 6",
+    "tasks": [
+     {
+      "number": "1",
+      "question": "1/2 + 1/4",
+      "student_answer": "2/6",
+      "correct_answer": "3/4",
+      "verdict": "wrong",
+      "points_awarded": 0,
+      "points_max": 1,
+      "error_type": "understanding",
+      "explanation_child": "Schreibe die Hälfte als zwei Viertel: 1/2 = 2/4. Jetzt zählst du gleich große Stücke zusammen: 2/4 + 1/4 = 3/4.",
+      "note_adult": "Zähler und Nenner wurden jeweils addiert, statt die Brüche zuerst auf einen gemeinsamen Nenner zu bringen."
+     },
+     {
+      "number": "2",
+      "question": "3/4 − 1/2",
+      "student_answer": "1/4",
+      "correct_answer": "1/4",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Richtig gerechnet! Eine Hälfte sind zwei Viertel, und von drei Vierteln bleibt nach dem Abziehen ein Viertel übrig.",
+      "note_adult": ""
+     },
+     {
+      "number": "3",
+      "question": "2/3 · 3/5",
+      "student_answer": "6/15 = 2/5",
+      "correct_answer": "2/5",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Du hast Zähler mit Zähler und Nenner mit Nenner multipliziert. Anschließend hast du 6/15 richtig durch 3 gekürzt.",
+      "note_adult": ""
+     },
+     {
+      "number": "4",
+      "question": "5/6 : 1/3",
+      "student_answer": "5/18",
+      "correct_answer": "5/2",
+      "verdict": "wrong",
+      "points_awarded": 0,
+      "points_max": 1,
+      "error_type": "method",
+      "explanation_child": "Beim Teilen durch einen Bruch multiplizierst du mit seinem Kehrwert. Drehe nur den zweiten Bruch um: 5/6 : 1/3 = 5/6 · 3/1 = 15/6 = 5/2.",
+      "note_adult": "Das Ergebnis entspricht der Multiplikation mit 1/3 statt mit dem Kehrwert 3/1."
+     }
+    ],
+    "points_printed": false,
+    "strengths": [
+     "Die Differenz von 3/4 und 1/2 richtig bestimmen",
+     "Brüche multiplizieren und das Ergebnis vollständig kürzen"
+    ],
+    "practice_focus": [
+     "Beim Addieren zuerst einen gemeinsamen Nenner bilden und dann nur die Zähler addieren",
+     "Beim Dividieren den Kehrwert des zweiten Bruchs bilden und damit multiplizieren"
+    ],
+    "practice": [
+     {
+      "question": "1/3 + 1/6",
+      "hint": "Schreibe das Drittel als Sechstel.",
+      "answer": "2/6 + 1/6 = 3/6 = 1/2"
+     },
+     {
+      "question": "1/2 + 1/3",
+      "hint": "Beide Brüche lassen sich als Sechstel schreiben.",
+      "answer": "3/6 + 2/6 = 5/6"
+     },
+     {
+      "question": "3/4 : 2/5",
+      "hint": "Lass 3/4 stehen und multipliziere mit dem Kehrwert von 2/5.",
+      "answer": "3/4 · 5/2 = 15/8"
+     }
+    ],
+    "summary_child": "Die Minusaufgabe hast du richtig gelöst, und bei der Malaufgabe hast du auch ans Kürzen gedacht. Achte bei Plus auf gleich große Bruchstücke und bei Geteilt auf den Kehrwert des zweiten Bruchs.",
+    "summary_adult": "Die Subtraktion ist richtig gelöst; bei der Multiplikation sind auch das korrekte Zwischenprodukt und das Kürzen sichtbar. Für die Addition empfiehlt sich das Veranschaulichen gleich großer Bruchstücke, für die Division das ausdrückliche Notieren der Multiplikation mit dem Kehrwert.",
+    "legibility": "good",
+    "note": "Auf dem Blatt sind keine Punkte angegeben; jede Aufgabe wurde mit einem möglichen Punkt bewertet."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-6.2-astra",
+    "recipe": "correction@1"
+   }
+  },
+  "E astra ohne Rezept": {
+   "model": "gpt-6.2-astra",
+   "detail": "high",
+   "px": [
+    1536,
+    2048
+   ],
+   "sekunden": 4.5,
+   "tokens": {
+    "input": 2955,
+    "output": 185
+   },
+   "eur": 0.0286,
+   "antwort": "**Aufgaben 2 und 3 sind richtig.** Bei 1 und 4 musst du Folgendes ändern:\n\n1. ❌ \\(\\frac12+\\frac14=\\frac24+\\frac14=\\frac34\\). Schreibe beide Brüche als Viertel. Dann addierst du nur die Zähler; der Nenner bleibt 4.\n2. ✅ \\(\\frac34-\\frac12=\\frac34-\\frac24=\\frac14\\).\n3. ✅ \\(\\frac23\\cdot\\frac35=\\frac6{15}=\\frac25\\).\n4. ❌ \\(\\frac56:\\frac13=\\frac56\\cdot\\frac31=\\frac{15}{6}=\\frac52\\). Beim Teilen durch einen Bruch multiplizierst du mit seinem **Kehrwert**: Aus \\(\\frac13\\) wird \\(\\frac31\\).",
+   "meta": null
+  }
+ }
+}

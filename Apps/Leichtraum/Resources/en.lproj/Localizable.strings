@@ -40,7 +40,7 @@
 "intro.s3.d" = "Start the timer, tick off the steps, done. Rest days are fine.";
 "intro.s4" = "Before and after";
 "intro.s4.d" = "A second photo at the end shows you what has changed.";
-"intro.note" = "The photo and your answers (goal, time per block) are sent for analysis, not stored by us and not used for training; the AI service may keep requests briefly. Spaces, photos and plans stay on your iPhone.";
+"intro.note" = "The photo and your details (goal, time per block, things that always stay; for an after photo also the space name and a short before description) are sent for analysis, not stored by us and not used for training; the AI service may keep requests briefly. Spaces, photos and plans stay on your iPhone.";
 "intro.cta" = "Let's go";
 
 /* Camera */
@@ -210,7 +210,7 @@
 
 /* Runde 2 */
 "q.goal.guests" = "Guests without stress";
-"privacy.sentence" = "The photo and your answers (goal, time per block) are sent for analysis, not stored by us and not used for training; the AI service may keep requests briefly. Spaces, photos and plans stay on your iPhone.";
+"privacy.sentence" = "The photo and your details (goal, time per block, things that always stay; for an after photo also the space name and a short before description) are sent for analysis, not stored by us and not used for training; the AI service may keep requests briefly. Spaces, photos and plans stay on your iPhone.";
 "result.now" = "Up now";
 "result.none.too_dark" = "The photo is too dark. Please turn on the light and try again.";
 "result.none.too_close" = "The photo is too close. Step back so the whole corner is in it.";
@@ -248,3 +248,10 @@
 "grow.letgo" = "%lld things gone";
 "grow.empty" = "After your first session, a bar grows here every day.";
 "grow.sub" = "%lld decluttering days, %lld minutes in total";
+"home.energy" = "How much time and energy do you have right now?";
+"home.energy.5" = "5 min";
+"home.energy.15" = "15 min";
+"home.energy.60" = "1 hr";
+"task.first" = "Do next";
+"task.later" = "Later";
+"progress.history" = "History";

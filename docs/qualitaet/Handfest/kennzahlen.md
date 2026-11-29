@@ -1,12 +1,12 @@
 # Kennzahlen Handfest
 
-Stand: 2026-11-28 22:10 UTC. 10 von 18 gemessen, 4 unter der Schwelle.
+Stand: 2026-11-28 22:35 UTC. 10 von 18 gemessen, 4 unter der Schwelle.
 Quellen: Rundgang-Roboter (`qualitaet.yml`), KI-Testfotos (`ki-testfotos.yml`), Bildvergleich der Rundgang-Fotos.
 
 | Kennzahl | Wert | Schwelle | Stand | Hinweis |
 | --- | --- | --- | --- | --- |
 | Sperrfehler im verdeckten Freigabesatz | 2 | 0 | Befund | ein einziger sperrt die Einreichung (Messlatte 3.0) |
-| Richtige Fälle im Freigabesatz | 57 % (8 von 14) | ≥ 85 % | Befund | Anzahl siehe Wert |
+| Richtige Fälle im Freigabesatz | 53 % (8 von 15) | ≥ 85 % | Befund | Anzahl siehe Wert |
 | Erkennungsrate Testfotos | 87 % (13 von 15) | ≥ 85 % | erfüllt |  |
 | Wiederholbarkeit (gleiches Foto 5×) | 5 von 5 gleich, Streuung 357 % | 5 von 5 gleich, Streuung ≤ 10 % | Befund |  |
 | Ablehnung von Fehlfotos | 75 % (3 von 4) | ≥ 90 % | Befund |  |

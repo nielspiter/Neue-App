@@ -1,0 +1,54 @@
+{
+ "foto": {
+  "title": "File:Liat Portal for Foodie Disorder - Steamed Broccoli.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Liat_Portal_for_Foodie_Disorder_-_Steamed_Broccoli.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Liat_Portal_for_Foodie_Disorder_-_Steamed_Broccoli.jpg/1280px-Liat_Portal_for_Foodie_Disorder_-_Steamed_Broccoli.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_food": true,
+  "photo_kind": "dish",
+  "photo_quality": "good",
+  "dish_name": "Brokkoli",
+  "verdict": "ok",
+  "verdict_reason": "Das ist Brokkoli, und Gemüse ist in der Schwangerschaft in der Regel gut, wenn es gewaschen und gut gegart ist.",
+  "confidence": "high",
+  "label_text": "",
+  "items": [
+   {
+    "name": "Brokkoli",
+    "status": "ok",
+    "risk": "none",
+    "reason": "Gemüse ist in der Schwangerschaft in Ordnung, wenn es gewaschen und gut gegart ist.",
+    "safer_option": "",
+    "question": "",
+    "if_yes": "ok",
+    "if_no": "ok"
+   }
+  ],
+  "caffeine_mg": 0,
+  "contains_alcohol": false,
+  "make_it_safe": [
+   "Gut waschen.",
+   "Wenn du ihn lieber warm isst, gut durchgaren."
+  ],
+  "check_yourself": [
+   ""
+  ],
+  "good_for_you": [
+   {
+    "nutrient": "folate",
+    "note": "Brokkoli liefert Folat, das in der Schwangerschaft wichtig ist."
+   },
+   {
+    "nutrient": "fibre",
+    "note": "Er bringt Ballaststoffe mit."
+   },
+   {
+    "nutrient": "vitamin_d",
+    "note": ""
+   }
+  ],
+  "note": ""
+ }
+}
