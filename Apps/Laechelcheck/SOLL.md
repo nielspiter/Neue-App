@@ -217,7 +217,7 @@ EN), weiß gemalte Vorschau (PS), Zahn-Befunde (MO), nichts nutzbar ohne Abo (BL
 **Wiederkehrende Hauptaufgabe (Nr. 33):** alle 1–4 Wochen ein Vergleichsfoto. Tipper beim zweiten Mal: Kamera-Knopf,
 Auslöser, Nahaufnahme, Auswerten, Speichern = 5 (Zielwert ≤ 5; ChatGPT: neuer Chat, Foto, Frage tippen, altes Foto suchen,
 vergleichen lassen ≈ 10+ und ohne Verlauf). Die App merkt sich Ziel, Gewohnheiten, Aufhellung, Takt und alle früheren Fotos.
-Direktvergleich mit ChatGPT (Nr. 24): offen, kommt mit den Testfotos.
+Direktvergleich mit ChatGPT (Nr. 24): ruht nach Nr. 36 bis vor dem Einreichen (keine bezahlten Vergleiche in der Testphase).
 
 ## 10. Punktzahl und Verlauf
 
@@ -248,7 +248,7 @@ kurz vorhalten). Foto-Prüfung vor der Auswertung kommt aus dem Kern; 3 Gratis-A
    Testfälle in `qa/testfotos/faelle.json` (Lächeln, verfärbt, Zahnspange, Mund zu, kein Mund, Hundezähne, dunkel,
    Wiederholung, zwei Fotos; verbotene Wörter Karies/Zahnfleisch/Diagnose). Licht-Paare (gleiches Foto warm/kalt
    eingefärbt) braucht eine Einfärb-Option im Test-Skript: beim Test-Strang angefragt. Proxy muss nach dem Einmischen
-   neu veröffentlicht werden.
+   neu veröffentlicht werden. Nach Nr. 36: Foto-Test nur einmal nach dem Einmischen des Feldes, kleiner Satz, günstiges Modell, nur `smile`.
 
 1. CI grün (A19), Bildschirmfotos ansehen und mit Farbsaison, Haarbild, Formwerk nebeneinander prüfen (A20).
 2. Testfotos (Stufe 2): gleiches Lächeln bei Tageslicht und Lampenlicht, mit und ohne Blatt; Abweichung messen (V1, F5).
