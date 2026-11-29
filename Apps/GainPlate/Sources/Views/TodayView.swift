@@ -46,7 +46,10 @@ struct TodayView: View {
             .navigationDestination(isPresented: $showWeekPlan) { WeekPlanView() }
             .onAppear {
                 // Nur für Bildschirmfotos (`-showWeekPlan YES`, `-scrollTo meals`).
-                if ScreenshotSupport.showsWeekPlan { showWeekPlan = true }
+                // Kurz warten, bis die Navigation steht; sofortiges Öffnen ließ den Wochenplan auf Bildschirmfotos leer.
+                if ScreenshotSupport.showsWeekPlan {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { showWeekPlan = true }
+                }
                 if let target = ScreenshotSupport.scrollTarget {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { reader.scrollTo(target, anchor: .top) }
                 }
