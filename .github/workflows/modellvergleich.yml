@@ -3,10 +3,14 @@
 # Rezepte aus dem Sammelzweig, Modell-/Schärfe-Schalter aus dem Kern-Stand (nur in der CI zusammengesetzt, nichts eingecheckt).
 name: Modellvergleich
 
+# Messlatte Nr. 36 (Inhaber 29.11.): in der Testphase keine bezahlten Modell- oder Chat-Vergleiche. Nur noch von Hand,
+# einmal vor dem Einreichen mit dem Modell für die Veröffentlichung und nach dem Ja des Inhabers zu den Kosten.
 on:
-  push:
-    branches: [claude/project-thread-3eas0q]
-    paths: ["qa/modellvergleich/anfrage.txt"]
+  workflow_dispatch:
+    inputs:
+      ja_des_inhabers:
+        description: "Wo hat der Inhaber zugestimmt (Datum, Thread)? Ohne Angabe startet nichts."
+        required: true
 
 concurrency:
   group: modellvergleich
@@ -30,6 +34,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Ja des Inhabers vorhanden?
+        run: |
+          [ -n "${{ github.event.inputs.ja_des_inhabers }}" ] || { echo "::error::Nr. 36: ohne Ja des Inhabers kein Vergleich"; exit 1; }
       - name: Vermittler zusammensetzen und vier Varianten starten
         run: |
           [ -n "$OPENAI_API_KEY" ] || { echo "::error::Secret OPENAI_API_KEY fehlt"; exit 1; }
