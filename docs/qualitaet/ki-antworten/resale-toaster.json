@@ -8,23 +8,23 @@
  "antwort": {
   "is_fashion_item": false,
   "item": {
-   "title": "Hamilton Beach Toasterofen",
-   "brand": "Hamilton Beach",
-   "category": "Küchengerät",
+   "title": "",
+   "brand": "",
+   "category": "",
    "size": "",
-   "color": "Weiß",
+   "color": "",
    "material": "",
    "audience": "unknown"
   },
-  "brand_confidence": "medium",
+  "brand_confidence": "low",
   "condition": {
    "grade": "fair",
    "flaws": [
-    "sichtbare Vergilbung",
-    "Rost/Verfärbungen an der Türkante",
-    "deutliche Gebrauchsspuren im Innenraum"
+    "sichtbare Verschmutzungen",
+    "Rost/Verfärbungen an der Klappe",
+    "deutliche Gebrauchsspuren"
    ],
-   "summary": "Gebraucht mit klar sichtbaren Alterungs- und Gebrauchsspuren. Funktion ist auf dem Foto nicht prüfbar, daher vorsichtig bewertet."
+   "summary": "Der Toaster/kleine Ofen wirkt gebraucht und ungepflegt; der Zustand ist nur fair. Eine genaue Funktionsprüfung ist auf dem Foto nicht erkennbar."
   },
   "price": {
    "low": 5,
@@ -39,7 +39,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 999,
-    "note": "Für Küchenkleingeräte auf Vinted eher ungeeignet."
+    "note": "Nicht passend für Haushaltsgerät dieser Art."
    },
    {
     "marketplace": "kleinanzeigen",
@@ -47,34 +47,34 @@
     "typical": 15,
     "high": 25,
     "sell_days": 14,
-    "note": "Gut für lokale Abholung bei sperrigen, günstigen Haushaltsgeräten."
+    "note": "Für lokale Abholung geeignet, aber wegen Zustand eher günstig."
    },
    {
     "marketplace": "ebay",
     "low": 8,
     "typical": 18,
-    "high": 28,
+    "high": 30,
     "sell_days": 21,
-    "note": "Erreicht mehr Käufer, aber Versand lohnt sich nur bei niedrigem Preis."
+    "note": "Kann bundesweit Interessenten finden, aber nur bei funktionierendem Gerät sinnvoll."
    }
   ],
   "best_market": "kleinanzeigen",
   "listing": {
-   "title": "Hamilton Beach Toasterofen weiß",
-   "description": "Hamilton Beach Toasterofen in Weiß. Gebraucht, mit sichtbaren Vergilbungen und Rost/Verfärbungen an der Türkante. Der Innenraum zeigt deutliche Gebrauchsspuren. Privatverkauf.",
+   "title": "Hamilton Beach Mini-Ofen / Toaster",
+   "description": "Kleiner Ofen/Toaster von Hamilton Beach. Sichtbar gebraucht mit Verschmutzungen und Rost/Verfärbungen an der Klappe. Funktionszustand wurde nicht geprüft bzw. ist auf dem Foto nicht erkennbar. Privatverkauf.",
    "hashtags": [
-    "Toasterofen",
+    "Mini-Ofen",
+    "Toaster",
     "HamiltonBeach",
-    "Küchengerät",
-    "gebraucht"
+    "Kleinanzeige"
    ]
   },
   "tips": [
-   "Gründlich reinigen und die Türkante sowie den Innenraum extra fotografieren.",
-   "Funktionstest mit Foto oder Video ergänzen, wenn das Gerät heizt.",
-   "Am besten als Abholung anbieten, da das Gerät günstig und sperrig ist."
+   "Vor dem Fotografieren gründlich reinigen, das erhöht den Verkaufspreis deutlich.",
+   "Ein Foto vom Typenschild und ein Funktionsvideo ergänzen.",
+   "Nur als Abholung anbieten, wenn das Gerät schwer ist oder der Zustand unsicher wirkt."
   ],
-  "search_query": "Hamilton Beach Toasterofen",
-  "note": "Die Funktion ist auf dem Foto nicht erkennbar, deshalb ist die Schätzung konservativ."
+  "search_query": "Hamilton Beach Toaster Ofen",
+  "note": "Die Marke ist nur teilweise erkennbar und die Funktion ist nicht überprüfbar."
  }
 }

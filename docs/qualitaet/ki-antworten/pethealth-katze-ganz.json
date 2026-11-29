@@ -11,50 +11,48 @@
   "area_seen": "figure",
   "photo_quality": "good",
   "urgency": "watch",
-  "urgency_reason": "Ich sehe keine klare akute Verletzung oder Schwellung, und die Haltung wirkt ruhig.",
+  "urgency_reason": "Ich sehe keine klare akute Verletzung oder Notfallzeichen auf dem Foto.",
   "headline": "Orangefarbene Katze liegt entspannt auf dem Boden",
   "observations": [
-   "Die Katze liegt seitlich auf dem Boden und wirkt ruhig.",
-   "Das Fell sieht gleichmäßig aus und ich sehe keine offene Wunde.",
-   "Die Körperform wirkt eher normal bis leicht kräftig, aber nur auf diesem Foto ist das schwer sicher zu sagen."
+   "Die Katze liegt seitlich auf dem Boden und wirkt wach.",
+   "Das Fell sieht gleichmäßig und sauber aus.",
+   "Ich sehe keine offene Wunde, keine starke Schwellung und kein sichtbares Hinken in diesem Bild.",
+   "Die Körperform wirkt insgesamt eher schlank bis normal."
   ],
   "possible_causes": [
    {
-    "name": "normale Ruhehaltung",
+    "name": "Normale Ruheposition",
     "likelihood": "likely",
-    "explanation": "Die Lage und der entspannte Eindruck passen dazu."
+    "explanation": "Die Haltung wirkt locker und ohne klare Warnzeichen."
    },
    {
-    "name": "leichte Gewichtszunahme",
+    "name": "Leichte Gewichtsänderung",
     "likelihood": "possible",
-    "explanation": "Die Körperform wirkt etwas rund, aber das Foto allein reicht nicht für eine sichere Einschätzung."
-   },
-   {
-    "name": "Fellmuster und Licht",
-    "likelihood": "less_likely",
-    "explanation": "Licht und Position können die Figur runder wirken lassen."
+    "explanation": "Die Figur kann je nach Blickwinkel schlank wirken, das lässt sich aus einem Foto aber nur grob einschätzen."
    }
   ],
   "warning_signs": [
-   "Wenn die Katze plötzlich weniger frisst oder trinkt.",
-   "Wenn sie lahmt, sich nicht normal bewegt oder Schmerzen zeigt.",
-   "Wenn du eine neue Schwellung, Wunde oder Atemprobleme bemerkst."
+   "Wenn er plötzlich nicht mehr frisst oder trinkt.",
+   "Wenn er lahmt, sich nicht normal bewegen will oder Schmerzen zeigt.",
+   "Wenn Atemnot, Erbrechen oder starke Müdigkeit dazukommen.",
+   "Wenn du eine neue Schwellung oder eine Wunde bemerkst."
   ],
   "until_vet": [
-   "Beobachte, ob sie normal frisst, trinkt und sich bewegt.",
-   "Mach in ein paar Tagen noch ein Foto in gleicher Haltung und gleichem Licht.",
-   "Achte auf Gewicht, Aktivität und ob sie sich normal putzt."
+   "Beobachte, ob er normal frisst, trinkt und sich bewegt.",
+   "Mach in einigen Tagen ein neues Foto im gleichen Licht und aus ähnlichem Winkel.",
+   "Achte auf neue Schwellungen, Wunden oder Hinken.",
+   "Halte ihn ruhig, wenn er heute weniger aktiv wirkt."
   ],
   "vet_questions": [
-   "Frage nach dem Idealgewicht für diese Katze.",
-   "Sag dem Tierarzt, ob sich Appetit, Aktivität oder Gewicht verändert haben.",
-   "Frag, ob ein Check wegen Körperzustand sinnvoll ist."
+   "Frage den Tierarzt, ob die Körperform für Alter und Größe passend wirkt.",
+   "Sag, ob er normal frisst, trinkt und auf die Toilette geht.",
+   "Erwähne, falls du in letzter Zeit Gewichtsverlust oder Hinken bemerkt hast."
   ],
   "follow_up_days": 7,
   "body_condition": {
-   "score": 6,
-   "summary": "Die Katze wirkt etwas kräftig, aber nicht deutlich übergewichtig."
+   "score": 4,
+   "summary": "Die Figur wirkt eher schlank, aber noch im normalen Bereich."
   },
-  "note": "Ich sehe nur eine einzelne Seitenansicht; Details zu Bauch und Taille sind begrenzt."
+  "note": ""
  }
 }

@@ -8,32 +8,32 @@
  "antwort": {
   "is_home_issue": true,
   "issue": {
-   "title": "Wasserschaden an der Decke",
-   "category": "walls_plaster",
-   "summary": "An der abgehängten Decke ist ein größerer braun verfärbter, aufgequollener und stellenweise zerfallener Bereich zu sehen. Das spricht für länger anhaltende Feuchtigkeit oder einen aktiven Wassereintritt von oberhalb der Decke.",
-   "likely_cause": "Am wahrscheinlichsten dringt Wasser von oben ein, zum Beispiel durch eine undichte Leitung, ein Sanitärleck oder Feuchtigkeit aus dem darüberliegenden Bereich."
+   "title": "Wasserschaden an der Deckenplatte",
+   "category": "damp_mold",
+   "summary": "An der abgehängten Decke ist eine deutlich aufgequollene, verfärbte und beschädigte Platte zu sehen. Das spricht für einen länger anhaltenden Wassereintritt von oben; ob noch Feuchtigkeit aktiv ist, ist auf dem Foto nicht sicher erkennbar.",
+   "likely_cause": "Am wahrscheinlichsten ist ein Leck oder Feuchtigkeitseintritt von darüber liegendem Sanitär-, Dach- oder Leitungsbereich; die Deckenplatte wurde dadurch durchnässt und beschädigt."
   },
   "severity": "urgent",
-  "if_you_wait": "Der Schaden wird sehr wahrscheinlich größer, das Material kann weiter aufquellen oder sich lösen und es kann Schimmel entstehen.",
+  "if_you_wait": "Wenn die Ursache weiter aktiv ist, kann sich der Schaden in der Decke ausbreiten, Schimmel entstehen und die Platte weiter durchweichen oder herunterfallen.",
   "safety": {
    "hazard": "water",
    "pro_only": false,
    "immediate_actions": [
-    "Bereich darunter nicht weiter belasten und nichts direkt unter die beschädigte Stelle stellen.",
-    "Wenn es tropft: Wasserzufuhr nach Möglichkeit abstellen oder Hausverwaltung/Notdienst informieren.",
-    "Elektrogeräte und Beleuchtung in der Nähe vorsorglich nicht benutzen, falls dort Feuchtigkeit sein könnte.",
-    "Die Stelle nicht aufschneiden oder abkratzen, bevor die Ursache geklärt ist."
+    "Bereich darunter nicht direkt nutzen und keine schweren Gegenstände unter die beschädigte Stelle stellen.",
+    "Falls dort Wasser tropft: Eimer/Abdeckung zum Auffangen aufstellen.",
+    "Wenn möglich die Quelle oben/ in der Nähe prüfen und Wasserzufuhr nur dann absperren, wenn klar ist, dass es aus einer Leitung kommt.",
+    "Die Stelle trocken halten und gut lüften; keine weitere Feuchtigkeit einbringen."
    ],
-   "warning": "Es kann weiterer Wasseraustritt oder ein Lösen von Material von der Decke auftreten."
+   "warning": "Die Deckenplatte kann durch das Wasser geschwächt sein und könnte weiter ausbrechen oder herunterfallen."
   },
-  "trade": "Installateur und ggf. Trockenbauer",
+  "trade": "Bautrockner-/Sanierungsbetrieb oder Handwerker für Wasserschäden; je nach Ursache zusätzlich Installateur oder Dachdecker",
   "pro_cost": {
-   "low": 250,
-   "typical": 700,
-   "high": 1800,
+   "low": 350,
+   "typical": 900,
+   "high": 2500,
    "currency": "EUR"
   },
-  "pro_hours": 4,
+  "pro_hours": 3.5,
   "cost_parts": [
    {
     "label": "Anfahrt und Diagnose",
@@ -41,14 +41,19 @@
     "high": 180
    },
    {
-    "label": "Lecksuche bzw. kleine Reparatur an der Ursache",
+    "label": "Ausbau und Entsorgung der beschädigten Deckenplatte",
     "low": 120,
-    "high": 500
+    "high": 350
    },
    {
-    "label": "Öffnen, Trocknen und Wiederherstellen der Decke",
-    "low": 50,
-    "high": 900
+    "label": "Leichte Trocknung/Abdichtung und Wiederherstellung einer kleinen Stelle",
+    "low": 150,
+    "high": 700
+   },
+   {
+    "label": "Zusatzkosten bei größerem verdecktem Schaden",
+    "low": 0,
+    "high": 1270
    }
   ],
   "diy": {
@@ -61,15 +66,15 @@
    "steps": [],
    "stop_if": []
   },
-  "who_pays": "Wenn Sie Mieter sind, ist das meist Sache des Vermieters; melden Sie den Schaden sofort schriftlich, bevor Sie selbst etwas reparieren. Bei Eigentum kann je nach Ursache auch die Wohngebäudeversicherung für Folgeschäden relevant sein.",
+  "who_pays": "Wenn Sie Mieter sind, ist das meist Vermietersache; melden Sie den Schaden sofort schriftlich und reparieren Sie nichts Eigenständig, bevor die Ursache geklärt ist. Bei Eigentum kann je nach Ursache auch die Wohngebäude- oder Hausratversicherung relevant sein.",
   "questions_for_pro": [
-   "Ist die Ursache des Wasserschadens im Preis mit geprüft?",
-   "Ist das Öffnen der Decke und das spätere Schließen/Spachteln enthalten?",
-   "Wird geprüft, ob darunter noch Feuchtigkeit oder Schimmel vorhanden ist?",
-   "Sind Anfahrt, Material und Mehrwertsteuer im Angebot enthalten?",
-   "Machen Sie auch eine Feuchtigkeitsmessung vor und nach der Reparatur?"
+   "Ist die Ursache nur die beschädigte Deckenplatte oder gibt es ein aktives Leck darüber?",
+   "Ist die Diagnose vor Ort im Preis enthalten und wird die Anfahrt angerechnet?",
+   "Muss nur die Platte ersetzt werden oder auch Dämmung, Unterkonstruktion oder angrenzende Bereiche?",
+   "Übernehmen Sie auch die Trocknung und prüfen Sie auf Schimmelbefall?",
+   "Gibt es eine getrennte Position für Suche nach der Leckursache und für die eigentliche Wiederherstellung?"
   ],
   "confidence": "high",
-  "note": "Auf dem Foto ist die Ursache nicht sichtbar; ob es ein aktives Leck oder ein älterer Schaden ist, muss vor Ort geprüft werden."
+  "note": "Auf dem Foto ist nur der sichtbare Deckenschaden zu sehen; ob darüber noch aktive Feuchtigkeit oder weiterer verdeckter Schaden besteht, lässt sich nicht erkennen."
  }
 }

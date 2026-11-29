@@ -64,14 +64,15 @@ jobs:
       - name: App-Store-Connect-Schlüssel ablegen
         run: |
           mkdir -p "$RUNNER_TEMP/keys"
-          printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/keys/AuthKey_$ASC_KEY_ID.p8"
+          # Schlüssel sauber neu aufbauen (verrutschte Zeilenumbrüche beim Einfügen sind häufig).
+          python3 -c 'import os,sys; sys.path.insert(0,"scripts"); from asc_clean import clean_p8; print(clean_p8(os.environ["ASC_KEY_P8"]), end="")' > "$RUNNER_TEMP/keys/AuthKey_$ASC_KEY_ID.p8"
 
       - name: XcodeGen installieren und Projekt erzeugen
         run: |
           brew install xcodegen
           cd "Apps/$APP" && xcodegen generate
 
-      - name: Archiv bauen (signiert über Apple, automatisch)
+      - name: Archiv bauen (noch unsigniert)
         working-directory: Apps/${{ inputs.app }}
         run: |
           set -o pipefail
@@ -80,12 +81,11 @@ jobs:
             -destination 'generic/platform=iOS' \
             -archivePath "$RUNNER_TEMP/$APP.xcarchive" \
             CURRENT_PROJECT_VERSION=${{ github.run_number }} \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey_$ASC_KEY_ID.p8" \
-            -authenticationKeyID "$ASC_KEY_ID" \
-            -authenticationKeyIssuerID "$ASC_ISSUER_ID" | tail -n 60
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" | tail -n 60
+          # Unsigniert archivieren: Ohne registriertes iPhone kann Apple kein Entwicklungsprofil erstellen.
+          # Das Signieren für den App Store übernimmt der nächste Schritt (Cloud-Signierung über den API-Schlüssel).
 
-      - name: Zu TestFlight hochladen
+      - name: Signieren und zu TestFlight hochladen
         run: |
           cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
           <?xml version="1.0" encoding="UTF-8"?>

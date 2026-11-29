@@ -13,152 +13,161 @@
    "model": "",
    "kind": "electronics",
    "condition": "good",
-   "condition_note": "Der Kaffeevollautomat wirkt gebraucht und funktionsfähig, mit normalen Nutzungsspuren am Gehäuse.",
+   "condition_note": "Der Kaffeevollautomat ist auf dem Foto sauber und vollständig erkennbar, der genaue Zustand und die Funktion sind aber nicht geprüft.",
    "details": [
     {
-     "label": "Farbe",
-     "value": "schwarz"
+     "label": "Marke",
+     "value": "Philips"
     },
     {
-     "label": "Bauart",
+     "label": "Farbe",
+     "value": "Schwarz"
+    },
+    {
+     "label": "Geräteart",
      "value": "Kaffeevollautomat"
     },
     {
-     "label": "Bedienung",
+     "label": "Bedienfeld",
      "value": "Touch-Bedienfeld"
     },
     {
-     "label": "Ausgabe",
-     "value": "Kaffee / Espresso"
-    },
-    {
      "label": "Milchsystem",
-     "value": "nicht erkennbar"
+     "value": "sichtbarer Milchaufschäumer/Schlauch"
     }
    ],
    "flaws": [],
    "included": [
-    "integrierter Auslauf",
-    "Heißwasser-/Dampfdüse"
+    "Wassertank",
+    "Milchaufschäumer/Schlauch",
+    "Auffangschale"
    ]
   },
   "price": {
    "low": 120,
    "typical": 180,
-   "high": 230,
+   "high": 240,
    "currency": "EUR"
   },
-  "asking_price": 189,
+  "asking_price": 199,
   "min_price": 120,
   "markets": [
    {
     "marketplace": "vinted",
     "low": 110,
     "typical": 160,
-    "high": 200,
+    "high": 210,
     "sell_days": 18,
-    "note": "Nur okay, weil Versand bei Elektrosachen möglich ist."
+    "note": "Als kleineres Gerät mit Versand auf Vinted gut verkäuflich."
    },
    {
     "marketplace": "kleinanzeigen",
     "low": 120,
     "typical": 180,
-    "high": 230,
-    "sell_days": 14,
-    "note": "Lokale Abholung passt gut für ein größeres Gerät."
+    "high": 240,
+    "sell_days": 12,
+    "note": "Lokale Käufer suchen solche Küchengeräte oft auf Kleinanzeigen."
    },
    {
     "marketplace": "ebay",
     "low": 130,
     "typical": 190,
-    "high": 240,
-    "sell_days": 12,
-    "note": "Markengeräte wie Philips verkaufen sich bundesweit meist am besten."
+    "high": 250,
+    "sell_days": 16,
+    "note": "Auf eBay profitieren Markengeräte von größerer Reichweite."
    }
   ],
-  "best_market": "ebay",
+  "best_market": "kleinanzeigen",
   "listings": [
    {
     "marketplace": "vinted",
     "fit": "ok",
     "title": "Philips Kaffeevollautomat schwarz",
-    "description": "Gebrauchter Kaffeevollautomat von Philips in Schwarz.\nDas Gerät ist optisch gepflegt und hat normale Gebrauchsspuren.\nEin Auslauf und eine Heißwasser-/Dampfdüse sind zu sehen.\nZustand: gebraucht, siehe Foto.",
-    "category": "Haushalt > Küche > Kaffeemaschinen",
+    "description": "Kaffeevollautomat von Philips in Schwarz.\nMit sichtbarem Milchaufschäumer/Schlauch und Bedienfeld vorne.\nDer genaue Funktionszustand ist nicht geprüft.\nZustand: gebraucht.",
+    "category": "Elektronik > Küchen- und Haushaltsgeräte",
     "condition_label": "Gut",
     "keywords": [
-     "philips",
-     "kaffeevollautomat",
-     "espresso",
-     "schwarz"
+     "#philips",
+     "#kaffeevollautomat",
+     "#kaffee",
+     "#espresso",
+     "#küche"
     ]
    },
    {
     "marketplace": "kleinanzeigen",
     "fit": "great",
-    "title": "Philips Kaffeevollautomat schwarz, gepflegt",
-    "description": "Verkaufe einen gebrauchten Philips Kaffeevollautomaten in Schwarz.\nDer Zustand ist gebraucht mit normalen Nutzungsspuren am Gehäuse; weitere Mängel sind auf dem Foto nicht erkennbar.\nZu sehen sind der integrierte Auslauf und eine Heißwasser-/Dampfdüse.\nAbholung bevorzugt, Versand nach Absprache möglich.\nPrivatverkauf, keine Garantie oder Rücknahme.",
-    "category": "Haushalt & Küche > Kaffee- & Espressomaschinen",
+    "title": "Philips Kaffeevollautomat schwarz",
+    "description": "Philips Kaffeevollautomat in Schwarz.\nDer genaue Zustand und die Funktion sind nicht geprüft. Sichtbar sind der Milchaufschäumer/Schlauch, das Bedienfeld vorne und die Auffangschale; weitere Zubehörteile sind auf dem Foto nicht zu sehen.\nAbholung oder Versand nach Absprache möglich.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Haushaltsgeräte > Kaffee- & Espressomaschinen",
     "condition_label": "Gebraucht",
     "keywords": [
      "Philips",
      "Kaffeevollautomat",
      "Espresso",
-     "schwarz"
+     "Kaffeemaschine",
+     "Schwarz"
     ]
    },
    {
     "marketplace": "ebay",
     "fit": "great",
-    "title": "Philips kaffeevollautomat schwarz espresso gebraucht",
-    "description": "Gebrauchter Philips Kaffeevollautomat in Schwarz.\nZustand: Gebraucht, mit normalen Nutzungsspuren am Gehäuse.\nDetails: Touch-Bedienfeld, integrierter Auslauf, Heißwasser-/Dampfdüse sichtbar.\nLieferumfang: Kaffeevollautomat wie abgebildet.\nPrivatverkauf, keine Garantie oder Rücknahme.",
-    "category": "Elektrogeräte > Kaffee-, Espresso- & Teezubereiter > Kaffeevollautomaten",
+    "title": "Philips kaffeevollautomat schwarz espresso maschine gebraucht",
+    "description": "Philips Kaffeevollautomat in Schwarz.\nZustand: Gebraucht, der genaue Funktionszustand ist nicht geprüft.\nDetails: Sichtbares Touch-Bedienfeld, Milchaufschäumer/Schlauch vorne, schwarzes Gehäuse.\nLieferumfang: Nur das auf den Fotos sichtbare Gerät und sichtbare Teile.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Elektrogeräte > Kaffee- & Espressomaschinen",
     "condition_label": "Gebraucht",
     "keywords": [
      "Philips",
      "Kaffeevollautomat",
      "Espresso",
-     "schwarz",
-     "gebraucht"
+     "gebraucht",
+     "schwarz"
     ]
    }
   ],
   "shipping": {
    "method": "parcel",
    "weight_kg": 9,
-   "packing_tip": "Den Tank und lose Teile vor dem Versand entnehmen, das Gerät gut polstern und den Auslauf schützen."
+   "packing_tip": "Wassertank und Tropfschale vor dem Versand leeren, das Gerät gut polstern und die Front mit Luftpolsterfolie schützen."
   },
   "photo_check": {
-   "score": 42,
+   "score": 45,
    "good": [
-    "Marke Philips gut erkennbar",
-    "Gerät frontal klar sichtbar",
-    "Nutzung im Küchenkontext wirkt plausibel"
+    "Das Gerät ist groß und klar als Philips-Kaffeevollautomat erkennbar.",
+    "Die Frontansicht zeigt Bedienfeld und Auslauf gut.",
+    "Der Küchenkontext macht die Nutzung plausibel."
    ],
    "missing": [
-    "Typenschild mit exakter Modellnummer",
+    "Typenschild oder Modellbezeichnung",
     "Foto von Seiten- und Rückseite",
-    "Nahaufnahme eventueller Kratzer oder Kalkspuren"
+    "Nahaufnahme möglicher Gebrauchsspuren"
    ]
   },
   "buyer_faq": [
    {
-    "question": "Ist das genaue Modell bekannt?",
-    "answer": "Das genaue Modell ist auf dem Foto nicht lesbar, ich schaue gern nach und melde mich."
+    "question": "Welches genaue Modell ist das?",
+    "answer": "Das Modell ist auf dem Foto nicht lesbar. Ich schaue gern nach dem Typenschild und melde mich."
    },
    {
-    "question": "Gibt es sichtbare Schäden?",
-    "answer": "Auf dem Foto sind nur normale Gebrauchsspuren erkennbar, ich prüfe aber gern noch einmal genau."
+    "question": "Funktioniert das Gerät einwandfrei?",
+    "answer": "Das kann ich aus dem Foto nicht sicher sagen. Ich prüfe das gern und gebe dir Bescheid."
    },
    {
-    "question": "Ist der Wasserspeicher dabei?",
-    "answer": "Das ist auf dem Bild nicht sicher zu sehen, ich schaue gern nach."
+    "question": "Ist Zubehör dabei?",
+    "answer": "Sichtbar sind das Gerät selbst sowie der Milchaufschäumer/Schlauch und die Auffangschale. Alles Weitere müsste ich noch prüfen."
    },
    {
-    "question": "Kann das Gerät versendet werden?",
-    "answer": "Ja, ein Versand als Paket ist grundsätzlich möglich, gut verpackt natürlich."
+    "question": "Kann der Kaffeevollautomat verschickt werden?",
+    "answer": "Ja, Versand ist grundsätzlich möglich. Ich würde ihn dafür sorgfältig und stoßsicher verpacken."
    }
   ],
   "search_query": "Philips Kaffeevollautomat",
-  "note": "Die Modellnummer und die genaue Ausstattung sind auf dem Foto nicht lesbar, daher ist die Preisrange konservativ."
+  "missing_info": [
+   "Genaues Modell vom Typenschild",
+   "Funktionstest durchgeführt?",
+   "Weitere Zubehörteile vorhanden?"
+  ],
+  "sale_warning": "",
+  "note": "Preis und Modell sind unsicher, weil nur die Frontansicht sichtbar ist."
  }
 }

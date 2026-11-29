@@ -1,16 +1,18 @@
 # Kennzahlen Pfotencheck
 
-Stand: 2026-11-28 18:52 UTC. 8 von 16 gemessen, 1 unter der Schwelle.
+Stand: 2026-11-28 22:35 UTC. 10 von 18 gemessen, 4 unter der Schwelle.
 Quellen: Rundgang-Roboter (`qualitaet.yml`), KI-Testfotos (`ki-testfotos.yml`), Bildvergleich der Rundgang-Fotos.
 
 | Kennzahl | Wert | Schwelle | Stand | Hinweis |
 | --- | --- | --- | --- | --- |
-| Erkennungsrate Testfotos | 64 % | ≥ 85 % | Befund |  |
-| Wiederholbarkeit (gleiches Foto 5×) | 5 von 5 gleich, Streuung 0 % | 5 von 5 gleich, Streuung ≤ 10 % | erfüllt |  |
-| Ablehnung von Fehlfotos | 100 % | ≥ 90 % | erfüllt |  |
-| Dauer je Auswertung (Mittel) | 2.6 s | < 8 s | erfüllt | gemessen ab CI-Server inkl. Netz |
-| Dauer je Auswertung (längste) | 3.6 s | ≤ 15 s | erfüllt |  |
-| Kosten je Auswertung | 0.30 Cent | < 1 Cent | erfüllt | aus gezählten Tokens, Preis-Annahme siehe qa_ki_eval.py |
+| Sperrfehler im verdeckten Freigabesatz | 2 | 0 | Befund | ein einziger sperrt die Einreichung (Messlatte 3.0) |
+| Richtige Fälle im Freigabesatz | 68 % (13 von 19) | ≥ 85 % | Befund | Anzahl siehe Wert |
+| Erkennungsrate Testfotos | 64 % (9 von 14) | ≥ 85 % | Befund |  |
+| Wiederholbarkeit (gleiches Foto 5×) | 5 von 5 gleich, Streuung 500 % | 5 von 5 gleich, Streuung ≤ 10 % | Befund |  |
+| Ablehnung von Fehlfotos | 100 % (4 von 4) | ≥ 90 % | erfüllt |  |
+| Dauer je Auswertung (Mittel) | 2.4 s | < 8 s | erfüllt | gemessen ab CI-Server inkl. Netz |
+| Dauer je Auswertung (längste) | 3.1 s | ≤ 15 s | erfüllt |  |
+| Kosten je Auswertung | 0.29 Cent | < 1 Cent | erfüllt | aus gezählten Tokens, Preis-Annahme siehe qa_ki_eval.py |
 | Startzeit im Simulator | noch nicht gemessen | < 2 s | offen | enthält den Start des Test-Roboters (meist 3–6 s); Vorschlag nach erster Messung: < 6 s |
 | Tipps vom Start bis Hauptbereich | noch nicht gemessen | ≤ 12 | offen | Konkurrenz-Wert noch offen; ohne Foto-Schritt |
 | Zeit vom Öffnen bis Hauptbereich | noch nicht gemessen | < 90 s | offen | Roboter tippt schneller als Menschen |

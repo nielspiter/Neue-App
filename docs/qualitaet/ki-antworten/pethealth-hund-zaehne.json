@@ -11,51 +11,45 @@
   "area_seen": "figure",
   "photo_quality": "good",
   "urgency": "watch",
-  "urgency_reason": "Ich sehe keinen klaren Notfall und der Hund wirkt auf dem Foto ruhig.",
-  "headline": "Hund in schlanker, ruhiger Körperhaltung",
+  "urgency_reason": "Auf dem Foto sehe ich keinen klaren Notfall und der Körper wirkt insgesamt unauffällig.",
+  "headline": "Hund wirkt auf dem Foto ruhig und ohne klare Auffälligkeit",
   "observations": [
-   "Der Hund sitzt frontal und ist gut zu sehen.",
-   "Die Figur wirkt eher schlank, mit wenig sichtbarem Fettpolster.",
-   "Das Fell wirkt kurz und gleichmäßig.",
-   "Ich sehe keine klare Wunde, Schwellung oder starke Auffälligkeit."
+   "Der Hund sitzt frontal und wirkt entspannt.",
+   "Das Fell sieht gleichmäßig aus.",
+   "Ich sehe keine offene Wunde, keine starke Schwellung und keine deutliche Abmagerung.",
+   "Die Haltung wirkt stabil."
   ],
   "possible_causes": [
    {
-    "name": "schlanke Körperform",
+    "name": "unauffälliger Körperzustand",
     "likelihood": "likely",
-    "explanation": "Die Figur kann einfach schlank sein, wenn Rippen und Taille nicht deutlich hervortreten."
+    "explanation": "Auf diesem Foto ist keine klare Krankheit oder Verletzung zu sehen."
    },
    {
-    "name": "zu wenig Körperfett",
+    "name": "leichte Abweichung der Körperform",
     "likelihood": "possible",
-    "explanation": "Wenn du Rippen, Wirbelsäule oder Hüften deutlich fühlst oder sie sichtbar sind, könnte er zu dünn sein."
-   },
-   {
-    "name": "normale Anatomie mit kurzem Fell",
-    "likelihood": "possible",
-    "explanation": "Kurzes Fell und die Haltung können den Körper schlanker wirken lassen."
+    "explanation": "Die Haltung und die Umarmung machen eine genaue Beurteilung etwas schwierig."
    }
   ],
   "warning_signs": [
-   "Wenn er schnell abnimmt oder schlecht frisst.",
-   "Wenn Rippen, Hüften oder Wirbelsäule deutlich sichtbar werden.",
-   "Wenn er matt wirkt, erbricht oder Durchfall hat."
+   "Wenn der Hund plötzlich schwach wird oder nicht aufstehen kann.",
+   "Wenn er schwer atmet oder kollabiert.",
+   "Wenn du eine neue Schwellung, Wunde oder starke Schmerzen bemerkst."
   ],
   "until_vet": [
-   "Mach in 1 bis 2 Wochen ein neues Foto im gleichen Licht.",
-   "Vergleiche, ob Taille, Rippen und Hüften gleich bleiben.",
-   "Achte darauf, ob er normal frisst, trinkt und aktiv ist."
+   "Beobachte Fressen, Trinken und Verhalten weiter.",
+   "Mache in einigen Tagen ein neues Foto im gleichen Licht und in gleicher Haltung.",
+   "Achte darauf, ob der Hund normal läuft und spielt."
   ],
   "vet_questions": [
-   "Ist die Körperkondition für Alter und Größe passend?",
-   "Sollte sein Gewicht regelmäßig kontrolliert werden?",
-   "Gibt es Anzeichen, dass er zu dünn ist oder Muskelmasse verliert?"
+   "Wenn du unsicher bist, frage den Tierarzt, ob Größe und Gewicht passend wirken.",
+   "Berichte, ob es Veränderungen bei Appetit, Energie oder Bewegung gibt."
   ],
   "follow_up_days": 7,
   "body_condition": {
    "score": 4,
-   "summary": "Die Körperform wirkt eher schlank, aber nicht klar krankhaft mager."
+   "summary": "Der Hund wirkt eher schlank, aber nicht klar untergewichtig."
   },
-  "note": "Ich beurteile nur das Foto; die Körperkondition kann je nach Haltung und Fell täuschen."
+  "note": "Die Umarmung und die Vorderansicht begrenzen die genaue Beurteilung."
  }
 }

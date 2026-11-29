@@ -8,7 +8,7 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "Jeans blau, Bootcut/Flared",
+   "title": "Jeans mit Used-Waschung",
    "brand": "",
    "category": "Jeans",
    "size": "",
@@ -20,61 +20,61 @@
   "condition": {
    "grade": "good",
    "flaws": [
-    "sichtbare Wasch- und Tragespuren",
-    "leichte Ausbleichungen an den Oberschenkeln und Knien"
+    "starke Waschung/Abnutzung sichtbar",
+    "leichte Ausbleichungen an den Oberschenkeln und Beinen"
    ],
-   "summary": "Der Zustand wirkt insgesamt noch gut, mit deutlichen Tragespuren und ausgewaschenem Denim. Marke und Größe sind auf dem Foto nicht sicher erkennbar."
+   "summary": "Der Zustand wirkt insgesamt noch gut, aber deutlich getragen mit sichtbarer Used-Optik und Ausbleichungen. Das Etikett ist nicht lesbar, daher sind Marke und Größe unklar."
   },
   "price": {
    "low": 5,
-   "typical": 12,
-   "high": 20,
+   "typical": 10,
+   "high": 18,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 8,
-    "typical": 13,
-    "high": 20,
-    "sell_days": 21,
-    "note": "Gut für Jeans an private Käufer, besonders mit klaren Fotos und Maßen."
+    "low": 6,
+    "typical": 11,
+    "high": 18,
+    "sell_days": 14,
+    "note": "Passt gut für modische Jeans mit Used-Look und erreicht private Käufer schnell."
    },
    {
     "marketplace": "kleinanzeigen",
     "low": 5,
-    "typical": 10,
+    "typical": 9,
     "high": 15,
-    "sell_days": 18,
-    "note": "Lokal oft schnell verkaufbar, aber meist mit etwas Verhandlung."
+    "sell_days": 21,
+    "note": "Lokale Abholung funktioniert, aber bei unbekannter Marke meist nur mit Rabatt."
    },
    {
     "marketplace": "ebay",
-    "low": 7,
-    "typical": 12,
-    "high": 18,
-    "sell_days": 30,
-    "note": "Okay für breite Reichweite, aber ohne Marke weniger Nachfrage."
+    "low": 5,
+    "typical": 10,
+    "high": 17,
+    "sell_days": 28,
+    "note": "Weniger ideal ohne erkennbare Marke; eher für Käufer, die gezielt Jeans suchen."
    }
   ],
   "best_market": "vinted",
   "listing": {
-   "title": "Jeans blau Bootcut/Flared",
-   "description": "Blaue Jeans in Bootcut/Flared-Schnitt. Größe ist auf dem Foto nicht sicher erkennbar. Material: Denim. Zustand mit sichtbaren Wasch- und Tragespuren sowie Ausbleichungen an den Oberschenkeln und Knien. Privatverkauf.",
+   "title": "Jeans blau Used-Waschung",
+   "description": "Blaue Jeans mit Used-Waschung, Größe unbekannt. Material wirkt wie Denim. Der Zustand ist gebraucht mit sichtbarer Ausbleichung und starker Waschung. Privatverkauf.",
    "hashtags": [
     "jeans",
+    "denim",
+    "usedlook",
     "blau",
-    "bootcut",
-    "flared",
-    "denim"
+    "hose"
    ]
   },
   "tips": [
-   "Ein Foto vom Etikett und der Bund-/Größenangabe erhöht die Chance auf einen Verkauf.",
-   "Die Jeans gewaschen und glatt fotografiert einstellen, damit die Waschspuren sauber wirken.",
-   "Mit exakten Maßen von Bund und Innenbein verkauft sie sich meist schneller."
+   "Das Größenetikett und die Bund-/Längenmaße gut fotografieren.",
+   "Die Jeans gewaschen und glatt gelegt einstellen, damit die Waschung besser wirkt.",
+   "Auf Vinted mit klaren Fotos der Vorder- und Rückseite anbieten."
   ],
-  "search_query": "blaue Bootcut Jeans",
-  "note": "Marke und Größe sind auf dem Bild nicht lesbar, daher nur eine konservative Schätzung."
+  "search_query": "Jeans Used Waschung",
+  "note": "Marke und Größe sind auf dem Foto nicht lesbar, daher nur eine konservative Schätzung."
  }
 }

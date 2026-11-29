@@ -1,0 +1,110 @@
+{
+ "foto": {
+  "title": "File:Sedcard outfit consisting of white top (bodysuit), (blue) denim and heels.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Sedcard_outfit_consisting_of_white_top_(bodysuit),_(blue)_denim_and_heels.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Sedcard_outfit_consisting_of_white_top_%28bodysuit%29%2C_%28blue%29_denim_and_heels.jpg/1280px-Sedcard_outfit_consisting_of_white_top_%28bodysuit%29%2C_%28blue%29_denim_and_heels.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_clothing": true,
+  "items": [
+   {
+    "name": "Weißes T-Shirt",
+    "category": "top",
+    "color_name": "weiß",
+    "color_hex": "#F5F5F5",
+    "pattern": "plain",
+    "material": "",
+    "formality": 2,
+    "warmth": "light",
+    "occasions": [
+     "casual",
+     "work",
+     "date"
+    ],
+    "confidence": "sure",
+    "owned_match": ""
+   },
+   {
+    "name": "Dunkle Jeans",
+    "category": "bottom",
+    "color_name": "dunkelblau",
+    "color_hex": "#2F3B4A",
+    "pattern": "plain",
+    "material": "",
+    "formality": 2,
+    "warmth": "medium",
+    "occasions": [
+     "casual",
+     "work",
+     "date",
+     "outdoor"
+    ],
+    "confidence": "sure",
+    "owned_match": ""
+   },
+   {
+    "name": "Slingback-Pumps",
+    "category": "shoes",
+    "color_name": "hell",
+    "color_hex": "#E8E0D8",
+    "pattern": "plain",
+    "material": "",
+    "formality": 4,
+    "warmth": "light",
+    "occasions": [
+     "date",
+     "festive",
+     "work"
+    ],
+    "confidence": "medium",
+    "owned_match": ""
+   }
+  ],
+  "detected_occasion": "date",
+  "rating": {
+   "verdict": "Schlicht und elegant",
+   "colors": "strong",
+   "coherence": "good",
+   "occasion_match": "good",
+   "colors_why": "Das weiße T-Shirt, die dunkle Jeans und die hellen Schuhe bilden einen klaren, ruhigen Kontrast.",
+   "coherence_why": "Das einfache Oberteil und die schmal geschnittene Jeans passen gut zusammen; die eleganten Schuhe setzen einen stärkeren Akzent.",
+   "occasion_why": "Für ein Date wirkt die Kombination aus T-Shirt, Jeans und Pumps gepflegt und lässig-elegant.",
+   "confidence": "high",
+   "summary": "Ein cleanes, unkompliziertes Outfit mit gutem Kontrast. Die Schuhe heben den Look etwas an und machen ihn sofort angezogener."
+  },
+  "strengths": [
+   "Klarer, zeitloser Farbkontrast",
+   "Gute Balance aus lässig und elegant",
+   "Die Schuhe geben dem Look Struktur"
+  ],
+  "improvements": [
+   {
+    "tip": "Wenn es noch stimmiger wirken soll, ersetze die sehr eleganten Schuhe durch etwas schlichtere Heels oder Loafer.",
+    "swap_from": "Slingback-Pumps",
+    "swap_to": "schlichtere Pumps"
+   },
+   {
+    "tip": "Ein Gürtel in einer ähnlichen Farbe wie die Schuhe könnte den Look optisch abrunden.",
+    "swap_from": "",
+    "swap_to": "schmaler Gürtel"
+   }
+  ],
+  "pairings": [
+   {
+    "owned_piece": "Blazer",
+    "idea": "Für mehr Struktur über dem weißen T-Shirt tragen."
+   },
+   {
+    "owned_piece": "Jeansjacke",
+    "idea": "Für einen lässigeren Alltagslook darüber kombinieren."
+   },
+   {
+    "owned_piece": "Trenchcoat",
+    "idea": "Als leichte Außenschicht für einen gepflegten Eindruck."
+   }
+  ],
+  "care_tip": "Weiße Baumwoll-Tops am besten getrennt und bei niedriger Temperatur waschen.",
+  "note": "Das Foto ist monochrom, daher ist die genaue Farbwirkung nur eingeschränkt beurteilbar."
+ }
+}

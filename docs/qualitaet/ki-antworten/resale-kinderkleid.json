@@ -8,70 +8,70 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "Unbekannte Marke Sweatshirt mit Pferde-Motiv",
+   "title": "Unbekannt Pferde-Motiv Oberteil",
    "brand": "",
-   "category": "Sweatshirt",
+   "category": "Oberteil",
    "size": "",
    "color": "Rot",
    "material": "",
-   "audience": "unknown"
+   "audience": "unisex"
   },
   "brand_confidence": "low",
   "condition": {
    "grade": "good",
    "flaws": [],
-   "summary": "Der Stoff und das Motiv wirken gebraucht, aber ohne klar erkennbare Schäden. Der genaue Zustand ist wegen der einzelnen Detailaufnahme nur eingeschränkt beurteilbar."
+   "summary": "Der sichtbare Zustand wirkt insgesamt ordentlich; auf dem Foto sind keine klaren Schäden erkennbar. Eine genaue Beurteilung von Material, Größe und möglichen kleinen Gebrauchsspuren ist nicht möglich."
   },
   "price": {
-   "low": 5,
-   "typical": 10,
-   "high": 15,
+   "low": 3,
+   "typical": 7,
+   "high": 12,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 5,
-    "typical": 10,
-    "high": 15,
+    "low": 4,
+    "typical": 7,
+    "high": 12,
     "sell_days": 14,
-    "note": "Gut für auffällige Kleidung und günstige Einzelteile."
+    "note": "Passt gut für günstige Mode mit Motiv und erreicht viele private Käufer."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 4,
-    "typical": 8,
-    "high": 12,
+    "low": 3,
+    "typical": 6,
+    "high": 10,
     "sell_days": 21,
-    "note": "Eher für lokale Abholung oder als günstiges Teil geeignet."
+    "note": "Eher für lokale Abholung oder wenn es als günstiges Einzelteil oder Bundle verkauft wird."
    },
    {
     "marketplace": "ebay",
-    "low": 5,
-    "typical": 9,
-    "high": 14,
-    "sell_days": 28,
-    "note": "Kann mit dem Motiv gefunden werden, ist aber ohne Marke eher langsam."
+    "low": 4,
+    "typical": 7,
+    "high": 12,
+    "sell_days": 30,
+    "note": "Okay für breite Sichtbarkeit, aber bei unbekannter Marke meist kein großer Aufpreis."
    }
   ],
   "best_market": "vinted",
   "listing": {
-   "title": "Sweatshirt rot mit Pferde-Motiv",
-   "description": "Rotes Sweatshirt mit großem Pferde-Motiv auf der Vorderseite. Größe ist auf dem Foto nicht erkennbar. Material und Marke sind nicht ablesbar. Gebraucht, keine klar erkennbaren Schäden auf dem Bild. Privatverkauf.",
+   "title": "Pferde-Motiv Oberteil rot",
+   "description": "Oberteil in Rot mit großem Pferde-Motiv vorne. Größe ist nicht erkennbar, bitte den Fotos entnehmen oder nachfragen. Material und Marke sind nicht ablesbar. Zustand insgesamt gut, keine klaren Schäden auf dem Foto erkennbar. Privatverkauf.",
    "hashtags": [
-    "sweatshirt",
     "pferdemotiv",
-    "rot",
     "oberteil",
-    "gebraucht"
+    "rot",
+    "tiermotiv",
+    "vintage"
    ]
   },
   "tips": [
-   "Ein Foto vom Etikett mit Größe und Material erhöht die Chance auf Verkauf.",
-   "Das Motiv und die Vorderseite glatt fotografieren, damit das Pferd gut erkennbar ist.",
-   "Im Herbst und Winter einstellen, dann passt die Nachfrage besser."
+   "Ein Foto vom Etikett/Größenlabel hinzufügen, falls vorhanden.",
+   "Das Motiv und die Farbe bei Tageslicht fotografieren.",
+   "Als günstiges Einzelteil oder im Bundle mit weiterer Kleidung einstellen."
   ],
-  "search_query": "Pferde Sweatshirt rot",
-  "note": "Marke, Größe und Material sind auf dem Foto nicht erkennbar."
+  "search_query": "Pferde Motiv Oberteil",
+  "note": "Marke, Größe und Material sind auf dem Foto nicht erkennbar, daher nur eine grobe Schätzung."
  }
 }

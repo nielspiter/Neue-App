@@ -40,8 +40,7 @@ enum AppRecipe {
         subscriptions: SubscriptionConfig(
             yearlyID: "verkaufsklar.premium.yearly",
             monthlyID: "verkaufsklar.premium.monthly",
-            weeklyID: "verkaufsklar.premium.weekly",
-            trialDays: 3
+            trialDays: 7
         ),
         legal: LegalLinks(
             privacy: URL(string: "https://nielspiter.github.io/Neue-App/verkaufsklar/privacy.html")!,

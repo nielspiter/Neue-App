@@ -10,54 +10,48 @@
   "species_seen": "cat",
   "area_seen": "eye",
   "photo_quality": "good",
-  "urgency": "soon",
-  "urgency_reason": "Die Augen wirken insgesamt klar, aber das linke Auge sieht etwas enger aus und sollte in den nächsten Tagen beobachtet werden.",
-  "headline": "Leicht ungleich wirkende Augen bei einer schwarzen Katze",
+  "urgency": "watch",
+  "urgency_reason": "Ich sehe keine klare Rötung, Schwellung oder Verletzung am Auge und das Tier wirkt wach.",
+  "headline": "Beide Augen wirken klar und unauffällig",
   "observations": [
-   "Ich sehe eine schwarze Katze von vorne.",
-   "Die Augen sind offen und wirken klar, ohne deutliche Rötung oder starken Ausfluss.",
-   "Das linke Auge wirkt etwas kleiner bzw. etwas enger als das rechte.",
-   "Ohren, Nase und Fell wirken auf diesem Foto unauffällig."
+   "Die Katze ist gut sichtbar und schaut direkt in die Kamera.",
+   "Beide Augen wirken offen und ungefähr gleich groß.",
+   "Ich sehe keinen klaren Ausfluss, keine starke Rötung und keine deutliche Schwellung.",
+   "Die Augenoberfläche wirkt auf dem Foto insgesamt klar."
   ],
   "possible_causes": [
    {
-    "name": "leichte Reizung oder Fremdkörper",
-    "likelihood": "possible",
-    "explanation": "Ein Auge kann kurzzeitig enger wirken, wenn es gereizt ist."
+    "name": "Unauffälliger Normalbefund",
+    "likelihood": "likely",
+    "explanation": "Das Foto zeigt kein klares Problem am Auge."
    },
    {
-    "name": "Beginn einer Augenentzündung",
+    "name": "Leichte Reizung",
     "likelihood": "possible",
-    "explanation": "Leichte Veränderungen können am Anfang noch ohne starken Ausfluss aussehen."
-   },
-   {
-    "name": "normale Blick- oder Lichtunterschiede",
-    "likelihood": "less_likely",
-    "explanation": "Der Unterschied kann auch durch den Blickwinkel oder das Licht entstehen."
+    "explanation": "Eine milde Reizung kann auch ohne deutliche Zeichen auf einem Foto bestehen."
    }
   ],
   "warning_signs": [
-   "Das Auge wird geschlossen gehalten.",
-   "Es kommen Ausfluss, Rötung oder Schwellung dazu.",
-   "Die Katze reibt das Auge stark.",
-   "Das Auge wirkt plötzlich trüb oder blau-grau."
+   "Das Auge bleibt geschlossen oder wird zusammengekniffen.",
+   "Das Auge wird plötzlich trüb, blau oder sehr rot.",
+   "Es kommt gelber oder grüner Ausfluss dazu.",
+   "Die Katze reibt stark am Auge oder wirkt schmerzhaft."
   ],
   "until_vet": [
-   "Beobachte das Auge in den nächsten Tagen bei gutem Licht.",
-   "Mach ein neues Foto von vorn und von der Seite.",
-   "Achte darauf, ob die Katze sich am Auge reibt oder blinzelt.",
-   "Halte die Katze ruhig und vermeide Stress."
+   "Beobachte die Augen in den nächsten Tagen weiter.",
+   "Mache bei Bedarf ein neues Foto im gleichen Licht.",
+   "Achte darauf, ob die Katze normal frisst und sich normal verhält."
   ],
   "vet_questions": [
-   "Seit wann wirkt das Auge anders?",
-   "Gibt es Blinzeln, Reiben oder Ausfluss?",
-   "Hat die Katze sonst normalen Appetit und normales Verhalten?"
+   "Wenn sich etwas verändert: seit wann genau ist es so?",
+   "Falls ein Ausfluss oder Blinzeln dazukommt: betrifft es ein Auge oder beide?",
+   "Ist die Katze sonst fit und frisst normal?"
   ],
-  "follow_up_days": 3,
+  "follow_up_days": 7,
   "body_condition": {
    "score": 0,
    "summary": ""
   },
-  "note": "Auf dem Foto ist nur der Kopf gut zu sehen; eine sichere Diagnose ist nicht möglich."
+  "note": ""
  }
 }

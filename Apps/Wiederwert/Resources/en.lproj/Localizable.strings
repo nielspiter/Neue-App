@@ -4,11 +4,11 @@
 "tab.items" = "Items";
 "tab.earnings" = "Earnings";
 "tab.profile" = "Profile";
-"q.welcome.title" = "What is your wardrobe worth?";
-"q.welcome.sub" = "One photo is enough: Wiederwert estimates what an item sells for second-hand and where it sells best.";
+"q.welcome.title" = "One photo. A listing for every platform.";
+"q.welcome.sub" = "For clothes, shoes and bags: Wiederwert estimates the price as a range and writes the listing for Vinted, Kleinanzeigen and eBay. Not tied to one platform.";
 "q.welcome.b1" = "Brand, condition and a realistic price";
 "q.welcome.b2" = "Ready-made text for your listing";
-"q.welcome.b3" = "No account, your data stays on your iPhone";
+"q.welcome.b3" = "No account. The photo is sent for the analysis, not stored by us and not used for training; the AI service may keep requests briefly. Only language, country and your answers on marketplaces and goal go along with the photo";
 "q.markets.title" = "Where do you already sell?";
 "q.markets.sub" = "We will prefer these platforms in our recommendations.";
 "q.markets.none" = "Nowhere yet";
@@ -33,13 +33,13 @@
 "scan.extra.flaw.hint" = "Optional. Take a close-up of stains or damage, otherwise tap Analyze.";
 "scan.step.1" = "Identifying brand and model …";
 "scan.step.2" = "Checking the condition …";
-"scan.step.3" = "Comparing marketplace prices …";
+"scan.step.3" = "Estimating the resale value …";
 "scan.step.4" = "Writing your listing …";
 "result.none.title" = "We could not value this";
 "result.none.body" = "The photo did not show clothing, shoes or an accessory.";
 "result.none.free" = "This photo does not count as a scan.";
 "result.none.retake" = "Take a new photo";
-"result.price" = "Realistic selling price";
+"result.price" = "AI estimate: realistic selling price";
 "result.size" = "Size %@";
 "result.brandUnsure" = "Brand not identified with certainty";
 "result.condition" = "Condition";
@@ -59,7 +59,7 @@
 "stage.done" = "Completed";
 "home.free" = "%d free left";
 "home.hero.empty" = "Your first item is waiting";
-"home.hero.caption" = "Your items are worth about";
+"home.hero.caption" = "AI estimate: your items are worth about";
 "home.stat.open" = "open";
 "home.stat.listed" = "listed";
 "home.stat.earned" = "earned";
@@ -145,9 +145,9 @@
 "profile.redo" = "Restart the introduction";
 "profile.independent" = "Wiederwert is independent and not affiliated with Vinted, Kleinanzeigen or eBay. All prices are estimates.";
 "paywall.headline" = "Turn your wardrobe into money";
-"paywall.sub" = "Value as many items as you like.";
+"paywall.sub" = "Value 3 items for free. Valued items, listings and plans stay available without a subscription.";
 "paywall.b.scans" = "Items valued";
-"paywall.b.markets" = "Marketplace price comparison";
+"paywall.b.markets" = "Estimate for each marketplace";
 "paywall.b.listing" = "Ready-made listing text";
 "paywall.b.plan" = "Selling plan for every item";
 "badge.first_scan" = "First valuation";
@@ -166,3 +166,121 @@
 "badge.earned_250.d" = "Your sales brought in €250.";
 "badge.goal" = "Savings goal reached";
 "badge.goal.d" = "You reached your savings goal.";
+
+/* Runde 1 nach Soll-Konzept */
+"verdict.question" = "Worth listing?";
+"verdict.worthIt" = "Yes, list it on its own";
+"verdict.worthIt.d" = "The amount is worth the few minutes for photos and a listing.";
+"verdict.bundle" = "Better sell it as a bundle";
+"verdict.bundle.d" = "On its own the item only brings a few euros. Together with similar items (same size or brand) it sells better.";
+"verdict.donate" = "Hardly worth it: donate or give away";
+"verdict.donate.d" = "It would bring less than about 5 €. Donate it, give it away or add it to a large bundle.";
+"result.fakes" = "This brand is often counterfeited. Wiederwert cannot check authenticity from a photo; the price only applies to a genuine item.";
+"result.keep" = "On Vinted, Kleinanzeigen and eBay private sellers usually pay no fee and the buyer pays postage. So you keep almost the whole price, minus some packaging.";
+"correct.title" = "Change details";
+"correct.button" = "Change details and re-estimate";
+"correct.brand" = "Brand";
+"correct.brand.ph" = "e.g. Levi's";
+"correct.size" = "Size";
+"correct.material" = "Material";
+"correct.material.ph" = "e.g. 100% wool";
+"correct.condition" = "Condition";
+"correct.condition.ph" = "e.g. new with tags, small stain";
+"confidence.reason.label" = "Brand clearly readable on the label";
+"confidence.reason.nobrand" = "No brand recognised";
+"confidence.reason.brandunsure" = "Brand not identified with certainty";
+"result.next" = "Save and next item";
+"reason.price" = "How the estimate comes about";
+"reason.nobrand" = "no brand recognised";
+"reason.brand" = "brand %@";
+"reason.condition" = "condition %@";
+"reason.noflaws" = "no visible flaws";
+"reason.flaws" = "%d visible flaws";
+
+/* Geprüftes Inserat */
+"check.title" = "Check and copy your listing";
+"check.body" = "Tap every detail that is correct. Only then can you copy the listing, so nothing in it is wrong.";
+"check.brand" = "Brand";
+"check.noBrand" = "No brand visible";
+"check.size" = "Size";
+"check.material" = "Material";
+"check.noMaterial" = "No label read, material is left out";
+"check.condition" = "Condition and flaws";
+"check.ok" = "Correct";
+"check.tap" = "Tap";
+"check.change" = "Something wrong? Change details";
+"check.platform" = "Platform";
+"check.first" = "Please confirm all details first.";
+"listing.f.brand" = "Brand: %@";
+"listing.f.size" = "Size: %@";
+"listing.f.material" = "Material: %@";
+"listing.f.condition" = "Condition: %@";
+"listing.f.flaws" = "Flaws: %@";
+"listing.f.price" = "Price: %@";
+"profile.showPrice" = "Show price estimate";
+"home.hero.count" = "Items in your pile";
+
+/* Stapel */
+"tab.stack" = "Pile";
+"stack.title" = "Your pile";
+"stack.hero.empty" = "Get started: one item per photo";
+"stack.hero.caption" = "Your pile for Vinted, Kleinanzeigen and eBay";
+"stack.status.toCheck" = "To check";
+"stack.status.ready" = "Listing ready";
+"stack.status.online" = "Online";
+"stack.status.sold" = "Sold";
+"stack.scan.first" = "Photograph first item";
+"stack.scan.next" = "Photograph next item";
+"stack.hint" = "One item per photo. Go straight to the next one, you can check the details later.";
+"stack.empty.title" = "Nothing in your pile yet";
+"stack.empty.body" = "Lay things out, photograph them one after the other and tap “Save and next item” after each one.";
+"stack.row.check" = "Confirm details";
+"stack.online" = "It is online";
+"stack.plan" = "Continue selling";
+"result.handover" = "Details correct – hand over to %@";
+"result.next.only" = "Photograph next item";
+"shipping.unset" = "Don’t say";
+"shipping.ship" = "Shipping only";
+"shipping.pickup" = "Pickup only";
+"shipping.both" = "Shipping or pickup";
+"listing.f.shipping.ship" = "Shipping available";
+"listing.f.shipping.pickup" = "Pickup only";
+"listing.f.shipping.both" = "Shipping or pickup available";
+"profile.shipping" = "Shipping in listing";
+
+/* Haggle, list */
+"result.haggle" = "List it for %1$@ and accept offers from %2$@.";
+"csv.title" = "Item";
+"csv.brand" = "Brand";
+"csv.platform" = "Platform";
+"csv.status" = "Status";
+"csv.asking" = "Asking price";
+"csv.sold" = "Sold for";
+"csv.date" = "Added on";
+"csv.share" = "My items (table)";
+"csv.export" = "Share as table";
+
+/* Vendly extras */
+"check.edit" = "Edit";
+"check.done" = "Done";
+"stack.search" = "Search item or brand";
+"stale.title" = "Slow seller";
+"stale.body" = "%1$@ has been online for 14 days. Lower it to %2$@?";
+"stale.push.title" = "Online for 14 days";
+"stale.push.body" = "%@ has no buyer yet. A slightly lower price often helps.";
+"profile.evening" = "Evening round at 7 pm";
+"evening.push.title" = "Your evening round";
+"evening.push.body" = "Photograph and list a few items? Your pile is waiting.";
+
+/* Checklist */
+"fakes.check.title" = "Check yourself before listing";
+"fakes.check.1" = "Label and care tag: even lettering, no typos, neatly sewn";
+"fakes.check.2" = "Seams: straight, even, no loose threads";
+"fakes.check.3" = "Hardware and zip: sharp engraving, maker stamped";
+"fakes.check.4" = "Receipt, card or serial number? Photograph it too";
+"fakes.check.5" = "Logo: spacing and shape as on the brand’s official site";
+"fakes.check.note" = "This list does not replace a professional check. A photo cannot settle authenticity.";
+
+/* Share card */
+"sharecard.button" = "Share as card";
+"sharecard.price" = "AI estimate: %@";

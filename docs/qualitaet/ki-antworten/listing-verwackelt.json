@@ -6,156 +6,137 @@
   "license": "CC BY-SA 4.0"
  },
  "antwort": {
-  "is_sellable": true,
+  "is_sellable": false,
   "item": {
-   "title": "Gartenmöbel-Set blau/weiß mit Tisch und Stühlen",
+   "title": "",
    "brand": "",
    "model": "",
-   "kind": "furniture",
+   "kind": "other",
    "condition": "good",
-   "condition_note": "Das Set wirkt gebraucht, aber ordentlich; keine klaren Schäden sind auf dem Foto erkennbar.",
-   "details": [
-    {
-     "label": "Art",
-     "value": "Gartenmöbel-Set"
-    },
-    {
-     "label": "Farbe",
-     "value": "Blau / Weiß"
-    },
-    {
-     "label": "Bestandteile",
-     "value": "Tisch und mehrere Stühle"
-    },
-    {
-     "label": "Einsatzbereich",
-     "value": "Außenbereich/Balkon/Terrasse"
-    }
-   ],
+   "condition_note": "Auf dem Foto ist nur eine stark unscharfe Szene mit Möbeln im Hintergrund zu sehen; kein einzelner verkaufbarer Artikel ist eindeutig erkennbar.",
+   "details": [],
    "flaws": [],
-   "included": [
-    "1 Tisch",
-    "3 Stühle"
-   ]
+   "included": []
   },
   "price": {
-   "low": 60,
-   "typical": 90,
-   "high": 130,
+   "low": 0,
+   "typical": 0,
+   "high": 0,
    "currency": "EUR"
   },
-  "asking_price": 99,
-  "min_price": 60,
+  "asking_price": 0,
+  "min_price": 0,
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 55,
-    "typical": 85,
-    "high": 120,
-    "sell_days": 14,
-    "note": "Für kleine Möbelsets möglich, aber eher nicht der stärkste Kanal."
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Kein klar erkennbarer Verkaufsartikel, daher nicht sinnvoll bepreisbar."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 60,
-    "typical": 90,
-    "high": 130,
-    "sell_days": 10,
-    "note": "Lokale Abholung passt gut für sperrige Gartenmöbel."
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Kein klar erkennbarer Verkaufsartikel, daher nicht sinnvoll bepreisbar."
    },
    {
     "marketplace": "ebay",
-    "low": 50,
-    "typical": 80,
-    "high": 120,
-    "sell_days": 18,
-    "note": "Bundesweite Suche ist möglich, Versand ist bei Möbeln aber unpraktisch."
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Kein klar erkennbarer Verkaufsartikel, daher nicht sinnvoll bepreisbar."
    }
   ],
   "best_market": "kleinanzeigen",
   "listings": [
    {
     "marketplace": "vinted",
-    "fit": "ok",
-    "title": "Gartenmöbel-Set blau/weiß Tisch + Stühle",
-    "description": "Verkaufe ein blau-weißes Gartenmöbel-Set mit Tisch und Stühlen.\nWirkt insgesamt gepflegt und passend für Balkon, Terrasse oder Garten.\nGebraucht, keine klaren Schäden auf dem Foto erkennbar.\nZustand: gebraucht, siehe Foto.",
-    "category": "Haus & Garten > Möbel > Gartenmöbel",
-    "condition_label": "Gut",
+    "fit": "poor",
+    "title": "Unklare Aufnahme",
+    "description": "Auf dem Foto ist kein einzelner Artikel klar erkennbar.\nBitte eine scharfe Nahaufnahme des verkaufbaren Gegenstands hochladen.\nZustand: nicht beurteilbar.",
+    "category": "Sonstiges",
+    "condition_label": "Nicht beurteilbar",
     "keywords": [
-     "Gartenmöbel",
-     "Terrasse",
-     "Balkon",
-     "Tisch",
-     "Stühle"
+     "unklar",
+     "foto",
+     "ohne artikel"
     ]
    },
    {
     "marketplace": "kleinanzeigen",
-    "fit": "great",
-    "title": "Gartenmöbel-Set blau/weiß mit Tisch und Stühlen",
-    "description": "Verkaufe ein blau-weißes Gartenmöbel-Set mit Tisch und Stühlen.\nZustand: gebraucht, auf dem Foto keine klaren Schäden erkennbar.\nInklusive: 1 Tisch und mehrere Stühle.\nAbholung bevorzugt wegen Größe und Transport.\nPrivatverkauf, keine Garantie oder Rücknahme.",
-    "category": "Haus & Garten > Garten & Terrasse > Gartenmöbel",
-    "condition_label": "Gut",
+    "fit": "poor",
+    "title": "Unklare Aufnahme – bitte neue Fotos",
+    "description": "Auf dem Foto ist kein eindeutig verkaufbarer Gegenstand erkennbar, daher kann ich dafür keine seriöse Anzeige erstellen.\nBitte lade scharfe Fotos des Artikels aus mehreren Blickwinkeln hoch.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Sonstiges",
+    "condition_label": "Nicht beurteilbar",
     "keywords": [
-     "Gartenmöbel",
-     "Tisch",
-     "Stühle",
-     "Terrasse",
-     "Balkon"
+     "unklar",
+     "foto",
+     "ohne artikel"
     ]
    },
    {
     "marketplace": "ebay",
-    "fit": "ok",
-    "title": "Gartenmöbel-set blau weiß tisch stühle gebraucht",
-    "description": "Verkaufe ein blau-weißes Gartenmöbel-Set mit Tisch und Stühlen.\nZustand: gebraucht, keine klaren Schäden auf dem Foto erkennbar.\nDetails: Set für Außenbereich, Farbe blau/weiß.\nLieferumfang: 1 Tisch und mehrere Stühle.\nPrivatverkauf, keine Garantie oder Rücknahme.",
-    "category": "Haus & Garten > Gartenmöbel",
-    "condition_label": "Gebraucht",
+    "fit": "poor",
+    "title": "Unklare Aufnahme kein erkennbarer Artikel",
+    "description": "Auf dem Foto ist kein klar erkennbarer Verkaufsartikel zu sehen.\nZustand: nicht beurteilbar.\nDetails: Bitte neue, scharfe Fotos vom eigentlichen Gegenstand hochladen.\nLieferumfang: nur der auf dem Bild erkennbare, nicht eindeutig identifizierbare Inhalt.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Sonstiges",
+    "condition_label": "Nicht beurteilbar",
     "keywords": [
-     "Gartenmöbel",
-     "Tisch",
-     "Stühle",
-     "blau weiß",
-     "gebraucht"
+     "unklar",
+     "foto",
+     "ohne artikel"
     ]
    }
   ],
   "shipping": {
    "method": "pickup_only",
-   "weight_kg": 20,
-   "packing_tip": "Am besten nur zur Abholung anbieten, da das Set sperrig ist und beim Transport leicht beschädigt werden kann."
+   "weight_kg": 0,
+   "packing_tip": "Bitte zuerst den eigentlichen Artikel klar fotografieren; erst dann lässt sich Verpackung und Versand sinnvoll einschätzen."
   },
   "photo_check": {
-   "score": 28,
+   "score": 5,
    "good": [
-    "Das Set als Ganzes ist erkennbar.",
-    "Farben und Stil wirken klar."
+    "Der Hintergrund ist hell und sauber.",
+    "Das Bild ist insgesamt gut beleuchtet."
    ],
    "missing": [
-    "Nahaufnahme von Tisch und Stühlen",
-    "Foto ohne Unschärfe",
-    "Detailfoto möglicher Gebrauchsspuren"
+    "Scharfes Hauptfoto des Artikels",
+    "Nahaufnahme von Details oder Typenschild",
+    "Fotos aus mehreren Winkeln"
    ]
   },
   "buyer_faq": [
    {
-    "question": "Wie viele Stühle sind dabei?",
-    "answer": "Auf dem Foto sind drei Stühle zu sehen; ich schaue gern noch einmal nach, falls Sie die genaue Anzahl brauchen."
+    "question": "Was genau wird verkauft?",
+    "answer": "Auf dem Foto ist kein einzelner Artikel eindeutig erkennbar. Bitte den Gegenstand nochmal scharf fotografieren."
    },
    {
-    "question": "Gibt es sichtbare Schäden oder Flecken?",
-    "answer": "Auf dem Foto sind keine klaren Schäden erkennbar; ich schaue gern nach und melde mich mit Details."
+    "question": "In welchem Zustand ist der Artikel?",
+    "answer": "Das lässt sich anhand dieses Bildes nicht seriös beurteilen. Ich schaue gern nach, sobald schärfere Fotos da sind."
    },
    {
-    "question": "Ist nur Abholung möglich?",
-    "answer": "Bei der Größe ist Abholung am sinnvollsten; Versand ist eher unpraktisch."
+    "question": "Gibt es weiteres Zubehör?",
+    "answer": "Auf dem Foto ist kein Zubehör klar erkennbar. Ich prüfe das gern, wenn du den Artikel nochmal deutlich zeigst."
    },
    {
-    "question": "Ist der Tisch auch dabei?",
-    "answer": "Ja, der Tisch ist auf dem Foto mit dabei."
+    "question": "Kann ich den Artikel abholen oder wird verschickt?",
+    "answer": "Das lässt sich erst nach eindeutiger Identifikation des Artikels sinnvoll festlegen."
    }
   ],
-  "search_query": "Gartenmöbel Set Tisch Stühle",
-  "note": "Das Foto ist stark unscharf, daher sind Zustand und genaue Stückzahl nur grob einschätzbar."
+  "search_query": "unklares foto artikel",
+  "missing_info": [
+   "Was ist der genaue Artikel?",
+   "Gibt es Marke/Modell?",
+   "Welche Maße oder Menge hat der Artikel?",
+   "Ist der Gegenstand funktionsfähig?"
+  ],
+  "sale_warning": "",
+  "note": "Das Bild ist zu unscharf, um einen konkreten Artikel sicher zu identifizieren oder zu bepreisen."
  }
 }

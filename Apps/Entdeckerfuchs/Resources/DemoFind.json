@@ -1,0 +1,26 @@
+{
+  "subject_kind": "animal",
+  "name": "Marienkäfer",
+  "display_name": "ein Marienkäfer",
+  "category": "animals",
+  "confidence": "fairly_sure",
+  "look_closer": "Hat er schwarze Punkte auf dem roten Rücken?",
+  "alternative": "ein Feuerwanzen-Käfer",
+  "explanation": [
+    "Ein Marienkäfer ist ein kleiner Käfer mit roten Flügeldecken.",
+    "Er frisst Blattläuse und hilft so den Pflanzen.",
+    "Auf deinem Foto sitzt er auf einem grünen Blatt."
+  ],
+  "fun_fact": "Unter den roten Flügeldecken versteckt der Marienkäfer dünne Flügel zum Fliegen.",
+  "traits": ["red", "round", "tiny", "alive", "has_legs", "flies", "outdoors", "unbekannt"],
+  "safety": "none",
+  "safety_note": "",
+  "quiz": [
+    { "question": "Was frisst ein Marienkäfer am liebsten?", "options": ["Blattläuse", "Äpfel", "Gras"], "correct": 0 },
+    { "question": "Welche Farbe hat sein Rücken?", "options": ["Blau", "Rot", "Lila"], "correct": 1 },
+    { "question": "Kann ein Marienkäfer fliegen?", "options": ["Nein, nie", "Nur im Winter", "Ja"], "correct": 2 }
+  ],
+  "mission": "Finde noch etwas, das rot ist.",
+  "parent_tip": "Fragt beim Abendessen: Welche Tiere helfen Pflanzen im Garten?",
+  "refusal": ""
+}

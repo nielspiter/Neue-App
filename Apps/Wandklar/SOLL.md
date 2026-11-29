@@ -27,6 +27,20 @@ Quelle der Marktdaten: `docs/branche/06-alltag-natur-schrift.md`, Abschnitt „W
 keinen Rundgang im Simulator (Stufe 1) und keine Testfotos gegen die KI (Stufe 2). Was nur am Bild zu prüfen wäre,
 ist „nicht prüfbar“ und zählt 0. Die Punktzahl ist deshalb unsicherer als bei Apps mit Fotos.
 
+## Funktionsvergleich (Stand 2026-11-28)
+
+Ganze Tabelle: `docs/branche/funktionen/Wandklar.md` (13 Apps, 21 Funktionen). N5: 7 von 9 Muss-Funktionen ganz.
+
+- **Neu aus dem Vergleich:** Rund ein Dutzend fast gleicher Schimmel-Erkenner (Artname, „giftig“, Wochenabo), alle
+  winzig. Zwei kleine deutsche Apps machen je einen unserer Bausteine sehr gut: „Soll ich lüften?“ und
+  „Luftfeuchtigkeit - Taupunkt“.
+- **Übernehmen (Muss):** immer eine zweite mögliche Erklärung (P2); Wochenabo streichen; „Black mould“ aus der
+  KI-Anweisung nehmen; falschen Datenschutz-Satz berichtigen.
+- **Übernehmen (Kür):** Messgerät fotografieren statt abtippen; Zeile „Jetzt lüften bringt etwas / nichts“; Satz
+  „Bleib in diesem Raum unter … %“; fehlendes Foto gezielt erbitten (Vorbild RepairLens); Mängelanzeige als ein Dokument.
+- **Vorsprung:** Ursache statt Art, Verlauf mit Wachstum, feste Grenze zum Fachbetrieb, Mängelanzeige, Erinnerung.
+- **Weglassen:** Artname und Giftigkeit, Trefferquote in Prozent, KI-Gespräch, Werbung, Produkt-Tipps.
+
 ## 1. Für wen und wofür (ein Satz)
 
 Für Mieter und Eigentümer in Deutschland, Österreich und der Schweiz, die einen Fleck an Wand oder Decke entdeckt

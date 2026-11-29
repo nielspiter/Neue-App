@@ -6,75 +6,66 @@
   "license": "CC BY-SA 4.0"
  },
  "antwort": {
-  "is_fashion_item": true,
+  "is_fashion_item": false,
   "item": {
-   "title": "Arbeitsanzug / Schweißerschutzkleidung",
+   "title": "",
    "brand": "",
-   "category": "Arbeitskleidung",
+   "category": "",
    "size": "",
-   "color": "grau-lila",
+   "color": "",
    "material": "",
-   "audience": "unisex"
+   "audience": "unknown"
   },
   "brand_confidence": "low",
   "condition": {
    "grade": "good",
-   "flaws": [
-    "sichtbare Gebrauchsspuren",
-    "mögliche Funken- und Schmutzspuren"
-   ],
-   "summary": "Der Anzug wirkt gebraucht, insgesamt aber noch tragbar. Eine genaue Beurteilung von Material und eventuellen kleinen Schäden ist auf dem Foto nur eingeschränkt möglich."
+   "flaws": [],
+   "summary": "Auf dem Bild ist keine klar identifizierbare Fashion-/Kleidungsware erkennbar, sondern eine Person bei Schleifarbeiten; der Gegenstand selbst ist nicht separat beurteilbar."
   },
   "price": {
-   "low": 8,
-   "typical": 15,
-   "high": 25,
+   "low": 0,
+   "typical": 0,
+   "high": 0,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 8,
-    "typical": 15,
-    "high": 22,
-    "sell_days": 25,
-    "note": "Gut für günstige Arbeitskleidung, wenn die Fotos sauber und klar sind."
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht passend für Vinted, da kein klar erkennbares Kleidungs- oder Modeitem."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 10,
-    "typical": 18,
-    "high": 25,
-    "sell_days": 14,
-    "note": "Lokale Abholung passt bei Arbeitskleidung oft gut und spart Versand."
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht sinnvoll einstellbar, weil das eigentliche Objekt nicht als Verkaufsware erkennbar ist."
    },
    {
     "marketplace": "ebay",
-    "low": 7,
-    "typical": 14,
-    "high": 20,
-    "sell_days": 30,
-    "note": "Weniger stark als bei spezialisierten oder markenstarken Artikeln."
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Ohne identifizierbares Item keine realistische Ebay-Bewertung möglich."
    }
   ],
   "best_market": "kleinanzeigen",
   "listing": {
-   "title": "Arbeitsanzug / Schweißerschutzkleidung grau-lila",
-   "description": "Gebrauchter Arbeitsanzug in grau-lila, geeignet als Arbeits- oder Schweißerschutzkleidung. Größe ist auf dem Foto nicht erkennbar. Material und genaue Marke sind nicht erkennbar. Sichtbare Gebrauchsspuren und mögliche Schmutz- bzw. Funkenspuren vorhanden. Privatverkauf.",
-   "hashtags": [
-    "Arbeitsanzug",
-    "Schweißerschutz",
-    "Arbeitskleidung",
-    "Schutzkleidung",
-    "unisex"
-   ]
+   "title": "",
+   "description": "Auf dem Foto ist kein eindeutig identifizierbarer Mode- oder Gebrauchsartikel als Verkaufsgegenstand erkennbar. Daher keine seriöse Preisbewertung möglich. Private sale.",
+   "hashtags": []
   },
   "tips": [
-   "Die Größe und das Etikett fotografieren, wenn vorhanden.",
-   "Den Anzug sauber und gebügelt zeigen, das erhöht die Verkaufschance.",
-   "Als günstiges Bundle mit weiterer Arbeitskleidung anbieten."
+   "Bitte ein separates, gut beleuchtetes Foto des konkreten Artikels hochladen.",
+   "Label, Marke und Größenetikett zeigen, falls vorhanden.",
+   "Bei sichtbaren Gebrauchsspuren Nahaufnahmen ergänzen."
   ],
-  "search_query": "Arbeitsanzug Schweißerschutz",
-  "note": "Marke, Größe und Material sind auf dem Foto nicht lesbar, daher ist die Schätzung nur grob."
+  "search_query": "",
+  "note": "Das Bild zeigt keine klar erkennbare Fashion-Artikel; daher ist keine sinnvolle Resale-Schätzung möglich."
  }
 }

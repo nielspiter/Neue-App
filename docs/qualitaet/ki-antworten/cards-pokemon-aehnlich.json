@@ -20,6 +20,7 @@
    "year": ""
   },
   "identification_confidence": "low",
+  "alternatives": [],
   "condition": {
    "grade": "good",
    "centering": 0,
@@ -27,7 +28,7 @@
    "edges": 0,
    "surface": 0,
    "flaws": [],
-   "summary": "Auf dem Bild ist keine einzelne, klar identifizierbare Sammelkarte zu sehen, sondern eine Spielsituation mit mehreren Karten auf einem Tisch. Eine seriöse Kartenbestimmung ist so nicht möglich."
+   "summary": "Auf dem Foto ist keine einzelne, klar lesbare Sammelkarte erkennbar; es ist eher eine Spielszene mit mehreren Karten auf dem Tisch. Für eine brauchbare Identifikation bitte eine einzelne Karte flach, ohne Hülle/Glare und möglichst nah fotografieren."
   },
   "price": {
    "low": 0,
@@ -42,7 +43,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Keine Einzelkarte erkennbar, daher kein sinnvoller Einzelpreis."
+    "note": "Keine einzelne identifizierbare Karte erkennbar."
    },
    {
     "marketplace": "ebay",
@@ -50,7 +51,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Es ist keine einzelne Karte identifizierbar."
+    "note": "Keine einzelne identifizierbare Karte erkennbar."
    },
    {
     "marketplace": "kleinanzeigen",
@@ -58,25 +59,25 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Für eine nicht bestimmte Karte ist kein lokaler Marktpreis ableitbar."
+    "note": "Keine einzelne identifizierbare Karte erkennbar."
    }
   ],
   "best_market": "cardmarket",
   "grading": {
    "expected_grade": "",
    "graded_value": 0,
-   "reason": "Nicht sinnvoll, da keine einzelne Karte erkennbar und damit keine belastbare Bewertung möglich ist."
+   "reason": "Ohne klar identifizierbare Einzelkarte ist eine sinnvolle Grading-Einschätzung nicht möglich."
   },
   "authenticity": {
    "concerns": false,
-   "note": "Keine Echtheitsprüfung möglich, weil keine einzelne Karte im Fokus ist."
+   "note": "Aus diesem Foto lässt sich keine einzelne Karte auf Echtheit prüfen."
   },
   "care_tips": [
-   "Bitte ein scharfes Foto von Vorder- und Rückseite der einzelnen Karte machen.",
-   "Die Karte am besten flach, ohne Hände und ohne Abstandshalter fotografieren.",
-   "Falls möglich auch die Kartenecken und die Set-/Nummerzeile nah aufnehmen."
+   "Bitte eine einzelne Karte separat fotografieren.",
+   "Die Karte flach auflegen und Hüllenglanz vermeiden.",
+   "Vorder- und Rückseite einzeln aufnehmen."
   ],
   "search_query": "",
-  "note": "Das Bild zeigt eine Spielszene mit vielen Karten; keine einzelne Karte ist lesbar."
+  "note": "Mehrere Karten und eine Spielsituation, aber keine einzelne Karte ist lesbar; daher keine belastbare Identifikation oder Preisbewertung möglich."
  }
 }

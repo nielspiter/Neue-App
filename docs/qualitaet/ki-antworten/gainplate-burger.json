@@ -10,30 +10,30 @@
   "meal_name": "Burger mit Pommes",
   "items": [
    {
-    "name": "Sesam-Burger mit Käse, Salat und Sauce",
-    "grams": 280,
-    "kcal": 700,
-    "protein_g": 34,
+    "name": "Burger mit Sesambrötchen, Patty, Käse, Salat und Soße",
+    "grams": 260,
+    "kcal": 650,
+    "protein_g": 32,
     "carbs_g": 42,
-    "fat_g": 42
+    "fat_g": 38
    },
    {
     "name": "Pommes frites",
-    "grams": 220,
-    "kcal": 690,
-    "protein_g": 7,
-    "carbs_g": 90,
-    "fat_g": 31
+    "grams": 180,
+    "kcal": 560,
+    "protein_g": 6,
+    "carbs_g": 72,
+    "fat_g": 26
    }
   ],
   "total": {
-   "kcal": 1390,
-   "protein_g": 41,
-   "carbs_g": 132,
-   "fat_g": 73
+   "kcal": 1210,
+   "protein_g": 38,
+   "carbs_g": 114,
+   "fat_g": 64
   },
   "confidence": "medium",
-  "gain_tip": "Ein Glas Milch dazu trinken: etwa +130 kcal und +7 g Protein.",
-  "note": "Die Portionsgrößen sind nur anhand der sichtbaren Tellergröße geschätzt."
+  "gain_tip": "Ein Glas Milch dazu bringt extra Kalorien und Protein.",
+  "note": "Portionsgrößen sind nur anhand der Tellergröße und Sichtbarkeit geschätzt."
  }
 }

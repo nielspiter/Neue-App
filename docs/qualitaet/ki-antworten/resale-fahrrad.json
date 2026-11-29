@@ -20,7 +20,7 @@
   "condition": {
    "grade": "good",
    "flaws": [],
-   "summary": "Auf dem Bild ist kein Modeartikel erkennbar, sondern eine Fahrrad-/Straßenszene. Eine Zustandsbewertung des gesuchten Verkaufsartikels ist daher nicht möglich."
+   "summary": "Auf dem Foto ist kein Kleidungs-, Schuh-, Taschen- oder Accessoire-Artikel erkennbar, sondern eine Straße mit Fahrrad und Gebäudefassade."
   },
   "price": {
    "low": 0,
@@ -54,14 +54,17 @@
     "note": "Nicht passend, da kein Fashion-Artikel erkennbar ist."
    }
   ],
-  "best_market": "kleinanzeigen",
+  "best_market": "vinted",
   "listing": {
    "title": "",
    "description": "",
    "hashtags": []
   },
-  "tips": [],
+  "tips": [
+   "Es ist kein bekleidungsbezogener Verkaufsartikel erkennbar.",
+   "Bitte ein Foto des eigentlichen Artikels hochladen, damit ich den Wiederverkaufswert schätzen kann."
+  ],
   "search_query": "",
-  "note": "Es ist kein Kleidung-, Schuh-, Taschen- oder Accessoire-Artikel auf dem Foto zu sehen."
+  "note": "Das Foto zeigt kein Fashion-Item, daher ist keine sinnvolle Preisbewertung möglich."
  }
 }

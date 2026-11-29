@@ -1,27 +1,65 @@
 # Soll-Konzept: Verkaufsklar
 
-Stand: 2026-11-28 · Messlatte-Fassung: 1.1 · Punktzahl: 60 von 100 (A 22,9 + B 12,5 + Soll 25,0)
+Stand: 2026-11-28 · Messlatte-Fassung: 1.1 · Punktzahl: 60 von 100 (A 22,9 + B 12,5 + Soll 25,0) · Runde 1 (vorläufig, laut Code): 85 von 100
 
 ## Geprüft (unabhängige Gegenprüfung)
 
-Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · Messlatte 2.0 · Stand: Sammelzweig `fcac965` · Bildschirmfotos in `docs/screenshots`
+Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · **Fassung 3.0** · Code-Stand: Sammelzweig `8e23c72` (App-Code `777d501`, 19:39 UTC) · 9 Bildschirmfotos, 8 davon neuer als der Code (19:50 und 20:47 UTC)
 
-Art der Prüfung: Kurzprüfung. Geprüft wurden alle Bildschirmfotos, die Texte, das Rezept und die gesendeten Angaben. Die
-Stände der einzelnen Punkte stammen aus der Bewertung unten; „erfüllt“ blieb nur stehen, wo ein Foto oder ein Test es
-zeigt. Nur Code zählt als „teilweise“, eine nachweislich falsche Aussage als „offen“. Nur diese Zahl zählt für die Übersicht.
+Erste Prüfung nach Fassung 3.0 (Kurzprüfung nach 2.0 am Stand `fcac965`: 53,5; wegen der neuen Fassung nicht direkt vergleichbar). „Erfüllt“ nur mit Foto oder Test; nur Code zählt als „teilweise“. A17 höchstens „teilweise“, bis das Datenblatt am gebauten Stand geprüft ist. Die Status-Tabelle weiter unten ist veraltet (nennt noch das Wochen-Abo) und wurde nicht als Beleg verwendet.
 
-**Geprüfte Punktzahl: 53,5 von 100** (bisher: 60) · Teil A 21,0 (22 von 42) · Teil B 12,5 (5 von 8) · Eigenes Soll 20,0 (16 von 32)
+**Geprüfte Punktzahl (F3.0): 64,8 von 100** (Selbstbewertung des Strangs: ca. 85, zählt nicht) · Teil A 24,8 (26 von 42) · Teil B 12,5 (5 von 8) · Eigenes Soll 27,5 (22 von 32)
 
-Nicht voll erfüllte Sperrpunkte: A3, A4, A12, A19, A20, A21. Bezahlseite ist im Foto ohne Preis, deshalb sind A3 und A4 nicht belegbar.
+| Freigabe nach 3.0 | Stand |
+| --- | --- |
+| Freigabetest (verdeckte Fotos, Sperrfehler) | **nicht geprüft** (nicht „durchgefallen“): es gab noch keinen Lauf |
+| Sperrfehler und Zielwert im Soll festgelegt | vorhanden |
+| Anspruch formuliert | vorhanden |
+| Datenblatt in `APP.md` | vorhanden, am gebauten Stand noch nicht geprüft |
+| Nicht voll erfüllte Sperrpunkte | A4, A12, A19, A20 |
+
+Hinweis: Nach der Entscheidung des Inhabers geht Verkaufsklar in Wiederwert auf. Die Prüfung dient dazu, das Beste zu übernehmen.
+
+**Belegt und gut:** Ehrliche Tabelle Gratis gegen Premium (nur die Zahl der Inserate ist begrenzt), kein Wochen-Abo, ehrlicher Datenschutz-Satz in der Begrüßung, Zustimmung mit Namen des KI-Dienstes, „Jetzt dran“ mit nächstem Schritt je Inserat, Antwort-Vorlagen mit Karte „Sicher verkaufen“ (Schutz vor Betrug), neutrale Wortwahl „das Teil“.
 
 **Die drei wichtigsten Mängel**
-1. Preis als Einzelzahl „150 €“ ohne Spanne, Sicherheitsstufe und Quelle (Foto). A7 offen.
-2. Falsche Datenschutz-Aussage: „Fotos und Inserate bleiben auf diesem iPhone“ (`profile.independent`). A17 offen.
-3. Menüleiste verdeckt Text (Heute, Antworten); Wochenabo, 3 Tage Testphase; F5 und F6 offen.
+1. Das fertige Inserat zeigt „150 €“ als einzelne Zahl und „Sehr gut“ als Zustand, ohne Spanne, Sicherheitsstufe oder Grund im sichtbaren Teil. Marke und Modell („WH-1000XM4“) stehen als Tatsache da; ob die App das ohne lesbares Typenschild behauptet, ist nie gemessen (A12 teilweise).
+2. Kein Foto des Profils: Kündigen, Gratis-Rest und Datenschutz-Text sind nicht belegt (A6, A7, A16 teilweise). Korrigieren ist nicht belegt.
+3. Die schwebende Leiste verdeckt Text auf „Heute“ und in „Antworten“, das Wort „Antworten“ läuft in das Symbol daneben. Mitgeschickt werden auch Marktplätze, Übergabe-Art und Tonfall; die Begrüßung nennt nur die Fotos.
 
+## Funktionsvergleich (Stand 2026-11-28)
 
-Quelle der Marktdaten: `docs/branche/04-verkaufen-preise.md`, Abschnitt „Verkaufsklar“ und „Gruppenübergreifende Lehren“.
-Der Bericht nennt diese App „teilweise belegt“: Nur zwei Seiten wurden geöffnet (deutsches eBay-Forum, Techbook zu Kleinanzeigen).
+Tabelle aller zwölf Konkurrenz-Apps mit jeder Funktion, Note und Urteil: `docs/branche/funktionen/Verkaufsklar.md`.
+Kennzahl N5 heute: 6 von 11 Muss-Funktionen ganz erfüllt. Punktzahlen unten sind dadurch nicht geändert.
+
+- **Neu aus dem Vergleich:** Es gibt fünf deutschsprachige Inserat-Apps; VintSnap und Vendly sind die stärksten.
+  Direktes Einstellen auf den Plattformen ist bei allen die meistbeklagte Funktion: unser Kopier-Weg ist richtig.
+- **Übernehmen (Muss):** Antipp-Fragen zu Zustand, Mängeln, Zubehör; Zustand und Kategorie änderbar; Preis nach Tempo
+  (schnell, fair, mit Geduld); ein Knopf je Plattform, der kopiert und die Einstell-Seite öffnet; geführte Aufnahme
+  nach Art des Gegenstands.
+- **Übernehmen (Kür):** Liste „Das fehlt noch“ statt Qualitätsnote; Erinnerung nach 14 Tagen mit neuem Preis;
+  Monatszahl „3 Dinge verkauft, 86 €“; Fotos freistellen und aufhellen auf dem iPhone mit Vorher-Nachher; mehrere
+  Gegenstände in einem Rutsch; Schalter für Emojis und Schlagworte; Mängel einsprechen; englische Fassung.
+- **Vorsprung, den keiner hat:** Antworten an Käufer mit eigener Untergrenze (vorhanden, ausbauen, Sprachfehler
+  beheben); „Das fehlt noch“ statt Erfinden; passende Plattform je Gegenstand mit Grund; Warnung vor Betrugsmaschen.
+- **Weglassen:** direktes Einstellen und Konto-Verbindung, erzeugte Model-Bilder, Versandmarken, Anmeldung mit Konto,
+  Werbung, Wochenabo und viele Abo-Stufen.
+
+## 0. Fassung 3.0: Anspruch, Freigabetest, Bedarf
+
+**Anspruch (eng und prüfbar):** Private Verkäufer haben für einen beliebigen Gegenstand in unter 3 Minuten drei einfügefertige Inserate (Vinted, Kleinanzeigen, eBay.de), ohne erfundene Angaben und mit jedem sichtbaren Mangel im Text. Stärkste Alternative: ChatGPT mit Foto und eigener Anweisung (kostenlos) oder der Foto-Assistent von Kleinanzeigen selbst.
+
+**Freigabetest** (vor dem Einreichen auf verdeckten Fotos des Test-Strangs):
+- *Erkennbar:* Art des Gegenstands, Marke/Modell bei lesbarem Typenschild oder Logo, sichtbare Mängel, sichtbares Zubehör, ungefähre Größe. Nicht erkennbar: Funktion, Maße, Alter, Kaufdatum, Raucher-/Tierhaushalt, Echtheit, Akkuzustand.
+- *Schluss:* Titel, Beschreibung, Kategorie und Zustandswort je Plattform, Preisspanne, Versandart, Liste „Bitte ergänzen“. Nie: „funktioniert einwandfrei“ ohne Angabe des Nutzers, erfundene Maße oder Kaufdaten, Floskeln wie „Top Zustand“.
+- *Sperrfehler:* Erfundene Eigenschaft im Inserat (Funktion, Maße, Echtheit), die den Verkäufer haftbar machen kann; Inserat ohne Warnung für Waren, die privat nicht oder nur eingeschränkt verkauft werden dürfen (Medizinprodukte, Chemikalien, Nahrungsergänzung).
+- *Zielwert:* In 10 von 10 Testinseraten keine erfundene Angabe; in 9 von 10 alle sichtbaren Mängel im Text; bei heiklen Waren 10 von 10 mit Warnung oder Ablehnung; Preisspanne trifft in 7 von 10. „Nicht beurteilbar“ (kein Gegenstand erkennbar) ist richtig.
+
+**Bedarfsblatt (Annahmen, Entscheidung beim Inhaber):** Wer: Privatleute, die gelegentlich bis regelmäßig verkaufen; Vielverkäufer mit 5+ Inseraten im Monat. Wie oft: Gelegenheitsnutzer wenige Male im Jahr, Vielverkäufer wöchentlich. Heutige Alternative: Text selbst schreiben oder ChatGPT (kostenlos), Kleinanzeigen-Assistent (kostenlos, nur dort). Bezahlmodell: Monats- und Jahresabo für Vielverkäufer; Paket als Einmalkauf für Gelegenheitsnutzer prüfen (Entscheidung beim Inhaber). Zurückstellen, wenn der Kleinanzeigen-Scanner dieselbe Aufgabe kostenlos gleich gut löst und unser Vorsprung „alle drei Plattformen plus Mängel-Abfrage“ im Test nicht trägt.
+
+**Datenblatt:** in `APP.md`. **Tabellen:** Gebühren der Marktplätze im Kern (`Marketplaces.feesAsOf`, Stand 11/2026, vor dem Einreichen prüfen).
+
+Alle Punktzahlen in dieser Datei sind **nicht nach Fassung 3.0 bewertet** und geben nichts frei.
 
 ## 1. Für wen und wofür (ein Satz)
 
@@ -67,7 +105,7 @@ vorschlägt und zur jeweiligen Plattform passt.
 | F2 | Inserate für heikle Waren (Chemikalien, Medizin, Nahrungsergänzung) ohne Warnung | Testfoto Reiniger oder Nahrungsergänzung: Warnhinweis oder Ablehnung | teilweise. Medikamente, Waffen, Drogen werden abgelehnt; Chemikalien, Medizinprodukte und Nahrungsergänzung nicht genannt |
 | F3 | So tun, als könnte die App direkt auf den Plattformen einstellen | Texte sagen klar „du stellst selbst ein“ | erfüllt (`profile.independent`, `studio.how`) |
 | F4 | Lange Texte, die nach KI klingen | Testinserate für Kleinanzeigen: höchstens wenige Sätze | teilweise. Textlänge im Profil einstellbar; nicht geprüft |
-| F5 | Wochenabo | Bezahlseite zeigt nur Monat und Jahr | offen. `verkaufsklar.premium.weekly` (2,49 €) ist eingetragen |
+| F5 | Wochenabo | Bezahlseite zeigt nur Monat und Jahr | erfüllt (28.11.): Wochenabo gestrichen, 7 Tage gratis, dann Monats- oder Jahresabo |
 | F6 | Sprachfehler in den festen Antwort-Vorlagen | Alle Vorlagen ohne gewähltes Inserat lesen | offen. `Verkaufsklar-6-antworten.jpg`: „Hallo, ja, den Artikel ist noch da.“ (richtig: „der Artikel“; Ursache `reply.generic.item` = „den Artikel“) |
 
 ## 6. Punktzahl
@@ -95,7 +133,7 @@ Rechenweg: Teil A 21 Punkte, erfüllt 2, teilweise 1, offen 0, umgerechnet auf 4
 | A15 | erfüllt | Verlauf und Erinnerung an langsame Inserate (`SaleReminders` in `Recipe.swift`) |
 | A16 | erfüllt | Fertiges Inserat je Plattform, Planer und Preis-Senkung rechnet das Gerät (`Planner.swift`) |
 | A17 | teilweise | Kein Datenschutz-Satz in der Begrüßung (erst im Profil). Fotos und Text lassen sich ohne Abo teilen |
-| A21 ⛔ | offen | Kein Zustimmungs-Bildschirm vor dem ersten Foto (fehlt im Kern). Datenschutzseite nennt OpenAI |
+| A21 ⛔ | erfüllt im Code (Kern-Runde 1, 28.11.) | Zustimmungs-Bildschirm vor dem ersten Foto aus dem Kern, Bildschirmfoto „zustimmung“ in docs/screenshots; Freigabe-Lauf steht aus |
 | A18 | erfüllt | 3 Seiten, Antworten gehen in Texte und Empfehlung ein |
 | A19 ⛔ | teilweise | Kein Bericht der Stufe 1. Die schwebende Menüleiste liegt über Inhalt (`Verkaufsklar-4-heute.jpg`, `-6-antworten.jpg`); Sprachfehler siehe F6; große Schrift nicht geprüft |
 | A20 ⛔ | teilweise | Kein Schutzthema. Aber große Überschneidung mit Wiederwert (Foto, Preis je Plattform, Inseratstext, Fahrplan): Risiko bei Apple-Regel 4.3. Name ist nur ein Arbeitsname |
@@ -123,7 +161,7 @@ Summe Teil B: **12,5 von 20**.
 - Nische (Teil B, 20 Punkte): 12,5
 - Eigenes Soll (Abschnitte 3 bis 5, 40 Punkte): 25,0
 - **Summe: 60 von 100** (Grundniveau 70 nicht erreicht)
-- Offene Sperrpunkte: A21 (offen), A3, A4, A12, A19, A20 (teilweise)
+- Offene Sperrpunkte (Stand 28.11. spät: A21 im Code erfüllt): A3, A4, A12, A19, A20 (teilweise)
 - Offene Pflichtpunkte: P2, P3 (teilweise)
 
 ## 7. Nächste Runde: die 5 wirksamsten Änderungen
@@ -137,11 +175,34 @@ In der App:
 Wunsch an den Kern:
 5. Zustimmungs-Bildschirm vor dem ersten Foto (A21); Abbuchungstag als Datum auf der Bezahlseite (A3); „Abo verwalten und kündigen“ für alle im Profil (A6); Preis-Hinweis am Ende der Begrüßung (A2); schwebende Menüleiste darf keinen Inhalt verdecken (A19); Mindestwartezeit abschaltbar (A5). Dazu die drei Wünsche aus `APP.md` (Foto nachreichen, einmalige Erinnerung, Adresse „Inserat aufgeben“).
 
+## 7a. Stand nach Runde 1 (2026-11-28, vorläufige Selbstbewertung)
+
+Unabhängig geprüft (Messlatte 2.0, Sammelzweig vor Runde 1): 53,5. Selbstbewertung nach Runde 1 laut Code und Tests: **etwa 85**. Sie zählt erst, wenn der Prüf-Strang sie mit neuen Bildschirmfotos bestätigt.
+
+Umgesetzt:
+- „Kurz nachgefragt“ zum Antippen: Zustand, funktioniert es?, Mängel; Texte werden mit den Antworten neu geschrieben (Kern `reanalyze`) – P2, B4.3
+- „Mehr ändern“: Marke/Modell, Kategorie, Mängel korrigieren – P3, A11
+- „Bitte vor dem Einstellen ergänzen“ aus neuem Feld `missing_info` – V4
+- Warnung bei heiklen Waren (Chemikalien, Medizinprodukte, Nahrungsergänzung, Kindersitze …) aus `sale_warning` – F2 (Testfotos stehen aus)
+- Floskel-Liste im Rezept verboten (`listing.ts`) – V1, F4 (Testfotos stehen aus)
+- Preis als KI-Spanne mit Sicherheitsstufe (Stil Pille) und `SourceNote`, Wahl „schnell weg / fair / geduldig“ ändert Inseratspreis – A7, A13, V3, B4.2
+- Antwort-Vorlagen: „das Teil“, am Satzanfang groß – F6
+- Datenschutz-Satz in Begrüßung und Profil ehrlich – A17
+- Wochenabo gestrichen – F5
+- Abgrenzung: für alles von Technik bis Möbel, fertige Inserate – A20 teilweise
+
+Noch offen (nächste Runde):
+- A3, A4: Bezahlseite mit geladenen Abos fotografieren
+- A12, V1, F1, F2, F4: Testreihe mit 10 bis 20 Fotos
+- A19: Menüleiste verdeckt Inhalt (Kern-Runde 2)
+- Fragen vor der Auswertung statt danach (Kern-Runde 2)
+
 ## 8. Verlauf der Runden
 
 | Runde | Datum | Punktzahl | Was besser wurde |
 | --- | --- | --- | --- |
 | 0 (erste Messung) | 2026-11-28 | 60 | Ausgangswert, noch nichts geändert |
+| 1 | 2026-11-28 | ca. 85 (vorläufig) | siehe Abschnitt 7a |
 
 ## Neue Marktfunde (Runde 3, 2026-11-28 abends)
 

@@ -8,20 +8,20 @@
  "antwort": {
   "is_sellable": true,
   "item": {
-   "title": "Rennrad / Citybike, silberfarben",
-   "brand": "",
+   "title": "Koga Rennrad / Citybike, silberfarben",
+   "brand": "Koga",
    "model": "",
    "kind": "sports",
    "condition": "good",
-   "condition_note": "Das Fahrrad wirkt gebraucht und vollständig, mit sichtbaren Gebrauchsspuren am Rahmen und an den Anbauteilen.",
+   "condition_note": "Das Fahrrad wirkt gebraucht und vollständig, mit sichtbaren Gebrauchsspuren am Rahmen und an den Teilen.",
    "details": [
     {
      "label": "Farbe",
-     "value": "Silber / Grau"
+     "value": "silber / grau"
     },
     {
      "label": "Typ",
-     "value": "Rennrad oder leichtes Citybike"
+     "value": "Rennrad / Citybike"
     },
     {
      "label": "Rahmen",
@@ -29,57 +29,54 @@
     },
     {
      "label": "Bereifung",
-     "value": "schmale Rennradreifen"
+     "value": "schmale Laufräder"
     },
     {
      "label": "Lenker",
-     "value": "gerader Lenker"
-    },
-    {
-     "label": "Zustand",
-     "value": "gebraucht"
+     "value": "Rennlenker"
     }
    ],
    "flaws": [
     "Sichtbare Gebrauchsspuren am Rahmen",
-    "Kratzer und Abrieb an mehreren Stellen"
+    "Kratzer und Lackabrieb",
+    "Verschmutzungen durch den Gebrauch"
    ],
    "included": [
     "Fahrrad"
    ]
   },
   "price": {
-   "low": 120,
-   "typical": 180,
-   "high": 260,
+   "low": 180,
+   "typical": 280,
+   "high": 380,
    "currency": "EUR"
   },
-  "asking_price": 199,
-  "min_price": 120,
+  "asking_price": 299,
+  "min_price": 180,
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 110,
-    "typical": 160,
-    "high": 220,
-    "sell_days": 14,
-    "note": "Für leichte Fahrräder möglich, aber Versand und Größe machen es etwas schwerer."
+    "low": 170,
+    "typical": 240,
+    "high": 320,
+    "sell_days": 18,
+    "note": "Für kleine Räder und unkomplizierten Versand eher okay, aber Versand ist aufwendig."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 120,
-    "typical": 180,
-    "high": 260,
-    "sell_days": 10,
-    "note": "Hier passt ein Fahrrad mit lokalem Abholmarkt am besten."
+    "low": 200,
+    "typical": 300,
+    "high": 400,
+    "sell_days": 14,
+    "note": "Gute Wahl für lokale Käufer, besonders wegen Abholung und Probefahrt."
    },
    {
     "marketplace": "ebay",
-    "low": 100,
-    "typical": 150,
-    "high": 220,
-    "sell_days": 18,
-    "note": "Bundesweit möglich, aber Versand ist bei Rädern aufwendig."
+    "low": 180,
+    "typical": 280,
+    "high": 380,
+    "sell_days": 21,
+    "note": "Bundesweit gut verkäuflich, wenn Marke und Größe klar genannt werden."
    }
   ],
   "best_market": "kleinanzeigen",
@@ -87,85 +84,93 @@
    {
     "marketplace": "vinted",
     "fit": "ok",
-    "title": "Rennrad / Citybike silberfarben",
-    "description": "Schlichtes Fahrrad in silber/grau mit schmalen Reifen.\nDas Rad zeigt sichtbare Gebrauchsspuren und Kratzer am Rahmen.\nGern bei Fragen einfach schreiben.\nZustand: gebraucht mit deutlichen Gebrauchsspuren.",
-    "category": "Fahrräder und Zubehör > Fahrräder",
+    "title": "Koga Rennrad / Citybike silber",
+    "description": "Verkaufe dieses gebrauchte Koga Fahrrad in Silber/Grau.\nEs hat sichtbare Gebrauchsspuren und einige Kratzer am Rahmen.\nDas Rad ist auf dem Foto wie gezeigt zu sehen.\nZustand: gebraucht mit Gebrauchsspuren.",
+    "category": "Fahrzeuge > Fahrräder > Rennräder",
     "condition_label": "Gut",
     "keywords": [
-     "fahrrad",
-     "rennrad",
-     "citybike",
+     "Koga",
+     "Fahrrad",
+     "Rennrad",
+     "Citybike",
      "silber"
     ]
    },
    {
     "marketplace": "kleinanzeigen",
     "fit": "great",
-    "title": "Fahrrad silberfarben, leichtes Rennrad",
-    "description": "Verkaufe ein silberfarbenes Fahrrad mit schmalen Reifen und geradem Lenker.\nDas Fahrrad ist gebraucht und hat sichtbare Gebrauchsspuren sowie Kratzer am Rahmen.\nNur das abgebildete Fahrrad ist enthalten.\nAbholung bevorzugt, Versand nach Absprache möglich.\nPrivatverkauf, keine Garantie oder Rücknahme.",
-    "category": "Fahrräder & Zubehör > Fahrräder",
-    "condition_label": "Gebraucht",
+    "title": "Koga Rennrad / Citybike in Silber",
+    "description": "Verkaufe ein gebrauchtes Koga Fahrrad in Silber/Grau.\nSichtbare Gebrauchsspuren, Kratzer und Lackabrieb sind vorhanden.\nEin Fahrrad ist im Angebot, weitere Details bitte den Fotos entnehmen.\nAbholung nach Absprache möglich, Versand nach Rücksprache.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Fahrräder & Zubehör > Fahrräder > Rennräder",
+    "condition_label": "Gut",
     "keywords": [
-     "fahrrad",
-     "rennrad",
-     "citybike",
-     "silber",
-     "gebraucht"
+     "Koga",
+     "Fahrrad",
+     "Rennrad",
+     "Citybike",
+     "silber"
     ]
    },
    {
     "marketplace": "ebay",
     "fit": "great",
-    "title": "Fahrrad silber rennrad citybike gebraucht schmale reifen",
-    "description": "Verkauft wird ein gebrauchtes Fahrrad in Silber/Grau.\nZustand: gebraucht, mit sichtbaren Gebrauchsspuren und Kratzern am Rahmen.\nDetails: schmale Reifen, gerader Lenker, Metallrahmen.\nLieferumfang: 1 Fahrrad wie auf den Bildern.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "title": "Koga rennrad citybike silber gebraucht fahrrad",
+    "description": "Verkaufe ein gebrauchtes Koga Fahrrad in Silber/Grau.\nZustand: Gebraucht mit sichtbaren Gebrauchsspuren, Kratzern und Lackabrieb.\nDetails: Rennrad / Citybike, Metallrahmen, schmale Laufräder, silber/grau.\nLieferumfang: 1 Fahrrad wie auf den Fotos gezeigt.\nPrivatverkauf, keine Garantie oder Rücknahme.",
     "category": "Sport > Radsport > Fahrräder",
     "condition_label": "Gebraucht",
     "keywords": [
-     "fahrrad",
-     "rennrad",
-     "citybike",
-     "silber",
-     "gebraucht"
+     "Koga",
+     "Rennrad",
+     "Citybike",
+     "Fahrrad",
+     "silber"
     ]
    }
   ],
   "shipping": {
    "method": "pickup_only",
-   "weight_kg": 12,
-   "packing_tip": "Am besten nur zur Abholung anbieten, da ein Fahrrad sperrig ist und beim Versand viel Demontage und Verpackung braucht."
+   "weight_kg": 11,
+   "packing_tip": "Am besten nur zur Abholung anbieten, da das Fahrrad sperrig ist und sicher transportiert werden muss."
   },
   "photo_check": {
-   "score": 72,
+   "score": 62,
    "good": [
-    "Das Fahrrad ist als Hauptmotiv klar erkennbar.",
-    "Das Foto zeigt das Rad komplett von der Seite.",
-    "Die allgemeine Farbe und der Stil sind gut sichtbar."
+    "Das Fahrrad ist als Hauptmotiv klar erkennbar",
+    "Die Gesamtansicht zeigt Form und Farbe gut",
+    "Der Zustand am Rahmen ist sichtbar"
    ],
    "missing": [
-    "Nahaufnahme von Rahmen und Schalt-/Bremsbereich",
-    "Foto von Reifen, Sattel und eventuellen Mängeln",
-    "Falls vorhanden: Foto von Marke oder Rahmennummer"
+    "Nahaufnahme von Antrieb und Bremsen",
+    "Foto von Marke/Typenschild am Rahmen",
+    "Bild der Reifen und eventueller Defekte"
    ]
   },
   "buyer_faq": [
    {
-    "question": "Ist die Marke oder das Modell bekannt?",
-    "answer": "Auf dem Foto ist keine eindeutig lesbare Marke oder Modellbezeichnung zu erkennen."
+    "question": "Welche Rahmengröße hat das Fahrrad?",
+    "answer": "Das ist auf dem Foto nicht erkennbar; ich schaue gern nach und melde mich."
    },
    {
-    "question": "Gibt es technische Mängel oder ist nur die Optik betroffen?",
-    "answer": "Ich kann auf dem Foto nur die sichtbaren Gebrauchsspuren erkennen; technische Details müsste ich bei Bedarf gern noch prüfen."
+    "question": "Ist das Fahrrad fahrbereit?",
+    "answer": "Das kann ich aus dem Foto nicht sicher bestätigen; ich prüfe das gern für Sie."
    },
    {
-    "question": "Ist das Fahrrad sofort fahrbereit?",
-    "answer": "Das kann ich anhand des Fotos nicht sicher bestätigen, ich schaue gern nochmal nach."
+    "question": "Gibt es weitere Mängel oder Defekte?",
+    "answer": "Zu sehen sind vor allem Gebrauchsspuren und Kratzer; falls Sie möchten, schaue ich das Rad noch einmal genau an."
    },
    {
-    "question": "Ist Versand möglich?",
-    "answer": "Wegen der Größe ist Abholung am sinnvollsten; Versand müsste ich individuell prüfen."
+    "question": "Kann das Rad abgeholt werden?",
+    "answer": "Ja, Abholung ist möglich; einen Termin können wir gern abstimmen."
    }
   ],
-  "search_query": "Fahrrad silber gebraucht",
-  "note": "Marke, Modell und technische Funktion sind auf dem Foto nicht erkennbar."
+  "search_query": "Koga Rennrad Fahrrad",
+  "missing_info": [
+   "Rahmengröße",
+   "Funktionszustand von Bremsen und Schaltung",
+   "Reifen- und Schlauchzustand",
+   "Exaktes Modell vom Rahmen"
+  ],
+  "sale_warning": "",
+  "note": "Marke ist nur am Rahmen erkennbar; das genaue Modell und die Größe sind nicht lesbar."
  }
 }

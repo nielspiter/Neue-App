@@ -8,25 +8,25 @@
  "antwort": {
   "is_home_issue": true,
   "issue": {
-   "title": "Schimmelbefall an der Wand-/Deckenfuge",
+   "title": "Schimmelbefall an Wand oder Decke",
    "category": "damp_mold",
-   "summary": "An der unteren Kante der Fläche ist ein deutlicher schwarzer Belag zu sehen, typisch für Schimmel oder Schmutz auf feuchtem Untergrund. Die Oberfläche wirkt beschädigt bzw. aufgequollen, was auf wiederholte Feuchtigkeit hindeutet.",
-   "likely_cause": "Am wahrscheinlichsten ist anhaltende Feuchtigkeit durch Kondensation, eine kleine Leckage oder eine undichte Fuge/Abdichtung in der Nähe."
+   "summary": "Auf der Oberfläche ist ein deutlicher schwarzer Schimmelbefall entlang einer Kante zu sehen. Das spricht für anhaltende Feuchtigkeit oder Kondenswasser in diesem Bereich.",
+   "likely_cause": "Am wahrscheinlichsten ist wiederkehrende Feuchtigkeit durch eine kalte Außenwand, Kondensation, eine undichte Stelle oder schlechte Belüftung; die genaue Ursache ist auf dem Foto nicht sicher erkennbar."
   },
   "severity": "moderate",
-  "if_you_wait": "Der Befall kann sich ausbreiten und der Untergrund kann weiter geschädigt werden; bei anhaltender Feuchte steigt auch das Gesundheitsrisiko.",
+  "if_you_wait": "Der Schimmel breitet sich meist weiter aus und kann Putz, Farbe und ggf. angrenzende Bauteile stärker schädigen.",
   "safety": {
    "hazard": "mold",
    "pro_only": false,
    "immediate_actions": [
-    "Bereich möglichst trocken halten und gut lüften.",
-    "Falls möglich die Feuchtequelle suchen und stoppen, ohne die Fläche weiter zu beschädigen.",
-    "Beim Reinigen Handschuhe und möglichst FFP2-Maske tragen.",
-    "Bei großflächigem oder immer wiederkehrendem Befall einen Fachbetrieb beauftragen."
+    "Bereich gut lüften und möglichst trocken halten.",
+    "Wenn möglich Möbel oder Gegenstände etwas abrücken.",
+    "Die Stelle nicht trocken abbürsten oder großflächig aufwirbeln.",
+    "Bei größerer Fläche, wiederkehrendem Befall oder Geruch die Ursache professionell prüfen lassen."
    ],
-   "warning": "Schimmel kann die Raumluft belasten und wächst weiter, wenn die Feuchteursache nicht beseitigt wird."
+   "warning": "Schimmel kann die Raumluft belasten; Ursache und Feuchtigkeit sollten zeitnah geklärt werden."
   },
-  "trade": "Maler-/Sanierungsbetrieb mit Schimmelsanierung",
+  "trade": "Maler / Schimmelsanierer",
   "pro_cost": {
    "low": 180,
    "typical": 450,
@@ -36,67 +36,67 @@
   "pro_hours": 2.5,
   "cost_parts": [
    {
-    "label": "Anfahrt und Diagnose",
-    "low": 60,
-    "high": 120
+    "label": "Anfahrt / Mindestpauschale",
+    "low": 50,
+    "high": 90
    },
    {
-    "label": "Reinigung/Entfernung des Befalls",
+    "label": "Kleine Schimmelsanierung und Reinigung",
     "low": 80,
     "high": 250
    },
    {
-    "label": "Kleine Nachbesserung der betroffenen Fläche",
-    "low": 40,
-    "high": 180
+    "label": "Oberflächenbehandlung / Grundierung / Ausbesserung",
+    "low": 50,
+    "high": 250
    },
    {
-    "label": "Materialien und Schutzmaßnahmen",
-    "low": 20,
-    "high": 80
+    "label": "Ursachensuche bei verdeckter Feuchtigkeit",
+    "low": 0,
+    "high": 610
    }
   ],
   "diy": {
    "verdict": "moderate",
    "cost_low": 20,
    "cost_high": 60,
-   "minutes": 60,
+   "minutes": 90,
    "tools": [
-    "Schutzhandschuhe",
-    "FFP2-Maske",
-    "Eimer",
-    "Schwamm oder Tuch",
+    "Handschuhe",
+    "FFP2- oder besser FFP3-Maske",
+    "Schwamm oder Einweg-Tücher",
     "Sprühflasche",
-    "Einwegbeutel"
+    "Eimer",
+    "evtl. kleines Messer/Spachtel"
    ],
    "materials": [
-    "70%–80% Alkohol oder geeigneter Schimmelentferner",
-    "ggf. Abdeckfolie",
-    "ggf. Haftgrund und Farbe für Ausbesserung"
+    "Schimmelentferner oder Alkoholreiniger (70–80%)",
+    "Abdeckfolie / Müllbeutel",
+    "eventuell Isoliergrund und passende Farbe bei Nacharbeit"
    ],
    "steps": [
-    "Fenster öffnen und den Bereich gut lüften.",
-    "Handschuhe und FFP2-Maske anziehen.",
-    "Den sichtbaren Befall vorsichtig mit Schimmelentferner oder Alkohol auf ein Tuch geben und abwischen, nicht trocken abbürsten.",
-    "Die Fläche vollständig trocknen lassen.",
-    "Wenn die Ursache klar eine kleine Fuge ist, diese nach dem Trocknen erneuern; danach bei Bedarf ausbessern und streichen.",
-    "Die Stelle in den nächsten Tagen beobachten und auf neue Feuchte prüfen."
+    "Raum gut lüften und persönliche Schutzausrüstung anziehen.",
+    "Fläche leicht anfeuchten oder mit geeignetem Schimmelentferner behandeln, damit nichts aufwirbelt.",
+    "Befall vorsichtig abwischen und Tücher direkt entsorgen.",
+    "Die Stelle vollständig trocknen lassen.",
+    "Wenn die Oberfläche danach fleckig bleibt, nur nach vollständiger Trocknung mit geeignetem Produkt überarbeiten.",
+    "Feuchtigkeitsursache prüfen: Lüften, heizen, Kondenswasserstellen oder mögliche Leckage."
    ],
    "stop_if": [
-    "Der Fleck wird schnell größer oder kommt nach kurzer Zeit wieder.",
-    "Der Untergrund ist weich, aufgequollen oder bröckelt.",
-    "Die betroffene Fläche ist größer als etwa 0,5 m² oder riecht stark muffig."
+    "Die betroffene Fläche ist größer als etwa 0,5 m².",
+    "Der Schimmel kommt trotz Reinigung schnell wieder.",
+    "Die Wand fühlt sich feucht an oder es gibt Verdacht auf Leckage hinter der Oberfläche."
    ]
   },
-  "who_pays": "",
+  "who_pays": "Wenn Sie Mieter sind, ist das oft Sache des Vermieters; melden Sie den Befall am besten sofort schriftlich, bevor Sie selbst etwas reparieren lassen.",
   "questions_for_pro": [
-   "Ist die Feuchteursache sichtbar und im Preis enthalten oder nur die Reinigung?",
-   "Wird nur oberflächlich gereinigt oder wird auch der Untergrund geöffnet/erneuert, falls nötig?",
-   "Welche Schutzmaßnahmen und welche Schimmelsanierungsmethode verwenden Sie?",
-   "Ist Anfahrt, Material und Mehrwertsteuer im Angebot enthalten?",
-   "Geben Sie eine Garantie, dass die Stelle nach der Sanierung nicht sofort wieder durchschlägt?"
+   "Ist im Angebot auch die Ursachenprüfung auf Feuchtigkeit enthalten?",
+   "Werden nur die sichtbaren Stellen behandelt oder auch die angrenzende Fläche?",
+   "Ist eine Grundierung/Anstrich nach der Reinigung im Preis enthalten?",
+   "Wie groß ist die Fläche, ab der zusätzliche Kosten anfallen?",
+   "Gibt es eine Garantie, dass nicht nur oberflächlich gereinigt wird?"
   ],
-  "confidence": "medium",
-  "note": "Auf dem Foto ist nur der sichtbare Befall zu erkennen; ob darunter eine Leckage oder nur Kondensfeuchte steckt, ist nicht sicher."
+  "confidence": "high",
+  "note": "Auf dem Foto ist vor allem der Schimmel an einer Kante sichtbar; ob dahinter eine nasse Stelle oder ein Leck steckt, ist nicht erkennbar."
  }
 }

@@ -6,38 +6,70 @@
   "license": "CC BY-SA 4.0"
  },
  "antwort": {
-  "is_clothing": false,
-  "items": [],
-  "detected_occasion": "casual",
+  "is_clothing": true,
+  "items": [
+   {
+    "name": "Schwarzes Oberteil",
+    "category": "top",
+    "color_name": "Schwarz",
+    "color_hex": "#000000",
+    "pattern": "plain",
+    "material": "",
+    "formality": 3,
+    "warmth": "light",
+    "occasions": [
+     "casual",
+     "date",
+     "work"
+    ],
+    "confidence": "medium",
+    "owned_match": ""
+   }
+  ],
+  "detected_occasion": "date",
   "rating": {
-   "verdict": "Kein Outfit sichtbar",
-   "colors": "improve",
-   "coherence": "improve",
-   "occasion_match": "improve",
-   "colors_why": "Es sind keine Kleidungsstücke klar sichtbar, nur ein Portraitausschnitt.",
-   "coherence_why": "Die Kleidung ist zu wenig im Bild, um Zusammenspiel oder Stil sicher zu beurteilen.",
-   "occasion_why": "Ohne sichtbare Outfits kann ich den Anlass nicht einschätzen.",
-   "confidence": "low",
-   "summary": "Auf dem Foto ist vor allem ein Gesichtsporträt zu sehen, nicht ein vollständiges Outfit. Bitte lade ein Bild hoch, auf dem die Kleidung gut erkennbar ist."
+   "verdict": "Schlicht und passend",
+   "colors": "strong",
+   "coherence": "good",
+   "occasion_match": "good",
+   "colors_why": "Das schwarze Oberteil bildet einen klaren, ruhigen Kontrast zum Hintergrund und wirkt einheitlich.",
+   "coherence_why": "Der schlichte Schnitt und die dunkle Farbe wirken stimmig und unkompliziert.",
+   "occasion_why": "Das Oberteil passt gut für einen lässigen oder abendlichen Anlass, wirkt aber nicht besonders formell.",
+   "confidence": "medium",
+   "summary": "Ein schlichtes, stimmiges Outfit mit ruhiger Farbwirkung. Für einen entspannten Termin oder einen Abendanlass funktioniert das gut."
   },
   "strengths": [
-   "Das Foto ist hell und scharf.",
-   "Die Bildqualität ist insgesamt gut."
+   "Die dunkle Farbe wirkt klar und ruhig.",
+   "Der Look ist unkompliziert und vielseitig.",
+   "Das Oberteil passt gut zu einem entspannten Anlass."
   ],
   "improvements": [
    {
-    "tip": "Mach ein weiteres Foto mit dem kompletten Outfit im Bild.",
-    "swap_from": "",
-    "swap_to": "Ganzkörperaufnahme"
+    "tip": "Für mehr Wirkung könnte ein strukturierteres Oberteil oder ein Jackett ergänzt werden.",
+    "swap_from": "Schwarzes Oberteil",
+    "swap_to": "Blazer oder Bluse"
    },
    {
-    "tip": "Achte darauf, dass Oberteil, Hose/Rock und Schuhe sichtbar sind.",
+    "tip": "Ein heller oder metallischer Akzent würde den Look lebendiger machen.",
     "swap_from": "",
-    "swap_to": "Vollständige Outfitansicht"
+    "swap_to": "auffälliges Schmuckstück"
    }
   ],
-  "pairings": [],
-  "care_tip": "",
-  "note": "Es sind keine Kleidungsstücke vollständig sichtbar; das Bild zeigt hauptsächlich ein Portrait."
+  "pairings": [
+   {
+    "owned_piece": "Jeans",
+    "idea": "Mit einer dunkelblauen Jeans wirkt der Look alltagstauglicher."
+   },
+   {
+    "owned_piece": "Schwarze Hose",
+    "idea": "Mit einer schwarzen Hose entsteht ein ruhiger, eleganter Gesamtlook."
+   },
+   {
+    "owned_piece": "Blazer",
+    "idea": "Ein Blazer macht das Outfit sofort etwas formeller."
+   }
+  ],
+  "care_tip": "Schwarze Teile am besten auf links und bei niedriger Temperatur waschen, damit die Farbe länger kräftig bleibt.",
+  "note": "Nur das Oberteil ist klar erkennbar; der Rest des Outfits ist nicht sichtbar."
  }
 }

@@ -81,3 +81,304 @@ enum Selling {
         }
     }
 }
+
+/// Klares Urteil, ob sich das Einstellen lohnt (Soll V3).
+enum SellVerdict: String, Equatable {
+    /// Lohnt sich: einzeln einstellen.
+    case worthIt
+    /// Kleiner Betrag: lieber mit anderen Teilen als Paket.
+    case bundle
+    /// Kaum Erlös: spenden, verschenken oder ins große Paket.
+    case donate
+
+    /// Ab welchem realistischen Preis (in Euro bzw. Landeswährung) sich ein Teil einzeln lohnt.
+    static let singleThreshold: Double = 12
+    static let bundleThreshold: Double = 5
+
+    static func judge(_ analysis: ResaleAnalysis) -> SellVerdict {
+        let typical = analysis.price.normalized.typical
+        if typical >= singleThreshold { return .worthIt }
+        if typical >= bundleThreshold { return .bundle }
+        return .donate
+    }
+
+    var title: String { T("verdict.\(rawValue)") }
+    var detail: String { T("verdict.\(rawValue).d") }
+    var systemImage: String {
+        switch self {
+        case .worthIt: return "checkmark.seal.fill"
+        case .bundle: return "shippingbox.fill"
+        case .donate: return "heart.fill"
+        }
+    }
+}
+
+extension Selling {
+    /// Marken, die auf Second-Hand-Plattformen häufig gefälscht angeboten werden (Soll V4).
+    /// Bei diesen Marken zeigt die App immer einen festen Hinweis, denn Echtheit lässt sich per Foto nicht prüfen.
+    static let oftenFaked: [String] = [
+        "louis vuitton", "gucci", "chanel", "prada", "hermès", "hermes", "dior", "balenciaga", "fendi",
+        "saint laurent", "ysl", "burberry", "moncler", "canada goose", "stone island", "off-white",
+        "supreme", "bape", "rolex", "cartier", "goyard", "bottega veneta", "celine", "versace",
+        "golden goose", "air jordan", "jordan", "yeezy", "arc'teryx", "the north face"
+    ]
+
+    static func isOftenFaked(brand: String, title: String = "") -> Bool {
+        let haystack = (brand + " " + title).lowercased()
+        return oftenFaked.contains { haystack.contains($0) }
+    }
+
+    /// Wie sicher ist die Schätzung insgesamt? Marke unsicher oder Zustand nicht gut beurteilbar → niedriger.
+    static func confidence(of analysis: ResaleAnalysis) -> Confidence {
+        var level = Confidence(analysis.brandConfidence).level
+        if analysis.item.brand.isEmpty { level = min(level, 2) }
+        if !analysis.note.isEmpty { level -= 1 }
+        switch max(level, 1) {
+        case 3...: return .high
+        case 2: return .medium
+        default: return .low
+        }
+    }
+
+    /// Kurzer Grund für die Sicherheitsstufe, in Worten.
+    static func confidenceReason(of analysis: ResaleAnalysis) -> String {
+        if analysis.brandConfidence == "high" && !analysis.item.brand.isEmpty { return T("confidence.reason.label") }
+        if analysis.item.brand.isEmpty { return T("confidence.reason.nobrand") }
+        return T("confidence.reason.brandunsure")
+    }
+}
+
+extension Selling {
+    /// "weil"-Zeile zum Preis: woraus die Schätzung entsteht (Soll A8).
+    static func priceReason(of analysis: ResaleAnalysis) -> String {
+        var parts: [String] = []
+        parts.append(analysis.item.brand.isEmpty ? T("reason.nobrand") : T("reason.brand", analysis.item.brand))
+        parts.append(T("reason.condition", analysis.condition.title))
+        let flaws = analysis.condition.flaws.count
+        parts.append(flaws == 0 ? T("reason.noflaws") : T("reason.flaws", flaws))
+        return parts.joined(separator: ", ")
+    }
+}
+
+// MARK: Geprüftes Inserat (Pilot: vom Stapel zum einstellbaren Inserat, docs/KOMPROMISS.md)
+
+/// Plattform, für die das Inserat zugeschnitten wird.
+enum ListingPlatform: String, CaseIterable, Identifiable {
+    case vinted, kleinanzeigen, ebay
+
+    var id: String { rawValue }
+
+    var name: String {
+        switch self {
+        case .vinted: return "Vinted"
+        case .kleinanzeigen: return "Kleinanzeigen"
+        case .ebay: return "eBay"
+        }
+    }
+
+    /// Vorsichtige Titellänge: eBay erlaubt 80 Zeichen, sonst kurz halten.
+    var titleLimit: Int { self == .ebay ? 80 : 60 }
+
+    /// Suchwörter mit # sind nur auf Vinted üblich.
+    var usesHashtags: Bool { self == .vinted }
+}
+
+/// Versand oder Abholung, vom Verkäufer gewählt (wird nie von der KI angenommen).
+enum ShippingChoice: String, CaseIterable, Identifiable {
+    case unset = "", ship, pickup, both
+    var id: String { rawValue }
+    var title: String { T("shipping.\(self == .unset ? "unset" : rawValue)") }
+    var listingLine: String { T("listing.f.shipping.\(rawValue)") }
+}
+
+/// Eine Angabe, die der Verkäufer vor dem Kopieren bestätigt.
+struct CheckedFact: Identifiable, Hashable {
+    var id: String
+    var label: String
+    var value: String
+}
+
+extension Selling {
+    /// Schalter im Profil: Preis-Schätzung zeigen (an) oder nur das geprüfte Inserat (aus).
+    static let showPriceKey = "wiederwert.showPrice"
+    /// Zuletzt genutzte Plattform (vorausgewählt beim nächsten Teil).
+    static let lastPlatformKey = "wiederwert.lastPlatform"
+    /// Versandart, die der Verkäufer einmal festlegt.
+    static let shippingKey = "wiederwert.shipping"
+
+    static var shipping: ShippingChoice {
+        ShippingChoice(rawValue: UserDefaults.standard.string(forKey: shippingKey) ?? "") ?? .unset
+    }
+
+    /// Vorausgewählte Plattform: die zuletzt genutzte, sonst die Empfehlung der Auswertung, sonst Vinted.
+    static func preselectedPlatform(lastUsed: String, recommended: String) -> ListingPlatform {
+        ListingPlatform(rawValue: lastUsed) ?? ListingPlatform(rawValue: recommended) ?? .vinted
+    }
+
+    /// Angaben, die vor dem Inserat bestätigt werden müssen (Sperrfehler: erfundene Marke, Material oder Zustand).
+    static func factsToConfirm(_ analysis: ResaleAnalysis) -> [CheckedFact] {
+        let item = analysis.item
+        var facts: [CheckedFact] = [
+            CheckedFact(id: "brand", label: T("check.brand"), value: clean(item.brand).isEmpty ? T("check.noBrand") : clean(item.brand))
+        ]
+        if !clean(item.size).isEmpty { facts.append(CheckedFact(id: "size", label: T("check.size"), value: clean(item.size))) }
+        facts.append(CheckedFact(id: "material", label: T("check.material"), value: clean(item.material).isEmpty ? T("check.noMaterial") : clean(item.material)))
+        let flaws = analysis.condition.flaws.map(clean).filter { !$0.isEmpty }
+        let condition = ([analysis.condition.title] + flaws).joined(separator: ", ")
+        facts.append(CheckedFact(id: "condition", label: T("check.condition"), value: condition))
+        return facts
+    }
+
+    /// Titel und Text für eine Plattform. Die Angaben-Liste stammt nur aus bestätigten, nicht leeren Feldern.
+    /// `price` ist `nil`, wenn die Preis-Schätzung ausgeschaltet ist; dann steht kein Preis im Inserat.
+    static func listing(_ analysis: ResaleAnalysis, for platform: ListingPlatform, price: Double?, shipping: ShippingChoice = .unset) -> (title: String, text: String) {
+        let item = analysis.item
+        let title = shorten(clean(analysis.listing.title).isEmpty ? clean(item.title) : clean(analysis.listing.title), to: platform.titleLimit)
+        var lines: [String] = []
+        if !clean(item.brand).isEmpty { lines.append(T("listing.f.brand", clean(item.brand))) }
+        if !clean(item.size).isEmpty { lines.append(T("listing.f.size", clean(item.size))) }
+        if !clean(item.material).isEmpty { lines.append(T("listing.f.material", clean(item.material))) }
+        lines.append(T("listing.f.condition", analysis.condition.title))
+        let flaws = analysis.condition.flaws.map(clean).filter { !$0.isEmpty }
+        if !flaws.isEmpty { lines.append(T("listing.f.flaws", flaws.joined(separator: ", "))) }
+        if shipping != .unset { lines.append(shipping.listingLine) }
+        if let price, price > 0 {
+            lines.append(T("listing.f.price", Money.format(price, currency: analysis.price.normalized.currency)))
+        }
+        var blocks = [clean(analysis.listing.description), lines.joined(separator: "\n")]
+        if platform.usesHashtags {
+            blocks.append(analysis.listing.hashtags.map { "#" + $0.replacingOccurrences(of: " ", with: "") }.joined(separator: " "))
+        }
+        return (title, blocks.filter { !$0.isEmpty }.joined(separator: "\n\n"))
+    }
+
+    /// Kürzt an einer Wortgrenze, ohne Auslassungszeichen (Plattformen zählen jedes Zeichen).
+    static func shorten(_ text: String, to limit: Int) -> String {
+        guard text.count > limit else { return text }
+        let cut = String(text.prefix(limit))
+        if let space = cut.lastIndex(of: " "), cut.distance(from: cut.startIndex, to: space) > limit / 2 {
+            return String(cut[..<space])
+        }
+        return cut
+    }
+
+    private static func clean(_ value: String) -> String {
+        value.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+}
+
+// MARK: Stapel (Haupteinstieg Pilot: mehrere Teile nacheinander, je Teil Angaben bestätigen, Inserate mit Status)
+
+/// Stand eines Teils im Stapel.
+enum StackStatus: Int, CaseIterable, Identifiable {
+    /// Bewertet, Angaben noch nicht bestätigt.
+    case toCheck
+    /// Angaben bestätigt, Inserat kopiert, noch nicht online.
+    case ready
+    /// Inserat ist online.
+    case online
+    /// Verkauft oder abgeschlossen.
+    case sold
+
+    var id: Int { rawValue }
+    var title: String { T("stack.status.\(self)") }
+    var systemImage: String {
+        switch self {
+        case .toCheck: return "checklist"
+        case .ready: return "doc.on.clipboard.fill"
+        case .online: return "megaphone.fill"
+        case .sold: return "checkmark.seal.fill"
+        }
+    }
+}
+
+struct StackGroup: Identifiable {
+    var status: StackStatus
+    var items: [ClosetItem]
+    var id: Int { status.rawValue }
+}
+
+extension Selling {
+    static func stackStatus(stage: SaleStage, listingReadyAt: Date?) -> StackStatus {
+        if stage.isSold { return .sold }
+        if stage == .listed { return .online }
+        return listingReadyAt == nil ? .toCheck : .ready
+    }
+
+    static func stackStatus(of item: ClosetItem) -> StackStatus {
+        stackStatus(stage: item.stage, listingReadyAt: item.listingReadyAt)
+    }
+
+    /// Teile je Stand, neueste zuerst innerhalb eines Stands.
+    static func stack(_ items: [ClosetItem]) -> [StackGroup] {
+        StackStatus.allCases.compactMap { status in
+            let group = items.filter { stackStatus(of: $0) == status }.sorted { $0.createdAt > $1.createdAt }
+            return group.isEmpty ? nil : StackGroup(status: status, items: group)
+        }
+    }
+
+    /// Der eine Inseratspreis eines Vorgangs: gleiche Rechnung wie im Verkaufs-Fahrplan (Sperrfehler „Preis weicht ab“).
+    static func listingPrice(_ analysis: ResaleAnalysis, marketplace: String, strategy: PriceStrategy) -> Double {
+        estimate(for: analysis, marketplace: marketplace).listingPrice(for: strategy)
+    }
+
+    static func listingPrice(of item: ClosetItem) -> Double? {
+        if item.askingPrice > 0 { return item.askingPrice }
+        guard let analysis = item.analysis else { return nil }
+        return listingPrice(analysis, marketplace: item.marketplace, strategy: item.strategy)
+    }
+}
+
+// MARK: Verhandeln und Liste (Vorlagen-Blatt Nr. 22, 28)
+
+extension Selling {
+    /// Untergrenze zum Annehmen von Angeboten: der Zielpreis der gewählten Geduld, glatt gerundet, nie über dem Inseratspreis.
+    static func acceptFrom(_ analysis: ResaleAnalysis, marketplace: String, strategy: PriceStrategy) -> Double {
+        let estimate = estimate(for: analysis, marketplace: marketplace)
+        let floor = Money.roundedToFriendly(estimate.price(for: strategy))
+        return min(floor, estimate.listingPrice(for: strategy))
+    }
+
+    /// Alle Teile als Tabelle (CSV, Semikolon, für Excel und Numbers). Auch ohne Abo.
+    static func csv(_ items: [ClosetItem]) -> String {
+        let header = [T("csv.title"), T("csv.brand"), T("csv.platform"), T("csv.status"), T("csv.asking"), T("csv.sold"), T("csv.date")]
+        let rows = items.map { item -> [String] in
+            [item.title, item.brand, ListingPlatform(rawValue: item.marketplace)?.name ?? item.marketplace,
+             stackStatus(of: item).title,
+             item.askingPrice > 0 ? String(format: "%.2f", item.askingPrice) : "",
+             item.soldPrice > 0 ? String(format: "%.2f", item.soldPrice) : "",
+             item.createdAt.formatted(date: .numeric, time: .omitted)]
+        }
+        return ([header] + rows).map { $0.map(csvField).joined(separator: ";") }.joined(separator: "\n")
+    }
+
+    private static func csvField(_ value: String) -> String {
+        guard value.contains(";") || value.contains("\"") || value.contains("\n") else { return value }
+        return "\"" + value.replacingOccurrences(of: "\"", with: "\"\"") + "\""
+    }
+}
+
+// MARK: Ladenhüter, eigene Änderungen am Inserat (Vorlagen-Blatt Vendly)
+
+extension Selling {
+    static let staleDays = 14
+
+    /// Vorschlag zum Preissenken, wenn ein Teil seit mindestens 14 Tagen online ist; nie unter dem schnellen Preis.
+    static func staleSuggestion(stage: SaleStage, listedAt: Date?, askingPrice: Double, quickPrice: Double, now: Date = .now) -> Double? {
+        guard stage == .listed, let listedAt, askingPrice > 0,
+              let days = Calendar.current.dateComponents([.day], from: listedAt, to: now).day, days >= staleDays else { return nil }
+        let lower = max(Money.roundedToFriendly(askingPrice * 0.85), Money.roundedToFriendly(quickPrice))
+        return lower < askingPrice ? lower : nil
+    }
+
+    static func staleSuggestion(of item: ClosetItem, now: Date = .now) -> Double? {
+        let quick = item.analysis.map { estimate(for: $0, marketplace: item.marketplace).price(for: .quick) } ?? 0
+        return staleSuggestion(stage: item.stage, listedAt: item.listedAt, askingPrice: item.askingPrice, quickPrice: quick, now: now)
+    }
+
+    /// Titel und Text mit den eigenen Änderungen des Verkäufers (je Plattform), sonst der Entwurf.
+    static func applying(_ edits: [String: String], to listing: (title: String, text: String), platform: ListingPlatform) -> (title: String, text: String) {
+        (edits["\(platform.rawValue).title"] ?? listing.title, edits["\(platform.rawValue).text"] ?? listing.text)
+    }
+}
+

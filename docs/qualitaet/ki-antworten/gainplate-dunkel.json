@@ -19,29 +19,29 @@
    },
    {
     "name": "Tomatensauce",
-    "grams": 150,
-    "kcal": 80,
+    "grams": 120,
+    "kcal": 70,
     "protein_g": 2,
-    "carbs_g": 12,
-    "fat_g": 3
+    "carbs_g": 11,
+    "fat_g": 2
    },
    {
     "name": "Geriebener Käse",
     "grams": 15,
     "kcal": 60,
     "protein_g": 4,
-    "carbs_g": 0,
+    "carbs_g": 1,
     "fat_g": 5
    }
   ],
   "total": {
-   "kcal": 535,
+   "kcal": 525,
    "protein_g": 20,
    "carbs_g": 89,
-   "fat_g": 10
+   "fat_g": 9
   },
   "confidence": "medium",
-  "gain_tip": "Füge etwas Hackfleisch oder Hähnchen dazu, das bringt mehr Protein und Kalorien.",
-  "note": "Das Bild ist sehr dunkel, daher sind Portionsgrößen und der Käse nur grob geschätzt."
+  "gain_tip": "Füge etwas Hackfleisch oder Hähnchen dazu: mehr Kalorien und deutlich mehr Protein.",
+  "note": "Das Bild ist sehr dunkel, daher sind Portion und Belag nur grob geschätzt."
  }
 }

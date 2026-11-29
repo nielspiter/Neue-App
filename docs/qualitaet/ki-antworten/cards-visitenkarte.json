@@ -20,6 +20,7 @@
    "year": ""
   },
   "identification_confidence": "low",
+  "alternatives": [],
   "condition": {
    "grade": "good",
    "centering": 0,
@@ -28,11 +29,10 @@
    "surface": 0,
    "flaws": [
     "Vergilbung",
-    "Fleckigkeit",
-    "sichtbare Alterung",
-    "abgeriebene Kanten"
+    "Flecken",
+    "abgenutzte Kanten"
    ],
-   "summary": "Das Foto zeigt keine Trading Card, sondern vermutlich eine alte Visitenkarte oder Firmenkarte; daher ist keine seriöse Kartenzuordnung oder Preisermittlung möglich."
+   "summary": "Das Bild zeigt keine Trading Card, sondern eine alte Visitenkarte bzw. Firmenkarte mit Unterschrift. Daher ist keine seriöse Kartenbewertung möglich."
   },
   "price": {
    "low": 0,
@@ -47,7 +47,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht passend, da keine Sammelkarte erkennbar ist."
+    "note": "Nicht passend, da keine Sammelkarte."
    },
    {
     "marketplace": "ebay",
@@ -55,7 +55,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nur als historisches Papierdokument relevant, nicht als Trading Card."
+    "note": "Allenfalls als Autogramm-/Papiermemorabilia relevant, nicht als Trading Card."
    },
    {
     "marketplace": "kleinanzeigen",
@@ -63,25 +63,25 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Allenfalls als Sammlerstück aus Papier, nicht als Sammelkarte."
+    "note": "Nicht als Sammelkarte einzuordnen."
    }
   ],
-  "best_market": "kleinanzeigen",
+  "best_market": "ebay",
   "grading": {
    "expected_grade": "",
    "graded_value": 0,
-   "reason": "Eine Grading-Einreichung ist hier nicht sinnvoll, da keine Trading Card erkennbar ist."
+   "reason": "Keine sinnvolle Kartengradierung, da es keine Sammelkarte ist."
   },
   "authenticity": {
    "concerns": true,
-   "note": "Es handelt sich sehr wahrscheinlich um eine bedruckte Karte/Visitenkarte; bitte prüfen, ob vielleicht die Rückseite oder weitere Seiten eine echte Sammelkarte zeigen."
+   "note": "Es ist keine Trading Card erkennbar; falls als Autogrammstück gedacht, sollte Papier, Druck und Herkunft geprüft werden."
   },
   "care_tips": [
-   "In eine säurefreie Hülle legen, um weiteres Vergilben zu vermeiden.",
-   "Vor Licht und Feuchtigkeit schützen.",
-   "Nicht reinigen oder reiben, da die Oberfläche empfindlich wirkt."
+   "Trocken und plan lagern",
+   "In eine säurefreie Hülle oder Mappe legen",
+   "Vor Licht und Feuchtigkeit schützen"
   ],
   "search_query": "W. M. Wilson Karte",
-  "note": "Das Objekt ist keine Trading Card, daher ist nur eine sehr grobe Einordnung möglich."
+  "note": "Auf dem Foto ist keine Sammelkarte zu sehen, sondern eine alte Visitenkarte/Firmenkarte."
  }
 }

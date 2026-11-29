@@ -29,6 +29,20 @@ Quelle der Marktdaten: `docs/branche/01-essen-ziele.md`, Abschnitt „Menüwahl�
   ist vorbereitet). Alles hier ist nur am Code geprüft, ohne Rundgang (Stufe 1) und ohne Testfotos (Stufe 2).
   Was nur am Bild zu prüfen wäre, ist „nicht prüfbar“ und zählt 0.
 
+## Funktionsvergleich (Stand 2026-11-28)
+
+Ganze Tabelle: `docs/branche/funktionen/Menuewahl.md` (12 Apps, 19 Funktionen). N5: 5 von 9 Muss-Funktionen ganz.
+
+- **Neu aus dem Vergleich:** Direkter Konkurrent ist Menu Order AI (USA, 80 Bewertungen, nicht deutsch); in Deutschland
+  MenuWizard (seit 10/2026, 9 Bewertungen). Fünf kleine Karten-Übersetzer empfehlen nichts.
+- **Übernehmen (Muss):** Satz „Gerichte, die nicht passen, schlage ich nicht vor“ streichen; alle 14 Allergene und freie
+  „mag ich nicht“-Einträge; eigene Zeile „steht nicht auf der Karte, ist aber oft drin“ (Vorbild VikSchewa);
+  „so viele Gerichte gelesen“.
+- **Übernehmen (Kür):** Allergie immer im Satz für die Bedienung, auch ohne Netz; ganze Karte nach Passung sortiert;
+  Foto aus anderer App teilen; Urlaubs-Pass statt Wochenabo (Entscheidung Niels).
+- **Vorsprung:** Empfehlen und Übersetzen in einer App; „Lieber nicht“; drei ganze Karten gratis ohne Konto.
+- **Weglassen:** erfundene Gericht-Bilder, Punkte für Abnehm-Spritzen, Tagebuch, Sammelkarten, das Wort „sicher“.
+
 ## 1. Für wen und wofür (ein Satz)
 
 Für Menschen, die oft essen gehen und dabei auf ein Ziel achten (leichter, mehr Eiweiß, ausgewogen) oder etwas

@@ -20,14 +20,15 @@
    "year": ""
   },
   "identification_confidence": "low",
+  "alternatives": [],
   "condition": {
-   "grade": "excellent",
+   "grade": "near_mint",
    "centering": 0,
    "corners": 0,
    "edges": 0,
    "surface": 0,
    "flaws": [],
-   "summary": "Das Bild zeigt keine Trading Card, sondern ein Plakat/Poster mit der Aufschrift \"Sleeves Up for National Defense\". Daher ist keine Kartenbewertung möglich."
+   "summary": "Kein Trading Card erkennbar, sondern ein Vintage-Poster/Plakat mit politischer Werbegrafik."
   },
   "price": {
    "low": 0,
@@ -42,7 +43,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Keine Trading Card, daher hier nicht passend."
+    "note": "Nicht passend für Trading-Card-Singles."
    },
    {
     "marketplace": "ebay",
@@ -50,7 +51,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Kein Kartenartikel erkennbar."
+    "note": "Eher als Poster/Kunstprint zu bewerten, nicht als Karte."
    },
    {
     "marketplace": "kleinanzeigen",
@@ -58,25 +59,25 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Eher ein Poster/Print als eine Sammelkarte."
+    "note": "Für Trading Cards nicht geeignet."
    }
   ],
   "best_market": "ebay",
   "grading": {
    "expected_grade": "",
    "graded_value": 0,
-   "reason": "Nicht sinnvoll, da es sich nicht um eine Trading Card handelt."
+   "reason": "Keine Sammelkarte, daher keine Kartengradings sinnvoll."
   },
   "authenticity": {
    "concerns": false,
-   "note": "Keine Karten-Authentizitätsprüfung möglich, weil kein Karton-/Kartenobjekt erkennbar ist."
+   "note": "Keine Hinweise auf eine Trading Card, daher keine Karten-Autentizität zu prüfen."
   },
   "care_tips": [
-   "Flach und trocken lagern, am besten lichtgeschützt.",
-   "Bei einem Poster/Print nicht in eine Kartenhülle pressen.",
-   "Falls es verkauft werden soll, Maße und Rückseite fotografieren."
+   "Als Poster flach und trocken lagern.",
+   "Vor Licht und Feuchtigkeit schützen.",
+   "Wenn Sie den Sammlerwert wissen wollen, bitte als Poster/Kunstobjekt separat fotografieren."
   ],
-  "search_query": "Sleeves Up poster",
-  "note": "Auf dem Foto ist ein Plakat/Poster zu sehen, keine einzelne Sammelkarte."
+  "search_query": "",
+  "note": "Das Bild zeigt kein einzelnes Sammelkärtchen, sondern ein Poster."
  }
 }

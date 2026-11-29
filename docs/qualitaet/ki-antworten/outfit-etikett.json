@@ -14,27 +14,30 @@
    "colors": "improve",
    "coherence": "improve",
    "occasion_match": "improve",
-   "colors_why": "Es ist nur ein Pflegeetikett zu sehen, keine Kleidung zur Farbbeurteilung.",
-   "coherence_why": "Ohne sichtbare Kleidungsstücke lässt sich das Zusammenspiel nicht beurteilen.",
-   "occasion_why": "Die Aufnahme zeigt nur das Etikett und keinen getragenen Look.",
-   "confidence": "low",
-   "summary": "Ich sehe nur ein Pflegeetikett, aber keine Kleidung oder Schuhe. Bitte lade ein Foto hoch, auf dem das komplette Outfit sichtbar ist."
+   "colors_why": "Es ist nur ein Pflegeetikett zu sehen, keine Kleidungsstücke zur Farbbeurteilung.",
+   "coherence_why": "Ohne sichtbare Kleidung kann ich Stil, Schnitt und Zusammenspiel nicht bewerten.",
+   "occasion_why": "Die Aufnahme zeigt kein tragbares Outfit, nur das Etikett eines Wollteils.",
+   "confidence": "high",
+   "summary": "Ich sehe nur ein Pflegeetikett an einem Wollteil, aber kein Outfit. Lade bitte ein Foto hoch, auf dem die Kleidung komplett sichtbar ist."
   },
-  "strengths": [],
+  "strengths": [
+   "Das Etikett ist scharf und gut lesbar.",
+   "Die Pflegehinweise sind erkennbar."
+  ],
   "improvements": [
    {
-    "tip": "Mach ein Foto mit dem ganzen Outfit im Bild.",
+    "tip": "Mache ein weiteres Foto mit dem ganzen Outfit im Bild.",
     "swap_from": "",
-    "swap_to": "Weiter zurückgehen und den Oberkörper bis zu den Schuhen zeigen"
+    "swap_to": "Etwas weiter weg fotografieren"
    },
    {
-    "tip": "Sorge für mehr Licht, damit Farben und Teile erkennbar sind.",
+    "tip": "Sorge für mehr Licht, damit alle Kleidungsstücke sichtbar sind.",
     "swap_from": "",
-    "swap_to": "Helleres, gleichmäßiges Licht"
+    "swap_to": "Helleres Tageslicht"
    }
   ],
   "pairings": [],
-  "care_tip": "Das Etikett nennt 100 % Wolle; meist am besten schonend reinigen.",
-  "note": "Es ist nur ein Pflegeetikett zu sehen, kein getragenes Outfit."
+  "care_tip": "Bei Wolle am besten gemäß Etikett schonend reinigen und nicht heiß waschen.",
+  "note": "Es ist nur das Pflegeetikett zu sehen, nicht die Kleidung selbst."
  }
 }

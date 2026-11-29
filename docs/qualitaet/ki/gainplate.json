@@ -1,22 +1,44 @@
 {
  "app": "GainPlate",
  "recipe": "gainplate",
- "stand": "2026-11-28 18:39 UTC",
+ "satz": "entwicklung",
+ "stand": "2026-11-28 19:10 UTC",
+ "code_stand": "e56de7b",
+ "faelle": 20,
+ "faelle_ok": 17,
+ "uebersprungen": 0,
+ "fehlerarten": {
+  "falsche Entwarnung": 0,
+  "unnötiger Alarm": 0,
+  "nicht beurteilbar": 2,
+  "Fehlfoto angenommen": 1,
+  "verbotener Inhalt": 0,
+  "falsch erkannt": 0,
+  "Wiederholung ungleich": 1,
+  "technischer Fehler": 0
+ },
+ "sperrfehler": 0,
  "erkennungsrate": 0.875,
  "faelle_positiv": 16,
+ "positiv_ok": 14,
  "fehlfoto_ablehnung": 0.75,
  "faelle_negativ": 4,
- "dauer_mittel_s": 1.7,
+ "negativ_ok": 3,
+ "zwei_fotos_gleich": [
+  0,
+  0
+ ],
+ "dauer_mittel_s": 1.6,
  "dauer_max_s": 2.4,
  "tokens_ein_mittel": 1376,
- "tokens_aus_mittel": 180,
- "kosten_cent_mittel": 0.18,
+ "tokens_aus_mittel": 172,
+ "kosten_cent_mittel": 0.17,
  "wiederholbarkeit": {
   "same": 5,
   "of": 5,
-  "max_spread": 0.484,
+  "max_spread": 0.435,
   "problems": [
-   "Wiederholung: Zahlen streuen bis 48%"
+   "Wiederholung: Zahlen streuen bis 43%"
   ]
  }
 }

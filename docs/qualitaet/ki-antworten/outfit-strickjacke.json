@@ -1,0 +1,43 @@
+{
+ "foto": {
+  "title": "File:Afon Teifi ger Aberteifi o'r awyr - the river teifi near Cardigan, Ceredigion, Wales from the air 05.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Afon_Teifi_ger_Aberteifi_o%27r_awyr_-_the_river_teifi_near_Cardigan,_Ceredigion,_Wales_from_the_air_05.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Afon_Teifi_ger_Aberteifi_o%27r_awyr_-_the_river_teifi_near_Cardigan%2C_Ceredigion%2C_Wales_from_the_air_05.jpg/1280px-Afon_Teifi_ger_Aberteifi_o%27r_awyr_-_the_river_teifi_near_Cardigan%2C_Ceredigion%2C_Wales_from_the_air_05.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_clothing": false,
+  "items": [],
+  "detected_occasion": "casual",
+  "rating": {
+   "verdict": "Keine Kleidung sichtbar",
+   "colors": "improve",
+   "coherence": "improve",
+   "occasion_match": "improve",
+   "colors_why": "Im Bild sind keine Kleidungsstücke erkennbar, nur eine Stadtansicht.",
+   "coherence_why": "Ohne sichtbare Kleidung kann ich das Zusammenspiel der Teile nicht beurteilen.",
+   "occasion_why": "Es ist kein Outfit zu sehen, daher lässt sich kein Anlass zuordnen.",
+   "confidence": "high",
+   "summary": "Ich sehe nur eine Luftaufnahme einer Stadt am Wasser, aber keine Kleidung. Bitte lade ein Foto hoch, auf dem das Outfit vollständig zu sehen ist."
+  },
+  "strengths": [
+   "Die Aufnahme ist klar und gut belichtet.",
+   "Die Perspektive zeigt viel Umgebung."
+  ],
+  "improvements": [
+   {
+    "tip": "Bitte ein Foto machen, auf dem die Kleidung vollständig sichtbar ist.",
+    "swap_from": "",
+    "swap_to": "Ganzes Outfit im Bild"
+   },
+   {
+    "tip": "Für eine bessere Bewertung das Bild näher am Outfit aufnehmen.",
+    "swap_from": "",
+    "swap_to": "Nahaufnahme mit Kleidung"
+   }
+  ],
+  "pairings": [],
+  "care_tip": "",
+  "note": "Es sind keine Kleidung, Schuhe oder Tasche sichtbar."
+ }
+}

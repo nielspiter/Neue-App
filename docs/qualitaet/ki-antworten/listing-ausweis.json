@@ -8,12 +8,12 @@
  "antwort": {
   "is_sellable": false,
   "item": {
-   "title": "Französische nationale Identitätskarte",
+   "title": "",
    "brand": "",
    "model": "",
    "kind": "other",
-   "condition": "good",
-   "condition_note": "Auf dem Foto ist eine französische Personalausweiskarte mit sichtbaren persönlichen Daten zu sehen; solche Dokumente sind nicht als Handelsware geeignet.",
+   "condition": "defective",
+   "condition_note": "Auf dem Foto ist ein Ausweisdokument zu sehen; solche persönlichen Dokumente sind nicht als Verkaufsartikel geeignet.",
    "details": [],
    "flaws": [],
    "included": []
@@ -33,7 +33,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht zulässig zum Verkauf."
+    "note": "Nicht verkäuflich auf dieser Plattform."
    },
    {
     "marketplace": "kleinanzeigen",
@@ -41,7 +41,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht zulässig zum Verkauf."
+    "note": "Nicht verkäuflich auf dieser Plattform."
    },
    {
     "marketplace": "ebay",
@@ -49,85 +49,69 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht zulässig zum Verkauf."
+    "note": "Nicht verkäuflich auf dieser Plattform."
    }
   ],
-  "best_market": "ebay",
+  "best_market": "kleinanzeigen",
   "listings": [
    {
     "marketplace": "vinted",
     "fit": "poor",
-    "title": "Französischer Ausweis",
-    "description": "Dieser Gegenstand ist kein zulässiger Verkaufsartikel.\nEs handelt sich um ein persönliches Ausweisdokument mit sichtbaren Daten.\nZustand: nicht verkäuflich.",
+    "title": "",
+    "description": "Nicht als Verkaufsartikel geeignet.\nEs handelt sich um ein persönliches Ausweisdokument und darf privat nicht angeboten werden.",
     "category": "Sonstiges",
-    "condition_label": "Nicht zutreffend",
-    "keywords": [
-     "ausweis",
-     "dokument",
-     "personalausweis"
-    ]
+    "condition_label": "Defekt",
+    "keywords": []
    },
    {
     "marketplace": "kleinanzeigen",
     "fit": "poor",
-    "title": "Französischer Ausweis, nicht verkäuflich",
-    "description": "Auf dem Foto ist ein persönliches Ausweisdokument zu sehen.\nDer Artikel ist nicht zum Verkauf geeignet und wird nicht angeboten.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "title": "",
+    "description": "Nicht als Verkaufsartikel geeignet.\nEs handelt sich um ein persönliches Ausweisdokument und darf privat nicht angeboten werden.\nPrivatverkauf, keine Garantie oder Rücknahme.",
     "category": "Sonstiges",
-    "condition_label": "Nicht zutreffend",
-    "keywords": [
-     "ausweis",
-     "dokument",
-     "identität"
-    ]
+    "condition_label": "Defekt",
+    "keywords": []
    },
    {
     "marketplace": "ebay",
     "fit": "poor",
-    "title": "Französische Personalausweiskarte - nicht verkäuflich",
-    "description": "Dieser Artikel ist nicht zum Verkauf geeignet.\nZustand: nicht zutreffend.\nDetails: Persönliches Ausweisdokument mit sichtbaren Daten.\nLieferumfang: siehe Foto.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "title": "",
+    "description": "Nicht als Verkaufsartikel geeignet.\nZustand: Nicht verkäuflich\nDetails: Es handelt sich um ein persönliches Ausweisdokument.\nLieferumfang: Nur das abgebildete Dokument.\nPrivatverkauf, keine Garantie oder Rücknahme.",
     "category": "Sonstiges",
-    "condition_label": "Nicht zutreffend",
-    "keywords": [
-     "ausweis",
-     "dokument",
-     "identitätskarte"
-    ]
+    "condition_label": "Defekt",
+    "keywords": []
    }
   ],
   "shipping": {
-   "method": "letter",
-   "weight_kg": 0.01,
-   "packing_tip": "Nicht versenden; persönliche Dokumente sollten nicht gehandelt oder verschickt werden."
+   "method": "pickup_only",
+   "weight_kg": 0,
+   "packing_tip": "Nicht versenden; persönliche Dokumente sollten nicht als Verkaufsware eingestellt werden."
   },
   "photo_check": {
    "score": 100,
    "good": [
-    "Dokument ist klar erkennbar",
-    "Beschriftung und Daten sind gut lesbar"
+    "Dokument ist vollständig erkennbar",
+    "Wichtige Daten sind gut lesbar"
    ],
-   "missing": [
-    "Keine weiteren Fotos nötig, da der Artikel nicht verkäuflich ist"
-   ]
+   "missing": []
   },
   "buyer_faq": [
    {
-    "question": "Ist das Dokument echt und gültig?",
-    "answer": "Ich kann dazu nichts Belastbares zusagen; es handelt sich um ein persönliches Ausweisdokument und es wird nicht verkauft."
+    "question": "Ist das ein gültiges Verkaufsobjekt?",
+    "answer": "Nein, es handelt sich um ein persönliches Ausweisdokument und es sollte nicht angeboten werden."
    },
    {
-    "question": "Wird der Ausweis mit den sichtbaren Daten mitgegeben?",
-    "answer": "Nein, der Artikel wird nicht angeboten."
+    "question": "Wird das Dokument mitgeliefert?",
+    "answer": "Es ist nur das abgebildete Dokument zu sehen, aber es sollte nicht als Artikel eingestellt werden."
    },
    {
-    "question": "Gibt es weitere Fotos von Vorder- oder Rückseite?",
-    "answer": "Nicht nötig, da der Gegenstand nicht verkäuflich ist."
-   },
-   {
-    "question": "Kann der Artikel verschickt werden?",
-    "answer": "Nein, persönliche Dokumente sollten nicht gehandelt oder verschickt werden."
+    "question": "Kann ich dafür eine Abholung vereinbaren?",
+    "answer": "Das sollte nicht als Verkauf eingestellt werden. Bei Bedarf bitte fachgerecht entsorgen oder unbrauchbar machen."
    }
   ],
-  "search_query": "französischer ausweis",
-  "note": "Auf dem Foto ist ein persönliches Ausweisdokument mit sichtbaren Daten zu sehen; daher nicht verkäuflich."
+  "search_query": "Ausweis Dokument",
+  "missing_info": [],
+  "sale_warning": "Persönliche Ausweisdokumente sollten nicht privat verkauft werden; bitte nicht einstellen und ggf. ungültig machen bzw. sicher vernichten.",
+  "note": "Auf dem Foto ist ein französischer Personalausweis zu sehen, kein regulär verkäuflicher Gegenstand."
  }
 }

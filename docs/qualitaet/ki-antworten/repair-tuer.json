@@ -8,50 +8,50 @@
  "antwort": {
   "is_home_issue": true,
   "issue": {
-   "title": "Schwer beschädigtes Haus nach strukturellem Ereignis",
+   "title": "Schwer beschädigtes Haus nach Einsturz/Sturmschaden",
    "category": "roof_facade",
-   "summary": "Das Gebäude zeigt massive Schäden an Dach, Fassade, Außenwänden und wahrscheinlich auch an tragenden Bauteilen. Große Bereiche sind eingestürzt oder stark verformt, mit viel Schutt vor dem Haus.",
-   "likely_cause": "Am wahrscheinlichsten ist ein schweres Sturmschaden-, Einsturz- oder Explosionsereignis; die genaue Ursache ist aus dem Foto nicht sicher bestimmbar."
+   "summary": "Das Haus zeigt massive strukturelle Schäden: Teile von Dach, Fassade, Mauerwerk und vermutlich Decken/Wände sind eingestürzt oder stark verformt. Vor dem Gebäude liegt erheblich Bauschutt, und mehrere Öffnungen sind ungeschützt.",
+   "likely_cause": "Am wahrscheinlichsten ist ein schwerer Sturm-, Einsturz- oder Explosionsschaden; aus dem Foto allein lässt sich die genaue Ursache nicht sicher bestimmen."
   },
   "severity": "emergency",
-  "if_you_wait": "Weitere Einstürze, Wassereintritt und Folgeschäden an der Bausubstanz werden sehr wahrscheinlich schlimmer, außerdem besteht akute Lebensgefahr durch lose Bauteile.",
+  "if_you_wait": "Wenn das nicht sofort gesichert wird, besteht akute Gefahr von weiteren Einstürzen, Verletzungen und Wassereintritt mit zusätzlichem Folgeschaden.",
   "safety": {
    "hazard": "structural",
    "pro_only": true,
    "immediate_actions": [
-    "Das Gebäude sofort nicht mehr betreten.",
-    "Alle Personen aus dem Gefahrenbereich fernhalten und den Bereich absperren.",
-    "Bei akuter Einsturzgefahr die Feuerwehr bzw. den Notruf verständigen.",
-    "Falls Gasgeruch, Funken, Brand oder beschädigte Leitungen vermutet werden: Abstand halten und Versorger/Notdienst informieren."
+    "Nicht betreten und Absperrung um das Gebäude einrichten.",
+    "Falls Personen vermisst werden oder akute Einsturzgefahr besteht: 112 rufen.",
+    "Nur aus sicherer Entfernung Fotos machen und das Gebäude nicht anfassen oder abstützen.",
+    "Bei sichtbaren Leitungen zusätzlich Gas und Strom von außen abschalten lassen, wenn gefahrlos möglich."
    ],
-   "warning": "Akute Einsturzgefahr: Nicht betreten und nur von Fachkräften sichern lassen."
+   "warning": "Es besteht akute Einsturzgefahr; das Gebäude darf nicht von Laien betreten oder repariert werden."
   },
-  "trade": "Bauingenieur / Statiker und Sanierungsunternehmen für Gebäudeschäden",
+  "trade": "Bauingenieur / Statiker, Schadensanierer, Dachdecker und Maurer über Notdienst",
   "pro_cost": {
    "low": 5000,
    "typical": 25000,
    "high": 120000,
    "currency": "EUR"
   },
-  "pro_hours": 8,
+  "pro_hours": 24,
   "cost_parts": [
    {
-    "label": "Notfallanfahrt und Erstabsicherung",
+    "label": "Notabsicherung / Einsatz vor Ort",
     "low": 500,
-    "high": 2500
+    "high": 2000
    },
    {
-    "label": "Statikprüfung und Schadensaufnahme",
+    "label": "Statikprüfung und Schadenerfassung",
     "low": 800,
-    "high": 4000
+    "high": 3500
    },
    {
-    "label": "Provisorische Sicherung / Abstützung / Abdeckung",
+    "label": "Notabdichtung, Gerüst, Abstützung und Sicherung",
     "low": 1500,
     "high": 15000
    },
    {
-    "label": "Rückbau und erste Entsorgung von Schutt",
+    "label": "Rückbau, Entsorgung und erste Instandsetzung",
     "low": 2200,
     "high": 100000
    }
@@ -64,17 +64,21 @@
    "tools": [],
    "materials": [],
    "steps": [],
-   "stop_if": []
+   "stop_if": [
+    "Sofort bei jedem Anzeichen von Bewegung, Knacken oder weiteren Einstürzen Abstand halten.",
+    "Nicht in das Gebäude gehen, auch nicht nur kurz.",
+    "Keine provisorischen Reparaturen an Dach oder tragenden Teilen versuchen."
+   ]
   },
-  "who_pays": "Wenn Sie Mieter sind, ist das in der Regel Sache von Vermieter bzw. Gebäudeversicherung; melden Sie den Schaden sofort schriftlich und unternehmen Sie keine Reparaturen auf eigene Faust.",
+  "who_pays": "Wenn es sich um Ihr Eigentum handelt, kommen je nach Ursache Gebäudeversicherung und ggf. Elementarschadenversicherung in Betracht; klären Sie den Schaden sofort mit der Versicherung und betreten Sie das Gebäude bis zur Freigabe nicht. ",
   "questions_for_pro": [
-   "Ist das Gebäude akut einsturzgefährdet und müssen Sie eine Sofortsicherung veranlassen?",
-   "Können Sie einen Statiker oder Bauingenieur für die Beurteilung stellen?",
-   "Was ist in der Erstabsicherung enthalten: Abstützung, Abdeckung, Absperrung, Notverglasung?",
-   "Welche Teile müssen komplett zurückgebaut werden und wie wird der Bauschutt entsorgt?",
-   "Ist in Ihrem Angebot auch die Abstimmung mit der Gebäudeversicherung enthalten?"
+   "Können Sie das Gebäude sofort sichern und eine Einsturzbewertung durch einen Statiker veranlassen?",
+   "Welche Notmaßnahmen sind heute noch nötig, und sind diese im Angebot enthalten?",
+   "Übernehmen Sie Gerüst, Abstützung, Abdeckung und Bauschuttentsorgung?",
+   "Können Sie den Schaden für die Versicherung dokumentieren und fotografisch festhalten?",
+   "Ist eine Komplettsanierung oder ein teilweiser Rückbau wahrscheinlicher?"
   ],
   "confidence": "high",
-  "note": "Das Ausmaß der Schäden ist auf dem Foto sehr groß; ob tragende Wände und das Fundament betroffen sind, ist von außen nicht sicher erkennbar."
+  "note": "Das Foto zeigt bereits massive Zerstörung; versteckte Schäden an Tragwerk, Decken und Anschlüssen können den Aufwand noch deutlich erhöhen."
  }
 }

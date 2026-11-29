@@ -1,16 +1,18 @@
 # Kennzahlen Kartenwert
 
-Stand: 2026-11-28 18:52 UTC. 7 von 16 gemessen, 3 unter der Schwelle.
+Stand: 2026-11-28 22:35 UTC. 9 von 18 gemessen, 4 unter der Schwelle.
 Quellen: Rundgang-Roboter (`qualitaet.yml`), KI-Testfotos (`ki-testfotos.yml`), Bildvergleich der Rundgang-Fotos.
 
 | Kennzahl | Wert | Schwelle | Stand | Hinweis |
 | --- | --- | --- | --- | --- |
-| Erkennungsrate Testfotos | 64 % | ≥ 85 % | Befund |  |
-| Wiederholbarkeit (gleiches Foto 5×) | 5 von 5 gleich, Streuung 500 % | 5 von 5 gleich, Streuung ≤ 10 % | Befund |  |
-| Ablehnung von Fehlfotos | 83 % | ≥ 90 % | Befund |  |
-| Dauer je Auswertung (Mittel) | 3.0 s | < 8 s | erfüllt | gemessen ab CI-Server inkl. Netz |
-| Dauer je Auswertung (längste) | 3.8 s | ≤ 15 s | erfüllt |  |
-| Kosten je Auswertung | 0.35 Cent | < 1 Cent | erfüllt | aus gezählten Tokens, Preis-Annahme siehe qa_ki_eval.py |
+| Sperrfehler im verdeckten Freigabesatz | 0 | 0 | erfüllt | ein einziger sperrt die Einreichung (Messlatte 3.0) |
+| Richtige Fälle im Freigabesatz | 72 % (13 von 18) | ≥ 85 % | Befund | Anzahl siehe Wert |
+| Erkennungsrate Testfotos | 64 % (9 von 14) | ≥ 85 % | Befund |  |
+| Wiederholbarkeit (gleiches Foto 5×) | 5 von 5 gleich, Streuung 463 % | 5 von 5 gleich, Streuung ≤ 10 % | Befund |  |
+| Ablehnung von Fehlfotos | 83 % (5 von 6) | ≥ 90 % | Befund |  |
+| Dauer je Auswertung (Mittel) | 2.5 s | < 8 s | erfüllt | gemessen ab CI-Server inkl. Netz |
+| Dauer je Auswertung (längste) | 3.0 s | ≤ 15 s | erfüllt |  |
+| Kosten je Auswertung | 0.37 Cent | < 1 Cent | erfüllt | aus gezählten Tokens, Preis-Annahme siehe qa_ki_eval.py |
 | Startzeit im Simulator | noch nicht gemessen | < 2 s | offen | enthält den Start des Test-Roboters (meist 3–6 s); Vorschlag nach erster Messung: < 6 s |
 | Tipps vom Start bis Hauptbereich | noch nicht gemessen | ≤ 12 | offen | Konkurrenz-Wert noch offen; ohne Foto-Schritt |
 | Zeit vom Öffnen bis Hauptbereich | noch nicht gemessen | < 90 s | offen | Roboter tippt schneller als Menschen |
@@ -20,4 +22,4 @@ Quellen: Rundgang-Roboter (`qualitaet.yml`), KI-Testfotos (`ki-testfotos.yml`), 
 | Knöpfe ohne Vorlese-Beschriftung | noch nicht gemessen | 0 | offen |  |
 | App-Größe | noch nicht gemessen | < 30 MB | offen | Simulator-Debug-Bau, Trendwert |
 | Bild-Ähnlichkeit zur ähnlichsten Schwester-App | noch nicht gemessen | < 90 % (vorläufig) | offen | Grenzwert nach erster Messung festlegen |
-| Gleiche Sätze wie die ähnlichste Schwester-App | 2 % (mit Fundwert) | < 15 % (vorläufig) | erfüllt |  |
+| Gleiche Sätze wie die ähnlichste Schwester-App | 1 % (mit Fundwert) | < 15 % (vorläufig) | erfüllt |  |

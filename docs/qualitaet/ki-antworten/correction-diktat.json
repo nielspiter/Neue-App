@@ -8,16 +8,16 @@
  "antwort": {
   "is_schoolwork": false,
   "subject": "other",
-  "topic": "",
-  "level_guess": "",
+  "topic": "historisches Dokument",
+  "level_guess": "nicht anwendbar",
   "tasks": [],
   "points_printed": false,
   "strengths": [],
   "practice_focus": [],
   "practice": [],
   "summary_child": "",
-  "summary_adult": "",
-  "legibility": "good",
-  "note": "Auf dem Bild ist kein Schulauftrag, sondern ein altes Dokument/Zeugnis in kyrillischer Schrift zu sehen. Deshalb kann ich hier keine Schulaufgaben korrigieren."
+  "summary_adult": "Auf dem Foto ist kein Schulaufgabenzettel, sondern ein historisches Dokument/Zeugnis in alter Schrift zu sehen. Eine Aufgabenkorrektur ist daher nicht möglich.",
+  "legibility": "poor",
+  "note": "Es sind keine schulischen Aufgaben erkennbar. Der Text ist ein historisches Dokument in alter Handschrift."
  }
 }

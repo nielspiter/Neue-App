@@ -11,49 +11,49 @@
   "area_seen": "ear",
   "photo_quality": "good",
   "urgency": "soon",
-  "urgency_reason": "Ich sehe eine leicht gerötete Innenseite des Ohres, aber keine starke Schwellung oder akuten Notfallzeichen.",
-  "headline": "Leicht gerötete Innenseite des Ohres",
+  "urgency_reason": "Ich sehe eine leichte Rötung und etwas Verdickung am Ohr, aber keine klare Notfallsituation.",
+  "headline": "Leicht gerötete Innenseite des Ohrs",
   "observations": [
-   "Die Innenseite der Ohrmuschel wirkt rosig bis leicht gerötet.",
-   "Ich sehe keine offene Wunde und keine deutliche Schwellung.",
-   "Das Ohr sieht sauber aus, soweit auf dem Foto erkennbar.",
-   "Die Haut wirkt etwas empfindlich, aber nicht stark entzündet."
+   "Die Innenseite des Ohrs wirkt hellrosa bis leicht gerötet.",
+   "Es sieht etwas gereizt und leicht verdickt aus.",
+   "Ich sehe keinen klaren Ausfluss, keine starke Schwellung und kein Blut.",
+   "Das Ohr ist nah fotografiert und gut erkennbar."
   ],
   "possible_causes": [
    {
     "name": "leichte Reizung oder Allergie",
     "likelihood": "possible",
-    "explanation": "So eine Rötung kann durch Reibung, Kratzen oder eine Reizung entstehen."
+    "explanation": "Das Ohr kann durch Kratzen, Reiben oder etwas in der Umgebung gereizt sein."
    },
    {
     "name": "frühe Ohrenentzündung",
     "likelihood": "possible",
-    "explanation": "Am Anfang kann ein Ohr innen gerötet sein, bevor mehr Symptome dazukommen."
+    "explanation": "Leichte Rötung kann am Anfang einer Entzündung stehen."
    },
    {
-    "name": "Druck oder Zug am Ohr",
+    "name": "Druck oder Reibung",
     "likelihood": "less_likely",
-    "explanation": "Auch äußere Belastung kann eine vorübergehende Rötung machen."
+    "explanation": "Auch Halsband, Liegen oder Reiben können so aussehen."
    }
   ],
   "warning_signs": [
-   "Das Ohr wird heiß, schwillt an oder riecht stark.",
-   "Dein Tier schüttelt den Kopf sehr oft oder kratzt ständig.",
-   "Es kommt Ausfluss, Blut oder das Ohr bleibt schief gehalten.",
-   "Dein Tier wirkt schlapp oder hat Schmerzen beim Berühren."
+   "Das Ohr wird deutlich dicker oder heiß.",
+   "Dein Tier schüttelt stark den Kopf oder kratzt viel.",
+   "Es kommt Geruch, Ausfluss oder Blut dazu.",
+   "Das Ohr ist schmerzhaft oder wird schräg gehalten."
   ],
   "until_vet": [
    "Halte das Ohr trocken.",
-   "Lass dein Tier nicht stark am Ohr kratzen oder reiben.",
-   "Mache in 2 bis 3 Tagen ein neues Foto im gleichen Licht.",
-   "Beobachte, ob Geruch, Ausfluss oder Kopfschütteln dazukommen."
+   "Lass dein Tier nicht stark kratzen oder reiben.",
+   "Mach in 1 bis 2 Tagen ein neues Foto im gleichen Licht.",
+   "Beobachte, ob Geruch, Ausfluss oder mehr Rötung dazukommen."
   ],
   "vet_questions": [
-   "Seit wann ist die Rötung da und wird sie schlimmer?",
-   "Gibt es Juckreiz, Geruch oder Ausfluss aus dem Ohr?",
-   "Soll das Ohr auf eine Entzündung oder Allergie untersucht werden?"
+   "Seit wann ist das Ohr rot oder gereizt?",
+   "Gibt es Juckreiz, Kopfschütteln oder Geruch?",
+   "Hat dein Tier am Ohr Schmerzen oder Ausfluss?"
   ],
-  "follow_up_days": 3,
+  "follow_up_days": 2,
   "body_condition": {
    "score": 0,
    "summary": ""

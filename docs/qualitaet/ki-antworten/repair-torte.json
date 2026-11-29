@@ -8,10 +8,10 @@
  "antwort": {
   "is_home_issue": false,
   "issue": {
-   "title": "",
+   "title": "Kein Hausproblem erkennbar",
    "category": "other",
-   "summary": "Auf dem Bild ist kein Schaden an einem Haus oder einer Wohnung zu sehen, sondern ein Kuchen auf einer Backform bzw. Arbeitsfläche.",
-   "likely_cause": ""
+   "summary": "Auf dem Bild ist ein Stück Kuchen oder eine Torte auf einer Back-/Servierform zu sehen. Es ist kein Schaden an einer Wohnung, einem Bauteil oder einer Installation erkennbar.",
+   "likely_cause": "Kein Wohnungs- oder Gebäudeschaden sichtbar."
   },
   "severity": "cosmetic",
   "if_you_wait": "",
@@ -31,7 +31,7 @@
   "pro_hours": 0,
   "cost_parts": [],
   "diy": {
-   "verdict": "easy",
+   "verdict": "not_recommended",
    "cost_low": 0,
    "cost_high": 0,
    "minutes": 0,
@@ -43,6 +43,6 @@
   "who_pays": "",
   "questions_for_pro": [],
   "confidence": "high",
-  "note": "Das Foto zeigt keinen Reparaturfall im Haushalt."
+  "note": "Auf dem Foto ist ein Lebensmittel bzw. eine Backform zu sehen, kein privates Wohnungsproblem."
  }
 }

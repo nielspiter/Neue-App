@@ -8,18 +8,32 @@
  "antwort": {
   "is_trading_card": true,
   "card": {
-   "name": "YOUR DEAL 1959",
-   "name_en": "YOUR DEAL 1959",
-   "game": "other",
-   "set_name": "",
+   "name": "Jack Fraleigh",
+   "name_en": "Jack Fraleigh",
+   "game": "sports",
+   "set_name": "Your Deal 1958",
    "set_code": "",
    "number": "",
    "rarity": "",
    "variant": "",
    "language": "English",
-   "year": "1959"
+   "year": "1958"
   },
   "identification_confidence": "medium",
+  "alternatives": [
+   {
+    "name": "Jack Fraleigh",
+    "set_name": "Your Deal",
+    "number": "",
+    "variant": "Ace of Hearts"
+   },
+   {
+    "name": "Jack Fraleigh",
+    "set_name": "Your Deal 1958",
+    "number": "",
+    "variant": "Promotional card"
+   }
+  ],
   "condition": {
    "grade": "excellent",
    "centering": 8,
@@ -27,60 +41,59 @@
    "edges": 7,
    "surface": 8,
    "flaws": [
-    "leichliche Alters-/Papierverfärbung",
-    "kleine Druck-/Abnutzungsspuren möglich",
-    "Bild nur Vorderseite sichtbar"
+    "leichte Kantenabnutzung",
+    "minimale Alterung/Verfärbung des Kartonmaterials"
    ],
-   "summary": "Die Karte wirkt insgesamt gut erhalten, mit leichter altersbedingter Verfärbung und minimalen Gebrauchsspuren; die Rückseite ist nicht sichtbar."
+   "summary": "Die Karte wirkt insgesamt gut erhalten, mit leichter Alters- und Kantenabnutzung, aber ohne klar erkennbare starke Schäden."
   },
   "price": {
-   "low": 2,
-   "typical": 5,
-   "high": 10,
+   "low": 8,
+   "typical": 15,
+   "high": 25,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "cardmarket",
-    "low": 1,
-    "typical": 3,
-    "high": 6,
-    "sell_days": 60,
-    "note": "Für klassische Sammelkarten ohne klare Spielzuordnung nur eingeschränkt passend."
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 999,
+    "note": "Für diese Nischen-Sport-/Werbekarte kaum relevanter Markt."
    },
    {
     "marketplace": "ebay",
-    "low": 3,
-    "typical": 5,
-    "high": 12,
-    "sell_days": 45,
-    "note": "Am ehesten geeignet für Vintage- und Nischenkarten mit breiter Sichtbarkeit."
+    "low": 8,
+    "typical": 15,
+    "high": 25,
+    "sell_days": 30,
+    "note": "Hier finden solche Vintage- und Werbekarten am ehesten Sammler."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 1,
-    "typical": 4,
-    "high": 8,
-    "sell_days": 30,
-    "note": "Gut für lokale Käufer, meist aber etwas niedrigere Erlöse."
+    "low": 5,
+    "typical": 10,
+    "high": 18,
+    "sell_days": 45,
+    "note": "Lokale Sammler zahlen oft etwas weniger als auf eBay."
    }
   ],
   "best_market": "ebay",
   "grading": {
-   "expected_grade": "",
+   "expected_grade": "PSA 6–7",
    "graded_value": 0,
-   "reason": "Für eine solche Nischenkarte ist professionelles Grading meist wirtschaftlich nicht sinnvoll."
+   "reason": "Bei einer eher seltenen Werbekarte ist Grading nur sinnvoll, wenn sie deutlich besser erhalten ist; hier wirkt der Mehrwert begrenzt."
   },
   "authenticity": {
    "concerns": false,
-   "note": "Keine offensichtlichen Auffälligkeiten erkennbar, aber Echtheit und genaue Variante lassen sich nur mit Rückseite und besserer Detailaufnahme prüfen."
+   "note": "Keine offensichtlichen Auffälligkeiten; für Sicherheit Rückseite, Druckbild und Kartonstärke im Vergleich zu Referenzbildern prüfen."
   },
   "care_tips": [
-   "In eine weiche Klarsichthülle und anschließend in eine Schutzhülle/Toploader legen.",
-   "Vor Licht und Feuchtigkeit schützen, um Vergilbung zu vermeiden.",
-   "Rückseite fotografieren, bevor du sie anbietest."
+   "In eine säurefreie Hülle und ein Toploader stecken.",
+   "Vor Licht und Feuchtigkeit schützen, da Karton schnell nachdunkelt.",
+   "Die Rückseite mitfotografieren, um die Zuordnung und Echtheit besser zu prüfen."
   ],
-  "search_query": "YOUR DEAL 1959",
-  "note": "Die genaue Zuordnung ist unsicher, weil nur die Vorderseite sichtbar ist und kein Hersteller/Set erkennbar ist."
+  "search_query": "Jack Fraleigh Your Deal 1958",
+  "note": "Die genaue Zuordnung der Reihe ist aus dem Foto nur teilweise sicher, weil nur die Vorderseite zu sehen ist."
  }
 }

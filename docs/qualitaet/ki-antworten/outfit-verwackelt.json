@@ -10,34 +10,26 @@
   "items": [],
   "detected_occasion": "casual",
   "rating": {
-   "verdict": "Nicht erkennbar",
+   "verdict": "Kein Outfit sichtbar",
    "colors": "improve",
    "coherence": "improve",
    "occasion_match": "improve",
-   "colors_why": "Auf dem Bild sind keine Kleidungsstücke erkennbar.",
-   "coherence_why": "Es ist kein Outfit sichtbar, sondern nur ein unscharfes Objekt.",
-   "occasion_why": "Ohne sichtbare Kleidung lässt sich der Anlass nicht beurteilen.",
+   "colors_why": "Es sind keine Kleidungsstücke erkennbar.",
+   "coherence_why": "Auf dem Foto ist nur ein unscharfes Objekt zu sehen, kein Outfit.",
+   "occasion_why": "Ohne sichtbare Kleidung lässt sich kein Anlass bewerten.",
    "confidence": "low",
-   "summary": "Ich kann hier kein Outfit erkennen, weil kein Kleidungsstück sichtbar ist. Bitte lade ein schärferes Foto mit dem ganzen Outfit bei gutem Licht hoch."
+   "summary": "Ich kann hier kein Outfit erkennen. Bitte lade ein schärferes Foto hoch, auf dem die Kleidung vollständig zu sehen ist."
   },
-  "strengths": [
-   "Das Bild ist grundsätzlich als Foto vorhanden.",
-   "Es ist ein klarer Bildausschnitt zu sehen."
-  ],
+  "strengths": [],
   "improvements": [
    {
-    "tip": "Zeig das ganze Outfit von Kopf bis Fuß.",
+    "tip": "Bitte ein schärferes, helleres Foto mit mehr Abstand machen, damit das ganze Outfit sichtbar ist.",
     "swap_from": "",
-    "swap_to": "Vollständiges Outfit-Foto"
-   },
-   {
-    "tip": "Sorge für mehr Licht und weniger Unschärfe.",
-    "swap_from": "",
-    "swap_to": "Helleres, schärferes Bild"
+    "swap_to": ""
    }
   ],
   "pairings": [],
   "care_tip": "",
-  "note": "Das Motiv ist stark unscharf und zeigt kein erkennbares Kleidungsstück."
+  "note": "Das Foto ist zu unscharf und zeigt kein erkennbares Kleidungsstück."
  }
 }

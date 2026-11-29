@@ -7,41 +7,41 @@
  },
  "antwort": {
   "is_food": true,
-  "meal_name": "Rindercurry mit Reis und eingelegtem Gemüse",
+  "meal_name": "Reis mit Rindercurry",
   "items": [
    {
-    "name": "Weißer Reis",
+    "name": "Gekochter Reis",
     "grams": 220,
     "kcal": 286,
     "protein_g": 5.3,
     "carbs_g": 62,
-    "fat_g": 0.4
+    "fat_g": 0.6
    },
    {
-    "name": "Rindfleisch-Curry mit Kartoffeln und Karotten",
-    "grams": 280,
-    "kcal": 392,
+    "name": "Rindercurry mit Kartoffeln und Karotten",
+    "grams": 260,
+    "kcal": 390,
     "protein_g": 24,
     "carbs_g": 22,
-    "fat_g": 23
+    "fat_g": 24
    },
    {
     "name": "Eingelegtes Gemüse",
     "grams": 15,
-    "kcal": 8,
+    "kcal": 10,
     "protein_g": 0.2,
-    "carbs_g": 1.8,
+    "carbs_g": 2,
     "fat_g": 0
    }
   ],
   "total": {
    "kcal": 686,
    "protein_g": 29.5,
-   "carbs_g": 85.8,
-   "fat_g": 23.4
+   "carbs_g": 86,
+   "fat_g": 24.6
   },
   "confidence": "medium",
-  "gain_tip": "Füge ein Glas Milch dazu: +130 kcal und +7 g Protein.",
-  "note": "Die Portionsgrößen sind aus der Draufsicht nur grob schätzbar."
+  "gain_tip": "Ein Glas Milch dazu bringt extra Kalorien und Protein.",
+  "note": "Die Portionsgrößen sind wegen der Perspektive und der dicken Sauce nur grob geschätzt."
  }
 }

@@ -6,161 +6,121 @@
   "license": "CC0"
  },
  "antwort": {
-  "is_sellable": true,
+  "is_sellable": false,
   "item": {
-   "title": "Gitarre mit runder Resonanzöffnung",
+   "title": "",
    "brand": "",
    "model": "",
-   "kind": "hobby",
+   "kind": "other",
    "condition": "good",
-   "condition_note": "Die Gitarre wirkt gebraucht, mit sichtbaren Gebrauchsspuren an Korpus und Griffbrett, aber ohne klar erkennbare Brüche.",
-   "details": [
-    {
-     "label": "Art",
-     "value": "Saiteninstrument / Gitarre"
-    },
-    {
-     "label": "Korpus",
-     "value": "helles Holz"
-    },
-    {
-     "label": "Griffbrett",
-     "value": "dunkel"
-    },
-    {
-     "label": "Besonderheit",
-     "value": "runde Schalllöcher"
-    },
-    {
-     "label": "Zustand",
-     "value": "gebraucht"
-    }
-   ],
-   "flaws": [
-    "sichtbare Gebrauchsspuren",
-    "mögliche Abnutzung am Griffbrett"
-   ],
-   "included": [
-    "Gitarre"
-   ]
+   "condition_note": "Auf dem Foto ist keine eindeutig verkaufbare Ware erkennbar, sondern eine Nahaufnahme einer Hand an einem Saiteninstrument.",
+   "details": [],
+   "flaws": [],
+   "included": []
   },
   "price": {
-   "low": 40,
-   "typical": 70,
-   "high": 110,
+   "low": 0,
+   "typical": 0,
+   "high": 0,
    "currency": "EUR"
   },
-  "asking_price": 79,
-  "min_price": 40,
+  "asking_price": 0,
+  "min_price": 0,
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 35,
-    "typical": 60,
-    "high": 90,
-    "sell_days": 18,
-    "note": "Nur sinnvoll, wenn Versand möglich ist; Nische und schwerer als typische Vinted-Artikel."
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Kein klar verkaufbarer Artikel erkennbar."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 40,
-    "typical": 70,
-    "high": 110,
-    "sell_days": 12,
-    "note": "Gute Wahl für lokale Käufer und Abholung bei sperrigerem Instrument."
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Kein klar verkaufbarer Artikel erkennbar."
    },
    {
     "marketplace": "ebay",
-    "low": 45,
-    "typical": 75,
-    "high": 120,
-    "sell_days": 16,
-    "note": "Bundesweite Nachfrage ist möglich, aber der genaue Typ ist unklar."
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Kein klar verkaufbarer Artikel erkennbar."
    }
   ],
-  "best_market": "kleinanzeigen",
+  "best_market": "ebay",
   "listings": [
    {
     "marketplace": "vinted",
-    "fit": "ok",
-    "title": "Gitarre mit runder Schallöffnung",
-    "description": "Verkaufe eine gebrauchte Gitarre mit runder Schallöffnung.\nOptisch mit sichtbaren Gebrauchsspuren, siehe Foto.\nIdeal für Sammler, Bastler oder zum Üben.\nZustand: gebraucht, mit Gebrauchsspuren.",
-    "category": "Hobby > Musikinstrumente > Gitarren",
-    "condition_label": "Gut",
-    "keywords": [
-     "gitarre",
-     "saiteninstrument",
-     "gebraucht",
-     "musikinstrument"
-    ]
+    "fit": "poor",
+    "title": "",
+    "description": "",
+    "category": "",
+    "condition_label": "",
+    "keywords": []
    },
    {
     "marketplace": "kleinanzeigen",
-    "fit": "great",
-    "title": "Gitarre mit runder Schallöffnung",
-    "description": "Verkaufe eine gebrauchte Gitarre mit runder Schallöffnung.\nDer Zustand ist gebraucht, mit sichtbaren Gebrauchsspuren am Korpus und am Griffbrett. Weitere Details sind auf den Fotos zu sehen.\nInklusive: Gitarre.\nAbholung bevorzugt, Versand nach Absprache möglich.\nPrivatverkauf, keine Garantie oder Rücknahme.",
-    "category": "Musikinstrumente > Saiteninstrumente > Gitarren",
-    "condition_label": "In Ordnung",
-    "keywords": [
-     "gitarre",
-     "saiteninstrument",
-     "gebraucht",
-     "abholung"
-    ]
+    "fit": "poor",
+    "title": "",
+    "description": "",
+    "category": "",
+    "condition_label": "",
+    "keywords": []
    },
    {
     "marketplace": "ebay",
-    "fit": "great",
-    "title": "Gitarre gebrauchte akustikgitarre mit runder schallöffnung",
-    "description": "Gebrauchte Gitarre mit runder Schallöffnung.\nZustand: Gebraucht, mit sichtbaren Gebrauchsspuren am Korpus und Griffbrett.\nDetails: Saiteninstrument, heller Korpus, dunkles Griffbrett, runde Schalllöcher.\nLieferumfang: Gitarre.\nPrivatverkauf, keine Garantie oder Rücknahme.",
-    "category": "Musikinstrumente > Gitarren & Bässe > Gitarren",
-    "condition_label": "Gebraucht",
-    "keywords": [
-     "gitarre",
-     "akustikgitarre",
-     "gebraucht",
-     "saiteninstrument",
-     "schallöffnung"
-    ]
+    "fit": "poor",
+    "title": "",
+    "description": "",
+    "category": "",
+    "condition_label": "",
+    "keywords": []
    }
   ],
   "shipping": {
    "method": "pickup_only",
-   "weight_kg": 2.5,
-   "packing_tip": "Die Gitarre in eine gepolsterte Tasche oder gut mit Luftpolsterfolie um den Korpus schützen und beim Transport den Hals fixieren."
+   "weight_kg": 0,
+   "packing_tip": "Bitte weitere Fotos vom gesamten Gegenstand hochladen, damit Versand und Verpackung eingeschätzt werden können."
   },
   "photo_check": {
-   "score": 42,
+   "score": 5,
    "good": [
-    "Das Instrument ist als Hauptmotiv klar erkennbar.",
-    "Die Aufnahme zeigt Form und Aufbau gut.",
-    "Der Nahblick auf die Klangöffnung liefert interessante Details."
+    "Starker Fokus auf das Objekt",
+    "Gute Detailansicht"
    ],
    "missing": [
-    "Gesamtfoto von vorne ohne Hand",
-    "Foto von der Rückseite",
-    "Nahfoto von Kopfplatte und eventuellem Typenschild"
+    "Gesamtansicht des Gegenstands",
+    "Foto von Marke oder Typenschild",
+    "Fotos von Vorder- und Rückseite"
    ]
   },
   "buyer_faq": [
    {
-    "question": "Ist die Gitarre spielbereit?",
-    "answer": "Das kann ich anhand des Fotos nicht sicher sagen, ich schaue gern noch einmal nach."
+    "question": "Was ist genau zu verkaufen?",
+    "answer": "Auf dem Foto ist der eigentliche Gegenstand nicht eindeutig erkennbar. Bitte ein Gesamtfoto nachreichen."
    },
    {
-    "question": "Gibt es sichtbare Schäden?",
-    "answer": "Es sind Gebrauchsspuren zu sehen; falls Sie möchten, prüfe ich weitere Stellen noch einmal."
+    "question": "Gibt es Marke oder Modell?",
+    "answer": "Das ist auf dem Bild nicht lesbar. Ich schaue gern nach, wenn ein Foto vom Typenschild vorhanden ist."
    },
    {
-    "question": "Ist ein Versand möglich?",
-    "answer": "Grundsätzlich möglich, ich würde es aber wegen der Größe und Empfindlichkeit lieber bevorzugt zur Abholung anbieten."
-   },
-   {
-    "question": "Gibt es Zubehör dazu?",
-    "answer": "Auf dem Foto ist nur die Gitarre zu sehen, weiteres Zubehör ist nicht erkennbar."
+    "question": "Ist der Zustand bekannt?",
+    "answer": "Der Zustand lässt sich aus diesem Foto nicht sicher beurteilen. Bitte weitere Bilder senden."
    }
   ],
-  "search_query": "gebrauchte gitarre",
-  "note": "Der genaue Gitarrentyp ist auf dem Foto nicht sicher erkennbar, daher nur eine konservative Schätzung."
+  "search_query": "Saiteninstrument",
+  "missing_info": [
+   "Was ist genau zu verkaufen?",
+   "Marke und Modell",
+   "Gesamtansicht",
+   "Zustand/Funktion"
+  ],
+  "sale_warning": "",
+  "note": "Das Bild zeigt nur eine Detailaufnahme; das Verkaufsobjekt lässt sich nicht sicher bestimmen."
  }
 }

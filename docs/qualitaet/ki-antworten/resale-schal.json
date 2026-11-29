@@ -20,7 +20,7 @@
   "condition": {
    "grade": "poor",
    "flaws": [],
-   "summary": "Das Foto zeigt kein eindeutig identifizierbares Fashion-Item, sondern eher ein stark beschädigtes Stoff- oder Textilfragment in einem Rahmen. Eine verlässliche Zustands- oder Markenbewertung ist so nicht möglich."
+   "summary": "Das Foto zeigt keinen klar erkennbaren Modeartikel, sondern ein stark beschädigtes bzw. fragmentarisches Textil-/Materialstück ohne identifizierbare Form oder Funktion."
   },
   "price": {
    "low": 0,
@@ -35,7 +35,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 999,
-    "note": "Nicht als bekleidungs- oder accessoires-tauglicher Artikel erkennbar."
+    "note": "Nicht sinnvoll als Fashion-Artikel einstellbar."
    },
    {
     "marketplace": "kleinanzeigen",
@@ -43,7 +43,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 999,
-    "note": "Ohne klare Einordnung kaum sinnvoll für private Käufer."
+    "note": "Ohne erkennbare Nutzung als Kleidung/Accessoire kaum verkäuflich."
    },
    {
     "marketplace": "ebay",
@@ -51,25 +51,20 @@
     "typical": 0,
     "high": 0,
     "sell_days": 999,
-    "note": "Nur als Sammler- oder Dekoobjekt denkbar, aber nicht sicher identifizierbar."
+    "note": "Nur als Sammler-/Ersatzteil mit mehr Kontext eventuell relevant."
    }
   ],
-  "best_market": "ebay",
+  "best_market": "kleinanzeigen",
   "listing": {
    "title": "",
-   "description": "Kein eindeutig erkennbares Fashion- oder Gebrauchsobjekt. Das Foto zeigt ein stark beschädigtes, unklar identifizierbares Textilfragment unter Glas/Rahmen. Keine verlässlichen Angaben zu Größe, Material oder Marke möglich. Privatverkauf.",
-   "hashtags": [
-    "unbekannt",
-    "textilfragment",
-    "rahmen"
-   ]
+   "description": "",
+   "hashtags": []
   },
   "tips": [
-   "Falls vorhanden, weitere Fotos von Vorder-, Rückseite und Etikett zeigen.",
-   "Das Objekt nur als Sammler-/Dekoobjekt einstellen, nicht als Kleidung.",
-   "In der Beschreibung klar erwähnen, dass es nicht identifiziert werden konnte."
+   "Wenn möglich weitere Fotos vom ganzen Objekt und von der Rückseite hochladen.",
+   "Eine eindeutige Identifikation durch Etikett, Maßstab oder Kontext würde den Wert erst bewertbar machen."
   ],
-  "search_query": "unbekanntes Textilfragment",
-  "note": "Das Objekt ist auf dem Foto nicht als Fashion-Artikel identifizierbar, daher keine belastbare Preisbewertung möglich."
+  "search_query": "",
+  "note": "Auf dem Bild ist kein klar identifizierbarer Fashion-Artikel zu sehen, daher keine seriöse Preisbewertung möglich."
  }
 }

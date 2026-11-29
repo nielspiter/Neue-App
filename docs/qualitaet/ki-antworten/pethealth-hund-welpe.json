@@ -9,14 +9,14 @@
   "is_animal": false,
   "species_seen": "none",
   "area_seen": "other",
-  "photo_quality": "good",
+  "photo_quality": "poor",
   "urgency": "watch",
-  "urgency_reason": "Auf dem Bild ist kein Tier zu sehen, sondern eine Pflanzen- oder Kunstform vor blauem Himmel.",
+  "urgency_reason": "Auf dem Bild ist kein Tier zu sehen, nur eine Pflanzen-/Formstruktur vor blauem Himmel.",
   "headline": "Kein Tier auf dem Foto sichtbar",
   "observations": [
-   "Ich sehe kein Tier im Bild.",
-   "Zu sehen ist eine große, bunt bepflanzte oder gestaltete Form.",
-   "Es gibt keine erkennbaren Körperteile wie Augen, Ohren, Fell oder Pfoten."
+   "Auf dem Bild ist kein Hund, keine Katze und kein anderes Tier erkennbar.",
+   "Zu sehen ist eine große, bunt blühende Form vor blauem Himmel.",
+   "Es sind keine Körperstellen, Augen, Ohren, Pfoten oder Fell sichtbar."
   ],
   "possible_causes": [],
   "warning_signs": [],
@@ -27,6 +27,6 @@
    "score": 0,
    "summary": ""
   },
-  "note": "Bitte lade ein Foto mit deinem Tier hoch, am besten nah und gut beleuchtet."
+  "note": "Ich kann kein Tier erkennen. Wenn du eine Tieraufnahme willst, lade bitte ein klares Foto deines Tieres hoch."
  }
 }

@@ -1,16 +1,58 @@
 # Die Optimierungs-Schleife (wiederkehrende Anweisung)
 
 Auftrag des Inhabers (Niels, 2026-11-28): Jede App soll in ihrer Nische besser sein als die beste bestehende
-App. Eingereicht wird erst, wenn das belegt ist. Einreichen ist kein Zeitdruck. Diese Datei gilt für jeden
+App. Eingereicht wird erst, wenn das belegt ist (Ausnahme nur als ausdrücklich erlaubter Marktversuch je App, Messlatte
+Nr. 12). Einreichen ist kein Zeitdruck. Punktzahl und Freigabe sind getrennt: Es gilt allein die Freigaberegel in
+`docs/MESSLATTE.md`, Fassung 3.1 Nr. 11. Welche Apps es gibt und in welchem Zustand, steht in `docs/PORTFOLIO.md`. Diese Datei gilt für jeden
 Arbeitsstrang, der an einer App, am Kern oder an den Tests arbeitet.
 
 ## Reihenfolge
+
+**Oberste Priorität (Inhaber, 28.11. spät, Messlatte 3.2):** Gearbeitet wird nach der Methode „beste Vorlage“
+(Nr. 34): die besten ähnlichen Apps als Vorlage, Summe ihrer Vorteile übernehmen, Nachteile weglassen, dann Eigenes.
+Jede App muss erstens bei der KI-Leistung mindestens so gut sein wie dasselbe Foto in ChatGPT oder Claude und dabei
+schneller und einfacher zum Ziel führen (Nr. 24, 33), zweitens mindestens den Funktionsumfang und die Ergebnis-Tiefe der engsten verwandten
+Apps haben (Nr. 27, 27a), drittens sichtbar eigen aufgebaut sein (Nr. 28). Politur kommt danach.
 
 1. Engpässe zuerst (Kern, Bauserver), damit alle Apps gleichzeitig vorankommen.
 2. Alle Apps schnell auf ein gutes Grundniveau (70 Punkte), Feinschliff danach in Runden. Vorgabe des Inhabers: alle
    30 werden gebaut. Für die Fokus-Gruppe (5 bis 8 Apps) wird zuerst die Zahlungsfrage geklärt (Bedarfsblatt).
    „Zurückstellen“ oder „zusammenlegen“ ist ein erlaubtes Ergebnis einer Runde; es entscheidet der Inhaber.
 3. Einreichen erst ab 85 Punkten und ohne offenen Pflichtpunkt (siehe `docs/MESSLATTE.md`).
+
+## Dauerauftrag und Ende (Inhaber, 28.11.2026 spät)
+
+Alle Apps werden überarbeitet, in Schleifen gegen den strengen Vergleich mit den Wettbewerbern, ohne Pause und auch
+über Nacht. **Ende je App:** Sie ist bei Funktionen, Design und Nutzererlebnis so gut wie die Konkurrenten oder wie
+ähnliche Apps ihrer Nische. Gemessen wird das am Vorlagen-Blatt (Messlatte Nr. 34): Anteil der übernommenen
+Funktionen und Abläufe der Vorlage-Apps, die gebaut und am Bildschirmfoto belegt sind, dazu Nr. 33 (Tipper, Zeit,
+Übergabe) und Nr. 31 (Design). Erreicht ist das Ziel erst, wenn der unabhängige Prüfer es bestätigt, nicht der
+App-Strang selbst. Jeder App-Strang meldet nach jeder Runde: Abdeckung des Vorlagen-Blatts in Prozent, die drei
+größten Lücken, nächster Schritt. Die Übersicht je App steht in `docs/PORTFOLIO.md` und im Tagesbericht.
+
+## Reihenfolge: erst eine App ganz fertig (Inhaber, 28.11.2026, 23:05 Wien)
+
+Der Dauerauftrag bleibt, die Reihenfolge ändert sich: **Zuerst wird eine App nach allen Vorgaben des Inhabers so weit
+wie möglich zur Perfektion gebracht, dann zwei bis drei weitere, erst danach die übrigen.** Erste App: Wiederwert
+(Pilot), danach Rotstift und GainPlate; der Inhaber kann die Wahl ändern. Kern, Prüfer, Test und die Mac-Rechner
+arbeiten zuerst für die erste App. Die anderen App-Stränge laufen nachrangig weiter, sammeln ihre Änderungen und
+starten höchstens einen Bau-Lauf je Runde, damit die Bau-Schlange frei bleibt.
+
+**Familien (Inhaber, 23:26 Wien):** Die Apps sind in `docs/PORTFOLIO.md` in Familien mit je einem Champion geordnet.
+Erst der Champion, daraus ein Familien-Baustein im gemeinsamen Code, dann die Geschwister. Der Baustein wird im
+App-Strang des Champions erprobt und vom Kern-Strang in den Kern übernommen, sobald er sich bewährt hat; Geschwister
+bauen ihn nicht selbst nach.
+
+„Fertig“ heißt für die erste App, in dieser Reihenfolge:
+1. Vorlagen-Blatt: jede Zeile gebaut und am Bildschirmfoto belegt oder mit Grund bewusst weggelassen.
+2. Wunschablauf des Inhabers: Foto, Preis, Plattform vorausgewählt, Anzeige, Übergabe in höchstens vier Tippern.
+3. Design nach Nr. 31 (ruhig, hochwertig, Apple-Stil mit eigenem Farbakzent), Bildschirm für Bildschirm durchgesehen.
+4. Test: Ablauf im Simulator mit Bildschirmfotos, Zeitvergleich gegen einen neuen KI-Chat (Nr. 33), Direktvergleich
+   der Auswertung (Nr. 24).
+5. Unabhängiger Prüfer nach Messlatte 3.2.
+6. Astra beurteilt den fertigen Stand nach genau diesen Vorgaben und im Vergleich zu den Vorlage-Apps (eine Runde,
+   Kosten in `docs/qualitaet/kosten.md`). Was Astra bemängelt, wird behoben, bevor die nächste App drankommt.
+7. Der Inhaber testet auf dem iPhone über TestFlight.
 
 ## Die sechs Schritte jeder Runde
 
@@ -25,7 +67,9 @@ Arbeitsstrang, der an einer App, am Kern oder an den Tests arbeitet.
    - Stufe 2 KI-Qualität: Testfotos mit bekannter richtiger Antwort gegen das Rezept im Proxy.
    - Stufe 3 Simulierte Nutzer: fünf Rollen (eiliger Neuling, Abo-Skeptiker, Kenner der Nische, große Schrift und
      Bedienhilfen, Apple-Prüfer) sehen die Bildschirmfotos gegen `SOLL.md` und `docs/MESSLATTE.md` durch. Ein
-     zweiter, unabhängiger Durchgang bestätigt jeden Befund am Foto. Nur bestätigte Befunde werden Aufgaben.
+     zweiter, unabhängiger Durchgang bestätigt jeden Befund am Foto. Bestätigte Befunde werden Aufgaben. Ein schwerer, am Foto
+     nicht bestätigbarer Verdacht wird trotzdem Aufgabe mit Verantwortlichem und Prüfschritt am laufenden Stand und
+     sperrt bis dahin.
    - Stufe 4 Echte Menschen: nur mit Freigabe des Inhabers (Umfragen, TestFlight-Link, Foren).
 5. **Lernen und übertragen.** Jeden Befund einstufen:
    - *Allgemein* (gilt für jede Foto-KI-App): im Kern lösen, neuer Prüfpunkt in `docs/MESSLATTE.md` Teil A.
@@ -45,8 +89,9 @@ Jede Erkenntnis gilt für die App, aus der sie stammt, und wird für alle andere
   im Ablauf und eigenes Aussehen.
 - Texte je App eigen formulieren, nie denselben Satz in mehrere Apps kopieren.
 - Unterschiede müssen schon vor der Bezahlseite sichtbar sein (Start, Kamera, Ergebnis).
-- Nach jeder Übertragung prüfen: Sehen zwei Apps an dieser Stelle jetzt gleich aus? Wenn ja, eine von beiden ändern.
-  Das ist Sperrpunkt A20 der Messlatte.
+- Nach jeder Übertragung prüfen: Sehen zwei Apps an dieser Stelle jetzt gleich aus? Gleiches Aussehen ist ein Warnsignal.
+  Sperrpunkt A20 prüft Zielgruppe, Aufgabe und Ergebnis (Messlatte 3.0 Nr. 6). Rechtlich geprüfte Texte und
+  vertraute Kauf- und Bedienmuster dürfen gleich sein.
 
 ## Über 85 hinaus: klüger statt teurer
 
@@ -93,7 +138,7 @@ Der ganze Katalog (95 Maßnahmen) steht im Konzept-Dokument. Diese sind feste Re
 5. **Konkurrenz-Bewertungen:** einmal im Monat die neuesten 1- und 2-Sterne-Bewertungen der drei stärksten
    Konkurrenten je Nische lesen; daraus Vermeiden-Punkte.
 6. **Blindvergleich:** Ergebnis-Bildschirm gegen den des Besten, ohne Namen, erst simuliert und mit Zweitmodell.
-7. **Ähnlichkeit messen:** Bildschirmfotos und Sätze aller Apps gegeneinander prüfen; zu ähnliche Paare sind A20.
+7. **Ähnlichkeit messen:** Bildschirmfotos und Sätze aller Apps gegeneinander prüfen; zu ähnliche Paare sind ein Warnsignal für A20, keine Sperre.
 8. **Erkenntnis-Register** `docs/ERKENNTNISSE.md`: jede Lehre mit Quelle, Einstufung und Stand je App.
 9. **Reihenfolge nach Hebel:** zuerst alles, was Freigabetest, Sperrfehler oder die Zahlungsfrage einer Fokus-App
    klärt; danach Punktgewinn mal Zahl der betroffenen Apps, geteilt durch Aufwand.
@@ -148,28 +193,40 @@ Grenzwerte: bei Dauer, Kosten, Abstürzen, Tipps und Ähnlichkeit ist weniger be
 - Simulierte Urteile sind ein Filter, kein Beweis. Sie sortieren schlechte Varianten aus; welche von zwei guten
   gewinnt, entscheiden nur Menschen oder Marktzahlen.
 
-## Mehrere KIs als Prüfer
+## Zweite KI als Prüfer: sparsam
 
-- Zweitprüfer ist OpenAI über die Programmierschnittstelle (`qa/zweitpruefung.py`). Standard: `gpt-6.2-sol` für alle
-  Apps (etwa 3 Cent je App). Für die Fokus-Gruppe und strittige Fälle: `gpt-6.2-astra` (etwa 12 Cent je App).
-  Ein ChatGPT-Abo ändert daran nichts; bezahlt wird je Aufruf, im Deckel von 50 € im Monat.
-- Gegenseitige Kritik in höchstens zwei Durchgängen: Befund des einen wird dem anderen vorgelegt („stimmt das am
-  Foto?“). Widerspruch ist das Signal. Entschieden wird nach Beleg (Foto, Messung, Mensch), nie nach Mehrheit.
-- Ein dritter Prüfer eines anderen Herstellers nur für die Fokus-Gruppe und nur, wenn er im Probelauf Befunde
-  liefert, die die ersten beiden nicht hatten. Er braucht einen eigenen Schlüssel des Inhabers.
-- Kostenlose oder lokale KIs übernehmen keine Bau- oder Prüfarbeit: Der Engpass ist nicht Rechenleistung, und
-  schwächere Modelle erzeugen Fehler, die geprüft werden müssen. Ausnahme und ausdrücklich gewünscht: Apples
-  eingebaute Bilderkennung auf dem iPhone (kostenlos, lokal) für die Fotoprüfung vor dem Senden.
+- Einziges Modell für Bewertung, Kritik und Soll-Konzepte ist das stärkste OpenAI-Modell (`gpt-6.2-astra`), kein
+  schwächerer Ersatz. Das Fotomodell in den Apps ist eine getrennte Frage.
+- Vorgabe des Inhabers (28.11. abends): zurückfahren. Die zweite KI läuft nur noch an drei Stellen: Konzept-Runden an
+  den Vorgaben (höchstens drei je Thema), Soll-Konzept einer App vor dem Bau oder Umbau, Freigabe-Prüfung eines
+  Standes vor dem Einreichen. Keine Routine-Läufe, keine Wiederholung ohne neuen Anlass (Messlatte Nr. 19).
+- 50 € im Monat sind Obergrenze für alle OpenAI-Zwecke zusammen, kein Ziel. Jeder Lauf steht mit Kosten in
+  `docs/qualitaet/kosten.md`. Droht die Grenze, früh melden, nie still auf ein schwächeres Modell wechseln.
+- Auslöser: `docs/qualitaet/gegenlesen/anfrage.txt` auf dem Zweig des Schleifen-Strangs.
+
+## Produktionsstraße und Überwachung
+
+Vorgabe des Inhabers (28.11.): Die Arbeit läuft aus eigener Initiative weiter und stoppt nicht von selbst; er wird
+ein- bis zweimal am Tag kurz informiert, was neu dazugekommen ist.
+- Nachschub neuer Ideen: `docs/NACHSCHUB.md`, Stufenplan: `docs/PRODUKTIONSSTRASSE.md` (Strang „Ideen-Nachschub“).
+  Eine Idee wird nur gezogen, wenn sie Anspruch, Bedarfsblatt, skizzierten Freigabetest und Datenblatt hat, und darf
+  auch als Funktion in einer bestehenden App landen. Bau-Tempo ist nicht Einreich-Tempo (`docs/EINREICHEN.md`).
+- Tagesbericht an den Inhaber (morgens und abends, kurz): was neu ist, Stand des Piloten, Zustand je App aus
+  `docs/PORTFOLIO.md`, offene Entscheidungen, Verbrauch.
+- Feste Kennzahlen zum Verbrauch: OpenAI-Kosten im laufenden Monat (aus `kosten.md`, Grenze 50 €), Mac-Bauminuten der
+  CI je Tag, Zahl der laufenden Arbeitsstränge. Steigt eine davon ohne sichtbaren Fortschritt, wird zuerst dort gespart.
 
 ## Regeln
 
-- Kein Leerlauf: Schritte 1, 2 und die Teststufen 2 und 3 brauchen keinen Mac-Bauserver und laufen immer.
+- Kein Warten auf den Bauserver: Schritte 1, 2 und die Teststufen 2 und 3 brauchen keinen Mac. Bezahlte Prüfläufe
+  starten aber nur, wenn eine Änderung einen früheren Beleg ungültig gemacht hat (Messlatte Nr. 19). Eine Runde darf
+  leer enden.
 - Der Kern hat genau einen zuständigen Strang. Kern-Änderungen werden gebündelt eingespielt, weil jede alle
   Apps neu baut.
 - Der Inhaber wird nur gebraucht für Sicherheit, Geheimnisse, Geld und Rechtliches, und dann gebündelt.
 - Nichts in seinem Namen veröffentlichen oder verschicken, nichts Kostenpflichtiges ohne sein vorheriges Ja.
-- Keine gekauften oder erfundenen Bewertungen. Ehrliche Bezahlseite. Gespeichert wird nur auf dem iPhone; was zur
-  Auswertung übertragen wird, steht im Datenblatt der App.
+- Keine gekauften oder erfundenen Bewertungen. Ehrliche Bezahlseite. Nutzerdaten werden nur auf dem iPhone gespeichert; was zur
+  Auswertung an wen übertragen wird und wie lange dort eine Kopie bleibt, steht im Datenblatt der App (Messlatte Nr. 17).
 - Jede Runde endet mit einem kurzen Bericht: was besser wurde, Punktzahl vorher und nachher, was offen ist.
 
 ## Zuständigkeiten (Stand 2026-11-28)
@@ -191,4 +248,5 @@ Grenzwerte: bei Dauer, Kosten, Abstürzen, Tipps und Ähnlichkeit ist weniger be
   dem obersten offenen Punkt.
 - Für Apps, die noch gebaut werden, liegt die Bauvorgabe unter `docs/soll/<Name>.md`. Der App-Strang übernimmt sie
   als `Apps/<Name>/SOLL.md` und bewertet sich selbst streng nach `docs/MESSLATTE.md`.
-- Eine neue Fassung der Messlatte gilt sofort für alle. Punktzahlen dürfen dadurch sinken.
+- Eine neue Fassung der Messlatte gilt für Bewertungen, die danach beginnen; laufende Prüfungen enden nach ihrer
+  Fassung. Sofort gelten nur Schutzregeln. Punktzahlen dürfen dadurch sinken.

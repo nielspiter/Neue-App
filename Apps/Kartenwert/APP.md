@@ -12,7 +12,7 @@ Wert der Sammlung ihrer Kinder wissen wollen, und Leute, die Karten tauschen ode
 | Name | Kartenwert (Arbeitsname, frei von Marken) |
 | Bundle-ID | `com.nielspiter.kartenwert` |
 | Proxy-ID | `cards` (`proxy/src/recipes/cards.ts`) |
-| Abos | `kartenwert.premium.yearly` (Vorschlag 29,99 €, 3 Tage gratis), `kartenwert.premium.monthly` (5,99 €), `kartenwert.premium.weekly` (2,49 €) |
+| Abos | `kartenwert.premium.yearly` (Vorschlag 29,99 €, 7 Tage gratis), `kartenwert.premium.monthly` (5,99 €) (kein Wochenabo) |
 | Gratis | 5 Karten-Scans (Sammler wollen mehrere Karten ausprobieren) |
 | Aufbau | Menü als schwebende Pille, Fragebogen mit Zähler, Kacheln, mittig, direkt zur Kamera, Bezahlseite „Spotlight“, Analyse mit Scan-Strahl, Hochformat-Rahmen, Fahrplan als Karten |
 | Aussehen | Petrol `#0E8A7D` → Blau `#2D6BE0`, Gold `#E3A82B` für Top-Karten; runde, kräftige Schrift; schwebende Karten; zart getönter Hintergrund |
@@ -46,7 +46,7 @@ Wert der Sammlung ihrer Kinder wissen wollen, und Leute, die Karten tauschen ode
     (help.cardmarket.com, „Cardmarket API“). Für Apps wird meist ein gewerbliches Konto verlangt.
   - eBay-Schnittstelle für verkaufte Angebote („Marketplace Insights“): nur auf Antrag über das eBay-Entwicklerprogramm.
   - USA: TCGplayer nimmt keine neuen Entwickler mehr an; Alternative wäre ein bezahlter Dienst (z. B. Scrydex). Erst prüfen, wenn die USA dran sind.
-- Vor dem Start prüfen: Nutzungsbedingungen von Scryfall, TCGdex und YGOPRODeck für kommerzielle Apps (bisher frei, mit Bitte um Rücksicht bei der Anzahl der Abfragen).
+- Nutzungsbedingungen von Scryfall, TCGdex und YGOPRODeck am 28.11. geprüft, Ergebnis in SOLL.md 7c (Scryfall: keine Bezahlschranke vor den Daten, deshalb „Preis nachsehen“ gratis).
 - Datenschutzseite `docs/kartenwert/privacy.html` und Hilfeseite: Name, Anschrift und E-Mail eintragen.
 - Schritte in App Store Connect wie in `docs/EINRICHTUNG.md` (App-ID, App, drei Abos mit den Kennungen oben).
 
@@ -55,3 +55,20 @@ Wert der Sammlung ihrer Kinder wissen wollen, und Leute, die Karten tauschen ode
 - `MarketComparison`: optionaler Platz für einen „Live-Preis“ je Marktplatz (z. B. Cardmarket-Trend neben der Schätzung).
 - `RoadmapStep` mit eigenem Symbol je Schritt (für Sammler-Meilensteine wäre ein Pokal/Schild schöner als die Nummer).
 - Proxy: Rezepte könnten nach der KI-Antwort einen Nachschritt haben (z. B. Preis aus einer Datenbank ergänzen), dann müsste die App das nicht selbst tun.
+
+## Datenblatt (Messlatte 3.0, Punkt 4)
+
+Gespeichert wird nur auf dem iPhone. Zur Auswertung werden Foto und die folgenden Angaben übertragen. Stand: 2026-11-28, Code-Stand Zweig `claude/project-thread-e4wcma`. Noch nicht am gebauten Stand geprüft (kein Aufruf vor der Zustimmung, keiner nach Ablehnung, keine Ortsangaben), deshalb A17 höchstens „teilweise“.
+
+| Angabe | Wann | An wen | Wofür |
+| --- | --- | --- | --- |
+| Fotos (1 bis 4, als JPEG neu gespeichert, ohne Ortsangaben) | bei „Auswerten“, erst nach der Zustimmung | Vermittler (Cloudflare Worker, speichert nichts) → KI-Dienst (OpenAI) | Auswertung |
+| Sprache und Land des iPhones (z. B. „de“, „DE“) | mit jeder Auswertung | Vermittler → KI-Dienst | Sprache der Antwort, Währung und Marktplätze |
+| Optionaler Text des Nutzers zum Foto | nur wenn eingetippt | Vermittler → KI-Dienst | Auswertung |
+| Korrekturen des Nutzers (`user_correction`) | nur bei „neu bewerten“ | Vermittler → KI-Dienst | neue Auswertung derselben Fotos |
+| Gesammelte Spiele und Ziel aus dem Fragebogen (`collects`, `goal`) | mit jeder Auswertung | Vermittler → KI-Dienst | Erkennung erleichtern. Färbt Zustand und Wert nicht |
+| Kartenname (englisch), Set-Kürzel, Sammlernummer | nach dem Ergebnis (nur bei Pokémon, Magic, Yu-Gi-Oh! und Euro) oder bei „Preis nachsehen“ (von Hand eingetippt, gratis) | Scryfall, TCGdex oder YGOPRODeck (freie Karten-Datenbanken), direkt vom iPhone, nie mit Foto | Marktpreis abrufen |
+| Gemeinsamer App-Schlüssel, App-Kennung und eine zufällige Gerätekennung (`X-Device-Id`, Kern `DeviceID`) | mit jeder Auswertung | Vermittler | Zugang, Wahl des Rezepts, Missbrauchsgrenze. Laut Kern-Strang: zufällig, ohne Personenbezug, vom Vermittler nicht gespeichert; nur Schlüssel der Cloudflare-Begrenzung (Zähler ca. 1 Minute) |
+
+Nicht übertragen: Name, Konto, gespeicherte Teile/Inserate/Karten, Verkaufspreise, Kaufpreise, Standort.
+

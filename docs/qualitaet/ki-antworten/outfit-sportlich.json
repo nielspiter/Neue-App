@@ -1,0 +1,35 @@
+{
+ "foto": {
+  "title": "File:Bruine, kartonnen schoenendoos met “Nike Sportswear”, objectnr 86904-5.C.JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:Bruine,_kartonnen_schoenendoos_met_%E2%80%9CNike_Sportswear%E2%80%9D,_objectnr_86904-5.C.JPG",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Bruine%2C_kartonnen_schoenendoos_met_%E2%80%9CNike_Sportswear%E2%80%9D%2C_objectnr_86904-5.C.JPG/1280px-Bruine%2C_kartonnen_schoenendoos_met_%E2%80%9CNike_Sportswear%E2%80%9D%2C_objectnr_86904-5.C.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 3.0"
+ },
+ "antwort": {
+  "is_clothing": false,
+  "items": [],
+  "detected_occasion": "casual",
+  "rating": {
+   "verdict": "Keine Kleidung sichtbar",
+   "colors": "improve",
+   "coherence": "improve",
+   "occasion_match": "improve",
+   "colors_why": "Es ist nur ein Schuhkarton zu sehen, keine Kleidung.",
+   "coherence_why": "Ohne sichtbare Kleidung kann ich keine Kombination beurteilen.",
+   "occasion_why": "Die Aufnahme zeigt kein Outfit, daher ist keine Anlassbewertung möglich.",
+   "confidence": "high",
+   "summary": "Auf dem Bild ist nur ein Schuhkarton zu sehen, kein Outfit. Bitte lade ein Foto mit sichtbarer Kleidung hoch."
+  },
+  "strengths": [],
+  "improvements": [
+   {
+    "tip": "Bitte ein Foto machen, auf dem das ganze Outfit klar zu sehen ist.",
+    "swap_from": "",
+    "swap_to": "Mehr Abstand und bessere Beleuchtung"
+   }
+  ],
+  "pairings": [],
+  "care_tip": "",
+  "note": "Es ist keine Kleidung sichtbar, nur eine Schuhbox."
+ }
+}

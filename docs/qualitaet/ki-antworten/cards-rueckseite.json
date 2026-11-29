@@ -19,68 +19,69 @@
    "language": "English",
    "year": "1904"
   },
-  "identification_confidence": "high",
+  "identification_confidence": "medium",
+  "alternatives": [],
   "condition": {
    "grade": "good",
-   "centering": 8,
+   "centering": 6,
    "corners": 4,
    "edges": 4,
-   "surface": 6,
+   "surface": 5,
    "flaws": [
-    "Abnutzung an den Ecken und Kanten",
-    "leichte Verschmutzung/Altersspuren",
-    "sichtbare Gebrauchsspuren an der Oberfläche"
+    "deutliche Kantenabnutzung",
+    "leichte Rundungen/Abnutzung an den Ecken",
+    "sichtbare allgemeine Alterung"
    ],
-   "summary": "Frühes Baseball-Spielkartenstück aus 1904, sichtbar gebraucht, aber insgesamt vollständig und solide erhalten."
+   "summary": "Die Karte ist klar als frühe historische Baseball-Sammelkarte erkennbar, aber ohne Rückseite ist die genaue Katalogisierung unsicher."
   },
   "price": {
-   "low": 80,
-   "typical": 150,
-   "high": 250,
+   "low": 180,
+   "typical": 320,
+   "high": 550,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "cardmarket",
-    "low": 60,
-    "typical": 120,
-    "high": 180,
-    "sell_days": 90,
-    "note": "Für frühe Sport-/Sammlerstücke weniger passend, da hier nur wenige passende Verkäufe stattfinden."
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 999,
+    "note": "Für so frühe Sports- bzw. Antiquitätenkarten kaum relevanter Standardmarkt."
    },
    {
     "marketplace": "ebay",
-    "low": 80,
-    "typical": 150,
-    "high": 250,
-    "sell_days": 30,
-    "note": "Die beste Plattform für seltene Vintage-Sportartikel und private Sammler."
+    "low": 180,
+    "typical": 320,
+    "high": 550,
+    "sell_days": 45,
+    "note": "Ebay ist für seltene Vintage-Sportskarten am passendsten, weil dort die Vergleichsverkäufe stattfinden."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 50,
-    "typical": 100,
-    "high": 160,
+    "low": 140,
+    "typical": 260,
+    "high": 450,
     "sell_days": 60,
-    "note": "Regional möglich, aber selten die höchste Reichweite für so ein Spezialstück."
+    "note": "Privater Lokalverkauf liegt meist unter eBay, kann aber bei Sammlern funktionieren."
    }
   ],
   "best_market": "ebay",
   "grading": {
    "expected_grade": "PSA 3–4",
-   "graded_value": 350,
-   "reason": "Bei einem alten Sammel-/Spielkartenstück kann eine Note sinnvoll sein, aber die sichtbaren Alters- und Gebrauchsspuren begrenzen den Aufpreis."
+   "graded_value": 0,
+   "reason": "Die Karte wirkt gebraucht und hat sichtbare Abnutzung; ein Grading könnte zwar für Authentizität sinnvoll sein, ist preislich aber nur bei einem deutlich selteneren, sicher identifizierten Exemplar interessant."
   },
   "authenticity": {
    "concerns": true,
-   "note": "Die Echtheit lässt sich aus diesem Foto nicht sicher bestätigen; bei solchen alten Stücken sollten Papierstock, Druckbild und Rückseite geprüft werden."
+   "note": "Bitte Dicke, Druckbild, Papieralter und Rückseite prüfen; bei solchen frühen Karten sind Reprints und spätere Nachdrucke möglich."
   },
   "care_tips": [
-   "In eine säurefreie Hülle und eine starre Schutzhülle legen.",
-   "Vor Licht, Feuchtigkeit und starkem Druck schützen.",
-   "Rückseite und Kanten vor dem Verkauf separat dokumentieren."
+   "Sofort in eine passende Soft Sleeve und Card Saver/Toploader legen.",
+   "Vor Feuchtigkeit, Licht und starkem Druck schützen.",
+   "Die Rückseite separat fotografieren, um Echtheit und genaue Zuordnung zu prüfen."
   ],
   "search_query": "Allegheny Base Ball Card Game 1904",
-  "note": "Ohne Rückseite und exakte Größenangabe ist die Einordnung als Original nur eingeschränkt sicher."
+  "note": "Ohne Rückseite und exakte Katalognummer bleibt die Bestimmung nur als frühe Allegheny-Baseballkarte abgesichert."
  }
 }

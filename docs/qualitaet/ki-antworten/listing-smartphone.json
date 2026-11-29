@@ -13,7 +13,7 @@
    "model": "",
    "kind": "other",
    "condition": "good",
-   "condition_note": "Auf dem Foto ist kein eindeutig verkaufbares Einzelobjekt erkennbar, sondern eine Person, die ein Smartphone hält.",
+   "condition_note": "Auf dem Foto ist kein verkaufbares Einzelobjekt klar erkennbar, sondern eine Person, die ein Smartphone hält, vor unscharfem Licht im Hintergrund.",
    "details": [],
    "flaws": [],
    "included": []
@@ -33,7 +33,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht als Verkaufsartikel erkennbar."
+    "note": "Nicht verkäuflich, da kein einzelner Verkaufsgegenstand klar zu erkennen ist."
    },
    {
     "marketplace": "kleinanzeigen",
@@ -41,7 +41,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht als Verkaufsartikel erkennbar."
+    "note": "Nicht verkäuflich, da nur eine Person mit Handy zu sehen ist."
    },
    {
     "marketplace": "ebay",
@@ -49,7 +49,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht als Verkaufsartikel erkennbar."
+    "note": "Nicht verkäuflich, da kein Artikel eindeutig identifizierbar ist."
    }
   ],
   "best_market": "ebay",
@@ -58,61 +58,73 @@
     "marketplace": "vinted",
     "fit": "poor",
     "title": "",
-    "description": "",
-    "category": "",
-    "condition_label": "",
+    "description": "Auf dem Foto ist kein einzelner verkaufbarer Gegenstand klar zu erkennen.\nEs ist nur eine Person mit einem Smartphone vor unscharfem Licht zu sehen.\nBitte ein Foto vom eigentlichen Artikel hochladen.",
+    "category": "Sonstiges",
+    "condition_label": "Nicht zutreffend",
     "keywords": []
    },
    {
     "marketplace": "kleinanzeigen",
     "fit": "poor",
     "title": "",
-    "description": "",
-    "category": "",
-    "condition_label": "",
+    "description": "Auf dem Foto ist kein verkaufbarer Artikel klar erkennbar.\nZu sehen ist eine Person, die ein Smartphone hält, mit unscharfem Licht im Hintergrund.\nBitte ein Foto des eigentlichen Gegenstands einstellen.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Sonstiges",
+    "condition_label": "Nicht zutreffend",
     "keywords": []
    },
    {
     "marketplace": "ebay",
     "fit": "poor",
     "title": "",
-    "description": "",
-    "category": "",
-    "condition_label": "",
+    "description": "Es ist kein einzelner Verkaufsgegenstand klar erkennbar.\nZustand: Nicht zutreffend.\nDetails: Zu sehen ist eine Person mit Smartphone vor unscharfem Licht.\nLieferumfang: Kein eindeutig identifizierbarer Artikel erkennbar.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Sonstiges",
+    "condition_label": "Nicht zutreffend",
     "keywords": []
    }
   ],
   "shipping": {
-   "method": "letter",
+   "method": "pickup_only",
    "weight_kg": 0,
-   "packing_tip": "Nicht zutreffend."
+   "packing_tip": "Bitte ein Foto des Artikels selbst hochladen, dann kann die Verpackung passend eingeschätzt werden."
   },
   "photo_check": {
-   "score": 0,
+   "score": 5,
    "good": [
-    "Stimmungsvolle Aufnahme"
+    "Stimmungsvolle Aufnahme",
+    "Das Smartphone ist im Bild"
    ],
    "missing": [
-    "Eindeutiges Produktfoto",
-    "Nahaufnahme von Marke/Modell",
-    "Zustand und eventuelle Schäden"
+    "Eindeutiger Artikel als Hauptmotiv",
+    "Nahaufnahme des Artikels",
+    "Flächen/Typenschild/Details"
    ]
   },
   "buyer_faq": [
    {
-    "question": "Was genau wird verkauft?",
-    "answer": "Auf dem Foto ist kein eindeutig verkaufbares Objekt erkennbar."
+    "question": "Was wird hier genau verkauft?",
+    "answer": "Auf dem Bild ist kein klarer Verkaufsgegenstand erkennbar. Bitte ein Foto vom eigentlichen Artikel schicken."
    },
    {
-    "question": "Gibt es Zubehör?",
-    "answer": "Das lässt sich aus dem Bild nicht sicher erkennen."
+    "question": "Gibt es Angaben zu Marke oder Modell?",
+    "answer": "Nicht erkennbar. Ich schaue gern nach, sobald ein Foto vom Artikel selbst vorliegt."
    },
    {
-    "question": "In welchem Zustand ist der Artikel?",
-    "answer": "Ein Zustand des Artikels ist auf diesem Foto nicht beurteilbar."
+    "question": "Ist der Zustand bekannt?",
+    "answer": "Der Zustand des eigentlichen Artikels ist auf diesem Foto nicht beurteilbar."
+   },
+   {
+    "question": "Kann der Artikel versendet werden?",
+    "answer": "Das lässt sich erst sagen, wenn der Gegenstand erkennbar ist. Ich prüfe das gern."
    }
   ],
-  "search_query": "kein artikel erkennbar",
-  "note": "Es ist nur eine Person mit Smartphone in einer unscharfen Szene zu sehen, kein klarer Verkaufsgegenstand."
+  "search_query": "nicht erkennbar",
+  "missing_info": [
+   "Eindeutiger Verkaufsgegenstand",
+   "Marke und Modell",
+   "Zustand des Artikels",
+   "Zubehör/Lieferumfang"
+  ],
+  "sale_warning": "",
+  "note": "Das Foto zeigt keinen klar identifizierbaren Verkaufsartikel."
  }
 }

@@ -20,17 +20,17 @@
    "year": ""
   },
   "identification_confidence": "low",
+  "alternatives": [],
   "condition": {
-   "grade": "poor",
+   "grade": "good",
    "centering": 0,
    "corners": 0,
    "edges": 0,
    "surface": 0,
    "flaws": [
-    "Kein Trading Card erkannt",
-    "Bild zeigt ein anderes Objekt (Taschenrechner/Spielzeug), keine Karte"
+    "Kein Trading Card sichtbar"
    ],
-   "summary": "Auf dem Foto ist keine Sammel- oder Trading-Card zu sehen, daher ist keine sinnvolle Identifikation oder Preisbewertung möglich."
+   "summary": "Das Foto zeigt keinen Sammel-/Trading-Card, sondern ein kleines technisches Objekt bzw. einen Aufkleber mit Taschenrechner-Motiv."
   },
   "price": {
    "low": 0,
@@ -45,7 +45,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht anwendbar, da keine Trading Card sichtbar ist."
+    "note": "Nicht passend, da kein Spiel- oder Sammelkartenartikel erkennbar ist."
    },
    {
     "marketplace": "ebay",
@@ -53,7 +53,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht anwendbar, da keine Trading Card sichtbar ist."
+    "note": "Nur relevant, wenn das Objekt selbst als Sammlerstück verkauft wird, nicht als Trading Card."
    },
    {
     "marketplace": "kleinanzeigen",
@@ -61,25 +61,25 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht anwendbar, da keine Trading Card sichtbar ist."
+    "note": "Als Trading Card nicht einzuordnen; lokal nur als anderes Objekt sinnvoll."
    }
   ],
-  "best_market": "cardmarket",
+  "best_market": "kleinanzeigen",
   "grading": {
    "expected_grade": "",
    "graded_value": 0,
-   "reason": "Keine Karte erkennbar, daher ist Grading nicht sinnvoll."
+   "reason": "Eine Grading-Einsendung ist hier nicht sinnvoll, da keine Trading Card zu sehen ist."
   },
   "authenticity": {
    "concerns": false,
-   "note": "Keine Authentizitätsprüfung möglich, da kein Trading-Card-Objekt zu sehen ist."
+   "note": "Keine Kartenmerkmale prüfbar."
   },
   "care_tips": [
-   "Falls du eine Karte meinst, bitte ein scharfes Foto von Vorder- und Rückseite hochladen.",
-   "Bei Sammelkarten immer in Soft Sleeve und Toploader aufbewahren.",
-   "Direktes Sonnenlicht und Feuchtigkeit vermeiden."
+   "Falls du eine Karte meinst, bitte ein einzelnes Foto der Karte flach und ohne Glanz machen.",
+   "Karte oder Objekt separat und scharf ablichten.",
+   "Für eine echte Karte bitte Vorder- und Rückseite hochladen."
   ],
   "search_query": "",
-  "note": "Das Foto zeigt keinen Sammelkartenartikel, sondern ein anderes Objekt."
+  "note": "Auf dem Foto ist keine Trading Card erkennbar."
  }
 }

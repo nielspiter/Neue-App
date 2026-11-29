@@ -8,36 +8,49 @@
  "antwort": {
   "is_trading_card": true,
   "card": {
-   "name": "Cracker Jack 1915 Series",
-   "name_en": "Cracker Jack 1915 Series",
+   "name": "Mickey Mantle",
+   "name_en": "Mickey Mantle",
    "game": "sports",
-   "set_name": "Cracker Jack",
-   "set_code": "Cracker Jack",
+   "set_name": "Cracker Jack Baseball Cards",
+   "set_code": "",
    "number": "",
    "rarity": "",
    "variant": "",
    "language": "English",
-   "year": "1915"
+   "year": "1954"
   },
-  "identification_confidence": "low",
+  "identification_confidence": "medium",
+  "alternatives": [
+   {
+    "name": "Mickey Mantle",
+    "set_name": "Cracker Jack Baseball Cards",
+    "number": "",
+    "variant": "1954 reprint"
+   },
+   {
+    "name": "Mickey Mantle",
+    "set_name": "Topps Baseball",
+    "number": "",
+    "variant": ""
+   }
+  ],
   "condition": {
-   "grade": "poor",
+   "grade": "good",
    "centering": 5,
-   "corners": 2,
-   "edges": 2,
-   "surface": 2,
+   "corners": 3,
+   "edges": 3,
+   "surface": 4,
    "flaws": [
-    "starke Verfärbung",
-    "sehr dunkles/unterbelichtetes Foto",
-    "mögliche Flecken und Abrieb",
-    "Kanten und Ecken wirken stark abgenutzt"
+    "deutliche Abrieb-/Knickspuren am Rand",
+    "starkes Bildrauschen/unscharfe Aufnahme",
+    "vermutlich Vergilbung bzw. starke Alters- und Abnutzungsspuren"
    ],
-   "summary": "Das Motiv wirkt wie eine frühe Cracker Jack Baseball-Karte, aber das Foto ist sehr dunkel und Details sind kaum lesbar."
+   "summary": "Die Karte wirkt deutlich gebraucht und ist nur eingeschränkt beurteilbar, weil das Foto sehr dunkel und unscharf ist."
   },
   "price": {
-   "low": 20,
-   "typical": 60,
-   "high": 140,
+   "low": 120,
+   "typical": 250,
+   "high": 450,
    "currency": "EUR"
   },
   "markets": [
@@ -47,41 +60,41 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Für so eine Vintage-Sportkarte in Europa kaum relevant."
+    "note": "Für diese Sportkarte ist Cardmarket nicht der passende Hauptmarkt."
    },
    {
     "marketplace": "ebay",
-    "low": 20,
-    "typical": 60,
-    "high": 140,
-    "sell_days": 60,
-    "note": "Eignet sich am besten für seltene Vintage-Sportkarten und internationale Sammler."
+    "low": 120,
+    "typical": 250,
+    "high": 450,
+    "sell_days": 35,
+    "note": "Hier werden Vintage-Sportkarten wie diese am ehesten über verkaufte Auktionen realistisch gehandelt."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 15,
-    "typical": 45,
-    "high": 100,
-    "sell_days": 90,
-    "note": "Lokaler Verkauf oft günstiger, aber für einfache Abwicklung möglich."
+    "low": 90,
+    "typical": 180,
+    "high": 320,
+    "sell_days": 60,
+    "note": "Lokale Käufer zahlen oft weniger, besonders ohne sichere Authentizitätsprüfung."
    }
   ],
   "best_market": "ebay",
   "grading": {
-   "expected_grade": "",
+   "expected_grade": "PSA 4–5",
    "graded_value": 0,
-   "reason": "Bei dem sichtbaren Zustand und dem geringen Identifikationssicherheitsgrad lohnt eine Grading-Schätzung nicht sinnvoll."
+   "reason": "Die Karte ist sichtbar stark gebraucht; bei dem Zustand und der unsicheren Aufnahme ist Grading wirtschaftlich meist nur bei sehr wertvollen Exemplaren sinnvoll."
   },
   "authenticity": {
    "concerns": true,
-   "note": "Die Karte ist sehr dunkel abgebildet; bitte Druck, Karton, Rückseite und typische Cracker-Jack-Merkmale prüfen."
+   "note": "Die Aufnahme ist zu dunkel für eine sichere Echtheitsprüfung; bitte Druck, Kartonstärke, Farbton und Rückseite mit einer klaren, hellen Aufnahme prüfen."
   },
   "care_tips": [
-   "In eine weiche Penny Sleeve und dann in eine stabile Card Saver/Toploader geben.",
-   "Vor direktem Licht und Feuchtigkeit schützen.",
-   "Für den Verkauf auch die Rückseite gut ausgeleuchtet fotografieren."
+   "In eine weiche Hülle und danach in eine stabile Toploader-Hülle legen.",
+   "Vor Licht und Feuchtigkeit schützen, da Vintage-Karten empfindlich sind.",
+   "Für einen besseren Verkauf ein helles Foto von Front und Rückseite ohne Reflexionen machen."
   ],
-  "search_query": "Cracker Jack 1915 baseball",
-  "note": "Das Bild ist stark unterbelichtet, daher ist die genaue Spieler- und Kartenidentifikation unsicher."
+  "search_query": "Mickey Mantle Cracker Jack 1954",
+  "note": "Die Identifikation ist wegen der dunklen, unscharfen Aufnahme nur teilweise sicher und die Nummer ist nicht lesbar."
  }
 }

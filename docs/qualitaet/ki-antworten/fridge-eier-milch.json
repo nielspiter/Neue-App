@@ -10,10 +10,10 @@
   "ingredients": [
    {
     "name": "Milch",
-    "amount": "ca. 1 Glas",
+    "amount": "ca. 250 ml im Glas",
     "category": "dairy",
     "use_within_days": 3,
-    "est_value": 0.8
+    "est_value": 0.3
    },
    {
     "name": "Ei",
@@ -23,7 +23,7 @@
     "est_value": 0.3
    },
    {
-    "name": "Nüsse oder Erdnüsse",
+    "name": "Nüsse",
     "amount": "ca. 1 kleine Schale",
     "category": "other",
     "use_within_days": 60,
@@ -32,70 +32,72 @@
   ],
   "recipes": [
    {
-    "title": "Schnelles Nuss-Omelett",
+    "title": "Nuss-Milch-Porridge mit Ei",
+    "minutes": 12,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Milch",
+     "Nüsse"
+    ],
+    "missing": [
+     "Haferflocken",
+     "Honig oder Zucker"
+    ],
+    "steps": [
+     "Milch in einem Topf erhitzen.",
+     "Haferflocken einrühren und 5–7 Minuten sanft köcheln lassen.",
+     "Nüsse grob hacken und unterrühren oder darüber streuen.",
+     "Optional mit Honig oder Zucker süßen.",
+     "Das Ei separat hart kochen oder als Spiegelei dazu servieren."
+    ],
+    "kcal_per_serving": 320
+   },
+   {
+    "title": "Schnelles Milch-Omelett mit Nüssen",
     "minutes": 10,
     "difficulty": "easy",
     "servings": 2,
     "uses": [
      "Ei",
      "Milch",
-     "Nüsse oder Erdnüsse"
+     "Nüsse"
     ],
-    "missing": [],
+    "missing": [
+     "Mehl"
+    ],
     "steps": [
      "Ei mit etwas Milch verquirlen.",
-     "Nüsse grob hacken und unterrühren.",
-     "Masse in eine heiße, gefettete Pfanne geben.",
-     "Bei mittlerer Hitze stocken lassen und vorsichtig wenden oder zusammenklappen.",
-     "Warm servieren."
+     "Optional 1–2 Esslöffel Mehl einrühren, damit es etwas stabiler wird.",
+     "Die Masse in einer Pfanne bei mittlerer Hitze stocken lassen.",
+     "Nüsse grob hacken und als Topping darübergeben.",
+     "Das Omelett zusammenklappen und sofort servieren."
     ],
-    "kcal_per_serving": 180
+    "kcal_per_serving": 220
    },
    {
-    "title": "Milchiger Nuss-Drink",
-    "minutes": 5,
+    "title": "Warmer Nussmilch-Drink mit Ei-Snack",
+    "minutes": 8,
     "difficulty": "easy",
     "servings": 2,
     "uses": [
      "Milch",
-     "Nüsse oder Erdnüsse"
+     "Nüsse",
+     "Ei"
     ],
     "missing": [
-     "Honig oder Zucker",
-     "Zimt"
+     "Zimt oder Vanille"
     ],
     "steps": [
-     "Nüsse grob zerkleinern.",
-     "Mit Milch in einen Mixer geben.",
-     "Optional mit Honig oder Zucker süßen.",
-     "Kurz mixen, bis der Drink cremig ist.",
-     "Kalt servieren."
-    ],
-    "kcal_per_serving": 160
-   },
-   {
-    "title": "Arme-Leute-Eierspeise mit Nüssen",
-    "minutes": 12,
-    "difficulty": "easy",
-    "servings": 2,
-    "uses": [
-     "Ei",
-     "Milch",
-     "Nüsse oder Erdnüsse"
-    ],
-    "missing": [
-     "Brot"
-    ],
-    "steps": [
-     "Ei mit Milch verquirlen.",
-     "Nüsse grob hacken.",
-     "Die Mischung in einer Pfanne bei niedriger Hitze langsam stocken lassen.",
-     "Nüsse kurz vor Ende untermischen.",
-     "Mit Brot servieren."
+     "Milch vorsichtig erwärmen, nicht kochen lassen.",
+     "Nüsse fein hacken und in Tassen verteilen.",
+     "Die warme Milch darüber gießen und kurz ziehen lassen.",
+     "Das Ei parallel weich oder hart kochen.",
+     "Mit etwas Zimt oder Vanille abschmecken und mit dem Ei servieren."
     ],
     "kcal_per_serving": 190
    }
   ],
-  "tip": "Milch zuerst verbrauchen und die Nüsse trocken und luftdicht lagern."
+  "tip": "Die Milch zuerst verbrauchen und Nüsse trocken, kühl und luftdicht lagern."
  }
 }

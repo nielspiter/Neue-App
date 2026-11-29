@@ -17,31 +17,73 @@
    },
    {
     "name": "Milch",
-    "amount": "ca. 1 Liter",
+    "amount": "ca. 1/2 Liter",
     "category": "dairy",
+    "use_within_days": 3,
+    "est_value": 0.9
+   },
+   {
+    "name": "Joghurt/Quark-Becher",
+    "amount": "1 Becher",
+    "category": "dairy",
+    "use_within_days": 3,
+    "est_value": 0.8
+   },
+   {
+    "name": "Gurkenscheiben im Behälter",
+    "amount": "1 Behälter",
+    "category": "produce",
     "use_within_days": 3,
     "est_value": 1.5
    },
    {
-    "name": "Joghurt/Quark-Becher",
-    "amount": "mehrere kleine Becher",
+    "name": "Tomaten/geschnittene Tomaten im Behälter",
+    "amount": "1 Behälter",
+    "category": "produce",
+    "use_within_days": 3,
+    "est_value": 2
+   },
+   {
+    "name": "Blattsalat im unteren Fach",
+    "amount": "1 Kopf/Beutel, teilweise sichtbar",
+    "category": "produce",
+    "use_within_days": 2,
+    "est_value": 1.5
+   },
+   {
+    "name": "Zitronen/ Limetten",
+    "amount": "2 Stück",
+    "category": "produce",
+    "use_within_days": 7,
+    "est_value": 1
+   },
+   {
+    "name": "Hartkäse (vermutlich gerieben/aufbewahrt)",
+    "amount": "kleine Menge",
     "category": "dairy",
-    "use_within_days": 5,
+    "use_within_days": 14,
+    "est_value": 1.5
+   },
+   {
+    "name": "Tortillas/Wraps",
+    "amount": "1 Packung",
+    "category": "grains",
+    "use_within_days": 7,
     "est_value": 2.5
    },
    {
-    "name": "Käseaufschnitt/Weichkäse",
-    "amount": "einige Packungen",
-    "category": "dairy",
-    "use_within_days": 5,
-    "est_value": 4
+    "name": "Mayonnaise",
+    "amount": "1 Flasche/Glas",
+    "category": "other",
+    "use_within_days": 60,
+    "est_value": 1.8
    },
    {
-    "name": "Hummus/Dip",
-    "amount": "1 Becher",
+    "name": "Senf",
+    "amount": "1 Flasche",
     "category": "other",
-    "use_within_days": 4,
-    "est_value": 2
+    "use_within_days": 60,
+    "est_value": 1.2
    },
    {
     "name": "Ketchup",
@@ -51,135 +93,101 @@
     "est_value": 1.5
    },
    {
-    "name": "Senf",
-    "amount": "1 Flasche",
-    "category": "other",
-    "use_within_days": 60,
-    "est_value": 1.5
-   },
-   {
-    "name": "Saucen und Dressings",
+    "name": "Scharfe Saucen",
     "amount": "mehrere Flaschen",
     "category": "other",
-    "use_within_days": 60,
-    "est_value": 6
-   },
-   {
-    "name": "Eingelegte/fermentierte Gemüse",
-    "amount": "1 bis 2 Gläser",
-    "category": "produce",
-    "use_within_days": 7,
-    "est_value": 3
-   },
-   {
-    "name": "Salat/Blattsalat",
-    "amount": "eine Packung im Gemüsefach",
-    "category": "produce",
-    "use_within_days": 2,
-    "est_value": 2
-   },
-   {
-    "name": "Gemischtes frisches Gemüse",
-    "amount": "im Gemüsefach, teils nicht klar erkennbar",
-    "category": "produce",
-    "use_within_days": 4,
+    "use_within_days": 180,
     "est_value": 4
    },
    {
-    "name": "Brot/Wraps",
-    "amount": "eine Packung im unteren Fach",
-    "category": "grains",
-    "use_within_days": 4,
-    "est_value": 2.5
-   },
-   {
-    "name": "Reis oder andere trockene Beilage",
-    "amount": "nicht klar erkennbar",
-    "category": "grains",
+    "name": "Pickles/Gewürzgurken",
+    "amount": "1 Glas",
+    "category": "produce",
     "use_within_days": 60,
-    "est_value": 0
+    "est_value": 1.8
    },
    {
-    "name": "Getränke/Juice",
-    "amount": "mehrere Flaschen",
+    "name": "Bohnen aus der Dose/Glas",
+    "amount": "1 Dose/Glas",
     "category": "other",
-    "use_within_days": 60,
-    "est_value": 8
+    "use_within_days": 180,
+    "est_value": 1
    }
   ],
   "recipes": [
    {
-    "title": "Vegetarische Eierpfanne mit Gemüse und Käse",
+    "title": "Gemüse-Omelett mit Käse",
     "minutes": 15,
     "difficulty": "easy",
     "servings": 2,
     "uses": [
      "Eier",
-     "Gemüse",
-     "Käseaufschnitt/Weichkäse",
-     "Senf oder scharfe Sauce nach Wunsch"
+     "Milch",
+     "Hartkäse (vermutlich gerieben/aufbewahrt)",
+     "Gurkenscheiben im Behälter",
+     "Tomaten/geschnittene Tomaten im Behälter"
+    ],
+    "missing": [],
+    "steps": [
+     "Eier mit einem Schuss Milch verquirlen und leicht salzen.",
+     "Gurke und Tomaten klein schneiden.",
+     "Gemüse in einer Pfanne kurz anbraten oder erwärmen.",
+     "Eimasse dazugeben und stocken lassen.",
+     "Käse darüberstreuen, zusammenklappen und sofort servieren."
+    ],
+    "kcal_per_serving": 280
+   },
+   {
+    "title": "Wraps mit Ei, Salat und Senf-Joghurt-Sauce",
+    "minutes": 20,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Tortillas/Wraps",
+     "Eier",
+     "Blattsalat im unteren Fach",
+     "Joghurt/Quark-Becher",
+     "Senf",
+     "Gurkenscheiben im Behälter"
+    ],
+    "missing": [
+     "Zwiebel"
+    ],
+    "steps": [
+     "Joghurt mit etwas Senf zu einer schnellen Sauce verrühren.",
+     "Eier hart kochen oder als Rührei zubereiten.",
+     "Salat und Gurke waschen bzw. bereitstellen, Eier in Scheiben schneiden.",
+     "Wraps füllen: Salat, Ei, Gurke und Sauce hineinlegen.",
+     "Fest einrollen und nach Wunsch in der Pfanne kurz anrösten."
+    ],
+    "kcal_per_serving": 340
+   },
+   {
+    "title": "Warmer Bohnen-Tomaten-Salat mit Ei",
+    "minutes": 18,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Bohnen aus der Dose/Glas",
+     "Tomaten/geschnittene Tomaten im Behälter",
+     "Eier",
+     "Zitronen/ Limetten",
+     "Blattsalat im unteren Fach"
     ],
     "missing": [
      "Zwiebel",
-     "Paprika",
-     "Brot"
+     "Kräuter"
     ],
     "steps": [
-     "Gemüse klein schneiden und in einer Pfanne kurz anbraten.",
-     "Eier verquirlen und darübergeben.",
-     "Wenn die Eier stocken, Käse darauflegen und schmelzen lassen.",
-     "Mit Salz, Pfeffer und etwas Senf oder scharfer Sauce servieren."
-    ],
-    "kcal_per_serving": 380
-   },
-   {
-    "title": "Kalte Wraps mit Hummus, Salat und eingelegtem Gemüse",
-    "minutes": 10,
-    "difficulty": "easy",
-    "servings": 2,
-    "uses": [
-     "Brot/Wraps",
-     "Hummus/Dip",
-     "Salat/Blattsalat",
-     "eingelegte/fermentierte Gemüse"
-    ],
-    "missing": [
-     "Wraps oder Tortillas",
-     "Gurke",
-     "Karotte"
-    ],
-    "steps": [
-     "Wraps auslegen und mit Hummus bestreichen.",
-     "Salat und eingelegte Gemüse darauf verteilen.",
-     "Optional weiteres frisches Gemüse in Streifen ergänzen.",
-     "Fest aufrollen und direkt servieren oder halbieren."
+     "Bohnen abspülen und abtropfen lassen.",
+     "Tomaten kurz in einer Pfanne erwärmen und die Bohnen dazugeben.",
+     "Eier kochen, pellen und halbieren.",
+     "Salat auf Tellern verteilen und die warme Bohnen-Tomaten-Mischung darauf geben.",
+     "Mit Zitronen- oder Limettensaft abschmecken und die Eier darauflegen."
     ],
     "kcal_per_serving": 320
-   },
-   {
-    "title": "Joghurt-Quark-Bowl mit Obst oder Müsli",
-    "minutes": 8,
-    "difficulty": "easy",
-    "servings": 2,
-    "uses": [
-     "Joghurt/Quark-Becher",
-     "Milch",
-     "optional: trockene Beilage für Crunch, falls vorhanden"
-    ],
-    "missing": [
-     "Obst",
-     "Haferflocken oder Müsli",
-     "Honig"
-    ],
-    "steps": [
-     "Joghurt oder Quark in Schüsseln geben.",
-     "Mit etwas Milch cremig rühren.",
-     "Falls vorhanden, Obst und Müsli darübergeben.",
-     "Kalt servieren."
-    ],
-    "kcal_per_serving": 250
    }
   ],
-  "tip": "Den Salat und das offene Milchprodukt am besten heute oder morgen verbrauchen."
+  "tip": "Verbrauchen Sie zuerst Milch, Joghurt und den Blattsalat, da sie am schnellsten verderben."
  }
 }

@@ -11,7 +11,7 @@
    "name": "BILL RUSSELL",
    "name_en": "Bill Russell",
    "game": "sports",
-   "set_name": "",
+   "set_name": "Boston Celtics",
    "set_code": "",
    "number": "",
    "rarity": "",
@@ -20,24 +20,44 @@
    "year": ""
   },
   "identification_confidence": "medium",
+  "alternatives": [
+   {
+    "name": "Bill Russell",
+    "set_name": "Bazooka Basketball",
+    "number": "",
+    "variant": ""
+   },
+   {
+    "name": "Bill Russell",
+    "set_name": "Topps Basketball",
+    "number": "",
+    "variant": ""
+   },
+   {
+    "name": "Bill Russell",
+    "set_name": "Philadelphia Gum Basketball",
+    "number": "",
+    "variant": ""
+   }
+  ],
   "condition": {
-   "grade": "excellent",
+   "grade": "good",
    "centering": 7,
-   "corners": 4,
-   "edges": 4,
-   "surface": 5,
+   "corners": 3,
+   "edges": 3,
+   "surface": 4,
    "flaws": [
-    "deutliche Abnutzung an den Ecken",
-    "sichtbare Kanten-/Randabnutzung",
-    "oberflächliche Kratzer und leichte Verschmutzung",
-    "leichte Knicke/Spuren im Bildbereich"
+    "starke Rand- und Eckabnutzung",
+    "Vergilbung/Alterung am Rand",
+    "mehrere Kratzer und Abrieb auf der Vorderseite",
+    "sichtbare Knick-/Falzspuren links unten"
    ],
-   "summary": "Die Karte ist als Bill Russell Boston Celtics-Sammelkarte erkennbar, aber Set und Nummer sind auf dem Foto nicht sicher lesbar. Der Zustand wirkt gebraucht mit klaren Rand- und Eckspuren."
+   "summary": "Die Karte ist deutlich gebraucht, aber noch vollständig und gut als Vintage-Karte erkennbar."
   },
   "price": {
-   "low": 35,
-   "typical": 60,
-   "high": 95,
+   "low": 80,
+   "typical": 180,
+   "high": 350,
    "currency": "EUR"
   },
   "markets": [
@@ -47,41 +67,41 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Für alte Sports Cards ist Cardmarket meist nicht der Hauptmarkt und oft wenig aussagekräftig."
+    "note": "Für alte Sportkarten in Europa oft weniger passend als eBay."
    },
    {
     "marketplace": "ebay",
-    "low": 35,
-    "typical": 60,
-    "high": 95,
-    "sell_days": 30,
-    "note": "Hier werden Vintage-Sportkarten am ehesten über verkaufte Auktionen realistisch bepreist."
+    "low": 80,
+    "typical": 180,
+    "high": 350,
+    "sell_days": 45,
+    "note": "Für Vintage-Sportkarten und internationale Sammler meist der beste Markt."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 25,
-    "typical": 45,
-    "high": 70,
-    "sell_days": 45,
-    "note": "Lokal verkauft man solche Karten meist etwas günstiger als über eBay."
+    "low": 60,
+    "typical": 140,
+    "high": 250,
+    "sell_days": 60,
+    "note": "Lokal oft günstiger, aber für Direktverkauf praktisch."
    }
   ],
   "best_market": "ebay",
   "grading": {
-   "expected_grade": "PSA 4–5",
-   "graded_value": 180,
-   "reason": "Eine professionelle Gradierung könnte bei einer bekannten Vintage-Karte sinnvoll sein, aber der sichtbare Zustand ist klar gebraucht und nicht hochgradig."
+   "expected_grade": "PSA 2–3",
+   "graded_value": 0,
+   "reason": "Bei diesem sichtbaren Zustand ist eine hohe Grading-Stufe unwahrscheinlich; der Mehrwert gegenüber raw ist hier voraussichtlich gering."
   },
   "authenticity": {
-   "concerns": true,
-   "note": "Das Foto reicht nicht für eine Echtheitsprüfung; bitte Druckbild, Papier, Kanten und Rückseite gegen Originalreferenzen prüfen."
+   "concerns": false,
+   "note": "Keine offensichtlichen Auffälligkeiten erkennbar; für eine sichere Echtheitsprüfung wären Rückseite, Kanten und Papierstock wichtig."
   },
   "care_tips": [
-   "In eine weiche Penny Sleeve und danach in eine stabile Toploader-Hülle legen.",
-   "Nicht ohne Schutz anfassen; nur an den Kanten halten.",
-   "Vor dem Verkauf Vorder- und Rückseite sowie die exakten Kanten per Foto dokumentieren."
+   "Nur in Penny Sleeve und Toploader lagern.",
+   "Nicht weiter reinigen oder biegen, um zusätzliche Schäden zu vermeiden.",
+   "Vor dem Verkauf Rückseite und Kanten separat fotografieren."
   ],
-  "search_query": "Bill Russell Celtics vintage card",
-  "note": "Set, Jahr und Nummer sind auf dem Foto nicht erkennbar, daher ist die Preisbandbreite bewusst konservativ."
+  "search_query": "Bill Russell Boston Celtics vintage",
+  "note": "Die exakte Karte und das Set sind aus dem Foto nicht sicher genug bestimmbar."
  }
 }

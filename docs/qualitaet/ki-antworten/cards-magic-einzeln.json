@@ -20,16 +20,15 @@
    "year": ""
   },
   "identification_confidence": "low",
+  "alternatives": [],
   "condition": {
-   "grade": "poor",
+   "grade": "good",
    "centering": 0,
    "corners": 0,
    "edges": 0,
    "surface": 0,
-   "flaws": [
-    "Kein echter Sammelkarte erkennbar, sondern eine Layout-/Template-Grafik mit Platzhaltern und Beispieltext."
-   ],
-   "summary": "Das Bild zeigt keine konkrete Trading Card, sondern eine Vorlage mit Mustertext; daher ist keine seriöse Identifikation oder Preisbewertung möglich."
+   "flaws": [],
+   "summary": "Das Bild zeigt keine echte Sammelkarte, sondern eine Vorlagen-/Platzhaltergrafik mit russischen Beschriftungen und Beispiel-Elementen."
   },
   "price": {
    "low": 0,
@@ -44,7 +43,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht anwendbar, da keine identifizierbare Sammelkarte zu sehen ist."
+    "note": "Keine identifizierbare Sammelkarte erkennbar."
    },
    {
     "marketplace": "ebay",
@@ -52,7 +51,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht anwendbar, da keine identifizierbare Sammelkarte zu sehen ist."
+    "note": "Keine identifizierbare Sammelkarte erkennbar."
    },
    {
     "marketplace": "kleinanzeigen",
@@ -60,24 +59,25 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht anwendbar, da keine identifizierbare Sammelkarte zu sehen ist."
+    "note": "Keine identifizierbare Sammelkarte erkennbar."
    }
   ],
   "best_market": "cardmarket",
   "grading": {
    "expected_grade": "",
    "graded_value": 0,
-   "reason": "Keine sinnvolle Grading-Basis, weil keine echte Karte identifizierbar ist."
+   "reason": "Nicht sinnvoll, da keine konkrete Sammelkarte identifizierbar ist."
   },
   "authenticity": {
    "concerns": true,
-   "note": "Es wirkt nicht wie eine echte Karte; bitte bei der Rückseite und Druckdetails auf eine echte Sammelkarte prüfen."
+   "note": "Es wirkt wie ein Layout-/Beispielbild und nicht wie eine echte Karte; bitte ein Foto der tatsächlichen Karte flach und ohne Hülle senden."
   },
   "care_tips": [
-   "Falls es eine echte Karte sein sollte, Vorder- und Rückseite separat fotografieren.",
-   "Auf scharfen Druck, Kartonstärke und echte Set-/Nummerndaten achten."
+   "Bitte die echte Karte einzeln und frontal fotografieren.",
+   "Ohne Sleevespiegelung und mit gutem Licht aufnehmen.",
+   "Rückseite und Ränder separat zeigen."
   ],
   "search_query": "",
-  "note": "Die Abbildung ist eine Vorlage mit kyrillischem Platzhaltertext, nicht eine konkrete Trading Card."
+  "note": "Auf dem Bild ist keine sammelbare Karte zu sehen, sondern eine generische Karten-Vorlage."
  }
 }

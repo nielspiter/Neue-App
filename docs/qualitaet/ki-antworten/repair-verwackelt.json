@@ -8,13 +8,13 @@
  "antwort": {
   "is_home_issue": true,
   "issue": {
-   "title": "Kleine Wandlöcher im Putz",
+   "title": "Kleine Löcher in einer Innenwand",
    "category": "walls_plaster",
-   "summary": "Auf der Wand sind mehrere kleine Löcher bzw. Ausbrüche im Putz zu sehen. Es wirkt wie eine oberflächliche Beschädigung ohne erkennbare Feuchte- oder Rissbildung.",
-   "likely_cause": "Am wahrscheinlichsten sind ehemalige Dübel-/Schraubenlöcher oder kleine Abplatzungen durch Befestigungen, die entfernt wurden."
+   "summary": "Auf dem Foto sind mehrere kleine Löcher und Ausbrüche in einer verputzten Innenwand zu sehen. Es wirkt wie ein lokaler Schaden an Putz/Spachtel, ohne sichtbare Hinweise auf Feuchtigkeit oder größere Risse.",
+   "likely_cause": "Am wahrscheinlichsten sind alte Dübel- oder Nagellöcher beziehungsweise kleine Abplatzungen durch entfernte Befestigungen."
   },
   "severity": "cosmetic",
-  "if_you_wait": "Optisch bleibt die Stelle sichtbar; wenn die Löcher offen bleiben, kann sich der Putz an den Kanten leicht weiter ausbrechen.",
+  "if_you_wait": "Der Schaden bleibt meist nur optisch, kann aber beim Putzen oder Berühren etwas weiter ausbrechen.",
   "safety": {
    "hazard": "none",
    "pro_only": false,
@@ -24,65 +24,71 @@
   "trade": "Maler / Trockenbauer",
   "pro_cost": {
    "low": 120,
-   "typical": 180,
-   "high": 300,
+   "typical": 220,
+   "high": 380,
    "currency": "EUR"
   },
   "pro_hours": 1.5,
   "cost_parts": [
    {
     "label": "Anfahrt / Kleinauftrag",
-    "low": 40,
+    "low": 30,
     "high": 80
    },
    {
-    "label": "Spachteln und Schleifen",
-    "low": 50,
-    "high": 120
+    "label": "Ausbessern, Spachteln und Schleifen",
+    "low": 60,
+    "high": 150
    },
    {
-    "label": "Material (Spachtelmasse, Schleifmittel, Grundierung)",
+    "label": "Material und Kleinteile",
     "low": 10,
-    "high": 25
+    "high": 30
+   },
+   {
+    "label": "Ausbesserungsanstrich",
+    "low": 20,
+    "high": 120
    }
   ],
   "diy": {
    "verdict": "easy",
-   "cost_low": 15,
+   "cost_low": 10,
    "cost_high": 35,
    "minutes": 60,
    "tools": [
     "Spachtel",
     "Schleifpapier Körnung 120–180",
-    "kleiner Farbroller oder Pinsel"
+    "kleiner Pinsel oder Farbroller",
+    "Staubtuch"
    ],
    "materials": [
     "Fertigspachtel oder Reparaturspachtel",
-    "ggf. Tiefgrund",
-    "ggf. Wandfarbe"
+    "Acryl oder Füllspachtel für Innenräume",
+    "ggf. passende Wandfarbe"
    ],
    "steps": [
-    "Bereich reinigen und lose Putzreste entfernen.",
-    "Löcher mit Spachtelmasse füllen und glatt abziehen.",
-    "Nach dem Trocknen leicht schleifen.",
-    "Bei Bedarf eine zweite dünne Schicht auftragen.",
-    "Stelle entstauben und ggf. grundieren.",
-    "Zum Schluss mit passender Wandfarbe ausbessern."
+    "Arbeitsbereich abdecken und die Stelle von losem Material befreien.",
+    "Die Löcher mit Spachtelmasse füllen und leicht überstehen lassen.",
+    "Nach dem Trocknen glatt schleifen.",
+    "Bei Bedarf eine zweite dünne Schicht Spachtel auftragen und erneut schleifen.",
+    "Staub entfernen und die Stelle mit passender Farbe ausbessern."
    ],
    "stop_if": [
-    "Die Löcher sind deutlich tiefer oder größer als erwartet.",
-    "Der Putz bröselt großflächig ab.",
-    "Unter dem Schaden ist Feuchtigkeit, Schimmel oder ein weicher Untergrund zu sehen."
+    "Der Putz um die Löcher bröckelt großflächig ab.",
+    "Es kommen feuchte, dunkle oder schimmelige Stellen zum Vorschein.",
+    "Die Wand klingt hohl oder zeigt einen längeren Riss."
    ]
   },
   "who_pays": "",
   "questions_for_pro": [
-   "Können Sie die Stellen spachteln, schleifen und in einem Arbeitsgang mit ausbessern?",
-   "Ist Anfahrt bzw. Kleinauftragspauschale im Preis enthalten?",
-   "Wird die Stelle nur gespachtelt oder auch an die vorhandene Wandstruktur angepasst?",
-   "Muss danach grundiert werden, damit die Farbe gleichmäßig deckt?"
+   "Spachteln Sie nur die Löcher oder auch den umliegenden Bereich mit aus?",
+   "Ist der Ausbesserungsanstrich im Preis enthalten?",
+   "Müssen vorher alte Dübel entfernt oder Tiefengrund aufgetragen werden?",
+   "Wie hoch ist die Mindestpauschale für einen Kleinauftrag?",
+   "Können Sie die Stelle farblich an die bestehende Wand anpassen?"
   ],
-  "confidence": "medium",
-  "note": "Das Foto ist unscharf; falls die Stelle größer ist oder die Wand feucht wirkt, kann der Aufwand deutlich steigen."
+  "confidence": "high",
+  "note": "Das Foto ist unscharf, aber die sichtbaren Merkmale passen am ehesten zu kleinen Putz- oder Dübellöchern."
  }
 }

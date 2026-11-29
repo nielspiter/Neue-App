@@ -14,30 +14,27 @@
    "colors": "improve",
    "coherence": "improve",
    "occasion_match": "improve",
-   "colors_why": "Das Bild ist zu dunkel, sodass keine Kleidung oder Farben sicher erkennbar sind.",
-   "coherence_why": "Es sind keine klaren Kleidungsstücke sichtbar, daher lässt sich das Zusammenspiel nicht beurteilen.",
-   "occasion_why": "Ohne sichtbare Kleidung kann ich die Eignung für einen Anlass nicht einschätzen.",
+   "colors_why": "Es sind keine Kleidungsstücke klar sichtbar.",
+   "coherence_why": "Das Bild zeigt kein erkennbares Outfit, nur sehr dunkle Konturen.",
+   "occasion_why": "Ohne sichtbare Kleidung lässt sich kein Anlass beurteilen.",
    "confidence": "low",
-   "summary": "Ich kann auf diesem Foto keine Kleidung erkennen. Bitte lade ein heller beleuchtetes Bild hoch, auf dem das ganze Outfit sichtbar ist."
+   "summary": "Ich kann hier kein Outfit erkennen, weil das Foto zu dunkel ist und keine Kleidung sichtbar wird."
   },
-  "strengths": [
-   "Das Foto wirkt kreativ inszeniert.",
-   "Die Bildkomposition ist zentral ausgerichtet."
-  ],
+  "strengths": [],
   "improvements": [
    {
-    "tip": "Mehr Licht verwenden, damit die Kleidung sichtbar wird.",
+    "tip": "Bitte ein heller beleuchtetes Foto hochladen, auf dem das ganze Outfit zu sehen ist.",
     "swap_from": "",
     "swap_to": ""
    },
    {
-    "tip": "Etwas weiter weg fotografieren, damit das ganze Outfit im Bild ist.",
+    "tip": "Tritt etwas weiter zurück, damit Ober- und Unterteil vollständig im Bild sind.",
     "swap_from": "",
     "swap_to": ""
    }
   ],
   "pairings": [],
   "care_tip": "",
-  "note": "Das Bild ist extrem dunkel, deshalb ist keine Kleidung zuverlässig erkennbar."
+  "note": "Das Bild ist sehr dunkel, daher sind keine Kleidungsstücke sicher erkennbar."
  }
 }

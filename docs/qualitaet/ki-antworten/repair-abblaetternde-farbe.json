@@ -8,93 +8,91 @@
  "antwort": {
   "is_home_issue": true,
   "issue": {
-   "title": "Abplatzender Außenputz mit Lochstellen",
-   "category": "walls_plaster",
-   "summary": "Auf der Außenwand ist der Putz an mehreren Stellen abgeplatzt, sodass das darunterliegende Material offenliegt. Die Schadstellen wirken klein, aber die Oberfläche ist bereits an mehreren Punkten beschädigt.",
-   "likely_cause": "Witterung, Feuchtigkeit und/oder eine schon ältere, schlecht haftende Beschichtung haben den Putz lokal gelöst; bei tieferen Stellen kann auch ein Untergrundproblem mitspielen."
+   "title": "Putzabplatzungen an der Außenwand",
+   "category": "roof_facade",
+   "summary": "Auf der Außenwand sind mehrere kleine Abplatzungen mit freiliegendem Untergrund zu sehen. Der Bereich wirkt lokal beschädigt, vermutlich durch Witterung oder mechanische Belastung; eine genaue Ursache ist am Foto nicht sicher erkennbar.",
+   "likely_cause": "Wahrscheinlich hat sich der Außenputz durch Feuchtigkeit, Frost, Alterung oder einen Stoß gelöst; wenn Risse oder Feuchte dahinterliegen, kann auch ein größerer Fassadenschaden mitwirken."
   },
   "severity": "moderate",
-  "if_you_wait": "Wenn das offen bleibt, kann Wasser in die Schadstellen eindringen und der Schaden sich mit Frost, Regen und weiterer Abplatzung vergrößern.",
+  "if_you_wait": "Die Schadstelle kann weiter ausbrechen und bei Regen mehr Feuchtigkeit in den Untergrund lassen, wodurch der Schaden größer wird.",
   "safety": {
    "hazard": "none",
    "pro_only": false,
-   "immediate_actions": [
-    "Lose Teile vorsichtig entfernen, damit sie nicht weiter abplatzen.",
-    "Die Stellen trocken halten und bei Regen vorübergehend abdecken, falls möglich.",
-    "Nicht einfach überstreichen, bevor die Ursache und der lose Putz geprüft sind."
-   ],
-   "warning": "Offener Außenputz kann durch Feuchtigkeit weiter beschädigt werden."
+   "immediate_actions": [],
+   "warning": "Offene Stellen im Außenputz können bei Feuchtigkeit weiter beschädigt werden."
   },
   "trade": "Maler / Stuckateur",
   "pro_cost": {
-   "low": 180,
-   "typical": 380,
-   "high": 850,
+   "low": 150,
+   "typical": 350,
+   "high": 900,
    "currency": "EUR"
   },
-  "pro_hours": 2.5,
+  "pro_hours": 2,
   "cost_parts": [
    {
-    "label": "Anfahrt / Kleinauftrag",
+    "label": "Anfahrt und Diagnose",
     "low": 30,
     "high": 90
    },
    {
-    "label": "Ausbessern und Spachteln des Putzes",
+    "label": "Ausbesserung von Putz und Untergrund",
     "low": 80,
-    "high": 250
+    "high": 350
    },
    {
-    "label": "Grundierung, Material und Oberflächenanstrich",
+    "label": "Grundierung und Fassadenfarbe",
     "low": 40,
     "high": 180
    },
    {
-    "label": "Zusatzaufwand bei größerem Untergrundschaden",
-    "low": 0,
-    "high": 330
+    "label": "Kleinmaterial und Abdeckung",
+    "low": 10,
+    "high": 40
    }
   ],
   "diy": {
    "verdict": "moderate",
    "cost_low": 25,
-   "cost_high": 90,
+   "cost_high": 80,
    "minutes": 180,
    "tools": [
     "Spachtel",
     "Drahtbürste",
     "Schleifpapier",
+    "Pinsel oder kleiner Farbroller",
     "Mischbecher",
-    "Pinsel oder kleiner Quast"
+    "Abdeckfolie"
    ],
    "materials": [
-    "Außen-Reparaturspachtel oder Fassadenspachtel",
-    "Tiefgrund oder Haftgrund",
-    "Außenfarbe passend zur Fassade",
-    "Abdeckfolie / Klebeband"
+    "Außenreparaturspachtel oder Fassadenspachtel",
+    "Haftgrund",
+    "Fassadenfarbe passend zum Untergrund",
+    "ggf. Reparaturmörtel für tiefere Löcher"
    ],
    "steps": [
-    "Lose und hohle Putzteile vorsichtig entfernen.",
-    "Kanten reinigen und den Untergrund trocken ausbürsten.",
-    "Je nach Untergrund Haftgrund auftragen und trocknen lassen.",
-    "Löcher mit Außen-Spachtel in dünnen Schichten füllen.",
-    "Nach dem Trocknen glatt schleifen und Staub entfernen.",
-    "Grundieren und mit passender Außenfarbe ausbessern."
+    "Lose Teile und bröckelnden Putz vorsichtig entfernen.",
+    "Die Stelle trocken und sauber machen, Staub gründlich abbürsten.",
+    "Bei tiefen Ausbrüchen mit geeignetem Reparaturmörtel oder Fassadenspachtel auffüllen.",
+    "Nach Trocknung glätten und bei Bedarf leicht schleifen.",
+    "Haftgrund auftragen, dann mit passender Fassadenfarbe ausbessern.",
+    "Nach dem Trocknen prüfen, ob sich weitere lose Stellen zeigen."
    ],
    "stop_if": [
-    "Der Putz klingt großflächig hohl oder fällt weiter ab.",
-    "Unter dem Putz ist feuchtes oder weiches Material sichtbar.",
-    "Risse breiten sich aus oder die Schadstelle wird deutlich größer als gedacht."
+    "Der Schaden ist größer oder tiefer als eine kleine lokale Ausbesserung.",
+    "Beim Freilegen kommt feuchter oder mürber Untergrund zum Vorschein.",
+    "Es zeigen sich Risse, die weiterlaufen oder sich bei Druck öffnen."
    ]
   },
-  "who_pays": "",
+  "who_pays": "Wenn Sie mieten, ist so eine Fassadenreparatur meist Sache des Vermieters; melden Sie den Schaden am besten schriftlich, bevor Sie etwas selbst reparieren.",
   "questions_for_pro": [
-   "Ist nur eine lokale Ausbesserung möglich oder muss ein größerer Bereich neu aufgebaut werden?",
-   "Ist im Preis auch Grundierung und Farbanpassung enthalten?",
-   "Können Sie prüfen, ob Feuchtigkeit von außen die Ursache ist?",
-   "Wie viele Arbeitsstunden und welche Anfahrt berechnen Sie?"
+   "Ist in Ihrem Angebot das Freilegen, Ausbessern und der Farbanstrich enthalten?",
+   "Wird nur die sichtbare Stelle repariert oder auch nach weiteren losen Bereichen gesucht?",
+   "Sind Anfahrt, Material und Mehrwertsteuer im Preis enthalten?",
+   "Muss vor der Reparatur ein Grundier- oder Haftsystem verwendet werden?",
+   "Geben Sie eine Gewährleistung auf die Ausbesserung und den Farbanschluss?"
   ],
-  "confidence": "high",
-  "note": "Das Foto zeigt nur die Oberfläche; ob der Schaden tiefer in den Untergrund geht, ist nicht erkennbar."
+  "confidence": "medium",
+  "note": "Das Foto zeigt nur die Oberfläche; ob der Putz nur oberflächlich abplatzt oder Feuchtigkeit dahinter sitzt, ist nicht erkennbar."
  }
 }

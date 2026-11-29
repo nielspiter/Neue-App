@@ -6,161 +6,123 @@
   "license": "CC BY-SA 4.0"
  },
  "antwort": {
-  "is_sellable": true,
+  "is_sellable": false,
   "item": {
-   "title": "Gartenmöbel-Set 3-teilig blau/weiß",
+   "title": "",
    "brand": "",
    "model": "",
    "kind": "home",
    "condition": "good",
-   "condition_note": "Das Set ist sichtbar gebraucht, aber ohne erkennbare Brüche oder größere Schäden.",
-   "details": [
-    {
-     "label": "Set",
-     "value": "2 Stühle und 1 Tisch"
-    },
-    {
-     "label": "Farben",
-     "value": "Blau und Weiß"
-    },
-    {
-     "label": "Material",
-     "value": "Holz/Metalloptik, Textilbespannung"
-    },
-    {
-     "label": "Einsatzort",
-     "value": "für Balkon, Terrasse oder Garten"
-    },
-    {
-     "label": "Stil",
-     "value": "Klappstühle mit rundem Tisch"
-    }
-   ],
+   "condition_note": "Auf dem Bild ist keine einzelne verkaufbare Ware zu sehen, sondern eine leere Terrasse mit Möbeln im Hintergrundbildstil. Es lässt sich kein konkreter, eindeutig verkäuflicher Gegenstand sicher bestimmen.",
+   "details": [],
    "flaws": [],
-   "included": [
-    "2 Stühle",
-    "1 Tisch"
-   ]
+   "included": []
   },
   "price": {
-   "low": 45,
-   "typical": 65,
-   "high": 90,
+   "low": 0,
+   "typical": 0,
+   "high": 0,
    "currency": "EUR"
   },
-  "asking_price": 69,
-  "min_price": 45,
+  "asking_price": 0,
+  "min_price": 0,
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 40,
-    "typical": 55,
-    "high": 75,
-    "sell_days": 18,
-    "note": "Gut für kleine Outdoor-Sets mit Versand oder Abholung."
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht sinnvoll bepreist, da kein klar identifizierbares Einzelobjekt erkennbar ist."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 50,
-    "typical": 70,
-    "high": 95,
-    "sell_days": 10,
-    "note": "Hier verkaufen sich Balkon- und Gartenmöbel meist am besten lokal."
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht sinnvoll bepreist, da kein klar identifizierbares Einzelobjekt erkennbar ist."
    },
    {
     "marketplace": "ebay",
-    "low": 45,
-    "typical": 65,
-    "high": 90,
-    "sell_days": 16,
-    "note": "Bundesweit interessant, aber Sperrgut macht den Verkauf etwas langsamer."
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht sinnvoll bepreist, da kein klar identifizierbares Einzelobjekt erkennbar ist."
    }
   ],
   "best_market": "kleinanzeigen",
   "listings": [
    {
     "marketplace": "vinted",
-    "fit": "ok",
-    "title": "Gartenmöbel-Set 3-teilig blau weiß",
-    "description": "Praktisches 3-teiliges Set für Balkon, Terrasse oder Garten.\nBestehend aus 2 Stühlen und 1 Tisch in Blau/Weiß.\nZustand: gebraucht, ohne erkennbare Brüche auf dem Foto.\n",
-    "category": "Haus & Garten > Gartenmöbel",
-    "condition_label": "Gut",
-    "keywords": [
-     "gartenmöbel",
-     "balkon",
-     "terrasse",
-     "stuhl",
-     "tisch"
-    ]
+    "fit": "poor",
+    "title": "",
+    "description": "Auf dem Foto ist kein klar verkaufbarer Einzelgegenstand erkennbar.\nBitte laden Sie ein Bild vom konkreten Artikel hoch, damit ich eine passende Anzeige erstellen kann.\nZustand: nicht beurteilbar.",
+    "category": "Sonstiges",
+    "condition_label": "Nicht zutreffend",
+    "keywords": []
    },
    {
     "marketplace": "kleinanzeigen",
-    "fit": "great",
-    "title": "Gartenmöbel-Set 3-teilig für Balkon/Terrasse",
-    "description": "Verkaufe ein 3-teiliges Gartenmöbel-Set bestehend aus 2 Stühlen und 1 Tisch in Blau/Weiß.\nDer Zustand ist gebraucht, auf dem Foto sind keine sichtbaren Brüche oder größeren Schäden erkennbar.\nInklusive: 2 Stühle, 1 Tisch.\nAbholung bevorzugt.\nPrivatverkauf, keine Garantie oder Rücknahme.",
-    "category": "Haus & Garten > Garten & Balkon > Gartenmöbel",
-    "condition_label": "Gut",
-    "keywords": [
-     "gartenmöbel",
-     "balkonmöbel",
-     "terrasse",
-     "stuhl",
-     "tisch"
-    ]
+    "fit": "poor",
+    "title": "",
+    "description": "Auf dem Bild ist kein einzelner verkaufbarer Artikel klar erkennbar.\nBitte ein Foto des konkreten Gegenstands hochladen, dann kann ich eine passende Anzeige formulieren.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Sonstiges",
+    "condition_label": "Nicht zutreffend",
+    "keywords": []
    },
    {
     "marketplace": "ebay",
-    "fit": "great",
-    "title": "Gartenmöbel-Set 3-teilig blau weiß 2 stühle 1 tisch gebraucht",
-    "description": "Verkaufe ein 3-teiliges Gartenmöbel-Set in Blau/Weiß.\nZustand: Gebraucht, keine sichtbaren Brüche oder größeren Schäden auf dem Foto erkennbar.\nDetails: 2 Stühle und 1 Tisch, geeignet für Balkon, Terrasse oder Garten.\nLieferumfang: 2 Stühle, 1 Tisch.\nPrivatverkauf, keine Garantie oder Rücknahme.",
-    "category": "Haus & Garten > Gartenmöbel > Gartentische",
-    "condition_label": "Gebraucht",
-    "keywords": [
-     "Gartenmöbel",
-     "Balkonmöbel",
-     "Tisch",
-     "Stühle",
-     "blau weiß"
-    ]
+    "fit": "poor",
+    "title": "",
+    "description": "Auf dem Foto ist kein eindeutig verkaufbarer Artikel erkennbar.\nZustand: nicht beurteilbar.\nDetails: Bitte ein Bild vom konkreten Gegenstand hochladen.\nLieferumfang: nicht beurteilbar.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Sonstiges",
+    "condition_label": "Nicht zutreffend",
+    "keywords": []
    }
   ],
   "shipping": {
    "method": "pickup_only",
-   "weight_kg": 12,
-   "packing_tip": "Am besten nur zur Abholung anbieten, da das Set sperrig ist und sicher transportiert werden muss."
+   "weight_kg": 0,
+   "packing_tip": "Nicht zutreffend, da kein konkreter Artikel erkennbar ist."
   },
   "photo_check": {
-   "score": 72,
+   "score": 5,
    "good": [
-    "Das Set ist als Ganzes gut erkennbar.",
-    "Farben und Stil sind klar sichtbar.",
-    "Heller, sauberer Außenbereich als Präsentation."
+    "Helles, scharfes Foto"
    ],
    "missing": [
-    "Nahaufnahme von Tisch und Stühlen von vorne.",
-    "Detailfoto möglicher Gebrauchsspuren.",
-    "Foto der Unterseiten oder Klappmechanik."
+    "Foto des konkreten Artikels aus der Nähe",
+    "Typenschild oder Markierung",
+    "Details und eventuelle Mängel"
    ]
   },
   "buyer_faq": [
    {
-    "question": "Sind die Stühle klappbar?",
-    "answer": "Ja, das sieht man auf dem Foto anhand der Konstruktion."
+    "question": "Welcher Artikel wird hier verkauft?",
+    "answer": "Auf dem Foto ist kein einzelner verkaufbarer Artikel klar erkennbar. Bitte den konkreten Gegenstand separat fotografieren."
    },
    {
-    "question": "Gibt es sichtbare Schäden oder Brüche?",
-    "answer": "Auf dem Foto sind keine klaren Brüche erkennbar; ich prüfe gern noch einmal genau nach."
+    "question": "In welchem Zustand ist der Artikel?",
+    "answer": "Das lässt sich aus diesem Bild nicht sicher beurteilen. Ich schaue gern nach, sobald der konkrete Artikel gezeigt wird."
    },
    {
-    "question": "Ist das Set für Balkon oder Garten geeignet?",
-    "answer": "Ja, es wirkt passend für Balkon, Terrasse oder Garten."
+    "question": "Ist Versand möglich?",
+    "answer": "Das kann ich erst sagen, wenn der konkrete Artikel bekannt ist."
    },
    {
-    "question": "Kann das Set verschickt werden?",
-    "answer": "Wegen der Größe ist Abholung sinnvoll; Versand müsste ich im Einzelfall prüfen."
+    "question": "Gibt es weitere Fotos?",
+    "answer": "Ja, bitte ein paar Nahaufnahmen des eigentlichen Artikels senden. Dann ergänze ich die Anzeige gern."
    }
   ],
-  "search_query": "Gartenmöbel Set blau weiß",
-  "note": "Marke und Material sind auf dem Foto nicht eindeutig erkennbar."
+  "search_query": "kein artikel erkennbar",
+  "missing_info": [
+   "Konkreter Verkaufsgegenstand",
+   "Fotos von Vorder- und Rückseite",
+   "Zustand und mögliche Mängel"
+  ],
+  "sale_warning": "",
+  "note": "Hier ist kein eindeutig identifizierbarer Einzelartikel zu sehen, deshalb ist keine seriöse Preis- oder Marktzuordnung möglich."
  }
 }

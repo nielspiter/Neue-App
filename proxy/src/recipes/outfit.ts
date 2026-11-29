@@ -68,6 +68,7 @@ What to return:
 - pairings: 2 to 4 combinations. If the user sent a wardrobe list, combine the photographed pieces ONLY with pieces from that list, and copy owned_piece exactly as written there. Without a list, suggest common basics and set owned_piece to the basic's name.
 - care_tip: one short sentence on caring for this kind of garment, or an empty string.
 - note: one short sentence on what made the assessment uncertain (light, crop, blur), or an empty string.
+- If the user sends corrections, they describe the same photo: trust them over what you see, use the corrected name, type, colour and material for those pieces, leave out pieces marked as not in the photo, set their confidence to "sure", and rate the outfit again with them.
 
 Respect the user's preferred style but do not force it. Never recommend buying something specific from a brand or shop. Write all text in ${languageName(language)}.`,
   userText: (ctx) => {
@@ -84,6 +85,7 @@ Respect the user's preferred style but do not force it. Never recommend buying s
     if (ctx.goal) lines.push(`My goal: ${ctx.goal}.`);
     if (ctx.wardrobe) lines.push(`My wardrobe (combine only with these): ${ctx.wardrobe}.`);
     if (ctx.description) lines.push(`I add: "${ctx.description}".`);
+    if (ctx.corrections) lines.push(`My corrections to the pieces you found (trust these over the photo): ${ctx.corrections}.`);
     return lines.join("\n");
   },
 };

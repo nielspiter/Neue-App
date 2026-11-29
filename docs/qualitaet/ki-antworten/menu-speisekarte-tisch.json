@@ -1,0 +1,21 @@
+{
+ "foto": {
+  "title": "File:Menu-restaurant-vintage-table (24243347971).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Menu-restaurant-vintage-table_(24243347971).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Menu-restaurant-vintage-table_%2824243347971%29.jpg/1280px-Menu-restaurant-vintage-table_%2824243347971%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC0"
+ },
+ "antwort": {
+  "is_menu": false,
+  "restaurant": {
+   "name": "",
+   "cuisine": "",
+   "menu_language": "de"
+  },
+  "currency": "EUR",
+  "top": [],
+  "avoid": [],
+  "allergen_note": "",
+  "tip": "Das Bild zeigt nur das Restaurantinnenraum, aber keine lesbare Speisekarte. Bitte lade ein scharfes Foto der Menüseite(n) direkt von oben hoch, damit ich die besten 3 Gerichte auswählen kann."
+ }
+}
