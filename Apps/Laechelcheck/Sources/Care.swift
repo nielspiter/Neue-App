@@ -195,7 +195,8 @@ enum WhiteningPlan {
     /// Bilanz seit Beginn der Aufhellung: erstes Foto ab Beginn gegen das neueste.
     static func balance(checks: [SmileCheck], since start: Date?) -> ShadeTrend? {
         guard let start else { return nil }
-        let sorted = checks.filter { $0.date >= Calendar.current.startOfDay(for: start) }.sorted { $0.date < $1.date }
+        let sorted = TrendSet.comparable(checks)
+            .filter { $0.date >= Calendar.current.startOfDay(for: start) }.sorted { $0.date < $1.date }
         guard let first = sorted.first, let last = sorted.last, first.id != last.id else { return nil }
         return ShadeTrend.between(previous: first.stage, previousQuality: first.comparability,
                                   current: last.stage, currentQuality: last.comparability)
@@ -216,7 +217,8 @@ enum HistoryExport {
                 check.date.formatted(date: .numeric, time: .omitted),
                 "\(check.stage)",
                 "\(check.lowStage)-\(check.highStage)",
-                T("comparability.\(check.comparabilityRaw)")
+                T("comparability.\(check.comparabilityRaw)"),
+                T(check.countsInTrend ? "export.inTrend.yes" : "export.inTrend.no")
             ].joined(separator: ";")
         }
         return ([header] + rows).joined(separator: "\n")

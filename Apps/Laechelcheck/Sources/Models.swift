@@ -165,7 +165,10 @@ struct PhotoConditions: Equatable, Sendable {
     }
 
     /// Gut: Tageslicht, weißes Blatt, gerade, alle Frontzähne. Mäßig: Tageslicht oder Blatt. Sonst schwach.
+    /// Farbstich (zu warm, zu kalt) oder Blitz: immer schwach, also nie Teil eines Trends. Der Foto-Test vom 29.11.
+    /// zeigte, dass dasselbe Foto warm und kalt eingefärbt eine andere Stufe ergibt.
     var comparability: Comparability {
+        if ["too_warm", "too_cool", "flash"].contains(lighting) { return .poor }
         if daylight && paper && straight && fullView { return .good }
         if (daylight || paper) && lighting != "flash" && fullView { return .fair }
         return .poor
@@ -226,6 +229,15 @@ final class SmileCheck {
     var analysis: SmileAnalysis? { try? JSONDecoder().decode(SmileAnalysis.self, from: analysisData) }
     var comparability: Comparability { Comparability(rawValue: comparabilityRaw) ?? .fair }
     var shadeCode: String { ShadeScale.code(of: stage) }
+
+    /// Messlatte Nr. 37: Nur vergleichbare Fotos zählen in Kurve, Vergleich, Bilanz und Export als Verlaufswert.
+    var countsInTrend: Bool { comparability != .poor }
+}
+
+/// Eine Grundmenge für alle Ansichten (Verlauf, Vergleich, Bilanz, Ergebnis, Export): nur Fotos, die nicht „kaum
+/// vergleichbar“ sind. Reihenfolge bleibt erhalten.
+enum TrendSet {
+    static func comparable(_ checks: [SmileCheck]) -> [SmileCheck] { checks.filter(\.countsInTrend) }
 }
 
 /// Ein Eintrag im Färbe-Tagebuch (Kaffee, Tee, Rotwein ...).

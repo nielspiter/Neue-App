@@ -156,6 +156,6 @@ enum Achievements {
         badges.evaluate("practice_10", when: solved >= 10)
         badges.evaluate("followup", when: corrections.contains { FollowUp.isComplete($0) })
         badges.evaluate("improved", when: Insights.hasImproved(corrections))
-        badges.evaluate("perfect", when: corrections.contains { $0.pointsMax > 0 && $0.pointsAwarded >= $0.pointsMax })
+        badges.evaluate("perfect", when: corrections.contains { $0.isSettled && $0.pointsMax > 0 && $0.pointsAwarded >= $0.pointsMax })
     }
 }

@@ -56,8 +56,10 @@ Gespeichert wird nur auf dem iPhone. Zur Auswertung werden Foto und die hier gen
 | App-Sprache (z. B. `de`) | mit dem Foto | wie oben | Antwort in der richtigen Sprache |
 | Region (z. B. `DE`) | mit dem Foto | wie oben | übliche Bezeichnungen auf Etiketten |
 | Geräte-Kennung (zufällig, nur für diese App) | mit dem Foto | nur der Vermittler | Missbrauchsschutz (Anfragen je Gerät begrenzen), wird nicht gespeichert |
+| Rückfrage zu einer Zutat: deine Frage und eine Zusammenfassung der Zutat (gedruckter Text, Name, E-Nummer, ob die Herkunft angegeben ist, Produktname, Ausschnitt der gelesenen Liste; zusammen höchstens 2.000 Zeichen), **kein Foto** | nur wenn du bei einer Zutat auf „Nachfragen“ tippst und fragst | eigener Vermittler, Rezept `halal-frage`, dann der KI-Dienst | Antwort zur Zutat; ändert die Einstufung nicht |
+| App-Sprache, Region, Geräte-Kennung | mit jeder Rückfrage | wie oben | wie oben |
 
-**Nie übertragen:** das Prüfprofil (Religion bzw. Ernährungsweise, Strenge), Regal, Herstellerfragen, eigene
+**Nie übertragen:** das Prüfprofil (Religion bzw. Ernährungsweise, Strenge, eigene Wahl bei strittigen Punkten), die Einstufung (sie verriete das Profil), Regal, Herstellerfragen, eigene
 Korrekturen. Das Urteil entsteht auf dem Gerät aus Tabelle und Profil. Der Vermittler speichert nichts und schreibt
 keine Fotos in Fehlerprotokolle; der KI-Dienst nutzt die Daten nicht zum Training und kann Anfragen kurz vorhalten.
 Am gebauten Stand noch zu prüfen (Messlatte 3.0 Punkt 4): kein Aufruf vor der Zustimmung, keiner nach Ablehnung,
