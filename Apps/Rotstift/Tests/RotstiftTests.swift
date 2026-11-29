@@ -289,6 +289,9 @@ final class RotstiftTests: XCTestCase {
         XCTAssertFalse(analysis.mistakes.contains { $0.number == "e" })
         XCTAssertNotEqual(analysis.gradeHold, .needsCheck(1))
         XCTAssertNotNil(analysis.excludedNote)
+        // Nr. 37: dieselbe Grundmenge in allen Ansichten (Punkte, Kinderansicht, Liste).
+        XCTAssertEqual(analysis.gradedCount, analysis.tasks.count - 1)
+        XCTAssertEqual(analysis.correctCount + analysis.mistakes.count, analysis.gradedCount)
         // Bleibt beim Speichern und Laden erhalten.
         let again = try JSONDecoder().decode(CorrectionAnalysis.self, from: JSONEncoder().encode(analysis))
         XCTAssertEqual(again.excludedCount, 1)
