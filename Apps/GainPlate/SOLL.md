@@ -381,3 +381,26 @@ angezeigten Spanne, mittlere Abweichung höchstens 25 %. Das Ergebnis entscheide
 
 **Hilfe-Karte und Alterstor auf Foto.** Neue Bildschirmfotos `2b-hilfe` (Plan mit Hilfe-Karte nach der Antwort
 „Essstörung in der Vorgeschichte“) und `1b-alter` (Frage nach dem Geburtsjahr mit „ab 18 Jahren“).
+
+### Ergebnis Teller mit bekanntem Wert (29.11., 05:47 UTC, Code-Stand `858314b`, günstiges Modell)
+
+Bericht: `docs/qualitaet/teller/gainplate.md`. Ablauf ehrlich getrennt: Der erste Lauf (05:26 UTC, 10 Teller) traf nur
+**5 von 10** und schätzte im Mittel **20 % zu niedrig**, vor allem bei Nüssen, Avocado, Käse, Fisch mit Haut und vollen
+Tellern. Das Rezept bekam daraufhin eine allgemeine Regel gegen zu kleine Portionen (Höhe des Tellers, Fleischstücke nach
+Größe, dichte Zutaten voll zählen). Diese 10 Teller heißen seitdem „abstimmung“ und zählen nicht. Gezählt wird nur der
+**Kontrollsatz**: 10 Teller, zufällig gezogen (Startwert 2026) und festgelegt, bevor das Rezept geändert wurde, vorher nie ausgewertet.
+
+| Kontrollsatz (zählt) | Ergebnis | Ziel |
+| --- | --- | --- |
+| Wahrer Wert in der angezeigten Spanne, ohne Antwort auf die Fett-Frage | **7 von 10** | mindestens 7 |
+| dasselbe mit passender Antwort auf die Fett-Frage (0, 1 oder 2 Esslöffel nach Waage) | **8 von 10** | |
+| Mittlere Abweichung des wahrscheinlichsten Werts | **18 %** (mit Fett-Antwort 19 %) | höchstens 25 % |
+| Tendenz | +2 % (kein Hang mehr nach unten) | |
+
+**A12 damit nach Messung erfüllt** (günstiges Testmodell; vor dem Einreichen einmal mit dem Veröffentlichungs-Modell
+wiederholen). Die Fett-Frage bringt nachweislich etwas: im Abstimmungs-Satz 5 → 7 Treffer.
+
+**Breite der Spanne bleibt** bei ±20 % für „mittel“: Die Fehlschüsse liegen 25 bis 45 % daneben, eine engere Spanne
+hätte nur weniger getroffen. Die Beobachtung des Prüfers „600 bis 900 ist breit“ ist richtig, aber diese Breite ist das,
+was ein Foto ehrlich hergibt (Studien zu Foto-Schätzungen liegen in derselben Größenordnung). Enger wird sie nur mit
+Belegen, etwa wenn der Nutzer Posten korrigiert oder ein Etikett scannt (Barcode, nächste Lücke).
