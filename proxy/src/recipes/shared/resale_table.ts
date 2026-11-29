@@ -3,7 +3,9 @@
  * Zustand, Neupreis), die Spanne wird hier nach festen Regeln gerechnet. So kippt der Preis beim selben Foto nur,
  * wenn ein Merkmal kippt (Gegenprüfung 28./29.11.: bis 75 % Streuung bei freier Schätzung).
  *
- * Stand 29.11.2026, Fassung 2 (No-Name-Werte nach erster Messung angehoben: Jeans und Kleid lagen beide bei 4–9 €):
+ * Stand 29.11.2026, Fassung 3: an eBay-Verkäufen geeicht (docs/qualitaet/Wiederwert/eichung-2026-11-29.md, 3eas0q 3971d476):
+ * Schuhe No-Name 19, Blusen No-Name 6, Taschen Luxus 950, eigene Zeilen für Westen und Kinderjacken.
+ * Fassung 2 (No-Name-Werte nach erster Messung angehoben: Jeans und Kleid lagen beide bei 4–9 €):
  * erste Fassung: geschätzte typische Verkaufspreise privater Gebraucht-Verkäufe in Deutschland
  * (Euro, guter gebrauchter Zustand) aus Erfahrungswerten und den Vergleichswerten im Soll. Das ist eine Schätzung,
  * keine Messung. Der Test-Strang eicht die Tabelle an von Hand nachgeschlagenen Verkaufspreisen; jede Änderung hier
@@ -11,8 +13,8 @@
  */
 
 export const ITEM_GROUPS = [
-  "tshirt_top", "shirt_blouse", "knitwear", "jeans_trousers", "dress_skirt", "jacket_coat", "blazer_suit",
-  "sportswear", "sneakers_shoes", "boots", "bag", "small_accessory", "kids", "other",
+  "tshirt_top", "shirt_blouse", "knitwear", "jeans_trousers", "dress_skirt", "jacket_coat", "vest", "blazer_suit",
+  "sportswear", "sneakers_shoes", "boots", "bag", "small_accessory", "kids", "kids_outerwear", "other",
 ] as const;
 export const PRICE_CLASSES = ["no_name", "fast_fashion", "mid", "premium", "designer", "luxury"] as const;
 
@@ -23,18 +25,22 @@ type PriceClass = (typeof PRICE_CLASSES)[number];
 export const TABLE: Record<Exclude<Group, "other">, Record<PriceClass, number>> = {
   //              no_name  fast   mid  premium designer luxury
   tshirt_top:     { no_name: 3, fast_fashion: 4, mid: 8, premium: 15, designer: 35, luxury: 90 },
-  shirt_blouse:   { no_name: 5, fast_fashion: 6, mid: 12, premium: 20, designer: 45, luxury: 120 },
+  shirt_blouse:   { no_name: 6, fast_fashion: 6, mid: 12, premium: 20, designer: 45, luxury: 120 },
   knitwear:       { no_name: 7, fast_fashion: 8, mid: 15, premium: 30, designer: 60, luxury: 180 },
   jeans_trousers: { no_name: 8, fast_fashion: 8, mid: 20, premium: 30, designer: 60, luxury: 150 },
   dress_skirt:    { no_name: 7, fast_fashion: 9, mid: 15, premium: 30, designer: 70, luxury: 200 },
   jacket_coat:    { no_name: 14, fast_fashion: 18, mid: 35, premium: 70, designer: 150, luxury: 500 },
+  // Westen und Daunenwesten: etwa 0,6 × Jacke (Eichung 29.11.: Daunenweste mid verkauft um 22 statt 35).
+  vest:           { no_name: 8, fast_fashion: 11, mid: 21, premium: 42, designer: 90, luxury: 300 },
   blazer_suit:    { no_name: 8, fast_fashion: 12, mid: 25, premium: 45, designer: 100, luxury: 350 },
   sportswear:     { no_name: 5, fast_fashion: 7, mid: 12, premium: 20, designer: 40, luxury: 100 },
-  sneakers_shoes: { no_name: 10, fast_fashion: 12, mid: 30, premium: 50, designer: 120, luxury: 300 },
+  sneakers_shoes: { no_name: 19, fast_fashion: 19, mid: 30, premium: 50, designer: 120, luxury: 300 },
   boots:          { no_name: 12, fast_fashion: 15, mid: 35, premium: 60, designer: 140, luxury: 400 },
-  bag:            { no_name: 8, fast_fashion: 10, mid: 25, premium: 50, designer: 150, luxury: 600 },
+  bag:            { no_name: 8, fast_fashion: 10, mid: 25, premium: 50, designer: 150, luxury: 950 },
   small_accessory:{ no_name: 3, fast_fashion: 5, mid: 10, premium: 20, designer: 50, luxury: 150 },
   kids:           { no_name: 2, fast_fashion: 3, mid: 6, premium: 10, designer: 20, luxury: 60 },
+  // Kinderjacken und -mäntel liegen deutlich über Kinder-Oberteilen (Eichung 29.11.: Median 6 €).
+  kids_outerwear: { no_name: 5, fast_fashion: 6, mid: 12, premium: 20, designer: 40, luxury: 120 },
 };
 
 /** Zustand verschiebt den Preis. */

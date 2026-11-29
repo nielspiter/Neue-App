@@ -350,8 +350,8 @@
 "recent.line" = "estimated %@ · received %@";
 "result.labelHint.brand" = "Brand missing";
 "result.labelHint.size" = "Size missing";
-"result.source.table" = "From a fixed price table by item group, price class and condition. Experience values, not yet checked against real sales.";
-"result.source.model" = "AI estimate. There is no fixed price table for this kind of item yet; not checked against real sales.";
+"result.source.table" = "From a fixed price table by item group, price class and condition, aligned with sold eBay items from 29 Nov 2026. Not yet re-checked on new items.";
+"result.source.model" = "AI estimate using reference values from sold eBay items from 29 Nov 2026. There is no fixed price table for this kind of item yet.";
 "proceeds.calc" = "%1$@ − %2$@ fee − postage: %3$@ = %4$@ (fees on %5$@, as of %6$@)";
 "proceeds.shipping.buyer" = "paid by the buyer";
 "proceeds.shipping.own" = "%@ paid by you";

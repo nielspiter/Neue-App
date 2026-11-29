@@ -77,3 +77,16 @@ test("resale table: no-name with unsure brand keeps the normal range", () => {
   const b = finalizeResale(structuredClone({ ...base, price_class: "no_name", brand_confidence: "high" })) as typeof base;
   assert.deepEqual(a.price, b.price);
 });
+
+test("resale table version 3: calibrated cells from eBay sales 29.11.2026", () => {
+  const t = (group: string, cls: string) => (finalizeResale(structuredClone({ ...base, item_group: group, price_class: cls })) as typeof base).price;
+  assert.equal(t("sneakers_shoes", "no_name").typical, 19);
+  assert.equal(t("shirt_blouse", "no_name").typical, 6);
+  assert.equal(t("kids_outerwear", "no_name").typical, 5);
+  const vest = t("vest", "mid");
+  assert.ok(vest.low <= 22 && 22 <= vest.high, "Daunenweste mid: Median 22 in der Spanne");
+  const lux = finalizeResale(structuredClone({ ...base, item_group: "bag", price_class: "luxury", luxury_suspected: true })) as typeof base;
+  assert.ok(lux.price.low <= 1099 && 1099 <= lux.price.high, "Luxustasche: Median 1.099 in der Spanne");
+  const boots = t("boots", "premium");
+  assert.ok(boots.low <= 65 && 65 <= boots.high, "Outdoor-Wanderschuh als premium: Median 65 in der Spanne");
+});
