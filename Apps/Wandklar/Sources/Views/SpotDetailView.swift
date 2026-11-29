@@ -76,6 +76,9 @@ struct SpotDetailView: View {
         .screenBackground()
         .navigationTitle(spot.room.title)
         .navigationBarTitleDisplayMode(.inline)
+        // Fester Hintergrund der Kopfleiste: beim Rollen schimmert sonst Inhalt unter dem Titel durch.
+        .toolbarBackground(Color(.systemBackground), for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Menu {

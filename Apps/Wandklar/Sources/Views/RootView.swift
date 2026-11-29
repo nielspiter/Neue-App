@@ -137,12 +137,12 @@ enum ScreenshotSupport {
             check.spot = corner
         }
 
-        // 2. Bad-Fuge: zwei Fotos im Wochenabstand (weit und nah), gleiche Größenklasse: ohne Maßstab kein Trend behauptet.
+        // 2. Bad-Fuge: zwei Fotos im Wochenabstand (weit und nah), das neuere Foto zeigt sichtbar mehr Belag, also eine Größenklasse höher („Wird größer“).
         let joint = Spot(room: .bathroom, label: T("demo.spot2"), kind: .mold)
         joint.createdAt = daysAgo(14)
         joint.nextCheckAt = daysAgo(0)
         context.insert(joint)
-        for (days, area, name) in [(14, 300.0, "demo-schimmel-fuge"), (7, 340.0, "demo-schimmel-fuge-vergleich")] {
+        for (days, area, name) in [(14, 300.0, "demo-schimmel-fuge"), (7, 900.0, "demo-schimmel-fuge-vergleich")] {
             var jointAnalysis = demo
             jointAnalysis.finding.title = T("demo.spot2.title")
             jointAnalysis.areaCm2 = area
