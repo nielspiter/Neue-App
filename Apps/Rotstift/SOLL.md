@@ -53,7 +53,7 @@ Getrennt ausgewiesen: **Produkt** 28 von 34 Punkten in Teil A. **Genauigkeit der
 
 **Die drei wichtigsten Mängel**
 1. Die Begrüßung verspricht „Rotstift findet jeden Fehler“. Der eigene Test widerlegt das: Im deutschen Aufsatz fand die Auswertung 1 von 4 Fehlern, weil die KI falsch Geschriebenes beim Abschreiben stillschweigend richtig liest. Für Eltern ist ein übersehener Fehler der schlimmste Fall, weil er wie „alles richtig“ aussieht. Bis das mit dem Veröffentlichungs-Modell gemessen ist: Satz ändern (zum Beispiel „markiert und erklärt die Fehler, die es findet“) und bei freien Texten sagen, dass einzelne Fehler übersehen werden können. A12 bleibt deshalb „teilweise“.
-2. Belege: Auf dem Schwärzen-Foto liegt die Kamera-Abfrage des Systems über dem Bild, und ihr Text ist englisch („would like to access the Camera“); in der deutschen App muss er deutsch sein. Fragebogen-Foto vom 28.11. Tipper und Zeit gegen einen neuen KI-Chat sind nicht gemessen (A16).
+2. Belege: Auf dem Schwärzen-Foto liegt die Kamera-Abfrage des Systems über dem Bild, sodass das Schwärzen selbst nur halb zu sehen ist (der englische Text kommt von der Sprache des Simulators; der deutsche Text ist in `project.yml` und `InfoPlist.strings` vorhanden). Fragebogen-Foto vom 28.11. Tipper und Zeit gegen einen neuen KI-Chat sind nicht gemessen (A16).
 3. Rechtsfrage Arbeiten von Kindern an einen KI-Dienst in den USA bleibt beim Inhaber; das Schwärzen mildert sie, löst sie aber nicht.
 
 Quelle der Marktdaten: `docs/branche/06-alltag-natur-schrift.md`, Abschnitt „Rotstift“.
