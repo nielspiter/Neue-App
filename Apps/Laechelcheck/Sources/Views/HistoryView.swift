@@ -12,6 +12,8 @@ struct HistoryView: View {
     let onScan: () -> Void
 
     @State private var compareFirst = true
+    @State private var sliderMode = false
+    @State private var split: Double = 0.5
 
     var body: some View {
         NavigationStack {
@@ -58,7 +60,7 @@ struct HistoryView: View {
                 }
             }
             .padding(.horizontal, 20)
-            .padding(.bottom, 96)
+            .padding(.bottom, 24)
         }
     }
 
@@ -113,12 +115,38 @@ struct HistoryView: View {
             .pickerStyle(.segmented)
             // Ergebnis vor den Fotos, damit es nicht unter dem schwebenden Kamera-Knopf liegt.
             ReasonRow(trend.title, because: trend.detail, systemImage: trend.symbol)
-            HStack(spacing: 10) {
-                comparePhoto(other)
-                comparePhoto(newest)
+            Picker(T("history.view"), selection: $sliderMode) {
+                Text(T("history.view.side")).tag(false)
+                Text(T("history.view.slider")).tag(true)
+            }
+            .pickerStyle(.segmented)
+            if sliderMode {
+                SliderCompare(before: other, after: newest, split: $split)
+            } else {
+                HStack(spacing: 10) {
+                    comparePhoto(other)
+                    comparePhoto(newest)
+                }
             }
             SourceNote(.calculated, source: T("source.trend"))
+            if let image = shareImage(before: other, after: newest, trend: trend) {
+                ShareLink(item: image, preview: SharePreview(T("history.share.title"), image: image)) {
+                    Label(T("history.share"), systemImage: "square.and.arrow.up")
+                }
+                .buttonStyle(.secondary)
+            }
         }
+    }
+
+    /// Vorher/Nachher als ein Bild zum Teilen (z. B. an die Zahnarztpraxis). Wird nur auf dem iPhone erzeugt.
+    @MainActor
+    private func shareImage(before: SmileCheck, after: SmileCheck, trend: ShadeTrend) -> Image? {
+        let card = ShareCard(before: before, after: after, trendTitle: trend.title)
+            .environment(\.theme, theme)
+        let renderer = ImageRenderer(content: card)
+        renderer.scale = 2
+        guard let ui = renderer.uiImage else { return nil }
+        return Image(uiImage: ui)
     }
 
     private func comparePhoto(_ check: SmileCheck) -> some View {
@@ -144,5 +172,75 @@ struct HistoryView: View {
     private func delete(_ check: SmileCheck) {
         context.delete(check)
         try? context.save()
+    }
+}
+
+/// Vorher/Nachher übereinander: Der Regler schiebt die Grenze zwischen dem alten (links) und dem neuen Foto (rechts).
+struct SliderCompare: View {
+    @Environment(\.theme) private var theme
+    let before: SmileCheck
+    let after: SmileCheck
+    @Binding var split: Double
+
+    var body: some View {
+        VStack(spacing: 8) {
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    CheckPhoto(data: after.photo, height: geo.size.height)
+                    CheckPhoto(data: before.photo, height: geo.size.height)
+                        .mask(alignment: .leading) {
+                            Rectangle().frame(width: geo.size.width * split)
+                        }
+                    Rectangle().fill(.white).frame(width: 2)
+                        .shadow(radius: 2)
+                        .offset(x: geo.size.width * split - 1)
+                }
+            }
+            .frame(height: 240)
+            .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
+            .accessibilityHidden(true)
+            Slider(value: $split, in: 0...1)
+                .tint(theme.accent)
+                .accessibilityLabel(T("history.view.slider"))
+            HStack {
+                Text(before.date.formatted(date: .abbreviated, time: .omitted))
+                Spacer()
+                Text(after.date.formatted(date: .abbreviated, time: .omitted))
+            }
+            .font(theme.font(.caption, weight: .semibold))
+            .foregroundStyle(.secondary)
+        }
+    }
+}
+
+/// Bild zum Teilen: zwei Fotos mit Datum und Stufe, darunter das ehrliche Ergebnis und der Hinweis „Handyfoto“.
+struct ShareCard: View {
+    @Environment(\.theme) private var theme
+    let before: SmileCheck
+    let after: SmileCheck
+    let trendTitle: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 10) {
+                photo(before)
+                photo(after)
+            }
+            Text(trendTitle).font(.headline)
+            Text(T("history.share.footer")).font(.caption).foregroundStyle(.secondary)
+        }
+        .padding(16)
+        .frame(width: 360)
+        .background(Color.white)
+        .environment(\.colorScheme, .light)
+    }
+
+    private func photo(_ check: SmileCheck) -> some View {
+        VStack(spacing: 4) {
+            CheckPhoto(data: check.photo, height: 160)
+            Text(check.date.formatted(date: .abbreviated, time: .omitted)).font(.caption.weight(.semibold))
+            Text(T("result.stage", check.stage, ShadeScale.count)).font(.caption).foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity)
     }
 }
