@@ -6,6 +6,9 @@
 3-pruefen -shotStage 2 -seedDemo YES
 3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
+4-ergebnis-passt-nicht -shotStage 2 -seedDemo YES -openCheck pizza
+4-ergebnis-fraglich -shotStage 2 -seedDemo YES -openCheck fruchtgummi
+4-ergebnis-unvollstaendig -shotStage 2 -seedDemo YES -openCheck muesli
 5-lexikon -shotStage 2 -seedDemo YES -startTab lexicon
 6-regal -shotStage 2 -seedDemo YES -startTab shelf
 7-profil -shotStage 2 -seedDemo YES -startTab profile

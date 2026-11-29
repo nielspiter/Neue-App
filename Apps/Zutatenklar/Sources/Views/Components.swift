@@ -33,24 +33,47 @@ struct VerdictMark: View {
     }
 }
 
-/// Kleiner Punkt je Ernährungsweise (Lexikon-Liste): Buchstabe + Farbe + Zeichen.
+extension CheckStatus {
+    var color: Color { tone.color }
+}
+
+/// Zustand eines Produkts als Zeichen + Wort (Listen).
+struct StatusMark: View {
+    @Environment(\.theme) private var theme
+    let status: CheckStatus
+
+    var body: some View {
+        Label { Text(status.word) } icon: { Image(systemName: status.symbol) }
+            .font(theme.font(.caption, weight: .semibold))
+            .foregroundStyle(status.color)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 3)
+            .background(status.color.opacity(0.12), in: Capsule())
+            .accessibilityElement(children: .combine)
+    }
+}
+
+/// Einstufung je Ernährungsweise (Lexikon-Liste): Zeichen + ausgeschriebenes Wort + Farbe, nie nur ein Buchstabe.
 struct DietDot: View {
     @Environment(\.theme) private var theme
     let diet: Diet
     let verdict: Verdict
+    var showsDiet = false
 
     var body: some View {
-        HStack(spacing: 3) {
-            Image(systemName: verdict.symbol).font(.caption2)
-            Text(diet.shortTitle).font(theme.font(.caption2, weight: .semibold))
+        Label {
+            Text(showsDiet ? "\(diet.title): \(verdict.word)" : verdict.word)
+        } icon: {
+            Image(systemName: verdict.symbol)
         }
+        .font(theme.font(.caption, weight: .semibold))
         .foregroundStyle(verdict.color)
+        .padding(.horizontal, 7)
+        .padding(.vertical, 2)
+        .background(verdict.color.opacity(0.12), in: Capsule())
+        .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(diet.title): \(verdict.word)")
     }
-}
-
-extension Diet {
-    var shortTitle: String { T("diet.\(rawValue).short") }
 }
 
 /// Zeile "Siegel gesehen" (P5): nie eine eigene Bestätigung.
@@ -86,7 +109,8 @@ struct ReadabilityPill: View {
 struct ProductThumb: View {
     @Environment(\.theme) private var theme
     let data: Data?
-    let verdict: Verdict
+    let status: CheckStatus
+    var size: CGFloat = 52
 
     var body: some View {
         ZStack(alignment: .bottomTrailing) {
@@ -100,11 +124,11 @@ struct ProductThumb: View {
                     }
                 }
             }
-            .frame(width: 52, height: 52)
+            .frame(width: size, height: size)
             .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-            Image(systemName: verdict.symbol)
+            Image(systemName: status.symbol)
                 .font(.footnote)
-                .foregroundStyle(.white, verdict.color)
+                .foregroundStyle(.white, status.color)
                 .background(Circle().fill(Color(uiColor: .systemBackground)).padding(1))
                 .offset(x: 4, y: 4)
         }
