@@ -68,6 +68,12 @@ struct TodayView: View {
                         .font(theme.font(.subheadline, weight: .semibold))
                         .foregroundStyle(.secondary)
                 }
+                if today.containsEstimate {
+                    // Geschätzte Mahlzeiten bleiben auch in der Tagessumme geschätzt.
+                    Text(T("today.estimate", today.netRange.low.whole, today.netRange.high.whole))
+                        .font(theme.font(.caption)).foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                }
                 CarbBlocks(used: totals.netCarbs, budget: budget)
                 HStack(spacing: 8) {
                     Image(systemName: light.symbol).foregroundStyle(light.color)
@@ -94,7 +100,8 @@ struct TodayView: View {
 
     @ViewBuilder
     private var mealsSection: some View {
-        SectionHeader(T("today.meals"), trailing: today.isEmpty ? nil : T("unit.net", totals.netCarbs.whole))
+        SectionHeader(T("today.meals"), trailing: today.isEmpty ? nil
+                      : (today.containsEstimate ? T("unit.net.approx", totals.netCarbs.whole) : T("unit.net", totals.netCarbs.whole)))
         if today.isEmpty {
             Card {
                 EmptyStateView(systemImage: "fork.knife.circle", title: T("today.empty.title"), message: T("today.empty.body"),

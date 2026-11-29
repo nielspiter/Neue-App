@@ -16,6 +16,7 @@ struct TodayView: View {
     /// Gezeigter Tag; vor und zurück wie im Tagebuch der Vorlagen (BULKR, Yazio). Nie in die Zukunft.
     @State private var day = Calendar.current.startOfDay(for: .now)
     @State private var showWeekPlan = false
+    @State private var showFrequentInfo = false
     private var isToday: Bool { Calendar.current.isDateInToday(day) }
     private var todayMeals: [Meal] { meals.on(day) }
     private var totals: Nutrients { todayMeals.totals }
@@ -135,11 +136,12 @@ struct TodayView: View {
                     ProgressRing(progress: totals.protein / proteinTarget, lineWidth: 9, color: theme.accentSecondary.opacity(0.9))
                         .padding(24)
                     VStack(spacing: 0) {
-                        Text((todayMeals.hasEstimates ? "≈" : "") + max(kcalTarget - totals.kcal, 0).whole)
+                        // Ring zeigt, was gegessen ist; was fehlt, steht oben im nächsten Schritt (Urteil Runde 1, Punkt 4).
+                        Text((todayMeals.hasEstimates ? "≈" : "") + totals.kcal.whole)
                             .font(theme.font(.title2, weight: .bold))
                             .monospacedDigit()
                             .contentTransition(.numericText())
-                        Text(T("today.kcalLeft")).font(.caption).foregroundStyle(.secondary)
+                        Text(T("today.kcalOf", kcalTarget.whole)).font(.caption).foregroundStyle(.secondary)
                             .multilineTextAlignment(.center)
                     }
                     .padding(.horizontal, 20)
@@ -311,7 +313,20 @@ struct TodayView: View {
         let frequent = meals.frequent
         if !frequent.isEmpty {
             VStack(alignment: .leading, spacing: 10) {
-                SectionHeader(T("frequent.title"))
+                HStack(spacing: 6) {
+                    SectionHeader(T("frequent.title"))
+                    Button { showFrequentInfo.toggle() } label: {
+                        Image(systemName: "info.circle").font(.subheadline).foregroundStyle(.secondary)
+                            .frame(width: 44, height: 44)
+                    }
+                    .accessibilityLabel(T("frequent.info"))
+                    .popover(isPresented: $showFrequentInfo) {
+                        Text(T("frequent.footer")).font(.footnote).padding()
+                            .frame(idealWidth: 280).fixedSize(horizontal: false, vertical: true)
+                            .presentationCompactAdaptation(.popover)
+                    }
+                    Spacer()
+                }
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 10) {
                         ForEach(frequent) { meal in
@@ -324,7 +339,7 @@ struct TodayView: View {
                                     Text("\(meal.kcalText) · \(meal.protein.whole) g \(T("macro.proteinShort"))")
                                         .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
                                 }
-                                .frame(width: 170, alignment: .topLeading)
+                                .frame(width: 200, alignment: .topLeading)
                                 .padding(12)
                                 .background(theme.accent.opacity(0.08), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                             }
@@ -333,7 +348,6 @@ struct TodayView: View {
                         }
                     }
                 }
-                Text(T("frequent.footer")).font(.caption).foregroundStyle(.secondary)
             }
         }
     }

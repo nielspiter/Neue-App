@@ -417,4 +417,27 @@ final class GainPlanTests: XCTestCase {
         XCTAssertEqual(unclear.kcalSpan.high, wide.high)
         XCTAssertFalse(DayVerdict(meals: [base, unclear], kcalTarget: target).reached)
     }
+
+    func testSwapReplacesOneDishAndKeepsTheRest() {
+        let start = Date(timeIntervalSince1970: 1_796_000_000)
+        let plan = WeekPlan.make(kcalTarget: 3000, appetite: nil, start: start)
+        let lunch = plan.days[2].dishes.first { $0.slot == .lunch }!
+        let next = WeekPlan.alternative(to: lunch.id, slot: .lunch, appetite: nil)!
+        XCTAssertNotEqual(next.id, lunch.id)
+        let swapped = WeekPlan.make(kcalTarget: 3000, appetite: nil, start: start,
+                                    swaps: [WeekPlan.swapKey(day: 2, slot: .lunch): next.id])
+        XCTAssertEqual(swapped.days[2].dishes.first { $0.slot == .lunch }?.id, next.id)
+        XCTAssertEqual(swapped.days[1].dishes.map(\.id), plan.days[1].dishes.map(\.id))
+        // Faktor rechnet mit dem neuen Gericht.
+        let base = swapped.days[2].dishes.reduce(0) { $0 + $1.kcal }
+        XCTAssertEqual(swapped.days[2].factor, WeekPlan.factor(target: 3000, base: base))
+    }
+
+    func testProteinRangeUsesSameWidthAsCalories() {
+        let r = MealEstimate.proteinRange(protein: 40, confidence: .medium, mixedDish: false)
+        XCTAssertEqual(r.low, 30)
+        XCTAssertEqual(r.high, 50)
+        let mixed = MealEstimate.proteinRange(protein: 40, confidence: .medium, mixedDish: true)
+        XCTAssertGreaterThan(mixed.high, r.high)
+    }
 }

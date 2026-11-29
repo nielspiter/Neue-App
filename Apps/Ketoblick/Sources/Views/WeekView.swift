@@ -64,7 +64,8 @@ struct WeekView: View {
                 HStack(alignment: .firstTextBaseline) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(T("week.average")).font(.caption).foregroundStyle(.secondary)
-                        Text(T("unit.net", average.whole)).font(theme.heading(.title))
+                        Text(Array(meals).containsEstimate ? T("unit.net.approx", average.whole) : T("unit.net", average.whole))
+                            .font(theme.heading(.title))
                     }
                     Spacer()
                     lightCounts
@@ -199,6 +200,9 @@ struct WeekView: View {
                     }
                 }
                 Text(T("month.caption")).font(.caption).foregroundStyle(.secondary)
+                if Array(meals).containsEstimate {
+                    Text(T("week.estimateNote")).font(.caption).foregroundStyle(.secondary)
+                }
             }
         }
     }

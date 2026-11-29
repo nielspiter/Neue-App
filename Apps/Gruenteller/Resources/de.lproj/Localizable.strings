@@ -433,3 +433,4 @@
 "quick.when" = "Wann gegessen";
 "journey.share.text" = "Als Text teilen";
 "journey.share.csv" = "Als Tabelle (CSV) exportieren";
+"week.uncertain" = "%d von %d Tellern nur unsicher geschätzt, die Ampel ist entsprechend grob";
