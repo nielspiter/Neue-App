@@ -183,3 +183,20 @@ Neueste Runde oben. Ablauf: `docs/SCHLEIFE.md`.
   Kinderschrift (1 von 4 Rechtschreibfehlern), gehört in die Modellwahl vor dem Einreichen. Runde 4 mit den Lehren aus
   den Astra-Urteilen über Wiederwert läuft; danach Astra-Runde für Rotstift.
 - **GainPlate:** 81,4; feste Portions-Anker (Wiederholung 0,9 %).
+
+## Runde 12 (29.11.2026, 08:35 UTC): erstes Astra-Urteil über Rotstift
+
+- **Stand davor:** Rotstift Runde 4 (sdktc6 ba6b76be, im Sammelzweig 5050e3bc), Prüfer 81,1. Wiederwert: Begrüßung mit
+  echtem Beispiel und Kern-Korrektur der Bezahlseite im Sammelzweig; es fehlen nur noch die zwei Belege (Preise an
+  Verkäufen, Übergabe am iPhone).
+- **Astra, Lauf 11 (0,52 $, `docs/qualitaet/gegenlesen/app-rotstift-1.md`):** Funktionen fast, Bedienung fast,
+  Aussehen fast. Noten: Ergebnis gegenüber KI-Chat 4 (vorläufig), Tempo und Drumherum 2, beste Vorlage 3,
+  Spitzenklasse 3, Aussehen 3, Hauptvorteil führt 2. Schwerster Mangel, unabhängig vom Modell: Eine unklar gelesene
+  Ziffer wird in Kinderansicht und Korrekturbogen schon als falsch gezeigt.
+- **Übernommen (an den Rotstift-Strang, Reihenfolge von Astra):** 1 „Offen“ als eigener Zustand überall, 2 Versand von
+  Kinderarbeiten nachprüfbar (Hinweis vor dem Senden, auch bei „Frag nach“), 3 Ergebnis mit der Stelle im Foto
+  verbinden, 4 Leseprüfung vor die Zusammenfassung, 5 je eine Hauptaktion bei Erststart und Wiederkehr, 6 gezieltes
+  Übungsblatt, 7 Kindererklärung kürzen, 8 ein Lernziel verfolgen, 9 Oberfläche vereinheitlichen, 10 Kaufseite.
+- **Beim Inhaber:** rechtliche Prüfung, ob Arbeiten von Kindern an einen KI-Dienst in den USA gesendet werden dürfen.
+- **Übertrag auf alle Apps:** Ein unsicheres Ergebnis darf in keiner Folgeansicht (Export, PDF, Verlauf, Statistik) als
+  sicher erscheinen; derselbe Zustand muss überall gelesen werden.
