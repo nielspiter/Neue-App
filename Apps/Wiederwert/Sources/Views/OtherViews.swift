@@ -171,7 +171,7 @@ struct EarningsView: View {
                     HStack(spacing: 10) {
                         StatTile(value: "\(summary.soldCount)", label: T("earn.sold"), systemImage: "checkmark.circle.fill")
                         StatTile(value: Money.format(summary.averageSale), label: T("earn.average"), systemImage: "divide.circle.fill")
-                        StatTile(value: Money.format(summary.openValue), label: T("earn.open"), systemImage: "hanger")
+                        StatTile(value: Selling.sumText(items.filter { !$0.stage.isSold }.compactMap { Selling.stackPrice(of: $0) }) ?? Money.format(0), label: T("earn.open"), systemImage: "hanger")
                     }
                     if summary.openCount == 0 {
                         Card {
