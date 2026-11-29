@@ -278,7 +278,7 @@ Stand 28.11.2026. Vorlagen sind die drei besten gleichen Apps aus `docs/branche/
 | Erinnerung vor Schonzeit-Ende | Fangzeit | gebaut | Saison-Plan mit Erinnerungen |
 | Foto, Art und Regel in einem Schritt | FishVerify | gebaut | Ampel am Wasser |
 | Alle 16 Bundesländer | Fangzeit | **fehlt teilweise** | geprüft: BY, BW, HE, NI, NW; die anderen zeigen „nicht geprüft“ |
-| Beispiel-Einträge mit echten Fotos | Wiederwert-Prüfung | **fehlt** | Beispiel-Fänge haben noch kein Foto; eigene oder frei nutzbare Fischfotos mit Lizenz-Nachweis nötig |
+| Beispiel-Einträge mit echten Fotos | Wiederwert-Prüfung | gebaut | Hecht, Barsch, Bachforelle mit gemeinfreien Fotos (`Resources/DemoPhotos/LIZENZEN.md`), nur im Demo-Modus |
 
 ### Bewusst weggelassene Schwächen
 
