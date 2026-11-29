@@ -412,8 +412,8 @@
 "diary.missingSpan" = "Still %1$@ to %2$@ kcal to your goal.";
 "diary.eaten" = "Eaten: about %1$@ to %2$@ kcal (counted %3$@).";
 "week.dayTotal" = "%1$@ kcal · %2$@ g protein";
-"week.factor.smaller" = "Slightly smaller portions so the day fits your goal";
-"week.factor.bigger" = "Slightly bigger portions so the day fits your goal";
+"week.factor.smaller" = "Slightly smaller portions so the day lands close to your %@ kcal goal";
+"week.factor.bigger" = "Slightly bigger portions so the day lands close to your %@ kcal goal";
 "week.dishValues" = "%1$@ kcal · %2$@ g protein";
 "week.ingredients.hint" = "Shows the ingredients with amounts";
 "week.swap" = "Other dish";
