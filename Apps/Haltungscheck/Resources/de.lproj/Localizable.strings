@@ -284,7 +284,7 @@
 "demo.f.hips_sag.drill" = "Unterarmstütz, 3 × 30 Sekunden mit Blick zum Boden.";
 "demo.f.elbows_flare.title" = "Ellbogen zeigen zur Seite";
 "demo.f.elbows_flare.why" = "Mehr Druck auf die Schultern, weniger Kraft aus der Brust.";
-"demo.f.elbows_flare.cue" = "Ellbogen schräg nach hinten, etwa 45° zum Körper.";
+"demo.f.elbows_flare.cue" = "Ellbogen schräg nach hinten, nicht zur Seite.";
 "demo.f.elbows_flare.drill" = "Liegestütz an der Wand oder Bank, 3 × 10 langsam.";
 "demo.f.head_drops.title" = "Kopf sinkt nach unten";
 "demo.f.head_drops.why" = "Der Nacken knickt ab, die Körperlinie bricht.";

@@ -25,7 +25,7 @@ struct PlanRevealView: View {
         }
         .screenBackground()
         .task {
-            ScreenshotSupport.seedIfRequested(context: context, planStore: planStore, badges: badges)
+            ScreenshotSupport.seedIfRequested(context: context, planStore: planStore, badges: badges, freshPlan: true)
             withAnimation(.easeInOut(duration: 1.8)) { buildProgress = 1 }
             try? await Task.sleep(nanoseconds: 2_000_000_000)
             withAnimation(.spring(response: 0.6, dampingFraction: 0.85)) { building = false }

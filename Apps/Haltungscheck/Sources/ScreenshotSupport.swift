@@ -13,13 +13,14 @@ func localized(_ key: String) -> String {
 enum ScreenshotSupport {
     static var startTab: String? { UserDefaults.standard.string(forKey: "startTab") }
 
-    static func seedIfRequested(context: ModelContext, planStore: PlanStore, badges: BadgeStore) {
+    /// `freshPlan`: Plan-Seite direkt nach dem Fragebogen, der Plan beginnt heute (sonst vor knapp zwei Wochen).
+    static func seedIfRequested(context: ModelContext, planStore: PlanStore, badges: BadgeStore, freshPlan: Bool = false) {
         guard UserDefaults.standard.bool(forKey: "seedDemo") else { return }
         let existing = (try? context.fetchCount(FetchDescriptor<TechniqueCheck>())) ?? 0
         guard existing == 0 else { return }
         let calendar = Calendar.current
         // Plan vor knapp zwei Wochen begonnen, läuft also noch gut zwei Wochen; alle Aufnahmen liegen darin.
-        let start = calendar.date(byAdding: .day, value: -13, to: .now) ?? .now
+        let start = freshPlan ? Date.now : (calendar.date(byAdding: .day, value: -13, to: .now) ?? .now)
         let year = calendar.component(.year, from: .now) - 31
         planStore.plan = TechniquePlan.make(
             from: OnboardingAnswers(values: [
