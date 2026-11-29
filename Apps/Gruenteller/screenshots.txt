@@ -8,6 +8,7 @@
 5-einkauf -shotStage 2 -seedDemo YES -startTab shop
 5b-ohne-foto -shotStage 2 -seedDemo YES -shotQuick YES
 6-verlauf -shotStage 2 -seedDemo YES -startTab journey
+6b-verlauf-teller -shotStage 2 -seedDemo YES -startTab journey -scrollTo plates
 7-profil -shotStage 2 -seedDemo YES -startTab profile
 8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 dark
