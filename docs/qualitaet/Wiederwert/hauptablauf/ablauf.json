@@ -1,0 +1,85 @@
+[
+ {
+  "knopf": "Erstes Teil fotografieren",
+  "schritt": 1,
+  "sekunden": 1.8687440156936646,
+  "sichtbar": [
+   "Stapel",
+   "Angebot prüfen",
+   "Erfassen",
+   "Einnahmen",
+   "Profil",
+   "Erstes Teil fotografieren"
+  ],
+  "teil": 1
+ },
+ {
+  "knopf": "Einverstanden, weiter zur Kamera",
+  "schritt": 2,
+  "sekunden": 9.702947974205017,
+  "sichtbar": [
+   "Einverstanden, weiter zur Kamera",
+   "Nicht jetzt",
+   "Schließen",
+   "Mehr dazu",
+   "Datenschutz von Wiederwert",
+   "Datenschutz von OpenAI"
+  ],
+  "teil": 1
+ },
+ {
+  "alle_knoepfe": [
+   "Stapel (verdeckt)",
+   "Angebot prüfen (verdeckt)",
+   "Erfassen (verdeckt)",
+   "Einnahmen (verdeckt)",
+   "Profil (verdeckt)",
+   "Abbrechen",
+   "Erstes Teil fotografieren (verdeckt)"
+  ],
+  "teil": 1,
+  "wartet": true
+ },
+ {
+  "knopf": "An Vinted übergeben",
+  "schritt": 4,
+  "sekunden": 37.910367012023926,
+  "sichtbar": [
+   "Als Karte teilen",
+   "Schließen",
+   "An Vinted übergeben",
+   "Ablegen und nächstes Teil",
+   "Fotostudio",
+   "Marke oder Größe fehlt, Steht auf dem Etikett? Kurz eintippen, dann wird der Preis genauer. Kostet keine Auswertung.",
+   "Schnell, 6 €. Niedriger Preis, meist in wenigen Tagen verkauft.",
+   "Realistisch, 8 €. Der Preis, zu dem solche Artikel üblicherweise weggehen.",
+   "Mit Geduld, 10 €. Höherer Preis, kann einige Wochen dauern."
+  ],
+  "teil": 1
+ },
+ {
+  "ergebnis": "Übergabe erreicht",
+  "sekunden_bis_uebergabe": 41.24872004985809,
+  "teil": 1,
+  "tipper_im_test": 3
+ },
+ {
+  "alle_knoepfe": [
+   "Stapel",
+   "Angebot prüfen",
+   "Erfassen",
+   "Einnahmen",
+   "Profil",
+   "Als Tabelle teilen",
+   "Jeans, Inserat fertig · 9 €"
+  ],
+  "teil": 2,
+  "wartet": true
+ },
+ {
+  "ergebnis": "Übergabe NICHT erreicht",
+  "sekunden_bis_uebergabe": -1,
+  "teil": 2,
+  "tipper_im_test": 0
+ }
+]

@@ -8,73 +8,91 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "Jeans mit Used-Waschung",
+   "title": "Jeans",
    "brand": "",
    "category": "Jeans",
    "size": "",
    "color": "Blau",
-   "material": "Denim",
-   "audience": "unisex"
+   "material": "vermutlich Baumwolle-Denim",
+   "audience": "women"
   },
   "brand_confidence": "low",
+  "item_group": "jeans_trousers",
+  "price_class": "no_name",
+  "brand_clues": [],
+  "material_basis": "visual",
+  "tags_attached": false,
+  "close_up": false,
+  "luxury_suspected": false,
+  "new_price": 0,
+  "notable": "",
+  "asking_price_seen": 0,
+  "price_reason": "No-Name-Jeans in deutlich getragenem Zustand mit sichtbarer Aufhellung und Abrieb erzielen gebraucht nur einen niedrigen Preis.",
+  "evidence": {
+   "kind": "Jeansform und Denim",
+   "brand": "",
+   "size": "",
+   "material": "Optik des Denims"
+  },
   "condition": {
    "grade": "good",
    "flaws": [
-    "starke Waschung/Abnutzung sichtbar",
-    "leichte Ausbleichungen an den Oberschenkeln und Beinen"
+    "deutliche Aufhellungen an den Oberschenkeln und Knien",
+    "sichtbare Tragespuren und Abrieb",
+    "ausgewaschene Farbe an mehreren Stellen"
    ],
-   "summary": "Der Zustand wirkt insgesamt noch gut, aber deutlich getragen mit sichtbarer Used-Optik und Ausbleichungen. Das Etikett ist nicht lesbar, daher sind Marke und Größe unklar."
+   "summary": "Gebraucht mit klar sichtbaren Tragespuren, aber ohne erkennbare Löcher oder starke Schäden."
   },
   "price": {
-   "low": 5,
-   "typical": 10,
-   "high": 18,
+   "low": 6,
+   "typical": 8,
+   "high": 10,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
     "low": 6,
-    "typical": 11,
-    "high": 18,
+    "typical": 8,
+    "high": 10,
     "sell_days": 14,
-    "note": "Passt gut für modische Jeans mit Used-Look und erreicht private Käufer schnell."
+    "note": "Passt gut zu Modekäufern, wenn die Jeans sauber und gut fotografiert ist."
    },
    {
     "marketplace": "kleinanzeigen",
     "low": 5,
-    "typical": 9,
-    "high": 15,
-    "sell_days": 21,
-    "note": "Lokale Abholung funktioniert, aber bei unbekannter Marke meist nur mit Rabatt."
+    "typical": 7,
+    "high": 9,
+    "sell_days": 10,
+    "note": "Lokal oft nur mit Verhandlung interessant, besonders ohne Marke."
    },
    {
     "marketplace": "ebay",
-    "low": 5,
-    "typical": 10,
-    "high": 17,
-    "sell_days": 28,
-    "note": "Weniger ideal ohne erkennbare Marke; eher für Käufer, die gezielt Jeans suchen."
+    "low": 6,
+    "typical": 8,
+    "high": 10,
+    "sell_days": 21,
+    "note": "Für No-Name-Jeans möglich, aber meist langsamer als auf Vinted."
    }
   ],
   "best_market": "vinted",
   "listing": {
-   "title": "Jeans blau Used-Waschung",
-   "description": "Blaue Jeans mit Used-Waschung, Größe unbekannt. Material wirkt wie Denim. Der Zustand ist gebraucht mit sichtbarer Ausbleichung und starker Waschung. Privatverkauf.",
+   "title": "Jeans blau, gebraucht",
+   "description": "Blaue Jeans in getragenem Zustand mit sichtbarer Aufhellung und Abrieb. Keine erkennbaren Löcher oder starken Schäden auf dem Foto. Privatverkauf.",
    "hashtags": [
-    "jeans",
-    "denim",
-    "usedlook",
+    "Jeans",
+    "Denim",
     "blau",
-    "hose"
+    "gebraucht"
    ]
   },
   "tips": [
-   "Das Größenetikett und die Bund-/Längenmaße gut fotografieren.",
-   "Die Jeans gewaschen und glatt gelegt einstellen, damit die Waschung besser wirkt.",
-   "Auf Vinted mit klaren Fotos der Vorder- und Rückseite anbieten."
+   "Vor dem Einstellen waschen und glatt fotografieren.",
+   "Nahaufnahme von Bund, Taschen und Beinabschlüssen ergänzen.",
+   "Mit exakten Maßen und guter Lichtaufnahme lässt sie sich schneller verkaufen."
   ],
-  "search_query": "Jeans Used Waschung",
-  "note": "Marke und Größe sind auf dem Foto nicht lesbar, daher nur eine konservative Schätzung."
+  "search_query": "blaue Jeans gebraucht",
+  "note": "Marke und Größe sind auf dem Foto nicht lesbar.",
+  "price_source": "table"
  }
 }

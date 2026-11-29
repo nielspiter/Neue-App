@@ -7,40 +7,59 @@ import PhotoCore
 @MainActor
 enum ScreenshotSupport {
     static var startTab: String? { UserDefaults.standard.string(forKey: "startTab") }
+    /// `-scrollTo meals`: „Heute“ gleich bei den Mahlzeiten nach Tageszeit.
+    static var scrollTarget: String? { UserDefaults.standard.string(forKey: "scrollTo") }
+    /// `-showWeekPlan YES`: Wochenplan gleich offen.
+    static var showsWeekPlan: Bool { UserDefaults.standard.bool(forKey: "showWeekPlan") }
+    /// `-showQuickAdd YES`: Blatt „Ohne Foto eintragen“ (Text, Extras, eigene Zahlen) gleich offen.
+    static var showsQuickAdd: Bool { UserDefaults.standard.bool(forKey: "showQuickAdd") }
 
     static func seedIfRequested(context: ModelContext, planStore: PlanStore, badges: BadgeStore) {
         guard UserDefaults.standard.bool(forKey: "seedDemo") else { return }
         let existing = (try? context.fetchCount(FetchDescriptor<Meal>())) ?? 0
-        guard existing == 0 else { return }
+        let withED = UserDefaults.standard.bool(forKey: "seedED")
+        guard existing == 0 || withED else { return }
         let year = Calendar.current.component(.year, from: .now) - 27
         let plan = GainPlan.make(
             from: OnboardingAnswers(values: [
                 "goal": "both", "sex": "male", "birthYear": String(year), "height": "182",
-                "weight": "66", "target": "74", "activity": "medium", "trainingDays": "4"
+                "weight": "66", "target": "74", "activity": "medium", "trainingDays": "4",
+                // `-seedED YES`: Antwort „Essstörung in der Vorgeschichte“, damit die Hilfe-Karte auf ein Foto kommt.
+                "edHistory": withED ? "yes" : "no"
             ]),
             now: Calendar.current.date(byAdding: .day, value: -30, to: .now) ?? .now
         )
         planStore.plan = plan
+        // Hilfe-Karte: nur der Plan wird ersetzt, Mahlzeiten aus früheren Bildschirmfotos bleiben.
+        guard existing == 0 else { return }
         let calendar = Calendar.current
-        let samples: [(Int, Int, String, Double, Double)] = [
-            (0, 8, "Haferflocken mit Banane und Erdnussbutter", 640, 22),
-            (0, 13, "Hähnchen mit Reis und Brokkoli", 720, 52),
-            (0, 16, "Skyr mit Beeren", 260, 24)
+        let samples: [(Int, Int, String, Double, Double, String)] = [
+            (0, 8, "Haferflocken mit Banane und Erdnussbutter", 640, 22, "demo-oats"),
+            (0, 13, "Hähnchen mit Reis und Brokkoli", 720, 52, "demo-chicken"),
+            (0, 16, "Skyr mit Beeren", 260, 24, "demo-skyr")
         ]
         for dayOffset in 0..<6 {
             for sample in samples {
                 guard dayOffset > 0 || sample.0 == 0 else { continue }
                 let day = calendar.date(byAdding: .day, value: -dayOffset, to: .now) ?? .now
                 let date = calendar.date(bySettingHour: sample.1, minute: 15, second: 0, of: day) ?? day
-                context.insert(Meal(date: date, name: sample.2, kcal: sample.3, protein: sample.4, carbs: sample.3 * 0.12, fat: sample.3 * 0.03, confidence: "high"))
+                context.insert(Meal(date: date, name: sample.2, kcal: sample.3, protein: sample.4, carbs: sample.3 * 0.12, fat: sample.3 * 0.03, confidence: "high", photo: demoPhoto(sample.5)))
             }
         }
         for week in 0..<5 {
             let date = calendar.date(byAdding: .day, value: -30 + week * 7, to: .now) ?? .now
             context.insert(WeightEntry(date: date, kg: 66 + Double(week) * 0.45))
         }
+        context.insert(BodyMeasure(date: calendar.date(byAdding: .day, value: -28, to: .now) ?? .now, arm: 31.5, chest: 92, waist: 76, thigh: 51))
+        context.insert(BodyMeasure(date: calendar.date(byAdding: .day, value: -1, to: .now) ?? .now, arm: 33, chest: 95, waist: 77, thigh: 53.5))
         try? context.save()
         Achievements.evaluate(context: context, badges: badges, plan: plan)
         badges.justUnlocked = nil
+    }
+
+    /// Echte Beispielfotos (frei nutzbar, Quelle in `Resources/DemoPhotos/LIZENZEN.md`), falls im Paket vorhanden.
+    private static func demoPhoto(_ name: String) -> Data? {
+        guard let url = Bundle.main.url(forResource: name, withExtension: "jpg") else { return nil }
+        return try? Data(contentsOf: url)
     }
 }

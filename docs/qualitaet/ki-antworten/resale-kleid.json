@@ -8,70 +8,87 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "Gelbes ärmelloses Kleid mit Stehkragen",
+   "title": "Gelbes ärmelloses Kleid",
    "brand": "",
    "category": "Kleid",
    "size": "",
-   "color": "Gelb",
-   "material": "",
+   "color": "gelb",
+   "material": "vermutlich Baumwolle oder Viskose",
    "audience": "women"
   },
   "brand_confidence": "low",
+  "item_group": "dress_skirt",
+  "price_class": "no_name",
+  "brand_clues": [],
+  "material_basis": "visual",
+  "tags_attached": false,
+  "close_up": false,
+  "luxury_suspected": false,
+  "new_price": 0,
+  "notable": "",
+  "asking_price_seen": 0,
+  "price_reason": "Ein schlichtes ärmelloses Kleid ohne erkennbare Marke erzielt gebraucht meist nur einen kleinen Betrag; die Farbe und der gute optische Zustand helfen etwas.",
+  "evidence": {
+   "kind": "gesamtes Kleid am Bügel",
+   "brand": "",
+   "size": "",
+   "material": "Optik und Fall des Stoffes"
+  },
   "condition": {
    "grade": "good",
    "flaws": [],
-   "summary": "Der Zustand wirkt insgesamt gut. Kleine Gebrauchsspuren sind auf dem Foto nicht klar erkennbar."
+   "summary": "Insgesamt gepflegter Eindruck, keine klaren Flecken oder Schäden erkennbar."
   },
   "price": {
    "low": 5,
-   "typical": 10,
-   "high": 15,
+   "typical": 7,
+   "high": 9,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 6,
-    "typical": 10,
-    "high": 15,
+    "low": 5,
+    "typical": 7,
+    "high": 9,
     "sell_days": 14,
-    "note": "Passt gut für einfache Damenmode und erreicht dort meist die besten privaten Verkaufspreise."
+    "note": "Passt gut zu Vinted, weil einfache Damenkleidung dort schnell Käufer findet."
    },
    {
     "marketplace": "kleinanzeigen",
     "low": 4,
-    "typical": 8,
-    "high": 12,
+    "typical": 6,
+    "high": 8,
     "sell_days": 21,
-    "note": "Lokal gut verkäuflich, aber oft mit Preisverhandlung und eher niedrigerem Erlös."
+    "note": "Lokal oft nur mit Verhandlung, daher etwas niedriger."
    },
    {
     "marketplace": "ebay",
     "low": 5,
-    "typical": 9,
-    "high": 14,
-    "sell_days": 25,
-    "note": "Geeignet, wenn das Kleid als Vintage oder besonderes Teil gesucht wird."
+    "typical": 7,
+    "high": 9,
+    "sell_days": 30,
+    "note": "Eher langsamer Verkauf, aber bundesweit erreichbar."
    }
   ],
   "best_market": "vinted",
   "listing": {
-   "title": "Gelbes Kleid ärmellos Stehkragen",
-   "description": "Gelbes ärmelloses Kleid mit Stehkragen. Größe ist auf dem Foto nicht erkennbar. Material ist ebenfalls nicht ablesbar. Zustand gut, keine sichtbaren Mängel auf dem Foto. Privater Verkauf.",
+   "title": "Gelbes ärmelloses Kleid Gr. ",
+   "description": "Schlichtes ärmelloses Kleid in gelb mit lockerem Schnitt. Der Zustand wirkt gepflegt, ohne erkennbare Flecken oder Löcher. Privatverkauf.",
    "hashtags": [
     "Kleid",
-    "gelb",
     "ärmellos",
-    "Stehkragen",
-    "Damenmode"
+    "gelb",
+    "Sommerkleid"
    ]
   },
   "tips": [
-   "Etikett mit Größe und Material fotografieren.",
-   "Das Kleid glatt aufhängen und bei Tageslicht neu fotografieren.",
-   "Als sommerliches Kleid eher in der warmen Saison einstellen."
+   "Vor dem Einstellen kurz waschen und glatt bügeln.",
+   "Ein Foto bei Tageslicht zeigt die Farbe besser.",
+   "Größe und Material im Etikett nachreichen, das erhöht die Nachfrage."
   ],
-  "search_query": "gelbes Kleid Stehkragen",
-  "note": "Größe, Marke und Material sind auf dem Foto nicht erkennbar."
+  "search_query": "gelbes ärmelloses Kleid",
+  "note": "Marke und Größe sind auf dem Foto nicht erkennbar.",
+  "price_source": "table"
  }
 }

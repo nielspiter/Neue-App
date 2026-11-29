@@ -13,94 +13,110 @@
     "amount": "4 Stück",
     "category": "produce",
     "use_within_days": 5,
-    "est_value": 3.2
+    "est_value": 3.2,
+    "confidence": "high"
    },
    {
-    "name": "Avocado",
+    "name": "Avocados",
     "amount": "2 Stück",
     "category": "produce",
     "use_within_days": 3,
-    "est_value": 3
+    "est_value": 3,
+    "confidence": "high"
    },
    {
     "name": "Nektarinen",
     "amount": "3 Stück",
     "category": "produce",
     "use_within_days": 3,
-    "est_value": 2.4
+    "est_value": 2.4,
+    "confidence": "high"
    },
    {
     "name": "Zitrone",
     "amount": "1 Stück",
     "category": "produce",
     "use_within_days": 7,
-    "est_value": 0.8
+    "est_value": 0.8,
+    "confidence": "high"
    }
   ],
   "recipes": [
    {
-    "title": "Fruchtiger Apfel-Nektarinen-Salat mit Zitronensaft",
+    "title": "Apfel-Avocado-Salat mit Zitronendressing",
     "minutes": 10,
     "difficulty": "easy",
     "servings": 2,
     "uses": [
      "Äpfel",
-     "Nektarinen",
+     "Avocado",
      "Zitrone"
     ],
-    "missing": [],
+    "missing": [
+     "Joghurt"
+    ],
     "steps": [
-     "Äpfel und Nektarinen waschen, entkernen und in mundgerechte Stücke schneiden.",
-     "Die Zitrone auspressen.",
-     "Obst in eine Schüssel geben und mit etwas Zitronensaft mischen.",
+     "Äpfel waschen, entkernen und in dünne Spalten schneiden.",
+     "Avocado halbieren, entkernen und in Würfel schneiden.",
+     "Zitrone auspressen und den Saft mit Joghurt verrühren.",
+     "Alles in einer Schüssel mischen und das Dressing darübergeben.",
      "Kurz ziehen lassen und frisch servieren."
     ],
-    "kcal_per_serving": 120
+    "kcal_per_serving": 220,
+    "animal_products": [
+     "Joghurt"
+    ]
    },
    {
-    "title": "Avocado-Obst-Toast mit Apfel und Zitrone",
-    "minutes": 15,
+    "title": "Ofengeröstete Nektarinen mit warmen Apfelscheiben",
+    "minutes": 20,
     "difficulty": "easy",
     "servings": 2,
     "uses": [
-     "Avocado",
+     "Nektarinen",
      "Äpfel",
      "Zitrone"
     ],
     "missing": [
-     "Brot"
+     "Zucker"
     ],
     "steps": [
-     "Avocado halbieren, entkernen und das Fruchtfleisch zerdrücken.",
-     "Apfel fein würfeln oder in dünne Scheiben schneiden.",
-     "Brot toasten und die Avocado darauf verteilen.",
-     "Apfel darauflegen und mit etwas Zitronensaft beträufeln."
+     "Backofen auf 200 °C vorheizen.",
+     "Nektarinen halbieren und entsteinen, Äpfel in Spalten schneiden.",
+     "Alles in eine kleine Form geben und mit etwas Zitronensaft beträufeln.",
+     "Mit etwas Zucker bestreuen und 12–15 Minuten rösten.",
+     "Warm als Dessert oder Frühstück servieren."
     ],
-    "kcal_per_serving": 260
+    "kcal_per_serving": 160,
+    "animal_products": []
    },
    {
-    "title": "Schneller Obst-Avocado-Smoothie",
+    "title": "Frischer Obstsalat mit Apfel, Nektarine und Avocado",
     "minutes": 10,
     "difficulty": "easy",
     "servings": 2,
     "uses": [
-     "Avocado",
      "Äpfel",
      "Nektarinen",
+     "Avocado",
      "Zitrone"
     ],
     "missing": [
-     "Joghurt oder Milch"
+     "Honig"
     ],
     "steps": [
-     "Äpfel und Nektarinen entkernen und grob schneiden.",
-     "Avocado auslösen und mit dem Obst in den Mixer geben.",
-     "Etwas Zitronensaft und Joghurt oder Milch hinzufügen.",
-     "Alles cremig mixen und sofort kalt servieren."
+     "Äpfel und Nektarinen waschen und klein schneiden.",
+     "Avocado würfeln und vorsichtig unter das Obst heben.",
+     "Zitronensaft darübergeben, damit die Avocado schön frisch bleibt.",
+     "Nach Wunsch mit Honig süßen und gut mischen.",
+     "Kühl servieren."
     ],
-    "kcal_per_serving": 180
+    "kcal_per_serving": 180,
+    "animal_products": [
+     "Honig"
+    ]
    }
   ],
-  "tip": "Die Avocados am besten sofort verwenden und die übrigen Früchte kühl lagern."
+  "tip": "Avocados am besten bald verbrauchen und angeschnitten mit Zitronensaft im Kühlschrank aufbewahren."
  }
 }

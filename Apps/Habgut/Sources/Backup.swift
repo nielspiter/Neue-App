@@ -44,6 +44,8 @@ struct BackupFile: Codable, Equatable {
         var warrantyUntil: Date?
         var note: String
         var photo: Data?
+        /// Weitere Fotos; ältere Sicherungen haben das Feld nicht.
+        var morePhotos: [Data]?
         var receipt: Data?
         var createdAt: Date
     }
@@ -56,16 +58,7 @@ struct BackupFile: Codable, Equatable {
             rooms: rooms.map { room in
                 RoomRecord(
                     id: room.id, kind: room.kindRaw, name: room.name, createdAt: room.createdAt, lastScanAt: room.lastScanAt,
-                    items: room.items.map { item in
-                        ItemRecord(
-                            id: item.id, name: item.name, category: item.categoryRaw, brandModel: item.brandModel,
-                            serial: item.serial, serialHint: item.serialHint, quantity: item.quantity,
-                            condition: item.conditionRaw, aiLow: item.aiLow, aiHigh: item.aiHigh,
-                            aiConfidence: item.aiConfidence, aiReason: item.aiReason, aiValuable: item.aiValuable,
-                            ownNewValue: item.ownNewValue, purchasePrice: item.purchasePrice, purchaseDate: item.purchaseDate,
-                            warrantyUntil: item.warrantyUntil, note: item.note, photo: item.photo, receipt: item.receipt, createdAt: item.createdAt
-                        )
-                    }
+                    items: room.items.sorted { ($0.createdAt, $0.id.uuidString) < ($1.createdAt, $1.id.uuidString) }.map { ItemRecord($0) }
                 )
             }
         )
@@ -101,53 +94,111 @@ struct BackupFile: Codable, Equatable {
     static let lastBackupKey = "habgut.lastBackup"
     static var lastBackup: Date? { UserDefaults.standard.object(forKey: lastBackupKey) as? Date }
 
-    /// Liest eine Sicherung ein. Einträge, die es schon gibt (gleiche Kennung), werden nicht doppelt angelegt.
-    /// - Returns: Zahl der neu angelegten Einträge.
+    /// Liest eine Sicherung ein, z. B. auf einem zweiten iPhone. Neue Einträge werden angelegt; Einträge mit gleicher
+    /// Kennung bekommen den Stand der Sicherung (so kommen Berichtigungen an), ohne doppelt zu entstehen.
     @discardableResult
-    func restore(into context: ModelContext, existing: [Room]) -> Int {
+    func restore(into context: ModelContext, existing: [Room]) -> (added: Int, updated: Int) {
         var added = 0
-        let knownRooms = Dictionary(existing.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        let knownItems = Set(existing.flatMap(\.items).map(\.id))
+        var updated = 0
+        var knownRooms = Dictionary(existing.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let knownItems = Dictionary(existing.flatMap(\.items).map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         for record in rooms {
             let room: Room
             if let found = knownRooms[record.id] {
                 room = found
+                room.name = record.name
+                room.kindRaw = record.kind
+                room.lastScanAt = record.lastScanAt
             } else {
                 room = Room(kind: RoomKind(rawValue: record.kind) ?? .other, name: record.name)
                 room.id = record.id
+                room.kindRaw = record.kind
                 room.createdAt = record.createdAt
                 room.lastScanAt = record.lastScanAt
                 context.insert(room)
+                knownRooms[record.id] = room
             }
-            for entry in record.items where !knownItems.contains(entry.id) {
-                let item = Item(name: entry.name, category: ItemCategory(rawValue: entry.category) ?? .other)
-                item.id = entry.id
-                item.brandModel = entry.brandModel
-                item.serial = entry.serial
-                item.serialHint = entry.serialHint
-                item.quantity = max(entry.quantity, 1)
-                item.conditionRaw = entry.condition
-                item.aiLow = entry.aiLow
-                item.aiHigh = entry.aiHigh
-                item.aiConfidence = entry.aiConfidence
-                item.aiReason = entry.aiReason
-                item.aiValuable = entry.aiValuable
-                item.ownNewValue = entry.ownNewValue
-                item.purchasePrice = entry.purchasePrice
-                item.purchaseDate = entry.purchaseDate
-                item.warrantyUntil = entry.warrantyUntil
-                item.note = entry.note
-                item.photo = entry.photo
-                item.receipt = entry.receipt
-                item.createdAt = entry.createdAt
-                context.insert(item)
+            for entry in record.items {
+                let item: Item
+                if let found = knownItems[entry.id] {
+                    item = found
+                    if !entry.matches(found) { updated += 1 }
+                } else {
+                    item = Item(name: entry.name, category: .other)
+                    item.id = entry.id
+                    context.insert(item)
+                    added += 1
+                }
+                entry.apply(to: item)
                 item.room = room
-                added += 1
             }
         }
         if Household.area <= 0, livingArea > 0 { Household.area = livingArea }
         if Household.insured <= 0, insuredSum > 0 { Household.insured = insuredSum }
         try? context.save()
-        return added
+        return (added, updated)
+    }
+}
+
+extension BackupFile.ItemRecord {
+    init(_ item: Item) {
+        self.init(
+            id: item.id, name: item.name, category: item.categoryRaw, brandModel: item.brandModel,
+            serial: item.serial, serialHint: item.serialHint, quantity: item.quantity,
+            condition: item.conditionRaw, aiLow: item.aiLow, aiHigh: item.aiHigh,
+            aiConfidence: item.aiConfidence, aiReason: item.aiReason, aiValuable: item.aiValuable,
+            ownNewValue: item.ownNewValue, purchasePrice: item.purchasePrice, purchaseDate: item.purchaseDate,
+            warrantyUntil: item.warrantyUntil, note: item.note, photo: item.photo,
+            morePhotos: item.morePhotos.isEmpty ? nil : item.morePhotos, receipt: item.receipt, createdAt: item.createdAt
+        )
+    }
+
+    /// Alle Felder übernehmen (Kennung bleibt).
+    func apply(to item: Item) {
+        item.name = name
+        item.categoryRaw = category
+        item.brandModel = brandModel
+        item.serial = serial
+        item.serialHint = serialHint
+        item.quantity = max(quantity, 1)
+        item.conditionRaw = condition
+        item.aiLow = aiLow
+        item.aiHigh = aiHigh
+        item.aiConfidence = aiConfidence
+        item.aiReason = aiReason
+        item.aiValuable = aiValuable
+        item.ownNewValue = ownNewValue
+        item.purchasePrice = purchasePrice
+        item.purchaseDate = purchaseDate
+        item.warrantyUntil = warrantyUntil
+        item.note = note
+        item.photo = photo
+        item.receipt = receipt
+        item.createdAt = createdAt
+        let wanted = morePhotos ?? []
+        if item.morePhotos != wanted {
+            for old in item.extraPhotos { item.modelContext?.delete(old) }
+            item.extraPhotos = []
+            for (index, data) in wanted.enumerated() {
+                let extra = ItemPhoto(data: data)
+                // Reihenfolge bleibt erhalten.
+                extra.createdAt = createdAt.addingTimeInterval(Double(index + 1))
+                item.modelContext?.insert(extra)
+                extra.item = item
+            }
+        }
+    }
+
+    /// Gleicher Stand wie der Eintrag auf dem Gerät?
+    /// Die Datei speichert Zeiten auf die Sekunde genau, deshalb wird auf ganze Sekunden verglichen.
+    func matches(_ item: Item) -> Bool { BackupFile.ItemRecord(item).toSeconds == toSeconds }
+
+    var toSeconds: Self {
+        func cut(_ date: Date?) -> Date? { date.map { Date(timeIntervalSince1970: $0.timeIntervalSince1970.rounded(.down)) } }
+        var copy = self
+        copy.purchaseDate = cut(purchaseDate)
+        copy.warrantyUntil = cut(warrantyUntil)
+        copy.createdAt = cut(createdAt) ?? createdAt
+        return copy
     }
 }

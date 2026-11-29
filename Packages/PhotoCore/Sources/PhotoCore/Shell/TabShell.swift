@@ -21,10 +21,18 @@ public struct TabShell: View {
     let tabs: [ShellTab]
     let scanLabel: String
     let onScan: () -> Void
+    let hidesScanButtonOn: Set<String>
+    let scanTitle: String?
     @Binding var selection: String
 
     /// `tabs`: zwei bis vier Einträge. Bei der Leiste mit Mittelknopf am besten vier (zwei links, zwei rechts).
-    public init(tabs: [ShellTab], selection: Binding<String>, scanLabel: String, onScan: @escaping () -> Void) {
+    /// `hidesScanButtonOn`: Kennungen der Bereiche, in denen der schwebende Kamera-Knopf fehlt, weil der Bereich
+    /// selbst schon groß zur Kamera führt (sonst doppelte Knöpfe). Wirkt bei der schwebenden und der klassischen
+    /// Leiste; der Mittelknopf der Leiste `.dock` gehört zur Leiste und bleibt.
+    /// `scanTitle`: kurzes Wort unter dem Mittelknopf der Leiste `.dock` (z. B. „Erfassen"). `nil` = nur das Symbol.
+    public init(tabs: [ShellTab], selection: Binding<String>, scanLabel: String, scanTitle: String? = nil, hidesScanButtonOn: Set<String> = [], onScan: @escaping () -> Void) {
+        self.scanTitle = scanTitle
+        self.hidesScanButtonOn = hidesScanButtonOn
         self.tabs = tabs
         self._selection = selection
         self.scanLabel = scanLabel
@@ -32,6 +40,7 @@ public struct TabShell: View {
     }
 
     @State private var barHeight: CGFloat = 72
+    @State private var pageState = ShellPageState()
 
     public var body: some View {
         ZStack(alignment: .bottom) {
@@ -59,6 +68,8 @@ public struct TabShell: View {
                 }
             }
         }
+        .environment(pageState)
+        .animation(.spring(response: 0.3), value: pageState.hiders)
         .onPreferenceChange(BarHeightKey.self) { barHeight = $0 }
         .ignoresSafeArea(.keyboard, edges: .bottom)
     }
@@ -67,6 +78,8 @@ public struct TabShell: View {
         if selection != tab.id { Haptics.tick() }
         selection = tab.id
     }
+
+    private var showsScanButton: Bool { !hidesScanButtonOn.contains(selection) && pageState.hiders == 0 }
 
     private func scan() {
         Haptics.tap()
@@ -80,6 +93,23 @@ public struct TabShell: View {
         return HStack(alignment: .center, spacing: 0) {
             ForEach(tabs.prefix(half)) { stackedTab($0) }
             Button(action: scan) {
+                if let scanTitle {
+                    // Mit Wort: etwas kleinerer Knopf, das Wort steht auf der Höhe der anderen Beschriftungen.
+                    VStack(spacing: 3) {
+                        Image(systemName: theme.scanSymbol)
+                            .font(.system(size: 21, weight: .bold))
+                            .foregroundStyle(theme.onAccent)
+                            .frame(width: 54, height: 54)
+                            .background(theme.actionFill, in: Circle())
+                            .shadow(color: theme.accent.opacity(0.35), radius: 10, y: 4)
+                        Text(scanTitle)
+                            .font(.system(size: 10.5, weight: .semibold, design: theme.fontDesign))
+                            .foregroundStyle(theme.accent)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                    }
+                    .offset(y: -12)
+                } else {
                 Image(systemName: theme.scanSymbol)
                     .font(.system(size: 24, weight: .bold))
                     .foregroundStyle(theme.onAccent)
@@ -87,6 +117,7 @@ public struct TabShell: View {
                     .background(theme.actionFill, in: Circle())
                     .shadow(color: theme.accent.opacity(0.4), radius: 12, y: 5)
                     .offset(y: -14)
+                }
             }
             .buttonStyle(ScaleButtonStyle())
             .frame(maxWidth: .infinity)
@@ -164,6 +195,7 @@ public struct TabShell: View {
             .overlay { Capsule().strokeBorder(Color.secondary.opacity(0.15), lineWidth: 1) }
             .shadow(color: .black.opacity(0.12), radius: 14, y: 6)
 
+            if showsScanButton {
             Button(action: scan) {
                 Image(systemName: theme.scanSymbol)
                     .font(.system(size: 21, weight: .bold))
@@ -174,16 +206,23 @@ public struct TabShell: View {
             }
             .buttonStyle(ScaleButtonStyle())
             .accessibilityLabel(scanLabel)
+            .transition(.scale.combined(with: .opacity))
+            }
         }
         .padding(.horizontal, 16)
         .padding(.top, 14)
         .padding(.bottom, 6)
-        // Weicher Übergang hinter der Pille, damit durchscheinender Inhalt nicht mit ihr verschwimmt.
+        // Unter der Leiste liegt eine ruhige Fläche: Inhalt läuft nicht halb verdeckt hinter Knopf oder Pille weiter,
+        // sondern endet sauber darüber (oben ein kurzer weicher Übergang).
         .background {
-            LinearGradient(
-                colors: [Color.screenBackground.opacity(0), Color.screenBackground.opacity(0.92)],
-                startPoint: .top, endPoint: .center
-            )
+            VStack(spacing: 0) {
+                LinearGradient(
+                    colors: [Color.screenBackground.opacity(0), Color.screenBackground],
+                    startPoint: .top, endPoint: .bottom
+                )
+                .frame(height: 18)
+                Color.screenBackground
+            }
             .ignoresSafeArea(edges: .bottom)
             .allowsHitTesting(false)
         }
@@ -192,7 +231,8 @@ public struct TabShell: View {
     // MARK: Klassische Leiste, Kamera-Knopf mit Beschriftung darüber
 
     private var classicBar: some View {
-        VStack(alignment: .trailing, spacing: 10) {
+        VStack(alignment: .trailing, spacing: 0) {
+            if showsScanButton {
             Button(action: scan) {
                 HStack(spacing: 8) {
                     Image(systemName: theme.scanSymbol).font(.system(size: 17, weight: .bold))
@@ -210,14 +250,20 @@ public struct TabShell: View {
             .padding(.trailing, 16)
             .padding(.top, 10)
             .frame(maxWidth: .infinity, alignment: .trailing)
-            // Weicher Übergang hinter dem Kamera-Knopf, damit er keinen Inhalt hart überdeckt.
+            .padding(.bottom, 10)
+            // Unter der Leiste liegt eine ruhige Fläche: Inhalt läuft nicht halb verdeckt hinter Knopf oder Pille weiter,
+            // sondern endet sauber darüber (oben ein kurzer weicher Übergang).
             .background {
-                LinearGradient(
-                    colors: [Color.screenBackground.opacity(0), Color.screenBackground.opacity(0.92)],
-                    startPoint: .top, endPoint: .bottom
-                )
-                .padding(.bottom, -10)
-                .allowsHitTesting(false)
+                VStack(spacing: 0) {
+                        LinearGradient(
+                            colors: [Color.screenBackground.opacity(0), Color.screenBackground],
+                            startPoint: .top, endPoint: .bottom
+                        )
+                        .frame(height: 18)
+                        Color.screenBackground
+                }
+                                .allowsHitTesting(false)
+            }
             }
 
             HStack(spacing: 0) {
@@ -267,4 +313,37 @@ struct ScaleButtonStyle: ButtonStyle {
 private struct BarHeightKey: PreferenceKey {
     static var defaultValue: CGFloat = 72
     static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
+}
+
+/// Merkt sich, wie viele sichtbare Seiten gerade den schwebenden Kamera-Knopf ausblenden wollen.
+@Observable
+final class ShellPageState {
+    var hiders = 0
+}
+
+private struct HidesShellScanButton: ViewModifier {
+    @Environment(ShellPageState.self) private var state: ShellPageState?
+    let hidden: Bool
+    @State private var counted = false
+
+    func body(content: Content) -> some View {
+        content
+            .onAppear { update(hidden) }
+            .onDisappear { update(false) }
+            .onChange(of: hidden) { _, value in update(value) }
+    }
+
+    private func update(_ wanted: Bool) {
+        guard let state, wanted != counted else { return }
+        counted = wanted
+        state.hiders = max(0, state.hiders + (wanted ? 1 : -1))
+    }
+}
+
+public extension View {
+    /// Blendet auf dieser Seite den schwebenden Kamera-Knopf der Menüleiste aus, solange die Seite sichtbar ist
+    /// (z. B. Unterseite mit eigenem Foto-Knopf). Wirkt bei `.floating` und `.classic`; ohne `TabShell` passiert nichts.
+    func hidesShellScanButton(_ hidden: Bool = true) -> some View {
+        modifier(HidesShellScanButton(hidden: hidden))
+    }
 }

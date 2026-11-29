@@ -71,12 +71,12 @@ struct CorrectionRow: View {
     var showLearner = false
 
     var body: some View {
-        let grade = GradingScale.current.grade(percent: correction.percent, passMark: GradingScale.currentPassMark)
         HStack(spacing: 12) {
             SheetThumb(data: correction.photo, subject: correction.subject, width: 38)
             VStack(alignment: .leading, spacing: 3) {
                 Text(correction.topic.isEmpty ? correction.subject.title : correction.topic)
-                    .font(theme.font(.headline, weight: .semibold)).lineLimit(1)
+                    .font(theme.font(.headline, weight: .semibold)).lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 6) {
                     if showLearner {
                         Image(systemName: correction.learner.symbol).foregroundStyle(theme.accentSecondary)
@@ -93,7 +93,12 @@ struct CorrectionRow: View {
                 .foregroundStyle(.secondary)
             }
             Spacer(minLength: 4)
-            GradeBadge(grade: grade)
+            if let grade = correction.grade {
+                GradeBadge(grade: grade)
+            } else {
+                Text(T("task.points", correction.pointsAwarded.points, correction.pointsMax.points))
+                    .font(theme.font(.caption, weight: .semibold)).monospacedDigit().foregroundStyle(.secondary)
+            }
         }
         .accessibilityElement(children: .combine)
     }
@@ -125,6 +130,7 @@ struct ProgressScreen: View {
     @AppStorage(Learner.countKey) private var learnerCount = 1
     @Query(sort: \Correction.createdAt) private var corrections: [Correction]
     @State private var learnerFilter: Learner?
+    @State private var showCollection = ["collection", "sheet"].contains(ScreenshotSupport.open ?? "")
     let onScan: () -> Void
 
     private var shown: [Correction] {
@@ -149,7 +155,23 @@ struct ProgressScreen: View {
                         chart
                     }
                     if !shown.isEmpty {
+                        Button { showCollection = true } label: {
+                            Card {
+                                HStack(spacing: 12) {
+                                    Image(systemName: "tray.full.fill").font(.title2).foregroundStyle(theme.accent)
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(T("collection.title")).font(theme.font(.headline, weight: .semibold))
+                                        Text(T("collection.teaser")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                                            .fixedSize(horizontal: false, vertical: true)
+                                    }
+                                    Spacer()
+                                    Image(systemName: "chevron.right").foregroundStyle(.tertiary)
+                                }
+                            }
+                        }
+                        .buttonStyle(.plain)
                         subjects
+                        recurringCard
                         errors
                     }
                     SectionHeader(T("progress.badges"), trailing: "\(badges.unlocked.count)/\(badges.all.count)")
@@ -160,6 +182,7 @@ struct ProgressScreen: View {
             }
             .screenBackground()
             .navigationTitle(T("tab.progress"))
+            .navigationDestination(isPresented: $showCollection) { MistakeCollectionView(corrections: shown) }
             .toolbar {
                 if learnerCount > 1 {
                     ToolbarItem(placement: .topBarTrailing) { LearnerFilterMenu(selection: $learnerFilter) }
@@ -233,6 +256,31 @@ struct ProgressScreen: View {
                     }
                 }
                 .accessibilityElement(children: .combine)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var recurringCard: some View {
+        let items = Insights.recurring(shown)
+        if !items.isEmpty {
+            VStack(alignment: .leading, spacing: 10) {
+                SectionHeader(T("progress.recurring"))
+                Card {
+                    VStack(alignment: .leading, spacing: 10) {
+                        ForEach(Array(items.prefix(5).enumerated()), id: \.offset) { _, item in
+                            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                                Image(systemName: "arrow.triangle.2.circlepath").foregroundStyle(theme.accentSecondary)
+                                Text(item.text).font(theme.font(.subheadline)).fixedSize(horizontal: false, vertical: true)
+                                Spacer(minLength: 8)
+                                Text(T("progress.recurring.works", item.works)).font(theme.font(.caption, weight: .semibold))
+                                    .foregroundStyle(.secondary).monospacedDigit()
+                            }
+                        }
+                        Text(T("progress.recurring.tip")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
             }
         }
     }
@@ -328,6 +376,7 @@ struct ProfileScreen: View {
         badges.reset()
         scaleRaw = ""
         passMark = 0
+        GradingScale.allCases.forEach { GradingScale.setCustomLimits(nil, for: $0) }
         learnerCount = 1
     }
 }
@@ -337,22 +386,27 @@ struct GradingKeyView: View {
     let scale: GradingScale
     let passMark: Double
 
+    @State private var limits: [Double] = []
+    @State private var custom = false
+
     var body: some View {
-        let limits = scale.thresholds(passMark: passMark)
         List {
             Section {
-                ForEach(0...limits.count, id: \.self) { index in
-                    let lower = index < limits.count ? limits[index] : 0
-                    let grade = scale.grade(percent: index < limits.count ? lower + 0.01 : 0, passMark: passMark)
-                    HStack {
-                        Text("\(grade.value)")
-                            .font(.system(.body, design: .serif).weight(.semibold))
-                            .frame(width: 32, alignment: .leading)
-                        Text(scale == .points ? T("grade.points", grade.value) : grade.word)
-                        Spacer()
-                        Text(index < limits.count ? T("key.from", lower.points) : T("key.below", (limits.last ?? 0).points))
-                            .foregroundStyle(.secondary).monospacedDigit()
+                Toggle(T("key.custom"), isOn: Binding(get: { custom }, set: { on in
+                    custom = on
+                    if !on {
+                        GradingScale.setCustomLimits(nil, for: scale)
+                        limits = scale.defaultThresholds(passMark: passMark)
+                    } else {
+                        GradingScale.setCustomLimits(limits, for: scale)
                     }
+                }))
+            } footer: {
+                Text(T("key.custom.footer"))
+            }
+            Section {
+                ForEach(0...limits.count, id: \.self) { index in
+                    row(index)
                 }
             } footer: {
                 Text(T("key.footer"))
@@ -360,5 +414,34 @@ struct GradingKeyView: View {
         }
         .navigationTitle(scale.title)
         .navigationBarTitleDisplayMode(.inline)
+        .onAppear {
+            custom = GradingScale.customLimits(for: scale) != nil
+            limits = scale.thresholds(passMark: passMark)
+        }
+    }
+
+    @ViewBuilder
+    private func row(_ index: Int) -> some View {
+        let lower = index < limits.count ? limits[index] : 0
+        let grade = scale.grade(percent: index < limits.count ? lower + 0.01 : 0, passMark: passMark)
+        let label = HStack {
+            Text("\(grade.value)")
+                .font(.system(.body, design: .serif).weight(.semibold))
+                .frame(width: 32, alignment: .leading)
+            Text(scale == .points ? T("grade.points", grade.value) : grade.word)
+            Spacer()
+            Text(index < limits.count ? T("key.from", lower.points) : T("key.below", (limits.last ?? 0).points))
+                .foregroundStyle(.secondary).monospacedDigit()
+        }
+        if custom && index < limits.count {
+            let upper = index == 0 ? 100.0 : limits[index - 1] - 1
+            let floor = index == limits.count - 1 ? 1.0 : limits[index + 1] + 1
+            Stepper(value: Binding(get: { limits[index] }, set: { value in
+                limits[index] = value
+                GradingScale.setCustomLimits(limits, for: scale)
+            }), in: floor...max(floor, upper), step: 1) { label }
+        } else {
+            label
+        }
     }
 }

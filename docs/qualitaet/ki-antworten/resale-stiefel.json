@@ -8,70 +8,91 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "Unbekannte Leder-Schnürstiefeletten schwarz",
+   "title": "Stiefeletten",
    "brand": "",
-   "category": "Stiefel",
+   "category": "Stiefeletten",
    "size": "",
-   "color": "schwarz",
-   "material": "Leder",
+   "color": "Schwarz",
+   "material": "vermutlich Leder",
    "audience": "men"
   },
   "brand_confidence": "low",
+  "item_group": "boots",
+  "price_class": "no_name",
+  "brand_clues": [],
+  "material_basis": "visual",
+  "tags_attached": false,
+  "close_up": false,
+  "luxury_suspected": false,
+  "new_price": 0,
+  "notable": "",
+  "asking_price_seen": 0,
+  "price_reason": "Unmarkierte Leder-Stiefeletten in gutem Zustand; der schlichte Stil ist gefragt, aber ohne Marke bleibt der Wiederverkaufswert moderat.",
+  "evidence": {
+   "kind": "kompletter Schuh",
+   "brand": "",
+   "size": "",
+   "material": "Form und Oberfläche"
+  },
   "condition": {
-   "grade": "very_good",
-   "flaws": [],
-   "summary": "Optisch sehr guter Zustand mit leichten Tragespuren am Leder und an der Sohle; keine klaren Schäden erkennbar."
+   "grade": "good",
+   "flaws": [
+    "leichte Tragespuren an der Lederoberfläche",
+    "Knitterfalten im Vorderfußbereich"
+   ],
+   "summary": "Insgesamt gut erhalten, mit sichtbaren normalen Tragespuren und Knitterfalten."
   },
   "price": {
-   "low": 25,
-   "typical": 40,
-   "high": 55,
+   "low": 9,
+   "typical": 12,
+   "high": 16,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 25,
-    "typical": 40,
-    "high": 55,
+    "low": 9,
+    "typical": 12,
+    "high": 16,
     "sell_days": 14,
-    "note": "Gut für modische Stiefel, wenn Fotos und Zustand ansprechend sind."
+    "note": "Gut für Modeartikel ohne Marke, wenn die Fotos sauber und hell sind."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 20,
-    "typical": 35,
-    "high": 50,
-    "sell_days": 10,
-    "note": "Lokale Abholung funktioniert bei Schuhen oft schnell, aber meist mit etwas Verhandlung."
+    "low": 8,
+    "typical": 10,
+    "high": 13,
+    "sell_days": 21,
+    "note": "Lokale Abholung und Verhandlung drücken den Preis oft etwas."
    },
    {
     "marketplace": "ebay",
-    "low": 25,
-    "typical": 40,
-    "high": 60,
-    "sell_days": 21,
-    "note": "Geeignet, wenn die Stiefel sauber präsentiert werden und ein Käufer gezielt nach ähnlichen Modellen sucht."
+    "low": 9,
+    "typical": 11,
+    "high": 15,
+    "sell_days": 28,
+    "note": "Für markenlose Stiefeletten okay, aber meist langsamer als auf Vinted."
    }
   ],
   "best_market": "vinted",
   "listing": {
-   "title": "Schwarze Leder-Schnürstiefeletten Gr. ?",
-   "description": "Schwarze Schnürstiefeletten aus Leder. Größe ist nicht erkennbar, bitte den Fotos entnehmen oder nachfragen. Zustand sehr gut mit leichten Tragespuren am Leder und an der Sohle. Privatverkauf.",
+   "title": "Stiefeletten Schwarz Gr. ",
+   "description": "Schwarze Stiefeletten in gutem gebrauchten Zustand. Die Schuhe zeigen normale Tragespuren und Knitterfalten im Vorderfußbereich. Privatverkauf.",
    "hashtags": [
-    "lederstiefel",
-    "schnuerstiefeletten",
+    "Stiefeletten",
+    "Schuhe",
+    "Lederoptik",
     "schwarz",
-    "boots",
-    "heren"
+    "gebraucht"
    ]
   },
   "tips": [
-   "Sohle und Innenraum extra fotografieren, das schafft Vertrauen.",
-   "Leder vor dem Einstellen reinigen und leicht pflegen/aufpolieren.",
-   "Größe und Label fotografieren, das erhöht die Chance auf einen schnellen Verkauf."
+   "Sohlen und Innenraum mitfotografieren, das schafft Vertrauen.",
+   "Leder vor dem Einstellen reinigen und leicht pflegen.",
+   "Einzeln und paarweise aus mehreren Winkeln fotografieren."
   ],
-  "search_query": "Leder Schnürstiefeletten schwarz",
-  "note": "Ohne erkennbares Branding und ohne sichtbare Größe ist die Preisspanne nur grob schätzbar."
+  "search_query": "Stiefeletten schwarz",
+  "note": "Marke und Größe sind auf dem Foto nicht erkennbar.",
+  "price_source": "table"
  }
 }

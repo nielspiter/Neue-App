@@ -42,19 +42,22 @@ struct RootView: View {
             }
         }
         .fullScreenCover(isPresented: $showScan, onDismiss: { scanTarget = nil }) {
-            ScanFlowView<MoldAnalysis, FindingResultView>(
+            ScanFlowView<MoldAnalysis, AnyView>(
                 config: AppRecipe.scanConfig(spot: scanTarget),
+                // Nachkontrollen sind über `isFreeOfCharge` in der ScanFlowConfig frei (siehe Recipe.scanConfig).
                 countsAsScan: { $0.isUsable },
                 onClose: { showScan = false }
             ) { scan in
-                FindingResultView(
+                AnyView(FindingResultView(
                     images: scan.images, analysis: scan.output, isDemo: scan.isDemo, target: scanTarget,
                     onRetake: scan.retake,
+                    question: scan.question, asksLeft: scan.reanalysesLeft, onAsk: scan.ask,
                     onDone: { spot in
                         scan.close()
                         if let spot { open(spot) }
                     }
                 )
+                .id(scan.question ?? ""))
             }
         }
         .reviewPrompt(core: core, isBusy: showScan)

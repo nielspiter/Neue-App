@@ -16,6 +16,14 @@ struct QuickEntryView: View {
     @State private var picks: [String: Double] = [:]
     @State private var order: [String] = []
     @State private var fromSentence: Set<String> = []
+    @State private var when = Date.now
+    @Query(sort: \Plate.date, order: .reverse) private var history: [Plate]
+
+    /// Zuletzt gegessene Teller, je Name nur einmal: mit einem Tipp noch einmal eintragen.
+    private var recent: [Plate] {
+        var seen = Set<String>()
+        return history.filter { seen.insert($0.name.lowercased()).inserted }.prefix(6).map { $0 }
+    }
 
     /// Nur für Bildschirmfotos: ein Beispielsatz, damit die Liste schon gefüllt ist.
     var prefill: String = ""
@@ -32,6 +40,32 @@ struct QuickEntryView: View {
     var body: some View {
         NavigationStack {
             List {
+                if !recent.isEmpty && order.isEmpty {
+                    Section {
+                        ForEach(recent) { plate in
+                            Button {
+                                again(plate)
+                            } label: {
+                                HStack(spacing: 12) {
+                                    PlateThumb(data: plate.photo, size: 36)
+                                    Text(plate.name)
+                                        .font(theme.font(.subheadline, weight: .semibold))
+                                        .foregroundStyle(.primary)
+                                        .lineLimit(1)
+                                    Spacer()
+                                    Image(systemName: "arrow.counterclockwise.circle.fill").foregroundStyle(theme.accent)
+                                }
+                            }
+                        }
+                    } header: {
+                        Text(T("quick.recent"))
+                    } footer: {
+                        Text(T("quick.recent.footer"))
+                    }
+                }
+                Section {
+                    DatePicker(T("quick.when"), selection: $when, in: ...Date.now)
+                }
                 Section {
                     TextField(T("quick.sentence.ph"), text: $sentence, axis: .vertical)
                         .lineLimit(2...4)
@@ -146,11 +180,22 @@ struct QuickEntryView: View {
         }
     }
 
+    /// Gleichen Teller noch einmal, ohne neue Auswertung (zum gewählten Zeitpunkt).
+    private func again(_ plate: Plate) {
+        context.insert(Plate(date: when, name: plate.name, amounts: plate.amounts, confidence: plate.confidence,
+                             veganStatus: plate.veganStatus, photo: plate.photo, swaps: plate.swaps,
+                             plantNames: plate.plantNames, source: plate.source))
+        try? context.save()
+        Haptics.success()
+        Achievements.evaluate(context: context, badges: badges, targets: targets)
+        dismiss()
+    }
+
     private func save() {
         let trimmed = sentence.trimmingCharacters(in: .whitespacesAndNewlines)
         let name = trimmed.isEmpty ? picked.map { $0.0.title }.formatted(.list(type: .and)) : trimmed
         context.insert(Plate(
-            name: name, amounts: total, confidence: "medium", veganStatus: "vegan",
+            date: when, name: name, amounts: total, confidence: "medium", veganStatus: "vegan",
             plantNames: picked.filter { $0.0.isPlant }.map { $0.0.title }, source: "table"
         ))
         try? context.save()

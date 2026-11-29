@@ -133,3 +133,63 @@ Reihenfolge nach Wirkung:
 3. **Kein Konto, keine Obergrenze, kein Guthaben; Sicherung frei.**
 4. **Lücken statt Kauf-Tipps:** „Dir fehlt eine helle Jacke“ ohne Laden-Link.
 5. **Kauf-Check gegen den eigenen Schrank** (noch zu bauen; hat nur Acloset).
+
+## Vorlagen-Blatt (Stand 2026-11-28)
+
+Für die Methode „beste Vorlage“ (`docs/MESSLATTE.md`, Nr. 34). **Belegt:** Store-Text (S), Store-Fotos (F),
+Versionshinweise (V), Bewertungen (B). **Vermutet:** aus den Fotos geschlossen. Keine App wurde installiert; Tipper
+sind Schätzungen.
+
+### Die drei Vorlagen
+
+| Vorlage | Wofür | Warum gerade diese |
+| --- | --- | --- |
+| **1. Alta Daily** (US 4,9 / 21.346, DE 4,9 / 1.777, geschrieben 4,8) | **Hauptvorlage:** Tages-Outfit, Schrank, Kalender | Beste Noten des ganzen Feldes. Start mit fertigen Outfits für heute nach Wetter, Schrank aus einem Outfit-Foto, Trage-Kalender |
+| **2. Whering** (DE 4,5 / 1.598, geschrieben 4,4; deutsch, kostenlos) | Auswertungen | Maßstab für Zahlen zum Schrank: Kosten je Tragen, Trage-Häufigkeit, Zukäufe |
+| **3. Indyx** (DE 4,7 / 144, geschrieben 4,7) | Schrank füllen | Beste Aufnahme: „unordentliche Fotos reichen“, Hintergrund weg, Merkmale von selbst, Belege und Links |
+
+### Ablauf der Hauptvorlage Alta Daily: „Was ziehe ich heute an?“
+
+| Schritt | Was man sieht | Was man tippt | Beleg |
+| --- | --- | --- | --- |
+| 1. Start | Begrüßung, **Wetter oben rechts**, Wochenleiste mit kleinen Figuren je Tag. Darunter fertige Outfits mit Namen („Chic Brunch“, „Dimes Square Date“): Teile lose nebeneinander oder an der eigenen Figur. Je Outfit vier kleine Zeichen (merken, ändern, ablehnen, teilen) | wischen, merken (1 Tipper) | F |
+| 2. Wunsch | Eingabezeile „Style me for a party this weekend!“; darauf mehrere Vorschläge mit Namen | Satz tippen | F |
+| 3. Anpassen | Dunkle Ansicht: oben das Outfit, darunter Reihen je Art (Outerwear, Tops, Bottoms, Shoes) zum seitlichen Wischen; einzelne Art ausblenden | wischen | F |
+| 4. An der Figur | Outfit an der eigenen Figur, Teile daneben | 1 Tipper | F |
+| 5. Schrank | Raster mit freigestellten Teilen, Marke und Name; Filter oben (Tops, Dresses, Bottoms …), Sortierung „Newest“, Zähler „250 items“ | – | F |
+| 6. Schrank füllen | **Ein Outfit-Foto genügt:** die Teile werden einzeln erkannt und abgelegt. Dazu Kauf-Belege weiterleiten, aus der Datenbank wählen | 2 Tipper | F, S |
+| 7. Kalender | Monats-Raster, an jedem Tag die Figur mit dem getragenen Outfit; Serie oben („312“) | Tag antippen | F |
+
+**Tipper bis zum Outfit:** 0 bis 1 (steht schon auf dem Start). Geschätzt.
+
+### Drumherum der Vorlagen (das ist Pflicht-Umfang)
+
+| Funktion | Bei wem | Tiefe | Beleg |
+| --- | --- | --- | --- |
+| **Trage-Kalender** | Alta, Whering | planen und festhalten; Wochen, Reisen, Anlässe vorausplanen | F, V |
+| **Schrank mit Filtern** | alle drei | nach Art, Sortierung, Suche | F |
+| **Aufnahme-Wege** | alle drei | Foto (Hintergrund weg, Merkmale von selbst), Outfit-Foto, Beleg, Link, Datenbank | S, F |
+| **Auswertungen** | Whering, Alta, Indyx | Kosten je Tragen, meist und selten getragen, Zukäufe neu oder gebraucht | S |
+| **Packliste** | Alta | Reiseziel, Vorhaben, Koffergröße; mehrere Städte; teilen | S |
+| **Lücken im Schrank** | Alta | was fehlt | S |
+| **Wunschliste** | Alta, Whering | merken | S |
+| **Outfit-Tafeln von Hand** | Indyx | ziehen und ablegen | S |
+| **Teilen mit Freunden** | Whering, Indyx | Schrank zeigen, Rat holen | S |
+| **Widget** | Alta | Outfit des Tages | V |
+
+### Nachteile der Vorlagen, die wir weglassen
+
+- Alta: Kauf-Empfehlungen, Figur des Nutzers als erzeugtes Bild, Konto.
+- Whering: Gemeinschaft und fremde Schränke stehen im Vordergrund.
+- Indyx: bezahlte Stil-Beratung, Belege aus dem E-Mail-Postfach lesen (Datenschutz).
+
+### Was das für unser Soll heißt (Übernahme-Liste)
+
+1. **Start = Outfits für heute** nach Wetter, mit Namen, zum Wischen; vier kleine Aktionen je Outfit.
+2. **Wunsch in einem Satz.**
+3. **Anpassen je Art** durch seitliches Wischen.
+4. **Schrank aus Outfit-Fotos**, Hintergrund weg, Merkmale von selbst.
+5. **Trage-Kalender** mit Serie.
+6. **Auswertungen:** meist und nie getragen, Kosten je Tragen.
+7. **Packliste.**
+8. Eigenes obendrauf: wenig Tippen, kein Konto, alles auf dem Gerät, keine Kauf-Empfehlungen.

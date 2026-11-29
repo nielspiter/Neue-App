@@ -6,26 +6,20 @@
   "license": "CC BY-SA 3.0"
  },
  "antwort": {
-  "is_food": true,
-  "meal_name": "Leerer Mehrkammer-Teller mit Essensresten",
-  "items": [
-   {
-    "name": "Soßen- und Speisereste gemischt",
-    "grams": 25,
-    "kcal": 35,
-    "protein_g": 1,
-    "carbs_g": 4,
-    "fat_g": 2
-   }
-  ],
+  "is_food": false,
+  "meal_name": "Leere Mehrfachschale mit Löffeln",
+  "items": [],
   "total": {
-   "kcal": 35,
-   "protein_g": 1,
-   "carbs_g": 4,
-   "fat_g": 2
+   "kcal": 0,
+   "protein_g": 0,
+   "carbs_g": 0,
+   "fat_g": 0
   },
-  "confidence": "medium",
-  "gain_tip": "Dazu ein Joghurt oder ein Käsebrot essen: extra Kalorien und Protein.",
-  "note": "Nur geringe Essensreste sind sichtbar, daher ist die Schätzung grob."
+  "confidence": "low",
+  "confidence_reason": "Die Schale ist fast leer; es sind nur Spuren und kleine Reste sichtbar, keine echte Mahlzeit.",
+  "mixed_dish": false,
+  "hidden_fat": "unlikely",
+  "gain_tip": "",
+  "note": "Nur Essensreste und leere Fächer sichtbar."
  }
 }

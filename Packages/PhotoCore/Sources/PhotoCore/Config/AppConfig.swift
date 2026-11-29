@@ -41,7 +41,8 @@ public struct AppConfig: Sendable {
     ) {
         self.id = id
         self.displayName = displayName
-        self.theme = theme
+        // Sehr dunkle Akzentfarben werden in der dunklen Ansicht aufgehellt, damit Knöpfe und Verweise lesbar bleiben.
+        self.theme = theme.readableInDarkMode()
         // Mindestens eine Gratis-Auswertung: Das erste echte Ergebnis kommt immer vor der Bezahlseite.
         self.freeScans = max(1, freeScans)
         self.subscriptions = subscriptions
@@ -76,22 +77,73 @@ public struct AIService: Sendable, Equatable {
     }
 }
 
+/// Käufe ohne Verlängerung, für Apps mit seltenem Anlass (ein Fund, ein Brief, ein Umbau).
+/// Jede Art ist freiwillig; angeboten wird nur, wofür eine Kennung eingetragen ist.
+public struct OneTimeOffers: Sendable {
+    /// Einmalkauf, schaltet für immer frei (Apple: „Nicht verbrauchbar").
+    public var lifetimeID: String?
+    /// Zugang für `passDays` Tage, endet von selbst (Apple: „Abo ohne automatische Verlängerung").
+    public var passID: String?
+    public var passDays: Int
+    /// Paket mit `packScans` Auswertungen (Apple: „Verbrauchbar"). Gilt auf diesem iPhone.
+    public var packID: String?
+    public var packScans: Int
+    /// Einmal-Käufe stehen auf der Bezahlseite vor den Abos und sind vorausgewählt.
+    public var listedFirst: Bool
+
+    public init(
+        lifetimeID: String? = nil, passID: String? = nil, passDays: Int = 30,
+        packID: String? = nil, packScans: Int = 20, listedFirst: Bool = true
+    ) {
+        self.lifetimeID = lifetimeID
+        self.passID = passID
+        self.passDays = max(1, passDays)
+        self.packID = packID
+        self.packScans = max(1, packScans)
+        self.listedFirst = listedFirst
+    }
+
+    public var allIDs: [String] { [lifetimeID, passID, packID].compactMap { $0 } }
+}
+
 public struct SubscriptionConfig: Sendable {
+    /// Leer lassen, wenn die App kein Jahresabo anbietet (siehe `init(oneTime:)`).
     public var yearlyID: String
     public var monthlyID: String?
     public var weeklyID: String?
     /// Geplante Länge des Gratis-Tests (nur zur Dokumentation). Angezeigt wird immer der echte
     /// Test, der in App Store Connect beim jeweiligen Abo eingestellt ist.
     public var trialDays: Int
+    /// Käufe ohne Verlängerung (Einmalkauf, Zugang auf Zeit, Paket).
+    public var oneTime: OneTimeOffers
+    /// Geplante Preise in Euro, nur für die Beispiel-Bezahlseite in Bildschirmfotos (wenn Apple im Simulator
+    /// keine Abos liefert). Echte Käufer sehen immer den Preis von Apple.
+    public var sampleYearlyPrice: Double
+    public var sampleMonthlyPrice: Double
 
-    public init(yearlyID: String, monthlyID: String? = nil, weeklyID: String? = nil, trialDays: Int = 3) {
+    public init(
+        yearlyID: String, monthlyID: String? = nil, weeklyID: String? = nil, trialDays: Int = 7,
+        oneTime: OneTimeOffers = OneTimeOffers(), sampleYearlyPrice: Double = 29.99, sampleMonthlyPrice: Double = 4.99
+    ) {
+        self.sampleYearlyPrice = sampleYearlyPrice
+        self.sampleMonthlyPrice = sampleMonthlyPrice
+        self.oneTime = oneTime
         self.yearlyID = yearlyID
         self.monthlyID = monthlyID
         self.weeklyID = weeklyID
         self.trialDays = trialDays
     }
 
-    public var allIDs: [String] { [yearlyID, monthlyID, weeklyID].compactMap { $0 } }
+    /// App ganz ohne Abo: nur Käufe ohne Verlängerung.
+    public init(oneTime: OneTimeOffers) {
+        self.init(yearlyID: "", oneTime: oneTime)
+    }
+
+    /// Nur die Abos.
+    /// Wochenabos bietet der Kern nicht an (Entscheidung des Inhabers, häufigster Geld-Ärger in der Branche):
+    /// `weeklyID` wird nicht geladen und nie gezeigt, auch wenn eine App sie noch einträgt.
+    public var subscriptionIDs: [String] { [yearlyID, monthlyID].compactMap { $0 }.filter { !$0.isEmpty } }
+    public var allIDs: [String] { subscriptionIDs + oneTime.allIDs }
 }
 
 public struct LegalLinks: Sendable {

@@ -1,0 +1,355 @@
+{
+ "fall": {
+  "recipe": "correction",
+  "id": "en-fehlerreich",
+  "synth": "en-fehlerreich",
+  "context": {
+   "region": "DE",
+   "level": "Klasse 6"
+  },
+  "wahrheit": "6 Fehler: go→went, freinds→friends, We was→We were, eated→ate, The film were→was, to long→too long. Rest richtig."
+ },
+ "foto": "",
+ "varianten": {
+  "A heute #1": {
+   "model": "gpt-5.4-mini",
+   "detail": "auto",
+   "px": [
+    960,
+    1280
+   ],
+   "sekunden": 4.8,
+   "tokens": {
+    "input": 4069,
+    "output": 1195,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0078,
+   "antwort": {
+    "is_schoolwork": true,
+    "subject": "english",
+    "topic": "Past tense / weekend story",
+    "level_guess": "Klasse 6",
+    "tasks": [
+     {
+      "number": "1",
+      "question": "Satz 1",
+      "student_answer": "Yesterday I go to the cinema with my freinds.",
+      "correct_answer": "Yesterday I went to the cinema with my friends.",
+      "verdict": "partly",
+      "points_awarded": 0.5,
+      "points_max": 1,
+      "error_type": "understanding",
+      "explanation_child": "Du hast schon die richtige Idee, aber nach „Yesterday“ brauchst du die Vergangenheitsform: „went“ statt „go“. „friends“ wird auch anders geschrieben.",
+      "note_adult": "Vergangenheit und Rechtschreibung sind noch unsicher; das Verb und ein Wort wurden falsch gebildet.",
+      "certainty": "sure",
+      "reading_note": ""
+     },
+     {
+      "number": "2",
+      "question": "Satz 2",
+      "student_answer": "We was very happy and eated popcorn.",
+      "correct_answer": "We were very happy and ate popcorn.",
+      "verdict": "partly",
+      "points_awarded": 0.5,
+      "points_max": 1,
+      "error_type": "understanding",
+      "explanation_child": "Bei „we“ heißt es in der Vergangenheit „were“. Und „eat“ hat die Vergangenheitsform „ate“, nicht „eated“.",
+      "note_adult": "Unregelmäßige Vergangenheitsformen und die Verbform mit „we“ sind noch nicht sicher.",
+      "certainty": "sure",
+      "reading_note": ""
+     },
+     {
+      "number": "3",
+      "question": "Satz 3",
+      "student_answer": "The film were very good but to long.",
+      "correct_answer": "The film was very good but too long.",
+      "verdict": "partly",
+      "points_awarded": 0.5,
+      "points_max": 1,
+      "error_type": "understanding",
+      "explanation_child": "Bei „the film“ sagt man „was“. Außerdem schreibt man „too long“ mit zwei o.",
+      "note_adult": "Einzahl/Mehrzahl bei „was/were“ und das Wort „too“ sind noch nicht sicher.",
+      "certainty": "sure",
+      "reading_note": ""
+     },
+     {
+      "number": "4",
+      "question": "Satz 4",
+      "student_answer": "After the film we walked home together.",
+      "correct_answer": "After the film we walked home together.",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Sehr gut! Der Satz ist richtig geschrieben und die Vergangenheit passt.",
+      "note_adult": "",
+      "certainty": "sure",
+      "reading_note": ""
+     }
+    ],
+    "points_printed": false,
+    "strengths": [
+     "Du kannst schon ganze Sätze über dein Wochenende schreiben.",
+     "Du benutzt oft die richtige Satzreihenfolge.",
+     "Du hast passende Wörter zum Thema Kino und Freizeit gewählt."
+    ],
+    "practice_focus": [
+     "Vergangenheitsformen bei regelmäßigen und unregelmäßigen Verben",
+     "was/were bei I, we, he, she, it",
+     "Rechtschreibung häufiger Wörter wie friends und too"
+    ],
+    "practice": [
+     {
+      "question": "Schreibe in der Vergangenheit: I go to school.",
+      "hint": "Das Verb „go“ ist unregelmäßig.",
+      "answer": "I went to school."
+     },
+     {
+      "question": "Setze das richtige Verb ein: We ___ happy.",
+      "hint": "Mit „we“ benutzt man in der Vergangenheit „were“.",
+      "answer": "We were happy."
+     },
+     {
+      "question": "Korrigiere den Satz: It was very cold but to windy.",
+      "hint": "„too“ hat zwei o.",
+      "answer": "It was very cold but too windy."
+     }
+    ],
+    "summary_child": "Gut gemacht! Du hast schon einen schönen Text geschrieben. Achte jetzt noch auf die Vergangenheitsformen und ein paar wichtige Schreibweisen.",
+    "summary_adult": "Der Text ist inhaltlich klar und gut verständlich. Die meisten Fehler betreffen unregelmäßige Vergangenheitsformen, die Zuordnung von was/were und einzelne Rechtschreibfehler.",
+    "legibility": "good",
+    "work_type": "open",
+    "text_review": {
+     "present": true,
+     "language": "english",
+     "original_text": "Yesterday I go to the cinema with my freinds.\nWe was very happy and eated popcorn.\nThe film were very good but to long.\nAfter the film we walked home together.",
+     "corrected_text": "Yesterday I went to the cinema with my friends.\nWe were very happy and ate popcorn.\nThe film was very good but too long.\nAfter the film we walked home together.",
+     "improved_text": "Yesterday I went to the cinema with my friends. We were very happy and ate popcorn. The film was very good but too long. After the film we walked home together.",
+     "corrections": [
+      {
+       "original": "go",
+       "corrected": "went",
+       "kind": "tense",
+       "explanation": "Nach „Yesterday“ braucht man die Vergangenheitsform.",
+       "rule": "simple past"
+      },
+      {
+       "original": "freinds",
+       "corrected": "friends",
+       "kind": "spelling",
+       "explanation": "Das Wort ist falsch geschrieben.",
+       "rule": "ie/ei spelling"
+      },
+      {
+       "original": "was",
+       "corrected": "were",
+       "kind": "grammar",
+       "explanation": "Mit „we“ benutzt man in der Vergangenheit „were“.",
+       "rule": "was/were"
+      },
+      {
+       "original": "eated",
+       "corrected": "ate",
+       "kind": "tense",
+       "explanation": "„Eat“ ist unregelmäßig und heißt in der Vergangenheit „ate“.",
+       "rule": "irregular past"
+      },
+      {
+       "original": "were",
+       "corrected": "was",
+       "kind": "grammar",
+       "explanation": "„The film“ ist Einzahl, deshalb heißt es „was“.",
+       "rule": "singular was"
+      },
+      {
+       "original": "to",
+       "corrected": "too",
+       "kind": "spelling",
+       "explanation": "Hier braucht man das Wort „too“ mit zwei o.",
+       "rule": "too = zu"
+      }
+     ],
+     "level_feedback": "Du kannst schon zusammenhängend erzählen und passende Wörter zum Thema benutzen. Übe als Nächstes die unregelmäßigen Vergangenheitsformen und die kleinen Wörter, die oft verwechselt werden."
+    },
+    "note": "",
+    "answer": ""
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "correction@1"
+   }
+  },
+  "A heute #2": {
+   "model": "gpt-5.4-mini",
+   "detail": "auto",
+   "px": [
+    960,
+    1280
+   ],
+   "sekunden": 4.6,
+   "tokens": {
+    "input": 4069,
+    "output": 1116,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0074,
+   "antwort": {
+    "is_schoolwork": true,
+    "subject": "english",
+    "topic": "Past tense / weekend story",
+    "level_guess": "Klasse 6",
+    "tasks": [
+     {
+      "number": "1",
+      "question": "Sentence 1",
+      "student_answer": "Yesterday I go to the cinema with my freinds.",
+      "correct_answer": "Yesterday I went to the cinema with my friends.",
+      "verdict": "partly",
+      "points_awarded": 0.5,
+      "points_max": 1,
+      "error_type": "understanding",
+      "explanation_child": "Du hast die richtige Idee, aber im Englischen brauchst du hier die Vergangenheitsform: „went“ statt „go“. „friends“ wird auch anders geschrieben.",
+      "note_adult": "Past tense and spelling of 'friends' are not yet secure.",
+      "certainty": "sure",
+      "reading_note": ""
+     },
+     {
+      "number": "2",
+      "question": "Sentence 2",
+      "student_answer": "We was very happy and eated popcorn.",
+      "correct_answer": "We were very happy and ate popcorn.",
+      "verdict": "partly",
+      "points_awarded": 0.5,
+      "points_max": 1,
+      "error_type": "understanding",
+      "explanation_child": "Bei „we“ sagt man „were“, nicht „was“. Außerdem heißt die Vergangenheitsform von „eat“ hier „ate“.",
+      "note_adult": "Subject-verb agreement and irregular past tense need practice.",
+      "certainty": "sure",
+      "reading_note": ""
+     },
+     {
+      "number": "3",
+      "question": "Sentence 3",
+      "student_answer": "The film were very good but to long.",
+      "correct_answer": "The film was very good but too long.",
+      "verdict": "partly",
+      "points_awarded": 0.5,
+      "points_max": 1,
+      "error_type": "understanding",
+      "explanation_child": "„Film“ ist hier Einzahl, deshalb heißt es „was“. Und „too“ mit zwei o bedeutet „zu“.",
+      "note_adult": "Singular verb agreement and the spelling/meaning of 'too' are confused.",
+      "certainty": "sure",
+      "reading_note": ""
+     },
+     {
+      "number": "4",
+      "question": "Sentence 4",
+      "student_answer": "After the film we walked home together.",
+      "correct_answer": "After the film we walked home together.",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Gut gemacht! Der Satz ist richtig und klingt natürlich.",
+      "note_adult": "",
+      "certainty": "sure",
+      "reading_note": ""
+     }
+    ],
+    "points_printed": false,
+    "strengths": [
+     "Du schreibst schon ganze Sätze über ein Wochenende.",
+     "Du kannst die Vergangenheit in einem Satz schon richtig benutzen.",
+     "Der letzte Satz ist korrekt und gut verständlich."
+    ],
+    "practice_focus": [
+     "Vergangenheitsformen unregelmäßiger Verben (go/went, eat/ate)",
+     "was/were bei Einzahl und Mehrzahl",
+     "Spelling: friends, too"
+    ],
+    "practice": [
+     {
+      "question": "1) Yesterday I ___ to school.",
+      "hint": "Vergangenheit von go.",
+      "answer": "went"
+     },
+     {
+      "question": "2) We ___ very tired after the trip.",
+      "hint": "Mit we benutzt man were.",
+      "answer": "were"
+     },
+     {
+      "question": "3) The movie was very good but ___ short.",
+      "hint": "„zu“ auf Englisch mit zwei o.",
+      "answer": "too"
+     }
+    ],
+    "summary_child": "Du hast schon gute Sätze geschrieben! Achte jetzt noch auf die Vergangenheitsformen und ein paar wichtige Schreibweisen.",
+    "summary_adult": "The text is understandable and shows good sentence building, but there are several basic errors with past tense forms and subject-verb agreement. One sentence is fully correct; the others need practice with irregular verbs and common spelling.",
+    "legibility": "good",
+    "work_type": "open",
+    "text_review": {
+     "present": true,
+     "language": "English",
+     "original_text": "Yesterday I go to the cinema with my freinds.\nWe was very happy and eated popcorn.\nThe film were very good but to long.\nAfter the film we walked home together.",
+     "corrected_text": "Yesterday I went to the cinema with my friends.\nWe were very happy and ate popcorn.\nThe film was very good but too long.\nAfter the film we walked home together.",
+     "improved_text": "Yesterday I went to the cinema with my friends. We were very happy and ate popcorn. The film was very good but too long. After the film we walked home together.",
+     "corrections": [
+      {
+       "original": "go",
+       "corrected": "went",
+       "kind": "tense",
+       "explanation": "Für die Vergangenheit braucht man hier die Vergangenheitsform.",
+       "rule": "simple past"
+      },
+      {
+       "original": "freinds",
+       "corrected": "friends",
+       "kind": "spelling",
+       "explanation": "Das Wort ist falsch geschrieben.",
+       "rule": "ie/ei spelling"
+      },
+      {
+       "original": "was",
+       "corrected": "were",
+       "kind": "grammar",
+       "explanation": "Mit „we“ benutzt man „were“.",
+       "rule": "was/were"
+      },
+      {
+       "original": "eated",
+       "corrected": "ate",
+       "kind": "tense",
+       "explanation": "Die Vergangenheitsform von „eat“ ist unregelmäßig.",
+       "rule": "irregular past tense"
+      },
+      {
+       "original": "were",
+       "corrected": "was",
+       "kind": "grammar",
+       "explanation": "„film“ ist Einzahl, deshalb heißt es „was“.",
+       "rule": "singular verb agreement"
+      },
+      {
+       "original": "to",
+       "corrected": "too",
+       "kind": "word_choice",
+       "explanation": "„too“ bedeutet hier „zu“.",
+       "rule": "too = zu"
+      }
+     ],
+     "level_feedback": "Du kannst schon einfache Erlebnisse erzählen. Übe als Nächstes die unregelmäßigen Vergangenheitsformen und die richtige Form von was/were."
+    },
+    "note": "",
+    "answer": ""
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "correction@1"
+   }
+  }
+ }
+}

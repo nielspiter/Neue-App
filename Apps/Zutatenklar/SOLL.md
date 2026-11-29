@@ -1,6 +1,6 @@
 # Soll-Konzept: Zutatenklar
 
-Stand: 2026-11-28 · Messlatte-Fassung: 1.2 · Punktzahl: **86 (vorläufig, nur am Code gemessen)** · Sperrpunkte offen: A3, A4, A12, A19, A20, A21
+Stand: 2026-11-28 · Messlatte-Fassung: 3.0 · Punktzahl: **76,8 nach 3.0 (Gegenprüfung, Sammelzweig 251e98a, einheitliche Wertung der Zustimmung)** · Freigabetest: **nicht geprüft** · Die frühere 86 war nach Fassung 1.2 und nur am Code gemessen; sie gibt nichts frei.
 
 ## Geprüft (unabhängige Gegenprüfung)
 
@@ -37,6 +37,46 @@ und trägt dort den Stand ein. Runde 1 der Bauvorgabe hatte keine Seite geöffne
 nachgetragen. Pflicht, Vorsprung und Vermeiden stammen aus den
 Lehren der ganzen Gruppe und aus der Sachlage, nicht aus Stimmen dieser Nische. Vor der ersten Bewertung muss Schritt 1
 der Schleife (Markt lesen) für diese App nachgeholt werden.
+
+## Vorlagen-Blatt (Messlatte 3.2 Nr. 34, „beste Vorlage“)
+
+**Hauptvorteil (Nr. 29):** Foto der echten Zutatenliste statt Strichcode-Datenbank, Antwort je Zutat mit Grund und bei
+Unklarem eine fertige Frage an den Hersteller. Der erste Bildschirm führt genau dorthin („Was steht wirklich drin?“).
+
+**Vorlagen:** Halal Scanner (TagHalal, Marktführer DE), Halal Check (Grund je Zutat, Richtungen wählbar, gratis),
+Halal AI (was die Daten sagen, was offen bleibt, was als Nächstes zu prüfen ist). Für koscher zusätzlich KosherScan
+(Frage an eine Aufsicht). Grundlage: `docs/branche/funktionen/Zutatenklar.md`; nur Store-Texte, Bilder und
+Bewertungen, keine App installiert, nichts übernommen außer der Idee.
+
+| Funktion oder Ablauf der Vorlagen | Vorlage | Stand bei uns |
+| --- | --- | --- |
+| Drei Stufen passt / fraglich / passt nicht | TagHalal, Halal AI | gebaut (ohne „halal/haram“ als Urteil) |
+| Grund je Zutat, was offen ist, nächster Schritt | Halal Check, Halal AI | gebaut (Grund, Quelle der Einstufung, „Dein nächster Schritt“) |
+| Richtung oder Strenge einstellbar | Halal Check | gebaut als eigene Wahl bei strittigen Punkten statt Rechtsschulen |
+| Zutatenliste in fremder Sprache lesen | Halal Check | gebaut (KI liest jede Sprache, Namen in App-Sprache) |
+| Siegel auf der Packung erkennen | TagHalal | gebaut als „Siegel gesehen, nicht von uns geprüft“ |
+| E-Nummern nachschlagen ohne Netz | Halal AI, TagHalal | gebaut, ganz frei |
+| Verlauf aller Prüfungen | TagHalal | gebaut (Regal, nach Stufe sortiert, Kennzahlen) |
+| Merkliste / Favoriten | TagHalal | gebaut („Ins Regal“, Filter „nur gemerkte“) |
+| Verlauf durchsuchen | TagHalal | gebaut (Suche nach Produkt oder Marke) |
+| Ergebnis teilen | TagHalal | gebaut (ein Produkt als Text; ganzes Regal als Liste) |
+| Frage an eine Stelle (Rabbiner, Hersteller) | KosherScan | gebaut als fertige Herstellerfrage, Erinnerung nach 7 Tagen, Antwort eintragen |
+| Fehler melden | TagHalal | gebaut (Meldung als Text, nichts wird verschickt ohne Nutzer) |
+| Profil ändern ohne neues Foto | – | gebaut (alles wird sofort neu abgeglichen) |
+| Nachfragen zum Ergebnis im Gespräch (Nr. 32) | Halal AI (Chat) | **fehlt**; braucht ein Folge-Rezept im Vermittler, nächste Runde |
+| Strichcode-Scan | TagHalal, Scan Halal | **bewusst weggelassen**: Datenbank-Treffer ersetzen nicht die echte Liste, Rezepturen ändern sich |
+| Zertifizierte Produkte mit Stelle und Logo | TagHalal | **bewusst weggelassen**: bräuchte eine geprüfte Datenbank (Nr. 13–15) |
+
+**Weggelassene Nachteile:** Werbung nach jedem Scan, Bezahlseite vor dem ersten Ergebnis, „sagt halal, war es nicht“
+(bei uns nie „passt“ bei unlesbarer Liste oder offener Herkunft), Urteil ohne Erklärung, Wochenabo, Geld für das
+Nachschlagen.
+
+**Eigene Zusätze (kein Konkurrent hat sie):** vier Profile auch kombiniert; Profil verlässt nie das Gerät; fertige
+Herstellerfrage mit Erinnerung; Tabelle mit Ablaufdatum; gelesenen Text berichtigen und sofort neu abgleichen.
+
+**Tipper bis zum Ziel (Nr. 33), zweites Mal:** App öffnen, „Zutaten prüfen“, Foto, Ergebnis = 3 Tipper; Profil wird
+nie erneut gefragt. Gegen ChatGPT: dort neuer Chat, Foto, Frage und Ernährungsweise tippen, ohne festen Maßstab.
+Zeitmessung am Gerät steht aus.
 
 ## 0. Messlatte 3.0: Freigabetest, Anspruch, Tabellen
 
@@ -250,18 +290,27 @@ keine Testfotos gegen die KI. Was nur am Bild zu prüfen ist, zählt höchstens 
 **Hinweis Messlatte 2.1/2.2:** „Steht im Code“ zählt nicht mehr als erfüllt. Die Zahl 86 oben ist deshalb überholt
 und wird neu berechnet, sobald die Belegfotos aus der CI vorliegen. Erwartung ehrlich: deutlich niedriger.
 
-## 11. Nächste Runde (in dieser Reihenfolge)
+## 11. Nächste Runde (in dieser Reihenfolge; nachrangig, höchstens ein Mac-Lauf je Runde, erst nach Wiederwert)
 
-1. CI grün, Bildschirmfotos ansehen (A19, A20, F6) und mit Spurenfrei vergleichen, sobald es sie gibt.
-2. Markt weiter lesen: Reddit und deutsche Store-Seiten (bisher nur US/CA), Mustakshif-Preise.
-3. Testfotos (Stufe 2): echte deutsche und fremdsprachige Zutatenlisten, abgeschnittene Liste, Liste mit Siegel (A10, A12, P5, P6, V3).
-4. Export des Regals als Liste (A17), auch ohne Abo.
-5. Tabelle erweitern (häufige Zutaten aus den Testfotos, die als „KI-Vermutung“ auftauchen) und von einer fachkundigen Person gegenlesen lassen (nur mit Niels' Ja).
-6. Nach Kern-Update: Zustimmung (A21) und tägliche Gratis-Prüfungen (V4) übernehmen.
+1. **Nachfragen zum Ergebnis (Nr. 32, einzige offene Vorlagen-Lücke).** Entwurf: Knopf „Frage zu dieser Zutat“ an jeder
+   fraglichen Zutat mit fertigen Fragen („Woraus wird das meist gemacht?“, „Gibt es das auch pflanzlich?“) und freiem
+   Feld. Gesendet wird nur der gelesene Zutatentext und die Frage, kein neues Foto und **nie das Profil**; die Antwort
+   darf kein religiöses Urteil enthalten und ändert die Stufe nicht (nur „Ich weiß mehr“ tut das). Braucht ein
+   Folge-Rezept ohne Bild im Vermittler; der Kern kennt heute nur Aufrufe mit Foto, deshalb erst als Kern-Wunsch
+   (Text-Aufruf) klären. Datenblatt in APP.md dann ergänzen.
+2. Freigabetest und Direktvergleich mit ChatGPT (Nr. 24): ruht nach Nr. 36 bis vor dem Einreichen (keine bezahlten Vergleiche in der Testphase). Foto-Tests nur nach Änderungen an Rezept oder Antwort-Verarbeitung, kleiner Satz, günstiges Modell.
+3. Tipper und Zeit bis zum Ziel am Gerät messen (Rundgang über `qa/anfrage.txt`, sparsam).
+4. Tabelle erweitern (häufige „KI-Vermutungen“ aus den Testfotos) und fachkundig gegenlesen lassen (nur mit Niels' Ja).
+5. Nach Kern-Update: Sammelzweig einmischen (7 Tage in Beispielpreisen ab 20e9033), `sampleYearlyPrice: 19.99, sampleMonthlyPrice: 2.99` setzen, sobald der Kern-Schub (77a6a79) im Sammelzweig ist; tägliche Gratis-Prüfungen (V4).
+
+Muster aus der Wiederwert-Prüfung (gelten für alle): Beispiel-Einträge mit echten Fotos statt Platzhalter-Symbolen
+(Regal, Beispielergebnis); der schwebende Knopf darf den Hauptknopf nicht doppeln (auf „Prüfen“ steht schon die große
+Karte „Zutaten prüfen“, dort den schwebenden Knopf ausblenden oder die Karte anders gestalten).
 
 ## 12. Verlauf der Runden
 
 | Runde | Datum | Punktzahl | Was besser wurde |
 | --- | --- | --- | --- |
 | Vorab | 2026-11-28 | noch nicht bewertet | Bauvorgabe geschrieben, App noch nicht gebaut; Marktdaten fehlen |
-| 1 | 2026-11-28 | 86 (vorläufig, nur Code) | App gebaut: Tabelle auf dem Gerät, Hersteller-Frage, Lexikon, Regal, Text berichtigen, kein Wochenabo |
+| 1 | 2026-11-28 | 86 nach 1.2 (nur Code, überholt) | App gebaut: Tabelle auf dem Gerät, Hersteller-Frage, Lexikon, Regal, Text berichtigen, kein Wochenabo |
+| 3 | 2026-11-28 | 76,8 nach 3.0 (Gegenprüfung) | Mängel der Gegenprüfung behoben: Tintenblau in dunkler Ansicht heller (Knöpfe und Links lesbar), Inhalte unter dem schwebenden Knopf frei, Bezahlseite nennt Freies nicht mehr als Abo-Vorteil, Ergebnis zeigt Stand und Ablauf der Tabelle. Offen: Freigabetest mit Fotos, neue Belegfotos |

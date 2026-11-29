@@ -8,75 +8,92 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "Unbekanntes langes Hemd/Bluse mit Stehkragen",
+   "title": "Hemdbluse",
    "brand": "",
-   "category": "Hemd/Bluse",
+   "category": "Hemdbluse",
    "size": "",
-   "color": "creme/beige",
-   "material": "",
-   "audience": "unisex"
+   "color": "Creme",
+   "material": "vermutlich Baumwolle",
+   "audience": "men"
   },
   "brand_confidence": "low",
+  "item_group": "shirt_blouse",
+  "price_class": "no_name",
+  "brand_clues": [],
+  "material_basis": "visual",
+  "tags_attached": false,
+  "close_up": false,
+  "luxury_suspected": false,
+  "new_price": 0,
+  "notable": "",
+  "asking_price_seen": 0,
+  "price_reason": "Die Hemdbluse wirkt schlicht und ohne erkennbare Marke; die sichtbaren Gebrauchsspuren und Falten drücken den Preis deutlich.",
+  "evidence": {
+   "kind": "Ganzes Kleidungsstück",
+   "brand": "",
+   "size": "",
+   "material": "Optik des Stoffes"
+  },
   "condition": {
    "grade": "fair",
    "flaws": [
-    "sichtbare Verschmutzungen",
-    "Vergilbung/Verfärbungen",
     "starke Falten",
-    "Abnutzung an den Ärmelabschlüssen"
+    "sichtbare Verfärbungen/Schmutzstellen",
+    "leichte Abnutzung an den Ärmelenden"
    ],
-   "summary": "Der Zustand wirkt deutlich getragen, genaue Material- und Größenangaben sind nicht erkennbar. Aufgrund der sichtbaren Verschmutzungen und Verfärbungen eher nur für Bastler, Kostüm oder sehr günstigen Verkauf geeignet."
+   "summary": "Zustand gebraucht mit deutlichen Gebrauchsspuren; keine Etiketten sichtbar."
   },
   "price": {
    "low": 3,
-   "typical": 8,
-   "high": 15,
+   "typical": 4,
+   "high": 5,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
     "low": 3,
-    "typical": 8,
-    "high": 15,
-    "sell_days": 30,
-    "note": "Passt für günstige Vintage- oder Kostümkäufer, aber ohne Marke nur schwer durchsetzbar."
+    "typical": 4,
+    "high": 5,
+    "sell_days": 14,
+    "note": "Für einfache Kleidung mit Marke unbekannt gut geeignet, aber nur zu kleinem Preis."
    },
    {
     "marketplace": "kleinanzeigen",
     "low": 2,
-    "typical": 6,
-    "high": 12,
-    "sell_days": 21,
-    "note": "Lokal und günstig kann es schneller weggehen, besonders als Einzelstück oder für Fasching."
+    "typical": 3,
+    "high": 4,
+    "sell_days": 10,
+    "note": "Lokal und für günstige Einzelstücke oder Abholung oft am schnellsten."
    },
    {
     "marketplace": "ebay",
-    "low": 4,
-    "typical": 9,
-    "high": 16,
-    "sell_days": 35,
-    "note": "Kann für Vintage- oder Kostüminteressenten funktionieren, aber die Nachfrage ist begrenzt."
+    "low": 3,
+    "typical": 4,
+    "high": 5,
+    "sell_days": 21,
+    "note": "Ohne Marke und mit Gebrauchsspuren meist langsamer als auf lokalen Plattformen."
    }
   ],
   "best_market": "kleinanzeigen",
   "listing": {
-   "title": "Unbekanntes langes Hemd/Bluse Stehkragen",
-   "description": "Langes Hemd/Bluse in Creme/Beige mit Stehkragen. Größe und Material sind nicht lesbar. Der Zustand ist getragen mit sichtbaren Verschmutzungen, Vergilbung/Verfärbungen und Abnutzung an den Ärmelabschlüssen. Privatverkauf.",
+   "title": "Hemdbluse creme, gebraucht",
+   "description": "Schlichte Hemdbluse in Creme mit langem Arm. Der Zustand ist gebraucht mit sichtbaren Verfärbungen/Schmutzstellen und starken Falten. Privatverkauf.",
    "hashtags": [
-    "hemd",
-    "bluse",
-    "stehkragen",
-    "vintage",
-    "kostüm"
+    "Hemdbluse",
+    "creme",
+    "langarm",
+    "gebraucht",
+    "basic"
    ]
   },
   "tips": [
-   "Vor dem Einstellen gründlich reinigen oder zumindest die Verschmutzungen zeigen und ehrlich angeben.",
-   "Etikett und alle eventuellen Größenangaben separat fotografieren.",
-   "Als günstiges Vintage-, Kostüm- oder Theaterstück einstellen."
+   "Vor dem Fotografieren waschen und gut bügeln.",
+   "Etikett und eventuelle Größenangabe separat fotografieren.",
+   "Mit klaren Nahaufnahmen der Flecken ehrlich einstellen."
   ],
-  "search_query": "langes Hemd Stehkragen",
-  "note": "Marke, Größe und Material sind auf dem Foto nicht erkennbar."
+  "search_query": "Hemdbluse creme",
+  "note": "Marke und Größe sind auf dem Foto nicht erkennbar.",
+  "price_source": "table"
  }
 }

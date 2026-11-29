@@ -21,6 +21,7 @@ export const recipe: AnalysisRecipe = {
   id: "smile",
   schemaName: "smile_shade_estimate",
   schema: obj({
+    assessable: bool,
     teeth_visible: oneOf("full", "partial", "none"),
     photo: obj({
       lighting: oneOf("daylight", "too_dark", "too_warm", "too_cool", "flash", "mixed"),
@@ -49,6 +50,7 @@ You get one or two photos (usually a selfie with a broad smile, sometimes a clos
 Ideally a plain white sheet of paper is held next to the face as a white reference.
 
 What to return:
+- assessable: true if the photo shows a person's teeth clearly enough to estimate their colour, false otherwise (no teeth, not a mouth, far too dark or blurred). Must be false exactly when teeth_visible is "none".
 - teeth_visible: "full" if the upper front teeth are clearly visible, "partial" if only some are visible or covered by lips, "none" if no teeth are visible or the photo shows something else. For "none" use nearest/lighter_bound/darker_bound "A2", tone "neutral", even true, empty strings and lists, check_with_dentist.suggested false, confidence "low", and put a short friendly tip in note (e.g. "Smile broadly so the upper front teeth are visible.").
 - photo.lighting: daylight (soft, neutral), too_dark, too_warm (orange/yellow indoor light), too_cool (blue cast), flash (hard reflections), mixed. Be strict: warm indoor light makes teeth look more yellow.
 - photo.white_reference: "paper_visible" only if a white sheet of paper (or clearly white object) is visible next to the face. Use it to correct the colour cast mentally: judge the teeth relative to the paper, not to the absolute pixel colour.

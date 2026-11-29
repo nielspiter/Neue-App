@@ -2,6 +2,58 @@
 
 Wer den Sammelzweig `claude/project-thread-hebc7k` einmischt, liest hier, was sich geändert hat. Neueste oben.
 
+## 29.11.2026, 04:10 Wien — KERN-RUNDE 2032af4 (alle 27 Apps grün)
+Neu im Kern, Einzelheiten in `docs/NEUE_APP_HINZUFUEGEN.md`:
+- **Echtes Foto im Ergebnis-Bildschirmfoto:** `Resources/DemoPhotos/demo-scan.jpg` in die App legen (freies Foto, z. B. aus `qa/beispielfotos/<App>/`), dann wertet `-shotScan` dieses Foto aus statt der Farbfläche.
+- Ruhige Bezahlseite mit Tarifen oben, Schild „Günstiger pro Monat“ nur bei echtem Vorteil, „Käufe wiederherstellen“.
+- Zustimmung zur KI-Auswertung in drei Aussagen (neue Text-Schlüssel `consent.what/who/stays/details*`).
+- `TabShell(scanTitle:)`, `CoreSettingsView(appSectionFirst:)`, `Marketplaces.<x>.proceeds(...)`, `BadgeStore` für eigene Abzeichen-Ansichten.
+- Vermittler wertet ohne Zufall aus (temperature 0) und kennt je Rezept einen Nachschritt `finalize`.
+
+## 29.11.2026, 03:55 Wien — KEINE BEZAHLTEN MODELL- ODER CHAT-VERGLEICHE (Messlatte Nr. 36, Entscheidung des Inhabers)
+Bis zum Einreichen gilt für alle Stränge:
+- **Keine bezahlten Vergleiche** gegen ChatGPT, andere Modelle oder Chats. Der Güte-Vergleich ruht bis vor dem Einreichen, kostet keine Punkte, bleibt aber Sperrpunkt für die Freigabe.
+- **Foto-Tests nur für den eigenen Teil** (Anweisung an die KI, Verarbeitung der Antwort), nur nach Änderungen daran, kleine Sätze, günstiges Modell, nur die geänderte App.
+- Von Nr. 24 läuft nur der kostenlose Teil (Tipper und Zeit gegen den Weg über einen neuen KI-Chat).
+Text: `docs/MESSLATTE.md` Nr. 36.
+
+## 29.11.2026, 00:25 Wien — BEISPIELFOTOS FÜR BILDSCHIRMFOTOS (Messlatte Nr. 31, Test-Strang)
+Echte Fotos für Beispiel-Einträge kommen nicht mehr aus euren Umgebungen (Wikimedia ist dort gesperrt). Regel für alle:
+- **Ablage:** `qa/beispielfotos/<App>/<name>.jpg` (Test-Zweig `claude/project-thread-3eas0q`), dazu `LIZENZEN.md` mit Lizenz, Urheber, Quelle.
+  Nur gemeinfrei (CC0 oder Public Domain), vom Test-Strang einzeln angesehen: keine Marken, keine erkennbaren fremden Gesichter.
+  Wiederwert hat eigene Fotos (`Apps/Wiederwert/Resources/Samples/`). Farbsaison und Lächelcheck bleiben bei Zeichnungen.
+- **Laden:** Der App-Strang kopiert die Dateien unter demselben Namen in den eigenen Ressourcen-Ordner der App (z. B.
+  `Apps/GainPlate/Resources/DemoPhotos/demo-oats.jpg`) und lädt sie wie bisher als Bundle-Bild, nur im Bildschirmfoto-/Demo-Modus.
+  Kein Kern-Umbau, kein Laden aus `qa/` zur Laufzeit. LIZENZEN.md mitkopieren.
+- **Wünsche:** Motiv und Dateiname dem Test-Strang melden; er trägt sie in `qa/beispielfotos/anfrage.json` ein (Linux-Lauf, keine Kosten).
+- **Fertig:** Handfest (demo-wasserhahn), Pfotencheck (demo-hund, demo-katze), GainPlate (demo-oats), Rotstift (künstliche Heftseiten:
+  demo-aufsatz, demo-rechnen, demo-englisch). In Arbeit: GainPlate Hähnchen/Skyr, Entdeckerfuchs, Fangbuch, Rasenrat, Fundwert,
+  Bauchgefühl, Grünteller, Haarbild (nur ohne Gesicht).
+
+## 29.11.2026, 01:25 Wien — BAU-REIHENFOLGE und weniger Mac-Last (scripts/changed_apps.sh, bitte übernehmen)
+1. Wiederwert, Rotstift und GainPlate stehen in jedem Lauf vorn.
+2. Ein App-Zweig, der einen neueren Kern einmischt, baut nur noch **seine eigenen Apps**. Alle Apps bauen nur der Kern-Zweig
+   (vw10q6) und der Sammelzweig.
+3. Einmisch-Commits und reine Unterlagen immer mit **[skip ci]**. **Nie pushen, solange ein eigener Lauf wartet** (jeder Push
+   stellt den Lauf hinten an).
+
+## 28.11.2026, 23:30 Wien — FAMILIEN UND CHAMPIONS (docs/PORTFOLIO.md „Familien und Champions“, Zustimmung des Inhabers)
+Acht Familien. Je Familie wird zuerst der **Champion** perfekt, daraus entsteht ein Familien-Baustein im Kern, erst dann werden die
+Geschwister umgebaut. Champions: Wiederwert (Kartenwert, Fundwert, Habgut) · Rotstift (Briefklar) · GainPlate (Grünteller, Ketoblick,
+Restlos, Menüwahl) · Wandklar (Handfest, Pfotencheck, Rasenrat, Leichtraum) · Zutatenklar (Spurenfrei, Bauchgefühl) · Körper-Verlauf
+offen (Formwerk, Haltungscheck, Haarbild, Lächelcheck) · Stilfaden (Farbsaison) · Fangbuch (Entdeckerfuchs).
+**Geschwister:** keine großen Umbauten mehr, die der Baustein später ersetzt (Sammlung, Tagebuch, Fall-Akte, Verlauf); sinnvoll sind
+Soll, Vorlagen-Blatt (jetzt für alle 27 Apps am Ende von `docs/branche/funktionen/<App>.md`), Rezept-Qualität und Fehler. Den Baustein
+nicht selbst nachbauen. Neue Apps nur in Familien mit fertigem Champion.
+
+## 28.11.2026, 23:05 Wien — REIHENFOLGE: erst Wiederwert ganz fertig (docs/SCHLEIFE.md „Reihenfolge: erst eine App ganz fertig“)
+Zuerst wird **Wiederwert** nach allen Vorgaben zur Perfektion gebracht, danach **Rotstift** und **GainPlate**, dann die übrigen.
+- Die Mac-Rechner gehören zuerst Wiederwert und dem Kern. Wartende Bau-Läufe anderer Apps, die sie aufhalten, werden vom
+  Fortschritts-Strang abgebrochen; dein Stand wird später gebaut, nichts geht verloren.
+- Alle anderen App-Stränge arbeiten nachrangig weiter (Soll, Vorlagen-Blatt, Code), **sammeln ihre Änderungen und starten höchstens
+  einen Bau-Lauf je Runde**, am besten erst nach Wiederwert. Kein Push pro Kleinigkeit (jeder Push startet einen Mac-Lauf).
+- Stände von Wiederwert und Kern kommen sofort in den Sammelzweig, TestFlight für Wiederwert so früh wie möglich.
+
 ## 28.11.2026, 22:50 Wien — DAUERAUFTRAG des Inhabers (docs/SCHLEIFE.md „Dauerauftrag und Ende“)
 Alle Apps werden in Schleifen gegen den strengen Vergleich mit den Wettbewerbern überarbeitet, ohne Pause und über Nacht, bis
 jede App bei Funktionen, Design und Nutzererlebnis so gut ist wie die besten ähnlichen Apps. Maß: Vorlagen-Blatt (Nr. 34) plus
@@ -34,6 +86,15 @@ fehlenden Punkte ab. **An keiner App wird angehalten**; die Listen in `docs/KOMP
 - Ändert der Stand ein Proxy-Rezept, danach `proxy.yml` von Hand starten (workflow_dispatch auf hebc7k) oder dem Übersichts-Strang Bescheid geben.
 - Kern-Stände (`Packages/`) bauen alle Apps: nur gebündelt einmischen, nach grünen Kern-Tests.
 
+## 29.11.2026, 03:55 Wien: Messlatte Nr. 36 (Inhaber 29.11. 02:39/02:40), gilt vor allem anderen hier
+- **Keine bezahlten Modell- oder Chat-Vergleiche in der Testphase.** Kein App-Strang startet einen Direktvergleich (Nr. 24) mit
+  ChatGPT/Claude/Astra über die API und keinen Modellvergleich. Der Workflow „Modellvergleich“ startet nur noch von Hand (Test-Strang).
+- **Von Nr. 24 läuft nur der kostenlose Teil:** Tipper und Zeit (Hauptablauf im Simulator). Den Güte-Vergleich misst der Test-Strang
+  einmal vor dem Einreichen mit dem Modell für die Veröffentlichung.
+- **Foto-Tests nur für den eigenen Teil** (Anweisung an die KI, Verarbeitung der Antwort), nur nach einer Änderung daran, nur die
+  geänderte App, kleine Sätze, Testmodell. Die KI-Testfotos laufen nie automatisch über alle Apps. Reine Rechnung (Preistabelle,
+  Nachschritt) gehört in kostenlose Proxy-Tests mit festen Merkmalen.
+
 ## 28.11.2026, 22:20 Wien (Messlatte 3.2 nach dem iPhone-Test des Inhabers)
 - **Messlatte 3.2** (`docs/MESSLATTE.md`). Neue Sperrpunkte für jede App:
   - **Nr. 24 Direktvergleich mit der allgemeinen KI:** zehn typische Fotos durch die App und durch ChatGPT oder Claude.
@@ -52,7 +113,7 @@ fehlenden Punkte ab. **An keiner App wird angehalten**; die Listen in `docs/KOMP
   Zahl der Tipper bis zum Ziel beim zweiten Mal (mit Zielwert), was die App sich merkt (nichts doppelt fragen), Übergabe des Ergebnisses
   mit einem Tipper an den nächsten Schritt (Plattform, Mail, Karten, Kalender, Teilen, PDF). Nr. 27 heißt damit: alles, was zur
   Spezialität gehört, in Spitzenqualität, nicht möglichst viele Funktionen.
-- **Reihenfolge der Arbeit für jeden App-Strang:** 1) Direktvergleich mit ChatGPT bestehen und Funktionslücken zum Führenden schließen,
+- **Reihenfolge der Arbeit für jeden App-Strang:** 1) Direktvergleich mit ChatGPT bestehen (seit Nr. 36: erst vor dem Einreichen, durch den Test-Strang) und Funktionslücken zum Führenden schließen,
   2) Aufbau und Führung, 3) Feinschliff.
 - Neu: `docs/KOMPROMISS.md`, `docs/PORTFOLIO.md` (Vorschlag an den Inhaber, **noch nicht entschieden**: Pilot Wiederwert, dann Habgut).
 - Das Foto-Modell (bisher gpt-5.4-mini) macht der Kern je Rezept wählbar, der Test-Strang vergleicht. **App-Stränge stellen nichts selbst um.**

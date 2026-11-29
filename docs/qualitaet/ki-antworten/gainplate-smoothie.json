@@ -11,21 +11,24 @@
   "items": [
    {
     "name": "Milchshake",
-    "grams": 450,
-    "kcal": 520,
-    "protein_g": 14,
-    "carbs_g": 68,
-    "fat_g": 20
+    "grams": 500,
+    "kcal": 450,
+    "protein_g": 12,
+    "carbs_g": 60,
+    "fat_g": 18
    }
   ],
   "total": {
-   "kcal": 520,
-   "protein_g": 14,
-   "carbs_g": 68,
-   "fat_g": 20
+   "kcal": 450,
+   "protein_g": 12,
+   "carbs_g": 60,
+   "fat_g": 18
   },
   "confidence": "medium",
-  "gain_tip": "Dazu ein belegtes Brötchen oder ein paar Nüsse essen: mehr Kalorien und Protein dazu.",
-  "note": "Getränk und Füllmenge sind sichtbar, die genaue Rezeptur des Shakes ist aber nicht erkennbar."
+  "confidence_reason": "Das Getränk ist klar als großer Milchshake erkennbar, aber die genaue Sorte und Zutaten sind nicht sichtbar.",
+  "mixed_dish": true,
+  "hidden_fat": "possible",
+  "gain_tip": "Füge eine Portion Erdnussbutter oder Nüsse dazu, um Kalorien und Protein leicht zu erhöhen.",
+  "note": "Die Zutaten des Shakes sind nicht erkennbar, daher ist nur eine typische Schätzung möglich."
  }
 }

@@ -36,13 +36,14 @@ struct HabgutApp: App {
             .environment(lock)
             .environment(\.theme, AppRecipe.theme)
         }
-        .modelContainer(for: [Room.self, Item.self])
+        .modelContainer(for: [Room.self, Item.self, ItemPhoto.self])
     }
 }
 
-/// Legt die Sperre über alles, sobald die App in den Hintergrund geht (wenn eingeschaltet).
+/// Legt die Sperre über alles, sobald die App in den Hintergrund geht (wenn eingeschaltet), und sichert still.
 struct LockedRoot<Content: View>: View {
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.modelContext) private var context
     let lock: AppLock
     @ViewBuilder let content: () -> Content
 
@@ -56,7 +57,10 @@ struct LockedRoot<Content: View>: View {
             }
         }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .background { lock.lockIfEnabled() }
+            if phase == .background {
+                lock.lockIfEnabled()
+                AutoBackup.write(context: context)
+            }
         }
     }
 }

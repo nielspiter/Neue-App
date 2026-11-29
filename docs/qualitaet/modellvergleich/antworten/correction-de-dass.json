@@ -1,0 +1,389 @@
+{
+ "fall": {
+  "recipe": "correction",
+  "id": "de-dass",
+  "synth": "de-dass",
+  "context": {
+   "region": "DE",
+   "level": "Klasse 6"
+  },
+  "wahrheit": "4 Fehler: das es→dass es, Auto, dass→Auto, das, giengen→gingen, nach hause→nach Hause."
+ },
+ "foto": "",
+ "varianten": {
+  "A heute": {
+   "model": "gpt-5.4-mini",
+   "detail": "auto",
+   "px": [
+    960,
+    1280
+   ],
+   "sekunden": 4.1,
+   "tokens": {
+    "input": 2388,
+    "output": 540,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0039,
+   "antwort": {
+    "is_schoolwork": true,
+    "subject": "german",
+    "topic": "das / dass",
+    "level_guess": "Klasse 6",
+    "tasks": [
+     {
+      "number": "1",
+      "question": "Lückensätze mit das/dass bzw. nach der Schule",
+      "student_answer": "Ich glaube, das es morgen regnet.\nDas Auto, dass vor dem Haus steht,\ngehört meinem Onkel.\nNach der Schule giengen wir nach hause.",
+      "correct_answer": "Ich glaube, dass es morgen regnet.\nDas Auto, das vor dem Haus steht,\ngehört meinem Onkel.\nNach der Schule gingen wir nach Hause.",
+      "verdict": "partly",
+      "points_awarded": 1.5,
+      "points_max": 3,
+      "error_type": "understanding",
+      "explanation_child": "Du hast schon gut erkannt, dass hier verschiedene Schreibweisen gefragt sind. Merke dir: 'dass' leitet oft einen Nebensatz ein, 'das' kann man oft mit 'dieses' ersetzen. 'Gingen' und 'Hause' werden hier außerdem anders geschrieben.",
+      "note_adult": "Die Regeln zu 'das/dass' sind noch nicht sicher; dazu kommen Fehler bei der Groß- und Kleinschreibung sowie bei der Verbform."
+     }
+    ],
+    "points_printed": false,
+    "strengths": [
+     "Du erkennst den Satzbau schon gut und schreibst ganze Sätze sicher auf.",
+     "Du hast viele Wörter richtig geschrieben.",
+     "Du arbeitest ordentlich und leserlich."
+    ],
+    "practice_focus": [
+     "das oder dass richtig unterscheiden",
+     "Verben in der Vergangenheitsform richtig schreiben",
+     "Groß- und Kleinschreibung bei Nomen und Ortsangaben beachten"
+    ],
+    "practice": [
+     {
+      "question": "Setze das oder dass ein: Ich hoffe, ___ wir pünktlich sind.",
+      "hint": "Hier folgt ein Nebensatz nach einem Komma.",
+      "answer": "dass"
+     },
+     {
+      "question": "Setze das oder dass ein: ___ Buch liegt auf dem Tisch.",
+      "hint": "Kann man durch 'dieses' ersetzen?",
+      "answer": "das"
+     },
+     {
+      "question": "Korrigiere den Satz: Wir ___ gestern nach Hause ___ .",
+      "hint": "Vergangenheit von 'gehen' und 'Hause' groß schreiben.",
+      "answer": "Wir gingen gestern nach Hause."
+     }
+    ],
+    "summary_child": "Du bist schon auf einem guten Weg! Mit ein bisschen Übung klappt 'das/dass' bald viel sicherer.",
+    "summary_adult": "Die Aufgabe zeigt, dass der Unterschied zwischen 'das' und 'dass' noch geübt werden muss. Zusätzlich braucht es noch Sicherheit bei Verbformen in der Vergangenheit und bei der Großschreibung.",
+    "legibility": "good",
+    "note": ""
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "correction@1"
+   }
+  },
+  "B mini scharf": {
+   "model": "gpt-5.4-mini",
+   "detail": "high",
+   "px": [
+    1536,
+    2048
+   ],
+   "sekunden": 5.5,
+   "tokens": {
+    "input": 3889,
+    "output": 785,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0059,
+   "antwort": {
+    "is_schoolwork": true,
+    "subject": "german",
+    "topic": "das / dass",
+    "level_guess": "Klasse 6",
+    "tasks": [
+     {
+      "number": "1",
+      "question": "Satz mit das/dass",
+      "student_answer": "Ich glaube, das es morgen regnet.",
+      "correct_answer": "Ich glaube, dass es morgen regnet.",
+      "verdict": "wrong",
+      "points_awarded": 0.5,
+      "points_max": 1,
+      "error_type": "understanding",
+      "explanation_child": "Hier brauchst du nach „glaube“ die Konjunktion „dass“. Sie verbindet den Nebensatz mit dem Hauptsatz. Merke: Wenn du „dass“ durch „welches“ ersetzen kannst, passt meist „dass“ nicht – hier ist es aber die richtige Lösung mit zwei s.",
+      "note_adult": "Die Unterscheidung von Konjunktion und Artikel/Pronomen bei das/dass ist noch unsicher."
+     },
+     {
+      "number": "2",
+      "question": "Satz mit das/dass",
+      "student_answer": "Das Auto, dass vor dem Haus steht, gehört meinem Onkel.",
+      "correct_answer": "Das Auto, das vor dem Haus steht, gehört meinem Onkel.",
+      "verdict": "wrong",
+      "points_awarded": 0,
+      "points_max": 1,
+      "error_type": "understanding",
+      "explanation_child": "Hier ist „das“ richtig, weil man „das Auto, welches vor dem Haus steht“ sagen kann. Also schreibt man mit nur einem s. Du kannst dir merken: Nach einem Nomen ist „das“ oft ein Begleiter oder Beziehungswort mit einem s.",
+      "note_adult": "„das Auto“ ist ein Relativpronomen und wird hier mit einem s geschrieben."
+     },
+     {
+      "number": "3",
+      "question": "Groß-/Kleinschreibung",
+      "student_answer": "nach hause.",
+      "correct_answer": "nach Hause.",
+      "verdict": "wrong",
+      "points_awarded": 0,
+      "points_max": 1,
+      "error_type": "spelling",
+      "explanation_child": "Ortsnamen und Nomen schreibt man groß. Deshalb heißt es „Hause“ mit großem H. Der Satzanfang war hier schon in Ordnung, nur das Wort in der Mitte braucht ein großes H.",
+      "note_adult": "„Hause“ ist hier substantiviert und wird großgeschrieben."
+     }
+    ],
+    "points_printed": false,
+    "strengths": [
+     "Du hast die Sätze sauber und gut lesbar aufgeschrieben.",
+     "Du erkennst schon, wo „das/dass“ vorkommt.",
+     "Du kennst die Schreibweise im Satz gut genug, um die Übung ordentlich zu bearbeiten."
+    ],
+    "practice_focus": [
+     "„das“ und „dass“ sicher unterscheiden",
+     "Großschreibung von Nomen und substantivierten Wörtern",
+     "Sätze beim Abschreiben noch einmal gezielt prüfen"
+    ],
+    "practice": [
+     {
+      "question": "Setze das richtige Wort ein: Ich denke, ___ wir morgen frei haben.",
+      "hint": "Nach „Ich denke,“ folgt oft ein Nebensatz mit „dass“.",
+      "answer": "dass"
+     },
+     {
+      "question": "Setze das richtige Wort ein: ___ Buch auf dem Tisch gehört mir.",
+      "hint": "Du kannst „welches Buch“ einsetzen.",
+      "answer": "Das"
+     },
+     {
+      "question": "Korrigiere den Satz: wir fahren nach hause.",
+      "hint": "Achte auf die Großschreibung.",
+      "answer": "Wir fahren nach Hause."
+     }
+    ],
+    "summary_child": "Du hast schon gut erkannt, worum es bei der Übung geht. Mit ein bisschen Übung wirst du „das“ und „dass“ noch sicherer unterscheiden.",
+    "summary_adult": "Das Thema „das/dass“ ist noch nicht sicher beherrscht, besonders bei Konjunktion und Relativpronomen. Die Großschreibung von „Hause“ sollte ebenfalls noch geübt werden.",
+    "legibility": "good",
+    "note": "Es war keine Lehrerkorrektur sichtbar; die Bewertung basiert nur auf dem lesbaren Text."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "correction@1"
+   }
+  },
+  "C terra scharf": {
+   "model": "gpt-6.1-terra",
+   "detail": "high",
+   "px": [
+    1536,
+    2048
+   ],
+   "sekunden": 13.0,
+   "tokens": {
+    "input": 3889,
+    "output": 1077,
+    "model": "gpt-6.1-terra"
+   },
+   "eur": 0.0085,
+   "antwort": {
+    "is_schoolwork": true,
+    "subject": "german",
+    "topic": "das und dass; Großschreibung in „nach Hause“",
+    "level_guess": "Klasse 6",
+    "tasks": [
+     {
+      "number": "1",
+      "question": "Erster Satz: das oder dass",
+      "student_answer": "Ich glaube, das es morgen regnet.",
+      "correct_answer": "Ich glaube, dass es morgen regnet.",
+      "verdict": "wrong",
+      "points_awarded": 0,
+      "points_max": 1,
+      "error_type": "spelling",
+      "explanation_child": "Nach „Ich glaube“ leitest du mit „dass“ einen Nebensatz ein. Das Komma davor hast du richtig gesetzt.",
+      "note_adult": "Die Konjunktion „dass“ wurde mit nur einem s geschrieben."
+     },
+     {
+      "number": "2",
+      "question": "Zweiter Satz: das oder dass",
+      "student_answer": "Das Auto, dass vor dem Haus steht, gehört meinem Onkel.",
+      "correct_answer": "Das Auto, das vor dem Haus steht, gehört meinem Onkel.",
+      "verdict": "partly",
+      "points_awarded": 1,
+      "points_max": 2,
+      "error_type": "spelling",
+      "explanation_child": "Den Artikel „Das“ vor „Auto“ hast du richtig geschrieben. Im Nebensatz heißt es auch „das“: Du kannst es durch „welches“ ersetzen.",
+      "note_adult": "Der Artikel ist richtig; das Relativpronomen wurde mit Doppel-s geschrieben."
+     },
+     {
+      "number": "3",
+      "question": "Dritter Satz: Rechtschreibung",
+      "student_answer": "Nach der Schule gingen wir nach hause.",
+      "correct_answer": "Nach der Schule gingen wir nach Hause.",
+      "verdict": "wrong",
+      "points_awarded": 0,
+      "points_max": 1,
+      "error_type": "spelling",
+      "explanation_child": "In der Wendung „nach Hause“ schreibst du „Hause“ groß. Auch die Schreibweise „nachhause“ ist möglich.",
+      "note_adult": "Bei getrennter Schreibung wird „Hause“ großgeschrieben."
+     }
+    ],
+    "points_printed": false,
+    "strengths": [
+     "Der Artikel „Das“ vor „Auto“ ist richtig geschrieben.",
+     "Die Nebensätze sind durch Kommas abgegrenzt."
+    ],
+    "practice_focus": [
+     "Die Konjunktion „dass“ erkennen und schreiben",
+     "Das Relativpronomen „das“ mit der Ersatzprobe prüfen",
+     "Die Wendung „nach Hause“ richtig schreiben"
+    ],
+    "practice": [
+     {
+      "question": "Setze ein: Ich hoffe, ___ du morgen Zeit hast.",
+      "hint": "Kannst du das Wort durch „welches“ ersetzen?",
+      "answer": "Ich hoffe, dass du morgen Zeit hast."
+     },
+     {
+      "question": "Setze ein: Das Buch, ___ auf dem Tisch liegt, ist spannend.",
+      "hint": "Probiere, ob „welches“ passt.",
+      "answer": "Das Buch, das auf dem Tisch liegt, ist spannend."
+     },
+     {
+      "question": "Schreibe richtig: Nach dem Spiel fahren wir nach hause.",
+      "hint": "Bei getrennter Schreibung wird „Hause“ großgeschrieben.",
+      "answer": "Nach dem Spiel fahren wir nach Hause."
+     }
+    ],
+    "summary_child": "Du hast die Kommas bei den Nebensätzen richtig gesetzt. Mit der Ersatzprobe kannst du nun üben, „das“ und „dass“ zu unterscheiden.",
+    "summary_adult": "Die Abgrenzung der Nebensätze durch Kommas gelingt. Übungsbedarf besteht bei „das“ und „dass“ sowie bei der Schreibweise „nach Hause“.",
+    "legibility": "good",
+    "note": "Eine Aufgabenstellung oder gedruckte Punktzahl ist nicht sichtbar. Die drei Sätze wurden einzeln bewertet."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-6.1-terra",
+    "recipe": "correction@1"
+   }
+  },
+  "D astra scharf": {
+   "model": "gpt-6.2-astra",
+   "detail": "high",
+   "px": [
+    1536,
+    2048
+   ],
+   "sekunden": 14.9,
+   "tokens": {
+    "input": 3987,
+    "output": 1086,
+    "model": "gpt-6.2-astra"
+   },
+   "eur": 0.0693,
+   "antwort": {
+    "is_schoolwork": true,
+    "subject": "german",
+    "topic": "„das“ oder „dass“; Rechtschreibung bei „gingen“ und „nach Hause“",
+    "level_guess": "Klasse 6",
+    "tasks": [
+     {
+      "number": "1",
+      "question": "„das“ oder „dass“ nach „Ich glaube“?",
+      "student_answer": "Ich glaube, das es morgen regnet.",
+      "correct_answer": "Ich glaube, dass es morgen regnet.",
+      "verdict": "wrong",
+      "points_awarded": 0,
+      "points_max": 1,
+      "error_type": "grammar",
+      "explanation_child": "Mit „dass es morgen regnet“ sagst du, was du glaubst. Hier passt weder „dieses“ noch „welches“ – deshalb schreibst du „dass“.",
+      "note_adult": "Der Inhaltssatz benötigt die Konjunktion „dass“."
+     },
+     {
+      "number": "2",
+      "question": "„das“ oder „dass“ nach „Das Auto,“?",
+      "student_answer": "Das Auto, dass vor dem Haus steht, gehört meinem Onkel.",
+      "correct_answer": "Das Auto, das vor dem Haus steht, gehört meinem Onkel.",
+      "verdict": "wrong",
+      "points_awarded": 0,
+      "points_max": 1,
+      "error_type": "grammar",
+      "explanation_child": "Du beschreibst, welches Auto gemeint ist. Probiere „Das Auto, welches vor dem Haus steht, …“: Weil „welches“ passt, schreibst du „das“ mit einem s.",
+      "note_adult": "Nach dem Komma ist das Relativpronomen „das“ mit dem Bezugswort „Auto“ erforderlich."
+     },
+     {
+      "number": "3",
+      "question": "Schreibweise von „gingen“ und „nach Hause“ prüfen",
+      "student_answer": "Nach der Schule giengen wir nach hause.",
+      "correct_answer": "Nach der Schule gingen wir nach Hause.",
+      "verdict": "wrong",
+      "points_awarded": 0,
+      "points_max": 2,
+      "error_type": "spelling",
+      "explanation_child": "Sprich dir die Formen vor: „ich ging – wir gingen“. Du schreibst beide mit i, ohne e. Bei „nach Hause“ schreibst du „Hause“ groß; auch „nachhause“ in einem Wort ist richtig.",
+      "note_adult": "Die Präteritumform enthält ein überflüssiges e; bei getrennter Schreibung muss „Hause“ großgeschrieben werden."
+     }
+    ],
+    "points_printed": false,
+    "strengths": [
+     "Das Komma vor dem Inhaltssatz steht richtig.",
+     "Der eingeschobene Relativsatz ist auf beiden Seiten mit Kommas abgegrenzt."
+    ],
+    "practice_focus": [
+     "Mit der Ersatzprobe „welches“ das Relativpronomen „das“ erkennen.",
+     "„dass“ verwenden, wenn der Nebensatz ausdrückt, was jemand glaubt oder hofft.",
+     "Die Schreibweisen „gingen“ und „nach Hause“ festigen."
+    ],
+    "practice": [
+     {
+      "question": "Setze ein: Ich hoffe, ___ es morgen schneit.",
+      "hint": "Der zweite Satzteil sagt, was du hoffst. Passt „welches“?",
+      "answer": "Ich hoffe, dass es morgen schneit."
+     },
+     {
+      "question": "Setze ein: Das Fahrrad, ___ im Hof steht, ist neu.",
+      "hint": "Lies den Satz mit „welches“ in der Lücke.",
+      "answer": "Das Fahrrad, das im Hof steht, ist neu."
+     },
+     {
+      "question": "Schreibe den Satz richtig: Gestern giengen wir zu Fuß nach hause.",
+      "hint": "Denke an „ich ging“. Prüfe dann den Anfangsbuchstaben von „Hause“.",
+      "answer": "Gestern gingen wir zu Fuß nach Hause."
+     }
+    ],
+    "summary_child": "Die Kommas hast du in beiden langen Sätzen richtig gesetzt. Prüfe als Nächstes das Wort nach dem Komma: Kannst du wie beim Auto „welches“ sagen, schreibst du „das“.",
+    "summary_adult": "Die Kommasetzung ist in beiden Satzgefügen korrekt, die Wahl zwischen „das“ und „dass“ jeweils vertauscht. Zur Übung eignen sich Satzpaare für die Ersatzprobe sowie eine kurze Wiederholung von „gingen“ und „nach Hause“.",
+    "legibility": "good",
+    "note": "Es sind keine Punkte vorgegeben. Bewertet wird je eine Zielstelle in den ersten beiden Sätzen und je ein Punkt für die beiden Rechtschreibstellen im dritten Satz."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-6.2-astra",
+    "recipe": "correction@1"
+   }
+  },
+  "E astra ohne Rezept": {
+   "model": "gpt-6.2-astra",
+   "detail": "high",
+   "px": [
+    1536,
+    2048
+   ],
+   "sekunden": 3.9,
+   "tokens": {
+    "input": 2955,
+    "output": 110
+   },
+   "eur": 0.0258,
+   "antwort": "1. Ich glaube, **dass** es morgen regnet.\n2. Das Auto, **das** vor dem Haus steht, gehört meinem Onkel.\n3. Nach der Schule **gingen** wir nach **Hause**.\n\n**Tipp:** Im zweiten Satz kannst du „das“ durch „welches“ ersetzen: „Das Auto, welches vor dem Haus steht, …“ Im ersten Satz klappt das nicht. Dort leitet „dass“ den Nebensatz ein, der sagt, was du glaubst.",
+   "meta": null
+  }
+ }
+}

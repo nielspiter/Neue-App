@@ -33,6 +33,22 @@ public struct ScanFlowConfig {
     /// Dieser Ablauf ist immer frei (z. B. Kontrollfoto zu einem gespeicherten Befund): Er startet auch ohne Abo
     /// und nach verbrauchten Gratis-Auswertungen und zählt nie als Gratis-Auswertung.
     public var isFreeOfCharge: Bool
+    /// Rezept im Vermittlungs-Dienst, falls die App mehrere Auswertungen hat (z. B. „Wert schätzen" und
+    /// „Inserat schreiben"). `nil` = das Rezept mit der Kennung der App.
+    public var recipeID: String?
+    /// Fotos schärfer hochladen (2048 statt 1280 Pixel). Einschalten, wenn kleine Schrift gelesen werden muss
+    /// (Briefe, Schularbeiten, Zutatenlisten, Etiketten).
+    public var sendsFineDetail: Bool
+    /// Frühere Fotos, die in der Kamera durchscheinend über dem Bild liegen (eines je Aufnahme), damit
+    /// Vorher und Nachher aus derselben Position entstehen. Ein- und ausblendbar, bleibt auf dem Gerät.
+    public var referenceImages: [UIImage]
+    /// Gleich nach dem ersten Foto auswerten, ohne zweiten Fingertipp. Zusatzfotos (`extraShots`) bleiben
+    /// freiwillig: Wer vor dem Auslösen „Weitere Fotos" antippt, nimmt sie wie gewohnt auf.
+    public var autoAnalyzeAfterFirstShot: Bool
+    /// Schwärzen vor dem Senden: Nach der Aufnahme zeigt der Ablauf eine Vorschau, in der Namensfelder schon
+    /// überdeckt sind und der Nutzer weitere Stellen schwärzen kann. Nur das geschwärzte Foto wird gesendet
+    /// und an die Ergebnisansicht gegeben. `nil` = kein Schwärzen.
+    public var redaction: RedactionConfig?
     /// Zusätzliche Angaben für die KI (z. B. Restkalorien des Tages).
     public var context: () -> [String: String]
 
@@ -46,6 +62,11 @@ public struct ScanFlowConfig {
         consentNote: String? = nil,
         startsWithFrontCamera: Bool = false,
         isFreeOfCharge: Bool = false,
+        recipeID: String? = nil,
+        sendsFineDetail: Bool = false,
+        referenceImages: [UIImage] = [],
+        autoAnalyzeAfterFirstShot: Bool = false,
+        redaction: RedactionConfig? = nil,
         context: @escaping () -> [String: String] = { [:] }
     ) {
         self.title = title
@@ -57,6 +78,11 @@ public struct ScanFlowConfig {
         self.consentNote = consentNote
         self.startsWithFrontCamera = startsWithFrontCamera
         self.isFreeOfCharge = isFreeOfCharge
+        self.recipeID = recipeID
+        self.sendsFineDetail = sendsFineDetail
+        self.referenceImages = Array(referenceImages.prefix(4))
+        self.autoAnalyzeAfterFirstShot = autoAnalyzeAfterFirstShot
+        self.redaction = redaction
         self.context = context
     }
 }
@@ -79,6 +105,12 @@ public struct ScanResult<Output> {
     /// Dieselben Fotos mit Ergänzungen des Nutzers neu auswerten (z. B. `["Marke": "Levi's"]`).
     /// Kostet keine weitere Gratis-Auswertung. Passendes Eingabe-Blatt: `CorrectionSheet`.
     public let reanalyze: ([String: String]) -> Void
+    /// Die Rückfrage des Nutzers, die in diesem Ergebnis beantwortet ist (`nil` = keine gestellt).
+    public let question: String?
+    /// Eine Rückfrage zum Ergebnis stellen („Warum ist das falsch?", „Was heißt das für mich?").
+    /// Dieselben Fotos werden mit der Frage neu ausgewertet; das Rezept liefert die Antwort in seinem
+    /// Feld `answer`. Zählt wie `reanalyze` und kostet keine weitere Gratis-Auswertung.
+    public let ask: (String) -> Void
 
     public var image: UIImage { images[0] }
     public var canReanalyze: Bool { reanalysesLeft > 0 }
@@ -128,6 +160,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
     enum Phase {
         case capture
         case quality([UIImage], PhotoIssue)
+        case redact([UIImage])
         case analyzing([UIImage])
         case result([UIImage], Output)
         case rejected([UIImage], ScanRejection)
@@ -142,6 +175,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
     @State private var isReanalysis = false
     @State private var countedScan = false
     @State private var presetUsed = false
+    @State private var question: String?
 
     /// - Parameters:
     ///   - presetImages: schon vorhandene Fotos (z. B. Standbild aus einem Video, altes Foto aus dem Verlauf).
@@ -173,7 +207,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
     /// Die Bezahlseite erscheint nur vor einem neuen Foto, nie mitten in einer Auswertung.
     private var needsPaywall: Bool {
         switch phase {
-        case .capture, .quality: return !config.isFreeOfCharge && !core.gate.canScan
+        case .capture, .quality, .redact: return !config.isFreeOfCharge && !core.gate.canScan
         case .analyzing, .result, .rejected, .failed: return false
         }
     }
@@ -216,8 +250,10 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
                         tips: config.tips,
                         descriptionPrompt: config.descriptionPrompt,
                         extraShots: config.extraShots,
-                        freeScansLeft: core.purchases.hasAccess || config.isFreeOfCharge ? nil : core.gate.freeScansLeft,
+                        freeScansLeft: core.purchases.hasAccess || config.isFreeOfCharge || (core.gate.freeScansLeft == 0 && core.gate.paidScansLeft > 0) ? nil : core.gate.freeScansLeft,
                         startsWithFrontCamera: config.startsWithFrontCamera,
+                        referenceImages: config.referenceImages,
+                        analyzesAfterFirstShot: config.autoAnalyzeAfterFirstShot,
                         userDescription: $userDescription,
                         onImages: { images in begin(images) },
                         onClose: close
@@ -233,8 +269,16 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
                     PhotoProblemView(
                         image: images[0], title: issue.title, message: issue.tip,
                         primaryTitle: L("failure.retake"), primary: { withAnimation { phase = .capture } },
-                        secondaryTitle: L("quality.anyway"), secondary: { start(images, reanalysis: false) },
+                        secondaryTitle: L("quality.anyway"), secondary: { proceed(images) },
                         close: close
+                    )
+                    .transition(.opacity)
+                case .redact(let images):
+                    RedactionView(
+                        images: images, config: config.redaction ?? RedactionConfig(),
+                        onDone: { redacted in start(redacted, reanalysis: false) },
+                        onRetake: { withAnimation { phase = .capture } },
+                        onClose: close
                     )
                     .transition(.opacity)
                 case .result(let images, let output):
@@ -244,7 +288,9 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
                         retake: { withAnimation { phase = .capture } },
                         corrections: corrections,
                         reanalysesLeft: reanalysesLeft,
-                        reanalyze: { additions in reanalyze(images, additions: additions) }
+                        reanalyze: { additions in reanalyze(images, additions: additions) },
+                        question: question,
+                        ask: { text in ask(images, question: text) }
                     ))
                     .transition(.move(edge: .bottom).combined(with: .opacity))
                 case .rejected(let images, let rejection):
@@ -267,7 +313,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
         .onAppear {
             // Nur für automatische Bildschirmfotos (`-shotScan YES`): direkt ein Beispiel auswerten.
             if isShotScan, case .capture = phase {
-                start([ImagePrep.placeholder(color: UIColor(core.config.theme.accent))], reanalysis: false)
+                start([QA.shotPhoto ?? ImagePrep.placeholder(color: UIColor(core.config.theme.accent))], reanalysis: false)
             } else {
                 startPresetIfReady()
             }
@@ -285,6 +331,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
         case .failed: return 3
         case .quality: return 4
         case .rejected: return 5
+        case .redact: return 6
         }
     }
 
@@ -310,11 +357,28 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
             Haptics.warning()
             withAnimation { phase = .quality(images, issue) }
         } else {
+            proceed(images)
+        }
+    }
+
+    /// Nach der Foto-Prüfung: erst schwärzen (falls die App das verlangt), dann auswerten.
+    private func proceed(_ images: [UIImage]) {
+        if config.redaction != nil, !isShotScan {
+            withAnimation { phase = .redact(images) }
+        } else {
             start(images, reanalysis: false)
         }
     }
 
     /// Dieselben Fotos mit Ergänzungen des Nutzers noch einmal auswerten.
+    private func ask(_ images: [UIImage], question text: String) {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard reanalysesLeft > 0, !trimmed.isEmpty else { return }
+        reanalysesLeft -= 1
+        question = String(trimmed.prefix(280))
+        start(images, reanalysis: true)
+    }
+
     private func reanalyze(_ images: [UIImage], additions: [String: String]) {
         guard reanalysesLeft > 0 else { return }
         reanalysesLeft -= 1
@@ -328,12 +392,13 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
         isReanalysis = reanalysis
         if !reanalysis {
             corrections = [:]
+            question = nil
             reanalysesLeft = ScanLimits.reanalyses
         }
         phase = .analyzing(images)
         task = Task { @MainActor in
             let started = Date()
-            let jpegs = images.compactMap { ImagePrep.uploadJPEG($0) }
+            let jpegs = images.compactMap { ImagePrep.uploadJPEG($0, fine: config.sendsFineDetail) }
             guard jpegs.count == images.count else {
                 phase = .failed(images, .unreadable)
                 return
@@ -342,11 +407,12 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
             let trimmed = userDescription.trimmingCharacters(in: .whitespacesAndNewlines)
             if !trimmed.isEmpty { context["description"] = trimmed }
             if let correction = Corrections.text(corrections) { context[Corrections.contextKey] = correction }
+            if let question { context["user_question"] = question }
             do {
-                let (output, fromCache) = try await core.analysis.analyzeDetailed(Output.self, imagesJPEG: jpegs, context: context)
+                let (output, fromCache) = try await core.analysis.analyzeDetailed(Output.self, imagesJPEG: jpegs, context: context, recipeID: config.recipeID)
                 // Kein künstliches Warten: nur so lange, dass der Übergang nicht flackert.
                 let elapsed = Date().timeIntervalSince(started)
-                let minimum = fromCache ? 0.4 : 0.9
+                let minimum = 0.4
                 if elapsed < minimum { try await Task.sleep(nanoseconds: UInt64((minimum - elapsed) * 1_000_000_000)) }
                 try Task.checkCancellation()
                 if let rejected = rejection(output) {

@@ -8,24 +8,45 @@
  "antwort": {
   "is_fashion_item": false,
   "item": {
-   "title": "Steinskulptur Tierfigur auf Sockel",
+   "title": "Steinskulptur Tierfigur",
    "brand": "",
-   "category": "Dekoration / Skulptur",
+   "category": "Skulptur",
    "size": "",
    "color": "Grau",
-   "material": "Stein",
+   "material": "vermutlich Stein",
    "audience": "unknown"
   },
   "brand_confidence": "low",
+  "item_group": "other",
+  "price_class": "no_name",
+  "brand_clues": [],
+  "material_basis": "visual",
+  "tags_attached": false,
+  "close_up": false,
+  "luxury_suspected": false,
+  "new_price": 0,
+  "notable": "",
+  "asking_price_seen": 0,
+  "price_reason": "Die Steinskulptur ist ein schweres Deko-Objekt ohne erkennbaren Künstler- oder Markenbezug; der Zustand wirkt gebraucht, was den Preis drückt.",
+  "evidence": {
+   "kind": "vollständige Skulptur im Außenbereich",
+   "brand": "",
+   "size": "",
+   "material": "Form und Oberfläche"
+  },
   "condition": {
    "grade": "good",
-   "flaws": [],
-   "summary": "Der Zustand wirkt insgesamt gut; keine klaren sichtbaren Schäden erkennbar, Details sind auf dem Foto aber nur eingeschränkt beurteilbar."
+   "flaws": [
+    "Witterungsspuren",
+    "Verschmutzung am Sockel",
+    "leichte Verfärbungen unten am Sockel"
+   ],
+   "summary": "Gebraucht mit sichtbaren Witterungsspuren; Funktion nicht relevant."
   },
   "price": {
    "low": 80,
-   "typical": 180,
-   "high": 350,
+   "typical": 150,
+   "high": 250,
    "currency": "EUR"
   },
   "markets": [
@@ -34,44 +55,45 @@
     "low": 0,
     "typical": 0,
     "high": 0,
-    "sell_days": 999,
-    "note": "Für solche schweren Dekoobjekte meist ungeeignet."
+    "sell_days": 0,
+    "note": "Für schwere Deko-Skulpturen kaum geeignet."
    },
    {
     "marketplace": "kleinanzeigen",
     "low": 80,
-    "typical": 180,
-    "high": 350,
+    "typical": 150,
+    "high": 250,
     "sell_days": 45,
-    "note": "Lokale Abholung passt gut wegen Gewicht und Größe."
+    "note": "Lokale Abholung passt wegen Gewicht und Größe am besten."
    },
    {
     "marketplace": "ebay",
     "low": 70,
-    "typical": 150,
-    "high": 300,
+    "typical": 140,
+    "high": 220,
     "sell_days": 60,
-    "note": "Bundesweite Reichweite, aber Versand ist aufwendig und teuer."
+    "note": "Bundesweite Reichweite hilft, aber Versand ist aufwendig."
    }
   ],
   "best_market": "kleinanzeigen",
   "listing": {
-   "title": "Steinskulptur Tierfigur auf Sockel",
-   "description": "Steinskulptur/Tierfigur auf Sockel, grau. Material wirkt wie Stein; genaue Herkunft ist auf dem Foto nicht erkennbar. Zustand insgesamt gut, keine klaren sichtbaren Schäden auf den Fotos. Privatverkauf.",
+   "title": "Steinskulptur Tierfigur",
+   "description": "Dekorative Skulptur aus Stein mit Sockel. Gebraucht mit sichtbaren Witterungsspuren und Verfärbungen am unteren Sockel. Verkauf von privat, ohne Garantie oder Rücknahme.",
    "hashtags": [
-    "Steinskulptur",
-    "Tierfigur",
-    "Deko",
+    "Skulptur",
     "Stein",
-    "Sockel"
+    "Deko",
+    "Gartenobjekt",
+    "Tierfigur"
    ]
   },
   "tips": [
-   "Mehrere Fotos aus allen Seiten und vom Sockel einstellen.",
-   "Als schwere Deko mit Abholung anbieten, das erhöht die Chancen.",
-   "Kurz prüfen, ob eine Signatur oder Unterseite mit Infos vorhanden ist und mitfotografieren."
+   "Mit Maßangaben und Gewicht inserieren, damit Käufer die Abholung besser einschätzen können.",
+   "Die Skulptur vor dem Fotografieren reinigen, damit die Oberfläche besser wirkt.",
+   "Nur mit Abholung anbieten, das erhöht die Chance auf einen schnellen Verkauf."
   ],
   "search_query": "Steinskulptur Tierfigur",
-  "note": "Ohne Marke, Herkunft und genaue Größe ist die Preisrange nur grob schätzbar."
+  "note": "Ohne Künstler- oder Herkunftsnachweis ist die Einordnung nur als Dekoobjekt möglich.",
+  "price_source": "unclear"
  }
 }

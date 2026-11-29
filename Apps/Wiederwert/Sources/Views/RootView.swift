@@ -8,15 +8,16 @@ struct RootView: View {
     @Environment(\.modelContext) private var context
     @State private var tab = "home"
     @State private var showScan = false
+    @State private var showBargain = false
 
     var body: some View {
         TabShell(
             tabs: [
-                ShellTab(id: "home", title: T("tab.home"), systemImage: "house") {
-                    HomeView(onScan: { showScan = true }, onShowItems: { tab = "items" })
+                ShellTab(id: "home", title: T("tab.stack"), systemImage: "square.stack.3d.up.fill") {
+                    StackView(onScan: { showScan = true })
                 },
-                ShellTab(id: "items", title: T("tab.items"), systemImage: "hanger") {
-                    ItemsView(onScan: { showScan = true })
+                ShellTab(id: "bargain", title: T("tab.bargain"), systemImage: "magnifyingglass") {
+                    BargainView(onCheck: { showBargain = true })
                 },
                 ShellTab(id: "earnings", title: T("tab.earnings"), systemImage: "banknote") {
                     EarningsView(onScan: { showScan = true })
@@ -27,6 +28,7 @@ struct RootView: View {
             ],
             selection: $tab,
             scanLabel: T("scan.button"),
+            scanTitle: T("scan.button"),
             onScan: { showScan = true }
         )
         .badgeCelebration(store: badges)
@@ -49,17 +51,34 @@ struct RootView: View {
                     canReanalyze: scan.canReanalyze,
                     onCorrect: scan.reanalyze,
                     onDone: { saved in
-                        if saved { tab = "items" }
+                        if saved { tab = "home" }
                         scan.close()
                     }
                 )
             }
         }
-        .reviewPrompt(core: core, isBusy: showScan)
+        .fullScreenCover(isPresented: $showBargain) {
+            ScanFlowView<ResaleAnalysis, BargainResultView>(
+                config: AppRecipe.scanConfig(answers: OnboardingStore.load(), checkingOffer: true),
+                countsAsScan: { $0.isUsable },
+                rejection: { output in
+                    output.isUsable ? nil : ScanRejection(title: T("result.none.title"), tip: output.note.isEmpty ? T("bargain.none.body") : output.note)
+                },
+                onClose: { showBargain = false }
+            ) { scan in
+                BargainResultView(
+                    image: scan.image, analysis: scan.output, isDemo: scan.isDemo,
+                    onRetake: scan.retake,
+                    onDone: { scan.close() }
+                )
+            }
+        }
+        .reviewPrompt(core: core, isBusy: showScan || showBargain)
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
             guard wants else { return }
             core.wantsImmediateScan = false
-            showScan = true
+            // Bildschirmfoto der Angebots-Prüfung (`-shotBargain YES`).
+            if UserDefaults.standard.bool(forKey: "shotBargain") { showBargain = true } else { showScan = true }
         }
     }
 }
@@ -76,28 +95,37 @@ enum ScreenshotSupport {
               let url = Bundle.main.url(forResource: "DemoItem", withExtension: "json"),
               let data = try? Data(contentsOf: url),
               let demo = try? JSONDecoder().decode(ResaleAnalysis.self, from: data) else { return }
+        // Passend zu den freien Beispielfotos sample-1 … sample-5 (Resources/Samples/LIZENZEN.md), ohne Markennamen.
         let samples: [(String, String, Double, SaleStage, Double)] = [
-            ("Levi's 501 Jeans", "Levi's", 28, .listed, 0),
-            ("Patagonia Fleecejacke", "Patagonia", 55, .priced, 0),
-            ("Adidas Samba Sneaker", "Adidas", 45, .done, 42),
-            ("COS Wollmantel", "COS", 70, .done, 64),
-            ("Zara Blazer", "Zara", 18, .valued, 0)
+            ("Wollpullover mit Zopfmuster", "Pullover", 28, .listed, 0),
+            ("Braune Lederschuhe", "Halbschuhe", 40, .priced, 0),
+            ("Schwarze Sneaker", "Sneaker", 30, .done, 28),
+            ("Lederstiefel mit Kroko-Prägung", "Stiefel", 60, .done, 55),
+            ("Sakko aus Wollstoff", "Sakko", 18, .valued, 0)
         ]
         for (index, sample) in samples.enumerated() {
             var analysis = demo
             analysis.item.title = sample.0
-            analysis.item.brand = sample.1
+            analysis.item.brand = ""
+            analysis.item.category = sample.1
+            analysis.item.size = ""
+            analysis.item.material = ""
+            analysis.brandConfidence = "low"
             analysis.listing.title = sample.0
             let factor = sample.2 / max(demo.price.typical, 1)
             analysis.price = PriceEstimate(low: demo.price.low * factor, typical: sample.2, high: demo.price.high * factor, currency: demo.price.currency)
             analysis.markets = demo.markets.map {
                 MarketQuote(marketplace: $0.marketplace, low: $0.low * factor, typical: $0.typical * factor, high: $0.high * factor, sellDays: $0.sellDays, note: $0.note)
             }
-            let item = ClosetItem(analysis: analysis, photo: nil, strategy: .fair)
+            // Freie Beispielfotos (Lizenz in Resources/Samples/LIZENZEN.md), falls vorhanden.
+            let photo = Bundle.main.url(forResource: "sample-\(index + 1)", withExtension: "jpg")
+                .flatMap { try? Data(contentsOf: $0) }.flatMap(UIImage.init(data:)).flatMap { ImagePrep.thumbnailJPEG($0) }
+            let item = ClosetItem(analysis: analysis, photo: photo, strategy: .fair)
             item.createdAt = Calendar.current.date(byAdding: .day, value: -index * 2, to: .now) ?? .now
             item.stage = sample.3
             if sample.3 >= .priced { item.askingPrice = Money.roundedToFriendly(sample.2 * 1.1) }
             if sample.3 >= .listed { item.listedAt = item.createdAt }
+            if sample.3 >= .priced { item.listingReadyAt = item.createdAt }
             if sample.3.isSold {
                 item.soldPrice = sample.4
                 item.soldAt = item.createdAt
@@ -106,6 +134,21 @@ enum ScreenshotSupport {
             context.insert(item)
         }
         try? context.save()
+        if Selling.loadBargains().isEmpty {
+            let checks: [(String, Double, PriceEstimate)] = [
+                ("Wollmantel, Kamel", 35, PriceEstimate(low: 40, typical: 55, high: 70)),
+                ("Ledergürtel, braun", 15, PriceEstimate(low: 8, typical: 12, high: 16)),
+                ("Sneaker, weiß", 60, PriceEstimate(low: 25, typical: 35, high: 45))
+            ]
+            for (offset, check) in checks.enumerated().reversed() {
+                Selling.saveBargain(BargainCheck(
+                    title: check.0, asking: check.1, estimate: check.2,
+                    verdict: Selling.bargainVerdict(asking: check.1, estimate: check.2),
+                    offer: Selling.counterOffer(asking: check.1, estimate: check.2),
+                    date: Calendar.current.date(byAdding: .day, value: -offset, to: .now) ?? .now
+                ))
+            }
+        }
         let all = (try? context.fetch(FetchDescriptor<ClosetItem>())) ?? []
         Achievements.evaluate(items: all, badges: badges)
         badges.justUnlocked = nil

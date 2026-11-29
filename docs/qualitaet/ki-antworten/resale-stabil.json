@@ -8,70 +8,92 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "Schwarze Lederjacke mit Reißverschluss",
+   "title": "Lederjacke",
    "brand": "",
-   "category": "Jacke",
+   "category": "Lederjacke",
    "size": "",
    "color": "Schwarz",
-   "material": "Leder",
+   "material": "vermutlich Leder",
    "audience": "unknown"
   },
   "brand_confidence": "low",
+  "item_group": "jacket_coat",
+  "price_class": "no_name",
+  "brand_clues": [],
+  "material_basis": "visual",
+  "tags_attached": false,
+  "close_up": true,
+  "luxury_suspected": false,
+  "new_price": 0,
+  "notable": "",
+  "asking_price_seen": 0,
+  "price_reason": "Die Lederjacke wirkt gebraucht mit sichtbaren Falten und Tragespuren; ohne erkennbare Marke liegt der Wiederverkaufspreis eher im unteren Bereich.",
+  "evidence": {
+   "kind": "Lederoberfläche und Reißverschlüsse",
+   "brand": "",
+   "size": "",
+   "material": "Optik der Oberfläche"
+  },
   "condition": {
    "grade": "good",
-   "flaws": [],
-   "summary": "Der Zustand wirkt insgesamt ordentlich; Leder mit normaler Nutzungsspuren und ohne klar erkennbare größere Schäden. Eine genaue Beurteilung ist wegen des Bildausschnitts eingeschränkt."
+   "flaws": [
+    "sichtbare Falten und Knicke",
+    "leichte Tragespuren an den Kanten",
+    "keine Gesamtansicht vorhanden"
+   ],
+   "summary": "Der Zustand wirkt gebraucht, aber ordentlich; die Funktion wurde nicht geprüft und es ist nur eine Detailaufnahme zu sehen."
   },
   "price": {
-   "low": 25,
-   "typical": 45,
-   "high": 70,
+   "low": 11,
+   "typical": 14,
+   "high": 18,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 25,
-    "typical": 45,
-    "high": 70,
+    "low": 11,
+    "typical": 14,
+    "high": 18,
     "sell_days": 14,
-    "note": "Passt gut für Modekäufer, wenn die Jacke sauber präsentiert und gut vermessen ist."
+    "note": "Passt gut zu Modekäufern, wenn später noch eine Gesamtansicht ergänzt wird."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 20,
-    "typical": 40,
-    "high": 60,
-    "sell_days": 10,
-    "note": "Gut für lokale Abholung, aber Lederjacken werden dort oft etwas günstiger verhandelt."
+    "low": 9,
+    "typical": 12,
+    "high": 15,
+    "sell_days": 18,
+    "note": "Lokal oft etwas günstiger, dafür mit Abholung und schnellerem Verkauf möglich."
    },
    {
     "marketplace": "ebay",
-    "low": 30,
-    "typical": 50,
-    "high": 80,
-    "sell_days": 21,
-    "note": "Sinnvoll, wenn die Jacke hochwertig wirkt oder Käufer überregional suchen."
+    "low": 10,
+    "typical": 13,
+    "high": 17,
+    "sell_days": 25,
+    "note": "Für eine markenlose Lederjacke möglich, aber meist langsamer als auf Vinted."
    }
   ],
   "best_market": "vinted",
   "listing": {
-   "title": "Lederjacke schwarz Reißverschluss",
-   "description": "Schwarze Lederjacke für Damen oder Herren, genaue Größe ist auf dem Foto nicht erkennbar. Material: Leder. Zustand: gebraucht mit normalen Nutzungsspuren, keine größeren Mängel erkennbar. Private sale.",
+   "title": "Lederjacke schwarz",
+   "description": "Gebrauchte Lederjacke in Schwarz mit sichtbaren Tragespuren und Falten. Es ist nur eine Detailaufnahme vorhanden, daher bitte den Gesamtzustand zusätzlich prüfen. Privatverkauf.",
    "hashtags": [
     "lederjacke",
     "schwarz",
     "jacke",
-    "reissverschluss",
-    "vintage"
+    "vintage",
+    "gebraucht"
    ]
   },
   "tips": [
-   "Ein Foto vom Etikett und von allen Verschlüssen hinzufügen.",
-   "Die Jacke lüften, reinigen und glatt auslegen; das verbessert den Ersteindruck.",
-   "Maße und Größe nachreichen, das erhöht die Nachfrage deutlich."
+   "Eine Gesamtansicht und Fotos von Innenfutter, Kragen und Ärmeln ergänzen.",
+   "Die Jacke sauber abwischen und glatt aufhängen, damit die Oberfläche besser wirkt.",
+   "Marke, Größe und Materialetikett fotografieren, falls vorhanden."
   ],
   "search_query": "Lederjacke schwarz",
-  "note": "Marke und Größe sind nicht erkennbar, daher nur eine konservative Schätzung."
+  "note": "Nur eine Detailaufnahme; Marke und genaue Ausführung sind nicht erkennbar.",
+  "price_source": "table"
  }
 }

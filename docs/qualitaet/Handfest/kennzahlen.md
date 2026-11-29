@@ -1,12 +1,12 @@
 # Kennzahlen Handfest
 
-Stand: 2026-11-28 21:46 UTC. 8 von 18 gemessen, 2 unter der Schwelle.
+Stand: 2026-11-29 08:11 UTC. 10 von 18 gemessen, 5 unter der Schwelle.
 Quellen: Rundgang-Roboter (`qualitaet.yml`), KI-Testfotos (`ki-testfotos.yml`), Bildvergleich der Rundgang-Fotos.
 
 | Kennzahl | Wert | Schwelle | Stand | Hinweis |
 | --- | --- | --- | --- | --- |
-| Sperrfehler im verdeckten Freigabesatz | noch nicht gemessen | 0 | offen | ein einziger sperrt die Einreichung (Messlatte 3.0) |
-| Richtige Fälle im Freigabesatz | noch nicht gemessen | ≥ 85 % | offen | Anzahl siehe Wert |
+| Sperrfehler im verdeckten Freigabesatz | 2 | 0 | Befund | ein einziger sperrt die Einreichung (Messlatte 3.0) |
+| Richtige Fälle im Freigabesatz | 53 % (8 von 15) | ≥ 85 % | Befund | Anzahl siehe Wert |
 | Erkennungsrate Testfotos | 87 % (13 von 15) | ≥ 85 % | erfüllt |  |
 | Wiederholbarkeit (gleiches Foto 5×) | 5 von 5 gleich, Streuung 357 % | 5 von 5 gleich, Streuung ≤ 10 % | Befund |  |
 | Ablehnung von Fehlfotos | 75 % (3 von 4) | ≥ 90 % | Befund |  |
@@ -21,5 +21,5 @@ Quellen: Rundgang-Roboter (`qualitaet.yml`), KI-Testfotos (`ki-testfotos.yml`), 
 | Abgeschnitten bei größter Schrift | noch nicht gemessen | 0 | offen |  |
 | Knöpfe ohne Vorlese-Beschriftung | noch nicht gemessen | 0 | offen |  |
 | App-Größe | noch nicht gemessen | < 30 MB | offen | Simulator-Debug-Bau, Trendwert |
-| Bild-Ähnlichkeit zur ähnlichsten Schwester-App | 83 % (mit GainPlate) | < 90 % (vorläufig) | erfüllt | Grenzwert nach erster Messung festlegen |
+| Bild-Ähnlichkeit zur ähnlichsten Schwester-App | 100 % (mit Laechelcheck) | < 90 % (vorläufig) | Befund | Grenzwert nach erster Messung festlegen |
 | Gleiche Sätze wie die ähnlichste Schwester-App | 0 % | < 15 % (vorläufig) | erfüllt |  |

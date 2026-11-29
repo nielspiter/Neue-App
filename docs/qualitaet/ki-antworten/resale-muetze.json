@@ -8,72 +8,94 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "SPORT Strickmütze mit Bommel",
-   "brand": "SPORT",
+   "title": "SPORT Mütze",
+   "brand": "",
    "category": "Mütze",
    "size": "",
    "color": "Schwarz/Creme",
-   "material": "Wolle/Strick (nicht sicher erkennbar)",
+   "material": "vermutlich Wolle-Mix",
    "audience": "unisex"
   },
   "brand_confidence": "low",
+  "item_group": "small_accessory",
+  "price_class": "no_name",
+  "brand_clues": [
+   "Etikett mit Aufdruck „SPORT“",
+   "US-Flaggen-Detail am Label"
+  ],
+  "material_basis": "visual",
+  "tags_attached": true,
+  "close_up": false,
+  "luxury_suspected": false,
+  "new_price": 0,
+  "notable": "",
+  "asking_price_seen": 0,
+  "price_reason": "Eine einfache Strickmütze ohne klar erkennbare Marke; der Zustand wirkt gebraucht, der Wert bleibt daher niedrig.",
+  "evidence": {
+   "kind": "Mütze mit Bommel und Strickbund",
+   "brand": "Etikett mit „SPORT“ vorne",
+   "size": "",
+   "material": "Strickoptik"
+  },
   "condition": {
    "grade": "good",
    "flaws": [
-    "leichte Fussel/Materialnutzung sichtbar"
+    "leichte Fussel/Pilling sichtbar",
+    "Etikett hängt noch dran"
    ],
-   "summary": "Der Zustand wirkt insgesamt gut; kleine Gebrauchsspuren und Fussel sind sichtbar, sonst keine klaren Schäden erkennbar."
+   "summary": "Gebrauchter, insgesamt ordentlicher Zustand; das Etikett ist noch vorhanden."
   },
   "price": {
-   "low": 8,
-   "typical": 12,
-   "high": 18,
+   "low": 2,
+   "typical": 3,
+   "high": 4,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 8,
-    "typical": 12,
-    "high": 18,
+    "low": 2,
+    "typical": 3,
+    "high": 4,
     "sell_days": 14,
-    "note": "Passt gut zu Modekäufern und für eine einfache Einzelmütze."
+    "note": "Passt gut zu Modekäufern, die günstige Accessoires suchen."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 5,
-    "typical": 10,
-    "high": 15,
-    "sell_days": 21,
-    "note": "Lokaler Verkauf ist möglich, aber bei einer einzelnen Mütze oft mit etwas Haggling."
+    "low": 2,
+    "typical": 3,
+    "high": 3,
+    "sell_days": 10,
+    "note": "Lokal oft nur mit kleinem Preis interessant."
    },
    {
     "marketplace": "ebay",
-    "low": 7,
-    "typical": 11,
-    "high": 17,
-    "sell_days": 30,
-    "note": "Weniger ideal als Vinted, außer bei gezielter Suche nach Winter-Accessoires."
+    "low": 2,
+    "typical": 3,
+    "high": 4,
+    "sell_days": 21,
+    "note": "Für eine einfache Mütze meist weniger stark als Vinted."
    }
   ],
   "best_market": "vinted",
   "listing": {
-   "title": "SPORT Strickmütze Bommel schwarz/creme",
-   "description": "Strickmütze von SPORT in Schwarz/Creme mit Bommel. Einheitsgröße, das Material ist auf dem Foto nicht sicher erkennbar. Der Zustand ist gut, leichte Fussel bzw. Materialnutzung sind sichtbar. Privatverkauf.",
+   "title": "SPORT Mütze schwarz/creme mit Bommel",
+   "description": "Strickmütze mit Bommel in Schwarz und Creme. Der Zustand ist gebraucht und ordentlich. Leichte Fussel sind sichtbar, das Etikett ist noch dran. Privatverkauf.",
    "hashtags": [
-    "strickmütze",
-    "bommelmütze",
-    "wintermütze",
-    "sport",
+    "Mütze",
+    "Strickmütze",
+    "Bommel",
+    "Winteraccessoire",
     "unisex"
    ]
   },
   "tips": [
-   "Das Label und die seitliche Flagge zusätzlich scharf fotografieren.",
-   "Vor dem Einstellen kurz entpillen bzw. Fussel entfernen.",
-   "Im Herbst/Winter verkaufen, dann ist die Nachfrage höher."
+   "Vor dem Fotografieren Fussel entfernen und die Mütze glatt ziehen.",
+   "Das Etikett und die Seitenansicht zusätzlich zeigen.",
+   "Im Herbst/Winter einstellen, dann verkauft sie sich meist schneller."
   ],
-  "search_query": "SPORT Strickmütze Bommel",
-  "note": "Marke und Material sind nur schwach erkennbar, daher konservative Schätzung."
+  "search_query": "SPORT Mütze",
+  "note": "Die Marke ist nicht sicher lesbar, daher nur niedrig eingestuft.",
+  "price_source": "table"
  }
 }
