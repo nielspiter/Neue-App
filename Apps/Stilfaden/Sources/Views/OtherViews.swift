@@ -44,6 +44,11 @@ struct BalanceView: View {
                         StatTile(value: "\(wornThisMonth)", label: T("balance.month"), systemImage: "calendar")
                         StatTile(value: "\(Streaks.compute(dates: events.map(\.date)).current)", label: T("balance.streak"), systemImage: "flame.fill")
                     }
+                    if Unconfirmed.count(garments.map(\.needsCheck)) > 0 {
+                        Label(T("unsure.balance", Unconfirmed.count(garments.map(\.needsCheck)), garments.count),
+                              systemImage: "questionmark.circle.fill")
+                            .font(theme.font(.footnote)).foregroundStyle(.orange)
+                    }
                     WearMonthCard(dates: events.map(\.date))
                     if !sleepers.isEmpty { pieceList(T("balance.sleepers"), T("balance.sleepers.sub"), sleepers.prefix(3), symbol: "moon.zzz.fill") }
                     if !favourites.isEmpty { pieceList(T("balance.favs"), T("balance.favs.sub"), favourites.prefix(3), symbol: "heart.fill") }

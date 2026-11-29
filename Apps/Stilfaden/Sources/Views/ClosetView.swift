@@ -91,7 +91,7 @@ struct ClosetView: View {
     private var exportText: String {
         ClosetExport.csv(garments.map {
             ClosetExport.Row(name: $0.name, category: $0.category.title, color: $0.colorName,
-                             price: $0.price, wears: $0.wearCount, lastWorn: $0.lastWorn)
+                             price: $0.price, wears: $0.wearCount, lastWorn: $0.lastWorn, needsCheck: $0.needsCheck)
         })
     }
 
@@ -129,6 +129,15 @@ struct GarmentTile: View {
                 GarmentArt(garment: garment)
                     .frame(height: 140)
                     .frame(maxWidth: .infinity)
+                if garment.needsCheck {
+                    Label(T("unsure.badge"), systemImage: "questionmark.circle.fill")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(.orange)
+                        .padding(.horizontal, 8).padding(.vertical, 5)
+                        .background(.regularMaterial, in: Capsule())
+                        .padding(8)
+                        .frame(maxWidth: .infinity, alignment: .topLeading)
+                }
                 if sleeper {
                     Image(systemName: "moon.zzz.fill")
                         .font(.caption.weight(.bold))
@@ -187,6 +196,19 @@ struct GarmentDetailView: View {
                 }
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
+            }
+
+            if garment.needsCheck {
+                Section {
+                    Label(T("unsure.detail"), systemImage: "questionmark.circle.fill").foregroundStyle(.orange)
+                    Button {
+                        withAnimation { garment.needsCheck = false }
+                        try? context.save()
+                        Haptics.success()
+                    } label: { Label(T("unsure.confirm"), systemImage: "checkmark.circle") }
+                } footer: {
+                    Text(T("unsure.detail.footer"))
+                }
             }
 
             Section(T("detail.section.piece")) {

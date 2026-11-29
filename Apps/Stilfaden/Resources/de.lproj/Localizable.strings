@@ -1,4 +1,13 @@
 /* Stilfaden */
+"export.check.ok" = "bestätigt";
+"export.check.open" = "unsicher, nicht bestätigt";
+"unsure.badge" = "Prüfen";
+"unsure.detail" = "Unsicher erkannt: Stimmen Art, Farbe und Name?";
+"unsure.detail.footer" = "Bis du bestätigst, steht das Teil überall mit „Prüfen“: im Schrank, in Kombis, in der Bilanz und in der Tabelle. Falsches änderst du unten.";
+"unsure.confirm" = "Stimmt so";
+"unsure.balance" = "%d von %d Teilen noch nicht bestätigt (unsicher erkannt).";
+"unsure.share.items" = "Hinweis: %d Teil(e) unsicher erkannt.";
+"unsure.share.rating" = "Hinweis: Das Foto war schwer zu beurteilen.";
 "today.week" = "Woche planen";
 "week.title" = "Woche planen";
 "week.footer" = "Wähle je Tag den Anlass. Stilfaden verteilt Kombis aus deinem Schrank, ohne dasselbe Oberteil an zwei Tagen hintereinander. Morgens steht die Kombi auf „Heute“.";
@@ -356,7 +365,7 @@
 "detail.merge.footer" = "Doppelt erkannt? Zusammenlegen zählt die Tragetage zusammen.";
 "closet.export" = "Schrank als Tabelle teilen";
 "closet.export.title" = "Mein Kleiderschrank";
-"export.header" = "Name;Kategorie;Farbe;Kaufpreis;Getragen;Kosten pro Tragen;Zuletzt getragen";
+"export.header" = "Name;Kategorie;Farbe;Kaufpreis;Getragen;Kosten pro Tragen;Zuletzt getragen;Erkennung";
 "detail.sleeper.hint" = "Seit über 90 Tagen nicht getragen. Probier es diese Woche in einer Kombi unter „Heute“.";
 "result.conf.high" = "Gut erkennbar";
 "result.conf.medium" = "Teilweise erkennbar";

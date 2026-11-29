@@ -196,6 +196,7 @@ struct OutfitResultView: View {
         var lines = [shown.rating.verdict, shown.rating.summary]
         lines.append("\(T("result.colors")): \(shown.rating.colors.title) · \(T("result.coherence")): \(shown.rating.coherence.title) · \(T("result.occasion")): \(shown.rating.occasionMatch.title)")
         if let tip = shown.improvements.first?.tip { lines.append(T("result.share.tip", tip)) }
+        if let note = Unconfirmed.shareNote(shown) { lines.append(note) }
         lines.append(T("result.share.footer"))
         return lines.joined(separator: "\n")
     }

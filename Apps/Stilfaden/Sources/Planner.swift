@@ -224,6 +224,8 @@ enum ClosetExport {
         let price: Double?
         let wears: Int
         let lastWorn: Date?
+        /// Unsicher erkannt und noch nicht bestätigt.
+        var needsCheck = false
     }
 
     static func csv(_ rows: [Row]) -> String {
@@ -238,7 +240,8 @@ enum ClosetExport {
             let price = row.price.map { String(format: "%.2f", $0) } ?? ""
             let cpw = WearMath.costPerWear(price: row.price, wears: row.wears).map { String(format: "%.2f", $0) } ?? ""
             let last = row.lastWorn.map { formatter.string(from: $0) } ?? ""
-            lines.append([cell(row.name), cell(row.category), cell(row.color), price, "\(row.wears)", cpw, last].joined(separator: ";"))
+            lines.append([cell(row.name), cell(row.category), cell(row.color), price, "\(row.wears)", cpw, last,
+                          row.needsCheck ? T("export.check.open") : T("export.check.ok")].joined(separator: ";"))
         }
         return lines.joined(separator: "\n")
     }

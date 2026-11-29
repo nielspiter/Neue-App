@@ -64,6 +64,24 @@ struct DetectedItem: Codable, Equatable, Hashable {
     var garmentCategory: GarmentCategory { GarmentCategory(rawValue: category) ?? .accessory }
 }
 
+/// Ein offener Zustand bleibt überall offen (Messlatte Nr. 37): Schrank, Kombis, Bilanz, Export, Sicherung und Teilen
+/// lesen alle dasselbe Feld `Garment.needsCheck` bzw. dieselbe Sicherheit der Auswertung.
+enum Unconfirmed {
+    /// Nur „unsure“ gilt als offen; „medium“ und „sure“ werden wie bisher übernommen.
+    static func needsCheck(_ item: DetectedItem) -> Bool { item.confidence == "unsure" }
+
+    /// Wie viele der Teile noch zu prüfen sind (gleiche Grundmenge wie die Gesamtzahl).
+    static func count(_ flags: [Bool]) -> Int { flags.filter { $0 }.count }
+
+    /// Hinweiszeile für geteilte Texte, wenn etwas in der Auswertung unsicher ist, sonst nil.
+    static func shareNote(_ analysis: OutfitAnalysis) -> String? {
+        let open = analysis.items.filter(needsCheck).count
+        if open > 0 { return T("unsure.share.items", open) }
+        if analysis.rating.confidence == "low" { return T("unsure.share.rating") }
+        return nil
+    }
+}
+
 /// Stufe je Aspekt, bewusst ohne Zahl (keine Note für ein Foto mit einem Menschen darauf).
 enum Level: String, Codable {
     case strong, good, improve
@@ -293,6 +311,8 @@ final class Garment {
     var lastWorn: Date?
     var addedAt: Date = Date()
     @Attribute(.externalStorage) var photo: Data?
+    /// Unsicher erkannt und vom Nutzer noch nicht bestätigt (Messlatte Nr. 37): zeigt überall „prüfen“.
+    var needsCheck: Bool = false
 
     init(name: String, category: GarmentCategory, colorName: String, colorHex: String, formality: Int = 3,
          warmth: Warmth = .medium, occasions: [Occasion] = [], price: Double? = nil, photo: Data? = nil) {
@@ -315,6 +335,7 @@ final class Garment {
         )
         self.pattern = item.pattern
         self.material = item.material
+        self.needsCheck = Unconfirmed.needsCheck(item)
     }
 
     var category: GarmentCategory {

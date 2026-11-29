@@ -293,7 +293,12 @@ struct SuggestionCard: View {
                         Swatch(hex: garment.colorHex, category: garment.category, size: 38)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(garment.name).font(theme.font(.subheadline, weight: .semibold)).lineLimit(1)
-                            Text(detail(garment)).font(theme.font(.caption)).foregroundStyle(.secondary)
+                            if garment.needsCheck {
+                                Label(T("unsure.badge"), systemImage: "questionmark.circle.fill")
+                                    .font(theme.font(.caption, weight: .semibold)).foregroundStyle(.orange)
+                            } else {
+                                Text(detail(garment)).font(theme.font(.caption)).foregroundStyle(.secondary)
+                            }
                         }
                         Spacer(minLength: 0)
                     }

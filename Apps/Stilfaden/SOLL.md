@@ -317,3 +317,12 @@ im Bild, Postfach durchsuchen, Gemeinschaft und Läden, Konto-Pflicht, Bezahlsei
 
 **Eigenes obendrauf:** Rückmeldung aufs erste Foto ohne angelegten Schrank; Wiedererkennen bekannter Teile; Lücken statt
 Kauf-Tipps; korrigieren und neu auswerten; ein ehrlicher Datenschutz-Satz mit Datenblatt.
+
+## Messlatte Nr. 37: ein offener Zustand bleibt überall offen
+
+Grundzustand ist das Feld `Garment.needsCheck` (gesetzt, wenn die KI ein Teil mit „unsure“ erkennt). Alle Folgeansichten
+lesen dieses eine Feld: Schrank-Kachel („Prüfen“), Kombi-Vorschlag auf Heute („Prüfen“ statt Details), Bilanz („x von y
+Teilen noch nicht bestätigt“, gleiche Grundmenge wie die Teilezahl), Tabellen-Export (Spalte „Erkennung“), Sicherung
+(Feld bleibt erhalten). Der Teilen-Text eines Ergebnisses nennt unsichere Teile oder eine schwer zu beurteilende
+Aufnahme. Bestätigt wird in der Teil-Ansicht („Stimmt so“) oder durch Korrigieren im Ergebnis (wird „sure“).
+Fester Testfall: `testUnsureStaysOpenEverywhere` (offen, bestätigt, Rückweg bei unsicherer Gesamtbewertung). Bau steht aus.

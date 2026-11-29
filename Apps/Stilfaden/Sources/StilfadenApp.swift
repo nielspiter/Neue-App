@@ -87,10 +87,11 @@ enum Wardrobe {
         let day: TimeInterval = 86_400
         let now = Date.now
         func add(_ name: String, _ cat: GarmentCategory, _ color: String, _ hex: String, _ formality: Int, _ warmth: Warmth,
-                 _ occasions: [Occasion], price: Double?, wears: Int, lastDays: Double?, addedDays: Double, photo: String? = nil) {
+                 _ occasions: [Occasion], price: Double?, wears: Int, lastDays: Double?, addedDays: Double, photo: String? = nil, check: Bool = false) {
             // Freie Fotos (CC0, Herkunft in qa/beispielfotos/Stilfaden/LIZENZEN.md), ohne Gesicht und ohne Marke.
             let data = photo.flatMap { Bundle.main.url(forResource: $0, withExtension: "jpg") }.flatMap { try? Data(contentsOf: $0) }
             let g = Garment(name: name, category: cat, colorName: color, colorHex: hex, formality: formality, warmth: warmth, occasions: occasions, price: price, photo: data)
+            g.needsCheck = check
             g.wearCount = wears
             g.lastWorn = lastDays.map { now.addingTimeInterval(-$0 * day) }
             g.addedAt = now.addingTimeInterval(-addedDays * day)
@@ -110,7 +111,7 @@ enum Wardrobe {
         add(de ? "Cremefarbener Grobstrick-Pullover" : "Cream chunky-knit jumper", .top, de ? "Creme" : "Cream", "#E6DCC8", 2, .warm, [.casual, .outdoor], price: 49, wears: 12, lastDays: 4, addedDays: 90, photo: "demo-strickpullover-creme")
         add(de ? "Helle Skinny-Jeans" : "Light skinny jeans", .bottom, de ? "Hellblau" : "Light blue", "#8EAACB", 2, .medium, [.casual, .outdoor], price: 49, wears: 19, lastDays: 4, addedDays: 260, photo: "demo-jeans-hell")
         add(de ? "Graue Hahnentritt-Stoffhose" : "Grey houndstooth trousers", .bottom, de ? "Grau" : "Grey", "#7D7A76", 4, .medium, [.work, .date], price: 79, wears: 7, lastDays: 9, addedDays: 140, photo: "demo-stoffhose-grau")
-        add(de ? "Senfgelber Schal" : "Mustard scarf", .accessory, de ? "Senf" : "Mustard", "#D1A23A", 2, .warm, [.casual, .outdoor], price: nil, wears: 0, lastDays: nil, addedDays: 60)
+        add(de ? "Senfgelber Schal" : "Mustard scarf", .accessory, de ? "Senf" : "Mustard", "#D1A23A", 2, .warm, [.casual, .outdoor], price: nil, wears: 0, lastDays: nil, addedDays: 60, check: true)
 
         // Eine Woche "getragen" für Serie und Verlauf.
         for offset in 1...4 {

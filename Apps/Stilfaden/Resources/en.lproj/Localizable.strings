@@ -1,4 +1,13 @@
 /* Stilfaden */
+"export.check.ok" = "confirmed";
+"export.check.open" = "unsure, not confirmed";
+"unsure.badge" = "Check";
+"unsure.detail" = "Recognised with low certainty: are type, colour and name right?";
+"unsure.detail.footer" = "Until you confirm, the piece shows “Check” everywhere: closet, outfits, overview and the table. Fix anything wrong below.";
+"unsure.confirm" = "Looks right";
+"unsure.balance" = "%d of %d pieces not confirmed yet (recognised with low certainty).";
+"unsure.share.items" = "Note: %d piece(s) recognised with low certainty.";
+"unsure.share.rating" = "Note: the photo was hard to judge.";
 "today.week" = "Plan the week";
 "week.title" = "Plan the week";
 "week.footer" = "Pick an occasion per day. Stilfaden spreads outfits from your closet without repeating a top two days in a row. Each morning the outfit is on “Today”.";
@@ -356,7 +365,7 @@
 "detail.merge.footer" = "Recognised twice? Merging adds up the wears.";
 "closet.export" = "Share closet as table";
 "closet.export.title" = "My wardrobe";
-"export.header" = "Name;Category;Colour;Price;Wears;Cost per wear;Last worn";
+"export.header" = "Name;Category;Colour;Price;Wears;Cost per wear;Last worn;Recognition";
 "detail.sleeper.hint" = "Not worn for over 90 days. Try it in an outfit this week under \"Today\".";
 "result.conf.high" = "Clearly visible";
 "result.conf.medium" = "Partly visible";

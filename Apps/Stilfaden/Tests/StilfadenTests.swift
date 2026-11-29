@@ -103,7 +103,7 @@ final class StilfadenTests: XCTestCase {
         let rows = [ClosetExport.Row(name: "Hemd; weiß", category: "Oberteil", color: "Weiß", price: 40, wears: 8, lastWorn: nil)]
         let lines = ClosetExport.csv(rows).components(separatedBy: "\n")
         XCTAssertEqual(lines.count, 2)
-        XCTAssertEqual(lines[1], "\"Hemd; weiß\";Oberteil;Weiß;40.00;8;5.00;")
+        XCTAssertEqual(lines[1], "\"Hemd; weiß\";Oberteil;Weiß;40.00;8;5.00;;" + T("export.check.ok"))
     }
 
     @MainActor
@@ -255,5 +255,45 @@ final class StilfadenTests: XCTestCase {
         XCTAssertEqual(WeekOccasions.load(defaults: defaults), week)
         WeekOccasions.save([.casual], defaults: defaults)
         XCTAssertNil(WeekOccasions.load(defaults: defaults), "nur eine volle Woche gilt")
+    }
+
+    /// Messlatte Nr. 37: unsicher erkannt bleibt überall offen, bis der Nutzer bestätigt oder korrigiert.
+    func testUnsureStaysOpenEverywhere() throws {
+        var analysis = try demo()
+        for index in analysis.items.indices { analysis.items[index].confidence = "sure" }
+        analysis.rating.confidence = "high"
+        XCTAssertNil(Unconfirmed.shareNote(analysis))
+        XCTAssertFalse(analysis.items.contains(where: Unconfirmed.needsCheck))
+
+        analysis.items[1].confidence = "unsure"
+        XCTAssertTrue(Unconfirmed.needsCheck(analysis.items[1]))
+        XCTAssertEqual(Unconfirmed.shareNote(analysis), T("unsure.share.items", 1))
+        XCTAssertEqual(Unconfirmed.count(analysis.items.map(Unconfirmed.needsCheck)), 1)
+
+        // Tabelle und Sicherung tragen denselben offenen Zustand weiter.
+        let row = ClosetExport.Row(name: "Pullover", category: "Oberteil", color: "Creme", price: nil, wears: 0, lastWorn: nil,
+                                   needsCheck: true)
+        XCTAssertTrue(ClosetExport.csv([row]).hasSuffix(T("export.check.open")))
+        var piece = ClosetBackup.Piece(uid: UUID(), name: "Pullover", category: "top", colorName: "Creme", colorHex: "#E6DCC8",
+                                       pattern: "plain", material: "", formality: 2, warmth: "warm", occasions: "casual",
+                                       price: nil, wearCount: 0, lastWorn: nil, addedAt: Date(timeIntervalSince1970: 1_700_000_000))
+        piece.needsCheck = true
+        let backup = ClosetBackup(createdAt: Date(timeIntervalSince1970: 1_700_000_000), pieces: [piece], worn: [])
+        XCTAssertEqual(try ClosetBackup.decode(ClosetBackup.encoder().encode(backup)).pieces.first?.needsCheck, true)
+
+        // Bestätigen in die andere Richtung: eine Korrektur macht das Teil sicher, die Hinweise verschwinden.
+        let edits = analysis.items.enumerated().map { offset, item -> PieceEdit in
+            var edit = PieceEdit(index: offset, item: item)
+            if offset == 1 { edit.colorName = "Cremeweiß" }
+            return edit
+        }
+        let fixed = Corrections.apply(edits, to: analysis)
+        XCTAssertFalse(fixed.items.contains(where: Unconfirmed.needsCheck))
+        XCTAssertNil(Unconfirmed.shareNote(fixed))
+
+        // Unsichere Gesamtbewertung ohne unsichere Teile bleibt im Teilen-Text sichtbar.
+        var lowRating = fixed
+        lowRating.rating.confidence = "low"
+        XCTAssertEqual(Unconfirmed.shareNote(lowRating), T("unsure.share.rating"))
     }
 }
