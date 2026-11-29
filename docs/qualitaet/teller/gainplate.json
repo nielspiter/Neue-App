@@ -1,10 +1,11 @@
 {
+ "nachgerechnet": true,
  "recipe": "gainplate",
- "stand": "2026-11-29 05:47 UTC",
+ "stand": "2026-11-29 05:56 UTC",
  "quelle": "Nutrition5k (CC BY 4.0)",
  "faelle": 20,
  "ausgewertet": 20,
- "in_spanne": 12,
+ "in_spanne": 16,
  "mittlere_abweichung": 0.189,
  "median_abweichung": 0.156,
  "tendenz": -0.092,
@@ -14,8 +15,8 @@
   "abstimmung": {
    "faelle": 10,
    "ausgewertet": 10,
-   "in_spanne": 5,
-   "in_spanne_mit_fett": 7,
+   "in_spanne": 7,
+   "in_spanne_mit_fett": 8,
    "mittlere_abweichung": 0.198,
    "mittlere_abweichung_mit_fett": 0.164,
    "tendenz_mit_fett": -0.068
@@ -23,8 +24,8 @@
   "kontrolle": {
    "faelle": 10,
    "ausgewertet": 10,
-   "in_spanne": 7,
-   "in_spanne_mit_fett": 8,
+   "in_spanne": 9,
+   "in_spanne_mit_fett": 9,
    "mittlere_abweichung": 0.181,
    "mittlere_abweichung_mit_fett": 0.188,
    "tendenz_mit_fett": 0.015
@@ -38,23 +39,23 @@
    "geschaetzt": 455,
    "fett_antwort": 0,
    "spanne_mit_fett": [
-    364,
-    546
+    341,
+    569
    ],
-   "in_spanne_mit_fett": false,
+   "in_spanne_mit_fett": true,
    "abweichung_mit_fett": -0.176,
    "hidden_fat": "possible",
    "abweichung": -0.176,
    "spanne": [
-    364,
-    546
+    341,
+    569
    ],
-   "in_spanne": false,
+   "in_spanne": true,
    "sicherheit": "medium",
    "gemischt": false,
    "eiweiss_wahr": 21.0,
    "eiweiss_geschaetzt": 19,
-   "sekunden": 2.0
+   "sekunden": 0.0
   },
   {
    "id": "n5k-1561753075",
@@ -63,23 +64,23 @@
    "geschaetzt": 665,
    "fett_antwort": 0,
    "spanne_mit_fett": [
-    532,
-    798
+    499,
+    831
    ],
    "in_spanne_mit_fett": false,
    "abweichung_mit_fett": -0.297,
    "hidden_fat": "likely",
    "abweichung": -0.297,
    "spanne": [
-    532,
-    798
+    499,
+    831
    ],
    "in_spanne": false,
    "sicherheit": "medium",
    "gemischt": false,
    "eiweiss_wahr": 82.7,
    "eiweiss_geschaetzt": 38,
-   "sekunden": 2.0
+   "sekunden": 0.0
   },
   {
    "id": "n5k-1562602657",
@@ -88,23 +89,23 @@
    "geschaetzt": 595,
    "fett_antwort": 0,
    "spanne_mit_fett": [
-    476,
-    714
+    446,
+    744
    ],
    "in_spanne_mit_fett": true,
    "abweichung_mit_fett": -0.025,
    "hidden_fat": "possible",
    "abweichung": -0.025,
    "spanne": [
-    476,
-    714
+    446,
+    744
    ],
    "in_spanne": true,
    "sicherheit": "medium",
    "gemischt": false,
    "eiweiss_wahr": 24.3,
    "eiweiss_geschaetzt": 20,
-   "sekunden": 1.8
+   "sekunden": 0.0
   },
   {
    "id": "n5k-1562690112",
@@ -113,23 +114,23 @@
    "geschaetzt": 370,
    "fett_antwort": 90,
    "spanne_mit_fett": [
-    368,
-    552
+    345,
+    575
    ],
    "in_spanne_mit_fett": true,
    "abweichung_mit_fett": 0.075,
    "hidden_fat": "possible",
    "abweichung": -0.136,
    "spanne": [
-    296,
-    444
+    278,
+    462
    ],
    "in_spanne": true,
    "sicherheit": "medium",
    "gemischt": false,
    "eiweiss_wahr": 28.7,
    "eiweiss_geschaetzt": 19,
-   "sekunden": 2.0
+   "sekunden": 0.0
   },
   {
    "id": "n5k-1562790259",
@@ -138,23 +139,23 @@
    "geschaetzt": 335,
    "fett_antwort": 90,
    "spanne_mit_fett": [
-    306,
-    544
+    319,
+    659
    ],
    "in_spanne_mit_fett": true,
    "abweichung_mit_fett": -0.181,
    "hidden_fat": "possible",
    "abweichung": -0.355,
    "spanne": [
-    241,
-    429
+    251,
+    519
    ],
-   "in_spanne": false,
+   "in_spanne": true,
    "sicherheit": "medium",
    "gemischt": true,
    "eiweiss_wahr": 27.4,
    "eiweiss_geschaetzt": 41,
-   "sekunden": 1.8
+   "sekunden": 0.0
   },
   {
    "id": "n5k-1564775182",
@@ -163,23 +164,23 @@
    "geschaetzt": 265,
    "fett_antwort": 180,
    "spanne_mit_fett": [
-    356,
-    534
+    334,
+    556
    ],
    "in_spanne_mit_fett": true,
    "abweichung_mit_fett": 0.118,
    "hidden_fat": "possible",
    "abweichung": -0.334,
    "spanne": [
-    212,
-    318
+    199,
+    331
    ],
    "in_spanne": false,
    "sicherheit": "medium",
    "gemischt": false,
    "eiweiss_wahr": 27.5,
    "eiweiss_geschaetzt": 29,
-   "sekunden": 1.9
+   "sekunden": 0.0
   },
   {
    "id": "n5k-1565036953",
@@ -188,23 +189,23 @@
    "geschaetzt": 535,
    "fett_antwort": 0,
    "spanne_mit_fett": [
-    385,
-    685
+    401,
+    829
    ],
    "in_spanne_mit_fett": true,
    "abweichung_mit_fett": -0.089,
    "hidden_fat": "likely",
    "abweichung": -0.089,
    "spanne": [
-    385,
-    685
+    401,
+    829
    ],
    "in_spanne": true,
    "sicherheit": "medium",
    "gemischt": true,
    "eiweiss_wahr": 40.4,
    "eiweiss_geschaetzt": 26,
-   "sekunden": 2.2
+   "sekunden": 0.0
   },
   {
    "id": "n5k-1566328831",
@@ -213,23 +214,23 @@
    "geschaetzt": 1055,
    "fett_antwort": 0,
    "spanne_mit_fett": [
-    760,
-    1350
+    791,
+    1635
    ],
    "in_spanne_mit_fett": true,
    "abweichung_mit_fett": 0.12,
    "hidden_fat": "likely",
    "abweichung": 0.12,
    "spanne": [
-    760,
-    1350
+    791,
+    1635
    ],
    "in_spanne": true,
    "sicherheit": "medium",
    "gemischt": true,
    "eiweiss_wahr": 78.1,
    "eiweiss_geschaetzt": 69,
-   "sekunden": 2.0
+   "sekunden": 0.0
   },
   {
    "id": "n5k-1566329021",
@@ -238,23 +239,23 @@
    "geschaetzt": 835,
    "fett_antwort": 90,
    "spanne_mit_fett": [
-    740,
-    1110
+    694,
+    1156
    ],
    "in_spanne_mit_fett": true,
    "abweichung_mit_fett": 0.166,
    "hidden_fat": "possible",
    "abweichung": 0.053,
    "spanne": [
-    668,
-    1002
+    626,
+    1044
    ],
    "in_spanne": true,
    "sicherheit": "medium",
    "gemischt": false,
    "eiweiss_wahr": 59.3,
    "eiweiss_geschaetzt": 52,
-   "sekunden": 2.0
+   "sekunden": 0.0
   },
   {
    "id": "n5k-1566849327",
@@ -263,23 +264,23 @@
    "geschaetzt": 335,
    "fett_antwort": 0,
    "spanne_mit_fett": [
-    241,
-    429
+    251,
+    519
    ],
    "in_spanne_mit_fett": false,
    "abweichung_mit_fett": -0.393,
    "hidden_fat": "possible",
    "abweichung": -0.393,
    "spanne": [
-    241,
-    429
+    251,
+    519
    ],
    "in_spanne": false,
    "sicherheit": "medium",
    "gemischt": true,
    "eiweiss_wahr": 55.1,
    "eiweiss_geschaetzt": 39,
-   "sekunden": 1.9
+   "sekunden": 0.0
   },
   {
    "id": "n5k-1562011794",
@@ -288,23 +289,23 @@
    "geschaetzt": 480,
    "fett_antwort": 0,
    "spanne_mit_fett": [
-    346,
-    614
+    360,
+    744
    ],
    "in_spanne_mit_fett": true,
    "abweichung_mit_fett": -0.068,
    "hidden_fat": "possible",
    "abweichung": -0.068,
    "spanne": [
-    346,
-    614
+    360,
+    744
    ],
    "in_spanne": true,
    "sicherheit": "medium",
    "gemischt": true,
    "eiweiss_wahr": 42.1,
    "eiweiss_geschaetzt": 16,
-   "sekunden": 3.1
+   "sekunden": 0.0
   },
   {
    "id": "n5k-1558372771",
@@ -313,23 +314,23 @@
    "geschaetzt": 545,
    "fett_antwort": 0,
    "spanne_mit_fett": [
-    436,
-    654
+    409,
+    681
    ],
    "in_spanne_mit_fett": true,
    "abweichung_mit_fett": 0.042,
    "hidden_fat": "possible",
    "abweichung": 0.042,
    "spanne": [
-    436,
-    654
+    409,
+    681
    ],
    "in_spanne": true,
    "sicherheit": "medium",
    "gemischt": false,
    "eiweiss_wahr": 38.3,
    "eiweiss_geschaetzt": 17,
-   "sekunden": 3.2
+   "sekunden": 0.0
   },
   {
    "id": "n5k-1566414723",
@@ -338,23 +339,23 @@
    "geschaetzt": 480,
    "fett_antwort": 90,
    "spanne_mit_fett": [
-    410,
-    730
+    428,
+    884
    ],
    "in_spanne_mit_fett": true,
    "abweichung_mit_fett": -0.218,
    "hidden_fat": "likely",
    "abweichung": -0.342,
    "spanne": [
-    346,
-    614
+    360,
+    744
    ],
-   "in_spanne": false,
+   "in_spanne": true,
    "sicherheit": "medium",
    "gemischt": true,
    "eiweiss_wahr": 98.0,
    "eiweiss_geschaetzt": 46,
-   "sekunden": 3.1
+   "sekunden": 0.0
   },
   {
    "id": "n5k-1565107211",
@@ -363,23 +364,23 @@
    "geschaetzt": 675,
    "fett_antwort": 0,
    "spanne_mit_fett": [
-    540,
-    810
+    506,
+    844
    ],
-   "in_spanne_mit_fett": false,
+   "in_spanne_mit_fett": true,
    "abweichung_mit_fett": 0.288,
    "hidden_fat": "possible",
    "abweichung": 0.288,
    "spanne": [
-    540,
-    810
+    506,
+    844
    ],
-   "in_spanne": false,
+   "in_spanne": true,
    "sicherheit": "medium",
    "gemischt": false,
    "eiweiss_wahr": 47.7,
    "eiweiss_geschaetzt": 42,
-   "sekunden": 4.0
+   "sekunden": 0.0
   },
   {
    "id": "n5k-1565035858",
@@ -388,23 +389,23 @@
    "geschaetzt": 330,
    "fett_antwort": 0,
    "spanne_mit_fett": [
-    264,
-    396
+    248,
+    412
    ],
    "in_spanne_mit_fett": true,
    "abweichung_mit_fett": -0.12,
    "hidden_fat": "unlikely",
    "abweichung": -0.12,
    "spanne": [
-    264,
-    396
+    248,
+    412
    ],
    "in_spanne": true,
    "sicherheit": "medium",
    "gemischt": false,
    "eiweiss_wahr": 55.4,
    "eiweiss_geschaetzt": 51,
-   "sekunden": 3.7
+   "sekunden": 0.0
   },
   {
    "id": "n5k-1564170923",
@@ -413,23 +414,23 @@
    "geschaetzt": 370,
    "fett_antwort": 90,
    "spanne_mit_fett": [
-    368,
-    552
+    345,
+    575
    ],
    "in_spanne_mit_fett": true,
    "abweichung_mit_fett": 0.214,
    "hidden_fat": "possible",
    "abweichung": -0.024,
    "spanne": [
-    296,
-    444
+    278,
+    462
    ],
    "in_spanne": true,
    "sicherheit": "medium",
    "gemischt": false,
    "eiweiss_wahr": 31.2,
    "eiweiss_geschaetzt": 32,
-   "sekunden": 3.0
+   "sekunden": 0.0
   },
   {
    "id": "n5k-1567613019",
@@ -438,23 +439,23 @@
    "geschaetzt": 445,
    "fett_antwort": 0,
    "spanne_mit_fett": [
-    356,
-    534
+    334,
+    556
    ],
    "in_spanne_mit_fett": true,
    "abweichung_mit_fett": 0.18,
    "hidden_fat": "possible",
    "abweichung": 0.18,
    "spanne": [
-    356,
-    534
+    334,
+    556
    ],
    "in_spanne": true,
    "sicherheit": "medium",
    "gemischt": false,
    "eiweiss_wahr": 39.1,
    "eiweiss_geschaetzt": 19,
-   "sekunden": 3.0
+   "sekunden": 0.0
   },
   {
    "id": "n5k-1567542843",
@@ -463,23 +464,23 @@
    "geschaetzt": 500,
    "fett_antwort": 0,
    "spanne_mit_fett": [
-    360,
-    640
+    375,
+    775
    ],
    "in_spanne_mit_fett": true,
    "abweichung_mit_fett": 0.062,
    "hidden_fat": "likely",
    "abweichung": 0.062,
    "spanne": [
-    360,
-    640
+    375,
+    775
    ],
    "in_spanne": true,
    "sicherheit": "medium",
    "gemischt": true,
    "eiweiss_wahr": 28.5,
    "eiweiss_geschaetzt": 36,
-   "sekunden": 3.1
+   "sekunden": 0.0
   },
   {
    "id": "n5k-1567022296",
@@ -488,23 +489,23 @@
    "geschaetzt": 230,
    "fett_antwort": 0,
    "spanne_mit_fett": [
-    166,
-    294
+    172,
+    356
    ],
    "in_spanne_mit_fett": false,
    "abweichung_mit_fett": -0.459,
    "hidden_fat": "possible",
    "abweichung": -0.459,
    "spanne": [
-    166,
-    294
+    172,
+    356
    ],
    "in_spanne": false,
    "sicherheit": "medium",
    "gemischt": true,
    "eiweiss_wahr": 61.9,
    "eiweiss_geschaetzt": 21,
-   "sekunden": 2.9
+   "sekunden": 0.0
   },
   {
    "id": "n5k-1562691032",
@@ -513,23 +514,23 @@
    "geschaetzt": 515,
    "fett_antwort": 0,
    "spanne_mit_fett": [
-    412,
-    618
+    386,
+    644
    ],
    "in_spanne_mit_fett": true,
    "abweichung_mit_fett": 0.226,
    "hidden_fat": "possible",
    "abweichung": 0.226,
    "spanne": [
-    412,
-    618
+    386,
+    644
    ],
    "in_spanne": true,
    "sicherheit": "medium",
    "gemischt": false,
    "eiweiss_wahr": 17.9,
    "eiweiss_geschaetzt": 21,
-   "sekunden": 3.5
+   "sekunden": 0.0
   }
  ]
 }
