@@ -8,6 +8,7 @@ struct DiaryView: View {
     @Environment(\.modelContext) private var context
     @Environment(PlanStore.self) private var planStore
     @Query(sort: \Meal.date, order: .reverse) private var meals: [Meal]
+    @Environment(\.dynamicTypeSize) private var typeSize
     let onScan: () -> Void
 
     private var days: [(day: Date, meals: [Meal])] {
@@ -29,14 +30,18 @@ struct DiaryView: View {
                                     NavigationLink {
                                         MealDetailView(meal: meal)
                                     } label: {
-                                        HStack(spacing: 12) {
-                                            MealThumb(data: meal.photo, size: 44)
-                                            VStack(alignment: .leading, spacing: 2) {
-                                                Text(meal.name).fixedSize(horizontal: false, vertical: true)
-                                                Text(meal.date.formatted(date: .omitted, time: .shortened)).font(.caption).foregroundStyle(.secondary)
-                                                OriginLabel(meal: meal)
+                                        // Große Schrift: Werte unter den Namen, damit nichts Silbe für Silbe umbricht.
+                                        let layout = typeSize >= .xxLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(spacing: 12))
+                                        layout {
+                                            HStack(spacing: 12) {
+                                                MealThumb(data: meal.photo, size: 44)
+                                                VStack(alignment: .leading, spacing: 2) {
+                                                    Text(meal.name).fixedSize(horizontal: false, vertical: true)
+                                                    Text(meal.date.formatted(date: .omitted, time: .shortened)).font(.caption).foregroundStyle(.secondary)
+                                                    OriginLabel(meal: meal)
+                                                }
+                                                .frame(maxWidth: .infinity, alignment: .leading)
                                             }
-                                            Spacer(minLength: 8)
                                             KcalValue(meal: meal)
                                         }
                                     }

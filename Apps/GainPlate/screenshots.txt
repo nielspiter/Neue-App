@@ -13,7 +13,6 @@
 5b-koerpermasse -shotStage 2 -seedDemo YES -startTab progress -scrollTo measures
 3f-einkauf -shotStage 2 -seedDemo YES -showWeekPlan YES -weekTab 1
 1b-alter -shotStage 0 -shotQuestion 3
-3g-suche -shotStage 2 -seedDemo YES -showQuickAdd YES -foodSearch Skyr
 7-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 9a-start-gross -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXXXL
 9b-verlauf-gross -shotStage 2 -seedDemo YES -startTab diary -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXXXL

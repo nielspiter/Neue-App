@@ -157,6 +157,17 @@ enum OpenFoodFacts {
         }
     }
 
+    /// Antwort ohne Trefferliste (Fehlerseite, überlastet) heißt „gerade nicht erreichbar“, nicht „nichts gefunden“.
+    static func searchData(_ url: URL) async throws -> Data {
+        let data = try await fetch(url)
+        guard isSearchResponse(data) else { throw LookupError.offline }
+        return data
+    }
+
+    static func isSearchResponse(_ data: Data) -> Bool {
+        ((try? JSONSerialization.jsonObject(with: data)) as? [String: Any])?["products"] is [Any]
+    }
+
     static func product(code: String, language: String) async throws -> FoodProduct {
         guard let url = productURL(code: code) else { throw LookupError.notFound }
         guard let product = parseProductResponse(try await fetch(url), language: language) else { throw LookupError.notFound }
@@ -165,10 +176,10 @@ enum OpenFoodFacts {
 
     static func search(_ query: String, language: String, region: String?) async throws -> [FoodProduct] {
         guard let url = searchURL(query: query, region: region) else { return [] }
-        var found = parseSearchResponse(try await fetch(url), language: language)
+        var found = parseSearchResponse(try await searchData(url), language: language)
         // Im eigenen Land nichts? Dann weltweit, besser als „nichts gefunden“.
         if found.isEmpty, region != nil, let world = searchURL(query: query, region: nil) {
-            found = parseSearchResponse(try await fetch(world), language: language)
+            found = parseSearchResponse(try await searchData(world), language: language)
         }
         return rank(found, query: query)
     }

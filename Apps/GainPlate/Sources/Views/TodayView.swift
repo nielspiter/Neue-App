@@ -73,31 +73,48 @@ struct TodayView: View {
         }
     }
 
+    /// Bei großer Schrift rutschen Serie und Gratis-Fotos in eine eigene Zeile, damit der Tag lesbar bleibt.
     private var header: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 6) {
+                dayNav
+                Spacer()
+                pills
+            }
+            VStack(alignment: .leading, spacing: 6) {
+                dayNav
+                HStack(spacing: 6) { pills }
+            }
+        }
+    }
+
+    private var dayNav: some View {
         HStack(spacing: 6) {
             Button { shiftDay(-1) } label: {
-                Image(systemName: "chevron.left").font(.subheadline.weight(.semibold)).frame(width: 32, height: 32)
+                Image(systemName: "chevron.left").font(.subheadline.weight(.semibold)).frame(width: 44, height: 44)
             }
             .accessibilityLabel(T("today.prevDay"))
             Text(isToday ? T("today.today") : day.formatted(.dateTime.weekday(.wide).day().month(.wide)))
                 .font(.system(.subheadline, weight: .semibold))
                 .foregroundStyle(isToday ? .primary : .secondary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
+                .fixedSize()
             Button { shiftDay(1) } label: {
-                Image(systemName: "chevron.right").font(.subheadline.weight(.semibold)).frame(width: 32, height: 32)
+                Image(systemName: "chevron.right").font(.subheadline.weight(.semibold)).frame(width: 44, height: 44)
             }
             .disabled(isToday)
             .accessibilityLabel(T("today.nextDay"))
-            Spacer()
-            if streak > 0 {
-                InfoPill(streak == 1 ? T("today.streak.one") : T("today.streak", streak), systemImage: "flame.fill", tint: theme.accent)
-                    .fixedSize()
-            }
-            if !core.purchases.hasAccess {
-                InfoPill(T("today.free", core.gate.freeScansLeft), systemImage: "camera", tint: .secondary)
-                    .fixedSize()
-            }
+        }
+    }
+
+    @ViewBuilder
+    private var pills: some View {
+        if streak > 0 {
+            InfoPill(streak == 1 ? T("today.streak.one") : T("today.streak", streak), systemImage: "flame.fill", tint: theme.accent)
+                .fixedSize()
+        }
+        if !core.purchases.hasAccess {
+            InfoPill(T("today.free", core.gate.freeScansLeft), systemImage: "camera", tint: .secondary)
+                .fixedSize()
         }
     }
 
@@ -411,11 +428,15 @@ extension View {
 /// Zeile einer Mahlzeit mit Vorschaubild.
 struct MealRow: View {
     @Environment(\.theme) private var theme
+    @Environment(\.dynamicTypeSize) private var typeSize
     let meal: Meal
 
     var body: some View {
+        // Große Schrift: Werte unter den Namen statt daneben, sonst bricht der Name Silbe für Silbe um.
+        let layout = typeSize >= .xxLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 14))
         Card(padding: 12) {
-            HStack(spacing: 14) {
+            layout {
+                HStack(spacing: 14) {
                 MealThumb(data: meal.photo)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(meal.name).font(theme.font(.headline, weight: .semibold))
@@ -424,8 +445,9 @@ struct MealRow: View {
                         .font(.caption).foregroundStyle(.secondary)
                     OriginLabel(meal: meal)
                 }
-                Spacer(minLength: 8)
-                VStack(alignment: .trailing, spacing: 2) {
+                .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                VStack(alignment: typeSize >= .xxLarge ? .leading : .trailing, spacing: 2) {
                     KcalValue(meal: meal, emphasized: true)
                     Text("\(meal.protein.whole) g \(T("macro.proteinShort"))").font(.caption.weight(.semibold)).foregroundStyle(theme.accent).monospacedDigit()
                 }

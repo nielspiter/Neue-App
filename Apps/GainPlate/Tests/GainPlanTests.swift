@@ -372,4 +372,9 @@ final class GainPlanTests: XCTestCase {
         XCTAssertEqual(span.high, r.high)
         XCTAssertEqual(span.shown, .medium)
     }
+
+    func testBrokenSearchAnswerIsOfflineNotEmpty() {
+        XCTAssertFalse(OpenFoodFacts.isSearchResponse(Data("<html>503</html>".utf8)))
+        XCTAssertTrue(OpenFoodFacts.isSearchResponse(Data(#"{"count":0,"products":[]}"#.utf8)))
+    }
 }
