@@ -7,7 +7,9 @@ enum ReceiptReader {
     struct Suggestion: Equatable {
         var date: Date?
         var amount: Double?
-        var isEmpty: Bool { date == nil && amount == nil }
+        /// Händler, meist in der ersten Zeile des Belegs.
+        var merchant: String?
+        var isEmpty: Bool { date == nil && amount == nil && merchant == nil }
     }
 
     static func read(_ image: UIImage) async -> Suggestion {
@@ -25,7 +27,21 @@ enum ReceiptReader {
 
     /// Reine Textauswertung, getrennt testbar.
     static func parse(lines: [String], now: Date = .now) -> Suggestion {
-        Suggestion(date: date(in: lines, now: now), amount: amount(in: lines))
+        Suggestion(date: date(in: lines, now: now), amount: amount(in: lines), merchant: merchant(in: lines))
+    }
+
+    /// Händler: die erste der oberen Zeilen, die nach einem Namen aussieht (Buchstaben, kaum Ziffern, kein Belegwort).
+    static func merchant(in lines: [String]) -> String? {
+        let skip = ["rechnung", "beleg", "quittung", "kasse", "datum", "bon", "receipt", "invoice", "filiale", "tel", "www", "ust", "steuer", "danke", "einkauf", "willkommen", "thank", "welcome"]
+        for raw in lines.prefix(4) {
+            let line = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+            let letters = line.filter(\.isLetter).count
+            let digits = line.filter(\.isNumber).count
+            let lower = line.lowercased()
+            guard letters >= 3, digits <= 2, line.count <= 40, !skip.contains(where: { lower.contains($0) }) else { continue }
+            return line
+        }
+        return nil
     }
 
     /// Erstes plausibles Datum (TT.MM.JJJJ, TT.MM.JJ, TT/MM/JJJJ, JJJJ-MM-TT), nicht in der Zukunft.

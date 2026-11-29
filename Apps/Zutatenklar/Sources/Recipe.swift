@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import PhotoCore
 
 /// Das "Rezept" dieser App: alles, was sie vom Kern unterscheidet.
@@ -7,8 +8,16 @@ enum AppRecipe {
 
     /// Tintenblau und Bernstein, Schrift mit Serifen: ruhig und sachlich wie ein Nachschlagewerk,
     /// ohne religiöse Symbole oder Klischee-Farben (für alle vier Profile gleich neutral).
+    /// Tintenblau; in der dunklen Ansicht heller, damit Knöpfe und Links auf Schwarz lesbar bleiben
+    /// (Gegenprüfung 3.0: "Schließen", "Ins Regal", "Ich weiß mehr" waren dunkelblau auf Schwarz).
+    static let ink = Color(UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(red: 0x7E / 255, green: 0x9E / 255, blue: 0xCF / 255, alpha: 1)
+            : UIColor(red: 0x24 / 255, green: 0x3B / 255, blue: 0x5A / 255, alpha: 1)
+    })
+
     static let theme = Theme(
-        accent: Color(hex: 0x243B5A),
+        accent: ink,
         accentSecondary: Color(hex: 0xD99A2B),
         onAccent: .white,
         fontDesign: .serif,
@@ -62,9 +71,7 @@ enum AppRecipe {
         subheadline: T("paywall.sub", freeScans),
         benefits: [
             PaywallBenefit(systemImage: "text.viewfinder", text: T("paywall.b.scans"), freeValue: "\(freeScans)×", premiumValue: "∞"),
-            PaywallBenefit(systemImage: "books.vertical.fill", text: T("paywall.b.lexicon"), freeValue: "✓", premiumValue: "✓"),
-            PaywallBenefit(systemImage: "envelope.fill", text: T("paywall.b.ask"), freeValue: "✓", premiumValue: "✓"),
-            PaywallBenefit(systemImage: "square.grid.3x2.fill", text: T("paywall.b.shelf"), freeValue: "✓", premiumValue: "✓")
+            PaywallBenefit(systemImage: "gift", text: T("paywall.b.free"), freeValue: "✓", premiumValue: "✓")
         ],
         symbol: "text.viewfinder"
     )

@@ -6,7 +6,15 @@
 set -euo pipefail
 BEFORE="${1:-}"
 BASE_BRANCH="claude/project-thread-t4magn"
-all() { ls Apps/*/project.yml 2>/dev/null | cut -d/ -f2 | jq -R . | jq -cs .; exit 0; }
+KERN_BRANCH="claude/project-thread-vw10q6"
+# Reihenfolge des Inhabers: diese Apps kommen in jedem Lauf zuerst auf die Mac-Rechner.
+PRIORITY="Wiederwert Rotstift GainPlate"
+ordered() {  # liest App-Namen zeilenweise, gibt sie als JSON-Liste aus, Vorrang-Apps zuerst
+  local list; list=$(cat)
+  { for p in $PRIORITY; do echo "$list" | grep -x "$p" || true; done
+    echo "$list" | grep -vxE "$(echo "$PRIORITY" | tr ' ' '|')" || true; } | grep -v '^$' | jq -R . | jq -cs .
+}
+all() { ls Apps/*/project.yml 2>/dev/null | cut -d/ -f2 | ordered; exit 0; }
 
 [ "${GITHUB_REF_NAME:-}" = "$BASE_BRANCH" ] && all
 [ "${GITHUB_EVENT_NAME:-push}" = "workflow_dispatch" ] && all
@@ -28,8 +36,14 @@ fi
 # Reine Text-Dateien (SOLL.md, APP.md, Berichte) bauen nichts neu. Änderungen an Abläufen oder am
 # Foto-Skript bauen nicht alle 30 Apps (das würde die Mac-Server für Stunden belegen).
 files=$(git diff --name-only "$base" HEAD | grep -vE '\.md$' || true)
-if echo "$files" | grep -qE '^(Packages/|scripts/(pick_simulator|make_icon)\.sh)'; then all; fi
+own=$({ echo "$files" | grep -E '^Apps/[^/]+/' || true; } | cut -d/ -f2 | sort -u \
+  | while read -r app; do if [ -n "$app" ] && [ -f "Apps/$app/project.yml" ]; then echo "$app"; fi; done)
+if echo "$files" | grep -qE '^(Packages/|scripts/(pick_simulator|make_icon)\.sh)'; then
+  # Kern geändert: alle Apps nur auf dem Sammelzweig und dem Kern-Zweig. Ein App-Zweig, der einen neueren
+  # Kern eingemischt hat, baut nur seine eigenen Apps (sonst warten sie hinter 27 fremden Apps);
+  # die übrigen Apps prüft der Kern-Zweig und der Sammelzweig.
+  case "${GITHUB_REF_NAME:-}" in "$SAMMEL"|"$KERN_BRANCH") all ;; esac
+  [ -z "$own" ] && all
+fi
 # Ohne geänderte App eine leere Liste ausgeben (kein Fehler).
-{ echo "$files" | grep -E '^Apps/[^/]+/' || true; } | cut -d/ -f2 | sort -u \
-  | while read -r app; do if [ -n "$app" ] && [ -f "Apps/$app/project.yml" ]; then echo "$app"; fi; done \
-  | jq -R . | jq -cs .
+echo "$own" | ordered

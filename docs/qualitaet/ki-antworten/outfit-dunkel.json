@@ -14,22 +14,27 @@
    "colors": "improve",
    "coherence": "improve",
    "occasion_match": "improve",
-   "colors_why": "Im Bild sind keine Kleidungsstücke klar sichtbar, nur ein dunkles Objekt.",
-   "coherence_why": "Es sind keine Outfits oder tragbaren Teile erkennbar, daher lässt sich nichts beurteilen.",
-   "occasion_why": "Ohne sichtbare Kleidung kann keine passende Gelegenheit bestimmt werden.",
+   "colors_why": "Es sind keine Kleidungsstücke klar sichtbar.",
+   "coherence_why": "Das Bild zeigt kein erkennbares Outfit, nur sehr dunkle Konturen.",
+   "occasion_why": "Ohne sichtbare Kleidung lässt sich kein Anlass beurteilen.",
    "confidence": "low",
-   "summary": "Ich kann hier keine Kleidung erkennen. Bitte lade ein helleres Foto hoch, auf dem das ganze Outfit klar zu sehen ist."
+   "summary": "Ich kann hier kein Outfit erkennen, weil das Foto zu dunkel ist und keine Kleidung sichtbar wird."
   },
   "strengths": [],
   "improvements": [
    {
-    "tip": "Lade ein helleres Foto hoch, auf dem das gesamte Outfit sichtbar ist.",
+    "tip": "Bitte ein heller beleuchtetes Foto hochladen, auf dem das ganze Outfit zu sehen ist.",
+    "swap_from": "",
+    "swap_to": ""
+   },
+   {
+    "tip": "Tritt etwas weiter zurück, damit Ober- und Unterteil vollständig im Bild sind.",
     "swap_from": "",
     "swap_to": ""
    }
   ],
   "pairings": [],
   "care_tip": "",
-  "note": "Das Bild ist sehr dunkel und zeigt keine erkennbare Kleidung."
+  "note": "Das Bild ist sehr dunkel, daher sind keine Kleidungsstücke sicher erkennbar."
  }
 }

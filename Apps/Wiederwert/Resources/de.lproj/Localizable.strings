@@ -4,11 +4,11 @@
 "tab.items" = "Teile";
 "tab.earnings" = "Einnahmen";
 "tab.profile" = "Profil";
-"q.welcome.title" = "Was ist dein Kleiderschrank wert?";
-"q.welcome.sub" = "Nur für Kleidung, Schuhe und Taschen: Ein Foto genügt, und Wiederwert schätzt, was ein Teil gebraucht einbringt, ob sich das Einstellen lohnt und wo.";
+"q.welcome.title" = "Ein Foto. Inserat für jede Plattform.";
+"q.welcome.sub" = "Für Kleidung, Schuhe und Taschen: Wiederwert schätzt den Preis als Spanne und schreibt das Inserat für Vinted, Kleinanzeigen und eBay. Nicht an eine Plattform gebunden.";
 "q.welcome.b1" = "Marke, Zustand und realistischer Preis";
 "q.welcome.b2" = "Fertiger Text für dein Inserat";
-"q.welcome.b3" = "Kein Konto. Das Foto wird zur Auswertung übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten";
+"q.welcome.b3" = "Kein Konto. Das Foto wird zur Auswertung übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Mit dem Foto gehen nur Sprache, Land und deine Antworten zu Marktplätzen und Ziel mit";
 "q.markets.title" = "Wo verkaufst du schon?";
 "q.markets.sub" = "Dann empfehlen wir bevorzugt diese Plattformen.";
 "q.markets.none" = "Noch nirgends";
@@ -59,7 +59,7 @@
 "stage.done" = "Abgeschlossen";
 "home.free" = "Noch %d gratis";
 "home.hero.empty" = "Dein erstes Teil wartet";
-"home.hero.caption" = "In deinen Teilen stecken etwa";
+"home.hero.caption" = "KI-Schätzung: In deinen Teilen stecken etwa";
 "home.stat.open" = "offen";
 "home.stat.listed" = "im Verkauf";
 "home.stat.earned" = "verdient";
@@ -145,7 +145,7 @@
 "profile.redo" = "Begrüßung neu starten";
 "profile.independent" = "Wiederwert ist unabhängig und nicht mit Vinted, Kleinanzeigen oder eBay verbunden. Alle Preise sind Schätzungen.";
 "paywall.headline" = "Mach deinen Schrank zu Geld";
-"paywall.sub" = "Bewerte so viele Teile, wie du willst.";
+"paywall.sub" = "3 Teile gratis bewerten. Bewertete Teile, Inserate und Fahrplan bleiben auch ohne Abo erhalten.";
 "paywall.b.scans" = "Teile bewerten";
 "paywall.b.markets" = "Einschätzung je Marktplatz";
 "paywall.b.listing" = "Fertiger Inseratstext";
@@ -196,3 +196,91 @@
 "reason.condition" = "Zustand %@";
 "reason.noflaws" = "keine sichtbaren Mängel";
 "reason.flaws" = "%d sichtbare Mängel";
+
+/* Geprüftes Inserat */
+"check.title" = "Inserat prüfen und kopieren";
+"check.body" = "Tippe jede Angabe an, die stimmt. Erst dann lässt sich das Inserat kopieren. So steht nichts drin, was nicht stimmt.";
+"check.brand" = "Marke";
+"check.noBrand" = "Keine Marke erkennbar";
+"check.size" = "Größe";
+"check.material" = "Material";
+"check.noMaterial" = "Kein Etikett gelesen, Material wird nicht genannt";
+"check.condition" = "Zustand und Mängel";
+"check.ok" = "Stimmt";
+"check.tap" = "Antippen";
+"check.change" = "Etwas stimmt nicht? Angaben ändern";
+"check.platform" = "Plattform";
+"check.first" = "Bitte zuerst alle Angaben bestätigen.";
+"listing.f.brand" = "Marke: %@";
+"listing.f.size" = "Größe: %@";
+"listing.f.material" = "Material: %@";
+"listing.f.condition" = "Zustand: %@";
+"listing.f.flaws" = "Mängel: %@";
+"listing.f.price" = "Preis: %@";
+"profile.showPrice" = "Preis-Schätzung zeigen";
+"home.hero.count" = "Teile in deinem Stapel";
+
+/* Stapel */
+"tab.stack" = "Stapel";
+"stack.title" = "Dein Stapel";
+"stack.hero.empty" = "Leg los: ein Teil pro Foto";
+"stack.hero.caption" = "Dein Stapel für Vinted, Kleinanzeigen und eBay";
+"stack.status.toCheck" = "Prüfen";
+"stack.status.ready" = "Inserat fertig";
+"stack.status.online" = "Online";
+"stack.status.sold" = "Verkauft";
+"stack.scan.first" = "Erstes Teil fotografieren";
+"stack.scan.next" = "Nächstes Teil fotografieren";
+"stack.hint" = "Ein Teil pro Foto. Danach gleich das nächste, die Angaben prüfst du später in Ruhe.";
+"stack.empty.title" = "Noch nichts im Stapel";
+"stack.empty.body" = "Leg die Sachen nebeneinander, fotografiere eins nach dem anderen und tippe nach jedem Teil auf „Ablegen und nächstes Teil“.";
+"stack.row.check" = "Angaben bestätigen";
+"stack.online" = "Ist online";
+"stack.plan" = "Verkauf weiter begleiten";
+"result.handover" = "Angaben stimmen – an %@ übergeben";
+"result.next.only" = "Nächstes Teil fotografieren";
+"shipping.unset" = "Nicht angeben";
+"shipping.ship" = "Nur Versand";
+"shipping.pickup" = "Nur Abholung";
+"shipping.both" = "Versand oder Abholung";
+"listing.f.shipping.ship" = "Versand möglich";
+"listing.f.shipping.pickup" = "Nur Abholung";
+"listing.f.shipping.both" = "Versand oder Abholung möglich";
+"profile.shipping" = "Versandart im Inserat";
+
+/* Verhandeln, Liste */
+"result.haggle" = "Stell für %1$@ ein und nimm Angebote ab %2$@ an.";
+"csv.title" = "Teil";
+"csv.brand" = "Marke";
+"csv.platform" = "Plattform";
+"csv.status" = "Stand";
+"csv.asking" = "Inseratspreis";
+"csv.sold" = "Verkauft für";
+"csv.date" = "Erfasst am";
+"csv.share" = "Meine Teile (Tabelle)";
+"csv.export" = "Als Tabelle teilen";
+
+/* Vendly-Drumherum */
+"check.edit" = "Ändern";
+"check.done" = "Fertig";
+"stack.search" = "Teil oder Marke suchen";
+"stale.title" = "Ladenhüter";
+"stale.body" = "%1$@ ist seit 14 Tagen online. Auf %2$@ senken?";
+"stale.push.title" = "Seit 14 Tagen online";
+"stale.push.body" = "%@ hat noch keinen Käufer. Ein etwas niedrigerer Preis hilft oft.";
+"profile.evening" = "Abend-Runde um 19 Uhr";
+"evening.push.title" = "Deine Abend-Runde";
+"evening.push.body" = "Ein paar Teile fotografieren und einstellen? Dein Stapel wartet.";
+
+/* Prüfliste */
+"fakes.check.title" = "Selbst prüfen, bevor du einstellst";
+"fakes.check.1" = "Etikett und Pflegeetikett: Schrift gleichmäßig, keine Tippfehler, sauber angenäht";
+"fakes.check.2" = "Nähte: gerade, gleich lang, keine losen Fäden";
+"fakes.check.3" = "Metallteile und Reißverschluss: Prägung scharf, Hersteller eingeprägt";
+"fakes.check.4" = "Kaufbeleg, Karte oder Seriennummer vorhanden? Mit fotografieren";
+"fakes.check.5" = "Logo: Abstände und Form wie auf der offiziellen Seite der Marke";
+"fakes.check.note" = "Die Liste ersetzt keine Prüfung durch einen Fachdienst. Ein Foto kann Echtheit nicht klären.";
+
+/* Teilen-Karte */
+"sharecard.button" = "Als Karte teilen";
+"sharecard.price" = "KI-Schätzung: %@";
