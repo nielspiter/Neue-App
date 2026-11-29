@@ -24,36 +24,39 @@ struct PlanView: View {
                             ForEach(profile.diets) { diet in Chip(diet.title, systemImage: diet.symbol) }
                             Chip(profile.strictness.title, systemImage: profile.strictness.symbol)
                         }
-                        Text(T("plan.profile.local")).font(theme.font(.footnote)).foregroundStyle(.secondary)
                     }
                 }
                 RoadmapView(steps: [
                     RoadmapStep(id: "profile", title: T("plan.step.profile"), detail: profile.summary, state: .done),
                     RoadmapStep(id: "photo", title: T("plan.step.photo"), detail: T("plan.step.photo.d"), state: .current),
-                    RoadmapStep(id: "clarify", title: T("plan.step.clarify"), detail: T("plan.step.clarify.d"), state: .upcoming),
-                    RoadmapStep(id: "shelf", title: T("plan.step.shelf"), detail: T("plan.step.shelf.d"), state: .upcoming)
+                    RoadmapStep(id: "clarify", title: T("plan.step.clarify"), detail: T("plan.step.clarify.d"), state: .upcoming)
                 ])
                 if profile.diets.contains(.kosher) {
                     Label(T("plan.kosher"), systemImage: "info.circle")
                         .font(theme.font(.footnote)).foregroundStyle(.secondary)
                 }
-                Card {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Label(T("privacy.title"), systemImage: "lock.shield").font(theme.font(.headline, weight: .semibold))
-                        Text(T("privacy.photo")).font(theme.font(.subheadline))
-                        Text(T("privacy.profile")).font(theme.font(.subheadline))
+                // Kurz: Daten und Kosten je eine Zeile, Einzelheiten unter „Genauer“.
+                VStack(alignment: .leading, spacing: 12) {
+                    ShortFact(systemImage: "lock.shield", line: T("plan.data.line")) {
+                        Text(T("privacy.photo"))
+                        Text(T("privacy.profile"))
+                    }
+                    Divider()
+                    ShortFact(systemImage: "creditcard", line: T("plan.price.line", AppRecipe.freeScans)) {
+                        Text(priceText)
                     }
                 }
-                Card {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Label(T("plan.price.title"), systemImage: "creditcard").font(theme.font(.headline, weight: .semibold))
-                        Text(priceText).font(theme.font(.subheadline))
-                    }
-                }
-                Button(T("plan.start"), action: onContinue)
-                    .buttonStyle(.primary)
+                .padding(16)
+                .cardSurface()
             }
             .padding(20)
+        }
+        .safeAreaInset(edge: .bottom) {
+            Button(T("plan.start"), action: onContinue)
+                .buttonStyle(.primary)
+                .padding(.horizontal, 20)
+                .padding(.vertical, 10)
+                .background(.bar)
         }
         .screenBackground()
         .task { if core.purchases.products.isEmpty, !core.purchases.isLoading { await core.purchases.loadProducts() } }
@@ -68,5 +71,31 @@ struct PlanView: View {
             return T("plan.price.yearly", AppRecipe.freeScans, yearly.displayPrice)
         }
         return T("plan.price.none", AppRecipe.freeScans)
+    }
+}
+
+/// Eine Zeile mit „Genauer“ zum Aufklappen.
+private struct ShortFact<Detail: View>: View {
+    @Environment(\.theme) private var theme
+    let systemImage: String
+    let line: String
+    @ViewBuilder let detail: () -> Detail
+    @State private var open = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                Image(systemName: systemImage).foregroundStyle(theme.accent)
+                Text(line).font(theme.font(.subheadline)).frame(maxWidth: .infinity, alignment: .leading)
+                Button(open ? T("plan.less") : T("plan.more")) { withAnimation { open.toggle() } }
+                    .font(theme.font(.subheadline, weight: .semibold))
+            }
+            if open {
+                VStack(alignment: .leading, spacing: 6) { detail() }
+                    .font(theme.font(.footnote))
+                    .foregroundStyle(.secondary)
+                    .padding(.leading, 30)
+            }
+        }
     }
 }

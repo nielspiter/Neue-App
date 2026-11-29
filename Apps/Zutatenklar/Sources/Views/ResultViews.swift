@@ -17,6 +17,8 @@ struct ScanResultScreen: View {
     let onDone: (Bool) -> Void
 
     @State private var check: Check?
+    /// Dasselbe Produkt wurde schon einmal geprüft (am Namen erkannt).
+    @State private var previous: Check?
 
     var body: some View {
         NavigationStack {
@@ -26,7 +28,17 @@ struct ScanResultScreen: View {
                                    message: reading.photoTip.isEmpty ? T("result.none.body") : reading.photoTip,
                                    actionTitle: T("result.none.retake"), action: onRetake)
                 } else if let check {
-                    CheckResultContent(check: check, isDemo: isDemo, onRetake: onRetake)
+                    CheckResultContent(check: check, isDemo: isDemo, onRetake: onRetake, previous: previous)
+                        .safeAreaInset(edge: .bottom) {
+                            // Tempo im Laden: gleich das nächste Produkt, die Kamera öffnet sofort wieder.
+                            Button { onRetake() } label: {
+                                Label(T("result.nextProduct"), systemImage: "camera.fill").frame(maxWidth: .infinity)
+                            }
+                            .buttonStyle(.primary)
+                            .padding(.horizontal, 20)
+                            .padding(.vertical, 10)
+                            .background(.bar)
+                        }
                 } else {
                     ProgressView()
                 }
@@ -53,18 +65,32 @@ struct ScanResultScreen: View {
 
     private func save() {
         guard check == nil, reading.isUsable else { return }
-        let new = Check(reading: reading, photo: image.jpegData(compressionQuality: 0.6))
+        let new = Check(reading: reading, photo: ImagePrep.thumbnailJPEG(image) ?? image.jpegData(compressionQuality: 0.6))
+        previous = Self.earlier(than: new, in: context)
         context.insert(new)
         try? context.save()
         check = new
         Achievements.evaluate(context: context, badges: badges)
         core.notePositiveMoment()
     }
+
+    /// Schon geprüft? Gleicher Name (und Marke, wenn gelesen), ohne Groß-/Kleinschreibung und Akzente.
+    static func earlier(than new: Check, in context: ModelContext) -> Check? {
+        let name = Lexicon.fold(new.productName)
+        guard !name.isEmpty else { return nil }
+        let brand = Lexicon.fold(new.brand)
+        let all = (try? context.fetch(FetchDescriptor<Check>(sortBy: [SortDescriptor(\.date, order: .reverse)]))) ?? []
+        return all.first { old in
+            old !== new && Lexicon.fold(old.productName) == name && (brand.isEmpty || old.brand.isEmpty || Lexicon.fold(old.brand) == brand)
+        }
+    }
 }
 
 /// Aus dem Regal oder vom Start geöffnet.
 struct CheckDetailView: View {
+    @Environment(\.theme) private var theme
     let check: Check
+    @State private var card: Image?
     @AppStorage(DietProfile.dietsKey) private var dietsRaw = ""
     @AppStorage(DietProfile.strictKey) private var strictRaw = ""
     private var profile: DietProfile { DietProfile.from(dietsRaw: dietsRaw, strictRaw: strictRaw) }
@@ -76,11 +102,21 @@ struct CheckDetailView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
-                    ShareLink(item: ShelfExport.single(check, profile: profile), subject: Text(check.displayName)) {
+                    Menu {
+                        if let card {
+                            ShareLink(item: card, preview: SharePreview(check.displayName, image: card)) {
+                                Label(T("share.card"), systemImage: "photo")
+                            }
+                        }
+                        ShareLink(item: ShelfExport.single(check, profile: profile), subject: Text(check.displayName)) {
+                            Label(T("share.text"), systemImage: "text.alignleft")
+                        }
+                    } label: {
                         Label(T("result.share"), systemImage: "square.and.arrow.up")
                     }
                 }
             }
+            .task(id: "\(dietsRaw)|\(strictRaw)") { card = ShareCard.render(check, profile: profile, theme: theme) }
     }
 }
 
@@ -93,6 +129,7 @@ struct CheckResultContent: View {
     @Bindable var check: Check
     let isDemo: Bool
     let onRetake: (() -> Void)?
+    var previous: Check? = nil
 
     @State private var editing: IngredientResult?
     @State private var questioning: IngredientResult?
@@ -186,6 +223,13 @@ struct CheckResultContent: View {
             if !check.brand.isEmpty {
                 Text(check.brand).font(theme.font(.subheadline)).foregroundStyle(.secondary)
             }
+            if let previous {
+                let status = Rules.status(previous, profile: profile)
+                Label(T("result.previous", previous.date.formatted(.dateTime.day().month().year()), status.word),
+                      systemImage: "clock.arrow.circlepath")
+                    .font(theme.font(.footnote, weight: .semibold))
+                    .foregroundStyle(status.color)
+            }
             FlowLayout(spacing: 8) {
                 ReadabilityPill(readable: reading.readable)
                 InfoPill(T("result.count", reading.ingredients.count), systemImage: "list.bullet", tint: .secondary)
@@ -199,9 +243,16 @@ struct CheckResultContent: View {
         let worst = products.map(\.verdict).max() ?? .unclear
         VStack(alignment: .leading, spacing: 10) {
             Text(T("result.next")).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
-            if reading.readable != .full, let onRetake {
+            if reading.readable != .full, worst != .conflicts {
+                // Nr. 37: auch im Regal nie „keine fragliche Zutat“, solange die Liste nicht ganz gelesen ist.
                 Text(T("result.next.partial")).font(theme.font(.headline, weight: .semibold))
-                Button(T("result.none.retake"), action: onRetake).buttonStyle(.primary)
+                Text(T("result.next.partial.d")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                if let onRetake {
+                    Button { onRetake() } label: { Label(T("result.next.partial.button"), systemImage: "camera.viewfinder") }
+                        .buttonStyle(.primary)
+                } else {
+                    Toggle(T("result.shelf"), isOn: $check.onShelf).font(theme.font(.subheadline))
+                }
             } else if worst == .unclear, !questions.isEmpty {
                 Text(T("result.next.ask", questions.count)).font(theme.font(.headline, weight: .semibold))
                 Button { asking = true } label: { Label(T("ask.button"), systemImage: "envelope") }
@@ -280,7 +331,7 @@ struct DietVerdictCard: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 14) {
-            Image(systemName: product.verdict.symbol)
+            Image(systemName: product.incomplete && product.verdict != .conflicts ? "text.badge.xmark" : product.verdict.symbol)
                 .font(.title)
                 .foregroundStyle(product.verdict.color)
                 .frame(width: 34)
@@ -340,9 +391,11 @@ struct IngredientCard: View {
                 Spacer(minLength: 8)
                 VerdictMark(verdict: result.worst, compact: true)
             }
-            HStack(spacing: 10) {
-                ForEach(diets) { diet in
-                    if let v = result.perDiet[diet] { DietDot(diet: diet, verdict: v.verdict) }
+            if diets.count > 1 {
+                FlowLayout(spacing: 6) {
+                    ForEach(diets) { diet in
+                        if let v = result.perDiet[diet] { DietDot(diet: diet, verdict: v.verdict, showsDiet: true) }
+                    }
                 }
             }
             ForEach(reasons, id: \.self) { line in
@@ -370,5 +423,63 @@ struct IngredientCard: View {
         }
         .padding(16)
         .cardSurface()
+    }
+}
+
+/// Ergebnis als Bild zum Teilen: Produkt, Zustand je Ernährungsweise, Prüfdatum und Tabellenstand.
+/// Nie ein Siegel, nie „halal“ als Urteil; der Hinweis steht immer mit auf der Karte.
+struct ShareCard: View {
+    let check: Check
+    let profile: DietProfile
+    let theme: Theme
+
+    @MainActor static func render(_ check: Check, profile: DietProfile, theme: Theme) -> Image? {
+        let renderer = ImageRenderer(content: ShareCard(check: check, profile: profile, theme: theme).environment(\.theme, theme))
+        renderer.scale = 3
+        return renderer.uiImage.map { Image(uiImage: $0) }
+    }
+
+    var body: some View {
+        let reading = check.reading
+        let results = reading.map { Rules.results(for: $0, overrides: check.overrides, profile: profile) } ?? []
+        let status = Rules.status(check, profile: profile)
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 12) {
+                ProductThumb(data: check.photo, status: status, size: 64)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(check.displayName).font(theme.font(.headline, weight: .bold)).lineLimit(2)
+                    StatusMark(status: status)
+                }
+                Spacer(minLength: 0)
+            }
+            if let reading {
+                VStack(alignment: .leading, spacing: 6) {
+                    ForEach(profile.diets) { diet in
+                        let product = Rules.product(diet, results: results, reading: reading)
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            Image(systemName: product.incomplete && product.verdict != .conflicts ? CheckStatus.incomplete.symbol : product.verdict.symbol)
+                                .foregroundStyle(product.incomplete && product.verdict != .conflicts ? CheckStatus.incomplete.color : product.verdict.color)
+                            Text("\(diet.title): \(product.headline)").font(theme.font(.subheadline, weight: .semibold))
+                        }
+                    }
+                }
+            }
+            let flagged = results.filter { $0.worst != .fits }.sorted { $0.worst > $1.worst }.prefix(5)
+            if !flagged.isEmpty {
+                VStack(alignment: .leading, spacing: 3) {
+                    ForEach(Array(flagged)) { item in
+                        Text("• \(item.displayName) (\(item.worst.word))").font(theme.font(.footnote))
+                    }
+                }
+            }
+            Divider()
+            Text(T("share.card.meta", check.date.formatted(.dateTime.day().month().year()), Lexicon.shared.version))
+                .font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
+            Text(T("shelf.export.foot")).font(theme.font(.caption2)).foregroundStyle(.secondary)
+        }
+        .padding(20)
+        .frame(width: 360, alignment: .leading)
+        .background(Color(uiColor: .systemBackground))
+        .environment(\.colorScheme, .light)
     }
 }

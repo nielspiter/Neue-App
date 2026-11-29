@@ -1,4 +1,5 @@
 import XCTest
+import SwiftData
 import PhotoCore
 @testable import Zutatenklar
 
@@ -82,6 +83,9 @@ final class ZutatenklarTests: XCTestCase {
         XCTAssertEqual(aroma.perDiet[.halal]?.verdict, .fits)
         XCTAssertTrue(aroma.perDiet[.halal]?.disputed ?? false)
         XCTAssertEqual(Rules.product(.halal, results: normal, reading: reading).verdict, .unclear)
+        // Was die Begrüßung als Beispiel zeigt, muss genau so herauskommen.
+        XCTAssertEqual(normal.first { $0.entry?.e == "E120" }?.perDiet[.halal]?.verdict, .unclear)
+        XCTAssertEqual(MakerQuestion.uniqueQuestions(normal).count, 3)
 
         let strict = Rules.results(for: reading, overrides: [:], profile: halalStrict)
         let carmine = try XCTUnwrap(strict.first { $0.entry?.e == "E120" })
@@ -269,17 +273,49 @@ final class ZutatenklarTests: XCTestCase {
     func testUncertainResultStaysUncertainEverywhere() {
         let partial = reading([item("Zucker", source: .plant, stated: true)], readable: .partial)
         let check = Check(reading: partial, photo: nil)
-        // Regal-Gruppe und Startseite lesen denselben Zustand.
+        // Regal-Gruppe, Startseite und Export lesen denselben Zustand: "nicht vollständig gelesen", nie "passt".
         XCTAssertEqual(Rules.overall(partial, overrides: [:], profile: halal), .unclear)
+        XCTAssertEqual(Rules.status(check, profile: halal), .incomplete)
+        let results = Rules.results(for: partial, overrides: [:], profile: halal)
+        let product = Rules.product(.halal, results: results, reading: partial)
+        XCTAssertTrue(product.incomplete)
+        XCTAssertEqual(product.headline, T("product.incomplete"))
+        // Schwein bleibt "passt nicht", auch wenn die Liste unvollständig ist.
+        let porkPartial = reading([item("Schweinefleisch", source: .pork, stated: true)], readable: .partial)
+        XCTAssertEqual(Rules.status(porkPartial, overrides: [:], profile: halal), .conflicts)
+        // Vollständig gelesen und unbedenklich: passt (Gegenrichtung).
+        let full = reading([item("Zucker", source: .plant, stated: true)])
+        XCTAssertEqual(Rules.status(full, overrides: [:], profile: halal), .fits)
         // Regal-Export: nicht "passt", Grund dabei.
         let list = ShelfExport.text([check], profile: halal)
-        XCTAssertFalse(list.contains("· \(Verdict.fits.word) ·"))
-        XCTAssertTrue(list.contains("· \(Verdict.unclear.word) ·"))
+        XCTAssertFalse(list.contains("· \(CheckStatus.fits.word) ·"))
+        XCTAssertTrue(list.contains("· \(CheckStatus.incomplete.word) ·"))
         XCTAssertTrue(list.contains(T("note.partial")))
         // Einzelnes Ergebnis teilen: keine Entwarnung.
         let single = ShelfExport.single(check, profile: halal)
         XCTAssertFalse(single.contains(T("product.fits")))
         XCTAssertTrue(single.contains(T("note.partial")))
+        // Einkaufsliste: derselbe Zustand.
+        check.onList = true
+        let shopping = ShelfExport.shoppingList([check], profile: halal)
+        XCTAssertTrue(shopping.contains(CheckStatus.incomplete.word))
+        XCTAssertFalse(shopping.contains(CheckStatus.fits.word))
+    }
+
+    /// Tempo im Laden: dasselbe Produkt wird am Namen wiedererkannt, ein anderes nicht.
+    func testRecognisesEarlierCheckOfSameProduct() throws {
+        let container = try ModelContainer(for: Check.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let context = ModelContext(container)
+        let old = Check(reading: try demo(), photo: nil)
+        old.date = Date(timeIntervalSinceNow: -86_400 * 30)
+        context.insert(old)
+        try context.save()
+        let again = Check(reading: try demo(), photo: nil)
+        again.productName = old.productName.uppercased()
+        XCTAssertTrue(ScanResultScreen.earlier(than: again, in: context) === old)
+        let other = Check(reading: try demo(), photo: nil)
+        other.productName = "Ganz anderes Produkt"
+        XCTAssertNil(ScanResultScreen.earlier(than: other, in: context))
     }
 
     func testShelfExportListsProductsAndOpenPoints() throws {
