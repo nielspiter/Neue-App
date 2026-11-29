@@ -281,7 +281,7 @@ die später der Familien-Baustein ersetzt.
 
 1. Bau-Lauf Runde 5, sobald das Mac-Signal kommt (nach Wiederwert, Rotstift, GainPlate); Bildschirmfotos prüfen.
 2. Beispiel-Einträge mit echten Fotos (selbst erzeugt oder frei nutzbar) statt gezeichneter Symbole (Muster aus der Wiederwert-Prüfung).
-3. Schwebender Knopf im Raum ausgeblendet (`.hidesShellScanButton()`, Kern a38e593); mit Runde 5 gebaut.
+3. Schwebender Knopf im Raum ausblenden mit `.hidesShellScanButton()` (Kern a38e593), sobald der Baustein im Sammelzweig ist.
 4. Rezept-Qualität: Freigabe-Lauf mit Testfotos (Sperrfehler 1–5) und Direktvergleich mit ChatGPT (Nr. 24), sobald OpenAI-Läufe freigegeben sind.
 5. Profil: Abschnitt „Abo“ mit Kündigen (Gegenprüfung).
 
