@@ -6,6 +6,7 @@
 3-entdecken-start -shotStage 2 -seedDemo YES
 4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
 5-album -shotStage 2 -seedDemo YES -startTab album
+5-verlauf -shotStage 2 -seedDemo YES -startTab album -albumMode timeline
 6-quiz -shotStage 2 -seedDemo YES -startTab quiz
 7-eltern -shotStage 2 -seedDemo YES -startTab parents
 8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
