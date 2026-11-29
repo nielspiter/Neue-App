@@ -74,6 +74,36 @@ public struct Marketplace: Identifiable, Sendable {
     }
 }
 
+/// Was dem Verkäufer auf einem Marktplatz bleibt: Preis minus Gebühr minus Porto, das er selbst trägt.
+public struct Proceeds: Equatable, Sendable {
+    public let price: Double
+    /// Gebühr des Marktplatzes für den Verkäufer.
+    public let fee: Double
+    /// Porto, das der Verkäufer trägt. `nil` = noch nicht bekannt (dann ist `net` vor Porto gerechnet).
+    public let sellerShipping: Double?
+    /// Was bleibt. Bei offenem Porto: Preis minus Gebühr, das Porto geht noch ab.
+    public let net: Double
+
+    public var isShippingOpen: Bool { sellerShipping == nil }
+
+    /// Fertiger Satz, z. B. „Dir bleiben 27,50 €" oder „Dir bleiben 27,50 €, Porto noch offen".
+    public func text(currency: String = "EUR") -> String {
+        let amount = Money.format(net, currency: currency)
+        return isShippingOpen ? L("price.proceeds.open", amount) : L("price.proceeds", amount)
+    }
+}
+
+public extension Marketplace {
+    /// „Dir bleibt" für diesen Marktplatz.
+    /// - Parameter sellerShipping: Porto, falls der Verkäufer es trägt. `nil` = unbekannt: Zahlt hier üblicherweise
+    ///   der Käufer das Porto, wird mit 0 gerechnet; sonst bleibt das Porto „noch offen" statt stillschweigend 0.
+    func proceeds(price: Double, sellerShipping: Double? = nil) -> Proceeds {
+        let feeAmount = fee.amount(for: price)
+        let shipping: Double? = sellerShipping ?? (buyerPaysShipping ? 0 : nil)
+        return Proceeds(price: price, fee: feeAmount, sellerShipping: shipping, net: max(price - feeAmount - (shipping ?? 0), 0))
+    }
+}
+
 /// Bekannte Marktplätze. Neue Marktplätze hier ergänzen (nur hinzufügen, nichts umbenennen).
 public enum Marketplaces {
     /// Stand der hinterlegten Gebühren (Monat/Jahr), für den Hinweis in der App.
