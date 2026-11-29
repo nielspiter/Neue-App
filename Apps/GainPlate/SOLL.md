@@ -44,6 +44,14 @@ Die Zahl gibt nichts frei. Das Ergebnis im Foto ist ein Beispiel.
 2. Fotos: Das Ergebnis zeigt weiter eine orange Fläche statt Essen. Fragebogen und Profil sind von 19:40 UTC. Hilfe-Karte, Alterstor und „Oft gegessen“ habe ich auf keinem Foto gesehen. Das Blatt „Schnell eintragen“ ist durchscheinend, der Hintergrund schlägt unruhig durch.
 3. Für den Inhaber bleibt die Rechtsfrage 18+ und Gesundheitsangaben.
 
+### Nachtrag zur dritten Prüfung (2026-11-29, 02:25 UTC): Wiederholung getrennt gemessen
+
+Beleg im Sammelzweig (`docs/qualitaet/ki/gainplate.json`, Lauf 01:40 UTC, Testmodell): dasselbe Foto fünfmal, Kalorien 550 bis 571 kcal (3,8 % Abstand), Eiweiß 23,0 bis 25,1 g (8,8 %); 20 von 20 Fällen in Ordnung, Fehlfotos abgelehnt, kein Sperrfehler. A9 und V3 sind damit erfüllt (ein Foto, kleiner Satz; größere Läufe verlange ich nach Vorgabe des Inhabers nicht).
+
+**Geprüfte Punktzahl (F3.2): 81,4 von 100** · Teil A 31,4 (33 von 42) · Teil B 17,5 (7 von 8) · Eigenes Soll 32,5 (26 von 32). Diese Zahl gilt.
+
+Getrennt ausgewiesen: **Produkt** (Funktionen, Ablauf, Aussehen, Ehrlichkeit, Bezahlen, Daten) 27 von 34 Punkten in Teil A. **Genauigkeit der Auswertung** (A9, A10, A12, A16; gemessen mit dem Testmodell) 6 von 8. Offen bleiben dort A12 und A16: Teller mit bekanntem Wert und der Direktvergleich fehlen; das wird vor dem Einreichen einmal mit dem Veröffentlichungs-Modell gemessen. Die Freigabe bleibt davon unberührt gesperrt.
+
 Quelle der Marktdaten: `docs/branche/01-essen-ziele.md`, Abschnitt „GainPlate“ und „Gruppenübergreifende Lehren“.
 
 Hinweis zum Ist-Stand: Bewertet wurden Code und die neun Bildschirmfotos `docs/screenshots/GainPlate-*.jpg`.

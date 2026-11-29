@@ -116,6 +116,7 @@ Erste Prüfung nach Fassung 3.0. Alle fünf Apps haben frische Fotos. Freigabete
 | Wiederwert, Pilot, zweite Runde (`7750498`, **Fassung 3.2**) | keine | **72,0** (unverändert) | ja (1 leer, 1 alt) | ja | Direktvergleich am alten Rezept verloren (5 von 11 gegen 11 von 11); Preis nicht stabil, Freigabetest nicht bestanden; 3 Tipper und Übergabe nicht am Gerät belegt. Vorlagen 84 %, Nr. 28 erfüllt |
 | GainPlate (zweite Prüfung, `fdbd788`, **Fassung 3.2**) | 87 (alt) | **71,1** (vorher 51,2 nach 2.0) | teils (3 alt) | ja | Schätzung streut 43 %, Nicht-Essen angenommen; Neues auf keinem Foto; Zusage „74,0 kg im Mai 2027“, Bezahlseite wirbt mit Freiem |
 | GainPlate (dritte Prüfung, `9c173bb`, **Fassung 3.2**) | keine | **77,0** (vorher 71,1) | ja (2 alt) | ja | Stabilität von Kalorien und Eiweiß nicht getrennt gemessen (45 % über alle Zahlen), keine Teller mit bekanntem Wert; Ergebnis-Foto ohne Essen; Rechtsfrage 18+ |
+| GainPlate (Nachtrag: Wiederholung getrennt gemessen, Lauf 01:40 UTC) | keine | **81,4** (vorher 77,0) | wie zuvor | ja | Teller mit bekanntem Wert und Direktvergleich fehlen; Ergebnis-Foto ohne Essen; Rechtsfrage 18+ |
 
 Die Zahlen aus Teil eins und zwei sind **nicht nach Fassung 3.0 bewertet** (Fassung 2.0, Stände `319e6f0` und `fcac965`) und geben nichts frei.
 
