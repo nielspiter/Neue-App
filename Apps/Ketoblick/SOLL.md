@@ -26,6 +26,24 @@ Test; nur Code zählt als „teilweise“. A17 höchstens „teilweise“, bis d
 2. Die Fotos in großer Schrift zeigen Fehler: Im Ergebnis steht „43–79 g“ und darunter noch einmal „g Netto-Kohlenhydrate“, auf „Heute“ ist „Beschreiben statt fotografieren“ von der Menüleiste abgeschnitten. Gut, dass es geprüft wird; bestanden ist es so nicht (A19 teilweise).
 3. Der Plan nennt genaue Tageswerte („111 g Eiweiß, 204 g Fett, 2.400 kcal“) und gibt Rat zur Umstellung („ruhig salzen“). Bei einer strengen Ernährungsform für Erwachsene braucht das eine Quelle mit Stand im Bildschirm und gehört zur 18+-Rechtsprüfung des Inhabers. Die Überschrift der Bezahlseite „Bleib jeden Tag unter 30 g“ liest sich wie eine Vorgabe; die Liste darunter sagt nicht, was gratis bleibt. Preis wird erst auf der Bezahlseite genannt (A2 offen).
 
+### Zweite Prüfung (2026-11-29, Fassung 3.2 mit Nr. 36 und Nr. 37)
+
+Stand: Sammelzweig `f89b634`, App-Code `3f187f06` (29.11. 17:55 UTC, davor Nr.-37-Umbau `d33f75e9`). Fotos „Heute“, „Ergebnis“, „Woche“, große Schrift und dunkel sind von 17:54 UTC und gelten. „Plan“ und „Weg“ sind vom 28.11. und älter. Einen Freigabe-Lauf gibt es nicht (keine Datei `keto.freigabe.json`). Guthaben leer, deshalb nur Code, Tests und Bilder.
+
+**Geprüfte Punktzahl (F3.2): 79,3 von 100** (erste Prüfung 74,7 nach 3.0) · Teil A 31,4 (33 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 32,9 (28 von 34). Getrennt: Produkt 29 von 34, Genauigkeit 4 von 8. Diese Zahl gilt. Nicht einreichbar.
+
+**Behoben und belegt:** Die Bezahlseite sagt, was gratis bleibt, und nennt Preis und Gratis-Tage; der Fragebogen nennt den Preis vor dem Plan. Kündigen steht im Profil. In großer Schrift steht „g“ nicht mehr doppelt. Einstieg führt nach dem Plan in die App, nicht zur Bezahlseite.
+
+**Nr. 37 (Unsicheres bleibt unsicher):** Mit Bild belegt auf „Heute“ („Enthält Schätzungen: heute zwischen 6 und 14 g netto gegessen“, Summe mit „≈“) und in der Woche („≈ 19 g netto“). Der Test `testEstimateStaysUncertainDownstream` belegt Summe und Export. Zwei Lücken bleiben:
+1. Im Ergebnis steht oben die Spanne „43–79 g“, darunter aber „71 von 30 g netto“ und „≈ 203 %“ als eine feste Zahl. Auch die Budget-Ampel nach der Mahlzeit sollte die Spanne zeigen.
+2. Die Balken und die Zählung „6 grüne Tage“ in der Woche unterscheiden geschätzte Tage nicht von eingetragenen.
+
+**Weitere Mängel**
+1. „−36 bis 54 g“ beim Tausch liest sich wie „von minus 36 bis plus 54“. Besser „36 bis 54 g weniger“.
+2. Kein Freigabe-Lauf, also keine Messung, ob der wahre Wert in der Spanne liegt (nach Nr. 36 kein Abzug, A12 bleibt „teilweise“).
+3. Größte Schrift: Das Foto der Bezahlseite zeigt nur den Kopf, der Kaufknopf ist nicht zu sehen. Auf „Heute“ liegt „Beschreiben statt fotografieren“ weiter an der Menüleiste (A19 teilweise).
+4. Offen wie bisher: Quelle mit Stand für die Tageswerte im Plan (kein neues Foto), Rechtsprüfung 18+ und strenge Ernährungsform durch den Inhaber.
+
 Quelle der Marktdaten: `docs/branche/01-essen-ziele.md`, Abschnitt „Ketoblick“, dazu die gruppenübergreifenden
 Lehren dort. Gruppe der Messlatte: B1 (Essen und Ziele). Steckbrief: `docs/WELLE2.md`, Zeile 20 (Ordner `Ketoblick`,
 Proxy-ID `keto`, 18+).

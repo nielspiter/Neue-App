@@ -133,6 +133,8 @@ Erste Prüfung nach Fassung 3.0. Alle fünf Apps haben frische Fotos. Freigabete
 | GainPlate (zweite Prüfung, `fdbd788`, **Fassung 3.2**) | 87 (alt) | **71,1** (vorher 51,2 nach 2.0) | teils (3 alt) | ja | Schätzung streut 43 %, Nicht-Essen angenommen; Neues auf keinem Foto; Zusage „74,0 kg im Mai 2027“, Bezahlseite wirbt mit Freiem |
 | GainPlate (dritte Prüfung, `9c173bb`, **Fassung 3.2**) | keine | **77,0** (vorher 71,1) | ja (2 alt) | ja | Stabilität von Kalorien und Eiweiß nicht getrennt gemessen (45 % über alle Zahlen), keine Teller mit bekanntem Wert; Ergebnis-Foto ohne Essen; Rechtsfrage 18+ |
 | GainPlate (Nachtrag: Wiederholung getrennt gemessen, Lauf 01:40 UTC) | keine | **81,4** (vorher 77,0) | wie zuvor | ja | Teller mit bekanntem Wert und Direktvergleich fehlen; Ergebnis-Foto ohne Essen; Rechtsfrage 18+ |
+| Grünteller (dritte Prüfung, `b349107d`, **Fassung 3.2**) | keine | **76,3** (vorher 74,5); Produkt 28 von 34, Genauigkeit 4 von 8 | ja (2 alt, Rundgang alt) | ja | Lauf gilt nach Rezept-Änderung nicht mehr; Einstieg zur Bezahlseite; Nr. 37 nur per Test, Verlauf zeigt Stufe nicht |
+| Ketoblick (zweite Prüfung, `f89b634`, **Fassung 3.2**) | keine | **79,3** (vorher 74,7); Produkt 29 von 34, Genauigkeit 4 von 8 | ja (2 alt) | ja | Budget-Ampel im Ergebnis zeigt feste Zahl statt Spanne; „−36 bis 54 g“ missverständlich; kein Freigabe-Lauf |
 
 Die Zahlen aus Teil eins und zwei sind **nicht nach Fassung 3.0 bewertet** (Fassung 2.0, Stände `319e6f0` und `fcac965`) und geben nichts frei.
 
