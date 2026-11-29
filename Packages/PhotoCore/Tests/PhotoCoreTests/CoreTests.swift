@@ -399,3 +399,17 @@ final class PlanBadgeTests: XCTestCase {
         XCTAssertNil(yearlyOnly.first?.badge)
     }
 }
+
+final class ProceedsTests: XCTestCase {
+    func testProceedsWithFeeAndOpenShipping() {
+        let market = Marketplace(id: "x", name: "X", systemImage: "tag", tint: .blue, fee: SellerFee(percent: 0.1, fixed: 0.5),
+                                 buyerPaysShipping: false, searchURLTemplate: "https://example.com/?q={q}")
+        let open = market.proceeds(price: 30)
+        XCTAssertTrue(open.isShippingOpen)
+        XCTAssertEqual(open.net, 26.5, accuracy: 0.001)
+        let known = market.proceeds(price: 30, sellerShipping: 4.5)
+        XCTAssertFalse(known.isShippingOpen)
+        XCTAssertEqual(known.net, 22, accuracy: 0.001)
+        XCTAssertFalse(Marketplaces.vinted.proceeds(price: 30).isShippingOpen)
+    }
+}

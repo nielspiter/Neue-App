@@ -234,3 +234,5 @@
 "consent.stays.lead" = "Ohne Konto. Deine Zustimmung nimmst du jederzeit im Profil zurück.";
 "consent.details" = "Mehr dazu";
 "consent.details.text" = "Mitgeschickt wird nur, was die Auswertung braucht, zum Beispiel deine Angaben zum Foto. Die Übertragung dient allein der Auswertung, nicht dem Training der KI. Wie lange der Dienst Anfragen vorhält, steht in seinem Datenschutz.";
+"price.proceeds" = "Dir bleiben %@";
+"price.proceeds.open" = "Dir bleiben %@, Porto noch offen";

@@ -234,3 +234,5 @@
 "consent.stays.lead" = "No account. You can withdraw your consent anytime in the profile.";
 "consent.details" = "More details";
 "consent.details.text" = "Only what the analysis needs is sent along, for example your notes about the photo. The transfer is for the analysis only, not for training the AI. How long the service keeps requests is described in its privacy policy.";
+"price.proceeds" = "You keep %@";
+"price.proceeds.open" = "You keep %@, shipping still open";
