@@ -508,14 +508,21 @@ struct ShowcaseContent: View {
         return UIImage(contentsOfFile: path)
     }
 
+    /// Das Foto nimmt etwa ein Fünftel der Bildschirmhöhe ein (und bei mehr als zwei Zeilen etwas weniger), damit
+    /// Zeilen und kleiner Satz auf üblichen iPhones ohne Scrollen über dem Weiter-Knopf Platz haben.
+    private var imageHeight: CGFloat {
+        let share: CGFloat = lines.count > 2 ? 0.18 : 0.22
+        return min(220, max(130, UIScreen.main.bounds.height * share))
+    }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 12) {
             VStack(spacing: 0) {
                 if let image {
                     // Das Bild liegt als Auflage auf einer festen Fläche. Sonst setzt ein breites Bild seine
                     // eigene Breite durch und schiebt die ganze Seite über den Bildschirmrand.
                     Color.clear
-                        .frame(height: 220)
+                        .frame(height: imageHeight)
                         .frame(maxWidth: .infinity)
                         .overlay {
                             Image(uiImage: image)
@@ -546,7 +553,7 @@ struct ShowcaseContent: View {
                             }
                             Spacer(minLength: 0)
                         }
-                        .padding(.vertical, 12)
+                        .padding(.vertical, 10)
                         .accessibilityElement(children: .combine)
                     }
                 }
