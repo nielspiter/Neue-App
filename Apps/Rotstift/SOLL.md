@@ -57,15 +57,15 @@ der KI, Lösungsblatt, Notenspiegel). Dazu Einzelideen von Korektly und Rotfeder
 | GradeUp | Übungsblatt aus den Fehlern als PDF zum Drucken, Lösungen getrennt, mit Vorschau | gebaut (Runde 3) |
 | GradeUp, ZipGrade | Ablage aller Arbeiten mit Bild, Datum, Fach, Kind, Punkten; Filter nach Kind | gebaut (Mappe nach Fach, Kinder-Filter) |
 | GradeUp | Scan bearbeiten (Zuschneiden, Drehen, Ränder) | Kern (Aufnahme) |
-| teachify | Namen vor der KI abdecken oder ersetzen | Kern baut es (29.11., `RedactionConfig`), einschalten nach dem Einmischen; bis dahin Hinweis und ehrliches Datenblatt |
+| teachify | Namen vor der KI abdecken oder ersetzen | gebaut (Runde 3: Kern-Schwärzen mit Vorschau, Name/Klasse/Datum automatisch, weitere Balken per Finger) |
 | teachify | Erlaubnis vor dem ersten Senden | gebaut (Zustimmung im Kern) |
 | teachify | Sprechen statt Tippen | bewusst weggelassen (kein Eintippen nötig) |
 | GradeUp | Handschrift entfernen für ein frisches Blatt | bewusst weggelassen (Übungsblatt deckt den Zweck) |
 | ChatGPT | Rückfrage zum Ergebnis („Warum ist das falsch?“), mit passenden Vorschlägen | gebaut (Runde 3, „Frag nach“) |
 | Kern | Stärkeres Modell und Foto in voller Schärfe | vorbereitet, bleibt aus (Inhaber 29.11.: bis zur Veröffentlichung keine Mehrkosten) |
 
-**Abdeckung:** 13 von 16 Zeilen gebaut oder bewusst weggelassen (81 %), mit Schwärzen 14 von 16. Größte Lücken: Fehler im Foto
-anstreichen, Namen abdecken (Kern im Bau), Genauigkeit mit dem heutigen Modell belegen (Testlauf angefragt).
+**Abdeckung:** 14 von 16 Zeilen gebaut oder bewusst weggelassen (88 %). Größte Lücken: Fehler im Foto anstreichen, Genauigkeit
+beim Abschreiben deutscher Kinderschrift (Grenze des heutigen Modells, Testlauf 29.11.), Scan bearbeiten liegt beim Kern.
 
 **Weggelassene Nachteile:** Wochenabo und Gebühr je Frage (Solvo, Answer.AI), „ohne Abo geht nichts“ (GradeUp), Aufgaben für
 Schüler lösen (Brainly), Note trotz unsicherer Handschrift, Konto-Pflicht.

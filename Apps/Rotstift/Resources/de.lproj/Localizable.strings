@@ -35,7 +35,7 @@
 /* Kamera */
 "scan.title" = "Arbeit fotografieren";
 "scan.tip.1" = "Ganze Seite gerade von oben, gut beleuchtet";
-"scan.tip.2" = "Namen vorher abdecken: Rotstift braucht ihn nicht";
+"scan.tip.2" = "Name und Klasse schwärzt Rotstift vor dem Senden, du siehst vorher eine Vorschau";
 "scan.tip.3" = "Mehrere Seiten? Danach einfach weiter fotografieren";
 "scan.describe" = "Optional: Hinweis, z. B. „nur Aufgabe 2 bis 5“";
 "scan.page.2" = "Seite 2";

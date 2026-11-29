@@ -35,7 +35,7 @@
 /* Kamera */
 "scan.title" = "Photograph the work";
 "scan.tip.1" = "Whole page straight from above, in good light";
-"scan.tip.2" = "Cover the name first: Rotstift doesn't need it";
+"scan.tip.2" = "Rotstift blacks out name and class before sending; you see a preview first";
 "scan.tip.3" = "Several pages? Just keep taking photos";
 "scan.describe" = "Optional: a note, e.g. \"only tasks 2 to 5\"";
 "scan.page.2" = "Page 2";
