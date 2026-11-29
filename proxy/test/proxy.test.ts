@@ -178,3 +178,24 @@ test("follow-up question reaches the model", async () => {
   await handleAnalyze(req({ app: "gainplate", image, context: { user_question: "Warum so viel?" } }), env, fake);
   assert.match(fake.last!.userText, /follow-up question[^]*Warum so viel\?/);
 });
+
+test("requests run without randomness unless the recipe or setting allows it", async () => {
+  const fake = new FakeProvider("{}");
+  await handleAnalyze(req({ app: "resale", image }), env, fake);
+  assert.equal(fake.last!.deterministic, true);
+  await handleAnalyze(req({ app: "resale", image }), { ...env, RANDOMNESS: "on" }, fake);
+  assert.equal(fake.last!.deterministic, false);
+});
+
+test("a recipe can recompute numbers by fixed rules after the model answered", async () => {
+  const original = recipes.resale.finalize;
+  recipes.resale.finalize = (result) => ({ ...(result as object), fixed: 42 });
+  try {
+    const res = await handleAnalyze(req({ app: "resale", image }), env, new FakeProvider("{\"a\":1}"));
+    const body = (await res.json()) as { result: { a: number; fixed: number } };
+    assert.equal(body.result.fixed, 42);
+    assert.equal(body.result.a, 1);
+  } finally {
+    recipes.resale.finalize = original;
+  }
+});

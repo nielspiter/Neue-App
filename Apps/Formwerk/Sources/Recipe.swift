@@ -22,11 +22,13 @@ enum AppRecipe {
             onboardingProgress: .bar,
             onboardingOptions: .tiles,
             onboardingCentered: true,
-            entry: .planThenPaywall,
+            entry: .planThenMain,
             paywall: .spotlight,
             discovery: .rings,
             captureFrame: .portrait,
-            roadmap: .timeline
+            roadmap: .timeline,
+            consent: .panel,
+            privacyLine: .belowTitle
         )
     )
 
@@ -38,7 +40,6 @@ enum AppRecipe {
         subscriptions: SubscriptionConfig(
             yearlyID: "formwerk.premium.yearly",
             monthlyID: "formwerk.premium.monthly",
-            weeklyID: "formwerk.premium.weekly",
             trialDays: 7
         ),
         legal: LegalLinks(
@@ -48,7 +49,18 @@ enum AppRecipe {
         ),
         minimumAge: 18,
         showsEatingDisorderHelp: true,
-        showsMedicalDisclaimer: true
+        showsMedicalDisclaimer: true,
+        texts: [
+            "consent.title": T("kern.consent.title"),
+            "consent.send.title": T("kern.consent.send.title"),
+            "consent.send.detail": T("kern.consent.send.detail"),
+            "consent.local.title": T("kern.consent.local.title"),
+            "consent.local.detail": T("kern.consent.local.detail"),
+            "consent.control.title": T("kern.consent.control.title"),
+            "consent.control.detail": T("kern.consent.control.detail"),
+            "consent.agree": T("kern.consent.agree"),
+            "capture.private": T("kern.capture.private")
+        ]
     )
 
     static func paywall(plan: BodyPlan?) -> PaywallContent {
@@ -82,8 +94,16 @@ enum AppRecipe {
                 ExtraShot(title: T("scan.extra.side"), hint: T("scan.extra.side.hint")),
                 ExtraShot(title: T("scan.extra.back"), hint: T("scan.extra.back.hint"))
             ],
+            // Letzte Check-in-Fotos durchscheinend in der Kamera, damit Abstand und Licht gleich bleiben (Vorlage GainFrame, Body tracker).
+            // Bleibt auf dem Gerät.
+            referenceImages: referenceImages(from: previous),
             context: { analysisContext(plan: plan, previous: previous) }
         )
+    }
+
+    static func referenceImages(from previous: CheckIn?) -> [UIImage] {
+        guard let previous, let front = previous.photo.flatMap(UIImage.init(data:)) else { return [] }
+        return [front] + previous.otherPhotos.compactMap(UIImage.init(data:))
     }
 
     /// Angaben für die KI. Keine Namen, nur das, was die Schätzung verbessert.
@@ -98,13 +118,10 @@ enum AppRecipe {
             context["experience"] = plan.experience
             if plan.hideBodyFat { context["hide_body_fat"] = "yes" }
         }
-        if let previous, previous.bfHigh > 0 {
-            context["previous_body_fat"] = "\(Int(previous.bfLow.rounded()))-\(Int(previous.bfHigh.rounded()))"
-            let days = Calendar.current.dateComponents([.day], from: previous.date, to: now).day ?? 0
-            context["previous_days_ago"] = String(max(days, 0))
-            let focus = previous.analysis?.focus.map(\.region).joined(separator: ", ") ?? ""
-            if !focus.isEmpty { context["previous_focus"] = focus }
-        }
+        // Der letzte Check-in wird bewusst NICHT mitgeschickt (Messlatte 3.0, Datenblatt): ein alter Wert färbt die neue
+        // Schätzung und kann einen Trend vortäuschen. Verglichen wird nur auf dem iPhone (CheckInMath, Trend).
+        _ = previous
+        _ = now
         return context
     }
 

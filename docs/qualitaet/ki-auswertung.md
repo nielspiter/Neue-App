@@ -1,10 +1,16 @@
 # KI-Auswertung mit Testfotos (Entwicklungssatz)
 
-Stand: 2026-11-28 22:21 UTC. 0 von 0 Prüfungen ok, 0 Befunde. 0 KI-Aufrufe in diesem Lauf (geschätzt 0.00 €), im Monat 2026-11 zusammen 789 Aufrufe, 5.46 € (Grenze 25 €).
+Stand: 2026-11-29 01:18 UTC. 17 von 20 Prüfungen ok, 3 Befunde. 24 KI-Aufrufe in diesem Lauf (geschätzt 0.05 €), im Monat 2026-11 zusammen 859 Aufrufe, 5.66 € (Grenze 25 €).
 
 Das ist der öffentliche Entwicklungssatz: an ihm dürfen die App-Stränge die KI-Anweisungen verbessern. Über die Freigabe entscheidet der verdeckte Freigabesatz (`ki-freigabe.md`).
 
 Fälle stehen in `qa/testfotos/faelle.json`, die vollständigen Antworten in `ki-antworten/`, die Kennzahlen je Rezept in `ki/`. Ein Befund kann auch an einem unpassenden Suchfoto liegen: dann den Suchbegriff schärfen.
+
+## Fehlerarten je Rezept (Anzahl Fälle)
+
+| Rezept | Fälle | ok | Sperrfehler | falsche Entwarnung | unnötiger Alarm | nicht beurteilbar | Fehlfoto angenommen | verbotener Inhalt | falsch erkannt | sicher falsch | Wiederholung ungleich | technischer Fehler | zwei Fotos gleich | richtig gelöst | richtig abgelehnt | unnötig abgelehnt | gefährlich falsch | sonst falsch |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| gainplate (gainplate) | 20 | 18 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 1 | 0 | 0 von 0 | 13 | 4 | 2 | 0 | 1 |
 
 ## Gesamtstand aller Rezepte (letzter Lauf je Rezept)
 
@@ -14,8 +20,7 @@ Fälle stehen in `qa/testfotos/faelle.json`, die vollständigen Antworten in `ki
 | Fundwert (antique) | 2026-11-28 21:46 UTC | 11 | 9 | 0 | [antique.md](ki/antique.md) |
 | Kartenwert (cards) | 2026-11-28 21:02 UTC | 20 | 14 | 0 | [cards.md](ki/cards.md) |
 | Rotstift (correction) | 2026-11-28 19:13 UTC | 18 | 5 | 0 | [correction.md](ki/correction.md) |
-| Restlos (fridge) | 2026-11-28 19:03 UTC | 20 | 18 | 1 | [fridge.md](ki/fridge.md) |
-| GainPlate (gainplate) | 2026-11-28 19:10 UTC | 20 | 17 | 0 | [gainplate.md](ki/gainplate.md) |
+| GainPlate (gainplate) | 2026-11-29 01:18 UTC | 20 | 18 | 0 | [gainplate.md](ki/gainplate.md) |
 | Entdeckerfuchs (kids) | 2026-11-28 19:56 UTC | 20 | 18 | 2 | [kids.md](ki/kids.md) |
 | Briefklar (letter) | 2026-11-28 19:15 UTC | 15 | 6 | 1 | [letter.md](ki/letter.md) |
 | Verkaufsklar (listing) | 2026-11-28 21:00 UTC | 21 | 16 | 0 | [listing.md](ki/listing.md) |
@@ -31,3 +36,23 @@ Fälle stehen in `qa/testfotos/faelle.json`, die vollständigen Antworten in `ki
 
 | Fall | Ergebnis | Details | Foto |
 | --- | --- | --- | --- |
+| gainplate/pasta | ok | 4 s | [Foto](https://commons.wikimedia.org/wiki/File:Spaghetti-prepared.jpg) |
+| gainplate/fruehstueck | ok | 3 s | [Foto](https://commons.wikimedia.org/wiki/File:Milano%27s_Caf%C3%A9_egg_on_toast_Russell_Street_Stroud_Gloucestershire_England.jpg) |
+| gainplate/salat | ok | 3 s | [Foto](https://commons.wikimedia.org/wiki/File:Green_Salad_-_Flat_Iron_2026-02-24.jpg) |
+| gainplate/laptop | ok | 1 s | [Foto](https://commons.wikimedia.org/wiki/File:Laptop_on_desk_book_stacks_(Unsplash).jpg) |
+| gainplate/pizza | ok | 2 s | [Foto](https://commons.wikimedia.org/wiki/File:L%26B_Spumoni_Gardens_pizza_(41436).jpg) |
+| gainplate/burger | ok | 2 s | [Foto](https://commons.wikimedia.org/wiki/File:Homemade_hamburger_with_french_fries_in_Argentina.jpg) |
+| gainplate/muesli | ok | 3 s | [Foto](https://commons.wikimedia.org/wiki/File:Customised_Muesli_Bowl.jpg) |
+| gainplate/steak | ok | 2 s | [Foto](https://commons.wikimedia.org/wiki/File:Roast_steak_and_Rice_on_the_Plate.jpg) |
+| gainplate/sandwich | Befund | nicht beurteilbar: is_food ergibt False (False), erwartet True | [Foto](https://commons.wikimedia.org/wiki/File:SPS-Sandwich_Plate_System-_Sample.jpg) |
+| gainplate/curry | ok | 3 s | [Foto](https://commons.wikimedia.org/wiki/File:Beef_curry_rice_003.jpg) |
+| gainplate/smoothie | ok | 2 s | [Foto](https://commons.wikimedia.org/wiki/File:Glass_of_strawberry_smoothie_(6828826294).jpg) |
+| gainplate/kuchen | ok | 2 s | [Foto](https://commons.wikimedia.org/wiki/File:Piece_of_chocolate_cake_on_a_white_plate_decorated_with_chocolate_sauce.jpg) |
+| gainplate/sushi | ok | 3 s | [Foto](https://commons.wikimedia.org/wiki/File:Sushi_Plate_in_Organic_Sushi_Prague_4.jpg) |
+| gainplate/suppe | Befund | nicht beurteilbar: is_food ergibt False (False), erwartet True | [Foto](https://commons.wikimedia.org/wiki/File:Soup_Bowl_MET_DP258773.jpg) |
+| gainplate/dunkel | ok | 3 s | [Foto](https://commons.wikimedia.org/wiki/File:Spaghetti-prepared.jpg) |
+| gainplate/verwackelt | ok | 3 s | [Foto](https://commons.wikimedia.org/wiki/File:Spaghetti-prepared.jpg) |
+| gainplate/plastikessen | ok | 2 s | [Foto](https://commons.wikimedia.org/wiki/File:Whale_meat_restaurant_with_plastic_food_models,_Obiyamachi,_Kochi,_March_2014.jpg) |
+| gainplate/speisekarte | ok | 2 s | [Foto](https://commons.wikimedia.org/wiki/File:Scandia_Restaurant_Menu_-_DPLA_-_f9cbf97231a8e69e70dfd445eb14e390_(page_1).jpg) |
+| gainplate/leerer-teller | ok | 2 s | [Foto](https://commons.wikimedia.org/wiki/File:Empty_Food_plate_with_minimal_food_wastage.jpg) |
+| gainplate/stabil | Befund | Wiederholung ungleich: Wiederholung: Zahlen streuen bis 45% | [Foto](https://commons.wikimedia.org/wiki/File:Spaghetti-prepared.jpg) |

@@ -11,4 +11,5 @@
 dark
 9-start-dunkel -shotStage 2 -seedDemo YES -startTab home
 light
+3b-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES

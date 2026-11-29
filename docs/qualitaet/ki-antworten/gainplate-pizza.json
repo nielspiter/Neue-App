@@ -7,25 +7,28 @@
  },
  "antwort": {
   "is_food": true,
-  "meal_name": "Tiefschichtige Pizza-Stücke",
+  "meal_name": "Tiefgerichtete Pizza-Scheibe",
   "items": [
    {
-    "name": "Pizza mit Tomatensauce und Käse",
-    "grams": 240,
-    "kcal": 620,
-    "protein_g": 28,
-    "carbs_g": 70,
-    "fat_g": 24
+    "name": "Pizza mit Käse und Tomatensauce",
+    "grams": 250,
+    "kcal": 675,
+    "protein_g": 30,
+    "carbs_g": 80,
+    "fat_g": 25
    }
   ],
   "total": {
-   "kcal": 620,
-   "protein_g": 28,
-   "carbs_g": 70,
-   "fat_g": 24
+   "kcal": 675,
+   "protein_g": 30,
+   "carbs_g": 80,
+   "fat_g": 25
   },
-  "confidence": "medium",
-  "gain_tip": "Dazu ein Glas Milch trinken: +130 kcal und +7 g Protein.",
-  "note": "Die genaue Dicke und der Käseanteil sind im Foto nicht ganz klar."
+  "confidence": "high",
+  "confidence_reason": "Die beiden Stücke sind klar als Pizzastücke auf einem Pappteller erkennbar, und die Portionsgröße lässt sich grob über den Teller abschätzen.",
+  "mixed_dish": true,
+  "hidden_fat": "likely",
+  "gain_tip": "Dazu passt ein Glas Milch oder ein Joghurt für extra Kalorien und Protein.",
+  "note": ""
  }
 }

@@ -7,49 +7,44 @@
  },
  "antwort": {
   "is_food": true,
-  "meal_name": "Sushi-Platte mit Lachs",
+  "meal_name": "Lachs-Sushi-Platte",
   "items": [
    {
     "name": "Lachs-Sashimi",
-    "grams": 180,
-    "kcal": 374,
-    "protein_g": 36,
+    "grams": 240,
+    "kcal": 500,
+    "protein_g": 48,
     "carbs_g": 0,
-    "fat_g": 24
+    "fat_g": 32
    },
    {
     "name": "Lachs-Nigiri",
-    "grams": 220,
-    "kcal": 358,
-    "protein_g": 18,
-    "carbs_g": 36,
+    "grams": 270,
+    "kcal": 520,
+    "protein_g": 26,
+    "carbs_g": 72,
     "fat_g": 12
    },
    {
-    "name": "Thunfisch-Nigiri",
-    "grams": 90,
-    "kcal": 117,
-    "protein_g": 10,
-    "carbs_g": 15,
-    "fat_g": 2
-   },
-   {
-    "name": "Gewürze/Ingwer/Wasabi",
-    "grams": 20,
-    "kcal": 15,
+    "name": "Garnitur und Beilagen (Ingwer, Wasabi)",
+    "grams": 30,
+    "kcal": 20,
     "protein_g": 0,
-    "carbs_g": 3,
+    "carbs_g": 4,
     "fat_g": 0
    }
   ],
   "total": {
-   "kcal": 864,
-   "protein_g": 64,
-   "carbs_g": 54,
-   "fat_g": 38
+   "kcal": 1040,
+   "protein_g": 74,
+   "carbs_g": 76,
+   "fat_g": 44
   },
-  "confidence": "medium",
-  "gain_tip": "Dazu eine kleine Portion Edamame oder einen Glas Milch für mehr Protein und Kalorien.",
-  "note": "Die genaue Stückzahl und die Reismenge sind auf dem Foto nur grob erkennbar."
+  "confidence": "high",
+  "confidence_reason": "Die Sushi-Teile sind klar sichtbar und die Anzahl sowie Größe lassen sich anhand der Platte gut abschätzen.",
+  "mixed_dish": false,
+  "hidden_fat": "unlikely",
+  "gain_tip": "Dazu passt ein Glas Milch oder ein zusätzlicher Edamame-Snack für mehr Kalorien und Protein.",
+  "note": "Die Portionsschätzung basiert auf der sichtbaren Anzahl der Sushi-Stücke und der großen Servierplatte."
  }
 }
