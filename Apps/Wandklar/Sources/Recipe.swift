@@ -72,7 +72,7 @@ enum AppRecipe {
         let previous = spot?.latest?.areaCm2
         return ScanFlowConfig(
             title: spot == nil ? T("scan.title") : T("scan.title.recheck"),
-            tips: [T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3")],
+            tips: [T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3"), T("scan.tip.scale")],
             analyzingSteps: [T("scan.step.1"), T("scan.step.2"), T("scan.step.3"), T("scan.step.4")],
             descriptionPrompt: T("scan.describe"),
             extraShots: [

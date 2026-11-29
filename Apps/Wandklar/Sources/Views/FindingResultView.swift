@@ -167,7 +167,7 @@ struct FindingResultView: View {
                     .frame(height: 200)
                     .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
                     .overlay(alignment: .bottomLeading) {
-                        Label(analysis.kind.title, systemImage: analysis.kind.symbol)
+                        Label(analysis.moldLikely ? FindingKind.mold.suspectedTitle : analysis.kind.suspectedTitle, systemImage: analysis.kind.symbol)
                             .font(theme.font(.caption, weight: .bold))
                             .padding(.horizontal, 10).padding(.vertical, 6)
                             .foregroundStyle(.white)
@@ -209,8 +209,9 @@ struct FindingResultView: View {
     /// „Wahrscheinlich Schimmel“, „Feuchtefleck“ usw.: Art und Sicherheit in einem Satzteil.
     private var verdict: String {
         let kind = analysis.moldLikely ? FindingKind.mold : analysis.kind
-        if kind == .other { return analysis.finding.title.isEmpty ? kind.title : analysis.finding.title }
-        return T("verdict.\(confidenceLevel)", kind.title)
+        if kind == .other { return analysis.finding.title.isEmpty ? kind.suspectedTitle : analysis.finding.title }
+        // Nie als Tatsache: „Verdacht auf Schimmel“, bei schlechtem Bild mit Bitte um genaueren Blick.
+        return confidenceLevel == "low" ? T("verdict.low", kind.suspectedTitle) : kind.suspectedTitle
     }
 
     /// „Das könnte es auch sein“ mit dem Merkmal, an dem man den Unterschied selbst erkennt.
@@ -435,7 +436,7 @@ struct CompareCard: View {
     private func column(title: String, area: Double, measured: Bool) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title).font(theme.font(.caption, weight: .semibold))
-            Text(measured ? AreaText.value(area) : T("area.approx", AreaText.value(area)))
+            Text(AreaText.label(area, measured: measured))
                 .font(theme.font(.caption)).foregroundStyle(.secondary).monospacedDigit()
             Text(measured ? T("area.source.self") : T("area.source.photo"))
                 .font(theme.font(.caption2)).foregroundStyle(.secondary)
@@ -457,8 +458,8 @@ struct CompareSlider: View {
         VStack(spacing: 8) {
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
-                    picture(before)
-                    picture(after)
+                    picture(before, size: geo.size)
+                    picture(after, size: geo.size)
                         .mask(alignment: .trailing) {
                             Rectangle().frame(width: geo.size.width * (1 - split))
                         }
@@ -482,15 +483,17 @@ struct CompareSlider: View {
         }
     }
 
-    private func picture(_ image: UIImage?) -> some View {
+    /// Beide Fotos füllen dieselbe feste Fläche, damit der Schieber genau an derselben Stelle der Wand trennt.
+    private func picture(_ image: UIImage?, size: CGSize) -> some View {
         Group {
             if let image {
                 Image(uiImage: image).resizable().scaledToFill()
+                    .frame(width: size.width, height: size.height)
             } else {
                 theme.accent.opacity(0.12)
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .frame(width: size.width, height: size.height)
         .clipped()
     }
 
