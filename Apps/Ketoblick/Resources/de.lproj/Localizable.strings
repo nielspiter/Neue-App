@@ -349,3 +349,9 @@
 
 /* Preis unter der letzten Frage (Kern-Schlüssel onboarding.price; %1$d Gratis-Auswertungen, %2$@ Preis, %3$@ Zeitraum) */
 "onboarding.price.own" = "%1$d Auswertungen gratis ohne Abo. Premium: 7 Tage gratis, danach %2$@ pro %3$@, jederzeit kündbar. Vorher wird nichts abgebucht.";
+
+/* Nr. 37: Schätzungen bleiben in Folgeansichten Schätzungen */
+"unit.net.approx" = "≈ %@ g netto";
+"row.range.a11y" = "geschätzt %@ bis %@ Gramm netto";
+"today.estimate" = "Enthält Schätzungen: heute zwischen %@ und %@ g netto gegessen.";
+"week.estimateNote" = "Ampel, Durchschnitt und Serie rechnen bei geschätzten Mahlzeiten mit der Mitte der Spanne. Der Export enthält die Spanne je Mahlzeit.";

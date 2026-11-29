@@ -349,3 +349,9 @@
 
 /* Price below the last question (core key onboarding.price) */
 "onboarding.price.own" = "%1$d free analyses without a subscription. Premium: 7 days free, then %2$@ per %3$@, cancel anytime. Nothing is charged before then.";
+
+/* No. 37: estimates stay estimates in every follow-up view */
+"unit.net.approx" = "≈ %@ g net";
+"row.range.a11y" = "estimated %@ to %@ grams net";
+"today.estimate" = "Includes estimates: today you ate between %@ and %@ g net.";
+"week.estimateNote" = "For estimated meals, the light, average and streak use the middle of the range. The export contains the range for each meal.";
