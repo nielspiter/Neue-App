@@ -807,15 +807,11 @@ struct PlanRow: View {
                         Text(offer.title).font(theme.font(.headline, weight: .semibold))
                             .fixedSize(horizontal: false, vertical: true)
                         badge
-                        HStack(alignment: .firstTextBaseline, spacing: 6) {
-                            Text(offer.price).font(theme.font(.headline, weight: .bold)).monospacedDigit()
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.6)
-                                .layoutPriority(1)
-                            Text(offer.priceNote).font(.subheadline).foregroundStyle(.secondary)
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.6)
-                        }
+                        // Preis und Zeitraum dürfen umbrechen, aber nie abgeschnitten werden („29,99 € pro Jahr").
+                        (Text(offer.price).font(theme.font(.headline, weight: .bold)).monospacedDigit()
+                            + Text(" ")
+                            + Text(offer.priceNote).font(.subheadline).foregroundColor(.secondary))
+                            .fixedSize(horizontal: false, vertical: true)
                     } else {
                         HStack(spacing: 8) {
                             Text(offer.title).font(theme.font(.headline, weight: .semibold))
@@ -860,8 +856,9 @@ struct PlanRow: View {
     @ViewBuilder private var badge: some View {
         if let badge = offer.badge {
             Text(badge)
-                .lineLimit(1)
+                .lineLimit(stacksPrice ? 2 : 1)
                 .minimumScaleFactor(0.7)
+                .fixedSize(horizontal: false, vertical: true)
                 .font(.caption2.weight(.bold))
                 .foregroundStyle(theme.onAccent)
                 .padding(.horizontal, 8)
