@@ -271,7 +271,7 @@ struct CorrectionResultView: View {
                         }
                         ProgressView(value: analysis.percent, total: 100)
                             .tint(analysis.gradeHold == nil ? gradeColor(grade.quality) : theme.accentSecondary)
-                        Text(T("result.percent", analysis.percent.percentText, GradingScale.current.title))
+                        Text(T("result.percent", analysis.percent.percentText, GradingScale.current.titleWithSource))
                             .font(.system(.caption)).foregroundStyle(Color.subtleText)
                             .fixedSize(horizontal: false, vertical: true)
                         }
