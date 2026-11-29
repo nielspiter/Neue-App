@@ -288,7 +288,7 @@ S = {
 "shelf.section.unclear": ("Fraglich", "Unclear"),
 "shelf.section.incomplete": ("Nicht vollständig gelesen", "Not fully read"),
 "shelf.section.conflicts": ("Passt nicht", "Does not fit"),
-"status.fits": ("passt", "fits"),
+"status.fits": ("nichts Fragliches gefunden", "nothing questionable found"),
 "status.unclear": ("fraglich", "unclear"),
 "status.incomplete": ("nicht vollständig gelesen", "not fully read"),
 "status.conflicts": ("passt nicht", "does not fit"),
