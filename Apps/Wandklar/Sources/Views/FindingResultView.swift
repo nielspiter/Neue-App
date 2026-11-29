@@ -457,8 +457,8 @@ struct CompareSlider: View {
         VStack(spacing: 8) {
             GeometryReader { geo in
                 ZStack(alignment: .leading) {
-                    picture(before)
-                    picture(after)
+                    picture(before, size: geo.size)
+                    picture(after, size: geo.size)
                         .mask(alignment: .trailing) {
                             Rectangle().frame(width: geo.size.width * (1 - split))
                         }
@@ -482,15 +482,17 @@ struct CompareSlider: View {
         }
     }
 
-    private func picture(_ image: UIImage?) -> some View {
+    /// Beide Fotos füllen dieselbe feste Fläche, damit der Schieber genau an derselben Stelle der Wand trennt.
+    private func picture(_ image: UIImage?, size: CGSize) -> some View {
         Group {
             if let image {
                 Image(uiImage: image).resizable().scaledToFill()
+                    .frame(width: size.width, height: size.height)
             } else {
                 theme.accent.opacity(0.12)
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .frame(width: size.width, height: size.height)
         .clipped()
     }
 
