@@ -54,6 +54,12 @@ Stand: Sammelzweig `f89b634`, App-Code `3f187f06` (29.11. 17:55 UTC, davor Nr.-3
 
 **Nachtrag 19:30 UTC (Sammelzweig `dd01803f`, Foto `5-woche` von 18:56 UTC):** Der Rest ist behoben und belegt. Drei kräftige und vier helle Balken, darunter „Helle Balken: Tag enthält Schätzungen, Höhe ist die Mitte der Spanne“. Punktzahl bleibt 80,5. Kleiner Rest ohne Abzug: „6/7 grüne Tage“ zählt geschätzte Tage wie genaue.
 
+### Zweites Nachsehen (2026-11-29, 22:20 UTC, Sammelzweig mit `c1e960eb`): A17
+
+**Geprüfte Punktzahl (F3.2): 81,5 von 100** (vorher 80,5) · Teil A 32,4 (34 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 34,1 (29 von 34). Produkt 30 von 34, Genauigkeit 4 von 8. Diese Zahl gilt. Nicht einreichbar.
+
+**A17 ist erfüllt:** `Tests/DataSheetTests.swift` fängt jede Anfrage ab und lässt nur die Felder des Datenblatts zu (Rest-Budget gerundet, Stil, Gemiedenes, Satz auf 280 Zeichen, Beschreibung, Berichtigung; ein Bild beim Foto, keines beim Beschreiben). Ein eigener Test prüft, dass keine Körper- oder Gesundheitsangabe im Zusammenhang landet. Vorbehalt ohne Abzug wie bei GainPlate: Mitschnitt am echten iPhone vor der Freigabe.
+
 Quelle der Marktdaten: `docs/branche/01-essen-ziele.md`, Abschnitt „Ketoblick“, dazu die gruppenübergreifenden
 Lehren dort. Gruppe der Messlatte: B1 (Essen und Ziele). Steckbrief: `docs/WELLE2.md`, Zeile 20 (Ordner `Ketoblick`,
 Proxy-ID `keto`, 18+).
