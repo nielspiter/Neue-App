@@ -180,6 +180,7 @@
 "settings.consent.none" = "No consent to analysis by %@. You will be asked before the next photo.";
 "capture.private" = "Your photo is only sent for analysis, not stored by us and not used for training. Results stay on your iPhone.";
 "onboarding.price" = "Free analyses to start: %1$d. Premium afterwards %2$@ per %3$@, cancel anytime. Nothing is charged before that.";
+"onboarding.price.trial" = "Free analyses to start: %1$d. Premium: %4$d days free, then %2$@ per %3$@, cancel anytime. Nothing is charged before that.";
 "onboarding.price.free" = "Free analyses to start: %d. You will see the Premium price before anything is charged.";
 "capture.switch" = "Switch camera";
 "paywall.fine.sample" = "Sample prices, for screenshots only.";

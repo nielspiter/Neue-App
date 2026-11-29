@@ -161,12 +161,17 @@ public struct OnboardingFlow: View {
     private func priceHint(_ core: CoreServices) -> String {
         let free = core.gate.freeScans
         if let product = core.purchases.yearly ?? core.purchases.monthly {
+            // Gibt es Gratis-Tage, stehen sie mit im Satz (sonst wirkt das Angebot schlechter, als es ist).
+            let trial = core.purchases.trialDays(for: product)
+            if trial > 0 { return L("onboarding.price.trial", free, product.displayPrice, PlanOffer.periodName(product), trial) }
             return L("onboarding.price", free, product.displayPrice, PlanOffer.periodName(product))
         }
         // Automatische Bildschirmfotos: Apple liefert im Simulator keinen Preis, dann den geplanten Beispielpreis zeigen,
         // damit prüfbar ist, dass der Preis schon hier steht.
         if UserDefaults.standard.object(forKey: "shotStage") != nil, !core.purchases.config.yearlyID.isEmpty {
             let sample = core.purchases.config.sampleYearlyPrice.formatted(.currency(code: "EUR"))
+            let trial = core.purchases.config.trialDays
+            if trial > 0 { return L("onboarding.price.trial", free, sample, L("period.year"), trial) }
             return L("onboarding.price", free, sample, L("period.year"))
         }
         return L("onboarding.price.free", free)
