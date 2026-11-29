@@ -4,23 +4,45 @@ import PhotoCore
 /// Ehrliche Kalorien-Schätzung: Spanne statt einer scheingenauen Zahl, verstecktes Fett nachfragen.
 /// Alles wird auf dem iPhone gerechnet (Messlatte A7, A12, B1.1, B1.2).
 enum MealEstimate {
-    /// Halbe Breite der Spanne als Anteil des Werts. Gemischte Gerichte (Eintopf, Auflauf, Soße) sind unsicherer.
-    static func spread(confidence: Confidence, mixedDish: Bool) -> Double {
-        let base: Double
+    /// Halbe Breite der Spanne als Anteil des Werts, gemessen an 20 nachgewogenen Tellern (Nutrition5k,
+    /// `docs/qualitaet/teller/gainplate.md`): mit ±25 % bei „mittel“ liegen 10 von 12 ungemischten Tellern in der Spanne.
+    static func spread(confidence: Confidence) -> Double {
         switch confidence {
-        case .high: base = 0.12
-        case .medium: base = 0.2
-        case .low: base = 0.3
+        case .high: return 0.15
+        case .medium: return 0.25
+        case .low: return 0.35
         }
-        return base + (mixedDish ? 0.08 : 0)
     }
 
-    /// Spanne um den wahrscheinlichsten Wert, auf 10 kcal gerundet.
+    /// Gemischte Gerichte (Eintopf, Auflauf, Salat mit Dressing) verstecken Zutaten. Gemessen lag die Schätzung dort
+    /// bis zu 85 % zu niedrig, nie mehr als 11 % zu hoch: Die Spanne wächst deshalb nur nach oben.
+    static let mixedExtraHigh = 0.3
+
+    /// Angezeigte Sicherheit passt zur Breite der Spanne: Ein gemischtes Gericht ist eine Stufe unsicherer, als die KI meint.
+    static func shown(_ confidence: Confidence, mixedDish: Bool) -> Confidence {
+        guard mixedDish else { return confidence }
+        switch confidence {
+        case .high: return .medium
+        case .medium, .low: return .low
+        }
+    }
+
+    /// Spanne um den wahrscheinlichsten Wert, auf 10 kcal gerundet. `confidence` ist die Stufe der KI.
     static func range(kcal: Double, confidence: Confidence, mixedDish: Bool) -> (low: Double, high: Double) {
-        let s = spread(confidence: confidence, mixedDish: mixedDish)
+        let s = spread(confidence: confidence)
         let low = max(((kcal * (1 - s)) / 10).rounded(.down) * 10, 0)
-        let high = ((kcal * (1 + s)) / 10).rounded(.up) * 10
+        let high = ((kcal * (1 + s + (mixedDish ? mixedExtraHigh : 0))) / 10).rounded(.up) * 10
         return (low, max(high, low))
+    }
+
+    /// Breite Spanne (oben fast doppelt so hoch wie unten): Dann sagt die App ausdrücklich, welcher Wert ins Tagebuch geht.
+    static func isWide(low: Double, high: Double) -> Bool { low > 0 && high / low >= 1.9 }
+
+    /// Spanne und angezeigte Stufe für eine Antwort der KI (Foto oder Text), gleiche Regel wie im Foto-Ergebnis.
+    static func span(for analysis: MealAnalysis) -> (low: Double, high: Double, shown: Confidence) {
+        let c = Confidence(analysis.confidence)
+        let r = range(kcal: analysis.total.kcal, confidence: c, mixedDish: analysis.mixedDish)
+        return (r.low, r.high, shown(c, mixedDish: analysis.mixedDish))
     }
 
     /// Gespeichert und angezeigt wird der wahrscheinlichste Wert, auf 10 kcal gerundet (keine Scheingenauigkeit).

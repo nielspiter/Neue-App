@@ -186,6 +186,61 @@ final class FarbsaisonTests: XCTestCase {
         XCTAssertEqual(ColorInsights.fingerprint(red, hints: "x"), ColorInsights.fingerprint(red, hints: "x"))
     }
 
+    func testColourPickOnDevice() throws {
+        let image = UIGraphicsImageRenderer(size: CGSize(width: 100, height: 100), format: {
+            let format = UIGraphicsImageRendererFormat()
+            format.scale = 1
+            return format
+        }()).image { context in
+            UIColor(red: 1, green: 0, blue: 0, alpha: 1).setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 50, height: 100))
+            UIColor(red: 0, green: 0, blue: 1, alpha: 1).setFill()
+            context.fill(CGRect(x: 50, y: 0, width: 50, height: 100))
+        }
+        let cg = try XCTUnwrap(image.cgImage)
+        let left = try XCTUnwrap(ColorMath.averageColor(of: cg, around: CGPoint(x: 20, y: 50)))
+        let right = try XCTUnwrap(ColorMath.averageColor(of: cg, around: CGPoint(x: 80, y: 50)))
+        XCTAssertLessThan(ColorMath.distance(left, 0xFF0000), 5)
+        XCTAssertLessThan(ColorMath.distance(right, 0x0000FF), 5)
+        XCTAssertNil(ColorMath.averageColor(of: cg, around: CGPoint(x: 500, y: 500)))
+        // Leuchtendes Orange liegt beim Sanften Sommer näher an einer Meide-Farbe
+        XCTAssertTrue(DistanceStage.closerToAvoid(0xFF4A05, type: .softSummer))
+        XCTAssertFalse(DistanceStage.closerToAvoid(0x8C9DAD, type: .softSummer))
+    }
+
+    @MainActor
+    func testExportHasHeaderAndRows() throws {
+        let container = try ModelContainer(for: TypeReading.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let first = TypeReading(analysis: try demo(), photoHash: "a")
+        let manual = TypeReading(manual: .deepWinter)
+        [first, manual].forEach { container.mainContext.insert($0) }
+        let lines = ColorInsights.exportCSV([first, manual]).split(separator: "\n")
+        XCTAssertEqual(lines.count, 4)
+        XCTAssertTrue(lines[0].contains(ColorInsights.status([first, manual])))
+        XCTAssertTrue(lines[2].contains(SeasonType.softSummer.title))
+        XCTAssertTrue(lines[3].contains(SeasonType.deepWinter.title))
+    }
+
+    /// Fester Testfall Messlatte Nr. 37: Ein Selfie mit KI-Sicherheit „hoch“ ist nirgends „bestätigt“ oder „hoch“.
+    @MainActor
+    func testUnconfirmedNeverLooksCertain() throws {
+        let container = try ModelContainer(for: TypeReading.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        var sure = try demo()
+        sure.confidence = "high"
+        let only = TypeReading(analysis: sure, photoHash: "x")
+        container.mainContext.insert(only)
+        let status = ColorInsights.status([only])
+        XCTAssertEqual(status, T("status.open", Certainty.medium.title))
+        XCTAssertNotEqual(ColorInsights.currentCertainty([only]), .high)
+        XCTAssertTrue(ColorInsights.exportCSV([only]).contains(status))
+        XCTAssertEqual(ColorInsights.nextStep(confirmations: ColorInsights.confirmations([only], for: only.type), hasPhoto: true), .confirm)
+        let second = TypeReading(analysis: sure, photoHash: "y")
+        container.mainContext.insert(second)
+        XCTAssertEqual(ColorInsights.status([second, only]), T("status.confirmed", 2, Certainty.high.title))
+        let manual = TypeReading(manual: .coolWinter)
+        XCTAssertEqual(ColorInsights.status([manual]), T("status.manual"))
+    }
+
     func testScale() {
         XCTAssertLessThan(ColorInsights.scale("cool"), 0.5)
         XCTAssertGreaterThan(ColorInsights.scale("warm"), 0.5)

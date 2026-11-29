@@ -83,12 +83,11 @@ struct HomeView: View {
                     .font(theme.font(.subheadline))
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
-                Button(action: onScan) {
-                    Label(T("home.scan.button"), systemImage: "camera.fill")
+                // Das Foto startet nur der runde Knopf in der Menüleiste (kein doppelter Hauptknopf).
+                Button(action: onShowLexicon) {
+                    Label(T("home.lexicon.button"), systemImage: "magnifyingglass")
                 }
-                .buttonStyle(.primary)
-                Button(T("home.lexicon.button"), action: onShowLexicon)
-                    .font(theme.font(.subheadline, weight: .semibold))
+                .buttonStyle(.secondary)
             }
             .frame(maxWidth: .infinity)
         }

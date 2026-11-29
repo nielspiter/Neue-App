@@ -26,6 +26,8 @@ struct MealResultView: View {
     @State private var shareImage: Image?
 
     private var confidence: Confidence { Confidence(analysis.confidence) }
+    /// Angezeigte Stufe, passend zur Breite der Spanne (gemischte Gerichte eine Stufe tiefer).
+    private var shownConfidence: Confidence { MealEstimate.shown(confidence, mixedDish: analysis.mixedDish) }
 
     /// Posten, die der Nutzer nicht abgewählt hat.
     private var includedItems: [MealItem] {
@@ -96,8 +98,14 @@ struct MealResultView: View {
                         low: range.low, high: range.high, typical: MealEstimate.rounded(scaled.kcal),
                         caption: T("result.range.caption"), style: .bar, format: { "\($0.whole) kcal" }
                     )
-                    ConfidenceBadge(confidence, reason: confidenceReason)
+                    ConfidenceBadge(shownConfidence, reason: confidenceReason)
                         .frame(maxWidth: .infinity, alignment: .leading)
+                    if MealEstimate.isWide(low: range.low, high: range.high) {
+                        Label(T("result.wide", Int(MealEstimate.rounded(scaled.kcal))), systemImage: "info.circle")
+                            .font(.footnote).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
                     SourceNote(.estimated)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -151,7 +159,7 @@ struct MealResultView: View {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 8) {
                     Image(systemName: "drop.fill").foregroundStyle(theme.accent)
-                    Text(T("fat.question")).font(theme.font(.subheadline, weight: .semibold))
+                    Text(T("fat.question")).font(.system(.subheadline, weight: .semibold))
                 }
                 Text(analysis.hiddenFat == "likely" ? T("fat.hint.likely") : T("fat.hint"))
                     .font(.caption).foregroundStyle(.secondary)
@@ -163,7 +171,7 @@ struct MealResultView: View {
                             withAnimation(.snappy) { fat = option }
                         } label: {
                             VStack(spacing: 2) {
-                                Text(option.title).font(theme.font(.subheadline, weight: .semibold))
+                                Text(option.title).font(.system(.subheadline, weight: .semibold))
                                 Text(option == .none ? "±0" : "+\(option.extraKcal.whole)")
                                     .font(.caption2.monospacedDigit())
                                     .opacity(0.8)
@@ -195,7 +203,7 @@ struct MealResultView: View {
         Card {
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
-                    Text(T("result.portion")).font(theme.font(.subheadline, weight: .semibold))
+                    Text(T("result.portion")).font(.system(.subheadline, weight: .semibold))
                     Spacer()
                     Text(portion.formatted(.percent.precision(.fractionLength(0))))
                         .font(.subheadline.monospacedDigit())
@@ -218,7 +226,7 @@ struct MealResultView: View {
                     .background(theme.gradient, in: Circle())
                 VStack(alignment: .leading, spacing: 4) {
                     Text(T("result.tip")).font(.caption.weight(.semibold)).foregroundStyle(theme.accent)
-                    Text(analysis.gainTip).font(theme.font(.subheadline))
+                    Text(analysis.gainTip).font(.system(.subheadline))
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -230,7 +238,7 @@ struct MealResultView: View {
         Card {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
-                    Text(T("result.items")).font(theme.font(.subheadline, weight: .semibold))
+                    Text(T("result.items")).font(.system(.subheadline, weight: .semibold))
                     Spacer()
                     Text(T("result.items.hint")).font(.caption).foregroundStyle(.secondary)
                 }
@@ -266,7 +274,7 @@ struct MealResultView: View {
                     } label: {
                         Label(T("correct.open"), systemImage: "pencil.and.list.clipboard")
                     }
-                    .font(theme.font(.subheadline, weight: .semibold))
+                    .font(.system(.subheadline, weight: .semibold))
                     .foregroundStyle(theme.accent)
                 }
             }
@@ -303,14 +311,14 @@ struct MealResultView: View {
 
     private func renderShare() {
         let card = ShareCardView(image: image, title: name.isEmpty ? analysis.mealName : name,
-                                 kcal: MealEstimate.rounded(scaled.kcal), protein: scaled.protein, theme: theme)
+                                 kcalText: "\(range.low.whole)–\(range.high.whole)", protein: scaled.protein, theme: theme)
         if let uiImage = ShareImage.render(card) {
             shareImage = Image(uiImage: uiImage)
         }
     }
 
     private func save() {
-        let before = meals.on(.now).totals
+        let beforeLow = meals.on(.now).kcalSpan.low
         let total = scaled
         let kcal = MealEstimate.rounded(total.kcal)
         var items = includedItems.map { item in
@@ -324,16 +332,18 @@ struct MealResultView: View {
         let meal = Meal(
             name: name.isEmpty ? analysis.mealName : name,
             kcal: kcal, protein: total.protein, carbs: total.carbs, fat: total.fat,
-            confidence: analysis.confidence,
+            confidence: shownConfidence.rawValue,
             photo: ImagePrep.thumbnailJPEG(image),
-            items: items
+            items: items,
+            origin: .photo, kcalLow: range.low, kcalHigh: range.high
         )
         context.insert(meal)
         try? context.save()
         Haptics.success()
         withAnimation(.spring) { saved = true }
 
-        if let plan = planStore.plan, before.kcal < plan.kcalTarget, before.kcal + kcal >= plan.kcalTarget {
+        // Feiern nur, wenn auch das untere Ende der Spannen das Ziel erreicht (gleiche Regel wie im Tagebuch).
+        if let plan = planStore.plan, beforeLow < plan.kcalTarget, beforeLow + range.low >= plan.kcalTarget {
             celebrate = true
         }
         Achievements.evaluate(context: context, badges: badges, plan: planStore.plan)
@@ -348,7 +358,8 @@ struct MealResultView: View {
 struct ShareCardView: View {
     let image: UIImage
     let title: String
-    let kcal: Double
+    /// Spanne wie im Ergebnis: auch geteilt wird eine Schätzung nicht zur festen Zahl (Messlatte Nr. 37).
+    let kcalText: String
     let protein: Double
     let theme: Theme
 
@@ -365,8 +376,9 @@ struct ShareCardView: View {
                 .lineLimit(2)
             HStack(spacing: 18) {
                 VStack {
-                    Text(kcal.whole).font(.system(size: 40, weight: .heavy, design: theme.fontDesign))
-                    Text("kcal").font(.caption.weight(.semibold))
+                    Text(kcalText).font(.system(size: 34, weight: .heavy, design: theme.fontDesign))
+                        .minimumScaleFactor(0.6).lineLimit(1)
+                    Text(T("share.kcalEstimated")).font(.caption.weight(.semibold))
                 }
                 VStack {
                     Text("\(protein.whole) g").font(.system(size: 40, weight: .heavy, design: theme.fontDesign))

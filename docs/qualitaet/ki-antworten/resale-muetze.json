@@ -8,85 +8,92 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "SPORT Beanie mit Bommel",
-   "brand": "SPORT",
+   "title": "SPORT Mütze",
+   "brand": "",
    "category": "Mütze",
    "size": "",
-   "color": "Schwarz / Creme",
-   "material": "vermutlich Wolle oder Wollmischung",
+   "color": "Schwarz/Creme",
+   "material": "",
    "audience": "unisex"
   },
   "brand_confidence": "low",
+  "item_group": "small_accessory",
+  "price_class": "no_name",
   "brand_clues": [
-   "Aufnäher mit Schriftzug \"SPORT\"",
-   "US-Flaggen-Detail am Patch",
-   "Kleines Fähnchen an der Seite"
+   "Etikett mit Aufdruck „SPORT“",
+   "US-Flaggen-Detail am Label"
   ],
-  "material_basis": "visual",
+  "material_basis": "unknown",
   "tags_attached": true,
+  "close_up": false,
   "luxury_suspected": false,
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Unbekannte SPORT-Strickmütze mit Bommel; der Vintage-/Sportlook hilft etwas, der Zustand wirkt aber nur gebraucht und die Marke ist nicht klar identifizierbar.",
+  "price_reason": "Eine einfache Strickmütze ohne klar erkennbare Marke; der Zustand wirkt gut, aber das sichtbare Preisschild und der generische Look begrenzen den Wiederverkaufswert.",
+  "evidence": {
+   "kind": "Form und Bündchen einer Mütze",
+   "brand": "Etikett mit „SPORT“ vorne",
+   "size": "",
+   "material": ""
+  },
   "condition": {
-   "grade": "good",
+   "grade": "new_with_tags",
    "flaws": [
-    "Leichte Fusselbildung",
-    "Etwas ungleichmäßiger bzw. abgenutzter Strickrand"
+    "leichtes Fusseln/vereinzelte Fäden sichtbar"
    ],
-   "summary": "Insgesamt ordentlich gebraucht, mit sichtbarer Fusselbildung und etwas Wear am Strickrand. Das Etikett hängt noch dran."
+   "summary": "Mit noch befestigtem Preisschild; insgesamt guter Eindruck, nur leichtes Fusseln sichtbar."
   },
   "price": {
-   "low": 8,
-   "typical": 10,
-   "high": 15,
+   "low": 3,
+   "typical": 4,
+   "high": 5,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 8,
-    "typical": 10,
-    "high": 15,
+    "low": 3,
+    "typical": 4,
+    "high": 5,
     "sell_days": 14,
-    "note": "Passt gut zu günstigerer Fashion und Accessoires."
+    "note": "Passt gut zu günstiger Mode und Accessoires."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 5,
-    "typical": 10,
-    "high": 12,
+    "low": 2,
+    "typical": 3,
+    "high": 4,
     "sell_days": 10,
-    "note": "Lokale Abholung kann bei günstigen Accessoires schnell gehen."
+    "note": "Vor Ort oft nur mit kleinem Preis interessant."
    },
    {
     "marketplace": "ebay",
-    "low": 8,
-    "typical": 11,
-    "high": 16,
+    "low": 3,
+    "typical": 4,
+    "high": 5,
     "sell_days": 21,
-    "note": "Okay für Nischen-/Vintage-Optik, aber kein klarer Markenname."
+    "note": "Für Marken-/Vintage-Sucher möglich, aber ohne klare Marke eher schwächer."
    }
   ],
   "best_market": "vinted",
   "listing": {
-   "title": "SPORT Beanie mit Bommel One Size",
-   "description": "Gebrauchte Strickmütze mit Bommel in Schwarz/Creme. Das Etikett ist noch dran. Sichtbar sind leichte Fusselbildung und etwas abgenutzter Strickrand. Privater Verkauf.",
+   "title": "SPORT Mütze schwarz/creme",
+   "description": "Strickmütze mit Bommel in Schwarz und Creme. Mit noch befestigtem Preisschild. Leichtes Fusseln ist sichtbar. Privatverkauf.",
    "hashtags": [
-    "beanie",
-    "mütze",
-    "strickmütze",
-    "bommel",
-    "vintage"
+    "Mütze",
+    "Strickmütze",
+    "Bommelmütze",
+    "Winteraccessoire"
    ]
   },
   "tips": [
-   "Das kleine Label und die Bommelansicht gut frontal fotografieren.",
-   "Vor dem Einstellen vorsichtig entpillen und auslüften.",
-   "Als Winter-Accessoire jetzt in der Saison anbieten."
+   "Das Preisschild und das Etikett gut fotografieren.",
+   "Vor dem Einstellen vorsichtig entflusen.",
+   "Im Herbst/Winter anbieten, dann verkauft sie sich meist schneller."
   ],
-  "search_query": "SPORT Beanie Bommel",
-  "note": "Die Marke ist nur über den Aufnäher grob erkennbar."
+  "search_query": "SPORT Mütze",
+  "note": "Die Marke ist nicht sicher lesbar; „SPORT“ wirkt eher wie ein generisches Label.",
+  "price_source": "table"
  }
 }

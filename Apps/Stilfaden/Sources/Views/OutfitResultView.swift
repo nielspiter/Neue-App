@@ -20,6 +20,8 @@ struct OutfitResultView: View {
     let isPiece: Bool
     let occasion: Occasion
     let onRetake: () -> Void
+    /// Kauf-Check: Teil im Laden fotografiert, Abgleich mit dem eigenen Schrank.
+    var isBuy = false
     /// Schließen; optional mit Bereich, der danach offen sein soll.
     let onDone: (String?) -> Void
 
@@ -28,6 +30,7 @@ struct OutfitResultView: View {
     @State private var prepared = false
     @State private var current: OutfitAnalysis?
     @State private var reruns = 0
+    @State private var questions = 0
     @State private var showCorrect = false
 
     /// Ergebnis nach Korrekturen, sonst das ursprüngliche.
@@ -42,6 +45,15 @@ struct OutfitResultView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(T("common.close")) { onDone(saved ? (isPiece ? "closet" : nil) : nil) }
+                }
+                if shown.isUsable {
+                    ToolbarItem(placement: .primaryAction) {
+                        ShareLink(item: Image(uiImage: image), message: Text(shareText),
+                                  preview: SharePreview(shown.rating.verdict, image: Image(uiImage: image))) {
+                            Image(systemName: "square.and.arrow.up")
+                        }
+                        .accessibilityLabel(T("result.share"))
+                    }
                 }
             }
             .onAppear(perform: prepare)
@@ -75,8 +87,14 @@ struct OutfitResultView: View {
             VStack(alignment: .leading, spacing: 18) {
                 hero
                 if isDemo { DemoPill() }
+                if isBuy, let check = shown.buyCheck, check.isAsked {
+                    BuyCheckCard(check: check.onlyOwned(Set(garments.map { $0.name.lowercased() })), closetCount: garments.count)
+                }
                 LookReport(analysis: shown, isPiece: isPiece, ownedNames: Set(garments.map { $0.name.lowercased() }))
                 piecesCard
+                if !isDemo {
+                    FollowUpSection(isPiece: isPiece, questionsLeft: Corrections.maxQuestions - questions, ask: askFollowUp)
+                }
                 Text(T("result.only.clothes")).font(theme.font(.footnote)).foregroundStyle(.secondary)
             }
             .padding(.horizontal, 20)
@@ -87,7 +105,7 @@ struct OutfitResultView: View {
 
     private var hero: some View {
         ZStack(alignment: .bottomTrailing) {
-            Image(uiImage: image).resizable().scaledToFill()
+            Color.clear.overlay { Image(uiImage: image).resizable().scaledToFill() }.clipped()
                 .frame(maxWidth: .infinity)
                 .frame(height: 320)
                 .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
@@ -161,7 +179,7 @@ struct OutfitResultView: View {
                 .buttonStyle(.primary)
             } else {
                 Button(action: save) {
-                    Label(isPiece ? T("result.save.piece") : T("result.save"), systemImage: isPiece ? "plus" : "hanger")
+                    Label(isBuy ? T("result.save.bought") : isPiece ? T("result.save.piece") : T("result.save"), systemImage: isPiece ? "plus" : "hanger")
                 }
                 .buttonStyle(.primary)
                 .disabled(isPiece && selected.isEmpty)
@@ -171,6 +189,15 @@ struct OutfitResultView: View {
         .padding(.horizontal, 20)
         .padding(.vertical, 10)
         .background(.bar)
+    }
+
+    /// Kurzfassung zum Teilen (z. B. an Freunde vor dem Abend): Urteil, drei Fäden, ein Tipp.
+    private var shareText: String {
+        var lines = [shown.rating.verdict, shown.rating.summary]
+        lines.append("\(T("result.colors")): \(shown.rating.colors.title) · \(T("result.coherence")): \(shown.rating.coherence.title) · \(T("result.occasion")): \(shown.rating.occasionMatch.title)")
+        if let tip = shown.improvements.first?.tip { lines.append(T("result.share.tip", tip)) }
+        lines.append(T("result.share.footer"))
+        return lines.joined(separator: "\n")
     }
 
     private func confidenceText(_ value: String) -> String {
@@ -198,6 +225,24 @@ struct OutfitResultView: View {
         }
     }
 
+    /// Nachfrage mit demselben Foto; zählt nicht als neue Auswertung, höchstens `Corrections.maxQuestions`-mal.
+    private func askFollowUp(_ question: String) async -> Result<String, FollowUpSection.FollowUpError> {
+        let jpegs = (images.isEmpty ? [image] : images).compactMap { ImagePrep.uploadJPEG($0) }
+        guard questions < Corrections.maxQuestions, !jpegs.isEmpty else { return .failure(.init(message: T("ask.failed"))) }
+        var request = requestContext
+        request["question"] = question
+        request["previous"] = String((shown.rating.verdict + ". " + shown.rating.summary).prefix(290))
+        do {
+            let reply = try await core.analysis.analyze(OutfitAnalysis.self, imagesJPEG: jpegs, context: request)
+            let answer = (reply.answer ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !answer.isEmpty else { return .failure(.init(message: T("ask.failed"))) }
+            questions += 1
+            return .success(answer)
+        } catch {
+            return .failure(.init(message: error.localizedDescription))
+        }
+    }
+
     private func adopt(_ fresh: OutfitAnalysis) {
         Haptics.success()
         withAnimation(.spring) { current = fresh }
@@ -215,6 +260,9 @@ struct OutfitResultView: View {
     private func save() {
         let photo = image.jpegData(compressionQuality: 0.7)
         let thumb = image.preparingThumbnail(of: CGSize(width: 480, height: 640))?.jpegData(compressionQuality: 0.75)
+        // Einzelteil im Schrank freigestellt auf ruhigem Grund (auf dem Gerät); klappt das nicht, bleibt das Foto.
+        let pieceSource = isPiece && shown.items.count == 1 ? (Cutout.make(from: image) ?? image) : image
+        let pieceThumb = pieceSource.preparingThumbnail(of: CGSize(width: 480, height: 640))?.jpegData(compressionQuality: 0.8) ?? thumb
         var worn: [Garment] = []
         for (index, item) in shown.items.enumerated() {
             if let existing = Wardrobe.match(item, in: garments) {
@@ -223,7 +271,7 @@ struct OutfitResultView: View {
             }
             guard selected.contains(index) else { continue }
             // Einzelteil-Fotos zeigen nur dieses Teil und taugen als Bild im Schrank.
-            let garment = Garment(item: item, photo: isPiece && shown.items.count == 1 ? thumb : nil)
+            let garment = Garment(item: item, photo: isPiece && shown.items.count == 1 ? pieceThumb : nil)
             context.insert(garment)
             if !isPiece { worn.append(garment) }
         }
@@ -239,6 +287,61 @@ struct OutfitResultView: View {
         }
         core.notePositiveMoment()
         withAnimation(.spring) { saved = true }
+    }
+}
+
+/// Ergebnis des Kauf-Checks: Entscheidung bleibt beim Nutzer, die App zeigt nur den Abgleich mit dem Schrank.
+struct BuyCheckCard: View {
+    @Environment(\.theme) private var theme
+    let check: BuyCheck
+    let closetCount: Int
+
+    var body: some View {
+        Card(padding: 16) {
+            VStack(alignment: .leading, spacing: 12) {
+                Label(title, systemImage: symbol)
+                    .font(theme.heading(.title3))
+                    .foregroundStyle(check.verdict == .worthIt ? theme.accent : theme.accentSecondary)
+                if !check.why.isEmpty {
+                    Text(check.why).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                }
+                if !check.combinesWith.isEmpty {
+                    Text(T("buy.combines", check.combinesWith.count)).font(theme.font(.footnote, weight: .semibold))
+                    FlowLayout(spacing: 6) {
+                        ForEach(check.combinesWith, id: \.self) { InfoPill($0, systemImage: "link", tint: theme.accent) }
+                    }
+                }
+                if !check.similarOwned.isEmpty {
+                    Text(T("buy.similar")).font(theme.font(.footnote, weight: .semibold))
+                    FlowLayout(spacing: 6) {
+                        ForEach(check.similarOwned, id: \.self) { InfoPill($0, systemImage: "square.on.square", tint: theme.accentSecondary) }
+                    }
+                }
+                if closetCount < 10 {
+                    Text(T("buy.small.closet")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                }
+                Text(T("buy.footer")).font(theme.font(.caption)).foregroundStyle(.secondary)
+            }
+        }
+        .stitched()
+    }
+
+    private var title: String {
+        switch check.verdict {
+        case .worthIt: return T("buy.worth")
+        case .similarOwned: return T("buy.similar.title")
+        case .fewMatches: return T("buy.few")
+        default: return T("buy.unsure")
+        }
+    }
+
+    private var symbol: String {
+        switch check.verdict {
+        case .worthIt: return "checkmark.seal.fill"
+        case .similarOwned: return "square.on.square"
+        case .fewMatches: return "puzzlepiece"
+        default: return "questionmark.circle"
+        }
     }
 }
 
@@ -365,7 +468,7 @@ struct LookDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 if let data = look.photo, let image = UIImage(data: data) {
-                    Image(uiImage: image).resizable().scaledToFill()
+                    Color.clear.overlay { Image(uiImage: image).resizable().scaledToFill() }.clipped()
                         .frame(maxWidth: .infinity).frame(height: 300)
                         .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
                         .stitched(.white, inset: 8)

@@ -10,9 +10,9 @@
 /* Fragebogen (höchstens drei Seiten vor dem ersten Foto) */
 "q.welcome.title" = "Darf ich das essen?";
 "q.welcome.sub" = "Fotografiere dein Essen, eine Packung oder die Speisekarte. Bauchgefühl sagt dir, ob es in der Schwangerschaft passt.";
-"q.welcome.b1" = "Ampel für jede Zutat, mit Grund und besserer Alternative";
-"q.welcome.b2" = "Koffein-Zähler für den Tag und Erinnerung an Folsäure und Jod";
-"q.welcome.b3" = "Nach den Empfehlungen von Gesund ins Leben. Bei Fragen zu deiner Gesundheit: Hebamme oder Ärztin";
+"q.welcome.b1" = "Ampel je Zutat, mit Grund und Alternative";
+"q.welcome.b2" = "Koffein-Zähler und Folsäure-Erinnerung";
+"q.welcome.b3" = "Nach Gesund ins Leben. Keine Medikamente; Gesundheitsfragen an Hebamme oder Ärztin";
 "q.week.title" = "In welcher Woche bist du?";
 "q.week.sub" = "Wir rechnen daraus deinen Termin. Du kannst ihn im Profil genau eintragen.";
 "q.week.unit" = "SSW";
@@ -86,7 +86,7 @@
 "home.nodue.title" = "Wann ist dein Termin?";
 "home.nodue.button" = "Termin eintragen";
 "home.scan.title" = "Darf ich das essen?";
-"home.scan.body" = "Ein Foto vom Teller, der Packung oder der Speisekarte genügt.";
+"home.scan.body" = "Tipp unten auf den runden Knopf und fotografiere Teller, Packung oder Speisekarte. Ohne Foto hilft die Liste.";
 "home.scan.button" = "Essen prüfen";
 "home.lexicon.button" = "Ohne Foto in der Liste nachschauen";
 "home.caffeine.title" = "Koffein heute";
@@ -280,11 +280,11 @@
 /* Bezahlseite */
 "paywall.headline" = "Mit gutem Gefühl essen";
 "paywall.sub" = "Prüfe jedes Essen, jede Packung und jede Speisekarte, so oft du willst.";
-"paywall.b.checks" = "Essen, Packungen und Speisekarten mit Foto prüfen";
+"paywall.b.checks" = "Foto-Prüfungen: 3 gratis, mit Abo unbegrenzt";
 "paywall.b.label" = "Etikett und Zutatenliste mitprüfen";
-"paywall.b.lexicon" = "Lebensmittel-Liste ohne Internet";
-"paywall.b.caffeine" = "Koffein-Zähler für jeden Tag";
-"paywall.b.reminder" = "Erinnerung an Folsäure und Jod";
+"paywall.b.lexicon" = "Lebensmittel-Liste ohne Internet (immer gratis)";
+"paywall.b.caffeine" = "Koffein-Zähler (immer gratis)";
+"paywall.b.reminder" = "Erinnerung an Folsäure und Jod (immer gratis)";
 
 /* Beispieldaten für Bildschirmfotos */
 "demo.s.pizza" = "Pizza Margherita";
@@ -294,7 +294,7 @@
 "demo.s.tiramisu" = "Tiramisu";
 
 /* Runde 1 nach Messlatte */
-"q.welcome.b4" = "Dein Foto geht nur zur Auswertung an den KI-Dienst, zusammen mit Woche und deinen Angaben, ohne Namen. Wir speichern es nicht und es wird nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Termin, Verlauf und Ergebnisse werden nur auf deinem iPhone gespeichert.";
+"q.welcome.b4" = "Foto, Woche und Angaben gehen ohne Namen nur zur Auswertung an den KI-Dienst, nicht gespeichert, nicht zum Training. Termin und Verlauf speichern wir nur auf deinem iPhone.";
 "result.correct" = "Stimmt etwas nicht? Ergänzen und neu prüfen";
 "result.label.title" = "Gelesener Text vom Etikett";
 "result.label.hint" = "Vergleiche den Text mit der Packung. Fehlt etwas, fotografiere das Etikett näher.";
@@ -346,7 +346,7 @@
 "risk.vitamin_a" = "Risiko: zu viel Vitamin A";
 "risk.herbal" = "Risiko: Kräuter und Wirkstoffe";
 "risk.sweetener" = "Risiko: Süßstoff";
-"home.caffeine.source" = "Richtwert höchstens 200 mg am Tag (EFSA, Stand 2015). Mengen je Getränk sind Durchschnittswerte.";
+"home.caffeine.source" = "Richtwert höchstens 200 mg am Tag (EFSA, Stand 2015, zu prüfen bis Ende 2027). Mengen je Getränk sind Durchschnittswerte.";
 "consent.title.own" = "Bevor du dein erstes Essen prüfst";
 "consent.note" = "Mit dem Foto gehen ohne Namen mit: deine Schwangerschaftswoche, deine Angaben zu Toxoplasmose und Ernährung und dein Koffein von heute. Gespeichert wird davon nichts.";
 
@@ -371,3 +371,112 @@
 "demo.s.cheese.r" = "Pasteurisierter Camembert ohne Rinde passt; mit Rinde nur heiß überbacken.";
 "demo.s.soup.r" = "Gekochte Linsen liefern Eisen und Folat.";
 "demo.s.tiramisu.r" = "Meist mit rohem Ei gemacht. Ohne rohes Ei, zum Beispiel mit Sahne, passt es.";
+
+/* Runde 3: Liste erweitert */
+"lex.milk" = "Milch (pasteurisiert, H-Milch)";
+"lex.milk.d" = "Passt und liefert Calcium und Jod.";
+"lex.butter" = "Butter, Sahne, Schmand";
+"lex.butter.d" = "Aus pasteurisierter Milch, passt.";
+"lex.kefir" = "Kefir, Buttermilch, Skyr";
+"lex.kefir.d" = "Aus dem Kühlregal, passt. Packung nach dem Öffnen bald aufbrauchen.";
+"lex.processedcheese" = "Schmelzkäse";
+"lex.processedcheese.d" = "Stark erhitzt hergestellt, passt.";
+"lex.bakedcheese" = "Käse, heiß überbacken";
+"lex.bakedcheese.d" = "Durch und durch heiß überbacken passt jeder Käse.";
+"lex.chicken" = "Hähnchen, Pute (durchgegart)";
+"lex.chicken.d" = "Durchgegart passt es. Roh nicht mit Salat in Berührung bringen.";
+"lex.mince" = "Hackfleisch, durchgebraten";
+"lex.mince.d" = "Durchgebraten ohne rosa Stelle passt es.";
+"lex.sausage" = "Würstchen, Brühwurst";
+"lex.sausage.d" = "Aus der Packung lieber heiß gemacht essen, dann passt es.";
+"lexq.sausage" = "Wird es vor dem Essen heiß gemacht?";
+"lex.bratwurst" = "Bratwurst, gut durchgebraten";
+"lex.bratwurst.d" = "Durchgebraten passt sie.";
+"lex.cannedfish" = "Fisch aus der Dose (außer Thunfisch)";
+"lex.cannedfish.d" = "Durch das Erhitzen in der Dose passt er und liefert Omega-3-Fette.";
+"lex.shrimp" = "Garnelen, Krabben";
+"lex.shrimp.d" = "Kommt auf das Garen an. Roh oder kalt aus der Theke lieber nicht, frisch und heiß durchgegart passt es.";
+"lexq.shrimp" = "Sind sie frisch und heiß durchgegart?";
+"lex.mussels" = "Muscheln";
+"lex.mussels.d" = "Nur gut durchgegart. Muscheln, die sich nicht geöffnet haben, nicht essen.";
+"lexq.mussels" = "Sind sie gut durchgegart?";
+"lex.pickledfish" = "Matjes, Rollmops, Bismarckhering";
+"lex.pickledfish.d" = "Roh eingelegt, nicht erhitzt. Gebratener Hering ist die bessere Wahl.";
+"lex.hollandaise" = "Sauce Hollandaise, Béarnaise";
+"lex.hollandaise.d" = "Frisch aufgeschlagen oft mit kaum erhitztem Eigelb. Aus Päckchen oder Glas passt sie.";
+"lexq.hollandaise" = "Ist sie aus Päckchen oder Glas?";
+"lex.baked" = "Kuchen, Pfannkuchen, Gebäck (durchgebacken)";
+"lex.baked.d" = "Durchgebacken passt es, auch mit Ei. Nur der rohe Teig nicht.";
+"lex.chocolate" = "Schokolade, Süßigkeiten";
+"lex.chocolate.d" = "Passt in Maßen. Dunkle Schokolade enthält etwas Koffein.";
+"lex.greentea" = "Grüner Tee, Matcha, Mate, Cola";
+"lex.greentea.d" = "Enthält Koffein. Zählt zu den höchstens 200 mg am Tag.";
+"lex.fruittea" = "Früchtetee, Rooibos";
+"lex.fruittea.d" = "Ohne Koffein, passt.";
+"lex.juice" = "Fruchtsaft aus der Flasche";
+"lex.juice.d" = "Pasteurisiert, passt. Wegen des Zuckers lieber als Schorle.";
+"lex.cutfruit" = "Geschnittenes Obst, Obstsalat";
+"lex.cutfruit.d" = "Fertig geschnitten aus dem Kühlregal oder der Theke lieber nicht. Selbst frisch geschnitten passt es.";
+"lexq.cutfruit" = "Hast du es selbst frisch geschnitten?";
+"lex.legumes" = "Linsen, Bohnen, Kichererbsen (gekocht)";
+"lex.legumes.d" = "Sehr empfohlen: Eiweiß, Eisen und Folat.";
+"lex.grains" = "Brot, Haferflocken, Reis, Nudeln, Kartoffeln";
+"lex.grains.d" = "Passt, Vollkorn liefert Ballaststoffe.";
+"lex.nuts" = "Nüsse, Mandeln";
+"lex.nuts.d" = "Passt. Eine Allergie-Vorbeugung durch Weglassen gibt es nicht.";
+"lex.tofu" = "Tofu, Pflanzendrinks";
+"lex.tofu.d" = "Passt. Pflanzendrinks mit Calcium angereichert wählen.";
+"share.button" = "Ergebnis teilen";
+"share.footer" = "Geprüft mit Bauchgefühl. Eine Einschätzung, keine medizinische Beratung.";
+"history.export" = "Verlauf exportieren";
+"history.export.title" = "Mein Verlauf in Bauchgefühl";
+"history.export.week" = "SSW %d";
+
+/* Runde 4: Liste erweitert */
+"lex.mascarpone" = "Mascarpone, Hüttenkäse";
+"lex.mascarpone.d" = "Aus pasteurisierter Milch, passt. Im Tiramisu kommt es auf das Ei an.";
+"lex.halloumi" = "Halloumi, Grillkäse";
+"lex.halloumi.d" = "Gegrillt oder gebraten passt er.";
+"lex.goatcheese" = "Ziegenkäse";
+"lex.goatcheese.d" = "Kommt auf Milch und Rinde an. Pasteurisiert und ohne Rinde oder heiß überbacken passt er.";
+"lexq.goatcheese" = "Ist er pasteurisiert und ohne Rinde (oder heiß überbacken)?";
+"lex.packedice" = "Eis aus der Packung, Milchshake";
+"lex.packedice.d" = "Industriell hergestellt aus pasteurisierten Zutaten, passt.";
+"lex.leberkaese" = "Leberkäse, Fleischkäse";
+"lex.leberkaese.d" = "Frisch und heiß passt er. Kalt als Aufschnitt lieber nicht.";
+"lexq.leberkaese" = "Ist er frisch und heiß?";
+"lex.bacon" = "Bacon, Speck (gebraten)";
+"lex.bacon.d" = "Knusprig gebraten passt er. Roh oder nur kurz angewärmt lieber nicht.";
+"lexq.bacon" = "Ist er knusprig gebraten?";
+"lex.broth" = "Suppe, Eintopf, Gulasch (gekocht)";
+"lex.broth.d" = "Durchgekocht passt es.";
+"lex.roe" = "Kaviar, Fischrogen";
+"lex.roe.d" = "Roh, nicht erhitzt. Lieber weglassen.";
+"lex.surimi" = "Surimi";
+"lex.surimi.d" = "Aus erhitztem Fischbrei hergestellt, passt. Packung bald aufbrauchen.";
+"lex.whitefish" = "Fisch gebraten oder gedünstet";
+"lex.whitefish.d" = "Durchgegart passt er und liefert Jod.";
+"lex.eggliqueur" = "Eierlikör";
+"lex.eggliqueur.d" = "Enthält Alkohol. Für Alkohol gibt es in der Schwangerschaft keine Menge ohne Risiko.";
+"lex.alcfreewine" = "Alkoholfreier Wein und Sekt";
+"lex.alcfreewine.d" = "Kann noch geringe Mengen Alkohol enthalten. Lieber Saftschorle.";
+"lex.cocoa" = "Kakao, heiße Schokolade";
+"lex.cocoa.d" = "Passt, enthält nur wenig Koffein.";
+"lex.smoothie" = "Smoothie, frisch gepresster Saft";
+"lex.smoothie.d" = "Selbst frisch gemacht aus gewaschenem Obst passt er.";
+"lex.seaweed" = "Algen, Seetang";
+"lex.seaweed.d" = "Getrocknete Algen können sehr viel Jod enthalten. Nur wenig, etwa das Nori-Blatt im Sushi.";
+"lex.cinnamon" = "Zimt";
+"lex.cinnamon.d" = "Cassia-Zimt enthält Cumarin. Als Gewürz in üblichen Mengen in Ordnung, nicht löffelweise.";
+"lex.sweetener" = "Süßstoff";
+"lex.sweetener.d" = "In Maßen in Ordnung. Wasser und ungesüßter Tee sind die bessere Wahl.";
+"lex.mushrooms" = "Pilze (gegart)";
+"lex.mushrooms.d" = "Gegart passt es. Selbst gesammelte Wildpilze nur in kleinen Mengen.";
+"lex.avocado" = "Avocado, Oliven, Pesto aus dem Glas";
+"lex.avocado.d" = "Passt.";
+"lex.seeds" = "Samen und Kerne";
+"lex.seeds.d" = "Passt und liefert Ballaststoffe.";
+"demo.s.salad" = "Bunter Salat, selbst gewaschen";
+"demo.s.salad.r" = "Frisch gewaschenes Gemüse: nichts Auffälliges.";
+"demo.s.toast" = "Toast mit Obst und Frischkäse";
+"demo.s.toast.r" = "Pasteurisierter Frischkäse und gewaschenes Obst: nichts Auffälliges.";

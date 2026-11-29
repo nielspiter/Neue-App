@@ -1,6 +1,6 @@
 # Soll-Konzept: Zutatenklar
 
-Stand: 2026-11-28 · Messlatte-Fassung: 3.0 · Punktzahl: **75,8 (Gegenprüfung, Sammelzweig 251e98a)** · Freigabetest: **nicht geprüft** · Die frühere 86 war nach Fassung 1.2 und nur am Code gemessen; sie gibt nichts frei.
+Stand: 2026-11-28 · Messlatte-Fassung: 3.0 · Punktzahl: **76,8 nach 3.0 (Gegenprüfung, Sammelzweig 251e98a, einheitliche Wertung der Zustimmung)** · Freigabetest: **nicht geprüft** · Die frühere 86 war nach Fassung 1.2 und nur am Code gemessen; sie gibt nichts frei.
 
 ## Geprüft (unabhängige Gegenprüfung)
 
@@ -63,7 +63,7 @@ Bewertungen, keine App installiert, nichts übernommen außer der Idee.
 | Frage an eine Stelle (Rabbiner, Hersteller) | KosherScan | gebaut als fertige Herstellerfrage, Erinnerung nach 7 Tagen, Antwort eintragen |
 | Fehler melden | TagHalal | gebaut (Meldung als Text, nichts wird verschickt ohne Nutzer) |
 | Profil ändern ohne neues Foto | – | gebaut (alles wird sofort neu abgeglichen) |
-| Nachfragen zum Ergebnis im Gespräch (Nr. 32) | Halal AI (Chat) | **fehlt**; braucht ein Folge-Rezept im Vermittler, nächste Runde |
+| Nachfragen zum Ergebnis (Nr. 32) | Halal AI (Chat) | gebaut: „Nachfragen“ an jeder fraglichen Zutat, drei Vorschläge plus eigene Frage, Rezept `halal-frage` ohne Foto und ohne Profil; echte Antworten erst nach Aufladen des OpenAI-Guthabens geprüft |
 | Strichcode-Scan | TagHalal, Scan Halal | **bewusst weggelassen**: Datenbank-Treffer ersetzen nicht die echte Liste, Rezepturen ändern sich |
 | Zertifizierte Produkte mit Stelle und Logo | TagHalal | **bewusst weggelassen**: bräuchte eine geprüfte Datenbank (Nr. 13–15) |
 
@@ -290,14 +290,19 @@ keine Testfotos gegen die KI. Was nur am Bild zu prüfen ist, zählt höchstens 
 **Hinweis Messlatte 2.1/2.2:** „Steht im Code“ zählt nicht mehr als erfüllt. Die Zahl 86 oben ist deshalb überholt
 und wird neu berechnet, sobald die Belegfotos aus der CI vorliegen. Erwartung ehrlich: deutlich niedriger.
 
-## 11. Nächste Runde (in dieser Reihenfolge)
+## 11. Nächste Runde (in dieser Reihenfolge; nachrangig, höchstens ein Mac-Lauf je Runde, erst nach Wiederwert)
 
-1. CI grün, Bildschirmfotos ansehen (A19, A20, F6) und mit Spurenfrei vergleichen, sobald es sie gibt.
-2. Markt weiter lesen: Reddit und deutsche Store-Seiten (bisher nur US/CA), Mustakshif-Preise.
-3. Testfotos (Stufe 2): echte deutsche und fremdsprachige Zutatenlisten, abgeschnittene Liste, Liste mit Siegel (A10, A12, P5, P6, V3).
-4. Export des Regals als Liste (A17), auch ohne Abo.
-5. Tabelle erweitern (häufige Zutaten aus den Testfotos, die als „KI-Vermutung“ auftauchen) und von einer fachkundigen Person gegenlesen lassen (nur mit Niels' Ja).
-6. Nach Kern-Update: Zustimmung (A21) und tägliche Gratis-Prüfungen (V4) übernehmen.
+1. **Nachfragen zum Ergebnis (Nr. 32):** gebaut mit Kern-Aufruf `followUp` und Rezept `halal-frage` (Proxy-Tests grün, Swift wartet auf den Mac-Lauf). Mit echtem Guthaben einmal an 5 Zutaten prüfen (Gelatine, E471, Aroma mit Alkohol, Karmin, Lab): kein religiöses Urteil, Antwort passt zur Zutat.
+2. Freigabetest und Direktvergleich mit ChatGPT (Nr. 24): ruht nach Nr. 36 bis vor dem Einreichen (keine bezahlten Vergleiche in der Testphase). Foto-Tests nur nach Änderungen an Rezept oder Antwort-Verarbeitung, kleiner Satz, günstiges Modell.
+3. Tipper und Zeit bis zum Ziel am Gerät messen (Rundgang über `qa/anfrage.txt`, sparsam).
+4. Tabelle erweitern (häufige „KI-Vermutungen“ aus den Testfotos) und fachkundig gegenlesen lassen (nur mit Niels' Ja).
+5. Nach Kern-Update: Sammelzweig einmischen (7 Tage in Beispielpreisen ab 20e9033), `sampleYearlyPrice: 19.99, sampleMonthlyPrice: 2.99` setzen, sobald der Kern-Schub (77a6a79) im Sammelzweig ist; tägliche Gratis-Prüfungen (V4).
+
+**Nr. 37 (unsicher bleibt unsicher):** Startseite, Regal, Regal-Export und „Ergebnis teilen“ lesen alle `Rules.product`/`Rules.overall`; Produkt-Gründe (Liste unvollständig, Tabelle abgelaufen) stehen auch im Export. Fester Testfall `testUncertainResultStaysUncertainEverywhere` (gebaut, wartet auf den nächsten Mac-Lauf).
+
+Muster aus der Wiederwert-Prüfung (gelten für alle): Beispiel-Einträge mit echten Fotos statt Platzhalter-Symbolen
+(Regal, Beispielergebnis); der schwebende Knopf darf den Hauptknopf nicht doppeln (auf „Prüfen“ steht schon die große
+Karte „Zutaten prüfen“, dort den schwebenden Knopf ausblenden oder die Karte anders gestalten).
 
 ## 12. Verlauf der Runden
 
@@ -305,4 +310,5 @@ und wird neu berechnet, sobald die Belegfotos aus der CI vorliegen. Erwartung eh
 | --- | --- | --- | --- |
 | Vorab | 2026-11-28 | noch nicht bewertet | Bauvorgabe geschrieben, App noch nicht gebaut; Marktdaten fehlen |
 | 1 | 2026-11-28 | 86 nach 1.2 (nur Code, überholt) | App gebaut: Tabelle auf dem Gerät, Hersteller-Frage, Lexikon, Regal, Text berichtigen, kein Wochenabo |
-| 3 | 2026-11-28 | 75,8 nach 3.0 (Gegenprüfung) | Mängel der Gegenprüfung behoben: Tintenblau in dunkler Ansicht heller (Knöpfe und Links lesbar), Inhalte unter dem schwebenden Knopf frei, Bezahlseite nennt Freies nicht mehr als Abo-Vorteil, Ergebnis zeigt Stand und Ablauf der Tabelle. Offen: Freigabetest mit Fotos, neue Belegfotos |
+| 3 | 2026-11-28 | 76,8 nach 3.0 (Gegenprüfung) | Mängel der Gegenprüfung behoben: Tintenblau in dunkler Ansicht heller (Knöpfe und Links lesbar), Inhalte unter dem schwebenden Knopf frei, Bezahlseite nennt Freies nicht mehr als Abo-Vorteil, Ergebnis zeigt Stand und Ablauf der Tabelle. Offen: Freigabetest mit Fotos, neue Belegfotos |
+| 4 | 2026-11-29 | (wartet auf Gegenprüfung nach 3.2) | Vorlagen-Blatt vollständig: Nachfragen zu einer Zutat ohne Foto und ohne Profil, Regal-Suche, Ergebnis teilen, Nr. 37 mit Testfall, kein doppelter Prüfen-Knopf, Beispielpreise 19,99/2,99 |

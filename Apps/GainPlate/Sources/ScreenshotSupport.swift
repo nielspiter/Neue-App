@@ -13,32 +13,45 @@ enum ScreenshotSupport {
     static var showsWeekPlan: Bool { UserDefaults.standard.bool(forKey: "showWeekPlan") }
     /// `-showQuickAdd YES`: Blatt „Ohne Foto eintragen“ (Text, Extras, eigene Zahlen) gleich offen.
     static var showsQuickAdd: Bool { UserDefaults.standard.bool(forKey: "showQuickAdd") }
+    /// `-foodSearch Skyr`: Lebensmittel-Suche gleich mit diesem Begriff (echte Antwort von Open Food Facts).
+    nonisolated static var foodSearch: String? { UserDefaults.standard.string(forKey: "foodSearch") }
 
     static func seedIfRequested(context: ModelContext, planStore: PlanStore, badges: BadgeStore) {
         guard UserDefaults.standard.bool(forKey: "seedDemo") else { return }
         let existing = (try? context.fetchCount(FetchDescriptor<Meal>())) ?? 0
-        guard existing == 0 else { return }
+        let withED = UserDefaults.standard.bool(forKey: "seedED")
+        guard existing == 0 || withED else { return }
         let year = Calendar.current.component(.year, from: .now) - 27
         let plan = GainPlan.make(
             from: OnboardingAnswers(values: [
                 "goal": "both", "sex": "male", "birthYear": String(year), "height": "182",
-                "weight": "66", "target": "74", "activity": "medium", "trainingDays": "4"
+                "weight": "66", "target": "74", "activity": "medium", "trainingDays": "4",
+                // `-seedED YES`: Antwort „Essstörung in der Vorgeschichte“, damit die Hilfe-Karte auf ein Foto kommt.
+                "edHistory": withED ? "yes" : "no"
             ]),
             now: Calendar.current.date(byAdding: .day, value: -30, to: .now) ?? .now
         )
         planStore.plan = plan
+        // Hilfe-Karte: nur der Plan wird ersetzt, Mahlzeiten aus früheren Bildschirmfotos bleiben.
+        guard existing == 0 else { return }
         let calendar = Calendar.current
-        let samples: [(Int, Int, String, Double, Double, String)] = [
-            (0, 8, "Haferflocken mit Banane und Erdnussbutter", 640, 22, "demo-oats"),
-            (0, 13, "Hähnchen mit Reis und Brokkoli", 720, 52, "demo-chicken"),
-            (0, 16, "Skyr mit Beeren", 260, 24, "demo-skyr")
+        // Mittags eine Foto-Schätzung mit mittlerer Sicherheit: zeigt auf allen Bildern, dass sie als Spanne mitläuft.
+        let samples: [(Int, Int, String, Double, Double, String, String, Meal.Origin)] = [
+            (0, 8, "Haferflocken mit Banane und Erdnussbutter", 640, 22, "demo-oats", "high", .photo),
+            (0, 13, "Hähnchen mit Reis und Brokkoli", 720, 52, "demo-chicken", "medium", .photo),
+            (0, 16, "Skyr mit Beeren", 260, 24, "demo-skyr", "high", .package)
         ]
         for dayOffset in 0..<6 {
             for sample in samples {
                 guard dayOffset > 0 || sample.0 == 0 else { continue }
                 let day = calendar.date(byAdding: .day, value: -dayOffset, to: .now) ?? .now
                 let date = calendar.date(bySettingHour: sample.1, minute: 15, second: 0, of: day) ?? day
-                context.insert(Meal(date: date, name: sample.2, kcal: sample.3, protein: sample.4, carbs: sample.3 * 0.12, fat: sample.3 * 0.03, confidence: "high", photo: demoPhoto(sample.5)))
+                // Frühere Tage mit anderen Portionen, damit nicht jeder Tag dieselbe Summe zeigt (Gegenprüfung 29.11.).
+                let factor = [1.0, 1.2, 0.85, 1.1, 0.9, 1.25][dayOffset]
+                let kcal = (sample.3 * (dayOffset == 0 ? 1 : factor) / 10).rounded() * 10
+                let range = sample.7 == .photo ? MealEstimate.range(kcal: kcal, confidence: Confidence(sample.6), mixedDish: false) : (low: 0.0, high: 0.0)
+                context.insert(Meal(date: date, name: sample.2, kcal: kcal, protein: (sample.4 * kcal / sample.3).rounded(), carbs: kcal * 0.12, fat: kcal * 0.03,
+                                    confidence: sample.6, photo: demoPhoto(sample.5), origin: sample.7, kcalLow: range.low, kcalHigh: range.high))
             }
         }
         for week in 0..<5 {

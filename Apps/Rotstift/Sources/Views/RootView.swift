@@ -41,9 +41,10 @@ struct RootView: View {
                 onClose: { showScan = false }
             ) { scan in
                 AnyView(CorrectionResultView(
-                    image: scan.image, analysis: scan.output, isDemo: scan.isDemo,
+                    image: ScreenshotSupport.shotImage ?? scan.image, analysis: scan.output,
+                    isDemo: scan.isDemo && !ScreenshotSupport.showsAsk,
                     onRetake: scan.retake,
-                    question: scan.question,
+                    question: ScreenshotSupport.shotQuestion ?? scan.question,
                     asksLeft: scan.reanalysesLeft,
                     onAsk: scan.ask,
                     onDone: { saved in
@@ -67,13 +68,62 @@ struct RootView: View {
 /// Nur für automatische Bildschirmfotos in der CI (`-seedDemo YES -startTab folder`).
 @MainActor
 enum ScreenshotSupport {
+    static var showsRedaction: Bool {
+        #if DEBUG
+        UserDefaults.standard.bool(forKey: "shotRedact")
+        #else
+        false
+        #endif
+    }
+    /// `-shotAudience child`: Ergebnis gleich in der Kinder-Ansicht zeigen.
+    static var audience: Audience? { UserDefaults.standard.string(forKey: "shotAudience").flatMap(Audience.init(rawValue:)) }
     static var startTab: String? { UserDefaults.standard.string(forKey: "startTab") }
 
-    static func demo() -> CorrectionAnalysis? {
-        guard let url = Bundle.main.url(forResource: "DemoCorrection", withExtension: "json"),
+    /// Beispiel-Ergebnisse passend zu den künstlichen Heftseiten: Rechnen (mit einer Aufgabe zum Prüfen) und ein
+    /// englischer Text mit Fehlern. `-shotDemo text` wählt den Text.
+    static var demoName: String { UserDefaults.standard.string(forKey: "shotDemo") == "text" ? "DemoText" : "DemoRechnen" }
+
+    static func load(_ name: String) -> CorrectionAnalysis? {
+        guard let url = Bundle.main.url(forResource: name, withExtension: "json"),
               let data = try? Data(contentsOf: url) else { return nil }
         return try? JSONDecoder().decode(CorrectionAnalysis.self, from: data)
     }
+
+    static func demo() -> CorrectionAnalysis? { load("DemoRechnen") }
+
+    /// `-shotDecide correct|wrong|unreadable`: offene Stellen im Beispiel so entscheiden, als hätte ein Erwachsener
+    /// aufs Blatt geschaut. Belegbilder für den Abnahmetest (144 überall richtig, 124 überall falsch, unlesbar gesperrt).
+    static func decided(_ data: Data?) -> Data? {
+        guard let data, let mode = UserDefaults.standard.string(forKey: "shotDecide"),
+              var analysis = try? JSONDecoder().decode(CorrectionAnalysis.self, from: data) else { return data }
+        for index in analysis.tasksToCheck {
+            switch mode {
+            case "correct": analysis.tasks[index].decide(correct: true)
+            case "wrong": analysis.tasks[index].decide(correct: false)
+            default: analysis.tasks[index].markUnreadable()
+            }
+        }
+        return (try? JSONEncoder().encode(analysis)) ?? data
+    }
+
+    private static var isShotScan: Bool { UserDefaults.standard.bool(forKey: "shotScan") }
+
+    /// Bei `-shotScan` das passende Heftfoto statt der Farbfläche des Kerns zeigen.
+    static var shotImage: UIImage? {
+        guard isShotScan else { return nil }
+        let name = demoName == "DemoText" ? "demo-englisch" : "demo-rechnen"
+        return Bundle.main.url(forResource: name, withExtension: "jpg").flatMap { try? Data(contentsOf: $0) }.flatMap(UIImage.init(data:))
+    }
+
+    /// `-shotAsk YES`: Ergebnis mit beantworteter Rückfrage zeigen.
+    static var showsAsk: Bool { isShotScan && UserDefaults.standard.bool(forKey: "shotAsk") }
+    static var shotQuestion: String? { showsAsk ? T("shot.ask.question") : nil }
+
+    /// `-shotFocus tasks|text|ask|answer`: im Ergebnis zu diesem Teil rollen.
+    static var focus: String? { UserDefaults.standard.string(forKey: "shotFocus") }
+
+    /// `-shotOpen collection|sheet|bogen`: Fehler-Sammlung, Übungsblatt oder Korrekturbogen gleich öffnen.
+    static var open: String? { UserDefaults.standard.string(forKey: "shotOpen") }
 
     /// Künstliche Heftseiten (Herkunft in Apps/Rotstift/BEISPIELFOTOS.md), nur für Bildschirmfotos.
     private static func samplePhoto(for subject: Subject) -> Data? {
@@ -101,10 +151,16 @@ enum ScreenshotSupport {
             (.german, "Nomen und Artikel", 24, 0.7, 4),
             (.science, "Der Wasserkreislauf", 30, 0.85, 3)
         ]
+        let text = load("DemoText")
         for sample in samples {
-            var analysis = demo
+            var analysis = sample.0 == .english ? (text ?? demo) : demo
+            // Ältere Arbeiten hat ein Erwachsener schon geprüft; nur die heutige hat noch eine offene Stelle.
+            if sample.2 > 0 { for index in analysis.tasksToCheck { analysis.tasks[index].decide(correct: true) } }
             analysis.subject = sample.0.rawValue
             analysis.topic = sample.1
+            // Schwerpunkte passend zum Fach (sonst stünde die Siebener-Reihe unter Deutsch).
+            if sample.0 == .german { analysis.practiceFocus = ["Wörter mit ie"] }
+            if sample.0 == .science { analysis.practiceFocus = [] }
             let correction = Correction(analysis: analysis, photo: samplePhoto(for: sample.0), learner: .hare)
             correction.createdAt = Calendar.current.date(byAdding: .day, value: -sample.2, to: .now) ?? .now
             correction.pointsMax = 20

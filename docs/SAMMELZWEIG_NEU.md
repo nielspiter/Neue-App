@@ -2,6 +2,26 @@
 
 Wer den Sammelzweig `claude/project-thread-hebc7k` einmischt, liest hier, was sich geändert hat. Neueste oben.
 
+## 29.11.2026, 15:50 Wien — STORE-TEXTE: KEINE FREMDEN MARKEN IN DEN STICHWÖRTERN
+
+Gilt für jede `Apps/<Name>/STORE.md`: In den Stichwörtern (Keywords) keine fremden Marken, Plattform- oder App-Namen
+(z. B. Vinted, eBay, Kleinanzeigen, ChatGPT, Yuka). Apple lehnt das nach Richtlinie 2.3.7 ab. In der Beschreibung nur
+nennen, was am iPhone belegt ist (z. B. eine Übergabe an eine Plattform erst nach dem Gerätetest). Befund des Prüfers an Wiederwert.
+
+## 29.11.2026, 11:50 Wien — KERN-DATEIEN NIE SELBST ZURÜCKSETZEN
+
+- App-Stränge setzen `Packages/`, `proxy/` und `scripts/` nie selbst „auf Sammelzweig-Stand“ (kein `git checkout <alt> -- Packages`).
+  Das hat am 29.11. zwei Kern-Korrekturen überschrieben. Immer nur `origin/claude/project-thread-hebc7k` einmischen.
+- Fremde Bildschirmfotos (`docs/screenshots/<andere App>-*`) nicht mitschicken.
+
+## 29.11.2026, 10:15 Wien — EIN OFFENER ZUSTAND BLEIBT ÜBERALL OFFEN (Messlatte Nr. 37)
+
+- Unsichere, ungeklärte oder unbestätigte Ergebnisse erscheinen in keiner Folgeansicht als sicher (Zusammenfassung,
+  Teilen, PDF, Export, Verlauf, Statistik, Summe, Ziel). Alle Ansichten lesen denselben Zustand und zählen dieselbe Grundmenge.
+- Je App ein fester Testfall (bestätigt in beide Richtungen, „unklar“ in allen Ansichten). Sonst A12 höchstens „teilweise“.
+- Reine Logik, keine KI-Läufe. Mit der nächsten ohnehin geplanten Runde mitnehmen, kein eigener Bau-Lauf.
+- OpenAI-Guthaben seit 09:42 Wien leer: bis zur Freigabe im Sammelzweig keine KI-Läufe (Foto-Tests, Gegenlesen).
+
 ## 29.11.2026, 04:10 Wien — KERN-RUNDE 2032af4 (alle 27 Apps grün)
 Neu im Kern, Einzelheiten in `docs/NEUE_APP_HINZUFUEGEN.md`:
 - **Echtes Foto im Ergebnis-Bildschirmfoto:** `Resources/DemoPhotos/demo-scan.jpg` in die App legen (freies Foto, z. B. aus `qa/beispielfotos/<App>/`), dann wertet `-shotScan` dieses Foto aus statt der Farbfläche.
@@ -86,6 +106,15 @@ fehlenden Punkte ab. **An keiner App wird angehalten**; die Listen in `docs/KOMP
 - Ändert der Stand ein Proxy-Rezept, danach `proxy.yml` von Hand starten (workflow_dispatch auf hebc7k) oder dem Übersichts-Strang Bescheid geben.
 - Kern-Stände (`Packages/`) bauen alle Apps: nur gebündelt einmischen, nach grünen Kern-Tests.
 
+## 29.11.2026, 03:55 Wien: Messlatte Nr. 36 (Inhaber 29.11. 02:39/02:40), gilt vor allem anderen hier
+- **Keine bezahlten Modell- oder Chat-Vergleiche in der Testphase.** Kein App-Strang startet einen Direktvergleich (Nr. 24) mit
+  ChatGPT/Claude/Astra über die API und keinen Modellvergleich. Der Workflow „Modellvergleich“ startet nur noch von Hand (Test-Strang).
+- **Von Nr. 24 läuft nur der kostenlose Teil:** Tipper und Zeit (Hauptablauf im Simulator). Den Güte-Vergleich misst der Test-Strang
+  einmal vor dem Einreichen mit dem Modell für die Veröffentlichung.
+- **Foto-Tests nur für den eigenen Teil** (Anweisung an die KI, Verarbeitung der Antwort), nur nach einer Änderung daran, nur die
+  geänderte App, kleine Sätze, Testmodell. Die KI-Testfotos laufen nie automatisch über alle Apps. Reine Rechnung (Preistabelle,
+  Nachschritt) gehört in kostenlose Proxy-Tests mit festen Merkmalen.
+
 ## 28.11.2026, 22:20 Wien (Messlatte 3.2 nach dem iPhone-Test des Inhabers)
 - **Messlatte 3.2** (`docs/MESSLATTE.md`). Neue Sperrpunkte für jede App:
   - **Nr. 24 Direktvergleich mit der allgemeinen KI:** zehn typische Fotos durch die App und durch ChatGPT oder Claude.
@@ -104,7 +133,7 @@ fehlenden Punkte ab. **An keiner App wird angehalten**; die Listen in `docs/KOMP
   Zahl der Tipper bis zum Ziel beim zweiten Mal (mit Zielwert), was die App sich merkt (nichts doppelt fragen), Übergabe des Ergebnisses
   mit einem Tipper an den nächsten Schritt (Plattform, Mail, Karten, Kalender, Teilen, PDF). Nr. 27 heißt damit: alles, was zur
   Spezialität gehört, in Spitzenqualität, nicht möglichst viele Funktionen.
-- **Reihenfolge der Arbeit für jeden App-Strang:** 1) Direktvergleich mit ChatGPT bestehen und Funktionslücken zum Führenden schließen,
+- **Reihenfolge der Arbeit für jeden App-Strang:** 1) Direktvergleich mit ChatGPT bestehen (seit Nr. 36: erst vor dem Einreichen, durch den Test-Strang) und Funktionslücken zum Führenden schließen,
   2) Aufbau und Führung, 3) Feinschliff.
 - Neu: `docs/KOMPROMISS.md`, `docs/PORTFOLIO.md` (Vorschlag an den Inhaber, **noch nicht entschieden**: Pilot Wiederwert, dann Habgut).
 - Das Foto-Modell (bisher gpt-5.4-mini) macht der Kern je Rezept wählbar, der Test-Strang vergleicht. **App-Stränge stellen nichts selbst um.**

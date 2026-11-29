@@ -205,4 +205,29 @@ final class HaarbildTests: XCTestCase {
         newer.correction = ""
         XCTAssertFalse(newer.isCorrected)
     }
+
+    /// Messlatte Nr. 37: ein nicht vergleichbarer Check erscheint nirgends als belastbar.
+    /// Verlauf (Basis), Diagramm, Abzeichen und Bericht lesen dieselbe Grundmenge `forTrend`.
+    func testUncertainCheckNeverCountsAsReliable() throws {
+        let container = try ModelContainer(for: HairCheck.self, Treatment.self, CareLog.self,
+                                           configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let context = ModelContext(container)
+        let good = HairCheck(date: .now.addingTimeInterval(-86_400 * 60), photo: nil, analysis: try demo())
+        var wet = try demo()
+        wet.comparable = "no"
+        let notComparable = HairCheck(date: .now.addingTimeInterval(-86_400 * 30), photo: nil, analysis: wet)
+        let corrected = HairCheck(photo: nil, analysis: try demo())
+        corrected.correction = CheckCorrection.wet.rawValue
+        let imported = HairCheck(importedOn: .now.addingTimeInterval(-86_400 * 90), photos: [.hairline: Data([1])])
+        for check in [good, notComparable, corrected, imported] { context.insert(check) }
+
+        let newestFirst = [corrected, notComparable, good, imported]
+        XCTAssertTrue(newestFirst.latestReliable === good, "Basis für den nächsten Vergleich ist nur ein belastbarer Check")
+        XCTAssertEqual(newestFirst.forTrend.count, 1, "Diagramm, Abzeichen und Bericht zählen dieselbe Grundmenge")
+        XCTAssertFalse(notComparable.countsForTrend)
+        XCTAssertNotNil(notComparable.trendExclusion, "Zeile und Bericht nennen den Grund")
+        XCTAssertNotNil(corrected.trendExclusion)
+        XCTAssertNotNil(imported.trendExclusion)
+        XCTAssertNil(good.trendExclusion)
+    }
 }

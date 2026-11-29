@@ -15,10 +15,14 @@ struct TodayView: View {
     @AppStorage("stilfaden.weather") private var weatherRaw = Weather.mild.rawValue
     @State private var wornID: String?
     @State private var page = 0
+    @State private var showTrip = false
+    @State private var showWeek = false
+    @State private var planTick = 0
 
     let onCheckOutfit: () -> Void
     let onAddPiece: () -> Void
     let onOpenCloset: () -> Void
+    let onBuyCheck: () -> Void
 
     private var occasion: Occasion { Occasion(rawValue: occasionRaw) ?? AppRecipe.defaultOccasion(OnboardingStore.load()) }
     private var weather: Weather { Weather(rawValue: weatherRaw) ?? .mild }
@@ -32,8 +36,10 @@ struct TodayView: View {
                 VStack(alignment: .leading, spacing: 18) {
                     header
                     pickers
+                    if let plannedToday { plannedCard(plannedToday) }
                     if suggestions.isEmpty { emptyCloset } else { carousel }
-                    checkCard
+                    buyCard
+                    if garments.count >= 3 { tripRow }
                     if !looks.isEmpty { recentLooks }
                 }
                 .padding(.horizontal, 20)
@@ -51,6 +57,10 @@ struct TodayView: View {
                 .tracking(1.2)
                 .foregroundStyle(theme.accent)
             Text(T("today.title")).font(theme.heading(.largeTitle))
+            if !core.purchases.hasAccess {
+                Label(T("today.check.free", core.gate.freeScansLeft), systemImage: "camera.aperture")
+                    .font(theme.font(.footnote)).foregroundStyle(.secondary)
+            }
             if Wardrobe.wornToday(events) {
                 Label(T("today.worn"), systemImage: "checkmark.seal.fill")
                     .font(theme.font(.subheadline, weight: .semibold))
@@ -134,27 +144,78 @@ struct TodayView: View {
         .stitched()
     }
 
-    private var checkCard: some View {
-        Button(action: onCheckOutfit) {
+    /// Kauf-Check: im Laden ein Teil fotografieren und mit dem eigenen Schrank abgleichen.
+    private var buyCard: some View {
+        Button(action: onBuyCheck) {
             HStack(spacing: 14) {
-                ZStack {
-                    Circle().fill(theme.accent)
-                    Image(systemName: "camera.aperture").font(.title2).foregroundStyle(theme.onAccent)
-                }
-                .frame(width: 52, height: 52)
+                Image(systemName: "bag.badge.questionmark")
+                    .font(.title3).foregroundStyle(theme.accent)
+                    .frame(width: 52, height: 52)
+                    .background(theme.accent.opacity(0.1), in: Circle())
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(T("today.check.title")).font(theme.font(.headline, weight: .semibold)).foregroundStyle(.primary)
-                    Text(core.purchases.hasAccess ? T("today.check.sub") : T("today.check.free", core.gate.freeScansLeft))
-                        .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                    Text(T("today.buy.title")).font(theme.font(.headline, weight: .semibold)).foregroundStyle(.primary)
+                    Text(T("today.buy.sub")).font(theme.font(.footnote)).foregroundStyle(.secondary)
                 }
                 Spacer()
                 Image(systemName: "chevron.right").foregroundStyle(.tertiary)
             }
             .padding(16)
             .cardSurface()
-            .stitched(theme.accentSecondary)
         }
         .buttonStyle(.plain)
+    }
+
+    /// Gestern für heute vorgemerkte Kombi (falls noch alle Teile im Schrank sind).
+    private var plannedToday: [Garment]? {
+        _ = planTick
+        let ids = PlanStore.ids(for: .now)
+        let found = ids.compactMap { id in garments.first { $0.uid == id } }
+        return found.isEmpty || found.count != ids.count ? nil : found
+    }
+
+    private func plannedCard(_ pieces: [Garment]) -> some View {
+        Card(padding: 16) {
+            VStack(alignment: .leading, spacing: 10) {
+                Label(T("today.plan.today"), systemImage: "calendar.badge.checkmark")
+                    .font(theme.font(.headline, weight: .semibold)).foregroundStyle(theme.accent)
+                Text(pieces.map(\.name).joined(separator: " · ")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                HStack {
+                    Button {
+                        Wardrobe.wear(pieces, occasion: occasion, context: context, badges: badges)
+                        core.notePositiveMoment()
+                        PlanStore.set([], for: .now)
+                        planTick += 1
+                    } label: { Label(T("today.wear"), systemImage: "hanger") }
+                    .buttonStyle(.primary)
+                    Button(T("today.plan.drop")) { withAnimation { PlanStore.set([], for: .now); planTick += 1 } }
+                        .buttonStyle(.secondary)
+                }
+            }
+        }
+        .stitched(theme.accentSecondary)
+    }
+
+    private var tripRow: some View {
+        HStack(spacing: 10) {
+            Button { showWeek = true } label: {
+                Label(T("today.week"), systemImage: "calendar")
+                    .font(theme.font(.subheadline, weight: .semibold))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(14)
+                    .cardSurface()
+            }
+            Button { showTrip = true } label: {
+                Label(T("today.trip"), systemImage: "suitcase.rolling.fill")
+                    .font(theme.font(.subheadline, weight: .semibold))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(14)
+                    .cardSurface()
+            }
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(theme.accent)
+        .sheet(isPresented: $showTrip) { TripView() }
+        .sheet(isPresented: $showWeek, onDismiss: { planTick += 1 }) { WeekPlanView() }
     }
 
     private var recentLooks: some View {
@@ -189,6 +250,11 @@ struct SuggestionCard: View {
     let weather: Weather
     let isWorn: Bool
     let onWear: () -> Void
+    @State private var planned = false
+
+    private var collage: CollageExport {
+        CollageExport(title: matchText, tiles: pieces.map { .init(name: $0.name, hex: $0.colorHex, category: $0.category, photo: $0.photo) })
+    }
 
     private var pieces: [Garment] {
         suggestion.pieces.compactMap { piece in garments.first { $0.uid == piece.id } }
@@ -204,6 +270,21 @@ struct SuggestionCard: View {
                 HStack(spacing: -10) {
                     ForEach(pieces, id: \.uid) { Swatch(hex: $0.colorHex, category: $0.category, size: 30) }
                 }
+                Menu {
+                    Button {
+                        PlanStore.set(pieces.map(\.uid), for: PlanStore.tomorrow)
+                        Haptics.success()
+                        planned = true
+                    } label: { Label(T("today.plan.tomorrow"), systemImage: "calendar.badge.plus") }
+                    ShareLink(item: collage, preview: SharePreview(matchText)) {
+                        Label(T("today.collage"), systemImage: "square.grid.2x2")
+                    }
+                } label: {
+                    Image(systemName: planned ? "calendar.badge.checkmark" : "ellipsis.circle")
+                        .font(.title3).foregroundStyle(theme.accent)
+                        .padding(.leading, 6)
+                }
+                .accessibilityLabel(T("today.more"))
             }
             SeamDivider()
             VStack(alignment: .leading, spacing: 10) {
@@ -301,7 +382,7 @@ struct LookTile: View {
             ZStack(alignment: .bottomLeading) {
                 Group {
                     if let data = look.photo, let image = UIImage(data: data) {
-                        Image(uiImage: image).resizable().scaledToFill()
+                        Color.clear.overlay { Image(uiImage: image).resizable().scaledToFill() }.clipped()
                     } else {
                         ZStack {
                             LinearGradient(colors: [theme.accent.opacity(0.85), theme.accentSecondary.opacity(0.7)], startPoint: .topLeading, endPoint: .bottomTrailing)

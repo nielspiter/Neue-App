@@ -15,8 +15,9 @@ struct TodayView: View {
 
     @State private var brushTick = 0
 
-    private var latest: SmileCheck? { checks.first }
-    private var nextPhoto: Date? { PhotoRhythm.nextPhoto(after: latest?.date) }
+    private var latest: SmileCheck? { TrendSet.comparable(checks).first }
+    private var newestIsPoor: Bool { checks.first.map { !$0.countsInTrend } ?? false }
+    private var nextPhoto: Date? { PhotoRhythm.nextPhoto(after: checks.first?.date) }
     private var photoDue: Bool { nextPhoto.map { $0 <= .now } ?? true }
 
     var body: some View {
@@ -25,13 +26,18 @@ struct TodayView: View {
                 VStack(alignment: .leading, spacing: 16) {
                     Text(greeting).font(theme.heading(.title)).frame(maxWidth: .infinity)
                         .multilineTextAlignment(.center)
+                    if newestIsPoor {
+                        Label(T("today.newestPoor"), systemImage: "exclamationmark.circle")
+                            .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                     if let latest { latestCard(latest) } else { firstPhotoCard }
                     brushCard
                     stainCard
                     dentistCard
                 }
                 .padding(.horizontal, 20)
-                .padding(.bottom, 96)
+                .padding(.bottom, 24)
             }
             .screenBackground()
             .navigationTitle(T("tab.today"))
@@ -52,7 +58,8 @@ struct TodayView: View {
                 Text(T("today.first.title")).font(theme.heading(.title3)).multilineTextAlignment(.center)
                 Text(T("today.first.body")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
                     .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
-                Button(T("today.first.action"), action: onScan).buttonStyle(.primary)
+                Label(T("today.button.hint"), systemImage: "arrow.down.right")
+                    .font(theme.font(.footnote, weight: .semibold)).foregroundStyle(theme.accent)
             }
             .frame(maxWidth: .infinity)
         }
@@ -77,7 +84,9 @@ struct TodayView: View {
                 if photoDue {
                     Label(T("today.photo.due"), systemImage: "camera.fill")
                         .font(theme.font(.subheadline, weight: .semibold))
-                    Button(T("today.photo.action"), action: onScan).buttonStyle(.primary)
+                    // Kein zweiter Hauptknopf: Der Kamera-Knopf unten rechts ist der eine Weg zum Foto.
+                    Label(T("today.button.hint"), systemImage: "arrow.down.right")
+                        .font(theme.font(.footnote, weight: .semibold)).foregroundStyle(theme.accent)
                 } else if let nextPhoto {
                     Label(T("today.photo.next", nextPhoto.formatted(.dateTime.weekday(.wide).day().month(.wide))),
                           systemImage: "calendar")

@@ -135,5 +135,47 @@
    "name": "demo-locken",
    "search": "curly hair back view"
   }
+ ],
+ "Stilfaden": [
+  {
+   "name": "demo-pullover-salbei",
+   "search": "sweater unsplash"
+  },
+  {
+   "name": "demo-jeans",
+   "search": "jeans unsplash"
+  },
+  {
+   "name": "demo-sneaker",
+   "search": "white sneakers unsplash"
+  },
+  {
+   "name": "demo-mantel",
+   "search": "coat hanger unsplash"
+  },
+  {
+   "name": "demo-rollkragen",
+   "search": "turtleneck unsplash"
+  },
+  {
+   "name": "demo-stoffhose",
+   "search": "trousers pants unsplash"
+  },
+  {
+   "name": "demo-kleid",
+   "search": "black dress unsplash"
+  },
+  {
+   "name": "demo-kleiderstange",
+   "search": "clothes rack hangers unsplash"
+  },
+  {
+   "name": "demo-outfit",
+   "search": "fashion outfit unsplash"
+  },
+  {
+   "name": "demo-flatlay",
+   "search": "clothing flat lay"
+  }
  ]
 }

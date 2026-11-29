@@ -25,21 +25,47 @@ xcrun simctl terminate "$SIM" "$BUNDLE" 2>/dev/null || true
 # Abwarten, bis sie gekommen und wieder verschwunden ist, damit sie auf keinem Foto den oberen Rand verdeckt.
 sleep "${SHOT_SETTLE_SECONDS:-25}"
 
+# Leer = PNG unter 60 KB oder, mit sichtbarer Statusleiste, als JPG (wie in der CI: Qualität 60, 900 px) unter 12 KB.
+# Leere Fotos mit Statusleiste waren als JPG genau 8838 Byte, echte Ansichten deutlich größer.
+leer() {
+  [ "$(wc -c < "$1")" -lt 60000 ] && return 0
+  local t; t=$(mktemp -t leer).jpg
+  sips -s format jpeg -s formatOptions 60 -Z 900 "$1" --out "$t" >/dev/null 2>&1 || { rm -f "$t"; return 1; }
+  local n; n=$(wc -c < "$t"); rm -f "$t"
+  [ "$n" -lt 12000 ]
+}
+
+# Die Meldung kommt manchmal erst später. Darum jedes Foto prüfen (Texterkennung im oberen Rand)
+# und neu aufnehmen, wenn sie darauf liegt. Lässt sich der Prüfer nicht bauen, geht es ohne ihn weiter.
+BANNER_CHECK="$RUNNER_TEMP/banner_check"
+[ -x "$BANNER_CHECK" ] || swiftc -O "$ROOT/scripts/banner_check.swift" -o "$BANNER_CHECK" 2>/dev/null || BANNER_CHECK=""
+
 shot() {
   local name=$1; shift
   xcrun simctl terminate "$SIM" "$BUNDLE" 2>/dev/null || true
   xcrun simctl launch "$SIM" "$BUNDLE" -AppleLanguages "(de)" -AppleLocale de_DE "$@" >/dev/null
   sleep 7
+  # Fotos mit Analyse (-shotScan) brauchen auf langsamen Rechnern etwas länger bis zum Ergebnis.
+  case " $* " in *" -shotScan "*) sleep 4 ;; esac
   xcrun simctl io "$SIM" screenshot "$OUT/$APP-$name.png" >/dev/null
-  # Ein leeres Foto (einfarbige Fläche) ist als PNG winzig. Dann war die Ansicht noch nicht da:
+  # Ein leeres Foto (einfarbige Fläche, evtl. mit Statusleiste) ist klein. Dann war die Ansicht noch nicht da:
   # einmal länger warten und neu aufnehmen. Bleibt es leer, deutlich melden (App abgestürzt oder Ansicht hängt).
-  if [ "$(wc -c < "$OUT/$APP-$name.png")" -lt 60000 ]; then
+  if leer "$OUT/$APP-$name.png"; then
     sleep 8
     xcrun simctl io "$SIM" screenshot "$OUT/$APP-$name.png" >/dev/null
-    if [ "$(wc -c < "$OUT/$APP-$name.png")" -lt 60000 ]; then
+    if leer "$OUT/$APP-$name.png"; then
       if xcrun simctl spawn "$SIM" launchctl list 2>/dev/null | grep -q "$BUNDLE"; then state="App läuft, Ansicht bleibt leer"; else state="App läuft nicht mehr (Absturz beim Start mit diesen Argumenten?)"; fi
       echo "::warning::Leeres Bildschirmfoto $APP-$name ($*): $state"
     fi
+  fi
+  if [ -n "$BANNER_CHECK" ]; then
+    for _ in 1 2 3; do
+      "$BANNER_CHECK" "$OUT/$APP-$name.png" || break
+      echo "Systemmeldung auf $APP-$name, nehme neu auf"
+      sleep 8
+      xcrun simctl io "$SIM" screenshot "$OUT/$APP-$name.png" >/dev/null
+    done
+    if "$BANNER_CHECK" "$OUT/$APP-$name.png"; then echo "::warning::Systemmeldung liegt weiter auf $APP-$name"; fi
   fi
   echo "Foto: $APP-$name"
 }
@@ -56,4 +82,11 @@ while read -r name args; do
   # shellcheck disable=SC2086
   shot "$name" $args
 done < "$LIST"
+# Belegbild der Bezahlseite mit größter Schrift für jede App, auch wenn ihre eigene Liste keines hat
+# (Messlatte: beide Tarife und der Kaufknopf müssen erreichbar sein, nichts bricht mitten im Wort um).
+if ! grep -q "showPaywall.*ContentSizeCategory" "$LIST"; then
+  xcrun simctl ui "$SIM" appearance light
+  shot "bezahlseite-groesste-schrift" -shotStage 2 -seedDemo YES -showPaywall YES \
+    -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+fi
 xcrun simctl ui "$SIM" appearance light

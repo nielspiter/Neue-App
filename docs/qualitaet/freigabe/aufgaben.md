@@ -53,3 +53,8 @@ Soll von Wiederwert den Umfang der zusammengelegten App fest (welche Gegenständ
 App-Texte passen dazu. Solange die Begrüßung „Für Kleidung, Schuhe und Taschen“ sagt und das Soll „kein Kleidungsstück“ als nicht beurteilbar
 führt, zählen beide Fälle weiter als Fehlaufnahmen. Im Satz steht dafür der Schalter WIEDERWERT_ALLES = False. Der Test-Strang prüft die
 Bedingung vor jedem Lauf.
+
+**Bedingung erfüllt (Test-Strang 29.11. ~02:00 UTC):** Das Soll von Wiederwert legt den Umfang fest (Abschnitt „Umfang der zusammengelegten App“,
+hebc7k 7bf5bc39), und in App und Rezept steht kein „nur Kleidung“ mehr. Ab dem nächsten Freigabelauf zählen Fall 19 und Fall 21 als lösbar
+(Schalter WIEDERWERT_ALLES = True). Der Lauf vom 29.11. 01:52 UTC bleibt wie gezählt (Nr. 35): 26 von 27, Fall 19 als Befund, keine Freigabe.
+Den nächsten bezahlten Lauf gibt es erst zusammen mit dem Foto für den Luxus-Gürtel.
