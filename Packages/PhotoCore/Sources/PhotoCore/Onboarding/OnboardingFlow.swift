@@ -512,11 +512,16 @@ struct ShowcaseContent: View {
         VStack(alignment: .leading, spacing: 16) {
             VStack(spacing: 0) {
                 if let image {
-                    Image(uiImage: image)
-                        .resizable()
-                        .scaledToFill()
-                        .frame(maxWidth: .infinity)
+                    // Das Bild liegt als Auflage auf einer festen Fläche. Sonst setzt ein breites Bild seine
+                    // eigene Breite durch und schiebt die ganze Seite über den Bildschirmrand.
+                    Color.clear
                         .frame(height: 220)
+                        .frame(maxWidth: .infinity)
+                        .overlay {
+                            Image(uiImage: image)
+                                .resizable()
+                                .scaledToFill()
+                        }
                         .clipped()
                         .accessibilityHidden(true)
                 }
