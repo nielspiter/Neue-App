@@ -138,7 +138,7 @@
 "history.empty.body" = "After your first photo you'll see your shade level over time here.";
 "history.chart" = "Shade level over time";
 "history.chart.a11y" = "History of %d photos";
-"history.chart.footer" = "Up is lighter. The wide bar shows the range of each photo. Large dots: well comparable, grey: hardly comparable.";
+"history.chart.footer" = "Up is lighter. The wide bar shows the range per photo. Large dots: well comparable. Grey rings at the bottom: barely comparable, not counted.";
 "history.axis.date" = "Date";
 "history.axis.brightness" = "Lightness";
 "history.compare" = "Side by side";
@@ -247,7 +247,7 @@
 "profile.badges" = "Badges (%d of %d)";
 "export.action" = "Share history (table)";
 "export.title" = "Lächelcheck history";
-"export.header" = "Date;Level;Range;Comparability";
+"export.header" = "Date;Level;Range;Comparability;History";
 "export.footer" = "Export is always free, even without a subscription. You share it yourself, for example with your practice.";
 "paywall.headline" = "Compare as often as you like";
 "paywall.sub" = "Unlimited estimates for your comparison photos. Everything else stays free.";
@@ -289,3 +289,7 @@
 "history.share.title" = "Lächelcheck: before/after";
 "history.share.footer" = "Phone photos, not a measuring device. Colour can vary with light. Not a dental assessment.";
 "today.button.hint" = "Tap “Smile” at the bottom right";
+"export.inTrend.yes" = "in history";
+"export.inTrend.no" = "not in history (barely comparable)";
+"history.notInTrend" = "Barely comparable, not in history";
+"today.newestPoor" = "Your last photo was barely comparable (light or flash) and does not count. Shown here is the last comparable one.";
