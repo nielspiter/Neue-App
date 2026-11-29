@@ -56,6 +56,19 @@ Getrennt ausgewiesen: **Produkt** 28 von 34 Punkten in Teil A. **Genauigkeit der
 2. Belege: Auf dem Schwärzen-Foto liegt die Kamera-Abfrage des Systems über dem Bild, sodass das Schwärzen selbst nur halb zu sehen ist (der englische Text kommt von der Sprache des Simulators; der deutsche Text ist in `project.yml` und `InfoPlist.strings` vorhanden). Fragebogen-Foto vom 28.11. Tipper und Zeit gegen einen neuen KI-Chat sind nicht gemessen (A16).
 3. Rechtsfrage Arbeiten von Kindern an einen KI-Dienst in den USA bleibt beim Inhaber; das Schwärzen mildert sie, löst sie aber nicht.
 
+### Fünfte Prüfung (2026-11-29, 08:30 UTC, Sammelzweig `5050e3b`; Fotos von 08:17 UTC; Rezepttest 3 auf Zweig 3eas0q `rotstift-2026-11-29-c`)
+
+**Geprüfte Punktzahl (F3.2): 83,3 von 100** (vierte Prüfung 81,1) · Teil A 33,3 (35 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 35,0 (28 von 32). Diese Zahl gilt. Sie gibt nichts frei.
+
+Getrennt ausgewiesen: **Produkt** 28 von 34 Punkten in Teil A. **Genauigkeit der Auswertung** 7 von 8 (Testmodell).
+
+**Behoben und mit Foto belegt:** Die Begrüßung verspricht nicht mehr „findet jeden Fehler“, sondern „prüft, erklärt und übt mit dir“, und zeigt ein echtes Beispiel mit angestrichenen Fehlern. Am korrigierten Text steht „Bei Handschrift kann die KI einzelne Fehler übersehen, weil sie beim Lesen glättet. Lies den Text am besten noch einmal selbst.“ Die unsichere Aufgabe zeigt aufgeklappt „Schwer zu lesen. Gelesen als: 124 oder 144?“. Damit ist A12 erfüllt: Die App behauptet nicht mehr, als sie kann.
+
+**Was bleibt**
+1. Die Sache selbst ist nicht gelöst, nur ehrlich gesagt: Im deutschen Aufsatz findet das Testmodell 2 von 4 Fehlern (vorläufig, die Prüfliste enthielt Wörter aus dem Testfall; der Strang hat das selbst gemeldet und ersetzt). Das ist der wichtigste Punkt für die Modellwahl vor dem Einreichen. Der Hinweis steht klein und grau unter dem Text; bei einem Aufsatz in Kinderhandschrift gehört er an den Anfang.
+2. Tipper und Zeit gegen einen neuen KI-Chat sind nur geschätzt (A16 bleibt „teilweise“). Schwärzen-Foto weiter mit Kamera-Abfrage im Bild, Fragebogen-Foto vom 28.11.
+3. Rechtsfrage Arbeiten von Kindern an einen KI-Dienst in den USA liegt beim Inhaber.
+
 Quelle der Marktdaten: `docs/branche/06-alltag-natur-schrift.md`, Abschnitt „Rotstift“.
 Geprüft wurde nur am Code und an den neun Bildschirmfotos `docs/screenshots/Rotstift-*.jpg`. Es gab noch keinen
 Rundgang im Simulator (Stufe 1) und keine Testfotos gegen die KI (Stufe 2). Was nur so zu prüfen wäre, ist höchstens

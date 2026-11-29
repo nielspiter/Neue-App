@@ -12,7 +12,7 @@
    "lighting": "daylight",
    "white_reference": "none",
    "angle_ok": false,
-   "tip": "Bitte ein Foto mit deutlich sichtbaren oberen Frontzähnen hochladen."
+   "tip": "Bitte ein Foto mit deutlich sichtbaren oberen Frontzähnen aufnehmen."
   },
   "shade": {
    "nearest": "A2",
@@ -34,6 +34,6 @@
    "reason": ""
   },
   "confidence": "low",
-  "note": "Auf dem Bild sind keine Zähne zu sehen, daher ist keine Schattenschätzung möglich."
+  "note": "Auf dem Bild sind keine Zähne zu sehen."
  }
 }

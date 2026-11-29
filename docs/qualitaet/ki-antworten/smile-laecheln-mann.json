@@ -12,7 +12,7 @@
    "lighting": "daylight",
    "white_reference": "none",
    "angle_ok": true,
-   "tip": "Für den Vergleich ein weißes Blatt neben die Wange halten und frontal bei gleichmäßigem Tageslicht fotografieren."
+   "tip": "Für den nächsten Vergleich ein weißes Blatt neben die Wange halten."
   },
   "shade": {
    "nearest": "A2",
@@ -29,15 +29,15 @@
    }
   ],
   "care_tips": [
-   "Für einen genaueren Vergleich ein weißes Blatt als Referenz neben das Gesicht halten.",
-   "Bei Tageslicht ohne Blitz fotografieren, damit der Gelbton nicht verfälscht wird.",
-   "Regelmäßig gründlich reinigen lassen, wenn du den Farbton objektiver beurteilen möchtest."
+   "Nach Kaffee oder Tee mit Wasser spülen.",
+   "Regelmäßig gründlich zwischen den Zähnen reinigen.",
+   "Für einen genaueren Vergleich ein Foto bei Tageslicht ohne Blitz machen."
   ],
   "check_with_dentist": {
    "suggested": false,
    "reason": ""
   },
   "confidence": "medium",
-  "note": "Die Zähne sind gut sichtbar, aber ohne Weißreferenz bleibt die Schätzung etwas unsicher."
+  "note": "Die Zähne sind gut sichtbar, aber ohne Weißreferenz."
  }
 }
