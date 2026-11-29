@@ -1,3 +1,4 @@
 2026-11-28 Modellvergleich Rotstift + Wiederwert (Auftrag Branchenführer-Strang, Nr. 24/25)
 2026-11-28 21:35 zweiter Versuch (Bildprüfung)
 2026-11-29 00:55 Wiederwert Runde 2: qa/modellvergleich/faelle-wiederwert2.json (A und C, je dreimal, Grenze 1 €)
+29.11. Runde 3 Wiederwert (Stand e2278ac): qa/modellvergleich/faelle-wiederwert3.json
