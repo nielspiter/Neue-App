@@ -24,20 +24,29 @@ struct TodayView: View {
 
     var body: some View {
         NavigationStack {
+            ScrollViewReader { reader in
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     header
                     goalCard
                     if isToday {
+                        // „Oft gegessen“ oben: wiederkehrendes Essen mit einem Tipp (Vorlage MacroFactor, Cal AI).
+                        frequentSection
                         nextStepCard
                         fillUpCard
-                        frequentSection
                     }
-                    mealsSection
+                    mealsSection.id("meals")
                     MedicalDisclaimer().padding(.top, 8)
                 }
                 .padding(.horizontal, 20)
                 .padding(.bottom, 24)
+            }
+            .onAppear {
+                // Nur für Bildschirmfotos (`-scrollTo meals`).
+                if let target = ScreenshotSupport.scrollTarget {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { reader.scrollTo(target, anchor: .top) }
+                }
+            }
             }
             .screenBackground()
             .navigationTitle(T("tab.today"))

@@ -206,6 +206,8 @@ struct QuickAddView: View {
             }
         }
         .presentationDetents([.medium, .large])
+        // Ruhiger, deckender Hintergrund statt durchscheinendem Glas (Gegenprüfung 3).
+        .presentationBackground(Color(uiColor: .systemGroupedBackground))
     }
 
     private func add(name: String, kcal: Double, protein: Double) {

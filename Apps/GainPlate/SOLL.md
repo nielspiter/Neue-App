@@ -282,3 +282,10 @@ leere Museums-Suppenschüssel) und sind in `qa/testfotos/faelle.json` getauscht.
 550 → 570 (4 %). Das Werkzeug meldet 45 % über alle Zahlen einschließlich kleiner Einzelwerte (vermutlich Fett 2–4 g je Posten; die fünf Einzelantworten speichert es nicht). Mit dem Test-Strang
 geklärt werden muss, ob A9 die Gesamtwerte oder jeden Einzelwert meint.
 
+## Antwort auf Gegenprüfung 3 (29.11., 77,0 Punkte)
+
+- „Oft gegessen“ steht jetzt oben auf Heute (direkt unter dem Ziel-Ring), damit Wiederkehrendes mit einem Tipp geht; sichtbar auf `3-start`.
+- Neues Foto `3d-mahlzeiten` (Heute bei den Mahlzeiten nach Tageszeit).
+- Blatt „Ohne Foto eintragen“ mit ruhigem, deckendem Hintergrund statt Glas.
+- Offen bei anderen: A9 getrennt für kcal und Eiweiß (Test-Strang), Ergebnis-Foto mit Beispielfoto statt Farbfläche (Kern), Alterstor und Hilfe-Karte im Bildschirmfoto-Modus (Kern-Fragebogen), Rechtsfrage 18+ (Inhaber).
+
