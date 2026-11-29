@@ -121,6 +121,20 @@ Ergebnis: 6 belegt, 2 teilweise, 2 offen.
 2. Übergabe am echten iPhone mit Vinted und Kleinanzeigen (Test durch den Inhaber über TestFlight), dazu das zweite Teil vom Stapel.
 3. Fotos: „Dir bleiben“-Rechnung, Preis aus Tabelle, Fotostudio vorher/nachher. Im Modus ohne Preis steht weiter „dann wird der Preis genauer“.
 
+### Fünfte Runde (2026-11-29, 14:45 UTC, Sammelzweig `16baba7`; App-Code `b6fa772` von 13:57 UTC, Ergebnis-Fotos von 13:53 und 14:13 UTC; nur aus Code, Tests, Messberichten und Bildern)
+
+**Geprüfte Punktzahl (F3.2): 80,8 von 100, unverändert** · Teil A 35 von 42 · Teil B 6 von 8 · Eigenes Soll 26 von 32 · Produkt 29 von 34, Genauigkeit 6 von 8. Im eigenen Soll hebt sich auf: Der Zielwert „Preis liegt in der Spanne“ ist jetzt gemessen und verfehlt (5 von 10, dann 1 von 10 an neuen Teilen), dafür ist „Dir bleiben“ als Rechnung belegt.
+
+**Urteil zur Kehrtwende:** Sie ist richtig und ehrlich. Die Preise wurden endlich an echten Verkäufen gemessen, das Ergebnis war schlecht, und die App sagt es dem Nutzer wörtlich: „Im Test an neuen Teilen lag nur etwa jedes zweite bis jedes zehnte Teil in dieser Spanne.“ So offen ist keine andere App im Bestand. Gut gelöst und mit Foto belegt: „Grobe Orientierung“ in normaler Schrift statt großer Zahl, Hauptknopf „Verkaufte Artikel ansehen“, Angebotsprüfung urteilt nur mit eingetragenem Vergleichspreis („Kein Urteil ohne Vergleichspreis“ gegen „7 € über dem Vergleichspreis“), „Dir bleiben 30 €“ mit Rechnung und Gebührenstand, „geschätzt → erzielt“ als eigener Richtwert, Bezahlseite bei großer Schrift mit beiden Tarifen.
+
+**Die vier wichtigsten Mängel**
+1. **Das Versprechen passt nicht mehr zur App (Nr. 29).** Die Begrüßung heißt weiter „Ein Foto. Preis und Inserat.“ und zeigt „Geschätzt 22–40 €“, die Bezahlseite „3 Teile gratis bewerten“. Einen Preis liefert die App nach eigener Aussage nicht mehr verlässlich. Überschrift, Bezahlseite, Steckbrief und Store-Text müssen auf das umgestellt werden, was bleibt: Inserat aus einem Foto, Stapel, Übergabe, Einnahmen, dazu der Weg zu echten Verkaufspreisen.
+2. **Nr. 37 ist an drei Stellen verletzt.** (a) „Lohnt sich das Einstellen? Ja, einzeln einstellen. Der Betrag lohnt die paar Minuten“ steht grün und fest über einer Zahl, die laut dem Satz darunter meist nicht stimmt. (b) „Größe fehlt … dann wird der Preis genauer“ verspricht Genauigkeit, die es nicht gibt. (c) In der Angebotsprüfung steht weiter „etwa 22–40 €“ ohne den Hinweis am Teil. A12 bleibt deshalb „teilweise“.
+3. **Freigabelauf nicht bestanden.** Der Lauf von 08:29 UTC (Stand `5960656`) hat 27 von 28 richtig, aber einen Sperrfehler („falsch erkannt“). Der bestandene Lauf von 02:30 UTC gilt nach Nr. 35 nicht mehr, weil Rezept und Tabelle seither geändert wurden. Der Nachlauf ist wegen des leeren Guthabens offen.
+4. **Der Beweis des Nutzens liegt jetzt ganz bei der Übergabe.** Ohne verlässlichen Preis ist der Vorsprung gegenüber einem KI-Chat: Inserat, Stapel und Übergabe. Ob Foto und Text in Vinted ankommen, ist am iPhone weiter ungeprüft. Der gründliche Weg braucht 7 Tipper und einen Wechsel zu eBay und zurück; das ist nicht gemessen.
+
+**Vorlagen (Nr. 34):** Die Zeile „Wert mit Belegen“ ist jetzt ehrlicher gelöst (Link zu verkauften Artikeln statt eigener Zahl), bleibt aber „teilweise“: Bidstitch und Underpriced zeigen die Vergleichsverkäufe in der App. Abdeckung unverändert 84 %.
+
 ## Funktionsvergleich (Stand 2026-11-28)
 
 Tabelle aller zwölf Konkurrenz-Apps mit jeder Funktion, Note und Urteil: `docs/branche/funktionen/Wiederwert.md`.
