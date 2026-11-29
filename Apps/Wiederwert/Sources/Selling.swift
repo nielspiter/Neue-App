@@ -103,7 +103,7 @@ enum SellVerdict: String, Equatable {
     var detail: String { T("verdict.\(rawValue).d") }
     var systemImage: String {
         switch self {
-        case .worthIt: return "checkmark.seal.fill"
+        case .worthIt: return "hand.thumbsup"
         case .bundle: return "shippingbox.fill"
         case .donate: return "heart.fill"
         }
@@ -332,7 +332,51 @@ extension Selling {
     /// Preis eines Teils im Stapel mit Angabe, ob der Verkäufer ihn gesetzt hat.
     static func stackPrice(of item: ClosetItem) -> (price: Double, confirmed: Bool)? {
         guard let price = listingPrice(of: item), price > 0 else { return nil }
-        return (price, item.askingPrice > 0)
+        let origin = PriceOrigin(rawValue: item.priceOrigin) ?? .own
+        return (price, item.askingPrice > 0 && origin.isConfirmed)
+    }
+
+    /// Ein-Tipp-Preis aus der groben Orientierung: Mitte der Spanne, glatt gerundet.
+    static func orientationPrice(_ analysis: ResaleAnalysis) -> Double? {
+        let estimate = analysis.price.normalized
+        guard estimate.high > 0 else { return nil }
+        return Money.roundedToFriendly((estimate.low + estimate.high) / 2)
+    }
+
+    /// Suche nach verkauften Vergleichsartikeln: nur belegte Angaben (Marke, Modell mit Fundstelle, Art, Größe).
+    static func soldSearchQuery(_ analysis: ResaleAnalysis) -> String {
+        let item = analysis.item
+        var parts: [String] = []
+        if isBacked(item.brand, analysis.evidence?.brand) { parts.append(clean(item.brand)) }
+        let model = clean(analysis.knownModel ?? "")
+        if !model.isEmpty, !clean(analysis.evidence?.model ?? "").isEmpty {
+            // „Levi's 501“ enthält die Marke schon: dann nur das Modell.
+            if let brand = parts.first, model.localizedCaseInsensitiveContains(brand) { parts = [model] } else { parts.append(model) }
+        }
+        if !clean(item.category).isEmpty { parts.append(clean(item.category)) }
+        if isBacked(item.size, analysis.evidence?.size) { parts.append(clean(item.size)) }
+        let query = parts.filter { !$0.isEmpty }.joined(separator: " ")
+        if !query.isEmpty { return query }
+        return analysis.searchQuery.isEmpty ? item.title : analysis.searchQuery
+    }
+
+    /// Eigene Verkäufe ähnlicher Teile (gleiche Marke, sonst gleiche Art) als eigener Richtwert, neueste zuerst.
+    static func ownComparables(for analysis: ResaleAnalysis, in items: [ClosetItem], limit: Int = 3) -> [Double] {
+        let sold = items.filter { $0.soldPrice > 0 }.sorted { ($0.soldAt ?? .distantPast) > ($1.soldAt ?? .distantPast) }
+        let brand = clean(analysis.item.brand)
+        let kind = clean(analysis.item.category)
+        let sameBrand = brand.isEmpty ? [] : sold.filter { $0.brand.caseInsensitiveCompare(brand) == .orderedSame }
+        let matches = sameBrand.isEmpty
+            ? (kind.isEmpty ? [] : sold.filter { $0.analysis.map { clean($0.item.category).caseInsensitiveCompare(kind) == .orderedSame } ?? false })
+            : sameBrand
+        return matches.prefix(limit).map(\.soldPrice)
+    }
+
+    /// Eingetippter Preis („24,50“, „24 €“) als Zahl; `nil`, wenn leer oder nicht größer null.
+    static func parsePrice(_ text: String) -> Double? {
+        let cleaned = text.replacingOccurrences(of: ",", with: ".").filter { $0.isNumber || $0 == "." }
+        guard let value = Double(cleaned), value > 0 else { return nil }
+        return value
     }
 
     /// Satz zur Herkunft der Zahl, passend zu diesem Ergebnis.
@@ -501,7 +545,8 @@ extension Selling {
 
 // MARK: Angebot prüfen (Bereich aus Kaufradar, Entscheidung des Inhabers 28.11.)
 
-/// Urteil über ein fremdes Angebot: verlangter Preis gegen die Schätzung.
+/// Urteil über ein fremdes Angebot: verlangter Preis gegen einen belegten Vergleichspreis (verkaufte Artikel, vom Nutzer eingetragen).
+/// Gegen die grobe Tabelle gibt es kein Urteil (Eichung Runde 3: sie traf einzelne Teile selten).
 enum BargainVerdict: String, Codable {
     case great, fair, pricey, tooHigh
 
@@ -516,37 +561,49 @@ enum BargainVerdict: String, Codable {
     }
 }
 
-/// Eine gespeicherte Prüfung (nur auf dem Gerät, ohne Foto).
+/// Eine gespeicherte Prüfung (nur auf dem Gerät, ohne Foto). `verdict` nur mit Vergleichspreis.
 struct BargainCheck: Codable, Identifiable, Equatable {
     var id = UUID()
     var title: String
     var asking: Double
     var estimate: PriceEstimate
-    var verdict: BargainVerdict
+    var verdict: BargainVerdict?
     var offer: Double
     var date: Date
+    /// Vergleichspreis aus verkauften Artikeln, den der Nutzer nachgesehen hat. `nil` = keiner, dann kein Urteil.
+    var comparison: Double? = nil
 }
 
 extension Selling {
-    static func bargainVerdict(asking: Double, estimate: PriceEstimate) -> BargainVerdict {
-        let value = estimate.normalized
-        if asking <= value.low { return .great }
-        if asking <= value.typical { return .fair }
-        if asking <= value.high { return .pricey }
+    /// Urteil nur gegen einen belegten Vergleichspreis: bis 80 % günstig, bis 100 % fair, bis 120 % eher teuer, darüber zu teuer.
+    static func bargainVerdict(asking: Double, comparison: Double?) -> BargainVerdict? {
+        guard let comparison, comparison > 0, asking > 0 else { return nil }
+        let ratio = asking / comparison
+        if ratio <= 0.8 { return .great }
+        if ratio <= 1.0 { return .fair }
+        if ratio <= 1.2 { return .pricey }
         return .tooHigh
     }
 
-    /// Gegenangebot: etwa 15 % unter dem verlangten Preis, nie über dem realistischen Wert und nie unter dem Preis für schnellen Verkauf.
-    static func counterOffer(asking: Double, estimate: PriceEstimate) -> Double {
-        let value = estimate.normalized
+    /// Gegenangebot: reine Rechnung, etwa 15 % unter dem verlangten Preis; mit Vergleichspreis nie darüber.
+    static func counterOffer(asking: Double, comparison: Double?) -> Double {
         guard asking > 0 else { return 0 }
-        let target = min(asking * 0.85, value.typical)
-        return min(Money.roundedToFriendly(max(target, value.low)), asking)
+        var target = asking * 0.85
+        if let comparison, comparison > 0 { target = min(target, comparison) }
+        return min(Money.roundedToFriendly(target), asking)
     }
 
-    /// Spielraum beim Weiterverkauf (realistischer Wert minus Kaufpreis); negativ heißt Verlust.
-    static func resaleMargin(asking: Double, estimate: PriceEstimate) -> Double {
-        estimate.normalized.typical - asking
+    /// Spielraum beim Weiterverkauf (Vergleichspreis minus Kaufpreis); `nil` ohne Vergleichspreis.
+    static func resaleMargin(asking: Double, comparison: Double?) -> Double? {
+        guard let comparison, comparison > 0 else { return nil }
+        return comparison - asking
+    }
+
+    /// Abstand zum Vergleichspreis in Worten („5 € über dem Vergleichspreis“).
+    static func bargainDelta(asking: Double, comparison: Double, currency: String = "EUR") -> String {
+        let diff = asking - comparison
+        if abs(diff) < 0.5 { return T("bargain.delta.same") }
+        return T(diff > 0 ? "bargain.delta.above" : "bargain.delta.below", Money.format(abs(diff), currency: currency))
     }
 
     static let bargainHistoryKey = "wiederwert.bargains"
@@ -590,12 +647,3 @@ extension Selling {
 }
 
 
-extension Selling {
-    /// Abstand des verlangten Preises zur geschätzten Spanne, in Worten („5 € über der geschätzten Spanne“).
-    static func bargainDelta(asking: Double, estimate: PriceEstimate) -> String {
-        let value = estimate.normalized
-        if asking < value.low { return T("bargain.delta.below", Money.format(value.low - asking, currency: value.currency)) }
-        if asking > value.high { return T("bargain.delta.above", Money.format(asking - value.high, currency: value.currency)) }
-        return T("bargain.delta.inside")
-    }
-}

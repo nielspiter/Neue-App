@@ -29,12 +29,14 @@ struct ResaleAnalysis: Codable, Equatable {
     var evidence: FactEvidence? = nil
     /// Herkunft der Zahl: "table" (feste Tabelle), "model" (Schätzung der KI), "unclear" (Wert unklar). `nil` = ältere Antwort.
     var priceSource: String? = nil
+    /// Bekannte Modellreihe, nur mit Fundstelle im Foto (evidence.model). Hebt den Preis nicht, dient der Suche nach Vergleichsverkäufen.
+    var knownModel: String? = nil
 
     enum CodingKeys: String, CodingKey {
         case isFashionItem = "is_fashion_item", item, brandConfidence = "brand_confidence", condition, price, markets
         case bestMarket = "best_market", listing, tips, searchQuery = "search_query", note
         case brandClues = "brand_clues", materialBasis = "material_basis", tagsAttached = "tags_attached", closeUp = "close_up"
-        case luxurySuspected = "luxury_suspected", newPrice = "new_price", notable, askingPriceSeen = "asking_price_seen", priceReason = "price_reason", evidence, priceSource = "price_source"
+        case luxurySuspected = "luxury_suspected", newPrice = "new_price", notable, askingPriceSeen = "asking_price_seen", priceReason = "price_reason", evidence, priceSource = "price_source", knownModel = "known_model"
     }
 
     /// Echtheit prüfen lassen, bevor verkauft wird.
@@ -50,6 +52,7 @@ struct FactEvidence: Codable, Equatable {
     var brand: String?
     var size: String?
     var material: String?
+    var model: String?
 }
 
 struct ItemFacts: Codable, Equatable {
@@ -111,6 +114,15 @@ enum SaleStage: Int, CaseIterable, Comparable {
     var isSold: Bool { self >= .sold }
 }
 
+/// Herkunft des Inseratspreises.
+enum PriceOrigin: String {
+    case own, orientation, lastSale
+
+    /// Ein aus der Orientierung übernommener Preis ist nicht bestätigt.
+    var isConfirmed: Bool { self != .orientation }
+    var label: String { T("result.ownPrice.origin.\(rawValue)") }
+}
+
 /// Ein Kleidungsstück mit Bewertung und Verkaufs-Fahrplan. Liegt nur auf dem iPhone.
 @Model
 final class ClosetItem {
@@ -124,6 +136,9 @@ final class ClosetItem {
     var strategyRaw: String = "fair"
     /// Preis, zu dem das Teil inseriert wird.
     var askingPrice: Double = 0
+    /// Woher der Inseratspreis kommt (`PriceOrigin`): leer oder "own" = vom Verkäufer eingetippt, "orientation" = aus grober
+    /// Orientierung übernommen (bleibt in der App als ungefähr gekennzeichnet, Messlatte Nr. 37), "lastSale" = wie ein eigener Verkauf.
+    var priceOrigin: String = ""
     /// Gewählter Marktplatz (Kennung wie "vinted").
     var marketplace: String = ""
     var listedAt: Date?

@@ -248,6 +248,40 @@ final class ZutatenklarTests: XCTestCase {
         }
     }
 
+    /// Rückfrage ohne Foto: übertragen wird nur die Zutat, nie Profil oder Einstufung.
+    func testFollowUpSummaryCarriesNoProfileOrVerdict() throws {
+        let label = try demo()
+        let gelatine = try XCTUnwrap(label.ingredients.first { Lexicon.shared.match($0)?.id == "e441" } ?? label.ingredients.first)
+        let summary = IngredientQuestion.summary(for: gelatine, reading: label)
+        XCTAssertTrue(summary.contains(gelatine.printed))
+        XCTAssertLessThanOrEqual(summary.count, 2000)
+        let lower = summary.lowercased()
+        for word in ["halal", "kosher", "koscher", "vegan", "vegetar", "strict", "streng", Verdict.unclear.word.lowercased(), Verdict.conflicts.word.lowercased()] {
+            XCTAssertFalse(lower.contains(word), word)
+        }
+        XCTAssertEqual(IngredientQuestion.recipeID, "halal-frage")
+        XCTAssertEqual(IngredientQuestion.suggestions(for: gelatine).count, 3)
+        let decoded = try JSONDecoder().decode(IngredientAnswer.self, from: Data(#"{"answer":"x","needs":"weird"}"#.utf8))
+        XCTAssertEqual(decoded.needs, .none)
+    }
+
+    /// Messlatte Nr. 37: Eine unsichere Prüfung erscheint in keiner Folgeansicht als sicher.
+    func testUncertainResultStaysUncertainEverywhere() {
+        let partial = reading([item("Zucker", source: .plant, stated: true)], readable: .partial)
+        let check = Check(reading: partial, photo: nil)
+        // Regal-Gruppe und Startseite lesen denselben Zustand.
+        XCTAssertEqual(Rules.overall(partial, overrides: [:], profile: halal), .unclear)
+        // Regal-Export: nicht "passt", Grund dabei.
+        let list = ShelfExport.text([check], profile: halal)
+        XCTAssertFalse(list.contains("· \(Verdict.fits.word) ·"))
+        XCTAssertTrue(list.contains("· \(Verdict.unclear.word) ·"))
+        XCTAssertTrue(list.contains(T("note.partial")))
+        // Einzelnes Ergebnis teilen: keine Entwarnung.
+        let single = ShelfExport.single(check, profile: halal)
+        XCTAssertFalse(single.contains(T("product.fits")))
+        XCTAssertTrue(single.contains(T("note.partial")))
+    }
+
     func testShelfExportListsProductsAndOpenPoints() throws {
         let check = Check(reading: try demo(), photo: nil)
         check.onShelf = true

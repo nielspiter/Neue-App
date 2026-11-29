@@ -164,13 +164,20 @@ enum OpenFoodFacts {
         return data
     }
 
+    static func isDatabaseAnswer(_ data: Data) -> Bool {
+        ((try? JSONSerialization.jsonObject(with: data)) as? [String: Any])?["status"] != nil
+    }
+
     static func isSearchResponse(_ data: Data) -> Bool {
         ((try? JSONSerialization.jsonObject(with: data)) as? [String: Any])?["products"] is [Any]
     }
 
     static func product(code: String, language: String) async throws -> FoodProduct {
         guard let url = productURL(code: code) else { throw LookupError.notFound }
-        guard let product = parseProductResponse(try await fetch(url), language: language) else { throw LookupError.notFound }
+        let data = try await fetch(url)
+        // Nur eine echte Antwort der Datenbank darf „nicht gefunden“ heißen; eine Fehlerseite heißt „nicht erreichbar“.
+        guard isDatabaseAnswer(data) else { throw LookupError.offline }
+        guard let product = parseProductResponse(data, language: language) else { throw LookupError.notFound }
         return product
     }
 

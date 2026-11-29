@@ -96,6 +96,12 @@ Ergebnis: 7 belegt, 3 teilweise.
 
 **Was bleibt:** Beweis des Versands (Punkt 2), Zeit gegen einen neuen KI-Chat mit Stoppuhr (A16), Güte bei deutscher Kinderhandschrift vor der Modellwahl, Rechtsfrage beim Inhaber.
 
+### Nachtrag zur sechsten Prüfung (2026-11-29, 11:20 UTC, Sammelzweig `555477b`): Messlatte Nr. 37
+
+**Nr. 37 ist erfüllt, mit drei Bildern.** Entschieden „richtig“ (144): Kinderansicht „5 von 6 Aufgaben richtig“ (`4g`). Entschieden „falsch“ (124): Liste „4/6 richtig“, Aufgabe e mit Kreuz (`4h`). „Unlesbar“: Die Aufgabe bleibt offen, „deshalb gibt es keine Note. Du kannst sie jederzeit noch entscheiden“ (`4i`). Bei offener Stelle zählen alle Ansichten gleich: „4 von 6 richtig, 1 schauen wir noch an“ und „4 richtig · 1 falsch · 1 offen“. Der Lernstand zeigt wieder einen Verlauf mit sechs Punkten.
+
+**Punktzahl bleibt 83,3.** Rest: Der Satz in der Kinderansicht nennt nach der Entscheidung noch „bei 12 · 12 schauen wir noch zusammen aufs Blatt“ (`4g`); laut Strang behoben, noch nicht gebaut. Dass es keine Ausschnitte zu jeder Aufgabe gibt, werte ich nicht als Mangel: Positionen zu erfinden wäre schlechter als ganzes Blatt plus Abschrift. Offen bleiben der Gerätetest des Versands, A16 und die Rechtsfrage.
+
 Quelle der Marktdaten: `docs/branche/06-alltag-natur-schrift.md`, Abschnitt „Rotstift“.
 Geprüft wurde nur am Code und an den neun Bildschirmfotos `docs/screenshots/Rotstift-*.jpg`. Es gab noch keinen
 Rundgang im Simulator (Stufe 1) und keine Testfotos gegen die KI (Stufe 2). Was nur so zu prüfen wäre, ist höchstens

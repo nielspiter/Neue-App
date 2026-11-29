@@ -121,6 +121,30 @@ Ergebnis: 6 belegt, 2 teilweise, 2 offen.
 2. Übergabe am echten iPhone mit Vinted und Kleinanzeigen (Test durch den Inhaber über TestFlight), dazu das zweite Teil vom Stapel.
 3. Fotos: „Dir bleiben“-Rechnung, Preis aus Tabelle, Fotostudio vorher/nachher. Im Modus ohne Preis steht weiter „dann wird der Preis genauer“.
 
+### Fünfte Runde (2026-11-29, 14:45 UTC, Sammelzweig `16baba7`; App-Code `b6fa772` von 13:57 UTC, Ergebnis-Fotos von 13:53 und 14:13 UTC; nur aus Code, Tests, Messberichten und Bildern)
+
+**Geprüfte Punktzahl (F3.2): 80,8 von 100, unverändert** · Teil A 35 von 42 · Teil B 6 von 8 · Eigenes Soll 26 von 32 · Produkt 29 von 34, Genauigkeit 6 von 8. Im eigenen Soll hebt sich auf: Der Zielwert „Preis liegt in der Spanne“ ist jetzt gemessen und verfehlt (5 von 10, dann 1 von 10 an neuen Teilen), dafür ist „Dir bleiben“ als Rechnung belegt.
+
+**Urteil zur Kehrtwende:** Sie ist richtig und ehrlich. Die Preise wurden endlich an echten Verkäufen gemessen, das Ergebnis war schlecht, und die App sagt es dem Nutzer wörtlich: „Im Test an neuen Teilen lag nur etwa jedes zweite bis jedes zehnte Teil in dieser Spanne.“ So offen ist keine andere App im Bestand. Gut gelöst und mit Foto belegt: „Grobe Orientierung“ in normaler Schrift statt großer Zahl, Hauptknopf „Verkaufte Artikel ansehen“, Angebotsprüfung urteilt nur mit eingetragenem Vergleichspreis („Kein Urteil ohne Vergleichspreis“ gegen „7 € über dem Vergleichspreis“), „Dir bleiben 30 €“ mit Rechnung und Gebührenstand, „geschätzt → erzielt“ als eigener Richtwert, Bezahlseite bei großer Schrift mit beiden Tarifen.
+
+**Die vier wichtigsten Mängel**
+1. **Das Versprechen passt nicht mehr zur App (Nr. 29).** Die Begrüßung heißt weiter „Ein Foto. Preis und Inserat.“ und zeigt „Geschätzt 22–40 €“, die Bezahlseite „3 Teile gratis bewerten“. Einen Preis liefert die App nach eigener Aussage nicht mehr verlässlich. Überschrift, Bezahlseite, Steckbrief und Store-Text müssen auf das umgestellt werden, was bleibt: Inserat aus einem Foto, Stapel, Übergabe, Einnahmen, dazu der Weg zu echten Verkaufspreisen.
+2. **Nr. 37 ist an drei Stellen verletzt.** (a) „Lohnt sich das Einstellen? Ja, einzeln einstellen. Der Betrag lohnt die paar Minuten“ steht grün und fest über einer Zahl, die laut dem Satz darunter meist nicht stimmt. (b) „Größe fehlt … dann wird der Preis genauer“ verspricht Genauigkeit, die es nicht gibt. (c) In der Angebotsprüfung steht weiter „etwa 22–40 €“ ohne den Hinweis am Teil. A12 bleibt deshalb „teilweise“.
+3. **Freigabelauf nicht bestanden.** Der Lauf von 08:29 UTC (Stand `5960656`) hat 27 von 28 richtig, aber einen Sperrfehler („falsch erkannt“). Der bestandene Lauf von 02:30 UTC gilt nach Nr. 35 nicht mehr, weil Rezept und Tabelle seither geändert wurden. Der Nachlauf ist wegen des leeren Guthabens offen.
+4. **Der Beweis des Nutzens liegt jetzt ganz bei der Übergabe.** Ohne verlässlichen Preis ist der Vorsprung gegenüber einem KI-Chat: Inserat, Stapel und Übergabe. Ob Foto und Text in Vinted ankommen, ist am iPhone weiter ungeprüft. Der gründliche Weg braucht 7 Tipper und einen Wechsel zu eBay und zurück; das ist nicht gemessen.
+
+**Vorlagen (Nr. 34):** Die Zeile „Wert mit Belegen“ ist jetzt ehrlicher gelöst (Link zu verkauften Artikeln statt eigener Zahl), bleibt aber „teilweise“: Bidstitch und Underpriced zeigen die Vergleichsverkäufe in der App. Abdeckung unverändert 84 %.
+
+### Nachsehen zur fünften Runde (2026-11-29, 15:15 UTC, Sammelzweig `41c69ef`, Fotos von 14:40 UTC)
+
+**Geprüfte Punktzahl (F3.2): 81,8 von 100** (vorher 80,8) · Teil A 34,3 (36 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 32,5 (26 von 32). Diese Zahl gilt. Produkt 29 von 34, Genauigkeit 7 von 8.
+
+**Mängel 1 und 2 sind behoben und mit Foto belegt, A12 ist damit erfüllt:** Begrüßung „Ein Foto. Fertiges Inserat.“ mit „Grobe Orientierung: etwa 22–40 €, dazu ein Knopf zu echten verkauften Artikeln“. Bezahlseite „3 Teile gratis erfassen“. Das Urteil heißt „Grobe Einschätzung: Eher einzeln einstellen. Nach grober Orientierung lohnt es die paar Minuten. Prüf den Preis an verkauften Artikeln“, in Akzentfarbe statt Grün. „Größe fehlt“ verspricht keinen genaueren Preis mehr. Die Angebotsprüfung schreibt „Grobe Orientierung“ an die Zahl. Nr. 37 sehe ich jetzt in allen fotografierten Ansichten eingehalten.
+
+**Weiter offen (so gewertet):** Freigabe-Satz ohne gültigen Lauf (letzter Lauf mit einem Sperrfehler, Nachlauf fehlt); Übergabe an Vinted am iPhone; gründlicher Weg mit Wechsel zu eBay nicht gemessen (A16); Store-Text liegt nicht im Repo und muss vor dem Einreichen gegen die neue Vorgabe in `APP.md` geprüft werden. „Bei Weiterverkauf, vor Kosten −7 €“ in der Angebotsprüfung bleibt Händlersprache.
+
+**Store-Text (`Apps/Wiederwert/STORE.md`, Stand `2c6beef`), nachgesehen 15:30 UTC:** Der Text hält die Vorgabe ein: kein Preis aus dem Foto, kein Erlös-Versprechen, „grobe Orientierung“ mit dem ehrlichen Zusatz, Unabhängigkeit von den Plattformen, richtiger Datenschutz-Satz. Drei Einwände: (1) „Titel, Text und Foto gehen mit einem Knopf an Vinted, Kleinanzeigen oder eBay“ ist am iPhone nicht belegt; bis zum Gerätetest vorsichtiger schreiben („über das Teilen-Menü“) oder nach dem Test bestätigen. (2) Die Stichwörter enthalten „vinted, kleinanzeigen, ebay“. Fremde Marken und App-Namen in den Stichwörtern verbietet Apple (Richtlinie 2.3.7), das ist ein Ablehnungsgrund; in der Beschreibung sind die Namen als Ziel der Übergabe vertretbar. (3) Der Text nennt nur Kleidung, Schuhe und Taschen; das Soll führt auch andere Gegenstände im Umfang. Eines von beiden anpassen. Keine Änderung der Punktzahl. **Nachgesehen 15:40 UTC (Stand `ebdad77`): alle drei Einwände behoben.** Die Übergabe ist so beschrieben, wie sie läuft (Titel und Text kopieren, Teilen-Menü mit Foto), die Stichwörter enthalten keine fremden Marken mehr, andere Gegenstände sind genannt.
+
 ## Funktionsvergleich (Stand 2026-11-28)
 
 Tabelle aller zwölf Konkurrenz-Apps mit jeder Funktion, Note und Urteil: `docs/branche/funktionen/Wiederwert.md`.
@@ -400,6 +424,44 @@ Quelle: Nachrecherche in `docs/branche/` (dort mit Belegstufe). Bitte in Pflicht
 
 - Kleinanzeigen kündigt einen eigenen Foto-Scanner für Wert und Nachfrage an: Vorsprung muss plattformübergreifend und bei Kleidung genauer sein (Marke, Zustand, Größe).
 
+## Preis als Orientierung, Beleg führt (seit 29.11.2026 nachmittags)
+
+Ergebnis der Eichung an neuen Teilen (Test-Strang, 3eas0q 14cd82bc und 2b6464d6): Fassung 3 traf 5 von 10, Fassung 4 traf 1 von 10.
+Runde 2 lag durchweg zu niedrig, Runde 3 überwiegend zu hoch. Eine feste Tabelle nach Warengruppe, Preisklasse und Zustand sagt den
+Preis eines einzelnen Teils nicht verlässlich voraus. Ein Niveau-Faktor verschiebt nur. Höchstens zwei Prüfrunden waren vereinbart,
+beide sind gelaufen. Darum gilt ab jetzt:
+
+1. Die Zahl ist nur noch grobe Orientierung: „Grobe Orientierung: etwa x bis y €“ in normaler Schriftgröße, keine große Preiszahl.
+   Darunter steht der ehrliche Satz: Einzelne Teile verkaufen sich oft deutlich darüber oder darunter. Im Test lag nur etwa jedes
+   zweite bis jedes zehnte Teil in der Spanne.
+2. Die Hauptaktion am Preis ist der Beleg: „Verkaufte Artikel ansehen“ öffnet die eBay-Suche nach verkauften Artikeln. Die Suche ist
+   fertig gefüllt, aber nur mit belegten Angaben: Marke, Modell (nur mit Fundstelle), Art und Größe.
+3. Danach legt der Verkäufer seinen Preis selbst fest („Dein Preis“, „Übernehmen“). Nur dieser Preis kommt ins Inserat. Er gilt als
+   „von dir festgelegt“ und ist die Grundlage für „Dir bleiben“. Ohne eigenen Preis steht kein Preis im Inserat.
+   Damit der schnelle Ablauf ohne Tastatur geht, gibt es daneben zwei Ein-Tipp-Wege: „Orientierung nehmen“ (Mitte der Spanne,
+   im Inserat als Preis, in der App weiter mit „ca.“ und „aus grober Orientierung übernommen“, Messlatte Nr. 37) und, wenn es
+   eigene Verkäufe ähnlicher Teile gibt, „Wie letzter Verkauf“. „Verkaufte Artikel ansehen“ bleibt der hervorgehobene Knopf.
+   Tipper bis zur Übergabe (gezählt am Ablauf im Code, Foto wird nach dem ersten Bild sofort ausgewertet, Plattform vorausgewählt):
+   schnell mit Orientierung 4 Tipper in der App (Foto-Knopf, Auslöser, „Orientierung nehmen“, „An Vinted übergeben“) plus 1 Tipper
+   im Teilen-Menü auf Vinted. Gründlich mit Beleg 7 Tipper (Foto-Knopf, Auslöser, „Verkaufte Artikel ansehen“, zurück zur App
+   über den Zurück-Pfeil oben links, Preisfeld, „Übernehmen“, „An Vinted übergeben“) plus Tippen des Preises und 1 Tipper im Teilen-Menü. Beim ersten Foto kommt einmalig die Zustimmung zur KI-Auswertung dazu.
+4. Die Angebotsprüfung urteilt nur gegen einen Vergleichspreis, den der Nutzer aus verkauften Artikeln einträgt. Ohne ihn gibt es
+   kein Urteil, ob das Angebot teuer oder günstig ist. Dann zeigt sie nur die Rechnung (Gegenangebot etwa 15 % darunter) und die
+   Fragen an den Verkäufer. Ältere Prüfungen ohne Vergleichspreis zeigen im Verlauf kein Urteil mehr.
+5. Eigene Verkäufe werden zum eigenen Richtwert. Unter Einnahmen steht „geschätzt → erzielt“. Am Ergebnis stehen die eigenen Verkäufe
+   ähnlicher Teile (gleiche Marke, sonst gleiche Art), wenn es welche gibt.
+6. Die Plattform-Preise je Markt („Wo verkaufen?“) zeigt das Ergebnis nicht mehr. Ihre Abschläge sind ungeprüft.
+
+Entscheidung des Inhabers 29.11.2026 14:20 UTC: Orientierung plus Weg zu echten Verkäufen, kein eBay-Datenzugang.
+Nach Gegenprüfung Runde 5 (f32e80a7): Begrüßung, Bezahlseite und APP.md versprechen keinen Preis aus dem Foto mehr. Das Urteil
+„lohnt sich“ heißt „Grobe Einschätzung“, steht nicht mehr in Grün und verweist auf verkaufte Artikel (Nr. 37).
+
 ## Preistabelle (seit 29.11., `proxy/src/recipes/shared/resale_table.ts`)
 
 Das Modell liefert nur Merkmale (Warengruppe, Preisklasse der Marke, Zustand, Neupreis); die Spanne rechnet der Vermittler nach einer festen Tabelle (Warengruppe × Preisklasse, Zustandsfaktor, Neupreis höchstens halbierend oder verdoppelnd, breitere Spanne bei unsicherer Marke oder Luxusverdacht, Kleinanzeigen ×0,85, eBay ×0,95). Erste Fassung aus Erfahrungswerten: **Schätzung, nicht gemessen.** Eichung durch den Test-Strang an von Hand nachgeschlagenen Verkaufspreisen; jede Änderung mit Quelle und Datum hier eintragen. Nicht aus der Tabelle: Warengruppe „other“ (Haushalt, Elektronik …), Preis 0 („Wert unklar“), andere Währungen als Euro. Am Preis bleibt der Hinweis „KI-Schätzung ohne bestätigte Vergleichsverkäufe“ mit Link zu verkauften Artikeln.
+
+Änderungen:
+- 29.11.2026, Fassung 2: No-Name-Werte nach erster Messung angehoben (Jeans 8, Kleid 7, Strick 7, Hemd 5, Jacke 14, Sneaker 10, Stiefel 12, Tasche 8).
+- 29.11.2026, Fassung 3: ausgerichtet an verkauften eBay-Artikeln (gebraucht, Deutschland, je Zelle 12 Treffer), Bericht `docs/qualitaet/Wiederwert/eichung-2026-11-29.md` (Test-Strang, 3eas0q 3971d476). Schuhe No-Name und Fast Fashion 19, Blusen No-Name 6, Luxustaschen 950, neue Zeilen „vest“ (etwa 0,6 × Jacke) und „kids_outerwear“ (Kinderjacken, No-Name 5), Outdoor-Schuhmarken (Lowa, Meindl, Hanwag) als premium. Für „other“ gibt das Rezept Richtwerte aus derselben Quelle (Median mit Spanne) statt freier Schätzung. Nach diesen Werten 9 von 9 der Eichzellen getroffen. Das zählt nicht als Nachweis, weil an denselben Zellen eingestellt wurde. Die unabhängige Nachprüfung an neuen Teilen macht der Test-Strang. Bis dahin wird nicht weiter an diesen Werten feinjustiert. Der Satz in der App lautet jetzt: „ausgerichtet an verkauften eBay-Artikeln vom 29.11.2026, noch nicht an neuen Teilen nachgeprüft“.
+- 29.11.2026, Fassung 4 (Aufbau, keine Zelle verstellt): Die zählende Runde 2 an 10 neuen Teilen traf 5 von 10, alle Fehlgriffe zu niedrig (3eas0q 14cd82bc). Grundlage der Änderung sind alle 19 auswertbaren Mode-Punkte beider Runden: (1) allgemeines Niveau × 1,15 (Median Verkauf/Tabelle ohne bekannte Modelle 1,13, Runde 2 allein 1,28); (2) Spanne nach oben weiter als nach unten (0,7 bis 1,45 × typisch, bei unsicherer Marke oder Luxusverdacht 0,55 bis 1,7), weil Verkaufspreise nach oben streuen; (3) neues Merkmal `known_model` mit Fundstelle `evidence.model`: Zuschlag × 1,5 nur bei lesbarem Modellnamen oder modelltypischem Schriftzug im Foto, sicherer Marke und Klasse mid bis designer, nie nach bloßem Aussehen; (4) die Abschläge für Kleinanzeigen (0,85) und eBay (0,95) sind ungeprüft, das steht jetzt auch im Herkunftssatz der App. An den 19 Punkten, an denen der Aufbau gewählt wurde, liegen 17 in der Spanne (daneben: Chino No-Name 14 €, Sommerkleid No-Name 5 €). Das zählt nicht. Gültig ist erst die nächste Prüfung des Test-Strangs an 10 wieder neuen Teilen; höchstens zwei solche Runden, danach steht das erreichte Ergebnis ehrlich hier und in der App („trifft in etwa x von 10 Fällen“).
+- 29.11.2026, Fassung 5: Die zählende Runde 3 an 10 neuen Teilen traf mit Fassung 4 nur 1 von 10 (3eas0q 2b6464d6). Acht Teile lagen zu hoch, darunter alle drei mit bekanntem Modell (2,3- bis 2,6-mal). Niveau 1,15 und Modell-Zuschlag sind zurückgenommen. Die Spanne ist wieder 0,75 bis 1,3 (unsicher 0,6 bis 1,5). Zellen mit Verkaufsdaten stehen jetzt auf dem Median aller drei Runden, Werte im Kommentar der Tabelle. `known_model` bleibt als Merkmal, aber nur für die Suche nach verkauften Artikeln. Ergebnis an neuen Teilen insgesamt: 6 von 20 (Fassung 3, Runden 2 und 3). Keine weitere Tabellenfassung zum Nachjustieren; die App nennt die Zahl grobe Orientierung (siehe oben).
