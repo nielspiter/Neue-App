@@ -1,4 +1,5 @@
 import Foundation
+import CoreLocation
 import SwiftData
 import PhotoCore
 
@@ -195,6 +196,15 @@ final class Catch {
     /// Köder und Montage als freier Text, z. B. "Gummifisch 12 cm, Jigkopf 10 g".
     var rig: String = ""
     var minSizeCm: Double = 0
+    /// Wetter zum Fang (automatisch beim Speichern oder selbst eingetragen).
+    var weatherTempC: Double?
+    var pressureHPa: Double?
+    var skyRaw: String = ""
+    var pressureTrendRaw: String = ""
+    var weatherAuto: Bool = false
+    /// Ungefährer Ort (auf etwa 1 km gerundet), nur auf dem iPhone.
+    var latitude: Double?
+    var longitude: Double?
     var verdictRaw: String = Verdict.notVerified.rawValue
     var analysisData: Data?
     @Attribute(.externalStorage) var photo: Data?
@@ -218,6 +228,30 @@ final class Catch {
         self.analysisData = try? JSONEncoder().encode(analysis)
         self.photo = photo
         refreshVerdict()
+    }
+
+    /// Text zum Teilen eines Fangs (ohne Ort und Koordinaten).
+    var shareText: String {
+        var parts = [species]
+        if lengthCm > 0 { parts.append(CatchInsights.cm(lengthCm)) }
+        let place = water.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !place.isEmpty { parts.append(place) }
+        parts.append(date.formatted(date: .abbreviated, time: .omitted))
+        return parts.joined(separator: " · ") + "\n" + T("share.footer")
+    }
+
+    var hasWeather: Bool { weatherTempC != nil || pressureHPa != nil || !skyRaw.isEmpty }
+    var sky: CatchWeather.Sky? { CatchWeather.Sky(rawValue: skyRaw) }
+    var pressureTrend: CatchWeather.Trend? { CatchWeather.Trend(rawValue: pressureTrendRaw) }
+
+    func apply(_ snapshot: CatchWeather.Snapshot, coordinate: CLLocationCoordinate2D?) {
+        weatherTempC = (snapshot.temperatureC * 10).rounded() / 10
+        pressureHPa = snapshot.pressureHPa.rounded()
+        skyRaw = snapshot.sky.rawValue
+        pressureTrendRaw = snapshot.trend?.rawValue ?? ""
+        weatherAuto = true
+        latitude = coordinate?.latitude
+        longitude = coordinate?.longitude
     }
 
     var analysis: CatchAnalysis? {
@@ -345,6 +379,91 @@ enum CatchInsights {
         let names = catches.map { $0.water.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
         var seen = Set<String>()
         return names.filter { seen.insert(speciesKey($0)).inserted }
+    }
+
+    /// Tageszeit des Fangs, für die Auswertung "Wann es bei dir beißt" (nur aus den eigenen Fängen).
+    enum DayPart: String, CaseIterable, Identifiable {
+        case morning, midday, evening, night
+        var id: String { rawValue }
+        var title: String { T("bite.\(rawValue)") }
+        static func of(_ date: Date, calendar: Calendar = .current) -> DayPart {
+            switch calendar.component(.hour, from: date) {
+            case 5..<10: return .morning
+            case 10..<15: return .midday
+            case 15..<21: return .evening
+            default: return .night
+            }
+        }
+    }
+
+    struct BiteCount: Identifiable, Equatable {
+        let part: DayPart
+        let count: Int
+        var id: String { part.rawValue }
+    }
+
+    static func biteTimes(_ catches: [Catch], calendar: Calendar = .current) -> [BiteCount] {
+        DayPart.allCases.map { part in BiteCount(part: part, count: catches.filter { DayPart.of($0.date, calendar: calendar) == part }.count) }
+    }
+
+    /// Mondphase, rein aus dem Datum berechnet (kein Netz, kein Standort).
+    enum MoonPhase: String, CaseIterable, Identifiable {
+        case new, waxing, full, waning
+        var id: String { rawValue }
+        var title: String { T("moon.\(rawValue)") }
+        var symbol: String {
+            switch self {
+            case .new: return "moonphase.new.moon"
+            case .waxing: return "moonphase.first.quarter"
+            case .full: return "moonphase.full.moon"
+            case .waning: return "moonphase.last.quarter"
+            }
+        }
+        /// Bezug: Neumond am 06.01.2000, 18:14 UTC; mittlere Länge eines Mondmonats.
+        static func of(_ date: Date) -> MoonPhase {
+            let synodic = 29.530588853
+            let reference = Date(timeIntervalSince1970: 947_182_440)
+            var age = date.timeIntervalSince(reference) / 86_400
+            age = age.truncatingRemainder(dividingBy: synodic)
+            if age < 0 { age += synodic }
+            switch Int((age / synodic * 8).rounded()) % 8 {
+            case 0: return .new
+            case 4: return .full
+            case 1, 2, 3: return .waxing
+            default: return .waning
+            }
+        }
+    }
+
+    struct MoonCount: Identifiable, Equatable {
+        let phase: MoonPhase
+        let count: Int
+        var id: String { phase.rawValue }
+    }
+
+    static func biteMoons(_ catches: [Catch]) -> [MoonCount] {
+        MoonPhase.allCases.map { phase in MoonCount(phase: phase, count: catches.filter { MoonPhase.of($0.date) == phase }.count) }
+    }
+
+    struct PressureCount: Identifiable, Equatable {
+        let band: CatchWeather.PressureBand
+        let count: Int
+        var id: String { band.rawValue }
+    }
+
+    /// Fänge je Luftdruck-Stufe (nur Fänge mit Luftdruck).
+    static func bitePressure(_ catches: [Catch]) -> [PressureCount] {
+        let values = catches.compactMap(\.pressureHPa)
+        return CatchWeather.PressureBand.allCases.map { band in
+            PressureCount(band: band, count: values.filter { CatchWeather.PressureBand.of($0) == band }.count)
+        }
+    }
+
+    /// Fänge je Monat (1 bis 12).
+    static func biteMonths(_ catches: [Catch], calendar: Calendar = .current) -> [Int] {
+        var counts = Array(repeating: 0, count: 12)
+        for item in catches { counts[calendar.component(.month, from: item.date) - 1] += 1 }
+        return counts
     }
 
     static func releaseShare(_ catches: [Catch]) -> Double {

@@ -36,7 +36,7 @@ struct HabgutApp: App {
             .environment(lock)
             .environment(\.theme, AppRecipe.theme)
         }
-        .modelContainer(for: [Room.self, Item.self])
+        .modelContainer(for: [Room.self, Item.self, ItemPhoto.self])
     }
 }
 

@@ -1,6 +1,6 @@
 # Wiederwert
 
-**Zweck:** Kleidungsstück fotografieren und sehen, was es gebraucht einbringt, wo es sich am besten verkauft und
+**Zweck:** Teil fotografieren (Schwerpunkt Kleidung, Schuhe, Taschen; auch andere gebrauchte Gegenstände, Umfang in SOLL.md) und sehen, was es gebraucht einbringt, wo es sich am besten verkauft und
 wie man es Schritt für Schritt verkauft.
 
 **Zielgruppe:** Menschen in Deutschland, die Kleidung, Schuhe und Accessoires privat verkaufen (Vinted,
@@ -50,3 +50,17 @@ Gespeichert wird nur auf dem iPhone. Zur Auswertung werden Foto und die folgende
 
 Nicht übertragen: Name, Konto, gespeicherte Teile/Inserate/Karten, Verkaufspreise, Kaufpreise, Standort.
 
+
+## Familien-Bausteine (Wiederwert ist Champion der Familie mit Kartenwert, Fundwert, Habgut; Stand 28.11.)
+
+Diese Teile sind so gebaut, dass sie sich später als Baustein in den Kern ziehen lassen (keine Abhängigkeit von Kleidung):
+
+| Baustein | Heute in Wiederwert | Wird im Kern zu |
+| --- | --- | --- |
+| Sammlung mit Stand | `StackStatus`, `StackGroup`, `Selling.stack`, `StackView` (Suche, Gruppen, Gesamtwert, CSV) | Sammlung mit frei benennbaren Ständen, Suche, Gesamtwert und Export |
+| Bestätigen vor Weitergabe | `CheckedFact`, `Selling.factsToConfirm`, `ListingCheckCard` | Liste „Angaben bestätigen“, Knopf erst nach Bestätigung frei |
+| Text je Plattform | `ListingPlatform` (Titel-Länge, Hashtags, Seite „einstellen“), `Selling.listing`, `Selling.applying` | Plattform-Profile je Familie (Vinted/Kleinanzeigen/eBay, Cardmarket-frei für Karten) |
+| Übergabe | Kern `ShareSheet`, `ListingHandover.items`, Link „… öffnen und Text einfügen“ | Kern `HandoverBar` mit Plattform-Link |
+| Ladenhüter und Wochenrückblick | `Selling.staleSuggestion`, `Selling.week` | Erinnerung nach X Tagen, Rückblick-Karte |
+| Angebot prüfen | `BargainVerdict`, `Selling.bargainVerdict/counterOffer/resaleMargin`, `BargainView` | Kauf-Prüfung für jede Wert-App (verlangter Preis gegen Schätzung) |
+| Ehrliche Sicherheitsstufe | `Selling.confidence` (Spanne, Echtheitszweifel, Beleg vom Etikett) | Regel im Kern-Baustein `ConfidenceBadge` |

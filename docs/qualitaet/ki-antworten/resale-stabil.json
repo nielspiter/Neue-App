@@ -8,70 +8,91 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "Schwarze Lederjacke mit Reißverschluss",
+   "title": "Lederjacke",
    "brand": "",
-   "category": "Jacke",
+   "category": "Lederjacke",
    "size": "",
    "color": "Schwarz",
-   "material": "Leder",
+   "material": "vermutlich Leder",
    "audience": "unknown"
   },
   "brand_confidence": "low",
+  "item_group": "jacket_coat",
+  "price_class": "no_name",
+  "brand_clues": [],
+  "material_basis": "visual",
+  "tags_attached": false,
+  "close_up": true,
+  "luxury_suspected": false,
+  "new_price": 0,
+  "notable": "",
+  "asking_price_seen": 0,
+  "price_reason": "Eine schwarze Lederjacke ohne erkennbare Marke erzielt gebraucht meist nur einen mittleren Preis; die sichtbaren Falten und Gebrauchsspuren drücken den Wert etwas.",
+  "evidence": {
+   "kind": "Form und Reißverschlüsse",
+   "brand": "",
+   "size": "",
+   "material": "Oberfläche und Narbung"
+  },
   "condition": {
    "grade": "good",
-   "flaws": [],
-   "summary": "Der Zustand wirkt insgesamt ordentlich; Leder mit normaler Nutzungsspuren und ohne klar erkennbare größere Schäden. Eine genaue Beurteilung ist wegen des Bildausschnitts eingeschränkt."
+   "flaws": [
+    "sichtbare Falten",
+    "leichte Gebrauchsspuren an der Oberfläche"
+   ],
+   "summary": "Der Zustand wirkt insgesamt gut, aber das Leder zeigt deutliche Falten und normale Tragespuren."
   },
   "price": {
-   "low": 25,
-   "typical": 45,
-   "high": 70,
+   "low": 11,
+   "typical": 14,
+   "high": 18,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 25,
-    "typical": 45,
-    "high": 70,
+    "low": 11,
+    "typical": 14,
+    "high": 18,
     "sell_days": 14,
-    "note": "Passt gut für Modekäufer, wenn die Jacke sauber präsentiert und gut vermessen ist."
+    "note": "Passt gut zu Modekäufern, die Lederjacken suchen."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 20,
-    "typical": 40,
-    "high": 60,
-    "sell_days": 10,
-    "note": "Gut für lokale Abholung, aber Lederjacken werden dort oft etwas günstiger verhandelt."
+    "low": 9,
+    "typical": 12,
+    "high": 15,
+    "sell_days": 21,
+    "note": "Lokal gut verkäuflich, oft mit Verhandlungsspielraum."
    },
    {
     "marketplace": "ebay",
-    "low": 30,
-    "typical": 50,
-    "high": 80,
-    "sell_days": 21,
-    "note": "Sinnvoll, wenn die Jacke hochwertig wirkt oder Käufer überregional suchen."
+    "low": 10,
+    "typical": 13,
+    "high": 17,
+    "sell_days": 18,
+    "note": "Für überregionale Käufer interessant, wenn die Jacke gut beschrieben ist."
    }
   ],
   "best_market": "vinted",
   "listing": {
-   "title": "Lederjacke schwarz Reißverschluss",
-   "description": "Schwarze Lederjacke für Damen oder Herren, genaue Größe ist auf dem Foto nicht erkennbar. Material: Leder. Zustand: gebraucht mit normalen Nutzungsspuren, keine größeren Mängel erkennbar. Private sale.",
+   "title": "Lederjacke schwarz",
+   "description": "Schwarze Lederjacke in gutem gebrauchten Zustand. Die Jacke zeigt sichtbare Falten und normale Gebrauchsspuren an der Oberfläche. Privatverkauf.",
    "hashtags": [
-    "lederjacke",
+    "Lederjacke",
     "schwarz",
-    "jacke",
-    "reissverschluss",
-    "vintage"
+    "Vintage",
+    "Jacke",
+    "gebraucht"
    ]
   },
   "tips": [
-   "Ein Foto vom Etikett und von allen Verschlüssen hinzufügen.",
-   "Die Jacke lüften, reinigen und glatt auslegen; das verbessert den Ersteindruck.",
-   "Maße und Größe nachreichen, das erhöht die Nachfrage deutlich."
+   "Die Jacke glatt aufhängen und bei Tageslicht fotografieren.",
+   "Innenetikett und Reißverschlüsse zusätzlich zeigen.",
+   "Geruch und genaue Passform ehrlich angeben, das schafft Vertrauen."
   ],
   "search_query": "Lederjacke schwarz",
-  "note": "Marke und Größe sind nicht erkennbar, daher nur eine konservative Schätzung."
+  "note": "Nur ein Detailfoto sichtbar, daher sind Marke, Größe und exakter Schnitt nicht sicher bestimmbar.",
+  "price_source": "table"
  }
 }

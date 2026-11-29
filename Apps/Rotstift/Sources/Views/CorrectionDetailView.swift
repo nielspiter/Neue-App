@@ -23,14 +23,25 @@ struct CorrectionDetailView: View {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 18) {
                             header(analysis)
+                            if let hold = analysis.gradeHold {
+                                Card {
+                                    GradeHoldCard(hold: hold) {
+                                        var changed = analysis
+                                        changed.pointsConfirmed = true
+                                        correction.update(changed)
+                                        try? context.save()
+                                    }
+                                }
+                            }
                             SectionHeader(T("follow.title"))
                             RoadmapView(steps: steps(analysis, proxy: proxy))
+                            if let review = analysis.shownTextReview { TextReviewCard(review: review) }
                             if !analysis.practice.isEmpty { practice(analysis).id("practice") }
                             tasks(analysis).id("tasks")
                             if !analysis.strengths.isEmpty || !analysis.practiceFocus.isEmpty {
                                 StrengthsCard(strengths: analysis.strengths, focus: analysis.practiceFocus)
                             }
-                            Text(T("result.disclaimer")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                            Text(T("result.disclaimer")).font(.system(.caption)).foregroundStyle(Color.subtleText)
                         }
                         .padding(.horizontal, 20)
                         .padding(.bottom, 24)
@@ -45,6 +56,11 @@ struct CorrectionDetailView: View {
         .navigationTitle(correction.subject.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            if let analysis = correction.analysis {
+                ToolbarItem(placement: .topBarTrailing) {
+                    SheetShareButton(analysis: analysis, date: correction.createdAt)
+                }
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
                     Button(role: .destructive) { confirmDelete = true } label: {
@@ -58,6 +74,7 @@ struct CorrectionDetailView: View {
         }
         .confirmationDialog(T("detail.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(T("detail.delete"), role: .destructive) {
+                FollowUp.cancelRepeatReminder(for: correction)
                 context.delete(correction)
                 try? context.save()
                 dismiss()
@@ -65,9 +82,6 @@ struct CorrectionDetailView: View {
         }
     }
 
-    private var grade: Grade {
-        GradingScale.current.grade(percent: correction.percent, passMark: GradingScale.currentPassMark)
-    }
 
     private func header(_ analysis: CorrectionAnalysis) -> some View {
         Card {
@@ -77,15 +91,18 @@ struct CorrectionDetailView: View {
                     Text(correction.topic.isEmpty ? correction.subject.title : correction.topic)
                         .font(theme.heading(.title3))
                         .fixedSize(horizontal: false, vertical: true)
-                    Text(T("detail.meta", correction.createdAt.shortDay, correction.pointsAwarded.points, correction.pointsMax.points))
-                        .font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                    Text(correction.isSettled ? T("detail.meta", correction.createdAt.shortDay, correction.pointsAwarded.points, correction.pointsMax.points)
+                         : correction.createdAt.shortDay + " · " + T("state.open.read"))
+                        .font(.system(.subheadline)).foregroundStyle(Color.subtleText)
                     if Learner.active.count > 1 {
                         Label(correction.learner.title, systemImage: correction.learner.symbol)
-                            .font(theme.font(.caption, weight: .semibold)).foregroundStyle(theme.accentSecondary)
+                            .font(.system(.caption, weight: .semibold)).foregroundStyle(theme.accentSecondary)
                     }
                 }
                 Spacer(minLength: 0)
-                GradeStamp(grade: grade, size: 84)
+                if let grade = correction.grade {
+                    GradeStamp(grade: grade, size: 84)
+                }
             }
         }
     }
@@ -137,7 +154,7 @@ struct CorrectionDetailView: View {
     private func practice(_ analysis: CorrectionAnalysis) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             SectionHeader(T("detail.practice"), trailing: "\(correction.practiceDone.count)/\(analysis.practice.count)")
-            Text(T("detail.practice.body")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+            Text(T("detail.practice.body")).font(.system(.subheadline)).foregroundStyle(Color.subtleText)
             ForEach(Array(analysis.practice.enumerated()), id: \.offset) { index, item in
                 PracticeCard(index: index, item: item, isDone: correction.practiceDone.contains(index)) {
                     mark {
@@ -157,10 +174,26 @@ struct CorrectionDetailView: View {
                 ForEach(Audience.allCases, id: \.self) { Text($0.title).tag($0) }
             }
             .pickerStyle(.segmented)
-            ForEach(Array(analysis.tasks.enumerated()), id: \.offset) { _, task in
-                TaskCard(task: task, audience: audience)
+            if audience == .adult {
+                Text(T("result.tasks.edit")).font(.system(.footnote)).foregroundStyle(Color.subtleText)
+            }
+            ForEach(analysis.tasks.indices, id: \.self) { index in
+                TaskCard(task: taskBinding(analysis, index), audience: audience, maxEditable: !analysis.pointsPrinted)
             }
         }
+    }
+
+    /// Punkte einer Aufgabe ändern und gleich speichern.
+    private func taskBinding(_ analysis: CorrectionAnalysis, _ index: Int) -> Binding<TaskResult> {
+        Binding(
+            get: { correction.analysis?.tasks[safe: index] ?? analysis.tasks[index] },
+            set: { newValue in
+                guard var changed = correction.analysis, changed.tasks.indices.contains(index) else { return }
+                changed.tasks[index] = newValue
+                correction.update(changed)
+                try? context.save()
+            }
+        )
     }
 
     /// Änderung speichern, Abzeichen prüfen, bei fertiger Nachbereitung feiern.
@@ -176,4 +209,8 @@ struct CorrectionDetailView: View {
             DispatchQueue.main.asyncAfter(deadline: .now() + 3.4) { celebrate = false }
         }
     }
+}
+
+extension Array {
+    subscript(safe index: Int) -> Element? { indices.contains(index) ? self[index] : nil }
 }

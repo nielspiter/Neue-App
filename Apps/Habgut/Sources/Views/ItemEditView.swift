@@ -25,6 +25,7 @@ struct ItemEditView: View {
     @State private var warranty = Date.now
     @State private var suggestion: ReceiptReader.Suggestion?
     @State private var shared: SharedFile?
+    @State private var morePicks: [PhotosPickerItem] = []
 
     var body: some View {
         Form {
@@ -34,6 +35,24 @@ struct ItemEditView: View {
                     PhotosPicker(selection: $photoPick, matching: .images) {
                         Label(item.photo == nil ? T("edit.photo.add") : T("edit.photo.change"), systemImage: "photo")
                     }
+                }
+                if !item.extraPhotos.isEmpty {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 8) {
+                            ForEach(item.extraPhotos.sorted { $0.createdAt < $1.createdAt }) { extra in
+                                ItemThumb(data: extra.data, category: item.category, size: 56)
+                                    .contextMenu {
+                                        Button(T("edit.photos.remove"), role: .destructive) {
+                                            context.delete(extra)
+                                            try? context.save()
+                                        }
+                                    }
+                            }
+                        }
+                    }
+                }
+                PhotosPicker(selection: $morePicks, maxSelectionCount: 6, matching: .images) {
+                    Label(T("edit.photos.more"), systemImage: "photo.on.rectangle.angled")
                 }
                 TextField(T("edit.name"), text: $item.name)
                     .font(theme.font(.body, weight: .semibold))
@@ -187,6 +206,21 @@ struct ItemEditView: View {
         .onChange(of: photoPick) { _, pick in
             Task { if let data = await Self.load(pick) { item.photo = data } }
         }
+        .onChange(of: morePicks) { _, picks in
+            guard !picks.isEmpty else { return }
+            Task {
+                // Weitere Fotos (Rückseite, Typenschild, Schaden): bleiben auf dem iPhone, keine KI.
+                for (index, pick) in picks.enumerated() {
+                    guard let data = await Self.load(pick) else { continue }
+                    let extra = ItemPhoto(data: data)
+                    extra.createdAt = Date.now.addingTimeInterval(Double(index) / 1_000)
+                    context.insert(extra)
+                    extra.item = item
+                }
+                try? context.save()
+                morePicks = []
+            }
+        }
         .onChange(of: receiptPick) { _, pick in
             Task {
                 guard let data = await Self.load(pick) else { return }
@@ -282,6 +316,7 @@ struct ItemEditView: View {
         guard !deleted else { return }
         // Ein leerer Eintrag, der nie ausgefüllt wurde, wird nicht gespeichert.
         let empty = item.name.trimmingCharacters(in: .whitespaces).isEmpty && item.photo == nil && item.receipt == nil
+            && item.extraPhotos.isEmpty
             && item.aiHigh == 0 && (item.purchasePrice ?? 0) == 0 && (item.ownNewValue ?? 0) == 0
         if empty {
             WarrantyReminder.cancel(item.id)

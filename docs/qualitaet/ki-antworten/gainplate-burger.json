@@ -10,30 +10,33 @@
   "meal_name": "Burger mit Pommes",
   "items": [
    {
-    "name": "Burger mit Sesambrötchen, Patty, Käse, Salat und Soße",
-    "grams": 260,
-    "kcal": 650,
+    "name": "Burger mit Sesambrötchen, Patty, Käse und Gemüse",
+    "grams": 250,
+    "kcal": 630,
     "protein_g": 32,
-    "carbs_g": 42,
+    "carbs_g": 40,
     "fat_g": 38
    },
    {
     "name": "Pommes frites",
-    "grams": 180,
-    "kcal": 560,
-    "protein_g": 6,
-    "carbs_g": 72,
-    "fat_g": 26
+    "grams": 220,
+    "kcal": 685,
+    "protein_g": 7,
+    "carbs_g": 90,
+    "fat_g": 33
    }
   ],
   "total": {
-   "kcal": 1210,
-   "protein_g": 38,
-   "carbs_g": 114,
-   "fat_g": 64
+   "kcal": 1315,
+   "protein_g": 39,
+   "carbs_g": 130,
+   "fat_g": 71
   },
   "confidence": "medium",
-  "gain_tip": "Ein Glas Milch dazu bringt extra Kalorien und Protein.",
-  "note": "Portionsgrößen sind nur anhand der Tellergröße und Sichtbarkeit geschätzt."
+  "confidence_reason": "Burger und Pommes sind klar sichtbar, aber die genaue Patty- und Ölmenge ist nicht erkennbar.",
+  "mixed_dish": false,
+  "hidden_fat": "likely",
+  "gain_tip": "Füge einen Milchshake oder ein Glas Vollmilch hinzu, um leicht mehr Kalorien und Protein zu bekommen.",
+  "note": "Die Portionsgröße der Pommes und der Fettgehalt des Burgers sind nur grob abschätzbar."
  }
 }

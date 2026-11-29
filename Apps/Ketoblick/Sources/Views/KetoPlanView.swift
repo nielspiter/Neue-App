@@ -79,14 +79,22 @@ struct KetoPlanView: View {
     }
 
     private func targets(_ plan: KetoPlan) -> some View {
-        HStack(spacing: 10) {
-            StatTile(value: "\(plan.proteinTarget.whole) g", label: T("macro.protein"), systemImage: "bolt.fill")
-            StatTile(value: "\(plan.fatTarget.whole) g", label: T("macro.fat"), systemImage: "drop.fill")
-            if plan.showsCalories {
-                StatTile(value: plan.kcalTarget.whole, label: T("macro.kcal"), systemImage: "flame.fill")
+        VStack(alignment: .leading, spacing: 8) {
+            Text(T("plan.targets.title")).font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.secondary)
+            HStack(spacing: 10) {
+                StatTile(value: "≈\(Self.rounded(plan.proteinTarget, to: 5).whole) g", label: T("macro.protein"), systemImage: "bolt.fill")
+                StatTile(value: "≈\(Self.rounded(plan.fatTarget, to: 10).whole) g", label: T("macro.fat"), systemImage: "drop.fill")
+                if plan.showsCalories {
+                    StatTile(value: "≈" + Self.rounded(plan.kcalTarget, to: 50).whole, label: T("macro.kcal"), systemImage: "flame.fill")
+                }
             }
+            Text(T("plan.targets.source", plan.hasDeficit && plan.showsCalories ? T("plan.targets.deficit") : ""))
+                .font(theme.font(.caption)).foregroundStyle(.secondary)
         }
     }
+
+    /// Richtwerte grob runden, damit sie nicht genauer wirken, als sie sind.
+    static func rounded(_ value: Double, to step: Double) -> Double { (value / step).rounded() * step }
 
     private var firstDays: some View {
         Card {

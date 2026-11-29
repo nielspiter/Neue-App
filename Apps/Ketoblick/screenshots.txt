@@ -1,6 +1,7 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
 1-fragebogen -shotStage 0
 1-fragebogen-stil -shotStage 0 -shotQuestion 2
+1-fragebogen-preis -shotStage 0 -shotQuestion 12
 2-plan -shotStage 1 -seedDemo YES
 3-heute -shotStage 2 -seedDemo YES
 3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES

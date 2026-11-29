@@ -7,57 +7,52 @@
  },
  "antwort": {
   "is_food": true,
-  "meal_name": "Grüner Salat mit Erbsen, Samen und Kräutern",
+  "meal_name": "Grüner Salat mit Erbsen und Kernen",
   "items": [
    {
     "name": "Blattsalat",
-    "grams": 140,
-    "kcal": 22,
+    "grams": 120,
+    "kcal": 25,
     "protein_g": 2,
     "carbs_g": 4,
     "fat_g": 0
    },
    {
     "name": "Erbsen",
-    "grams": 45,
-    "kcal": 36,
-    "protein_g": 2.5,
-    "carbs_g": 6.5,
-    "fat_g": 0.2
-   },
-   {
-    "name": "Samenmix (z. B. Kürbis-/Sonnenblumenkerne)",
-    "grams": 12,
-    "kcal": 68,
-    "protein_g": 3.2,
-    "carbs_g": 2,
-    "fat_g": 5.8
-   },
-   {
-    "name": "Kräuter",
-    "grams": 5,
-    "kcal": 2,
-    "protein_g": 0.2,
-    "carbs_g": 0.4,
+    "grams": 40,
+    "kcal": 30,
+    "protein_g": 2,
+    "carbs_g": 6,
     "fat_g": 0
    },
    {
-    "name": "cremiges Dressing",
-    "grams": 25,
+    "name": "Kerne/Samen",
+    "grams": 20,
+    "kcal": 130,
+    "protein_g": 6,
+    "carbs_g": 4,
+    "fat_g": 10
+   },
+   {
+    "name": "Dressing",
+    "grams": 20,
     "kcal": 90,
-    "protein_g": 1,
+    "protein_g": 0,
     "carbs_g": 2,
-    "fat_g": 8
+    "fat_g": 9
    }
   ],
   "total": {
-   "kcal": 218,
-   "protein_g": 8.9,
-   "carbs_g": 14.9,
-   "fat_g": 14
+   "kcal": 275,
+   "protein_g": 10,
+   "carbs_g": 16,
+   "fat_g": 19
   },
   "confidence": "medium",
-  "gain_tip": "Dazu ein paar Eier oder Hähnchenstreifen hinzufügen: mehr Protein und Kalorien.",
-  "note": "Das Dressing und die genaue Samenmenge sind nur grob erkennbar."
+  "confidence_reason": "Die Zutaten sind gut sichtbar, aber die Menge des Dressings und der Kerne ist nur grob abschätzbar.",
+  "mixed_dish": true,
+  "hidden_fat": "likely",
+  "gain_tip": "Füge etwas Hähnchen oder Feta hinzu, um das Gericht deutlich proteinreicher zu machen.",
+  "note": "Die genaue Menge des Dressings ist auf dem Foto nicht klar erkennbar."
  }
 }

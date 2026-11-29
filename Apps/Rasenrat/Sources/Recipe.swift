@@ -6,7 +6,10 @@ enum AppRecipe {
     static let appID = "lawn"
 
     static let theme = Theme(
-        accent: Color(hex: 0x3B6E22),
+        // Im dunklen Modus heller, damit grüne Schrift auf dunklem Grund lesbar bleibt.
+        accent: Color(UIColor { $0.userInterfaceStyle == .dark
+            ? UIColor(red: 0x5A / 255, green: 0x9A / 255, blue: 0x35 / 255, alpha: 1)
+            : UIColor(red: 0x3B / 255, green: 0x6E / 255, blue: 0x22 / 255, alpha: 1) }),
         accentSecondary: Color(hex: 0xD4A72C),
         onAccent: .white,
         fontDesign: .serif,
@@ -38,7 +41,7 @@ enum AppRecipe {
         subscriptions: SubscriptionConfig(
             yearlyID: "rasenrat.premium.yearly",
             monthlyID: "rasenrat.premium.monthly",
-            trialDays: 3
+            trialDays: 7
         ),
         legal: LegalLinks(
             privacy: URL(string: "https://nielspiter.github.io/Neue-App/rasenrat/privacy.html")!,
@@ -76,25 +79,17 @@ enum AppRecipe {
                    ExtraShot(title: T("scan.extra.root"), hint: T("scan.extra.root.hint"))]
                 : [ExtraShot(title: T("scan.extra.close"), hint: T("scan.extra.close.hint")),
                    ExtraShot(title: T("scan.extra.spot"), hint: T("scan.extra.spot.hint"))],
+            // Datenblatt (APP.md): nur was die Auswertung braucht. Kein Standort, kein Stellen-Name, keine Sorgen und
+            // kein früheres Ergebnis, damit nichts das Urteil färbt; den Vergleich rechnet das Gerät.
             context: {
-                var context: [String: String] = [
+                [
                     "mode": mode.rawValue,
                     "lawn_use": useText(profile.use),
                     "sun": profile.sun.rawValue,
-                    "soil": profile.soil == .unknown ? "unknown" : profile.soil.rawValue,
-                    "mower": profile.mower == .robot ? "robotic mower" : "push or ride-on mower",
                     "climate": climateText(profile.climate),
                     "month": monthName(Calendar.current.component(.month, from: .now)),
                     "hemisphere": southern ? "southern" : "northern"
                 ]
-                if !profile.worries.isEmpty { context["worries"] = profile.worries.joined(separator: ", ") }
-                if !spot.isEmpty { context["spot"] = spot }
-                if let previous, mode == .lawn, let traits = previous.analysis?.traits {
-                    let days = Calendar.current.dateComponents([.day], from: previous.date, to: .now).day ?? 0
-                    let levels = traits.all.map { "\($0.key) \($0.trait.level.rawValue)" }.joined(separator: ", ")
-                    context["previous"] = "\(days) days ago: \(previous.headline) (\(levels))"
-                }
-                return context
             }
         )
     }

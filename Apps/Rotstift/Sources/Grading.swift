@@ -40,6 +40,37 @@ enum GradingScale: String, CaseIterable, Identifiable {
     /// Deutschland: üblicher Schlüssel 92/81/67/50/30 bei Bestehensgrenze 50 %.
     /// Österreich: 89/76/63/50. Die Grenzen verschieben sich mit der Bestehensgrenze.
     func thresholds(passMark: Double = GradingScale.defaultPassMark) -> [Double] {
+        GradingScale.customLimits(for: self) ?? defaultThresholds(passMark: passMark)
+    }
+
+    // MARK: Eigener Schlüssel der Schule
+
+    static func customKey(_ scale: GradingScale) -> String { "rotstift.limits.\(scale.rawValue)" }
+
+    /// Eigene Grenzen (von oben nach unten), wenn eingestellt und gültig.
+    static func customLimits(for scale: GradingScale, defaults: UserDefaults = .standard) -> [Double]? {
+        guard let raw = defaults.string(forKey: customKey(scale)) else { return nil }
+        let values = raw.split(separator: ";").compactMap { Double($0) }
+        return isValid(values, for: scale) ? values : nil
+    }
+
+    static func setCustomLimits(_ values: [Double]?, for scale: GradingScale, defaults: UserDefaults = .standard) {
+        guard let values, isValid(values, for: scale) else {
+            defaults.removeObject(forKey: customKey(scale))
+            return
+        }
+        defaults.set(values.map { String($0) }.joined(separator: ";"), forKey: customKey(scale))
+    }
+
+    /// Gleich viele Grenzen wie im üblichen Schlüssel, streng fallend, alle zwischen 0 und 100.
+    static func isValid(_ values: [Double], for scale: GradingScale) -> Bool {
+        guard values.count == scale.defaultThresholds().count else { return false }
+        guard values.allSatisfy({ $0 > 0 && $0 <= 100 }) else { return false }
+        return zip(values, values.dropFirst()).allSatisfy { $0 > $1 }
+    }
+
+    /// Üblicher Schlüssel ohne eigene Grenzen.
+    func defaultThresholds(passMark: Double = GradingScale.defaultPassMark) -> [Double] {
         let pass = min(max(passMark, 30), 70)
         func above(_ base: Double) -> Double { pass + (base - 50) / 50 * (100 - pass) }
         switch self {
@@ -103,6 +134,22 @@ enum FollowUp {
         Calendar.current.date(byAdding: .day, value: repeatAfterDays, to: correction.createdAt) ?? correction.createdAt
     }
 
+    /// Lokale Erinnerung zum Wiederholen nach einer Woche (nur auf dem iPhone, kein Server).
+    @MainActor
+    static func scheduleRepeatReminder(for correction: Correction) {
+        let id = "rotstift.repeat.\(correction.id.uuidString)"
+        let topic = correction.topic.isEmpty ? correction.subject.title : correction.topic
+        Task {
+            guard await Reminders.requestPermission() else { return }
+            await Reminders.scheduleOnce(id: id, afterDays: repeatAfterDays, hour: 17,
+                                         title: T("reminder.repeat.title"), body: T("reminder.repeat.body", topic))
+        }
+    }
+
+    static func cancelRepeatReminder(for correction: Correction) {
+        Reminders.cancel(["rotstift.repeat.\(correction.id.uuidString)"])
+    }
+
     static func isDone(_ step: FollowUpStep, _ c: Correction) -> Bool {
         switch step {
         case .discuss: return c.discussedAt != nil
@@ -143,7 +190,8 @@ enum Insights {
     }
 
     static func subjects(_ corrections: [Correction]) -> [SubjectSummary] {
-        Dictionary(grouping: corrections, by: \.subject).map { subject, items in
+        // Arbeiten mit offenen (unsicher gelesenen) Aufgaben zählen erst, wenn sie geklärt sind.
+        Dictionary(grouping: corrections.filter(\.isSettled), by: \.subject).map { subject, items in
             let sorted = items.sorted { $0.createdAt < $1.createdAt }
             let average = sorted.map(\.percent).reduce(0, +) / Double(sorted.count)
             var trend: Double?
@@ -154,6 +202,28 @@ enum Insights {
             return SubjectSummary(subject: subject, count: sorted.count, average: average, trend: trend)
         }
         .sorted { $0.count == $1.count ? $0.subject.rawValue < $1.subject.rawValue : $0.count > $1.count }
+    }
+
+    /// "Das kommt immer wieder": Sprachregeln und Übungsschwerpunkte, die in mindestens zwei Arbeiten auftauchen.
+    static func recurring(_ corrections: [Correction], minWorks: Int = 2) -> [(text: String, works: Int)] {
+        var texts: [String: String] = [:]
+        var counts: [String: Int] = [:]
+        for analysis in corrections.compactMap(\.analysis) {
+            let rules = (analysis.shownTextReview?.corrections ?? []).map(\.rule)
+            var inThisWork = Set<String>()
+            for raw in rules + analysis.practiceFocus {
+                let text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+                let key = text.lowercased()
+                guard !key.isEmpty, inThisWork.insert(key).inserted else { continue }
+                if texts[key] == nil { texts[key] = text }
+                counts[key, default: 0] += 1
+            }
+        }
+        let all: [(text: String, works: Int)] = counts.compactMap { key, works in
+            guard works >= minWorks, let text = texts[key] else { return nil }
+            return (text: text, works: works)
+        }
+        return all.sorted { a, b in a.works == b.works ? a.text < b.text : a.works > b.works }
     }
 
     /// Fehlerarten über alle Arbeiten, häufigste zuerst.
@@ -170,5 +240,49 @@ enum Insights {
     /// Ob sich ein Fach bei der letzten Arbeit um mindestens 10 Prozentpunkte verbessert hat.
     static func hasImproved(_ corrections: [Correction]) -> Bool {
         subjects(corrections).contains { ($0.trend ?? 0) >= 10 }
+    }
+}
+
+/// Ein Lernziel je Kind und Fach: der Schwerpunkt, der in den letzten Arbeiten am häufigsten vorkam.
+struct LearningGoal: Equatable, Identifiable {
+    let learner: Learner
+    let subject: Subject
+    let text: String
+    /// In wie vielen der letzten Arbeiten (Kind + Fach) der Punkt vorkam.
+    let works: Int
+    var id: String { "\(learner.rawValue)|\(subject.rawValue)|\(text.lowercased())" }
+}
+
+extension Insights {
+    /// Ein Ziel je Kind und Fach, nur aus Arbeiten mit feststehendem Ergebnis, häufigstes zuerst.
+    static func goals(_ corrections: [Correction]) -> [LearningGoal] {
+        let groups = Dictionary(grouping: corrections.filter(\.isSettled)) { "\($0.learnerRaw)|\($0.subjectRaw)" }
+        let goals: [(goal: LearningGoal, latest: Date)] = groups.compactMap { _, items in
+            let recent = Array(items.sorted { $0.createdAt > $1.createdAt }.prefix(5))
+            guard let first = recent.first, let top = recurring(recent, minWorks: 1).first else { return nil }
+            return (LearningGoal(learner: first.learner, subject: first.subject, text: top.text, works: top.works), first.createdAt)
+        }
+        return goals.sorted { $0.goal.works == $1.goal.works ? $0.latest > $1.latest : $0.goal.works > $1.goal.works }.map(\.goal)
+    }
+}
+
+/// Wann ein Lernziel zuletzt als geübt markiert wurde. Nur auf dem Gerät; zählt nicht als Lernfortschritt.
+enum GoalLog {
+    private static let key = "rotstift.goals.practiced"
+
+    static func practicedAt(_ goal: LearningGoal) -> Date? {
+        guard let stamp = all()[goal.id] else { return nil }
+        return Date(timeIntervalSince1970: stamp)
+    }
+
+    static func markPracticed(_ goal: LearningGoal, at date: Date = .now) {
+        var log = all()
+        log[goal.id] = date.timeIntervalSince1970
+        if let data = try? JSONEncoder().encode(log) { UserDefaults.standard.set(data, forKey: key) }
+    }
+
+    private static func all() -> [String: Double] {
+        guard let data = UserDefaults.standard.data(forKey: key) else { return [:] }
+        return (try? JSONDecoder().decode([String: Double].self, from: data)) ?? [:]
     }
 }

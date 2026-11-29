@@ -158,8 +158,8 @@ public struct Theme: Sendable {
             var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
             guard resolved.getRed(&red, green: &green, blue: &blue, alpha: &alpha) else { return resolved }
             let clamped = (min(max(red, 0), 1), min(max(green, 0), 1), min(max(blue, 0), 1))
-            guard luminance(red: clamped.0, green: clamped.1, blue: clamped.2) < 0.2 else { return resolved }
-            let light = lifted(red: clamped.0, green: clamped.1, blue: clamped.2)
+            guard luminance(red: clamped.0, green: clamped.1, blue: clamped.2) < 0.26 else { return resolved }
+            let light = lifted(red: clamped.0, green: clamped.1, blue: clamped.2, target: 0.26)
             return UIColor(red: light.red, green: light.green, blue: light.blue, alpha: alpha)
         })
     }

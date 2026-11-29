@@ -141,6 +141,15 @@ struct IntoleranceGroup: Identifiable {
             excluded: []
         ),
         IntoleranceGroup(
+            // Histamin steht nie auf der Packung; die Liste nennt Zutaten, die oft viel Histamin enthalten (nur Hinweis).
+            id: "histamine", names: ["Histamin", "Histamine", "Histamin (Hinweis)", "Histamine (hint)"],
+            terms: ["hefeextrakt", "yeast extract", "rotwein", "red wine", "weinessig", "wine vinegar", "sauerkraut",
+                    "salami", "rohschinken", "thunfisch", "tuna", "sardelle", "anchov", "parmesan", "emmentaler",
+                    "tomatenmark", "tomato paste", "sojasauce", "soy sauce", "sojasoße", "miso", "spinat", "spinach",
+                    "aubergine", "eggplant", "avocado", "kakao", "cocoa", "erdbeer", "strawberr"],
+            excluded: ["kakaobutter", "cocoa butter"]
+        ),
+        IntoleranceGroup(
             id: "glutamate", names: ["Glutamat", "Glutamate"],
             terms: ["glutamat", "glutamate", "e620", "e621", "e622", "e623", "e624", "e625", "hefeextrakt", "yeast extract"],
             excluded: []

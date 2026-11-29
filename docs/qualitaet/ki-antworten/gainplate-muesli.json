@@ -12,36 +12,39 @@
    {
     "name": "Müsli",
     "grams": 80,
-    "kcal": 300,
+    "kcal": 295,
     "protein_g": 8,
     "carbs_g": 52,
-    "fat_g": 5
+    "fat_g": 6
    },
    {
     "name": "Nüsse",
-    "grams": 15,
-    "kcal": 90,
+    "grams": 20,
+    "kcal": 120,
     "protein_g": 3,
-    "carbs_g": 3,
-    "fat_g": 8
+    "carbs_g": 4,
+    "fat_g": 10
    },
    {
     "name": "Trockenfrüchte",
-    "grams": 15,
-    "kcal": 45,
+    "grams": 20,
+    "kcal": 65,
     "protein_g": 0,
-    "carbs_g": 11,
+    "carbs_g": 16,
     "fat_g": 0
    }
   ],
   "total": {
-   "kcal": 435,
+   "kcal": 480,
    "protein_g": 11,
-   "carbs_g": 66,
-   "fat_g": 13
+   "carbs_g": 72,
+   "fat_g": 16
   },
   "confidence": "medium",
-  "gain_tip": "Füge Joghurt oder Milch hinzu: +120 kcal und +6 g Protein.",
-  "note": "Die Mengen sind nur grob geschätzt, da keine Referenzgröße und keine genaue Füllhöhe erkennbar sind."
+  "confidence_reason": "Die Zutaten sind gut erkennbar, aber die genaue Menge im tiefen Schälchen ist nur grob abschätzbar.",
+  "mixed_dish": true,
+  "hidden_fat": "unlikely",
+  "gain_tip": "Mit 250 ml Vollmilch statt trocken essen: +160 kcal und +8 g Protein.",
+  "note": "Die Portionsgröße ist wegen der Tiefe der Schale und der Mischung nur geschätzt."
  }
 }
