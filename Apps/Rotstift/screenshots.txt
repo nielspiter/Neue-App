@@ -2,6 +2,7 @@
 1-begruessung -shotStage 0
 1-fragebogen-rolle -shotStage 0 -shotQuestion 1
 2-schwaerzen -shotStage 2 -shotRedact YES -qaPhoto qa-schwaerzen.jpg
+2b-so-geht-es-hinaus -shotStage 2 -shotRedact YES -shotOutgoing YES -qaPhoto qa-schwaerzen.jpg
 3-heute -shotStage 2 -seedDemo YES
 3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
