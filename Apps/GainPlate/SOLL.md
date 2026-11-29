@@ -86,6 +86,20 @@ Getrennt ausgewiesen: **Produkt** (Funktionen, Ablauf, Aussehen, Ehrlichkeit, Be
 
 **Sonst offen:** Die Fotos `3e-wochenplan` und `5b-koerpermasse` sind in diesem Lauf leer (waren um 03:24 UTC belegt). Fragebogen-Foto vom 28.11.
 
+### Viertes Nachsehen (2026-11-29, 06:40 UTC, Sammelzweig `379f920`, Rezept `ee47aa9`)
+
+**Geprüfte Punktzahl (F3.2): 84,6 von 100** (vorher 83,6) · Teil A 33,3 (35 von 42) · Teil B 17,5 (7 von 8) · Eigenes Soll 33,8 (27 von 32). Diese Zahl gilt. Produkt 28 von 34, Genauigkeit 7 von 8 (Testmodell).
+
+**A12 ist jetzt erfüllt (für das Testmodell):** 15 von 20 Tellern in der Spanne (75 %, Ziel 70 %), Kontrollsatz 8 von 10, Abstimm-Satz 7 von 10, mittlere Abweichung 22 % (Ziel höchstens 25 %). Dasselbe Foto fünfmal: 575 bis 580 kcal. Entwicklungssatz 20 von 20, kein Sperrfehler.
+
+Vorbehalte, ohne Abzug in der Zahl:
+1. Der Kontrollsatz war schon einmal ausgewertet (der Strang sagt das selbst). Vor dem Einreichen wird mit dem Veröffentlichungs-Modell an Tellern gemessen, die noch keiner gesehen hat.
+2. Ein Teil des Gewinns kommt aus breiteren Spannen (zum Beispiel 442 bis 914 kcal). Das ist ehrlich, aber eine so breite Spanne hilft im Alltag wenig. Am Gerät beobachten, wie oft sie so breit ausfällt.
+3. Die Sicherheitsstufe steht in der Tabelle weiter bei allen 20 Tellern auf „mittel“. Dass sie bei gemischten Gerichten sinkt, ist in diesem Beleg nicht zu sehen.
+4. Drei Teller liegen grob daneben (946 wahr gegen 540 geschätzt, 552 gegen 310, 425 gegen 220), alle zu niedrig. Für eine Zunehm-App ist das die harmlosere Richtung, die Tendenz von minus 9 % sollte aber im Blick bleiben.
+
+**Offen bis 85:** Tipper und Zeit mit Stoppuhr statt Schätzung (A16), Foto `3e-wochenplan` leer, Fragebogen-Foto vom 28.11. Für die Freigabe weiter: Freigabetest und Direktvergleich mit dem Veröffentlichungs-Modell, Rechtsfrage 18+ beim Inhaber.
+
 Quelle der Marktdaten: `docs/branche/01-essen-ziele.md`, Abschnitt „GainPlate“ und „Gruppenübergreifende Lehren“.
 
 Hinweis zum Ist-Stand: Bewertet wurden Code und die neun Bildschirmfotos `docs/screenshots/GainPlate-*.jpg`.
