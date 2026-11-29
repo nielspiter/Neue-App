@@ -193,6 +193,8 @@ struct ItemResultView: View {
         }
         }
         .safeAreaInset(edge: .bottom) {
+            // Beim Tippen des Preises verdeckt der feste Knopf nichts (Urteil 3, Punkt 7).
+            if !priceFocused {
             VStack(spacing: 6) {
                 if handedOver {
                     // Übergeben: sofort das nächste Teil (Stapel).
@@ -221,6 +223,7 @@ struct ItemResultView: View {
             .padding(.horizontal, 20)
             .padding(.vertical, 10)
             .background(.bar)
+            }
         }
         .onAppear {
             platform = Selling.preselectedPlatform(lastUsed: lastPlatform, recommended: analysis.bestMarket)
