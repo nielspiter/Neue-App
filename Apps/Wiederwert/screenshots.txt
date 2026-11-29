@@ -5,6 +5,8 @@
 3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
 4-ergebnis-inserat -shotStage 2 -seedDemo YES -shotScan YES -shotScrollTo listing -shotOwnPrice 30
+4-ergebnis-orientierung -shotStage 2 -seedDemo YES -shotScan YES -shotOrientation YES -shotScrollTo listing
+4-ergebnis-nach-ebay -shotStage 2 -seedDemo YES -shotScan YES -shotSoldReturn YES
 4-ergebnis-ohne-preis -shotStage 2 -seedDemo YES -shotScan YES -wiederwert.showPrice NO
 3-stapel-ohne-preis -shotStage 2 -seedDemo YES -wiederwert.showPrice NO
 4-angebot -shotStage 2 -seedDemo YES -startTab bargain

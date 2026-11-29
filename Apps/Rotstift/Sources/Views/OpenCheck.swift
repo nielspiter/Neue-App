@@ -55,6 +55,13 @@ struct OpenCheckCard: View {
                         .buttonStyle(.bordered).tint(Color(hex: 0xC62F3A))
                 }
                 .controlSize(.large)
+                if task.unreadable {
+                    // Dritter Weg: die Stelle bleibt unlesbar, die Note kommt aus den übrigen Aufgaben.
+                    Button {
+                        Haptics.tick(); withAnimation { task.exclude() }; onChange()
+                    } label: { Label(T("task.decide.exclude"), systemImage: "minus.circle").frame(maxWidth: .infinity) }
+                        .buttonStyle(.bordered).controlSize(.large)
+                }
                 HStack {
                     if !task.unreadable {
                         Button(T("task.decide.unreadable")) { Haptics.tick(); task.markUnreadable(); onChange() }

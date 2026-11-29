@@ -173,7 +173,7 @@ struct TaskCard: View {
                 withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) { expanded.toggle() }
             } label: {
                 HStack(alignment: .center, spacing: 12) {
-                    VerdictMark(verdict: task.verdict, isOpen: task.needsCheck)
+                    VerdictMark(verdict: task.excluded ? .unanswered : task.verdict, isOpen: task.needsCheck)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(T("task.number", task.number)).font(.system(.caption, weight: .semibold)).foregroundStyle(Color.subtleText)
                         Text(task.question).font(theme.font(.subheadline, weight: .semibold))
@@ -188,7 +188,7 @@ struct TaskCard: View {
                     }
                     Spacer(minLength: 6)
                     // Offen: keine Punkte zeigen (auch keine 0), erst nach der Entscheidung werten.
-                    Text(task.needsCheck ? T("state.notGraded.short") : T("task.points", task.pointsAwarded.points, task.pointsMax.points))
+                    Text(task.excluded ? T("excluded.short") : task.needsCheck ? T("state.notGraded.short") : T("task.points", task.pointsAwarded.points, task.pointsMax.points))
                         .font(theme.font(.subheadline, weight: .semibold))
                         .monospacedDigit()
                         .foregroundStyle(task.needsCheck ? Color(hex: 0xB86E00) : .secondary)
@@ -235,7 +235,12 @@ struct TaskCard: View {
                 if task.verdict != .correct || task.needsCheck {
                     answerLine(T("task.correct"), task.correctAnswer, strike: false)
                 }
-                if task.needsCheck {
+                if task.excluded {
+                    Label(T("task.excluded.body"), systemImage: "minus.circle")
+                        .font(.system(.subheadline)).foregroundStyle(Color.subtleText)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if editable { decision }
+                } else if task.needsCheck {
                     // Offen: keine Fehlerursache, erst entscheiden.
                     if editable { decision }
                 } else {
@@ -254,6 +259,9 @@ struct TaskCard: View {
                     .fixedSize(horizontal: false, vertical: true)
                 if editable { editor }
                 }
+            } else if task.excluded {
+                Text(T("child.excluded.detail")).font(theme.font(.body))
+                    .fixedSize(horizontal: false, vertical: true)
             } else if task.needsCheck {
                 Text(T("child.open.detail")).font(theme.font(.body))
                     .fixedSize(horizontal: false, vertical: true)
@@ -321,6 +329,10 @@ struct TaskCard: View {
             } else {
                 Text(T("task.unreadable.body")).font(.system(.caption)).foregroundStyle(Color.subtleText)
                     .fixedSize(horizontal: false, vertical: true)
+                Button {
+                    Haptics.tick(); task.exclude(); onChange?()
+                } label: { Label(T("task.decide.exclude"), systemImage: "minus.circle") }
+                    .buttonStyle(.bordered).tint(.secondary)
             }
         }
     }

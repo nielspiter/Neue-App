@@ -53,6 +53,7 @@ struct WeekView: View {
             }
             .onAppear {
                 if UserDefaults.standard.bool(forKey: "shotQuick") { showQuick = true }
+                if let shot = UserDefaults.standard.string(forKey: "shotDetail") { selected = Nutrient(rawValue: shot) }
             }
             .task(id: todayPlates.count) {
                 await MealReminder.refresh(todayDates: todayPlates.map(\.date))
