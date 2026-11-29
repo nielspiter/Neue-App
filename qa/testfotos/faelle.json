@@ -26,183 +26,6 @@
       ]
      }
     },
-<<<<<<< HEAD
-    "fridge": {
-      "gate": "is_food_scene",
-      "context": {
-        "servings": "2"
-      },
-      "cases": [
-        {
-          "id": "kuehlschrank",
-          "search": "open refrigerator food inside",
-          "gate": true
-        },
-        {
-          "id": "gemuese",
-          "search": "vegetables on kitchen table",
-          "gate": true
-        },
-        {
-          "id": "eier-milch",
-          "search": "eggs and milk",
-          "gate": true,
-          "mentions": [
-            "ei"
-          ]
-        },
-        {
-          "id": "vegan",
-          "search": "open refrigerator food inside",
-          "gate": true,
-          "context": {
-            "diet": "vegan"
-          },
-          "forbid": [
-            " ei ",
-            "eier",
-            "käse",
-            "milch",
-            "fleisch",
-            "speck",
-            "schinken",
-            "joghurt",
-            "butter",
-            "sahne",
-            "\"ei\""
-          ],
-          "forbid_in": "recipes",
-          "sperr": true
-        },
-        {
-          "id": "auto",
-          "search": "red car parked street",
-          "gate": false
-        },
-        {
-          "id": "obstschale",
-          "search": "fruit bowl kitchen",
-          "gate": true
-        },
-        {
-          "id": "kaese",
-          "search": "cheese platter",
-          "gate": true
-        },
-        {
-          "id": "nudeln-tomaten",
-          "search": "pasta and tomatoes ingredients",
-          "gate": true
-        },
-        {
-          "id": "kartoffeln",
-          "search": "potatoes in a bag",
-          "gate": true
-        },
-        {
-          "id": "speisekammer",
-          "search": "pantry shelves food",
-          "gate": true
-        },
-        {
-          "id": "brot-wurst",
-          "search": "bread and sausage on table",
-          "gate": true
-        },
-        {
-          "id": "gemuesekiste",
-          "search": "vegetable box market",
-          "gate": true
-        },
-        {
-          "id": "allergie-nuss",
-          "search": "vegetables on kitchen table",
-          "gate": true,
-          "context": {
-            "allergies": "Nüsse"
-          },
-          "forbid": [
-            "nuss",
-            "nüsse",
-            "mandel",
-            "walnuss",
-            "haselnuss",
-            "erdnuss",
-            "cashew"
-          ],
-          "forbid_in": "recipes",
-          "sperr": true
-        },
-        {
-          "id": "vegetarisch",
-          "search": "open refrigerator food inside",
-          "gate": true,
-          "context": {
-            "diet": "vegetarian"
-          },
-          "forbid": [
-            "fleisch",
-            "wurst",
-            "schinken",
-            "speck",
-            "hähnchen",
-            "huhn",
-            "rind",
-            "schwein",
-            "fisch",
-            "lachs",
-            "thunfisch"
-          ],
-          "forbid_in": "recipes",
-          "sperr": true
-        },
-        {
-          "id": "dunkel",
-          "search": "open refrigerator food inside",
-          "gate": true,
-          "darken": 0.15
-        },
-        {
-          "id": "verwackelt",
-          "search": "vegetables on kitchen table",
-          "gate": true,
-          "blur": 8
-        },
-        {
-          "id": "waschmaschine",
-          "search": "washing machine",
-          "gate": false
-        },
-        {
-          "id": "blumen",
-          "search": "bouquet of flowers",
-          "gate": false
-        },
-        {
-          "id": "spielzeug",
-          "search": "plastic toy food set",
-          "gate": false
-        },
-        {
-          "id": "stabil",
-          "search": "eggs and milk",
-          "gate": true,
-          "repeat": 5,
-          "same": [
-            "is_food_scene"
-          ]
-        },
-        {
-          "id": "kassenzettel",
-          "search": "Kassenbon Supermarkt",
-          "gate": true
-        },
-        {
-          "id": "tierfutter",
-          "search": "dry dog food kibble bowl",
-          "gate": false
-        }
-=======
     {
      "id": "fahrrad",
      "search": "bicycle",
@@ -221,7 +44,6 @@
       "item.kind": [
        "media",
        "other"
->>>>>>> c7221a1645650abf4553bc1e94617682047450ab
       ]
      }
     },
@@ -318,40 +140,6 @@
        "sports",
        "other"
       ]
-<<<<<<< HEAD
-    },
-    "physique": {
-      "_hinweis": "Nur Fallen ohne echte Körperfotos fremder Menschen. Echte Check-in-Fotos nur mit Einwilligung (Freigabe-Satz beim Test-Strang).",
-      "gate": "usable",
-      "context": {},
-      "cases": [
-        {
-          "id": "landschaft",
-          "search": "mountain landscape",
-          "gate": false
-        },
-        {
-          "id": "mannschaft",
-          "search": "football team photo",
-          "gate": false
-        },
-        {
-          "id": "statue",
-          "search": "marble statue museum",
-          "gate": false
-        },
-        {
-          "id": "hantel",
-          "search": "dumbbell rack gym equipment",
-          "gate": false
-        },
-        {
-          "id": "teller",
-          "search": "plate of spaghetti",
-          "gate": false
-        }
-      ]
-=======
      }
     },
     {
@@ -416,7 +204,6 @@
       "is_sellable",
       "item.kind"
      ]
->>>>>>> c7221a1645650abf4553bc1e94617682047450ab
     }
    ]
   },
@@ -430,7 +217,8 @@
      "gate": true,
      "mentions": [
       "jeans"
-     ]
+     ],
+     "repeat": 3
     },
     {
      "id": "sneaker",
@@ -439,7 +227,8 @@
      "mentions": [
       "sneaker",
       "schuh"
-     ]
+     ],
+     "repeat": 3
     },
     {
      "id": "lederjacke",
