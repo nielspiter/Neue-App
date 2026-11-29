@@ -355,3 +355,52 @@ geklärt werden muss, ob A9 die Gesamtwerte oder jeden Einzelwert meint.
 Gleiches Foto fünfmal: kcal 571, 550, 571, 550, 550 → Streuung **3,8 %**; Eiweiß 25,1 / 23,2 / 25,1 / 23,3 / 23,0 g → **8,8 %**.
 Die 53 % „alle Zahlen“ kommen aus kleinen Einzelwerten. Mit `finalizeMeal` (gerundet, kcal fest aus Nährwerten) erwartet kleiner; Nachmessung nach dem Einmischen.
 
+
+## Antwort auf das zweite Nachsehen (29.11., 82,7 Punkte)
+
+**Tipper und Zeit gegen einen neuen KI-Chat (Nr. 33, kostenloser Teil von Nr. 24).** Geschätzt nach dem
+Tastendruck-Modell (KLM, angepasst an Touch: Tipp 1,0 s, Nachdenken 1,35 s, Tippen 0,3 s je Zeichen). Gilt für die
+Hauptaufgabe „Mahlzeit eintragen“ beim zweiten und jedem weiteren Mal. Am Gerät mit Stoppuhr noch nicht gemessen.
+
+| Weg | Schritte | Tipper | Zeit (geschätzt) | Was man danach hat |
+| --- | --- | --- | --- | --- |
+| GainPlate, Foto | App öffnen, Kamera in der Leiste, Auslöser, (Antwort 2,5 s + 2,4 s Anzeige), „Zum Tagebuch hinzufügen“ | 4 (+1 für die Fett-Frage) | etwa 11 s | Eintrag im Tagebuch, Tagesrest und Eiweiß aktualisiert, Serie, Wochen-Abgleich |
+| GainPlate, „Oft gegessen“ | App öffnen, Gericht antippen | 2 | etwa 3 s | wie oben, ohne KI-Aufruf |
+| Allgemeine KI-App | App öffnen, neuer Chat, Plus, Kamera, Auslöser, Foto verwenden, Frage tippen (rund 40 Zeichen: „Wie viele kcal und Eiweiß hat das?“), Senden, Antwort abwarten (8 bis 15 s), Zahl im Text suchen | 8 + Tippen | etwa 40 s | eine Zahl im Chat-Text; keine Tagessumme, kein Rest bis zum Ziel, kein Verlauf. Für den Tagesstand müsste man selbst addieren oder in einen Tracker übertragen (weitere 15 bis 30 s) |
+
+Ergebnis: GainPlate ist beim Foto-Weg etwa viermal so schnell und beim wiederholten Gericht über zehnmal so schnell,
+und nur GainPlate liefert den Tagesstand. Das erfüllt den kostenlosen Teil von Nr. 24/33 nach Schätzung; die Messung
+am Gerät (Stoppuhr, je Weg dreimal) bleibt offen, ebenso der inhaltliche Direktvergleich (Nr. 24, ruht nach Nr. 36).
+
+**Teller mit bekanntem Wert (A12).** Vorbereitet: zehn echte, nachgewogene Kantinen-Teller aus Nutrition5k
+(Google Research, CC BY 4.0) in `qa/testfotos/bekannte_teller_gainplate.json`, Auswertung `scripts/qa_bekannte_teller.py`,
+Lauf von Hand über „KI-Testfotos“ mit Eingabe `teller` (rund 10 Aufrufe, unter 5 Cent, günstiges Modell; der
+verdeckte Freigabesatz läuft dabei nicht mit). Ziel vorab festgelegt: mindestens 7 von 10 wahren Werten in der
+angezeigten Spanne, mittlere Abweichung höchstens 25 %. Das Ergebnis entscheidet auch über die Breite der Spanne
+(Beobachtung des Prüfers „600 bis 900 ist breit“): Die Breite wird nur enger, wenn die Treffer das hergeben.
+
+**Hilfe-Karte und Alterstor auf Foto.** Neue Bildschirmfotos `2b-hilfe` (Plan mit Hilfe-Karte nach der Antwort
+„Essstörung in der Vorgeschichte“) und `1b-alter` (Frage nach dem Geburtsjahr mit „ab 18 Jahren“).
+
+### Ergebnis Teller mit bekanntem Wert (29.11., 05:47 UTC, Code-Stand `858314b`, günstiges Modell)
+
+Bericht: `docs/qualitaet/teller/gainplate.md`. Ablauf ehrlich getrennt: Der erste Lauf (05:26 UTC, 10 Teller) traf nur
+**5 von 10** und schätzte im Mittel **20 % zu niedrig**, vor allem bei Nüssen, Avocado, Käse, Fisch mit Haut und vollen
+Tellern. Das Rezept bekam daraufhin eine allgemeine Regel gegen zu kleine Portionen (Höhe des Tellers, Fleischstücke nach
+Größe, dichte Zutaten voll zählen). Diese 10 Teller heißen seitdem „abstimmung“ und zählen nicht. Gezählt wird nur der
+**Kontrollsatz**: 10 Teller, zufällig gezogen (Startwert 2026) und festgelegt, bevor das Rezept geändert wurde, vorher nie ausgewertet.
+
+| Kontrollsatz (zählt) | Ergebnis | Ziel |
+| --- | --- | --- |
+| Wahrer Wert in der angezeigten Spanne, ohne Antwort auf die Fett-Frage | **7 von 10** | mindestens 7 |
+| dasselbe mit passender Antwort auf die Fett-Frage (0, 1 oder 2 Esslöffel nach Waage) | **8 von 10** | |
+| Mittlere Abweichung des wahrscheinlichsten Werts | **18 %** (mit Fett-Antwort 19 %) | höchstens 25 % |
+| Tendenz | +2 % (kein Hang mehr nach unten) | |
+
+**A12 damit nach Messung erfüllt** (günstiges Testmodell; vor dem Einreichen einmal mit dem Veröffentlichungs-Modell
+wiederholen). Die Fett-Frage bringt nachweislich etwas: im Abstimmungs-Satz 5 → 7 Treffer.
+
+**Breite der Spanne bleibt** bei ±20 % für „mittel“: Die Fehlschüsse liegen 25 bis 45 % daneben, eine engere Spanne
+hätte nur weniger getroffen. Die Beobachtung des Prüfers „600 bis 900 ist breit“ ist richtig, aber diese Breite ist das,
+was ein Foto ehrlich hergibt (Studien zu Foto-Schätzungen liegen in derselben Größenordnung). Enger wird sie nur mit
+Belegen, etwa wenn der Nutzer Posten korrigiert oder ein Etikett scannt (Barcode, nächste Lücke).

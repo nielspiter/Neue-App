@@ -17,16 +17,21 @@ enum ScreenshotSupport {
     static func seedIfRequested(context: ModelContext, planStore: PlanStore, badges: BadgeStore) {
         guard UserDefaults.standard.bool(forKey: "seedDemo") else { return }
         let existing = (try? context.fetchCount(FetchDescriptor<Meal>())) ?? 0
-        guard existing == 0 else { return }
+        let withED = UserDefaults.standard.bool(forKey: "seedED")
+        guard existing == 0 || withED else { return }
         let year = Calendar.current.component(.year, from: .now) - 27
         let plan = GainPlan.make(
             from: OnboardingAnswers(values: [
                 "goal": "both", "sex": "male", "birthYear": String(year), "height": "182",
-                "weight": "66", "target": "74", "activity": "medium", "trainingDays": "4"
+                "weight": "66", "target": "74", "activity": "medium", "trainingDays": "4",
+                // `-seedED YES`: Antwort „Essstörung in der Vorgeschichte“, damit die Hilfe-Karte auf ein Foto kommt.
+                "edHistory": withED ? "yes" : "no"
             ]),
             now: Calendar.current.date(byAdding: .day, value: -30, to: .now) ?? .now
         )
         planStore.plan = plan
+        // Hilfe-Karte: nur der Plan wird ersetzt, Mahlzeiten aus früheren Bildschirmfotos bleiben.
+        guard existing == 0 else { return }
         let calendar = Calendar.current
         let samples: [(Int, Int, String, Double, Double, String)] = [
             (0, 8, "Haferflocken mit Banane und Erdnussbutter", 640, 22, "demo-oats"),
