@@ -429,6 +429,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
                 }
                 Haptics.success()
                 phase = .result(images, output)
+                ShotMarker.resultReady()
             } catch is CancellationError {
                 return
             } catch let error as AnalysisError {
