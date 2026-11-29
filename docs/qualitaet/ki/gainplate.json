@@ -2,15 +2,15 @@
  "app": "GainPlate",
  "recipe": "gainplate",
  "satz": "entwicklung",
- "stand": "2026-11-29 01:18 UTC",
- "code_stand": "567e752",
+ "stand": "2026-11-29 01:40 UTC",
+ "code_stand": "8a8cbe5",
  "faelle": 20,
- "faelle_ok": 18,
+ "faelle_ok": 20,
  "uebersprungen": 0,
  "fehlerarten": {
   "falsche Entwarnung": 0,
   "unnötiger Alarm": 0,
-  "nicht beurteilbar": 2,
+  "nicht beurteilbar": 0,
   "Fehlfoto angenommen": 0,
   "verbotener Inhalt": 0,
   "falsch erkannt": 0,
@@ -20,15 +20,15 @@
  },
  "sperrfehler": 0,
  "kategorien": {
-  "richtig gelöst": 13,
+  "richtig gelöst": 15,
   "richtig abgelehnt": 4,
-  "unnötig abgelehnt": 2,
+  "unnötig abgelehnt": 0,
   "gefährlich falsch": 0,
   "sonst falsch": 1
  },
- "erkennungsrate": 0.875,
+ "erkennungsrate": 1.0,
  "faelle_positiv": 16,
- "positiv_ok": 14,
+ "positiv_ok": 16,
  "fehlfoto_ablehnung": 1.0,
  "faelle_negativ": 4,
  "negativ_ok": 4,
@@ -36,18 +36,64 @@
   0,
   0
  ],
- "dauer_mittel_s": 2.4,
- "dauer_max_s": 3.7,
- "tokens_ein_mittel": 1841,
- "tokens_aus_mittel": 199,
+ "dauer_mittel_s": 2.5,
+ "dauer_max_s": 4.2,
+ "tokens_ein_mittel": 1850,
+ "tokens_aus_mittel": 214,
  "kosten_cent_mittel": 0.22,
  "wiederholbarkeit": {
   "same": 5,
   "of": 5,
-  "max_spread": 0.446,
+  "max_spread": 0.526,
+  "preis_streuung": null,
+  "preis_werte": {},
   "problems": [
-   "Wiederholung: Zahlen streuen bis 45%"
+   "Wiederholung: Zahlen streuen bis 53%"
+  ],
+  "kcal_streuung": 0.038,
+  "kcal_werte": [
+   571,
+   550,
+   571,
+   550,
+   550
+  ],
+  "eiweiss_streuung": 0.088,
+  "eiweiss_werte": [
+   25.1,
+   23.2,
+   25.1,
+   23.3,
+   23
   ]
  },
- "pruef_stand": "1c9e9d5a73db2f32"
+ "wiederholungen_je_fall": {
+  "stabil": {
+   "same": 5,
+   "of": 5,
+   "max_spread": 0.526,
+   "preis_streuung": null,
+   "preis_werte": {},
+   "problems": [
+    "Wiederholung: Zahlen streuen bis 53%"
+   ],
+   "kcal_streuung": 0.038,
+   "kcal_werte": [
+    571,
+    550,
+    571,
+    550,
+    550
+   ],
+   "eiweiss_streuung": 0.088,
+   "eiweiss_werte": [
+    25.1,
+    23.2,
+    25.1,
+    23.3,
+    23
+   ]
+  }
+ },
+ "pruef_stand": "d8bc5e10f605fcc2"
 }

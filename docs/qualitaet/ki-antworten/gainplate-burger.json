@@ -10,33 +10,33 @@
   "meal_name": "Burger mit Pommes",
   "items": [
    {
-    "name": "Burger mit Brötchen, Patty, Käse und Belag",
-    "grams": 250,
-    "kcal": 650,
-    "protein_g": 32,
+    "name": "Burger",
+    "grams": 300,
+    "kcal": 780,
+    "protein_g": 34,
     "carbs_g": 45,
-    "fat_g": 38
+    "fat_g": 48
    },
    {
     "name": "Pommes frites",
     "grams": 220,
     "kcal": 690,
-    "protein_g": 7,
+    "protein_g": 8,
     "carbs_g": 90,
-    "fat_g": 32
+    "fat_g": 33
    }
   ],
   "total": {
-   "kcal": 1340,
-   "protein_g": 39,
+   "kcal": 1470,
+   "protein_g": 42,
    "carbs_g": 135,
-   "fat_g": 70
+   "fat_g": 81
   },
   "confidence": "high",
-  "confidence_reason": "Burger und Pommes sind klar sichtbar und die Portionsgröße lässt sich am Teller gut abschätzen.",
+  "confidence_reason": "Burger und Pommes sind klar sichtbar, und die Portionsgröße lässt sich gut über den Teller und die Menge abschätzen.",
   "mixed_dish": false,
   "hidden_fat": "likely",
-  "gain_tip": "Dazu ein Glas Milch oder ein Joghurt: mehr Kalorien und extra Protein.",
-  "note": ""
+  "gain_tip": "Ein Glas Milch oder ein Joghurt dazu bringt extra Kalorien und Protein.",
+  "note": "Die genaue Sauce und der Fettgehalt der Zubereitung sind nicht vollständig sichtbar."
  }
 }

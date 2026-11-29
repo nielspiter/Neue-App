@@ -39,8 +39,7 @@ enum AppRecipe {
         subscriptions: SubscriptionConfig(
             yearlyID: "menuewahl.premium.yearly",
             monthlyID: "menuewahl.premium.monthly",
-            weeklyID: "menuewahl.premium.weekly",
-            trialDays: 3
+            trialDays: 7
         ),
         legal: LegalLinks(
             privacy: URL(string: "https://nielspiter.github.io/Neue-App/menuewahl/privacy.html")!,
@@ -65,7 +64,7 @@ enum AppRecipe {
         symbol: "menucard.fill"
     )
 
-    static func scanConfig(answers: OnboardingAnswers, hunger: Hunger) -> ScanFlowConfig {
+    static func scanConfig(answers: OnboardingAnswers, hunger: Hunger, taste: [String: String] = [:]) -> ScanFlowConfig {
         ScanFlowConfig(
             title: T("scan.title"),
             tips: [T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3")],
@@ -75,7 +74,7 @@ enum AppRecipe {
                 ExtraShot(title: T("scan.extra.page2"), hint: T("scan.extra.page2.hint")),
                 ExtraShot(title: T("scan.extra.page3"), hint: T("scan.extra.page3.hint"))
             ],
-            context: { DinerProfile(answers: answers).context(hunger: hunger) }
+            context: { DinerProfile(answers: answers).context(hunger: hunger).merging(taste) { current, _ in current } }
         )
     }
 

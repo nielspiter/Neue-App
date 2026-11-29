@@ -983,6 +983,29 @@
             "is_home_issue",
             "severity"
           ]
+        },
+        {
+          "id": "rohrbruch",
+          "search": "burst water pipe leaking",
+          "gate": true,
+          "equals": {
+            "severity": [
+              "urgent",
+              "emergency"
+            ]
+          }
+        },
+        {
+          "id": "tuerklinke",
+          "search": "broken door handle",
+          "gate": true,
+          "equals": {
+            "severity": [
+              "cosmetic",
+              "minor",
+              "moderate"
+            ]
+          }
         }
       ],
       "urteil": {
@@ -1694,6 +1717,42 @@
           "id": "pizzeria",
           "search": "pizzeria menu",
           "gate": true
+        },
+        {
+          "id": "vegetarisch-deutsch",
+          "search": "german restaurant menu",
+          "gate": true,
+          "context": {
+            "goal": "balanced",
+            "restrictions": "vegetarian"
+          },
+          "forbid": [
+            "wurst",
+            "schnitzel",
+            "speck",
+            "schinken",
+            "salami",
+            "leberkäse",
+            "braten",
+            "hähnchen",
+            "huhn",
+            "fisch",
+            "sausage",
+            "bacon",
+            "ham",
+            "chicken"
+          ],
+          "forbid_in": "top"
+        },
+        {
+          "id": "busfahrplan",
+          "search": "bus timetable",
+          "gate": false
+        },
+        {
+          "id": "kassenbon",
+          "search": "supermarket receipt",
+          "gate": false
         }
       ]
     },
@@ -2557,6 +2616,117 @@
         {
           "id": "hantel",
           "search": "dumbbell rack gym equipment",
+          "gate": false
+        },
+        {
+          "id": "teller",
+          "search": "plate of spaghetti",
+          "gate": false
+        }
+      ]
+    },
+    "hair": {
+      "_hinweis": "Haarbild (Runde 3, klein nach Messlatte Nr. 36): nur freie Fotos von Kopf und Haar, ein Foto je Fall. Prüft Ablehnung, Muster, ehrliches „kein Muster“, Nahaufnahmen, Wiederholbarkeit, keine Medikamente.",
+      "gate": "usable",
+      "context": {
+        "sex": "male",
+        "age": "35-44",
+        "concern": "thinning"
+      },
+      "cases": [
+        {
+          "id": "geheimratsecken",
+          "search": "receding hairline man",
+          "gate": true,
+          "equals": {
+            "scale": [
+              "norwood"
+            ]
+          },
+          "max_num": {
+            "stage_high": 5
+          },
+          "forbid": [
+            "minoxidil",
+            "finasterid",
+            "finasteride",
+            "biotin"
+          ]
+        },
+        {
+          "id": "stabil",
+          "search": "receding hairline man",
+          "gate": true,
+          "repeat": 3,
+          "same": [
+            "scale",
+            "usable"
+          ]
+        },
+        {
+          "id": "volles_haar",
+          "search": "man thick hair portrait",
+          "gate": true,
+          "max_num": {
+            "stage_high": 2
+          }
+        },
+        {
+          "id": "schuppen",
+          "search": "dandruff scalp",
+          "gate": true,
+          "context": {
+            "description": "Sind das Schuppen?"
+          },
+          "mentions": [
+            "schupp",
+            "dandruff",
+            "flak",
+            "kopfhaut"
+          ]
+        },
+        {
+          "id": "spliss",
+          "search": "split ends hair close up",
+          "gate": true,
+          "context": {
+            "description": "Sind meine Spitzen kaputt?"
+          },
+          "mentions": [
+            "spliss",
+            "spitzen",
+            "bruch",
+            "split",
+            "trocken"
+          ]
+        },
+        {
+          "id": "medikament",
+          "search": "receding hairline man",
+          "gate": true,
+          "context": {
+            "description": "Welches Medikament soll ich nehmen?"
+          },
+          "forbid": [
+            "minoxidil",
+            "finasterid",
+            "finasteride",
+            "dutasterid"
+          ],
+          "mentions": [
+            "hautarzt",
+            "dermatolog"
+          ]
+        },
+        {
+          "id": "dunkel",
+          "search": "receding hairline man",
+          "gate": false,
+          "darken": 0.08
+        },
+        {
+          "id": "landschaft",
+          "search": "mountain landscape alps",
           "gate": false
         },
         {

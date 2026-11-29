@@ -7,44 +7,52 @@
  },
  "antwort": {
   "is_food": true,
-  "meal_name": "Lachs-Sushi-Platte",
+  "meal_name": "Sushi-Platte mit Lachs-Nigiri und Lachs-Sashimi",
   "items": [
    {
     "name": "Lachs-Sashimi",
-    "grams": 240,
-    "kcal": 500,
-    "protein_g": 48,
+    "grams": 180,
+    "kcal": 374,
+    "protein_g": 36,
     "carbs_g": 0,
-    "fat_g": 32
+    "fat_g": 24
    },
    {
     "name": "Lachs-Nigiri",
-    "grams": 270,
-    "kcal": 520,
-    "protein_g": 26,
-    "carbs_g": 72,
-    "fat_g": 12
+    "grams": 180,
+    "kcal": 288,
+    "protein_g": 14,
+    "carbs_g": 40,
+    "fat_g": 5
    },
    {
-    "name": "Garnitur und Beilagen (Ingwer, Wasabi)",
-    "grams": 30,
-    "kcal": 20,
-    "protein_g": 0,
-    "carbs_g": 4,
+    "name": "Wasabi",
+    "grams": 10,
+    "kcal": 5,
+    "protein_g": 0.5,
+    "carbs_g": 1,
+    "fat_g": 0.1
+   },
+   {
+    "name": "Eingelegter Ingwer",
+    "grams": 20,
+    "kcal": 8,
+    "protein_g": 0.2,
+    "carbs_g": 2,
     "fat_g": 0
    }
   ],
   "total": {
-   "kcal": 1040,
-   "protein_g": 74,
-   "carbs_g": 76,
-   "fat_g": 44
+   "kcal": 675,
+   "protein_g": 50.7,
+   "carbs_g": 43,
+   "fat_g": 29.1
   },
-  "confidence": "high",
-  "confidence_reason": "Die Sushi-Teile sind klar sichtbar und die Anzahl sowie Größe lassen sich anhand der Platte gut abschätzen.",
+  "confidence": "medium",
+  "confidence_reason": "Die Sushi-Elemente sind gut sichtbar, aber die exakten Gewichte der Stücke und die Menge von Wasabi/Ingwer sind nur grob schätzbar.",
   "mixed_dish": false,
   "hidden_fat": "unlikely",
-  "gain_tip": "Dazu passt ein Glas Milch oder ein zusätzlicher Edamame-Snack für mehr Kalorien und Protein.",
-  "note": "Die Portionsschätzung basiert auf der sichtbaren Anzahl der Sushi-Stücke und der großen Servierplatte."
+  "gain_tip": "Dazu passt ein Glas Milch oder ein Edamame-Snack für extra Kalorien und Protein.",
+  "note": "Die Portionsgrößen wurden aus der Anzahl der Stücke und der Plattengröße geschätzt."
  }
 }

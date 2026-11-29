@@ -3,7 +3,8 @@
  * Zustand, Neupreis), die Spanne wird hier nach festen Regeln gerechnet. So kippt der Preis beim selben Foto nur,
  * wenn ein Merkmal kippt (Gegenprüfung 28./29.11.: bis 75 % Streuung bei freier Schätzung).
  *
- * Stand 29.11.2026, erste Fassung: geschätzte typische Verkaufspreise privater Gebraucht-Verkäufe in Deutschland
+ * Stand 29.11.2026, Fassung 2 (No-Name-Werte nach erster Messung angehoben: Jeans und Kleid lagen beide bei 4–9 €):
+ * erste Fassung: geschätzte typische Verkaufspreise privater Gebraucht-Verkäufe in Deutschland
  * (Euro, guter gebrauchter Zustand) aus Erfahrungswerten und den Vergleichswerten im Soll. Das ist eine Schätzung,
  * keine Messung. Der Test-Strang eicht die Tabelle an von Hand nachgeschlagenen Verkaufspreisen; jede Änderung hier
  * mit Quelle und Datum in Apps/Wiederwert/SOLL.md eintragen.
@@ -22,16 +23,16 @@ type PriceClass = (typeof PRICE_CLASSES)[number];
 export const TABLE: Record<Exclude<Group, "other">, Record<PriceClass, number>> = {
   //              no_name  fast   mid  premium designer luxury
   tshirt_top:     { no_name: 3, fast_fashion: 4, mid: 8, premium: 15, designer: 35, luxury: 90 },
-  shirt_blouse:   { no_name: 4, fast_fashion: 6, mid: 12, premium: 20, designer: 45, luxury: 120 },
-  knitwear:       { no_name: 6, fast_fashion: 8, mid: 15, premium: 30, designer: 60, luxury: 180 },
-  jeans_trousers: { no_name: 6, fast_fashion: 8, mid: 20, premium: 30, designer: 60, luxury: 150 },
-  dress_skirt:    { no_name: 6, fast_fashion: 9, mid: 15, premium: 30, designer: 70, luxury: 200 },
-  jacket_coat:    { no_name: 12, fast_fashion: 18, mid: 35, premium: 70, designer: 150, luxury: 500 },
+  shirt_blouse:   { no_name: 5, fast_fashion: 6, mid: 12, premium: 20, designer: 45, luxury: 120 },
+  knitwear:       { no_name: 7, fast_fashion: 8, mid: 15, premium: 30, designer: 60, luxury: 180 },
+  jeans_trousers: { no_name: 8, fast_fashion: 8, mid: 20, premium: 30, designer: 60, luxury: 150 },
+  dress_skirt:    { no_name: 7, fast_fashion: 9, mid: 15, premium: 30, designer: 70, luxury: 200 },
+  jacket_coat:    { no_name: 14, fast_fashion: 18, mid: 35, premium: 70, designer: 150, luxury: 500 },
   blazer_suit:    { no_name: 8, fast_fashion: 12, mid: 25, premium: 45, designer: 100, luxury: 350 },
   sportswear:     { no_name: 5, fast_fashion: 7, mid: 12, premium: 20, designer: 40, luxury: 100 },
-  sneakers_shoes: { no_name: 8, fast_fashion: 12, mid: 30, premium: 50, designer: 120, luxury: 300 },
-  boots:          { no_name: 10, fast_fashion: 15, mid: 35, premium: 60, designer: 140, luxury: 400 },
-  bag:            { no_name: 6, fast_fashion: 10, mid: 25, premium: 50, designer: 150, luxury: 600 },
+  sneakers_shoes: { no_name: 10, fast_fashion: 12, mid: 30, premium: 50, designer: 120, luxury: 300 },
+  boots:          { no_name: 12, fast_fashion: 15, mid: 35, premium: 60, designer: 140, luxury: 400 },
+  bag:            { no_name: 8, fast_fashion: 10, mid: 25, premium: 50, designer: 150, luxury: 600 },
   small_accessory:{ no_name: 3, fast_fashion: 5, mid: 10, premium: 20, designer: 50, luxury: 150 },
   kids:           { no_name: 2, fast_fashion: 3, mid: 6, premium: 10, designer: 20, luxury: 60 },
 };
@@ -99,7 +100,8 @@ export function finalizeResale(raw: unknown): unknown {
   let lowFactor = 0.75;
   let highFactor = 1.3;
   // Unsichere Marke oder Luxus-Verdacht: breitere Spanne statt Scheingenauigkeit.
-  if (result.brand_confidence === "low" || result.luxury_suspected) {
+  // Bei No-Name ist „Marke unsicher“ der Normalfall und kein Grund für eine breitere Spanne.
+  if ((result.brand_confidence === "low" && result.price_class !== "no_name") || result.luxury_suspected) {
     lowFactor = 0.6;
     highFactor = 1.5;
   }

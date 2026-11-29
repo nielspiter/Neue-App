@@ -11,7 +11,7 @@ ob etwas harmlos ist oder in die Praxis gehört.
 |---|---|
 | Bundle-ID | `com.nielspiter.pfotencheck` |
 | Proxy-ID | `pethealth` (`proxy/src/recipes/pethealth.ts`) |
-| Abos | `pfotencheck.premium.yearly` (Vorschlag 34,99 €, 7 Tage gratis), `pfotencheck.premium.monthly` (6,99 €), `pfotencheck.premium.weekly` (2,99 €) |
+| Abos | `pfotencheck.premium.yearly` (Vorschlag 34,99 €, 7 Tage gratis), `pfotencheck.premium.monthly` (6,99 €) (Wochenabo seit Runde 1 entfernt, Messlatte F5) |
 | Gratis | 3 Foto-Checks; Notfall-Bereich, Akte, Kontrollfotos-Ansicht und Praxis-Bericht immer frei |
 | Aufbau (Zeile „Haustier-Gesundheit“ in `docs/VARIANTEN.md`) | Menü mit großem Mittelknopf, Fragebogen in Abschnitten mit Kacheln und mittig, Fragen → Plan → App, Bezahlseite als Vergleichstabelle, Analyse mit Ringen, runder Kamerarahmen, Fahrplan als Zeitleiste, gefüllte Karten, Kapsel-Knöpfe einfarbig, getönter Hintergrund, runde Schrift fett |
 | Farben | Blau `#1D7FD8`, Himmelblau `#46C2E8`; Ampel-Farben rot, orange, gelb, grün für die Dringlichkeit |
@@ -49,3 +49,23 @@ ob etwas harmlos ist oder in die Praxis gehört.
 ## Wünsche an den Kern
 - Erledigt: einmalige Erinnerung (`Reminders.scheduleOnce`) wird für das Kontrollfoto genutzt.
 - `ScanFlowConfig` mit einem Schritt vor der Kamera (Kurz-Abfrage); die App löst das über ein eigenes Blatt vor dem Ablauf.
+
+## Datenblatt (Messlatte 3.0, Stand 2026-11-28, Code-Stand Zweig claude/project-thread-op1qxc)
+
+Gespeichert wird nur auf dem iPhone. Zur Auswertung werden Foto und diese Angaben übertragen:
+
+| Wann | Feld | An wen | Wozu |
+| --- | --- | --- | --- |
+| Je Auswertung | 1 bis 3 Fotos des Tiers | Proxy → KI-Dienst (OpenAI) | Orientierung |
+| Je Auswertung | Körperbereich (`area`), seit wann (`since`), Allgemeinzustand (`general`) | Proxy → KI-Dienst | Dringlichkeit |
+| Je Auswertung, wenn angekreuzt | Warnzeichen (`signs`) | Proxy → KI-Dienst | Notfall; das Gerät stuft unabhängig davon selbst auf „sofort“ |
+| Je Auswertung, wenn ein Tier angelegt ist | Tierart (`species`), Altersgruppe (`age_group`), Gewicht (`weight_kg`), Vorerkrankungen (`conditions`, freier Text, höchstens 200 Zeichen) | Proxy → KI-Dienst | Einordnung. **Nicht** gesendet: Name des Tiers (seit Runde 1) |
+| Nur beim Kontrollfoto | Früherer Befund: vor wie vielen Tagen, Überschrift, Stufe (`previous`) | Proxy → KI-Dienst | Vergleich. **Kann das Urteil färben** (Anker): offen, ob nur „vorher-Foto vorhanden“ gesendet werden soll; Prüfung im Freigabetest mit und ohne `previous` |
+| Je Auswertung, wenn eingetragen | Freie Notiz (`description`) | Proxy → KI-Dienst | Zusatzinfo |
+| Nur bei „Darf mein Tier das?“ mit Foto | 1 Foto des Etiketts, Lebensmittels oder der Pflanze, Tierart (`species`), Gewicht (`weight_kg`), „schon gefressen“ (`ate_already`), eingetippter Text (`description`) | Proxy (Rezept `petfood`) → KI-Dienst | Zutaten lesen, Giftiges nennen. Eintippen allein bleibt auf dem iPhone (feste Gift-Liste); nichts davon wird gespeichert |
+| Immer (Kern) | App-Kennung, Sprache des iPhones, Land der Region | Proxy (Cloudflare) → KI-Dienst | Wählt Rezept, Sprache und Preisland |
+| Immer (Kern) | Zufällige Geräte-Kennung (`X-Device-Id`), App-Schlüssel | nur Proxy, nicht an den KI-Dienst | Schutz vor Missbrauch (Anfragen je Gerät begrenzt) |
+
+Wann: nur nach der Zustimmung (Kern-Runde 1, A21), je Auswertung einmal. Nicht übertragen: Name, Standort, Kontakte,
+gespeicherte Verläufe. Ortsangaben im Foto: der Kern verkleinert das Bild vor dem Senden (`ImagePrep`); ob dabei alle
+Metadaten wegfallen, ist **am gebauten Stand noch nicht geprüft** (bis dahin A17 höchstens „teilweise“).
