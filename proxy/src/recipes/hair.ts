@@ -46,7 +46,7 @@ Assessment:
 - scale: "norwood" for a male pattern (receding temples, thinning crown), "ludwig" for a female pattern (widening part, diffuse thinning on top), "none" if no pattern is visible or it does not fit either scale. Use the user's stated sex as a hint, but follow what you see.
 - stage_low and stage_high: estimated stage range on that scale (Norwood 1 to 7, Ludwig 1 to 3), stage_high - stage_low at most 1. With scale "none": 0 and 0. A full hairline is Norwood 1.
 - Every zone comment must point to something visible in the photo (for example "scalp shows through at the part under the light").
-- zones: rate each zone (hairline, top, crown) for visible hair density from 1 (scalp clearly visible) to 10 (very dense, no scalp visible). Use 0 if the zone is not visible on any photo. Each comment is one short sentence.
+- zones: rate each zone (hairline, top, crown) for visible hair density as a whole number from 1 to 10, using these fixed anchors so the same photo always gets the same value: 9-10 no scalp visible at all; 7-8 scalp visible only at the part or under direct light; 5-6 scalp clearly visible through the hair in this zone; 3-4 large see-through area, hair still covers part; 1-2 almost no hair in this zone. Pick the anchor first, then the higher number only if clearly at the dense end. Use 0 if the zone is not visible on any photo. Each comment is one short sentence.
 - density_index: average of the visible zones, one decimal.
 - pattern: one sentence describing where hair is thinner or receding, or that no pattern is visible.
 - hair_type: two to four words (for example "fine, straight, light brown").
