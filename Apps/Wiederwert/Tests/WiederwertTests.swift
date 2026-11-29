@@ -23,11 +23,14 @@ final class WiederwertTests: XCTestCase {
         var json = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(old)) as? [String: Any])
         json["luxury_suspected"] = true
         json["tags_attached"] = true
+        json["close_up"] = true
         json["material_basis"] = "visual"
         json["brand_clues"] = ["Staubbeutel mit Logo"]
         let new = try JSONDecoder().decode(ResaleAnalysis.self, from: JSONSerialization.data(withJSONObject: json))
         XCTAssertTrue(new.needsAuthenticityCheck)
         XCTAssertEqual(new.tagsAttached, true)
+        XCTAssertEqual(new.closeUp, true)
+        XCTAssertNil(old.closeUp)
         XCTAssertEqual(new.materialBasis, "visual")
         XCTAssertEqual(new.brandClues ?? [], ["Staubbeutel mit Logo"])
     }
