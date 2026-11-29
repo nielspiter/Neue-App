@@ -37,6 +37,7 @@ public struct TabShell: View {
     }
 
     @State private var barHeight: CGFloat = 72
+    @State private var pageState = ShellPageState()
 
     public var body: some View {
         ZStack(alignment: .bottom) {
@@ -64,6 +65,8 @@ public struct TabShell: View {
                 }
             }
         }
+        .environment(pageState)
+        .animation(.spring(response: 0.3), value: pageState.hiders)
         .onPreferenceChange(BarHeightKey.self) { barHeight = $0 }
         .ignoresSafeArea(.keyboard, edges: .bottom)
     }
@@ -73,7 +76,7 @@ public struct TabShell: View {
         selection = tab.id
     }
 
-    private var showsScanButton: Bool { !hidesScanButtonOn.contains(selection) }
+    private var showsScanButton: Bool { !hidesScanButtonOn.contains(selection) && pageState.hiders == 0 }
 
     private func scan() {
         Haptics.tap()
@@ -289,4 +292,37 @@ struct ScaleButtonStyle: ButtonStyle {
 private struct BarHeightKey: PreferenceKey {
     static var defaultValue: CGFloat = 72
     static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
+}
+
+/// Merkt sich, wie viele sichtbare Seiten gerade den schwebenden Kamera-Knopf ausblenden wollen.
+@Observable
+final class ShellPageState {
+    var hiders = 0
+}
+
+private struct HidesShellScanButton: ViewModifier {
+    @Environment(ShellPageState.self) private var state: ShellPageState?
+    let hidden: Bool
+    @State private var counted = false
+
+    func body(content: Content) -> some View {
+        content
+            .onAppear { update(hidden) }
+            .onDisappear { update(false) }
+            .onChange(of: hidden) { _, value in update(value) }
+    }
+
+    private func update(_ wanted: Bool) {
+        guard let state, wanted != counted else { return }
+        counted = wanted
+        state.hiders = max(0, state.hiders + (wanted ? 1 : -1))
+    }
+}
+
+public extension View {
+    /// Blendet auf dieser Seite den schwebenden Kamera-Knopf der Menüleiste aus, solange die Seite sichtbar ist
+    /// (z. B. Unterseite mit eigenem Foto-Knopf). Wirkt bei `.floating` und `.classic`; ohne `TabShell` passiert nichts.
+    func hidesShellScanButton(_ hidden: Bool = true) -> some View {
+        modifier(HidesShellScanButton(hidden: hidden))
+    }
 }

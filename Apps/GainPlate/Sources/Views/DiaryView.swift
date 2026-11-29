@@ -32,12 +32,20 @@ struct DiaryView: View {
                                         HStack(spacing: 12) {
                                             MealThumb(data: meal.photo, size: 44)
                                             VStack(alignment: .leading) {
-                                                Text(meal.name).lineLimit(1)
+                                                Text(meal.name).lineLimit(2)
                                                 Text(meal.date.formatted(date: .omitted, time: .shortened)).font(.caption).foregroundStyle(.secondary)
                                             }
                                             Spacer()
                                             Text("\(meal.kcal.whole) kcal").font(.subheadline.monospacedDigit()).foregroundStyle(.secondary)
                                         }
+                                    }
+                                    .swipeActions(edge: .leading) {
+                                        Button {
+                                            repeatMeal(meal, in: context)
+                                        } label: {
+                                            Label(T("meal.again"), systemImage: "arrow.counterclockwise")
+                                        }
+                                        .tint(theme.accent)
                                     }
                                 }
                                 .onDelete { offsets in
@@ -104,6 +112,16 @@ struct MealDetailView: View {
                 }
             }
             Section {
+                Button {
+                    repeatMeal(meal, in: context)
+                    dismiss()
+                } label: {
+                    Label(T("meal.again"), systemImage: "arrow.counterclockwise")
+                }
+            } footer: {
+                Text(T("meal.again.hint"))
+            }
+            Section {
                 Button(T("common.delete"), role: .destructive) {
                     context.delete(meal)
                     dismiss()
@@ -133,6 +151,7 @@ struct QuickAddView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(PlanStore.self) private var planStore
     @Environment(BadgeStore.self) private var badges
+    @Query(sort: \Meal.date, order: .reverse) private var meals: [Meal]
 
     @State private var name = ""
     @State private var kcal: Double?
@@ -148,6 +167,14 @@ struct QuickAddView: View {
     var body: some View {
         NavigationStack {
             Form {
+                TextEntrySection(
+                    remainingKcal: (planStore.plan?.kcalTarget ?? 2500) - meals.on(.now).totals.kcal,
+                    remainingProtein: (planStore.plan?.proteinTarget ?? 120) - meals.on(.now).totals.protein
+                ) { analysis, text in
+                    let t = analysis.total
+                    insert(Meal(name: analysis.mealName.isEmpty ? text : analysis.mealName, kcal: t.kcal, protein: t.protein,
+                                carbs: t.carbs, fat: t.fat, confidence: analysis.confidence, items: analysis.items))
+                }
                 Section(T("quick.presets")) {
                     ForEach(presets, id: \.0) { preset in
                         Button {
@@ -179,10 +206,16 @@ struct QuickAddView: View {
             }
         }
         .presentationDetents([.medium, .large])
+        // Ruhiger, deckender Hintergrund statt durchscheinendem Glas (Gegenprüfung 3).
+        .presentationBackground(Color(uiColor: .systemGroupedBackground))
     }
 
     private func add(name: String, kcal: Double, protein: Double) {
-        context.insert(Meal(name: name, kcal: kcal, protein: protein))
+        insert(Meal(name: name, kcal: kcal, protein: protein))
+    }
+
+    private func insert(_ meal: Meal) {
+        context.insert(meal)
         try? context.save()
         Haptics.success()
         Achievements.evaluate(context: context, badges: badges, plan: planStore.plan)

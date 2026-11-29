@@ -121,7 +121,7 @@ struct VerdictBanner: View {
         switch verdict {
         case .legal: return theme.accent
         case .borderline, .measure, .confirmSpecies, .checkArea: return .orange
-        case .undersized, .protected: return .red
+        case .undersized, .oversized, .protected: return .red
         case .closedSeason: return .purple
         case .notVerified: return .secondary
         }

@@ -1,6 +1,6 @@
 # Kennzahlen Pfotencheck
 
-Stand: 2026-11-28 22:35 UTC. 10 von 18 gemessen, 4 unter der Schwelle.
+Stand: 2026-11-29 01:42 UTC. 10 von 18 gemessen, 4 unter der Schwelle.
 Quellen: Rundgang-Roboter (`qualitaet.yml`), KI-Testfotos (`ki-testfotos.yml`), Bildvergleich der Rundgang-Fotos.
 
 | Kennzahl | Wert | Schwelle | Stand | Hinweis |

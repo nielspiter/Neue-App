@@ -4,6 +4,8 @@
   "subject": "Steuerbescheid 2025",
   "letter_date": "2026-11-20",
   "letter_type": "decision",
+  "in_one_sentence": "Du musst innerhalb eines Monats nach Erhalt 412 € an das Finanzamt zahlen oder Einspruch einlegen.",
+  "if_ignored": "Dann wird der Bescheid endgültig und es kommen Säumniszuschläge dazu.",
   "summary": "Das Finanzamt hat deine Steuererklärung für 2025 geprüft. Es hat weniger Fahrtkosten anerkannt als du angegeben hast. Deshalb musst du 412,00 € nachzahlen.",
   "key_points": [
     "Du musst 412,00 € an das Finanzamt zahlen.",
@@ -11,15 +13,16 @@
     "Wenn du nicht einverstanden bist, kannst du innerhalb eines Monats Einspruch einlegen.",
     "Ein Einspruch stoppt die Zahlung nicht automatisch."
   ],
-  "deadline": {"date": "2026-12-24", "kind": "pay", "description": "Bis dahin 412,00 € überweisen oder Einspruch einlegen.", "is_estimated": true},
+  "deadline": {"date": "2026-12-24", "kind": "pay", "description": "Bis dahin 412,00 € überweisen oder Einspruch einlegen.", "is_estimated": true, "basis": "after_receipt", "period_amount": 1, "period_unit": "months", "quote": "Die Abschlusszahlung ist innerhalb eines Monats nach Bekanntgabe dieses Bescheids zu entrichten."},
   "urgency": "medium",
   "amounts": [
     {"label": "Nachzahlung", "value": 412.00, "currency": "EUR"},
     {"label": "Festgesetzte Einkommensteuer", "value": 3865.00, "currency": "EUR"}
   ],
+  "scam_signs": [],
   "references": [
     {"label": "Steuernummer", "value": "214/5032/1187"},
-    {"label": "IBAN Finanzamt", "value": "DE86 3705 0198 0000 1234 56"},
+    {"label": "IBAN Finanzamt", "value": "DE46 3705 0198 0000 1234 56"},
     {"label": "Verwendungszweck", "value": "214/5032/1187 ESt 2025"}
   ],
   "steps": [

@@ -10,7 +10,7 @@
   "meal_name": "Rindfleisch mit Reis",
   "items": [
    {
-    "name": "Rindfleisch (gebraten, in Scheiben)",
+    "name": "Rindfleisch, gebraten",
     "grams": 180,
     "kcal": 390,
     "protein_g": 47,
@@ -18,22 +18,25 @@
     "fat_g": 22
    },
    {
-    "name": "Weißer Reis",
-    "grams": 220,
-    "kcal": 286,
-    "protein_g": 5,
-    "carbs_g": 62,
+    "name": "Weißer Reis, gekocht",
+    "grams": 250,
+    "kcal": 325,
+    "protein_g": 6,
+    "carbs_g": 71,
     "fat_g": 1
    }
   ],
   "total": {
-   "kcal": 676,
-   "protein_g": 52,
-   "carbs_g": 62,
+   "kcal": 715,
+   "protein_g": 53,
+   "carbs_g": 71,
    "fat_g": 23
   },
   "confidence": "medium",
-  "gain_tip": "Dazu ein Glas Vollmilch oder ein Joghurt für extra Kalorien und Protein.",
-  "note": "Die Portionsgröße der Fleischstücke und des Reises ist nur grob anhand des Tellers geschätzt."
+  "confidence_reason": "Das Rindfleisch und der Reis sind klar erkennbar, aber die genaue Zubereitung und Fettmenge sind nicht vollständig sichtbar.",
+  "mixed_dish": false,
+  "hidden_fat": "possible",
+  "gain_tip": "Füge etwas Olivenöl oder eine Avocado hinzu, um die Kalorien und gesunden Fette zu erhöhen.",
+  "note": "Die Portionsgrößen sind anhand des Tellers und der sichtbaren Menge geschätzt."
  }
 }
