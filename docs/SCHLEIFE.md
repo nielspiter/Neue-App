@@ -43,6 +43,14 @@ Erst der Champion, daraus ein Familien-Baustein im gemeinsamen Code, dann die Ge
 App-Strang des Champions erprobt und vom Kern-Strang in den Kern übernommen, sobald er sich bewährt hat; Geschwister
 bauen ihn nicht selbst nach.
 
+**Schnitt der Bausteine (Vorschlag Kern-Strang, übernommen):** kleine Bausteine, die mehrere Familien nutzen, getrennt
+in „Maschine“ (Kern: Daten, Logik, unauffällige Standard-Ansicht) und „Gesicht“ (App: Kacheln, Reihenfolge, Farben,
+Einstieg), damit die Apps nicht wieder gleich aussehen. 1. Ablage (Einträge mit Fotos, Feldern, Suche, Export).
+2. Verlauf und Wert (Zeitreihe, Summe, Kurve). 3. Stapel-Aufnahme. 4. Übergabe und Fotostudio (vorhanden).
+5. Dokument (markierte Stellen, Rückfrage, Schwärzen, PDF). 6. Tagebuch (Tagesziel, Wieder-Eintragen, Wochenblick).
+Je Baustein mindestens zwei sichtbar verschiedene Ausführungen und die Möglichkeit, nur die Daten zu nutzen.
+Reihenfolge: Ablage und Stapel-Aufnahme aus Wiederwert, dann Dokument, dann Tagebuch.
+
 „Fertig“ heißt für die erste App, in dieser Reihenfolge:
 1. Vorlagen-Blatt: jede Zeile gebaut und am Bildschirmfoto belegt oder mit Grund bewusst weggelassen.
 2. Wunschablauf des Inhabers: Foto, Preis, Plattform vorausgewählt, Anzeige, Übergabe in höchstens vier Tippern.

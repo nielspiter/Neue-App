@@ -10,10 +10,12 @@ Austausch in Runden: Liegt eine Datei aus docs/qualitaet/gegenlesen/ bei (frühe
 das Modell als Erwiderung. Höchstens drei Runden je Thema; Schluss, sobald kein Einwand mit Gewicht "hoch" mehr kommt.
 Aufruf: python3 qa/gegenlesen.py   (braucht OPENAI_API_KEY). Kostenbremse: höchstens MAX_AUFTRAEGE je Lauf.
 """
+import base64
 import datetime, json, os, re, sys, urllib.error, urllib.request
 
 MAX_AUFTRAEGE = 8
 MAX_ZEICHEN = 170000
+MAX_BILDER = 16
 # Vorgabe des Inhabers (28.11.2026): nur das stärkste Modell, kein Rückfall auf ein schwächeres.
 MODELLE = [os.environ.get("GEGENLESE_MODELL", "gpt-6.2-astra")]
 STUFE = os.environ.get("GEGENLESE_STUFE", "high")
@@ -130,19 +132,58 @@ Risikoklasse; Kaufarten; Stoppregeln; Fassung der Produktionsstraße)
 """
 
 
+APPURTEIL = """Du bist ein unabhängiger, sehr kritischer Gutachter für iPhone-Apps und beurteilst EINE fertige App.
+Der Inhaber ist kein Entwickler. Er hat die Vorversion selbst am iPhone getestet und fand sie oberflächlich, zu gleich
+aufgebaut wie die Schwester-Apps und nicht hochwertig. Seine Vorgaben, an denen du misst:
+1. Die App muss nicht klüger sein als ein allgemeiner KI-Chat, aber ihr Ergebnis darf nicht schlechter sein.
+2. Ihr Wert liegt darin, bei einer wiederkehrenden Tätigkeit schneller und einfacher zum Ergebnis zu führen als ein
+   neuer KI-Chat (wenige Tipper), und im Drumherum: Daten speichern und verwalten, Verlauf, Ziele, und der nächste
+   Schritt ist angebunden (teilen, übergeben, exportieren).
+3. Methode „beste Vorlage“: Die App soll die Summe der Vorteile der besten ähnlichen Apps als eigene Umsetzung haben,
+   deren Nachteile weglassen und Eigenes obendrauf setzen. Keine 1:1-Kopie.
+4. Eine App darf schmal und spezialisiert sein, muss dort aber Spitzenklasse sein.
+5. Aussehen: ruhig, hochwertig, wie von Apple, mit eigenem Farbakzent; nie billig, nie überladen, kein Baukasten-Look.
+6. Der wirkliche Hauptvorteil muss vom ersten Bildschirm an führen.
+
+Du bekommst Unterlagen (Soll-Konzept mit Vorlagen-Blatt, Vergleich mit den Vorlage-Apps, Befund eines internen Prüfers,
+Testberichte) und Bildschirmfotos der gebauten App. Sei streng und konkret, schmeichle nicht. Antworte auf Deutsch, in
+einfacher Sprache, mit diesen Abschnitten:
+A. Urteil in drei Sätzen: Würde ein Nutzer der Vorlage-Apps wechseln oder bleiben? Ist die App „so gut wie die
+   Konkurrenz“ bei Funktionen, Bedienung und Aussehen: ja, fast, nein?
+B. Noten von 1 (sehr gut) bis 6 je Vorgabe 1 bis 6, je mit einem Satz Begründung und Beleg (Bildschirm oder Unterlage).
+C. Bildschirm für Bildschirm: was hochwertig wirkt, was billig, überladen oder unklar wirkt, mit konkretem
+   Änderungsvorschlag (Abstände, Schrift, Farbe, Reihenfolge, Text). Nenne jeden Bildschirm beim Dateinamen.
+D. Vergleich mit den Vorlage-Apps: Welche Funktionen und Abläufe der Vorlagen fehlen noch oder sind schwächer?
+   Welche Nachteile der Vorlagen wurden unnötig übernommen? Wo ist die App besser?
+E. Die zehn wichtigsten Änderungen bis „Spitzenklasse“, nach Wirkung geordnet, jede so konkret, dass ein Entwickler
+   sie ohne Rückfrage umsetzen kann.
+F. Was du aus Fotos und Unterlagen nicht beurteilen kannst und am echten Gerät geprüft werden muss.
+G. Wo widersprichst du dem internen Prüfer, und warum?
+"""
+
+
 def sauber(t):
     """Keine persönlichen Angaben an den Dienst schicken."""
     t = re.sub(r"[\w.+-]+@[\w-]+\.[\w.]+", "[E-Mail entfernt]", t)
     return re.sub(r"\bNiels\b", "der Inhaber", t)
 
 
-def frage(text):
+def frage(text, bilder=()):
     """Fragt das Modell im Strom-Modus (hält die Verbindung bei langem Nachdenken offen), mit Wiederholung bei
     Netzfehlern. Erst mit Denkstufe, dann ohne (falls die Schnittstelle die Angabe ablehnt)."""
     letzter = None
     versuche = [(m, st) for m in MODELLE for st in (STUFE, STUFE, None)]
     for modell, stufe in versuche:
-        daten = {"model": modell, "messages": [{"role": "user", "content": text}], "max_completion_tokens": 30000,
+        inhalt = text
+        if bilder:
+            inhalt = [{"type": "text", "text": text}]
+            for pfad in bilder:
+                art = "png" if pfad.lower().endswith(".png") else "jpeg"
+                b64 = base64.b64encode(open(pfad, "rb").read()).decode()
+                inhalt.append({"type": "text", "text": f"Bildschirmfoto: {os.path.basename(pfad)}"})
+                inhalt.append({"type": "image_url",
+                               "image_url": {"url": f"data:image/{art};base64,{b64}", "detail": "high"}})
+        daten = {"model": modell, "messages": [{"role": "user", "content": inhalt}], "max_completion_tokens": 30000,
                  "stream": True, "stream_options": {"include_usage": True}}
         if stufe:
             daten["reasoning_effort"] = stufe
@@ -192,7 +233,10 @@ def main():
         name, _, rest = z.partition(":")
         # Liegt eine frühere Kritik oder Stellungnahme bei, ist es eine Erwiderungs-Runde.
         name = name.strip()
-        if name.startswith("dialog"):
+        bilder = []
+        if name.startswith("app-"):
+            text = APPURTEIL
+        elif name.startswith("dialog"):
             text = DIALOG
         elif name.startswith("plan"):
             text = PLAN
@@ -206,10 +250,14 @@ def main():
             if not os.path.exists(pfad):
                 print("fehlt:", pfad, file=sys.stderr)
                 continue
+            if pfad.lower().endswith((".jpg", ".jpeg", ".png")):
+                if len(bilder) < MAX_BILDER:
+                    bilder.append(pfad)
+                continue
             text += f"\n\n# Datei {pfad}\n\n" + open(pfad, encoding="utf-8").read()
         text = sauber(text)[:MAX_ZEICHEN]
         try:
-            modell, antwort, usage = frage(text)
+            modell, antwort, usage = frage(text, bilder)
         except RuntimeError as e:
             print(f"{name}: gescheitert ({e})", file=sys.stderr)
             fehler += 1

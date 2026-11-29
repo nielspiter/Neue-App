@@ -95,3 +95,108 @@ Neueste Runde oben. Ablauf: `docs/SCHLEIFE.md`.
   Modellwahl liegt als Geldfrage beim Inhaber (Empfehlung Terra).
 - **Kern:** Text-Modus, Rückfrage zum Ergebnis und durchscheinendes letztes Foto gebaut (vw10q6), Schwärzen folgt.
 
+## Runde 6 (29.11.2026, 00:21 UTC): Wiederwert zuerst, Familien
+
+- **Familien und Champions** vom Inhaber bestätigt (`docs/PORTFOLIO.md`), Schnitt der Bausteine in `docs/SCHLEIFE.md`.
+- **Wiederwert:** Stand f11ad63 auf TestFlight (22:44 UTC). Prüfer 72,0 Punkte, Abdeckung 66 %. Verdeckter Freigabesatz
+  20 von 22 ohne Befund, 2 Sperrfehler, nicht bestanden; Zählregel als Messlatte Nr. 35. Simulator-Test: Ablauf ohne
+  Fehler, 4 Tipper in Serie, etwa 17 s gegen 47 bis 70 s im neuen KI-Chat (Bedienzeiten geschätzt); Preis wirkte
+  schablonenhaft (zwei Teile je 15 €). Zweite Runde des Strangs auf e4wcma (Rezeptlücken, Preis je Teil begründet,
+  Rückfallweg zu Vinted, Menü mit Mittelknopf, „Angebot prüfen“), noch nicht im Sammelzweig.
+- **Beispielfotos:** fünf freie Fotos für Wiederwert (cznay1), Test-Strang holt sie für die übrigen Apps.
+- **Offen beim Inhaber:** Wahl des KI-Modells (Empfehlung Terra), Test der Übergabe an Vinted am iPhone.
+
+## Runde 7 (29.11.2026, 00:50 UTC): Astra beurteilt Wiederwert
+
+- **Auftrag des Inhabers:** fertige App testen und Astra nach seinen Vorgaben und im Vergleich zu den Wettbewerbern
+  urteilen lassen. Lauf 9 mit zehn Bildschirmfotos, Stand hebc7k 7750498, 0,44 $
+  (`docs/qualitaet/gegenlesen/app-wiederwert-1.md`).
+- **Urteil:** Nutzer der Vorlage-Apps würden vorerst bleiben. Funktionen nein, Bedienung fast, Aussehen fast. Noten
+  (1 bis 6): Ergebnis gegenüber KI-Chat 5, Tempo und Drumherum 3, beste Vorlage 3, Spitzenklasse im engen Gebiet 4,
+  Aussehen 3, Hauptvorteil führt 3. Nicht freigeben, bis der neue Stand den Vergleich mit dem Chat besteht.
+- **Übernommen (an den Wiederwert-Strang, Reihenfolge von Astra):** 1 nur belegte oder bestätigte Angaben ins Inserat,
+  3 Preisregel messen (gleiches Foto dreimal, Spanne trifft 8 von 10), 4 Übergabe bis zum ausgefüllten Entwurf am
+  iPhone messen, 5 Ergebnis als Entscheidung ordnen (Foto, einzeln/Paket/spenden, Spanne mit Grund, Plattform,
+  Übergabe), 6 Weg zur ersten Aufnahme (beschrifteter Mittelknopf „Erfassen“, „Angaben prüfen“ gegen „Angebot
+  prüfen“), 7 „Dir bleibt“ in Euro, 8 Bezahlseite (beide Tarife sichtbar), 9 Verlauf als Werkzeug statt Abzeichen.
+- **Zurückgestellt, mit Grund:** 2 echte Vergleichsverkäufe am Preis brauchen eine erlaubte Datenquelle (eBay-Zugang
+  ist eine Entscheidung des Inhabers); bis dahin klare Kennzeichnung „KI-Schätzung ohne bestätigte Vergleichsverkäufe“
+  und Link zu verkauften Artikeln. 10 mehrere Teile auf einem Foto erst nach den Messungen.
+- **Eigene Einschätzung:** Astra hat im Kern recht: Der nächste Schritt ist kein weiterer Bildschirm, sondern ein
+  bestandener Vergleich mit dem Chat und ein vollständiges Inserat am echten iPhone. Astra sah den Stand vor Runde 3
+  des Strangs (Demo-Foto, Fragebogen-Foto, Beleg-Link, Korrektur-Karte sind inzwischen gebaut).
+
+
+## Runde 8 (29.11.2026, 02:25 UTC): Modell-Regel des Inhabers, feste Preistabelle
+
+- **Entscheidung des Inhabers (29.11., 01:39 bis 01:43 UTC):** Bis zur Veröffentlichung bleibt die Foto-Auswertung aller
+  Apps beim günstigen heutigen Modell. Kein Geld für Modellvergleiche. Foto-Tests nur für den eigenen Teil (Anweisung an
+  die KI, Verarbeitung der Antwort), nur bei Änderungen daran, kleine Sätze, nie über alle Apps. Für Konzepte,
+  Verbesserung von Apps, Meinungen, Vergleiche und Bewertungen nur die besten Modelle (OpenAI: Astra, Claude: Fable).
+  Vor dem Einreichen einer App geht die Modellwahl mit Zahlen neu an ihn, danach wird neu gemessen.
+- **Folge für Prüfer und Astra:** Genauigkeit der Auswertung getrennt von Funktionen, Ablauf und Aussehen ausweisen
+  (hängt am Testmodell). Freigabe unverändert: bestanden wird mit dem Modell, mit dem veröffentlicht wird.
+- **Letzter Modellvergleich (0,42 €, 3eas0q aebc7ed):** heutiges Modell 4 von 11 richtig, Terra 9 von 11; Streuung je
+  Foto 34 % gegen 21 %. Kein weiterer Vergleich.
+- **Kern (vw10q6 2032af4):** Vermittler ohne Zufall (temperature 0), Nachschritt je Rezept (finalize).
+- **Wiederwert:** feste Preistabelle im Rezept (hebc7k 44564b3, Fassung 2 in 7bf5bc3): Modell liefert Warengruppe,
+  Preisklasse, Zustand; Spanne wird gerechnet. Messung mit dem Testmodell (0,26 €): versteckter Satz 26 von 27,
+  0 Sperrfehler, Streuung je Foto 0 % (vorher bis 75 %). Offen: Eichung an Verkaufspreisen, Freigabelauf mit
+  Luxus-Gürtel, App-Teil Runde 3 in den Sammelzweig und TestFlight, Prüfrunde 3, zweite Astra-Runde.
+- **GainPlate:** Nachschritt rechnet kcal fest aus den Nährwerten (rszyxa f457309). Handfest, Menüwahl, Pfotencheck
+  grün auf op1qxc, Einmischen beim Bau-Strang angefragt.
+- **OpenAI bisher im Monat:** rund 11,70 € laut Protokollen (Deckel 50 €).
+
+## Runde 9 (29.11.2026, 03:15 UTC): zweites Astra-Urteil über Wiederwert, Messlatte Nr. 36
+
+- **Messlatte Nr. 36** (Testphase ohne bezahlten Modell- oder Chat-Vergleich) geschrieben, vom Prüfer bestätigt, in den
+  Sammelzweig übernommen und an alle Stränge verteilt.
+- **Wiederwert vor dem Urteil:** Prüfrunde 3 mit 77,4 Punkten (vorher 72,0); Freigabelauf mit dem Testmodell 27 von 28,
+  0 Sperrfehler (gilt nur für das Testmodell); Runde 3 in TestFlight (Lauf 46215679931).
+- **Astra, Lauf 10 (0,57 $, `docs/qualitaet/gegenlesen/app-wiederwert-2.md`):** Funktionen fast, Bedienung fast,
+  Aussehen fast (vorher nein, fast, fast). Noten: Ergebnis gegenüber KI-Chat 4 (vorher 5), Tempo und Drumherum 2 (3),
+  beste Vorlage 3 (3), Spitzenklasse im engen Gebiet 4 (4), Aussehen 3 (3), Hauptvorteil führt 2 (3). TestFlight
+  weiterführen, noch nicht freigeben. Stärkster Bildschirm: der Stapel.
+- **Übernommen (an den Wiederwert-Strang):** 1 Herkunft des Preises je Ergebnis richtig ausweisen (Tabelle,
+  Modellschätzung, Wert unklar; kein „Zu teuer“ bei unklarem Wert), 4 dieselbe Prüfung vor jedem Export, 5 Beispiel mit
+  echtem Set und Reihenfolge des Ergebnisses (Spanne statt Einzelzahl als Hauptwert), 6 kürzerer Weg zur ersten
+  Aufnahme und lesbare Zustimmung, 7 „Dir bleibt“ nachrechenbar, 8 Bezahlseite auf kleinem Display, 9 „geschätzt →
+  erzielt“ im Verlauf, 10 Angebotsprüfung vorsichtiger formulieren. Dazu Belegbilder neu aufnehmen (Zustimmung war
+  weiß, „Erfassen“ und zweiter Tarif nicht sichtbar).
+- **Braucht Messung, kein Bau:** 2 Tabelle an nachgeschlagenen Verkäufen eichen (Test-Strang, von Hand), 3 Übergabe
+  bis zum ausgefüllten Entwurf am echten iPhone (Inhaber über TestFlight).
+- **Eigene Einschätzung:** Astra und Prüfer sind sich im Kern einig. Die nächste Runde zählt keine Funktionen mehr,
+  sondern legt zwei Belege vor: Vergleichsverkäufe und einen ausgefüllten Entwurf am iPhone.
+
+## Runde 10 und 11 (29.11.2026, 04:25 bis 06:25 UTC): Wiederwert Runde 4, Rotstift gestartet
+
+- **Wiederwert Runde 4** (hebc7k 9fb1aed0, dann f6cb03f1): Herkunft des Preises je Ergebnis, Spanne als Hauptwert,
+  Angebotsprüfung vorsichtiger, Einstieg gekürzt, „Dir bleiben“ als Rechnung, lesbare Zustimmung, beide Tarife,
+  „geschätzt → erzielt“, Hinweis „Übersichtsfoto ergänzen“. In TestFlight (Lauf 46226262240). Prüfrunde 4: 80,8
+  (vorher 77,4); der Prüfer übernimmt alle vier Widersprüche von Astra.
+- **Dritte Astra-Runde zurückgestellt:** erst mit Eichung der Preistabelle oder iPhone-Befund zur Übergabe, sonst
+  dasselbe Urteil noch einmal. Die Eichung (10 Modeteile, 10 andere Dinge gegen nachgeschlagene verkaufte Artikel)
+  wartet auf einen verbundenen Browser; der Inhaber ist gebeten, Chrome zu öffnen.
+- **Kern-Fehler gefunden:** Bezahlseite bricht den Jahrespreis bei großer Schrift Zeichen für Zeichen um (alle Apps).
+- **Rotstift als zweite App:** Runde 3 im Sammelzweig (Rückfrage, Schwärzen vor dem Senden, Korrekturbogen,
+  Fehlersammlung, echte Beispiele), Abdeckung 88 %, Prüfrunde 3: 76,7 (vorher 69,8). Grenze des Testmodells: deutsche
+  Kinderschrift (1 von 4 Rechtschreibfehlern), gehört in die Modellwahl vor dem Einreichen. Runde 4 mit den Lehren aus
+  den Astra-Urteilen über Wiederwert läuft; danach Astra-Runde für Rotstift.
+- **GainPlate:** 81,4; feste Portions-Anker (Wiederholung 0,9 %).
+
+## Runde 12 (29.11.2026, 08:35 UTC): erstes Astra-Urteil über Rotstift
+
+- **Stand davor:** Rotstift Runde 4 (sdktc6 ba6b76be, im Sammelzweig 5050e3bc), Prüfer 81,1. Wiederwert: Begrüßung mit
+  echtem Beispiel und Kern-Korrektur der Bezahlseite im Sammelzweig; es fehlen nur noch die zwei Belege (Preise an
+  Verkäufen, Übergabe am iPhone).
+- **Astra, Lauf 11 (0,52 $, `docs/qualitaet/gegenlesen/app-rotstift-1.md`):** Funktionen fast, Bedienung fast,
+  Aussehen fast. Noten: Ergebnis gegenüber KI-Chat 4 (vorläufig), Tempo und Drumherum 2, beste Vorlage 3,
+  Spitzenklasse 3, Aussehen 3, Hauptvorteil führt 2. Schwerster Mangel, unabhängig vom Modell: Eine unklar gelesene
+  Ziffer wird in Kinderansicht und Korrekturbogen schon als falsch gezeigt.
+- **Übernommen (an den Rotstift-Strang, Reihenfolge von Astra):** 1 „Offen“ als eigener Zustand überall, 2 Versand von
+  Kinderarbeiten nachprüfbar (Hinweis vor dem Senden, auch bei „Frag nach“), 3 Ergebnis mit der Stelle im Foto
+  verbinden, 4 Leseprüfung vor die Zusammenfassung, 5 je eine Hauptaktion bei Erststart und Wiederkehr, 6 gezieltes
+  Übungsblatt, 7 Kindererklärung kürzen, 8 ein Lernziel verfolgen, 9 Oberfläche vereinheitlichen, 10 Kaufseite.
+- **Beim Inhaber:** rechtliche Prüfung, ob Arbeiten von Kindern an einen KI-Dienst in den USA gesendet werden dürfen.
+- **Übertrag auf alle Apps:** Ein unsicheres Ergebnis darf in keiner Folgeansicht (Export, PDF, Verlauf, Statistik) als
+  sicher erscheinen; derselbe Zustand muss überall gelesen werden.
