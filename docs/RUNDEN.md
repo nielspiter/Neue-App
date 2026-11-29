@@ -167,3 +167,19 @@ Neueste Runde oben. Ablauf: `docs/SCHLEIFE.md`.
   bis zum ausgefüllten Entwurf am echten iPhone (Inhaber über TestFlight).
 - **Eigene Einschätzung:** Astra und Prüfer sind sich im Kern einig. Die nächste Runde zählt keine Funktionen mehr,
   sondern legt zwei Belege vor: Vergleichsverkäufe und einen ausgefüllten Entwurf am iPhone.
+
+## Runde 10 und 11 (29.11.2026, 04:25 bis 06:25 UTC): Wiederwert Runde 4, Rotstift gestartet
+
+- **Wiederwert Runde 4** (hebc7k 9fb1aed0, dann f6cb03f1): Herkunft des Preises je Ergebnis, Spanne als Hauptwert,
+  Angebotsprüfung vorsichtiger, Einstieg gekürzt, „Dir bleiben“ als Rechnung, lesbare Zustimmung, beide Tarife,
+  „geschätzt → erzielt“, Hinweis „Übersichtsfoto ergänzen“. In TestFlight (Lauf 46226262240). Prüfrunde 4: 80,8
+  (vorher 77,4); der Prüfer übernimmt alle vier Widersprüche von Astra.
+- **Dritte Astra-Runde zurückgestellt:** erst mit Eichung der Preistabelle oder iPhone-Befund zur Übergabe, sonst
+  dasselbe Urteil noch einmal. Die Eichung (10 Modeteile, 10 andere Dinge gegen nachgeschlagene verkaufte Artikel)
+  wartet auf einen verbundenen Browser; der Inhaber ist gebeten, Chrome zu öffnen.
+- **Kern-Fehler gefunden:** Bezahlseite bricht den Jahrespreis bei großer Schrift Zeichen für Zeichen um (alle Apps).
+- **Rotstift als zweite App:** Runde 3 im Sammelzweig (Rückfrage, Schwärzen vor dem Senden, Korrekturbogen,
+  Fehlersammlung, echte Beispiele), Abdeckung 88 %, Prüfrunde 3: 76,7 (vorher 69,8). Grenze des Testmodells: deutsche
+  Kinderschrift (1 von 4 Rechtschreibfehlern), gehört in die Modellwahl vor dem Einreichen. Runde 4 mit den Lehren aus
+  den Astra-Urteilen über Wiederwert läuft; danach Astra-Runde für Rotstift.
+- **GainPlate:** 81,4; feste Portions-Anker (Wiederholung 0,9 %).
