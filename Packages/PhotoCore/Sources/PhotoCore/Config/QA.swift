@@ -47,10 +47,12 @@ enum QA {
     static var shotPhoto: UIImage? {
         #if DEBUG
         if let first = photos.first { return first }
-        if let image = UIImage(named: "demo-scan") { return image }
-        for type in ["jpg", "jpeg", "png", "heic"] {
-            if let path = Bundle.main.path(forResource: "demo-scan", ofType: type), let image = UIImage(contentsOfFile: path) {
-                return image
+        for name in ["demo-scan", "demo-photo"] {
+            if let image = UIImage(named: name) { return image }
+            for type in ["jpg", "jpeg", "png", "heic"] {
+                if let path = Bundle.main.path(forResource: name, ofType: type), let image = UIImage(contentsOfFile: path) {
+                    return image
+                }
             }
         }
         #endif

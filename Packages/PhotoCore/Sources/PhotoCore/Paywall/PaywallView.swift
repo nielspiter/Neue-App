@@ -83,8 +83,12 @@ public struct PaywallView: View {
     private var bestTrialDays: Int { offers.map { $0.trialDays }.max() ?? 0 }
     /// Nur für automatische Bildschirmfotos (`-showPaywall YES`): Lädt Apple im Simulator keine Abos,
     /// zeigt die Seite Beispielpreise, damit Aufbau, Vorauswahl und Preisangaben prüfbar sind.
+    /// Dasselbe gilt, wenn der Simulator Testpreise in einer fremden Währung liefert (z. B. Dollar bei deutscher Sprache).
     private var showsSamplePrices: Bool {
-        purchases.products.isEmpty && UserDefaults.standard.bool(forKey: "showPaywall")
+        guard UserDefaults.standard.bool(forKey: "showPaywall") else { return false }
+        if purchases.products.isEmpty { return true }
+        guard let local = Locale.current.currency?.identifier else { return false }
+        return purchases.products.contains { $0.priceFormatStyle.currencyCode != local }
     }
     /// Angebote in der Reihenfolge Jahr, Monat, Woche.
     private var offers: [PlanOffer] {
@@ -128,10 +132,11 @@ public struct PaywallView: View {
                         plans(sideBySide: theme.layout.shell != .classic)
                         if bestTrialDays > 0 { trialNote }
                     case .calm:
+                        // Preis, Abbuchungstag und „was gratis bleibt" stehen ohne Scrollen sichtbar oben.
                         calmTop
-                        calmBenefits
                         plans(sideBySide: false)
                         calmFacts
+                        calmBenefits
                     }
                 }
                 .padding(.horizontal, 22)
@@ -200,12 +205,12 @@ public struct PaywallView: View {
     private var calmTop: some View {
         VStack(spacing: 16) {
             Image(systemName: content.symbol)
-                .font(.system(size: 40, weight: .semibold))
+                .font(.system(size: 32, weight: .semibold))
                 .foregroundStyle(theme.accent)
                 .accessibilityHidden(true)
             headlineTexts
         }
-        .padding(.top, 8)
+        .padding(.top, -12)
     }
 
     /// Vorteile als schlichte Zeilen mit Trennlinien, wie eine Liste in den iPhone-Einstellungen.
