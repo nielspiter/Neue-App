@@ -276,6 +276,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
                 case .redact(let images):
                     RedactionView(
                         images: images, config: config.redaction ?? RedactionConfig(),
+                        sendsFineDetail: config.sendsFineDetail,
                         onDone: { redacted in start(redacted, reanalysis: false) },
                         onRetake: { withAnimation { phase = .capture } },
                         onClose: close

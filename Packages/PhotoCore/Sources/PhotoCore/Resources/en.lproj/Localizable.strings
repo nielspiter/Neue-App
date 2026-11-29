@@ -245,6 +245,11 @@
 "redact.next" = "Next photo";
 "redact.send" = "Send like this";
 "redact.private" = "Blacking out happens on your iPhone. Only the blacked-out photo is sent and stored.";
+"redact.outgoing.show" = "See what is sent";
+"redact.outgoing.title" = "What is sent";
+"redact.outgoing.hint" = "Exactly this image leaves your iPhone: redacted, reduced in size and without location or camera data.";
+"redact.outgoing.facts" = "%1$@ pixels · %2$@ · no location data";
+"redact.outgoing.photo" = "Photo %d as it will be sent";
 "redact.bar" = "Black bar";
 "redact.bar.hint" = "Double tap removes the bar";
 "onboarding.skip" = "Skip";

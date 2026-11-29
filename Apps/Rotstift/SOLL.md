@@ -102,6 +102,29 @@ Ergebnis: 7 belegt, 3 teilweise.
 
 **Punktzahl bleibt 83,3.** Rest: Der Satz in der Kinderansicht nennt nach der Entscheidung noch „bei 12 · 12 schauen wir noch zusammen aufs Blatt“ (`4g`); laut Strang behoben, noch nicht gebaut. Dass es keine Ausschnitte zu jeder Aufgabe gibt, werte ich nicht als Mangel: Positionen zu erfinden wäre schlechter als ganzes Blatt plus Abschrift. Offen bleiben der Gerätetest des Versands, A16 und die Rechtsfrage.
 
+### Siebte Prüfung nach Urteil 2 (2026-11-29, 19:45 UTC, Sammelzweig `f054b3e6`, App-Code `73c09530` von 18:49 UTC, 21 Fotos von 19:09 UTC; nur aus Code, Tests und Bildern)
+
+**Geprüfte Punktzahl (F3.2): 84,6 von 100** (vorher 83,3) · Teil A 33,3 (35 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 36,3 (29 von 32). Produkt 28 von 34, Genauigkeit 7 von 8. Diese Zahl gilt. Nicht einreichbar.
+
+| Punkt aus Abschnitt E (Urteil 2) | Stand |
+| --- | --- |
+| 1 „Ohne diese Aufgabe werten“ | belegt (`4i`, `4j`, `4k`, Test `testUnreadableTaskCanBeLeftOutOfTheGrade`); Mappe und PDF mit diesem Vermerk ohne Bild |
+| 2 Eine Hauptaktion auf „Heute“ | belegt |
+| 3 Doppelte gelbe Karte | belegt, nur noch eine |
+| 4 Übungsblatt | teilweise: Namensfeld, Datum, einheitliche Schreibweise belegt; das Blatt im Bild hat drei Aufgaben statt zehn |
+| 5 Sterne eindeutig | belegt: nicht gewertete Aufgabe als Strich statt Stern |
+| 6 Nächste Arbeit, offene Lesungen gesammelt | Mappe „Lesung prüfen (1)“ belegt; Knopf „Nächste Arbeit fotografieren“ ohne Bild |
+| 7 Lernstand nach Fach | belegt; nach Kind nicht zu sehen |
+| 8 Kopfleiste deckend | in den Bildern liegt nichts mehr über Text |
+| 9 Sende-Beleg am Gerät | offen |
+| 10 Zeichen oben rechts | belegt („Noch 3 gratis“) |
+
+**Kind-Satz (Nachtrag aus der sechsten Prüfung):** behoben, `4g` zeigt „5 von 6 Aufgaben richtig! Schau dir die Aufgaben mit Kreuz an“.
+
+**Neuer Einwand zu Nr. 37 (gleiche Grundmenge):** Nach „Ohne diese Aufgabe werten“ steht in „Für mich“ richtig „4 von 5 Punkten“, in „Fürs Kind“ aber „4 von 6 Aufgaben richtig!“ und in der Liste „4/6 richtig“. Die nicht gewertete Aufgabe zählt dort im Nenner mit, das Kind sieht also zwei fehlende statt einer. Bitte überall „4 von 5“. Außerdem sagt der Text in `4j` weiter „Aufgabe e) ist offen, bitte am Blatt prüfen“, obwohl sie gerade herausgenommen wurde.
+
+**Weiter offen:** Notenschlüssel „Noten 1 bis 6 (Deutschland)“ ohne Stand und Bundesland (B6.2), A16, Gerätetest von Schwärzen und Senden, deutsche Handschrift, Rechtsfrage Kinderdaten.
+
 Quelle der Marktdaten: `docs/branche/06-alltag-natur-schrift.md`, Abschnitt „Rotstift“.
 Geprüft wurde nur am Code und an den neun Bildschirmfotos `docs/screenshots/Rotstift-*.jpg`. Es gab noch keinen
 Rundgang im Simulator (Stufe 1) und keine Testfotos gegen die KI (Stufe 2). Was nur so zu prüfen wäre, ist höchstens

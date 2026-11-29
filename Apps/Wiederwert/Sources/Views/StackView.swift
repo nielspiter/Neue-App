@@ -212,6 +212,11 @@ struct StackItemView: View {
                         platform: $platform,
                         edits: $edits,
                         onChange: {},
+                        priceIsOrientation: item.askingPrice > 0 && PriceOrigin(rawValue: item.priceOrigin) == .orientation,
+                        onConfirmPrice: {
+                            Haptics.tick()
+                            item.priceOrigin = PriceOrigin.own.rawValue
+                        },
                         onCopied: markReady
                     )
                     Button {

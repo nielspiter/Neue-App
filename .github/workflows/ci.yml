@@ -64,7 +64,10 @@ jobs:
         run: |
           SIM=$(../../scripts/pick_simulator.sh)
           set -o pipefail
-          xcodebuild test -scheme PhotoCore -destination "id=$SIM" -skipPackagePluginValidation | tail -n 80
+          # Das Paket hat mehrere Module; das Schema für das ganze Paket enthält alle Tests.
+          SCHEME=PhotoCore
+          if xcodebuild -list 2>/dev/null | grep -q "PhotoCore-Package"; then SCHEME=PhotoCore-Package; fi
+          xcodebuild test -scheme "$SCHEME" -destination "id=$SIM" -skipPackagePluginValidation | tail -n 80
 
   apps:
     name: App bauen

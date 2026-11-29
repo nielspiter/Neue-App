@@ -89,6 +89,8 @@ struct RedactionView: View {
     @Environment(\.theme) private var theme
     let images: [UIImage]
     let config: RedactionConfig
+    /// Ob die Fotos in feiner Auflösung gesendet werden (kleine Schrift). Bestimmt die Größe in der Vorschau.
+    var sendsFineDetail = false
     let onDone: ([UIImage]) -> Void
     let onRetake: () -> Void
     let onClose: () -> Void
@@ -97,10 +99,12 @@ struct RedactionView: View {
     @State private var page = 0
     @State private var draft: CGRect?
     @State private var isSearching = true
+    @State private var showsOutgoing = false
 
-    init(images: [UIImage], config: RedactionConfig, onDone: @escaping ([UIImage]) -> Void, onRetake: @escaping () -> Void, onClose: @escaping () -> Void) {
+    init(images: [UIImage], config: RedactionConfig, sendsFineDetail: Bool = false, onDone: @escaping ([UIImage]) -> Void, onRetake: @escaping () -> Void, onClose: @escaping () -> Void) {
         self.images = images
         self.config = config
+        self.sendsFineDetail = sendsFineDetail
         self.onDone = onDone
         self.onRetake = onRetake
         self.onClose = onClose
@@ -158,9 +162,14 @@ struct RedactionView: View {
                 .buttonStyle(.primary)
                 .disabled(isSearching)
             }
-            Button(L("failure.retake"), action: onRetake)
-                .font(theme.font(.subheadline, weight: .medium))
-                .foregroundStyle(.secondary)
+            HStack(spacing: 22) {
+                Button(L("failure.retake"), action: onRetake)
+                // Zeigt das Bild genau so, wie es das iPhone verlässt: geschwärzt, verkleinert, ohne Ortsangaben.
+                Button(L("redact.outgoing.show")) { showsOutgoing = true }
+                    .disabled(isSearching)
+            }
+            .font(theme.font(.subheadline, weight: .medium))
+            .foregroundStyle(.secondary)
             Label(L("redact.private"), systemImage: "lock.fill")
                 .font(theme.font(.caption))
                 .foregroundStyle(.secondary)
@@ -169,12 +178,22 @@ struct RedactionView: View {
         .padding(.horizontal, 20)
         .padding(.vertical, 10)
         .screenBackground()
+        .sheet(isPresented: $showsOutgoing) {
+            OutgoingPreview(
+                images: zip(images, rects).map { Redaction.apply($1, to: $0) }, fine: sendsFineDetail
+            )
+            .environment(\.theme, theme)
+        }
         .task {
             for index in images.indices {
                 let found = await Redaction.suggestions(for: images[index], config: config)
                 if !found.isEmpty { rects[index] = found }
             }
             isSearching = false
+            #if DEBUG
+            // Automatische Bildschirmfotos: `-shotOutgoing YES` öffnet die Vorschau „So geht es hinaus" direkt.
+            if UserDefaults.standard.bool(forKey: "shotOutgoing") { showsOutgoing = true }
+            #endif
         }
     }
 
@@ -241,3 +260,70 @@ struct RedactionView: View {
         return CGRect(x: rect.minX / size.width, y: rect.minY / size.height, width: rect.width / size.width, height: rect.height / size.height)
     }
 }
+
+/// „So geht es hinaus": die Fotos genau so, wie sie das iPhone verlassen (geschwärzt, verkleinert, neu gezeichnet und
+/// damit ohne Ortsangaben und Kameradaten), mit Größe in Pixeln und Dateigröße.
+struct OutgoingPreview: View {
+    @Environment(\.theme) private var theme
+    @Environment(\.dismiss) private var dismiss
+    let images: [UIImage]
+    let fine: Bool
+
+    /// Dieselbe Aufbereitung wie beim Senden (`ImagePrep.uploadJPEG`).
+    private var outgoing: [Outgoing] {
+        images.compactMap { image in
+            guard let data = ImagePrep.uploadJPEG(image, fine: fine), let shown = UIImage(data: data) else { return nil }
+            return Outgoing(image: shown, bytes: data.count)
+        }
+    }
+
+    struct Outgoing {
+        let image: UIImage
+        let bytes: Int
+
+        /// Größe in Pixeln, z. B. „1536 × 2048".
+        var pixels: String {
+            let width = Int((image.size.width * image.scale).rounded())
+            let height = Int((image.size.height * image.scale).rounded())
+            return "\(width) × \(height)"
+        }
+
+        var size: String { ByteCountFormatter.string(fromByteCount: Int64(bytes), countStyle: .file) }
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(spacing: 18) {
+                    Text(L("redact.outgoing.hint"))
+                        .font(theme.font(.subheadline))
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                    ForEach(Array(outgoing.enumerated()), id: \.offset) { item in
+                        VStack(spacing: 8) {
+                            Image(uiImage: item.element.image)
+                                .resizable()
+                                .scaledToFit()
+                                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                .accessibilityLabel(L("redact.outgoing.photo", item.offset + 1))
+                            Text(L("redact.outgoing.facts", item.element.pixels, item.element.size))
+                                .font(theme.font(.footnote))
+                                .foregroundStyle(.secondary)
+                                .multilineTextAlignment(.center)
+                        }
+                    }
+                }
+                .padding(20)
+            }
+            .navigationTitle(L("redact.outgoing.title"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(L("common.close")) { dismiss() }
+                }
+            }
+        }
+    }
+}
+

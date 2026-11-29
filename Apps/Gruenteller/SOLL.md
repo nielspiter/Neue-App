@@ -52,6 +52,14 @@ Stand: Sammelzweig `b349107d`, App-Code `f6c07a9c` (29.11. 09:13 UTC). Fotos „
 
 **Rest:** Das Bild `2-ziele` ist mit 21 KB auffällig klein, bitte prüfen, ob es den fertigen Bildschirm zeigt. „Einkauf“ und „Verlauf“ sind weiter vom 28.11. Sonst gilt die Liste der dritten Prüfung (kein gültiger Lauf, größte Schrift, Kennzahlen des Rundgangs).
 
+### Zweites Nachsehen zur dritten Prüfung (2026-11-29, 20:20 UTC, Sammelzweig `5805055b`, Fotos von 19:51 UTC)
+
+**Geprüfte Punktzahl (F3.2): 80,2 von 100** (vorher 77,8) · Teil A 31,4 (33 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 33,8 (22 von 26). Produkt 29 von 34, Genauigkeit 4 von 8. Diese Zahl gilt. Nicht einreichbar.
+
+**Jetzt mit Bild belegt:** Der Plan endet mit „Die ersten 3 Fotos sind gratis, ganz ohne Abo“ und „Los geht's“, zusammen mit `entry: .planThenMain` ist A1 erfüllt. Im Verlauf trägt der unsichere Teller „unsicher geschätzt“ und „ca. 24 g“, die anderen nicht. Nr. 37 hält damit in Ergebnis, Woche, Verlauf und Export.
+
+**Weiter offen:** kein gültiger Freigabe-Lauf für das heutige Rezept (A12 bleibt „teilweise“), größte Schrift mit Kaufknopf, Bild „Einkauf“ vom 28.11., Kennzahlen des alten Rundgangs (Kontrast, Vorlese-Texte), zwei fehlende Kern-Bausteine aus dem Vorlagen-Blatt. Im Verlauf steht je Teller nur Eiweiß als Zahl, bei einer App für sechs Nährstoffe wirkt das zufällig.
+
 Quelle der Marktdaten: `docs/branche/01-essen-ziele.md`, Abschnitt „Grünteller“, dazu die gruppenübergreifenden
 Lehren dort. Gruppe der Messlatte: B1 (Essen und Ziele). Steckbrief: `docs/WELLE2.md`, Zeile 11 (Ordner `Gruenteller`,
 Proxy-ID `vegan`).
@@ -289,6 +297,7 @@ höchstens als „teilweise“, wenn es vom Kern abhängt.
 | 3c | 2026-11-28 | nicht neu bewertet | Familie mit Champion GainPlate: nur noch Soll, Rezept und Fehler. Rezept liest Etiketten und Speisekarten (Nr. 26) und schätzt bei geteilten Gerichten eine Portion; Wochen-Seite ohne doppelten Foto-Knopf (Hauptweg ist der runde Knopf); Verlauf als CSV. Beispiel-Teller mit echten, gemeinfreien Fotos (Curry, Bowl, Tofu-Pfanne; Lizenzen in `Resources/DemoPhotos/LIZENZEN.md`) |
 | 3d | 2026-11-29 | nicht neu bewertet | Messlatte Nr. 37: unsichere Teller zählen mit, bleiben aber in Woche („2 von 9 Tellern nur unsicher geschätzt“), Text-Export und CSV als unsicher erkennbar, mit Vegan-Einschätzung; ein Export-Baustein für alle Ansichten; fester Testfall `testUncertainPlateStaysUncertainEverywhere` (Beleg: Code, Test; ungebaut) |
 | 3e | 2026-11-29 | Gegenprüfung 76,3 (Fassung 3.2, Stand b349107d) | Antwort auf die dritte Prüfung: (2) Einstieg auf `.planThenMain` wie in `docs/VARIANTEN.md`, die Bezahlseite kommt erst, wenn die Gratis-Fotos verbraucht sind. (3) Beispieldaten mit einem unsicher erkannten Mittagessen, damit Woche und Verlauf Nr. 37 im Bild zeigen. (4) Verlauf-Zeile zeigt „unsicher geschätzt“ und Eiweiß als „ca. … g“. Neues Bild vom Licht-Blatt (`3c-licht-blatt`), Einkauf und Verlauf werden beim nächsten Bau neu aufgenommen (Beleg: Code; ungebaut) |
+| 3f | 2026-11-29 | Gegenprüfung 77,8 | Bilder nachgereicht: Plan-Seite zeigt fertig aufgebaut „Die ersten 3 Fotos sind gratis, ganz ohne Abo“ über „Los geht's“ (Beleg für `.planThenMain`, Bild `2-ziele`, vorher mitten im Aufbau fotografiert); neues Bild `6b-verlauf-teller` mit der Zeile „unsicher geschätzt“ (Beleg: Code; ungebaut) |
 
 **Nächste Runde:** Zutat ergänzen und neu auswerten (P5, A11); Datenschutz-Satz direkt vor der Kamera (A17, besser im
 Kern); Bildschirmfotos der neuen Fassung prüfen; Testfotos gegen das Rezept (Stufe 2).
