@@ -112,11 +112,13 @@ struct CorrectionRow: View {
                         Text(T("row.open"))
                     }
                 }
-                if correction.excludedTasks > 0 {
-                    Text(correction.excludedTasks == 1 ? T("excluded.one") : T("excluded.many", correction.excludedTasks))
-                }
                 .font(.system(.caption))
                 .foregroundStyle(Color.subtleText)
+                if correction.excludedTasks > 0 {
+                    Text(correction.excludedTasks == 1 ? T("excluded.one") : T("excluded.many", correction.excludedTasks))
+                        .font(.system(.caption))
+                        .foregroundStyle(Color.subtleText)
+                }
             }
             Spacer(minLength: 4)
             if let grade = correction.grade {
