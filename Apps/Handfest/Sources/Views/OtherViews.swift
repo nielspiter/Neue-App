@@ -33,6 +33,7 @@ struct CasesView: View {
                 .padding(.horizontal, 20)
                 .padding(.bottom, 24)
             }
+            .contentMargins(.bottom, 72, for: .scrollContent)
             .screenBackground()
             .navigationTitle(T("tab.cases"))
             .navigationDestination(item: $openCase) { item in CaseDetailView(item: item) }
@@ -69,7 +70,8 @@ struct LedgerView: View {
                         VStack(alignment: .leading, spacing: 6) {
                             Text(T("ledger.saved")).font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.secondary)
                             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                                CountUp(summary.saved, font: .system(size: 56, weight: .heavy, design: theme.fontDesign))
+                                Text(T("approx.short")).font(.system(size: 30, weight: .bold, design: theme.fontDesign))
+                                CountUp((summary.saved / 10).rounded() * 10, font: .system(size: 56, weight: .heavy, design: theme.fontDesign))
                                 Text("€").font(.system(size: 30, weight: .bold, design: theme.fontDesign))
                             }
                             .foregroundStyle(theme.gradient)
@@ -105,7 +107,7 @@ struct LedgerView: View {
                                         VStack(alignment: .trailing, spacing: 2) {
                                             Text(Euro.amount(item.finalCost)).font(theme.font(.subheadline, weight: .bold)).monospacedDigit()
                                             if saved > 0 {
-                                                Text(T("ledger.row.saved", Euro.amount(saved))).font(.caption).foregroundStyle(theme.accent)
+                                                Text(T("ledger.row.saved", Euro.approx(saved))).font(.caption).foregroundStyle(theme.accent)
                                             }
                                         }
                                     }
@@ -119,6 +121,7 @@ struct LedgerView: View {
                 .padding(.horizontal, 20)
                 .padding(.bottom, 24)
             }
+            .contentMargins(.bottom, 72, for: .scrollContent)
             .screenBackground()
             .navigationTitle(T("tab.ledger"))
         }

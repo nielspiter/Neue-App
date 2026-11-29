@@ -1,5 +1,5 @@
 /* Texte der App Entdeckerfuchs */
-"tab.home" = "Explore";
+"tab.home" = "Home";
 "tab.album" = "Album";
 "tab.quiz" = "Quiz";
 "tab.parents" = "Parents";
@@ -66,7 +66,7 @@
 "consent.price" = "%d discoveries a day are free, forever. For more, you can get a family subscription in the parents' area.";
 "consent.price.real" = "%d discoveries a day are free, forever. For unlimited ones there is a family subscription in the parents' area, for example %@ a year.";
 "consent.keep" = "Keep photos in the album";
-"consent.keep.sub" = "Off: the album shows a sticker instead of the photo. On: a small photo stays on this iPhone.";
+"consent.keep.sub" = "Off: the album shows a sticker instead of the photo. On: a small copy of the photo is added to the album.";
 "consent.agree" = "I agree";
 "consent.later" = "Decide later";
 "consent.footer" = "You can withdraw this at any time in the parents' area. The privacy policy is in the parents' area too.";
@@ -261,3 +261,38 @@
 "num.17" = "seventeen";
 "num.18" = "eighteen";
 "num.19" = "nineteen";
+
+"home.where" = "Tap the binoculars below to explore.";
+"home.where.left" = "Tap the binoculars below. %d left today.";
+"seed.tip.vehicles" = "Ask at dinner: which vehicles did you see today?";
+"seed.tip.plants" = "Blow a dandelion together and count how far the seeds fly.";
+"seed.tip.animals" = "Look for snail trails on the path together tomorrow.";
+"seed.tip.nature" = "What shape is the next cloud? Take turns guessing.";
+"seed.tip.home" = "Let your child help with the whisk next time you bake.";
+"seed.tip.buildings" = "Count all the bridges on your next walk.";
+
+"followup.title" = "Ask the fox";
+"followup.hint" = "Shows the answer and reads it aloud.";
+"rank.0" = "Fox cub";
+"rank.1" = "Track finder";
+"rank.2" = "Pathfinder";
+"rank.3" = "Nature expert";
+"rank.4" = "World explorer";
+"rank.5" = "Master fox";
+"rank.label" = "Your rank: %@";
+"rank.next" = "%d more finds until “%@”";
+"rank.top" = "Top rank reached. Keep going!";
+"album.mode" = "View";
+"album.mode.pages" = "Pages";
+"album.mode.timeline" = "Timeline";
+"book.file" = "Explorer book";
+"book.title" = "Our explorer book";
+"book.cover" = "%d discoveries, collected with Explorer Fox.";
+"book.footer" = "Explanations by an AI, simplified for children. Never eat mushrooms, berries or wild plants.";
+"reminder.title" = "Time for an explorer walk";
+"reminder.body" = "What will you find outside today? The fox is waiting for new stickers.";
+"parents.share" = "Share and remind";
+"parents.book" = "Share explorer book as PDF";
+"parents.reminder" = "Remind us on Saturdays to go exploring";
+"parents.share.footer" = "The book is made on this iPhone, with all finds and, if kept, the photos. You decide who gets it.";
+"features.title" = "How to spot it";

@@ -29,8 +29,30 @@ final class HaarbildTests: XCTestCase {
         XCTAssertFalse(analysis.isUsable)
         analysis.issue = "none"
         analysis.zones = analysis.zones.map { ZoneRating(zone: $0.zone, density: 0, comment: "") }
-        XCTAssertFalse(analysis.isUsable, "Ohne sichtbare Zone kein Ergebnis")
+        analysis.scalp = "not_visible"
+        analysis.hairCondition = nil
+        XCTAssertFalse(analysis.isUsable, "Ohne Zone, Kopfhaut und Haarzustand kein Ergebnis")
         XCTAssertNil(analysis.density(.crown))
+    }
+
+    /// Nahaufnahme von Kopfhaut oder Längen: Ergebnis ja, aber zählt nicht für den Verlauf.
+    func testCloseUpIsUsableButNotForTrend() throws {
+        var analysis = try demo()
+        XCTAssertNil(analysis.answer, "Ältere Checks ohne Antwort-Feld lesen sich weiter")
+        analysis.zones = analysis.zones.map { ZoneRating(zone: $0.zone, density: 0, comment: "") }
+        analysis.scalp = "flaky"
+        analysis.answer = "Das sieht nach trockenen Schuppen aus."
+        XCTAssertTrue(analysis.isUsable)
+        XCTAssertFalse(analysis.hasZones)
+
+        let container = try ModelContainer(for: HairCheck.self, Treatment.self,
+                                           configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let context = ModelContext(container)
+        let full = HairCheck(date: .now.addingTimeInterval(-86_400 * 30), photo: nil, analysis: try demo())
+        let closeUp = HairCheck(photo: nil, analysis: analysis)
+        context.insert(full)
+        context.insert(closeUp)
+        XCTAssertTrue([closeUp, full].latestReliable === full)
     }
 
     func testIndexFallsBackToZones() throws {

@@ -9,120 +9,122 @@
   "is_food_scene": true,
   "ingredients": [
    {
-    "name": "Hartkäse-Mix (verschiedene Käsesorten, geschnitten)",
-    "amount": "große Platte, mehrere Sorten in Scheiben/Würfeln",
+    "name": "verschiedene Käsesorten (hart/weich, teils mit Kräutern/Pfeffer/Edelschimmel)",
+    "amount": "mehrere Plattenstücke auf einer großen Platte",
     "category": "dairy",
-    "use_within_days": 3,
-    "est_value": 18
+    "use_within_days": 5,
+    "est_value": 18,
+    "confidence": "high"
+   },
+   {
+    "name": "grüne Oliven",
+    "amount": "mehrere Häufchen",
+    "category": "other",
+    "use_within_days": 21,
+    "est_value": 2.5,
+    "confidence": "high"
    },
    {
     "name": "Radieschen",
     "amount": "mehrere Stück",
     "category": "produce",
     "use_within_days": 3,
-    "est_value": 1.5
+    "est_value": 1.5,
+    "confidence": "high"
    },
    {
-    "name": "Grüne Oliven",
-    "amount": "eine kleine Handvoll",
-    "category": "other",
-    "use_within_days": 21,
-    "est_value": 1.8
-   },
-   {
-    "name": "Orangen-/Zitrus-Scheiben",
-    "amount": "einige Scheiben/Schalenstücke",
+    "name": "Orangenscheiben",
+    "amount": "mehrere Garnitur-Scheiben",
     "category": "produce",
     "use_within_days": 2,
-    "est_value": 1
+    "est_value": 1,
+    "confidence": "high"
    },
    {
-    "name": "Blattsalat/Mâche",
-    "amount": "kleine Menge unter dem Käse",
+    "name": "grüne Blattsalate/Garniturgrün",
+    "amount": "kleine Menge",
     "category": "produce",
     "use_within_days": 2,
-    "est_value": 1
-   },
-   {
-    "name": "Weißschimmelkäse/Brie- oder Camembert-Laib",
-    "amount": "1 kleiner Laib",
-    "category": "dairy",
-    "use_within_days": 3,
-    "est_value": 4
+    "est_value": 1,
+    "confidence": "medium"
    }
   ],
   "recipes": [
    {
-    "title": "Antipasti-Teller mit Käse, Oliven und Radieschen",
+    "title": "Käseplatte mit Oliven, Radieschen und Orangen",
     "minutes": 10,
     "difficulty": "easy",
     "servings": 2,
     "uses": [
-     "Hartkäse-Mix (verschiedene Käsesorten, geschnitten)",
+     "verschiedene Käsesorten",
+     "grüne Oliven",
      "Radieschen",
-     "Grüne Oliven",
-     "Blattsalat/Mâche",
-     "Orangen-/Zitrus-Scheiben"
+     "Orangenscheiben",
+     "grüne Blattsalate/Garniturgrün"
     ],
     "missing": [],
     "steps": [
-     "Käse in passende Stücke oder Scheiben auf einer Platte anrichten.",
-     "Radieschen waschen und halbieren oder vierteln.",
-     "Blattsalat als Unterlage auf der Platte verteilen.",
-     "Oliven und Zitrusscheiben dekorativ dazwischen legen.",
-     "Alles sofort servieren, ideal als Vorspeise oder Snack."
+     "Käse in mundgerechte Stücke schneiden und auf einer Platte anrichten.",
+     "Oliven, Radieschen und das Grün dekorativ dazwischen verteilen.",
+     "Die Orangenscheiben als frische, süße Komponente ergänzen.",
+     "Alles sofort servieren, dazu Brot oder Cracker nach Wunsch reichen."
     ],
-    "kcal_per_serving": 420
+    "kcal_per_serving": 420,
+    "animal_products": [
+     "Käse"
+    ]
    },
    {
-    "title": "Warme Käseplatte aus dem Ofen",
-    "minutes": 20,
-    "difficulty": "easy",
-    "servings": 2,
-    "uses": [
-     "Weißschimmelkäse/Brie- oder Camembert-Laib",
-     "Hartkäse-Mix (verschiedene Käsesorten, geschnitten)",
-     "Grüne Oliven",
-     "Blattsalat/Mâche"
-    ],
-    "missing": [
-     "Brot"
-    ],
-    "steps": [
-     "Den Ofen auf 180 °C vorheizen.",
-     "Brie oder Camembert in eine kleine ofenfeste Form legen.",
-     "Einige Oliven und etwas Hartkäse um den Käse herum verteilen.",
-     "10 bis 12 Minuten backen, bis der Weichkäse weich ist.",
-     "Mit Blattsalat und Brot servieren."
-    ],
-    "kcal_per_serving": 520
-   },
-   {
-    "title": "Bunter Käse-Salat mit Radieschen und Zitrus",
+    "title": "Mediterraner Käsesalat mit Oliven und Radieschen",
     "minutes": 15,
     "difficulty": "easy",
     "servings": 2,
     "uses": [
-     "Hartkäse-Mix (verschiedene Käsesorten, geschnitten)",
+     "verschiedene Käsesorten",
+     "grüne Oliven",
      "Radieschen",
-     "Blattsalat/Mâche",
-     "Orangen-/Zitrus-Scheiben",
-     "Grüne Oliven"
+     "grüne Blattsalate/Garniturgrün"
     ],
     "missing": [
-     "Essig",
+     "Zitronensaft",
+     "Brot"
+    ],
+    "steps": [
+     "Salatgrün waschen und auf zwei Teller verteilen.",
+     "Käse würfeln oder brechen und mit Radieschenscheiben daraufgeben.",
+     "Oliven hinzufügen und mit Zitronensaft beträufeln.",
+     "Mit Brot servieren und frisch essen."
+    ],
+    "kcal_per_serving": 360,
+    "animal_products": [
+     "Käse"
+    ]
+   },
+   {
+    "title": "Warme Käse-Oliven-Toasts",
+    "minutes": 20,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "verschiedene Käsesorten",
+     "grüne Oliven"
+    ],
+    "missing": [
+     "Brot",
      "Senf"
     ],
     "steps": [
-     "Blattsalat waschen und auf zwei Teller verteilen.",
-     "Radieschen in dünne Scheiben schneiden.",
-     "Käse in Würfel oder Streifen schneiden und darübergeben.",
-     "Zitrusscheiben klein schneiden und mit den Oliven untermischen.",
-     "Aus Essig, Senf und Öl ein schnelles Dressing rühren und darübergeben."
+     "Den Ofen auf 200 Grad vorheizen.",
+     "Brot mit etwas Senf bestreichen und mit Käsestücken belegen.",
+     "Oliven darauf verteilen und alles kurz überbacken, bis der Käse schmilzt.",
+     "Mit Radieschen und Orangenscheiben frisch dazu servieren."
     ],
-    "kcal_per_serving": 360
+    "kcal_per_serving": 390,
+    "animal_products": [
+     "Käse"
+    ]
    }
   ],
-  "tip": "Weichkäse und geschnittene Käseplatten am besten sofort oder innerhalb von 1–3 Tagen verbrauchen."
+  "tip": "Weichkäse und angeschnittene Radieschen am besten gut gekühlt lagern und innerhalb weniger Tage aufbrauchen."
  }
 }

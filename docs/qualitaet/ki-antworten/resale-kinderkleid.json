@@ -8,70 +8,77 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "Unbekannt Pferde-Motiv Oberteil",
+   "title": "Rotes Kissen mit Pferde-Motiv",
    "brand": "",
-   "category": "Oberteil",
+   "category": "Kissen",
    "size": "",
    "color": "Rot",
    "material": "",
-   "audience": "unisex"
+   "audience": "unknown"
   },
   "brand_confidence": "low",
+  "brand_clues": [],
+  "material_basis": "unknown",
+  "tags_attached": false,
+  "luxury_suspected": false,
+  "new_price": 0,
+  "notable": "",
+  "asking_price_seen": 0,
+  "price_reason": "Dekoratives Kissen mit Pferde-Motiv, aber ohne erkennbaren Markenhinweis und mit unklarem Zustand liegt der Privatverkaufspreis eher niedrig.",
   "condition": {
    "grade": "good",
    "flaws": [],
-   "summary": "Der sichtbare Zustand wirkt insgesamt ordentlich; auf dem Foto sind keine klaren Schäden erkennbar. Eine genaue Beurteilung von Material, Größe und möglichen kleinen Gebrauchsspuren ist nicht möglich."
+   "summary": "Der Zustand wirkt insgesamt ordentlich; aus dem Foto sind keine klaren Schäden erkennbar."
   },
   "price": {
-   "low": 3,
-   "typical": 7,
-   "high": 12,
+   "low": 5,
+   "typical": 10,
+   "high": 15,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 4,
-    "typical": 7,
-    "high": 12,
-    "sell_days": 14,
-    "note": "Passt gut für günstige Mode mit Motiv und erreicht viele private Käufer."
+    "low": 5,
+    "typical": 10,
+    "high": 15,
+    "sell_days": 30,
+    "note": "Für Deko-Textilien gut sichtbar, aber eher kleine Reichweite für Heimtextilien."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 3,
-    "typical": 6,
-    "high": 10,
-    "sell_days": 21,
-    "note": "Eher für lokale Abholung oder wenn es als günstiges Einzelteil oder Bundle verkauft wird."
+    "low": 5,
+    "typical": 10,
+    "high": 15,
+    "sell_days": 20,
+    "note": "Lokal oft schneller verkaufbar, besonders bei Abholung und günstigem Preis."
    },
    {
     "marketplace": "ebay",
-    "low": 4,
-    "typical": 7,
-    "high": 12,
-    "sell_days": 30,
-    "note": "Okay für breite Sichtbarkeit, aber bei unbekannter Marke meist kein großer Aufpreis."
+    "low": 5,
+    "typical": 10,
+    "high": 15,
+    "sell_days": 35,
+    "note": "Nur sinnvoll, wenn es ein besonderes Vintage- oder Sammlerstück ist; sonst eher langsamer."
    }
   ],
-  "best_market": "vinted",
+  "best_market": "kleinanzeigen",
   "listing": {
-   "title": "Pferde-Motiv Oberteil rot",
-   "description": "Oberteil in Rot mit großem Pferde-Motiv vorne. Größe ist nicht erkennbar, bitte den Fotos entnehmen oder nachfragen. Material und Marke sind nicht ablesbar. Zustand insgesamt gut, keine klaren Schäden auf dem Foto erkennbar. Privatverkauf.",
+   "title": "Kissen rot mit Pferde-Motiv",
+   "description": "Dekoratives Kissen mit Pferde-Motiv in roter Farbe. Der Zustand wirkt auf dem Foto ordentlich, ohne klar erkennbare Schäden. Weitere Details sind auf den Bildern zu sehen. Privatverkauf.",
    "hashtags": [
-    "pferdemotiv",
-    "oberteil",
-    "rot",
-    "tiermotiv",
-    "vintage"
+    "Kissen",
+    "PferdeMotiv",
+    "Deko",
+    "Wohnzimmer"
    ]
   },
   "tips": [
-   "Ein Foto vom Etikett/Größenlabel hinzufügen, falls vorhanden.",
-   "Das Motiv und die Farbe bei Tageslicht fotografieren.",
-   "Als günstiges Einzelteil oder im Bundle mit weiterer Kleidung einstellen."
+   "Vor dem Einstellen gut aufschütteln und glatt fotografieren.",
+   "Nahaufnahme vom Motiv und vom gesamten Kissen ergänzen.",
+   "Als Deko-Artikel lokal anbieten, das spart Versand und erhöht die Chance auf schnellen Verkauf."
   ],
-  "search_query": "Pferde Motiv Oberteil",
-  "note": "Marke, Größe und Material sind auf dem Foto nicht erkennbar, daher nur eine grobe Schätzung."
+  "search_query": "Pferde Kissen Deko",
+  "note": "Ohne Markenetikett und ohne weitere Fotos ist die Einordnung nur grob möglich."
  }
 }

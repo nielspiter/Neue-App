@@ -118,7 +118,7 @@ struct HomeView: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(T("home.last", latest.date.shortDay)).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
                             Text(plan?.hideBodyFat == true
-                                 ? T("home.last.index", latest.formIndex.oneDecimal)
+                                 ? T("home.last.focus", latest.analysis?.focus.first.map { BodyRegion.title(for: $0.region) } ?? "–")
                                  : T("home.last.bf", latest.bodyFat.text))
                                 .font(theme.font(.subheadline, weight: .bold))
                                 .lineLimit(1)

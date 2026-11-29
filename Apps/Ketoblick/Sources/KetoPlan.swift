@@ -50,6 +50,10 @@ struct KetoPlan: Codable, Equatable {
     var hasCaution: Bool { medsCaution || pregnancyCaution || edCaution || lowBMI }
     /// Kalorien werden nur gezeigt, wenn kein Hinweis auf eine Essstörung vorliegt.
     var showsCalories: Bool { !edCaution }
+    /// Ob die Kalorien ein Abnehm-Defizit enthalten (gleiche Bedingung wie in `make`).
+    var hasDeficit: Bool {
+        goal == .lose && !lowBMI && !edCaution && !pregnancyCaution && KetoPlan.bmi(weight: weightKg, heightCm: heightCm) >= 20
+    }
 
     static func bmi(weight: Double, heightCm: Double) -> Double {
         let m = heightCm / 100

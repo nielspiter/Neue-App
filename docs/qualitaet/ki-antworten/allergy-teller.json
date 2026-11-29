@@ -9,7 +9,7 @@
   "is_food": true,
   "kind": "dish",
   "product": {
-   "name": "Spaghetti mit Tomatensauce und geriebenem Käse",
+   "name": "Spaghetti mit Tomatensauce und Käse",
    "brand": ""
   },
   "list_readable": "partial",
@@ -24,13 +24,14 @@
    {
     "allergen": "milk",
     "status": "contains",
-    "evidence": "geriebenem Käse"
+    "evidence": "Käse"
    }
   ],
   "traces_original": "",
   "traces_statement": "",
   "dishes": [],
-  "note": "Das Gericht ist auf dem Foto gut erkennbar, aber es gibt keine Zutatenliste. Die Einschätzung basiert nur auf dem sichtbaren Essen.",
-  "tip": "Bei einem Gericht im Restaurant die Zutaten und mögliche Kreuzkontamination direkt beim Personal erfragen."
+  "claims": [],
+  "note": "Das Foto zeigt ein Gericht, keine Zutatenliste. Die Erkennung basiert nur auf dem sichtbaren Essen und ist daher nicht vollständig.",
+  "tip": "Wenn du die Zutaten genau brauchst, frage nach den Rezeptzutaten oder fotografiere eine Speisekarte bzw. Verpackung mit Zutatenliste."
  }
 }

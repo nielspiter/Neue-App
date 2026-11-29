@@ -8,7 +8,7 @@
 "q.welcome.sub" = "Fotografiere deinen Kühlschrank, Restlos schlägt dir passende Rezepte vor.";
 "q.welcome.b1" = "Ein Foto statt Rezepte suchen";
 "q.welcome.b2" = "Weniger wegwerfen, weniger einkaufen";
-"q.welcome.b3" = "Deine Daten bleiben auf deinem iPhone";
+"q.welcome.b3" = "Vorrat, Rezepte und Einkaufsliste bleiben auf deinem iPhone; das Kühlschrank-Foto wird nur zum Erkennen kurz übertragen";
 "q.diet.title" = "Wie isst du?";
 "q.diet.all" = "Alles";
 "q.diet.vegetarian" = "Vegetarisch";
@@ -44,7 +44,7 @@
 
 "profile.ready.title" = "Dein Küchenprofil steht";
 "profile.ready.sub" = "Jedes Rezept passt ab jetzt zu dir.";
-"profile.ready.fact" = "In Deutschland landen pro Kopf rund 78 kg Lebensmittel im Jahr im Hausmüll (Thünen-Institut). Jedes Reste-Gericht hilft.";
+"profile.ready.fact" = "In Deutschland landen pro Kopf rund 78 kg Lebensmittel im Jahr im Hausmüll (Thünen-Institut, Daten für 2020). Jedes Reste-Gericht hilft.";
 "profile.ready.cta" = "Los geht's";
 "profile.row.diet" = "Ernährung";
 "profile.row.servings" = "Personen";
@@ -57,7 +57,7 @@
 "profile.reminder" = "Erinnerungen (Abendessen und bald Fälliges)";
 "rem.evening" = "Was ist noch im Kühlschrank? Ein Foto und du weißt, was du kochen kannst.";
 
-"paywall.headline" = "Nie wieder Reste wegwerfen";
+"paywall.headline" = "Weniger Reste wegwerfen, jede Woche";
 "paywall.sub" = "Unbegrenzt Kühlschrank-Fotos und passende Rezepte.";
 "paywall.b.scans" = "Kühlschrank-Fotos auswerten";
 "paywall.b.steps" = "Schritt-für-Schritt-Kochmodus";
@@ -66,7 +66,7 @@
 
 "scan.title" = "Kühlschrank fotografieren";
 "scan.tip.1" = "Tür ganz auf, alles im Bild";
-"scan.tip.2" = "Auch Vorratsschrank oder Arbeitsplatte geht";
+"scan.tip.2" = "Auch Vorratsschrank, Arbeitsplatte oder Kassenzettel geht";
 "scan.tip.3" = "Gutes Licht hilft beim Erkennen";
 "scan.describe" = "Noch etwas da, das man nicht sieht? (optional)";
 "scan.step.1" = "Erkenne Zutaten …";
@@ -222,3 +222,52 @@
 "pantry.edit.note" = "Restlos hat das Datum aus dem Foto geschätzt. Trag gern das Datum von der Packung ein.";
 "common.done" = "Fertig";
 "home.week.saved" = "Diese Woche gerettet: ca. %@ (Schätzung)";
+
+/* Runde 2: neue Rezepte nach dem Abhaken, Kalorien als Spanne, Grundzutaten genannt */
+"result.refresh.title" = "Rezepte passen nicht mehr ganz";
+"result.refresh.sub" = "Du hast Zutaten geändert. Mit derselben Aufnahme bekommst du neue Vorschläge, die genau dazu passen. Das kostet keine Gratis-Auswertung.";
+"result.refresh.button" = "Neue Rezepte zu meiner Auswahl";
+"result.refresh.notThere" = "Nicht vorhanden";
+"result.refresh.alsoThere" = "Zusätzlich vorhanden";
+"recipe.usesRemoved" = "Braucht abgewählt: %@";
+"recipe.basics" = "Vorausgesetzt: Salz, Pfeffer, Öl und Wasser.";
+"recipe.kcal.range" = "ca. %1$d–%2$d kcal";
+"recipe.kcal.unknown" = "kcal unbekannt";
+
+/* Eigene Wortlaute für Kern-Texte (Zustimmung, Datenschutz-Satz an der Kamera) */
+"kern.consent.title" = "Kurz bevor wir in deinen Kühlschrank schauen";
+"kern.consent.send.title" = "%@ erkennt die Zutaten auf deinem Foto";
+"kern.consent.send.detail" = "Das Foto geht verschlüsselt nur dafür hinaus. Wir speichern es nicht, es wird nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Ort und Kameradaten bleiben weg.";
+"kern.consent.local.title" = "Vorrat, Rezepte und Einkaufsliste bleiben in deiner Küche";
+"kern.consent.local.detail" = "Also nur auf diesem iPhone, ohne Konto.";
+"kern.consent.control.title" = "Du hast es in der Hand";
+"kern.consent.control.detail" = "Die Zustimmung lässt sich im Profil wieder zurücknehmen.";
+"kern.consent.agree" = "Okay, Kühlschrank fotografieren";
+"kern.capture.private" = "Foto nur zum Erkennen der Zutaten: von uns nicht gespeichert, nicht zum Training. Vorrat bleibt auf dem iPhone.";
+"recipe.dietWarn" = "Passt nicht zu deiner Ernährung: %@";
+"export.button" = "Vorrat und Rezepte exportieren";
+"export.footer" = "Als CSV-Datei, z. B. für Excel oder Numbers. Immer gratis.";
+"export.col.type" = "Art";
+"export.col.name" = "Name";
+"export.col.amount" = "Menge";
+"export.col.date" = "Datum";
+"export.col.status" = "Stand";
+"export.col.value" = "Wert (Schätzung)";
+"export.used" = "verbraucht";
+"export.discarded" = "weggeworfen";
+"export.open" = "im Vorrat";
+"export.pantry" = "Vorrat";
+"export.recipe" = "Rezept";
+"export.cooked" = "gekocht";
+"export.saved" = "gemerkt";
+"result.unsure" = "unsicher erkannt";
+"result.unsure.hint" = "Mit Fragezeichen: nur vermutet (verdeckt oder verpackt). Bitte kurz prüfen.";
+
+"recipe.have" = "%1$d von %2$d Zutaten da";
+"result.hidden.one" = "1 Rezept passte nicht zu deiner Ernährung oder Allergie und wird nicht gezeigt.";
+"result.hidden" = "%d Rezepte passten nicht zu deiner Ernährung oder Allergie und werden nicht gezeigt.";
+"staples.title" = "Das habe ich immer da";
+"staples.placeholder" = "z. B. Salz, Öl, Nudeln, Reis, Zwiebeln";
+"staples.suggest" = "Übliche Grundzutaten eintragen";
+"staples.footer" = "Diese Zutaten müssen nicht im Foto sein und kommen nie auf die Einkaufsliste. Mit Komma trennen.";
+"staples.defaults" = "Salz, Pfeffer, Öl, Zucker, Mehl, Zwiebeln";

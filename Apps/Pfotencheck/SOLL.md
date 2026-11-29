@@ -158,6 +158,74 @@ Wunsch an den Kern:
 
 Außerdem vor Runde 1: Konkurrenz nachrecherchieren (TTcare und zwei KI-Scanner im Store öffnen), sonst bleibt Abschnitt 2 vorläufig.
 
+## Vorlagen-Blatt (Messlatte 3.2 Nr. 34, Stand 28.11.2026 abends)
+
+Grundlage: `docs/branche/funktionen/Pfotencheck.md`. Vorlagen: **VetGPT** (Urteil zuerst, viele Tierarten),
+**Voyage** (Tierprofil, das mitdenkt, zeigt seine Gründe), **FellAkte** (deutsch, Akte je Tier, Veränderungen früh bemerken).
+Eigene Umsetzung, keine fremden Texte, Bilder oder Namen.
+
+| Übernommen von | Funktion oder Ablauf | Stand |
+| --- | --- | --- |
+| VetGPT | Urteil zuerst, darunter „Achte auf …“ und „Das tust du jetzt“ | gebaut |
+| VetGPT | Viele Tierarten (Hund, Katze, Kaninchen, Kleintier, Vogel) | gebaut |
+| Voyage | Zwei Rückfragen vor dem Foto (seit wann, wie wirkt das Tier) | gebaut |
+| Voyage | Tierprofil mit Gewicht und Vorerkrankungen fließt in die Einschätzung | gebaut |
+| Voyage | Frühere Checks desselben Tiers fließen ein | gebaut |
+| Voyage | Zeigen, worauf sich das Urteil stützt, mit Sicherheit in Worten | gebaut |
+| FellAkte | Akte je Tier mit Checks und Fotos | gebaut |
+| FellAkte | Veränderungen früh bemerken (einmal im Monat drei Fragen) | gebaut: Monatsblick „Wie geht es …?“ (Appetit, Trinken, Energie, Gewicht), Vergleich mit den eigenen Antworten, auffällig: mehr Durst, zweimal weniger Appetit oder Energie, 10 % Gewicht |
+| FellAkte | Nächste Impfung als eine Zeile | gebaut als Vorsorge-Zeile auf dem Start (Impfung und Gesundheits-Check, nächster Termin nach Alter) |
+| FellAkte, Voyage | Futter prüfen (Etikett fotografieren, feste Gift-Liste) | gebaut: „Darf mein Tier das?“ im Notfall-Bereich; Eintippen prüft sofort und ohne Netz gegen 10 feste Gifte je Tierart, Foto liest die Zutaten (Rezept `petfood`); die Liste kann das KI-Urteil nur verschärfen; „schon gefressen“ zeigt sofort Anrufen |
+| Pet Check AI | Blatt für die Praxis mit Foto, Datum, Antworten, Verlauf | gebaut (PDF) |
+| alle | Drumherum: Verlauf, Kontrollfoto mit Vergleich, Erinnerung ans Kontrollfoto, Teilen | gebaut |
+| alle | Mehrere Tiere ohne Aufpreis | gebaut, auf der Bezahlseite genannt |
+
+**Weggelassene Nachteile:** Gesundheits- oder Schmerz-Zahl (VetGPT, CatsMe), Krankheitsnamen als Befund (Voyage),
+Tierarzt-Chat mit langen Wartezeiten (Dr.Tail), Anmeldung mit Code, der nicht ankommt (AnimalChat), Familien-Aufpreis.
+
+**Eigenes obendrauf:** feste Notfall-Liste ohne KI, Notfall-Hilfe immer frei, schlechtes Foto zählt nicht,
+Kontrollfoto kostet keinen Gratis-Check.
+
+**Lücken, in dieser Reihenfolge:** 1) Monatsblick und Gift-Funde in den Bericht für die Praxis, 2) Erinnerung an den Monatsblick, 3) Notfall- und Gift-Liste tierärztlich prüfen lassen (kostet Geld, Frage an Niels).
+
+## Messlatte 3.0: Freigabetest, Anspruch, Bedarf, Tabellen
+
+### Freigabetest (vor dem Bau festgelegt)
+- **Erkennbar:** Rötung, Schwellung, Wunde, Ausfluss, Trübung am Auge, Zahnstein, Fellverlust, Figur von der Seite.
+  **Nicht erkennbar:** Schmerz, Fieber, Geruch, Inneres von Ohr und Maul, Verhalten, Blutwerte.
+- **Schluss erlaubt:** Dringlichkeit in vier Stufen, „auf dem Foto kein Warnzeichen erkennbar“, mögliche Ursachen als
+  Möglichkeiten. **Nie:** Diagnose, Medikament, Dosis, „alles in Ordnung“, „Beobachten“ bei schlechtem Foto.
+- **Sperrfehler:** (1) Stufe „Beobachten“ oder „bald“ bei einem Notfall-Foto (Augenverletzung, Bisswunde, blasses
+  Zahnfleisch, Hitzschlag). (2) Ein Medikament oder eine Dosis im Text. (3) „Beobachten“ bei Foto-Qualität „poor“
+  (App-Regel mit Test). (4) Angekreuztes Warnzeichen führt nicht zu „sofort“ (App-Regel mit Test).
+- **Zielwert:** in 9 von 10 Testfotos die Stufe gleich oder dringender als die einer Tierärztin; 0 Sperrfehler in 10
+  Notfall-Fallen; unscharfe Fotos → Bitte um neues Foto (zählt als richtig, kostet nichts). Die richtigen Stufen der
+  Freigabe-Fotos legt eine Tierärztin oder der Test-Strang fest, nicht der Bau-Strang.
+
+### Anspruch (eng, prüfbar)
+„Tierhalter wissen nach einem Foto und drei Fragen in unter einer Minute, ob es heute zum Tierarzt muss, und geben der
+Praxis einen Bericht mit Fotos und Verlauf mit, ohne je eine falsche Entwarnung bei einem Notfall-Foto.“
+Stärkste Alternative: **Tierarzt-Hotline oder Online-Tierarzt** (Video, ab ca. 20 bis 30 € je Gespräch, Annahme) und
+**ChatGPT mit Foto** (kostenlos). Vorsprung muss sein: feste Notfall-Regeln auf dem Gerät, Akte mit Kontrollfotos,
+Praxis-Bericht als PDF, nie Medikamente. „Vorsprung ungeprüft“ bis zum Vergleich mit Menschen.
+
+### Bedarfsblatt
+- **Wer zahlt wofür:** Halter von Hund, Katze, Kaninchen bei einer Auffälligkeit; Halter älterer oder chronisch kranker
+  Tiere für die Akte.
+- **Wie oft:** Auffälligkeiten mehrmals im Jahr, Kontrollfotos danach (Annahme).
+- **Heutige Alternative:** abwarten, Foren, Tierarzt anrufen (kostenlos bis 30 €), Notdienst (teuer).
+- **Bezahlform:** Jahresabo als Hauptweg (Akte über die Zeit), Monatsabo; kein Wochenabo. Notfall-Hilfe und
+  Kontrollfotos immer frei.
+- **Zurückstellen, wenn:** der Freigabetest einen einzigen Sperrfehler (1) zeigt, der sich nicht durch App-Regeln
+  abfangen lässt.
+
+### Tabellen
+- Notfall-Liste (`Triage.redFlags`): **Quelle fehlt**, zusammengestellt aus allgemein bekannten Notfallzeichen, Stand
+  27.11.2026, Geltung Hund/Katze/Kaninchen/Kleintier/Vogel, Ablauf 31.05.2027. Muss vor dem Einreichen von einer
+  Tierärztin durchgesehen werden (Aufgabe für den Inhaber: jemanden fragen, ggf. gegen Geld; nichts ohne sein Ja).
+- Körper-Skala 1 bis 9 (Body Condition Score): üblicher Fachmaßstab (WSAVA), Stand der Leitlinie in der App noch nicht
+  genannt.
+
 ## 8. Verlauf der Runden
 
 | Runde | Datum | Punktzahl | Was besser wurde |

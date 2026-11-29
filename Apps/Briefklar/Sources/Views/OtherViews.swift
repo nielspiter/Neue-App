@@ -102,6 +102,7 @@ struct HelpView: View {
                             }
                         }
                     }
+                    Text(T("help.asof", AdviceCenters.asOf)).font(theme.font(.caption)).foregroundStyle(.secondary)
                     LegalNote()
                 }
                 .padding(.horizontal, 20)
