@@ -143,6 +143,8 @@ Ergebnis: 6 belegt, 2 teilweise, 2 offen.
 
 **Weiter offen (so gewertet):** Freigabe-Satz ohne gültigen Lauf (letzter Lauf mit einem Sperrfehler, Nachlauf fehlt); Übergabe an Vinted am iPhone; gründlicher Weg mit Wechsel zu eBay nicht gemessen (A16); Store-Text liegt nicht im Repo und muss vor dem Einreichen gegen die neue Vorgabe in `APP.md` geprüft werden. „Bei Weiterverkauf, vor Kosten −7 €“ in der Angebotsprüfung bleibt Händlersprache.
 
+**Store-Text (`Apps/Wiederwert/STORE.md`, Stand `2c6beef`), nachgesehen 15:30 UTC:** Der Text hält die Vorgabe ein: kein Preis aus dem Foto, kein Erlös-Versprechen, „grobe Orientierung“ mit dem ehrlichen Zusatz, Unabhängigkeit von den Plattformen, richtiger Datenschutz-Satz. Drei Einwände: (1) „Titel, Text und Foto gehen mit einem Knopf an Vinted, Kleinanzeigen oder eBay“ ist am iPhone nicht belegt; bis zum Gerätetest vorsichtiger schreiben („über das Teilen-Menü“) oder nach dem Test bestätigen. (2) Die Stichwörter enthalten „vinted, kleinanzeigen, ebay“. Fremde Marken und App-Namen in den Stichwörtern verbietet Apple (Richtlinie 2.3.7), das ist ein Ablehnungsgrund; in der Beschreibung sind die Namen als Ziel der Übergabe vertretbar. (3) Der Text nennt nur Kleidung, Schuhe und Taschen; das Soll führt auch andere Gegenstände im Umfang. Eines von beiden anpassen. Keine Änderung der Punktzahl.
+
 ## Funktionsvergleich (Stand 2026-11-28)
 
 Tabelle aller zwölf Konkurrenz-Apps mit jeder Funktion, Note und Urteil: `docs/branche/funktionen/Wiederwert.md`.
