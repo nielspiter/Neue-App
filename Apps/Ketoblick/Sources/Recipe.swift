@@ -48,9 +48,7 @@ enum Recipe {
         ),
         minimumAge: 18,
         showsEatingDisorderHelp: true,
-        showsMedicalDisclaimer: true,
-        // Eigener Wortlaut für den Preis unter der letzten Frage: nennt die 7 Gratis-Tage des Abos.
-        texts: ["onboarding.price": T("onboarding.price.own")]
+        showsMedicalDisclaimer: true
     )
 
     static func paywall(plan: KetoPlan?) -> PaywallContent {

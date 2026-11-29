@@ -347,8 +347,6 @@
 "month.day.a11y" = "%@: %@ grams net, %@";
 "month.empty.a11y" = "%@: nothing logged";
 
-/* Price below the last question (core key onboarding.price) */
-"onboarding.price.own" = "%1$d free analyses without a subscription. Premium: 7 days free, then %2$@ per %3$@, cancel anytime. Nothing is charged before then.";
 
 /* No. 37: estimates stay estimates in every follow-up view */
 "unit.net.approx" = "≈ %@ g net";
