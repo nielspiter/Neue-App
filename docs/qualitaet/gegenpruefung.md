@@ -226,3 +226,7 @@ Der Güte-Teil des Direktvergleichs Nr. 24 ruht und ist kein Abzug. A16 bleibt t
 ## Neue Prüfregel aus dem Astra-Urteil zu Rotstift (2026-11-29)
 
 Ein offener Zustand (unsicher gelesen, nicht entscheidbar) muss in allen Ansichten offen bleiben: Ergebnis, Liste, Kinder- oder Teilen-Ansicht, PDF, Sammlung, Verlauf. Erscheint er irgendwo schon als Urteil, ist A12 höchstens „teilweise“. Der Prüfer hat das bei Rotstift in der fünften Prüfung übersehen und prüft es ab jetzt bei jeder App.
+
+## Messlatte Nr. 38 „Keine Scheinzahlen“ (29.11.2026): Anwendung durch den Prüfer
+
+Die Regel stammt aus der Prüfung von Wandklar. Ab jetzt prüfe ich in jeder App: Steht eine nur geschätzte Zahl als genaue Zahl da (Fläche, Winkel, Gewicht, Menge, Prozent, Preis)? Erlaubt sind Worte, grobe Klassen oder eine ehrlich breite Spanne mit „etwa“ und Herkunft. Vergleiche über die Zeit nur bei gleicher Herkunft. Eine Vermutung steht nie als Tatsache in Titel, Brief, PDF oder Teilen-Text. Ohne Test dazu ist A12 höchstens „teilweise“. Eine Spanne zählt nur als ehrlich, wenn ihre Breite gemessen oder als Annahme ausgewiesen ist.
