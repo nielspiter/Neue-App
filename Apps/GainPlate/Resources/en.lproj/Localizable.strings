@@ -378,3 +378,4 @@
 "food.servings2" = "2 servings";
 "food.portion" = "Choose amount";
 "food.source" = "Nutrition per the label, source Open Food Facts (ODbL). Converted to your amount on the iPhone.";
+"result.wide" = "Wide range: your diary gets the most likely value, %d kcal. It gets more precise with the fat question, with “Something off?” or by adding ingredients via search.";

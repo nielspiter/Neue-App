@@ -473,3 +473,7 @@ Die Zeit wird vor allem von der Antwort der KI bestimmt (günstiges Modell, 2 bi
 Behoben aus dem Lauf: „1 Tage“ heißt jetzt „1 Tag“. Bewusst so gelassen: Bei „Unsicher“ und gemischtem Gericht (Curry) ist die
 Spanne sehr breit (550 bis 1.140 kcal). Gemessen liegen Fotos von Mischgerichten bis zu 85 % zu niedrig; eine engere Spanne
 wäre schöner, aber nicht ehrlich. Enger wird es über die Fett-Frage, „Stimmt was nicht?“ oder Strichcode/Suche für die Zutaten.
+
+**Nachtrag 07:45 UTC:** Bei breiter Spanne (oben fast doppelt so hoch wie unten) steht jetzt sichtbar unter der Sicherheitsstufe,
+welcher Wert ins Tagebuch kommt und wie es genauer wird (Fett-Frage, „Etwas stimmt nicht?“, Suche). Die Stoppuhr-Messung des
+KI-Chat-Wegs am iPhone steht auf Niels' gebündelter Liste.

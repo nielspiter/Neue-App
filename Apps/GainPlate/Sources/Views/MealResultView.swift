@@ -100,6 +100,12 @@ struct MealResultView: View {
                     )
                     ConfidenceBadge(shownConfidence, reason: confidenceReason)
                         .frame(maxWidth: .infinity, alignment: .leading)
+                    if MealEstimate.isWide(low: range.low, high: range.high) {
+                        Label(T("result.wide", Int(MealEstimate.rounded(scaled.kcal))), systemImage: "info.circle")
+                            .font(.footnote).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
                     SourceNote(.estimated)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }

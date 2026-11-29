@@ -276,4 +276,11 @@ final class GainPlanTests: XCTestCase {
         let b = FoodProduct(id: "2", name: "Skyr Natur", brand: "Y", kcal100: 63, protein100: 11, carbs100: 4, fat100: 0, servingGrams: nil)
         XCTAssertEqual(OpenFoodFacts.rank([a, b], query: "skyr").map(\.id), ["2", "1"])
     }
+
+    func testWideRangeGetsAHint() {
+        let mixedLow = MealEstimate.range(kcal: 690, confidence: .low, mixedDish: true)
+        XCTAssertTrue(MealEstimate.isWide(low: mixedLow.low, high: mixedLow.high))
+        let medium = MealEstimate.range(kcal: 750, confidence: .medium, mixedDish: false)
+        XCTAssertFalse(MealEstimate.isWide(low: medium.low, high: medium.high))
+    }
 }
