@@ -32,6 +32,21 @@ struct FolderView: View {
                         .frame(maxHeight: .infinity)
                 } else {
                     List {
+                        // Alle offenen Lesungen gesammelt oben, damit man sie nach mehreren Arbeiten am Stück abarbeitet.
+                        let open = shown.filter { !$0.isSettled }
+                        if !open.isEmpty {
+                            Section {
+                                ForEach(open) { correction in
+                                    NavigationLink { CorrectionDetailView(correction: correction) } label: {
+                                        CorrectionRow(correction: correction, showLearner: learnerCount > 1)
+                                    }
+                                }
+                            } header: {
+                                Label(T("folder.open", open.count), systemImage: "questionmark.circle")
+                                    .font(.system(.footnote, weight: .semibold))
+                                    .foregroundStyle(Color(hex: 0xB86E00))
+                            }
+                        }
                         ForEach(subjects, id: \.self) { subject in
                             Section {
                                 ForEach(shown.filter { $0.subject == subject }) { correction in
@@ -97,6 +112,9 @@ struct CorrectionRow: View {
                         Text(T("row.open"))
                     }
                 }
+                if correction.excludedTasks > 0 {
+                    Text(correction.excludedTasks == 1 ? T("excluded.one") : T("excluded.many", correction.excludedTasks))
+                }
                 .font(.system(.caption))
                 .foregroundStyle(Color.subtleText)
             }
@@ -143,26 +161,34 @@ struct ProgressScreen: View {
     @State private var collectionSubject: Subject?
     let onScan: () -> Void
 
-    private var shown: [Correction] {
+    @State private var subjectFilter: Subject?
+
+    /// Kind (falls mehrere) und Fach wählbar; der Verlauf mischt Fächer nur bei „Alle“.
+    private var forLearner: [Correction] {
         guard let learnerFilter else { return corrections }
         return corrections.filter { $0.learner == learnerFilter }
+    }
+
+    private var shown: [Correction] {
+        guard let subjectFilter else { return forLearner }
+        return forLearner.filter { $0.subject == subjectFilter }
+    }
+
+    private var subjectsAvailable: [Subject] {
+        Subject.allCases.filter { subject in forLearner.contains { $0.subject == subject } }
     }
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    // Zuerst, was das Kind üben sollte; der Verlauf kommt danach.
-                    if let goal = Insights.goals(shown).first {
-                        LearningGoalCard(goal: goal) {
-                            Button {
-                                collectionSubject = goal.subject
-                                showCollection = true
-                            } label: {
-                                Label(T("goal.practice"), systemImage: "pencil.and.list.clipboard")
-                            }
-                            .buttonStyle(.primary)
+                    // Das Lernziel steht auf „Heute“; hier Verlauf je Kind und Fach.
+                    if subjectsAvailable.count > 1 {
+                        Picker(T("collection.subject"), selection: $subjectFilter.animation()) {
+                            Text(T("collection.all")).tag(Subject?.none)
+                            ForEach(subjectsAvailable, id: \.self) { Text($0.title).tag(Subject?.some($0)) }
                         }
+                        .pickerStyle(.segmented)
                     }
                     if shown.count < 2 {
                         Card {
@@ -177,7 +203,7 @@ struct ProgressScreen: View {
                         chart
                     }
                     if !shown.isEmpty {
-                        Button { collectionSubject = nil; showCollection = true } label: {
+                        Button { collectionSubject = subjectFilter; showCollection = true } label: {
                             Card {
                                 HStack(spacing: 12) {
                                     Image(systemName: "tray.full.fill").font(.title2).foregroundStyle(theme.accent)
@@ -212,7 +238,7 @@ struct ProgressScreen: View {
                         .accessibilityLabel(T("scan.button"))
                 }
             }
-            .navigationDestination(isPresented: $showCollection) { MistakeCollectionView(corrections: shown, initialSubject: collectionSubject) }
+            .navigationDestination(isPresented: $showCollection) { MistakeCollectionView(corrections: forLearner, initialSubject: collectionSubject) }
             .toolbar {
                 if learnerCount > 1 {
                     ToolbarItem(placement: .topBarTrailing) { LearnerFilterMenu(selection: $learnerFilter) }
@@ -250,6 +276,10 @@ struct ProgressScreen: View {
                 .frame(height: 180)
                 Text(T("progress.pass.caption", GradingScale.currentPassMark.points))
                     .font(.system(.caption)).foregroundStyle(Color.subtleText)
+                if shown.contains(where: { $0.isSettled && $0.excludedTasks > 0 }) {
+                    Text(T("progress.excluded")).font(.system(.caption)).foregroundStyle(Color.subtleText)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
         }
     }
