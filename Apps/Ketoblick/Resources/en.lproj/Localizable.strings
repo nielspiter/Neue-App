@@ -356,3 +356,4 @@
 "result.after.subRange" = "%@ to %@ of %@ g net";
 "result.shareRange" = "≈ %@ to %@ of your daily budget";
 "result.after.uncertain" = "Depending on the real amount, anywhere from “%@” to “%@”.";
+"week.lightBars" = "Light bars: the day includes estimates, height is the middle of the range. Solid bars: exact values (label or entered yourself).";

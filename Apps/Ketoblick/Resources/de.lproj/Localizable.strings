@@ -356,3 +356,4 @@
 "result.after.subRange" = "%@ bis %@ von %@ g netto";
 "result.shareRange" = "≈ %@ bis %@ deines Tagesbudgets";
 "result.after.uncertain" = "Je nach tatsächlicher Menge auch „%@“ bis „%@“.";
+"week.lightBars" = "Helle Balken: Tag enthält Schätzungen, Höhe ist die Mitte der Spanne. Kräftige Balken: genaue Werte (Etikett oder selbst eingetragen).";
