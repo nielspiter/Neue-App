@@ -2,11 +2,13 @@
 1-begruessung -shotStage 0
 1-fragebogen-rolle -shotStage 0 -shotQuestion 1
 3-heute -shotStage 2 -seedDemo YES
+2-schwaerzen -shotStage 2 -shotRedact YES -qaPhoto qa-schwaerzen.jpg
 3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
 4b-aufgaben -shotStage 2 -seedDemo YES -shotScan YES -shotFocus tasks
 4c-text -shotStage 2 -seedDemo YES -shotScan YES -shotDemo text -shotFocus text
 4d-fragnach -shotStage 2 -seedDemo YES -shotScan YES -shotDemo text -shotAsk YES -shotFocus answer
+4f-fuerskind -shotStage 2 -seedDemo YES -shotScan YES -shotAudience child
 4e-korrekturbogen -shotStage 2 -seedDemo YES -shotScan YES -shotOpen bogen
 5-mappe -shotStage 2 -seedDemo YES -startTab folder
 6-lernstand -shotStage 2 -seedDemo YES -startTab progress
