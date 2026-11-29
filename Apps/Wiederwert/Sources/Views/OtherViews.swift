@@ -60,6 +60,14 @@ struct ItemsView: View {
 
 /// Einnahmen: verdient, Sparziel, Kennzahlen, Abzeichen.
 struct EarningsView: View {
+    private func weekStat(_ value: String, _ label: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(value).font(.system(.title3, weight: .semibold)).monospacedDigit()
+            Text(label).font(.caption).foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
     @Environment(\.theme) private var theme
     @Environment(BadgeStore.self) private var badges
     @Query(sort: \ClosetItem.createdAt) private var items: [ClosetItem]
@@ -93,6 +101,18 @@ struct EarningsView: View {
                                      : T("earn.goal.left", Money.format(goal - summary.earned), Money.format(goal)))
                                     .font(theme.font(.footnote)).foregroundStyle(.secondary)
                                     .fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                    }
+                    let week = Selling.week(items)
+                    Card(padding: 16) {
+                        VStack(alignment: .leading, spacing: 10) {
+                            Text(T("week.title")).font(theme.heading(.headline))
+                            HStack(spacing: 0) {
+                                weekStat("\(week.added)", T("week.added"))
+                                weekStat("\(week.listed)", T("week.listed"))
+                                weekStat("\(week.sold)", T("week.sold"))
+                                weekStat(Money.format(week.earned), T("week.earned"))
                             }
                         }
                     }

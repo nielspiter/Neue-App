@@ -130,22 +130,8 @@ struct ListingCheckCard: View {
     }
 }
 
-/// Teilen-Menü von iOS mit Foto und Text, damit der Nutzer direkt in die App der Plattform übergeben kann.
-struct ShareSheet: UIViewControllerRepresentable {
-    let items: [Any]
-    var onFinish: (Bool) -> Void = { _ in }
-
-    func makeUIViewController(context: Context) -> UIActivityViewController {
-        let controller = UIActivityViewController(activityItems: items, applicationActivities: nil)
-        controller.completionWithItemsHandler = { _, completed, _, _ in onFinish(completed) }
-        return controller
-    }
-
-    func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
-}
-
 /// Übergabe an die Plattform: Text in die Zwischenablage (manche Apps übernehmen nur das Foto) und Teilen-Menü.
-enum Handover {
+enum ListingHandover {
     static func items(title: String, text: String, photo: UIImage?) -> [Any] {
         UIPasteboard.general.string = title + "\n\n" + text
         var items: [Any] = [title + "\n\n" + text]
