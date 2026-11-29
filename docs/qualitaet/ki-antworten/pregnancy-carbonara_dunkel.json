@@ -1,0 +1,49 @@
+{
+ "foto": {
+  "title": "File:Espaguetis carbonara.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Espaguetis_carbonara.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Espaguetis_carbonara.jpg/1280px-Espaguetis_carbonara.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_food": true,
+  "photo_kind": "dish",
+  "photo_quality": "poor",
+  "dish_name": "Spaghetti mit Sauce",
+  "verdict": "unclear",
+  "verdict_reason": "Das Foto ist sehr dunkel, daher kann ich nicht erkennen, was genau drauf ist oder ob alles gut durchgegart ist.",
+  "confidence": "low",
+  "label_text": "",
+  "items": [
+   {
+    "name": "Gericht insgesamt",
+    "status": "caution",
+    "risk": "other",
+    "reason": "Ob Zutaten wie Fleisch, Ei, Käse oder Fisch drin sind, sehe ich nicht.",
+    "safer_option": "Nur essen, wenn du die Zutaten und die Zubereitung kennst.",
+    "question": "Sind alle Zutaten gut durchgegart und sind keine rohen Eier, kein rohes Fleisch und kein Rohmilchkäse drin?",
+    "if_yes": "ok",
+    "if_no": "avoid"
+   }
+  ],
+  "caffeine_mg": 0,
+  "contains_alcohol": false,
+  "make_it_safe": [
+   "Nur essen, wenn du die Zutaten sicher kennst.",
+   "Bei Pasta mit Ei oder Käse auf gute Durcherhitzung achten.",
+   "Wenn du unsicher bist, mach ein helleres Foto von oben."
+  ],
+  "check_yourself": [
+   "Welche Zutaten sind drin?",
+   "Sind Fleisch, Ei oder Käse gut durchgegart?",
+   "Ist der Käse aus pasteurisierter Milch?"
+  ],
+  "good_for_you": [
+   {
+    "nutrient": "fibre",
+    "note": "Mit Pasta oder Gemüse kann das gut zur Sättigung beitragen."
+   }
+  ],
+  "note": "Das Foto ist zu dunkel, um das Gericht gut zu erkennen."
+ }
+}

@@ -12,8 +12,8 @@ struct RootView: View {
     var body: some View {
         TabShell(
             tabs: [
-                ShellTab(id: "home", title: T("tab.home"), systemImage: "house") {
-                    HomeView(onScan: { showScan = true }, onShowItems: { tab = "items" })
+                ShellTab(id: "home", title: T("tab.stack"), systemImage: "square.stack.3d.up.fill") {
+                    StackView(onScan: { showScan = true })
                 },
                 ShellTab(id: "items", title: T("tab.items"), systemImage: "hanger") {
                     ItemsView(onScan: { showScan = true })
@@ -49,7 +49,7 @@ struct RootView: View {
                     canReanalyze: scan.canReanalyze,
                     onCorrect: scan.reanalyze,
                     onDone: { saved in
-                        if saved { tab = "items" }
+                        if saved { tab = "home" }
                         scan.close()
                     }
                 )
@@ -98,6 +98,7 @@ enum ScreenshotSupport {
             item.stage = sample.3
             if sample.3 >= .priced { item.askingPrice = Money.roundedToFriendly(sample.2 * 1.1) }
             if sample.3 >= .listed { item.listedAt = item.createdAt }
+            if sample.3 >= .priced { item.listingReadyAt = item.createdAt }
             if sample.3.isSold {
                 item.soldPrice = sample.4
                 item.soldAt = item.createdAt

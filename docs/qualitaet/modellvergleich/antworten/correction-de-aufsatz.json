@@ -1,0 +1,319 @@
+{
+ "fall": {
+  "recipe": "correction",
+  "id": "de-aufsatz",
+  "synth": "de-aufsatz",
+  "context": {
+   "region": "DE",
+   "level": "Klasse 4"
+  },
+  "wahrheit": "4 Rechtschreibfehler: Famiele→Familie, gesehn→gesehen, riesich→riesig, gesprizt→gespritzt."
+ },
+ "foto": "",
+ "varianten": {
+  "A heute": {
+   "model": "gpt-5.4-mini",
+   "detail": "auto",
+   "px": [
+    960,
+    1280
+   ],
+   "sekunden": 4.1,
+   "tokens": {
+    "input": 2388,
+    "output": 569,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.004,
+   "antwort": {
+    "is_schoolwork": true,
+    "subject": "german",
+    "topic": "Aufsatz: Mein schönster Ausflug",
+    "level_guess": "Klasse 4",
+    "tasks": [
+     {
+      "number": "1",
+      "question": "Aufsatz zum Thema „Mein schönster Ausflug“",
+      "student_answer": "Am Wochenende bin ich mit meiner Famiele in den zoo gefahren. Dort haben wir viele Tiere gesehen. Der Elefant war riesich groß und hat mit seinem Rüssel Wasser gespritzt. Danach haben wir ein Eis gegessen. Das war ein toller Tag.",
+      "correct_answer": "Inhaltlich passend und verständlich. Mögliche Korrekturen: „Familie“, „Zoo“, „riesig“; außerdem Satzanfänge groß schreiben.",
+      "verdict": "partly",
+      "points_awarded": 3,
+      "points_max": 4,
+      "error_type": "spelling",
+      "explanation_child": "Du hast einen schönen, passenden Text geschrieben und alle wichtigen Dinge erzählt. Achte noch auf die Rechtschreibung: „Familie“, „Zoo“ und „riesig“ schreibt man so. Satzanfänge und Nomen groß zu schreiben macht deinen Text noch sicherer.",
+      "note_adult": "Der Text ist inhaltlich stimmig und gut nachvollziehbar, mit wenigen Rechtschreibfehlern bei Nomen und Adjektiven."
+     }
+    ],
+    "points_printed": false,
+    "strengths": [
+     "Der Text passt zum Thema.",
+     "Die Sätze sind verständlich und logisch geordnet.",
+     "Du beschreibst den Ausflug anschaulich mit passenden Details."
+    ],
+    "practice_focus": [
+     "Groß- und Kleinschreibung bei Nomen und Satzanfängen.",
+     "Rechtschreibung häufiger Wörter wie „Familie“, „Zoo“, „riesig“.",
+     "Einen kurzen Erlebnistexte mit Anfang, Mitte und Schluss schreiben."
+    ],
+    "practice": [
+     {
+      "question": "Schreibe den Satz richtig: „mit meiner famile waren wir im zoo.“",
+      "hint": "Achte auf Nomen und Großschreibung.",
+      "answer": "Mit meiner Familie waren wir im Zoo."
+     },
+     {
+      "question": "Verbessere das Wort: „riesich“",
+      "hint": "Hör genau auf das Wortende.",
+      "answer": "riesig"
+     },
+     {
+      "question": "Schreibe einen kurzen Satz über einen schönen Ausflug mit dem Wort „Eis“.",
+      "hint": "Nomen groß schreiben und einen vollständigen Satz bilden.",
+      "answer": "Danach haben wir ein Eis gegessen."
+     }
+    ],
+    "summary_child": "Du hast schon einen guten Aufsatz geschrieben! Mit ein paar Rechtschreibregeln wird er noch besser.",
+    "summary_adult": "Der Aufsatz ist altersgemäß gut aufgebaut und inhaltlich stimmig. Die Schwächen liegen vor allem in der Rechtschreibung und Großschreibung, nicht im Textverständnis.",
+    "legibility": "good",
+    "note": ""
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "correction@1"
+   }
+  },
+  "B mini scharf": {
+   "model": "gpt-5.4-mini",
+   "detail": "high",
+   "px": [
+    1536,
+    2048
+   ],
+   "sekunden": 4.3,
+   "tokens": {
+    "input": 3889,
+    "output": 596,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0052,
+   "antwort": {
+    "is_schoolwork": true,
+    "subject": "german",
+    "topic": "Aufsatz: Mein schönster Ausflug",
+    "level_guess": "Klasse 4",
+    "tasks": [
+     {
+      "number": "1",
+      "question": "Aufsatz schreiben: Erlebnisschilderung zum schönsten Ausflug",
+      "student_answer": "Am Wochenende bin ich mit meiner Famiele in den Zoo gefahren. Dort haben wir viele Tiere gesehn. Der Elefant war riesich groß und hat mit seinem Rüssel Wasser gespritzt. Danach haben wir ein Eis gegessen. Das war ein toller Tag.",
+      "correct_answer": "Ein kurzer Aufsatz mit Einleitung, passender Reihenfolge und Schluss; z. B. mit korrekter Rechtschreibung: „Am Wochenende bin ich mit meiner Familie in den Zoo gefahren. Dort haben wir viele Tiere gesehen. Der Elefant war riesig groß und hat mit seinem Rüssel Wasser gespritzt. Danach haben wir ein Eis gegessen. Das war ein toller Tag.“",
+      "verdict": "partly",
+      "points_awarded": 3.5,
+      "points_max": 5,
+      "error_type": "spelling",
+      "explanation_child": "Du hast deinen Ausflug schön und in einer passenden Reihenfolge erzählt. Achte noch auf die Rechtschreibung, zum Beispiel: Familie, gesehen und riesig. Dann liest sich dein Text noch genauer und sauberer.",
+      "note_adult": "Der Text ist inhaltlich stimmig und gut aufgebaut; es gibt vor allem Rechtschreibfehler bei häufigen Wörtern."
+     }
+    ],
+    "points_printed": false,
+    "strengths": [
+     "Der Text hat einen klaren Anfang, eine Mitte und ein Ende.",
+     "Du erzählst anschaulich mit passenden Details.",
+     "Du schreibst in vollständigen Sätzen."
+    ],
+    "practice_focus": [
+     "Häufige Wörter richtig schreiben",
+     "Wörter beim Schreiben genau anhören",
+     "Groß- und Kleinschreibung sowie Silbentrennung kontrollieren"
+    ],
+    "practice": [
+     {
+      "question": "Schreibe den Satz richtig: Ich bin mit meiner ___ in den Zoo gefahren.",
+      "hint": "Achte auf das Wort für die Eltern und Kinder zusammen.",
+      "answer": "Familie"
+     },
+     {
+      "question": "Schreibe das Wort richtig: gesehn",
+      "hint": "Bei dem Wort hört man ein langes e in der Mitte.",
+      "answer": "gesehen"
+     },
+     {
+      "question": "Schreibe den Satz richtig: Der Elefant war ___ groß.",
+      "hint": "Achte auf das Ende des Wortes.",
+      "answer": "riesig"
+     }
+    ],
+    "summary_child": "Du hast einen schönen kleinen Aufsatz geschrieben. Wenn du die schwierigen Wörter noch richtig schreibst, wird dein Text richtig stark.",
+    "summary_adult": "Der Aufsatz erfüllt die Aufgabe und wirkt altersgemäß sicher aufgebaut. Hauptbedarf besteht bei der orthografischen Genauigkeit, vor allem bei häufigen Wörtern.",
+    "legibility": "good",
+    "note": "Die Schrift ist gut lesbar; es ist nur eine Aufgabe auf dem Blatt zu sehen."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "correction@1"
+   }
+  },
+  "C terra scharf": {
+   "model": "gpt-6.1-terra",
+   "detail": "high",
+   "px": [
+    1536,
+    2048
+   ],
+   "sekunden": 15.2,
+   "tokens": {
+    "input": 3889,
+    "output": 1145,
+    "model": "gpt-6.1-terra"
+   },
+   "eur": 0.0088,
+   "antwort": {
+    "is_schoolwork": true,
+    "subject": "german",
+    "topic": "Aufsatz: Mein schönster Ausflug",
+    "level_guess": "Klasse 4",
+    "tasks": [
+     {
+      "number": "1",
+      "question": "Einen Aufsatz über den schönsten Ausflug schreiben",
+      "student_answer": "Am Wochenende bin ich mit meiner Famiele in den Zoo gefahren. Dort haben wir viele Tiere gesehn. Der Elefant war riesich groß und hat mit seinem Rüssel Wasser gesprizt. Danach haben wir ein Eis gegessen. Das war ein toller Tag.",
+      "correct_answer": "Am Wochenende bin ich mit meiner Familie in den Zoo gefahren. Dort haben wir viele Tiere gesehen. Der Elefant war riesig groß und hat mit seinem Rüssel Wasser gespritzt. Danach haben wir ein Eis gegessen. Das war ein toller Tag.",
+      "verdict": "partly",
+      "points_awarded": 8,
+      "points_max": 10,
+      "error_type": "spelling",
+      "explanation_child": "Du erzählst deinen Ausflug verständlich und in einer guten Reihenfolge. Achte noch auf die Schreibweisen „Familie“, „gesehen“, „riesig“ und „gespritzt“: Sprich die Wörter langsam oder schlage sie nach.",
+      "note_adult": "Der Aufsatz ist zusammenhängend und verständlich; vier Wörter sind falsch geschrieben."
+     }
+    ],
+    "points_printed": false,
+    "strengths": [
+     "Der Ausflug wird in verständlicher Reihenfolge erzählt.",
+     "Ein anschauliches Detail zum Elefanten macht die Erzählung lebendig.",
+     "Die Sätze sind überwiegend richtig gebildet und mit Punkten abgeschlossen."
+    ],
+    "practice_focus": [
+     "Häufige Wörter und Verbformen richtig schreiben",
+     "Wortenden durch Verlängern überprüfen",
+     "Die Buchstabenfolge tz üben"
+    ],
+    "practice": [
+     {
+      "question": "Setze richtig ein: Meine Fam___ macht einen Ausflug.",
+      "hint": "Das Wort endet auf „-ilie“.",
+      "answer": "Familie"
+     },
+     {
+      "question": "Ergänze: Ich habe den Löwen ges__en.",
+      "hint": "Denke an das Grundwort „sehen“.",
+      "answer": "gesehen"
+     },
+     {
+      "question": "Schreibe richtig: Der Elefant ist riesich und hat Wasser gesprizt.",
+      "hint": "Verlängere „riesig“ zu „riesige“. Denke bei „gespritzt“ an „spritzen“.",
+      "answer": "Der Elefant ist riesig und hat Wasser gespritzt."
+     }
+    ],
+    "summary_child": "Du hast deinen Zoobesuch schön verständlich erzählt. Wenn du die vier Wörter noch einmal übst, wird dein Text auch in der Rechtschreibung sicherer.",
+    "summary_adult": "Der Text hat einen klaren Ablauf und enthält ein anschauliches Erlebnis. Die Punkte sind ein Vorschlag, da keine Bewertungskriterien auf dem Foto zu sehen sind.",
+    "legibility": "good",
+    "note": "Es ist ein zusammenhängender Aufsatz ohne gedruckte Punkte sichtbar."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-6.1-terra",
+    "recipe": "correction@1"
+   }
+  },
+  "D astra scharf": {
+   "model": "gpt-6.2-astra",
+   "detail": "high",
+   "px": [
+    1536,
+    2048
+   ],
+   "sekunden": 15.8,
+   "tokens": {
+    "input": 3987,
+    "output": 938,
+    "model": "gpt-6.2-astra"
+   },
+   "eur": 0.0639,
+   "antwort": {
+    "is_schoolwork": true,
+    "subject": "german",
+    "topic": "Erlebnisaufsatz: Mein schönster Ausflug",
+    "level_guess": "Klasse 4",
+    "tasks": [
+     {
+      "number": "1",
+      "question": "Aufsatz: Mein schönster Ausflug",
+      "student_answer": "Aufsatz: Mein schönster Ausflug\n\nAm Wochenende bin ich mit meiner Famiele in den Zoo gefahren. Dort haben wir viele Tiere gesehn. Der Elefant war riesich groß und hat mit seinem Rüssel Wasser gesprizt. Danach haben wir ein Eis gegessen. Das war ein toller Tag.",
+      "correct_answer": "Aufsatz: Mein schönster Ausflug\n\nAm Wochenende bin ich mit meiner Familie in den Zoo gefahren. Dort haben wir viele Tiere gesehen. Der Elefant war riesig groß und hat mit seinem Rüssel Wasser gespritzt. Danach haben wir ein Eis gegessen. Das war ein toller Tag.",
+      "verdict": "partly",
+      "points_awarded": 8,
+      "points_max": 10,
+      "error_type": "spelling",
+      "explanation_child": "Du erzählst so genau vom Rüssel, dass man sich den Elefanten gut vorstellen kann. Sprich „Familie“ und „gesehen“ langsam in Silben. Bei „riesig“ hilft dir „ein riesiger Elefant“: Jetzt hörst du das g; bei „gespritzt“ bleibt das tz aus „spritzen“ stehen.",
+      "note_adult": "Der Text ist schlüssig aufgebaut; vier Wörter sind nicht richtig geschrieben."
+     }
+    ],
+    "points_printed": false,
+    "strengths": [
+     "Der erste Satz nennt Zeitpunkt, Begleitung und Ziel des Ausflugs.",
+     "Die Szene mit dem Elefanten macht das Erlebnis anschaulich.",
+     "„Dort“ und „Danach“ verbinden die Sätze und helfen beim Mitlesen."
+    ],
+    "practice_focus": [
+     "Die Schreibweise von „Familie“ und „gesehen“ in Silben prüfen.",
+     "Wörter auf -ig verlängern, um das g zu hören.",
+     "Das tz des Grundworts in anderen Verbformen beibehalten."
+    ],
+    "practice": [
+     {
+      "question": "Schreibe die Wörter ohne Silbenstriche in die Lücken: Meine ___ (Fa-mi-li-e) hat ein Zebra ___ (ge-se-hen).",
+      "hint": "Schreibe jede Silbe mit, auch wenn du sie beim Sprechen nur leise hörst.",
+      "answer": "Meine Familie hat ein Zebra gesehen."
+     },
+     {
+      "question": "Welche Endung passt, -ig oder -ich? Der Affe ist haar___.",
+      "hint": "Ergänze zuerst: ein haar___er Affe. Welchen Laut hörst du vor dem zweiten e?",
+      "answer": "Der Affe ist haarig. Die längere Form heißt „haariger“."
+     },
+     {
+      "question": "Setze „kratzen“ in der passenden Form ein: Die Katze hat am Baum ___.",
+      "hint": "Der Wortstamm „kratz“ behält sein tz. Setze „ge-“ davor und „-t“ dahinter.",
+      "answer": "Die Katze hat am Baum gekratzt."
+     }
+    ],
+    "summary_child": "Mit dem spritzenden Elefanten hast du einen Moment ausgesucht, der beim Lesen im Kopf bleibt. Wenn du magst, erzähl noch, wie du reagiert hast, als das Wasser aus dem Rüssel kam.",
+    "summary_adult": "Der Aufsatz erfüllt das Thema und führt vom Einstieg über eine konkrete Beobachtung zu einem passenden Schluss. Für die Überarbeitung bieten sich Silbensprechen und das Ableiten schwieriger Schreibweisen von verwandten Wortformen an.",
+    "legibility": "good",
+    "note": "Bewertungsvorschlag ohne gedruckte Punktvorgabe: Inhalt 3/3, Aufbau 2/2, Satzbau und Ausdruck 2/2, Rechtschreibung 1/3."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-6.2-astra",
+    "recipe": "correction@1"
+   }
+  },
+  "E astra ohne Rezept": {
+   "model": "gpt-6.2-astra",
+   "detail": "high",
+   "px": [
+    1536,
+    2048
+   ],
+   "sekunden": 3.3,
+   "tokens": {
+    "input": 2955,
+    "output": 75
+   },
+   "eur": 0.0245,
+   "antwort": "**Aufsatz: Mein schönster Ausflug**\n\nAm Wochenende bin ich mit meiner **Familie** in den Zoo gefahren. Dort haben wir viele Tiere **gesehen**. Der Elefant war **riesig** groß und hat mit seinem Rüssel Wasser **gespritzt**. Danach haben wir ein Eis gegessen. Das war ein toller Tag.",
+   "meta": null
+  }
+ }
+}

@@ -18,6 +18,7 @@ Die Zahlen für das Anlegen bei Apple stehen in `scripts/asc_preise.json`.
 | Kartenwert | 6,99 / 59,99 € | Collectr (7,99 / 59,99), PriceCharting (6,99 / 69,99), PokéCardex (4,99 / 49,99) | 5,99 € | 53,99 € |
 | Pfotencheck | 4,99 / 39,99 € | Pet Manager (4,99 / 39,99), FellAkte Pro (3,99 / 39,99) | 4,49 € | 35,99 € |
 | Handfest | 7,99 / 44,99 € | BauSmart (7,99 / 44,99), Fix AI (Jahr 44,99) | 6,99 € | 39,99 € |
+| Habgut | 5,69 / 39,90 € | Retinelle (5,69 / 39,90), Under My Roof (5,99 / 39,99), Store DE 28.11. | 4,99 € | 35,99 € |
 
 Andere Länder: Apple rechnet den deutschen Preis automatisch in passende Preise der anderen Länder um.
 

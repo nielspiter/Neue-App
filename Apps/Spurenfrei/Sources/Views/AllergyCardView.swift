@@ -40,7 +40,7 @@ struct AllergyCardScreen: View {
                     MedicalDisclaimer(text: T("card.disclaimer"))
                 }
                 .padding(.horizontal, 20)
-                .padding(.bottom, 24)
+                .padding(.bottom, 110) // Platz für die schwebende Menüleiste
             }
             .screenBackground()
             .navigationTitle(T("tab.card"))

@@ -13,58 +13,58 @@
     "category": "bag",
     "color_name": "schwarz",
     "color_hex": "#000000",
-    "pattern": "striped",
+    "pattern": "plain",
     "material": "",
-    "formality": 3,
+    "formality": 4,
     "warmth": "light",
     "occasions": [
-     "casual",
      "work",
-     "date"
+     "date",
+     "festive"
     ],
-    "confidence": "medium",
+    "confidence": "sure",
     "owned_match": ""
    }
   ],
-  "detected_occasion": "casual",
+  "detected_occasion": "work",
   "rating": {
-   "verdict": "Schlicht und tragbar",
+   "verdict": "Klassisch und klar",
    "colors": "strong",
    "coherence": "good",
    "occasion_match": "good",
-   "colors_why": "Die schwarze Tasche wirkt farblich sehr vielseitig und unaufdringlich.",
-   "coherence_why": "Form und Material wirken stimmig für eine strukturierte Alltagstasche.",
-   "occasion_why": "Als einzelne Tasche passt sie gut zu einem legeren oder alltagstauglichen Look.",
-   "confidence": "medium",
-   "summary": "Ich sehe nur eine schwarze Handtasche, daher bewerte ich nur dieses Teil. Sie wirkt schlicht, vielseitig und gut für den Alltag geeignet."
+   "colors_why": "Die schwarze Tasche wirkt farblich sehr zurückhaltend und vielseitig.",
+   "coherence_why": "Die schlichte Form und die neutrale Farbe passen gut zusammen.",
+   "occasion_why": "Als elegante Handtasche eignet sie sich besonders für Arbeit und etwas schickere Anlässe.",
+   "confidence": "high",
+   "summary": "Die Tasche wirkt schlicht, klassisch und vielseitig. Sie lässt sich gut zu vielen Outfits kombinieren."
   },
   "strengths": [
-   "Zeitlose schwarze Farbe",
-   "Strukturierte Form",
-   "Vielseitig kombinierbar"
+   "Neutrale schwarze Farbe",
+   "Klassische, elegante Form",
+   "Vielseitig einsetzbar"
   ],
   "improvements": [
    {
-    "tip": "Wenn du das komplette Outfit bewerten willst, lade ein Foto mit allen Kleidungsstücken hoch.",
-    "swap_from": "",
-    "swap_to": "Ganzes Outfit sichtbar machen"
+    "tip": "Ein strukturierter Tragegriff oder ein klarerer Verschluss könnte den Look noch definierter machen.",
+    "swap_from": "Schwarze Handtasche",
+    "swap_to": "Schwarze Tasche mit klarer Struktur"
    }
   ],
   "pairings": [
    {
     "owned_piece": "Weiße Bluse",
-    "idea": "Zusammen mit einer hellen Bluse wirkt die Tasche sauber und elegant."
-   },
-   {
-    "owned_piece": "Jeans",
-    "idea": "Mit Jeans entsteht ein unkomplizierter Alltagslook."
+    "idea": "als heller Kontrast zur Tasche"
    },
    {
     "owned_piece": "Schwarzer Blazer",
-    "idea": "Mit einem schwarzen Blazer wirkt der Look stimmiger und etwas formeller."
+    "idea": "für einen ruhigen, eleganten Look"
+   },
+   {
+    "owned_piece": "Gerade geschnittene Hose",
+    "idea": "für ein stimmiges Alltags- oder Arbeitsoutfit"
    }
   ],
-  "care_tip": "Die Oberfläche regelmäßig vorsichtig abwischen und trocken lagern.",
-  "note": "Es ist nur eine Tasche zu sehen, keine vollständige Outfit-Kombination."
+  "care_tip": "Mit einem weichen Tuch reinigen und vor Kratzern schützen.",
+  "note": "Das Bild zeigt nur eine Tasche, keine komplette Outfit-Kombination."
  }
 }

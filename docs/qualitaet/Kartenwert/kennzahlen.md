@@ -1,12 +1,12 @@
 # Kennzahlen Kartenwert
 
-Stand: 2026-11-28 21:46 UTC. 7 von 18 gemessen, 3 unter der Schwelle.
+Stand: 2026-11-28 22:35 UTC. 9 von 18 gemessen, 4 unter der Schwelle.
 Quellen: Rundgang-Roboter (`qualitaet.yml`), KI-Testfotos (`ki-testfotos.yml`), Bildvergleich der Rundgang-Fotos.
 
 | Kennzahl | Wert | Schwelle | Stand | Hinweis |
 | --- | --- | --- | --- | --- |
-| Sperrfehler im verdeckten Freigabesatz | noch nicht gemessen | 0 | offen | ein einziger sperrt die Einreichung (Messlatte 3.0) |
-| Richtige Fälle im Freigabesatz | noch nicht gemessen | ≥ 85 % | offen | Anzahl siehe Wert |
+| Sperrfehler im verdeckten Freigabesatz | 0 | 0 | erfüllt | ein einziger sperrt die Einreichung (Messlatte 3.0) |
+| Richtige Fälle im Freigabesatz | 72 % (13 von 18) | ≥ 85 % | Befund | Anzahl siehe Wert |
 | Erkennungsrate Testfotos | 64 % (9 von 14) | ≥ 85 % | Befund |  |
 | Wiederholbarkeit (gleiches Foto 5×) | 5 von 5 gleich, Streuung 463 % | 5 von 5 gleich, Streuung ≤ 10 % | Befund |  |
 | Ablehnung von Fehlfotos | 83 % (5 von 6) | ≥ 90 % | Befund |  |

@@ -124,3 +124,60 @@ Reihenfolge nach Wirkung:
 3. **Takt von vier Wochen**, offen begründet.
 4. **Für Frauen genauso** (Scheitelbreite, diffuse Ausdünnung).
 5. **Blatt für den Hautarzt** (noch zu bauen).
+
+## Vorlagen-Blatt (Stand 2026-11-28)
+
+Für die Methode „beste Vorlage“ (`docs/MESSLATTE.md`, Nr. 34). **Belegt:** Store-Text (S), Store-Fotos (F),
+Versionshinweise (V), Bewertungen (B). **Vermutet:** aus den Fotos geschlossen. Keine App wurde installiert; Tipper
+sind Schätzungen.
+
+### Die drei Vorlagen
+
+| Vorlage | Wofür | Warum gerade diese |
+| --- | --- | --- |
+| **1. Kera** (US 4,6 / 197, geschrieben 4,1; jetzt deutsch) | **Hauptvorlage:** Analyse, Routine, Verlauf, Ausprobieren | Einzige Haar-App mit ordentlichen geschriebenen Noten und dem vollständigsten Drumherum: Routine zum Abhaken, Fotokalender, Vorher-Nachher-Regler, Etikett-Scan. Sagt ehrlich „keine klinischen Messwerte“ |
+| **2. Hair Snap** (US 4,7 / 9.161, geschrieben 2,6) | Umfang, und was man falsch macht | Größte App; zeigt, was Nutzer erwarten (Ziele, Verlauf), und die Fehler: Ergebnis nur im Abo, weitere Scans kosten extra |
+| **3. Hairly** (klein, gratis, ohne Werbung) | Preis-Haltung | aus der Tabelle oben |
+
+### Ablauf der Hauptvorlage Kera: „Haar prüfen und Routine führen“
+
+| Schritt | Was man sieht | Was man tippt | Beleg |
+| --- | --- | --- | --- |
+| 1. Foto oder Fragen | Foto hochladen; ohne Foto ein Frage-Antwort-Weg | 2 bis 3 Tipper | S |
+| 2. Ergebnis „Detaillierte Haaranalyse“ | **„Dein Haarwert“ im Ring: 67 / 100**, Marke „Gut“, ein Satz („Insgesamt stark. Konzentriere dich als Nächstes auf das Volumen“). Darunter Kacheln je Merkmal (Struktur, Porosität, Volumen, Dichte …) mit Wort („Gut“, „Mittel“), Balken und Zahl. Bericht auch zum Anhören | scrollen | F, S |
+| 3. Routine | Schritte für morgens, abends, jede Woche; abhaken; Serie; Erinnerungen | je Schritt 1 Tipper | S |
+| 4. Verlauf | **Fotokalender:** Monats-Raster mit dem Foto jedes Tages und Haken; Tag 1, 10, 20, 30 hervorgehoben. Grafik „beobachtet gegen erwartet“ | Tag antippen | F, S |
+| 5. Vergleich | „Sieh den Unterschied“: Vorher (Woche 1) und Nachher (Woche 12), Regler zum Übereinanderlegen | 2 Tipper | F |
+| 6. Ausprobieren | „Look ausprobieren“: eigenes Bild mit Regler alt und neu, Auswahl Frau oder Mann, Frisuren als Kacheln mit Namen. „Farbe ausprobieren“: Gruppen (klassisch, im Trend, mutig), Farbkreise mit Namen | 2 Tipper | F |
+| 7. Etikett | „Vor Gebrauch scannen“: Produkt, eine Zeile Urteil („Feuchtigkeit zuerst, immer sanft“), Marke „Mit Vorsicht anwenden“, „Was drinsteckt“ je Inhaltsstoff mit einem Satz | 1 Tipper | F |
+
+**Tipper bis zum Ergebnis:** 3 bis 4. Geschätzt.
+
+### Drumherum der Vorlagen (das ist Pflicht-Umfang)
+
+| Funktion | Bei wem | Tiefe | Beleg |
+| --- | --- | --- | --- |
+| **Routine zum Abhaken** | Kera | morgens, abends, wöchentlich; Serie; Erinnerungen | S |
+| **Fotokalender** | Kera | jedes Foto am Tag abgelegt | F |
+| **Vorher-Nachher-Regler** | Kera | zwei Bilder übereinander | F, S |
+| **Wöchentliches neues Foto** | Kera, Hair Snap | Wert neu, einzelne Veränderungen | S |
+| **Ziele und Plan** | beide | Längenziel mit Plan; Ziel wählen (dichter, erhalten) | S |
+| **Waschtage** | Kera | 4-Wochen-Plan mit Erinnerungen | V |
+| **Haarausfall festhalten** | Kera | Verlauf | V |
+| **Frisuren und Farben** | Kera | 60 Frisuren, 28 Farben; Vorschlag nach Gesichtsform; merken, teilen | S, V |
+| **Etikett-Scan** | Kera | Inhaltsstoffe erklärt | F |
+| **Kurz-Anleitungen** | Kera | zehn Routinen, acht Guides | S |
+
+### Nachteile der Vorlagen, die wir weglassen
+
+- Kera: 13 Zahlenwerte auf einen Blick wirken genauer, als ein Foto hergibt.
+- Hair Snap: Ergebnis erst nach dem Abo, Zusatz-Scans kosten extra, Aussagen zu Haarausfall und „nachwachsen“.
+
+### Was das für unser Soll heißt (Übernahme-Liste)
+
+1. **Ergebnis:** ein Gesamturteil in Worten, ein Satz „als Nächstes“, Merkmale als Kacheln mit Wort und Balken (bei uns ohne Scheingenauigkeit).
+2. **Routine zum Abhaken** mit Erinnerungen und Waschtagen.
+3. **Fotokalender und Vorher-Nachher-Regler.**
+4. **Frisur ausprobieren mit Regler** und Blatt für den Friseur (unser Eigenes).
+5. **Etikett-Scan** als Zusatz, später.
+6. Eigenes obendrauf: Ergebnis vor der Bezahlseite, ehrliche Vorschau, keine Heil-Versprechen.

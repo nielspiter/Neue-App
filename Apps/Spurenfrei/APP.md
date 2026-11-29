@@ -11,7 +11,7 @@ Einkaufen, im Restaurant und im Urlaub (fremdsprachige Etiketten).
 | Ordner / Anzeigename | `Apps/Spurenfrei` / „Spurenfrei“ |
 | Bundle-ID | `com.nielspiter.spurenfrei` |
 | Proxy-ID | `allergy` (`proxy/src/recipes/allergy.ts`) |
-| Abos | `spurenfrei.premium.yearly` (Vorschlag 24,99 €, 3 Tage gratis), `spurenfrei.premium.monthly` (4,99 €); bewusst kein Wochenabo (Messlatte A4) |
+| Abos | `spurenfrei.premium.yearly` (Vorschlag 24,99 €, 7 Tage gratis), `spurenfrei.premium.monthly` (4,99 €); bewusst kein Wochenabo (Messlatte A4) |
 | Gratis | 3 Prüfungen; Allergie-Karte, Produktliste und Rezeptur-Vergleich immer gratis |
 | Aufbau | Menü schwebend, Fragebogen mit Zähler, Zeilen, Titel links, direkt zur Kamera, Bezahlseite „Spotlight“, Analyse als Checkliste, ohne Kamerarahmen, Fahrplan als Zeitleiste, Karten gefüllt, Knöpfe Kapsel mit Verlauf, Hintergrund gruppiert, Schrift Standard/halbfett |
 | Farben | Pflaume `#7A2E8E`, Pfirsich `#FF8A65` (bewusst kein Ampel-Grün: nichts soll nach „sicher“ aussehen) |
@@ -75,3 +75,15 @@ Tippen auf „Prüfen“:
 Nicht übertragen: Allergenprofil, eigene Einträge, Stärke der Reaktion, Personen, Verlauf, Merkliste. Das Profil würde das
 Urteil färben und ist Gesundheitsangabe; der Abgleich läuft auf dem Gerät. Am gebauten Stand noch zu prüfen: kein Aufruf
 vor der Zustimmung und nach Ablehnung, keine Fotos in Fehlerprotokollen des Vermittlers.
+
+## Store-Text (Entwurf)
+
+Spurenfrei liest die echte Zutatenliste, nicht einen Barcode. Darum funktioniert es bei jedem Produkt, auch bei
+Eigenmarken, Bäckerei-Etiketten und Packungen aus dem Urlaub, die keine Datenbank kennt. Du siehst den gelesenen Text,
+jeden Treffer mit Grund (zum Beispiel „Molke gehört zu Milch“) und, ob die ganze Liste lesbar war. „Kann Spuren
+enthalten“ steht getrennt. Dein Allergenprofil bleibt auf dem iPhone. Für mehrere Personen, mit Allergie-Karte in neun
+Sprachen, ohne Abo nutzbar. Spurenfrei ersetzt nicht das eigene Lesen des Etiketts.
+
+## Für den Inhaber (Apple-Einrichtung, gebündelt)
+- Familienfreigabe für die beiden Abos in App Store Connect einschalten (Abo öffnen, „Familienfreigabe“ an).
+- Probezeit 7 Tage als Einführungsangebot bei beiden Abos.

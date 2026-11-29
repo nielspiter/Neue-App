@@ -61,6 +61,7 @@
 "live.none" = "Kein aktueller Marktpreis gefunden";
 "live.unsupported" = "Für diese Karte gibt es keinen Live-Preis";
 "live.estimateOnly" = "Der Wert beruht auf der Schätzung.";
+"live.proof" = "Preis bei %@ nachsehen";
 "live.refresh" = "Marktpreis aktualisieren";
 "cond.centering" = "Zentrierung";
 "cond.corners" = "Ecken";
@@ -102,7 +103,7 @@
 "binder.free" = "%d gratis";
 "binder.hero.caption" = "Geschätzter Wert deiner Sammlung";
 "binder.hero.empty" = "Dein Ordner ist noch leer";
-"binder.hero.count" = "%1$d Karten · %2$d verschiedene";
+"binder.hero.count" = "%1$ld Karten · %2$d verschiedene";
 "binder.empty.title" = "Scanne deine erste Karte";
 "binder.empty.body" = "Jede Karte landet mit Wert und Zustand hier in deinem Ordner.";
 "binder.noMatch" = "Keine Karte passt zur Suche.";
@@ -141,7 +142,7 @@
 "detail.broken.body" = "Die gespeicherten Daten dieser Karte sind beschädigt. Scanne sie einfach neu.";
 "value.empty.title" = "Noch keine Werte";
 "value.empty.body" = "Scanne Karten, dann siehst du hier, was deine Sammlung wert ist.";
-"value.total" = "Gesamtwert (geschätzt)";
+"value.total" = "Schätzwert gesamt";
 "value.cards" = "Karten";
 "value.gain" = "Seit Kauf";
 "value.over10" = "Über 10 €";
@@ -180,8 +181,8 @@
 "badge.value_500.d" = "Deine Sammlung ist 500 € wert.";
 "badge.two_games" = "Vielseitig";
 "badge.two_games.d" = "Karten aus zwei verschiedenen Bereichen.";
-"paywall.headline" = "Jede Karte, jeder Wert";
-"paywall.sub" = "Scanne deine ganze Sammlung ohne Grenze.";
+"paywall.headline" = "Ganze Sammlung scannen";
+"paywall.sub" = "Ohne Grenze scannen. Ordner, Marktpreise und „Preis nachsehen“ bleiben gratis.";
 "paywall.b.scans" = "Karten-Scans";
 "paywall.b.live" = "Marktpreise aus Karten-Datenbanken (Pokémon, Magic, Yu-Gi-Oh!)";
 "paywall.b.grading" = "Zustand und Grading-Rechner";
@@ -202,7 +203,7 @@
 "tier.bulk" = "Kleinkram (Cent-Bereich)";
 "tier.bulk.tip" = "Einzeln lohnt sich nicht. Sammle solche Karten und verkaufe sie als Sammlung (Konvolut), zum Beispiel auf Kleinanzeigen.";
 "live.caveat.english" = "Der Marktpreis gilt für die englische Ausgabe. Karten in anderen Sprachen erzielen oft andere Preise.";
-"live.caveat.prints" = "Bei Yu-Gi-Oh! ist es ein Durchschnitt über alle Ausgaben dieser Karte; Set und Seltenheit können den Preis stark ändern.";
+"live.caveat.prints" = "Bei Yu-Gi-Oh! ist es der niedrigste Preis über alle Ausgaben dieser Karte; Set und Seltenheit können den Preis stark ändern.";
 "result.idConfidence" = "Erkennung der Karte";
 "fix.title" = "Karte korrigieren";
 "fix.button" = "Falsche Karte oder falscher Zustand? Korrigieren";
@@ -244,3 +245,32 @@
 "approx" = "ca.";
 "binder.hero.range" = "geschätzt %@";
 "result.value.likely" = "Am wahrscheinlichsten: ca. %@";
+
+/* Album-Seite */
+"pile.title" = "Noch %d Karten auf dem Foto";
+"pile.single" = "Einzeln verkaufen";
+"pile.bundle" = "Im Paket mit ähnlichen Karten";
+"pile.keep" = "Behalten oder als Sammlung abgeben";
+"pile.unknown" = "Wert unklar";
+"pile.total" = "Ganze Seite zusammen";
+"pile.hint" = "Die weiteren Karten sind nur grob geschätzt. Für einen genauen Wert jede Karte einzeln fotografieren.";
+"pile.value" = "ca. %@";
+
+/* Preis von Hand nachsehen */
+"lookup.button" = "Preis nachsehen";
+"lookup.title" = "Marktpreis nachsehen";
+"lookup.game" = "Spiel";
+"lookup.name" = "Name der Karte (englisch)";
+"lookup.set" = "Set-Kürzel, z. B. MH3 (freiwillig)";
+"lookup.number" = "Nummer, z. B. 125 (freiwillig)";
+"lookup.foil" = "Glänzend (Foil/Holo)";
+"lookup.footer" = "Kostenlos und ohne Foto: Die Angaben gehen nur an die Karten-Datenbank (Scryfall, TCGdex oder YGOPRODeck), nicht an die KI. Preise in Euro, Stand meist vom Vortag.";
+"lookup.search" = "Nachsehen";
+"lookup.none" = "Nichts Eindeutiges gefunden. Prüfe die Schreibweise, gib Set und Nummer an oder fotografiere die Karte.";
+
+/* Paket-Inserat */
+"bundle.title" = "Sammelkarten-Paket: %1$ld Karten (%2$@)";
+"bundle.includes" = "Unter anderem: %@.";
+"bundle.condition" = "Zustand gemischt, bitte die Fotos ansehen. Privatverkauf, keine Rücknahme.";
+"bundle.share" = "Paket-Inserat";
+"bundle.export" = "Kleinkram als Paket-Inserat";

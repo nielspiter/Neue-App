@@ -9,6 +9,7 @@
     "Briefklar":   {"bundle": "com.nielspiter.briefklar",   "prefix": "briefklar",   "monat": "3.49", "jahr": "21.99"},
     "Kartenwert":  {"bundle": "com.nielspiter.kartenwert",  "prefix": "kartenwert",  "monat": "5.99", "jahr": "53.99"},
     "Pfotencheck": {"bundle": "com.nielspiter.pfotencheck", "prefix": "pfotencheck", "monat": "4.49", "jahr": "35.99"},
-    "Handfest":    {"bundle": "com.nielspiter.handfest",    "prefix": "handfest",    "monat": "6.99", "jahr": "39.99"}
+    "Handfest":    {"bundle": "com.nielspiter.handfest",    "prefix": "handfest",    "monat": "6.99", "jahr": "39.99"},
+    "Habgut":      {"bundle": "com.nielspiter.habgut",      "prefix": "habgut",      "monat": "4.99", "jahr": "35.99"}
   }
 }
