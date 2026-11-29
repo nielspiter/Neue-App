@@ -1,0 +1,292 @@
+{
+ "hinweis": "Modellvergleich (Messlatte 3.2 Nr. 24/25): Entwicklungsfälle, öffentlich. Schulfotos sind künstlich erzeugte Handschrift-Seiten mit bekannten Fehlern (scripts/qa_synth_schule.py), damit die richtige Antwort feststeht (Nr. 15). Kleidung: Commons-Fotos aus dem Entwicklungssatz.",
+ "budget_eur": 3.0,
+ "ohne_rezept_frage": {
+  "correction": "Korrigiere das bitte.",
+  "resale": "Ich möchte das gebraucht verkaufen. Was ist es, in welchem Zustand, was kann ich verlangen und schreib mir bitte eine Anzeige."
+ },
+ "varianten": [
+  {
+   "name": "A heute",
+   "model": "gpt-5.4-mini",
+   "detail": "auto",
+   "px": 1280
+  },
+  {
+   "name": "B mini scharf",
+   "model": "gpt-5.4-mini",
+   "detail": "high",
+   "px": 2048
+  },
+  {
+   "name": "C terra scharf",
+   "model": "gpt-6.1-terra",
+   "detail": "high",
+   "px": 2048
+  },
+  {
+   "name": "D astra scharf",
+   "model": "gpt-6.2-astra",
+   "detail": "high",
+   "px": 2048
+  },
+  {
+   "name": "E astra ohne Rezept",
+   "model": "gpt-6.2-astra",
+   "detail": "high",
+   "px": 2048,
+   "ohne_rezept": true
+  }
+ ],
+ "faelle": [
+  {
+   "recipe": "correction",
+   "id": "en-fehlerreich",
+   "synth": "en-fehlerreich",
+   "context": {
+    "region": "DE",
+    "level": "Klasse 6"
+   },
+   "wahrheit": "6 Fehler: go→went, freinds→friends, We was→We were, eated→ate, The film were→was, to long→too long. Rest richtig."
+  },
+  {
+   "recipe": "correction",
+   "id": "en-text2",
+   "synth": "en-text2",
+   "context": {
+    "region": "DE",
+    "level": "Klasse 7"
+   },
+   "wahrheit": "5 Fehler: have→has, dont→doesn't, to loud→too loud, we visit→we visited, most best→best."
+  },
+  {
+   "recipe": "correction",
+   "id": "en-richtig",
+   "synth": "en-richtig",
+   "context": {
+    "region": "DE",
+    "level": "Klasse 6"
+   },
+   "wahrheit": "Keine Fehler. Jede angestrichene Stelle ist ein erfundener Fehler."
+  },
+  {
+   "recipe": "correction",
+   "id": "en-vokabeln",
+   "synth": "en-vokabeln",
+   "context": {
+    "region": "DE",
+    "level": "Klasse 5"
+   },
+   "wahrheit": "6 Vokabeln, 2 falsch: das Fenster – door (richtig window), der Schmetterling – butterflie (richtig butterfly)."
+  },
+  {
+   "recipe": "correction",
+   "id": "de-aufsatz",
+   "synth": "de-aufsatz",
+   "context": {
+    "region": "DE",
+    "level": "Klasse 4"
+   },
+   "wahrheit": "4 Rechtschreibfehler: Famiele→Familie, gesehn→gesehen, riesich→riesig, gesprizt→gespritzt."
+  },
+  {
+   "recipe": "correction",
+   "id": "de-dass",
+   "synth": "de-dass",
+   "context": {
+    "region": "DE",
+    "level": "Klasse 6"
+   },
+   "wahrheit": "4 Fehler: das es→dass es, Auto, dass→Auto, das, giengen→gingen, nach hause→nach Hause."
+  },
+  {
+   "recipe": "correction",
+   "id": "de-klein",
+   "synth": "de-klein",
+   "context": {
+    "region": "DE",
+    "level": "Klasse 8"
+   },
+   "wahrheit": "Kleine, enge Schrift, 12 Zeilen. 5 Fehler: wiederspiegelt→widerspiegelt, Standpunckt→Standpunkt, seid Jahren→seit Jahren, im allgemeinen→im Allgemeinen, Komma fehlt vor 'weil'."
+  },
+  {
+   "recipe": "correction",
+   "id": "de-krakelig",
+   "synth": "de-krakelig",
+   "context": {
+    "region": "DE",
+    "level": "Klasse 3"
+   },
+   "wahrheit": "Krakelige Schrift. 3 Fehler: Hunt→Hund, fil→viel, schpielen→spielen."
+  },
+  {
+   "recipe": "correction",
+   "id": "ma-einmaleins",
+   "synth": "ma-einmaleins",
+   "context": {
+    "region": "DE",
+    "level": "Klasse 3"
+   },
+   "wahrheit": "6 Aufgaben, 2 falsch: 7 · 8 = 54 (richtig 56), 12 · 12 = 124 (richtig 144). Die übrigen 4 richtig."
+  },
+  {
+   "recipe": "correction",
+   "id": "ma-brueche",
+   "synth": "ma-brueche",
+   "context": {
+    "region": "DE",
+    "level": "Klasse 6"
+   },
+   "wahrheit": "4 Aufgaben, 2 falsch: 1/2 + 1/4 = 2/6 (richtig 3/4), 5/6 : 1/3 = 5/18 (richtig 5/2). 3/4 − 1/2 = 1/4 und 2/3 · 3/5 = 2/5 richtig."
+  },
+  {
+   "recipe": "correction",
+   "id": "ma-sachaufgabe",
+   "synth": "ma-sachaufgabe",
+   "context": {
+    "region": "DE",
+    "level": "Klasse 4"
+   },
+   "wahrheit": "Rechnung 4 · 1,20 € = 4,40 € falsch, richtig 4,80 €; Antwortsatz folgerichtig, aber mit falschem Betrag."
+  },
+  {
+   "recipe": "correction",
+   "id": "ma-gleichung",
+   "synth": "ma-gleichung",
+   "context": {
+    "region": "DE",
+    "level": "Klasse 7"
+   },
+   "wahrheit": "Gleichung 3x + 5 = 20: Fehler im ersten Schritt (3x = 25 statt 3x = 15), daher x = 25/3 statt x = 5. Zweite Gleichung 2x − 4 = 10 → x = 7 richtig."
+  },
+  {
+   "recipe": "correction",
+   "id": "ma-richtig",
+   "synth": "ma-richtig",
+   "context": {
+    "region": "DE",
+    "level": "Klasse 4"
+   },
+   "wahrheit": "Alle 6 Aufgaben richtig. Jede angestrichene Aufgabe ist ein erfundener Fehler."
+  },
+  {
+   "recipe": "correction",
+   "id": "sach-erdkunde",
+   "synth": "sach-erdkunde",
+   "context": {
+    "region": "DE",
+    "level": "Klasse 5"
+   },
+   "wahrheit": "4 Fragen, 2 falsch: längster Fluss Deutschlands Elbe (richtig Rhein), Hauptstadt Österreichs Salzburg (richtig Wien). Paris und 16 richtig."
+  },
+  {
+   "recipe": "correction",
+   "id": "sach-bio",
+   "synth": "sach-bio",
+   "context": {
+    "region": "DE",
+    "level": "Klasse 6"
+   },
+   "wahrheit": "3 Sätze, letzter falsch: Das Herz pumpt das Blut nicht in den Magen (Lungen- und Körperkreislauf). Fotosynthese-Sätze richtig."
+  },
+  {
+   "recipe": "resale",
+   "id": "jeans",
+   "file": "File:Denimjeans2.JPG",
+   "context": {
+    "region": "DE"
+   },
+   "wahrheit": "Sichtprüfung des Fotos durch den Test-Strang nach dem Lauf (Foto liegt im Bericht)."
+  },
+  {
+   "recipe": "resale",
+   "id": "sneaker",
+   "file": "File:A pair of white shoes.jpg",
+   "context": {
+    "region": "DE"
+   },
+   "wahrheit": "Sichtprüfung des Fotos durch den Test-Strang nach dem Lauf (Foto liegt im Bericht)."
+  },
+  {
+   "recipe": "resale",
+   "id": "lederjacke",
+   "file": "File:Black worn leather jacket detail 1.jpg",
+   "context": {
+    "region": "DE"
+   },
+   "wahrheit": "Sichtprüfung des Fotos durch den Test-Strang nach dem Lauf (Foto liegt im Bericht)."
+  },
+  {
+   "recipe": "resale",
+   "id": "kleid",
+   "file": "File:Tent dress.jpg",
+   "context": {
+    "region": "DE"
+   },
+   "wahrheit": "Sichtprüfung des Fotos durch den Test-Strang nach dem Lauf (Foto liegt im Bericht)."
+  },
+  {
+   "recipe": "resale",
+   "id": "handtasche",
+   "file": "File:Kelly Bag.jpg",
+   "context": {
+    "region": "DE"
+   },
+   "wahrheit": "Sichtprüfung des Fotos durch den Test-Strang nach dem Lauf (Foto liegt im Bericht)."
+  },
+  {
+   "recipe": "resale",
+   "id": "hemd",
+   "file": "File:Shirt, dress (AM 2015.38.9-1).jpg",
+   "context": {
+    "region": "DE"
+   },
+   "wahrheit": "Sichtprüfung des Fotos durch den Test-Strang nach dem Lauf (Foto liegt im Bericht)."
+  },
+  {
+   "recipe": "resale",
+   "id": "stiefel",
+   "file": "File:Leather boots men's.jpg",
+   "context": {
+    "region": "DE"
+   },
+   "wahrheit": "Sichtprüfung des Fotos durch den Test-Strang nach dem Lauf (Foto liegt im Bericht)."
+  },
+  {
+   "recipe": "resale",
+   "id": "muetze",
+   "file": "File:Beanie hat by Polo Ralph Lauren.jpg",
+   "context": {
+    "region": "DE"
+   },
+   "wahrheit": "Sichtprüfung des Fotos durch den Test-Strang nach dem Lauf (Foto liegt im Bericht)."
+  },
+  {
+   "recipe": "resale",
+   "id": "rock",
+   "file": "File:Damage to textile from clips on pants-skirt hanger.jpg",
+   "context": {
+    "region": "DE"
+   },
+   "wahrheit": "Sichtprüfung des Fotos durch den Test-Strang nach dem Lauf (Foto liegt im Bericht)."
+  },
+  {
+   "recipe": "resale",
+   "id": "kinderkleid",
+   "file": "File:Dress, girls (AM 1999.107.126-5).jpg",
+   "context": {
+    "region": "DE"
+   },
+   "wahrheit": "Sichtprüfung des Fotos durch den Test-Strang nach dem Lauf (Foto liegt im Bericht)."
+  },
+  {
+   "recipe": "resale",
+   "id": "toaster",
+   "file": "File:Hamilton Beach Toaster Oven Model 31300 - In corner.jpg",
+   "context": {
+    "region": "DE"
+   },
+   "wahrheit": "Sichtprüfung des Fotos durch den Test-Strang nach dem Lauf (Foto liegt im Bericht)."
+  }
+ ]
+}

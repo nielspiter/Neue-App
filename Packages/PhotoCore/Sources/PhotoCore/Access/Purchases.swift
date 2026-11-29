@@ -14,6 +14,12 @@ public final class Purchases {
     public private(set) var developerUnlock = false
     public private(set) var canUseDeveloperUnlock = false
     public private(set) var eligibleForTrial = true
+    /// Gekaufte, noch nicht verbrauchte Auswertungen aus Paketen (nur auf diesem iPhone).
+    public private(set) var packCredits = 0
+    /// Ende des gekauften Zugangs auf Zeit, falls einer läuft. Er endet von selbst.
+    public private(set) var passExpires: Date?
+    /// Einmalkauf „für immer" ist vorhanden.
+    public private(set) var hasLifetime = false
 
     public let config: SubscriptionConfig
     private var updatesTask: Task<Void, Never>?
@@ -21,9 +27,11 @@ public final class Purchases {
     public init(config: SubscriptionConfig) {
         self.config = config
         self.developerUnlock = UserDefaults.standard.bool(forKey: "core.devUnlock")
+        self.packCredits = Int(Keychain.string(for: Self.creditsKey) ?? "") ?? 0
         updatesTask = Task { [weak self] in
             for await update in Transaction.updates {
                 if case .verified(let transaction) = update {
+                    self?.creditPack(transaction)
                     await transaction.finish()
                 }
                 await self?.refreshEntitlements()
@@ -41,6 +49,31 @@ public final class Purchases {
     public var yearly: Product? { products.first { $0.id == config.yearlyID } }
     public var monthly: Product? { products.first { $0.id == config.monthlyID } }
     public var weekly: Product? { products.first { $0.id == config.weeklyID } }
+    public var lifetime: Product? { products.first { $0.id == config.oneTime.lifetimeID } }
+    public var pass: Product? { products.first { $0.id == config.oneTime.passID } }
+    public var pack: Product? { products.first { $0.id == config.oneTime.packID } }
+
+    private static let creditsKey = "pack-credits"
+    private static let creditedKey = "pack-credited-ids"
+
+    /// Schreibt ein gekauftes Paket gut. Jeder Kauf zählt genau einmal, auch wenn Apple ihn mehrfach meldet.
+    private func creditPack(_ transaction: Transaction) {
+        guard let packID = config.oneTime.packID, transaction.productID == packID, transaction.revocationDate == nil else { return }
+        let id = String(transaction.id)
+        var credited = (Keychain.string(for: Self.creditedKey) ?? "").split(separator: ",").map(String.init)
+        guard !credited.contains(id) else { return }
+        credited.append(id)
+        Keychain.set(credited.suffix(60).joined(separator: ","), for: Self.creditedKey)
+        packCredits += config.oneTime.packScans
+        Keychain.set(String(packCredits), for: Self.creditsKey)
+    }
+
+    /// Verbraucht eine gekaufte Auswertung. Nur nach einer gelungenen Auswertung aufrufen.
+    func consumePackCredit() {
+        guard packCredits > 0 else { return }
+        packCredits -= 1
+        Keychain.set(String(packCredits), for: Self.creditsKey)
+    }
 
     public func loadProducts() async {
         guard products.isEmpty else { return }
@@ -77,11 +110,15 @@ public final class Purchases {
         let result = try await product.purchase()
         switch result {
         case .success(let verification):
+            var boughtPack = false
             if case .verified(let transaction) = verification {
+                let before = packCredits
+                creditPack(transaction)
+                boughtPack = packCredits > before
                 await transaction.finish()
             }
             await refreshEntitlements()
-            return isPremium ? .active : .cancelled
+            return isPremium || boughtPack ? .active : .cancelled
         case .pending:
             return .pending
         case .userCancelled:
@@ -117,14 +154,26 @@ public final class Purchases {
 
     public func refreshEntitlements() async {
         var active = false
+        var lifetime = false
+        var passEnd: Date?
+        let now = Date()
         for await entitlement in Transaction.currentEntitlements {
-            if case .verified(let transaction) = entitlement,
-               config.allIDs.contains(transaction.productID),
-               transaction.revocationDate == nil {
+            guard case .verified(let transaction) = entitlement, transaction.revocationDate == nil else { continue }
+            let id = transaction.productID
+            if config.subscriptionIDs.contains(id) {
                 active = true
+            } else if id == config.oneTime.lifetimeID {
+                lifetime = true
+            } else if id == config.oneTime.passID {
+                // Zugang auf Zeit: Apple kennt kein Ablaufdatum, also rechnen wir es aus dem Kauftag.
+                let end = Calendar.current.date(byAdding: .day, value: config.oneTime.passDays, to: transaction.purchaseDate)
+                    ?? transaction.purchaseDate
+                if end > now, end > (passEnd ?? .distantPast) { passEnd = end }
             }
         }
-        isPremium = active
+        hasLifetime = lifetime
+        passExpires = passEnd
+        isPremium = active || lifetime || passEnd != nil
     }
 
     public func setDeveloperUnlock(_ on: Bool) {
@@ -161,12 +210,19 @@ public final class AccessGate {
     }
 
     public var freeScansLeft: Int { max(0, freeScans - freeScansUsed) }
-    public var canScan: Bool { purchases.hasAccess || freeScansLeft > 0 }
+    /// Gekaufte Auswertungen aus Paketen, die noch übrig sind.
+    public var paidScansLeft: Int { purchases.packCredits }
+    public var canScan: Bool { purchases.hasAccess || freeScansLeft > 0 || paidScansLeft > 0 }
 
-    /// Nur nach einer erfolgreichen Analyse aufrufen.
+    /// Nur nach einer erfolgreichen Analyse aufrufen. Erst werden die Gratis-Auswertungen
+    /// verbraucht, danach gekaufte aus einem Paket.
     public func recordSuccessfulScan() {
         guard !purchases.hasAccess else { return }
-        freeScansUsed += 1
-        Keychain.set(String(freeScansUsed), for: "free-scans-used")
+        if freeScansLeft > 0 {
+            freeScansUsed += 1
+            Keychain.set(String(freeScansUsed), for: "free-scans-used")
+        } else {
+            purchases.consumePackCredit()
+        }
     }
 }

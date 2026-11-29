@@ -61,6 +61,7 @@
 "live.none" = "No current market price found";
 "live.unsupported" = "No live price for this card";
 "live.estimateOnly" = "The value is based on the estimate.";
+"live.proof" = "Check the price on %@";
 "live.refresh" = "Refresh market price";
 "cond.centering" = "Centering";
 "cond.corners" = "Corners";
@@ -102,7 +103,7 @@
 "binder.free" = "%d free";
 "binder.hero.caption" = "Estimated value of your collection";
 "binder.hero.empty" = "Your binder is still empty";
-"binder.hero.count" = "%1$d cards · %2$d different";
+"binder.hero.count" = "%1$ld cards · %2$d different";
 "binder.empty.title" = "Scan your first card";
 "binder.empty.body" = "Every card lands here in your binder with value and condition.";
 "binder.noMatch" = "No card matches your search.";
@@ -141,7 +142,7 @@
 "detail.broken.body" = "The saved data of this card is damaged. Simply scan it again.";
 "value.empty.title" = "No values yet";
 "value.empty.body" = "Scan cards and you'll see here what your collection is worth.";
-"value.total" = "Total value (estimated)";
+"value.total" = "Estimated total";
 "value.cards" = "Cards";
 "value.gain" = "Since purchase";
 "value.over10" = "Over €10";
@@ -180,8 +181,8 @@
 "badge.value_500.d" = "Your collection is worth €500.";
 "badge.two_games" = "Versatile";
 "badge.two_games.d" = "Cards from two different kinds.";
-"paywall.headline" = "Every card, every value";
-"paywall.sub" = "Scan your whole collection without limits.";
+"paywall.headline" = "Scan your whole collection";
+"paywall.sub" = "Scan without limits. Binder, market prices and “Look up price” stay free.";
 "paywall.b.scans" = "Card scans";
 "paywall.b.live" = "Market prices from card databases (Pokémon, Magic, Yu-Gi-Oh!)";
 "paywall.b.grading" = "Condition and grading calculator";
@@ -202,7 +203,7 @@
 "tier.bulk" = "Bulk (cents)";
 "tier.bulk.tip" = "Not worth selling alone. Collect cards like this and sell them as a lot, for example on Kleinanzeigen.";
 "live.caveat.english" = "The market price is for the English print. Cards in other languages often sell for different prices.";
-"live.caveat.prints" = "For Yu-Gi-Oh! it is an average across all prints of this card; set and rarity can change the price a lot.";
+"live.caveat.prints" = "For Yu-Gi-Oh! it is the lowest price across all prints of this card; set and rarity can change the price a lot.";
 "result.idConfidence" = "Card identification";
 "fix.title" = "Correct card";
 "fix.button" = "Wrong card or condition? Correct it";
@@ -244,3 +245,32 @@
 "approx" = "approx.";
 "binder.hero.range" = "estimated %@";
 "result.value.likely" = "Most likely: approx. %@";
+
+/* Album-Seite */
+"pile.title" = "%d more cards in the photo";
+"pile.single" = "Sell on its own";
+"pile.bundle" = "Sell in a lot with similar cards";
+"pile.keep" = "Keep or give away as a collection";
+"pile.unknown" = "Value unclear";
+"pile.total" = "Whole page together";
+"pile.hint" = "The other cards are only a rough estimate. For an exact value, photograph each card on its own.";
+"pile.value" = "approx. %@";
+
+/* Preis von Hand nachsehen */
+"lookup.button" = "Look up price";
+"lookup.title" = "Look up market price";
+"lookup.game" = "Game";
+"lookup.name" = "Card name (English)";
+"lookup.set" = "Set code, e.g. MH3 (optional)";
+"lookup.number" = "Number, e.g. 125 (optional)";
+"lookup.foil" = "Shiny (foil/holo)";
+"lookup.footer" = "Free and without a photo: the details only go to the card database (Scryfall, TCGdex or YGOPRODeck), not to the AI. Prices in euros, usually as of the previous day.";
+"lookup.search" = "Look up";
+"lookup.none" = "Nothing clear found. Check the spelling, add set and number, or photograph the card.";
+
+/* Lot listing */
+"bundle.title" = "Trading card lot: %1$ld cards (%2$@)";
+"bundle.includes" = "Including: %@.";
+"bundle.condition" = "Mixed condition, please see the photos. Private sale, no returns.";
+"bundle.share" = "Lot listing";
+"bundle.export" = "Bulk cards as a lot listing";

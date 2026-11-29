@@ -96,3 +96,66 @@ Barcode, das Wort „Versicherungswert“ oder „Nachweis“ für geschätzte W
 3. **Abgleich mit der Versicherungssumme.**
 4. **Schadensfall-Modus:** betroffene Stücke antippen, Liste fertig.
 5. **Export und Sicherung immer frei.**
+
+## Vorlagen-Blatt (Stand 2026-11-28)
+
+Für die Methode „beste Vorlage“ (`docs/MESSLATTE.md`, Nr. 34). **Belegt:** Store-Text (S), Store-Fotos (F),
+Versionshinweise (V), Bewertungen (B). **Vermutet:** aus den Fotos geschlossen. Keine App wurde installiert; Tipper
+sind Schätzungen.
+
+### Die drei Vorlagen
+
+| Vorlage | Wofür | Warum gerade diese |
+| --- | --- | --- |
+| **1. Home Contents** (DE 4,7 / 137, geschrieben 4,7; einmalig 6,99 €) | **Hauptvorlage:** Ablauf „Raum aufnehmen“ und Bericht | Beliebteste Inventar-App im deutschen Store, beste geschriebene Noten, einmaliger Kauf, Daten auf dem Gerät. Ihr „erst aufnehmen, später ordnen“ ist die beste Idee des Feldes |
+| **2. Retinelle** (DE 4,9 / 11, geschrieben 4,8; deutsch) | Export und Sicherung | Deutsch, ohne Konto, ohne Netz; der gründlichste Export (PDF einstellbar, ZIP, Tabelle) und automatische Sicherungen |
+| **3. Under My Roof** (US 4,7 / 545) | Tiefe für die Versicherung | Einzige mit Versicherungs-Abgleich („bin ich richtig versichert?“), Schadensfällen, Beleg-Foto mit Auslesen der Kaufdaten, Verbleib (verkauft, verschenkt, entsorgt) |
+
+### Ablauf der Hauptvorlage Home Contents: „Einen Raum aufnehmen und einen Bericht erzeugen“
+
+| Schritt | Was man sieht | Was man tippt | Beleg |
+| --- | --- | --- | --- |
+| 1. Orte | Menü unten mit fünf Punkten: Properties, Locations, Search, Reports, Settings. Unter „Locations“ die Räume | Raum wählen (1 Tipper) | F |
+| 2. Raum-Liste | Titel = Raumname, Suchfeld, Liste: kleines Foto, Name (auch „Silver cushions × 4“), Wert, „added …“. Oben rechts drei Punkte und ein blaues Plus | Plus (1 Tipper) | F |
+| 3. Schnell-Aufnahme | Kamera im Vollbild, großer Auslöser, unten links das zuletzt aufgenommene Foto, oben Blitz und Schließen. **Jeder Auslöser = ein neuer Gegenstand, die Kamera bleibt offen** | je Gegenstand 1 Tipper | F, S („one photo of every item“) |
+| 4. Später ergänzen | Gegenstand-Seite als ruhige Liste: Beschreibung, Fotos (Zahl), Ort, Kategorien als farbige Marken, Wert mit Währung, Hersteller, Modell, Kaufdatum, Garantie (mit rotem „Expired“). Oben Pfeile zum nächsten und vorigen Gegenstand, Stift zum Ändern. Unten: Teilen, Duplizieren, Bericht | Stift, Felder füllen | F |
+| 5. Foto ansehen | Vollbild, „Photo 1 of 1“, Plus für weitere Fotos, Pfeile | wahlweise | F |
+| 6. Bericht | Tabelle je Raum: Gegenstand, Foto, Wert, Einzelheiten; Zwischensumme je Raum in farbiger Zeile; Teilen-Knopf | Reports, Art wählen, Teilen (etwa 3 Tipper) | F |
+
+**Tipper:** Ein Raum mit 20 Gegenständen kostet etwa 22 Tipper (Raum, Plus, 20 Auslöser). Geschätzt.
+
+### Drumherum der Vorlagen (das ist Pflicht-Umfang)
+
+| Funktion | Bei wem | Tiefe | Beleg |
+| --- | --- | --- | --- |
+| **Ordnung** | Home Contents | drei Ebenen: Wohnsitz, Ort (Raum), frei wählbare Kategorien; ein Gegenstand in mehreren Kategorien | S, F |
+| **Felder je Gegenstand** | Home Contents | Kaufdatum, Wert, Seriennummer, Garantie, Strichcode, Notizen, mehrere Fotos, Belege als PDF | S, F |
+| **Kluge Listen** | Home Contents | fertige Sammlungen: Garantien, „ohne Wert“, „ohne Ort“ | S |
+| **Suche** | Home Contents | über alle Felder, auch per Strichcode | S |
+| **Berichte** | Home Contents | PDF nach Ort, Kategorie, Wert; Einzelbericht für teure Stücke | S, F |
+| **Sicherung** | Home Contents, Retinelle | Sichern, Wiederherstellen, Export; bei Retinelle automatisch und als ZIP je Projekt | S, V |
+| **Abgleich** | Home Contents | über die eigene iCloud, kein fremder Server | S |
+| **Sperre** | Home Contents, Under My Roof | Code, Face ID | S |
+| **Export einstellbar** | Retinelle | PDF mit wählbarem Aufbau, Bildgröße, Reihenfolge; Tabelle (XLSX); Stapel-Aktionen | S |
+| **Eigene Felder, Ansichten** | Retinelle | eigene Felder mit Sortieren und Filtern; Raster oder Liste | S |
+| **Verleih** | Retinelle | wer hat was geliehen | S |
+| **Versicherung** | Under My Roof | Abgleich Deckung gegen Besitz, Grenzen je Gruppe, Schadensfälle mit Einzelheiten | S |
+| **Beleg-Foto auslesen** | Under My Roof | Kaufdaten aus dem Beleg, Gegenstände aus Fotos, alles auf dem Gerät | V |
+| **Wartung, Verbleib** | Under My Roof | Wartungs-Termine, Reparaturen; verkauft, verschenkt, entsorgt | S |
+| **Erste Schritte** | Retinelle | Tipps zum ersten Gegenstand, ersten PDF, zur Sicherung | V |
+
+### Nachteile der Vorlagen, die wir weglassen
+
+- Home Contents: nur Englisch; Gratis-Grenze von 25 Gegenständen; kein Erkennen aus dem Foto (alles von Hand).
+- Retinelle: Abo für etwas, das man selten braucht; Gerät weg, Daten weg, wenn keine Sicherung (B).
+- Under My Roof: überladen (Wartung, Renovierung, Grundsteuer); Monatsabo; deutsche Bewertungen 3,1.
+
+### Was das für unser Soll heißt (Übernahme-Liste)
+
+1. **Schnell-Aufnahme:** Kamera bleibt offen, jeder Auslöser ein Gegenstand, ordnen später. Unser Eigenes obendrauf: Die KI trägt Name, Kategorie und Wert schon ein, auch mehrere Gegenstände aus einem Raumfoto.
+2. **Gegenstand-Seite** mit denselben Feldern, Pfeilen zum Durchblättern, Garantie mit Ablauf-Warnung.
+3. **Drei Ebenen** (Wohnung, Raum, Kategorie) und **kluge Listen** („ohne Wert“, „ohne Beleg“, „Garantie läuft ab“).
+4. **Bericht als PDF** je Raum mit Zwischensummen, dazu Einzelbericht und Tabelle.
+5. **Sicherung sichtbar:** automatisch, Wiederherstellen, Export als Datei; Sperre mit Face ID.
+6. **Versicherungs-Abgleich** (Summe gegen Versicherungssumme) und **Schadensfall-Liste** als unser deutscher Schwerpunkt.
+7. Weglassen: Wartung, Renovierung, Verleih.

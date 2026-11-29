@@ -66,6 +66,7 @@ struct LexiconView: View {
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
             .screenBackground()
+            .contentMargins(.bottom, 96, for: .scrollContent)
             .searchable(text: $query, prompt: T("lex.search"))
             .navigationTitle(T("tab.lexicon"))
         }

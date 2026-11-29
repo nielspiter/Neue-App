@@ -2,6 +2,52 @@
 
 Wer den Sammelzweig `claude/project-thread-hebc7k` einmischt, liest hier, was sich geändert hat. Neueste oben.
 
+## 29.11.2026, 00:25 Wien — BEISPIELFOTOS FÜR BILDSCHIRMFOTOS (Messlatte Nr. 31, Test-Strang)
+Echte Fotos für Beispiel-Einträge kommen nicht mehr aus euren Umgebungen (Wikimedia ist dort gesperrt). Regel für alle:
+- **Ablage:** `qa/beispielfotos/<App>/<name>.jpg` (Test-Zweig `claude/project-thread-3eas0q`), dazu `LIZENZEN.md` mit Lizenz, Urheber, Quelle.
+  Nur gemeinfrei (CC0 oder Public Domain), vom Test-Strang einzeln angesehen: keine Marken, keine erkennbaren fremden Gesichter.
+  Wiederwert hat eigene Fotos (`Apps/Wiederwert/Resources/Samples/`). Farbsaison und Lächelcheck bleiben bei Zeichnungen.
+- **Laden:** Der App-Strang kopiert die Dateien unter demselben Namen in den eigenen Ressourcen-Ordner der App (z. B.
+  `Apps/GainPlate/Resources/DemoPhotos/demo-oats.jpg`) und lädt sie wie bisher als Bundle-Bild, nur im Bildschirmfoto-/Demo-Modus.
+  Kein Kern-Umbau, kein Laden aus `qa/` zur Laufzeit. LIZENZEN.md mitkopieren.
+- **Wünsche:** Motiv und Dateiname dem Test-Strang melden; er trägt sie in `qa/beispielfotos/anfrage.json` ein (Linux-Lauf, keine Kosten).
+- **Fertig:** Handfest (demo-wasserhahn), Pfotencheck (demo-hund, demo-katze), GainPlate (demo-oats), Rotstift (künstliche Heftseiten:
+  demo-aufsatz, demo-rechnen, demo-englisch). In Arbeit: GainPlate Hähnchen/Skyr, Entdeckerfuchs, Fangbuch, Rasenrat, Fundwert,
+  Bauchgefühl, Grünteller, Haarbild (nur ohne Gesicht).
+
+## 29.11.2026, 01:25 Wien — BAU-REIHENFOLGE und weniger Mac-Last (scripts/changed_apps.sh, bitte übernehmen)
+1. Wiederwert, Rotstift und GainPlate stehen in jedem Lauf vorn.
+2. Ein App-Zweig, der einen neueren Kern einmischt, baut nur noch **seine eigenen Apps**. Alle Apps bauen nur der Kern-Zweig
+   (vw10q6) und der Sammelzweig.
+3. Einmisch-Commits und reine Unterlagen immer mit **[skip ci]**. **Nie pushen, solange ein eigener Lauf wartet** (jeder Push
+   stellt den Lauf hinten an).
+
+## 28.11.2026, 23:30 Wien — FAMILIEN UND CHAMPIONS (docs/PORTFOLIO.md „Familien und Champions“, Zustimmung des Inhabers)
+Acht Familien. Je Familie wird zuerst der **Champion** perfekt, daraus entsteht ein Familien-Baustein im Kern, erst dann werden die
+Geschwister umgebaut. Champions: Wiederwert (Kartenwert, Fundwert, Habgut) · Rotstift (Briefklar) · GainPlate (Grünteller, Ketoblick,
+Restlos, Menüwahl) · Wandklar (Handfest, Pfotencheck, Rasenrat, Leichtraum) · Zutatenklar (Spurenfrei, Bauchgefühl) · Körper-Verlauf
+offen (Formwerk, Haltungscheck, Haarbild, Lächelcheck) · Stilfaden (Farbsaison) · Fangbuch (Entdeckerfuchs).
+**Geschwister:** keine großen Umbauten mehr, die der Baustein später ersetzt (Sammlung, Tagebuch, Fall-Akte, Verlauf); sinnvoll sind
+Soll, Vorlagen-Blatt (jetzt für alle 27 Apps am Ende von `docs/branche/funktionen/<App>.md`), Rezept-Qualität und Fehler. Den Baustein
+nicht selbst nachbauen. Neue Apps nur in Familien mit fertigem Champion.
+
+## 28.11.2026, 23:05 Wien — REIHENFOLGE: erst Wiederwert ganz fertig (docs/SCHLEIFE.md „Reihenfolge: erst eine App ganz fertig“)
+Zuerst wird **Wiederwert** nach allen Vorgaben zur Perfektion gebracht, danach **Rotstift** und **GainPlate**, dann die übrigen.
+- Die Mac-Rechner gehören zuerst Wiederwert und dem Kern. Wartende Bau-Läufe anderer Apps, die sie aufhalten, werden vom
+  Fortschritts-Strang abgebrochen; dein Stand wird später gebaut, nichts geht verloren.
+- Alle anderen App-Stränge arbeiten nachrangig weiter (Soll, Vorlagen-Blatt, Code), **sammeln ihre Änderungen und starten höchstens
+  einen Bau-Lauf je Runde**, am besten erst nach Wiederwert. Kein Push pro Kleinigkeit (jeder Push startet einen Mac-Lauf).
+- Stände von Wiederwert und Kern kommen sofort in den Sammelzweig, TestFlight für Wiederwert so früh wie möglich.
+
+## 28.11.2026, 22:50 Wien — DAUERAUFTRAG des Inhabers (docs/SCHLEIFE.md „Dauerauftrag und Ende“)
+Alle Apps werden in Schleifen gegen den strengen Vergleich mit den Wettbewerbern überarbeitet, ohne Pause und über Nacht, bis
+jede App bei Funktionen, Design und Nutzererlebnis so gut ist wie die besten ähnlichen Apps. Maß: Vorlagen-Blatt (Nr. 34) plus
+Nr. 33 (Tipper, Zeit, Übergabe) und Nr. 31 (Design). Erreicht ist es erst, wenn der Prüfer es bestätigt.
+**Meldung nach jeder Runde an den Fortschritts-Strang** („Alle 30 Apps fertigstellen…“): Abdeckung des Vorlagen-Blatts in
+Prozent, die drei größten Lücken, nächster Schritt. Er trägt das in die Tabelle „Abstand zum Vorlagen-Blatt“ am Ende von
+`docs/PORTFOLIO.md` ein. Fehlt das Vorlagen-Blatt des Funktionsvergleich-Strangs noch, nimm `docs/branche/funktionen/<App>.md`
+und benenne die Vorlage-Apps selbst.
+
 ## 28.11.2026, 22:45 Wien — WICHTIGSTE VORGABE: „beste Vorlage“ (Messlatte 3.2 Nr. 34, Pizza-Regel des Inhabers)
 Keine App wird im leeren Raum entworfen. Je App:
 1. Die **zwei bis drei besten gleichen oder sehr ähnlichen Apps** als Vorlage nehmen.
