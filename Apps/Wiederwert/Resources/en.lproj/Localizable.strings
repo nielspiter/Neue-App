@@ -10,7 +10,7 @@
 "q.welcome.b2" = "Ready-made text for your listing";
 "q.welcome.b3" = "No account. The photo is sent for the analysis, not stored by us and not used for training; the AI service may keep requests briefly. Only language, country and your answers on marketplaces and goal go along with the photo";
 "q.markets.title" = "Where do you already sell?";
-"q.markets.sub" = "Pick as many as you like. We will prefer these platforms in our recommendations.";
+"q.markets.sub" = "We will prefer these platforms in our recommendations.";
 "q.markets.none" = "Nowhere yet";
 "q.goal.title" = "What matters more to you when selling?";
 "q.goal.sub" = "This sets our price suggestion. You can change it for every item.";
