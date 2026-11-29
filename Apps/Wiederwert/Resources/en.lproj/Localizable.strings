@@ -21,7 +21,7 @@
 "q.goal.patient" = "Best price";
 "q.goal.patient.sub" = "I can wait until someone pays more";
 "q.finish" = "Photograph your first item";
-"scan.title" = "Photograph your item";
+"scan.title" = "Photograph an item";
 "scan.button" = "Capture";
 "scan.tip.1" = "Lay the item flat or hang it up";
 "scan.tip.2" = "Daylight and a plain background help";
@@ -36,7 +36,7 @@
 "scan.step.3" = "Estimating the resale value …";
 "scan.step.4" = "Writing your listing …";
 "result.none.title" = "We could not value this";
-"result.none.body" = "The photo did not show clothing, shoes or an accessory.";
+"result.none.body" = "Nothing on the photo can be sold second-hand.";
 "result.none.free" = "This photo does not count as a scan.";
 "result.none.retake" = "Take a new photo";
 "result.price" = "AI estimate: realistic selling price";
@@ -74,7 +74,7 @@
 "next.more.title" = "All done. What else is in your wardrobe?";
 "next.first.body" = "Within seconds you see what it sells for and where it sells best.";
 "items.empty.title" = "No items yet";
-"items.empty.body" = "Photograph a piece of clothing to see what it is worth.";
+"items.empty.body" = "Photograph an item to see its resale value.";
 "items.open" = "Open";
 "items.sold" = "Completed";
 "items.open.empty" = "Nothing open";

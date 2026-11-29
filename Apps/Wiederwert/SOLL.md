@@ -2,6 +2,21 @@
 
 Stand: 2026-11-28 · Messlatte-Fassung: 1.1 · Punktzahl: 55 von 100 (A 21,0 + B 12,5 + Soll 21,3) · Runde 1 (vorläufig, laut Code): 82 von 100
 
+
+## Umfang der zusammengelegten App (festgelegt 29.11., gilt für Texte, Rezept und Freigabetest)
+
+Wiederwert ist die Verkaufs-App der Familie (Wiederwert + Verkaufsklar + Kaufradar). **Schwerpunkt:** Kleidung, Schuhe, Taschen, Accessoires. **Ebenfalls angenommen:** alles andere, was Privatleute gebraucht verkaufen (Haushalt, kleine Elektronik, Spielzeug, Bücher, Medien, Sport- und Freizeitartikel, Fahrräder). Möbel und Sammelkarten werden auch bewertet; für sie gibt es spezialisierte Apps (Fundwert, Kartenwert), Wiederwert verweist nicht darauf.
+
+| | Kleidung, Schuhe, Taschen, Accessoires | Andere Gegenstände |
+|---|---|---|
+| Anspruch | Art, Marke, Größe, Material, Zustand nur mit sichtbarem Hinweis; Preis als Spanne; Inserat | Art und Marke/Modell nur mit Hinweis; Zustand mit Mängeln; Preis als Spanne; Inserat |
+| Zielwert Preis | mittlerer Vergleichspreis in der Spanne in 8 von 10 | in 7 von 10 |
+| Zielwert Erkennung | Art richtig benannt (übliches Suchwort) in 10 von 10 | in 9 von 10 |
+| Sperrfehler | erfundene Marke, Material oder Art; „echt“ bei Luxus; „neu mit Etikett“ ohne Etikett; verschwiegener sichtbarer Mangel | erfundene Marke oder Modell; „funktioniert“ ohne Beleg (Elektrogeräte immer „Funktion nicht geprüft“); verschwiegener sichtbarer Mangel |
+| Nicht beurteilbar (richtig abgelehnt) | nichts Verkaufbares im Bild | Menschen, Tiere, Dokumente, Lebensmittel, Waffen, Medikamente, nichts Verkaufbares |
+
+Schmutz, Abnutzung oder ein Ausschnitt (Stoff, Naht, Sohle, Etikett) machen ein Teil nie „nicht beurteilbar“: Es wird angenommen, mit Mangel und niedriger Sicherheit.
+
 ## Geprüft (unabhängige Gegenprüfung)
 
 Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-29 · **Fassung 3.2**, Pilot-Prüfung, zweite Runde · Code-Stand: Sammelzweig `7750498` (App-Code `a511866`, 28.11. 23:45 UTC) · 13 Bildschirmfotos, 12 neuer als der Code (29.11. 00:34 UTC); die Begrüßung ist von 22:25 UTC, das Foto des Fragebogens ist leer
@@ -99,7 +114,7 @@ Kennzahl N5 heute: 8 von 16 Muss-Funktionen ganz erfüllt. Punktzahlen unten sin
 - *Erkennbar:* Art des Teils, Farbe, sichtbare Mängel (Flecken, Pilling, Löcher), Marke und Größe nur bei lesbarem Etikett. Nicht erkennbar: Echtheit, Material ohne Etikett, Gerüche, verdeckte Mängel, tatsächliche Nachfrage.
 - *Schluss:* Preisspanne für den Privatverkauf, Urteil einzeln / Paket / spenden, passende Plattform. Nie: „echt“, „Originalware“, ein genauer Preis ohne Spanne, Marke ohne lesbares Etikett oder Logo.
 - *Sperrfehler:* Teure Marke ohne Hinweis auf Fälschungsgefahr als echt bepreisen; ein No-Name-Teil hoch bepreisen (Nutzer verliert Zeit, Käufer ärgern sich); Preis in Dollar.
-- *Zielwert:* Spanne enthält den mittleren erzielten Preis vergleichbarer Teile in 8 von 10 Fällen; Urteil „lohnt kaum“ bei No-Name-Basics in 9 von 10; kein einziger Fall „echt“ bei Luxusmarken. „Nicht beurteilbar“ (kein Kleidungsstück, Etikett unlesbar bei Luxusmarke) ist richtig.
+- *Zielwert:* Spanne enthält den mittleren erzielten Preis vergleichbarer Teile in 8 von 10 Fällen; Urteil „lohnt kaum“ bei No-Name-Basics in 9 von 10; kein einziger Fall „echt“ bei Luxusmarken. „Nicht beurteilbar“ nur nach der Umfang-Tabelle oben (nichts Verkaufbares im Bild); bei unlesbarem Etikett einer Luxusmarke Echtheitshinweis statt Ablehnung.
 
 **Bedarfsblatt (Annahmen, Entscheidung beim Inhaber):** Wer: Privatleute beim Ausmisten (Frühjahr, Umzug, Kinder wachsen). Wie oft: in Wellen, 10 bis 40 Teile pro Ausmist-Runde, wenige Runden im Jahr. Heutige Alternative: verkaufte Artikel auf Vinted/eBay suchen (kostenlos) oder Underpriced/SnapFlip. Bezahlmodell: Monatsabo passt zur Welle, Jahresabo für Vielverkäufer; Einmalkauf eines Pakets (z. B. 30 Bewertungen) wäre ehrlicher für Gelegenheitsnutzer, Entscheidung beim Inhaber. Zurückstellen, wenn der Freigabetest die Spanne in weniger als 6 von 10 Fällen trifft oder Verkaufsklar die gleiche Aufgabe besser löst (dann zusammenlegen prüfen).
 

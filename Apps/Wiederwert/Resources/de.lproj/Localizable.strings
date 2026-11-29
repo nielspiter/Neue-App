@@ -21,7 +21,7 @@
 "q.goal.patient" = "Bester Preis";
 "q.goal.patient.sub" = "Ich kann warten, bis jemand mehr zahlt";
 "q.finish" = "Erstes Teil fotografieren";
-"scan.title" = "Kleidungsstück fotografieren";
+"scan.title" = "Teil fotografieren";
 "scan.button" = "Erfassen";
 "scan.tip.1" = "Lege das Teil flach hin oder hänge es auf";
 "scan.tip.2" = "Tageslicht und ein ruhiger Hintergrund helfen";
@@ -36,7 +36,7 @@
 "scan.step.3" = "Schätze den Wiederverkaufswert …";
 "scan.step.4" = "Schreibe dein Inserat …";
 "result.none.title" = "Das konnten wir nicht bewerten";
-"result.none.body" = "Auf dem Foto war kein Kleidungsstück, Schuh oder Accessoire zu erkennen.";
+"result.none.body" = "Auf dem Foto ist nichts zu erkennen, das sich gebraucht verkaufen lässt.";
 "result.none.free" = "Dieses Foto zählt nicht als Analyse.";
 "result.none.retake" = "Neues Foto machen";
 "result.price" = "KI-Schätzung: realistischer Verkaufspreis";
@@ -74,7 +74,7 @@
 "next.more.title" = "Alles erledigt. Was liegt noch im Schrank?";
 "next.first.body" = "Du siehst in wenigen Sekunden, was es einbringt und wo es sich am besten verkauft.";
 "items.empty.title" = "Noch keine Teile";
-"items.empty.body" = "Fotografiere ein Kleidungsstück, um seinen Verkaufswert zu sehen.";
+"items.empty.body" = "Fotografiere ein Teil, um seinen Verkaufswert zu sehen.";
 "items.open" = "Offen";
 "items.sold" = "Abgeschlossen";
 "items.open.empty" = "Nichts mehr offen";
