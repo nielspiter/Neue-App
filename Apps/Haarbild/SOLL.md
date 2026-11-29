@@ -308,9 +308,9 @@ Rezept-Qualität und Fehler. Verlauf, Vorher-Nachher, Kamera-Vorlage und Widget 
 nicht als eigener Umbau.
 
 - Muster „schwebender Knopf doppelt nicht“: erledigt (Runde 3), Heute, Zeitreise und Fahrplan-Leerseite ohne eigenen Check-Knopf.
-- Muster „Beispiel-Einträge mit echten Fotos“: **fehlt.** Die Beispiel-Checks zeigen gezeichnete Platzhalter. Echte Kopffotos
-  brauchen eine freie Lizenz und dürfen keine erkennbare Person zeigen (nur Scheitel, Oberkopf, Hinterkopf); Quelle wählt der
-  Test-Strang zusammen mit den Freigabetest-Fotos.
+- Muster „Beispiel-Einträge mit echten Fotos“: teilweise (Runde 3). Hinterkopf zeigt ein echtes CC0-Foto ohne Gesicht
+  (`Resources/DemoPhotos`, Quelle in `QUELLEN.md`, vom Test-Strang); Haaransatz und Oberkopf bleiben gezeichnet, bis freie
+  Fotos dieser Ansichten ohne Gesicht da sind. `demo-haar-blond.jpg` liegt bereit, wird aber nicht gemischt (sonst zwei Köpfe im Verlauf).
 
 ### Antwort auf die Gegenprüfung (80,7)
 
