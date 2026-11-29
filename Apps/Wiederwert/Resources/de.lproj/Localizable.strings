@@ -372,7 +372,7 @@
 "result.soldProof.query" = "Suche bei eBay, nur verkaufte: „%@“";
 "result.own" = "Deine eigenen Verkäufe ähnlicher Teile: %@";
 "result.ownPrice.title" = "Dein Preis";
-"result.ownPrice.placeholder" = "Eigener Preis, z. B. 25";
+"result.ownPrice.placeholder" = "Eigener Preis";
 "result.ownPrice.take" = "Übernehmen";
 "result.ownPrice.hint" = "Nur dieser Preis kommt ins Inserat. Danach siehst du, was dir nach Gebühren bleibt.";
 "result.ownPrice.change" = "Ändern";
@@ -396,7 +396,9 @@
 "verdict.line.worthIt" = "Grobe Einschätzung: eher einzeln einstellen";
 "verdict.line.bundle" = "Grobe Einschätzung: eher im Paket verkaufen";
 "verdict.line.donate" = "Grobe Einschätzung: lohnt vermutlich kaum, eher spenden";
-"stack.next.check" = "Als Nächstes: %d Teile prüfen und übergeben";
-"stack.next.list" = "Als Nächstes: %d fertige Inserate einstellen";
+"stack.next.check" = "Als Nächstes: Angaben prüfen und übergeben (%d)";
+"stack.next.list" = "Als Nächstes: fertige Inserate einstellen (%d)";
 "stack.next.sold" = "Als Nächstes: Verkäufe eintragen";
 "stack.next.scan" = "Als Nächstes: neues Teil fotografieren";
+"check.price.orientation" = "%@ ist nur grobe Orientierung, noch nicht von dir bestätigt";
+"check.price.confirm" = "Preis bestätigen";

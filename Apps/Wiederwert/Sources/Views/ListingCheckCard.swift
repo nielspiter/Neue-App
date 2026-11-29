@@ -18,6 +18,9 @@ struct ListingCheckCard: View {
     let onChange: () -> Void
     /// Fehlende Angabe („Größe fehlt“) als Zeile in dieser Karte; Tippen öffnet das Ergänzen.
     var missingTitle: String? = nil
+    /// Preis kommt aus der groben Orientierung und ist noch nicht bestätigt (Nr. 37): sichtbar markieren, Bestätigen anbieten.
+    var priceIsOrientation: Bool = false
+    var onConfirmPrice: (() -> Void)? = nil
     /// Wird beim Kopieren aufgerufen (Teil ablegen, Zeitpunkt merken).
     let onCopied: () -> Void
 
@@ -76,6 +79,19 @@ struct ListingCheckCard: View {
                         Text(Selling.proceedsCalculation(proceeds, platform: platform.name))
                             .font(theme.font(.caption)).foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
+                    }
+                    if priceIsOrientation {
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            Label(T("check.price.orientation", Money.format(price)), systemImage: "exclamationmark.circle")
+                                .font(theme.font(.caption, weight: .semibold)).foregroundStyle(.orange)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Spacer(minLength: 0)
+                            if let onConfirmPrice {
+                                Button(T("check.price.confirm"), action: onConfirmPrice)
+                                    .font(theme.font(.caption, weight: .semibold))
+                                    .tint(theme.accent)
+                            }
+                        }
                     }
                 } else if priceHint {
                     Label(T("check.priceHint"), systemImage: "eurosign.circle")

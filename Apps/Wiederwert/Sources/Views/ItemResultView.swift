@@ -143,6 +143,8 @@ struct ItemResultView: View {
                     edits: $edits,
                     onChange: { showCorrection = true },
                     missingTitle: missingTitle,
+                    priceIsOrientation: ownPrice != nil && ownPriceOrigin == .orientation,
+                    onConfirmPrice: confirmOrientationPrice,
                     onCopied: markCopied
                 )
                 .id("listing")
@@ -175,6 +177,15 @@ struct ItemResultView: View {
             // Nur für Belegbilder (`-shotOwnPrice 30`): eigener Preis gesetzt, damit „Dir bleiben“ zu sehen ist.
             let shotPrice = UserDefaults.standard.double(forKey: "shotOwnPrice")
             if shotPrice > 0, ownPrice == nil { setPrice(shotPrice, origin: .own) }
+            // Nur für Belegbilder (`-shotOrientation YES`): Orientierung übernommen, noch nicht bestätigt (Nr. 37).
+            if UserDefaults.standard.bool(forKey: "shotOrientation"), ownPrice == nil, let mid = Selling.orientationPrice(analysis) {
+                setPrice(mid, origin: .orientation)
+            }
+            // Nur für Belegbilder (`-shotSoldReturn YES`): Zustand nach der Rückkehr von eBay (letzte Suche, Preisfeld offen).
+            if UserDefaults.standard.bool(forKey: "shotSoldReturn") {
+                lastSearch = Selling.soldSearchQuery(analysis)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { priceFocused = true }
+            }
             // Nur für Belegbilder (`-shotScrollTo listing`): direkt zur Inseratskarte mit „Dir bleiben“-Rechnung.
             if UserDefaults.standard.string(forKey: "shotScrollTo") == "listing" {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { reader.scrollTo("listing", anchor: .top) }
@@ -274,6 +285,12 @@ struct ItemResultView: View {
     /// Ins Inserat kommt nur ein Preis, den der Verkäufer selbst festgelegt hat (die Tabelle ist nur grobe Orientierung).
     private var listingPrice: Double? {
         showPrice ? ownPrice : nil
+    }
+
+    /// Orientierungspreis bewusst als eigenen Preis bestätigen (danach ohne „ca.“).
+    private func confirmOrientationPrice() {
+        guard let ownPrice else { return }
+        setPrice(ownPrice, origin: .own)
     }
 
     private func setPrice(_ value: Double, origin: PriceOrigin) {
@@ -392,6 +409,12 @@ struct ItemResultView: View {
                                 .foregroundStyle(theme.accent).monospacedDigit()
                         }
                         Spacer()
+                        if ownPriceOrigin == .orientation {
+                            Button(T("check.price.confirm"), action: confirmOrientationPrice)
+                                .font(theme.font(.subheadline, weight: .semibold))
+                                .buttonStyle(.bordered)
+                                .tint(theme.accent)
+                        }
                         Button(T("result.ownPrice.change")) {
                             ownPriceText = ownPrice.formatted(.number.precision(.fractionLength(0...2)))
                             self.ownPrice = nil
