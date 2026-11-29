@@ -143,7 +143,7 @@
 "grade.points" = "%d points";
 "key.from" = "from %@ %%";
 "key.below" = "below %@ %%";
-"key.footer" = "Grading keys differ by country, school and teacher. These limits are a common suggestion.";
+"key.footer" = "Common suggestion, as of November 2026. Grading keys differ by country, state, school and teacher; with “My school’s own key” Rotstift uses your limits.";
 
 /* Nachbereitung */
 "follow.title" = "Follow-up";

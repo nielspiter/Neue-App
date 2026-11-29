@@ -143,7 +143,7 @@
 "grade.points" = "%d Punkte";
 "key.from" = "ab %@ %%";
 "key.below" = "unter %@ %%";
-"key.footer" = "Notenschlüssel unterscheiden sich je nach Land, Schule und Lehrkraft. Die Grenzen sind ein üblicher Vorschlag.";
+"key.footer" = "Üblicher Vorschlag, Stand November 2026. Notenschlüssel unterscheiden sich je nach Land, Bundesland, Schule und Lehrkraft; mit „Eigener Schlüssel meiner Schule“ rechnet Rotstift mit deinen Grenzen.";
 
 /* Nachbereitung */
 "follow.title" = "Nachbereitung";
