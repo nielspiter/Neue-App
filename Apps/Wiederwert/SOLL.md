@@ -400,6 +400,29 @@ Quelle: Nachrecherche in `docs/branche/` (dort mit Belegstufe). Bitte in Pflicht
 
 - Kleinanzeigen kündigt einen eigenen Foto-Scanner für Wert und Nachfrage an: Vorsprung muss plattformübergreifend und bei Kleidung genauer sein (Marke, Zustand, Größe).
 
+## Preis als Orientierung, Beleg führt (seit 29.11.2026 nachmittags)
+
+Ergebnis der Eichung an neuen Teilen (Test-Strang, 3eas0q 14cd82bc und 2b6464d6): Fassung 3 traf 5 von 10, Fassung 4 traf 1 von 10.
+Runde 2 lag durchweg zu niedrig, Runde 3 überwiegend zu hoch. Eine feste Tabelle nach Warengruppe, Preisklasse und Zustand sagt den
+Preis eines einzelnen Teils nicht verlässlich voraus. Ein Niveau-Faktor verschiebt nur. Höchstens zwei Prüfrunden waren vereinbart,
+beide sind gelaufen. Darum gilt ab jetzt:
+
+1. Die Zahl ist nur noch grobe Orientierung: „Grobe Orientierung: etwa x bis y €“ in normaler Schriftgröße, keine große Preiszahl.
+   Darunter steht der ehrliche Satz: Einzelne Teile verkaufen sich oft deutlich darüber oder darunter. Im Test lag nur etwa jedes
+   zweite bis jedes zehnte Teil in der Spanne.
+2. Die Hauptaktion am Preis ist der Beleg: „Verkaufte Artikel ansehen“ öffnet die eBay-Suche nach verkauften Artikeln. Die Suche ist
+   fertig gefüllt, aber nur mit belegten Angaben: Marke, Modell (nur mit Fundstelle), Art und Größe.
+3. Danach legt der Verkäufer seinen Preis selbst fest („Dein Preis“, „Übernehmen“). Nur dieser Preis kommt ins Inserat. Er gilt als
+   „von dir festgelegt“ und ist die Grundlage für „Dir bleiben“. Ohne eigenen Preis steht kein Preis im Inserat.
+4. Die Angebotsprüfung urteilt nur gegen einen Vergleichspreis, den der Nutzer aus verkauften Artikeln einträgt. Ohne ihn gibt es
+   kein Urteil, ob das Angebot teuer oder günstig ist. Dann zeigt sie nur die Rechnung (Gegenangebot etwa 15 % darunter) und die
+   Fragen an den Verkäufer. Ältere Prüfungen ohne Vergleichspreis zeigen im Verlauf kein Urteil mehr.
+5. Eigene Verkäufe werden zum eigenen Richtwert. Unter Einnahmen steht „geschätzt → erzielt“. Am Ergebnis stehen die eigenen Verkäufe
+   ähnlicher Teile (gleiche Marke, sonst gleiche Art), wenn es welche gibt.
+6. Die Plattform-Preise je Markt („Wo verkaufen?“) zeigt das Ergebnis nicht mehr. Ihre Abschläge sind ungeprüft.
+
+Offen ist eine erlaubte Datenquelle für echte Vergleichsverkäufe zum einzelnen Teil. Das entscheidet der Inhaber.
+
 ## Preistabelle (seit 29.11., `proxy/src/recipes/shared/resale_table.ts`)
 
 Das Modell liefert nur Merkmale (Warengruppe, Preisklasse der Marke, Zustand, Neupreis); die Spanne rechnet der Vermittler nach einer festen Tabelle (Warengruppe × Preisklasse, Zustandsfaktor, Neupreis höchstens halbierend oder verdoppelnd, breitere Spanne bei unsicherer Marke oder Luxusverdacht, Kleinanzeigen ×0,85, eBay ×0,95). Erste Fassung aus Erfahrungswerten: **Schätzung, nicht gemessen.** Eichung durch den Test-Strang an von Hand nachgeschlagenen Verkaufspreisen; jede Änderung mit Quelle und Datum hier eintragen. Nicht aus der Tabelle: Warengruppe „other“ (Haushalt, Elektronik …), Preis 0 („Wert unklar“), andere Währungen als Euro. Am Preis bleibt der Hinweis „KI-Schätzung ohne bestätigte Vergleichsverkäufe“ mit Link zu verkauften Artikeln.
@@ -408,3 +431,4 @@ Das Modell liefert nur Merkmale (Warengruppe, Preisklasse der Marke, Zustand, Ne
 - 29.11.2026, Fassung 2: No-Name-Werte nach erster Messung angehoben (Jeans 8, Kleid 7, Strick 7, Hemd 5, Jacke 14, Sneaker 10, Stiefel 12, Tasche 8).
 - 29.11.2026, Fassung 3: ausgerichtet an verkauften eBay-Artikeln (gebraucht, Deutschland, je Zelle 12 Treffer), Bericht `docs/qualitaet/Wiederwert/eichung-2026-11-29.md` (Test-Strang, 3eas0q 3971d476). Schuhe No-Name und Fast Fashion 19, Blusen No-Name 6, Luxustaschen 950, neue Zeilen „vest“ (etwa 0,6 × Jacke) und „kids_outerwear“ (Kinderjacken, No-Name 5), Outdoor-Schuhmarken (Lowa, Meindl, Hanwag) als premium. Für „other“ gibt das Rezept Richtwerte aus derselben Quelle (Median mit Spanne) statt freier Schätzung. Nach diesen Werten 9 von 9 der Eichzellen getroffen. Das zählt nicht als Nachweis, weil an denselben Zellen eingestellt wurde. Die unabhängige Nachprüfung an neuen Teilen macht der Test-Strang. Bis dahin wird nicht weiter an diesen Werten feinjustiert. Der Satz in der App lautet jetzt: „ausgerichtet an verkauften eBay-Artikeln vom 29.11.2026, noch nicht an neuen Teilen nachgeprüft“.
 - 29.11.2026, Fassung 4 (Aufbau, keine Zelle verstellt): Die zählende Runde 2 an 10 neuen Teilen traf 5 von 10, alle Fehlgriffe zu niedrig (3eas0q 14cd82bc). Grundlage der Änderung sind alle 19 auswertbaren Mode-Punkte beider Runden: (1) allgemeines Niveau × 1,15 (Median Verkauf/Tabelle ohne bekannte Modelle 1,13, Runde 2 allein 1,28); (2) Spanne nach oben weiter als nach unten (0,7 bis 1,45 × typisch, bei unsicherer Marke oder Luxusverdacht 0,55 bis 1,7), weil Verkaufspreise nach oben streuen; (3) neues Merkmal `known_model` mit Fundstelle `evidence.model`: Zuschlag × 1,5 nur bei lesbarem Modellnamen oder modelltypischem Schriftzug im Foto, sicherer Marke und Klasse mid bis designer, nie nach bloßem Aussehen; (4) die Abschläge für Kleinanzeigen (0,85) und eBay (0,95) sind ungeprüft, das steht jetzt auch im Herkunftssatz der App. An den 19 Punkten, an denen der Aufbau gewählt wurde, liegen 17 in der Spanne (daneben: Chino No-Name 14 €, Sommerkleid No-Name 5 €). Das zählt nicht. Gültig ist erst die nächste Prüfung des Test-Strangs an 10 wieder neuen Teilen; höchstens zwei solche Runden, danach steht das erreichte Ergebnis ehrlich hier und in der App („trifft in etwa x von 10 Fällen“).
+- 29.11.2026, Fassung 5: Die zählende Runde 3 an 10 neuen Teilen traf mit Fassung 4 nur 1 von 10 (3eas0q 2b6464d6). Acht Teile lagen zu hoch, darunter alle drei mit bekanntem Modell (2,3- bis 2,6-mal). Niveau 1,15 und Modell-Zuschlag sind zurückgenommen. Die Spanne ist wieder 0,75 bis 1,3 (unsicher 0,6 bis 1,5). Zellen mit Verkaufsdaten stehen jetzt auf dem Median aller drei Runden, Werte im Kommentar der Tabelle. `known_model` bleibt als Merkmal, aber nur für die Suche nach verkauften Artikeln. Ergebnis an neuen Teilen insgesamt: 6 von 20 (Fassung 3, Runden 2 und 3). Keine weitere Tabellenfassung zum Nachjustieren; die App nennt die Zahl grobe Orientierung (siehe oben).

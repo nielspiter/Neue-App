@@ -29,12 +29,14 @@ struct ResaleAnalysis: Codable, Equatable {
     var evidence: FactEvidence? = nil
     /// Herkunft der Zahl: "table" (feste Tabelle), "model" (Schätzung der KI), "unclear" (Wert unklar). `nil` = ältere Antwort.
     var priceSource: String? = nil
+    /// Bekannte Modellreihe, nur mit Fundstelle im Foto (evidence.model). Hebt den Preis nicht, dient der Suche nach Vergleichsverkäufen.
+    var knownModel: String? = nil
 
     enum CodingKeys: String, CodingKey {
         case isFashionItem = "is_fashion_item", item, brandConfidence = "brand_confidence", condition, price, markets
         case bestMarket = "best_market", listing, tips, searchQuery = "search_query", note
         case brandClues = "brand_clues", materialBasis = "material_basis", tagsAttached = "tags_attached", closeUp = "close_up"
-        case luxurySuspected = "luxury_suspected", newPrice = "new_price", notable, askingPriceSeen = "asking_price_seen", priceReason = "price_reason", evidence, priceSource = "price_source"
+        case luxurySuspected = "luxury_suspected", newPrice = "new_price", notable, askingPriceSeen = "asking_price_seen", priceReason = "price_reason", evidence, priceSource = "price_source", knownModel = "known_model"
     }
 
     /// Echtheit prüfen lassen, bevor verkauft wird.
@@ -50,6 +52,7 @@ struct FactEvidence: Codable, Equatable {
     var brand: String?
     var size: String?
     var material: String?
+    var model: String?
 }
 
 struct ItemFacts: Codable, Equatable {
