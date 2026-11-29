@@ -180,9 +180,8 @@ struct StackItemView: View {
 
     private var price: Double? {
         guard showPrice else { return nil }
-        if item.askingPrice > 0 { return item.askingPrice }
-        guard let analysis = item.analysis else { return nil }
-        return Selling.listingPrice(analysis, marketplace: platform.rawValue, strategy: item.strategy)
+        // Ins Inserat nur ein selbst festgelegter Preis (die Tabelle ist nur grobe Orientierung).
+        return item.askingPrice > 0 ? item.askingPrice : nil
     }
 
     var body: some View {
@@ -199,6 +198,7 @@ struct StackItemView: View {
                     ListingCheckCard(
                         analysis: analysis,
                         price: price,
+                        priceHint: showPrice,
                         canCorrect: false,
                         confirmed: $confirmed,
                         platform: $platform,

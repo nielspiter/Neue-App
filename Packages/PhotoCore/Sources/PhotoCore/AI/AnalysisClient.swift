@@ -109,7 +109,10 @@ public struct AnalysisClient: Sendable {
         let appID = recipeID ?? self.appID
         guard let baseURL = proxy.baseURL else {
             guard let demoResult else { throw AnalysisError.notConfigured }
-            try await Task.sleep(nanoseconds: 2_600_000_000)
+            // Automatische Bildschirmfotos (`-shotScan`) warten nicht künstlich: Das Foto soll das Ergebnis zeigen,
+            // nicht den Analyse-Moment.
+            let isShot = UserDefaults.standard.bool(forKey: "shotScan")
+            try await Task.sleep(nanoseconds: isShot ? 300_000_000 : 2_600_000_000)
             return (try Self.decode(Output.self, from: demoResult), false)
         }
 
