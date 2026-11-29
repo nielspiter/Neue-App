@@ -63,13 +63,22 @@ final class WandklarTests: XCTestCase {
     }
 
     func testGrowthTrend() {
-        XCTAssertEqual(Growth.trend(previous: 500, latest: 650), .growing)
-        XCTAssertEqual(Growth.trend(previous: 500, latest: 540), .stable)
-        XCTAssertEqual(Growth.trend(previous: 500, latest: 300), .shrinking)
+        // Selbst gemessen: ab 20 % Unterschied größer oder kleiner, mit Prozent.
+        XCTAssertEqual(Growth.trend(previous: 500, latest: 650, previousMeasured: true, latestMeasured: true), .growing)
+        XCTAssertEqual(Growth.trend(previous: 500, latest: 540, previousMeasured: true, latestMeasured: true), .stable)
+        XCTAssertEqual(Growth.trend(previous: 500, latest: 300, previousMeasured: true, latestMeasured: true), .shrinking)
+        XCTAssertEqual(Growth.percentChange(previous: 400, latest: 500, previousMeasured: true, latestMeasured: true), 25)
+        // Aus Fotos geschätzt: nur ein Wechsel der Größenklasse zählt, nie eine Prozentzahl.
+        XCTAssertEqual(Growth.trend(previous: 500, latest: 650), .stable) // beide etwa DIN A4
+        XCTAssertEqual(Growth.trend(previous: 500, latest: 1500), .growing)
+        XCTAssertEqual(Growth.trend(previous: 500, latest: 100), .shrinking)
+        XCTAssertNil(Growth.percentChange(previous: 400, latest: 500))
         XCTAssertEqual(Growth.trend(previous: 500, latest: 0), .gone)
         XCTAssertEqual(Growth.trend(previous: 0, latest: 0), .unknown)
-        XCTAssertEqual(Growth.percentChange(previous: 400, latest: 500), 25)
-        XCTAssertNil(Growth.percentChange(previous: 0, latest: 500))
+        XCTAssertNil(Growth.percentChange(previous: 0, latest: 500, previousMeasured: true, latestMeasured: true))
+        // Ohne Messung keine Zahl in cm², nur Worte.
+        XCTAssertFalse(AreaText.label(560, measured: false).contains("cm"))
+        XCTAssertTrue(AreaText.label(560, measured: true).contains("560"))
     }
 
     func testCauseCheckShiftsTheEstimate() {
@@ -164,6 +173,18 @@ final class WandklarTests: XCTestCase {
         XCTAssertTrue(text.contains("Dunkle Flecken auf der Tapete."))
         XCTAssertTrue(text.contains("3"))
         XCTAssertFalse(text.contains("%@"))
+        // Nr. 37: Kein Text geht ohne Vorbehalt hinaus. Verdacht statt Tatsache, Fläche ohne Scheinzahl.
+        XCTAssertTrue(text.contains(T("letter.reservation")))
+        XCTAssertTrue(text.contains(T("letter.subject")))
+        XCTAssertFalse(text.contains("600"))
+        let measured = DefectLetter.text(DefectLetter.Input(
+            roomTitle: "Bad", label: "", description: "", firstSeen: .now, photoCount: 1, trend: .unknown,
+            areaCm2: 600, areaMeasured: true))
+        XCTAssertTrue(measured.contains("600"))
+        XCTAssertTrue(measured.contains(T("letter.reservation")))
+        for kind in FindingKind.allCases where kind != .other {
+            XCTAssertNotEqual(kind.suspectedTitle, kind.title, "\(kind) braucht einen Vorbehalt")
+        }
     }
 
     func testAreaTexts() {
