@@ -260,3 +260,10 @@
 "state.tally.settled" = "%d Einträge, alle bestätigt";
 "state.tally.mixed" = "%1$d Einträge, %2$d bestätigt, %3$d noch offen";
 "state.tally.sumNote" = "enthält %d noch offene";
+
+/* Familien-Baustein Verkaufen */
+"stack.status.toCheck" = "Angaben prüfen";
+"stack.status.ready" = "Inserat fertig";
+"stack.status.online" = "Online";
+"stack.status.sold" = "Verkauft";
+"price.approx" = "ca. %@";

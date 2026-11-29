@@ -46,6 +46,15 @@ final class KetoMeal {
         KetoMacros(netCarbs: netCarbs, fiber: fiber, protein: protein, fat: fat, kcal: kcal)
     }
 
+    /// KI-Schätzung vom Foto oder aus der Beschreibung (nicht Etikett, nicht selbst eingetragen).
+    var isEstimate: Bool { ["low", "medium", "high"].contains(confidence) }
+
+    /// Dieselbe Spanne wie im Ergebnis; bei Etikett und eigener Angabe der genaue Wert.
+    var netRange: (low: Double, high: Double) {
+        guard isEstimate else { return (netCarbs, netCarbs) }
+        return KetoAnalysis.range(netCarbs: netCarbs, confidence: confidence, itemCount: items.count)
+    }
+
     /// Gleiche Mahlzeit noch einmal (z. B. der tägliche Kaffee mit Sahne), jetzt eingetragen.
     func repeated(at date: Date = .now) -> KetoMeal {
         KetoMeal(date: date, name: name, macros: macros, confidence: confidence, swapsUsed: 0, carbsSaved: 0,
@@ -270,6 +279,14 @@ enum KetoAdvice: Equatable {
 extension Array where Element == KetoMeal {
     var totals: KetoMacros { reduce(KetoMacros.zero) { $0 + $1.macros } }
 
+    /// Spanne der Netto-Carbs über alle Einträge (Schätzungen mit ihrer Spanne, Etikett und eigene Angaben genau).
+    var netRange: (low: Double, high: Double) {
+        reduce((0.0, 0.0)) { sum, meal in (sum.0 + meal.netRange.low, sum.1 + meal.netRange.high) }
+    }
+
+    /// Mindestens ein Eintrag ist eine KI-Schätzung: Folgeansichten dürfen dann keine genaue Zahl behaupten.
+    var containsEstimate: Bool { contains { $0.isEstimate } }
+
     func on(_ day: Date, calendar: Calendar = .current) -> [KetoMeal] {
         filter { calendar.isDate($0.date, inSameDayAs: day) }
     }
@@ -353,9 +370,12 @@ enum KetoExport {
         formatter.formatOptions = [.withFullDate, .withTime, .withColonSeparatorInTime]
         func clean(_ text: String) -> String { "\"" + text.replacingOccurrences(of: "\"", with: "\"\"") + "\"" }
         func number(_ value: Double) -> String { String(Int(value.rounded())) }
-        var lines = ["date;meal;net_carbs_g;fiber_g;protein_g;fat_g;kcal;source;carbs_saved_g"]
+        // Schätzungen bleiben auch im Export Schätzungen: Spanne und Quelle stehen in jeder Zeile.
+        var lines = ["date;meal;net_carbs_g;net_carbs_low_g;net_carbs_high_g;estimate;fiber_g;protein_g;fat_g;kcal;source;carbs_saved_g"]
         for meal in meals {
-            lines.append([formatter.string(from: meal.date), clean(meal.name), number(meal.netCarbs), number(meal.fiber),
+            let range = meal.netRange
+            lines.append([formatter.string(from: meal.date), clean(meal.name), number(meal.netCarbs), number(range.low),
+                          number(range.high), meal.isEstimate ? "yes" : "no", number(meal.fiber),
                           number(meal.protein), number(meal.fat), number(meal.kcal), meal.confidence,
                           number(meal.carbsSaved)].joined(separator: ";"))
         }

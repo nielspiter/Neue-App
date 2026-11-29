@@ -114,7 +114,6 @@
 "today.streak.one" = "1 day";
 "today.streak" = "%d days";
 "today.free" = "%d free";
-"today.kcalLeft" = "kcal still to go";
 "today.meals" = "Eaten today";
 "today.mealsCount" = "%d meals";
 "today.empty.title" = "Nothing logged yet";
@@ -301,7 +300,6 @@
 "week.tab.plan" = "Plan";
 "week.tab.shopping" = "Shopping";
 "week.intro" = "Seven days of simple meals that fit your daily goal. Today you can log a meal with one tap.";
-"week.factor" = "Portions today ×%@ so the day fits your goal";
 "week.log" = "Log today";
 "week.source" = "fixed GainPlate list, standard nutrition values (BLS/USDA), portions scaled to your daily goal";
 "week.shopping.intro" = "Everything for the whole week, amounts added up. Ticks stay on this iPhone.";
@@ -384,7 +382,6 @@
 "origin.confirmed" = "Confirmed by you";
 "diary.ofTarget" = "%1$@ of %2$@ kcal";
 "diary.protein" = "Protein %1$@ of %2$@ g";
-"diary.span" = "With estimates, the day was between %1$@ and %2$@ kcal.";
 "diary.reached" = "Goal reached";
 "diary.reachedLikely" = "Goal probably reached (includes estimates)";
 "diary.missing" = "%1$@ kcal below goal (%2$d %% done)";
@@ -406,3 +403,22 @@
 "q.welcome.l3.d" = "Then the package values apply, no estimate at all.";
 "q.welcome.foot" = "3 free photos · no account · your plan, diary and weight are saved only on this iPhone; photos go out briefly for the estimate";
 "share.kcalEstimated" = "kcal, estimated";
+
+/* Urteil Runde 1 (29.11.) */
+"result.protein.caption" = "Protein, estimated";
+"result.counted" = "Counted: %1$@ kcal and %2$@ g protein";
+"today.kcalOf" = "of %@ kcal eaten";
+"frequent.info" = "How “Often eaten” works";
+"diary.missingSpan" = "Still %1$@ to %2$@ kcal to your goal.";
+"diary.eaten" = "Eaten: about %1$@ to %2$@ kcal (counted %3$@).";
+"week.dayTotal" = "%1$@ kcal · %2$@ g protein";
+"week.factor.smaller" = "Slightly smaller portions so the day fits your goal";
+"week.factor.bigger" = "Slightly bigger portions so the day fits your goal";
+"week.dishValues" = "%1$@ kcal · %2$@ g protein";
+"week.ingredients.hint" = "Shows the ingredients with amounts";
+"week.swap" = "Other dish";
+"rem.ask" = "Should GainPlate remind you at lunch and dinner to log your meals?";
+"rem.ask.yes" = "Yes, remind me";
+"rem.ask.no" = "No, thanks";
+"text.consent.short" = "Only this text goes to the AI service OpenAI for the estimate; we don't store it.";
+"text.consent.more" = "More details";

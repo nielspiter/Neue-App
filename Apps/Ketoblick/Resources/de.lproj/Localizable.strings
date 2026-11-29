@@ -346,3 +346,10 @@
 "month.caption" = "Jedes Feld ein Tag, in der Farbe der Budget-Ampel. Grau: nichts eingetragen.";
 "month.day.a11y" = "%@: %@ Gramm netto, %@";
 "month.empty.a11y" = "%@: nichts eingetragen";
+
+
+/* Nr. 37: Schätzungen bleiben in Folgeansichten Schätzungen */
+"unit.net.approx" = "≈ %@ g netto";
+"row.range.a11y" = "geschätzt %@ bis %@ Gramm netto";
+"today.estimate" = "Enthält Schätzungen: heute zwischen %@ und %@ g netto gegessen.";
+"week.estimateNote" = "Ampel, Durchschnitt und Serie rechnen bei geschätzten Mahlzeiten mit der Mitte der Spanne. Der Export enthält die Spanne je Mahlzeit.";
