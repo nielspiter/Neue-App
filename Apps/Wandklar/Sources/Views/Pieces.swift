@@ -22,6 +22,7 @@ extension Urgency {
 /// Kleine Überschrift in Großbuchstaben mit Linie, wie in einem Gutachten.
 struct ReportLabel: View {
     @Environment(\.theme) private var theme
+    @Environment(\.dynamicTypeSize) private var typeSize
     let text: String
     var tint: Color?
 
@@ -31,7 +32,11 @@ struct ReportLabel: View {
                 .font(.system(.caption2, design: .default, weight: .bold))
                 .tracking(1.4)
                 .foregroundStyle(tint ?? theme.accent)
-            Rectangle().fill((tint ?? theme.accent).opacity(0.35)).frame(height: 1)
+                .fixedSize(horizontal: false, vertical: true)
+            // Bei sehr großer Schrift ohne Linie, sonst bricht die Überschrift mitten im Wort.
+            if !typeSize.isAccessibilitySize {
+                Rectangle().fill((tint ?? theme.accent).opacity(0.35)).frame(height: 1)
+            }
         }
         .accessibilityAddTraits(.isHeader)
     }
@@ -271,11 +276,11 @@ struct SpotRow: View {
     let spot: Spot
 
     @ViewBuilder private var statusTags: some View {
-        TrendTag(trend: spot.trend).fixedSize()
+        TrendTag(trend: spot.trend).fixedSize(horizontal: false, vertical: true)
         if spot.isCheckDue {
             Label(T("spot.due"), systemImage: "camera.badge.clock")
                 .font(theme.font(.caption, weight: .semibold)).foregroundStyle(theme.accentSecondary)
-                .fixedSize()
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
