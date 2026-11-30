@@ -362,3 +362,6 @@ Zwei von elf Auflagen erfüllt (eigene Speisen, Sicherung), neun teilweise; G-44
 
 ### 30.11. 19:25 UTC · Nachschub-Runde 2 eingereiht (kein Lauf)
 Stand llya12 b27ffaf9: Kriterium W, Vorrat folgt KOMPROMISS.md, 6 neue Ideen, obere 5 mit Bedarfsblättern (Speicher-Aufräumer, Zimmerpflanzen-Doktor, Bildschirmzeit-Bremse, Fahrtenbuch, Hundetraining). Wegen der Pause (nur GainPlate) wird nichts bewertet oder gebaut; wieder aufnehmen, wenn der Inhaber die Pause aufhebt.
+
+### 30.11. 20:25 UTC · Schleifen-Runde (nur GainPlate)
+GainPlate-Strang hat Navigationskarte 4.1 geschlossen und F1 bis F7 gebaut (Plan statt Profil, App und Daten mit Suche, schlankes Heute, Fortschritt mit drei direkten Einstiegen, zentrale Schutzprüfung, Buchungsvertrag, Tag und Planung). Stand 65ac6016 grün; f5e54335 und af95d9ad rot (Bau-Job abgebrochen), an den Strang gemeldet. Bildschirmfotos der fünf Aufgaben stehen aus; danach Gegenlesen und Prüfer. G-15 mit Terra unverändert offen. Beim Inhaber offen: Bezahlmodell, Streich-Liste, Fragen 1 bis 7.
