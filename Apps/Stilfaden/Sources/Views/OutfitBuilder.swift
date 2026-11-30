@@ -138,7 +138,15 @@ struct BuildOutfitView: View {
                     .disabled(chosen.count < 2)
                 }
             }
-            .onAppear { saved = OwnOutfits.all() }
+            .onAppear {
+                saved = OwnOutfits.all()
+                // Nur für automatische Bildschirmfotos (`-shotBuild YES`): eine Auswahl mit Fotos zeigen.
+                if UserDefaults.standard.bool(forKey: "shotBuild") && chosen.isEmpty {
+                    chosen = [GarmentCategory.top, .bottom, .shoes].compactMap { category in
+                        garments.first { $0.category == category && $0.photo != nil }?.uid
+                    }
+                }
+            }
         }
     }
 

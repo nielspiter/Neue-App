@@ -61,6 +61,10 @@ struct TodayView: View {
             }
             .screenBackground()
             .navigationBarTitleDisplayMode(.inline)
+            .onAppear {
+                // Nur für automatische Bildschirmfotos (`-shotBuild YES`).
+                if UserDefaults.standard.bool(forKey: "shotBuild") { showBuild = true }
+            }
         }
     }
 
@@ -160,7 +164,7 @@ struct TodayView: View {
             }
             .tabViewStyle(.page(indexDisplayMode: .always))
             .indexViewStyle(.page(backgroundDisplayMode: .always))
-            .frame(height: 600)
+            .frame(height: 500)
         }
         .sheet(isPresented: $showBuild, onDismiss: { ownTick += 1; swapped = [:]; frozen = nil }) { BuildOutfitView() }
     }
@@ -294,6 +298,7 @@ struct SuggestionCard: View {
     let onSwap: (OutfitSuggestion) -> Void
     let onWear: () -> Void
     @State private var planned = false
+    @State private var swapFor: Garment?
 
     private var collage: CollageExport {
         CollageExport(title: matchText, tiles: pieces.map { .init(name: $0.name, hex: $0.colorHex, category: $0.category, photo: $0.photo) })
@@ -326,8 +331,8 @@ struct SuggestionCard: View {
                 }
                 .accessibilityLabel(T("today.more"))
             }
-            OutfitPhotoStrip(pieces: pieces, height: 170)
-            VStack(alignment: .leading, spacing: 6) {
+            OutfitPhotoStrip(pieces: pieces, height: 118)
+            VStack(alignment: .leading, spacing: 4) {
                 ForEach(pieces, id: \.uid) { garment in row(garment) }
             }
             ForEach(gaps, id: \.self) { gap in
@@ -355,10 +360,22 @@ struct SuggestionCard: View {
                     .buttonStyle(.primary)
             }
         }
-        .padding(18)
+        .padding(16)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .cardSurface()
         .stitched()
+        .sheet(item: $swapFor) { garment in
+            SwapSheet(garment: garment, options: swapOptions(garment.uid), garments: garments) { option in
+                onSwap(option)
+            }
+            .presentationDetents([.medium, .large])
+        }
+        .onAppear {
+            // Nur für automatische Bildschirmfotos (`-shotSwap YES`): Tauschen an der ersten Karte zeigen.
+            if position == 1, UserDefaults.standard.bool(forKey: "shotSwap"), swapFor == nil {
+                swapFor = pieces.first { $0.category == .bottom } ?? pieces.last
+            }
+        }
     }
 
     /// Überschrift ohne Urteil: die Gründe darunter sagen, warum die Kombi passt.
@@ -366,36 +383,26 @@ struct SuggestionCard: View {
         suggestion.isOwn ? T("today.own") : T("today.match.position", position, total)
     }
 
-    /// Eine Zeile je Teil; antippen zeigt andere Teile derselben Art zum Tauschen.
+    /// Eine Zeile je Teil; antippen öffnet die Auswahl anderer Teile derselben Art zum Tauschen.
     private func row(_ garment: Garment) -> some View {
-        let options = swapOptions(garment.uid)
-        return Menu {
-            if options.isEmpty {
-                Text(T("today.swap.none"))
-            } else {
-                Section(T("today.swap.title", garment.category.title)) {
-                    ForEach(options) { option in
-                        if let piece = option.pieces.first(where: { $0.category == garment.category && $0.id != garment.uid }),
-                           let other = garments.first(where: { $0.uid == piece.id }) {
-                            Button { onSwap(option) } label: { Text(other.name) }
-                        }
-                    }
-                }
-            }
+        Button {
+            Haptics.tick()
+            swapFor = garment
         } label: {
             HStack(spacing: 10) {
-                Swatch(hex: garment.colorHex, category: garment.category, size: 26)
+                Swatch(hex: garment.colorHex, category: garment.category, size: 24)
                 Text(garment.name).font(theme.font(.subheadline, weight: .semibold)).lineLimit(1).foregroundStyle(.primary)
                 if garment.needsCheck {
                     Label(T("unsure.badge"), systemImage: "questionmark.circle.fill")
                         .font(theme.font(.caption, weight: .semibold)).foregroundStyle(.orange)
                 } else if let days = restedDays(garment) {
-                    Text(T("today.rested", max(days / 7, 3))).font(theme.font(.caption)).foregroundStyle(.secondary)
+                    Text(T("today.rested", max(days / 7, 3))).font(theme.font(.caption)).foregroundStyle(.secondary).lineLimit(1)
                 }
                 Spacer(minLength: 0)
-                Image(systemName: "arrow.left.arrow.right").font(.caption).foregroundStyle(.tertiary)
+                Image(systemName: "arrow.left.arrow.right").font(.caption).foregroundStyle(theme.accent.opacity(0.7))
             }
         }
+        .buttonStyle(.plain)
         .accessibilityHint(T("today.swap.hint"))
     }
 
@@ -470,5 +477,59 @@ struct LookTile: View {
                 .font(theme.font(.caption)).foregroundStyle(.secondary)
         }
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// Ein Teil der Kombi tauschen: andere Teile derselben Art aus dem Schrank, beste zuerst, mit Foto.
+struct SwapSheet: View {
+    @Environment(\.theme) private var theme
+    @Environment(\.dismiss) private var dismiss
+    let garment: Garment
+    let options: [OutfitSuggestion]
+    let garments: [Garment]
+    let onPick: (OutfitSuggestion) -> Void
+    private let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
+
+    private func replacement(_ option: OutfitSuggestion) -> Garment? {
+        guard let piece = option.pieces.first(where: { $0.category == garment.category && $0.id != garment.uid }) else { return nil }
+        return garments.first { $0.uid == piece.id }
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    Text(T("today.swap.sub", garment.name)).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                    if options.isEmpty {
+                        Text(T("today.swap.none")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                    }
+                    LazyVGrid(columns: columns, spacing: 12) {
+                        ForEach(options) { option in
+                            if let other = replacement(option) {
+                                Button {
+                                    onPick(option)
+                                    dismiss()
+                                } label: {
+                                    VStack(alignment: .leading, spacing: 6) {
+                                        GarmentArt(garment: other)
+                                            .frame(height: 130)
+                                            .frame(maxWidth: .infinity)
+                                            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                                        Text(other.name).font(theme.font(.footnote, weight: .semibold)).lineLimit(2)
+                                            .foregroundStyle(.primary)
+                                    }
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
+                    }
+                }
+                .padding(20)
+            }
+            .screenBackground()
+            .navigationTitle(T("today.swap.title", garment.category.title))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { dismiss() } } }
+        }
     }
 }

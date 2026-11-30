@@ -53,19 +53,19 @@
   ],
   "detected_occasion": "casual",
   "rating": {
-    "verdict": "Frisch, hell und unkompliziert",
+    "verdict": "Weiße Bluse mit heller Jeans",
     "colors": "strong",
     "coherence": "good",
     "occasion_match": "good",
     "colors_why": "Weiß und helles Blau sind eine ruhige, sommerliche Kombination.",
-    "coherence_why": "Die hochgekrempelten Ärmel passen zur lässigen Jeans; das Hemd hält den Look trotzdem ordentlich.",
+    "coherence_why": "Die hochgekrempelten Ärmel passen zur lässigen Jeans; die Bluse hält den Look trotzdem ordentlich.",
     "occasion_why": "Für Alltag und Wochenende ideal; fürs Büro wäre eine dunklere Hose ruhiger.",
     "confidence": "high",
-    "summary": "Weißes Hemd und helle Jeans wirken frisch und klar. Mit dunkleren Schuhen oder einer Stoffhose wird daraus schnell ein Bürolook."
+    "summary": "Weiße Bluse und helle Jeans wirken frisch und klar. Mit dunkleren Schuhen oder einer Stoffhose wird daraus schnell ein Bürolook."
   },
   "strengths": [
     "Weiß und Hellblau sind ein Klassiker, der zu fast allem passt.",
-    "Die gekrempelten Ärmel machen das Hemd lässig, ohne nachlässig zu wirken.",
+    "Die gekrempelten Ärmel machen die Bluse lässig, ohne nachlässig zu wirken.",
     "Wenige, glatte Teile: leicht neu zu kombinieren."
   ],
   "improvements": [
