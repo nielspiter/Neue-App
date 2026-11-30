@@ -281,3 +281,11 @@ Astra-Urteile `app-gainplate-2-astra.md` und `app-wiederwert-4-astra.md` (Lauf 4
 Eiweiß als feste Zahl; Wiederwert-Titel „Lederschuhe“ ohne Beleg; Ergebnis von Wiederwert soll zuerst das Inserat zeigen, nicht den Preis.
 Stellungnahme mit überarbeiteter Anforderungsliste: `stellungnahme-gainplate-wiederwert-1.md` (übernommen: 7 Punkte ganz, 4 teilweise;
 widersprochen: 2). Erwiderung von Astra angefragt (Lauf 14). Freigabe-Lauf Wiederwert 46427774408: 1 Sperrfehler, Prüfer sieht nach.
+
+### 30.11.2026, 14:05 UTC: Astras Erwiderung, Anforderungsliste ergänzt
+
+`erwiderung-gainplate-wiederwert-1.md` (Lauf 46429939561, 0,31 $). Übernommen: alle vier neuen Einwände, beide erneuerten Widersprüche,
+fünf Lücken; Zusätze G-11 bis G-15, W-11 bis W-14, B-1 bis B-3 im Nachtrag der Stellungnahme. Offen zwischen den Modellen nur die Lesart
+der Datenzusage (Speichern gegen Übertragen), dem Inhaber gemeldet. Prüfer: GainPlate 88,3 (Freigabe-Lauf mit stärkerem Modell gesperrt:
+7 von 10 in der Spanne, zwei weite Fehlschätzungen bei kleinen Portionen), Wiederwert 85,5. Zwei Änderungen an verdeckten Erwartungen
+gegengezeichnet (rohe Lebensmittel bei GainPlate; verkaufbarer Gegenstand ohne Kleidung bei Wiederwert).

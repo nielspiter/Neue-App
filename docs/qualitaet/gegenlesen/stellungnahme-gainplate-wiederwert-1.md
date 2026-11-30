@@ -101,3 +101,55 @@ Strichcode, längere Auswertungszeiträume.
 
 Wiederwert, erstes Update: eigene Vergleichswerte je Teil merken, Eintippen ohne Foto, mehrere Teile pro Foto, umfassender
 Rückfrage-Modus, Strichcode nur bei Bedarf. Gestrichen: geschätzter Neupreis.
+
+## Nachtrag 30.11.2026, 14:05 UTC: nach Astras Erwiderung
+
+Erwiderung: `erwiderung-gainplate-wiederwert-1.md`. Astra akzeptiert: weitere Runde am Einreich-Stand, Rezepte/Ladenbereiche/gespeicherte
+Vergleichsverkäufe ins Update, sichtbarer Preis-Schritt, Serie und Orangeverlauf kein Hindernis. Ich übernehme alle vier neuen Einwände,
+beide erneuerten Widersprüche und die fünf Lücken. Damit ist zwischen beiden Modellen nur noch ein Punkt offen (Datenzusage, siehe unten).
+
+### Zusätze GainPlate (Pflicht vor Einreichen)
+
+- G-11 Tageskarte mit drei Zuständen: Ganze Tagesspanne unter dem Ziel: kleine Ergänzung anbieten. Ziel liegt in der Spanne: „Dein Ziel
+  kann für heute schon erreicht sein.“, keine Aufforderung zum Auffüllen, keine Restzahl. Untere Grenze am Ziel oder darüber: kein
+  Auffüllvorschlag. Anzeigen und Wechseln einer Idee bucht nichts.
+- G-12 Wochen-Abgleich trennt Waage und Essen: Der Gewichtsverlauf wird immer gezeigt, wenn Wägungen da sind. Über das Essen wird nur
+  gesagt, was erfasst ist („an 4 Tagen Mahlzeiten erfasst, Rest unbekannt“). Ein Tag zählt nicht als vollständig, nur weil ein Eintrag da
+  ist. Kein „Ziel gegessen“ aus der Zahl der Tage.
+- G-13 Strichcode mit Menge: Vor Einreichen 5 echte Produkte am Gerät: Treffer, Einheit, gegessene Menge und gebuchter Wert stimmen
+  zusammen (Beispiel 250 g gegessen, nicht der 100-g-Wert), dazu ein Nichttreffer. Kein Ausbau der Produktsuche.
+- G-14 Schutzfälle mit erwartetem Verhalten: Für jeden der vier Fälle hält der Test fest, was beim ersten Start, nach einer späteren
+  Zieländerung, auf „Heute“ und im Wochen-Abgleich erscheinen darf und was nicht (keine Essensempfehlung, kein Zunahme-Ziel).
+  Schutzregeln haben Vorrang vor der Tageskarte.
+- G-15 Bestehensgrenzen für das Veröffentlichungsmodell, vor dem Lauf fest (Vorschlag an den Prüfer, er legt fest): Kalorien mindestens
+  7 von 10 in der Spanne, höchstens 25 % mittlere Abweichung, kein Sperrfehler; eine Spanne zählt nur als Treffer, wenn die obere Grenze
+  höchstens das 1,5-Fache der unteren ist. Eiweiß eigene Zeile: mindestens 7 von 10 in der Spanne, höchstens 30 % mittlere Abweichung,
+  Spanne höchstens das 1,7-Fache. Die Textschätzung („Eintippen“) wird mit eigenen Fällen mitgeprüft, solange sie verkauft wird. Die
+  verdeckten Fälle dienen nicht der Modellwahl.
+
+### Zusätze Wiederwert (Pflicht vor Einreichen)
+
+- W-11 Geprüft wird der ausgegebene Text: Im Freigabe-Lauf zählt an jedem Fall der Titel und Text, wie er kopiert oder geteilt wird. Eine
+  erfundene Eigenschaft oder ein verlorener sichtbarer Mangel sperrt. Eine Preis-Trefferquote entscheidet nicht mehr über die Freigabe.
+- W-12 Übergabe endet im fremden Entwurf: Am echten iPhone für Vinted, Kleinanzeigen und eBay je zwei verschiedene Teile nacheinander.
+  Für Foto, Titel, Beschreibung und Preis wird notiert: richtig angekommen, von Hand eingefügt oder offen. Kein Feld vom vorigen Teil.
+  Beworben wird nur, was dieser Test trägt.
+- W-13 Eigener Zustand „In Wiederwert fertig, Preis bei der Plattform ergänzen“: Fehlt eine Pflichtangabe der Plattform (Preis, Größe),
+  wird sie benannt, nicht erfunden, und die Übergabe zählt nicht als vollständig. Ohne Bestätigung des Nutzers gilt kein Teil als online.
+- W-14 Scheitert die Auswertung: kein verbrauchtes Gratis-Teil, kein scheinbar fertiger Entwurf, klarer Hinweis und „Noch einmal“.
+
+### Beide Apps
+
+- B-1 Stoppuhr-Lauf: Die ohnehin entstehenden beiden Ergebnisse werden ohne weiteren Aufruf auf sachliche Fehler geprüft. Ausgewiesen wird
+  getrennt: „Zeit gemessen“ und „Ergebnisqualität gegenüber dem Chat geprüft an N Paaren“ oder „ungeprüft“. Ein Paar belegt keinen Gleichstand.
+- B-2 Betriebsbereitschaft als Ja/Nein mit Zuständigem in der Fertig-Liste: Guthabenwarnung, laufender Dienst, erfolgreiche Auswertung am
+  signierten Einreich-Bau (Bau-Strang).
+- B-3 Datenzusage, Wortlaut in Dialog, Datenschutzseite und Store-Angaben: Tagebuch und Bestand werden nur auf dem iPhone gespeichert. Vor
+  einer Online-Auswertung zeigt die App, was für diesen Vorgang an wen geht. Produktsuche und eBay-Suche werden getrennt beschrieben. Bei
+  Ablehnung wird nichts gesendet, die Wege ohne Auswertung bleiben offen.
+
+### Offen zwischen beiden Modellen
+
+Astra hält die Vorgabe „Nutzerdaten nur auf dem iPhone“ für widersprüchlich zur Online-Auswertung und will eine Entscheidung des Inhabers.
+Ich lese die Vorgabe so, wie sie im Projekt steht: Sie betrifft das Speichern. Fotos gehen zur Auswertung an den KI-Dienst und werden vom
+eigenen Vermittler nicht gespeichert; das hat der Inhaber selbst so gewählt. Der Wortlaut B-3 sagt das ehrlich. Dem Inhaber gemeldet.
