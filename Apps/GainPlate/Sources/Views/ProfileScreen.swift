@@ -19,6 +19,20 @@ struct ProfileScreen: View {
     @State private var showSources = false
     /// Nur für Bildschirmfotos (`-showProgram YES`): „Programm“ gleich offen.
     @State private var showProgram = false
+    /// Nur für Bildschirmfotos (`-showGoal`, `-showGoalHistory`, `-showBudget`, `-showCheckSettings`).
+    @State private var showGoalScreen = false
+
+    @ViewBuilder private var goalScreenshotDestination: some View {
+        if ScreenshotSupport.showsGoalEditor {
+            GoalEditorView()
+        } else if ScreenshotSupport.showsGoalHistory {
+            GoalHistoryView()
+        } else if ScreenshotSupport.showsWeekBudget {
+            WeekBudgetView()
+        } else {
+            WeeklyCheckSettingsView()
+        }
+    }
 
     var body: some View {
         NavigationStack {
@@ -33,9 +47,12 @@ struct ProfileScreen: View {
             .navigationTitle(T("tab.profile"))
             .navigationDestination(isPresented: $showSources) { SourcesMethodsView() }
             .navigationDestination(isPresented: $showProgram) { ProgramScreen() }
+            .navigationDestination(isPresented: $showGoalScreen) { goalScreenshotDestination }
             .onAppear {
                 if ScreenshotSupport.showsSources { showSources = true }
                 if ScreenshotSupport.showsProgram { showProgram = true }
+                if ScreenshotSupport.showsGoalEditor || ScreenshotSupport.showsGoalHistory
+                    || ScreenshotSupport.showsWeekBudget || ScreenshotSupport.showsCheckSettings { showGoalScreen = true }
             }
             .sheet(isPresented: $showHelp) {
                 NavigationStack { HelpResourcesView() }
@@ -85,8 +102,31 @@ struct ProfileScreen: View {
                         LabeledContent(T("macro.protein"), value: "\(plan.proteinTarget.whole) g")
                     }
                 }
-                LabeledContent(T("profile.targetWeight"), value: "\(plan.targetWeight.oneDecimal) kg")
-                LabeledContent(T("profile.pace"), value: T("profile.paceValue", plan.weeklyGainKg.formatted(.number.precision(.fractionLength(0...2)))))
+                // Ziel, Budget, Abgleich und Verlauf: jede Zeile sagt, wozu sie da ist (roter Faden).
+                NavigationLink {
+                    GoalEditorView()
+                } label: {
+                    PurposeRow(title: T("gx.goal.title"), purpose: T("gx.goal.row"), systemImage: "scope",
+                               value: T("gx.goal.rowValue", plan.targetWeight.oneDecimal,
+                                        plan.weeklyGainKg.formatted(.number.precision(.fractionLength(0...2)))))
+                }
+                NavigationLink {
+                    WeekBudgetView()
+                } label: {
+                    PurposeRow(title: T("gx.budget.title"), purpose: T("gx.budget.row"), systemImage: "calendar",
+                               value: Protection.allowsBudgetShift(plan: plan)
+                                   ? (plan.usesWeekShift ? T("gx.budget.rowShifted") : T("gx.budget.rowEven")) : nil)
+                }
+                NavigationLink {
+                    WeeklyCheckSettingsView()
+                } label: {
+                    PurposeRow(title: T("gx.check.title"), purpose: T("gx.check.row"), systemImage: "arrow.triangle.2.circlepath")
+                }
+                NavigationLink {
+                    GoalHistoryView()
+                } label: {
+                    PurposeRow(title: T("gx.history.title"), purpose: T("gx.history.row"), systemImage: "clock.arrow.circlepath")
+                }
                 Button(T("profile.redo")) {
                     OnboardingStore.reset()
                 }
@@ -225,7 +265,8 @@ struct ProfileScreen: View {
         // Auch Wochenplan-Tausch, Einkaufs-Häkchen, Wochen-Abgleich und die einmalige Erinnerungsfrage.
         // Dazu die Ausschlüsse und die Antworten „War gestern vollständig eingetragen?“.
         let storedKeys = ["gain.week.swaps", "gain.shopping.checked", "gain.reminders.asked", WeeklyCheck.storageKey,
-         FoodExclusion.storageKey, DayCompleteness.storageKey] + PlanSetup.Keys.all
+         FoodExclusion.storageKey, DayCompleteness.storageKey, GoalHistory.storageKey, WeeklyCheckSettings.storageKey,
+         ExpenditureSettings.storageKey] + PlanSetup.Keys.all
         storedKeys.forEach { UserDefaults.standard.removeObject(forKey: $0) }
         planStore.plan = nil
         badges.reset()

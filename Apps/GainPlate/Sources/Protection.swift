@@ -120,3 +120,26 @@ enum Protection: Equatable {
         }
     }
 }
+
+// MARK: Ziele, Wochenbudget und Rückblick (Abgleich MacroFactor Nr. 10, 14, 129–151)
+
+extension Protection {
+    /// Ziel oder Tempo selbst ändern: Ohne Schutzfall passt GainPlate das kcal-Ziel an das neue Tempo an.
+    /// In jedem Schutzfall nie: Zielgewicht und Tempo lassen sich setzen, die kcal bleiben (kein Druck, kein „mehr“).
+    static func goalChangeAdjustsKcal(plan: GainPlan?) -> Bool { !Protection(plan: plan).isActive }
+
+    /// Höchstes Tempo (kg je Woche), das der Regler erlaubt. In jedem Schutzfall nur bis zum ruhigen Tempo.
+    static func maxPace(plan: GainPlan?) -> Double {
+        Protection(plan: plan).isActive ? GoalLimits.calmMaxPace : GoalLimits.paceRange.upperBound
+    }
+
+    /// Wochenbudget verschieben (Tage mit mehr, Tage mit weniger). In jedem Schutzfall nicht: kein Tag soll weniger
+    /// bekommen und keine Zahlen über „was noch übrig ist“. Eine schon gespeicherte Verschiebung gilt dann nicht.
+    static func allowsBudgetShift(plan: GainPlan?) -> Bool { !Protection(plan: plan).isActive }
+
+    /// Rückblick: Abgleich mit dem Ziel (Zielfortschritt) wie bei den Einblicken nur ohne Schutzfall.
+    static func reviewShowsGoal(plan: GainPlan?) -> Bool { showsInsightComparisons(plan: plan) }
+
+    /// Rückblick: längste Folge eingetragener Tage. In jedem Schutzfall nicht (kein Zähl-Druck, wie die Serie).
+    static func reviewShowsRun(plan: GainPlan?) -> Bool { showsStreak(plan: plan) }
+}

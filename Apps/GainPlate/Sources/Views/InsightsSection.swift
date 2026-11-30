@@ -15,17 +15,33 @@ struct InsightContext {
     let compares: Bool
     let expenditure: ExpenditureEstimate?
 
-    init(meals: [Meal], weights: [WeightEntry], plan: GainPlan?, now: Date = .now) {
+    /// Wahl zum Verbrauch (neue Basis, eigene Start-Schätzung, fester Wert).
+    let settings: ExpenditureSettings
+    /// Tage und Wiegungen ab der neuen Basis: daraus rechnen Verbrauch und Verlauf.
+    let basisIntake: [IntakeDay]
+    let basisWeights: [(date: Date, kg: Double)]
+
+    init(meals: [Meal], weights: [WeightEntry], plan: GainPlan?, settings: ExpenditureSettings = .load(), now: Date = .now) {
         let incomplete = DayCompleteness.incompleteDays(DayCompleteness.load())
         let intake = IntakeDay.make(meals: meals, incompleteDays: incomplete)
         let list = weights.map { (date: $0.date, kg: $0.kg) }
+        let basis = settings.filter(intake: intake, weights: list)
         self.intake = intake
         self.weights = list
-        self.trend = WeightTrend.smooth(list)
+        self.settings = settings
+        self.basisIntake = basis.intake
+        self.basisWeights = basis.weights
+        // Neuer Trend ab der gewählten Basis (Nr. 119); die Punkte der Waage bleiben alle sichtbar.
+        self.trend = WeightTrend.smooth(basis.weights)
         self.plan = plan
         self.now = now
         self.compares = Protection.showsInsightComparisons(plan: plan)
-        self.expenditure = Expenditure.estimate(intake: intake, weights: list, plan: plan, now: now)
+        self.expenditure = Expenditure.estimate(intake: intake, weights: list, plan: plan, settings: settings, now: now)
+    }
+
+    /// Verlauf der Rechnung aus Waage und Tagebuch ab der neuen Basis.
+    func expenditureHistory(from start: Date, step: Int) -> [(date: Date, low: Double, high: Double)] {
+        Expenditure.history(intake: basisIntake, weights: basisWeights, from: start, now: now, step: step)
     }
 
     /// Frühester Tag mit Daten (für „Alle“).
@@ -65,8 +81,10 @@ enum InsightFormat {
         return (approx ? "≈ " : "") + avg.value.insightStep(nutrient.step).whole
     }
 
-    /// „2.650–2.950“ ohne Einheit.
-    static func range(_ e: ExpenditureEstimate) -> String { T("insight.range.value", e.low.whole, e.high.whole) }
+    /// „2.650–2.950“ ohne Einheit; ein fester Wert als eine Zahl.
+    static func range(_ e: ExpenditureEstimate) -> String {
+        e.low == e.high ? e.low.whole : T("insight.range.value", e.low.whole, e.high.whole)
+    }
 
     static func basis(_ days: Int) -> String {
         days == 1 ? T("insight.basis.one") : T("insight.basis", days)
@@ -121,8 +139,13 @@ struct InsightsSection: View {
     @Query(sort: \Meal.date) private var meals: [Meal]
     @Query(sort: \WeightEntry.date) private var weights: [WeightEntry]
 
+    @AppStorage(ExpenditureSettings.storageKey) private var expSettingsData = Data()
+    /// Nur für Bildschirmfotos (`-openReview YES`): Rückblick gleich offen.
+    @State private var showReview = false
+
     var body: some View {
-        let data = InsightContext(meals: meals, weights: weights, plan: planStore.plan)
+        let data = InsightContext(meals: meals, weights: weights, plan: planStore.plan,
+                                  settings: ExpenditureSettings.decode(expSettingsData))
         VStack(alignment: .leading, spacing: 10) {
             SectionHeader(T("insight.title"))
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
@@ -133,7 +156,23 @@ struct InsightsSection: View {
                     .buttonStyle(.plain)
                 }
             }
+            // Rückblick (Nr. 146, 150, 151): Monate und Wochen im Ganzen, mit Zweck-Zeile.
+            NavigationLink {
+                YearReviewView()
+            } label: {
+                Card(padding: 14) {
+                    HStack {
+                        PurposeRow(title: T("gx.review.title"), purpose: T("gx.review.row"), systemImage: "calendar.badge.clock")
+                        Image(systemName: "chevron.right")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.tertiary)
+                    }
+                }
+            }
+            .buttonStyle(.plain)
         }
+        .navigationDestination(isPresented: $showReview) { YearReviewView() }
+        .onAppear { if ScreenshotSupport.opensReview { showReview = true } }
     }
 
     @ViewBuilder private func tile(_ metric: InsightMetric, _ data: InsightContext) -> some View {
@@ -173,9 +212,14 @@ struct InsightsSection: View {
 
     private func expenditureTile(_ data: InsightContext) -> some View {
         let e = data.expenditure
-        let history = Expenditure.history(intake: data.intake, weights: data.weights,
-                                          from: data.start(.month), now: data.now, step: 3)
-        let period = e?.source == .data ? T("insight.period.fourWeeks") : T("insight.period.formula")
+        let history = data.expenditureHistory(from: data.start(.month), step: 3)
+        let period: String
+        switch e?.source {
+        case .data: period = T("insight.period.fourWeeks")
+        case .fixed: period = T("gx.exp.period.fixed")
+        case .ownStart: period = T("gx.exp.period.own")
+        default: period = T("insight.period.formula")
+        }
         return InsightTile(title: InsightMetric.expenditure.title, period: period,
                            value: e.map(InsightFormat.range) ?? InsightFormat.dash(), unit: "kcal") {
             if history.count >= 2 {

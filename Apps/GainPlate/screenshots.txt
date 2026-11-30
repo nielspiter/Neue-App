@@ -56,3 +56,9 @@ light
 5j-einblicke-schutz -shotStage 2 -seedDemo YES -seedED YES -startTab progress -scrollTo insights
 6c-programm -shotStage 2 -seedDemo YES -startTab profile -showProgram YES -programStyle guided
 6d-programm-manuell -shotStage 2 -seedDemo YES -startTab profile -showProgram YES -programStyle manual
+7i-ziel-tempo -shotStage 2 -seedDemo YES -startTab profile -showGoal YES
+7i-zielverlauf -shotStage 2 -seedDemo YES -startTab profile -showGoalHistory YES
+7j-wochenbudget -shotStage 2 -seedDemo YES -startTab profile -showBudget YES -budgetPreset weekend
+7j-abgleich-einstellungen -shotStage 2 -seedDemo YES -startTab profile -showCheckSettings YES
+7k-rueckblick -shotStage 2 -seedDemo YES -startTab progress -openReview YES -reviewSpan last12
+7k-wert-antippen -shotStage 2 -seedDemo YES -startTab progress -openInsight kcal -chartSelectDaysAgo 2

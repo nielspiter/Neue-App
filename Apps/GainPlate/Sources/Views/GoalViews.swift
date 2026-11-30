@@ -1,0 +1,366 @@
+import SwiftUI
+import SwiftData
+import PhotoCore
+
+/// Zeile mit Zweck („wozu“): Titel, eine Zeile darunter, wofür der Punkt da ist, und rechts der aktuelle Stand.
+/// So sieht man in Listen sofort, warum es einen Menüpunkt gibt und wohin er führt.
+struct PurposeRow: View {
+    @Environment(\.theme) private var theme
+    let title: String
+    let purpose: String
+    let systemImage: String
+    var value: String? = nil
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 12) {
+            Image(systemName: systemImage)
+                .font(.body.weight(.medium))
+                .foregroundStyle(theme.accent)
+                .frame(width: 26)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(.body)
+                Text(purpose).font(.footnote).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 8)
+            if let value {
+                Text(value).font(.subheadline).foregroundStyle(.secondary)
+                    .monospacedDigit()
+                    .multilineTextAlignment(.trailing)
+            }
+        }
+        .padding(.vertical, 2)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Eine Zeile oben auf einer Unterseite: wozu sie da ist.
+struct PurposeHeader: View {
+    let text: String
+
+    var body: some View {
+        Text(text)
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 4)
+    }
+}
+
+/// Hinweis mit Hilfe-Adressen in einem Schutzfall, gleich wie im Programm (G-14).
+struct GoalSafetyCard: View {
+    @Environment(\.theme) private var theme
+    let plan: GainPlan
+    @State private var showHelp = false
+
+    var body: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 8) {
+                ForEach(Protection(plan: plan).safetyTexts, id: \.self) { text in
+                    Text(text).font(.footnote).fixedSize(horizontal: false, vertical: true)
+                }
+                Button(T("safety.help")) { showHelp = true }
+                    .font(.footnote.weight(.semibold))
+                    .buttonStyle(.borderless)
+                    .tint(theme.accent)
+            }
+        }
+        .sheet(isPresented: $showHelp) {
+            NavigationStack { HelpResourcesView(onClose: { showHelp = false }) }
+        }
+    }
+}
+
+// MARK: Ziel und Tempo
+
+/// Zielgewicht und Tempo ändern, ohne den Fragebogen neu zu machen (Abgleich MacroFactor Nr. 10, 131, 132).
+/// Grenzen wie im Fragebogen (BMI 27), Tempo mit empfohlenem Bereich. Ohne Schutzfall folgt das kcal-Ziel dem Tempo.
+struct GoalEditorView: View {
+    @Environment(\.theme) private var theme
+    @Environment(\.dismiss) private var dismiss
+    @Environment(PlanStore.self) private var planStore
+    @Query(sort: \WeightEntry.date) private var weights: [WeightEntry]
+
+    @State private var target: Double = 0
+    @State private var pace: Double = 0
+    @State private var restart = false
+    @State private var loaded = false
+
+    /// Aktuelles Gewicht: letzter Trendwert, sonst das Startgewicht.
+    private func currentKg(_ plan: GainPlan) -> Double {
+        WeightTrend.smooth(weights.map { (date: $0.date, kg: $0.kg) }).last?.kg ?? plan.startWeight
+    }
+
+    var body: some View {
+        ScrollView {
+            if let plan = planStore.plan {
+                let current = currentKg(plan)
+                let preview = GoalChange.preview(plan: plan, targetWeight: target, pace: pace, currentKg: current)
+                VStack(alignment: .leading, spacing: 16) {
+                    PurposeHeader(text: T("gx.goal.purpose"))
+                    if Protection.showsSafetyNote(plan: plan) { GoalSafetyCard(plan: plan) }
+                    targetCard(plan, current: current, preview: preview)
+                    paceCard(plan, preview: preview)
+                    resultCard(plan, preview: preview)
+                    restartCard(current: current)
+                    Button(T("gx.goal.save")) {
+                        planStore.plan = GoalChange.apply(preview, to: plan, currentKg: current, restart: restart)
+                        Haptics.success()
+                        dismiss()
+                    }
+                    .buttonStyle(.primary)
+                    .disabled(!changed(plan, preview))
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 12)
+                .onAppear {
+                    guard !loaded else { return }
+                    target = plan.targetWeight
+                    pace = plan.weeklyGainKg
+                    loaded = true
+                }
+            }
+        }
+        .background(Color(uiColor: .systemGroupedBackground))
+        .navigationTitle(T("gx.goal.title"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func changed(_ plan: GainPlan, _ preview: GoalChange.Preview) -> Bool {
+        restart || abs(preview.targetWeight - plan.targetWeight) > 0.01 || abs(preview.pace - plan.weeklyGainKg) > 0.001
+    }
+
+    private func targetCard(_ plan: GainPlan, current: Double, preview: GoalChange.Preview) -> some View {
+        let range = GoalLimits.targetRange(plan: plan, currentKg: current)
+        return Card {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(T("gx.goal.target")).font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
+                Stepper(value: Binding(get: { preview.targetWeight }, set: { target = $0 }),
+                        in: range, step: GoalLimits.targetStep) {
+                    HStack(alignment: .firstTextBaseline, spacing: 4) {
+                        Text(preview.targetWeight.oneDecimal)
+                            .font(theme.font(.largeTitle, weight: .bold))
+                            .monospacedDigit()
+                            .contentTransition(.numericText(value: preview.targetWeight))
+                        Text("kg").font(.title3).foregroundStyle(.secondary)
+                    }
+                }
+                Text(T("gx.goal.target.range", range.lowerBound.oneDecimal, range.upperBound.oneDecimal, current.oneDecimal))
+                    .font(.footnote).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private func paceCard(_ plan: GainPlan, preview: GoalChange.Preview) -> some View {
+        let range = GoalLimits.paceRange(plan: plan)
+        let recommended = GoalLimits.recommendedPace(plan.goal)
+        let value = preview.pace.formatted(.number.precision(.fractionLength(2)))
+        return Card {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(T("gx.goal.pace")).font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    Text(value)
+                        .font(theme.font(.largeTitle, weight: .bold))
+                        .monospacedDigit()
+                    Text(T("gx.goal.pace.unit")).font(.title3).foregroundStyle(.secondary)
+                }
+                PaceTrack(value: Binding(get: { preview.pace }, set: { pace = $0 }), range: range, recommended: recommended)
+                Text(T("gx.goal.pace.recommended",
+                       recommended.lowerBound.formatted(.number.precision(.fractionLength(2))),
+                       recommended.upperBound.formatted(.number.precision(.fractionLength(2)))))
+                    .font(.footnote).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                if !preview.paceRecommended {
+                    Label(preview.pace > recommended.upperBound ? T("gx.goal.pace.fast") : T("gx.goal.pace.slow"),
+                          systemImage: "info.circle")
+                        .font(.footnote)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if Protection(plan: plan).isActive {
+                    Text(T("gx.goal.pace.calm")).font(.footnote).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+    }
+
+    private func resultCard(_ plan: GainPlan, preview: GoalChange.Preview) -> some View {
+        Card {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(T("gx.goal.result")).font(theme.font(.headline, weight: .semibold))
+                LabeledContent(T("gx.goal.eta"),
+                               value: T("gx.goal.eta.value", preview.weeks,
+                                        preview.goalDate.formatted(.dateTime.month(.wide).year())))
+                if !Protection.goalChangeAdjustsKcal(plan: plan) {
+                    Text(T("gx.goal.kcal.protected")).font(.footnote).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else if plan.style == .manual {
+                    Text(T("gx.goal.kcal.manual")).font(.footnote).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else {
+                    LabeledContent(T("gx.goal.kcal"),
+                                   value: T("gx.goal.kcal.value", plan.kcalTarget.whole, preview.kcalTarget.whole))
+                        .monospacedDigit()
+                    Text(T("gx.goal.kcal.d")).font(.footnote).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if preview.targetCapped {
+                    Text(T("gx.goal.capped")).font(.footnote).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+    }
+
+    private func restartCard(current: Double) -> some View {
+        Card {
+            Toggle(isOn: $restart) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(T("gx.goal.restart"))
+                    Text(T("gx.goal.restart.d", current.oneDecimal)).font(.footnote).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .tint(theme.accent)
+        }
+    }
+}
+
+/// Tempo-Regler mit hinterlegtem empfohlenem Bereich (ruhige Fläche, keine Ampel).
+struct PaceTrack: View {
+    @Environment(\.theme) private var theme
+    @Binding var value: Double
+    let range: ClosedRange<Double>
+    let recommended: ClosedRange<Double>
+
+    var body: some View {
+        VStack(spacing: 4) {
+            GeometryReader { geo in
+                let width = geo.size.width
+                let span = max(range.upperBound - range.lowerBound, 0.01)
+                let low = CGFloat((min(max(recommended.lowerBound, range.lowerBound), range.upperBound) - range.lowerBound) / span)
+                let high = CGFloat((min(max(recommended.upperBound, range.lowerBound), range.upperBound) - range.lowerBound) / span)
+                Capsule()
+                    .fill(theme.accent.opacity(0.14))
+                    .frame(width: max((high - low) * width, 0), height: 6)
+                    .offset(x: low * width)
+            }
+            .frame(height: 6)
+            Slider(value: $value, in: range, step: GoalLimits.paceStep)
+                .tint(theme.accent)
+                .accessibilityLabel(T("gx.goal.pace"))
+                .accessibilityValue(T("gx.goal.pace.a11y", value.formatted(.number.precision(.fractionLength(2)))))
+        }
+    }
+}
+
+// MARK: Zielverlauf
+
+/// Frühere Ziele und Planänderungen mit Datum (Abgleich MacroFactor Nr. 131). Nur auf dem iPhone.
+struct GoalHistoryView: View {
+    @Environment(\.theme) private var theme
+    @Environment(PlanStore.self) private var planStore
+    @State private var records: [GoalRecord] = []
+
+    var body: some View {
+        let list = GoalHistory.display(records, plan: planStore.plan)
+        let calm = Protection(plan: planStore.plan).isActive
+        List {
+            Section {
+                PurposeHeader(text: T("gx.history.purpose"))
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4))
+            }
+            Section {
+                ForEach(list) { record in
+                    row(record, calm: calm)
+                }
+            } footer: {
+                Text(T("gx.history.footer"))
+            }
+        }
+        .navigationTitle(T("gx.history.title"))
+        .navigationBarTitleDisplayMode(.inline)
+        .onAppear { records = GoalHistory.load() }
+    }
+
+    private func row(_ record: GoalRecord, calm: Bool) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: symbol(record.kind))
+                .foregroundStyle(theme.accent)
+                .frame(width: 24)
+                .padding(.top, 2)
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(title(record.kind)).font(.body.weight(.semibold))
+                    Spacer(minLength: 8)
+                    Text(record.date.formatted(.dateTime.day().month(.abbreviated).year()))
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
+                Text(detail(record, calm: calm))
+                    .font(.subheadline).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(.vertical, 2)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func symbol(_ kind: GoalRecord.Kind) -> String {
+        switch kind {
+        case .newPlan: return "flag"
+        case .restart: return "arrow.counterclockwise"
+        case .goal: return "scope"
+        case .pace: return "speedometer"
+        case .kcal: return "slider.horizontal.3"
+        case .weeklyCheck: return "arrow.triangle.2.circlepath"
+        case .program: return "chart.bar.xaxis"
+        case .budget: return "calendar"
+        case .training: return "figure.strengthtraining.traditional"
+        }
+    }
+
+    private func title(_ kind: GoalRecord.Kind) -> String {
+        switch kind {
+        case .newPlan: return T("gx.history.k.newPlan")
+        case .restart: return T("gx.history.k.restart")
+        case .goal: return T("gx.history.k.goal")
+        case .pace: return T("gx.history.k.pace")
+        case .kcal: return T("gx.history.k.kcal")
+        case .weeklyCheck: return T("gx.history.k.weekly")
+        case .program: return T("gx.history.k.program")
+        case .budget: return T("gx.history.k.budget")
+        case .training: return T("gx.history.k.training")
+        }
+    }
+
+    private func pace(_ value: Double) -> String { value.formatted(.number.precision(.fractionLength(0...2))) }
+
+    /// Was sich geändert hat (davor → danach). In einem Schutzfall ohne kcal-Zahlen.
+    private func detail(_ r: GoalRecord, calm: Bool) -> String {
+        let goalLine = T("gx.history.goalLine", r.targetWeight.oneDecimal, pace(r.weeklyGainKg))
+        switch r.kind {
+        case .goal:
+            if let from = r.fromTargetWeight { return T("gx.history.goalFrom", from.oneDecimal, r.targetWeight.oneDecimal) }
+            return goalLine
+        case .pace:
+            if let from = r.fromWeeklyGainKg { return T("gx.history.paceFrom", pace(from), pace(r.weeklyGainKg)) }
+            return goalLine
+        case .kcal, .weeklyCheck:
+            if calm { return T("gx.history.kcalCalm") }
+            if let from = r.fromKcalTarget { return T("gx.history.kcalFrom", from.whole, r.kcalTarget.whole) }
+            return T("gx.history.kcalNow", r.kcalTarget.whole)
+        case .program:
+            let style = ProgramStyle(rawValue: r.style ?? "") ?? .guided
+            return T("gx.history.programLine", style.title)
+        case .budget:
+            return T("gx.history.budgetLine")
+        case .training:
+            return T("gx.history.trainingLine")
+        case .newPlan, .restart:
+            return goalLine
+        }
+    }
+}

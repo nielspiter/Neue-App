@@ -50,6 +50,8 @@ enum ScreenshotSupport {
 
     static func seedIfRequested(context: ModelContext, planStore: PlanStore, badges: BadgeStore) {
         guard UserDefaults.standard.bool(forKey: "seedDemo") else { return }
+        // Bilder 7i–7k: Wochenbudget, Zielverlauf, Rückblick (läuft auch, wenn unten früh zurückgegeben wird).
+        defer { seedGoalExtras(context: context, planStore: planStore) }
         let existing = (try? context.fetchCount(FetchDescriptor<Meal>())) ?? 0
         let withED = UserDefaults.standard.bool(forKey: "seedED")
         guard existing == 0 || withED || freshWeights || programStyle != nil else { return }
