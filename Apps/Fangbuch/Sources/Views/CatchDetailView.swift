@@ -23,7 +23,7 @@ struct CatchDetailView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                VerdictBanner(verdict: item.verdict, areaNote: item.outcome.areaNote)
+                VerdictBanner(verdict: item.verdict, areaNote: item.outcome.areaNote, lookalike: item.outcome.lookalike)
                 header
                 Card {
                     VStack(alignment: .leading, spacing: 12) {

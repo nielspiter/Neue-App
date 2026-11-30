@@ -98,6 +98,8 @@ enum FishingRegion: String, CaseIterable, Identifiable {
     var title: String { T("region.\(rawValue)") }
     var symbol: String { RulesTables.table(for: self) == nil ? "mappin.circle" : "checkmark.seal.fill" }
     var isVerified: Bool { RulesTables.table(for: self) != nil }
+    /// Für Sätze wie „Für … haben wir die Regeln noch nicht geprüft“ („dein Land“ statt „Anderes Land“).
+    var phrase: String { self == .other ? T("region.other.phrase") : title }
 }
 
 enum Bait: String, CaseIterable, Identifiable {
@@ -112,7 +114,7 @@ enum Bait: String, CaseIterable, Identifiable {
         case .boilie: return "circle.fill"
         case .dough: return "seal.fill"
         case .deadbait: return "fish"
-        case .softbait: return "tropicalfish.fill"
+        case .softbait: return "lizard.fill"
         case .wobbler: return "capsule.fill"
         case .spinner: return "fanblades.fill"
         case .spoon: return "leaf.fill"
@@ -328,6 +330,10 @@ struct SpeciesRecord: Identifiable, Equatable {
     let longestDate: Date
     let longestMeasured: Bool
     let averageCm: Double
+    /// Längster geschätzter Fang (nur „etwa“, kein Rekord), 0 = keiner.
+    var estimatedCm: Double = 0
+    /// Foto des Rekordfangs.
+    var photo: Data? = nil
 }
 
 struct BaitStat: Identifiable, Equatable {
@@ -369,8 +375,10 @@ enum CatchInsights {
             let best = counted.max { $0.lengthCm == $1.lengthCm ? $0.date > $1.date : $0.lengthCm < $1.lengthCm }
             let lengths = counted.map(\.lengthCm)
             let average = lengths.isEmpty ? 0 : lengths.reduce(0, +) / Double(lengths.count)
+            let estimated = group.filter { !$0.countsAsRecord && $0.lengthCm > 0 }.map(\.lengthCm).max() ?? 0
             return SpeciesRecord(key: key, name: groupName(group[0]), count: group.count, longestCm: best?.lengthCm ?? 0,
-                                 longestDate: best?.date ?? group[0].date, longestMeasured: best != nil, averageCm: average)
+                                 longestDate: best?.date ?? group[0].date, longestMeasured: best != nil, averageCm: average,
+                                 estimatedCm: estimated, photo: best?.photo)
         }
         .sorted { $0.count == $1.count ? $0.longestCm > $1.longestCm : $0.count > $1.count }
     }

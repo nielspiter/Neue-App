@@ -59,7 +59,7 @@ struct SeasonCalendarView: View {
                 }
             } else {
                 Section {
-                    Label(T("rules.notVerified", region.title), systemImage: "doc.text.magnifyingglass")
+                    Label(T("rules.notVerified", region.phrase), systemImage: "doc.text.magnifyingglass")
                 }
             }
         }

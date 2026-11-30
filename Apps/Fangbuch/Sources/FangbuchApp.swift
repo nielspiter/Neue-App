@@ -19,7 +19,7 @@ struct FangbuchApp: App {
                 finishTitle: T("q.finish"),
                 onAnswers: { _ in },
                 plan: { answers, next in
-                    SeasonPlanView(profile: AnglerProfile(answers: answers), onContinue: next)
+                    SeasonPlanView(profile: ScreenshotSupport.profile(for: answers), onContinue: next)
                 },
                 main: { RootView() }
             )

@@ -177,10 +177,16 @@ final class FangbuchTests: XCTestCase {
         let low = RuleCheck.evaluate(species: .pike, confidence: "low", alternatives: [], region: .by,
                                      date: day(15, 11), length: .measured(64), calendar: calendar)
         XCTAssertEqual(low.verdict, .confirmSpecies)
-        // Chub is free in Bavaria, ide has a closed season in March: confirm first.
+        // Chub is free in Bavaria, ide has a closed season in March: until confirmed, the stricter ide rule applies.
         let chub = RuleCheck.evaluate(species: .chub, confidence: "medium", alternatives: [.ide], region: .by,
                                       date: day(15, 3), length: .measured(35), calendar: calendar)
-        XCTAssertEqual(chub.verdict, .confirmSpecies)
+        XCTAssertEqual(chub.verdict, .closedSeason)
+        XCTAssertEqual(chub.lookalike, .ide)
+        // Confirmed chub: the look-alike no longer counts.
+        let chubConfirmed = RuleCheck.evaluate(species: .chub, confidence: "confirmed", alternatives: [.ide], region: .by,
+                                               date: day(15, 3), length: .measured(35), calendar: calendar)
+        XCTAssertNil(chubConfirmed.lookalike)
+        XCTAssertNotEqual(chubConfirmed.verdict, .closedSeason)
         // Even a well visible species needs confirmation before green.
         let high = RuleCheck.evaluate(species: .roach, confidence: "high", alternatives: [], region: .by,
                                       date: day(15, 3), length: .measured(20), calendar: calendar)
@@ -318,6 +324,8 @@ final class FangbuchTests: XCTestCase {
         let group = records.first { $0.key == CatchInsights.unconfirmedKey }
         XCTAssertEqual(group?.count, 1)
         XCTAssertEqual(group?.longestCm, 0)
+        XCTAssertEqual(group?.longestMeasured, false)
+        XCTAssertEqual(group?.estimatedCm, 70, "geschätzt steht als „etwa“ daneben, ohne Rekord")
         XCTAssertEqual(records.first { $0.key == CatchInsights.speciesKey(FishSpecies.pike.title) }?.longestCm, 60)
         XCTAssertTrue(CatchInsights.isNewRecord(species: FishSpecies.pike.title, lengthCm: 65, among: catches))
         XCTAssertEqual(CatchInsights.baitStats(catches).first?.count, 2)

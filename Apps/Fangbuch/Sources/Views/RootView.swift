@@ -29,6 +29,8 @@ struct RootView: View {
             ],
             selection: $tab,
             scanLabel: T("scan.button"),
+            // Schwebender Knopf nur im Fangbuch; „Am Wasser“ hat den Foto-Knopf in der Karte, Rekorde und Profil brauchen keinen.
+            hidesScanButtonOn: ["water", "records", "profile"],
             onScan: { showScan = true }
         )
         .badgeCelebration(store: badges)
@@ -84,6 +86,14 @@ enum ScreenshotSupport {
     /// `-shotFocus bite`: Rekorde bis zur Beißzeit-Auswertung scrollen.
     static var shotFocus: String? { UserDefaults.standard.string(forKey: "shotFocus") }
 
+    static let demoProfile = AnglerProfile(region: .by, targets: [.pike, .zander, .perch, .brown_trout], baits: [.softbait, .wobbler])
+
+    /// Profil für den Plan: im Bildschirmfoto-Modus (`-seedDemo YES`) ohne gewähltes Land das Beispiel Bayern.
+    static func profile(for answers: OnboardingAnswers) -> AnglerProfile {
+        if UserDefaults.standard.bool(forKey: "seedDemo"), answers["state"] == nil { return demoProfile }
+        return AnglerProfile(answers: answers)
+    }
+
     static func newestCatch(of species: FishSpecies, context: ModelContext) -> Catch? {
         let all = (try? context.fetch(FetchDescriptor<Catch>(sortBy: [SortDescriptor(\.date, order: .reverse)]))) ?? []
         return all.first { $0.fishSpecies == species }
@@ -100,7 +110,7 @@ enum ScreenshotSupport {
         // Beispiel-Profil für die Bildschirmfotos: Bayern (geprüfte Tabelle), ein paar Zielfische.
         var answers = OnboardingStore.load()
         if answers["state"] == nil {
-            AnglerProfile(region: .by, targets: [.pike, .zander, .perch, .brown_trout], baits: [.softbait, .wobbler]).apply(to: &answers)
+            demoProfile.apply(to: &answers)
             OnboardingStore.save(answers)
         }
         // Erfundene Beispiel-Fänge: Art, Länge, gemessen, Köder, Gewässer, zurückgesetzt, Tage zurück.
@@ -122,7 +132,11 @@ enum ScreenshotSupport {
             analysis.lengthCm = sample.1
             analysis.lengthLowCm = sample.1 - 3
             analysis.lengthHighCm = sample.1 + 3
-            let date = Calendar.current.date(byAdding: .day, value: -sample.6, to: .now) ?? .now
+            // Verschiedene Uhrzeiten (früh, abends, Dämmerung) statt überall derselben.
+            let hours = [6, 19, 7, 17, 5, 20, 8, 18, 16]
+            let day = Calendar.current.date(byAdding: .day, value: -sample.6, to: .now) ?? .now
+            let hour = hours[samples.firstIndex { $0.0 == sample.0 && $0.6 == sample.6 } ?? 0]
+            let date = Calendar.current.date(bySettingHour: hour, minute: (sample.6 * 7) % 60, second: 0, of: day) ?? day
             let item = Catch(analysis: analysis, region: .by, lengthCm: sample.1, measured: sample.2, bait: sample.3,
                              water: sample.4, released: sample.5, photo: Self.demoPhoto(for: sample.0), date: date)
             // Von Hand eingetragenes Beispiel-Wetter (kein Abruf im Demo-Modus).

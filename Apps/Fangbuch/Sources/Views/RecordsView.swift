@@ -51,11 +51,17 @@ struct RecordsView: View {
             if let top = records.filter({ $0.longestMeasured }).max(by: { $0.longestCm < $1.longestCm }) {
                 Card(padding: 18) {
                     HStack(spacing: 14) {
-                        Image(systemName: "trophy.fill")
-                            .font(.title)
-                            .foregroundStyle(theme.onAccent)
-                            .frame(width: 56, height: 56)
-                            .background(theme.gradient, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        Group {
+                            if let data = top.photo, let image = UIImage(data: data) {
+                                Image(uiImage: image).resizable().scaledToFill()
+                            } else {
+                                Image(systemName: "trophy.fill").font(.title).foregroundStyle(theme.onAccent)
+                                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                                    .background(theme.gradient)
+                            }
+                        }
+                        .frame(width: 72, height: 72)
+                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                         VStack(alignment: .leading, spacing: 2) {
                             Text(T("records.biggest")).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
                             Text(top.name).font(theme.heading(.title3))
@@ -91,10 +97,17 @@ struct RecordsView: View {
                     .foregroundStyle(.secondary)
             }
             Spacer()
-            HStack(spacing: 4) {
-                if record.longestMeasured { Image(systemName: "ruler").font(.caption2).foregroundStyle(.secondary) }
-                Text(record.longestCm > 0 ? CatchInsights.cm(record.longestCm) : T("length.unknown"))
-                    .font(theme.font(.body, weight: .bold)).monospacedDigit()
+            VStack(alignment: .trailing, spacing: 1) {
+                if record.longestMeasured {
+                    Text(CatchInsights.cm(record.longestCm)).font(theme.font(.body, weight: .bold)).monospacedDigit()
+                    Label(T("records.measured"), systemImage: "ruler").font(theme.font(.caption2)).foregroundStyle(.secondary)
+                } else if record.estimatedCm > 0 {
+                    Text(T("length.approx", CatchInsights.cm(record.estimatedCm))).font(theme.font(.body)).monospacedDigit()
+                        .foregroundStyle(.secondary)
+                    Text(T("records.estimated")).font(theme.font(.caption2)).foregroundStyle(.secondary)
+                } else {
+                    Text(T("length.unknown")).font(theme.font(.body, weight: .bold))
+                }
             }
         }
         .padding(.horizontal, 14)
