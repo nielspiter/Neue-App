@@ -39,7 +39,7 @@ struct FurnitureAppraisal: Codable, Equatable {
         case appraiserAdvised = "appraiser_advised", note
     }
 
-    /// Brauchbar heißt: Möbel erkannt, Foto auswertbar, ein Wert über null. Nur dann zählt es als Gratis-Gutachten.
+    /// Brauchbar heißt: Möbel erkannt, Foto auswertbar, ein Wert über null. Nur dann zählt es als Gratis-Einschätzung.
     var isUsable: Bool { isFurniture && photoQuality != "unusable" && !value.asIs.isZero }
 
     var currency: String { value.asIs.currency.isEmpty ? "EUR" : value.asIs.currency }
@@ -197,7 +197,7 @@ enum PieceDecision: String, CaseIterable, Identifiable {
     }
 }
 
-/// Ein Möbelstück mit Gutachten und Entscheidung. Liegt nur auf dem iPhone.
+/// Ein Möbelstück mit Einschätzung und Entscheidung. Liegt nur auf dem iPhone.
 @Model
 final class Piece {
     var id: UUID = UUID()
@@ -255,7 +255,7 @@ final class Piece {
         set { planRaw = newValue.rawValue }
     }
 
-    /// Gutachten mit den eigenen Angaben des Besitzers (Zustand). Wird gespeichert, nicht neu ausgewertet.
+    /// Einschätzung mit den eigenen Angaben des Besitzers (Zustand). Wird gespeichert, nicht neu ausgewertet.
     var effectiveAnalysis: FurnitureAppraisal? {
         guard let analysis else { return nil }
         return ConditionAdjust.apply(analysis, ownGrade: ownCondition)
