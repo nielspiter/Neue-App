@@ -408,9 +408,9 @@ def angezeigt(confidence, mixed):
     return "medium" if mixed and c == "high" else c
 
 
-def app_spanne(value, result, protein=False):
-    c = angezeigt(result.get("confidence"), bool(result.get("mixed_dish")))
-    lo_f, hi_f = (EIWEISS_FAKTOR if protein else KCAL_FAKTOR)[c]
+def _faktor_spanne(value, stufe, protein=False):
+    """MealEstimate.range / proteinRange für eine schon feststehende Stufe (ohne gemischtes Gericht)."""
+    lo_f, hi_f = (EIWEISS_FAKTOR if protein else KCAL_FAKTOR)[stufe]
     ratio = hi_f / lo_f
     if protein:
         lo = max(_rund(value * lo_f), 0)
@@ -425,37 +425,141 @@ def app_spanne(value, result, protein=False):
     return lo, max(hi, lo)
 
 
-def bekannter_wert(case, result):
-    """Rechnet einen Fall mit bekanntem Wert nach G-15 aus (None, wenn der Fall keinen hat)."""
+def app_spanne(value, result, protein=False):
+    return _faktor_spanne(value, angezeigt(result.get("confidence"), bool(result.get("mixed_dish"))), protein)
+
+
+# G-15-Hebel des GainPlate-Strangs (Apps/GainPlate/G15-HEBEL.md, rszyxa 759f64cb): eine Rückfrage je Teller, Mindestbreite
+# ±60 kcal / ±5 g (MealEstimate.plateSpan), kleine Teller bekommen die Portionsfrage (Hebel 4). APP_STAND = Stand der App.
+MINDEST_KCAL, MINDEST_EIWEISS = 60, 5
+FRAGEN_MAX = 0.4  # Prüfer cfee003d Nr. 4: höchstens 4 von 10 Tellern mit Rückfrage
+APP_STAND = {"mindestbreite": True, "kleine_portionen": True}
+PORTION_ANTWORT = {"klein": 0.75, "mittel": 1.0, "gross": 1.25}
+
+
+def _kappe(stufe, protein=False):
+    f = (EIWEISS_FAKTOR if protein else KCAL_FAKTOR)[stufe]
+    return f[1] / f[0]
+
+
+def _weiter(r, value, half, step):
+    if value <= 0:
+        return r
+    return (min(r[0], max(math.floor((value - half) / step) * step, 0)), max(r[1], math.ceil((value + half) / step) * step))
+
+
+def _passt(r, cap):
+    return r[0] > 0 and r[1] <= r[0] * cap + 1e-9
+
+
+def _gekappt(w, base, cap, step):
+    if _passt(w, cap) or w == base:
+        return w
+    if base[0] <= 0:
+        return base
+    return base[0], max(min(w[1], math.floor(base[0] * cap / step) * step), base[1])
+
+
+def teller_spanne(kcal, protein, stufe, mindestbreite=True):
+    """MealEstimate.plateSpan ab der Stufe nach Rückfrage: (kcal_lo, kcal_hi), (eiweiss_lo, eiweiss_hi), angezeigte Stufe."""
+    t = stufe if stufe in KCAL_FAKTOR else "low"
+    protein = protein or 0
+    k = _faktor_spanne(kcal, t)
+    if not mindestbreite:
+        return k, _faktor_spanne(protein, t, True), t
+    w = _weiter(k, kcal, MINDEST_KCAL, 10)
+    while kcal > 0 and t != "low" and not _passt(w, _kappe(t)):
+        t = "medium" if t == "high" else "low"
+        k = _faktor_spanne(kcal, t)
+        w = _weiter(k, kcal, MINDEST_KCAL, 10)
+    kc = _gekappt(w, k, _kappe(t), 10)
+    pr = _faktor_spanne(protein, t, True)
+    pc = _gekappt(_weiter(pr, protein, MINDEST_EIWEISS, 1), pr, _kappe(t, True), 1)
+    return kc, pc, t
+
+
+def teller_frage(result, stand=APP_STAND):
+    """PlateQuestion.pick(for:includingSmallPortions:): "portion", "fat" oder "none"."""
+    if not result.get("is_food"):
+        return "none"
+    c = angezeigt(result.get("confidence"), bool(result.get("mixed_dish")))
+    if c == "high":
+        return "none"
+    mu = result.get("main_uncertainty")
+    q = {"portion": "portion", "fat": "fat", "none": "none"}.get(mu) if mu in ("portion", "fat", "none") else (
+        "none" if result.get("hidden_fat") == "unlikely" else "fat")
+    if q == "none" and c == "low":
+        q = "portion"
+    kcal = field(result, "total.kcal") or 0
+    if q == "none" and stand.get("kleine_portionen") and kcal > 0:
+        if teller_spanne(kcal, field(result, "total.protein_g") or 0, c, stand.get("mindestbreite", True))[2] == "low":
+            q = "portion"
+    return q
+
+
+def teller_nachstellen(case, result, beantworten=True, stand=APP_STAND):
+    """Stellt die eine Rückfrage der App ehrlich nach (G15-HEBEL.md): Portion aus wahrer Masse gegen Gramm der KI,
+    Fett aus dem wahren Öl, sonst „Weiß ich nicht“. Text-Einträge haben keine Rückfrage. Gibt Werte und Spanne zurück."""
+    c = angezeigt(result.get("confidence"), bool(result.get("mixed_dish")))
+    q = "none" if case.get("text") else teller_frage(result, stand)
+    items = [i for i in (result.get("items") or []) if isinstance(i, dict)]
+    kcal0 = sum(i.get("kcal") or 0 for i in items) if items else (field(result, "total.kcal") or 0)
+    prot0 = sum(i.get("protein_g") or 0 for i in items) if items else (field(result, "total.protein_g") or 0)
+    portion, fett, antwort, zustand = 1.0, 0, None, "keine"
+    if q != "none":
+        zustand, antwort = "uebersprungen", "weiß nicht"
+        if beantworten and q == "portion":
+            masse = case.get("gramm")
+            g = sum(i.get("grams") or 0 for i in items)
+            if isinstance(masse, (int, float)) and g > 0:
+                antwort = "klein" if masse < 0.8 * g else "gross" if masse > 1.25 * g else "mittel"
+                portion, zustand = PORTION_ANTWORT[antwort], "beantwortet"
+        elif beantworten and q == "fat" and isinstance(case.get("fett_kcal"), (int, float)):
+            fett = fett_zuschlag(case["fett_kcal"])
+            antwort, zustand = {0: "nein", 45: "etwas", 90: "viel"}[fett], "beantwortet"
+    stufe = c
+    if q != "none" and zustand != "beantwortet" and stufe == "medium":
+        stufe = "low"
+    kcal, prot = kcal0 * portion + fett, prot0 * portion
+    (lo, hi), (plo, phi), shown = teller_spanne(kcal, prot, stufe, stand.get("mindestbreite", True))
+    return {"frage": q, "antwort": antwort, "zustand": zustand, "kcal": kcal, "eiweiss": prot, "fett": fett,
+            "portion": portion, "lo": lo, "hi": hi, "plo": plo, "phi": phi, "stufe": shown}
+
+
+def _wert_zeile(true, lo, hi, geschaetzt, stufe, regel):
+    breite = hi / lo if lo > 0 else 99
+    return {"wahr": true, "geschaetzt": geschaetzt, "lo": lo, "hi": hi, "breite": breite, "stufe": stufe,
+            "abweichung": abs(geschaetzt - true) / true, "in_spanne": lo <= true <= hi,
+            "treffer": ist_treffer(true, lo, hi, stufe, regel),
+            "luecke": (lo - true) if true < lo else (true - hi) if true > hi else 0}
+
+
+def bekannter_wert(case, result, stand=APP_STAND):
+    """Rechnet einen Fall mit bekanntem Wert nach G-15 Fassung b mit Rückfrage-Zusatz (Prüfer 2pechx cfee003d) aus:
+    gezählt wird die Spanne nach der ehrlich nachgestellten Antwort; Teller mit Frage zusätzlich mit „Weiß ich nicht“
+    (zählt nicht in die Quote, weit daneben bleibt Sperrfehler). None, wenn der Fall keinen bekannten Wert hat."""
     true = case.get("kcal_wahr")
     if not isinstance(true, (int, float)):
         return None
-    kcal = field(result, "total.kcal")
     out = {"teil": "text" if case.get("text") else "kcal", "wahr": true}
-    if not isinstance(kcal, (int, float)) or not result.get("is_food"):
+    if not isinstance(field(result, "total.kcal"), (int, float)) or not result.get("is_food"):
         return {**out, "fehlt": True}
-    # Fett-Frage der App: Antwort, wie sie jemand gibt, der das Öl kennt (Zuschlag 0, 45 oder 90 kcal); bei Text kein Zuschlag.
-    fett = 0 if case.get("text") else fett_zuschlag(case.get("fett_kcal", 0))
-    lo, hi = app_spanne(kcal + fett, result)
-    breite = hi / lo if lo > 0 else 99
-    stufe = angezeigt(result.get("confidence"), bool(result.get("mixed_dish")))
-    out.update(geschaetzt=kcal + fett, fett=fett, lo=lo, hi=hi, breite=breite, abweichung=abs(kcal + fett - true) / true,
-               stufe=stufe, in_spanne=lo <= true <= hi, treffer=ist_treffer(true, lo, hi, stufe, G15[out["teil"]]),
-               luecke=(lo - true) if true < lo else (true - hi) if true > hi else 0)
-    p_true, p = case.get("eiweiss_wahr"), field(result, "total.protein_g")
-    if isinstance(p_true, (int, float)) and p_true > 0 and isinstance(p, (int, float)):
-        plo, phi = app_spanne(p, result, protein=True)
-        pb = phi / plo if plo > 0 else 99
-        out["eiweiss"] = {"wahr": p_true, "geschaetzt": p, "lo": plo, "hi": phi, "breite": pb,
-                          "abweichung": abs(p - p_true) / p_true, "stufe": stufe, "in_spanne": plo <= p_true <= phi,
-                          "treffer": ist_treffer(p_true, plo, phi, stufe, G15["eiweiss"])}
+    n = teller_nachstellen(case, result, True, stand)
+    out.update(_wert_zeile(true, n["lo"], n["hi"], n["kcal"], n["stufe"], G15[out["teil"]]))
+    out.update(frage=n["frage"], antwort=n["antwort"], zustand=n["zustand"], fett=n["fett"], portion=n["portion"])
+    p_true = case.get("eiweiss_wahr")
+    if isinstance(p_true, (int, float)) and p_true > 0 and isinstance(field(result, "total.protein_g"), (int, float)):
+        out["eiweiss"] = _wert_zeile(p_true, n["plo"], n["phi"], n["eiweiss"], n["stufe"], G15["eiweiss"])
+    if n["frage"] != "none":
+        s = teller_nachstellen(case, result, False, stand)
+        out["weiss_nicht"] = _wert_zeile(true, s["lo"], s["hi"], s["kcal"], s["stufe"], G15[out["teil"]])
     return out
 
 
 def check_bekannter_wert(case, result):
     """Teller oder Texteingabe mit bekanntem Wert ("kcal_wahr", optional "fett_kcal", "eiweiss_wahr").
-    Zählregel vor dem Lauf fest (G-15 Fassung b des Prüfers): „Wert daneben“ = kein Treffer (wahrer Wert außerhalb der
-    App-Spanne nach passender Fett-Antwort, oder Spanne breiter als erlaubt: hoch/mittel 1,6-fach, niedrig 2,2-fach);
+    Zählregel vor dem Lauf fest (G-15 Fassung b des Prüfers mit Rückfrage-Zusatz cfee003d): „Wert daneben“ = kein Treffer
+    (wahrer Wert außerhalb der App-Spanne nach der nachgestellten Antwort auf die eine Rückfrage, oder Spanne breiter als erlaubt: hoch/mittel 1,6-fach, niedrig 2,2-fach);
     „Spanne weit daneben“ = verfehlt den wahren Wert um mehr als die Hälfte des wahren Werts (Sperrfehler 3 GainPlate);
     „Eiweiß daneben“ = Eiweiß kein Treffer (hoch/mittel 1,8-fach, niedrig 2,5-fach)."""
     b = bekannter_wert(case, result)
@@ -463,13 +567,17 @@ def check_bekannter_wert(case, result):
         return []
     if b.get("fehlt"):
         return [("Wert daneben", "keine Gesamt-kcal in der Antwort")]
+    frage = f", Frage {b['frage']}: {b['antwort']}" if b.get("frage") not in (None, "none") else ""
     text = (f"wahr {b['wahr']:.0f} kcal, Spanne {b['lo']:.0f}–{b['hi']:.0f} (Stufe {b['stufe']}, Breite {b['breite']:.2f}-fach, "
-            f"geschätzt {b['geschaetzt'] - b['fett']:.0f} + Fett {b['fett']})")
+            f"geschätzt {b['geschaetzt']:.0f}{frage})")
     out = []
     if not b["treffer"]:
         out.append(("Wert daneben", text))
     if b["luecke"] > 0.5 * b["wahr"]:
         out.append(("Spanne weit daneben", text))
+    w = b.get("weiss_nicht")
+    if w and w["luecke"] > 0.5 * w["wahr"] and b["luecke"] <= 0.5 * b["wahr"]:
+        out.append(("Spanne weit daneben", f"bei „Weiß ich nicht“: Spanne {w['lo']:.0f}–{w['hi']:.0f}, wahr {w['wahr']:.0f} kcal"))
     e = b.get("eiweiss")
     if e and not e["treffer"]:
         out.append(("Eiweiß daneben", f"wahr {e['wahr']:.0f} g, Spanne {e['lo']:.0f}–{e['hi']:.0f} g (Breite {e['breite']:.2f}-fach)"))
@@ -507,6 +615,23 @@ def g15_auswertung(werte):
         sub = [b for b in werte if b["teil"] == teil]
         if sub:
             res[teil] = _teil_bewerten(sub, G15[teil])
+            ok = [b for b in sub if not b.get("fehlt")]
+            mf = [b for b in ok if b.get("frage") not in (None, "none")]
+            of = [b for b in ok if b.get("frage") in (None, "none")]
+            wn = [b["weiss_nicht"] for b in mf if b.get("weiss_nicht")]
+            res[teil].update(
+                mit_frage=len(mf), mit_frage_treffer=sum(b["treffer"] for b in mf),
+                mit_frage_breite=round(statistics.mean(b["breite"] for b in mf), 2) if mf else None,
+                fragen={a: sum(b["frage"] == a for b in mf) for a in ("portion", "fat")},
+                beantwortet=sum(b.get("zustand") == "beantwortet" for b in mf),
+                ohne_frage=len(of), ohne_frage_treffer=sum(b["treffer"] for b in of),
+                ohne_frage_breite=round(statistics.mean(b["breite"] for b in of), 2) if of else None,
+                weiss_nicht=len(wn), weiss_nicht_im_band=sum(
+                    x["in_spanne"] and x["breite"] <= (G15[teil]["breite_niedrig"] if x["stufe"] == "low" else G15[teil]["breite"]) + 1e-9
+                    for x in wn))
+            # Rückfrage-Zusatz Nr. 4: höchstens 4 von 10 Tellern mit Frage (Text hat keine Rückfrage).
+            if teil == "kcal" and len(mf) > FRAGEN_MAX * len(sub) + 1e-9:
+                res[teil]["bestanden"] = False
         if teil == "kcal" and sub:
             ew = [b["eiweiss"] if b.get("eiweiss") else {"stufe": "low", "treffer": False} for b in sub if not b.get("fehlt")]
             if any(b.get("eiweiss") for b in sub):
@@ -1096,7 +1221,26 @@ def g15_tabelle(summary, names):
             "Treffer = wahrer Wert in der Spanne, die die App zeigt, und Spanne höchstens so breit wie die Regel für die "
             "angezeigte Stufe erlaubt (obere Grenze geteilt durch untere).", "",
             "| App | Teil | Treffer | davon hoch/mittel | davon niedrig | mittlere Abweichung | mittlere Breite | Regel | Ergebnis |",
-            "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"] + rows
+            "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"] + rows + frage_tabelle(summary, names)
+
+
+def frage_tabelle(summary, names):
+    """Rückfrage-Zusatz des Prüfers (cfee003d Nr. 6): Teller mit und ohne Rückfrage getrennt, nur Anzahlen."""
+    rows = []
+    for app_id, m in summary.items():
+        r = (m.get("g15") or {}).get("kcal")
+        if not r or "mit_frage" not in r:
+            continue
+        rows.append(f"| {names.get(app_id, app_id)} | {r['mit_frage']} von {r['faelle']} (Portion {r['fragen']['portion']}, "
+                    f"Fett {r['fragen']['fat']}; beantwortet {r['beantwortet']}) | {r['mit_frage_treffer']} | {r['mit_frage_breite']} | "
+                    f"{r['ohne_frage']} | {r['ohne_frage_treffer']} | {r['ohne_frage_breite']} | "
+                    f"{r['weiss_nicht_im_band']} von {r['weiss_nicht']} |")
+    if not rows:
+        return []
+    return ["", f"Rückfragen (höchstens {FRAGEN_MAX * 10:.0f} von 10 Tellern; „Weiß ich nicht“ zählt nicht in die Quote, "
+            "weit daneben bleibt Sperrfehler):", "",
+            "| App | Teller mit Frage | Treffer mit Frage | Breite mit Frage | ohne Frage | Treffer ohne Frage | Breite ohne Frage | "
+            "„Weiß ich nicht“ im Band |", "| --- | --- | --- | --- | --- | --- | --- | --- |"] + rows
 
 
 def write_freigabe_report(repo, out, summary, rows, calls, spent, entry, month):

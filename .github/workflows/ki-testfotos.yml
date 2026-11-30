@@ -17,6 +17,10 @@ on:
         description: "OpenAI-Modell für diesen Lauf (leer = wie proxy/wrangler.toml, Testmodell). Z. B. gpt-6.1-terra"
         required: false
         default: ""
+      rezept_stand:
+        description: "Nur mit „teller“: Commit, aus dem proxy/src für diesen Lauf genommen wird (z. B. ein Hebel-Commit eines App-Zweigs)"
+        required: false
+        default: ""
   push:
     branches:
       - claude/project-thread-hebc7k
@@ -56,8 +60,15 @@ jobs:
         working-directory: proxy
         env:
           MODEL: ${{ github.event.inputs.model }}
+          STAND: ${{ github.event.inputs.rezept_stand }}
         run: |
           [ -n "$OPENAI_API_KEY" ] || { echo "::error::Secret OPENAI_API_KEY fehlt"; exit 1; }
+          # Rezept-Stand eines anderen Commits (G-15-Hebel einzeln messen); wird nicht eingecheckt.
+          if [ -n "$STAND" ]; then
+            echo "$STAND" | grep -Eq '^[0-9a-f]{7,40}$' || { echo "::error::rezept_stand ist kein Commit"; exit 1; }
+            git checkout "$STAND" -- src
+            echo "Proxy-Quellen aus $STAND" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
           npm ci --silent
           npm run registry
           # Modell für diesen Lauf (Nr. 36 d: Abschlusstest mit dem Veröffentlichungs-Modell). Preise je 1 Mio. Tokens
@@ -72,6 +83,7 @@ jobs:
               *) echo "::error::Kein Preis für $MODEL hinterlegt, Kostenbremse würde falsch rechnen"; exit 1 ;;
             esac
             export OPENAI_MODEL="$MODEL"
+            echo "QA_MODELL=$MODEL" >> "$GITHUB_ENV"
             { echo "QA_PRICE_IN_PER_M=$pin"; echo "QA_PRICE_OUT_PER_M=$pout"; } >> "$GITHUB_ENV"
             echo "Modell für diesen Lauf: $MODEL (Preise $pin / $pout USD je 1 Mio. Tokens)" | tee -a "$GITHUB_STEP_SUMMARY"
           fi
@@ -166,6 +178,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout HEAD -- proxy/src 2>/dev/null || true
           git add docs/qualitaet
           [ -f qa/testfotos/freigabe.ci.pub ] && git add qa/testfotos/freigabe.ci.pub
           git diff --cached --quiet && exit 0
