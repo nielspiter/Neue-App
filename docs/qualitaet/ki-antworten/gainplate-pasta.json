@@ -7,44 +7,44 @@
  },
  "antwort": {
   "is_food": true,
-  "meal_name": "Spaghetti mit Tomatensauce und Parmesan",
+  "meal_name": "Spaghetti mit Tomatensauce und Reibekäse",
   "items": [
    {
-    "name": "Spaghetti (gekocht)",
-    "grams": 250,
-    "kcal": 390,
-    "protein_g": 15,
-    "carbs_g": 78,
-    "fat_g": 2
+    "name": "Spaghetti, gekocht",
+    "grams": 350,
+    "kcal": 540,
+    "protein_g": 20,
+    "carbs_g": 108,
+    "fat_g": 3
    },
    {
     "name": "Tomatensauce",
-    "grams": 180,
-    "kcal": 105,
+    "grams": 200,
+    "kcal": 100,
     "protein_g": 3,
-    "carbs_g": 14,
-    "fat_g": 4
+    "carbs_g": 15,
+    "fat_g": 3
    },
    {
-    "name": "Parmesan",
-    "grams": 20,
-    "kcal": 90,
-    "protein_g": 8,
+    "name": "Hartkäse, gerieben",
+    "grams": 30,
+    "kcal": 130,
+    "protein_g": 11,
     "carbs_g": 1,
-    "fat_g": 6
+    "fat_g": 9
    }
   ],
   "total": {
-   "kcal": 585,
-   "protein_g": 26,
-   "carbs_g": 93,
-   "fat_g": 12
+   "kcal": 770,
+   "protein_g": 34,
+   "carbs_g": 124,
+   "fat_g": 15
   },
   "confidence": "medium",
-  "confidence_reason": "Die Spaghetti, die rote Sauce und der Parmesan sind klar sichtbar, aber die genaue Portionsgröße ist nur grob abschätzbar.",
+  "confidence_reason": "Nudeln, Sauce und Käse sind sichtbar, ihre genauen Mengen und die Zusammensetzung der Sauce aber nicht.",
   "mixed_dish": true,
   "hidden_fat": "possible",
-  "gain_tip": "Füge etwas Hackfleisch oder Hähnchen dazu: mehr Kalorien und deutlich mehr Protein.",
-  "note": "Die Menge der Sauce und des Käses ist nur geschätzt."
+  "gain_tip": "Dazu ein Glas Milch trinken: etwa 130 kcal und 7 g Protein zusätzlich.",
+  "note": "Die Nudeln unter der Sauce und die Käsesorte sind nicht genau erkennbar."
  }
 }

@@ -7,52 +7,68 @@
  },
  "antwort": {
   "is_food": true,
-  "meal_name": "Sushi-Platte mit Lachs-Nigiri und Lachs-Sashimi",
+  "meal_name": "Sushi- und Sashimi-Platte",
   "items": [
    {
-    "name": "Lachs-Sashimi",
-    "grams": 180,
-    "kcal": 360,
-    "protein_g": 36,
+    "name": "Lachs, roh",
+    "grams": 410,
+    "kcal": 815,
+    "protein_g": 84,
     "carbs_g": 0,
-    "fat_g": 24
+    "fat_g": 53
    },
    {
-    "name": "Lachs-Nigiri",
-    "grams": 240,
-    "kcal": 350,
-    "protein_g": 22,
-    "carbs_g": 34,
-    "fat_g": 14
+    "name": "Thunfisch, roh",
+    "grams": 60,
+    "kcal": 70,
+    "protein_g": 17,
+    "carbs_g": 0,
+    "fat_g": 0
    },
    {
-    "name": "Wasabi",
-    "grams": 10,
-    "kcal": 10,
-    "protein_g": 1,
-    "carbs_g": 1,
+    "name": "Garnelen",
+    "grams": 40,
+    "kcal": 40,
+    "protein_g": 10,
+    "carbs_g": 0,
+    "fat_g": 0
+   },
+   {
+    "name": "Sushi-Reis",
+    "grams": 150,
+    "kcal": 200,
+    "protein_g": 4,
+    "carbs_g": 46,
     "fat_g": 0
    },
    {
     "name": "Eingelegter Ingwer",
-    "grams": 20,
-    "kcal": 10,
+    "grams": 40,
+    "kcal": 20,
     "protein_g": 0,
-    "carbs_g": 2,
+    "carbs_g": 5,
+    "fat_g": 0
+   },
+   {
+    "name": "Salatblätter",
+    "grams": 20,
+    "kcal": 5,
+    "protein_g": 0,
+    "carbs_g": 1,
     "fat_g": 0
    }
   ],
   "total": {
-   "kcal": 730,
-   "protein_g": 59,
-   "carbs_g": 37,
-   "fat_g": 38
+   "kcal": 1150,
+   "protein_g": 115,
+   "carbs_g": 52,
+   "fat_g": 53
   },
   "confidence": "medium",
-  "confidence_reason": "Die Sushi-Stücke sind gut sichtbar, aber die genaue Menge Reis und die Portionsgrößen der Fischstücke sind nur geschätzt.",
+  "confidence_reason": "Fisch und Nigiri sind gut sichtbar, ihre Dicke und das Gewicht aber nur geschätzt.",
   "mixed_dish": false,
-  "hidden_fat": "unlikely",
-  "gain_tip": "Dazu passt ein Glas Milch oder ein Edamame-Snack für extra Protein und Kalorien.",
-  "note": "Die genaue Anzahl und Größe der Nigiri und Sashimi ist aus der Perspektive nur näherungsweise erkennbar."
+  "hidden_fat": "possible",
+  "gain_tip": "Dazu passt eine Schale Edamame für zusätzliche Kalorien und Protein.",
+  "note": "Die Schätzung gilt für die gesamte Platte; die grüne Beilage ist nicht eindeutig erkennbar und nicht eingerechnet."
  }
 }

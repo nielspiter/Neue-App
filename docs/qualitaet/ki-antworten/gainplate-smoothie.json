@@ -1,34 +1,34 @@
 {
  "foto": {
-  "title": "File:A glass of hyderabad smoothie.jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:A_glass_of_hyderabad_smoothie.jpg",
-  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/A_glass_of_hyderabad_smoothie.jpg/1280px-A_glass_of_hyderabad_smoothie.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-  "license": "CC BY-SA 4.0"
+  "title": "File:Glass of strawberry smoothie (6828826294).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Glass_of_strawberry_smoothie_(6828826294).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Glass_of_strawberry_smoothie_%286828826294%29.jpg/1280px-Glass_of_strawberry_smoothie_%286828826294%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY 2.0"
  },
  "antwort": {
   "is_food": true,
-  "meal_name": "Milchshake",
+  "meal_name": "Roter Frucht-Smoothie",
   "items": [
    {
-    "name": "Milchshake",
-    "grams": 500,
-    "kcal": 450,
-    "protein_g": 12,
-    "carbs_g": 60,
-    "fat_g": 18
+    "name": "Frucht-Smoothie, geschätzt",
+    "grams": 300,
+    "kcal": 155,
+    "protein_g": 2,
+    "carbs_g": 35,
+    "fat_g": 1
    }
   ],
   "total": {
-   "kcal": 450,
-   "protein_g": 12,
-   "carbs_g": 60,
-   "fat_g": 18
+   "kcal": 155,
+   "protein_g": 2,
+   "carbs_g": 35,
+   "fat_g": 1
   },
-  "confidence": "medium",
-  "confidence_reason": "Das Getränk ist klar als großer Milchshake erkennbar, aber die genaue Sorte und Zutaten sind nicht sichtbar.",
+  "confidence": "low",
+  "confidence_reason": "Das Getränk ist sichtbar, aber Zutaten und Glasvolumen sind nicht sicher erkennbar.",
   "mixed_dish": true,
   "hidden_fat": "possible",
-  "gain_tip": "Füge eine Portion Erdnussbutter oder Nüsse dazu, um Kalorien und Protein leicht zu erhöhen.",
-  "note": "Die Zutaten des Shakes sind nicht erkennbar, daher ist nur eine typische Schätzung möglich."
+  "gain_tip": "Dazu eine Handvoll Nüsse essen: etwa 180 kcal und 5 g Protein zusätzlich.",
+  "note": "Die Nährwerte hängen stark von den unbekannten Zutaten ab."
  }
 }

@@ -7,44 +7,44 @@
  },
  "antwort": {
   "is_food": true,
-  "meal_name": "Spaghetti mit Tomatensauce und Käse",
+  "meal_name": "Spaghetti mit Tomatensoße und vermutlich Käse",
   "items": [
    {
-    "name": "Spaghetti gekocht",
+    "name": "Spaghetti, gekocht",
     "grams": 250,
-    "kcal": 380,
-    "protein_g": 14,
+    "kcal": 385,
+    "protein_g": 15,
     "carbs_g": 77,
     "fat_g": 2
    },
    {
-    "name": "Tomatensauce",
-    "grams": 120,
-    "kcal": 75,
+    "name": "Tomatensoße",
+    "grams": 150,
+    "kcal": 70,
     "protein_g": 2,
-    "carbs_g": 12,
+    "carbs_g": 11,
     "fat_g": 2
    },
    {
-    "name": "Geriebener Käse",
-    "grams": 30,
-    "kcal": 125,
+    "name": "Geriebener Hartkäse, geschätzt",
+    "grams": 20,
+    "kcal": 90,
     "protein_g": 8,
     "carbs_g": 1,
-    "fat_g": 10
+    "fat_g": 6
    }
   ],
   "total": {
-   "kcal": 580,
-   "protein_g": 24,
-   "carbs_g": 90,
-   "fat_g": 14
+   "kcal": 545,
+   "protein_g": 25,
+   "carbs_g": 89,
+   "fat_g": 10
   },
   "confidence": "low",
-  "confidence_reason": "Das Bild ist stark unscharf, aber Pasta, rote Sauce und etwas Käse sind erkennbar.",
+  "confidence_reason": "Das Foto ist unscharf, und die Mengen sowie der helle Belag sind schwer zu erkennen.",
   "mixed_dish": true,
   "hidden_fat": "possible",
-  "gain_tip": "Füge etwas Hackfleisch oder Hähnchen dazu: mehr Kalorien und deutlich mehr Protein.",
-  "note": "Die Portionen sind wegen der Unschärfe nur grob geschätzt."
+  "gain_tip": "Dazu ein Glas Milch trinken: etwa 130 kcal und 7 g Protein zusätzlich.",
+  "note": "Der helle Belag wird als geriebener Käse geschätzt, ist aber nicht eindeutig erkennbar."
  }
 }

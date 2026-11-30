@@ -10,15 +10,15 @@
   "meal_name": "Toast mit Spiegeleiern",
   "items": [
    {
-    "name": "Toastbrot",
-    "grams": 120,
-    "kcal": 315,
-    "protein_g": 10,
-    "carbs_g": 60,
-    "fat_g": 4
+    "name": "Weizentoast",
+    "grams": 80,
+    "kcal": 215,
+    "protein_g": 7,
+    "carbs_g": 40,
+    "fat_g": 3
    },
    {
-    "name": "Spiegeleier",
+    "name": "Eier",
     "grams": 110,
     "kcal": 160,
     "protein_g": 14,
@@ -27,16 +27,16 @@
    }
   ],
   "total": {
-   "kcal": 475,
-   "protein_g": 24,
-   "carbs_g": 61,
-   "fat_g": 15
+   "kcal": 375,
+   "protein_g": 21,
+   "carbs_g": 41,
+   "fat_g": 14
   },
-  "confidence": "high",
-  "confidence_reason": "Die Toastscheiben und zwei Spiegeleier sind klar sichtbar und die Portionsgröße lässt sich gut am Teller abschätzen.",
+  "confidence": "medium",
+  "confidence_reason": "Die Eier sind gut sichtbar, die Toastscheiben teilweise verdeckt.",
   "mixed_dish": false,
-  "hidden_fat": "possible",
-  "gain_tip": "Mit etwas Käse oder einem Glas Milch bekommst du mehr Kalorien und Protein dazu.",
-  "note": "Die Menge an Bratfett ist nicht genau erkennbar."
+  "hidden_fat": "likely",
+  "gain_tip": "Dazu ein Glas Milch trinken: etwa 130 kcal und 7 g Protein mehr.",
+  "note": "Die Toastmenge ist geschätzt; Bratfett ist nicht eingerechnet."
  }
 }

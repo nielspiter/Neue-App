@@ -7,7 +7,7 @@
  },
  "antwort": {
   "is_food": false,
-  "meal_name": "Restaurant-Schaufenster mit Speisekarte und Deko",
+  "meal_name": "Restaurantschaufenster mit Speisenauslage",
   "items": [],
   "total": {
    "kcal": 0,
@@ -16,10 +16,10 @@
    "fat_g": 0
   },
   "confidence": "low",
-  "confidence_reason": "Es ist kein einzelnes Gericht zu sehen, sondern nur die Außenansicht eines Restaurants mit Auslage und Schildern.",
+  "confidence_reason": "Die Auslage ist aus der Entfernung nicht eindeutig als echtes Essen erkennbar.",
   "mixed_dish": false,
-  "hidden_fat": "unlikely",
+  "hidden_fat": "possible",
   "gain_tip": "",
-  "note": "Kein essbares Gericht erkennbar."
+  "note": "Es ist keine einzelne Mahlzeit zum Erfassen erkennbar."
  }
 }

@@ -1,5 +1,5 @@
 {
- "stand": "2026-11-30 11:31 UTC",
+ "stand": "2026-11-30 13:45 UTC",
  "apps": {
   "Bauchgefuehl": {
    "gemessen": 7,
@@ -215,39 +215,46 @@
   "GainPlate": {
    "gemessen": 10,
    "gesamt": 18,
-   "befunde": [],
+   "befunde": [
+    "Sperrfehler im verdeckten Freigabesatz",
+    "Wiederholbarkeit (gleiches Foto 5×)",
+    "Dauer je Auswertung (Mittel)",
+    "Dauer je Auswertung (längste)"
+   ],
    "werte": {
-    "freigabe_sperrfehler": 0,
-    "freigabe_quote": 0.895,
+    "freigabe_sperrfehler": 3,
+    "freigabe_quote": 0.879,
     "erkennungsrate": 1.0,
     "wiederholbarkeit": {
      "same": 5,
      "of": 5,
-     "max_spread": 0.013,
+     "max_spread": 0.312,
      "preis_streuung": null,
      "preis_werte": {},
-     "problems": [],
-     "kcal_streuung": 0.009,
-     "kcal_werte": [
-      580,
-      575,
-      575,
-      575,
-      575
+     "problems": [
+      "Wiederholung: Zahlen streuen bis 31%"
      ],
-     "eiweiss_streuung": 0.0,
+     "kcal_streuung": 0.085,
+     "kcal_werte": [
+      790,
+      755,
+      780,
+      725,
+      775
+     ],
+     "eiweiss_streuung": 0.059,
      "eiweiss_werte": [
-      26,
-      26,
-      26,
-      26,
-      26
+      34,
+      34,
+      35,
+      33,
+      34
      ]
     },
     "fehlfoto_ablehnung": 1.0,
-    "dauer_mittel_s": 1.9,
-    "dauer_max_s": 2.8,
-    "kosten_cent_mittel": 0.23,
+    "dauer_mittel_s": 12.2,
+    "dauer_max_s": 23.2,
+    "kosten_cent_mittel": 0.43,
     "startzeit_s": null,
     "tipps_bis_hauptbereich": null,
     "zeit_bis_hauptbereich_s": null,

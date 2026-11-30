@@ -7,26 +7,26 @@
  },
  "antwort": {
   "is_food": true,
-  "meal_name": "Reis mit Rindfleisch-Curry und eingelegtem Gemüse",
+  "meal_name": "Reis mit Curry und eingelegtem Gemüse",
   "items": [
    {
-    "name": "gekochter weißer Reis",
+    "name": "Weißer Reis, gekocht",
     "grams": 250,
-    "kcal": 315,
-    "protein_g": 6,
+    "kcal": 320,
+    "protein_g": 7,
     "carbs_g": 71,
     "fat_g": 1
    },
    {
-    "name": "Rindfleisch-Curry mit Kartoffeln und Karotten",
-    "grams": 300,
-    "kcal": 410,
-    "protein_g": 24,
-    "carbs_g": 24,
-    "fat_g": 24
+    "name": "Curry mit Fleisch und Gemüse",
+    "grams": 330,
+    "kcal": 380,
+    "protein_g": 15,
+    "carbs_g": 40,
+    "fat_g": 18
    },
    {
-    "name": "eingelegtes Gemüse",
+    "name": "Eingelegtes Gemüse",
     "grams": 20,
     "kcal": 10,
     "protein_g": 0,
@@ -35,16 +35,16 @@
    }
   ],
   "total": {
-   "kcal": 735,
-   "protein_g": 30,
-   "carbs_g": 97,
-   "fat_g": 25
+   "kcal": 710,
+   "protein_g": 22,
+   "carbs_g": 113,
+   "fat_g": 19
   },
   "confidence": "medium",
-  "confidence_reason": "Reis, Curry und eingelegtes Gemüse sind klar erkennbar, aber die genaue Menge und der Fettgehalt der Sauce sind nur grob schätzbar.",
+  "confidence_reason": "Reis und Curry sind sichtbar, die Fleischart und die Zusammensetzung der Soße bleiben unklar.",
   "mixed_dish": true,
   "hidden_fat": "likely",
-  "gain_tip": "Füge ein Glas Milch oder einen Joghurt dazu, um leicht mehr Kalorien und Protein zu bekommen.",
-  "note": "Die Portionsgrößen sind anhand des Tellers und der sichtbaren Höhe nur geschätzt."
+  "gain_tip": "Ein Glas Milch dazu liefert etwa 130 kcal und 7 g Protein.",
+  "note": "Menge und Nährwerte des Currys hängen von der unbekannten Fleischart und Soße ab."
  }
 }

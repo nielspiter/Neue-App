@@ -7,44 +7,44 @@
  },
  "antwort": {
   "is_food": true,
-  "meal_name": "Spaghetti mit Tomatensauce und Parmesan",
+  "meal_name": "Spaghetti mit Tomatensoße und geriebenem Hartkäse",
   "items": [
    {
-    "name": "Spaghetti (gekocht)",
-    "grams": 250,
-    "kcal": 390,
-    "protein_g": 15,
-    "carbs_g": 78,
-    "fat_g": 2
-   },
-   {
-    "name": "Tomatensauce",
-    "grams": 180,
-    "kcal": 100,
-    "protein_g": 3,
-    "carbs_g": 15,
+    "name": "Spaghetti, gekocht",
+    "grams": 350,
+    "kcal": 540,
+    "protein_g": 20,
+    "carbs_g": 108,
     "fat_g": 3
    },
    {
-    "name": "Parmesan",
-    "grams": 20,
-    "kcal": 90,
-    "protein_g": 8,
+    "name": "Tomatensoße",
+    "grams": 220,
+    "kcal": 120,
+    "protein_g": 3,
+    "carbs_g": 18,
+    "fat_g": 4
+   },
+   {
+    "name": "Hartkäse, gerieben",
+    "grams": 30,
+    "kcal": 130,
+    "protein_g": 11,
     "carbs_g": 1,
-    "fat_g": 6
+    "fat_g": 9
    }
   ],
   "total": {
-   "kcal": 580,
-   "protein_g": 26,
-   "carbs_g": 94,
-   "fat_g": 11
+   "kcal": 790,
+   "protein_g": 34,
+   "carbs_g": 127,
+   "fat_g": 16
   },
   "confidence": "medium",
-  "confidence_reason": "Die Spaghetti, die Tomatensauce und der Parmesan sind klar sichtbar, aber die genaue Portionsgröße ist nur grob schätzbar.",
+  "confidence_reason": "Nudeln, Soße und Käse sind sichtbar, ihre genauen Mengen und die Zusammensetzung der Soße bleiben unklar.",
   "mixed_dish": true,
-  "hidden_fat": "possible",
-  "gain_tip": "Füge etwas Hackfleisch oder ein Glas Milch hinzu, um mehr Kalorien und Protein zu bekommen.",
-  "note": "Die Menge der Sauce und der Pasta ist nur anhand des Tellers geschätzt."
+  "hidden_fat": "likely",
+  "gain_tip": "Dazu ein Glas Milch trinken: etwa 130 kcal und 7 g Eiweiß zusätzlich.",
+  "note": "Die Soße verdeckt einen Teil der Nudeln; die Portionsgrößen sind geschätzt."
  }
 }

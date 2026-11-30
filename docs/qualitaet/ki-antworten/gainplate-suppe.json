@@ -7,28 +7,28 @@
  },
  "antwort": {
   "is_food": true,
-  "meal_name": "Gemüsesuppe",
+  "meal_name": "Frühlingsgemüsesuppe",
   "items": [
    {
-    "name": "Gemüsesuppe",
-    "grams": 350,
-    "kcal": 110,
+    "name": "Frühlingsgemüsesuppe",
+    "grams": 400,
+    "kcal": 125,
     "protein_g": 4,
-    "carbs_g": 15,
-    "fat_g": 4
+    "carbs_g": 23,
+    "fat_g": 2
    }
   ],
   "total": {
-   "kcal": 110,
+   "kcal": 125,
    "protein_g": 4,
-   "carbs_g": 15,
-   "fat_g": 4
+   "carbs_g": 23,
+   "fat_g": 2
   },
   "confidence": "medium",
-  "confidence_reason": "Die Suppe ist klar sichtbar, aber die genaue Rezeptur und Dicke der Brühe sind nicht erkennbar.",
+  "confidence_reason": "Die Suppe und ihre Sorte sind erkennbar, die genaue Füllmenge der Schale jedoch nicht.",
   "mixed_dish": true,
   "hidden_fat": "possible",
-  "gain_tip": "Dazu passt ein Käsebrot oder ein Glas Milch für mehr Kalorien und Protein.",
-  "note": "Die Portionsgröße wurde anhand der Schale und der Dose grob geschätzt."
+  "gain_tip": "Dazu eine Scheibe Brot mit Käse: etwa +170 kcal und +7 g Eiweiß.",
+  "note": "Die Dose wird nicht zusätzlich zur Suppe in der Schale gezählt."
  }
 }

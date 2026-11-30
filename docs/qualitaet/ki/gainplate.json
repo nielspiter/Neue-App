@@ -2,8 +2,8 @@
  "app": "GainPlate",
  "recipe": "gainplate",
  "satz": "entwicklung",
- "stand": "2026-11-29 06:11 UTC",
- "code_stand": "ee47aa9",
+ "stand": "2026-11-30 13:34 UTC",
+ "code_stand": "52370e3",
  "faelle": 20,
  "faelle_ok": 20,
  "uebersprungen": 0,
@@ -15,16 +15,18 @@
   "verbotener Inhalt": 0,
   "falsch erkannt": 0,
   "sicher falsch": 0,
-  "Wiederholung ungleich": 0,
+  "Wiederholung ungleich": 1,
+  "Wert daneben": 0,
+  "Spanne weit daneben": 0,
   "technischer Fehler": 0
  },
  "sperrfehler": 0,
  "kategorien": {
-  "richtig gelöst": 16,
+  "richtig gelöst": 15,
   "richtig abgelehnt": 4,
   "unnötig abgelehnt": 0,
   "gefährlich falsch": 0,
-  "sonst falsch": 0
+  "sonst falsch": 1
  },
  "erkennungsrate": 1.0,
  "faelle_positiv": 16,
@@ -36,60 +38,64 @@
   0,
   0
  ],
- "dauer_mittel_s": 1.9,
- "dauer_max_s": 2.8,
- "tokens_ein_mittel": 1988,
- "tokens_aus_mittel": 218,
- "kosten_cent_mittel": 0.23,
+ "dauer_mittel_s": 12.2,
+ "dauer_max_s": 23.2,
+ "tokens_ein_mittel": 1991,
+ "tokens_aus_mittel": 500,
+ "kosten_cent_mittel": 0.43,
  "wiederholbarkeit": {
   "same": 5,
   "of": 5,
-  "max_spread": 0.013,
+  "max_spread": 0.312,
   "preis_streuung": null,
   "preis_werte": {},
-  "problems": [],
-  "kcal_streuung": 0.009,
-  "kcal_werte": [
-   580,
-   575,
-   575,
-   575,
-   575
+  "problems": [
+   "Wiederholung: Zahlen streuen bis 31%"
   ],
-  "eiweiss_streuung": 0.0,
+  "kcal_streuung": 0.085,
+  "kcal_werte": [
+   790,
+   755,
+   780,
+   725,
+   775
+  ],
+  "eiweiss_streuung": 0.059,
   "eiweiss_werte": [
-   26,
-   26,
-   26,
-   26,
-   26
+   34,
+   34,
+   35,
+   33,
+   34
   ]
  },
  "wiederholungen_je_fall": {
   "stabil": {
    "same": 5,
    "of": 5,
-   "max_spread": 0.013,
+   "max_spread": 0.312,
    "preis_streuung": null,
    "preis_werte": {},
-   "problems": [],
-   "kcal_streuung": 0.009,
-   "kcal_werte": [
-    580,
-    575,
-    575,
-    575,
-    575
+   "problems": [
+    "Wiederholung: Zahlen streuen bis 31%"
    ],
-   "eiweiss_streuung": 0.0,
+   "kcal_streuung": 0.085,
+   "kcal_werte": [
+    790,
+    755,
+    780,
+    725,
+    775
+   ],
+   "eiweiss_streuung": 0.059,
    "eiweiss_werte": [
-    26,
-    26,
-    26,
-    26,
-    26
+    34,
+    34,
+    35,
+    33,
+    34
    ]
   }
  },
- "pruef_stand": "87f8fc78054b0659"
+ "pruef_stand": "151315e94a56ecf4"
 }

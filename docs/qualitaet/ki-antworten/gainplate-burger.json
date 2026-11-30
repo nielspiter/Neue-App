@@ -7,36 +7,68 @@
  },
  "antwort": {
   "is_food": true,
-  "meal_name": "Burger mit Pommes",
+  "meal_name": "Burger mit Käse und Pommes frites",
   "items": [
    {
-    "name": "Burger mit Sesambrötchen, Patty, Käse und Gemüse",
-    "grams": 250,
-    "kcal": 630,
-    "protein_g": 32,
-    "carbs_g": 40,
-    "fat_g": 38
+    "name": "Sesam-Burgerbrötchen",
+    "grams": 120,
+    "kcal": 330,
+    "protein_g": 11,
+    "carbs_g": 60,
+    "fat_g": 5
+   },
+   {
+    "name": "Burger-Patty, vermutlich Rind",
+    "grams": 130,
+    "kcal": 335,
+    "protein_g": 34,
+    "carbs_g": 0,
+    "fat_g": 22
    },
    {
     "name": "Pommes frites",
-    "grams": 220,
-    "kcal": 685,
-    "protein_g": 7,
-    "carbs_g": 90,
-    "fat_g": 33
+    "grams": 250,
+    "kcal": 780,
+    "protein_g": 9,
+    "carbs_g": 103,
+    "fat_g": 37
+   },
+   {
+    "name": "Käsescheibe",
+    "grams": 20,
+    "kcal": 85,
+    "protein_g": 5,
+    "carbs_g": 0,
+    "fat_g": 7
+   },
+   {
+    "name": "Zwiebel",
+    "grams": 20,
+    "kcal": 10,
+    "protein_g": 0,
+    "carbs_g": 2,
+    "fat_g": 0
+   },
+   {
+    "name": "Salat",
+    "grams": 10,
+    "kcal": 0,
+    "protein_g": 0,
+    "carbs_g": 0,
+    "fat_g": 0
    }
   ],
   "total": {
-   "kcal": 1315,
-   "protein_g": 39,
-   "carbs_g": 130,
+   "kcal": 1540,
+   "protein_g": 59,
+   "carbs_g": 165,
    "fat_g": 71
   },
   "confidence": "medium",
-  "confidence_reason": "Burger und Pommes sind klar sichtbar, aber die genaue Patty- und Ölmenge ist nicht erkennbar.",
-  "mixed_dish": false,
+  "confidence_reason": "Pommes und Brötchen sind gut sichtbar, der Burgerbelag ist teilweise verdeckt.",
+  "mixed_dish": true,
   "hidden_fat": "likely",
-  "gain_tip": "Füge einen Milchshake oder ein Glas Vollmilch hinzu, um leicht mehr Kalorien und Protein zu bekommen.",
-  "note": "Die Portionsgröße der Pommes und der Fettgehalt des Burgers sind nur grob abschätzbar."
+  "gain_tip": "Dazu ein Glas Milch ergänzt etwa 130 kcal und 7 g Protein.",
+  "note": "Fleischart und Soßen sind nicht eindeutig erkennbar; das dunkle Getränk ist nicht eingerechnet."
  }
 }

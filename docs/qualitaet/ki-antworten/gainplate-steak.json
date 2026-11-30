@@ -7,36 +7,36 @@
  },
  "antwort": {
   "is_food": true,
-  "meal_name": "Reis mit Rindfleisch",
+  "meal_name": "Rindersteak mit Reis",
   "items": [
    {
-    "name": "Gekochter weißer Reis",
-    "grams": 250,
-    "kcal": 315,
-    "protein_g": 6,
-    "carbs_g": 71,
-    "fat_g": 1
+    "name": "Rindersteak, gegart",
+    "grams": 220,
+    "kcal": 460,
+    "protein_g": 57,
+    "carbs_g": 0,
+    "fat_g": 26
    },
    {
-    "name": "Gebratenes Rindfleisch",
-    "grams": 180,
-    "kcal": 375,
-    "protein_g": 47,
-    "carbs_g": 0,
-    "fat_g": 21
+    "name": "Weißer Reis, gekocht",
+    "grams": 250,
+    "kcal": 320,
+    "protein_g": 7,
+    "carbs_g": 71,
+    "fat_g": 1
    }
   ],
   "total": {
-   "kcal": 690,
-   "protein_g": 53,
+   "kcal": 780,
+   "protein_g": 64,
    "carbs_g": 71,
-   "fat_g": 22
+   "fat_g": 27
   },
   "confidence": "medium",
-  "confidence_reason": "Reis und Rindfleisch sind klar erkennbar, aber die genaue Menge und der Gargrad sind nur grob schätzbar.",
+  "confidence_reason": "Fleisch und Reis sind gut erkennbar, ihre genaue Menge und der Fleischzuschnitt bleiben unsicher.",
   "mixed_dish": false,
-  "hidden_fat": "possible",
-  "gain_tip": "Füge etwas Olivenöl oder eine Avocado hinzu, um die Kalorien und gesunden Fette zu erhöhen.",
-  "note": "Die Portionsgrößen sind anhand des Tellers und der sichtbaren Stapelung geschätzt."
+  "hidden_fat": "likely",
+  "gain_tip": "Ergänze ein Glas Milch: etwa 130 kcal und 7 g Protein.",
+  "note": "Das Fleisch liegt teilweise auf dem Reis; verwendetes Bratfett ist nicht erkennbar."
  }
 }

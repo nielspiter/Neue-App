@@ -7,7 +7,7 @@
  },
  "antwort": {
   "is_food": false,
-  "meal_name": "Speisekarte eines Restaurants",
+  "meal_name": "Restaurantkarte",
   "items": [],
   "total": {
    "kcal": 0,
@@ -16,7 +16,7 @@
    "fat_g": 0
   },
   "confidence": "low",
-  "confidence_reason": "Es ist keine Speise zu sehen, sondern nur eine Speisekarte.",
+  "confidence_reason": "Das Bild zeigt eine Restaurantkarte, aber keine Speisen oder Getränke.",
   "mixed_dish": false,
   "hidden_fat": "unlikely",
   "gain_tip": "",
