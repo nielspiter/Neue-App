@@ -18,6 +18,12 @@ struct TodayView: View {
     @State private var showTrip = false
     @State private var showWeek = false
     @State private var planTick = 0
+    /// Getauschte Teile je Karte (bis Anlass oder Wetter wechseln).
+    @State private var swapped: [Int: OutfitSuggestion] = [:]
+    @State private var showBuild = false
+    @State private var ownTick = 0
+    /// Nach „Trage ich heute“ bleibt die Liste stehen, damit die Karte nicht sofort verschwindet.
+    @State private var frozen: [OutfitSuggestion]?
 
     let onCheckOutfit: () -> Void
     let onAddPiece: () -> Void
@@ -27,7 +33,15 @@ struct TodayView: View {
     private var occasion: Occasion { Occasion(rawValue: occasionRaw) ?? AppRecipe.defaultOccasion(OnboardingStore.load()) }
     private var weather: Weather { Weather(rawValue: weatherRaw) ?? .mild }
     private var suggestions: [OutfitSuggestion] {
-        OutfitPlanner.suggest(from: garments.map(\.piece), occasion: occasion, weather: weather)
+        _ = ownTick
+        if let frozen { return frozen.enumerated().map { swapped[$0.offset] ?? $0.element } }
+        let all = garments.map(\.piece)
+        // Eigene Kombis zuerst (höchstens zwei), dann die Vorschläge aus dem Schrank.
+        let own = OwnOutfits.all().prefix(2).compactMap { OutfitPlanner.own($0.pieceIDs, from: all, occasion: occasion, weather: weather) }
+        let planned = OutfitPlanner.suggest(from: all, occasion: occasion, weather: weather)
+            .filter { candidate in !own.contains { Set($0.pieces.map(\.id)) == Set(candidate.pieces.map(\.id)) } }
+        let list = Array(own) + planned
+        return list.enumerated().map { swapped[$0.offset] ?? $0.element }
     }
 
     var body: some View {
@@ -43,7 +57,7 @@ struct TodayView: View {
                     if !looks.isEmpty { recentLooks }
                 }
                 .padding(.horizontal, 20)
-                .padding(.bottom, 24)
+                .padding(.bottom, 110)
             }
             .screenBackground()
             .navigationBarTitleDisplayMode(.inline)
@@ -79,6 +93,8 @@ struct TodayView: View {
                             Haptics.tick()
                             occasionRaw = item.rawValue
                             page = 0
+                            swapped = [:]
+                            frozen = nil
                         } label: {
                             TagLabel(text: item.title, systemImage: item.symbol, selected: item == occasion)
                         }
@@ -94,6 +110,8 @@ struct TodayView: View {
                         Haptics.tick()
                         weatherRaw = item.rawValue
                         page = 0
+                        swapped = [:]
+                        frozen = nil
                     } label: {
                         Label(item.title, systemImage: item.symbol)
                             .font(theme.font(.footnote, weight: .semibold))
@@ -111,12 +129,30 @@ struct TodayView: View {
 
     private var carousel: some View {
         VStack(alignment: .leading, spacing: 8) {
-            SectionHeader(T("today.suggestions"), trailing: "\(min(page + 1, suggestions.count))/\(suggestions.count)")
+            HStack(alignment: .firstTextBaseline) {
+                SectionHeader(T("today.suggestions"))
+                Spacer()
+                Button { showBuild = true } label: {
+                    Label(T("build.open"), systemImage: "square.stack.3d.up")
+                        .font(theme.font(.footnote, weight: .semibold))
+                }
+                .foregroundStyle(theme.accent)
+            }
+            let list = suggestions
             TabView(selection: $page) {
-                ForEach(Array(suggestions.enumerated()), id: \.element.id) { index, suggestion in
-                    SuggestionCard(suggestion: suggestion, garments: garments, weather: weather, isWorn: wornID == suggestion.id) {
-                        wear(suggestion)
-                    }
+                ForEach(Array(list.enumerated()), id: \.offset) { index, suggestion in
+                    SuggestionCard(
+                        suggestion: suggestion, position: index + 1, total: list.count, garments: garments, weather: weather,
+                        isWorn: wornID == suggestion.id,
+                        swapOptions: { id in
+                            OutfitPlanner.swapOptions(in: suggestion, replacing: id, from: garments.map(\.piece), occasion: occasion, weather: weather)
+                        },
+                        onSwap: { next in
+                            Haptics.tick()
+                            withAnimation(.snappy) { swapped[index] = next }
+                        },
+                        onWear: { wear(suggestion) }
+                    )
                     .padding(.horizontal, 2)
                     .padding(.bottom, 30)
                     .tag(index)
@@ -124,8 +160,9 @@ struct TodayView: View {
             }
             .tabViewStyle(.page(indexDisplayMode: .always))
             .indexViewStyle(.page(backgroundDisplayMode: .always))
-            .frame(height: 430)
+            .frame(height: 600)
         }
+        .sheet(isPresented: $showBuild, onDismiss: { ownTick += 1; swapped = [:]; frozen = nil }) { BuildOutfitView() }
     }
 
     private var emptyCloset: some View {
@@ -178,7 +215,8 @@ struct TodayView: View {
             VStack(alignment: .leading, spacing: 10) {
                 Label(T("today.plan.today"), systemImage: "calendar.badge.checkmark")
                     .font(theme.font(.headline, weight: .semibold)).foregroundStyle(theme.accent)
-                Text(pieces.map(\.name).joined(separator: " · ")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                OutfitPhotoStrip(pieces: pieces, height: 120)
+                Text(pieces.map(\.name).joined(separator: " · ")).font(theme.font(.footnote)).foregroundStyle(.secondary)
                 HStack {
                     Button {
                         Wardrobe.wear(pieces, occasion: occasion, context: context, badges: badges)
@@ -234,6 +272,7 @@ struct TodayView: View {
     }
 
     private func wear(_ suggestion: OutfitSuggestion) {
+        if frozen == nil { frozen = suggestions }
         let ids = Set(suggestion.pieces.map(\.id))
         let chosen = garments.filter { ids.contains($0.uid) }
         Wardrobe.wear(chosen, occasion: occasion, context: context, badges: badges)
@@ -246,9 +285,13 @@ struct TodayView: View {
 struct SuggestionCard: View {
     @Environment(\.theme) private var theme
     let suggestion: OutfitSuggestion
+    let position: Int
+    let total: Int
     let garments: [Garment]
     let weather: Weather
     let isWorn: Bool
+    let swapOptions: (UUID) -> [OutfitSuggestion]
+    let onSwap: (OutfitSuggestion) -> Void
     let onWear: () -> Void
     @State private var planned = false
 
@@ -261,15 +304,12 @@ struct SuggestionCard: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline) {
                 Text(matchText)
-                    .font(theme.heading(.title2))
+                    .font(theme.heading(.title3))
                     .foregroundStyle(theme.accent)
                 Spacer()
-                HStack(spacing: -10) {
-                    ForEach(pieces, id: \.uid) { Swatch(hex: $0.colorHex, category: $0.category, size: 30) }
-                }
                 Menu {
                     Button {
                         PlanStore.set(pieces.map(\.uid), for: PlanStore.tomorrow)
@@ -286,18 +326,9 @@ struct SuggestionCard: View {
                 }
                 .accessibilityLabel(T("today.more"))
             }
-            SeamDivider()
-            VStack(alignment: .leading, spacing: 10) {
-                ForEach(pieces, id: \.uid) { garment in
-                    HStack(spacing: 12) {
-                        Swatch(hex: garment.colorHex, category: garment.category, size: 38)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(garment.name).font(theme.font(.subheadline, weight: .semibold)).lineLimit(1)
-                            Text(detail(garment)).font(theme.font(.caption)).foregroundStyle(.secondary)
-                        }
-                        Spacer(minLength: 0)
-                    }
-                }
+            OutfitPhotoStrip(pieces: pieces, height: 170)
+            VStack(alignment: .leading, spacing: 6) {
+                ForEach(pieces, id: \.uid) { garment in row(garment) }
             }
             ForEach(gaps, id: \.self) { gap in
                 Label(gap, systemImage: "circle.dashed")
@@ -330,9 +361,45 @@ struct SuggestionCard: View {
         .stitched()
     }
 
+    /// Überschrift ohne Urteil: die Gründe darunter sagen, warum die Kombi passt.
     private var matchText: String {
-        suggestion.score >= 0.8 ? T("today.match.strong") : suggestion.score >= 0.65 ? T("today.match.good") : T("today.match.ok")
+        suggestion.isOwn ? T("today.own") : T("today.match.position", position, total)
     }
+
+    /// Eine Zeile je Teil; antippen zeigt andere Teile derselben Art zum Tauschen.
+    private func row(_ garment: Garment) -> some View {
+        let options = swapOptions(garment.uid)
+        return Menu {
+            if options.isEmpty {
+                Text(T("today.swap.none"))
+            } else {
+                Section(T("today.swap.title", garment.category.title)) {
+                    ForEach(options) { option in
+                        if let piece = option.pieces.first(where: { $0.category == garment.category && $0.id != garment.uid }),
+                           let other = garments.first(where: { $0.uid == piece.id }) {
+                            Button { onSwap(option) } label: { Text(other.name) }
+                        }
+                    }
+                }
+            }
+        } label: {
+            HStack(spacing: 10) {
+                Swatch(hex: garment.colorHex, category: garment.category, size: 26)
+                Text(garment.name).font(theme.font(.subheadline, weight: .semibold)).lineLimit(1).foregroundStyle(.primary)
+                if garment.needsCheck {
+                    Label(T("unsure.badge"), systemImage: "questionmark.circle.fill")
+                        .font(theme.font(.caption, weight: .semibold)).foregroundStyle(.orange)
+                } else if let days = restedDays(garment) {
+                    Text(T("today.rested", max(days / 7, 3))).font(theme.font(.caption)).foregroundStyle(.secondary)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "arrow.left.arrow.right").font(.caption).foregroundStyle(.tertiary)
+            }
+        }
+        .accessibilityHint(T("today.swap.hint"))
+    }
+
+    private func restedDays(_ garment: Garment) -> Int? { OutfitPlanner.restedDays(garment.piece, now: .now) }
 
     /// Was im Schrank fehlt, damit die Kombi rund wird (als Lücke, nie als Kauftipp).
     private var gaps: [String] {
@@ -342,16 +409,13 @@ struct SuggestionCard: View {
         return out
     }
 
-    private func detail(_ garment: Garment) -> String {
-        if let cpw = garment.costPerWear { return T("piece.meta.cost", garment.category.title, cpw.money) }
-        return T("piece.meta", garment.category.title, garment.wearCount)
-    }
-
     private func reasonText(_ reason: OutfitSuggestion.Reason) -> String {
         switch reason {
         case .colors: return T("reason.colors")
         case .occasion: return T("reason.occasion")
         case .sleeper: return T("reason.sleeper")
+        case .rested: return T("reason.rested")
+        case .own: return T("reason.own")
         case .weather: return T("reason.weather")
         case .formality: return T("reason.formality")
         case .fresh: return T("reason.fresh")
@@ -364,6 +428,8 @@ struct SuggestionCard: View {
         case .colors: return "paintpalette.fill"
         case .occasion: return "checkmark.seal.fill"
         case .sleeper: return "alarm.fill"
+        case .rested: return "moon.zzz.fill"
+        case .own: return "heart.fill"
         case .weather: return "thermometer.snowflake"
         case .formality: return "briefcase.fill"
         case .fresh: return "sparkles"
