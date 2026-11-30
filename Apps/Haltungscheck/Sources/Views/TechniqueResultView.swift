@@ -261,6 +261,8 @@ struct TechniqueResultView: View {
             Label(exercise.title, systemImage: exercise.symbol)
                 .font(theme.font(.headline))
                 .foregroundStyle(theme.accent)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
             Spacer()
             Menu {
                 ShareLink(item: ExportFile.summary(exercise: exercise, analysis: analysis, hits: TechniqueMath.hits(results))) {

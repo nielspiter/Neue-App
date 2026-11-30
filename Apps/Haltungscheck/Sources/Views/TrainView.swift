@@ -5,6 +5,7 @@ import PhotoCore
 /// Start: ein Aufnahme-Knopf, Fokus-Korrektur für heute, Wochenziel und die eigenen Übungen.
 struct TrainView: View {
     @Environment(\.theme) private var theme
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.modelContext) private var context
     @Environment(PlanStore.self) private var planStore
     @Environment(BadgeStore.self) private var badges
@@ -72,7 +73,7 @@ struct TrainView: View {
     /// Ein großer Aufnahme-Knopf; Foto, Selbstauslöser oder Video wählt man danach (Urteil Runde 1, Nr. 5).
     private var recordCard: some View {
         Button { onCheck(nil) } label: {
-            HStack(spacing: 14) {
+            AdaptiveStack(spacing: 14) {
                 Image(systemName: "camera.fill")
                     .font(.title2.weight(.bold))
                     .foregroundStyle(theme.accent)
@@ -83,8 +84,10 @@ struct TrainView: View {
                     Text(T("train.record.d")).font(theme.font(.footnote)).foregroundStyle(theme.onAccent.opacity(0.9))
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                Spacer(minLength: 0)
-                Image(systemName: "chevron.right").font(.headline).foregroundStyle(theme.onAccent.opacity(0.8))
+                if !typeSize.isAccessibilitySize {
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.right").font(.headline).foregroundStyle(theme.onAccent.opacity(0.8))
+                }
             }
             .padding(18)
             .frame(maxWidth: .infinity, alignment: .leading)
