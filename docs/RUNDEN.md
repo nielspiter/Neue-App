@@ -341,3 +341,6 @@ Auf Wunsch des Inhabers das ganze Video lückenlos (1.075 Bilder gezogen, 313 na
 ## 30.11.2026 17:40 UTC: Vertiefung des Vollvideo-Urteils, Stellungnahme Fassung 2
 
 Der Inhaber fragte, ob die erste Auswertung abgebrochen wurde: nein (Lauf 16:43 bis 16:54 UTC, acht Pakete vollständig). Gekürzt war nur meine Stellungnahme. Nachgeholt: Protokolle durchgearbeitet (Lernliste), zweite Runde vertiefung-vollvideo-1.md (0,81 $) mit Einstufung der 202 Zeilen, fünf Einwänden mit hohem Gewicht, vier Bau-Wellen. Stellungnahme Fassung 2: Pflichtpunkte neu geschnitten (G-24 bis G-37), nachgegeben bei Health-Reihenfolge, Trainingstag-Rechenarten und Zeitpunkt der Modellfrage; nicht gefolgt bei der Nein-Liste (bleibt „später“, da der Inhaber keine Kürzung will). Fünf Entscheidungen für den Inhaber. OpenAI nimmt kein Video an (nur Text und Bild): Runde 3 mit dichten Bildfolgen (8 Bilder je Sekunde, zehn Übergänge) läuft. BULKR-Datei in Drive weiter privat.
+
+### 30.11. 17:50 UTC · Bewegungs-Auswertung (dichte Bildfolgen)
+Astra kann kein Video lesen (nur Text und Bild). Ersatz: zehn Übergänge aus dem MacroFactor-Video mit 8 Bildern je Sekunde (272 Bilder, 1,41 $). Übernommen: Grundsatz und zehn Regeln B-1 bis B-10 im Leitfaden (Abschnitt 5a). Nicht übernommen: feste Millisekunden für Systemübergänge. Offen: Messung am Gerät.

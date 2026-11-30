@@ -90,6 +90,27 @@ Ausgleich). Geprüft wird Lesbarkeit und Gruppierung, nicht Regeltreue als Selbs
 | Außerhalb der App | Widget, Kurzbefehl und Mitteilung in derselben Handschrift, wenn ein wiederkehrender Nutzen da ist; frei wählbar, nie mahnend. |
 | Store | Die ersten drei Bilder zeigen den echten Kernablauf mit den Worten der App, lesbar in Vorschaugröße, ohne Genauigkeitsversprechen. App-Symbol schlicht, aus dem Leitmotiv. |
 
+### 5a. Bewegungsregeln aus den dichten Bildfolgen (30.11., zehn Übergänge im MacroFactor-Video, 8 Bilder je Sekunde)
+
+Quelle: `docs/qualitaet/gegenlesen/video-bewegung-macrofactor-1.md`. Die Zeiten sind Zielwerte für eigene Bewegungen; Seitenwechsel, Blätter und Tastatur des Systems werden nicht mit eigenen Zeitgebern nachgebaut.
+
+**Grundsatz:** Ein Ortswechsel bewegt die Seite. Eine vorübergehende Aufgabe legt eine Fläche darüber. Eine Wertänderung bleibt am Ort. Die Wirkung entsteht durch Vorhersagbarkeit und durch das, was nicht bewegt wird.
+
+| Nr. | Regel | Prüfung |
+|---|---|---|
+| B-1 | Druckzustand genau am berührten Element, ohne Verzögerung, ohne Verschiebung; der Wechsel wartet nicht auf den Effekt. | Tippen, dann drücken und herausziehen: Nur das berührte Element reagiert, beim Abbruch geschieht nichts. |
+| B-2 | Weiter und Detail kommen von rechts, zurück geht nach rechts, mit dem Seitenstapel des Systems. | Vor, zurück und abgebrochener Randwisch: Quelle, Auswahl und Blätterstand bleiben. |
+| B-3 | Unten steht immer genau eine Hauptaktion an fester Stelle. Wechselt „Weiter“ zu „Fertig“, wechselt nur die Beschriftung im selben Schritt. | Zeitlupe und größte Schrift: nie zwei Hauptaktionen sichtbar. |
+| B-4 | Zahlen stehen sofort. Nur Ring oder Balken läuft auf seiner Spur zum Wert (etwa 0,75 Sekunden) und setzt bei einer weiteren Änderung am sichtbaren Stand an. | Zwei Werte schnell nacheinander: Zahl sofort richtig, Bogen springt nicht auf null, nichts verschiebt sich. |
+| B-5 | Auswahl und Kurzbefehle kommen als Blatt von unten; die Liste dahinter bewegt sich nicht. | Dieselbe Zeile vorher und nachher an derselben Stelle. |
+| B-6 | Auswahlzeichen und angezeigter Wert stammen aus demselben Zustand. Das Blatt nennt im Titel, was bearbeitet wird. | Kein Bild zeigt neuen Wert mit altem Auswahlzeichen. |
+| B-7 | Öffnet eine Suche mit Schreibfokus, bewegt sich nur die Tastatur. Das Feld steht fest im Kopf, der Zusammenhang (zum Beispiel die Uhrzeit) ist übernommen. | Sofort tippen: erstes Zeichen bleibt erhalten, Feldhöhe bleibt gleich. |
+| B-8 | Verlustwarnung liegt vollständig über der Tastatur. Nach „Verlassen“ schließt erst die Warnung, dann beginnt der Rückweg. | Mit offener Tastatur abbrechen und bestätigen: beide Knöpfe frei, kein Dialogrest über der nächsten Seite. |
+| B-9 | Nur ein wirklich gespeicherter Eintrag bekommt eine Bestätigung („Skyr · 11:00 hinzugefügt“), ohne Verschiebung, etwa 1,8 Sekunden. Bloßes Zurückgehen bestätigt nichts. | Hinzufügen, Zurück und Speicherfehler getrennt: genau ein Eintrag, genau eine Bestätigung, mit VoiceOver hörbar. |
+| B-10 | Kamera, Scanner und Assistent zeigen ab dem ersten Bild Kopf, Schließen und ehrlichen Stand. Kein schwarzes oder weißes Zwischenbild, kein vorgetäuschtes Kamerabild. | Kamera verweigern, Antwort verzögern: Ziel und Ausweg bleiben durchgehend sichtbar. |
+
+**Nur am Gerät prüfbar:** Zeit von der Berührung bis zur ersten Reaktion (Zeitlupenaufnahme von Finger und Bildschirm), ausgelassene Bilder auf einem Gerät mit 60 Hertz und einem mit 120 Hertz, Haptik. Die entscheidende Prüfung bleibt: Ist jede Antwort („Für welche Uhrzeit?“, „Wurde es hinzugefügt?“, „Was geht verloren?“) auch ohne die Bewegung eindeutig.
+
 ## 6. Was „atemberaubend“ macht
 
 Beide Analysen kommen zum selben Schluss: Atemberaubend ist, wenn **eine sonst mühsame Information in einem Augenblick
