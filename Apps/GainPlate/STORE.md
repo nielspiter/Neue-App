@@ -21,7 +21,7 @@ Längen nachgezählt: Untertitel höchstens 30, Werbetext höchstens 170, Stichw
 GainPlate ist für Erwachsene, die zunehmen oder Muskeln aufbauen wollen und oft zu wenig essen. Die meisten Kalorien-Apps sind fürs Abnehmen gebaut. GainPlate zählt in die andere Richtung: Es zeigt dir, wie viel heute noch fehlt, und wie du die Lücke am leichtesten füllst.
 
 SO GEHT'S
-• Teller fotografieren. GainPlate schätzt Kalorien, Eiweiß, Kohlenhydrate und Fett als ehrliche Spanne, zum Beispiel „560 bis 940 kcal“, und sagt, wie sicher die Schätzung ist.
+• Teller fotografieren. GainPlate schätzt Kalorien, Eiweiß, Kohlenhydrate und Fett als ehrliche Spanne, zum Beispiel „580 bis 920 kcal“, und sagt, wie sicher die Schätzung ist.
 • Mit einem Tipp berichtigen: Portion größer oder kleiner, Öl oder Butter dazu, einzelne Posten abwählen.
 • „Teller aufwerten“: zwei passende Zugaben mit festen Werten, etwa ein Löffel Olivenöl zur Pasta.
 • Ohne Foto geht es auch: Strichcode scannen, Lebensmittel suchen, Nährwert-Etikett lesen oder in einem Satz beschreiben.
@@ -60,7 +60,7 @@ GUT ZU WISSEN
 GainPlate is for adults who want to gain weight or build muscle and often eat too little. Most calorie apps are built for losing weight. GainPlate counts the other way: it shows how much is still missing today and the easiest way to fill the gap.
 
 HOW IT WORKS
-• Snap your plate. GainPlate estimates calories, protein, carbs and fat as an honest range, for example "560 to 940 kcal", and tells you how sure the estimate is.
+• Snap your plate. GainPlate estimates calories, protein, carbs and fat as an honest range, for example "580 to 920 kcal", and tells you how sure the estimate is.
 • Correct it with one tap: bigger or smaller portion, oil or butter added, single items removed.
 • "Upgrade this plate": two fitting add-ons with fixed values, such as a spoon of olive oil on your pasta.
 • No photo needed: scan a barcode, search foods, read a nutrition label or describe your meal in one sentence.

@@ -395,7 +395,7 @@
 "export.col.low" = "kcal von";
 "export.col.high" = "kcal bis";
 "export.col.origin" = "Herkunft";
-"q.welcome.l1" = "Gegrillte Hähnchenschenkel: 560–940 kcal";
+"q.welcome.l1" = "Gegrillte Hähnchenschenkel: 580–920 kcal";
 "q.welcome.l1.d" = "ca. 72 g Eiweiß · Mittel sicher, weil man das Fett in Haut und Marinade auf dem Foto schlecht sieht.";
 "q.welcome.l2" = "Ins Tagebuch mit Spanne";
 "q.welcome.l2.d" = "Fürs Tagebuch zählt der Schätzwert, ca. 750 kcal. Die Spanne bleibt sichtbar, bis du die Zahl bestätigst.";

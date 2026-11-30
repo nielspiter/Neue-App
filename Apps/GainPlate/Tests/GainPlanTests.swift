@@ -71,14 +71,26 @@ final class GainPlanTests: XCTestCase {
         XCTAssertGreaterThan(sure.high, 700)
         XCTAssertGreaterThan(unsure.high - unsure.low, sure.high - sure.low)
         XCTAssertGreaterThan(mixed.high - mixed.low, sure.high - sure.low)
-        // Gemischt: nur nach oben breiter, und die angezeigte Stufe sinkt.
-        XCTAssertEqual(mixed.low, sure.low)
-        XCTAssertEqual(MealEstimate.shown(.medium, mixedDish: true), .low)
+        // Gemischt ist nie „hoch“: Spanne und Anzeige wie „mittel“.
+        XCTAssertEqual(MealEstimate.shown(.high, mixedDish: true), .medium)
+        XCTAssertEqual(MealEstimate.shown(.medium, mixedDish: true), .medium)
         XCTAssertEqual(MealEstimate.shown(.high, mixedDish: false), .high)
-        // Gemessen: „mittel“ ±25 %, 750 kcal ergeben 560–940.
+        // Abgestimmt am Teller-Satz: „mittel“ ×0,77 bis ×1,23, 750 kcal ergeben 580–920.
         let medium = MealEstimate.range(kcal: 750, confidence: .medium, mixedDish: false)
-        XCTAssertEqual(medium.low, 560)
-        XCTAssertEqual(medium.high, 940)
+        XCTAssertEqual(medium.low, 580)
+        XCTAssertEqual(medium.high, 920)
+        // Freigaberegel G-15: „hoch“ und „mittel“ höchstens 1,6-fach, auch nach dem Runden und bei kleinen Portionen.
+        for kcal in stride(from: 60.0, through: 1500, by: 37) {
+            for c in [Confidence.high, .medium] {
+                let r = MealEstimate.range(kcal: kcal, confidence: c, mixedDish: false)
+                XCTAssertLessThanOrEqual(r.high / r.low, 1.6, "\(kcal) kcal \(c)")
+                XCTAssertLessThanOrEqual(r.low, kcal); XCTAssertGreaterThanOrEqual(r.high, kcal * 0.99)
+            }
+        }
+        for protein in stride(from: 4.0, through: 120, by: 3) {
+            let r = MealEstimate.proteinRange(protein: protein, confidence: .medium, mixedDish: true)
+            XCTAssertLessThanOrEqual(r.high / max(r.low, 1), 1.8, "\(protein) g")
+        }
         // Auf 10 kcal gerundet: keine Scheingenauigkeit.
         XCTAssertEqual(sure.low.truncatingRemainder(dividingBy: 10), 0)
         XCTAssertEqual(sure.high.truncatingRemainder(dividingBy: 10), 0)
@@ -548,12 +560,13 @@ final class GainPlanTests: XCTestCase {
         XCTAssertFalse(day.hasProteinEstimates)
     }
 
-    func testProteinRangeUsesSameWidthAsCalories() {
+    func testProteinRangeHasItsOwnWidth() {
+        // „mittel“ ×0,68 bis ×1,22, höchstens 1,8-fach (Freigaberegel G-15 für Eiweiß).
         let r = MealEstimate.proteinRange(protein: 40, confidence: .medium, mixedDish: false)
-        XCTAssertEqual(r.low, 30)
-        XCTAssertEqual(r.high, 50)
-        let mixed = MealEstimate.proteinRange(protein: 40, confidence: .medium, mixedDish: true)
-        XCTAssertGreaterThan(mixed.high, r.high)
+        XCTAssertEqual(r.low, 27)
+        XCTAssertEqual(r.high, 48)
+        let mixed = MealEstimate.proteinRange(protein: 40, confidence: .high, mixedDish: true)
+        XCTAssertEqual(mixed.low, r.low, "gemischt zählt wie „mittel“")
     }
 
     @MainActor

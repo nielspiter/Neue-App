@@ -4,42 +4,56 @@ import PhotoCore
 /// Ehrliche Kalorien-Schätzung: Spanne statt einer scheingenauen Zahl, verstecktes Fett nachfragen.
 /// Alles wird auf dem iPhone gerechnet (Messlatte A7, A12, B1.1, B1.2).
 enum MealEstimate {
-    /// Halbe Breite der Spanne als Anteil des Werts, gemessen an 20 nachgewogenen Tellern (Nutrition5k,
-    /// `docs/qualitaet/teller/gainplate.md`): mit ±25 % bei „mittel“ liegen 10 von 12 ungemischten Tellern in der Spanne.
-    static func spread(confidence: Confidence) -> Double {
+    /// Spanne als Vielfache des geschätzten Werts (untere, obere Grenze). Abgestimmt am öffentlichen Teller-Satz
+    /// (20 nachgewogene Nutrition5k-Teller, Veröffentlichungs-Modell, 30.11., `docs/qualitaet/teller/gainplate.json`):
+    /// ×0,77 bis ×1,23 traf 14 von 20 Tellern. Die Freigaberegel (G-15) zählt eine Kalorienspanne nur bis zum
+    /// 1,6-Fachen als Treffer, Eiweiß bis zum 1,8-Fachen; „niedrig“ bleibt ehrlich breiter und zählt dann nicht.
+    static func factors(confidence: Confidence) -> (low: Double, high: Double) {
         switch confidence {
-        case .high: return 0.15
-        case .medium: return 0.25
-        case .low: return 0.35
+        case .high: return (0.85, 1.2)
+        case .medium: return (0.77, 1.23)
+        case .low: return (0.65, 1.4)
         }
     }
 
-    /// Gemischte Gerichte (Eintopf, Auflauf, Salat mit Dressing) verstecken Zutaten. Gemessen lag die Schätzung dort
-    /// bis zu 85 % zu niedrig, nie mehr als 11 % zu hoch: Die Spanne wächst deshalb nur nach oben.
-    static let mixedExtraHigh = 0.3
+    static func proteinFactors(confidence: Confidence) -> (low: Double, high: Double) {
+        switch confidence {
+        case .high: return (0.8, 1.25)
+        case .medium: return (0.68, 1.22)
+        case .low: return (0.6, 1.4)
+        }
+    }
 
-    /// Angezeigte Sicherheit passt zur Breite der Spanne: Ein gemischtes Gericht ist eine Stufe unsicherer, als die KI meint.
+    /// Höchste Breite (obere durch untere Grenze) je Stufe; Runden darf die Spanne nicht darüber hinaus ziehen.
+    static func maxRatio(confidence: Confidence, protein: Bool) -> Double {
+        let f = protein ? proteinFactors(confidence: confidence) : factors(confidence: confidence)
+        return f.high / f.low
+    }
+
+    /// Angezeigte Sicherheit = Stufe der KI. Gemischte Gerichte sind laut Anweisung nie „hoch“; seit der Messung mit dem
+    /// Veröffentlichungs-Modell lagen sie nicht weiter daneben als ungemischte, darum keine Extra-Breite mehr.
     static func shown(_ confidence: Confidence, mixedDish: Bool) -> Confidence {
-        guard mixedDish else { return confidence }
-        switch confidence {
-        case .high: return .medium
-        case .medium, .low: return .low
-        }
+        mixedDish && confidence == .high ? .medium : confidence
     }
 
-    /// Spanne um den wahrscheinlichsten Wert, auf 10 kcal gerundet. `confidence` ist die Stufe der KI.
+    /// Kalorienspanne, auf 10 kcal gerundet, ohne die Höchstbreite der Stufe zu überschreiten.
     static func range(kcal: Double, confidence: Confidence, mixedDish: Bool) -> (low: Double, high: Double) {
-        let s = spread(confidence: confidence)
-        let low = max(((kcal * (1 - s)) / 10).rounded(.down) * 10, 0)
-        let high = ((kcal * (1 + s + (mixedDish ? mixedExtraHigh : 0))) / 10).rounded(.up) * 10
+        let c = shown(confidence, mixedDish: mixedDish)
+        let f = factors(confidence: c)
+        let low = max((kcal * f.low / 10).rounded() * 10, 0)
+        var high = (kcal * f.high / 10).rounded() * 10
+        let cap = (low * maxRatio(confidence: c, protein: false) / 10).rounded(.down) * 10
+        if low > 0 { high = min(high, cap) }
         return (low, max(high, low))
     }
 
-    /// Eiweiß mit derselben Breite wie die Kalorien, auf ganze Gramm gerundet (Urteil Runde 1, Punkt 1).
+    /// Eiweiß-Spanne, auf ganze Gramm gerundet, ohne die Höchstbreite der Stufe zu überschreiten.
     static func proteinRange(protein: Double, confidence: Confidence, mixedDish: Bool) -> (low: Double, high: Double) {
-        let s = spread(confidence: confidence)
-        let low = max((protein * (1 - s)).rounded(.down), 0)
-        let high = (protein * (1 + s + (mixedDish ? mixedExtraHigh : 0))).rounded(.up)
+        let c = shown(confidence, mixedDish: mixedDish)
+        let f = proteinFactors(confidence: c)
+        let low = max((protein * f.low).rounded(), 0)
+        var high = (protein * f.high).rounded()
+        if low > 0 { high = min(high, (low * maxRatio(confidence: c, protein: true)).rounded(.down)) }
         return (low, max(high, low))
     }
 

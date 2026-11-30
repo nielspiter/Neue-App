@@ -395,7 +395,7 @@
 "export.col.low" = "kcal from";
 "export.col.high" = "kcal to";
 "export.col.origin" = "Source";
-"q.welcome.l1" = "Grilled chicken thighs: 560–940 kcal";
+"q.welcome.l1" = "Grilled chicken thighs: 580–920 kcal";
 "q.welcome.l1.d" = "approx. 72 g protein · Medium confidence, because the fat in skin and marinade is hard to see in a photo.";
 "q.welcome.l2" = "Into your diary with the range";
 "q.welcome.l2.d" = "Your diary counts the estimate, approx. 750 kcal. The range stays visible until you confirm the number.";
