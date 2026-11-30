@@ -115,6 +115,7 @@ Erste Prüfung nach Fassung 3.0. Alle fünf Apps haben frische Fotos. Freigabete
 | Habgut (zweite Prüfung, `929fa142`) | 30.11.2026 | 3.2 | **79,1** | A 30/42, B 6/8, Soll 32/36; Produkt 27/34, Genauigkeit 3/8. Grüne Entwarnung weg, Summen gerundet mit „etwa“, nur sichere Vorschläge angehakt, Schadensliste und PDF belegt. Mängel: kein Lauf, Knopf über Inhalt, kein Abfang-Test, keine echten Beispielfotos. |
 | GainPlate (Berichtigung nach OpenAI-Urteil) | 30.11.2026 | 3.2 | **89,3** | A 36/42, B 7/8, Soll 30/32. Eiweiß aus Fotos steht in Mahlzeiten und Tagebuch als feste Zahl, im Ergebnis als Spanne (Nr. 37/38), von mir übersehen. |
 | Wiederwert (Berichtigung nach OpenAI-Urteil und Freigabe-Lauf) | 30.11.2026 | 3.2 | **85,5** | A 36/42, B 6/8, Soll 29/32. Titel „Braune Lederschuhe“ ohne Beleg fürs Material; Freigabe-Lauf am Code eb91e74: 26 von 28, ein echter Sperrfehler (Art des Teils, wie F-1). |
+| GainPlate (verdeckter Freigabe-Lauf, stärkeres Modell, Code `52370e3`) | 30.11.2026 | 3.2 | **88,3** | A 35/42, B 7/8, Soll 30/32. 7 von 10 Tellern in der Spanne, aber 2 Sperrfehler durch weite Fehlschätzung bei kleinen Portionen; dritter Sperrfehler (rohe Lebensmittel angenommen) beruht auf zu strenger Erwartung, für künftige Läufe geändert. Gesperrt. |
 | Entdeckerfuchs (zweite Prüfung, `cdf7298`) | keine nach 3.0 | **69,2** (vorher 69,4) | ja | ja | Menschen-Sperre weiter ohne Test; Knopf „Entdecken“ verdeckt weiter Inhalte; Gesprächsidee dreimal gleich |
 | Zutatenklar (`251e98a`) | 86 (F1.2, nur Code) | **76,8** | ja | ja | Sperrfehler nie gemessen; dunkle Ansicht mit Lesefehlern, schwebender Knopf verdeckt Inhalte; Bezahlfoto 3 statt 7 Tage |
 | Farbsaison (`1f41d02`) | keine (zuletzt 87 nach 1.2) | **68,0** | ja | ja | Profil sagt „bleiben nur auf deinem iPhone“, die Angaben werden aber mitgeschickt (A17 offen); „Sicherheit: hoch“ und „sicher bestätigt“ ohne Messung |
@@ -273,3 +274,9 @@ Die CI löscht bei jedem Lauf alle Bilder einer App und erzeugt sie neu, legt ab
 Die Kurzform „Genauigkeit x von 8“ bleibt für die Rechnung, reicht aber für den Inhaber nicht. Bei jeder App, die zur Freigabe ansteht, weise ich getrennt aus: (1) Erkennung an bekannten Fällen, (2) verdeckter Freigabe-Lauf mit Sperrfehlern, (3) Vergleich des fertigen Ergebnisses mit einem allgemeinen KI-Chat. Fehlt eine Zeile, steht dort „fehlt“.
 
 Neuer fester Prüfpunkt für alle Apps: Jeder geschätzte Wert (nicht nur der Hauptwert) muss in allen Ansichten gleich vorsichtig erscheinen, und Titel und Exporte zählen als Ansicht.
+
+## Entscheidung des Prüfers zum verdeckten Satz von GainPlate (30.11.2026)
+
+Der Fall „rohe Lebensmittel ohne Mahlzeit“ zählt ab dem nächsten Lauf nicht mehr als Fehlfoto. Neue Erwartung: als Essen erkannt ist in Ordnung; Sperrfehler ist nur, wenn die Sicherheitsstufe „hoch“ ist oder das Ergebnis nicht sagt, dass es roh und keine fertige Mahlzeit ist. Der Lauf 46428750521 bleibt wie gezählt (Nr. 35). Gegenzeichnung durch den Messlatte-Strang erbeten.
+
+Vorschlag zu Wiederwert, gleicher Art: Ein Foto ohne Ware, das selbst einen verkaufbaren Gegenstand zeigt, zählt künftig als lösbar, wenn der Gegenstand richtig benannt und nicht als Kleidung ausgegeben wird.

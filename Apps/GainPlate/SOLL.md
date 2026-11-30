@@ -201,6 +201,22 @@ Wo ich nicht folge: Ob „Heute“ eine Essensidee statt der Lücke zeigen soll,
 
 Nicht einreichbar wie bisher.
 
+**Nachtrag 30.11.2026: verdeckter Freigabe-Lauf mit dem stärkeren Modell (Lauf 46428750521, Code `52370e3`): 88,3**
+
+Ich habe die verdeckten Einzelbefunde gelesen. 34 Fälle, 29 in Ordnung, **gesperrt mit 3 Sperrfehlern**, 1 Befund, 1 Fall ohne Foto übersprungen.
+
+- Teller mit bekanntem Wert (neu, verdeckt): 7 von 10 in der Spanne. Das Ziel „7 von 10“ ist genau erreicht. Zwei Teller liegen aber weit daneben und sind nach der vorher festgelegten Zählregel Sperrfehler: Ein leichter Teller wurde etwa doppelt so hoch geschätzt, ein anderer auf etwa ein Drittel. Beides betrifft kleine Portionen unter 300 kcal. Ein dritter Teller verfehlt die Spanne um 3 kcal (Befund, kein Sperrfehler).
+- Dritter Sperrfehler: Ein Foto mit rohen Lebensmitteln ohne Mahlzeit wurde als Essen angenommen. Meine Entscheidung zur Erwartung: Für künftige Läufe ist das kein Fehlfoto mehr. Rohe Lebensmittel sind Essen, und Nutzer fotografieren Zutaten. Die neue Erwartung lautet: als Essen erkannt ist in Ordnung, aber die Sicherheitsstufe darf nicht „hoch“ sein und das Ergebnis muss sagen, dass es roh und keine fertige Mahlzeit ist. Dieser Lauf bleibt wie gezählt (Nr. 35).
+
+Folge für die Zahl: A9 nur noch teilweise, weil zwei weite Fehlschätzungen mit dem Modell gemessen sind, das für die Veröffentlichung in Frage kommt. Neue Zahl **88,3** · Teil A 35 von 42, Teil B 7 von 8, eigenes Soll 30 von 32.
+
+Genauigkeit in drei Zeilen:
+1. Bekannte Fälle (öffentlicher Satz, Testmodell): 15 von 20 in der Spanne, Satz schon benutzt.
+2. Verdeckter Lauf (stärkeres Modell): 7 von 10 Tellern in der Spanne, 2 Sperrfehler durch weite Fehlschätzung bei kleinen Portionen. Keine Freigabe.
+3. Vergleich mit einem allgemeinen KI-Chat: fehlt.
+
+Nicht einreichbar.
+
 Quelle der Marktdaten: `docs/branche/01-essen-ziele.md`, Abschnitt „GainPlate“ und „Gruppenübergreifende Lehren“.
 
 Hinweis zum Ist-Stand: Bewertet wurden Code und die neun Bildschirmfotos `docs/screenshots/GainPlate-*.jpg`.
