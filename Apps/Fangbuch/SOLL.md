@@ -245,7 +245,7 @@ Baden-Württemberg und Hessen wurden am 28.11.2026 im Browser aus den amtlichen 
 
 | Nr. | Vorgabe | Stand Fangbuch |
 | --- | --- | --- |
-| 24 | Zehn typische Fotos: App gegen ChatGPT/Claude, 8 von 10 gleich gut oder besser | **offen**, läuft im Freigabetest des Test-Strangs (Fangbuch ist im verdeckten Satz). Die Ampel hängt nicht von der KI ab, sondern von der Tabelle; die KI liefert nur Art, Verwechslungsarten und Länge |
+| 24 | Zehn typische Fotos: App gegen ChatGPT/Claude, 8 von 10 gleich gut oder besser | **ruht** bis vor dem Einreichen (Messlatte Nr. 36: in der Testphase keine bezahlten Vergleiche, kostet keine Punkte); Foto-Tests nur nach Änderungen an Rezept oder Antwort-Verarbeitung, kleiner Satz. Die Ampel hängt nicht von der KI ab, sondern von der Tabelle; die KI liefert nur Art, Verwechslungsarten und Länge |
 | 26 | Rezept engt die KI nicht auf einen Aufgabentyp ein | Rezept `fishing.ts` bleibt bis zum Freigabe-Lauf unverändert (Vorgabe des Test-Strangs); danach prüfen, ob Fotos ohne ganzen Fisch (Maul, Flosse, Fisch im Kescher) ein Ergebnis bekommen |
 | 27 | Alle Muss-Funktionen des Führenden plus zwei eigene | Muss-Funktionen 1 bis 10 aus `docs/branche/funktionen/Fangbuch.md` gebaut (siehe Vorlagen-Blatt). Eigene: Ampel mit Entnahmefenster, Tabellen mit Ablaufdatum |
 | 28 | Eigener Aufbau | Saison-Plan zuerst (planThenMain), Fangkarte mit Messbrett, Gewässer-Reiter mit Schonzeiten-Kalender |
@@ -254,6 +254,7 @@ Baden-Württemberg und Hessen wurden am 28.11.2026 im Browser aus den amtlichen 
 | 31 | Ruhige, hochwertige Gestaltung | Oliv-Akzent mit hell/dunkel, Karten, Messbrett; Gegenprüfung lobte Lesbarkeit nach der Dunkel-Korrektur |
 | 32 | Nachfragen, korrigieren, neu bewerten, teilen | Art und Länge ändern rechnet die Ampel sofort neu (ohne neue KI-Anfrage); Vereinsregel ändert das Urteil; Teilen |
 | 33 | Wiederkehrende Hauptaufgabe mit wenig Tippern | Hauptaufgabe: Fang am Wasser prüfen und eintragen. Beim zweiten Mal **3 Tipper** (Kamera, Auslöser, Speichern; Ziel höchstens 4). Die App merkt sich Bundesland, Zielfische, Köder, letztes Gewässer und Vereinsregeln. Übergabe: Fang teilen, Jahresliste teilen, Schonzeit-Erinnerung im Kalender der App |
+| 37 | Unsicheres erscheint nirgends als sicher, gleiche Grundmenge | Ein Zustand am Fang (`speciesConfirmed`, `lengthMeasured`, `countsAsRecord`). Liste, Detail, Teilen und Jahresliste zeigen „(Art nicht bestätigt)“ und „ca.“; Rekorde, Durchschnitt, Abzeichen und Köder-Tipp zählen nur bestätigte Art mit gemessener Länge; unbestätigte Fänge bilden überall dieselbe Gruppe „Art nicht bestätigt“. Fester Testfall: `testUncertainCatchNeverLooksSureDownstream` |
 
 ## Vorlagen-Blatt (Fassung 3.2 Nr. 34)
 
@@ -313,3 +314,4 @@ Wetter nur lokal, im Datenblatt (APP.md) eingetragen. Die App-ID hat die Fähigk
 | 0 | 2026-11-28 | 72,7 (Fassung 1.1) | Erste Fassung: planThenMain, kein Wochenabo, Eintrag ohne Foto |
 | 1 | 2026-11-28 | 76,5 (Fassung 1.2) | Geprüfte Tabellen Bayern und NRW, KI liefert nur Art und Länge, vorsichtige Ampel, Schonzeit-Erinnerungen, Fragebogen auf drei Seiten |
 | 3.2 | 2026-11-28 | offen | Vorlagen-Blatt, Sperrpunkte 24 bis 33: Schonzeiten-Kalender, Beißindex nach Tageszeit, Monat, Mond und Luftdruck, Wetter zum Fang (Apple), Fang teilen |
+| Urteil 1 | 2026-11-30 | Funktionen ja knapp, Bedienung fast, Aussehen fast | Umgesetzt: Ampel-Wort oben („Darf mit“, „Zurücksetzen“, „Noch offen“) und Längenfeld direkt darunter, echtes Fischfoto auf Fangkarte, Vorschaubild je Fang, Rekordfang mit Foto, Rekorde nur gemessen („gemessen“/„etwa … geschätzt, kein Rekord“), Foto-Hauptknopf in „Am Wasser“ und kein schwebender Knopf außer im Fangbuch, Begrüßung mit echtem Beispiel, Beispieldaten Bayern mit verschiedenen Uhrzeiten, Zeichen für Gummifisch, nach dem Eintragen „Nächsten Fang fotografieren“ und „Fangkarte teilen“ (Bild ohne Ort), strengere Regel der Verwechslungsart bis zur Bestätigung. Offen: weitere Bundesländer |
