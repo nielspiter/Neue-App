@@ -261,6 +261,8 @@ struct TechniqueResultView: View {
             Label(exercise.title, systemImage: exercise.symbol)
                 .font(theme.font(.headline))
                 .foregroundStyle(theme.accent)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
             Spacer()
             Menu {
                 ShareLink(item: ExportFile.summary(exercise: exercise, analysis: analysis, hits: TechniqueMath.hits(results))) {
@@ -307,18 +309,15 @@ struct TechniqueResultView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: 380)
             if shownImage != nil, detection?.pose != nil {
-                Button {
-                    Haptics.tick()
-                    withAnimation(.easeInOut(duration: 0.2)) { showsPhoto.toggle() }
-                } label: {
-                    Label(showsPhoto ? T("result.figureOnly") : T("result.withPhoto"),
-                          systemImage: showsPhoto ? "figure.stand" : "photo")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 7)
-                        .background(.black.opacity(0.55), in: Capsule())
+                // Umschalter mit beiden Wörtern: man sieht immer, was gerade gezeigt wird.
+                Picker(T("result.view.a11y"), selection: $showsPhoto.animation(.easeInOut(duration: 0.2))) {
+                    Text(T("result.withPhoto")).tag(true)
+                    Text(T("result.figureOnly")).tag(false)
                 }
+                .pickerStyle(.segmented)
+                .frame(width: 210)
+                .padding(4)
+                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                 .padding(10)
             }
         }

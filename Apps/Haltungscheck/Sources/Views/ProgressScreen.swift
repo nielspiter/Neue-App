@@ -53,7 +53,7 @@ struct ProgressScreen: View {
         let fixed = ProgressMath.fixedFaults(checks)
         return VStack(spacing: 10) {
             Card {
-                HStack(alignment: .center, spacing: 16) {
+                AdaptiveStack(spacing: 16) {
                     Text("\(fixed.count)")
                         .font(.system(size: 56, weight: .heavy, design: theme.fontDesign).monospacedDigit())
                         .foregroundStyle(theme.accent)
@@ -67,7 +67,7 @@ struct ProgressScreen: View {
                     Spacer(minLength: 0)
                 }
             }
-            HStack(spacing: 10) {
+            AdaptiveStack {
                 StatTile(value: "\(checks.count)", label: T("progress.checks"), systemImage: "camera.viewfinder")
                 StatTile(value: "\(drills.count)", label: T("progress.drills"), systemImage: "repeat")
             }
