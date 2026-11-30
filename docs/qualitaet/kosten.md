@@ -60,3 +60,4 @@
 | 2026-11-30 13:45 | Testfotos freigabe (claude/project-thread-3eas0q) | 35 | 0.16 € |
 | 2026-11-30 15:10 | Teller gainplate gainplate@2, gpt-6.1-terra (claude/project-thread-3eas0q) | 20 | 0.13 € |
 | 2026-11-30 15:20 | Teller gainplate gainplate@3, gpt-6.1-terra (claude/project-thread-3eas0q) | 20 | 0.13 € |
+| 2026-11-30 15:29 | Teller gainplate gainplate@4, gpt-6.1-terra (claude/project-thread-3eas0q) | 20 | 0.13 € |
