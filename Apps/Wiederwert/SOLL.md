@@ -605,3 +605,13 @@ Das Modell liefert nur Merkmale (Warengruppe, Preisklasse der Marke, Zustand, Ne
 - Für wen und wofür: „Was bringt das Teil in Euro, auf welcher Plattform, und lohnt sich das Einstellen überhaupt?“ (bester Marktpreis
   als Versprechen).
 - Geschätzter Neupreis als Inseratszeile: gestrichen am 30.11.2026.
+
+## Stand bei der Pause (30.11.2026, 14:30 UTC, Anweisung des Inhabers)
+
+Gesichert auf `claude/project-thread-e4wcma` (df532d9e). Letzter grüner Bau: 88a2172a; der Bau für df532d9e war beim Anhalten noch nicht durch.
+
+Fertig für den Einreich-Stand (laut gültiger Liste `stellungnahme-gainplate-wiederwert-1.md` auf cznay1, Nachträge 1 und 2): W-1 bis W-9 (Inserat zuerst, eine Preiswahl ohne zweites Fenster, Belegregel für jede Ausgabe in App und Vermittler, Übergabe je Plattform, Stapel als Arbeitsliste, „vor Versandkosten“, Angebot ohne Vorschlag ohne Vergleich, Start mit Mustertext, Texte), W-11 App-Seite (gemeinsame Export-Fälle `Tests/export-faelle.json`), W-12 (Übergabe ohne Reste, Gerätetest-Tabelle in APP.md leer), W-13, W-14, Datenzusage-Texte, W-A9, W-A18, W-A8, W-A2-Rest, W-A1-Teil, „etwa“ im Fahrplan, Ladenhüter nur auf Wunsch, „Privatverkauf“, W-A21- und W-A17-Prüfung (Code), `docs/wiederwert/privacy.html` nach Datenblatt (Verantwortlicher offen). Rezept: Art des Teils immer benannt (F-1 geschlossen), Echtheitshinweis fest im Nachschritt.
+
+Fehlt noch: Bau und Tests für df532d9e grün, Bildschirmfotos ansehen; W-11-Prüfskript über hebc7k; verdeckter Lauf am Einreich-Stand (zuletzt 26/28, 1 Sperrfehler Echtheitshinweis, seither behoben, ungemessen); Gerätetest W-12 durch den Inhaber; Prüfer, Nachurteil und Astra-Runde am Einreich-Stand; Ja des Inhabers.
+
+Erstes Update (fertig gebaut, nicht eingemischt): Patches in `/mnt/project-files/wiederwert-korb2/` (Eintippen und Strichcode, mehrere Teile pro Foto, Rückfrage mit Zusatzfoto; Neupreis gestrichen).
