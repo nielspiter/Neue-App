@@ -44,4 +44,6 @@ Es wollte 29 von 202 Funktionen nicht bauen. Der Grund war fast nie, dass die Be
 | 164 | Vorher-nachher-Bild | 2 | Vergleich lokal; Teilen nur über eine ausdrückliche Handlung des Nutzers. |
 | 166 | Periode eintragen | 3 | Freiwillig, abschaltbar, lokal; Zweck: Gewichtsschwankungen erklären. |
 
-Die neun Zeilen 203 bis 211 gehören zur getrennten Trainings-App von MacroFactor und sind kein Teil einer Ernährungs-App.
+## D. Vorgemerkt für später: Trainings-App (9 Zeilen, 203 bis 211)
+
+Entscheidung des Inhabers vom 30.11.2026, 17:27 UTC: Die neun Funktionen der getrennten Trainings-App von MacroFactor kommen jetzt nicht in GainPlate, weil es keine eigene Trainings-App gibt. Sie werden nicht vergessen. Wenn der Inhaber nach Erweiterungen fragt, werden sie wieder vorgelegt, und dann wird entschieden, ob eine Art Trainings-Teil dazukommt.
