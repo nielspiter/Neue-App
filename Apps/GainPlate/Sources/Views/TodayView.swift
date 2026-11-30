@@ -9,6 +9,7 @@ struct TodayView: View {
     @Environment(PlanStore.self) private var planStore
     @Environment(CoreServices.self) private var core
     @Query(sort: \Meal.date, order: .reverse) private var meals: [Meal]
+    @Query private var favorites: [FavoriteMeal]
 
     let onScan: () -> Void
     let onQuickAdd: () -> Void
@@ -16,7 +17,6 @@ struct TodayView: View {
     /// Gezeigter Tag; vor und zurück wie im Tagebuch der Vorlagen (BULKR, Yazio). Nie in die Zukunft.
     @State private var day = Calendar.current.startOfDay(for: .now)
     @State private var showWeekPlan = false
-    @State private var showFrequentInfo = false
     private var isToday: Bool { Calendar.current.isDateInToday(day) }
     private var todayMeals: [Meal] { meals.on(day) }
     private var totals: Nutrients { todayMeals.totals }
@@ -50,12 +50,12 @@ struct TodayView: View {
                     if isToday {
                         // Wiederkehr: zuerst die eine Hauptaktion, dann wiederkehrendes Essen mit einem Tipp,
                         // erst danach die Zahlen (Lehre 4 aus den Prüfungen von Wiederwert und Rotstift).
-                        nextStepCard
-                        frequentSection
+                        TodayNextStepCard(meals: todayMeals, kcalTarget: kcalTarget, proteinTarget: proteinTarget,
+                                          appetite: planStore.plan?.appetite, streak: streak, onScan: onScan)
+                        FrequentMealsRow(meals: meals)
                     }
                     goalCard
                     if isToday {
-                        fillUpCard
                         weekPlanCard
                     }
                     mealsSection.id("meals")
@@ -63,6 +63,10 @@ struct TodayView: View {
                 }
                 .padding(.horizontal, 20)
                 .padding(.bottom, 24)
+            }
+            // Schnelle Eingabe wie ein Suchfeld, fest über der Menüleiste (Vorlage BULKR).
+            .safeAreaInset(edge: .bottom) {
+                if isToday { TodayQuickEntryBar() }
             }
             .navigationDestination(isPresented: $showWeekPlan) { WeekPlanView() }
             .onChange(of: widgetValues, initial: true) { _, values in values.write(to: GainWidget.store) }
@@ -132,14 +136,7 @@ struct TodayView: View {
             InfoPill(T("today.trainingDay"), systemImage: "dumbbell.fill", tint: theme.accent)
                 .fixedSize()
         }
-        if streak > 0 {
-            InfoPill(streak == 1 ? T("today.streak.one") : T("today.streak", streak), systemImage: "flame.fill", tint: theme.accent)
-                .fixedSize()
-        }
-        if !core.purchases.hasAccess {
-            InfoPill(T("today.free", core.gate.freeScansLeft), systemImage: "camera", tint: .secondary)
-                .fixedSize()
-        }
+        // Serie und Gratis-Fotos stehen leise unter der ersten Karte (TodayNextStepCard).
     }
 
     private func shiftDay(_ delta: Int) {
@@ -227,94 +224,6 @@ struct TodayView: View {
         }
     }
 
-    /// Der Nutzer soll immer wissen, was als Nächstes kommt.
-    private var nextStepCard: some View {
-        let remaining = kcalTarget - totals.kcal
-        let (title, detail, icon): (String, String, String) = {
-            let hour = Calendar.current.component(.hour, from: .now)
-            if todayMeals.isEmpty {
-                return (hour < 11 ? T("next.breakfast") : T("next.firstMeal"), T("next.firstMeal.d"), "sunrise.fill")
-            }
-            if remaining <= 0 {
-                return (T("next.done"), T("next.done.d"), "checkmark.seal.fill")
-            }
-            if totals.protein < proteinTarget * 0.6 && hour >= 15 {
-                return (T("next.protein", Int(proteinTarget - totals.protein)), T("next.protein.d"), "bolt.fill")
-            }
-            return (todayMeals.hasEstimates ? T("next.remaining.approx", Int(remaining)) : T("next.remaining", Int(remaining)), T("next.remaining.d"), "fork.knife")
-        }()
-        return Card {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 12) {
-                    Image(systemName: icon)
-                        .font(.title3.weight(.semibold))
-                        .foregroundStyle(theme.onAccent)
-                        .frame(width: 44, height: 44)
-                        .background(theme.gradient, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(T("next.label")).font(.caption.weight(.semibold)).foregroundStyle(theme.accent)
-                        Text(title).font(theme.font(.headline, weight: .bold))
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-                Text(detail).font(.subheadline).foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                // Die eine Hauptaktion oben auf „Heute“ (Lehre 4); die Menüleiste bleibt der Weg von jeder anderen Seite.
-                if isToday {
-                    Button(action: onScan) {
-                        Label(T("today.scanMeal"), systemImage: "camera.fill")
-                            .frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.primary)
-                }
-            }
-        }
-    }
-
-    /// Zwei bis drei Ideen, die offene Menge zu füllen, mit Zahlen aus einer festen Liste (Soll V1).
-    @ViewBuilder
-    private var fillUpCard: some View {
-        let remaining = kcalTarget - totals.kcal
-        let ideas = FillUpFood.suggestions(
-            remainingKcal: remaining,
-            remainingProtein: proteinTarget - totals.protein,
-            appetite: planStore.plan?.appetite
-        )
-        if !todayMeals.isEmpty, !ideas.isEmpty {
-            Card {
-                VStack(alignment: .leading, spacing: 10) {
-                    Text(T("fill.title", Int(MealEstimate.rounded(remaining))))
-                        .font(theme.font(.headline, weight: .bold))
-                    if planStore.plan?.appetite == "hard" {
-                        Text(T("fill.smallAppetite")).font(.caption).foregroundStyle(.secondary)
-                    }
-                    ForEach(ideas) { food in
-                        HStack(spacing: 10) {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(food.name).font(.system(.subheadline, weight: .semibold))
-                                    .fixedSize(horizontal: false, vertical: true)
-                                Text("+\(food.kcal.whole) kcal · +\(food.protein.whole) g \(T("macro.proteinShort"))")
-                                    .font(.caption.monospacedDigit())
-                                    .foregroundStyle(.secondary)
-                            }
-                            Spacer()
-                            Button {
-                                context.insert(Meal(name: food.name, kcal: food.kcal, protein: food.protein, origin: .list))
-                                try? context.save()
-                                Haptics.success()
-                            } label: {
-                                Image(systemName: "plus.circle.fill").font(.title2)
-                            }
-                            .foregroundStyle(theme.accent)
-                            .accessibilityLabel(T("fill.add", food.name))
-                        }
-                    }
-                    SourceNote(.calculated, source: T("fill.source"))
-                }
-            }
-        }
-    }
-
     /// Einstieg in Wochenplan und Einkaufsliste (Vorlage BULKR, Yazio).
     private var weekPlanCard: some View {
         Button {
@@ -340,51 +249,6 @@ struct TodayView: View {
         .buttonStyle(.plain)
     }
 
-    /// Oft gegessene Gerichte mit einem Tipp noch einmal eintragen (Vorlage MacroFactor, Yazio).
-    @ViewBuilder
-    private var frequentSection: some View {
-        let frequent = meals.frequent
-        if !frequent.isEmpty {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 6) {
-                    SectionHeader(T("frequent.title"))
-                    Button { showFrequentInfo.toggle() } label: {
-                        Image(systemName: "info.circle").font(.subheadline).foregroundStyle(.secondary)
-                            .frame(width: 44, height: 44)
-                    }
-                    .accessibilityLabel(T("frequent.info"))
-                    .popover(isPresented: $showFrequentInfo) {
-                        Text(T("frequent.footer")).font(.footnote).padding()
-                            .frame(idealWidth: 280).fixedSize(horizontal: false, vertical: true)
-                            .presentationCompactAdaptation(.popover)
-                    }
-                    Spacer()
-                }
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 10) {
-                        ForEach(frequent) { meal in
-                            Button {
-                                repeatMeal(meal, in: context)
-                            } label: {
-                                VStack(alignment: .leading, spacing: 4) {
-                                    Text(meal.name).font(.subheadline.weight(.semibold))
-                                        .lineLimit(3).fixedSize(horizontal: false, vertical: true)
-                                    Text("\(meal.kcalText) · \(meal.proteinCompact) \(T("macro.proteinShort"))")
-                                        .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
-                                }
-                                .frame(width: 200, alignment: .topLeading)
-                                .padding(12)
-                                .background(theme.accent.opacity(0.08), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityLabel(T("frequent.add", meal.name))
-                        }
-                    }
-                }
-            }
-        }
-    }
-
     private var mealsSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             SectionHeader(isToday ? T("today.meals") : T("today.mealsDay"), trailing: todayMeals.isEmpty ? nil : T("today.mealsCount", todayMeals.count))
@@ -402,6 +266,15 @@ struct TodayView: View {
                             Spacer()
                             Text("\(slotMeals.hasEstimates ? "≈" : "")\(slotMeals.reduce(0) { $0 + $1.kcal }.whole) kcal")
                                 .font(.footnote.monospacedDigit()).foregroundStyle(.secondary)
+                            // Je Tageszeit ein kleines Plus zum Nachtragen ohne Foto (Vorlage BULKR).
+                            if isToday {
+                                Button(action: onQuickAdd) {
+                                    Image(systemName: "plus.circle").font(.subheadline.weight(.semibold))
+                                        .frame(width: 44, height: 44)
+                                }
+                                .foregroundStyle(theme.accent)
+                                .accessibilityLabel(T("slot.add", slot.title))
+                            }
                         }
                         .padding(.top, 4)
                         ForEach(slotMeals) { meal in
@@ -417,6 +290,7 @@ struct TodayView: View {
                                 } label: {
                                     Label(T("meal.again"), systemImage: "arrow.counterclockwise")
                                 }
+                                favoriteButton(for: meal, favorites: favorites, in: context)
                                 Button(role: .destructive) {
                                     context.delete(meal)
                                 } label: {
@@ -461,13 +335,8 @@ extension View {
     /// Gleiche Mahlzeit noch einmal eintragen, mit heutiger Uhrzeit (Messlatte B1.3).
     @MainActor
     func repeatMeal(_ meal: Meal, in context: ModelContext) {
-        // Herkunft, Spanne und Bestätigung wandern mit: eine wiederholte Schätzung bleibt eine Schätzung.
-        let copy = Meal(name: meal.name, kcal: meal.kcal, protein: meal.protein, carbs: meal.carbs, fat: meal.fat,
-                        confidence: meal.confidence, photo: meal.photo, items: meal.items,
-                        origin: meal.origin, kcalLow: meal.kcalLow, kcalHigh: meal.kcalHigh,
-                        proteinLow: meal.proteinLow, proteinHigh: meal.proteinHigh)
-        copy.confirmed = meal.confirmed
-        context.insert(copy)
+        // Herkunft, Spanne und Bestätigung wandern mit (`Meal.repeated`): eine wiederholte Schätzung bleibt eine Schätzung.
+        context.insert(meal.repeated())
         try? context.save()
         Haptics.success()
     }

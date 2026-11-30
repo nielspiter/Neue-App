@@ -66,9 +66,12 @@ enum ScreenshotSupport {
                 let protein = (sample.4 * kcal / sample.3).rounded()
                 // Eiweiß der Foto-Schätzungen ebenfalls als Spanne, gleiche Regel wie im Ergebnis.
                 let proteinRange = sample.7 == .photo ? MealEstimate.proteinRange(protein: protein, confidence: Confidence(sample.6), mixedDish: false) : (low: 0.0, high: 0.0)
-                context.insert(Meal(date: date, name: sample.2, kcal: kcal, protein: protein, carbs: kcal * 0.12, fat: kcal * 0.03,
-                                    confidence: sample.6, photo: demoPhoto(sample.5), origin: sample.7, kcalLow: range.low, kcalHigh: range.high,
-                                    proteinLow: proteinRange.low, proteinHigh: proteinRange.high))
+                let meal = Meal(date: date, name: sample.2, kcal: kcal, protein: protein, carbs: kcal * 0.12, fat: kcal * 0.03,
+                                confidence: sample.6, photo: demoPhoto(sample.5), origin: sample.7, kcalLow: range.low, kcalHigh: range.high,
+                                proteinLow: proteinRange.low, proteinHigh: proteinRange.high)
+                context.insert(meal)
+                // Ein Favorit (Skyr von heute): zeigt den Stern vorn unter „Oft gegessen“.
+                if dayOffset == 0, sample.5 == "demo-skyr" { context.insert(FavoriteMeal(from: meal)) }
             }
         }
         for week in 0..<5 {

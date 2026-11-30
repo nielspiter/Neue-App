@@ -96,10 +96,12 @@ struct FillUpFood: Identifiable, Equatable {
     let protein: Double
     /// Leicht zu essen, wenn der Appetit klein ist (flüssig oder energiedicht).
     let easy: Bool
+    /// Zum Trinken: bei kleinem Appetit zuerst vorgeschlagen, weil Trinken leichter fällt als Kauen.
+    var drinkable: Bool = false
 
     static let all: [FillUpFood] = [
-        FillUpFood(id: "shake", name: T("fill.shake"), kcal: 600, protein: 35, easy: true),
-        FillUpFood(id: "milk", name: T("fill.milk"), kcal: 130, protein: 7, easy: true),
+        FillUpFood(id: "shake", name: T("fill.shake"), kcal: 600, protein: 35, easy: true, drinkable: true),
+        FillUpFood(id: "milk", name: T("fill.milk"), kcal: 130, protein: 7, easy: true, drinkable: true),
         FillUpFood(id: "nuts", name: T("fill.nuts"), kcal: 180, protein: 6, easy: true),
         FillUpFood(id: "oil", name: T("fill.oil"), kcal: 90, protein: 0, easy: true),
         FillUpFood(id: "pbtoast", name: T("fill.pbtoast"), kcal: 290, protein: 11, easy: false),
@@ -108,24 +110,26 @@ struct FillUpFood: Identifiable, Equatable {
         FillUpFood(id: "cheesebread", name: T("fill.cheesebread"), kcal: 330, protein: 16, easy: false),
         FillUpFood(id: "eggs", name: T("fill.eggs"), kcal: 220, protein: 18, easy: false),
         FillUpFood(id: "banana", name: T("fill.banana"), kcal: 110, protein: 1, easy: true),
-        FillUpFood(id: "cocoa", name: T("fill.cocoa"), kcal: 210, protein: 9, easy: true),
+        FillUpFood(id: "cocoa", name: T("fill.cocoa"), kcal: 210, protein: 9, easy: true, drinkable: true),
         FillUpFood(id: "ricepudding", name: T("fill.ricepudding"), kcal: 220, protein: 7, easy: true),
         FillUpFood(id: "avocadobread", name: T("fill.avocadobread"), kcal: 235, protein: 5, easy: false),
         FillUpFood(id: "datespb", name: T("fill.datespb"), kcal: 200, protein: 5, easy: true),
         FillUpFood(id: "cheesecubes", name: T("fill.cheesecubes"), kcal: 180, protein: 13, easy: true),
-        FillUpFood(id: "cream", name: T("fill.cream"), kcal: 145, protein: 1, easy: true)
+        FillUpFood(id: "cream", name: T("fill.cream"), kcal: 145, protein: 1, easy: true),
+        // 250 ml Vollmilch, 1 Banane, 30 g Haferflocken.
+        FillUpFood(id: "smoothie", name: T("fill.smoothie"), kcal: 380, protein: 14, easy: true, drinkable: true)
     ]
 
-    /// Zwei bis drei Vorschläge für die offene Menge.
+    /// Alle passenden Lebensmittel, beste zuerst (Grundlage für die Vorschläge und die Idee auf „Heute“).
     /// - Bei viel offenem Eiweiß zuerst eiweißreiche Lebensmittel.
-    /// - Bei kleinem Appetit (Frage im Fragebogen) zuerst Leichtes zum Trinken oder Knabbern.
+    /// - Bei kleinem Appetit (Frage im Fragebogen) zuerst Leichtes, und davor alles zum Trinken.
     /// - Nichts, das allein deutlich über die Lücke hinausgeht.
-    static func suggestions(remainingKcal: Double, remainingProtein: Double, appetite: String?) -> [FillUpFood] {
+    static func ranked(remainingKcal: Double, remainingProtein: Double, appetite: String?) -> [FillUpFood] {
         guard remainingKcal >= 80 else { return [] }
         let proteinHeavy = remainingProtein >= 25 && remainingProtein * 4 >= remainingKcal * 0.25
         let small = appetite == "hard"
         let fitting = all.filter { $0.kcal <= remainingKcal + 150 }
-        let ranked = fitting.sorted { a, b in
+        let sorted = fitting.sorted { a, b in
             func score(_ f: FillUpFood) -> Double {
                 var s = min(f.kcal, remainingKcal) / max(remainingKcal, 1)
                 if proteinHeavy { s += f.protein / 40 }
@@ -135,9 +139,16 @@ struct FillUpFood: Identifiable, Equatable {
             let sa = score(a), sb = score(b)
             return sa == sb ? a.id < b.id : sa > sb
         }
+        guard small else { return sorted }
+        return sorted.filter(\.drinkable) + sorted.filter { !$0.drinkable }
+    }
+
+    /// Zwei bis drei Vorschläge für die offene Menge, in der Reihenfolge von `ranked`.
+    static func suggestions(remainingKcal: Double, remainingProtein: Double, appetite: String?) -> [FillUpFood] {
+        let order = ranked(remainingKcal: remainingKcal, remainingProtein: remainingProtein, appetite: appetite)
         var picked: [FillUpFood] = []
         var total = 0.0
-        for food in ranked where picked.count < 3 {
+        for food in order where picked.count < 3 {
             if picked.count >= 2, total >= remainingKcal * 0.8 { break }
             picked.append(food)
             total += food.kcal
