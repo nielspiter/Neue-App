@@ -337,3 +337,7 @@ Menüleiste, Streichen von Plan/Rezepten/Abzeichen, Fragebogen ganz nach hinten,
 ## 30.11.2026 17:10 UTC: ganzes MacroFactor-Video an das zweite Modell
 
 Auf Wunsch des Inhabers das ganze Video lückenlos (1.075 Bilder gezogen, 313 nach Entfernen der Dubletten, Rechtstexte und privaten Inhalte) in acht Paketen ausgewertet, dann Gesamturteil gegen das GainPlate-Soll (video-macrofactor-1.md, 4,67 $). Stellungnahme: stellungnahme-vollvideo-1.md, neue Pflichtpunkte G-24 bis G-33, fünf Entscheidungen für den Inhaber. Neu: qa/video/bilder.py und Workflow video-bilder.yml (Bilder nur verschlüsselt), Video-Modus in qa/gegenlesen.py.
+
+## 30.11.2026 17:40 UTC: Vertiefung des Vollvideo-Urteils, Stellungnahme Fassung 2
+
+Der Inhaber fragte, ob die erste Auswertung abgebrochen wurde: nein (Lauf 16:43 bis 16:54 UTC, acht Pakete vollständig). Gekürzt war nur meine Stellungnahme. Nachgeholt: Protokolle durchgearbeitet (Lernliste), zweite Runde vertiefung-vollvideo-1.md (0,81 $) mit Einstufung der 202 Zeilen, fünf Einwänden mit hohem Gewicht, vier Bau-Wellen. Stellungnahme Fassung 2: Pflichtpunkte neu geschnitten (G-24 bis G-37), nachgegeben bei Health-Reihenfolge, Trainingstag-Rechenarten und Zeitpunkt der Modellfrage; nicht gefolgt bei der Nein-Liste (bleibt „später“, da der Inhaber keine Kürzung will). Fünf Entscheidungen für den Inhaber. OpenAI nimmt kein Video an (nur Text und Bild): Runde 3 mit dichten Bildfolgen (8 Bilder je Sekunde, zehn Übergänge) läuft. BULKR-Datei in Drive weiter privat.

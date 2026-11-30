@@ -1,119 +1,167 @@
-# GainPlate: Urteil von OpenAI zum ganzen MacroFactor-Video und meine Stellungnahme
+# GainPlate: Urteil von OpenAI zum ganzen MacroFactor-Video und meine Stellungnahme (Fassung 2)
 
-Stand 30.11.2026, 17:10 UTC. Grundlage: das ganze Bildschirmvideo des Inhabers (gut 12 Minuten), lückenlos in 313
-Einzelbildern, von OpenAI (gpt-6.2-astra) in acht Abschnitten Bild für Bild protokolliert und dann gegen unser Soll
-geprüft (Merkmalsliste, Abgleich mit den 202 Funktionen, Navigationskarte, Design-Leitfaden). Kosten: 4,67 Dollar.
-Das vollständige Urteil mit allen Protokollen steht in `video-macrofactor-1.md` (Projektordner:
-`gainplate/vollvideo-urteil-openai.md`). Hier steht das Wichtigste in einfachen Worten und was ich daraus mache.
+Stand 30.11.2026, 17:40 UTC. Diese Fassung ersetzt Fassung 1 von 17:10 UTC. Fassung 1 war unter Zeitdruck geschrieben;
+jetzt sind die acht Protokolle Bild für Bild durchgearbeitet und eine zweite, vertiefende Runde von OpenAI eingearbeitet.
 
-## 1. Was OpenAI an MacroFactor gut und schlecht findet
+**Grundlagen**
+- Runde 1: ganzes Bildschirmvideo (gut 12 Minuten), lückenlos in 313 Einzelbildern, acht Abschnitte, alle vollständig
+  ausgewertet, höchste Denkstufe: `video-macrofactor-1.md` (Projektordner `gainplate/vollvideo-urteil-openai.md`), 4,67 $.
+- Runde 2: Vertiefung ohne Zeitdruck (eigene Lücken, Funktionsliste nach Gewicht, strittige Punkte, Widerspruch zu meiner
+  Fassung 1): `vertiefung-vollvideo-1.md` (Projektordner `gainplate/vollvideo-vertiefung-openai.md`), 0,81 $.
+- Runde 3 läuft: Bewegung und Übergänge, zehn dichte Bildfolgen mit acht Bildern je Sekunde (OpenAI kann kein Video
+  abspielen, nur Text und Bilder).
+- Grenze: OpenAI hat unser Soll aus den Unterlagen geprüft, noch nicht den heutigen Stand der App am Gerät. BULKR fehlt noch.
 
-**Stark:**
+## 1. MacroFactor: Was es gut macht und wo es bricht
+
+**Stark**
 - Dieselbe Mahlzeit ist überall dieselbe: Suchtreffer, Menge, Teller und Tagebuch-Zeile hängen zusammen.
-- Die besten Abkürzungen nehmen eine Entscheidung ab (das Plus an der Stunde setzt gleich die Uhrzeit; der Teller bleibt
-  erhalten, wenn man noch einmal sucht).
-- Wochenplan als Bild und als Zahlen, Programm und Gewichtsziel getrennt änderbar.
-- Ruhige Flächen, Farbe nur für Daten, Vorschau zeigt die spätere Darstellung.
-- Erklärungen stehen dort, wo die Frage entsteht.
+- Abkürzungen nehmen eine Entscheidung ab: Das Plus an der Stunde setzt die Uhrzeit, der Teller bleibt erhalten, beim
+  Wechsel der Reiter bleibt die Stelle erhalten, der Suchtext ist für das nächste Produkt schon markiert.
+- Wochenplan als Bild und als Zahlen; Programm und Gewichtsziel getrennt änderbar; eine Änderung am Montag sieht man sofort.
+- Ruhige Flächen in Weiß, Hellgrau, Schwarz. Farbe gehört den Daten und ist überall gleich (Energie blau, Eiweiß
+  korallrot, Fett gelb, Kohlenhydrate grün), immer zusätzlich mit Text.
+- Auswahl ist doppelt gekennzeichnet (Rahmen und Kreis), Optionen erklären ihre Wirkung, nicht nur ihren Namen.
+- Die Vorschau zeigt die spätere Darstellung (Kacheldichte), statt sie zu beschreiben.
+- Erklärungen und Berechtigungen stehen dort, wo die Frage entsteht, mit echter Wahl („Deaktiviert lassen“).
 
-**Schwach:**
-- Leere Diagramme mit Urteilen wie „Am Ziel“ oder „Gleichgewicht“, obwohl Daten fehlen. „Warten“ sagt nicht, worauf.
-- Drei Punkte verraten nicht, dass dahinter Tag, Woche und Bilanz liegen. Abgeschnittene Texte.
-- „Hinzufügen“, „Erfassen“, „Lebensmittel protokollieren“: Man weiß nicht früh genug, ob etwas schon im Tagebuch steht
-  oder nur auf dem Teller liegt. In der Warnung ist „Verlassen“ die auffälligste Taste.
-- Sehr viele Einstellungen, jede einzeln sauber, zusammen ein langer Weg. „Fertig“ und „Speichern“ auf zwei Ebenen.
-- Englische Portionsnamen, AM/PM, Hilfe halb Englisch, nach „Mitarbeiter“ kommt ein Bot, dessen Nachricht eine Taste überdeckt.
-- Eine doppelte Einstiegsseite vor dem Programm, leere Zahlenfelder sehen gültig aus.
+**Schwach**
+- Leere Diagramme mit Urteilen wie „Am Ziel“ oder „Gleichgewicht“. Daneben „k. A.“, Striche, „Warten“, Nullen: fünf
+  Arten, fehlende Daten zu zeigen, und keine sagt, was fehlt.
+- „Hinzufügen“, „Erfassen“, „Lebensmittel protokollieren“: Man weiß nicht früh genug, ob etwas schon im Tagebuch steht.
+  Genau diese Tasten sind abgeschnitten. In der Warnung ist „Verlassen“ (alles verwerfen) die auffälligste Taste.
+- Beim Tippen erscheinen kurz Treffer des vorigen Suchworts, mit einem Plus daneben. Man kann das Falsche buchen.
+- Drei Punkte verraten nicht, dass dahinter Tag, Woche und Bilanz liegen. Kürzel „T/W/M“, „1W/M“, ein Schloss ohne
+  Beschriftung, „K“ hier und „C“ dort, Wochentage „M D M D F S S“.
+- Abgeschnittene Kacheltitel („Ernährungstageb…“), englische Portionen, AM/PM, Hilfe halb englisch.
+- Sehr viele Einstellungen; selbst An/Aus braucht ein eigenes Blatt. „Fertig“ und „Speichern“ auf zwei Ebenen, danach
+  keine Bestätigung.
+- Eine doppelte Einstiegsseite vor dem Programm. Leere Pflichtfelder sehen gültig aus.
+- Hilfe: „Tutorials“ bietet nur Zurücksetzen. Nach „Mitarbeiter“ kommt ein Bot, dessen Nachricht später eine Taste
+  überdeckt. Leere schwarze Flächen beim Laden.
 
-**Was den Erfolg trägt (Vermutung, nicht beweisbar):** Wer oft einträgt, muss wenig neu eingeben und kann bei Bedarf
-tief prüfen. Vertrauen entsteht aus Verlauf, Erklärung und änderbarem Programm. **Tiefe ist kein Ballast.** Ballast sind
-doppelte Seiten, unklare Buchungswörter, leere Großdiagramme und aufdringliche Service-Nachrichten.
+**Was den Erfolg trägt** (Vermutung, nicht beweisbar): Wer oft einträgt, muss wenig neu eingeben und kann bei Bedarf
+tief prüfen. **Tiefe ist kein Ballast.** Ballast sind doppelte Seiten, unklare Buchungswörter, leere Großdiagramme.
 
-## 2. Was OpenAI an unserem Soll kritisiert
+## 2. Meine Lernliste aus den Protokollen (für Soll und Design-Leitfaden)
 
-Unser eigener Abgleich sagt: von 202 Funktionen sind 56 fertig, 68 teilweise, 78 fehlen. Die wichtigsten Lücken:
+**Übernehmen**
+1. Jede Darstellungs-Einstellung zeigt eine echte Vorschau.
+2. Auswahl immer doppelt kennzeichnen; jede Option sagt in einem Satz, was sie bewirkt.
+3. Der Einstieg übernimmt den Zusammenhang (Uhrzeit, Tag, Suchwort) und die Rückkehr landet an derselben Stelle.
+4. Der leere Zustand nennt den nächsten Schritt und zeigt auf die Taste, die es dafür gibt.
+5. Plan als Bild und als Zahlen; die Änderung ist sofort im Bild zu sehen.
+6. Eine Farbe je Nährwert, überall, immer mit Wort.
+7. Berechtigung erst an der Stelle des Bedarfs, mit Grund und mit „Nein“ als gleichwertiger Wahl.
+8. Tarif-Karten mit Gesamtpreis, Preis je Monat, Abrechnung und Verlängerung.
+9. Export: Zeitraum, Inhalt und Taste an einer Stelle.
+10. Unterseite kommt von der Seite, Auswahl von unten mit Abdunklung: zwei Bewegungen für zwei Arten von Wechsel.
 
-1. **Mehrere Teile als eine Mahlzeit sammeln** (der „Teller“ von MacroFactor) fehlt; bei uns bucht das Plus sofort.
-2. **Ein Produkt genau wiederverwenden:** eigenes Lebensmittel mit Strichcode verbinden, Portion mit Einheit merken,
-   Menge nachträglich ändern und alle Werte rechnen mit.
-3. **Berichtigen:** Menge, Uhrzeit, Tag ändern; Gewicht nachtragen, ändern, löschen; mehrere Einträge kopieren oder
-   verschieben; für morgen vorplanen, klar getrennt von Gegessenem.
-4. **Nährstoffe:** Wir zeigen rund 35 Werte am Produkt, speichern aber nur vier. Damit gibt es keine Tages- und
-   Wochensummen für die übrigen. „Kein Ziel“, „unbekannt“ und „null“ müssen verschieden aussehen.
-5. **Daten mitnehmen:** Ohne Konto braucht es eine verschlüsselte Sicherung, die man auf einem neuen iPhone wieder
-   einlesen kann. Eine Tabelle zum Lesen und „Käufe wiederherstellen“ leisten das nicht.
-6. **Ziel und Programm über die Zeit:** Ziel und Tempo ohne neuen Fragebogen ändern, frühere Ziele mit Datum,
-   Prüftag wählen, Ziel ausdrücklich sperren, Pause, Übergang ins Halten.
-7. **Der Foto-Ablauf selbst ist noch nicht bewiesen:** gegessen statt serviert, kcal und Eiweiß mit dem endgültigen
-   Modell, Entwurf bleibt bei Netzfehler erhalten, genau ein Eintrag bei Doppeltipp, Berichtigung wirkt bis ins Widget.
+**Besser machen**
+1. Ein Wort je Schritt: „Zum Teller“ sammelt, „Ins Tagebuch eintragen“ bucht. Nie abschneiden.
+2. In Warnungen ist die sichere Wahl die auffällige („Entwurf behalten“).
+3. Kein Urteil ohne Daten. Stattdessen: „3 von 7 Tagen vollständig“, „noch 4 Tage bis zum ersten Abgleich“.
+4. Ansichten haben Namen (Tag, Woche, Bilanz), keine Punkte. Keine Kürzel ohne Erklärung, Schloss beschriftet.
+5. Alles deutsch: Portionen, 24 Stunden, Komma, Mo Di Mi, „K“ überall.
+6. Kacheltitel nie kürzen (zwei Zeilen oder kürzeres Wort).
+7. An/Aus direkt als Schalter; eine Speicher-Ebene; nach dem Speichern eine kurze Bestätigung.
+8. Keine doppelte Einstiegsseite; „Weiter“ grau mit Grund, solange Pflichtfelder leer sind.
+9. Leere Diagramme klein mit Erklärung statt groß und leer.
+10. Suche: alte Treffer verschwinden beim Weitertippen, „keine Verbindung“ ist nicht „nichts gefunden“.
+11. Hilfe in einer Sprache, Erklärungen einzeln abrufbar, nichts legt sich über Tasten.
+12. Jede Ladefläche sagt, was lädt.
 
-**Widersprüche in unseren Unterlagen** (alle berechtigt):
-- „Alle Daten nur auf dem iPhone“ und zugleich Foto-Auswertung über das Netz. Richtig ist: **gespeichert** wird nur auf
-  dem iPhone, **ausgewertet** wird das Foto außerhalb. Das muss vor dem ersten Foto so dastehen.
-- „Ohne Kürzung“ und zugleich kein Konto, keine Cloud, keine Watch, kein Körperfett, kein öffentlicher Beitrag.
-- „Heute“ soll fest sein, an anderer Stelle steht noch ein frei sortierbarer Start mit drei wischbaren Kopfseiten.
-- „Genau ein nächster Schritt“, an drei Stellen stehen zwei.
-- Trainingstag: einmal „Zuschlag oben drauf“, einmal „Wochensumme bleibt“. Das sind zwei verschiedene Rechnungen.
-- Zahlen, die nicht zusammenpassen (12 gegen 48 Gerichte; Gewicht nachtragen „fehlt“ gegen „gebaut“).
-- „Wenige Sekunden“ und „geprüft“ sind weiter gefasst als unsere Messungen.
+## 3. Was OpenAI an unserem Soll kritisiert (beide Runden)
 
-**Wo wir besser wären, wo schlechter:** Ein Tellerfoto buchen ist bei uns klarer geführt. Eine Packung ohne Foto
-eintragen geht bei MacroFactor direkter. Mehrere Produkte sammeln kann nur MacroFactor. Lücken ehrlich zeigen
-(„nicht erfasst“ statt „Gleichgewicht“) können wir besser. Die Mahlzeitenliste ist als Standard besser als viele leere
-Stunden. „Mehr → Abonnement“ ist eindeutiger als unser Personen-Symbol.
+Stand laut eigenem Abgleich: von 202 Funktionen 56 fertig, 68 teilweise, 78 fehlen. OpenAI warnt: Auch die 56 sind
+nicht alle wirklich gleichwertig (Beispiele: Hell/Dunkel, Zeiträume, Löschen).
 
-**OpenAI nimmt aus seinen früheren Urteilen zurück:** Der Baukasten für die Übersicht und die Wochensteuerung sollen
-bleiben (früher: weglassen). Die Kamera in der Mitte der Leiste darf bleiben (früher: entfernen). Siri gibt es bei
-MacroFactor schon.
+**Die fünf Einwände mit hohem Gewicht**
+1. **Foto und tatsächlich Gegessenes sind nicht bewiesen.** Die Freigaberegel G-15 ist mit dem Modell Terra nicht
+   erfüllt. „Die Hälfte gegessen“ und „Reis gegessen, Fleisch liegen gelassen“ geben sehr verschiedene Eiweißwerte.
+2. **Buchungs- und Rechenregeln sind nicht durchgängig:** spätes Foto-Ergebnis nach Eintrag von Hand, Tagespauschale
+   neben Einzelwerten, bekannte gegen fehlende Nährwerte, Berichtigung heute gegen Empfehlung von letzter Woche.
+3. **Schutz und Zielsperre haben keine Vorrangregel.** Pause, wenig Appetit, Sperre und Schutzfall können gleichzeitig
+   gelten; ein altes Widget kann einen Restwert zeigen, obwohl die App gerade schützt.
+4. **Datenwege, Sicherung und Wiederherstellung** sind noch keine geprüfte Gesamtaussage.
+5. **Es fehlt eine verbindliche Entscheidung über den Startumfang** mit passendem Kauftext.
 
-## 3. Meine Stellungnahme
+**Was OpenAI aus seinen früheren Urteilen zurücknimmt:** Der Baukasten für die Übersicht und die Wochensteuerung
+bleiben. Die Kamera in der Mitte der Leiste darf bleiben. Siri gibt es bei MacroFactor schon.
 
-Ich übernehme das Urteil fast ganz. Es ist deutlich gründlicher als die beiden Urteile aus 35 Bildern, und es stützt
-die Linie des Inhabers: Tiefe behalten, aber ordnen.
+## 4. Meine Stellungnahme
 
-**Übernommen als neue Pflichtpunkte (G-24 bis G-33):**
+Ich übernehme beide Urteile fast ganz. Die Kritik an meiner Fassung 1 ist berechtigt: Die Pflichtpunkte waren zu grob
+geschnitten und alle in „Etappe 1“ gelegt, also ohne Reihenfolge.
 
-| Nr. | Pflicht | Etappe |
+### 4.1 Pflichtpunkte neu geschnitten (ersetzt G-24 bis G-33 aus Fassung 1)
+
+| Nr. | Pflicht | Welle |
 |---|---|---|
-| G-24 | Buchungsregel: Foto, Vorschlag, Plan und Sammel-Teller sind Entwürfe. Erst „Ins Tagebuch eintragen“ bucht, genau einmal, mit „Rückgängig“. Berichtigen und Löschen wirken überall (Tag, Woche, Export, Widget). Prüfung auch mit Doppeltipp und Neustart. | 1 |
-| G-25 | Zwei Arten einzutragen: eine Mahlzeit direkt, oder mehrere Teile bewusst sammeln („Zum Teller“). Eindeutige Wörter für beide. | 1 |
-| G-26 | Eigenes Lebensmittel aus unbekanntem Strichcode oder Etikett anlegen, Portion mit Einheit merken, Menge nachträglich ändern rechnet alles neu. Strichcode von „Heute“ und Tagebuch ohne Umweg über das Tellerfoto. | 1 |
-| G-27 | Berichtigen vollständig: Menge, Uhrzeit, Tag; Gewicht nachtragen, ändern, löschen; mehrere Einträge kopieren und verschieben; Vorplanen getrennt von Gegessenem. | 1 |
-| G-28 | Verschlüsselte Sicherung, die auf einem zweiten iPhone wieder eingelesen wird, getrennt vom lesbaren Export. | 1 |
-| G-29 | Ziel und Tempo ohne Fragebogen ändern, Ziel-Verlauf mit Datum, Prüftag, „Ziel sperren“, Pause, Halten. Zuschlag und Umverteilung als zwei getrennte Regler. | 1 |
-| G-30 | Alle gespeicherten Nährwerte je Eintrag sichern und summieren; „kein Ziel“, „unbekannt“, „null“ unterscheiden. | 1 |
-| G-31 | Ein Schutz-Zustand für alles: App, Widget, Sperrbildschirm, Siri, Mitteilungen, Abzeichen folgen derselben Regel (normal, wenig Appetit, Pause, Schutzfall). | 1 |
-| G-32 | Datenschutz-Satz überall gleich: „gespeichert nur auf dem iPhone, zur Auswertung wird das Foto übertragen“. Kauf und Hilfe als Zustände prüfen (Test, Kontingent, erste Abbuchung, nach Ablauf lesen, exportieren, löschen). | 2 |
-| G-33 | Die 202er-Liste wird das Abnahmeverzeichnis: je Zeile Entscheidung (gleichwertig, lokale Lösung mit benanntem Unterschied, bewusste Ausnahme), Bedienweg, Zustände, Beleg am Gerät. „Teilweise“ zählt nie als fertig. | laufend |
+| G-24 | **Buchungsregel.** Foto, Vorschlag, Geplantes und Sammel-Teller zählen noch nicht. Vor dem Buchen kann man die gegessene Menge oder einzelne Teile ändern („Alles“, „Etwa die Hälfte“, „Teile ändern“). „Zum Teller“ sammelt, „Ins Tagebuch eintragen“ bucht genau einmal. Wiederholung, spätes Ergebnis und Eintrag von Hand gehören zu demselben Entwurf und erzeugen nie eine zweite Buchung. Auch „Oft gegessen“ und das Treffer-Plus öffnen die Portion zur Bestätigung. | 1 |
+| G-25 | **Jeder Eintrag bewahrt seine Geschichte:** Menge, Einheit, damalige Umrechnung, Quelle, alle am Produkt bekannten Nährwerte. Eine spätere Änderung am Produkt ändert alte Einträge nicht. Speicherformat mit Versionsnummer, zusammen mit der Sicherung festgelegt. | 1 |
+| G-26 | **Datenwege und Zustimmung.** Vor dem ersten Senden eines Fotos: Empfänger, Zweck, was übertragen wird, Speicherregel; daneben „Ohne Senden eintragen“. Kein Senden beim bloßen Öffnen der Kamera. Fortschrittsfotos gehen nie in die Teller-Auswertung. | 1 |
+| G-27 | **Foto-Abnahme** (verknüpft mit G-15): gewogene Teller mit Resten, kcal und Eiweiß getrennt, Breite der Spanne, Wartezeit und Kosten, am ältesten unterstützten iPhone. | 1 |
+| G-28 | **Einzel- und Sammelbuchung**, eigenes Lebensmittel aus Strichcode oder Etikett („je 100 g“ oder „je Portion“ sichtbar), Strichcode direkt von „Heute“ und Tagebuch, unbekannter Code führt zu Etikett oder Handeingabe. | 2 |
+| G-29 | **Berichtigen:** Menge, Zeit, Tag einer Mahlzeit; Gewicht nachtragen, ändern, löschen. Die Berichtigung ändert die heutige Rechnung; frühere angenommene Vorschläge bleiben mit Datum stehen. Tagespauschale ersetzt Einzelwerte oder umgekehrt, nie still addieren. Geplantes zählt erst nach Bestätigung. | 2 |
+| G-30 | **Sicherung:** verschlüsselt, auf einem zweiten iPhone wieder einlesbar; eine kaputte Sicherung beschädigt nichts. Getrennt davon der lesbare Export. „Käufe wiederherstellen“ heißt nie Datenrettung. | 2 |
+| G-31 | **Nährwerte ehrlich summieren:** nur Bekanntes; bei Lücken „mindestens 6 g bekannt, Angaben bei 2 von 4 Einträgen“. Neben jedem Durchschnitt die Datenbasis („2 von 7 Tagen“). | 2 |
+| G-32 | **Schutz mit Vorrangregel:** Schutzfall, Pause, wenig Appetit und Zielsperre können gleichzeitig gelten, die strengere Regel gewinnt. Ein gesperrtes Ziel ändert sich nie von selbst. Im Schutzfall keine Restwerte, Steigerungen, Serien, Mitteilungen. Widget und Sperrbildschirm zeigen sensible Restwerte nur, wenn der sofortige Widerruf nachweisbar ist. | 3 |
+| G-33 | **Ziel und Plan:** Ziel und Tempo ohne Fragebogen ändern, „Gilt ab …“ vor dem Speichern, Ziel-Verlauf, Halten, Wochen-Abgleich mit Grundlage, annehmen oder folgenlos ablehnen. | 3 |
+| G-34 | **Kauf und Hilfe als Zustände:** Test, Kontingent, erste Abbuchung, Abbruch, ausstehender Kauf, nach Ablauf lesen, exportieren, löschen; Hilfe ohne Abo; Fehlerbericht zeigt vorher, was er enthält. | 3 |
+| G-35 | **Abnahme am Gerät:** Kernweg mit VoiceOver, größter Schrift, „Bewegung reduzieren“, schlechtem Netz, verweigerter Kamera, App-Wechsel, Neustart. Kein Simulatorwert ersetzt das. | 1 bis 3 |
+| G-36 | **Die 202er-Liste als Abnahmeverzeichnis** mit zwei getrennten Spalten: Entscheidung (gleichwertig, lokale Lösung, bewusste Ausnahme, später) und Baustatus mit Beleg. Fehler in der Liste dort berichtigen (z. B. Siri). | sofort |
+| G-37 | **Kosten- und Ausfallgrenze je Tarif:** was ein brauchbar gebuchtes Foto kostet und was bei Ausfall des Anbieters passiert. | 1 |
 
-Die Navigationskarte wird nach meinen acht Änderungen und Abschnitt G bereinigt: eine Fassung, alte Wege gestrichen,
-„App und Daten“ mit sichtbarem Namen statt nur einem Symbol.
+### 4.2 Reihenfolge: vier Bau-Wellen (von OpenAI, übernommen)
 
-**Wo ich OpenAI nicht folge:**
-- OpenAI will Schritte, weitere Körpermaße und Körperfett zum Start als Abweichung führen. Der Inhaber will alle
-  Funktionen. Mein Vorschlag: Schritte und Körpermaße als ausdrücklich eingeschaltete Zusatzfunktion bauen. **Körperfett
-  aus dem Foto schätzen bauen wir nicht**, weil wir dafür keine belastbare Zahl liefern können (Messlatte Nr. 38);
-  Körperfett von Hand oder aus Apple Health eintragen geht.
-- OpenAI stellt die Foto-Auswertung auf dem iPhone selbst als Möglichkeit hin. Das ist derzeit nicht gut genug; wir
-  bleiben bei der Auswertung über das Netz mit klarem Hinweis.
+1. **Kaufgrund und Datengrundlage beweisen:** Startumfang, Datenwege, Foto-Abnahme mit Resten, Portions-Korrektur,
+   Entwurf, Speicherformat. Test: ein fester Satz Teller läuft am ältesten iPhone durch den echten Ablauf.
+2. **Tagebuch belastbar:** Einzel- und Sammelbuchung, eigenes Produkt, Berichtigen, Export, Sicherung. Test: Eintrag bei
+   verspäteter Foto-Antwort von Hand, Menge und Gewicht berichtigen, Sicherung auf zweitem iPhone öffnen, genau ein
+   richtiger Eintrag.
+3. **Schutz, Plan und Verkauf:** Vorrangregel, Sperre, Ziel-Verlauf, Abgleich, „App und Daten“, Hilfe, Kaufzustände.
+4. **Erste drei Monate:** Rezepte nach gekochtem Gewicht, Kopieren und Planen, Wochenmittel, Nährstoffquellen,
+   freiwillige Maße; Health-Erweiterungen erst nach dem Konflikt-Test; Watch und iPad eigene Entscheidung.
 
-## 4. Strittige Punkte: Das entscheidet der Inhaber
+Die Design-Etappe (Leitfaden) läuft nicht danach, sondern in jeder Welle mit: Jede neue Seite wird gleich nach dem
+Leitfaden gebaut. Abschnitt 5 der Vertiefung beschreibt zehn Stellen wörtlich, an denen GainPlate sichtbar besser führen
+kann als MacroFactor (erster Tag, erste Übertragung, Reste, Wartezeit, Sammel-Teller, unbekannter Strichcode,
+Berichtigen, Woche mit Lücken, Sperre, Gerätewechsel). Diese zehn gelten als Vorgabe für den GainPlate-Strang.
 
-| Nr. | Frage | Möglichkeit A | Möglichkeit B | Empfehlung (OpenAI und ich) |
+### 4.3 Wo ich OpenAI nachgebe
+
+- **Schritte und weitere Health-Daten:** Erst muss der vorhandene Gewichts-Import Berichtigen, Löschen und erneutes
+  Einlesen sauber überstehen. Vorher keine neue Datenart. Vorhandene freiwillige Maße bleiben.
+- **Trainingstag:** Zwei Regler nebeneinander lösen es nicht. „Zuschlag“ und „Wochensumme verteilen“ schließen sich
+  aus; es kann immer nur eine Rechenart aktiv sein.
+- **Modellfrage:** Sie gehört an den Anfang, nicht ans Ende, weil sie Ergebnis-Bildschirm und Foto-Kontingent bestimmt.
+
+### 4.4 Wo ich OpenAI nicht folge
+
+- OpenAI stuft rund 40 der 202 Zeilen als „bewusst nicht bauen“ ein (z. B. Periode, Körpervergleich teilen, zweiter
+  Trend-Rechenweg, Diät-Pausen, Community, Kochbuch-Foto). Der Inhaber hat gesagt: keine bewusste Kürzung. Ich führe
+  diese Zeilen deshalb als „später, zweite Ebene“ und nicht als gestrichen, bis der Inhaber anders entscheidet (Punkt 1 unten).
+  Ausnahme bleibt: Körperfett aus dem Foto schätzen wir nicht (keine belastbare Zahl).
+- Bereits gebaute Teile (Widgets, Sperrbildschirm) nehme ich nicht heraus; sie müssen aber G-32 erfüllen.
+
+## 5. Das entscheidet der Inhaber
+
+| Nr. | Frage | Möglichkeit A | Möglichkeit B | Empfehlung |
 |---|---|---|---|---|
-| 1 | Was heißt „alle Funktionen“ genau? | Wörtlich alles, auch Konto, Cloud, öffentlicher Beitrag zur Lebensmittel-Datenbank, Hilfe-Bot, Apple Watch. Dann brauchen wir Server und Konten, und „nur auf dem iPhone“ gilt nicht mehr. | Jede Aufgabe gleichwertig lösen, aber lokal. Was nicht lokal geht, steht offen als Ausnahme in der Liste. | **B.** Passt zu „Konto-Funktionen als gleichwertige lokale Lösung“. Apple Watch und iPad später als eigene Stufe. |
-| 2 | Ab wann darf eingereicht werden? | Erst wenn möglichst alle 202 Zeilen gebaut sind. | Wenn Kernablauf, Schutz, Sicherung und Kauf am Gerät bewiesen sind; der Rest folgt in Updates und steht sichtbar in der Liste. | **B.** Sonst vergehen Wochen ohne echte Nutzer. Achtung: Das ändert die bisherige Ansage „alles vor dem Start“. |
-| 3 | Schritte, weitere Körpermaße, Körperfett? | Als Zusatzfunktion zum Einschalten bauen (ohne Kalorien-Gutschrift für Sport, Körperfett nur eingetragen, nie aus dem Foto geschätzt). | Zum Start weglassen und als Ausnahme führen. | **A**, aber nach dem Kernablauf. OpenAI rät zu B. |
-| 4 | Trainingstag | Zuschlag oben drauf, Ruhetage bleiben. | Feste Wochensumme anders verteilen. | **A als Standard**, B als eigener Regler für Kenner. Beim Zunehmen darf ein Trainingstag nie andere Tage kürzen. |
-| 5 | Modell für die Foto-Schätzung | Bei Terra bleiben. | Stärkeres Modell oder zwei Schätzungen. | Offen. Kommt mit Zahlen, sobald Etappe 1 und 2 stehen (Freigaberegel G-15 ist mit Terra noch nicht erfüllt). |
+| 1 | **Was heißt „alle Funktionen“?** | Wörtlich alles, auch Konto, Cloud, öffentlicher Beitrag, Hilfe-Bot, Community, Apple Watch. Braucht Server und Konten; „nur auf dem iPhone“ gilt dann nicht mehr. | Jede Aufgabe gleichwertig, aber lokal. Was nicht lokal geht, steht offen als Ausnahme in der Liste. Alles andere wird gebaut, aber in Wellen. | **B** (OpenAI und ich). Woran man einen Fehler merkt: Gerätewechsler finden ihre Sicherung nicht, oder Käufer erwarten laufenden Abgleich. |
+| 2 | **Ab wann einreichen?** | Erst wenn alle Zeilen gebaut sind. | Nach Welle 3 (Kaufgrund bewiesen, Tagebuch belastbar, Schutz und Kauf geprüft), mit einem Kauftext, der nur beschreibt, was wirklich drin ist. Welle 4 folgt als Updates. | **B.** Das ändert die Ansage „alles vor dem Start“ und braucht deshalb ein ausdrückliches Ja. |
+| 3 | **Modell-Vergleich für die Foto-Schätzung jetzt?** | Jetzt einen kleinen Vergleich fahren (Terra, stärkeres Modell, Terra mit gezielter Rückfrage), an gewogenen Tellern mit Resten, kcal und Eiweiß getrennt. Kostet einmalig wenige Euro. | Bei „Terra bleibt, kein Vergleich“ bleiben (Entscheidung von heute 15:26 Uhr). Dann bleibt G-15 offen. | **A.** Ohne das bleibt der Kaufgrund unbewiesen. Es kostet Geld, deshalb nur mit Ja. |
+| 4 | **Trainingstag** | Nur „Zuschlag oben drauf“. Kein Tag wird je gekürzt. | Zusätzlich für Kenner „Wochensumme verteilen“, als eigene, stattdessen gewählte Rechenart. | **A zum Start**, B später, wenn Nutzer danach fragen. |
+| 5 | **Der Satz zum Datenschutz** | „Alle Daten bleiben auf dem iPhone“ beibehalten. | Genauer: „Dein Tagebuch wird auf diesem iPhone geführt. Fotos werden nur zur Auswertung gesendet, wenn du das wählst.“ Dazu vor dem ersten Foto Empfänger und Speicherregel nennen. | **B.** Die Regel selbst bleibt (wir speichern nichts auf Servern). Nur der Satz wird ehrlicher, weil das Foto zur Auswertung das iPhone verlässt und wir die Speicherregel des KI-Anbieters nennen müssen. |
 
 **Schon entschieden, wenn der Inhaber nicht widerspricht** (OpenAI und ich einig): „Heute“ ist jeden Tag gleich
-aufgebaut; die mittlere Taste öffnet direkt die Teller-Kamera, Suche und Strichcode stehen sichtbar daneben; eine
-einzelne Mahlzeit wird direkt gebucht, Sammeln ist freiwillig; die Auswertung des Fotos bleibt über das Netz mit klarem
-Hinweis davor.
+aufgebaut. Die mittlere Taste öffnet direkt die Teller-Kamera; Suche und Strichcode stehen sichtbar daneben. Eine
+einzelne Mahlzeit wird ohne Umweg gebucht, aber immer mit Bestätigung der Menge; Sammeln ist freiwillig. Die Auswertung
+des Fotos bleibt über das Netz. Neue Health-Daten erst nach dem Konflikt-Test.
 
-## 5. Noch nicht geprüft
+## 6. Noch offen
 
-- Das lange BULKR-Video ist noch nicht lückenlos an OpenAI gegangen (nur die Beschreibung). Das folgt.
-- Neue Bildschirmfotos von GainPlate nach dem Umbau gibt es noch nicht. OpenAI urteilt über das Soll, nicht über den
-  heutigen Stand der App.
+- Runde 3 (Bewegung und Übergänge) läuft; das Ergebnis geht in den Design-Leitfaden.
+- BULKR-Video lückenlos: wartet auf die Freigabe der Datei.
+- Neue Bilder von GainPlate nach dem Umbau: dann urteilt OpenAI über die App selbst, nicht über die Unterlagen.
