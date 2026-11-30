@@ -14,4 +14,6 @@
 # Lauf 20: Vertiefung des Vollvideo-Urteils ohne Zeitdruck (Lücken im eigenen Urteil, Funktionsliste nach Gewicht, strittige Punkte, Widerspruch zur Stellungnahme)
 # erledigt: vertiefung-vollvideo-1: docs/qualitaet/gegenlesen/eingabe/vertiefung-vollvideo-auftrag.md docs/qualitaet/gegenlesen/eingabe/video-macrofactor-1-urteil-ohne-anhang.md docs/qualitaet/gegenlesen/stellungnahme-vollvideo-1.md docs/qualitaet/gegenlesen/eingabe/video-macrofactor-funktionen-vollstaendig.md docs/qualitaet/gegenlesen/eingabe/video-macrofactor-abgleich-gainplate.md docs/qualitaet/gegenlesen/eingabe/video-navigationskarte.md
 # Lauf 21: Bewegung und Übergänge in MacroFactor, zehn dichte Bildfolgen mit acht Bildern je Sekunde (272 Bilder)
-video-bewegung-macrofactor-1: docs/qualitaet/gegenlesen/eingabe/video-bewegung-macrofactor-bilder.enc
+# erledigt: video-bewegung-macrofactor-1: docs/qualitaet/gegenlesen/eingabe/video-bewegung-macrofactor-bilder.enc
+# Lauf 22: ganzes BULKR-Video lückenlos (73 Bilder), Urteil und Gegenprüfung des GainPlate-Solls
+video-bulkr-1: docs/qualitaet/gegenlesen/eingabe/video-bulkr-bilder.enc docs/qualitaet/gegenlesen/eingabe/video-bulkr-hinweise.md docs/qualitaet/gegenlesen/eingabe/funktion-gainplate-soll.md docs/qualitaet/gegenlesen/eingabe/video-navigationskarte.md docs/design/PREMIUM_LEITFADEN.md docs/qualitaet/gegenlesen/funktion-gainplate-1.md docs/qualitaet/gegenlesen/stellungnahme-vollvideo-1.md
