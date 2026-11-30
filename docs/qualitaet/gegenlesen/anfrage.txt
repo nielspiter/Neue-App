@@ -19,3 +19,5 @@
 # erledigt: video-bulkr-1: docs/qualitaet/gegenlesen/eingabe/video-bulkr-bilder.enc docs/qualitaet/gegenlesen/eingabe/video-bulkr-hinweise.md docs/qualitaet/gegenlesen/eingabe/funktion-gainplate-soll.md docs/qualitaet/gegenlesen/eingabe/video-navigationskarte.md docs/design/PREMIUM_LEITFADEN.md docs/qualitaet/gegenlesen/funktion-gainplate-1.md docs/qualitaet/gegenlesen/stellungnahme-vollvideo-1.md
 # Lauf 23: Bezahlmodell GainPlate, Gratis-Stufe gegen Testzeitraum (Wunsch des Inhabers 30.11.)
 # erledigt: frage-bezahlmodell-1: docs/qualitaet/gegenlesen/eingabe/strategie-bezahlmodell-auftrag.md docs/qualitaet/gegenlesen/eingabe/strategie-bezahlmodell-vorschlag.md
+# Lauf 24: Navigationskarte Fassung 3 nach dem Kaskaden-Prinzip (G-44)
+frage-navigationskarte-3: docs/qualitaet/gegenlesen/eingabe/frage-navigationskarte-auftrag.md docs/qualitaet/gegenlesen/eingabe/navigationskarte-fassung3.md
