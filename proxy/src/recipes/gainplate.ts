@@ -6,8 +6,8 @@ const nutrients = { kcal: num, protein_g: num, carbs_g: num, fat_g: num };
 export const recipe: AnalysisRecipe = {
   id: "gainplate",
   schemaName: "meal_analysis",
-  /** 2: Portions-Rückfrage (household_measure, main_uncertainty). 3: Größenbezug (size_anchor). Siehe Apps/GainPlate/G15-HEBEL.md. */
-  version: "3",
+  /** 2: Portions-Rückfrage (household_measure, main_uncertainty). 3: Größenbezug (size_anchor). 4: kleine Mengen zählen. Siehe Apps/GainPlate/G15-HEBEL.md. */
+  version: "4",
   /** Eintragen per Text ohne Foto („2 Scheiben Brot mit Käse“), Text steht in context.description. */
   allowsTextOnly: true,
   schema: obj({
@@ -37,6 +37,7 @@ Rules:
 - Consistency: the same photo must give the same numbers. Estimate grams from fixed anchors (dinner plate about 26 cm, bowl about 15 cm, fork about 19 cm, slice of bread about 40 g, egg about 55 g), round each item to 10 g and use standard nutrition values (USDA / BLS) for the named food, not a guess of your own.
 - Photo estimates tend to come out too low on full plates. Use these fixed anchors so the same plate always gets the same grams: a heaped portion holds about 1.5 times a flat one of the same area; a palm-sized cooked piece of meat or fish is 130 g; a chicken thigh with bone has 130 g edible; a handful of nuts is 30 g; a quarter avocado is 40 g; 10 olives are 40 g; a thin slice of cheese is 20 g. List energy-dense items (nuts, seeds, cheese, avocado, olives, bacon, sausage, poultry skin, fatty fish, fried potatoes) as separate items when visible.
 - Small portions: do not scale a small plate, a snack plate, a side dish or a few pieces up to a normal meal. Count the visible pieces, estimate the weight of each piece and add them up; a few pieces of fruit, sausage, crackers or a small bowl of grains and vegetables is often only 100 to 300 kcal. Never assume more food than is visible.
+- Small amounts (snacks, single pieces, a small bowl, a side, a few bites, under about 300 kcal): count explicitly. Count the pieces, slices or spoonfuls you see, write that count in household_measure (e.g. "8 almonds", "3 crackers", "2 tablespoons", "1 small bowl, about 1/2 cup"), and take the grams from the count times a typical piece weight. Do not round a small amount up to a standard serving.
 - Size reference: judge the amount against a reference of known size in the photo: cutlery (fork about 19 cm, spoon, knife), a hand or fingers, the plate or bowl rim, a glass, or packaging with a printed size. size_anchor names the reference you actually used in a few words (e.g. "fork next to the plate", "hand", "plate rim"); if there is none, size_anchor is an empty string and confidence is never "high".
 - If the amount is hard to judge (close-up without plate or cutlery for scale, food partly out of frame, unusual container), confidence is "low" and confidence_reason says that the amount is unclear. A wide honest range is better than a narrow wrong one.
 - Raw or uncooked ingredients and groceries that are not a ready-to-eat meal (raw meat or fish, dry pasta or rice, unpeeled or unwashed produce in a bag, a pile of shopping): recognise them, but say in meal_name and note that it is raw and not a prepared meal, confidence is never "high", and estimate only what is shown.

@@ -75,14 +75,58 @@ enum MealEstimate {
         return .low
     }
 
+    /// Mindestbreite in absoluten Zahlen (G-15-Hebel 3): Kleine Portionen lagen prozentual am weitesten daneben.
+    /// Eine Spanne reicht darum immer mindestens 60 kcal und 5 g Eiweiß unter und über den Schätzwert.
+    static let minKcalHalfWidth = 60.0
+    static let minProteinHalfWidth = 5.0
+
+    /// Spanne auf mindestens ±`minHalf` um den Schätzwert erweitert (unten abgerundet, oben aufgerundet auf `step`).
+    static func widened(_ r: (low: Double, high: Double), value: Double, minHalf: Double,
+                        step: Double) -> (low: Double, high: Double) {
+        guard value > 0 else { return r }
+        let low = min(r.low, max(((value - minHalf) / step).rounded(.down) * step, 0))
+        let high = max(r.high, ((value + minHalf) / step).rounded(.up) * step)
+        return (low, high)
+    }
+
+    /// Passt die Spanne in die Höchstbreite (obere durch untere Grenze)?
+    static func fits(_ r: (low: Double, high: Double), cap: Double) -> Bool {
+        r.low > 0 && r.high <= r.low * cap + 1e-9
+    }
+
+    /// Bei „niedrig“ darf auch die Mindestbreite das Höchstmaß nicht sprengen (G-15: „niedrig“ höchstens 2,2-fach):
+    /// Dann bleibt die untere Grenze der Faktor-Spanne, und die obere wächst nur bis zum Höchstmaß.
+    static func capped(_ wide: (low: Double, high: Double), base: (low: Double, high: Double), cap: Double,
+                       step: Double) -> (low: Double, high: Double) {
+        if fits(wide, cap: cap) || wide == base { return wide }
+        guard base.low > 0 else { return base }
+        let high = max(min(wide.high, (base.low * cap / step).rounded(.down) * step), base.high)
+        return (base.low, high)
+    }
+
+    /// Eine Stufe tiefer: „hoch“ → „mittel“ → „niedrig“.
+    static func lower(_ c: Confidence) -> Confidence { c == .high ? .medium : .low }
+
     /// Kalorien- und Eiweiß-Spanne eines Tellers samt angezeigter Stufe; dieselbe Regel für Foto und Text.
+    /// 1. Stufe aus KI und Rückfrage (`tier`). 2. Spanne nach den Faktoren der Stufe (`range`, unverändert).
+    /// 3. Mindestens ±60 kcal; passt das nicht in die Höchstbreite der Stufe, eine Stufe tiefer (bis „niedrig“).
+    /// 4. Eiweiß mindestens ±5 g, aber nur bis zur Eiweiß-Höchstbreite der Stufe; die Stufe bestimmen die Kalorien.
     static func plateSpan(kcal: Double, protein: Double, confidence: Confidence, mixedDish: Bool,
                           question: PlateQuestion = .none, state: QuestionState = .open) -> PlateSpan {
-        let t = tier(confidence, mixedDish: mixedDish, question: question, state: state)
+        var t = tier(confidence, mixedDish: mixedDish, question: question, state: state)
         // `t` enthält das gemischte Gericht schon, darum hier ohne `mixedDish`.
-        let k = range(kcal: kcal, confidence: t, mixedDish: false)
+        var k = range(kcal: kcal, confidence: t, mixedDish: false)
+        var wide = widened(k, value: kcal, minHalf: minKcalHalfWidth, step: 10)
+        while kcal > 0 && t != .low && !fits(wide, cap: maxRatio(confidence: t, protein: false)) {
+            t = lower(t)
+            k = range(kcal: kcal, confidence: t, mixedDish: false)
+            wide = widened(k, value: kcal, minHalf: minKcalHalfWidth, step: 10)
+        }
+        let kc = capped(wide, base: k, cap: maxRatio(confidence: t, protein: false), step: 10)
         let p = proteinRange(protein: protein, confidence: t, mixedDish: false)
-        return PlateSpan(low: k.low, high: k.high, proteinLow: p.low, proteinHigh: p.high, shown: t)
+        let pw = widened(p, value: protein, minHalf: minProteinHalfWidth, step: 1)
+        let pc = capped(pw, base: p, cap: maxRatio(confidence: t, protein: true), step: 1)
+        return PlateSpan(low: kc.low, high: kc.high, proteinLow: pc.low, proteinHigh: pc.high, shown: t)
     }
 
     /// Spanne und angezeigte Stufe für eine Antwort der KI (Foto oder Text), gleiche Regel wie im Foto-Ergebnis.

@@ -1153,4 +1153,56 @@ final class GainPlanTests: XCTestCase {
         XCTAssertEqual(tips, [T("scan.tip.anchor")])
         XCTAssertNotEqual(T("scan.tip.anchor"), "scan.tip.anchor")
     }
+
+    // MARK: G-15-Hebel 3: Mindestbreite für kleine Portionen
+
+    func testSmallPortionsKeepAbsoluteMinimumWidth() {
+        // Große Teller: unverändert die Faktor-Spanne.
+        let big = MealEstimate.plateSpan(kcal: 700, protein: 40, confidence: .medium, mixedDish: false)
+        let factor = MealEstimate.range(kcal: 700, confidence: .medium, mixedDish: false)
+        XCTAssertEqual(big.low, factor.low); XCTAssertEqual(big.high, factor.high)
+        XCTAssertEqual(big.shown, .medium)
+        // 300 kcal „mittel“: mindestens ±60 kcal und weiter höchstens 1,6-fach.
+        let mid = MealEstimate.plateSpan(kcal: 300, protein: 12, confidence: .medium, mixedDish: false)
+        XCTAssertEqual(mid.shown, .medium)
+        XCTAssertEqual(mid.low, 230); XCTAssertEqual(mid.high, 360)
+        // 200 kcal: ±60 passt nicht in 1,6-fach, also „niedrig“ statt einer zu engen Spanne.
+        let small = MealEstimate.plateSpan(kcal: 200, protein: 6, confidence: .medium, mixedDish: false)
+        XCTAssertEqual(small.shown, .low)
+        XCTAssertEqual(small.low, 130); XCTAssertEqual(small.high, 280)
+        // Auch „hoch“ wird bei sehr kleinen Mengen „niedrig“, und die Antwort auf die Frage ändert daran nichts.
+        let snack = MealEstimate.plateSpan(kcal: 120, protein: 3, confidence: .high, mixedDish: false)
+        XCTAssertEqual(snack.shown, .low)
+        let answered = MealEstimate.plateSpan(kcal: 150, protein: 3, confidence: .medium, mixedDish: false,
+                                              question: .portion, state: .answered)
+        XCTAssertEqual(answered.shown, .low)
+        // Eiweiß: mindestens ±5 g, wo die Höchstbreite es zulässt.
+        let protein = MealEstimate.plateSpan(kcal: 700, protein: 15, confidence: .low, mixedDish: false)
+        XCTAssertLessThanOrEqual(protein.proteinLow, 10); XCTAssertGreaterThanOrEqual(protein.proteinHigh, 20)
+        // Freigaberegel G-15 für jede Größe: „hoch/mittel“ ≤ 1,6-fach und ±60 kcal, „niedrig“ ≤ 2,2-fach,
+        // Schätzwert immer in der Spanne, Eiweiß in seiner Höchstbreite.
+        for kcal in stride(from: 15.0, through: 1600, by: 13) {
+            for c in [Confidence.high, .medium, .low] {
+                for state in [QuestionState.open, .answered] {
+                    let s = MealEstimate.plateSpan(kcal: kcal, protein: kcal / 20, confidence: c, mixedDish: false,
+                                                   question: c == .high ? .none : .portion, state: state)
+                    XCTAssertGreaterThan(s.low, 0, "\(kcal)")
+                    XCTAssertLessThanOrEqual(s.low, kcal); XCTAssertGreaterThanOrEqual(s.high, kcal * 0.99)
+                    if s.shown == .low {
+                        XCTAssertLessThanOrEqual(s.high / s.low, 2.2, "\(kcal) kcal \(c)")
+                    } else {
+                        XCTAssertLessThanOrEqual(s.high / s.low, 1.6, "\(kcal) kcal \(c)")
+                        XCTAssertGreaterThanOrEqual(kcal - s.low, 60 - 1e-9, "\(kcal)")
+                        XCTAssertGreaterThanOrEqual(s.high - kcal, 60 - 1e-9, "\(kcal)")
+                    }
+                    let pCap = MealEstimate.maxRatio(confidence: s.shown, protein: true)
+                    if s.proteinLow > 0 { XCTAssertLessThanOrEqual(s.proteinHigh, s.proteinLow * pCap + 1e-9) }
+                }
+            }
+        }
+        // Text-Einträge folgen derselben Regel.
+        let text = MealAnalysis(isFood: true, mealName: "Apfel", items: [], total: Nutrients(kcal: 90, protein: 0, carbs: 22, fat: 0),
+                                confidence: "medium", gainTip: "", note: "")
+        XCTAssertEqual(MealEstimate.span(for: text).shown, .low)
+    }
 }

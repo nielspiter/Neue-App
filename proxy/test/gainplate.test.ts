@@ -89,3 +89,11 @@ test("gainplate: Größenbezug benennen, ohne Bezug nie hoch", () => {
   assert.equal(anchored.main_uncertainty, "none");
   assert.equal(anchored.size_anchor, "Gabel neben dem Teller");
 });
+
+test("gainplate: kleine Mengen werden ausdrücklich gezählt", () => {
+  const text = recipe.system("de");
+  assert.match(text, /Small amounts \(snacks, single pieces, a small bowl/);
+  assert.match(text, /write that count in household_measure/);
+  assert.match(text, /Do not round a small amount up to a standard serving/);
+  assert.equal(recipe.version, "4");
+});
