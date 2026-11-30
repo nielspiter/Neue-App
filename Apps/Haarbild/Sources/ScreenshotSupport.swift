@@ -23,7 +23,7 @@ enum ScreenshotSupport {
             ]),
             now: start
         )
-        // Drei Checks mit ruhiger, realistischer Entwicklung (Ansatz stabil, Oberkopf leicht besser).
+        // Drei Checks, eine stimmige Geschichte: kleine Schwankungen unter der Schwelle, also überall „kein deutlicher Unterschied“.
         let steps: [(days: Int, hairline: Double, top: Double, crown: Double)] = [
             (-58, 5, 5.5, 6.5),
             (-30, 5, 6, 6.5),
@@ -47,7 +47,7 @@ enum ScreenshotSupport {
                     CareSuggestion(title: T("demo.care.2"), detail: T("demo.care.2.d"), reason: T("demo.care.2.r"), frequency: "per_wash"),
                     CareSuggestion(title: T("demo.care.3"), detail: T("demo.care.3.d"), reason: T("demo.care.3.r"), frequency: "weekly")
                 ],
-                changeVsPrevious: index > 0 ? T("demo.change") : "",
+                changeVsPrevious: "",
                 comparable: index > 0 ? "yes" : "first", comparableNote: "",
                 seeDoctor: false, doctorReason: "",
                 summary: T("demo.summary"), note: ""

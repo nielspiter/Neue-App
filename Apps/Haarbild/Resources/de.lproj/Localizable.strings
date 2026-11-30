@@ -158,7 +158,7 @@
 "today.streak" = "%d Tage am Stück";
 "today.last" = "Letzter Check am %@";
 "today.last.hint" = "Öffnet die Zeitreise";
-"today.stage" = "%@: %@";
+"today.stage" = "%@: ähnelt %@ (Schätzung aus Fotos)";
 
 "care.massage" = "Kopfhaut-Massage";
 "care.massage.d" = "Vier Minuten mit den Fingerkuppen in kleinen Kreisen.";
@@ -252,7 +252,7 @@
 "plan.chart.date" = "Datum";
 "plan.chart.density" = "Dichte";
 "plan.chart.zone" = "Zone";
-"plan.chart.d" = "Geschätzte Dichte-Stufe je Zone. Wichtig ist der Trend über Monate, nicht ein einzelner Check.";
+"plan.chart.d" = "Geschätzte Dichte-Stufe je Zone aus deinen Fotos. Die Stufe wechselt nur, wenn ein Check einen deutlichen Unterschied zeigt, genau wie im Ergebnis.";
 "plan.empty.title" = "Noch kein Verlauf";
 "plan.empty.body" = "Nach deinem ersten Check entsteht hier deine Kurve.";
 "plan.stat.checks" = "Checks";
@@ -300,10 +300,9 @@
 "badge.half_year" = "Halbes Jahr";
 "badge.half_year.d" = "Sechs Monate beobachtet";
 
-"demo.summary" = "Beispiel: Leichte Geheimratsecken, Oberkopf und Wirbel dicht. Die Routine wirkt, der Verlauf ist stabil.";
-"demo.pattern" = "Beispiel: Leichte Ecken an den Schläfen, sonst gleichmäßig.";
+"demo.summary" = "Leichte Geheimratsecken, Oberkopf und Wirbel dicht. Seit dem letzten Check ist kein deutlicher Unterschied zu sehen.";
+"demo.pattern" = "Leichte Ecken an den Schläfen, sonst gleichmäßig.";
 "demo.hairType" = "fein, glatt, dunkelblond";
-"demo.change" = "Beispiel: Im Vergleich zum letzten Mal wirkt der Oberkopf etwas dichter. Licht und Winkel sind ähnlich.";
 "demo.zone.hairline" = "Ecken leicht zurückgesetzt, Mitte geschlossen.";
 "demo.zone.top" = "Gleichmäßig, Kopfhaut scheint kaum durch.";
 "demo.zone.crown" = "Wirbel normal ausgeprägt.";
@@ -318,7 +317,7 @@
 "result.compare.partly" = "Nur bedingt vergleichbar";
 "result.compare.d" = "Licht, Winkel oder Haarzustand weichen vom letzten Mal ab. Die Veränderung ist deshalb unsicher.";
 "reveal.price" = "Die ersten 2 Haar-Checks sind gratis und vollständig. Danach geht es mit Premium weiter, als Monats- oder Jahresabo, jederzeit kündbar.";
-"plan.chart.d.treat" = "Geschätzte Dichte-Stufe je Zone. Gestrichelte Linien: Start einer Behandlung oder Pflege-Änderung.";
+"plan.chart.d.treat" = "Geschätzte Dichte-Stufe je Zone aus deinen Fotos; Wechsel nur bei deutlichem Unterschied. Gestrichelt: Start einer Behandlung oder Pflege-Änderung.";
 "treat.title" = "Behandlungen und Änderungen";
 "treat.add" = "Behandlung festhalten";
 "treat.empty" = "Halte fest, was du wann begonnen hast, zum Beispiel ein neues Shampoo oder eine ärztliche Behandlung. Dann siehst du im Verlauf, was danach passiert ist.";
@@ -346,7 +345,7 @@
 "verdict.thinner" = "Etwas lichter";
 "verdict.notComparable" = "Nicht vergleichbar";
 "result.hero.first" = "Erster Check";
-"result.hero.stage" = "%@: ähnelt Stufe %@ (Schätzung)";
+"result.hero.stage" = "%@: ähnelt Stufe %@ (Schätzung aus Fotos)";
 "result.unchanged.note" = "Unverändert heißt: auf diesen Fotos ist kein deutlicher Unterschied zu sehen. Es ist keine Aussage über die Gesundheit deiner Haare.";
 "report.title" = "Haarbild: Verlauf für das Gespräch mit der Hautärztin oder dem Hautarzt";
 "report.range" = "Checks vom %@ bis %@";
@@ -410,3 +409,7 @@
 "exclude.closeUp" = "Nahaufnahme, zählt nicht für den Verlauf";
 "exclude.notComparable" = "Nicht vergleichbar, zählt nicht für den Verlauf";
 "report.notCounted" = "Nicht im Verlauf berücksichtigt: %@";
+"plan.chart.grey" = "Grau: Check nicht vergleichbar, zählt nicht";
+"today.last.open" = "In der Zeitreise vergleichen";
+"timeline.mark.ok" = "Vergleichbar";
+"plan.stat.month" = "Monat";

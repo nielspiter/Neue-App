@@ -167,8 +167,11 @@ struct HairResultView: View {
                         confidence
                     }
                     Spacer(minLength: 0)
-                    ScalpMap(density: { analysis.density($0) })
-                        .frame(width: 118)
+                    // Kopf-Figur nur, wenn sich die Zonen unterscheiden; dreimal dieselbe Stufe sagt nichts.
+                    if zonesDiffer {
+                        ScalpMap(density: { analysis.density($0) })
+                            .frame(width: 118)
+                    }
                 }
                 if verdict == .unchanged {
                     Text(T("result.unchanged.note")).font(theme.font(.footnote)).foregroundStyle(.secondary)
@@ -179,6 +182,10 @@ struct HairResultView: View {
                 }
             }
         }
+    }
+
+    private var zonesDiffer: Bool {
+        Set(analysis.visibleZones.map { DensityLevel($0.density) }).count > 1
     }
 
     private var confidence: some View {
@@ -193,7 +200,7 @@ struct HairResultView: View {
     }
 
     private var photoStrip: some View {
-        HStack(spacing: 10) {
+        HStack(alignment: .top, spacing: 10) {
             ForEach(Array(shownImages.prefix(3).enumerated()), id: \.offset) { index, image in
                 VStack(spacing: 6) {
                     Image(uiImage: image)
@@ -203,7 +210,16 @@ struct HairResultView: View {
                         .frame(maxWidth: .infinity)
                         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                     Text(HairZone.allCases[index].title).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                    // Begründung der KI direkt unter dem eigenen Foto.
+                    if let density = analysis.density(HairZone.allCases[index]) {
+                        Text(DensityLevel(density).title).font(theme.font(.caption, weight: .semibold))
+                    }
+                    if let comment = analysis.zones.first(where: { $0.zone == HairZone.allCases[index].rawValue })?.comment, !comment.isEmpty {
+                        Text(comment).font(.caption2).foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                    }
                 }
+                .frame(maxWidth: .infinity, alignment: .top)
             }
             ForEach(min(shownImages.count, 3)..<3, id: \.self) { index in
                 VStack(spacing: 6) {
@@ -281,7 +297,7 @@ struct HairResultView: View {
                 Text(T("result.zones")).font(theme.heading(.headline))
                 ForEach(HairZone.allCases) { zone in
                     ZoneDots(zone: zone, value: analysis.density(zone), previous: previous?.density(zone),
-                             comment: analysis.zones.first { $0.zone == zone.rawValue }?.comment,
+                             comment: nil,
                              notComparable: analysis.comparable == "no")
                 }
                 Text(T("result.zones.d")).font(.caption).foregroundStyle(.secondary)

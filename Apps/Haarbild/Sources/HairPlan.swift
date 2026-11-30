@@ -220,6 +220,56 @@ enum HairMath {
 
     enum Verdict { case first, unchanged, denser, thinner, notComparable }
 
+    /// Ein Punkt im Fahrplan-Diagramm: angezeigte Stufe einer Zone bei einem Check.
+    struct ChartPoint: Equatable {
+        let date: Date
+        let zone: HairZone
+        let level: DensityLevel
+        /// false = Check zählt nicht für den Verlauf (nicht vergleichbar, korrigiert): grau, ändert keine Stufe.
+        let counts: Bool
+    }
+
+    /// Stufen fürs Diagramm, die dem Ergebnis nie widersprechen (Messlatte Nr. 37/38):
+    /// Eine Zone wechselt die Stufe nur, wenn das Ergebnis dieses Checks gegenüber dem vorigen belastbaren Check
+    /// „dichter“ oder „lichter“ sagt und diese Zone sich in dieselbe Richtung deutlich (ab 1,5) verändert hat.
+    /// Sonst bleibt die bisherige Stufe stehen. Nicht zählende Checks erscheinen grau auf der bisherigen Stufe.
+    /// - Parameter checks: in zeitlicher Reihenfolge (älteste zuerst).
+    static func chartPoints(_ checks: [HairCheck]) -> [ChartPoint] {
+        var points: [ChartPoint] = []
+        var shown: [HairZone: DensityLevel] = [:]
+        var lastReliable: HairAnalysis?
+        for check in checks {
+            guard let analysis = check.analysis else { continue }
+            guard check.countsForTrend else {
+                for zone in HairZone.allCases {
+                    if let level = shown[zone] { points.append(ChartPoint(date: check.date, zone: zone, level: level, counts: false)) }
+                }
+                continue
+            }
+            let verdict = verdict(from: lastReliable, to: analysis)
+            for zone in HairZone.allCases {
+                guard let density = analysis.density(zone) else { continue }
+                if let current = shown[zone], let before = lastReliable?.density(zone) {
+                    let zoneTrend = trend(density - before)
+                    let candidate = DensityLevel(density)
+                    if verdict == .denser, zoneTrend == .up, candidate > current { shown[zone] = candidate }
+                    if verdict == .thinner, zoneTrend == .down, candidate < current { shown[zone] = candidate }
+                } else if shown[zone] == nil {
+                    shown[zone] = DensityLevel(density)
+                }
+                if let level = shown[zone] { points.append(ChartPoint(date: check.date, zone: zone, level: level, counts: true)) }
+            }
+            lastReliable = analysis
+        }
+        return points
+    }
+
+    /// Ganze Wochen zwischen zwei Tagen, gerundet (40 Tage = 6 Wochen, nicht 5).
+    static func weeksBetween(_ start: Date, _ end: Date, calendar: Calendar = .current) -> Int {
+        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: start), to: calendar.startOfDay(for: end)).day ?? 0
+        return max(Int((Double(days) / 7).rounded()), 0)
+    }
+
     static func daysUntil(_ date: Date, now: Date = .now, calendar: Calendar = .current) -> Int {
         calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: date)).day ?? 0
     }

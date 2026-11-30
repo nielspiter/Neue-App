@@ -30,10 +30,10 @@ struct TodayView: View {
                     } else if plan?.suggestsDoctor == true {
                         DoctorCard(text: T("doctor.sudden"))
                     }
-                    routineCard
                     if let latest {
                         snapshot(latest)
                     }
+                    routineCard
                     MedicalDisclaimer(text: T("disclaimer")).padding(.top, 4)
                 }
                 .padding(.horizontal, 20)
@@ -151,8 +151,8 @@ struct TodayView: View {
         Button(action: onTimeline) {
             Card {
                 HStack(spacing: 16) {
-                    ScalpMap(density: { check.density($0) })
-                        .frame(width: 96)
+                    ZonePhoto(data: check.photo, cornerRadius: 14)
+                        .frame(width: 72, height: 96)
                     VStack(alignment: .leading, spacing: 6) {
                         Text(T("today.last", check.date.shortDay)).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                         if let analysis = check.analysis {
@@ -164,6 +164,8 @@ struct TodayView: View {
                         if let analysis = check.analysis, analysis.hasStage {
                             InfoPill(T("today.stage", analysis.hairScale.title, analysis.stageText), systemImage: "chart.bar.xaxis", tint: theme.accent)
                         }
+                        Label(T("today.last.open"), systemImage: "square.2.layers.3d")
+                            .font(.caption.weight(.semibold)).foregroundStyle(theme.accent)
                     }
                     Spacer(minLength: 0)
                     Image(systemName: "chevron.right").foregroundStyle(.secondary)

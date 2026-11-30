@@ -151,11 +151,11 @@ struct TimelineScreen: View {
         let new = after.zonePhoto(zone)
         Card(padding: 12) {
             VStack(spacing: 12) {
-                Picker(T("timeline.mode"), selection: $mode) {
-                    Text(T("timeline.mode.blend")).tag(Mode.blend)
-                    Text(T("timeline.mode.side")).tag(Mode.side)
+                // Gut sichtbarer Umschalter (der Standard-Umschalter verschwand auf der hellen Karte).
+                HStack(spacing: 8) {
+                    modeButton(.blend, title: T("timeline.mode.blend"), symbol: "square.on.square")
+                    modeButton(.side, title: T("timeline.mode.side"), symbol: "rectangle.split.2x1")
                 }
-                .pickerStyle(.segmented)
 
                 if old == nil || new == nil {
                     EmptyStateView(systemImage: zone.symbol, title: T("timeline.noZone.title"),
@@ -169,6 +169,7 @@ struct TimelineScreen: View {
                     .overlay(alignment: .topLeading) {
                         tag(blend < 0.5 ? before.date.shortDay : after.date.shortDay)
                     }
+                    .overlay(alignment: .bottomTrailing) { comparableMark(before: before, after: after) }
                     HStack(spacing: 10) {
                         Text(before.date.shortDay).font(.caption).foregroundStyle(.secondary)
                         Slider(value: $blend, in: 0...1)
@@ -182,9 +183,38 @@ struct TimelineScreen: View {
                         ZonePhoto(data: old, cornerRadius: 14).frame(height: 260).overlay(alignment: .topLeading) { tag(before.date.shortDay) }
                         ZonePhoto(data: new, cornerRadius: 14).frame(height: 260).overlay(alignment: .topLeading) { tag(after.date.shortDay) }
                     }
+                    .overlay(alignment: .bottomTrailing) { comparableMark(before: before, after: after) }
                 }
             }
         }
+    }
+
+    private func modeButton(_ value: Mode, title: String, symbol: String) -> some View {
+        let selected = mode == value
+        return Button {
+            withAnimation(.snappy) { mode = value }
+        } label: {
+            Label(title, systemImage: symbol)
+                .font(theme.font(.subheadline, weight: .semibold))
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 9)
+                .foregroundStyle(selected ? theme.onAccent : theme.accent)
+                .background(selected ? AnyShapeStyle(theme.gradient) : AnyShapeStyle(theme.accent.opacity(0.1)), in: Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    /// Marke am Bild: dürfen diese beiden Checks verglichen werden? Gleiche Regel wie Pfeile, Diagramm und Ergebnis.
+    private func comparableMark(before: HairCheck, after: HairCheck) -> some View {
+        let ok = before.countsForTrend && after.countsForTrend
+        return Label(ok ? T("timeline.mark.ok") : T("trend.notComparable"),
+                     systemImage: ok ? "checkmark.seal.fill" : "exclamationmark.triangle.fill")
+            .font(.caption2.weight(.bold))
+            .foregroundStyle(.white)
+            .padding(.horizontal, 8).padding(.vertical, 4)
+            .background((ok ? Color.green : Color.orange).opacity(0.85), in: Capsule())
+            .padding(8)
     }
 
     private func tag(_ text: String) -> some View {
@@ -197,7 +227,7 @@ struct TimelineScreen: View {
     }
 
     private func deltas(before: HairCheck, after: HairCheck) -> some View {
-        let weeks = max((Calendar.current.dateComponents([.day], from: before.date, to: after.date).day ?? 0) / 7, 0)
+        let weeks = HairMath.weeksBetween(before.date, after.date)
         return Card {
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
