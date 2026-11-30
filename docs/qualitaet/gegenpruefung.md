@@ -341,3 +341,23 @@ Wiederwert ruht (Entscheidung des Inhabers, 30.11.2026, 14:27 UTC: alle Apps au�
 Auslegung zu Punkt 2 des Rückfragen-Zusatzes (30.11.2026, 15:35 UTC, vor jedem verdeckten Lauf): Die Antwort auf die Portionsfrage wird aus wahrer Masse geteilt durch die von der KI angenommene Masse nachgestellt. Ein Mensch am Tisch erkennt nur deutliche Unterschiede. Deshalb antwortet der Test „Klein“ erst unter 0,7 und „Groß“ erst über 1,4, dazwischen „Mittel (wie angenommen)“. Voraussetzung ist, dass die App die angenommene Menge sichtbar nennt, sonst antwortet der Test „Weiß ich nicht“.
 
 Stand GainPlate am öffentlichen Satz (Terra, Läufe des Test-Strangs zu den Rezept-Fassungen 2, 3 und 4, 3eas0q d5fbac41): G-15 in keinem Stand bestanden. Fassung 4 mit Antworten: Abstimmung 3 von 10 (hoch/mittel 3 von 9), Kontrolle 9 von 10, aber fünfmal „niedrig“ und fünf Fragen. Kein Teller weit daneben. Kein verdeckter Lauf.
+
+## G-15 Fassung c: gleiche Grenzen, größere Messung (30.11.2026, 23:45 UTC)
+
+Grund: Der Modell-Vergleich (`/mnt/project-files/gainplate/modellvergleich-g15.md`) zeigt, dass Terra mit demselben Rezept auf denselben 10 Tellern einmal 3 und einmal 6 Treffer hat. Zehn Teller je Teil messen also Zufall. Fassung b war bis zum Freigabe-Lauf eingefroren; ich ändere deshalb nicht die Grenzen, sondern nur die Größe der Messung. Festgelegt, bevor es Zahlen zu den neuen Tellern gibt.
+
+Messung: 40 öffentliche Teller (die 20 bisherigen und 20 neu gezogene, vom Test-Strang mit festem Zufallswert gezogen, bevor ein Lauf startet, ohne Überschnitt mit dem verdeckten Satz), jeder Teller dreimal, Terra, ein Rezept-Stand. Kalorien und Eiweiß getrennt. Rückfragen nach dem Zusatz samt Auslegung.
+
+1. Gezählt wird anteilig über alle 120 Schätzungen. Zusätzlich hat jede der drei Wiederholungen eine Untergrenze, damit ein guter Lauf keinen schlechten verdeckt.
+2. Grenzen (in Klammern die Untergrenze je Wiederholung):
+   - „niedrig“ höchstens 30 % (35 %).
+   - „hoch“ und „mittel“: mindestens 70 % in der Spanne (60 %), Breite höchstens 1,6-fach, Eiweiß 1,8-fach.
+   - „niedrig“: Breite höchstens 2,2-fach, Eiweiß 2,5-fach, mindestens 85 % enthalten den wahren Wert.
+   - Mittlere Abweichung höchstens 25 %, Eiweiß 30 % (auch je Wiederholung).
+   - Rückfragen bei höchstens 40 % der Teller (45 %).
+   - Weit daneben (wahrer Wert weniger als die Hälfte oder mehr als das Doppelte der Schätzung): keine einzige der 120.
+   - Die 20 neuen Teller für sich: „hoch“ und „mittel“ mindestens 65 % in der Spanne. Das schützt davor, dass nur die alten Teller eingeübt sind.
+3. Streuung ist ein eigenes Kriterium: Je Teller wird der größte durch den kleinsten Schätzwert der drei Wiederholungen geteilt (Kalorien, vor der Antwort auf eine Rückfrage). Bei mindestens 85 % der Teller höchstens 1,3, bei keinem Teller über 1,6.
+4. Verdeckter Lauf: erst wenn der öffentliche Satz nach 1 bis 3 besteht. Ein Lauf, alle verdeckten Teller dreimal, derselbe Rezept-Stand, dieselben Grenzen anteilig über alle Schätzungen, Streuung wie 3. Kein zweiter Versuch mit demselben Stand. Fällt er durch, braucht es eine benannte Änderung und ein erneutes Bestehen am öffentlichen Satz. Schutzfälle, Texteingabe und Sperrfehler wie bisher.
+
+Fassung c ersetzt die Zählung „je 10 Teller“ aus Fassung b und bleibt bis zum Freigabe-Lauf unverändert. Den Lauf startet der Test-Strang erst mit dem Ja des Inhabers.
