@@ -90,5 +90,4 @@ light
 10f-das-esse-ich-nicht -shotStage 2 -seedDemo YES -startTab profile -showExclusions YES
 10g-meine-gerichte -shotStage 2 -seedDemo YES -startTab profile -showMyFoods YES
 10h-wochenplan-kein-gericht -shotStage 2 -seedDemo YES -startTab profile -showWeekPlan YES -weekTab 0 -gain.exclusions meat,fish,dairy,gluten,nuts,eggs
-10j-koerper-einstellungen -shotStage 2 -seedDemo YES -startTab progress -scrollTo bodySettings
 10k-start-sicherung -shotStage 1 -seedDemo YES -scrollTo restore

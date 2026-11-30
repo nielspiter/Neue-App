@@ -127,7 +127,7 @@ struct FunctionRoute: Identifiable, Equatable {
                       visibility: .notInProtection),
         FunctionRoute(id: "E-09b", key: "planPrefs", area: .foodFine, editor: .foodFine, links: [.weekPlan]),
         // Fortschritt › Körper
-        FunctionRoute(id: "158", key: "measures", area: .body, editor: .trackedMeasures),
+        FunctionRoute(id: "158", key: "measures", area: .body, editor: .bodySettings),
         FunctionRoute(id: "166", key: "cycle", area: .body, editor: .bodySettings),
         // Tagebuch › Darstellung
         FunctionRoute(id: "99", key: "diaryView", area: .diaryDisplay, editor: .diaryDisplay),
@@ -337,7 +337,7 @@ enum SettingsPage: String, CaseIterable, Identifiable, Hashable {
     /// Diese Seiten bringen eine eigene Navigation mit und öffnen sich deshalb als Blatt statt als Unterseite.
     var opensAsSheet: Bool {
         switch self {
-        case .todayLayout, .diaryDisplay: return true
+        case .diaryDisplay: return true
         default: return false
         }
     }

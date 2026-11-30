@@ -63,23 +63,32 @@ struct AppDataScreen: View {
         if !pages.isEmpty {
             Section {
                 ForEach(pages) { page in
-                    Button {
-                        open(page, anchor: nil)
-                    } label: {
-                        HStack {
-                            PurposeRow(title: page.title, purpose: page.purpose, systemImage: page.symbol)
-                            Image(systemName: page.opensAsSheet ? "rectangle.portrait.on.rectangle.portrait" : "chevron.right")
-                                .font(.footnote.weight(.semibold))
-                                .foregroundStyle(.tertiary)
-                        }
-                        .contentShape(Rectangle())
+                    if page == .todayLayout {
+                        // Fertige Zeile aus dem Umbau „Heute“ (TodayCustomizeSheet.swift).
+                        TodayCustomizeEntry()
+                    } else {
+                        pageRow(page)
                     }
-                    .buttonStyle(.plain)
                 }
             } header: {
                 Text(area.title)
             }
         }
+    }
+
+    private func pageRow(_ page: SettingsPage) -> some View {
+            Button {
+                open(page, anchor: nil)
+            } label: {
+                HStack {
+                    PurposeRow(title: page.title, purpose: page.purpose, systemImage: page.symbol)
+                    Image(systemName: page.opensAsSheet ? "rectangle.portrait.on.rectangle.portrait" : "chevron.right")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.tertiary)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
     }
 
     // MARK: Suche
@@ -206,7 +215,8 @@ struct SettingsDestination: View {
         case .watch: WatchInfoView()
         case .widgets: SimpleSettingsPage(page: .widgets) { Section { WidgetShowcase() } }
         case .siri: SimpleSettingsPage(page: .siri) { Section { ShortcutsInfo() } }
-        case .todayLayout: TodayCustomizeSheet()
+        // Fertige Seite aus TodayCustomizeSheet.swift (Umbau „Heute“), hier als Unterseite.
+        case .todayLayout: TodayCustomizeSheet(asSheet: false)
         case .units: SimpleSettingsPage(page: .units) { UnitsSettingsSection() }
         case .export:
             SimpleSettingsPage(page: .export) {
@@ -231,7 +241,8 @@ struct SettingsDestination: View {
         case .myFoods: MyFoodsView()
         case .foodFine: FoodFineTuneView()
         case .trackedMeasures: TrackedMeasuresView()
-        case .bodySettings: BodySettingsScreen()
+        // Stammplatz Fortschritt › Körper (ProgressAreas.swift); von hier nur verknüpft.
+        case .bodySettings: BodySettingsPage()
         case .diaryDisplay: DiarySettingsSheet()
         }
     }
@@ -308,38 +319,6 @@ struct WatchInfoView: View {
                 Text(T("plan3.data.watch.footer"))
             }
         }
-    }
-}
-
-/// Fortschritt › Körper › Einstellungen: welche Maße, Zyklus an oder aus (vorher im Profil, Altweg D-28).
-struct BodySettingsScreen: View {
-    var body: some View {
-        SimpleSettingsPage(page: .bodySettings) {
-            BodySettingsSection()
-        }
-    }
-}
-
-/// Zeile auf „Fortschritt“ zu den Körper-Einstellungen (einziger Eingriff in die Fortschritt-Seite).
-struct BodySettingsLink: View {
-    @Environment(\.theme) private var theme
-
-    var body: some View {
-        NavigationLink {
-            BodySettingsScreen()
-        } label: {
-            HStack {
-                PurposeRow(title: SettingsPage.bodySettings.title, purpose: SettingsPage.bodySettings.purpose,
-                           systemImage: SettingsPage.bodySettings.symbol)
-                Image(systemName: "chevron.right")
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(.tertiary)
-            }
-            .padding(14)
-            .background(Color(uiColor: .secondarySystemGroupedBackground),
-                        in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        }
-        .buttonStyle(.plain)
     }
 }
 
