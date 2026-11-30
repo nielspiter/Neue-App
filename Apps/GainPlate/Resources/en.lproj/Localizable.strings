@@ -275,6 +275,12 @@
 "today.today" = "Today";
 "today.prevDay" = "Previous day";
 "today.nextDay" = "Next day";
+"today.calendar.title" = "Pick a day";
+"today.calendar.label" = "%@, pick a day in the calendar";
+"today.calendar.pick" = "Date";
+"today.backToToday" = "Jump to today";
+"phase.bulk" = "Bulk · week %d";
+"phase.plan" = "Your plan · week %d";
 "slot.breakfast" = "Breakfast";
 "slot.lunch" = "Lunch";
 "slot.afternoon" = "Afternoon";

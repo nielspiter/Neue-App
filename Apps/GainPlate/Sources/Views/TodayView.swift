@@ -17,6 +17,8 @@ struct TodayView: View {
     /// Gezeigter Tag; vor und zurück wie im Tagebuch der Vorlagen (BULKR, Yazio). Nie in die Zukunft.
     @State private var day = Calendar.current.startOfDay(for: .now)
     @State private var showWeekPlan = false
+    /// Kalender zum Springen auf einen früheren Tag (Vorlage BULKR): Tipp auf das Datum oben.
+    @State private var showCalendar = false
     private var isToday: Bool { Calendar.current.isDateInToday(day) }
     private var todayMeals: [Meal] { meals.on(day) }
     private var totals: Nutrients { todayMeals.totals }
@@ -71,6 +73,11 @@ struct TodayView: View {
                 if isToday { TodayQuickEntryBar() }
             }
             .navigationDestination(isPresented: $showWeekPlan) { WeekPlanView() }
+            .sheet(isPresented: $showCalendar) {
+                DayPickerSheet(day: $day)
+                    .presentationDetents([.medium, .large])
+                    .presentationDragIndicator(.visible)
+            }
             .onChange(of: widgetValues, initial: true) { _, values in values.write(to: GainWidget.store) }
             .onChange(of: weekdayTargets, initial: true) { _, targets in GainWidget.writeWeekdayTargets(targets, to: GainWidget.store) }
             .onAppear {
@@ -78,6 +85,12 @@ struct TodayView: View {
                 // Kurz warten, bis die Navigation steht; sofortiges Öffnen ließ den Wochenplan auf Bildschirmfotos leer.
                 if ScreenshotSupport.showsWeekPlan {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { showWeekPlan = true }
+                }
+                // Nur für Bildschirmfotos (`-openCalendar YES`): vorgestern gewählt, Kalender offen.
+                if ScreenshotSupport.opensCalendar {
+                    let cal = Calendar.current
+                    day = cal.date(byAdding: .day, value: -2, to: cal.startOfDay(for: .now)) ?? day
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { showCalendar = true }
                 }
                 if let target = ScreenshotSupport.scrollTarget {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { reader.scrollTo(target, anchor: .top) }
@@ -99,7 +112,8 @@ struct TodayView: View {
         }
     }
 
-    /// Bei großer Schrift rutschen Serie und Gratis-Fotos in eine eigene Zeile, damit der Tag lesbar bleibt.
+    /// Bei großer Schrift rutschen die Pillen in eine eigene Zeile, bei sehr großer Schrift untereinander,
+    /// damit der Tag lesbar bleibt.
     private var header: some View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 6) {
@@ -111,7 +125,15 @@ struct TodayView: View {
                 dayNav
                 HStack(spacing: 6) { pills }
             }
+            VStack(alignment: .leading, spacing: 6) {
+                dayNav
+                VStack(alignment: .leading, spacing: 6) { pills }
+            }
         }
+    }
+
+    private var dayTitle: String {
+        isToday ? T("today.today") : day.formatted(.dateTime.weekday(.wide).day().month(.wide))
     }
 
     private var dayNav: some View {
@@ -120,10 +142,24 @@ struct TodayView: View {
                 Image(systemName: "chevron.left").font(.subheadline.weight(.semibold)).frame(width: 44, height: 44)
             }
             .accessibilityLabel(T("today.prevDay"))
-            Text(isToday ? T("today.today") : day.formatted(.dateTime.weekday(.wide).day().month(.wide)))
-                .font(.system(.subheadline, weight: .semibold))
-                .foregroundStyle(isToday ? .primary : .secondary)
+            // Tipp auf das Datum: Kalender, um auf einen beliebigen früheren Tag zu springen.
+            Button {
+                showCalendar = true
+            } label: {
+                HStack(spacing: 4) {
+                    Text(dayTitle)
+                        .font(.system(.subheadline, weight: .semibold))
+                        .foregroundStyle(isToday ? .primary : .secondary)
+                    Image(systemName: "calendar")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(theme.accent)
+                }
                 .fixedSize()
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(T("today.calendar.label", dayTitle))
             Button { shiftDay(1) } label: {
                 Image(systemName: "chevron.right").font(.subheadline.weight(.semibold)).frame(width: 44, height: 44)
             }
@@ -134,6 +170,26 @@ struct TodayView: View {
 
     @ViewBuilder
     private var pills: some View {
+        // Zurück zu heute in einem Tipp, wenn ein früherer Tag gezeigt wird.
+        if !isToday {
+            Button {
+                withAnimation(.snappy) { day = Calendar.current.startOfDay(for: .now) }
+                Haptics.tap()
+            } label: {
+                InfoPill(T("today.today"), systemImage: "arrow.uturn.forward", tint: theme.accent)
+                    .fixedSize()
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(T("today.backToToday"))
+        }
+        // Phase mit Woche seit Planstart (Vorlage BULKR); in Schutzfällen neutral „Dein Plan“ (Protection.phaseLabel).
+        if let phase = Protection.phaseLabel(plan: planStore.plan, on: day) {
+            InfoPill(phase, systemImage: "calendar.badge.clock",
+                     tint: Protection.phaseWording(plan: planStore.plan) == .bulk ? theme.accent : .secondary)
+                .fixedSize()
+        }
         if planStore.plan?.isTrainingDay(day) == true {
             InfoPill(T("today.trainingDay"), systemImage: "dumbbell.fill", tint: theme.accent)
                 .fixedSize()
@@ -394,5 +450,50 @@ struct MealThumb: View {
         }
         .frame(width: size, height: size)
         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+}
+
+/// Kompakter Kalender: Tag wählen und dorthin springen, nie in die Zukunft.
+private struct DayPickerSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @Binding var day: Date
+    @State private var picked: Date
+
+    init(day: Binding<Date>) {
+        _day = day
+        _picked = State(initialValue: day.wrappedValue)
+    }
+
+    private var showsToday: Bool { Calendar.current.isDateInToday(day) }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                DatePicker(T("today.calendar.pick"), selection: $picked, in: ...Date.now, displayedComponents: .date)
+                    .datePickerStyle(.graphical)
+                    .padding(.horizontal, 16)
+            }
+            .navigationTitle(T("today.calendar.title"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(T("common.close")) { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(T("today.today")) { choose(.now) }
+                        .disabled(showsToday)
+                        .accessibilityLabel(T("today.backToToday"))
+                }
+            }
+            .onChange(of: picked) { _, newValue in choose(newValue) }
+        }
+    }
+
+    private func choose(_ date: Date) {
+        let cal = Calendar.current
+        let today = cal.startOfDay(for: .now)
+        withAnimation(.snappy) { day = min(cal.startOfDay(for: date), today) }
+        Haptics.tap()
+        dismiss()
     }
 }

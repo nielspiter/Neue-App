@@ -24,6 +24,8 @@ enum ScreenshotSupport {
     nonisolated static var asksReminder: Bool { UserDefaults.standard.bool(forKey: "shotReminderAsk") }
     /// `-weekOpenDish YES`: im Wochenplan ist das erste Gericht von heute aufgeklappt (Zutaten mit Mengen).
     static var opensFirstDish: Bool { UserDefaults.standard.bool(forKey: "weekOpenDish") }
+    /// `-openCalendar YES`: auf „Heute“ ist der Kalender zum Springen auf einen früheren Tag gleich offen.
+    static var opensCalendar: Bool { UserDefaults.standard.bool(forKey: "openCalendar") }
 
     static func seedIfRequested(context: ModelContext, planStore: PlanStore, badges: BadgeStore) {
         guard UserDefaults.standard.bool(forKey: "seedDemo") else { return }

@@ -851,4 +851,29 @@ final class GainPlanTests: XCTestCase {
         Favorites.toggle(original, favorites: favorites, in: ctx)
         XCTAssertTrue(try ctx.fetch(FetchDescriptor<FavoriteMeal>()).isEmpty)
     }
+
+    /// Phasen-Pille auf „Heute“: Starttag = Woche 1, nach 14 Tagen Woche 3, vor dem Start keine Woche.
+    func testPlanWeekCountsFromStartDay() {
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(identifier: "Europe/Berlin") ?? .current
+        let start = cal.date(from: DateComponents(year: 2026, month: 3, day: 2, hour: 18)) ?? .now
+        func day(_ offset: Int, hour: Int = 9) -> Date {
+            let d = cal.date(byAdding: .day, value: offset, to: cal.startOfDay(for: start)) ?? start
+            return cal.date(bySettingHour: hour, minute: 0, second: 0, of: d) ?? d
+        }
+        XCTAssertEqual(GainPlan.week(of: day(0, hour: 7), since: start, calendar: cal), 1)  // früher am Starttag als der Start
+        XCTAssertEqual(GainPlan.week(of: day(6, hour: 23), since: start, calendar: cal), 1)
+        XCTAssertEqual(GainPlan.week(of: day(7), since: start, calendar: cal), 2)
+        XCTAssertEqual(GainPlan.week(of: day(14), since: start, calendar: cal), 3)
+        XCTAssertEqual(GainPlan.week(of: day(20), since: start, calendar: cal), 3)
+        XCTAssertEqual(GainPlan.week(of: day(21), since: start, calendar: cal), 4)
+        XCTAssertNil(GainPlan.week(of: day(-1), since: start, calendar: cal))
+        // Über die Zeitumstellung (29. März) hinweg zählt der Kalendertag, nicht 24-Stunden-Blöcke.
+        XCTAssertEqual(GainPlan.week(of: day(28, hour: 0), since: start, calendar: cal), 5)
+
+        var plan = GainPlan.make(from: answers(["goal": "both", "weight": "65", "height": "180"]), now: start)
+        XCTAssertEqual(plan.week(on: day(14), calendar: cal), 3)
+        plan.startDate = day(10)
+        XCTAssertEqual(plan.week(on: day(14), calendar: cal), 1)
+    }
 }

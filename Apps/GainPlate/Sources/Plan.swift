@@ -46,6 +46,20 @@ struct GainPlan: Codable, Equatable {
         return days.contains(calendar.component(.weekday, from: date))
     }
 
+    /// Woche im Plan für ein Datum, gezählt ab dem Starttag (`startDate`): Starttag bis Tag 6 = Woche 1,
+    /// nach 14 Tagen Woche 3. Tage vor dem Start haben keine Woche (`nil`).
+    func week(on date: Date, calendar: Calendar = .current) -> Int? {
+        GainPlan.week(of: date, since: startDate, calendar: calendar)
+    }
+
+    static func week(of date: Date, since start: Date, calendar: Calendar = .current) -> Int? {
+        let from = calendar.startOfDay(for: start)
+        let to = calendar.startOfDay(for: date)
+        guard to >= from else { return nil }
+        let days = calendar.dateComponents([.day], from: from, to: to).day ?? 0
+        return max(days, 0) / 7 + 1
+    }
+
     var totalGain: Double { max(targetWeight - startWeight, 0) }
     var weeksToGoal: Int { weeklyGainKg > 0 ? Int((totalGain / weeklyGainKg).rounded(.up)) : 0 }
     var goalDate: Date { Calendar.current.date(byAdding: .weekOfYear, value: weeksToGoal, to: startDate) ?? startDate }

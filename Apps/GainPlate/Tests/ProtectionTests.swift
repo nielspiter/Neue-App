@@ -213,4 +213,24 @@ final class ProtectionTests: XCTestCase {
         XCTAssertEqual(glass.kcal, 160)         // 2,5 × 64, 1 ml = 1 g
         XCTAssertTrue(glass.name.contains("250 ml"), glass.name)
     }
+
+    /// Phasen-Pille auf „Heute“: „Aufbau“ nur ohne Schutzfall, sonst neutral „Dein Plan“ (kein Druck-Wort).
+    func testPhaseBadgeIsNeutralInProtectionCases() {
+        let none = plan(weight: "65", ed: "no")
+        let low = plan(weight: "50", ed: "no")
+        let ed = plan(weight: "65", ed: "yes")
+        let both = plan(weight: "50", ed: "skip")
+        XCTAssertEqual(Protection.phaseWording(plan: none), .bulk)
+        XCTAssertEqual(Protection.phaseWording(plan: low), .neutral)
+        XCTAssertEqual(Protection.phaseWording(plan: ed), .neutral)
+        XCTAssertEqual(Protection.phaseWording(plan: both), .neutral)
+
+        let after14Days = Calendar.current.date(byAdding: .day, value: 14, to: ed.startDate) ?? ed.startDate
+        XCTAssertEqual(Protection.phaseLabel(plan: ed, on: after14Days), T("phase.plan", 3))
+        XCTAssertEqual(Protection.phaseLabel(plan: none, on: none.startDate), T("phase.bulk", 1))
+        XCTAssertNotEqual(T("phase.plan", 3), T("phase.bulk", 3))
+        XCTAssertNil(Protection.phaseLabel(plan: nil, on: .now))
+        let before = Calendar.current.date(byAdding: .day, value: -1, to: ed.startDate) ?? ed.startDate
+        XCTAssertNil(Protection.phaseLabel(plan: ed, on: before))
+    }
 }

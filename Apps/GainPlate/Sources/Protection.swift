@@ -37,6 +37,23 @@ enum Protection: Equatable {
     /// Hinweis mit Hilfe-Adressen: beim ersten Start (Plan), nach einer Zieländerung (Profil), auf „Heute“.
     static func showsSafetyNote(plan: GainPlan?) -> Bool { Protection(plan: plan).isActive }
 
+    /// Wie die Phase oben auf „Heute“ heißt: sonst „Aufbau · Woche 3“, in jedem Schutzfall neutral „Dein Plan · Woche 3“
+    /// (kein Druck-Wort wie Aufbau oder Bulk). Ein Halten-Ziel gibt es in GainPlate nicht; jeder Plan ist ein Aufbau-Plan.
+    enum PhaseWording: Equatable { case bulk, neutral }
+
+    static func phaseWording(plan: GainPlan?) -> PhaseWording {
+        Protection(plan: plan).isActive ? .neutral : .bulk
+    }
+
+    /// Text der Phasen-Pille für ein Datum; `nil` ohne Plan oder vor dem Starttag.
+    static func phaseLabel(plan: GainPlan?, on date: Date, calendar: Calendar = .current) -> String? {
+        guard let plan, let week = plan.week(on: date, calendar: calendar) else { return nil }
+        switch phaseWording(plan: plan) {
+        case .bulk: return T("phase.bulk", week)
+        case .neutral: return T("phase.plan", week)
+        }
+    }
+
     /// Text des Hinweises; bei beiden Fällen beide Sätze.
     var safetyTexts: [String] {
         switch self {
