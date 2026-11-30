@@ -417,6 +417,34 @@ final class FangbuchTests: XCTestCase {
         XCTAssertEqual(CatchInsights.bitePressure([item]).first { $0.band == .normal }?.count, 1)
     }
 
+    @MainActor
+    func testEstimateNeedsConfirmationBeforeCountingAsMeasured() throws {
+        let container = try ModelContainer(for: Catch.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let estimated = Catch(analysis: try demo(), species: .pike, region: .by, lengthCm: 48, measured: false,
+                              bait: .worm, water: "", released: true, photo: nil)
+        container.mainContext.insert(estimated)
+        // Plus oder Minus ändert eine Schätzung nicht still in einen Messwert.
+        XCTAssertFalse(estimated.changeLength(to: 52))
+        XCTAssertEqual(estimated.lengthCm, 48)
+        XCTAssertFalse(estimated.measured)
+        XCTAssertFalse(estimated.countsAsRecord)
+        // Erst nach der Bestätigung zählt sie als gemessen.
+        estimated.confirmMeasured(52)
+        XCTAssertTrue(estimated.measured)
+        XCTAssertEqual(estimated.lengthCm, 52)
+        XCTAssertTrue(estimated.countsAsRecord)
+        // Ein Messwert lässt sich danach ohne Rückfrage ändern.
+        XCTAssertTrue(estimated.changeLength(to: 53))
+        XCTAssertEqual(estimated.lengthCm, 53)
+    }
+
+    func testCalendarShowsAreaSeasonForEel() {
+        // Aal in Bayern: Schonzeit 1.10.–31.12. nur in bestimmten Gewässern, also „je nach Gewässer“, nicht „offen“.
+        XCTAssertEqual(SeasonCalendarView.status(species: .eel, region: .by, now: day(30, 11), calendar: calendar), .checkArea)
+        XCTAssertEqual(SeasonCalendarView.status(species: .pike, region: .by, now: day(1, 3), calendar: calendar), .closedSeason)
+        XCTAssertNotEqual(SeasonCalendarView.status(species: .eel, region: .by, now: day(1, 7), calendar: calendar), .checkArea)
+    }
+
     func testLengthText() {
         XCTAssertTrue(CatchInsights.cm(64).hasPrefix("64"))
         XCTAssertNil(CatchInsights.weight(0))

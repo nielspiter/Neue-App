@@ -242,6 +242,23 @@ final class Catch {
         return parts.joined(separator: " · ") + "\n" + T("share.footer")
     }
 
+    /// Länge im Detail ändern. Ist sie geschätzt, braucht es erst eine Bestätigung (Rückgabe `false`):
+    /// Aus einer Schätzung wird nie still ein Messwert, der dann für Ampel und Rekorde zählt.
+    @discardableResult
+    func changeLength(to value: Double) -> Bool {
+        guard measured else { return false }
+        lengthCm = value
+        refreshVerdict()
+        return true
+    }
+
+    /// Nach der Bestätigung „selbst gemessen“.
+    func confirmMeasured(_ value: Double) {
+        lengthCm = value
+        measured = true
+        refreshVerdict()
+    }
+
     var hasWeather: Bool { weatherTempC != nil || pressureHPa != nil || !skyRaw.isEmpty }
     var sky: CatchWeather.Sky? { CatchWeather.Sky(rawValue: skyRaw) }
     var pressureTrend: CatchWeather.Trend? { CatchWeather.Trend(rawValue: pressureTrendRaw) }
