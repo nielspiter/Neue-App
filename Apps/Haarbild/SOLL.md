@@ -90,6 +90,19 @@ Teil A 33 von 42, Teil B 7 von 8, eigenes Soll 27 von 30. Getrennt: Produkt 29 v
 
 Als Champion der Familie 6 spricht aus meiner Sicht nichts mehr dagegen. Nicht einreichbar.
 
+**Nachtrag 30.11.2026 (Sammelzweig `78d56922`, nur Code, Tests und Bilder): 86,3**
+
+Teil A 33 von 42, Teil B 7 von 8, eigenes Soll 28 von 30. Getrennt: Produkt 29 von 34, Genauigkeit 4 von 8.
+
+- Die Kamera zeigt jetzt die Neigungsanzeige („4° schief“) und die halbdurchsichtige Vorlage vom letzten Mal (Bild `3b-kamera`). Damit ist der Kern des Vergleichs, gleiches Foto wie beim letzten Mal, im Bild belegt. Ein Punkt mehr im eigenen Soll.
+- Die Leiste hat Wörter unter allen vier Zeichen.
+
+**Offen**
+1. Genauigkeit: kein Lauf für Haarbild. Die Zahl liegt über 85, einreichbar ist Haarbild trotzdem nicht: Es fehlen der Lauf mit dem Modell der Veröffentlichung, der iPhone-Test, die rechtliche Prüfung und das Ja des Inhabers.
+2. Die Leiste liegt weiter über Text: auf Heute über der Zeile unter der Routine, im Fahrplan über den Wörtern „Checks“, „beste Serie“, „Monat“ (A19 bleibt teilweise).
+3. Widget zählt erst nach dem Test am iPhone.
+4. Für die Rechtsprüfung: Der Satz in der Kamera „von uns nicht gespeichert und nicht zum Training verwendet“ sagt etwas über die Verwendung beim KI-Dienst zu. Das sollte durch dessen Bedingungen gedeckt sein, bevor es so stehen bleibt.
+
 ## Funktionsvergleich (Stand 2026-11-28)
 
 Ganze Tabelle: `docs/branche/funktionen/Haarbild.md` (14 Apps, 20 Funktionen). N5: 8 von 10 Muss-Funktionen ganz.
