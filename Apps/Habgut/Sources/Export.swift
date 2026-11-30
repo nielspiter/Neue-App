@@ -65,9 +65,11 @@ enum Export {
         var lines = [header.map(cell).joined(separator: ";")]
         for section in sections {
             for item in section.items {
-                let range = item.totalRange
+                // Schätzungen gerundet, wie in der App (Messlatte Nr. 38).
+                let range = item.isValueApproximate ? item.totalRange.rounded : item.totalRange
                 let row: [String] = [
-                    section.title, item.name, item.brandModel, item.serial, item.category.title, "\(item.count)",
+                    section.title, item.name, item.brandModel, item.serial, item.category.title,
+                    item.isCountEstimated ? T("qty.about.cell", "\(item.count)") : "\(item.count)",
                     item.purchaseDate.map { $0.formatted(date: .numeric, time: .omitted) } ?? "",
                     item.purchaseTotal.map(Euro.plain) ?? "",
                     Euro.plain(range.low), Euro.plain(range.high), item.valueLabel,
@@ -102,6 +104,53 @@ enum Export {
         }
     }
 
+    // MARK: Fotos als ZIP
+
+    /// Alle Fotos und Belege je Raum in einer ZIP-Datei, dazu die Tabelle. Gut für eine zweite Sicherung außer Haus.
+    static func photoArchive(sections: [Section]) -> Data {
+        var zip = ZipArchive()
+        var used = Set<String>()
+        func unique(_ path: String) -> String {
+            var candidate = path
+            var n = 2
+            while used.contains(candidate) {
+                let base = (path as NSString).deletingPathExtension
+                candidate = "\(base) (\(n)).jpg"
+                n += 1
+            }
+            used.insert(candidate)
+            return candidate
+        }
+        for section in sections {
+            let folder = fileName(section.title)
+            for (index, item) in section.items.enumerated() {
+                let base = "\(folder)/\(String(format: "%02d", index + 1)) \(fileName(item.name.isEmpty ? T("item.unnamed") : item.name))"
+                if let photo = item.photo { zip.add(unique("\(base).jpg"), photo) }
+                for (number, extra) in item.morePhotos.enumerated() { zip.add(unique("\(base) \(T("zip.photo")) \(number + 2).jpg"), extra) }
+                if let receipt = item.receipt { zip.add(unique("\(base) \(T("zip.receipt")).jpg"), receipt) }
+            }
+        }
+        zip.add("\(fileName(T("file.inventory"))).csv", Data(csv(sections: sections).utf8))
+        return zip.finished()
+    }
+
+    static func writePhotoArchive(sections: [Section]) -> URL? {
+        let url = fileURL(T("file.photos"), ext: "zip")
+        do {
+            try photoArchive(sections: sections).write(to: url, options: .atomic)
+            return url
+        } catch {
+            return nil
+        }
+    }
+
+    /// Ordner- und Dateinamen ohne Zeichen, die Dateisysteme stören.
+    static func fileName(_ text: String) -> String {
+        let bad = CharacterSet(charactersIn: "/\\:?*\"<>|")
+        let cleaned = text.components(separatedBy: bad).joined(separator: "-").trimmingCharacters(in: .whitespaces)
+        return String(cleaned.prefix(60))
+    }
+
     // MARK: PDF
 
     static func writePDF(kind: Kind, sections: [Section], check: SumComparison?, options: Options = Options()) -> URL? {
@@ -134,8 +183,8 @@ enum Export {
                 writer.title(T("pdf.inventory.title"))
                 writer.line(T("pdf.created", Date.now.formatted(date: .long, time: .omitted)), style: .small)
                 writer.gap(8)
-                writer.line(T("pdf.total", totals.all.text, "\(totals.itemCount)", "\(totals.pieceCount)"), style: .bold)
-                writer.line(T("pdf.split", Euro.euro(totals.own), totals.estimated.text), style: .body)
+                writer.line(T("pdf.total", totals.allText, "\(totals.itemCount)", "\(totals.pieceCount)"), style: .bold)
+                writer.line(T("pdf.split", Euro.euro(totals.own), totals.estimatedText), style: .body)
                 if totals.purchaseOnly > 0 {
                     writer.line(T("pdf.split.purchase", Euro.euro(totals.purchaseOnly)), style: .body)
                 }
@@ -146,7 +195,7 @@ enum Export {
             case .claim(let date):
                 writer.title(T("pdf.claim.title"))
                 writer.line(T("pdf.claim.date", date.formatted(date: .long, time: .omitted)), style: .bold)
-                writer.line(T("pdf.claim.count", "\(totals.itemCount)", "\(totals.pieceCount)", totals.all.text), style: .body)
+                writer.line(T("pdf.claim.count", "\(totals.itemCount)", "\(totals.pieceCount)", totals.allText), style: .body)
             }
             if let open = totals.openNote { writer.line(open, style: .body) }
             writer.gap(6)
@@ -155,7 +204,7 @@ enum Export {
 
             for section in sections {
                 let sum = Totals(items: section.items)
-                writer.heading("\(section.title) · \(sum.all.text)")
+                writer.heading("\(section.title) · \(sum.allText)")
                 for item in section.items { writer.item(item, options: options) }
                 writer.gap(10)
             }
@@ -170,7 +219,7 @@ enum Export {
                 for item in all {
                     let brand = item.brandModel.isEmpty ? "" : ", \(item.brandModel)"
                     let serial = item.serial.isEmpty ? "" : ", \(T("pdf.serial")) \(item.serial)"
-                    writer.line("\(number). \(item.count) × \(item.name)\(brand)\(serial)", style: .body)
+                    writer.line("\(number). \(item.titleWithCount(item.name))\(brand)\(serial)", style: .body)
                     number += 1
                 }
             }
@@ -254,10 +303,13 @@ struct PDFWriter {
         }
         let indent = thumb + 10
         let brand = item.brandModel.isEmpty ? "" : " · \(item.brandModel)"
-        line("\(item.count) × \(item.name)\(brand)", style: .bold, indent: indent)
+        line("\(item.titleWithCount(item.name))\(brand)", style: .bold, indent: indent)
         var facts: [String] = []
-        facts.append("\(T("pdf.newvalue")) \(item.totalRange.text) (\(item.valueLabel))")
-        if let price = item.purchasePrice, price > 0 { facts.append("\(T("pdf.price")) \(Euro.euro(price * Double(item.count)))") }
+        // Je Zeile die Herkunft: Schätzung, eigene Angabe, Kaufpreis mit oder ohne Beleg; nie ein Wert ohne Zusatz.
+        facts.append("\(T("pdf.newvalue")) \(item.valueText) (\(item.valueLabel))")
+        if let paid = item.purchaseTotal {
+            facts.append("\(T("pdf.price")) \(Euro.euro(paid)) (\(item.hasReceipt ? T("pdf.origin.receipt") : T("pdf.origin.own")))")
+        }
         if let date = item.purchaseDate { facts.append("\(T("pdf.date")) \(date.formatted(.dateTime.month(.twoDigits).year()))") }
         facts.append(item.hasReceipt ? T("pdf.receipt.yes") : T("pdf.receipt.no"))
         if let until = item.warrantyUntil { facts.append("\(T("pdf.warranty")) \(until.formatted(date: .numeric, time: .omitted))") }
@@ -268,6 +320,7 @@ struct PDFWriter {
         if !item.note.isEmpty { extra.append(item.note) }
         let more = item.morePhotos
         if !more.isEmpty { extra.append(T("pdf.photos", "\(more.count + (item.photo == nil ? 0 : 1))")) }
+        if item.isCountEstimated { extra.append(T("pdf.count.estimated")) }
         line(extra.joined(separator: " · "), style: .small, indent: indent)
         y = max(y, top + thumb) + 8
         // Weitere Fotos als Reihe darunter, wenn gewünscht.
@@ -325,4 +378,62 @@ struct PDFWriter {
         }
         return [.font: font, .foregroundColor: color]
     }
+}
+
+
+/// Einfache ZIP-Datei ohne Kompression (Fotos sind schon JPEG und lassen sich kaum weiter verkleinern).
+/// Jedes Entpack-Programm (Dateien-App, Finder, Windows) kann sie öffnen.
+struct ZipArchive {
+    private(set) var body = Data()
+    private var directory = Data()
+    private(set) var count = 0
+
+    mutating func add(_ path: String, _ content: Data) {
+        let name = Data(path.utf8)
+        let crc = Self.crc32(content)
+        let offset = UInt32(body.count)
+        // Eintrag
+        body.append(le32(0x04034b50))
+        body.append(le16(20)); body.append(le16(0x0800)); body.append(le16(0))
+        body.append(le16(0)); body.append(le16(0x21))
+        body.append(le32(crc)); body.append(le32(UInt32(content.count))); body.append(le32(UInt32(content.count)))
+        body.append(le16(UInt16(name.count))); body.append(le16(0))
+        body.append(name); body.append(content)
+        // Inhaltsverzeichnis
+        directory.append(le32(0x02014b50))
+        directory.append(le16(20)); directory.append(le16(20)); directory.append(le16(0x0800)); directory.append(le16(0))
+        directory.append(le16(0)); directory.append(le16(0x21))
+        directory.append(le32(crc)); directory.append(le32(UInt32(content.count))); directory.append(le32(UInt32(content.count)))
+        directory.append(le16(UInt16(name.count))); directory.append(le16(0)); directory.append(le16(0))
+        directory.append(le16(0)); directory.append(le16(0)); directory.append(le32(0))
+        directory.append(le32(offset))
+        directory.append(name)
+        count += 1
+    }
+
+    func finished() -> Data {
+        var out = body
+        out.append(directory)
+        out.append(le32(0x06054b50))
+        out.append(le16(0)); out.append(le16(0))
+        out.append(le16(UInt16(count))); out.append(le16(UInt16(count)))
+        out.append(le32(UInt32(directory.count))); out.append(le32(UInt32(body.count)))
+        out.append(le16(0))
+        return out
+    }
+
+    private static let table: [UInt32] = (0..<256).map { n -> UInt32 in
+        var c = UInt32(n)
+        for _ in 0..<8 { c = (c & 1) != 0 ? 0xEDB88320 ^ (c >> 1) : c >> 1 }
+        return c
+    }
+
+    static func crc32(_ data: Data) -> UInt32 {
+        var crc: UInt32 = 0xFFFFFFFF
+        for byte in data { crc = table[Int((crc ^ UInt32(byte)) & 0xFF)] ^ (crc >> 8) }
+        return crc ^ 0xFFFFFFFF
+    }
+
+    private func le16(_ v: UInt16) -> Data { withUnsafeBytes(of: v.littleEndian) { Data($0) } }
+    private func le32(_ v: UInt32) -> Data { withUnsafeBytes(of: v.littleEndian) { Data($0) } }
 }

@@ -14,9 +14,39 @@ struct ValueRange: Equatable {
     var isExact: Bool { abs(high - low) < 0.5 }
     var isZero: Bool { high <= 0 }
 
-    /// "450 €" oder "450 – 600 €".
-    var text: String {
-        isExact ? Euro.euro(high) : "\(Euro.euro(low)) – \(Euro.euro(high))"
+    /// Genaue Beträge nur, wenn der Wert genau ist (eigene Angabe, Kaufpreis); sonst gerundet mit „etwa“ (Messlatte Nr. 38):
+    /// "450 €" oder "etwa 4.700 bis 7.500 €".
+    var text: String { text(approximate: !isExact) }
+
+    /// Wie `text`, aber eine Schätzung wird auch dann mit „etwa“ gezeigt, wenn untere und obere Grenze gleich sind.
+    func text(approximate: Bool) -> String {
+        if !approximate { return isExact ? Euro.euro(high) : "\(Euro.euro(low)) – \(Euro.euro(high))" }
+        let r = rounded
+        if r.isExact { return T("approx.one", Euro.euro(r.high)) }
+        return T("approx.range", Euro.number(r.low), Euro.euro(r.high))
+    }
+
+    /// Kurzform ohne „etwa“ für Stellen, an denen „etwa“ schon daneben steht: "4.700 – 7.500 €".
+    func short(approximate: Bool) -> String {
+        guard approximate else { return text(approximate: false) }
+        let r = rounded
+        return r.isExact ? Euro.euro(r.high) : "\(Euro.euro(r.low)) – \(Euro.euro(r.high))"
+    }
+
+    /// Auf glatte Beträge gerundet; die Stufe wächst mit der Größe (5, 10, 100, 1.000 €).
+    var rounded: ValueRange {
+        ValueRange(low: Self.round(low), high: max(Self.round(high), Self.round(low)))
+    }
+
+    static func round(_ value: Double) -> Double {
+        let step: Double
+        switch abs(value) {
+        case ..<100: step = 5
+        case ..<1_000: step = 10
+        case ..<20_000: step = 100
+        default: step = 1_000
+        }
+        return (value / step).rounded() * step
     }
 }
 
@@ -24,6 +54,11 @@ enum Euro {
     /// Ganze Euro, z. B. "1.250 €".
     static func euro(_ value: Double) -> String {
         value.formatted(.currency(code: "EUR").precision(.fractionLength(0)))
+    }
+
+    /// Ganze Zahl ohne Währungszeichen, z. B. "4.700".
+    static func number(_ value: Double) -> String {
+        value.formatted(.number.precision(.fractionLength(0)))
     }
 
     /// Zahl für Tabellen (CSV), mit dem Dezimalzeichen der Sprache, ohne Tausenderpunkt.
@@ -95,8 +130,19 @@ extension Item {
     // Ein Wert ist bestätigt, wenn er vom Nutzer stammt (eigene Angabe oder Kaufpreis). Eine KI-Schätzung bleibt offen,
     // eine unsichere erst recht. Alle Ansichten (Summe, Raum, Versicherung, Schadensliste, PDF, Tabelle) lesen diese Werte.
 
-    /// Wert vom Nutzer bestätigt.
-    var isValueConfirmed: Bool { valueSource == .own || valueSource == .purchase }
+    /// Wert vom Nutzer bestätigt (und die Anzahl nicht nur aus dem Foto gezählt).
+    var isValueConfirmed: Bool { (valueSource == .own || valueSource == .purchase) && !isCountEstimated }
+    /// Anzahl aus dem Foto gezählt und noch nicht bestätigt, z. B. „etwa 60 Bücher“ (Messlatte Nr. 38).
+    var isCountEstimated: Bool { !quantityConfirmed && count > 1 }
+    /// Summe dieses Eintrags ist eine Schätzung (KI-Wert oder geschätzte Anzahl).
+    var isValueApproximate: Bool { valueSource == .estimated || isCountEstimated }
+    /// Wert des Eintrags zum Anzeigen: genau bei eigener Angabe oder Kaufpreis, sonst gerundet mit „etwa“.
+    var valueText: String { totalRange.isZero ? "–" : totalRange.text(approximate: isValueApproximate) }
+    /// "Sofa", "2 × Regal" oder "etwa 60 × Bücher".
+    func titleWithCount(_ name: String) -> String {
+        if isCountEstimated { return T("qty.about", "\(count)", name) }
+        return count > 1 ? "\(count) × \(name)" : name
+    }
     /// KI-Schätzung, bei der die KI selbst unsicher war (oder keine Angabe machte).
     var isUnsureEstimate: Bool { valueSource == .estimated && (aiLevel ?? .low) == .low }
     /// Bezeichnung der Wertquelle für Listen, PDF und Tabelle; eine unsichere Schätzung heißt überall so.
@@ -160,6 +206,8 @@ struct Totals: Equatable {
     var unsureCount = 0
     /// Wertsachen nur auf KI-Hinweis.
     var valuableHints = 0
+    /// Einträge, deren Anzahl nur aus dem Foto gezählt ist.
+    var countEstimated = 0
 
     init() {}
 
@@ -185,11 +233,18 @@ struct Totals: Equatable {
             }
             if item.isValuable { valuables = valuables + range }
             if item.isValuableByHintOnly { valuableHints += 1 }
+            if item.isCountEstimated { countEstimated += 1 }
         }
     }
 
     /// Alle Einträge haben einen vom Nutzer bestätigten Wert.
-    var isConfirmed: Bool { itemCount > 0 && estimatedCount == 0 && withoutValue == 0 }
+    var isConfirmed: Bool { itemCount > 0 && estimatedCount == 0 && withoutValue == 0 && countEstimated == 0 }
+    /// Die Summe enthält Schätzungen: dann gerundet und mit „etwa“.
+    var isApproximate: Bool { estimatedCount > 0 || countEstimated > 0 }
+    /// Gesamtwert zum Anzeigen ("–", genau oder "etwa … bis … €").
+    var allText: String { all.isZero ? "–" : all.text(approximate: isApproximate) }
+    /// Teil der Summe aus KI-Schätzungen, gerundet.
+    var estimatedText: String { estimated.isZero ? Euro.euro(0) : estimated.text(approximate: true) }
 
     /// Was in der Summe noch offen ist, z. B. "Noch offen: 2 ohne Wert, 1 unsicher geschätzt."; nil, wenn nichts offen ist.
     /// Eine Zeile für Übersicht, Raum, Versicherung, Schadensliste und PDF, damit überall dasselbe steht.
@@ -197,6 +252,7 @@ struct Totals: Equatable {
         var parts: [String] = []
         if withoutValue > 0 { parts.append(T("open.novalue", "\(withoutValue)")) }
         if unsureCount > 0 { parts.append(T("open.unsure", "\(unsureCount)")) }
+        if countEstimated > 0 { parts.append(T("open.count", "\(countEstimated)")) }
         guard !parts.isEmpty else { return nil }
         return T("open.note", parts.joined(separator: ", "))
     }

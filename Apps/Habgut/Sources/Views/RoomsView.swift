@@ -61,7 +61,7 @@ struct RoomsView: View {
     private var resultList: some View {
         VStack(alignment: .leading, spacing: 10) {
             let found = results
-            SectionHeader(T("search.count", "\(found.count)"), trailing: found.isEmpty ? nil : Totals(items: found).all.text)
+            SectionHeader(T("search.count", "\(found.count)"), trailing: found.isEmpty ? nil : Totals(items: found).allText)
             if found.isEmpty {
                 Text(T("search.none")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
                     .padding(.vertical, 20)
@@ -130,24 +130,28 @@ struct RoomDetailView: View {
     @State private var newName = ""
     @State private var quickPicks: [PhotosPickerItem] = []
     @State private var series = false
+    @State private var otherWays = false
 
     var body: some View {
         List {
             Section {
-                TotalsBlock(totals: room.totals)
+                TotalsBlock(totals: room.totals, title: T("totals.title.room", room.name))
                     .padding(.vertical, 6)
+                // Ein Hauptweg; die übrigen Wege eingeklappt.
                 Button(action: onScan) {
                     Label(room.items.isEmpty ? T("roomdetail.scan.first") : T("roomdetail.scan.more"), systemImage: "camera.viewfinder")
                         .font(theme.font(.body, weight: .semibold))
                 }
-                Button(action: addManually) {
-                    Label(T("roomdetail.manual"), systemImage: "square.and.pencil")
-                }
-                Button { series = true } label: {
-                    Label(T("roomdetail.series"), systemImage: "camera.on.rectangle")
-                }
-                PhotosPicker(selection: $quickPicks, maxSelectionCount: 20, matching: .images) {
-                    Label(T("roomdetail.quick"), systemImage: "photo.stack")
+                DisclosureGroup(T("roomdetail.other"), isExpanded: $otherWays) {
+                    Button(action: addManually) {
+                        Label(T("roomdetail.manual"), systemImage: "square.and.pencil")
+                    }
+                    Button { series = true } label: {
+                        Label(T("roomdetail.series"), systemImage: "camera.on.rectangle")
+                    }
+                    PhotosPicker(selection: $quickPicks, maxSelectionCount: 20, matching: .images) {
+                        Label(T("roomdetail.quick"), systemImage: "photo.stack")
+                    }
                 }
             } footer: {
                 Text(T("roomdetail.manual.free"))
@@ -237,7 +241,7 @@ struct ItemRow: View {
         HStack(spacing: 12) {
             ItemThumb(data: item.photo, category: item.category)
             VStack(alignment: .leading, spacing: 3) {
-                Text(item.count > 1 ? "\(item.count) × \(displayName)" : displayName)
+                Text(item.titleWithCount(displayName))
                     .font(theme.font(.body, weight: .semibold))
                     .lineLimit(2)
                 HStack(spacing: 6) {
@@ -257,7 +261,7 @@ struct ItemRow: View {
                 }
             }
             Spacer(minLength: 6)
-            Text(item.totalRange.isZero ? "–" : item.totalRange.text)
+            Text(item.valueText)
                 .font(theme.font(.subheadline, weight: .semibold))
                 .multilineTextAlignment(.trailing)
         }
