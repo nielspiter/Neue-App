@@ -402,6 +402,39 @@ geschätzte Zahl ohne Herkunft hinausgeht. Sonst ist A12 höchstens „teilweise
 zählt nur als ehrlich, wenn ihre Breite gemessen ist oder ausdrücklich als Annahme dasteht (Fall GainPlate: die
 Eiweiß-Spanne hat die Breite der Kalorien-Spanne und wurde nie gemessen).
 
+**39. Anmutung eines Marktführers (Vorgabe des Inhabers, 30.11.2026; ergänzt Nr. 31).** Wortlaut des Inhabers: „Es muss
+nicht 1:1 Apple-Design sein. Es kann ein Design sein zwischen Apple, dem aktuellen Design von MacroFactor oder anderen
+hochwertigen Apps in diesem Marktsegment. Es soll durch Hochwertigkeit auffallen.“ und „Es sollte den Anschein erwecken,
+als hätte es jetzt schon Hunderttausende Nutzer und eine Milliardenbewertung.“ Sein Gegenbeispiel: eine App, der man am
+Design ansieht, dass kein großer Anbieter dahintersteht. Gilt für alle Apps, zuerst umgesetzt bei GainPlate, danach
+übertragen. Woran es gemessen wird:
+
+1. **Eigenes Gesicht auf hohem Niveau:** ein Stil zwischen Apple und den besten Apps der jeweiligen Nische, keine
+   Baukasten-Optik, keine 1:1-Kopie einer Vorlage (Nr. 34).
+2. **Farbe sparsam und mit Bedeutung:** eine Akzentfarbe für die Hauptaktion der Ansicht; Auswahl über Form und
+   Schriftgewicht; Datenfarben nur für Daten; keine Verläufe und kein Leuchten als Schmuck.
+3. **Feine Typografie:** höchstens vier Textrollen je Ansicht (Titel, Kennzahl oder Abschnitt, Inhalt, Zusatz), eine
+   Hauptkennzahl je Bildschirm, tabellarische Ziffern bei Zahlen, nichts abgeschnitten, auch bei größter Schrift.
+4. **Saubere Abstände:** festes Raster mit gemeinsamen Außenkanten (Ausgang: 16 pt Rand, 8 pt in der Gruppe, 24 pt
+   zwischen Abschnitten), gruppierte Listen statt vieler Einzelkarten.
+5. **Edle Diagramme:** dünne Linien, zurückhaltende Achsen, Messgröße und Zeitraum direkt am Wert, sinnvolle Ansicht
+   auch mit einem einzigen Datenpunkt.
+6. **Bewegung und Haptik:** weiche, kurze Übergänge, haptische Rückmeldung bei den wichtigen Handlungen, nichts ruckelt
+   oder springt; „Bewegung reduzieren“ wird beachtet.
+7. **Eigene Symbole und App-Symbol** in einer Handschrift, gleiche Strichstärke, keine gemischten Stile.
+8. **Gepflegte Rand-Zustände:** leerer Zustand, Laden, Fehler, ohne Netz und erster Start sind gestaltet und sagen den
+   nächsten Schritt; keine nackten Ladekreisel und keine technischen Fehlermeldungen.
+9. **Dunkle Darstellung und größte Schrift** gleichwertig durchgestaltet, nicht nur lauffähig.
+10. **Store-Auftritt auf demselben Niveau:** Bildschirmfotos, Vorschau und Texte wie bei einem großen Anbieter.
+
+**Grenze, ohne Ausnahme:** Der Eindruck entsteht nur durch Gestaltung und Sorgfalt, nie durch erfundene Angaben. Keine
+erfundenen Nutzerzahlen, Bewertungen, Sterne, Auszeichnungen, Presse-Logos, „bekannt aus“, Zähler oder Erfahrungsberichte,
+weder in der App noch im Store noch auf der Webseite. Das verbieten Apple (Richtlinie 2.3, zutreffende Angaben) und die
+eigene Regel der ehrlichen Bezahlseite; ein Verstoß ist ein Sperrfehler. Abnahme: Urteil am Bild je App nach den zehn
+Punkten (jeder Punkt erfüllt, teilweise oder nicht), Gegenlesen durch das zweite Modell im Vergleich mit zwei
+Marktführern der Nische, und das Urteil des Inhabers am iPhone. Ohne „erfüllt“ in mindestens acht Punkten und ohne
+Verstoß gegen die Grenze gilt Nr. 31 höchstens als „teilweise“.
+
 ## Erlebnis-Kennzahlen (ab Fassung 2.2, in 3.0 eingeschränkt)
 
 **Geändert in 3.0:** Die Erlebnis-Gesamtzahl ist kein Freigabe-Kriterium mehr und nur noch eine Übersicht. Freigaben

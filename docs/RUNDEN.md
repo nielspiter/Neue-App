@@ -321,3 +321,8 @@ der Mitte der Menüleiste als Kern der App, aber ohne Leuchten und ohne zweite o
 Anlass: Der Inhaber fand das erste Urteil fast nur auf Design bezogen. `funktion-gainplate-1.md` (0,32 $). Übernommen als G-16 bis G-23
 (Nachtrag 3 der Stellungnahme); Verstecken-Liste übernommen; nicht gefolgt bei Wochenplan/Rezepten und Serie (Wunsch des Inhabers) und
 bei der Sicherung vor Veröffentlichung.
+
+### 30.11.2026, 16:30 UTC: Messlatte Nr. 39 „Anmutung eines Marktführers“
+
+Vorgabe des Inhabers (16:13 UTC) als Nr. 39 in docs/MESSLATTE.md, mit zehn Messpunkten und der Grenze „nur durch Gestaltung, nie
+durch erfundene Angaben“. Gilt für alle Apps, zuerst GainPlate.
