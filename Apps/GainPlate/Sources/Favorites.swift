@@ -144,9 +144,11 @@ enum NextStepState: Equatable {
     case likely
     case reached
 
-    static func make(total: Double, low: Double, target: Double) -> NextStepState {
+    /// Drei Zustände (Astra-Nachtrag G-11): ganze Spanne unter dem Ziel = offen, Ergänzung anbieten; Ziel liegt in der
+    /// Spanne = „kann schon erreicht sein“, ohne Aufforderung und ohne Restzahl; untere Grenze am Ziel = erreicht.
+    static func make(total: Double, low: Double, high: Double, target: Double) -> NextStepState {
         if low >= target { return .reached }
-        if total >= target { return .likely }
+        if max(high, total) >= target { return .likely }
         return .open(remaining: MealEstimate.rounded(target - total))
     }
 

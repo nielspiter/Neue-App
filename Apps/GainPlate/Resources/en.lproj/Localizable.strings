@@ -580,8 +580,8 @@
 "nextcard.photo" = "Photo";
 "nextcard.reached" = "Goal reached";
 "nextcard.reached.d" = "You have eaten enough for today. No need for more.";
-"nextcard.likely" = "Probably reached";
-"nextcard.likely.d" = "On average your estimates are above the goal. If you are still hungry, have something. Otherwise you are set for today.";
+"nextcard.likely" = "Goal may be reached";
+"nextcard.likely.d" = "Your goal may already be reached for today.";
 "nextcard.booked" = "%@ logged";
 "nextcard.undo" = "Undo";
 "nextcard.streak" = "Streak: %d days";

@@ -580,8 +580,8 @@
 "nextcard.photo" = "Foto";
 "nextcard.reached" = "Ziel erreicht";
 "nextcard.reached.d" = "Für heute hast du genug gegessen. Mehr musst du nicht.";
-"nextcard.likely" = "Wahrscheinlich erreicht";
-"nextcard.likely.d" = "Im Mittel liegen deine Schätzungen über dem Ziel. Hast du noch Hunger, iss gern etwas. Sonst passt es für heute.";
+"nextcard.likely" = "Ziel kann erreicht sein";
+"nextcard.likely.d" = "Dein Ziel kann für heute schon erreicht sein.";
 "nextcard.booked" = "%@ eingetragen";
 "nextcard.undo" = "Rückgängig";
 "nextcard.streak" = "Serie: %d Tage";

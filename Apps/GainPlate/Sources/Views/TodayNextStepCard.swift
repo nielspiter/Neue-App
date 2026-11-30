@@ -25,7 +25,7 @@ struct TodayNextStepCard: View {
     var body: some View {
         let totals = meals.totals
         let span = meals.kcalSpan
-        let state = NextStepState.make(total: totals.kcal, low: span.low, target: kcalTarget)
+        let state = NextStepState.make(total: totals.kcal, low: span.low, high: span.high, target: kcalTarget)
         VStack(alignment: .leading, spacing: 8) {
             Card {
                 VStack(alignment: .leading, spacing: 12) {

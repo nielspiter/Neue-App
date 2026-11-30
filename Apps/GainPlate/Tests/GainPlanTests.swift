@@ -783,12 +783,14 @@ final class GainPlanTests: XCTestCase {
 
     func testNextStepCardStopsPushingFoodWhenReached() {
         // Unteres Ende der Spanne reicht: erreicht.
-        XCTAssertEqual(NextStepState.make(total: 2900, low: 2800, target: 2800), .reached)
+        XCTAssertEqual(NextStepState.make(total: 2900, low: 2800, high: 3100, target: 2800), .reached)
         // Nur die Mitte reicht: wahrscheinlich erreicht.
-        XCTAssertEqual(NextStepState.make(total: 2850, low: 2500, target: 2800), .likely)
+        XCTAssertEqual(NextStepState.make(total: 2850, low: 2500, high: 3200, target: 2800), .likely)
         // Offen: Rest aus der Mitte, auf 10 kcal gerundet.
-        XCTAssertEqual(NextStepState.make(total: 1214, low: 1000, target: 2800), .open(remaining: 1590))
-        XCTAssertEqual(NextStepState.make(total: 0, low: 0, target: 2500), .open(remaining: 2500))
+        XCTAssertEqual(NextStepState.make(total: 1214, low: 1000, high: 1500, target: 2800), .open(remaining: 1590))
+        XCTAssertEqual(NextStepState.make(total: 0, low: 0, high: 0, target: 2500), .open(remaining: 2500))
+        // Ziel liegt in der Spanne, auch wenn die Mitte noch darunter liegt: keine Aufforderung mehr.
+        XCTAssertEqual(NextStepState.make(total: 2600, low: 2200, high: 3000, target: 2800), .likely)
     }
 
     @MainActor
