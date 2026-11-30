@@ -1,0 +1,19 @@
+{
+  "_hinweis": "Abweichende Angebote je App (Entscheidung Niels). Apps hier bekommen ihren Gratis-Test von diesem Skript, nicht von asc_abos.py. GainPlate: Niels 30.11.2026, 14 Tage gratis bei beiden Abos, Gutschein-Code für einen Gratis-Monat (ersetzt den Test, nur für neue oder frühere Abonnenten).",
+  "apps": {
+    "GainPlate": {
+      "bundle": "com.nielspiter.gainplate",
+      "prefix": "gainplate",
+      "probe": "TWO_WEEKS",
+      "probe_bei": ["jahr", "monat"],
+      "texte": {
+        "jahr": {"de-DE": "Alle Funktionen für ein Jahr, 14 Tage gratis", "en-US": "All features for one year, 14 days free"},
+        "monat": {"de-DE": "Alle Funktionen, 14 Tage gratis", "en-US": "All features, 14 days free"}
+      },
+      "codes": [
+        {"abo": "monat", "name": "Gratis-Monat Monatsabo", "code": "GAINPLATEMONAT", "anzahl": 1000, "bis": "2027-11-30"},
+        {"abo": "jahr", "name": "Gratis-Monat Jahresabo", "code": "GAINPLATEJAHR", "anzahl": 1000, "bis": "2027-11-30"}
+      ]
+    }
+  }
+}

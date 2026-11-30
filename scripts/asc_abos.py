@@ -201,6 +201,10 @@ def main():
     nur = {x.strip() for x in os.environ.get("NUR_APPS", "").split(",") if x.strip()}
     apps, _ = get_all("/v1/apps?limit=200&fields[apps]=name,bundleId")
     by_bundle = {a["attributes"]["bundleId"]: a["id"] for a in apps}
+    try:  # Apps mit eigenem Angebot bekommen den Gratis-Test von asc_angebote.py
+        eigene = set(json.load(open("scripts/asc_angebote.json"))["apps"])
+    except FileNotFoundError:
+        eigene = set()
     bad = False
     for name, c in cfg.items():
         if nur and name not in nur:
@@ -220,7 +224,7 @@ def main():
                       f"({n} neu, {alt} schon da, {f} Fehler)")
                 if f:
                     bad = True
-                if art == "jahr":
+                if art == "jahr" and name not in eigene:
                     n, f, alt = set_trial(sid, terrs)
                     print(f"✓ {pid}: 7 Tage gratis ({n} neu, {alt} schon da, {f} Fehler)")
                     if f:

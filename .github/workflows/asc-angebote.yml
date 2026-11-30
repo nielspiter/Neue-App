@@ -1,0 +1,30 @@
+# Setzt abweichende Abo-Angebote (Länge Gratis-Test, Gutschein-Codes) aus scripts/asc_angebote.json.
+name: Abo-Angebote bei Apple setzen
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-u2jka9, claude/project-thread-hebc7k]
+    paths:
+      - .github/workflows/asc-angebote.yml
+      - scripts/asc_angebote.py
+      - scripts/asc_angebote.json
+
+concurrency:
+  group: asc-abos
+  cancel-in-progress: false
+
+jobs:
+  angebote:
+    name: Angebote setzen
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet "pyjwt[crypto]"
+      - run: python3 -u scripts/asc_angebote.py
+        env:
+          PYTHONPATH: scripts
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
