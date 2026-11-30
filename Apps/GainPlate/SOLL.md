@@ -682,6 +682,19 @@ Faktoren werden nicht verstellt. Terra kostet etwa 6,40–6,60 € je 1.000 Foto
 | b) stärkeres Modell (Astra) | etwa 30–60 € (Messung Wiederwert, 9–11 von 11 gegen Terra 8–9) | engere Spannen, seltener Fragen; vermutlich längere Wartezeit. Für GainPlate nicht gemessen. | ungemessen für Teller |
 | c) zwei Terra-Schätzungen je Foto mitteln | etwa 13 € | doppelte Wartezeit oder paralleler Aufruf; hilft nur, wenn die Streuung vom Modell kommt und nicht vom Foto | ungemessen, nur Möglichkeit |
 
+## Etappe 2: Premium-Leitfaden (verbindlich ab 30.11.2026)
+
+Grundlage: `docs/design/PREMIUM_LEITFADEN.md` (Fassung 2, cznay1 15d11090), `docs/design/VORBILDER.md`, Messlatte Nr. 39 und 40,
+Einzeländerungen in `docs/qualitaet/gegenlesen/leitfaden-premium-1.md` Teil E. Dazu Navigationskarte
+`/mnt/project-files/gainplate/navigationskarte.md` (vier Fragen, vier Bereiche, Plan statt Profil).
+
+- Reihenfolge: Kernablauf lückenlos (Stufe A1–A12), dann System streng (Stufe B), dann Feinschliff (Stufe C).
+- Stufe B Startwerte: eine Akzentfarbe vollflächig ohne Verlauf/Leuchten, nie an gewöhnlichen Werten; Textrollen 34/32/17/13;
+  Abstände 16/8/12/24; Radien 16/12/8; gruppierte Listen; Kamera ruhig in der Mitte.
+- Stufe C: Druckreaktion ≤ 0,1 s, Dauern 0,12/0,18/0,28 s, Haptik nur Auswahl/Erfolg/Fehler.
+- Signatur-Moment: Teller-Etikett (Foto groß, gezählter Wert, Spanne, Grund, „Portion ändern“; wandert beim Speichern ins Tagebuch).
+- Abnahme: 30 Ja/Nein-Fragen, Sperrpunkte 4, 6, 7, 8, 29. Niels' Vorgabe: kein 1:1 Apple, eigenes Premium-Design, nichts kürzen.
+
 ## Schutzfälle (G-14)
 
 Stand 30.11. (Gegenlesen Wiederwert 1, G-12 bis G-14). Grundregel: **Schutz geht vor Tageskarte.** Die Regeln stehen an einer
