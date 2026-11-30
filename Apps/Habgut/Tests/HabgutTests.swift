@@ -99,7 +99,7 @@ final class HabgutTests: XCTestCase {
             XCTAssertEqual(tv.isValueConfirmed, !open, line: line)
             XCTAssertEqual(tv.isUnsureEstimate, open, line: line)
             let csv = Export.csv(sections: [section])
-            let tvRow = csv.split(separator: "\n").first { $0.contains("Fernseher") } ?? ""
+            let tvRow = csv.components(separatedBy: "\r\n").first { $0.contains("Fernseher") } ?? ""
             XCTAssertEqual(tvRow.contains(T("source.estimated.unsure")), open, line: line)
             XCTAssertEqual(tvRow.contains(T("source.own")), !open, line: line)
         }
