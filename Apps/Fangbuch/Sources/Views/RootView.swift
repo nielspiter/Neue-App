@@ -10,6 +10,7 @@ struct RootView: View {
     @State private var showScan = false
     @State private var shotCatch: Catch?
     @State private var shotCalendar = false
+    @State private var shotClub = false
 
     var body: some View {
         TabShell(
@@ -42,13 +43,14 @@ struct RootView: View {
             case "detail": shotCatch = ScreenshotSupport.newestCatch(of: .perch, context: context)
             case "club":
                 ClubRules.set(ClubRule(minSizeCm: 60), for: .pike)
-                shotCatch = ScreenshotSupport.newestCatch(of: .pike, context: context)
+                shotClub = true
             default: break
             }
         }
         .sheet(item: $shotCatch) { item in
             NavigationStack { CatchDetailView(item: item) }
         }
+        .sheet(isPresented: $shotClub) { ClubRuleEditor(species: .pike) }
         .sheet(isPresented: $shotCalendar) {
             NavigationStack { SeasonCalendarView(region: AnglerProfile(answers: OnboardingStore.load()).region) }
         }

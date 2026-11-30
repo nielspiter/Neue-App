@@ -13,7 +13,8 @@ struct LogView: View {
 
     private var filtered: [Catch] {
         guard let speciesFilter else { return catches }
-        return catches.filter { CatchInsights.speciesKey($0.species) == speciesFilter }
+        // Gleiche Gruppen wie in den Rekorden (unbestätigte Arten bilden eine eigene Gruppe).
+        return catches.filter { CatchInsights.groupKey($0) == speciesFilter }
     }
 
     private struct Day: Identifiable {
@@ -58,6 +59,7 @@ struct LogView: View {
     }
 
     private var list: some View {
+        ScrollViewReader { proxy in
         List {
             Section {
                 HStack(spacing: 10) {
@@ -86,9 +88,16 @@ struct LogView: View {
             Section {
                 Text(T("log.export.hint")).font(theme.font(.footnote)).foregroundStyle(.secondary)
                     .listRowBackground(Color.clear)
+                    .id("logEnd")
             }
+            // Platz für den schwebenden Foto-Knopf: die letzte Zeile lässt sich immer darüber schieben.
+            Color.clear.frame(height: 72).listRowBackground(Color.clear)
         }
         .scrollContentBackground(.hidden)
+        .onAppear {
+            if ScreenshotSupport.shotFocus == "logEnd" { proxy.scrollTo("logEnd", anchor: .bottom) }
+        }
+        }
     }
 
     private var filterMenu: some View {

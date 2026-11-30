@@ -7,11 +7,12 @@
 3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 4-fangkarte -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-hecht.jpg
 5-fangbuch -shotStage 2 -seedDemo YES -startTab log
+5-fangbuch-ende -shotStage 2 -seedDemo YES -startTab log -shotFocus logEnd
 6-rekorde -shotStage 2 -seedDemo YES -startTab records
 7-profil -shotStage 2 -seedDemo YES -startTab profile
 8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 10-fang-detail -shotStage 2 -seedDemo YES -startTab log -shotOpen detail
-10-vereinsregel -shotStage 2 -seedDemo YES -startTab log -shotOpen club
+10-vereinsregel -shotStage 2 -seedDemo YES -shotOpen club
 10-schonzeiten -shotStage 2 -seedDemo YES -shotOpen calendar
 10-beisszeit -shotStage 2 -seedDemo YES -startTab records -shotFocus bite
 dark
