@@ -28,10 +28,11 @@ struct BalanceView: View {
     private var wornThisMonth: Int {
         events.filter { Calendar.current.isDate($0.date, equalTo: .now, toGranularity: .month) }.count
     }
+    /// Genutzt = in den letzten 90 Tagen getragen; neue Teile zählen die ersten zwei Wochen mit (gleiche Regel wie „Schläfer“).
+    private var usedCount: Int { garments.filter { !WearMath.isSleeper(lastWorn: $0.lastWorn, addedAt: $0.addedAt) }.count }
     private var usedShare: Double {
         guard !garments.isEmpty else { return 0 }
-        let used = garments.filter { !WearMath.isSleeper(lastWorn: $0.lastWorn, addedAt: $0.addedAt) }.count
-        return Double(used) / Double(garments.count)
+        return Double(usedCount) / Double(garments.count)
     }
 
     var body: some View {
@@ -39,12 +40,21 @@ struct BalanceView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     hero
+                    if !garments.isEmpty {
+                        Label(T("balance.used.explain", usedCount, garments.count), systemImage: "info.circle")
+                            .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                    }
                     HStack(spacing: 10) {
                         StatTile(value: "\(garments.count)", label: T("balance.pieces"), systemImage: "square.grid.2x2.fill")
                         StatTile(value: "\(wornThisMonth)", label: T("balance.month"), systemImage: "calendar")
                         StatTile(value: "\(Streaks.compute(dates: events.map(\.date)).current)", label: T("balance.streak"), systemImage: "flame.fill")
                     }
-                    WearMonthCard(dates: events.map(\.date))
+                    if Unconfirmed.count(garments.map(\.needsCheck)) > 0 {
+                        Label(T("unsure.balance", Unconfirmed.count(garments.map(\.needsCheck)), garments.count),
+                              systemImage: "questionmark.circle.fill")
+                            .font(theme.font(.footnote)).foregroundStyle(.orange)
+                    }
+                    WearMonthCard(events: events, garments: garments)
                     if !sleepers.isEmpty { pieceList(T("balance.sleepers"), T("balance.sleepers.sub"), sleepers.prefix(3), symbol: "moon.zzz.fill") }
                     if !favourites.isEmpty { pieceList(T("balance.favs"), T("balance.favs.sub"), favourites.prefix(3), symbol: "heart.fill") }
                     SectionHeader(T("balance.roadmap"))
@@ -54,7 +64,8 @@ struct BalanceView: View {
                     Text(T("balance.note")).font(theme.font(.footnote)).foregroundStyle(.secondary)
                 }
                 .padding(.horizontal, 20)
-                .padding(.bottom, 24)
+                // Platz für den runden Mittelknopf der Menüleiste, damit er keinen Text verdeckt.
+                .padding(.bottom, 110)
             }
             .screenBackground()
             .navigationTitle(T("tab.balance"))
@@ -244,6 +255,7 @@ struct StyleThreadView: View {
     let answers: OnboardingAnswers
     let onContinue: () -> Void
     @State private var appeared = false
+    @State private var privacyOpen = false
 
     private var knots: [(String, String, String)] {
         let occasions = answers.list("occasions").compactMap(Occasion.init(rawValue:)).map(\.title)
@@ -295,7 +307,19 @@ struct StyleThreadView: View {
                     step(3, "sun.horizon.fill", T("plan.step.3"))
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                Text(T("plan.privacy")).font(theme.font(.footnote)).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                // Ein Satz, der Rest auf Wunsch („Genauer“).
+                VStack(spacing: 6) {
+                    Text(T("plan.privacy.short")).font(theme.font(.footnote)).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                    Button(privacyOpen ? T("plan.privacy.less") : T("plan.privacy.more")) {
+                        withAnimation(.snappy) { privacyOpen.toggle() }
+                    }
+                    .font(theme.font(.footnote, weight: .semibold))
+                    .foregroundStyle(theme.accent)
+                    if privacyOpen {
+                        Text(T("plan.privacy")).font(theme.font(.footnote)).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                            .transition(.opacity)
+                    }
+                }
             }
             .padding(.horizontal, 22)
             .padding(.bottom, 16)

@@ -13,7 +13,7 @@ Fortschritt je Übung. Keine Note für die Person.
 | Proxy-ID | `exercise` (`proxy/src/recipes/exercise.ts`) |
 | Abos | `haltungscheck.premium.yearly` (32,99 €, 7 Tage gratis), `haltungscheck.premium.monthly` (8,99 €); kein Wochen-Abo, kein Einmalkauf (Entscheidung Niels 28.11.: 7 Tage gratis, dann Abo, etwa 10 % unter der Konkurrenz) |
 | Gratis | 3 Technik-Checks mit KI-Fehlerliste; Video-Auswertung auf dem iPhone immer gratis |
-| Aufbau | Zeile „Haltungscheck“ aus `docs/VARIANTEN.md`: schwebende Menüleiste, Fortschritt in Abschnitten, Kacheln, linksbündig, Plan dann Hauptbereich (keine Bezahlseite vor dem ersten Ergebnis, Messlatte A1), Bezahlseite „Spotlight“, Analyse mit Ringen, Ecken-Rahmen, Fahrplan als Zeitleiste, Karten mit Schatten, Kapsel-Knöpfe einfarbig, gruppierter Hintergrund, Schrift normal/fett |
+| Aufbau | Zeile „Haltungscheck“ aus `docs/VARIANTEN.md`: klassische Menüleiste mit Wörtern unter allen Zeichen, ohne schwebenden Knopf (Aufnahme über einen großen Knopf auf „Training“), Fortschritt in Abschnitten, Kacheln, linksbündig, Plan dann Hauptbereich (keine Bezahlseite vor dem ersten Ergebnis, Messlatte A1), Bezahlseite „Spotlight“, Analyse mit Ringen, Ecken-Rahmen, Fahrplan als Zeitleiste, Karten mit Schatten, Kapsel-Knöpfe einfarbig, gruppierter Hintergrund, Schrift normal/fett |
 | Farben | Fuchsia `#C026D3`, Violett `#6D28D9` |
 | Symbol | Linien-Figur in der Kniebeuge mit Winkel-Bogen am Knie |
 
@@ -47,7 +47,7 @@ Gespeichert wird nur auf dem iPhone. Zur Auswertung wird nur übertragen, was hi
 
 | Feld | Wann | An wen | Warum |
 | --- | --- | --- | --- |
-| 1 bis 3 Fotos (verkleinert, ohne Standort- und Kameradaten) | Foto-Weg, nach „Auswerten“ | Vermittler (Cloudflare), dann KI-Dienst (OpenAI) | Fehlerbilder erkennen |
+| 1 bis 3 Fotos (verkleinert, ohne Standort- und Kameradaten), auch das Foto vom Selbstauslöser | Foto-Weg, nach „Auswerten“ | Vermittler (Cloudflare), dann KI-Dienst (OpenAI) | Fehlerbilder erkennen |
 | `exercise`, `checkpoint`, `photos` (Übung, verlangter Moment, Reihenfolge der Fotos, englische Festtexte) | dito | dito | Moment richtig einordnen |
 | `experience` (Einsteiger / Fortgeschritten / Erfahren) | dito, wenn ein Plan besteht | dito | Wortwahl der Erklärung |
 | `description` (freiwilliger eigener Satz) | dito, nur wenn eingegeben | dito | z. B. Gewicht, Wiederholung |
@@ -55,9 +55,9 @@ Gespeichert wird nur auf dem iPhone. Zur Auswertung wird nur übertragen, was hi
 | `user_question` (eigene Rückfrage) mit denselben Fotos | nur wenn eine Frage gestellt wird | dito | Antwort im Feld `answer` |
 | Sprache, zufällige Geräte-Kennung für die Anfragen-Grenze | dito | Vermittler | Sprache der Antwort, Missbrauchsschutz |
 
-Nie übertragen: Videos (außer dem einen Standbild oben), das durchscheinende Vergleichsfoto in der Kamera, Gelenkpunkte und Winkel vom iPhone, Geburtsjahr, Schmerz-Antwort, Verlauf, frühere Fehler
-(sie würden das neue Urteil färben; der Vergleich mit früher passiert auf dem iPhone). Prüfung am gebauten Stand
-(kein Aufruf vor oder nach abgelehnter Zustimmung) steht aus.
+Nie übertragen: Videos (außer dem einen Standbild oben, auch nicht vom Selbstauslöser), das durchscheinende Vergleichsfoto oder der Umriss in der Kamera, Gelenkpunkte und Winkel vom iPhone, Geburtsjahr, Schmerz-Antwort, Verlauf, frühere Fehler
+(sie würden das neue Urteil färben; der Vergleich mit früher passiert auf dem iPhone). Abfang-Test am gebauten Stand:
+`Tests/DataSheetTests.swift` fängt jede Anfrage ab und vergleicht Kopfzeilen und Felder mit dieser Liste.
 
 ## Bedarfsblatt (Messlatte 3.0)
 

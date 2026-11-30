@@ -336,7 +336,7 @@ final class WiederwertTests: XCTestCase {
         let item = ClosetItem(analysis: try demo(), photo: nil, strategy: .fair)
         item.askingPrice = 30
         item.priceOrigin = PriceOrigin.orientation.rawValue
-        XCTAssertEqual(Selling.stackPrice(of: item)?.confirmed, false, "aus Orientierung übernommen: weiter „ca.“")
+        XCTAssertNil(Selling.stackPrice(of: item), "aus Orientierung übernommen: keine einzelne Zahl (Nr. 38)")
         item.priceOrigin = PriceOrigin.own.rawValue
         XCTAssertEqual(Selling.stackPrice(of: item)?.confirmed, true)
         item.priceOrigin = ""
@@ -344,18 +344,33 @@ final class WiederwertTests: XCTestCase {
         XCTAssertNotNil(Selling.orientationPrice(try demo()))
     }
 
-    /// Runde 7: Mit unbestätigtem Preis heißt ein Teil nicht „Inserat fertig“, und „Dir bleiben“ trägt „ca.“.
-    func testUnconfirmedPriceIsNotListingReady() throws {
+    /// Nr. 37 und 38: Ein Teil mit unbestätigtem Preis zählt zu „Angaben prüfen“, heißt „Preis bestätigen“, zeigt nur
+    /// die Spanne mit „etwa“, zählt in keiner Summe und steht in der Tabelle ohne Preis.
+    func testUnconfirmedPriceStaysOpenEverywhere() throws {
         let item = ClosetItem(analysis: try demo(), photo: nil, strategy: .fair)
         item.stage = .priced
         item.listingReadyAt = .now
         item.askingPrice = 45
         item.priceOrigin = PriceOrigin.orientation.rawValue
+        XCTAssertEqual(Selling.stackStatus(of: item), .toCheck)
         XCTAssertEqual(Selling.stackTitle(of: item), T("stack.status.ready.priceOpen"))
+        XCTAssertNil(Selling.stackPrice(of: item))
+        XCTAssertNil(Selling.sumText([Selling.stackPrice(of: item)].compactMap { $0 }))
+        XCTAssertEqual(Selling.stack([item]).map(\.status), [.toCheck])
+        let range = try XCTUnwrap(Selling.orientationRangeText(of: item))
+        XCTAssertTrue(range.contains("–"), "Spanne statt Einzelzahl: \(range)")
+        // Runde 10: Hinweis und Rückfrage nennen die Spanne, nicht den übernommenen Preis.
+        for text in [T("check.price.orientation", range), T("handover.price.title", range)] {
+            XCTAssertFalse(text.contains(Money.format(45)), text)
+            XCTAssertTrue(text.contains(range), text)
+        }
+        XCTAssertFalse(Selling.csv([item]).contains("45.00"), "Tabelle ohne unbestätigten Preis")
+        // Bestätigt: wieder „Inserat fertig“ mit einer Zahl.
         item.priceOrigin = PriceOrigin.own.rawValue
+        XCTAssertEqual(Selling.stackStatus(of: item), .ready)
         XCTAssertEqual(Selling.stackTitle(of: item), StackStatus.ready.title)
-        let proceeds = Marketplaces.vinted.proceeds(price: 45)
-        XCTAssertTrue(Selling.approxProceedsText(proceeds).contains(T("check.proceeds.approx", "").trimmingCharacters(in: .whitespaces)))
+        XCTAssertEqual(Selling.stackPrice(of: item)?.price, 45)
+        XCTAssertTrue(Selling.csv([item]).contains("45.00"))
     }
 
     /// Urteil 3, Punkt 1: Der Sammel-Knopf bestätigt nur sichere Angaben; unsichere kommen nur einzeln angetippt ins Inserat.

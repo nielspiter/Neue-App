@@ -114,6 +114,8 @@ struct VerdictBanner: View {
     let verdict: Verdict
     /// Gebiets-Hinweis (Schlüssel für `T`), z. B. "nur im Rheinhauptstrom".
     var areaNote: String? = nil
+    /// Verwechslungsart, deren Regel gerade gilt.
+    var lookalike: FishSpecies? = nil
 
     var tint: Color { Self.tint(verdict, theme: theme) }
 
@@ -134,8 +136,13 @@ struct VerdictBanner: View {
                 .foregroundStyle(tint)
                 .frame(width: 32)
             VStack(alignment: .leading, spacing: 3) {
+                Text(verdict.decision.uppercased())
+                    .font(theme.font(.caption, weight: .bold)).tracking(0.6).foregroundStyle(tint)
                 Text(verdict.title).font(theme.font(.headline, weight: .semibold)).foregroundStyle(tint)
                 Text(verdict.detail).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                if let lookalike {
+                    Text(T("verdict.lookalike", lookalike.title)).font(theme.font(.caption, weight: .semibold)).foregroundStyle(tint)
+                }
                 if let areaNote {
                     Text(T(areaNote)).font(theme.font(.caption, weight: .semibold)).foregroundStyle(tint)
                 }

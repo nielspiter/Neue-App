@@ -22,6 +22,7 @@ struct ValueView: View {
                             .padding(.top, 40)
                     } else {
                         totals
+                        ValueHistoryCard(cards: cards)
                         byGame
                         topCards
                         if summary.forTradeCount > 0 { tradeList }
@@ -41,21 +42,29 @@ struct ValueView: View {
 
     private var totals: some View {
         HStack(spacing: 10) {
-            StatTile(value: T("approx") + " " + Money.format(summary.totalValue), label: T("value.total"), systemImage: "eurosign.circle.fill")
+            StatTile(value: Valuation.sumText(low: summary.low, high: summary.high), label: T("value.total"), systemImage: "eurosign.circle.fill")
             StatTile(value: "\(summary.cardCount)", label: T("value.cards"), systemImage: "rectangle.portrait.on.rectangle.portrait.fill")
             if summary.hasPurchases {
-                StatTile(value: T("approx") + " " + (summary.gain >= 0 ? "+" : "−") + Money.format(abs(summary.gain)), label: T("value.gain"),
-                         systemImage: summary.gain >= 0 ? "arrow.up.right.circle.fill" : "arrow.down.right.circle.fill")
+                // Kaufpreis gegen heutigen Wert: immer „etwa“, weil der Zustands-Abschlag ein Richtwert ist (Gutachten Nr. 9).
+                let mid = (summary.gainLow + summary.gainHigh) / 2
+                StatTile(value: gainText, label: T("value.gain"),
+                         systemImage: mid >= 0 ? "arrow.up.right.circle.fill" : "arrow.down.right.circle.fill")
             } else {
-                StatTile(value: "\(Valuation.topCards(cards, limit: 100).filter { Valuation.unitValue(of: $0) >= 10 }.count)",
-                         label: T("value.over10"), systemImage: "diamond.fill")
+                StatTile(value: "\(summary.provenCount)", label: T("value.provenCount"), systemImage: "checkmark.seal.fill")
             }
         }
     }
 
+    private var gainText: String {
+        let low = summary.gainLow, high = summary.gainHigh
+        func signed(_ value: Double) -> String { (value >= 0 ? "+" : "−") + Money.format(abs(value)) }
+        if abs(high - low) < 0.005 { return T("approx") + " " + signed(low) }
+        return T("approx") + " " + signed(low) + " … " + signed(high)
+    }
+
     private var byGame: some View {
         let groups = Valuation.valueByGame(cards)
-        let total = max(summary.totalValue, 0.01)
+        let total = max(summary.high, 0.01)
         return Card {
             VStack(alignment: .leading, spacing: 14) {
                 Text(T("value.byGame")).font(theme.font(.subheadline, weight: .bold)).foregroundStyle(.secondary)
@@ -65,7 +74,7 @@ struct ValueView: View {
                         ForEach(Array(groups.enumerated()), id: \.offset) { index, group in
                             Rectangle()
                                 .fill(color(index))
-                                .frame(width: max(proxy.size.width * group.value / total - 2, 2))
+                                .frame(width: max(proxy.size.width * group.high / total - 2, 2))
                         }
                     }
                     .clipShape(Capsule())
@@ -78,7 +87,7 @@ struct ValueView: View {
                         Text(group.game.title).font(theme.font(.subheadline, weight: .semibold))
                         Text(T("value.count", group.count)).font(theme.font(.caption)).foregroundStyle(.secondary)
                         Spacer()
-                        Text(Money.format(group.value)).font(theme.font(.subheadline, weight: .bold)).monospacedDigit()
+                        Text(Valuation.sumText(low: group.low, high: group.high)).font(theme.font(.subheadline, weight: .bold)).monospacedDigit()
                     }
                     .accessibilityElement(children: .combine)
                 }
@@ -106,8 +115,7 @@ struct ValueView: View {
                             Text(card.setName).font(theme.font(.caption)).foregroundStyle(.secondary).lineLimit(1)
                         }
                         Spacer(minLength: 4)
-                        Text(valueText(Valuation.unitValue(of: card), currency: Valuation.currency(of: card)))
-                            .font(theme.font(.headline, weight: .bold)).monospacedDigit()
+                        PriceTag(basis: Valuation.basis(of: card), currency: Valuation.currency(of: card), font: .subheadline)
                     }
                     .padding(12)
                     .cardSurface()
@@ -123,7 +131,7 @@ struct ValueView: View {
                 Image(systemName: "arrow.left.arrow.right.circle.fill").font(.title).foregroundStyle(theme.accent)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(T("value.trade.title", summary.forTradeCount)).font(theme.font(.headline, weight: .bold))
-                    Text(T("value.trade.body", Money.format(summary.forTradeValue))).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                    Text(T("value.trade.body", Valuation.sumText(low: summary.forTradeLow, high: summary.forTradeHigh))).font(theme.font(.subheadline)).foregroundStyle(.secondary)
                 }
             }
         }

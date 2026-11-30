@@ -60,6 +60,16 @@ enum DensityLevel: Int, CaseIterable, Comparable {
     }
 
     static func < (lhs: DensityLevel, rhs: DensityLevel) -> Bool { lhs.rawValue < rhs.rawValue }
+
+    /// Mittlerer Wert der Stufe auf der inneren Skala: für Kopf-Figur und Pfeile, wenn die gehaltene Stufe gezeigt wird.
+    var representative: Double {
+        switch self {
+        case .dense: return 8.5
+        case .medium: return 6.5
+        case .thin: return 4.5
+        case .veryThin: return 2
+        }
+    }
 }
 
 /// Skala für das Muster: Norwood (eher männlich, 1–7) oder Ludwig (eher weiblich, 1–3).
@@ -142,6 +152,9 @@ struct HairAnalysis: Codable, Equatable {
 
     /// Mindestens eine Zone (Ansatz, Oberkopf, Hinterkopf) bewertet: zählt für den Verlauf.
     var hasZones: Bool { !visibleZones.isEmpty }
+
+    /// Auswertung für sich: brauchbar, mit Zonen, vergleichbar (gleiche Regel wie `HairCheck.countsForTrend`).
+    var countsForTrend: Bool { isUsable && hasZones && comparable != "no" }
 
     /// Fotos sind laut KI nicht gut mit dem letzten Check vergleichbar (Licht, Winkel, nasses Haar).
     var weakComparison: Bool { comparable == "no" || comparable == "partly" }

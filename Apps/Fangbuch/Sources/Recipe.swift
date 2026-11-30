@@ -100,7 +100,11 @@ enum AppRecipe {
         [
             OnboardingQuestion(
                 id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .info(systemImage: "fish.fill", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
+                // Echtes Beispiel: gemeinfreies Hechtfoto, Ergebnis wie es die App für Bayern zeigt (Schonmaß 50 cm).
+                kind: .showcase(imageName: "demo-hecht.jpg", lines: [
+                    ShowcaseLine(T("q.welcome.l1"), detail: T("q.welcome.l1.detail"), systemImage: "checkmark.seal.fill"),
+                    ShowcaseLine(T("q.welcome.l2"), detail: T("q.welcome.l2.detail"), systemImage: "doc.text")
+                ], footnote: T("q.welcome.privacy"))
             ),
             OnboardingQuestion(
                 id: "state", title: T("q.state.title"), subtitle: T("q.state.sub"),

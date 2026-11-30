@@ -75,23 +75,30 @@ struct ListingCheckCard: View {
                     let proceeds = platform.marketplace.proceeds(price: price)
                     if priceIsOrientation {
                         HStack(alignment: .firstTextBaseline, spacing: 8) {
-                            Label(T("check.price.orientation", Money.format(price)), systemImage: "exclamationmark.circle")
+                            Label(T("check.price.orientation", Selling.orientationRangeText(analysis) ?? ""), systemImage: "exclamationmark.circle")
                                 .font(theme.font(.caption, weight: .semibold)).foregroundStyle(.orange)
                                 .fixedSize(horizontal: false, vertical: true)
                             Spacer(minLength: 0)
                             if let onConfirmPrice {
-                                Button(T("check.price.confirm"), action: onConfirmPrice)
+                                Button(T("check.price.confirmAmount", Money.format(price)), action: onConfirmPrice)
                                     .font(theme.font(.caption, weight: .semibold))
                                     .tint(theme.accent)
                             }
                         }
                     }
-                    VStack(alignment: .leading, spacing: 2) {
-                        Label(priceIsOrientation ? Selling.approxProceedsText(proceeds) : proceeds.text(), systemImage: "eurosign.circle")
-                            .font(theme.font(.footnote, weight: .semibold))
-                        Text(Selling.proceedsCalculation(proceeds, platform: platform.name))
+                    if priceIsOrientation {
+                        // Nr. 38: aus unbestätigter Orientierung keine einzelne Zahl für „Dir bleiben“.
+                        Label(T("check.proceeds.afterConfirm"), systemImage: "eurosign.circle")
                             .font(theme.font(.caption)).foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
+                    } else {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Label(proceeds.text(), systemImage: "eurosign.circle")
+                                .font(theme.font(.footnote, weight: .semibold))
+                            Text(Selling.proceedsCalculation(proceeds, platform: platform.name))
+                                .font(theme.font(.caption)).foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                     }
                 } else if priceHint {
                     Label(T("check.priceHint"), systemImage: "eurosign.circle")

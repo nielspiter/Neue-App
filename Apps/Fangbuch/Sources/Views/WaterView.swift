@@ -63,7 +63,9 @@ struct WaterView: View {
                         baits: profile.orderedBaits
                     )
                 }
-                // Fotografieren läuft über den schwebenden Knopf der Menüleiste (nicht doppeln).
+                // Hauptweg in der Karte; auf diesem Reiter gibt es keinen schwebenden Knopf (RootView).
+                Button(action: onScan) { Label(T("scan.button"), systemImage: "camera.fill") }
+                    .buttonStyle(.primary)
                 Button { showManual = true } label: { Label(T("manual.button"), systemImage: "square.and.pencil") }
                     .buttonStyle(.secondary)
                 if !core.purchases.hasAccess {

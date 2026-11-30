@@ -66,6 +66,8 @@ Stand: Sammelzweig `b349107d`, App-Code `f6c07a9c` (29.11. 09:13 UTC). Fotos „
 
 **A17 ist erfüllt:** `Tests/DataSheetTests.swift` lässt nur Schwerpunkt, Ergänzungen und Beschreibung zu, bis zu vier Bilder und sonst nichts, und belegt, dass das Eintragen ohne Foto keine Anfrage auslöst. Vorbehalt ohne Abzug: Mitschnitt am echten iPhone vor der Freigabe.
 
+**Nachtrag 00:50 UTC (Sammelzweig `46e78ba2`, Foto `6b-verlauf-teller` von 22:38 UTC), Nr. 38:** Gramm-Angaben aus Fotos stehen im Verlauf als Spanne mit „etwa“ („etwa 12–36 g“ beim unsicheren Teller, sonst etwa ±25 %), mit Test. Punktzahl bleibt 81,2. Hinweis: Die Breite der Spanne ist eine Annahme und nie gemessen; das sollte im Soll so stehen. Einträge aus der Tabelle (ohne Foto) zeigen dieselbe Spanne wie Foto-Schätzungen, obwohl sie nachgeschlagen sind.
+
 Quelle der Marktdaten: `docs/branche/01-essen-ziele.md`, Abschnitt „Grünteller“, dazu die gruppenübergreifenden
 Lehren dort. Gruppe der Messlatte: B1 (Essen und Ziele). Steckbrief: `docs/WELLE2.md`, Zeile 11 (Ordner `Gruenteller`,
 Proxy-ID `vegan`).
@@ -156,6 +158,7 @@ Vorsprung ungeprüft, bis Menschen es bestätigt haben.
 | Eintragen ohne Foto (`QuickFoods`, 38 Lebensmittel je Portion) | Gerät | USDA FoodData Central (gemeinfrei, CC0), Durchschnittswerte; nicht der Bundeslebensmittelschlüssel (lizenzpflichtig); angereicherte Produkte nach typischen Packungsangaben | Nov 2026 | 30.11.2027 |
 | Küchen-Zusätze (`PlateExtra`: Jodsalz, angereicherter Drink, Leinöl) | Gerät | Packungs-Durchschnitt angereicherter Drinks, Jodsalz 20 µg/g bei rund 1,5 g | Nov 2026 | 30.11.2027 |
 | Nährwerte je Teller | KI-Schätzung | keine Tabelle, als „geschätzt“ mit Spanne gezeigt | laufend | – |
+| Breite der Spanne bei Foto-Mengen (`Certainty.spread`, Nr. 38) | Gerät | **Annahme, nicht gemessen:** ±20 % bei „sicher“, ±30 % bei „mittel“, ±50 % bei „unsicher“; Gramm je Zutat ±30 % in 5er-Schritten; Wochen-Schnitt ±30 %. Wird mit dem Freigabe-Lauf geprüft (Ziel: Eiweiß-Spanne enthält den Tabellenwert in 7 von 10 Fällen) und dann angepasst | Nov 2026 | nächster Freigabe-Lauf |
 
 Die Quellen sind aus dem Fachwissen eingetragen und noch nicht Zeile für Zeile gegen die Originaltabellen geprüft
 (offen für die nächste Runde). Nutzungsrecht: nur Durchschnittswerte, keine kopierte Tabelle.
@@ -305,6 +308,7 @@ höchstens als „teilweise“, wenn es vom Kern abhängt.
 | 3e | 2026-11-29 | Gegenprüfung 76,3 (Fassung 3.2, Stand b349107d) | Antwort auf die dritte Prüfung: (2) Einstieg auf `.planThenMain` wie in `docs/VARIANTEN.md`, die Bezahlseite kommt erst, wenn die Gratis-Fotos verbraucht sind. (3) Beispieldaten mit einem unsicher erkannten Mittagessen, damit Woche und Verlauf Nr. 37 im Bild zeigen. (4) Verlauf-Zeile zeigt „unsicher geschätzt“ und Eiweiß als „ca. … g“. Neues Bild vom Licht-Blatt (`3c-licht-blatt`), Einkauf und Verlauf werden beim nächsten Bau neu aufgenommen (Beleg: Code; ungebaut) |
 | 3f | 2026-11-29 | Gegenprüfung 77,8 | Bilder nachgereicht: Plan-Seite zeigt fertig aufgebaut „Die ersten 3 Fotos sind gratis, ganz ohne Abo“ über „Los geht's“ (Beleg für `.planThenMain`, Bild `2-ziele`, vorher mitten im Aufbau fotografiert); neues Bild `6b-verlauf-teller` mit der Zeile „unsicher geschätzt“ (Beleg: Code; ungebaut) |
 | 3g | 2026-11-29 | Gegenprüfung 80,2 | A17 mit Abfang-Test belegt (Muster GainPlate): `Tests/DataSheetTests.swift` fängt jede Anfrage ab und prüft Ziel, Kopfzeilen, Felder und Zusammenhang gegen das Datenblatt; Eintragen ohne Foto sendet nachweislich nichts (Beleg: Test; ungebaut) |
+| 3h | 2026-11-29 | nicht neu bewertet | Messlatte Nr. 38 (keine Scheinzahlen): Eiweiß und Eisen aus einem Foto stehen in Verlauf, Teller-Detail, Woche, Text-Export und CSV nur noch als Spanne mit „etwa“ (Breite nach Sicherheit), mit Herkunft „aus Foto geschätzt“ oder „aus Tabelle gerechnet“; Zutaten-Gramm als grobe Spanne; aus der Tabelle Gerechnetes bleibt Zahl. Fester Test `testNoFakePrecisionForPhotoEstimates` (Beleg: Test; ungebaut) |
 
 **Nächste Runde:** Zutat ergänzen und neu auswerten (P5, A11); Datenschutz-Satz direkt vor der Kamera (A17, besser im
 Kern); Bildschirmfotos der neuen Fassung prüfen; Testfotos gegen das Rezept (Stufe 2).

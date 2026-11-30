@@ -86,6 +86,8 @@ enum AppRecipe {
             ],
             consentNote: T("scan.consent"),
             referenceImages: referenceImages(previous),
+            // Wasserwaage: gleicher Winkel bei jedem Check (Vorbild HairKit). Lagesensor nur auf dem Gerät, nichts davon wird gesendet.
+            showsLevel: true,
             context: { analysisContext(plan: plan, previous: previous, treatments: treatments) }
         )
     }

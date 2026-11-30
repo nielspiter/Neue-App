@@ -233,4 +233,37 @@ final class GruentellerTests: XCTestCase {
         // Keine Milligramm-Zahl für Jod, B12, Calcium oder Omega-3 im Export.
         XCTAssertFalse(csv.contains("200"))
     }
+
+    /// Messlatte Nr. 38: Aus einem Foto geschätzte Mengen erscheinen nirgends als genaue Zahl, nur als Spanne mit
+    /// „etwa“ und Herkunft. Aus der Tabelle gerechnete Mengen dürfen als Zahl stehen.
+    func testNoFakePrecisionForPhotoEstimates() {
+        let day = calendar.date(from: DateComponents(year: 2026, month: 11, day: 25, hour: 12))!
+        let amounts = NutrientAmounts(kcal: 500, protein: 23, iron: 4.6, calcium: 200, iodine: 5, b12: 0, omega3: 0.3)
+        let photo = HistoryExport.Row(date: day, name: "Curry", source: "photo", amounts: amounts,
+                                      confidence: "high", veganStatus: "vegan", plants: [])
+        let table = HistoryExport.Row(date: day, name: "Haferbrei", source: "table", amounts: amounts,
+                                      confidence: "medium", veganStatus: "vegan", plants: [])
+
+        // Anzeige: Foto als Spanne mit „etwa“, Tabelle als Zahl.
+        let shownPhoto = Nutrient.protein.shown(23, source: "photo", confidence: "high")
+        XCTAssertTrue(shownPhoto.contains("–"), shownPhoto)
+        XCTAssertTrue(shownPhoto.contains(T("amount.span", "", "").trimmingCharacters(in: .whitespaces)), shownPhoto)
+        XCTAssertFalse(shownPhoto.contains("23"), "kein genauer Foto-Wert: \(shownPhoto)")
+        XCTAssertTrue(Nutrient.protein.shown(23, source: "table", confidence: "medium").contains("23"))
+        // Unsicher ist breiter als sicher.
+        XCTAssertEqual(Nutrient.protein.span(20, certainty: .high), T("amount.span", "16–24", "g"))
+        XCTAssertEqual(Nutrient.protein.span(20, certainty: .low), T("amount.span", "10–30", "g"))
+
+        // Text-Export nennt die Herkunft und keine genaue Foto-Zahl.
+        let photoLine = HistoryExport.textLine(photo)
+        XCTAssertTrue(photoLine.contains(T("export.source.photo")))
+        XCTAssertFalse(photoLine.contains("23 g"))
+        XCTAssertTrue(HistoryExport.textLine(table).contains(T("export.source.table")))
+
+        // CSV: Foto-Teller mit Unter- und Obergrenze, Tabellen-Teller mit gleichem Wert in beiden Spalten.
+        let lines = HistoryExport.csv([photo, table], targets: .fallback).split(separator: "\n").map(String.init)
+        XCTAssertTrue(lines[0].contains("protein_g_from,protein_g_to,iron_mg_from,iron_mg_to"))
+        XCTAssertTrue(lines[1].contains(",18,28,3,6,"), lines[1])
+        XCTAssertTrue(lines[2].contains(",23,23,4.6,4.6,"), lines[2])
+    }
 }

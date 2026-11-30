@@ -252,9 +252,9 @@ struct ItemResultView: View {
         }) {
             if let soldURL { SafariView(url: soldURL).ignoresSafeArea() }
         }
-        .confirmationDialog(T("handover.price.title", ownPrice.map { Money.format($0, currency: analysis.price.normalized.currency) } ?? ""),
+        .confirmationDialog(T("handover.price.title", Selling.orientationRangeText(analysis) ?? ""),
                             isPresented: $askPrice, titleVisibility: .visible) {
-            Button(T("handover.price.confirm")) {
+            Button(T("handover.price.confirm", ownPrice.map { Money.format($0, currency: analysis.price.normalized.currency) } ?? "")) {
                 confirmOrientationPrice()
                 handOver()
             }
@@ -432,13 +432,15 @@ struct ItemResultView: View {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(ownPriceOrigin.label).font(theme.font(.caption)).foregroundStyle(.secondary)
-                            Text(ownPriceOrigin.isConfirmed ? Money.format(ownPrice, currency: currency) : T("price.approx", Money.format(ownPrice, currency: currency)))
-                                .font(.system(size: 26, weight: .bold, design: theme.fontDesign))
+                            // Nr. 38: unbestätigt nur die Spanne; die Zahl steht allein auf dem Knopf, mit dem der Nutzer sie bestätigt.
+                            Text(ownPriceOrigin.isConfirmed ? Money.format(ownPrice, currency: currency) : (Selling.orientationRangeText(analysis) ?? ""))
+                                .font(.system(size: ownPriceOrigin.isConfirmed ? 26 : 20, weight: .bold, design: theme.fontDesign))
                                 .foregroundStyle(theme.accent).monospacedDigit()
+                                .lineLimit(1).minimumScaleFactor(0.7)
                         }
                         Spacer()
                         if ownPriceOrigin == .orientation {
-                            Button(T("check.price.confirm"), action: confirmOrientationPrice)
+                            Button(T("check.price.confirmAmount", Money.format(ownPrice, currency: currency)), action: confirmOrientationPrice)
                                 .font(theme.font(.subheadline, weight: .semibold))
                                 .buttonStyle(.bordered)
                                 .tint(theme.accent)

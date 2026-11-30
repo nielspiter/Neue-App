@@ -1,9 +1,27 @@
 {
   "zusatz_ids": [
-    {"identifier": "com.nielspiter.gainplate.widget", "name": "GainPlate Widget"}
+    {
+      "identifier": "com.nielspiter.gainplate.widget",
+      "name": "GainPlate Widget"
+    },
+    {
+      "identifier": "com.nielspiter.haarbild.widget",
+      "name": "Haarbild Widget"
+    }
   ],
   "faehigkeiten": {
-    "com.nielspiter.gainplate": ["HEALTHKIT", "APP_GROUPS"],
-    "com.nielspiter.gainplate.widget": ["APP_GROUPS"]
+    "com.nielspiter.gainplate": [
+      "HEALTHKIT",
+      "APP_GROUPS"
+    ],
+    "com.nielspiter.gainplate.widget": [
+      "APP_GROUPS"
+    ],
+    "com.nielspiter.haarbild": [
+      "APP_GROUPS"
+    ],
+    "com.nielspiter.haarbild.widget": [
+      "APP_GROUPS"
+    ]
   }
 }

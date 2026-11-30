@@ -468,7 +468,7 @@ struct ShareCard: View {
             if !flagged.isEmpty {
                 VStack(alignment: .leading, spacing: 3) {
                     ForEach(Array(flagged)) { item in
-                        Text("• \(item.displayName) (\(item.worst.word))").font(theme.font(.footnote))
+                        Text("• \(item.listLabel)").font(theme.font(.footnote))
                     }
                 }
             }

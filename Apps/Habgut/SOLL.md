@@ -26,6 +26,27 @@ Test; nur Code zählt als „teilweise“. A17 höchstens „teilweise“, bis d
 2. Der Freigabe-Lauf fehlt: Ob echte Raumfotos zu erfundenen Marken, übersehenen Wertsachen oder Personen und Dokumenten in der Liste führen, ist nie gemessen. Das Ergebnis im Foto ist ein Beispiel (A12 teilweise).
 3. Der Knopf „Raum erfassen“ verdeckt Zeilen in Übersicht, Raum, Versicherung und Profil; im Profil ist dadurch der Abschnitt „Abo“ mit Kündigen nicht zu sehen (A6, A16, A19 teilweise). Preis wird erst auf der Bezahlseite genannt (A2 offen).
 
+### Zweite Prüfung (2026-11-30, Sammelzweig `929fa142`, Fassung 3.2 mit Nr. 36 bis 38)
+
+Anlass: Urteil 1 (`docs/qualitaet/gegenlesen/app-habgut-1.md`, „Claude statt Astra“). Lauf grün, 21 Tests, 14 Bilder. Nur aus Code, Tests und Bildern, kein KI-Lauf.
+
+**Geprüfte Punktzahl (F3.2): 79,1 von 100** (vorher 71,4 nach 3.0) · Teil A 28,6 (30 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 35,6 (32 von 36). Getrennt: Produkt 27 von 34, Genauigkeit 3 von 8. Diese Zahl gilt. Nicht einreichbar.
+
+**Behoben und belegt**
+- Die grüne Entwarnung ist weg. Im Reiter Versicherung steht jetzt: „Deine bisherige Liste entspricht bis zu 17 % der Summe. Habgut sagt nicht, ob deine Summe reicht.“ Das war der riskanteste Bildschirm, er ist jetzt ehrlich.
+- Nr. 38: Summen mit Schätzanteil sind gerundet und tragen „etwa“ (4.700 bis 7.500 €), eigene Angaben bleiben genau und stehen getrennt (Test `testNoFalsePrecision`). Mengen aus dem Foto heißen „etwa 60 × Bücher“ und „etwa 2 Stück, antippen zum Prüfen“.
+- Nr. 37: Nur sicher erkannte Vorschläge sind vorab angehakt; überall steht „Noch offen: 3 unsicher geschätzt … Die Summe ist hier noch nicht sicher“ (Tests `testBulkConfirmNeverTakesUnsureItemsIntoList`, `testOpenEstimateStaysOpenEverywhere`).
+- Schadensliste und Bericht sind im Bild belegt. Im PDF steht je Zeile die Herkunft (KI-Schätzung, eigene Angabe, laut Beleg, „Anzahl aus dem Foto geschätzt, nicht bestätigt“).
+- Bezahlseite weiter vorbildlich, jetzt mit 7 Tagen wie im Rezept.
+
+**Mängel**
+1. Genauigkeit: kein Lauf. Ob echte Raumfotos zu erfundenen Marken, übersehenen Wertsachen oder Personen in der Liste führen, ist nicht gemessen. A10 und A16 offen, A9 und A12 teilweise.
+2. Der Knopf „Raum erfassen“ schwebt weiter über Inhalt: in der Übersicht über der Karte „Nächster Schritt“, im Profil über den Abzeichen. Im Profil-Bild ist „Abo verwalten oder kündigen“ nicht zu sehen (A6 und A19 teilweise).
+3. A17 nur teilweise: kein Abfang-Test `Tests/DataSheetTests.swift`.
+4. Das Beispiel-Ergebnis zeigt statt eines Raumfotos eine blaue Fläche mit Kreis, die Einträge haben nur Zeichen. Echte Beispielfotos (Urteil Punkt 5) fehlen.
+5. Die Begrüßung nennt keinen Preis (A2 offen).
+6. Für die Rechtsprüfung: der Satz „nicht zum Training verwendet“ muss durch die Bedingungen des KI-Dienstes gedeckt sein; die Faustregel zur Versicherungssumme braucht Quelle und Ablaufdatum.
+
 Quelle der Marktdaten: `docs/branche/05-besitz-zuhause.md`, Abschnitt „Habgut“ und „Gruppenübergreifende Lehren“.
 Steckbrief: `docs/WELLE2.md`, Zeile 28. Gruppe der Messlatte: B5.
 
@@ -103,11 +124,11 @@ Versicherungssumme und fragt nichts doppelt. Übergabe mit einem Tipper: PDF, Ta
 | Filter: ohne Beleg, Wertsachen, ohne Wert, Garantie (Home Contents) | Räume → Filter-Knopf | gebaut (Runde 3) |
 | Garantie-Erinnerung (Home Contents, ArchiveShelf, Stash) | 30 Tage vorher Mitteilung; Übersicht „Garantie endet bald“ | gebaut (Runde 3) |
 | Auswertung nach Warengruppe | Übersicht „Wo der Wert steckt“ | gebaut (Runde 3) |
-| Mehrere Fotos je Gegenstand (Home Contents, Retinelle) | Eintrag → „Weitere Fotos“, in Sicherung und PDF | gebaut (Runde 5, Bau ausstehend) |
+| Mehrere Fotos je Gegenstand (Home Contents, Retinelle) | Eintrag → „Weitere Fotos“, in Sicherung und PDF | gebaut (Runde 5) |
 | Schnell-Aufnahme: Kamera bleibt offen, jeder Auslöser ein Gegenstand (Home Contents) | Raumdetail → „Serienaufnahme“ | gebaut (Runde 4) |
 | Gegenstand-Seite mit Blättern, Garantie „abgelaufen“, Duplizieren, Einzelbericht (Home Contents) | Pfeile unten, PDF je Gegenstand | gebaut (Runde 4) |
 | Automatische Sicherung (Retinelle) | still beim Verlassen der App in den App-Ordner (Dateien-App) | gebaut (Runde 4); außer Haus nur per Datei |
-| Bericht einstellbar: nach Warengruppe oder Wert, Bildgröße (Retinelle, Home Contents) | Versicherung → PDF: ordnen nach Raum, Warengruppe, Wert; große Fotos, alle Fotos, Belege | gebaut (Runde 5, Bau ausstehend) |
+| Bericht einstellbar: nach Warengruppe oder Wert, Bildgröße (Retinelle, Home Contents) | Versicherung → PDF: ordnen nach Raum, Warengruppe, Wert; große Fotos, alle Fotos, Belege | gebaut (Runde 5) |
 | Abgleich über eigene iCloud (Home Contents) | – | fehlt (bewusst später: Datei weitergeben reicht zuerst) |
 | Eigene Felder, Raster-Ansicht (Retinelle) | – | fehlt |
 | Mehrere Wohnungen (Home Contents) | – | bewusst weggelassen (ein Haushalt) |
@@ -279,7 +300,7 @@ Habgut gehört zur Familie mit Champion **Wiederwert** (Entscheidung des Inhaber
 noch Soll, Vorlagen-Blatt, Rezept-Qualität und Fehler; keine großen Umbauten an Sammlung, Verlauf oder Sicherung,
 die später der Familien-Baustein ersetzt.
 
-1. Bau-Lauf Runde 5, sobald das Mac-Signal kommt (nach Wiederwert, Rotstift, GainPlate); Bildschirmfotos prüfen.
+1. Runde 6 (Messlatte Nr. 37, offener Zustand bleibt überall offen) mit dem nächsten geplanten Bau prüfen; Bildschirmfotos ansehen.
 2. Beispiel-Einträge mit echten Fotos (selbst erzeugt oder frei nutzbar) statt gezeichneter Symbole (Muster aus der Wiederwert-Prüfung).
 3. Schwebender Knopf im Raum ausgeblendet (`.hidesShellScanButton()`), mit Runde 5 gebaut.
 4. Rezept-Qualität: Freigabe-Lauf mit Testfotos (Sperrfehler 1–5) und Direktvergleich mit ChatGPT (Nr. 24), sobald OpenAI-Läufe freigegeben sind.
@@ -292,6 +313,8 @@ die später der Familien-Baustein ersetzt.
 | Vorab | 2026-11-28 | keine | Bauvorgabe geschrieben, vor dem Bau |
 | 1 | 2026-11-28 | 80 (nur Code) | Erste Fassung gebaut: alle Pflicht- und Vorsprungpunkte angelegt |
 | 2 | 2026-11-28 | offen | Beweis „zweites Gerät“ als Test; kein Urteil über die Versicherungssumme, keine pauschale Frist, Faustregel und Wohnfläche gestrichen; heutiger Wert, Kaufpreis und Beleg getrennt; Wertsachen nach Art; Einlesen bringt Berichtigungen mit |
+| 7 | 2026-11-30 | offen | Urteil Habgut 1 (Claude): Summen mit Schätzanteil gerundet mit „etwa“, genau nur bei eigener Angabe und Kaufpreis (Nr. 38); aus dem Foto gezählte Mengen „etwa 60“, antippbar, im PDF „geschätzt“; nur „sicher erkannt“ vorab angehakt (Nr. 37); Herkunft je Zeile im Bericht; Raum-Karte mit Raumnamen, ein Hauptknopf, andere Wege eingeklappt; Ergebnis ordnet den Raum nach dem Foto zu; kein Knopf über Export; PDF-Vorschau vor dem Teilen; Fotos und Belege als ZIP; Bildschirmfotos Schadensliste und PDF. Echte Beispielfotos beim Test-Strang angefragt |
+| 6 | 2026-11-29 | offen | Messlatte Nr. 37: Ein Wert ist nur bestätigt, wenn er vom Nutzer stammt. Unsichere KI-Schätzungen heißen überall „KI-Schätzung, unsicher“ (Eintrag, Tabelle, PDF); Summe, Raum, Versicherung, Schadensliste und PDF zeigen dieselbe Zeile „Noch offen: … ohne Wert, … unsicher geschätzt“; Wertsache nur auf KI-Hinweis heißt „Wertsache? (KI-Hinweis)“. Fester Testfall `testOpenEstimateStaysOpenEverywhere` (bestätigen und zurücknehmen). Kein eigener Bau |
 | 5 | 2026-11-28 | offen | Mehrere Fotos je Gegenstand (auch in Sicherung und PDF), Bericht einstellbar; Bau erst nach Wiederwert (Vorgabe Mac-Reihenfolge). Abdeckung etwa 85 % |
 | 4 | 2026-11-28 | offen | Serienaufnahme, Blättern, Duplizieren, Einzel-PDF, stille Sicherung; Übersicht hing (Schrift-Verkleinerung im Summenblock), behoben. Abdeckung Vorlagen-Blatt etwa 75 % |
 | 3 | 2026-11-28 | offen | Vorlagen-Blatt; Suche und Filter über alle Gegenstände, Garantie-Erinnerung und „Garantie endet bald“, Auswertung nach Warengruppe, Händler aus dem Beleg |

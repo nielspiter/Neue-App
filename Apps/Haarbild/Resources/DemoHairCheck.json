@@ -1,1 +1,63 @@
-{"usable":true,"issue":"none","confidence":"medium","scale":"norwood","stage_low":2,"stage_high":3,"density_index":6.2,"zones":[{"zone":"hairline","density":5.5,"comment":"Leicht zurückgesetzte Ecken an beiden Schläfen, Mitte noch geschlossen."},{"zone":"top","density":6.5,"comment":"Gleichmäßig, die Kopfhaut scheint im Licht nur leicht durch."},{"zone":"crown","density":6.5,"comment":"Wirbel normal ausgeprägt, keine lichte Stelle erkennbar."}],"pattern":"Beispiel: Typisches Muster mit Geheimratsecken, Oberkopf und Wirbel noch dicht.","hair_type":"fein, glatt, dunkelblond","scalp":"healthy","scalp_note":"Kopfhaut wirkt ruhig, ohne Schuppen oder Rötung.","care_plan":[{"title":"Kopfhaut-Massage","detail":"Täglich vier Minuten mit den Fingerkuppen in kleinen Kreisen, ohne Druck mit den Nägeln.","frequency":"daily","reason":"Weil der Fragebogen „Geheimratsecken“ nennt und die Kopfhaut am Ansatz ruhig aussieht."},{"title":"Lauwarm und mild waschen","detail":"Ein mildes Shampoo nur auf die Kopfhaut, gründlich ausspülen, nicht heiß.","frequency":"per_wash","reason":"Weil du 4-mal pro Woche wäschst und die Kopfhaut auf dem Foto weder trocken noch fettig wirkt."},{"title":"Sanft trocknen","detail":"Handtuch nur andrücken, Föhn auf mittlerer Stufe mit Abstand.","frequency":"per_wash","reason":"Weil das Haar fein ist und Hitze es zusätzlich austrocknet."},{"title":"Kopfhaut vor Sonne schützen","detail":"Bei starker Sonne eine Kappe tragen, wenn die Kopfhaut durchscheint.","frequency":"weekly","reason":"Weil am Oberkopf die Kopfhaut im Licht leicht durchscheint."}],"change_vs_previous":"","comparable":"first","comparable_note":"","see_doctor":false,"doctor_reason":"","summary":"Beispiel: Leichte Geheimratsecken, sonst gute Dichte. Ein Check alle vier Wochen mit gleichem Licht zeigt, ob es stabil bleibt.","note":"Beispiel-Ergebnis: Die echte Auswertung ist noch nicht eingerichtet."}
+{
+  "usable": true,
+  "issue": "none",
+  "confidence": "medium",
+  "scale": "norwood",
+  "stage_low": 2,
+  "stage_high": 3,
+  "density_index": 6.2,
+  "zones": [
+    {
+      "zone": "hairline",
+      "density": 5.5,
+      "comment": "Leicht zurückgesetzte Ecken an beiden Schläfen, Mitte noch geschlossen."
+    },
+    {
+      "zone": "top",
+      "density": 6.5,
+      "comment": "Gleichmäßig, die Kopfhaut scheint im Licht nur leicht durch."
+    },
+    {
+      "zone": "crown",
+      "density": 6.5,
+      "comment": "Wirbel normal ausgeprägt, keine lichte Stelle erkennbar."
+    }
+  ],
+  "pattern": "Typisches Muster mit Geheimratsecken, Oberkopf und Wirbel noch dicht.",
+  "hair_type": "fein, glatt, dunkelblond",
+  "scalp": "healthy",
+  "scalp_note": "Kopfhaut wirkt ruhig, ohne Schuppen oder Rötung.",
+  "care_plan": [
+    {
+      "title": "Kopfhaut-Massage",
+      "detail": "Täglich vier Minuten mit den Fingerkuppen in kleinen Kreisen, ohne Druck mit den Nägeln.",
+      "frequency": "daily",
+      "reason": "Weil der Fragebogen „Geheimratsecken“ nennt und die Kopfhaut am Ansatz ruhig aussieht."
+    },
+    {
+      "title": "Lauwarm und mild waschen",
+      "detail": "Ein mildes Shampoo nur auf die Kopfhaut, gründlich ausspülen, nicht heiß.",
+      "frequency": "per_wash",
+      "reason": "Weil du 4-mal pro Woche wäschst und die Kopfhaut auf dem Foto weder trocken noch fettig wirkt."
+    },
+    {
+      "title": "Sanft trocknen",
+      "detail": "Handtuch nur andrücken, Föhn auf mittlerer Stufe mit Abstand.",
+      "frequency": "per_wash",
+      "reason": "Weil das Haar fein ist und Hitze es zusätzlich austrocknet."
+    },
+    {
+      "title": "Kopfhaut vor Sonne schützen",
+      "detail": "Bei starker Sonne eine Kappe tragen, wenn die Kopfhaut durchscheint.",
+      "frequency": "weekly",
+      "reason": "Weil am Oberkopf die Kopfhaut im Licht leicht durchscheint."
+    }
+  ],
+  "change_vs_previous": "",
+  "comparable": "first",
+  "comparable_note": "",
+  "see_doctor": false,
+  "doctor_reason": "",
+  "summary": "Leichte Geheimratsecken, sonst gute Dichte. Ein Check alle vier Wochen mit gleichem Licht zeigt, ob es stabil bleibt.",
+  "note": "Beispiel-Ergebnis: Die echte Auswertung ist noch nicht eingerichtet."
+}

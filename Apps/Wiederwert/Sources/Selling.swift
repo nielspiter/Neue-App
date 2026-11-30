@@ -337,12 +337,6 @@ extension Selling {
     }
 
     /// Nachrechenbar: „30 € − 0 € Gebühr − Porto zahlt der Käufer = 30 €“; unbekanntes Porto heißt „noch offen“, nie 0.
-    /// „Dir bleiben ca. …“, solange der Preis nur Orientierung ist (Nr. 37).
-    static func approxProceedsText(_ proceeds: Proceeds, currency: String = "EUR") -> String {
-        let amount = Money.format(proceeds.net, currency: currency)
-        return proceeds.isShippingOpen ? T("check.proceeds.approx.open", amount) : T("check.proceeds.approx", amount)
-    }
-
     static func proceedsCalculation(_ proceeds: Proceeds, platform: String, currency: String = "EUR") -> String {
         let shipping: String
         if let own = proceeds.sellerShipping {
@@ -370,10 +364,22 @@ extension Selling {
     }
 
     /// Preis eines Teils im Stapel mit Angabe, ob der Verkäufer ihn gesetzt hat.
+    /// Nr. 38: Nur ein vom Verkäufer gesetzter und bestätigter Preis steht als einzelne Zahl. Übernommene Orientierung
+    /// und Tabellenwerte zählen nicht (Teil gilt als „Preis offen“, Anzeige als Spanne mit „etwa“).
     static func stackPrice(of item: ClosetItem) -> (price: Double, confirmed: Bool)? {
-        guard let price = listingPrice(of: item), price > 0 else { return nil }
-        let origin = PriceOrigin(rawValue: item.priceOrigin) ?? .own
-        return (price, item.askingPrice > 0 && origin.isConfirmed)
+        guard item.askingPrice > 0, (PriceOrigin(rawValue: item.priceOrigin) ?? .own).isConfirmed else { return nil }
+        return (item.askingPrice, true)
+    }
+
+    /// Grobe Spanne eines Teils als „etwa 22–40 €“ (Herkunft: Orientierungstabelle).
+    static func orientationRangeText(of item: ClosetItem) -> String? {
+        item.analysis.flatMap { orientationRangeText($0) }
+    }
+
+    static func orientationRangeText(_ analysis: ResaleAnalysis) -> String? {
+        let estimate = analysis.price.normalized
+        guard estimate.high > 0 else { return nil }
+        return T("result.orientation.range", EstimateRange.text(low: estimate.low, high: estimate.high) { Money.format($0, currency: estimate.currency) })
     }
 
     /// Ein-Tipp-Preis aus der groben Orientierung: Mitte der Spanne, glatt gerundet.
@@ -477,8 +483,10 @@ extension Selling {
         return listingReadyAt == nil ? .toCheck : .ready
     }
 
+    /// Nr. 37: Ein Teil mit unbestätigtem Preis ist nicht „Inserat fertig“, sondern gehört zu den noch zu prüfenden.
     static func stackStatus(of item: ClosetItem) -> StackStatus {
-        stackStatus(stage: item.stage, listingReadyAt: item.listingReadyAt)
+        let status = stackStatus(stage: item.stage, listingReadyAt: item.listingReadyAt)
+        return status == .ready && priceUnconfirmed(item) ? .toCheck : status
     }
 
     /// Preis steht, ist aber nur aus der Orientierung übernommen (Nr. 37).
@@ -489,7 +497,7 @@ extension Selling {
     /// Name des Stands für Zeile und Kopf: „Inserat fertig“ erst, wenn auch der Preis bestätigt ist.
     static func stackTitle(of item: ClosetItem) -> String {
         let status = stackStatus(of: item)
-        if status == .ready, priceUnconfirmed(item) { return T("stack.status.ready.priceOpen") }
+        if status == .toCheck, priceUnconfirmed(item) { return T("stack.status.ready.priceOpen") }
         return status.title
     }
 
@@ -528,8 +536,8 @@ extension Selling {
         let header = [T("csv.title"), T("csv.brand"), T("csv.platform"), T("csv.status"), T("csv.asking"), T("csv.sold"), T("csv.date")]
         let rows = items.map { item -> [String] in
             [item.title, item.brand, ListingPlatform(rawValue: item.marketplace)?.name ?? item.marketplace,
-             stackStatus(of: item).title,
-             item.askingPrice > 0 ? String(format: "%.2f", item.askingPrice) : "",
+             stackTitle(of: item),
+             stackPrice(of: item).map { String(format: "%.2f", $0.price) } ?? "",
              item.soldPrice > 0 ? String(format: "%.2f", item.soldPrice) : "",
              item.createdAt.formatted(date: .numeric, time: .omitted)]
         }

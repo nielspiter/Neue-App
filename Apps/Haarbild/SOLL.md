@@ -53,6 +53,56 @@ Die Zahl bewegt sich kaum: A4 ist jetzt erfüllt (Bezahlseite mit 7 Tagen, Euro-
 2. Belege: Zeitreise-Foto leer; Nachfragen, das halbdurchsichtige Vorher-Foto in der Kamera und die Nahaufnahme sind auf keinem Foto; Vorlage und Ergebnis zeigen keine stimmigen Beispielbilder.
 3. Rechtsfrage Gesundheitsangaben an einen KI-Dienst in den USA bleibt beim Inhaber; die schwebende Leiste verdeckt weiter Text.
 
+### Vierte Prüfung (2026-11-30, Sammelzweig `98fb969c`, Fassung 3.2 mit Nr. 36 bis 38)
+
+Anlass: Runde 5 nach Urteil 1 (`docs/qualitaet/gegenlesen/app-haarbild-1.md`, „Claude statt Astra“). 13 Bilder, 19 Tests. Nur aus Code, Tests und Bildern, kein KI-Lauf.
+
+**Geprüfte Punktzahl (F3.2): 82,6 von 100** (vorher 80,3) · Teil A 30,5 (32 von 42) · Teil B 17,5 (7 von 8) · Eigenes Soll 34,7 (26 von 30). Getrennt: Produkt 28 von 34, Genauigkeit 4 von 8. Diese Zahl gilt. Nicht einreichbar.
+
+**Behoben und belegt**
+- Der Bogen im Fahrplan ist weg. Es stehen Stufen je Check, ein Wechsel nur bei deutlichem Unterschied, nicht vergleichbare Checks grau (Bild `6-fahrplan`, Test `testChartNeverContradictsResult`).
+- Die Zeitreise zeigt wieder ein Bild, mit der Marke „Vergleichbar“. Nachfragen ist im Bild belegt (`4b-nachfragen`).
+- „Letzter Check“ mit Vorschaubild und Weg zur Zeitreise steht auf Heute. „1 Monat“ stimmt.
+- Im Ergebnis steht die Begründung unter jedem Zonen-Foto. Die Stufe heißt überall „Schätzung aus Fotos“.
+- Bezahlseite bei größter Schrift: Kaufknopf zu sehen.
+
+**Mängel**
+1. Neuer Widerspruch zwischen Fahrplan und Ergebnis (Nr. 37): Im Bild `6-fahrplan` liegt die Linie „Ansatz“ auf „licht“, im Ergebnis desselben Checks steht unter „Ansatz“ das Wort „mittel“. Der Grund steht im Test: Der Fahrplan hält die alte Stufe fest, solange der Unterschied nicht deutlich ist, das Ergebnis zeigt die neue rohe Stufe. Beides ist für sich vertretbar, zusammen sieht der Nutzer zwei verschiedene Wörter für denselben Check. Vorschlag: im Ergebnis dieselbe gehaltene Stufe zeigen.
+2. Genauigkeit: weiter kein einziger Lauf für Haarbild. A10 und A16 offen, A9 und A12 teilweise.
+3. A17 nur teilweise: Es gibt keinen Abfang-Test, der jede Anfrage Feld für Feld mit dem Datenblatt vergleicht (nur `testContextHasNoPersonalNames` und `testTreatmentsAndOldValuesStayOnDevice`). Mit `Tests/DataSheetTests.swift` wie bei Fangbuch oder Stilfaden gibt es den Punkt.
+4. Leiste: Zeichen ohne Wörter, und sie liegt weiter über Text (Heute „täglich“, Ergebnis-Texte unter den Zonen sind am Knopf abgeschnitten). Vom Strang als offen genannt (Kern).
+5. Widget „Nächster Haar-Check“: nur im Code, kein Bild. Titel „Nachfr…“ im Nachfragen-Blatt ist abgeschnitten.
+
+**Zur Frage Champion der Familie 6:** Vom Aufbau her geeignet. Vorher sollten Mangel 1 und der Abfang-Test erledigt sein, weil die Geschwister beides erben. Rechtlich offen für den Inhaber wie bisher: Fotos der Kopfhaut und Angaben zu Behandlungen an einen KI-Dienst in den USA, Einstufung nach ärztlicher Skala.
+
+**Nachtrag 30.11.2026 (Sammelzweig `d7dd3954`, nur Code, Tests und Bilder): 84,9**
+
+Teil A 33 von 42, Teil B 7 von 8, eigenes Soll 27 von 30. Getrennt: Produkt 29 von 34, Genauigkeit 4 von 8.
+
+- Nr. 37 hält jetzt: Fahrplan und Ergebnis zeigen für denselben Check dieselben Wörter (Ansatz „licht“, Oberkopf und Wirbel „mittel“). Belegt durch die Bilder `6-fahrplan` und `4-ergebnis` und den erweiterten Test.
+- **A17 erfüllt:** `Tests/DataSheetTests.swift` fängt die Anfrage ab und vergleicht Adresse, Kopfzeilen und Felder mit dem Datenblatt. Behandlungen und frühere Einschätzungen bleiben nachweislich auf dem iPhone. Vorbehalt ohne Abzug: Mitschnitt am echten iPhone vor dem Einreichen.
+
+**Offen**
+1. Genauigkeit: kein Lauf für Haarbild. Das ist der Abstand zu 85 und darüber.
+2. Leiste ohne Wörter und über Text (Kern, vom Strang als offen genannt).
+3. Widget: kein Bild möglich, zählt erst nach dem Test am iPhone.
+4. Rechtliche Prüfung beim Inhaber wie bisher.
+
+Als Champion der Familie 6 spricht aus meiner Sicht nichts mehr dagegen. Nicht einreichbar.
+
+**Nachtrag 30.11.2026 (Sammelzweig `78d56922`, nur Code, Tests und Bilder): 86,3**
+
+Teil A 33 von 42, Teil B 7 von 8, eigenes Soll 28 von 30. Getrennt: Produkt 29 von 34, Genauigkeit 4 von 8.
+
+- Die Kamera zeigt jetzt die Neigungsanzeige („4° schief“) und die halbdurchsichtige Vorlage vom letzten Mal (Bild `3b-kamera`). Damit ist der Kern des Vergleichs, gleiches Foto wie beim letzten Mal, im Bild belegt. Ein Punkt mehr im eigenen Soll.
+- Die Leiste hat Wörter unter allen vier Zeichen.
+
+**Offen**
+1. Genauigkeit: kein Lauf für Haarbild. Die Zahl liegt über 85, einreichbar ist Haarbild trotzdem nicht: Es fehlen der Lauf mit dem Modell der Veröffentlichung, der iPhone-Test, die rechtliche Prüfung und das Ja des Inhabers.
+2. Die Leiste liegt weiter über Text: auf Heute über der Zeile unter der Routine, im Fahrplan über den Wörtern „Checks“, „beste Serie“, „Monat“ (A19 bleibt teilweise).
+3. Widget zählt erst nach dem Test am iPhone.
+4. Für die Rechtsprüfung: Der Satz in der Kamera „von uns nicht gespeichert und nicht zum Training verwendet“ sagt etwas über die Verwendung beim KI-Dienst zu. Das sollte durch dessen Bedingungen gedeckt sein, bevor es so stehen bleibt.
+
 ## Funktionsvergleich (Stand 2026-11-28)
 
 Ganze Tabelle: `docs/branche/funktionen/Haarbild.md` (14 Apps, 20 Funktionen). N5: 8 von 10 Muss-Funktionen ganz.
@@ -248,10 +298,10 @@ Liste der Fehler). Keine fremden Texte, Bilder, Namen oder Abläufe 1:1.
 | --- | --- | --- |
 | Feste Aufnahmepunkte (Ansatz, Oberkopf, Hinterkopf) mit Vorlage „wie beim letzten Mal“ | HairKit | gebaut |
 | Halbdurchsichtiges Vorher-Foto in der Kamera | HairKit | gebaut Runde 3 (Kern `referenceImages`, Fotos des letzten verlässlichen Checks) |
-| Neigungsanzeige in der Kamera | HairKit | **fehlt** (Kern; Wunsch an den Kern-Strang 28.11.) |
+| Neigungsanzeige in der Kamera | HairKit | **gebaut** Runde 7 (Kern-Schalter `showsLevel`, Wasserwaage über dem durchscheinenden Vorher-Foto, „4° schief“ auf `Haarbild-3b-kamera.jpg`) |
 | Zwei Termine nebeneinander und übereinander, mit Originalfotos | Plume | gebaut (Zeitreise, Überblenden) |
 | Routine täglich abhaken, Serie, Wochenfortschritt | Plume, Regrowl | gebaut (Heute, Fahrplan) |
-| Widget auf dem Home-Bildschirm (nächster Check, Routine) | Plume | **fehlt**: braucht eine App-Gruppe für die Daten (Apple-Einrichtung, nicht von App-Strängen anzufassen); erst mit Freigabe des Übersichts-Strangs |
+| Widget auf dem Home-Bildschirm (nächster Check, Routine) | Plume | gebaut Runde 5 (`Widget/`, App-Gruppe `group.com.nielspiter.haarbild` über PhotoCoreShared wie GainPlate; nur Termin und Zähler, keine Fotos) |
 | Behandlungen mit Beginn und Ende, im Verlauf sichtbar | TrackHair, Regrowl | gebaut |
 | Nachfragen, wenn die Routine nicht abgehakt ist | Regrowl | gebaut Runde 3: Abend-Erinnerung schweigt, sobald heute etwas abgehakt ist |
 | Ältere Galerie-Fotos mit Datum einlesen | Hairly | gebaut Runde 2 |
@@ -358,5 +408,11 @@ nicht als eigener Umbau.
 | Geprüft | 2026-11-28 | **80,7 (Gegenprüfung, Fassung 3.2)** | gesperrt bis Freigabetest und Direktvergleich |
 | Geprüft | 2026-11-29 | **80,3 (dritte Prüfung, F3.2)** | Zeitreise-Foto leer, kein Testfall nach Rezept-Änderung |
 | 4 | 2026-11-29 | nicht selbst bewertet | Messlatte Nr. 37: eine Grundmenge `forTrend` für Vergleichsbasis, Zeitreise, Diagramm, Abzeichen; Zeile und PDF nennen, warum ein Check nicht zählt; Teilen nennt die Sicherheit; fester Test `testUncertainCheckNeverCountsAsReliable`. Eigener Abstand unten weg (Kern lässt der Leiste Platz) |
+| 5 | 2026-11-30 | nicht selbst bewertet | Urteil Gegenlesen 1: Fahrplan zeigt Stufen je Check statt erfundenem Bogen, Wechsel nur wenn das Ergebnis „dichter/lichter“ sagt (`HairMath.chartPoints`, Test `testChartNeverContradictsResult`), nicht vergleichbare Checks grau; Beispiel-Geschichte stimmig ohne „Beispiel:“; „Letzter Check“ mit Foto oben auf Heute; Zeitreise mit Marke „vergleichbar“ und sichtbarem Umschalter; Ergebnis mit Begründung unter jedem Zonen-Foto, Kopf-Figur nur bei unterschiedlichen Zonen; Stufe überall „Schätzung aus Fotos“; „1 Monat“, „27. November“, Tag+Monat in der Punktreihe, Wochen gerundet, Monats-Achse. Widget „Nächster Haar-Check“ (klein, Sperrbildschirm). Offen: Leiste mit Wörtern (Kern-Wunsch), Neigung (Kern) |
 | 4a | 2026-11-29 | nicht selbst bewertet | Zeitreise: PDF erst auf Tipp (blockierte vorher das Öffnen), Beispiel-Ergebnis zeigt Zonen statt Farbfläche, gezeichnete Beispiele durchgehend, Testsatz `hair` (9 Fälle) in `qa/testfotos/faelle.json`: **9 von 9 richtig**, 0 Sperrfehler, keine Medikamente genannt, Schuppen und Spliss beantwortet, 3 Fehlfotos abgelehnt (`docs/qualitaet/ki/hair.json`, 29.11. 03:01 UTC, günstiges Testmodell, 2 Läufe zusammen unter 10 Cent). Wiederholung: gleiches Foto 3×, Muster gleich, Dichte streut bis 19 % (eine Stufe auf der 10er-Skala; feste Anker im Rezept änderten das kaum). Liegt unter der Schwelle 1,5, ab der die App eine Veränderung meldet, erzeugt also keinen falschen Trend; nasses Haar und anderes Licht bleiben ungemessen |
 | 3 | 2026-11-28 | nicht selbst bewertet | Messlatte 3.2: Nachfragen zum Ergebnis, Nahaufnahmen von Kopfhaut und Längen, Zustand der Haare, Teilen, Bezahlseite nennt was gratis bleibt, 3 Gratis-Checks, Direktvergleich und Tipper im Soll, Vorlagen-Blatt, Routine-Erinnerung nur wenn nichts abgehakt |
+| Geprüft | 2026-11-30 | **82,6 (Prüfer, F3.2)** | Widerspruch Nr. 37 offen: Diagramm hielt „licht“, Ergebnis zeigte „mittel“ |
+| 6 | 2026-11-30 | nicht selbst bewertet | Eine Quelle für die gezeigte Stufe (`HairMath.heldLevels`): Ergebnis, Kopfkarte, Zonen-Fotos, Liste, Zeitreise, Detail, Diagramm, Arzt-Blatt und Teilen zeigen dieselbe gehaltene Stufe; weicht die rohe Schätzung ab, nur als Zusatz („wirkt auf diesem Foto etwas dichter, noch kein deutlicher Unterschied“). `testChartNeverContradictsResult` vergleicht jetzt das Wort im Ergebnis mit dem Wort im Diagramm. Abfang-Test `DataSheetTests` (A17): echte Anfrage mit 3 Fotos, Frage, früherem Check und Behandlung wird abgefangen; nur Datenblatt-Felder, keine Behandlung, keine frühere Einschätzung. Widget-Bild: das Bildschirmfoto-Werkzeug kann den Startbildschirm nicht zeigen, Nachweis bleibt der Test am iPhone (TestFlight) |
+| 7 | 2026-11-30 | nicht selbst bewertet | Kern-Schalter eingeschaltet: Wasserwaage in der Kamera (`showsLevel`, Vorlagen-Zeile Neigung jetzt gebaut, Belegfoto `3b-kamera`) und Wort unter jedem Zeichen der Leiste (`labelsAllTabs`). Vorlagen-Blatt damit 11 von 11 im Code; Widget zählt erst nach dem Test am iPhone |
+| 7a | 2026-11-30 | nicht selbst bewertet | Kern-Fix eingemischt (hebc7k 8c0170d7): Wasserwaage startet, mehr Platz über der beschrifteten Leiste. Neubau zur Kontrolle von `3b-kamera` |
+| 8 | 2026-11-30 | Prüfer 86,3 vorher | Datenschutz-Sätze in Haarbild vorsichtiger: „wir speichern nicht“ bleibt, „nicht zum Training“ jetzt „nach den Bedingungen des KI-Dienstes“ (Fragebogen, Vorlage, Zeitreise). Kamera-Satz liegt im Kern (`capture.private`), dort gemeldet. Leiste: Ende jeder Liste bleibt erreichbar (Kern hält die Leistenhöhe frei); was auf dem ersten Bild hinter der Leiste liegt, ist scrollbarer Inhalt |

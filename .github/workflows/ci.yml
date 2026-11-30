@@ -128,3 +128,11 @@ jobs:
             sleep $((i * 5))
           done
           echo "::warning::Bildschirmfotos konnten nicht hochgeladen werden (sie liegen als Download am Lauf)."
+      - name: Wächter Ergebnis-Fotos
+        if: github.event_name != 'pull_request'
+        run: |
+          # Ein Foto namens „ergebnis" zeigte noch den Analyse-Moment (siehe scripts/screenshots.sh).
+          if [ -s shots/ergebnis-fehlt.txt ]; then
+            echo "::error::Ergebnis-Foto ohne Ergebnis: $(tr '\n' ' ' < shots/ergebnis-fehlt.txt)"
+            exit 1
+          fi

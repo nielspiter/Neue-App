@@ -12,7 +12,7 @@ extension Verdict {
     }
 }
 
-/// Stufe als Zeichen + Wort.
+/// Stufe als Zeichen + Wort; der günstige Fall heißt „nichts Fragliches“, nie pauschal „passt“ (A12).
 struct VerdictMark: View {
     @Environment(\.theme) private var theme
     let verdict: Verdict
@@ -37,7 +37,7 @@ extension CheckStatus {
     var color: Color { tone.color }
 }
 
-/// Zustand eines Produkts als Zeichen + Wort (Listen).
+/// Zustand eines Produkts als Zeichen + Wort (Listen); gleiches Wort wie die Gruppen-Überschrift (A12).
 struct StatusMark: View {
     @Environment(\.theme) private var theme
     let status: CheckStatus
@@ -53,7 +53,7 @@ struct StatusMark: View {
     }
 }
 
-/// Einstufung je Ernährungsweise (Lexikon-Liste): Zeichen + ausgeschriebenes Wort + Farbe, nie nur ein Buchstabe.
+/// Einstufung je Ernährungsweise (Lexikon-Liste): Zeichen + ausgeschriebenes Wort + Farbe, nie nur ein Buchstabe, nie pauschal „passt“.
 struct DietDot: View {
     @Environment(\.theme) private var theme
     let diet: Diet

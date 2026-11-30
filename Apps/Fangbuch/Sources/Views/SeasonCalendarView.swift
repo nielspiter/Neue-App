@@ -20,9 +20,20 @@ struct SeasonCalendarView: View {
         guard let table else { return [] }
         return table.rules.keys.sorted { $0.title < $1.title }.compactMap { species in
             guard let rule = table.rule(for: species) else { return nil }
-            let verdict = RuleCheck.evaluate(species: species, region: region, date: now, length: .unknown).verdict
+            let verdict = Self.status(species: species, region: region, now: now)
             return Row(species: species, rule: rule, verdict: verdict)
         }
+    }
+
+    /// Stand einer Art heute für den Kalender. Schonzeit, die nur in bestimmten Gewässern gilt und heute läuft:
+    /// „je nach Gewässer“ (`.checkArea`), nicht „offen“. Ohne Länge liefert die Prüfung oft „nachmessen“;
+    /// für den Kalender zählt nur die Schonzeit.
+    static func status(species: FishSpecies, region: FishingRegion, now: Date, calendar: Calendar = .current) -> Verdict {
+        let verdict = RuleCheck.evaluate(species: species, region: region, date: now, length: .unknown, calendar: calendar).verdict
+        guard verdict != .protected, verdict != .closedSeason,
+              let rule = RulesTables.table(for: region, now: now)?.rule(for: species) else { return verdict }
+        let today = MonthDay(date: now, calendar: calendar)
+        return rule.seasons.contains(where: { $0.area != nil && $0.contains(today) }) ? .checkArea : verdict
     }
 
     var body: some View {
@@ -31,8 +42,10 @@ struct SeasonCalendarView: View {
                 Section {
                     ForEach(rows) { row in
                         HStack(alignment: .top, spacing: 12) {
-                            Image(systemName: row.verdict == .protected || row.verdict == .closedSeason ? "calendar.badge.exclamationmark" : "checkmark.circle")
-                                .foregroundStyle(row.verdict == .protected || row.verdict == .closedSeason ? Color.red : theme.accent)
+                            Image(systemName: row.verdict == .protected || row.verdict == .closedSeason ? "calendar.badge.exclamationmark"
+                                  : row.verdict == .checkArea ? "map" : "checkmark.circle")
+                                .foregroundStyle(row.verdict == .protected || row.verdict == .closedSeason ? Color.red
+                                                 : row.verdict == .checkArea ? Color.orange : theme.accent)
                                 .frame(width: 22)
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(row.species.title).font(theme.font(.body, weight: .semibold))
@@ -44,7 +57,8 @@ struct SeasonCalendarView: View {
                             }
                             Spacer()
                             Text(statusText(row.verdict)).font(theme.font(.caption, weight: .semibold))
-                                .foregroundStyle(row.verdict == .protected || row.verdict == .closedSeason ? Color.red : .secondary)
+                                .foregroundStyle(row.verdict == .protected || row.verdict == .closedSeason ? Color.red
+                                                 : row.verdict == .checkArea ? Color.orange : .secondary)
                         }
                         .accessibilityElement(children: .combine)
                     }
@@ -59,7 +73,7 @@ struct SeasonCalendarView: View {
                 }
             } else {
                 Section {
-                    Label(T("rules.notVerified", region.title), systemImage: "doc.text.magnifyingglass")
+                    Label(T("rules.notVerified", region.phrase), systemImage: "doc.text.magnifyingglass")
                 }
             }
         }
@@ -77,6 +91,7 @@ struct SeasonCalendarView: View {
         switch verdict {
         case .protected: return T("plan.status.protected")
         case .closedSeason: return T("plan.status.closed")
+        case .checkArea: return T("calendar.status.area")
         default: return T("plan.status.open")
         }
     }
