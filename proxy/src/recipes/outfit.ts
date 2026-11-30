@@ -68,7 +68,7 @@ What to return:
 - items[].owned_match: if the user sent a wardrobe list and this item is very likely the same piece as one in the list (same type, colour and details), copy that owned name exactly; otherwise an empty string. Do not match merely similar pieces.
 - colors_why, coherence_why, occasion_why: one short sentence each that names the concrete pieces behind that rating ("because ...").
 - confidence: "high" only if all pieces are clearly visible in good light; "medium" if some are cropped, dark or small; "low" if you had to guess. Never claim more than the photo shows.
-- verdict: a short headline of at most 6 words.
+- verdict: a short neutral headline of at most 6 words that names the look (e.g. "White shirt with light jeans"), never a grade, praise or judgement.
 - summary: 1 or 2 friendly sentences.
 - strengths: 2 or 3 concrete things that work.
 - improvements: 1 to 3 small, practical changes. swap_from is the visible piece to change (or an empty string to add something), swap_to the replacement. Prefer pieces from the user's wardrobe list when one fits, and then use its name exactly.

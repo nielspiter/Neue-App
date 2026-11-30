@@ -361,3 +361,8 @@ Fester Testfall: `testUnsureStaysOpenEverywhere` (offen, bestätigt, Rückweg be
     Ergebnis nicht vorausgewählt und erklärt („erst prüfen“). Beispiel-Schrank: sieben Teile mit freien Fotos.
 
 Dazu: Messlatte Nr. 38 (Teilen-Text ohne geschätzte Zahlen, Test), A17 Abfang-Test `DataSheetTests`. Bau steht aus.
+
+## Runde 6 (30.11.)
+- Demo-Ergebnis passt zum Foto (Bluse und helle Jeans sichtbar), Überschrift benennt den Look statt ihn zu bewerten.
+- „Deine Kombi“ zeigt die eigenen Fotos; Belege für Kombi bauen (3b), Tauschen (3c) und Serienaufnahme (5b) als Bildschirmfotos.
+- Tauschen öffnet ein eigenes Blatt, nichts liegt mehr unter dem mittleren Knopf.
