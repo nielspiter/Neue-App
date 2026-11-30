@@ -148,21 +148,35 @@ struct HomeView: View {
     }
 
     private func dueRow(_ spot: Spot) -> some View {
-        HStack(spacing: 12) {
-            SpotThumb(photo: spot.latest?.photo, kind: spot.kind, size: 48)
-            VStack(alignment: .leading, spacing: 2) {
-                SpotTitle(spot: spot)
-                Text(T("home.due.sub", spot.latest?.date.formatted(date: .abbreviated, time: .omitted) ?? "–"))
-                    .font(theme.font(.caption)).foregroundStyle(.secondary)
+        let sub = Text(T("home.due.sub", spot.latest?.date.formatted(date: .abbreviated, time: .omitted) ?? "–"))
+            .font(theme.font(.caption)).foregroundStyle(.secondary)
+        let button = Button { onRecheck(spot) } label: { Label(T("home.due.cta"), systemImage: "camera.fill").labelStyle(.iconOnly) }
+            .buttonStyle(.plain)
+            .font(.system(size: 18, weight: .bold))
+            .foregroundStyle(theme.onAccent)
+            .frame(width: 44, height: 44)
+            .background(theme.accentSecondary, in: RoundedRectangle(cornerRadius: 6))
+            .accessibilityLabel(T("a11y.recheck", spot.title))
+        // Bei sehr großer Schrift untereinander: Bild und Knopf nehmen dem Namen sonst den Platz.
+        return Group {
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 8) {
+                    SpotTitle(spot: spot)
+                    sub
+                    button
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                HStack(spacing: 12) {
+                    SpotThumb(photo: spot.latest?.photo, kind: spot.kind, size: 48)
+                    VStack(alignment: .leading, spacing: 2) {
+                        SpotTitle(spot: spot)
+                        sub
+                    }
+                    Spacer(minLength: 4)
+                    button
+                }
             }
-            Spacer(minLength: 4)
-            Button { onRecheck(spot) } label: { Label(T("home.due.cta"), systemImage: "camera.fill").labelStyle(.iconOnly) }
-                .buttonStyle(.plain)
-                .font(.system(size: 18, weight: .bold))
-                .foregroundStyle(theme.onAccent)
-                .frame(width: 44, height: 44)
-                .background(theme.accentSecondary, in: RoundedRectangle(cornerRadius: 6))
-                .accessibilityLabel(T("a11y.recheck", spot.title))
         }
         .padding(12)
         .cardSurface()

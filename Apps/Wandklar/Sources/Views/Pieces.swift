@@ -258,6 +258,7 @@ struct TrendTag: View {
 /// Raum klein darüber, die Stelle groß darunter (bis zu zwei Zeilen statt abgeschnitten).
 struct SpotTitle: View {
     @Environment(\.theme) private var theme
+    @Environment(\.dynamicTypeSize) private var typeSize
     let spot: Spot
 
     var body: some View {
@@ -266,7 +267,7 @@ struct SpotTitle: View {
                 .font(theme.font(.caption)).foregroundStyle(.secondary).lineLimit(1)
             Text(spot.label.isEmpty ? spot.kind.suspectedTitle : spot.label)
                 .font(theme.font(.subheadline, weight: .semibold))
-                .lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                .lineLimit(typeSize.isAccessibilitySize ? nil : 2).fixedSize(horizontal: false, vertical: true)
         }
     }
 }
