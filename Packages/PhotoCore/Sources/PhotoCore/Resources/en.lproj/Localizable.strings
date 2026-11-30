@@ -113,6 +113,8 @@
 "discovery.cancel" = "Cancel";
 "paywall.col.free" = "Free";
 "paywall.col.premium" = "Premium";
+"paywall.trialNote.ask" = "If you allow notifications, we will remind you on day %d before the free trial ends.";
+"trial.reminder.detail.ask" = "If you allow notifications, we will remind you that the trial ends soon.";
 "paywall.trialNote" = "We will remind you on day %d with a notification before the free trial ends.";
 "paywall.pending.title" = "Purchase awaiting approval";
 "paywall.pending.message" = "As soon as the purchase is approved, Premium becomes active automatically.";
@@ -180,6 +182,7 @@
 "settings.consent.none" = "No consent to analysis by %@. You will be asked before the next photo.";
 "capture.private" = "Your photo is only sent for analysis, not stored by us and not used for training. Results stay on your iPhone.";
 "onboarding.price" = "Free analyses to start: %1$d. Premium afterwards %2$@ per %3$@, cancel anytime. Nothing is charged before that.";
+"onboarding.price.trial" = "Free analyses to start: %1$d. Premium: %4$d days free, then %2$@ per %3$@, cancel anytime. Nothing is charged before that.";
 "onboarding.price.free" = "Free analyses to start: %d. You will see the Premium price before anything is charged.";
 "capture.switch" = "Switch camera";
 "paywall.fine.sample" = "Sample prices, for screenshots only.";
@@ -242,9 +245,30 @@
 "redact.next" = "Next photo";
 "redact.send" = "Send like this";
 "redact.private" = "Blacking out happens on your iPhone. Only the blacked-out photo is sent and stored.";
+"redact.outgoing.show" = "See what is sent";
+"redact.outgoing.title" = "What is sent";
+"redact.outgoing.hint" = "Exactly this image leaves your iPhone: redacted, reduced in size and without location or camera data.";
+"redact.outgoing.facts" = "%1$@ pixels · %2$@ · no location data";
+"redact.outgoing.photo" = "Photo %d as it will be sent";
 "redact.bar" = "Black bar";
 "redact.bar.hint" = "Double tap removes the bar";
 "onboarding.skip" = "Skip";
 "onboarding.multiple" = "Choose several";
 "settings.help" = "Help";
 "settings.restartIntro" = "Restart the introduction";
+
+/* Zustand eines Ergebnisses (offen, bestätigt, ungeklärt) */
+"state.open" = "Still open";
+"state.confirmed" = "Confirmed";
+"state.unclear" = "Unclear";
+"state.tally.none" = "No entries yet";
+"state.tally.settled" = "%d entries, all confirmed";
+"state.tally.mixed" = "%1$d entries, %2$d confirmed, %3$d still open";
+"state.tally.sumNote" = "includes %d still open";
+
+/* Familien-Baustein Verkaufen */
+"stack.status.toCheck" = "Check details";
+"stack.status.ready" = "Listing ready";
+"stack.status.online" = "Online";
+"stack.status.sold" = "Sold";
+"price.approx" = "approx. %@";

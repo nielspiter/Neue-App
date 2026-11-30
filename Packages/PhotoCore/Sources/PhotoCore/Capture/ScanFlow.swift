@@ -276,6 +276,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
                 case .redact(let images):
                     RedactionView(
                         images: images, config: config.redaction ?? RedactionConfig(),
+                        sendsFineDetail: config.sendsFineDetail,
                         onDone: { redacted in start(redacted, reanalysis: false) },
                         onRetake: { withAnimation { phase = .capture } },
                         onClose: close
@@ -428,6 +429,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
                 }
                 Haptics.success()
                 phase = .result(images, output)
+                ShotMarker.resultReady()
             } catch is CancellationError {
                 return
             } catch let error as AnalysisError {

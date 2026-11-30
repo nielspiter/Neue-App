@@ -11,9 +11,33 @@ struct WeekPlanView: View {
     @State private var tab = UserDefaults.standard.integer(forKey: "weekTab")
     @State private var logged: String?
     @AppStorage("gain.shopping.checked") private var checkedRaw = ""
+    /// Getauschte Gerichte der laufenden Woche: „Wochen-Kennung|2-1=bolognese;…“ (nur auf dem iPhone).
+    @AppStorage("gain.week.swaps") private var swapsRaw = ""
+    @State private var openDish: String?
+
+    private var basePlan: WeekPlan {
+        WeekPlan.make(kcalTarget: planStore.plan?.kcalTarget ?? 2500, appetite: planStore.plan?.appetite)
+    }
+
+    private var swaps: [String: String] {
+        let parts = swapsRaw.split(separator: "|", maxSplits: 1).map(String.init)
+        guard parts.count == 2, parts[0] == basePlan.key else { return [:] }
+        return Dictionary(parts[1].split(separator: ";").compactMap { pair -> (String, String)? in
+            let kv = pair.split(separator: "=").map(String.init)
+            return kv.count == 2 ? (kv[0], kv[1]) : nil
+        }, uniquingKeysWith: { $1 })
+    }
 
     private var plan: WeekPlan {
-        WeekPlan.make(kcalTarget: planStore.plan?.kcalTarget ?? 2500, appetite: planStore.plan?.appetite)
+        WeekPlan.make(kcalTarget: planStore.plan?.kcalTarget ?? 2500, appetite: planStore.plan?.appetite, swaps: swaps)
+    }
+
+    private func swap(_ dish: PlanDish, dayIndex: Int, plan: WeekPlan) {
+        guard let next = WeekPlan.alternative(to: dish.id, slot: dish.slot, appetite: planStore.plan?.appetite) else { return }
+        var s = swaps
+        s[WeekPlan.swapKey(day: dayIndex, slot: dish.slot)] = next.id
+        swapsRaw = plan.key + "|" + s.map { "\($0.key)=\($0.value)" }.sorted().joined(separator: ";")
+        Haptics.tick()
     }
 
     var body: some View {
@@ -31,6 +55,13 @@ struct WeekPlanView: View {
             .padding(.bottom, 24)
         }
         .screenBackground()
+        .onAppear {
+            if ScreenshotSupport.opensFirstDish,
+               let i = plan.days.firstIndex(where: { Calendar.current.isDateInToday($0.date) }),
+               let first = plan.days[i].dishes.first {
+                openDish = "\(i)-\(first.id)"
+            }
+        }
         .navigationTitle(T("week.title"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -47,42 +78,27 @@ struct WeekPlanView: View {
 
     @ViewBuilder
     private func planList(_ plan: WeekPlan) -> some View {
-        Text(T("week.intro")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+        Text(T("week.intro")).font(.system(.subheadline)).foregroundStyle(.secondary)
         // Vergangene Tage der Woche ausblenden; der Einkauf zählt weiter die ganze Woche.
-        ForEach(plan.days.filter { $0.date >= Calendar.current.startOfDay(for: .now) }, id: \.date) { day in
+        ForEach(Array(plan.days.enumerated()).filter { $0.element.date >= Calendar.current.startOfDay(for: .now) }, id: \.element.date) { index, day in
             Card {
                 VStack(alignment: .leading, spacing: 10) {
                     HStack(alignment: .firstTextBaseline) {
                         Text(day.date.formatted(.dateTime.weekday(.wide).day().month()))
                             .font(theme.font(.headline, weight: .semibold))
                         Spacer()
-                        Text("\(day.kcal.whole) kcal · \(day.protein.whole) g")
+                        Text(T("week.dayTotal", day.kcal.whole, day.protein.whole))
                             .font(.footnote.monospacedDigit()).foregroundStyle(.secondary)
                     }
-                    if day.factor != 1 {
-                        Text(T("week.factor", portionText(day.factor)))
-                            .font(.caption).foregroundStyle(theme.accent)
+                    // Alltagssprache in ruhigem Grau statt „×0,9“ in Warnfarbe (Urteil Runde 1, Punkt 3).
+                    if day.factor < 1 {
+                        Text(T("week.factor.smaller", (planStore.plan?.kcalTarget ?? 2500).whole)).font(.caption).foregroundStyle(.secondary)
+                    } else if day.factor > 1 {
+                        Text(T("week.factor.bigger", (planStore.plan?.kcalTarget ?? 2500).whole)).font(.caption).foregroundStyle(.secondary)
                     }
                     ForEach(day.dishes) { dish in
-                        HStack {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(slotTitle(dish.slot)).font(.caption).foregroundStyle(.secondary)
-                                Text(dishName(dish.id)).font(theme.font(.subheadline))
-                            }
-                            Spacer()
-                            if Calendar.current.isDateInToday(day.date) {
-                                Button {
-                                    log(dish, factor: day.factor)
-                                } label: {
-                                    Image(systemName: logged == dish.id ? "checkmark.circle.fill" : "plus.circle.fill")
-                                        .font(.title3).foregroundStyle(theme.accent)
-                                }
-                                .accessibilityLabel(T("week.log"))
-                            } else {
-                                Text("\((dish.kcal * day.factor).whole) kcal")
-                                    .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
-                            }
-                        }
+                        dishRow(dish, day: day, dayIndex: index, plan: plan)
+                        if dish.id != day.dishes.last?.id { Divider() }
                     }
                 }
             }
@@ -90,12 +106,69 @@ struct WeekPlanView: View {
         SourceNote(.calculated, source: T("week.source"))
     }
 
+    /// Gericht mit Werten; Tipp zeigt Zutaten mit Mengen; ein Tipper tauscht das Gericht.
+    @ViewBuilder
+    private func dishRow(_ dish: PlanDish, day: WeekPlan.Day, dayIndex: Int, plan: WeekPlan) -> some View {
+        let key = "\(dayIndex)-\(dish.id)"
+        let open = openDish == key
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .center, spacing: 10) {
+                Button {
+                    withAnimation(.snappy) { openDish = open ? nil : key }
+                } label: {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(slotTitle(dish.slot)).font(.caption).foregroundStyle(.secondary)
+                        Text(dishName(dish.id)).font(.subheadline.weight(.semibold))
+                            .fixedSize(horizontal: false, vertical: true)
+                        Text(T("week.dishValues", (dish.kcal * day.factor).whole, (dish.protein * day.factor).whole))
+                            .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint(T("week.ingredients.hint"))
+                Button {
+                    swap(dish, dayIndex: dayIndex, plan: plan)
+                } label: {
+                    Image(systemName: "arrow.triangle.2.circlepath").font(.body.weight(.semibold))
+                        .frame(width: 44, height: 44)
+                }
+                .foregroundStyle(.secondary)
+                .accessibilityLabel(T("week.swap"))
+                if Calendar.current.isDateInToday(day.date) {
+                    Button {
+                        log(dish, factor: day.factor)
+                    } label: {
+                        Image(systemName: logged == dish.id ? "checkmark.circle.fill" : "plus.circle.fill")
+                            .font(.title3).foregroundStyle(theme.accent)
+                            .frame(width: 44, height: 44)
+                    }
+                    .accessibilityLabel(T("week.log"))
+                }
+            }
+            if open {
+                VStack(alignment: .leading, spacing: 4) {
+                    ForEach(dish.ingredients, id: \.id) { ing in
+                        HStack {
+                            Text(ingredientName(ing.id)).font(.footnote)
+                            Spacer()
+                            Text(amountText(ing.id, ing.grams * day.factor, exact: true)).font(.footnote.monospacedDigit()).foregroundStyle(.secondary)
+                        }
+                    }
+                }
+                .padding(10)
+                .background(Color.secondary.opacity(0.08), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            }
+        }
+    }
+
     // MARK: Einkauf
 
     @ViewBuilder
     private func shoppingList(_ plan: WeekPlan) -> some View {
         let checked = checkedSet(plan)
-        Text(T("week.shopping.intro")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+        Text(T("week.shopping.intro")).font(.system(.subheadline)).foregroundStyle(.secondary)
         Card {
             VStack(spacing: 0) {
                 ForEach(plan.shopping) { item in
@@ -134,16 +207,12 @@ struct WeekPlanView: View {
         }
     }
 
-    private func portionText(_ factor: Double) -> String {
-        factor.formatted(.number.precision(.fractionLength(0...2)))
-    }
-
     /// Einkaufsübliche Einheiten: Milch in Litern, Eier in Stück (55 g), sonst g/kg.
-    private func amountText(_ id: String, _ grams: Double) -> String {
+    private func amountText(_ id: String, _ grams: Double, exact: Bool = false) -> String {
         switch id {
-        case "milk": return "\((grams / 1000).formatted(.number.precision(.fractionLength(0...1)))) l"
-        case "eggs": return T("week.eggs", Int((grams / 55).rounded(.up)))
-        default: return amountText(grams)
+        case "milk": return exact ? "\(((grams / 10).rounded() * 10).whole) ml" : "\((grams / 1000).formatted(.number.precision(.fractionLength(0...1)))) l"
+        case "eggs": return T("week.eggs", max(Int((grams / 55).rounded(exact ? .toNearestOrAwayFromZero : .up)), 1))
+        default: return exact ? "\(((grams / 5).rounded() * 5).whole) g" : amountText(grams)
         }
     }
 
@@ -220,7 +289,7 @@ struct WeekPlanView: View {
     }
 
     private func log(_ dish: PlanDish, factor: Double) {
-        context.insert(Meal(name: dishName(dish.id), kcal: (dish.kcal * factor).rounded(), protein: (dish.protein * factor).rounded()))
+        context.insert(Meal(name: dishName(dish.id), kcal: (dish.kcal * factor).rounded(), protein: (dish.protein * factor).rounded(), origin: .list))
         try? context.save()
         Haptics.success()
         logged = dish.id

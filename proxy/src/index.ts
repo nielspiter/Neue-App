@@ -43,6 +43,8 @@ interface AnalyzeBody {
 const MAX_IMAGE_BASE64 = 3_000_000; // ca. 2,2 MB JPEG
 const MAX_IMAGES = 4;
 const MAX_CONTEXT_VALUE = 300;
+// Zusammenfassung des letzten Ergebnisses für eine Rückfrage ohne Foto darf länger sein.
+const MAX_PREVIOUS_RESULT = 2000;
 
 export function json(status: number, body: unknown): Response {
   return new Response(JSON.stringify(body), {
@@ -88,7 +90,7 @@ export function cleanContext(raw: unknown): Record<string, string> {
   for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
     if (!/^[a-z_]{1,40}$/.test(key)) continue;
     if (typeof value !== "string" && typeof value !== "number") continue;
-    out[key] = String(value).replace(/[\u0000-\u001f]/g, " ").slice(0, MAX_CONTEXT_VALUE);
+    out[key] = String(value).replace(/[\u0000-\u001f]/g, " ").slice(0, key === "previous_result" ? MAX_PREVIOUS_RESULT : MAX_CONTEXT_VALUE);
   }
   return out;
 }
@@ -103,6 +105,16 @@ export function correctionText(context: Record<string, string>): string {
   const correction = context.user_correction?.replace(/["\\]/g, "'").trim();
   if (!correction) return "";
   return `\n\nThe user reviewed an earlier result for the same photo and corrects or adds the following facts: "${correction}". Treat these facts as true unless the photo clearly contradicts them, and update every part of the result that depends on them.`;
+}
+
+/**
+ * Rückfrage ohne Foto: Die App schickt eine kurze Zusammenfassung des letzten Ergebnisses mit (`previous_result`),
+ * damit die Antwort sich darauf bezieht. Das Foto selbst wird nicht noch einmal übertragen.
+ */
+export function previousText(context: Record<string, string>): string {
+  const previous = context.previous_result?.replace(/["\\]/g, "'").trim();
+  if (!previous) return "";
+  return `\n\nNo photo is sent this time. This is the result the app showed the user earlier: "${previous}". Rely only on this summary and the user's details; do not invent anything that would need the photo, and say so if the question cannot be answered without it.`;
 }
 
 /** Rückfrage des Nutzers zum Ergebnis. Rezepte, die das anbieten, haben im Schema ein Textfeld `answer`. */
@@ -141,7 +153,9 @@ export async function handleAnalyze(request: Request, env: Env, provider?: Visio
   if (isDisabled(env.DISABLED_APPS, body.app)) return json(423, { error: "paused", retryable: false });
   const images = Array.isArray(body.images) ? body.images : body.image !== undefined ? [body.image] : [];
   // Ohne Foto nur, wenn das Rezept es erlaubt und der Nutzer etwas geschrieben hat.
-  const hasText = typeof body.context?.description === "string" && body.context.description.trim().length > 0;
+  const filled = (value: unknown) => typeof value === "string" && value.trim().length > 0;
+  // Als Text zählt ein Eintrag (`description`) oder eine Rückfrage zum letzten Ergebnis (`user_question` + `previous_result`).
+  const hasText = filled(body.context?.description) || (filled(body.context?.user_question) && filled(body.context?.previous_result));
   if (images.length === 0 && !(recipe.allowsTextOnly && hasText)) return json(400, { error: "missing_image" });
   if (images.length > MAX_IMAGES) return json(413, { error: "too_many_images" });
   for (const image of images) {
@@ -160,7 +174,7 @@ export async function handleAnalyze(request: Request, env: Env, provider?: Visio
     const p = provider ?? makeProvider(env, model);
     const text = await p.analyze({
       system: `${recipe.system(language)}\n\n${COMMON_RULES}`,
-      userText: recipe.userText(context, language) + correctionText(context) + questionText(context),
+      userText: recipe.userText(context, language) + previousText(context) + correctionText(context) + questionText(context),
       imagesBase64: images,
       schemaName: recipe.schemaName,
       schema: recipe.schema,
@@ -188,6 +202,8 @@ export async function handleAnalyze(request: Request, env: Env, provider?: Visio
     return json(200, { result, provider: p.name, meta: { provider: p.name, model, recipe: `${body.app}@${recipeVersion}` } });
   } catch (err) {
     if (err instanceof ProviderError) {
+      // Guthaben beim Anbieter leer: wie eine Pause melden, damit die App freundlich erklärt und nichts abzieht.
+      if (err.paused) return json(423, { error: "paused", detail: err.message, retryable: false });
       return json(err.retryable ? 503 : 502, { error: err.message, retryable: err.retryable });
     }
     return json(500, { error: "internal", retryable: true });

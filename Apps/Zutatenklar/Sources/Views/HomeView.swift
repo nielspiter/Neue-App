@@ -164,14 +164,11 @@ struct CheckRow: View {
     let check: Check
     let profile: DietProfile
 
-    private var verdict: Verdict {
-        guard let reading = check.reading else { return .unclear }
-        return Rules.overall(reading, overrides: check.overrides, profile: profile)
-    }
+    private var status: CheckStatus { Rules.status(check, profile: profile) }
 
     var body: some View {
         HStack(spacing: 12) {
-            ProductThumb(data: check.photo, verdict: verdict)
+            ProductThumb(data: check.photo, status: status)
             VStack(alignment: .leading, spacing: 3) {
                 Text(check.displayName).font(theme.font(.subheadline, weight: .semibold)).lineLimit(1)
                 HStack(spacing: 6) {
@@ -183,7 +180,7 @@ struct CheckRow: View {
                 .font(theme.font(.caption))
             }
             Spacer(minLength: 6)
-            VerdictMark(verdict: verdict, compact: true)
+            StatusMark(status: status)
         }
         .padding(12)
         .cardSurface()

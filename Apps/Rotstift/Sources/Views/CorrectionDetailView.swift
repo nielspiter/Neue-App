@@ -169,7 +169,7 @@ struct CorrectionDetailView: View {
 
     private func tasks(_ analysis: CorrectionAnalysis) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            SectionHeader(T("result.tasks"), trailing: T("result.tasks.count", analysis.correctCount, analysis.tasks.count))
+            SectionHeader(T("result.tasks"), trailing: T("result.tasks.count", analysis.correctCount, analysis.gradedCount))
             Picker(T("audience.label"), selection: $audience.animation()) {
                 ForEach(Audience.allCases, id: \.self) { Text($0.title).tag($0) }
             }

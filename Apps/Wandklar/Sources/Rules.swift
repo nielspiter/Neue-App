@@ -47,6 +47,24 @@ enum Rules {
         return level
     }
 
+    /// Ein Satz, warum diese Stufe gilt: die Regel der App, die angeschlagen hat, sonst die Beschreibung der Stufe.
+    static func urgencyReason(_ analysis: MoldAnalysis, sensitive: Bool) -> String {
+        let level = urgency(analysis, sensitive: sensitive)
+        if analysis.areaCm2 >= proAreaCm2 && analysis.moldLikely && level == .actNow { return T("urg.reason.area") }
+        if sensitive && analysis.moldLikely && analysis.aiUrgency < .actSoon && level == .actSoon { return T("urg.reason.sensitive") }
+        if analysis.kind == .waterDamage && analysis.aiUrgency < .actSoon && level == .actSoon { return T("urg.reason.water") }
+        return level.detail
+    }
+
+    /// Löst den scheinbaren Widerspruch zwischen Stufe und Entwicklung in einem Satz auf (nil, wenn keiner besteht).
+    static func urgencyTrendNote(_ level: Urgency, trend: Growth.Trend) -> String? {
+        switch trend {
+        case .shrinking where level >= .actSoon: return T("urg.trend.shrinking")
+        case .growing where level == .observe: return T("urg.trend.growing")
+        default: return nil
+        }
+    }
+
     /// Wann wieder fotografieren (zwischen 2 und 30 Tagen).
     static func recheckDays(_ analysis: MoldAnalysis, sensitive: Bool) -> Int {
         let suggested = analysis.recheckDays > 0 ? analysis.recheckDays : 7
@@ -92,6 +110,25 @@ enum AreaText {
         }
     }
 
+    /// Größenklasse aus dem Foto (0 nichts, 1 handgroß, 2 DIN A4, 3 Poster, 4 knapp ½ m², 5 darüber).
+    /// Ein Foto ohne Maßstab liefert keine verlässliche Zahl in cm², nur diese grobe Klasse.
+    static func sizeClass(_ cm2: Double) -> Int {
+        switch cm2 {
+        case ..<1: return 0
+        case ..<130: return 1
+        case ..<700: return 2
+        case ..<2500: return 3
+        case ..<Rules.proAreaCm2: return 4
+        default: return 5
+        }
+    }
+
+    /// Kurz in Worten, z. B. „etwa DIN A4“.
+    static func sizeWord(_ cm2: Double) -> String { T("area.class.\(sizeClass(cm2))") }
+
+    /// Fläche mit Herkunft: gemessen als Zahl, aus dem Foto nur als Größenklasse in Worten.
+    static func label(_ cm2: Double, measured: Bool) -> String { measured ? value(cm2) : sizeWord(cm2) }
+
     /// Anteil an der 0,5-m²-Grenze (0 bis 1, für die Leiste).
     static func shareOfLimit(_ cm2: Double) -> Double { min(max(cm2 / Rules.proAreaCm2, 0), 1) }
 }
@@ -100,6 +137,8 @@ enum AreaText {
 enum Growth {
     enum Trend: Equatable {
         case unknown, growing, stable, shrinking, gone
+        /// Die beiden Flächen haben verschiedene Herkunft (eine geschätzt, eine nachgemessen): kein Vergleich.
+        case notComparable
 
         var title: String {
             switch self {
@@ -108,6 +147,7 @@ enum Growth {
             case .stable: return T("trend.stable")
             case .shrinking: return T("trend.shrinking")
             case .gone: return T("trend.gone")
+            case .notComparable: return T("trend.notComparable")
             }
         }
 
@@ -118,13 +158,21 @@ enum Growth {
             case .stable: return "equal.circle.fill"
             case .shrinking: return "arrow.down.right.circle.fill"
             case .gone: return "checkmark.circle.fill"
+            case .notComparable: return "arrow.left.arrow.right.circle"
             }
         }
     }
 
     /// Schätzungen aus Fotos schwanken: erst ab 20 % Unterschied gilt etwas als größer oder kleiner.
-    static func trend(previous: Double, latest: Double) -> Trend {
+    /// Wachsen oder Schrumpfen nur bei zwei Werten gleicher Herkunft (beide geschätzt oder beide nachgemessen, Messlatte Nr. 37).
+    /// Zwei Schätzungen aus Fotos zählen nur, wenn sich die Größenklasse ändert (z. B. von „etwa DIN A4“ auf „handgroß“).
+    static func trend(previous: Double, latest: Double, previousMeasured: Bool = false, latestMeasured: Bool = false) -> Trend {
         if latest <= 0 { return previous > 0 ? .gone : .unknown }
+        if previous > 0, previousMeasured != latestMeasured { return .notComparable }
+        if previous > 0, !previousMeasured {
+            let before = AreaText.sizeClass(previous), now = AreaText.sizeClass(latest)
+            return now > before ? .growing : (now < before ? .shrinking : .stable)
+        }
         guard previous > 0 else { return .growing }
         let ratio = latest / previous
         if ratio >= 1.2 { return .growing }
@@ -133,8 +181,9 @@ enum Growth {
     }
 
     /// Veränderung in Prozent (gerundet), nil wenn kein Vergleich möglich.
-    static func percentChange(previous: Double, latest: Double) -> Int? {
-        guard previous > 0 else { return nil }
+    static func percentChange(previous: Double, latest: Double, previousMeasured: Bool = false, latestMeasured: Bool = false) -> Int? {
+        // Prozent nur bei zwei selbst gemessenen Werten: Schätzungen aus Fotos sind dafür zu ungenau.
+        guard previous > 0, previousMeasured, latestMeasured else { return nil }
         return Int(((latest - previous) / previous * 100).rounded())
     }
 }

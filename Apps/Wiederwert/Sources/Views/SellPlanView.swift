@@ -102,8 +102,8 @@ struct SellPlanView: View {
         if item.stage.isSold {
             return T("plan.header.sold", Money.format(item.soldPrice, currency: currency))
         }
-        if item.askingPrice > 0 {
-            return T("plan.header.asking", Money.format(item.askingPrice, currency: currency), marketName)
+        if let entry = Selling.stackPrice(of: item) {
+            return T("plan.header.asking", Money.format(entry.price, currency: currency), marketName)
         }
         return T("plan.header.estimate", Money.range(Selling.estimate(for: analysis, marketplace: item.marketplace)))
     }
@@ -213,7 +213,22 @@ struct SellPlanView: View {
             SectionHeader(T("plan.listing"))
             copyCard(label: T("plan.listing.title"), text: analysis.listing.title)
             copyCard(label: T("plan.listing.text"), text: analysis.listing.fullText)
-            copyCard(label: T("plan.listing.price"), text: Money.format(item.askingPrice, currency: analysis.price.normalized.currency))
+            if let entry = Selling.stackPrice(of: item) {
+                copyCard(label: T("plan.listing.price"), text: Money.format(entry.price, currency: analysis.price.normalized.currency))
+            } else if Selling.priceUnconfirmed(item) {
+                // Nr. 37/38: übernommene Orientierung erst bestätigen, bis dahin nur die Spanne.
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(T("plan.listing.price")).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
+                    Text([T("stack.status.ready.priceOpen"), Selling.orientationRangeText(of: item)].compactMap { $0 }.joined(separator: " · "))
+                        .font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.orange)
+                    Button(T("check.price.confirmAmount", Money.format(item.askingPrice, currency: analysis.price.normalized.currency))) {
+                        Haptics.tick()
+                        item.priceOrigin = PriceOrigin.own.rawValue
+                    }
+                    .font(theme.font(.subheadline, weight: .semibold)).tint(theme.accent)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
             if let url = Selling.sellURL(for: item.marketplace) {
                 Button {
                     openURL(url)

@@ -27,6 +27,15 @@ enum HairReport {
     }
 }
 
+/// Sicherheit der Schätzung in Worten, gleiche Texte wie im Ergebnis.
+func conf(_ value: String) -> String {
+    switch value {
+    case "high": return T("conf.high")
+    case "low": return T("conf.low")
+    default: return T("conf.medium")
+    }
+}
+
 /// Inhalt des Berichts: Checks mit Fotos je Zone, Stufen in Worten, Muster, Behandlungen.
 struct HairReportPage: View {
     let checks: [HairCheck]
@@ -73,6 +82,10 @@ struct HairReportPage: View {
                                     .font(.system(size: 10, weight: .semibold))
                                 if !analysis.pattern.isEmpty { Text(analysis.pattern).font(.system(size: 9)) }
                                 if analysis.weakComparison { Text(T("result.compare.partly")).font(.system(size: 9)).foregroundStyle(.orange) }
+                                Text(conf(analysis.confidence)).font(.system(size: 9)).foregroundStyle(.gray)
+                            }
+                            if let reason = check.trendExclusion {
+                                Text(T("report.notCounted", reason)).font(.system(size: 9, weight: .semibold)).foregroundStyle(.orange)
                             }
                         }
                     }

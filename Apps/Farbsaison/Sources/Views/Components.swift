@@ -208,12 +208,15 @@ struct LightCheckSheet: View {
 /// Farbpass zum Teilen oder Speichern (wird als Bild gerendert).
 struct ColorPassCard: View {
     let type: SeasonType
+    /// Stand des Typs (bestätigt oder nicht), immer aus `ColorInsights.status`.
+    let status: String
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text(T("pass.label")).font(.caption.weight(.semibold)).textCase(.uppercase).opacity(0.8)
             Text(type.title).font(.system(size: 30, weight: .bold))
             Text(type.season.title).font(.headline).opacity(0.85)
+            Text(status).font(.caption).opacity(0.85)
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 8) {
                 ForEach(Array(type.palette.enumerated()), id: \.offset) { _, color in
                     RoundedRectangle(cornerRadius: 10, style: .continuous)

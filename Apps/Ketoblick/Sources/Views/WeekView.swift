@@ -64,7 +64,8 @@ struct WeekView: View {
                 HStack(alignment: .firstTextBaseline) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(T("week.average")).font(.caption).foregroundStyle(.secondary)
-                        Text(T("unit.net", average.whole)).font(theme.heading(.title))
+                        Text(Array(meals).containsEstimate ? T("unit.net.approx", average.whole) : T("unit.net", average.whole))
+                            .font(theme.heading(.title))
                     }
                     Spacer()
                     lightCounts
@@ -76,6 +77,8 @@ struct WeekView: View {
                             y: .value(T("macro.netCarbs"), day.netCarbs)
                         )
                         .foregroundStyle(day.hasMeals ? day.light.color : Color.secondary.opacity(0.2))
+                        // Tage mit Schätzungen heller: Höhe ist die Mitte der Spanne, kein genauer Wert.
+                        .opacity(day.hasEstimate ? 0.55 : 1)
                         .cornerRadius(6)
                     }
                     RuleMark(y: .value(T("week.budget"), budget))
@@ -91,6 +94,14 @@ struct WeekView: View {
                     }
                 }
                 .frame(height: 200)
+                if week.contains(where: \.hasEstimate) {
+                    // Direkt unter den Balken erklären, was hell bedeutet.
+                    HStack(spacing: 6) {
+                        RoundedRectangle(cornerRadius: 3).fill(CarbLight.green.color.opacity(0.55)).frame(width: 14, height: 10)
+                        Text(T("week.lightBars")).font(.caption).foregroundStyle(.secondary)
+                    }
+                    .accessibilityElement(children: .combine)
+                }
             }
         }
     }
@@ -199,6 +210,9 @@ struct WeekView: View {
                     }
                 }
                 Text(T("month.caption")).font(.caption).foregroundStyle(.secondary)
+                if Array(meals).containsEstimate {
+                    Text(T("week.estimateNote")).font(.caption).foregroundStyle(.secondary)
+                }
             }
         }
     }

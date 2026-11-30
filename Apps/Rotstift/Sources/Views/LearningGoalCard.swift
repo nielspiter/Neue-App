@@ -44,8 +44,11 @@ struct LearningGoalCard<Practice: View>: View {
                         practicedAt = GoalLog.practicedAt(goal)
                     } label: {
                         Label(T("goal.done"), systemImage: "checkmark")
+                            .font(.subheadline.weight(.semibold))
+                            .frame(minHeight: 44)
                     }
-                    .buttonStyle(.secondary)
+                    .buttonStyle(.plain)
+                    .foregroundStyle(theme.accent)
                 }
             }
         }

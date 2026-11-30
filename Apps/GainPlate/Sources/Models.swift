@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+import PhotoCore
 
 /// Eine erfasste Mahlzeit. Liegt nur auf dem iPhone.
 @Model
@@ -15,8 +16,19 @@ final class Meal {
     var confidence: String = "manual"
     @Attribute(.externalStorage) var photo: Data?
     var itemsData: Data?
+    /// Herkunft der Zahl (`Meal.Origin`): "photo", "text", "package", "list", "own". Leer bei älteren Einträgen.
+    var source: String = ""
+    /// Spanne der KI-Schätzung, wie im Ergebnis gezeigt (0/0 = keine gespeichert, dann aus der Stufe berechnet).
+    var kcalLow: Double = 0
+    var kcalHigh: Double = 0
+    /// Der Nutzer hat die Kalorien selbst eingetragen oder geändert: dann gilt sein Wert, ohne Spanne.
+    var confirmed: Bool = false
 
-    init(date: Date = .now, name: String, kcal: Double, protein: Double, carbs: Double = 0, fat: Double = 0, confidence: String = "manual", photo: Data? = nil, items: [MealItem] = []) {
+    init(date: Date = .now, name: String, kcal: Double, protein: Double, carbs: Double = 0, fat: Double = 0, confidence: String = "manual", photo: Data? = nil, items: [MealItem] = [],
+         origin: Origin? = nil, kcalLow: Double = 0, kcalHigh: Double = 0) {
+        self.source = origin?.rawValue ?? ""
+        self.kcalLow = kcalLow
+        self.kcalHigh = kcalHigh
         self.date = date
         self.name = name
         self.kcal = kcal
@@ -31,6 +43,69 @@ final class Meal {
     var items: [MealItem] {
         guard let itemsData else { return [] }
         return (try? JSONDecoder().decode([MealItem].self, from: itemsData)) ?? []
+    }
+}
+
+/// Woher eine Zahl kommt und wie sicher sie ist. Dieselbe Regel gilt im Ergebnis, auf „Heute“, im Tagebuch,
+/// im Wochenrückblick und in der Tabelle (Lehre aus den Prüfungen von Wiederwert und Rotstift: ein unsicherer
+/// Wert darf in keiner Folgeansicht wie ein sicherer aussehen).
+extension Meal {
+    enum Origin: String, CaseIterable {
+        /// KI-Schätzung aus dem Foto.
+        case photo
+        /// KI-Schätzung aus einer Beschreibung.
+        case text
+        /// Nährwerte von der Packung (Open Food Facts), mit der Menge auf dem iPhone gerechnet.
+        case package
+        /// Feste GainPlate-Liste (Extras, Auffüll-Ideen, Wochenplan).
+        case list
+        /// Eigene Zahl des Nutzers.
+        case own
+    }
+
+    var origin: Origin {
+        if let o = Origin(rawValue: source) { return o }
+        // Ältere Einträge ohne Herkunft: aus Stufe und Foto ableiten.
+        guard confidence != "manual" else { return .list }
+        return photo != nil ? .photo : .text
+    }
+
+    /// Schätzung der KI, die der Nutzer nicht selbst bestätigt hat: wird überall mit Spanne gezeigt.
+    var isEstimate: Bool { (origin == .photo || origin == .text) && !confirmed }
+
+    /// Spanne in kcal; bei sicheren Werten beide Enden gleich.
+    var kcalSpan: (low: Double, high: Double) {
+        guard isEstimate else { return (kcal, kcal) }
+        if kcalHigh > kcalLow, kcalLow > 0 { return (kcalLow, kcalHigh) }
+        return MealEstimate.range(kcal: kcal, confidence: Confidence(confidence), mixedDish: false)
+    }
+
+    /// „560–940 kcal“ bei einer Schätzung, sonst „750 kcal“.
+    var kcalText: String {
+        let span = kcalSpan
+        return isEstimate ? T("kcal.span", span.low.whole, span.high.whole) : "\(kcal.whole) kcal"
+    }
+
+    /// Kurze Herkunft für Zeilen und Tabelle, z. B. „KI-Schätzung vom Foto · mittel“.
+    var originText: String {
+        if confirmed { return T("origin.confirmed") }
+        switch origin {
+        case .photo: return T("origin.photo", Confidence(confidence).title)
+        case .text: return T("origin.text", Confidence(confidence).title)
+        case .package: return T("origin.package")
+        case .list: return T("origin.list")
+        case .own: return T("origin.own")
+        }
+    }
+
+    var originSymbol: String {
+        if confirmed { return "person.fill.checkmark" }
+        switch origin {
+        case .photo, .text: return "sparkles"
+        case .package: return "barcode"
+        case .list: return "function"
+        case .own: return "person.fill"
+        }
     }
 }
 
@@ -133,6 +208,18 @@ extension Array where Element == Meal {
             sum.fat += meal.fat
         }
     }
+
+    /// Summe der Spannen: Wie viel ist sicher gezählt, wie weit kann der Tag danebenliegen?
+    var kcalSpan: (low: Double, high: Double) {
+        reduce(into: (low: 0.0, high: 0.0)) { sum, meal in
+            let s = meal.kcalSpan
+            sum.low += s.low
+            sum.high += s.high
+        }
+    }
+
+    /// Mindestens eine unbestätigte KI-Schätzung dabei: Summen werden mit „≈“ und Spanne gezeigt.
+    var hasEstimates: Bool { contains(where: \.isEstimate) }
 
     func on(_ day: Date, calendar: Calendar = .current) -> [Meal] {
         filter { calendar.isDate($0.date, inSameDayAs: day) }

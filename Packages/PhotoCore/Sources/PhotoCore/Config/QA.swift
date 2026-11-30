@@ -59,3 +59,16 @@ enum QA {
         return nil
     }
 }
+
+/// Kennzeichen für automatische Bildschirmfotos (`-shotScan YES`): Sobald das Ergebnis zu sehen ist, legt die App
+/// eine leere Datei in ihren temporären Ordner. `scripts/screenshots.sh` wartet darauf, statt auf Zeit zu vertrauen.
+/// Ohne das Startargument geschieht nichts.
+enum ShotMarker {
+    static let fileName = "shot-result-ready"
+
+    static func resultReady() {
+        guard UserDefaults.standard.bool(forKey: "shotScan") else { return }
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(fileName)
+        FileManager.default.createFile(atPath: url.path, contents: Data())
+    }
+}
