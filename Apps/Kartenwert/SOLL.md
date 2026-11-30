@@ -243,6 +243,31 @@ Gelesen: scryfall.com/docs/api, ygoprodeck.com/api-guide, tcgdex.dev/markets-pri
 | YGOPRODeck (Yu-Gi-Oh!) | Kein Verbot für bezahlte Apps, aber auch kein ausdrückliches Recht. „Completely free to use“. | Höchstens 20 Abfragen pro Sekunde (sonst 1 Stunde gesperrt); Daten lokal speichern, Abfragen sparsam; Bilder nicht direkt verlinken. Preis ist „the lowest price found across multiple versions“ (Hinweis-Text am 28.11. auf „niedrigster Preis über alle Ausgaben“ geändert). | Nutzbar. |
 | TCGdex (Pokémon) | Kein Verbot, kein ausdrückliches Recht; Datenbank „open source“, Lizenz nicht auf den gelesenen Seiten genannt; ob sie die Preisdaten (von Cardmarket/TCGplayer) abdeckt, steht nirgends. | Keine festen Grenzen, „be considerate“, lokal zwischenspeichern. Preise bei gleichnamigen Karten verschiedener Seltenheit „with some caution“. | Nutzbar mit Vorsicht; Repo github.com/tcgdex/cards-database steht unter MIT-Lizenz (erlaubt auch Verkauf); die README bindet die Datenbank an MIT, Preise werden dort nicht erwähnt, also gilt die Lizenz nicht nachweislich für Preise (geprüft 28.11.). |
 
+## 7d. Umgesetzt nach Gutachten „Kartenwert 1“ (Claude statt Astra, 2026-11-30)
+
+Grundlage: `docs/qualitaet/gegenlesen/app-kartenwert-1.md`. Keine Selbstbewertung; die Punktzahl vergibt der Prüfer.
+
+1. **Herkunft je Preis** (`Valuation.PriceBasis`): Marktpreis (Quelle, Stand, Beleg-Link), eigene Angabe (Datum), Schätzung nur als
+   Spanne mit „etwa“, „kein belegter Preis“, „offen“. Gleiche Regel in Ergebnis, Ordner-Fach, Ordnerseite, Wert-Reiter, Grading-Rechnung,
+   Album-Seite, Tabelle (Spalten Wert von/bis, Herkunft, Quelle, Stand, Beleg) und Inserat. Summe = belegte Preise + Spanne der Schätzungen;
+   Karten ohne Preis werden daneben gezählt, nicht hineingerechnet. Fester Prüffall: `testPriceOriginStaysSeparateEverywhere`.
+2. **Ohne Beleg kein Preis** ab 20 € geschätzt: „Kein belegter Preis“, grobe Orientierung der KI in Worten mit „etwa“, Knopf „Verkaufte
+   Artikel ansehen“ (eBay, abgeschlossene Verkäufe), eigener Preis eintragbar. Grading rechnet erst mit belegtem Preis.
+3. **Ergebnis**: Foto klein neben Name und Set, darunter sofort Preis mit Herkunft und Laien-Urteil; „Erkennung der Karte“ steht beim
+   Namen, nicht beim Preis. Beispielkarte ohne „Demo:“.
+4. **Kartenbild überall**: eigenes Foto in Fach, Listen, Inserat; Beispiel-Ordner mit selbst erstellten, erfundenen Kartenbildern
+   (`Resources/DemoPhotos`, Herkunft in `LIZENZEN.md`, Skript `demo_cards.py`).
+6. **Unsichere Erkennung bleibt offen**: kein Preis, „Ja, es ist …“ oder Alternative antippen (neu auswerten bzw. im Ordner Angaben
+   übernehmen, alte Schätzung verworfen); offene Karten nicht in Summe, Verlauf, Bestenliste; „Als Nächstes“ zeigt sie zuerst.
+7. **Wertverlauf** je Monat aus gespeicherten Marktpreisen derselben Quelle; Diagramm erst ab zwei Monaten; „Gleiche Karten: +x € seit …“.
+8. **Einzel-Inserat**: Plattform wählen, Text aus bestätigten Angaben, Preis nur als Vorschlag aus belegtem Preis, Foto und Text teilen,
+   Plattform öffnen (Text kopiert).
+9. **Ein Aufnahme-Knopf** (unten); oben nur Teilen und Suche; „Preis ohne Foto nachsehen“ unter den Ordnerseiten. Begrüßung als Beispiel
+   mit Kartenfoto, ohne Silbentrennung. „seit Kauf“ und Gewinn immer mit „etwa“.
+
+Offen für den Inhaber (nicht von der App-Arbeit entschieden): Verkleinern auf ein Kartenspiel zum Start (Gutachten Nr. 5) und Nutzungsrecht
+der Preisquellen (Abschnitt 7c, Gutachten Nr. 10).
+
 ## 8. Verlauf der Runden
 
 | Runde | Datum | Punktzahl | Was besser wurde |
