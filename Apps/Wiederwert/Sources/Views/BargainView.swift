@@ -173,7 +173,7 @@ struct BargainResultView: View {
                             .frame(width: 88, height: 112)
                             .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
                         VStack(alignment: .leading, spacing: 6) {
-                            Text(analysis.item.title).font(theme.heading(.title3)).fixedSize(horizontal: false, vertical: true)
+                            Text(Selling.safeTitle(analysis)).font(theme.heading(.title3)).fixedSize(horizontal: false, vertical: true)
                             Text(analysis.condition.title).font(theme.font(.subheadline)).foregroundStyle(.secondary)
                             // Grobe Orientierung nur klein und nur mit eingeschaltetem Schalter (Astra 4, Nr. 7): sie ist kein Vergleich.
                             if showPrice {
@@ -305,7 +305,7 @@ struct BargainResultView: View {
         guard !saved, let asking else { return }
         saved = true
         Selling.saveBargain(BargainCheck(
-            title: analysis.item.title, asking: asking, estimate: estimate,
+            title: Selling.safeTitle(analysis), asking: asking, estimate: estimate,
             verdict: Selling.bargainVerdict(asking: asking, comparison: comparison),
             offer: Selling.counterOffer(asking: asking, comparison: comparison), date: .now, comparison: comparison
         ))

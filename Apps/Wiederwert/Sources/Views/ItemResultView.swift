@@ -85,7 +85,7 @@ struct ItemResultView: View {
                 if analysis.isUsable {
                     ToolbarItem(placement: .topBarTrailing) {
                         Button {
-                            if let card = ShareCard.render(image: listingImage, analysis: current, showPrice: showPrice, theme: theme) {
+                            if let card = ShareCard.render(image: listingImage, analysis: current, showPrice: showPrice, theme: theme, confirmed: confirmed) {
                                 shareItems = [card]
                             }
                         } label: {
@@ -221,7 +221,7 @@ struct ItemResultView: View {
             if let shotSize = defaults.string(forKey: "shotSize"), typedSize.isEmpty { typedSize = shotSize }
             // Nur für Belegbilder (`-shotSoldReturn YES`): Zustand nach der Rückkehr von eBay (letzte Suche, Preisfeld offen).
             if defaults.bool(forKey: "shotSoldReturn") {
-                lastSearch = Selling.soldSearchQuery(current)
+                lastSearch = Selling.soldSearchQuery(current, confirmed: confirmed)
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { priceFocused = true }
             }
             // Nur für Belegbilder (`-shotParcel medium`, `-shotShipIncluded YES`): Paketgröße gewählt, Porto in der Rechnung.
@@ -293,6 +293,12 @@ struct ItemResultView: View {
             if UserDefaults.standard.string(forKey: "shotPlatform") == nil { lastPlatform = new.rawValue }
         }
         .onChange(of: shipping) { _, _ in applyShipping() }
+        // Hakt der Verkäufer nach dem Ablegen noch eine Angabe an oder ab, gilt das auch am gespeicherten Teil.
+        .onChange(of: confirmed) { _, new in
+            guard let savedItem, savedItem.confirmedFacts != new else { return }
+            savedItem.confirmedFacts = new
+            try? context.save()
+        }
         .onChange(of: scenePhase) { _, phase in
             if phase == .background, handedOver { leftAfterHandover = true }
             if phase == .active, leftAfterHandover, let savedItem, savedItem.stage < .listed {
@@ -416,6 +422,8 @@ struct ItemResultView: View {
         markCopied()
         if let savedItem {
             savedItem.marketplace = platform.rawValue
+            // Was der Verkäufer bestätigt hat, gilt auch für Stapel, Fahrplan und Tabelle.
+            savedItem.confirmedFacts = confirmed
             try? context.save()
             applyDecision()
         }
@@ -468,7 +476,8 @@ struct ItemResultView: View {
                         }
                     }
                 }
-                Text(analysis.item.title)
+                // Belegregel: Der Name nennt nur Belegtes oder vom Verkäufer Bestätigtes („Lederschuhe“ → „Schuhe“).
+                Text(Selling.safeTitle(current, confirmed: confirmed))
                     .font(theme.heading(.title2))
                     .fixedSize(horizontal: false, vertical: true)
                 FlowLayout(spacing: 6) {
@@ -587,9 +596,9 @@ struct ItemResultView: View {
             .buttonStyle(.bordered)
             .tint(theme.accent)
         }
-        if let url = Marketplaces.ebay.searchURL(for: Selling.soldSearchQuery(current)) {
+        if let url = Marketplaces.ebay.searchURL(for: Selling.soldSearchQuery(current, confirmed: confirmed)) {
             Button {
-                lastSearch = Selling.soldSearchQuery(current)
+                lastSearch = Selling.soldSearchQuery(current, confirmed: confirmed)
                 soldURL = url
             } label: {
                 choiceLabel(T("price.step.sold"))
@@ -697,6 +706,8 @@ struct ItemResultView: View {
         Haptics.tap()
         guard savedItem == nil else { return }
         let item = ClosetItem(analysis: current, photo: ImagePrep.thumbnailJPEG(listingImage), strategy: strategy)
+        // Einzeln bestätigte Angaben (z. B. das Material) am Teil merken: Nur damit stehen sie später im Namen.
+        item.confirmedFacts = confirmed
         context.insert(item)
         try? context.save()
         savedItem = item
@@ -713,16 +724,20 @@ struct ShareCard: View {
     let analysis: ResaleAnalysis
     let showPrice: Bool
     let theme: Theme
+    /// Vom Verkäufer einzeln bestätigte Angaben; nur damit steht eine unsichere Marke oder ein Material auf der Karte.
+    var confirmed: Set<String> = []
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             Image(uiImage: image).resizable().scaledToFill()
                 .frame(width: 320, height: 380).clipped()
                 .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-            if !analysis.item.brand.isEmpty {
-                Text(analysis.item.brand.uppercased()).font(.caption.weight(.bold)).tracking(1.4).foregroundStyle(theme.accent)
+            // Die Karte wird geteilt: Marke und Name folgen der Belegregel.
+            let brand = Selling.safeBrand(analysis, confirmed: confirmed)
+            if !brand.isEmpty {
+                Text(brand.uppercased()).font(.caption.weight(.bold)).tracking(1.4).foregroundStyle(theme.accent)
             }
-            Text(analysis.item.title).font(.title2.weight(.bold)).foregroundStyle(.black).lineLimit(2)
+            Text(Selling.safeTitle(analysis, confirmed: confirmed)).font(.title2.weight(.bold)).foregroundStyle(.black).lineLimit(2)
             if showPrice {
                 let price = analysis.price.normalized
                 Text(T("sharecard.price", EstimateRange.text(low: price.low, high: price.high) { Money.format($0, currency: price.currency) }))
@@ -736,8 +751,8 @@ struct ShareCard: View {
     }
 
     @MainActor
-    static func render(image: UIImage, analysis: ResaleAnalysis, showPrice: Bool, theme: Theme) -> UIImage? {
-        let renderer = ImageRenderer(content: ShareCard(image: image, analysis: analysis, showPrice: showPrice, theme: theme))
+    static func render(image: UIImage, analysis: ResaleAnalysis, showPrice: Bool, theme: Theme, confirmed: Set<String> = []) -> UIImage? {
+        let renderer = ImageRenderer(content: ShareCard(image: image, analysis: analysis, showPrice: showPrice, theme: theme, confirmed: confirmed))
         renderer.scale = 3
         return renderer.uiImage
     }

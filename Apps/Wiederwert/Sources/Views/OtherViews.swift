@@ -129,7 +129,7 @@ struct EarningsView: View {
                                         ItemThumb(data: item.photo, size: 40)
                                         VStack(alignment: .leading, spacing: 2) {
                                             // Titel darf zweizeilig sein, nichts endet auf „…“ (Design-Prüfung Punkt 8, Astra 4).
-                                            Text(item.title).font(theme.font(.subheadline)).lineLimit(2)
+                                            Text(Selling.safeTitle(of: item)).font(theme.font(.subheadline)).lineLimit(2)
                                                 .fixedSize(horizontal: false, vertical: true)
                                             // Der echte Erlös zuerst und stärker, die alte Orientierung klein darunter (Astra 4).
                                             Text(T("recent.sold", Money.format(item.soldPrice)))

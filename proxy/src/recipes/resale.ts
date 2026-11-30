@@ -69,6 +69,372 @@ export function ensureAuthenticityHint(raw: unknown): unknown {
   return { ...result, note: note ? `${hint} ${note}` : hint };
 }
 
+// MARK: Belegregel (Astra 4, E2; Prüfzeile W-11). Reine Funktionen, Wort für Wort dieselbe Regel wie in der App
+// (Apps/Wiederwert/Sources/Selling.swift, Block „Agent H“). Gemeinsame Fälle: Apps/Wiederwert/Tests/export-faelle.json.
+// Wer hier eine Wortliste ändert, ändert sie auch dort (und umgekehrt); die gemeinsamen Fälle laufen in beiden Tests.
+
+/** Was an einem Teil als belegt oder vom Verkäufer bestätigt gilt. */
+export interface FactBacking { materials: Set<string>; brand: boolean; size: boolean }
+
+interface MaterialTerm { group: string; stems: string[]; suffixes?: string[]; prefixes?: string[]; exact?: string[] }
+
+/** Reihenfolge zählt: das genauere Material zuerst („Kunstleder“ vor „Leder“, „Baumwolle“ vor „Wolle“). */
+const MATERIAL_TERMS: MaterialTerm[] = [
+  { group: "fauxLeather", stems: ["kunstleder", "lederimitat", "veganleder", "pleather"], prefixes: ["kunstleder"] },
+  { group: "suede", stems: ["wildleder", "veloursleder", "rauleder", "rauhleder", "suede"], prefixes: ["wildleder", "veloursleder", "rauleder", "rauhleder"] },
+  { group: "nubuck", stems: ["nubukleder", "nubuk", "nubuck"], prefixes: ["nubuk"] },
+  { group: "leather", stems: ["leder", "leather", "lederne", "lederner", "ledernen", "ledernes", "ledernem"], suffixes: ["leder", "leather"], prefixes: ["leder"] },
+  { group: "cotton", stems: ["baumwolle", "cotton"], suffixes: ["baumwolle"], prefixes: ["baumwoll"] },
+  { group: "cashmere", stems: ["kaschmir", "cashmere"], prefixes: ["kaschmir", "cashmere"] },
+  { group: "merino", stems: ["merino"], prefixes: ["merino"] },
+  { group: "mohair", stems: ["mohair"], prefixes: ["mohair"] },
+  { group: "alpaca", stems: ["alpaka", "alpaca"], prefixes: ["alpaka"] },
+  { group: "angora", stems: ["angora"], prefixes: ["angora"] },
+  { group: "wool", stems: ["wolle", "wool", "woolen", "woollen", "wollene", "wollener", "wollenen", "wollenes", "wollenem"], suffixes: ["wolle", "wool"], prefixes: ["woll"] },
+  { group: "silk", stems: ["seide", "silk", "seidene", "seidener", "seidenen", "seidenes", "seidenem"], suffixes: ["seide", "silk"], prefixes: ["seiden"] },
+  { group: "down", stems: ["daune", "daunen"], suffixes: ["daune", "daunen"], prefixes: ["daunen"], exact: ["down"] },
+  { group: "fur", stems: ["pelz", "fur"], suffixes: ["pelz"], prefixes: ["pelz"] },
+  { group: "linen", stems: ["leinen", "linen", "leinene", "leinener", "leinenen", "leinenes"], prefixes: ["leinen"] },
+];
+/** Wörter, die wie ein Material anfangen, aber keins sind (Marken, Verben). */
+const MATERIAL_LOOKALIKES = new Set(["seidensticker", "woolrich", "woolworth", "woolworths", "wollten", "wolltest", "wolltet", "wollend", "lederer"]);
+/** Englisch „down“ ist nur vor diesen Wörtern die Daune. */
+const DOWN_FOLLOWERS = new Set(["jacket", "coat", "vest", "parka", "filled", "puffer", "feather", "feathers", "gilet"]);
+/** Verstärker vor einem Material, die mit ihm entfallen. */
+const MATERIAL_MODIFIERS = new Set([
+  "echt", "echte", "echtes", "echtem", "echter", "echten", "rein", "reine", "reines", "reinem", "reiner", "reinen", "pur", "pure",
+  "genuine", "real", "faux", "vegan", "veganes", "veganem", "weiches", "weichem", "feine", "feines", "feinem", "feiner",
+  "prozent", "percent", "vermutlich", "probably", "wohl",
+]);
+/** Bindewörter, die vor einem gestrichenen Material nicht allein stehen bleiben. */
+const DANGLING_CONNECTORS = new Set(["aus", "in", "mit", "und", "oder", "of", "from", "with", "and", "or", "made", "&", "+"]);
+/** Teile eines Kleidungsstücks: „Ledersohle“ belegt nur die Sohle. */
+const MATERIAL_PART_WORDS = [
+  "sohle", "sohlen", "futter", "kragen", "besatz", "besätze", "einsatz", "einsätze", "patch", "patches", "knopf", "knöpfe",
+  "riemen", "applikation", "applikationen", "detail", "details", "sole", "soles", "lining", "lined", "collar", "trim", "trims",
+  "strap", "straps", "label", "etikett", "aufnäher", "paspel", "bündchen", "cuffs",
+];
+/** Wörter, die das ganze Teil meinen („Obermaterial Leder, Sohle Gummi“). */
+const MATERIAL_WHOLE_WORDS = ["obermaterial", "oberstoff", "außen", "aussen", "hauptmaterial", "upper", "outer", "shell"];
+
+const count = (text: string) => [...text].length;
+const lettersOnlyWords = (text: string) => text.split(/[^\p{L}]+/u).filter(Boolean);
+/** Wie Swift `trimmingCharacters(in: CharacterSet.letters.inverted)`: Nicht-Buchstaben am Rand weg. */
+const lettersOf = (token: string) => token.replace(/^[^\p{L}\p{M}]+|[^\p{L}\p{M}]+$/gu, "");
+const capitalizedFirst = (text: string) => {
+  const [first, ...rest] = [...text];
+  return first === undefined ? text : first.toUpperCase() + rest.join("");
+};
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\\/-]/g, "\\$&");
+
+/** Die Felder der Antwort, die die Regel liest. */
+export interface EvidenceInput {
+  is_fashion_item?: boolean;
+  item?: { title?: string; brand?: string; category?: string; size?: string; material?: string };
+  brand_confidence?: string;
+  material_basis?: string | null;
+  evidence?: { kind?: string; brand?: string; size?: string; material?: string; model?: string } | null;
+  condition?: { grade?: string; flaws?: string[]; summary?: string };
+  listing?: { title?: string; description?: string; hashtags?: string[] };
+  search_query?: string;
+}
+
+/** Angabe vorhanden und nicht als „nicht erkennbar“ markiert. Fehlt die Fundstelle ganz (ältere Antwort), gilt sie als belegt. */
+export function isBacked(value: string | undefined, evidence: string | undefined | null): boolean {
+  if (!(value ?? "").trim()) return false;
+  if (evidence === undefined || evidence === null) return true;
+  return evidence.trim() !== "";
+}
+
+/** Material mit Grundlage: vom Etikett gelesen. „Nur vom Aussehen“ (material_basis "visual") reicht nicht. */
+export function materialHasBasis(a: EvidenceInput): boolean {
+  if (!isBacked(a.item?.material, a.evidence?.material)) return false;
+  return a.material_basis === undefined || a.material_basis === null || a.material_basis === "label";
+}
+
+/** Gruppe eines Material-Worts („schurwolle“ → "wool"); undefined, wenn es kein Material nennt. */
+function materialGroup(lower: string): string | undefined {
+  if (count(lower) < 3 || MATERIAL_LOOKALIKES.has(lower)) return undefined;
+  for (const term of MATERIAL_TERMS) {
+    if (term.stems.includes(lower) || (term.exact ?? []).includes(lower)) return term.group;
+    if ((term.suffixes ?? []).some((s) => lower.endsWith(s))) return term.group;
+    if ((term.prefixes ?? []).some((p) => lower.startsWith(p))) return term.group;
+  }
+  return undefined;
+}
+
+/** Materialgruppen, die ein Material-Text für das ganze Teil nennt. „Ledersohle“ oder „Futter: Seide“ zählen nicht. */
+export function materialGroups(material: string): Set<string> {
+  let text = ` ${material.toLowerCase()} `;
+  for (const connector of [" mit ", " with ", " und ", " and ", " sowie "]) text = text.split(connector).join(",");
+  const groups = new Set<string>();
+  for (const segment of text.split(/[,;/\n]/).filter(Boolean)) {
+    const words = lettersOnlyWords(segment);
+    const namesPart = words.some((word) => MATERIAL_PART_WORDS.some((p) => word.endsWith(p)));
+    const namesWhole = words.some((word) => MATERIAL_WHOLE_WORDS.some((w) => word.startsWith(w)));
+    if (namesPart && !namesWhole) continue;
+    for (const word of words) {
+      const group = materialGroup(word);
+      if (group) groups.add(group);
+    }
+  }
+  if (groups.has("suede") || groups.has("nubuck")) groups.add("leather");
+  return groups;
+}
+
+/** Was an diesem Teil belegt oder bestätigt ist. `confirmed`: Angaben, die der Verkäufer selbst bestätigt hat (im Vermittler leer). */
+export function backing(a: EvidenceInput, confirmed: ReadonlySet<string> = new Set()): FactBacking {
+  const item = a.item ?? {};
+  const has = (v?: string) => (v ?? "").trim() !== "";
+  const result: FactBacking = { materials: new Set(), brand: false, size: false };
+  result.brand = has(item.brand) && (confirmed.has("brand") || (isBacked(item.brand, a.evidence?.brand) && a.brand_confidence !== "low"));
+  result.size = has(item.size) && (confirmed.has("size") || isBacked(item.size, a.evidence?.size));
+  if (has(item.material) && (confirmed.has("material") || materialHasBasis(a))) result.materials = materialGroups(item.material ?? "");
+  return result;
+}
+
+type WordFix = { kind: "keep" } | { kind: "drop" } | { kind: "replace"; text: string };
+const KEEP: WordFix = { kind: "keep" };
+const DROP: WordFix = { kind: "drop" };
+
+/** Prüft ein einzelnes Wort. `next`: das folgende Wort, klein geschrieben. */
+function fixMaterial(word: string, backed: ReadonlySet<string>, next: string): WordFix {
+  const lower = word.toLowerCase();
+  if (count(lower) < 3 || MATERIAL_LOOKALIKES.has(lower)) return KEEP;
+  for (const term of MATERIAL_TERMS) {
+    if ((term.exact ?? []).includes(lower)) return backed.has(term.group) || !DOWN_FOLLOWERS.has(next) ? KEEP : DROP;
+    if (term.stems.includes(lower) || (term.suffixes ?? []).some((s) => lower.endsWith(s))) return backed.has(term.group) ? KEEP : DROP;
+    const prefix = (term.prefixes ?? []).find((p) => lower.startsWith(p) && count(lower) - count(p) >= 3);
+    if (prefix !== undefined) {
+      if (backed.has(term.group)) return KEEP;
+      // „Lederschuhe“ → „Schuhe“; der Rest wird noch einmal geprüft („Merinowolle“ → nichts).
+      const chars = [...word];
+      const rest = chars.slice(count(prefix)).join("");
+      const first = chars[0] ?? "";
+      const upper = first !== first.toLowerCase() && first === first.toUpperCase();
+      const inner = fixMaterial(rest, backed, next);
+      if (inner.kind === "drop") return DROP;
+      const text = inner.kind === "replace" ? inner.text : rest;
+      return { kind: "replace", text: upper ? capitalizedFirst(text) : text };
+    }
+  }
+  return KEEP;
+}
+
+function isModifier(token: string): boolean {
+  const word = lettersOf(token).toLowerCase();
+  if (!word) return token.includes("%") || /^\p{N}+$/u.test(token);
+  return MATERIAL_MODIFIERS.has(word);
+}
+
+/** Streicht unbelegte Materialwörter. `dropped`: ein ganzes Materialwort ist entfallen (im Satz bleibt eine Lücke). */
+function scrubMaterial(text: string, backed: ReadonlySet<string>, protectedWords: ReadonlySet<string>): { text: string; dropped: boolean } {
+  const tokens = text.split(/[ \n\t]+/).filter(Boolean);
+  const out: string[] = [];
+  let dropped = false;
+  tokens.forEach((token, index) => {
+    const next = index + 1 < tokens.length ? lettersOf(tokens[index + 1]).toLowerCase() : "";
+    const separator = token.includes("-") ? "-" : token.includes("/") ? "/" : undefined;
+    const parts = separator ? token.split(separator).filter(Boolean) : [token];
+    if (parts.length === 0) { out.push(token); return; }
+    const kept: string[] = [];
+    for (const part of parts) {
+      const word = lettersOf(part);
+      if (!word || protectedWords.has(word.toLowerCase())) { kept.push(part); continue; }
+      const fix = fixMaterial(word, backed, next);
+      if (fix.kind === "keep") kept.push(part);
+      else if (fix.kind === "replace") kept.push(part.split(word).join(fix.text));
+      else dropped = true;
+    }
+    if (kept.length === 0) {
+      // Verstärker und Bindewort davor mit streichen: „aus echtem Leder“, „100 % Wolle“.
+      while (out.length > 0 && isModifier(out[out.length - 1])) out.pop();
+      const last = out[out.length - 1]?.toLowerCase();
+      if (last !== undefined && DANGLING_CONNECTORS.has(last)) {
+        out.pop();
+        if ((last === "of" || last === "from") && out[out.length - 1]?.toLowerCase() === "made") out.pop();
+      }
+    } else {
+      out.push(kept.join(separator ?? ""));
+    }
+  });
+  return { text: out.join(" "), dropped };
+}
+
+/** Entfernt einen Begriff als ganzes Wort (Groß/Klein egal), z. B. eine unbelegte Marke. */
+function removing(phrase: string | undefined, text: string): string {
+  const needle = (phrase ?? "").trim();
+  if (count(needle) < 2) return text;
+  return text.replace(new RegExp(`(?<![\\p{L}\\p{N}])${escapeRegExp(needle)}(?![\\p{L}\\p{N}])`, "giu"), " ");
+}
+
+const EDGE = " ,;:-–/·|&+";
+function trimEdge(text: string): string {
+  let start = 0;
+  let end = text.length;
+  while (start < end && EDGE.includes(text[start])) start += 1;
+  while (end > start && EDGE.includes(text[end - 1])) end -= 1;
+  return text.slice(start, end);
+}
+
+/** Räumt nach dem Streichen auf: kein Bindewort oder Satzzeichen am Rand, großer Anfang. */
+function tidy(text: string): string {
+  const words = text.split(" ").filter(Boolean);
+  const loose = (w: string) => DANGLING_CONNECTORS.has(w.toLowerCase()) || trimEdge(w) === "";
+  while (words.length > 0 && loose(words[0])) words.shift();
+  while (words.length > 0 && loose(words[words.length - 1])) words.pop();
+  return capitalizedFirst(trimEdge(words.join(" ").split(" ,").join(",")));
+}
+
+/** Wörter, die wörtlich belegt sind, obwohl sie ein Material enthalten („Ledersohle“ aus Fundstelle oder Material-Angabe). */
+function literalWords(a: EvidenceInput, confirmed: ReadonlySet<string>): Set<string> {
+  const sources = [a.evidence?.kind ?? "", a.evidence?.material ?? ""];
+  if (confirmed.has("material") || materialHasBasis(a)) sources.push(a.item?.material ?? "");
+  const words = new Set<string>();
+  for (const source of sources) {
+    for (const word of lettersOnlyWords(source.toLowerCase())) {
+      const fix = fixMaterial(word, new Set(), "");
+      if (fix.kind === "replace" && MATERIAL_PART_WORDS.some((p) => fix.text.toLowerCase().endsWith(p))) words.add(word);
+    }
+  }
+  return words;
+}
+
+function protectedWordsOf(a: EvidenceInput, b: FactBacking, confirmed: ReadonlySet<string>): Set<string> {
+  const words = literalWords(a, confirmed);
+  if (b.brand) for (const word of lettersOnlyWords((a.item?.brand ?? "").toLowerCase())) words.add(word);
+  return words;
+}
+
+const SIZE_PHRASE = /(?<![\p{L}])(gr\.\s*|(größe|groesse|size)[:.]?\s+)[\p{L}\p{N}/]+/giu;
+
+/**
+ * Die zentrale Regel als reine Funktion: Text ohne unbelegtes Material, ohne unbelegte Marke, ohne unbelegte Größe.
+ * „Braune Lederschuhe“ ohne belegtes Obermaterial wird „Braune Schuhe“. Bleibt kein Buchstabe übrig, steht `fallback`
+ * (in der App sonst das Wort „Teil“; hier dann ein leerer Text, den die App so ersetzt).
+ */
+export function safeTitleText(
+  title: string,
+  opts: { brand?: string; size?: string; backing: FactBacking; protectedWords?: ReadonlySet<string>; fallback?: string },
+): string {
+  let text = title.trim();
+  if (!opts.backing.brand) text = removing(opts.brand, text);
+  if (!opts.backing.size) {
+    text = text.replace(SIZE_PHRASE, " ");
+    text = removing(opts.size, text);
+  }
+  const result = tidy(scrubMaterial(text, opts.backing.materials, opts.protectedWords ?? new Set()).text);
+  if (/\p{L}/u.test(result)) return result;
+  return (opts.fallback ?? "").trim();
+}
+
+/** Art des Teils ohne unbelegtes Material („Lederschuhe“ → „Schuhe“); ohne Art der gesäuberte Name. */
+export function safeKind(a: EvidenceInput, confirmed: ReadonlySet<string> = new Set()): string {
+  const b = backing(a, confirmed);
+  const source = (a.item?.category ?? "").trim() ? a.item?.category ?? "" : a.item?.title ?? "";
+  return safeTitleText(source, { brand: a.item?.brand, size: a.item?.size, backing: b, protectedWords: protectedWordsOf(a, b, confirmed) });
+}
+
+/** Titel nach der Belegregel. `title`: anderer Ausgangstext (Inserat-Titel, Suchbegriff); ohne Angabe der Name des Teils. */
+export function safeTitle(a: EvidenceInput, title?: string, confirmed: ReadonlySet<string> = new Set()): string {
+  const b = backing(a, confirmed);
+  return safeTitleText(title ?? a.item?.title ?? "", {
+    brand: a.item?.brand, size: a.item?.size, backing: b,
+    protectedWords: protectedWordsOf(a, b, confirmed), fallback: safeKind(a, confirmed),
+  });
+}
+
+function sentencesOf(text: string): string[] {
+  if (!text) return [];
+  return [...new Intl.Segmenter("de", { granularity: "sentence" }).segment(text)].map((s) => s.segment);
+}
+
+/** Beschreibung nach derselben Regel: Sätze mit unbelegter Marke oder unbelegtem Material entfallen, Zusammensetzungen werden gekürzt. */
+export function safeDescription(a: EvidenceInput, confirmed: ReadonlySet<string> = new Set()): string {
+  const b = backing(a, confirmed);
+  const protectedWords = protectedWordsOf(a, b, confirmed);
+  const brand = (a.item?.brand ?? "").trim();
+  const kept: string[] = [];
+  for (const sentence of sentencesOf((a.listing?.description ?? "").trim())) {
+    if (!b.brand && count(brand) >= 2 && removing(brand, sentence) !== sentence) continue;
+    const scrubbed = scrubMaterial(sentence, b.materials, protectedWords);
+    if (scrubbed.dropped) continue;
+    const text = capitalizedFirst(scrubbed.text);
+    if (text) kept.push(text);
+  }
+  return kept.join(" ");
+}
+
+/** Suchwörter ohne unbelegtes Material und ohne unbelegte Marke. */
+export function safeHashtags(a: EvidenceInput, confirmed: ReadonlySet<string> = new Set()): string[] {
+  const b = backing(a, confirmed);
+  const brand = (a.item?.brand ?? "").trim().toLowerCase().split(" ").join("");
+  return (a.listing?.hashtags ?? []).filter((tag) => {
+    const plain = tag.toLowerCase().split(" ").join("").split("#").join("");
+    if (!b.brand && brand && plain.includes(brand)) return false;
+    return fixMaterial(plain, b.materials, "").kind === "keep";
+  });
+}
+
+/** Behauptung, das Teil sei echt (nie aus einem Foto belegbar). Sätze mit Prüf-Hinweis („Echtheit prüfen lassen“) bleiben. */
+const AUTH_CLAIM = /(100\s*%\s*(original|echt|authentisch|authentic|genuine)|garantiert\s+(echt|original|authentisch)|echtheit\s+(ist\s+)?garantiert|originalware|\bkein(e)?\s+(fake|fälschung|replika|kopie|nachbau)|\bauthentisch(e[rsnm]?)?\b|\bauthentic\b|\bguaranteed\s+(authentic|genuine|original)|\bgenuine\s+(item|article|product|piece)|\bnot\s+a\s+(fake|replica|copy)|\bno\s+(fake|replica))/iu;
+const AUTH_ADVICE = /prüf|pruef|bestätig|bestaetig|confirm|check|verif/iu;
+
+/** Wahr, wenn der Satz das Teil als echt hinstellt. */
+export function claimsAuthenticity(sentence: string): boolean {
+  return AUTH_CLAIM.test(sentence) && !AUTH_ADVICE.test(sentence);
+}
+
+/** Deutsch oder Englisch nach dem Inseratstext (wie beim Echtheitshinweis). */
+function looksGerman(text: string): boolean {
+  return /\b(und|der|die|das|mit|nicht|Zustand|getragen|Privatverkauf)\b/.test(text) || !/[a-z]/i.test(text);
+}
+
+/** Steht der Mangel schon im Text? Wörtlich, oder mindestens die Hälfte seiner Wörter ab fünf Buchstaben. */
+export function mentionsFlaw(description: string, flaw: string): boolean {
+  const text = description.toLowerCase();
+  const needle = flaw.trim().toLowerCase();
+  if (!needle) return true;
+  if (text.includes(needle)) return true;
+  const words = lettersOnlyWords(needle).filter((w) => count(w) >= 5);
+  if (words.length === 0) return false;
+  return words.filter((w) => text.includes(w)).length * 2 >= words.length;
+}
+
+/**
+ * Nachschritt Belegregel (W-11): Kein Text, den Nutzer kopieren oder teilen, nennt ein unbelegtes Material, eine unbelegte
+ * Marke oder Größe oder stellt das Teil als echt hin. Wirkt auf item.title, item.category, listing.title,
+ * listing.description, listing.hashtags und search_query. item.brand, item.material, item.size und condition bleiben,
+ * wie sie sind (die App zeigt sie als „bitte bestätigen“). Mängel werden nie entfernt; fehlt ein sichtbarer Mangel in der
+ * Beschreibung, wird er als kurzer Satz angehängt.
+ */
+export function ensureEvidenceRule(raw: unknown): unknown {
+  const a = raw as EvidenceInput;
+  if (!a || typeof a !== "object" || a.is_fashion_item !== true || !a.item) return raw;
+  const category = (a.item.category ?? "").trim()
+    ? safeTitleText(a.item.category ?? "", { brand: a.item.brand, size: a.item.size, backing: backing(a), protectedWords: protectedWordsOf(a, backing(a), new Set()) })
+    : a.item.category;
+  const out: EvidenceInput = { ...a, item: { ...a.item, title: safeTitle(a), category } };
+  if (typeof a.search_query === "string" && a.search_query.trim()) out.search_query = safeTitle(a, a.search_query);
+  if (a.listing) {
+    const flaws = (a.condition?.flaws ?? []).map((f) => f.trim()).filter(Boolean);
+    const original = a.listing.description ?? "";
+    let description = sentencesOf(safeDescription(a)).filter((s) => !claimsAuthenticity(s)).map((s) => s.trim()).filter(Boolean).join(" ");
+    const missing = flaws.filter((flaw) => !mentionsFlaw(description, flaw));
+    if (missing.length > 0) {
+      const label = looksGerman(`${original} ${a.listing.title ?? ""}`) ? "Mängel" : "Flaws";
+      description = [description, `${label}: ${missing.join(", ").replace(/[.!?\s]+$/u, "")}.`].filter(Boolean).join(" ");
+    }
+    out.listing = {
+      ...a.listing,
+      title: (a.listing.title ?? "").trim() ? safeTitle(a, a.listing.title) : a.listing.title,
+      description,
+      hashtags: Array.isArray(a.listing.hashtags) ? safeHashtags(a) : a.listing.hashtags,
+    };
+  }
+  return out;
+}
+
 export const recipe: AnalysisRecipe = {
   id: "resale",
   schemaName: "resale_estimate",
@@ -166,6 +532,8 @@ Write all text in ${languageName(language)}. Keep brand names as they are.`,
     if (ctx.goal) lines.push(`The seller's priority: ${ctx.goal}.`);
     return lines.join("\n");
   },
-  // Nachschritt: Spanne nach fester Tabelle (shared/resale_table.ts).
-  finalize: (result) => finalizeResale(ensureAuthenticityHint(ensureItemWord(result))),
+  // Nachschritt: Echtheitshinweis (liest Marke und Titel, bevor Unbelegtes gestrichen wird), dann die Belegregel
+  // (auch auf item.category: „Lederschuhe“ → „Schuhe“), dann das Art-Wort aus der gesäuberten Art (kann so kein
+  // unbelegtes Material zurückbringen), zuletzt die Spanne nach fester Tabelle (shared/resale_table.ts).
+  finalize: (result) => finalizeResale(ensureItemWord(ensureEvidenceRule(ensureAuthenticityHint(result)))),
 };

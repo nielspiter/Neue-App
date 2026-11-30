@@ -127,7 +127,8 @@ enum PriceStep {
 
     /// Zeile über dem Knopf: was der Tipp bestätigt. Der Zustand steht mit seinen Mängeln da, nicht nur „Sehr gut“.
     static func confirmSummary(_ analysis: ResaleAnalysis) -> String {
-        Selling.requiredFacts(analysis).map(\.value).joined(separator: " · ")
+        // Eine Quelle für die Zeile: dieselbe wie über dem Sammel-Knopf, mit dem Mangel.
+        Selling.bulkSummary(analysis)
     }
 
     // MARK: Eine Rückfrage: Größe (Astra 4, E6)
