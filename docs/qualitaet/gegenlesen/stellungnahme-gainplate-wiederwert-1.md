@@ -153,3 +153,33 @@ beide erneuerten Widersprüche und die fünf Lücken. Damit ist zwischen beiden 
 Astra hält die Vorgabe „Nutzerdaten nur auf dem iPhone“ für widersprüchlich zur Online-Auswertung und will eine Entscheidung des Inhabers.
 Ich lese die Vorgabe so, wie sie im Projekt steht: Sie betrifft das Speichern. Fotos gehen zur Auswertung an den KI-Dienst und werden vom
 eigenen Vermittler nicht gespeichert; das hat der Inhaber selbst so gewählt. Der Wortlaut B-3 sagt das ehrlich. Dem Inhaber gemeldet.
+
+## Nachtrag 2, 30.11.2026, 14:30 UTC: Einordnung des Tabellen-Abgleichs (G-A1 bis G-A21, W-A1 bis W-A23)
+
+Quelle: `tabelle-abgleich-1.md` auf i2n12f (c2ebf55f), Astras eigener Markt-Scan gegen unsere Soll-Tabellen. Diese Datei hier bleibt die
+einzige gültige Liste dafür, was vor dem Einreichen Pflicht ist. Maßstab: Vor dem Einreichen kommt, was Ehrlichkeit, Schutz oder Vertrauen
+betrifft oder ein kleiner klarer Fehler ist. Neue Funktionen kommen ins erste Update. G-15 gilt in der endgültigen Fassung des Prüfers
+(2pechx a3a921fe), nicht mit den Zahlen aus Nachtrag 1.
+
+### Wiederwert
+
+Einreich-Stand (Pflicht): W-A9 Originalfoto behalten; Preise im Fahrplan mit „etwa“; Ladenhüter-Erinnerung nur auf Wunsch;
+„Privatverkauf“; W-A18 ehrliche Knopf-Texte; W-A8 bestätigter Mangel bleibt in allen Fassungen; W-A2-Rest (Einstellpreis und Untergrenze
+anzeigen). Dazu aus dem Abgleich: W-A1 nur der kleine Teil (jede Preiszahl trägt ihre Herkunft „nur geschätzt“; „verkauft“ steht allein am
+Link zu echten Verkäufen); W-A3 nur der Teil, der schon W-13 ist (Rückkehr aus der fremden App ist nie „online“); W-A5 nur als Teil von
+W-13 (fehlende Pflichtangabe benennen); W-A21 als Prüfung (nach Testende ohne Abo: Bestand lesen, exportieren, löschen geht);
+W-A17 als Prüfung (VoiceOver und große Schrift im Kernablauf); W-A22 als Prüfung durch den Prüfer (Sicherheitsfälle).
+
+Erstes Update: W-A1 voll (verkauft/angeboten getrennt), W-A3 voll, W-A4, W-A6, W-A7, W-A10, W-A11, W-A12, W-A13, W-A14, W-A19
+(Formular von Hand; bis dahin gilt W-14), W-A20, W-A23. W-A15 (Blind-Preistest mit 100 Teilen) ist keine Einreich-Bedingung mehr: Der
+Preis ist laut Entscheidung des Inhabers nur Orientierung, und die Preis-Trefferquote entscheidet nicht über die Freigabe (W-11).
+W-A16 Tempo bleibt im Gerätetest.
+
+### GainPlate
+
+Einreich-Stand (Pflicht): G-A3 (ist G-12); G-A18 Schutz greift überall, auch bei Erinnerungen, Auffüll-Vorschlägen und Zielsteigerung
+(erweitert G-14); G-A19 Ausschlüsse gelten auch für Auffüll-Ideen und Zugaben, soweit die App Ausschlüsse abfragt; G-A7 Herkunft je Wert
+(Etikett, Liste, eigener Wert, Foto-Schätzung) als kurze Kennzeichnung; G-A17 als Prüfung (nach Testende ohne Abo lesen, exportieren,
+löschen); G-A16 als Prüfung; G-A14 ist durch G-15 abgedeckt.
+
+Erstes Update: G-A1, G-A2, G-A4, G-A5, G-A6, G-A8, G-A9, G-A10, G-A11, G-A12, G-A13, G-A20, G-A21. G-A15 Tempo bleibt im Gerätetest.

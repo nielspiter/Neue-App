@@ -296,3 +296,7 @@ Ersetzt den Vorschlag im Nachtrag der Stellungnahme. Kalorien je 10 Teller: höc
 in der Spanne bei höchstens 1,6-facher Breite und mindestens 5 Treffer; „niedrig“ höchstens 2,2-fach; mittlere Abweichung höchstens 25 %;
 kein Sperrfehler. Eiweiß gleich mit 1,8 und 2,5, höchstens 30 %. Texteingabe 4 von 5. Am öffentlichen Satz abgeleitet, bis zum
 Freigabe-Lauf unverändert. W-11: Belegregel zusätzlich im Proxy-Nachschritt, gemeinsame Fälle `Apps/Wiederwert/Tests/export-faelle.json`.
+
+### 30.11.2026, 14:30 UTC: Tabellen-Abgleich eingeordnet
+
+G-A1 bis G-A21 und W-A1 bis W-A23 (i2n12f c2ebf55f) in Einreich-Stand und erstes Update geteilt: Nachtrag 2 der Stellungnahme.
