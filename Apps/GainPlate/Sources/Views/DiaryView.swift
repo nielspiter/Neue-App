@@ -685,6 +685,9 @@ struct DiaryView: View {
                 planTarget = PlanTarget(day: tomorrow, slotID: "dinner", name: T("book4.shot.restaurant"))
             case "editEntry":
                 editing = DayStatusRules.visible(meals.on(.now)).first { !$0.isDaySummary }
+            case "editPhoto":
+                // Bild 17c: eine Foto-Schätzung mit Eiweiß-Spanne und eigener Eiweiß-Stufe.
+                editing = DayStatusRules.visible(meals.on(.now)).first { $0.origin == .photo && $0.isEstimate }
             case "layout":
                 showSettings = true
             case "planRow":
@@ -758,6 +761,14 @@ struct MealDetailView: View {
                 if meal.proteinIsEstimate {
                     LabeledContent(T("detail.proteinSpan"), value: meal.proteinText)
                         .monospacedDigit()
+                    // Eiweiß mit eigener Sicherheit (Rezept-Fassung 6), sachlich wie im Ergebnis.
+                    LabeledContent(T("est6.detail.proteinLevel"), value: meal.proteinLevel.title)
+                    if meal.isEstimate, meal.proteinLevel.level < Confidence(meal.confidence).level {
+                        Text(T("est6.protein.weaker"))
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
             } header: {
                 Text(T("detail.origin"))

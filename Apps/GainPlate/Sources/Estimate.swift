@@ -111,9 +111,12 @@ enum MealEstimate {
     /// Kalorien- und Eiweiß-Spanne eines Tellers samt angezeigter Stufe; dieselbe Regel für Foto und Text.
     /// 1. Stufe aus KI und Rückfrage (`tier`). 2. Spanne nach den Faktoren der Stufe (`range`, unverändert).
     /// 3. Mindestens ±60 kcal; passt das nicht in die Höchstbreite der Stufe, eine Stufe tiefer (bis „niedrig“).
-    /// 4. Eiweiß mindestens ±5 g, aber nur bis zur Eiweiß-Höchstbreite der Stufe; die Stufe bestimmen die Kalorien.
+    /// 4. Eiweiß mindestens ±5 g, aber nur bis zur Eiweiß-Höchstbreite seiner Stufe. Die Eiweiß-Stufe ist die der
+    ///    Kalorien, außer die KI nennt für das Eiweiß eine niedrigere (`proteinConfidence`, Rezept-Fassung 6): Eiweiß ist
+    ///    auf Fotos schwerer zu sehen. Die Faktoren je Stufe bleiben dieselben; höher als die Kalorien wird sie nie.
     static func plateSpan(kcal: Double, protein: Double, confidence: Confidence, mixedDish: Bool,
-                          question: PlateQuestion = .none, state: QuestionState = .open) -> PlateSpan {
+                          question: PlateQuestion = .none, state: QuestionState = .open,
+                          proteinConfidence: Confidence? = nil) -> PlateSpan {
         var t = tier(confidence, mixedDish: mixedDish, question: question, state: state)
         // `t` enthält das gemischte Gericht schon, darum hier ohne `mixedDish`.
         var k = range(kcal: kcal, confidence: t, mixedDish: false)
@@ -124,25 +127,44 @@ enum MealEstimate {
             wide = widened(k, value: kcal, minHalf: minKcalHalfWidth, step: 10)
         }
         let kc = capped(wide, base: k, cap: maxRatio(confidence: t, protein: false), step: 10)
-        let p = proteinRange(protein: protein, confidence: t, mixedDish: false)
+        let pt: Confidence = proteinTier(kcalTier: t, own: proteinConfidence)
+        let p = proteinRange(protein: protein, confidence: pt, mixedDish: false)
         let pw = widened(p, value: protein, minHalf: minProteinHalfWidth, step: 1)
-        let pc = capped(pw, base: p, cap: maxRatio(confidence: t, protein: true), step: 1)
-        return PlateSpan(low: kc.low, high: kc.high, proteinLow: pc.low, proteinHigh: pc.high, shown: t)
+        let pc = capped(pw, base: p, cap: maxRatio(confidence: pt, protein: true), step: 1)
+        return PlateSpan(low: kc.low, high: kc.high, proteinLow: pc.low, proteinHigh: pc.high, shown: t, proteinShown: pt)
+    }
+
+    /// Eiweiß-Stufe: die eigene Stufe der KI, aber nie höher als die angezeigte Stufe der Kalorien; ohne eigene Stufe
+    /// die der Kalorien.
+    static func proteinTier(kcalTier: Confidence, own: Confidence?) -> Confidence {
+        guard let own else { return kcalTier }
+        return own.level < kcalTier.level ? own : kcalTier
+    }
+
+    /// Eigene Eiweiß-Stufe einer Antwort der KI (`nil` bei älteren Antworten ohne das Feld).
+    static func proteinConfidence(of analysis: MealAnalysis) -> Confidence? {
+        guard let raw = analysis.proteinConfidence, !raw.isEmpty else { return nil }
+        return Confidence(raw)
     }
 
     /// Spanne und angezeigte Stufe für eine Antwort der KI (Foto oder Text), gleiche Regel wie im Foto-Ergebnis.
     /// Ohne Rückfrage (Text-Eintrag): Stufe der KI.
     static func span(for analysis: MealAnalysis) -> (low: Double, high: Double, shown: Confidence) {
-        let s = plateSpan(kcal: analysis.total.kcal, protein: analysis.total.protein,
-                          confidence: Confidence(analysis.confidence), mixedDish: analysis.mixedDish)
+        let s = plateSpan(for: analysis)
         return (s.low, s.high, s.shown)
     }
 
     /// Eiweiß-Spanne für eine Antwort der KI (Foto oder Text), gleiche Regel wie im Foto-Ergebnis.
     static func proteinSpan(for analysis: MealAnalysis) -> (low: Double, high: Double) {
-        let s = plateSpan(kcal: analysis.total.kcal, protein: analysis.total.protein,
-                          confidence: Confidence(analysis.confidence), mixedDish: analysis.mixedDish)
+        let s = plateSpan(for: analysis)
         return (s.proteinLow, s.proteinHigh)
+    }
+
+    /// Ganze Spanne einer Antwort der KI ohne Rückfrage (Text, Speisekarte, Packungen), mit eigener Eiweiß-Stufe.
+    static func plateSpan(for analysis: MealAnalysis) -> PlateSpan {
+        plateSpan(kcal: analysis.total.kcal, protein: analysis.total.protein,
+                  confidence: Confidence(analysis.confidence), mixedDish: analysis.mixedDish,
+                  proteinConfidence: proteinConfidence(of: analysis))
     }
 
     /// Gespeichert und angezeigt wird der wahrscheinlichste Wert, auf 10 kcal gerundet (keine Scheingenauigkeit).
@@ -156,14 +178,17 @@ struct PlateSpan: Equatable {
     let proteinLow: Double
     let proteinHigh: Double
     let shown: Confidence
+    /// Eigene Stufe des Eiweißes (nie höher als `shown`).
+    let proteinShown: Confidence
 }
 
 /// Die eine Rückfrage je Teller (Prüfer: höchstens eine, mit einem Tippen, immer mit „Weiß ich nicht“).
 enum PlateQuestion: String, Equatable {
-    case portion, fat, none
+    case portion, plate, fat, none
 
     /// Welche Frage die App stellt. Die KI nennt die größte Unsicherheit (`main_uncertainty`). „hoch“ bekommt keine Frage.
     /// „niedrig“ bekommt immer eine (sonst die Portion), damit statt einer geratenen Zahl die Frage dasteht.
+    /// Ist die Menge laut KI nicht zu sehen (`amount_visible` false, Rezept-Fassung 6), gibt es ebenfalls genau eine.
     /// Ältere Antworten ohne das Feld: wie früher die Fett-Frage, außer Fett ist unwahrscheinlich.
     static func pick(for analysis: MealAnalysis) -> PlateQuestion {
         guard analysis.isFood else { return .none }
@@ -172,11 +197,12 @@ enum PlateQuestion: String, Equatable {
         let picked: PlateQuestion
         switch analysis.mainUncertainty {
         case "portion"?: picked = .portion
+        case "plate"?: picked = .plate
         case "fat"?: picked = .fat
         case "none"?: picked = .none
         default: picked = analysis.hiddenFat == "unlikely" ? .none : .fat
         }
-        if picked == .none && c == .low { return .portion }
+        if picked == .none && (c == .low || analysis.amountVisible == false) { return .portion }
         return picked
     }
 
@@ -224,6 +250,38 @@ enum PortionAnswer: String, CaseIterable, Identifiable {
         case .small: return T("q.portion.small.sub")
         case .medium: return T("q.portion.medium.sub")
         case .large: return T("q.portion.large.sub")
+        }
+    }
+}
+
+/// Antwort auf „Wie groß war der Teller oder die Schüssel?“ (Rezept-Fassung 6). „Normal“ heißt: so, wie die KI es
+/// angenommen hat (Essteller etwa 26 cm, Schüssel etwa 15 cm). Die Antwort setzt den Portionsregler mit denselben
+/// Schritten wie die Portionsfrage (¾ ×, 1 ×, 1¼ ×); nicht an Testtellern abgestimmt.
+enum PlateSizeAnswer: String, CaseIterable, Identifiable {
+    case small, normal, large
+    var id: String { rawValue }
+
+    var scale: Double {
+        switch self {
+        case .small: return PortionAnswer.small.scale
+        case .normal: return PortionAnswer.medium.scale
+        case .large: return PortionAnswer.large.scale
+        }
+    }
+
+    var title: String {
+        switch self {
+        case .small: return T("est6.plate.small")
+        case .normal: return T("est6.plate.normal")
+        case .large: return T("est6.plate.large")
+        }
+    }
+
+    var subtitle: String {
+        switch self {
+        case .small: return T("est6.plate.small.sub")
+        case .normal: return T("est6.plate.normal.sub")
+        case .large: return T("est6.plate.large.sub")
         }
     }
 }

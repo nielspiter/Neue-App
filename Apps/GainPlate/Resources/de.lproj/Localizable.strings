@@ -297,7 +297,7 @@
 "text.check" = "Nur aus deinem Text geschätzt, ohne Foto ungenauer. Mengen nennen hilft.";
 "text.footer" = "Zur Schätzung gehen dein Text und gerundete offene Tageswerte hinaus, kein Foto. Zählt wie eine Foto-Auswertung.";
 "paywall.b.text" = "Unbegrenzt per Text beschreiben statt fotografieren";
-"paywall.b.range" = "Bei jeder Schätzung Spanne, Fett-Frage und Korrektur";
+"paywall.b.range" = "Bei jeder Schätzung Spanne, eine Rückfrage und Korrektur";
 "paywall.free" = "Ohne Abo: %d Schätzungen per Foto oder Text gratis, insgesamt und nicht pro Monat. Im Test und mit Abo unbegrenzt; die erste Abbuchung steht mit Datum unter dem Knopf. Nach dem Test oder Abo-Ende bleibt alles Eingetragene lesbar, und frei bleiben: Suche, Strichcode, Etikett, eigene Zahlen, Tagebuch, Ziele, Fortschritt, Wochen-Abgleich, Erinnerungen, Export, Sicherung und Löschen.";
 "today.addNoPhoto" = "Ohne Foto";
 "week.title" = "Ernährung";
@@ -373,7 +373,7 @@
 "food.servings2" = "2 Portionen";
 "food.portion" = "Menge wählen";
 "food.source" = "Nährwerte laut Packung, Quelle Open Food Facts (ODbL). Auf dem iPhone auf die Menge umgerechnet.";
-"result.wide" = "Breite Spanne: Fürs Tagebuch zählt der Schätzwert, ca. %d kcal; die Spanne bleibt sichtbar. Genauer wird es mit der Frage oben, mit „Etwas stimmt nicht?“ oder wenn du Zutaten über die Suche einträgst.";
+"result.wide" = "Breite Spanne: Fürs Tagebuch zählt der Schätzwert, ca. %d kcal; die Spanne bleibt sichtbar. Enger wird sie mit der Frage oben, mit „Etwas stimmt nicht?“ oder wenn du Zutaten über die Suche einträgst.";
 
 /* Herkunft und Spanne überall gleich (29.11.) */
 "kcal.span" = "%1$@–%2$@ kcal";
@@ -424,7 +424,7 @@
 "rem.ask.yes" = "Ja, erinnern";
 "rem.ask.no" = "Nein, danke";
 "text.consent.short" = "Dein Tagebuch wird auf diesem iPhone geführt. Fotos und Beschreibungen deines Essens (Teller, Speisekarte, Packung, Rezept) werden nur zur Auswertung gesendet, wenn du das wählst und zugestimmt hast. Zur Schätzung gehen das Essensfoto oder dein Text und gerundete offene Tageswerte über unseren Vermittler an OpenAI.";
-"text.consent.more" = "Genauer";
+"text.consent.more" = "Mehr dazu";
 /* Fortschrittsfotos */
 "photos.title" = "Fortschrittsfotos";
 "photos.empty" = "Ein Foto alle zwei bis vier Wochen, gleiches Licht, gleiche Haltung. Die Waage schwankt, Fotos zeigen, wo das Zunehmen ankommt.";
@@ -1954,7 +1954,7 @@
 "help3.range.body" = "Ein Foto zeigt nicht, wie viel Öl im Essen steckt oder wie dicht der Reis liegt. Darum nennt GainPlate bei Schätzungen aus Foto oder Beschreibung eine Spanne, z. B. 560–940 kcal, und eine Sicherheitsstufe. Gezählt wird der Schätzwert; Summen mit Schätzungen stehen mit „≈“. Trägst du selbst eine Zahl ein oder kommt sie von einer Packung, gilt sie ohne Spanne.";
 "help3.range.where" = "Ergebnis nach dem Foto, Tagebuch, Tageswerte auf „Heute“";
 "help3.question.title" = "Die eine Rückfrage nach dem Foto";
-"help3.question.body" = "Oft ist eine Sache besonders unsicher: die Portion oder verstecktes Fett wie Öl und Soße. Dann fragt GainPlate genau dieses eine nach, statt dich mit vielen Fragen aufzuhalten. Deine Antwort macht die Schätzung genauer. Du kannst sie auch überspringen; dann bleibt die Spanne breiter.";
+"help3.question.body" = "Oft ist eine Sache besonders unsicher: die Portion, die Größe von Teller oder Schüssel oder verstecktes Fett wie Öl und Soße. Dann fragt GainPlate nur dieses eine nach, statt dich mit vielen Fragen aufzuhalten. Ist die Menge auf dem Foto gar nicht zu sehen, steht die Schätzung auf „Unsicher“ und die Frage direkt darunter. Deine Antwort macht die Spanne enger. Du kannst sie auch überspringen; dann bleibt die Spanne breiter. Es bleibt immer eine Schätzung.";
 "help3.question.where" = "Ergebnis nach dem Foto";
 "help3.logging.title" = "Wege zum Eintragen";
 "help3.logging.body" = "Foto, Beschreibung in Worten, Strichcode, Nährwert-Etikett, Suche in der Lebensmittel-Datenbank, eigene Zahlen, eigene Gerichte und Favoriten. Mit dem Teller sammelst du mehrere Dinge und trägst sie nach dem Prüfen zusammen ein. Nur Foto und Beschreibung gehen zur Schätzung an den KI-Dienst.";
@@ -2860,7 +2860,7 @@
 "pay5.b.weekplan" = "Wochenplan mit Einkaufsliste und festen Mahlzeiten";
 "pay5.b.weekly" = "Wochen-Abgleich, der dein Ziel an die Waage anpasst";
 "pay5.b.insights" = "Tiefe Auswertungen deiner Nährwerte";
-"pay5.b.menu" = "Speisekarte und Rezept aus einem Foto";
+"pay5.b.menu" = "Speisekarte, Packungen und Rezept per Foto";
 "pay5.overview" = "Was Premium enthält";
 "pay5.overview.d" = "Zwei Versprechen: bequemer erfassen und besser planen.";
 "pay5.section" = "Premium und Gutschein";
@@ -2876,11 +2876,11 @@
 "pay5.f.textEstimate.d" = "Kurz beschreiben statt fotografieren.";
 "pay5.f.textEstimate.ex" = "„2 Scheiben Brot mit Käse und ein Glas Milch“: 480–560 kcal und 27–32 g Eiweiß.";
 "pay5.f.menuPhoto" = "Speisekarte per Foto";
-"pay5.f.menuPhoto.d" = "Speisekarte fotografieren und passende Gerichte finden.";
-"pay5.f.menuPhoto.ex" = "Auf der Karte stehen 12 Gerichte; GainPlate zeigt die drei, die am besten zu deinem Tag passen.";
+"pay5.f.menuPhoto.d" = "Speisekarte fotografieren: Die Gerichte stehen mit geschätzter Spanne da, du hakst an, was du gegessen hast.";
+"pay5.f.menuPhoto.ex" = "Auf der Karte stehen Bolognese, Caesar Salad und Risotto. Du hakst die Bolognese an; eingetragen wird nur sie, als Schätzung mit Spanne.";
 "pay5.f.recipeFromPhoto" = "Rezept aus einem Foto";
 "pay5.f.recipeFromPhoto.d" = "Rezept fotografieren und als eigenes Gericht sichern.";
-"pay5.f.recipeFromPhoto.ex" = "Kochbuchseite fotografieren: Zutaten mit Mengen und Nährwerte je Portion.";
+"pay5.f.recipeFromPhoto.ex" = "Kochbuchseite fotografieren: Zutaten mit Mengen zum Prüfen, danach geschätzte Nährwerte je Portion.";
 "pay5.f.weekPlan" = "Wochenplan";
 "pay5.f.weekPlan.d" = "Sieben Tage mit Gerichten, Einkaufsliste und fest eingeplanten Mahlzeiten.";
 "pay5.f.weekPlan.ex" = "Montag Haferflocken mit Skyr, Dienstag Reis mit Lachs. Die Einkaufsliste rechnet alle Mengen der Woche zusammen.";
@@ -3035,3 +3035,27 @@
 "dec5.ba.weight" = "Gewicht im Bild zeigen";
 "dec5.ba.private" = "Das Bild entsteht nur auf diesem iPhone. Geteilt wird es nur, wenn du auf „Teilen“ tippst.";
 "dec5.ba.share" = "Teilen";
+
+/* est6: ehrliche Schätzung (Menge nicht sichtbar, Tellergröße, Eiweiß mit eigener Stufe), Rezept-Fassung 6 */
+"est6.plate.title" = "Wie groß war der Teller oder die Schüssel?";
+"est6.plate.hint" = "Auf dem Foto ist die Größe nicht zu sehen. Angenommen ist ein normaler Essteller.";
+"est6.plate.small" = "Klein";
+"est6.plate.small.sub" = "Frühstücksteller";
+"est6.plate.normal" = "Normal";
+"est6.plate.normal.sub" = "wie angenommen";
+"est6.plate.large" = "Groß";
+"est6.plate.large.sub" = "großer Teller";
+"est6.q.skipped.plate" = "Ohne Angabe zur Tellergröße bleibt die Spanne breiter.";
+"est6.protein.level" = "Eiweiß: %@";
+"est6.protein.weaker" = "Eiweiß ist auf Fotos schwerer zu erkennen als die Menge, darum hat es eine eigene Stufe.";
+"est6.kcal.level" = "Kalorien";
+"est6.detail.proteinLevel" = "Eiweiß, Sicherheit";
+"est6.ba.blocked" = "Dieses Bild ist gerade nicht verfügbar. Deine Fotos bleiben gespeichert.";
+"est6.shot.name" = "Gegrillte Hähnchenschenkel";
+"est6.shot.item1" = "Hähnchenschenkel mit Haut, gegrillt";
+"est6.shot.item1.measure" = "3 Schenkel";
+"est6.shot.item2" = "Marinade";
+"est6.shot.item2.measure" = "2 Esslöffel";
+"est6.shot.reason.plate" = "Kein Besteck und keine Hand im Bild: Wie groß der Teller ist, sieht man nicht.";
+"est6.shot.reason.protein" = "Die Stücke und der Teller sind gut zu sehen.";
+"est6.shot.anchor" = "Tellerrand";

@@ -30,7 +30,8 @@ struct MealResultView: View {
     }
 
     private var image: UIImage { scan.image }
-    private var analysis: MealAnalysis { scan.output }
+    /// Bildschirmfotos `-shotEstimate plate|protein` (17a, 17b) zeigen ein Beispiel; sonst die Antwort der KI.
+    private var analysis: MealAnalysis { EstimateShots.sample ?? scan.output }
 
     @State private var portion: Double = ScreenshotSupport.portion ?? 1
     /// „Gegessen statt serviert“ (G-17): Alles (vorausgewählt), etwa die Hälfte oder Menge ändern (Portionsregler).
@@ -42,6 +43,8 @@ struct MealResultView: View {
     /// Die eine Rückfrage je Teller (Portion oder Fett): offen, beantwortet oder übersprungen.
     @State private var questionState: QuestionState = .open
     @State private var portionAnswer: PortionAnswer?
+    /// Antwort auf die Frage nach der Teller- oder Schüsselgröße (Rezept-Fassung 6).
+    @State private var plateAnswer: PlateSizeAnswer?
     @State private var excluded: Set<Int> = []
     @State private var saved = false
     /// Gewählte Zugaben („Teller aufwerten“), werden beim Speichern als eigene Einträge angelegt.
@@ -92,7 +95,8 @@ struct MealResultView: View {
 
     private var span: PlateSpan {
         MealEstimate.plateSpan(kcal: scaled.kcal, protein: scaled.protein, confidence: confidence,
-                               mixedDish: analysis.mixedDish, question: question, state: questionState)
+                               mixedDish: analysis.mixedDish, question: question, state: questionState,
+                               proteinConfidence: MealEstimate.proteinConfidence(of: analysis))
     }
 
     private var range: (low: Double, high: Double) { (span.low, span.high) }
@@ -123,8 +127,9 @@ struct MealResultView: View {
             excluded = []
             questionState = .open
             fat = nil
-            if portionAnswer != nil { portion = 1 }
+            if portionAnswer != nil || plateAnswer != nil { portion = 1 }
             portionAnswer = nil
+            plateAnswer = nil
         }
         .sheet(isPresented: $showCorrection) {
             CorrectionSheet(
@@ -169,6 +174,8 @@ struct MealResultView: View {
                             low: proteinRange.low, high: proteinRange.high, typical: scaled.protein.rounded(),
                             caption: T("result.protein.caption"), style: .text, format: { "\($0.whole) g" }
                         )
+                        // Eiweiß mit eigener Stufe: auf Fotos schwerer zu sehen als die Menge (Modell-Vergleich 30.11.).
+                        proteinLevelRow
                     }
                     // Bis zur Antwort blasser: die breite Spanne gilt, solange die Frage offen ist (Prüfer-Bedingung).
                     .opacity(questionOpen ? 0.5 : 1)
@@ -187,8 +194,14 @@ struct MealResultView: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     // Grund der Unsicherheit direkt unter den Zahlen, damit er bei großer Schrift nicht unter den Knopf rutscht.
-                    ConfidenceBadge(shownConfidence, reason: confidenceReason)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                    // Die Stufe gilt für die Kalorien; das Eiweiß hat oben seine eigene.
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(T("est6.kcal.level"))
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(.secondary)
+                        ConfidenceBadge(shownConfidence, reason: confidenceReason)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     portionCard.id("portion")
                     if MealEstimate.isWide(low: range.low, high: range.high) {
                         Label(T("result.wide", Int(MealEstimate.rounded(scaled.kcal))), systemImage: "info.circle")
@@ -229,7 +242,11 @@ struct MealResultView: View {
         if !analysis.note.isEmpty, analysis.note != analysis.confidenceReason { parts.append(analysis.note) }
         // Übersprungen: sagen, warum die Spanne breiter ist.
         if questionState == .skipped {
-            parts.append(question == .fat ? T("q.skipped.fat") : T("q.skipped.portion"))
+            switch question {
+            case .fat: parts.append(T("q.skipped.fat"))
+            case .plate: parts.append(T("est6.q.skipped.plate"))
+            case .portion, .none: parts.append(T("q.skipped.portion"))
+            }
         }
         return parts.isEmpty ? nil : parts.joined(separator: " ")
     }
@@ -265,6 +282,7 @@ struct MealResultView: View {
     private var questionCard: some View {
         switch question {
         case .portion: portionQuestionCard
+        case .plate: plateQuestionCard
         case .fat: fatCard
         case .none: EmptyView()
         }
@@ -339,6 +357,7 @@ struct MealResultView: View {
             withAnimation(.snappy) {
                 if question == .fat { fat = nil }
                 if question == .portion, portionAnswer != nil { portion = 1; portionAnswer = nil }
+                if question == .plate, plateAnswer != nil { portion = 1; plateAnswer = nil }
                 questionState = .skipped
             }
         } label: {
@@ -350,6 +369,76 @@ struct MealResultView: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(on ? .isSelected : [])
+    }
+
+    /// „Wie groß war der Teller oder die Schüssel?“ (Rezept-Fassung 6): wenn die Größe auf dem Foto nicht zu sehen ist.
+    /// Antwort nur aus Alltagswissen (klein, normal, groß), nie Gramm oder kcal. Sie setzt den Portionsregler.
+    private var plateQuestionCard: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 8) {
+                    Image(systemName: "circle.circle").foregroundStyle(theme.accent)
+                    Text(T("est6.plate.title")).font(.system(.subheadline, weight: .semibold))
+                }
+                Text(T("est6.plate.hint"))
+                    .font(.caption).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: 8) {
+                    ForEach(PlateSizeAnswer.allCases) { option in
+                        plateOptionButton(option)
+                    }
+                }
+                unknownButton
+            }
+        }
+    }
+
+    private func plateOptionButton(_ option: PlateSizeAnswer) -> some View {
+        let on: Bool = questionState == .answered && plateAnswer == option
+        return Button {
+            Haptics.tick()
+            withAnimation(.snappy) {
+                plateAnswer = option
+                portion = option.scale
+                questionState = .answered
+            }
+        } label: {
+            VStack(spacing: 2) {
+                Text(option.title).font(.system(.subheadline, weight: .semibold))
+                    .lineLimit(1).minimumScaleFactor(0.7)
+                Text(option.subtitle)
+                    .font(.caption2)
+                    .lineLimit(1).minimumScaleFactor(0.7)
+                    .opacity(0.8)
+            }
+            .frame(maxWidth: .infinity, minHeight: 48)
+            .foregroundStyle(on ? theme.onAccent : Color.primary)
+            .background(
+                on ? AnyShapeStyle(theme.gradient) : AnyShapeStyle(Color.secondary.opacity(0.12)),
+                in: Capsule()
+            )
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+
+    /// Eigene Sicherheit des Eiweißes, sachlich: Stufe und, wenn sie unter der der Kalorien liegt, ein kurzer Grund.
+    private var proteinLevelRow: some View {
+        let level: Confidence = span.proteinShown
+        let weaker: Bool = level.level < span.shown.level
+        return VStack(alignment: .leading, spacing: 2) {
+            Label(T("est6.protein.level", level.title), systemImage: level.systemImage)
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.secondary)
+            if weaker {
+                Text(T("est6.protein.weaker"))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
     }
 
     /// „War Öl, Butter oder Soße dabei?“ – das größte Loch jeder Foto-Schätzung (Messlatte B1.1).
@@ -731,6 +820,8 @@ struct MealResultView: View {
         )
         // Anteil von serviert (V1, G-25): „Etwa die Hälfte“ = 0,5.
         meal.servedShare = share
+        // Eigene Eiweiß-Stufe wie im Ergebnis (Tagebuch-Einzelansicht zeigt sie).
+        meal.proteinConfidence = span.proteinShown.rawValue
         // Zugaben als eigene Einträge aus der festen Liste: genaue Zahlen, die Spanne des Fotos bleibt, wie sie ist.
         var list: [Meal] = [meal]
         for boost in boostOptions where boosts.contains(boost.id) {

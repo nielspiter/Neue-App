@@ -59,10 +59,15 @@ struct LogSettingsView: View {
 /// (das Blatt bucht über `Booking.commit`).
 struct PhotoModeSection: View {
     @Environment(\.theme) private var theme
+    @Environment(CoreServices.self) private var core
     let date: Date
     let onBook: ([Meal], Bool) -> Void
 
     @State private var mode: PhotoMode?
+    /// Ohne Test und ohne Premium: Erklärung der Funktion statt Kamera (zentrale Prüfung `PremiumGate`).
+    @State private var premiumInfo: PremiumFeature?
+    /// Faire Tagesgrenze erreicht: neutraler Satz, kein Kaufhinweis.
+    @State private var showCap = false
     /// Nur Bildschirmfotos (`-shotPhotoMode`): Ergebnis mit Beispiel-Treffern, ohne KI-Lauf.
     @State private var shotMode: PhotoMode?
 
@@ -82,14 +87,32 @@ struct PhotoModeSection: View {
             PhotoPickList(analysis: PhotoModeSamples.analysis(shown), isDemo: false, mode: shown, date: date,
                           close: { shotMode = nil }, retake: {}, onBook: { _, _ in })
         }
+        .sheet(item: $premiumInfo) { feature in
+            PremiumExplainSheet(feature: feature)
+        }
+        .sheet(isPresented: $showCap) {
+            DailyCapSheet()
+        }
         .task {
             if let shot = ScreenshotSupport.photoModeShot, shot != .recipe { shotMode = shot }
         }
     }
 
+    /// Vor jedem KI-Aufruf: Premium und faire Tagesgrenze an der einen Stelle (`PremiumGate`), wie beim Teller-Foto.
+    private func start(_ item: PhotoMode) {
+        switch PremiumGate.estimateStart(core) {
+        case .premiumNeeded:
+            premiumInfo = item.premiumFeature
+        case .dailyCapReached:
+            showCap = true
+        case .allowed:
+            mode = item
+        }
+    }
+
     private func modeButton(_ item: PhotoMode) -> some View {
         Button {
-            mode = item
+            start(item)
         } label: {
             Label {
                 VStack(alignment: .leading, spacing: 2) {
@@ -114,7 +137,12 @@ private struct PhotoModeFlow: View {
     var body: some View {
         ScanFlowView<MealAnalysis, PhotoPickResultView>(
             config: Recipe.scanConfig(mode: mode),
-            countsAsScan: { $0.isFood && !$0.items.isEmpty },
+            countsAsScan: { analysis in
+                // Faire Tagesgrenze: nach einer gelungenen Auswertung zählen, nur auf diesem iPhone (`EstimateQuota`).
+                let counts: Bool = analysis.isFood && !analysis.items.isEmpty
+                if counts { EstimateQuota.standard.record() }
+                return counts
+            },
             rejection: { analysis in
                 if analysis.isFood && !analysis.items.isEmpty { return nil }
                 return ScanRejection(title: T("dec5.mode.none.title"), tip: T("dec5.mode.\(mode.rawValue).none"))
@@ -259,6 +287,8 @@ struct RecipeImportView: View {
     @State private var notRecipe = false
     @State private var showPaywall = false
     @State private var showLimit = false
+    @State private var showPremium = false
+    @State private var showCap = false
     @FocusState private var focused: Bool
 
     static let maxLength = 600
@@ -291,7 +321,11 @@ struct RecipeImportView: View {
         .fullScreenCover(isPresented: $showScan) {
             ScanFlowView<MealAnalysis, RecipeScanResultView>(
                 config: Recipe.scanConfig(mode: .recipe),
-                countsAsScan: { RecipeImport.draft(from: $0) != nil },
+                countsAsScan: { analysis in
+                    let counts: Bool = RecipeImport.draft(from: analysis) != nil
+                    if counts { EstimateQuota.standard.record() }
+                    return counts
+                },
                 rejection: { analysis in
                     RecipeImport.draft(from: analysis) == nil
                         ? ScanRejection(title: T("dec5.mode.none.title"), tip: T("dec5.mode.recipe.none")) : nil
@@ -310,6 +344,26 @@ struct RecipeImportView: View {
             PhotoLimitSheet(showsPurchase: CameraGate.showsPurchaseHint(plan: planStore.plan),
                             onManual: {}, onPurchase: { showPaywall = true })
         }
+        .sheet(isPresented: $showPremium) {
+            PremiumExplainSheet(feature: .recipeFromPhoto)
+        }
+        .sheet(isPresented: $showCap) {
+            DailyCapSheet()
+        }
+    }
+
+    /// Vor jedem KI-Aufruf (Foto oder Text): Premium und faire Tagesgrenze an der einen Stelle (`PremiumGate`).
+    private func premiumAllows() -> Bool {
+        switch PremiumGate.estimateStart(core) {
+        case .premiumNeeded:
+            showPremium = true
+            return false
+        case .dailyCapReached:
+            showCap = true
+            return false
+        case .allowed:
+            return true
+        }
     }
 
     // Foto oder Text
@@ -318,7 +372,7 @@ struct RecipeImportView: View {
     private var sources: some View {
         Section {
             Button {
-                showScan = true
+                if premiumAllows() { showScan = true }
             } label: {
                 Label(T("dec5.recipe.photo"), systemImage: "camera.fill")
                     .font(.body.weight(.semibold))
@@ -445,6 +499,8 @@ struct RecipeImportView: View {
 
     private func estimate() async {
         focused = false
+        // Premium und Tagesgrenze vor Zustimmung und Senden (der Kern prüft den Text-Weg nicht).
+        guard premiumAllows() else { return }
         if !core.hasAIConsent { core.giveAIConsent() }
         guard core.gate.canScan else { showLimit = true; return }
         isLoading = true
@@ -455,6 +511,8 @@ struct RecipeImportView: View {
                 text: trimmed,
                 context: Recipe.analysisContext(mode: .recipe, isText: true)
             )
+            // Jede beantwortete Anfrage zählt zur Tagesgrenze (sie hat die KI aufgerufen), wie bei `TextEntrySection`.
+            EstimateQuota.standard.record()
             if let made = RecipeImport.draft(from: r) {
                 core.gate.recordSuccessfulScan()
                 Haptics.success()
@@ -520,6 +578,7 @@ struct RecipeScanResultView: View {
 struct BeforeAfterSheet: View {
     @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
+    @Environment(PlanStore.self) private var planStore
     let before: ProgressPhoto
     let after: ProgressPhoto
     let beforeKg: Double?
@@ -529,26 +588,25 @@ struct BeforeAfterSheet: View {
     @State private var withWeight = false
     @State private var rendered: Image?
 
+    /// Schutzprüfung auch im offenen Blatt (falls sich der Zustand ändert, während es offen ist).
+    private var gate: GateState { GateState.current(plan: planStore.plan) }
+    private var allowed: Bool { BeforeAfter.allowed(gate) }
+    /// Gewicht im Bild nur nach Wahl und nur, wenn der Zustand Zahlen zeigt (nicht zahlenarm).
+    private var weightShown: Bool { withWeight && BeforeAfter.showsWeight(gate) }
+
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    composed
-                        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    if beforeKg != nil && afterKg != nil {
-                        Toggle(T("dec5.ba.weight"), isOn: $withWeight)
-                    }
-                    Text(T("dec5.ba.private")).font(.footnote).foregroundStyle(.secondary)
+                if allowed {
+                    content
+                } else {
+                    Text(T("est6.ba.blocked"))
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
-                    if let rendered {
-                        ShareLink(item: rendered, preview: SharePreview(T("dec5.ba.title"), image: rendered)) {
-                            Label(T("dec5.ba.share"), systemImage: "square.and.arrow.up")
-                                .frame(maxWidth: .infinity, minHeight: 44)
-                        }
-                        .buttonStyle(.bordered)
-                    }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding()
                 }
-                .padding()
             }
             .navigationTitle(T("dec5.ba.title"))
             .navigationBarTitleDisplayMode(.inline)
@@ -561,6 +619,27 @@ struct BeforeAfterSheet: View {
         .tint(theme.accent)
         .onAppear { render() }
         .onChange(of: withWeight) { _, _ in render() }
+        .onChange(of: gate.refreshKey) { _, _ in render() }
+    }
+
+    private var content: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            composed
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            if beforeKg != nil && afterKg != nil && BeforeAfter.showsWeight(gate) {
+                Toggle(T("dec5.ba.weight"), isOn: $withWeight)
+            }
+            Text(T("dec5.ba.private")).font(.footnote).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            if let rendered {
+                ShareLink(item: rendered, preview: SharePreview(T("dec5.ba.title"), image: rendered)) {
+                    Label(T("dec5.ba.share"), systemImage: "square.and.arrow.up")
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .buttonStyle(.bordered)
+            }
+        }
+        .padding()
     }
 
     private var composed: some View {
@@ -593,12 +672,17 @@ struct BeforeAfterSheet: View {
 
     private func caption(_ photo: ProgressPhoto, kg: Double?) -> String {
         let date: String = photo.date.formatted(date: .abbreviated, time: .omitted)
-        guard withWeight, let kg else { return date }
+        guard weightShown, let kg else { return date }
         return date + " · " + Units.massText(kg)
     }
 
     @MainActor
     private func render() {
+        // Im Schutzfall entsteht kein Bild, auch nicht zum Teilen.
+        guard allowed else {
+            rendered = nil
+            return
+        }
         let renderer = ImageRenderer(content: composed)
         renderer.scale = 2
         if let image = renderer.uiImage {

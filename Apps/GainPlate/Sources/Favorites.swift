@@ -30,6 +30,8 @@ final class FavoriteMeal {
     var sortOrder: Int = 0
     /// „Verträglich“ (E-08): bei wenig Appetit zeigen Ideen diesen Favoriten zuerst. Gepflegt in `PL-EIG`.
     var tolerable: Bool = false
+    /// Eigene Eiweiß-Stufe wie bei `Meal.proteinConfidence`; leer = die der Kalorien.
+    var proteinConfidence: String = ""
 
     init(from meal: Meal, created: Date = .now) {
         self.key = Favorites.key(meal.name)
@@ -49,6 +51,7 @@ final class FavoriteMeal {
         self.photo = meal.photo
         self.itemsData = meal.itemsData
         self.microsData = meal.microsData
+        self.proteinConfidence = meal.proteinConfidence
     }
 
     var items: [MealItem] {
@@ -64,6 +67,7 @@ final class FavoriteMeal {
                         proteinLow: proteinLow, proteinHigh: proteinHigh)
         meal.confirmed = confirmed
         meal.microsData = microsData
+        meal.proteinConfidence = proteinConfidence
         return meal
     }
 
@@ -124,6 +128,7 @@ extension Meal {
                         proteinLow: proteinLow, proteinHigh: proteinHigh)
         copy.confirmed = confirmed
         copy.microsData = microsData
+        copy.proteinConfidence = proteinConfidence
         return copy
     }
 }

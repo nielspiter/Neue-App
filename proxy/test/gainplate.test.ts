@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { recipe, finalizeMeal } from "../src/recipes/gainplate.ts";
+import { recipe, finalizeMeal, proteinLevel } from "../src/recipes/gainplate.ts";
 
 test("gainplate: finalize rechnet kcal aus Nährwerten und bildet die Summe", () => {
   const out = finalizeMeal({
@@ -44,7 +44,7 @@ test("gainplate: Anweisung zählt kleine Portionen nach Stücken und kennzeichne
 
 test("gainplate: Schema hat Alltagsmenge je Posten und die eine Rückfrage", () => {
   const schema = recipe.schema as any;
-  assert.deepEqual(schema.properties.main_uncertainty.enum, ["portion", "fat", "none"]);
+  assert.deepEqual(schema.properties.main_uncertainty.enum, ["portion", "plate", "fat", "none"]);
   assert.ok(schema.required.includes("main_uncertainty"));
   assert.equal(schema.properties.items.items.properties.household_measure.type, "string");
   assert.ok(schema.properties.items.items.required.includes("household_measure"));
@@ -95,7 +95,6 @@ test("gainplate: kleine Mengen werden ausdrücklich gezählt", () => {
   assert.match(text, /Small amounts \(snacks, single pieces, a small bowl/);
   assert.match(text, /write that count in household_measure/);
   assert.match(text, /Do not round a small amount up to a standard serving/);
-  assert.equal(recipe.version, "5");
 });
 
 test("gainplate: weitere Foto-Arten (Speisekarte, Packungen, Rezept) über scan_kind", () => {
@@ -128,4 +127,67 @@ test("gainplate: Portionen nur beim Rezept, begrenzt auf 1 bis 20", () => {
   assert.equal(none.servings, 1);
   const menu = finalizeMeal({ is_food: true, items: [{ ...item }], total: {}, confidence: "high", size_anchor: "Teller" }, { scan_kind: "menu" }) as any;
   assert.equal(menu.confidence, "medium");
+});
+
+test("gainplate: Fassung 6 (Menge nicht sichtbar, Tellergröße, Eiweiß-Sicherheit)", () => {
+  assert.equal(recipe.version, "6");
+  const schema = recipe.schema as any;
+  assert.equal(schema.properties.amount_visible.type, "boolean");
+  assert.ok(schema.required.includes("amount_visible"));
+  assert.deepEqual(schema.properties.protein_confidence.enum, ["low", "medium", "high"]);
+  assert.ok(schema.required.includes("protein_confidence"));
+  const text = recipe.system("de");
+  assert.match(text, /amount_visible: false when the amount of food cannot really be seen/);
+  assert.match(text, /deep bowl/);
+  assert.match(text, /do not pretend: confidence is "low"/);
+  assert.match(text, /exactly the one question that would help most/);
+  assert.match(text, /"plate" if the size of the plate or bowl is the main doubt/);
+  assert.match(text, /protein_confidence: how sure the protein estimate is, on its own/);
+  assert.match(text, /it is never higher than confidence/);
+});
+
+test("gainplate: Menge nicht sichtbar → niedrig mit genau einer Rückfrage", () => {
+  const item = { name: "Eintopf", grams: 400, protein_g: 20, carbs_g: 40, fat_g: 15 };
+  // KI sagt „mittel“, aber die Menge ist nicht zu sehen: niedrig, und ohne eigene Wahl die Portionsfrage.
+  const hidden = finalizeMeal({ is_food: true, confidence: "medium", amount_visible: false, main_uncertainty: "none", items: [{ ...item }], total: {} }) as any;
+  assert.equal(hidden.confidence, "low");
+  assert.equal(hidden.main_uncertainty, "portion");
+  // Die Wahl der KI (Tellergröße, Fett) bleibt die eine Frage.
+  const plate = finalizeMeal({ is_food: true, confidence: "high", size_anchor: "", amount_visible: false, main_uncertainty: "plate", items: [{ ...item }], total: {} }) as any;
+  assert.equal(plate.confidence, "low");
+  assert.equal(plate.main_uncertainty, "plate");
+  const fat = finalizeMeal({ is_food: true, confidence: "medium", amount_visible: false, main_uncertainty: "fat", items: [{ ...item }], total: {} }) as any;
+  assert.equal(fat.main_uncertainty, "fat");
+  // „low“ ohne Frage bekommt auch bei sichtbarer Menge die Portionsfrage (eine, nie keine).
+  const low = finalizeMeal({ is_food: true, confidence: "low", amount_visible: true, main_uncertainty: "none", items: [{ ...item }], total: {} }) as any;
+  assert.equal(low.main_uncertainty, "portion");
+  // Sichtbare Menge: nichts ändert sich.
+  const visible = finalizeMeal({ is_food: true, confidence: "medium", amount_visible: true, main_uncertainty: "none", items: [{ ...item }], total: {} }) as any;
+  assert.equal(visible.confidence, "medium");
+  assert.equal(visible.main_uncertainty, "none");
+  // Ältere Antworten ohne das Feld: wie bisher.
+  const older = finalizeMeal({ is_food: true, confidence: "medium", items: [{ ...item }], total: {} }) as any;
+  assert.equal(older.confidence, "medium");
+  // Text und weitere Foto-Arten: keine Rückfrage erzwungen.
+  const text = finalizeMeal({ is_food: true, confidence: "medium", amount_visible: false, main_uncertainty: "none", items: [{ ...item }], total: {} }, { input: "text" }) as any;
+  assert.equal(text.confidence, "medium");
+  assert.equal(text.main_uncertainty, "none");
+  const menu = finalizeMeal({ is_food: true, confidence: "low", amount_visible: false, main_uncertainty: "none", items: [{ ...item }], total: {} }, { scan_kind: "menu" }) as any;
+  assert.equal(menu.main_uncertainty, "none");
+});
+
+test("gainplate: Eiweiß-Sicherheit nie höher als die Kalorien", () => {
+  assert.equal(proteinLevel("high", "medium"), "medium");
+  assert.equal(proteinLevel("low", "high"), "low");
+  assert.equal(proteinLevel("medium", "medium"), "medium");
+  assert.equal(proteinLevel(undefined, "high"), "high");
+  assert.equal(proteinLevel("sicher", "medium"), "medium");
+  assert.equal(proteinLevel("high", undefined), "low");
+  const out = finalizeMeal({ is_food: true, confidence: "medium", protein_confidence: "high", items: [], total: {} }) as any;
+  assert.equal(out.protein_confidence, "medium");
+  const lower = finalizeMeal({ is_food: true, confidence: "high", size_anchor: "Gabel", protein_confidence: "low", items: [], total: {} }) as any;
+  assert.equal(lower.protein_confidence, "low");
+  // Wird die Stufe wegen fehlender Menge gesenkt, sinkt das Eiweiß mit.
+  const hidden = finalizeMeal({ is_food: true, confidence: "medium", protein_confidence: "medium", amount_visible: false, items: [], total: {} }) as any;
+  assert.equal(hidden.protein_confidence, "low");
 });

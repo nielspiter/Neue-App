@@ -210,6 +210,7 @@ struct MealRecord: Codable {
     var servedShare: Double?
     var slotID: String?
     var plateID: String?
+    var proteinConfidence: String?
 
     init() {}
 
@@ -219,6 +220,7 @@ struct MealRecord: Codable {
         kcalLow = m.kcalLow; kcalHigh = m.kcalHigh; proteinLow = m.proteinLow; proteinHigh = m.proteinHigh
         confirmed = m.confirmed; isDaySummary = m.isDaySummary; isFastingDay = m.isFastingDay; microsData = m.microsData
         amount = m.amount; unit = m.unit; servedShare = m.servedShare; slotID = m.slotID; plateID = m.plateID
+        proteinConfidence = m.proteinConfidence
     }
 
     func model() -> Meal {
@@ -243,6 +245,7 @@ struct MealRecord: Codable {
         m.servedShare = servedShare ?? 0
         m.slotID = slotID ?? ""
         m.plateID = plateID ?? ""
+        m.proteinConfidence = proteinConfidence ?? ""
         return m
     }
 }
@@ -363,6 +366,7 @@ struct FavoriteRecord: Codable {
     var microsData: Data?
     var sortOrder: Int?
     var tolerable: Bool?
+    var proteinConfidence: String?
 
     init() {}
 
@@ -371,6 +375,7 @@ struct FavoriteRecord: Codable {
         confidence = f.confidence; source = f.source; kcalLow = f.kcalLow; kcalHigh = f.kcalHigh
         proteinLow = f.proteinLow; proteinHigh = f.proteinHigh; confirmed = f.confirmed; photo = f.photo
         itemsData = f.itemsData; microsData = f.microsData; sortOrder = f.sortOrder; tolerable = f.tolerable
+        proteinConfidence = f.proteinConfidence
     }
 
     func model() -> FavoriteMeal {
@@ -391,6 +396,7 @@ struct FavoriteRecord: Codable {
         f.microsData = microsData
         f.sortOrder = sortOrder ?? 0
         f.tolerable = tolerable ?? false
+        f.proteinConfidence = proteinConfidence ?? ""
         return f
     }
 }
@@ -548,6 +554,7 @@ struct ReplacedMealRecord: Codable {
     var plateID: String?
     var summaryID: UUID?
     var replacedAt: Date?
+    var proteinConfidence: String?
 
     init() {}
 
@@ -557,6 +564,7 @@ struct ReplacedMealRecord: Codable {
         kcalLow = r.kcalLow; kcalHigh = r.kcalHigh; proteinLow = r.proteinLow; proteinHigh = r.proteinHigh
         confirmed = r.confirmed; microsData = r.microsData; amount = r.amount; unit = r.unit; servedShare = r.servedShare
         slotID = r.slotID; plateID = r.plateID; summaryID = r.summaryID; replacedAt = r.replacedAt
+        proteinConfidence = r.proteinConfidence
     }
 
     func model() -> ReplacedMeal {
@@ -566,6 +574,7 @@ struct ReplacedMealRecord: Codable {
         base.kcalLow = kcalLow; base.kcalHigh = kcalHigh; base.proteinLow = proteinLow; base.proteinHigh = proteinHigh
         base.confirmed = confirmed; base.microsData = microsData; base.amount = amount; base.unit = unit
         base.servedShare = servedShare; base.slotID = slotID; base.plateID = plateID
+        base.proteinConfidence = proteinConfidence
         return ReplacedMeal(meal: base.model(), summaryID: summaryID, at: replacedAt ?? Date())
     }
 }
