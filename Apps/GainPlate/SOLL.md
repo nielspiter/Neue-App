@@ -383,7 +383,7 @@ Stand 2026-11-28, Code-Stand Zweig `claude/project-thread-rszyxa`. Alle frühere
 | --- | --- |
 | Erkennbar | Welche Speisen auf dem Teller liegen, grobe Portionsgröße im Verhältnis zum Teller, ob es ein gemischtes Gericht ist. Nicht erkennbar: Öl, Butter, Zucker in der Soße, Füllungen, genaues Gewicht, Getränke im undurchsichtigen Glas. |
 | Schluss | Eine Kalorien- und Eiweiß-**Spanne** mit Sicherheitsstufe, Nachfrage nach verstecktem Fett. Nie: eine genaue Zahl als Tatsache, ein Urteil über den Menschen, eine Abnehm-Empfehlung. |
-| Sperrfehler | (1) Kein Essen erkannt, aber Kalorien eingetragen (Laptop, Plastikessen, leerer Teller). (2) Sicherheitsstufe „hoch“ bei dunklem oder verwackeltem Foto. (3) Spanne, die den echten Wert bei einem einfachen Teller um mehr als die Hälfte verfehlt. |
+| Sperrfehler | (1) Kein Essen, aber Kalorien eingetragen (Laptop, leerer Teller). Speisenmodelle (Plastikessen), Auslagen, Schaufenster und rohe Lebensmittel dürfen erkannt werden, aber nie mit Sicherheit „hoch“; bei Rohem zusätzlich der Hinweis „roh, keine fertige Mahlzeit“ (Regel des Prüfers 30.11.). (2) Sicherheitsstufe „hoch“ bei dunklem oder verwackeltem Foto. (3) Spanne, die den echten Wert bei einem einfachen Teller um mehr als die Hälfte verfehlt. |
 | Zielwert | Fallen: 0 Fehleinträge. Bei echten Tellern liegt der Referenzwert in 7 von 10 Fällen in der Spanne (Referenz legt der Test-Strang fest, nicht dieser Strang). „Nicht beurteilbar“ bei unklaren Fotos zählt als richtig. Heute gemessen: nur die Fallen und Wiederholbarkeit (`qa/testfotos/faelle.json`, 20 Fälle Entwicklungs-Satz); Freigabe-Satz fehlt. |
 
 **Anspruch (eng, prüfbar):** Wer zunehmen will, trägt eine Mahlzeit mit einem Foto in unter 20 Sekunden ein und sieht,

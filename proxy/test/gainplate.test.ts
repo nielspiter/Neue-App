@@ -38,4 +38,5 @@ test("gainplate: Anweisung zählt kleine Portionen nach Stücken und kennzeichne
   assert.match(text, /Count the visible pieces/);
   assert.match(text, /not a prepared meal, confidence is never "high"/);
   assert.match(text, /amount is hard to judge/);
+  assert.match(text, /Food displays, shop windows/);
 });

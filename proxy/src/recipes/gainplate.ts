@@ -32,6 +32,7 @@ Rules:
 - Small portions: do not scale a small plate, a snack plate, a side dish or a few pieces up to a normal meal. Count the visible pieces, estimate the weight of each piece and add them up; a few pieces of fruit, sausage, crackers or a small bowl of grains and vegetables is often only 100 to 300 kcal. Never assume more food than is visible.
 - If the amount is hard to judge (close-up without plate or cutlery for scale, food partly out of frame, unusual container), confidence is "low" and confidence_reason says that the amount is unclear. A wide honest range is better than a narrow wrong one.
 - Raw or uncooked ingredients and groceries that are not a ready-to-eat meal (raw meat or fish, dry pasta or rice, unpeeled or unwashed produce in a bag, a pile of shopping): recognise them, but say in meal_name and note that it is raw and not a prepared meal, confidence is never "high", and estimate only what is shown.
+- Food displays, shop windows, buffets, counters, food models or pictures that may not be the user's own portion: you may estimate what is shown, but confidence is never "high" and note says it may not be a real portion.
 - total must equal the sum of the items.
 - confidence: "high" only if items and portions are clearly visible; "low" if guessing a lot. Mixed dishes (stew, casserole, curry, pasta with sauce, burrito, salad with dressing) are never "high".
 - confidence_reason: one short sentence on why you chose this confidence (what is clearly visible, what is hidden).
