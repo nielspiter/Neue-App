@@ -7,7 +7,9 @@ import Foundation
 /// Angaben im Fragebogen (Grundumsatz × Aktivität), deutlich so beschriftet und mit breiterer Spanne.
 struct ExpenditureEstimate: Equatable {
     /// `data`: aus Waage und Tagebuch gerechnet. `formula`: aus deinen Angaben (Formel), weil noch Daten fehlen.
-    enum Source: Equatable { case data, formula }
+    /// `ownStart`: eigene Start-Schätzung des Nutzers (statt Formel), bis Waage und Tagebuch reichen.
+    /// `fixed`: vom Nutzer fest eingestellt, folgt nicht mehr den Daten (`ExpenditureSettings`).
+    enum Source: Equatable { case data, formula, ownStart, fixed }
     /// Was für die Rechnung aus Waage und Tagebuch noch fehlt (`nothing`, wenn sie möglich war).
     enum Missing: Equatable { case nothing, weighIns, span, loggedDays, implausible }
 
@@ -43,9 +45,24 @@ enum Expenditure {
     /// Schätzung oder `nil`, wenn weder Rechnung noch Plan (für die Formel) möglich sind.
     /// `intake`: Tage mit Einträgen (`IntakeDay.make`), `weights`: alle Wiegungen. Heute zählt nicht (Tag läuft noch).
     static func estimate(intake: [IntakeDay], weights: [(date: Date, kg: Double)], plan: GainPlan?,
+                         settings: ExpenditureSettings = ExpenditureSettings(),
                          now: Date = .now, calendar: Calendar = .current) -> ExpenditureEstimate? {
-        let result = fromData(intake: intake, weights: weights, now: now, calendar: calendar)
+        let input = settings.filter(intake: intake, weights: weights, calendar: calendar)
+        let result = fromData(intake: input.intake, weights: input.weights, now: now, calendar: calendar)
+        if let fixed = settings.fixedKcal, fixed > 0 {
+            let value = fixed.insightStep(50)
+            return ExpenditureEstimate(source: .fixed, low: value, high: value, missing: result.missing,
+                                       spanDays: result.spanDays, weighIns: result.weighIns,
+                                       loggedDays: result.loggedDays, neededLoggedDays: result.needed)
+        }
         if result.estimate != nil { return result.estimate }
+        if let own = settings.startKcal, own > 0 {
+            return ExpenditureEstimate(source: .ownStart,
+                                       low: (own * (1 - ExpenditureSettings.ownStartShare)).insightStep(50),
+                                       high: (own * (1 + ExpenditureSettings.ownStartShare)).insightStep(50),
+                                       missing: result.missing, spanDays: result.spanDays, weighIns: result.weighIns,
+                                       loggedDays: result.loggedDays, neededLoggedDays: result.needed)
+        }
         guard let plan else { return nil }
         let kg = weights.filter { $0.date <= now && $0.kg > 0 }.max { $0.date < $1.date }?.kg ?? plan.startWeight
         let maintenance = GainPlan.bmr(sex: plan.sex, weight: kg, heightCm: plan.heightCm, age: plan.age) * plan.activityFactor
@@ -125,6 +142,55 @@ enum Expenditure {
             day = next
         }
         return out
+    }
+}
+
+/// Wahlmöglichkeiten zum Verbrauch (Abgleich MacroFactor Nr. 119, 123, 124), nur auf dem iPhone (`UserDefaults`):
+/// - `dataSince`: neue Basis. Wiegungen und Tage davor zählen für Trend und Verbrauch nicht mehr (z. B. nach Krankheit,
+///   Urlaub, neuer Waage). Die Punkte im Diagramm bleiben sichtbar.
+/// - `startKcal`: eigene Start-Schätzung statt der Formel, bis Waage und Tagebuch genug Daten haben.
+/// - `fixedKcal`: fester Verbrauch statt mitlaufender Rechnung.
+struct ExpenditureSettings: Codable, Equatable {
+    var dataSince: Date?
+    var startKcal: Double?
+    var fixedKcal: Double?
+
+    init(dataSince: Date? = nil, startKcal: Double? = nil, fixedKcal: Double? = nil) {
+        self.dataSince = dataSince
+        self.startKcal = startKcal
+        self.fixedKcal = fixedKcal
+    }
+
+    static let storageKey = "gain.expenditure.settings"
+    /// Breite der eigenen Start-Schätzung: ± 10 %.
+    static let ownStartShare = 0.10
+    /// Regler für eigene Werte (kcal am Tag).
+    static let kcalRange: ClosedRange<Double> = 1200...6000
+
+    var isDefault: Bool { self == ExpenditureSettings() }
+
+    static func decode(_ data: Data) -> ExpenditureSettings {
+        (try? JSONDecoder().decode(ExpenditureSettings.self, from: data)) ?? ExpenditureSettings()
+    }
+
+    var encoded: Data { (try? JSONEncoder().encode(self)) ?? Data() }
+
+    static func load(defaults: UserDefaults = .standard) -> ExpenditureSettings {
+        decode(defaults.data(forKey: storageKey) ?? Data())
+    }
+
+    /// Wiegungen ab der neuen Basis (alle, wenn keine gesetzt).
+    func weights(_ list: [(date: Date, kg: Double)], calendar: Calendar = .current) -> [(date: Date, kg: Double)] {
+        guard let since = dataSince else { return list }
+        let start = calendar.startOfDay(for: since)
+        return list.filter { $0.date >= start }
+    }
+
+    func filter(intake: [IntakeDay], weights list: [(date: Date, kg: Double)], calendar: Calendar = .current)
+        -> (intake: [IntakeDay], weights: [(date: Date, kg: Double)]) {
+        guard let since = dataSince else { return (intake, list) }
+        let start = calendar.startOfDay(for: since)
+        return (intake.filter { $0.day >= start }, weights(list, calendar: calendar))
     }
 }
 

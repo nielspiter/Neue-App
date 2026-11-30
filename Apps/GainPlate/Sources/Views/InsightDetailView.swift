@@ -18,12 +18,16 @@ struct InsightDetailView: View {
     @State private var versusGoals = false
     @State private var showWeight = false
     @State private var showWeighIns = false
+    @AppStorage(ExpenditureSettings.storageKey) private var expSettingsData = Data()
+    /// Angetippter oder gezogener Tag im Diagramm (Nr. 147: einzelne Werte lesen).
+    @State private var selectedDate: Date?
 
     private var range: InsightRange { InsightRange(rawValue: rangeRaw) ?? .month }
     private var allowed: Bool { Protection.insightMetrics(plan: planStore.plan).contains(metric) }
 
     var body: some View {
-        let data = InsightContext(meals: meals, weights: weights, plan: planStore.plan)
+        let data = InsightContext(meals: meals, weights: weights, plan: planStore.plan,
+                                  settings: ExpenditureSettings.decode(expSettingsData))
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 if allowed {
@@ -49,6 +53,15 @@ struct InsightDetailView: View {
         }
         .sheet(isPresented: $showWeighIns) {
             NavigationStack { WeightLogView() }
+        }
+        .onChange(of: rangeRaw) { _, _ in selectedDate = nil }
+        .onChange(of: versusGoals) { _, _ in selectedDate = nil }
+        .onAppear {
+            // Nur für Bildschirmfotos (`-chartSelectDaysAgo 3`): ein Wert ist schon angetippt.
+            if let days = ScreenshotSupport.chartSelectDaysAgo, selectedDate == nil {
+                let day = Calendar.current.date(byAdding: .day, value: -days, to: Calendar.current.startOfDay(for: .now)) ?? .now
+                selectedDate = day.addingTimeInterval(12 * 3600)
+            }
         }
     }
 
@@ -87,10 +100,67 @@ struct InsightDetailView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func chartCard<C: View>(@ViewBuilder _ chart: () -> C) -> some View {
+    /// Diagramm-Karte. Darüber steht der angetippte Wert oder, solange nichts gewählt ist, wie man ihn liest.
+    private func chartCard<C: View>(readout: String? = nil, selectable: Bool = false, @ViewBuilder _ chart: () -> C) -> some View {
         Card(padding: 14) {
-            chart().frame(height: 230)
+            VStack(alignment: .leading, spacing: 8) {
+                if selectable {
+                    HStack(spacing: 6) {
+                        if let readout {
+                            Text(readout)
+                                .font(.footnote.weight(.semibold))
+                                .monospacedDigit()
+                                .lineLimit(2)
+                                .minimumScaleFactor(0.8)
+                            Spacer(minLength: 4)
+                            Button {
+                                selectedDate = nil
+                            } label: {
+                                Image(systemName: "xmark.circle.fill").foregroundStyle(.tertiary)
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(T("gx.sel.clear"))
+                        } else {
+                            Label(T("gx.sel.hint"), systemImage: "hand.tap")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    .frame(minHeight: 22)
+                }
+                chart().frame(height: 230)
+            }
         }
+    }
+
+    // MARK: Einzelne Werte (Nr. 147)
+
+    /// Balken (Tag oder Woche), in dem der gewählte Tag liegt.
+    private func selectedPoint(_ points: [InsightPoint]) -> InsightPoint? {
+        guard let selectedDate else { return nil }
+        let calendar = Calendar.current
+        let size = range.bucketDays
+        return points.first { p in
+            let end = calendar.date(byAdding: .day, value: size, to: p.date) ?? p.date
+            return selectedDate >= p.date && selectedDate < end
+        }
+    }
+
+    /// Nächster Punkt einer Linie zum gewählten Tag.
+    private func nearest<T>(_ items: [T], _ date: (T) -> Date) -> T? {
+        guard let selectedDate, !items.isEmpty else { return nil }
+        return items.min { abs(date($0).timeIntervalSince(selectedDate)) < abs(date($1).timeIntervalSince(selectedDate)) }
+    }
+
+    /// Mitte eines Balkens (für die Markierung).
+    private func barMid(_ date: Date) -> Date { date.addingTimeInterval(Double(range.bucketDays) * 43_200) }
+
+    private func dayLabel(_ date: Date) -> String {
+        date.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated))
+    }
+
+    private func selLabel(_ date: Date) -> String {
+        range.bucketDays == 1 ? dayLabel(date) : T("gx.review.weekOf", date.formatted(.dateTime.day().month(.abbreviated)))
     }
 
     private func emptyChart(_ text: String) -> some View {
@@ -168,13 +238,21 @@ struct InsightDetailView: View {
         let targets: [(date: Date, value: Double)] = plan.map { p in linePoints(data, start: start) { nutrient.target(plan: p, on: $0) } } ?? []
         let color = nutrient.color(theme)
 
+        let picked = selectedPoint(points)
+        let readout: String? = picked.map { p in nutrientReadout(p, nutrient: nutrient, plan: plan) }
+
         header(T("insight.average"), InsightFormat.average(avg, nutrient), unit: nutrient.unit,
                lines: [InsightFormat.dates(start, data.today), basisLine(avg.loggedDays)])
-        chartCard {
+        chartCard(readout: readout, selectable: !points.isEmpty) {
             if points.isEmpty {
                 emptyChart(T("insight.empty.food"))
             } else {
                 Chart {
+                    if let picked {
+                        RuleMark(x: .value("Tag", barMid(picked.date)))
+                            .foregroundStyle(Color.secondary.opacity(0.35))
+                            .lineStyle(StrokeStyle(lineWidth: 1))
+                    }
                     ForEach(Array(targets.enumerated()), id: \.offset) { _, t in
                         if let band = nutrient.band(target: t.value) {
                             AreaMark(x: .value("Tag", t.date), yStart: .value("von", band.low), yEnd: .value("bis", band.high))
@@ -194,6 +272,7 @@ struct InsightDetailView: View {
                     }
                 }
                 .chartXScale(domain: start...data.axisEnd)
+                .chartXSelection(value: $selectedDate)
             }
         }
         rangeBar
@@ -203,6 +282,16 @@ struct InsightDetailView: View {
                 .font(.caption).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
+    }
+
+    /// „Mi., 25. Nov.: ≈ 2.650 kcal (1 Tag mit Einträgen) · Ziel 2.900 kcal“.
+    private func nutrientReadout(_ p: InsightPoint, nutrient: InsightNutrient, plan: GainPlan?) -> String {
+        var text = T("gx.sel.nutrient", selLabel(p.date), "≈ " + p.value.insightStep(nutrient.step).whole, nutrient.unit,
+                     InsightFormat.basis(p.days))
+        if let plan, range.bucketDays == 1 {
+            text += " · " + T("gx.sel.target", nutrient.target(plan: plan, on: p.date).whole, nutrient.unit)
+        }
+        return text
     }
 
     private func legendItems(color: Color, target: Bool, band: Bool) -> [(String, LegendSwatch)] {
@@ -219,6 +308,8 @@ struct InsightDetailView: View {
         let dots = data.weights.filter { $0.date >= start && $0.date <= data.now }
         let trend = data.trend.filter { $0.date >= start }
         let change: Double? = trend.count >= 2 ? (trend.last?.kg ?? 0) - (trend.first?.kg ?? 0) : nil
+        let pickedTrend = nearest(trend) { $0.date }
+        let weightReadout: String? = pickedTrend.map { t in weightReadoutText(t, dots: dots) }
 
         HStack(alignment: .top) {
             header(T("insight.weight.trend"), trend.last.map { $0.kg.oneDecimal } ?? InsightFormat.dash(), unit: "kg",
@@ -227,11 +318,19 @@ struct InsightDetailView: View {
             header(T("insight.weight.change"),
                    change.map { ($0 >= 0 ? "+" : "") + $0.oneDecimal } ?? InsightFormat.dash(), unit: change == nil ? "" : "kg", lines: [])
         }
-        chartCard {
+        chartCard(readout: weightReadout, selectable: trend.count >= 2) {
             if dots.isEmpty {
                 emptyChart(T("insight.empty.weight"))
             } else {
                 Chart {
+                    if let pickedTrend {
+                        RuleMark(x: .value("Tag", pickedTrend.date))
+                            .foregroundStyle(Color.secondary.opacity(0.35))
+                            .lineStyle(StrokeStyle(lineWidth: 1))
+                        PointMark(x: .value("Tag", pickedTrend.date), y: .value(T("insight.legend.trend"), pickedTrend.kg))
+                            .foregroundStyle(theme.accent)
+                            .symbolSize(70)
+                    }
                     ForEach(Array(dots.enumerated()), id: \.offset) { _, w in
                         PointMark(x: .value("Tag", w.date), y: .value(T("insight.legend.scale"), w.kg))
                             .foregroundStyle(theme.accent.opacity(0.4))
@@ -246,11 +345,17 @@ struct InsightDetailView: View {
                 }
                 .chartXScale(domain: start...data.axisEnd)
                 .chartYScale(domain: .automatic(includesZero: false))
+                .chartXSelection(value: $selectedDate)
             }
         }
         rangeBar
         legend([(T("insight.legend.scale"), LegendSwatch(kind: .dot, color: theme.accent.opacity(0.5))),
                 (T("insight.legend.trend"), LegendSwatch(kind: .line, color: theme.accent))])
+        if let since = data.settings.dataSince {
+            Text(T("gx.exp.basisNote", since.formatted(.dateTime.day().month(.abbreviated).year())))
+                .font(.caption).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
         Button { showWeight = true } label: {
             Label(T("insight.weight.past"), systemImage: "calendar.badge.plus")
         }
@@ -262,6 +367,16 @@ struct InsightDetailView: View {
         }
         .font(.system(.subheadline, weight: .semibold))
         .foregroundStyle(theme.accent)
+        settingsLink
+    }
+
+    /// „Mi., 25. Nov.: Trend 67,2 kg · Waage 67,5 kg“.
+    private func weightReadoutText(_ t: (date: Date, kg: Double), dots: [(date: Date, kg: Double)]) -> String {
+        var text = T("gx.sel.weight", dayLabel(t.date), t.kg.oneDecimal)
+        if let scale = dots.first(where: { Calendar.current.isDate($0.date, inSameDayAs: t.date) }) {
+            text += " · " + T("gx.sel.scale", scale.kg.oneDecimal)
+        }
+        return text
     }
 
     // MARK: Zielfortschritt
@@ -280,11 +395,18 @@ struct InsightDetailView: View {
             if let progress {
                 ProgressView(value: progress).tint(theme.accent)
             }
-            chartCard {
+            let pickedGoal = nearest(trend) { $0.date }
+            let goalReadout: String? = pickedGoal.map { t in T("gx.sel.weight", dayLabel(t.date), t.kg.oneDecimal) }
+            chartCard(readout: goalReadout, selectable: trend.count >= 2) {
                 if trend.isEmpty {
                     emptyChart(T("insight.empty.weight"))
                 } else {
                     Chart {
+                        if let pickedGoal {
+                            RuleMark(x: .value("Tag", pickedGoal.date))
+                                .foregroundStyle(Color.secondary.opacity(0.35))
+                                .lineStyle(StrokeStyle(lineWidth: 1))
+                        }
                         RuleMark(y: .value(T("insight.legend.goal"), plan.targetWeight))
                             .foregroundStyle(theme.accentSecondary)
                             .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
@@ -300,6 +422,7 @@ struct InsightDetailView: View {
                     }
                     .chartXScale(domain: start...data.axisEnd)
                     .chartYScale(domain: .automatic(includesZero: false))
+                    .chartXSelection(value: $selectedDate)
                 }
             }
             rangeBar
@@ -319,15 +442,24 @@ struct InsightDetailView: View {
     @ViewBuilder private func expenditureDetail(_ data: InsightContext) -> some View {
         let start = data.start(range)
         let e = data.expenditure
-        let history = Expenditure.history(intake: data.intake, weights: data.weights, from: start, now: data.now, step: historyStep)
+        let history = data.expenditureHistory(from: start, step: historyStep)
+        let pickedExp = nearest(history) { $0.date }
+        let expReadout: String? = pickedExp.map { h in
+            T("gx.sel.exp", dayLabel(h.date), T("insight.range.value", h.low.whole, h.high.whole))
+        }
 
         header(T("insight.exp.label"), e.map(InsightFormat.range) ?? InsightFormat.dash(), unit: e == nil ? "" : "kcal",
                lines: expenditureLines(e))
-        chartCard {
+        chartCard(readout: expReadout, selectable: history.count >= 2) {
             if history.count < 2 {
                 emptyChart(T("insight.exp.empty"))
             } else {
                 Chart {
+                    if let pickedExp {
+                        RuleMark(x: .value("Tag", pickedExp.date))
+                            .foregroundStyle(Color.secondary.opacity(0.35))
+                            .lineStyle(StrokeStyle(lineWidth: 1))
+                    }
                     ForEach(history, id: \.date) { p in
                         AreaMark(x: .value("Tag", p.date), yStart: .value("von", p.low), yEnd: .value("bis", p.high))
                             .foregroundStyle(theme.accent.opacity(0.2))
@@ -338,6 +470,7 @@ struct InsightDetailView: View {
                 }
                 .chartXScale(domain: start...data.axisEnd)
                 .chartYScale(domain: .automatic(includesZero: false))
+                .chartXSelection(value: $selectedDate)
             }
         }
         rangeBar
@@ -346,6 +479,24 @@ struct InsightDetailView: View {
         Label(T("insight.exp.how"), systemImage: "function")
             .font(.caption).foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
+        settingsLink
+    }
+
+    /// „Rechnung anpassen“: neue Basis, eigene Start-Schätzung, fester Verbrauch (Nr. 119, 123, 124).
+    private var settingsLink: some View {
+        NavigationLink {
+            ExpenditureSettingsView()
+        } label: {
+            Card(padding: 14) {
+                HStack {
+                    PurposeRow(title: T("gx.exp.title"), purpose: T("gx.exp.row"), systemImage: "slider.horizontal.3")
+                    Image(systemName: "chevron.right")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.tertiary)
+                }
+            }
+        }
+        .buttonStyle(.plain)
     }
 
     private func expenditureLines(_ e: ExpenditureEstimate?) -> [String] {
@@ -355,6 +506,10 @@ struct InsightDetailView: View {
             return [T("insight.exp.source.data", e.loggedDays, e.spanDays, e.weighIns)]
         case .formula:
             return [T("insight.exp.source.formula"), T("insight.notEnough") + ": " + InsightFormat.missing(e)]
+        case .ownStart:
+            return [T("gx.exp.source.own"), T("insight.notEnough") + ": " + InsightFormat.missing(e)]
+        case .fixed:
+            return [T("gx.exp.source.fixed")]
         }
     }
 
@@ -369,7 +524,9 @@ struct InsightDetailView: View {
         let rows = InsightMath.balanceRows(data.intake, now: data.now, reference: reference)
         let points = InsightMath.series(data.intake, nutrient: .kcal, from: start, now: data.now, bucketDays: range.bucketDays)
         let history: [(date: Date, low: Double, high: Double)] = versusGoals ? [] :
-            Expenditure.history(intake: data.intake, weights: data.weights, from: start, now: data.now, step: historyStep)
+            data.expenditureHistory(from: start, step: historyStep)
+        let pickedBar = selectedPoint(points)
+        let balanceReadout: String? = pickedBar.map { p in balanceReadoutText(p, data: data, reference: reference) }
         let goalPlan: GainPlan? = versusGoals ? data.plan : nil
         let targets: [(date: Date, value: Double)] = goalPlan.map { p in linePoints(data, start: start) { p.kcalTarget(on: $0) } } ?? []
 
@@ -380,11 +537,16 @@ struct InsightDetailView: View {
         .pickerStyle(.segmented)
         header(T("insight.average"), overall.map { InsightFormat.verdict($0.verdict, goals: versusGoals) } ?? InsightFormat.dash(),
                unit: "", lines: [InsightFormat.dates(start, data.today), basisLine(overall?.loggedDays ?? 0)])
-        chartCard {
+        chartCard(readout: balanceReadout, selectable: !points.isEmpty) {
             if points.isEmpty {
                 emptyChart(T("insight.empty.food"))
             } else {
                 Chart {
+                    if let pickedBar {
+                        RuleMark(x: .value("Tag", barMid(pickedBar.date)))
+                            .foregroundStyle(Color.secondary.opacity(0.35))
+                            .lineStyle(StrokeStyle(lineWidth: 1))
+                    }
                     ForEach(points, id: \.date) { p in
                         BarMark(x: .value("Tag", p.date, unit: barUnit), y: .value("kcal", p.value))
                             .foregroundStyle(theme.accent.opacity(0.8))
@@ -410,6 +572,7 @@ struct InsightDetailView: View {
                     }
                 }
                 .chartXScale(domain: start...data.axisEnd)
+                .chartXSelection(value: $selectedDate)
             }
         }
         rangeBar
@@ -447,7 +610,26 @@ struct InsightDetailView: View {
     private func balanceNote(_ e: ExpenditureEstimate?) -> String {
         if versusGoals { return T("insight.balance.note") }
         guard let e else { return T("insight.exp.none") }
-        return T("insight.balance.note") + " " + (e.source == .formula ? T("insight.balance.note.formula") : T("insight.balance.note.data"))
+        switch e.source {
+        case .data: return T("insight.balance.note") + " " + T("insight.balance.note.data")
+        case .formula: return T("insight.balance.note") + " " + T("insight.balance.note.formula")
+        case .ownStart: return T("insight.balance.note") + " " + T("gx.exp.balance.own")
+        case .fixed: return T("insight.balance.note") + " " + T("gx.exp.balance.fixed")
+        }
+    }
+
+    /// Gegessen am gewählten Tag (bzw. in der Woche) und das, womit verglichen wird.
+    private func balanceReadoutText(_ p: InsightPoint, data: InsightContext,
+                                    reference: (Date) -> (low: Double, high: Double)?) -> String {
+        var text = T("gx.sel.nutrient", selLabel(p.date), "≈ " + p.value.insightStep(50).whole, "kcal", InsightFormat.basis(p.days))
+        if versusGoals {
+            if let plan = data.plan, range.bucketDays == 1 {
+                text += " · " + T("gx.sel.target", plan.kcalTarget(on: p.date).whole, "kcal")
+            }
+        } else if let ref = reference(p.date) {
+            text += " · " + T("gx.sel.expShort", ref.low == ref.high ? ref.low.whole : T("insight.range.value", ref.low.whole, ref.high.whole))
+        }
+        return text
     }
 }
 

@@ -20,6 +20,16 @@ struct ProgressScreen: View {
     @State private var showsPlan = false
     @AppStorage(WeeklyCheck.storageKey) private var weeklyHandled: Double = 0
     @State private var showWeeklyHelp = false
+    /// Einstellungen des Abgleichs (Wochentag, Bausteine, Pause) und des Verbrauchs (neue Basis).
+    @AppStorage(WeeklyCheckSettings.storageKey) private var checkSettingsData = Data()
+    @AppStorage(ExpenditureSettings.storageKey) private var expSettingsData = Data()
+    /// „Jetzt prüfen“: Abgleich vor dem gewählten Tag zeigen.
+    @State private var checkEarly = false
+    private var checkSettings: WeeklyCheckSettings { WeeklyCheckSettings.decode(checkSettingsData) }
+    /// Wiegungen ab der gewählten neuen Basis (alle, wenn keine gesetzt).
+    private var basisWeights: [(date: Date, kg: Double)] {
+        ExpenditureSettings.decode(expSettingsData).weights(weights.map { (date: $0.date, kg: $0.kg) })
+    }
     /// Geöffnete Detailseite der Einblicke.
     @State private var insightPath: [InsightMetric] = []
     /// Zyklus-Karte nur, wenn im Profil eingeschaltet (ab Werk aus).
@@ -27,11 +37,12 @@ struct ProgressScreen: View {
 
     private var weeklyCheck: WeeklyCheck? {
         guard let plan = planStore.plan else { return nil }
-        return WeeklyCheck.evaluate(plan: plan, weights: weights.map { (date: $0.date, kg: $0.kg) }, mealDates: meals.map(\.date),
-                                    incompleteDays: DayCompleteness.incompleteDays(DayCompleteness.load()))
+        return WeeklyCheck.evaluate(plan: plan, weights: basisWeights, mealDates: meals.map(\.date),
+                                    incompleteDays: DayCompleteness.incompleteDays(DayCompleteness.load()),
+                                    settings: checkSettings)
     }
 
-    private var trend: [(date: Date, kg: Double)] { WeightTrend.smooth(weights.map { (date: $0.date, kg: $0.kg) }) }
+    private var trend: [(date: Date, kg: Double)] { WeightTrend.smooth(basisWeights) }
 
     /// Beginn der Standardansicht: vier Wochen zurück.
     private var recentStart: Date { Calendar.current.date(byAdding: .day, value: -28, to: .now) ?? .now }
@@ -112,7 +123,7 @@ struct ProgressScreen: View {
 
     /// Waage und Essen getrennt (G-12), unabhängig davon, ob es einen Vorschlag gibt.
     private var weeklyFacts: WeeklyFacts? {
-        WeeklyFacts.make(weights: weights.map { (date: $0.date, kg: $0.kg) }, mealDates: meals.map(\.date),
+        WeeklyFacts.make(weights: basisWeights, mealDates: meals.map(\.date),
                          incompleteDays: DayCompleteness.incompleteDays(DayCompleteness.load()))
     }
 
@@ -123,10 +134,32 @@ struct ProgressScreen: View {
         if planStore.plan != nil {
             Card {
                 VStack(alignment: .leading, spacing: 10) {
-                    Label(T("weekly.title"), systemImage: "arrow.triangle.2.circlepath")
-                        .font(theme.font(.headline, weight: .bold))
+                    HStack {
+                        Label(T("weekly.title"), systemImage: "arrow.triangle.2.circlepath")
+                            .font(theme.font(.headline, weight: .bold))
+                        Spacer(minLength: 8)
+                        // Einstellungen: Wochentag, Bausteine, Pause (Abgleich MacroFactor Nr. 138, 142, 144).
+                        NavigationLink {
+                            WeeklyCheckSettingsView()
+                        } label: {
+                            Image(systemName: "slider.horizontal.3")
+                                .font(.body.weight(.semibold))
+                                .frame(minWidth: 44, minHeight: 32)
+                        }
+                        .tint(theme.accent)
+                        .accessibilityLabel(T("gx.check.title"))
+                    }
                     if let facts = weeklyFacts {
                         weeklyFactsView(facts)
+                    }
+                    // Baustein Wiegen: direkt hier eintragen (Nr. 140). Bei Essstörung kein Anstoß zum Wiegen.
+                    if checkSettings.showsScale && Protection.showsWeighHabit(plan: planStore.plan) {
+                        Button { showWeight = true } label: {
+                            Label(T("gx.weekly.weigh"), systemImage: "scalemass")
+                                .font(.footnote.weight(.semibold))
+                        }
+                        .buttonStyle(.borderless)
+                        .tint(theme.accent)
                     }
                     if let check = weeklyCheck {
                         if check.kind == .protected {
@@ -137,10 +170,16 @@ struct ProgressScreen: View {
                             Text(T("weekly.actual", signed(check.actualPerWeek), signed(check.plannedPerWeek)))
                                 .font(.system(.subheadline))
                                 .fixedSize(horizontal: false, vertical: true)
-                            if WeeklyCheck.isDue(lastHandled: weeklyHandled) {
+                            if checkSettings.isDue(lastHandled: weeklyHandled) || checkEarly {
                                 weeklyDecision(check)
                             } else {
                                 Text(T("weekly.done")).font(.system(.subheadline)).foregroundStyle(.secondary)
+                                weeklyNextLine
+                                // Früher prüfen (Nr. 138): zeigt den Abgleich schon vor dem gewählten Tag.
+                                Button(T("gx.weekly.now")) { withAnimation(.snappy) { checkEarly = true } }
+                                    .buttonStyle(.bordered)
+                                    .controlSize(.small)
+                                    .tint(theme.accent)
                             }
                             // Eigene Zeile mit festem Umbruch: die Quelle war abgeschnitten (Urteil Runde 1, Punkt 10).
                             Label(SourceNote(.calculated, source: T("weekly.source")).text, systemImage: "function")
@@ -235,6 +274,13 @@ struct ProgressScreen: View {
             // Manuelles Programm: kein Vorschlag, die Ziele bleiben beim Nutzer.
             Text(T("weekly.manual")).font(.system(.subheadline))
                 .fixedSize(horizontal: false, vertical: true)
+        case .paused:
+            Text(T("gx.weekly.paused", (checkSettings.pausedUntil ?? .now).formatted(.dateTime.day().month(.wide))))
+                .font(.system(.subheadline))
+                .fixedSize(horizontal: false, vertical: true)
+        case .adjustmentOff:
+            Text(T("gx.weekly.adjustOff")).font(.system(.subheadline))
+                .fixedSize(horizontal: false, vertical: true)
         case .keep:
             Text(T("weekly.keep", check.newTarget.whole)).font(.system(.subheadline, weight: .semibold))
                 .fixedSize(horizontal: false, vertical: true)
@@ -259,12 +305,19 @@ struct ProgressScreen: View {
             weeklyBasis(check)
             HStack {
                 Button(T("weekly.apply")) {
-                    if let plan = planStore.plan { planStore.plan = check.applied(to: plan) }
+                    if let plan = planStore.plan {
+                        planStore.pendingReason = .weeklyCheck
+                        planStore.plan = check.applied(to: plan)
+                    }
                     weeklyHandled = Date().timeIntervalSince1970
+                    checkEarly = false
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(theme.accent)
-                Button(T("weekly.later")) { weeklyHandled = Date().timeIntervalSince1970 }
+                Button(T("weekly.later")) {
+                    weeklyHandled = Date().timeIntervalSince1970
+                    checkEarly = false
+                }
                     .buttonStyle(.bordered)
             }
         }
@@ -272,6 +325,20 @@ struct ProgressScreen: View {
 
     /// Zwei getrennte Zeilen: Waage (Veränderung, Zeitraum, Wiegungen) und Essen (nur, was erfasst ist).
     @ViewBuilder private func weeklyFactsView(_ facts: WeeklyFacts) -> some View {
+        if checkSettings.showsScale { weeklyScaleLine(facts) }
+        if checkSettings.showsFood { weeklyFoodLines(facts) }
+    }
+
+    /// Wann der nächste Abgleich kommt (fester Wochentag oder sieben Tage nach dem letzten).
+    @ViewBuilder private var weeklyNextLine: some View {
+        if let next = checkSettings.nextDue(lastHandled: weeklyHandled) {
+            Text(T("gx.weekly.next", next.formatted(.dateTime.weekday(.wide).day().month(.abbreviated))))
+                .font(.footnote).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    @ViewBuilder private func weeklyScaleLine(_ facts: WeeklyFacts) -> some View {
         Label {
             Group {
                 if let change = facts.changeKg {
@@ -290,6 +357,9 @@ struct ProgressScreen: View {
         } icon: {
             Image(systemName: "scalemass")
         }
+    }
+
+    @ViewBuilder private func weeklyFoodLines(_ facts: WeeklyFacts) -> some View {
         Label {
             Text(facts.unknownDays > 0
                  ? T("weekly.food", facts.loggedDays, facts.periodDays)

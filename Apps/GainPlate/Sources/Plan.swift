@@ -45,6 +45,11 @@ struct GainPlan: Codable, Equatable {
     var programWeightKg: Double? = nil
     /// Ab wann der gewählte Stil gilt. Frühere Tage bleiben bei den geführten Zielen (Verlauf nicht umschreiben).
     var programSince: Date? = nil
+    /// Wochenbudget: Verschiebung der kcal je Wochentag (Index = Kalender-Wochentag − 1), Summe immer 0, damit die
+    /// Woche gleich viel bekommt. `nil`: jeder Tag gleich (nur Trainingstag-Zuschlag). Siehe `WeekBudget`.
+    var weekShift: [Double]? = nil
+    /// Ab wann die Verschiebung gilt (frühere Tage bleiben, wie sie waren: Verlauf nicht umschreiben).
+    var weekShiftSince: Date? = nil
 
     /// Tagesziel für ein Datum: je nach Programmstil, im geführten Stil Grundziel plus Trainingstag-Zuschlag.
     func kcalTarget(on date: Date, calendar: Calendar = .current) -> Double {
@@ -146,13 +151,27 @@ struct GainPlan: Codable, Equatable {
 final class PlanStore {
     private static let key = "gain.plan"
     var plan: GainPlan? {
-        didSet { save() }
+        didSet {
+            save()
+            // Zielverlauf: jede Änderung an Ziel, Tempo, kcal, Programm oder Wochenbudget mit Datum (nur auf dem iPhone).
+            if ready { GoalHistory.note(old: previous, new: plan, reason: pendingReason) }
+            previous = plan
+            pendingReason = nil
+        }
     }
+    /// Stand vor der letzten Änderung (für den Zielverlauf).
+    @ObservationIgnored private var previous: GainPlan?
+    /// Erst nach dem Laden zählen Änderungen für den Verlauf (Laden ist keine Änderung).
+    @ObservationIgnored private var ready = false
+    /// Grund der nächsten Änderung, wenn er nicht aus den Werten folgt (z. B. Wochen-Abgleich übernommen).
+    @ObservationIgnored var pendingReason: GoalRecord.Kind?
 
     init() {
         if let data = UserDefaults.standard.data(forKey: Self.key) {
             plan = try? JSONDecoder().decode(GainPlan.self, from: data)
         }
+        previous = plan
+        ready = true
     }
 
     private func save() {

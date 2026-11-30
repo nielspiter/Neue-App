@@ -9,7 +9,9 @@ struct WeeklyCheck: Equatable {
     /// Auch mit genug eingetragenen Tagen schließt die App nie daraus, dass das Ziel gegessen wurde (G-12):
     /// Ein Tag mit einem Eintrag ist nur „erfasst“, nicht „vollständig“. Ein Vorschlag beruht allein auf der Waage.
     /// `manualProgram`: Der Nutzer hat ein manuelles Programm gewählt. Nie ein Vorschlag, nur was die Waage zeigt.
-    enum Kind: Equatable { case raise, lower, keep, tooFewLoggedDays, protected, manualProgram }
+    /// `paused`: Der Nutzer hat den Abgleich pausiert (Einstellungen). `adjustmentOff`: Anpassung nach Gewicht ist aus.
+    /// In beiden Fällen kein Vorschlag, nur was Waage und Tagebuch zeigen.
+    enum Kind: Equatable { case raise, lower, keep, tooFewLoggedDays, protected, manualProgram, paused, adjustmentOff }
 
     let kind: Kind
     /// Tatsächliche Zunahme in kg pro Woche (Trend aus den Einträgen).
@@ -57,7 +59,7 @@ struct WeeklyCheck: Equatable {
     /// `incompleteDays`: Tage (`DayCompleteness.dayKey`), die der Nutzer als „nicht alles eingetragen“ markiert hat;
     /// sie zählen nicht als brauchbar (G-A3). Tage ohne Eintrag zählen ohnehin nie, schon gar nicht als 0 kcal.
     static func evaluate(plan: GainPlan, weights: [(date: Date, kg: Double)], mealDates: [Date],
-                         incompleteDays: Set<String> = [],
+                         incompleteDays: Set<String> = [], settings: WeeklyCheckSettings = WeeklyCheckSettings(),
                          now: Date = .now, calendar: Calendar = .current) -> WeeklyCheck? {
         let start = Calendar.current.date(byAdding: .day, value: -window, to: now) ?? now
         let recent = weights.filter { $0.date >= start && $0.date <= now && $0.kg > 0 }.sorted { $0.date < $1.date }
@@ -105,6 +107,12 @@ struct WeeklyCheck: Equatable {
         } else if plan.style == .manual {
             // Manuelles Programm: Die Ziele legt allein der Nutzer fest, der Abgleich zeigt nur die Fakten.
             kind = .manualProgram
+            delta = 0
+        } else if settings.isPaused(now: now, calendar: calendar) {
+            kind = .paused
+            delta = 0
+        } else if !settings.adjustsTarget {
+            kind = .adjustmentOff
             delta = 0
         } else if loggedDays < needed {
             kind = .tooFewLoggedDays

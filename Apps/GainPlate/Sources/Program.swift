@@ -139,6 +139,19 @@ extension GainPlan {
         return chosen
     }
 
+    /// Verschiebung im Wochenbudget an diesem Tag (mit Vorzeichen), sonst 0. Gilt nur, wenn GainPlate die kcal setzt
+    /// (geführt, kooperativ), ab `weekShiftSince` und nie in einem Schutzfall (keine Tage mit weniger, kein Druck).
+    func budgetShift(on date: Date, calendar: Calendar = .current) -> Double {
+        guard let shifts = weekShift, shifts.count == 7 else { return 0 }
+        guard activeStyle(on: date, calendar: calendar) != .manual, Protection.allowsBudgetShift(plan: self) else { return 0 }
+        if let since = weekShiftSince, date < calendar.startOfDay(for: since) { return 0 }
+        let index = calendar.component(.weekday, from: date) - 1
+        return shifts.indices.contains(index) ? shifts[index] : 0
+    }
+
+    /// Verschiebt die Woche gerade kcal zwischen den Tagen?
+    var usesWeekShift: Bool { (weekShift ?? []).contains { $0 != 0 } }
+
     /// Zuschlag an diesem Tag (Trainingstag), sonst 0.
     private func trainingExtra(on date: Date, calendar: Calendar) -> Double {
         isTrainingDay(date, calendar: calendar) ? max(trainingExtraKcal ?? 0, 0) : 0
@@ -151,16 +164,18 @@ extension GainPlan {
     func targets(on date: Date, calendar: Calendar = .current) -> DayMacros {
         switch activeStyle(on: date, calendar: calendar) {
         case .guided:
-            let extra: Double = trainingExtra(on: date, calendar: calendar)
+            // Trainingstag-Zuschlag plus Verschiebung im Wochenbudget (Summe der Woche bleibt gleich).
+            let extra: Double = trainingExtra(on: date, calendar: calendar) + budgetShift(on: date, calendar: calendar)
             let base: Double = kcalTarget
             let protein: Double = proteinTarget
             let carbs: Double = carbsTarget
             let fat: Double = fatTarget
-            return DayMacros(kcal: base + extra, protein: protein, carbs: carbs + (extra / 4).rounded(), fat: fat)
+            return DayMacros(kcal: base + extra, protein: protein, carbs: max(carbs + (extra / 4).rounded(), 0), fat: fat)
         case .cooperative:
             let day = dayTarget(weekday: calendar.component(.weekday, from: date))
             let base: Double = kcalTarget
-            return ProgramRules.macros(kcal: base + trainingExtra(on: date, calendar: calendar),
+            let extra: Double = trainingExtra(on: date, calendar: calendar) + budgetShift(on: date, calendar: calendar)
+            return ProgramRules.macros(kcal: base + extra,
                                        proteinPerKg: day.proteinPerKg, carbShare: day.carbShare, weightKg: referenceWeightKg)
         case .manual:
             let day = dayTarget(weekday: calendar.component(.weekday, from: date))
