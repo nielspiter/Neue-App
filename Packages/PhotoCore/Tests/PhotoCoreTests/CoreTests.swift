@@ -453,6 +453,34 @@ final class RedactionTests: XCTestCase {
     }
 }
 
+final class LevelReadingTests: XCTestCase {
+    func testUprightAndTilted() {
+        let straight = LevelReading(gravityX: 0, y: -1, z: 0)
+        XCTAssertFalse(straight.isFlat)
+        XCTAssertTrue(straight.isLevel)
+        XCTAssertEqual(straight.deviation, 0, accuracy: 0.01)
+
+        // Zehn Grad nach rechts gekippt.
+        let tilted = LevelReading(gravityX: sin(10 * Double.pi / 180), y: -cos(10 * Double.pi / 180), z: 0)
+        XCTAssertFalse(tilted.isLevel)
+        XCTAssertEqual(tilted.roll, 10, accuracy: 0.01)
+        XCTAssertEqual(LevelReading(gravityX: -sin(10 * Double.pi / 180), y: -cos(10 * Double.pi / 180), z: 0).roll, -10, accuracy: 0.01)
+    }
+
+    func testFlat() {
+        let flat = LevelReading(gravityX: 0, y: 0, z: -1)
+        XCTAssertTrue(flat.isFlat)
+        XCTAssertTrue(flat.isLevel)
+        // Zwölf Grad aus der Waagerechten: liegt noch „flach", ist aber nicht gerade.
+        let off = LevelReading(gravityX: 0, y: -sin(12 * Double.pi / 180), z: -cos(12 * Double.pi / 180))
+        XCTAssertTrue(off.isFlat)
+        XCTAssertFalse(off.isLevel)
+        XCTAssertEqual(off.deviation, 12, accuracy: 0.01)
+        // Ohne Messwert (alles null) stürzt nichts ab.
+        _ = LevelReading(gravityX: 0, y: 0, z: 0)
+    }
+}
+
 final class ResultStateTests: XCTestCase {
     func testOnlyCertainAnalysisCountsWithoutConfirmation() {
         XCTAssertEqual(ResultState.afterAnalysis(.high), .confirmed)
