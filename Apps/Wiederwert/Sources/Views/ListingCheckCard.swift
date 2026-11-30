@@ -168,6 +168,8 @@ struct ListingDraftSection: View {
                         .font(theme.font(.caption, weight: .semibold))
                 }
                 .tint(theme.accent)
+                // VoiceOver: „Titel: Ändern“ statt zweimal nur „Ändern“.
+                .accessibilityLabel(label + ": " + (isEditing ? T("check.done") : T("check.edit")))
                 Button {
                     UIPasteboard.general.string = text
                     Haptics.tick()
@@ -188,6 +190,7 @@ struct ListingDraftSection: View {
             if isEditing {
                 TextEditor(text: Binding(get: { edits[key] ?? draft }, set: { edits[key] = $0 }))
                     .font(theme.font(.subheadline))
+                    .accessibilityLabel(label)
                     .frame(minHeight: isTitle ? 60 : 160)
                     .scrollContentBackground(.hidden)
                     .padding(8)
@@ -339,8 +342,10 @@ struct FactsCheckSection: View {
 
 /// Übergabe an die Plattform: Text in die Zwischenablage (manche Apps übernehmen nur das Foto) und Teilen-Menü.
 enum ListingHandover {
-    static func items(title: String, text: String, photo: UIImage?) -> [Any] {
-        UIPasteboard.general.string = title + "\n\n" + text
+    /// `owner`: Teil und Plattform, zu denen der Text gehört (`Selling.clipboardOwner`), damit er beim nächsten Teil
+    /// nicht in einem fremden Entwurf landet (W-12).
+    static func items(title: String, text: String, photo: UIImage?, owner: String) -> [Any] {
+        HandoverClipboard.copy(title + "\n\n" + text, owner: owner)
         var items: [Any] = [title + "\n\n" + text]
         if let photo { items.insert(photo, at: 0) }
         return items

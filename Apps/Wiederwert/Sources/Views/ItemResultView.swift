@@ -10,10 +10,15 @@ struct ItemResultView: View {
     @Environment(BadgeStore.self) private var badges
 
     let image: UIImage
-    /// Freigestelltes Foto aus dem Fotostudio (Vorlage Vendly); ersetzt das Originalfoto in Inserat, Stapel und Karte.
+    /// Freigestelltes Foto aus dem Fotostudio (Vorlage Vendly). Es ersetzt das Original nie (W-A9): Das Original bleibt
+    /// gespeichert, das freigestellte Bild kommt nur dazu und geht nur in die Übergabe, wenn der Verkäufer es wählt.
     @State private var studioImage: UIImage?
+    @State private var useStudio = false
     @State private var showStudio = false
-    private var listingImage: UIImage { studioImage ?? image }
+    private var listingImage: UIImage { useStudio ? (studioImage ?? image) : image }
+    /// Kennung für die Zwischenablage, solange das Teil noch nicht abgelegt ist (W-12).
+    @State private var handoverID = UUID()
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let analysis: ResaleAnalysis
     let isDemo: Bool
     let onRetake: () -> Void
@@ -58,6 +63,15 @@ struct ItemResultView: View {
 
     /// Auswertung mit der vom Verkäufer ergänzten Größe: Grundlage für Entwürfe, Angaben, Suche und das abgelegte Teil.
     private var current: ResaleAnalysis { PriceStep.withSize(analysis, size: typedSize) }
+
+    /// Wem ein hier kopierter Text gehört: diesem Teil und der gewählten Plattform (W-12, wie im Stapel).
+    private var clipboardOwner: String { Selling.clipboardOwner(itemID: savedItem?.id ?? handoverID, platform: platform) }
+
+    /// W-13: Pflichtangaben der gewählten Plattform, die im Inserat fehlen. Sie werden benannt, nicht erfunden.
+    private var gaps: [PlatformGap] {
+        Selling.platformGaps(platform: platform, hasPrice: listingPrice != nil, needsSize: Selling.needsSize(current),
+                             hasSize: Selling.backing(current, confirmed: confirmed).size)
+    }
 
     var body: some View {
         NavigationStack {
@@ -109,12 +123,14 @@ struct ItemResultView: View {
         VStack(spacing: 16) {
             Spacer()
             Image(uiImage: image).resizable().scaledToFill()
+                .accessibilityHidden(true)
                 .frame(width: 150, height: 190)
                 .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
             Text(T("result.none.title")).font(theme.heading(.title2)).multilineTextAlignment(.center)
             Text(analysis.note.isEmpty ? T("result.none.body") : analysis.note)
                 .font(theme.font(.body)).foregroundStyle(.secondary).multilineTextAlignment(.center)
             Text(T("result.none.free")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
             Spacer()
             Button(T("result.none.retake"), action: onRetake).buttonStyle(.primary)
         }
@@ -136,7 +152,11 @@ struct ItemResultView: View {
                         platform: $platform,
                         edits: $edits,
                         selection: shipping,
-                        onCopied: markCopied
+                        onCopied: {
+                            // Die Karte hat gerade den Text dieses Teils kopiert: ablegen, dann merken, wem er gehört.
+                            markCopied()
+                            HandoverClipboard.noteCopied(owner: clipboardOwner)
+                        }
                     )
                 }
                 .id("listing")
@@ -187,6 +207,9 @@ struct ItemResultView: View {
                 }
                 if isDemo { DemoPill() }
                 Text(T("result.disclaimer")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                // Bei sehr großer Schrift stehen die Hinweise zum Knopf hier ungekürzt, damit die feste Leiste klein bleibt (W-A17).
+                if !handedOver, dynamicTypeSize.isAccessibilitySize { handoverNotes(compact: false) }
                 // Urteil 3, Punkt 7: nur ein fester Knopf unten; „Ablegen und nächstes Teil“ steht am Ende der Seite.
                 if !handedOver {
                     Button {
@@ -262,16 +285,13 @@ struct ItemResultView: View {
                     .buttonStyle(.primary)
                 } else {
                     // Ein Knopf: bestätigt alle sicheren Angaben, die darüber genannt sind (mit Mangel), und nennt, was folgt.
-                    if !requiredConfirmed {
-                        Text(T("result.handover.summary", handoverSummary))
-                            .font(theme.font(.caption)).foregroundStyle(.secondary)
-                            .lineLimit(3).multilineTextAlignment(.center)
-                    }
+                    // W-13: Davor steht, was der gewählten Plattform im Inserat noch fehlt.
+                    if !dynamicTypeSize.isAccessibilitySize { handoverNotes(compact: true) }
                     Button {
                         handOver()
                     } label: {
                         Label(PriceStep.handoverTitle(hasPrice: listingPrice != nil, needsConfirm: !requiredConfirmed), systemImage: "square.and.arrow.up")
-                            .lineLimit(1).minimumScaleFactor(0.8)
+                            .lineLimit(2).minimumScaleFactor(0.8).multilineTextAlignment(.center)
                     }
                     .buttonStyle(.primary)
                 }
@@ -288,9 +308,14 @@ struct ItemResultView: View {
             platform = Selling.preselectedPlatform(lastUsed: lastPlatform, recommended: analysis.bestMarket)
             // Nur für Belegbilder (`-shotPlatform kleinanzeigen`): Plattform zeigen, ohne die zuletzt genutzte zu überschreiben.
             if let shot = UserDefaults.standard.string(forKey: "shotPlatform").flatMap(ListingPlatform.init(rawValue:)) { platform = shot }
+            // W-12: Liegt noch ein Text des vorigen Teils in der Zwischenablage, wird sie geleert.
+            HandoverClipboard.enter(owner: clipboardOwner)
         }
         .onChange(of: platform) { _, new in
             if UserDefaults.standard.string(forKey: "shotPlatform") == nil { lastPlatform = new.rawValue }
+            // W-12: Andere Plattform heißt anderer Text. Ein offener Teilen-Inhalt und ein kopierter Text der alten Plattform gelten nicht mehr.
+            shareItems = nil
+            HandoverClipboard.enter(owner: clipboardOwner)
         }
         .onChange(of: shipping) { _, _ in applyShipping() }
         // Hakt der Verkäufer nach dem Ablegen noch eine Angabe an oder ab, gilt das auch am gespeicherten Teil.
@@ -347,7 +372,28 @@ struct ItemResultView: View {
         Selling.suggestedParcel(for: current, profile: Selling.shipping)
     }
 
-    /// Nach der Übergabe: Plattform direkt öffnen, falls das Teilen-Menü das Foto nicht übernimmt.
+    /// Hinweise direkt vor dem Übergabe-Knopf: was der Plattform noch fehlt (W-13) und was der Tipp bestätigt.
+    /// `compact`: in der festen Leiste auf wenige Zeilen begrenzt; bei sehr großer Schrift stehen sie ungekürzt im Inhalt.
+    @ViewBuilder
+    private func handoverNotes(compact: Bool) -> some View {
+        if !gaps.isEmpty {
+            // In der festen Leiste die kurze Fassung, damit sie niedrig bleibt; ungekürzt derselbe Satz wie im Stapel.
+            Text(T(compact ? "result.gap.short" : "stackitem.gap.before", platform.name, Selling.gapText(gaps)))
+                .font(theme.font(.caption)).foregroundStyle(Color.openText)
+                .lineLimit(compact ? 2 : nil).minimumScaleFactor(compact ? 0.85 : 1)
+                .multilineTextAlignment(compact ? .center : .leading)
+                .fixedSize(horizontal: false, vertical: !compact)
+        }
+        if !requiredConfirmed {
+            Text(T("result.handover.summary", handoverSummary))
+                .font(theme.font(.caption)).foregroundStyle(.secondary)
+                .lineLimit(compact ? 3 : nil)
+                .multilineTextAlignment(compact ? .center : .leading)
+                .fixedSize(horizontal: false, vertical: !compact)
+        }
+    }
+
+    /// Nach der Übergabe: zur Plattform wechseln, falls das Teilen-Menü nicht alles übernimmt. Der Knopf sagt, was folgt (W-A18).
     private var openPlatformCard: some View {
         Card(padding: 14) {
             VStack(alignment: .leading, spacing: 6) {
@@ -359,10 +405,25 @@ struct ItemResultView: View {
                 } label: {
                     Label(T("result.open.platform", platform.name), systemImage: "arrow.up.forward.app")
                         .font(theme.font(.subheadline, weight: .semibold))
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 .tint(theme.accent)
                 Text(T("result.open.hint")).font(theme.font(.caption)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
+                // W-13: In Wiederwert fertig, aber der Plattform fehlt noch eine Pflichtangabe. Online ist damit nichts.
+                if !gaps.isEmpty {
+                    Text(T("stackitem.atPlatform.body", platform.name, Selling.gapText(gaps)))
+                        .font(theme.font(.caption, weight: .semibold)).foregroundStyle(Color.openText)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                // W-A8: Der Mangel steht im Text; das Foto davon lädt der Verkäufer bei der Plattform selbst hoch.
+                let flaws = Selling.flawsText(current)
+                if !flaws.isEmpty {
+                    Text(T("handover.flawPhoto", flaws, platform.name))
+                        .font(theme.font(.caption)).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
         }
     }
@@ -398,6 +459,14 @@ struct ItemResultView: View {
         try? context.save()
     }
 
+    /// Freigestelltes Bild und die Wahl am gespeicherten Teil merken. Das Originalfoto wird dabei nie überschrieben (W-A9).
+    private func applyStudio() {
+        guard let savedItem else { return }
+        savedItem.studioPhoto = studioImage.flatMap { ImagePrep.thumbnailJPEG($0) }
+        savedItem.useStudioPhoto = useStudio && studioImage != nil
+        try? context.save()
+    }
+
     /// Getippte Größe übernehmen: lokal, ohne neue Auswertung. Ein schon abgelegtes Teil bekommt sie mit.
     private func applySize() {
         let value = sizeText.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -427,19 +496,27 @@ struct ItemResultView: View {
             try? context.save()
             applyDecision()
         }
+        // W-14: Ohne abgelegtes Teil (unbrauchbare Auswertung) gibt es keine Übergabe.
+        guard savedItem != nil else { return }
         let text = Selling.applying(edits, to: Selling.listing(current, for: platform, price: listingPrice, shipping: Selling.shipping, confirmed: confirmed,
             parcelLine: Selling.parcelListingLine(Selling.shippingPlan(shipping, platform: platform), choice: Selling.shipping)), platform: platform)
-        shareItems = ListingHandover.items(title: text.title, text: text.text, photo: listingImage)
+        // W-12: Teilen-Inhalt und Zwischenablage jedes Mal neu aus diesem Teil, mit Vermerk, wem der Text gehört.
+        shareItems = ListingHandover.items(title: text.title, text: text.text, photo: listingImage, owner: clipboardOwner)
         handedOver = true
     }
 
     private var header: some View {
-        HStack(alignment: .top, spacing: 16) {
+        // Bei sehr großer Schrift untereinander: Neben dem Foto bliebe für den Namen kaum Platz (W-A17).
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: 16))
+        return layout {
             VStack(spacing: 8) {
                 Image(uiImage: listingImage)
                     .resizable().scaledToFill()
                     .frame(width: 104, height: 138)
                     .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
+                    .accessibilityLabel(T(useStudio && studioImage != nil ? "photo.choice.studio" : "photo.choice.original"))
                 // Als Knopf erkennbar und mit einem Wort, das sagt, was passiert (Design-Prüfung Punkt 15).
                 Button {
                     showStudio = true
@@ -453,14 +530,25 @@ struct ItemResultView: View {
                 .controlSize(.small)
                 .tint(theme.accent)
                 .accessibilityLabel(T("result.studio.a11y"))
+                if studioImage != nil {
+                    // Wählbar: Original oder freigestelltes Bild für die Übergabe.
+                    Picker(T("photo.choice"), selection: $useStudio) {
+                        Text(T("photo.choice.original")).tag(false)
+                        Text(T("photo.choice.studio")).tag(true)
+                    }
+                    .pickerStyle(.menu)
+                    .font(theme.font(.caption))
+                    .tint(theme.accent)
+                    .onChange(of: useStudio) { _, _ in applyStudio() }
+                }
             }
             .sheet(isPresented: $showStudio) {
                 PhotoStudioView(image: image) { cleaned in
+                    // W-A9: Das Original bleibt. Das freigestellte Bild kommt dazu und ist für die Übergabe vorgewählt,
+                    // weil der Verkäufer es gerade erstellt hat; er kann jederzeit zurück zum Original.
                     studioImage = cleaned
-                    if let savedItem {
-                        savedItem.photo = ImagePrep.thumbnailJPEG(cleaned)
-                        try? context.save()
-                    }
+                    useStudio = true
+                    applyStudio()
                 }
             }
             VStack(alignment: .leading, spacing: 8) {
@@ -658,6 +746,11 @@ struct ItemResultView: View {
             .tint(theme.accent)
         }
         if decision.hasPrice {
+            // W-A2: Einstellpreis und Spielraum zum Handeln, nur aus dem eigenen Preis gerechnet.
+            if let haggle = Selling.haggleText(ownPrice: decision.askingPrice, currency: currency) {
+                Text(haggle).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             KeepLinesView(decision: decision, platform: platform, selection: shipping, currency: currency)
             Divider()
             ShippingSection(selection: $shipping, suggestion: parcelSuggestion, platform: platform)
@@ -705,7 +798,12 @@ struct ItemResultView: View {
     private func saveOnly() {
         Haptics.tap()
         guard savedItem == nil else { return }
-        let item = ClosetItem(analysis: current, photo: ImagePrep.thumbnailJPEG(listingImage), strategy: strategy)
+        // W-14: Aus einer unbrauchbaren Auswertung wird kein Teil im Stapel.
+        guard Selling.mayStore(current) else { return }
+        // W-A9: Gespeichert wird immer das Original; das freigestellte Bild nur zusätzlich.
+        let item = ClosetItem(analysis: current, photo: ImagePrep.thumbnailJPEG(image), strategy: strategy)
+        item.studioPhoto = studioImage.flatMap { ImagePrep.thumbnailJPEG($0) }
+        item.useStudioPhoto = useStudio && studioImage != nil
         // Einzeln bestätigte Angaben (z. B. das Material) am Teil merken: Nur damit stehen sie später im Namen.
         item.confirmedFacts = confirmed
         context.insert(item)
@@ -738,10 +836,17 @@ struct ShareCard: View {
                 Text(brand.uppercased()).font(.caption.weight(.bold)).tracking(1.4).foregroundStyle(theme.accent)
             }
             Text(Selling.safeTitle(analysis, confirmed: confirmed)).font(.title2.weight(.bold)).foregroundStyle(.black).lineLimit(2)
+            // W-A8: Der Mangel bleibt auch auf der Karte, die geteilt wird.
+            let flaws = Selling.flawsText(analysis)
+            if !flaws.isEmpty {
+                Text(T("listing.f.flaws", flaws)).font(.subheadline).foregroundStyle(.black.opacity(0.75))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             if showPrice {
                 let price = analysis.price.normalized
                 Text(T("sharecard.price", EstimateRange.text(low: price.low, high: price.high) { Money.format($0, currency: price.currency) }))
                     .font(.headline).foregroundStyle(.black.opacity(0.75))
+                    .fixedSize(horizontal: false, vertical: true)
             }
             Text("Wiederwert").font(.footnote.weight(.semibold)).foregroundStyle(theme.accent)
         }

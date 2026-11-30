@@ -327,11 +327,25 @@ extension Selling {
         if let price, price > 0 {
             lines.append(T("listing.f.price", Money.format(price, currency: analysis.price.normalized.currency)))
         }
-        var blocks = [safeDescription(analysis, confirmed: confirmed), lines.joined(separator: "\n")]
+        var blocks = [withPrivateSale(safeDescription(analysis, confirmed: confirmed)), lines.joined(separator: "\n")]
         if platform.usesHashtags {
             blocks.append(safeHashtags(analysis, confirmed: confirmed).map { "#" + $0.replacingOccurrences(of: " ", with: "") }.joined(separator: " "))
         }
         return (title, blocks.filter { !$0.isEmpty }.joined(separator: "\n\n"))
+    }
+
+    /// „Privatverkauf“ gehört in jeden Inseratstext (W-A): Fehlt der Hinweis in der Beschreibung (oder ist sie leer),
+    /// hängt die App ihn als eigenen Satz an. Steht er schon da (deutsch oder englisch), bleibt der Text unverändert.
+    static func withPrivateSale(_ description: String) -> String {
+        let text = clean(description)
+        guard !mentionsPrivateSale(text) else { return text }
+        return text.isEmpty ? T("listing.privateSale") : text + " " + T("listing.privateSale")
+    }
+
+    /// Nennt der Text den Privatverkauf schon? Dieselbe Wortliste steht im Nachbau des Vermittler-Tests (proxy/test/export_text.ts).
+    static func mentionsPrivateSale(_ text: String) -> Bool {
+        let lower = text.lowercased()
+        return ["privatverkauf", "privater verkauf", "von privat", "private sale", "private seller"].contains { lower.contains($0) }
     }
 
     /// Angabe vorhanden und nicht als „nicht erkennbar“ markiert. Ältere Antworten ohne Hinweis gelten als belegt.
@@ -622,11 +636,19 @@ extension Selling {
 // MARK: Verhandeln und Liste (Vorlagen-Blatt Nr. 22, 28)
 
 extension Selling {
-    /// Untergrenze zum Annehmen von Angeboten: der Zielpreis der gewählten Geduld, glatt gerundet, nie über dem Inseratspreis.
-    static func acceptFrom(_ analysis: ResaleAnalysis, marketplace: String, strategy: PriceStrategy) -> Double {
-        let estimate = estimate(for: analysis, marketplace: marketplace)
-        let floor = Money.roundedToFriendly(estimate.price(for: strategy))
-        return min(floor, estimate.listingPrice(for: strategy))
+    /// Spielraum zum Handeln, nur aus dem eigenen Preis (W-A2): rund 10 % darunter, glatt gerundet.
+    /// Keine Zahl aus der groben Orientierung. `nil`, wenn kein eigener Preis da ist oder kein Betrag darunter herauskommt.
+    static func haggleFloor(ownPrice: Double) -> Double? {
+        guard ownPrice > 1 else { return nil }
+        var floor = Money.roundedToFriendly(ownPrice * 0.9)
+        if floor >= ownPrice { floor = (ownPrice * 0.9).rounded(.down) }
+        return floor > 0 && floor < ownPrice ? floor : nil
+    }
+
+    /// „Stell für 30 € ein. Faustregel zum Handeln: Angebote ab etwa 27 € annehmen …“ Nur mit bestätigtem eigenem Preis.
+    static func haggleText(ownPrice: Double?, currency: String = "EUR") -> String? {
+        guard let ownPrice, let floor = haggleFloor(ownPrice: ownPrice) else { return nil }
+        return T("result.haggle", Money.format(ownPrice, currency: currency), Money.format(floor, currency: currency))
     }
 
     /// Alle Teile als Tabelle (CSV, Semikolon, für Excel und Numbers). Auch ohne Abo.
@@ -657,6 +679,10 @@ extension Selling {
 
 extension Selling {
     static let staleDays = 14
+    /// Erinnerung an Ladenhüter: nur auf Wunsch (Schalter im Profil), nie von selbst. Standard: aus.
+    static let staleReminderKey = "wiederwert.staleReminder"
+    static func staleReminderID(for itemID: UUID) -> String { "stale-\(itemID.uuidString)" }
+    static func staleReminderWanted(_ defaults: UserDefaults = .standard) -> Bool { defaults.bool(forKey: staleReminderKey) }
 
     /// Vorschlag zum Preissenken, wenn ein Teil seit mindestens 14 Tagen online ist; nie unter dem schnellen Preis.
     static func staleSuggestion(stage: SaleStage, listedAt: Date?, askingPrice: Double, quickPrice: Double, now: Date = .now) -> Double? {
@@ -1357,7 +1383,7 @@ struct HandoverPayload: Equatable {
     let platform: ListingPlatform
     let title: String
     let text: String
-    /// Das Foto dieses Teils, so wie es am Teil gespeichert ist.
+    /// Das Foto dieses Teils für die Übergabe: das Original, oder das freigestellte Bild, wenn der Verkäufer es gewählt hat.
     let photo: Data?
     /// Pflichtangaben der Plattform, die in diesem Inserat fehlen.
     let gaps: [PlatformGap]
@@ -1407,7 +1433,7 @@ extension Selling {
                             parcelLine: parcelListingLine(shippingPlan(item.shippingSelection, platform: platform), choice: shipping))
         let own = editsOwner == item.id ? edits : [:]
         let result = applying(own, to: draft, platform: platform)
-        return HandoverPayload(itemID: item.id, platform: platform, title: result.title, text: result.text, photo: item.photo,
+        return HandoverPayload(itemID: item.id, platform: platform, title: result.title, text: result.text, photo: item.handoverPhoto,
                                gaps: platformGaps(platform: platform, hasPrice: price != nil, needsSize: needsSize(analysis),
                                                   hasSize: backing(analysis, confirmed: facts).size))
     }

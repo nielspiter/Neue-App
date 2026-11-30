@@ -92,7 +92,7 @@
 "plan.header.asking" = "Listed for %1$@ on %2$@";
 "plan.header.estimate" = "Rough guide: about %@";
 "plan.s1.title" = "Set the price";
-"plan.s1.detail" = "Choose platform and speed, we suggest the listing price.";
+"plan.s1.detail" = "Choose platform and speed. The number shown is only an estimate, you set the price yourself.";
 "plan.s1.action" = "List for %@";
 "plan.s2.title" = "Post the listing";
 "plan.s2.detail" = "Copy the texts and paste them on %@.";
@@ -115,7 +115,7 @@
 "plan.copy" = "Copy";
 "plan.copy.a11y" = "Copy %@";
 "plan.copied" = "%@ copied";
-"plan.open" = "Open %@";
+"plan.open" = "Switch to %@ and paste";
 "plan.waiting.days" = "Listed for %d day(s)";
 "plan.waiting.normal" = "Items like this usually take about %d days. Stick to your price.";
 "plan.waiting.slow" = "This is taking longer than usual. Lower the price to about %@ or renew the listing with better photos.";
@@ -136,7 +136,7 @@
 "earn.goal.left" = "%1$@ to go to your goal of %2$@";
 "earn.sold" = "Sold";
 "earn.average" = "Avg per item";
-"earn.open" = "Value in pile";
+"earn.open" = "Confirmed listing prices";
 "earn.more.title" = "There is more to earn";
 "earn.more.body" = "Most wardrobes hold many unworn items. Value the next one.";
 "earn.badges" = "Badges";
@@ -249,7 +249,7 @@
 "profile.shipping" = "Shipping in listing";
 
 /* Haggle, list */
-"result.haggle" = "List it for %1$@ and accept offers from %2$@.";
+"result.haggle" = "List it for %1$@. Rule of thumb for haggling: accept offers from about %2$@, roughly 10 %% below your price. How far you go is up to you.";
 "csv.title" = "Item";
 "csv.brand" = "Brand";
 "csv.platform" = "Platform";
@@ -265,7 +265,7 @@
 "check.done" = "Done";
 "stack.search" = "Search item or brand";
 "stale.title" = "Slow seller";
-"stale.body" = "%1$@ has been online for 14 days. Lower it to %2$@?";
+"stale.body" = "%1$@ has been online for 14 days. Lower it to about %2$@?";
 "stale.push.title" = "Online for 14 days";
 "stale.push.body" = "%@ has no buyer yet. A slightly lower price often helps.";
 "profile.evening" = "Evening round at 7 pm";
@@ -291,7 +291,7 @@
 "week.listed" = "listed";
 "week.sold" = "sold";
 "week.earned" = "earned";
-"result.open.platform" = "Save photo and open %@";
+"result.open.platform" = "Save photo, switch to %@ and paste";
 "common.done" = "Done";
 "tab.bargain" = "Check offer";
 "stack.total" = "Confirmed listing prices";
@@ -348,8 +348,8 @@
 "recent.title" = "Your sales as a guide";
 "result.labelHint.brand" = "Brand missing";
 "result.labelHint.size" = "Size missing";
-"result.source.table" = "From a fixed table by item group, price class and condition (medians of sold eBay items from 29 Nov 2026). The lower values for Kleinanzeigen and eBay are estimates and not checked.";
-"result.source.model" = "AI estimate using reference values from sold eBay items from 29 Nov 2026. There is no fixed price table for this kind of item yet.";
+"result.source.table" = "Only an estimate: from a fixed table by item group, price class and condition (as of 29 Nov 2026, built from eBay data). The number does not say what your item will fetch. Real sales of similar items are only shown under “View sold items”. The lower values for Kleinanzeigen and eBay are estimates and not checked.";
+"result.source.model" = "Only an estimate: AI estimate using reference values from eBay data (as of 29 Nov 2026). There is no fixed price table for this kind of item yet. Real sales of similar items are only shown under “View sold items”.";
 "proceeds.calc" = "%1$@ − %2$@ fee − postage: %3$@ = %4$@ (fees on %5$@, as of %6$@)";
 "proceeds.shipping.buyer" = "paid by the buyer";
 "proceeds.shipping.own" = "%@ paid by you";
@@ -397,7 +397,7 @@
 "stack.next.list" = "Next: post ready listings (%d)";
 "stack.next.sold" = "Next: record your sales";
 "stack.next.scan" = "Next: photograph a new item";
-"check.price.orientation" = "Price open: %@";
+"check.price.orientation" = "Price open. Rough guide: %@";
 "check.price.confirm" = "Confirm price";
 "handover.price.title" = "Price open: rough guide %@";
 "handover.price.body" = "Only a rough guide. Comparable sales can differ a lot.";
@@ -587,3 +587,17 @@
 "consent.note.ebay" = "Separately: if you later tap “See sold items”, only a search term goes to eBay. No photo, and only on that tap.";
 "core.settings.privacy.title" = "Your inventory is stored only on your iPhone";
 "core.settings.privacy.body" = "No account. For the analysis, your photos and certain details (language, country, your answers on marketplaces and goal, your note on the photo) go through our relay to the AI service %@. We store none of it. Under its terms the service does not use requests for training and may keep them briefly. Separately: with “See sold items”, only a search term goes to eBay.";
+
+/* Agent L: Einreich-Stand (W-A9 Originalfoto, Privatverkauf, Ladenhüter nur auf Wunsch, W-A8 Mangel-Foto, Herkunft der Preiszahlen) */
+"listing.privateSale" = "Private sale.";
+"photo.choice" = "Photo for the handover";
+"photo.choice.original" = "Original";
+"photo.choice.studio" = "Cut-out";
+"handover.flawPhoto" = "The text names the flaw: %1$@. Upload a photo of it on %2$@ too.";
+"profile.stale" = "Remind me of slow sellers";
+"profile.stale.note" = "Only if you switch this on: once, 14 days after you confirmed a listing as online.";
+"plan.listFor.origin" = "Only an estimate: rough guide with some room to haggle. You set your price yourself.";
+"plan.where.origin" = "The numbers are only estimates (rough guide).";
+"plan.s1.own" = "Type your own price or go on without one: on the item in your pile, in the “Price” card.";
+"price.estimated" = "%@, only an estimate";
+"result.gap.short" = "On %1$@ this will still be missing: %2$@. You add it there yourself, Wiederwert makes nothing up.";

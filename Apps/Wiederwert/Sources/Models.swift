@@ -137,7 +137,12 @@ final class ClosetItem {
     var title: String = ""
     var brand: String = ""
     var analysisData: Data?
+    /// Das Originalfoto des Teils. Es bleibt immer gespeichert, auch wenn ein freigestelltes Bild dazukommt (W-A9).
     @Attribute(.externalStorage) var photo: Data?
+    /// Freigestelltes Bild aus dem Fotostudio: nur zusätzlich, nie anstelle des Originals.
+    @Attribute(.externalStorage) var studioPhoto: Data?
+    /// Der Verkäufer hat das freigestellte Bild für die Übergabe gewählt. Standard: das Original.
+    var useStudioPhoto: Bool = false
     var stageRaw: Int = 0
     var strategyRaw: String = "fair"
     /// Preis, zu dem das Teil inseriert wird.
@@ -189,6 +194,9 @@ final class ClosetItem {
         get { Set(confirmedFactsRaw.split(separator: ",").map(String.init)) }
         set { confirmedFactsRaw = newValue.sorted().joined(separator: ",") }
     }
+
+    /// Foto für die Übergabe: das Original, außer der Verkäufer hat das freigestellte Bild gewählt (und es gibt eines).
+    var handoverPhoto: Data? { useStudioPhoto ? (studioPhoto ?? photo) : photo }
 
     /// Herkunft des Inseratspreises; leer (ältere Teile) zählt als eingetippt.
     var origin: PriceOrigin { PriceOrigin(rawValue: priceOrigin) ?? .own }

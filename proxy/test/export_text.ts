@@ -40,6 +40,14 @@ function shorten(text: string, limit: number): string {
   return space > limit / 2 ? cut.slice(0, space) : cut;
 }
 
+/** Wie Selling.withPrivateSale: Fehlt „Privatverkauf“ in der Beschreibung, hängt die App den Hinweis an. */
+export function withPrivateSale(description: string, strings: Strings): string {
+  const text = description.trim();
+  const lower = text.toLowerCase();
+  if (["privatverkauf", "privater verkauf", "von privat", "private sale", "private seller"].some((word) => lower.includes(word))) return text;
+  return text === "" ? strings["listing.privateSale"] : `${text} ${strings["listing.privateSale"]}`;
+}
+
 /** Titel und Export-Text wie Selling.listing (ohne Paketzeile). */
 export function exportText(c: ExportCase, strings: Strings): { title: string; text: string } {
   const a = c.analysis;
@@ -66,7 +74,7 @@ export function exportText(c: ExportCase, strings: Strings): { title: string; te
   if (flaws.length > 0) lines.push(t("listing.f.flaws", flaws.join(", ")));
   if (c.shipping) lines.push(t(`listing.f.shipping.${c.shipping}`));
   if (c.price !== null && c.price > 0) lines.push(t("listing.f.price", money(c.price, a.price?.currency ?? "EUR")));
-  const blocks = [safeDescription(a, confirmed), lines.join("\n")];
+  const blocks = [withPrivateSale(safeDescription(a, confirmed), strings), lines.join("\n")];
   if (c.platform === "vinted") blocks.push(safeHashtags(a, confirmed).map((tag) => "#" + tag.split(" ").join("")).join(" "));
   return { title, text: blocks.filter(Boolean).join("\n\n") };
 }

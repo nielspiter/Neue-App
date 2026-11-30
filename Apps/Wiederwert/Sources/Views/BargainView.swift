@@ -230,7 +230,8 @@ struct BargainResultView: View {
                                 ForEach(analysis.condition.flaws, id: \.self) { flaw in
                                     // Kopierbare Frage an den Verkäufer, zum Einfügen in den Chat der Plattform.
                                     Button {
-                                        UIPasteboard.general.string = T("bargain.ask.prefix", flaw)
+                                        // W-12: Als eigener Text vermerkt, damit er nicht im nächsten Inseratsentwurf landet.
+                                        HandoverClipboard.copy(T("bargain.ask.prefix", flaw), owner: "bargain")
                                         Haptics.tick()
                                         copiedQuestion = flaw
                                     } label: {
@@ -241,6 +242,7 @@ struct BargainResultView: View {
                                             Spacer(minLength: 4)
                                             Image(systemName: copiedQuestion == flaw ? "checkmark" : "doc.on.doc").font(.footnote)
                                                 .foregroundStyle(theme.accent)
+                                                .accessibilityHidden(true)
                                         }
                                     }
                                     .buttonStyle(.plain)
@@ -273,12 +275,12 @@ struct BargainResultView: View {
                         save()
                         onDone()
                     } label: {
-                        Label(T("bargain.save"), systemImage: "checkmark").lineLimit(1).minimumScaleFactor(0.8)
+                        Label(T("bargain.save"), systemImage: "checkmark").lineLimit(2).minimumScaleFactor(0.8)
                     }
                     .buttonStyle(.primary)
                     .disabled(asking == nil)
                     Button(T("bargain.next"), action: { save(); onRetake() })
-                        .lineLimit(1).minimumScaleFactor(0.8)
+                        .lineLimit(2).minimumScaleFactor(0.8)
                         .font(theme.font(.subheadline, weight: .semibold))
                         .tint(theme.accent)
                 }

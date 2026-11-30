@@ -1,4 +1,5 @@
 import XCTest
+import SwiftData
 import PhotoCore
 @testable import Wiederwert
 
@@ -164,12 +165,90 @@ final class WiederwertTests: XCTestCase {
         XCTAssertTrue(both.contains(T("listing.f.shipping.both")))
     }
 
-    func testAcceptFromIsNeverAboveListingPrice() throws {
-        let analysis = try demo()
-        for strategy in PriceStrategy.allCases {
-            XCTAssertLessThanOrEqual(Selling.acceptFrom(analysis, marketplace: "vinted", strategy: strategy),
-                                     Selling.listingPrice(analysis, marketplace: "vinted", strategy: strategy))
+    /// W-A2: Einstellpreis und Untergrenze kommen nur aus dem eigenen Preis, nie aus der groben Orientierung.
+    func testHaggleFloorComesOnlyFromOwnPrice() throws {
+        XCTAssertEqual(Selling.haggleFloor(ownPrice: 30), 25)
+        XCTAssertEqual(Selling.haggleFloor(ownPrice: 10), 9)
+        XCTAssertNil(Selling.haggleFloor(ownPrice: 0))
+        XCTAssertNil(Selling.haggleFloor(ownPrice: 1))
+        for price in stride(from: 2.0, through: 600, by: 1) {
+            let floor = try XCTUnwrap(Selling.haggleFloor(ownPrice: price), "\(price)")
+            XCTAssertLessThan(floor, price)
+            XCTAssertGreaterThan(floor, 0)
         }
+        XCTAssertNil(Selling.haggleText(ownPrice: nil))
+        let text = try XCTUnwrap(Selling.haggleText(ownPrice: 30))
+        XCTAssertTrue(text.contains(Money.format(30, currency: "EUR")))
+        XCTAssertTrue(text.contains(Money.format(25, currency: "EUR")))
+    }
+
+    /// W-A: „Privatverkauf“ steht in jedem Inseratstext, auch wenn die Auswertung ihn weglässt; doppelt steht er nie.
+    func testPrivateSaleIsInEveryListingText() throws {
+        var analysis = try demo()
+        analysis.listing.description = "Warmer Pullover mit Zopfmuster."
+        for platform in ListingPlatform.allCases {
+            let text = Selling.listing(analysis, for: platform, price: nil).text
+            XCTAssertTrue(text.contains(T("listing.privateSale")), platform.rawValue)
+        }
+        analysis.listing.description = ""
+        XCTAssertTrue(Selling.listing(analysis, for: .ebay, price: nil).text.hasPrefix(T("listing.privateSale")))
+        XCTAssertEqual(Selling.withPrivateSale("Schöne Jacke. Privatverkauf, daher keine Rücknahme."), "Schöne Jacke. Privatverkauf, daher keine Rücknahme.")
+        XCTAssertEqual(Selling.withPrivateSale("Nice jacket. Private sale."), "Nice jacket. Private sale.")
+        XCTAssertEqual(Selling.withPrivateSale("Schöne Jacke."), "Schöne Jacke. " + T("listing.privateSale"))
+    }
+
+    /// Die Ladenhüter-Erinnerung gibt es nur auf Wunsch: ohne den Schalter im Profil ist sie aus.
+    func testStaleReminderIsOffUntilTheSellerAsksForIt() throws {
+        let name = "wiederwert.test.stale"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defaults.removePersistentDomain(forName: name)
+        XCTAssertFalse(Selling.staleReminderWanted(defaults))
+        defaults.set(true, forKey: Selling.staleReminderKey)
+        XCTAssertTrue(Selling.staleReminderWanted(defaults))
+        defaults.removePersistentDomain(forName: name)
+    }
+
+    /// W-A21: Bestand lesen, als Tabelle ausgeben und löschen braucht weder Abo noch Gratis-Teil. Diese Wege fassen
+    /// den Zugang (`AccessGate`, `Purchases`) gar nicht an; gesperrt ist ohne Abo nur eine neue Auswertung (Kern: `canScan`).
+    @MainActor
+    func testStockIsReadableExportableAndDeletableWithoutAnyAccess() throws {
+        let container = try ModelContainer(for: ClosetItem.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let context = container.mainContext
+        let first = ClosetItem(analysis: try demo(), photo: Data([1]), strategy: .fair)
+        let second = ClosetItem(analysis: try demo(), photo: nil, strategy: .fair)
+        second.stage = .done
+        second.soldPrice = 20
+        context.insert(first)
+        context.insert(second)
+        try context.save()
+        // Lesen
+        let stored = try context.fetch(FetchDescriptor<ClosetItem>())
+        XCTAssertEqual(stored.count, 2)
+        XCTAssertFalse(Selling.stack(stored).isEmpty)
+        // Exportieren: eine Kopfzeile und je Teil eine Zeile, auch für Verkauftes.
+        let csv = Selling.csv(stored)
+        XCTAssertEqual(csv.components(separatedBy: "\n").count, 3)
+        XCTAssertTrue(csv.contains(Selling.safeTitle(of: first)))
+        XCTAssertTrue(csv.contains("20.00"))
+        // Löschen
+        for item in stored { context.delete(item) }
+        try context.save()
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<ClosetItem>()), 0)
+    }
+
+    /// W-A9: Das Original bleibt gespeichert; das freigestellte Bild kommt nur dazu und geht nur auf Wunsch in die Übergabe.
+    func testOriginalPhotoStaysAndStudioPhotoIsOnlyAnOption() throws {
+        let item = ClosetItem(analysis: try demo(), photo: Data([1, 2, 3]), strategy: .fair)
+        XCTAssertEqual(item.handoverPhoto, Data([1, 2, 3]))
+        item.studioPhoto = Data([7, 7])
+        XCTAssertEqual(item.photo, Data([1, 2, 3]))
+        XCTAssertEqual(item.handoverPhoto, Data([1, 2, 3]), "Ohne Wahl geht das Original in die Übergabe")
+        item.useStudioPhoto = true
+        XCTAssertEqual(item.handoverPhoto, Data([7, 7]))
+        XCTAssertEqual(item.photo, Data([1, 2, 3]))
+        XCTAssertEqual(Selling.handoverPayload(for: item, platform: .vinted)?.photo, Data([7, 7]))
+        item.studioPhoto = nil
+        XCTAssertEqual(item.handoverPhoto, Data([1, 2, 3]), "Ohne freigestelltes Bild immer das Original")
     }
 
     func testStaleSuggestionAfterTwoWeeksNeverBelowQuickPrice() {

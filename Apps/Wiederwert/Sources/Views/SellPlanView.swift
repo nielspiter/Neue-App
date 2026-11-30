@@ -93,10 +93,12 @@ struct SellPlanView: View {
         HStack(spacing: 14) {
             ItemThumb(data: item.photo, size: 64)
             VStack(alignment: .leading, spacing: 4) {
-                Text(Selling.safeTitle(of: item)).font(theme.heading(.title3)).lineLimit(2)
+                Text(Selling.safeTitle(of: item)).font(theme.heading(.title3))
+                    .fixedSize(horizontal: false, vertical: true)
                 Text(headerDetail(analysis))
                     .font(theme.font(.subheadline))
                     .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
         }
@@ -148,29 +150,36 @@ struct SellPlanView: View {
 
     // MARK: Schritt 1: Preis und Marktplatz
 
+    /// Alle Zahlen dieses Schritts stammen aus der groben Orientierung: Sie stehen nur mit „etwa“ und mit ihrer Herkunft
+    /// („nur geschätzt“) da (Nr. 38, W-A1). Zum eigenen Preis wird eine davon erst durch den Tipp auf den Knopf.
     private func priceStep(_ analysis: ResaleAnalysis) -> some View {
         let estimate = Selling.estimate(for: analysis, marketplace: item.marketplace)
         let listing = estimate.listingPrice(for: item.strategy)
+        func about(_ value: Double) -> String { T("result.orientation.range", Money.format(value, currency: estimate.currency)) }
         return VStack(alignment: .leading, spacing: 14) {
             SectionHeader(T("plan.where"))
-            HStack(spacing: 8) {
+            // Untereinander statt nebeneinander: Name und „etwa …“ bleiben auch bei großer Schrift ganz lesbar (W-A17).
+            VStack(spacing: 8) {
                 ForEach(Selling.orderedMarkets(analysis)) { quote in
                     let isSelected = quote.marketplace == item.marketplace
                     Button {
                         Haptics.tick()
                         withAnimation(.spring(response: 0.3)) { item.marketplace = quote.marketplace }
                     } label: {
-                        VStack(spacing: 4) {
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
                             Text(Marketplaces.find(quote.marketplace)?.name ?? quote.marketplace.capitalized)
                                 .font(theme.font(.subheadline, weight: .semibold))
-                                .lineLimit(1).minimumScaleFactor(0.7)
-                            Text(Money.format(quote.typical, currency: estimate.currency))
-                                .font(theme.font(.caption)).monospacedDigit()
-                                .foregroundStyle(isSelected ? theme.onAccent.opacity(0.85) : .secondary)
+                                .multilineTextAlignment(.leading)
+                            Spacer(minLength: 8)
+                            if showPrice {
+                                Text(about(quote.typical))
+                                    .font(theme.font(.caption)).monospacedDigit()
+                                    .foregroundStyle(isSelected ? theme.onAccent.opacity(0.85) : .secondary)
+                            }
                         }
                         .foregroundStyle(isSelected ? theme.onAccent : .primary)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 10)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.vertical, 10).padding(.horizontal, 14)
                         .background(
                             isSelected ? theme.actionFill : AnyShapeStyle(Color.secondary.opacity(0.1)),
                             in: RoundedRectangle(cornerRadius: 12, style: .continuous)
@@ -180,39 +189,51 @@ struct SellPlanView: View {
                     .accessibilityAddTraits(isSelected ? .isSelected : [])
                 }
             }
-            SectionHeader(T("plan.howFast"))
-            Card {
-                VStack(alignment: .leading, spacing: 14) {
-                    PriceStrategyPicker(estimate: estimate, selection: Binding(get: { item.strategy }, set: { item.strategy = $0 }))
-                    Text(item.strategy.detail).font(theme.font(.footnote)).foregroundStyle(.secondary)
-                    Divider()
-                    HStack(alignment: .firstTextBaseline) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(T("plan.listFor")).font(theme.font(.subheadline, weight: .semibold))
-                            Text(T("plan.listFor.hint")).font(theme.font(.caption)).foregroundStyle(.secondary)
+            if showPrice {
+                Text(T("plan.where.origin")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                SectionHeader(T("plan.howFast"))
+                Card {
+                    VStack(alignment: .leading, spacing: 14) {
+                        // Nur die drei Wörter; die Zahl dazu steht einmal darunter, mit „etwa“.
+                        Picker(T("plan.howFast"), selection: Binding(get: { item.strategy }, set: { item.strategy = $0 })) {
+                            ForEach(PriceStrategy.allCases) { Text($0.title).tag($0) }
                         }
-                        Spacer()
-                        Text(Money.format(listing, currency: estimate.currency))
-                            .font(.system(size: 34, weight: .heavy, design: theme.fontDesign))
-                            .monospacedDigit()
-                            .foregroundStyle(theme.accent)
-                            .contentTransition(.numericText())
+                        .pickerStyle(.segmented)
+                        Text(item.strategy.detail).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Divider()
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(T("plan.listFor")).font(theme.font(.subheadline, weight: .semibold))
+                            Text(about(listing))
+                                .font(theme.heading(.title))
+                                .monospacedDigit()
+                                .foregroundStyle(theme.accent)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Text(T("plan.listFor.origin")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        .accessibilityElement(children: .combine)
                     }
                 }
-            }
-            Button {
-                Haptics.success()
-                withAnimation(.spring) {
-                    item.askingPrice = listing
-                    // Bewusst mit einem Tipp gewählt: zählt als eigener Preis, die Herkunft bleibt sichtbar.
-                    item.priceOrigin = PriceOrigin.chosen.rawValue
-                    item.stage = .priced
+                Button {
+                    Haptics.success()
+                    withAnimation(.spring) {
+                        item.askingPrice = listing
+                        // Bewusst mit einem Tipp gewählt: zählt als eigener Preis, die Herkunft bleibt sichtbar.
+                        item.priceOrigin = PriceOrigin.chosen.rawValue
+                        item.stage = .priced
+                    }
+                    save()
+                } label: {
+                    Text(T("price.step.useMid", Money.format(listing, currency: estimate.currency)))
+                        .multilineTextAlignment(.center)
                 }
-                save()
-            } label: {
-                Text(T("plan.s1.action", Money.format(listing, currency: estimate.currency)))
+                .buttonStyle(.primary)
             }
-            .buttonStyle(.primary)
+            // Eigener Preis oder bewusst ohne Preis: am Teil selbst, dort steht die ganze Preiswahl.
+            Text(T("plan.s1.own")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -235,12 +256,18 @@ struct SellPlanView: View {
             copyCard(label: T("plan.listing.text"), text: draft.text)
             if showPrice, let entry = Selling.stackPrice(of: item) {
                 copyCard(label: T("plan.listing.price"), text: Money.format(entry.price, currency: analysis.price.normalized.currency))
+                // W-A2: Einstellpreis und Spielraum zum Handeln, nur aus dem eigenen Preis.
+                if let haggle = Selling.haggleText(ownPrice: entry.price, currency: analysis.price.normalized.currency) {
+                    Text(haggle).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             } else if showPrice, Selling.priceUnconfirmed(item) {
                 // Nr. 37/38: übernommene Orientierung erst mit einem bewussten Tipp zum eigenen Preis machen, bis dahin nur die Spanne.
                 VStack(alignment: .leading, spacing: 6) {
                     Text(T("plan.listing.price")).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
-                    Text([T("stack.task.setPrice"), Selling.orientationRangeText(of: item)].compactMap { $0 }.joined(separator: " · "))
+                    Text([T("stack.task.setPrice"), Selling.orientationRangeText(of: item).map { T("price.estimated", $0) }].compactMap { $0 }.joined(separator: " · "))
                         .font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(Color.openText)
+                        .fixedSize(horizontal: false, vertical: true)
                     Button(T("stackitem.price.choose", Money.format(item.askingPrice, currency: analysis.price.normalized.currency))) {
                         Haptics.tick()
                         item.priceOrigin = PriceOrigin.chosen.rawValue
@@ -263,7 +290,8 @@ struct SellPlanView: View {
                     .font(theme.font(.caption)).foregroundStyle(Color.openText)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            if let photo = item.photo.flatMap(UIImage.init(data:)), Handover.canSaveToPhotos {
+            // W-A9: das Foto, das der Verkäufer für die Übergabe gewählt hat (Standard: das Original).
+            if let photo = item.handoverPhoto.flatMap(UIImage.init(data:)), Handover.canSaveToPhotos {
                 Button {
                     Task {
                         let saved = await Handover.saveToPhotos([photo])
@@ -295,6 +323,7 @@ struct SellPlanView: View {
             }
             .buttonStyle(.primary)
             Text(T("plan.listing.photos")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -354,8 +383,14 @@ struct SellPlanView: View {
                             .font(theme.font(.subheadline)).foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    // Nr. 38: keine feste Untergrenze aus der schwachen Schätzung, nur die Spanne mit „etwa“ und Herkunft.
-                    if showPrice, let range = Selling.orientationRangeText(analysis) {
+                    // W-A2: Einstellpreis und Spielraum zum Handeln nur aus dem eigenen Preis. Ohne eigenen Preis steht
+                    // nur die grobe Spanne mit „etwa“ und Herkunft da, keine feste Untergrenze (Nr. 38).
+                    if showPrice, let haggle = Selling.haggleText(ownPrice: Selling.stackPrice(of: item)?.price, currency: estimate.currency) {
+                        Divider()
+                        Label(haggle, systemImage: "info.circle")
+                            .font(theme.font(.subheadline))
+                            .fixedSize(horizontal: false, vertical: true)
+                    } else if showPrice, let range = Selling.orientationRangeText(analysis) {
                         Divider()
                         Label(T("plan.waiting.floor", range), systemImage: "info.circle")
                             .font(theme.font(.subheadline))
@@ -459,15 +494,18 @@ struct SellPlanView: View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 18) {
                 Text(T("sold.question")).font(theme.heading(.title2))
+                    .fixedSize(horizontal: false, vertical: true)
                 HStack(alignment: .firstTextBaseline) {
                     TextField("0", text: $soldPriceText)
                         .keyboardType(.decimalPad)
+                        .accessibilityLabel(T("sold.question"))
                         .font(.system(size: 52, weight: .heavy, design: theme.fontDesign))
                         .monospacedDigit()
                     Text(Selling.symbol(for: item.analysis?.price.normalized.currency ?? "EUR"))
                         .font(.system(size: 34, weight: .bold, design: theme.fontDesign)).foregroundStyle(.secondary)
                 }
                 Text(T("sold.hint")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
                 Spacer()
                 Button(T("sold.confirm")) { markSold() }
                     .buttonStyle(.primary)
@@ -516,6 +554,7 @@ struct SellPlanView: View {
                             Image(systemName: "checkmark.circle").foregroundStyle(theme.accent)
                             Text(tip).font(theme.font(.subheadline))
                                 .fixedSize(horizontal: false, vertical: true)
+                                .frame(maxWidth: .infinity, alignment: .leading)
                         }
                     }
                 }
@@ -589,5 +628,7 @@ struct ItemThumb: View {
         }
         .frame(width: size, height: size * 1.25)
         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        // Schmuckbild: Der Name des Teils steht daneben als Text (VoiceOver liest kein namenloses „Bild“).
+        .accessibilityHidden(true)
     }
 }

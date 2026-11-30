@@ -227,6 +227,8 @@ struct ProfileScreen: View {
     @AppStorage(Selling.showPriceKey) private var showPrice = true
     @AppStorage(Selling.shippingKey) private var shippingRaw = ""
     @AppStorage("wiederwert.eveningRound") private var eveningRound = false
+    /// Erinnerung an Ladenhüter: nur auf Wunsch, Standard aus.
+    @AppStorage(Selling.staleReminderKey) private var staleReminder = false
 
     var body: some View {
         NavigationStack {
@@ -255,6 +257,25 @@ struct ProfileScreen: View {
                                 }
                             }
                         }
+                    Toggle(isOn: $staleReminder) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(T("profile.stale"))
+                            Text(T("profile.stale.note")).font(.footnote).foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    .onChange(of: staleReminder) { _, on in
+                        Task {
+                            if on {
+                                // Gilt für Inserate, die ab jetzt als online bestätigt werden.
+                                if !(await Reminders.requestPermission()) { staleReminder = false }
+                            } else {
+                                // Ausschalten nimmt auch schon geplante Erinnerungen zurück.
+                                let all = (try? context.fetch(FetchDescriptor<ClosetItem>())) ?? []
+                                Reminders.cancel(all.map { Selling.staleReminderID(for: $0.id) })
+                            }
+                        }
+                    }
                     Stepper(value: Binding(get: { goalStored > 0 ? goalStored : 100 }, set: { goalStored = $0 }), in: 25...5000, step: 25) {
                         HStack {
                             Text(T("profile.goal"))

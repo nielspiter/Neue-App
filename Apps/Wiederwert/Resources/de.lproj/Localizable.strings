@@ -92,7 +92,7 @@
 "plan.header.asking" = "Inseriert für %1$@ bei %2$@";
 "plan.header.estimate" = "Grobe Orientierung: etwa %@";
 "plan.s1.title" = "Preis festlegen";
-"plan.s1.detail" = "Wähle Plattform und Tempo, wir schlagen den Inseratspreis vor.";
+"plan.s1.detail" = "Wähle Plattform und Tempo. Die Zahl dazu ist nur geschätzt, den Preis legst du selbst fest.";
 "plan.s1.action" = "Für %@ inserieren";
 "plan.s2.title" = "Inserat einstellen";
 "plan.s2.detail" = "Texte kopieren und bei %@ einfügen.";
@@ -115,7 +115,7 @@
 "plan.copy" = "Kopieren";
 "plan.copy.a11y" = "%@ kopieren";
 "plan.copied" = "%@ kopiert";
-"plan.open" = "%@ öffnen";
+"plan.open" = "Zu %@ wechseln und einfügen";
 "plan.waiting.days" = "Im Verkauf seit %d Tag(en)";
 "plan.waiting.normal" = "Solche Teile brauchen meist etwa %d Tage. Bleib bei deinem Preis.";
 "plan.waiting.slow" = "Das dauert länger als üblich. Senke den Preis auf etwa %@ oder erneuere das Inserat mit besseren Fotos.";
@@ -136,7 +136,7 @@
 "earn.goal.left" = "Noch %1$@ bis zu deinem Ziel von %2$@";
 "earn.sold" = "Verkauft";
 "earn.average" = "Ø pro Teil";
-"earn.open" = "Wert im Stapel";
+"earn.open" = "Bestätigte Inseratspreise";
 "earn.more.title" = "Da geht noch mehr";
 "earn.more.body" = "Im Schnitt liegen in jedem Schrank viele ungetragene Teile. Bewerte das nächste.";
 "earn.badges" = "Abzeichen";
@@ -249,7 +249,7 @@
 "profile.shipping" = "Versandart im Inserat";
 
 /* Verhandeln, Liste */
-"result.haggle" = "Stell für %1$@ ein und nimm Angebote ab %2$@ an.";
+"result.haggle" = "Stell für %1$@ ein. Faustregel zum Handeln: Angebote ab etwa %2$@ annehmen, das sind rund 10 %% unter deinem Preis. Wie weit du nachgibst, entscheidest du.";
 "csv.title" = "Teil";
 "csv.brand" = "Marke";
 "csv.platform" = "Plattform";
@@ -265,7 +265,7 @@
 "check.done" = "Fertig";
 "stack.search" = "Teil oder Marke suchen";
 "stale.title" = "Ladenhüter";
-"stale.body" = "%1$@ ist seit 14 Tagen online. Auf %2$@ senken?";
+"stale.body" = "%1$@ ist seit 14 Tagen online. Auf etwa %2$@ senken?";
 "stale.push.title" = "Seit 14 Tagen online";
 "stale.push.body" = "%@ hat noch keinen Käufer. Ein etwas niedrigerer Preis hilft oft.";
 "profile.evening" = "Abend-Runde um 19 Uhr";
@@ -291,7 +291,7 @@
 "week.listed" = "eingestellt";
 "week.sold" = "verkauft";
 "week.earned" = "eingenommen";
-"result.open.platform" = "Foto sichern und %@ öffnen";
+"result.open.platform" = "Foto sichern, zu %@ wechseln und einfügen";
 "common.done" = "Fertig";
 "tab.bargain" = "Angebot prüfen";
 "stack.total" = "Bestätigte Inseratspreise";
@@ -348,8 +348,8 @@
 "recent.title" = "Deine Verkäufe als Richtwert";
 "result.labelHint.brand" = "Marke fehlt";
 "result.labelHint.size" = "Größe fehlt";
-"result.source.table" = "Aus einer festen Tabelle nach Warengruppe, Preisklasse und Zustand (Mediane verkaufter eBay-Artikel vom 29.11.2026). Die Abschläge für Kleinanzeigen und eBay sind geschätzt und nicht nachgeprüft.";
-"result.source.model" = "Schätzung der KI mit Richtwerten aus verkauften eBay-Artikeln vom 29.11.2026. Für diese Art von Gegenstand gibt es noch keine feste Preistabelle.";
+"result.source.table" = "Nur geschätzt: aus einer festen Tabelle nach Warengruppe, Preisklasse und Zustand (Stand 29.11.2026, aus eBay-Daten gebildet). Die Zahl sagt nicht, was dein Teil einbringt. Echte Verkäufe ähnlicher Teile siehst du nur über „Verkäufe ansehen“. Die Abschläge für Kleinanzeigen und eBay sind geschätzt und nicht nachgeprüft.";
+"result.source.model" = "Nur geschätzt: Schätzung der KI mit Richtwerten aus eBay-Daten (Stand 29.11.2026). Für diese Art von Gegenstand gibt es noch keine feste Preistabelle. Echte Verkäufe ähnlicher Teile siehst du nur über „Verkäufe ansehen“.";
 "proceeds.calc" = "%1$@ − %2$@ Gebühr − Porto: %3$@ = %4$@ (Gebühren bei %5$@, Stand %6$@)";
 "proceeds.shipping.buyer" = "zahlt der Käufer";
 "proceeds.shipping.own" = "%@ trägst du";
@@ -397,7 +397,7 @@
 "stack.next.list" = "Als Nächstes: fertige Inserate einstellen (%d)";
 "stack.next.sold" = "Als Nächstes: Verkäufe eintragen";
 "stack.next.scan" = "Als Nächstes: neues Teil fotografieren";
-"check.price.orientation" = "Preis offen: %@";
+"check.price.orientation" = "Preis offen. Grobe Orientierung: %@";
 "check.price.confirm" = "Preis bestätigen";
 "handover.price.title" = "Preis offen: grobe Orientierung %@";
 "handover.price.body" = "Nur grobe Orientierung. Vergleichsverkäufe können deutlich abweichen.";
@@ -587,3 +587,17 @@
 "consent.note.ebay" = "Getrennt davon: Tippst du später auf „Verkaufte Artikel ansehen“, geht nur ein Suchbegriff an eBay. Kein Foto, und nur bei diesem Tipp.";
 "core.settings.privacy.title" = "Dein Bestand wird nur auf dem iPhone gespeichert";
 "core.settings.privacy.body" = "Kein Konto. Zur Auswertung gehen deine Fotos und bestimmte Angaben (Sprache, Land, deine Antworten zu Marktplätzen und Ziel, dein Text zum Foto) über unseren Vermittler an den KI-Dienst %@. Von uns wird davon nichts gespeichert. Der Dienst nutzt Anfragen nach seinen Bedingungen nicht zum Training und kann sie kurz vorhalten. Getrennt davon: Bei „Verkaufte Artikel ansehen“ geht nur ein Suchbegriff an eBay.";
+
+/* Agent L: Einreich-Stand (W-A9 Originalfoto, Privatverkauf, Ladenhüter nur auf Wunsch, W-A8 Mangel-Foto, Herkunft der Preiszahlen) */
+"listing.privateSale" = "Privatverkauf.";
+"photo.choice" = "Foto für die Übergabe";
+"photo.choice.original" = "Original";
+"photo.choice.studio" = "Freigestellt";
+"handover.flawPhoto" = "Im Text steht der Mangel: %1$@. Lade bei %2$@ auch ein Foto davon hoch.";
+"profile.stale" = "An Ladenhüter erinnern";
+"profile.stale.note" = "Nur wenn du das einschaltest: einmal, 14 Tage nachdem du ein Inserat als online bestätigt hast.";
+"plan.listFor.origin" = "Nur geschätzt: grobe Orientierung mit etwas Platz zum Handeln. Deinen Preis legst du selbst fest.";
+"plan.where.origin" = "Die Zahlen sind nur geschätzt (grobe Orientierung).";
+"plan.s1.own" = "Eigenen Preis eintippen oder ohne Preis weitermachen: am Teil im Stapel, in der Karte „Preis“.";
+"price.estimated" = "%@, nur geschätzt";
+"result.gap.short" = "Bei %1$@ fehlt dann noch: %2$@. Das ergänzt du dort selbst, Wiederwert erfindet nichts.";

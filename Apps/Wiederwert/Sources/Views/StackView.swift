@@ -301,7 +301,8 @@ private struct StackRow: View {
         guard showPrice else { return task.title }
         if task == .setPrice {
             // Nr. 38: offene Orientierung nur als Spanne mit „etwa“.
-            return [task.title, Selling.orientationRangeText(of: item)].compactMap { $0 }.joined(separator: " · ")
+            // W-A1: Die Zahl trägt ihre Herkunft („nur geschätzt“).
+            return [task.title, Selling.orientationRangeText(of: item).map { T("price.estimated", $0) }].compactMap { $0 }.joined(separator: " · ")
         }
         if task == .ship, item.soldPrice > 0 { return "\(task.title) · \(Money.format(item.soldPrice, currency: currency))" }
         if let entry = Selling.stackPrice(of: item) { return "\(task.title) · \(Money.format(entry.price, currency: currency))" }
@@ -472,6 +473,12 @@ struct StackItemView: View {
                             editingPrice = true
                         }
                         .font(theme.font(.subheadline, weight: .semibold)).tint(theme.accent)
+                        .accessibilityLabel(T("plan.listing.price") + ": " + T("stackitem.price.change"))
+                    }
+                    // W-A2: Einstellpreis und Spielraum zum Handeln, nur aus dem eigenen Preis.
+                    if let haggle = Selling.haggleText(ownPrice: own.price, currency: currency) {
+                        Text(haggle).font(theme.font(.caption)).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 } else {
                     // Vor der Wahl keine einzelne Zahl: die Orientierung nur als Spanne mit „etwa“ und Herkunft (Nr. 38).
@@ -485,6 +492,7 @@ struct StackItemView: View {
                         } label: {
                             Text(T("stackitem.price.choose", Money.format(middle, currency: currency)))
                                 .font(theme.font(.subheadline, weight: .semibold))
+                                .multilineTextAlignment(.center)
                                 .frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.bordered)
@@ -546,6 +554,24 @@ struct StackItemView: View {
                     .font(theme.font(.caption)).foregroundStyle(Color.openText)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            // W-A9: Gibt es ein freigestelltes Bild, wählt der Verkäufer, welches Foto übergeben wird. Das Original bleibt immer.
+            if item.studioPhoto != nil {
+                Picker(T("photo.choice"), selection: Binding(get: { item.useStudioPhoto }, set: { value in
+                    item.useStudioPhoto = value
+                    try? context.save()
+                })) {
+                    Text(T("photo.choice.original")).tag(false)
+                    Text(T("photo.choice.studio")).tag(true)
+                }
+                .pickerStyle(.segmented)
+            }
+            // W-A8: Der Mangel steht im Text; das Foto davon lädt der Verkäufer bei der Plattform selbst hoch.
+            let flaws = Selling.flawsText(analysis)
+            if !flaws.isEmpty {
+                Text(T("handover.flawPhoto", flaws, platform.name))
+                    .font(theme.font(.caption)).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             // Der Knopf direkt darunter bestätigt genau das, was hier steht (sichere Angaben, Zustand mit Mängeln).
             if !ready {
                 Text(T("result.handover.summary", Selling.bulkSummary(analysis)))
@@ -556,7 +582,7 @@ struct StackItemView: View {
                 handOver(analysis)
             } label: {
                 Label(handoverLabel(ready: ready, withoutPrice: withoutPrice), systemImage: "square.and.arrow.up")
-                    .lineLimit(2).minimumScaleFactor(0.8)
+                    .lineLimit(3).minimumScaleFactor(0.8).multilineTextAlignment(.center)
             }
             .buttonStyle(.primary)
             HandoverSteps(platform: platform, title: current?.title ?? "", text: current?.text ?? "",
@@ -773,7 +799,8 @@ enum HandoverClipboard {
     }
 }
 
-/// Teil als online markieren und nach 14 Tagen an den Ladenhüter-Vorschlag erinnern.
+/// Teil als online markieren. An den Ladenhüter erinnert die App nur auf Wunsch (Schalter im Profil), nie von selbst:
+/// Ohne den Schalter wird keine Mitteilung geplant und auch nicht nach der Erlaubnis für Mitteilungen gefragt.
 @MainActor
 func markOnline(_ item: ClosetItem, context: ModelContext) {
     Haptics.success()
@@ -783,8 +810,9 @@ func markOnline(_ item: ClosetItem, context: ModelContext) {
         item.listedAt = .now
     }
     try? context.save()
+    guard Selling.staleReminderWanted() else { return }
     let title = Selling.safeTitle(of: item)
-    let id = "stale-\(item.id.uuidString)"
+    let id = Selling.staleReminderID(for: item.id)
     Task {
         guard await Reminders.requestPermission() else { return }
         await Reminders.scheduleOnce(id: id, afterDays: Selling.staleDays,
