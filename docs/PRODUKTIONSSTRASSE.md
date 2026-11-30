@@ -1,6 +1,6 @@
 # Produktionsstraße: schrittweise bis 100 Apps im Monat
 
-Stand 2026-11-28 · gepflegt vom Strang „Ideen-Nachschub für neue Apps aufbauen“ · abgestimmt mit dem Messlatten-Strang
+Stand 2026-11-30 · gepflegt vom Strang „Ideen-Nachschub für neue Apps aufbauen“ · abgestimmt mit dem Messlatten-Strang
 („Apps zum Branchenführer optimieren“). Ideen-Vorrat: `docs/NACHSCHUB.md`. Gültige App-Liste: `docs/PORTFOLIO.md`.
 Überwachung und Kennzahlen: `docs/SCHLEIFE.md`, Abschnitt „Produktionsstraße und Überwachung“.
 
@@ -31,13 +31,26 @@ Spam-Risiko, weil Apple sie als dieselbe App sieht. Der Plan zählt beides getre
 als **100 Starts** verstehen, also zum Beispiel 25 neue Apps und 75 Länder-Starts. Wenn der Inhaber wirklich 100 neue
 Apps je Monat meint, gilt dieselbe Treppe; die oberen Stufen brauchen dann mehr Zeit und mehr Belege.
 
+## Gegenposition aus dem Kompromiss (noch nicht entschieden)
+
+`docs/KOMPROMISS.md` (Claude und Gegenleser, 28.11.) schlägt vor: **viele Ideen prüfen, wenige mit Menschen testen,
+immer nur eine neue App gleichzeitig bei Apple**; die Straße darf als richtiges Ergebnis auch null neue Apps liefern.
+Erst zwei Apps im Markt, über die dritte entscheidet der Inhaber 30 Tage nach dem zweiten Start. Bei der ersten
+Ablehnung nach 4.3 halten alle Einreichungen an. Die Stufen unten widersprechen dem nicht: Stufe 0 und 1 entsprechen
+genau diesem Vorschlag, höher geschaltet wird nur mit Betriebszahlen und dem Ja des Inhabers. In jeder Stufe gilt:
+**höchstens eine neue App gleichzeitig in Apples Prüfung**; mehr Einreichungen im Monat entstehen nur durch kurze
+Prüfzeiten, nicht durch Stapeln.
+
+Kaufart für alle Apps (Entscheidung des Inhabers, Messlatte Nr. 23): 7 Tage kostenlos, danach Abo, kein Wochenabo.
+Die Vorratsliste bewertet deshalb seit Runde 2, ob eine Idee eine wiederkehrende Aufgabe hat.
+
 ## Die Stufen
 
 Zahlen in den Spalten sind **neue Apps je Monat gebaut / eingereicht**. Länder-Starts kommen ab Stufe 2 dazu.
 
 | Stufe | Neue Apps je Monat | Länder-Starts je Monat | Hochschalten zur nächsten Stufe, wenn … |
 |---|---|---|---|
-| 0 Pilot (jetzt) | 0 neue; die 27 werden fertig | 0 | Pilot bestanden (Messlatte 3.1 Nr. 22, Vorschlag Wiederwert), erste App im Store angenommen, mindestens 5 Apps mit geprüfter 85 |
+| 0 Pilot (jetzt) | 0 neue; Startliste und Warteliste aus `docs/KOMPROMISS.md` haben Vorrang | 0 | Pilot bestanden (Messlatte Nr. 22, Wiederwert), erste App im Store angenommen, mindestens 5 Apps mit geprüfter 85 (bei angenommenem Kompromiss: beide Apps der Startliste im Markt) |
 | 1 | bis 5 gebaut / 4 bis 8 eingereicht (1 bis 2 je Woche) | 0 | 5 Apps live; keine Ablehnung nach 4.1 oder 4.3; Einnahmen eines Monats decken die laufenden Kosten; Verbrauchs-Kennzahlen im Rahmen |
 | 2 | bis 10 | bis 10 | 15 Apps live; 3 Monate ohne 4.1-, 4.3- oder Kontowarnung; unter 20 % Ablehnungen; mindestens 3 Apps mit 500 € netto im Monat; Einnahmen mindestens doppelt so hoch wie die Kosten |
 | 3 | bis 25 | bis 25 | 40 Apps live; 6 Monate ohne 4.1, 4.3 oder Kontowarnung; Schnitt aller Apps mindestens 4,4 Sterne; zweiter Kern-Typ (Quiz, Tagebuch oder Ton, siehe unten) im Store bewährt |
