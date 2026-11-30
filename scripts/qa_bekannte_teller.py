@@ -9,7 +9,7 @@ Hebel 1/2 (ohne Mindestbreite), Hebel 3 (Mindestbreite ±60 kcal / ±5 g), Hebel
 Welcher Stand gilt, hängt von der Rezept-Fassung (meta.recipe) ab; berichtet werden alle drei.
 
 Aufruf (in der CI, Proxy läuft schon): python3 scripts/qa_bekannte_teller.py qa/testfotos/bekannte_teller_gainplate.json
-Mit --nachrechnen: gespeicherte Antworten neu bewerten (kein KI-Aufruf). Schreibt docs/qualitaet/teller/<recipe>-<fassung>.*
+Mit --nachrechnen: gespeicherte Antworten neu bewerten (kein KI-Aufruf). Schreibt docs/qualitaet/teller/<recipe>-<fassung>-<modell>-<zeit>.*
 """
 import json
 import os
@@ -118,7 +118,13 @@ def main():
         for k in ("sekunden_je_foto", "kosten_eur", "kosten_eur_je_1000", "modell"):
             summary[k] = alt.get(k, summary[k])
         modell = summary["modell"]
-    base = out / f"{recipe}-{tag}"
+    # Ein Bericht je Lauf (Rezept-Fassung, Modell, Zeit), damit kein Lauf einen anderen überschreibt; Nachrechnen schreibt
+    # in die Datei zurück, aus der es gelesen hat.
+    if nach:
+        base = Path(src).with_suffix("")
+    else:
+        mtag = re.sub(r"[^A-Za-z0-9]+", "-", modell).strip("-")
+        base = out / f"{recipe}-{tag}-{mtag}-{datetime.now(timezone.utc).strftime('%Y%m%d-%H%M')}"
     base.with_suffix(".json").write_text(json.dumps(summary, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
     md = [f"# {recipe}: Teller mit bekanntem Wert, Rezept {fassung}", "",

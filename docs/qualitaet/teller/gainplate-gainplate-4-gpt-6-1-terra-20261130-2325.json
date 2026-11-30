@@ -1,0 +1,11 @@
+{
+ "recipe": "gainplate",
+ "fassung": "gainplate@4",
+ "modell": "gpt-6.1-terra",
+ "stand": "2026-11-30 23:25 UTC",
+ "sekunden_je_foto": 16.4,
+ "kosten_eur": 0.1349,
+ "kosten_eur_je_1000": 6.75,
+ "hinweis": "Rohe Antworten dieses Laufs (Aktion 46534890094) sind beim Einchecken mit dem gleichzeitig eingecheckten Sol-Lauf vermischt worden und nicht mehr sicher wiederherstellbar. Gültig ist nur der Bericht .md (vom Lauf selbst geschrieben). Nicht nachrechnen.",
+ "roh": null
+}

@@ -52,6 +52,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          # Von Hand gestartete Läufe warten in der Schlange (concurrency) und starten dann vom neuesten Stand des Zweigs,
+          # nicht vom Stand beim Anstoßen; sonst überschreibt ihr Bericht den des Laufs davor (30.11.: Budget ohne Sol-Lauf).
+          ref: ${{ github.event_name == 'workflow_dispatch' && github.ref_name || github.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
