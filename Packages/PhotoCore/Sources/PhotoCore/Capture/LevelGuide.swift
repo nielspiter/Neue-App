@@ -71,7 +71,10 @@ struct LevelGuide: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        Group {
+        // Die durchsichtige Fläche ist immer da: Nur so löst `onAppear` aus und der Sensor startet,
+        // auch solange noch kein Messwert vorliegt (eine leere Gruppe erscheint nie).
+        ZStack {
+            Color.clear
             if let reading = model.reading {
                 let color: Color = reading.isLevel ? .green : .white
                 VStack(spacing: 10) {

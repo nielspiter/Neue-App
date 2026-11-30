@@ -479,6 +479,19 @@ final class LevelReadingTests: XCTestCase {
         // Ohne Messwert (alles null) stürzt nichts ab.
         _ = LevelReading(gravityX: 0, y: 0, z: 0)
     }
+
+    /// Für das Belegfoto (`-shotLevel YES`) liefert der Start sofort einen Messwert, ohne Sensor.
+    @MainActor
+    func testShotLevelGivesReadingOnStart() {
+        UserDefaults.standard.set(true, forKey: "shotLevel")
+        defer { UserDefaults.standard.removeObject(forKey: "shotLevel") }
+        let model = LevelModel()
+        XCTAssertNil(model.reading)
+        model.start()
+        XCTAssertNotNil(model.reading)
+        XCTAssertFalse(model.reading?.isLevel ?? true)
+        model.stop()
+    }
 }
 
 final class ResultStateTests: XCTestCase {
