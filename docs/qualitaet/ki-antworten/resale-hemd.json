@@ -14,7 +14,7 @@
    "size": "",
    "color": "Creme",
    "material": "vermutlich Baumwolle",
-   "audience": "men"
+   "audience": "unisex"
   },
   "brand_confidence": "low",
   "item_group": "shirt_blouse",
@@ -24,73 +24,75 @@
   "tags_attached": false,
   "close_up": false,
   "luxury_suspected": false,
+  "known_model": "",
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Eine schlichte Hemdbluse ohne erkennbare Marke hat gebraucht nur einen geringen Wert; die sichtbaren Knitter und leichten Flecken drücken den Preis zusätzlich.",
+  "price_reason": "Eine schlichte Hemdbluse ohne erkennbare Marke; der sichtbare starke Knitter- und Gebrauchszustand drückt den Preis deutlich.",
   "evidence": {
    "kind": "Form und Knopfleiste",
    "brand": "",
    "size": "",
-   "material": "Optik des Stoffes"
+   "material": "Optik des Stoffes",
+   "model": ""
   },
   "condition": {
    "grade": "fair",
    "flaws": [
-    "starke Knitterfalten",
-    "sichtbare Flecken/Verfärbungen vorne",
-    "leichte Gebrauchsspuren an den Ärmeln"
+    "stark zerknittert",
+    "sichtbare Verfärbungen/Schmutzspuren",
+    "leichte Abnutzung an den Ärmeln und Kanten"
    ],
-   "summary": "Gebrauchtzustand mit deutlichen Knitterfalten und sichtbaren Flecken; keine Etiketten erkennbar."
+   "summary": "Der Zustand wirkt deutlich gebraucht; eine Reinigung und gutes Bügeln wären vor dem Verkauf sinnvoll."
   },
   "price": {
-   "low": 3,
-   "typical": 4,
-   "high": 5,
+   "low": 5,
+   "typical": 6,
+   "high": 8,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 3,
-    "typical": 4,
-    "high": 5,
-    "sell_days": 21,
-    "note": "Für günstige Kleidung gut geeignet, wenn die Flecken ehrlich gezeigt werden."
+    "low": 5,
+    "typical": 6,
+    "high": 8,
+    "sell_days": 14,
+    "note": "Für einfache Kleidung gut geeignet, wenn sauber und ordentlich fotografiert."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 2,
-    "typical": 3,
-    "high": 4,
-    "sell_days": 14,
-    "note": "Lokal eher als günstiges Einzelteil oder im Paket verkäuflich."
+    "low": 4,
+    "typical": 5,
+    "high": 7,
+    "sell_days": 21,
+    "note": "Eher für Abholung oder als günstiges Einzelteil interessant."
    },
    {
     "marketplace": "ebay",
-    "low": 3,
-    "typical": 4,
-    "high": 5,
+    "low": 4,
+    "typical": 6,
+    "high": 7,
     "sell_days": 30,
-    "note": "Ohne Marke und mit Flecken meist nur mit Geduld verkäuflich."
+    "note": "Ohne Marke meist langsamer, aber bundesweit sichtbar."
    }
   ],
   "best_market": "vinted",
   "listing": {
-   "title": "Hemdbluse creme, langarm",
-   "description": "Schlichte Hemdbluse in Creme mit langen Ärmeln. Der Zustand ist gebraucht mit deutlichen Knitterfalten und sichtbaren Flecken/Verfärbungen vorne. Privatverkauf.",
+   "title": "Hemdbluse creme unisex",
+   "description": "Schlichte Hemdbluse in cremefarbenem Ton. Der Zustand ist gebraucht mit sichtbaren Verfärbungen/Schmutzspuren und deutlichen Knitterfalten. Vor dem Verkauf am besten reinigen und bügeln. Privatverkauf.",
    "hashtags": [
     "Hemdbluse",
-    "Langarm",
-    "Creme",
-    "Vintage",
-    "gebraucht"
+    "Bluse",
+    "creme",
+    "unisex",
+    "vintage"
    ]
   },
   "tips": [
-   "Vor dem Einstellen waschen und gut bügeln.",
-   "Flecken in Nahaufnahme ehrlich zeigen.",
-   "Als günstiges Einzelteil oder im Paket anbieten."
+   "Vor dem Fotografieren waschen oder reinigen und gut bügeln.",
+   "Ein Foto von Kragen, Knopfleiste und eventuellem Etikett ergänzen.",
+   "Im Frühjahr/Sommer einstellen, dann ist die Nachfrage meist besser."
   ],
   "search_query": "Hemdbluse creme",
   "note": "Marke und Größe sind auf dem Foto nicht erkennbar.",

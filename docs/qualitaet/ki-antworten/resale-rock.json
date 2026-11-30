@@ -13,85 +13,86 @@
    "category": "Hose",
    "size": "",
    "color": "Dunkelblau",
-   "material": "vermutlich Baumwolle",
+   "material": "",
    "audience": "unknown"
   },
   "brand_confidence": "low",
   "item_group": "jeans_trousers",
   "price_class": "no_name",
   "brand_clues": [],
-  "material_basis": "visual",
+  "material_basis": "unknown",
   "tags_attached": false,
   "close_up": true,
   "luxury_suspected": false,
+  "known_model": "",
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Eine einfache dunkelblaue Hose ohne erkennbare Marke oder Etikett hat gebraucht nur einen geringen Marktwert; der sichtbare Zustand wirkt ordentlich, aber ohne Markenbonus.",
+  "price_reason": "Die Hose ist nur als Detailaufnahme zu sehen; ohne Marke, Größe und Material ist nur ein vorsichtiger Gebrauchtpreis möglich.",
   "evidence": {
-   "kind": "Form und Bundpartie",
+   "kind": "Form und Stoffdetail",
    "brand": "",
    "size": "",
-   "material": "Optik des Stoffes"
+   "material": "",
+   "model": ""
   },
   "condition": {
    "grade": "good",
    "flaws": [
-    "leichte Falten",
-    "mögliche leichte Gebrauchsspuren"
+    "nur Detailaufnahme, Gesamtzustand nicht vollständig beurteilbar"
    ],
-   "summary": "Der Zustand wirkt insgesamt ordentlich; nur die sichtbaren Falten und mögliche leichte Tragespuren sind erkennbar."
+   "summary": "Der Zustand wirkt insgesamt ordentlich, aber es ist nur ein Ausschnitt zu sehen."
   },
   "price": {
-   "low": 6,
-   "typical": 8,
-   "high": 10,
+   "low": 9,
+   "typical": 12,
+   "high": 16,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 6,
-    "typical": 8,
-    "high": 10,
+    "low": 9,
+    "typical": 12,
+    "high": 16,
     "sell_days": 14,
-    "note": "Für einfache Kleidung gut geeignet, aber ohne Marke meist nur günstig verkäuflich."
+    "note": "Für einfache Hosen ohne erkennbare Marke gut geeignet."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 5,
-    "typical": 7,
-    "high": 9,
+    "low": 8,
+    "typical": 10,
+    "high": 13,
     "sell_days": 10,
-    "note": "Lokal und für Abholung interessant, bei No-Name-Hosen oft mit Verhandlung."
+    "note": "Lokale Abholung kann bei unklarer Marke schneller sein."
    },
    {
     "marketplace": "ebay",
-    "low": 6,
-    "typical": 8,
-    "high": 10,
+    "low": 9,
+    "typical": 11,
+    "high": 15,
     "sell_days": 21,
-    "note": "Weniger stark als Vinted für Standardkleidung, aber bundesweit sichtbar."
+    "note": "Eher nur sinnvoll, wenn Marke oder Details später ergänzt werden."
    }
   ],
   "best_market": "vinted",
   "listing": {
    "title": "Hose dunkelblau",
-   "description": "Verkaufe eine dunkelblaue Hose in ordentlichem Zustand. Der Stoff wirkt wie Baumwolle. Sichtbar sind leichte Falten und mögliche leichte Gebrauchsspuren. Privatverkauf.",
+   "description": "Verkaufe eine dunkelblaue Hose in ordentlichem Zustand. Es ist nur ein Detailfoto vorhanden, daher kann ich zu Größe und Material nichts Sicheres sagen. Der Gesamtzustand ist auf dem Bild nur eingeschränkt beurteilbar. Privatverkauf.",
    "hashtags": [
     "Hose",
     "dunkelblau",
-    "Baumwolle",
-    "Secondhand"
+    "Secondhand",
+    "privatverkauf"
    ]
   },
   "tips": [
-   "Vor dem Fotografieren glatt bügeln oder dämpfen.",
-   "Ein Foto vom Etikett erhöht die Chance auf einen besseren Preis.",
-   "Mit ähnlichen Kleidungsstücken zusammen einstellen, wenn du mehrere Teile hast."
+   "Ein Foto der gesamten Hose und des Etiketts erhöht den Preis.",
+   "Die Hose sauber und glatt fotografieren.",
+   "Marke und Größe in der Anzeige ergänzen, falls bekannt."
   ],
   "search_query": "dunkelblaue Hose",
-  "note": "Die Marke ist auf dem Foto nicht erkennbar, daher nur eine vorsichtige Schätzung.",
+  "note": "Nur eine Detailaufnahme; Marke, Größe und Material sind nicht erkennbar.",
   "price_source": "table"
  }
 }
