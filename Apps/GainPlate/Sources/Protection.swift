@@ -1,0 +1,49 @@
+import Foundation
+
+/// Schutzfälle aus dem Fragebogen (G-14): niedriger BMI beim Start (`lowBMI`) und Essstörung in der Vorgeschichte oder
+/// „möchte ich nicht sagen“ (`edCaution`). Schutz geht vor Tageskarte, Wochen-Abgleich und Auffüll-Ideen.
+/// Reine Regeln ohne Ansicht, damit jeder Ort dieselbe Antwort bekommt und die Tests sie festhalten (SOLL.md, „Schutzfälle (G-14)“).
+enum Protection: Equatable {
+    case none, lowBMI, edCaution, both
+
+    init(plan: GainPlan?) {
+        switch (plan?.lowBMI ?? false, plan?.edCaution ?? false) {
+        case (true, true): self = .both
+        case (true, false): self = .lowBMI
+        case (false, true): self = .edCaution
+        case (false, false): self = .none
+        }
+    }
+
+    var isActive: Bool { self != .none }
+    var hasLowBMI: Bool { self == .lowBMI || self == .both }
+    var hasEDCaution: Bool { self == .edCaution || self == .both }
+
+    /// Heute: Essens-Idee, „Als gegessen eintragen“, „Noch X kcal bis zum Ziel“ und der Wochenplan als Einstieg.
+    /// In jedem Schutzfall nicht; dort steht eine ruhige Karte mit Hinweis und Hilfe.
+    static func allowsFoodSuggestions(plan: GainPlan?) -> Bool { !Protection(plan: plan).isActive }
+
+    /// Wochen-Abgleich: Vorschlag für ein neues Kalorienziel (mehr oder weniger). In jedem Schutzfall nie,
+    /// nur die neutrale Angabe zur Waage und was eingetragen ist.
+    static func allowsGoalSuggestion(plan: GainPlan?) -> Bool { !Protection(plan: plan).isActive }
+
+    /// Nach Foto oder Text: „Teller aufwerten“ und der Tipp zum Zunehmen. Bei Essstörung nicht (kein „iss mehr“).
+    /// Bei niedrigem BMI allein bleiben sie, weil Zunehmen dort ärztlich begleitet gewollt ist.
+    static func allowsEatMoreNudges(plan: GainPlan?) -> Bool { !Protection(plan: plan).hasEDCaution }
+
+    /// Feier „Ziel erreicht“ nach dem Eintragen. Bei Essstörung nicht: kein Lob für erreichte Kalorien.
+    static func allowsGoalCelebration(plan: GainPlan?) -> Bool { !Protection(plan: plan).hasEDCaution }
+
+    /// Hinweis mit Hilfe-Adressen: beim ersten Start (Plan), nach einer Zieländerung (Profil), auf „Heute“.
+    static func showsSafetyNote(plan: GainPlan?) -> Bool { Protection(plan: plan).isActive }
+
+    /// Text des Hinweises; bei beiden Fällen beide Sätze.
+    var safetyTexts: [String] {
+        switch self {
+        case .none: return []
+        case .lowBMI: return [T("safety.lowBMI")]
+        case .edCaution: return [T("safety.ed")]
+        case .both: return [T("safety.lowBMI"), T("safety.ed")]
+        }
+    }
+}

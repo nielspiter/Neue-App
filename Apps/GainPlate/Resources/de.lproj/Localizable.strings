@@ -365,7 +365,7 @@
 "food.per100" = "%d kcal · %d g\nje 100 g";
 "food.footer" = "Werte von der Packung aus Open Food Facts (offene Datenbank, ODbL). Gesendet wird nur der Suchbegriff oder die Strichcode-Nummer, kostet keine Auswertung.";
 "food.amount" = "Menge";
-"food.serving" = "Portion (%d g)";
+"food.serving" = "Portion (%@)";
 "food.servings2" = "2 Portionen";
 "food.portion" = "Menge wählen";
 "food.source" = "Nährwerte laut Packung, Quelle Open Food Facts (ODbL). Auf dem iPhone auf die Menge umgerechnet.";
@@ -607,12 +607,24 @@
 "result.portion.of" = "%@ die fotografierte Portion";
 "result.portion.reset" = "Zurück auf 1 Portion";
 "weekly.compare" = "Bisheriges Ziel %1$@ kcal → vorgeschlagenes Ziel %2$@ kcal";
-"weekly.basis" = "Zeitraum %1$@ bis %2$@: %3$@ Wiegungen, an %4$@ von %5$@ Tagen Essen eingetragen.";
-"weekly.gaps" = "Zu wenige Tage eingetragen, um das Ziel sicher anzupassen.";
-"weekly.gaps.d" = "Eingetragen an %1$@ von %2$@ Tagen, nötig sind mindestens %3$@. Sonst wüsste GainPlate nicht, ob du dein bisheriges Ziel gegessen hast. Dein Ziel bleibt, wie es ist.";
+"weekly.basis" = "Zeitraum %1$@ bis %2$@, %3$@ Wiegungen. Der Vorschlag beruht nur auf der Waage. Ob du an den Tagen dein Ziel gegessen hast, weiß GainPlate nicht.";
+"weekly.gaps" = "Zu wenige Tage mit Einträgen für einen Vorschlag.";
+"weekly.gaps.d" = "Mahlzeiten erfasst an %1$@ von %2$@ Tagen, für einen Vorschlag braucht GainPlate mindestens %3$@. Was an den übrigen Tagen gegessen wurde, ist unbekannt. Dein Ziel bleibt, wie es ist.";
 "chart.plan" = "Plan";
 "progress.chart.recent" = "Letzte 4 Wochen: Punkte sind deine Wiegungen, die Linie ist der geglättete Trend.";
 "progress.chart.plan.d" = "Gestrichelt: der Plan als gerade Linie vom Start zum Ziel. Das ist eine Rechnung, keine Vorhersage.";
 "progress.chart.empty" = "Trag dein Gewicht mindestens zweimal ein, dann siehst du hier die letzten 4 Wochen.";
 "progress.plan.show" = "Plan ansehen";
 "progress.plan.hide" = "Plan ausblenden";
+/* Schutz, Abgleich, Strichcode (30.11.) */
+"weekly.scale.days" = "Waage: %1$@ kg in %2$d Tagen (%3$d Wiegungen).";
+"weekly.scale.weeks" = "Waage: %1$@ kg in %2$d Wochen (%3$d Wiegungen).";
+"weekly.scale.single" = "Waage: zuletzt %1$@ kg (%2$d Wiegungen). Für einen Verlauf braucht es Wiegungen an zwei Tagen.";
+"weekly.food" = "Essen: An %1$d von %2$d Tagen Mahlzeiten erfasst, Rest unbekannt. Ein Eintrag heißt nicht, dass der Tag vollständig ist.";
+"weekly.food.all" = "Essen: An allen %d Tagen Mahlzeiten erfasst. Ein Eintrag heißt nicht, dass der Tag vollständig ist.";
+"weekly.protected" = "Kein Vorschlag für ein neues Ziel: Wegen deiner Angaben beim Start ändert GainPlate dein Ziel nicht selbst. Besprich Änderungen bitte mit deiner Ärztin, deinem Arzt oder deinem Behandlungsteam.";
+"protect.today.title" = "Dein Tag, ohne Vorschläge";
+"protect.today.d" = "Wegen deiner Angaben beim Start zeigt GainPlate hier keine Essens-Ideen und keine Restkalorien. Eintragen kannst du weiter mit Foto, Suche oder Text, wenn du möchtest.";
+"protect.profile.footer" = "Wegen deiner Angaben beim Start schlägt GainPlate kein neues Ziel vor und zeigt auf „Heute“ keine Essens-Ideen. Wenn du dein Ziel hier änderst, sprich das bitte vorher mit deiner Ärztin, deinem Arzt oder deinem Behandlungsteam ab.";
+"food.per100ml" = "%d kcal · %d g\nje 100 ml";
+"food.books" = "Wird eingetragen: %1$@ = %2$d kcal, %3$d g Eiweiß.";

@@ -4,9 +4,11 @@ import PhotoCore
 /// Wochen-Abgleich: passt das Kalorienziel an das echte Gewicht an (Funktionsvergleich: MacroFactor, BULKR).
 /// Gerechnet wird nur auf dem iPhone aus den eigenen Gewichtseinträgen; nichts davon geht an die KI.
 struct WeeklyCheck: Equatable {
-    /// `tooFewLoggedDays`: Das Tagebuch hat zu viele Lücken. Dann schlägt die App nichts vor, statt zu unterstellen,
-    /// das bisherige Ziel sei gegessen worden (Urteil Astra 2, Punkt 7).
-    enum Kind: Equatable { case raise, lower, keep, tooFewLoggedDays }
+    /// `tooFewLoggedDays`: Das Tagebuch hat zu viele Lücken. Dann schlägt die App nichts vor (Urteil Astra 2, Punkt 7).
+    /// `protected`: Schutzfall (niedriger BMI oder Essstörung, G-14). Nie ein Vorschlag, nur die neutrale Angabe zur Waage.
+    /// Auch mit genug eingetragenen Tagen schließt die App nie daraus, dass das Ziel gegessen wurde (G-12):
+    /// Ein Tag mit einem Eintrag ist nur „erfasst“, nicht „vollständig“. Ein Vorschlag beruht allein auf der Waage.
+    enum Kind: Equatable { case raise, lower, keep, tooFewLoggedDays, protected }
 
     let kind: Kind
     /// Tatsächliche Zunahme in kg pro Woche (Trend aus den Einträgen).
@@ -24,7 +26,7 @@ struct WeeklyCheck: Equatable {
     let periodDays: Int
     /// Wiegungen im Zeitraum.
     let weighIns: Int
-    /// Tage mit mindestens einem Eintrag im Tagebuch im Zeitraum.
+    /// Tage mit mindestens einem Eintrag im Tagebuch im Zeitraum. Heißt nur „etwas erfasst“, nicht „vollständig gegessen“.
     let loggedDays: Int
     /// So viele Tage mit Einträgen braucht ein Vorschlag.
     let neededLoggedDays: Int
@@ -89,9 +91,13 @@ struct WeeklyCheck: Equatable {
         let startDay = calendar.startOfDay(for: first.date)
         let endDay = calendar.startOfDay(for: now)
         let periodDays = (calendar.dateComponents([.day], from: startDay, to: endDay).day ?? 0) + 1
-        let loggedDays = Set(mealDates.filter { $0 >= startDay && $0 <= now }.map { calendar.startOfDay(for: $0) }).count
+        let loggedDays = Self.loggedDays(mealDates, from: startDay, to: now, calendar: calendar)
         let needed = neededLoggedDays(periodDays: periodDays)
-        if loggedDays < needed {
+        // Schutz geht vor: in einem Schutzfall nie ein neues Ziel, egal was Waage und Tagebuch sagen.
+        if !Protection.allowsGoalSuggestion(plan: plan) {
+            kind = .protected
+            delta = 0
+        } else if loggedDays < needed {
             kind = .tooFewLoggedDays
             delta = 0
         }
@@ -99,6 +105,11 @@ struct WeeklyCheck: Equatable {
                            newTarget: plan.kcalTarget + delta, oldTarget: plan.kcalTarget,
                            periodStart: first.date, periodEnd: now, periodDays: periodDays,
                            weighIns: recent.count, loggedDays: loggedDays, neededLoggedDays: needed)
+    }
+
+    /// Kalendertage mit mindestens einem Eintrag zwischen `start` und `end`.
+    static func loggedDays(_ mealDates: [Date], from start: Date, to end: Date, calendar: Calendar = .current) -> Int {
+        Set(mealDates.filter { $0 >= start && $0 <= end }.map { calendar.startOfDay(for: $0) }).count
     }
 
     /// Plan mit neuem Ziel; Eiweiß und Fett bleiben, die Änderung geht in die Kohlenhydrate.
@@ -115,6 +126,40 @@ struct WeeklyCheck: Equatable {
 
     static func isDue(lastHandled: Double, now: Date = .now) -> Bool {
         lastHandled <= 0 || now.timeIntervalSince1970 - lastHandled >= 7 * 86_400
+    }
+}
+
+/// Waage und Essen getrennt (G-12): was die Waage in den letzten vier Wochen zeigt und an wie vielen Tagen
+/// Mahlzeiten erfasst sind. Wird immer gezeigt, sobald es Wiegungen gibt, auch ohne Vorschlag und in Schutzfällen.
+/// Über das Essen sagt es nur, was erfasst ist; die übrigen Tage sind unbekannt, nicht „gegessen“ und nicht „gefastet“.
+struct WeeklyFacts: Equatable {
+    /// Wiegungen im Fenster.
+    let weighIns: Int
+    let firstKg: Double
+    let lastKg: Double
+    /// Kalendertage zwischen erster und letzter Wiegung.
+    let spanDays: Int
+    /// Zeitraum für das Essen: Tag der ersten Wiegung bis heute (wie im Wochen-Abgleich), beide Enden mitgezählt.
+    let periodDays: Int
+    /// Tage mit mindestens einem Eintrag. Ein Eintrag macht einen Tag nicht vollständig.
+    let loggedDays: Int
+
+    /// Veränderung laut Waage (letzte minus erste Wiegung, auf 0,1 kg); nil ohne zwei Tage mit Wiegung.
+    var changeKg: Double? { spanDays >= 1 ? ((lastKg - firstKg) * 10).rounded() / 10 : nil }
+    var unknownDays: Int { max(periodDays - loggedDays, 0) }
+
+    /// nil ohne Wiegung im Fenster.
+    static func make(weights: [(date: Date, kg: Double)], mealDates: [Date], now: Date = .now,
+                     calendar: Calendar = .current) -> WeeklyFacts? {
+        let start = calendar.date(byAdding: .day, value: -WeeklyCheck.window, to: now) ?? now
+        let recent = weights.filter { $0.date >= start && $0.date <= now && $0.kg > 0 }.sorted { $0.date < $1.date }
+        guard let first = recent.first, let last = recent.last else { return nil }
+        let firstDay = calendar.startOfDay(for: first.date)
+        let span = calendar.dateComponents([.day], from: firstDay, to: calendar.startOfDay(for: last.date)).day ?? 0
+        let period = (calendar.dateComponents([.day], from: firstDay, to: calendar.startOfDay(for: now)).day ?? 0) + 1
+        return WeeklyFacts(weighIns: recent.count, firstKg: first.kg, lastKg: last.kg, spanDays: max(span, 0),
+                           periodDays: max(period, 1),
+                           loggedDays: WeeklyCheck.loggedDays(mealDates, from: firstDay, to: now, calendar: calendar))
     }
 }
 

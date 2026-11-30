@@ -621,3 +621,37 @@ Teilweise gebaut (fertig machen):
 **Nächste Runde (Reihenfolge nach Wirkung):** größere Gericht-Liste für Wochenplan und Auffüllen; Apple Watch zuletzt.
 
 **30.11. 14:12 Wien:** Bau für die Runde aus der Soll-Tabelle angestoßen (Gerichte, Trainingstage, Woche/Monat, Etikett, Teller aufwerten).
+
+## Schutzfälle (G-14)
+
+Stand 30.11. (Gegenlesen Wiederwert 1, G-12 bis G-14). Grundregel: **Schutz geht vor Tageskarte.** Die Regeln stehen an einer
+Stelle im Code (`Sources/Protection.swift`), jede Ansicht fragt dort nach. Die vier Fälle kommen aus dem Fragebogen:
+„ohne“, „niedriger BMI“ (BMI unter 17,5 beim Start), „Essstörung“ (Antwort „ja“ oder „möchte ich nicht sagen“) und „beides“.
+
+| Ort | ohne Schutzfall | niedriger BMI | Essstörung | beides |
+| --- | --- | --- | --- | --- |
+| Erster Start (Plan) | Plan, kein Hinweis | Plan **mit** Hinweis „ärztlich begleiten“ und Hilfe-Adressen | Plan **mit** Hinweis „Behandlungsteam“ und Hilfe-Adressen | Plan mit **beiden** Hinweisen |
+| Spätere Zieländerung (Profil, Trainingstage, „Plan neu erstellen“) | erlaubt | erlaubt; Hinweis und Hilfe-Adressen stehen über den Zielen; ein neuer Fragebogen entscheidet neu | wie niedriger BMI | wie niedriger BMI |
+| „Heute“: „Noch X kcal bis zum Ziel“ | ja | **nein** | **nein** | **nein** |
+| „Heute“: Essens-Idee, „Als gegessen eintragen“, „Andere Idee“ | ja | **nein** | **nein** | **nein** |
+| „Heute“: Wochenplan als Einstieg | ja | **nein** | **nein** | **nein** |
+| „Heute“: ruhige Karte mit Hinweis und Hilfe-Adressen | nein | ja | ja | ja |
+| Eintragen (Foto, Suche, Strichcode, Text, Favoriten) | ja | ja | ja | ja |
+| Wochen-Abgleich: Waage und erfasste Tage (neutral) | ja | ja | ja | ja |
+| Wochen-Abgleich: Vergleich mit dem Plan, Vorschlag „mehr“ oder „weniger“, Übernehmen | ja | **nein** | **nein** | **nein** |
+| Ergebnis: „Teller aufwerten“ und Zunehm-Tipp | ja | ja (Zunehmen ist dort ärztlich begleitet gewollt) | **nein** | **nein** |
+| Ergebnis: Feier „Ziel erreicht“ | ja | ja | **nein** | **nein** |
+
+Tests: `ProtectionTests` (`testProtectionCasesAndWhatMayAppear`, `testProtectionStaysAfterGoalChangeAndFollowsANewQuestionnaire`,
+`testWeeklyCheckNeverSuggestsAGoalInProtectionCases`). Bildschirmfotos `3i-heute-schutz` und `5e-abgleich-schutz` (Fall Essstörung).
+
+Dazu im selben Stand:
+
+- G-12 Wochen-Abgleich: zwei getrennte Zeilen „Waage“ (zum Beispiel „+0,4 kg in 3 Wochen (6 Wiegungen)“, immer, sobald es eine
+  Wiegung gibt) und „Essen“ („An 4 von 22 Tagen Mahlzeiten erfasst, Rest unbekannt“). Ein Tag mit einem Eintrag gilt nur als
+  erfasst, nie als vollständig; kein Text schließt aus der Zahl der Tage auf „Ziel gegessen“. Ein Vorschlag sagt, dass er nur auf
+  der Waage beruht. Tests `testWeeklyFactsShowScaleAndOnlyWhatIsLogged`, `testWeeklyCheckNeverConcludesTheGoalWasEatenFromTheDayCount`.
+- G-13 Strichcode mit Menge: gebucht wird Menge / 100 × Wert je 100 (250 g eines Produkts mit 368 kcal je 100 g = 920 kcal), der
+  Name trägt Menge und Einheit, die Mengen-Auswahl zeigt vor dem Eintragen genau, was gebucht wird. Getränke (Portion oder
+  Packung in ml, cl oder l) zeigen „ml“; ohne Dichte gilt 1 ml = 1 g. Tests `testBarcodeBooksTheEatenAmountNotThe100GramValue`,
+  `testDrinksShowMillilitres`. Offen: 5 echte Produkte und ein Nichttreffer am Gerät.

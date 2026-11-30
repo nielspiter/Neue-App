@@ -51,11 +51,13 @@ struct TodayView: View {
                         // Wiederkehr: zuerst die eine Hauptaktion, dann wiederkehrendes Essen mit einem Tipp,
                         // erst danach die Zahlen (Lehre 4 aus den Prüfungen von Wiederwert und Rotstift).
                         TodayNextStepCard(meals: todayMeals, kcalTarget: kcalTarget, proteinTarget: proteinTarget,
-                                          appetite: planStore.plan?.appetite, streak: streak, onScan: onScan)
+                                          appetite: planStore.plan?.appetite, streak: streak, onScan: onScan,
+                                          protection: Protection(plan: planStore.plan))
                         FrequentMealsRow(meals: meals)
                     }
                     goalCard
-                    if isToday {
+                    // Wochenplan ist ein Essens-Vorschlag: in Schutzfällen nicht auf „Heute“ (G-14).
+                    if isToday && Protection.allowsFoodSuggestions(plan: planStore.plan) {
                         weekPlanCard
                     }
                     mealsSection.id("meals")

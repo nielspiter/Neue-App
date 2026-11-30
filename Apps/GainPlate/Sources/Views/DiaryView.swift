@@ -256,12 +256,9 @@ struct QuickAddView: View {
         NavigationStack {
             ScrollViewReader { reader in
             Form {
-                FoodLookupSection(focusSearch: start == .search, startScanner: start == .barcode) { product, grams in
-                    let a = product.amount(grams: grams)
-                    let item = MealItem(name: product.displayName, grams: grams, kcal: a.kcal, protein: a.protein, carbs: a.carbs, fat: a.fat)
-                    // Werte von der Packung: „high“, nicht geschätzt.
-                    insert(Meal(name: "\(product.name) (\(Int(grams)) g)", kcal: a.kcal, protein: a.protein,
-                                carbs: a.carbs, fat: a.fat, confidence: "high", items: [item], origin: product.isFromLabel ? .label : .package))
+                FoodLookupSection(focusSearch: start == .search, startScanner: start == .barcode) { product, amount in
+                    // Gegessene Menge mal Wert je 100, Name mit Menge und Einheit (G-13, getestet).
+                    insert(product.diaryMeal(amount: amount))
                 }
                 TextEntrySection(
                     remainingKcal: (planStore.plan?.kcalTarget(on: .now) ?? 2500) - meals.on(.now).totals.kcal,

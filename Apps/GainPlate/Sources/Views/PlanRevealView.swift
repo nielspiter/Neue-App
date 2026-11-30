@@ -104,8 +104,9 @@ struct PlanRevealView: View {
                     }
                 }
 
-                if plan.lowBMI || plan.edCaution {
-                    SafetyCard(lowBMI: plan.lowBMI).id("safety")
+                // Erster Start und jeder neue Plan („Plan neu erstellen“): Hinweis in jedem Schutzfall (G-14).
+                if Protection.showsSafetyNote(plan: plan) {
+                    SafetyCard(protection: Protection(plan: plan)).id("safety")
                 }
 
                 MedicalDisclaimer()
@@ -134,9 +135,10 @@ struct PlanRevealView: View {
 }
 
 /// Behutsamer Hinweis bei niedrigem BMI oder Essstörung: ärztliche Begleitung und Hilfe-Adressen.
+/// Bei beiden Fällen stehen beide Sätze da.
 struct SafetyCard: View {
     @Environment(\.theme) private var theme
-    let lowBMI: Bool
+    let protection: Protection
     @State private var showHelp = false
 
     var body: some View {
@@ -145,8 +147,11 @@ struct SafetyCard: View {
                 Label(T("safety.title"), systemImage: "heart.fill")
                     .font(theme.font(.headline, weight: .bold))
                     .foregroundStyle(theme.accent)
-                Text(lowBMI ? T("safety.lowBMI") : T("safety.ed"))
-                    .font(.system(.subheadline))
+                ForEach(protection.safetyTexts, id: \.self) { text in
+                    Text(text)
+                        .font(.system(.subheadline))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 Button(T("safety.help")) { showHelp = true }
                     .buttonStyle(.secondary)
             }

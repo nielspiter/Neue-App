@@ -6,6 +6,8 @@ import PhotoCore
 /// Oben, was noch fehlt (mit „etwa“ und Spanne, solange Schätzungen drin sind), darunter genau eine kleine Idee
 /// aus der festen Liste. „Andere Idee“ blättert weiter und trägt nichts ein, „Als gegessen eintragen“ trägt sie ein.
 /// Ist das Ziel erreicht oder wahrscheinlich erreicht, drängt die Karte nicht zu mehr Essen.
+/// Schutz geht vor Tageskarte (G-14): In einem Schutzfall gibt es weder Rest-kcal noch Idee noch „Als gegessen eintragen“,
+/// nur eine ruhige Karte mit Hinweis und Hilfe. Eintragen geht weiter über Foto, Suche und Text.
 struct TodayNextStepCard: View {
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
@@ -18,8 +20,11 @@ struct TodayNextStepCard: View {
     let appetite: String?
     let streak: Int
     let onScan: () -> Void
+    /// Schutzfall aus dem Plan; `.none` zeigt die normale Karte.
+    var protection: Protection = .none
 
     @State private var ideaIndex = 0
+    @State private var showHelp = false
     @State private var booked: BookedEntry?
 
     var body: some View {
@@ -29,13 +34,17 @@ struct TodayNextStepCard: View {
         VStack(alignment: .leading, spacing: 8) {
             Card {
                 VStack(alignment: .leading, spacing: 12) {
-                    switch state {
-                    case .open(let remaining):
-                        openContent(remaining: remaining, totals: totals, span: span)
-                    case .likely:
-                        doneContent(icon: "checkmark.seal", title: T("nextcard.likely"), detail: T("nextcard.likely.d"))
-                    case .reached:
-                        doneContent(icon: "checkmark.seal.fill", title: T("nextcard.reached"), detail: T("nextcard.reached.d"))
+                    if protection.isActive {
+                        protectedContent
+                    } else {
+                        switch state {
+                        case .open(let remaining):
+                            openContent(remaining: remaining, totals: totals, span: span)
+                        case .likely:
+                            doneContent(icon: "checkmark.seal", title: T("nextcard.likely"), detail: T("nextcard.likely.d"))
+                        case .reached:
+                            doneContent(icon: "checkmark.seal.fill", title: T("nextcard.reached"), detail: T("nextcard.reached.d"))
+                        }
                     }
                 }
             }
@@ -47,6 +56,9 @@ struct TodayNextStepCard: View {
                 }
             }
             statusRow
+        }
+        .sheet(isPresented: $showHelp) {
+            NavigationStack { HelpResourcesView() }
         }
         .task(id: booked?.token) {
             guard booked != nil else { return }
@@ -118,6 +130,27 @@ struct TodayNextStepCard: View {
             }
             SourceNote(.calculated, source: T("fill.source"))
         } else {
+            photoLink
+        }
+    }
+
+    // MARK: Schutzfall
+
+    /// Ruhige Karte ohne Zahlen bis zum Ziel und ohne Essens-Idee; Hinweis wie beim Start und der Weg zur Hilfe.
+    @ViewBuilder
+    private var protectedContent: some View {
+        heading(icon: "heart", title: T("protect.today.title"))
+        Text(T("protect.today.d")).font(.subheadline).foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+        ForEach(protection.safetyTexts, id: \.self) { text in
+            Text(text).font(.subheadline)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        HStack(spacing: 8) {
+            Button(T("safety.help")) { showHelp = true }
+                .buttonStyle(.bordered)
+                .tint(theme.accent)
+            Spacer(minLength: 8)
             photoLink
         }
     }
