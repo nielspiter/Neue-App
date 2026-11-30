@@ -87,9 +87,7 @@
 
 /* Scan */
 "scan.title" = "Snap your food";
-"scan.tip.1" = "Get the whole plate in the picture";
-"scan.tip.2" = "Shoot from slightly above";
-"scan.tip.3" = "Cutlery next to it helps judge size";
+"scan.tip.anchor" = "Whole plate from slightly above, fork or hand next to it";
 "scan.describe" = "What is it? (optional, e.g. with cheese)";
 "scan.step.1" = "Recognising foods …";
 "scan.step.2" = "Estimating the portion …";
@@ -1018,3 +1016,4 @@
 "q.open.hint" = "Answering the question below narrows the range.";
 "q.skipped.portion" = "Without a portion answer, the range stays wider.";
 "q.skipped.fat" = "Without an answer about oil, butter or sauce, the range stays wider.";
+"result.anchor" = "Size judged against: %@.";

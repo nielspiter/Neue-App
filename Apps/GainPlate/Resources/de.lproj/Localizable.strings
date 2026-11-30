@@ -87,9 +87,7 @@
 
 /* Scannen */
 "scan.title" = "Essen fotografieren";
-"scan.tip.1" = "Den ganzen Teller ins Bild nehmen";
-"scan.tip.2" = "Von schräg oben fotografieren";
-"scan.tip.3" = "Besteck daneben hilft bei der Größe";
+"scan.tip.anchor" = "Ganzen Teller von schräg oben, Gabel oder Hand daneben";
 "scan.describe" = "Was ist es? (optional, z. B. mit Käse)";
 "scan.step.1" = "Erkenne Lebensmittel …";
 "scan.step.2" = "Schätze die Portion …";
@@ -1018,3 +1016,4 @@
 "q.open.hint" = "Eine Antwort auf die Frage unten macht die Spanne enger.";
 "q.skipped.portion" = "Ohne Angabe zur Portion bleibt die Spanne breiter.";
 "q.skipped.fat" = "Ohne Angabe zu Öl, Butter oder Soße bleibt die Spanne breiter.";
+"result.anchor" = "Größe gemessen an: %@.";

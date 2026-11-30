@@ -60,7 +60,7 @@ test("gainplate: Schema hat Alltagsmenge je Posten und die eine Rückfrage", () 
 });
 
 test("gainplate: finalize ordnet die Rückfrage ein", () => {
-  const high = finalizeMeal({ is_food: true, confidence: "high", main_uncertainty: "portion", items: [{ name: "Apfel", grams: 150, protein_g: 0, carbs_g: 20, fat_g: 0 }], total: {} }) as any;
+  const high = finalizeMeal({ is_food: true, confidence: "high", size_anchor: "Gabel", main_uncertainty: "portion", items: [{ name: "Apfel", grams: 150, protein_g: 0, carbs_g: 20, fat_g: 0 }], total: {} }) as any;
   assert.equal(high.main_uncertainty, "none");
   assert.equal(high.items[0].household_measure, "");
   const odd = finalizeMeal({ is_food: true, confidence: "medium", main_uncertainty: "sauce", items: [], total: {} }) as any;
@@ -70,4 +70,22 @@ test("gainplate: finalize ordnet die Rückfrage ein", () => {
   assert.equal(kept.items[0].household_measure, "ca. 1 Tasse gekocht");
   const none = finalizeMeal({ is_food: false, main_uncertainty: "fat", items: [], total: {} }) as any;
   assert.equal(none.main_uncertainty, "none");
+});
+
+test("gainplate: Größenbezug benennen, ohne Bezug nie hoch", () => {
+  const schema = recipe.schema as any;
+  assert.equal(schema.properties.size_anchor.type, "string");
+  assert.ok(schema.required.includes("size_anchor"));
+  const text = recipe.system("en");
+  assert.match(text, /Size reference: judge the amount against a reference of known size/);
+  assert.match(text, /if there is none, size_anchor is an empty string and confidence is never "high"/);
+  const noAnchor = finalizeMeal({ is_food: true, confidence: "high", size_anchor: "  ", main_uncertainty: "none", items: [], total: {} }) as any;
+  assert.equal(noAnchor.confidence, "medium");
+  assert.equal(noAnchor.size_anchor, "");
+  const missing = finalizeMeal({ is_food: true, confidence: "high", items: [], total: {} }) as any;
+  assert.equal(missing.confidence, "medium");
+  const anchored = finalizeMeal({ is_food: true, confidence: "high", size_anchor: "Gabel neben dem Teller", main_uncertainty: "fat", items: [], total: {} }) as any;
+  assert.equal(anchored.confidence, "high");
+  assert.equal(anchored.main_uncertainty, "none");
+  assert.equal(anchored.size_anchor, "Gabel neben dem Teller");
 });

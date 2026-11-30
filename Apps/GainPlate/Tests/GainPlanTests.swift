@@ -1140,4 +1140,17 @@ final class GainPlanTests: XCTestCase {
         }
         XCTAssertEqual(PortionScale.label(1.25), "1¼ ×")
     }
+
+    // MARK: G-15-Hebel 2: Größenbezug
+
+    func testSizeAnchorDecodesAndCaptureHintNamesIt() throws {
+        let json = #"{"is_food":true,"meal_name":"Nudeln","items":[],"total":{"kcal":600,"protein_g":20,"carbs_g":90,"fat_g":15},"confidence":"medium","gain_tip":"","note":"","size_anchor":"Gabel neben dem Teller"}"#
+        let a = try JSONDecoder().decode(MealAnalysis.self, from: Data(json.utf8))
+        XCTAssertEqual(a.sizeAnchor, "Gabel neben dem Teller")
+        let old = #"{"is_food":true,"meal_name":"Toast","items":[],"total":{"kcal":200,"protein_g":5,"carbs_g":30,"fat_g":5},"confidence":"high","gain_tip":"","note":""}"#
+        XCTAssertNil(try JSONDecoder().decode(MealAnalysis.self, from: Data(old.utf8)).sizeAnchor)
+        let tips = Recipe.scanConfig(remainingKcal: 800, remainingProtein: 40).tips
+        XCTAssertEqual(tips, [T("scan.tip.anchor")])
+        XCTAssertNotEqual(T("scan.tip.anchor"), "scan.tip.anchor")
+    }
 }

@@ -6,8 +6,8 @@ const nutrients = { kcal: num, protein_g: num, carbs_g: num, fat_g: num };
 export const recipe: AnalysisRecipe = {
   id: "gainplate",
   schemaName: "meal_analysis",
-  /** 2: Portions-Rückfrage (household_measure, main_uncertainty). Siehe Apps/GainPlate/G15-HEBEL.md. */
-  version: "2",
+  /** 2: Portions-Rückfrage (household_measure, main_uncertainty). 3: Größenbezug (size_anchor). Siehe Apps/GainPlate/G15-HEBEL.md. */
+  version: "3",
   /** Eintragen per Text ohne Foto („2 Scheiben Brot mit Käse“), Text steht in context.description. */
   allowsTextOnly: true,
   schema: obj({
@@ -22,6 +22,8 @@ export const recipe: AnalysisRecipe = {
     hidden_fat: oneOf("unlikely", "possible", "likely"),
     // Die eine Rückfrage, die die App stellt: Portion, verstecktes Fett oder keine (Prüfer: höchstens eine je Teller).
     main_uncertainty: oneOf("portion", "fat", "none"),
+    // Woran die Größe gemessen wurde (Gabel, Hand, Tellerrand, Verpackung); leer = kein Bezug, dann nie "high".
+    size_anchor: str,
     gain_tip: str,
     note: str,
   }),
@@ -35,6 +37,7 @@ Rules:
 - Consistency: the same photo must give the same numbers. Estimate grams from fixed anchors (dinner plate about 26 cm, bowl about 15 cm, fork about 19 cm, slice of bread about 40 g, egg about 55 g), round each item to 10 g and use standard nutrition values (USDA / BLS) for the named food, not a guess of your own.
 - Photo estimates tend to come out too low on full plates. Use these fixed anchors so the same plate always gets the same grams: a heaped portion holds about 1.5 times a flat one of the same area; a palm-sized cooked piece of meat or fish is 130 g; a chicken thigh with bone has 130 g edible; a handful of nuts is 30 g; a quarter avocado is 40 g; 10 olives are 40 g; a thin slice of cheese is 20 g. List energy-dense items (nuts, seeds, cheese, avocado, olives, bacon, sausage, poultry skin, fatty fish, fried potatoes) as separate items when visible.
 - Small portions: do not scale a small plate, a snack plate, a side dish or a few pieces up to a normal meal. Count the visible pieces, estimate the weight of each piece and add them up; a few pieces of fruit, sausage, crackers or a small bowl of grains and vegetables is often only 100 to 300 kcal. Never assume more food than is visible.
+- Size reference: judge the amount against a reference of known size in the photo: cutlery (fork about 19 cm, spoon, knife), a hand or fingers, the plate or bowl rim, a glass, or packaging with a printed size. size_anchor names the reference you actually used in a few words (e.g. "fork next to the plate", "hand", "plate rim"); if there is none, size_anchor is an empty string and confidence is never "high".
 - If the amount is hard to judge (close-up without plate or cutlery for scale, food partly out of frame, unusual container), confidence is "low" and confidence_reason says that the amount is unclear. A wide honest range is better than a narrow wrong one.
 - Raw or uncooked ingredients and groceries that are not a ready-to-eat meal (raw meat or fish, dry pasta or rice, unpeeled or unwashed produce in a bag, a pile of shopping): recognise them, but say in meal_name and note that it is raw and not a prepared meal, confidence is never "high", and estimate only what is shown.
 - Food displays, shop windows, buffets, counters, food models or pictures that may not be the user's own portion: you may estimate what is shown, but confidence is never "high" and note says it may not be a real portion.
@@ -47,10 +50,10 @@ Rules:
 - main_uncertainty: the ONE thing that most limits this estimate and that the user can answer with a single tap from memory. "portion" if the amount on the plate is the main doubt; "fat" if hidden oil, butter, cream, sauce or dressing is the main doubt; "none" if the plate is clear enough. Most ordinary plates are "none": choose "portion" or "fat" only when the answer would really change the estimate (well under half of all plates). confidence "high" always has "none".
 - Hidden fat: when main_uncertainty is "fat", do not add a guess for hidden fat to the items; the app asks the user. Otherwise the user is not asked about fat: if cooking oil, butter or dressing is likely, add the typical amount for this kind of preparation as its own item (e.g. "cooking oil", household_measure "about 1 teaspoon").
 - Never claim more than the photo shows. If you cannot see an ingredient, do not invent it.
-- Text only (no photo attached, input is "text"): estimate from the description alone with typical portions for the named amounts; if no amount is given, assume one normal portion and say so in note. confidence is never "high" without a photo. mixed_dish and hidden_fat follow the described dish (e.g. "fried", "with sauce"). If the text names no food or drink, set is_food to false.
+- Text only (no photo attached, input is "text"): estimate from the description alone with typical portions for the named amounts; if no amount is given, assume one normal portion and say so in note. confidence is never "high" without a photo and size_anchor is an empty string. mixed_dish and hidden_fat follow the described dish (e.g. "fried", "with sauce"). If the text names no food or drink, set is_food to false.
 - gain_tip: one short, friendly, practical idea to add calories or protein to this meal (e.g. "Add a glass of milk: +130 kcal, +7 g protein"). Never suggest restriction, skipping meals, compensation or anything medical. No supplements other than ordinary foods.
 - note: one short sentence on what made the estimate uncertain, or an empty string.
-- Write meal_name, item names, household_measure, confidence_reason, gain_tip and note in ${languageName(language)}. Numbers are plain numbers without units.`,
+- Write meal_name, item names, household_measure, size_anchor, confidence_reason, gain_tip and note in ${languageName(language)}. Numbers are plain numbers without units.`,
   userText: (ctx) => {
     const lines = [ctx.input === "text" ? "Estimate this meal from the user's text. No photo is attached." : "Estimate this meal."];
     if (ctx.description) lines.push(`The user describes it as: "${ctx.description}".`);
@@ -76,6 +79,8 @@ const round = (v: unknown, step: number) => {
 export function finalizeMeal(raw: unknown): unknown {
   const r = raw as any;
   if (!r || typeof r !== "object") return raw;
+  if (typeof r.size_anchor !== "string") r.size_anchor = "";
+  r.size_anchor = r.size_anchor.trim();
   if (!r.is_food) {
     r.main_uncertainty = "none";
     r.items = [];
@@ -95,6 +100,8 @@ export function finalizeMeal(raw: unknown): unknown {
   }
   // Ohne gültige Angabe (z. B. anderer Anbieter) entscheidet die App nach hidden_fat wie bei älteren Antworten.
   if (!["portion", "fat", "none"].includes(r.main_uncertainty)) delete r.main_uncertainty;
+  // Ohne Größenbezug nie "high" (G-15-Hebel 2).
+  if (r.confidence === "high" && r.size_anchor === "") r.confidence = "medium";
   if (r.confidence === "high") r.main_uncertainty = "none";
   if (items.length > 0) {
     const sum = (k: string) => items.reduce((a: number, it: any) => a + (it[k] ?? 0), 0);

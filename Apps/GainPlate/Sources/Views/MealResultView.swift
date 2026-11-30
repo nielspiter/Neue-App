@@ -179,6 +179,10 @@ struct MealResultView: View {
         var parts: [String] = []
         if !analysis.confidenceReason.isEmpty { parts.append(analysis.confidenceReason) }
         if analysis.mixedDish { parts.append(T("result.mixed")) }
+        // Woran die KI die Größe gemessen hat (Gabel, Hand, Tellerrand), damit man es auf dem Foto nachprüfen kann.
+        if let anchor = analysis.sizeAnchor?.trimmingCharacters(in: .whitespacesAndNewlines), !anchor.isEmpty {
+            parts.append(T("result.anchor", anchor))
+        }
         if !analysis.note.isEmpty, analysis.note != analysis.confidenceReason { parts.append(analysis.note) }
         // Übersprungen: sagen, warum die Spanne breiter ist.
         if questionState == .skipped {
