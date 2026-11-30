@@ -175,7 +175,7 @@ S = {
 "note.partial": ("Die Liste war nicht vollständig lesbar. Deshalb höchstens „fraglich“.", "The list was not fully readable. That is why the best rating is “unclear”."),
 "note.meat_dairy": ("Fleisch und Milch zusammen in einem Produkt.", "Meat and dairy together in one product."),
 "note.kosher": ("Koscher hängt auch von Herstellung und Aufsicht ab. Das belegt nur ein Siegel (Hechscher).", "Kosher also depends on production and supervision. Only a seal (hechsher) confirms that."),
-"verdict.fits": ("passt", "fits"),
+"verdict.fits": ("nichts Fragliches", "nothing questionable"),
 "verdict.unclear": ("fraglich", "unclear"),
 "verdict.conflicts": ("passt nicht", "does not fit"),
 "rule.disputed": ("wird unterschiedlich gesehen", "interpretations differ"),
