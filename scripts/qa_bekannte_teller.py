@@ -13,7 +13,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from qa_ki_eval import analyze, angezeigt, app_spanne, jpeg_base64  # noqa: E402
+from qa_ki_eval import analyze, angezeigt, app_spanne, fett_zuschlag, jpeg_base64  # noqa: E402
 
 # Gleiche Rechnung wie MealEstimate in Apps/GainPlate/Sources/Estimate.swift: liegt in qa_ki_eval.app_spanne (eine Stelle).
 def app_range(kcal, confidence, mixed):
@@ -55,7 +55,7 @@ def main():
         mixed = bool(res.get("mixed_dish"))
         lo, hi = app_range(kcal, conf, mixed)
         # Antwort auf die Fett-Frage der App, wie sie jemand gibt, der das Öl kennt (0, 1 oder 2 Esslöffel).
-        fett = min((0, 90, 180), key=lambda a: abs(a - case.get("fett_kcal", 0)))
+        fett = fett_zuschlag(case.get("fett_kcal", 0))
         lo2, hi2 = app_range(kcal + fett, conf, mixed)
         rows.append({
             "id": case["id"], "satz": case.get("satz", ""), "wahr": case["kcal"], "geschaetzt": round(kcal),

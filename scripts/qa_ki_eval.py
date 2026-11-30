@@ -382,6 +382,15 @@ KCAL_FAKTOR = {"high": (0.85, 1.2), "medium": (0.77, 1.23), "low": (0.65, 1.4)}
 EIWEISS_FAKTOR = {"high": (0.8, 1.25), "medium": (0.68, 1.22), "low": (0.6, 1.4)}
 
 
+# Fett-Frage der App (HiddenFat in Estimate.swift, rszyxa ed869a13): keins / etwas / viel = 0 / ½ / 1 Esslöffel à 90 kcal.
+# Wer das Öl kennt, antwortet bei etwa 1 EL (90 kcal) „etwas“ und bei etwa 2 EL (180 kcal) „viel“.
+FETT_ANTWORTEN = ((0, 0), (90, 45), (180, 90))  # (Öl laut Waage, Zuschlag der App)
+
+
+def fett_zuschlag(fett_kcal):
+    return min(FETT_ANTWORTEN, key=lambda a: abs(a[0] - (fett_kcal or 0)))[1]
+
+
 def _rund(x):
     return math.floor(x + 0.5)  # Swift .rounded() für positive Zahlen
 
@@ -417,8 +426,8 @@ def bekannter_wert(case, result):
     out = {"teil": "text" if case.get("text") else "kcal", "wahr": true}
     if not isinstance(kcal, (int, float)) or not result.get("is_food"):
         return {**out, "fehlt": True}
-    # Fett-Frage der App: Antwort, wie sie jemand gibt, der das Öl kennt (0, 90 oder 180 kcal); bei Text kein Zuschlag.
-    fett = 0 if case.get("text") else min((0, 90, 180), key=lambda a: abs(a - case.get("fett_kcal", 0)))
+    # Fett-Frage der App: Antwort, wie sie jemand gibt, der das Öl kennt (Zuschlag 0, 45 oder 90 kcal); bei Text kein Zuschlag.
+    fett = 0 if case.get("text") else fett_zuschlag(case.get("fett_kcal", 0))
     lo, hi = app_spanne(kcal + fett, result)
     breite = hi / lo if lo > 0 else 99
     out.update(geschaetzt=kcal + fett, fett=fett, lo=lo, hi=hi, breite=breite, abweichung=abs(kcal + fett - true) / true,
