@@ -72,6 +72,10 @@ struct RootView: View {
         .sheet(isPresented: $showQuickAdd) {
             QuickAddView()
         }
+        // Geplante Erinnerungen mit dem passenden Text: in Schutzfällen ruhig (G-A18), auch nach einem neuen Fragebogen.
+        .task(id: Protection(plan: planStore.plan).isActive) {
+            await MealReminders.refresh(plan: planStore.plan)
+        }
         .onAppear {
             ScreenshotSupport.seedIfRequested(context: context, planStore: planStore, badges: badges)
             if let start = ScreenshotSupport.startTab { tab = start }

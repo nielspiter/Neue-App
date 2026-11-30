@@ -609,7 +609,7 @@
 "weekly.compare" = "Bisheriges Ziel %1$@ kcal → vorgeschlagenes Ziel %2$@ kcal";
 "weekly.basis" = "Zeitraum %1$@ bis %2$@, %3$@ Wiegungen. Der Vorschlag beruht nur auf der Waage. Ob du an den Tagen dein Ziel gegessen hast, weiß GainPlate nicht.";
 "weekly.gaps" = "Zu wenige Tage mit Einträgen für einen Vorschlag.";
-"weekly.gaps.d" = "Mahlzeiten erfasst an %1$@ von %2$@ Tagen, für einen Vorschlag braucht GainPlate mindestens %3$@. Was an den übrigen Tagen gegessen wurde, ist unbekannt. Dein Ziel bleibt, wie es ist.";
+"weekly.gaps.d" = "Brauchbare Tage (Mahlzeiten erfasst, nicht als „nicht alles eingetragen“ markiert): %1$@ von %2$@, für einen Vorschlag braucht GainPlate mindestens %3$@. Was an den übrigen Tagen gegessen wurde, ist unbekannt. Dein Ziel bleibt, wie es ist.";
 "chart.plan" = "Plan";
 "progress.chart.recent" = "Letzte 4 Wochen: Punkte sind deine Wiegungen, die Linie ist der geglättete Trend.";
 "progress.chart.plan.d" = "Gestrichelt: der Plan als gerade Linie vom Start zum Ziel. Das ist eine Rechnung, keine Vorhersage.";
@@ -628,3 +628,38 @@
 "protect.profile.footer" = "Wegen deiner Angaben beim Start schlägt GainPlate kein neues Ziel vor und zeigt auf „Heute“ keine Essens-Ideen. Wenn du dein Ziel hier änderst, sprich das bitte vorher mit deiner Ärztin, deinem Arzt oder deinem Behandlungsteam ab.";
 "food.per100ml" = "%d kcal · %d g\nje 100 ml";
 "food.books" = "Wird eingetragen: %1$@ = %2$d kcal, %3$d g Eiweiß.";
+
+/* G-A19 Ausschlüsse */
+"exclude.title" = "Das esse ich nicht";
+"exclude.footer" = "Gilt überall, wo GainPlate etwas vorschlägt: im Wochenplan, bei der Idee auf „Heute“ und bei „Teller aufwerten“. Eintragen kannst du weiter alles.";
+"exclude.meat" = "Kein Fleisch";
+"exclude.fish" = "Kein Fisch";
+"exclude.dairy" = "Keine Milchprodukte";
+"exclude.gluten" = "Kein Gluten";
+"exclude.nuts" = "Keine Nüsse";
+"exclude.eggs" = "Keine Eier";
+
+/* G-A3 Fehlender Tag ist nie null */
+"yesterday.question" = "War gestern vollständig eingetragen?";
+"yesterday.hint" = "Nur damit der Wochen-Abgleich richtig rechnet. Ein Tag, an dem nicht alles drinsteht, zählt dort einfach nicht mit.";
+"yesterday.yes" = "Ja";
+"yesterday.no" = "Nein, nicht alles";
+"weekly.food.incomplete" = "%d davon hast du als „nicht alles eingetragen“ markiert; sie zählen im Abgleich nicht.";
+"diary.incomplete" = "Nicht alles eingetragen, zählt im Wochen-Abgleich nicht";
+
+/* G-A18 Erinnerungen im Schutzfall */
+"rem.lunch.calm" = "Magst du dein Mittagessen eintragen? Nur wenn es für dich passt.";
+"rem.dinner.calm" = "Magst du dein Abendessen eintragen? Nur wenn es für dich passt.";
+"rem.weight.calm" = "Neue Woche. Wenn es für dich passt, kannst du dein Gewicht eintragen.";
+
+/* G-A7 Herkunft je Wert */
+"origin.short.photoEstimate" = "Foto-Schätzung";
+"origin.short.textEstimate" = "Text-Schätzung";
+"origin.short.package" = "Packung";
+"origin.short.label" = "Etikett";
+"origin.short.list" = "Liste";
+"origin.short.own" = "eigener Wert";
+"origin.short.confirmed" = "von dir bestätigt";
+"origin.short.recipe" = "eigenes Gericht";
+"origin.short.split" = "kcal: %1$@ · Eiweiß: %2$@";
+"origin.short.withLevel" = "%1$@ · %2$@";

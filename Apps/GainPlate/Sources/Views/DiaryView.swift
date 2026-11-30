@@ -121,6 +121,11 @@ struct DiaryView: View {
                 } else {
                     Text(T("diary.protein", totals.protein.whole, plan.proteinTarget.whole))
                 }
+                // Antwort auf „War gestern vollständig eingetragen?“: Der Tag zählt im Wochen-Abgleich nicht (G-A3).
+                if let first = meals.first,
+                   DayCompleteness.load()[DayCompleteness.dayKey(first.date)] == false {
+                    Label(T("diary.incomplete"), systemImage: "questionmark.circle")
+                }
             }
             .font(.footnote)
             .foregroundStyle(.secondary)
@@ -328,12 +333,14 @@ struct QuickAddView: View {
     }
 }
 
-/// Herkunft einer Mahlzeit in einer Zeile, gleich im Tagebuch und auf „Heute“.
+/// Herkunft einer Mahlzeit in einer Zeile, gleich im Tagebuch und auf „Heute“: kurz und je Wert (G-A7), z. B.
+/// „Foto-Schätzung · mittel“, „Etikett“ oder „kcal: eigener Wert · Eiweiß: Foto-Schätzung“. Die lange Fassung steht
+/// in der Einzelansicht.
 struct OriginLabel: View {
     let meal: Meal
 
     var body: some View {
-        Label(meal.originText, systemImage: meal.originSymbol)
+        Label(meal.originShort, systemImage: meal.originSymbol)
             .font(.caption)
             .foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)

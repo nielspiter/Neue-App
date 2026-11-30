@@ -12,6 +12,8 @@ struct ProfileScreen: View {
     @Query(sort: \WeightEntry.date) private var weights: [WeightEntry]
     @AppStorage("gain.reminders.meals") private var mealReminders = false
     @AppStorage("gain.reminders.weight") private var weightReminder = false
+    /// „Das esse ich nicht“ (G-A19), z. B. „meat,nuts“.
+    @AppStorage(FoodExclusion.storageKey) private var exclusionsRaw = ""
     @State private var showHelp = false
 
     var body: some View {
@@ -19,6 +21,7 @@ struct ProfileScreen: View {
             // Eigene Abschnitte zuerst (Ziele, Erinnerungen und Daten), das Abo danach (Urteil Astra 2, Punkt 9).
             CoreSettingsView(appSectionFirst: true, onDeleteAllData: deleteAll) {
                 goalsSection
+                exclusionsSection
                 remindersSection
                 exportSection
             }
@@ -97,6 +100,26 @@ struct ProfileScreen: View {
         }
     }
 
+    /// Einmal wählen, gilt überall, wo GainPlate etwas vorschlägt (Wochenplan, Auffüll-Idee, Teller aufwerten).
+    private var exclusionsSection: some View {
+        Section {
+            ForEach(FoodExclusion.allCases) { item in
+                Toggle(item.title, isOn: Binding(
+                    get: { FoodExclusion.decode(exclusionsRaw).contains(item) },
+                    set: { on in
+                        var chosen = FoodExclusion.decode(exclusionsRaw)
+                        if on { chosen.insert(item) } else { chosen.remove(item) }
+                        exclusionsRaw = FoodExclusion.encode(chosen)
+                    }
+                ))
+            }
+        } header: {
+            Text(T("exclude.title"))
+        } footer: {
+            Text(T("exclude.footer"))
+        }
+    }
+
     /// Daten nie einsperren: Export ist immer frei.
     private var exportSection: some View {
         Section {
@@ -127,7 +150,7 @@ struct ProfileScreen: View {
     }
 
     private func updateMealReminders(_ on: Bool) async {
-        if !(await MealReminders.set(on)) { mealReminders = false }
+        if !(await MealReminders.set(on, plan: planStore.plan)) { mealReminders = false }
     }
 
     private func updateWeightReminder(_ on: Bool) async {
@@ -137,7 +160,7 @@ struct ProfileScreen: View {
             weightReminder = false
             return
         }
-        await Reminders.scheduleWeekly(id: "gain.weight", weekday: 2, hour: 8, title: "GainPlate", body: T("rem.weight"))
+        await MealReminders.scheduleWeight(plan: planStore.plan)
     }
 
     private func deleteAll() {
@@ -151,29 +174,53 @@ struct ProfileScreen: View {
         try? context.save()
         GainWidgetValues.clear(GainWidget.store)
         // Auch Wochenplan-Tausch, Einkaufs-Häkchen, Wochen-Abgleich und die einmalige Erinnerungsfrage.
-        ["gain.week.swaps", "gain.shopping.checked", "gain.reminders.asked", WeeklyCheck.storageKey]
+        // Dazu die Ausschlüsse und die Antworten „War gestern vollständig eingetragen?“.
+        ["gain.week.swaps", "gain.shopping.checked", "gain.reminders.asked", WeeklyCheck.storageKey,
+         FoodExclusion.storageKey, DayCompleteness.storageKey]
             .forEach { UserDefaults.standard.removeObject(forKey: $0) }
         planStore.plan = nil
         badges.reset()
         mealReminders = false
         weightReminder = false
+        exclusionsRaw = ""
         Reminders.cancel(["gain.lunch", "gain.dinner", "gain.weight"])
     }
 }
 
-/// Erinnerung an Mittag und Abend: im Profil schaltbar und einmal nach der ersten Mahlzeit angeboten.
+/// Erinnerung an Mittag und Abend: im Profil schaltbar und (ohne Schutzfall) einmal nach der ersten Mahlzeit angeboten.
+/// Die Texte kommen aus `Protection.reminderText`: in Schutzfällen ruhig, ohne „was dir noch fehlt“ (G-A18).
 enum MealReminders {
     static let ids = ["gain.lunch", "gain.dinner"]
+    static let weightID = "gain.weight"
 
     /// Gibt zurück, ob die Erinnerungen jetzt an sind (ohne Erlaubnis für Mitteilungen: aus).
     @discardableResult
-    static func set(_ on: Bool) async -> Bool {
+    static func set(_ on: Bool, plan: GainPlan?) async -> Bool {
         Reminders.cancel(ids)
         guard on else { return false }
         guard await Reminders.requestPermission() else { return false }
-        await Reminders.scheduleDaily(id: ids[0], hour: 13, minute: 0, title: "GainPlate", body: T("rem.lunch"))
-        await Reminders.scheduleDaily(id: ids[1], hour: 19, minute: 30, title: "GainPlate", body: T("rem.dinner"))
+        await Reminders.scheduleDaily(id: ids[0], hour: 13, minute: 0, title: "GainPlate",
+                                      body: Protection.reminderText(.lunch, plan: plan))
+        await Reminders.scheduleDaily(id: ids[1], hour: 19, minute: 30, title: "GainPlate",
+                                      body: Protection.reminderText(.dinner, plan: plan))
         return true
+    }
+
+    static func scheduleWeight(plan: GainPlan?) async {
+        await Reminders.scheduleWeekly(id: weightID, weekday: 2, hour: 8, title: "GainPlate",
+                                       body: Protection.reminderText(.weight, plan: plan))
+    }
+
+    /// Schon geplante Erinnerungen mit dem passenden Text neu planen (beim Start und wenn sich der Schutzfall ändert,
+    /// z. B. nach einem neuen Fragebogen). Fragt nie neu nach Erlaubnis.
+    static func refresh(plan: GainPlan?) async {
+        guard await Reminders.isAuthorized() else { return }
+        let defaults = UserDefaults.standard
+        if defaults.bool(forKey: "gain.reminders.meals") { await set(true, plan: plan) }
+        if defaults.bool(forKey: "gain.reminders.weight") {
+            Reminders.cancel([weightID])
+            await scheduleWeight(plan: plan)
+        }
     }
 }
 

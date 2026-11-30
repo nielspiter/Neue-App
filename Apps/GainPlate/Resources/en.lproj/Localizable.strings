@@ -609,7 +609,7 @@
 "weekly.compare" = "Current goal %1$@ kcal → suggested goal %2$@ kcal";
 "weekly.basis" = "Period %1$@ to %2$@, %3$@ weigh-ins. The suggestion is based on the scale only. GainPlate does not know whether you ate your goal on those days.";
 "weekly.gaps" = "Too few days with entries for a suggestion.";
-"weekly.gaps.d" = "Meals logged on %1$@ of %2$@ days; GainPlate needs at least %3$@ for a suggestion. What was eaten on the other days is unknown. Your goal stays as it is.";
+"weekly.gaps.d" = "Usable days (meals logged, not marked as “not everything logged”): %1$@ of %2$@; GainPlate needs at least %3$@ for a suggestion. What was eaten on the other days is unknown. Your goal stays as it is.";
 "chart.plan" = "Plan";
 "progress.chart.recent" = "Last 4 weeks: dots are your weigh-ins, the line is the smoothed trend.";
 "progress.chart.plan.d" = "Dashed: the plan as a straight line from start to goal. It is a calculation, not a forecast.";
@@ -628,3 +628,38 @@
 "protect.profile.footer" = "Because of what you told us at the start, GainPlate suggests no new goal and shows no food ideas on \"Today\". If you change your goal here, please talk to your doctor or care team first.";
 "food.per100ml" = "%d kcal · %d g\nper 100 ml";
 "food.books" = "Will be logged: %1$@ = %2$d kcal, %3$d g protein.";
+
+/* G-A19 Exclusions */
+"exclude.title" = "Foods I don't eat";
+"exclude.footer" = "Applies wherever GainPlate suggests something: the week plan, the idea on “Today” and “Boost this plate”. You can still log anything.";
+"exclude.meat" = "No meat";
+"exclude.fish" = "No fish";
+"exclude.dairy" = "No dairy";
+"exclude.gluten" = "No gluten";
+"exclude.nuts" = "No nuts";
+"exclude.eggs" = "No eggs";
+
+/* G-A3 A missing day is never zero */
+"yesterday.question" = "Did you log everything yesterday?";
+"yesterday.hint" = "Only so the weekly check counts correctly. A day without everything logged simply doesn't count there.";
+"yesterday.yes" = "Yes";
+"yesterday.no" = "No, not everything";
+"weekly.food.incomplete" = "You marked %d of them as “not everything logged”; they don't count in the check.";
+"diary.incomplete" = "Not everything logged, doesn't count in the weekly check";
+
+/* G-A18 Reminders in protection cases */
+"rem.lunch.calm" = "Would you like to log your lunch? Only if it suits you.";
+"rem.dinner.calm" = "Would you like to log your dinner? Only if it suits you.";
+"rem.weight.calm" = "New week. If it suits you, you can log your weight.";
+
+/* G-A7 Origin per value */
+"origin.short.photoEstimate" = "photo estimate";
+"origin.short.textEstimate" = "text estimate";
+"origin.short.package" = "package";
+"origin.short.label" = "label";
+"origin.short.list" = "list";
+"origin.short.own" = "your value";
+"origin.short.confirmed" = "confirmed by you";
+"origin.short.recipe" = "own dish";
+"origin.short.split" = "kcal: %1$@ · protein: %2$@";
+"origin.short.withLevel" = "%1$@ · %2$@";

@@ -111,8 +111,11 @@ struct WeekPlan: Equatable {
     /// Plan für die Woche ab `start` (Montag). Gerichte wechseln sich ab, jede Woche anders begonnen.
     /// Kleiner Appetit: leicht zu essende Gerichte bevorzugt.
     /// Gerichte zur Auswahl für einen Platz (bei kleinem Appetit nur leicht zu essende, solange es welche gibt).
-    static func options(slot: PlanDish.Slot, appetite: String?) -> [PlanDish] {
-        var options = PlanDish.all.filter { $0.slot == slot }
+    /// Ausgeschlossenes (G-A19, „Das esse ich nicht“ im Profil) fehlt immer; bleibt nichts übrig, ist die Liste leer
+    /// und der Platz fällt an dem Tag weg. Standard ist die gespeicherte Auswahl, damit jeder Aufruf sie beachtet.
+    static func options(slot: PlanDish.Slot, appetite: String?,
+                        excluding: Set<FoodExclusion> = FoodExclusion.saved) -> [PlanDish] {
+        var options = PlanDish.all.filter { $0.slot == slot && !$0.isExcluded(by: excluding) }
         if appetite == "hard" {
             let easy = options.filter(\.easy)
             if !easy.isEmpty { options = easy }
@@ -121,8 +124,9 @@ struct WeekPlan: Equatable {
     }
 
     /// Nächstes Gericht für denselben Platz (ein Tipper „anderes Gericht“).
-    static func alternative(to id: String, slot: PlanDish.Slot, appetite: String?) -> PlanDish? {
-        let options = options(slot: slot, appetite: appetite)
+    static func alternative(to id: String, slot: PlanDish.Slot, appetite: String?,
+                            excluding: Set<FoodExclusion> = FoodExclusion.saved) -> PlanDish? {
+        let options = options(slot: slot, appetite: appetite, excluding: excluding)
         guard options.count > 1 else { return nil }
         let i = options.firstIndex { $0.id == id } ?? -1
         return options[(i + 1) % options.count]
@@ -134,17 +138,22 @@ struct WeekPlan: Equatable {
     /// `swaps`: vom Nutzer getauschte Gerichte (Schlüssel `swapKey`, Wert Gericht-Kennung); der Faktor rechnet neu.
     static func make(kcalTarget: Double, appetite: String?, start: Date = .now, swaps: [String: String] = [:],
                      targetOn: ((Date) -> Double)? = nil,
+                     excluding: Set<FoodExclusion> = FoodExclusion.saved,
                      calendar: Calendar = Calendar(identifier: .iso8601)) -> WeekPlan {
         let monday = calendar.dateInterval(of: .weekOfYear, for: start)?.start ?? calendar.startOfDay(for: start)
         let week = calendar.component(.weekOfYear, from: monday)
         let small = appetite == "hard"
         let days: [Day] = (0..<7).map { i in
             let date = calendar.date(byAdding: .day, value: i, to: monday) ?? monday
-            let dishes = PlanDish.Slot.allCases.map { slot -> PlanDish in
-                if let id = swaps[swapKey(day: i, slot: slot)], let swapped = PlanDish.all.first(where: { $0.id == id && $0.slot == slot }) {
+            let dishes = PlanDish.Slot.allCases.compactMap { slot -> PlanDish? in
+                // Ein früher getauschtes Gericht gilt nur, solange es nicht ausgeschlossen ist.
+                if let id = swaps[swapKey(day: i, slot: slot)],
+                   let swapped = PlanDish.all.first(where: { $0.id == id && $0.slot == slot }),
+                   !swapped.isExcluded(by: excluding) {
                     return swapped
                 }
-                let options = options(slot: slot, appetite: small ? "hard" : appetite)
+                let options = options(slot: slot, appetite: small ? "hard" : appetite, excluding: excluding)
+                guard !options.isEmpty else { return nil }
                 return options[(i + week + slot.rawValue) % options.count]
             }
             let base = dishes.reduce(0) { $0 + $1.kcal }

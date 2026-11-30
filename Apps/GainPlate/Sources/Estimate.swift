@@ -170,11 +170,13 @@ struct FillUpFood: Identifiable, Equatable {
     /// - Bei viel offenem Eiweiß zuerst eiweißreiche Lebensmittel.
     /// - Bei kleinem Appetit (Frage im Fragebogen) zuerst Leichtes, und davor alles zum Trinken.
     /// - Nichts, das allein deutlich über die Lücke hinausgeht.
-    static func ranked(remainingKcal: Double, remainingProtein: Double, appetite: String?) -> [FillUpFood] {
+    /// - Nichts, das der Nutzer ausgeschlossen hat (`excluding`, G-A19).
+    static func ranked(remainingKcal: Double, remainingProtein: Double, appetite: String?,
+                       excluding: Set<FoodExclusion> = []) -> [FillUpFood] {
         guard remainingKcal >= 80 else { return [] }
         let proteinHeavy = remainingProtein >= 25 && remainingProtein * 4 >= remainingKcal * 0.25
         let small = appetite == "hard"
-        let fitting = all.filter { $0.kcal <= remainingKcal + 150 }
+        let fitting = all.filter { $0.kcal <= remainingKcal + 150 && !$0.isExcluded(by: excluding) }
         let sorted = fitting.sorted { a, b in
             func score(_ f: FillUpFood) -> Double {
                 var s = min(f.kcal, remainingKcal) / max(remainingKcal, 1)
@@ -190,8 +192,10 @@ struct FillUpFood: Identifiable, Equatable {
     }
 
     /// Zwei bis drei Vorschläge für die offene Menge, in der Reihenfolge von `ranked`.
-    static func suggestions(remainingKcal: Double, remainingProtein: Double, appetite: String?) -> [FillUpFood] {
-        let order = ranked(remainingKcal: remainingKcal, remainingProtein: remainingProtein, appetite: appetite)
+    static func suggestions(remainingKcal: Double, remainingProtein: Double, appetite: String?,
+                            excluding: Set<FoodExclusion> = []) -> [FillUpFood] {
+        let order = ranked(remainingKcal: remainingKcal, remainingProtein: remainingProtein, appetite: appetite,
+                           excluding: excluding)
         var picked: [FillUpFood] = []
         var total = 0.0
         for food in order where picked.count < 3 {
@@ -244,7 +248,10 @@ struct PlateBoost: Identifiable, Equatable {
     private static let falseFriends: Set<String> = ["goat", "coat", "boat", "eggplant", "eggplants", "licorice",
                                                     "preiselbeere", "preiselbeeren", "preis"]
 
-    static func suggestions(for words: [String]) -> [PlateBoost] {
+    /// Ersatz, wenn Ausschlüsse (G-A19) passende Zugaben wegnehmen: passt zu fast jedem Gericht.
+    private static let fallback = ["oil", "avocado"]
+
+    static func suggestions(for words: [String], excluding: Set<FoodExclusion> = []) -> [PlateBoost] {
         let tokens = words.joined(separator: " ").lowercased()
             .split(whereSeparator: { !$0.isLetter }).map(String.init)
             .filter { !falseFriends.contains($0) }
@@ -253,6 +260,11 @@ struct PlateBoost: Identifiable, Equatable {
             // zusammengesetzten Wörtern („Vollkornbrot“, „Nudelsalat“).
             tokens.contains { word.count <= 2 ? $0 == word : $0.contains(word) }
         } }?.boosts ?? ["milk", "nuts"]
-        return ids.compactMap { all[$0] }
+        var picked = ids.compactMap { all[$0] }.filter { !$0.isExcluded(by: excluding) }
+        // Ausgeschlossenes wird nie vorgeschlagen; fehlt dadurch etwas, kommt ein neutraler Ersatz (höchstens zwei).
+        for id in fallback where picked.count < ids.count {
+            if let boost = all[id], !boost.isExcluded(by: excluding), !picked.contains(boost) { picked.append(boost) }
+        }
+        return picked
     }
 }

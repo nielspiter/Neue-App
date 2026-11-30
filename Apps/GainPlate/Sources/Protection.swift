@@ -34,6 +34,26 @@ enum Protection: Equatable {
     /// Feier „Ziel erreicht“ nach dem Eintragen. Bei Essstörung nicht: kein Lob für erreichte Kalorien.
     static func allowsGoalCelebration(plan: GainPlan?) -> Bool { !Protection(plan: plan).hasEDCaution }
 
+    /// Erinnerungen (G-A18): welche Mitteilung zu welcher Zeit.
+    enum Reminder: CaseIterable { case lunch, dinner, weight }
+
+    /// Text-Schlüssel einer Erinnerung. In jedem Schutzfall ein ruhiger Text ohne „was dir noch fehlt“, ohne Zahl
+    /// und ohne Aufforderung, mehr zu essen; ohne Schutzfall der gewohnte Text.
+    static func reminderKey(_ reminder: Reminder, plan: GainPlan?) -> String {
+        let calm = Protection(plan: plan).isActive
+        switch reminder {
+        case .lunch: return calm ? "rem.lunch.calm" : "rem.lunch"
+        case .dinner: return calm ? "rem.dinner.calm" : "rem.dinner"
+        case .weight: return calm ? "rem.weight.calm" : "rem.weight"
+        }
+    }
+
+    static func reminderText(_ reminder: Reminder, plan: GainPlan?) -> String { T(reminderKey(reminder, plan: plan)) }
+
+    /// Nach der ersten Mahlzeit von sich aus fragen „Soll GainPlate erinnern?“: in einem Schutzfall nicht.
+    /// Wer möchte, schaltet Erinnerungen im Profil selbst ein (dann mit ruhigem Text).
+    static func offersReminders(plan: GainPlan?) -> Bool { !Protection(plan: plan).isActive }
+
     /// Hinweis mit Hilfe-Adressen: beim ersten Start (Plan), nach einer Zieländerung (Profil), auf „Heute“.
     static func showsSafetyNote(plan: GainPlan?) -> Bool { Protection(plan: plan).isActive }
 
