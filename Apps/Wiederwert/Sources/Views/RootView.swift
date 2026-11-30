@@ -39,10 +39,10 @@ struct RootView: View {
         .fullScreenCover(isPresented: $showScan) {
             ScanFlowView<ResaleAnalysis, ItemResultView>(
                 config: AppRecipe.scanConfig(answers: OnboardingStore.load()),
-                countsAsScan: { $0.isUsable },
-                rejection: { output in
-                    output.isUsable ? nil : ScanRejection(title: T("result.none.title"), tip: output.note.isEmpty ? T("result.none.body") : output.note)
-                },
+                // W-14: Als Gratis-Teil zählt nur ein brauchbares, echtes Ergebnis. Bei Netz-, Guthaben- oder Dienstfehlern
+                // zeigt der Kern die Fehlerseite mit „Noch einmal“ und zählt nichts; diese Stelle wird dann nie erreicht.
+                countsAsScan: { Selling.countsAsFreeItem($0, isDemo: core.analysis.isDemo) },
+                rejection: { ScanFailure.rejection($0, noItemBody: T("result.none.body")) },
                 onClose: { showScan = false }
             ) { scan in
                 ItemResultView(
@@ -60,10 +60,8 @@ struct RootView: View {
         .fullScreenCover(isPresented: $showBargain) {
             ScanFlowView<ResaleAnalysis, BargainResultView>(
                 config: AppRecipe.scanConfig(answers: OnboardingStore.load(), checkingOffer: true),
-                countsAsScan: { $0.isUsable },
-                rejection: { output in
-                    output.isUsable ? nil : ScanRejection(title: T("result.none.title"), tip: output.note.isEmpty ? T("bargain.none.body") : output.note)
-                },
+                countsAsScan: { Selling.countsAsFreeItem($0, isDemo: core.analysis.isDemo) },
+                rejection: { ScanFailure.rejection($0, noItemBody: T("bargain.none.body")) },
                 onClose: { showBargain = false }
             ) { scan in
                 BargainResultView(
@@ -79,6 +77,18 @@ struct RootView: View {
             core.wantsImmediateScan = false
             // Bildschirmfoto der Angebots-Prüfung (`-shotBargain YES`).
             if UserDefaults.standard.bool(forKey: "shotBargain") { showBargain = true } else { showScan = true }
+        }
+    }
+}
+
+/// W-14: Was die App zeigt, wenn eine Auswertung ankam, aber kein brauchbares Ergebnis enthält. Dann gibt es keine
+/// Ergebnisseite, also keinen Entwurf, kein „Ablegen“ und kein gezähltes Gratis-Teil; der Hinweis sagt das.
+enum ScanFailure {
+    static func rejection(_ output: ResaleAnalysis, noItemBody: String) -> ScanRejection? {
+        switch Selling.scanVerdict(output) {
+        case .usable: return nil
+        case .notSellable: return ScanRejection(title: T("result.none.title"), tip: output.note.isEmpty ? noItemBody : output.note)
+        case .incomplete: return ScanRejection(title: T("scan.incomplete.title"), tip: T("scan.incomplete.body"))
         }
     }
 }

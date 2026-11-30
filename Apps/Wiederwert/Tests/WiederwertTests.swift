@@ -679,7 +679,8 @@ final class WiederwertTests: XCTestCase {
         XCTAssertEqual(Selling.summary(of: all).openValue, 60)
         XCTAssertEqual(Selling.stackStatus(of: noPrice), .ready, "ohne Preis: nicht in „zu prüfen“")
         XCTAssertFalse(Selling.priceUnconfirmed(noPrice))
-        XCTAssertEqual(Selling.nextTask(of: noPrice), .putOnline)
+        // W-13: ohne Preis übergeben heißt „In Wiederwert fertig, Preis bei der Plattform ergänzen“, nicht „Angaben prüfen“.
+        XCTAssertEqual(Selling.nextTask(of: noPrice), .completeAtPlatform)
         XCTAssertNil(Selling.stackPrice(of: noPrice))
         XCTAssertEqual(Selling.stackStatus(of: orientation), .toCheck)
         XCTAssertEqual(Selling.nextTask(of: orientation), .setPrice)
@@ -707,7 +708,8 @@ final class WiederwertTests: XCTestCase {
         XCTAssertEqual(Selling.inseratPrice(of: own, showPrice: true), 30)
         XCTAssertNil(Selling.inseratPrice(of: hidden, showPrice: true), "Orientierung nie als Preis im Inserat")
         XCTAssertEqual(Selling.stackStatus(of: hidden, showPrice: false), .ready)
-        XCTAssertEqual(Selling.nextTask(of: hidden, showPrice: false), .putOnline)
+        // W-13: Auch dann steht kein Preis im Inserat; die Plattform verlangt ihn, also wird er benannt.
+        XCTAssertEqual(Selling.nextTask(of: hidden, showPrice: false), .completeAtPlatform)
         XCTAssertEqual(Selling.stack([hidden], showPrice: false).map(\.status), [.ready])
         XCTAssertEqual(hidden.askingPrice, 45, "Ausblenden löscht keinen Preis")
         XCTAssertEqual(own.askingPrice, 30)

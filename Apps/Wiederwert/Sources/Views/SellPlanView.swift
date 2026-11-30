@@ -40,6 +40,8 @@ struct SellPlanView: View {
             if celebrate { ConfettiView() }
         }
         .screenBackground()
+        // W-12: Liegt noch ein kopierter Text eines anderen Teils in der Zwischenablage, wird sie beim Öffnen geleert.
+        .onAppear { HandoverClipboard.enter(owner: clipboardOwner) }
         .navigationTitle(T("plan.title"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -218,6 +220,8 @@ struct SellPlanView: View {
 
     /// Plattform dieses Teils; unbekannte Kennungen fallen auf Vinted zurück.
     private var platform: ListingPlatform { ListingPlatform(rawValue: item.marketplace) ?? .vinted }
+    /// Wem ein hier kopierter Text gehört: diesem Teil und seiner Plattform (W-12).
+    private var clipboardOwner: String { Selling.clipboardOwner(itemID: item.id, platform: platform) }
 
     private func listingStep(_ analysis: ResaleAnalysis) -> some View {
         // Dieselbe Belegregel wie im Stapel: Titel und Text nur aus belegten oder am Teil bestätigten Angaben,
@@ -251,6 +255,13 @@ struct SellPlanView: View {
                     .font(theme.font(.subheadline, weight: .semibold)).tint(theme.accent)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            // W-13: Was der Plattform im Inserat fehlt, wird benannt und nicht erfunden; der Verkäufer ergänzt es dort.
+            let gaps = Selling.platformGaps(of: item, platform: platform, showPrice: showPrice)
+            if !gaps.isEmpty {
+                Label(T("stackitem.gap.before", platform.name, Selling.gapText(gaps)), systemImage: "exclamationmark.circle")
+                    .font(theme.font(.caption)).foregroundStyle(Color.openText)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             if let photo = item.photo.flatMap(UIImage.init(data:)), Handover.canSaveToPhotos {
                 Button {
@@ -294,7 +305,7 @@ struct SellPlanView: View {
                     Text(label).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
                     Spacer()
                     Button {
-                        UIPasteboard.general.string = text
+                        HandoverClipboard.copy(text, owner: clipboardOwner)
                         Haptics.tick()
                         copied = T("plan.copied", label)
                         Task {
@@ -383,7 +394,7 @@ struct SellPlanView: View {
                     Spacer()
                     if let message {
                         Button {
-                            UIPasteboard.general.string = message
+                            HandoverClipboard.copy(message, owner: clipboardOwner)
                             Haptics.tick()
                             showToast(T("plan.copied", label))
                         } label: {

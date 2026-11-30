@@ -16,6 +16,10 @@
 4-ergebnis-groesse-ergaenzt -shotStage 2 -seedDemo YES -shotScan YES -shotSize M -shotScrollTo facts -shotFactsOpen YES
 3-stapel-teil-orientierung -shotStage 2 -seedDemo YES -shotStackItem YES
 3-stapel-teil-uebergabe -shotStage 2 -seedDemo YES -shotStackItem YES -shotStackScroll handover
+# W-13: Die Schnürschuhe sind ohne Preis übergeben: Stapel mit dem Abschnitt „In Wiederwert fertig, bei der Plattform ergänzen“
+# und das Teil mit der benannten fehlenden Angabe.
+3-stapel-bei-plattform -shotStage 2 -seedDemo YES -startTab home -shotStackAtPlatform YES
+3-stapel-teil-bei-plattform -shotStage 2 -seedDemo YES -shotStackItem YES -shotStackAtPlatform YES -shotStackScroll handover
 4-ergebnis-ohne-preis -shotStage 2 -seedDemo YES -shotScan YES -wiederwert.showPrice NO
 3-stapel-ohne-preis -shotStage 2 -seedDemo YES -wiederwert.showPrice NO
 4-angebot -shotStage 2 -seedDemo YES -startTab bargain

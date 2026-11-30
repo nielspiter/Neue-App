@@ -13,6 +13,12 @@ Gegenprüfung Runde 5 und 6, App-Stand im Sammelzweig `ee3b6f7c`. Regeln für di
 - Keine fremden Marken, Plattform- oder App-Namen in den Stichwörtern (Richtlinie 2.3.7).
 - Übergabe so beschreiben, wie sie technisch läuft: Text kopieren und Teilen-Menü. Kein „stellt für dich ein“,
   solange der Gerätetest das nicht belegt.
+- W-12: Beworben wird nur, was die Tabelle „Gerätetest Übergabe“ in `APP.md` trägt. Solange sie leer ist, heißt es nur
+  „Titel, Text und Foto zum Einfügen vorbereitet“. Kein „automatisch übertragen“, kein „füllt das Inserat aus“, kein
+  „mit einem Tipp bei Vinted“. Erst wenn für eine Plattform bei beiden Teilen „richtig angekommen“ steht, darf der Text
+  für genau diese Plattform und genau dieses Feld mehr sagen.
+- W-13: Kein „fertig zum Veröffentlichen“. Fehlt der Plattform eine Pflichtangabe (Preis, bei Kleidung die Größe), nennt die
+  App sie und erfindet sie nicht; der Nutzer ergänzt sie dort.
 - Datenschutz mit dem A17-Satz (`q.welcome.b3`) und nie pauschal „alles bleibt auf dem iPhone“: Der Bestand bleibt lokal; zur Auswertung gehen Fotos und bestimmte Angaben über den Vermittler an OpenAI; bei der Suche geht ein Suchbegriff an eBay (Astra 4, Fertig-Liste).
 - Abo-Angaben genau wie in App Store Connect angelegt (siehe „Abo-Angaben“).
 
@@ -33,7 +39,7 @@ SO GEHT'S
 • Foto machen. Wiederwert erkennt Art, Marke, Größe und Zustand, soweit sie im Bild zu sehen sind, und zeigt dir, woran es sie erkannt hat.
 • Angaben abhaken. Ins Inserat kommt nur, was du bestätigt hast. Steht etwas nicht fest, bleibt es weg.
 • Preis festlegen. Du bekommst eine grobe Orientierung und mit einem Tipp die verkauften Artikel bei eBay zum Vergleich. Den Preis legst du selbst fest. Einzelne Teile verkaufen sich oft deutlich darüber oder darunter, darum sagt die App das auch so.
-• Übergeben. Wiederwert kopiert Titel und Text und öffnet das Teilen-Menü mit dem Foto. Einstellen tust du selbst in der App deiner Plattform (Vinted, Kleinanzeigen oder eBay). Vorher siehst du, was dir nach den Gebühren der Plattform etwa bleibt.
+• Übergeben. Wiederwert bereitet Titel, Text und Foto zum Einfügen vor: Titel und Text zum Kopieren, das Foto zum Sichern oder Teilen. Einstellen tust du selbst in der App deiner Plattform (Vinted, Kleinanzeigen oder eBay). Fehlt dort noch eine Angabe, zum Beispiel der Preis, sagt Wiederwert dir das und erfindet nichts dazu. Vorher siehst du, was dir nach den Gebühren der Plattform etwa bleibt.
 
 FÜR VIELE TEILE
 • Stapel: mehrere Teile nacheinander fotografieren und später in Ruhe einstellen.
@@ -44,7 +50,8 @@ ANGEBOT PRÜFEN
 Vor dem Kauf eines gebrauchten Teils: verlangten Preis eintragen, verkaufte Artikel ansehen, Vergleichspreis eintragen. Erst dann sagt Wiederwert, ob das Angebot darüber oder darunter liegt, und schlägt ein Gegenangebot vor.
 
 GUT ZU WISSEN
-• Kein Konto. Deine Teile, Inserate, Preise und Einnahmen liegen nur auf deinem iPhone. Zur Auswertung gehen die Fotos und wenige Angaben (Sprache, Land, deine Antworten zu Marktplätzen und Ziel, ein freiwillig eingetippter Text) über unseren Vermittler an OpenAI; von uns nicht gespeichert und nicht zum Training verwendet, der KI-Dienst kann Anfragen kurz vorhalten. Bei „Verkaufte Artikel ansehen“ geht ein Suchbegriff an eBay.
+• Kein Konto. Dein Bestand wird nur auf dem iPhone gespeichert: Teile, Inserate, Preise und Einnahmen. Vor der ersten Auswertung zeigt dir die App, was an wen geht: die Fotos und bestimmte Angaben (Sprache, Land, deine Antworten zu Marktplätzen und Ziel, ein freiwillig eingetippter Text) über unseren Vermittler an OpenAI; von uns nicht gespeichert und nicht zum Training verwendet, der KI-Dienst kann Anfragen kurz vorhalten. Stimmst du nicht zu, wird nichts gesendet; Stapel, Fahrplan und Einnahmen nutzt du trotzdem.
+• Getrennt davon die eBay-Suche: Nur wenn du „Verkaufte Artikel ansehen“ antippst, geht ein Suchbegriff an eBay. Kein Foto.
 • Die Auswertung macht eine KI. Sie kann sich irren, darum hakst du jede Angabe selbst ab.
 • Echtheit lässt sich per Foto nicht prüfen. Bei oft gefälschten Marken zeigt die App eine Prüfliste.
 • Wiederwert ist unabhängig und nicht mit Vinted, Kleinanzeigen oder eBay verbunden.
@@ -73,7 +80,7 @@ HOW IT WORKS
 • Take a photo. Wiederwert reads item type, brand, size and condition as far as they are visible, and shows what it based them on.
 • Tick the facts. Only what you confirmed goes into the listing. Anything unclear is left out.
 • Set your price. You get a rough guide and, with one tap, sold items on eBay to compare. You set the price yourself. Single items often sell well above or below the guide, and the app says so.
-• Hand it over. Wiederwert copies title and text and opens the share sheet with the photo. You post it yourself in your platform's app (Vinted, Kleinanzeigen or eBay). Before that, you see roughly what you keep after the platform's fees.
+• Hand it over. Wiederwert prepares title, text and photo for pasting: title and text to copy, the photo to save or share. You post it yourself in your platform's app (Vinted, Kleinanzeigen or eBay). If the platform still needs a detail, for example the price, Wiederwert tells you and does not make it up. Before that, you see roughly what you keep after the platform's fees.
 
 FOR MANY ITEMS
 • Stack: photograph several items in a row and list them later.
@@ -84,7 +91,8 @@ CHECK AN OFFER
 Before buying a used item: enter the asking price, look at sold items, enter a comparison price. Only then does Wiederwert tell you whether the offer is above or below it and suggest a counter-offer.
 
 GOOD TO KNOW
-• No account. Your items, listings, prices and earnings are kept only on your iPhone. For the analysis, the photos and a few details (language, country, your answers on marketplaces and goal, optional typed text) go through our relay to OpenAI; we do not store them or use them for training, the AI service may keep requests for a short time. When you tap "Sold items", a search term goes to eBay.
+• No account. Your inventory is stored only on your iPhone: items, listings, prices and earnings. Before the first analysis the app shows you what goes to whom: the photos and certain details (language, country, your answers on marketplaces and goal, optional typed text) go through our relay to OpenAI; we do not store them or use them for training, the AI service may keep requests for a short time. If you decline, nothing is sent; stack, plan and earnings still work.
+• Separately, the eBay search: only when you tap "See sold items" does a search term go to eBay. No photo.
 • The analysis is done by an AI. It can be wrong, which is why you tick every fact yourself.
 • A photo cannot prove authenticity. For often-faked brands the app shows a checklist.
 • Wiederwert is independent and not affiliated with Vinted, Kleinanzeigen or eBay.
@@ -192,9 +200,9 @@ How to see everything without buying:
 5. The other tabs (stack, check an offer, earnings, profile) are free and work without a subscription. Saved items, listings and plans stay usable without a subscription.
 6. The paywall appears when adding a fourth item, or at any time under Profile > "Premium freischalten". It can be closed with the X at the top left.
 
-AI consent and data: Photos are analysed by a third-party AI service (OpenAI), reached through our own relay server, which stores nothing. Before the first photo the app shows a consent screen that names the service and what is sent; without consent no photo is transmitted, and consent can be withdrawn under Profile. What is sent: the photo(s) (re-encoded as JPEG, without location data), language and country of the device, the user's answers about marketplaces and selling goal, and optional text the user typed. No name, no account, no saved items or prices. The statement shown in the app is: "No account. The photo is sent for the analysis, not stored by us and not used for training; the AI service may keep requests briefly. Only language, country and your answers on marketplaces and goal go along with the photo".
+AI consent and data: Photos are analysed by a third-party AI service (OpenAI), reached through our own relay server, which stores nothing. Before the first photo the app shows a consent screen that names the service and what is sent; without consent nothing is transmitted, and consent can be withdrawn under Profile. The consent screen also states separately that tapping "See sold items" sends only a search term to eBay. What is sent: the photo(s) (re-encoded as JPEG, without location data), language and country of the device, the user's answers about marketplaces and selling goal, and optional text the user typed. No name, no account, no saved items or prices. The statement shown in the app is: "No account. The photo is sent for the analysis, not stored by us and not used for training; the AI service may keep requests briefly. Only language, country and your answers on marketplaces and goal go along with the photo".
 
-Third parties: Wiederwert is independent and has no connection to, integration with or access to Vinted, Kleinanzeigen or eBay. The app does not post anything on these platforms. It copies the listing text and opens the standard iOS share sheet; the user posts the listing themselves. "Sold items" opens a public eBay search page in an in-app browser. The platform names are used only to describe where the user may post. The app states this on the result screen and in the profile.
+Third parties: Wiederwert is independent and has no connection to, integration with or access to Vinted, Kleinanzeigen or eBay. The app does not post anything on these platforms. It prepares title, text and photo for pasting (copy buttons and the standard iOS share sheet); the user posts the listing themselves. If a field the platform requires is missing (price, size for clothing), the app names it and does not invent it; an item counts as online only after the user confirms it. "Sold items" opens a public eBay search page in an in-app browser. The platform names are used only to describe where the user may post. The app states this on the result screen and in the profile.
 
 Prices: The app shows a rough price guide only and says so. The user sets the price. The app makes no promise about sale prices or earnings.
 
@@ -214,9 +222,9 @@ So sieht der Prüfer alles ohne Kauf:
 5. Die übrigen Bereiche (Stapel, Angebot prüfen, Einnahmen, Profil) sind gratis und gehen ohne Abo. Gespeicherte Teile, Inserate und Fahrplan bleiben ohne Abo nutzbar.
 6. Die Bezahlseite erscheint beim vierten Teil oder jederzeit unter Profil > „Premium freischalten“. Sie lässt sich mit dem X oben links schließen.
 
-Zustimmung zur KI-Auswertung und Daten: Die Fotos wertet ein fremder KI-Dienst (OpenAI) aus, erreicht über unseren eigenen Vermittler, der nichts speichert. Vor dem ersten Foto zeigt die App eine Zustimmungs-Seite mit dem Namen des Dienstes und dem, was gesendet wird. Ohne Zustimmung wird kein Foto übertragen; die Zustimmung lässt sich im Profil zurücknehmen. Gesendet werden: das Foto oder die Fotos (als JPEG neu gespeichert, ohne Ortsangaben), Sprache und Land des iPhones, die Antworten zu Marktplätzen und Verkaufsziel und ein freiwillig eingetippter Text. Kein Name, kein Konto, keine gespeicherten Teile oder Preise. Der Satz in der App lautet: „Kein Konto. Das Foto wird zur Auswertung übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Mit dem Foto gehen nur Sprache, Land und deine Antworten zu Marktplätzen und Ziel mit“.
+Zustimmung zur KI-Auswertung und Daten: Die Fotos wertet ein fremder KI-Dienst (OpenAI) aus, erreicht über unseren eigenen Vermittler, der nichts speichert. Vor dem ersten Foto zeigt die App eine Zustimmungs-Seite mit dem Namen des Dienstes und dem, was gesendet wird. Ohne Zustimmung wird nichts übertragen; die Zustimmung lässt sich im Profil zurücknehmen. Die Zustimmungs-Seite nennt getrennt, dass bei „Verkaufte Artikel ansehen“ nur ein Suchbegriff an eBay geht. Gesendet werden: das Foto oder die Fotos (als JPEG neu gespeichert, ohne Ortsangaben), Sprache und Land des iPhones, die Antworten zu Marktplätzen und Verkaufsziel und ein freiwillig eingetippter Text. Kein Name, kein Konto, keine gespeicherten Teile oder Preise. Der Satz in der App lautet: „Kein Konto. Das Foto wird zur Auswertung übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Mit dem Foto gehen nur Sprache, Land und deine Antworten zu Marktplätzen und Ziel mit“.
 
-Fremde Plattformen: Wiederwert ist unabhängig und hat keine Verbindung, keine Anbindung und keinen Zugang zu Vinted, Kleinanzeigen oder eBay. Die App stellt dort nichts ein. Sie kopiert den Inseratstext und öffnet das übliche Teilen-Menü von iOS; einstellen tut der Nutzer selbst. „Verkaufte Artikel ansehen“ öffnet eine öffentliche eBay-Suchseite im Browser der App. Die Namen der Plattformen stehen nur da, um zu sagen, wo der Nutzer einstellen kann. Die App sagt das im Ergebnis und im Profil.
+Fremde Plattformen: Wiederwert ist unabhängig und hat keine Verbindung, keine Anbindung und keinen Zugang zu Vinted, Kleinanzeigen oder eBay. Die App stellt dort nichts ein. Sie bereitet Titel, Text und Foto zum Einfügen vor (Kopier-Knöpfe und das übliche Teilen-Menü von iOS); einstellen tut der Nutzer selbst. Fehlt eine Pflichtangabe der Plattform (Preis, bei Kleidung die Größe), nennt die App sie und erfindet sie nicht; als online gilt ein Teil erst, wenn der Nutzer das bestätigt. „Verkaufte Artikel ansehen“ öffnet eine öffentliche eBay-Suchseite im Browser der App. Die Namen der Plattformen stehen nur da, um zu sagen, wo der Nutzer einstellen kann. Die App sagt das im Ergebnis und im Profil.
 
 Preise: Die App zeigt nur eine grobe Orientierung und sagt das auch. Den Preis legt der Nutzer fest. Die App verspricht keinen Verkaufspreis und keinen Erlös.
 
@@ -278,9 +286,13 @@ den A17-Satz und die Prüfhinweise oben anpassen. Portopreise nur mit „etwa“
 1. Markenname im Beispiel: „Lindholm Strick“ ist eine echte Marke und stünde in drei Store-Bildern. Sicherer ist ein Beispiel ohne
    Markennamen (wie die anderen Beispiel-Teile). Das ändert die Begrüßung und das Beispiel-Ergebnis, darum Entscheidung offen.
 2. Englische Store-Bilder gibt es erst, wenn die Bildschirmfotos auch auf Englisch gemacht werden können.
-3. Zählt „Angebot prüfen“ oder „neu bewerten“ eine der 3 Gratis-Auswertungen? Der Store-Text sagt „3 Teile gratis“. Am iPhone
-   nachzählen; das Profil nennt dieselbe Zahl „Gratis-Analysen übrig“.
+3. Zählt „Angebot prüfen“ oder „neu bewerten“ eine der 3 Gratis-Auswertungen? Der Store-Text sagt „3 Teile gratis“. Nach dem
+   Code (Stand 30.11.2026, W-14): „Angebot prüfen“ zählt wie ein erfasstes Teil; „neu bewerten“, ein schon gespeichertes
+   Ergebnis, ein Beispiel-Ergebnis, ein Fehler (Netz, Guthaben, Dienst) und eine unbrauchbare Antwort zählen nicht. Am iPhone
+   nachzählen. Ob „Angebot prüfen“ mitzählen soll, entscheidet der Inhaber; der Store-Text nennt es bisher nicht.
 4. Angaben zum Datenschutz in App Store Connect („App-Datenschutz“) sind noch nicht festgelegt. Vorschlag nach dem Datenblatt:
    Nutzerinhalte (Fotos) für die App-Funktion, nicht mit der Person verknüpft, kein Tracking. Ob die zufällige Gerätekennung
    anzugeben ist, soll der Kern-Strang sagen.
 5. Gebühren der Plattformen (Stand 11/2026 im Kern) vor dem Start noch einmal prüfen, weil „Dir bleiben“ im Store-Bild 2 steht.
+6. W-12: Die Tabelle „Gerätetest Übergabe“ in `APP.md` ist noch leer. Bis sie ausgefüllt ist, bleiben die vorsichtigen
+   Formulierungen oben stehen.

@@ -64,7 +64,23 @@ enum AppRecipe {
             "paywall.calm.free": T("core.paywall.calm.free"),
             "onboarding.price": T("core.onboarding.price"),
             "onboarding.price.trial": T("core.onboarding.price.trial"),
-            "onboarding.price.free": T("core.onboarding.price.free")
+            "onboarding.price.free": T("core.onboarding.price.free"),
+            // Datenzusage (B-3): vor der Auswertung steht, was an wen geht; der Bestand bleibt auf dem iPhone.
+            // Platzhalter wie im Kern (%@ = Name des KI-Dienstes).
+            "consent.title": T("core.consent.title"),
+            "consent.what.title": T("core.consent.what.title"),
+            "consent.what.lead": T("core.consent.what.lead"),
+            "consent.who.title": T("core.consent.who.title"),
+            "consent.who.lead": T("core.consent.who.lead"),
+            "consent.stays.title": T("core.consent.stays.title"),
+            "consent.stays.lead": T("core.consent.stays.lead"),
+            "consent.details.text": T("core.consent.details.text"),
+            "consent.fine": T("core.consent.fine"),
+            "settings.privacy.title": T("core.settings.privacy.title"),
+            "settings.privacy.body": T("core.settings.privacy.body"),
+            // W-14: Scheitert die Auswertung, sagt die Fehlerseite in den Worten der App, dass nichts zählt und nichts abgelegt ist.
+            "failure.notCounted": T("core.failure.notCounted"),
+            "common.retry": T("core.common.retry")
         ]
     )
 
@@ -91,6 +107,8 @@ enum AppRecipe {
                 ExtraShot(title: T("scan.extra.label"), hint: T("scan.extra.label.hint")),
                 ExtraShot(title: T("scan.extra.flaw"), hint: T("scan.extra.flaw.hint"))
             ],
+            // Datenzusage (B-3): Die eBay-Suche ist ein eigener Vorgang und steht getrennt auf der Zustimmungs-Seite.
+            consentNote: T("consent.note.ebay"),
             // Ein Fingertipp weniger: gleich nach dem Foto auswerten (Zusatzfotos bleiben vor dem Auslösen möglich).
             autoAnalyzeAfterFirstShot: true,
             context: {

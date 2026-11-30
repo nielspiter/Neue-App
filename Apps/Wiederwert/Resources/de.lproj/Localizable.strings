@@ -557,3 +557,33 @@
 "plan.waiting.slow.noDrop" = "Das dauert länger als üblich. Neue Fotos oder ein klarerer Titel helfen oft mehr als ein niedrigerer Preis.";
 "csv.condition" = "Zustand";
 "csv.flaws" = "Mängel";
+
+/* Agent K: Übergabe ohne Reste (W-12), „In Wiederwert fertig, bei der Plattform ergänzen“ (W-13), gescheiterte Auswertung (W-14), Datenzusage (B-3) */
+"gap.price" = "Preis";
+"gap.size" = "Größe";
+"gap.and" = "und";
+"stack.task.completeAtPlatform" = "Bei der Plattform ergänzen";
+"stack.task.completeAtPlatform.named" = "%1$@ bei %2$@ ergänzen";
+"stack.state.atPlatform" = "In Wiederwert fertig. %1$@ bei %2$@ ergänzen.";
+"stack.section.atPlatform" = "In Wiederwert fertig, bei der Plattform ergänzen";
+"stack.atPlatform.one" = "1 Teil ist in Wiederwert fertig, bei der Plattform fehlt noch eine Angabe";
+"stack.atPlatform.many" = "%d Teile sind in Wiederwert fertig, bei der Plattform fehlt noch eine Angabe";
+"stackitem.gap.before" = "Im Inserat für %1$@ fehlt noch: %2$@. Wiederwert erfindet nichts dazu. Du ergänzt es bei %1$@ selbst.";
+"stackitem.atPlatform.title" = "In Wiederwert fertig";
+"stackitem.atPlatform.body" = "Bei %1$@ noch ergänzen: %2$@. Erst dann ist die Übergabe vollständig.";
+"scan.incomplete.title" = "Die Auswertung war unvollständig";
+"scan.incomplete.body" = "Es kam kein brauchbares Inserat zurück. Es wurde nichts abgelegt und kein Gratis-Teil gezählt. Fotografiere das Teil noch einmal.";
+"core.failure.notCounted" = "Es wurde nichts abgelegt und kein Gratis-Teil gezählt.";
+"core.common.retry" = "Noch einmal";
+"core.consent.title" = "Kurz vorab: Was zur Auswertung gesendet wird";
+"core.consent.what.title" = "Gesendet werden deine Fotos und bestimmte Angaben";
+"core.consent.what.lead" = "Die Angaben: Sprache, Land, deine Antworten zu Marktplätzen und Ziel und, falls eingetippt, dein Text zum Foto. Verschlüsselt, ohne Standort- und Kameradaten.";
+"core.consent.who.title" = "Über unseren Vermittler an den KI-Dienst %@";
+"core.consent.who.lead" = "Unser Vermittler speichert nichts davon. %@ kann Anfragen kurz vorhalten, um Missbrauch zu erkennen.";
+"core.consent.stays.title" = "Dein Bestand wird nur auf dem iPhone gespeichert";
+"core.consent.stays.lead" = "Teile, Inserate, Preise und Verkäufe. Ohne Konto. Deine Zustimmung nimmst du jederzeit im Profil zurück.";
+"core.consent.details.text" = "Die Übertragung dient allein der Auswertung. Nach den Bedingungen des Dienstes werden Anfragen nicht zum Training der KI genutzt. Wie lange der Dienst Anfragen vorhält, steht in seinem Datenschutz. Tippst du zu einem Ergebnis eine Korrektur oder Rückfrage ein, geht sie bei der neuen Auswertung mit. Der Vermittler bekommt außerdem eine zufällige Gerätekennung, nur als Schutz vor Missbrauch.";
+"core.consent.fine" = "Ohne deine Zustimmung wird nichts gesendet. Deinen Stapel, den Fahrplan und die Einnahmen nutzt du auch ohne Auswertung.";
+"consent.note.ebay" = "Getrennt davon: Tippst du später auf „Verkaufte Artikel ansehen“, geht nur ein Suchbegriff an eBay. Kein Foto, und nur bei diesem Tipp.";
+"core.settings.privacy.title" = "Dein Bestand wird nur auf dem iPhone gespeichert";
+"core.settings.privacy.body" = "Kein Konto. Zur Auswertung gehen deine Fotos und bestimmte Angaben (Sprache, Land, deine Antworten zu Marktplätzen und Ziel, dein Text zum Foto) über unseren Vermittler an den KI-Dienst %@. Von uns wird davon nichts gespeichert. Der Dienst nutzt Anfragen nach seinen Bedingungen nicht zum Training und kann sie kurz vorhalten. Getrennt davon: Bei „Verkaufte Artikel ansehen“ geht nur ein Suchbegriff an eBay.";

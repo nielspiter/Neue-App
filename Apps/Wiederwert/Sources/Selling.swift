@@ -495,6 +495,9 @@ enum StackTask: String, CaseIterable {
     case handOver
     /// Übergeben, aber noch nicht als online bestätigt.
     case putOnline
+    /// In Wiederwert fertig und übergeben, aber eine Pflichtangabe der Plattform (Preis, Größe) fehlt im Inserat:
+    /// Der Verkäufer ergänzt sie dort selbst (W-13). Die Zeile nennt sie über `Selling.taskTitle(of:)`.
+    case completeAtPlatform
     /// Online: auf den Käufer warten, dann den Verkauf eintragen.
     case enterSale
     /// Verkauft, noch nicht verschickt.
@@ -564,8 +567,9 @@ extension Selling {
     }
 
     static func nextTask(of item: ClosetItem, showPrice: Bool = true) -> StackTask? {
+        // W-13: Fehlt im übergebenen Inserat eine Pflichtangabe der Plattform, ist die Übergabe nicht vollständig.
         nextTask(stage: item.stage, listingReadyAt: item.listingReadyAt, factsConfirmed: factsConfirmed(item),
-                 priceOpen: showPrice && priceUnconfirmed(item))
+                 priceOpen: showPrice && priceUnconfirmed(item), platformGaps: !platformGaps(of: item, showPrice: showPrice).isEmpty)
     }
 
     /// Teile, die jetzt jemanden brauchen, in der Reihenfolge der Liste: erst „zu prüfen“, dann „Inserat fertig“,
@@ -1330,4 +1334,220 @@ extension Selling {
     static func flawsText(_ analysis: ResaleAnalysis?) -> String {
         (analysis?.condition.flaws ?? []).map(clean).filter { !$0.isEmpty }.joined(separator: ", ")
     }
+}
+
+// MARK: Agent K: Übergabe ohne Reste (W-12), „bei der Plattform ergänzen“ (W-13), gescheiterte Auswertung (W-14)
+
+/// Pflichtangabe einer Plattform, die im übergebenen Inserat fehlt. Wiederwert benennt sie und erfindet sie nicht.
+enum PlatformGap: String, CaseIterable {
+    case price, size
+    var name: String { T("gap.\(rawValue)") }
+}
+
+extension ListingPlatform {
+    /// Angaben, ohne die sich auf der Plattform kein Inserat veröffentlichen lässt. Vorsichtig gehalten:
+    /// Der Preis ist überall Pflicht; die Größe verlangen Vinted und eBay bei Kleidung und Schuhen,
+    /// bei Kleinanzeigen ist sie freiwillig (Stand 11/2026, im Gerätetest gegenprüfen, APP.md).
+    var requiredFields: [PlatformGap] { self == .kleinanzeigen ? [.price] : [.price, .size] }
+}
+
+/// Alles, was bei einer Übergabe das Gerät verlässt (Teilen-Menü, Zwischenablage). Gebaut aus genau einem Teil.
+struct HandoverPayload: Equatable {
+    let itemID: UUID
+    let platform: ListingPlatform
+    let title: String
+    let text: String
+    /// Das Foto dieses Teils, so wie es am Teil gespeichert ist.
+    let photo: Data?
+    /// Pflichtangaben der Plattform, die in diesem Inserat fehlen.
+    let gaps: [PlatformGap]
+
+    /// Zu wem ein kopierter Text gehört: Teil und Plattform.
+    var owner: String { Selling.clipboardOwner(itemID: itemID, platform: platform) }
+    /// Text für das Teilen-Menü und die Zwischenablage: Titel, Leerzeile, Beschreibung.
+    var shareText: String { title + "\n\n" + text }
+    /// Erst ohne Lücke ist die Übergabe vollständig.
+    var isComplete: Bool { gaps.isEmpty }
+}
+
+/// Merkzettel (nur im Arbeitsspeicher): Was hat Wiederwert zuletzt selbst in die Zwischenablage gelegt, und für wen?
+struct ClipboardNote: Equatable {
+    var owner: String
+    /// Zählerstand der Zwischenablage direkt nach dem eigenen Kopieren.
+    var changeCount: Int
+}
+
+/// Ergebnis einer Auswertung aus Sicht der App (W-14).
+enum ScanVerdict: Equatable {
+    /// Brauchbar: Teil erkannt, Name und Inseratstext vorhanden.
+    case usable
+    /// Kein verkaufbares Teil erkannt oder kein Wert bestimmbar (wie bisher `isUsable == false`).
+    case notSellable
+    /// Die Antwort kam an, taugt aber nicht für ein Inserat (kein Name oder kein Text).
+    case incomplete
+}
+
+extension Selling {
+    // MARK: W-12: Kein Feld vom vorigen Teil
+
+    static func clipboardOwner(itemID: UUID, platform: ListingPlatform) -> String {
+        itemID.uuidString + "|" + platform.rawValue
+    }
+
+    /// Der Inhalt einer Übergabe, gebaut nur aus diesem einen Teil. Eigene Änderungen am Text (`edits`) zählen nur,
+    /// wenn sie zu diesem Teil gehören (`editsOwner`): Ein Entwurf des vorigen Teils kann so nie hineingeraten.
+    /// `confirmed`: Stand der Haken in der Ansicht; ohne Angabe gilt, was am Teil gespeichert ist.
+    static func handoverPayload(for item: ClosetItem, platform: ListingPlatform, showPrice: Bool = true, confirmed: Set<String>? = nil,
+                                edits: [String: String] = [:], editsOwner: UUID? = nil,
+                                shipping: ShippingChoice = Selling.shipping) -> HandoverPayload? {
+        guard let analysis = item.analysis else { return nil }
+        let facts = confirmed ?? item.confirmedFacts
+        let price = inseratPrice(of: item, showPrice: showPrice)
+        let draft = listing(analysis, for: platform, price: price, shipping: shipping, confirmed: facts,
+                            parcelLine: parcelListingLine(shippingPlan(item.shippingSelection, platform: platform), choice: shipping))
+        let own = editsOwner == item.id ? edits : [:]
+        let result = applying(own, to: draft, platform: platform)
+        return HandoverPayload(itemID: item.id, platform: platform, title: result.title, text: result.text, photo: item.photo,
+                               gaps: platformGaps(platform: platform, hasPrice: price != nil, needsSize: needsSize(analysis),
+                                                  hasSize: backing(analysis, confirmed: facts).size))
+    }
+
+    /// Liegt in der Zwischenablage noch ein Text, den Wiederwert für ein anderes Teil oder eine andere Plattform
+    /// hineingelegt hat? Dann wird sie beim Öffnen des neuen Teils geleert. Hat inzwischen jemand anderes etwas kopiert
+    /// (der Zählerstand ist weitergelaufen), bleibt sie unberührt. Gelesen wird die Zwischenablage dafür nie.
+    static func clipboardIsStale(note: ClipboardNote?, currentOwner: String, changeCount: Int) -> Bool {
+        guard let note else { return false }
+        return note.owner != currentOwner && note.changeCount == changeCount
+    }
+
+    // MARK: W-13: In Wiederwert fertig, Angabe bei der Plattform ergänzen
+
+    /// Gruppen der Preistabelle, bei denen eine Größe zum Inserat gehört (Kleidung und Schuhe; nicht Taschen, Kleines, Sonstiges).
+    static let sizedGroups: Set<String> = [
+        "tshirt_top", "shirt_blouse", "knitwear", "jeans_trousers", "dress_skirt", "jacket_coat", "vest", "blazer_suit",
+        "sportswear", "sneakers_shoes", "boots", "kids", "kids_outerwear"
+    ]
+
+    /// Braucht dieses Teil eine Größe? Nach der Gruppe der Auswertung; ältere Antworten ohne Gruppe nur bei
+    /// eindeutigen Wörtern für Kleidung und Schuhe. Im Zweifel nein: lieber nichts fordern, was es nicht braucht.
+    static func needsSize(_ analysis: ResaleAnalysis) -> Bool {
+        if let group = analysis.itemGroup, !group.isEmpty { return sizedGroups.contains(group) }
+        guard analysis.isFashionItem else { return false }
+        let text = (analysis.item.category + " " + analysis.item.title).lowercased()
+        let words = ["pullover", "pulli", "strick", "jacke", "mantel", "hose", "jeans", "kleid", "rock", "hemd", "bluse", "shirt",
+                     "sakko", "blazer", "weste", "schuh", "sneaker", "stiefel", "sweater", "jacket", "coat", "trousers", "dress",
+                     "skirt", "shoe", "boot"]
+        return words.contains { text.contains($0) }
+    }
+
+    /// Reine Regel: Welche Pflichtangaben der Plattform fehlen im Inserat?
+    static func platformGaps(platform: ListingPlatform, hasPrice: Bool, needsSize: Bool, hasSize: Bool) -> [PlatformGap] {
+        platform.requiredFields.filter { field in
+            switch field {
+            case .price: return !hasPrice
+            case .size: return needsSize && !hasSize
+            }
+        }
+    }
+
+    /// Plattform, an die das Teil übergeben wurde (oder die empfohlene); unbekannte Kennungen fallen auf Vinted zurück.
+    static func handoverPlatform(of item: ClosetItem) -> ListingPlatform {
+        ListingPlatform(rawValue: item.marketplace) ?? .vinted
+    }
+
+    /// Fehlende Pflichtangaben eines Teils. Der Preis fehlt, wenn keiner im Inserat steht: bewusst ohne Preis
+    /// (`PriceOrigin.none`), nur Orientierung oder ausgeschaltete Preisanzeige. Die Größe fehlt, wenn sie weder
+    /// belegt noch vom Verkäufer bestätigt ist (dann steht sie auch nicht im Text).
+    static func platformGaps(of item: ClosetItem, platform: ListingPlatform? = nil, showPrice: Bool = true) -> [PlatformGap] {
+        guard let analysis = item.analysis else { return [] }
+        return platformGaps(platform: platform ?? handoverPlatform(of: item),
+                            hasPrice: inseratPrice(of: item, showPrice: showPrice) != nil,
+                            needsSize: needsSize(analysis),
+                            hasSize: backing(analysis, confirmed: item.confirmedFacts).size)
+    }
+
+    /// „Preis“, „Größe“ oder „Preis und Größe“.
+    static func gapText(_ gaps: [PlatformGap]) -> String {
+        gaps.map(\.name).joined(separator: " " + T("gap.and") + " ")
+    }
+
+    /// Wie `nextTask(stage:listingReadyAt:factsConfirmed:priceOpen:)`, dazu W-13: Nach der Übergabe heißt die Aufgabe
+    /// „bei der Plattform ergänzen“, solange dort eine Pflichtangabe fehlt. Das Teil geht nicht zurück zu „Angaben prüfen“,
+    /// und online ist es weiterhin erst, wenn der Verkäufer das bestätigt.
+    static func nextTask(stage: SaleStage, listingReadyAt: Date?, factsConfirmed: Bool, priceOpen: Bool, platformGaps: Bool) -> StackTask? {
+        let task = nextTask(stage: stage, listingReadyAt: listingReadyAt, factsConfirmed: factsConfirmed, priceOpen: priceOpen)
+        return task == .putOnline && platformGaps ? .completeAtPlatform : task
+    }
+
+    /// Wartet das Teil auf eine Angabe bei der Plattform? (Zustand „In Wiederwert fertig, … ergänzen“.)
+    static func awaitsPlatform(_ item: ClosetItem, showPrice: Bool = true) -> Bool {
+        nextTask(of: item, showPrice: showPrice) == .completeAtPlatform
+    }
+
+    /// Die Übergabe zählt erst als vollständig, wenn das Inserat übergeben ist und keine Pflichtangabe fehlt.
+    static func handoverComplete(_ item: ClosetItem, showPrice: Bool = true) -> Bool {
+        item.listingReadyAt != nil && !(showPrice && priceUnconfirmed(item)) && platformGaps(of: item, showPrice: showPrice).isEmpty
+    }
+
+    /// Aufgabe einer Stapelzeile in Worten: wie `StackTask.title`, nur dass die fehlende Angabe und die Plattform
+    /// genannt werden („Preis bei Vinted ergänzen“).
+    static func taskTitle(of item: ClosetItem, showPrice: Bool = true) -> String? {
+        guard let task = nextTask(of: item, showPrice: showPrice) else { return nil }
+        guard task == .completeAtPlatform else { return task.title }
+        return T("stack.task.completeAtPlatform.named", gapText(platformGaps(of: item, showPrice: showPrice)), handoverPlatform(of: item).name)
+    }
+
+    /// Name des Zustands für den Kopf am Teil: „In Wiederwert fertig. Preis bei Vinted ergänzen.“
+    static func platformStateText(of item: ClosetItem, showPrice: Bool = true) -> String? {
+        guard awaitsPlatform(item, showPrice: showPrice) else { return nil }
+        return T("stack.state.atPlatform", gapText(platformGaps(of: item, showPrice: showPrice)), handoverPlatform(of: item).name)
+    }
+
+    /// Offen (Messlatte Nr. 37) ist ein Teil in „Angaben prüfen“ und eines, dessen Übergabe noch nicht vollständig ist.
+    static func isOpenInStack(_ item: ClosetItem, showPrice: Bool = true) -> Bool {
+        stackStatus(of: item, showPrice: showPrice) == .toCheck || awaitsPlatform(item, showPrice: showPrice)
+    }
+
+    /// Abschnitte der Stapelliste: wie `stack`, nur dass „Inserat fertig“ geteilt ist in Teile, die noch auf eine
+    /// Angabe bei der Plattform warten (zuerst), und wirklich fertige Inserate.
+    static func stackSections(_ items: [ClosetItem], showPrice: Bool = true) -> [StackSection] {
+        stack(items, showPrice: showPrice).flatMap { group -> [StackSection] in
+            guard group.status == .ready else { return [StackSection(status: group.status, atPlatform: false, items: group.items)] }
+            let waiting = group.items.filter { awaitsPlatform($0, showPrice: showPrice) }
+            let complete = group.items.filter { !awaitsPlatform($0, showPrice: showPrice) }
+            return [StackSection(status: .ready, atPlatform: true, items: waiting), StackSection(status: .ready, atPlatform: false, items: complete)]
+                .filter { !$0.items.isEmpty }
+        }
+    }
+
+    // MARK: W-14: Gescheiterte oder unbrauchbare Auswertung
+
+    /// Taugt die Antwort für einen Entwurf? Geprüft wird, was später ausgegeben würde: Name und Text nach der Belegregel.
+    static func scanVerdict(_ analysis: ResaleAnalysis) -> ScanVerdict {
+        guard analysis.isUsable else { return .notSellable }
+        let name = safeTitle(analysis).trimmingCharacters(in: .whitespacesAndNewlines)
+        let text = listing(analysis, for: .vinted, price: nil).text.trimmingCharacters(in: .whitespacesAndNewlines)
+        let described = !clean(analysis.listing.description).isEmpty || !clean(analysis.item.category).isEmpty
+        return name.isEmpty || text.isEmpty || !described ? .incomplete : .usable
+    }
+
+    /// Zählt diese Auswertung als Gratis-Teil? Nur ein brauchbares, echtes Ergebnis. Nie ein Beispiel-Ergebnis
+    /// (Auswertung nicht eingerichtet) und nie eine unbrauchbare Antwort. Fehler (Netz, Guthaben, Dienst) erreichen
+    /// diese Stelle gar nicht: Der Kern zeigt dann die Fehlerseite und zählt nichts.
+    static func countsAsFreeItem(_ analysis: ResaleAnalysis, isDemo: Bool) -> Bool {
+        !isDemo && scanVerdict(analysis) == .usable
+    }
+
+    /// Darf aus dieser Auswertung ein Teil im Stapel werden? Nur aus einem brauchbaren Ergebnis.
+    static func mayStore(_ analysis: ResaleAnalysis) -> Bool { scanVerdict(analysis) == .usable }
+}
+
+/// Ein Abschnitt der Stapelliste.
+struct StackSection: Identifiable {
+    var status: StackStatus
+    /// „In Wiederwert fertig, bei der Plattform ergänzen“.
+    var atPlatform: Bool
+    var items: [ClosetItem]
+    var id: Int { status.rawValue * 2 + (atPlatform ? 0 : 1) }
+    var title: String { atPlatform ? T("stack.section.atPlatform") : status.title }
 }

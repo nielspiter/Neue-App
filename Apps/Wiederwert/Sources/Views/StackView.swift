@@ -29,14 +29,21 @@ struct StackView: View {
             Selling.safeTitle(of: $0).localizedCaseInsensitiveContains(query) || Selling.safeBrand(of: $0).localizedCaseInsensitiveContains(query)
         }
     }
-    private var groups: [StackGroup] { Selling.stack(filtered, showPrice: showPrice) }
+    /// Abschnitte der Liste; „Inserat fertig“ ist geteilt: erst die Teile, die noch auf eine Angabe bei der Plattform warten (W-13).
+    private var sections: [StackSection] { Selling.stackSections(filtered, showPrice: showPrice) }
+    /// Teile, die in Wiederwert fertig sind, deren Übergabe aber noch nicht vollständig ist.
+    private var atPlatform: Int { items.filter { Selling.awaitsPlatform($0, showPrice: showPrice) }.count }
     private var stale: [ClosetItem] { items.filter { Selling.staleSuggestion(of: $0) != nil } }
     /// Teile, bei denen jetzt etwas zu tun ist, in der Reihenfolge der Liste.
     private var needing: [ClosetItem] { Selling.needingYou(items, showPrice: showPrice) }
     /// Geöffnetes Teil: über die Kopfzeile „… brauchen dich“ oder für Belegbilder.
     @State private var opened: ClosetItem?
 
-    private func count(_ status: StackStatus) -> Int { items.filter { Selling.stackStatus(of: $0, showPrice: showPrice) == status }.count }
+    /// „Inserat fertig“ zählt nur vollständige Übergaben; was noch auf die Plattform wartet, steht in einer eigenen Zeile darunter.
+    private func count(_ status: StackStatus) -> Int {
+        let all = items.filter { Selling.stackStatus(of: $0, showPrice: showPrice) == status }.count
+        return status == .ready ? all - atPlatform : all
+    }
 
     var body: some View {
         NavigationStack {
@@ -45,7 +52,7 @@ struct StackView: View {
                     hero
                     if let hint = seasonHint { seasonCard(hint) }
                     if showPrice, let item = stale.first, let lower = Selling.staleSuggestion(of: item) {
-                        NavigationLink { StackItemView(item: item) } label: {
+                        NavigationLink { StackItemView(item: item).id(item.id) } label: {
                             Card(padding: 14) {
                                 HStack(spacing: 12) {
                                     ItemThumb(data: item.photo, size: 44)
@@ -70,13 +77,14 @@ struct StackView: View {
                             }
                         }
                     }
-                    ForEach(groups) { group in
+                    ForEach(sections) { section in
                         VStack(alignment: .leading, spacing: 10) {
-                            Label("\(group.status.title) · \(group.items.count)", systemImage: group.status.systemImage)
+                            Label("\(section.title) · \(section.items.count)", systemImage: section.status.systemImage)
                                 .font(theme.font(.subheadline, weight: .bold))
-                                .foregroundStyle(group.status == .toCheck ? Color.openText : theme.accent)
-                            ForEach(group.items) { item in
-                                NavigationLink { StackItemView(item: item) } label: { StackRow(item: item, showPrice: showPrice) }
+                                .foregroundStyle(section.status == .toCheck || section.atPlatform ? Color.openText : theme.accent)
+                                .fixedSize(horizontal: false, vertical: true)
+                            ForEach(section.items) { item in
+                                NavigationLink { StackItemView(item: item).id(item.id) } label: { StackRow(item: item, showPrice: showPrice) }
                                     .buttonStyle(.plain)
                             }
                         }
@@ -87,11 +95,18 @@ struct StackView: View {
             }
             .screenBackground()
             .navigationTitle(T("stack.title"))
-            .navigationDestination(item: $opened) { StackItemView(item: $0) }
+            .navigationDestination(item: $opened) { StackItemView(item: $0).id($0.id) }
             .onAppear {
-                // Nur für Belegbilder (`-shotStackItem YES`): das erste Teil mit offenem Preis öffnen.
-                if UserDefaults.standard.bool(forKey: "shotStackItem"), opened == nil {
+                // Nur für Belegbilder (`-shotStackItem YES`): das erste Teil mit offenem Preis öffnen;
+                // mit `-shotStackAtPlatform YES` ist es schon ohne Preis übergeben („In Wiederwert fertig, Preis … ergänzen“).
+                let defaults = UserDefaults.standard
+                if defaults.bool(forKey: "shotStackAtPlatform"),
+                   let item = items.first(where: { PriceOrigin(rawValue: $0.priceOrigin) == .orientation }) {
+                    Selling.handOverWithoutPrice(item)
+                }
+                if defaults.bool(forKey: "shotStackItem"), opened == nil {
                     opened = items.first { PriceOrigin(rawValue: $0.priceOrigin) == .orientation }
+                        ?? items.first { Selling.awaitsPlatform($0, showPrice: showPrice) }
                 }
             }
             .searchable(text: $search, prompt: T("stack.search"))
@@ -202,6 +217,12 @@ struct StackView: View {
                     }
                 }
             }
+            // W-13: eigener Zustand, bleibt offen, bis der Verkäufer „Ist online“ bestätigt (Messlatte Nr. 37).
+            if atPlatform > 0 {
+                Text(atPlatform == 1 ? T("stack.atPlatform.one") : T("stack.atPlatform.many", atPlatform))
+                    .font(theme.font(.caption, weight: .semibold)).foregroundStyle(Color.openText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             if showPrice, let total = confirmedTotal {
                 Divider()
                 HStack(alignment: .firstTextBaseline) {
@@ -266,8 +287,8 @@ private struct StackRow: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// Offen (orange) sind nur Teile im Stand „zu prüfen“.
-    private var isOpen: Bool { Selling.stackStatus(of: item, showPrice: showPrice) == .toCheck }
+    /// Offen (orange) sind Teile im Stand „zu prüfen“ und Teile, deren Übergabe noch nicht vollständig ist (W-13).
+    private var isOpen: Bool { Selling.isOpenInStack(item, showPrice: showPrice) }
 
     private var subtitle: String {
         let currency = item.analysis?.price.normalized.currency ?? "EUR"
@@ -275,6 +296,8 @@ private struct StackRow: View {
             // Abgeschlossen: kein Auftrag mehr, nur der erzielte Erlös.
             return item.soldPrice > 0 ? "\(StackStatus.sold.title) · \(Money.format(item.soldPrice, currency: currency))" : StackStatus.sold.title
         }
+        // W-13: Die fehlende Angabe und die Plattform beim Namen nennen; dahinter steht keine Zahl.
+        if task == .completeAtPlatform { return Selling.taskTitle(of: item, showPrice: showPrice) ?? task.title }
         guard showPrice else { return task.title }
         if task == .setPrice {
             // Nr. 38: offene Orientierung nur als Spanne mit „etwa“.
@@ -301,6 +324,8 @@ struct StackItemView: View {
     @State private var priceText = ""
     @State private var editingPrice = false
     @FocusState private var priceFocused: Bool
+    /// Zu welchem Teil die Eingaben dieser Ansicht gehören (W-12): Wechselt das Teil, wird alles verworfen.
+    @State private var stateOwner: UUID?
 
     /// Ins Inserat nur ein selbst festgelegter Preis (die Tabelle ist nur grobe Orientierung), und nur bei eingeschalteter Preisanzeige.
     private var price: Double? { Selling.inseratPrice(of: item, showPrice: showPrice) }
@@ -310,10 +335,22 @@ struct StackItemView: View {
         Selling.requiredFacts(analysis).allSatisfy { confirmed.contains($0.id) }
     }
 
-    /// Titel und Text für die gewählte Plattform, mit den eigenen Änderungen des Verkäufers.
-    private func draft(_ analysis: ResaleAnalysis, confirmed: Set<String>) -> (title: String, text: String) {
-        Selling.applying(edits, to: Selling.listing(analysis, for: platform, price: price, shipping: Selling.shipping, confirmed: confirmed,
-            parcelLine: Selling.parcelListingLine(Selling.shippingPlan(item.shippingSelection, platform: platform), choice: Selling.shipping)), platform: platform)
+    /// Alles, was bei der Übergabe das Gerät verlässt: gebaut nur aus diesem Teil, mit den eigenen Änderungen des
+    /// Verkäufers an genau diesem Teil (W-12, `Selling.handoverPayload`).
+    private func payload(confirmed: Set<String>) -> HandoverPayload? {
+        Selling.handoverPayload(for: item, platform: platform, showPrice: showPrice, confirmed: confirmed, edits: edits, editsOwner: stateOwner)
+    }
+
+    private var clipboardOwner: String { Selling.clipboardOwner(itemID: item.id, platform: platform) }
+
+    /// Eingaben eines anderen Teils verwerfen (eigene Textänderungen, Preisfeld, Teilen-Inhalt).
+    private func resetIfOtherItem() {
+        guard stateOwner != item.id else { return }
+        edits = [:]
+        shareItems = nil
+        priceText = ""
+        editingPrice = false
+        stateOwner = item.id
     }
 
     var body: some View {
@@ -324,9 +361,11 @@ struct StackItemView: View {
                     ItemThumb(data: item.photo, size: 72)
                     VStack(alignment: .leading, spacing: 4) {
                         Text(Selling.safeTitle(of: item)).font(theme.heading(.title3)).fixedSize(horizontal: false, vertical: true)
-                        // Die eine nächste Aufgabe dieses Teils, wie in der Stapelzeile.
-                        Text(nextTask?.title ?? Selling.stackTitle(of: item, showPrice: showPrice)).font(theme.font(.subheadline))
-                            .foregroundStyle(Selling.stackStatus(of: item, showPrice: showPrice) == .toCheck ? AnyShapeStyle(Color.openText) : AnyShapeStyle(.secondary))
+                        // Die eine nächste Aufgabe dieses Teils, wie in der Stapelzeile; beim Zustand „In Wiederwert fertig“
+                        // mit der Angabe, die bei der Plattform noch fehlt (W-13).
+                        Text(Selling.platformStateText(of: item, showPrice: showPrice) ?? nextTask?.title ?? Selling.stackTitle(of: item, showPrice: showPrice))
+                            .font(theme.font(.subheadline))
+                            .foregroundStyle(Selling.isOpenInStack(item, showPrice: showPrice) ? AnyShapeStyle(Color.openText) : AnyShapeStyle(.secondary))
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -342,7 +381,11 @@ struct StackItemView: View {
                         onChange: {},
                         shipping: $item.shippingSelection,
                         parcelSuggestion: Selling.suggestedParcel(for: analysis, profile: Selling.shipping),
-                        onCopied: markReady
+                        onCopied: {
+                            // Die Karte hat gerade den Text dieses Teils kopiert: merken, wem er gehört.
+                            HandoverClipboard.noteCopied(owner: clipboardOwner)
+                            markReady()
+                        }
                     )
                     .id("listing")
                     if item.stage < .listed {
@@ -375,7 +418,10 @@ struct StackItemView: View {
         .toolbarBackground(.visible, for: .navigationBar)
         .solidTopEdge()
         .onAppear {
+            resetIfOtherItem()
             platform = Selling.preselectedPlatform(lastUsed: lastPlatform, recommended: item.marketplace)
+            // W-12: Liegt noch ein Text des vorigen Teils in der Zwischenablage, wird sie geleert.
+            HandoverClipboard.enter(owner: clipboardOwner)
             // Was der Verkäufer an diesem Teil schon bestätigt hat, bleibt bestätigt (auch einzeln angetippte unsichere Angaben).
             var known = item.confirmedFacts
             if item.listingReadyAt != nil, let analysis = item.analysis {
@@ -387,6 +433,15 @@ struct StackItemView: View {
             guard item.confirmedFacts != now else { return }
             item.confirmedFacts = now
             try? context.save()
+        }
+        // W-12: Andere Plattform heißt anderer Text. Ein offener Teilen-Inhalt und ein kopierter Text der alten Plattform gelten nicht mehr.
+        .onChange(of: platform) { _, _ in
+            shareItems = nil
+            HandoverClipboard.enter(owner: clipboardOwner)
+        }
+        .onChange(of: item.id) { _, _ in
+            resetIfOtherItem()
+            HandoverClipboard.enter(owner: clipboardOwner)
         }
         .sheet(isPresented: Binding(get: { shareItems != nil }, set: { if !$0 { shareItems = nil } })) {
             if let shareItems {
@@ -480,8 +535,17 @@ struct StackItemView: View {
     private func handoverSection(_ analysis: ResaleAnalysis) -> some View {
         let ready = requiredConfirmed(analysis)
         let withoutPrice = showPrice && price == nil
-        let text = draft(analysis, confirmed: confirmed)
+        let current = payload(confirmed: confirmed)
+        let gaps = current?.gaps ?? []
+        // W-13: übergeben, Preis nicht mehr offen, aber der gewählten Plattform fehlt noch eine Pflichtangabe.
+        let waiting = item.listingReadyAt != nil && !(showPrice && Selling.priceUnconfirmed(item)) && !gaps.isEmpty
         VStack(alignment: .leading, spacing: 10) {
+            // W-13: Was der Plattform fehlt, wird vor der Übergabe benannt und nicht erfunden.
+            if !gaps.isEmpty, !waiting {
+                Label(T("stackitem.gap.before", platform.name, Selling.gapText(gaps)), systemImage: "exclamationmark.circle")
+                    .font(theme.font(.caption)).foregroundStyle(Color.openText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             // Der Knopf direkt darunter bestätigt genau das, was hier steht (sichere Angaben, Zustand mit Mängeln).
             if !ready {
                 Text(T("result.handover.summary", Selling.bulkSummary(analysis)))
@@ -495,16 +559,27 @@ struct StackItemView: View {
                     .lineLimit(2).minimumScaleFactor(0.8)
             }
             .buttonStyle(.primary)
-            HandoverSteps(platform: platform, title: text.title, text: text.text,
-                          photo: item.photo.flatMap(UIImage.init(data:)), enabled: ready, onCopied: markReady)
+            HandoverSteps(platform: platform, title: current?.title ?? "", text: current?.text ?? "",
+                          photo: current?.photo.flatMap(UIImage.init(data:)), enabled: ready && current != nil,
+                          owner: clipboardOwner, onCopied: markReady)
                 .id("handover")
             // „Ist online“ setzt nur der Verkäufer selbst, nie die App nach dem Teilen.
             if item.listingReadyAt != nil {
                 Card(padding: 16) {
                     VStack(alignment: .leading, spacing: 10) {
-                        Text(T("online.title")).font(theme.font(.subheadline, weight: .semibold))
-                        Text(T("stackitem.online.body", platform.name)).font(theme.font(.caption)).foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
+                        if !waiting {
+                            Text(T("online.title")).font(theme.font(.subheadline, weight: .semibold))
+                            Text(T("stackitem.online.body", platform.name)).font(theme.font(.caption)).foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        } else {
+                            // W-13: In Wiederwert fertig, die Übergabe aber noch nicht vollständig.
+                            Text(T("stackitem.atPlatform.title")).font(theme.font(.subheadline, weight: .semibold))
+                            Text(T("stackitem.atPlatform.body", platform.name, Selling.gapText(gaps)))
+                                .font(theme.font(.caption, weight: .semibold)).foregroundStyle(Color.openText)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Text(T("stackitem.online.body", platform.name)).font(theme.font(.caption)).foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                         Button {
                             item.marketplace = platform.rawValue
                             markOnline(item, context: context)
@@ -534,8 +609,12 @@ struct StackItemView: View {
         if showPrice { Selling.handOverWithoutPrice(item) }
         if item.listingReadyAt == nil { item.listingReadyAt = .now }
         try? context.save()
-        let text = draft(analysis, confirmed: all)
-        shareItems = ListingHandover.items(title: text.title, text: text.text, photo: item.photo.flatMap(UIImage.init(data:)))
+        // W-12: Teilen-Inhalt und Zwischenablage jedes Mal neu aus diesem Teil; nichts wird wiederverwendet.
+        guard let handover = payload(confirmed: all) else { return }
+        HandoverClipboard.copy(handover.shareText, owner: handover.owner)
+        var share: [Any] = [handover.shareText]
+        if let photo = handover.photo.flatMap(UIImage.init(data:)) { share.insert(photo, at: 0) }
+        shareItems = share
     }
 
     private func markReady() {
@@ -556,6 +635,9 @@ struct HandoverSteps: View {
     let photo: UIImage?
     /// Kopieren und Sichern erst, wenn die Angaben bestätigt sind. Öffnen geht immer.
     let enabled: Bool
+    /// Zu welchem Teil und welcher Plattform Titel und Text gehören (`Selling.clipboardOwner`). Wechselt das,
+    /// gelten die Haken „kopiert“ nicht mehr (W-12).
+    var owner: String = ""
     /// Wird beim Kopieren von Titel oder Text aufgerufen (Zeitpunkt „Inserat fertig“ merken).
     var onCopied: () -> Void = {}
 
@@ -570,11 +652,14 @@ struct HandoverSteps: View {
                 Text(T(enabled ? "steps.body" : "steps.locked")).font(theme.font(.caption)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 step("title", label: T("steps.copyTitle"), systemImage: "textformat") {
-                    UIPasteboard.general.string = title
+                    HandoverClipboard.copy(title, owner: owner)
+                    // Kopiert ist immer nur eines: Der Haken am Text gilt nicht mehr.
+                    done.remove("text")
                     onCopied()
                 }
                 step("text", label: T("steps.copyText"), systemImage: "doc.on.doc") {
-                    UIPasteboard.general.string = text
+                    HandoverClipboard.copy(text, owner: owner)
+                    done.remove("title")
                     onCopied()
                 }
                 if let photo, Handover.canSaveToPhotos {
@@ -597,6 +682,13 @@ struct HandoverSteps: View {
                 }
             }
         }
+        // W-12: Anderes Teil, andere Plattform oder geänderter Text: Die Haken zeigen nie einen alten Stand.
+        .onChange(of: owner) { _, _ in
+            done = []
+            photoFailed = false
+        }
+        .onChange(of: title) { _, _ in done.remove("title") }
+        .onChange(of: text) { _, _ in done.remove("text") }
     }
 
     private func step(_ id: String, label: String, systemImage: String, marksDone: Bool = true, locked: Bool = true,
@@ -636,7 +728,7 @@ struct NextUpCard: View {
     var body: some View {
         VStack(spacing: 10) {
             if let next = Selling.nextOpen(items, after: current, showPrice: showPrice) {
-                NavigationLink { StackItemView(item: next) } label: {
+                NavigationLink { StackItemView(item: next).id(next.id) } label: {
                     Label(T("stack.nextOpen"), systemImage: "arrow.right.circle")
                 }
                 .buttonStyle(.secondary)
@@ -653,6 +745,33 @@ struct NextUpCard: View {
     }
 }
 
+
+/// Zwischenablage bei der Übergabe (W-12). Wiederwert merkt sich nur im Arbeitsspeicher, für welches Teil und welche
+/// Plattform es zuletzt selbst etwas kopiert hat. Öffnet der Verkäufer ein anderes Teil oder wechselt die Plattform und
+/// liegt noch dieser alte Text darin, wird die Zwischenablage geleert: So landet kein Titel des vorigen Teils im neuen
+/// Entwurf. Die Zwischenablage wird dafür nie gelesen (kein Einfüge-Hinweis des iPhones), nur ihr Zählerstand verglichen;
+/// was der Verkäufer inzwischen anderswo kopiert hat, bleibt unberührt.
+enum HandoverClipboard {
+    private static var note: ClipboardNote?
+
+    /// Text dieses Teils kopieren und merken, wem er gehört.
+    static func copy(_ text: String, owner: String) {
+        UIPasteboard.general.string = text
+        noteCopied(owner: owner)
+    }
+
+    /// Gerade wurde an anderer Stelle der App etwas für `owner` kopiert.
+    static func noteCopied(owner: String) {
+        note = ClipboardNote(owner: owner, changeCount: UIPasteboard.general.changeCount)
+    }
+
+    /// Ein Teil oder eine Plattform wird geöffnet: Alten eigenen Text eines anderen Teils entfernen.
+    static func enter(owner: String) {
+        guard Selling.clipboardIsStale(note: note, currentOwner: owner, changeCount: UIPasteboard.general.changeCount) else { return }
+        UIPasteboard.general.items = []
+        note = nil
+    }
+}
 
 /// Teil als online markieren und nach 14 Tagen an den Ladenhüter-Vorschlag erinnern.
 @MainActor
