@@ -31,3 +31,11 @@ test("gainplate: kein Essen ergibt null und keinen Tipp", () => {
   assert.equal(out.gain_tip, "");
   assert.ok(recipe.allowsTextOnly);
 });
+
+test("gainplate: Anweisung zählt kleine Portionen nach Stücken und kennzeichnet Rohes", () => {
+  const text = recipe.system("de");
+  assert.match(text, /do not scale a small plate/);
+  assert.match(text, /Count the visible pieces/);
+  assert.match(text, /not a prepared meal, confidence is never "high"/);
+  assert.match(text, /amount is hard to judge/);
+});
