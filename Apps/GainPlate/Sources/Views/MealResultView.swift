@@ -20,7 +20,7 @@ struct MealResultView: View {
     /// „Teller aufwerten“ erst nach der Wahl im Menü „…“ (Zugaben sind kein Muss).
     @State private var showBoost = ScreenshotSupport.showsBoost
     @State private var conflict: BookingConflict?
-    @State private var adjustSum: DayTarget?
+    @State private var adjustSum: SheetDay?
     /// Gebuchte Einträge (für „Heute ansehen“).
     @State private var savedIDs: [UUID] = []
 
@@ -144,7 +144,7 @@ struct MealResultView: View {
         .bookingConflictDialog($conflict, onBook: { resolution in
             book(resolution: resolution)
         }, onAdjustSum: { day in
-            adjustSum = DayTarget(day: day)
+            adjustSum = SheetDay(day: day)
         })
     }
 

@@ -25,7 +25,7 @@ struct DiaryView: View {
     @State private var selectedDay = Calendar.current.startOfDay(for: .now)
     @State private var showCalendar = false
     @State private var showSettings = false
-    @State private var summaryDay: DayTarget?
+    @State private var summaryDay: SheetDay?
     @State private var moving: Meal?
     @State private var editing: Meal?
     /// Auswahl-Modus: `nil` = aus.
@@ -220,7 +220,7 @@ struct DiaryView: View {
                     menuButton(T("book4.menu.day"), T("book4.menu.day.d"), "square.and.pencil") { showDayEdit = true }
                     if !isFutureDay {
                         menuButton(T("book4.stand.title"), T("book4.menu.stand.d"), "checklist") { showStatus = true }
-                        menuButton(T("diary.summary.title"), T("book4.menu.sum.d"), "sum") { summaryDay = DayTarget(day: selectedDay) }
+                        menuButton(T("diary.summary.title"), T("book4.menu.sum.d"), "sum") { summaryDay = SheetDay(day: selectedDay) }
                         menuButton(T("book4.menu.nutrients"), T("book4.menu.nutrients.d"), "list.bullet.rectangle") { showNutrients = true }
                     }
                 }
@@ -500,7 +500,7 @@ struct DiaryView: View {
                         Button { moveToYesterday(meal) } label: { Label(T("diary.move.yesterday"), systemImage: "arrow.uturn.backward") }
                     }
                 } else {
-                    Button { summaryDay = DayTarget(day: meal.date) } label: { Label(T("book4.conflict.adjustSum"), systemImage: "sum") }
+                    Button { summaryDay = SheetDay(day: meal.date) } label: { Label(T("book4.conflict.adjustSum"), systemImage: "sum") }
                 }
                 Button(role: .destructive) { MealUndo.shared.delete(meal, in: context) } label: { Label(T("common.delete"), systemImage: "trash") }
             }
@@ -691,7 +691,7 @@ struct DiaryView: View {
             case "addSlot":
                 addTarget = AddTarget(day: yesterday, slotID: "dinner")
             case "summary":
-                summaryDay = DayTarget(day: yesterday)
+                summaryDay = SheetDay(day: yesterday)
             case "fixed":
                 showFixedMeals = true
             case "tomorrow":

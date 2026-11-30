@@ -77,7 +77,7 @@ struct QuickAddView: View {
     @State private var didOpenPortion = false
     @State private var conflict: BookingConflict?
     @State private var pending: PendingBooking?
-    @State private var adjustSum: DayTarget?
+    @State private var adjustSum: SheetDay?
     @State private var planningFuture = false
     private var plate: PlateDraft { PlateDraft.shared }
 
@@ -154,7 +154,7 @@ struct QuickAddView: View {
                 book(waiting.meals, close: waiting.close, asPlate: waiting.asPlate, resolution: resolution)
             }, onAdjustSum: { day in
                 pending = nil
-                adjustSum = DayTarget(day: day)
+                adjustSum = SheetDay(day: day)
             })
             .task {
                 // Nur Bildschirmfotos: `-shotPlate YES` legt die letzten drei verschiedenen Einträge auf den Teller.

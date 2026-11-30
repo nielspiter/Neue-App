@@ -144,7 +144,7 @@ struct BookingTargetSheet: View {
 // MARK: - Konfliktfälle beim Buchen (V2)
 
 /// Ein Tag als Blatt-Ziel (`.sheet(item:)`).
-struct DayTarget: Identifiable {
+struct SheetDay: Identifiable {
     let day: Date
     var id: TimeInterval { day.timeIntervalSince1970 }
 }
