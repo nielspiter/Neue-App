@@ -136,6 +136,8 @@ final class BackupTests: XCTestCase {
         source.insert(OwnFood(name: "Skyr", brand: "Hof", per100: Nutrients(kcal: 63, protein: 11, carbs: 4, fat: 0.2),
                               servingGrams: 150, servingName: "1 Becher"))
         source.insert(PlannedMeal(values: MealValues(meal), date: day.addingTimeInterval(86_400)))
+        // Von einer Tagessumme ersetzter Eintrag (F7): wird mitgesichert, damit „zurückholen“ auch nach Umzug geht.
+        source.insert(ReplacedMeal(meal: Meal(date: day, name: "Ersetzt", kcal: 300, protein: 10), summaryID: nil))
         try source.save()
         sourceDefaults.set(Data("{\"plan\":1}".utf8), forKey: "gain.plan")
         sourceDefaults.set("kJ", forKey: "gain.units.energy")
@@ -172,6 +174,7 @@ final class BackupTests: XCTestCase {
         XCTAssertEqual(try target.fetchCount(FetchDescriptor<CycleDay>()), 1)
         XCTAssertEqual(try target.fetchCount(FetchDescriptor<OwnFood>()), 1)
         XCTAssertEqual(try target.fetchCount(FetchDescriptor<PlannedMeal>()), 1)
+        XCTAssertEqual(try target.fetchCount(FetchDescriptor<ReplacedMeal>()), 1)
 
         // Derselbe Eintrag mit Menge, Einheit, Quelle, Spanne und allen bekannten Nährwerten.
         let restored = try XCTUnwrap(target.fetch(FetchDescriptor<Meal>()).first)
