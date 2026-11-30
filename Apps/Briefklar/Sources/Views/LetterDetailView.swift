@@ -32,8 +32,17 @@ struct LetterDetailView: View {
                         onEdit: { editDeadline = true },
                         calculation: calculation(analysis),
                         quote: analysis.deadline.quote,
-                        onCalendar: item.isClosed ? nil : { showCalendar = true }
+                        onCalendar: item.isClosed ? nil : { showCalendar = true },
+                        kindLabel: analysis.otherDeadlines.isEmpty ? nil : Letters.deadlineKindLabel(analysis.deadline.kind),
+                        missingQuote: item.deadline == nil && DeadlineRules.plan(for: analysis, receivedAt: item.receivedAt).missingQuote
                     )
+                    // Weitere Fristen im selben Brief, je mit eigener Stelle und Rechnung.
+                    ForEach(Array(analysis.otherDeadlines.enumerated()), id: \.offset) { _, other in
+                        let plan = DeadlineRules.plan(for: other, letterDate: analysis.dateOfLetter, receivedAt: item.receivedAt)
+                        DeadlineBanner(deadline: plan.date, description: other.description, urgency: item.urgency,
+                                       isEstimated: plan.isEstimated, calculation: plan.calculation, quote: other.quote,
+                                       kindLabel: Letters.deadlineKindLabel(other.kind), missingQuote: plan.missingQuote)
+                    }
                     if item.deadline != nil && !item.isClosed {
                         Toggle(isOn: $item.remindersOn) {
                             Label(T("detail.reminders"), systemImage: "bell.badge")
@@ -46,7 +55,7 @@ struct LetterDetailView: View {
                         }
                     }
                     if !item.steps.isEmpty {
-                        SectionHeader(T("detail.plan"), trailing: T("letters.progress", min(item.completedSteps, item.steps.count), item.steps.count))
+                        SectionHeader(T("detail.plan"), trailing: Letters.stepsLeftText(item))
                         RoadmapView(steps: roadmap)
                         if item.completedSteps > 0 && !item.isClosed {
                             Button(T("detail.undo"), action: undoStep)
@@ -85,7 +94,7 @@ struct LetterDetailView: View {
         }
         .sheet(isPresented: $showCalendar) {
             if let date = item.deadline {
-                CalendarSheet(title: T("calendar.title", item.title), date: date,
+                CalendarSheet(title: T(item.deadlineIsOpen ? "calendar.title.open" : "calendar.title", item.title), date: date,
                               notes: item.analysis?.deadline.description ?? "") { showCalendar = false }
                     .ignoresSafeArea()
             }

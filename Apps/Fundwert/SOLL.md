@@ -66,6 +66,21 @@ Anlass: Runde 5 nach Urteil 1 (`docs/qualitaet/gegenlesen/app-fundwert-1.md`, �
 
 Rechtlich offen wie bisher: Namen von Manufakturen und Herstellern im Text, Hinweis „kein Gutachten“.
 
+**Nachtrag 30.11.2026 (Sammelzweig `fe07df25`, nur Code, Tests und Bilder): 85,4**
+
+Teil A 34 von 42, Teil B 7 von 8, eigenes Soll 32 von 36. Getrennt: Produkt 30 von 34, Genauigkeit 4 von 8.
+
+- Kein schwebender Knopf mehr: „Stück einschätzen“ steht auf dem Start oben als fester Knopf, in der Sammlung als Kamera-Zeichen in der Kopfzeile (Bilder `3-start`, `5-sammlung`). A19 erfüllt.
+- **A17 erfüllt:** `Tests/DataSheetTests.swift` mit fünf Tests (Flohmarkt, Frage zum Stück, Möbel, Link zu verkauften Stücken). Vorbehalt ohne Abzug: Mitschnitt am echten iPhone vor dem Einreichen.
+- Begrüßung vorsichtig: „Zeit und Stil einschätzen, Marken und Signaturen lesen: was es ist oder wem es ähnelt“.
+- Möbel haben eine eigene Summe, und der Satz darüber sagt, dass sie in der Sammlungs-Summe nicht mitzählen (Bild `5-moebel`).
+- Die Anfrage ans Auktionshaus ist im Bild belegt: sachlich, mit „Noch offen: Marke auf dem Boden fotografieren“, ohne Echtheits-Behauptung (Bild `6-anfrage`).
+
+**Offen**
+1. Genauigkeit: kein gültiger Lauf, Möbel nie gegen Testfotos. Die Zahl liegt über 85, einreichbar ist Fundwert trotzdem nicht: Es fehlen der Lauf mit dem Modell der Veröffentlichung, der iPhone-Test, die rechtliche Prüfung und das Ja des Inhabers.
+2. Die Begrüßung nennt weiter keinen Preis (A2 teilweise).
+3. Klein: Im Reiter „Möbel“ steht oben weiter die Karte „Geschätzter Wert der Sammlung, 3 Stücke“. Dort wäre die Möbel-Summe als Erstes passender.
+
 Quelle der Marktdaten: `docs/branche/05-besitz-zuhause.md`, Abschnitt „Fundwert“ und „Gruppenübergreifende Lehren“.
 Steckbrief: `docs/WELLE2.md`, Zeile 15. Gruppe der Messlatte: B5. Übernommen aus der Bauvorgabe `docs/soll/Fundwert.md`
 (Abschnitte 1 bis 9 unverändert bis auf die Spalte „Stand“).
@@ -337,3 +352,4 @@ Zielwerte wie bei Antiquitäten; geprüft mit den Möbel-Fällen in `qa/testfoto
 | 3 | 2026-11-28 | 74,7 gegengeprüft (Fassung 3.2) | Bereich Möbel aus Möbelwert, feste Preisstufen, Wert nach Zustand, „Könnte auch sein“, Sicherung, Sortieren, Verkaufstext, Holzart, 7 Tage gratis |
 | 4 | 2026-11-28 | (Gegenprüfung steht aus) | Frage zum Stück, Möbel in der Sicherung, „Einschätzung“ statt „Gutachten“ bei Möbeln, Datenblatt vollständig, vorsichtiges Flohmarkt-Urteil, ehrliche Bezahlseite, Möbel- und Fallen-Testfälle, Vorlagen-Blatt, Tipper-Zählung |
 | 5 | 2026-11-30 | (Bau und Gegenprüfung stehen aus) | Urteil „Fundwert 1“ umgesetzt: ehrliches Flohmarkt-Urteil in drei Stufen, „Verkaufte Stücke ansehen“ mit eigenem Wert, „noch nicht bestimmt“ ohne Spanne, echte freie Fotos statt Farbflächen und ohne „Demo:“, Verkaufsdaten-Hinweis nur einmal, ein Aufnahme-Knopf je Seite und fester Kopfbereich, „Meine Möbel“ statt „Werkbank“, kurzer Weg „Marke zeigen“ (Ergebnis als „ähnelt“), nächster Schritt als fertige Anfrage ans Auktionshaus oder Anzeigentext, Kachel „offene Prüfungen“ statt „Jahrhunderte“ |
+| 6 | 2026-11-30 | 82,4 gegengeprüft (Runde 5); Runde 6 im Bau | Kein schwebender Knopf mehr über Inhalt (Aufnahme oben im Start und in der Sammlungsleiste), Begrüßung verspricht keinen Hersteller mehr, Abfang-Test DataSheetTests (A17), Möbel mit eigener Summe und Hinweis, Vorschau der Anfrage ans Auktionshaus mit Bild |

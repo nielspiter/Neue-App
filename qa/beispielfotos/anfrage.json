@@ -177,5 +177,35 @@
    "name": "demo-flatlay",
    "search": "clothing flat lay"
   }
+ ],
+ "Habgut": [
+  {
+   "name": "demo-wohnzimmer",
+   "search": "living room sofa bookshelf interior"
+  },
+  {
+   "name": "demo-sofa",
+   "search": "grey fabric sofa"
+  },
+  {
+   "name": "demo-regal",
+   "search": "white bookshelf with books"
+  },
+  {
+   "name": "demo-couchtisch",
+   "search": "wooden coffee table"
+  },
+  {
+   "name": "demo-stehlampe",
+   "search": "floor lamp"
+  },
+  {
+   "name": "demo-schreibtisch",
+   "search": "wooden desk home office"
+  },
+  {
+   "name": "demo-ring",
+   "search": "gold ring jewelry"
+  }
  ]
 }

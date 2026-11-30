@@ -23,9 +23,13 @@ struct DiscoverView: View {
                         .font(theme.font(.title3))
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
+                    // Genau ein Aufnahme-Knopf, fest im Inhalt (kein schwebender Knopf über Kacheln).
+                    Button(action: onScan) {
+                        Label(T("scan.button"), systemImage: "camera.fill")
+                    }
+                    .buttonStyle(.primary)
                     cabinet
                     nextCheck
-                    // Einschätzen startet der Knopf unten rechts; hier nur die anderen Wege (kein doppelter Hauptknopf).
                     HStack(spacing: 12) {
                         ModeTile(title: T("home.mode.flea"), detail: T("home.mode.flea.d"), symbol: "cart.fill", action: onFlea)
                         ModeTile(title: T("collection.furniture"), detail: T("home.mode.furniture.short"), symbol: "chair.lounge.fill", action: onFurniture)
@@ -34,7 +38,7 @@ struct DiscoverView: View {
                     if !finds.isEmpty { recent }
                 }
                 .padding(.horizontal, 20)
-                .padding(.bottom, 96)
+                .padding(.bottom, 24)
             }
             .screenBackground()
             .navigationTitle("Fundwert")
@@ -114,8 +118,6 @@ struct DiscoverView: View {
                     Text(T("next.label")).font(theme.font(.caption, weight: .bold)).foregroundStyle(AppRecipe.brass)
                     Text(T("next.first.title")).font(theme.heading(.headline))
                     Text(T("next.first.body")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                    Label(T("next.first.hint"), systemImage: "arrow.down.right")
-                        .font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(theme.accent)
                 }
             }
         }

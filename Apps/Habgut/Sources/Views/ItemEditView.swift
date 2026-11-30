@@ -64,7 +64,12 @@ struct ItemEditView: View {
                 Picker(T("edit.category"), selection: $item.category) {
                     ForEach(ItemCategory.allCases) { Text($0.title).tag($0) }
                 }
-                Stepper(T("edit.qty", "\(item.count)"), value: $item.quantity, in: 1...999)
+                Stepper(item.isCountEstimated ? T("edit.qty.about", "\(item.count)") : T("edit.qty", "\(item.count)"),
+                        value: $item.quantity, in: 1...999)
+                    .onChange(of: item.quantity) { _, _ in item.quantityConfirmed = true }
+                if item.isCountEstimated {
+                    Button(T("qty.confirm")) { item.quantityConfirmed = true }
+                }
                 Picker(T("edit.condition"), selection: $item.condition) {
                     ForEach(ItemCondition.allCases) { Text($0.title).tag($0) }
                 }
@@ -138,7 +143,7 @@ struct ItemEditView: View {
                     HStack {
                         SourceTag(source: .estimated)
                         Spacer()
-                        Text(ValueRange(low: item.aiLow * Double(item.count), high: item.aiHigh * Double(item.count)).text)
+                        Text(ValueRange(low: item.aiLow * Double(item.count), high: item.aiHigh * Double(item.count)).text(approximate: true))
                             .font(theme.font(.body, weight: .semibold))
                     }
                     if !item.aiReason.isEmpty {
@@ -151,7 +156,8 @@ struct ItemEditView: View {
                     Text(T("edit.counts"))
                     Spacer()
                     SourceTag(source: item.valueSource)
-                    Text(item.totalRange.isZero ? "–" : item.totalRange.text).font(theme.font(.body, weight: .semibold))
+                    if item.isUnsureEstimate { ConfidenceTag(level: .low) }
+                    Text(item.valueText).font(theme.font(.body, weight: .semibold))
                 }
             } header: {
                 Text(T("edit.value"))

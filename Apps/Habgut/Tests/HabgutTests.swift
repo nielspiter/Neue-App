@@ -75,6 +75,142 @@ final class HabgutTests: XCTestCase {
         XCTAssertEqual(totals.receiptCount, 1)
     }
 
+    /// Messlatte Nr. 37, fester Testfall: Eine unsichere KI-Schätzung bleibt in Summe, Versicherung, Schadensliste,
+    /// Tabelle und PDF offen; bestätigt der Nutzer den Wert, ist sie überall bestätigt, nimmt er ihn zurück, wieder offen.
+    func testOpenEstimateStaysOpenEverywhere() {
+        let tv = Item(name: "Fernseher", category: .electronics)
+        tv.aiLow = 600; tv.aiHigh = 900; tv.aiConfidence = "low"
+        let chair = Item(name: "Stuhl", category: .furniture)
+        let lamp = Item(name: "Lampe", category: .decor)
+        lamp.ownNewValue = 120
+        let items = [tv, chair, lamp]
+        let section = Export.Section(title: "Wohnzimmer", items: items)
+
+        func assertOpen(_ open: Bool, line: UInt = #line) {
+            let totals = Totals(items: items)
+            let room = Totals(items: section.items)
+            let check = SumComparison(totals: totals, insuredSum: 50_000)
+            XCTAssertEqual(totals.isConfirmed, false, line: line) // der Stuhl hat noch keinen Wert
+            XCTAssertEqual(totals.unsureCount, open ? 1 : 0, line: line)
+            XCTAssertEqual(room.unsureCount, totals.unsureCount, line: line)
+            XCTAssertEqual(check.totals.unsureCount, totals.unsureCount, line: line)
+            XCTAssertEqual(totals.withoutValue, 1, line: line)
+            XCTAssertNotNil(totals.openNote, line: line)
+            XCTAssertEqual(tv.isValueConfirmed, !open, line: line)
+            XCTAssertEqual(tv.isUnsureEstimate, open, line: line)
+            let csv = Export.csv(sections: [section])
+            let tvRow = csv.components(separatedBy: "\r\n").first { $0.contains("Fernseher") } ?? ""
+            XCTAssertEqual(tvRow.contains(T("source.estimated.unsure")), open, line: line)
+            XCTAssertEqual(tvRow.contains(T("source.own")), !open, line: line)
+        }
+
+        assertOpen(true)
+        tv.ownNewValue = 750          // bestätigt
+        assertOpen(false)
+        XCTAssertEqual(Totals(items: items).own, 870)
+        tv.ownNewValue = nil          // zurückgenommen: wieder offen
+        assertOpen(true)
+        XCTAssertEqual(Totals(items: items).estimated, ValueRange(low: 600, high: 900))
+
+        chair.ownNewValue = 80
+        tv.ownNewValue = 750
+        XCTAssertTrue(Totals(items: items).isConfirmed)
+        XCTAssertNil(Totals(items: items).openNote)
+
+        // Wertsache nur auf KI-Hinweis bleibt als Hinweis markiert, Schmuck ist bestätigt.
+        let silver = Item(name: "Silberbesteck", category: .kitchenware)
+        silver.aiValuable = true; silver.aiLow = 400; silver.aiHigh = 700; silver.aiConfidence = "high"
+        let ring = Item(name: "Ring", category: .jewelryWatches)
+        XCTAssertTrue(silver.isValuableByHintOnly)
+        XCTAssertFalse(ring.isValuableByHintOnly)
+        XCTAssertEqual(Totals(items: [silver, ring]).valuableHints, 1)
+        XCTAssertFalse(silver.isUnsureEstimate)
+    }
+
+    /// Messlatte Nr. 38: Summen mit Schätzanteil gerundet und mit „etwa“, genau nur bei eigener Angabe und Kaufpreis;
+    /// aus dem Foto gezählte Mengen sind „etwa“, bis der Nutzer sie bestätigt.
+    func testNoFalsePrecision() throws {
+        XCTAssertEqual(ValueRange(low: 4_719, high: 7_459).rounded, ValueRange(low: 4_700, high: 7_500))
+        XCTAssertEqual(ValueRange(low: 63, high: 87).rounded, ValueRange(low: 65, high: 85))
+        XCTAssertEqual(ValueRange(low: 444, high: 676).rounded, ValueRange(low: 440, high: 680))
+        let approx = ValueRange(low: 4_719, high: 7_459).text
+        XCTAssertTrue(approx.hasPrefix(T("approx.label")), approx)
+        XCTAssertFalse(approx.contains("4.719") || approx.contains("4,719"), approx)
+        XCTAssertEqual(ValueRange(low: 1_199, high: 1_199).text, Euro.euro(1_199), "Eigene Angabe bleibt genau")
+
+        let laptop = Item(name: "Laptop", category: .electronics)
+        laptop.ownNewValue = 1_199
+        let sofa = Item(name: "Sofa", category: .furniture)
+        sofa.aiLow = 913; sofa.aiHigh = 1_377; sofa.aiConfidence = "high"
+        XCTAssertFalse(Totals(items: [laptop]).isApproximate)
+        XCTAssertEqual(Totals(items: [laptop]).allText, Euro.euro(1_199))
+        let mixed = Totals(items: [laptop, sofa])
+        XCTAssertTrue(mixed.isApproximate)
+        XCTAssertTrue(mixed.allText.hasPrefix(T("approx.label")), mixed.allText)
+        XCTAssertFalse(mixed.allText.contains(Euro.number(2_112)), mixed.allText)
+        XCTAssertEqual(laptop.valueText, Euro.euro(1_199))
+        XCTAssertTrue(sofa.valueText.hasPrefix(T("approx.label")))
+
+        // „60 × Bücher“ aus dem Foto: etwa, im PDF und in der Tabelle geschätzt, bis bestätigt.
+        let sample = try demo()
+        let detected = try XCTUnwrap(sample.items.first { $0.quantity == 60 })
+        let books = Item(detected: detected, photo: nil)
+        XCTAssertTrue(books.isCountEstimated)
+        XCTAssertTrue(books.titleWithCount("Bücher").hasPrefix(T("approx.label")))
+        XCTAssertTrue(Totals(items: [books]).openNote != nil)
+        let section = Export.Section(title: "Wohnzimmer", items: [books])
+        XCTAssertTrue(Export.csv(sections: [section]).contains(T("qty.about.cell", "60")))
+        books.quantityConfirmed = true
+        XCTAssertEqual(books.titleWithCount("Bücher"), "60 × Bücher")
+        XCTAssertFalse(Export.csv(sections: [section]).contains(T("qty.about.cell", "60")))
+        let single = Item(detected: try XCTUnwrap(sample.items.first { $0.quantity == 1 }), photo: nil)
+        XCTAssertFalse(single.isCountEstimated)
+        // Die geschätzte Anzahl übersteht die Sicherung.
+        books.quantityConfirmed = false
+        let record = BackupFile.ItemRecord(books)
+        let copy = Item(name: "", category: .other)
+        record.apply(to: copy)
+        XCTAssertTrue(copy.isCountEstimated)
+    }
+
+    /// Messlatte Nr. 37, Muster Wiederwert: Nach dem Foto ist nur „sicher erkannt“ angehakt.
+    /// „Recht sicher“ und „unsicher“ kommen nie ungefragt in die Liste und zählen bis dahin in keine Summe.
+    func testBulkConfirmNeverTakesUnsureItemsIntoList() throws {
+        let sample = try demo()
+        let initial = ResultSelection.initial(sample.items)
+        XCTAssertFalse(initial.isEmpty)
+        for index in sample.items.indices {
+            XCTAssertEqual(initial.contains(index), sample.items[index].level == .high, sample.items[index].name)
+        }
+        XCTAssertTrue(sample.items.contains { $0.level != .high }, "Beispiel braucht auch unsichere Vorschläge")
+        let unsure = ResultSelection.initial([
+            DetectedItem(name: "Bild", category: "art_collectibles", brandModel: "", quantity: 1, condition: "good",
+                         newValueLow: 100, newValueHigh: 900, confidence: "low", reason: "", valuable: true, serialHint: ""),
+            DetectedItem(name: "Sessel", category: "furniture", brandModel: "", quantity: 1, condition: "good",
+                         newValueLow: 200, newValueHigh: 400, confidence: "medium", reason: "", valuable: false, serialHint: "")
+        ])
+        XCTAssertTrue(unsure.isEmpty)
+    }
+
+    /// ZIP mit Fotos und Belegen: lesbarer Aufbau, ein Eintrag je Datei, Prüfsumme stimmt.
+    func testPhotoArchive() {
+        XCTAssertEqual(ZipArchive.crc32(Data("123456789".utf8)), 0xCBF43926)
+        let sofa = Item(name: "Sofa/grau", category: .furniture)
+        sofa.photo = Data([1, 2, 3])
+        sofa.receipt = Data([4, 5])
+        let lamp = Item(name: "Lampe", category: .decor)
+        lamp.photo = Data([6])
+        let data = Export.photoArchive(sections: [Export.Section(title: "Wohnzimmer", items: [sofa, lamp])])
+        // Anfang: Eintrag, Ende: Inhaltsverzeichnis mit 4 Dateien (2 Fotos, 1 Beleg, Tabelle).
+        XCTAssertEqual(Array(data.prefix(4)), [0x50, 0x4B, 0x03, 0x04])
+        let end = data.suffix(22)
+        XCTAssertEqual(Array(end.prefix(4)), [0x50, 0x4B, 0x05, 0x06])
+        let entries = Int(end[end.startIndex + 10]) | Int(end[end.startIndex + 11]) << 8
+        XCTAssertEqual(entries, 4)
+        let text = String(decoding: data, as: UTF8.self)
+        XCTAssertTrue(text.contains("Wohnzimmer/01 Sofa-grau.jpg"))
+    }
+
     func testValuablesRule() {
         XCTAssertTrue(Valuables.isValuable(category: .artCollectibles, flaggedByAI: false, unitHigh: 50))
         XCTAssertTrue(Valuables.isValuable(category: .kitchenware, flaggedByAI: true, unitHigh: 400))

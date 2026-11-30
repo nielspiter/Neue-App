@@ -36,7 +36,7 @@ targets:
         CFBundleLocalizations: [de, en]
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
-        NSCameraUsageDescription: "Briefklar fotografiert deinen Brief, um ihn in einfachen Worten zu erklären. Das Foto bleibt auf deinem iPhone und wird nur für die Auswertung kurz übertragen."
+        NSCameraUsageDescription: "Briefklar fotografiert deinen Brief, um ihn in einfachen Worten zu erklären. Zur Erklärung wird das Foto übertragen; deine Briefe bleiben auf diesem iPhone."
         ITSAppUsesNonExemptEncryption: false
         ProxyBaseURL: $(PROXY_BASE_URL)
         AppSharedSecret: $(APP_SHARED_SECRET)

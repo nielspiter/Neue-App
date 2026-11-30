@@ -19,6 +19,7 @@ struct CheckView: View {
     @State private var showReport = false
     @State private var report = Export.Options()
     @State private var message: String?
+    @State private var previewed: SharedFile?
 
     private var check: SumComparison {
         SumComparison(totals: Totals(items: rooms.flatMap(\.items)), insuredSum: insured)
@@ -32,9 +33,12 @@ struct CheckView: View {
                 exportSection
                 valuablesSection
             }
-            .contentMargins(.bottom, 84, for: .scrollContent)
+            .contentMargins(.bottom, 24, for: .scrollContent)
+            // Hier wird nichts fotografiert: kein schwebender Knopf über Export und Sicherung.
+            .hidesShellScanButton()
             .navigationTitle(T("tab.check"))
             .shareSheet($shared)
+            .pdfPreview($previewed)
             .sheet(isPresented: $showReport) {
                 NavigationStack {
                     Form {
@@ -59,8 +63,8 @@ struct CheckView: View {
                                 showReport = false
                                 let url = Export.writePDF(kind: .inventory, sections: Export.sections(rooms: rooms, grouping: report.grouping),
                                                           check: check, options: report)
-                                // Erst das Blatt schließen, dann teilen.
-                                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { share(url) }
+                                // Erst das Blatt schließen, dann ansehen und teilen.
+                                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { preview(url) }
                             }
                         }
                     }
@@ -79,6 +83,13 @@ struct CheckView: View {
             .onAppear {
                 insuredText = insured > 0 ? Amount.grouped(insured) : ""
                 badges.evaluate("checked", when: insured > 0 && !check.totals.all.isZero)
+                // Nur für automatische Bildschirmfotos: `-openClaim YES` oder `-showReport YES`.
+                if UserDefaults.standard.bool(forKey: "openClaim") { showClaim = true }
+                if UserDefaults.standard.bool(forKey: "showReport") {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                        preview(Export.writePDF(kind: .inventory, sections: Export.sections(rooms: rooms, grouping: .room), check: check))
+                    }
+                }
             }
         }
     }
@@ -87,7 +98,10 @@ struct CheckView: View {
     private var compareSection: some View {
         Section {
             VStack(alignment: .leading, spacing: 10) {
-                KeyValueRow(T("check.listed"), value: check.totals.all.isZero ? "–" : check.totals.all.text, systemImage: "list.bullet.rectangle")
+                KeyValueRow(T("check.listed"), value: check.totals.allText, systemImage: "list.bullet.rectangle")
+                if let open = check.totals.openNote {
+                    Text(open).font(theme.font(.footnote)).foregroundStyle(.orange)
+                }
                 HStack {
                     Label(T("check.insured.field"), systemImage: "shield.lefthalf.filled")
                     Spacer()
@@ -117,6 +131,11 @@ struct CheckView: View {
     private var valuablesSection: some View {
         Section {
             KeyValueRow(T("check.valuables.listed"), value: check.totals.valuables.isZero ? "–" : check.totals.valuables.text, systemImage: "diamond.fill")
+            if check.totals.valuableHints > 0 {
+                Text(T("check.valuables.hints", "\(check.totals.valuableHints)"))
+                    .font(theme.font(.footnote)).foregroundStyle(.orange)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             if insured > 0, !check.totals.valuables.isZero {
                 Text(T("check.valuables.share", "\(Int((check.valuablesShare * 100).rounded()))"))
                     .font(theme.font(.footnote)).foregroundStyle(.secondary)
@@ -153,6 +172,11 @@ struct CheckView: View {
                 Label(T("export.csv"), systemImage: "tablecells")
             }
             Button {
+                share(Export.writePhotoArchive(sections: Export.sections(rooms: rooms)))
+            } label: {
+                Label(T("export.zip"), systemImage: "photo.on.rectangle.angled")
+            }
+            Button {
                 share(BackupFile.write(rooms: rooms))
             } label: {
                 Label(T("export.backup"), systemImage: "externaldrive.fill.badge.checkmark")
@@ -182,6 +206,15 @@ struct CheckView: View {
             return
         }
         shared = SharedFile(url: url)
+        badges.evaluate("exported", when: true)
+    }
+
+    private func preview(_ url: URL?) {
+        guard let url else {
+            message = T("export.failed")
+            return
+        }
+        previewed = SharedFile(url: url)
         badges.evaluate("exported", when: true)
     }
 

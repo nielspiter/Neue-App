@@ -116,26 +116,96 @@ struct SoldItemsBox: View {
     }
 }
 
-/// Nächster Schritt nach dem Wert: fertige Anfrage an ein Auktionshaus oder ein Anzeigentext.
+/// Nächster Schritt nach dem Wert: fertige Anfrage an ein Auktionshaus oder ein Anzeigentext,
+/// erst als Vorschau zum Lesen, dann senden oder kopieren.
 struct NextStepShare: View {
     @Environment(\.theme) private var theme
     let analysis: AntiqueAnalysis
     var ownerFacts: String = ""
+    @State private var showPreview = false
+
+    private var inquiryFirst: Bool { Valuation.appraisalAdvised(analysis) }
 
     var body: some View {
-        let inquiry = Valuation.appraisalAdvised(analysis)
         VStack(alignment: .leading, spacing: 8) {
             CatalogHeading(T("next.heading"))
-            ShareLink(item: inquiry ? Valuation.auctionInquiry(for: analysis, ownerFacts: ownerFacts)
-                                    : Valuation.listingText(for: analysis, ownerFacts: ownerFacts),
-                      subject: Text(inquiry ? T("inquiry.subject", analysis.object.title) : analysis.object.title)) {
-                Label(inquiry ? T("inquiry.button") : T("listing.button"),
-                      systemImage: inquiry ? "envelope.fill" : "text.badge.plus")
+            Button { showPreview = true } label: {
+                Label(inquiryFirst ? T("inquiry.button") : T("listing.button"),
+                      systemImage: inquiryFirst ? "envelope.fill" : "text.badge.plus")
             }
             .buttonStyle(.secondary)
-            Text(inquiry ? T("inquiry.hint") : T("listing.hint"))
+            Text(inquiryFirst ? T("inquiry.hint") : T("listing.hint"))
                 .font(theme.font(.footnote)).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
+        }
+        .sheet(isPresented: $showPreview) {
+            NextStepPreview(analysis: analysis, ownerFacts: ownerFacts, inquiry: inquiryFirst)
+        }
+        .onAppear {
+            // Nur für automatische Bildschirmfotos: `-shotInquiry YES` zeigt die Anfrage ans Auktionshaus.
+            if UserDefaults.standard.bool(forKey: "shotInquiry") {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { showPreview = true }
+            }
+        }
+    }
+}
+
+/// Vorschau des Textes; oben umschaltbar zwischen Anfrage ans Auktionshaus und Anzeigentext.
+struct NextStepPreview: View {
+    @Environment(\.theme) private var theme
+    @Environment(\.dismiss) private var dismiss
+    let analysis: AntiqueAnalysis
+    let ownerFacts: String
+    @State var inquiry: Bool
+
+    init(analysis: AntiqueAnalysis, ownerFacts: String, inquiry: Bool) {
+        self.analysis = analysis
+        self.ownerFacts = ownerFacts
+        self._inquiry = State(initialValue: inquiry || UserDefaults.standard.bool(forKey: "shotInquiry"))
+    }
+
+    private var text: String {
+        inquiry ? Valuation.auctionInquiry(for: analysis, ownerFacts: ownerFacts)
+                : Valuation.listingText(for: analysis, ownerFacts: ownerFacts)
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    Picker("", selection: $inquiry) {
+                        Text(T("next.tab.inquiry")).tag(true)
+                        Text(T("next.tab.listing")).tag(false)
+                    }
+                    .pickerStyle(.segmented)
+                    Text(inquiry ? T("inquiry.hint") : T("listing.hint"))
+                        .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Card {
+                        Text(text)
+                            .font(theme.font(.body))
+                            .textSelection(.enabled)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .padding(20)
+            }
+            .safeAreaInset(edge: .bottom) {
+                ShareLink(item: text, subject: Text(inquiry ? T("inquiry.subject", analysis.object.title) : analysis.object.title)) {
+                    Label(T("next.send"), systemImage: "square.and.arrow.up")
+                }
+                .buttonStyle(.primary)
+                .padding(.horizontal, 20).padding(.vertical, 10)
+                .background(.bar)
+            }
+            .screenBackground()
+            .solidHeader()
+            .navigationTitle(T("next.heading"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) { Button(T("common.done")) { dismiss() } }
+            }
         }
     }
 }

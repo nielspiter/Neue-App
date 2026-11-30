@@ -1,9 +1,13 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
 1-begruessung -shotStage 0
 1-sprache -shotStage 0 -shotQuestion 1
+2-schwaerzen -shotStage 2 -shotRedact YES -qaPhoto demo-scan.jpg
+2b-so-geht-es-hinaus -shotStage 2 -shotRedact YES -shotOutgoing YES -qaPhoto demo-scan.jpg
 3-start -shotStage 2 -seedDemo YES
 3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
+4b-zahlen-pruefen -shotStage 2 -seedDemo YES -shotScan YES -shotFocus facts
+4c-nachfragen -shotStage 2 -seedDemo YES -shotScan YES -shotAsk YES -shotFocus ask
 4-briefe -shotStage 2 -seedDemo YES -startTab letters
 5-hilfe -shotStage 2 -seedDemo YES -startTab help
 6-profil -shotStage 2 -seedDemo YES -startTab profile
