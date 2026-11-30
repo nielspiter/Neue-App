@@ -234,3 +234,10 @@ Fangbuch (Champion Familie 8): Funktionen ja knapp, Bedienung fast, Aussehen fas
 Längen (Nr. 38), Ampel gehört nach oben, kein Fischfoto auf den Bildschirmen, elf Bundesländer fehlen. Datei
 `docs/qualitaet/gegenlesen/app-fangbuch-1.md`. Zehn Punkte an den Fangbuch-Strang, Prüfer um Prüfung gebeten. Stand Prüfer: Haltungscheck
 82,2; Stilfaden 74,7 (Fassung 3.2). Nächstes Urteil: Haarbild.
+
+### 30.11.2026, 04:40 UTC: Urteil Haarbild 1 (Claude statt Astra)
+
+Haarbild (vorgeschlagener Champion Familie 6): Funktionen fast, Bedienung fast, Aussehen ja knapp. Wichtigster Mangel: Das Verlaufs-Diagramm
+zeichnet eine steigende Linie, während das Ergebnis „Kein Unterschied erkennbar“ sagt (Nr. 38). Es fehlen Widget und Neigungsanzeige. Datei
+`docs/qualitaet/gegenlesen/app-haarbild-1.md`. Zehn Punkte an den Haarbild-Strang, Prüfer informiert. Neue Zahlen des Prüfers: Haltungscheck
+83,2; Stilfaden 80,7; Wandklar 79,2. Nächstes Urteil: Kartenwert.
