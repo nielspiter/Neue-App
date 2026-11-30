@@ -14,6 +14,8 @@ struct FindResultView: View {
     let isDemo: Bool
     /// Preis am Flohmarkt-Stand (0 = normale Einschätzung).
     let askingPrice: Double
+    /// Kurzer Weg „Marke zeigen“: Marke zuerst, alles als Ähnlichkeit.
+    var markLookup = false
     let onRetake: () -> Void
     /// Schließen; optional mit dem Menüpunkt, der danach gezeigt werden soll.
     let onDone: (String?) -> Void
@@ -23,8 +25,21 @@ struct FindResultView: View {
     @State private var showBuyPrice = false
     @State private var paidText = ""
     @State private var showRefine = false
+    @State private var showAsk = false
+    /// Selbst nachgesehener Wert (verkaufte Stücke), wird beim Speichern übernommen.
+    @State private var checkedValue: Double = 0
 
     private var isFlea: Bool { askingPrice > 0 }
+    private var undetermined: Bool { Valuation.isUndetermined(analysis) }
+
+    /// Dieselbe Aussage wie später in der Flohmarkt-Liste (mit selbst nachgesehenem Wert, falls eingetragen).
+    private var priceCall: Valuation.PriceCall {
+        if checkedValue > 0 {
+            if askingPrice > checkedValue { return .leave }
+            return Valuation.isAuthenticityProven(analysis) ? .worth : .worthIfGenuine
+        }
+        return Valuation.priceCall(for: analysis, price: askingPrice)
+    }
     private var value: PriceEstimate { analysis.value.normalized }
 
     var body: some View {
@@ -33,6 +48,7 @@ struct FindResultView: View {
                 if analysis.isUsable { content } else { notRecognised }
             }
             .screenBackground()
+            .solidHeader()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(T("common.close")) { onDone(savedFind == nil ? nil : (isFlea ? "flea" : "collection")) }
@@ -45,6 +61,9 @@ struct FindResultView: View {
                         showDetail = true
                     }
                 }
+            }
+            .sheet(isPresented: $showAsk, onDismiss: { try? context.save() }) {
+                if let savedFind { AskSheet(find: savedFind) }
             }
             .navigationDestination(isPresented: $showDetail) {
                 if let savedFind { FindDetailView(find: savedFind) }
@@ -81,22 +100,23 @@ struct FindResultView: View {
             VStack(alignment: .leading, spacing: 18) {
                 if isFlea {
                     VerdictBanner(
-                        verdict: Valuation.verdict(asking: askingPrice, value: value),
+                        call: priceCall,
                         asking: askingPrice,
-                        offer: Valuation.offer(asking: askingPrice, value: value),
+                        offer: Valuation.offer(asking: askingPrice, value: checkedValue > 0 ? PriceEstimate(low: checkedValue, typical: checkedValue, high: checkedValue, currency: value.currency) : value),
                         currency: value.currency,
-                        worthUpTo: Valuation.worthUpTo(value),
-                        unclear: Valuation.isValueUnclear(analysis),
-                        certainty: Certainty(analysis.valueConfidence),
-                        reproductionRisk: analysis.reproductionRisk
+                        worthUpTo: checkedValue > 0 ? nil : Valuation.worthUpTo(value),
+                        checkNow: Valuation.checkNow(analysis),
+                        certainty: Certainty(analysis.valueConfidence)
                     )
                 }
                 plate
+                if markLookup { markFirst }
                 titleBlock
                 valueBlock.id("value")
                 RecommendationCard(recommendation: Valuation.recommendation(for: analysis, asking: askingPrice))
                 if Valuation.appraisalAdvised(analysis) { AppraisalCard(appraisal: analysis.appraisal) }
-                MarksSection(marks: analysis.marks)
+                if !isFlea && !undetermined { NextStepShare(analysis: analysis) }
+                if !markLookup { MarksSection(marks: analysis.marks) }
                 checklistPreview
                 AuthenticityCard(risk: analysis.reproductionRisk, signals: analysis.authenticitySignals)
                 ConditionCard(condition: analysis.condition)
@@ -118,6 +138,16 @@ struct FindResultView: View {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { proxy.scrollTo(target, anchor: .top) }
             }
         }
+        }
+    }
+
+    /// „Marke zeigen“: erkannte Marke ganz oben, ausdrücklich als Ähnlichkeit.
+    private var markFirst: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            MarksSection(marks: analysis.marks)
+            Label(T("mark.result.note"), systemImage: "info.circle")
+                .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -155,14 +185,23 @@ struct FindResultView: View {
             if let identification = analysis.identification { IdentityNote(identification: identification) }
             AlternativesNote(alternatives: analysis.alternatives ?? [])
             if !isFlea {
-                Button {
-                    _ = insertFind()
-                    evaluate()
-                    showRefine = true
-                } label: {
-                    Label(T("result.refine"), systemImage: "pencil.and.list.clipboard")
-                        .font(theme.font(.subheadline, weight: .semibold))
+                HStack(spacing: 18) {
+                    Button {
+                        _ = insertFind()
+                        evaluate()
+                        showAsk = true
+                    } label: {
+                        Label(T("result.ask"), systemImage: "bubble.left.and.text.bubble.right")
+                    }
+                    Button {
+                        _ = insertFind()
+                        evaluate()
+                        showRefine = true
+                    } label: {
+                        Label(T("result.refine"), systemImage: "pencil.and.list.clipboard")
+                    }
                 }
+                .font(theme.font(.subheadline, weight: .semibold))
                 .buttonStyle(.plain)
                 .foregroundStyle(theme.accent)
             }
@@ -188,10 +227,22 @@ struct FindResultView: View {
     private var valueBlock: some View {
         VStack(alignment: .leading, spacing: 12) {
             CatalogHeading(T("result.value"))
-            ValueRange(estimate: value)
-            if isFlea { AskingBar(range: value, asking: askingPrice) }
-            ValueEvidence(analysis: analysis)
-            Text(T("result.value.hint")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+            if undetermined {
+                // Messlatte Nr. 37/38: Bestimmung unsicher, also keine Spanne, erst ein weiteres Foto.
+                Label(T("result.undetermined"), systemImage: "questionmark.circle.fill")
+                    .font(theme.heading(.title3)).foregroundStyle(.orange)
+                Text(T("result.undetermined.d")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else {
+                ValueRange(estimate: value)
+                if isFlea { AskingBar(range: value, asking: askingPrice) }
+                ValueEvidence(analysis: analysis)
+                Text(T("result.value.hint")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            SoldItemsBox(analysis: analysis, checkedValue: $checkedValue) {
+                if let savedFind { savedFind.checkedValue = checkedValue; try? context.save() }
+            }
         }
     }
 
@@ -225,26 +276,18 @@ struct FindResultView: View {
                     .font(theme.font(.subheadline))
                     .fixedSize(horizontal: false, vertical: true)
             }
-            if let url = auctionSearchURL {
-                Link(destination: url) {
-                    Label(T("result.search"), systemImage: "magnifyingglass")
-                        .font(theme.font(.subheadline, weight: .semibold))
-                }
-            }
         }
-    }
-
-    /// Vergleich mit verkauften Stücken bei eBay (nur beendete, verkaufte Angebote).
-    private var auctionSearchURL: URL? {
-        let query = analysis.searchQuery.isEmpty ? analysis.object.title : analysis.searchQuery
-        var parts = URLComponents(string: "https://www.ebay.de/sch/i.html")
-        parts?.queryItems = [URLQueryItem(name: "_nkw", value: query), URLQueryItem(name: "LH_Sold", value: "1"), URLQueryItem(name: "LH_Complete", value: "1")]
-        return parts?.url
     }
 
     @ViewBuilder
     private var actions: some View {
         VStack(spacing: 8) {
+            if undetermined {
+                Button(action: onRetake) {
+                    Label(T("result.undetermined.retake"), systemImage: "camera.fill")
+                }
+                .buttonStyle(.primary)
+            }
             if isFlea {
                 Button {
                     paidText = String(Int(askingPrice.rounded()))
@@ -252,14 +295,14 @@ struct FindResultView: View {
                 } label: {
                     Label(T("flea.bought"), systemImage: "cart.fill.badge.plus")
                 }
-                .buttonStyle(.primary)
+                .modifier(MainButton(isMain: !undetermined))
                 Button(T("flea.skip")) { saveFlea(bought: false) }
                     .buttonStyle(.secondary)
             } else {
                 Button { saveToCollection() } label: {
                     Label(savedFind == nil ? T("result.save") : T("result.open"), systemImage: "building.columns.fill")
                 }
-                .buttonStyle(.primary)
+                .modifier(MainButton(isMain: !undetermined))
             }
         }
         .padding(.horizontal, 20)
@@ -270,6 +313,7 @@ struct FindResultView: View {
     private func insertFind() -> Find {
         if let savedFind { return savedFind }
         let find = Find(analysis: analysis, photo: ImagePrep.thumbnailJPEG(image), askingPrice: askingPrice)
+        find.checkedValue = checkedValue
         context.insert(find)
         savedFind = find
         return find

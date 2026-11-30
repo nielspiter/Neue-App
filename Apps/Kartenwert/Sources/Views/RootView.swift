@@ -8,6 +8,9 @@ struct RootView: View {
     @Environment(\.modelContext) private var context
     @State private var tab = "binder"
     @State private var showScan = false
+    /// Nur für Bildschirmfotos: Inserat-Blätter direkt zeigen (`-shotSheet listing` oder `bundle`).
+    @State private var shotSheet: String?
+    @State private var shotCards: [CollectedCard] = []
 
     var body: some View {
         TabShell(
@@ -31,6 +34,17 @@ struct RootView: View {
         .onAppear {
             if let start = ScreenshotSupport.startTab { tab = start }
             ScreenshotSupport.seedIfRequested(context: context, badges: badges)
+            if let sheet = ScreenshotSupport.sheet {
+                shotCards = (try? context.fetch(FetchDescriptor<CollectedCard>(sortBy: [SortDescriptor(\.createdAt, order: .reverse)]))) ?? []
+                if !shotCards.isEmpty { shotSheet = sheet }
+            }
+        }
+        .sheet(isPresented: Binding(get: { shotSheet != nil }, set: { if !$0 { shotSheet = nil } })) {
+            if shotSheet == "bundle" {
+                BundleListingSheet(cards: shotCards)
+            } else if let first = shotCards.first {
+                SingleListingSheet(card: first)
+            }
         }
         .fullScreenCover(isPresented: $showScan) {
             ScanFlowView<CardAnalysis, CardResultView>(
@@ -66,6 +80,7 @@ struct RootView: View {
 @MainActor
 enum ScreenshotSupport {
     static var startTab: String? { UserDefaults.standard.string(forKey: "startTab") }
+    static var sheet: String? { UserDefaults.standard.string(forKey: "shotSheet") }
 
     static var demoAnalysis: CardAnalysis? {
         guard let url = Bundle.main.url(forResource: "DemoCard", withExtension: "json"),
@@ -87,7 +102,7 @@ enum ScreenshotSupport {
         // Erfundene Beispielkarten mit selbst erstellten Bildern (Resources/DemoPhotos, keine echten Karten, keine Marken).
         // Name, Art, Set, Nummer, Schätzung, Zustand, Anzahl, Kaufpreis, Aufbewahrung, Marktpreis (0 = keiner)
         let samples: [(String, String, String, String, Double, String, Int, Double, String, Double)] = [
-            ("Funkendrache", "other", "Glutküste", "112/180", 92, "near_mint", 1, 60, "toploader", 96),
+            ("Funkendrache", "other", "Glutküste", "112/180", 92, "near_mint", 1, 60, "toploader", 0),
             ("Sternenhüterin", "other", "Nachtschimmer", "NS-007", 38, "excellent", 1, 0, "sleeve", 0),
             ("Torjäger 1996, Rookie", "sports", "Saison 96/97", "45", 41, "near_mint", 1, 35, "sleeve", 43),
             ("Wiesenmaus", "other", "Grundset", "025/165", 1.5, "near_mint", 3, 0, "binder", 1.4),
@@ -126,6 +141,12 @@ enum ScreenshotSupport {
                     card.apply(LiveQuote(trend: sample.9 * drift, currency: "EUR", source: T("demo.source"), fetchedAt: date))
                 }
                 card.apply(LiveQuote(trend: sample.9, currency: "EUR", source: T("demo.source"), fetchedAt: Date(timeIntervalSinceNow: -3_600)))
+            }
+            if index == 0 {
+                // Dieselbe Karte wie im Beispiel-Ergebnis („Kein belegter Preis“): danach verkaufte Artikel angesehen
+                // und den Preis selbst eingetragen. Nur damit ist sie belegt und das Inserat schlägt einen Preis vor.
+                card.ownPrice = 95
+                card.ownPriceAt = Date(timeIntervalSinceNow: -86_400)
             }
             if index == 1 {
                 // Eigene Angabe aus verkauften Artikeln.

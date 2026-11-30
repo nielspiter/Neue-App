@@ -11,6 +11,10 @@
 5-moebel -shotStage 2 -seedDemo YES -startTab collection -fundwert.collectionMode furniture
 5-sammlung -shotStage 2 -seedDemo YES -startTab collection
 5-flohmarkt -shotStage 2 -seedDemo YES -startTab flea
+6-stueck -shotStage 2 -seedDemo YES -startTab collection -shotDetail YES -shotScroll cards
+6-frage -shotStage 2 -seedDemo YES -startTab collection -shotDetail YES -shotAsk YES
+6-anfrage -shotStage 2 -seedDemo YES -startTab collection -shotDetail YES -shotInquiry YES
+6-profil -shotStage 2 -seedDemo YES -startTab profile
 7-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 dark
 8-start-dunkel -shotStage 2 -seedDemo YES -startTab discover

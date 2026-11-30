@@ -64,6 +64,25 @@ Teil A 34 von 42, Teil B 6 von 8, eigenes Soll 27 von 34. Getrennt: Produkt 31 v
 4. Begrüßung verspricht noch „sieh sofort, was sie bringt“, obwohl es bei wertvollen Karten bewusst keinen Preis gibt.
 5. Für den Inhaber wie bisher: Markennamen, Nutzungsrecht der Preisdaten, Verkleinern auf ein Spiel.
 
+**Nachtrag 30.11.2026 (Sammelzweig `7d32cfd2`, nur Code, Tests und Bilder): 80,3**
+
+Teil A 34 von 42, Teil B 6 von 8, eigenes Soll 28 von 34. Getrennt: Produkt 31 von 34, Genauigkeit 3 von 8.
+
+- Einzel-Inserat und Paket-Inserat sind jetzt im Bild belegt: Plattform-Wahl, Text mit „nach Foto eingeschätzt“, „Den Preis legst du fest“, Paket ohne Preis mit eigenen Fotos.
+- Ordnerkopf: „etwa 1 € geschätzt“, ohne Cent. Die Begrüßung verspricht nur noch einen Preis mit Herkunft.
+
+**Neuer Mangel (Nr. 37):** Die Beispielkarte „Funkendrache“ hat im Ergebnis „Kein belegter Preis“ (nur grob 78 bis 110 €), im Einzel-Inserat steht für dieselbe Karte „96 €, Vorschlag aus dem Marktpreis (Beispiel-Datenbank)“ und im Text „Preis: 96 €“. Entweder gibt es einen Marktpreis oder nicht. So wie die Bilder sind, wird aus einer Karte ohne Beleg im Inserat ein Preis mit Quelle. Bitte prüfen, ob das nur an den Beispieldaten liegt, und einen Test ergänzen: Ohne belegten Preis schlägt das Inserat keinen Preis vor.
+
+Offen sonst wie bisher: kein Lauf, Spanne im Ergebnis ist eine Annahme, Rechtsfragen beim Inhaber.
+
+**Nachtrag 30.11.2026 (Sammelzweig `fa081489`, nur Code, Tests und Bilder): 81,5**
+
+Teil A 34 von 42, Teil B 6 von 8, eigenes Soll 29 von 34. Getrennt: Produkt 31 von 34, Genauigkeit 3 von 8.
+
+Der Widerspruch bei „Funkendrache“ ist behoben: Das Inserat zeigt „95 €, Vorschlag aus deiner eigenen Angabe“. Der Test `testListingSuggestsNoPriceWithoutProof` sichert ab, dass es ohne Beleg keinen Vorschlag und kein „€“ im Text gibt, dass eine Schätzung kein Beleg ist und dass eine offene Karte keinen Vorschlag bekommt.
+
+Offen bleibt, was Guthaben, Gerät oder den Inhaber braucht: Lauf zur Erkennung, iPhone-Test, Markennamen, Nutzungsrecht der Preisdaten, Verkleinern auf ein Spiel. Nicht einreichbar. Weitere kleine Runden bringen bis dahin kaum Punkte.
+
 ## Funktionsvergleich (Stand 2026-11-28)
 
 Tabelle von vierzehn Konkurrenz-Apps mit jeder Funktion, Note und Urteil: `docs/branche/funktionen/Kartenwert.md`.

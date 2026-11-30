@@ -6,6 +6,8 @@
 4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
 5-wert -shotStage 2 -seedDemo YES -startTab value
 6-profil -shotStage 2 -seedDemo YES -startTab profile
+6-einzel-inserat -shotStage 2 -seedDemo YES -shotSheet listing
+6-sammel-inserat -shotStage 2 -seedDemo YES -shotSheet bundle
 7-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 dark
 8-ordner-dunkel -shotStage 2 -seedDemo YES -startTab binder

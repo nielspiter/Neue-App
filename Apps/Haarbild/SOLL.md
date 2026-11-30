@@ -90,6 +90,19 @@ Teil A 33 von 42, Teil B 7 von 8, eigenes Soll 27 von 30. Getrennt: Produkt 29 v
 
 Als Champion der Familie 6 spricht aus meiner Sicht nichts mehr dagegen. Nicht einreichbar.
 
+**Nachtrag 30.11.2026 (Sammelzweig `78d56922`, nur Code, Tests und Bilder): 86,3**
+
+Teil A 33 von 42, Teil B 7 von 8, eigenes Soll 28 von 30. Getrennt: Produkt 29 von 34, Genauigkeit 4 von 8.
+
+- Die Kamera zeigt jetzt die Neigungsanzeige („4° schief“) und die halbdurchsichtige Vorlage vom letzten Mal (Bild `3b-kamera`). Damit ist der Kern des Vergleichs, gleiches Foto wie beim letzten Mal, im Bild belegt. Ein Punkt mehr im eigenen Soll.
+- Die Leiste hat Wörter unter allen vier Zeichen.
+
+**Offen**
+1. Genauigkeit: kein Lauf für Haarbild. Die Zahl liegt über 85, einreichbar ist Haarbild trotzdem nicht: Es fehlen der Lauf mit dem Modell der Veröffentlichung, der iPhone-Test, die rechtliche Prüfung und das Ja des Inhabers.
+2. Die Leiste liegt weiter über Text: auf Heute über der Zeile unter der Routine, im Fahrplan über den Wörtern „Checks“, „beste Serie“, „Monat“ (A19 bleibt teilweise).
+3. Widget zählt erst nach dem Test am iPhone.
+4. Für die Rechtsprüfung: Der Satz in der Kamera „von uns nicht gespeichert und nicht zum Training verwendet“ sagt etwas über die Verwendung beim KI-Dienst zu. Das sollte durch dessen Bedingungen gedeckt sein, bevor es so stehen bleibt.
+
 ## Funktionsvergleich (Stand 2026-11-28)
 
 Ganze Tabelle: `docs/branche/funktionen/Haarbild.md` (14 Apps, 20 Funktionen). N5: 8 von 10 Muss-Funktionen ganz.
@@ -285,7 +298,7 @@ Liste der Fehler). Keine fremden Texte, Bilder, Namen oder Abläufe 1:1.
 | --- | --- | --- |
 | Feste Aufnahmepunkte (Ansatz, Oberkopf, Hinterkopf) mit Vorlage „wie beim letzten Mal“ | HairKit | gebaut |
 | Halbdurchsichtiges Vorher-Foto in der Kamera | HairKit | gebaut Runde 3 (Kern `referenceImages`, Fotos des letzten verlässlichen Checks) |
-| Neigungsanzeige in der Kamera | HairKit | gebaut Runde 7 (Kern-Schalter `showsLevel`, Wasserwaage über dem durchscheinenden Vorher-Foto; Bild `Haarbild-3b-kamera.jpg`) |
+| Neigungsanzeige in der Kamera | HairKit | **gebaut** Runde 7 (Kern-Schalter `showsLevel`, Wasserwaage über dem durchscheinenden Vorher-Foto, „4° schief“ auf `Haarbild-3b-kamera.jpg`) |
 | Zwei Termine nebeneinander und übereinander, mit Originalfotos | Plume | gebaut (Zeitreise, Überblenden) |
 | Routine täglich abhaken, Serie, Wochenfortschritt | Plume, Regrowl | gebaut (Heute, Fahrplan) |
 | Widget auf dem Home-Bildschirm (nächster Check, Routine) | Plume | gebaut Runde 5 (`Widget/`, App-Gruppe `group.com.nielspiter.haarbild` über PhotoCoreShared wie GainPlate; nur Termin und Zähler, keine Fotos) |
@@ -401,3 +414,5 @@ nicht als eigener Umbau.
 | Geprüft | 2026-11-30 | **82,6 (Prüfer, F3.2)** | Widerspruch Nr. 37 offen: Diagramm hielt „licht“, Ergebnis zeigte „mittel“ |
 | 6 | 2026-11-30 | nicht selbst bewertet | Eine Quelle für die gezeigte Stufe (`HairMath.heldLevels`): Ergebnis, Kopfkarte, Zonen-Fotos, Liste, Zeitreise, Detail, Diagramm, Arzt-Blatt und Teilen zeigen dieselbe gehaltene Stufe; weicht die rohe Schätzung ab, nur als Zusatz („wirkt auf diesem Foto etwas dichter, noch kein deutlicher Unterschied“). `testChartNeverContradictsResult` vergleicht jetzt das Wort im Ergebnis mit dem Wort im Diagramm. Abfang-Test `DataSheetTests` (A17): echte Anfrage mit 3 Fotos, Frage, früherem Check und Behandlung wird abgefangen; nur Datenblatt-Felder, keine Behandlung, keine frühere Einschätzung. Widget-Bild: das Bildschirmfoto-Werkzeug kann den Startbildschirm nicht zeigen, Nachweis bleibt der Test am iPhone (TestFlight) |
 | 7 | 2026-11-30 | nicht selbst bewertet | Kern-Schalter eingeschaltet: Wasserwaage in der Kamera (`showsLevel`, Vorlagen-Zeile Neigung jetzt gebaut, Belegfoto `3b-kamera`) und Wort unter jedem Zeichen der Leiste (`labelsAllTabs`). Vorlagen-Blatt damit 11 von 11 im Code; Widget zählt erst nach dem Test am iPhone |
+| 7a | 2026-11-30 | nicht selbst bewertet | Kern-Fix eingemischt (hebc7k 8c0170d7): Wasserwaage startet, mehr Platz über der beschrifteten Leiste. Neubau zur Kontrolle von `3b-kamera` |
+| 8 | 2026-11-30 | Prüfer 86,3 vorher | Datenschutz-Sätze in Haarbild vorsichtiger: „wir speichern nicht“ bleibt, „nicht zum Training“ jetzt „nach den Bedingungen des KI-Dienstes“ (Fragebogen, Vorlage, Zeitreise). Kamera-Satz liegt im Kern (`capture.private`), dort gemeldet. Leiste: Ende jeder Liste bleibt erreichbar (Kern hält die Leistenhöhe frei); was auf dem ersten Bild hinter der Leiste liegt, ist scrollbarer Inhalt |

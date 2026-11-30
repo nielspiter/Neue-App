@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Ein Stück in der Werkbank: Entscheidung treffen, Rechnung anpassen, Maße eintragen, Anzeige fertig machen.
+/// Ein Stück unter „Meine Möbel“: Entscheidung treffen, Rechnung anpassen, Maße eintragen, Anzeige fertig machen.
 struct PieceDetailView: View {
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
