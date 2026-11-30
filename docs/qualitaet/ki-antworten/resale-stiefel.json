@@ -8,9 +8,9 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "Lederschuhe",
+   "title": "Stiefeletten",
    "brand": "",
-   "category": "Stiefelette",
+   "category": "Stiefeletten",
    "size": "",
    "color": "Schwarz",
    "material": "vermutlich Leder",
@@ -24,23 +24,26 @@
   "tags_attached": false,
   "close_up": false,
   "luxury_suspected": false,
+  "known_model": "",
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Unmarkierte schwarze Schnür-Stiefeletten aus vermutlich Leder; der sichtbare Zustand ist gut, aber ohne Marke bleibt der Wiederverkaufswert begrenzt.",
+  "price_reason": "Unmarkierte schwarze Leder-Stiefeletten in gutem Zustand; ohne erkennbare Marke liegt der Gebrauchtwert eher im unteren Bereich.",
   "evidence": {
-   "kind": "Form und Schnürung",
+   "kind": "Form und Schaft eines Stiefels",
    "brand": "",
    "size": "",
-   "material": "Oberfläche und Glanz"
+   "material": "Oberfläche und Glanz wirken wie Leder",
+   "model": ""
   },
   "condition": {
    "grade": "good",
    "flaws": [
-    "leichte Knickfalten im Vorderfußbereich",
-    "leichte Gebrauchsspuren an der Oberfläche"
+    "leichte Tragespuren am Leder",
+    "Knitterfalten im Vorderfußbereich",
+    "leichte Abriebspuren an der Sohle"
    ],
-   "summary": "In gutem gebrauchten Zustand mit sichtbaren Knickfalten und leichten Tragespuren."
+   "summary": "Insgesamt ordentlich getragen, ohne sichtbare grobe Schäden."
   },
   "price": {
    "low": 9,
@@ -54,44 +57,44 @@
     "low": 9,
     "typical": 12,
     "high": 16,
-    "sell_days": 21,
-    "note": "Gut für Modeartikel, aber ohne Marke eher mittleres Preisniveau."
+    "sell_days": 14,
+    "note": "Gut für Modeartikel, wenn die Schuhe sauber und gut fotografiert sind."
    },
    {
     "marketplace": "kleinanzeigen",
     "low": 8,
     "typical": 10,
     "high": 13,
-    "sell_days": 14,
-    "note": "Lokale Abholung und Verhandlung drücken den Preis oft etwas."
+    "sell_days": 10,
+    "note": "Lokale Abholung funktioniert bei Stiefeln oft schnell, meist mit etwas Verhandlung."
    },
    {
     "marketplace": "ebay",
     "low": 9,
     "typical": 11,
     "high": 15,
-    "sell_days": 28,
-    "note": "Für unmarkierte Stiefeletten okay, aber die Reichweite ist geringer als bei Markenware."
+    "sell_days": 21,
+    "note": "Sinnvoll für breitere Reichweite, aber ohne Marke meist etwas langsamer."
    }
   ],
-  "best_market": "vinted",
+  "best_market": "kleinanzeigen",
   "listing": {
-   "title": "Schwarze Schnür-Stiefeletten 42",
-   "description": "Schwarze Schnür-Stiefeletten in gutem gebrauchten Zustand. Die Schuhe zeigen leichte Knickfalten und normale Tragespuren an der Oberfläche. Privatverkauf.",
+   "title": "Schwarze Stiefeletten Gr. ",
+   "description": "Schwarze Stiefeletten in gut getragenem Zustand. Das Material wirkt wie Leder. Sichtbar sind leichte Tragespuren, Knitterfalten im Vorderfußbereich und etwas Abrieb an der Sohle. Privatverkauf.",
    "hashtags": [
     "Stiefeletten",
-    "Schuhe",
     "schwarz",
     "Lederoptik",
-    "Herren"
+    "Boots",
+    "Damenmode"
    ]
   },
   "tips": [
-   "Sohle und Innenfutter zusätzlich fotografieren.",
-   "Die Schuhe gründlich reinigen und die Schnürsenkel ordentlich binden.",
-   "Mit genauer Größe und mehr Detailfotos verkaufen."
+   "Sohle und Innenraum sauber fotografieren, damit der Zustand besser wirkt.",
+   "Die Schuhe vor dem Einstellen reinigen und leicht pflegen.",
+   "Mit genauer Größenangabe und mehreren Detailfotos verkaufen."
   ],
-  "search_query": "schwarze Schnür Stiefeletten",
+  "search_query": "schwarze Stiefeletten",
   "note": "Marke und Größe sind auf dem Foto nicht erkennbar.",
   "price_source": "table"
  }

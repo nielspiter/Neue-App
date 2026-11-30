@@ -6,14 +6,14 @@
   "license": "CC BY-SA 2.0"
  },
  "antwort": {
-  "is_fashion_item": true,
+  "is_fashion_item": false,
   "item": {
-   "title": "Lederfragment",
+   "title": "Unbekanntes Objekt",
    "brand": "",
-   "category": "Lederfragment",
+   "category": "Sonstiges",
    "size": "",
    "color": "braun",
-   "material": "vermutlich Leder",
+   "material": "vermutlich organisches Material",
    "audience": "unknown"
   },
   "brand_confidence": "low",
@@ -24,77 +24,78 @@
   "tags_attached": false,
   "close_up": true,
   "luxury_suspected": false,
+  "known_model": "",
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Es ist nur ein stark beschädigtes Lederfragment erkennbar; als Bastel- oder Deko-Material hat es nur sehr geringen Wiederverkaufswert.",
+  "price_reason": "Das Objekt ist auf dem Foto nicht sicher als verkäuflicher Gegenstand identifizierbar; es wirkt wie ein stark beschädigtes organisches Fragment ohne klaren Sammler- oder Gebrauchtwert.",
   "evidence": {
-   "kind": "Form und Oberfläche",
+   "kind": "nur Detailaufnahme, kein klarer Gegenstand erkennbar",
    "brand": "",
    "size": "",
-   "material": "Optik der Oberfläche"
+   "material": "nur visuell beurteilt",
+   "model": ""
   },
   "condition": {
    "grade": "poor",
    "flaws": [
-    "starke Risse",
-    "ausgetrocknetes und brüchiges Material",
-    "Abnutzung an der Kante",
-    "Farbverlust/Verfärbungen"
+    "stark rissig",
+    "ausgebrochene Kanten",
+    "stark abgenutzt",
+    "Material nicht eindeutig bestimmbar"
    ],
-   "summary": "Nur ein beschädigtes Lederfragment sichtbar, keine Funktion erkennbar."
+   "summary": "Nur eine Detailaufnahme; der Gegenstand ist stark beschädigt und nicht sicher bestimmbar."
   },
   "price": {
-   "low": 1,
-   "typical": 3,
-   "high": 5,
+   "low": 0,
+   "typical": 0,
+   "high": 0,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 1,
-    "typical": 3,
-    "high": 5,
-    "sell_days": 60,
-    "note": "Für Modeartikel ungeeignet, höchstens als Bastelmaterial interessant."
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 999,
+    "note": "Nicht sinnvoll, da kein klarer verkäuflicher Modeartikel erkennbar ist."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 1,
-    "typical": 3,
-    "high": 5,
-    "sell_days": 30,
-    "note": "Lokale Abholung kann bei Bastel- oder Deko-Nutzung am ehesten funktionieren."
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 999,
+    "note": "Nur relevant, wenn das Objekt sicher identifiziert werden kann."
    },
    {
     "marketplace": "ebay",
-    "low": 1,
-    "typical": 4,
-    "high": 6,
-    "sell_days": 45,
-    "note": "Nischenkäufer für Materialproben oder Restaurierung möglich."
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 999,
+    "note": "Ohne sichere Bestimmung kein belastbarer Sammlerwert."
    }
   ],
   "best_market": "kleinanzeigen",
   "listing": {
-   "title": "Lederfragment braun",
-   "description": "Beschädigtes braunes Lederfragment mit deutlichen Rissen und brüchiger Oberfläche. Nur für Bastel-, Deko- oder Restaurierungszwecke geeignet. Zustand siehe Fotos. Privatverkauf.",
+   "title": "Unbekanntes Objekt",
+   "description": "Unbekanntes Objekt in stark beschädigtem Zustand. Nur als Detailaufnahme vorhanden, daher keine sichere Bestimmung möglich. Privatverkauf.",
    "hashtags": [
-    "leder",
+    "unbekannt",
     "fragment",
-    "bastelmaterial",
-    "deko",
-    "restaurierung"
+    "defekt",
+    "sammlerobjekt"
    ]
   },
   "tips": [
-   "Als Bastel- oder Restaurierungsmaterial anbieten, nicht als Kleidungsstück.",
-   "Nahaufnahme der Struktur und Kanten ergänzen.",
-   "Ehrlich die Risse und Brüchigkeit nennen, damit es schneller verkauft wird."
+   "Eine Gesamtaufnahme des ganzen Objekts hochladen.",
+   "Material und Herkunft prüfen lassen, bevor Sie es einstellen.",
+   "Nur verkaufen, wenn der Gegenstand sicher identifiziert ist."
   ],
-  "search_query": "Lederfragment braun",
-  "note": "Nur ein Detailfoto ohne erkennbares Gesamtobjekt; die Einordnung als Leder ist nur visuell.",
-  "price_source": "model"
+  "search_query": "unbekanntes Fragment",
+  "note": "Wert unklar, Fachleute fragen.",
+  "price_source": "unclear"
  }
 }

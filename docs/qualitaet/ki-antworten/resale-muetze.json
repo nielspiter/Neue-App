@@ -21,28 +21,28 @@
   "price_class": "no_name",
   "brand_clues": [
    "Etikett mit Aufdruck „SPORT“",
-   "US-Flaggen-Detail am Label"
+   "kleines Flaggen-Label"
   ],
   "material_basis": "unknown",
   "tags_attached": true,
   "close_up": false,
   "luxury_suspected": false,
+  "known_model": "",
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Eine einfache Strickmütze ohne klar erkennbare Marke; der Zustand wirkt gut, aber das sichtbare Preisschild und der generische Look begrenzen den Wiederverkaufswert.",
+  "price_reason": "No-Name-Mütze mit einfachem Sport-Label; neu mit Etikett, aber ohne erkennbare Marke bleibt der Wiederverkaufswert niedrig.",
   "evidence": {
-   "kind": "Form und Bündchen einer Mütze",
-   "brand": "Etikett mit „SPORT“ vorne",
+   "kind": "Etikett und Form",
+   "brand": "Etikett mit „SPORT“ ohne klare Marke",
    "size": "",
-   "material": ""
+   "material": "",
+   "model": ""
   },
   "condition": {
    "grade": "new_with_tags",
-   "flaws": [
-    "leichtes Fusseln/vereinzelte Fäden sichtbar"
-   ],
-   "summary": "Mit noch befestigtem Preisschild; insgesamt guter Eindruck, nur leichtes Fusseln sichtbar."
+   "flaws": [],
+   "summary": "Neu mit Etikett; keine sichtbaren Gebrauchsspuren."
   },
   "price": {
    "low": 3,
@@ -64,36 +64,37 @@
     "low": 2,
     "typical": 3,
     "high": 4,
-    "sell_days": 10,
-    "note": "Vor Ort oft nur mit kleinem Preis interessant."
+    "sell_days": 21,
+    "note": "Vor Ort eher niedriger, lohnt sich für Abholung oder Bundle."
    },
    {
     "marketplace": "ebay",
     "low": 3,
     "typical": 4,
     "high": 5,
-    "sell_days": 21,
-    "note": "Für Marken-/Vintage-Sucher möglich, aber ohne klare Marke eher schwächer."
+    "sell_days": 20,
+    "note": "Okay für Suchanfragen nach Sport-/Vintage-Mützen, aber ohne Marke begrenzt."
    }
   ],
   "best_market": "vinted",
   "listing": {
    "title": "SPORT Mütze schwarz/creme",
-   "description": "Strickmütze mit Bommel in Schwarz und Creme. Mit noch befestigtem Preisschild. Leichtes Fusseln ist sichtbar. Privatverkauf.",
+   "description": "Mütze mit sportlichem Label und Bommel. Neu mit Etikett, keine sichtbaren Gebrauchsspuren. Farbe schwarz/creme. Privatverkauf.",
    "hashtags": [
     "Mütze",
-    "Strickmütze",
     "Bommelmütze",
-    "Winteraccessoire"
+    "Winteraccessoire",
+    "unisex",
+    "sportlich"
    ]
   },
   "tips": [
-   "Das Preisschild und das Etikett gut fotografieren.",
-   "Vor dem Einstellen vorsichtig entflusen.",
-   "Im Herbst/Winter anbieten, dann verkauft sie sich meist schneller."
+   "Etikett und das kleine Flaggen-Label gut fotografieren.",
+   "Die Mütze vor dem Einstellen kurz ausbürsten und in Form bringen.",
+   "Im Herbst/Winter einstellen, dann verkauft sie sich meist schneller."
   ],
   "search_query": "SPORT Mütze",
-  "note": "Die Marke ist nicht sicher lesbar; „SPORT“ wirkt eher wie ein generisches Label.",
+  "note": "Die Marke ist auf dem Foto nicht klar erkennbar, daher nur als No-Name bewertet.",
   "price_source": "table"
  }
 }

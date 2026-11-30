@@ -24,72 +24,77 @@
   "tags_attached": false,
   "close_up": true,
   "luxury_suspected": false,
+  "known_model": "",
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Ein einfacher Pullover mit Pferde-Motiv ohne erkennbare Marke; solche Teile verkaufen sich gebraucht meist nur günstig, das Motiv kann etwas helfen.",
+  "price_reason": "Ein no-name Pullover mit Pferde-Motiv hat gebraucht nur einen kleinen Sammler- oder Deko-Wert; das Motiv ist nett, aber ohne Marke kaum gefragt.",
   "evidence": {
-   "kind": "Motiv und Stoffausschnitt",
+   "kind": "Motiv und Stoffausschnitt sichtbar",
    "brand": "",
    "size": "",
-   "material": ""
+   "material": "",
+   "model": ""
   },
   "condition": {
    "grade": "good",
-   "flaws": [],
-   "summary": "Nur ein Detailfoto sichtbar, daher Zustand nur eingeschränkt beurteilbar."
+   "flaws": [
+    "Falten",
+    "leichte Gebrauchsspuren am Stoff nicht sicher beurteilbar"
+   ],
+   "summary": "Nur ein Detailfoto; der Zustand des ganzen Pullovers ist nicht vollständig prüfbar."
   },
   "price": {
-   "low": 5,
-   "typical": 7,
-   "high": 9,
+   "low": 8,
+   "typical": 11,
+   "high": 14,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 5,
-    "typical": 7,
-    "high": 9,
-    "sell_days": 14,
-    "note": "Passt gut zu Vinted, wenn das Motiv gefragt ist und der Pullover sauber präsentiert wird."
+    "low": 8,
+    "typical": 11,
+    "high": 14,
+    "sell_days": 21,
+    "note": "Passt am ehesten zu Modekäufern, wenn das Motiv gesucht ist."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 4,
-    "typical": 6,
-    "high": 8,
-    "sell_days": 21,
-    "note": "Lokal eher günstiger, besonders ohne Marke oder Größenangabe."
+    "low": 7,
+    "typical": 9,
+    "high": 12,
+    "sell_days": 30,
+    "note": "Eher für Abholung oder günstige Einzelstücke geeignet."
    },
    {
     "marketplace": "ebay",
-    "low": 5,
-    "typical": 7,
-    "high": 9,
-    "sell_days": 30,
-    "note": "Eher nur interessant, wenn das Motiv gesucht wird; sonst langsamer Verkauf."
+    "low": 8,
+    "typical": 10,
+    "high": 14,
+    "sell_days": 35,
+    "note": "Kann für Motiv- oder Vintage-Sucher funktionieren, aber ohne Marke eher langsamer."
    }
   ],
   "best_market": "vinted",
   "listing": {
-   "title": "Pferde-Pullover rot",
-   "description": "Pullover mit Pferde-Motiv in Rot. Der Zustand ist auf dem Foto nur eingeschränkt beurteilbar, da nur ein Detail zu sehen ist. Keine Marke oder Größe erkennbar. Privatverkauf.",
+   "title": "Pferde-Pullover Rot",
+   "description": "Pullover mit Pferde-Motiv in Rot. Der genaue Zustand des gesamten Artikels ist auf dem Foto nicht vollständig erkennbar. Keine Marke oder Größe sichtbar. Privatverkauf.",
    "hashtags": [
     "Pferde",
     "Motivpullover",
-    "rot",
     "Pullover",
+    "Rot",
     "Vintage"
    ]
   },
   "tips": [
-   "Ein Foto vom ganzen Pullover und vom Etikett ergänzen.",
+   "Ein Foto vom ganzen Pullover und vom Etikett ergänzt die Anzeige deutlich.",
    "Vor dem Einstellen waschen und glatt fotografieren.",
-   "Das Motiv im Titel nennen, das erhöht die Auffindbarkeit."
+   "Das Motiv gezielt in den Titel schreiben, das erhöht die Auffindbarkeit."
   ],
   "search_query": "Pferde Pullover",
-  "note": "Nur ein Detailfoto vorhanden, daher Marke, Größe und Material nicht erkennbar.",
+  "note": "Nur ein Detailfoto, daher sind Marke, Größe und Material nicht erkennbar.",
   "price_source": "table"
  }
 }
