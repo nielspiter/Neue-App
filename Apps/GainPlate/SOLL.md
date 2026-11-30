@@ -186,6 +186,21 @@ Anlass: Runde 1 nach dem Urteil „Claude statt Astra“ (`docs/qualitaet/gegenl
 
 **Nachtrag 00:10 UTC (Sammelzweig mit `7a93e96f`, Foto `5c` von 22:35 UTC):** Der Foto-Vergleich ist mit zwei neutralen, als „Beispielbild“ beschrifteten Motiven belegt („Erstes Foto 1. Nov. · 66 kg“, „Neuestes Foto 28. Nov. · 67,8 kg“, „laut Waage +1,8 kg“). **Geprüfte Punktzahl (F3.2): 91,5 von 100** · Teil A 35,2 (37 von 42) · Teil B 17,5 (7 von 8) · Eigenes Soll 38,8 (31 von 32). Produkt 30 von 34, Genauigkeit 7 von 8. Diese Zahl gilt. Weiter nicht einreichbar. Klein: Vom 1. bis 28. November sind es fast vier Wochen, die Zeile sagt „3 Wochen dazwischen“.
 
+**Berichtigung nach dem Urteil von OpenAI (30.11.2026, `docs/qualitaet/gegenlesen/app-gainplate-2-astra.md`): 89,3 statt 91,5**
+
+Das zweite Modell hat einen Fehler gefunden, den ich übersehen habe, und ich habe ihn an den Bildern nachgeprüft: Das Ergebnis zeigt Eiweiß als Spanne („54–90 g, geschätzt“). In „Heute gegessen“ steht für dieselbe Art Schätzung aus dem Foto eine feste Zahl („22 g Eiweiß“, „52 g Eiweiß“), im Tagebuch „Eiweiß 98 von 119 g“. Bei den Kalorien läuft die Spanne dagegen überall mit. Das verstößt gegen Nr. 37 und Nr. 38. Mein Satz „Unsicheres bleibt überall unsicher“ galt nur für Kalorien.
+
+Neue Zahl: **89,3** · Teil A 36 von 42 (A12 nur teilweise), Teil B 7 von 8, eigenes Soll 30 von 32. Getrennt: Produkt 30 von 34, Genauigkeit 6 von 8.
+
+Was ich vom zweiten Urteil außerdem übernehme:
+- Die Kurzform „Genauigkeit x von 8“ sagt zu wenig. Ab jetzt weise ich drei Zeilen aus: Erkennung an bekannten Fällen, verdeckter Freigabe-Lauf, Vergleich mit einem allgemeinen KI-Chat. Für GainPlate: 15 von 20 in der Spanne am schon benutzten Kontrollsatz (kein Freigabe-Beleg, die Spannen sind breit); verdeckter Lauf mit Tellern bekannten Werts fehlt; Chat-Vergleich fehlt.
+- Der Abfang-Test belegt, was die App sendet, nicht was der Empfänger damit tut. Das stand bei mir schon als Vorbehalt.
+- Vor dem Einreichen gehören Schutzfälle (Grenzjahr beim Alter, niedriges Gewicht, Essstörung in der Vorgeschichte) wirklich durchgespielt, nicht nur als Bild.
+
+Wo ich nicht folge: Ob „Heute“ eine Essensidee statt der Lücke zeigen soll, ist eine Frage des Konzepts, keine der Messlatte. Das entscheidet der Strang mit dem Inhaber.
+
+Nicht einreichbar wie bisher.
+
 Quelle der Marktdaten: `docs/branche/01-essen-ziele.md`, Abschnitt „GainPlate“ und „Gruppenübergreifende Lehren“.
 
 Hinweis zum Ist-Stand: Bewertet wurden Code und die neun Bildschirmfotos `docs/screenshots/GainPlate-*.jpg`.

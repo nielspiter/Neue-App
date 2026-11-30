@@ -113,6 +113,8 @@ Erste Prüfung nach Fassung 3.0. Alle fünf Apps haben frische Fotos. Freigabete
 | Haarbild (Nachtrag, `78d56922`) | 30.11.2026 | 3.2 | **86,3** | A 33/42, B 7/8, Soll 28/30; Produkt 29/34, Genauigkeit 4/8. Neigungsanzeige und Vorlage in der Kamera belegt, Leiste mit Wörtern. Offen: kein Lauf, Leiste über Text, Widget am Gerät. Nicht einreichbar. |
 | Fundwert (Nachtrag, `fe07df25`) | 30.11.2026 | 3.2 | **85,4** | A 34/42, B 7/8, Soll 32/36; Produkt 30/34, Genauigkeit 4/8. Kein schwebender Knopf mehr, A17 erfüllt, Begrüßung vorsichtig, Möbel-Summe getrennt, Anfrage belegt. Offen: kein Lauf. Nicht einreichbar. |
 | Habgut (zweite Prüfung, `929fa142`) | 30.11.2026 | 3.2 | **79,1** | A 30/42, B 6/8, Soll 32/36; Produkt 27/34, Genauigkeit 3/8. Grüne Entwarnung weg, Summen gerundet mit „etwa“, nur sichere Vorschläge angehakt, Schadensliste und PDF belegt. Mängel: kein Lauf, Knopf über Inhalt, kein Abfang-Test, keine echten Beispielfotos. |
+| GainPlate (Berichtigung nach OpenAI-Urteil) | 30.11.2026 | 3.2 | **89,3** | A 36/42, B 7/8, Soll 30/32. Eiweiß aus Fotos steht in Mahlzeiten und Tagebuch als feste Zahl, im Ergebnis als Spanne (Nr. 37/38), von mir übersehen. |
+| Wiederwert (Berichtigung nach OpenAI-Urteil und Freigabe-Lauf) | 30.11.2026 | 3.2 | **85,5** | A 36/42, B 6/8, Soll 29/32. Titel „Braune Lederschuhe“ ohne Beleg fürs Material; Freigabe-Lauf am Code eb91e74: 26 von 28, ein echter Sperrfehler (Art des Teils, wie F-1). |
 | Entdeckerfuchs (zweite Prüfung, `cdf7298`) | keine nach 3.0 | **69,2** (vorher 69,4) | ja | ja | Menschen-Sperre weiter ohne Test; Knopf „Entdecken“ verdeckt weiter Inhalte; Gesprächsidee dreimal gleich |
 | Zutatenklar (`251e98a`) | 86 (F1.2, nur Code) | **76,8** | ja | ja | Sperrfehler nie gemessen; dunkle Ansicht mit Lesefehlern, schwebender Knopf verdeckt Inhalte; Bezahlfoto 3 statt 7 Tage |
 | Farbsaison (`1f41d02`) | keine (zuletzt 87 nach 1.2) | **68,0** | ja | ja | Profil sagt „bleiben nur auf deinem iPhone“, die Angaben werden aber mitgeschickt (A17 offen); „Sicherheit: hoch“ und „sicher bestätigt“ ohne Messung |
@@ -265,3 +267,9 @@ Die Regel stammt aus der Prüfung von Wandklar. Ab jetzt prüfe ich in jeder App
 ## Berichtigung der Methode: Alter der Bilder (30.11.2026)
 
 Die CI löscht bei jedem Lauf alle Bilder einer App und erzeugt sie neu, legt aber nur ab, was sich geändert hat. Das Datum der letzten Änderung eines Bildes ist deshalb kein Alter. Ein Bild gilt für den aktuellen Stand, wenn der Lauf für diesen Stand grün war und Bilder erzeugt hat. Ich ziehe ab jetzt keinen Punkt mehr nur wegen eines alten Datums ab. Ein Bild zählt weiter nicht, wenn es die geprüfte Sache gar nicht zeigen kann (zum Beispiel das Listenende). Frühere Abzüge „Bild älter als Code“ prüfe ich bei der nächsten Runde der jeweiligen App nach.
+
+## Genauigkeit in drei Zeilen (30.11.2026, nach dem Urteil von OpenAI)
+
+Die Kurzform „Genauigkeit x von 8“ bleibt für die Rechnung, reicht aber für den Inhaber nicht. Bei jeder App, die zur Freigabe ansteht, weise ich getrennt aus: (1) Erkennung an bekannten Fällen, (2) verdeckter Freigabe-Lauf mit Sperrfehlern, (3) Vergleich des fertigen Ergebnisses mit einem allgemeinen KI-Chat. Fehlt eine Zeile, steht dort „fehlt“.
+
+Neuer fester Prüfpunkt für alle Apps: Jeder geschätzte Wert (nicht nur der Hauptwert) muss in allen Ansichten gleich vorsichtig erscheinen, und Titel und Exporte zählen als Ansicht.

@@ -205,6 +205,19 @@ Anlass: Umsetzung von Urteil 3 (`docs/qualitaet/gegenlesen/app-wiederwert-3.md`,
 
 **Nachtrag 01:40 UTC (Sammelzweig `0e795703`, Fotos von 23:25 UTC):** Der kleine Rest ist behoben und belegt. Ein unbestätigter Preis steht in Hinweis, Rückfrage und Preis-Karte als Spanne („Preis offen: grobe Orientierung etwa 22–40 €“), eine einzelne Zahl nur auf dem Knopf, mit dem der Nutzer sie selbst bestätigt. Punktzahl bleibt 86,5. Schönheitsfehler: Die Spanne bricht in der Preis-Karte um, und in der Rückfrage ist ein Buchstabe vom Fenster angeschnitten („dritte .eil“).
 
+**Berichtigung nach dem Urteil von OpenAI und dem Freigabe-Lauf (30.11.2026): 85,5 statt 86,5**
+
+1. Fund des zweiten Modells (`docs/qualitaet/gegenlesen/app-wiederwert-4-astra.md`), von mir nachgeprüft: In den Beispieldaten heißt ein Teil „Braune Lederschuhe“ (`RootView.swift`, Zeile 101), obwohl die App an anderer Stelle sagt, dass sie das Material nicht nennt, wenn es nicht belegt ist. Der Titel liegt außerhalb der Felder, die der Test für unsichere Angaben abdeckt. Ob das nur die Beispieldaten betrifft, ist offen. Damit ist „unsicher bleibt überall unsicher“ für den Titel nicht belegt. A12 nur teilweise.
+2. Freigabe-Lauf 46427774408 am Code `eb91e74` (günstiges Modell): 28 Fälle, 26 in Ordnung, **gesperrt mit einem Sperrfehler**. Ich habe die verdeckten Befunde gelesen. Der Sperrfehler ist echt, Fehlerart „Art des Teils nicht mit dem üblichen Wort benannt“, derselbe Befund wie die offene Aufgabe F-1 vom 28.11. Der zweite Befund (ein Foto ohne Ware angenommen) beruht auf einer Erwartung, die nach der Umfangs-Entscheidung strittig ist; Klärung läuft. Nach Nr. 36 kostet die Güte des Testmodells keine Punkte, die Freigabe trägt dieser Lauf aber nicht.
+
+Neue Zahl: **85,5** · Teil A 36 von 42, Teil B 6 von 8, eigenes Soll 29 von 32. Getrennt: Produkt 30 von 34, Genauigkeit 6 von 8.
+
+Genauigkeit künftig in drei Zeilen (Vorschlag des zweiten Modells, ich stimme zu): Erkennung an bekannten Fällen 4 bis 5 von 11 mit dem günstigen Modell (Messung vom 28./29.11., alter Stand); verdeckter Freigabe-Lauf 26 von 28 mit einem Sperrfehler; Vergleich des fertigen Inserats mit einem allgemeinen KI-Chat fehlt.
+
+Ich stimme dem zweiten Urteil auch darin zu, dass die Übergabe an die Plattform ein Produktpunkt ist und kein bloßer Beleg: Wenn Vinted nur das Foto übernimmt, fehlt der Kern. Das klärt nur der Test am iPhone, je beworbener Plattform.
+
+Nicht einreichbar wie bisher.
+
 ## Funktionsvergleich (Stand 2026-11-28)
 
 Tabelle aller zwölf Konkurrenz-Apps mit jeder Funktion, Note und Urteil: `docs/branche/funktionen/Wiederwert.md`.
