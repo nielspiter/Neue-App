@@ -41,6 +41,18 @@ Stand: Sammelzweig `46e78ba2`, App-Code `996f4f4d` (22:35 UTC), 10 Fotos von 22:
 4. Kein A17-Abfang-Test, keine einzige Messung der Erkennung. „Nicht beurteilbar“ ist hier der wichtigste Schutz und ungemessen.
 5. Für den Inhaber vor dem Einreichen: Körperfotos gehen an einen KI-Dienst, dazu Trainingsrat; beides gehört in die gebündelte Rechtsprüfung.
 
+### Nachsehen zur zweiten Prüfung (2026-11-30, 02:35 UTC, Sammelzweig `523c2f81`, Fotos von 23:46 und 00:23 UTC)
+
+**Geprüfte Punktzahl (F3.2): 81,1 von 100** (vorher 75,0) · Teil A 31,4 (33 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 34,7 (33 von 38). Produkt 29 von 34, Genauigkeit 4 von 8. Diese Zahl gilt. Nicht einreichbar.
+
+**Behoben und mit Bild belegt:** Neutrale Marken statt grüner Haken, „Tiefe in diesem Foto: erreicht“ in Grau. „Nicht beurteilbar“ als eigenes Ergebnis („Weite Kleidung verdeckt Knie, Hüfte oder Rücken. Diese Aufnahme zählt nicht als Analyse“) mit vier Schritten zum neuen Foto und dem Satz zu Schmerzen. Schmerz-Hinweis im Ergebnis, wenn der Nutzer Schmerzen erwähnt. Selbstauslöser mit Umriss und Ton. Säulen im Verlauf. Plan mit richtigem Enddatum. **A17 ist erfüllt** (`Tests/DataSheetTests.swift`: nur Übung, Prüfpunkt, Fotos, Erfahrung, Beschreibung, Frage; ohne Plan keine persönlichen Angaben).
+
+**Rest**
+1. Bild `4c` („Mit Foto“) zeigt die Figur auf schwarzem Grund, kein Foto. Dass das eigene Foto wirklich darunter liegt, ist damit nicht belegt (teilweise).
+2. Keine einzige Messung der Erkennung. „Nicht beurteilbar“ und die Fehlerbilder sind der Kern und ungemessen; das ist der Abstand zu 85.
+3. Größte Schrift nur für die Bezahlseite; drei alte Bilder (Fragebogen, Übungen, Zustimmung).
+4. Rechtsfrage Körperfotos und Trainingsrat für den Inhaber vor dem Einreichen.
+
 Quelle der Marktdaten: `docs/branche/03-koerper-aussehen.md`, Abschnitt „Haltungscheck“ und „Gruppenübergreifende
 Lehren“. Steckbrief: `docs/WELLE2.md`, Zeile 19. Gruppe der Messlatte: B3.
 
