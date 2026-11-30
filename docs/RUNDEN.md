@@ -315,3 +315,9 @@ Orange hat zu viele Aufgaben; auf „Heute“ ist die auffälligste Taste die Sh
 Mahlzeiten als gruppierte Liste. Nachurteil GainPlate 3 (`app-gainplate-3.md`) mit sechs kleinen Punkten. Meine Haltung: übernehmen F1, F3,
 F5 bis F10; F2 nur teilweise (Spanne statt Restzahl ja, „fehlt noch“ bleibt außerhalb des Schutzfalls); F4 nicht ganz (Kamera bleibt in
 der Mitte der Menüleiste als Kern der App, aber ohne Leuchten und ohne zweite orange Markierung). Abgleich macht der GainPlate-Strang.
+
+### 30.11.2026, 16:25 UTC: Astra zu Funktionsumfang und Nutzerführung
+
+Anlass: Der Inhaber fand das erste Urteil fast nur auf Design bezogen. `funktion-gainplate-1.md` (0,32 $). Übernommen als G-16 bis G-23
+(Nachtrag 3 der Stellungnahme); Verstecken-Liste übernommen; nicht gefolgt bei Wochenplan/Rezepten und Serie (Wunsch des Inhabers) und
+bei der Sicherung vor Veröffentlichung.

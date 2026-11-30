@@ -183,3 +183,46 @@ Einreich-Stand (Pflicht): G-A3 (ist G-12); G-A18 Schutz greift überall, auch be
 löschen); G-A16 als Prüfung; G-A14 ist durch G-15 abgedeckt.
 
 Erstes Update: G-A1, G-A2, G-A4, G-A5, G-A6, G-A8, G-A9, G-A10, G-A11, G-A12, G-A13, G-A20, G-A21. G-A15 Tempo bleibt im Gerätetest.
+
+## Nachtrag 3, 30.11.2026, 16:25 UTC: Astras Urteil zu Funktionsumfang und Nutzerführung (GainPlate)
+
+Quelle: `funktion-gainplate-1.md` (MacroFactor-Bilder, BULKR-Beschreibung, Cal AI aus dem Gedächtnis, unser Soll ohne unsere
+Konkurrenz-Bewertungen; 0,32 $). Kernsatz, den ich übernehme: Der Kaufgrund ist „Teller fotografieren, nur zählen, was ich gegessen
+habe, und bei wenig Appetit eine kleine passende Idee bekommen, wenn ich das möchte“. Dieser Ablauf geht vor jeder weiteren Auswertung.
+
+### Neu in den Einreich-Stand (Pflicht)
+
+- G-16 Rettungsweg: Bei Netzfehler, Zeitüberschreitung oder unbrauchbarem Foto bleibt der Entwurf erhalten und lässt sich per Liste
+  oder Schnellwert abschließen, ohne Doppeleintrag und ohne verbrauchtes Gratis-Foto.
+- G-17 Gegessen statt serviert (war G-A1, bisher Update): vor dem Speichern „alles / etwa die Hälfte / Menge ändern“. Kein zweites Foto.
+- G-18 Nach dem Speichern berichtigen: Menge ändern, löschen und „rückgängig“ direkt im Tagebuch.
+- G-19 Wenig Appetit, kleiner Teil: „Heute nichts vorschlagen“ gleichwertig neben der Idee, „Pause“ jederzeit erreichbar, höchstens
+  zwei Ideen, bevorzugt aus „Oft gegessen“. Der eigene Einstieg „Gewicht zurückgewinnen“ (G-A5) bleibt erstes Update.
+- G-20 Vor dem Testbeginn steht, wie viele Foto-Auswertungen enthalten sind und was ohne Abo bleibt; Prüfung mit abgelaufenem Test-Abo
+  (erweitert G-A17).
+- G-21 Gewicht rückdatieren und korrigieren.
+- G-22 „Heute“ beantwortet immer dieselbe Frage. Die wischbare Kopfkarte (Woche, Bilanz, Tag) entfällt als Start; „Meine Woche“
+  bekommt einen benannten Einstieg mit einem Tipp.
+- G-23 Tempo: Foto bis gespeicherter Eintrag höchstens drei Aktionen; Zeit am Gerät messen (bisher 20–29 Sekunden im Simulator, das ist
+  zu langsam, Ursache klären: Wartezeit der Auswertung oder eigene Schritte).
+
+### Verstecken statt zeigen (gebaut bleibt gebaut, aber nicht im Hauptweg)
+
+Übersicht selbst zusammenstellen, Zeitleiste nach Stunden, Vitamine und 100 Nährstoffe, Gewohnheiten-Raster, Programmstil-Wahl,
+Plan-Fragen (erst wenn jemand planen will), Eintragen-Blatt mit Reitern (hinter „Anders eintragen“). Tiefensensor, persönliche
+Appetit-Zeiten, App-Symbol: verschoben.
+
+### Wo ich Astra nicht folge
+
+- Wochenplan, Rezepte, Einkaufsliste, Kalender: Astra will sie verstecken. Der Inhaber hat sie am 30.11. ausdrücklich gewünscht
+  (Lücken zu BULKR). Sie bleiben über „Ernährung“ erreichbar, stehen aber nicht auf „Heute“ und werden nicht als Vorsprung beworben.
+- Serie und Abzeichen: Astra will streichen. Vom Inhaber gewünscht; bleiben, aber abschaltbar, nie mit Verlust, im Schutzfall aus und
+  nicht im Tagesstand auf „Heute“. Dem Inhaber als offene Frage genannt.
+- Verschlüsselte Sicherung mit Wiedereinlesen vor der Veröffentlichung: bleibt erstes Update. Pflicht ist vorher nur: ehrlicher Text
+  („CSV ist keine Sicherung“) und ein Gerätetest, ob die normale iPhone-Sicherung das Tagebuch auf ein neues Gerät mitnimmt.
+
+### Alleinstellung (für Store-Text und Soll)
+
+Tragfähig, sobald fertig und geprüft: gegessener Anteil plus kleine Hilfe bei wenig Appetit plus „heute nichts“ und Schutz; „Mach aus
+diesem Teller 200 kcal mehr“; Spanne plus gezählter Wert plus Herkunft (erst nach bestandener Messung). Nicht tragfähig und nicht zu
+bewerben: Foto-Eintrag, anpassendes Ziel, Wochenplan, Export, „unvollständige Tage“ (kann MacroFactor auch).
