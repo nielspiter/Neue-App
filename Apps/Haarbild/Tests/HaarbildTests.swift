@@ -165,6 +165,7 @@ final class HaarbildTests: XCTestCase {
     }
 
     /// Die Zustimmung zur KI-Auswertung wird nur im Bildschirmfoto-Werkzeug übersprungen, nie in der echten App.
+    @MainActor
     func testCameraShotNeedsAllScreenshotArguments() throws {
         let name = "haarbild.test.\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
