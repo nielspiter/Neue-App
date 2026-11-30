@@ -110,11 +110,15 @@ final class StoreFlowTests: XCTestCase {
         let purchases = await makePurchases()
         let yearly = try XCTUnwrap(purchases.yearly, "Jahresabo wurde nicht geladen")
 
-        // Kaufen: danach ist der Zugang offen. Zeitlich begrenzt, damit ein hängender Store-Dialog den Lauf nicht blockiert.
-        let outcome = await withTimeout(seconds: 45) { try? await purchases.purchase(yearly) }
-        guard let outcome else { return XCTFail("Kauf hat nach 45 Sekunden nicht geantwortet") }
-        guard case .active? = outcome else { return XCTFail("Kauf nicht aktiv: \(String(describing: outcome))") }
-        XCTAssertTrue(purchases.isPremium)
+        // Kaufen: Der Test-Store bucht den Kauf selbst (wie ein Kauf über den App Store). Der Kauf-Knopf der App
+        // (`purchases.purchase`) wartet im Simulator-Test auf ein Bestätigungsblatt, das niemand bedient; er wird
+        // deshalb im Bedien-Durchlauf und am echten iPhone geprüft. Hier zählt: Die App erkennt den Kauf.
+        _ = try await session.buyProduct(identifier: yearlyID)
+        await waitUntil {
+            await purchases.refreshEntitlements()
+            return purchases.isPremium
+        }
+        XCTAssertTrue(purchases.isPremium, "Nach dem Kauf ist der Zugang nicht offen")
 
         // Der Kauf beginnt mit der Gratis-Zeit, wenn das Abo eine hat.
         if trialDays > 0, case .verified(let transaction)? = await Transaction.latest(for: yearlyID) {
