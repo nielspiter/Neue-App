@@ -18,6 +18,11 @@ final class KartenwertTests: XCTestCase {
         XCTAssertTrue(analysis.card.isFoil)
     }
 
+    func testRangeCollapsesWhenEndsLookEqual() {
+        XCTAssertFalse(Valuation.rangeText(194.02, 194.43).contains("–"))
+        XCTAssertTrue(Valuation.rangeText(1, 3).contains("–"))
+    }
+
     func testDemoCardHasNoDemoPrefix() throws {
         XCTAssertFalse(try demo().card.name.hasPrefix("Demo"))
     }

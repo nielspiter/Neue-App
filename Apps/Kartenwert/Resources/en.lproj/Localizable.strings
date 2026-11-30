@@ -276,7 +276,7 @@
 "price.estimate.detail" = "There is no price database for this card. AI estimate from your photo, so shown as a range.";
 "price.estimate.noMarket" = "No market price found right now. AI estimate from your photo, so shown as a range.";
 "price.unverified.title" = "No proven price";
-"price.unverified.detail" = "The AI thinks this card is valuable (rough guide: about %@). Without proof we show no price and leave it out of your total. Check real sales and then enter the price yourself.";
+"price.unverified.detail" = "The AI thinks this card is valuable, roughly about %@. Without proof we show no price and leave it out of your total. Check real sales and then enter the price yourself.";
 "price.unverified.noHint" = "We have no price for this card. Check real sales and then enter the price yourself.";
 "price.sold" = "See sold listings";
 "price.open.title" = "Still open";

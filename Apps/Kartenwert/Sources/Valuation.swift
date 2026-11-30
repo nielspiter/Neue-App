@@ -145,8 +145,11 @@ enum Valuation {
         }
     }
 
+    /// Spanne als Text; sehen beide Enden gerundet gleich aus, nur ein Wert (kein „194–194 €“).
     static func rangeText(_ low: Double, _ high: Double, currency: String = "EUR") -> String {
-        EstimateRange.text(low: low, high: high) { valueText($0, currency: currency) }
+        let lower = valueText(low, currency: currency), upper = valueText(high, currency: currency)
+        if lower == upper { return upper }
+        return EstimateRange.text(low: low, high: high) { valueText($0, currency: currency) }
     }
 
     /// Suche nach verkauften Artikeln (eBay, abgeschlossene Verkäufe) als Beleg für wertvolle Karten.

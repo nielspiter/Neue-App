@@ -276,7 +276,7 @@
 "price.estimate.detail" = "Für diese Karte gibt es keine Preis-Datenbank. Schätzung der KI nach deinem Foto, deshalb als Spanne.";
 "price.estimate.noMarket" = "Gerade kein Marktpreis gefunden. Schätzung der KI nach deinem Foto, deshalb als Spanne.";
 "price.unverified.title" = "Kein belegter Preis";
-"price.unverified.detail" = "Die KI hält die Karte für wertvoll (grobe Orientierung: etwa %@). Ohne Beleg zeigen wir keinen Preis und rechnen sie nicht in deine Summe. Sieh dir echte Verkäufe an und trag den Preis danach selbst ein.";
+"price.unverified.detail" = "Die KI hält die Karte für wertvoll, grob etwa %@. Ohne Beleg zeigen wir keinen Preis und rechnen sie nicht in deine Summe. Sieh dir echte Verkäufe an und trag den Preis danach selbst ein.";
 "price.unverified.noHint" = "Für diese Karte haben wir keinen Preis. Sieh dir echte Verkäufe an und trag den Preis danach selbst ein.";
 "price.sold" = "Verkaufte Artikel ansehen";
 "price.open.title" = "Noch offen";
