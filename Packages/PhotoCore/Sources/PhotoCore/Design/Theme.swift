@@ -53,6 +53,17 @@ public struct Theme: Sendable {
     public var headingWeight: Font.Weight
     /// Aufbau und Ablauf: Menüleiste, Fragebogen, Bezahlseite, Analyse-Moment, Fahrplan.
     public var layout: LayoutVariants
+    /// Gestaltungs-System. `.premium` schaltet die strenge Gestaltung nach docs/design/PREMIUM_LEITFADEN.md ein
+    /// (ruhige Tasten ohne Verlauf und Federn, Karten ohne Schatten). Am einfachsten über `Theme.premium(accent:)`.
+    public var system: DesignSystem = .classic
+
+    /// Welche Gestaltungsregeln die Kern-Bausteine anwenden.
+    public enum DesignSystem: Sendable {
+        /// Bisheriges Aussehen der App (Verlauf, Kapsel, Federn je nach Einstellung).
+        case classic
+        /// Strenge Gestaltung: eine Akzentfarbe vollflächig, Radien 16/12/8, Tasten mindestens 50 hoch, keine Schatten.
+        case premium
+    }
 
     public init(
         accent: Color,
@@ -98,7 +109,8 @@ public struct Theme: Sendable {
     public var actionShape: AnyShape {
         switch buttonShape {
         case .capsule: return AnyShape(Capsule())
-        case .rounded: return AnyShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        case .rounded:
+            return AnyShape(RoundedRectangle(cornerRadius: system == .premium ? PremiumMetrics.buttonRadius : 16, style: .continuous))
         case .block: return AnyShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
         }
     }
@@ -165,6 +177,40 @@ public struct Theme: Sendable {
     }
 
     public static let `default` = Theme(accent: .blue, accentSecondary: .purple)
+
+    /// Strenge Gestaltung nach dem Leitfaden: Systemschrift, eine Akzentfarbe ohne Verlauf, Karten mit Radius 16
+    /// ohne Schatten, Haupttaste mit Radius 12, ruhige Menüleiste, ruhiger Analyse-Moment, ruhige Bezahlseite.
+    /// `accent` muss zu `onAccent` mindestens 4,5:1 Kontrast haben (prüfbar mit `Theme.contrast`).
+    public static func premium(
+        accent: Color, onAccent: Color = .white, scanSymbol: String = "camera.fill",
+        layout: LayoutVariants? = nil
+    ) -> Theme {
+        var variants = layout ?? LayoutVariants()
+        if layout == nil {
+            variants.shell = .quiet
+            variants.discovery = .calm
+            variants.paywall = .calm
+        }
+        var theme = Theme(
+            accent: accent, accentSecondary: accent, onAccent: onAccent, fontDesign: .default,
+            cornerRadius: PremiumMetrics.cardRadius, scanSymbol: scanSymbol, surface: .filled,
+            buttonShape: .rounded, buttonFill: .solid, backdrop: .grouped, headingWeight: .bold, layout: variants
+        )
+        theme.system = .premium
+        return theme
+    }
+
+    /// Kontrast zweier Farben nach WCAG (1 bis 21), in heller Darstellung gerechnet.
+    public static func contrast(_ first: Color, _ second: Color) -> Double {
+        func value(_ color: Color) -> CGFloat {
+            var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
+            let resolved = UIColor(color).resolvedColor(with: UITraitCollection(userInterfaceStyle: .light))
+            guard resolved.getRed(&red, green: &green, blue: &blue, alpha: &alpha) else { return 0 }
+            return luminance(red: min(max(red, 0), 1), green: min(max(green, 0), 1), blue: min(max(blue, 0), 1))
+        }
+        let a = value(first), b = value(second)
+        return Double((max(a, b) + 0.05) / (min(a, b) + 0.05))
+    }
 }
 
 /// Aufbau-Varianten. Jede App wählt eine eigene Kombination (siehe docs/VARIANTEN.md).
@@ -177,6 +223,9 @@ public struct LayoutVariants: Sendable {
         case floating
         /// Klassische Leiste, Kamera als beschrifteter Knopf darüber rechts.
         case classic
+        /// Ruhige Leiste: Ziele gleich groß, aktives Ziel durch gefülltes Symbol und dunkle Schrift, die Kamera
+        /// als vollflächige Taste in der Mitte, ohne Leuchten und ohne Überstand.
+        case quiet
     }
 
     /// Fortschrittsanzeige im Fragebogen.

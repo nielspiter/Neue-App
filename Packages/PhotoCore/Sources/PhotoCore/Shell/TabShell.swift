@@ -66,6 +66,7 @@ public struct TabShell: View {
                 case .dock: dockBar
                 case .floating: floatingBar
                 case .classic: classicBar
+                case .quiet: quietBar
                 }
             }
             .background {
@@ -138,6 +139,60 @@ public struct TabShell: View {
                 .ignoresSafeArea(edges: .bottom)
                 .overlay(alignment: .top) { Divider() }
         }
+    }
+
+    // MARK: Ruhige Leiste (strenge Gestaltung)
+
+    /// Ziele gleich groß, aktiv durch gefülltes Symbol und dunkle Schrift. Die Kamera ist eine vollflächige Taste
+    /// in der Mitte: klar eine Aktion, kein fünfter Ort. Kein Leuchten, kein Überstand, kein Federn.
+    private var quietBar: some View {
+        let half = tabs.count / 2
+        return HStack(alignment: .center, spacing: 0) {
+            ForEach(tabs.prefix(half)) { quietTab($0) }
+            Button(action: onScan) {
+                Image(systemName: theme.scanSymbol)
+                    .font(.system(size: 20, weight: .semibold))
+                    .foregroundStyle(theme.onAccent)
+                    .frame(width: 56, height: PremiumMetrics.tapTarget)
+                    .background(theme.accent, in: RoundedRectangle(cornerRadius: PremiumMetrics.buttonRadius, style: .continuous))
+                    .frame(maxWidth: .infinity, minHeight: 48)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(QuietPressStyle())
+            .accessibilityLabel(scanLabel)
+            ForEach(tabs.suffix(from: half)) { quietTab($0) }
+        }
+        .padding(.horizontal, 8)
+        .padding(.top, 6)
+        .background {
+            Rectangle()
+                .fill(.bar)
+                .ignoresSafeArea(edges: .bottom)
+                .overlay(alignment: .top) { Divider() }
+        }
+    }
+
+    private func quietTab(_ tab: ShellTab) -> some View {
+        let isSelected = selection == tab.id
+        return Button {
+            // Kein haptisches Signal beim Reiterwechsel (Leitfaden: Haptik nur mit Bedeutung).
+            selection = tab.id
+        } label: {
+            VStack(spacing: 3) {
+                Image(systemName: tab.systemImage)
+                    .font(.system(size: 20, weight: .regular))
+                    .symbolVariant(isSelected ? .fill : .none)
+                Text(tab.title)
+                    .font(.system(size: 10.5, weight: isSelected ? .semibold : .regular))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            .foregroundStyle(isSelected ? Color.primary : Color.secondary)
+            .frame(maxWidth: .infinity, minHeight: 48)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
     private func stackedTab(_ tab: ShellTab) -> some View {
@@ -334,6 +389,15 @@ struct ScaleButtonStyle: ButtonStyle {
         configuration.label
             .scaleEffect(configuration.isPressed ? 0.92 : 1)
             .animation(.spring(response: 0.25, dampingFraction: 0.6), value: configuration.isPressed)
+    }
+}
+
+/// Druckzustand ohne Federn: sofort sichtbar, kurzes Ausklingen.
+struct QuietPressStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .opacity(configuration.isPressed ? 0.75 : 1)
+            .animation(configuration.isPressed ? nil : Motion.releaseAnimation, value: configuration.isPressed)
     }
 }
 

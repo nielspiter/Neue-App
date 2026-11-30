@@ -494,6 +494,41 @@ final class LevelReadingTests: XCTestCase {
     }
 }
 
+final class PremiumDesignTests: XCTestCase {
+    func testPremiumThemeFollowsTheGuide() {
+        let theme = Theme.premium(accent: .black)
+        XCTAssertEqual(theme.system, .premium)
+        XCTAssertEqual(theme.cornerRadius, 16)
+        XCTAssertEqual(theme.layout.shell, .quiet)
+        XCTAssertEqual(theme.layout.discovery, .calm)
+        XCTAssertEqual(theme.layout.paywall, .calm)
+        // Bestehende Apps bleiben beim bisherigen System.
+        XCTAssertEqual(Theme.default.system, .classic)
+    }
+
+    func testContrast() {
+        XCTAssertEqual(Theme.contrast(.black, .white), 21, accuracy: 0.1)
+        XCTAssertEqual(Theme.contrast(.white, .white), 1, accuracy: 0.01)
+        XCTAssertLessThan(Theme.contrast(Color(red: 1, green: 0.8, blue: 0), .white), 4.5)
+    }
+
+    func testTrendKeepsGapsAndSinglePoints() {
+        let day: TimeInterval = 86_400
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        func point(_ offset: Double, _ value: Double?) -> TrendPoint { TrendPoint(date: start.addingTimeInterval(offset * day), value: value) }
+        // Zwei Messungen, Lücke, eine Messung: zwei Stücke, das zweite ist ein einzelner Punkt.
+        let points = [point(0, 70), point(1, 70.4), point(2, nil), point(3, 71)]
+        XCTAssertEqual(TrendMath.segments(points), [[0, 1], [3]])
+        XCTAssertEqual(TrendMath.segments([point(0, nil)]), [])
+        XCTAssertNil(TrendMath.range([point(0, nil)]))
+        // Eine einzelne Messung bekommt einen kleinen Bereich um sich herum und liegt in der Mitte.
+        let single = try? XCTUnwrap(TrendMath.range([point(0, 72)]))
+        XCTAssertEqual(TrendMath.position(72, in: single ?? 0...1), 0.5, accuracy: 0.01)
+        let range = TrendMath.range(points) ?? 0...1
+        XCTAssertLessThan(TrendMath.position(70, in: range), TrendMath.position(71, in: range))
+    }
+}
+
 final class ScanFailureTests: XCTestCase {
     func testRetryOnlyMakesSenseForTechnicalFailures() {
         let photo = ImagePrep.placeholder(color: .gray)

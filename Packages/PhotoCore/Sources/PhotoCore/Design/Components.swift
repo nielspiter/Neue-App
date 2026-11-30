@@ -61,6 +61,23 @@ public struct PrimaryButtonStyle: ButtonStyle {
     public init() {}
 
     public func makeBody(configuration: Configuration) -> some View {
+        if theme.system == .premium {
+            // Streng: vollflächig, Radius 12, mindestens 50 hoch; Druck sofort sichtbar, kurzes Ausklingen ohne Federn.
+            configuration.label
+                .font(.system(.body, weight: .semibold))
+                .foregroundStyle(theme.onAccent)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity, minHeight: PremiumMetrics.buttonHeight)
+                .padding(.horizontal, PremiumMetrics.outer)
+                .background(theme.accent.opacity(isEnabled ? 1 : 0.4), in: theme.actionShape)
+                .opacity(configuration.isPressed ? 0.82 : 1)
+                .animation(configuration.isPressed ? nil : Motion.releaseAnimation, value: configuration.isPressed)
+        } else {
+            classicBody(configuration: configuration)
+        }
+    }
+
+    private func classicBody(configuration: Configuration) -> some View {
         configuration.label
             .font(theme.font(.headline, weight: .semibold))
             .foregroundStyle(theme.onAccent)
@@ -79,6 +96,23 @@ public struct SecondaryButtonStyle: ButtonStyle {
     public init() {}
 
     public func makeBody(configuration: Configuration) -> some View {
+        if theme.system == .premium {
+            // Streng: neutrale Fläche, dunkle Schrift. Die Akzentfarbe bleibt der einen Haupttaste vorbehalten.
+            configuration.label
+                .font(.system(.body, weight: .semibold))
+                .foregroundStyle(.primary)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity, minHeight: PremiumMetrics.buttonHeight)
+                .padding(.horizontal, PremiumMetrics.outer)
+                .background(Color(uiColor: .tertiarySystemFill), in: theme.actionShape)
+                .opacity(configuration.isPressed ? 0.7 : 1)
+                .animation(configuration.isPressed ? nil : Motion.releaseAnimation, value: configuration.isPressed)
+        } else {
+            classicBody(configuration: configuration)
+        }
+    }
+
+    private func classicBody(configuration: Configuration) -> some View {
         configuration.label
             .font(theme.font(.headline, weight: .semibold))
             .foregroundStyle(theme.accent)
@@ -231,7 +265,7 @@ public struct EmptyStateView: View {
         VStack(spacing: 14) {
             Image(systemName: systemImage)
                 .font(.system(size: 44, weight: .semibold))
-                .foregroundStyle(theme.gradient)
+                .foregroundStyle(theme.system == .premium ? AnyShapeStyle(.secondary) : AnyShapeStyle(theme.gradient))
             Text(title).font(theme.font(.title3, weight: .bold)).multilineTextAlignment(.center)
             Text(message).font(theme.font(.body)).foregroundStyle(.secondary).multilineTextAlignment(.center)
             if let actionTitle, let action {
