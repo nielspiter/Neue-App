@@ -22,6 +22,7 @@ extension Urgency {
 /// Kleine Überschrift in Großbuchstaben mit Linie, wie in einem Gutachten.
 struct ReportLabel: View {
     @Environment(\.theme) private var theme
+    @Environment(\.dynamicTypeSize) private var typeSize
     let text: String
     var tint: Color?
 
@@ -31,40 +32,40 @@ struct ReportLabel: View {
                 .font(.system(.caption2, design: .default, weight: .bold))
                 .tracking(1.4)
                 .foregroundStyle(tint ?? theme.accent)
-            Rectangle().fill((tint ?? theme.accent).opacity(0.35)).frame(height: 1)
+                .fixedSize(horizontal: false, vertical: true)
+            // Bei sehr großer Schrift ohne Linie, sonst bricht die Überschrift mitten im Wort.
+            if !typeSize.isAccessibilitySize {
+                Rectangle().fill((tint ?? theme.accent).opacity(0.35)).frame(height: 1)
+            }
         }
         .accessibilityAddTraits(.isHeader)
     }
 }
 
-/// Drei Stufen nebeneinander, die aktuelle ist gefüllt.
-struct UrgencyScale: View {
+/// Dringlichkeit als eine Zeile: Stufe, Begründung und, falls nötig, ein Satz zur Entwicklung.
+struct UrgencyLine: View {
     @Environment(\.theme) private var theme
     let level: Urgency
+    let reason: String
+    var trendNote: String? = nil
 
     var body: some View {
-        HStack(spacing: 6) {
-            ForEach(Urgency.allCases, id: \.self) { step in
-                let active = step == level
-                VStack(alignment: .leading, spacing: 4) {
-                    Image(systemName: step.symbol).font(.system(size: 13, weight: .bold))
-                    Text(step.title)
-                        .font(theme.font(.caption, weight: active ? .bold : .regular))
-                        .lineLimit(2)
-                        .minimumScaleFactor(0.8)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .padding(10)
-                .frame(maxWidth: .infinity, minHeight: 62, alignment: .topLeading)
-                .foregroundStyle(active ? Color.white : Color.secondary)
-                .background(
-                    RoundedRectangle(cornerRadius: 6, style: .continuous)
-                        .fill(active ? step.tint : Color.secondary.opacity(0.08))
-                )
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: level.symbol)
+                .font(.system(size: 16, weight: .bold))
+                .foregroundStyle(.white)
+                .frame(width: 34, height: 34)
+                .background(Circle().fill(level.tint))
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(level.title).font(theme.font(.headline, weight: .bold)).foregroundStyle(level.tint)
+                Text([reason, trendNote].compactMap { $0 }.joined(separator: " "))
+                    .font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T("a11y.urgency", level.title))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -72,14 +73,18 @@ struct UrgencyScale: View {
 struct AreaMeter: View {
     @Environment(\.theme) private var theme
     let areaCm2: Double
+    /// Vom Nutzer nachgemessen: genaue Zahl statt Spanne, keine Warnung "könnte größer sein".
+    var measured: Bool = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
-                Text(AreaText.value(areaCm2))
+                Text(AreaText.label(areaCm2, measured: measured))
                     .font(theme.heading(.title2))
                     .monospacedDigit()
-                Text(T("area.estimate")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                    .minimumScaleFactor(0.7)
+                    .lineLimit(1)
+                Text(measured ? T("area.source.self") : T("area.source.photo")).font(theme.font(.caption)).foregroundStyle(.secondary)
                 Spacer()
             }
             GeometryReader { proxy in
@@ -92,9 +97,15 @@ struct AreaMeter: View {
             }
             .frame(height: 8)
             HStack {
-                Text(AreaText.comparison(areaCm2)).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                Text(measured ? AreaText.comparison(areaCm2) : T("area.noScale")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
                 Spacer()
                 Text(T("area.limit")).font(theme.font(.caption2)).foregroundStyle(.secondary)
+            }
+            if !measured && AreaText.mayExceedLimit(areaCm2) {
+                Label(T("area.nearLimit"), systemImage: "exclamationmark.triangle")
+                    .font(theme.font(.footnote)).foregroundStyle(.orange)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .accessibilityElement(children: .combine)
@@ -114,14 +125,15 @@ struct CauseBars: View {
                         Label(item.cause.title, systemImage: item.cause.symbol)
                             .font(theme.font(.subheadline, weight: index == 0 ? .bold : .regular))
                         Spacer()
-                        Text("\(item.percent) %").font(theme.font(.subheadline, weight: .semibold)).monospacedDigit()
+                        Text(item.level.title).font(theme.font(.subheadline, weight: .semibold))
+                            .foregroundStyle(item.level == .unlikely ? .secondary : .primary)
                     }
                     GeometryReader { proxy in
                         ZStack(alignment: .leading) {
                             Rectangle().fill(Color.secondary.opacity(0.12))
                             Rectangle()
                                 .fill(index == 0 ? theme.accent : theme.accentSecondary.opacity(0.7))
-                                .frame(width: proxy.size.width * CGFloat(item.percent) / 100)
+                                .frame(width: proxy.size.width * CGFloat(item.level.fraction))
                         }
                     }
                     .frame(height: 6)
@@ -163,7 +175,10 @@ struct NumberedList: View {
                         .foregroundStyle(theme.onAccent)
                         .frame(width: 22, height: 22)
                         .background(theme.accent, in: RoundedRectangle(cornerRadius: 4))
-                    Text(item).font(theme.font(.subheadline)).fixedSize(horizontal: false, vertical: true)
+                    Text(item).font(theme.font(.subheadline)).lineLimit(nil)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .layoutPriority(1)
                 }
             }
         }
@@ -225,8 +240,10 @@ struct TrendTag: View {
         switch trend {
         case .growing: return .red
         case .stable: return .orange
-        case .shrinking, .gone: return .green
-        case .unknown: return .secondary
+        // Kleiner heißt nicht erledigt: nur „Verschwunden“ ist grün, sonst stünde Grün neben „Bald handeln“.
+        case .gone: return .green
+        case .shrinking: return .secondary
+        case .unknown, .notComparable: return .secondary
         }
     }
 
@@ -238,26 +255,49 @@ struct TrendTag: View {
 }
 
 /// Zeile einer Stelle in Listen.
+/// Raum klein darüber, die Stelle groß darunter (bis zu zwei Zeilen statt abgeschnitten).
+struct SpotTitle: View {
+    @Environment(\.theme) private var theme
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let spot: Spot
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Label(spot.room.title, systemImage: spot.room.symbol)
+                .font(theme.font(.caption)).foregroundStyle(.secondary).lineLimit(1)
+            Text(spot.label.isEmpty ? spot.kind.suspectedTitle : spot.label)
+                .font(theme.font(.subheadline, weight: .semibold))
+                .lineLimit(typeSize.isAccessibilitySize ? nil : 2).fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
 struct SpotRow: View {
     @Environment(\.theme) private var theme
     let spot: Spot
+
+    @ViewBuilder private var statusTags: some View {
+        TrendTag(trend: spot.trend).fixedSize(horizontal: false, vertical: true)
+        if spot.isCheckDue {
+            Label(T("spot.due"), systemImage: "camera.badge.clock")
+                .font(theme.font(.caption, weight: .semibold)).foregroundStyle(theme.accentSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
 
     var body: some View {
         HStack(spacing: 12) {
             SpotThumb(photo: spot.latest?.photo, kind: spot.kind)
             VStack(alignment: .leading, spacing: 3) {
-                Text(spot.title).font(theme.font(.subheadline, weight: .semibold)).lineLimit(1)
-                Text(spot.kind.title).font(theme.font(.caption)).foregroundStyle(.secondary)
-                HStack(spacing: 10) {
-                    if spot.isResolved {
-                        Label(T("spot.resolved"), systemImage: "checkmark.seal.fill")
-                            .font(theme.font(.caption, weight: .semibold)).foregroundStyle(.green)
-                    } else {
-                        TrendTag(trend: spot.trend)
-                        if spot.isCheckDue {
-                            Label(T("spot.due"), systemImage: "camera.badge.clock")
-                                .font(theme.font(.caption, weight: .semibold)).foregroundStyle(theme.accentSecondary)
-                        }
+                SpotTitle(spot: spot)
+                if spot.isResolved {
+                    Label(T("spot.resolved"), systemImage: "checkmark.seal.fill")
+                        .font(theme.font(.caption, weight: .semibold)).foregroundStyle(.green)
+                } else {
+                    // Nebeneinander, wenn Platz ist, sonst untereinander (nie abgeschnitten).
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 10) { statusTags }
+                        VStack(alignment: .leading, spacing: 2) { statusTags }
                     }
                 }
             }
@@ -267,5 +307,44 @@ struct SpotRow: View {
         .padding(12)
         .cardSurface()
         .contentShape(Rectangle())
+    }
+}
+
+/// Fläche selbst nachmessen: Breite und Höhe in Zentimetern. Ersetzt die Schätzung aus dem Foto.
+struct MeasureSheet: View {
+    @Environment(\.theme) private var theme
+    @Environment(\.dismiss) private var dismiss
+    let onSave: (Double, Double) -> Void
+
+    @State private var width = 20
+    @State private var height = 20
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    Stepper(value: $width, in: 1...500, step: width < 50 ? 1 : 5) {
+                        LabeledContent(T("measure.width"), value: "\(width) cm")
+                    }
+                    Stepper(value: $height, in: 1...500, step: height < 50 ? 1 : 5) {
+                        LabeledContent(T("measure.height"), value: "\(height) cm")
+                    }
+                    LabeledContent(T("measure.result"), value: AreaText.value(Double(width * height)))
+                } footer: {
+                    Text(T("measure.footer")).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .navigationTitle(T("measure.title"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(T("measure.save")) {
+                        onSave(Double(width), Double(height))
+                        dismiss()
+                    }
+                }
+            }
+        }
     }
 }

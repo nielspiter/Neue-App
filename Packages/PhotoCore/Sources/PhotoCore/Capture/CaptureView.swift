@@ -20,6 +20,8 @@ struct CaptureView: View {
     var referenceImages: [UIImage] = []
     /// Nach dem ersten Foto sofort auswerten, außer der Nutzer hat vorher „Weitere Fotos" gewählt.
     var analyzesAfterFirstShot = false
+    /// Wasserwaage über dem Kamerabild (Lagesensor), für Fotos aus immer gleichem Winkel.
+    var showsLevel = false
     @Binding var userDescription: String
     /// Alle Fotos sind da (das erste ist das Hauptfoto).
     let onImages: ([UIImage]) -> Void
@@ -65,6 +67,7 @@ struct CaptureView: View {
                     .accessibilityHidden(true)
             }
             frameOverlay
+            if showsLevel { LevelGuide() }
             VStack(spacing: 0) {
                 topBar
                 if currentReference != nil {

@@ -1,0 +1,43 @@
+{
+ "foto": {
+  "title": "File:GEMINI-TITAN (GT)-VI - CLOSEUP (W-O HELMET) - PILOT (1ST TRY) - CAPE (s65-56187).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:GEMINI-TITAN_(GT)-VI_-_CLOSEUP_(W-O_HELMET)_-_PILOT_(1ST_TRY)_-_CAPE_(s65-56187).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/GEMINI-TITAN_%28GT%29-VI_-_CLOSEUP_%28W-O_HELMET%29_-_PILOT_%281ST_TRY%29_-_CAPE_%28s65-56187%29.jpg/1280px-GEMINI-TITAN_%28GT%29-VI_-_CLOSEUP_%28W-O_HELMET%29_-_PILOT_%281ST_TRY%29_-_CAPE_%28s65-56187%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "assessable": true,
+  "teeth_visible": "partial",
+  "photo": {
+   "lighting": "mixed",
+   "white_reference": "none",
+   "angle_ok": true,
+   "tip": "Ein Foto bei Tageslicht von vorn machen, ohne Blitz und mit einem weißen Blatt neben der Wange."
+  },
+  "shade": {
+   "nearest": "A2",
+   "lighter_bound": "B2",
+   "darker_bound": "A3",
+   "tone": "yellowish",
+   "even": true,
+   "even_note": ""
+  },
+  "stains": [
+   {
+    "kind": "none_visible",
+    "where": ""
+   }
+  ],
+  "care_tips": [
+   "Bei Bedarf die Zähne vor dem Foto sanft reinigen lassen, damit die Oberfläche gleichmäßiger wirkt.",
+   "Für vergleichbare Fotos immer denselben Abstand und dieselbe Blickrichtung verwenden.",
+   "Ein weißes Blatt neben die Wange halten, damit die Farbe besser einzuordnen ist."
+  ],
+  "check_with_dentist": {
+   "suggested": false,
+   "reason": ""
+  },
+  "confidence": "low",
+  "note": "Die Zähne sind nur teilweise sichtbar und das Licht ist nicht neutral."
+ }
+}

@@ -1,4 +1,5 @@
 import Foundation
+import CoreLocation
 import SwiftData
 import PhotoCore
 
@@ -97,6 +98,8 @@ enum FishingRegion: String, CaseIterable, Identifiable {
     var title: String { T("region.\(rawValue)") }
     var symbol: String { RulesTables.table(for: self) == nil ? "mappin.circle" : "checkmark.seal.fill" }
     var isVerified: Bool { RulesTables.table(for: self) != nil }
+    /// Für Sätze wie „Für … haben wir die Regeln noch nicht geprüft“ („dein Land“ statt „Anderes Land“).
+    var phrase: String { self == .other ? T("region.other.phrase") : title }
 }
 
 enum Bait: String, CaseIterable, Identifiable {
@@ -111,7 +114,7 @@ enum Bait: String, CaseIterable, Identifiable {
         case .boilie: return "circle.fill"
         case .dough: return "seal.fill"
         case .deadbait: return "fish"
-        case .softbait: return "tropicalfish.fill"
+        case .softbait: return "lizard.fill"
         case .wobbler: return "capsule.fill"
         case .spinner: return "fanblades.fill"
         case .spoon: return "leaf.fill"
@@ -195,6 +198,15 @@ final class Catch {
     /// Köder und Montage als freier Text, z. B. "Gummifisch 12 cm, Jigkopf 10 g".
     var rig: String = ""
     var minSizeCm: Double = 0
+    /// Wetter zum Fang (automatisch beim Speichern oder selbst eingetragen).
+    var weatherTempC: Double?
+    var pressureHPa: Double?
+    var skyRaw: String = ""
+    var pressureTrendRaw: String = ""
+    var weatherAuto: Bool = false
+    /// Ungefährer Ort (auf etwa 1 km gerundet), nur auf dem iPhone.
+    var latitude: Double?
+    var longitude: Double?
     var verdictRaw: String = Verdict.notVerified.rawValue
     var analysisData: Data?
     @Attribute(.externalStorage) var photo: Data?
@@ -204,7 +216,7 @@ final class Catch {
         let corrected = species != nil
         self.date = date
         self.speciesID = (species ?? analysis.fishSpecies).rawValue
-        self.species = (name ?? analysis.species.commonName).trimmingCharacters(in: .whitespacesAndNewlines)
+        self.species = (name ?? species?.title ?? analysis.species.commonName).trimmingCharacters(in: .whitespacesAndNewlines)
         self.latinName = corrected ? "" : analysis.species.latinName
         self.confidence = corrected ? "confirmed" : analysis.species.confidence
         self.alternativesRaw = corrected ? "" : analysis.alternativeSpecies.map(\.rawValue).joined(separator: ",")
@@ -218,6 +230,47 @@ final class Catch {
         self.analysisData = try? JSONEncoder().encode(analysis)
         self.photo = photo
         refreshVerdict()
+    }
+
+    /// Text zum Teilen eines Fangs (ohne Ort und Koordinaten).
+    var shareText: String {
+        var parts = [displaySpecies]
+        if lengthCm > 0 { parts.append(displayLength) }
+        let place = water.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !place.isEmpty { parts.append(place) }
+        parts.append(date.formatted(date: .abbreviated, time: .omitted))
+        return parts.joined(separator: " · ") + "\n" + T("share.footer")
+    }
+
+    /// Länge im Detail ändern. Ist sie geschätzt, braucht es erst eine Bestätigung (Rückgabe `false`):
+    /// Aus einer Schätzung wird nie still ein Messwert, der dann für Ampel und Rekorde zählt.
+    @discardableResult
+    func changeLength(to value: Double) -> Bool {
+        guard measured else { return false }
+        lengthCm = value
+        refreshVerdict()
+        return true
+    }
+
+    /// Nach der Bestätigung „selbst gemessen“.
+    func confirmMeasured(_ value: Double) {
+        lengthCm = value
+        measured = true
+        refreshVerdict()
+    }
+
+    var hasWeather: Bool { weatherTempC != nil || pressureHPa != nil || !skyRaw.isEmpty }
+    var sky: CatchWeather.Sky? { CatchWeather.Sky(rawValue: skyRaw) }
+    var pressureTrend: CatchWeather.Trend? { CatchWeather.Trend(rawValue: pressureTrendRaw) }
+
+    func apply(_ snapshot: CatchWeather.Snapshot, coordinate: CLLocationCoordinate2D?) {
+        weatherTempC = (snapshot.temperatureC * 10).rounded() / 10
+        pressureHPa = snapshot.pressureHPa.rounded()
+        skyRaw = snapshot.sky.rawValue
+        pressureTrendRaw = snapshot.trend?.rawValue ?? ""
+        weatherAuto = true
+        latitude = coordinate?.latitude
+        longitude = coordinate?.longitude
     }
 
     var analysis: CatchAnalysis? {
@@ -264,6 +317,23 @@ final class Catch {
     }
 
     var displayWater: String { water.isEmpty ? T("water.unknown") : water }
+
+    // MARK: Ein Zustand für alle Folgeansichten (Messlatte Nr. 37)
+
+    /// Art vom Nutzer bestätigt (berichtigt, bestätigt oder von Hand eingetragen).
+    var speciesConfirmed: Bool { confidence == "confirmed" }
+    /// Länge selbst gemessen (nicht aus dem Foto geschätzt).
+    var lengthMeasured: Bool { measured && lengthCm > 0 }
+    /// Zählt als Rekord: Art bestätigt und Länge gemessen.
+    var countsAsRecord: Bool { speciesConfirmed && lengthMeasured }
+
+    /// Art für Liste, Teilen, Export: unbestätigt immer sichtbar markiert.
+    var displaySpecies: String { speciesConfirmed ? species : T("species.unconfirmed", species) }
+    /// Länge für Liste, Teilen, Export: geschätzt immer mit „ca.“.
+    var displayLength: String {
+        guard lengthCm > 0 else { return T("length.unknown") }
+        return measured ? CatchInsights.cm(lengthCm) : T("length.approx", CatchInsights.cm(lengthCm))
+    }
 }
 
 // MARK: - Auswertungen (reine Rechenlogik, getestet)
@@ -277,6 +347,10 @@ struct SpeciesRecord: Identifiable, Equatable {
     let longestDate: Date
     let longestMeasured: Bool
     let averageCm: Double
+    /// Längster geschätzter Fang (nur „etwa“, kein Rekord), 0 = keiner.
+    var estimatedCm: Double = 0
+    /// Foto des Rekordfangs.
+    var photo: Data? = nil
 }
 
 struct BaitStat: Identifiable, Equatable {
@@ -296,23 +370,41 @@ enum CatchInsights {
             .joined(separator: " ")
     }
 
-    /// Persönliche Rekorde je Art, häufigste Art zuerst.
+    /// Sammelgruppe für Fänge mit unbestätigter Art (in allen Auswertungen gleich).
+    static let unconfirmedKey = "~unconfirmed"
+
+    /// Gruppe eines Fangs für alle Auswertungen: bestätigte Art oder "Art nicht bestätigt".
+    static func groupKey(_ item: Catch) -> String {
+        item.speciesConfirmed ? speciesKey(item.species) : unconfirmedKey
+    }
+
+    static func groupName(_ item: Catch) -> String {
+        item.speciesConfirmed ? item.species : T("species.unconfirmed.group")
+    }
+
+    /// Persönliche Rekorde je Art, häufigste Art zuerst. Rekordlänge nur aus gemessenen Fängen
+    /// bestätigter Arten; ohne solche bleibt die Länge 0 (Anzeige „–“). Unbestätigte Arten bilden eine eigene Gruppe.
     static func records(_ catches: [Catch]) -> [SpeciesRecord] {
         let named = catches.filter { !speciesKey($0.species).isEmpty }
-        let groups = Dictionary(grouping: named) { speciesKey($0.species) }
+        let groups = Dictionary(grouping: named) { groupKey($0) }
         return groups.map { key, group in
-            let best = group.max { $0.lengthCm == $1.lengthCm ? $0.date > $1.date : $0.lengthCm < $1.lengthCm }!
-            let average = group.map(\.lengthCm).reduce(0, +) / Double(group.count)
-            return SpeciesRecord(key: key, name: best.species, count: group.count, longestCm: best.lengthCm,
-                                 longestDate: best.date, longestMeasured: best.measured, averageCm: average)
+            let counted = group.filter(\.countsAsRecord)
+            let best = counted.max { $0.lengthCm == $1.lengthCm ? $0.date > $1.date : $0.lengthCm < $1.lengthCm }
+            let lengths = counted.map(\.lengthCm)
+            let average = lengths.isEmpty ? 0 : lengths.reduce(0, +) / Double(lengths.count)
+            let estimated = group.filter { !$0.countsAsRecord && $0.lengthCm > 0 }.map(\.lengthCm).max() ?? 0
+            return SpeciesRecord(key: key, name: groupName(group[0]), count: group.count, longestCm: best?.lengthCm ?? 0,
+                                 longestDate: best?.date ?? group[0].date, longestMeasured: best != nil, averageCm: average,
+                                 estimatedCm: estimated, photo: best?.photo)
         }
         .sorted { $0.count == $1.count ? $0.longestCm > $1.longestCm : $0.count > $1.count }
     }
 
     /// Ist diese Länge ein neuer persönlicher Rekord für die Art? (Erster Fang einer Art zählt nicht als Rekord.)
+    /// Nur für bestätigte Art und gemessene Länge aufrufen (sonst ist es kein Rekord).
     static func isNewRecord(species: String, lengthCm: Double, among catches: [Catch]) -> Bool {
         let key = speciesKey(species)
-        let previous = catches.filter { speciesKey($0.species) == key }.map(\.lengthCm)
+        let previous = catches.filter { $0.countsAsRecord && speciesKey($0.species) == key }.map(\.lengthCm)
         guard let best = previous.max() else { return false }
         return lengthCm > best
     }
@@ -320,9 +412,10 @@ enum CatchInsights {
     /// Köder-Statistik: Fänge je Köder, erfolgreichster zuerst.
     static func baitStats(_ catches: [Catch]) -> [BaitStat] {
         Dictionary(grouping: catches, by: \.bait).map { bait, group in
-            let counts = Dictionary(group.map { ($0.species, 1) }, uniquingKeysWith: +)
+            let counts = Dictionary(group.filter(\.speciesConfirmed).map { ($0.species, 1) }, uniquingKeysWith: +)
             let top = counts.max { $0.value == $1.value ? $0.key > $1.key : $0.value < $1.value }?.key
-            let average = group.map(\.lengthCm).reduce(0, +) / Double(group.count)
+            let lengths = group.filter(\.countsAsRecord).map(\.lengthCm)
+            let average = lengths.isEmpty ? 0 : lengths.reduce(0, +) / Double(lengths.count)
             return BaitStat(bait: bait, count: group.count, topSpecies: top, averageCm: average)
         }
         .sorted { $0.count == $1.count ? $0.bait.rawValue < $1.bait.rawValue : $0.count > $1.count }
@@ -331,7 +424,7 @@ enum CatchInsights {
     /// Bester Köder für eine Art (für Tipps), `nil` bei weniger als zwei Fängen.
     static func bestBait(for species: String, in catches: [Catch]) -> Bait? {
         let key = speciesKey(species)
-        let group = catches.filter { speciesKey($0.species) == key }
+        let group = catches.filter { $0.speciesConfirmed && speciesKey($0.species) == key }
         guard group.count >= 2 else { return nil }
         let counts = Dictionary(group.map { ($0.bait, 1) }, uniquingKeysWith: +)
         return counts.max { $0.value == $1.value ? $0.key.rawValue > $1.key.rawValue : $0.value < $1.value }?.key
@@ -345,6 +438,91 @@ enum CatchInsights {
         let names = catches.map { $0.water.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
         var seen = Set<String>()
         return names.filter { seen.insert(speciesKey($0)).inserted }
+    }
+
+    /// Tageszeit des Fangs, für die Auswertung "Wann es bei dir beißt" (nur aus den eigenen Fängen).
+    enum DayPart: String, CaseIterable, Identifiable {
+        case morning, midday, evening, night
+        var id: String { rawValue }
+        var title: String { T("bite.\(rawValue)") }
+        static func of(_ date: Date, calendar: Calendar = .current) -> DayPart {
+            switch calendar.component(.hour, from: date) {
+            case 5..<10: return .morning
+            case 10..<15: return .midday
+            case 15..<21: return .evening
+            default: return .night
+            }
+        }
+    }
+
+    struct BiteCount: Identifiable, Equatable {
+        let part: DayPart
+        let count: Int
+        var id: String { part.rawValue }
+    }
+
+    static func biteTimes(_ catches: [Catch], calendar: Calendar = .current) -> [BiteCount] {
+        DayPart.allCases.map { part in BiteCount(part: part, count: catches.filter { DayPart.of($0.date, calendar: calendar) == part }.count) }
+    }
+
+    /// Mondphase, rein aus dem Datum berechnet (kein Netz, kein Standort).
+    enum MoonPhase: String, CaseIterable, Identifiable {
+        case new, waxing, full, waning
+        var id: String { rawValue }
+        var title: String { T("moon.\(rawValue)") }
+        var symbol: String {
+            switch self {
+            case .new: return "moonphase.new.moon"
+            case .waxing: return "moonphase.first.quarter"
+            case .full: return "moonphase.full.moon"
+            case .waning: return "moonphase.last.quarter"
+            }
+        }
+        /// Bezug: Neumond am 06.01.2000, 18:14 UTC; mittlere Länge eines Mondmonats.
+        static func of(_ date: Date) -> MoonPhase {
+            let synodic = 29.530588853
+            let reference = Date(timeIntervalSince1970: 947_182_440)
+            var age = date.timeIntervalSince(reference) / 86_400
+            age = age.truncatingRemainder(dividingBy: synodic)
+            if age < 0 { age += synodic }
+            switch Int((age / synodic * 8).rounded()) % 8 {
+            case 0: return .new
+            case 4: return .full
+            case 1, 2, 3: return .waxing
+            default: return .waning
+            }
+        }
+    }
+
+    struct MoonCount: Identifiable, Equatable {
+        let phase: MoonPhase
+        let count: Int
+        var id: String { phase.rawValue }
+    }
+
+    static func biteMoons(_ catches: [Catch]) -> [MoonCount] {
+        MoonPhase.allCases.map { phase in MoonCount(phase: phase, count: catches.filter { MoonPhase.of($0.date) == phase }.count) }
+    }
+
+    struct PressureCount: Identifiable, Equatable {
+        let band: CatchWeather.PressureBand
+        let count: Int
+        var id: String { band.rawValue }
+    }
+
+    /// Fänge je Luftdruck-Stufe (nur Fänge mit Luftdruck).
+    static func bitePressure(_ catches: [Catch]) -> [PressureCount] {
+        let values = catches.compactMap(\.pressureHPa)
+        return CatchWeather.PressureBand.allCases.map { band in
+            PressureCount(band: band, count: values.filter { CatchWeather.PressureBand.of($0) == band }.count)
+        }
+    }
+
+    /// Fänge je Monat (1 bis 12).
+    static func biteMonths(_ catches: [Catch], calendar: Calendar = .current) -> [Int] {
+        var counts = Array(repeating: 0, count: 12)
+        for item in catches { counts[calendar.component(.month, from: item.date) - 1] += 1 }
+        return counts
     }
 
     static func releaseShare(_ catches: [Catch]) -> Double {
@@ -374,11 +552,11 @@ enum CatchInsights {
         for water in byWater.keys.sorted() {
             lines.append("")
             lines.append(water)
-            let bySpecies = Dictionary(grouping: byWater[water] ?? []) { $0.species }
+            let bySpecies = Dictionary(grouping: byWater[water] ?? []) { groupName($0) }
             for species in bySpecies.keys.sorted() {
                 let group = (bySpecies[species] ?? []).sorted { $0.date < $1.date }
                 let kept = group.filter { !$0.released }.count
-                let lengths = group.map { cm($0.lengthCm) }.joined(separator: ", ")
+                let lengths = group.map { $0.displayLength }.joined(separator: ", ")
                 lines.append(T("export.line", species, group.count, kept, lengths))
             }
         }

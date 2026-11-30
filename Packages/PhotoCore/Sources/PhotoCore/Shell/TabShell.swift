@@ -22,13 +22,20 @@ public struct TabShell: View {
     let scanLabel: String
     let onScan: () -> Void
     let hidesScanButtonOn: Set<String>
+    let scanTitle: String?
+    let labelsAllTabs: Bool
     @Binding var selection: String
 
     /// `tabs`: zwei bis vier Einträge. Bei der Leiste mit Mittelknopf am besten vier (zwei links, zwei rechts).
     /// `hidesScanButtonOn`: Kennungen der Bereiche, in denen der schwebende Kamera-Knopf fehlt, weil der Bereich
     /// selbst schon groß zur Kamera führt (sonst doppelte Knöpfe). Wirkt bei der schwebenden und der klassischen
     /// Leiste; der Mittelknopf der Leiste `.dock` gehört zur Leiste und bleibt.
-    public init(tabs: [ShellTab], selection: Binding<String>, scanLabel: String, hidesScanButtonOn: Set<String> = [], onScan: @escaping () -> Void) {
+    /// `scanTitle`: kurzes Wort unter dem Mittelknopf der Leiste `.dock` (z. B. „Erfassen"). `nil` = nur das Symbol.
+    /// `labelsAllTabs`: Die schwebende Pille zeigt unter jedem Zeichen ein kurzes Wort, nicht nur beim aktiven Reiter
+    /// (Zeichen allein sind nicht für alle verständlich). Die anderen Leisten beschriften ohnehin alle Reiter.
+    public init(tabs: [ShellTab], selection: Binding<String>, scanLabel: String, scanTitle: String? = nil, hidesScanButtonOn: Set<String> = [], labelsAllTabs: Bool = false, onScan: @escaping () -> Void) {
+        self.scanTitle = scanTitle
+        self.labelsAllTabs = labelsAllTabs
         self.hidesScanButtonOn = hidesScanButtonOn
         self.tabs = tabs
         self._selection = selection
@@ -37,6 +44,7 @@ public struct TabShell: View {
     }
 
     @State private var barHeight: CGFloat = 72
+    @State private var pageState = ShellPageState()
 
     public var body: some View {
         ZStack(alignment: .bottom) {
@@ -64,6 +72,8 @@ public struct TabShell: View {
                 }
             }
         }
+        .environment(pageState)
+        .animation(.spring(response: 0.3), value: pageState.hiders)
         .onPreferenceChange(BarHeightKey.self) { barHeight = $0 }
         .ignoresSafeArea(.keyboard, edges: .bottom)
     }
@@ -73,7 +83,7 @@ public struct TabShell: View {
         selection = tab.id
     }
 
-    private var showsScanButton: Bool { !hidesScanButtonOn.contains(selection) }
+    private var showsScanButton: Bool { !hidesScanButtonOn.contains(selection) && pageState.hiders == 0 }
 
     private func scan() {
         Haptics.tap()
@@ -87,6 +97,23 @@ public struct TabShell: View {
         return HStack(alignment: .center, spacing: 0) {
             ForEach(tabs.prefix(half)) { stackedTab($0) }
             Button(action: scan) {
+                if let scanTitle {
+                    // Mit Wort: etwas kleinerer Knopf, das Wort steht auf der Höhe der anderen Beschriftungen.
+                    VStack(spacing: 3) {
+                        Image(systemName: theme.scanSymbol)
+                            .font(.system(size: 21, weight: .bold))
+                            .foregroundStyle(theme.onAccent)
+                            .frame(width: 54, height: 54)
+                            .background(theme.actionFill, in: Circle())
+                            .shadow(color: theme.accent.opacity(0.35), radius: 10, y: 4)
+                        Text(scanTitle)
+                            .font(.system(size: 10.5, weight: .semibold, design: theme.fontDesign))
+                            .foregroundStyle(theme.accent)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                    }
+                    .offset(y: -12)
+                } else {
                 Image(systemName: theme.scanSymbol)
                     .font(.system(size: 24, weight: .bold))
                     .foregroundStyle(theme.onAccent)
@@ -94,6 +121,7 @@ public struct TabShell: View {
                     .background(theme.actionFill, in: Circle())
                     .shadow(color: theme.accent.opacity(0.4), radius: 12, y: 5)
                     .offset(y: -14)
+                }
             }
             .buttonStyle(ScaleButtonStyle())
             .frame(maxWidth: .infinity)
@@ -142,6 +170,22 @@ public struct TabShell: View {
                     Button {
                         withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) { select(tab) }
                     } label: {
+                        if labelsAllTabs {
+                            VStack(spacing: 2) {
+                                Image(systemName: tab.systemImage)
+                                    .font(.system(size: 17, weight: .semibold))
+                                    .symbolVariant(isSelected ? .fill : .none)
+                                Text(tab.title)
+                                    .font(.system(size: 10.5, weight: isSelected ? .semibold : .medium, design: theme.fontDesign))
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.75)
+                            }
+                            .foregroundStyle(isSelected ? theme.accent : .secondary)
+                            .padding(.horizontal, 6)
+                            .frame(maxWidth: .infinity, minHeight: 46)
+                            .background(isSelected ? theme.accent.opacity(0.14) : Color.clear, in: Capsule())
+                            .contentShape(Capsule())
+                        } else {
                         HStack(spacing: 6) {
                             Image(systemName: tab.systemImage)
                                 .font(.system(size: 18, weight: .semibold))
@@ -158,9 +202,10 @@ public struct TabShell: View {
                         .frame(minWidth: 44, minHeight: 44)
                         .background(isSelected ? theme.accent.opacity(0.14) : Color.clear, in: Capsule())
                         .contentShape(Capsule())
+                        }
                     }
                     .buttonStyle(.plain)
-                    .frame(maxWidth: isSelected ? nil : .infinity)
+                    .frame(maxWidth: isSelected && !labelsAllTabs ? nil : .infinity)
                     .accessibilityLabel(tab.title)
                     .accessibilityAddTraits(isSelected ? .isSelected : [])
                 }
@@ -289,4 +334,37 @@ struct ScaleButtonStyle: ButtonStyle {
 private struct BarHeightKey: PreferenceKey {
     static var defaultValue: CGFloat = 72
     static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
+}
+
+/// Merkt sich, wie viele sichtbare Seiten gerade den schwebenden Kamera-Knopf ausblenden wollen.
+@Observable
+final class ShellPageState {
+    var hiders = 0
+}
+
+private struct HidesShellScanButton: ViewModifier {
+    @Environment(ShellPageState.self) private var state: ShellPageState?
+    let hidden: Bool
+    @State private var counted = false
+
+    func body(content: Content) -> some View {
+        content
+            .onAppear { update(hidden) }
+            .onDisappear { update(false) }
+            .onChange(of: hidden) { _, value in update(value) }
+    }
+
+    private func update(_ wanted: Bool) {
+        guard let state, wanted != counted else { return }
+        counted = wanted
+        state.hiders = max(0, state.hiders + (wanted ? 1 : -1))
+    }
+}
+
+public extension View {
+    /// Blendet auf dieser Seite den schwebenden Kamera-Knopf der Menüleiste aus, solange die Seite sichtbar ist
+    /// (z. B. Unterseite mit eigenem Foto-Knopf). Wirkt bei `.floating` und `.classic`; ohne `TabShell` passiert nichts.
+    func hidesShellScanButton(_ hidden: Bool = true) -> some View {
+        modifier(HidesShellScanButton(hidden: hidden))
+    }
 }

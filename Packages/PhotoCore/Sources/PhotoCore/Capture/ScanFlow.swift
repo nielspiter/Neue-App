@@ -45,6 +45,13 @@ public struct ScanFlowConfig {
     /// Gleich nach dem ersten Foto auswerten, ohne zweiten Fingertipp. Zusatzfotos (`extraShots`) bleiben
     /// freiwillig: Wer vor dem Auslösen „Weitere Fotos" antippt, nimmt sie wie gewohnt auf.
     public var autoAnalyzeAfterFirstShot: Bool
+    /// Wasserwaage in der Kamera: eine Linie zeigt die Neigung des iPhones und wird grün, wenn es gerade ist
+    /// (flach gehalten: ein Ring). Für Apps, die dasselbe Motiv in Abständen fotografieren. Braucht keine Erlaubnis.
+    public var showsLevel: Bool
+    /// Schwärzen vor dem Senden: Nach der Aufnahme zeigt der Ablauf eine Vorschau, in der Namensfelder schon
+    /// überdeckt sind und der Nutzer weitere Stellen schwärzen kann. Nur das geschwärzte Foto wird gesendet
+    /// und an die Ergebnisansicht gegeben. `nil` = kein Schwärzen.
+    public var redaction: RedactionConfig?
     /// Zusätzliche Angaben für die KI (z. B. Restkalorien des Tages).
     public var context: () -> [String: String]
 
@@ -62,6 +69,8 @@ public struct ScanFlowConfig {
         sendsFineDetail: Bool = false,
         referenceImages: [UIImage] = [],
         autoAnalyzeAfterFirstShot: Bool = false,
+        showsLevel: Bool = false,
+        redaction: RedactionConfig? = nil,
         context: @escaping () -> [String: String] = { [:] }
     ) {
         self.title = title
@@ -77,6 +86,8 @@ public struct ScanFlowConfig {
         self.sendsFineDetail = sendsFineDetail
         self.referenceImages = Array(referenceImages.prefix(4))
         self.autoAnalyzeAfterFirstShot = autoAnalyzeAfterFirstShot
+        self.showsLevel = showsLevel
+        self.redaction = redaction
         self.context = context
     }
 }
@@ -154,6 +165,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
     enum Phase {
         case capture
         case quality([UIImage], PhotoIssue)
+        case redact([UIImage])
         case analyzing([UIImage])
         case result([UIImage], Output)
         case rejected([UIImage], ScanRejection)
@@ -200,7 +212,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
     /// Die Bezahlseite erscheint nur vor einem neuen Foto, nie mitten in einer Auswertung.
     private var needsPaywall: Bool {
         switch phase {
-        case .capture, .quality: return !config.isFreeOfCharge && !core.gate.canScan
+        case .capture, .quality, .redact: return !config.isFreeOfCharge && !core.gate.canScan
         case .analyzing, .result, .rejected, .failed: return false
         }
     }
@@ -247,6 +259,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
                         startsWithFrontCamera: config.startsWithFrontCamera,
                         referenceImages: config.referenceImages,
                         analyzesAfterFirstShot: config.autoAnalyzeAfterFirstShot,
+                        showsLevel: config.showsLevel,
                         userDescription: $userDescription,
                         onImages: { images in begin(images) },
                         onClose: close
@@ -262,8 +275,17 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
                     PhotoProblemView(
                         image: images[0], title: issue.title, message: issue.tip,
                         primaryTitle: L("failure.retake"), primary: { withAnimation { phase = .capture } },
-                        secondaryTitle: L("quality.anyway"), secondary: { start(images, reanalysis: false) },
+                        secondaryTitle: L("quality.anyway"), secondary: { proceed(images) },
                         close: close
+                    )
+                    .transition(.opacity)
+                case .redact(let images):
+                    RedactionView(
+                        images: images, config: config.redaction ?? RedactionConfig(),
+                        sendsFineDetail: config.sendsFineDetail,
+                        onDone: { redacted in start(redacted, reanalysis: false) },
+                        onRetake: { withAnimation { phase = .capture } },
+                        onClose: close
                     )
                     .transition(.opacity)
                 case .result(let images, let output):
@@ -298,7 +320,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
         .onAppear {
             // Nur für automatische Bildschirmfotos (`-shotScan YES`): direkt ein Beispiel auswerten.
             if isShotScan, case .capture = phase {
-                start([ImagePrep.placeholder(color: UIColor(core.config.theme.accent))], reanalysis: false)
+                start([QA.shotPhoto ?? ImagePrep.placeholder(color: UIColor(core.config.theme.accent))], reanalysis: false)
             } else {
                 startPresetIfReady()
             }
@@ -316,6 +338,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
         case .failed: return 3
         case .quality: return 4
         case .rejected: return 5
+        case .redact: return 6
         }
     }
 
@@ -340,6 +363,15 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
         if config.checksPhotoQuality, !isShotScan, let issue = images.lazy.compactMap({ PhotoQuality.issue(in: $0) }).first {
             Haptics.warning()
             withAnimation { phase = .quality(images, issue) }
+        } else {
+            proceed(images)
+        }
+    }
+
+    /// Nach der Foto-Prüfung: erst schwärzen (falls die App das verlangt), dann auswerten.
+    private func proceed(_ images: [UIImage]) {
+        if config.redaction != nil, !isShotScan {
+            withAnimation { phase = .redact(images) }
         } else {
             start(images, reanalysis: false)
         }
@@ -403,6 +435,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
                 }
                 Haptics.success()
                 phase = .result(images, output)
+                ShotMarker.resultReady()
             } catch is CancellationError {
                 return
             } catch let error as AnalysisError {

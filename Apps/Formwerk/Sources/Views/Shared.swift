@@ -42,13 +42,17 @@ struct BodyFatScale: View {
     }
 }
 
-/// Balken je Muskelgruppe (1 bis 10), optional mit früherem Wert zum Vergleich.
+/// Muskelgruppe in drei Stufen (Nachholbedarf, ausgeglichen, stark entwickelt), gemessen am eigenen Körperbau,
+/// optional mit Pfeil für die Veränderung seit dem letzten Check-in. Keine Note, keine Kommastelle.
 struct RegionBar: View {
     @Environment(\.theme) private var theme
     let region: String
     let score: Double
     var previous: Double?
     var comment: String?
+
+    private var level: RegionLevel { RegionLevel(score: score) }
+    private var trend: Trend? { previous.map { Trend(before: $0, after: score) } }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -58,32 +62,30 @@ struct RegionBar: View {
                     .foregroundStyle(theme.accent)
                     .frame(width: 26)
                 Text(BodyRegion.title(for: region)).font(theme.font(.subheadline, weight: .semibold))
-                Spacer()
-                if let previous, score - previous != 0 {
-                    let delta = score - previous
-                    Text((delta > 0 ? "+" : "") + delta.formatted(.number.precision(.fractionLength(0...1))))
-                        .font(.caption.weight(.bold).monospacedDigit())
-                        .foregroundStyle(delta > 0 ? theme.accent : .secondary)
-                }
-                Text(score.formatted(.number.precision(.fractionLength(0...1))) + "/10")
-                    .font(.subheadline.monospacedDigit())
-                    .foregroundStyle(.secondary)
+                Spacer(minLength: 8)
+                Text(level.title)
+                    .font(theme.font(.subheadline, weight: .semibold))
+                    .foregroundStyle(level == .ahead ? theme.accent : .primary)
+                    .multilineTextAlignment(.trailing)
             }
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    Capsule().fill(Color.secondary.opacity(0.14))
-                    if let previous {
-                        Capsule().fill(Color.secondary.opacity(0.35))
-                            .frame(width: geo.size.width * min(previous / 10, 1))
-                    }
-                    Capsule().fill(theme.gradient)
-                        .frame(width: geo.size.width * min(score / 10, 1))
-                        .opacity(previous == nil ? 1 : 0.9)
+            HStack(spacing: 4) {
+                ForEach(1...3, id: \.self) { step in
+                    Capsule()
+                        .fill(step <= level.rawValue ? AnyShapeStyle(theme.gradient) : AnyShapeStyle(Color.secondary.opacity(0.16)))
+                        .frame(height: 8)
                 }
             }
-            .frame(height: 8)
+            .padding(.leading, 36)
+            if let trend {
+                Label(trend.title, systemImage: trend.symbol)
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(trend == .up ? theme.accent : .secondary)
+                    .padding(.leading, 36)
+            }
             if let comment, !comment.isEmpty {
                 Text(comment).font(theme.font(.caption)).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.leading, 36)
             }
         }
         .accessibilityElement(children: .combine)

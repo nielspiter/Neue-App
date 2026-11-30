@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+import PhotoCore
 
 /// Eine erfasste Mahlzeit. Liegt nur auf dem iPhone.
 @Model
@@ -15,8 +16,19 @@ final class Meal {
     var confidence: String = "manual"
     @Attribute(.externalStorage) var photo: Data?
     var itemsData: Data?
+    /// Herkunft der Zahl (`Meal.Origin`): "photo", "text", "package", "list", "own". Leer bei älteren Einträgen.
+    var source: String = ""
+    /// Spanne der KI-Schätzung, wie im Ergebnis gezeigt (0/0 = keine gespeichert, dann aus der Stufe berechnet).
+    var kcalLow: Double = 0
+    var kcalHigh: Double = 0
+    /// Der Nutzer hat die Kalorien selbst eingetragen oder geändert: dann gilt sein Wert, ohne Spanne.
+    var confirmed: Bool = false
 
-    init(date: Date = .now, name: String, kcal: Double, protein: Double, carbs: Double = 0, fat: Double = 0, confidence: String = "manual", photo: Data? = nil, items: [MealItem] = []) {
+    init(date: Date = .now, name: String, kcal: Double, protein: Double, carbs: Double = 0, fat: Double = 0, confidence: String = "manual", photo: Data? = nil, items: [MealItem] = [],
+         origin: Origin? = nil, kcalLow: Double = 0, kcalHigh: Double = 0) {
+        self.source = origin?.rawValue ?? ""
+        self.kcalLow = kcalLow
+        self.kcalHigh = kcalHigh
         self.date = date
         self.name = name
         self.kcal = kcal
@@ -31,6 +43,69 @@ final class Meal {
     var items: [MealItem] {
         guard let itemsData else { return [] }
         return (try? JSONDecoder().decode([MealItem].self, from: itemsData)) ?? []
+    }
+}
+
+/// Woher eine Zahl kommt und wie sicher sie ist. Dieselbe Regel gilt im Ergebnis, auf „Heute“, im Tagebuch,
+/// im Wochenrückblick und in der Tabelle (Lehre aus den Prüfungen von Wiederwert und Rotstift: ein unsicherer
+/// Wert darf in keiner Folgeansicht wie ein sicherer aussehen).
+extension Meal {
+    enum Origin: String, CaseIterable {
+        /// KI-Schätzung aus dem Foto.
+        case photo
+        /// KI-Schätzung aus einer Beschreibung.
+        case text
+        /// Nährwerte von der Packung (Open Food Facts), mit der Menge auf dem iPhone gerechnet.
+        case package
+        /// Feste GainPlate-Liste (Extras, Auffüll-Ideen, Wochenplan).
+        case list
+        /// Eigene Zahl des Nutzers.
+        case own
+    }
+
+    var origin: Origin {
+        if let o = Origin(rawValue: source) { return o }
+        // Ältere Einträge ohne Herkunft: aus Stufe und Foto ableiten.
+        guard confidence != "manual" else { return .list }
+        return photo != nil ? .photo : .text
+    }
+
+    /// Schätzung der KI, die der Nutzer nicht selbst bestätigt hat: wird überall mit Spanne gezeigt.
+    var isEstimate: Bool { (origin == .photo || origin == .text) && !confirmed }
+
+    /// Spanne in kcal; bei sicheren Werten beide Enden gleich.
+    var kcalSpan: (low: Double, high: Double) {
+        guard isEstimate else { return (kcal, kcal) }
+        if kcalHigh > kcalLow, kcalLow > 0 { return (kcalLow, kcalHigh) }
+        return MealEstimate.range(kcal: kcal, confidence: Confidence(confidence), mixedDish: false)
+    }
+
+    /// „560–940 kcal“ bei einer Schätzung, sonst „750 kcal“.
+    var kcalText: String {
+        let span = kcalSpan
+        return isEstimate ? T("kcal.span", span.low.whole, span.high.whole) : "\(kcal.whole) kcal"
+    }
+
+    /// Kurze Herkunft für Zeilen und Tabelle, z. B. „KI-Schätzung vom Foto · mittel“.
+    var originText: String {
+        if confirmed { return T("origin.confirmed") }
+        switch origin {
+        case .photo: return T("origin.photo", Confidence(confidence).title)
+        case .text: return T("origin.text", Confidence(confidence).title)
+        case .package: return T("origin.package")
+        case .list: return T("origin.list")
+        case .own: return T("origin.own")
+        }
+    }
+
+    var originSymbol: String {
+        if confirmed { return "person.fill.checkmark" }
+        switch origin {
+        case .photo, .text: return "sparkles"
+        case .package: return "barcode"
+        case .list: return "function"
+        case .own: return "person.fill"
+        }
     }
 }
 
@@ -55,9 +130,45 @@ struct MealAnalysis: Codable, Equatable {
     var confidence: String
     var gainTip: String
     var note: String
+    /// Gemischtes Gericht (Eintopf, Auflauf, Soße darüber): Zutaten schwer zu trennen, Spanne wird breiter.
+    var mixedDish: Bool
+    /// Wie wahrscheinlich unsichtbares Fett (Öl, Butter, Soße) dabei ist: "unlikely", "possible", "likely".
+    var hiddenFat: String
+    /// Ein kurzer Grund für die Sicherheitsstufe ("Portion gut erkennbar, Soße verdeckt den Reis").
+    var confidenceReason: String
 
     enum CodingKeys: String, CodingKey {
         case isFood = "is_food", mealName = "meal_name", items, total, confidence, gainTip = "gain_tip", note
+        case mixedDish = "mixed_dish", hiddenFat = "hidden_fat", confidenceReason = "confidence_reason"
+    }
+
+    init(isFood: Bool, mealName: String, items: [MealItem], total: Nutrients, confidence: String,
+         gainTip: String, note: String, mixedDish: Bool = false, hiddenFat: String = "possible", confidenceReason: String = "") {
+        self.isFood = isFood
+        self.mealName = mealName
+        self.items = items
+        self.total = total
+        self.confidence = confidence
+        self.gainTip = gainTip
+        self.note = note
+        self.mixedDish = mixedDish
+        self.hiddenFat = hiddenFat
+        self.confidenceReason = confidenceReason
+    }
+
+    /// Neue Felder sind optional, damit ältere gespeicherte Antworten und das Demo-Ergebnis weiter lesbar sind.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        isFood = try c.decode(Bool.self, forKey: .isFood)
+        mealName = try c.decodeIfPresent(String.self, forKey: .mealName) ?? ""
+        items = try c.decodeIfPresent([MealItem].self, forKey: .items) ?? []
+        total = try c.decodeIfPresent(Nutrients.self, forKey: .total) ?? .zero
+        confidence = try c.decodeIfPresent(String.self, forKey: .confidence) ?? "low"
+        gainTip = try c.decodeIfPresent(String.self, forKey: .gainTip) ?? ""
+        note = try c.decodeIfPresent(String.self, forKey: .note) ?? ""
+        mixedDish = try c.decodeIfPresent(Bool.self, forKey: .mixedDish) ?? false
+        hiddenFat = try c.decodeIfPresent(String.self, forKey: .hiddenFat) ?? "possible"
+        confidenceReason = try c.decodeIfPresent(String.self, forKey: .confidenceReason) ?? ""
     }
 }
 
@@ -98,7 +209,90 @@ extension Array where Element == Meal {
         }
     }
 
+    /// Summe der Spannen: Wie viel ist sicher gezählt, wie weit kann der Tag danebenliegen?
+    var kcalSpan: (low: Double, high: Double) {
+        reduce(into: (low: 0.0, high: 0.0)) { sum, meal in
+            let s = meal.kcalSpan
+            sum.low += s.low
+            sum.high += s.high
+        }
+    }
+
+    /// Mindestens eine unbestätigte KI-Schätzung dabei: Summen werden mit „≈“ und Spanne gezeigt.
+    var hasEstimates: Bool { contains(where: \.isEstimate) }
+
     func on(_ day: Date, calendar: Calendar = .current) -> [Meal] {
         filter { calendar.isDate($0.date, inSameDayAs: day) }
+    }
+}
+
+/// „Oft gegessen“: Mahlzeiten, die in den letzten 30 Tagen mindestens zweimal eingetragen wurden,
+/// zum Eintragen mit einem Tipp (Vorlage MacroFactor/Yazio „Zuletzt und häufig“). Rechnet nur auf dem Gerät.
+enum FrequentMeals {
+    static let windowDays = 30
+    static let minCount = 2
+
+    /// Gibt je Gericht den Index des jüngsten Eintrags zurück, häufigste zuerst.
+    static func pick(names: [String], dates: [Date], limit: Int = 6, now: Date = .now) -> [Int] {
+        let start = now.addingTimeInterval(-Double(windowDays) * 86_400)
+        var groups: [String: (count: Int, latest: Int)] = [:]
+        for i in names.indices where dates[i] >= start && dates[i] <= now {
+            let key = names[i].trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+            guard !key.isEmpty else { continue }
+            if let g = groups[key] {
+                groups[key] = (g.count + 1, dates[i] > dates[g.latest] ? i : g.latest)
+            } else {
+                groups[key] = (1, i)
+            }
+        }
+        return groups.values
+            .filter { $0.count >= minCount }
+            .sorted { $0.count != $1.count ? $0.count > $1.count : dates[$0.latest] > dates[$1.latest] }
+            .prefix(limit)
+            .map(\.latest)
+    }
+}
+
+extension Array where Element == Meal {
+    var frequent: [Meal] {
+        FrequentMeals.pick(names: map(\.name), dates: map(\.date)).map { self[$0] }
+    }
+}
+
+/// Körpermaße in cm (Vorlage BULKR „Measurements“, MacroFactor): zeigt, wo das Zunehmen ankommt. 0 = nicht gemessen.
+/// Bleibt nur auf dem iPhone, geht nie an die KI.
+@Model
+final class BodyMeasure {
+    var date: Date = Date()
+    var arm: Double = 0
+    var chest: Double = 0
+    var waist: Double = 0
+    var thigh: Double = 0
+
+    init(date: Date = .now, arm: Double = 0, chest: Double = 0, waist: Double = 0, thigh: Double = 0) {
+        self.date = date
+        self.arm = arm
+        self.chest = chest
+        self.waist = waist
+        self.thigh = thigh
+    }
+}
+
+/// Veränderung eines Maßes zwischen erster und letzter Messung, auf 0,5 cm gerundet. Nil, wenn eines fehlt.
+enum MeasureChange {
+    enum Part: CaseIterable { case arm, chest, waist, thigh }
+
+    static func value(_ m: BodyMeasure, _ part: Part) -> Double {
+        switch part {
+        case .arm: return m.arm
+        case .chest: return m.chest
+        case .waist: return m.waist
+        case .thigh: return m.thigh
+        }
+    }
+
+    static func diff(first: Double, last: Double) -> Double? {
+        guard first > 0, last > 0 else { return nil }
+        return ((last - first) * 2).rounded() / 2
     }
 }

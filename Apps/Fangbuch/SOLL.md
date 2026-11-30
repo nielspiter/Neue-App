@@ -25,6 +25,53 @@ Dritte Prüfung (erste: 71,8 am Stand `03cc531`, zweite: 79,5 am Stand `d2b2797`
 2. Der Knopf „Fang fotografieren“ verdeckt weiter Zeilen in Fangbuch und Profil (Behebung liegt im Kern und ist noch nicht im Sammelzweig). Auf der Fangkarte steht „Schonmaß 50 cm“ im Foto genau an der Kante der unteren Leiste und ist nur halb zu sehen; die wichtigste Zahl sollte ohne Scrollen ganz sichtbar sein (A19 teilweise).
 3. Regeln nur für 3 von 16 Bundesländern; für alle anderen ist die App ein Fangbuch ohne Ampel. Das ist ehrlich gesagt, begrenzt aber den Nutzen und sollte im Store-Text stehen. Bezahlfoto zeigt „3 Tage“, das Rezept 7 Tage.
 
+### Vierte Prüfung (2026-11-30, Fassung 3.2 mit Nr. 36 bis 38)
+
+Stand: Sammelzweig `f0132b76`, Lauf 701 grün, 28 Tests, 18 Bilder. Anlass: Urteil 1 (`docs/qualitaet/gegenlesen/app-fangbuch-1.md`, „Claude statt Astra“). Nur aus Code, Tests und Bildern, kein KI-Lauf.
+
+**Geprüfte Punktzahl (F3.2): 83,8 von 100** (vorher 80,7 nach 3.0) · Teil A 33,3 (35 von 42) · Teil B 17,5 (7 von 8) · Eigenes Soll 32,9 (28 von 34). Getrennt: Produkt 32 von 34, Genauigkeit 3 von 8. Diese Zahl gilt. Nicht einreichbar.
+
+**Behoben und belegt**
+- Nr. 38: Rekorde und Schnitt kommen nur aus gemessenen Längen. Geschätzte stehen als „ca. 48 cm, geschätzt, kein Rekord“ (Bild `6-rekorde`, Test `testUncertainCatchNeverLooksSureDownstream`).
+- Nr. 37: „Art nicht bestätigt“ bleibt in Liste, Teilen, Jahresliste, Rekorden und Ködern offen (derselbe Test).
+- Fangkarte: Das Urteil steht ganz oben („NOCH OFFEN, bitte nachmessen“), darunter „Selbst nachgemessen“, mit echtem Foto. Hell und dunkel gut lesbar.
+- Verwechslungsart: Die strengere Regel gilt bis zur Bestätigung (`testUncertainSpeciesNeverGreen`).
+- **A17 erfüllt:** `Tests/DataSheetTests.swift` fängt jede Anfrage ab und vergleicht sie mit dem Datenblatt. Gewässer und Köder gehen nicht mit. Vorbehalt ohne Abzug: Mitschnitt am echten iPhone vor dem Einreichen.
+- Bezahlseite zeigt jetzt 7 Tage wie das Rezept, mit Abbuchungstag und Erinnerung. Bei größter Schrift ist der Kaufknopf zu sehen.
+- Geprüfte Regeln für fünf Bundesländer statt drei. „Wann es bei dir beißt“ sagt klar, dass es nur auf eigenen Fängen beruht und keine Vorhersage ist.
+
+**Mängel**
+1. Schonzeiten-Kalender, Bayern: Beim Aal steht am 30. November „offen“, obwohl in der Zeile darunter „1. Oktober bis 31. Dezember (nur in bestimmten Gewässern)“ steht. Ein „offen“ in einer möglichen Schonzeit ist genau der Fehler, den die App verhindern will. Richtig wäre „je nach Gewässer“. Bis das behoben ist, zählt F1 nur teilweise. (Dem Strang bekannt.)
+2. Der Datenschutz-Satz in der Begrüßung stimmt nicht ganz: „zur Auswertung geht nur das Foto“. Laut Datenblatt gehen auch Bundesland und Zielfische mit. In der dritten Prüfung stand das richtig da.
+3. Genauigkeit: Es gibt weiter keinen Freigabe-Lauf. Ob die KI Arten verwechselt, ist nie gemessen. A10 offen, A9 und A12 teilweise.
+4. Im Fangbuch liegt der Knopf „Fang fotografieren“ über einer Zeile. Ein Bild vom Ende der Liste fehlt.
+5. Klein: „1 Fänge“ in den Rekorden. Das Bild `10-vereinsregel` zeigt keine Vereinsregel. „Länge ändern speichert sie als selbst gemessen“: Ein Tipper auf Plus macht aus einer Schätzung einen Messwert und damit einen Rekord. Besser eine kurze Bestätigung.
+
+Rechtlich offen wie bisher: Hinweis „ohne Gewähr“ und Haftung bei falscher Regel.
+
+**Nachtrag 30.11.2026 (Sammelzweig `23525b65`, nur Code, Tests und Bilder): 85,7**
+
+Teil A 37 von 42, Teil B 7 von 8, eigenes Soll 28 von 34. Getrennt: Produkt 34 von 34, Genauigkeit 3 von 8.
+
+- Der Begrüßungssatz stimmt jetzt mit dem Datenblatt überein („nur Foto, Bundesland und Zielfische, fürs Wetter nur der ungefähre Ort“), deutsch und englisch.
+- Das Listenende im Fangbuch ist frei, der Knopf verdeckt nichts (Bild `5-fangbuch-ende`).
+- Das Bild `10-vereinsregel` zeigt jetzt die eigene Regel mit dem Satz „die strengere zählt“. „1 Fänge“ ist weg.
+- Gegengeprüft: „Darf mit“ bei geschätzter Länge (Flussbarsch, Brachse) ist richtig, weil es für diese Arten in Bayern kein Schonmaß gibt.
+
+**Offen**
+1. Aal im Schonzeiten-Kalender steht weiter als „offen“ (F1 teilweise, vom Strang für die nächste Runde angekündigt).
+2. Genauigkeit: kein Freigabe-Lauf. Die Zahl liegt über 85, einreichbar ist Fangbuch trotzdem nicht. Dafür fehlen der Lauf mit dem Modell der Veröffentlichung, der iPhone-Test, die rechtliche Prüfung (Hinweis ohne Gewähr, Haftung) und das Ja des Inhabers.
+3. Nur im Code, ohne Bild: die Bestätigung, bevor Plus oder Minus eine Schätzung zum Messwert macht.
+
+**Nachtrag 30.11.2026 (Sammelzweig `5b4caebd`, nur Code, Tests und Bilder): 86,9**
+
+Teil A 37 von 42, Teil B 7 von 8, eigenes Soll 29 von 34. Getrennt: Produkt 34 von 34, Genauigkeit 3 von 8.
+
+- Aal im Schonzeiten-Kalender steht jetzt orange auf „je nach Gewässer“ (Bild `10-schonzeiten`, Test `testCalendarShowsAreaSeasonForEel`). F1 zählt wieder voll.
+- Die Bestätigung vor dem Messwert ist belegt: „Selbst gemessen? Die Länge zählt dann als Messwert für Ampel und Rekorde“ (Bild `10-messwert-bestaetigen`, mit Test).
+
+Offen bleibt nur noch, was Guthaben, Gerät oder den Inhaber braucht: Freigabe-Lauf mit dem Modell der Veröffentlichung, iPhone-Test, rechtliche Prüfung (Hinweis ohne Gewähr, Haftung), Ja des Inhabers. Nicht einreichbar. Weitere kleine Runden bringen bis dahin keine Punkte.
+
 Quelle der Marktdaten: `docs/branche/06-alltag-natur-schrift.md`, Abschnitt „Fangbuch“ und „Gruppenübergreifende Lehren“.
 Steckbrief: `docs/WELLE2.md`, Zeile 24. Gruppe der Messlatte: B6.
 
@@ -225,20 +272,86 @@ Maßband; daneben die Angel App (Schonzeiten aller Länder, ohne Foto und ohne F
 | Eigene Vereinsregel eintragbar | gebaut: Schonmaß und Schonzeit je Art, nur auf dem iPhone, die strengere Regel zählt (Test `testClubRuleStricterWins`) |
 | Köder und Montage als freie Felder | gebaut: freies Feld „Köder und Montage“ zusätzlich zur Köder-Auswahl |
 | Nie um Bewertung bitten, während jemand einträgt | erfüllt durch den Kern (Bewertungsfrage nur im Hauptbereich, nie im Ergebnis) |
-| Wetter und Luftdruck automatisch | offen: bräuchte Standort an einen Wetterdienst; widerspricht „Fangstellen verlassen das iPhone nie“. Möglich wäre Apple WeatherKit mit grobem Ort; Entscheidung und Datenblatt-Eintrag stehen aus |
+| Wetter und Luftdruck automatisch | gebaut (28.11.2026): Apple WeatherKit mit auf 1 km gerundetem Ort, einmal beim Speichern; Ort und Wetter nur lokal; im Datenblatt eingetragen; sonst Eingabe von Hand |
 
 ### Tabellen
 
 | Tabelle | Quelle | Nutzungsrecht | Geltungsbereich | Stand | Ablaufdatum |
 | --- | --- | --- | --- | --- | --- |
 | Bayern | AVBayFiG, Anlage (gesetze-bayern.de) | amtliches Werk, frei (§ 5 UrhG) | Bayern; Gebietsregeln Donau / Elbe-Rhein-Weser als „Gewässer prüfen“ | gültig ab 01.06.2025, geprüft 28.11.2026 | 31.12.2027 |
+| Baden-Württemberg | LFischVO § 1 (landesrecht-bw.de, im Browser gelesen) | amtliches Werk, frei (§ 5 UrhG) | BW; Donau-, Rhein- und Main-Regeln sowie Bachforelle Hochrhein/über 800 m als „Gewässer prüfen“ | gültig ab 04.02.2022, geprüft 28.11.2026 | 31.12.2027 |
+| Hessen | HFischV §§ 1–2 (rv.hessenrecht.hessen.de, im Browser gelesen) | amtliches Werk, frei (§ 5 UrhG) | Hessen; Entnahmefenster (z. B. Hecht 50 bis 90 cm) mit eigener Einordnung „über dem Entnahmefenster“; Karpfen-Regel gilt laut Text für die Wildform, App wendet sie streng auf alle Karpfen an | gültig ab 29.04.2023 (Verordnung gilt bis 31.12.2030), geprüft 28.11.2026 | 31.12.2027 |
 | Niedersachsen | Binnenfischereiordnung §§ 2–4 (NI-VORIS, nicht das Verkündungsblatt) | amtliches Werk, frei (§ 5 UrhG) | Niedersachsen; Aal 28 cm in Küstenkreisen als „Gewässer prüfen“; Besatz-Ausnahme bei Lachs, Meerforelle, Nase, Rapfen, Stör nicht abgebildet (streng: geschont) | zuletzt geändert 22.12.2005, geprüft 28.11.2026 (Fassungsdatum auf den Seiten widersprüchlich) | 31.12.2027 |
 | Nordrhein-Westfalen | LFischVO §§ 1–3 (recht.nrw.de) | amtliches Werk, frei (§ 5 UrhG) | NRW; Rheinhauptstrom und Äschenstrecken als „Gewässer prüfen“ | gültig ab 03.07.2026, geprüft 28.11.2026 | 31.12.2027 |
 
 Nach dem Ablaufdatum gibt die App für diese Region „nicht geprüft“ aus (Code und Test `testExpiredTableGivesNoAnswer`).
 
-Baden-Württemberg und Hessen: amtliche Portale (landesrecht-bw.de, rv.hessenrecht.hessen.de) waren aus der Arbeitsumgebung
-nicht erreichbar (28.11.2026); bleiben „nicht geprüft“, bis die Texte gelesen sind.
+Baden-Württemberg und Hessen wurden am 28.11.2026 im Browser aus den amtlichen Portalen gelesen (die Cloud-Abfrage war gesperrt).
+
+## Fassung 3.2: Sperrpunkte 24 und 26 bis 33
+
+| Nr. | Vorgabe | Stand Fangbuch |
+| --- | --- | --- |
+| 24 | Zehn typische Fotos: App gegen ChatGPT/Claude, 8 von 10 gleich gut oder besser | **ruht** bis vor dem Einreichen (Messlatte Nr. 36: in der Testphase keine bezahlten Vergleiche, kostet keine Punkte); Foto-Tests nur nach Änderungen an Rezept oder Antwort-Verarbeitung, kleiner Satz. Die Ampel hängt nicht von der KI ab, sondern von der Tabelle; die KI liefert nur Art, Verwechslungsarten und Länge |
+| 26 | Rezept engt die KI nicht auf einen Aufgabentyp ein | Rezept `fishing.ts` bleibt bis zum Freigabe-Lauf unverändert (Vorgabe des Test-Strangs); danach prüfen, ob Fotos ohne ganzen Fisch (Maul, Flosse, Fisch im Kescher) ein Ergebnis bekommen |
+| 27 | Alle Muss-Funktionen des Führenden plus zwei eigene | Muss-Funktionen 1 bis 10 aus `docs/branche/funktionen/Fangbuch.md` gebaut (siehe Vorlagen-Blatt). Eigene: Ampel mit Entnahmefenster, Tabellen mit Ablaufdatum |
+| 28 | Eigener Aufbau | Saison-Plan zuerst (planThenMain), Fangkarte mit Messbrett, Gewässer-Reiter mit Schonzeiten-Kalender |
+| 29 | Ein Hauptvorteil bestimmt den Ablauf | „Darf ich den mitnehmen?“: die Ampel steht oben im Ergebnis, vor allem anderen |
+| 30 | Grundabläufe nicht schlechter als verwandte Apps | Foto, Ergebnis, Art und Länge berichtigen, speichern, Fang teilen (mit Foto, ohne Ort), Jahresliste teilen |
+| 31 | Ruhige, hochwertige Gestaltung | Oliv-Akzent mit hell/dunkel, Karten, Messbrett; Gegenprüfung lobte Lesbarkeit nach der Dunkel-Korrektur |
+| 32 | Nachfragen, korrigieren, neu bewerten, teilen | Art und Länge ändern rechnet die Ampel sofort neu (ohne neue KI-Anfrage); Vereinsregel ändert das Urteil; Teilen |
+| 33 | Wiederkehrende Hauptaufgabe mit wenig Tippern | Hauptaufgabe: Fang am Wasser prüfen und eintragen. Beim zweiten Mal **3 Tipper** (Kamera, Auslöser, Speichern; Ziel höchstens 4). Die App merkt sich Bundesland, Zielfische, Köder, letztes Gewässer und Vereinsregeln. Übergabe: Fang teilen, Jahresliste teilen, Schonzeit-Erinnerung im Kalender der App |
+| 37 | Unsicheres erscheint nirgends als sicher, gleiche Grundmenge | Ein Zustand am Fang (`speciesConfirmed`, `lengthMeasured`, `countsAsRecord`). Liste, Detail, Teilen und Jahresliste zeigen „(Art nicht bestätigt)“ und „ca.“; Rekorde, Durchschnitt, Abzeichen und Köder-Tipp zählen nur bestätigte Art mit gemessener Länge; unbestätigte Fänge bilden überall dieselbe Gruppe „Art nicht bestätigt“. Fester Testfall: `testUncertainCatchNeverLooksSureDownstream` |
+
+## Vorlagen-Blatt (Fassung 3.2 Nr. 34)
+
+Stand 28.11.2026. Vorlagen sind die drei besten gleichen Apps aus `docs/branche/funktionen/Fangbuch.md`:
+**LogIT** (privates Fangbuch, 4,8 bei 102 Bewertungen), **AngelStratege** (Beißindex und Angelwetter, 4,7 bei 30),
+**Fangzeit** (Schonzeiten mit eigenen Regeln, 4,6 bei 14). Dazu **FishVerify** (USA) als Vorbild für „Foto plus Regel“.
+
+### Übernommene Vorteile
+
+| Vorteil | Vorbild | Stand | Wo in der App |
+| --- | --- | --- | --- |
+| Fang in Sekunden eintragen, auch ohne Netz | LogIT | gebaut | Eintrag ohne Foto, alles lokal |
+| Köder und Montage als Felder | LogIT | gebaut | Köder-Auswahl, freies Feld „Montage“ |
+| Unbegrenzt loggen ohne Abo | LogIT | gebaut | Fangbuch frei, nur Foto-Auswertung im Abo |
+| Kein Konto, Stellen bleiben privat | LogIT | gebaut | keine Anmeldung, nichts auf Servern |
+| Statistik und Rekorde je Art | LogIT, AngelStratege | gebaut | Reiter Rekorde |
+| Eigener Beißindex aus den eigenen Fängen | AngelStratege | gebaut | „Wann es bei dir beißt“: Tageszeit, Monat, Mond |
+| Mond zum Fang | AngelStratege | gebaut | Fang-Detail und Beißindex, rein aus dem Datum berechnet |
+| Wetter und Luftdruck zum Fang | AngelStratege | gebaut | Fang-Detail (von Hand jederzeit), automatisch beim Speichern über Apples Wetterdienst; Beißindex nach Luftdruck |
+| Schonzeiten aller Arten im Überblick | Fangzeit | gebaut | Gewässer → Schonzeiten-Kalender mit Quelle |
+| Eigene Vereinsregel, die strenger zählt | Fangzeit | gebaut | Ergebnis → Vereinsregel je Art |
+| Erinnerung vor Schonzeit-Ende | Fangzeit | gebaut | Saison-Plan mit Erinnerungen |
+| Foto, Art und Regel in einem Schritt | FishVerify | gebaut | Ampel am Wasser |
+| Alle 16 Bundesländer | Fangzeit | **fehlt teilweise** | geprüft: BY, BW, HE, NI, NW; die anderen zeigen „nicht geprüft“ |
+| Beispiel-Einträge mit echten Fotos | Wiederwert-Prüfung | gebaut | Hecht, Barsch, Bachforelle mit gemeinfreien Fotos (`Resources/DemoPhotos/LIZENZEN.md`), nur im Demo-Modus |
+
+### Bewusst weggelassene Schwächen
+
+| Schwäche | Bei wem | Wie wir es lösen |
+| --- | --- | --- |
+| Drei Apps für Fangbuch, Schonzeit und Wissen | LogIT-Team | alles in einer App |
+| Bitte um Bewertung mitten im Eintragen | LogIT | nie während eines Eintrags |
+| Nur Gemeinschaft, Statistik erst nach Teilen | ALLE ANGELN | alles privat, sofort |
+| Schonzeiten ohne Schonmaß | Fishing Plus | Maß und Zeit je Art, mit Fassung und Prüfdatum |
+| Wenige Fänge frei, dann Abo | Foto-Erkenner | Fangbuch unbegrenzt frei |
+| Grün trotz unsicherer Art | Foto-Erkenner | Grün nur mit bestätigter Art und gemessener Länge |
+
+### Eigenes obendrauf
+
+1. Ampel am Wasser für Deutschland mit Entnahmefenster (Hessen) und „bitte nachmessen“.
+2. Ablaufdatum je Tabelle: danach „nicht geprüft“ statt veralteter Regel.
+3. Jahresliste für Verein oder Fangkarte.
+4. Messbrett im Fang-Detail mit Schonmaß als Marke.
+
+### Wetter: Entscheidung und Stand
+
+Entscheidung des Übersichts-Strangs (28.11.2026): Apples Wetterdienst (WeatherKit, in der Mitgliedschaft enthalten,
+kein neuer Vertrag). Abruf nur einmal beim Speichern eines frischen Fangs, ungefährer Ort „beim Benutzen“, Ort und
+Wetter nur lokal, im Datenblatt (APP.md) eingetragen. Die App-ID hat die Fähigkeit seit 28.11.2026, der Schalter
+`FANGBUCH_WEATHERKIT` steht auf `YES`. Ohne Standort-Freigabe oder Netz bleibt das Eingabefeld.
 
 ## 11. Verlauf der Runden
 
@@ -247,3 +360,8 @@ nicht erreichbar (28.11.2026); bleiben „nicht geprüft“, bis die Texte geles
 | Vorab | 2026-11-28 | keine | Bauvorgabe geschrieben, vor dem Bau |
 | 0 | 2026-11-28 | 72,7 (Fassung 1.1) | Erste Fassung: planThenMain, kein Wochenabo, Eintrag ohne Foto |
 | 1 | 2026-11-28 | 76,5 (Fassung 1.2) | Geprüfte Tabellen Bayern und NRW, KI liefert nur Art und Länge, vorsichtige Ampel, Schonzeit-Erinnerungen, Fragebogen auf drei Seiten |
+| 3.2 | 2026-11-28 | offen | Vorlagen-Blatt, Sperrpunkte 24 bis 33: Schonzeiten-Kalender, Beißindex nach Tageszeit, Monat, Mond und Luftdruck, Wetter zum Fang (Apple), Fang teilen |
+| Urteil 1 | 2026-11-30 | Funktionen ja knapp, Bedienung fast, Aussehen fast | Umgesetzt: Ampel-Wort oben („Darf mit“, „Zurücksetzen“, „Noch offen“) und Längenfeld direkt darunter, echtes Fischfoto auf Fangkarte, Vorschaubild je Fang, Rekordfang mit Foto, Rekorde nur gemessen („gemessen“/„etwa … geschätzt, kein Rekord“), Foto-Hauptknopf in „Am Wasser“ und kein schwebender Knopf außer im Fangbuch, Begrüßung mit echtem Beispiel, Beispieldaten Bayern mit verschiedenen Uhrzeiten, Zeichen für Gummifisch, nach dem Eintragen „Nächsten Fang fotografieren“ und „Fangkarte teilen“ (Bild ohne Ort), strengere Regel der Verwechslungsart bis zur Bestätigung. Offen: weitere Bundesländer |
+| Prüfer 3.2 | 2026-11-30 | 83,8 (Fassung 3.2) | Nr. 37, 38, A17 voll; nachgezogen: Aal „je nach Gewässer“, Begrüßungssatz nach Datenblatt, Listenende frei, Messwert nur nach Bestätigung |
+| Prüfer 3.2 b | 2026-11-30 | 85,7 (Fassung 3.2), Produkt 34 von 34 | Nachgezogen: Aal im Kalender „je nach Gewässer“, Bestätigung vor Messwert mit Test und Bild. Danach Pause bis Guthaben (Freigabe-Lauf) |
+| Kalender-Fix | 2026-11-30 | 85,7 | Kalender prüft laufende Gewässer-Schonzeit unabhängig von „nachmessen“ (Aal ab Herbst „je nach Gewässer“), mit Test und Bild 10-schonzeiten |

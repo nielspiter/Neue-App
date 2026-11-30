@@ -8,70 +8,91 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "Schwarze Lederjacke mit Reißverschlüssen",
+   "title": "Schwarze Lederjacke",
    "brand": "",
-   "category": "Jacke",
+   "category": "Lederjacke",
    "size": "",
    "color": "Schwarz",
-   "material": "Leder",
-   "audience": "unisex"
+   "material": "vermutlich Leder",
+   "audience": "unknown"
   },
   "brand_confidence": "low",
+  "item_group": "jacket_coat",
+  "price_class": "no_name",
+  "brand_clues": [],
+  "material_basis": "visual",
+  "tags_attached": false,
+  "close_up": true,
+  "luxury_suspected": false,
+  "new_price": 0,
+  "notable": "",
+  "asking_price_seen": 0,
+  "price_reason": "Eine schwarze Lederjacke ohne erkennbare Marke ist gebraucht gefragt, aber die dunkle Nahaufnahme zeigt nur Material und Reißverschlüsse; der Zustand wirkt gebraucht und schwer genauer zu bewerten.",
+  "evidence": {
+   "kind": "Form und Reißverschlüsse",
+   "brand": "",
+   "size": "",
+   "material": "Oberfläche und Narbung im Close-up"
+  },
   "condition": {
    "grade": "good",
-   "flaws": [],
-   "summary": "Der Zustand wirkt insgesamt gut, aber wegen der dunklen Aufnahme sind Details nur eingeschränkt beurteilbar."
+   "flaws": [
+    "sichtbare Falten",
+    "gebrauchsspuren am Leder",
+    "mögliche leichte Abriebspuren"
+   ],
+   "summary": "Nur eine Nahaufnahme; die Jacke wirkt gebraucht, aber ohne klar erkennbare starke Schäden."
   },
   "price": {
-   "low": 25,
-   "typical": 45,
-   "high": 70,
+   "low": 11,
+   "typical": 14,
+   "high": 18,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 30,
-    "typical": 45,
-    "high": 70,
-    "sell_days": 21,
-    "note": "Gute Plattform für modische Lederjacken und private Käufer."
+    "low": 11,
+    "typical": 14,
+    "high": 18,
+    "sell_days": 14,
+    "note": "Passt gut für Modekäufer, wenn die Jacke sauber und gut fotografiert ist."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 20,
-    "typical": 40,
-    "high": 60,
+    "low": 9,
+    "typical": 12,
+    "high": 15,
     "sell_days": 18,
-    "note": "Lokal oft schneller, aber mit mehr Preisverhandlung."
+    "note": "Lokal gut verkäuflich, besonders wenn Abholung möglich ist."
    },
    {
     "marketplace": "ebay",
-    "low": 25,
-    "typical": 45,
-    "high": 75,
-    "sell_days": 30,
-    "note": "Kann für Lederjacken funktionieren, wenn Marke und Zustand überzeugend sind."
+    "low": 10,
+    "typical": 13,
+    "high": 17,
+    "sell_days": 25,
+    "note": "Sinnvoll für mehr Reichweite, aber ohne Marke meist etwas langsamer."
    }
   ],
   "best_market": "vinted",
   "listing": {
-   "title": "Schwarze Lederjacke mit Reißverschlüssen",
-   "description": "Schwarze Lederjacke ohne erkennbare Marke. Größe ist auf den Fotos nicht lesbar. Material: Leder. Zustand gut, keine sichtbaren Flaws erkennbar; bitte die Fotos beachten. Privater Verkauf.",
+   "title": "Schwarze Lederjacke",
+   "description": "Schwarze Lederjacke im gebrauchten Zustand. Die Jacke zeigt sichtbare Falten und leichte Gebrauchsspuren am Material. Weitere Details wie Marke, Größe und genaue Materialangabe sind auf dem Foto nicht erkennbar. Privatverkauf.",
    "hashtags": [
     "lederjacke",
     "schwarz",
     "jacke",
-    "reissverschluss",
-    "unisex"
+    "gebraucht"
    ]
   },
   "tips": [
-   "Ein helles Foto bei Tageslicht macht Material und Zustand besser sichtbar.",
-   "Etikett, Innenfutter und Reißverschlüsse separat fotografieren, falls vorhanden.",
-   "Geruchsneutral und glatt aufgehängt einstellen, das erhöht die Verkaufschancen."
+   "Ein Foto der kompletten Jacke bei gutem Licht ergänzt die Nahaufnahme.",
+   "Reißverschlüsse und Innenetikett separat fotografieren, falls vorhanden.",
+   "Vor dem Einstellen leicht reinigen und glatt aufhängen."
   ],
   "search_query": "Lederjacke schwarz",
-  "note": "Marke und Größe sind auf dem Bild nicht erkennbar, daher nur eine konservative Schätzung."
+  "note": "Nur eine Nahaufnahme vorhanden, daher ist die genaue Marke und der Gesamtzustand nur eingeschränkt beurteilbar.",
+  "price_source": "table"
  }
 }

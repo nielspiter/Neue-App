@@ -7,20 +7,20 @@
  },
  "antwort": {
   "is_food": true,
-  "meal_name": "Spaghetti mit Tomatensoße und Käse",
+  "meal_name": "Spaghetti mit Tomatensauce und Käse",
   "items": [
    {
-    "name": "Spaghetti",
-    "grams": 280,
-    "kcal": 441,
-    "protein_g": 15,
-    "carbs_g": 86,
+    "name": "Spaghetti gekocht",
+    "grams": 250,
+    "kcal": 380,
+    "protein_g": 14,
+    "carbs_g": 77,
     "fat_g": 2
    },
    {
-    "name": "Tomatensoße",
+    "name": "Tomatensauce",
     "grams": 120,
-    "kcal": 72,
+    "kcal": 75,
     "protein_g": 2,
     "carbs_g": 12,
     "fat_g": 2
@@ -28,20 +28,23 @@
    {
     "name": "Geriebener Käse",
     "grams": 30,
-    "kcal": 120,
+    "kcal": 125,
     "protein_g": 8,
     "carbs_g": 1,
     "fat_g": 10
    }
   ],
   "total": {
-   "kcal": 633,
-   "protein_g": 25,
-   "carbs_g": 99,
+   "kcal": 580,
+   "protein_g": 24,
+   "carbs_g": 90,
    "fat_g": 14
   },
   "confidence": "low",
-  "gain_tip": "Dazu ein Stück Brot mit Butter oder Olivenöl essen für mehr Kalorien.",
-  "note": "Das Foto ist stark unscharf, daher sind Portionsgröße und Zutaten nur grob geschätzt."
+  "confidence_reason": "Das Bild ist stark unscharf, aber Pasta, rote Sauce und etwas Käse sind erkennbar.",
+  "mixed_dish": true,
+  "hidden_fat": "possible",
+  "gain_tip": "Füge etwas Hackfleisch oder Hähnchen dazu: mehr Kalorien und deutlich mehr Protein.",
+  "note": "Die Portionen sind wegen der Unschärfe nur grob geschätzt."
  }
 }

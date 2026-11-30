@@ -13,7 +13,7 @@ struct HomeView: View {
     let onShowAll: () -> Void
 
     private var averageRecent: Double {
-        let recent = corrections.prefix(5)
+        let recent = corrections.filter(\.isSettled).prefix(5)
         guard !recent.isEmpty else { return 0 }
         return recent.map(\.percent).reduce(0, +) / Double(recent.count)
     }
@@ -27,6 +27,26 @@ struct HomeView: View {
                     if corrections.isEmpty {
                         firstTime
                     } else {
+                        // Wiederkehr: zuerst die Fotoaktion, dann die offene Stelle, dann der nächste Schritt.
+                        Button(action: onScan) { Label(T("home.scan"), systemImage: "camera.fill") }
+                            .buttonStyle(.primary)
+                        openCheck
+                        if let goal = Insights.goals(corrections).first {
+                            LearningGoalCard(goal: goal) {
+                                NavigationLink {
+                                    MistakeCollectionView(corrections: corrections.filter { $0.learner == goal.learner },
+                                                          initialSubject: goal.subject)
+                                } label: {
+                                    Label(T("goal.practice"), systemImage: "pencil.and.list.clipboard")
+                                        .font(.system(.body, weight: .semibold))
+                                        .frame(maxWidth: .infinity, minHeight: 36)
+                                }
+                                // Nur „Neue Arbeit fotografieren“ ist auf „Heute“ gefüllt; alles andere leiser.
+                                .buttonStyle(.bordered)
+                                .tint(theme.accent)
+                                .controlSize(.large)
+                            }
+                        }
                         nextUp
                         recent
                         tiles
@@ -37,10 +57,16 @@ struct HomeView: View {
             }
             .screenBackground()
             .navigationTitle("Rotstift")
+            // Die Fotoaktion steht oben im Inhalt; ein schwebender Knopf würde sie nur verdoppeln.
+            .hidesShellScanButton()
             .toolbar {
                 if !core.purchases.hasAccess {
                     ToolbarItem(placement: .topBarTrailing) {
-                        InfoPill(T("home.free", core.gate.freeScansLeft), systemImage: "checkmark.circle", tint: theme.accent)
+                        // Beschriftet statt nur ein Zeichen: wie viele Korrekturen noch gratis sind.
+                        Text(T("home.free", core.gate.freeScansLeft))
+                            .font(.system(.footnote, weight: .semibold))
+                            .foregroundStyle(theme.accent)
+                            .fixedSize()
                     }
                 }
             }
@@ -54,7 +80,7 @@ struct HomeView: View {
             Card(padding: 22) {
                 VStack(alignment: .leading, spacing: 14) {
                     Text(T("home.first.title")).font(theme.heading(.title2))
-                    Text(T("home.first.body")).font(theme.font(.body)).foregroundStyle(.secondary)
+                    Text(T("home.first.body")).font(theme.font(.body)).foregroundStyle(Color.subtleText)
                     Button(action: onScan) { Label(T("scan.button"), systemImage: "camera.fill") }
                         .buttonStyle(.primary)
                 }
@@ -68,13 +94,40 @@ struct HomeView: View {
                         .frame(width: 30)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(T("home.how.\(index)")).font(theme.font(.headline, weight: .semibold))
-                        Text(T("home.how.\(index).d")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                        Text(T("home.how.\(index).d")).font(.system(.subheadline)).foregroundStyle(Color.subtleText)
                     }
                 }
             }
             Label(T("home.privacy"), systemImage: "lock.fill")
-                .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                .font(.system(.footnote)).foregroundStyle(Color.subtleText)
                 .padding(.top, 4)
+        }
+    }
+
+    // MARK: Offene Stelle (unsicher gelesen)
+
+    @ViewBuilder
+    private var openCheck: some View {
+        if let correction = corrections.first(where: { !$0.isSettled }),
+           let analysis = correction.analysis, let index = analysis.tasksToCheck.first {
+            NavigationLink { CorrectionDetailView(correction: correction) } label: {
+                HStack(spacing: 14) {
+                    Image(systemName: "questionmark.circle.fill").font(.title2).foregroundStyle(Color(hex: 0xB86E00))
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(T("home.open.task", analysis.tasks[index].number)).font(.system(.headline))
+                            .multilineTextAlignment(.leading)
+                        Text("\(correction.subject.title) · \(correction.topic)")
+                            .font(.system(.subheadline)).foregroundStyle(Color.subtleText).lineLimit(2)
+                    }
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(Color.subtleText)
+                }
+                .padding(16)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous).fill(Color(hex: 0xB86E00).opacity(0.08)))
+                .overlay(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous).strokeBorder(Color(hex: 0xB86E00).opacity(0.5), lineWidth: 1.2))
+            }
+            .buttonStyle(.plain)
         }
     }
 
@@ -87,14 +140,14 @@ struct HomeView: View {
                 HStack(spacing: 14) {
                     SheetThumb(data: correction.photo, subject: correction.subject, width: 50)
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(T("next.label")).font(theme.font(.caption, weight: .bold)).foregroundStyle(theme.accent)
+                        Text(T("next.label")).font(.system(.caption, weight: .bold)).foregroundStyle(theme.accent)
                             .textCase(.uppercase)
                         Text(T("next.\(step.key)")).font(theme.heading(.headline)).multilineTextAlignment(.leading)
                         Text("\(correction.subject.title) · \(correction.topic)")
-                            .font(theme.font(.subheadline)).foregroundStyle(.secondary).lineLimit(1)
+                            .font(.system(.subheadline)).foregroundStyle(Color.subtleText).lineLimit(2)
                     }
                     Spacer(minLength: 0)
-                    Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(.secondary)
+                    Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(Color.subtleText)
                 }
                 .padding(16)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -113,9 +166,7 @@ struct HomeView: View {
                 VStack(alignment: .leading, spacing: 10) {
                     Label(T("next.allDone"), systemImage: "checkmark.seal.fill")
                         .font(theme.heading(.headline)).foregroundStyle(Color(hex: 0x2E8B57))
-                    Text(T("next.allDone.body")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                    Button(action: onScan) { Label(T("scan.button"), systemImage: "camera.fill") }
-                        .buttonStyle(.secondary)
+                    Text(T("next.allDone.body")).font(.system(.subheadline)).foregroundStyle(Color.subtleText)
                 }
             }
         }
@@ -162,16 +213,21 @@ struct PaperCard: View {
     let correction: Correction
 
     var body: some View {
-        let grade = GradingScale.current.grade(percent: correction.percent, passMark: GradingScale.currentPassMark)
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .top) {
                 Image(systemName: correction.subject.symbol)
                     .font(.headline).foregroundStyle(theme.accentSecondary)
                 Spacer()
-                GradeStamp(grade: grade, size: 52)
+                if let grade = correction.grade {
+                    GradeStamp(grade: grade, size: 52)
+                } else {
+                    Text(correction.isSettled ? correction.percent.percentText : T("state.open"))
+                        .font(.system(.subheadline, weight: .semibold)).monospacedDigit()
+                        .foregroundStyle(correction.isSettled ? Color.secondary : Color(hex: 0xB86E00))
+                }
             }
             Spacer(minLength: 0)
-            Text(correction.subject.title).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
+            Text(correction.subject.title).font(.system(.caption, weight: .semibold)).foregroundStyle(Color.subtleText)
             Text(correction.topic).font(theme.font(.subheadline, weight: .semibold)).lineLimit(2)
                 .multilineTextAlignment(.leading)
             HStack(spacing: 4) {
@@ -181,7 +237,7 @@ struct PaperCard: View {
                     Text(T("paper.open", correction.practiceOpen))
                 }
             }
-            .font(theme.font(.caption)).foregroundStyle(.secondary)
+            .font(.system(.caption)).foregroundStyle(Color.subtleText)
         }
         .padding(14)
         .frame(width: 156, height: 178, alignment: .topLeading)

@@ -1,1 +1,2 @@
 "NSCameraUsageDescription" = "Wiederwert takes photos of your clothing to estimate brand, condition and resale price.";
+"NSPhotoLibraryAddUsageDescription" = "Wiederwert saves your listing photos to your library when you ask it to.";

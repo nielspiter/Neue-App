@@ -7,6 +7,7 @@ struct ProfileScreen: View {
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
     @State private var profile = DinerProfile(answers: OnboardingStore.load())
+    @State private var dislikesText = DinerProfile(answers: OnboardingStore.load()).dislikes.joined(separator: ", ")
 
     var body: some View {
         NavigationStack {
@@ -32,6 +33,15 @@ struct ProfileScreen: View {
                     Text(T("profile.section.restrictions"))
                 } footer: {
                     Text(T("profile.restrictions.footer"))
+                }
+                Section {
+                    TextField(T("profile.dislikes.placeholder"), text: $dislikesText, axis: .vertical)
+                        .lineLimit(1...3)
+                        .onChange(of: dislikesText) { _, text in profile.dislikes = DinerProfile.parseDislikes(text) }
+                } header: {
+                    Text(T("profile.section.dislikes"))
+                } footer: {
+                    Text(T("profile.dislikes.footer"))
                 }
             }
             .navigationTitle(T("tab.profile"))

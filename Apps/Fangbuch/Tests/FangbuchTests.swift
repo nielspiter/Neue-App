@@ -1,4 +1,5 @@
 import XCTest
+import CoreLocation
 import SwiftData
 import PhotoCore
 @testable import Fangbuch
@@ -112,7 +113,7 @@ final class FangbuchTests: XCTestCase {
     }
 
     func testOtherRegionsAreNotVerified() {
-        XCTAssertEqual(verdict(.pike, .he, day(15, 11), .measured(64)), .notVerified)
+        XCTAssertEqual(verdict(.pike, .sh, day(15, 11), .measured(64)), .notVerified)
         XCTAssertEqual(verdict(.pike, .at, day(15, 11), .measured(64)), .notVerified)
         XCTAssertEqual(verdict(.other, .by, day(15, 11), .measured(64)), .notVerified)
         XCTAssertNil(RulesTables.table(for: .other))
@@ -151,14 +152,41 @@ final class FangbuchTests: XCTestCase {
         XCTAssertTrue(FishingRegion.ni.isVerified)
     }
 
+    func testBadenWuerttemberg() {
+        XCTAssertEqual(verdict(.pike, .bw, day(1, 3), .measured(60)), .closedSeason)
+        // Main: pike closed from 1 February, elsewhere from 15 February.
+        XCTAssertEqual(verdict(.pike, .bw, day(5, 2), .measured(60)), .checkArea)
+        XCTAssertEqual(verdict(.pike, .bw, day(1, 7), .measured(60)), .legal)
+        XCTAssertEqual(verdict(.brown_trout, .bw, day(1, 7), .measured(30)), .checkArea)
+        XCTAssertEqual(verdict(.brown_trout, .bw, day(1, 7), .measured(40)), .legal)
+        XCTAssertEqual(verdict(.whitefish, .bw, day(5, 1), .measured(40)), .closedSeason)
+        XCTAssertEqual(verdict(.sea_trout, .bw, day(1, 7), .measured(60)), .protected)
+    }
+
+    func testHesseHarvestSlot() {
+        XCTAssertEqual(verdict(.pike, .he, day(1, 7), .measured(70)), .legal)
+        XCTAssertEqual(verdict(.pike, .he, day(1, 7), .measured(95)), .oversized)
+        XCTAssertEqual(verdict(.pike, .he, day(1, 7), .measured(89.5)), .borderline)
+        XCTAssertEqual(verdict(.pike, .he, day(1, 7), .measured(45)), .undersized)
+        XCTAssertEqual(verdict(.zander, .he, day(1, 7), .measured(80)), .legal)
+        XCTAssertEqual(verdict(.burbot, .he, day(1, 7), .measured(40)), .protected)
+        XCTAssertTrue(Verdict.oversized.suggestsRelease)
+    }
+
     func testUncertainSpeciesNeverGreen() {
         let low = RuleCheck.evaluate(species: .pike, confidence: "low", alternatives: [], region: .by,
                                      date: day(15, 11), length: .measured(64), calendar: calendar)
         XCTAssertEqual(low.verdict, .confirmSpecies)
-        // Chub is free in Bavaria, ide has a closed season in March: confirm first.
+        // Chub is free in Bavaria, ide has a closed season in March: until confirmed, the stricter ide rule applies.
         let chub = RuleCheck.evaluate(species: .chub, confidence: "medium", alternatives: [.ide], region: .by,
                                       date: day(15, 3), length: .measured(35), calendar: calendar)
-        XCTAssertEqual(chub.verdict, .confirmSpecies)
+        XCTAssertEqual(chub.verdict, .closedSeason)
+        XCTAssertEqual(chub.lookalike, .ide)
+        // Confirmed chub: the look-alike no longer counts.
+        let chubConfirmed = RuleCheck.evaluate(species: .chub, confidence: "confirmed", alternatives: [.ide], region: .by,
+                                               date: day(15, 3), length: .measured(35), calendar: calendar)
+        XCTAssertNil(chubConfirmed.lookalike)
+        XCTAssertNotEqual(chubConfirmed.verdict, .closedSeason)
         // Even a well visible species needs confirmation before green.
         let high = RuleCheck.evaluate(species: .roach, confidence: "high", alternatives: [], region: .by,
                                       date: day(15, 3), length: .measured(20), calendar: calendar)
@@ -206,7 +234,7 @@ final class FangbuchTests: XCTestCase {
         XCTAssertFalse(events[1].starts)
         XCTAssertEqual(calendar.component(.month, from: events[1].date), 5)
         XCTAssertEqual(calendar.component(.day, from: events[1].date), 1)
-        XCTAssertTrue(RuleCheck.upcomingSeasonEvents(targets: [.pike], region: .he, after: day(1, 1), calendar: calendar).isEmpty)
+        XCTAssertTrue(RuleCheck.upcomingSeasonEvents(targets: [.pike], region: .sh, after: day(1, 1), calendar: calendar).isEmpty)
         XCTAssertTrue(RuleCheck.upcomingSeasonEvents(targets: [.perch], region: .by, after: day(1, 1), calendar: calendar).isEmpty)
     }
 
@@ -227,7 +255,7 @@ final class FangbuchTests: XCTestCase {
         profile.apply(to: &back)
         XCTAssertEqual(AnglerProfile(answers: back), profile)
         XCTAssertTrue(FishingRegion.by.isVerified)
-        XCTAssertFalse(FishingRegion.he.isVerified)
+        XCTAssertFalse(FishingRegion.sh.isVerified)
     }
 
     // MARK: Fangbuch
@@ -270,6 +298,45 @@ final class FangbuchTests: XCTestCase {
         XCTAssertEqual(SeasonGoals.goals(catches).first?.done, true)
     }
 
+    /// Fester Testfall Messlatte Nr. 37: ein unbestätigter Fang mit geschätzter Länge erscheint in keiner
+    /// Folgeansicht als sicher, und alle Auswertungen zählen dieselbe Grundmenge.
+    @MainActor
+    func testUncertainCatchNeverLooksSureDownstream() throws {
+        let container = try ModelContainer(for: Catch.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let base = try demo()
+        let sure = Catch(analysis: base, species: .pike, region: .by, lengthCm: 60, measured: true, bait: .softbait,
+                         water: "Ammersee", released: true, photo: nil)
+        let unsure = Catch(analysis: base, region: .by, lengthCm: 70, measured: false, bait: .softbait,
+                           water: "Ammersee", released: false, photo: nil)
+        [sure, unsure].forEach { container.mainContext.insert($0) }
+        let catches = [sure, unsure]
+        XCTAssertFalse(unsure.speciesConfirmed)
+        XCTAssertFalse(unsure.countsAsRecord)
+        XCTAssertNotEqual(unsure.verdict, .legal)
+        // Liste und Teilen: Art markiert, Länge mit "ca."
+        XCTAssertEqual(unsure.displaySpecies, T("species.unconfirmed", unsure.species))
+        XCTAssertEqual(unsure.displayLength, T("length.approx", CatchInsights.cm(70)))
+        XCTAssertTrue(unsure.shareText.contains(T("species.unconfirmed", unsure.species)))
+        XCTAssertTrue(unsure.shareText.contains(T("length.approx", CatchInsights.cm(70))))
+        // Rekorde: eigene Gruppe ohne Rekordlänge, der geschätzte 70er schlägt den gemessenen 60er nicht
+        let records = CatchInsights.records(catches)
+        XCTAssertEqual(records.map(\.count).reduce(0, +), catches.count, "gleiche Grundmenge")
+        let group = records.first { $0.key == CatchInsights.unconfirmedKey }
+        XCTAssertEqual(group?.count, 1)
+        XCTAssertEqual(group?.longestCm, 0)
+        XCTAssertEqual(group?.longestMeasured, false)
+        XCTAssertEqual(group?.estimatedCm, 70, "geschätzt steht als „etwa“ daneben, ohne Rekord")
+        XCTAssertEqual(records.first { $0.key == CatchInsights.speciesKey(FishSpecies.pike.title) }?.longestCm, 60)
+        XCTAssertTrue(CatchInsights.isNewRecord(species: FishSpecies.pike.title, lengthCm: 65, among: catches))
+        XCTAssertEqual(CatchInsights.baitStats(catches).first?.count, 2)
+        XCTAssertEqual(CatchInsights.baitStats(catches).first?.averageCm, 60)
+        // Jahresliste: unbestätigt als eigene Zeile, geschätzte Länge mit "ca."
+        let year = Calendar.current.component(.year, from: .now)
+        let list = CatchInsights.seasonList(catches, year: year)
+        XCTAssertTrue(list.contains(T("species.unconfirmed.group")))
+        XCTAssertTrue(list.contains(T("length.approx", CatchInsights.cm(70))))
+    }
+
     @MainActor
     func testVerdictStoredAndRefreshed() throws {
         let container = try ModelContainer(for: Catch.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
@@ -291,6 +358,91 @@ final class FangbuchTests: XCTestCase {
         item.refreshVerdict()
         XCTAssertEqual(item.verdict, .protected)
         XCTAssertEqual(item.species, FishSpecies.sturgeon.title)
+    }
+
+    @MainActor
+    func testBiteTimes() throws {
+        let container = try ModelContainer(for: Catch.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let base = try demo()
+        let hours = [6, 7, 19, 23]
+        let catches = hours.map { hour in
+            Catch(analysis: base, species: .pike, region: .by, lengthCm: 60, measured: true, bait: .worm, water: "",
+                  released: true, photo: nil, date: calendar.date(from: DateComponents(year: 2026, month: 6, day: 1, hour: hour))!)
+        }
+        catches.forEach { container.mainContext.insert($0) }
+        let times = CatchInsights.biteTimes(catches, calendar: calendar)
+        XCTAssertEqual(times.first { $0.part == .morning }?.count, 2)
+        XCTAssertEqual(times.first { $0.part == .evening }?.count, 1)
+        XCTAssertEqual(times.first { $0.part == .night }?.count, 1)
+        XCTAssertEqual(CatchInsights.biteMonths(catches, calendar: calendar)[5], 4)
+    }
+
+    func testMoonPhase() {
+        // Vollmond 25.01.2024 17:54 UTC, Neumond 11.01.2024 11:57 UTC
+        XCTAssertEqual(CatchInsights.MoonPhase.of(Date(timeIntervalSince1970: 1_706_205_240)), .full)
+        XCTAssertEqual(CatchInsights.MoonPhase.of(Date(timeIntervalSince1970: 1_704_974_220)), .new)
+        XCTAssertEqual(CatchInsights.MoonPhase.of(Date(timeIntervalSince1970: 1_704_974_220 + 7 * 86_400)), .waxing)
+        XCTAssertEqual(CatchInsights.MoonPhase.of(Date(timeIntervalSince1970: 1_706_205_240 + 7 * 86_400)), .waning)
+    }
+
+    func testWeatherHelpers() {
+        XCTAssertEqual(CatchWeather.legalURL.host, "weatherkit.apple.com")
+        XCTAssertEqual(CatchWeather.Sky.from(symbolName: "cloud.bolt.rain"), .storm)
+        XCTAssertEqual(CatchWeather.Sky.from(symbolName: "cloud.drizzle"), .rain)
+        XCTAssertEqual(CatchWeather.Sky.from(symbolName: "sun.max"), .clear)
+        XCTAssertEqual(CatchWeather.Sky.from(symbolName: "cloud"), .cloudy)
+        XCTAssertEqual(CatchWeather.PressureBand.of(1002), .low)
+        XCTAssertEqual(CatchWeather.PressureBand.of(1015), .normal)
+        XCTAssertEqual(CatchWeather.PressureBand.of(1030), .high)
+        let rounded = CatchWeather.rounded(CLLocationCoordinate2D(latitude: 48.137_154, longitude: 11.576_124))
+        XCTAssertEqual(rounded.latitude, 48.14, accuracy: 0.0001)
+        XCTAssertEqual(rounded.longitude, 11.58, accuracy: 0.0001)
+    }
+
+    @MainActor
+    func testWeatherStoredOnCatch() throws {
+        let container = try ModelContainer(for: Catch.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let item = Catch(analysis: try demo(), species: .pike, region: .by, lengthCm: 60, measured: true, bait: .worm,
+                         water: "", released: true, photo: nil)
+        container.mainContext.insert(item)
+        XCTAssertFalse(item.hasWeather)
+        item.apply(.init(temperatureC: 12.34, pressureHPa: 1016.6, sky: .cloudy, trend: .falling),
+                   coordinate: CLLocationCoordinate2D(latitude: 48.14, longitude: 11.58))
+        XCTAssertTrue(item.hasWeather)
+        XCTAssertTrue(item.shareText.contains("60"))
+        XCTAssertFalse(item.shareText.contains("48.14"), "Koordinaten werden nie geteilt")
+        XCTAssertEqual(item.weatherTempC, 12.3)
+        XCTAssertEqual(item.pressureHPa, 1017)
+        XCTAssertEqual(item.pressureTrend, .falling)
+        XCTAssertEqual(CatchInsights.bitePressure([item]).first { $0.band == .normal }?.count, 1)
+    }
+
+    @MainActor
+    func testEstimateNeedsConfirmationBeforeCountingAsMeasured() throws {
+        let container = try ModelContainer(for: Catch.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let estimated = Catch(analysis: try demo(), species: .pike, region: .by, lengthCm: 48, measured: false,
+                              bait: .worm, water: "", released: true, photo: nil)
+        container.mainContext.insert(estimated)
+        // Plus oder Minus ändert eine Schätzung nicht still in einen Messwert.
+        XCTAssertFalse(estimated.changeLength(to: 52))
+        XCTAssertEqual(estimated.lengthCm, 48)
+        XCTAssertFalse(estimated.measured)
+        XCTAssertFalse(estimated.countsAsRecord)
+        // Erst nach der Bestätigung zählt sie als gemessen.
+        estimated.confirmMeasured(52)
+        XCTAssertTrue(estimated.measured)
+        XCTAssertEqual(estimated.lengthCm, 52)
+        XCTAssertTrue(estimated.countsAsRecord)
+        // Ein Messwert lässt sich danach ohne Rückfrage ändern.
+        XCTAssertTrue(estimated.changeLength(to: 53))
+        XCTAssertEqual(estimated.lengthCm, 53)
+    }
+
+    func testCalendarShowsAreaSeasonForEel() {
+        // Aal in Bayern: Schonzeit 1.10.–31.12. nur in bestimmten Gewässern, also „je nach Gewässer“, nicht „offen“.
+        XCTAssertEqual(SeasonCalendarView.status(species: .eel, region: .by, now: day(30, 11), calendar: calendar), .checkArea)
+        XCTAssertEqual(SeasonCalendarView.status(species: .pike, region: .by, now: day(1, 3), calendar: calendar), .closedSeason)
+        XCTAssertNotEqual(SeasonCalendarView.status(species: .eel, region: .by, now: day(1, 7), calendar: calendar), .checkArea)
     }
 
     func testLengthText() {

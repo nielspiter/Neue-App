@@ -1,6 +1,6 @@
 # Kennzahlen Menuewahl
 
-Stand: 2026-11-28 22:35 UTC. 9 von 18 gemessen, 3 unter der Schwelle.
+Stand: 2026-11-29 20:44 UTC. 9 von 18 gemessen, 3 unter der Schwelle.
 Quellen: Rundgang-Roboter (`qualitaet.yml`), KI-Testfotos (`ki-testfotos.yml`), Bildvergleich der Rundgang-Fotos.
 
 | Kennzahl | Wert | Schwelle | Stand | Hinweis |
@@ -22,4 +22,4 @@ Quellen: Rundgang-Roboter (`qualitaet.yml`), KI-Testfotos (`ki-testfotos.yml`), 
 | Knöpfe ohne Vorlese-Beschriftung | noch nicht gemessen | 0 | offen |  |
 | App-Größe | noch nicht gemessen | < 30 MB | offen | Simulator-Debug-Bau, Trendwert |
 | Bild-Ähnlichkeit zur ähnlichsten Schwester-App | noch nicht gemessen | < 90 % (vorläufig) | offen | Grenzwert nach erster Messung festlegen |
-| Gleiche Sätze wie die ähnlichste Schwester-App | 2 % (mit Briefklar) | < 15 % (vorläufig) | erfüllt |  |
+| Gleiche Sätze wie die ähnlichste Schwester-App | 0 % | < 15 % (vorläufig) | erfüllt |  |

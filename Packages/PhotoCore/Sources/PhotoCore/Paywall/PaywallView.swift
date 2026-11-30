@@ -52,6 +52,7 @@ public struct PaywallView: View {
     @Environment(\.theme) private var theme
     @Environment(CoreServices.self) private var core
     @Environment(\.openURL) private var openURL
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     let content: PaywallContent
     let onClose: () -> Void
@@ -60,6 +61,8 @@ public struct PaywallView: View {
     @State private var isPurchasing = false
     @State private var isRestoring = false
     @State private var alert: AlertInfo?
+    /// Die Erinnerung vor Testende wird nur zugesagt, wenn sie auch kommen kann (Mitteilungen erlaubt oder noch offen).
+    @State private var reminderPromise: Reminders.Promise = .ifAllowed
 
     struct AlertInfo: Identifiable {
         let id = UUID()
@@ -83,15 +86,43 @@ public struct PaywallView: View {
     private var bestTrialDays: Int { offers.map { $0.trialDays }.max() ?? 0 }
     /// Nur für automatische Bildschirmfotos (`-showPaywall YES`): Lädt Apple im Simulator keine Abos,
     /// zeigt die Seite Beispielpreise, damit Aufbau, Vorauswahl und Preisangaben prüfbar sind.
+    /// Dasselbe gilt, wenn der Simulator Testpreise in einer fremden Währung liefert (z. B. Dollar bei deutscher Sprache).
     private var showsSamplePrices: Bool {
-        purchases.products.isEmpty && UserDefaults.standard.bool(forKey: "showPaywall")
+        // Nie in der App aus dem App Store: Dort stehen nur Preise, die Apple geliefert hat.
+        #if !DEBUG
+        return false
+        #else
+        guard UserDefaults.standard.bool(forKey: "showPaywall") else { return false }
+        if purchases.products.isEmpty { return true }
+        guard let local = Locale.current.currency?.identifier else { return false }
+        return purchases.products.contains { $0.priceFormatStyle.currencyCode != local }
+        #endif
+    }
+    /// Schon ab großer Schrift (nicht erst bei den Bedienungshilfen-Größen) bleibt unten nur der Kaufknopf fest;
+    /// Kleingedrucktes und Verweise scrollen mit. Sonst verdeckt der Kaufbereich den zweiten Tarif.
+    private var scrollsPurchaseArea: Bool { dynamicTypeSize >= .xxLarge }
+    /// Satz zur Erinnerung vor Testende für den gewählten Tarif. `nil`, wenn nichts zugesagt werden kann
+    /// (kein Gratis-Test, Test zu kurz oder Mitteilungen abgelehnt).
+    private var reminderText: String? {
+        guard selectedTrialDays > 1 else { return nil }
+        switch reminderPromise {
+        case .sure: return L("paywall.trialNote", selectedTrialDays - 1)
+        case .ifAllowed: return L("paywall.trialNote.ask", selectedTrialDays - 1)
+        case .none: return nil
+        }
     }
     /// Angebote in der Reihenfolge Jahr, Monat, Woche.
     private var offers: [PlanOffer] {
         if showsSamplePrices { return PlanOffer.samples(for: purchases.config) }
         let config = purchases.config
-        let subscriptions = [purchases.yearly, purchases.monthly].compactMap { $0 }.map { product in
+        var subscriptions = [purchases.yearly, purchases.monthly].compactMap { $0 }.map { product in
             PlanOffer(product: product, isYearly: product.id == config.yearlyID, trialDays: purchases.trialDays(for: product))
+        }
+        // „Günstiger pro Monat" steht nur da, wenn das Jahr geteilt durch zwölf wirklich unter dem Monatspreis liegt.
+        if let yearly = purchases.yearly, let monthly = purchases.monthly,
+           PlanOffer.yearlyIsCheaperPerMonth(yearly: yearly.price, monthly: monthly.price),
+           let index = subscriptions.firstIndex(where: { $0.isYearly }) {
+            subscriptions[index].badge = L("plan.cheaperPerMonth")
         }
         // Käufe ohne Verlängerung: Zugang auf Zeit, Paket, Einmalkauf.
         var oneTime: [PlanOffer] = []
@@ -106,39 +137,51 @@ public struct PaywallView: View {
             ScrollView {
                 VStack(spacing: 24) {
                     switch theme.layout.paywall {
+                    // In allen Ausführungen stehen die Abos mit Preis direkt unter dem Kopf, also ohne Scrollen
+                    // sichtbar. Die Vorteile folgen darunter.
                     case .timeline:
                         hero
-                        benefitList
-                        if bestTrialDays > 0 { TrialTimeline(days: bestTrialDays) }
                         plans(sideBySide: false)
+                        // Zeitleiste und Erinnerung gelten für den gewählten Tarif und wechseln mit ihm.
+                        if selectedTrialDays > 0 { TrialTimeline(days: selectedTrialDays, promise: reminderPromise) }
+                        benefitList
                     case .comparison:
                         hero
-                        comparisonTable
                         plans(sideBySide: false)
-                        if bestTrialDays > 0 { trialNote }
+                        trialNote
+                        comparisonTable
                     case .spotlight:
                         // Kopf, Vorteile und Abo-Anordnung richten sich nach Knopfform und Menüleiste der App,
                         // damit Apps mit derselben Variante trotzdem verschieden aussehen.
                         spotlightTop
+                        plans(sideBySide: theme.layout.shell != .classic)
+                        trialNote
                         if theme.layout.shell == .floating {
                             Card { benefitList }
                         } else {
                             benefitTiles
                         }
-                        plans(sideBySide: theme.layout.shell != .classic)
-                        if bestTrialDays > 0 { trialNote }
                     case .calm:
+                        // Preis, Abbuchungstag und „was gratis bleibt" stehen ohne Scrollen sichtbar oben.
                         calmTop
-                        calmBenefits
                         plans(sideBySide: false)
                         calmFacts
+                        calmBenefits
                     }
                 }
                 .padding(.horizontal, 22)
                 .padding(.top, theme.layout.paywall == .spotlight ? 0 : 56)
                 .padding(.bottom, 24)
+                // Bei sehr großer Schrift scrollt der Kaufbereich mit, statt die halbe Seite zu verdecken.
+                if scrollsPurchaseArea {
+                    VStack(spacing: 12) { finePrintAndLinks }
+                        .padding(.horizontal, 22)
+                        .padding(.bottom, 16)
+                }
             }
-            .safeAreaInset(edge: .bottom) { bottomBar }
+            .safeAreaInset(edge: .bottom) {
+                if scrollsPurchaseArea { compactBuyBar } else { bottomBar }
+            }
 
             Button {
                 Haptics.tap()
@@ -156,6 +199,7 @@ public struct PaywallView: View {
         }
         .screenBackground()
         .task { await purchases.loadProducts() }
+        .task { reminderPromise = await Reminders.promise() }
         .onChange(of: purchases.hasAccess) { _, hasAccess in
             if hasAccess { onClose() }
         }
@@ -200,12 +244,12 @@ public struct PaywallView: View {
     private var calmTop: some View {
         VStack(spacing: 16) {
             Image(systemName: content.symbol)
-                .font(.system(size: 40, weight: .semibold))
+                .font(.system(size: 32, weight: .semibold))
                 .foregroundStyle(theme.accent)
                 .accessibilityHidden(true)
             headlineTexts
         }
-        .padding(.top, 8)
+        .padding(.top, -12)
     }
 
     /// Vorteile als schlichte Zeilen mit Trennlinien, wie eine Liste in den iPhone-Einstellungen.
@@ -236,7 +280,7 @@ public struct PaywallView: View {
         VStack(alignment: .leading, spacing: 12) {
             if let selected, selected.trialDays > 0, !selected.isOneTime {
                 calmFact("calendar", L("paywall.calm.charge", selected.trialDays, chargeDay(for: selected).formatted(date: .long, time: .omitted)))
-                calmFact("bell", L("paywall.trialNote", max(selected.trialDays - 1, 1)))
+                if let reminderText { calmFact("bell", reminderText) }
             }
             if let freeNote = content.freeNote {
                 calmFact("gift", freeNote)
@@ -431,11 +475,13 @@ public struct PaywallView: View {
         }
     }
 
-    private var trialNote: some View {
-        Label(L("paywall.trialNote", max(bestTrialDays - 1, 1)), systemImage: "bell.badge")
-            .font(theme.font(.footnote))
-            .foregroundStyle(.secondary)
-            .frame(maxWidth: .infinity, alignment: .leading)
+    @ViewBuilder private var trialNote: some View {
+        if let reminderText {
+            Label(reminderText, systemImage: "bell.badge")
+                .font(theme.font(.footnote))
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
     }
 
     // MARK: Abos
@@ -462,7 +508,7 @@ public struct PaywallView: View {
                 }
             }
             .frame(maxWidth: .infinity)
-        } else if sideBySide {
+        } else if sideBySide && !dynamicTypeSize.isAccessibilitySize {
             HStack(alignment: .top, spacing: 10) {
                 ForEach(offers) { offer in
                     PlanTile(offer: offer, selected: offer.id == selected?.id) {
@@ -483,51 +529,84 @@ public struct PaywallView: View {
         }
     }
 
+    /// Kaufbereich bei üblicher Schrift: Knopf, Kleingedrucktes und Verweise fest am unteren Rand.
     private var bottomBar: some View {
         VStack(spacing: 10) {
-            Button {
-                Task { await buy() }
-            } label: {
-                if isPurchasing {
-                    ProgressView().tint(theme.onAccent)
-                } else {
-                    // Der Preis steht direkt auf dem Kauf-Knopf.
-                    VStack(spacing: 2) {
-                        Text(ctaTitle)
-                        if let selected {
-                            Text(selected.isOneTime
-                                 ? L("paywall.cta.once", selected.price)
-                                 : L(selectedTrialDays > 0 ? "paywall.cta.then" : "paywall.cta.price", selected.price, selected.period))
-                                .font(theme.font(.caption, weight: .medium))
-                                .opacity(0.9)
-                        }
-                    }
-                    .padding(.vertical, 6)
-                }
-            }
-            .buttonStyle(.primary)
-            .disabled(selected == nil || isPurchasing)
-
-            if let selected {
-                Text(showsSamplePrices ? L("paywall.fine.sample") + " " + finePrint(for: selected) : finePrint(for: selected))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            HStack(spacing: 18) {
-                Button(L("paywall.restore")) { Task { await restore() } }
-                    .disabled(isRestoring)
-                Button(L("paywall.terms")) { openURL(core.config.legal.terms) }
-                Button(L("paywall.privacy")) { openURL(core.config.legal.privacy) }
-            }
-            .font(.caption.weight(.medium))
-            .foregroundStyle(.secondary)
+            buyButton
+            finePrintAndLinks
         }
         .padding(.horizontal, 22)
         .padding(.top, 12)
         .padding(.bottom, 8)
         .background(.bar)
+    }
+
+    /// Kaufbereich bei großer Schrift: Nur der Knopf bleibt fest und sichtbar, in begrenzter Größe, damit er die Tarife
+    /// nicht verdeckt. Kleingedrucktes und Verweise stehen dann am Ende des Scrollbereichs.
+    private var compactBuyBar: some View {
+        buyButton
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            .padding(.horizontal, 22)
+            .padding(.top, 10)
+            .padding(.bottom, 8)
+            .background(.bar)
+    }
+
+    private var buyButton: some View {
+        Button {
+            Task { await buy() }
+        } label: {
+            if isPurchasing {
+                ProgressView().tint(theme.onAccent)
+            } else {
+                // Der Preis steht direkt auf dem Kauf-Knopf.
+                VStack(spacing: 2) {
+                    Text(ctaTitle)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.7)
+                    if let selected {
+                        Text(selected.isOneTime
+                             ? L("paywall.cta.once", selected.price)
+                             : L(selectedTrialDays > 0 ? "paywall.cta.then" : "paywall.cta.price", selected.price, selected.period))
+                            .font(theme.font(.caption, weight: .medium))
+                            .opacity(0.9)
+                            .lineLimit(2)
+                            .minimumScaleFactor(0.7)
+                    }
+                }
+                .multilineTextAlignment(.center)
+                .padding(.vertical, 6)
+            }
+        }
+        .buttonStyle(.primary)
+        .disabled(selected == nil || isPurchasing)
+    }
+
+    @ViewBuilder private var finePrintAndLinks: some View {
+        if let selected {
+            Text(showsSamplePrices ? L("paywall.fine.sample") + " " + finePrint(for: selected) : finePrint(for: selected))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        // Passen die drei Verweise nicht in eine Zeile, stehen sie untereinander (kein Umbruch mitten im Wort).
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 18) { footerLinks }
+            VStack(spacing: 10) { footerLinks }
+        }
+        .font(.caption.weight(.medium))
+        .foregroundStyle(.secondary)
+    }
+
+    @ViewBuilder private var footerLinks: some View {
+        Button(L("paywall.restore")) { Task { await restore() } }
+            .disabled(isRestoring)
+            .lineLimit(1)
+        Button(L("paywall.terms")) { openURL(core.config.legal.terms) }
+            .lineLimit(1)
+        Button(L("paywall.privacy")) { openURL(core.config.legal.privacy) }
+            .lineLimit(1)
     }
 
     private var ctaTitle: String {
@@ -590,6 +669,8 @@ public struct PaywallView: View {
 /// Ein Abo, so wie es auf der Bezahlseite steht. Kommt von Apple (`product`) oder ist, nur für
 /// automatische Bildschirmfotos, ein Beispiel ohne Kaufmöglichkeit.
 struct PlanOffer: Identifiable {
+    /// Kleines Schild am Angebot. Nur gesetzt, wenn die Aussage nachgerechnet stimmt.
+    var badge: String?
     let id: String
     let title: String
     /// Betrag, den Apple abbucht, fertig formatiert.
@@ -694,6 +775,10 @@ struct PlanOffer: Identifiable {
     }
 
     /// Beispielpreise für Bildschirmfotos: dieselben Abo-Arten, die die App anbietet.
+    static func yearlyIsCheaperPerMonth(yearly: Decimal, monthly: Decimal) -> Bool {
+        yearly > 0 && monthly > 0 && yearly / 12 < monthly
+    }
+
     static func samples(for config: SubscriptionConfig) -> [PlanOffer] {
         func money(_ amount: Double) -> String {
             amount.formatted(.currency(code: "EUR"))
@@ -701,13 +786,17 @@ struct PlanOffer: Identifiable {
         var result: [PlanOffer] = []
         if !config.yearlyID.isEmpty {
             result.append(PlanOffer(
-                id: config.yearlyID, title: L("plan.yearly"), price: money(29.99), period: L("period.year"),
-                weeklyEquivalent: money(29.99 / 52), trialDays: max(config.trialDays, 0), isYearly: true
+                id: config.yearlyID, title: L("plan.yearly"), price: money(config.sampleYearlyPrice), period: L("period.year"),
+                weeklyEquivalent: money(config.sampleYearlyPrice / 52), trialDays: max(config.trialDays, 0), isYearly: true
             ))
         }
         if let monthly = config.monthlyID {
-            result.append(PlanOffer(id: monthly, title: L("plan.monthly"), price: money(4.99), period: L("period.month"),
+            result.append(PlanOffer(id: monthly, title: L("plan.monthly"), price: money(config.sampleMonthlyPrice), period: L("period.month"),
                                     weeklyEquivalent: nil, trialDays: 0, isYearly: false))
+            if let index = result.firstIndex(where: { $0.isYearly }),
+               yearlyIsCheaperPerMonth(yearly: Decimal(config.sampleYearlyPrice), monthly: Decimal(config.sampleMonthlyPrice)) {
+                result[index].badge = L("plan.cheaperPerMonth")
+            }
         }
         var oneTime: [PlanOffer] = []
         if let id = config.oneTime.passID {
@@ -729,44 +818,59 @@ struct PlanRow: View {
     let selected: Bool
     let action: () -> Void
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     private var isYearly: Bool { offer.isYearly }
     private var trialDays: Int { offer.trialDays }
+    /// Bei sehr großer Schrift steht der Preis unter dem Namen statt daneben, sonst bricht er Zeichen für Zeichen um.
+    private var stacksPrice: Bool { dynamicTypeSize.isAccessibilitySize }
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 14) {
+            HStack(alignment: stacksPrice ? .top : .center, spacing: 14) {
                 Image(systemName: selected ? "checkmark.circle.fill" : "circle")
                     .font(.title2)
                     .foregroundStyle(selected ? theme.accent : .secondary)
                 VStack(alignment: .leading, spacing: 3) {
-                    HStack(spacing: 8) {
+                    if stacksPrice {
                         Text(offer.title).font(theme.font(.headline, weight: .semibold))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.8)
-                        if isYearly {
-                            Text(L("plan.best"))
+                            .fixedSize(horizontal: false, vertical: true)
+                        badge
+                        // Preis und Zeitraum dürfen umbrechen, aber nie abgeschnitten werden („29,99 € pro Jahr").
+                        (Text(offer.price).font(theme.font(.headline, weight: .bold)).monospacedDigit()
+                            + Text(" ")
+                            + Text(offer.priceNote).font(.subheadline).foregroundColor(.secondary))
+                            .fixedSize(horizontal: false, vertical: true)
+                    } else {
+                        HStack(spacing: 8) {
+                            Text(offer.title).font(theme.font(.headline, weight: .semibold))
                                 .lineLimit(1)
-                                .fixedSize()
-                                .font(.caption2.weight(.bold))
-                                .foregroundStyle(theme.onAccent)
-                                .padding(.horizontal, 8)
-                                .padding(.vertical, 3)
-                                .background(theme.actionFill, in: Capsule())
+                                .minimumScaleFactor(0.8)
+                            badge
                         }
                     }
                     if trialDays > 0 {
                         Text(L("plan.trialNote", trialDays)).font(.subheadline).foregroundStyle(theme.accent)
+                            .fixedSize(horizontal: false, vertical: true)
                     } else if let perWeek = offer.weeklyEquivalent {
                         Text(L("plan.perWeek", perWeek)).font(.subheadline).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
                     } else if let detail = offer.detail {
                         Text(detail).font(.subheadline).foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 Spacer(minLength: 0)
-                VStack(alignment: .trailing, spacing: 2) {
-                    Text(offer.price).font(theme.font(.headline, weight: .bold)).monospacedDigit()
-                    Text(offer.priceNote).font(.caption).foregroundStyle(.secondary)
+                if !stacksPrice {
+                    VStack(alignment: .trailing, spacing: 2) {
+                        Text(offer.price).font(theme.font(.headline, weight: .bold)).monospacedDigit()
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                        Text(offer.priceNote).font(.caption).foregroundStyle(.secondary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                    }
+                    .fixedSize(horizontal: true, vertical: false)
+                    .layoutPriority(1)
                 }
             }
             .foregroundStyle(.primary)
@@ -775,6 +879,20 @@ struct PlanRow: View {
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    @ViewBuilder private var badge: some View {
+        if let badge = offer.badge {
+            Text(badge)
+                .lineLimit(stacksPrice ? 2 : 1)
+                .minimumScaleFactor(0.7)
+                .fixedSize(horizontal: false, vertical: true)
+                .font(.caption2.weight(.bold))
+                .foregroundStyle(theme.onAccent)
+                .padding(.horizontal, stacksPrice ? 12 : 8)
+                .padding(.vertical, 3)
+                .background(theme.actionFill, in: RoundedRectangle(cornerRadius: stacksPrice ? 12 : 100, style: .continuous))
+        }
     }
 }
 
@@ -791,12 +909,12 @@ struct PlanTile: View {
     var body: some View {
         Button(action: action) {
             VStack(spacing: 6) {
-                Text(isYearly ? L("plan.best") : " ")
+                Text(offer.badge ?? " ")
                     .font(.caption2.weight(.bold))
                     .foregroundStyle(theme.onAccent)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 3)
-                    .background(isYearly ? theme.actionFill : AnyShapeStyle(Color.clear), in: Capsule())
+                    .background(offer.badge != nil ? theme.actionFill : AnyShapeStyle(Color.clear), in: Capsule())
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                 Text(offer.title)
@@ -832,13 +950,16 @@ struct PlanTile: View {
 struct TrialTimeline: View {
     @Environment(\.theme) private var theme
     let days: Int
+    /// Die Zeile zur Erinnerung steht nur da, wenn die Erinnerung auch kommen kann.
+    var promise: Reminders.Promise = .sure
 
     var body: some View {
         Card {
             VStack(alignment: .leading, spacing: 0) {
                 row(icon: "lock.open.fill", title: L("trial.today.title"), detail: L("trial.today.detail"), isFirst: true)
-                if days > 1 {
-                    row(icon: "bell.fill", title: L("trial.reminder.title", days - 1), detail: L("trial.reminder.detail"))
+                if days > 1, promise != .none {
+                    row(icon: "bell.fill", title: L("trial.reminder.title", days - 1),
+                        detail: L(promise == .sure ? "trial.reminder.detail" : "trial.reminder.detail.ask"))
                 }
                 row(icon: "star.fill", title: L("trial.start.title", days), detail: L("trial.start.detail"), isLast: true)
             }

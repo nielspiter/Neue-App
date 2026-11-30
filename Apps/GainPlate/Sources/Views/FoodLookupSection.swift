@@ -1,0 +1,247 @@
+import SwiftUI
+import VisionKit
+import PhotoCore
+
+/// Strichcode und Lebensmittel-Suche über Open Food Facts (Vorlage MacroFactor/Yazio/MyFitnessPal), ohne KI und ohne Abo.
+/// Gesendet wird nur die Strichcode-Nummer bzw. der Suchbegriff (Datenblatt in APP.md).
+struct FoodLookupSection: View {
+    @Environment(\.theme) private var theme
+    let onAdd: (FoodProduct, Double) -> Void
+
+    @State private var query = ScreenshotSupport.foodSearch ?? ""
+    @State private var results: [FoodProduct] = []
+    @State private var state: LookupState = .idle
+    @State private var selected: FoodProduct?
+    @State private var showScanner = false
+
+    enum LookupState: Equatable { case idle, loading, empty, notFound, offline }
+
+    private var language: String { Locale.current.language.languageCode?.identifier ?? "de" }
+
+    var body: some View {
+        Section {
+            // Strichcode als erste und größte Aktion im Blatt (Urteil Runde 1, Punkt 8).
+            if BarcodeScanner.isAvailable {
+                Button {
+                    showScanner = true
+                } label: {
+                    Label(T("food.scan"), systemImage: "barcode.viewfinder")
+                        .font(.body.weight(.semibold))
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(theme.accent)
+                .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+            }
+            HStack {
+                Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                TextField(T("food.placeholder"), text: $query)
+                    .submitLabel(.search)
+                    .autocorrectionDisabled()
+                    .onSubmit { Task { await search() } }
+                if state == .loading { ProgressView() }
+            }
+            switch state {
+            case .empty: hint(T("food.empty"))
+            case .notFound: hint(T("food.notFound"))
+            case .offline: hint(T("food.offline"))
+            case .idle, .loading: EmptyView()
+            }
+            ForEach(results.prefix(8)) { product in
+                Button {
+                    selected = product
+                } label: {
+                    HStack(alignment: .firstTextBaseline) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(product.name).foregroundStyle(.primary).lineLimit(2)
+                            if !product.brand.isEmpty {
+                                Text(product.brand).font(.caption).foregroundStyle(.secondary)
+                            }
+                        }
+                        Spacer()
+                        Text(T("food.per100", Int(product.kcal100), Int(product.protein100.rounded())))
+                            .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                            .multilineTextAlignment(.trailing)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+        } header: {
+            Text(T("food.title"))
+        } footer: {
+            Text(T("food.footer"))
+        }
+        .sheet(item: $selected) { product in
+            PortionSheet(product: product) { grams in onAdd(product, grams) }
+        }
+        .sheet(isPresented: $showScanner) {
+            BarcodeScanner { code in
+                showScanner = false
+                Task { await lookup(code) }
+            }
+            .ignoresSafeArea()
+        }
+        .task {
+            // Nur Bildschirmfotos: `-foodSearch Skyr` sucht gleich los (echte Daten von Open Food Facts).
+            if !query.isEmpty, results.isEmpty { await search() }
+        }
+    }
+
+    private func hint(_ text: String) -> some View {
+        Text(text).font(.footnote).foregroundStyle(.secondary)
+    }
+
+    private func search() async {
+        let q = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard q.count >= 2 else { return }
+        // Eine Strichcode-Nummer im Suchfeld wird direkt nachgeschlagen.
+        if OpenFoodFacts.isValidBarcode(q) { await lookup(q); return }
+        state = .loading
+        do {
+            results = try await OpenFoodFacts.search(q, language: language, region: Locale.current.region?.identifier)
+            state = results.isEmpty ? .empty : .idle
+        } catch {
+            results = []
+            state = .offline
+        }
+    }
+
+    private func lookup(_ code: String) async {
+        state = .loading
+        do {
+            let product = try await OpenFoodFacts.product(code: code, language: language)
+            results = [product]
+            state = .idle
+            selected = product
+            Haptics.success()
+        } catch OpenFoodFacts.LookupError.notFound {
+            results = []
+            state = .notFound
+            Haptics.warning()
+        } catch {
+            results = []
+            state = .offline
+        }
+    }
+}
+
+/// Menge wählen: Portion laut Packung, 100 g oder eigene Grammzahl; Werte rechnen sofort mit.
+struct PortionSheet: View {
+    @Environment(\.theme) private var theme
+    @Environment(\.dismiss) private var dismiss
+    let product: FoodProduct
+    let onAdd: (Double) -> Void
+    @State private var grams: Double?
+
+    init(product: FoodProduct, onAdd: @escaping (Double) -> Void) {
+        self.product = product
+        self.onAdd = onAdd
+        _grams = State(initialValue: product.defaultGrams)
+    }
+
+    private var amount: FoodProduct.Amount { product.amount(grams: grams ?? 0) }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    Text(product.displayName).font(theme.font(.headline, weight: .semibold))
+                    HStack {
+                        Text(T("food.amount"))
+                        Spacer()
+                        TextField("100", value: $grams, format: .number.precision(.fractionLength(0)))
+                            .keyboardType(.numberPad)
+                            .multilineTextAlignment(.trailing)
+                            .frame(width: 80)
+                        Text("g").foregroundStyle(.secondary)
+                    }
+                    HStack(spacing: 8) {
+                        if let serving = product.servingGrams {
+                            chip(T("food.serving", Int(serving)), serving)
+                            chip(T("food.servings2"), serving * 2)
+                        }
+                        chip("100 g", 100)
+                    }
+                } footer: {
+                    Text(T("food.source"))
+                }
+                Section {
+                    HStack(spacing: 10) {
+                        StatTile(value: "\(Int(amount.kcal))", label: "kcal", systemImage: "flame.fill")
+                        StatTile(value: "\(Int(amount.protein)) g", label: T("macro.protein"), systemImage: "bolt.fill")
+                    }
+                    .listRowBackground(Color.clear)
+                }
+            }
+            .navigationTitle(T("food.portion"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(T("quick.add")) {
+                        onAdd(grams ?? 0)
+                        dismiss()
+                    }
+                    .disabled((grams ?? 0) <= 0)
+                }
+            }
+        }
+        .presentationDetents([.medium, .large])
+    }
+
+    private func chip(_ title: String, _ value: Double) -> some View {
+        Button(title) { grams = value }
+            .buttonStyle(.bordered)
+            .tint(grams == value ? theme.accent : .secondary)
+            .font(.subheadline)
+    }
+}
+
+/// Strichcode-Leser der Kamera (VisionKit). Auf Geräten ohne Unterstützung bleibt der Knopf weg.
+struct BarcodeScanner: UIViewControllerRepresentable {
+    let onCode: (String) -> Void
+
+    @MainActor static var isAvailable: Bool {
+        DataScannerViewController.isSupported && DataScannerViewController.isAvailable
+    }
+
+    func makeUIViewController(context: Context) -> DataScannerViewController {
+        let controller = DataScannerViewController(
+            recognizedDataTypes: [.barcode(symbologies: [.ean13, .ean8])],
+            qualityLevel: .balanced,
+            recognizesMultipleItems: false,
+            isHighFrameRateTrackingEnabled: false,
+            isHighlightingEnabled: true
+        )
+        controller.delegate = context.coordinator
+        return controller
+    }
+
+    func updateUIViewController(_ controller: DataScannerViewController, context: Context) {
+        if !controller.isScanning { try? controller.startScanning() }
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator(onCode: onCode) }
+
+    @MainActor
+    final class Coordinator: NSObject, DataScannerViewControllerDelegate {
+        let onCode: (String) -> Void
+        private var done = false
+
+        init(onCode: @escaping (String) -> Void) { self.onCode = onCode }
+
+        func dataScanner(_ dataScanner: DataScannerViewController, didAdd addedItems: [RecognizedItem], allItems: [RecognizedItem]) {
+            guard !done else { return }
+            for item in addedItems {
+                if case .barcode(let barcode) = item, let code = barcode.payloadStringValue, OpenFoodFacts.isValidBarcode(code) {
+                    done = true
+                    dataScanner.stopScanning()
+                    Haptics.tick()
+                    onCode(code)
+                    return
+                }
+            }
+        }
+    }
+}

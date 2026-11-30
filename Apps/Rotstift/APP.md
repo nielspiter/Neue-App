@@ -11,7 +11,7 @@ Erwachsene; die Inhalte sind Arbeiten von Kindern.
 | Name | Rotstift (Arbeitsname) |
 | Bundle-ID | `com.nielspiter.rotstift` |
 | Proxy-ID | `correction` (`proxy/src/recipes/correction.ts`) |
-| Abos | `rotstift.premium.yearly` (Vorschlag 29,99 €, 3 Tage gratis), `rotstift.premium.monthly` (5,99 €), `rotstift.premium.weekly` (2,49 €) |
+| Abos | `rotstift.premium.yearly` (Vorschlag 29,99 €, 7 Tage gratis), `rotstift.premium.monthly` (5,99 €) (kein Wochenabo, Messlatte A4) |
 | Gratis | 3 Korrekturen (unlesbare Fotos zählen nicht) |
 | Aufbau | Menü klassisch, Fragebogen mit Abschnitten, Antworten als Zeilen, linksbündig, direkt zur Kamera, Bezahlseite „Vergleich“, Analyse als Liste zum Abhaken, Hochformat-Rahmen, Fahrplan als nummerierte Karten |
 | Aussehen | Rotstift-Rot `#C62F3A`, Tinten-Blau `#2D4E9E`, Schrift mit Serifen, Karten mit Rand |
@@ -39,5 +39,37 @@ Erwachsene; die Inhalte sind Arbeiten von Kindern.
 - Qualität mit echten Fotos von Handschrift prüfen (besonders Grundschule) und den Prompt danach schärfen.
 - Später möglich: Schweiz (Noten 6 bis 1), Lehrplan-Themen je Klassenstufe, Klassensatz-Modus für Lehrkräfte.
 
+## Datenblatt (Messlatte 3.0, Regel 4)
+
+Gespeichert wird nur auf dem iPhone. Zur Auswertung verlässt das Gerät nur, was hier steht. **Wann:** erst nach der
+Zustimmung zur KI-Auswertung und nur, wenn der Nutzer „Auswerten“ tippt; bei Ablehnung nichts. **An wen:** unseren
+Vermittler (Cloudflare Worker, speichert nichts) und von dort an den KI-Dienst (derzeit OpenAI). Ein gespeichertes
+Ergebnis wird auf dem Gerät wiederverwendet, ohne neuen Versand.
+
+| Feld | Inhalt | Warum |
+|---|---|---|
+| Fotos | bis zu 4, auf dem iPhone verkleinert (längste Seite 1280 px) und neu als JPEG gespeichert, dadurch ohne Ortsangaben. Vor dem Senden: Zeilen mit Name, Vorname, Klasse, Datum oder Schüler im oberen Drittel werden auf dem iPhone schwarz überdeckt (Texterkennung auf dem Gerät), weitere Balken zieht der Nutzer selbst; gesendet und gespeichert wird nur das geschwärzte Foto. Die Erkennung ist eine Hilfe, keine Garantie: Namensfelder werden nach Möglichkeit überdeckt, du prüfst die Vorschau vor dem Senden. | die Auswertung |
+| `app`, `locale`, `region` | App-Kennung, Sprache und Land der App | Antwort in der richtigen Sprache und Rechtslage |
+| `X-Device-Id` | zufällige Kennung dieser Installation, kein Name | Schutz vor Missbrauch (Anfragen je Gerät begrenzen) |
+| `description` | nur, wenn der Nutzer beim Fotografieren selbst etwas eintippt | Hinweis an die KI |
+| `user_question` | nur, wenn der Nutzer im Ergebnis „Frag nach“ nutzt (höchstens 280 Zeichen, dieselben Fotos erneut) | Antwort auf die Rückfrage |
+| `role` | Rolle aus dem Fragebogen (Lehrkraft, Nachhilfe, Eltern) | Ton und Strenge |
+| `level` | Schulstufe aus dem Fragebogen (Grundschule, Sek. I, Oberstufe) | richtige Erwartung an Lösungen |
+
+Belegt am gebauten Stand: `Tests/DataSheetTests.swift` fängt jede Anfrage ab und vergleicht sie Feld für Feld mit dieser Liste.
+
+Nicht gesendet: Name, Adresse, Absender-Angaben für Briefe und PDFs, frühere Ergebnisse, Fotos aus dem Verlauf,
+Kaufdaten. Noch offen (gilt bis dahin höchstens als „teilweise“): Prüfung am gebauten Stand, dass vor der Zustimmung
+und nach Ablehnung kein Aufruf erfolgt, dass die Fotos keine Ortsangaben tragen und dass der Vermittler keine Fotos
+in Fehlerprotokolle schreibt.
+
 ## Wünsche an den Kern
 - Keine zwingenden. Schön wäre: Seiten in der Kamera nachträglich umsortieren oder löschen können.
+
+## Familien-Baustein (Champion der Familie „Prüfen/Erklären“ mit Briefklar)
+Diese Teile sind so gebaut, dass sie sich später als gemeinsamer Baustein herauslösen lassen:
+- **Text-Prüfung** (`TextReview`, `TextCorrection`, `TextReviewCard`): Originaltext mit markierten Fehlern,
+  korrigierte und verbesserte Fassung, Fehler je Art mit Regel. Hängt nur an `T()` und `Theme`, nicht an Rotstift-Daten.
+- **Wiederkehrende Fehler** (`Insights.recurring`): zählt Regeln über alle Einträge (Zahl der Einträge, nicht Treffer).
+- **Fehler-Sammlung + Übungsblatt-PDF** (`MistakeCollectionView`, `PracticeSheet`): Sammlung nach Kategorie, PDF mit
+  getrennten Lösungen. Als Baustein: Einträge als Protokoll (Frage, Fehler, Richtig, Erklärung) statt `CorrectionAnalysis`.

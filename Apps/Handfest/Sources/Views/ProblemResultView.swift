@@ -54,6 +54,13 @@ struct ProblemResultView: View {
                     ImmediateActionsCard(safety: analysis.safety)
                 }
                 costCard
+                if !analysis.assumptions.isEmpty {
+                    TitledCard(title: T("result.assumptions"), systemImage: "list.bullet.clipboard") {
+                        BulletList(items: analysis.assumptions, symbol: "checkmark", tint: theme.accent)
+                        Text(T("result.assumptions.sub")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
                 decisionCard
                 if !analysis.whoPays.isEmpty {
                     TitledCard(title: T("result.whoPays"), systemImage: "person.2.badge.key.fill") {
@@ -124,6 +131,10 @@ struct ProblemResultView: View {
                         KeyValueRow(part.label, value: Euro.range(part.low, part.high, currency: analysis.proCost.currency))
                     }
                 }
+                Label(PriceBasis.text(), systemImage: "mappin.and.ellipse")
+                    .font(theme.font(.caption))
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
@@ -168,13 +179,22 @@ struct ProblemResultView: View {
     }
 }
 
+/// Für welche Lage und welchen Stand die Preise gelten (aus dem Fragebogen und dem Datum der Einschätzung).
+enum PriceBasis {
+    static func text(answers: OnboardingAnswers = OnboardingStore.load(), date: Date = .now) -> String {
+        let area = ["city", "town", "rural"].contains(answers["area"] ?? "") ? T("q.area.\(answers["area"] ?? "")") : T("basis.area.unknown")
+        let region = Locale.current.region.flatMap { Locale.current.localizedString(forRegionCode: $0.identifier) } ?? ""
+        let month = date.formatted(.dateTime.month(.wide).year())
+        return region.isEmpty ? T("basis.text.noRegion", area, month) : T("basis.text", area, region, month)
+    }
+}
+
 /// Profi oder selbst: Kosten, Zeit, Schwierigkeit und Ersparnis nebeneinander.
 struct DIYComparison: View {
     @Environment(\.theme) private var theme
     let analysis: RepairAnalysis
 
     private var currency: String { analysis.proCost.currency }
-    private var savings: Double { max(0, analysis.proCost.normalized.typical - analysis.diy.costMid) }
 
     var body: some View {
         Card(padding: 18) {
@@ -196,8 +216,8 @@ struct DIYComparison: View {
                     Text(T("diy.\(["easy", "moderate", "hard"].contains(analysis.diy.verdict) ? analysis.diy.verdict : "hard")"))
                         .font(theme.font(.subheadline, weight: .semibold))
                     Spacer()
-                    if savings > 0 {
-                        Text(T("result.savings", Euro.amount(savings, currency: currency)))
+                    if let savings = analysis.savingsRange {
+                        Text(T("result.savings", Euro.range(savings.low, savings.high, currency: currency)))
                             .font(theme.font(.subheadline, weight: .bold))
                             .foregroundStyle(theme.accent)
                     }

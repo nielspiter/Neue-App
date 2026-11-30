@@ -60,6 +60,16 @@ enum DensityLevel: Int, CaseIterable, Comparable {
     }
 
     static func < (lhs: DensityLevel, rhs: DensityLevel) -> Bool { lhs.rawValue < rhs.rawValue }
+
+    /// Mittlerer Wert der Stufe auf der inneren Skala: für Kopf-Figur und Pfeile, wenn die gehaltene Stufe gezeigt wird.
+    var representative: Double {
+        switch self {
+        case .dense: return 8.5
+        case .medium: return 6.5
+        case .thin: return 4.5
+        case .veryThin: return 2
+        }
+    }
 }
 
 /// Skala für das Muster: Norwood (eher männlich, 1–7) oder Ludwig (eher weiblich, 1–3).
@@ -122,15 +132,29 @@ struct HairAnalysis: Codable, Equatable {
     var doctorReason: String
     var summary: String
     var note: String
+    /// Direkte Antwort auf die Frage oder Ergänzung des Nutzers ("" ohne Frage). Ältere Checks haben das Feld nicht.
+    var answer: String?
+    /// Zustand der Haare selbst (Glanz, Trockenheit, Bruch, Spliss), ein Satz oder "".
+    var hairCondition: String?
 
     enum CodingKeys: String, CodingKey {
         case usable, issue, confidence, scale, zones, pattern, scalp, summary, note
         case stageLow = "stage_low", stageHigh = "stage_high", densityIndex = "density_index"
         case hairType = "hair_type", scalpNote = "scalp_note", carePlan = "care_plan"
         case changeVsPrevious = "change_vs_previous", comparable, comparableNote = "comparable_note", seeDoctor = "see_doctor", doctorReason = "doctor_reason"
+        case answer, hairCondition = "hair_condition"
     }
 
-    var isUsable: Bool { usable && issue == "none" && !visibleZones.isEmpty }
+    /// Brauchbar ist auch eine Nahaufnahme von Kopfhaut oder Längen ohne Zone (Frage zu Schuppen, Spliss ...).
+    var isUsable: Bool {
+        usable && issue == "none" && (hasZones || scalp != "not_visible" || !(hairCondition ?? "").isEmpty)
+    }
+
+    /// Mindestens eine Zone (Ansatz, Oberkopf, Hinterkopf) bewertet: zählt für den Verlauf.
+    var hasZones: Bool { !visibleZones.isEmpty }
+
+    /// Auswertung für sich: brauchbar, mit Zonen, vergleichbar (gleiche Regel wie `HairCheck.countsForTrend`).
+    var countsForTrend: Bool { isUsable && hasZones && comparable != "no" }
 
     /// Fotos sind laut KI nicht gut mit dem letzten Check vergleichbar (Licht, Winkel, nasses Haar).
     var weakComparison: Bool { comparable == "no" || comparable == "partly" }
@@ -246,6 +270,20 @@ final class HairCheck {
 
     var isCorrected: Bool { CheckCorrection(rawValue: correction) != nil }
 
+    /// Messlatte Nr. 37: die eine Grundmenge für Verlauf, Vergleich, Diagramm, Abzeichen und Bericht.
+    /// Nicht dabei: korrigierte, eingelesene (ohne Auswertung), nicht vergleichbare Checks und Nahaufnahmen ohne Zone.
+    var countsForTrend: Bool { trendExclusion == nil }
+
+    /// Warum ein Check nicht für den Verlauf zählt (Text für Zeile und Bericht), `nil` = zählt.
+    var trendExclusion: String? {
+        if isImported { return T("import.row") }
+        if let fix = CheckCorrection(rawValue: correction) { return T("exclude.corrected", fix.title) }
+        guard let analysis, analysis.isUsable else { return T("exclude.unusable") }
+        if !analysis.hasZones { return T("exclude.closeUp") }
+        if analysis.comparable == "no" { return T("exclude.notComparable") }
+        return nil
+    }
+
     private var otherPhotos: [Data] {
         guard let extraPhotos else { return [] }
         return (try? JSONDecoder().decode([Data].self, from: extraPhotos)) ?? []
@@ -330,5 +368,8 @@ enum CheckCorrection: String, CaseIterable, Identifiable {
 
 extension Array where Element == HairCheck {
     /// Neuester Check, der für Vergleiche taugt (Liste neueste zuerst).
-    var latestReliable: HairCheck? { first { !$0.isCorrected && !$0.isImported } }
+    var latestReliable: HairCheck? { first { $0.countsForTrend } }
+
+    /// Dieselbe Grundmenge für alle Ansichten (Messlatte Nr. 37).
+    var forTrend: [HairCheck] { filter(\.countsForTrend) }
 }

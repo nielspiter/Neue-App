@@ -22,7 +22,7 @@ struct ShadeResultView: View {
     private var analysis: SmileAnalysis { scan.output }
     private var conditions: PhotoConditions { analysis.conditions }
     private var comparability: Comparability { conditions.adjustedComparability(light: light) }
-    private var previous: SmileCheck? { checks.first }
+    private var previous: SmileCheck? { TrendSet.comparable(checks).first }
     private var trend: ShadeTrend? {
         guard let previous, !saved else { return nil }
         return ShadeTrend.between(previous: previous.stage, previousQuality: previous.comparability,

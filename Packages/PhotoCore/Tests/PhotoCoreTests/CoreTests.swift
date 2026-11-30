@@ -2,6 +2,7 @@ import XCTest
 import ImageIO
 import UIKit
 @testable import PhotoCore
+import PhotoCoreShared
 
 final class StreakTests: XCTestCase {
     let calendar = Calendar(identifier: .gregorian)
@@ -388,3 +389,230 @@ final class PhotoStudioTests: XCTestCase {
         XCTAssertEqual(small.size.height, 1024, accuracy: 1)
     }
 }
+
+final class PlanBadgeTests: XCTestCase {
+    func testCheaperPerMonthOnlyWhenTrue() {
+        XCTAssertTrue(PlanOffer.yearlyIsCheaperPerMonth(yearly: 29.99, monthly: 4.99))
+        XCTAssertFalse(PlanOffer.yearlyIsCheaperPerMonth(yearly: 60, monthly: 4.99))
+        let both = PlanOffer.samples(for: SubscriptionConfig(yearlyID: "y", monthlyID: "m"))
+        XCTAssertNotNil(both.first { $0.isYearly }?.badge)
+        let yearlyOnly = PlanOffer.samples(for: SubscriptionConfig(yearlyID: "y"))
+        XCTAssertNil(yearlyOnly.first?.badge)
+    }
+}
+
+final class ProceedsTests: XCTestCase {
+    func testProceedsWithFeeAndOpenShipping() {
+        let market = Marketplace(id: "x", name: "X", systemImage: "tag", tint: .blue, fee: SellerFee(percent: 0.1, fixed: 0.5),
+                                 buyerPaysShipping: false, searchURLTemplate: "https://example.com/?q={q}")
+        let open = market.proceeds(price: 30)
+        XCTAssertTrue(open.isShippingOpen)
+        XCTAssertEqual(open.net, 26.5, accuracy: 0.001)
+        let known = market.proceeds(price: 30, sellerShipping: 4.5)
+        XCTAssertFalse(known.isShippingOpen)
+        XCTAssertEqual(known.net, 22, accuracy: 0.001)
+        XCTAssertFalse(Marketplaces.vinted.proceeds(price: 30).isShippingOpen)
+    }
+}
+
+final class RedactionTests: XCTestCase {
+    func testNameLineInHeaderIsCoveredToTheRightEdgeAndBodyIsLeftAlone() {
+        let lines: [(String, CGRect)] = [
+            ("Name: ________", CGRect(x: 0.1, y: 0.05, width: 0.3, height: 0.03)),
+            ("Aufgabe 1: Nenne den Namen des Flusses", CGRect(x: 0.1, y: 0.6, width: 0.6, height: 0.03))
+        ]
+        let rects = Redaction.rects(from: lines, config: RedactionConfig())
+        XCTAssertEqual(rects.count, 1)
+        XCTAssertEqual(rects[0].maxX, 1, accuracy: 0.001)
+        XCTAssertLessThan(rects[0].minY, 0.05)
+    }
+
+    func testApplyDrawsBlackAndKeepsSize() throws {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let white = UIGraphicsImageRenderer(size: CGSize(width: 100, height: 100), format: format).image { context in
+            UIColor.white.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 100, height: 100))
+        }
+        let redacted = Redaction.apply([CGRect(x: 0, y: 0, width: 1, height: 0.5)], to: white)
+        XCTAssertEqual(redacted.size.width, 100, accuracy: 0.5)
+        let cgImage = try XCTUnwrap(redacted.cgImage)
+        let pixels = try XCTUnwrap(cgImage.dataProvider?.data as Data?)
+        // Erster Bildpunkt (oben links) liegt im Balken, der erste der letzten Zeile darunter.
+        XCTAssertLessThan(pixels[0], 10)
+        XCTAssertLessThan(pixels[1], 10)
+        let lastRow = cgImage.bytesPerRow * (cgImage.height - 1)
+        XCTAssertGreaterThan(pixels[lastRow + 1], 245)
+    }
+
+    func testDragIsNormalizedAndClamped() {
+        let rect = RedactionView.normalized(from: CGPoint(x: 150, y: 20), to: CGPoint(x: 50, y: 60), in: CGSize(width: 100, height: 200))
+        XCTAssertEqual(rect.minX, 0.5, accuracy: 0.001)
+        XCTAssertEqual(rect.maxX, 1, accuracy: 0.001)
+        XCTAssertEqual(rect.height, 0.2, accuracy: 0.001)
+    }
+}
+
+final class LevelReadingTests: XCTestCase {
+    func testUprightAndTilted() {
+        let straight = LevelReading(gravityX: 0, y: -1, z: 0)
+        XCTAssertFalse(straight.isFlat)
+        XCTAssertTrue(straight.isLevel)
+        XCTAssertEqual(straight.deviation, 0, accuracy: 0.01)
+
+        // Zehn Grad nach rechts gekippt.
+        let tilted = LevelReading(gravityX: sin(10 * Double.pi / 180), y: -cos(10 * Double.pi / 180), z: 0)
+        XCTAssertFalse(tilted.isLevel)
+        XCTAssertEqual(tilted.roll, 10, accuracy: 0.01)
+        XCTAssertEqual(LevelReading(gravityX: -sin(10 * Double.pi / 180), y: -cos(10 * Double.pi / 180), z: 0).roll, -10, accuracy: 0.01)
+    }
+
+    func testFlat() {
+        let flat = LevelReading(gravityX: 0, y: 0, z: -1)
+        XCTAssertTrue(flat.isFlat)
+        XCTAssertTrue(flat.isLevel)
+        // Zwölf Grad aus der Waagerechten: liegt noch „flach", ist aber nicht gerade.
+        let off = LevelReading(gravityX: 0, y: -sin(12 * Double.pi / 180), z: -cos(12 * Double.pi / 180))
+        XCTAssertTrue(off.isFlat)
+        XCTAssertFalse(off.isLevel)
+        XCTAssertEqual(off.deviation, 12, accuracy: 0.01)
+        // Ohne Messwert (alles null) stürzt nichts ab.
+        _ = LevelReading(gravityX: 0, y: 0, z: 0)
+    }
+}
+
+final class ResultStateTests: XCTestCase {
+    func testOnlyCertainAnalysisCountsWithoutConfirmation() {
+        XCTAssertEqual(ResultState.afterAnalysis(.high), .confirmed)
+        XCTAssertEqual(ResultState.afterAnalysis(.medium), .open)
+        XCTAssertEqual(ResultState.afterAnalysis(.low), .open)
+        XCTAssertEqual(ResultState.afterAnalysis(nil), .open)
+        XCTAssertTrue(ResultState.confirmed.countsAsCertain)
+        XCTAssertFalse(ResultState.open.countsAsCertain)
+        XCTAssertFalse(ResultState.unclear.countsAsCertain)
+    }
+
+    func testTallyUsesOneBase() {
+        let tally = ResultTally([.confirmed, .open, .unclear, .confirmed, .open])
+        XCTAssertEqual(tally.total, 5)
+        XCTAssertEqual(tally.confirmed, 2)
+        XCTAssertEqual(tally.open + tally.unclear, 3)
+        XCTAssertEqual(tally.confirmed + tally.open + tally.unclear, tally.total)
+        XCTAssertFalse(tally.isSettled)
+        XCTAssertFalse(tally.sumNote.isEmpty)
+        let settled = ResultTally([.confirmed, .confirmed])
+        XCTAssertTrue(settled.isSettled)
+        XCTAssertTrue(settled.sumNote.isEmpty)
+    }
+}
+
+final class SaleFlowTests: XCTestCase {
+    struct Piece: SellableItem {
+        var createdAt = Date(timeIntervalSince1970: 0)
+        var stage: SaleStep = .valued
+        var askingPrice: Double = 0
+        var priceOrigin = ""
+        var listedAt: Date?
+        var soldAt: Date?
+        var soldPrice: Double = 0
+        var listingReadyAt: Date?
+    }
+
+    func testStackStatusFollowsStageAndCheck() {
+        XCTAssertEqual(Piece().stackStatus, .toCheck)
+        XCTAssertEqual(Piece(listingReadyAt: Date()).stackStatus, .ready)
+        XCTAssertEqual(Piece(stage: .listed).stackStatus, .online)
+        XCTAssertEqual(Piece(stage: .sold).stackStatus, .sold)
+        XCTAssertEqual(Piece(stage: .done).stackStatus, .sold)
+    }
+
+    func testGroupsAreOrderedAndNewestFirst() {
+        let old = Piece(createdAt: Date(timeIntervalSince1970: 10))
+        let new = Piece(createdAt: Date(timeIntervalSince1970: 20))
+        let online = Piece(stage: .listed)
+        let groups = SaleStack.groups([old, online, new])
+        XCTAssertEqual(groups.map(\.status), [.toCheck, .online])
+        XCTAssertEqual(groups[0].items.map(\.createdAt), [new.createdAt, old.createdAt])
+    }
+
+    func testOrientationPriceStaysApproximate() {
+        XCTAssertFalse(Piece(askingPrice: 20, priceOrigin: "orientation").hasConfirmedPrice)
+        XCTAssertTrue(Piece(askingPrice: 20, priceOrigin: "").hasConfirmedPrice)
+        XCTAssertTrue(Piece(askingPrice: 20, priceOrigin: "lastSale").hasConfirmedPrice)
+        XCTAssertFalse(Piece(askingPrice: 0, priceOrigin: "own").hasConfirmedPrice)
+        XCTAssertEqual(AskingPriceOrigin.orientation.resultState, .open)
+        XCTAssertNil(SalePrice.text(0, confirmed: true))
+        let sure = SalePrice.text(20, confirmed: true)
+        let rough = SalePrice.text(20, confirmed: false)
+        XCTAssertNotNil(sure)
+        XCTAssertNotEqual(sure, rough)
+        // Eine Summe ist ungefähr, sobald ein Teil nur geschätzt ist; Teile ohne Preis zählen nicht.
+        XCTAssertEqual(SalePrice.sumText([(10, true), (10, false), (0, false)]), SalePrice.text(20, confirmed: false))
+        XCTAssertEqual(SalePrice.sumText([(10, true), (10, true)]), SalePrice.text(20, confirmed: true))
+        XCTAssertNil(SalePrice.sumText([(0, true)]))
+    }
+
+    func testStaleSuggestionNeverBelowFloor() {
+        let now = Date(timeIntervalSince1970: 100 * 86_400)
+        let listed = now.addingTimeInterval(-20 * 86_400)
+        let lower = SaleStack.staleSuggestion(stage: .listed, listedAt: listed, askingPrice: 40, floorPrice: 10, now: now)
+        XCTAssertNotNil(lower)
+        XCTAssertLessThan(lower ?? 99, 40)
+        XCTAssertNil(SaleStack.staleSuggestion(stage: .listed, listedAt: listed, askingPrice: 40, floorPrice: 40, now: now))
+        XCTAssertNil(SaleStack.staleSuggestion(stage: .listed, listedAt: now.addingTimeInterval(-3 * 86_400), askingPrice: 40, floorPrice: 10, now: now))
+        XCTAssertNil(SaleStack.staleSuggestion(stage: .priced, listedAt: listed, askingPrice: 40, floorPrice: 10, now: now))
+    }
+
+    func testListingTextRules() {
+        XCTAssertTrue(ListingRules.isBacked("Levi's", evidence: "Etikett innen"))
+        XCTAssertTrue(ListingRules.isBacked("Levi's", evidence: nil))
+        XCTAssertFalse(ListingRules.isBacked("Levi's", evidence: "  "))
+        XCTAssertFalse(ListingRules.isBacked(" ", evidence: "Etikett"))
+        XCTAssertEqual(ListingRules.shorten("Blaue Jeans von Levis in sehr gutem Zustand", to: 20), "Blaue Jeans von")
+        XCTAssertEqual(ListingRules.shorten("kurz", to: 20), "kurz")
+        XCTAssertEqual(ListingRules.hashtags(["levis", "blue jeans"]), "#levis #bluejeans")
+        XCTAssertEqual(SalePlatform.preselected(lastUsed: "", recommended: "ebay"), .ebay)
+        XCTAssertEqual(SalePlatform.preselected(lastUsed: "kleinanzeigen", recommended: "ebay"), .kleinanzeigen)
+        XCTAssertEqual(SalePlatform.preselected(lastUsed: "", recommended: "?"), .vinted)
+        let edited = ListingRules.applying(["ebay.title": "Neu"], to: (title: "Alt", text: "Text"), platform: .ebay)
+        XCTAssertEqual(edited.title, "Neu")
+        XCTAssertEqual(edited.text, "Text")
+    }
+
+    func testReviewAndCSV() {
+        let now = Date(timeIntervalSince1970: 400 * 86_400)
+        let sold = Piece(createdAt: now.addingTimeInterval(-86_400), stage: .sold, soldAt: now.addingTimeInterval(-3600), soldPrice: 25)
+        let old = Piece(createdAt: now.addingTimeInterval(-30 * 86_400))
+        let week = SalesReview.week([sold, old], now: now)
+        XCTAssertEqual(week.added, 1)
+        XCTAssertEqual(week.sold, 1)
+        XCTAssertEqual(week.earned, 25)
+        let months = SalesReview.monthly([sold, old], months: 3, now: now)
+        XCTAssertEqual(months.count, 3)
+        XCTAssertEqual(months.last?.earned, 25)
+        XCTAssertEqual(SalesReview.csv(header: ["A", "B"], rows: [["x;y", "z"]]), "A;B\n\"x;y\";z")
+    }
+}
+
+final class SharedSnapshotTests: XCTestCase {
+    func testWritesAndReadsWithinOneSuite() {
+        // Im Test gibt es keine App-Gruppe; die Ablage arbeitet dann wie eine eigene Einstellungs-Datei.
+        let name = "core.test.snapshot.\(UUID().uuidString)"
+        let snapshot = SharedSnapshot(appGroup: name)
+        defer { UserDefaults().removePersistentDomain(forName: name) }
+        XCTAssertNil(snapshot.updatedAt)
+        XCTAssertFalse(snapshot.isFromToday())
+        snapshot.set(420.0, for: "kcalLeft")
+        snapshot.set("Abendessen", for: "next")
+        snapshot.set(3, for: "meals")
+        XCTAssertEqual(snapshot.double("kcalLeft"), 420)
+        XCTAssertEqual(snapshot.string("next"), "Abendessen")
+        XCTAssertEqual(snapshot.int("meals"), 3)
+        XCTAssertTrue(snapshot.isFromToday())
+        let tomorrow = Date().addingTimeInterval(36 * 3600)
+        XCTAssertFalse(snapshot.isFromToday(now: tomorrow))
+        snapshot.set(nil as String?, for: "next")
+        XCTAssertNil(snapshot.string("next"))
+    }
+}
+

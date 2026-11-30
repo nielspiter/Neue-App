@@ -19,7 +19,8 @@
   "traces_original": "",
   "traces_statement": "",
   "dishes": [],
-  "note": "Das Foto ist stark unscharf; die Zutatenliste ist nicht lesbar. Es ist erkennbar, dass es sich um eine Packungsrückseite mit Text handelt, aber einzelne Zutaten oder Allergene lassen sich nicht sicher ablesen.",
-  "tip": "Bitte die Rückseite mit der Zutatenliste näher und schärfer fotografieren."
+  "claims": [],
+  "note": "Das Foto ist stark unscharf; der Zutaten- bzw. Allergen-Text ist nicht lesbar. Ich kann daher keine Zutaten sicher auslesen.",
+  "tip": "Bitte die Rückseite mit der Zutatenliste näher, scharf und ohne Verwackeln fotografieren."
  }
 }

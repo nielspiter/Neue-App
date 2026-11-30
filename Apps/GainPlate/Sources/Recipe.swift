@@ -21,11 +21,13 @@ enum Recipe {
             shell: .dock,
             onboardingProgress: .bar,
             onboardingOptions: .rows,
-            entry: .planThenPaywall,
+            entry: .planThenMain,
             paywall: .timeline,
             discovery: .beam,
             captureFrame: .corners,
-            roadmap: .timeline
+            roadmap: .timeline,
+            consent: .cards,
+            privacyLine: .belowShutter
         )
     )
 
@@ -37,8 +39,7 @@ enum Recipe {
         subscriptions: SubscriptionConfig(
             yearlyID: "gainplate.premium.yearly",
             monthlyID: "gainplate.premium.monthly",
-            weeklyID: "gainplate.premium.weekly",
-            trialDays: 3
+            trialDays: 7
         ),
         legal: LegalLinks(
             privacy: URL(string: "https://nielspiter.github.io/Neue-App/gainplate/privacy.html")!,
@@ -47,25 +48,38 @@ enum Recipe {
         ),
         minimumAge: 18,
         showsEatingDisorderHelp: true,
-        showsMedicalDisclaimer: true
+        showsMedicalDisclaimer: true,
+        texts: [
+            "consent.title": T("kern.consent.title"),
+            "consent.send.title": T("kern.consent.send.title"),
+            "consent.send.detail": T("kern.consent.send.detail"),
+            "consent.local.title": T("kern.consent.local.title"),
+            "consent.local.detail": T("kern.consent.local.detail"),
+            "consent.control.title": T("kern.consent.control.title"),
+            "consent.control.detail": T("kern.consent.control.detail"),
+            "consent.agree": T("kern.consent.agree"),
+            "capture.private": T("kern.capture.private")
+        ]
     )
 
     static func paywall(plan: GainPlan?) -> PaywallContent {
         let headline: String
         if let plan {
-            headline = T("paywall.headline.plan", plan.targetWeight.oneDecimal, plan.goalDate.formatted(.dateTime.day().month(.wide)))
+            headline = T("paywall.headline.plan", plan.targetWeight.whole)
         } else {
             headline = T("paywall.headline")
         }
         return PaywallContent(
             headline: headline,
             subheadline: T("paywall.sub"),
+            // Nur, was das Abo wirklich freischaltet (Gegenprüfung 29.11.): unbegrenzte Schätzungen. Freies steht im Hinweis.
             benefits: [
                 PaywallBenefit(systemImage: "camera.viewfinder", text: T("paywall.b.scans")),
-                PaywallBenefit(systemImage: "bolt.heart.fill", text: T("paywall.b.protein")),
-                PaywallBenefit(systemImage: "chart.line.uptrend.xyaxis", text: T("paywall.b.progress")),
+                PaywallBenefit(systemImage: "text.bubble", text: T("paywall.b.text")),
+                PaywallBenefit(systemImage: "slider.horizontal.3", text: T("paywall.b.range")),
                 PaywallBenefit(systemImage: "lightbulb.fill", text: T("paywall.b.tips"))
-            ]
+            ],
+            freeNote: T("paywall.free")
         )
     }
 
@@ -75,13 +89,19 @@ enum Recipe {
             tips: [T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3")],
             analyzingSteps: [T("scan.step.1"), T("scan.step.2"), T("scan.step.3"), T("scan.step.4")],
             descriptionPrompt: T("scan.describe"),
-            context: {
-                [
-                    "remaining_kcal": String(Int(max(remainingKcal, 0))),
-                    "remaining_protein": String(Int(max(remainingProtein, 0)))
-                ]
-            }
+            context: { analysisContext(remainingKcal: remainingKcal, remainingProtein: remainingProtein) }
         )
+    }
+
+    /// Alles, was GainPlate selbst zur Auswertung mitschickt (Datenblatt in APP.md). Beim Text kommt `input = text` dazu,
+    /// den Text selbst setzt der Kern als `description`. Gewicht, Alter, Ziel und Tagebuch gehören bewusst nicht hierher.
+    static func analysisContext(remainingKcal: Double, remainingProtein: Double, isText: Bool = false) -> [String: String] {
+        var context = [
+            "remaining_kcal": String(Int(max(remainingKcal, 0))),
+            "remaining_protein": String(Int(max(remainingProtein, 0)))
+        ]
+        if isText { context["input"] = "text" }
+        return context
     }
 
     static let badges: [Badge] = [
@@ -102,7 +122,12 @@ enum Recipe {
         [
             OnboardingQuestion(
                 id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .info(systemImage: "fork.knife.circle.fill", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
+                // Echtes Beispiel statt Symbol und Häkchenliste (Lehre 3): Foto, Spanne mit Grund, nächster Schritt.
+                kind: .showcase(imageName: "demo-scan", lines: [
+                    ShowcaseLine(T("q.welcome.l1"), detail: T("q.welcome.l1.d"), systemImage: "flame.fill"),
+                    ShowcaseLine(T("q.welcome.l2"), detail: T("q.welcome.l2.d"), systemImage: "target"),
+                    ShowcaseLine(T("q.welcome.l3"), detail: T("q.welcome.l3.d"), systemImage: "barcode.viewfinder")
+                ], footnote: T("q.welcome.foot"))
             ),
             OnboardingQuestion(
                 id: "goal", title: T("q.goal.title"),
@@ -172,11 +197,9 @@ enum Recipe {
                     OnboardingOption("yes", title: T("q.ed.yes")),
                     OnboardingOption("skip", title: T("q.ed.skip"))
                 ])
-            ),
-            OnboardingQuestion(
-                id: "ready", title: T("q.ready.title"), subtitle: T("q.ready.sub"),
-                kind: .info(systemImage: "wand.and.stars", bullets: [T("q.ready.b1"), T("q.ready.b2"), T("q.ready.b3")])
             )
+            // Die frühere Seite „So hilft dir GainPlate“ ist weg: kürzerer Weg zum ersten Foto (Lehre 3);
+            // der Hinweis „Schätzungen, keine medizinische Beratung“ steht auf dem Plan und unter „Heute“.
         ]
     }
 }

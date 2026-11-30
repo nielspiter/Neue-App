@@ -8,6 +8,8 @@ struct ProfileScreen: View {
     @Environment(\.modelContext) private var context
     @Environment(PlanStore.self) private var planStore
     @Environment(BadgeStore.self) private var badges
+    @Query(sort: \Meal.date) private var meals: [Meal]
+    @Query(sort: \WeightEntry.date) private var weights: [WeightEntry]
     @AppStorage("gain.reminders.meals") private var mealReminders = false
     @AppStorage("gain.reminders.weight") private var weightReminder = false
 
@@ -16,6 +18,7 @@ struct ProfileScreen: View {
             CoreSettingsView(onDeleteAllData: deleteAll) {
                 goalsSection
                 remindersSection
+                exportSection
             }
             .navigationTitle(T("tab.profile"))
         }
@@ -38,11 +41,23 @@ struct ProfileScreen: View {
                     LabeledContent(T("macro.protein"), value: "\(plan.proteinTarget.whole) g")
                 }
                 LabeledContent(T("profile.targetWeight"), value: "\(plan.targetWeight.oneDecimal) kg")
-                LabeledContent(T("profile.pace"), value: T("profile.paceValue", plan.weeklyGainKg.formatted(.number.precision(.fractionLength(2)))))
+                LabeledContent(T("profile.pace"), value: T("profile.paceValue", plan.weeklyGainKg.formatted(.number.precision(.fractionLength(0...2)))))
                 Button(T("profile.redo")) {
                     OnboardingStore.reset()
                 }
             }
+        }
+    }
+
+    /// Daten nie einsperren: Export ist immer frei.
+    private var exportSection: some View {
+        Section {
+            ShareLink(item: DiaryExport.make(meals: meals, weights: weights), preview: SharePreview("GainPlate.csv")) {
+                Label(T("export.button"), systemImage: "square.and.arrow.up")
+            }
+            .disabled(meals.isEmpty && weights.isEmpty)
+        } footer: {
+            Text(T("export.footer"))
         }
     }
 
@@ -64,15 +79,7 @@ struct ProfileScreen: View {
     }
 
     private func updateMealReminders(_ on: Bool) async {
-        let ids = ["gain.lunch", "gain.dinner"]
-        Reminders.cancel(ids)
-        guard on else { return }
-        guard await Reminders.requestPermission() else {
-            mealReminders = false
-            return
-        }
-        await Reminders.scheduleDaily(id: ids[0], hour: 13, minute: 0, title: "GainPlate", body: T("rem.lunch"))
-        await Reminders.scheduleDaily(id: ids[1], hour: 19, minute: 30, title: "GainPlate", body: T("rem.dinner"))
+        if !(await MealReminders.set(on)) { mealReminders = false }
     }
 
     private func updateWeightReminder(_ on: Bool) async {
@@ -88,11 +95,31 @@ struct ProfileScreen: View {
     private func deleteAll() {
         try? context.delete(model: Meal.self)
         try? context.delete(model: WeightEntry.self)
+        try? context.delete(model: BodyMeasure.self)
+        try? context.delete(model: ProgressPhoto.self)
+        ProgressPhotoFiles.standard.removeAll()
         try? context.save()
+        GainWidgetValues.clear(GainWidget.store)
         planStore.plan = nil
         badges.reset()
         mealReminders = false
         weightReminder = false
         Reminders.cancel(["gain.lunch", "gain.dinner", "gain.weight"])
+    }
+}
+
+/// Erinnerung an Mittag und Abend: im Profil schaltbar und einmal nach der ersten Mahlzeit angeboten.
+enum MealReminders {
+    static let ids = ["gain.lunch", "gain.dinner"]
+
+    /// Gibt zurück, ob die Erinnerungen jetzt an sind (ohne Erlaubnis für Mitteilungen: aus).
+    @discardableResult
+    static func set(_ on: Bool) async -> Bool {
+        Reminders.cancel(ids)
+        guard on else { return false }
+        guard await Reminders.requestPermission() else { return false }
+        await Reminders.scheduleDaily(id: ids[0], hour: 13, minute: 0, title: "GainPlate", body: T("rem.lunch"))
+        await Reminders.scheduleDaily(id: ids[1], hour: 19, minute: 30, title: "GainPlate", body: T("rem.dinner"))
+        return true
     }
 }

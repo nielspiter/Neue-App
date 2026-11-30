@@ -13,5 +13,5 @@ extension Double {
     /// Ganze Zahl mit Tausenderpunkt, z. B. "2.450".
     var whole: String { formatted(.number.precision(.fractionLength(0))) }
     /// Eine Nachkommastelle, z. B. "72,5".
-    var oneDecimal: String { formatted(.number.precision(.fractionLength(1))) }
+    var oneDecimal: String { formatted(.number.precision(.fractionLength(0...1))) }
 }

@@ -13,11 +13,22 @@ struct LetterResultView: View {
     let analysis: LetterAnalysis
     let isDemo: Bool
     let onRetake: () -> Void
+    /// Rückfrage, die in diesem Ergebnis beantwortet ist.
+    var question: String? = nil
+    var asksLeft: Int = 0
+    var onAsk: (String) -> Void = { _ in }
     /// Schließen; `true`, wenn der Brief gespeichert wurde.
     let onDone: (Bool) -> Void
 
     @State private var savedCase: LetterCase?
     @State private var showCase = false
+    @State private var receivedAt = Date.now
+    @State private var receiptConfirmed = false
+    @State private var showCalendar = false
+
+    private var plan: DeadlineRules.Plan {
+        DeadlineRules.plan(for: analysis, receivedAt: receiptConfirmed ? receivedAt : nil)
+    }
 
     var body: some View {
         NavigationStack {
@@ -36,6 +47,16 @@ struct LetterResultView: View {
             }
             .navigationDestination(isPresented: $showCase) {
                 if let savedCase { LetterDetailView(item: savedCase) }
+            }
+            .sheet(isPresented: $showCalendar) {
+                if let date = plan.date {
+                    CalendarSheet(title: T("calendar.title", analysis.subject), date: date,
+                                  notes: analysis.deadline.description) { showCalendar = false }
+                        .ignoresSafeArea()
+                }
+            }
+            .onAppear {
+                receivedAt = DeadlineRules.suggestedReceipt(letterDate: analysis.dateOfLetter, country: Letters.country)
             }
         }
     }
@@ -63,11 +84,21 @@ struct LetterResultView: View {
             VStack(alignment: .leading, spacing: 16) {
                 LetterHeader(analysis: analysis)
                     .padding(.top, 4)
+                if let question, !analysis.answer.isEmpty {
+                    AnswerCard(question: question, answer: analysis.answer)
+                }
+                ScamCard(signs: ScamCheck.signs(for: analysis))
+                if plan.asksForReceipt {
+                    ReceiptCard(receivedAt: $receivedAt, confirmed: $receiptConfirmed, letterDate: analysis.dateOfLetter)
+                }
                 DeadlineBanner(
-                    deadline: analysis.deadlineDate,
+                    deadline: plan.date,
                     description: analysis.deadline.description,
                     urgency: analysis.urgencyLevel,
-                    isEstimated: analysis.deadline.isEstimated
+                    isEstimated: plan.isEstimated,
+                    calculation: plan.calculation,
+                    quote: analysis.deadline.quote,
+                    onCalendar: { showCalendar = true }
                 )
                 PlainWordsCard(analysis: analysis)
                 if !analysis.steps.isEmpty {
@@ -76,13 +107,16 @@ struct LetterResultView: View {
                 }
                 Group {
                     FactsCard(amounts: analysis.amounts, references: analysis.references)
-                    ReplyCard(reply: analysis.reply, onUsed: { badges.evaluate("replied", when: true) })
+                    ReplyCard(analysis: analysis, onUsed: { badges.evaluate("replied", when: true) })
                     TermsCard(terms: analysis.terms)
                     HelpCard(help: analysis.help)
                 }
                 if !analysis.note.isEmpty {
                     Label(analysis.note, systemImage: "exclamationmark.bubble")
                         .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                }
+                if !isDemo {
+                    AskCard(asksLeft: asksLeft, suggestions: [T("ask.suggest.1"), T("ask.suggest.2"), T("ask.suggest.3")], onAsk: onAsk)
                 }
                 if isDemo { DemoPill() }
                 LegalNote()
@@ -115,7 +149,7 @@ struct LetterResultView: View {
         Haptics.tap()
         if savedCase == nil {
             let pages = images.compactMap { ImagePrep.uploadJPEG(ImagePrep.resized($0, maxSide: 1400)) }
-            let item = LetterCase(analysis: analysis, pages: pages)
+            let item = LetterCase(analysis: analysis, pages: pages, receivedAt: receiptConfirmed ? receivedAt : nil)
             context.insert(item)
             try? context.save()
             savedCase = item

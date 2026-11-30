@@ -212,6 +212,14 @@ final class CollectedCard {
     var marketLink: String = ""
     /// Zur Verkaufsliste hinzugefügt.
     var forTrade: Bool = false
+    /// Erkennung bestätigt. Bei unsicherer Erkennung `false`, bis der Nutzer die Karte bestätigt oder eine andere wählt:
+    /// so lange kein Preis und nicht in der Summe (Messlatte Nr. 37).
+    var identityConfirmed: Bool = true
+    /// Eigener Preis des Nutzers, z. B. aus verkauften Artikeln (0 = keiner), mit Datum.
+    var ownPrice: Double = 0
+    var ownPriceAt: Date?
+    /// Gespeicherte Marktpreise je Monat (JSON aus `PricePoint`), für den Wertverlauf.
+    var priceHistoryData: Data?
 
     init(analysis: CardAnalysis, photo: Data?) {
         self.name = analysis.card.name
@@ -234,11 +242,67 @@ final class CollectedCard {
         marketSource = quote.source
         marketCheckedAt = quote.fetchedAt
         marketLink = quote.link?.absoluteString ?? ""
+        priceHistory = PricePoint.merge(priceHistory, with: quote)
+    }
+
+    /// Marktpreise je Monat (höchstens einer pro Monat, der neueste zählt).
+    var priceHistory: [PricePoint] {
+        get { priceHistoryData.flatMap { try? JSONDecoder().decode([PricePoint].self, from: $0) } ?? [] }
+        set { priceHistoryData = try? JSONEncoder().encode(newValue) }
+    }
+
+    /// Andere Ausgabe gewählt (ohne neue Auswertung): Angaben übernehmen, die alte Schätzung gilt nicht mehr.
+    func choose(_ candidate: CardCandidate) {
+        guard var analysis = self.analysis else { return }
+        analysis.card.name = candidate.name.isEmpty ? analysis.card.name : candidate.name
+        analysis.card.nameEn = candidate.name.isEmpty ? analysis.card.nameEn : ""
+        analysis.card.setName = candidate.setName
+        analysis.card.setCode = ""
+        analysis.card.number = candidate.number
+        analysis.card.variant = candidate.variant
+        analysis.price = PriceEstimate(low: 0, typical: 0, high: 0, currency: analysis.price.normalized.currency)
+        analysis.markets = []
+        analysis.grading.gradedValue = 0
+        analysis.alternatives = []
+        analysis.searchQuery = ""
+        analysisData = try? JSONEncoder().encode(analysis)
+        name = analysis.card.name
+        setName = analysis.card.setName
+        number = analysis.card.number
+        marketPrice = 0
+        marketSource = ""
+        marketLink = ""
+        marketCheckedAt = nil
+        priceHistoryData = nil
+        identityConfirmed = true
     }
 
     var liveQuote: LiveQuote? {
         guard marketPrice > 0, let marketCheckedAt else { return nil }
         return LiveQuote(trend: marketPrice, currency: marketCurrency, source: marketSource, fetchedAt: marketCheckedAt,
                   link: LivePrices.safeLink(marketLink))
+    }
+}
+
+/// Ein gespeicherter Marktpreis (Near Mint) eines Monats, mit Quelle. Grundlage für den Wertverlauf.
+struct PricePoint: Codable, Equatable {
+    /// Monat als "2026-11".
+    var month: String
+    var trend: Double
+    var currency: String
+    var source: String
+
+    static func monthKey(_ date: Date) -> String {
+        let parts = Calendar(identifier: .gregorian).dateComponents([.year, .month], from: date)
+        return String(format: "%04d-%02d", parts.year ?? 0, parts.month ?? 0)
+    }
+
+    /// Fügt den neuen Preis ein; im selben Monat ersetzt er den alten. Höchstens 36 Monate.
+    static func merge(_ points: [PricePoint], with quote: LiveQuote) -> [PricePoint] {
+        let point = PricePoint(month: monthKey(quote.fetchedAt), trend: quote.trend, currency: quote.currency, source: quote.source)
+        var result = points.filter { $0.month != point.month }
+        result.append(point)
+        result.sort { $0.month < $1.month }
+        return Array(result.suffix(36))
     }
 }

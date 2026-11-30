@@ -6,65 +6,93 @@
   "license": "CC BY-SA 4.0"
  },
  "antwort": {
-  "is_fashion_item": false,
+  "is_fashion_item": true,
   "item": {
-   "title": "",
+   "title": "Fahrrad",
    "brand": "",
-   "category": "",
+   "category": "Fahrrad",
    "size": "",
-   "color": "",
-   "material": "",
-   "audience": "unknown"
+   "color": "silber/schwarz",
+   "material": "vermutlich Metall",
+   "audience": "unisex"
   },
   "brand_confidence": "low",
+  "item_group": "other",
+  "price_class": "no_name",
+  "brand_clues": [],
+  "material_basis": "visual",
+  "tags_attached": false,
+  "close_up": false,
+  "luxury_suspected": false,
+  "new_price": 0,
+  "notable": "",
+  "asking_price_seen": 0,
+  "price_reason": "Ein gebrauchtes Fahrrad ohne erkennbare Marke oder Modellangabe erzielt privat meist nur einen mittleren zweistelligen Betrag; der sichtbare Zustand wirkt gebraucht, aber fahrbereit nicht beurteilbar.",
+  "evidence": {
+   "kind": "Form und Lenker eines Fahrrads",
+   "brand": "",
+   "size": "",
+   "material": "Rahmen und Komponenten optisch"
+  },
   "condition": {
    "grade": "good",
-   "flaws": [],
-   "summary": "Auf dem Foto ist kein Kleidungs-, Schuh-, Taschen- oder Accessoire-Artikel erkennbar, sondern eine Straße mit Fahrrad und Gebäudefassade."
+   "flaws": [
+    "sichtbare Gebrauchsspuren",
+    "mögliche Verschmutzung/Abnutzung an Rahmen und Anbauteilen"
+   ],
+   "summary": "Der Zustand wirkt gebraucht; die Funktion wurde auf dem Foto nicht getestet."
   },
   "price": {
-   "low": 0,
-   "typical": 0,
-   "high": 0,
+   "low": 60,
+   "typical": 110,
+   "high": 160,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 0,
-    "typical": 0,
-    "high": 0,
-    "sell_days": 0,
-    "note": "Nicht passend, da kein Fashion-Artikel erkennbar ist."
+    "low": 50,
+    "typical": 100,
+    "high": 140,
+    "sell_days": 30,
+    "note": "Für Fahrräder eher weniger passend, aber bei Abholung und günstigen Preisen möglich."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 0,
-    "typical": 0,
-    "high": 0,
-    "sell_days": 0,
-    "note": "Nicht passend, da kein Fashion-Artikel erkennbar ist."
+    "low": 60,
+    "typical": 110,
+    "high": 160,
+    "sell_days": 14,
+    "note": "Lokale Abholung passt hier am besten, besonders für sperrige Artikel wie Fahrräder."
    },
    {
     "marketplace": "ebay",
-    "low": 0,
-    "typical": 0,
-    "high": 0,
-    "sell_days": 0,
-    "note": "Nicht passend, da kein Fashion-Artikel erkennbar ist."
+    "low": 55,
+    "typical": 100,
+    "high": 150,
+    "sell_days": 21,
+    "note": "Gut für Reichweite, aber Versand ist bei Fahrrädern unpraktisch."
    }
   ],
-  "best_market": "vinted",
+  "best_market": "kleinanzeigen",
   "listing": {
-   "title": "",
-   "description": "",
-   "hashtags": []
+   "title": "Fahrrad silber/schwarz",
+   "description": "Verkaufe ein gebrauchtes Fahrrad in silber/schwarz. Der Zustand ist gebraucht mit sichtbaren Gebrauchsspuren. Die Funktion wurde auf dem Foto nicht getestet. Privatverkauf.",
+   "hashtags": [
+    "Fahrrad",
+    "gebraucht",
+    "Abholung",
+    "Citybike",
+    "Zweirad"
+   ]
   },
   "tips": [
-   "Es ist kein bekleidungsbezogener Verkaufsartikel erkennbar.",
-   "Bitte ein Foto des eigentlichen Artikels hochladen, damit ich den Wiederverkaufswert schätzen kann."
+   "Rahmen, Antrieb und Reifen sauber fotografieren.",
+   "Marke, Rahmengröße und Schaltung in der Anzeige angeben, falls bekannt.",
+   "Am besten mit Abholung anbieten, das erhöht die Verkaufschancen."
   ],
-  "search_query": "",
-  "note": "Das Foto zeigt kein Fashion-Item, daher ist keine sinnvolle Preisbewertung möglich."
+  "search_query": "gebrauchtes Fahrrad",
+  "note": "Marke, Modell und technische Funktion sind auf dem Foto nicht erkennbar.",
+  "price_source": "model"
  }
 }

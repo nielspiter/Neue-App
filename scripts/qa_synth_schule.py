@@ -90,6 +90,7 @@ SEITEN = {
         "Er heißt Bello und frisst fil.",
         "Wir schpielen jeden Tag im Garten.",
     ]),
+    "leer": ("caveat", 78, []),  # leere linierte Seite (Rotstift: keine Aufgabe erkennbar)
     "ma-einmaleins": ("caveat", 84, [
         "Mathe  –  Rechnen", "",
         "a)  7 · 8 = 54",

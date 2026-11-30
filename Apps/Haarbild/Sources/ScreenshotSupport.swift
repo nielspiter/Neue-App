@@ -8,6 +8,18 @@ import PhotoCore
 enum ScreenshotSupport {
     static var startTab: String? { UserDefaults.standard.string(forKey: "startTab") }
     static var showGuide: Bool { UserDefaults.standard.bool(forKey: "showGuide") }
+    /// Nur für das Bildschirmfoto-Werkzeug: Kamera statt Zustimmung oder Ergebnis zeigen. Greift nur in Test-Builds
+    /// und nur, wenn alle drei Startargumente gesetzt sind (`-shotScan YES -shotConsent YES -shotCamera YES`).
+    /// In der App aus dem App Store oder TestFlight (Release) ist es immer aus.
+    static var showCamera: Bool { showCamera(defaults: .standard) }
+
+    static func showCamera(defaults: UserDefaults) -> Bool {
+        #if DEBUG
+        return defaults.bool(forKey: "shotCamera") && defaults.bool(forKey: "shotScan") && defaults.bool(forKey: "shotConsent")
+        #else
+        return false
+        #endif
+    }
 
     static func seedIfRequested(context: ModelContext, planStore: PlanStore, badges: BadgeStore) {
         guard UserDefaults.standard.bool(forKey: "seedDemo") else { return }
@@ -23,7 +35,7 @@ enum ScreenshotSupport {
             ]),
             now: start
         )
-        // Drei Checks mit ruhiger, realistischer Entwicklung (Ansatz stabil, Oberkopf leicht besser).
+        // Drei Checks, eine stimmige Geschichte: kleine Schwankungen unter der Schwelle, also überall „kein deutlicher Unterschied“.
         let steps: [(days: Int, hairline: Double, top: Double, crown: Double)] = [
             (-58, 5, 5.5, 6.5),
             (-30, 5, 6, 6.5),
@@ -47,7 +59,7 @@ enum ScreenshotSupport {
                     CareSuggestion(title: T("demo.care.2"), detail: T("demo.care.2.d"), reason: T("demo.care.2.r"), frequency: "per_wash"),
                     CareSuggestion(title: T("demo.care.3"), detail: T("demo.care.3.d"), reason: T("demo.care.3.r"), frequency: "weekly")
                 ],
-                changeVsPrevious: index > 0 ? T("demo.change") : "",
+                changeVsPrevious: "",
                 comparable: index > 0 ? "yes" : "first", comparableNote: "",
                 seeDoctor: false, doctorReason: "",
                 summary: T("demo.summary"), note: ""

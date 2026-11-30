@@ -7,7 +7,7 @@
  },
  "antwort": {
   "is_food": false,
-  "meal_name": "Kein Essen sichtbar",
+  "meal_name": "Restaurant-Schaufenster mit Speisekarte und Deko",
   "items": [],
   "total": {
    "kcal": 0,
@@ -15,8 +15,11 @@
    "carbs_g": 0,
    "fat_g": 0
   },
-  "confidence": "high",
-  "gain_tip": "Füge zu einer Mahlzeit ein Glas Milch hinzu: +130 kcal, +7 g Protein.",
-  "note": "Auf dem Bild ist nur die Außenseite eines Restaurants mit Speisen im Schaufenster zu sehen, kein konkretes Gericht auf einem Teller."
+  "confidence": "low",
+  "confidence_reason": "Es ist kein einzelnes Gericht zu sehen, sondern nur die Außenansicht eines Restaurants mit Auslage und Schildern.",
+  "mixed_dish": false,
+  "hidden_fat": "unlikely",
+  "gain_tip": "",
+  "note": "Kein essbares Gericht erkennbar."
  }
 }

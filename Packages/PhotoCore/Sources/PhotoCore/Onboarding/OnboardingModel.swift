@@ -6,11 +6,29 @@ public struct OnboardingOption: Identifiable, Hashable, Sendable {
     public let title: String
     public let subtitle: String?
     public let systemImage: String?
+    /// Bei Mehrfachauswahl: Diese Antwort schließt alle anderen aus (z. B. „Nichts davon").
+    /// Die Kennung `none` gilt immer als ausschließend.
+    public let isExclusive: Bool
 
-    public init(_ id: String, title: String, subtitle: String? = nil, systemImage: String? = nil) {
+    public init(_ id: String, title: String, subtitle: String? = nil, systemImage: String? = nil, isExclusive: Bool = false) {
+        self.isExclusive = isExclusive || id == "none"
         self.id = id
         self.title = title
         self.subtitle = subtitle
+        self.systemImage = systemImage
+    }
+}
+
+/// Eine Ergebniszeile unter dem Beispielfoto der Begrüßung, z. B. „go → went" und „simple past".
+public struct ShowcaseLine: Identifiable, Hashable, Sendable {
+    public var id: String { title + (detail ?? "") }
+    public let title: String
+    public let detail: String?
+    public let systemImage: String?
+
+    public init(_ title: String, detail: String? = nil, systemImage: String? = nil) {
+        self.title = title
+        self.detail = detail
         self.systemImage = systemImage
     }
 }
@@ -20,6 +38,10 @@ public struct OnboardingQuestion: Identifiable {
     public enum Kind {
         /// Erklärseite ohne Antwort.
         case info(systemImage: String, bullets: [String])
+        /// Erklärseite mit einem echten Beispiel: Foto aus der App (Dateiname oder Bilder-Katalog), darunter
+        /// zwei bis drei Ergebniszeilen und ein kleiner Satz (z. B. was gratis ist). Zeigt, was die App kann,
+        /// statt es nur zu behaupten. Das Beispiel muss ein echtes Ergebnis der App sein.
+        case showcase(imageName: String, lines: [ShowcaseLine], footnote: String?)
         /// Eine Antwort aus mehreren.
         case choice([OnboardingOption])
         /// Mehrere Antworten möglich (gespeichert als Komma-Liste).
@@ -36,14 +58,18 @@ public struct OnboardingQuestion: Identifiable {
     public let kind: Kind
     /// Frage nur zeigen, wenn diese Bedingung erfüllt ist.
     public let isVisible: (OnboardingAnswers) -> Bool
+    /// Frage darf ohne Antwort übersprungen werden („Überspringen" unter dem Knopf).
+    public let isSkippable: Bool
 
     public init(
         id: String,
         title: String,
         subtitle: String? = nil,
         kind: Kind,
+        isSkippable: Bool = false,
         isVisible: @escaping (OnboardingAnswers) -> Bool = { _ in true }
     ) {
+        self.isSkippable = isSkippable
         self.id = id
         self.title = title
         self.subtitle = subtitle
@@ -53,6 +79,7 @@ public struct OnboardingQuestion: Identifiable {
 
     var needsAnswer: Bool {
         if case .info = kind { return false }
+        if case .showcase = kind { return false }
         return true
     }
 }

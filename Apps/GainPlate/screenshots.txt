@@ -1,11 +1,32 @@
-# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
+# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Größte Schrift: Bezahlseite für A19.
 1-fragebogen -shotStage 0
-2-plan -shotStage 1 -seedDemo YES
-3-start -shotStage 2 -seedDemo YES
+3b-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
-4-verlauf -shotStage 2 -seedDemo YES -startTab diary
+4b-portion -shotStage 2 -seedDemo YES -shotScan YES -shotPortion 1.5
+4c-erinnerung -shotStage 2 -seedDemo YES -shotScan YES -shotReminderAsk YES
+3c-ohne-foto -shotStage 2 -seedDemo YES -showQuickAdd YES
+3d-mahlzeiten -shotStage 2 -seedDemo YES -scrollTo meals
 5-fortschritt -shotStage 2 -seedDemo YES -startTab progress
 6-profil -shotStage 2 -seedDemo YES -startTab profile
+2-plan -shotStage 1 -seedDemo YES
+3-start -shotStage 2 -seedDemo YES
+4-verlauf -shotStage 2 -seedDemo YES -startTab diary
+3e-wochenplan -shotStage 2 -seedDemo YES -showWeekPlan YES -weekOpenDish YES
+5b-koerpermasse -shotStage 2 -seedDemo YES -startTab progress -scrollTo measures
+5c-fortschrittsfotos -shotStage 2 -seedDemo YES -startTab progress -scrollTo photos
+3f-einkauf -shotStage 2 -seedDemo YES -showWeekPlan YES -weekTab 1
+1b-alter -shotStage 0 -shotQuestion 3
 7-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+9a-start-gross -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXXXL
+9b-verlauf-gross -shotStage 2 -seedDemo YES -startTab diary -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXXXL
+9c-ergebnis-gross -shotStage 2 -seedDemo YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXXXL
+9d-bezahlseite-gross -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXXXL
+9e-begruessung-gross -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXXXL
+bezahlseite-groesste-schrift -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
 8-start-dunkel -shotStage 2 -seedDemo YES -startTab today
+8b-verlauf-dunkel -shotStage 2 -seedDemo YES -startTab diary
+8c-ergebnis-dunkel -shotStage 2 -seedDemo YES -shotScan YES
+8d-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
+light
+2b-hilfe -shotStage 1 -seedDemo YES -seedED YES -scrollTo safety

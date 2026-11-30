@@ -54,6 +54,18 @@ enum Nutrient: String, CaseIterable, Codable, Identifiable, Sendable {
         return T("amount.approx", Int(value.rounded()), unit)
     }
 
+    /// Messlatte Nr. 38 (keine Scheinzahlen): Was aus einem Foto geschätzt ist, steht nur als breite Spanne mit „etwa“,
+    /// z. B. „etwa 16–24 g“. Die Breite folgt der Sicherheit (±20 %, ±30 %, ±50 %).
+    func span(_ value: Double, certainty: Certainty = .medium) -> String {
+        guard value >= 1 else { return value <= 0 ? "0 \(unit)" : T("amount.below1", unit) }
+        return T("amount.span", certainty.roughSpan(value), unit)
+    }
+
+    /// Menge eines gespeicherten Tellers: aus der Tabelle gerechnet als Zahl, aus einem Foto nur als Spanne.
+    func shown(_ value: Double, source: String, confidence: String) -> String {
+        source == "table" ? format(value) : span(value, certainty: .from(confidence))
+    }
+
     /// Menge lesbar mit sinnvollen Nachkommastellen.
     func format(_ value: Double) -> String {
         let digits: Int
@@ -246,6 +258,8 @@ struct WeekStatus: Equatable, Sendable {
     struct Entry: Sendable {
         var date: Date
         var amounts: NutrientAmounts
+        /// KI war unsicher („low“). Zählt mit, wird aber überall als unsicher ausgewiesen (Messlatte Nr. 37).
+        var uncertain: Bool = false
     }
 
     struct SupplementTaken: Sendable {
@@ -256,6 +270,9 @@ struct WeekStatus: Equatable, Sendable {
     var weekStart: Date
     var loggedDays: Int
     var coverage: [Coverage]
+    /// Teller dieser Woche und wie viele davon unsicher geschätzt sind (gleiche Grundmenge wie die Ampel).
+    var plateCount: Int = 0
+    var uncertainCount: Int = 0
 
     var greenCount: Int { coverage.filter { $0.light == .green }.count }
     /// Lücken, die größte zuerst.
@@ -311,7 +328,8 @@ struct WeekStatus: Equatable, Sendable {
             let ratio = ratioSum / Double(days.count)
             return Coverage(nutrient: nutrient, ratio: ratio, light: .from(ratio: ratio), averagePerDay: amountSum / Double(days.count))
         }
-        return WeekStatus(weekStart: interval.start, loggedDays: days.count, coverage: coverage)
+        return WeekStatus(weekStart: interval.start, loggedDays: days.count, coverage: coverage,
+                          plateCount: weekEntries.count, uncertainCount: weekEntries.filter(\.uncertain).count)
     }
 }
 
@@ -423,6 +441,13 @@ enum Certainty: Int, Comparable, Sendable {
         }
     }
     var lowered: Certainty { Certainty(rawValue: max(rawValue - 1, 0)) ?? .low }
+
+    /// Spanne um einen geschätzten Wert, z. B. „80–120“ (Nr. 38). `step` rundet die Grenzen grob (Gramm in 5er-Schritten).
+    func roughSpan(_ value: Double, step: Double = 1) -> String {
+        let lo = max(((value * (1 - spread)) / step).rounded(.down) * step, 0)
+        let hi = max(((value * (1 + spread)) / step).rounded(.up) * step, lo + step)
+        return "\(Int(lo))–\(Int(hi))"
+    }
 }
 
 /// Erklärung je Nährstoff für ein Ergebnis: Stufe, Spanne, Sicherheit und Grund. Alles auf dem Gerät gerechnet.

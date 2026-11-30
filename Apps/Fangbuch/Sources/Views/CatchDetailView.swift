@@ -12,6 +12,8 @@ struct CatchDetailView: View {
     @Bindable var item: Catch
     @State private var confirmDelete = false
     @State private var pickingSpecies = false
+    /// Neue Länge, die erst nach Bestätigung als „selbst gemessen“ gilt.
+    @State private var pendingLength: Double?
     @AppStorage(ClubRules.storageKey) private var clubRaw = ""
 
     private var profile: AnglerProfile { AnglerProfile(answers: OnboardingStore.load()) }
@@ -23,7 +25,7 @@ struct CatchDetailView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                VerdictBanner(verdict: item.verdict, areaNote: item.outcome.areaNote)
+                VerdictBanner(verdict: item.verdict, areaNote: item.outcome.areaNote, lookalike: item.outcome.lookalike)
                 header
                 Card {
                     VStack(alignment: .leading, spacing: 12) {
@@ -69,8 +71,11 @@ struct CatchDetailView: View {
                         }
                         .pickerStyle(.segmented)
                         KeyValueRow(T("detail.date"), value: item.date.formatted(date: .long, time: .shortened), systemImage: "calendar")
+                        let moon = CatchInsights.MoonPhase.of(item.date)
+                        KeyValueRow(T("detail.moon"), value: moon.title, systemImage: moon.symbol)
                     }
                 }
+                weatherCard
                 Card {
                     VStack(alignment: .leading, spacing: 8) {
                         HStack {
@@ -94,9 +99,28 @@ struct CatchDetailView: View {
             .padding(.bottom, 24)
         }
         .screenBackground()
-        .navigationTitle(item.species)
+        .navigationTitle(item.displaySpecies)
         .onChange(of: clubRaw) { _, _ in item.refreshVerdict() }
+        .onAppear {
+            // Bildschirmfoto der Bestätigung (`-shotOpen confirm`).
+            if ScreenshotSupport.shotOpen == "confirm", !item.measured, item.lengthCm > 0 { pendingLength = item.lengthCm + 1 }
+        }
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                if let data = item.photo, let image = UIImage(data: data) {
+                    let picture = Image(uiImage: image)
+                    ShareLink(item: picture, subject: Text(item.displaySpecies), message: Text(item.shareText),
+                              preview: SharePreview(item.displaySpecies, image: picture)) {
+                        Label(T("detail.share"), systemImage: "square.and.arrow.up")
+                    }
+                } else {
+                    ShareLink(item: item.shareText) {
+                        Label(T("detail.share"), systemImage: "square.and.arrow.up")
+                    }
+                }
+            }
+        }
         .sheet(isPresented: $pickingSpecies) {
             SpeciesPicker(selection: Binding(get: { item.fishSpecies }, set: { new in
                 item.fishSpecies = new
@@ -106,6 +130,16 @@ struct CatchDetailView: View {
         .onDisappear {
             try? context.save()
             Achievements.evaluate(context: context, badges: badges)
+        }
+        .confirmationDialog(T("detail.measure.confirm"), isPresented: Binding(get: { pendingLength != nil }, set: { if !$0 { pendingLength = nil } }),
+                            titleVisibility: .visible) {
+            Button(T("detail.measure.confirm.yes", CatchInsights.cm(pendingLength ?? 0))) {
+                if let value = pendingLength { item.confirmMeasured(value) }
+                pendingLength = nil
+            }
+            Button(T("common.cancel"), role: .cancel) { pendingLength = nil }
+        } message: {
+            Text(T("detail.measure.confirm.body"))
         }
         .confirmationDialog(T("detail.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(T("detail.delete"), role: .destructive) {
@@ -117,13 +151,59 @@ struct CatchDetailView: View {
         }
     }
 
+    private var weatherCard: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack {
+                    Text(T("weather.title")).font(theme.heading(.headline))
+                    Spacer()
+                    if let sky = item.sky {
+                        Image(systemName: sky.symbol).symbolRenderingMode(.multicolor).font(.title3)
+                            .accessibilityHidden(true)
+                    }
+                }
+                Picker(selection: $item.skyRaw) {
+                    Text(T("weather.sky.none")).tag("")
+                    ForEach(CatchWeather.Sky.allCases) { sky in
+                        Label(sky.title, systemImage: sky.symbol).tag(sky.rawValue)
+                    }
+                } label: {
+                    Label(T("weather.sky"), systemImage: "cloud.sun").foregroundStyle(.primary)
+                }
+                HStack(spacing: 10) {
+                    Image(systemName: "thermometer.medium").foregroundStyle(theme.accent).frame(width: 22)
+                    TextField(T("weather.temp.placeholder"), value: $item.weatherTempC, format: .number.precision(.fractionLength(0...1)))
+                        .keyboardType(.numbersAndPunctuation)
+                    Text("°C").foregroundStyle(.secondary)
+                }
+                HStack(spacing: 10) {
+                    Image(systemName: "gauge.with.dots.needle.50percent").foregroundStyle(theme.accent).frame(width: 22)
+                    TextField(T("weather.pressure.placeholder"), value: $item.pressureHPa, format: .number.precision(.fractionLength(0)))
+                        .keyboardType(.numberPad)
+                    if let trend = item.pressureTrend {
+                        Label(trend.title, systemImage: trend.symbol).font(theme.font(.caption)).foregroundStyle(.secondary)
+                    }
+                    Text("hPa").foregroundStyle(.secondary)
+                }
+                if item.weatherAuto {
+                    HStack(spacing: 6) {
+                        Text("\u{F8FF} Weather").font(theme.font(.caption, weight: .semibold))
+                        Link(T("weather.legal"), destination: CatchWeather.legalURL).font(theme.font(.caption))
+                    }
+                    .foregroundStyle(.secondary)
+                } else {
+                    Text(T("weather.manual.hint")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                }
+            }
+        }
+    }
+
     private var lengthBinding: Binding<Double> {
         Binding(
             get: { item.lengthCm > 0 ? item.lengthCm : 30 },
             set: { value in
-                item.lengthCm = value
-                item.measured = true
-                item.refreshVerdict()
+                // Aus einer Schätzung wird erst nach kurzer Bestätigung ein Messwert (zählt dann für Rekorde).
+                if !item.changeLength(to: value) { pendingLength = value }
             }
         )
     }
@@ -141,7 +221,7 @@ struct CatchDetailView: View {
             .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
             .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
-                Text(item.species).font(theme.heading(.title2))
+                Text(item.displaySpecies).font(theme.heading(.title2))
                 if !item.latinName.isEmpty {
                     Text(item.latinName).font(theme.font(.subheadline)).italic().foregroundStyle(.secondary)
                 }

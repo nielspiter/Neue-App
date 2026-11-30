@@ -1,18 +1,18 @@
 # Kennzahlen Laechelcheck
 
-Stand: 2026-11-28 22:35 UTC. 2 von 18 gemessen, 0 unter der Schwelle.
+Stand: 2026-11-29 20:44 UTC. 8 von 18 gemessen, 0 unter der Schwelle.
 Quellen: Rundgang-Roboter (`qualitaet.yml`), KI-Testfotos (`ki-testfotos.yml`), Bildvergleich der Rundgang-Fotos.
 
 | Kennzahl | Wert | Schwelle | Stand | Hinweis |
 | --- | --- | --- | --- | --- |
 | Sperrfehler im verdeckten Freigabesatz | noch nicht gemessen | 0 | offen | ein einziger sperrt die Einreichung (Messlatte 3.0) |
 | Richtige Fälle im Freigabesatz | noch nicht gemessen | ≥ 85 % | offen | Anzahl siehe Wert |
-| Erkennungsrate Testfotos | noch nicht gemessen | ≥ 85 % | offen |  |
-| Wiederholbarkeit (gleiches Foto 5×) | noch nicht gemessen | 5 von 5 gleich, Streuung ≤ 10 % | offen |  |
-| Ablehnung von Fehlfotos | noch nicht gemessen | ≥ 90 % | offen |  |
-| Dauer je Auswertung (Mittel) | noch nicht gemessen | < 8 s | offen | gemessen ab CI-Server inkl. Netz |
-| Dauer je Auswertung (längste) | noch nicht gemessen | ≤ 15 s | offen |  |
-| Kosten je Auswertung | noch nicht gemessen | < 1 Cent | offen | aus gezählten Tokens, Preis-Annahme siehe qa_ki_eval.py |
+| Erkennungsrate Testfotos | 100 % (8 von 8) | ≥ 85 % | erfüllt |  |
+| Wiederholbarkeit (gleiches Foto 5×) | 3 von 3 gleich, Streuung 0 % | 5 von 5 gleich, Streuung ≤ 10 % | erfüllt |  |
+| Ablehnung von Fehlfotos | 100 % (4 von 4) | ≥ 90 % | erfüllt |  |
+| Dauer je Auswertung (Mittel) | 2.0 s | < 8 s | erfüllt | gemessen ab CI-Server inkl. Netz |
+| Dauer je Auswertung (längste) | 2.3 s | ≤ 15 s | erfüllt |  |
+| Kosten je Auswertung | 0.25 Cent | < 1 Cent | erfüllt | aus gezählten Tokens, Preis-Annahme siehe qa_ki_eval.py |
 | Startzeit im Simulator | noch nicht gemessen | < 2 s | offen | enthält den Start des Test-Roboters (meist 3–6 s); Vorschlag nach erster Messung: < 6 s |
 | Tipps vom Start bis Hauptbereich | noch nicht gemessen | ≤ 12 | offen | Konkurrenz-Wert noch offen; ohne Foto-Schritt |
 | Zeit vom Öffnen bis Hauptbereich | noch nicht gemessen | < 90 s | offen | Roboter tippt schneller als Menschen |
@@ -21,5 +21,5 @@ Quellen: Rundgang-Roboter (`qualitaet.yml`), KI-Testfotos (`ki-testfotos.yml`), 
 | Abgeschnitten bei größter Schrift | noch nicht gemessen | 0 | offen |  |
 | Knöpfe ohne Vorlese-Beschriftung | noch nicht gemessen | 0 | offen |  |
 | App-Größe | noch nicht gemessen | < 30 MB | offen | Simulator-Debug-Bau, Trendwert |
-| Bild-Ähnlichkeit zur ähnlichsten Schwester-App | 76 % (mit Gruenteller) | < 90 % (vorläufig) | erfüllt | Grenzwert nach erster Messung festlegen |
-| Gleiche Sätze wie die ähnlichste Schwester-App | 2 % (mit Gruenteller) | < 15 % (vorläufig) | erfüllt |  |
+| Bild-Ähnlichkeit zur ähnlichsten Schwester-App | 74 % (mit Habgut) | < 90 % (vorläufig) | erfüllt | Grenzwert nach erster Messung festlegen |
+| Gleiche Sätze wie die ähnlichste Schwester-App | 1 % (mit Gruenteller) | < 15 % (vorläufig) | erfüllt |  |

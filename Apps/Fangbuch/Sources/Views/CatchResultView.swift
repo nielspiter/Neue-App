@@ -34,6 +34,7 @@ struct CatchResultView: View {
     @State private var chosenSpecies: FishSpecies?
     @State private var region: FishingRegion = .other
     @State private var pickingSpecies = false
+    @State private var shareCard: Image?
     private let now = Date.now
 
     private var species: FishSpecies { chosenSpecies ?? analysis.fishSpecies }
@@ -88,8 +89,9 @@ struct CatchResultView: View {
     private var content: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                VerdictBanner(verdict: verdict, areaNote: outcome.areaNote)
+                VerdictBanner(verdict: verdict, areaNote: outcome.areaNote, lookalike: outcome.lookalike)
                     .animation(.easeInOut, value: verdict)
+                measureCard
                 header
                 speciesCard
                 boardCard
@@ -195,6 +197,16 @@ struct CatchResultView: View {
                             .contentTransition(.numericText())
                     }
                     Spacer()
+                    // Schonmaß gut sichtbar neben der Länge, nicht nur am Rand des Maßbands.
+                    if let min = outcome.rule?.minSizeCm {
+                        VStack(alignment: .trailing, spacing: 2) {
+                            Text(T("result.rules.min")).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
+                            Text(outcome.rule?.maxSizeCm.map { T("rules.window", min.whole, CatchInsights.cm($0)) } ?? CatchInsights.cm(min))
+                                .font(theme.font(.title3, weight: .semibold))
+                                .foregroundStyle(.red)
+                                .multilineTextAlignment(.trailing)
+                        }
+                    }
                 }
                 if let best = lengthInfo.best {
                     MeasureBoard(length: best, range: boardRange, minSize: outcome.rule?.minSizeCm ?? 0)
@@ -206,18 +218,29 @@ struct CatchResultView: View {
                 if !measuredOn, !analysis.sizeBasis.isEmpty {
                     Text(analysis.sizeBasis).font(theme.font(.footnote)).foregroundStyle(.secondary)
                 }
-                Divider()
+            }
+            // Platz unter dem Maßband, damit die Schonmaß-Marke nie am Kartenrand klebt.
+            .padding(.bottom, 8)
+        }
+    }
+
+    /// Direkt unter der Ampel: die gemessene Länge eintragen (der eine Schritt zu Grün).
+    private var measureCard: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 10) {
                 Toggle(isOn: $measuredOn.animation()) {
                     Label(T("result.measure.toggle"), systemImage: "ruler.fill")
                         .font(theme.font(.subheadline, weight: .semibold))
                 }
                 .tint(theme.accent)
+                .disabled(saved)
                 if measuredOn {
                     Stepper(value: $measuredLength, in: 1...250, step: 0.5) {
                         Text(T("result.measure.value", CatchInsights.cm(measuredLength)))
-                            .font(theme.font(.body, weight: .semibold))
+                            .font(theme.font(.title3, weight: .bold))
                             .monospacedDigit()
                     }
+                    .disabled(saved)
                     Text(T("result.measure.hint")).font(theme.font(.caption)).foregroundStyle(.secondary)
                 }
             }
@@ -322,8 +345,18 @@ struct CatchResultView: View {
                 Label(newRecord ? T("result.saved.record") : T("result.saved"), systemImage: newRecord ? "trophy.fill" : "checkmark.circle.fill")
                     .font(theme.font(.subheadline, weight: .semibold))
                     .foregroundStyle(theme.accent)
-                Button(T("result.done")) { onDone(true) }
+                Button(action: onRetake) { Label(T("result.next"), systemImage: "camera.fill") }
                     .buttonStyle(.primary)
+                HStack(spacing: 10) {
+                    if let card = shareCard {
+                        ShareLink(item: card, preview: SharePreview(speciesName, image: card)) {
+                            Label(T("result.shareCard"), systemImage: "square.and.arrow.up")
+                        }
+                        .buttonStyle(.secondary)
+                    }
+                    Button(T("result.done")) { onDone(true) }
+                        .buttonStyle(.secondary)
+                }
             } else {
                 Button(action: save) { Label(T("result.save"), systemImage: "book.closed.fill") }
                     .buttonStyle(.primary)
@@ -337,6 +370,18 @@ struct CatchResultView: View {
                 .overlay(alignment: .top) { Divider() }
                 .ignoresSafeArea(edges: .bottom)
         }
+    }
+
+    // MARK: Fangkarte zum Teilen (Bild mit Foto, Art, Länge und Ampel, ohne Ort)
+
+    @MainActor
+    private func renderShareCard(_ item: Catch) -> Image? {
+        let renderer = ImageRenderer(content: ShareCardView(photo: image, species: item.displaySpecies,
+                                                            length: item.displayLength, verdict: item.verdict,
+                                                            date: item.date, theme: theme))
+        renderer.scale = 3
+        guard let picture = renderer.uiImage else { return nil }
+        return Image(uiImage: picture)
     }
 
     // MARK: Aktionen
@@ -363,12 +408,16 @@ struct CatchResultView: View {
         guard !saved, analysis.isUsable else { return }
         let existing = (try? context.fetch(FetchDescriptor<Catch>())) ?? []
         let length = measuredOn ? measuredLength : (analysis.hasReference ? analysis.lengthCm : 0)
-        let record = length > 0 && CatchInsights.isNewRecord(species: speciesName, lengthCm: length, among: existing)
+        let record = length > 0 && measuredOn && chosenSpecies != nil && CatchInsights.isNewRecord(species: speciesName, lengthCm: length, among: existing)
         let item = Catch(analysis: analysis, species: chosenSpecies, name: chosenSpecies == nil ? nil : speciesName,
                          region: region, lengthCm: length, measured: measuredOn, bait: bait, water: water,
                          released: released, photo: ImagePrep.thumbnailJPEG(image), date: now)
         context.insert(item)
         try? context.save()
+        Task { @MainActor in
+            await CatchWeather.attach(to: item)
+            try? context.save()
+        }
         let trimmed = water.trimmingCharacters(in: .whitespacesAndNewlines)
         if !trimmed.isEmpty { defaultWater = trimmed }
         defaultBait = bait.rawValue
@@ -377,6 +426,7 @@ struct CatchResultView: View {
             saved = true
             newRecord = record
         }
+        shareCard = renderShareCard(item)
         core.notePositiveMoment()
         Achievements.evaluate(context: context, badges: badges, newRecord: record)
     }
@@ -425,7 +475,7 @@ struct RulesSummary: View {
                         .font(theme.font(.caption))
                 }
             } else {
-                Label(T("rules.notVerified", region.title), systemImage: "doc.text.magnifyingglass")
+                Label(T("rules.notVerified", region.phrase), systemImage: "doc.text.magnifyingglass")
                     .font(theme.font(.subheadline))
             }
         }
@@ -433,6 +483,7 @@ struct RulesSummary: View {
 
     private func minText(_ rule: FishRule) -> String {
         guard let min = rule.minSizeCm else { return T("result.rules.none") }
+        if let max = rule.maxSizeCm { return T("rules.window", min.whole, CatchInsights.cm(max)) }
         return CatchInsights.cm(min)
     }
 
@@ -591,5 +642,40 @@ struct BaitPicker: View {
                 }
             }
         }
+    }
+}
+
+/// Bild der Fangkarte zum Teilen: Foto, Art, Länge, Ampel und Datum. Gewässer und Ort stehen bewusst nicht darauf.
+struct ShareCardView: View {
+    let photo: UIImage
+    let species: String
+    let length: String
+    let verdict: Verdict
+    let date: Date
+    let theme: Theme
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Image(uiImage: photo)
+                .resizable().scaledToFill()
+                .frame(width: 360, height: 270)
+                .clipped()
+            VStack(alignment: .leading, spacing: 6) {
+                Text(species).font(.system(size: 26, weight: .bold, design: theme.fontDesign))
+                HStack {
+                    Text(length).font(.system(size: 20, weight: .semibold, design: theme.fontDesign)).monospacedDigit()
+                    Spacer()
+                    Label(verdict.decision, systemImage: verdict.symbol)
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(VerdictBanner.tint(verdict, theme: theme))
+                }
+                Text(date.formatted(date: .long, time: .omitted) + " · " + T("share.footer"))
+                    .font(.system(size: 12)).foregroundStyle(.secondary)
+            }
+            .padding(16)
+        }
+        .frame(width: 360)
+        .background(Color.white)
+        .environment(\.colorScheme, .light)
     }
 }

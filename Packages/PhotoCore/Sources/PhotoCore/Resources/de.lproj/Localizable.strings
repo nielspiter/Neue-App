@@ -56,7 +56,7 @@
 "paywall.cta.trial" = "%d Tage kostenlos testen";
 "paywall.cta.start" = "Jetzt starten";
 "paywall.fine.plain" = "%1$@ pro %2$@. Verlängert sich automatisch, jederzeit in den Einstellungen kündbar.";
-"paywall.restore" = "Wiederherstellen";
+"paywall.restore" = "Käufe wiederherstellen";
 "paywall.terms" = "Nutzungsbedingungen";
 "paywall.privacy" = "Datenschutz";
 "paywall.unavailable" = "Die Abos konnten gerade nicht geladen werden. Prüfe deine Internetverbindung.";
@@ -113,6 +113,8 @@
 "discovery.cancel" = "Abbrechen";
 "paywall.col.free" = "Gratis";
 "paywall.col.premium" = "Premium";
+"paywall.trialNote.ask" = "Wenn du Mitteilungen erlaubst, erinnern wir dich an Tag %d, bevor der Gratis-Test endet.";
+"trial.reminder.detail.ask" = "Wenn du Mitteilungen erlaubst, erinnern wir dich, dass der Test bald endet.";
 "paywall.trialNote" = "Wir erinnern dich an Tag %d per Mitteilung, bevor der Gratis-Test endet.";
 "paywall.pending.title" = "Kauf wartet auf Freigabe";
 "paywall.pending.message" = "Sobald der Kauf freigegeben ist, wird Premium automatisch aktiv.";
@@ -180,6 +182,7 @@
 "settings.consent.none" = "Keine Zustimmung zur Auswertung durch %@. Vor dem nächsten Foto wirst du gefragt.";
 "capture.private" = "Foto wird nur zur Auswertung übertragen, von uns nicht gespeichert und nicht zum Training verwendet. Ergebnisse bleiben auf deinem iPhone.";
 "onboarding.price" = "Gratis-Auswertungen zum Start: %1$d. Premium danach %2$@ pro %3$@, jederzeit kündbar. Vorher wird nichts abgebucht.";
+"onboarding.price.trial" = "Gratis-Auswertungen zum Start: %1$d. Premium: %4$d Tage gratis testen, danach %2$@ pro %3$@, jederzeit kündbar. Vorher wird nichts abgebucht.";
 "onboarding.price.free" = "Gratis-Auswertungen zum Start: %d. Den Preis für Premium siehst du, bevor irgendetwas abgebucht wird.";
 "capture.switch" = "Kamera wechseln";
 "paywall.fine.sample" = "Beispielpreise, nur für Bildschirmfotos.";
@@ -225,3 +228,49 @@
 "studio.use" = "Übernehmen";
 "studio.save" = "In Fotos sichern";
 "studio.private" = "Entsteht auf deinem iPhone. Nichts wird verschickt.";
+"plan.cheaperPerMonth" = "Günstiger pro Monat";
+"consent.what.title" = "Gesendet wird dein Foto";
+"consent.what.lead" = "Verschlüsselt, ohne Standort- und Kameradaten.";
+"consent.who.title" = "Empfänger ist der KI-Dienst %@";
+"consent.who.lead" = "Wir speichern dein Foto nicht. %@ kann Anfragen kurz vorhalten, um Missbrauch zu erkennen.";
+"consent.stays.title" = "Auf deinem iPhone bleiben Ergebnisse und Verlauf";
+"consent.stays.lead" = "Ohne Konto. Deine Zustimmung nimmst du jederzeit im Profil zurück.";
+"consent.details" = "Mehr dazu";
+"consent.details.text" = "Mitgeschickt wird nur, was die Auswertung braucht, zum Beispiel deine Angaben zum Foto. Die Übertragung dient allein der Auswertung, nicht dem Training der KI. Wie lange der Dienst Anfragen vorhält, steht in seinem Datenschutz.";
+"price.proceeds" = "Dir bleiben %@";
+"price.proceeds.open" = "Dir bleiben %@, Porto noch offen";
+"redact.title" = "Vor dem Senden schwärzen";
+"redact.hint" = "Namen und persönliche Angaben sind schon überdeckt, wo wir sie gefunden haben. Zieh mit dem Finger über weitere Stellen. Tippe einen Balken an, um ihn zu entfernen.";
+"redact.undo" = "Letzten entfernen";
+"redact.next" = "Nächstes Foto";
+"redact.send" = "So senden";
+"redact.private" = "Geschwärzt wird auf deinem iPhone. Gesendet und gespeichert wird nur das geschwärzte Foto.";
+"redact.outgoing.show" = "So geht es hinaus";
+"redact.outgoing.title" = "So geht es hinaus";
+"redact.outgoing.hint" = "Genau dieses Bild verlässt dein iPhone: geschwärzt, verkleinert und ohne Ortsangaben oder Kameradaten.";
+"redact.outgoing.facts" = "%1$@ Pixel · %2$@ · ohne Ortsangaben";
+"redact.outgoing.photo" = "Foto %d, so wie es gesendet wird";
+"redact.bar" = "Schwarzer Balken";
+"redact.bar.hint" = "Doppeltippen entfernt den Balken";
+"onboarding.skip" = "Überspringen";
+"onboarding.multiple" = "Mehrere möglich";
+"settings.help" = "Hilfe";
+"settings.restartIntro" = "Begrüßung neu starten";
+
+/* Zustand eines Ergebnisses (offen, bestätigt, ungeklärt) */
+"state.open" = "Noch offen";
+"state.confirmed" = "Bestätigt";
+"state.unclear" = "Ungeklärt";
+"state.tally.none" = "Noch keine Einträge";
+"state.tally.settled" = "%d Einträge, alle bestätigt";
+"state.tally.mixed" = "%1$d Einträge, %2$d bestätigt, %3$d noch offen";
+"state.tally.sumNote" = "enthält %d noch offene";
+
+/* Familien-Baustein Verkaufen */
+"stack.status.toCheck" = "Angaben prüfen";
+"stack.status.ready" = "Inserat fertig";
+"stack.status.online" = "Online";
+"stack.status.sold" = "Verkauft";
+"price.approx" = "ca. %@";
+"capture.level.ok" = "Gerade";
+"capture.level.tilt" = "%d° schief";

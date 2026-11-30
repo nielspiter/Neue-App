@@ -34,6 +34,8 @@ struct FishRule: Equatable {
     var minSizeCm: Double?
     var minSizeArea: String?
     var seasons: [SeasonRule]
+    /// Obergrenze eines Entnahmefensters (z. B. Hessen: Hecht 50 bis 90 cm), sonst `nil`.
+    var maxSizeCm: Double? = nil
 
     static let free = FishRule(minSizeCm: nil, minSizeArea: nil, seasons: [])
 
@@ -84,6 +86,8 @@ enum RulesTables {
         case .by: table = bavaria
         case .nw: table = northRhineWestphalia
         case .ni: table = lowerSaxony
+        case .bw: table = badenWuerttemberg
+        case .he: table = hesse
         default: table = nil
         }
         guard let table, table.isCurrent(at: now) else { return nil }
@@ -135,6 +139,79 @@ enum RulesTables {
 
     /// Nordrhein-Westfalen: Landesfischereiverordnung (LFischVO) §§ 1 bis 3, gültig ab 03.07.2026, verglichen am 28.11.2026.
     /// Arten, die dort nicht genannt sind, haben keine landesweite Schonzeit und kein Mindestmaß.
+    /// Baden-Württemberg: LFischVO § 1 (landesrecht-bw.de), gültig ab 04.02.2022, verglichen am 28.11.2026.
+    static let badenWuerttemberg = RegionTable(
+        region: .bw,
+        source: "LFischVO Baden-Württemberg § 1",
+        sourceURL: URL(string: "https://www.landesrecht-bw.de/perma?j=FischV_BW_!_1")!,
+        version: "gültig ab 04.02.2022",
+        checked: "28.11.2026",
+        reviewBy: "31.12.2027",
+        rules: [
+            .sturgeon: FishRule(minSizeCm: nil, seasons: [.allYear()]),
+            .salmon: FishRule(minSizeCm: nil, seasons: [.allYear()]),
+            .sea_trout: FishRule(minSizeCm: nil, seasons: [.allYear()]),
+            .vimba: FishRule(minSizeCm: nil, seasons: [.allYear()]),
+            .bitterling: FishRule(minSizeCm: nil, seasons: [.allYear()]),
+            .bullhead: FishRule(minSizeCm: nil, seasons: [.allYear()]),
+            .lake_trout: FishRule(minSizeCm: 50, seasons: [.range(MonthDay(1, 10), MonthDay(28, 2))]),
+            // Hochrhein 35 cm, Fließgewässer über 800 m 20 cm, sonst 25 cm: unter 35 cm heißt es "Gewässer prüfen".
+            .brown_trout: FishRule(minSizeCm: 35, minSizeArea: "area.bw.trout", seasons: [.range(MonthDay(1, 10), MonthDay(28, 2))]),
+            .rainbow_trout: FishRule(minSizeCm: nil, seasons: [.range(MonthDay(1, 10), MonthDay(28, 2))]),
+            .huchen: FishRule(minSizeCm: 70, minSizeArea: "area.bw.danube", seasons: [.range(MonthDay(1, 2), MonthDay(31, 5), area: "area.bw.danube")]),
+            .char: FishRule(minSizeCm: 25, seasons: [.range(MonthDay(1, 10), MonthDay(28, 2))]),
+            .brook_trout: FishRule(minSizeCm: nil, seasons: [.range(MonthDay(1, 10), MonthDay(28, 2))]),
+            .grayling: FishRule(minSizeCm: 30, seasons: [.range(MonthDay(1, 2), MonthDay(30, 4))]),
+            .whitefish: FishRule(minSizeCm: 30, seasons: [.range(MonthDay(15, 10), MonthDay(10, 1))]),
+            .pike: FishRule(minSizeCm: 50, seasons: [.range(MonthDay(15, 2), MonthDay(15, 5)), .range(MonthDay(1, 2), MonthDay(30, 4), area: "area.bw.main")]),
+            .zander: FishRule(minSizeCm: 50, minSizeArea: "area.bw.zander", seasons: [.range(MonthDay(1, 4), MonthDay(15, 5)), .range(MonthDay(1, 2), MonthDay(30, 4), area: "area.bw.main")]),
+            .eel: FishRule(minSizeCm: 50, minSizeArea: "area.bw.rhine", seasons: [.range(MonthDay(15, 9), MonthDay(1, 3), area: "area.bw.rhine")]),
+            .burbot: FishRule(minSizeCm: 30, seasons: [.range(MonthDay(1, 11), MonthDay(28, 2))]),
+            .carp: FishRule(minSizeCm: 35, seasons: []),
+            .tench: FishRule(minSizeCm: 25, seasons: [.range(MonthDay(15, 5), MonthDay(30, 6))]),
+            .barbel: FishRule(minSizeCm: 40, seasons: [.range(MonthDay(1, 5), MonthDay(15, 6))]),
+            .asp: FishRule(minSizeCm: 40, minSizeArea: "area.bw.danube", seasons: [.range(MonthDay(1, 3), MonthDay(31, 5), area: "area.bw.danube")]),
+            .nase: FishRule(minSizeCm: 35, seasons: [.range(MonthDay(15, 3), MonthDay(31, 5))]),
+            .ide: FishRule(minSizeCm: 25, seasons: [.range(MonthDay(1, 4), MonthDay(31, 5))])
+        ],
+        unlistedIsFree: true
+    )
+
+    /// Hessen: HFischV §§ 1–2 (rv.hessenrecht.hessen.de), vom 14.04.2023, gültig ab 29.04.2023, verglichen am 28.11.2026.
+    /// Entnahmemaße sind Fenster (z. B. Hecht 50 bis 90 cm).
+    static let hesse = RegionTable(
+        region: .he,
+        source: "HFischV Hessen §§ 1–2",
+        sourceURL: URL(string: "https://www.rv.hessenrecht.hessen.de/perma?j=FischSchutzV_HE_!_2")!,
+        version: "gültig ab 29.04.2023",
+        checked: "28.11.2026",
+        reviewBy: "31.12.2027",
+        rules: [
+            .salmon: FishRule(minSizeCm: nil, seasons: [.allYear()]),
+            .sturgeon: FishRule(minSizeCm: nil, seasons: [.allYear()]),
+            .bitterling: FishRule(minSizeCm: nil, seasons: [.allYear()]),
+            .minnow: FishRule(minSizeCm: nil, seasons: [.allYear()]),
+            .crucian_carp: FishRule(minSizeCm: nil, seasons: [.allYear()]),
+            .bullhead: FishRule(minSizeCm: nil, seasons: [.allYear()]),
+            .burbot: FishRule(minSizeCm: nil, seasons: [.allYear()]),
+            .whitefish: FishRule(minSizeCm: nil, seasons: [.allYear()]),
+            .vimba: FishRule(minSizeCm: nil, seasons: [.allYear()]),
+            .eel: FishRule(minSizeCm: 50, seasons: [.range(MonthDay(15, 9), MonthDay(1, 3))], maxSizeCm: 70),
+            .grayling: FishRule(minSizeCm: 30, seasons: [.range(MonthDay(1, 3), MonthDay(15, 5))], maxSizeCm: 45),
+            .brown_trout: FishRule(minSizeCm: 25, seasons: [.range(MonthDay(1, 10), MonthDay(31, 3))], maxSizeCm: 60),
+            .sea_trout: FishRule(minSizeCm: 25, seasons: [.range(MonthDay(1, 10), MonthDay(31, 3))], maxSizeCm: 60),
+            .lake_trout: FishRule(minSizeCm: 25, seasons: [.range(MonthDay(1, 10), MonthDay(31, 3))], maxSizeCm: 60),
+            .barbel: FishRule(minSizeCm: 40, seasons: [.range(MonthDay(1, 5), MonthDay(30, 6))], maxSizeCm: 60),
+            .pike: FishRule(minSizeCm: 50, seasons: [.range(MonthDay(1, 2), MonthDay(15, 4))], maxSizeCm: 90),
+            .carp: FishRule(minSizeCm: 45, seasons: [.range(MonthDay(15, 3), MonthDay(31, 5))], maxSizeCm: 60),
+            .nase: FishRule(minSizeCm: 25, seasons: [.range(MonthDay(15, 3), MonthDay(30, 4))], maxSizeCm: 40),
+            .rudd: FishRule(minSizeCm: 20, seasons: [.range(MonthDay(15, 3), MonthDay(31, 5))], maxSizeCm: 30),
+            .tench: FishRule(minSizeCm: 25, seasons: [.range(MonthDay(1, 5), MonthDay(30, 6))], maxSizeCm: 45),
+            .zander: FishRule(minSizeCm: 50, seasons: [])
+        ],
+        unlistedIsFree: true
+    )
+
     /// Niedersachsen: Binnenfischereiordnung §§ 2–4 (NI-VORIS), zuletzt geändert 22.12.2005, verglichen am 28.11.2026.
     /// Lachs, Meerforelle, Nase, Rapfen, Stör: Fangverbot (§ 2 Abs. 1), Ausnahme nur in gemeldeten Besatzgewässern.
     static let lowerSaxony = RegionTable(
@@ -216,7 +293,7 @@ enum LengthInfo: Equatable {
 }
 
 enum Verdict: String, CaseIterable {
-    case protected, closedSeason, undersized, borderline, measure, confirmSpecies, checkArea, notVerified, legal
+    case protected, closedSeason, undersized, oversized, borderline, measure, confirmSpecies, checkArea, notVerified, legal
 
     var title: String { T("verdict.\(rawValue)") }
     var detail: String { T("verdict.\(rawValue).d") }
@@ -224,7 +301,7 @@ enum Verdict: String, CaseIterable {
         switch self {
         case .protected: return "nosign"
         case .closedSeason: return "calendar.badge.exclamationmark"
-        case .undersized: return "arrow.uturn.backward.circle.fill"
+        case .undersized, .oversized: return "arrow.uturn.backward.circle.fill"
         case .borderline, .measure: return "ruler"
         case .confirmSpecies: return "questionmark.circle.fill"
         case .checkArea: return "map"
@@ -233,9 +310,15 @@ enum Verdict: String, CaseIterable {
         }
     }
     /// Sollte der Fisch zurückgesetzt werden?
-    var suggestsRelease: Bool { self == .protected || self == .closedSeason || self == .undersized }
+    var suggestsRelease: Bool { self == .protected || self == .closedSeason || self == .undersized || self == .oversized }
     /// Grün nur, wenn wirklich alles laut Tabelle passt.
     var isGreen: Bool { self == .legal }
+    /// Ampel in einem Wort: „Darf mit“, „Zurücksetzen“ oder „Noch offen“.
+    var decision: String {
+        if isGreen { return T("decision.keep") }
+        if suggestsRelease { return T("decision.release") }
+        return T("decision.open")
+    }
     /// Je kleiner, desto strenger.
     var strictness: Int { Verdict.allCases.firstIndex(of: self) ?? 0 }
 }
@@ -246,6 +329,8 @@ struct RuleOutcome: Equatable {
     let tableFound: Bool
     /// Hinweis auf ein Gebiet, für das eine strengere Regel gilt (Schlüssel für `T`).
     let areaNote: String?
+    /// Verwechslungsart, deren strengere Regel gilt, solange die Art nicht bestätigt ist.
+    var lookalike: FishSpecies? = nil
 }
 
 enum RuleCheck {
@@ -296,10 +381,30 @@ enum RuleCheck {
                 return RuleOutcome(verdict: verdict, rule: rule, tableFound: true, areaNote: areaNote ?? rule.minSizeArea)
             }
         }
+        if let max = rule.maxSizeCm {
+            let verdict = maxSizeVerdict(max: max, length: length)
+            if verdict != .legal {
+                return RuleOutcome(verdict: verdict, rule: rule, tableFound: true, areaNote: areaNote)
+            }
+        }
         if let areaNote {
             return RuleOutcome(verdict: .checkArea, rule: rule, tableFound: true, areaNote: areaNote)
         }
         return RuleOutcome(verdict: .legal, rule: rule, tableFound: true, areaNote: rule.minSizeArea)
+    }
+
+    /// Obergrenze eines Entnahmefensters: größere Fische zurücksetzen, knapp darunter nachmessen.
+    static func maxSizeVerdict(max: Double, length: LengthInfo) -> Verdict {
+        switch length {
+        case .unknown:
+            return .measure
+        case .estimated(let low, _, let high):
+            if low > max { return .oversized }
+            return high > max ? .borderline : .measure
+        case .measured(let value):
+            if value > max { return .oversized }
+            return max - value < 1 ? .borderline : .legal
+        }
     }
 
     static func sizeVerdict(min: Double, length: LengthInfo) -> Verdict {
@@ -321,6 +426,18 @@ enum RuleCheck {
     static func evaluate(species: FishSpecies, confidence: String, alternatives: [FishSpecies], region: FishingRegion,
                          date: Date, length: LengthInfo, club: ClubRule? = nil, calendar: Calendar = .current) -> RuleOutcome {
         let primary = evaluate(species: species, region: region, date: date, length: length, club: club, calendar: calendar)
+        // Unbestätigte Art: Hat eine Verwechslungsart eine strengere Regel (zurücksetzen), gilt bis zur Bestätigung diese.
+        if confidence != "confirmed" {
+            let stricter = alternatives
+                .filter { $0 != species && $0 != .other }
+                .map { ($0, evaluate(species: $0, region: region, date: date, length: length, calendar: calendar)) }
+                .filter { $0.1.verdict.suggestsRelease && $0.1.verdict.strictness < primary.verdict.strictness }
+                .min { $0.1.verdict.strictness < $1.1.verdict.strictness }
+            if let (alternative, outcome) = stricter {
+                return RuleOutcome(verdict: outcome.verdict, rule: outcome.rule, tableFound: outcome.tableFound,
+                                   areaNote: outcome.areaNote, lookalike: alternative)
+            }
+        }
         guard primary.verdict.isGreen else { return primary }
         // Grün nur für eine vom Nutzer bestätigte Art (Freigabetest, Sperrfehler 3).
         if confidence != "confirmed" || species == .other {

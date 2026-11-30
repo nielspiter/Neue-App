@@ -1,3 +1,4 @@
+import PDFKit
 import SwiftUI
 import PhotoCore
 
@@ -104,6 +105,10 @@ struct LetterView: View {
 
     @State private var text = ""
     @State private var deadlineDays = 14
+    @State private var pdf: URL?
+    @State private var showPreview = false
+    @AppStorage(DefectPDF.senderNameKey) private var senderName = ""
+    @AppStorage(DefectPDF.senderAddressKey) private var senderAddress = ""
 
     var body: some View {
         NavigationStack {
@@ -123,10 +128,36 @@ struct LetterView: View {
                         .frame(minHeight: 380)
                         .padding(8)
                         .cardSurface()
-                    ShareLink(item: text) {
-                        Label(T("letter.share"), systemImage: "square.and.arrow.up")
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(T("letter.sender")).font(theme.font(.caption, weight: .bold)).foregroundStyle(.secondary)
+                        TextField(T("letter.sender.name"), text: $senderName)
+                            .textContentType(.name).textFieldStyle(.roundedBorder)
+                        TextField(T("letter.sender.address"), text: $senderAddress, axis: .vertical)
+                            .lineLimit(2...4).textContentType(.fullStreetAddress).textFieldStyle(.roundedBorder)
+                        Text(T("letter.sender.note")).font(theme.font(.caption)).foregroundStyle(.secondary)
                     }
-                    .buttonStyle(.primary)
+                    if let pdf {
+                        Button { showPreview = true } label: {
+                            Label(T("letter.pdf.view"), systemImage: "doc.text.magnifyingglass")
+                        }
+                        .buttonStyle(.primary)
+                        ShareLink(item: pdf) {
+                            Label(T("letter.pdf.share"), systemImage: "square.and.arrow.up")
+                        }
+                        .buttonStyle(.secondary)
+                    } else {
+                        Button {
+                            pdf = makePDF()
+                            Haptics.success()
+                        } label: {
+                            Label(T("letter.pdf", spot.checks.count), systemImage: "doc.richtext")
+                        }
+                        .buttonStyle(.primary)
+                    }
+                    ShareLink(item: text) {
+                        Label(T("letter.share"), systemImage: "text.alignleft")
+                    }
+                    .buttonStyle(.secondary)
                     if let photo = spot.latest?.photo, let image = UIImage(data: photo) {
                         ShareLink(item: Image(uiImage: image), preview: SharePreview(spot.title, image: Image(uiImage: image))) {
                             Label(T("letter.photo"), systemImage: "photo")
@@ -147,8 +178,29 @@ struct LetterView: View {
             .navigationTitle(T("letter.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { dismiss() } } }
-            .onAppear { if text.isEmpty { text = build() } }
+            .onAppear {
+                if text.isEmpty { text = build() }
+                // Nur für Bildschirmfotos: PDF gleich erzeugen und zeigen.
+                if ScreenshotSupport.openSheet == "pdf", pdf == nil {
+                    DispatchQueue.main.async { pdf = makePDF(); showPreview = pdf != nil }
+                }
+            }
+            .sheet(isPresented: $showPreview) {
+                if let pdf { PDFPreview(url: pdf, title: T("letter.title")) }
+            }
+            .onChange(of: text) { _, _ in pdf = nil }
+            .onChange(of: senderName) { _, _ in pdf = nil }
+            .onChange(of: senderAddress) { _, _ in pdf = nil }
         }
+    }
+
+    private func makePDF() -> URL? {
+        let photos = spot.timeline.compactMap { check -> DefectPDF.Photo? in
+            guard let data = check.photo, let image = UIImage(data: data) else { return nil }
+            return DefectPDF.Photo(image: image, date: check.date, areaCm2: check.areaCm2, measured: check.isMeasured)
+        }
+        return DefectPDF.make(senderName: senderName, senderAddress: senderAddress, text: text, photos: photos,
+                              fileName: T("pdf.filename"))
     }
 
     private func build() -> String {
@@ -162,7 +214,45 @@ struct LetterView: View {
             photoCount: spot.checks.count,
             trend: spot.trend,
             areaCm2: spot.latest?.areaCm2 ?? 0,
+            areaMeasured: spot.latest?.isMeasured ?? false,
             deadlineDays: deadlineDays
         ))
     }
+}
+
+/// Vorschau der Mängelanzeige, so wie sie gedruckt oder verschickt wird.
+struct PDFPreview: View {
+    @Environment(\.dismiss) private var dismiss
+    let url: URL
+    let title: String
+
+    var body: some View {
+        NavigationStack {
+            PDFKitView(url: url)
+                .ignoresSafeArea(edges: .bottom)
+                .navigationTitle(title)
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { dismiss() } }
+                    ToolbarItem(placement: .primaryAction) {
+                        ShareLink(item: url) { Image(systemName: "square.and.arrow.up").accessibilityLabel(T("letter.pdf.share")) }
+                    }
+                }
+        }
+    }
+}
+
+private struct PDFKitView: UIViewRepresentable {
+    let url: URL
+
+    func makeUIView(context: Context) -> PDFView {
+        let view = PDFView()
+        view.autoScales = true
+        view.displayMode = .singlePageContinuous
+        view.backgroundColor = .secondarySystemBackground
+        view.document = PDFDocument(url: url)
+        return view
+    }
+
+    func updateUIView(_ view: PDFView, context: Context) {}
 }

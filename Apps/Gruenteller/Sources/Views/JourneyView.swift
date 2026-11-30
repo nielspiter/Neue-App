@@ -43,6 +43,7 @@ struct JourneyView: View {
 
     var body: some View {
         NavigationStack {
+            ScrollViewReader { scroller in
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     chartCard
@@ -50,7 +51,7 @@ struct JourneyView: View {
                     RoadmapView(steps: roadmapSteps)
                     SectionHeader(T("journey.badges"), trailing: "\(badges.unlocked.count)/\(badges.all.count)")
                     Card { BadgeGrid(store: badges) }
-                    SectionHeader(T("journey.plates"))
+                    SectionHeader(T("journey.plates")).id("plates")
                     if days.isEmpty {
                         Card {
                             EmptyStateView(systemImage: "leaf", title: T("journey.empty.title"), message: T("journey.empty.body"),
@@ -75,12 +76,26 @@ struct JourneyView: View {
                 .padding(.horizontal, 20)
                 .padding(.bottom, 28)
             }
+            .task {
+                // Nur für Bildschirmfotos: nach dem Aufbau direkt zur Teller-Liste springen.
+                guard UserDefaults.standard.string(forKey: "scrollTo") == "plates" else { return }
+                try? await Task.sleep(for: .milliseconds(400))
+                scroller.scrollTo("plates", anchor: .top)
+            }
+            }
             .screenBackground()
             .navigationTitle(T("tab.journey"))
             .toolbar {
                 if !plates.isEmpty {
                     ToolbarItem(placement: .topBarTrailing) {
-                        ShareLink(item: exportText) {
+                        Menu {
+                            ShareLink(item: exportText) {
+                                Label(T("journey.share.text"), systemImage: "text.alignleft")
+                            }
+                            ShareLink(item: csvFile()) {
+                                Label(T("journey.share.csv"), systemImage: "tablecells")
+                            }
+                        } label: {
                             Image(systemName: "square.and.arrow.up")
                         }
                         .accessibilityLabel(T("journey.share"))
@@ -90,21 +105,31 @@ struct JourneyView: View {
         }
     }
 
+    private var exportRows: [HistoryExport.Row] {
+        plates.map { HistoryExport.Row(date: $0.date, name: $0.name, source: $0.source, amounts: $0.amounts,
+                                       confidence: $0.confidence, veganStatus: $0.veganStatus, plants: $0.plantNames) }
+    }
+
     /// Verlauf als Text zum Teilen (Export immer frei, auch ohne Abo).
     private var exportText: String {
         var lines = [T("journey.export.title")]
         for week in weeks where week.loggedDays > 0 {
             let parts = week.coverage.map { "\($0.nutrient.title): \($0.light.label)" }.joined(separator: ", ")
             lines.append(T("journey.export.week", week.weekStart.formatted(date: .abbreviated, time: .omitted), parts))
+            if week.uncertainCount > 0 { lines.append(T("week.uncertain", week.uncertainCount, week.plateCount)) }
         }
         lines.append("")
-        for plate in plates.prefix(60) {
-            let values = Nutrient.allCases.filter(\.photoEstimable).map { "\($0.title) \($0.estimate(plate.amounts[$0]))" }.joined(separator: ", ")
-            lines.append("\(plate.date.formatted(date: .abbreviated, time: .shortened)) · \(plate.name): \(values)")
-        }
+        lines += exportRows.prefix(60).map(HistoryExport.textLine)
         lines.append("")
         lines.append(T("disclaimer"))
         return lines.joined(separator: "\n")
+    }
+
+    /// Alle Teller als Tabelle (CSV) zum Öffnen in Numbers oder Excel. Export immer frei.
+    private func csvFile() -> URL {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("gruenteller.csv")
+        try? HistoryExport.csv(exportRows, targets: targets).write(to: url, atomically: true, encoding: .utf8)
+        return url
     }
 
     private var chartCard: some View {

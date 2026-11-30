@@ -2,6 +2,7 @@ import SwiftUI
 import SwiftData
 import Charts
 import PhotoCore
+import PhotoCoreHealth
 
 /// Fortschritt: Gewichtskurve, Fahrplan zum Zielgewicht, Kennzahlen, Abzeichen.
 struct ProgressScreen: View {
@@ -13,8 +14,16 @@ struct ProgressScreen: View {
     @Query(sort: \Meal.date) private var meals: [Meal]
 
     @State private var showWeight = false
+    @AppStorage(WeeklyCheck.storageKey) private var weeklyHandled: Double = 0
 
-    private var current: Double? { weights.last?.kg ?? planStore.plan?.startWeight }
+    private var weeklyCheck: WeeklyCheck? {
+        guard let plan = planStore.plan else { return nil }
+        return WeeklyCheck.evaluate(plan: plan, weights: weights.map { (date: $0.date, kg: $0.kg) })
+    }
+
+    private var trend: [(date: Date, kg: Double)] { WeightTrend.smooth(weights.map { (date: $0.date, kg: $0.kg) }) }
+    /// Aktuelles Gewicht = letzter Trendwert (ruhiger als die letzte Tageszahl).
+    private var current: Double? { trend.last?.kg ?? planStore.plan?.startWeight }
     private var gained: Double {
         guard let plan = planStore.plan, let current else { return 0 }
         return current - plan.startWeight
@@ -22,9 +31,13 @@ struct ProgressScreen: View {
 
     var body: some View {
         NavigationStack {
+            ScrollViewReader { reader in
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     chartCard
+                    weeklyCard
+                    MeasuresCard().id("measures")
+                    ProgressPhotosCard().id("photos")
                     stats
                     if planStore.plan != nil {
                         SectionHeader(T("progress.roadmap"))
@@ -36,19 +49,74 @@ struct ProgressScreen: View {
                 .padding(.horizontal, 20)
                 .padding(.bottom, 24)
             }
-            .screenBackground()
-            .navigationTitle(T("tab.progress"))
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button { showWeight = true } label: { Image(systemName: "plus.circle.fill").font(.title3) }
-                        .accessibilityLabel(T("weight.add"))
+            .onAppear {
+                // Nur für Bildschirmfotos (`-scrollTo measures`).
+                if let target = ScreenshotSupport.scrollTarget {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { reader.scrollTo(target, anchor: .top) }
                 }
             }
+            }
+            .screenBackground()
+            .navigationTitle(T("tab.progress"))
+            // Kein Plus oben: „Gewicht eintragen“ steht schon in der Karte (kein doppelter Knopf).
             .sheet(isPresented: $showWeight) {
                 WeightEntrySheet(initial: current ?? 70)
             }
         }
     }
+
+    /// Wochen-Abgleich: Ziel an das echte Gewicht anpassen (nur Vorschlag, der Nutzer entscheidet).
+    @ViewBuilder private var weeklyCard: some View {
+        if planStore.plan != nil {
+            Card {
+                VStack(alignment: .leading, spacing: 10) {
+                    Label(T("weekly.title"), systemImage: "arrow.triangle.2.circlepath")
+                        .font(theme.font(.headline, weight: .bold))
+                    if let check = weeklyCheck {
+                        Text(T("weekly.actual", signed(check.actualPerWeek), signed(check.plannedPerWeek)))
+                            .font(.system(.subheadline))
+                            .fixedSize(horizontal: false, vertical: true)
+                        if WeeklyCheck.isDue(lastHandled: weeklyHandled) {
+                            switch check.kind {
+                            case .keep:
+                                Text(T("weekly.keep", check.newTarget.whole)).font(.system(.subheadline, weight: .semibold))
+                                    .fixedSize(horizontal: false, vertical: true)
+                            case .raise, .lower:
+                                Text(check.kind == .raise
+                                     ? T("weekly.raise", abs(check.deltaKcal).whole, check.newTarget.whole)
+                                     : T("weekly.lower", abs(check.deltaKcal).whole, check.newTarget.whole))
+                                    .font(.system(.subheadline, weight: .semibold))
+                                    .fixedSize(horizontal: false, vertical: true)
+                                HStack {
+                                    Button(T("weekly.apply")) {
+                                        if let plan = planStore.plan { planStore.plan = check.applied(to: plan) }
+                                        weeklyHandled = Date().timeIntervalSince1970
+                                    }
+                                    .buttonStyle(.borderedProminent)
+                                    .tint(theme.accent)
+                                    Button(T("weekly.later")) { weeklyHandled = Date().timeIntervalSince1970 }
+                                        .buttonStyle(.bordered)
+                                }
+                            }
+                        } else {
+                            Text(T("weekly.done")).font(.system(.subheadline)).foregroundStyle(.secondary)
+                        }
+                        // Eigene Zeile mit festem Umbruch: die Quelle war abgeschnitten (Urteil Runde 1, Punkt 10).
+                        Label(SourceNote(.calculated, source: T("weekly.source")).text, systemImage: "function")
+                            .font(.caption).foregroundStyle(.secondary)
+                            .lineLimit(nil)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    } else {
+                        Text(T("weekly.need")).font(.system(.subheadline)).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+        }
+    }
+
+    private func signed(_ value: Double) -> String { (value >= 0 ? "+" : "") + value.formatted(.number.precision(.fractionLength(0...2))) }
 
     private var chartCard: some View {
         Card {
@@ -67,12 +135,17 @@ struct ProgressScreen: View {
                 }
                 if weights.count >= 2 || planStore.plan != nil {
                     Chart {
+                        // Wie bei MacroFactor: Tageswerte als kleine Punkte, der ruhige Trend als Linie.
                         ForEach(weights) { entry in
-                            LineMark(x: .value("Datum", entry.date), y: .value("kg", entry.kg), series: .value("s", "weight"))
-                                .foregroundStyle(theme.accent)
-                                .interpolationMethod(.catmullRom)
                             PointMark(x: .value("Datum", entry.date), y: .value("kg", entry.kg))
+                                .foregroundStyle(theme.accent.opacity(0.45))
+                                .symbolSize(28)
+                        }
+                        ForEach(Array(trend.enumerated()), id: \.offset) { _, point in
+                            LineMark(x: .value("Datum", point.date), y: .value("kg", point.kg), series: .value("s", "trend"))
                                 .foregroundStyle(theme.accent)
+                                .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round))
+                                .interpolationMethod(.catmullRom)
                         }
                         if let plan = planStore.plan {
                             RuleMark(y: .value(T("progress.target"), plan.targetWeight))
@@ -158,6 +231,9 @@ struct WeightEntrySheet: View {
 
     @State private var kg: Double
     @State private var date = Date()
+    /// Ergebnis des Health-Abrufs: Stand des übernommenen Werts oder ein Hinweis, dass nichts kam.
+    @State private var healthNote: String?
+    @State private var readingHealth = false
 
     init(initial: Double) {
         _kg = State(initialValue: (initial * 2).rounded() / 2)
@@ -179,6 +255,7 @@ struct WeightEntrySheet: View {
                     stepper("plus", 0.1)
                 }
                 DatePicker(T("weight.date"), selection: $date, in: ...Date(), displayedComponents: .date)
+                if HealthReader.isAvailable { healthButton }
                 Text(T("weight.hint")).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
                 Spacer()
                 Button(T("common.save")) {
@@ -198,6 +275,37 @@ struct WeightEntrySheet: View {
             }
         }
         .presentationDetents([.medium, .large])
+    }
+
+    /// Letztes Gewicht aus Apple Health übernehmen (nur lesen, nur auf Tippen). Der Wert landet wie ein
+    /// selbst eingetragener nur im Verlauf auf dem iPhone und wird nirgends hin gesendet.
+    private var healthButton: some View {
+        VStack(spacing: 6) {
+            Button {
+                Task { await readFromHealth() }
+            } label: {
+                Label(T("weight.health"), systemImage: "heart.text.square")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.bordered)
+            .disabled(readingHealth)
+            if let healthNote {
+                Text(healthNote).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
+            }
+        }
+    }
+
+    private func readFromHealth() async {
+        readingHealth = true
+        defer { readingHealth = false }
+        guard let reading = await HealthReader.latestBodyMass(), (35...200).contains(reading.value) else {
+            healthNote = T("weight.health.none")
+            return
+        }
+        withAnimation(.snappy) { kg = (reading.value * 10).rounded() / 10 }
+        date = min(reading.date, Date())
+        healthNote = T("weight.health.taken", reading.date.formatted(date: .abbreviated, time: .omitted))
+        Haptics.success()
     }
 
     private func stepper(_ symbol: String, _ delta: Double) -> some View {

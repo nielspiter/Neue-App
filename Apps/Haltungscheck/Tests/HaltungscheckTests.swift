@@ -104,6 +104,33 @@ final class HaltungscheckTests: XCTestCase {
         XCTAssertEqual(result.rangeText, "85–95°")
     }
 
+    func testExportCSV() throws {
+        let first = check("squat", daysAgo: 3, faults: ["knees_cave_in"])
+        first.note = "schwer; aber gut"
+        first.load = "60 kg × 5"
+        let csv = ExportFile.csv([first])
+        let lines = csv.split(separator: "\n")
+        XCTAssertEqual(lines.count, 2)
+        XCTAssertTrue(lines[1].contains("60 kg × 5"))
+        // Semikolon im Text wird in Anführungszeichen gesetzt.
+        XCTAssertTrue(lines[1].contains("\"schwer; aber gut\""))
+        XCTAssertNil(ExportFile.writeCSV([]))
+        let analysis = try demo()
+        XCTAssertTrue(ExportFile.summary(exercise: .squat, analysis: analysis).contains("1. "))
+    }
+
+    /// Messlatte Nr. 37: Ein unsicheres Fehlerbild erscheint in Teilen und Export nie als sicher.
+    func testUncertainFaultStaysUncertainEverywhere() throws {
+        var analysis = try demo()
+        analysis.faults[0].confidence = "low"
+        let label = ExportFile.label(analysis.faults[0])
+        XCTAssertNotEqual(label, analysis.faults[0].title)
+        XCTAssertTrue(ExportFile.summary(exercise: .squat, analysis: analysis).contains(label))
+        let saved = TechniqueCheck(exercise: "squat", photo: nil, analysis: analysis)
+        container.mainContext.insert(saved)
+        XCTAssertTrue(ExportFile.csv([saved]).contains(label))
+    }
+
     func testSquatDepthLine() {
         XCTAssertEqual(TechniqueMath.squatDepth(knee: 85), .yes)
         XCTAssertEqual(TechniqueMath.squatDepth(knee: 110), .almost)
@@ -246,5 +273,76 @@ final class HaltungscheckTests: XCTestCase {
                                             samples: samples)
         XCTAssertEqual(findings.map(\.code), ["angle_body_line_low"])
         XCTAssertFalse(MotionRules.isUsable(Array(samples.prefix(4)), exercise: .plank))
+    }
+
+    // MARK: Urteil Runde 1
+
+    /// Nr. 1: Gradzahlen nur aus Gelenkpunkten, die das iPhone erkannt hat. KI-Schätzungen erscheinen nie als Zahl,
+    /// auch nicht beim Teilen; wenn das iPhone gemessen hat, steht die Herkunft dabei.
+    func testDegreesOnlyFromJointPointsWithOrigin() throws {
+        let analysis = try demo()
+        XCTAssertNotNil(analysis.aiAngle(.knee))
+        XCTAssertTrue(TechniqueMath.combine(analysis: analysis, measured: [:], exercise: .squat).isEmpty)
+        let measured = TechniqueMath.combine(analysis: analysis, measured: [.knee: 88], exercise: .squat)
+        XCTAssertEqual(measured.map(\.joint), [.knee])
+        XCTAssertTrue(measured.allSatisfy(\.measured))
+        let plain = ExportFile.summary(exercise: .squat, analysis: analysis)
+        XCTAssertFalse(plain.contains("°"))
+        XCTAssertFalse(plain.contains(T("share.angles", 0, 0)))
+        let withHits = ExportFile.summary(exercise: .squat, analysis: analysis, hits: (1, 1))
+        XCTAssertTrue(withHits.contains(T("share.angles", 1, 1)))
+        XCTAssertTrue(ExportFile.csv([]).contains(T("export.anglesInside")))
+    }
+
+    /// Nr. 2: Nicht beurteilbar ist ein eigenes Ergebnis, zählt nicht als Aufnahme und nennt keine Fehler.
+    func testNotJudgeableIsOwnResult() throws {
+        var analysis = try demo()
+        analysis.usable = false
+        analysis.issue = "loose_clothing"
+        XCTAssertEqual(analysis.notJudgeableReason, "loose_clothing")
+        XCTAssertEqual(analysis.verdict, .notJudgeable("loose_clothing"))
+        XCTAssertFalse(analysis.countsAsCheck)
+        let shared = ExportFile.summary(exercise: .squat, analysis: analysis)
+        XCTAssertFalse(shared.contains(analysis.faults[0].title))
+        XCTAssertTrue(shared.contains(T("notjudge.title")))
+
+        // Unklare Sicht ohne Fehlerbild wäre eine falsche Beruhigung: ebenfalls nicht beurteilbar.
+        var unclear = try demo()
+        unclear.confidence = "low"
+        unclear.faults = []
+        XCTAssertEqual(unclear.notJudgeableReason, "view_unclear")
+        XCTAssertFalse(unclear.countsAsCheck)
+
+        // Keine Person: unbrauchbar, aber kein Fall für „so fotografierst du es neu“.
+        var nobody = try demo()
+        nobody.usable = false
+        nobody.issue = "no_person"
+        XCTAssertNil(nobody.notJudgeableReason)
+        XCTAssertFalse(nobody.countsAsCheck)
+
+        // Für jeden Grund gibt es Titel und Tipp in den Texten.
+        for reason in TechniqueAnalysis.retakeIssues {
+            XCTAssertNotEqual(localized("notjudge.\(reason)"), "notjudge.\(reason)")
+            XCTAssertNotEqual(localized("notjudge.\(reason).tip"), "notjudge.\(reason).tip")
+        }
+    }
+
+    /// Nr. 3: Ohne Fehlerbild nie „alles sauber“, nur „in diesem Moment nichts Auffälliges“.
+    func testNoGreenVerdictFromOnePhoto() throws {
+        var analysis = try demo()
+        analysis.faults = []
+        XCTAssertEqual(analysis.verdict, .nothingSeen)
+        XCTAssertTrue(analysis.countsAsCheck)
+        XCTAssertEqual(try demo().verdict, .faults(2))
+    }
+
+    /// Nr. 8: Zwei Stufen. Nur „high“ ist „sicher gesehen“, alles andere „bitte neu prüfen“, auch im Export.
+    func testTwoConfidenceWords() throws {
+        var analysis = try demo()
+        analysis.faults[0].confidence = "medium"
+        XCTAssertFalse(analysis.faults[0].isSure)
+        XCTAssertEqual(ExportFile.label(analysis.faults[0]), T("fault.uncertain", analysis.faults[0].title))
+        analysis.faults[0].confidence = "high"
+        XCTAssertEqual(ExportFile.label(analysis.faults[0]), analysis.faults[0].title)
     }
 }
