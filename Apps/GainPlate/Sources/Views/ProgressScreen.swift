@@ -17,6 +17,7 @@ struct ProgressScreen: View {
     /// Zukunft (Plan-Linie bis zum Ziel) nur auf Wunsch; sonst die letzten vier Wochen groß (Urteil Astra 2, Punkt 9).
     @State private var showsPlan = false
     @AppStorage(WeeklyCheck.storageKey) private var weeklyHandled: Double = 0
+    @State private var showWeeklyHelp = false
 
     private var weeklyCheck: WeeklyCheck? {
         guard let plan = planStore.plan else { return nil }
@@ -126,11 +127,76 @@ struct ProgressScreen: View {
                         Text(T("weekly.protected")).font(.system(.subheadline))
                             .fixedSize(horizontal: false, vertical: true)
                     } else {
-                        Text(T("weekly.need")).font(.system(.subheadline)).foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
+                        weeklyCountdown(weeklyProgress)
+                    }
+                    // Erklärung nur ohne Schutzfall: Sie spricht von Vorschlägen für ein neues Ziel (G-14).
+                    if Protection.allowsGoalSuggestion(plan: planStore.plan) {
+                        Button {
+                            showWeeklyHelp = true
+                        } label: {
+                            Label(T("weekly.how"), systemImage: "questionmark.circle")
+                                .font(.footnote.weight(.semibold))
+                        }
+                        .buttonStyle(.borderless)
+                        .tint(theme.accent)
                     }
                 }
             }
+            .id("weekly")
+            .sheet(isPresented: $showWeeklyHelp) {
+                WeeklyCheckExplainer()
+            }
+        }
+    }
+
+    /// Zähler bis zum ersten möglichen Abgleich (gleiche Regeln wie `WeeklyCheck.evaluate`).
+    private var weeklyProgress: WeeklyCheckProgress {
+        WeeklyCheckProgress.make(weights: weights.map { (date: $0.date, kg: $0.kg) }, mealDates: meals.map(\.date))
+    }
+
+    /// Statt eines Satzes ein sichtbarer Stand: Tage bis zum Abgleich, Balken, Wiegungen und Tage mit Einträgen.
+    @ViewBuilder private func weeklyCountdown(_ progress: WeeklyCheckProgress) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Group {
+                if !progress.hasWeighIn {
+                    Text(T("weekly.count.start"))
+                } else if progress.daysLeft == 0 {
+                    Text(T("weekly.count.ready"))
+                } else if progress.daysLeft == 1 {
+                    Text(weeklyHandled > 0 ? T("weekly.count.next.one") : T("weekly.count.first.one"))
+                } else {
+                    Text(weeklyHandled > 0 ? T("weekly.count.next", progress.daysLeft) : T("weekly.count.first", progress.daysLeft))
+                }
+            }
+            .font(.system(.subheadline, weight: .semibold))
+            .fixedSize(horizontal: false, vertical: true)
+            if progress.hasWeighIn {
+                ProgressView(value: progress.fraction)
+                    .tint(theme.accent)
+                    .accessibilityLabel(T("weekly.count.day", progress.day, progress.totalDays))
+                Text(T("weekly.count.day", progress.day, progress.totalDays))
+                    .font(.footnote.monospacedDigit())
+                    .foregroundStyle(.secondary)
+            }
+            Label {
+                Text(T("weekly.count.weighins", progress.weighIns, progress.neededWeighIns))
+                    .font(.system(.subheadline))
+                    .fixedSize(horizontal: false, vertical: true)
+            } icon: {
+                Image(systemName: progress.weighIns >= progress.neededWeighIns ? "checkmark.circle.fill" : "scalemass")
+                    .foregroundStyle(theme.accent)
+            }
+            Label {
+                Text(T("weekly.count.logged", progress.loggedDays, progress.neededLoggedDays))
+                    .font(.system(.subheadline))
+                    .fixedSize(horizontal: false, vertical: true)
+            } icon: {
+                Image(systemName: progress.loggedDays >= progress.neededLoggedDays ? "checkmark.circle.fill" : "fork.knife")
+                    .foregroundStyle(theme.accent)
+            }
+            Text(T("weekly.need"))
+                .font(.footnote).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -449,5 +515,35 @@ struct WeightEntrySheet: View {
                 .foregroundStyle(theme.accent)
         }
         .buttonRepeatBehavior(.enabled)
+    }
+}
+
+/// „Wie funktioniert der Abgleich?“: vier einfache Sätze, nur ohne Schutzfall erreichbar.
+struct WeeklyCheckExplainer: View {
+    @Environment(\.dismiss) private var dismiss
+
+    private var steps: [String] { [T("weekly.how.1"), T("weekly.how.2"), T("weekly.how.3"), T("weekly.how.4")] }
+
+    var body: some View {
+        NavigationStack {
+            List {
+                ForEach(Array(steps.enumerated()), id: \.offset) { item in
+                    Label {
+                        Text(item.element)
+                            .fixedSize(horizontal: false, vertical: true)
+                    } icon: {
+                        Image(systemName: "\(item.offset + 1).circle.fill")
+                    }
+                }
+            }
+            .navigationTitle(T("weekly.how"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(T("weekly.how.close")) { dismiss() }
+                }
+            }
+        }
+        .presentationDetents([.medium, .large])
     }
 }

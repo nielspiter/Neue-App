@@ -69,6 +69,17 @@ struct RootView: View {
             core.wantsImmediateScan = false
             showScan = true
         }
+        // Siri oder Kurzbefehl („Mahlzeit fotografieren“, „Heute in GainPlate“): auch nach einem Kaltstart,
+        // weil `initial: true` einen Wunsch abholt, der vor dem Erscheinen dieser Ansicht gesetzt wurde.
+        .onChange(of: ShortcutRouter.shared.request, initial: true) { _, request in
+            guard let request else { return }
+            ShortcutRouter.shared.request = nil
+            tab = "today"
+            if request == .scan {
+                showQuickAdd = false
+                showScan = true
+            }
+        }
         .sheet(isPresented: $showQuickAdd) {
             QuickAddView()
         }

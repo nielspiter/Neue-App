@@ -669,3 +669,72 @@
 "origin.short.recipe" = "eigenes Gericht";
 "origin.short.split" = "kcal: %1$@ · Eiweiß: %2$@";
 "origin.short.withLevel" = "%1$@ · %2$@";
+/* Wochen-Abgleich: Zähler und Erklärung (BULKR-Vergleich, 30.11.) */
+"weekly.count.first" = "Erster Abgleich in %d Tagen";
+"weekly.count.first.one" = "Erster Abgleich morgen";
+"weekly.count.next" = "Nächster Abgleich in %d Tagen";
+"weekly.count.next.one" = "Nächster Abgleich morgen";
+"weekly.count.ready" = "Abgleich ab heute möglich: Trag dein Gewicht ein.";
+"weekly.count.start" = "Trag dein Gewicht ein, dann startet der Zähler bis zum ersten Abgleich.";
+"weekly.count.day" = "Tag %1$d von %2$d";
+"weekly.count.weighins" = "Wiegungen bisher: %1$d (nötig: mindestens %2$d, 10 Tage auseinander)";
+"weekly.count.logged" = "Tage mit Einträgen: %1$d von %2$d";
+"weekly.how" = "Wie funktioniert der Abgleich?";
+"weekly.how.close" = "Fertig";
+"weekly.how.1" = "GainPlate vergleicht, was deine Waage in den letzten 4 Wochen zeigt, mit deinem Plan. Dafür braucht es mindestens zwei Wiegungen, die erste und die letzte 10 Tage auseinander.";
+"weekly.how.2" = "Aus allen Wiegungen wird ein ruhiger Trend gerechnet, damit ein einzelner Ausreißer (Wasser, Uhrzeit) wenig zählt. Faustwert: 1 kg entspricht etwa 7.700 kcal.";
+"weekly.how.3" = "Weicht der Trend um 0,1 kg pro Woche oder mehr vom Plan ab, schlägt GainPlate ein neues Tagesziel vor: höchstens 250 kcal mehr oder 200 kcal weniger am Tag. Du entscheidest, ob du es übernimmst.";
+"weekly.how.4" = "Stehen an weniger als jedem zweiten Tag Mahlzeiten im Tagebuch, gibt es keinen Vorschlag, weil unklar ist, was gegessen wurde. Gerechnet wird auf deinem iPhone, nichts davon geht an die KI.";
+
+/* Quellen und Methoden (30.11.) */
+"profile.more" = "Mehr zu GainPlate";
+"sources.title" = "Quellen und Methoden";
+"sources.row.footer" = "Woher jede Zahl in GainPlate kommt und wie sie gerechnet wird.";
+"sources.intro" = "So entstehen die Zahlen in GainPlate. Es sind Richtwerte für Erwachsene, keine ärztliche Beratung.";
+"sources.photo.title" = "Foto-Schätzung";
+"sources.photo.body" = "Ein KI-Dienst schätzt Kalorien und Eiweiß aus deinem Foto oder deiner Beschreibung. Du siehst immer eine Spanne und eine Sicherheitsstufe (hoch, mittel, niedrig); bei gemischten Gerichten ist die Spanne breiter. Fürs Tagebuch zählt der Schätzwert. Das Foto geht über unseren Vermittler, der nichts speichert, an den KI-Dienst: nur für diese eine Schätzung, nicht zum Training.";
+"sources.barcode.title" = "Strichcode und Produktsuche";
+"sources.barcode.body" = "Die Nährwerte kommen aus Open Food Facts, einer offenen Datenbank, in die Menschen die Angaben von Packungen eintragen. GainPlate fragt dort ohne Foto und ohne Geräte-Kennung und rechnet auf dem iPhone auf deine Menge um. Fehler in der Datenbank sind möglich.";
+"sources.label.title" = "Nährwert-Etikett";
+"sources.label.body" = "Die Texterkennung liest die Tabelle je 100 g direkt auf dem iPhone, ohne KI-Dienst, und sendet nichts. Lesefehler sind möglich, deshalb zeigt GainPlate dir die Werte zum Prüfen.";
+"sources.label.source" = "Nährwert-Etikett der Packung";
+"sources.own.title" = "Eigene Zahlen";
+"sources.own.body" = "Trägst du selbst eine Kalorienzahl ein, gilt sie als von dir bestätigt und erscheint ohne Spanne. Eigene Gerichte rechnet GainPlate aus Packungswerten und deinen Mengen, ohne KI.";
+"sources.week.title" = "Wochenplan";
+"sources.week.body" = "Die Gerichte stammen aus einer festen GainPlate-Liste. Die Nährwerte sind übliche Durchschnittswerte aus dem Bundeslebensmittelschlüssel (BLS) und der USDA-Datenbank, gerundet. Die Portionen werden auf dein Tagesziel umgerechnet.";
+"sources.goal.title" = "Tagesziel (kcal)";
+"sources.goal.body" = "Grundumsatz nach der Mifflin-St-Jeor-Formel (Gewicht, Größe, Alter, Geschlecht), mal Aktivitätsfaktor 1,35 bis 1,85 (plus 0,05 ab 4 Trainingstagen pro Woche), plus ein Überschuss je Ziel: 300 kcal (Muskeln), 375 kcal (beides) oder 450 kcal (Gewicht). Geplant sind damit 0,25 bis 0,4 kg pro Woche. Das Zielgewicht plant GainPlate höchstens bis BMI 27.";
+"sources.protein.title" = "Eiweiß, Fett, Kohlenhydrate";
+"sources.protein.body" = "Eiweiß: 1,8 g je kg Startgewicht. Fett: 28 % der Kalorien. Kohlenhydrate: der Rest des Tagesziels.";
+"sources.weekly.title" = "Wochen-Abgleich";
+"sources.weekly.body" = "Aus deinen Wiegungen der letzten 4 Wochen rechnet GainPlate einen ruhigen Trend (mindestens 2 Wiegungen, 10 Tage auseinander). Weicht er um 0,1 kg pro Woche oder mehr vom Plan ab, schlägt die App ein neues Ziel vor, mit dem Faustwert 1 kg ≈ 7.700 kcal: höchstens 250 kcal mehr oder 200 kcal weniger am Tag und nie unter das 1,2-Fache deines Grundumsatzes. Das geht nur, wenn an mindestens jedem zweiten Tag Mahlzeiten erfasst sind. Du entscheidest, ob du den Vorschlag übernimmst.";
+"sources.weekly.protected" = "GainPlate zeigt, was deine Waage in den letzten 4 Wochen anzeigt und an wie vielen Tagen Mahlzeiten erfasst sind. Dein Ziel ändert GainPlate nicht selbst.";
+"sources.footer" = "Gerechnet wird auf deinem iPhone. Nur für die Schätzung aus Foto oder Text geht etwas an den KI-Dienst, und zwar genau das, was beim Zustimmen zur KI-Auswertung steht.";
+
+/* Widgets im Profil (30.11.) */
+"widgets.title" = "Widgets";
+"widgets.text" = "Sieh auf dem Home- oder Sperrbildschirm, wie viele kcal dir heute noch fehlen, ohne die App zu öffnen.";
+"widgets.example" = "Vorschau mit Beispielzahlen.";
+"widgets.preview.a11y" = "Vorschau der GainPlate-Widgets für Home- und Sperrbildschirm mit Beispielzahlen.";
+"widgets.preview.kcalLeft" = "kcal bis zum Ziel";
+"widgets.preview.span" = "geschätzt %1$@ bis %2$@";
+"widgets.preview.protein" = "Eiweiß: noch %1$@–%2$@ g";
+"widgets.preview.inline" = "Noch %@ kcal";
+"widgets.preview.approx" = "Eiweiß: noch ca. %@ g";
+"widgets.how" = "So richtest du es ein";
+"widgets.step.1" = "Drück auf dem Home-Bildschirm lange auf eine freie Stelle, bis die Apps wackeln.";
+"widgets.step.2" = "Tipp oben links auf „Bearbeiten“ und dann auf „Widget hinzufügen“ (bei älteren iOS-Versionen auf „+“).";
+"widgets.step.3" = "Such nach „GainPlate“, wähl eine Größe und tipp auf „Widget hinzufügen“.";
+"widgets.lock" = "Für den Sperrbildschirm: Sperrbildschirm lange drücken, „Anpassen“ und „Sperrbildschirm“ wählen, ins Feld für Widgets tippen und GainPlate wählen.";
+
+/* Siri und Kurzbefehle (30.11.) */
+"siri.title" = "Siri-Kurzbefehle";
+"siri.text" = "Sag einen dieser Sätze zu Siri. Du findest sie auch in der Kurzbefehle-App, etwa für den Home-Bildschirm oder die Aktionstaste.";
+"siri.scan" = "„Mahlzeit fotografieren mit GainPlate“";
+"siri.today" = "„Heute in GainPlate“";
+"intent.scan.title" = "Mahlzeit fotografieren";
+"intent.scan.description" = "Öffnet GainPlate und startet gleich die Kamera.";
+"intent.scan.short" = "Mahlzeit fotografieren";
+"intent.today.title" = "Heute in GainPlate";
+"intent.today.description" = "Öffnet GainPlate auf der Seite „Heute“.";
+"intent.today.short" = "Heute";

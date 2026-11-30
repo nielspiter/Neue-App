@@ -9,6 +9,7 @@
 3d-mahlzeiten -shotStage 2 -seedDemo YES -scrollTo meals
 5-fortschritt -shotStage 2 -seedDemo YES -startTab progress
 6-profil -shotStage 2 -seedDemo YES -startTab profile
+6b-quellen -shotStage 2 -seedDemo YES -startTab profile -showSources YES
 2-plan -shotStage 1 -seedDemo YES
 3-start -shotStage 2 -seedDemo YES
 4-verlauf -shotStage 2 -seedDemo YES -startTab diary
@@ -17,6 +18,7 @@
 5b-koerpermasse -shotStage 2 -seedDemo YES -startTab progress -scrollTo measures
 5c-fortschrittsfotos -shotStage 2 -seedDemo YES -startTab progress -scrollTo photos
 5d-woche-monat -shotStage 2 -seedDemo YES -startTab progress -scrollTo period
+5f-abgleich-zaehler -shotStage 2 -seedDemo YES -freshWeights YES -startTab progress -scrollTo weekly
 3f-einkauf -shotStage 2 -seedDemo YES -showWeekPlan YES -weekTab 1
 1b-alter -shotStage 0 -shotQuestion 3
 7-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
