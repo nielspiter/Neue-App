@@ -174,6 +174,15 @@ final class PlanStore {
         ready = true
     }
 
+    /// Nach dem Einlesen einer Sicherung (G-28): Plan neu aus der Ablage lesen. Kein Eintrag im Zielverlauf, der
+    /// Verlauf kommt mit der Sicherung.
+    func reloadFromStorage() {
+        ready = false
+        plan = UserDefaults.standard.data(forKey: Self.key).flatMap { try? JSONDecoder().decode(GainPlan.self, from: $0) }
+        previous = plan
+        ready = true
+    }
+
     private func save() {
         if let plan, let data = try? JSONEncoder().encode(plan) {
             UserDefaults.standard.set(data, forKey: Self.key)

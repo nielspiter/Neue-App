@@ -1,3 +1,4 @@
+import Foundation
 import AppIntents
 import Observation
 
@@ -39,6 +40,23 @@ struct OpenTodayIntent: AppIntent {
     }
 }
 
+/// „Wie steht mein Tag?“: Siri antwortet, ohne die App zu öffnen, aus denselben Tageswerten wie das Widget.
+/// Die Antwort folgt dem Schutz-Zustand (G-31, `CareRules.siriAnswer`): im Schutzfall nur, was gegessen ist.
+struct TodayStatusIntent: AppIntent {
+    static var title: LocalizedStringResource = "intent.status.title"
+    static var description = IntentDescription("intent.status.description")
+    static var openAppWhenRun: Bool = false
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ProvidesDialog {
+        // Gleiche Ablage wie `PlanStore` („gain.plan“), gelesen ohne die App zu starten.
+        let plan = UserDefaults.standard.data(forKey: "gain.plan").flatMap { try? JSONDecoder().decode(GainPlan.self, from: $0) }
+        let answer = CareRules.siriAnswer(values: GainWidgetValues.read(from: GainWidget.store),
+                                          state: CareState.current(plan: plan))
+        return .result(dialog: "\(answer)")
+    }
+}
+
 /// Fertige Kurzbefehle für Siri und Spotlight, ohne Einrichtung. Deutsch und Englisch.
 struct GainPlateShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
@@ -67,6 +85,17 @@ struct GainPlateShortcuts: AppShortcutsProvider {
             ],
             shortTitle: "intent.today.short",
             systemImageName: "house"
+        )
+        AppShortcut(
+            intent: TodayStatusIntent(),
+            phrases: [
+                "Wie steht mein Tag in \(.applicationName)",
+                "Was habe ich heute gegessen in \(.applicationName)",
+                "How is my day in \(.applicationName)",
+                "What did I eat today in \(.applicationName)"
+            ],
+            shortTitle: "intent.status.short",
+            systemImageName: "chart.bar"
         )
     }
 }

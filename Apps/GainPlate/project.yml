@@ -56,6 +56,13 @@ targets:
         CFBundleURLTypes:
           - CFBundleURLName: com.nielspiter.gainplate
             CFBundleURLSchemes: [gainplate]
+        # Verschlüsselte Sicherung (G-28, Sources/Backup.swift): eigene Dateiart, damit „Sicherung einlesen“ sie erkennt.
+        UTExportedTypeDeclarations:
+          - UTTypeIdentifier: com.nielspiter.gainplate.backup
+            UTTypeDescription: GainPlate-Sicherung
+            UTTypeConformsTo: [public.data]
+            UTTypeTagSpecification:
+              public.filename-extension: [gainplate-backup]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSCameraUsageDescription: "GainPlate fotografiert dein Essen, um Kalorien und Eiweiß zu schätzen, und liest Strichcodes von Verpackungen."
         NSHealthShareUsageDescription: "GainPlate liest nur die Arten, die du im Profil unter Apple Health einschaltest: Schritte, Gewicht und Körperfett. Die Werte landen im Verlauf auf diesem iPhone und gehen nie an die KI."

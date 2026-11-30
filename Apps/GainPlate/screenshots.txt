@@ -77,3 +77,5 @@ light
 8f-tagebuch-auswahl -shotStage 2 -seedDemo YES -startTab diary -diarySelect YES
 8f-tagebuch-einfuegen -shotStage 2 -seedDemo YES -startTab diary -diaryPaste YES
 8g-hilfe -shotStage 2 -seedDemo YES -startTab profile -showHelpCenter YES
+9f-sicherung -shotStage 2 -seedDemo YES -startTab profile -showBackup YES
+9g-datenwege-vor-dem-foto -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES

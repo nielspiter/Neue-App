@@ -52,7 +52,8 @@ enum Protection: Equatable {
     static func allowsGoalCelebration(plan: GainPlan?) -> Bool { !Protection(plan: plan).hasEDCaution }
 
     /// „Serie: N Tage“ unter der ersten Karte auf „Heute“. In jedem Schutzfall nicht: kein Zähl-Druck (Prüfung 30.11.).
-    static func showsStreak(plan: GainPlan?) -> Bool { !Protection(plan: plan).isActive }
+    /// Seit G-31 auch in der Pause nicht (gleiche Regel wie Abzeichen, `CareRules.showsStreak`).
+    static func showsStreak(plan: GainPlan?) -> Bool { CareRules.showsStreak(state: CareState.current(plan: plan)) }
 
     /// Kalorien und Eiweiß unter „Oft gegessen“ auf „Heute“. In jedem Schutzfall nur die Namen: Eintragen mit einem
     /// Tipp geht weiter, aber ohne Zahlen auf dem ersten Bildschirm (Prüfung 30.11.).
@@ -93,13 +94,9 @@ enum Protection: Equatable {
 
     /// Text-Schlüssel einer Erinnerung. In jedem Schutzfall ein ruhiger Text ohne „was dir noch fehlt“, ohne Zahl
     /// und ohne Aufforderung, mehr zu essen; ohne Schutzfall der gewohnte Text.
+    /// Seit G-31 entscheidet `CareRules` für alle Flächen; hier ohne Pause (die liest `MealReminders` aus den Einstellungen).
     static func reminderKey(_ reminder: Reminder, plan: GainPlan?) -> String {
-        let calm = Protection(plan: plan).isActive
-        switch reminder {
-        case .lunch: return calm ? "rem.lunch.calm" : "rem.lunch"
-        case .dinner: return calm ? "rem.dinner.calm" : "rem.dinner"
-        case .weight: return calm ? "rem.weight.calm" : "rem.weight"
-        }
+        CareRules.reminderKey(reminder, state: CareState(plan: plan))
     }
 
     static func reminderText(_ reminder: Reminder, plan: GainPlan?) -> String { T(reminderKey(reminder, plan: plan)) }

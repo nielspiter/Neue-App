@@ -5,7 +5,7 @@ import Foundation
 enum HelpCenter {
     /// Ein Artikel. Texte liegen in den Übersetzungen (`help3.<id>.title` / `.body`).
     enum Article: String, CaseIterable, Identifiable {
-        case map, range, question, logging, diary, weekly, expenditure, protection, data, shortcuts
+        case map, range, question, logging, diary, weekly, expenditure, protection, data, subscription, shortcuts
 
         var id: String { rawValue }
 
@@ -20,6 +20,7 @@ enum HelpCenter {
             case .expenditure: return "flame"
             case .protection: return "heart.text.square"
             case .data: return "lock.shield"
+            case .subscription: return "creditcard"
             case .shortcuts: return "hand.tap"
             }
         }
@@ -35,6 +36,7 @@ enum HelpCenter {
             case .expenditure: return T("help3.expenditure.title")
             case .protection: return T("help3.protection.title")
             case .data: return T("help3.data.title")
+            case .subscription: return T("help3.subscription.title")
             case .shortcuts: return T("help3.shortcuts.title")
             }
         }
@@ -50,6 +52,7 @@ enum HelpCenter {
             case .expenditure: return T("help3.expenditure.body")
             case .protection: return T("help3.protection.body")
             case .data: return T("help3.data.body")
+            case .subscription: return T("help3.subscription.body")
             case .shortcuts: return T("help3.shortcuts.body")
             }
         }
@@ -66,6 +69,7 @@ enum HelpCenter {
             case .expenditure: return T("help3.expenditure.where")
             case .protection: return T("help3.protection.where")
             case .data: return T("help3.data.where")
+            case .subscription: return T("help3.subscription.where")
             case .shortcuts: return T("help3.shortcuts.where")
             }
         }

@@ -52,6 +52,8 @@ struct ProfileScreen: View {
                 BodySettingsSection()
                 UnitsSettingsSection()
                 exportSection
+                // Verschlüsselte Sicherung zum Wiederherstellen auf einem neuen iPhone (G-28).
+                BackupSection()
                 moreSection
             }
             .navigationTitle(T("tab.profile"))
@@ -337,15 +339,21 @@ enum MealReminders {
         guard on else { return false }
         guard await Reminders.requestPermission() else { return false }
         await Reminders.scheduleDaily(id: ids[0], hour: 13, minute: 0, title: "GainPlate",
-                                      body: Protection.reminderText(.lunch, plan: plan))
+                                      body: text(.lunch, plan: plan))
         await Reminders.scheduleDaily(id: ids[1], hour: 19, minute: 30, title: "GainPlate",
-                                      body: Protection.reminderText(.dinner, plan: plan))
+                                      body: text(.dinner, plan: plan))
         return true
     }
 
     static func scheduleWeight(plan: GainPlan?) async {
         await Reminders.scheduleWeekly(id: weightID, weekday: 2, hour: 8, title: "GainPlate",
-                                       body: Protection.reminderText(.weight, plan: plan))
+                                       body: text(.weight, plan: plan))
+    }
+
+    /// Text je Zustand (G-31): Schutzfall und Pause ruhig, wenig Appetit sanft, sonst gewohnt. Gleiche Regel wie
+    /// Widget, Uhr, Siri und Abzeichen (`CareRules`).
+    static func text(_ reminder: Protection.Reminder, plan: GainPlan?) -> String {
+        T(CareRules.reminderKey(reminder, state: CareState.current(plan: plan)))
     }
 
     /// Schon geplante Erinnerungen mit dem passenden Text neu planen (beim Start und wenn sich der Schutzfall ändert,

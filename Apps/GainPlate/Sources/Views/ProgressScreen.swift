@@ -480,9 +480,13 @@ struct ProgressScreen: View {
     private var stats: some View {
         let streak = Streaks.compute(dates: meals.map(\.date))
         let daysLogged = Set(meals.map { Calendar.current.startOfDay(for: $0.date) }).count
+        // Serien nur, wo der Schutz-Zustand sie erlaubt (G-31): nicht im Schutzfall, nicht in der Pause.
+        let showsStreak = Protection.showsStreak(plan: planStore.plan)
         return HStack(spacing: 10) {
-            StatTile(value: "\(streak.current)", label: T("progress.streak"), systemImage: "flame.fill")
-            StatTile(value: "\(streak.best)", label: T("progress.bestStreak"), systemImage: "medal.fill")
+            if showsStreak {
+                StatTile(value: "\(streak.current)", label: T("progress.streak"), systemImage: "flame.fill")
+                StatTile(value: "\(streak.best)", label: T("progress.bestStreak"), systemImage: "medal.fill")
+            }
             StatTile(value: "\(daysLogged)", label: T("progress.days"), systemImage: "calendar")
         }
     }
