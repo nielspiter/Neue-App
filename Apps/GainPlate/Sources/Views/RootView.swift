@@ -21,6 +21,11 @@ struct RootView: View {
     @State private var showRescue = false
     /// Schnellaktion „Gewicht eintragen“ (App-Symbol lange drücken).
     @State private var showWeightFromAction = false
+    /// Sonderzustände vor der Kamera (V1): Kamera aus, Foto-Schätzungen für diesen Zeitraum genutzt.
+    @State private var showCameraOff = false
+    @State private var showPhotoLimit = false
+    /// „Zum Teller“ im Foto-Ergebnis: danach das Blatt „Eintragen“ mit dem offenen Teller.
+    @State private var showPlateAdd = false
 
     /// Letzte Wiegung als Startwert, sonst Startgewicht aus dem Plan.
     private var latestWeight: Double {
@@ -35,10 +40,10 @@ struct RootView: View {
         TabShell(
             tabs: [
                 ShellTab(id: "today", title: T("tab.today"), systemImage: "house") {
-                    TodayView(onScan: { showScan = true }, onQuickAdd: { showQuickAdd = true })
+                    TodayView(onScan: { openScan() }, onQuickAdd: { showQuickAdd = true })
                 },
                 ShellTab(id: "diary", title: T("tab.diary"), systemImage: "book.closed") {
-                    DiaryView(onScan: { showScan = true })
+                    DiaryView(onScan: { openScan() })
                 },
                 ShellTab(id: "progress", title: T("tab.progress"), systemImage: "chart.line.uptrend.xyaxis") {
                     ProgressScreen()
@@ -50,7 +55,7 @@ struct RootView: View {
             selection: $tab,
             scanLabel: T("scan.title"),
             scanTitle: T("scan.short"),
-            onScan: { showScan = true }
+            onScan: { openScan() }
         )
         .badgeCelebration(store: badges)
         // Widgets (Woche, Schutz-Merker, Tipp-Adressen) und Apple Watch (Tageswerte hin, Einträge zurück).
@@ -66,6 +71,8 @@ struct RootView: View {
             if quickAddAfterScan {
                 quickAddAfterScan = false
                 showQuickAdd = true
+            } else if PlateDraft.shared.openRequested {
+                showPlateAdd = true
             } else if rescueDate != nil {
                 showRescue = true
             }
@@ -99,11 +106,11 @@ struct RootView: View {
         }
         // „Eingetragen · Rückgängig“ und „Gelöscht · Rückgängig“ über allen Reitern (G-18).
         .overlay(alignment: .bottom) { MealUndoOverlay() }
-        .reviewPrompt(core: core, isBusy: showScan || showQuickAdd || showRescue)
+        .reviewPrompt(core: core, isBusy: showScan || showQuickAdd || showRescue || showPlateAdd)
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
             guard wants else { return }
             core.wantsImmediateScan = false
-            showScan = true
+            openScan()
         }
         // Siri oder Kurzbefehl („Mahlzeit fotografieren“, „Heute in GainPlate“): auch nach einem Kaltstart,
         // weil `initial: true` einen Wunsch abholt, der vor dem Erscheinen dieser Ansicht gesetzt wurde.
@@ -114,7 +121,7 @@ struct RootView: View {
             case .scan:
                 tab = "today"
                 showQuickAdd = false
-                showScan = true
+                openScan()
             case .today:
                 tab = "today"
             case .quickAdd:
@@ -137,6 +144,22 @@ struct RootView: View {
         .sheet(isPresented: $showQuickAdd, onDismiss: { openPhotoFromLogSheet() }) {
             QuickAddView()
         }
+        .sheet(isPresented: $showPlateAdd, onDismiss: {
+            PlateDraft.shared.openRequested = false
+            openPhotoFromLogSheet()
+        }) {
+            QuickAddView(day: PlateDraft.shared.day, slotID: PlateDraft.shared.slotID)
+        }
+        // Kamera ist aus (V1): erlauben, ohne Foto eintragen oder ein Foto aus der Mediathek (im Foto-Ablauf).
+        .sheet(isPresented: $showCameraOff) {
+            CameraOffSheet(onWithoutPhoto: { showQuickAdd = true }, onLibrary: { showScan = true })
+        }
+        // Zustand K (V1): neutral, kein Zähler, Kaufhinweis nur ohne Schutzfall.
+        .sheet(isPresented: $showPhotoLimit) {
+            PhotoLimitSheet(showsPurchase: CameraGate.showsPurchaseHint(plan: planStore.plan),
+                            onManual: { showQuickAdd = true },
+                            onPurchase: { core.isPaywallPresented = true })
+        }
         // „Foto/KI“ im Blatt „Eintragen“: erst Blatt zu, dann Kamera (auch wenn das Blatt von „Heute“ geöffnet wurde).
         .onChange(of: LogSheetRouter.shared.wantsPhoto) { _, wants in
             guard wants else { return }
@@ -156,6 +179,9 @@ struct RootView: View {
             ScreenshotSupport.seedIfRequested(context: context, planStore: planStore, badges: badges)
             if let start = ScreenshotSupport.startTab { tab = start }
             if ScreenshotSupport.showsQuickAdd { showQuickAdd = true }
+            // Bilder 13k: Sonderzustände vor der Kamera (V1).
+            if ScreenshotSupport.showsCameraOff { showCameraOff = true }
+            if ScreenshotSupport.showsPhotoLimit { showPhotoLimit = true }
         }
     }
 
@@ -177,6 +203,20 @@ struct RootView: View {
     private func openPhotoFromLogSheet() {
         guard LogSheetRouter.shared.wantsPhoto else { return }
         LogSheetRouter.shared.wantsPhoto = false
-        showScan = true
+        openScan()
+    }
+
+    /// Mittel-Knopf und jeder Foto-Weg (V1): Kamera aus und Zustand K zuerst als eigene, ruhige Zustände.
+    /// Zustimmung zur KI fragt der Foto-Ablauf des Kerns wie bisher vor dem ersten Senden.
+    private func openScan() {
+        if UserDefaults.standard.bool(forKey: "shotScan") {
+            showScan = true
+            return
+        }
+        switch CameraGate.photoStart(access: CameraGate.access, canEstimate: core.gate.canScan) {
+        case .open: showScan = true
+        case .cameraOff: showCameraOff = true
+        case .limitReached: showPhotoLimit = true
+        }
     }
 }

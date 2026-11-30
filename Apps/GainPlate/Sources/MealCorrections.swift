@@ -53,6 +53,7 @@ extension Meal {
         kcalHigh *= factor
         proteinLow *= factor
         proteinHigh *= factor
+        amount *= factor
         let scaled = EatenShare.scale(items, by: factor)
         itemsData = try? JSONEncoder().encode(scaled)
         // Weitere Nährwerte (Ballaststoffe, Vitamine …) rechnen mit (G-26, G-30); unbekannt bleibt unbekannt.
@@ -86,6 +87,12 @@ struct MealSnapshot: Equatable {
     let isFastingDay: Bool
     /// Weitere Nährwerte (G-30): „Rückgängig“ nach dem Löschen bringt sie mit zurück.
     let microsData: Data?
+    /// Buchungsvertrag (V1): Menge, Einheit, Anteil, Platz und Teller kommen mit zurück.
+    let amount: Double
+    let unit: String
+    let servedShare: Double
+    let slotID: String
+    let plateID: String
 
     init(_ meal: Meal) {
         id = meal.id
@@ -107,6 +114,11 @@ struct MealSnapshot: Equatable {
         isDaySummary = meal.isDaySummary
         isFastingDay = meal.isFastingDay
         microsData = meal.microsData
+        amount = meal.amount
+        unit = meal.unit
+        servedShare = meal.servedShare
+        slotID = meal.slotID
+        plateID = meal.plateID
     }
 
     /// Derselbe Eintrag als neues Objekt.
@@ -121,17 +133,30 @@ struct MealSnapshot: Equatable {
         meal.isDaySummary = isDaySummary
         meal.isFastingDay = isFastingDay
         meal.microsData = microsData
+        meal.amount = amount
+        meal.unit = unit
+        meal.servedShare = servedShare
+        meal.slotID = slotID
+        meal.plateID = plateID
         return meal
     }
 }
 
 /// Eine Leiste „Eingetragen · Rückgängig“ bzw. „Gelöscht · Rückgängig“ für einige Sekunden nach dem Speichern eines
 /// Fotos und nach dem Löschen im Tagebuch (G-18). Gezeigt wird sie in `RootView` über allen Reitern.
+/// Buchungsvertrag (Navigationskarte 4.1, V1): Ein „Rückgängig“ nimmt die ganze Buchung zurück – alle Teile eines
+/// Tellers, einen dabei entfernten Tagesstand („nichts gegessen“, Tagessumme) und eine erledigte Planposition.
 @Observable
 final class MealUndo {
     static let shared = MealUndo()
 
-    enum Kind: Equatable { case saved, deleted }
+    enum Kind: Equatable { case saved, deleted, planSkipped }
+
+    /// Planposition, die bei „Rückgängig“ wieder „offen“ wird (Vorkommen an `dayKey`).
+    struct PlanReopen: Equatable {
+        let planID: UUID
+        let dayKey: String
+    }
 
     struct Pending: Equatable {
         let token = UUID()
@@ -141,6 +166,14 @@ final class MealUndo {
         let savedIDs: [UUID]
         /// Eben gelöschte Einträge (werden bei „Rückgängig“ wieder angelegt).
         let deleted: [MealSnapshot]
+        /// Tagesstand vorher (`DayCompleteness`): Tag → Wert; `nil` = keine Angabe.
+        var marks: [String: Bool?] = [:]
+        /// Planpositionen, die wieder „offen“ werden.
+        var reopen: [PlanReopen] = []
+        /// Ersetzte Einträge (Tagessumme), deren Ablage bei „Rückgängig“ geleert wird.
+        var replacedIDs: [UUID] = []
+        /// Tag des ersten gespeicherten Eintrags, für „Ansehen“.
+        var day: Date? = nil
 
         static func == (a: Pending, b: Pending) -> Bool { a.token == b.token }
     }
@@ -153,7 +186,23 @@ final class MealUndo {
     /// Nach dem Speichern: Rückgängig löscht genau diese Einträge (falls es sie noch gibt).
     func registerSaved(_ meals: [Meal]) {
         guard let first = meals.first else { return }
-        pending = Pending(kind: .saved, text: T("undo.saved", first.name), savedIDs: meals.map(\.id), deleted: [])
+        pending = Pending(kind: .saved, text: T("undo.saved", first.name), savedIDs: meals.map(\.id), deleted: [],
+                          day: first.date)
+    }
+
+    /// Nach einer Buchung nach dem Buchungsvertrag: „Eingetragen in Mittag“ und alles, was dabei mit geändert wurde.
+    func registerBooking(_ meals: [Meal], slotName: String, removed: [MealSnapshot] = [], marks: [String: Bool?] = [:],
+                         reopen: [PlanReopen] = [], replacedIDs: [UUID] = []) {
+        guard let first = meals.first else { return }
+        let text = slotName.isEmpty ? T("undo.saved", first.name) : T("book4.undo.savedIn", slotName)
+        pending = Pending(kind: .saved, text: text, savedIDs: meals.map(\.id), deleted: removed, marks: marks,
+                          reopen: reopen, replacedIDs: replacedIDs, day: first.date)
+    }
+
+    /// „Entfällt“ an einer Planposition: Rückgängig setzt sie wieder auf „offen“.
+    func registerSkipped(_ name: String, reopen: PlanReopen) {
+        pending = Pending(kind: .planSkipped, text: T("book4.undo.skipped", name), savedIDs: [], deleted: [],
+                          reopen: [reopen])
     }
 
     /// Löscht einen Eintrag und merkt ihn sich für „Rückgängig“.
@@ -169,16 +218,25 @@ final class MealUndo {
     func delete(_ meal: Meal, in context: ModelContext) { delete([meal], in: context) }
 
     /// Macht die letzte Aktion rückgängig und schließt die Leiste.
-    func undo(in context: ModelContext) {
+    func undo(in context: ModelContext, defaults: UserDefaults = .standard) {
         guard let pending else { return }
-        switch pending.kind {
-        case .saved:
-            let ids = pending.savedIDs
+        let ids = pending.savedIDs
+        if !ids.isEmpty {
             let all = (try? context.fetch(FetchDescriptor<Meal>())) ?? []
             for meal in all where ids.contains(meal.id) { context.delete(meal) }
-        case .deleted:
-            for snapshot in pending.deleted { context.insert(snapshot.makeMeal()) }
         }
+        for snapshot in pending.deleted { context.insert(snapshot.makeMeal()) }
+        if !pending.replacedIDs.isEmpty {
+            let stored = (try? context.fetch(FetchDescriptor<ReplacedMeal>())) ?? []
+            for item in stored where pending.replacedIDs.contains(item.id) { context.delete(item) }
+        }
+        if !pending.reopen.isEmpty {
+            let plans = (try? context.fetch(FetchDescriptor<PlannedMeal>())) ?? []
+            for entry in pending.reopen {
+                for item in plans where item.id == entry.planID { item.clearMark(dayKey: entry.dayKey) }
+            }
+        }
+        for (key, value) in pending.marks { DayCompleteness.set(key: key, value, defaults: defaults) }
         try? context.save()
         self.pending = nil
     }

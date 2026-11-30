@@ -36,14 +36,23 @@ enum LogTab: String, CaseIterable, Identifiable {
     }
 }
 
-/// Ein Blatt zum Eintragen: oben Uhrzeit, „x / Ziel kcal“ und Schließen, darunter die Reiter Scannen, Suchen,
-/// Foto/KI, Schnell und Bibliothek. Alle bisherigen Wege (Strichcode, Etikett, Suche, Beschreiben, eigene Zahlen,
-/// Extras, Meine Gerichte, Favoriten) sind hier, dazu der Foto-Ablauf über `LogSheetRouter`.
+/// Ein Blatt zum Eintragen (`EI`): oben „Für: Tag · Platz ▾“, Uhrzeit, „x / Ziel kcal“ und Schließen, darunter die
+/// Reiter Scannen, Suchen, Foto/KI, Schnell und Bibliothek. Alle bisherigen Wege (Strichcode, Etikett, Suche,
+/// Beschreiben, eigene Zahlen, Extras, Meine Gerichte, Favoriten) sind hier, dazu der Foto-Ablauf über `LogSheetRouter`.
+/// Gebucht wird nur über `Booking.commit` (Buchungsvertrag V1). Im Modus „für Planung auswählen“ bucht nichts:
+/// „Auswählen“ gibt die Wahl an den Planungs-Editor zurück.
 struct QuickAddView: View {
     /// Womit das Blatt startet: alles, Suche mit Tastatur oder gleich die Strichcode-Kamera (Eingabefeld auf „Heute“).
     enum Start: String, Identifiable {
         case all, search, barcode
         var id: String { rawValue }
+    }
+
+    /// Eine Buchung, die auf die Antwort im Konfliktfall wartet (V2).
+    private struct PendingBooking {
+        let meals: [Meal]
+        let close: Bool
+        let asPlate: Bool
     }
 
     @Environment(\.modelContext) private var context
@@ -56,59 +65,114 @@ struct QuickAddView: View {
     private let start: Start
     /// Rettungsweg nach missglückter Foto-Auswertung (G-16): Uhrzeit des Versuchs; das Blatt startet bei „Suchen“.
     private let rescueDate: Date?
-    /// Vorplanen (Abgleich Nr. 112): Tag und Uhrzeit nach heute. Was hier entsteht, wird ein geplanter Eintrag
-    /// (`PlannedMeal`), keine Mahlzeit: er zählt nirgends mit, bis er an seinem Tag als gegessen bestätigt wird.
-    private let planDate: Date?
+    /// Planungs-Editor: die Wahl geht hierhin zurück, nichts wird gebucht.
+    private let onPick: ((Meal) -> Void)?
+    /// „Gegessen eintragen“ an einer Planposition mit Werten: Portion gleich zum Bestätigen.
+    private let initialPortion: PortionDraft?
     @State private var tab: LogTab
-    @State private var date = Date.now
+    @State private var draft: BookingDraft
     @State private var toast: String?
-    /// Teller: an = „+“ legt auf den Teller statt sofort einzutragen; eingetragen wird erst nach dem Prüfen.
-    @State private var collecting = false
-    @State private var plate: [PlateItem] = []
     @State private var showPlate = false
+    @State private var portion: PortionDraft?
+    @State private var didOpenPortion = false
+    @State private var conflict: BookingConflict?
+    @State private var pending: PendingBooking?
+    @State private var adjustSum: DayTarget?
+    @State private var planningFuture = false
+    private var plate: PlateDraft { PlateDraft.shared }
 
-    /// `day`: früherer Tag aus dem Tagebuch (G-25): Einträge landen an diesem Tag, zur jetzigen Uhrzeit.
-    init(start: Start = .all, rescueDate: Date? = nil, planDate: Date? = nil, day: Date? = nil) {
+    /// - Parameters:
+    ///   - day: Tag aus dem Tagebuch (G-25); nie ein künftiger Tag im Modus eintragen.
+    ///   - slotID: Mahlzeitenplatz („+“ an einem Platz im Tagebuch).
+    ///   - mode: `.pick` = für Planung auswählen (bucht nie).
+    ///   - planItemID, planDay: Planposition, die mit dieser Buchung erledigt wird.
+    init(start: Start = .all, rescueDate: Date? = nil, day: Date? = nil, slotID: String? = nil, time: Date? = nil,
+         mode: BookingMode = .log, planItemID: UUID? = nil, planDay: Date? = nil, initialPortion: PortionDraft? = nil,
+         onPick: ((Meal) -> Void)? = nil) {
         self.start = start
         self.rescueDate = rescueDate
-        self.planDate = planDate
+        self.onPick = onPick
+        self.initialPortion = initialPortion
         _tab = State(initialValue: rescueDate == nil ? LogTab.initial(for: start) : .search)
-        if let day, !Calendar.current.isDateInToday(day) { _date = State(initialValue: LogEntryDay.date(on: day)) }
-        if let rescueDate { _date = State(initialValue: rescueDate) }
-        if let planDate { _date = State(initialValue: planDate) }
+        let chosenTime: Date? = rescueDate ?? time
+        let booking = BookingDraft(day: day, slotID: slotID, time: chosenTime, mode: mode, planItemID: planItemID, planDay: planDay)
+        _draft = State(initialValue: booking)
     }
 
-    private var isPlanning: Bool { planDate != nil }
+    private var isPicking: Bool { draft.mode == .pick }
 
-    private var dayMeals: [Meal] { meals.on(date) }
-    private var target: Double { planStore.plan?.kcalTarget(on: date) ?? 2500 }
+    /// „Für einen künftigen Tag planen“ im Kopf (nur beim freien Eintragen).
+    private var planFutureAction: (() -> Void)? {
+        if draft.isFixed { return nil }
+        return { planningFuture = true }
+    }
+    private var date: Date { draft.date }
+
+    private var dayMeals: [Meal] { meals.on(draft.day) }
+    private var target: Double { planStore.plan?.kcalTarget(on: draft.day) ?? 2500 }
     private var remainingKcal: Double { target - dayMeals.totals.kcal }
-    private var remainingProtein: Double { (planStore.plan?.proteinTarget(on: date) ?? 120) - dayMeals.totals.protein }
+    private var remainingProtein: Double { (planStore.plan?.proteinTarget(on: draft.day) ?? 120) - dayMeals.totals.protein }
 
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
                 if rescueDate != nil { rescueNote }
+                BookingHeader(onPlanFuture: planFutureAction)
+                    .padding(.horizontal, 16)
+                    .padding(.top, 4)
                 tabBar
                 Divider()
                 content
             }
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                PlateBar(collecting: $collecting, items: plate) { showPlate = true }
-            }
-            .sheet(isPresented: $showPlate) {
-                PlateSheet(items: $plate, onLogSeparately: logPlateSeparately, onLogTogether: logPlateTogether) {
-                    collecting = false
+                // Teller nur beim Eintragen; beim Planen wird genau eine Sache ausgewählt.
+                if !isPicking {
+                    PlateBar(collecting: Binding(get: { plate.collecting }, set: { plate.collecting = $0 }), items: plate.items) {
+                        showPlate = true
+                    }
                 }
             }
+            .sheet(isPresented: $showPlate) {
+                PlateSheet(items: Binding(get: { plate.items }, set: { plate.items = $0 }),
+                           onLogSeparately: logPlateSeparately, onLogTogether: logPlateTogether) {
+                    plate.clear()
+                }
+            }
+            .sheet(item: $portion) { item in
+                PortionConfirmSheet(draft: item) { meal in insert(meal, close: true) }
+            }
+            .sheet(item: $adjustSum) { target in
+                DaySummarySheet(day: target.day)
+            }
+            .sheet(isPresented: $planningFuture) {
+                PlanMealEditor(day: Calendar.current.date(byAdding: .day, value: 1, to: Calendar.current.startOfDay(for: .now)) ?? .now,
+                               slotID: draft.slotID)
+            }
+            .bookingConflictDialog($conflict, onBook: { resolution in
+                guard let waiting = pending else { return }
+                pending = nil
+                book(waiting.meals, close: waiting.close, asPlate: waiting.asPlate, resolution: resolution)
+            }, onAdjustSum: { day in
+                pending = nil
+                adjustSum = DayTarget(day: day)
+            })
             .task {
                 // Nur Bildschirmfotos: `-shotPlate YES` legt die letzten drei verschiedenen Einträge auf den Teller.
-                guard ScreenshotSupport.showsPlate, plate.isEmpty else { return }
-                let logged = meals.filter { !$0.isDaySummary }
-                let picks = LogHistory.recent(names: logged.map(\.name), dates: logged.map(\.date), limit: 3).map { logged[$0] }
-                plate = picks.map { PlateItem(meal: $0) }
-                collecting = true
-                showPlate = !plate.isEmpty
+                if ScreenshotSupport.showsPlate, plate.items.isEmpty {
+                    let logged = meals.filter { !$0.isDaySummary }
+                    let picks = LogHistory.recent(names: logged.map(\.name), dates: logged.map(\.date), limit: 3).map { logged[$0] }
+                    for meal in picks { plate.add(meal, day: draft.day, slotID: draft.slotID) }
+                    showPlate = !plate.items.isEmpty
+                }
+                // „Zum Teller“ im Foto-Ergebnis: der Teller ist gleich offen.
+                if plate.openRequested {
+                    plate.openRequested = false
+                    showPlate = !plate.items.isEmpty
+                }
+                if let initialPortion, !didOpenPortion {
+                    didOpenPortion = true
+                    portion = initialPortion
+                }
             }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -125,13 +189,16 @@ struct QuickAddView: View {
                     .accessibilityLabel(T("common.close"))
                 }
                 ToolbarItem(placement: .principal) {
-                    if isPlanning { planningBadge } else { counter }
+                    if isPicking { planningBadge } else { counter }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
-                    // Zeit-Knopf: Uhrzeit des Eintrags (heute), z. B. nachträglich das Frühstück.
-                    DatePicker(T("log.time"), selection: $date, displayedComponents: .hourAndMinute)
-                        .labelsHidden()
-                        .accessibilityLabel(T("log.time"))
+                    // Zeit-Knopf: Uhrzeit des Eintrags am gewählten Tag (heute nie später als jetzt).
+                    if !isPicking {
+                        DatePicker(T("log.time"), selection: Binding(get: { draft.time }, set: { draft.setTime($0) }),
+                                   displayedComponents: .hourAndMinute)
+                            .labelsHidden()
+                            .accessibilityLabel(T("log.time"))
+                    }
                 }
             }
             .overlay(alignment: .bottom) {
@@ -149,6 +216,7 @@ struct QuickAddView: View {
                 }
             }
         }
+        .environment(draft)
         // Ganz deckend: ohne halbe Höhe scheint „Heute“ nicht mehr durch (Urteil Runde 1, Punkt 8).
         .presentationDetents([.large])
         // Ruhiger, deckender Hintergrund statt durchscheinendem Glas (Gegenprüfung 3).
@@ -179,9 +247,9 @@ struct QuickAddView: View {
         .padding(.top, 8)
     }
 
-    /// Vorplanen: statt Zähler nur der Tag. Geplantes zählt nicht, also auch kein „x / Ziel“.
+    /// Für Planung auswählen: statt Zähler nur ein Hinweis. Geplantes zählt nicht, also auch kein „x / Ziel“.
     private var planningBadge: some View {
-        Label(T("plan3.badge", date.formatted(.dateTime.weekday(.abbreviated).day().month())), systemImage: "calendar.badge.clock")
+        Label(T("book4.pick.badge"), systemImage: "calendar.badge.clock")
             .font(.subheadline.weight(.semibold))
             .lineLimit(1)
             .minimumScaleFactor(0.7)
@@ -248,31 +316,33 @@ struct QuickAddView: View {
         }
     }
 
-    /// Foto-Ablauf des Kerns: Blatt schließen, `RootView` öffnet danach die Kamera.
+    /// Foto-Ablauf des Kerns: Blatt schließen, `RootView` öffnet danach die Kamera mit Tag und Platz dieses Entwurfs.
     private func startPhoto() {
-        // Vorplanen: Ein Foto zeigt, was jetzt auf dem Teller liegt. Geplantes kommt über Beschreiben, Suche oder Bibliothek.
-        if isPlanning {
+        // Planen: Ein Foto zeigt, was jetzt auf dem Teller liegt. Geplantes kommt über Beschreiben, Suche oder Bibliothek.
+        if isPicking {
             showToast(T("plan3.noPhoto"))
             return
         }
+        PhotoTarget.set(day: draft.day, slotID: draft.slotID)
         LogSheetRouter.shared.wantsPhoto = true
         dismiss()
     }
 
-    /// Einträgt und schließt; „+“ in Listen lässt das Blatt offen (mehrere Dinge nacheinander) und zeigt kurz eine Bestätigung.
+    /// Ein Eintrag ist gewählt. Planen: zurückgeben, nichts buchen. Teller: sammeln. Sonst genau einmal buchen; „+“ in
+    /// Listen lässt das Blatt offen (mehrere Dinge nacheinander) und zeigt kurz, wo es gelandet ist.
     private func insert(_ meal: Meal, close: Bool) {
-        if collecting {
-            // Teller: erst sammeln, eingetragen wird nach dem Prüfen.
-            plate.append(PlateItem(meal: meal))
+        if isPicking {
+            // „Auswählen“ bucht nie (V1): die Wahl geht an den Planungs-Editor.
+            onPick?(meal)
             Haptics.tick()
-            showToast(T("lib7.plate.added", meal.name))
+            dismiss()
             return
         }
-        if isPlanning {
-            // Geplant statt eingetragen: keine Abzeichen, kein „Rückgängig“ über „Heute“, nichts zählt.
-            DiaryPlanning.plan(meal, in: context)
-            Haptics.success()
-            if close { dismiss() } else { showToast(T("plan3.added", meal.name)) }
+        if plate.collecting {
+            // Teller: erst sammeln, eingetragen wird nach dem Prüfen.
+            plate.add(meal, day: draft.day, slotID: draft.slotID)
+            Haptics.tick()
+            showToast(T("lib7.plate.added", meal.name))
             return
         }
         // Buchungsregel (G-24): Doppeltipp bucht einmal; der Ersatzweg nach einem Foto ohne Ergebnis bucht unter dem
@@ -282,16 +352,37 @@ struct QuickAddView: View {
             guard BookingGuard.shared.claimDraft(key) else { return }
             ScanRescue.shared.rescueKey = nil
         }
-        context.insert(meal)
-        try? context.save()
+        request([meal], close: close, asPlate: false)
+    }
+
+    /// Konfliktfall am Zieltag zuerst klären (V2), sonst gleich buchen.
+    private func request(_ list: [Meal], close: Bool, asPlate: Bool) {
+        let kind = DayConflict.check(dayMeals: meals.on(draft.day))
+        if kind != .none {
+            pending = PendingBooking(meals: list, close: close, asPlate: asPlate)
+            conflict = BookingConflict(kind: kind, day: draft.day)
+            return
+        }
+        book(list, close: close, asPlate: asPlate, resolution: .none)
+    }
+
+    private func book(_ list: [Meal], close: Bool, asPlate: Bool, resolution: Booking.Resolution) {
+        let booked = Booking.commit(list, day: draft.day, slotID: draft.slotID, date: draft.date,
+                                    planItemID: draft.planItemID, planDay: draft.planDay, asPlate: asPlate,
+                                    resolution: resolution, context: context)
+        guard !booked.isEmpty else { return }
         Haptics.success()
         Achievements.evaluate(context: context, badges: badges, plan: planStore.plan)
-        if close {
-            // Einige Sekunden „Rückgängig“ über „Heute“ (G-18).
-            MealUndo.shared.registerSaved([meal])
+        if asPlate {
+            plate.clear()
+            showPlate = false
+            // Erst das Teller-Blatt schließen, dann das Blatt „Eintragen“.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { dismiss() }
+        } else if close || draft.planItemID != nil {
             dismiss()
         } else {
-            showToast(T("log.added", meal.name))
+            let slot = MealSlots.title(forID: draft.slotID, in: MealSlots.load())
+            showToast(T("book4.added", booked.first?.name ?? "", slot))
         }
     }
 
@@ -302,33 +393,21 @@ struct QuickAddView: View {
         }
     }
 
-    /// Teller: jedes Teil als eigener Eintrag, dann Blatt zu.
+    /// Teller: jedes Teil als eigener Eintrag (zusammen rückgängig zu machen), dann Blatt zu.
     private func logPlateSeparately() {
         // Doppeltipp auf „Ins Tagebuch eintragen“: Der Teller ist nach dem ersten Tipp leer, es bucht nichts zweimal.
-        guard !plate.isEmpty else { return }
-        for meal in Plate.separate(plate, date: date) {
-            if isPlanning { context.insert(PlannedMeal(values: MealValues(meal), date: meal.date)) } else { context.insert(meal) }
-        }
-        finishPlate()
+        guard !plate.items.isEmpty else { return }
+        let list = Plate.separate(plate.items, date: draft.date)
+        plate.items = []
+        request(list, close: true, asPlate: true)
     }
 
     /// Teller: alles als eine Mahlzeit mit Zutaten, dann Blatt zu.
     private func logPlateTogether(_ name: String) {
-        guard !plate.isEmpty else { return }
-        let meal = Plate.combined(plate, name: name, date: date)
-        if isPlanning { context.insert(PlannedMeal(values: MealValues(meal), date: meal.date)) } else { context.insert(meal) }
-        finishPlate()
-    }
-
-    private func finishPlate() {
-        try? context.save()
-        Haptics.success()
-        if !isPlanning { Achievements.evaluate(context: context, badges: badges, plan: planStore.plan) }
-        plate = []
-        collecting = false
-        showPlate = false
-        // Erst das Teller-Blatt schließen, dann das Blatt „Eintragen“.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { dismiss() }
+        guard !plate.items.isEmpty else { return }
+        let meal = Plate.combined(plate.items, name: name, date: draft.date)
+        plate.items = []
+        request([meal], close: true, asPlate: true)
     }
 }
 
@@ -638,9 +717,12 @@ struct LogScanTab: View {
     }
 
     @Environment(\.theme) private var theme
+    @Environment(\.openURL) private var openURL
     @Query(sort: \OwnFood.name) private var ownFoods: [OwnFood]
     let date: Date
     let onAdd: (Meal) -> Void
+    /// Kamera abgelehnt (V1): eigener Zustand, Nummer eintippen bleibt.
+    @FocusState private var codeFocused: Bool
 
     /// Neues eigenes Lebensmittel aus einem unbekannten Strichcode (G-26).
     struct NewFood: Identifiable {
@@ -681,6 +763,7 @@ struct LogScanTab: View {
                     Image(systemName: "keyboard").foregroundStyle(.secondary)
                     TextField(T("log.code.placeholder"), text: $code)
                         .keyboardType(.numberPad)
+                        .focused($codeFocused)
                         .onSubmit { Task { await lookup(code) } }
                     if state == .loading { ProgressView() }
                 }
@@ -761,7 +844,28 @@ struct LogScanTab: View {
 
     @ViewBuilder
     private var camera: some View {
-        if BarcodeScanner.isAvailable {
+        if BarcodeScanner.isAvailable && CameraGate.access == .denied {
+            // Kamera ist aus (V1, auch für den Scanner): erlauben oder die Nummer eintippen.
+            VStack(alignment: .leading, spacing: 10) {
+                Label(T("book4.cam.title"), systemImage: "camera.badge.ellipsis")
+                    .font(.subheadline.weight(.semibold))
+                Text(T("book4.cam.scanner.body"))
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: 8) {
+                    Button(T("book4.cam.typeNumber")) { codeFocused = true }
+                        .buttonStyle(.borderedProminent)
+                        .tint(theme.accent)
+                    Button(T("book4.cam.settings")) {
+                        if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                    }
+                    .buttonStyle(.bordered)
+                }
+                .font(.subheadline)
+            }
+            .padding(.vertical, 6)
+        } else if BarcodeScanner.isAvailable {
             Group {
                 if mode == .barcode {
                     BarcodeScanner { found in
@@ -894,6 +998,7 @@ struct LogAITab: View {
 
 /// Schnell: eigene Zahlen (kcal, Eiweiß, Fett, Kohlenhydrate) und die festen Extras.
 struct LogQuickTab: View {
+    @Environment(BookingDraft.self) private var booking: BookingDraft?
     let date: Date
     let onAdd: (Meal) -> Void
 
@@ -934,7 +1039,7 @@ struct LogQuickTab: View {
                     Button(T("nutrx.quick.fromMacros", computedKcal.whole)) { kcal = computedKcal }
                         .font(.subheadline)
                 }
-                Button(T("quick.add")) {
+                Button(BookingLabel.confirm(booking, fallback: T("quick.add"))) {
                     let title = name.trimmingCharacters(in: .whitespacesAndNewlines)
                     let meal = Meal(date: date, name: title.isEmpty ? T("quick.defaultName") : title, kcal: Units.kcal(fromDisplay: kcal ?? 0).rounded(),
                                     protein: protein ?? 0, carbs: carbs ?? 0, fat: fat ?? 0, origin: .own)
@@ -1054,6 +1159,8 @@ struct LogLibraryTab: View {
     @State private var foodDraft: OwnFoodDraft?
     @State private var amountFood: OwnFood?
     @State private var amountDish: OwnDish?
+    /// „+“ an Favorit, Gericht-Portion oder Verlauf: erst die Portion bestätigen, nie blind buchen (V1).
+    @State private var portion: PortionDraft?
 
     private var ordered: [FavoriteMeal] { FavoriteOrder.sorted(favorites) }
     private var favoriteKeys: Set<String> { Set(favorites.map(\.key)) }
@@ -1114,6 +1221,9 @@ struct LogLibraryTab: View {
         .sheet(item: $amountDish) { dish in
             AmountSheet.dish(dish) { grams in onAdd(dish.meal(grams: grams, date: date), true) }
         }
+        .sheet(item: $portion) { item in
+            PortionConfirmSheet(draft: item) { meal in onAdd(meal, false) }
+        }
         .task {
             // Nur Bildschirmfotos: `-editDish YES` öffnet das erste Gericht zum Bearbeiten.
             if ScreenshotSupport.editsDish, editingDish == nil { editingDish = dishes.first }
@@ -1160,7 +1270,7 @@ struct LogLibraryTab: View {
             }
             Spacer(minLength: 4)
             if !editMode.isEditing {
-                QuickPlusButton(label: favorite.name) { onAdd(favorite.booking(date: date), false) }
+                QuickPlusButton(label: favorite.name) { portion = PortionDraft(meal: favorite.booking(date: date)) }
             }
         }
     }
@@ -1202,7 +1312,7 @@ struct LogLibraryTab: View {
         return LibraryRow(symbol: "carrot", title: food.displayName, detail: food.per100Text, note: food.sourceNote,
                           starred: starred,
                           onOpen: { amountFood = food },
-                          onAdd: { onAdd(food.meal(grams: food.defaultGrams, date: date), false) })
+                          onAdd: { amountFood = food })
             .contextMenu {
                 Button { editingFood = food } label: { Label(T("lib7.edit"), systemImage: "pencil") }
                 Button { duplicate(food) } label: { Label(T("lib7.duplicate"), systemImage: "plus.square.on.square") }
@@ -1224,7 +1334,7 @@ struct LogLibraryTab: View {
     }
 
     private func loggedRow(_ meal: Meal) -> some View {
-        LoggedMealRow(meal: meal) { onAdd(meal.repeated(at: date), false) }
+        LoggedMealRow(meal: meal) { portion = PortionDraft(meal: meal.repeated(at: date)) }
             .contextMenu {
                 if let draft = OwnFoodDraft.from(meal: meal) {
                     Button {
@@ -1263,7 +1373,7 @@ struct LogLibraryTab: View {
         return LibraryRow(symbol: dish.displaySymbol, title: dish.name, detail: dish.libraryDetail, note: dish.libraryNote,
                           starred: starred,
                           onOpen: { open(dish) },
-                          onAdd: { onAdd(dish.portionMeal(date: date), false) })
+                          onAdd: { open(dish) })
             .contextMenu {
                 Button { editingDish = dish } label: { Label(T("lib7.edit"), systemImage: "pencil") }
                 Button { duplicate(dish) } label: { Label(T("lib7.duplicate"), systemImage: "plus.square.on.square") }
@@ -1326,7 +1436,7 @@ struct LogLibraryTab: View {
         if dish.totalGrams > 0 {
             amountDish = dish
         } else {
-            onAdd(dish.portionMeal(date: date), true)
+            portion = PortionDraft(meal: dish.portionMeal(date: date))
         }
     }
 

@@ -21,6 +21,19 @@ struct MealUndoOverlay: View {
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 8)
+                    // „Ansehen“ (V1): Tagebuch an diesem Tag, Eintrag hervorgehoben.
+                    if pending.kind == .saved, !pending.savedIDs.isEmpty, let day = pending.day {
+                        Button {
+                            Haptics.tap()
+                            DiaryFocus.shared.show(day: day, highlight: pending.savedIDs)
+                            TabRouter.shared.requestedTab = TabRouter.diaryTab
+                            withAnimation(.snappy) { undo.pending = nil }
+                        } label: {
+                            Text(T("book4.undo.show")).font(.footnote.weight(.semibold))
+                                .frame(minHeight: 44)
+                        }
+                        .foregroundStyle(.secondary)
+                    }
                     Button {
                         Haptics.tap()
                         withAnimation(.snappy) { undo.undo(in: context) }

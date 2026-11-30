@@ -37,6 +37,17 @@ final class Meal {
     /// der Datenbank, aus eigenen Gerichten mit solchen Zutaten oder eigener Eingabe. Leer = nicht bekannt (Foto, Text).
     /// Zugriff über `micros` (Nutrients.swift).
     var microsData: Data? = nil
+    /// Buchungsvertrag (Navigationskarte 4.1, V1, G-25): gegessene Menge und Einheit („g“, „ml“, „portion“) beim Buchen.
+    /// 0 = nicht gespeichert (ältere Einträge); dann gilt `amountGrams` aus den Posten.
+    var amount: Double = 0
+    var unit: String = ""
+    /// Anteil der servierten Menge, der gegessen wurde (1 = alles, 0,5 = etwa die Hälfte). 0 = nicht bekannt (ältere
+    /// Einträge). „Hälfte“ beim späteren Berichtigen bezieht sich immer hierauf.
+    var servedShare: Double = 0
+    /// Mahlzeitenplatz (`MealSlots`, E-38). Leer = aus der Uhrzeit (ältere Einträge).
+    var slotID: String = ""
+    /// Teller-Buchung (V1): alle Teile einer Buchung haben dieselbe Kennung; ein „Rückgängig“ nimmt sie zusammen zurück.
+    var plateID: String = ""
 
     init(date: Date = .now, name: String, kcal: Double, protein: Double, carbs: Double = 0, fat: Double = 0, confidence: String = "manual", photo: Data? = nil, items: [MealItem] = [],
          origin: Origin? = nil, kcalLow: Double = 0, kcalHigh: Double = 0, proteinLow: Double = 0, proteinHigh: Double = 0) {

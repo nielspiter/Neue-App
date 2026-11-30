@@ -92,11 +92,15 @@ final class DiaryPlanningTests: XCTestCase {
         // Morgen lässt sich nicht bestätigen.
         XCTAssertNil(DiaryPlanning.confirm(tomorrow, in: ctx))
         XCTAssertEqual(try ctx.fetchCount(FetchDescriptor<Meal>()), 0)
-        // Heute schon: dann wird es eine echte Mahlzeit, die Planung verschwindet.
+        // Heute schon: dann wird es eine echte Mahlzeit. Die Planposition bleibt (V2) und ist für heute erledigt.
         let meal = DiaryPlanning.confirm(today, in: ctx)
         XCTAssertNotNil(meal)
         XCTAssertEqual(try ctx.fetchCount(FetchDescriptor<Meal>()), 1)
-        XCTAssertEqual(try ctx.fetchCount(FetchDescriptor<PlannedMeal>()), 1)
+        XCTAssertEqual(try ctx.fetchCount(FetchDescriptor<PlannedMeal>()), 2)
+        XCTAssertEqual(today.state(on: at(0, 12), mealIDs: Set([meal?.id].compactMap { $0 })), .done)
+        // Ein zweites Mal geht nicht: kein zweiter Eintrag aus derselben Planposition.
+        XCTAssertNil(DiaryPlanning.confirm(today, in: ctx))
+        XCTAssertEqual(try ctx.fetchCount(FetchDescriptor<Meal>()), 1)
         XCTAssertLessThanOrEqual(meal?.date ?? .distantFuture, .now)
         XCTAssertTrue(meal?.isEstimate ?? false)
     }

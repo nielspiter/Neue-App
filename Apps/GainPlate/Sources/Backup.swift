@@ -14,7 +14,7 @@ import UniformTypeIdentifiers
 enum GainPlateStore {
     static let modelTypes: [any PersistentModel.Type] = [
         Meal.self, WeightEntry.self, BodyMeasure.self, ProgressPhoto.self, OwnDish.self, FavoriteMeal.self,
-        BodyFatEntry.self, CycleDay.self, OwnFood.self, PlannedMeal.self
+        BodyFatEntry.self, CycleDay.self, OwnFood.self, PlannedMeal.self, ReplacedMeal.self
     ]
 }
 
@@ -131,6 +131,8 @@ struct BackupPayload: Codable {
     var cycleDays: [CycleDayRecord] = []
     var ownFoods: [OwnFoodRecord] = []
     var plannedMeals: [PlannedMealRecord] = []
+    /// Von einer Tagessumme ersetzte Einträge (Navigationskarte 4.1, V2): zählen nicht, bleiben aber erhalten.
+    var replacedMeals: [ReplacedMealRecord] = []
     /// Einstellungen, Plan, Zielverlauf, Notizen … (Eigenschaftsliste aus `UserDefaults`, siehe `BackupSettings`).
     var settings: Data = Data()
 
@@ -138,7 +140,7 @@ struct BackupPayload: Codable {
 
     private enum CodingKeys: String, CodingKey {
         case format, created, appVersion, meals, weights, measures, progressPhotos, ownDishes, favorites, bodyFat,
-             cycleDays, ownFoods, plannedMeals, settings
+             cycleDays, ownFoods, plannedMeals, replacedMeals, settings
     }
 
     init(from decoder: Decoder) throws {
@@ -157,6 +159,7 @@ struct BackupPayload: Codable {
         cycleDays = try c.decodeIfPresent([CycleDayRecord].self, forKey: .cycleDays) ?? []
         ownFoods = try c.decodeIfPresent([OwnFoodRecord].self, forKey: .ownFoods) ?? []
         plannedMeals = try c.decodeIfPresent([PlannedMealRecord].self, forKey: .plannedMeals) ?? []
+        replacedMeals = try c.decodeIfPresent([ReplacedMealRecord].self, forKey: .replacedMeals) ?? []
         settings = try c.decodeIfPresent(Data.self, forKey: .settings) ?? Data()
     }
 
@@ -165,7 +168,7 @@ struct BackupPayload: Codable {
         ["Meal": meals.count, "WeightEntry": weights.count, "BodyMeasure": measures.count,
          "ProgressPhoto": progressPhotos.count, "OwnDish": ownDishes.count, "FavoriteMeal": favorites.count,
          "BodyFatEntry": bodyFat.count, "CycleDay": cycleDays.count, "OwnFood": ownFoods.count,
-         "PlannedMeal": plannedMeals.count]
+         "PlannedMeal": plannedMeals.count, "ReplacedMeal": replacedMeals.count]
     }
 }
 
@@ -192,6 +195,11 @@ struct MealRecord: Codable {
     var isDaySummary: Bool?
     var isFastingDay: Bool?
     var microsData: Data?
+    var amount: Double?
+    var unit: String?
+    var servedShare: Double?
+    var slotID: String?
+    var plateID: String?
 
     init() {}
 
@@ -200,6 +208,7 @@ struct MealRecord: Codable {
         confidence = m.confidence; photo = m.photo; itemsData = m.itemsData; source = m.source
         kcalLow = m.kcalLow; kcalHigh = m.kcalHigh; proteinLow = m.proteinLow; proteinHigh = m.proteinHigh
         confirmed = m.confirmed; isDaySummary = m.isDaySummary; isFastingDay = m.isFastingDay; microsData = m.microsData
+        amount = m.amount; unit = m.unit; servedShare = m.servedShare; slotID = m.slotID; plateID = m.plateID
     }
 
     func model() -> Meal {
@@ -219,6 +228,11 @@ struct MealRecord: Codable {
         m.isDaySummary = isDaySummary ?? false
         m.isFastingDay = isFastingDay ?? false
         m.microsData = microsData
+        m.amount = amount ?? 0
+        m.unit = unit ?? ""
+        m.servedShare = servedShare ?? 0
+        m.slotID = slotID ?? ""
+        m.plateID = plateID ?? ""
         return m
     }
 }
@@ -443,6 +457,13 @@ struct PlannedMealRecord: Codable {
     var proteinHigh: Double?
     var confirmed: Bool?
     var microsData: Data?
+    var slotID: String?
+    var hasValues: Bool?
+    var repeatsWeekly: Bool?
+    var seriesEnd: Date?
+    var occurrenceData: Data?
+    var amount: Double?
+    var unit: String?
 
     init() {}
 
@@ -451,6 +472,8 @@ struct PlannedMealRecord: Codable {
         carbs = p.carbs; fat = p.fat; confidence = p.confidence; photo = p.photo; itemsData = p.itemsData
         source = p.source; kcalLow = p.kcalLow; kcalHigh = p.kcalHigh; proteinLow = p.proteinLow
         proteinHigh = p.proteinHigh; confirmed = p.confirmed; microsData = p.microsData
+        slotID = p.slotID; hasValues = p.hasValues; repeatsWeekly = p.repeatsWeekly; seriesEnd = p.seriesEnd
+        occurrenceData = p.occurrenceData; amount = p.amount; unit = p.unit
     }
 
     func model() -> PlannedMeal {
@@ -472,7 +495,62 @@ struct PlannedMealRecord: Codable {
         p.proteinHigh = proteinHigh ?? 0
         p.confirmed = confirmed ?? false
         p.microsData = microsData
+        p.slotID = slotID ?? ""
+        p.hasValues = hasValues ?? true
+        p.repeatsWeekly = repeatsWeekly ?? false
+        p.seriesEnd = seriesEnd
+        p.occurrenceData = occurrenceData
+        p.amount = amount ?? 0
+        p.unit = unit ?? ""
         return p
+    }
+}
+
+/// Abbild eines von einer Tagessumme ersetzten Eintrags (`ReplacedMeal`).
+struct ReplacedMealRecord: Codable {
+    var id: UUID?
+    var date: Date?
+    var name: String?
+    var kcal: Double?
+    var protein: Double?
+    var carbs: Double?
+    var fat: Double?
+    var confidence: String?
+    var photo: Data?
+    var itemsData: Data?
+    var source: String?
+    var kcalLow: Double?
+    var kcalHigh: Double?
+    var proteinLow: Double?
+    var proteinHigh: Double?
+    var confirmed: Bool?
+    var microsData: Data?
+    var amount: Double?
+    var unit: String?
+    var servedShare: Double?
+    var slotID: String?
+    var plateID: String?
+    var summaryID: UUID?
+    var replacedAt: Date?
+
+    init() {}
+
+    init(_ r: ReplacedMeal) {
+        id = r.id; date = r.date; name = r.name; kcal = r.kcal; protein = r.protein; carbs = r.carbs; fat = r.fat
+        confidence = r.confidence; photo = r.photo; itemsData = r.itemsData; source = r.source
+        kcalLow = r.kcalLow; kcalHigh = r.kcalHigh; proteinLow = r.proteinLow; proteinHigh = r.proteinHigh
+        confirmed = r.confirmed; microsData = r.microsData; amount = r.amount; unit = r.unit; servedShare = r.servedShare
+        slotID = r.slotID; plateID = r.plateID; summaryID = r.summaryID; replacedAt = r.replacedAt
+    }
+
+    func model() -> ReplacedMeal {
+        var base = MealRecord()
+        base.id = id; base.date = date; base.name = name; base.kcal = kcal; base.protein = protein; base.carbs = carbs
+        base.fat = fat; base.confidence = confidence; base.photo = photo; base.itemsData = itemsData; base.source = source
+        base.kcalLow = kcalLow; base.kcalHigh = kcalHigh; base.proteinLow = proteinLow; base.proteinHigh = proteinHigh
+        base.confirmed = confirmed; base.microsData = microsData; base.amount = amount; base.unit = unit
+        base.servedShare = servedShare; base.slotID = slotID; base.plateID = plateID
+        return ReplacedMeal(meal: base.model(), summaryID: summaryID, at: replacedAt ?? Date())
     }
 }
 
@@ -539,7 +617,7 @@ enum BackupArchive {
                 "ProgressPhoto": labels(ProgressPhotoRecord()), "OwnDish": labels(OwnDishRecord()),
                 "FavoriteMeal": labels(FavoriteRecord()), "BodyFatEntry": labels(BodyFatRecord()),
                 "CycleDay": labels(CycleDayRecord()), "OwnFood": labels(OwnFoodRecord()),
-                "PlannedMeal": labels(PlannedMealRecord())]
+                "PlannedMeal": labels(PlannedMealRecord()), "ReplacedMeal": labels(ReplacedMealRecord())]
     }
 
     static func collect(context: ModelContext, photos: ProgressPhotoFiles = .standard,
@@ -558,6 +636,7 @@ enum BackupArchive {
         p.cycleDays = all(CycleDay.self).map { CycleDayRecord($0) }
         p.ownFoods = all(OwnFood.self).map { OwnFoodRecord($0) }
         p.plannedMeals = all(PlannedMeal.self).map { PlannedMealRecord($0) }
+        p.replacedMeals = all(ReplacedMeal.self).map { ReplacedMealRecord($0) }
         p.settings = BackupSettings.collect(defaults)
         return p
     }
@@ -597,6 +676,7 @@ enum BackupArchive {
             try context.delete(model: CycleDay.self)
             try context.delete(model: OwnFood.self)
             try context.delete(model: PlannedMeal.self)
+            try context.delete(model: ReplacedMeal.self)
             p.meals.forEach { context.insert($0.model()) }
             p.weights.forEach { context.insert($0.model()) }
             p.measures.forEach { context.insert($0.model()) }
@@ -607,6 +687,7 @@ enum BackupArchive {
             p.cycleDays.forEach { context.insert($0.model()) }
             p.ownFoods.forEach { context.insert($0.model()) }
             p.plannedMeals.forEach { context.insert($0.model()) }
+            p.replacedMeals.forEach { context.insert($0.model()) }
             try context.save()
         } catch {
             context.rollback()

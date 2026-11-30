@@ -14,6 +14,21 @@ struct MealResultView: View {
 
     let scan: ScanResult<MealAnalysis>
 
+    /// Buchungs-Entwurf (V1): Mittel-Knopf = heute, Platz nach der Uhrzeit; aus „Eintragen“ oder einem Platz mit
+    /// dessen Tag und Platz. Ein anderer Tag wird nur im Kopf gewählt, nie still gesetzt.
+    @State private var draft: BookingDraft
+    /// „Teller aufwerten“ erst nach der Wahl im Menü „…“ (Zugaben sind kein Muss).
+    @State private var showBoost = ScreenshotSupport.showsBoost
+    @State private var conflict: BookingConflict?
+    @State private var adjustSum: DayTarget?
+    /// Gebuchte Einträge (für „Heute ansehen“).
+    @State private var savedIDs: [UUID] = []
+
+    init(scan: ScanResult<MealAnalysis>) {
+        self.scan = scan
+        _draft = State(initialValue: BookingDraft(day: PhotoTarget.day, slotID: PhotoTarget.slotID))
+    }
+
     private var image: UIImage { scan.image }
     private var analysis: MealAnalysis { scan.output }
 
@@ -93,7 +108,10 @@ struct MealResultView: View {
             if celebrate { ConfettiView() }
         }
         .screenBackground()
+        .environment(draft)
         .onAppear {
+            // Ziel aus „Eintragen“ ist übernommen; der nächste Mittel-Knopf startet wieder bei heute.
+            _ = PhotoTarget.take()
             name = analysis.mealName
             // Ein Ergebnis ist da: kein Rettungsweg beim Schließen (G-16).
             ScanRescue.shared.draft.resultShown()
@@ -120,6 +138,14 @@ struct MealResultView: View {
                 scan.reanalyze(changes)
             }
         }
+        .sheet(item: $adjustSum) { target in
+            DaySummarySheet(day: target.day)
+        }
+        .bookingConflictDialog($conflict, onBook: { resolution in
+            book(resolution: resolution)
+        }, onAdjustSum: { day in
+            adjustSum = DayTarget(day: day)
+        })
     }
 
     private var content: some View {
@@ -127,6 +153,7 @@ struct MealResultView: View {
         ScrollView {
             VStack(spacing: 18) {
                 photoHeader
+                if !saved { BookingHeader() }
                 VStack(spacing: 10) {
                     TextField(T("result.name"), text: $name)
                         .font(theme.font(.title3, weight: .bold))
@@ -175,7 +202,7 @@ struct MealResultView: View {
                 macroChips
                 // Bei Essstörung kein „iss mehr“: weder Zunehm-Tipp noch „Teller aufwerten“ (G-14).
                 if !analysis.gainTip.isEmpty && Protection.allowsEatMoreNudges(plan: planStore.plan) { tipCard }
-                if analysis.isFood && !saved && Protection.allowsEatMoreNudges(plan: planStore.plan) { boostCard }
+                if showBoost && analysis.isFood && !saved && Protection.allowsEatMoreNudges(plan: planStore.plan) { boostCard }
                 itemsCard
                 // Bildschirmfotos (`-shotScan`) zeigen die App wie im echten Gebrauch; sonst ehrlich als Beispiel markiert.
                 if scan.isDemo && !UserDefaults.standard.bool(forKey: "shotScan") { DemoPill() }
@@ -226,19 +253,9 @@ struct MealResultView: View {
                 .padding(12)
                 .accessibilityLabel(T("common.close"))
             }
-            // Teilen als Zeichen oben rechts; unten bleibt nur ein fester Knopf (Urteil Runde 1, Punkt 6).
+            // Menü „…“ oben rechts (V1): Teilen und „Teller aufwerten“; unten bleibt nur ein fester Knopf.
             .overlay(alignment: .topTrailing) {
-                if let shareImage {
-                    ShareLink(item: shareImage, preview: SharePreview(name, image: shareImage)) {
-                        Image(systemName: "square.and.arrow.up")
-                            .font(.body.weight(.bold))
-                            .foregroundStyle(.white)
-                            .frame(width: 38, height: 38)
-                            .background(.black.opacity(0.35), in: Circle())
-                    }
-                    .padding(12)
-                    .accessibilityLabel(T("result.share"))
-                }
+                moreMenu
             }
             .padding(.top, 8)
     }
@@ -577,13 +594,42 @@ struct MealResultView: View {
             Button {
                 save()
             } label: {
-                Label(saved ? T("result.saved") : T("result.save"), systemImage: saved ? "checkmark" : "plus")
+                Label(saved ? T("result.saved") : T("book4.log"), systemImage: saved ? "checkmark" : "plus")
             }
             .buttonStyle(.primary)
             .disabled(saved)
 
             if saved {
-                Button(T("result.done"), action: scan.close).buttonStyle(.secondary)
+                HStack(spacing: 10) {
+                    // „Ansehen“: Tagebuch am gebuchten Tag, Eintrag hervorgehoben.
+                    Button(T("book4.result.showDay")) {
+                        DiaryFocus.shared.show(day: draft.day, highlight: savedIDs)
+                        TabRouter.shared.requestedTab = TabRouter.diaryTab
+                        scan.close()
+                    }
+                    .buttonStyle(.secondary)
+                    Button(T("result.done"), action: scan.close).buttonStyle(.secondary)
+                }
+            } else if analysis.isFood {
+                HStack(spacing: 16) {
+                    // Zum Teller: sammeln statt buchen; das Blatt „Eintragen“ öffnet sich mit dem Teller.
+                    Button {
+                        addToPlate()
+                    } label: {
+                        Label(T("book4.result.toPlate"), systemImage: "square.stack.3d.up")
+                            .frame(minHeight: 44)
+                    }
+                    if scan.canReanalyze {
+                        Button {
+                            showCorrection = true
+                        } label: {
+                            Label(T("book4.result.wrong"), systemImage: "questionmark.bubble")
+                                .frame(minHeight: 44)
+                        }
+                    }
+                }
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(theme.accent)
             }
             }
         }
@@ -635,11 +681,34 @@ struct MealResultView: View {
         }
     }
 
-    private func save() {
-        // Genau eine Buchung je Entwurf (G-24): Doppeltipp, Wiederholung und spätes Ergebnis buchen nie ein zweites Mal.
-        guard !saved, BookingGuard.shared.claimDraft(ScanRescue.shared.draft.bookingKey) else { return }
-        let beforeLow = meals.on(.now).kcalSpan.low
-        let isFirstMeal = meals.isEmpty
+    /// „…“ oben rechts: Teilen und „Teller aufwerten“ (nur ohne Essstörungs-Schutz, G-14).
+    private var moreMenu: some View {
+        Menu {
+            if let shareImage {
+                ShareLink(item: shareImage, preview: SharePreview(name, image: shareImage)) {
+                    Label(T("result.share"), systemImage: "square.and.arrow.up")
+                }
+            }
+            if analysis.isFood && !saved && Protection.allowsEatMoreNudges(plan: planStore.plan) {
+                Button {
+                    withAnimation(.snappy) { showBoost = true }
+                } label: {
+                    Label(T("boost.title"), systemImage: "plus.circle")
+                }
+            }
+        } label: {
+            Image(systemName: "ellipsis")
+                .font(.body.weight(.bold))
+                .foregroundStyle(.white)
+                .frame(width: 38, height: 38)
+                .background(.black.opacity(0.35), in: Circle())
+        }
+        .padding(12)
+        .accessibilityLabel(T("book4.result.more"))
+    }
+
+    /// Die Mahlzeit aus dem Foto (mit Anteil von serviert) und die gewählten Zugaben, noch nicht gespeichert.
+    private func makeMeals() -> [Meal] {
         let total = scaled
         let kcal = MealEstimate.rounded(total.kcal)
         let share = eaten.factor
@@ -660,25 +729,45 @@ struct MealResultView: View {
             origin: .photo, kcalLow: range.low, kcalHigh: range.high,
             proteinLow: proteinRange.low, proteinHigh: proteinRange.high
         )
-        context.insert(meal)
+        // Anteil von serviert (V1, G-25): „Etwa die Hälfte“ = 0,5.
+        meal.servedShare = share
         // Zugaben als eigene Einträge aus der festen Liste: genaue Zahlen, die Spanne des Fotos bleibt, wie sie ist.
-        let extras = boostOptions.filter { boosts.contains($0.id) }
-        var savedMeals = [meal]
-        for boost in extras {
-            let extra = Meal(name: boost.name, kcal: boost.kcal, protein: boost.protein, origin: .list)
-            context.insert(extra)
-            savedMeals.append(extra)
+        var list: [Meal] = [meal]
+        for boost in boostOptions where boosts.contains(boost.id) {
+            list.append(Meal(name: boost.name, kcal: boost.kcal, protein: boost.protein, origin: .list))
         }
-        try? context.save()
-        // Kein Rettungsweg mehr nach dem Speichern (kein Doppeleintrag, G-16); einige Sekunden „Rückgängig“ (G-18).
+        return list
+    }
+
+    /// „Ins Tagebuch eintragen“: Konfliktfall am Zieltag zuerst klären (V2), sonst gleich buchen.
+    private func save() {
+        guard !saved else { return }
+        let kind = DayConflict.check(dayMeals: meals.on(draft.day))
+        if kind != .none {
+            conflict = BookingConflict(kind: kind, day: draft.day)
+            return
+        }
+        book(resolution: .none)
+    }
+
+    private func book(resolution: Booking.Resolution) {
+        // Genau eine Buchung je Entwurf (G-24): Doppeltipp, Wiederholung und spätes Ergebnis buchen nie ein zweites Mal.
+        guard !saved, BookingGuard.shared.claimDraft(ScanRescue.shared.draft.bookingKey) else { return }
+        let beforeLow = meals.on(draft.day).kcalSpan.low
+        let isFirstMeal = meals.isEmpty
+        let list = makeMeals()
+        let extraKcal = list.dropFirst().reduce(0.0) { $0 + $1.kcal }
+        // Teller mit Zugaben = eine Gruppe: „Rückgängig“ nimmt alles zurück.
+        let booked = Booking.commit(list, day: draft.day, slotID: draft.slotID, date: draft.date,
+                                    asPlate: list.count > 1, resolution: resolution, context: context)
+        savedIDs = booked.map(\.id)
+        // Kein Rettungsweg mehr nach dem Speichern (kein Doppeleintrag, G-16).
         ScanRescue.shared.draft.mealSaved()
-        MealUndo.shared.registerSaved(savedMeals)
         Haptics.success()
         withAnimation(.spring) { saved = true }
 
         // Feiern nur, wenn auch das untere Ende der Spannen das Ziel erreicht (gleiche Regel wie im Tagebuch).
-        let extraKcal = extras.reduce(0) { $0 + $1.kcal }
-        if let target = planStore.plan?.kcalTarget(on: .now), Protection.allowsGoalCelebration(plan: planStore.plan),
+        if let target = planStore.plan?.kcalTarget(on: draft.day), Protection.allowsGoalCelebration(plan: planStore.plan),
            beforeLow < target, beforeLow + range.low + extraKcal >= target {
             celebrate = true
         }
@@ -692,6 +781,20 @@ struct MealResultView: View {
             try? await Task.sleep(nanoseconds: celebrate ? 2_200_000_000 : 900_000_000)
             scan.close()
         }
+    }
+
+    /// „Zum Teller“: Ergebnis auf den gemeinsamen Teller legen (bucht nicht) und das Blatt „Eintragen“ mit dem
+    /// offenen Teller zeigen. Der Entwurf gilt als verbraucht, damit kein Rettungsweg eine zweite Buchung macht.
+    private func addToPlate() {
+        guard !saved, BookingGuard.shared.claimDraft(ScanRescue.shared.draft.bookingKey) else { return }
+        let plate = PlateDraft.shared
+        for meal in makeMeals() {
+            plate.add(meal, day: draft.day, slotID: draft.slotID)
+        }
+        plate.openRequested = true
+        ScanRescue.shared.draft.mealSaved()
+        Haptics.tick()
+        scan.close()
     }
 }
 

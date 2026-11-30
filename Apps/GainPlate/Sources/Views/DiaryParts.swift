@@ -18,6 +18,7 @@ struct DiaryDayStrip: View {
 
     private var calendar: Calendar { DiaryWeek.calendar }
     private var today: Date { calendar.startOfDay(for: .now) }
+    private var mealIDs: Set<UUID> { Set(meals.map(\.id)) }
     /// Vorplanen: so weit voraus lassen sich Tage wählen.
     private var lastDay: Date { DiaryPlanning.lastDay(calendar: calendar) }
     private var protected: Bool { Protection(plan: plan).isActive }
@@ -113,7 +114,7 @@ struct DiaryDayStrip: View {
         let eaten = meals.on(day, calendar: calendar)
         let target = plan?.kcalTarget(on: day) ?? 0
         let isFuture = day > today
-        let hasPlanned = planned.contains { calendar.isDate($0.date, inSameDayAs: day) }
+        let hasPlanned = DiaryPlanning.hasOpenPlan(on: day, items: planned, mealIDs: mealIDs, calendar: calendar)
         return Button {
             withAnimation(.snappy) { selectedDay = day }
         } label: {
@@ -211,11 +212,13 @@ struct DiaryDayStrip: View {
     /// nie gegen das Ziel; im Schutzfall nur die Zahl der Einträge.
     @ViewBuilder
     private var plannedLine: some View {
-        let dayPlanned = planned.filter { calendar.isDate($0.date, inSameDayAs: selectedDay) }
+        // Offene Vorkommen (auch wöchentliche); erledigte und entfallene nicht. Positionen ohne Werte zählen nie mit.
+        let dayPlanned = DiaryPlanning.occurrences(on: selectedDay, items: planned, mealIDs: mealIDs, calendar: calendar)
+            .filter { $0.state != .skipped }
         if !dayPlanned.isEmpty {
-            let previews = dayPlanned.map { $0.preview() }
+            let previews = dayPlanned.filter { $0.item.hasValues }.map { $0.item.preview() }
             let text: String = {
-                guard Protection.showsPlannedSums(plan: plan) else { return T("plan3.strip.count", dayPlanned.count) }
+                guard Protection.showsPlannedSums(plan: plan), !previews.isEmpty else { return T("plan3.strip.count", dayPlanned.count) }
                 let approx = previews.hasEstimates ? "≈" : ""
                 return T("plan3.strip.sum", dayPlanned.count, approx + previews.totals.kcal.whole)
             }()
@@ -297,30 +300,39 @@ struct DiaryTimelineView: View {
     let onMove: (Meal) -> Void
     let onYesterday: (Meal) -> Void
     let onDelete: (Meal) -> Void
-    /// Geplante Einträge (Vorplanen, Abgleich Nr. 112); gezeigt werden die dieses Tags.
-    var planned: [PlannedMeal] = []
+    /// Planpositionen dieses Tags (V2): eigene Zeilen „Geplant: …“, zählen nie als gegessen.
+    var occurrences: [PlanOccurrence] = []
+    var showsPlanNumbers = true
+    var onEatPlanned: (PlanOccurrence) -> Void = { _ in }
+    var onSkipPlanned: (PlanOccurrence) -> Void = { _ in }
+    var onReopenPlanned: (PlanOccurrence) -> Void = { _ in }
+    var onEditPlanned: (PlanOccurrence) -> Void = { _ in }
     /// Auswahl-Modus: `nil` = aus; sonst die ausgewählten Einträge.
     var selection: Set<UUID>? = nil
     var onToggle: (Meal) -> Void = { _ in }
     var onCopy: (Meal) -> Void = { _ in }
     var onCopyHour: (Int) -> Void = { _ in }
     var onRepeat: (Meal) -> Void = { _ in }
-    var onConfirmPlanned: (PlannedMeal) -> Void = { _ in }
-    var onDeletePlanned: (PlannedMeal) -> Void = { _ in }
 
     private var leftHanded: Bool { hand == DiaryPrefs.handLeft }
 
     var body: some View {
-        let dayMeals = meals.on(day)
+        let dayMeals = DayStatusRules.visible(meals.on(day))
         let summaries = dayMeals.filter(\.isDaySummary)
         let regular = dayMeals.filter { !$0.isDaySummary }.sorted { $0.date < $1.date }
         let buckets = DiaryTimeline.buckets(dates: regular.map(\.date))
         let hours = DiaryTimeline.hours(range: DiaryTimeline.clampedRange(start: startHour, end: endHour), entryHours: Array(buckets.keys))
-        let dayPlanned = planned.filter { Calendar.current.isDate($0.date, inSameDayAs: day) }.sorted { $0.date < $1.date }
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 10) {
-                if !dayPlanned.isEmpty {
-                    PlannedBlock(items: dayPlanned, onConfirm: onConfirmPlanned, onDelete: onDeletePlanned)
+                ForEach(occurrences) { occurrence in
+                    PlannedOccurrenceRow(occurrence: occurrence, showsNumbers: showsPlanNumbers,
+                                         onEat: { onEatPlanned(occurrence) }, onSkip: { onSkipPlanned(occurrence) },
+                                         onReopen: { onReopenPlanned(occurrence) }, onEdit: { onEditPlanned(occurrence) })
+                        .padding(12)
+                        .background(
+                            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                .strokeBorder(Color.secondary.opacity(0.35), style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
+                        )
                 }
                 ForEach(summaries) { meal in
                     card(meal)
@@ -527,6 +539,8 @@ struct DiarySettingsSheet: View {
                 }
                 // Darstellung mit Vorschau (Abgleich Nr. 101, 104, 106, 107): jede Änderung sofort an der Beispielzeile.
                 DiaryLayoutSettings()
+                // Mahlzeitenplätze umbenennen, verschieben, eigene anlegen (E-38).
+                MealSlotsSettings()
                 Section {
                     Stepper(value: $startHour, in: 0...max(endHour - 1, 0)) {
                         LabeledContent(T("diary.settings.from"), value: hourText(startHour))
@@ -616,9 +630,11 @@ struct DiaryMoveSheet: View {
     }
 }
 
-/// Eintrag aus der Zeitleiste bearbeiten: die gewohnte Einzelansicht in einem Blatt.
+/// Eintrag bearbeiten (`TB-EIN`): die gewohnte Einzelansicht in einem Blatt. „Speichern“ schließt zum Tag des
+/// Eintrags (auch wenn er verschoben wurde) und hebt ihn kurz hervor.
 struct DiaryEditSheet: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var context
     let meal: Meal
 
     var body: some View {
@@ -626,38 +642,49 @@ struct DiaryEditSheet: View {
             MealDetailView(meal: meal)
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
-                        Button(T("common.close")) { dismiss() }
+                        Button(T("common.save")) {
+                            try? context.save()
+                            DiaryFocus.shared.show(day: meal.date, highlight: [meal.id])
+                            Haptics.success()
+                            dismiss()
+                        }
                     }
                 }
         }
     }
 }
 
-/// „Tag nachträglich als Summe eintragen“ (Vorlage MacroFactor Bild 29): kcal, freiwillig Eiweiß/Fett/KH,
-/// Schalter „Fastentag“ und „Tag unvollständig“. Die Antwort zur Vollständigkeit geht an `DayCompleteness`.
+/// Tagessumme (`TB-SUM`, Vorlage MacroFactor Bild 29): kcal, freiwillig Eiweiß/Fett/KH. Nie addieren: Einzelne
+/// Einträge des Tags werden ersetzt („Ersetzt 5 Einträge“), bleiben aber gesichert und lassen sich zurückholen.
+/// „Nichts gegessen“ und „unvollständig“ stehen im Erfassungsstand (`TB-STAND`).
 struct DaySummarySheet: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @Environment(PlanStore.self) private var planStore
+    @Query(sort: \Meal.date, order: .reverse) private var meals: [Meal]
+    @Query private var replacedStore: [ReplacedMeal]
     @State private var day: Date
     @State private var kcal: Double?
     @State private var protein: Double?
     @State private var fat: Double?
     @State private var carbs: Double?
-    @State private var fasting = false
-    @State private var incomplete = false
     /// Tagesnotiz (Abgleich Nr. 113): hier mit eintragbar, gezeigt im Tagebuch unter dem Tag.
     @AppStorage(DayNotes.storageKey) private var notesRaw = ""
     @State private var note = ""
+    @State private var confirmReplace = false
+    @State private var showStatus = false
 
     init(day: Date) {
         _day = State(initialValue: day)
     }
 
     private var entry: DaySummaryEntry {
-        DaySummaryEntry(day: day, kcal: kcal ?? 0, protein: protein ?? 0, fat: fat ?? 0, carbs: carbs ?? 0,
-                        fasting: fasting, incomplete: incomplete)
+        DaySummaryEntry(day: day, kcal: kcal ?? 0, protein: protein ?? 0, fat: fat ?? 0, carbs: carbs ?? 0)
     }
+
+    private var dayMeals: [Meal] { DayStatusRules.visible(meals.on(day)) }
+    private var replaceable: [Meal] { DaySummaryRules.replaceable(dayMeals) }
+    private var stored: [ReplacedMeal] { DaySummaryRules.replaced(on: day, in: replacedStore) }
 
     var body: some View {
         NavigationStack {
@@ -665,7 +692,7 @@ struct DaySummarySheet: View {
                 Section {
                     DatePicker(T("diary.summary.day"), selection: $day, in: ...Date.now, displayedComponents: .date)
                 } footer: {
-                    Text(T("diary.summary.hint"))
+                    Text(T("book4.sum.purpose"))
                 }
                 Section(T("detail.values")) {
                     numberField(T("macro.kcal"), value: $kcal, unit: "kcal")
@@ -673,13 +700,34 @@ struct DaySummarySheet: View {
                     numberField(T("macro.fat"), value: $fat, unit: "g")
                     numberField(T("macro.carbs"), value: $carbs, unit: "g")
                 }
-                Section {
-                    if DaySummaryEntry.offersFasting(plan: planStore.plan) {
-                        Toggle(T("diary.summary.fasting"), isOn: $fasting)
+                if !replaceable.isEmpty {
+                    Section {
+                        Label(T("book4.sum.replaces", replaceable.count), systemImage: "arrow.triangle.swap")
+                    } footer: {
+                        Text(T("book4.sum.replaces.d"))
                     }
-                    Toggle(T("diary.summary.incomplete"), isOn: $incomplete)
+                }
+                if !stored.isEmpty && dayMeals.contains(where: \.isDaySummary) {
+                    Section {
+                        Button {
+                            DaySummaryRules.restoreEntries(on: day, dayMeals: meals.on(day), stored: replacedStore, context: context)
+                            Haptics.success()
+                            dismiss()
+                        } label: {
+                            Label(T("book4.sum.restore", stored.count), systemImage: "arrow.uturn.backward")
+                        }
+                    } footer: {
+                        Text(T("book4.sum.restore.d"))
+                    }
+                }
+                Section {
+                    Button {
+                        showStatus = true
+                    } label: {
+                        Label(T("book4.stand.title"), systemImage: "checklist")
+                    }
                 } footer: {
-                    Text(incomplete ? T("diary.summary.incomplete.hint") : (fasting ? T("diary.summary.fasting.hint") : T("diary.summary.complete.hint")))
+                    Text(T("book4.sum.stand.d"))
                 }
                 Section {
                     TextField(T("plan3.note.placeholder"), text: $note, axis: .vertical)
@@ -690,10 +738,23 @@ struct DaySummarySheet: View {
                     Text(T("plan3.note.purpose"))
                 }
             }
-            .onAppear { note = DayNotes.note(for: day, in: notesRaw) ?? "" }
-            .onChange(of: day) { _, newDay in note = DayNotes.note(for: newDay, in: notesRaw) ?? "" }
-            .onChange(of: fasting) { _, on in if on { incomplete = false } }
-            .onChange(of: incomplete) { _, on in if on { fasting = false } }
+            .onAppear {
+                note = DayNotes.note(for: day, in: notesRaw) ?? ""
+                prefill()
+            }
+            .onChange(of: day) { _, newDay in
+                note = DayNotes.note(for: newDay, in: notesRaw) ?? ""
+                prefill()
+            }
+            .sheet(isPresented: $showStatus) {
+                DayStatusSheet(day: day)
+            }
+            .confirmationDialog(T("book4.sum.replaces", replaceable.count), isPresented: $confirmReplace, titleVisibility: .visible) {
+                Button(T("book4.sum.replaceConfirm")) { save() }
+                Button(T("common.cancel"), role: .cancel) {}
+            } message: {
+                Text(T("book4.sum.replaces.d"))
+            }
             .navigationTitle(T("diary.summary.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -701,11 +762,22 @@ struct DaySummarySheet: View {
                     Button(T("common.cancel")) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(T("common.save")) { save() }
-                        .disabled(!entry.isValid)
+                    Button(T("common.save")) {
+                        if replaceable.isEmpty { save() } else { confirmReplace = true }
+                    }
+                    .disabled(!entry.isValid)
                 }
             }
         }
+    }
+
+    /// „Summe anpassen“: eine schon gespeicherte Summe des Tags steht in den Feldern.
+    private func prefill() {
+        guard let existing = meals.on(day).first(where: { $0.isDaySummary && !DayStatusRules.isNothingMarker($0) }) else { return }
+        kcal = existing.kcal
+        protein = existing.protein > 0 ? existing.protein : nil
+        fat = existing.fat > 0 ? existing.fat : nil
+        carbs = existing.carbs > 0 ? existing.carbs : nil
     }
 
     private func numberField(_ title: String, value: Binding<Double?>, unit: String) -> some View {
@@ -723,10 +795,13 @@ struct DaySummarySheet: View {
     private func save() {
         let entry = self.entry
         guard entry.isValid else { return }
-        context.insert(entry.makeMeal())
-        DayCompleteness.mark(entry.day, complete: entry.completeMark)
+        let outcome = DaySummaryRules.save(entry, dayMeals: meals.on(day), context: context)
         notesRaw = DayNotes.setting(note, for: entry.day, in: notesRaw)
-        try? context.save()
+        var marks: [String: Bool?] = [:]
+        marks.updateValue(outcome.previousMark, forKey: DayCompleteness.dayKey(entry.day))
+        // Ein „Rückgängig“ holt die ersetzten Einträge und den vorigen Stand zurück.
+        MealUndo.shared.registerBooking([outcome.summary], slotName: "", removed: outcome.removed, marks: marks,
+                                        replacedIDs: outcome.replacedIDs)
         Haptics.success()
         dismiss()
     }

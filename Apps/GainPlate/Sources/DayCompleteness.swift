@@ -25,6 +25,22 @@ enum DayCompleteness {
         defaults.set(marks, forKey: storageKey)
     }
 
+    /// Angabe eines Tags setzen (`true`/`false`) oder löschen (`nil`, dann gilt der automatische Stand).
+    static func set(key: String, _ value: Bool?, defaults: UserDefaults = .standard) {
+        var marks = load(defaults: defaults)
+        marks[key] = value
+        defaults.set(marks, forKey: storageKey)
+    }
+
+    static func set(_ day: Date, _ value: Bool?, defaults: UserDefaults = .standard, calendar: Calendar = .current) {
+        set(key: dayKey(day, calendar: calendar), value, defaults: defaults)
+    }
+
+    /// Angabe eines Tags (`nil` = keine).
+    static func mark(for day: Date, defaults: UserDefaults = .standard, calendar: Calendar = .current) -> Bool? {
+        load(defaults: defaults)[dayKey(day, calendar: calendar)]
+    }
+
     /// Tage, die der Nutzer als „nicht alles eingetragen“ markiert hat.
     static func incompleteDays(_ marks: [String: Bool]) -> Set<String> {
         Set(marks.filter { !$0.value }.map { $0.key })
