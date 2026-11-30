@@ -142,8 +142,9 @@ struct MealResultView: View {
                 }
                 if !isVeryUnsure { fatCard }
                 macroChips
-                if !analysis.gainTip.isEmpty { tipCard }
-                if analysis.isFood && !saved { boostCard }
+                // Bei Essstörung kein „iss mehr“: weder Zunehm-Tipp noch „Teller aufwerten“ (G-14).
+                if !analysis.gainTip.isEmpty && Protection.allowsEatMoreNudges(plan: planStore.plan) { tipCard }
+                if analysis.isFood && !saved && Protection.allowsEatMoreNudges(plan: planStore.plan) { boostCard }
                 itemsCard
                 // Bildschirmfotos (`-shotScan`) zeigen die App wie im echten Gebrauch; sonst ehrlich als Beispiel markiert.
                 if scan.isDemo && !UserDefaults.standard.bool(forKey: "shotScan") { DemoPill() }
@@ -507,7 +508,8 @@ struct MealResultView: View {
 
         // Feiern nur, wenn auch das untere Ende der Spannen das Ziel erreicht (gleiche Regel wie im Tagebuch).
         let extraKcal = extras.reduce(0) { $0 + $1.kcal }
-        if let target = planStore.plan?.kcalTarget(on: .now), beforeLow < target, beforeLow + range.low + extraKcal >= target {
+        if let target = planStore.plan?.kcalTarget(on: .now), Protection.allowsGoalCelebration(plan: planStore.plan),
+           beforeLow < target, beforeLow + range.low + extraKcal >= target {
             celebrate = true
         }
         Achievements.evaluate(context: context, badges: badges, plan: planStore.plan)

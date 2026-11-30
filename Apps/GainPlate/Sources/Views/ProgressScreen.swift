@@ -82,62 +82,47 @@ struct ProgressScreen: View {
         }
     }
 
+    /// Waage und Essen getrennt (G-12), unabhängig davon, ob es einen Vorschlag gibt.
+    private var weeklyFacts: WeeklyFacts? {
+        WeeklyFacts.make(weights: weights.map { (date: $0.date, kg: $0.kg) }, mealDates: meals.map(\.date))
+    }
+
     /// Wochen-Abgleich: Ziel an das echte Gewicht anpassen (nur Vorschlag, der Nutzer entscheidet).
+    /// Oben immer, was die Waage zeigt und an wie vielen Tagen Essen erfasst ist; darunter der Vorschlag oder der Grund,
+    /// warum es keinen gibt. In Schutzfällen nie ein Vorschlag (G-14).
     @ViewBuilder private var weeklyCard: some View {
         if planStore.plan != nil {
             Card {
                 VStack(alignment: .leading, spacing: 10) {
                     Label(T("weekly.title"), systemImage: "arrow.triangle.2.circlepath")
                         .font(theme.font(.headline, weight: .bold))
+                    if let facts = weeklyFacts {
+                        weeklyFactsView(facts)
+                    }
                     if let check = weeklyCheck {
-                        Text(T("weekly.actual", signed(check.actualPerWeek), signed(check.plannedPerWeek)))
-                            .font(.system(.subheadline))
-                            .fixedSize(horizontal: false, vertical: true)
-                        if WeeklyCheck.isDue(lastHandled: weeklyHandled) {
-                            switch check.kind {
-                            case .keep:
-                                Text(T("weekly.keep", check.newTarget.whole)).font(.system(.subheadline, weight: .semibold))
-                                    .fixedSize(horizontal: false, vertical: true)
-                                weeklyBasis(check)
-                            case .tooFewLoggedDays:
-                                // Lückenhaftes Tagebuch: kein Vorschlag, nur der Grund.
-                                Text(T("weekly.gaps")).font(.system(.subheadline, weight: .semibold))
-                                    .fixedSize(horizontal: false, vertical: true)
-                                Text(T("weekly.gaps.d", String(check.loggedDays), String(check.periodDays), String(check.neededLoggedDays)))
-                                    .font(.system(.subheadline)).foregroundStyle(.secondary)
-                                    .fixedSize(horizontal: false, vertical: true)
-                                weeklyBasis(check)
-                            case .raise, .lower:
-                                Text(check.kind == .raise
-                                     ? T("weekly.raise", abs(check.deltaKcal).whole, check.newTarget.whole)
-                                     : T("weekly.lower", abs(check.deltaKcal).whole, check.newTarget.whole))
-                                    .font(.system(.subheadline, weight: .semibold))
-                                    .fixedSize(horizontal: false, vertical: true)
-                                // Vor dem Übernehmen: bisher → neu, Zeitraum, Wiegungen und eingetragene Tage.
-                                Text(T("weekly.compare", check.oldTarget.whole, check.newTarget.whole))
-                                    .font(.system(.subheadline, weight: .semibold).monospacedDigit())
-                                    .fixedSize(horizontal: false, vertical: true)
-                                weeklyBasis(check)
-                                HStack {
-                                    Button(T("weekly.apply")) {
-                                        if let plan = planStore.plan { planStore.plan = check.applied(to: plan) }
-                                        weeklyHandled = Date().timeIntervalSince1970
-                                    }
-                                    .buttonStyle(.borderedProminent)
-                                    .tint(theme.accent)
-                                    Button(T("weekly.later")) { weeklyHandled = Date().timeIntervalSince1970 }
-                                        .buttonStyle(.bordered)
-                                }
-                            }
+                        if check.kind == .protected {
+                            // Schutz geht vor: nur die neutrale Angabe oben, kein Vergleich mit dem Plan, kein Vorschlag.
+                            Text(T("weekly.protected")).font(.system(.subheadline))
+                                .fixedSize(horizontal: false, vertical: true)
                         } else {
-                            Text(T("weekly.done")).font(.system(.subheadline)).foregroundStyle(.secondary)
+                            Text(T("weekly.actual", signed(check.actualPerWeek), signed(check.plannedPerWeek)))
+                                .font(.system(.subheadline))
+                                .fixedSize(horizontal: false, vertical: true)
+                            if WeeklyCheck.isDue(lastHandled: weeklyHandled) {
+                                weeklyDecision(check)
+                            } else {
+                                Text(T("weekly.done")).font(.system(.subheadline)).foregroundStyle(.secondary)
+                            }
+                            // Eigene Zeile mit festem Umbruch: die Quelle war abgeschnitten (Urteil Runde 1, Punkt 10).
+                            Label(SourceNote(.calculated, source: T("weekly.source")).text, systemImage: "function")
+                                .font(.caption).foregroundStyle(.secondary)
+                                .lineLimit(nil)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .frame(maxWidth: .infinity, alignment: .leading)
                         }
-                        // Eigene Zeile mit festem Umbruch: die Quelle war abgeschnitten (Urteil Runde 1, Punkt 10).
-                        Label(SourceNote(.calculated, source: T("weekly.source")).text, systemImage: "function")
-                            .font(.caption).foregroundStyle(.secondary)
-                            .lineLimit(nil)
+                    } else if !Protection.allowsGoalSuggestion(plan: planStore.plan) {
+                        Text(T("weekly.protected")).font(.system(.subheadline))
                             .fixedSize(horizontal: false, vertical: true)
-                            .frame(maxWidth: .infinity, alignment: .leading)
                     } else {
                         Text(T("weekly.need")).font(.system(.subheadline)).foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
@@ -147,11 +132,82 @@ struct ProgressScreen: View {
         }
     }
 
-    /// Worauf der Abgleich beruht: Zeitraum, Zahl der Wiegungen, Tage mit Tagebuch-Einträgen.
+    /// Vorschlag, „passt“ oder der Grund, warum es keinen Vorschlag gibt.
+    @ViewBuilder private func weeklyDecision(_ check: WeeklyCheck) -> some View {
+        switch check.kind {
+        case .protected:
+            EmptyView()
+        case .keep:
+            Text(T("weekly.keep", check.newTarget.whole)).font(.system(.subheadline, weight: .semibold))
+                .fixedSize(horizontal: false, vertical: true)
+            weeklyBasis(check)
+        case .tooFewLoggedDays:
+            // Lückenhaftes Tagebuch: kein Vorschlag, nur der Grund.
+            Text(T("weekly.gaps")).font(.system(.subheadline, weight: .semibold))
+                .fixedSize(horizontal: false, vertical: true)
+            Text(T("weekly.gaps.d", String(check.loggedDays), String(check.periodDays), String(check.neededLoggedDays)))
+                .font(.system(.subheadline)).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        case .raise, .lower:
+            Text(check.kind == .raise
+                 ? T("weekly.raise", abs(check.deltaKcal).whole, check.newTarget.whole)
+                 : T("weekly.lower", abs(check.deltaKcal).whole, check.newTarget.whole))
+                .font(.system(.subheadline, weight: .semibold))
+                .fixedSize(horizontal: false, vertical: true)
+            // Vor dem Übernehmen: bisher → neu, Zeitraum und worauf der Vorschlag beruht.
+            Text(T("weekly.compare", check.oldTarget.whole, check.newTarget.whole))
+                .font(.system(.subheadline, weight: .semibold).monospacedDigit())
+                .fixedSize(horizontal: false, vertical: true)
+            weeklyBasis(check)
+            HStack {
+                Button(T("weekly.apply")) {
+                    if let plan = planStore.plan { planStore.plan = check.applied(to: plan) }
+                    weeklyHandled = Date().timeIntervalSince1970
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(theme.accent)
+                Button(T("weekly.later")) { weeklyHandled = Date().timeIntervalSince1970 }
+                    .buttonStyle(.bordered)
+            }
+        }
+    }
+
+    /// Zwei getrennte Zeilen: Waage (Veränderung, Zeitraum, Wiegungen) und Essen (nur, was erfasst ist).
+    @ViewBuilder private func weeklyFactsView(_ facts: WeeklyFacts) -> some View {
+        Label {
+            Group {
+                if let change = facts.changeKg {
+                    let kg = (change >= 0 ? "+" : "") + change.oneDecimal
+                    if facts.spanDays < 14 {
+                        Text(T("weekly.scale.days", kg, facts.spanDays, facts.weighIns))
+                    } else {
+                        Text(T("weekly.scale.weeks", kg, Int((Double(facts.spanDays) / 7).rounded()), facts.weighIns))
+                    }
+                } else {
+                    Text(T("weekly.scale.single", facts.lastKg.oneDecimal, facts.weighIns))
+                }
+            }
+            .font(.system(.subheadline))
+            .fixedSize(horizontal: false, vertical: true)
+        } icon: {
+            Image(systemName: "scalemass")
+        }
+        Label {
+            Text(facts.unknownDays > 0
+                 ? T("weekly.food", facts.loggedDays, facts.periodDays)
+                 : T("weekly.food.all", facts.periodDays))
+                .font(.system(.subheadline))
+                .fixedSize(horizontal: false, vertical: true)
+        } icon: {
+            Image(systemName: "fork.knife")
+        }
+    }
+
+    /// Worauf der Vorschlag beruht: Zeitraum und dass nur die Waage zählt.
     private func weeklyBasis(_ check: WeeklyCheck) -> some View {
         let from = check.periodStart.formatted(.dateTime.day().month(.abbreviated))
         let to = check.periodEnd.formatted(.dateTime.day().month(.abbreviated))
-        return Text(T("weekly.basis", from, to, String(check.weighIns), String(check.loggedDays), String(check.periodDays)))
+        return Text(T("weekly.basis", from, to, String(check.weighIns)))
             .font(.footnote)
             .foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)

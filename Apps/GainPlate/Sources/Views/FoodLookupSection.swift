@@ -83,7 +83,9 @@ struct FoodLookupSection: View {
                             }
                         }
                         Spacer()
-                        Text(T("food.per100", Int(product.kcal100), Int(product.protein100.rounded())))
+                        Text(product.unit == .milliliters
+                             ? T("food.per100ml", Int(product.kcal100), Int(product.protein100.rounded()))
+                             : T("food.per100", Int(product.kcal100), Int(product.protein100.rounded())))
                             .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
                             .multilineTextAlignment(.trailing)
                     }
@@ -210,14 +212,21 @@ struct PortionSheet: View {
                             .keyboardType(.numberPad)
                             .multilineTextAlignment(.trailing)
                             .frame(width: 80)
-                        Text("g").foregroundStyle(.secondary)
+                        Text(product.unit.symbol).foregroundStyle(.secondary)
                     }
+                    // Knöpfe aus `presetAmounts`: Portion laut Packung, 2 Portionen, 100 (G-13, getestet).
                     HStack(spacing: 8) {
                         if let serving = product.servingGrams {
-                            chip(T("food.serving", Int(serving)), serving)
+                            chip(T("food.serving", product.amountText(serving)), serving)
                             chip(T("food.servings2"), serving * 2)
                         }
-                        chip("100 g", 100)
+                        chip(product.amountText(100), 100)
+                    }
+                    // Was gebucht wird, in einer Zeile: Menge und Werte stimmen mit dem Tagebuch überein.
+                    if let grams, grams > 0 {
+                        Text(T("food.books", product.amountText(grams), Int(amount.kcal), Int(amount.protein)))
+                            .font(.footnote).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 } footer: {
                     Text(T("food.source"))

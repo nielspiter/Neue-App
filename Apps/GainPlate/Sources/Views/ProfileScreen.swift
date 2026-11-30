@@ -12,6 +12,7 @@ struct ProfileScreen: View {
     @Query(sort: \WeightEntry.date) private var weights: [WeightEntry]
     @AppStorage("gain.reminders.meals") private var mealReminders = false
     @AppStorage("gain.reminders.weight") private var weightReminder = false
+    @State private var showHelp = false
 
     var body: some View {
         NavigationStack {
@@ -22,13 +23,29 @@ struct ProfileScreen: View {
                 exportSection
             }
             .navigationTitle(T("tab.profile"))
+            .sheet(isPresented: $showHelp) {
+                NavigationStack { HelpResourcesView() }
+            }
         }
     }
 
     @ViewBuilder
     private var goalsSection: some View {
         if let plan = planStore.plan {
-            Section(T("profile.goals")) {
+            Section {
+                // Nach einer Zieländerung gilt der Hinweis weiter: im Schutzfall direkt über den Zielen (G-14).
+                if Protection.showsSafetyNote(plan: plan) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        ForEach(Protection(plan: plan).safetyTexts, id: \.self) { text in
+                            Text(text).font(.footnote)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        Button(T("safety.help")) { showHelp = true }
+                            .font(.footnote.weight(.semibold))
+                            .buttonStyle(.borderless)
+                    }
+                    .padding(.vertical, 4)
+                }
                 Stepper(value: Binding(
                     get: { plan.kcalTarget },
                     set: { planStore.plan?.kcalTarget = $0 }
@@ -45,6 +62,12 @@ struct ProfileScreen: View {
                 LabeledContent(T("profile.pace"), value: T("profile.paceValue", plan.weeklyGainKg.formatted(.number.precision(.fractionLength(0...2)))))
                 Button(T("profile.redo")) {
                     OnboardingStore.reset()
+                }
+            } header: {
+                Text(T("profile.goals"))
+            } footer: {
+                if Protection.showsSafetyNote(plan: plan) {
+                    Text(T("protect.profile.footer"))
                 }
             }
             trainingSection(plan)

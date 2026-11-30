@@ -32,3 +32,5 @@ dark
 8d-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
 light
 2b-hilfe -shotStage 1 -seedDemo YES -seedED YES -scrollTo safety
+3i-heute-schutz -shotStage 2 -seedDemo YES -seedED YES
+5e-abgleich-schutz -shotStage 2 -seedDemo YES -seedED YES -startTab progress

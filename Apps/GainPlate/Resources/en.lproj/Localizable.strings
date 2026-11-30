@@ -365,7 +365,7 @@
 "food.per100" = "%d kcal · %d g\nper 100 g";
 "food.footer" = "Label values from Open Food Facts (open database, ODbL). Only the search word or barcode number is sent; no analysis is used up.";
 "food.amount" = "Amount";
-"food.serving" = "Serving (%d g)";
+"food.serving" = "Serving (%@)";
 "food.servings2" = "2 servings";
 "food.portion" = "Choose amount";
 "food.source" = "Nutrition per the label, source Open Food Facts (ODbL). Converted to your amount on the iPhone.";
@@ -607,12 +607,24 @@
 "result.portion.of" = "%@ the photographed portion";
 "result.portion.reset" = "Back to 1 portion";
 "weekly.compare" = "Current goal %1$@ kcal → suggested goal %2$@ kcal";
-"weekly.basis" = "Period %1$@ to %2$@: %3$@ weigh-ins, food logged on %4$@ of %5$@ days.";
-"weekly.gaps" = "Too few days logged to adjust your goal safely.";
-"weekly.gaps.d" = "Logged on %1$@ of %2$@ days, at least %3$@ are needed. Otherwise GainPlate cannot tell whether you ate your current goal. Your goal stays as it is.";
+"weekly.basis" = "Period %1$@ to %2$@, %3$@ weigh-ins. The suggestion is based on the scale only. GainPlate does not know whether you ate your goal on those days.";
+"weekly.gaps" = "Too few days with entries for a suggestion.";
+"weekly.gaps.d" = "Meals logged on %1$@ of %2$@ days; GainPlate needs at least %3$@ for a suggestion. What was eaten on the other days is unknown. Your goal stays as it is.";
 "chart.plan" = "Plan";
 "progress.chart.recent" = "Last 4 weeks: dots are your weigh-ins, the line is the smoothed trend.";
 "progress.chart.plan.d" = "Dashed: the plan as a straight line from start to goal. It is a calculation, not a forecast.";
 "progress.chart.empty" = "Log your weight at least twice to see the last 4 weeks here.";
 "progress.plan.show" = "Show plan";
 "progress.plan.hide" = "Hide plan";
+/* Schutz, Abgleich, Strichcode (30.11.) */
+"weekly.scale.days" = "Scale: %1$@ kg in %2$d days (%3$d weigh-ins).";
+"weekly.scale.weeks" = "Scale: %1$@ kg in %2$d weeks (%3$d weigh-ins).";
+"weekly.scale.single" = "Scale: latest %1$@ kg (%2$d weigh-ins). A trend needs weigh-ins on two days.";
+"weekly.food" = "Food: meals logged on %1$d of %2$d days, the rest is unknown. One entry does not mean the day is complete.";
+"weekly.food.all" = "Food: meals logged on all %d days. One entry does not mean the day is complete.";
+"weekly.protected" = "No suggestion for a new goal: because of what you told us at the start, GainPlate does not change your goal on its own. Please discuss changes with your doctor or care team.";
+"protect.today.title" = "Your day, without suggestions";
+"protect.today.d" = "Because of what you told us at the start, GainPlate shows no food ideas and no remaining calories here. You can still log with a photo, search or text if you like.";
+"protect.profile.footer" = "Because of what you told us at the start, GainPlate suggests no new goal and shows no food ideas on \"Today\". If you change your goal here, please talk to your doctor or care team first.";
+"food.per100ml" = "%d kcal · %d g\nper 100 ml";
+"food.books" = "Will be logged: %1$@ = %2$d kcal, %3$d g protein.";

@@ -86,9 +86,8 @@ struct OwnDishEditor: View {
             } header: {
                 Text(T("dish.items"))
             }
-            FoodLookupSection { product, grams in
-                let a = product.amount(grams: grams)
-                items.append(MealItem(name: product.displayName, grams: grams, kcal: a.kcal, protein: a.protein, carbs: a.carbs, fat: a.fat))
+            FoodLookupSection { product, amount in
+                items.append(product.item(amount: amount))
                 Haptics.tick()
             }
             Section(T("dish.manual")) {

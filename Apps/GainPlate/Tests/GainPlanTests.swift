@@ -125,10 +125,12 @@ final class GainPlanTests: XCTestCase {
     // MARK: Wochen-Abgleich
 
     /// `loggedDays`: so viele der letzten Tage (heute mitgezählt) stehen im Tagebuch; `nil` = jeder Tag.
-    private func weekly(_ perWeek: Double, days: Int = 21, ed: Bool = false, loggedDays: Int? = nil) -> (GainPlan, WeeklyCheck?) {
+    private func weekly(_ perWeek: Double, days: Int = 21, ed: Bool = false, lowBMI: Bool = false,
+                        loggedDays: Int? = nil) -> (GainPlan, WeeklyCheck?) {
         let year = Calendar.current.component(.year, from: .now) - 25
         var values = ["goal": "gain", "sex": "male", "birthYear": String(year), "height": "180", "weight": "65", "target": "75"]
         if ed { values["edHistory"] = "yes" }
+        if lowBMI { values["weight"] = "50"; values["target"] = "56" }
         let plan = GainPlan.make(from: answers(values))
         let now = Date()
         let entries = stride(from: days, through: 0, by: -7).map { d -> (date: Date, kg: Double) in
@@ -162,7 +164,8 @@ final class GainPlanTests: XCTestCase {
 
     func testWeeklyCheckLowersButNeverWithEatingDisorderHistory() {
         XCTAssertEqual(weekly(1.0).1?.kind, .lower)
-        XCTAssertEqual(weekly(1.0, ed: true).1?.kind, .keep)
+        // Essstörung ist ein Schutzfall: gar kein Vorschlag mehr, auch kein „weniger“ (G-14).
+        XCTAssertEqual(weekly(1.0, ed: true).1?.kind, .protected)
     }
 
     func testWeeklyCheckNamesPeriodWeighInsAndLoggedDays() {
