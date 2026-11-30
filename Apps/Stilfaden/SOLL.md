@@ -393,3 +393,4 @@ Dazu: Messlatte Nr. 38 (Teilen-Text ohne geschätzte Zahlen, Test), A17 Abfang-T
 - Demo-Ergebnis passt zum Foto (Bluse und helle Jeans sichtbar), Überschrift benennt den Look statt ihn zu bewerten.
 - „Deine Kombi“ zeigt die eigenen Fotos; Belege für Kombi bauen (3b), Tauschen (3c) und Serienaufnahme (5b) als Bildschirmfotos.
 - Tauschen öffnet ein eigenes Blatt, nichts liegt mehr unter dem mittleren Knopf.
+- Beleg Mittelknopf: Bildschirmfoto 5c-schrank-ende zeigt das Ende der Schrankliste, das letzte Teil liegt frei über der Leiste.

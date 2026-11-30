@@ -8,6 +8,7 @@
 3b-kombi-bauen -shotStage 2 -seedDemo YES -shotBuild YES
 3c-tauschen -shotStage 2 -seedDemo YES -shotSwap YES
 5-schrank -shotStage 2 -seedDemo YES -startTab closet
+5c-schrank-ende -shotStage 2 -seedDemo YES -startTab closet -shotScrollEnd YES
 6-bilanz -shotStage 2 -seedDemo YES -startTab balance
 7-profil -shotStage 2 -seedDemo YES -startTab profile
 8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
