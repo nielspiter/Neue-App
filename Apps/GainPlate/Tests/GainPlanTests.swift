@@ -42,7 +42,10 @@ final class GainPlanTests: XCTestCase {
 
     func testMacrosAddUp() {
         let plan = GainPlan.make(from: answers(["weight": "70", "height": "178", "sex": "female"]))
-        let kcalFromMacros = plan.proteinTarget * 4 + plan.carbsTarget * 4 + plan.fatTarget * 9
+        let protein: Double = plan.proteinTarget
+        let carbs: Double = plan.carbsTarget
+        let fat: Double = plan.fatTarget
+        let kcalFromMacros = protein * 4 + carbs * 4 + fat * 9
         XCTAssertEqual(kcalFromMacros, plan.kcalTarget, accuracy: 15)
     }
 

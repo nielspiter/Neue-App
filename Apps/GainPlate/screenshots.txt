@@ -50,3 +50,5 @@ light
 2b-hilfe -shotStage 1 -seedDemo YES -seedED YES -scrollTo safety
 3i-heute-schutz -shotStage 2 -seedDemo YES -seedED YES
 5e-abgleich-schutz -shotStage 2 -seedDemo YES -seedED YES -startTab progress
+6c-programm -shotStage 2 -seedDemo YES -startTab profile -showProgram YES -programStyle guided
+6d-programm-manuell -shotStage 2 -seedDemo YES -startTab profile -showProgram YES -programStyle manual

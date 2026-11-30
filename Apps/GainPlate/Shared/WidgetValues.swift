@@ -22,12 +22,21 @@ enum GainWidget {
         /// Tagesziel je Wochentag (1 = Sonntag … 7 = Samstag), damit das Widget nach Mitternacht das Ziel des neuen
         /// Tages zeigt (Trainingstag oder Ruhetag), auch bevor die App geöffnet wird.
         static func target(weekday: Int) -> String { "gain.kcalTarget.wd\(weekday)" }
+        /// Eiweiß-Ziel je Wochentag (Programm mit eigenen Zielen je Tag).
+        static func proteinTarget(weekday: Int) -> String { "gain.proteinTarget.wd\(weekday)" }
     }
 
     /// Ziele der nächsten sieben Tage nach Wochentag ablegen.
     static func writeWeekdayTargets(_ targets: [Int: Double], to store: SharedSnapshot) {
         store.update { s in
             for weekday in 1...7 { s.set(targets[weekday].map { $0.rounded() }, for: Key.target(weekday: weekday)) }
+        }
+    }
+
+    /// Eiweiß-Ziele der nächsten sieben Tage nach Wochentag ablegen.
+    static func writeWeekdayProteinTargets(_ targets: [Int: Double], to store: SharedSnapshot) {
+        store.update { s in
+            for weekday in 1...7 { s.set(targets[weekday].map { $0.rounded() }, for: Key.proteinTarget(weekday: weekday)) }
         }
     }
 }
@@ -88,7 +97,10 @@ struct GainWidgetValues: Equatable {
             for key in [GainWidget.Key.target, GainWidget.Key.eaten, GainWidget.Key.low, GainWidget.Key.high,
                         GainWidget.Key.protein, GainWidget.Key.proteinTarget,
                         GainWidget.Key.proteinLow, GainWidget.Key.proteinHigh] { s.set(Double?.none, for: key) }
-            for weekday in 1...7 { s.set(Double?.none, for: GainWidget.Key.target(weekday: weekday)) }
+            for weekday in 1...7 {
+                s.set(Double?.none, for: GainWidget.Key.target(weekday: weekday))
+                s.set(Double?.none, for: GainWidget.Key.proteinTarget(weekday: weekday))
+            }
             s.set(Int?.none, for: GainWidget.Key.estimated)
         }
     }
@@ -111,8 +123,12 @@ struct GainWidgetValues: Equatable {
         )
         if store.isFromToday(now: now, calendar: calendar) { return values }
         var fresh = values.startingNewDay()
-        if let today = store.double(GainWidget.Key.target(weekday: calendar.component(.weekday, from: now))), today > 0 {
+        let weekday = calendar.component(.weekday, from: now)
+        if let today = store.double(GainWidget.Key.target(weekday: weekday)), today > 0 {
             fresh.target = today
+        }
+        if let protein = store.double(GainWidget.Key.proteinTarget(weekday: weekday)), protein > 0 {
+            fresh.proteinTarget = protein
         }
         return fresh
     }

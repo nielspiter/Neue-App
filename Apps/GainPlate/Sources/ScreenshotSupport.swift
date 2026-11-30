@@ -43,12 +43,16 @@ enum ScreenshotSupport {
     static var showsSources: Bool { UserDefaults.standard.bool(forKey: "showSources") }
     /// `-freshWeights YES`: nur zwei Wiegungen in den letzten Tagen, damit der Zähler bis zum ersten Abgleich zu sehen ist.
     static var freshWeights: Bool { UserDefaults.standard.bool(forKey: "freshWeights") }
+    /// `-showProgram YES`: im Profil ist „Programm“ gleich offen.
+    static var showsProgram: Bool { UserDefaults.standard.bool(forKey: "showProgram") }
+    /// `-programStyle manual`: der Beispielplan bekommt diesen Programmstil.
+    static var programStyle: ProgramStyle? { ProgramStyle(rawValue: UserDefaults.standard.string(forKey: "programStyle") ?? "") }
 
     static func seedIfRequested(context: ModelContext, planStore: PlanStore, badges: BadgeStore) {
         guard UserDefaults.standard.bool(forKey: "seedDemo") else { return }
         let existing = (try? context.fetchCount(FetchDescriptor<Meal>())) ?? 0
         let withED = UserDefaults.standard.bool(forKey: "seedED")
-        guard existing == 0 || withED || freshWeights else { return }
+        guard existing == 0 || withED || freshWeights || programStyle != nil else { return }
         let year = Calendar.current.component(.year, from: .now) - 27
         let plan = GainPlan.make(
             from: OnboardingAnswers(values: [
@@ -63,6 +67,11 @@ enum ScreenshotSupport {
         // Trainingstage Mo, Mi, Fr mit 250 kcal mehr: zeigt Wochentage mit eigenem Ziel auf Profil und Wochenplan.
         withTraining.trainingWeekdays = [2, 4, 6]
         withTraining.trainingExtraKcal = 250
+        if let style = programStyle {
+            // Programm-Bild: Stil mit eigenen Zielen je Wochentag, Startwerte aus dem Plan.
+            withTraining.setStyle(style, now: calendar30DaysAgo())
+            withTraining.setSameTargetsEveryDay(false, from: 2)
+        }
         planStore.plan = withTraining
         let calendar = Calendar.current
         // Zähler-Bild: Wiegungen früherer Bildschirmfotos auf demselben Simulator ersetzen, sonst ist schon ein Abgleich möglich.
@@ -129,6 +138,10 @@ enum ScreenshotSupport {
         try? context.save()
         Achievements.evaluate(context: context, badges: badges, plan: withTraining)
         badges.justUnlocked = nil
+    }
+
+    private static func calendar30DaysAgo() -> Date {
+        Calendar.current.date(byAdding: .day, value: -30, to: .now) ?? .now
     }
 
     /// Schlichtes Beispielbild ohne Person: Farbverlauf, Rahmen wie ein Spiegel und die Aufschrift „Beispielbild“.

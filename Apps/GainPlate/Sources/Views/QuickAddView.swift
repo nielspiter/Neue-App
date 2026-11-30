@@ -66,7 +66,7 @@ struct QuickAddView: View {
     private var dayMeals: [Meal] { meals.on(date) }
     private var target: Double { planStore.plan?.kcalTarget(on: date) ?? 2500 }
     private var remainingKcal: Double { target - dayMeals.totals.kcal }
-    private var remainingProtein: Double { (planStore.plan?.proteinTarget ?? 120) - dayMeals.totals.protein }
+    private var remainingProtein: Double { (planStore.plan?.proteinTarget(on: date) ?? 120) - dayMeals.totals.protein }
 
     var body: some View {
         NavigationStack {

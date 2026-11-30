@@ -18,9 +18,9 @@ struct DayTargets: Equatable {
 
     static func make(plan: GainPlan?, on day: Date, calendar: Calendar = .current) -> DayTargets {
         guard let plan else { return DayTargets(kcal: fallbackKcal, protein: fallbackProtein, carbs: nil, fat: nil) }
-        let kcal = plan.kcalTarget(on: day, calendar: calendar)
-        let extra = max(kcal - plan.kcalTarget, 0)
-        return DayTargets(kcal: kcal, protein: plan.proteinTarget, carbs: (plan.carbsTarget + extra / 4).rounded(), fat: plan.fatTarget)
+        // Ziele je Tag aus dem Programm (geführt, kooperativ oder manuell), Trainingstag schon eingerechnet.
+        let t = plan.targets(on: day, calendar: calendar)
+        return DayTargets(kcal: t.kcal, protein: t.protein, carbs: t.carbs, fat: t.fat)
     }
 }
 

@@ -8,7 +8,8 @@ struct WeeklyCheck: Equatable {
     /// `protected`: Schutzfall (niedriger BMI oder Essstörung, G-14). Nie ein Vorschlag, nur die neutrale Angabe zur Waage.
     /// Auch mit genug eingetragenen Tagen schließt die App nie daraus, dass das Ziel gegessen wurde (G-12):
     /// Ein Tag mit einem Eintrag ist nur „erfasst“, nicht „vollständig“. Ein Vorschlag beruht allein auf der Waage.
-    enum Kind: Equatable { case raise, lower, keep, tooFewLoggedDays, protected }
+    /// `manualProgram`: Der Nutzer hat ein manuelles Programm gewählt. Nie ein Vorschlag, nur was die Waage zeigt.
+    enum Kind: Equatable { case raise, lower, keep, tooFewLoggedDays, protected, manualProgram }
 
     let kind: Kind
     /// Tatsächliche Zunahme in kg pro Woche (Trend aus den Einträgen).
@@ -101,6 +102,10 @@ struct WeeklyCheck: Equatable {
         if !Protection.allowsGoalSuggestion(plan: plan) {
             kind = .protected
             delta = 0
+        } else if plan.style == .manual {
+            // Manuelles Programm: Die Ziele legt allein der Nutzer fest, der Abgleich zeigt nur die Fakten.
+            kind = .manualProgram
+            delta = 0
         } else if loggedDays < needed {
             kind = .tooFewLoggedDays
             delta = 0
@@ -121,11 +126,16 @@ struct WeeklyCheck: Equatable {
     }
 
     /// Plan mit neuem Ziel; Eiweiß und Fett bleiben, die Änderung geht in die Kohlenhydrate.
+    /// Kooperativ ändert sich nur das kcal-Grundziel (Eiweiß je kg und Verhältnis bleiben beim Nutzer),
+    /// manuell und im Schutzfall nie etwas.
     func applied(to plan: GainPlan) -> GainPlan {
-        guard suggestsChange else { return plan }
+        guard suggestsChange, plan.style != .manual, Protection.allowsGoalSuggestion(plan: plan) else { return plan }
         var p = plan
         p.kcalTarget = newTarget
-        p.carbsTarget = max(((newTarget - p.proteinTarget * 4 - p.fatTarget * 9) / 4).rounded(), 0)
+        let protein: Double = p.proteinTarget
+        let fat: Double = p.fatTarget
+        let carbs: Double = ((newTarget - protein * 4 - fat * 9) / 4).rounded()
+        p.carbsTarget = max(carbs, 0)
         return p
     }
 

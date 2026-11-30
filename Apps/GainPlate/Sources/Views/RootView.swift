@@ -50,7 +50,7 @@ struct RootView: View {
             ScanFlowView<MealAnalysis, MealResultView>(
                 config: Recipe.scanConfig(
                     remainingKcal: (planStore.plan?.kcalTarget(on: .now) ?? 2500) - todayTotals.kcal,
-                    remainingProtein: (planStore.plan?.proteinTarget ?? 120) - todayTotals.protein
+                    remainingProtein: (planStore.plan?.proteinTarget(on: .now) ?? 120) - todayTotals.protein
                 ),
                 countsAsScan: { $0.isFood },
                 rejection: { $0.isFood ? nil : ScanRejection(title: T("result.notFood.title"), tip: T("result.notFood.body")) },

@@ -126,9 +126,9 @@ struct DiaryDayStrip: View {
         return VStack(alignment: .leading, spacing: 6) {
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), alignment: .leading), count: columns), alignment: .leading, spacing: 6) {
                 value(T("macro.kcal"), eaten: approx + totals.kcal.whole, target: plan?.kcalTarget(on: selectedDay), total: totals.kcal)
-                value(T("macro.protein"), eaten: proteinApprox + totals.protein.whole, target: plan?.proteinTarget, total: totals.protein)
-                value(T("macro.fat"), eaten: approx + totals.fat.whole, target: plan?.fatTarget, total: totals.fat)
-                value(T("macro.carbsShort"), eaten: approx + totals.carbs.whole, target: plan?.carbsTarget, total: totals.carbs)
+                value(T("macro.protein"), eaten: proteinApprox + totals.protein.whole, target: plan?.proteinTarget(on: selectedDay), total: totals.protein)
+                value(T("macro.fat"), eaten: approx + totals.fat.whole, target: plan?.fatTarget(on: selectedDay), total: totals.fat)
+                value(T("macro.carbsShort"), eaten: approx + totals.carbs.whole, target: plan?.carbsTarget(on: selectedDay), total: totals.carbs)
             }
             if let line = restLine(eaten: eaten) {
                 Text(line)

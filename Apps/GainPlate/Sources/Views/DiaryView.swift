@@ -266,9 +266,10 @@ struct DiaryView: View {
                 }
                 if meals.hasProteinEstimates {
                     let protein = meals.proteinSpan
-                    Text(T("diary.proteinSpan", protein.low.whole, protein.high.whole, plan.proteinTarget.whole))
+                    Text(T("diary.proteinSpan", protein.low.whole, protein.high.whole,
+                           plan.proteinTarget(on: meals.first?.date ?? .now).whole))
                 } else {
-                    Text(T("diary.protein", totals.protein.whole, plan.proteinTarget.whole))
+                    Text(T("diary.protein", totals.protein.whole, plan.proteinTarget(on: meals.first?.date ?? .now).whole))
                 }
                 // Antwort auf „War gestern vollständig eingetragen?“: Der Tag zählt im Wochen-Abgleich nicht (G-A3).
                 if let first = meals.first,

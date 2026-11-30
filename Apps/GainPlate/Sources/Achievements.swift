@@ -22,7 +22,7 @@ enum Achievements {
         if let plan {
             let today = meals.on(.now).totals
             badges.evaluate("kcal_goal", when: today.kcal >= plan.kcalTarget(on: .now))
-            badges.evaluate("protein_goal", when: today.protein >= plan.proteinTarget)
+            badges.evaluate("protein_goal", when: today.protein >= plan.proteinTarget(on: .now))
             if let latest = weights.last?.kg {
                 badges.evaluate("gained_1", when: latest - plan.startWeight >= 1)
                 badges.evaluate("goal_reached", when: latest >= plan.targetWeight)
