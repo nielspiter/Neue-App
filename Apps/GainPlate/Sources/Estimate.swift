@@ -102,7 +102,13 @@ struct FillUpFood: Identifiable, Equatable {
         FillUpFood(id: "trail", name: T("fill.trail"), kcal: 240, protein: 6, easy: true),
         FillUpFood(id: "cheesebread", name: T("fill.cheesebread"), kcal: 330, protein: 16, easy: false),
         FillUpFood(id: "eggs", name: T("fill.eggs"), kcal: 220, protein: 18, easy: false),
-        FillUpFood(id: "banana", name: T("fill.banana"), kcal: 110, protein: 1, easy: true)
+        FillUpFood(id: "banana", name: T("fill.banana"), kcal: 110, protein: 1, easy: true),
+        FillUpFood(id: "cocoa", name: T("fill.cocoa"), kcal: 210, protein: 9, easy: true),
+        FillUpFood(id: "ricepudding", name: T("fill.ricepudding"), kcal: 220, protein: 7, easy: true),
+        FillUpFood(id: "avocadobread", name: T("fill.avocadobread"), kcal: 235, protein: 5, easy: false),
+        FillUpFood(id: "datespb", name: T("fill.datespb"), kcal: 200, protein: 5, easy: true),
+        FillUpFood(id: "cheesecubes", name: T("fill.cheesecubes"), kcal: 180, protein: 13, easy: true),
+        FillUpFood(id: "cream", name: T("fill.cream"), kcal: 145, protein: 1, easy: true)
     ]
 
     /// Zwei bis drei Vorschläge für die offene Menge.

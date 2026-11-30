@@ -42,7 +42,43 @@ struct PlanDish: Identifiable, Hashable {
         PlanDish(id: "yoghurtnuts", slot: .snack, kcal: 490, protein: 17, ingredients: [
             .init(id: "yoghurt", grams: 250), .init(id: "nuts", grams: 40), .init(id: "honey", grams: 20)], easy: true),
         PlanDish(id: "cheesebread", slot: .snack, kcal: 450, protein: 21, ingredients: [
-            .init(id: "bread", grams: 100), .init(id: "cheese", grams: 50)], easy: false)
+            .init(id: "bread", grams: 100), .init(id: "cheese", grams: 50)], easy: false),
+        // Frühstück
+        PlanDish(id: "semolinapudding", slot: .breakfast, kcal: 710, protein: 22, ingredients: [
+            .init(id: "milk", grams: 400), .init(id: "semolina", grams: 80), .init(id: "butter", grams: 10), .init(id: "honey", grams: 20), .init(id: "berries", grams: 100)], easy: true),
+        PlanDish(id: "pancakes", slot: .breakfast, kcal: 865, protein: 31, ingredients: [
+            .init(id: "flour", grams: 100), .init(id: "milk", grams: 200), .init(id: "eggs", grams: 110), .init(id: "oil", grams: 15), .init(id: "honey", grams: 30)], easy: false),
+        PlanDish(id: "quarkbowl", slot: .breakfast, kcal: 830, protein: 38, ingredients: [
+            .init(id: "quark", grams: 250), .init(id: "banana", grams: 120), .init(id: "oats", grams: 40), .init(id: "nuts", grams: 20), .init(id: "honey", grams: 15)], easy: true),
+        PlanDish(id: "avocadotoast", slot: .breakfast, kcal: 705, protein: 26, ingredients: [
+            .init(id: "bread", grams: 120), .init(id: "avocado", grams: 100), .init(id: "eggs", grams: 110), .init(id: "butter", grams: 10)], easy: false),
+        // Mittag
+        PlanDish(id: "lentilstew", slot: .lunch, kcal: 850, protein: 36, ingredients: [
+            .init(id: "lentils", grams: 100), .init(id: "potatoes", grams: 250), .init(id: "carrots", grams: 100), .init(id: "oil", grams: 15), .init(id: "bread", grams: 60)], easy: true),
+        PlanDish(id: "cheesespaetzle", slot: .lunch, kcal: 810, protein: 34, ingredients: [
+            .init(id: "spaetzle", grams: 125), .init(id: "cheese", grams: 70), .init(id: "butter", grams: 15)], easy: true),
+        PlanDish(id: "chiliconcarne", slot: .lunch, kcal: 950, protein: 48, ingredients: [
+            .init(id: "beef", grams: 150), .init(id: "beans", grams: 150), .init(id: "rice", grams: 70), .init(id: "tomatosauce", grams: 150), .init(id: "oil", grams: 10)], easy: false),
+        PlanDish(id: "tunapasta", slot: .lunch, kcal: 870, protein: 48, ingredients: [
+            .init(id: "pasta", grams: 125), .init(id: "tuna", grams: 100), .init(id: "tomatosauce", grams: 150), .init(id: "oil", grams: 10), .init(id: "cheese", grams: 20)], easy: true),
+        // Abend
+        PlanDish(id: "fishmash", slot: .dinner, kcal: 825, protein: 27, ingredients: [
+            .init(id: "fishfingers", grams: 150), .init(id: "potatoes", grams: 300), .init(id: "milk", grams: 100), .init(id: "butter", grams: 20), .init(id: "oil", grams: 10)], easy: true),
+        PlanDish(id: "spinachpotato", slot: .dinner, kcal: 790, protein: 28, ingredients: [
+            .init(id: "potatoes", grams: 350), .init(id: "spinach", grams: 200), .init(id: "cream", grams: 50), .init(id: "eggs", grams: 110), .init(id: "butter", grams: 10), .init(id: "oil", grams: 10)], easy: true),
+        PlanDish(id: "chickpeacurry", slot: .dinner, kcal: 910, protein: 26, ingredients: [
+            .init(id: "chickpeas", grams: 200), .init(id: "coconutmilk", grams: 150), .init(id: "rice", grams: 80), .init(id: "spinach", grams: 100), .init(id: "oil", grams: 10)], easy: false),
+        PlanDish(id: "creamchicken", slot: .dinner, kcal: 860, protein: 43, ingredients: [
+            .init(id: "chicken", grams: 150), .init(id: "cream", grams: 100), .init(id: "rice", grams: 90), .init(id: "oil", grams: 10)], easy: true),
+        // Zwischendurch
+        PlanDish(id: "ricepudding", slot: .snack, kcal: 605, protein: 17, ingredients: [
+            .init(id: "puddingrice", grams: 70), .init(id: "milk", grams: 350), .init(id: "honey", grams: 20), .init(id: "butter", grams: 10)], easy: true),
+        PlanDish(id: "cocoashake", slot: .snack, kcal: 600, protein: 35, ingredients: [
+            .init(id: "milk", grams: 300), .init(id: "skyr", grams: 150), .init(id: "banana", grams: 120), .init(id: "cocoa", grams: 10), .init(id: "peanutbutter", grams: 20), .init(id: "honey", grams: 15)], easy: true),
+        PlanDish(id: "smoothie", slot: .snack, kcal: 555, protein: 19, ingredients: [
+            .init(id: "yoghurt", grams: 250), .init(id: "berries", grams: 125), .init(id: "oats", grams: 40), .init(id: "nuts", grams: 20), .init(id: "honey", grams: 20)], easy: true),
+        PlanDish(id: "tunabread", slot: .snack, kcal: 515, protein: 30, ingredients: [
+            .init(id: "bread", grams: 100), .init(id: "tuna", grams: 80), .init(id: "creamcheese", grams: 40)], easy: false)
     ]
 }
 
