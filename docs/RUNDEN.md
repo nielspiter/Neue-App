@@ -255,3 +255,9 @@ Fundwert (Geschwister Familie 1): Funktionen, Bedienung, Aussehen jeweils fast. 
 obwohl Nachbau möglich ist (Nr. 38). Dazu Beleg-Link zu verkauften Stücken, echte Fotos, ein Aufnahme-Knopf. Datei
 `docs/qualitaet/gegenlesen/app-fundwert-1.md`. Kartenwert: Urteil 1 Punkte 1 bis 9 umgesetzt und im Sammelzweig (3aa46a06), Prüfer prüft.
 Kern: Wörter unter allen Zeichen der schwebenden Leiste und Neigungsanzeige gebaut (vw10q6 1e174b36). Nächstes Urteil: Habgut.
+
+### 30.11.2026, 10:40 UTC: Urteil Habgut 1 (Claude statt Astra)
+
+Habgut (Geschwister Familie 1): Funktionen ja knapp, Bedienung fast, Aussehen fast. Größte Punkte: Summen auf den Euro trotz Schätzanteil
+und „60 × Bücher“ (Nr. 38), unsichere Vorschläge vorab angehakt (Nr. 37), keine echten Fotos. Datei
+`docs/qualitaet/gegenlesen/app-habgut-1.md`. Fundwert: Urteil 1 umgesetzt (cyklnn 10d9d8a3, Bau steht aus). Nächstes Urteil: Briefklar.
