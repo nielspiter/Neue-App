@@ -274,3 +274,10 @@ Nächstes Urteil: Grünteller.
 Niels 13:13 UTC: Rotstift außen vor. 13:14 UTC: GainPlate und/oder Wiederwert ohne Einschränkung so schnell wie möglich fertig. Stand
 Prüfer: GainPlate 91,5; Wiederwert 86,5. Liste „was bis fertig noch fehlt“: `docs/qualitaet/gegenlesen/fertig-gainplate-wiederwert.md`.
 Übrige Apps im Sparmodus (Runde alle 4 Stunden bis Mittwoch 2.12. 11 Uhr Wien).
+
+### 30.11.2026, 14:00 UTC: Astra wieder eingebunden (Auftrag des Inhabers 13:23 UTC)
+
+Astra-Urteile `app-gainplate-2-astra.md` und `app-wiederwert-4-astra.md` (Lauf 46428186394). Wichtigste Funde: GainPlate zeigt geschätztes
+Eiweiß als feste Zahl; Wiederwert-Titel „Lederschuhe“ ohne Beleg; Ergebnis von Wiederwert soll zuerst das Inserat zeigen, nicht den Preis.
+Stellungnahme mit überarbeiteter Anforderungsliste: `stellungnahme-gainplate-wiederwert-1.md` (übernommen: 7 Punkte ganz, 4 teilweise;
+widersprochen: 2). Erwiderung von Astra angefragt (Lauf 14). Freigabe-Lauf Wiederwert 46427774408: 1 Sperrfehler, Prüfer sieht nach.

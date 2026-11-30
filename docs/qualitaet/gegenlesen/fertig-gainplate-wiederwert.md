@@ -4,6 +4,12 @@ Stand 30.11.2026, 13:40 UTC, Sammelzweig `3b897c4f`. Auftrag des Inhabers vom 30
 so schnell wie möglich fertig machen. „Fertig“ heißt hier: einreichbar nach der Freigaberegel (Messlatte 3.2 Nr. 11) und mit dem Ja des
 Inhabers. Geurteilt hat Claude Fable 5.2 (Claude statt Astra; Vorbehalt des Prüfers: kein zweites unabhängiges Paar Augen).
 
+## Berichtigung 30.11. 14:00 UTC nach dem Astra-Urteil
+
+Der Satz „fast nur noch Beleg“ war zu günstig. Astra hat in beiden Apps je einen Produktfehler gefunden (GainPlate: geschätztes Eiweiß
+als feste Zahl; Wiederwert: Titel mit unbelegtem Material) und die Liste ergänzt: Dienst muss während der Apple-Prüfung laufen, echte
+Store-Preise, Übergabe je Plattform, Schutzfälle. Die gültige Anforderungsliste steht in `stellungnahme-gainplate-wiederwert-1.md`.
+
 ## Stand in einem Satz
 
 Beide Apps sind als Produkt weitgehend fertig: GainPlate 91,5 und Wiederwert 86,5 beim unabhängigen Prüfer, beide über der Grenze von 85.
