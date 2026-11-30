@@ -13,10 +13,10 @@
 
 # Design und Optik
 ## Erscheinungsbild
-Ruhig, warm, nicht verspielt | 2 | ? | ? | 2 | ? | Rosé und Apricot, Ampel klar getrennt | g | Dunkle Ansicht und „Heute“ nicht am neuen Stand belegt; Urteil von Niels steht aus
+Ruhig, warm, nicht verspielt | ? | ? | ? | ? | ? | Rosé und Apricot, Ampel klar getrennt | g | Dunkle Ansicht und „Heute“ nicht am neuen Stand belegt; Urteil von Niels steht aus
 Urteil in Worten, nie „sicher“ | 1 „sicher“ als Urteil | ? | 2 drei Stufen | ? | 3 vier Stufen | „Passt“, „In Maßen“ oder „Je nachdem“, „Lieber nicht“; das Wort „sicher“ kommt nicht vor | u |
 ## Tonfall
-Beruhigend statt Verbotsliste | ? | 1 | ? | 2 | 2 | Gelb mit Frage statt Verbot; nie Angst machen | u |
+Beruhigend statt Verbotsliste | ? | ? | ? | ? | ? | Gelb mit Frage statt Verbot; nie Angst machen | u |
 
 # Usability
 ## Einstieg
@@ -25,14 +25,14 @@ Ohne Konto | ? | ? | ? | ? | ? | Kein Konto | u |
 Deutsch | 3 | 0 | 2 | 0 | 0 | Deutsch und Englisch, Texte von Hand | u |
 Woche einmal eintragen | 0 | ? | ? | ? | 2 | Woche oder Termin im Fragebogen, danach rechnet die App weiter | u | Mit Bild belegt
 ## Ablauf
-Ein Foto-Knopf für Teller, Packung, Speisekarte | 3 vier Einstiege | 2 | 3 drei Wege | 2 | 2 | Ein runder Knopf, die App erkennt die Art | u |
+Ein Foto-Knopf für Teller, Packung, Speisekarte | 3 vier Einstiege | ? | 3 drei Wege | 2 | 2 | Ein runder Knopf, die App erkennt die Art | u |
 Wenige Tipper bis zur Antwort | 3 1–3 | ? | ? | ? | ? | Höchstens 3 Tipper: Knopf, Auslöser, „Ja, stimmt“ | y | Am Gerät nicht gezählt
 Zutaten vor dem Urteil bestätigen | 0 | ? | ? | 3 | ? | „Stimmen die Zutaten?“, dann erst die Ampel | u | Mit Bild belegt
 
 # Technik, Tempo, Verlässlichkeit
 ## Auswertung
-Ergebnis in Sekunden | 2 | 2 | 2 | 2 | 2 | Ampel in wenigen Sekunden | g | Am echten iPhone nicht gemessen
-Urteil stimmt, nie Entwarnung bei Rohem | ? | 1 | 1 „meiste Produkte nicht erkannt“ | 1 Scanner geht nicht | ? | Rohmilch, roher Fisch, rohes Ei nie grün; feste Tabelle setzt die Mindeststufe | y | Lauf mit Fallen-Fotos fehlt; Modellwahl vor dem Einreichen
+Ergebnis in Sekunden | ? | ? | ? | ? | ? | Ampel in wenigen Sekunden | g | Am echten iPhone nicht gemessen
+Urteil stimmt, nie Entwarnung bei Rohem | ? | ? | 1 „meiste Produkte nicht erkannt“ | 1 Scanner geht nicht | ? | Rohmilch, roher Fisch, rohes Ei nie grün; feste Tabelle setzt die Mindeststufe | y | Lauf mit Fallen-Fotos fehlt; Modellwahl vor dem Einreichen
 Unlesbares Etikett gibt kein Urteil | ? | ? | ? | ? | ? | „Nicht lesbar“, kein Raten | u | Mit Test belegt
 Gelesenen Text zeigen und berichtigen | ? | ? | ? | 3 | ? | Zutatenliste im Text ändern, dasselbe Foto neu auswerten, kostet nichts | u |
 ## Daten
@@ -41,30 +41,31 @@ Liste ohne Netz | ? | ? | ? | ? | ? | Lebensmittel-Liste liegt auf dem iPhone | 
 
 # Funktionsumfang
 ## Prüfen
-Urteil in Stufen mit Grund je Zutat | 2 | 2 | 3 Zutat markiert | 2 | 3 bis zur einzelnen Zutat | Strengste Zutat zuerst, mit Grund und Namen des Risikos | u | Mit Test belegt
+Urteil in Stufen mit Grund je Zutat | 2 | ? | 3 Zutat markiert | ? | 3 bis zur einzelnen Zutat | Strengste Zutat zuerst, mit Grund und Namen des Risikos | u | Mit Test belegt
 Quelle und Stand je Aussage | 0 | ? | ? | ? | 3 EFSA, FDA, WHO | Deutsche Empfehlung mit Stand und Prüfdatum je Eintrag | y | Quelle steht da, ist aber nicht antippbar; Quellen von 2015 und 2018, fachlich nicht gegengelesen
 Bessere Wahl im Ergebnis | 3 | ? | ? | ? | ? | Je Zutat ein Satz, wie es sicherer geht oder was stattdessen | u |
 „Worauf du achten solltest“ | 3 | ? | ? | ? | ? | Gelb mit der einen Frage, die sofort Grün oder Rot ergibt | u |
-Gericht fotografieren | 1 nur bezahlt | 2 | 2 | 3 | 2 | Teller-Foto, ohne vorzutäuschen, man sehe die Garstufe | u |
-Etikett oder Zutatenliste fotografieren | 2 | 2 | 3 | 1 | 2 | Foto der Zutatenliste, gelesener Text sichtbar | u |
-Strichcode scannen | 3 | 2 | 3 | 1 | 2 | Bewusst nicht: braucht fremde Datenbank, deutsche Abdeckung unsicher | x |
+Gericht fotografieren | 1 nur bezahlt | ? | ? | 3 | ? | Teller-Foto, ohne vorzutäuschen, man sehe die Garstufe | u |
+Etikett oder Zutatenliste fotografieren | 2 | ? | 3 | 1 | 2 | Foto der Zutatenliste, gelesener Text sichtbar | u |
+Strichcode scannen | 3 | ? | 3 | 1 | 2 | Bewusst nicht: braucht fremde Datenbank, deutsche Abdeckung unsicher | x |
 Speisekarte als Liste mit Punkt je Gericht | 3 | ? | ? | ? | ? | Bis zu acht Gerichte mit Ampel, dazu die Frage an die Bedienung | u |
 Suche nach Name, gratis | 2 von Hand | 1 alles kostet | ? | ? | ? | Lebensmittel-Liste mit Suche, ohne Netz | y | 89 Einträge statt der geplanten 400
+Ohne Foto: Gericht und Zutaten eintippen | 2 Produkt und Zutaten | ? | ? | ? | ? | Name und Zutaten eintippen, die App prüft wie beim Foto | r | Bisher nicht geplant; heute nur Suche in der festen Liste
 Nachfrage zum Ergebnis („und durchgebraten?“) | ? | ? | ? | ? | ? | Eine Nachfrage mit Bezug zum Ergebnis | o | Im Vorlagen-Blatt geplant; braucht einen Baustein im Kern
 ## Schwangerschaft
 Nach Woche und Drittel anpassen | 0 | ? | ? | ? | 2 | Woche geht in die Auswertung, Tipps je Drittel | u | Mit Test belegt
 Toxoplasmose-Status berücksichtigen | ? | ? | ? | ? | ? | Einmal fragen, Urteil passt sich an | u |
 Koffein-Zähler mit Tagesrest | 0 | 0 | 0 | 0 | 0 | Zählt Kaffee, Tee, Cola; sagt, wie viel heute noch geht | y | Prüfdatum der Quelle im Zähler fehlt
 Folsäure und Jod abhaken, Erinnerung | ? | ? | ? | ? | ? | Täglich abhaken, Erinnerung zur Wunschzeit | u |
-Kosmetik und Nahrungsergänzung prüfen | 0 | 2 | 2 | 0 | ? | Kosmetik später; Nahrungsergänzung nicht | o | In funktionen/Bauchgefuehl.md als „später“ vermerkt
-Medikamente prüfen | 0 | 2 | 2 rezeptfreie Mittel | 0 | 0 | Bewusst nicht: immer Ärztin oder Apotheke; das steht sichtbar da | x |
-Nährstoffe zählen (Folsäure, Eisen, DHA) | 0 | ? | ? | 1 DHA zählt falsch | ? | Bewusst nicht: anderes Produkt | x |
-Wochen-Begleiter, Bauchfotos, Tritte | 0 | 2 | ? | 2 | ? | Bewusst nicht: dafür gibt es große Apps | x |
+Kosmetik und Nahrungsergänzung prüfen | 0 | 2 | 2 | ? | ? | Kosmetik später; Nahrungsergänzung nicht | o | In funktionen/Bauchgefuehl.md als „später“ vermerkt
+Medikamente prüfen | ? | 2 | 2 rezeptfreie Mittel | ? | ? | Bewusst nicht: immer Ärztin oder Apotheke; das steht sichtbar da | x |
+Nährstoffe zählen (Folsäure, Eisen, DHA) | ? | ? | ? | 1 DHA zählt falsch | ? | Bewusst nicht: anderes Produkt | x |
+Wochen-Begleiter, Bauchfotos, Tritte | ? | 2 | ? | 2 | ? | Bewusst nicht: dafür gibt es große Apps | x |
 
 # Drumherum
 ## Verlauf und Weitergeben
 Verlauf aller Prüfungen | 3 „Meine Checks“ | 2 | 2 | ? | ? | Verlauf mit Filter, ohne Netz lesbar | u |
-Merkliste für Restaurant und Einkauf | 0 | 0 | 0 | ? | ? | „Für später merken“ aus Ergebnis und Liste | o | In funktionen/Bauchgefuehl.md als eigenes Obendrauf geplant, nicht gebaut
+Merkliste für Restaurant und Einkauf | 0 | ? | 0 | ? | ? | „Für später merken“ aus Ergebnis und Liste | o | In funktionen/Bauchgefuehl.md als eigenes Obendrauf geplant, nicht gebaut
 Ergebnis teilen | 0 | ? | 0 | ? | ? | Text an Partner oder Hebamme | u |
 Verlauf als Text weitergeben | ? | ? | ? | ? | ? | Ganzer Verlauf als Text, ohne Fotos | u |
 
@@ -74,15 +75,15 @@ Preis im Monat | 2,99 € | 6,99–9,99 $ | 9,99–14,99 € | 9,99 € | – (W
 Preis im Jahr | einmalig 19,99 € | einmalig 44,99–49,99 $ | 59,99–79,99 € | Schwangerschaft 39,99 € | 39,99 € | Vorschlag 29,99 € | g | Teurer als MamaCheck; Niels entscheidet
 ## Fairness
 Kostenlos testen, Abbuchungstag sichtbar | ? | ? | ? | ? | ? | 7 Tage kostenlos, Datum der ersten Abbuchung | u |
-Preis für die Dauer der Schwangerschaft | 3 einmalig 19,99 € | 2 | 0 | 2 39,99 € | 2 einmalig | Einmal zahlen für die ganze Schwangerschaft | o | Im Soll gewünscht, Kern kann noch keinen Einmalkauf; Niels entscheidet
-Kein Wochenabo, wenige Stufen | 3 | 2 | 1 vier Preise | 1 „cash grab“ | 0 Wochenabo | Zwei Stufen, kein Wochenabo | u |
+Preis für die Dauer der Schwangerschaft | 3 einmalig 19,99 € | 1 viele Stufen | 0 | 2 39,99 € | 2 einmalig | Einmal zahlen für die ganze Schwangerschaft | o | Im Soll gewünscht, Kern kann noch keinen Einmalkauf; Niels entscheidet
+Kein Wochenabo, wenige Stufen | 3 | ? | 1 vier Preise | 1 „cash grab“ | 0 Wochenabo | Zwei Stufen, kein Wochenabo | u |
 Gratis-Umfang fest zugesagt | 2 | 0 nachträglich gestrichen | ? | ? | ? | Liste, Koffein, Erinnerung und Verlauf bleiben frei | y | Bezahlseite sagt noch nicht, was davon gratis ist
 
 # Schutz
 ## Verantwortung
 „Ersetzt nicht Hebamme oder Ärztin“ im Ergebnis | 3 Kasten im Ergebnis | ? | ? | 2 | ? | Hinweis im Ergebnis selbst, Fehler melden | u |
 Alkohol immer „lieber nicht“ | ? | ? | ? | ? | ? | Keine Menge gilt als unbedenklich | u | Mit Test belegt
-Fachliche Prüfung der Liste | ? | ? | ? | ? | 2 | Hebamme oder Ernährungsberatung liest die Liste einmal gegen | r | Bisher nicht geplant; kostet Geld, Niels entscheidet
+Fachliche Prüfung der Liste | ? | ? | ? | ? | ? | Hebamme oder Ernährungsberatung liest die Liste einmal gegen | r | Bisher nicht geplant; kostet Geld, Niels entscheidet
 
 # Nischen-Zusatznutzen (das rechtfertigt die Spezialisierung)
 ## Was ChatGPT oder ein allgemeiner Scanner nicht bietet

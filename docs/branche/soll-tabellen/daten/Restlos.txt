@@ -13,22 +13,22 @@
 
 # Design und Optik
 ## Erscheinungsbild
-Ruhig, ein Gedanke je Bildschirm | 3 dunkles Grün, große Fotos | ? | ? | 2 „gute Übersicht“ | 1 Weg schwer zu finden | Ruhig und klar, große Zahl oben | g | Urteil von Niels am iPhone steht aus
+Ruhig, ein Gedanke je Bildschirm | 3 dunkles Grün, große Fotos | ? | ? | 1 Finden im Vorrat beklagt (US) | 1 Weg schwer zu finden | Ruhig und klar, große Zahl oben | g | Urteil von Niels am iPhone steht aus
 Echte Essensfotos an den Rezepten | 3 eigene Fotos | ? | 1 „Bilder fehlen!“ | 0 keine Rezepte | 2 KI-Bild | Später ein Bild je Rezept, nie ein erfundenes ohne Kennzeichnung | o | Bisher nur Zeichen statt Bild
 Eigenes Foto im Ergebnis statt leerer Fläche | 3 Fotos klein oben | ? | ? | ? | ? | Das eigene Kühlschrank-Foto oben im Ergebnis | u | Im Code vorhanden; neues Bildschirmfoto steht aus
-Ohne Werbung | 2 | 2 | 3 | 3 | 1 Werbevideo oder zahlen | Nie Werbung | u |
+Ohne Werbung | ? | ? | 3 | 3 | 1 Werbevideo oder zahlen | Nie Werbung | u |
 ## Tonfall
 Ergebnis nennt zuerst die Zahl („22 Zutaten erkannt“) | 3 | ? | ? | ? | ? | Oben große Zahl der erkannten Zutaten, dann die Rezepte | u | Zahl der Rezepte steht nicht mit oben
-Ehrlich bei Haltbarkeit („etwa“, Packung gilt) | ? | ? | 2 Tipps vom Ministerium | 1 nur Datum von Hand | ? | „etwa 2 Tage“, „Das Datum auf der Packung gilt“ | u |
+Ehrlich bei Haltbarkeit („etwa“, Packung gilt) | ? | ? | 2 Tipps vom Ministerium | 1 nur Datum von Hand | ? | „etwa 2 Tage“, „Das Datum auf der Packung gilt“ | y | Anzeige sagt „noch 2 Tage“ ohne „etwa“; Hinweis auf Schätzung nur im Vorrat
 
 # Usability
 ## Einstieg
-Erstes Rezept ohne Bezahlen | 2 | 3 gratis | 3 gratis | 3 | 1 Werbevideo oder zahlen | Drei Gratis-Fotos, Bezahlseite erst danach | u |
+Erstes Rezept ohne Bezahlen | ? | 3 gratis | 3 gratis | 3 | 1 Werbevideo oder zahlen | Drei Gratis-Fotos, Bezahlseite erst danach | u |
 Ohne Konto nutzbar | 1 Konto zum Teilen | 1 Konto nötig, Anmeldung scheitert | 3 | 3 | ? | Kein Konto | u |
 Kurzer Fragebogen, jede Frage nützt | ? | ? | ? | ? | ? | Sechs Fragen: Ernährung, Allergien, Personen, Zeit, Können, Wochenziel | u |
 ## Alltag
 Wenige Tipper vom Öffnen bis zum Rezept | 2 etwa 7 | 1 alles zusammentippen | 1 höchstens drei Zutaten | 0 | 2 | Kamera-Knopf, Foto, Rezept | y | Tipper und Zeit noch nicht gemessen
-Mehrere Fotos mit Ansage je Fach | 3 „Foto 2 von 3“ | 0 | 0 | 0 | 0 | Bis vier Fotos, je Foto ein Satz „Jetzt das Gemüsefach“ | y | Bis vier Fotos gebaut, Ansage je Fach fehlt
+Mehrere Fotos mit Ansage je Fach | 3 „Foto 2 von 3“ | 0 | 0 | 0 | ? | Bis vier Fotos, je Foto ein Satz „Jetzt das Gemüsefach“ | y | Bis vier Fotos gebaut, Ansage je Fach fehlt
 Vorrat wischen: verbraucht, weggeworfen | ? | 0 | 0 | 2 | ? | Nach rechts verbraucht, nach links weggeworfen | u |
 
 # Technik, Tempo, Verlässlichkeit
@@ -54,17 +54,18 @@ Getrennt „alles da“ und „es fehlt wenig“, „5 von 6 da“ | 3 | 3 Filte
 Zuerst aufbrauchen, was bald verdirbt | 2 | 0 | 0 | 0 | 0 | Rezept mit „rettet 2 bald fällige Zutaten“; Fälliges geht als Hinweis an die KI | y | Rezepte selbst nicht nach „rettet am meisten“ geordnet
 Grund am Rezept („weil der Frischkäse bald weg muss“) | 3 | 0 | 0 | 0 | 0 | Ein Satz je Rezept, warum gerade dieses | y | Nur Zahl „rettet x“, kein Satz mit Namen
 Ernährungsweise und Allergien werden eingehalten | 2 | ? | 1 „für vegan zu wenig“ | 0 | ? | Rezept auf dem iPhone geprüft, unpassende ausgeblendet | y | Prüfung gebaut; neuer KI-Testlauf nach Joghurt-Befund steht aus
-Kochmodus: Schritt für Schritt, Timer, Bildschirm bleibt an | 3 Menge im Schritt | ? | 2 | 0 | 2 | Kochmodus mit Timer aus dem Schritt, Bildschirm bleibt an | u |
+Kochmodus: Schritt für Schritt, Timer, Bildschirm bleibt an | 3 Menge im Schritt | ? | ? | 0 | ? | Kochmodus mit Timer aus dem Schritt, Bildschirm bleibt an | u |
 Portionen wählen | 2 Personenzahl | ? | ? | 0 | ? | Personenzahl im Profil | u |
 „Kauf Eier, dann gehen drei Gerichte mehr“ | 3 | 0 | 0 | 0 | 0 | Ein Satz: die eine Zutat, die die meisten Rezepte bringt | o | Im Soll als Kür, nicht gebaut
-Rezepte merken, „gekocht“ abhaken | 2 | ? | ? | 0 | 2 | Merken und als gekocht abhaken | u |
+Rezepte merken, „gekocht“ abhaken | ? | ? | ? | 0 | 2 | Merken und als gekocht abhaken | u |
 Kalorien je Rezept | 2 Nährwert-Ringe | ? | ? | 0 | ? | Kalorien je Portion als Spanne, keine Nährwert-Ringe | u |
 Eigene Rezepte anlegen | 2 | ? | ? | 0 | ? | Eigenes Rezept speichern, Vorrat prüft mit | r | Bisher nicht geplant, neu aufgenommen; niedrige Priorität
-Wochenplan mit Tagen | 3 Tage tauschen | 0 | ? | 0 | 2 | Bewusst nicht: anderes Produkt; wir haben ein Wochenziel „3 Reste-Gerichte“ | x |
+Wochenplan mit Tagen | 3 Tage tauschen | ? | ? | 0 | 2 | Bewusst nicht: anderes Produkt; wir haben ein Wochenziel „3 Reste-Gerichte“ | x |
+Rezepte anderer Nutzer | ? | 2 | ? | 0 | ? | Bewusst nicht: braucht Konto und Aufsicht | x |
 ## Vorrat
 Vorrat sortiert nach „bald fällig“ | 2 | 0 | 0 | 3 kluge Listen | 1 gratis begrenzt | Heute, in 1 bis 2 Tagen, hält noch | u |
 Haltbarkeit ohne Tippen, frei änderbar | 1 | 0 | 0 | 1 nur von Hand | 0 | Aus dem Foto geschätzt, Datum antippen und ändern | u | Hat sonst niemand
-Erinnerung, bevor etwas verdirbt | 2 | 0 | 0 | 3 frei einstellbar | ? | Erinnerung am Vortag, abschaltbar | g | Am iPhone ungeprüft
+Erinnerung, bevor etwas verdirbt | ? | 0 | 0 | 3 frei einstellbar | ? | Erinnerung am Vortag, abschaltbar | g | Am iPhone ungeprüft
 Mehrere Orte: Gefrierfach, Vorratsschrank | ? | 0 | 0 | 3 Orte und Unter-Orte | ? | Drei feste Orte, beim Foto wählbar | o | Im Soll als Kür, nicht gebaut
 „Geöffnet“ und Restmenge | ? | 0 | 0 | 2 | ? | Merken „geöffnet“, Restmenge ändern | o | Im Vergleich als „später“; Menge heute nur als Text
 Einkaufsliste aus dem, was fehlt, zum Teilen | 3 nur die Differenz | 1 | ? | 2 | 2 | Fehlendes mit einem Tipp auf die Liste, Liste teilen | u |
@@ -75,8 +76,8 @@ Einkaufsliste nach Abteilung sortiert, Erinnerung am Einkaufstag | 3 | ? | ? | ?
 Bilanz: verbraucht gegen weggeworfen | ? | 0 | 0 | 2 Abfall-Wert und Erfolge | 0 | Rettungsquote, Wochen-Bilanz in Euro als Schätzung | u |
 Serie, Abzeichen, Wochenziel | ? | 0 | 0 | 2 | ? | Wochenziel, Serie ohne Strafe, Abzeichen | u |
 Export | ? | ? | ? | 2 Sicherung | ? | Vorrat und gekochte Rezepte als Tabelle (CSV) | u |
-Mit dem Haushalt teilen | 3 gleichzeitig aktuell | 1 Daten weg | 0 | 2 über iCloud | ? | Später, nur über die iCloud des Nutzers; bis dahin Liste als Text | o | Im Vergleich als „später“
-Kleines Fenster auf dem Startbildschirm (Widget) | ? | 0 | 0 | ? | ? | „Heute verbrauchen: 3 Sachen“ | o | Im Vergleich als „später“
+Mit dem Haushalt teilen | 3 gleichzeitig aktuell | 1 Daten weg | ? | 2 über iCloud | ? | Später, nur über die iCloud des Nutzers; bis dahin Liste als Text | o | Im Vergleich als „später“
+Kleines Fenster auf dem Startbildschirm | ? | ? | ? | ? | ? | „Heute verbrauchen: 3 Sachen“ | o | Im Vergleich als „später“
 App sperren (Face ID) | ? | ? | ? | 2 | ? | Sperre mit Face ID im Profil | r | Bisher nicht geplant; niedrige Priorität
 
 # Preis und Bezahlmodell
@@ -84,7 +85,7 @@ App sperren (Face ID) | ? | ? | ? | 2 | ? | Sperre mit Face ID im Profil | r | B
 Preis im Monat | 6,99–9,99 € | gratis | gratis | Trinkgeld | 0,99–2,99 € | 5,99 € | g | Preis legt Niels bei Apple fest; Steckbrief nennt noch 2,99 €
 Preis im Jahr | 39,99–59,99 € | gratis | gratis | Trinkgeld | 5,99–17,99 € | 26,99 € | g | Steckbrief nennt noch 14,99 €; eine Zahl festlegen
 ## Fairness
-Kostenlos testen | ? | 3 gratis | 3 gratis | 3 | 1 Werbung als Preis | 7 Tage kostenlos, Abbuchungstag sichtbar | u |
+Kostenlos testen | ? | 3 gratis | 3 gratis | 3 | 1 Werbung als Preis | 7 Tage kostenlos, Abbuchungstag sichtbar | g | Abbuchungstag im Code; die Testzeit muss bei Apple eingetragen sein, am iPhone ungeprüft
 Wenige, klare Stufen, kein Wochenabo | 2 Monat, Quartal, Jahr | 3 | 3 | 3 | 1 viele Stufen plus Werbung | Genau zwei: Monat und Jahr | u |
 
 # Schutz
@@ -97,7 +98,8 @@ Nie „noch gut“ oder „verdorben“ als Urteil | ? | ? | ? | ? | ? | Nur Sch
 Vorrat ohne Tippen mit geschätzter Haltbarkeit | 1 | 0 | 0 | 0 | 0 | Ein Foto, die App weiß, was bis wann weg muss | u | Hat sonst niemand
 Geld statt Punkte: „Diese Woche ca. 6 € gerettet“ | 0 | 0 | 0 | 1 Abfall-Wert | 0 | Euro-Bilanz je Woche auf dem Start, ehrlich als Schätzung | u |
 „Mindestens haltbar“ gegen „zu verbrauchen bis“ erklärt | 0 | 0 | 2 | 0 | 0 | Erklärung im Vorrat, bei Fleisch und Fisch Warnung | u |
-„Was muss heute weg?“ als ein Tipp vom Start | 2 | 0 | 0 | 1 | 0 | Knopf auf dem Start: Rezept für die fälligen Sachen | u |
+Lagerungs-Tipp je Zutat | ? | ? | 3 Tipps vom Ministerium | 0 | ? | Je Zutat ein kurzer Satz, wie man sie lagert | y | Heute nur ein allgemeiner Tipp je Foto, nicht je Zutat
+„Was muss heute weg?“ als ein Tipp vom Start | 2 | 0 | 0 | 1 | 0 | Knopf auf dem Start: Rezept für die fälligen Sachen | y | Karte auf dem Start öffnet nur den Vorrat; der Rezept-Knopf steht erst dort
 Nach dem Kochen wird der Vorrat abgehakt | ? | 0 | 0 | 0 | 0 | Passende Vorrats-Dinge als verbraucht markiert | u |
 
 @widerspruch Großer Wochenplaner mit Nährwerten (Foodoholic) gegen schmale Reste-App: Wir nehmen ein Wochenziel und den Vorrat, keinen Tagesplaner. Foodoholic ist beim Planen weit voraus, wir sind es beim Wegwerfen.
