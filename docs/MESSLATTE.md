@@ -435,6 +435,24 @@ Punkten (jeder Punkt erfüllt, teilweise oder nicht), Gegenlesen durch das zweit
 Marktführern der Nische, und das Urteil des Inhabers am iPhone. Ohne „erfüllt“ in mindestens acht Punkten und ohne
 Verstoß gegen die Grenze gilt Nr. 31 höchstens als „teilweise“.
 
+Der ausführliche Leitfaden mit Startwerten, 30 Abnahme-Fragen und Vorbildern steht in `docs/design/PREMIUM_LEITFADEN.md`
+(Fassung 2) und `docs/design/VORBILDER.md`; er ist die Ausführungsbestimmung zu Nr. 39 und Nr. 40.
+
+**40. Derselbe Höchstanspruch für Bedienung, Erlebnis und Funktionslogik (Vorgabe des Inhabers, 30.11.2026).** Wortlaut:
+„Die gleichen höchsten Anforderungen für ein Soll-Konzept betreffen auch die Usability, die User Experience, die
+Funktionalität.“ Weil es keine großen Nutzertests gibt, werden die Anforderungen aus den besten Apps der Nische und
+anderer Branchen abgeleitet, nach der Regel „Aufgaben vergleichen, nicht Apps“: Ein Muster wird übernommen, wenn es bei
+derselben Aufgabe unserer Nutzer einen Schritt spart oder eine Frage beantwortet; jedes übernommene Muster bekommt einen
+eigenen Beleg. Maßgeblich sind die Regeln A1 bis A12 des Leitfadens (Kernablauf lückenlos: Frage sofort beantwortet,
+Erfassen vor Empfehlen, eindeutig was gespeichert wird, ein Objekt eine Identität, benannte Zustände, jede Ausnahme mit
+Ausgang, Wiederholung billiger als Neuerfassung, der Grund steht dabei, Zahl plus Deutung plus Herkunft, Geplantes und
+Tatsächliches getrennt, Tiefe in Schichten, Kaufzustand und Daten getrennt). Reihenfolge der Arbeit: erst der Kernablauf
+lückenlos, dann das System streng, dann der Feinschliff. Abnahme: die 30 Fragen des Leitfadens; unter 26 Ja ist Nr. 39
+„nicht erfüllt“, die Fragen 4, 6, 7, 8 und 29 sind Sperrpunkte. Ersatz für Nutzertests in dieser Rangfolge:
+Aufgaben-Durchlauf auf frischer Installation, Zustands- und Unterbrechungsliste, Zeitreise mit vorbereiteten Daten,
+größte Schrift und VoiceOver, dieselbe Aufgabe im Vergleich mit zwei Marktführern, Fünf-Sekunden-Prüfung, Urteil des
+Inhabers am iPhone.
+
 ## Erlebnis-Kennzahlen (ab Fassung 2.2, in 3.0 eingeschränkt)
 
 **Geändert in 3.0:** Die Erlebnis-Gesamtzahl ist kein Freigabe-Kriterium mehr und nur noch eine Übersicht. Freigaben

@@ -326,3 +326,10 @@ bei der Sicherung vor Veröffentlichung.
 
 Vorgabe des Inhabers (16:13 UTC) als Nr. 39 in docs/MESSLATTE.md, mit zehn Messpunkten und der Grenze „nur durch Gestaltung, nie
 durch erfundene Angaben“. Gilt für alle Apps, zuerst GainPlate.
+
+### 30.11.2026, 16:50 UTC: Leitfaden Design, Bedienung, Erlebnis (Fassung 2), Messlatte Nr. 40
+
+Auftrag des Inhabers (16:17 und 16:20 UTC). Eigene Analyse `docs/design/VORBILDER.md`; Astra `leitfaden-premium-1.md` (0,34 $) und
+`strategie-ux-1.md` (0,29 $). Zusammengeführt in `docs/design/PREMIUM_LEITFADEN.md` Fassung 2: Kernablauf lückenlos (A1 bis A12),
+System mit Startwerten, Feinschliff, Signatur-Moment „Teller-Etikett“, Verbotsliste, 30 Abnahme-Fragen. Nicht gefolgt: Kamera aus der
+Menüleiste, Streichen von Plan/Rezepten/Abzeichen, Fragebogen ganz nach hinten, Spanne klein. OpenAI heute gesamt etwa 3,05 $.
