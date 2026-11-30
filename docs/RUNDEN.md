@@ -227,3 +227,10 @@ Neueste Runde oben. Ablauf: `docs/SCHLEIFE.md`.
 - 29.11. 21:50 UTC: Rotstift-Reste und Wandklar-Urteil umgesetzt (sdktc6 72f24f48, im Sammelzweig, TestFlight). Urteil Zutatenklar Runde 1 (Claude statt Astra): docs/qualitaet/gegenlesen/app-zutatenklar-1.md. Wichtigster Fund: Die beiden Ergebnis-Fotos zeigen nur den Warte-Bildschirm; unvollständig gelesene Liste muss überall offen bleiben (Nr. 37). Übertrag auf alle Apps: Prüfen, ob das Foto „4-ergebnis“ wirklich das Ergebnis zeigt.
 - 29.11. 22:40 UTC: Prüfer: Rotstift 88,3, GainPlate 88,0, Wiederwert 84,3, Wandklar 70,1 (cm² aus Foto ist Scheinzahl, „Schimmel“ als Tatsache; beides behoben in sdktc6 a8a5cab2). Zutatenklar: alle zehn Punkte gebaut (0mjr95 c72533be). Ergebnis-Fotos: Kern wartet jetzt auf das Ergebnis und hat einen Wächter. Urteil Haltungscheck Runde 1: docs/qualitaet/gegenlesen/app-haltungscheck-1.md; Lehre für alle Apps: Zahlen, die gemessen wirken (cm², Grad), nur zeigen, wenn sie gerechnet oder vom Nutzer gemessen sind, sonst Worte. Vorschlag: Champion der Familie 6 wird Haarbild.
 - 30.11. 00:40 UTC: Prüfer: Wandklar 77,0, Zutatenklar 84,6, Haltungscheck 75,0 (vor Umbau; Umbau aller zehn Punkte auf engyzf 0c0411e2). Urteil Stilfaden Runde 1: docs/qualitaet/gegenlesen/app-stilfaden-1.md (Funktionen ja knapp, Bedienung fast, Aussehen ja; größte Lücke: Kombi als Bild statt Liste).
+
+### 30.11.2026, 02:45 UTC: Urteil Fangbuch 1 (Claude statt Astra)
+
+Fangbuch (Champion Familie 8): Funktionen ja knapp, Bedienung fast, Aussehen fast. Größte Punkte: Rekorde mischen gemessene und geschätzte
+Längen (Nr. 38), Ampel gehört nach oben, kein Fischfoto auf den Bildschirmen, elf Bundesländer fehlen. Datei
+`docs/qualitaet/gegenlesen/app-fangbuch-1.md`. Zehn Punkte an den Fangbuch-Strang, Prüfer um Prüfung gebeten. Stand Prüfer: Haltungscheck
+82,2; Stilfaden 74,7 (Fassung 3.2). Nächstes Urteil: Haarbild.
