@@ -307,18 +307,15 @@ struct TechniqueResultView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: 380)
             if shownImage != nil, detection?.pose != nil {
-                Button {
-                    Haptics.tick()
-                    withAnimation(.easeInOut(duration: 0.2)) { showsPhoto.toggle() }
-                } label: {
-                    Label(showsPhoto ? T("result.figureOnly") : T("result.withPhoto"),
-                          systemImage: showsPhoto ? "figure.stand" : "photo")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 7)
-                        .background(.black.opacity(0.55), in: Capsule())
+                // Umschalter mit beiden Wörtern: man sieht immer, was gerade gezeigt wird.
+                Picker(T("result.view.a11y"), selection: $showsPhoto.animation(.easeInOut(duration: 0.2))) {
+                    Text(T("result.withPhoto")).tag(true)
+                    Text(T("result.figureOnly")).tag(false)
                 }
+                .pickerStyle(.segmented)
+                .frame(width: 210)
+                .padding(4)
+                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                 .padding(10)
             }
         }

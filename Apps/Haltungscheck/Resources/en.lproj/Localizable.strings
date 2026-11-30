@@ -438,3 +438,4 @@
 "plan.first.week" = "Then you practise the most important correction, %d× a week.";
 "setup.timer" = "Alone? Self-timer with 10 seconds, sound and outline.";
 "result.hits" = "%d of %d in target";
+"result.view.a11y" = "Photo view";
