@@ -70,7 +70,8 @@ struct PlanRevealView: View {
                                     Circle()
                                         .fill(index == 0 ? AnyShapeStyle(theme.gradient) : AnyShapeStyle(theme.accent.opacity(0.25)))
                                         .frame(width: index == 0 ? 18 : 12, height: index == 0 ? 18 : 12)
-                                    Text(date.formatted(.dateTime.month(.abbreviated)))
+                                    // Tag und Monat: zwei Termine im selben Monat sollen sich unterscheiden („2. Okt“, „30. Okt“).
+                                    Text(date.formatted(.dateTime.day().month(.abbreviated)))
                                         .font(.caption2)
                                         .foregroundStyle(.secondary)
                                         .lineLimit(1)
