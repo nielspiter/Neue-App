@@ -300,3 +300,9 @@ Freigabe-Lauf unverändert. W-11: Belegregel zusätzlich im Proxy-Nachschritt, g
 ### 30.11.2026, 14:30 UTC: Tabellen-Abgleich eingeordnet
 
 G-A1 bis G-A21 und W-A1 bis W-A23 (i2n12f c2ebf55f) in Einreich-Stand und erstes Update geteilt: Nachtrag 2 der Stellungnahme.
+
+### 30.11.2026, 14:30 UTC: Nur noch GainPlate
+
+Inhaber 14:26 UTC: GainPlate bleibt beim Modell Terra, kein Astra-Vergleichslauf. 14:27 UTC: alle Apps außer GainPlate pausiert, auch
+Wiederwert (Stand e4wcma eee39e2c, kurz vor Einreich-Stand; Prüfer 85,5). G-15 mit Terra am öffentlichen Satz nicht bestanden; Weg:
+Rückfrage vor der Spanne, Größenanker, zweites Foto. Zählung von Rückfragen im Freigabe-Lauf: Prüfer, 2pechx cfee003d.
