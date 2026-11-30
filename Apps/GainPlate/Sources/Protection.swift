@@ -27,6 +27,23 @@ enum Protection: Equatable {
     /// nur die neutrale Angabe zur Waage und was eingetragen ist.
     static func allowsGoalSuggestion(plan: GainPlan?) -> Bool { !Protection(plan: plan).isActive }
 
+    /// Fortschritt, „Einblicke“: welche Kacheln es gibt. In jedem Schutzfall ohne Energiebilanz („Überschuss“) und
+    /// ohne Zielfortschritt; dort bleiben nur neutrale Werte (Verbrauch, Gewichtstrend, Durchschnitte). Zielfortschritt
+    /// braucht einen Plan.
+    static func insightMetrics(plan: GainPlan?) -> [InsightMetric] {
+        InsightMetric.allCases.filter { metric in
+            switch metric {
+            case .energyBalance: return showsInsightComparisons(plan: plan)
+            case .goalProgress: return plan != nil && showsInsightComparisons(plan: plan)
+            default: return true
+            }
+        }
+    }
+
+    /// Einblicke: Ziellinie, Zielbereich, „am Ziel“ und jede Bilanz gegen Verbrauch oder Ziel. In jedem Schutzfall nicht
+    /// (kein Vergleich mit dem Plan, kein Überschuss, wie beim Wochen-Abgleich).
+    static func showsInsightComparisons(plan: GainPlan?) -> Bool { !Protection(plan: plan).isActive }
+
     /// Nach Foto oder Text: „Teller aufwerten“ und der Tipp zum Zunehmen. Bei Essstörung nicht (kein „iss mehr“).
     /// Bei niedrigem BMI allein bleiben sie, weil Zunehmen dort ärztlich begleitet gewollt ist.
     static func allowsEatMoreNudges(plan: GainPlan?) -> Bool { !Protection(plan: plan).hasEDCaution }

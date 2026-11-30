@@ -18,6 +18,8 @@ struct ProgressScreen: View {
     @State private var showsPlan = false
     @AppStorage(WeeklyCheck.storageKey) private var weeklyHandled: Double = 0
     @State private var showWeeklyHelp = false
+    /// Geöffnete Detailseite der Einblicke.
+    @State private var insightPath: [InsightMetric] = []
 
     private var weeklyCheck: WeeklyCheck? {
         guard let plan = planStore.plan else { return nil }
@@ -48,11 +50,13 @@ struct ProgressScreen: View {
     }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $insightPath) {
             ScrollViewReader { reader in
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     chartCard
+                    // Einblicke (Vorbild MacroFactor): Verbrauch, Gewichtstrend, Bilanz, Zielfortschritt, Nährwerte.
+                    InsightsSection().id("insights")
                     weeklyCard
                     PeriodCard().id("period")
                     MeasuresCard().id("measures")
@@ -73,6 +77,14 @@ struct ProgressScreen: View {
                 if let target = ScreenshotSupport.scrollTarget {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { reader.scrollTo(target, anchor: .top) }
                 }
+                // Nur für Bildschirmfotos (`-openInsight weightTrend`); im Schutzfall nur erlaubte Seiten.
+                if let metric = ScreenshotSupport.openInsight, insightPath.isEmpty,
+                   Protection.insightMetrics(plan: planStore.plan).contains(metric) {
+                    insightPath = [metric]
+                }
+            }
+            .navigationDestination(for: InsightMetric.self) { metric in
+                InsightDetailView(metric: metric)
             }
             }
             .screenBackground()

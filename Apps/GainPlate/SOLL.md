@@ -676,9 +676,11 @@ Stelle im Code (`Sources/Protection.swift`), jede Ansicht fragt dort nach. Die v
 | Wochen-Abgleich: Vergleich mit dem Plan, Vorschlag „mehr“ oder „weniger“, Übernehmen | ja | **nein** | **nein** | **nein** |
 | Ergebnis: „Teller aufwerten“ und Zunehm-Tipp | ja | ja (Zunehmen ist dort ärztlich begleitet gewollt) | **nein** | **nein** |
 | Ergebnis: Feier „Ziel erreicht“ | ja | ja | **nein** | **nein** |
+| Fortschritt, Einblicke: Energieverbrauch, Gewichtstrend, Durchschnitte (neutral) | ja | ja | ja | ja |
+| Fortschritt, Einblicke: Energiebilanz („Überschuss“), Zielfortschritt, Ziellinie und Zielbereich | ja | **nein** | **nein** | **nein** |
 
 Tests: `ProtectionTests` (`testProtectionCasesAndWhatMayAppear`, `testProtectionStaysAfterGoalChangeAndFollowsANewQuestionnaire`,
-`testWeeklyCheckNeverSuggestsAGoalInProtectionCases`). Bildschirmfotos `3i-heute-schutz` und `5e-abgleich-schutz` (Fall Essstörung).
+`testWeeklyCheckNeverSuggestsAGoalInProtectionCases`), `InsightsTests.testInsightsHideBalanceAndGoalProgressInProtectionCases`. Bildschirmfotos `3i-heute-schutz` und `5e-abgleich-schutz` (Fall Essstörung).
 
 Dazu im selben Stand:
 
