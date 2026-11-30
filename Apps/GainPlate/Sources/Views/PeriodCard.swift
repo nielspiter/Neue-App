@@ -30,8 +30,10 @@ struct PeriodCard: View {
                         .fixedSize(horizontal: false, vertical: true)
                 } else {
                     LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], alignment: .leading, spacing: 12) {
-                        tile(T("period.avgKcal"), (s.hasEstimates ? "≈" : "") + s.avgKcal.whole,
-                             detail: T("period.ofTarget", s.avgTarget.whole))
+                        // Gerundet, mit „≈“ und dazu, woraus der Schnitt gerechnet ist; den Vergleich mit dem Ziel
+                        // erst ab der Hälfte der Tage (Prüfung 30.11.).
+                        tile(T("period.avgKcal"), "≈" + s.roundedAvgKcal.whole,
+                             detail: averagedDetail(s))
                         tile(T("period.avgProtein"), (s.hasEstimates ? "≈" : "") + s.avgProtein.whole + " g",
                              detail: planStore.plan.map { T("period.ofProtein", $0.proteinTarget.whole) } ?? "")
                         tile(T("period.reached"), "\(s.reachedDays) / \(s.loggedDays)",
@@ -42,6 +44,12 @@ struct PeriodCard: View {
                 }
             }
         }
+    }
+
+    private func averagedDetail(_ s: PeriodSummary) -> String {
+        let basis = s.loggedDays == 1 ? T("period.basis.one") : T("period.basis", s.loggedDays)
+        guard s.comparesWithTarget else { return basis }
+        return basis + "\n" + T("period.ofTarget", s.avgTarget.whole)
     }
 
     private func tile(_ title: String, _ value: String, detail: String) -> some View {

@@ -453,12 +453,14 @@
 "period.empty" = "Once you have logged a few days, you will see your average here and how often you reached your goal.";
 "period.avgKcal" = "Average per day (kcal)";
 "period.ofTarget" = "Average goal %@";
+"period.basis" = "Average of the %d days with entries";
+"period.basis.one" = "From 1 day with entries";
 "period.avgProtein" = "Protein per day";
 "period.ofProtein" = "Goal %@ g";
 "period.reached" = "Days on goal";
 "period.likely" = "plus %@ likely";
 "period.loggedDays" = "of the days you logged";
-"period.note" = "Only days with entries count. Today counts once the goal is reached. With estimates, a day only counts as reached when the low end of the range gets there.";
+"period.note" = "Only days with entries count. Today counts once the goal is reached. With estimates, a day only counts as reached when the low end of the range gets there. The average is compared with your goal only once at least half of the days have entries.";
 /* Eigene Gerichte */
 "origin.recipe" = "Your own dish, calculated from ingredients";
 "dish.title" = "My dishes";
@@ -547,7 +549,6 @@
 
 /* Eiweiß-Spanne (30.11.) */
 "protein.span" = "%1$@–%2$@ g";
-"protein.approx" = "about %@ g";
 "protein.a11y.span" = "Protein estimated, %1$@ to %2$@ g";
 "diary.proteinSpan" = "Protein about %1$@ to %2$@ of %3$@ g";
 "detail.proteinSpan" = "Protein range";
@@ -573,9 +574,8 @@
 "area.pantry" = "Pantry";
 /* Heute-Karte und Favoriten (30.11.) */
 "nextcard.label" = "Your day";
-"nextcard.remaining" = "%@ kcal left to your goal";
 "nextcard.remaining.approx" = "About %@ kcal left to your goal";
-"nextcard.span" = "With the estimates, %1$@ to %2$@ kcal are still missing.";
+"nextcard.remaining.range" = "About %1$@ to %2$@ kcal left to your goal";
 "nextcard.idea" = "One small idea for now";
 "nextcard.drinkHint" = "Something to drink: often easier when your appetite is small.";
 "nextcard.eat" = "Log as eaten";

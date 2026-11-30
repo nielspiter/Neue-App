@@ -12,6 +12,8 @@ struct FrequentMealsRow: View {
 
     /// Alle Mahlzeiten (für „oft gegessen“).
     let meals: [Meal]
+    /// Kalorien und Eiweiß unter dem Namen; im Schutzfall aus (`Protection.showsQuickPickNumbers`).
+    var showsNumbers: Bool = true
 
     @State private var showInfo = false
     @State private var booked: BookedEntry?
@@ -97,8 +99,10 @@ struct FrequentMealsRow: View {
                     Text(name).font(.subheadline.weight(.semibold))
                         .lineLimit(3).fixedSize(horizontal: false, vertical: true)
                 }
-                Text(detail)
-                    .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                if showsNumbers {
+                    Text(detail)
+                        .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                }
             }
             .frame(width: 200, alignment: .topLeading)
             .padding(12)

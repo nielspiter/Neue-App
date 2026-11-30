@@ -369,15 +369,15 @@ struct KcalValue: View {
     }
 }
 
-/// Eiweiß einer Mahlzeit kurz: „ca. 52 g Eiweiß“ bei einer Schätzung, sonst die feste Zahl (Messlatte Nr. 37).
+/// Eiweiß einer Mahlzeit kurz: „38–66 g Eiweiß“ bei einer Schätzung, sonst die feste Zahl (Messlatte Nr. 37).
+/// Ruhig grau statt in der Akzentfarbe: eine unsichere Zahl soll nicht stärker leuchten als die Kalorien (Prüfung 30.11.).
 struct ProteinValue: View {
-    @Environment(\.theme) private var theme
     let meal: Meal
 
     var body: some View {
         Text("\(meal.proteinCompact) \(T("macro.proteinShort"))")
             .font(.caption.weight(.semibold))
-            .foregroundStyle(theme.accent)
+            .foregroundStyle(.secondary)
             .monospacedDigit()
             .accessibilityLabel(meal.proteinIsEstimate ? T("protein.a11y.span", meal.proteinSpan.low.whole, meal.proteinSpan.high.whole) : "\(meal.protein.whole) g \(T("macro.proteinShort"))")
     }

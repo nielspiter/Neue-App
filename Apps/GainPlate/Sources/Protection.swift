@@ -34,6 +34,13 @@ enum Protection: Equatable {
     /// Feier „Ziel erreicht“ nach dem Eintragen. Bei Essstörung nicht: kein Lob für erreichte Kalorien.
     static func allowsGoalCelebration(plan: GainPlan?) -> Bool { !Protection(plan: plan).hasEDCaution }
 
+    /// „Serie: N Tage“ unter der ersten Karte auf „Heute“. In jedem Schutzfall nicht: kein Zähl-Druck (Prüfung 30.11.).
+    static func showsStreak(plan: GainPlan?) -> Bool { !Protection(plan: plan).isActive }
+
+    /// Kalorien und Eiweiß unter „Oft gegessen“ auf „Heute“. In jedem Schutzfall nur die Namen: Eintragen mit einem
+    /// Tipp geht weiter, aber ohne Zahlen auf dem ersten Bildschirm (Prüfung 30.11.).
+    static func showsQuickPickNumbers(plan: GainPlan?) -> Bool { !Protection(plan: plan).isActive }
+
     /// Erinnerungen (G-A18): welche Mitteilung zu welcher Zeit.
     enum Reminder: CaseIterable { case lunch, dinner, weight }
 

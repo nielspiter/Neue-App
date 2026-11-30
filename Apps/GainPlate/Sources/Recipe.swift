@@ -39,7 +39,10 @@ enum Recipe {
         subscriptions: SubscriptionConfig(
             yearlyID: "gainplate.premium.yearly",
             monthlyID: "gainplate.premium.monthly",
-            trialDays: 7
+            trialDays: 7,
+            // Beispielpreise nur für Bildschirmfotos, gleich wie in docs/PREISE.md (5,99 € Monat, 30,99 € Jahr).
+            sampleYearlyPrice: 30.99,
+            sampleMonthlyPrice: 5.99
         ),
         legal: LegalLinks(
             privacy: URL(string: "https://nielspiter.github.io/Neue-App/gainplate/privacy.html")!,

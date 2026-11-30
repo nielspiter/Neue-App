@@ -761,9 +761,33 @@ final class GainPlanTests: XCTestCase {
         XCTAssertEqual(week.likelyDays, 1)
         XCTAssertEqual(week.avgKcal, (2600 + 2600 + 1800) / 3, accuracy: 0.01)
         XCTAssertTrue(week.hasEstimates)
+        // Gezeigt wird der Schnitt auf 50 kcal gerundet (2.333 → ≈2.350), und mit 3 von 7 Tagen kein Vergleich mit dem Ziel.
+        XCTAssertEqual(week.roundedAvgKcal, 2350)
+        XCTAssertFalse(week.comparesWithTarget, "weniger als die Hälfte der Tage eingetragen")
         let month = PeriodSummary.make(meals: meals, plan: plan, days: 30, now: now)
         XCTAssertEqual(month.loggedDays, 4)
         XCTAssertEqual(month.reachedDays, 2)
+        XCTAssertFalse(month.comparesWithTarget)
+    }
+
+    /// Ab der Hälfte der Tage mit Einträgen steht der Vergleich mit dem Ziel wieder da (Prüfung 30.11.).
+    @MainActor
+    func testPeriodSummaryComparesWithTargetFromHalfTheDays() throws {
+        let ctx = try context()
+        var plan = GainPlan.make(from: answers(["weight": "66", "height": "182"]))
+        plan.kcalTarget = 2500
+        let cal = Calendar.current
+        let now = cal.date(bySettingHour: 20, minute: 0, second: 0, of: Date(timeIntervalSince1970: 1_796_000_000))!
+        let meals = (1...4).map { offset in
+            Meal(date: cal.date(byAdding: .day, value: -offset, to: now)!, name: "Liste", kcal: 2410, protein: 100, origin: .list)
+        }
+        meals.forEach { ctx.insert($0) }
+        let week = PeriodSummary.make(meals: meals, plan: plan, days: 7, now: now)
+        XCTAssertEqual(week.loggedDays, 4)
+        XCTAssertTrue(week.comparesWithTarget, "4 von 7 Tagen")
+        XCTAssertEqual(week.roundedAvgKcal, 2400)
+        let three = PeriodSummary.make(meals: Array(meals.prefix(3)), plan: plan, days: 7, now: now)
+        XCTAssertFalse(three.comparesWithTarget, "3 von 7 Tagen")
     }
 
     @MainActor
@@ -869,6 +893,22 @@ final class GainPlanTests: XCTestCase {
         XCTAssertEqual(NextStepState.make(total: 0, low: 0, high: 0, target: 2500), .open(remaining: 2500))
         // Ziel liegt in der Spanne, auch wenn die Mitte noch darunter liegt: keine Aufforderung mehr.
         XCTAssertEqual(NextStepState.make(total: 2600, low: 2200, high: 3000, target: 2800), .likely)
+    }
+
+    /// Eine Zeile oben auf der Karte (Prüfung 30.11.): mit Schätzungen die Spanne auf 100 kcal gerundet,
+    /// sonst eine Zahl auf 50 kcal gerundet; nie „etwa 0“, solange noch etwas offen ist.
+    func testNextStepCardShowsOneRoundedLine() {
+        // Fehlen 1.320 bis 1.860 kcal → „Noch etwa 1.300 bis 1.900 kcal“.
+        XCTAssertEqual(NextStepState.remaining(target: 2800, total: 1210, low: 940, high: 1480, hasEstimates: true),
+                       .range(low: 1300, high: 1900))
+        // Ohne Schätzungen: eine Zahl, auf 50 gerundet (1.590 → 1.600).
+        XCTAssertEqual(NextStepState.remaining(target: 2500, total: 910, low: 910, high: 910, hasEstimates: false), .about(1600))
+        // Spanne fällt beim Runden zusammen: eine Zahl.
+        XCTAssertEqual(NextStepState.remaining(target: 2500, total: 1500, low: 1480, high: 1520, hasEstimates: true), .about(1000))
+        // Kleiner Rest: auf 10 gerundet statt auf 0.
+        XCTAssertEqual(NextStepState.remaining(target: 2500, total: 2476, low: 2476, high: 2476, hasEstimates: false), .about(20))
+        XCTAssertEqual(NextStepState.roundedRemaining(3, step: 100), 10)
+        XCTAssertEqual(NextStepState.roundedRemaining(0, step: 100), 0)
     }
 
     @MainActor

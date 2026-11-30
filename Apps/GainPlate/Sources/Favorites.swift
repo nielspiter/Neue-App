@@ -59,11 +59,16 @@ final class FavoriteMeal {
         return meal
     }
 
-    /// Gleiche Regel wie `Meal.proteinCompact`: geschätztes Eiweiß mit „ca.“.
+    /// Gleiche Regel wie `Meal.proteinCompact`: geschätztes Eiweiß als Spanne, wie die Kalorien daneben.
     var proteinCompact: String {
         let origin = Meal.Origin(rawValue: source)
         let isEstimate = (origin == .photo || origin == .text) && !confirmed
-        return isEstimate ? T("protein.approx", protein.whole) : "\(protein.whole) g"
+        guard isEstimate else { return "\(protein.whole) g" }
+        let span = proteinHigh > 0 && proteinHigh >= proteinLow
+            ? (low: proteinLow, high: proteinHigh)
+            : MealEstimate.proteinRange(protein: protein, confidence: Confidence(confidence), mixedDish: false)
+        guard span.high > span.low else { return "\(protein.whole) g" }
+        return T("protein.span", span.low.whole, span.high.whole)
     }
 
     /// Gleiche Regel wie `Meal.kcalText`: eine unbestätigte KI-Schätzung mit Spanne, sonst eine Zahl.
@@ -150,6 +155,29 @@ enum NextStepState: Equatable {
         if low >= target { return .reached }
         if max(high, total) >= target { return .likely }
         return .open(remaining: MealEstimate.rounded(target - total))
+    }
+
+    /// Was oben auf der Karte steht, wenn noch etwas offen ist: genau eine Zeile, nie genauer als die Schätzung
+    /// (Prüfung 30.11., Messlatte: keine Schein-Genauigkeit). Mit Schätzungen die Spanne auf 100 kcal gerundet
+    /// („Noch etwa 1.300 bis 1.900 kcal“), sonst eine Zahl auf 50 kcal gerundet („Noch etwa 1.600 kcal“).
+    enum Remaining: Equatable {
+        case about(Double)
+        case range(low: Double, high: Double)
+    }
+
+    static func remaining(target: Double, total: Double, low: Double, high: Double, hasEstimates: Bool) -> Remaining {
+        guard hasEstimates else { return .about(roundedRemaining(target - total, step: 50)) }
+        let from = roundedRemaining(target - high, step: 100)
+        let to = roundedRemaining(target - low, step: 100)
+        return from >= to ? .about(to) : .range(low: from, high: to)
+    }
+
+    /// Auf `step` kcal gerundet. Ein Rest unter einem Schritt wird auf 10 kcal gerundet (mindestens 10),
+    /// damit nie „etwa 0 kcal“ dasteht, solange noch etwas offen ist.
+    static func roundedRemaining(_ kcal: Double, step: Double) -> Double {
+        guard kcal > 0 else { return 0 }
+        guard kcal >= step else { return max(MealEstimate.rounded(kcal), 10) }
+        return (kcal / step).rounded() * step
     }
 
     /// Idee an Stelle `index`; „Andere Idee“ zählt weiter und fängt am Ende wieder vorn an.

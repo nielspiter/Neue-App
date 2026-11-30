@@ -233,4 +233,17 @@ final class ProtectionTests: XCTestCase {
         let before = Calendar.current.date(byAdding: .day, value: -1, to: ed.startDate) ?? ed.startDate
         XCTAssertNil(Protection.phaseLabel(plan: ed, on: before))
     }
+
+    /// „Heute“ im Schutzfall (Prüfung 30.11.): keine Serie und keine Zahlen unter „Oft gegessen“; ohne Schutzfall beides.
+    func testTodayHidesStreakAndQuickPickNumbersInProtectionCases() {
+        let none = plan(weight: "65", ed: "no")
+        XCTAssertTrue(Protection.showsStreak(plan: none))
+        XCTAssertTrue(Protection.showsQuickPickNumbers(plan: none))
+        XCTAssertTrue(Protection.showsStreak(plan: nil))
+        XCTAssertTrue(Protection.showsQuickPickNumbers(plan: nil))
+        for p in [plan(weight: "50", ed: "no"), plan(weight: "65", ed: "yes"), plan(weight: "50", ed: "skip")] {
+            XCTAssertFalse(Protection.showsStreak(plan: p))
+            XCTAssertFalse(Protection.showsQuickPickNumbers(plan: p))
+        }
+    }
 }

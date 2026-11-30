@@ -116,10 +116,9 @@ extension Meal {
         return proteinIsEstimate ? T("protein.span", span.low.whole, span.high.whole) : "\(protein.whole) g"
     }
 
-    /// Kurz für Zeilen: „ca. 52 g“ bei einer Schätzung, sonst „52 g“.
-    var proteinCompact: String {
-        proteinIsEstimate ? T("protein.approx", protein.whole) : "\(protein.whole) g"
-    }
+    /// Für Zeilen: gleiche Form wie die Kalorien daneben (Prüfung 30.11.), also „38–66 g“ bei einer Schätzung,
+    /// sonst „52 g“. Früher „ca. 52 g“ neben einer kcal-Spanne: das sah genauer aus, als es ist.
+    var proteinCompact: String { proteinText }
 
     /// Kurze Herkunft für Zeilen und Tabelle, z. B. „KI-Schätzung vom Foto · mittel“.
     var originText: String {

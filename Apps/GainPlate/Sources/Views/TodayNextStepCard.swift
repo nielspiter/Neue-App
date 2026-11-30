@@ -3,7 +3,7 @@ import SwiftData
 import PhotoCore
 
 /// Erste Karte auf „Heute“: eine Ess-Entscheidung statt eines zweiten Foto-Knopfs (Prüfung 30.11.).
-/// Oben, was noch fehlt (mit „etwa“ und Spanne, solange Schätzungen drin sind), darunter genau eine kleine Idee
+/// Oben in einer Zeile, was noch fehlt (gerundet, mit „etwa“; als Spanne, solange Schätzungen drin sind), darunter genau eine kleine Idee
 /// aus der festen Liste. „Andere Idee“ blättert weiter und trägt nichts ein, „Als gegessen eintragen“ trägt sie ein.
 /// Ist das Ziel erreicht oder wahrscheinlich erreicht, drängt die Karte nicht zu mehr Essen.
 /// Schutz geht vor Tageskarte (G-14): In einem Schutzfall gibt es weder Rest-kcal noch Idee noch „Als gegessen eintragen“,
@@ -40,8 +40,8 @@ struct TodayNextStepCard: View {
                         protectedContent
                     } else {
                         switch state {
-                        case .open(let remaining):
-                            openContent(remaining: remaining, totals: totals, span: span)
+                        case .open:
+                            openContent(totals: totals, span: span)
                         case .likely:
                             doneContent(icon: "checkmark.seal", title: T("nextcard.likely"), detail: T("nextcard.likely.d"))
                         case .reached:
@@ -73,16 +73,9 @@ struct TodayNextStepCard: View {
     // MARK: Noch offen
 
     @ViewBuilder
-    private func openContent(remaining: Double, totals: Nutrients, span: (low: Double, high: Double)) -> some View {
-        heading(icon: "fork.knife",
-                title: meals.hasEstimates ? T("nextcard.remaining.approx", remaining.whole) : T("nextcard.remaining", remaining.whole))
-        if meals.hasEstimates {
-            Label(T("nextcard.span", max(kcalTarget - span.high, 0).whole, max(kcalTarget - span.low, 0).whole),
-                  systemImage: "plusminus.circle")
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
+    private func openContent(totals: Nutrients, span: (low: Double, high: Double)) -> some View {
+        // Eine Zeile statt Zahl plus Spanne darunter (Prüfung 30.11.): gerundet, nie genauer als die Schätzung.
+        heading(icon: "fork.knife", title: remainingTitle(totals: totals, span: span))
         let ideas = FillUpFood.ranked(remainingKcal: kcalTarget - totals.kcal,
                                       remainingProtein: proteinTarget - totals.protein,
                                       appetite: appetite,
@@ -134,6 +127,14 @@ struct TodayNextStepCard: View {
             SourceNote(.calculated, source: T("fill.source"))
         } else {
             photoLink
+        }
+    }
+
+    private func remainingTitle(totals: Nutrients, span: (low: Double, high: Double)) -> String {
+        switch NextStepState.remaining(target: kcalTarget, total: totals.kcal, low: span.low, high: span.high,
+                                       hasEstimates: meals.hasEstimates) {
+        case .about(let kcal): return T("nextcard.remaining.approx", kcal.whole)
+        case .range(let low, let high): return T("nextcard.remaining.range", low.whole, high.whole)
         }
     }
 

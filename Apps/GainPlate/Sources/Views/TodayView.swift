@@ -53,9 +53,12 @@ struct TodayView: View {
                         // Wiederkehr: zuerst die eine Hauptaktion, dann wiederkehrendes Essen mit einem Tipp,
                         // erst danach die Zahlen (Lehre 4 aus den Prüfungen von Wiederwert und Rotstift).
                         TodayNextStepCard(meals: todayMeals, kcalTarget: kcalTarget, proteinTarget: proteinTarget,
-                                          appetite: planStore.plan?.appetite, streak: streak, onScan: onScan,
+                                          appetite: planStore.plan?.appetite,
+                                          // Schutzfall: keine Serie (Protection.showsStreak).
+                                          streak: Protection.showsStreak(plan: planStore.plan) ? streak : 0,
+                                          onScan: onScan,
                                           protection: Protection(plan: planStore.plan))
-                        FrequentMealsRow(meals: meals)
+                        FrequentMealsRow(meals: meals, showsNumbers: Protection.showsQuickPickNumbers(plan: planStore.plan))
                         // G-A3: einmal ruhig fragen, ob gestern vollständig eingetragen ist (sonst unsichtbar).
                         YesterdayCheckCard(meals: meals)
                     }
@@ -235,8 +238,12 @@ struct TodayView: View {
                     macroRow(T("macro.protein"), value: totals.protein, target: proteinTarget, unit: "g", color: theme.accentSecondary,
                              approx: todayMeals.hasProteinEstimates)
                     if let plan = planStore.plan {
-                        macroRow(T("macro.carbs"), value: totals.carbs, target: plan.carbsTarget, unit: "g", color: .blue.opacity(0.7))
-                        macroRow(T("macro.fat"), value: totals.fat, target: plan.fatTarget, unit: "g", color: .purple.opacity(0.7))
+                        // Kohlenhydrate und Fett der Schätzungen sind genauso unsicher (Prüfung 30.11.):
+                        // dann mit „≈“ und auf 5 g gerundet statt einer festen Grammzahl.
+                        macroRow(T("macro.carbs"), value: totals.carbs, target: plan.carbsTarget, unit: "g", color: .blue.opacity(0.7),
+                                 approx: todayMeals.hasEstimates, approxStep: 5)
+                        macroRow(T("macro.fat"), value: totals.fat, target: plan.fatTarget, unit: "g", color: .purple.opacity(0.7),
+                                 approx: todayMeals.hasEstimates, approxStep: 5)
                     }
                 }
             }
@@ -263,19 +270,22 @@ struct TodayView: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func macroRow(_ title: String, value: Double, target: Double, unit: String, color: Color, approx: Bool = false) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+    /// `approxStep`: Bei einer Schätzung auf so viele Einheiten gerundet (1 = nicht runden).
+    private func macroRow(_ title: String, value: Double, target: Double, unit: String, color: Color, approx: Bool = false,
+                          approxStep: Double = 1) -> some View {
+        let shown = approx && approxStep > 1 ? (value / approxStep).rounded() * approxStep : value
+        return VStack(alignment: .leading, spacing: 4) {
             ViewThatFits(in: .horizontal) {
                 HStack {
                     Text(title).font(.caption.weight(.semibold))
                     Spacer()
-                    Text("\(approx ? "≈" : "")\(value.whole)/\(target.whole)\(unit)")
+                    Text("\(approx ? "≈" : "")\(shown.whole)/\(target.whole)\(unit)")
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(.secondary)
                 }
                 VStack(alignment: .leading, spacing: 0) {
                     Text(title).font(.caption.weight(.semibold))
-                    Text("\(approx ? "≈" : "")\(value.whole)/\(target.whole)\(unit)")
+                    Text("\(approx ? "≈" : "")\(shown.whole)/\(target.whole)\(unit)")
                         .font(.caption.monospacedDigit())
                         .foregroundStyle(.secondary)
                 }
