@@ -5,6 +5,7 @@ import PhotoCore
 /// Ergebnis eines Technik-Checks: Foto mit Skelett und Winkeln, Punkte, Merksatz, Winkel mit Zielbereich, Fehlerliste.
 struct TechniqueResultView: View {
     @Environment(\.theme) private var theme
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
     @Environment(CoreServices.self) private var core
@@ -243,11 +244,15 @@ struct TechniqueResultView: View {
                 if isDemo { DemoPill() }
                 Text(T("result.estimate")).font(theme.font(.footnote)).foregroundStyle(.secondary)
                 MedicalDisclaimer(text: T("disclaimer"))
+                // Bei sehr großer Schrift stehen die Knöpfe am Ende statt fest unten, damit sie nicht ein Drittel verdecken.
+                if typeSize.isAccessibilitySize { actions }
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
         }
-        .safeAreaInset(edge: .bottom) { actions }
+        .safeAreaInset(edge: .bottom) {
+            if !typeSize.isAccessibilitySize { actions }
+        }
     }
 
     private var hitsText: String? {
@@ -459,9 +464,9 @@ struct TechniqueResultView: View {
             }
             Button(T("result.retake"), action: onRetake).buttonStyle(.secondary)
         }
-        .padding(.horizontal, 20)
+        .padding(.horizontal, typeSize.isAccessibilitySize ? 0 : 20)
         .padding(.vertical, 10)
-        .background(.bar)
+        .background(typeSize.isAccessibilitySize ? AnyShapeStyle(Color.clear) : AnyShapeStyle(.bar))
     }
 
     private func save() {
