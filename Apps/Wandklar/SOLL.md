@@ -51,6 +51,18 @@ Stand: Sammelzweig `6bd2b84d`, App-Code `eb665d14` (21:03 UTC), 12 Fotos von 21:
 
 **Nachtrag 02:00 UTC (Sammelzweig `44319349`, Foto `5b` von 23:40 UTC):** Der Bad-Vergleich passt jetzt zum Bild: links „etwa DIN-A4-groß“, rechts „etwa postergroß“, Urteil „Wächst“ in Rot; die Kopfleiste ist deckend. **Geprüfte Punktzahl (F3.2): 77,0 von 100** (vorher 75,8) · Teil A 29,5 (31 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 32,5 (26 von 32). Produkt 28 von 34, Genauigkeit 3 von 8. Diese Zahl gilt. Nicht einreichbar. Am Bildschirm ist damit das Wesentliche getan. Der Abstand zu 85 liegt fast ganz in der Genauigkeit (letzter Lauf 3 von 8 mit Sperrfehler, seither nichts gemessen), dazu größte Schrift, die alten Bilder von Profil und Fragebogen und die Rechtsprüfung der Mängelanzeige.
 
+**Nachtrag 30.11.2026 (Sammelzweig `1c7f398e`, nur Code, Tests und Bilder, kein KI-Lauf)**
+
+Neue Punktzahl: **79,2** (Teil A 32 von 42, Teil B 6 von 8, eigenes Soll 27 von 32). Getrennt: Produkt 29 von 34, Genauigkeit 3 von 8.
+
+- A19 jetzt erfüllt: Für die größte Schrift gibt es zwei Bilder der Kernseiten (`Wandklar-10-start-groesste-schrift.jpg`, `Wandklar-10b-stelle-groesste-schrift.jpg`). Alles bleibt lesbar, nichts läuft über den Rand, lange Wörter werden an Silben getrennt.
+- Die alten Bilder sind ersetzt: Fragebogen und Profil sind vom 30.11. und passen zum Code. Dafür ein Punkt mehr im eigenen Soll.
+- Der Einstieg verspricht nur noch eine Einschätzung („was es sein könnte“) und nennt den Weg des Fotos zum KI-Dienst. Im Profil stehen „Deine Stellen“ und „Was Wandklar nicht kann“. Das passt zu Nr. 38.
+- Unverändert offen: die Genauigkeit. Der letzte gültige Lauf hatte 3 von 8 mit Sperrfehler, seither ist nichts neu gemessen. Dazu die rechtliche Prüfung der Mängelanzeige und der Test am iPhone.
+- Kleiner Rest ohne Abzug: In der größten Schrift verdeckt die Menüleiste auf der Stellen-Seite die Zeile mit der Größenangabe beim ersten Blick, bis man scrollt.
+
+Wandklar bleibt über dem Grundniveau, aber nicht einreichbar. Ohne neue Messung der Erkennung bringen weitere kleine Runden keine Punkte mehr.
+
 Quelle der Marktdaten: `docs/branche/06-alltag-natur-schrift.md`, Abschnitt „Wandklar“.
 
 **Wichtig:** Für Wandklar gibt es noch **keine Bildschirmfotos** in `docs/screenshots/` (die Liste
@@ -256,3 +268,5 @@ Wunsch an den Kern (gemeldet):
 | 3b | 2026-11-29 | 70,1 (Prüfer, vor 3b) | Prüfer und Claude: „Schimmel“ nie als Tatsache (Befund „Verdacht auf Schimmel“, Stelle, Liste, PDF, Brief mit Betreff „Verdacht auf Schimmel“ und festem Vorbehalt „kein Gutachten“, Test), Fläche aus Fotos ohne Maßstab nur als Größenklasse in Worten („etwa DIN-A4-groß“), Zahl in cm² und Kurve nur bei selbst gemessenen Werten, Tipp „Zollstock oder Münze dazulegen“, Entwicklung aus Fotos nur bei Wechsel der Größenklasse, keine Prozent ohne Messung (Test), „Wird kleiner“ nicht mehr neben „Bald handeln“ (steht im Satz zur Dringlichkeit), Vergleichs-Schieber füllt die Fläche, KI-Anweisung: Verdacht statt Tatsache, keine cm im Mängeltext, Abfang-Test Datenblatt (A17). |
 | 3c | 2026-11-29 | 74,5 (Prüfer, vor 3c) | Nach Prüfer-Punkten 2 und 3: Beispielverläufe bleiben in ihrer Größenklasse (gleiche Fotos im Schlafzimmer, Bad „Etwa gleich groß“), damit kein Verlauf erfunden wirkt; „Wird kleiner“ grau statt grün (kleiner heißt nicht erledigt, nur „Verschwunden“ grün). Offen: Genauigkeit (wartet auf Guthaben). |
 | 3d | 2026-11-29 | 75,8 (Prüfer, vor 3d) | Bad-Beispiel: das neuere Foto zeigt mehr Belag, daher eine Größenklasse höher und „Wird größer“ statt „Etwa gleich groß“; Kopfleiste der Stelle mit festem Hintergrund (kein Durchschimmern beim Rollen). |
+| 3e | 2026-11-29 | 77,0 (Prüfer, vor 3e) | Fragebogen-Einstieg ehrlich („was es sein könnte“, „mögliche Ursache, grobe Größe“), Profil mit „Deine Stellen“ (offen, erledigt, Fotos, nur auf diesem iPhone) und „Was Wandklar nicht kann“ (Verdacht statt Befund, grobe Größe, kein Arzt-Ersatz), neue Fotos von Fragebogen und Profil, Belege in größter Schrift für Start und Stelle. |
+| 3f | 2026-11-30 | – | Nach Fotos in größter Schrift: fällige Stellen untereinander statt neben Bild und Knopf, Namen nicht mehr gekürzt, Lüft-Zeiten auf dem Start in zwei Spalten statt einer zu breiten Zeile (Start ragte über den Rand), Überschriften ohne Linie (kein Wortbruch), Status-Schilder dürfen umbrechen. |

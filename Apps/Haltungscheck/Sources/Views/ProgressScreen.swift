@@ -6,6 +6,7 @@ import PhotoCore
 /// Verlauf: 4-Wochen-Technikplan als Zeitleiste, Fortschritt je Übung, Abzeichen.
 struct ProgressScreen: View {
     @Environment(\.theme) private var theme
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(PlanStore.self) private var planStore
     @Environment(BadgeStore.self) private var badges
     @Query(sort: \TechniqueCheck.date) private var checks: [TechniqueCheck]
@@ -53,7 +54,7 @@ struct ProgressScreen: View {
         let fixed = ProgressMath.fixedFaults(checks)
         return VStack(spacing: 10) {
             Card {
-                HStack(alignment: .center, spacing: 16) {
+                AdaptiveStack(spacing: 16) {
                     Text("\(fixed.count)")
                         .font(.system(size: 56, weight: .heavy, design: theme.fontDesign).monospacedDigit())
                         .foregroundStyle(theme.accent)
@@ -62,12 +63,12 @@ struct ProgressScreen: View {
                         Text(fixed.isEmpty ? T("progress.fixed.none") : fixed.prefix(3).map(\.fault.title).joined(separator: ", "))
                             .font(theme.font(.footnote))
                             .foregroundStyle(.secondary)
-                            .lineLimit(2)
+                            .lineLimit(typeSize.isAccessibilitySize ? nil : 2)
                     }
                     Spacer(minLength: 0)
                 }
             }
-            HStack(spacing: 10) {
+            AdaptiveStack {
                 StatTile(value: "\(checks.count)", label: T("progress.checks"), systemImage: "camera.viewfinder")
                 StatTile(value: "\(drills.count)", label: T("progress.drills"), systemImage: "repeat")
             }
@@ -103,7 +104,7 @@ struct FaultBars: View {
 
     var body: some View {
         Chart(Array(checks.enumerated()), id: \.offset) { index, check in
-            BarMark(x: .value(T("chart.date"), index), y: .value(T("chart.faults"), check.faultCount), width: .ratio(0.6))
+            BarMark(x: .value(T("chart.date"), String(index)), y: .value(T("chart.faults"), check.faultCount), width: .ratio(0.6))
                 .foregroundStyle(check.faultCount == 0 ? Color.secondary.opacity(0.35) : theme.accent)
                 .cornerRadius(6)
                 .annotation(position: .top, spacing: 2) {
@@ -112,9 +113,9 @@ struct FaultBars: View {
         }
         .chartYScale(domain: 0...4)
         .chartXAxis {
-            AxisMarks(values: Array(checks.indices)) { value in
+            AxisMarks(values: checks.indices.map { String($0) }) { value in
                 AxisValueLabel {
-                    if let index = value.as(Int.self), checks.indices.contains(index) {
+                    if let index = value.as(String.self).flatMap(Int.init), checks.indices.contains(index) {
                         Text(checks[index].date.formatted(.dateTime.day().month(.abbreviated)))
                     }
                 }

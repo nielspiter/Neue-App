@@ -4,7 +4,7 @@ import PhotoCore
 extension AngleStatus {
     var color: Color {
         switch self {
-        case .ok: return .green
+        case .ok: return .gray
         case .watch: return .orange
         case .fix: return .red
         }
@@ -66,6 +66,8 @@ struct PoseOverlayImage: View {
             Text(result.rangeText)
         }
         .font(.caption.weight(.bold).monospacedDigit())
+        // Beschriftungen im Bild wachsen nur begrenzt mit, sonst überdecken sie sich und die Figur.
+        .dynamicTypeSize(...DynamicTypeSize.large)
         .foregroundStyle(.white)
         .padding(.horizontal, 7)
         .padding(.vertical, 4)
@@ -101,7 +103,7 @@ struct AngleRow: View {
                     ZStack(alignment: .leading) {
                         Capsule().fill(Color.secondary.opacity(0.15))
                         Capsule()
-                            .fill(Color.green.opacity(0.35))
+                            .fill(Color.secondary.opacity(0.3))
                             .frame(width: max((position(check.target.upperBound) - position(check.target.lowerBound)) * width, 8))
                             .offset(x: position(check.target.lowerBound) * width)
                         Circle()
@@ -365,7 +367,7 @@ struct DepthLine: View {
 
     private var symbol: String {
         switch depth {
-        case .yes: return "checkmark.circle.fill"
+        case .yes: return "arrow.down.to.line.compact"
         case .almost: return "minus.circle.fill"
         case .no: return "xmark.circle.fill"
         }
@@ -373,9 +375,24 @@ struct DepthLine: View {
 
     private var color: Color {
         switch depth {
-        case .yes: return .green
+        case .yes: return .gray
         case .almost: return .orange
         case .no: return .red
+        }
+    }
+}
+
+/// Nebeneinander bei normaler Schrift, untereinander bei sehr großer Schrift (nichts bricht mitten im Wort um).
+struct AdaptiveStack<Content: View>: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    var spacing: CGFloat = 10
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: spacing, content: content)
+        } else {
+            HStack(alignment: .center, spacing: spacing, content: content)
         }
     }
 }

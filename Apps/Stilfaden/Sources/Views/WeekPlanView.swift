@@ -43,7 +43,8 @@ struct WeekPlanView: View {
 
     private func row(_ index: Int, _ day: Date) -> some View {
         let _ = tick
-        let names = PlanStore.ids(for: day).compactMap { id in garments.first { $0.uid == id }?.name }
+        let pieces = PlanStore.ids(for: day).compactMap { id in garments.first { $0.uid == id } }
+        let names = pieces.map(\.name)
         return VStack(alignment: .leading, spacing: 6) {
             HStack {
                 Text(day.formatted(.dateTime.weekday(.wide).day().month(.abbreviated)))
@@ -58,6 +59,7 @@ struct WeekPlanView: View {
                 .labelsHidden()
                 .pickerStyle(.menu)
             }
+            if !pieces.isEmpty { OutfitPhotoStrip(pieces: pieces, height: 72, corner: 10) }
             Text(names.isEmpty ? T("week.open") : names.joined(separator: " · "))
                 .font(theme.font(.footnote)).foregroundStyle(names.isEmpty ? .tertiary : .secondary)
         }

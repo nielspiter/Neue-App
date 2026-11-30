@@ -8,7 +8,7 @@
 "tab.profile" = "Profile";
 "q.welcome.title" = "Check ingredients, line by line";
 "q.welcome.sub" = "Photograph the ingredient list. Zutatenklar shows which ingredients fit how you eat and where the origin is unclear.";
-"q.welcome.b1" = "Every ingredient with a reason: fits, unclear or does not fit";
+"q.welcome.b1" = "Every ingredient with a reason: nothing questionable, unclear or does not fit";
 "q.welcome.b2" = "For anything unclear, a ready question for the manufacturer";
 "q.welcome.b3" = "E-number lexicon, offline and free";
 "q.diets.title" = "How do you eat?";
@@ -165,7 +165,7 @@
 "note.partial" = "The list was not fully readable. That is why the best rating is “unclear”.";
 "note.meat_dairy" = "Meat and dairy together in one product.";
 "note.kosher" = "Kosher also depends on production and supervision. Only a seal (hechsher) confirms that.";
-"verdict.fits" = "fits";
+"verdict.fits" = "nothing questionable";
 "verdict.unclear" = "unclear";
 "verdict.conflicts" = "does not fit";
 "rule.disputed" = "interpretations differ";

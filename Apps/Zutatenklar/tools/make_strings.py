@@ -14,7 +14,7 @@ S = {
 # Fragebogen
 "q.welcome.title": ("Zutaten prüfen, Zeile für Zeile", "Check ingredients, line by line"),
 "q.welcome.sub": ("Fotografiere die Zutatenliste. Zutatenklar zeigt dir, welche Zutaten zu deiner Ernährung passen und wo die Herkunft unklar ist.", "Photograph the ingredient list. Zutatenklar shows which ingredients fit how you eat and where the origin is unclear."),
-"q.welcome.b1": ("Jede Zutat mit Grund: passt, fraglich oder passt nicht", "Every ingredient with a reason: fits, unclear or does not fit"),
+"q.welcome.b1": ("Jede Zutat mit Grund: nichts Fragliches, fraglich oder passt nicht", "Every ingredient with a reason: nothing questionable, unclear or does not fit"),
 "q.welcome.b2": ("Bei Unklarem eine fertige Frage an den Hersteller", "For anything unclear, a ready question for the manufacturer"),
 "q.welcome.b3": ("E-Nummern-Lexikon ohne Netz und ohne Abo", "E-number lexicon, offline and free"),
 "q.diets.title": ("Wie isst du?", "How do you eat?"),
@@ -175,7 +175,7 @@ S = {
 "note.partial": ("Die Liste war nicht vollständig lesbar. Deshalb höchstens „fraglich“.", "The list was not fully readable. That is why the best rating is “unclear”."),
 "note.meat_dairy": ("Fleisch und Milch zusammen in einem Produkt.", "Meat and dairy together in one product."),
 "note.kosher": ("Koscher hängt auch von Herstellung und Aufsicht ab. Das belegt nur ein Siegel (Hechscher).", "Kosher also depends on production and supervision. Only a seal (hechsher) confirms that."),
-"verdict.fits": ("passt", "fits"),
+"verdict.fits": ("nichts Fragliches", "nothing questionable"),
 "verdict.unclear": ("fraglich", "unclear"),
 "verdict.conflicts": ("passt nicht", "does not fit"),
 "rule.disputed": ("wird unterschiedlich gesehen", "interpretations differ"),

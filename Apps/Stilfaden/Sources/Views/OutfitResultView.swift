@@ -167,6 +167,10 @@ struct OutfitResultView: View {
             }
             Text(isPiece ? T("result.pieces.hint.piece") : T("result.pieces.hint"))
                 .font(theme.font(.caption)).foregroundStyle(.secondary)
+            if !saved && shown.items.contains(where: Unconfirmed.needsCheck) {
+                Label(T("result.unsure.hint"), systemImage: "questionmark.circle.fill")
+                    .font(theme.font(.caption, weight: .semibold)).foregroundStyle(.orange)
+            }
         }
     }
 
@@ -192,13 +196,7 @@ struct OutfitResultView: View {
     }
 
     /// Kurzfassung zum Teilen (z. B. an Freunde vor dem Abend): Urteil, drei Fäden, ein Tipp.
-    private var shareText: String {
-        var lines = [shown.rating.verdict, shown.rating.summary]
-        lines.append("\(T("result.colors")): \(shown.rating.colors.title) · \(T("result.coherence")): \(shown.rating.coherence.title) · \(T("result.occasion")): \(shown.rating.occasionMatch.title)")
-        if let tip = shown.improvements.first?.tip { lines.append(T("result.share.tip", tip)) }
-        lines.append(T("result.share.footer"))
-        return lines.joined(separator: "\n")
-    }
+    private var shareText: String { ShareSummary.text(shown) }
 
     private func confidenceText(_ value: String) -> String {
         switch value {
@@ -254,7 +252,10 @@ struct OutfitResultView: View {
     private func prepare() {
         guard !prepared else { return }
         prepared = true
-        selected = Set(shown.items.indices.filter { Wardrobe.match(shown.items[$0], in: garments) == nil })
+        // Unsicher Erkanntes ist nicht vorausgewählt: erst bestätigen oder korrigieren (Messlatte Nr. 37).
+        selected = Set(shown.items.indices.filter {
+            Wardrobe.match(shown.items[$0], in: garments) == nil && !Unconfirmed.needsCheck(shown.items[$0])
+        })
     }
 
     private func save() {
@@ -494,5 +495,17 @@ struct LookDetailView: View {
         .screenBackground()
         .navigationTitle(look.date.formatted(date: .abbreviated, time: .omitted))
         .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// Teilen-Text eines Ergebnisses. Nr. 38: nur Worte aus der Auswertung, keine geschätzten Zahlen; Unsicheres wird genannt (Nr. 37).
+enum ShareSummary {
+    static func text(_ analysis: OutfitAnalysis) -> String {
+        var lines = [analysis.rating.verdict, analysis.rating.summary]
+        lines.append("\(T("result.colors")): \(analysis.rating.colors.title) · \(T("result.coherence")): \(analysis.rating.coherence.title) · \(T("result.occasion")): \(analysis.rating.occasionMatch.title)")
+        if let tip = analysis.improvements.first?.tip { lines.append(T("result.share.tip", tip)) }
+        if let note = Unconfirmed.shareNote(analysis) { lines.append(note) }
+        lines.append(T("result.share.footer"))
+        return lines.joined(separator: "\n")
     }
 }

@@ -86,35 +86,42 @@ enum Wardrobe {
         guard ((try? context.fetchCount(FetchDescriptor<Garment>())) ?? 0) == 0 else { return }
         let day: TimeInterval = 86_400
         let now = Date.now
+        @discardableResult
         func add(_ name: String, _ cat: GarmentCategory, _ color: String, _ hex: String, _ formality: Int, _ warmth: Warmth,
-                 _ occasions: [Occasion], price: Double?, wears: Int, lastDays: Double?, addedDays: Double, photo: String? = nil) {
+                 _ occasions: [Occasion], price: Double?, wears: Int, lastDays: Double?, addedDays: Double, photo: String? = nil, check: Bool = false) -> Garment {
             // Freie Fotos (CC0, Herkunft in qa/beispielfotos/Stilfaden/LIZENZEN.md), ohne Gesicht und ohne Marke.
             let data = photo.flatMap { Bundle.main.url(forResource: $0, withExtension: "jpg") }.flatMap { try? Data(contentsOf: $0) }
             let g = Garment(name: name, category: cat, colorName: color, colorHex: hex, formality: formality, warmth: warmth, occasions: occasions, price: price, photo: data)
+            g.needsCheck = check
             g.wearCount = wears
             g.lastWorn = lastDays.map { now.addingTimeInterval(-$0 * day) }
             g.addedAt = now.addingTimeInterval(-addedDays * day)
             context.insert(g)
+            return g
         }
         let de = Locale.current.language.languageCode?.identifier == "de"
-        add(de ? "Weiße Oxford-Bluse" : "White oxford shirt", .top, de ? "Weiß" : "White", "#F4F1EA", 3, .light, [.work, .casual, .date], price: 39, wears: 24, lastDays: 3, addedDays: 200)
+        let blouse = add(de ? "Weiße Oxford-Bluse" : "White oxford shirt", .top, de ? "Weiß" : "White", "#F4F1EA", 3, .light, [.work, .casual, .date], price: 39, wears: 24, lastDays: 3, addedDays: 200)
         add(de ? "Feinstrick-Pullover Salbei" : "Sage fine-knit jumper", .top, de ? "Salbei" : "Sage", "#9CAF88", 3, .medium, [.work, .casual], price: 59, wears: 9, lastDays: 6, addedDays: 120)
-        add(de ? "Gestreiftes Langarmshirt" : "Striped long-sleeve tee", .top, de ? "Marine/Weiß" : "Navy/white", "#2B3A55", 2, .light, [.casual, .outdoor], price: 25, wears: 31, lastDays: 1.5, addedDays: 300)
+        let striped = add(de ? "Gestreiftes Langarmshirt" : "Striped long-sleeve tee", .top, de ? "Schwarz/Weiß" : "Black/white", "#2B2B2B", 2, .light, [.casual, .outdoor], price: 25, wears: 31, lastDays: 1.5, addedDays: 300, photo: "demo-shirt-streifen")
         add(de ? "Bordeaux-Seidentop" : "Burgundy silk top", .top, "Bordeaux", "#6E1F33", 4, .light, [.date, .festive], price: 79, wears: 2, lastDays: 120, addedDays: 160)
-        add(de ? "Dunkle Straight-Jeans" : "Dark straight jeans", .bottom, de ? "Dunkelblau" : "Dark blue", "#1F2A44", 2, .medium, [.casual, .date, .outdoor], price: 89, wears: 46, lastDays: 1.5, addedDays: 400)
-        add(de ? "Camel-Stoffhose" : "Camel trousers", .bottom, "Camel", "#B8875A", 4, .medium, [.work, .date], price: 69, wears: 11, lastDays: 6, addedDays: 150)
+        let darkJeans = add(de ? "Dunkle Straight-Jeans" : "Dark straight jeans", .bottom, de ? "Dunkelblau" : "Dark blue", "#1F2A44", 2, .medium, [.casual, .date, .outdoor], price: 89, wears: 46, lastDays: 1.5, addedDays: 400)
+        let greenTrousers = add(de ? "Dunkelgrüne Bundfaltenhose" : "Dark green pleated trousers", .bottom, de ? "Dunkelgrün" : "Dark green", "#1F3A2E", 4, .medium, [.work, .date], price: 69, wears: 11, lastDays: 6, addedDays: 150, photo: "demo-hose-dunkelgruen")
         add(de ? "Schwarzes Midikleid" : "Black midi dress", .dress, de ? "Schwarz" : "Black", "#1B1B1D", 4, .light, [.festive, .date, .work], price: 95, wears: 5, lastDays: 95, addedDays: 220, photo: "demo-kleid-schwarz")
-        add(de ? "Weiße Leder-Sneaker" : "White leather sneakers", .shoes, de ? "Weiß" : "White", "#F2F2F0", 2, .medium, [.casual, .work, .date], price: 110, wears: 58, lastDays: 1.5, addedDays: 380)
-        add(de ? "Braune Loafer" : "Brown loafers", .shoes, de ? "Braun" : "Brown", "#5A3A25", 4, .medium, [.work, .date, .festive], price: 129, wears: 14, lastDays: 6, addedDays: 210)
+        let sneakers = add(de ? "Weiße Sneaker" : "White sneakers", .shoes, de ? "Weiß" : "White", "#F2F2F0", 2, .medium, [.casual, .work, .date], price: 110, wears: 58, lastDays: 1.5, addedDays: 380, photo: "demo-sneaker-weiss")
+        let loafers = add(de ? "Braune Loafer" : "Brown loafers", .shoes, de ? "Braun" : "Brown", "#5A3A25", 4, .medium, [.work, .date, .festive], price: 129, wears: 14, lastDays: 6, addedDays: 210)
         add(de ? "Wollmantel Anthrazit" : "Charcoal wool coat", .outerwear, de ? "Anthrazit" : "Charcoal", "#3A3B3F", 4, .warm, [.work, .date, .festive], price: 189, wears: 22, lastDays: 6, addedDays: 330)
         add(de ? "Cremefarbener Grobstrick-Pullover" : "Cream chunky-knit jumper", .top, de ? "Creme" : "Cream", "#E6DCC8", 2, .warm, [.casual, .outdoor], price: 49, wears: 12, lastDays: 4, addedDays: 90, photo: "demo-strickpullover-creme")
         add(de ? "Helle Skinny-Jeans" : "Light skinny jeans", .bottom, de ? "Hellblau" : "Light blue", "#8EAACB", 2, .medium, [.casual, .outdoor], price: 49, wears: 19, lastDays: 4, addedDays: 260, photo: "demo-jeans-hell")
-        add(de ? "Graue Hahnentritt-Stoffhose" : "Grey houndstooth trousers", .bottom, de ? "Grau" : "Grey", "#7D7A76", 4, .medium, [.work, .date], price: 79, wears: 7, lastDays: 9, addedDays: 140, photo: "demo-stoffhose-grau")
-        add(de ? "Senfgelber Schal" : "Mustard scarf", .accessory, de ? "Senf" : "Mustard", "#D1A23A", 2, .warm, [.casual, .outdoor], price: nil, wears: 0, lastDays: nil, addedDays: 60)
+        let trousers = add(de ? "Graue Hahnentritt-Stoffhose" : "Grey houndstooth trousers", .bottom, de ? "Grau" : "Grey", "#7D7A76", 4, .medium, [.work, .date], price: 79, wears: 7, lastDays: 9, addedDays: 140, photo: "demo-stoffhose-grau")
+        add(de ? "Senfgelber Schal" : "Mustard scarf", .accessory, de ? "Senf" : "Mustard", "#D1A23A", 2, .warm, [.casual, .outdoor], price: nil, wears: 0, lastDays: nil, addedDays: 60, check: true)
+
+        // Eine selbst gebaute Kombi („Deine Kombi“).
+        OwnOutfits.add([striped.uid, greenTrousers.uid, sneakers.uid])
 
         // Eine Woche "getragen" für Serie und Verlauf.
         for offset in 1...4 {
-            context.insert(WearEvent(date: now.addingTimeInterval(-Double(offset) * day), occasion: offset % 2 == 0 ? .work : .casual, garmentIDs: []))
+            context.insert(WearEvent(date: now.addingTimeInterval(-Double(offset) * day), occasion: offset % 2 == 0 ? .work : .casual,
+                                     garmentIDs: offset % 2 == 0 ? [blouse.uid, trousers.uid, loafers.uid] : [striped.uid, darkJeans.uid, sneakers.uid]))
         }
         if let url = Bundle.main.url(forResource: "DemoOutfit", withExtension: "json"),
            let data = try? Data(contentsOf: url),

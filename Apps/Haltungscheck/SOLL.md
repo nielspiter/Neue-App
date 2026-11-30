@@ -41,6 +41,30 @@ Stand: Sammelzweig `46e78ba2`, App-Code `996f4f4d` (22:35 UTC), 10 Fotos von 22:
 4. Kein A17-Abfang-Test, keine einzige Messung der Erkennung. „Nicht beurteilbar“ ist hier der wichtigste Schutz und ungemessen.
 5. Für den Inhaber vor dem Einreichen: Körperfotos gehen an einen KI-Dienst, dazu Trainingsrat; beides gehört in die gebündelte Rechtsprüfung.
 
+### Nachsehen zur zweiten Prüfung (2026-11-30, 02:35 UTC, Sammelzweig `523c2f81`, Fotos von 23:46 und 00:23 UTC)
+
+**Geprüfte Punktzahl (F3.2): 81,1 von 100** (vorher 75,0) · Teil A 31,4 (33 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 34,7 (33 von 38). Produkt 29 von 34, Genauigkeit 4 von 8. Diese Zahl gilt. Nicht einreichbar.
+
+**Behoben und mit Bild belegt:** Neutrale Marken statt grüner Haken, „Tiefe in diesem Foto: erreicht“ in Grau. „Nicht beurteilbar“ als eigenes Ergebnis („Weite Kleidung verdeckt Knie, Hüfte oder Rücken. Diese Aufnahme zählt nicht als Analyse“) mit vier Schritten zum neuen Foto und dem Satz zu Schmerzen. Schmerz-Hinweis im Ergebnis, wenn der Nutzer Schmerzen erwähnt. Selbstauslöser mit Umriss und Ton. Säulen im Verlauf. Plan mit richtigem Enddatum. **A17 ist erfüllt** (`Tests/DataSheetTests.swift`: nur Übung, Prüfpunkt, Fotos, Erfahrung, Beschreibung, Frage; ohne Plan keine persönlichen Angaben).
+
+**Rest**
+1. Bild `4c` („Mit Foto“) zeigt die Figur auf schwarzem Grund, kein Foto. Dass das eigene Foto wirklich darunter liegt, ist damit nicht belegt (teilweise).
+2. Keine einzige Messung der Erkennung. „Nicht beurteilbar“ und die Fehlerbilder sind der Kern und ungemessen; das ist der Abstand zu 85.
+3. Größte Schrift nur für die Bezahlseite; drei alte Bilder (Fragebogen, Übungen, Zustimmung).
+4. Rechtsfrage Körperfotos und Trainingsrat für den Inhaber vor dem Einreichen.
+
+**Nachtrag 03:10 UTC (Sammelzweig `0b05c90e`, Fotos von 00:57 UTC):** Der Umschalter „Mit Foto | Nur Figur“ ist mit einem fotoähnlichen Beispiel und der Figur darüber belegt. Größte Schrift ist für Training, Ergebnis und Verlauf belegt. Die Erklärung zu den drei Bildern mit altem Datum (jedes Mal neu erzeugt, aber unverändert) nehme ich an, sie zählen. **Geprüfte Punktzahl (F3.2): 82,2 von 100** (vorher 81,1) · Teil A 31,4 (33 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 35,8 (34 von 38). Produkt 29 von 34, Genauigkeit 4 von 8. Diese Zahl gilt. Nicht einreichbar. A19 bleibt „teilweise“: Bei größter Schrift ist im Verlauf „Fersen heben ab, Noch nicht ti…“ abgeschnitten, und im Ergebnis verdecken die zwei festen Knöpfe gut ein Drittel des Bildschirms, der Hinweis zur Herkunft der Gradzahlen ist nur angeschnitten zu sehen. Offen bleibt vor allem die Messung der Erkennung.
+
+**Nachtrag 30.11.2026 (Sammelzweig `11bb2954`, App-Code `3dddbce3`, Bilder von 01:18 UTC, nur Code und Bilder)**
+
+Neue Punktzahl: **83,2** (vorher 82,2) · Teil A 34 von 42, Teil B 6 von 8, eigenes Soll 34 von 38. Getrennt: Produkt 30 von 34, Genauigkeit 4 von 8.
+
+- A19 jetzt erfüllt: Bild `6b` zeigt die Liste der behobenen Fehlerbilder ganz, ohne Kürzung. Bild `4f` hat bei größter Schrift keine feste Knopfleiste mehr, das Ergebnis ist frei lesbar.
+- Vorbehalt ohne Abzug: Dass die Knöpfe am Ende der Seite stehen, sieht man im Bild nicht (die Seite ist länger als der Ausschnitt). Das gehört in den iPhone-Test.
+- Unverändert offen: keine Messung der Erkennung (Genauigkeit 4 von 8), rechtliche Prüfung zu Körperfotos und Trainingshinweisen, iPhone-Test.
+
+Nicht einreichbar. Ohne Messung bringen weitere kleine Runden keine Punkte mehr.
+
 Quelle der Marktdaten: `docs/branche/03-koerper-aussehen.md`, Abschnitt „Haltungscheck“ und „Gruppenübergreifende
 Lehren“. Steckbrief: `docs/WELLE2.md`, Zeile 19. Gruppe der Messlatte: B3.
 
@@ -261,4 +285,5 @@ Blickwinkel, Sicherheitsstufe heißt „Klare / Mittlere / Unklare Sicht“ stat
 | --- | --- | --- | --- |
 | Vorab | 2026-11-28 | keine | Bauvorgabe geschrieben |
 | 1 | 2026-11-28 | 80 | Bauvorgabe umgesetzt: keine Punkte für die Person, Winkel als Bereich, höchstens drei Fehlerbilder mit Sicherheitsstufe, „Das zuerst ändern“, Erinnerung in einer Woche, beurteilter Moment, Skizze je Übung, beide Wege auf der Startseite, Startbild im Video, Fragebogen von neun auf fünf Schritte |
-| Urteil 1 | 2026-11-29 | wartet auf Gegenprüfung | Urteil Runde 1 (Claude statt Astra, Abschnitt E) umgesetzt, ohne KI-Lauf: Gradzahlen nur aus Gelenkpunkten des iPhones mit Herkunft (Ergebnis, Verlauf, Teilen, Export, mit Test); „Nicht beurteilbar“ als eigenes Ergebnis (schräger Winkel, Körper angeschnitten, weite Kleidung, unklare Sicht, zu dunkel) mit „So fotografierst du es neu“, zählt nicht als Aufnahme; nie ein grünes Gesamturteil, sondern „In diesem Moment nichts Auffälliges gesehen“, Schmerz-Hinweis im Ergebnis; eigenes Foto unter der Figur umschaltbar; ein Aufnahme-Knopf auf „Training“, klassische Leiste mit Wörtern ohne schwebenden Knopf; Ergebnis mit zwei Aktionen, Rest im Menü oben; Verlauf als Säulen mit Achse, „Behoben“ groß; zwei Stufen „Sicher gesehen“ / „Bitte neu prüfen“; Umriss in der Kamera, eigener Selbstauslöser (10 s, Ton) für Foto und Video; Plan-Seite mit erstem Schritt und Knopf „Erste Übung aufnehmen“, Beispieldaten im laufenden Plan |
+| Urteil 1 | 2026-11-29 | wartet auf Gegenprüfung (gebaut 4db0e54a, Nachbesserung 0c0411e2) | Urteil Runde 1 (Claude statt Astra, Abschnitt E) umgesetzt, ohne KI-Lauf: Gradzahlen nur aus Gelenkpunkten des iPhones mit Herkunft (Ergebnis, Verlauf, Teilen, Export, mit Test); „Nicht beurteilbar“ als eigenes Ergebnis (schräger Winkel, Körper angeschnitten, weite Kleidung, unklare Sicht, zu dunkel) mit „So fotografierst du es neu“, zählt nicht als Aufnahme; nie ein grünes Gesamturteil, sondern „In diesem Moment nichts Auffälliges gesehen“, Schmerz-Hinweis im Ergebnis; eigenes Foto unter der Figur umschaltbar; ein Aufnahme-Knopf auf „Training“, klassische Leiste mit Wörtern ohne schwebenden Knopf; Ergebnis mit zwei Aktionen, Rest im Menü oben; Verlauf als Säulen mit Achse, „Behoben“ groß; zwei Stufen „Sicher gesehen“ / „Bitte neu prüfen“; Umriss in der Kamera, eigener Selbstauslöser (10 s, Ton) für Foto und Video; Plan-Seite mit erstem Schritt und Knopf „Erste Übung aufnehmen“, Beispieldaten im laufenden Plan |
+| Urteil 1b | 2026-11-30 | Prüfer 81,1 (vorher 75,0) | Neutrale Marken statt grüner Haken, Belegbilder für „nicht beurteilbar“, Schmerz-Hinweis, Selbstauslöser, Abfang-Test zum Datenblatt. Danach: Umschalter „Mit Foto / Nur Figur“ zeigt beide Wörter, Beispielbild wie ein Foto (Wand, Boden, Person), größte Schrift auch für Training, Ergebnis und Verlauf. Bilder 1, 1b und 3-zustimmung sind bei jedem Lauf neu erstellt, aber Byte für Byte gleich geblieben (Fragebogen und Zustimmung unverändert), deshalb tragen sie ein älteres Datum. Die Erkennung am echten Menschen wartet auf KI-Guthaben. |

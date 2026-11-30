@@ -5,8 +5,23 @@ import PhotoCore
 /// Monatsansicht der getragenen Tage, als Stiche in einem Stoffraster.
 struct WearMonthCard: View {
     @Environment(\.theme) private var theme
-    let dates: [Date]
+    let events: [WearEvent]
+    let garments: [Garment]
     @State private var month = Date.now
+    /// Angetippter Tag: darunter steht, was an dem Tag getragen wurde, als Bild.
+    @State private var selectedDay: Int?
+
+    private var dates: [Date] { events.map(\.date) }
+
+    private func pieces(on day: Int) -> [Garment] {
+        var seen = Set<UUID>()
+        return events
+            .filter { Calendar.current.isDate($0.date, equalTo: month, toGranularity: .month)
+                && Calendar.current.component(.day, from: $0.date) == day }
+            .flatMap(\.garmentIDs)
+            .filter { seen.insert($0).inserted }
+            .compactMap { id in garments.first { $0.uid == id } }
+    }
 
     private var marks: [Int: Int] { WearCalendar.days(dates, in: month) }
 
@@ -33,31 +48,54 @@ struct WearMonthCard: View {
                         Text(symbol).font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
                     }
                     ForEach(0..<layout.leading, id: \.self) { _ in Color.clear.frame(height: 30) }
-                    ForEach(1...layout.count, id: \.self) { day in
-                        let worn = marks[day] ?? 0
-                        ZStack {
-                            Circle()
-                                .fill(worn > 0 ? AnyShapeStyle(theme.accent) : AnyShapeStyle(Color.secondary.opacity(0.08)))
-                            if worn == 0 {
-                                Circle().strokeBorder(Color.secondary.opacity(0.25), style: StrokeStyle(lineWidth: 1, dash: [2, 2]))
-                            }
-                            Text("\(day)").font(.caption2.weight(worn > 0 ? .bold : .regular))
-                                .foregroundStyle(worn > 0 ? theme.onAccent : Color.secondary)
-                        }
-                        .frame(height: 30)
-                        .accessibilityLabel(worn > 0 ? T("month.day.worn", day) : "\(day)")
-                    }
+                    ForEach(1...layout.count, id: \.self) { day in dayCell(day) }
                 }
-                Text(T("month.summary", marks.count)).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                if let selectedDay {
+                    let worn = pieces(on: selectedDay)
+                    VStack(alignment: .leading, spacing: 6) {
+                        if worn.isEmpty {
+                            Text(T("month.day.none")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                        } else {
+                            OutfitPhotoStrip(pieces: worn, height: 90, corner: 10)
+                            Text(worn.map(\.name).joined(separator: " · ")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                        }
+                    }
+                    .transition(.opacity)
+                }
+                Text(T(selectedDay == nil ? "month.summary.tap" : "month.summary", marks.count)).font(theme.font(.footnote)).foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
         .stitched()
     }
 
+    private func dayCell(_ day: Int) -> some View {
+        let worn = marks[day] ?? 0
+        return Button {
+            Haptics.tick()
+            withAnimation(.snappy) { selectedDay = selectedDay == day ? nil : day }
+        } label: {
+            ZStack {
+                Circle().fill(worn > 0 ? AnyShapeStyle(theme.accent) : AnyShapeStyle(Color.secondary.opacity(0.08)))
+                if worn == 0 {
+                    Circle().strokeBorder(Color.secondary.opacity(0.25), style: StrokeStyle(lineWidth: 1, dash: [2, 2]))
+                }
+                Text("\(day)").font(.caption2.weight(worn > 0 ? .bold : .regular))
+                    .foregroundStyle(worn > 0 ? theme.onAccent : Color.secondary)
+                if selectedDay == day {
+                    Circle().strokeBorder(theme.accentSecondary, lineWidth: 2).padding(-3)
+                }
+            }
+            .frame(height: 30)
+        }
+        .buttonStyle(.plain)
+        .disabled(worn == 0)
+        .accessibilityLabel(worn > 0 ? T("month.day.worn", day) : "\(day)")
+    }
+
     private func shift(_ months: Int) {
         if let next = Calendar.current.date(byAdding: .month, value: months, to: month) {
-            withAnimation(.snappy) { month = next }
+            withAnimation(.snappy) { month = next; selectedDay = nil }
         }
     }
 }

@@ -115,6 +115,11 @@ struct RootView: View {
             }
         }
         .reviewPrompt(core: core, isBusy: showScan)
+        .overlay {
+            if let kind = ScreenshotSupport.shotView {
+                ScreenshotPreview(kind: kind)
+            }
+        }
         // Öffnet den Analyse-Ablauf für Bildschirmfotos (`-shotScan YES`).
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
             guard wants else { return }

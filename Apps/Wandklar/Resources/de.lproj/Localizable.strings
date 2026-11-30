@@ -7,9 +7,9 @@
 "common.cancel" = "Abbrechen";
 "common.save" = "Sichern";
 "common.done" = "Fertig";
-"q.welcome.title" = "Fleck an der Wand? Gleich wissen, was es ist.";
-"q.welcome.sub" = "Wandklar schätzt aus einem Foto ein, ob es Schimmel, Feuchte oder ein Bauschaden ist, und begleitet dich, bis die Stelle weg ist.";
-"q.welcome.b1" = "Befund mit Ursache, Größe und Dringlichkeit";
+"q.welcome.title" = "Fleck an der Wand? Schnell einschätzen, was es sein könnte.";
+"q.welcome.sub" = "Wandklar schätzt aus einem Foto ein, ob es nach Schimmel, Feuchte oder einem Bauschaden aussieht, und begleitet dich, bis die Stelle weg ist.";
+"q.welcome.b1" = "Einschätzung mit möglicher Ursache, grober Größe und Dringlichkeit";
 "q.welcome.b2" = "Fotoverlauf je Stelle: Wächst es oder wird es kleiner?";
 "q.welcome.b3" = "Lüftungsplan und fertige Mängelanzeige für den Vermieter";
 "q.housing.title" = "Wie wohnst du?";
@@ -422,3 +422,12 @@
 "letter.size.measured" = "Die betroffene Fläche ist nach meiner Messung %@ groß.";
 "letter.reservation" = "Die Einschätzung beruht auf meinen Fotos und ist kein Gutachten; eine fachliche Prüfung steht noch aus.";
 "scan.tip.scale" = "Für eine echte Größe: Zollstock oder eine Münze neben die Stelle legen.";
+"profile.data" = "Deine Stellen";
+"profile.data.open" = "Offene Stellen";
+"profile.data.resolved" = "Erledigte Stellen";
+"profile.data.photos" = "Fotos im Verlauf";
+"profile.data.footer" = "Stellen, Fotos und Messwerte liegen nur auf diesem iPhone. Löschen kannst du alles weiter unten.";
+"profile.limits" = "Was Wandklar nicht kann";
+"profile.limits.1" = "Aus einem Foto ist Schimmel immer nur ein Verdacht. Sicher ist erst eine Prüfung vor Ort.";
+"profile.limits.2" = "Die Größe aus Fotos ist grob. Für genaue Zahlen selbst nachmessen.";
+"profile.limits.3" = "Bei Beschwerden wie Husten oder Atemnot ersetzt die App keinen Arzt.";

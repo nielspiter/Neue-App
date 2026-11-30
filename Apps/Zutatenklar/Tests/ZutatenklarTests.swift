@@ -263,6 +263,20 @@ final class ZutatenklarTests: XCTestCase {
         XCTAssertTrue(text.contains("E471"))
     }
 
+    /// A12: Kein Text der App nennt den günstigen Fall pauschal „passt“ / „fits“ (nur „passt nicht“ / „does not fit“ ist erlaubt).
+    func testNoBareFitsWordInAnyText() throws {
+        for lang in ["de", "en"] {
+            let url = try XCTUnwrap(Bundle.main.url(forResource: "Localizable", withExtension: "strings", subdirectory: nil, localization: lang))
+            let plist = try PropertyListSerialization.propertyList(from: Data(contentsOf: url), format: nil)
+            let table = try XCTUnwrap(plist as? [String: String])
+            let pattern = try NSRegularExpression(pattern: #"\bpasst\b(?! nicht)|(?<!not )\bfits\b"#, options: [.caseInsensitive])
+            for (key, value) in table {
+                let range = NSRange(value.startIndex..., in: value)
+                XCTAssertNil(pattern.firstMatch(in: value, range: range), "\(lang) \(key): \(value)")
+            }
+        }
+    }
+
     func testNoReligiousRulingInTexts() throws {
         for lang in ["de", "en"] {
             let url = try XCTUnwrap(Bundle.main.url(forResource: "Localizable", withExtension: "strings", subdirectory: nil, localization: lang))
@@ -321,7 +335,11 @@ final class ZutatenklarTests: XCTestCase {
         XCTAssertFalse(single.contains(T("product.fits")))
         XCTAssertTrue(single.contains(T("note.partial")))
         // A12: Das Schild in Regal und Einkaufsliste sagt nie pauschal „passt“, sondern nur, dass nichts Fragliches gefunden wurde.
-        XCTAssertNotEqual(CheckStatus.fits.word, T("verdict.fits"))
+        // Und kein Wort für den günstigen Fall sagt pauschal „passt“ (Ergebnis, Lexikon, „damals …“, Export).
+        for word in [CheckStatus.fits.word, Verdict.fits.word] {
+            XCTAssertFalse(["passt", "fits"].contains(word.lowercased()), word)
+        }
+        XCTAssertFalse(ShelfExport.text([Check(reading: full, photo: nil)], profile: halal).lowercased().contains("· passt ·"))
         // Einkaufsliste: derselbe Zustand.
         check.onList = true
         let shopping = ShelfExport.shoppingList([check], profile: halal)

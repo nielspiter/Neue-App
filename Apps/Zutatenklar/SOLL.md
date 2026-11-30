@@ -67,6 +67,16 @@ Stand: Sammelzweig `65e15551`, App-Code `65f6d18b` (22:09 UTC), 13 Fotos von 22:
 
 **Nachtrag 02:15 UTC (Sammelzweig `3a6ad2b3`, Fotos `6-regal` und `6-einkaufsliste` von 23:44 UTC):** Das Schild heißt in Regal und Einkaufsliste jetzt „nichts Fragliches gefunden“, gleich wie die Überschrift. Rest: `verdict.fits` heißt in den Texten weiter „passt“ und wird über `Rules.swift` noch ausgegeben (zum Beispiel im Satz „Schon am … geprüft: damals passt“ und möglicherweise im Text-Export). Bitte auch dort angleichen und mit einem Test absichern, dass das Wort „passt“ allein nirgends mehr hinausgeht. Punktzahl bleibt 84,6; A12 bleibt „teilweise“, bis das erledigt ist und ein verdeckter Freigabe-Satz gelaufen ist.
 
+### Zweites Nachsehen (2026-11-30, 02:50 UTC, Sammelzweig `7a03bc03`)
+
+**Geprüfte Punktzahl (F3.2): 85,6 von 100** (vorher 84,6) · Teil A 32,4 (34 von 42) · Teil B 16,7 (5 von 6) · Eigenes Soll 36,5 (31 von 34). Produkt 28 von 34, Genauigkeit 6 von 8. Diese Zahl gilt.
+
+**85 Punkte heißt nicht einreichbar.** Es fehlen: ein verdeckter Freigabe-Satz ohne Sperrfehler mit dem Veröffentlichungs-Modell, Nachfragen mit echter KI, der Test am iPhone, die kurze Rechtsprüfung der Aussagen zu Halal und Allergenen und das Ja des Inhabers.
+
+**A12 ist wieder erfüllt:** Die günstige Stufe heißt überall „nichts Fragliches“ (`verdict.fits`), ein Test stellt sicher, dass „passt“ oder „fits“ allein nicht mehr hinausgeht. Meine zweite Bedingung (verdeckter Freigabe-Satz) nehme ich als Bedingung für die Punktzahl zurück: Nach Messlatte Nr. 36 gibt es dafür in der Testphase keinen Abzug, und der Entwicklungs-Satz (10 von 11, kein Sperrfehler) liegt vor. Für die Freigabe bleibt sie bestehen.
+
+**Kleiner Rest:** Die Begrüßung sagt in beiden Sprachen noch „Jede Zutat mit Grund: passt, fraglich oder passt nicht“ (`q.welcome.b1`). Der Test prüft nur die ausgegebenen Stufen, nicht diesen Satz.
+
 Quelle der Marktdaten: `docs/branche/02-etiketten-familie.md`, Abschnitt „Zutatenklar“, dazu die gruppenübergreifenden
 Lehren dort. Gruppe der Messlatte: B2 (Etiketten, Vorsicht und Familie). Steckbrief: `docs/WELLE2.md`, Zeile 27
 (Ordner `Zutatenklar`, Proxy-ID `halal`).
@@ -358,3 +368,5 @@ Karte „Zutaten prüfen“, dort den schwebenden Knopf ausblenden oder die Kart
 | 5 | 2026-11-29 | (wartet auf Gegenprüfung, Urteil 1 Abschnitt E) | Urteil Runde 1 umgesetzt: eigener Zustand „nicht vollständig gelesen“ in Ergebnis, Regal, Start, Teilen, Einkaufsliste (Test); Begrüßung mit echtem Beispiel; „Nächstes Produkt“ mit offener Kamera; schon geprüftes Produkt am Namen erkannt (mit Datum, Test); Regal mit Packungsbild, ohne schwebenden Knopf; Prüfprofil-Seite kurz mit „Genauer“; Lexikon schreibt Einstufung aus, „Für mich“ vorgewählt; zweites Foto bei abgeschnittener Liste; Teilen als Bildkarte mit Datum und Tabellenstand; Einkaufsliste aus gemerkten Produkten; Ergebnis-Fotos für passt nicht, fraglich, unvollständig |
 | 6 | 2026-11-29 | 83,2 nach Urteil 1 (Gegenprüfung hebc7k 65e15551) | Restpunkte 3–5 des Prüfers und Nr. 38: Nachfragen mit fester Antwort und an den fünf Testzutaten getestet (ohne Guthaben); Fotos von Einkaufsliste und Teilen-Karte; „Die ersten 10 Prüfungen sind gratis“, „1 Zutat“; KI-Einordnung überall als „laut KI vermutet“ (Ergebnis, Export, Karte, Test) |
 | 7 | 2026-11-29 | 84,6 nach Gegenprüfung a0954ab9 | A12: Schild in Regal, Start und Einkaufsliste heißt jetzt „nichts Fragliches gefunden“ statt „passt“, wie die Gruppen-Überschrift (Test). Offen: verdeckter Freigabe-Satz (braucht Guthaben) |
+| 8 | 2026-11-29 | 84,6 (Gegenprüfung hebc7k 5929a9bb) | A12: auch die Stufe je Zutat und je Ernährungsweise heißt „nichts Fragliches“ statt „passt“ (Ergebnis, Lexikon, „damals …“, Export); Test |
+| 9 | 2026-11-30 | 85,6 (Gegenprüfung hebc7k 449ce675) | A12-Rest: Begrüßungssatz ohne „passt“; Test prüft alle Texte beider Sprachen auf ein pauschales „passt“/„fits“ |

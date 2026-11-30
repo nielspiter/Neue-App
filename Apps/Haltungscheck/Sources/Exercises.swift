@@ -49,7 +49,8 @@ enum AngleStatus: Int, Comparable {
 
     var symbol: String {
         switch self {
-        case .ok: return "checkmark.circle.fill"
+        // Neutrale Marke statt grünem Haken: im Ziel heißt nur „in diesem Foto im Bereich“, nicht „richtig gemacht“.
+        case .ok: return "smallcircle.filled.circle"
         case .watch: return "exclamationmark.circle.fill"
         case .fix: return "xmark.octagon.fill"
         }

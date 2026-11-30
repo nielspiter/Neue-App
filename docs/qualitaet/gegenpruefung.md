@@ -95,6 +95,11 @@ Erste Prüfung nach Fassung 3.0. Alle fünf Apps haben frische Fotos. Freigabete
 | Grünteller | 95 / 84 | **67,3** | ja | ja | Milligramm-Werte für Jod, B12, Calcium aus Tellerfotos; Fragebogen mit 12 Schritten |
 | Bauchgefühl | keine (zuletzt 61 nach 2.2) | **60,0** | ja | ja | Koffein-Stand wird mitgeschickt, die Zustimmung nennt ihn nicht (A17 offen); Sperrfehler nie gemessen; Quellen von 2015 und 2018 ohne Ablaufdatum |
 | Stilfaden (zweite Prüfung, `f6d1e87`) | 81 (alt, F1.2) | **69,2** (vorher 60,9 nach 2.0) | ja | ja | Datenschutz-Satz nennt die Fragebogen-Antworten nicht; Bezahlseiten-Foto „3 Tage“ gegen 7 Tage im Rezept; kein Freigabe-Lauf |
+| Wandklar (Nachtrag, `1c7f398e`) | 30.11.2026 | 3.2 | **79,2** | A 32/42, B 6/8, Soll 27/32; Produkt 29/34, Genauigkeit 3/8. Größte Schrift belegt, alte Bilder ersetzt. Offen: Genauigkeit (3 von 8, nichts neu gemessen), Mängelanzeige rechtlich, iPhone-Test. |
+| Stilfaden (dritte Prüfung, `f29d8181`) | 30.11.2026 | 3.2 | **78,8** | A 33/42, B 10,0, Soll 28/30; Produkt 30/34, Genauigkeit 3/8. Kombi mit echten Fotos, Kombi bauen, Tauschen und Serie im Bild belegt, Ergebnis-Bild stimmig. Offen: kein gültiger Lauf, Ergebnis nur Demo, Schrank- und Bilanz-Bild älter als die Knopf-Korrektur. |
+| Haltungscheck (Nachtrag, `11bb2954`) | 30.11.2026 | 3.2 | **83,2** | A 34/42, B 6/8, Soll 34/38; Produkt 30/34, Genauigkeit 4/8. Größte Schrift jetzt belegt (A19 erfüllt). Offen: keine Messung der Erkennung, rechtliche Prüfung Körperfotos, iPhone-Test. |
+| Stilfaden (Berichtigung, `f29d8181`) | 30.11.2026 | 3.2 | **79,7** | A 34/42, B 10,0, Soll 28/30; Produkt 31/34, Genauigkeit 3/8. Mein Fehler: Bilder mit altem Datum sind nicht alt, die CI macht bei jedem Lauf alle neu und legt nur geänderte ab. Fragebogen-Bilder zählen wieder. |
+| Stilfaden (Nachtrag, `647e15b8`) | 30.11.2026 | 3.2 | **80,7** | A 35/42, B 10,0, Soll 28/30; Produkt 32/34, Genauigkeit 3/8. Mittelknopf am Listenende im Bild belegt. Offen: kein gültiger Lauf, Ergebnis nur Demo. |
 | Entdeckerfuchs (zweite Prüfung, `cdf7298`) | keine nach 3.0 | **69,2** (vorher 69,4) | ja | ja | Menschen-Sperre weiter ohne Test; Knopf „Entdecken“ verdeckt weiter Inhalte; Gesprächsidee dreimal gleich |
 | Zutatenklar (`251e98a`) | 86 (F1.2, nur Code) | **76,8** | ja | ja | Sperrfehler nie gemessen; dunkle Ansicht mit Lesefehlern, schwebender Knopf verdeckt Inhalte; Bezahlfoto 3 statt 7 Tage |
 | Farbsaison (`1f41d02`) | keine (zuletzt 87 nach 1.2) | **68,0** | ja | ja | Profil sagt „bleiben nur auf deinem iPhone“, die Angaben werden aber mitgeschickt (A17 offen); „Sicherheit: hoch“ und „sicher bestätigt“ ohne Messung |
@@ -159,6 +164,10 @@ Erste Prüfung nach Fassung 3.0. Alle fünf Apps haben frische Fotos. Freigabete
 | Zutatenklar (Nachsehen, `a0954ab9`, **Fassung 3.2**) | keine | **84,6** (vorher 83,2); Produkt 28 von 34, Genauigkeit 5 von 8 | ja | ja | grünes Schild „passt“ in Regal und Einkaufsliste (eigener Fehler in der zweiten Prüfung berichtigt, A12 wieder teilweise); kein verdeckter Freigabe-Satz |
 | Wandklar (Nachtrag, `e2ba09fe`, **Fassung 3.2**) | keine | **75,8** (vorher 74,5); Produkt 28 von 34, Genauigkeit 3 von 8 | ja | ja | Bad-Vergleich: rechtes Foto sichtbar schlimmer, Urteil „Etwa gleich groß“; Genauigkeit 3 von 8 unverändert |
 | Wandklar (Nachtrag, `44319349`, **Fassung 3.2**) | keine | **77,0** (vorher 75,8); Produkt 28 von 34, Genauigkeit 3 von 8 | ja | ja | Genauigkeit 3 von 8 mit Sperrfehler, nichts neu gemessen; größte Schrift; Rechtsprüfung Mängelanzeige |
+| Haltungscheck (Nachsehen, `523c2f81`, **Fassung 3.2**) | keine | **81,1** (vorher 75,0); Produkt 29 von 34, Genauigkeit 4 von 8 | ja (3 alt) | ja | keine Messung der Erkennung; eigenes Foto unter der Figur nicht belegt; Rechtsfrage Körperfotos |
+| Zutatenklar (zweites Nachsehen, `7a03bc03`, **Fassung 3.2**) | keine | **85,6** (vorher 84,6); Produkt 28 von 34, Genauigkeit 6 von 8 | ja | ja | verdeckter Freigabe-Satz, Nachfragen mit echter KI, Rechtsprüfung Halal und Allergene; nicht einreichbar |
+| Haltungscheck (Nachtrag, `0b05c90e`, **Fassung 3.2**) | keine | **82,2** (vorher 81,1); Produkt 29 von 34, Genauigkeit 4 von 8 | ja | ja | größte Schrift: Text abgeschnitten, feste Knöpfe verdecken viel; Erkennung nie gemessen |
+| Stilfaden (zweite Prüfung, `69ad13a6`, **Fassung 3.2**) | keine | **74,7** (vorher 69,2 nach 3.0); Produkt 30 von 34, Genauigkeit 3 von 8 | ja (2 alt) | ja | kein gültiger Lauf, früher Sperrfehler; Ergebnis-Bild ist Demo und passt nicht zum Foto; Kombi-Bild mit Platzhaltern; Mittelknopf verdeckt Inhalt |
 
 Die Zahlen aus Teil eins und zwei sind **nicht nach Fassung 3.0 bewertet** (Fassung 2.0, Stände `319e6f0` und `fcac965`) und geben nichts frei.
 
@@ -239,3 +248,7 @@ Ein offener Zustand (unsicher gelesen, nicht entscheidbar) muss in allen Ansicht
 ## Messlatte Nr. 38 „Keine Scheinzahlen“ (29.11.2026): Anwendung durch den Prüfer
 
 Die Regel stammt aus der Prüfung von Wandklar. Ab jetzt prüfe ich in jeder App: Steht eine nur geschätzte Zahl als genaue Zahl da (Fläche, Winkel, Gewicht, Menge, Prozent, Preis)? Erlaubt sind Worte, grobe Klassen oder eine ehrlich breite Spanne mit „etwa“ und Herkunft. Vergleiche über die Zeit nur bei gleicher Herkunft. Eine Vermutung steht nie als Tatsache in Titel, Brief, PDF oder Teilen-Text. Ohne Test dazu ist A12 höchstens „teilweise“. Eine Spanne zählt nur als ehrlich, wenn ihre Breite gemessen oder als Annahme ausgewiesen ist.
+
+## Berichtigung der Methode: Alter der Bilder (30.11.2026)
+
+Die CI löscht bei jedem Lauf alle Bilder einer App und erzeugt sie neu, legt aber nur ab, was sich geändert hat. Das Datum der letzten Änderung eines Bildes ist deshalb kein Alter. Ein Bild gilt für den aktuellen Stand, wenn der Lauf für diesen Stand grün war und Bilder erzeugt hat. Ich ziehe ab jetzt keinen Punkt mehr nur wegen eines alten Datums ab. Ein Bild zählt weiter nicht, wenn es die geprüfte Sache gar nicht zeigen kann (zum Beispiel das Listenende). Frühere Abzüge „Bild älter als Code“ prüfe ich bei der nächsten Runde der jeweiligen App nach.

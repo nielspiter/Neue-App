@@ -5,6 +5,7 @@ import PhotoCore
 /// Ergebnis eines Technik-Checks: Foto mit Skelett und Winkeln, Punkte, Merksatz, Winkel mit Zielbereich, Fehlerliste.
 struct TechniqueResultView: View {
     @Environment(\.theme) private var theme
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
     @Environment(CoreServices.self) private var core
@@ -22,6 +23,8 @@ struct TechniqueResultView: View {
     var onAsk: ((String) -> Void)?
     /// Falsche Übung erkannt oder gewählt: Ablauf schließen und Übung neu wählen.
     var onOtherExercise: (() -> Void)?
+    /// Nur für Bildschirmfotos: gleich mit „Nur Figur“ öffnen.
+    var startsWithFigureOnly = false
 
     @State private var shownImage: UIImage?
     @State private var detection: PoseDetector.Detection?
@@ -57,6 +60,7 @@ struct TechniqueResultView: View {
         }
         .screenBackground()
         .task {
+            if startsWithFigureOnly { showsPhoto = false }
             previousFaults = previousPhoto?.faultCount
             if isDemo {
                 let pose = DemoArt.pose(for: exercise)
@@ -240,11 +244,15 @@ struct TechniqueResultView: View {
                 if isDemo { DemoPill() }
                 Text(T("result.estimate")).font(theme.font(.footnote)).foregroundStyle(.secondary)
                 MedicalDisclaimer(text: T("disclaimer"))
+                // Bei sehr großer Schrift stehen die Knöpfe am Ende statt fest unten, damit sie nicht ein Drittel verdecken.
+                if typeSize.isAccessibilitySize { actions }
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
         }
-        .safeAreaInset(edge: .bottom) { actions }
+        .safeAreaInset(edge: .bottom) {
+            if !typeSize.isAccessibilitySize { actions }
+        }
     }
 
     private var hitsText: String? {
@@ -258,6 +266,8 @@ struct TechniqueResultView: View {
             Label(exercise.title, systemImage: exercise.symbol)
                 .font(theme.font(.headline))
                 .foregroundStyle(theme.accent)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
             Spacer()
             Menu {
                 ShareLink(item: ExportFile.summary(exercise: exercise, analysis: analysis, hits: TechniqueMath.hits(results))) {
@@ -304,18 +314,15 @@ struct TechniqueResultView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: 380)
             if shownImage != nil, detection?.pose != nil {
-                Button {
-                    Haptics.tick()
-                    withAnimation(.easeInOut(duration: 0.2)) { showsPhoto.toggle() }
-                } label: {
-                    Label(showsPhoto ? T("result.figureOnly") : T("result.withPhoto"),
-                          systemImage: showsPhoto ? "figure.stand" : "photo")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 7)
-                        .background(.black.opacity(0.55), in: Capsule())
+                // Umschalter mit beiden Wörtern: man sieht immer, was gerade gezeigt wird.
+                Picker(T("result.view.a11y"), selection: $showsPhoto.animation(.easeInOut(duration: 0.2))) {
+                    Text(T("result.withPhoto")).tag(true)
+                    Text(T("result.figureOnly")).tag(false)
                 }
+                .pickerStyle(.segmented)
+                .frame(width: 210)
+                .padding(4)
+                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                 .padding(10)
             }
         }
@@ -457,9 +464,9 @@ struct TechniqueResultView: View {
             }
             Button(T("result.retake"), action: onRetake).buttonStyle(.secondary)
         }
-        .padding(.horizontal, 20)
+        .padding(.horizontal, typeSize.isAccessibilitySize ? 0 : 20)
         .padding(.vertical, 10)
-        .background(.bar)
+        .background(typeSize.isAccessibilitySize ? AnyShapeStyle(Color.clear) : AnyShapeStyle(.bar))
     }
 
     private func save() {
