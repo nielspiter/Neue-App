@@ -84,7 +84,9 @@ enum Recipe {
                 PaywallBenefit(systemImage: "slider.horizontal.3", text: T("paywall.b.range")),
                 PaywallBenefit(systemImage: "lightbulb.fill", text: T("paywall.b.tips"))
             ],
-            freeNote: T("paywall.free")
+            // G-20: vor dem Test die Zahl der Gratis-Schätzungen (aus `config.freeScans`, Foto und Text zählen gleich,
+            // insgesamt) und was ohne Abo frei bleibt. Im Test und mit Abo zählt der Kern nichts (`AccessGate`).
+            freeNote: T("paywall.free", config.freeScans)
         )
     }
 

@@ -298,7 +298,7 @@
 "text.footer" = "For the estimate your text and rounded open day values are sent, no photo. Counts like a photo analysis.";
 "paywall.b.text" = "Unlimited text descriptions instead of photos";
 "paywall.b.range" = "Range, fat question and correction with every estimate";
-"paywall.free" = "Always free, even without a subscription: diary, goals, progress, weekly check, reminders and export.";
+"paywall.free" = "Without a subscription: %d estimates by photo or text for free, in total and not per month. Unlimited during the trial and with a subscription. Free without a subscription and after the trial: search, barcode, label, your own numbers, diary, goals, progress, weekly check, reminders, export and deleting.";
 "today.addNoPhoto" = "No photo";
 "week.title" = "Nutrition";
 "week.tab.plan" = "My plan";
@@ -645,7 +645,7 @@
 "kern.consent.details" = "Each estimate sends: the meal photo (at most 1280 pixels, without location or camera data) or your text (at most 200 characters), rounded open kcal and protein, your optional description or correction, language and region, a fixed app key and a random device ID not linked to you (only to limit too many requests). Recipients: our relay server (Cloudflare, stores nothing), then the AI service. Purpose: this estimate only. Product and barcode search asks Open Food Facts separately, without photo and without device ID.";
 "kern.consent.decline" = "No, log without photo";
 "kern.consent.fine" = "Without consent nothing is sent. You can still log: with search, barcode or your own numbers.";
-"kern.failure.notCounted" = "This attempt does not count as an estimate. To log without AI, close this and use “Without photo”.";
+"kern.failure.notCounted" = "This attempt does not count as an estimate. After closing, log the meal right away by search or a kcal number; the time stays.";
 "fat.unknown" = "Not sure";
 "result.portion.of" = "%@ the photographed portion";
 "result.portion.reset" = "Back to 1 portion";
@@ -1325,3 +1325,32 @@
 "habits.last30" = "Last 30 days";
 "habits.thisWeek" = "%d/7 this week";
 "habits.ax" = "%1$@: on %2$d of 30 days, %3$d of 7 this week";
+
+/* Pflichtpunkte G-16 bis G-23 */
+"eaten.title" = "How much did you eat?";
+"eaten.all" = "All of it";
+"eaten.half" = "About half";
+"eaten.custom" = "Change amount";
+"undo.saved" = "%@ logged";
+"undo.deleted" = "%@ deleted";
+"undo.deletedMany" = "%d entries deleted";
+"ideas.own" = "An idea from your own foods";
+"ideas.pause" = "Pause ideas";
+"ideas.more" = "More about ideas";
+"ideas.skipToday" = "No ideas today";
+"ideas.paused" = "Ideas are paused. Turn them back on in Profile.";
+"ideas.skipped" = "No ideas today.";
+"ideas.showAgain" = "Show anyway";
+"ideas.profile.toggle" = "Food ideas on “Today”";
+"ideas.profile.footer" = "At most two small ideas, first from your favourites and foods you eat often. Off means paused until you turn them back on here.";
+"rescue.title" = "The estimate did not work";
+"rescue.body" = "Log the meal from %@ here: search, or just enter a kcal number. The time stays, nothing is counted twice.";
+"rescue.quick" = "Just enter a kcal number";
+"detail.amount" = "Correct the amount";
+"detail.amount.footer" = "Recalculates calories, protein, range and items at once, based on the current entry.";
+"detail.amount.a11y" = "Amount times %@";
+"weight.edit" = "Correct weigh-in";
+"weight.list.open" = "All weigh-ins";
+"weight.list.title" = "Weigh-ins";
+"weight.list.empty" = "No weigh-ins yet.";
+"weight.list.footer" = "Tap to correct the value and date, swipe left to delete. Trend and weekly check update right away.";

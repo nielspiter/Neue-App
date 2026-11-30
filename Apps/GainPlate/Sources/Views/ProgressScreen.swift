@@ -14,6 +14,8 @@ struct ProgressScreen: View {
     @Query(sort: \Meal.date) private var meals: [Meal]
 
     @State private var showWeight = false
+    /// „Alle Wiegungen“: berichtigen, löschen, nachtragen (G-21).
+    @State private var showWeighIns = false
     /// Zukunft (Plan-Linie bis zum Ziel) nur auf Wunsch; sonst die letzten vier Wochen groß (Urteil Astra 2, Punkt 9).
     @State private var showsPlan = false
     @AppStorage(WeeklyCheck.storageKey) private var weeklyHandled: Double = 0
@@ -73,6 +75,8 @@ struct ProgressScreen: View {
                 .padding(.bottom, 24)
             }
             .onAppear {
+                // Nur für Bildschirmfotos (`-showWeighIns YES`).
+                if ScreenshotSupport.showsWeighIns { showWeighIns = true }
                 // Nur für Bildschirmfotos (`-scrollTo measures`).
                 if let target = ScreenshotSupport.scrollTarget {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { reader.scrollTo(target, anchor: .top) }
@@ -92,6 +96,9 @@ struct ProgressScreen: View {
             // Kein Plus oben: „Gewicht eintragen“ steht schon in der Karte (kein doppelter Knopf).
             .sheet(isPresented: $showWeight) {
                 WeightEntrySheet(initial: current ?? 70)
+            }
+            .sheet(isPresented: $showWeighIns) {
+                NavigationStack { WeightLogView() }
             }
         }
     }
@@ -380,6 +387,15 @@ struct ProgressScreen: View {
                     Label(T("weight.add"), systemImage: "scalemass.fill")
                 }
                 .buttonStyle(.secondary)
+                if !weights.isEmpty {
+                    // Frühere Wiegungen berichtigen oder löschen (G-21).
+                    Button { showWeighIns = true } label: {
+                        Label(T("weight.list.open"), systemImage: "list.bullet")
+                            .frame(minHeight: 44)
+                    }
+                    .font(.system(.subheadline, weight: .semibold))
+                    .foregroundStyle(theme.accent)
+                }
             }
         }
     }
@@ -432,7 +448,7 @@ struct ProgressScreen: View {
     }
 }
 
-/// Gewicht eintragen.
+/// Gewicht eintragen, auch für einen früheren Tag; mit `entry` eine vorhandene Wiegung berichtigen oder löschen (G-21).
 struct WeightEntrySheet: View {
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
@@ -442,12 +458,20 @@ struct WeightEntrySheet: View {
 
     @State private var kg: Double
     @State private var date = Date()
+    /// Vorhandene Wiegung, die berichtigt wird; `nil` = neue Wiegung.
+    private let entry: WeightEntry?
     /// Ergebnis des Health-Abrufs: Stand des übernommenen Werts oder ein Hinweis, dass nichts kam.
     @State private var healthNote: String?
     @State private var readingHealth = false
 
-    init(initial: Double) {
-        _kg = State(initialValue: (initial * 2).rounded() / 2)
+    init(initial: Double, entry: WeightEntry? = nil) {
+        self.entry = entry
+        if let entry {
+            _kg = State(initialValue: (entry.kg * 10).rounded() / 10)
+            _date = State(initialValue: entry.date)
+        } else {
+            _kg = State(initialValue: (initial * 2).rounded() / 2)
+        }
     }
 
     var body: some View {
@@ -470,16 +494,32 @@ struct WeightEntrySheet: View {
                 Text(T("weight.hint")).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
                 Spacer()
                 Button(T("common.save")) {
-                    context.insert(WeightEntry(date: date, kg: (kg * 10).rounded() / 10))
+                    let value = (kg * 10).rounded() / 10
+                    if let entry {
+                        entry.kg = value
+                        entry.date = date
+                    } else {
+                        context.insert(WeightEntry(date: date, kg: value))
+                    }
                     try? context.save()
                     Haptics.success()
                     Achievements.evaluate(context: context, badges: badges, plan: planStore.plan)
                     dismiss()
                 }
                 .buttonStyle(.primary)
+                if let entry {
+                    Button(T("common.delete"), role: .destructive) {
+                        context.delete(entry)
+                        try? context.save()
+                        Haptics.success()
+                        dismiss()
+                    }
+                    .font(.subheadline.weight(.semibold))
+                    .frame(minHeight: 44)
+                }
             }
             .padding(24)
-            .navigationTitle(T("weight.add"))
+            .navigationTitle(entry == nil ? T("weight.add") : T("weight.edit"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }

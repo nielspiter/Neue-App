@@ -15,6 +15,9 @@ struct RootView: View {
     /// Zustimmung zur KI abgelehnt: Nach dem Schließen gleich „Schnell eintragen“ öffnen (Suche, Strichcode,
     /// eigene Zahlen), damit Ablehnen direkt zu den Wegen ohne KI führt (Urteil Astra 2, Punkt 5).
     @State private var quickAddAfterScan = false
+    /// Rettungsweg (G-16): Auswertung begonnen, aber kein Ergebnis und nichts gespeichert. Uhrzeit des Versuchs.
+    @State private var rescueDate: Date?
+    @State private var showRescue = false
 
     private var todayTotals: Nutrients { meals.on(.now).totals }
 
@@ -45,25 +48,33 @@ struct RootView: View {
             if quickAddAfterScan {
                 quickAddAfterScan = false
                 showQuickAdd = true
+            } else if rescueDate != nil {
+                showRescue = true
             }
         }) {
             ScanFlowView<MealAnalysis, MealResultView>(
-                config: Recipe.scanConfig(
-                    remainingKcal: (planStore.plan?.kcalTarget(on: .now) ?? 2500) - todayTotals.kcal,
-                    remainingProtein: (planStore.plan?.proteinTarget(on: .now) ?? 120) - todayTotals.protein
-                ),
+                config: rescuingConfig,
                 countsAsScan: { $0.isFood },
                 rejection: { $0.isFood ? nil : ScanRejection(title: T("result.notFood.title"), tip: T("result.notFood.body")) },
                 onClose: {
                     // Ohne Zustimmung geschlossen heißt: abgelehnt (der Kern schließt den Ablauf beim Ablehnen).
                     if !core.hasAIConsent && !UserDefaults.standard.bool(forKey: "shotScan") { quickAddAfterScan = true }
+                    // Auswertung begonnen, aber ohne Ergebnis geschlossen (Netzfehler, Zeitüberschreitung, Abbruch,
+                    // unbrauchbares Foto): gleich „Ohne Foto eintragen“ mit der Uhrzeit des Versuchs anbieten (G-16).
+                    let rescue = ScanRescue.shared.draft.closed()
+                    if !quickAddAfterScan, !UserDefaults.standard.bool(forKey: "shotScan") { rescueDate = rescue }
                     showScan = false
                 }
             ) { scan in
                 MealResultView(scan: scan)
             }
         }
-        .reviewPrompt(core: core, isBusy: showScan || showQuickAdd)
+        .sheet(isPresented: $showRescue, onDismiss: { rescueDate = nil }) {
+            QuickAddView(rescueDate: rescueDate ?? .now)
+        }
+        // „Eingetragen · Rückgängig“ und „Gelöscht · Rückgängig“ über allen Reitern (G-18).
+        .overlay(alignment: .bottom) { MealUndoOverlay() }
+        .reviewPrompt(core: core, isBusy: showScan || showQuickAdd || showRescue)
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
             guard wants else { return }
             core.wantsImmediateScan = false
@@ -97,6 +108,21 @@ struct RootView: View {
             if let start = ScreenshotSupport.startTab { tab = start }
             if ScreenshotSupport.showsQuickAdd { showQuickAdd = true }
         }
+    }
+
+    /// Foto-Ablauf mit Entwurf (G-16): Jede Auswertung, die der Kern beginnt, merkt sich die Uhrzeit. Der Kern ruft
+    /// `context` direkt vor dem Senden auf, auch bei „Erneut versuchen“ und „neu auswerten“.
+    private var rescuingConfig: ScanFlowConfig {
+        var config = Recipe.scanConfig(
+            remainingKcal: (planStore.plan?.kcalTarget(on: .now) ?? 2500) - todayTotals.kcal,
+            remainingProtein: (planStore.plan?.proteinTarget(on: .now) ?? 120) - todayTotals.protein
+        )
+        let base = config.context
+        config.context = {
+            ScanRescue.shared.draft.analysisStarted()
+            return base()
+        }
+        return config
     }
 
     private func openPhotoFromLogSheet() {

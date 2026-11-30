@@ -4,6 +4,7 @@
 4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
 4b-portion -shotStage 2 -seedDemo YES -shotScan YES -shotPortion 1.5
 4c-erinnerung -shotStage 2 -seedDemo YES -shotScan YES -shotReminderAsk YES
+4f-gegessen-haelfte -shotStage 2 -seedDemo YES -shotScan YES -shotEaten half
 3c-ohne-foto -shotStage 2 -seedDemo YES -showQuickAdd YES
 3h-meine-gerichte -shotStage 2 -seedDemo YES -showQuickAdd YES -scrollTo dishes
 3n-blatt-scannen -shotStage 2 -seedDemo YES -showQuickAdd YES -logTab scan
@@ -24,6 +25,7 @@
 3t-woche-kopf -shotStage 2 -seedDemo YES -todayPage 1
 3u-uebersicht-anpassen -shotStage 2 -seedDemo YES -openCustomize YES
 3v-gewohnheiten -shotStage 2 -seedDemo YES -scrollTo habits
+3w-ideen-heute-nicht -shotStage 2 -seedDemo YES -shotIdeasSkipped YES
 3e-wochenplan -shotStage 2 -seedDemo YES -showWeekPlan YES -weekOpenDish YES
 5b-koerpermasse -shotStage 2 -seedDemo YES -startTab progress -scrollTo measures
 5c-fortschrittsfotos -shotStage 2 -seedDemo YES -startTab progress -scrollTo photos
@@ -32,6 +34,7 @@
 5g-einblicke -shotStage 2 -seedDemo YES -startTab progress -scrollTo insights
 5h-gewichtstrend -shotStage 2 -seedDemo YES -startTab progress -openInsight weightTrend
 5i-energiebilanz -shotStage 2 -seedDemo YES -startTab progress -openInsight energyBalance
+5k-wiegungen -shotStage 2 -seedDemo YES -startTab progress -showWeighIns YES
 3f-einkauf -shotStage 2 -seedDemo YES -showWeekPlan YES -weekTab 1
 3k-rezepte -shotStage 2 -seedDemo YES -showWeekPlan YES -weekTab 2
 3l-rezept -shotStage 2 -seedDemo YES -showWeekPlan YES -weekTab 2 -weekRecipe chickenrice

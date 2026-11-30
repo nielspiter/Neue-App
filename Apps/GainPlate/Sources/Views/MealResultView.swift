@@ -18,6 +18,10 @@ struct MealResultView: View {
     private var analysis: MealAnalysis { scan.output }
 
     @State private var portion: Double = ScreenshotSupport.portion ?? 1
+    /// „Gegessen statt serviert“ (G-17): Alles (vorausgewählt), etwa die Hälfte oder Menge ändern (Portionsregler).
+    @State private var eaten: EatenShare = ScreenshotSupport.eatenShare ?? .all
+    /// Zählt jedes „Menge ändern“, damit die Ansicht auch beim zweiten Tippen zum Portionsregler rollt.
+    @State private var portionFocus = 0
     @State private var name: String = ""
     @State private var fat: HiddenFat?
     /// Die eine Rückfrage je Teller (Portion oder Fett): offen, beantwortet oder übersprungen.
@@ -48,7 +52,10 @@ struct MealResultView: View {
         analysis.items.enumerated().filter { !excluded.contains($0.offset) }.map(\.element)
     }
 
-    /// Summe der gewählten Posten mal Portion, plus Öl/Butter laut Antwort.
+    /// Gezählte Menge je fotografierter Menge: Portion mal gegessener Anteil.
+    private var amount: Double { portion * eaten.factor }
+
+    /// Summe der gewählten Posten mal Portion, plus Öl/Butter laut Antwort, mal gegessener Anteil (G-17).
     private var scaled: Nutrients {
         let base: Nutrients
         if analysis.items.isEmpty {
@@ -59,12 +66,13 @@ struct MealResultView: View {
             }
         }
         let extra = fat ?? HiddenFat.none
-        return Nutrients(
+        let served = Nutrients(
             kcal: base.kcal * portion + extra.extraKcal,
             protein: base.protein * portion,
             carbs: base.carbs * portion,
             fat: base.fat * portion + extra.extraFat
         )
+        return EatenShare.scale(served, by: eaten.factor)
     }
 
     private var span: PlateSpan {
@@ -87,8 +95,11 @@ struct MealResultView: View {
         .screenBackground()
         .onAppear {
             name = analysis.mealName
+            // Ein Ergebnis ist da: kein Rettungsweg beim Schließen (G-16).
+            ScanRescue.shared.draft.resultShown()
         }
         .onChange(of: analysis) { _, new in
+            ScanRescue.shared.draft.resultShown()
             // Nach „Ergänzen und neu auswerten“: neue Posten, Auswahl und Rückfrage zurücksetzen (die Frage kann eine andere sein).
             name = new.mealName
             excluded = []
@@ -112,6 +123,7 @@ struct MealResultView: View {
     }
 
     private var content: some View {
+        ScrollViewReader { proxy in
         ScrollView {
             VStack(spacing: 18) {
                 photoHeader
@@ -150,7 +162,7 @@ struct MealResultView: View {
                     // Grund der Unsicherheit direkt unter den Zahlen, damit er bei großer Schrift nicht unter den Knopf rutscht.
                     ConfidenceBadge(shownConfidence, reason: confidenceReason)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                    portionCard
+                    portionCard.id("portion")
                     if MealEstimate.isWide(low: range.low, high: range.high) {
                         Label(T("result.wide", Int(MealEstimate.rounded(scaled.kcal))), systemImage: "info.circle")
                             .font(.footnote).foregroundStyle(.secondary)
@@ -173,6 +185,10 @@ struct MealResultView: View {
             .padding(.bottom, 32)
         }
         .safeAreaInset(edge: .bottom) { actions }
+        .onChange(of: portionFocus) { _, _ in
+            withAnimation(.snappy) { proxy.scrollTo("portion", anchor: .center) }
+        }
+        }
     }
 
     private var confidenceReason: String? {
@@ -507,10 +523,10 @@ struct MealResultView: View {
                                 Text(item.name).font(.subheadline)
                                     .strikethrough(!on)
                                     .fixedSize(horizontal: false, vertical: true)
-                                Text("\((item.grams * portion).whole) g").font(.caption).foregroundStyle(.secondary)
+                                Text("\((item.grams * amount).whole) g").font(.caption).foregroundStyle(.secondary)
                             }
                             Spacer()
-                            Text("\((item.kcal * portion).whole) kcal")
+                            Text("\((item.kcal * amount).whole) kcal")
                                 .font(.subheadline.monospacedDigit())
                                 .foregroundStyle(on ? .primary : .secondary)
                         }
@@ -557,6 +573,7 @@ struct MealResultView: View {
                     }
                 }
             } else {
+            if !saved && analysis.isFood { eatenRow }
             Button {
                 save()
             } label: {
@@ -575,7 +592,38 @@ struct MealResultView: View {
         // Fester Fuß wächst bei großer Schrift nur begrenzt mit, damit er den Inhalt nicht verdeckt.
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .background(.bar)
-        .task(id: "\(portion)-\(fat?.rawValue ?? "")-\(excluded.count)-\(String(describing: questionState))") { renderShare() }
+        .task(id: "\(portion)-\(eaten.rawValue)-\(fat?.rawValue ?? "")-\(excluded.count)-\(String(describing: questionState))") { renderShare() }
+    }
+
+    /// „Gegessen statt serviert“ (G-17) direkt über „Eintragen“: Alles ist vorausgewählt (kein zusätzlicher Tipp nötig),
+    /// „Etwa die Hälfte“ halbiert Kalorien, Eiweiß und Spanne, „Menge ändern“ rollt zum Portionsregler.
+    private var eatenRow: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(T("eaten.title")).font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
+            HStack(spacing: 8) {
+                ForEach(EatenShare.allCases) { option in
+                    let on = eaten == option
+                    Button {
+                        Haptics.tick()
+                        withAnimation(.snappy) { eaten = option }
+                        if option == .custom { portionFocus += 1 }
+                    } label: {
+                        Text(option.title)
+                            .font(.subheadline.weight(.semibold))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                            .foregroundStyle(on ? Color(uiColor: .systemBackground) : Color.primary)
+                            .background(
+                                on ? AnyShapeStyle(Color.primary) : AnyShapeStyle(Color.secondary.opacity(0.12)),
+                                in: Capsule()
+                            )
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(on ? .isSelected : [])
+                }
+            }
+        }
     }
 
     private func renderShare() {
@@ -592,13 +640,14 @@ struct MealResultView: View {
         let isFirstMeal = meals.isEmpty
         let total = scaled
         let kcal = MealEstimate.rounded(total.kcal)
+        let share = eaten.factor
         var items = includedItems.map { item in
-            MealItem(name: item.name, grams: item.grams * portion, kcal: item.kcal * portion,
-                     protein: item.protein * portion, carbs: item.carbs * portion, fat: item.fat * portion)
+            MealItem(name: item.name, grams: item.grams * amount, kcal: item.kcal * amount,
+                     protein: item.protein * amount, carbs: item.carbs * amount, fat: item.fat * amount)
         }
         if let fat, fat != .none {
-            items.append(MealItem(name: T("fat.item"), grams: fat.tablespoons * 10, kcal: fat.extraKcal,
-                                  protein: 0, carbs: 0, fat: fat.extraFat))
+            items.append(MealItem(name: T("fat.item"), grams: fat.tablespoons * 10 * share, kcal: fat.extraKcal * share,
+                                  protein: 0, carbs: 0, fat: fat.extraFat * share))
         }
         let meal = Meal(
             name: name.isEmpty ? analysis.mealName : name,
@@ -612,10 +661,16 @@ struct MealResultView: View {
         context.insert(meal)
         // Zugaben als eigene Einträge aus der festen Liste: genaue Zahlen, die Spanne des Fotos bleibt, wie sie ist.
         let extras = boostOptions.filter { boosts.contains($0.id) }
+        var savedMeals = [meal]
         for boost in extras {
-            context.insert(Meal(name: boost.name, kcal: boost.kcal, protein: boost.protein, origin: .list))
+            let extra = Meal(name: boost.name, kcal: boost.kcal, protein: boost.protein, origin: .list)
+            context.insert(extra)
+            savedMeals.append(extra)
         }
         try? context.save()
+        // Kein Rettungsweg mehr nach dem Speichern (kein Doppeleintrag, G-16); einige Sekunden „Rückgängig“ (G-18).
+        ScanRescue.shared.draft.mealSaved()
+        MealUndo.shared.registerSaved(savedMeals)
         Haptics.success()
         withAnimation(.spring) { saved = true }
 

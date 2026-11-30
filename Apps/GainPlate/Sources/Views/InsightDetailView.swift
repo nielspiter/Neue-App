@@ -17,6 +17,7 @@ struct InsightDetailView: View {
     /// Energiebilanz: gegen Ziele statt gegen den Energieverbrauch.
     @State private var versusGoals = false
     @State private var showWeight = false
+    @State private var showWeighIns = false
 
     private var range: InsightRange { InsightRange(rawValue: rangeRaw) ?? .month }
     private var allowed: Bool { Protection.insightMetrics(plan: planStore.plan).contains(metric) }
@@ -45,6 +46,9 @@ struct InsightDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showWeight) {
             WeightEntrySheet(initial: data.trend.last?.kg ?? planStore.plan?.startWeight ?? 70)
+        }
+        .sheet(isPresented: $showWeighIns) {
+            NavigationStack { WeightLogView() }
         }
     }
 
@@ -249,6 +253,13 @@ struct InsightDetailView: View {
             Label(T("insight.weight.past"), systemImage: "calendar.badge.plus")
         }
         .buttonStyle(.secondary)
+        // Einzelne Wiegungen berichtigen oder löschen (G-21).
+        Button { showWeighIns = true } label: {
+            Label(T("weight.list.open"), systemImage: "list.bullet")
+                .frame(minHeight: 44)
+        }
+        .font(.system(.subheadline, weight: .semibold))
+        .foregroundStyle(theme.accent)
     }
 
     // MARK: Zielfortschritt

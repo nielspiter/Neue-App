@@ -14,6 +14,8 @@ struct ProfileScreen: View {
     @AppStorage("gain.reminders.weight") private var weightReminder = false
     /// „Das esse ich nicht“ (G-A19), z. B. „meat,nuts“.
     @AppStorage(FoodExclusion.storageKey) private var exclusionsRaw = ""
+    /// Ideen auf „Heute“ pausiert (G-19); hier wieder einschalten.
+    @AppStorage(TodayIdeas.pausedKey) private var ideasPaused = false
     @State private var showHelp = false
     /// Nur für Bildschirmfotos (`-showSources YES`): „Quellen und Methoden“ gleich offen.
     @State private var showSources = false
@@ -26,6 +28,7 @@ struct ProfileScreen: View {
             CoreSettingsView(appSectionFirst: true, onDeleteAllData: deleteAll) {
                 goalsSection
                 exclusionsSection
+                ideasSection
                 remindersSection
                 exportSection
                 moreSection
@@ -145,6 +148,18 @@ struct ProfileScreen: View {
         }
     }
 
+    /// Pause der Essens-Ideen auf „Heute“ (G-19): dort jederzeit über „…“ gesetzt, hier wieder aufgehoben.
+    private var ideasSection: some View {
+        Section {
+            Toggle(T("ideas.profile.toggle"), isOn: Binding(
+                get: { !ideasPaused },
+                set: { ideasPaused = !$0 }
+            ))
+        } footer: {
+            Text(T("ideas.profile.footer"))
+        }
+    }
+
     /// Daten nie einsperren: Export ist immer frei.
     private var exportSection: some View {
         Section {
@@ -225,13 +240,14 @@ struct ProfileScreen: View {
         // Auch Wochenplan-Tausch, Einkaufs-Häkchen, Wochen-Abgleich und die einmalige Erinnerungsfrage.
         // Dazu die Ausschlüsse und die Antworten „War gestern vollständig eingetragen?“.
         let storedKeys = ["gain.week.swaps", "gain.shopping.checked", "gain.reminders.asked", WeeklyCheck.storageKey,
-         FoodExclusion.storageKey, DayCompleteness.storageKey] + PlanSetup.Keys.all
+         FoodExclusion.storageKey, DayCompleteness.storageKey, TodayIdeas.pausedKey, TodayIdeas.skipDayKey] + PlanSetup.Keys.all
         storedKeys.forEach { UserDefaults.standard.removeObject(forKey: $0) }
         planStore.plan = nil
         badges.reset()
         mealReminders = false
         weightReminder = false
         exclusionsRaw = ""
+        ideasPaused = false
         Reminders.cancel(["gain.lunch", "gain.dinner", "gain.weight"])
     }
 }

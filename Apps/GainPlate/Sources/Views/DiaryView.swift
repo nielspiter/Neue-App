@@ -99,7 +99,7 @@ struct DiaryView: View {
                 onEdit: { editing = $0 },
                 onMove: { moving = $0 },
                 onYesterday: { moveToYesterday($0) },
-                onDelete: { context.delete($0) }
+                onDelete: { MealUndo.shared.delete($0, in: context) }
             )
         } else if meals.isEmpty {
             EmptyStateView(systemImage: "book.closed.fill", title: T("diary.empty.title"), message: T("diary.empty.body"), actionTitle: T("next.scan"), action: onScan)
@@ -117,7 +117,8 @@ struct DiaryView: View {
                             row(meal)
                         }
                         .onDelete { offsets in
-                            for index in offsets { context.delete(entry.meals[index]) }
+                            // Gelöscht, aber einige Sekunden „Rückgängig“ (G-18).
+                            MealUndo.shared.delete(offsets.map { entry.meals[$0] }, in: context)
                         }
                     } header: {
                         dayHeader(entry.day, meals: entry.meals)
@@ -192,7 +193,7 @@ struct DiaryView: View {
                     Button { moveToYesterday(meal) } label: { Label(T("diary.move.yesterday"), systemImage: "arrow.uturn.backward") }
                 }
             }
-            Button(role: .destructive) { context.delete(meal) } label: { Label(T("common.delete"), systemImage: "trash") }
+            Button(role: .destructive) { MealUndo.shared.delete(meal, in: context) } label: { Label(T("common.delete"), systemImage: "trash") }
         }
     }
 
@@ -332,6 +333,33 @@ struct MealDetailView: View {
                 numberRow(T("macro.fat"), value: $meal.fat, unit: "g")
                 DatePicker(T("detail.time"), selection: $meal.date)
             }
+            if !meal.isDaySummary {
+                // Menge berichtigen (G-18): alle Werte, Spanne und Posten auf einmal, z. B. doch nur die Hälfte gegessen.
+                Section {
+                    HStack(spacing: 8) {
+                        ForEach(Meal.correctionFactors, id: \.self) { factor in
+                            Button {
+                                Haptics.tick()
+                                withAnimation(.snappy) { meal.scaleAmount(by: factor) }
+                                try? context.save()
+                            } label: {
+                                Text(PortionScale.label(factor))
+                                    .font(.subheadline.weight(.semibold).monospacedDigit())
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.6)
+                                    .frame(maxWidth: .infinity, minHeight: 44)
+                                    .background(Color.secondary.opacity(0.12), in: Capsule())
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(T("detail.amount.a11y", PortionScale.label(factor)))
+                        }
+                    }
+                } header: {
+                    Text(T("detail.amount"))
+                } footer: {
+                    Text(T("detail.amount.footer"))
+                }
+            }
             if !meal.items.isEmpty {
                 Section(T("result.items")) {
                     ForEach(meal.items) { item in
@@ -355,8 +383,10 @@ struct MealDetailView: View {
             }
             Section {
                 Button(T("common.delete"), role: .destructive) {
-                    context.delete(meal)
+                    // Erst schließen, dann löschen; „Rückgängig“ steht danach einige Sekunden unten (G-18).
+                    let target = meal
                     dismiss()
+                    MealUndo.shared.delete(target, in: context)
                 }
             }
         }

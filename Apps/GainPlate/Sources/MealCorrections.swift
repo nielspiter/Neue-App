@@ -1,0 +1,211 @@
+import Foundation
+import SwiftData
+import PhotoCore
+
+// Pflichtpunkte G-16 bis G-18: nur Gegessenes zählen, gespeicherte Einträge berichtigen oder zurücknehmen,
+// und nach einer missglückten Auswertung ohne Doppeleintrag weiterkommen. Reine Regeln, damit Tests sie festhalten.
+
+/// „Gegessen statt serviert“ (G-17): vor dem Speichern zählt nur, was gegessen wurde.
+/// „Alles“ ist vorausgewählt (kein zusätzlicher Tipp), „Etwa die Hälfte“ halbiert, „Menge ändern“ führt zum Portionsregler.
+enum EatenShare: String, CaseIterable, Identifiable {
+    case all, half, custom
+
+    var id: String { rawValue }
+
+    /// Anteil des Fotografierten, der gezählt wird. „Menge ändern“ zählt voll; die Menge steht dann im Portionsregler.
+    var factor: Double { self == .half ? 0.5 : 1 }
+
+    var title: String {
+        switch self {
+        case .all: return T("eaten.all")
+        case .half: return T("eaten.half")
+        case .custom: return T("eaten.custom")
+        }
+    }
+
+    /// Nährwerte mal Anteil (kcal, Eiweiß, Kohlenhydrate, Fett, auch verstecktes Fett).
+    static func scale(_ nutrients: Nutrients, by factor: Double) -> Nutrients {
+        Nutrients(kcal: nutrients.kcal * factor, protein: nutrients.protein * factor,
+                  carbs: nutrients.carbs * factor, fat: nutrients.fat * factor)
+    }
+
+    /// Posten mal Anteil (Gramm und alle Werte).
+    static func scale(_ items: [MealItem], by factor: Double) -> [MealItem] {
+        items.map { item in
+            MealItem(name: item.name, grams: item.grams * factor, kcal: item.kcal * factor,
+                     protein: item.protein * factor, carbs: item.carbs * factor, fat: item.fat * factor)
+        }
+    }
+}
+
+extension Meal {
+    /// Menge eines gespeicherten Eintrags berichtigen (G-18): alle Werte, beide Spannen und die Posten mal `factor`.
+    /// Herkunft und Bestätigung bleiben; eine Schätzung bleibt eine Schätzung.
+    func scaleAmount(by factor: Double) {
+        guard factor > 0, factor.isFinite else { return }
+        kcal *= factor
+        protein *= factor
+        carbs *= factor
+        fat *= factor
+        kcalLow *= factor
+        kcalHigh *= factor
+        proteinLow *= factor
+        proteinHigh *= factor
+        let scaled = EatenShare.scale(items, by: factor)
+        itemsData = try? JSONEncoder().encode(scaled)
+    }
+
+    /// Feste Stufen zum Berichtigen in der Einzelansicht, bezogen auf den gespeicherten Eintrag.
+    static let correctionFactors: [Double] = [0.5, 0.75, 1.5, 2]
+}
+
+/// Alles, was einen Eintrag ausmacht, ohne das SwiftData-Objekt: damit „Rückgängig“ nach dem Löschen denselben
+/// Eintrag wieder anlegen kann (gleiche Kennung, Zeit, Werte, Herkunft, Spanne, Foto).
+struct MealSnapshot: Equatable {
+    let id: UUID
+    let date: Date
+    let name: String
+    let kcal: Double
+    let protein: Double
+    let carbs: Double
+    let fat: Double
+    let confidence: String
+    let photo: Data?
+    let itemsData: Data?
+    let source: String
+    let kcalLow: Double
+    let kcalHigh: Double
+    let proteinLow: Double
+    let proteinHigh: Double
+    let confirmed: Bool
+    let isDaySummary: Bool
+    let isFastingDay: Bool
+
+    init(_ meal: Meal) {
+        id = meal.id
+        date = meal.date
+        name = meal.name
+        kcal = meal.kcal
+        protein = meal.protein
+        carbs = meal.carbs
+        fat = meal.fat
+        confidence = meal.confidence
+        photo = meal.photo
+        itemsData = meal.itemsData
+        source = meal.source
+        kcalLow = meal.kcalLow
+        kcalHigh = meal.kcalHigh
+        proteinLow = meal.proteinLow
+        proteinHigh = meal.proteinHigh
+        confirmed = meal.confirmed
+        isDaySummary = meal.isDaySummary
+        isFastingDay = meal.isFastingDay
+    }
+
+    /// Derselbe Eintrag als neues Objekt.
+    func makeMeal() -> Meal {
+        let meal = Meal(date: date, name: name, kcal: kcal, protein: protein, carbs: carbs, fat: fat,
+                        confidence: confidence, photo: photo, origin: Meal.Origin(rawValue: source),
+                        kcalLow: kcalLow, kcalHigh: kcalHigh, proteinLow: proteinLow, proteinHigh: proteinHigh)
+        meal.id = id
+        meal.source = source
+        meal.itemsData = itemsData
+        meal.confirmed = confirmed
+        meal.isDaySummary = isDaySummary
+        meal.isFastingDay = isFastingDay
+        return meal
+    }
+}
+
+/// Eine Leiste „Eingetragen · Rückgängig“ bzw. „Gelöscht · Rückgängig“ für einige Sekunden nach dem Speichern eines
+/// Fotos und nach dem Löschen im Tagebuch (G-18). Gezeigt wird sie in `RootView` über allen Reitern.
+@Observable
+final class MealUndo {
+    static let shared = MealUndo()
+
+    enum Kind: Equatable { case saved, deleted }
+
+    struct Pending: Equatable {
+        let token = UUID()
+        let kind: Kind
+        let text: String
+        /// Eben gespeicherte Einträge (werden bei „Rückgängig“ gelöscht).
+        let savedIDs: [UUID]
+        /// Eben gelöschte Einträge (werden bei „Rückgängig“ wieder angelegt).
+        let deleted: [MealSnapshot]
+
+        static func == (a: Pending, b: Pending) -> Bool { a.token == b.token }
+    }
+
+    /// Sekunden, die die Leiste stehen bleibt.
+    static let seconds: Double = 8
+
+    var pending: Pending?
+
+    /// Nach dem Speichern: Rückgängig löscht genau diese Einträge (falls es sie noch gibt).
+    func registerSaved(_ meals: [Meal]) {
+        guard let first = meals.first else { return }
+        pending = Pending(kind: .saved, text: T("undo.saved", first.name), savedIDs: meals.map(\.id), deleted: [])
+    }
+
+    /// Löscht einen Eintrag und merkt ihn sich für „Rückgängig“.
+    func delete(_ meals: [Meal], in context: ModelContext) {
+        guard let first = meals.first else { return }
+        let snapshots = meals.map(MealSnapshot.init)
+        let text = meals.count == 1 ? T("undo.deleted", first.name) : T("undo.deletedMany", meals.count)
+        for meal in meals { context.delete(meal) }
+        try? context.save()
+        pending = Pending(kind: .deleted, text: text, savedIDs: [], deleted: snapshots)
+    }
+
+    func delete(_ meal: Meal, in context: ModelContext) { delete([meal], in: context) }
+
+    /// Macht die letzte Aktion rückgängig und schließt die Leiste.
+    func undo(in context: ModelContext) {
+        guard let pending else { return }
+        switch pending.kind {
+        case .saved:
+            let ids = pending.savedIDs
+            let all = (try? context.fetch(FetchDescriptor<Meal>())) ?? []
+            for meal in all where ids.contains(meal.id) { context.delete(meal) }
+        case .deleted:
+            for snapshot in pending.deleted { context.insert(snapshot.makeMeal()) }
+        }
+        try? context.save()
+        self.pending = nil
+    }
+}
+
+/// Entwurf eines Foto-Eintrags (G-16): Wann die Auswertung begann, ob ein Ergebnis kam und ob gespeichert wurde.
+/// Schließt jemand den Foto-Ablauf, nachdem eine Auswertung begonnen, aber kein Ergebnis gebracht hat (Netzfehler,
+/// Zeitüberschreitung, Abbruch, unbrauchbares Foto), bietet GainPlate sofort „Ohne Foto eintragen“ mit dieser Uhrzeit an.
+/// Wurde schon gespeichert, nie (kein Doppeleintrag).
+struct ScanDraft: Equatable {
+    private(set) var startedAt: Date?
+    private(set) var hadResult = false
+    private(set) var saved = false
+
+    /// Der Kern beginnt eine Auswertung (auch „Erneut versuchen“ und „neu auswerten“). Die erste Uhrzeit bleibt.
+    mutating func analysisStarted(at date: Date = .now) {
+        if startedAt == nil { startedAt = date }
+        hadResult = false
+    }
+
+    mutating func resultShown() { hadResult = true }
+
+    mutating func mealSaved() { saved = true }
+
+    /// Ablauf geschlossen: Uhrzeit für den Rettungsweg oder `nil`. Danach ist der Entwurf leer.
+    mutating func closed() -> Date? {
+        defer { self = ScanDraft() }
+        guard let startedAt, !hadResult, !saved else { return nil }
+        return startedAt
+    }
+}
+
+/// Ablage für den Entwurf zwischen Kern-Ablauf (`ScanFlowView`) und GainPlate. Kein Bild: Das Foto bleibt im Kern,
+/// der es bei einem Fehler nicht weitergibt (Grenze im SOLL unter „Pflichtpunkte G-16 bis G-23“).
+final class ScanRescue {
+    static let shared = ScanRescue()
+    var draft = ScanDraft()
+}
