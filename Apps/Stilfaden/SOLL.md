@@ -32,6 +32,21 @@ Zweite Prüfung. Die erste (Fassung 2.0, Stand `319e6f0`) ergab 60,9; die Zahlen
 
 Berichtigung 28.11., 20:45 UTC: A21 (Zustimmung mit Namen des KI-Dienstes) ist durch das Foto der Zustimmung belegt und zählt jetzt wie bei den anderen Apps als erfüllt. Die Zahl steigt dadurch um zwei Punkte in Teil A. (vorher als offen gezählt)
 
+### Zweite Prüfung (2026-11-30, 03:35 UTC, Fassung 3.2 mit Nr. 36 bis 38)
+
+Stand: Sammelzweig `69ad13a6`, App-Code `a144a19f` (00:33 UTC), 10 Fotos von 00:23 und 00:44 UTC; zwei Fragebogen-Bilder vom 28.11. zählen nicht. Anlass: Urteil 1 (`docs/qualitaet/gegenlesen/app-stilfaden-1.md`, Abschnitt E). Nur aus Code, Tests und Bildern.
+
+**Geprüfte Punktzahl (F3.2): 74,7 von 100** (vorher 69,2 nach 3.0) · Teil A 31,4 (33 von 42) · Teil B 10,0 (wie bisher nur ein passender Punkt) · Eigenes Soll 33,3 (25 von 30). Getrennt: Produkt 30 von 34, Genauigkeit 3 von 8. Diese Zahl gilt. Nicht einreichbar.
+
+**Behoben und belegt:** Bezahlseite mit Preis, Gratis-Tagen und dem Satz, was frei bleibt; bei größter Schrift ist der Kaufknopf zu sehen (A19 erfüllt). Kündigen im Profil. Bilanz erklärt „genutzt“ und rechnet Kosten pro Tragen nur aus eingetragenen Preisen (Nr. 38 hält, Test `testShareTextHasNoEstimatedNumbers`). Nr. 37: unsicher erkanntes Teil trägt „Prüfen“, die Bilanz sagt „1 von 14 Teilen noch nicht bestätigt“ (Test `testUnsureStaysOpenEverywhere`). „Lange nicht getragen“ als Filter, „Deine Kombi“ auf Heute. **A17 ist erfüllt** (Abfang-Test; beim Kauf-Check gehen Namen, aber keine Preise und Tragezahlen hinaus).
+
+**Mängel**
+1. Genauigkeit: Der Freigabe-Lauf vom 28.11. (12 von 14, ein Sperrfehler) gilt nach der Rezept-Änderung von 22:10 UTC nicht mehr; der Entwicklungs-Satz hatte 12 von 22 mit vier Sperrfehlern und einem angenommenen Fehlfoto. Seither nichts gemessen. A10 offen, A9 und A12 teilweise. Das ist der größte Abstand zu 85.
+2. Bild `4-ergebnis` ist weiter ein „Beispiel-Ergebnis (Demo)“ und passt nicht zum Foto: Zu sehen ist nur eine Jeans, der Text lobt „Weißes Hemd und helle Jeans“. Die Überschrift „Frisch, hell und unkompliziert“ ist ein Urteil.
+3. „Kombi als Bild“ ist nur halb belegt: In „Deine Kombi“ haben zwei von drei Teilen kein Foto, nur Platzhalter.
+4. Ohne Bild, nur Tests: eigene Kombi bauen, ein Teil tauschen, Serien-Aufnahme.
+5. Der schwebende Mittelknopf liegt in Schrank und Bilanz weiter über dem Inhalt. „Genauer“ fehlt im Bild der Stilfaden-Seite (gemeldet).
+
 ## Funktionsvergleich (Stand 2026-11-28)
 
 Ganze Tabelle: `docs/branche/funktionen/Stilfaden.md` (14 Apps, 21 Funktionen). N5: 10 von 12 Muss-Funktionen ganz.
