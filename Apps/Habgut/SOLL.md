@@ -26,6 +26,27 @@ Test; nur Code zählt als „teilweise“. A17 höchstens „teilweise“, bis d
 2. Der Freigabe-Lauf fehlt: Ob echte Raumfotos zu erfundenen Marken, übersehenen Wertsachen oder Personen und Dokumenten in der Liste führen, ist nie gemessen. Das Ergebnis im Foto ist ein Beispiel (A12 teilweise).
 3. Der Knopf „Raum erfassen“ verdeckt Zeilen in Übersicht, Raum, Versicherung und Profil; im Profil ist dadurch der Abschnitt „Abo“ mit Kündigen nicht zu sehen (A6, A16, A19 teilweise). Preis wird erst auf der Bezahlseite genannt (A2 offen).
 
+### Zweite Prüfung (2026-11-30, Sammelzweig `929fa142`, Fassung 3.2 mit Nr. 36 bis 38)
+
+Anlass: Urteil 1 (`docs/qualitaet/gegenlesen/app-habgut-1.md`, „Claude statt Astra“). Lauf grün, 21 Tests, 14 Bilder. Nur aus Code, Tests und Bildern, kein KI-Lauf.
+
+**Geprüfte Punktzahl (F3.2): 79,1 von 100** (vorher 71,4 nach 3.0) · Teil A 28,6 (30 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 35,6 (32 von 36). Getrennt: Produkt 27 von 34, Genauigkeit 3 von 8. Diese Zahl gilt. Nicht einreichbar.
+
+**Behoben und belegt**
+- Die grüne Entwarnung ist weg. Im Reiter Versicherung steht jetzt: „Deine bisherige Liste entspricht bis zu 17 % der Summe. Habgut sagt nicht, ob deine Summe reicht.“ Das war der riskanteste Bildschirm, er ist jetzt ehrlich.
+- Nr. 38: Summen mit Schätzanteil sind gerundet und tragen „etwa“ (4.700 bis 7.500 €), eigene Angaben bleiben genau und stehen getrennt (Test `testNoFalsePrecision`). Mengen aus dem Foto heißen „etwa 60 × Bücher“ und „etwa 2 Stück, antippen zum Prüfen“.
+- Nr. 37: Nur sicher erkannte Vorschläge sind vorab angehakt; überall steht „Noch offen: 3 unsicher geschätzt … Die Summe ist hier noch nicht sicher“ (Tests `testBulkConfirmNeverTakesUnsureItemsIntoList`, `testOpenEstimateStaysOpenEverywhere`).
+- Schadensliste und Bericht sind im Bild belegt. Im PDF steht je Zeile die Herkunft (KI-Schätzung, eigene Angabe, laut Beleg, „Anzahl aus dem Foto geschätzt, nicht bestätigt“).
+- Bezahlseite weiter vorbildlich, jetzt mit 7 Tagen wie im Rezept.
+
+**Mängel**
+1. Genauigkeit: kein Lauf. Ob echte Raumfotos zu erfundenen Marken, übersehenen Wertsachen oder Personen in der Liste führen, ist nicht gemessen. A10 und A16 offen, A9 und A12 teilweise.
+2. Der Knopf „Raum erfassen“ schwebt weiter über Inhalt: in der Übersicht über der Karte „Nächster Schritt“, im Profil über den Abzeichen. Im Profil-Bild ist „Abo verwalten oder kündigen“ nicht zu sehen (A6 und A19 teilweise).
+3. A17 nur teilweise: kein Abfang-Test `Tests/DataSheetTests.swift`.
+4. Das Beispiel-Ergebnis zeigt statt eines Raumfotos eine blaue Fläche mit Kreis, die Einträge haben nur Zeichen. Echte Beispielfotos (Urteil Punkt 5) fehlen.
+5. Die Begrüßung nennt keinen Preis (A2 offen).
+6. Für die Rechtsprüfung: der Satz „nicht zum Training verwendet“ muss durch die Bedingungen des KI-Dienstes gedeckt sein; die Faustregel zur Versicherungssumme braucht Quelle und Ablaufdatum.
+
 Quelle der Marktdaten: `docs/branche/05-besitz-zuhause.md`, Abschnitt „Habgut“ und „Gruppenübergreifende Lehren“.
 Steckbrief: `docs/WELLE2.md`, Zeile 28. Gruppe der Messlatte: B5.
 
