@@ -873,5 +873,35 @@
    ],
    "satz": "neu"
   }
+ ],
+ "verworfen_neu": [
+  {
+   "id": "n5k-1568405306",
+   "grund": "großer Getreideanteil (Körner/Linsen) sichtbar, in der Liste kaum vorhanden; Lachs nicht erkennbar"
+  },
+  {
+   "id": "n5k-1566329049",
+   "grund": "gelber Reis sichtbar, kein Reis in der Liste"
+  },
+  {
+   "id": "n5k-1564775216",
+   "grund": "Rindfleisch-Stücke sichtbar, nicht in der Liste"
+  },
+  {
+   "id": "n5k-1561580431",
+   "grund": "Penne-Nudeln sichtbar, nicht in der Liste"
+  },
+  {
+   "id": "n5k-1564518542",
+   "grund": "Pizzastück sichtbar, nicht in der Liste"
+  },
+  {
+   "id": "n5k-1562007817",
+   "grund": "Quiche/Teigstück sichtbar, nicht in der Liste"
+  },
+  {
+   "id": "n5k-1568315040",
+   "grund": "Rindfleisch sichtbar, nicht in der Liste"
+  }
  ]
 }

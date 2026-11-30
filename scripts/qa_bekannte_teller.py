@@ -60,7 +60,7 @@ def schaetzungen(rows, stand, beantworten):
 # G-15 Fassung c (Prüfer 2pechx ed40db53, gegenpruefung.md): anteilig über alle Schätzungen, Untergrenze je Wiederholung.
 FC = {"niedrig_max": 0.30, "niedrig_max_w": 0.35, "hm_min": 0.70, "hm_min_w": 0.60, "niedrig_enthalten": 0.85,
       "abw": {"kcal": 0.25, "eiweiss": 0.30}, "fragen_max": 0.40, "fragen_max_w": 0.45, "neu_hm_min": 0.65,
-      "streuung_anteil": 0.85, "streuung_gut": 1.3, "streuung_max": 1.6}
+      "streuung_anteil": 0.85, "fehlend_max": 3, "streuung_gut": 1.3, "streuung_max": 1.6}
 NEU = "neu"  # Satz-Name der 20 neu gezogenen Teller
 
 
@@ -69,7 +69,8 @@ def _quoten(sch, teil):
     n = len([x for x in sch if teil == "kcal" or x.get(teil) or x.get("fehlt")])
     low = [x[teil] for x in rows if x[teil]["stufe"] == "low"]
     hm = [x[teil] for x in rows if x[teil]["stufe"] != "low"]
-    fehlt = n - len(rows)  # fehlende Antwort zählt als „niedrig“ ohne Treffer
+    # Prüfer 75dcccc7: fehlende Antwort = Fehltreffer (hier als „niedrig“ ohne Treffer), nicht weit daneben; mehr als 3 von 120 sperrt.
+    fehlt = n - len(rows)
     weit = sum(x[teil]["wahr"] < 0.5 * x[teil]["geschaetzt"] or x[teil]["wahr"] > 2 * x[teil]["geschaetzt"] for x in rows)
     return {"schaetzungen": n, "niedrig": len(low) + fehlt, "niedrig_anteil": round((len(low) + fehlt) / n, 3) if n else None,
             "niedrig_enthalten": round(sum(x["treffer"] for x in low) / (len(low) + fehlt), 3) if low or fehlt else None,
@@ -78,7 +79,7 @@ def _quoten(sch, teil):
             "abweichung": round(statistics.mean(x[teil]["abweichung"] for x in rows), 3) if rows else None,
             "breite": round(statistics.mean(x[teil]["breite"] for x in rows), 2) if rows else None,
             "fragen_anteil": round(sum(x.get("frage") not in (None, "none") for x in sch if not x.get("fehlt")) / len(sch), 3) if sch else None,
-            "weit_daneben": weit + fehlt}
+            "weit_daneben": weit, "fehlend": fehlt}
 
 
 def fassung_c(rows, stand):
@@ -98,6 +99,7 @@ def fassung_c(rows, stand):
         if (ges["abweichung"] or 9) > FC["abw"][teil] + 1e-9: gruende.append("Abweichung zu hoch")
         if teil == "kcal" and (ges["fragen_anteil"] or 0) > FC["fragen_max"] + 1e-9: gruende.append("Rückfragen über 40 %")
         if teil == "kcal" and ges["weit_daneben"]: gruende.append("weit daneben")
+        if ges["fehlend"] > FC["fehlend_max"] * ges["schaetzungen"] / 120 + 1e-9: gruende.append("mehr als 3 von 120 Antworten fehlen")
         if neu["schaetzungen"] and (neu["hm_anteil"] or 0) < FC["neu_hm_min"] - 1e-9: gruende.append("neue Teller hoch/mittel unter 65 %")
         for w, j in je.items():
             if j["niedrig_anteil"] is None or j["niedrig_anteil"] > FC["niedrig_max_w"] + 1e-9: gruende.append(f"W{w}: niedrig über 35 %")
@@ -130,14 +132,14 @@ def fassung_c_md(fc):
         return "–" if v is None else f"{v * 100:.0f} %"
     md = ["", f"## G-15 Fassung c (App-Stand, {fc['wiederholungen']} Wiederholungen, anteilig über alle Schätzungen)", "",
           "| Teil | Bereich | Schätzungen | niedrig (≤ 30 %, je W ≤ 35 %) | hoch/mittel im Band (≥ 70 %, je W ≥ 60 %, neu ≥ 65 %) | "
-          "niedrig enthält (≥ 85 %) | Abweichung | Breite | Rückfragen (≤ 40 %, je W ≤ 45 %) | weit daneben |",
-          "|---|---|---|---|---|---|---|---|---|---|"]
+          "niedrig enthält (≥ 85 %) | Abweichung | Breite | Rückfragen (≤ 40 %, je W ≤ 45 %) | weit daneben | fehlend |",
+          "|---|---|---|---|---|---|---|---|---|---|---|"]
     for teil, t in fc["teile"].items():
         bereiche = [("alle", t["gesamt"])] + [(f"W{w}", j) for w, j in t["je_wiederholung"].items()] + [("20 neue", t["neu"])]
         for b, x in bereiche:
             md.append(f"| {'Kalorien' if teil == 'kcal' else 'Eiweiß'} | {b} | {x['schaetzungen']} | {x['niedrig']} ({pz(x['niedrig_anteil'])}) | "
                       f"{x['hm_treffer']} von {x['hoch_mittel']} ({pz(x['hm_anteil'])}) | {pz(x['niedrig_enthalten'])} | {pz(x['abweichung'])} | "
-                      f"{x['breite']} | {pz(x['fragen_anteil']) if teil == 'kcal' else '–'} | {x['weit_daneben']} |")
+                      f"{x['breite']} | {pz(x['fragen_anteil']) if teil == 'kcal' else '–'} | {x['weit_daneben']}{'' if teil == 'kcal' else ' (nur berichtet)'} | {x['fehlend']} |")
     md.append("")
     for teil, t in fc["teile"].items():
         md.append(f"- {'Kalorien' if teil == 'kcal' else 'Eiweiß'}: {'bestanden' if t['bestanden'] else '**nicht bestanden** (' + ', '.join(t['gruende']) + ')'}")
@@ -149,6 +151,9 @@ def fassung_c_md(fc):
     else:
         md.append("- Streuung: nur eine Wiederholung, nicht bewertbar")
     md += ["", f"**Gesamt nach Fassung c: {'bestanden' if fc['bestanden'] else 'nicht bestanden'}**"]
+    if fc.get("verworfen"):
+        md += ["", "Beim Ziehen der 20 neuen Teller verworfen (vor jedem Lauf, Foto passt nicht zur Zutatenliste):", ""]
+        md += [f"- {v['id']}: {v['grund']}" for v in fc["verworfen"]]
     return md
 
 
@@ -234,7 +239,7 @@ def main():
                "stand": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "quelle": "Nutrition5k (CC BY 4.0)",
                "sekunden_je_foto": round(statistics.mean(secs), 1) if secs else None,
                "kosten_eur": round(eur, 4), "kosten_eur_je_1000": round(eur / len(secs) * 1000, 2) if secs else None,
-               "ergebnis": ergebnis, "g15_fassung_c": fassung_c(rows, STAENDE[-1][1]),
+               "ergebnis": ergebnis, "g15_fassung_c": {**fassung_c(rows, STAENDE[-1][1]), "verworfen": spec.get("verworfen_neu", [])},
                "roh": [{k: r[k] for k in ("id", "satz", "antwort", "fassung", "sekunden", "wdh")} for r in rows]}
     if nach:  # Zeit und Kosten des ursprünglichen Laufs behalten
         for k in ("sekunden_je_foto", "kosten_eur", "kosten_eur_je_1000", "modell"):
