@@ -359,3 +359,6 @@ Urteil des zweiten Modells: Reiterstruktur trägt, laufender Umbau ja mit Auflag
 
 ### 30.11. 18:50 UTC · Navigationskarte Fassung 4 gegengelesen (0,64 $)
 Zwei von elf Auflagen erfüllt (eigene Speisen, Sicherung), neun teilweise; G-44 noch nicht erfüllt. Drei Restpunkte mit Gewicht hoch: Schutz (Vorrang, gesperrte Aktionen, alle Ausgaben, verbindliche Standards), Datenwirkung (Entwurf, Planposition, gespeicherter Eintrag; Rückgängig je Vorgang), Rückwege und Nachweis (Berichtigen am Abend, Wiegung außerhalb der Prüfwoche). Übernommen als Fassung 4.1. Entscheidung dieses Strangs: keine weitere Papier-Runde; die nächste Prüfung des zweiten Modells erfolgt an echten Bildschirmfotos der fünf Aufgaben. Die drei bewussten Abweichungen wurden als tragfähig beurteilt (Mittelknopf: heute nur als Vorbelegung).
+
+### 30.11. 19:25 UTC · Nachschub-Runde 2 eingereiht (kein Lauf)
+Stand llya12 b27ffaf9: Kriterium W, Vorrat folgt KOMPROMISS.md, 6 neue Ideen, obere 5 mit Bedarfsblättern (Speicher-Aufräumer, Zimmerpflanzen-Doktor, Bildschirmzeit-Bremse, Fahrtenbuch, Hundetraining). Wegen der Pause (nur GainPlate) wird nichts bewertet oder gebaut; wieder aufnehmen, wenn der Inhaber die Pause aufhebt.
