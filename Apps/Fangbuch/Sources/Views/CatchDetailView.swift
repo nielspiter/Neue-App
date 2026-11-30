@@ -12,6 +12,8 @@ struct CatchDetailView: View {
     @Bindable var item: Catch
     @State private var confirmDelete = false
     @State private var pickingSpecies = false
+    /// Neue Länge, die erst nach Bestätigung als „selbst gemessen“ gilt.
+    @State private var pendingLength: Double?
     @AppStorage(ClubRules.storageKey) private var clubRaw = ""
 
     private var profile: AnglerProfile { AnglerProfile(answers: OnboardingStore.load()) }
@@ -125,6 +127,20 @@ struct CatchDetailView: View {
             try? context.save()
             Achievements.evaluate(context: context, badges: badges)
         }
+        .confirmationDialog(T("detail.measure.confirm"), isPresented: Binding(get: { pendingLength != nil }, set: { if !$0 { pendingLength = nil } }),
+                            titleVisibility: .visible) {
+            Button(T("detail.measure.confirm.yes", CatchInsights.cm(pendingLength ?? 0))) {
+                if let value = pendingLength {
+                    item.lengthCm = value
+                    item.measured = true
+                    item.refreshVerdict()
+                }
+                pendingLength = nil
+            }
+            Button(T("common.cancel"), role: .cancel) { pendingLength = nil }
+        } message: {
+            Text(T("detail.measure.confirm.body"))
+        }
         .confirmationDialog(T("detail.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(T("detail.delete"), role: .destructive) {
                 context.delete(item)
@@ -186,8 +202,9 @@ struct CatchDetailView: View {
         Binding(
             get: { item.lengthCm > 0 ? item.lengthCm : 30 },
             set: { value in
+                // Aus einer Schätzung wird erst nach kurzer Bestätigung ein Messwert (zählt dann für Rekorde).
+                guard item.measured else { pendingLength = value; return }
                 item.lengthCm = value
-                item.measured = true
                 item.refreshVerdict()
             }
         )

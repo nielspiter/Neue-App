@@ -7,6 +7,7 @@
 3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 4-fangkarte -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-hecht.jpg
 5-fangbuch -shotStage 2 -seedDemo YES -startTab log
+5-fangbuch-ende -shotStage 2 -seedDemo YES -startTab log -shotFocus logEnd
 6-rekorde -shotStage 2 -seedDemo YES -startTab records
 7-profil -shotStage 2 -seedDemo YES -startTab profile
 8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES

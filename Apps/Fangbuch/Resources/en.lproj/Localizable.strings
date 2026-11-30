@@ -118,7 +118,7 @@
 "result.saved" = "Saved to your logbook";
 "result.saved.record" = "New personal record!";
 "result.done" = "Done";
-"detail.measure.hint" = "Changing the length saves it as measured by you.";
+"detail.measure.hint" = "Changing the length: after a short confirmation it counts as measured.";
 "detail.date" = "Caught on";
 "detail.delete" = "Delete catch";
 "detail.delete.confirm" = "Really delete this catch?";
@@ -364,5 +364,8 @@
 "q.welcome.l1.detail" = "Minimum size in Bavaria 50 cm, outside the closed season: may keep";
 "q.welcome.l2" = "Rule from the official table";
 "q.welcome.l2.detail" = "With source and check date, checked for 5 German states";
-"q.welcome.privacy" = "Your catch log stays on your iPhone; only the photo is sent for analysis, and only your rough location for the weather.";
+"q.welcome.privacy" = "Your catch log stays on your iPhone. Only the photo, your state and target fish are sent for analysis, and only your rough location for the weather.";
 "calendar.status.area" = "depends on water";
+"detail.measure.confirm" = "Measured yourself?";
+"detail.measure.confirm.yes" = "Yes, measured %@ myself";
+"detail.measure.confirm.body" = "The length then counts as measured for the verdict and records.";

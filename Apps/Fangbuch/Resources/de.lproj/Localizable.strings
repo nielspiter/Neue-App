@@ -118,7 +118,7 @@
 "result.saved" = "Im Fangbuch gespeichert";
 "result.saved.record" = "Neuer persönlicher Rekord!";
 "result.done" = "Fertig";
-"detail.measure.hint" = "Länge ändern speichert sie als selbst gemessen.";
+"detail.measure.hint" = "Länge ändern: nach kurzer Bestätigung zählt sie als selbst gemessen.";
 "detail.date" = "Gefangen am";
 "detail.delete" = "Fang löschen";
 "detail.delete.confirm" = "Diesen Fang wirklich löschen?";
@@ -364,5 +364,8 @@
 "q.welcome.l1.detail" = "Schonmaß in Bayern 50 cm, außerhalb der Schonzeit: darf mit";
 "q.welcome.l2" = "Regel aus der amtlichen Tabelle";
 "q.welcome.l2.detail" = "Mit Quelle und Prüfdatum, geprüft für 5 Bundesländer";
-"q.welcome.privacy" = "Dein Fangbuch bleibt auf dem iPhone; zur Auswertung geht nur das Foto, fürs Wetter nur der ungefähre Ort.";
+"q.welcome.privacy" = "Dein Fangbuch bleibt auf dem iPhone. Zur Auswertung gehen nur Foto, Bundesland und Zielfische, fürs Wetter nur der ungefähre Ort.";
 "calendar.status.area" = "je nach Gewässer";
+"detail.measure.confirm" = "Selbst gemessen?";
+"detail.measure.confirm.yes" = "Ja, %@ selbst gemessen";
+"detail.measure.confirm.body" = "Die Länge zählt dann als Messwert für Ampel und Rekorde.";
