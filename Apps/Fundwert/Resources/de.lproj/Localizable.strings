@@ -27,7 +27,7 @@
 "flea.scan.extra.hint" = "Optional, aber oft entscheidend für den Wert.";
 "q.welcome.title" = "Was ist dein Fundstück wert?";
 "q.welcome.sub" = "Fundwert schätzt Antiquitäten und Kunst nach einem Foto ein.";
-"q.welcome.b1" = "Epoche, Stil und Hersteller erkennen, mit Marken und Signaturen";
+"q.welcome.b1" = "Zeit und Stil einschätzen, Marken und Signaturen lesen: was es ist oder wem es ähnelt";
 "q.welcome.b2" = "Grobe Wertspanne und ehrlicher Hinweis, wann ein Gutachter lohnt";
 "q.welcome.b3" = "Am Flohmarkt sofort sehen, ob der Preis stimmt";
 "q.situation.title" = "Was bringt dich her?";
@@ -207,7 +207,7 @@
 "collection.empty.title" = "Deine Vitrine ist noch leer";
 "collection.empty.body" = "Jedes eingeschätzte Stück landet hier, geordnet nach Jahrhundert, mit Gesamtwert.";
 "collection.total" = "Geschätzter Wert der Sammlung";
-"collection.total.hint" = "Summe der geschätzten Spannen, kein fester Wert. Eingetragene Gutachten ersetzen die Schätzung. Verkaufte Stücke zählen nicht mit.";
+"collection.total.hint" = "Summe der geschätzten Spannen, kein fester Wert. Eigene Werte (Gutachten oder selbst nachgesehen) ersetzen die Schätzung. Verkaufte Stücke und Möbel zählen nicht mit; Möbel haben unter „Möbel“ eine eigene Summe.";
 "collection.pieces" = "Stücke";
 "collection.openChecks" = "offene Prüfungen";
 "collection.openChecks.hint" = "Öffnet das erste Stück, bei dem noch etwas zu prüfen ist.";
@@ -742,6 +742,11 @@
 "home.mode.furniture.short" = "Behalten, herrichten oder verkaufen?";
 "next.first.hint" = "Tipp unten rechts auf „Stück einschätzen“.";
 "row.unclear" = "Wert unklar";
+"furniture.total" = "Wert der Möbel zusammen";
+"furniture.total.hint" = "Eigene Summe für %d Möbel im jetzigen Zustand, nicht in der Summe oben enthalten. Unklare und verkaufte Möbel zählen nicht mit.";
+"next.tab.inquiry" = "Auktionshaus";
+"next.tab.listing" = "Anzeige";
+"next.send" = "Senden oder kopieren";
 "verdict.worth" = "Lohnt sich";
 "verdict.worth.d" = "Der Preis liegt im Rahmen, und am Foto spricht alles für ein echtes Stück: Marke gut erkennbar, Nachbau-Risiko gering.";
 "verdict.worthIfGenuine" = "Lohnt sich, wenn echt";

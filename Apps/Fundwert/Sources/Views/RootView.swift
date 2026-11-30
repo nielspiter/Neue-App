@@ -38,8 +38,9 @@ struct RootView: View {
             ],
             selection: $tab,
             scanLabel: T("scan.button"),
-            // Flohmarkt hat einen eigenen großen Prüf-Knopf, Profil braucht keinen: genau ein Aufnahme-Knopf je Seite.
-            hidesScanButtonOn: ["flea", "profile"],
+            // Kein schwebender Knopf über Inhalt: Start hat den Aufnahme-Knopf oben im Inhalt, Sammlung oben in der
+            // Leiste, Flohmarkt einen eigenen Prüf-Knopf, Profil braucht keinen. Genau ein Aufnahme-Knopf je Seite.
+            hidesScanButtonOn: ["discover", "collection", "flea", "profile"],
             onScan: startScan
         )
         .badgeCelebration(store: badges)

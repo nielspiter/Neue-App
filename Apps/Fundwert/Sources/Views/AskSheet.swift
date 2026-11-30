@@ -4,6 +4,13 @@ import PhotoCore
 /// Frage zum Stück: wie im Gespräch mit einem Händler. Nutzt das gespeicherte Foto, die Belegfotos und die eigenen
 /// Angaben; die Einschätzung selbst bleibt unverändert, gespeichert wird nur Frage und Antwort (auf dem Gerät).
 struct AskSheet: View {
+    /// Was eine Frage zum Stück mitschickt (Datenblatt APP.md): nur die Frage und eingetragene eigene Angaben.
+    static func requestContext(question: String, ownerFacts: String) -> [String: String] {
+        var context = ["user_question": question]
+        if !ownerFacts.isEmpty { context["owner_facts"] = ownerFacts }
+        return context
+    }
+
     @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
     @Environment(CoreServices.self) private var core
@@ -84,10 +91,9 @@ struct AskSheet: View {
         errorText = nil
         defer { isWorking = false }
         let images = [photo] + find.evidence.sorted { $0.key < $1.key }.map(\.value).prefix(3)
-        var context = ["user_question": text]
-        if !find.ownerFacts.isEmpty { context["owner_facts"] = find.ownerFacts }
         do {
-            let result = try await core.analysis.analyze(AntiqueAnalysis.self, imagesJPEG: Array(images), context: context)
+            let result = try await core.analysis.analyze(AntiqueAnalysis.self, imagesJPEG: Array(images),
+                                                         context: Self.requestContext(question: text, ownerFacts: find.ownerFacts))
             let answer = (result.answer ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
             guard !answer.isEmpty else {
                 errorText = result.note.isEmpty ? T("ask.empty") : result.note
