@@ -255,6 +255,14 @@ H. Wo würdest du dem Inhaber widersprechen?
 """
 
 
+FRAGE = """Du bist ein sehr erfahrener, strenger und ehrlicher Berater für Abo-Apps (Produkt, Preise, Wachstum,
+App-Store-Regeln). Unten stehen ein Auftrag mit Rahmen und nummerierten Aufgaben sowie ein Vorschlag. Bearbeite genau
+die Aufgaben des Auftrags, in dessen Reihenfolge und Nummerierung. Antworte auf Deutsch, dicht und konkret, in Tabellen
+wo es passt. Kennzeichne, was du sicher weißt, was du aus dem Gedächtnis weißt und was du schätzt; erfinde keine
+Studien, Zahlen oder Regeln. Widersprich, wo der Vorschlag falsch oder bequem ist.
+"""
+
+
 VIDEO_TEIL = """Du bekommst einen Abschnitt eines Bildschirmvideos einer fremden App (MacroFactor oder BULKR), lückenlos in
 Einzelbildern in zeitlicher Reihenfolge. Der Dateiname ist die laufende Bildnummer im ganzen Video. Dies ist Teil
 {teil} von {teile}. Schreibe ein genaues Protokoll auf Deutsch, ohne Einleitung:
@@ -476,6 +484,8 @@ def main():
             text = LEITFADEN
         elif name.startswith("strategie"):
             text = STRATEGIE
+        elif name.startswith("frage"):
+            text = FRAGE
         else:
             text = ERWIDERUNG if "qualitaet/gegenlesen/" in rest else AUFTRAG
         for pfad in rest.split():

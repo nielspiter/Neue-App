@@ -17,3 +17,5 @@
 # erledigt: video-bewegung-macrofactor-1: docs/qualitaet/gegenlesen/eingabe/video-bewegung-macrofactor-bilder.enc
 # Lauf 22: ganzes BULKR-Video lückenlos (73 Bilder), Urteil und Gegenprüfung des GainPlate-Solls
 # erledigt: video-bulkr-1: docs/qualitaet/gegenlesen/eingabe/video-bulkr-bilder.enc docs/qualitaet/gegenlesen/eingabe/video-bulkr-hinweise.md docs/qualitaet/gegenlesen/eingabe/funktion-gainplate-soll.md docs/qualitaet/gegenlesen/eingabe/video-navigationskarte.md docs/design/PREMIUM_LEITFADEN.md docs/qualitaet/gegenlesen/funktion-gainplate-1.md docs/qualitaet/gegenlesen/stellungnahme-vollvideo-1.md
+# Lauf 23: Bezahlmodell GainPlate, Gratis-Stufe gegen Testzeitraum (Wunsch des Inhabers 30.11.)
+frage-bezahlmodell-1: docs/qualitaet/gegenlesen/eingabe/strategie-bezahlmodell-auftrag.md docs/qualitaet/gegenlesen/eingabe/strategie-bezahlmodell-vorschlag.md
