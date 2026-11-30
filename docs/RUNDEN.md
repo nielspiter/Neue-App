@@ -268,3 +268,9 @@ Briefklar (Geschwister Familie 2): Funktionen, Bedienung, Aussehen jeweils fast.
 Ankunftstag bestätigt ist (Nr. 37), und derselbe Beispielbrief hat zwei Fristen. Dazu Schwärzen und Rückfragen mit den Kern-Bausteinen.
 Datei `docs/qualitaet/gegenlesen/app-briefklar-1.md`. Zahlen des Prüfers: Fundwert 85,4; Habgut 79,1 (Urteil 1 umgesetzt, 929fa142).
 Nächstes Urteil: Grünteller.
+
+### 30.11.2026, 13:40 UTC: Auftrag „GainPlate und/oder Wiederwert fertig“, Rotstift außen vor
+
+Niels 13:13 UTC: Rotstift außen vor. 13:14 UTC: GainPlate und/oder Wiederwert ohne Einschränkung so schnell wie möglich fertig. Stand
+Prüfer: GainPlate 91,5; Wiederwert 86,5. Liste „was bis fertig noch fehlt“: `docs/qualitaet/gegenlesen/fertig-gainplate-wiederwert.md`.
+Übrige Apps im Sparmodus (Runde alle 4 Stunden bis Mittwoch 2.12. 11 Uhr Wien).
