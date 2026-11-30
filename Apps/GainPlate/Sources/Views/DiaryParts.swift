@@ -348,19 +348,27 @@ struct DiaryTimelineView: View {
                     Button { onCopyHour(hour) } label: { Label(T("plan3.copyHour"), systemImage: "doc.on.doc") }
                 }
             } label: {
-                Text(label)
+                // Uhrzeit mit Pfeil: zeigt, dass sich hier ein Menü öffnet (Befund 5 der Bildschirmfotos Welle 2–4).
+                HStack(spacing: 3) {
+                    Text(label)
+                        .monospacedDigit()
+                    Image(systemName: "chevron.down")
+                        .font(.caption2.weight(.bold))
+                }
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.primary)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 5)
+                .background(Capsule().fill(Color.secondary.opacity(0.15)))
+            }
+            .accessibilityLabel(T("plan3.fix.hourMenu.a11y", label))
+            // Beschriftet statt nur „+“: sagt, was der Knopf tut.
+            Button { onAdd(hour) } label: {
+                Label(T("plan3.fix.addHere"), systemImage: "plus")
                     .font(.caption.weight(.semibold))
-                    .monospacedDigit()
-                    .foregroundStyle(.primary)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 5)
                     .background(Capsule().fill(Color.secondary.opacity(0.15)))
-            }
-            Button { onAdd(hour) } label: {
-                Image(systemName: "plus")
-                    .font(.caption.weight(.bold))
-                    .frame(width: 30, height: 30)
-                    .background(Circle().fill(Color.secondary.opacity(0.15)))
             }
             .buttonStyle(.plain)
             .accessibilityLabel(T("diary.addAt", label))

@@ -485,7 +485,7 @@ struct InsightDetailView: View {
     /// „Rechnung anpassen“: neue Basis, eigene Start-Schätzung, fester Verbrauch (Nr. 119, 123, 124).
     private var settingsLink: some View {
         NavigationLink {
-            ExpenditureSettingsView()
+            GoalFineTuneView(focus: .expenditure)
         } label: {
             Card(padding: 14) {
                 HStack {

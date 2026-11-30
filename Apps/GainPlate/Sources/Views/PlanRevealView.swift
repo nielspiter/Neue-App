@@ -110,6 +110,9 @@ struct PlanRevealView: View {
                 }
 
                 MedicalDisclaimer()
+
+                // Neues iPhone: vorhandene Sicherung gleich hier einlesen (ersetzt diesen Plan).
+                BackupImportButton().id("restore")
             }
             .padding(.horizontal, 22)
             .padding(.bottom, 32)

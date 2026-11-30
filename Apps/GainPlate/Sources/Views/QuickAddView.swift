@@ -780,6 +780,9 @@ struct LogScanTab: View {
                 }
             }
             .id(scannerToken)
+            .overlay(alignment: .topTrailing) {
+                if mode == .barcode { TorchButton() }
+            }
             .frame(height: 300)
             .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
             .listRowInsets(EdgeInsets(top: 8, leading: 8, bottom: 8, trailing: 8))

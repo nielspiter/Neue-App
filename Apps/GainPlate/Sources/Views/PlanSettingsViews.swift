@@ -8,19 +8,35 @@ import PhotoCore
 /// Wochenbudget (Abgleich MacroFactor Nr. 14, 129): Summe der Woche und kcal zwischen den Tagen verschieben,
 /// ohne die Summe zu ändern. Wirkt über `GainPlan.targets(on:)` auf Heute, Tagebuch, Wochenplan und Einblicke.
 struct WeekBudgetView: View {
+    var body: some View {
+        ScrollView {
+            WeekBudgetContent()
+                .padding(.horizontal, 16)
+                .padding(.vertical, 12)
+        }
+        .background(Color(uiColor: .systemGroupedBackground))
+        .navigationTitle(T("gx.budget.title"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// Inhalt des Wochenbudgets (Karten). Steht als eigene Seite und als Abschnitt in „Feineinstellungen zum Ziel“.
+struct WeekBudgetContent: View {
     @Environment(\.theme) private var theme
     @Environment(PlanStore.self) private var planStore
     @Query(sort: \Meal.date) private var meals: [Meal]
+    /// Zweck-Zeile oben; im Abschnitt der Feineinstellungen steht sie schon in der Überschrift.
+    var showsPurpose: Bool = true
     /// Betrag der Vorlagen (kcal mehr an den gewählten Tagen).
     @State private var amount: Double = 300
     /// Hinweis, wenn das Einschalten den Trainingstag-Zuschlag ausgeschaltet hat (G-29).
     @State private var note: String?
 
     var body: some View {
-        ScrollView {
+        Group {
             if let plan = planStore.plan {
                 VStack(alignment: .leading, spacing: 16) {
-                    PurposeHeader(text: T("gx.budget.purpose"))
+                    if showsPurpose { PurposeHeader(text: T("gx.budget.purpose")) }
                     if !Protection.allowsBudgetShift(plan: plan) {
                         GoalSafetyCard(plan: plan)
                         Card {
@@ -45,13 +61,8 @@ struct WeekBudgetView: View {
                         }
                     }
                 }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 12)
             }
         }
-        .background(Color(uiColor: .systemGroupedBackground))
-        .navigationTitle(T("gx.budget.title"))
-        .navigationBarTitleDisplayMode(.inline)
     }
 
     // MARK: Summe und Woche als Säulen
@@ -97,7 +108,8 @@ struct WeekBudgetView: View {
                 }
                 if logged.days > 0 {
                     Divider()
-                    Text(T("gx.budget.logged", logged.kcal.insightStep(50).whole, logged.days))
+                    // Einzahl „an 1 Tag“ (Befund 3 der Bildschirmfotos Welle 2–4).
+                    Text(BudgetText.logged(kcal: logged.kcal.insightStep(50).whole, days: logged.days))
                         .font(.footnote).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -238,6 +250,43 @@ struct WeekBudgetView: View {
 struct WeeklyCheckSettingsView: View {
     @Environment(\.theme) private var theme
     @Environment(PlanStore.self) private var planStore
+
+    var body: some View {
+        let plan = planStore.plan
+        List {
+            Section {
+                PurposeHeader(text: T("gx.check.purpose"))
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4))
+            }
+            WeeklyCheckSections()
+            Section {
+                NavigationLink {
+                    GoalModeView()
+                } label: {
+                    PurposeRow(title: T("g29.title"), purpose: T("g29.row"), systemImage: "lock",
+                               value: GoalModeText.short(plan))
+                }
+                NavigationLink {
+                    ExpenditureSettingsView()
+                } label: {
+                    PurposeRow(title: T("gx.exp.title"), purpose: T("gx.exp.row"), systemImage: "flame")
+                }
+            } header: {
+                Text(T("gx.check.more"))
+            }
+        }
+        .tint(theme.accent)
+        .navigationTitle(T("gx.check.title"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// Abschnitte des Wochen-Abgleichs (Wann, Bausteine, Pause). Stehen auf der eigenen Seite und in
+/// „Feineinstellungen zum Ziel“ (Stammplatz nach Navigationskarte Fassung 3).
+struct WeeklyCheckSections: View {
+    @Environment(\.theme) private var theme
+    @Environment(PlanStore.self) private var planStore
     @AppStorage(WeeklyCheckSettings.storageKey) private var data = Data()
     @AppStorage(WeeklyCheck.storageKey) private var weeklyHandled: Double = 0
 
@@ -253,13 +302,9 @@ struct WeeklyCheckSettingsView: View {
 
     var body: some View {
         let plan = planStore.plan
-        let protected = !Protection.allowsGoalSuggestion(plan: plan)
-        List {
-            Section {
-                PurposeHeader(text: T("gx.check.purpose"))
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4))
-            }
+        let protected: Bool = !Protection.allowsGoalSuggestion(plan: plan)
+        let manual: Bool = plan?.style == .manual
+        Group {
             Section {
                 Picker(T("gx.check.day"), selection: binding(\.weekday)) {
                     Text(T("gx.check.day.auto")).tag(Int?.none)
@@ -280,10 +325,25 @@ struct WeeklyCheckSettingsView: View {
                     rowText(T("gx.check.food"), T("gx.check.food.d"))
                 }
                 Toggle(isOn: binding(\.adjustsTarget)) {
-                    rowText(T("gx.check.adjust"), protected ? T("gx.check.adjust.protected")
-                            : plan?.style == .manual ? T("gx.check.adjust.manual") : T("gx.check.adjust.d"))
+                    rowText(T("gx.check.adjust"), T("gx.check.adjust.d"))
                 }
-                .disabled(protected || plan?.style == .manual)
+                .disabled(protected || manual)
+                // Ausgegraut nie ohne Grund (Befund 4 der Bildschirmfotos): Grund in voller Stärke unter dem Schalter,
+                // im manuellen Programm mit dem Weg dorthin, wo man das ändert.
+                if protected || manual {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Label(protected ? T("gx.check.adjust.protected") : T("gx.check.adjust.manual"),
+                              systemImage: "info.circle")
+                            .font(.footnote)
+                            .fixedSize(horizontal: false, vertical: true)
+                        if manual && !protected {
+                            NavigationLink(T("plan3.fix.adjust.program")) { ProgramScreen() }
+                                .font(.footnote.weight(.semibold))
+                                .tint(theme.accent)
+                        }
+                    }
+                    .padding(.vertical, 2)
+                }
             } header: {
                 Text(T("gx.check.modules"))
             }
@@ -311,25 +371,7 @@ struct WeeklyCheckSettingsView: View {
             } header: {
                 Text(T("gx.check.pause.title"))
             }
-            Section {
-                NavigationLink {
-                    GoalModeView()
-                } label: {
-                    PurposeRow(title: T("g29.title"), purpose: T("g29.row"), systemImage: "lock",
-                               value: GoalModeText.short(plan))
-                }
-                NavigationLink {
-                    ExpenditureSettingsView()
-                } label: {
-                    PurposeRow(title: T("gx.exp.title"), purpose: T("gx.exp.row"), systemImage: "flame")
-                }
-            } header: {
-                Text(T("gx.check.more"))
-            }
         }
-        .tint(theme.accent)
-        .navigationTitle(T("gx.check.title"))
-        .navigationBarTitleDisplayMode(.inline)
     }
 
     private var nextText: String {
@@ -356,6 +398,25 @@ struct WeeklyCheckSettingsView: View {
 /// Start-Schätzung, fester Wert. Nur auf dem iPhone; wirkt auf Einblicke (Verbrauch, Bilanz) und den Gewichtstrend.
 struct ExpenditureSettingsView: View {
     @Environment(\.theme) private var theme
+
+    var body: some View {
+        List {
+            Section {
+                PurposeHeader(text: T("gx.exp.purpose"))
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4))
+            }
+            ExpenditureSections()
+        }
+        .tint(theme.accent)
+        .navigationTitle(T("gx.exp.title"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// Abschnitte zur Rechnung für den Verbrauch (neue Basis, Startwert, fester Wert). Eigene Seite und Abschnitt in
+/// „Feineinstellungen zum Ziel“.
+struct ExpenditureSections: View {
     @AppStorage(ExpenditureSettings.storageKey) private var data = Data()
 
     private var settings: ExpenditureSettings { ExpenditureSettings.decode(data) }
@@ -368,12 +429,7 @@ struct ExpenditureSettingsView: View {
 
     var body: some View {
         let s = settings
-        List {
-            Section {
-                PurposeHeader(text: T("gx.exp.purpose"))
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4))
-            }
+        Group {
             Section {
                 Toggle(T("gx.exp.since"), isOn: Binding(
                     get: { s.dataSince != nil },
@@ -422,8 +478,13 @@ struct ExpenditureSettingsView: View {
                 }
             }
         }
-        .tint(theme.accent)
-        .navigationTitle(T("gx.exp.title"))
-        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// Texte des Wochenbudgets mit Ein- und Mehrzahl.
+enum BudgetText {
+    /// „Bisher erfasst: ≈ 2.100 kcal an 1 Tag“ bzw. „… an 3 Tagen“.
+    static func logged(kcal: String, days: Int) -> String {
+        days == 1 ? T("plan3.fix.budget.loggedOne", kcal) : T("gx.budget.logged", kcal, days)
     }
 }

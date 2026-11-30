@@ -43,8 +43,8 @@ struct RootView: View {
                 ShellTab(id: "progress", title: T("tab.progress"), systemImage: "chart.line.uptrend.xyaxis") {
                     ProgressScreen()
                 },
-                ShellTab(id: "profile", title: T("tab.profile"), systemImage: "person.crop.circle") {
-                    ProfileScreen()
+                ShellTab(id: "profile", title: T("tab.profile"), systemImage: "scope") {
+                    PlanScreen()
                 }
             ],
             selection: $tab,

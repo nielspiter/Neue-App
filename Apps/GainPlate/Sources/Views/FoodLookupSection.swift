@@ -1,5 +1,6 @@
 import SwiftUI
 import VisionKit
+import AVFoundation
 import PhotoCore
 
 /// Strichcode und Lebensmittel-Suche über Open Food Facts (Vorlage MacroFactor/Yazio/MyFitnessPal), ohne KI und ohne Abo.
@@ -129,6 +130,7 @@ struct FoodLookupSection: View {
                 Task { await lookup(code) }
             }
             .ignoresSafeArea()
+            .overlay(alignment: .topTrailing) { TorchButton() }
         }
         .onAppear {
             // Einmal je Öffnen: gewünschten Einstieg erst zeigen, wenn das Blatt steht (sonst gehen Tastatur oder Kamera verloren).
@@ -314,6 +316,50 @@ struct PortionSheet: View {
             .buttonStyle(.bordered)
             .tint(grams == value ? theme.accent : .secondary)
             .font(.subheadline)
+    }
+}
+
+/// Licht beim Scannen (Abgleich MacroFactor Nr. 43): schaltet die Taschenlampe der Kamera an oder aus.
+/// Ohne Licht am Gerät (Simulator, manche iPads) bleibt der Knopf weg.
+enum ScannerTorch {
+    static var isAvailable: Bool { AVCaptureDevice.default(for: .video)?.hasTorch ?? false }
+
+    /// Gibt zurück, ob das Schalten geklappt hat.
+    @discardableResult
+    static func set(_ on: Bool) -> Bool {
+        guard let device = AVCaptureDevice.default(for: .video), device.hasTorch else { return false }
+        do {
+            try device.lockForConfiguration()
+            device.torchMode = on ? .on : .off
+            device.unlockForConfiguration()
+            return true
+        } catch {
+            return false
+        }
+    }
+}
+
+/// Knopf „Licht“ über dem Strichcode-Leser; beim Schließen geht das Licht aus.
+struct TorchButton: View {
+    @State private var on = false
+
+    var body: some View {
+        if ScannerTorch.isAvailable {
+            Button {
+                let next: Bool = !on
+                on = ScannerTorch.set(next) ? next : false
+            } label: {
+                Label(on ? T("plan3.fix.torch.off") : T("plan3.fix.torch.on"),
+                      systemImage: on ? "flashlight.on.fill" : "flashlight.off.fill")
+                    .font(.subheadline.weight(.semibold))
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 8)
+                    .background(.regularMaterial, in: Capsule())
+            }
+            .buttonStyle(.plain)
+            .padding(12)
+            .onDisappear { ScannerTorch.set(false) }
+        }
     }
 }
 

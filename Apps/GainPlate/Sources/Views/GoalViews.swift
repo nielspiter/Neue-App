@@ -210,6 +210,11 @@ struct GoalEditorView: View {
                     Text(T("gx.goal.capped")).font(.footnote).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
+                // „Gilt ab …“ vor dem Speichern (G-33): ab heute, frühere Tage und Einträge bleiben, wie sie waren.
+                Divider()
+                Label(GoalText.validFrom(restart: restart), systemImage: "calendar")
+                    .font(.footnote)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
