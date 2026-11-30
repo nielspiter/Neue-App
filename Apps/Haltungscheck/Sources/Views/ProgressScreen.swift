@@ -6,6 +6,7 @@ import PhotoCore
 /// Verlauf: 4-Wochen-Technikplan als Zeitleiste, Fortschritt je Übung, Abzeichen.
 struct ProgressScreen: View {
     @Environment(\.theme) private var theme
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(PlanStore.self) private var planStore
     @Environment(BadgeStore.self) private var badges
     @Query(sort: \TechniqueCheck.date) private var checks: [TechniqueCheck]
@@ -62,7 +63,7 @@ struct ProgressScreen: View {
                         Text(fixed.isEmpty ? T("progress.fixed.none") : fixed.prefix(3).map(\.fault.title).joined(separator: ", "))
                             .font(theme.font(.footnote))
                             .foregroundStyle(.secondary)
-                            .lineLimit(2)
+                            .lineLimit(typeSize.isAccessibilitySize ? nil : 2)
                     }
                     Spacer(minLength: 0)
                 }
