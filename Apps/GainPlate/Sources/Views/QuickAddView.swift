@@ -590,6 +590,14 @@ struct LogQuickTab: View {
     @State private var protein: Double?
     @State private var fat: Double?
     @State private var carbs: Double?
+    @State private var alcohol: Double?
+    /// Feld „Alkohol“ an oder aus (bleibt gemerkt). Aus: wie bisher vier Werte.
+    @AppStorage(NutrientPrefs.alcoholFieldKey) private var tracksAlcohol = false
+
+    /// Kalorien aus den eingegebenen Werten (4 / 4 / 9 / 7 kcal je Gramm), solange keine eigene Zahl dasteht.
+    private var computedKcal: Double {
+        NutrientPrefs.kcal(protein: protein ?? 0, carbs: carbs ?? 0, fat: fat ?? 0, alcohol: tracksAlcohol ? (alcohol ?? 0) : 0)
+    }
 
     private let presets: [(String, Double, Double)] = [
         (T("quick.preset.shake"), 600, 35),
@@ -606,17 +614,28 @@ struct LogQuickTab: View {
                 numberField(T("macro.protein"), value: $protein, unit: "g")
                 numberField(T("macro.fat"), value: $fat, unit: "g")
                 numberField(T("macro.carbs"), value: $carbs, unit: "g")
+                if tracksAlcohol {
+                    numberField(T("nutr.alcohol"), value: $alcohol, unit: "g")
+                }
+                Toggle(T("nutrx.quick.alcoholToggle"), isOn: $tracksAlcohol)
+                if kcal == nil, computedKcal > 0 {
+                    Button(T("nutrx.quick.fromMacros", computedKcal.whole)) { kcal = computedKcal }
+                        .font(.subheadline)
+                }
                 Button(T("quick.add")) {
                     let title = name.trimmingCharacters(in: .whitespacesAndNewlines)
-                    onAdd(Meal(date: date, name: title.isEmpty ? T("quick.defaultName") : title, kcal: kcal ?? 0,
-                               protein: protein ?? 0, carbs: carbs ?? 0, fat: fat ?? 0, origin: .own))
+                    let meal = Meal(date: date, name: title.isEmpty ? T("quick.defaultName") : title, kcal: kcal ?? 0,
+                                    protein: protein ?? 0, carbs: carbs ?? 0, fat: fat ?? 0, origin: .own)
+                    // Alkohol als eigener Wert (Nährstoff-Übersicht); leer = nicht bekannt, nie 0.
+                    if tracksAlcohol, let grams = alcohol, grams >= 0 { meal.micros = [NutrientCatalog.alcohol.key: grams] }
+                    onAdd(meal)
                 }
                 .fontWeight(.semibold)
                 .disabled((kcal ?? 0) <= 0)
             } header: {
                 Text(T("quick.custom"))
             } footer: {
-                Text(T("log.quick.footer"))
+                Text(T("log.quick.footer") + (tracksAlcohol ? " " + T("nutrx.quick.alcoholFooter") : ""))
             }
             Section(T("quick.presets")) {
                 ForEach(presets, id: \.0) { preset in

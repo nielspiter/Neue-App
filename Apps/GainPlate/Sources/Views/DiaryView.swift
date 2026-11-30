@@ -332,6 +332,7 @@ struct MealDetailView: View {
                 numberRow(T("macro.fat"), value: $meal.fat, unit: "g")
                 DatePicker(T("detail.time"), selection: $meal.date)
             }
+            MealNutrientsSection(meal: meal)
             if !meal.items.isEmpty {
                 Section(T("result.items")) {
                     ForEach(meal.items) { item in

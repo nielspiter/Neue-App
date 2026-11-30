@@ -120,6 +120,9 @@ struct InsightsSection: View {
     @Environment(PlanStore.self) private var planStore
     @Query(sort: \Meal.date) private var meals: [Meal]
     @Query(sort: \WeightEntry.date) private var weights: [WeightEntry]
+    /// Nährstoff-Übersicht offen (Karte unter den Kacheln).
+    @State private var showNutrients = false
+    @State private var didAutoOpenNutrients = false
 
     var body: some View {
         let data = InsightContext(meals: meals, weights: weights, plan: planStore.plan)
@@ -132,6 +135,21 @@ struct InsightsSection: View {
                     }
                     .buttonStyle(.plain)
                 }
+            }
+            // Alles jenseits der vier Hauptwerte: Ballaststoffe, Vitamine, Mineralstoffe, Alkohol.
+            Button { showNutrients = true } label: {
+                NutrientInsightCard(meals: meals)
+            }
+            .buttonStyle(.plain)
+        }
+        .navigationDestination(isPresented: $showNutrients) {
+            NutrientOverviewView()
+        }
+        .onAppear {
+            // Nur für Bildschirmfotos (`-openNutrients YES`).
+            if !didAutoOpenNutrients, ScreenshotSupport.opensNutrients {
+                didAutoOpenNutrients = true
+                showNutrients = true
             }
         }
     }

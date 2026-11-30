@@ -24,6 +24,8 @@ final class FavoriteMeal {
     var confirmed: Bool = false
     @Attribute(.externalStorage) var photo: Data?
     var itemsData: Data?
+    /// Weitere Nährwerte wie bei `Meal.microsData`.
+    var microsData: Data? = nil
 
     init(from meal: Meal, created: Date = .now) {
         self.key = Favorites.key(meal.name)
@@ -42,6 +44,7 @@ final class FavoriteMeal {
         self.confirmed = meal.confirmed
         self.photo = meal.photo
         self.itemsData = meal.itemsData
+        self.microsData = meal.microsData
     }
 
     var items: [MealItem] {
@@ -56,6 +59,7 @@ final class FavoriteMeal {
                         origin: Meal.Origin(rawValue: source), kcalLow: kcalLow, kcalHigh: kcalHigh,
                         proteinLow: proteinLow, proteinHigh: proteinHigh)
         meal.confirmed = confirmed
+        meal.microsData = microsData
         return meal
     }
 
@@ -115,6 +119,7 @@ extension Meal {
                         origin: origin, kcalLow: kcalLow, kcalHigh: kcalHigh,
                         proteinLow: proteinLow, proteinHigh: proteinHigh)
         copy.confirmed = confirmed
+        copy.microsData = microsData
         return copy
     }
 }

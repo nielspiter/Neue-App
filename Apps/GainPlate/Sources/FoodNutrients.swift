@@ -109,10 +109,12 @@ extension OpenFoodFacts {
     /// Weitere Nährwerte je 100 g aus `nutriments`. Nur, was dort steht: negative Werte und mehr als 100 g je 100 g
     /// (Tippfehler in der Datenbank) fallen weg; nichts wird ergänzt oder geschätzt.
     static func extraNutrients(_ nutriments: [String: Any]) -> [FoodNutrient] {
-        nutrientSpecs.compactMap { spec in
+        let listed: [FoodNutrient] = nutrientSpecs.compactMap { spec in
             guard let grams = number(nutriments["\(spec.key)_100g"]), grams.isFinite, grams >= 0, grams <= 100 else { return nil }
             return FoodNutrient(spec: spec, per100: grams * spec.unit.factorFromGrams)
         }
+        // Alkohol steht in % vol in der Datenbank und wird in Gramm umgerechnet (Nährstoff-Übersicht, `NutrientCatalog`).
+        return listed + [alcoholNutrient(nutriments)].compactMap { $0 }
     }
 }
 

@@ -136,6 +136,10 @@ struct DiaryDayStrip: View {
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            // Weg zur Nährstoff-Übersicht dieses Tags, mit den angehefteten Nährstoffen.
+            if !eaten.isEmpty {
+                DiaryNutrientLink(day: selectedDay, meals: eaten)
+            }
         }
     }
 

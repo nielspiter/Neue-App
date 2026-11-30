@@ -33,6 +33,10 @@ final class Meal {
     var isDaySummary: Bool = false
     /// Summe eines bewusst niedrigen Tags (Fastentag): bekannt und vollständig, im Tagebuch neutral ohne „unter Ziel“.
     var isFastingDay: Bool = false
+    /// Weitere Nährwerte für die gegessene Menge als JSON (`[String: Double]`, Schlüssel wie `NutrientSpec.key`), nur aus
+    /// der Datenbank, aus eigenen Gerichten mit solchen Zutaten oder eigener Eingabe. Leer = nicht bekannt (Foto, Text).
+    /// Zugriff über `micros` (Nutrients.swift).
+    var microsData: Data? = nil
 
     init(date: Date = .now, name: String, kcal: Double, protein: Double, carbs: Double = 0, fat: Double = 0, confidence: String = "manual", photo: Data? = nil, items: [MealItem] = [],
          origin: Origin? = nil, kcalLow: Double = 0, kcalHigh: Double = 0, proteinLow: Double = 0, proteinHigh: Double = 0) {
@@ -278,9 +282,12 @@ struct MealItem: Codable, Equatable, Identifiable {
     var fat: Double
     /// Angenommene Menge in Alltagsworten („ca. 1 Tasse gekocht“); fehlt bei älteren Antworten und eigenen Einträgen.
     var household: String? = nil
+    /// Weitere Nährwerte dieser Zutat für ihre Menge (nur aus der Datenbank); fehlt bei KI-Antworten und eigenen Zahlen.
+    var micros: [String: Double]? = nil
 
     enum CodingKeys: String, CodingKey {
         case name, grams, kcal, protein = "protein_g", carbs = "carbs_g", fat = "fat_g", household = "household_measure"
+        case micros
     }
 }
 

@@ -58,16 +58,21 @@ struct FoodProduct: Identifiable, Equatable, Hashable {
     /// Zutat für ein eigenes Gericht oder den Eintrag: gegessene Menge mal Wert je 100 (G-13).
     func item(amount: Double) -> MealItem {
         let a = self.amount(grams: amount)
-        return MealItem(name: displayName, grams: amount, kcal: a.kcal, protein: a.protein, carbs: a.carbs, fat: a.fat)
+        let extra = micros(amount: amount)
+        return MealItem(name: displayName, grams: amount, kcal: a.kcal, protein: a.protein, carbs: a.carbs, fat: a.fat,
+                        micros: extra.isEmpty ? nil : extra)
     }
 
     /// Tagebuch-Eintrag für die gegessene Menge: Name mit Menge und Einheit, gebuchte Werte = Menge / 100 × Wert je 100.
     /// Werte von der Packung oder vom Etikett: „high“, nicht geschätzt.
     func diaryMeal(amount: Double, date: Date = .now) -> Meal {
         let a = self.amount(grams: amount)
-        return Meal(date: date, name: "\(name) (\(amountText(amount)))", kcal: a.kcal, protein: a.protein,
-                    carbs: a.carbs, fat: a.fat, confidence: "high", items: [item(amount: amount)],
-                    origin: isFromLabel ? .label : .package)
+        let meal = Meal(date: date, name: "\(name) (\(amountText(amount)))", kcal: a.kcal, protein: a.protein,
+                        carbs: a.carbs, fat: a.fat, confidence: "high", items: [item(amount: amount)],
+                        origin: isFromLabel ? .label : .package)
+        // Weitere Nährwerte aus der Datenbank, auf die gegessene Menge umgerechnet (Nährstoff-Übersicht).
+        meal.micros = micros(amount: amount)
+        return meal
     }
 }
 

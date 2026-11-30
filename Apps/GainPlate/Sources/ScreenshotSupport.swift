@@ -105,6 +105,9 @@ enum ScreenshotSupport {
                 let meal = Meal(date: date, name: sample.2, kcal: kcal, protein: protein, carbs: kcal * 0.12, fat: kcal * 0.03,
                                 confidence: sample.6, photo: demoPhoto(sample.5), origin: sample.7, kcalLow: range.low, kcalHigh: range.high,
                                 proteinLow: proteinRange.low, proteinHigh: proteinRange.high)
+                // Packungs-Eintrag mit weiteren Nährwerten aus der Datenbank (Nährstoff-Übersicht, Bilder 7a/7b);
+                // die Foto-Schätzungen bleiben ehrlich ohne.
+                if sample.7 == .package { meal.micros = demoMicros(factor: kcal / sample.3) }
                 context.insert(meal)
                 // Ein Favorit (Skyr von heute): zeigt den Stern vorn unter „Oft gegessen“.
                 if dayOffset == 0, sample.5 == "demo-skyr" { context.insert(FavoriteMeal(from: meal)) }
@@ -138,6 +141,16 @@ enum ScreenshotSupport {
         try? context.save()
         Achievements.evaluate(context: context, badges: badges, plan: withTraining)
         badges.justUnlocked = nil
+    }
+
+    /// Beispielwerte für 250 g Skyr mit Beeren (Größenordnung laut Packung), mal Portionsfaktor.
+    private static func demoMicros(factor: Double) -> [String: Double] {
+        let base: [String: Double] = [
+            "sugars": 14, "saturated-fat": 0.4, "fiber": 2.5, "salt": 0.2, "sodium": 80,
+            "potassium": 380, "calcium": 290, "magnesium": 30, "phosphorus": 400, "iodine": 40,
+            "vitamin-b2": 0.4, "vitamin-b12": 1.2, "vitamin-c": 12
+        ]
+        return NutrientStorage.scale(base, factor)
     }
 
     private static func calendar30DaysAgo() -> Date {
