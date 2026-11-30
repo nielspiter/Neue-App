@@ -12,8 +12,6 @@
 "tab.profile" = "Profil";
 "q.welcome.title" = "Dein Fangbuch";
 "q.welcome.sub" = "Fang aufs Foto, Rest erledigt Fangbuch.";
-"q.welcome.b1" = "Fischart und Länge in Sekunden";
-"q.welcome.b2" = "Schonmaß und Schonzeit aus der amtlichen Tabelle, mit Quelle und Stand (geprüft: Bayern, Baden-Württemberg, Hessen, Niedersachsen, NRW)";
 "q.welcome.b3" = "Fangbuch, Rekorde und Fangstellen bleiben auf deinem iPhone. Das Foto wird zur Auswertung übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten.";
 "q.state.title" = "Wo angelst du meistens?";
 "q.state.sub" = "Schonmaß und Schonzeit sind je Bundesland verschieden. Geprüft sind bisher Bayern, Baden-Württemberg, Hessen, Niedersachsen und Nordrhein-Westfalen.";

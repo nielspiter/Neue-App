@@ -12,8 +12,6 @@
 "tab.profile" = "Profile";
 "q.welcome.title" = "Your fishing logbook";
 "q.welcome.sub" = "Photograph your catch, the app does the rest.";
-"q.welcome.b1" = "Species and length in seconds";
-"q.welcome.b2" = "Minimum size and closed season from the official table, with source and date (checked: Bavaria, Baden-Württemberg, Hesse, Lower Saxony, NRW)";
 "q.welcome.b3" = "Logbook, records and fishing spots stay on your iPhone. The photo is sent for the check, not stored by us and not used for training; the AI service may keep requests briefly.";
 "q.state.title" = "Where do you usually fish?";
 "q.state.sub" = "Rules differ by region. So far Bavaria, Baden-Württemberg, Hesse, Lower Saxony and North Rhine-Westphalia are checked.";
