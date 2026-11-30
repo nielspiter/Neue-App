@@ -209,6 +209,18 @@ final class GainPlanTests: XCTestCase {
         XCTAssertEqual(WeekPlan.factor(target: 2960, base: 3350), 0.9)
     }
 
+    func testDishTagsAndShoppingAreas() {
+        let bolognese = PlanDish.all.first { $0.id == "bolognese" }!
+        XCTAssertEqual(bolognese.tags, [.lactose, .gluten], "Fleisch: nicht vegetarisch")
+        let lentils = PlanDish.all.first { $0.id == "lentilstew" }!
+        XCTAssertEqual(lentils.tags.first, .vegetarian)
+        XCTAssertTrue(PlanDish.all.allSatisfy { PlanDish.minutesByID[$0.id] != nil }, "jedes Gericht hat eine Dauer")
+        let plan = WeekPlan.make(kcalTarget: 3000, appetite: nil, start: Date(timeIntervalSince1970: 1_800_000_000))
+        let grouped = plan.shoppingByArea
+        XCTAssertEqual(grouped.flatMap(\.items).count, plan.shopping.count, "nichts geht beim Gruppieren verloren")
+        XCTAssertEqual(grouped.map(\.area.rawValue), grouped.map(\.area.rawValue).sorted(), "Reihenfolge wie im Laden")
+    }
+
     func testWeekPlanPrefersEasyDishesForSmallAppetite() {
         let plan = WeekPlan.make(kcalTarget: 2800, appetite: "hard", start: Date(timeIntervalSince1970: 1_800_000_000))
         let easyShare = Double(plan.days.flatMap(\.dishes).filter(\.easy).count) / 28

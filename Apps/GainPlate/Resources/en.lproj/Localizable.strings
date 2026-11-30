@@ -555,3 +555,19 @@
 "export.col.proteinLow" = "protein from";
 "export.col.proteinHigh" = "protein to";
 "share.proteinEstimated" = "protein, estimated";
+
+/* Rezept-Angaben und Ladenbereiche (30.11.) */
+"week.minutes" = "%d min";
+"week.shopping.done" = "Done";
+"tag.vegetarian" = "Vegetarian";
+"tag.lactose" = "Lactose";
+"tag.gluten" = "Gluten";
+"tag.nuts" = "Nuts";
+"tag.eggs" = "Eggs";
+"tag.fish" = "Fish";
+"area.produce" = "Fruit and vegetables";
+"area.bakery" = "Bread";
+"area.dairy" = "Dairy and eggs";
+"area.meatFish" = "Meat and fish";
+"area.frozen" = "Frozen";
+"area.pantry" = "Pantry";

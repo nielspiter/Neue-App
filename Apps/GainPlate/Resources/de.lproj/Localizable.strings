@@ -555,3 +555,19 @@
 "export.col.proteinLow" = "Eiweiß von";
 "export.col.proteinHigh" = "Eiweiß bis";
 "share.proteinEstimated" = "Eiweiß, geschätzt";
+
+/* Rezept-Angaben und Ladenbereiche (30.11.) */
+"week.minutes" = "%d Min.";
+"week.shopping.done" = "Erledigt";
+"tag.vegetarian" = "Vegetarisch";
+"tag.lactose" = "Laktose";
+"tag.gluten" = "Gluten";
+"tag.nuts" = "Nüsse";
+"tag.eggs" = "Eier";
+"tag.fish" = "Fisch";
+"area.produce" = "Obst und Gemüse";
+"area.bakery" = "Brot";
+"area.dairy" = "Milchprodukte und Eier";
+"area.meatFish" = "Fleisch und Fisch";
+"area.frozen" = "Tiefkühl";
+"area.pantry" = "Vorrat";

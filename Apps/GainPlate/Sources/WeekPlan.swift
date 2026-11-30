@@ -172,3 +172,84 @@ struct WeekPlan: Equatable {
             .sorted { $0.grams != $1.grams ? $0.grams > $1.grams : $0.id < $1.id }
     }
 }
+
+// MARK: Rezept-Angaben und Ladenbereiche (Vorlage BULKR: Dauer und Etiketten je Rezept, Einkaufswagen)
+
+/// Hinweise je Gericht, aus den Zutaten abgeleitet (keine Allergie-Garantie, nur übliche Zutaten).
+enum DishTag: String, CaseIterable {
+    case vegetarian, lactose, gluten, nuts, eggs, fish
+
+    var title: String { T("tag.\(rawValue)") }
+
+    static let ingredients: [DishTag: Set<String>] = [
+        .lactose: ["milk", "cheese", "skyr", "yoghurt", "quark", "butter", "cream", "creamcheese"],
+        .gluten: ["oats", "bread", "pasta", "wraps", "semolina", "flour", "spaetzle", "fishfingers"],
+        .nuts: ["nuts", "peanutbutter"],
+        .eggs: ["eggs", "spaetzle"],
+        .fish: ["salmon", "tuna", "fishfingers"]
+    ]
+    static let meatAndFish: Set<String> = ["chicken", "beef", "salmon", "tuna", "fishfingers"]
+}
+
+extension PlanDish {
+    /// Ungefähre Zubereitungszeit in Minuten.
+    var minutes: Int { Self.minutesByID[id] ?? 15 }
+
+    /// „Vegetarisch“ zuerst, dann enthaltene Hauptallergene.
+    var tags: [DishTag] {
+        let ids = Set(ingredients.map(\.id))
+        var result: [DishTag] = ids.isDisjoint(with: DishTag.meatAndFish) ? [.vegetarian] : []
+        for tag in [DishTag.fish, .lactose, .gluten, .eggs, .nuts] where !ids.isDisjoint(with: DishTag.ingredients[tag] ?? []) {
+            result.append(tag)
+        }
+        return result
+    }
+
+    static let minutesByID: [String: Int] = [
+        "oatbowl": 5, "eggtoast": 10, "skyrbowl": 3, "chickenrice": 25, "bolognese": 25, "beanwrap": 15,
+        "salmonpotato": 30, "chickenpasta": 20, "potatoeggpan": 25, "shake": 3, "yoghurtnuts": 2, "cheesebread": 3,
+        "semolinapudding": 10, "pancakes": 20, "quarkbowl": 3, "avocadotoast": 10, "lentilstew": 30, "cheesespaetzle": 20,
+        "chiliconcarne": 30, "tunapasta": 15, "fishmash": 25, "spinachpotato": 30, "chickpeacurry": 25, "creamchicken": 25,
+        "ricepudding": 30, "cocoashake": 3, "smoothie": 5, "tunabread": 5
+    ]
+}
+
+/// Einkauf nach Ladenbereichen, in der üblichen Reihenfolge eines Supermarkts.
+enum ShopArea: Int, CaseIterable {
+    case produce, bakery, dairy, meatFish, frozen, pantry
+
+    var title: String {
+        switch self {
+        case .produce: return T("area.produce")
+        case .bakery: return T("area.bakery")
+        case .dairy: return T("area.dairy")
+        case .meatFish: return T("area.meatFish")
+        case .frozen: return T("area.frozen")
+        case .pantry: return T("area.pantry")
+        }
+    }
+
+    static func of(_ ingredient: String) -> ShopArea {
+        switch ingredient {
+        case "banana", "berries", "broccoli", "potatoes", "avocado", "carrots": return .produce
+        case "bread", "wraps": return .bakery
+        case "milk", "cheese", "skyr", "yoghurt", "quark", "butter", "cream", "creamcheese", "eggs": return .dairy
+        case "chicken", "beef", "salmon": return .meatFish
+        case "fishfingers", "spinach": return .frozen
+        default: return .pantry
+        }
+    }
+}
+
+extension WeekPlan {
+    /// Einkaufsliste gruppiert nach Ladenbereich; leere Bereiche fehlen.
+    var shoppingByArea: [(area: ShopArea, items: [ShoppingItem])] {
+        let all = shopping
+        var groups: [(area: ShopArea, items: [ShoppingItem])] = []
+        for area in ShopArea.allCases {
+            let items = all.filter { ShopArea.of($0.id) == area }
+            if !items.isEmpty { groups.append((area: area, items: items)) }
+        }
+        return groups
+    }
+}

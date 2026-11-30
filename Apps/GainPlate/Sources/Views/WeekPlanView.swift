@@ -123,6 +123,9 @@ struct WeekPlanView: View {
                             .fixedSize(horizontal: false, vertical: true)
                         Text(T("week.dishValues", (dish.kcal * day.factor).whole, (dish.protein * day.factor).whole))
                             .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                        Text(([T("week.minutes", dish.minutes)] + dish.tags.map(\.title)).joined(separator: " · "))
+                            .font(.caption).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .contentShape(Rectangle())
@@ -170,9 +173,27 @@ struct WeekPlanView: View {
     private func shoppingList(_ plan: WeekPlan) -> some View {
         let checked = checkedSet(plan)
         Text(T("week.shopping.intro")).font(.system(.subheadline)).foregroundStyle(.secondary)
+        ForEach(plan.shoppingByArea, id: \.area) { group in
+            let open = group.items.filter { !checked.contains($0.id) }
+            if !open.isEmpty {
+                Text(group.area.title).font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
+                    .accessibilityAddTraits(.isHeader)
+                shoppingCard(open, checked: checked, plan: plan)
+            }
+        }
+        let done = plan.shopping.filter { checked.contains($0.id) }
+        if !done.isEmpty {
+            Text(T("week.shopping.done")).font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
+                .accessibilityAddTraits(.isHeader)
+            shoppingCard(done, checked: checked, plan: plan)
+        }
+        Text(T("week.shopping.footer")).font(.caption).foregroundStyle(.secondary)
+    }
+
+    private func shoppingCard(_ items: [WeekPlan.ShoppingItem], checked: Set<String>, plan: WeekPlan) -> some View {
         Card {
             VStack(spacing: 0) {
-                ForEach(plan.shopping) { item in
+                ForEach(items) { item in
                     Button {
                         toggle(item.id, plan: plan)
                     } label: {
@@ -190,11 +211,10 @@ struct WeekPlanView: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(checked.contains(item.id) ? .isSelected : [])
-                    if item.id != plan.shopping.last?.id { Divider() }
+                    if item.id != items.last?.id { Divider() }
                 }
             }
         }
-        Text(T("week.shopping.footer")).font(.caption).foregroundStyle(.secondary)
     }
 
     // MARK: Hilfen
@@ -318,8 +338,13 @@ struct WeekPlanView: View {
     }
 
     private func shareText(_ plan: WeekPlan) -> String {
-        ([T("week.share.title")] + plan.shopping.map { "• \(ingredientName($0.id)): \(amountText($0.id, $0.grams))" })
-            .joined(separator: "\n")
+        var lines = [T("week.share.title")]
+        for group in plan.shoppingByArea {
+            lines.append("")
+            lines.append(group.area.title)
+            lines += group.items.map { "• \(ingredientName($0.id)): \(amountText($0.id, $0.grams))" }
+        }
+        return lines.joined(separator: "\n")
     }
 
     private func log(_ dish: PlanDish, factor: Double) {
