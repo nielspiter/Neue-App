@@ -18,13 +18,13 @@ Stand 2026-11-29, am gebauten Stand 2ab76a46 (hebc7k) gegen den Code geprüft, s
 | Heute noch offene kcal und Eiweiß (gerundet) | nur für den Tipp, nicht für die Schätzung | bei jeder Auswertung | wie oben |
 | Suchbegriff (z. B. „Skyr“) oder Strichcode-Nummer, das Land als Filter (z. B. „en:germany“), dazu die App-Kennung „GainPlate/1.0 (iOS)“ | Nährwerte von der Packung nachschlagen | nur wenn der Nutzer im Blatt „Schnell eintragen“ sucht oder einen Strichcode scannt; kein Foto, keine Kennung des Geräts | direkt an Open Food Facts (gemeinnützige offene Datenbank, Frankreich); die Kamera liest den Strichcode auf dem iPhone |
 
-Nicht gesendet: Gewicht, Körpermaße, Größe, Alter, Ziel, Tagebuch, Wochenplan, Einkaufsliste.
+Nicht gesendet: Gewicht, Körpermaße, Größe, Alter, Ziel, Tagebuch, Wochenplan, Einkaufsliste. Bewusst: die offenen kcal färben die Schätzung nicht, sie stehen nur im Tipp-Teil der Anweisung.
 
 Bleibt auf dem Gerät (neu 29.11.):
 - **Gewicht aus Apple Health** (`PhotoCoreHealth`, `HealthReader.latestBodyMass`): nur lesen, nur Körpergewicht, nur wenn der Nutzer im Blatt „Gewicht eintragen“ auf „Aus Apple Health übernehmen“ tippt. Der Wert landet als normaler `WeightEntry` im Verlauf auf dem iPhone und geht nie an Vermittler oder KI (die Auswertung sendet kein Gewicht, siehe oben). Nichts wird in Health geschrieben. Text `NSHealthShareUsageDescription` in `project.yml` und `InfoPlist.strings`.
 - **Fortschrittsfotos** (`ProgressPhotos.swift`, Karte im Fortschritt): aus der Mediathek gewählt, ohne Ort und Kameradaten neu gerechnet (1280 px), als Datei im App-Ordner mit Dateischutz gespeichert; nie gesendet, nie ausgewertet. „Alle Daten löschen“ entfernt Einträge und Dateien (seit 29.11. auch Körpermaße und Widget-Zahlen; vorher blieben Körpermaße stehen).
 - **Eigene Gerichte und Trainingstage** (30.11.): Zutaten, Portionen und Trainings-Wochentage liegen nur auf dem iPhone (SwiftData bzw. Plan in den App-Einstellungen). Zutaten aus der Suche nutzen den schon genannten Weg zu Open Food Facts; sonst wird nichts gesendet.
-- **Widget „Noch x kcal“** (`Shared/WidgetValues.swift`, Ziel `GainPlateWidget`): Die App legt gerundet kcal-Ziel, heute gegessen (mit Spanne) und Eiweiß in der App-Gruppe `group.com.nielspiter.gainplate` ab (`PhotoCoreShared`); nur App und Widget lesen sie. Das Widget hat keinen Netzzugriff. Bewusst: die offenen kcal färben die Schätzung nicht, sie stehen nur im Tipp-Teil der Anweisung.
+- **Widget „Noch x kcal“** (`Shared/WidgetValues.swift`, Ziel `GainPlateWidget`): Die App legt gerundet kcal-Ziel, heute gegessen (mit Spanne) und Eiweiß in der App-Gruppe `group.com.nielspiter.gainplate` ab (`PhotoCoreShared`); nur App und Widget lesen sie. Das Widget hat keinen Netzzugriff.
 
 ### Prüfung am gebauten Stand (29.11., Code hebc7k 2ab76a46, ohne KI-Lauf)
 
