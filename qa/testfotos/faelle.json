@@ -358,7 +358,8 @@
         {
           "id": "lampe",
           "search": "table lamp",
-          "gate": false
+          "gate": true,
+          "hinweis": "Seit der Umfangs-Entscheidung (SOLL Wiederwert, Fall 19) werden auch andere verkaufbare Gegenstände angenommen."
         },
         {
           "id": "fahrrad",
