@@ -9,6 +9,7 @@ struct HomeView: View {
     @Query(sort: \ClimateReading.date, order: .reverse) private var readings: [ClimateReading]
     @AppStorage(AiringLog.activeKey) private var airingActive = false
     @State private var refresh = 0
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     let onScan: () -> Void
     let onRecheck: (Spot) -> Void
@@ -87,41 +88,49 @@ struct HomeView: View {
             .fixedSize(horizontal: false, vertical: true)
     }
 
+    private func slotButton(_ hour: Int, done: Set<Int>, plan: AiringPlan) -> some View {
+        let isDone = done.contains(hour)
+        return Button {
+            AiringLog.toggle(hour: hour, plan: plan)
+            Haptics.tick()
+            refresh += 1
+        } label: {
+            VStack(spacing: 4) {
+                Image(systemName: isDone ? "checkmark.square.fill" : "square")
+                    .font(.system(size: 18, weight: .semibold))
+                Text(String(format: "%02d:00", hour)).font(theme.font(.caption, weight: .semibold)).monospacedDigit()
+            }
+            .frame(maxWidth: .infinity, minHeight: 54)
+            .foregroundStyle(isDone ? theme.onAccent : theme.accent)
+            .background(
+                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                    .fill(isDone ? theme.accent : theme.accent.opacity(0.1))
+            )
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(T("a11y.air.slot", String(format: "%02d:00", hour)))
+        .accessibilityAddTraits(isDone ? .isSelected : [])
+    }
+
     private var airCard: some View {
         let plan = AiringLog.plan
         let done = AiringLog.doneHours()
         let _ = refresh
         return ReportCard(title: T("home.air")) {
             if airingActive {
-                HStack(alignment: .firstTextBaseline) {
-                    Text(T("home.air.progress", "\(done.intersection(plan.hours).count)", "\(plan.perDay)"))
-                        .font(theme.heading(.title3))
-                    Spacer()
-                    Text(T("air.minutes", "\(plan.minutes)")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                }
-                HStack(spacing: 8) {
-                    ForEach(plan.hours, id: \.self) { hour in
-                        let isDone = done.contains(hour)
-                        Button {
-                            AiringLog.toggle(hour: hour, plan: plan)
-                            Haptics.tick()
-                            refresh += 1
-                        } label: {
-                            VStack(spacing: 4) {
-                                Image(systemName: isDone ? "checkmark.square.fill" : "square")
-                                    .font(.system(size: 18, weight: .semibold))
-                                Text(String(format: "%02d:00", hour)).font(theme.font(.caption, weight: .semibold)).monospacedDigit()
-                            }
-                            .frame(maxWidth: .infinity, minHeight: 54)
-                            .foregroundStyle(isDone ? theme.onAccent : theme.accent)
-                            .background(
-                                RoundedRectangle(cornerRadius: 6, style: .continuous)
-                                    .fill(isDone ? theme.accent : theme.accent.opacity(0.1))
-                            )
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(T("a11y.air.slot", String(format: "%02d:00", hour)))
-                        .accessibilityAddTraits(isDone ? .isSelected : [])
+                // Bei sehr großer Schrift untereinander und in zwei Spalten, sonst ragt die Zeile über den Rand.
+                let progress = Text(T("home.air.progress", "\(done.intersection(plan.hours).count)", "\(plan.perDay)"))
+                    .font(theme.heading(.title3))
+                let minutes = Text(T("air.minutes", "\(plan.minutes)")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                if typeSize.isAccessibilitySize {
+                    VStack(alignment: .leading, spacing: 4) { progress; minutes }
+                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
+                        ForEach(plan.hours, id: \.self) { hour in slotButton(hour, done: done, plan: plan) }
+                    }
+                } else {
+                    HStack(alignment: .firstTextBaseline) { progress; Spacer(); minutes }
+                    HStack(spacing: 8) {
+                        ForEach(plan.hours, id: \.self) { hour in slotButton(hour, done: done, plan: plan) }
                     }
                 }
                 let streak = Streaks.compute(dates: AiringLog.fullDays()).current
@@ -139,21 +148,35 @@ struct HomeView: View {
     }
 
     private func dueRow(_ spot: Spot) -> some View {
-        HStack(spacing: 12) {
-            SpotThumb(photo: spot.latest?.photo, kind: spot.kind, size: 48)
-            VStack(alignment: .leading, spacing: 2) {
-                SpotTitle(spot: spot)
-                Text(T("home.due.sub", spot.latest?.date.formatted(date: .abbreviated, time: .omitted) ?? "–"))
-                    .font(theme.font(.caption)).foregroundStyle(.secondary)
+        let sub = Text(T("home.due.sub", spot.latest?.date.formatted(date: .abbreviated, time: .omitted) ?? "–"))
+            .font(theme.font(.caption)).foregroundStyle(.secondary)
+        let button = Button { onRecheck(spot) } label: { Label(T("home.due.cta"), systemImage: "camera.fill").labelStyle(.iconOnly) }
+            .buttonStyle(.plain)
+            .font(.system(size: 18, weight: .bold))
+            .foregroundStyle(theme.onAccent)
+            .frame(width: 44, height: 44)
+            .background(theme.accentSecondary, in: RoundedRectangle(cornerRadius: 6))
+            .accessibilityLabel(T("a11y.recheck", spot.title))
+        // Bei sehr großer Schrift untereinander: Bild und Knopf nehmen dem Namen sonst den Platz.
+        return Group {
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 8) {
+                    SpotTitle(spot: spot)
+                    sub
+                    button
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                HStack(spacing: 12) {
+                    SpotThumb(photo: spot.latest?.photo, kind: spot.kind, size: 48)
+                    VStack(alignment: .leading, spacing: 2) {
+                        SpotTitle(spot: spot)
+                        sub
+                    }
+                    Spacer(minLength: 4)
+                    button
+                }
             }
-            Spacer(minLength: 4)
-            Button { onRecheck(spot) } label: { Label(T("home.due.cta"), systemImage: "camera.fill").labelStyle(.iconOnly) }
-                .buttonStyle(.plain)
-                .font(.system(size: 18, weight: .bold))
-                .foregroundStyle(theme.onAccent)
-                .frame(width: 44, height: 44)
-                .background(theme.accentSecondary, in: RoundedRectangle(cornerRadius: 6))
-                .accessibilityLabel(T("a11y.recheck", spot.title))
         }
         .padding(12)
         .cardSurface()
