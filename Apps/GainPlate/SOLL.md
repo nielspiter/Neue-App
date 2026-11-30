@@ -668,6 +668,8 @@ Fragen beantwortet. Grundlage ist der beste ehrliche Stand **gainplate@2** (Hebe
 | @3 | 4/10 · 3 von 9 · 1 · 2 · 23 % | 8/10 · 4 von 5 · 5 · 5 · 22 % |
 | @4 | 3/10 · 3 von 9 · 1 · 3 · 22 % | 9/10 · 4 von 5 · 5 · 5 · 17 % |
 
+Nachgerechnet mit der entschärften Portionsantwort des Prüfers (2pechx 160ff77a; „klein“ unter 0,7, „groß“ über 1,4): @2 Abstimmung 5/10, Kontrolle 10/10 (5× niedrig); @4 3/10 und 9/10. Die Portionsantwort war fast immer „mittel“.
+
 Kein Teller weit daneben. Nicht bestanden, weil hoch/mittel in der Abstimmung weit unter 70 % liegt (mittel-Teller 20–35 %
 daneben, Streuung je Teller, keine Schiefe) und die Kontrolle 5 „niedrig“ (erlaubt 3) und 5 Fragen (erlaubt 4) braucht.
 Faktoren werden nicht verstellt. Terra kostet etwa 6,40–6,60 € je 1.000 Fotos, 17 s (@2) bis 27 s je Foto.
