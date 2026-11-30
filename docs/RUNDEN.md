@@ -289,3 +289,10 @@ fünf Lücken; Zusätze G-11 bis G-15, W-11 bis W-14, B-1 bis B-3 im Nachtrag de
 der Datenzusage (Speichern gegen Übertragen), dem Inhaber gemeldet. Prüfer: GainPlate 88,3 (Freigabe-Lauf mit stärkerem Modell gesperrt:
 7 von 10 in der Spanne, zwei weite Fehlschätzungen bei kleinen Portionen), Wiederwert 85,5. Zwei Änderungen an verdeckten Erwartungen
 gegengezeichnet (rohe Lebensmittel bei GainPlate; verkaufbarer Gegenstand ohne Kleidung bei Wiederwert).
+
+### 30.11.2026, 14:20 UTC: G-15 endgültig (Prüfer, 2pechx a3a921fe)
+
+Ersetzt den Vorschlag im Nachtrag der Stellungnahme. Kalorien je 10 Teller: höchstens 3 „niedrig“; von „hoch“/„mittel“ mindestens 70 %
+in der Spanne bei höchstens 1,6-facher Breite und mindestens 5 Treffer; „niedrig“ höchstens 2,2-fach; mittlere Abweichung höchstens 25 %;
+kein Sperrfehler. Eiweiß gleich mit 1,8 und 2,5, höchstens 30 %. Texteingabe 4 von 5. Am öffentlichen Satz abgeleitet, bis zum
+Freigabe-Lauf unverändert. W-11: Belegregel zusätzlich im Proxy-Nachschritt, gemeinsame Fälle `Apps/Wiederwert/Tests/export-faelle.json`.
