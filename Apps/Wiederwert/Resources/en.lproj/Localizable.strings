@@ -119,7 +119,7 @@
 "plan.waiting.days" = "Listed for %d day(s)";
 "plan.waiting.normal" = "Items like this usually take about %d days. Stick to your price.";
 "plan.waiting.slow" = "This is taking longer than usual. Lower the price to about %@ or renew the listing with better photos.";
-"plan.waiting.floor" = "When haggling, do not go below %@.";
+"plan.waiting.floor" = "For haggling: rough guide %@. How far you go is up to you.";
 "sold.question" = "How much did you sell it for?";
 "sold.hint" = "Enter what you actually received, without postage.";
 "sold.confirm" = "Record sale";
@@ -199,7 +199,7 @@
 
 /* Geprüftes Inserat */
 "check.title" = "Check and copy your listing";
-"check.body" = "Tap what is right. The button below confirms all sure facts at once. Unsure facts only go into the listing if you tap them yourself.";
+"check.body" = "Tap what is right. Uncertain details only go into the listing if you tap them yourself.";
 "check.brand" = "Brand";
 "check.noBrand" = "No brand visible";
 "check.size" = "Size";
@@ -294,7 +294,7 @@
 "result.open.platform" = "Save photo and open %@";
 "common.done" = "Done";
 "tab.bargain" = "Check offer";
-"stack.total" = "Stack value (listing prices)";
+"stack.total" = "Confirmed listing prices";
 "paywall.free" = "Without a subscription, your stack, listings and sell plan for saved items stay available, even after the 3 free items.";
 "bargain.scan.title" = "Photograph the offer";
 "bargain.scan" = "Choose photo or screenshot";
@@ -403,7 +403,7 @@
 "handover.price.body" = "Only a rough guide. Comparable sales can differ a lot.";
 "handover.price.confirm" = "Confirm %@ and hand over";
 "handover.price.change" = "Change price";
-"stack.status.ready.priceOpen" = "Confirm price";
+"stack.status.ready.priceOpen" = "Set price";
 "check.proceeds.afterConfirm" = "You see what you keep after fees once you confirm the price.";
 "stack.total.open" = "Items with an open price are not counted: %d";
 "check.price.confirmAmount" = "Confirm %@";
@@ -520,3 +520,40 @@
 "check.body.short" = "The button below confirms all sure details at once. Unsure ones only go into the listing if you tap them.";
 "result.reliable.title" = "How reliable is this?";
 "result.reliable.body" = "As of 29 Nov 2026: in two small checks with 10 new items each, the sale price fell inside the range for 5 of 10 and for 1 of 10 items. Those were two earlier versions of the price table. The current version has not been re-measured yet.";
+
+/* Agent H: evidence rule, stack as work list, handover at the item */
+"title.fallback" = "Item";
+"stack.task.checkFacts" = "Check details";
+"stack.task.setPrice" = "Set price";
+"stack.task.handOver" = "Hand over";
+"stack.task.putOnline" = "Post listing";
+"stack.task.enterSale" = "Record sale";
+"stack.task.ship" = "Ship";
+"stack.needs.one" = "1 item needs you";
+"stack.needs.many" = "%d items need you";
+"stack.needs.hint" = "Opens the first open item";
+"stack.nextOpen" = "Next open item";
+"stack.keepScanning" = "Keep photographing";
+"stackitem.price.change" = "Change";
+"stackitem.price.choose" = "Set %@ as my price";
+"stackitem.price.own" = "Your own price";
+"stackitem.price.apply" = "Apply";
+"stackitem.price.optional" = "A price is optional. Without one, the listing for %@ shows no price.";
+"stackitem.price.open" = "Price open.";
+"stackitem.price.orientation" = "Rough guide: %@.";
+"stackitem.price.none" = "Continue without a price";
+"stackitem.handover.noPrice" = "Hand over to %@ without a price";
+"stackitem.handover.noPrice.confirm" = "Details are right, hand over to %@ without a price";
+"stackitem.online.body" = "Tap only once your listing is really published on %@.";
+"steps.title" = "Hand over to %@ step by step";
+"steps.body" = "If sharing does not carry everything over: copy title and text one by one and paste them there.";
+"steps.locked" = "Confirm the details first. Then you can copy title and text.";
+"steps.copyTitle" = "Copy title";
+"steps.copyText" = "Copy text";
+"steps.savePhoto" = "Save photo";
+"steps.photoSaved" = "Photo saved";
+"steps.photoFailed" = "Photo not saved. Allow Wiederwert to add photos in Settings.";
+"steps.done" = "Done";
+"plan.waiting.slow.noDrop" = "This is taking longer than usual. New photos or a clearer title often help more than a lower price.";
+"csv.condition" = "Condition";
+"csv.flaws" = "Flaws";

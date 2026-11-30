@@ -96,19 +96,21 @@ enum ScreenshotSupport {
               let data = try? Data(contentsOf: url),
               let demo = try? JSONDecoder().decode(ResaleAnalysis.self, from: data) else { return }
         // Passend zu den freien Beispielfotos sample-1 … sample-5 (Resources/Samples/LIZENZEN.md), ohne Markennamen.
+        // Belegregel (Astra 4, E2): Bei keinem Beispiel ist ein Material belegt, also nennt auch kein Name eins.
+        // Die Ledersohle der Schuhe ist als Fundstelle belegt, nicht das Obermaterial: „Schnürschuhe“, nicht „Lederschuhe“.
         let samples: [(String, String, Double, SaleStage, Double)] = [
-            ("Wollpullover mit Zopfmuster", "Pullover", 28, .listed, 0),
-            ("Braune Lederschuhe", "Halbschuhe", 40, .priced, 0),
+            ("Pullover mit Zopfmuster", "Pullover", 28, .listed, 0),
+            ("Braune Schnürschuhe", "Halbschuhe", 40, .priced, 0),
             ("Schwarze Sneaker", "Sneaker", 30, .done, 28),
-            ("Lederstiefel mit Kroko-Prägung", "Stiefel", 60, .done, 55),
-            ("Sakko aus Wollstoff", "Sakko", 18, .valued, 0)
+            ("Stiefel mit Kroko-Prägung", "Stiefel", 60, .done, 55),
+            ("Dunkles Sakko", "Sakko", 18, .valued, 0)
         ]
         // Woran erkannt und Zustand je Beispiel, damit kein Teil die Angaben des Pullovers zeigt.
         let details: [(String, [String], String)] = [
             ("Form und Zopfmuster", ["Leichte Knötchen an den Ärmeln"], "Gepflegt, keine Löcher oder Flecken."),
-            ("Form, Schnürung und Ledersohle", ["Leichte Gehspuren an der Sohle"], "Gepflegtes Leder, Absätze kaum abgelaufen."),
+            ("Form, Schnürung und Ledersohle", ["Leichte Gehspuren an der Sohle"], "Gepflegt, Absätze kaum abgelaufen."),
             ("Form und Profilsohle", ["Sohle leicht vergilbt"], "Sauber, keine Risse."),
-            ("Schaft und Prägung", ["Kleine Kratzer an der Spitze"], "Leder gepflegt, Reißverschluss läuft."),
+            ("Schaft und Prägung", ["Kleine Kratzer an der Spitze"], "Gepflegt, Reißverschluss läuft."),
             ("Revers und Knopfleiste", [], "Gepflegt, keine Flecken.")
         ]
         for (index, sample) in samples.enumerated() {
@@ -140,7 +142,7 @@ enum ScreenshotSupport {
             item.createdAt = Calendar.current.date(byAdding: .day, value: -index * 2, to: .now) ?? .now
             item.stage = sample.3
             if sample.3 >= .priced { item.askingPrice = Money.roundedToFriendly(sample.2 * 1.1) }
-            // Beispiel für Nr. 37: die Lederschuhe haben den Preis aus der Orientierung übernommen, noch nicht bestätigt.
+            // Beispiel für Nr. 37: die Schnürschuhe haben den Preis aus der Orientierung übernommen, noch nicht bestätigt.
             if index == 1 {
                 item.priceOrigin = PriceOrigin.orientation.rawValue
                 item.askingPrice = Selling.orientationPrice(analysis) ?? item.askingPrice
@@ -160,8 +162,8 @@ enum ScreenshotSupport {
         if Selling.loadBargains().isEmpty {
             // Beispiel-Verlauf: zwei Prüfungen mit nachgesehenem Vergleichspreis, eine ohne (dann kein Urteil).
             let checks: [(String, Double, PriceEstimate, Double?)] = [
-                ("Wollmantel, Kamel", 35, PriceEstimate(low: 40, typical: 55, high: 70), 52),
-                ("Ledergürtel, braun", 15, PriceEstimate(low: 8, typical: 12, high: 16), nil),
+                ("Mantel, Kamel", 35, PriceEstimate(low: 40, typical: 55, high: 70), 52),
+                ("Gürtel, braun", 15, PriceEstimate(low: 8, typical: 12, high: 16), nil),
                 ("Sneaker, weiß", 60, PriceEstimate(low: 25, typical: 35, high: 45), 38)
             ]
             for (offset, check) in checks.enumerated().reversed() {

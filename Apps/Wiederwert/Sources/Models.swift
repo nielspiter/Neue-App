@@ -157,9 +157,13 @@ final class ClosetItem {
     var parcelSize: String = ""
     /// „Versand inklusive“: Der Verkäufer trägt das Porto (nur Kleinanzeigen und eBay).
     var shippingIncluded: Bool = false
+    /// Angaben, die der Verkäufer am Teil bestätigt hat (Kennungen wie "kind", "material"), mit Komma getrennt.
+    /// Nur damit darf eine unsichere Angabe (Material, Marke) im Titel und in der Stapelzeile stehen (Astra 4, E2).
+    var confirmedFactsRaw: String = ""
 
     init(analysis: ResaleAnalysis, photo: Data?, strategy: PriceStrategy) {
-        self.title = analysis.item.title
+        // Belegregel: Schon der gespeicherte Name nennt kein unbelegtes Material und keine unbelegte Marke.
+        self.title = Selling.safeTitle(analysis)
         self.brand = analysis.item.brand
         self.analysisData = try? JSONEncoder().encode(analysis)
         self.photo = photo
@@ -180,4 +184,12 @@ final class ClosetItem {
         get { PriceStrategy(rawValue: strategyRaw) ?? .fair }
         set { strategyRaw = newValue.rawValue }
     }
+
+    var confirmedFacts: Set<String> {
+        get { Set(confirmedFactsRaw.split(separator: ",").map(String.init)) }
+        set { confirmedFactsRaw = newValue.sorted().joined(separator: ",") }
+    }
+
+    /// Herkunft des Inseratspreises; leer (ältere Teile) zählt als eingetippt.
+    var origin: PriceOrigin { PriceOrigin(rawValue: priceOrigin) ?? .own }
 }

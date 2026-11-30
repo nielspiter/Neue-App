@@ -24,7 +24,7 @@ enum Selling {
 
     /// Kennzahlen für Start und Einnahmen.
     struct Summary: Equatable {
-        /// Realistischer Wert aller noch nicht verkauften Teile.
+        /// Summe der bestätigten Inseratspreise aller noch nicht verkauften Teile (keine Schätzung).
         var openValue: Double = 0
         var openCount: Int = 0
         var earned: Double = 0
@@ -43,8 +43,8 @@ enum Selling {
             } else {
                 result.openCount += 1
                 if item.stage == .listed { result.listedCount += 1 }
-                // Dieselbe Regel wie „Wert im Stapel“: Inseratspreis, sonst der Einstellpreis der gewählten Strategie.
-                if let price = listingPrice(of: item) { result.openValue += price }
+                // Dieselbe Regel wie „Bestätigte Inseratspreise“ im Stapel: nur Preise, die der Verkäufer gesetzt hat.
+                if let entry = stackPrice(of: item) { result.openValue += entry.price }
             }
         }
         return result
@@ -253,7 +253,7 @@ extension Selling {
     /// Angaben, die vor dem Inserat bestätigt werden müssen (Sperrfehler: erfundene Marke, Material oder Zustand).
     static func factsToConfirm(_ analysis: ResaleAnalysis) -> [CheckedFact] {
         let item = analysis.item
-        let kind = clean(item.category).isEmpty ? clean(item.title) : clean(item.category)
+        let kind = safeKind(analysis)
         var facts: [CheckedFact] = [
             // Art des Teils zuerst (Gegenprüfung 28.11.: falsch benannte Teile müssen beim Bestätigen auffallen).
             CheckedFact(id: "kind", label: T("check.kind"), value: kind, hint: hint(analysis.evidence?.kind)),
@@ -269,7 +269,7 @@ extension Selling {
         facts.append(clean(item.material).isEmpty
             ? CheckedFact(id: "material", label: T("check.material"), value: T("check.noMaterial"), isInfo: true)
             : CheckedFact(id: "material", label: T("check.material"), value: clean(item.material), hint: hint(analysis.evidence?.material),
-                          isUnsure: !isBacked(item.material, analysis.evidence?.material)))
+                          isUnsure: !materialHasBasis(analysis)))
         let flaws = analysis.condition.flaws.map(clean).filter { !$0.isEmpty }
         let condition = ([analysis.condition.title] + flaws).joined(separator: ", ")
         facts.append(CheckedFact(id: "condition", label: T("check.condition"), value: condition))
@@ -286,9 +286,11 @@ extension Selling {
         factsToConfirm(analysis).filter { !$0.isUnsure && !$0.isInfo }
     }
 
-    /// Kurzzeile über dem Sammel-Knopf: was mit einem Tipp bestätigt wird („Strickpullover · Lindholm Strick · Sehr gut“).
+    /// Bestätigungszeile über dem Sammel-Knopf: was mit einem Tipp bestätigt wird
+    /// („Strickpullover · Lindholm Strick · Sehr gut, Leichte Knötchen an den Ärmeln“).
+    /// Der Mangel gehört dazu (Astra 4, E2): Wer den Zustand bestätigt, bestätigt ihn mit seinen Mängeln.
     static func bulkSummary(_ analysis: ResaleAnalysis) -> String {
-        requiredFacts(analysis).map { $0.id == "condition" ? analysis.condition.title : $0.value }.joined(separator: " · ")
+        requiredFacts(analysis).map(\.value).joined(separator: " · ")
     }
 
     /// Sichtbarer Hinweis zu einer Angabe; leer heißt „nicht erkennbar“. `nil`, wenn die KI (ältere Antwort) nichts geliefert hat.
@@ -308,9 +310,11 @@ extension Selling {
             unsure.contains(id) ? confirmed.contains(id) && !clean(value).isEmpty : isBacked(value, evidence)
         }
         let item = analysis.item
-        let title = shorten(clean(analysis.listing.title).isEmpty ? clean(item.title) : clean(analysis.listing.title), to: platform.titleLimit)
+        // Eine Belegregel für jede Ausgabe: Titel, Text und Suchwörter nennen nur belegte oder bestätigte Angaben.
+        let title = shorten(safeTitle(analysis, title: clean(analysis.listing.title).isEmpty ? item.title : analysis.listing.title, confirmed: confirmed),
+                            to: platform.titleLimit)
         var lines: [String] = []
-        if !clean(item.category).isEmpty { lines.append(T("listing.f.kind", clean(item.category))) }
+        if !clean(item.category).isEmpty { lines.append(T("listing.f.kind", safeKind(analysis, confirmed: confirmed))) }
         // Nur belegte Angaben als Tatsache: Sagt die KI „nicht erkennbar“, bleibt die Angabe weg (bis der Verkäufer sie einträgt).
         if include("brand", item.brand, analysis.evidence?.brand) { lines.append(T("listing.f.brand", clean(item.brand))) }
         if include("size", item.size, analysis.evidence?.size) { lines.append(T("listing.f.size", clean(item.size))) }
@@ -323,9 +327,9 @@ extension Selling {
         if let price, price > 0 {
             lines.append(T("listing.f.price", Money.format(price, currency: analysis.price.normalized.currency)))
         }
-        var blocks = [clean(analysis.listing.description), lines.joined(separator: "\n")]
+        var blocks = [safeDescription(analysis, confirmed: confirmed), lines.joined(separator: "\n")]
         if platform.usesHashtags {
-            blocks.append(analysis.listing.hashtags.map { "#" + $0.replacingOccurrences(of: " ", with: "") }.joined(separator: " "))
+            blocks.append(safeHashtags(analysis, confirmed: confirmed).map { "#" + $0.replacingOccurrences(of: " ", with: "") }.joined(separator: " "))
         }
         return (title, blocks.filter { !$0.isEmpty }.joined(separator: "\n\n"))
     }
@@ -370,7 +374,8 @@ extension Selling {
     /// Nr. 38: Nur ein vom Verkäufer gesetzter und bestätigter Preis steht als einzelne Zahl. Übernommene Orientierung
     /// und Tabellenwerte zählen nicht (Teil gilt als „Preis offen“, Anzeige als Spanne mit „etwa“).
     static func stackPrice(of item: ClosetItem) -> (price: Double, confirmed: Bool)? {
-        guard item.askingPrice > 0, (PriceOrigin(rawValue: item.priceOrigin) ?? .own).isConfirmed else { return nil }
+        // „Bewusst ohne Preis“ zählt nie, auch wenn noch eine alte Zahl am Teil hängt.
+        guard item.askingPrice > 0, item.origin.isConfirmed, item.origin != PriceOrigin.none else { return nil }
         return (item.askingPrice, true)
     }
 
@@ -393,20 +398,21 @@ extension Selling {
     }
 
     /// Suche nach verkauften Vergleichsartikeln: nur belegte Angaben (Marke, Modell mit Fundstelle, Art, Größe).
-    static func soldSearchQuery(_ analysis: ResaleAnalysis) -> String {
+    static func soldSearchQuery(_ analysis: ResaleAnalysis, confirmed: Set<String> = []) -> String {
         let item = analysis.item
         var parts: [String] = []
-        if isBacked(item.brand, analysis.evidence?.brand) { parts.append(clean(item.brand)) }
+        if backing(analysis, confirmed: confirmed).brand { parts.append(clean(item.brand)) }
         let model = clean(analysis.knownModel ?? "")
         if !model.isEmpty, !clean(analysis.evidence?.model ?? "").isEmpty {
             // „Levi's 501“ enthält die Marke schon: dann nur das Modell.
             if let brand = parts.first, model.localizedCaseInsensitiveContains(brand) { parts = [model] } else { parts.append(model) }
         }
-        if !clean(item.category).isEmpty { parts.append(clean(item.category)) }
+        // Art ohne unbelegtes Material („Lederschuhe“ → „Schuhe“), damit die Suche nichts behauptet.
+        if !clean(item.category).isEmpty { parts.append(safeKind(analysis, confirmed: confirmed)) }
         if isBacked(item.size, analysis.evidence?.size) { parts.append(clean(item.size)) }
         let query = parts.filter { !$0.isEmpty }.joined(separator: " ")
         if !query.isEmpty { return query }
-        return analysis.searchQuery.isEmpty ? item.title : analysis.searchQuery
+        return safeTitle(analysis, title: analysis.searchQuery.isEmpty ? item.title : analysis.searchQuery, confirmed: confirmed)
     }
 
     /// Eigene Verkäufe ähnlicher Teile (gleiche Marke, sonst gleiche Art) als eigener Richtwert, neueste zuerst.
@@ -479,6 +485,26 @@ struct StackGroup: Identifiable {
     var id: Int { status.rawValue }
 }
 
+/// Die eine nächste Aufgabe eines Teils im Stapel (Astra 4, E9: je Zeile genau eine Aufgabe).
+enum StackTask: String, CaseIterable {
+    /// Angaben noch nicht bestätigt.
+    case checkFacts
+    /// Preis nur aus der Orientierung übernommen: selbst festlegen oder bewusst ohne Preis weiter.
+    case setPrice
+    /// Angaben bestätigt, Inserat noch nicht übergeben.
+    case handOver
+    /// Übergeben, aber noch nicht als online bestätigt.
+    case putOnline
+    /// Online: auf den Käufer warten, dann den Verkauf eintragen.
+    case enterSale
+    /// Verkauft, noch nicht verschickt.
+    case ship
+
+    var title: String { T("stack.task.\(rawValue)") }
+    /// Auf einen Käufer zu warten ist keine Aufgabe, die jetzt jemanden braucht.
+    var needsYou: Bool { self != .enterSale }
+}
+
 extension Selling {
     static func stackStatus(stage: SaleStage, listingReadyAt: Date?) -> StackStatus {
         if stage.isSold { return .sold }
@@ -487,29 +513,94 @@ extension Selling {
     }
 
     /// Nr. 37: Ein Teil mit unbestätigtem Preis ist nicht „Inserat fertig“, sondern gehört zu den noch zu prüfenden.
-    static func stackStatus(of item: ClosetItem) -> StackStatus {
+    /// Mit ausgeschalteter Preisanzeige (`showPrice` false) steht kein Preis im Inserat: dann ist ein offener Preis keine Aufgabe.
+    /// „Bewusst ohne Preis“ (`PriceOrigin.none`) hängt nie in „zu prüfen“.
+    static func stackStatus(of item: ClosetItem, showPrice: Bool = true) -> StackStatus {
         let status = stackStatus(stage: item.stage, listingReadyAt: item.listingReadyAt)
-        return status == .ready && priceUnconfirmed(item) ? .toCheck : status
+        return status == .ready && showPrice && priceUnconfirmed(item) ? .toCheck : status
     }
 
-    /// Preis steht, ist aber nur aus der Orientierung übernommen (Nr. 37).
+    /// Preis steht, ist aber nur aus der Orientierung übernommen (Nr. 37). Nie bei „bewusst ohne Preis“.
     static func priceUnconfirmed(_ item: ClosetItem) -> Bool {
         item.askingPrice > 0 && PriceOrigin(rawValue: item.priceOrigin) == .orientation
     }
 
     /// Name des Stands für Zeile und Kopf: „Inserat fertig“ erst, wenn auch der Preis bestätigt ist.
-    static func stackTitle(of item: ClosetItem) -> String {
-        let status = stackStatus(of: item)
-        if status == .toCheck, priceUnconfirmed(item) { return T("stack.status.ready.priceOpen") }
+    static func stackTitle(of item: ClosetItem, showPrice: Bool = true) -> String {
+        let status = stackStatus(of: item, showPrice: showPrice)
+        if status == .toCheck, showPrice, priceUnconfirmed(item) { return T("stack.status.ready.priceOpen") }
         return status.title
     }
 
     /// Teile je Stand, neueste zuerst innerhalb eines Stands.
-    static func stack(_ items: [ClosetItem]) -> [StackGroup] {
+    static func stack(_ items: [ClosetItem], showPrice: Bool = true) -> [StackGroup] {
         StackStatus.allCases.compactMap { status in
-            let group = items.filter { stackStatus(of: $0) == status }.sorted { $0.createdAt > $1.createdAt }
+            let group = items.filter { stackStatus(of: $0, showPrice: showPrice) == status }.sorted { $0.createdAt > $1.createdAt }
             return group.isEmpty ? nil : StackGroup(status: status, items: group)
         }
+    }
+
+    // MARK: Stapel als Arbeitsliste (Astra 4, E9)
+
+    /// Reine Regel für die nächste Aufgabe. `priceOpen`: Preis nur aus der Orientierung und die Preisanzeige ist an.
+    static func nextTask(stage: SaleStage, listingReadyAt: Date?, factsConfirmed: Bool, priceOpen: Bool) -> StackTask? {
+        switch stage {
+        case .done: return nil
+        case .sold: return .ship
+        case .listed: return .enterSale
+        case .valued, .priced:
+            if listingReadyAt == nil && !factsConfirmed { return .checkFacts }
+            if priceOpen { return .setPrice }
+            return listingReadyAt == nil ? .handOver : .putOnline
+        }
+    }
+
+    /// Alle Pflicht-Angaben am Teil bestätigt (oder das Inserat wurde schon kopiert bzw. übergeben).
+    static func factsConfirmed(_ item: ClosetItem) -> Bool {
+        if item.listingReadyAt != nil { return true }
+        guard let analysis = item.analysis else { return false }
+        let confirmed = item.confirmedFacts
+        return requiredFacts(analysis).allSatisfy { confirmed.contains($0.id) }
+    }
+
+    static func nextTask(of item: ClosetItem, showPrice: Bool = true) -> StackTask? {
+        nextTask(stage: item.stage, listingReadyAt: item.listingReadyAt, factsConfirmed: factsConfirmed(item),
+                 priceOpen: showPrice && priceUnconfirmed(item))
+    }
+
+    /// Teile, die jetzt jemanden brauchen, in der Reihenfolge der Liste: erst „zu prüfen“, dann „Inserat fertig“,
+    /// dann Verkauftes, das noch verschickt werden muss; je Stand das neueste zuerst.
+    static func needingYou(_ items: [ClosetItem], showPrice: Bool = true) -> [ClosetItem] {
+        items.filter { nextTask(of: $0, showPrice: showPrice)?.needsYou == true }.sorted { lhs, rhs in
+            let left = stackStatus(of: lhs, showPrice: showPrice).rawValue, right = stackStatus(of: rhs, showPrice: showPrice).rawValue
+            if left != right { return left < right }
+            return lhs.createdAt > rhs.createdAt
+        }
+    }
+
+    /// Das nächste offene Teil nach dem gerade bearbeiteten (für „Nächstes offenes Teil“).
+    static func nextOpen(_ items: [ClosetItem], after current: ClosetItem? = nil, showPrice: Bool = true) -> ClosetItem? {
+        needingYou(items, showPrice: showPrice).first { $0.id != current?.id }
+    }
+
+    /// „Bestätigte Inseratspreise“: Summe nur der Preise, die der Verkäufer gesetzt hat (own, chosen, lastSale),
+    /// über die noch nicht verkauften Teile. Orientierung zählt nie, „ohne Preis“ zählt 0.
+    static func confirmedListingSum(_ items: [ClosetItem]) -> Double {
+        items.filter { !$0.stage.isSold }.compactMap { stackPrice(of: $0)?.price }.reduce(0, +)
+    }
+
+    /// Preis, der ins Inserat darf: nur ein bestätigter, und nur wenn die Preisanzeige an ist.
+    /// Ausschalten löscht nichts: Der Preis bleibt am Teil und erscheint wieder, sobald die Anzeige an ist.
+    static func inseratPrice(of item: ClosetItem, showPrice: Bool) -> Double? {
+        showPrice ? stackPrice(of: item)?.price : nil
+    }
+
+    /// „Ohne Preis übergeben“: eine bewusste Wahl (`PriceOrigin.none`). Ein früher selbst gesetzter Preis bleibt stehen
+    /// (dann ändert sich nichts); nur eine ungeprüft übernommene Orientierung wird verworfen, sie war nie der eigene Preis.
+    static func handOverWithoutPrice(_ item: ClosetItem) {
+        guard stackPrice(of: item) == nil else { return }
+        item.askingPrice = 0
+        item.priceOrigin = PriceOrigin.none.rawValue
     }
 
     /// Der eine Inseratspreis eines Vorgangs: gleiche Rechnung wie im Verkaufs-Fahrplan (Sperrfehler „Preis weicht ab“).
@@ -536,13 +627,18 @@ extension Selling {
 
     /// Alle Teile als Tabelle (CSV, Semikolon, für Excel und Numbers). Auch ohne Abo.
     static func csv(_ items: [ClosetItem]) -> String {
-        let header = [T("csv.title"), T("csv.brand"), T("csv.platform"), T("csv.status"), T("csv.asking"), T("csv.sold"), T("csv.date")]
+        let header = [T("csv.title"), T("csv.brand"), T("csv.platform"), T("csv.status"), T("csv.asking"), T("csv.sold"), T("csv.date"),
+                      T("csv.condition"), T("csv.flaws")]
         let rows = items.map { item -> [String] in
-            [item.title, item.brand, ListingPlatform(rawValue: item.marketplace)?.name ?? item.marketplace,
+            let analysis = item.analysis
+            // Dieselbe Belegregel wie im Inserat: Name und Marke nur belegt oder bestätigt; der Mangel bleibt immer dabei.
+            return [safeTitle(of: item), safeBrand(of: item), ListingPlatform(rawValue: item.marketplace)?.name ?? item.marketplace,
              stackTitle(of: item),
              stackPrice(of: item).map { String(format: "%.2f", $0.price) } ?? "",
              item.soldPrice > 0 ? String(format: "%.2f", item.soldPrice) : "",
-             item.createdAt.formatted(date: .numeric, time: .omitted)]
+             item.createdAt.formatted(date: .numeric, time: .omitted),
+             analysis?.condition.title ?? "",
+             flawsText(analysis)]
         }
         return ([header] + rows).map { $0.map(csvField).joined(separator: ";") }.joined(separator: "\n")
     }
@@ -785,6 +881,14 @@ extension Selling {
         Money.roundedToFriendly(max(askingPrice * 0.9, floor))
     }
 
+    /// Betrag für den Satz „Senke den Preis auf etwa …“: nur, wenn der Vorschlag wirklich unter dem eigenen Preis liegt.
+    /// Liegt der eigene Preis schon am oder unter dem unteren Ende der Orientierung, gibt es keinen Betrag (`nil`).
+    static func priceDropTarget(askingPrice: Double, floor: Double) -> Double? {
+        guard askingPrice > 0 else { return nil }
+        let suggestion = priceDropSuggestion(askingPrice: askingPrice, floor: floor)
+        return suggestion < askingPrice ? suggestion : nil
+    }
+
     /// Fertige Nachricht an Interessenten. `nil`, solange der Verkäufer den neuen Preis nicht selbst eingestellt hat.
     static func priceDropMessage(title: String, price: Double?, currency: String = "EUR") -> String? {
         guard let price, price > 0 else { return nil }
@@ -879,5 +983,351 @@ extension Selling {
 
     static func seasonText(_ hint: SeasonHint) -> String {
         hint.items.count == 1 ? T("season.hint.one") : T("season.hint.many", hint.items.count)
+    }
+}
+
+// MARK: Agent H: Eine Belegregel für jede Ausgabe (Astra 4, E2; Anforderung Nr. 2)
+
+/// Was an einem Teil als belegt oder vom Verkäufer bestätigt gilt. Nur das darf in Titel, Stapelzeile,
+/// Suchbegriff, Tabelle und Plattformtexten stehen.
+struct FactBacking: Equatable {
+    /// Materialgruppen (z. B. "leather"), die für das ganze Teil belegt oder bestätigt sind.
+    var materials: Set<String> = []
+    var brand = false
+    var size = false
+}
+
+/// Ein Material mit seinen Schreibweisen (Deutsch und Englisch, klein geschrieben).
+private struct MaterialTerm {
+    let group: String
+    /// Ganze Wörter („Leder“, „leather“).
+    let stems: [String]
+    /// Wortenden („Echtleder“, „Schurwolle“). Nur wo kein anderes Wort so endet („kleinen“ ist kein Leinen).
+    var suffixes: [String] = []
+    /// Wortanfänge deutscher Zusammensetzungen („Lederschuhe“, „Wollpullover“).
+    var prefixes: [String] = []
+    /// Nur als ganzes Wort und nur im passenden Zusammenhang (englisch „down“).
+    var exact: [String] = []
+}
+
+/// Ergebnis für ein Wort: bleibt, wird gekürzt („Lederschuhe“ → „Schuhe“) oder entfällt.
+private enum WordFix: Equatable {
+    case keep
+    case replace(String)
+    case drop
+}
+
+extension Selling {
+    /// Reihenfolge zählt: das genauere Material zuerst („Kunstleder“ vor „Leder“, „Baumwolle“ vor „Wolle“).
+    private static let materialTerms: [MaterialTerm] = [
+        MaterialTerm(group: "fauxLeather", stems: ["kunstleder", "lederimitat", "veganleder", "pleather"], prefixes: ["kunstleder"]),
+        MaterialTerm(group: "suede", stems: ["wildleder", "veloursleder", "rauleder", "rauhleder", "suede"],
+                     prefixes: ["wildleder", "veloursleder", "rauleder", "rauhleder"]),
+        MaterialTerm(group: "nubuck", stems: ["nubukleder", "nubuk", "nubuck"], prefixes: ["nubuk"]),
+        MaterialTerm(group: "leather", stems: ["leder", "leather", "lederne", "lederner", "ledernen", "ledernes", "ledernem"],
+                     suffixes: ["leder", "leather"], prefixes: ["leder"]),
+        MaterialTerm(group: "cotton", stems: ["baumwolle", "cotton"], suffixes: ["baumwolle"], prefixes: ["baumwoll"]),
+        MaterialTerm(group: "cashmere", stems: ["kaschmir", "cashmere"], prefixes: ["kaschmir", "cashmere"]),
+        MaterialTerm(group: "merino", stems: ["merino"], prefixes: ["merino"]),
+        MaterialTerm(group: "mohair", stems: ["mohair"], prefixes: ["mohair"]),
+        MaterialTerm(group: "alpaca", stems: ["alpaka", "alpaca"], prefixes: ["alpaka"]),
+        MaterialTerm(group: "angora", stems: ["angora"], prefixes: ["angora"]),
+        MaterialTerm(group: "wool", stems: ["wolle", "wool", "woolen", "woollen", "wollene", "wollener", "wollenen", "wollenes", "wollenem"],
+                     suffixes: ["wolle", "wool"], prefixes: ["woll"]),
+        MaterialTerm(group: "silk", stems: ["seide", "silk", "seidene", "seidener", "seidenen", "seidenes", "seidenem"],
+                     suffixes: ["seide", "silk"], prefixes: ["seiden"]),
+        MaterialTerm(group: "down", stems: ["daune", "daunen"], suffixes: ["daune", "daunen"], prefixes: ["daunen"], exact: ["down"]),
+        MaterialTerm(group: "fur", stems: ["pelz", "fur"], suffixes: ["pelz"], prefixes: ["pelz"]),
+        MaterialTerm(group: "linen", stems: ["leinen", "linen", "leinene", "leinener", "leinenen", "leinenes"], prefixes: ["leinen"])
+    ]
+
+    /// Wörter, die wie ein Material anfangen, aber keins sind (Marken, Verben).
+    private static let materialLookalikes: Set<String> = [
+        "seidensticker", "woolrich", "woolworth", "woolworths", "wollten", "wolltest", "wolltet", "wollend", "lederer"
+    ]
+    /// Englisch „down“ ist nur vor diesen Wörtern die Daune („down jacket“), sonst ein Alltagswort („button-down“).
+    private static let downFollowers: Set<String> = ["jacket", "coat", "vest", "parka", "filled", "puffer", "feather", "feathers", "gilet"]
+    /// Verstärker vor einem Material, die mit ihm entfallen („aus echtem Leder“, „100 % Wolle“).
+    private static let materialModifiers: Set<String> = [
+        "echt", "echte", "echtes", "echtem", "echter", "echten", "rein", "reine", "reines", "reinem", "reiner", "reinen", "pur", "pure",
+        "genuine", "real", "faux", "vegan", "veganes", "veganem", "weiches", "weichem", "feine", "feines", "feinem", "feiner",
+        "prozent", "percent", "vermutlich", "probably", "wohl"
+    ]
+    /// Bindewörter, die vor einem gestrichenen Material nicht allein stehen bleiben.
+    private static let danglingConnectors: Set<String> = ["aus", "in", "mit", "und", "oder", "of", "from", "with", "and", "or", "made", "&", "+"]
+    /// Teile eines Kleidungsstücks: „Ledersohle“ belegt nur die Sohle, nicht den ganzen Schuh.
+    private static let materialPartWords: [String] = [
+        "sohle", "sohlen", "futter", "kragen", "besatz", "besätze", "einsatz", "einsätze", "patch", "patches", "knopf", "knöpfe",
+        "riemen", "applikation", "applikationen", "detail", "details", "sole", "soles", "lining", "lined", "collar", "trim", "trims",
+        "strap", "straps", "label", "etikett", "aufnäher", "paspel", "bündchen", "cuffs"
+    ]
+    /// Wörter, die das ganze Teil meinen, auch wenn daneben ein Teil genannt ist („Obermaterial Leder, Sohle Gummi“).
+    private static let materialWholeWords: [String] = ["obermaterial", "oberstoff", "außen", "aussen", "hauptmaterial", "upper", "outer", "shell"]
+
+    /// Material mit Grundlage: vom Etikett gelesen (oder ältere Antwort ohne diese Auskunft, aber mit Fundstelle).
+    /// „Nur vom Aussehen“ (`material_basis` "visual") reicht nicht.
+    static func materialHasBasis(_ analysis: ResaleAnalysis) -> Bool {
+        guard isBacked(analysis.item.material, analysis.evidence?.material) else { return false }
+        return analysis.materialBasis == nil || analysis.materialBasis == "label"
+    }
+
+    /// Was an diesem Teil belegt oder bestätigt ist. `confirmed`: Angaben, die der Verkäufer selbst angetippt hat.
+    static func backing(_ analysis: ResaleAnalysis, confirmed: Set<String> = []) -> FactBacking {
+        let item = analysis.item
+        var result = FactBacking()
+        result.brand = !clean(item.brand).isEmpty
+            && (confirmed.contains("brand") || (isBacked(item.brand, analysis.evidence?.brand) && analysis.brandConfidence != "low"))
+        result.size = !clean(item.size).isEmpty && (confirmed.contains("size") || isBacked(item.size, analysis.evidence?.size))
+        if !clean(item.material).isEmpty, confirmed.contains("material") || materialHasBasis(analysis) {
+            result.materials = materialGroups(in: item.material)
+        }
+        return result
+    }
+
+    /// Materialgruppen, die ein Material-Text für das ganze Teil nennt. „Ledersohle“ oder „Futter: Seide“ zählen nicht.
+    static func materialGroups(in material: String) -> Set<String> {
+        var text = " " + material.lowercased() + " "
+        for connector in [" mit ", " with ", " und ", " and ", " sowie "] { text = text.replacingOccurrences(of: connector, with: ",") }
+        var groups: Set<String> = []
+        for segment in text.split(whereSeparator: { ",;/\n".contains($0) }) {
+            let words = segment.split { !$0.isLetter }.map(String.init)
+            let namesPart = words.contains { word in materialPartWords.contains { word.hasSuffix($0) } }
+            let namesWhole = words.contains { word in materialWholeWords.contains { word.hasPrefix($0) } }
+            if namesPart && !namesWhole { continue }
+            for word in words {
+                if let group = materialGroup(of: word) { groups.insert(group) }
+            }
+        }
+        // Wildleder und Nubuk sind Leder.
+        if groups.contains("suede") || groups.contains("nubuck") { groups.insert("leather") }
+        return groups
+    }
+
+    /// Gruppe eines Material-Worts („schurwolle“ → "wool", „wollmischung“ → "wool"); `nil`, wenn es kein Material nennt.
+    private static func materialGroup(of lower: String) -> String? {
+        guard lower.count >= 3, !materialLookalikes.contains(lower) else { return nil }
+        for term in materialTerms {
+            if term.stems.contains(lower) || term.exact.contains(lower) { return term.group }
+            if term.suffixes.contains(where: { lower.hasSuffix($0) }) { return term.group }
+            if term.prefixes.contains(where: { lower.hasPrefix($0) }) { return term.group }
+        }
+        return nil
+    }
+
+    /// Prüft ein einzelnes Wort (nur Buchstaben). `next`: das folgende Wort, klein geschrieben.
+    private static func fixMaterial(in word: String, backed: Set<String>, next: String) -> WordFix {
+        let lower = word.lowercased()
+        guard lower.count >= 3, !materialLookalikes.contains(lower) else { return .keep }
+        for term in materialTerms {
+            if term.exact.contains(lower) {
+                if backed.contains(term.group) || !downFollowers.contains(next) { return .keep }
+                return .drop
+            }
+            if term.stems.contains(lower) || term.suffixes.contains(where: { lower.hasSuffix($0) }) {
+                return backed.contains(term.group) ? .keep : .drop
+            }
+            if let prefix = term.prefixes.first(where: { lower.hasPrefix($0) && lower.count - $0.count >= 3 }) {
+                if backed.contains(term.group) { return .keep }
+                // „Lederschuhe“ → „Schuhe“; der Rest wird noch einmal geprüft („Merinowolle“ → nichts).
+                let rest = String(word.dropFirst(prefix.count))
+                let upper = word.first?.isUppercase == true
+                switch fixMaterial(in: rest, backed: backed, next: next) {
+                case .drop: return .drop
+                case .replace(let inner): return .replace(upper ? capitalizedFirst(inner) : inner)
+                case .keep: return .replace(upper ? capitalizedFirst(rest) : rest)
+                }
+            }
+        }
+        return .keep
+    }
+
+    private static func capitalizedFirst(_ text: String) -> String {
+        guard let first = text.first else { return text }
+        return String(first).uppercased() + text.dropFirst()
+    }
+
+    private static func letters(of token: String) -> String {
+        token.trimmingCharacters(in: CharacterSet.letters.inverted)
+    }
+
+    /// Streicht unbelegte Materialwörter aus einem Text. `dropped`: Es ist ein ganzes Materialwort entfallen
+    /// (nicht nur ein Wortteil gekürzt); in einem Satz bleibt dann eine Lücke.
+    /// `protected`: Wörter, die nie angefasst werden (belegte Marke, wörtlich belegte Wörter wie „Ledersohle“).
+    private static func scrubMaterial(_ text: String, backed: Set<String>, protected: Set<String>) -> (text: String, dropped: Bool) {
+        let tokens = text.split(whereSeparator: { $0 == " " || $0 == "\n" || $0 == "\t" }).map(String.init)
+        var out: [String] = []
+        var dropped = false
+        for (index, token) in tokens.enumerated() {
+            let next = index + 1 < tokens.count ? letters(of: tokens[index + 1]).lowercased() : ""
+            let separator: Character? = token.contains("-") ? "-" : (token.contains("/") ? "/" : nil)
+            let parts: [String]
+            if let separator { parts = token.split(separator: separator).map(String.init) } else { parts = [token] }
+            guard !parts.isEmpty else { out.append(token); continue }
+            var kept: [String] = []
+            for part in parts {
+                let word = letters(of: part)
+                if word.isEmpty || protected.contains(word.lowercased()) { kept.append(part); continue }
+                switch fixMaterial(in: word, backed: backed, next: next) {
+                case .keep: kept.append(part)
+                case .replace(let shorter): kept.append(part.replacingOccurrences(of: word, with: shorter))
+                case .drop: dropped = true
+                }
+            }
+            if kept.isEmpty {
+                // Verstärker und Bindewort davor mit streichen: „aus echtem Leder“, „100 % Wolle“.
+                while let last = out.last, isModifier(last) { out.removeLast() }
+                if let last = out.last, danglingConnectors.contains(last.lowercased()) {
+                    out.removeLast()
+                    if ["of", "from"].contains(last.lowercased()), out.last?.lowercased() == "made" { out.removeLast() }
+                }
+            } else {
+                out.append(kept.joined(separator: separator.map { String($0) } ?? ""))
+            }
+        }
+        return (out.joined(separator: " "), dropped)
+    }
+
+    private static func isModifier(_ token: String) -> Bool {
+        let word = letters(of: token).lowercased()
+        if word.isEmpty { return token.contains("%") || token.allSatisfy { $0.isNumber } }
+        return materialModifiers.contains(word)
+    }
+
+    /// Entfernt einen Begriff als ganzes Wort (Groß/Klein egal), z. B. eine unbelegte Marke.
+    private static func removing(_ phrase: String, from text: String) -> String {
+        let needle = clean(phrase)
+        guard needle.count >= 2 else { return text }
+        let pattern = "(?i)(?<![\\p{L}\\p{N}])" + NSRegularExpression.escapedPattern(for: needle) + "(?![\\p{L}\\p{N}])"
+        return text.replacingOccurrences(of: pattern, with: " ", options: .regularExpression)
+    }
+
+    /// Räumt nach dem Streichen auf: keine doppelten Leerzeichen, kein Bindewort oder Satzzeichen am Rand, großer Anfang.
+    private static func tidy(_ text: String) -> String {
+        var words = text.split(separator: " ").map(String.init)
+        let edge = CharacterSet(charactersIn: " ,;:-–/·|&+")
+        while let first = words.first, danglingConnectors.contains(first.lowercased()) || first.trimmingCharacters(in: edge).isEmpty { words.removeFirst() }
+        while let last = words.last, danglingConnectors.contains(last.lowercased()) || last.trimmingCharacters(in: edge).isEmpty { words.removeLast() }
+        let joined = words.joined(separator: " ").replacingOccurrences(of: " ,", with: ",").trimmingCharacters(in: edge)
+        return capitalizedFirst(joined)
+    }
+
+    /// Wörter, die wörtlich belegt sind, obwohl sie ein Material enthalten: Zusammensetzungen aus Fundstelle oder
+    /// Material-Angabe („Ledersohle“). Ein bloßes „Leder“ in der Fundstelle belegt nichts.
+    private static func literalWords(_ analysis: ResaleAnalysis, confirmed: Set<String>) -> Set<String> {
+        var sources = [analysis.evidence?.kind ?? "", analysis.evidence?.material ?? ""]
+        if confirmed.contains("material") || materialHasBasis(analysis) { sources.append(analysis.item.material) }
+        var words: Set<String> = []
+        for source in sources {
+            for word in source.lowercased().split(whereSeparator: { !$0.isLetter }).map(String.init) {
+                // Nur Teile des Kleidungsstücks („Ledersohle“, „Seidenfutter“); „Lederjacke“ in der Fundstelle belegt kein Leder.
+                if case .replace(let rest) = fixMaterial(in: word, backed: [], next: ""),
+                   materialPartWords.contains(where: { rest.lowercased().hasSuffix($0) }) {
+                    words.insert(word)
+                }
+            }
+        }
+        return words
+    }
+
+    /// Wörter, die beim Säubern nicht angefasst werden: wörtlich Belegtes und die belegte Marke („Woolrich“).
+    private static func protectedWords(_ analysis: ResaleAnalysis, backing: FactBacking, confirmed: Set<String>) -> Set<String> {
+        var words = literalWords(analysis, confirmed: confirmed)
+        if backing.brand {
+            words.formUnion(analysis.item.brand.lowercased().split(whereSeparator: { !$0.isLetter }).map(String.init))
+        }
+        return words
+    }
+
+    /// Die zentrale Regel als reine Funktion: Titel ohne unbelegtes Material, ohne unbelegte Marke, ohne unbelegte Größe.
+    /// „Braune Lederschuhe“ ohne belegtes Obermaterial wird „Braune Schuhe“, „Lederjacke“ wird „Jacke“.
+    /// - Parameters:
+    ///   - brand, size: Werte der Auswertung; sie entfallen aus dem Titel, wenn `backing` sie nicht deckt.
+    ///   - protected: Wörter, die wörtlich belegt sind (klein geschrieben), z. B. „ledersohle“.
+    ///   - fallback: steht, wenn nichts übrig bleibt (z. B. die Art des Teils).
+    static func safeTitle(_ title: String, brand: String = "", size: String = "", backing: FactBacking,
+                          protected: Set<String> = [], fallback: String = "") -> String {
+        var text = clean(title)
+        if !backing.brand { text = removing(brand, from: text) }
+        if !backing.size {
+            text = text.replacingOccurrences(of: "(?i)(?<![\\p{L}])(gr\\.\\s*|(größe|groesse|size)[:.]?\\s+)[\\p{L}\\p{N}/]+", with: " ", options: .regularExpression)
+            text = removing(size, from: text)
+        }
+        let result = tidy(scrubMaterial(text, backed: backing.materials, protected: protected).text)
+        if result.contains(where: { $0.isLetter }) { return result }
+        let other = clean(fallback)
+        return other.isEmpty ? T("title.fallback") : other
+    }
+
+    /// Titel eines ausgewerteten Teils nach der Belegregel. `title`: ein anderer Ausgangstext (Inserat-Titel, Suchbegriff);
+    /// ohne Angabe der Name des Teils. `confirmed`: vom Verkäufer bestätigte Angaben ("material", "brand", "size").
+    static func safeTitle(_ analysis: ResaleAnalysis, title: String? = nil, confirmed: Set<String> = []) -> String {
+        let backing = Selling.backing(analysis, confirmed: confirmed)
+        return safeTitle(title ?? analysis.item.title, brand: analysis.item.brand, size: analysis.item.size, backing: backing,
+                         protected: protectedWords(analysis, backing: backing, confirmed: confirmed),
+                         fallback: safeKind(analysis, confirmed: confirmed))
+    }
+
+    /// Name eines gespeicherten Teils für Stapel, Fahrplan, Tabelle und Nachrichten. Bestätigt der Verkäufer das Material
+    /// später am Teil, steht es wieder im Namen.
+    static func safeTitle(of item: ClosetItem) -> String {
+        guard let analysis = item.analysis else {
+            return safeTitle(item.title, backing: FactBacking(materials: [], brand: true, size: true))
+        }
+        let stored = clean(item.title)
+        let base = stored.isEmpty || stored == safeTitle(analysis) ? analysis.item.title : stored
+        return safeTitle(analysis, title: base, confirmed: item.confirmedFacts)
+    }
+
+    /// Art des Teils ohne unbelegtes Material („Lederschuhe“ → „Schuhe“); ohne Art der gesäuberte Name.
+    static func safeKind(_ analysis: ResaleAnalysis, confirmed: Set<String> = []) -> String {
+        let backing = Selling.backing(analysis, confirmed: confirmed)
+        let protected = protectedWords(analysis, backing: backing, confirmed: confirmed)
+        let source = clean(analysis.item.category).isEmpty ? analysis.item.title : analysis.item.category
+        return safeTitle(source, brand: analysis.item.brand, size: analysis.item.size, backing: backing, protected: protected)
+    }
+
+    /// Marke nur, wenn sie belegt oder bestätigt ist; sonst leer.
+    static func safeBrand(_ analysis: ResaleAnalysis, confirmed: Set<String> = []) -> String {
+        backing(analysis, confirmed: confirmed).brand ? clean(analysis.item.brand) : ""
+    }
+
+    static func safeBrand(of item: ClosetItem) -> String {
+        guard let analysis = item.analysis else { return clean(item.brand) }
+        return safeBrand(analysis, confirmed: item.confirmedFacts)
+    }
+
+    /// Beschreibung für das Inserat nach derselben Regel: Sätze mit unbelegter Marke oder unbelegtem Material entfallen,
+    /// Zusammensetzungen werden gekürzt („Lederschuhe“ → „Schuhe“). Mängel stehen ohnehin in eigener Zeile darunter.
+    static func safeDescription(_ analysis: ResaleAnalysis, confirmed: Set<String> = []) -> String {
+        let backing = Selling.backing(analysis, confirmed: confirmed)
+        let protected = protectedWords(analysis, backing: backing, confirmed: confirmed)
+        let brand = clean(analysis.item.brand)
+        let text = clean(analysis.listing.description)
+        var sentences: [String] = []
+        text.enumerateSubstrings(in: text.startIndex..<text.endIndex, options: .bySentences) { sentence, _, _, _ in
+            if let sentence { sentences.append(sentence) }
+        }
+        let kept = sentences.compactMap { sentence -> String? in
+            if !backing.brand, brand.count >= 2, removing(brand, from: sentence) != sentence { return nil }
+            let scrubbed = scrubMaterial(sentence, backed: backing.materials, protected: protected)
+            return scrubbed.dropped ? nil : capitalizedFirst(scrubbed.text)
+        }
+        return kept.filter { !$0.isEmpty }.joined(separator: " ")
+    }
+
+    /// Suchwörter ohne unbelegtes Material und ohne unbelegte Marke („#wolle“ nur mit belegter Wolle).
+    static func safeHashtags(_ analysis: ResaleAnalysis, confirmed: Set<String> = []) -> [String] {
+        let backing = Selling.backing(analysis, confirmed: confirmed)
+        let brand = clean(analysis.item.brand).lowercased().replacingOccurrences(of: " ", with: "")
+        return analysis.listing.hashtags.filter { tag in
+            let plain = tag.lowercased().replacingOccurrences(of: " ", with: "").replacingOccurrences(of: "#", with: "")
+            if !backing.brand, !brand.isEmpty, plain.contains(brand) { return false }
+            return fixMaterial(in: plain, backed: backing.materials, next: "") == .keep
+        }
+    }
+
+    /// Mängel eines Teils als eine Zeile („Leichte Knötchen an den Ärmeln“); leer ohne Mangel.
+    static func flawsText(_ analysis: ResaleAnalysis?) -> String {
+        (analysis?.condition.flaws ?? []).map(clean).filter { !$0.isEmpty }.joined(separator: ", ")
     }
 }

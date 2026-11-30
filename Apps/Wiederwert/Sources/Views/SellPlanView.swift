@@ -4,6 +4,7 @@ import PhotoCore
 
 /// Verkaufs-Fahrplan für ein Teil: Preis festlegen → Inserat einstellen → verkauft → verschickt.
 struct SellPlanView: View {
+    @AppStorage(Selling.showPriceKey) private var showPrice = true
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
     @Environment(\.openURL) private var openURL
@@ -90,7 +91,7 @@ struct SellPlanView: View {
         HStack(spacing: 14) {
             ItemThumb(data: item.photo, size: 64)
             VStack(alignment: .leading, spacing: 4) {
-                Text(item.title).font(theme.heading(.title3)).lineLimit(2)
+                Text(Selling.safeTitle(of: item)).font(theme.heading(.title3)).lineLimit(2)
                 Text(headerDetail(analysis))
                     .font(theme.font(.subheadline))
                     .foregroundStyle(.secondary)
@@ -105,10 +106,12 @@ struct SellPlanView: View {
         if item.stage.isSold {
             return T("plan.header.sold", Money.format(item.soldPrice, currency: currency))
         }
-        if let entry = Selling.stackPrice(of: item) {
+        if showPrice, let entry = Selling.stackPrice(of: item) {
             return T("plan.header.asking", Money.format(entry.price, currency: currency), marketName)
         }
-        return T("plan.header.estimate", Money.range(Selling.estimate(for: analysis, marketplace: item.marketplace)))
+        // Ohne bestätigten Preis: nur die grobe Spanne mit „etwa“, und nur bei eingeschalteter Preisanzeige.
+        guard showPrice, analysis.price.normalized.high > 0 else { return marketName }
+        return T("plan.header.estimate", Money.range(analysis.price.normalized))
     }
 
     private var marketName: String {
@@ -199,6 +202,8 @@ struct SellPlanView: View {
                 Haptics.success()
                 withAnimation(.spring) {
                     item.askingPrice = listing
+                    // Bewusst mit einem Tipp gewählt: zählt als eigener Preis, die Herkunft bleibt sichtbar.
+                    item.priceOrigin = PriceOrigin.chosen.rawValue
                     item.stage = .priced
                 }
                 save()
@@ -211,40 +216,67 @@ struct SellPlanView: View {
 
     // MARK: Schritt 2: Inserat
 
+    /// Plattform dieses Teils; unbekannte Kennungen fallen auf Vinted zurück.
+    private var platform: ListingPlatform { ListingPlatform(rawValue: item.marketplace) ?? .vinted }
+
     private func listingStep(_ analysis: ResaleAnalysis) -> some View {
-        VStack(alignment: .leading, spacing: 14) {
+        // Dieselbe Belegregel wie im Stapel: Titel und Text nur aus belegten oder am Teil bestätigten Angaben,
+        // Preis nur, wenn er bestätigt ist und die Preisanzeige an ist.
+        let draft = Selling.listing(analysis, for: platform, price: Selling.inseratPrice(of: item, showPrice: showPrice),
+                                    shipping: Selling.shipping, confirmed: item.confirmedFacts,
+                                    parcelLine: Selling.parcelListingLine(Selling.shippingPlan(item.shippingSelection, platform: platform), choice: Selling.shipping))
+        return VStack(alignment: .leading, spacing: 14) {
             SectionHeader(T("plan.listing"))
-            copyCard(label: T("plan.listing.title"), text: analysis.listing.title)
-            copyCard(label: T("plan.listing.text"), text: analysis.listing.fullText)
-            if let entry = Selling.stackPrice(of: item) {
+            copyCard(label: T("plan.listing.title"), text: draft.title)
+            copyCard(label: T("plan.listing.text"), text: draft.text)
+            if showPrice, let entry = Selling.stackPrice(of: item) {
                 copyCard(label: T("plan.listing.price"), text: Money.format(entry.price, currency: analysis.price.normalized.currency))
-            } else if Selling.priceUnconfirmed(item) {
-                // Nr. 37/38: übernommene Orientierung erst bestätigen, bis dahin nur die Spanne.
+            } else if showPrice, Selling.priceUnconfirmed(item) {
+                // Nr. 37/38: übernommene Orientierung erst mit einem bewussten Tipp zum eigenen Preis machen, bis dahin nur die Spanne.
                 VStack(alignment: .leading, spacing: 6) {
                     Text(T("plan.listing.price")).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
-                    Text([T("stack.status.ready.priceOpen"), Selling.orientationRangeText(of: item)].compactMap { $0 }.joined(separator: " · "))
+                    Text([T("stack.task.setPrice"), Selling.orientationRangeText(of: item)].compactMap { $0 }.joined(separator: " · "))
                         .font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(Color.openText)
-                    Button(T("check.price.confirmAmount", Money.format(item.askingPrice, currency: analysis.price.normalized.currency))) {
+                    Button(T("stackitem.price.choose", Money.format(item.askingPrice, currency: analysis.price.normalized.currency))) {
                         Haptics.tick()
-                        item.priceOrigin = PriceOrigin.own.rawValue
+                        item.priceOrigin = PriceOrigin.chosen.rawValue
+                        save()
+                    }
+                    .font(theme.font(.subheadline, weight: .semibold)).tint(theme.accent)
+                    Button(T("stackitem.price.none")) {
+                        Haptics.tick()
+                        Selling.handOverWithoutPrice(item)
+                        save()
                     }
                     .font(theme.font(.subheadline, weight: .semibold)).tint(theme.accent)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            if let url = Selling.sellURL(for: item.marketplace) {
+            if let photo = item.photo.flatMap(UIImage.init(data:)), Handover.canSaveToPhotos {
                 Button {
-                    openURL(url)
+                    Task {
+                        let saved = await Handover.saveToPhotos([photo])
+                        if saved { Haptics.success() } else { Haptics.warning() }
+                        showToast(T(saved ? "steps.photoSaved" : "steps.photoFailed"))
+                    }
                 } label: {
-                    Label(T("plan.open", marketName), systemImage: "arrow.up.right.square")
+                    Label(T("steps.savePhoto"), systemImage: "square.and.arrow.down")
                 }
                 .buttonStyle(.secondary)
             }
+            Button {
+                openURL(platform.sellURL)
+            } label: {
+                Label(T("plan.open", platform.name), systemImage: "arrow.up.right.square")
+            }
+            .buttonStyle(.secondary)
+            // „Ist eingestellt“ setzt nur der Verkäufer selbst.
             Button {
                 Haptics.success()
                 withAnimation(.spring) {
                     item.stage = .listed
                     item.listedAt = .now
+                    if item.listingReadyAt == nil { item.listingReadyAt = .now }
                 }
                 save()
             } label: {
@@ -291,13 +323,19 @@ struct SellPlanView: View {
         let expected = analysis.markets.first { $0.marketplace == item.marketplace }?.sellDays ?? 14
         let estimate = Selling.estimate(for: analysis, marketplace: item.marketplace)
         let suggestion = Selling.priceDropSuggestion(askingPrice: item.askingPrice, floor: estimate.low)
+        // Nur ein Betrag, der wirklich unter dem eigenen Preis liegt, darf als „senke auf etwa …“ erscheinen.
+        let lower = Selling.priceDropTarget(askingPrice: item.askingPrice, floor: estimate.low)
         return VStack(alignment: .leading, spacing: 14) {
             Card {
                 VStack(alignment: .leading, spacing: 8) {
                     Label(T("plan.waiting.days", days), systemImage: "clock")
                         .font(theme.font(.headline, weight: .bold))
-                    if days > expected {
-                        Text(T("plan.waiting.slow", Money.format(suggestion, currency: estimate.currency)))
+                    if days > expected, showPrice, let lower {
+                        Text(T("plan.waiting.slow", Money.format(lower, currency: estimate.currency)))
+                            .font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    } else if days > expected {
+                        Text(T("plan.waiting.slow.noDrop"))
                             .font(theme.font(.subheadline)).foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     } else {
@@ -305,23 +343,29 @@ struct SellPlanView: View {
                             .font(theme.font(.subheadline)).foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    Divider()
-                    Label(T("plan.waiting.floor", Money.format(estimate.low, currency: estimate.currency)), systemImage: "hand.raised.fill")
-                        .font(theme.font(.subheadline))
-                        .fixedSize(horizontal: false, vertical: true)
+                    // Nr. 38: keine feste Untergrenze aus der schwachen Schätzung, nur die Spanne mit „etwa“ und Herkunft.
+                    if showPrice, let range = Selling.orientationRangeText(analysis) {
+                        Divider()
+                        Label(T("plan.waiting.floor", range), systemImage: "info.circle")
+                            .font(theme.font(.subheadline))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
             }
             // Fertige Nachricht an Interessenten: erst wenn es länger dauert und ein Preis zum Senken da ist.
-            if dropApplied || (days > expected && item.askingPrice > 1) {
+            if dropApplied || (days > expected && showPrice && item.askingPrice > 1 && Selling.stackPrice(of: item) != nil) {
                 dropCard(suggestion: suggestion, currency: estimate.currency)
             }
             Button {
-                soldPriceText = String(Int(item.askingPrice.rounded()))
+                // Vorbelegt wird nur ein bestätigter Inseratspreis, nie eine ungeprüfte Orientierung.
+                soldPriceText = Selling.stackPrice(of: item).map { String(Int($0.price.rounded())) } ?? ""
                 showSoldSheet = true
             } label: {
                 Label(T("plan.s3.action"), systemImage: "banknote")
             }
             .buttonStyle(.primary)
+            // Dieses Teil wartet jetzt auf einen Käufer: gleich weiter zum nächsten offenen Teil oder zur Kamera.
+            NextUpCard(current: item)
         }
     }
 
@@ -331,7 +375,7 @@ struct SellPlanView: View {
         let label = T("plan.drop.title")
         let upper = max(1, (item.askingPrice - 1).rounded(.down))
         let start = min(max(suggestion.rounded(), 1), upper)
-        let message = Selling.priceDropMessage(title: item.title, price: dropPrice, currency: currency)
+        let message = Selling.priceDropMessage(title: Selling.safeTitle(of: item), price: dropPrice, currency: currency)
         return Card {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {

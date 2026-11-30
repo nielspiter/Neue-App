@@ -119,7 +119,7 @@
 "plan.waiting.days" = "Im Verkauf seit %d Tag(en)";
 "plan.waiting.normal" = "Solche Teile brauchen meist etwa %d Tage. Bleib bei deinem Preis.";
 "plan.waiting.slow" = "Das dauert länger als üblich. Senke den Preis auf etwa %@ oder erneuere das Inserat mit besseren Fotos.";
-"plan.waiting.floor" = "Gib beim Handeln nicht unter %@ nach.";
+"plan.waiting.floor" = "Zum Handeln: grobe Orientierung %@. Wie weit du nachgibst, entscheidest du.";
 "sold.question" = "Für wie viel hast du verkauft?";
 "sold.hint" = "Trage ein, was du wirklich bekommen hast, ohne Porto.";
 "sold.confirm" = "Verkauf eintragen";
@@ -199,7 +199,7 @@
 
 /* Geprüftes Inserat */
 "check.title" = "Inserat prüfen und kopieren";
-"check.body" = "Tipp an, was stimmt. Mit dem Knopf unten bestätigst du alle sicheren Angaben auf einmal. Unsichere Angaben kommen nur ins Inserat, wenn du sie selbst antippst.";
+"check.body" = "Tipp an, was stimmt. Unsichere Angaben kommen nur ins Inserat, wenn du sie selbst antippst.";
 "check.brand" = "Marke";
 "check.noBrand" = "Keine Marke erkennbar";
 "check.size" = "Größe";
@@ -294,7 +294,7 @@
 "result.open.platform" = "Foto sichern und %@ öffnen";
 "common.done" = "Fertig";
 "tab.bargain" = "Angebot prüfen";
-"stack.total" = "Wert im Stapel (Inseratspreise)";
+"stack.total" = "Bestätigte Inseratspreise";
 "paywall.free" = "Ohne Abo bleiben Stapel, Inserate und Verkaufsplan für deine gespeicherten Teile erhalten, auch nach den 3 Gratis-Teilen.";
 "bargain.scan.title" = "Angebot fotografieren";
 "bargain.scan" = "Foto oder Screenshot wählen";
@@ -403,7 +403,7 @@
 "handover.price.body" = "Nur grobe Orientierung. Vergleichsverkäufe können deutlich abweichen.";
 "handover.price.confirm" = "%@ bestätigen und übergeben";
 "handover.price.change" = "Preis ändern";
-"stack.status.ready.priceOpen" = "Preis bestätigen";
+"stack.status.ready.priceOpen" = "Preis festlegen";
 "check.proceeds.afterConfirm" = "Was dir nach Gebühren bleibt, siehst du nach dem Bestätigen.";
 "stack.total.open" = "Teile mit offenem Preis zählen nicht mit: %d";
 "check.price.confirmAmount" = "%@ bestätigen";
@@ -520,3 +520,40 @@
 "check.body.short" = "Der Knopf unten bestätigt alle sicheren Angaben auf einmal. Unsichere kommen nur ins Inserat, wenn du sie antippst.";
 "result.reliable.title" = "Wie verlässlich ist das?";
 "result.reliable.body" = "Stand 29.11.2026: In zwei kleinen Prüfungen mit je 10 neuen Teilen lag der Verkaufspreis bei 5 von 10 und bei 1 von 10 Teilen in der Spanne. Das waren zwei frühere Fassungen der Preistabelle. Die heutige Fassung ist noch nicht nachgemessen.";
+
+/* Agent H: Belegregel, Stapel als Arbeitsliste, Übergabe am Teil */
+"title.fallback" = "Teil";
+"stack.task.checkFacts" = "Angaben prüfen";
+"stack.task.setPrice" = "Preis festlegen";
+"stack.task.handOver" = "Übergeben";
+"stack.task.putOnline" = "Online stellen";
+"stack.task.enterSale" = "Verkauf eintragen";
+"stack.task.ship" = "Verschicken";
+"stack.needs.one" = "1 Teil braucht dich";
+"stack.needs.many" = "%d Teile brauchen dich";
+"stack.needs.hint" = "Öffnet das erste offene Teil";
+"stack.nextOpen" = "Nächstes offenes Teil";
+"stack.keepScanning" = "Weiter fotografieren";
+"stackitem.price.change" = "Ändern";
+"stackitem.price.choose" = "%@ als meinen Preis setzen";
+"stackitem.price.own" = "Eigener Preis";
+"stackitem.price.apply" = "Übernehmen";
+"stackitem.price.optional" = "Ein Preis ist freiwillig. Ohne Preis steht im Inserat für %@ keiner.";
+"stackitem.price.open" = "Preis offen.";
+"stackitem.price.orientation" = "Grobe Orientierung: %@.";
+"stackitem.price.none" = "Ohne Preis weiter";
+"stackitem.handover.noPrice" = "Ohne Preis an %@ übergeben";
+"stackitem.handover.noPrice.confirm" = "Angaben stimmen, ohne Preis an %@ übergeben";
+"stackitem.online.body" = "Tippe erst, wenn dein Inserat bei %@ wirklich veröffentlicht ist.";
+"steps.title" = "Einzeln an %@ übergeben";
+"steps.body" = "Falls beim Teilen nicht alles ankommt: Kopiere Titel und Text einzeln und füge sie dort ein.";
+"steps.locked" = "Bestätige zuerst die Angaben. Danach kannst du Titel und Text kopieren.";
+"steps.copyTitle" = "Titel kopieren";
+"steps.copyText" = "Text kopieren";
+"steps.savePhoto" = "Foto sichern";
+"steps.photoSaved" = "Foto gesichert";
+"steps.photoFailed" = "Foto nicht gesichert. Erlaube Wiederwert in den Einstellungen, Fotos hinzuzufügen.";
+"steps.done" = "Erledigt";
+"plan.waiting.slow.noDrop" = "Das dauert länger als üblich. Neue Fotos oder ein klarerer Titel helfen oft mehr als ein niedrigerer Preis.";
+"csv.condition" = "Zustand";
+"csv.flaws" = "Mängel";

@@ -50,7 +50,7 @@ struct HomeView: View {
 
     private var valueHero: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text(items.isEmpty ? T("home.hero.empty") : (showPrice ? T("home.hero.caption") : T("home.hero.count")))
+            Text(items.isEmpty ? T("home.hero.empty") : (showPrice ? T("stack.total") : T("home.hero.count")))
                 .font(theme.font(.subheadline, weight: .semibold))
                 .foregroundStyle(theme.onAccent.opacity(0.85))
             HStack(alignment: .firstTextBaseline, spacing: 6) {
@@ -95,7 +95,7 @@ struct HomeView: View {
                         VStack(alignment: .leading, spacing: 3) {
                             Text(T("next.label")).font(theme.font(.caption, weight: .bold)).foregroundStyle(theme.accent)
                             Text(nextTitle(item)).font(theme.font(.headline, weight: .bold)).multilineTextAlignment(.leading)
-                            Text(item.title).font(theme.font(.subheadline)).foregroundStyle(.secondary).lineLimit(1)
+                            Text(Selling.safeTitle(of: item)).font(theme.font(.subheadline)).foregroundStyle(.secondary).lineLimit(1)
                         }
                         Spacer(minLength: 0)
                         Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(.secondary)
@@ -137,7 +137,7 @@ struct ItemRow: View {
             HStack(spacing: 14) {
                 ItemThumb(data: item.photo, size: 48)
                 VStack(alignment: .leading, spacing: 5) {
-                    Text(item.title).font(theme.font(.headline, weight: .semibold)).lineLimit(1)
+                    Text(Selling.safeTitle(of: item)).font(theme.font(.headline, weight: .semibold)).lineLimit(1)
                     StagePill(stage: item.stage)
                 }
                 Spacer(minLength: 4)

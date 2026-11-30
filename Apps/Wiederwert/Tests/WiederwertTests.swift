@@ -441,6 +441,11 @@ final class WiederwertTests: XCTestCase {
         // Vorschlag: etwa 10 % weniger, nie unter dem unteren Ende der Orientierung.
         XCTAssertEqual(Selling.priceDropSuggestion(askingPrice: 50, floor: 20), 45)
         XCTAssertEqual(Selling.priceDropSuggestion(askingPrice: 30, floor: 30), 30)
+        // Der Satz „Senke auf etwa …“ nennt nie einen Betrag, der nicht unter dem eigenen Preis liegt.
+        XCTAssertEqual(Selling.priceDropTarget(askingPrice: 50, floor: 20), 45)
+        XCTAssertNil(Selling.priceDropTarget(askingPrice: 30, floor: 30), "eigener Preis am unteren Ende: kein Betrag")
+        XCTAssertNil(Selling.priceDropTarget(askingPrice: 15, floor: 22), "eigener Preis schon unter der Orientierung: kein höherer Betrag")
+        XCTAssertNil(Selling.priceDropTarget(askingPrice: 0, floor: 22))
     }
 
     func testOrientationAccuracyCountsRangeAndDistanceToMiddle() throws {
@@ -498,15 +503,15 @@ final class WiederwertTests: XCTestCase {
     func testSeasonHintFollowsFixedDateAndOpenItems() throws {
         let calendar = try fixedCalendar()
         func day(_ month: Int) throws -> Date { try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: month, day: 15))) }
-        let coat = try item("Wollmantel", category: "Mantel")
-        let boots = try item("Lederstiefel", category: "Stiefel", stage: .done)
+        let coat = try item("Wintermantel", category: "Mantel")
+        let boots = try item("Schnürstiefel", category: "Stiefel", stage: .done)
         let dress = try item("Sommerkleid", category: "Kleid")
         let sneaker = try item("Weiße Sneaker", category: "Sneaker")
         let bag = try item("Handtasche", category: "Tasche")
         let all = [coat, boots, dress, sneaker, bag]
         let october = try XCTUnwrap(Selling.seasonHint(all, on: try day(10), calendar: calendar))
         XCTAssertEqual(october.season, .autumn)
-        XCTAssertEqual(october.items.map(\.title), ["Wollmantel"], "verkaufte Teile zählen nicht")
+        XCTAssertEqual(october.items.map(\.title), ["Wintermantel"], "verkaufte Teile zählen nicht")
         XCTAssertEqual(Selling.seasonText(october), T("season.hint.one"))
         XCTAssertEqual(Selling.seasonHint(all, on: try day(3), calendar: calendar)?.season, .spring)
         XCTAssertEqual(Selling.seasonHint(all, on: try day(5), calendar: calendar)?.items.map(\.title), ["Sommerkleid"])
@@ -515,5 +520,196 @@ final class WiederwertTests: XCTestCase {
         XCTAssertNil(Selling.seasonHint([try item("Sakko", category: "Sakko")], on: try day(10), calendar: calendar))
         // November: Herbst und Geschenke gelten beide; bei Gleichstand gewinnt die erste Saison.
         XCTAssertEqual(Selling.seasonHint(all, on: try day(11), calendar: calendar)?.season, .autumn)
+    }
+
+    // MARK: Agent H: Belegregel, Stapel als Arbeitsliste, Übergabe am Teil (Astra 4, E1, E2, E9)
+
+    /// Schuhe mit belegter Ledersohle, aber ohne belegtes Obermaterial.
+    private func soleOnlyShoes() throws -> ResaleAnalysis {
+        var analysis = try demo()
+        analysis.item.title = "Braune Lederschuhe"
+        analysis.item.brand = ""
+        analysis.item.category = "Lederschuhe"
+        analysis.item.material = "Ledersohle"
+        analysis.materialBasis = "label"
+        analysis.brandConfidence = "low"
+        analysis.evidence = FactEvidence(kind: "Form, Schnürung und Ledersohle", brand: "", size: "", material: "Prägung auf der Sohle")
+        analysis.listing.title = "Braune Lederschuhe aus echtem Leder"
+        analysis.listing.description = "Braune Lederschuhe mit Ledersohle. Gepflegtes Leder, Absätze kaum abgelaufen. Privatverkauf."
+        analysis.listing.hashtags = ["leder", "lederschuhe", "schnürschuhe"]
+        analysis.searchQuery = "Lederschuhe braun"
+        analysis.condition.flaws = ["Leichte Gehspuren an der Sohle"]
+        return analysis
+    }
+
+    /// Fester Fall 1 (Astra 4, E2): Nur die Ledersohle ist belegt. Titel, Stapelzeile, Suchbegriff, Tabelle und
+    /// Plattformtexte nennen das Teil nicht „Leder…“.
+    func testSoleOnlyShoesAreNeverCalledLeatherShoes() throws {
+        let analysis = try soleOnlyShoes()
+        XCTAssertTrue(Selling.backing(analysis).materials.isEmpty, "eine Ledersohle belegt kein Leder für das ganze Teil")
+        XCTAssertEqual(Selling.safeTitle(analysis), "Braune Schuhe")
+        XCTAssertEqual(Selling.safeKind(analysis), "Schuhe")
+        let item = ClosetItem(analysis: analysis, photo: nil, strategy: .fair)
+        XCTAssertEqual(item.title, "Braune Schuhe", "schon der gespeicherte Name folgt der Regel")
+        XCTAssertEqual(Selling.safeTitle(of: item), "Braune Schuhe", "Stapelzeile")
+        let query = Selling.soldSearchQuery(analysis)
+        XCTAssertFalse(query.lowercased().contains("leder"), "Suchbegriff: \(query)")
+        XCTAssertTrue(query.contains("Schuhe"))
+        let csv = Selling.csv([item])
+        XCTAssertFalse(csv.contains("Lederschuhe"), csv)
+        XCTAssertTrue(csv.contains("Braune Schuhe"))
+        for platform in ListingPlatform.allCases {
+            let listing = Selling.listing(analysis, for: platform, price: nil)
+            XCTAssertEqual(listing.title, "Braune Schuhe", platform.name)
+            XCTAssertFalse(listing.text.contains("Lederschuhe"), listing.text)
+            XCTAssertFalse(listing.text.contains("Gepflegtes Leder"), "Satz mit unbelegtem Material entfällt")
+            XCTAssertFalse(listing.text.contains("#leder"), listing.text)
+            XCTAssertTrue(listing.text.contains("Ledersohle"), "die belegte Sohle bleibt genannt")
+            XCTAssertTrue(listing.text.contains("Leichte Gehspuren an der Sohle"), "der Mangel bleibt")
+        }
+        XCTAssertTrue(Selling.listing(analysis, for: .vinted, price: nil).text.contains("#schnürschuhe"))
+        // Bestätigt der Verkäufer „Material: Ledersohle“, bleibt es eine Sohle: weiter keine Lederschuhe.
+        XCTAssertEqual(Selling.safeTitle(analysis, confirmed: ["material"]), "Braune Schuhe")
+    }
+
+    /// Die reine Regel: Wortteile sauber kürzen, belegtes oder bestätigtes Material bleibt, unbelegte Marke entfällt.
+    func testSafeTitleDropsOnlyUnbackedClaims() throws {
+        let none = FactBacking()
+        XCTAssertEqual(Selling.safeTitle("Lederjacke schwarz", backing: none), "Jacke schwarz")
+        XCTAssertEqual(Selling.safeTitle("Jacke aus echtem Leder", backing: none), "Jacke")
+        XCTAssertEqual(Selling.safeTitle("Pullover 100 % Wolle und Kaschmir", backing: none), "Pullover")
+        XCTAssertEqual(Selling.safeTitle("Wildlederstiefel braun", backing: none), "Stiefel braun")
+        XCTAssertEqual(Selling.safeTitle("Brown leather shoes", backing: none), "Brown shoes")
+        XCTAssertEqual(Selling.safeTitle("Wool sweater", backing: none), "Sweater")
+        XCTAssertEqual(Selling.safeTitle("Seidenbluse, Seide", backing: none), "Bluse")
+        XCTAssertEqual(Selling.safeTitle("Merinowolle", backing: none, fallback: "Pullover"), "Pullover")
+        XCTAssertEqual(Selling.safeTitle("Leder", backing: none), T("title.fallback"))
+        // Kein Material: Wörter, die nur so klingen, bleiben.
+        XCTAssertEqual(Selling.safeTitle("Hemd mit kleinen Streifen, Button-down", backing: none), "Hemd mit kleinen Streifen, Button-down")
+        XCTAssertEqual(Selling.safeTitle("Strickpullover grün", backing: none), "Strickpullover grün")
+        // Belegt: bleibt.
+        let leather = FactBacking(materials: Selling.materialGroups(in: "Obermaterial Leder, Futter Textil"))
+        XCTAssertEqual(leather.materials, ["leather"])
+        XCTAssertEqual(Selling.safeTitle("Braune Lederschuhe", backing: leather), "Braune Lederschuhe")
+        XCTAssertEqual(Selling.safeTitle("Lederjacke mit Wollkragen", backing: leather), "Lederjacke mit Kragen")
+        XCTAssertTrue(Selling.materialGroups(in: "Futter: Seide").isEmpty)
+        XCTAssertEqual(Selling.materialGroups(in: "80 % Wolle und 20 % Kaschmir"), ["wool", "cashmere"])
+        // Marke und Größe: nur belegt oder bestätigt.
+        XCTAssertEqual(Selling.safeTitle("Lindholm Strick Pullover Gr. M", brand: "Lindholm Strick", size: "M", backing: none), "Pullover")
+        XCTAssertEqual(Selling.safeTitle("Lindholm Strick Pullover Gr. M", brand: "Lindholm Strick", size: "M",
+                                         backing: FactBacking(materials: [], brand: true, size: true)), "Lindholm Strick Pullover Gr. M")
+
+        // Am ausgewerteten Teil: „nur vom Aussehen“ reicht nicht; vom Verkäufer bestätigt reicht.
+        var analysis = try demo()
+        analysis.item.title = "Lederjacke schwarz"
+        analysis.listing.title = "Lindholm Strick Lederjacke schwarz"
+        analysis.item.material = "vermutlich Leder"
+        analysis.materialBasis = "visual"
+        analysis.evidence = FactEvidence(kind: "Form", brand: "Etikett im Nacken", size: "", material: "Glanz der Oberfläche")
+        XCTAssertEqual(Selling.safeTitle(analysis), "Jacke schwarz")
+        XCTAssertEqual(Selling.factsToConfirm(analysis).first { $0.id == "material" }?.isUnsure, true, "vom Aussehen: nie über den Sammel-Knopf")
+        XCTAssertEqual(Selling.listing(analysis, for: .ebay, price: nil).title, "Lindholm Strick Jacke schwarz")
+        XCTAssertEqual(Selling.safeTitle(analysis, confirmed: ["material"]), "Lederjacke schwarz")
+        XCTAssertEqual(Selling.listing(analysis, for: .ebay, price: nil, confirmed: ["material"]).title, "Lindholm Strick Lederjacke schwarz")
+        let item = ClosetItem(analysis: analysis, photo: nil, strategy: .fair)
+        XCTAssertEqual(Selling.safeTitle(of: item), "Jacke schwarz")
+        item.confirmedFacts = ["material", "kind"]
+        XCTAssertEqual(item.confirmedFacts, ["material", "kind"])
+        XCTAssertEqual(Selling.safeTitle(of: item), "Lederjacke schwarz", "am Teil bestätigt: steht wieder im Namen")
+        // Unsichere Marke: weder im Titel noch in der Tabelle.
+        analysis.brandConfidence = "low"
+        XCTAssertEqual(Selling.listing(analysis, for: .ebay, price: nil).title, "Jacke schwarz")
+        XCTAssertEqual(Selling.safeBrand(analysis), "")
+        XCTAssertEqual(Selling.safeBrand(analysis, confirmed: ["brand"]), "Lindholm Strick")
+    }
+
+    /// Fester Fall 2 (Astra 4, E2): Der Pullover mit „leichte Knötchen“ behält den Mangel in Inserat-Vorschau,
+    /// Bestätigungszeile und Tabelle.
+    func testFlawStaysInPreviewConfirmationLineAndExport() throws {
+        let analysis = try demo()
+        let flaw = try XCTUnwrap(analysis.condition.flaws.first)
+        XCTAssertTrue(flaw.contains("Knötchen"))
+        for platform in ListingPlatform.allCases {
+            XCTAssertTrue(Selling.listing(analysis, for: platform, price: nil).text.contains(T("listing.f.flaws", flaw)), platform.name)
+        }
+        XCTAssertTrue(Selling.bulkSummary(analysis).contains(flaw), "Bestätigungszeile: \(Selling.bulkSummary(analysis))")
+        XCTAssertTrue(Selling.bulkSummary(analysis).contains(analysis.condition.title))
+        let item = ClosetItem(analysis: analysis, photo: nil, strategy: .fair)
+        let csv = Selling.csv([item])
+        XCTAssertTrue(csv.contains(flaw), csv)
+        XCTAssertTrue(csv.contains(T("csv.flaws")))
+        XCTAssertEqual(Selling.flawsText(analysis), flaw)
+        // Das Beispiel nennt kein belegtes Material: „#wolle“ fällt weg, der Rest bleibt.
+        let vinted = Selling.listing(analysis, for: .vinted, price: nil).text
+        XCTAssertFalse(vinted.contains("#wolle"))
+        XCTAssertTrue(vinted.contains("#zopfmuster"))
+        XCTAssertTrue(vinted.contains("leichte Knötchen an den Ärmeln"), "die Beschreibung bleibt unverändert")
+    }
+
+    /// Astra 4, E9: je Teil genau eine nächste Aufgabe.
+    func testEachItemHasExactlyOneNextTask() {
+        XCTAssertEqual(Selling.nextTask(stage: .valued, listingReadyAt: nil, factsConfirmed: false, priceOpen: false), .checkFacts)
+        XCTAssertEqual(Selling.nextTask(stage: .valued, listingReadyAt: nil, factsConfirmed: false, priceOpen: true), .checkFacts)
+        XCTAssertEqual(Selling.nextTask(stage: .priced, listingReadyAt: nil, factsConfirmed: true, priceOpen: true), .setPrice)
+        XCTAssertEqual(Selling.nextTask(stage: .priced, listingReadyAt: .now, factsConfirmed: true, priceOpen: true), .setPrice)
+        XCTAssertEqual(Selling.nextTask(stage: .valued, listingReadyAt: nil, factsConfirmed: true, priceOpen: false), .handOver)
+        XCTAssertEqual(Selling.nextTask(stage: .priced, listingReadyAt: .now, factsConfirmed: true, priceOpen: false), .putOnline)
+        XCTAssertEqual(Selling.nextTask(stage: .listed, listingReadyAt: .now, factsConfirmed: true, priceOpen: false), .enterSale)
+        XCTAssertEqual(Selling.nextTask(stage: .sold, listingReadyAt: .now, factsConfirmed: true, priceOpen: false), .ship)
+        XCTAssertNil(Selling.nextTask(stage: .done, listingReadyAt: .now, factsConfirmed: true, priceOpen: false))
+        XCTAssertFalse(StackTask.enterSale.needsYou, "auf einen Käufer warten braucht gerade niemanden")
+        for task in StackTask.allCases { XCTAssertFalse(task.title.hasPrefix("stack.task."), "Text fehlt: \(task)") }
+    }
+
+    /// Astra 4, E9 und E1: „Bewusst ohne Preis“ hängt nicht in „zu prüfen“, zählt in keiner Summe; nur bestätigte Preise
+    /// werden summiert; Preisanzeige aus ist nicht dasselbe wie „ohne Preis“ und löscht nichts.
+    func testWithoutPriceIsNotStuckAndOnlyConfirmedPricesAreSummed() throws {
+        func ready(_ price: Double, _ origin: PriceOrigin) throws -> ClosetItem {
+            let item = ClosetItem(analysis: try demo(), photo: nil, strategy: .fair)
+            item.stage = .priced
+            item.listingReadyAt = .now
+            item.askingPrice = price
+            item.priceOrigin = origin.rawValue
+            return item
+        }
+        let own = try ready(30, .own), chosen = try ready(20, .chosen), last = try ready(10, .lastSale)
+        let orientation = try ready(45, .orientation), noPrice = try ready(0, .none)
+        let all = [own, chosen, last, orientation, noPrice]
+        XCTAssertEqual(Selling.confirmedListingSum(all), 60, "own + chosen + lastSale; Orientierung nie, ohne Preis 0")
+        XCTAssertEqual(Selling.summary(of: all).openValue, 60)
+        XCTAssertEqual(Selling.stackStatus(of: noPrice), .ready, "ohne Preis: nicht in „zu prüfen“")
+        XCTAssertFalse(Selling.priceUnconfirmed(noPrice))
+        XCTAssertEqual(Selling.nextTask(of: noPrice), .putOnline)
+        XCTAssertNil(Selling.stackPrice(of: noPrice))
+        XCTAssertEqual(Selling.stackStatus(of: orientation), .toCheck)
+        XCTAssertEqual(Selling.nextTask(of: orientation), .setPrice)
+        XCTAssertEqual(Selling.needingYou(all).first?.id, orientation.id, "das erste offene Teil ist das mit offenem Preis")
+        XCTAssertEqual(Selling.nextOpen(all, after: orientation)?.id == orientation.id, false)
+
+        // „Ohne Preis übergeben“: die ungeprüfte Orientierung wird verworfen, das Teil ist danach nicht mehr offen.
+        Selling.handOverWithoutPrice(orientation)
+        XCTAssertEqual(orientation.askingPrice, 0)
+        XCTAssertEqual(orientation.priceOrigin, PriceOrigin.none.rawValue)
+        XCTAssertEqual(Selling.stackStatus(of: orientation), .ready)
+        XCTAssertEqual(Selling.confirmedListingSum(all), 60)
+        // Ein selbst gesetzter Preis bleibt dabei stehen.
+        Selling.handOverWithoutPrice(own)
+        XCTAssertEqual(own.askingPrice, 30)
+        XCTAssertEqual(own.priceOrigin, PriceOrigin.own.rawValue)
+        // Eine alte Zahl mit Herkunft „ohne Preis“ zählt trotzdem 0.
+        noPrice.askingPrice = 25
+        XCTAssertNil(Selling.stackPrice(of: noPrice))
+        XCTAssertEqual(Selling.confirmedListingSum(all), 60)
+
+        // Preisanzeige aus: kein Preis im Inserat, nichts gelöscht, und ein offener Preis ist dann keine Aufgabe.
+        let hidden = try ready(45, .orientation)
+        XCTAssertNil(Selling.inseratPrice(of: own, showPrice: false))
+        XCTAssertEqual(Selling.inseratPrice(of: own, showPrice: true), 30)
+        XCTAssertNil(Selling.inseratPrice(of: hidden, showPrice: true), "Orientierung nie als Preis im Inserat")
+        XCTAssertEqual(Selling.stackStatus(of: hidden, showPrice: false), .ready)
+        XCTAssertEqual(Selling.nextTask(of: hidden, showPrice: false), .putOnline)
+        XCTAssertEqual(Selling.stack([hidden], showPrice: false).map(\.status), [.ready])
+        XCTAssertEqual(hidden.askingPrice, 45, "Ausblenden löscht keinen Preis")
+        XCTAssertEqual(own.askingPrice, 30)
     }
 }
