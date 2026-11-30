@@ -23,6 +23,7 @@ public struct TabShell: View {
     let onScan: () -> Void
     let hidesScanButtonOn: Set<String>
     let scanTitle: String?
+    let labelsAllTabs: Bool
     @Binding var selection: String
 
     /// `tabs`: zwei bis vier Einträge. Bei der Leiste mit Mittelknopf am besten vier (zwei links, zwei rechts).
@@ -30,8 +31,11 @@ public struct TabShell: View {
     /// selbst schon groß zur Kamera führt (sonst doppelte Knöpfe). Wirkt bei der schwebenden und der klassischen
     /// Leiste; der Mittelknopf der Leiste `.dock` gehört zur Leiste und bleibt.
     /// `scanTitle`: kurzes Wort unter dem Mittelknopf der Leiste `.dock` (z. B. „Erfassen"). `nil` = nur das Symbol.
-    public init(tabs: [ShellTab], selection: Binding<String>, scanLabel: String, scanTitle: String? = nil, hidesScanButtonOn: Set<String> = [], onScan: @escaping () -> Void) {
+    /// `labelsAllTabs`: Die schwebende Pille zeigt unter jedem Zeichen ein kurzes Wort, nicht nur beim aktiven Reiter
+    /// (Zeichen allein sind nicht für alle verständlich). Die anderen Leisten beschriften ohnehin alle Reiter.
+    public init(tabs: [ShellTab], selection: Binding<String>, scanLabel: String, scanTitle: String? = nil, hidesScanButtonOn: Set<String> = [], labelsAllTabs: Bool = false, onScan: @escaping () -> Void) {
         self.scanTitle = scanTitle
+        self.labelsAllTabs = labelsAllTabs
         self.hidesScanButtonOn = hidesScanButtonOn
         self.tabs = tabs
         self._selection = selection
@@ -166,6 +170,22 @@ public struct TabShell: View {
                     Button {
                         withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) { select(tab) }
                     } label: {
+                        if labelsAllTabs {
+                            VStack(spacing: 2) {
+                                Image(systemName: tab.systemImage)
+                                    .font(.system(size: 17, weight: .semibold))
+                                    .symbolVariant(isSelected ? .fill : .none)
+                                Text(tab.title)
+                                    .font(.system(size: 10.5, weight: isSelected ? .semibold : .medium, design: theme.fontDesign))
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.75)
+                            }
+                            .foregroundStyle(isSelected ? theme.accent : .secondary)
+                            .padding(.horizontal, 6)
+                            .frame(maxWidth: .infinity, minHeight: 46)
+                            .background(isSelected ? theme.accent.opacity(0.14) : Color.clear, in: Capsule())
+                            .contentShape(Capsule())
+                        } else {
                         HStack(spacing: 6) {
                             Image(systemName: tab.systemImage)
                                 .font(.system(size: 18, weight: .semibold))
@@ -182,9 +202,10 @@ public struct TabShell: View {
                         .frame(minWidth: 44, minHeight: 44)
                         .background(isSelected ? theme.accent.opacity(0.14) : Color.clear, in: Capsule())
                         .contentShape(Capsule())
+                        }
                     }
                     .buttonStyle(.plain)
-                    .frame(maxWidth: isSelected ? nil : .infinity)
+                    .frame(maxWidth: isSelected && !labelsAllTabs ? nil : .infinity)
                     .accessibilityLabel(tab.title)
                     .accessibilityAddTraits(isSelected ? .isSelected : [])
                 }

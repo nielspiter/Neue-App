@@ -272,3 +272,5 @@
 "stack.status.online" = "Online";
 "stack.status.sold" = "Sold";
 "price.approx" = "approx. %@";
+"capture.level.ok" = "Level";
+"capture.level.tilt" = "%d° off";
