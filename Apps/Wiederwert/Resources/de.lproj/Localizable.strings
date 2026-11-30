@@ -410,3 +410,36 @@
 "check.proceeds.afterConfirm" = "Was dir nach Gebühren bleibt, siehst du nach dem Bestätigen.";
 "stack.total.open" = "Teile mit offenem Preis zählen nicht mit: %d";
 "check.price.confirmAmount" = "%@ bestätigen";
+
+/* Agent B: Verkaufen und Drumherum */
+"plan.drop.title" = "Nachricht an Interessenten";
+"plan.drop.newPrice" = "Dein neuer Preis";
+"plan.drop.suggestion" = "Vorschlag: etwa %@";
+"plan.drop.hint" = "Stell deinen neuen Preis ein. Dann steht hier eine fertige Nachricht zum Kopieren.";
+"plan.drop.take" = "%@ nehmen";
+"plan.drop.message" = "Hallo! Ich habe den Preis für „%1$@“ auf %2$@ gesenkt. Falls du noch Interesse hast, melde dich gern.";
+"plan.drop.message.noTitle" = "Hallo! Ich habe den Preis auf %@ gesenkt. Falls du noch Interesse hast, melde dich gern.";
+"plan.drop.apply" = "Preis gesenkt: %@ übernehmen";
+"plan.drop.applied" = "Dein Preis ist jetzt %@. Ändere ihn auch im Inserat.";
+"accuracy.title" = "Orientierung und Erlös";
+"accuracy.inRange" = "%1$d von %2$d Verkäufen lagen in unserer Spanne.";
+"accuracy.one.in" = "Dein Verkauf lag in unserer Spanne.";
+"accuracy.one.out" = "Dein Verkauf lag nicht in unserer Spanne.";
+"accuracy.delta.above" = "Im Schnitt etwa %@ über der Mitte der Spanne.";
+"accuracy.delta.below" = "Im Schnitt etwa %@ unter der Mitte der Spanne.";
+"accuracy.delta.middle" = "Im Schnitt etwa in der Mitte der Spanne.";
+"accuracy.one.above" = "Etwa %@ über der Mitte der Spanne.";
+"accuracy.one.below" = "Etwa %@ unter der Mitte der Spanne.";
+"accuracy.one.middle" = "Etwa in der Mitte der Spanne.";
+"accuracy.source" = "Gerechnet aus deinen eingetragenen Verkäufen. Die Spanne bleibt eine grobe Orientierung.";
+"curve.title" = "Erlös über die Zeit";
+"curve.subtitle" = "Summe deiner eingetragenen Verkäufe";
+"curve.axis.date" = "Datum";
+"curve.axis.sum" = "Erlös";
+"season.autumn.title" = "Zeit für Warmes";
+"season.spring.title" = "Zeit für den Übergang";
+"season.summer.title" = "Zeit für Sommersachen";
+"season.gifts.title" = "Zeit für Geschenke";
+"season.hint.one" = "1 Teil in deinem Stapel passt jetzt zur Saison. Tippe, um es zu sehen.";
+"season.hint.many" = "%d Teile in deinem Stapel passen jetzt zur Saison. Tippe, um sie zu sehen.";
+"season.showAll" = "Du siehst nur die passenden Teile. Tippe für alle.";

@@ -17,6 +17,9 @@ struct SellPlanView: View {
     @State private var copied: String?
     @State private var celebrate = false
     @State private var confirmDelete = false
+    /// Neuer Preis für die Nachricht an Interessenten: `nil`, bis der Verkäufer ihn selbst eingestellt hat.
+    @State private var dropPrice: Double?
+    @State private var dropApplied = false
 
     var body: some View {
         ZStack {
@@ -287,13 +290,14 @@ struct SellPlanView: View {
         let days = item.listedAt.map { Calendar.current.dateComponents([.day], from: $0, to: .now).day ?? 0 } ?? 0
         let expected = analysis.markets.first { $0.marketplace == item.marketplace }?.sellDays ?? 14
         let estimate = Selling.estimate(for: analysis, marketplace: item.marketplace)
+        let suggestion = Selling.priceDropSuggestion(askingPrice: item.askingPrice, floor: estimate.low)
         return VStack(alignment: .leading, spacing: 14) {
             Card {
                 VStack(alignment: .leading, spacing: 8) {
                     Label(T("plan.waiting.days", days), systemImage: "clock")
                         .font(theme.font(.headline, weight: .bold))
                     if days > expected {
-                        Text(T("plan.waiting.slow", Money.format(Money.roundedToFriendly(max(item.askingPrice * 0.9, estimate.low)), currency: estimate.currency)))
+                        Text(T("plan.waiting.slow", Money.format(suggestion, currency: estimate.currency)))
                             .font(theme.font(.subheadline)).foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     } else {
@@ -307,6 +311,10 @@ struct SellPlanView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
+            // Fertige Nachricht an Interessenten: erst wenn es länger dauert und ein Preis zum Senken da ist.
+            if dropApplied || (days > expected && item.askingPrice > 1) {
+                dropCard(suggestion: suggestion, currency: estimate.currency)
+            }
             Button {
                 soldPriceText = String(Int(item.askingPrice.rounded()))
                 showSoldSheet = true
@@ -314,6 +322,81 @@ struct SellPlanView: View {
                 Label(T("plan.s3.action"), systemImage: "banknote")
             }
             .buttonStyle(.primary)
+        }
+    }
+
+    /// Nachricht zur Preissenkung. Der Vorschlag steht nur als „etwa“; in die Nachricht kommt erst der Preis,
+    /// den der Verkäufer selbst eingestellt hat (Nr. 37/38).
+    private func dropCard(suggestion: Double, currency: String) -> some View {
+        let label = T("plan.drop.title")
+        let upper = max(1, (item.askingPrice - 1).rounded(.down))
+        let start = min(max(suggestion.rounded(), 1), upper)
+        let message = Selling.priceDropMessage(title: item.title, price: dropPrice, currency: currency)
+        return Card {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack {
+                    Text(label).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
+                    Spacer()
+                    if let message {
+                        Button {
+                            UIPasteboard.general.string = message
+                            Haptics.tick()
+                            showToast(T("plan.copied", label))
+                        } label: {
+                            Label(T("plan.copy"), systemImage: "doc.on.doc")
+                                .font(theme.font(.caption, weight: .semibold))
+                        }
+                        .tint(theme.accent)
+                        .accessibilityLabel(T("plan.copy.a11y", label))
+                    }
+                }
+                if !dropApplied {
+                    Stepper(value: Binding(get: { dropPrice ?? start }, set: { dropPrice = min(max($0, 1), upper) }), in: 1...upper, step: 1) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(T("plan.drop.newPrice")).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
+                            Text(dropPrice.map { Money.format($0, currency: currency) } ?? T("plan.drop.suggestion", Money.format(start, currency: currency)))
+                                .font(theme.font(.headline, weight: .semibold)).monospacedDigit()
+                                .foregroundStyle(dropPrice == nil ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
+                        }
+                    }
+                }
+                if let message, let price = dropPrice {
+                    Divider()
+                    Text(message)
+                        .font(theme.font(.body))
+                        .textSelection(.enabled)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if dropApplied {
+                        Label(T("plan.drop.applied", Money.format(price, currency: currency)), systemImage: "checkmark.circle.fill")
+                            .font(theme.font(.caption, weight: .semibold)).foregroundStyle(theme.accent)
+                    } else {
+                        Button(T("plan.drop.apply", Money.format(price, currency: currency))) {
+                            Haptics.success()
+                            item.askingPrice = price
+                            item.priceOrigin = PriceOrigin.own.rawValue
+                            dropApplied = true
+                            save()
+                        }
+                        .font(theme.font(.subheadline, weight: .semibold)).tint(theme.accent)
+                    }
+                } else {
+                    Text(T("plan.drop.hint")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Button(T("plan.drop.take", Money.format(start, currency: currency))) {
+                        Haptics.tick()
+                        dropPrice = start
+                    }
+                    .font(theme.font(.subheadline, weight: .semibold)).tint(theme.accent)
+                }
+            }
+        }
+    }
+
+    private func showToast(_ text: String) {
+        copied = text
+        Task {
+            try? await Task.sleep(nanoseconds: 1_800_000_000)
+            copied = nil
         }
     }
 

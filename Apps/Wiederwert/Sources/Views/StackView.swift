@@ -12,10 +12,19 @@ struct StackView: View {
     let onScan: () -> Void
     @State private var search = ""
 
+    /// Saison-Hinweis angetippt: nur die passenden Teile zeigen.
+    @State private var seasonOnly = false
+    private var seasonHint: SeasonHint? { Selling.seasonHint(items) }
+
     private var filtered: [ClosetItem] {
+        var base = items
+        if seasonOnly, let hint = seasonHint {
+            let ids = Set(hint.items.map(\.id))
+            base = items.filter { ids.contains($0.id) }
+        }
         let query = search.trimmingCharacters(in: .whitespaces)
-        guard !query.isEmpty else { return items }
-        return items.filter { $0.title.localizedCaseInsensitiveContains(query) || $0.brand.localizedCaseInsensitiveContains(query) }
+        guard !query.isEmpty else { return base }
+        return base.filter { $0.title.localizedCaseInsensitiveContains(query) || $0.brand.localizedCaseInsensitiveContains(query) }
     }
     private var groups: [StackGroup] { Selling.stack(filtered) }
     private var stale: [ClosetItem] { items.filter { Selling.staleSuggestion(of: $0) != nil } }
@@ -28,6 +37,7 @@ struct StackView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     hero
+                    if let hint = seasonHint { seasonCard(hint) }
                     if showPrice, let item = stale.first, let lower = Selling.staleSuggestion(of: item) {
                         NavigationLink { StackItemView(item: item) } label: {
                             Card(padding: 14) {
@@ -94,6 +104,33 @@ struct StackView: View {
                 }
             }
         }
+    }
+
+    /// Ruhiger Hinweis zur Saison. Antippen zeigt nur die passenden Teile, noch einmal antippen wieder alle.
+    private func seasonCard(_ hint: SeasonHint) -> some View {
+        Button {
+            Haptics.tick()
+            withAnimation(.spring(response: 0.3)) { seasonOnly.toggle() }
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: hint.season.systemImage).font(.title3).foregroundStyle(theme.accent).frame(width: 28)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(hint.season.title).font(theme.font(.subheadline, weight: .semibold))
+                    Text(seasonOnly ? T("season.showAll") : Selling.seasonText(hint))
+                        .font(theme.font(.caption)).foregroundStyle(.secondary)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: seasonOnly ? "xmark.circle.fill" : "line.3.horizontal.decrease.circle")
+                    .foregroundStyle(seasonOnly ? AnyShapeStyle(theme.accent) : AnyShapeStyle(.secondary))
+            }
+            .padding(14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .cardSurface(selected: seasonOnly)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(seasonOnly ? .isSelected : [])
     }
 
     /// Summe der Inseratspreise aller noch nicht verkauften Teile (Sammlung mit Gesamtwert, Vorlage Flippr).

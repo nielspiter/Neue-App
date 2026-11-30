@@ -410,3 +410,36 @@
 "check.proceeds.afterConfirm" = "You see what you keep after fees once you confirm the price.";
 "stack.total.open" = "Items with an open price are not counted: %d";
 "check.price.confirmAmount" = "Confirm %@";
+
+/* Agent B: Verkaufen und Drumherum */
+"plan.drop.title" = "Message to interested buyers";
+"plan.drop.newPrice" = "Your new price";
+"plan.drop.suggestion" = "Suggestion: about %@";
+"plan.drop.hint" = "Set your new price. A ready message to copy then appears here.";
+"plan.drop.take" = "Use %@";
+"plan.drop.message" = "Hi! I have lowered the price for “%1$@” to %2$@. If you are still interested, just let me know.";
+"plan.drop.message.noTitle" = "Hi! I have lowered the price to %@. If you are still interested, just let me know.";
+"plan.drop.apply" = "Price lowered: use %@";
+"plan.drop.applied" = "Your price is now %@. Change it in the listing too.";
+"accuracy.title" = "Guide and sale price";
+"accuracy.inRange" = "%1$d of %2$d sales were within our range.";
+"accuracy.one.in" = "Your sale was within our range.";
+"accuracy.one.out" = "Your sale was not within our range.";
+"accuracy.delta.above" = "On average about %@ above the middle of the range.";
+"accuracy.delta.below" = "On average about %@ below the middle of the range.";
+"accuracy.delta.middle" = "On average about the middle of the range.";
+"accuracy.one.above" = "About %@ above the middle of the range.";
+"accuracy.one.below" = "About %@ below the middle of the range.";
+"accuracy.one.middle" = "About the middle of the range.";
+"accuracy.source" = "Calculated from the sales you entered. The range remains a rough guide.";
+"curve.title" = "Earnings over time";
+"curve.subtitle" = "Total of the sales you entered";
+"curve.axis.date" = "Date";
+"curve.axis.sum" = "Earnings";
+"season.autumn.title" = "Time for warm things";
+"season.spring.title" = "Time for in-between weather";
+"season.summer.title" = "Time for summer things";
+"season.gifts.title" = "Time for gifts";
+"season.hint.one" = "1 item in your stack fits the season now. Tap to see it.";
+"season.hint.many" = "%d items in your stack fit the season now. Tap to see them.";
+"season.showAll" = "You only see the matching items. Tap for all.";

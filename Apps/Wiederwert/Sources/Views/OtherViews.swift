@@ -72,6 +72,7 @@ struct EarningsView: View {
     @Environment(BadgeStore.self) private var badges
     @Query(sort: \ClosetItem.createdAt) private var items: [ClosetItem]
     @AppStorage(Achievements.goalKey) private var goalStored: Double = 0
+    @AppStorage(Selling.showPriceKey) private var showPrice = true
     let onScan: () -> Void
 
     private var summary: Selling.Summary { Selling.summary(of: items) }
@@ -79,6 +80,7 @@ struct EarningsView: View {
 
     var body: some View {
         NavigationStack {
+            ScrollViewReader { reader in
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     Card(padding: 20) {
@@ -142,6 +144,15 @@ struct EarningsView: View {
                             }
                         }
                     }
+                    // Ehrlicher Abgleich: grobe Orientierung gegen die eigenen, eingetragenen Erlöse (nur mit Preis-Orientierung an).
+                    if showPrice, let accuracy = Selling.orientationAccuracy(items) {
+                        AccuracyCard(accuracy: accuracy).id("accuracy")
+                    }
+                    // Erlös über die Zeit, erst ab zwei echten Verkäufen.
+                    let curve = Selling.cumulativeEarnings(items)
+                    if curve.count >= 2 {
+                        EarningsCurveCard(points: curve)
+                    }
                     let months = Selling.monthly(items)
                     if months.contains(where: { $0.sold > 0 }) {
                         let top = max(months.map(\.earned).max() ?? 1, 1)
@@ -189,6 +200,13 @@ struct EarningsView: View {
             }
             .screenBackground()
             .navigationTitle(T("tab.earnings"))
+            .onAppear {
+                // Nur für Belegbilder (`-shotScrollTo accuracy`): direkt zur Karte „Orientierung und Erlös“ mit der Kurve darunter.
+                if UserDefaults.standard.string(forKey: "shotScrollTo") == "accuracy" {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { reader.scrollTo("accuracy", anchor: .top) }
+                }
+            }
+            }
         }
     }
 }

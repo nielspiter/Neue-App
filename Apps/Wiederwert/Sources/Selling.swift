@@ -707,3 +707,174 @@ extension Selling {
 }
 
 
+// MARK: Agent B: Verkaufen und Drumherum (Preissenkung, Orientierung gegen Erlös, Saison, Erlös über die Zeit)
+
+/// Wie gut die grobe Orientierung zu den eigenen, eingetragenen Verkäufen passte.
+struct OrientationAccuracy: Equatable {
+    /// Verkäufe mit Orientierung und eingetragenem Erlös.
+    var total: Int
+    /// Davon innerhalb der Spanne (Grenzen zählen mit).
+    var inRange: Int
+    /// Erlös minus Mitte der Spanne, im Schnitt. Positiv = über der Mitte.
+    var averageDelta: Double
+}
+
+/// Ein Punkt der Kurve „Erlös über die Zeit“ (aufaddiert).
+struct EarningPoint: Identifiable, Equatable {
+    var id: Int
+    let date: Date
+    let total: Double
+}
+
+/// Zeit im Jahr, in der bestimmte Teile gut passen.
+enum SaleSeason: String, CaseIterable {
+    case autumn, spring, summer, gifts
+
+    func isActive(month: Int) -> Bool {
+        switch self {
+        case .autumn: return (9...11).contains(month)
+        case .spring: return (2...4).contains(month)
+        case .summer: return (4...6).contains(month)
+        case .gifts: return (11...12).contains(month)
+        }
+    }
+
+    /// Schlagwörter Deutsch und Englisch, klein geschrieben. Geprüft wird je Wort aus Art und Titel.
+    var keywords: [String] {
+        switch self {
+        case .autumn:
+            return ["jacke", "jacket", "mantel", "mäntel", "coat", "parka", "strick", "knit", "pullover", "sweater", "cardigan",
+                    "stiefel", "boots", "schal", "scarf", "scarves", "mütze", "beanie", "handschuh", "glove"]
+        case .spring:
+            return ["übergangsjacke", "windbreaker", "regenjacke", "trenchcoat", "sneaker", "trainers"]
+        case .summer:
+            return ["kleid", "dress", "shorts", "sandale", "sandal", "bikini", "badeanzug", "badehose", "badeshorts",
+                    "swimsuit", "swimwear", "sonnenbrille", "sunglasses"]
+        case .gifts:
+            return ["tasche", "bag", "uhr", "watch", "schmuck", "jewel", "kette", "necklace", "armband", "bracelet",
+                    "ohrring", "earring", "geldbörse", "portemonnaie", "wallet", "gürtel", "belt", "schal", "scarf",
+                    "tuch", "parfum", "perfume"]
+        }
+    }
+
+    var title: String { T("season.\(rawValue).title") }
+    var systemImage: String {
+        switch self {
+        case .autumn: return "leaf.fill"
+        case .spring: return "cloud.sun.fill"
+        case .summer: return "sun.max.fill"
+        case .gifts: return "gift.fill"
+        }
+    }
+}
+
+/// Hinweis im Stapel: Diese noch nicht verkauften Teile passen gerade zur Saison.
+struct SeasonHint {
+    let season: SaleSeason
+    let items: [ClosetItem]
+}
+
+extension Selling {
+    // MARK: Preissenkung
+
+    /// Vorschlag für den gesenkten Preis: etwa 10 % weniger, nie unter dem unteren Ende der Orientierung.
+    static func priceDropSuggestion(askingPrice: Double, floor: Double) -> Double {
+        Money.roundedToFriendly(max(askingPrice * 0.9, floor))
+    }
+
+    /// Fertige Nachricht an Interessenten. `nil`, solange der Verkäufer den neuen Preis nicht selbst eingestellt hat.
+    static func priceDropMessage(title: String, price: Double?, currency: String = "EUR") -> String? {
+        guard let price, price > 0 else { return nil }
+        let name = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        let amount = Money.format(price, currency: currency)
+        return name.isEmpty ? T("plan.drop.message.noTitle", amount) : T("plan.drop.message", name, amount)
+    }
+
+    // MARK: Orientierung gegen echten Erlös
+
+    static func orientationAccuracy(sales: [(low: Double, high: Double, sold: Double)]) -> OrientationAccuracy? {
+        let valid = sales.filter { $0.sold > 0 && $0.high > 0 && $0.low <= $0.high }
+        guard !valid.isEmpty else { return nil }
+        let inRange = valid.filter { $0.sold >= $0.low && $0.sold <= $0.high }.count
+        let delta = valid.reduce(0.0) { $0 + ($1.sold - ($1.low + $1.high) / 2) } / Double(valid.count)
+        return OrientationAccuracy(total: valid.count, inRange: inRange, averageDelta: delta)
+    }
+
+    /// Nur verkaufte Teile mit Auswertung und eingetragenem Erlös. Verglichen wird mit der allgemeinen Spanne des Teils.
+    static func orientationAccuracy(_ items: [ClosetItem]) -> OrientationAccuracy? {
+        orientationAccuracy(sales: items.compactMap { item -> (low: Double, high: Double, sold: Double)? in
+            guard item.stage.isSold, item.soldPrice > 0, let estimate = item.analysis?.price.normalized, estimate.high > 0 else { return nil }
+            return (estimate.low, estimate.high, item.soldPrice)
+        })
+    }
+
+    /// Zwei Sätze für die Karte: wie viele in der Spanne lagen und der Abstand zur Mitte in ganzen Euro mit „etwa“.
+    static func accuracyText(_ accuracy: OrientationAccuracy, currency: String = "EUR") -> (headline: String, detail: String) {
+        let single = accuracy.total == 1
+        let headline = single
+            ? T(accuracy.inRange == 1 ? "accuracy.one.in" : "accuracy.one.out")
+            : T("accuracy.inRange", accuracy.inRange, accuracy.total)
+        let whole = accuracy.averageDelta.rounded()
+        let detail: String
+        if abs(whole) < 1 {
+            detail = T(single ? "accuracy.one.middle" : "accuracy.delta.middle")
+        } else {
+            let key = (single ? "accuracy.one." : "accuracy.delta.") + (whole > 0 ? "above" : "below")
+            detail = T(key, Money.format(abs(whole), currency: currency))
+        }
+        return (headline, detail)
+    }
+
+    // MARK: Erlös über die Zeit
+
+    /// Aufaddierter Erlös, ältester Verkauf zuerst. Nur Verkäufe mit Betrag.
+    static func cumulativeEarnings(sales: [(date: Date, price: Double)]) -> [EarningPoint] {
+        var total = 0.0
+        return sales.filter { $0.price > 0 }.sorted { $0.date < $1.date }.enumerated().map { index, sale -> EarningPoint in
+            total += sale.price
+            return EarningPoint(id: index, date: sale.date, total: total)
+        }
+    }
+
+    static func cumulativeEarnings(_ items: [ClosetItem]) -> [EarningPoint] {
+        cumulativeEarnings(sales: items.compactMap { item -> (date: Date, price: Double)? in
+            guard item.stage.isSold, let date = item.soldAt else { return nil }
+            return (date, item.soldPrice)
+        })
+    }
+
+    // MARK: Saison
+
+    /// Passt der Text (Art und Titel) zur Saison? Geprüft wird je Wort: gleich, am Wortende („Wollmantel“)
+    /// oder, bei längeren Schlagwörtern, am Wortanfang („Stiefeletten“). „Kleidung“ zählt nicht als „Kleid“.
+    static func seasonMatches(_ season: SaleSeason, text: String) -> Bool {
+        let words = text.lowercased().split { !$0.isLetter }.map(String.init).filter { !$0.hasPrefix("kleidung") }
+        return words.contains { word in
+            season.keywords.contains { key in
+                word == key || word.hasSuffix(key) || (key.count > 3 && word.hasPrefix(key))
+            }
+        }
+    }
+
+    /// Die Saison, zu der gerade die meisten noch nicht verkauften Teile passen. `nil`, wenn nichts passt.
+    static func seasonHint(_ items: [ClosetItem], on date: Date = .now, calendar: Calendar = .current) -> SeasonHint? {
+        let month = calendar.component(.month, from: date)
+        let open = items.filter { !$0.stage.isSold }.map { item -> (item: ClosetItem, text: String, giftable: Bool) in
+            let analysis = item.analysis
+            let giftable = analysis?.tagsAttached == true || analysis?.condition.grade == "new_with_tags"
+            return (item, item.title + " " + (analysis?.item.category ?? ""), giftable)
+        }
+        var best: SeasonHint?
+        for season in SaleSeason.allCases where season.isActive(month: month) {
+            let matching = open.filter { ($0.giftable && season == .gifts) || seasonMatches(season, text: $0.text) }.map { $0.item }
+            if !matching.isEmpty, matching.count > (best?.items.count ?? 0) {
+                best = SeasonHint(season: season, items: matching)
+            }
+        }
+        return best
+    }
+
+    static func seasonText(_ hint: SeasonHint) -> String {
+        hint.items.count == 1 ? T("season.hint.one") : T("season.hint.many", hint.items.count)
+    }
+}

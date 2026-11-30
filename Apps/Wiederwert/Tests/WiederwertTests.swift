@@ -397,4 +397,108 @@ final class WiederwertTests: XCTestCase {
         XCTAssertTrue(Selling.listing(analysis, for: .vinted, price: nil, confirmed: single).text.contains(T("listing.f.brand", "Carraig Donn")))
         XCTAssertFalse(Selling.bulkSummary(analysis).contains("Carraig Donn"))
     }
+
+    // MARK: Agent B: Verkaufen und Drumherum
+
+    private func fixedCalendar() throws -> Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try XCTUnwrap(TimeZone(identifier: "Europe/Vienna"))
+        return calendar
+    }
+
+    private func item(_ title: String, category: String, stage: SaleStage = .valued) throws -> ClosetItem {
+        var analysis = try demo()
+        analysis.item.title = title
+        analysis.item.category = category
+        let item = ClosetItem(analysis: analysis, photo: nil, strategy: .fair)
+        item.stage = stage
+        return item
+    }
+
+    /// Nr. 37: In der Nachricht steht nur ein Preis, den der Verkäufer selbst eingestellt hat; der Vorschlag allein reicht nicht.
+    func testPriceDropMessageOnlyWithOwnPrice() {
+        XCTAssertNil(Selling.priceDropMessage(title: "Wollpullover", price: nil))
+        XCTAssertNil(Selling.priceDropMessage(title: "Wollpullover", price: 0))
+        let message = try? XCTUnwrap(Selling.priceDropMessage(title: "Wollpullover", price: 25))
+        XCTAssertEqual(message?.contains("Wollpullover"), true)
+        XCTAssertEqual(message?.contains(Money.format(25, currency: "EUR")), true)
+        XCTAssertEqual(Selling.priceDropMessage(title: " ", price: 25), T("plan.drop.message.noTitle", Money.format(25, currency: "EUR")))
+        // Vorschlag: etwa 10 % weniger, nie unter dem unteren Ende der Orientierung.
+        XCTAssertEqual(Selling.priceDropSuggestion(askingPrice: 50, floor: 20), 45)
+        XCTAssertEqual(Selling.priceDropSuggestion(askingPrice: 30, floor: 30), 30)
+    }
+
+    func testOrientationAccuracyCountsRangeAndDistanceToMiddle() throws {
+        XCTAssertNil(Selling.orientationAccuracy(sales: []))
+        XCTAssertNil(Selling.orientationAccuracy(sales: [(low: 20, high: 40, sold: 0)]), "ohne Erlös kein Vergleich")
+        // Mitte 30 und 60: Abstände −2 und +30, im Schnitt +14. Nur der erste Verkauf liegt in der Spanne.
+        let accuracy = try XCTUnwrap(Selling.orientationAccuracy(sales: [(low: 20, high: 40, sold: 28), (low: 40, high: 80, sold: 90)]))
+        XCTAssertEqual(accuracy, OrientationAccuracy(total: 2, inRange: 1, averageDelta: 14))
+        let text = Selling.accuracyText(accuracy)
+        XCTAssertEqual(text.headline, T("accuracy.inRange", 1, 2))
+        XCTAssertEqual(text.detail, T("accuracy.delta.above", Money.format(14, currency: "EUR")))
+        // Ganze Euro und „etwa“, keine Scheingenauigkeit (Nr. 38).
+        let below = Selling.accuracyText(OrientationAccuracy(total: 3, inRange: 3, averageDelta: -4.6))
+        XCTAssertEqual(below.detail, T("accuracy.delta.below", Money.format(5, currency: "EUR")))
+        XCTAssertEqual(Selling.accuracyText(OrientationAccuracy(total: 3, inRange: 3, averageDelta: 0.3)).detail, T("accuracy.delta.middle"))
+        XCTAssertEqual(Selling.accuracyText(OrientationAccuracy(total: 1, inRange: 0, averageDelta: 6)).headline, T("accuracy.one.out"))
+    }
+
+    func testOrientationAccuracyUsesOnlySoldItemsWithPrice() throws {
+        let open = try item("Sakko", category: "Sakko", stage: .listed)
+        open.soldPrice = 99
+        let sold = try item("Pullover", category: "Pullover", stage: .done)
+        sold.soldPrice = 28
+        let noPrice = try item("Schal", category: "Schal", stage: .done)
+        XCTAssertNil(Selling.orientationAccuracy([open, noPrice]))
+        // Beispiel-Spanne 22–40 €, Mitte 31.
+        XCTAssertEqual(Selling.orientationAccuracy([open, sold, noPrice]), OrientationAccuracy(total: 1, inRange: 1, averageDelta: -3))
+    }
+
+    func testCumulativeEarningsAddUpOldestFirst() throws {
+        let calendar = try fixedCalendar()
+        let first = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 11, day: 20)))
+        let second = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 11, day: 26)))
+        let points = Selling.cumulativeEarnings(sales: [(second, 55), (first, 28), (second, 0)])
+        XCTAssertEqual(points.map(\.total), [28, 83])
+        XCTAssertEqual(points.map(\.date), [first, second])
+        let sold = try item("Stiefel", category: "Stiefel", stage: .done)
+        sold.soldPrice = 55
+        sold.soldAt = second
+        let open = try item("Sakko", category: "Sakko", stage: .listed)
+        XCTAssertEqual(Selling.cumulativeEarnings([sold, open]).count, 1, "ein Verkauf: noch keine Kurve")
+    }
+
+    func testSeasonKeywordsMatchWholeWordsOnly() {
+        XCTAssertTrue(Selling.seasonMatches(.autumn, text: "Wollmantel Kamel"))
+        XCTAssertTrue(Selling.seasonMatches(.autumn, text: "Stiefeletten schwarz"))
+        XCTAssertTrue(Selling.seasonMatches(.autumn, text: "Knit sweater"))
+        XCTAssertTrue(Selling.seasonMatches(.summer, text: "Sommerkleid mit Blumen"))
+        XCTAssertFalse(Selling.seasonMatches(.summer, text: "Kleidung Oberbekleidung"), "Kleidung ist kein Kleid")
+        XCTAssertFalse(Selling.seasonMatches(.gifts, text: "Baggy Jeans"), "kurze Schlagwörter nur ganz oder am Wortende")
+        XCTAssertTrue(Selling.seasonMatches(.gifts, text: "Leather handbag"))
+        XCTAssertFalse(Selling.seasonMatches(.autumn, text: "Sakko aus Wollstoff"))
+    }
+
+    func testSeasonHintFollowsFixedDateAndOpenItems() throws {
+        let calendar = try fixedCalendar()
+        func day(_ month: Int) throws -> Date { try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: month, day: 15))) }
+        let coat = try item("Wollmantel", category: "Mantel")
+        let boots = try item("Lederstiefel", category: "Stiefel", stage: .done)
+        let dress = try item("Sommerkleid", category: "Kleid")
+        let sneaker = try item("Weiße Sneaker", category: "Sneaker")
+        let bag = try item("Handtasche", category: "Tasche")
+        let all = [coat, boots, dress, sneaker, bag]
+        let october = try XCTUnwrap(Selling.seasonHint(all, on: try day(10), calendar: calendar))
+        XCTAssertEqual(october.season, .autumn)
+        XCTAssertEqual(october.items.map(\.title), ["Wollmantel"], "verkaufte Teile zählen nicht")
+        XCTAssertEqual(Selling.seasonText(october), T("season.hint.one"))
+        XCTAssertEqual(Selling.seasonHint(all, on: try day(3), calendar: calendar)?.season, .spring)
+        XCTAssertEqual(Selling.seasonHint(all, on: try day(5), calendar: calendar)?.items.map(\.title), ["Sommerkleid"])
+        XCTAssertEqual(Selling.seasonHint(all, on: try day(12), calendar: calendar)?.season, .gifts)
+        XCTAssertNil(Selling.seasonHint(all, on: try day(7), calendar: calendar), "im Juli kein Hinweis")
+        XCTAssertNil(Selling.seasonHint([try item("Sakko", category: "Sakko")], on: try day(10), calendar: calendar))
+        // November: Herbst und Geschenke gelten beide; bei Gleichstand gewinnt die erste Saison.
+        XCTAssertEqual(Selling.seasonHint(all, on: try day(11), calendar: calendar)?.season, .autumn)
+    }
 }
