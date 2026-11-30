@@ -45,6 +45,9 @@ public struct ScanFlowConfig {
     /// Gleich nach dem ersten Foto auswerten, ohne zweiten Fingertipp. Zusatzfotos (`extraShots`) bleiben
     /// freiwillig: Wer vor dem Auslösen „Weitere Fotos" antippt, nimmt sie wie gewohnt auf.
     public var autoAnalyzeAfterFirstShot: Bool
+    /// Wasserwaage in der Kamera: eine Linie zeigt die Neigung des iPhones und wird grün, wenn es gerade ist
+    /// (flach gehalten: ein Ring). Für Apps, die dasselbe Motiv in Abständen fotografieren. Braucht keine Erlaubnis.
+    public var showsLevel: Bool
     /// Schwärzen vor dem Senden: Nach der Aufnahme zeigt der Ablauf eine Vorschau, in der Namensfelder schon
     /// überdeckt sind und der Nutzer weitere Stellen schwärzen kann. Nur das geschwärzte Foto wird gesendet
     /// und an die Ergebnisansicht gegeben. `nil` = kein Schwärzen.
@@ -66,6 +69,7 @@ public struct ScanFlowConfig {
         sendsFineDetail: Bool = false,
         referenceImages: [UIImage] = [],
         autoAnalyzeAfterFirstShot: Bool = false,
+        showsLevel: Bool = false,
         redaction: RedactionConfig? = nil,
         context: @escaping () -> [String: String] = { [:] }
     ) {
@@ -82,6 +86,7 @@ public struct ScanFlowConfig {
         self.sendsFineDetail = sendsFineDetail
         self.referenceImages = Array(referenceImages.prefix(4))
         self.autoAnalyzeAfterFirstShot = autoAnalyzeAfterFirstShot
+        self.showsLevel = showsLevel
         self.redaction = redaction
         self.context = context
     }
@@ -254,6 +259,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
                         startsWithFrontCamera: config.startsWithFrontCamera,
                         referenceImages: config.referenceImages,
                         analyzesAfterFirstShot: config.autoAnalyzeAfterFirstShot,
+                        showsLevel: config.showsLevel,
                         userDescription: $userDescription,
                         onImages: { images in begin(images) },
                         onClose: close
