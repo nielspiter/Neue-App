@@ -19,6 +19,15 @@ struct RootView: View {
     /// Rettungsweg (G-16): Auswertung begonnen, aber kein Ergebnis und nichts gespeichert. Uhrzeit des Versuchs.
     @State private var rescueDate: Date?
     @State private var showRescue = false
+    /// Schnellaktion „Gewicht eintragen“ (App-Symbol lange drücken).
+    @State private var showWeightFromAction = false
+
+    /// Letzte Wiegung als Startwert, sonst Startgewicht aus dem Plan.
+    private var latestWeight: Double {
+        var latest = FetchDescriptor<WeightEntry>(sortBy: [SortDescriptor(\.date, order: .reverse)])
+        latest.fetchLimit = 1
+        return (try? context.fetch(latest))?.first?.kg ?? planStore.plan?.startWeight ?? 70
+    }
 
     private var todayTotals: Nutrients { meals.on(.now).totals }
 
@@ -88,11 +97,29 @@ struct RootView: View {
         .onChange(of: ShortcutRouter.shared.request, initial: true) { _, request in
             guard let request else { return }
             ShortcutRouter.shared.request = nil
-            tab = "today"
-            if request == .scan {
+            switch request {
+            case .scan:
+                tab = "today"
                 showQuickAdd = false
                 showScan = true
+            case .today:
+                tab = "today"
+            case .quickAdd:
+                // Schnellaktion „Anders eintragen“: Blatt „Eintragen“ (Suche, Strichcode, eigene Zahlen, Bibliothek).
+                tab = "today"
+                if !showScan { showQuickAdd = true }
+            case .weight:
+                // Schnellaktion „Gewicht eintragen“: Fortschritt, darüber das gewohnte Blatt.
+                tab = "progress"
+                showWeightFromAction = true
             }
+        }
+        .sheet(isPresented: $showWeightFromAction) {
+            WeightEntrySheet(initial: latestWeight)
+        }
+        // Schnellaktionen aufs App-Symbol, passend zum Schutzfall (ohne „Gewicht eintragen“ bei Essstörung).
+        .task(id: Protection(plan: planStore.plan).hasEDCaution) {
+            QuickActions.install(plan: planStore.plan)
         }
         .sheet(isPresented: $showQuickAdd, onDismiss: { openPhotoFromLogSheet() }) {
             QuickAddView()

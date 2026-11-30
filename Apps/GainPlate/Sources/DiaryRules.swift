@@ -92,11 +92,11 @@ enum DiaryWeek {
         return min(total / target, 1)
     }
 
-    /// Eine Woche vor oder zurück; nie über heute hinaus.
-    static func shift(_ day: Date, weeks: Int, now: Date = .now, calendar: Calendar = DiaryWeek.calendar) -> Date {
+    /// Eine Woche vor oder zurück; nie über heute hinaus, oder mit `latest` nie über diesen Tag (Vorplanen).
+    static func shift(_ day: Date, weeks: Int, now: Date = .now, latest: Date? = nil, calendar: Calendar = DiaryWeek.calendar) -> Date {
         let moved = calendar.date(byAdding: .day, value: 7 * weeks, to: calendar.startOfDay(for: day)) ?? day
-        let today = calendar.startOfDay(for: now)
-        return min(moved, today)
+        let limit = calendar.startOfDay(for: latest ?? now)
+        return min(moved, limit)
     }
 }
 

@@ -7,6 +7,8 @@ struct GainPlateApp: App {
     @State private var core: CoreServices
     @State private var planStore: PlanStore
     @State private var badges = BadgeStore(badges: Recipe.badges)
+    /// Schnellaktionen auf dem App-Symbol (QuickActions.swift).
+    @UIApplicationDelegateAdaptor(GainPlateAppDelegate.self) private var appDelegate
 
     init() {
         let demo = Bundle.main.url(forResource: "DemoMeal", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
@@ -39,6 +41,6 @@ struct GainPlateApp: App {
             .environment(\.theme, Recipe.theme)
         }
         .modelContainer(for: [Meal.self, WeightEntry.self, BodyMeasure.self, ProgressPhoto.self, OwnDish.self, FavoriteMeal.self,
-                                BodyFatEntry.self, CycleDay.self, OwnFood.self])
+                                BodyFatEntry.self, CycleDay.self, OwnFood.self, PlannedMeal.self])
     }
 }
