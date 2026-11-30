@@ -28,7 +28,7 @@
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Die Jeans wirkt gebraucht und ohne erkennbaren Markenhinweis; bei No-Name-Jeans liegt der Wiederverkauf meist niedrig.",
+  "price_reason": "Die Jeans wirkt gebraucht und ohne erkennbare Marke; bei No-Name-Jeans liegt der Wiederverkauf meist nur im unteren Bereich.",
   "evidence": {
    "kind": "Form und Schnitt der Hose",
    "brand": "",
@@ -38,8 +38,11 @@
   },
   "condition": {
    "grade": "good",
-   "flaws": [],
-   "summary": "Der Zustand ist auf dem unscharfen Foto nur grob beurteilbar; keine klaren Schäden erkennbar."
+   "flaws": [
+    "starke Ausbleichungen/Waschungen",
+    "mögliche Abnutzung an den Beinen"
+   ],
+   "summary": "Gebrauchter Zustand mit deutlichen Waschungen und sichtbarer Abnutzung, aber ohne klar erkennbare Schäden."
   },
   "price": {
    "low": 9,
@@ -54,29 +57,29 @@
     "typical": 12,
     "high": 16,
     "sell_days": 14,
-    "note": "Passt gut zu günstiger Mode und erreicht dort meist die meisten Käufer."
+    "note": "Gut für günstige Jeans an private Käufer, aber starke Konkurrenz drückt den Preis."
    },
    {
     "marketplace": "kleinanzeigen",
     "low": 8,
     "typical": 10,
     "high": 13,
-    "sell_days": 21,
-    "note": "Lokal gut verkäuflich, aber Jeans ohne Marke werden oft heruntergehandelt."
+    "sell_days": 10,
+    "note": "Lokal oft schneller verkäuflich, aber meist mit Verhandlung und niedrigerem Preis."
    },
    {
     "marketplace": "ebay",
     "low": 9,
     "typical": 11,
     "high": 15,
-    "sell_days": 25,
-    "note": "Möglich, aber bei unklarer Marke meist weniger stark nachgefragt."
+    "sell_days": 21,
+    "note": "Möglich, aber bei unklarer Marke und Standard-Jeans oft langsamer."
    }
   ],
   "best_market": "vinted",
   "listing": {
-   "title": "Jeans blau",
-   "description": "Verkaufe eine gebrauchte Jeans in Blau. Der Zustand ist auf dem Foto nur grob beurteilbar, klare Schäden sind nicht erkennbar. Privatverkauf.",
+   "title": "Jeans blau Gr.",
+   "description": "Verkaufe eine gebrauchte Jeans in blauem Farbton. Der Zustand ist gebraucht mit deutlichen Waschungen und sichtbarer Abnutzung an den Beinen. Privatverkauf.",
    "hashtags": [
     "Jeans",
     "blau",
@@ -85,12 +88,12 @@
    ]
   },
   "tips": [
-   "Ein scharfes Foto von Bund, Etikett und Taschen erhöht den Preis.",
-   "Vor dem Einstellen waschen und glatt bügeln.",
-   "Die Jeans mit weiteren Kleidungsstücken zusammen anbieten, wenn du mehrere Teile verkaufst."
+   "Die Jeans einmal waschen und glatt fotografieren.",
+   "Nahaufnahme von Bund, Etikett und Taschen zeigen.",
+   "Mit genauer Größenangabe lässt sie sich besser verkaufen."
   ],
   "search_query": "Jeans blau",
-  "note": "Das Foto ist stark unscharf, daher sind Marke und Details nicht sicher erkennbar.",
+  "note": "Marke, Größe und Material sind auf dem Foto nicht erkennbar.",
   "price_source": "table"
  }
 }

@@ -28,7 +28,7 @@
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Auf dem Bild sind keine verkaufbaren Gegenstände zu sehen, sondern Personen mit Urkunden/Medaille.",
+  "price_reason": "Auf dem Foto sind Personen mit Nobelpreis-Urkunden zu sehen, kein privates Verkaufsobjekt.",
   "evidence": {
    "kind": "",
    "brand": "",
@@ -39,7 +39,7 @@
   "condition": {
    "grade": "good",
    "flaws": [],
-   "summary": "Kein verkaufbarer Gegenstand erkennbar."
+   "summary": "Kein verkaufbares Objekt erkennbar; es handelt sich um ein Foto mit Personen und Urkunden."
   },
   "price": {
    "low": 0,
@@ -54,7 +54,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht passend, da kein Fashion- oder Second-hand-Artikel sichtbar ist."
+    "note": "Nicht anwendbar, da kein Verkaufsobjekt sichtbar ist."
    },
    {
     "marketplace": "kleinanzeigen",
@@ -62,7 +62,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht passend, da kein verkaufbarer Gegenstand sichtbar ist."
+    "note": "Nicht anwendbar, da kein Verkaufsobjekt sichtbar ist."
    },
    {
     "marketplace": "ebay",
@@ -70,10 +70,10 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht passend, da kein sammelbarer Gegenstand klar erkennbar ist."
+    "note": "Nicht anwendbar, da kein Verkaufsobjekt sichtbar ist."
    }
   ],
-  "best_market": "kleinanzeigen",
+  "best_market": "vinted",
   "listing": {
    "title": "",
    "description": "",
@@ -81,7 +81,7 @@
   },
   "tips": [],
   "search_query": "",
-  "note": "Kein verkaufbarer Gegenstand sichtbar.",
+  "note": "Kein verkaufbares Objekt sichtbar.",
   "price_source": "unclear"
  }
 }

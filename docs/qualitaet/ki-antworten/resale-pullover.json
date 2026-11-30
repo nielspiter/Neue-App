@@ -12,7 +12,7 @@
    "brand": "",
    "category": "Strickjacke",
    "size": "",
-   "color": "schwarz-weiß",
+   "color": "Schwarz/Weiß",
    "material": "",
    "audience": "women"
   },
@@ -28,9 +28,9 @@
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Die Strickjacke wirkt wie ein generisches Vintage-Modell ohne erkennbare Marke; ohne Label und in unbekanntem Zustand ist der Wiederverkaufswert eher niedrig.",
+  "price_reason": "Eine schlichte Strickjacke ohne erkennbare Marke oder Materialangabe erzielt gebraucht meist nur einen niedrigen Preis; der grafische Schwarz-Weiß-Look hilft etwas, aber die Marke ist unklar.",
   "evidence": {
-   "kind": "Form und Knopfleiste",
+   "kind": "Zeichnung des Cardigans",
    "brand": "",
    "size": "",
    "material": "",
@@ -39,7 +39,7 @@
   "condition": {
    "grade": "good",
    "flaws": [],
-   "summary": "Der Zustand ist auf dem Bild nur eingeschränkt beurteilbar; keine klaren Schäden erkennbar."
+   "summary": "Kein konkreter Zustand erkennbar; auf der Zeichnung sind keine sichtbaren Schäden zu sehen."
   },
   "price": {
    "low": 8,
@@ -53,44 +53,44 @@
     "low": 8,
     "typical": 11,
     "high": 14,
-    "sell_days": 18,
-    "note": "Passt gut für Modekäufer, wenn die Strickjacke sauber und gut fotografiert ist."
+    "sell_days": 14,
+    "note": "Passt gut zu Modeartikeln, aber ohne Marke bleibt der Preis eher niedrig."
    },
    {
     "marketplace": "kleinanzeigen",
     "low": 7,
     "typical": 9,
     "high": 12,
-    "sell_days": 25,
-    "note": "Eher für Abholung oder günstige Vintage-Teile geeignet."
+    "sell_days": 21,
+    "note": "Lokale Käufer zahlen für unmarkierte Strickjacken meist weniger."
    },
    {
     "marketplace": "ebay",
     "low": 8,
     "typical": 10,
     "high": 14,
-    "sell_days": 30,
-    "note": "Möglich für Vintage-Mode, aber ohne Marke meist langsamer."
+    "sell_days": 28,
+    "note": "Eher schwächer, weil keine Marke oder Besonderheit erkennbar ist."
    }
   ],
   "best_market": "vinted",
   "listing": {
-   "title": "Strickjacke schwarz-weiß Vintage",
-   "description": "Schwarze-weiße Strickjacke im Vintage-Stil. Der Zustand ist auf dem Foto gut erkennbar, konkrete Mängel sind nicht sichtbar. Privatverkauf.",
+   "title": "Strickjacke schwarz/weiß",
+   "description": "Schlichte Strickjacke im schwarz-weißen Muster. Der Zustand ist auf dem Bild nicht eindeutig beurteilbar, sichtbare Schäden sind nicht erkennbar. Privatverkauf.",
    "hashtags": [
     "Strickjacke",
-    "Vintage",
-    "Knitwear",
+    "Cardigan",
+    "schwarzweiss",
     "Damenmode"
    ]
   },
   "tips": [
-   "Ein Foto vom Etikett würde Marke, Größe und Material klären.",
-   "Die Strickjacke sauber und glatt fotografieren, damit die Struktur besser wirkt.",
-   "Als Vintage-Teil mit passenden Suchbegriffen einstellen."
+   "Ein Foto vom Etikett würde die Einordnung und den Preis verbessern.",
+   "Die Strickjacke sauber und glatt fotografieren, damit das Muster besser wirkt.",
+   "Auf Vinted mit guter Beschreibung und mehreren Fotos einstellen."
   ],
-  "search_query": "Vintage Strickjacke Damen",
-  "note": "Marke, Größe und Material sind auf dem Bild nicht erkennbar.",
+  "search_query": "Strickjacke schwarz weiß",
+  "note": "Nur eine Zeichnung ohne Marken- oder Materialhinweis, daher ist die Schätzung unsicher.",
   "price_source": "table"
  }
 }

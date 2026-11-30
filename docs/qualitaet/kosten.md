@@ -60,3 +60,5 @@
 | 2026-11-30 13:29 | Testfotos freigabe (claude/project-thread-e4wcma) | 29 | 0.16 € |
 | 2026-11-30 13:40 | Testfotos entwicklung (claude/project-thread-e4wcma) | 31 | 0.18 € |
 | 2026-11-30 13:42 | Testfotos freigabe (claude/project-thread-e4wcma) | 29 | 0.17 € |
+| 2026-11-30 13:46 | Testfotos entwicklung (claude/project-thread-e4wcma) | 30 | 0.17 € |
+| 2026-11-30 13:49 | Testfotos freigabe (claude/project-thread-e4wcma) | 29 | 0.17 € |

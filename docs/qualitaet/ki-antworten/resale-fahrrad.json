@@ -12,7 +12,7 @@
    "brand": "",
    "category": "Fahrrad",
    "size": "",
-   "color": "silber",
+   "color": "silber/schwarz",
    "material": "",
    "audience": "unisex"
   },
@@ -28,7 +28,7 @@
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Ein gebrauchtes Citybike ohne erkennbare Marke oder Modellangabe liegt privat meist im unteren dreistelligen Bereich; der sichtbare Zustand wirkt gebraucht, aber fahrbereit.",
+  "price_reason": "Ein gebrauchtes Citybike ohne erkennbare Marke liegt privat meist im unteren dreistelligen Bereich; der sichtbare Zustand wirkt ordentlich, aber ohne Modell- oder Markenbonus.",
   "evidence": {
    "kind": "Gesamtansicht des Fahrrads",
    "brand": "",
@@ -39,10 +39,9 @@
   "condition": {
    "grade": "good",
    "flaws": [
-    "sichtbare Gebrauchsspuren am Rahmen",
-    "leichte Verschmutzung"
+    "leichte Gebrauchsspuren an Rahmen und Anbauteilen"
    ],
-   "summary": "Gebrauchter Zustand; die Funktion wurde vom Foto nicht getestet."
+   "summary": "Das Fahrrad wirkt gebraucht, aber insgesamt ordentlich; die Funktion wurde vom Foto nicht getestet."
   },
   "price": {
    "low": 80,
@@ -65,35 +64,35 @@
     "typical": 120,
     "high": 160,
     "sell_days": 14,
-    "note": "Beste Wahl für lokale Abholung und ein Citybike ohne Marke."
+    "note": "Am besten für lokale Abholung und gebrauchte Fahrräder geeignet."
    },
    {
     "marketplace": "ebay",
     "low": 70,
     "typical": 110,
     "high": 150,
-    "sell_days": 25,
-    "note": "Geht, aber Versand ist bei Fahrrädern unpraktisch."
+    "sell_days": 21,
+    "note": "Gut für Reichweite, aber Versand ist bei Fahrrädern unpraktisch."
    }
   ],
   "best_market": "kleinanzeigen",
   "listing": {
-   "title": "Citybike Fahrrad silber",
-   "description": "Gebrauchtes Fahrrad in silbernem Farbton. Der Zustand ist gebraucht mit sichtbaren Gebrauchsspuren und leichter Verschmutzung. Die Funktion wurde nur anhand des Fotos nicht getestet. Privatverkauf.",
+   "title": "Citybike Fahrrad silber/schwarz",
+   "description": "Gebrauchtes Fahrrad in silber/schwarz, siehe Fotos. Der Zustand ist gebraucht mit leichten Gebrauchsspuren an Rahmen und Anbauteilen. Die Funktion wurde nicht getestet. Privatverkauf.",
    "hashtags": [
-    "Fahrrad",
-    "Citybike",
+    "fahrrad",
+    "citybike",
     "gebraucht",
-    "Selbstabholung",
+    "selbstabholung",
     "unisex"
    ]
   },
   "tips": [
-   "Kette, Reifen und Bremsen vor dem Verkauf prüfen und sauber machen.",
-   "Mit Detailfotos von Schaltung, Reifen und Rahmenkratzern inserieren.",
-   "Nur mit Selbstabholung anbieten, das erhöht die Chance auf einen schnellen Verkauf."
+   "Rahmen, Schaltung und Bremsen sauber fotografieren.",
+   "Eine kurze Funktionsprüfung und frische Reinigung erhöhen den Preis.",
+   "Am besten mit Abholung und genauer Größenangabe einstellen."
   ],
-  "search_query": "Citybike Fahrrad",
+  "search_query": "Citybike Fahrrad gebraucht",
   "note": "Marke und genaue Ausstattung sind auf dem Foto nicht erkennbar.",
   "price_source": "unclear"
  }

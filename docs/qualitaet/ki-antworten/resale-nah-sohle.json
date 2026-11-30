@@ -10,17 +10,17 @@
   "item": {
    "title": "Oberteil Lederstück",
    "brand": "",
-   "category": "Oberteil",
+   "category": "other",
    "size": "",
    "color": "braun",
-   "material": "vermutlich Leder",
+   "material": "unbekannt",
    "audience": "unknown"
   },
   "brand_confidence": "low",
   "item_group": "other",
   "price_class": "no_name",
   "brand_clues": [],
-  "material_basis": "visual",
+  "material_basis": "unknown",
   "tags_attached": false,
   "close_up": true,
   "luxury_suspected": false,
@@ -28,23 +28,23 @@
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Das Foto zeigt nur ein stark beschädigtes Lederstück ohne erkennbares Kleidungsstück oder Marke; als Bastel- oder Restmaterial hat es nur sehr geringen Wiederverkaufswert.",
+  "price_reason": "Das Objekt ist auf dem Foto nur als stark beschädigtes, nicht sicher identifizierbares Fragment zu sehen; ohne klare Zuordnung ist kein belastbarer Wiederverkaufswert ableitbar.",
   "evidence": {
-   "kind": "Nahaufnahme von Material und Kante",
+   "kind": "",
    "brand": "",
    "size": "",
-   "material": "Oberfläche und Struktur",
+   "material": "",
    "model": ""
   },
   "condition": {
    "grade": "poor",
    "flaws": [
-    "starke Risse",
-    "ausgetrocknete/abgeplatzte Oberfläche",
-    "starke Abnutzung an der Kante",
-    "unregelmäßige Löcher/Brüche"
+    "stark rissig",
+    "ausgebrochen",
+    "stark abgenutzt",
+    "Form und Zweck nicht erkennbar"
    ],
-   "summary": "Nur eine Detailaufnahme eines stark beschädigten Lederstücks; der genaue Gegenstand ist nicht erkennbar."
+   "summary": "Nur ein stark beschädigtes Fragment im Close-up sichtbar; die Funktion ist aus dem Foto nicht bestimmbar."
   },
   "price": {
    "low": 1,
@@ -55,48 +55,47 @@
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 1,
-    "typical": 3,
-    "high": 5,
-    "sell_days": 60,
-    "note": "Für Bastelmaterial oder Restleder nur eingeschränkt geeignet."
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 999,
+    "note": "Für dieses unklare Fragment kaum geeignet."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 1,
-    "typical": 3,
-    "high": 5,
-    "sell_days": 30,
-    "note": "Lokale Abholung kann bei Restmaterial am ehesten funktionieren."
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 999,
+    "note": "Ohne Identifikation praktisch nicht verkäuflich."
    },
    {
     "marketplace": "ebay",
-    "low": 1,
-    "typical": 4,
-    "high": 6,
-    "sell_days": 45,
-    "note": "Nur sinnvoll als Restleder oder Bastelmaterial."
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 999,
+    "note": "Nur mit sicherer Bestimmung sinnvoll."
    }
   ],
   "best_market": "kleinanzeigen",
   "listing": {
-   "title": "Oberteil Lederstück braun",
-   "description": "Stark beschädigtes braunes Lederstück bzw. Restmaterial. Der genaue ursprüngliche Gegenstand ist auf dem Foto nicht erkennbar. Sichtbar sind Risse, Brüche und starke Abnutzung. Privatverkauf.",
+   "title": "Unbekanntes Objekt Fragment",
+   "description": "Zu sehen ist nur ein stark beschädigtes Fragment. Die genaue Art und Funktion sind auf dem Foto nicht erkennbar. Der Zustand ist deutlich gebraucht und rissig. Privatverkauf.",
    "hashtags": [
-    "leder",
-    "restmaterial",
-    "bastelmaterial",
-    "braun",
-    "defekt"
+    "fragment",
+    "unbekannt",
+    "defekt",
+    "sammlerobjekt"
    ]
   },
   "tips": [
-   "Als Restleder oder Bastelmaterial ehrlich beschreiben.",
-   "Nahaufnahme der Rückseite und der Gesamtgröße ergänzen.",
-   "Nur zusammen mit anderem Bastelmaterial anbieten."
+   "Wenn möglich, ein Foto vom ganzen Objekt nachreichen.",
+   "Kanten, Rückseite und eventuelle Prägungen separat fotografieren.",
+   "Nur mit sicherer Bestimmung einstellen."
   ],
-  "search_query": "Restleder braun",
-  "note": "Der genaue Gegenstand ist auf dem Foto nicht erkennbar, daher nur als Materialrest bewertet.",
-  "price_source": "model"
+  "search_query": "unbekanntes fragment",
+  "note": "Wert unklar, Fachleute fragen",
+  "price_source": "unclear"
  }
 }

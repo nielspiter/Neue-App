@@ -31,7 +31,7 @@
   "asking_price_seen": 0,
   "price_reason": "Eine schwarze Lederjacke ohne erkennbare Marke liegt gebraucht je nach Zustand meist im mittleren zweistelligen Bereich; die sichtbaren Falten und Gebrauchsspuren drücken den Preis etwas.",
   "evidence": {
-   "kind": "Reißverschlüsse und Lederoberfläche",
+   "kind": "Form und Reißverschlüsse, nur Detailaufnahme",
    "brand": "",
    "size": "",
    "material": "Optik der Oberfläche",
@@ -40,11 +40,10 @@
   "condition": {
    "grade": "good",
    "flaws": [
-    "sichtbare Falten und Knicke im Leder",
-    "leichte Gebrauchsspuren an den Kanten",
-    "mehrere Reißverschlüsse sichtbar, Funktion nicht geprüft"
+    "sichtbare Falten und Tragespuren",
+    "leichte Abriebspuren an der Oberfläche"
    ],
-   "summary": "Der Zustand wirkt gebraucht, aber ordentlich; die Funktion der Reißverschlüsse wurde vom Foto nicht geprüft."
+   "summary": "Nur eine Detailaufnahme; der Gesamtzustand ist daher nur eingeschränkt beurteilbar."
   },
   "price": {
    "low": 26,
@@ -59,7 +58,7 @@
     "typical": 35,
     "high": 45,
     "sell_days": 14,
-    "note": "Gut für Modeartikel, wenn die Jacke sauber und gut fotografiert ist."
+    "note": "Passt gut für Modeartikel, wenn gute Fotos vom ganzen Teil und vom Etikett ergänzt werden."
    },
    {
     "marketplace": "kleinanzeigen",
@@ -67,7 +66,7 @@
     "typical": 30,
     "high": 40,
     "sell_days": 10,
-    "note": "Lokale Abholung kann bei Lederjacken schnell gehen, oft mit etwas Verhandlung."
+    "note": "Lokale Abholung und Verhandlung drücken oft den Preis etwas."
    },
    {
     "marketplace": "ebay",
@@ -75,28 +74,28 @@
     "typical": 35,
     "high": 45,
     "sell_days": 21,
-    "note": "Sinnvoll für mehr Reichweite, wenn Marke und Größe später noch ergänzt werden."
+    "note": "Bundesweite Reichweite hilft bei Lederjacken, besonders mit genauer Größenangabe."
    }
   ],
   "best_market": "vinted",
   "listing": {
    "title": "Lederjacke schwarz Jacke",
-   "description": "Schwarze Jacke in Lederoptik bzw. aus Leder, gebraucht mit sichtbaren Falten und Gebrauchsspuren. Die Reißverschlüsse sind auf dem Foto sichtbar, die Funktion wurde nicht getestet. Bitte den Zustand den Bildern entnehmen. Privatverkauf.",
+   "description": "Schwarze Jacke in Lederoptik bzw. vermutlich Leder. Der Zustand ist gebraucht mit sichtbaren Falten und leichten Abriebspuren. Da nur eine Detailaufnahme vorliegt, ist der Gesamtzustand nicht vollständig beurteilbar. Privatverkauf.",
    "hashtags": [
     "lederjacke",
     "jacke",
     "schwarz",
     "gebraucht",
-    "reissverschluss"
+    "vintage"
    ]
   },
   "tips": [
+   "Ein Foto vom gesamten Kleidungsstück und vom Pflegeetikett ergänzt die Anzeige deutlich.",
    "Die Jacke vor dem Fotografieren reinigen und glatt aufhängen.",
-   "Ein Foto vom Etikett oder Innenfutter ergänzt Größe und Material.",
-   "Nahaufnahmen von Reißverschlüssen und Kanten schaffen Vertrauen."
+   "Maße und Verschlussdetails gut sichtbar zeigen, das erhöht die Nachfrage."
   ],
   "search_query": "Lederjacke schwarz",
-  "note": "Material und Marke sind nur anhand der Optik erkennbar, daher ist die Schätzung etwas unsicher.",
+  "note": "Nur eine Detailaufnahme, daher ist Marke, Größe und exakter Gesamtzustand unklar.",
   "price_source": "table"
  },
  "fehler": null

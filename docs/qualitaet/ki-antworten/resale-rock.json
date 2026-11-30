@@ -8,12 +8,12 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "Hose",
+   "title": "Hose mit braunem Streifen",
    "brand": "",
    "category": "Hose",
    "size": "",
-   "color": "Dunkelblau",
-   "material": "vermutlich Baumwolle",
+   "color": "Dunkelblau mit braunem Streifen",
+   "material": "",
    "audience": "unknown"
   },
   "brand_confidence": "low",
@@ -28,9 +28,9 @@
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Die Hose ist nur als Detailaufnahme sichtbar, daher ist Marke und Schnitt unklar; für eine einfache dunkelblaue Hose in gutem Zustand liegt der Gebrauchtpreis eher niedrig.",
+  "price_reason": "Eine schlichte Hose ohne erkennbare Marke oder Materialangabe hat gebraucht nur einen geringen Wert; der auffällige Streifen ist das einzige besondere Detail.",
   "evidence": {
-   "kind": "Stoffdetail einer Hose",
+   "kind": "Form und Bundbereich einer Hose",
    "brand": "",
    "size": "",
    "material": "Optik des Gewebes",
@@ -39,10 +39,9 @@
   "condition": {
    "grade": "good",
    "flaws": [
-    "leichte Falten",
-    "mögliche Gebrauchsspuren am Stoff, insgesamt aber keine klaren Schäden erkennbar"
+    "nur Detailaufnahme, Gesamtzustand nicht vollständig sichtbar"
    ],
-   "summary": "Nur ein Detailfoto; der Zustand lässt sich nur eingeschränkt beurteilen."
+   "summary": "Der Zustand wirkt insgesamt ordentlich, aber es ist nur eine Detailaufnahme zu sehen."
   },
   "price": {
    "low": 9,
@@ -56,45 +55,45 @@
     "low": 9,
     "typical": 12,
     "high": 16,
-    "sell_days": 14,
-    "note": "Gut für einfache Kleidung, wenn die Hose sauber und gut fotografiert ist."
+    "sell_days": 21,
+    "note": "Für einfache Kleidung mit Detailfoto geeignet, aber ohne Marke eher langsamer."
    },
    {
     "marketplace": "kleinanzeigen",
     "low": 8,
     "typical": 10,
     "high": 13,
-    "sell_days": 10,
-    "note": "Lokale Abholung und Verhandlung drücken bei Standardhosen oft den Preis."
+    "sell_days": 14,
+    "note": "Lokale Abholung und günstige Preise passen gut zu einer markenlosen Hose."
    },
    {
     "marketplace": "ebay",
     "low": 9,
     "typical": 11,
     "high": 15,
-    "sell_days": 21,
-    "note": "Eher nur sinnvoll, wenn Marke oder Schnitt später noch klar werden."
+    "sell_days": 30,
+    "note": "Weniger passend, da keine Marke oder Sammlerrelevanz erkennbar ist."
    }
   ],
-  "best_market": "vinted",
+  "best_market": "kleinanzeigen",
   "listing": {
-   "title": "Hose dunkelblau, Detailfoto",
-   "description": "Verkauft wird eine dunkelblaue Hose. Der genaue Schnitt ist auf dem Foto nicht vollständig erkennbar. Der Zustand wirkt gebraucht, ohne klar erkennbare größere Schäden. Privatverkauf.",
+   "title": "Hose mit braunem Streifen",
+   "description": "Schlichte Hose in Dunkelblau mit braunem Streifen. Der Zustand wirkt ordentlich, es ist aber nur eine Detailaufnahme vorhanden. Keine Marke oder Materialangabe erkennbar. Privatverkauf.",
    "hashtags": [
     "Hose",
     "dunkelblau",
-    "gebraucht",
-    "Mode",
-    "Basic"
+    "Streifen",
+    "Vintage",
+    "privatverkauf"
    ]
   },
   "tips": [
-   "Ein Foto der gesamten Hose und des Etiketts ergänzt die Anzeige deutlich.",
-   "Die Hose frisch waschen und glatt aufhängen verbessert den Eindruck.",
-   "Bei bekannter Marke oder Größe die Anzeige nachträglich ergänzen."
+   "Ein Foto der kompletten Hose und des Etiketts ergänzt die Anzeige sinnvoll.",
+   "Die Hose sauber und glatt fotografieren, damit der Streifen besser wirkt.",
+   "Bei unbekannter Marke hilft ein realistischer Preis für einen schnellen Verkauf."
   ],
-  "search_query": "dunkelblaue Hose",
-  "note": "Nur ein Nahaufnahme-Detail, daher sind Typ und Marke unsicher.",
+  "search_query": "Hose Streifen dunkelblau",
+  "note": "Nur eine Detailaufnahme; Marke, Größe und Gesamtzustand sind nicht sicher erkennbar.",
   "price_source": "table"
  }
 }
