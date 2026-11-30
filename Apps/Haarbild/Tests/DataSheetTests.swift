@@ -71,6 +71,7 @@ final class DataSheetTests: XCTestCase {
         return try JSONDecoder().decode(HairAnalysis.self, from: Data(contentsOf: url))
     }
 
+    @MainActor
     func testHairCheckSendsOnlyTheDataSheetFields() async throws {
         // Voller Stand auf dem Gerät: früherer Check und eine Behandlung. Beides darf nicht mitgehen.
         let container = try ModelContainer(for: HairCheck.self, Treatment.self, CareLog.self,
