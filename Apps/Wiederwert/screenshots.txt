@@ -4,10 +4,11 @@
 3-start -shotStage 2 -seedDemo YES
 3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
-4-ergebnis-inserat -shotStage 2 -seedDemo YES -shotScan YES -shotScrollTo listing -shotOwnPrice 30
-4-ergebnis-versand -shotStage 2 -seedDemo YES -shotScan YES -shotScrollTo listing -shotOwnPrice 30 -shotParcel medium -shotShipIncluded YES -shotPlatform kleinanzeigen
-4-ergebnis-versand-vorschlag -shotStage 2 -seedDemo YES -shotScan YES -shotScrollTo listing -shotOwnPrice 30
-4-ergebnis-orientierung -shotStage 2 -seedDemo YES -shotScan YES -shotOrientation YES -shotScrollTo listing
+4-ergebnis-angaben -shotStage 2 -seedDemo YES -shotScan YES -shotScrollTo listing
+4-ergebnis-inserat -shotStage 2 -seedDemo YES -shotScan YES -shotScrollTo listingEnd -shotOwnPrice 30
+4-ergebnis-versand -shotStage 2 -seedDemo YES -shotScan YES -shotScrollTo listingEnd -shotOwnPrice 30 -shotParcel medium -shotShipIncluded YES -shotPlatform kleinanzeigen
+4-ergebnis-versand-vorschlag -shotStage 2 -seedDemo YES -shotScan YES -shotScrollTo listingEnd -shotOwnPrice 30
+4-ergebnis-orientierung -shotStage 2 -seedDemo YES -shotScan YES -shotOrientation YES -shotScrollTo listingEnd
 4-ergebnis-nach-ebay -shotStage 2 -seedDemo YES -shotScan YES -shotSoldReturn YES
 4-ergebnis-frage-preis -shotStage 2 -seedDemo YES -shotScan YES -shotHandoverAsk YES
 3-stapel-teil-orientierung -shotStage 2 -seedDemo YES -shotStackItem YES
@@ -21,5 +22,17 @@
 6-profil -shotStage 2 -seedDemo YES -startTab profile
 7-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 7-bezahlseite-grosse-schrift -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityM
+# Große Schrift (Checkliste Punkt 3): Ergebnis, Inseratskarte und Stapel.
+3-start-grosse-schrift -shotStage 2 -seedDemo YES -startTab home -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityM
+4-ergebnis-grosse-schrift -shotStage 2 -seedDemo YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityM
+4-ergebnis-orientierung-grosse-schrift -shotStage 2 -seedDemo YES -shotScan YES -shotOrientation YES -shotScrollTo listingEnd -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityM
+# Englisch (Checkliste Punkt 7): die späteren Sprach-Argumente sollen die deutschen des Skripts überstimmen.
+9-start-englisch -shotStage 2 -seedDemo YES -startTab home -AppleLanguages (en) -AppleLocale en_US
+9-ergebnis-orientierung-englisch -shotStage 2 -seedDemo YES -shotScan YES -shotOrientation YES -shotScrollTo listingEnd -AppleLanguages (en) -AppleLocale en_US
 dark
 8-start-dunkel -shotStage 2 -seedDemo YES -startTab home
+8-ergebnis-dunkel -shotStage 2 -seedDemo YES -shotScan YES
+8-ergebnis-inserat-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotScrollTo listingEnd -shotOwnPrice 30
+8-ergebnis-frage-preis-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotHandoverAsk YES
+8-angebot-vergleich-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotBargain YES -shotAsking 45 -shotCompare 38
+8-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES

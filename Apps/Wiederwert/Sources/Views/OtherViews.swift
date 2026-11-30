@@ -128,11 +128,13 @@ struct EarningsView: View {
                                     HStack(spacing: 12) {
                                         ItemThumb(data: item.photo, size: 40)
                                         VStack(alignment: .leading, spacing: 2) {
-                                            Text(item.title).font(theme.font(.subheadline, weight: .semibold)).lineLimit(1)
+                                            // Titel darf zweizeilig sein, nichts endet auf „…“ (Design-Prüfung Punkt 8).
+                                            Text(item.title).font(theme.font(.subheadline, weight: .semibold)).lineLimit(2)
                                             Text(T("recent.line",
                                                    item.analysis.map { Money.range($0.price) } ?? "–",
                                                    Money.format(item.soldPrice)))
-                                                .font(theme.font(.caption)).foregroundStyle(.secondary).lineLimit(1)
+                                                .font(theme.font(.caption)).foregroundStyle(.secondary)
+                                                .fixedSize(horizontal: false, vertical: true)
                                         }
                                         Spacer(minLength: 0)
                                         if let date = item.soldAt {
@@ -154,7 +156,8 @@ struct EarningsView: View {
                         EarningsCurveCard(points: curve)
                     }
                     let months = Selling.monthly(items)
-                    if months.contains(where: { $0.sold > 0 }) {
+                    // Eine einzelne Säule sagt nichts: erst ab zwei Monaten mit Verkäufen zeigen (Design-Prüfung Punkt 18).
+                    if months.filter({ $0.sold > 0 }).count >= 2 {
                         let top = max(months.map(\.earned).max() ?? 1, 1)
                         Card(padding: 16) {
                             VStack(alignment: .leading, spacing: 12) {

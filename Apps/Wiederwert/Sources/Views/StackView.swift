@@ -44,7 +44,7 @@ struct StackView: View {
                                 HStack(spacing: 12) {
                                     ItemThumb(data: item.photo, size: 44)
                                     VStack(alignment: .leading, spacing: 3) {
-                                        Text(T("stale.title")).font(theme.font(.caption, weight: .bold)).foregroundStyle(.orange)
+                                        Text(T("stale.title")).font(theme.font(.caption, weight: .bold)).foregroundStyle(Color.openText)
                                         Text(T("stale.body", item.title, Money.format(lower, currency: item.analysis?.price.normalized.currency ?? "EUR")))
                                             .font(theme.font(.subheadline)).multilineTextAlignment(.leading)
                                             .fixedSize(horizontal: false, vertical: true)
@@ -68,7 +68,7 @@ struct StackView: View {
                         VStack(alignment: .leading, spacing: 10) {
                             Label("\(group.status.title) · \(group.items.count)", systemImage: group.status.systemImage)
                                 .font(theme.font(.subheadline, weight: .bold))
-                                .foregroundStyle(group.status == .toCheck ? Color.orange : theme.accent)
+                                .foregroundStyle(group.status == .toCheck ? Color.openText : theme.accent)
                             ForEach(group.items) { item in
                                 NavigationLink { StackItemView(item: item) } label: { StackRow(item: item, showPrice: showPrice) }
                                     .buttonStyle(.plain)
@@ -90,16 +90,16 @@ struct StackView: View {
             }
             .searchable(text: $search, prompt: T("stack.search"))
             .toolbar {
+                // Design-Prüfung Punkt 9: Export in ein Menü „…“ mit Beschriftung; die Gratis-Anzeige steht als Zeile in der Übersicht.
                 if !items.isEmpty {
-                    ToolbarItem(placement: .topBarLeading) {
-                        ShareLink(item: Selling.csv(items), preview: SharePreview(T("csv.share"))) {
-                            Label(T("csv.export"), systemImage: "square.and.arrow.up")
-                        }
-                    }
-                }
-                if !core.purchases.hasAccess {
                     ToolbarItem(placement: .topBarTrailing) {
-                        InfoPill(T("home.free", core.gate.freeScansLeft), systemImage: "tag", tint: theme.accent)
+                        Menu {
+                            ShareLink(item: Selling.csv(items), preview: SharePreview(T("csv.share"))) {
+                                Label(T("csv.export"), systemImage: "square.and.arrow.up")
+                            }
+                        } label: {
+                            Label(T("stack.more"), systemImage: "ellipsis.circle")
+                        }
                     }
                 }
             }
@@ -159,7 +159,7 @@ struct StackView: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("\(count(status))")
                                 .font(.system(size: 30, weight: .semibold, design: theme.fontDesign)).monospacedDigit()
-                                .foregroundStyle(status == .toCheck && count(status) > 0 ? Color.orange : Color.primary)
+                                .foregroundStyle(status == .toCheck && count(status) > 0 ? Color.openText : Color.primary)
                             Text(status.title).font(theme.font(.caption)).foregroundStyle(.secondary)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -177,6 +177,11 @@ struct StackView: View {
                 if openPrices > 0 {
                     Text(T("stack.total.open", openPrices)).font(theme.font(.caption)).foregroundStyle(.secondary)
                 }
+            }
+            if !core.purchases.hasAccess {
+                Label(T("stack.free", core.gate.freeScansLeft), systemImage: "tag")
+                    .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             // Ein einziger Weg zur Kamera: der Mittelknopf der Menüleiste. Nur der leere Stapel zeigt zusätzlich einen großen Knopf.
             if items.isEmpty {
@@ -204,8 +209,12 @@ private struct StackRow: View {
             HStack(spacing: 14) {
                 ItemThumb(data: item.photo, size: 48)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(item.title).font(theme.font(.headline, weight: .semibold)).lineLimit(1)
-                    Text(subtitle).font(theme.font(.caption)).foregroundStyle(.secondary).lineLimit(1)
+                    // Nichts mit „…“ abschneiden (Checkliste Punkt 1): lieber eine zweite Zeile.
+                    Text(item.title).font(theme.font(.headline, weight: .semibold)).lineLimit(2)
+                        .multilineTextAlignment(.leading)
+                    Text(subtitle).font(theme.font(.caption)).foregroundStyle(.secondary)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 4)
                 Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(.secondary)
@@ -247,6 +256,7 @@ struct StackItemView: View {
     }
 
     var body: some View {
+        ScrollViewReader { reader in
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 HStack(spacing: 14) {
@@ -254,7 +264,8 @@ struct StackItemView: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(item.title).font(theme.heading(.title3)).fixedSize(horizontal: false, vertical: true)
                         Text(Selling.stackTitle(of: item)).font(theme.font(.subheadline))
-                            .foregroundStyle(Selling.priceUnconfirmed(item) ? AnyShapeStyle(.orange) : AnyShapeStyle(.secondary))
+                            .foregroundStyle(Selling.priceUnconfirmed(item) ? AnyShapeStyle(Color.openText) : AnyShapeStyle(.secondary))
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 if let analysis = item.analysis {
@@ -276,6 +287,7 @@ struct StackItemView: View {
                         parcelSuggestion: Selling.suggestedParcel(for: analysis, profile: Selling.shipping),
                         onCopied: markReady
                     )
+                    .id("listing")
                     Button {
                         Haptics.success()
                         confirmed = Selling.bulkConfirm(analysis, alreadyConfirmed: confirmed)
@@ -304,7 +316,15 @@ struct StackItemView: View {
                 .buttonStyle(.secondary)
             }
             .padding(.horizontal, 20)
-            .padding(.bottom, 24)
+            // Luft am Ende, damit der letzte Knopf frei über der Menüleiste steht (Design-Prüfung Punkt 2).
+            .padding(.bottom, 32)
+        }
+        .onAppear {
+            // Nur für Belegbilder (`-shotStackItem YES`): Ende der Inseratskarte genau über die Menüleiste, nichts angeschnitten.
+            if UserDefaults.standard.bool(forKey: "shotStackItem") {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { reader.scrollTo("listing", anchor: .bottom) }
+            }
+        }
         }
         .screenBackground()
         .navigationBarTitleDisplayMode(.inline)

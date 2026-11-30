@@ -127,8 +127,8 @@ enum AppRecipe {
                 id: "markets", title: T("q.markets.title"), subtitle: T("q.markets.sub"),
                 kind: .multiChoice([
                     OnboardingOption("vinted", title: "Vinted", systemImage: "tshirt.fill"),
-                    OnboardingOption("kleinanzeigen", title: "Kleinanzeigen", systemImage: "mappin.and.ellipse"),
-                    OnboardingOption("ebay", title: "eBay", systemImage: "hammer.fill"),
+                    OnboardingOption("kleinanzeigen", title: "Kleinanzeigen", systemImage: "bubble.left.and.bubble.right.fill"),
+                    OnboardingOption("ebay", title: "eBay", systemImage: "shippingbox.fill"),
                     OnboardingOption("none", title: T("q.markets.none"), systemImage: "sparkles", isExclusive: true)
                 ]),
                 isSkippable: true

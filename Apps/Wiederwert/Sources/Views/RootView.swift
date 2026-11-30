@@ -155,6 +155,8 @@ enum ScreenshotSupport {
             context.insert(item)
         }
         try? context.save()
+        // Beispiel-Sparziel 150 €, damit Ring (Prozent) und Betrag nicht wie dieselbe Zahl aussehen (Design-Prüfung Punkt 18).
+        if defaults.object(forKey: Achievements.goalKey) == nil { defaults.set(150.0, forKey: Achievements.goalKey) }
         if Selling.loadBargains().isEmpty {
             // Beispiel-Verlauf: zwei Prüfungen mit nachgesehenem Vergleichspreis, eine ohne (dann kein Urteil).
             let checks: [(String, Double, PriceEstimate, Double?)] = [

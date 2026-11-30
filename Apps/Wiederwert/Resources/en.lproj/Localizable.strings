@@ -8,7 +8,7 @@
 "q.welcome.sub" = "For Vinted, Kleinanzeigen and eBay. You decide where to list.";
 "q.welcome.b1" = "Brand, condition and a rough price guide";
 "q.welcome.b2" = "Ready-made text for your listing";
-"q.welcome.b3" = "No account. The photo is sent for the analysis, not stored by us and not used for training; the AI service may keep requests briefly. Only language, country and your answers on marketplaces and goal go along with the photo";
+"q.welcome.b3" = "No account. The photo is sent for the analysis, not stored by us and not used for training; the AI service may keep requests briefly. Only language, country and your answers on marketplaces and goal go along with the photo.";
 "q.markets.title" = "Where do you already sell?";
 "q.markets.sub" = "We will prefer these platforms in our recommendations.";
 "q.markets.none" = "Nowhere yet";
@@ -130,7 +130,7 @@
 "ship.t4" = "Send the buyer the tracking number";
 "done.title" = "Done";
 "done.body" = "Sold for %@ and shipped.";
-"done.aboveEstimate" = "At least as much as estimated";
+"done.aboveEstimate" = "At least as much as the guide";
 "earn.earned" = "Received so far";
 "earn.goal.done" = "Savings goal of %@ reached";
 "earn.goal.left" = "%1$@ to go to your goal of %2$@";
@@ -143,7 +143,7 @@
 "profile.selling" = "Selling";
 "profile.goal" = "Savings goal";
 "profile.redo" = "Restart the introduction";
-"profile.independent" = "Wiederwert is independent and not affiliated with Vinted, Kleinanzeigen or eBay. All prices are estimates.";
+"profile.independent" = "Wiederwert is independent and not affiliated with Vinted, Kleinanzeigen or eBay. All prices are a rough guide, not a prediction.";
 "paywall.headline" = "Get to a ready listing faster";
 "paywall.sub" = "Add 3 items for free. Added items, listings and plans stay available without a subscription.";
 "paywall.b.scans" = "Items added";
@@ -190,7 +190,7 @@
 "confidence.reason.nobrand" = "No brand recognised";
 "confidence.reason.brandunsure" = "Brand not identified with certainty";
 "result.next" = "Save and next item";
-"reason.price" = "How the estimate comes about";
+"reason.price" = "How the guide is worked out";
 "reason.nobrand" = "no brand recognised";
 "reason.brand" = "brand %@";
 "reason.condition" = "condition %@";
@@ -217,7 +217,7 @@
 "listing.f.condition" = "Condition: %@";
 "listing.f.flaws" = "Flaws: %@";
 "listing.f.price" = "Price: %@";
-"profile.showPrice" = "Show price estimate";
+"profile.showPrice" = "Show price guide";
 "home.hero.count" = "Items in your pile";
 
 /* Stapel */
@@ -320,7 +320,7 @@
 "bargain.verdict.fair.body" = "The price is in the lower part of the estimated range. A small counter-offer is usually still possible.";
 "bargain.verdict.pricey.body" = "The price is in the upper part of the estimated range. Haggling pays off.";
 "bargain.verdict.tooHigh.body" = "The price is above the estimated range. Make a counter-offer or keep looking.";
-"result.studio" = "Photo studio";
+"result.studio" = "Cut out";
 "check.kind" = "Item";
 "listing.f.kind" = "Item: %@";
 "result.open.hint" = "The text is copied and the photo is at the top of Photos. Tap “Paste” in the app.";
@@ -328,7 +328,7 @@
 "bargain.how.1" = "Photograph the item or pick a screenshot of the listing.";
 "bargain.how.2" = "Type in the asking price (if it is in the screenshot, it is filled in).";
 "bargain.how.3" = "Look at sold items and enter a comparison price. Then you see the gap, a counter-offer and your margin.";
-"bargain.offer.short" = "Suggestion";
+"bargain.offer.short" = "Counter-offer";
 "result.soldProof" = "See sold items";
 "correct.kind.ph" = "e.g. knit sweater";
 "result.labelHint.title" = "Brand or size missing";
@@ -347,7 +347,7 @@
 "online.yes" = "Yes, it is online";
 "online.no" = "Not yet";
 "recent.title" = "Your sales as a guide";
-"recent.line" = "estimated %@ → received %@";
+"recent.line" = "guide %@ → received %@";
 "result.labelHint.brand" = "Brand missing";
 "result.labelHint.size" = "Size missing";
 "result.source.table" = "From a fixed table by item group, price class and condition (medians of sold eBay items from 29 Nov 2026). The lower values for Kleinanzeigen and eBay are estimates and not checked.";
@@ -393,14 +393,14 @@
 "check.unsure" = "Unsure: only goes into the listing if you tap it";
 "result.handover.confirm" = "Facts are right, hand to %@";
 "result.handover.summary" = "You confirm: %@";
-"verdict.line.worthIt" = "Rough call: probably list it on its own";
-"verdict.line.bundle" = "Rough call: probably sell it as a bundle";
-"verdict.line.donate" = "Rough call: probably hardly worth it, rather donate";
+"verdict.line.worthIt" = "Worth listing: probably on its own";
+"verdict.line.bundle" = "Worth listing: probably only in a bundle";
+"verdict.line.donate" = "Probably hardly worth listing: rather donate";
 "stack.next.check" = "Next: check and hand over items (%d)";
 "stack.next.list" = "Next: post ready listings (%d)";
 "stack.next.sold" = "Next: record your sales";
 "stack.next.scan" = "Next: photograph a new item";
-"check.price.orientation" = "Price open: rough guide %@, not yet confirmed by you";
+"check.price.orientation" = "Price open: %@";
 "check.price.confirm" = "Confirm price";
 "handover.price.title" = "Price open: rough guide %@";
 "handover.price.body" = "In our test only about one in three items fell inside the range. Confirm or change the price before it goes into the listing.";
@@ -471,3 +471,12 @@
 "listing.f.parcel.included" = "Shipping included (%@)";
 "listing.f.parcel.buyer" = "Shipping: %1$@ (%2$@), paid by the buyer";
 "listing.f.parcel.pickupToo" = " · pickup possible";
+
+/* Agent F: Design */
+"check.missing.tap" = "Tap to add";
+"check.missing.hint" = "Usually on the label. Does not use up a check.";
+"result.studio.a11y" = "Cut out photo: remove the background";
+"stack.free" = "Free items left: %d";
+"stack.more" = "More";
+"bargain.rule" = "Rule of thumb for a counter-offer";
+"bargain.rule.short" = "Rule of thumb";

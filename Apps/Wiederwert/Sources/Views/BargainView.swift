@@ -49,20 +49,29 @@ struct BargainView: View {
                             Card(padding: 12) {
                                 HStack(spacing: 12) {
                                     // Urteil nur, wenn ein Vergleichspreis aus verkauften Artikeln eingetragen war.
-                                    Image(systemName: historyVerdict(check)?.systemImage ?? "tag")
-                                        .font(.title3).foregroundStyle(historyTint(check))
+                                    // Ruhig und einfarbig (Design-Prüfung Punkt 7): das Urteil steht als Wort in der Zeile.
+                                    Image(systemName: historyVerdict(check) == nil ? "tag" : "scalemass")
+                                        .font(.body).foregroundStyle(theme.accent).frame(width: 26)
+                                        .accessibilityHidden(true)
                                     VStack(alignment: .leading, spacing: 3) {
-                                        Text(check.title).font(theme.font(.headline, weight: .semibold)).lineLimit(1)
+                                        // Nichts mit „…“ abschneiden (Punkt 8): kurze Zeile, notfalls zweizeilig.
+                                        Text(check.title).font(theme.font(.headline, weight: .semibold)).lineLimit(2)
                                         Text(historyLine(check))
-                                            .font(theme.font(.caption)).foregroundStyle(.secondary).lineLimit(1)
+                                            .font(theme.font(.caption)).foregroundStyle(.secondary)
+                                            .fixedSize(horizontal: false, vertical: true)
                                     }
                                     Spacer(minLength: 0)
                                     if check.offer > 0 {
+                                        // Ohne Vergleichspreis ist es nur eine Faustregel (Punkt 10): grau statt schwarz.
+                                        let hasVerdict = historyVerdict(check) != nil
                                         VStack(alignment: .trailing, spacing: 2) {
                                             Text(Money.format(check.offer, currency: check.estimate.currency))
                                                 .font(theme.font(.subheadline, weight: .semibold)).monospacedDigit()
-                                            Text(T("bargain.offer.short")).font(theme.font(.caption2)).foregroundStyle(.secondary)
+                                                .foregroundStyle(hasVerdict ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
+                                            Text(T(hasVerdict ? "bargain.offer.short" : "bargain.rule.short"))
+                                                .font(theme.font(.caption2)).foregroundStyle(.secondary)
                                         }
+                                        .fixedSize(horizontal: true, vertical: false)
                                     }
                                 }
                             }
@@ -83,16 +92,12 @@ struct BargainView: View {
         check.comparison == nil ? nil : check.verdict
     }
 
-    private func historyTint(_ check: BargainCheck) -> Color {
-        guard let verdict = historyVerdict(check) else { return .secondary }
-        return BargainCard.tint(verdict, accent: theme.accent)
-    }
-
     private func historyLine(_ check: BargainCheck) -> String {
-        let date = check.date.formatted(date: .abbreviated, time: .omitted)
+        // Kurz: Urteil als Wort, verlangter Preis, Tag (ohne Jahr). Der Vergleichspreis steckt schon im Urteil.
+        let date = check.date.formatted(.dateTime.day().month(.abbreviated))
         let asking = Money.format(check.asking, currency: check.estimate.currency)
-        if let comparison = check.comparison, let verdict = historyVerdict(check) {
-            return "\(verdict.title) · \(asking) · \(T("bargain.history.compared", Money.format(comparison, currency: check.estimate.currency))) · \(date)"
+        if let verdict = historyVerdict(check) {
+            return "\(verdict.title) · \(asking) · \(date)"
         }
         return "\(asking) · \(T("bargain.history.noCompare")) · \(date)"
     }
@@ -209,6 +214,10 @@ struct BargainResultView: View {
             .navigationTitle(T("bargain.result.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                // Titel mittig, nicht eng neben „Schließen“ (Design-Prüfung Punkt 10).
+                ToolbarItem(placement: .principal) {
+                    Text(T("bargain.result.title")).font(theme.font(.headline, weight: .semibold))
+                }
                 ToolbarItem(placement: .cancellationAction) { Button(T("common.close"), action: onDone) }
                 ToolbarItem(placement: .keyboard) { Button(T("common.done")) { focused = false } }
             }
@@ -229,7 +238,10 @@ struct BargainResultView: View {
                 }
                 .padding(.horizontal, 20)
                 .padding(.vertical, 10)
-                .background(.bar)
+                .frame(maxWidth: .infinity)
+                // Deckend mit feiner Trennlinie, wie im Ergebnis (Design-Prüfung Punkt 2).
+                .background(Color(uiColor: .systemBackground).ignoresSafeArea(edges: .bottom))
+                .overlay(alignment: .top) { Divider() }
             }
             .onAppear {
                 let shotAsking = UserDefaults.standard.double(forKey: "shotAsking")
@@ -265,7 +277,7 @@ struct BargainCard: View {
         switch verdict {
         case .great: return .green
         case .fair: return accent
-        case .pricey: return .orange
+        case .pricey: return .openText
         case .tooHigh: return .red
         }
     }
@@ -284,16 +296,25 @@ struct BargainCard: View {
                     if let margin = Selling.resaleMargin(asking: asking, comparison: comparison) {
                         row(T("bargain.margin"), (margin >= 0 ? "+" : "−") + Money.format(abs(margin), currency: currency))
                         Text(T("bargain.margin.explain", Money.format(comparison, currency: currency), Money.format(asking, currency: currency)))
-                            .font(theme.font(.caption)).foregroundStyle(.secondary)
+                            .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 } else {
                     Label(T("bargain.noVerdict"), systemImage: "scalemass")
                         .font(theme.font(.subheadline, weight: .semibold))
                         .fixedSize(horizontal: false, vertical: true)
                     Divider()
-                    row(T("bargain.offer"), Money.format(offer, currency: currency))
+                    // Ohne Vergleichspreis kein Urteil, also auch keine Zahl in Schwarz: nur eine graue Faustregel (Punkt 10).
+                    HStack(alignment: .firstTextBaseline) {
+                        Text(T("bargain.rule")).font(theme.font(.subheadline))
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 8)
+                        Text(T("result.orientation.range", Money.format(offer, currency: currency)))
+                            .font(theme.font(.subheadline, weight: .semibold)).monospacedDigit()
+                    }
+                    .foregroundStyle(.secondary)
                     Text(T("bargain.offer.calc", Money.format(asking, currency: currency)))
-                        .font(theme.font(.caption)).foregroundStyle(.secondary)
+                        .font(theme.font(.footnote)).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -304,7 +325,8 @@ struct BargainCard: View {
     private func row(_ label: String, _ value: String) -> some View {
         HStack {
             Text(label).font(theme.font(.subheadline))
-            Spacer()
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 8)
             Text(value).font(theme.font(.headline, weight: .semibold)).monospacedDigit()
         }
     }

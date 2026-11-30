@@ -46,20 +46,25 @@ struct ListingCheckCard: View {
                     factRow(fact)
                 }
                 if let missingTitle {
+                    // Gleiches Raster wie die Angaben darüber (Design-Prüfung Punkt 16): Kreis, Beschriftung, Wert.
                     Button(action: onChange) {
-                        HStack(spacing: 10) {
-                            Image(systemName: "tag").font(.title3).foregroundStyle(theme.accent).frame(width: 22)
+                        HStack(alignment: .top, spacing: 10) {
+                            Image(systemName: "plus.circle").font(.title3).foregroundStyle(theme.accent)
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(missingTitle).font(theme.font(.subheadline, weight: .semibold))
-                                Text(T("result.labelHint.body")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                                Text(missingTitle).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
+                                Text(T("check.missing.tap")).font(theme.font(.body)).foregroundStyle(theme.accent)
+                                    .multilineTextAlignment(.leading)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                Text(T("check.missing.hint")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                                    .multilineTextAlignment(.leading)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                             Spacer(minLength: 0)
-                            Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(.secondary)
                         }
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .accessibilityHint(T("result.labelHint.body"))
                 }
                 if canCorrect {
                     Button {
@@ -79,15 +84,19 @@ struct ListingCheckCard: View {
                     // Gebühren und Porto je Plattform aus dem Kern (Stand Marketplaces.feesAsOf).
                     let proceeds = Selling.proceeds(price: price, platform: platform, selection: selection)
                     if priceIsOrientation {
-                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        // Design-Prüfung Punkt 1: eine kurze Aussage, der Knopf in eigener Zeile darunter. So bricht nichts um.
+                        VStack(alignment: .leading, spacing: 8) {
                             Label(T("check.price.orientation", Selling.orientationRangeText(analysis) ?? ""), systemImage: "exclamationmark.circle")
-                                .font(theme.font(.caption, weight: .semibold)).foregroundStyle(.orange)
+                                .font(theme.font(.footnote, weight: .semibold)).foregroundStyle(Color.openText)
                                 .fixedSize(horizontal: false, vertical: true)
-                            Spacer(minLength: 0)
                             if let onConfirmPrice {
-                                Button(T("check.price.confirmAmount", Money.format(price)), action: onConfirmPrice)
-                                    .font(theme.font(.caption, weight: .semibold))
-                                    .tint(theme.accent)
+                                Button(action: onConfirmPrice) {
+                                    Text(T("check.price.confirmAmount", Money.format(price)))
+                                        .font(theme.font(.subheadline, weight: .semibold))
+                                        .frame(maxWidth: .infinity)
+                                }
+                                .buttonStyle(.bordered)
+                                .tint(theme.accent)
                             }
                         }
                     }
@@ -129,7 +138,7 @@ struct ListingCheckCard: View {
         if fact.isInfo {
             // Nur Hinweis (z. B. „Material wird nicht genannt“): kein Kreis, nichts zu bestätigen.
             HStack(alignment: .top, spacing: 10) {
-                Image(systemName: "minus").font(.footnote).foregroundStyle(.tertiary).frame(width: 22)
+                Image(systemName: "minus.circle").font(.title3).foregroundStyle(.tertiary)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(fact.label).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
                     Text(fact.value).font(theme.font(.subheadline)).foregroundStyle(.secondary)
@@ -162,7 +171,7 @@ struct ListingCheckCard: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     if fact.isUnsure && !isOn {
-                        Text(T("check.unsure")).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.orange)
+                        Text(T("check.unsure")).font(theme.font(.caption, weight: .semibold)).foregroundStyle(Color.openText)
                             .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
                     }

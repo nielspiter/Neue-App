@@ -48,6 +48,8 @@ struct ItemResultView: View {
     @State private var lastSearch: String?
     /// Übergabe mit unbestätigtem Orientierungspreis: erst fragen (Nr. 37).
     @State private var askPrice = false
+    /// Antwort im Blatt „Preis offen“; ausgeführt wird sie erst, wenn das Blatt zu ist (sonst stoßen zwei Blätter zusammen).
+    @State private var priceAnswer: PriceOpenAnswer?
     @FocusState private var priceFocused: Bool
     /// Paketgröße und „Versand inklusive“ für dieses Teil (wird mit dem Teil gespeichert).
     @State private var shipping = ShippingSelection()
@@ -180,7 +182,8 @@ struct ItemResultView: View {
                 }
             }
             .padding(.horizontal, 20)
-            .padding(.bottom, 24)
+            // Genug Luft, damit die letzte Karte ganz über der festen Leiste stehen kann (Design-Prüfung Punkt 2).
+            .padding(.bottom, 32)
         }
         .onAppear {
             // Nur für Belegbilder (`-shotOwnPrice 30`): eigener Preis gesetzt, damit „Dir bleiben“ zu sehen ist.
@@ -205,8 +208,14 @@ struct ItemResultView: View {
                 shipping = ShippingSelection(size: shotParcel, included: UserDefaults.standard.bool(forKey: "shotShipIncluded"))
             }
             // Nur für Belegbilder (`-shotScrollTo listing`): direkt zur Inseratskarte mit „Dir bleiben“-Rechnung.
-            if UserDefaults.standard.string(forKey: "shotScrollTo") == "listing" {
+            // `listingEnd` stellt das Ende der Karte genau über die feste Leiste: Preis, Titel und Text, unten nichts angeschnitten.
+            switch UserDefaults.standard.string(forKey: "shotScrollTo") {
+            case "listing":
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { reader.scrollTo("listing", anchor: .top) }
+            case "listingEnd":
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { reader.scrollTo("listing", anchor: .bottom) }
+            default:
+                break
             }
         }
         }
@@ -240,7 +249,10 @@ struct ItemResultView: View {
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 10)
-            .background(.bar)
+            .frame(maxWidth: .infinity)
+            // Deckend mit feiner Trennlinie: kein Text scheint durch die Leiste (Design-Prüfung Punkt 2).
+            .background(Color(uiColor: .systemBackground).ignoresSafeArea(edges: .bottom))
+            .overlay(alignment: .top) { Divider() }
             }
         }
         .onAppear {
@@ -265,22 +277,34 @@ struct ItemResultView: View {
         }) {
             if let soldURL { SafariView(url: soldURL).ignoresSafeArea() }
         }
-        .confirmationDialog(T("handover.price.title", Selling.orientationRangeText(analysis) ?? ""),
-                            isPresented: $askPrice, titleVisibility: .visible) {
-            Button(T("handover.price.confirm", ownPrice.map { Money.format($0, currency: analysis.price.normalized.currency) } ?? "")) {
+        // Rückfrage als Blatt von unten mit violettem Hauptknopf (Design-Prüfung Punkt 17), statt System-Dialog.
+        .sheet(isPresented: $askPrice, onDismiss: {
+            let answer = priceAnswer
+            priceAnswer = nil
+            switch answer {
+            case .some(.confirm):
                 confirmOrientationPrice()
                 handOver()
-            }
-            Button(T("handover.price.change")) {
+            case .some(.change):
                 ownPriceText = ownPrice.map { $0.formatted(.number.precision(.fractionLength(0...2))) } ?? ""
                 ownPrice = nil
-                priceFocused = true
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { priceFocused = true }
+            case .none:
+                break
             }
-            Button(T("common.cancel"), role: .cancel) {}
-        } message: {
-            Text(T("handover.price.body"))
+        }) {
+            PriceOpenSheet(
+                range: Selling.orientationRangeText(analysis) ?? "",
+                confirmTitle: T("handover.price.confirm", ownPrice.map { Money.format($0, currency: analysis.price.normalized.currency) } ?? ""),
+                onAnswer: { answer in
+                    priceAnswer = answer
+                    askPrice = false
+                }
+            )
+            .presentationDetents([.medium, .large])
+            .presentationDragIndicator(.visible)
         }
-                .confirmationDialog(T("online.title"), isPresented: $askOnline, titleVisibility: .visible) {
+        .confirmationDialog(T("online.title"), isPresented: $askOnline, titleVisibility: .visible) {
             Button(T("online.yes")) { if let savedItem { markOnline(savedItem, context: context) } }
             Button(T("online.no"), role: .cancel) {}
         }
@@ -382,13 +406,19 @@ struct ItemResultView: View {
                     .resizable().scaledToFill()
                     .frame(width: 104, height: 138)
                     .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
+                // Als Knopf erkennbar und mit einem Wort, das sagt, was passiert (Design-Prüfung Punkt 15).
                 Button {
                     showStudio = true
                 } label: {
                     Label(T("result.studio"), systemImage: "wand.and.stars")
                         .font(theme.font(.caption, weight: .semibold))
+                        .lineLimit(1)
+                        .fixedSize(horizontal: true, vertical: false)
                 }
+                .buttonStyle(.bordered)
+                .controlSize(.small)
                 .tint(theme.accent)
+                .accessibilityLabel(T("result.studio.a11y"))
             }
             .sheet(isPresented: $showStudio) {
                 PhotoStudioView(image: image) { cleaned in
@@ -443,29 +473,27 @@ struct ItemResultView: View {
                         Text(T("result.orientation.range", EstimateRange.text(low: estimate.low, high: estimate.high) { Money.format($0, currency: currency) }))
                             .font(theme.font(.title3, weight: .semibold))
                     }
-                    Text(T("result.orientation.honest")).font(theme.font(.caption)).foregroundStyle(.secondary)
-                        .lineLimit(2).minimumScaleFactor(0.9)
-                    Text(SellVerdict.judge(analysis).line).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
+                    // Graue Zeilen eine Stufe größer, das Urteil ohne zweites „grob“ (Design-Prüfung Punkt 6).
+                    Text(T("result.orientation.honest")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(SellVerdict.judge(analysis).line).font(theme.font(.footnote, weight: .semibold))
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .accessibilityElement(children: .combine)
                 if let ownPrice {
-                    HStack {
+                    // Preis und „Ändern“ in einer Zeile, „bestätigen“ darunter über die volle Breite: passt auch mit großer Schrift.
+                    VStack(alignment: .leading, spacing: 10) {
+                    HStack(alignment: .firstTextBaseline) {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(ownPriceOrigin.label).font(theme.font(.caption)).foregroundStyle(.secondary)
+                            Text(ownPriceOrigin.label).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
                             // Nr. 38: unbestätigt nur die Spanne; die Zahl steht allein auf dem Knopf, mit dem der Nutzer sie bestätigt.
                             Text(ownPriceOrigin.isConfirmed ? Money.format(ownPrice, currency: currency) : (Selling.orientationRangeText(analysis) ?? ""))
                                 .font(.system(size: ownPriceOrigin.isConfirmed ? 26 : 20, weight: .bold, design: theme.fontDesign))
                                 .foregroundStyle(theme.accent).monospacedDigit()
                                 .lineLimit(1).minimumScaleFactor(0.7)
                         }
-                        Spacer()
-                        if ownPriceOrigin == .orientation {
-                            Button(T("check.price.confirmAmount", Money.format(ownPrice, currency: currency)), action: confirmOrientationPrice)
-                                .font(theme.font(.subheadline, weight: .semibold))
-                                .buttonStyle(.bordered)
-                                .tint(theme.accent)
-                        }
+                        Spacer(minLength: 8)
                         Button(T("result.ownPrice.change")) {
                             ownPriceText = ownPrice.formatted(.number.precision(.fractionLength(0...2)))
                             self.ownPrice = nil
@@ -474,7 +502,16 @@ struct ItemResultView: View {
                         .font(theme.font(.subheadline, weight: .semibold))
                         .tint(theme.accent)
                     }
-                    .accessibilityElement(children: .combine)
+                    if ownPriceOrigin == .orientation {
+                        Button(action: confirmOrientationPrice) {
+                            Text(T("check.price.confirmAmount", Money.format(ownPrice, currency: currency)))
+                                .font(theme.font(.subheadline, weight: .semibold))
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.bordered)
+                        .tint(theme.accent)
+                    }
+                    }
                 } else {
                     // Die zwei schnellen Wege nebeneinander (bei großer Schrift untereinander).
                     ViewThatFits(in: .horizontal) {
@@ -506,7 +543,7 @@ struct ItemResultView: View {
                         .tint(theme.accent)
                     }
                     if let lastSearch {
-                        Text(T("result.soldProof.query", lastSearch)).font(theme.font(.caption)).foregroundStyle(.secondary)
+                        Text(T("result.soldProof.query", lastSearch)).font(theme.font(.footnote)).foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -610,6 +647,60 @@ struct ItemResultView: View {
     }
 }
 
+/// Antwort auf die Rückfrage „Preis offen“ vor der Übergabe.
+enum PriceOpenAnswer {
+    case confirm, change
+}
+
+/// Rückfrage vor der Übergabe mit unbestätigtem Orientierungspreis (Nr. 37): Blatt von unten, ein violetter Hauptknopf.
+struct PriceOpenSheet: View {
+    @Environment(\.theme) private var theme
+    @Environment(\.dismiss) private var dismiss
+    /// Spanne der groben Orientierung, z. B. „etwa 22–40 €“.
+    let range: String
+    /// Beschriftung des Hauptknopfs, z. B. „30 € bestätigen und übergeben“.
+    let confirmTitle: String
+    let onAnswer: (PriceOpenAnswer) -> Void
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                Label(T("handover.price.title", range), systemImage: "exclamationmark.circle")
+                    .font(theme.heading(.title3))
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(T("handover.price.body"))
+                    .font(theme.font(.body)).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button {
+                    onAnswer(.confirm)
+                } label: {
+                    Text(confirmTitle).lineLimit(2).multilineTextAlignment(.center)
+                }
+                .buttonStyle(.primary)
+                .padding(.top, 6)
+                Button {
+                    onAnswer(.change)
+                } label: {
+                    Text(T("handover.price.change"))
+                }
+                .buttonStyle(.secondary)
+                Button {
+                    dismiss()
+                } label: {
+                    Text(T("common.cancel"))
+                        .font(theme.font(.subheadline, weight: .semibold))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 6)
+                }
+                .tint(theme.accent)
+            }
+            .padding(.horizontal, 24)
+            .padding(.top, 28)
+            .padding(.bottom, 16)
+        }
+    }
+}
+
 /// Teilen-Karte: Foto, Name und (wenn eingeschaltet) die geschätzte Spanne, im Stil der App (Vorlage Bidstitch, eigenes Aussehen).
 struct ShareCard: View {
     let image: UIImage
@@ -655,7 +746,7 @@ struct FakeChecklist: View {
         VStack(alignment: .leading, spacing: 8) {
             Label(T("result.fakes"), systemImage: "exclamationmark.shield.fill")
                 .font(theme.font(.footnote, weight: .medium))
-                .foregroundStyle(.orange)
+                .foregroundStyle(Color.openText)
                 .fixedSize(horizontal: false, vertical: true)
             DisclosureGroup(isExpanded: $open) {
                 VStack(alignment: .leading, spacing: 6) {
@@ -706,7 +797,7 @@ struct ConditionCard: View {
                 ForEach(condition.flaws, id: \.self) { flaw in
                     Label(flaw, systemImage: "exclamationmark.triangle.fill")
                         .font(theme.font(.subheadline))
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(Color.openText)
                 }
             }
         }
