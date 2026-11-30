@@ -53,6 +53,8 @@ Stand: Sammelzweig `46e78ba2`, App-Code `996f4f4d` (22:35 UTC), 10 Fotos von 22:
 3. Größte Schrift nur für die Bezahlseite; drei alte Bilder (Fragebogen, Übungen, Zustimmung).
 4. Rechtsfrage Körperfotos und Trainingsrat für den Inhaber vor dem Einreichen.
 
+**Nachtrag 03:10 UTC (Sammelzweig `0b05c90e`, Fotos von 00:57 UTC):** Der Umschalter „Mit Foto | Nur Figur“ ist mit einem fotoähnlichen Beispiel und der Figur darüber belegt. Größte Schrift ist für Training, Ergebnis und Verlauf belegt. Die Erklärung zu den drei Bildern mit altem Datum (jedes Mal neu erzeugt, aber unverändert) nehme ich an, sie zählen. **Geprüfte Punktzahl (F3.2): 82,2 von 100** (vorher 81,1) · Teil A 31,4 (33 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 35,8 (34 von 38). Produkt 29 von 34, Genauigkeit 4 von 8. Diese Zahl gilt. Nicht einreichbar. A19 bleibt „teilweise“: Bei größter Schrift ist im Verlauf „Fersen heben ab, Noch nicht ti…“ abgeschnitten, und im Ergebnis verdecken die zwei festen Knöpfe gut ein Drittel des Bildschirms, der Hinweis zur Herkunft der Gradzahlen ist nur angeschnitten zu sehen. Offen bleibt vor allem die Messung der Erkennung.
+
 Quelle der Marktdaten: `docs/branche/03-koerper-aussehen.md`, Abschnitt „Haltungscheck“ und „Gruppenübergreifende
 Lehren“. Steckbrief: `docs/WELLE2.md`, Zeile 19. Gruppe der Messlatte: B3.
 
