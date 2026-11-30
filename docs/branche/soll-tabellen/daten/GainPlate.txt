@@ -2,109 +2,128 @@
 @stand 2026-11-30
 @nische Essen fotografieren, Kalorien und Eiweiß zählen, um zuzunehmen (ab 18)
 @lage direkt
-@text Foto-Kalorien kann inzwischen jede große App. Fast alle sind aber fürs Abnehmen gebaut. Fürs Zunehmen gibt es nur kleine Apps; die ernsthafteste ist die deutsche BULKR. Verglichen wird deshalb mit dem direkten Gegner (BULKR), dem Maßstab für „Ziel passt sich an“ (MacroFactor), dem deutschen Marktführer (Yazio), dem weltweiten Foto-Führer (Cal AI) und der größten App überhaupt (MyFitnessPal).
+@text Foto-Kalorien kann inzwischen jede große App, fast alle sind aber fürs Abnehmen gebaut. Fürs Zunehmen gibt es zwei direkte Gegner: die deutsche BULKR (Wochenplan, wöchentliche Anpassung) und BulkMate (Modus für Tage ohne Appetit, Ideen für die Restmenge). Dazu kommen der Maßstab für „Ziel passt sich an“ (MacroFactor), die meistbewertete App in Deutschland (Yazio) und die meistbewertete Foto-App weltweit (Cal AI). Nebenbei verglichen: Fddb (Vorbild für deutsche Lebensmittel und einen guten Gratis-Teil), Foodvisor (am nächsten am wahren Wert im Test des Bayerischen Rundfunks), ProTrack AI (Auswertung ganz auf dem iPhone, ohne Netz), SnapCalorie (Portion mit dem Tiefensensor messen), Klyo (kleine Essensvorschläge nach Aufwand, ebenfalls fürs Zunehmen) und MyFitnessPal (größte Lebensmittel-Liste, breitestes Drumherum).
 @punkte 91,5 von 100 (unabhängiger Prüfer, 30.11.), noch nicht zum Einreichen freigegeben
-@spalte BULKR | Deutschland | 4,7 Sterne (223 DE) | Monat 6,99 €, Jahr 29,99–39,99 € | Einzige ernsthafte Zunehm-App, deutsch
+@spalte BULKR | Deutschland | 4,7 Sterne (223 DE) | Monat 6,99 €, Jahr 29,99–39,99 € | Direkter Gegner, deutsch, Wochenplan
+@spalte BulkMate | Großbritannien, auf Deutsch | DE noch keine Wertung, USA 4,1 Sterne (10) | Monat 13,99 €, Jahr 43,99–65,99 €, Angebot 30,99 €, auch Wochenabos | Engster direkter Gegner: Modus ohne Appetit, Ideen für die Restmenge
 @spalte MacroFactor | international | 4,8 Sterne (24.336 USA), 4,7 (722 DE) | Monat 9,99–12,49 €, Jahr 73,99 €, kein Gratis-Teil | Bestes „Ziel passt sich an“
-@spalte Yazio | Deutschland / Europa | 4,6 Sterne (451.465 DE) | 14,99–83,90 € je Laufzeit, Gratis-Teil mit Werbung | Marktführer in Deutschland
-@spalte Cal AI | international | 4,8 Sterne (377.390 USA), 4,7 (10.391 DE) | 2,99–59,99 € in neun Stufen, „Serie retten“ 0,99 €, Foto nur mit Abo | Foto-Führer weltweit
-@spalte MyFitnessPal | international | 4,7 Sterne (2,4 Mio. USA), 4,5 (80.662 DE) | Monat 9,99–21,99 €, Jahr 49,99–87,99 € | Größte App, breitestes Drumherum
-@unserpreis Monat 5,99 €, Jahr 30,99 €, 7 Tage kostenlos (etwa 10 % unter BULKR)
+@spalte Yazio | Deutschland / Europa | 4,6 Sterne (451.465 DE) | 14,99–83,90 € je Laufzeit, Gratis-Teil mit Werbung | Meistbewertete App in Deutschland
+@spalte Cal AI | international | 4,8 Sterne (377.390 USA), 4,7 (10.391 DE) | 2,99–59,99 € in neun Stufen, „Serie retten“ 0,99 €, Foto nur mit Abo | Meistbewertete Foto-App weltweit
+@unserpreis Monat 5,99 €, Jahr 30,99 €, 7 Tage kostenlos (laut docs/PREISE.md)
 
 # Design und Optik
 ## Erscheinungsbild
-Ruhiger, aufgeräumter Tagesbildschirm | 2 Ring, Balken, Karten | 3 „macht Spaß einzutragen“ | 2 | 3 „schön und klar“ | 1 „viel zu voll“ | Ein Ring, oben eine Zeile „so viel fehlt noch“, sonst Ruhe | u | Mit Bild belegt
-Hochwertig, ohne Werbung | 2 | 3 | 1 Werbung | 2 | 1 Werbung | Nie Werbung | u |
-Eigenes Gesicht (Farbe, Aufbau) | 2 | 2 | 3 | 3 | 2 | Eigene Akzentfarbe, eigener Aufbau, Apple-Niveau | g | Urteil von Niels am iPhone steht aus
+Ruhiger, aufgeräumter Tagesbildschirm | 2 Ring, Balken, Karten | 3 kcal und Eiweiß zuerst | 3 „macht Spaß einzutragen“ | 2 | 3 „schön und klar“ | Ein Ring, oben eine Zeile „so viel fehlt noch“, sonst Ruhe | u | Mit Bild belegt
+Hochwertig, ohne Werbung | 2 | 3 keine Anzeigen laut Anbieter | 3 | 1 Werbung | 2 | Nie Werbung | u |
+Eigenes Gesicht (Farbe, Aufbau) | 2 | ? | 2 | 3 | 3 | Eigene Akzentfarbe, eigener Aufbau, Apple-Niveau | g | Urteil von Niels am iPhone steht aus
 ## Tonfall
-Sprache des Zunehmens, keine roten Zahlen | 3 | 3 urteilt ohne Rot | 1 Abnehm-Sprache | 1 | 1 | „Noch offen“ statt „übrig“, nie Warnfarben | u |
-Ehrliche Zahlen (Spanne statt Scheingenauigkeit) | 0 | 0 | 0 | 0 eine Zahl, oft falsch | 0 | „650 bis 800 kcal“, dazu „gezählt werden …“ | u | Hat sonst niemand
+Sprache des Zunehmens, keine roten Zahlen | 2 zeigt „kcal übrig“ | 2 Überschuss positiv dargestellt | 3 urteilt ohne Rot | 1 Abnehm-Sprache | 1 | „Noch offen“ statt „übrig“, nie Warnfarben | u |
+Ehrliche Zahlen (Spanne statt Scheingenauigkeit) | 0 | ? | 0 | 0 | 0 eine Zahl, oft falsch | „650 bis 800 kcal“, dazu „gezählt werden …“ | u | Bei keinem belegt
+Herkunft jeder Zahl sichtbar | ? | ? | ? | ? | ? | An jedem Eintrag steht, woher die Zahl kommt: Packung, feste Liste, eigener Wert oder Foto-Schätzung | u | G-A7. Herkunft je Eintrag mit Tests belegt; Etikett läuft als „Packungswert“
 
 # Usability
 ## Einstieg
-Erstes Ergebnis ohne Bezahlen | 2 | 0 kein Gratis-Teil | 2 | 1 Foto nur mit Abo | 2 | Gratis-Auswertungen, Bezahlseite erst nach dem ersten Ergebnis | u |
-Ohne Konto nutzbar | ? | 0 | 0 | 0 | 0 | Kein Konto, sofort los | u |
-Persönlicher Plan nach kurzem Fragebogen | 2 | 3 | 2 | 2 langer Fragebogen | 2 | Wenige Fragen, dann Plan mit „Das ist eine Rechnung, keine Zusage“ | u |
+Erstes Ergebnis ohne Bezahlen | 2 | ? Gratis-Teil unklar | 0 kein Gratis-Teil | 2 | 1 Foto nur mit Abo | Gratis-Auswertungen, Bezahlseite erst nach dem ersten Ergebnis | u |
+Ohne Konto nutzbar | ? | 1 KI nur mit Konto | 0 | 0 | 0 | Kein Konto, sofort los | u |
+Persönlicher Plan nach kurzem Fragebogen | 2 | 3 Gewicht, Tempo, Überschuss | 3 | 2 | 2 langer Fragebogen | Wenige Fragen, dann Plan mit „Das ist eine Rechnung, keine Zusage“ | u |
+Zwei Wege: Muskeln aufbauen oder wenig Appetit | ? | 2 eigener Modus ohne Appetit | ? | ? | ? | Gleich am Anfang wählen: „Muskeln aufbauen“ oder „wenig Appetit, Gewicht zurückgewinnen“; beim zweiten Weg und bei Warnzeichen steigt das Ziel nie von selbst | y | G-A5. Fragen nach Ziel und Appetit gebaut; eigener Weg „Gewicht zurückgewinnen“ fehlt
 ## Alltag
-Wenige Tipper je Mahlzeit | 2 etwa 3–4 | 3 schnellstes Eintragen | 2 | 3 Foto, fertig | 1 | Foto, Ergebnis, ein Knopf | u | Im Simulator gemessen
-Gleiche Mahlzeit mit einem Tipp noch einmal | 2 Vorlagen (Stern) | 2 | 2 Favoriten | ? | 2 | „Oft gegessen“ auf dem Start, „Noch einmal eintragen“ | u |
-Tage vor und zurück, Mahlzeiten getrennt | 3 | 3 | 3 | 2 | 3 | Tagebuch je Tag, Frühstück bis Abend getrennt | u |
-Deutsch, Gramm, deutsche Lebensmittel | 3 | 1 schwache Liste für DE | 3 | 1 US-Einheiten | 2 | Deutsch, Gramm, Packungswerte aus offener Lebensmittel-Liste | u |
+Wenige Tipper je Mahlzeit | 2 etwa 3–4 | 3 Fenster öffnet Kamera | 3 schnellstes Eintragen | 2 | 3 Foto, fertig | Foto, Ergebnis, ein Knopf | u | Im Simulator gemessen
+Gleiche Mahlzeit mit einem Tipp noch einmal | 2 Vorlagen (Stern) | 3 übliche Mahlzeit, ein Tipp | 3 Favorit samt Portion | 2 Favoriten | ? | „Oft gegessen“ auf dem Start, „Noch einmal eintragen“ | u |
+Tage vor und zurück, Mahlzeiten getrennt | 3 | 2 Mahlzeiten und Kalender | 3 | 3 | 2 | Tagebuch je Tag, Frühstück bis Abend getrennt | u |
+Eintrag auf anderen Tag legen, mehrere verschieben | ? | ? | 3 auch ganze Tage kopieren | ? | ? | Datum und Uhrzeit am Eintrag ändern; nach Mitternacht fragt die App „zu gestern?“; mehrere Einträge kopieren oder verschieben, mit Rückgängig | y | G-A10. Datum und Uhrzeit je Eintrag änderbar; „zu gestern?“, mehrere auf einmal und Rückgängig fehlen
+Deutsch, Gramm, deutsche Lebensmittel | 3 | 2 Deutsch | 1 schwache Liste für DE | 3 | 1 US-Einheiten | Deutsch, Gramm, Packungswerte aus offener Lebensmittel-Liste | u |
+Vorlese-Hilfe und große Schrift | ? | ? | ? | ? | ? | Foto, Ergebnis und Eintragen mit Vorlese-Hilfe (VoiceOver) und größter Schrift geprüft, nichts abgeschnitten | y | G-A16. Große Schrift mit Bildern belegt; Vorlese-Hilfe nur beschriftet, nie am iPhone durchgespielt
 
 # Technik, Tempo, Verlässlichkeit
 ## Auswertung
-Foto-Ergebnis in Sekunden | 2 | 2 | 2 | 3 | 2 | Ergebnis in wenigen Sekunden | g | Am echten iPhone noch nicht gemessen
-Foto-Erkennung trifft | 2 | 2 | 2 gelobt | 1 „öfter falsch als richtig“ | 2 | So verlässlich wie ChatGPT; im Zweifel breite Spanne | y | Testphase mit günstigem KI-Modell; Modellwahl vor dem Einreichen
+Foto-Ergebnis in Sekunden | ? | ? | ? | ? | ? | Ergebnis in wenigen Sekunden, gemessen am ältesten unterstützten iPhone | g | G-A15. Im Simulator 20 bis 29 Sekunden bis ins Tagebuch; Messung am ältesten iPhone fehlt
+Foto-Erkennung trifft | 2 | ? | 2 | 2 gelobt | 1 „öfter falsch als richtig“ | An gewogenen Mahlzeiten gemessen, Fehler für Kalorien und Eiweiß getrennt; die Spanne ist daran geeicht | y | G-A14. Vorbild Foodvisor. Gemessen: 20 fremde gewogene Teller, nur Kalorien, Testmodell; eigener Prüfsatz, Eiweiß und endgültiges Modell fehlen
 Gleiche Mahlzeit, gleiches Ergebnis | ? | ? | ? | ? | ? | Feste Rechenregel, Wiederholung gemessen | y | Mit dem Testmodell gemessen (575 bis 580 kcal); mit dem endgültigen Modell offen
+Foto-Auswertung ganz auf dem iPhone, ohne Netz | ? | 0 Netz nötig | 0 KI beim Anbieter | ? | ? | Bewusst nicht zum Start: Eine Erkennung auf dem iPhone ist heute deutlich ungenauer, braucht neueste iPhones und einen großen Download | x | Vorbild ProTrack AI. Später erneut prüfen
 ## Daten
-Daten nur auf dem iPhone | ? | 0 | 0 | 0 Datenleck gemeldet | 0 | Alles lokal; ein Test prüft jede Übertragung gegen das Datenblatt | u |
-Alle Daten löschen mit einem Knopf | ? | ? | ? | ? | ? | Löscht auch Maße, Fotos, eigene Gerichte und Widget | u |
+Gespeichert wird nur auf dem iPhone | ? | 0 KI mit Konto, Nutzungsanalyse | 0 mit Konto | 0 mit Konto | 0 mit Konto | Gespeichert wird nur auf dem iPhone. Das Foto geht zur Auswertung an die KI und wird dort nicht gespeichert; das steht vor dem ersten Foto. Ein Test prüft jede Übertragung gegen das Datenblatt | u |
+Alle Daten löschen mit einem Knopf | ? | 3 zurücksetzen, Konto löschen | 2 Einträge und Konto | ? | ? | Löscht auch Maße, Fotos, eigene Gerichte und Widget | u |
+Sicherung für ein neues iPhone, ohne Konto | ? | 2 freiwilliges Konto | 2 mit Konto | ? | ? | Verschlüsselte Sicherungsdatei; Einträge, Gerichte, Gewichte und Einstellungen kommen auf dem neuen iPhone wieder an | r | G-A12. Bisher nur Tabelle (CSV), kein Wiedereinlesen
 
 # Funktionsumfang
 ## Eintragen
-Mahlzeit per Foto: Kalorien und Eiweiß | 2 | 2 | 2 | 2 | 2 | Foto ergibt Kalorien, Eiweiß, Kohlenhydrate, Fett | u |
-Ergebnis berichtigen (Posten, Menge) | 2 Menge plus/minus | 2 | 2 | 2 „mit Details ausbessern“ | 2 | Posten abwählen, Portions-Regler, „Was fehlt?“ in einem Satz | u |
-Frage nach verstecktem Fett (Öl, Butter) | 0 | 0 | 0 | 0 | 0 | Ein Tipp: „War Öl oder Butter dabei?“ | u | Eigenes
-In Worten oder gesprochen eintragen | 2 ein Satz genügt | 3 | 2 | ? | 2 | Satz tippen oder diktieren | u |
-Nur eine Zahl eintragen (Schnell-Eintrag) | ? | 2 | 2 | ? | 2 | Kalorien und Eiweiß von Hand eintippen, ohne Suche | u | Blatt „Ohne Foto eintragen“
-Strichcode scannen | 2 | 2 | 3 | 2 | 2 nur im Abo | Strichcode mit Packungswerten | g | Kamera-Scanner nur am iPhone prüfbar
-Lebensmittel suchen | 1 nur 10.000 Einträge | 1 schwach für Deutschland | 3 | 2 | 3 riesig | Suche in offener Lebensmittel-Liste, kostet keine Auswertung | u | Keine eigene Riesen-Datenbank, siehe Widersprüche
-Nährwert-Etikett fotografieren | ? | 2 | ? | ? | ? | Etikett fotografieren, Werte je 100 g übernehmen, Menge wählen | g | Am Zweig rszyxa gebaut, Texterkennung ohne KI, mit Tests; Kamera nur am iPhone prüfbar
-Eigene Rezepte aus Zutaten anlegen | ? | 2 | 3 | ? | 3 | Eigenes Gericht aus Zutaten speichern und als Portion eintragen | u | Am Zweig rszyxa gebaut, im Tagebuch erreichbar, mit Test; CI-Lauf steht aus
-Portion mit dem Tiefensensor messen | ? | ? | ? | ? | ? | Auf iPhones mit Tiefensensor die Tellergröße mitmessen, damit die Spanne enger wird | r | Vorbild: SnapCalorie. Bisher nirgends geplant; Spannen wie 442 bis 914 kcal sind im Alltag zu breit
+Mahlzeit per Foto: Kalorien und Eiweiß | 2 | 2 Tellerfoto, Eiweiß zuerst | 3 Foto plus Beschreibung | 2 | 2 | Foto ergibt Kalorien, Eiweiß, Kohlenhydrate, Fett | u |
+Gegessen statt serviert | ? | ? | ? | ? | ? | Nach dem Foto: „alles“, „etwa die Hälfte“ oder „Rest fotografieren“; nur das Gegessene zählt | y | G-A1. Portions-Regler („mehr oder weniger gegessen?“) deckt einen Teil; Frage und Rest-Foto fehlen
+Ergebnis berichtigen (Posten, Menge) | 2 Menge plus/minus | 2 vor dem Speichern | 3 einzelne Zutaten | 2 | 2 „mit Details ausbessern“ | Posten abwählen, Portions-Regler, „Was fehlt?“ in einem Satz | u |
+Frage nach verstecktem Fett (Öl, Butter) | 0 | ? | 0 | 0 | 0 | Ein Tipp: „War Öl oder Butter dabei?“ | u | Bei keinem belegt
+In Worten oder gesprochen eintragen | 2 ein Satz genügt | 2 Beschreibung | 3 | 2 | ? | Satz tippen oder diktieren | u |
+Nur eine Zahl eintragen (Schnell-Eintrag) | ? | 2 von Hand | 3 kcal und Nährwerte direkt | 2 | ? | Kalorien und Eiweiß von Hand eintippen, ohne Suche | u | Blatt „Ohne Foto eintragen“
+Strichcode scannen | 2 | 2 | 2 | 3 | 2 | Strichcode mit Packungswerten | g | Kamera-Scanner nur am iPhone prüfbar
+Lebensmittel suchen | 1 nur 10.000 Einträge | 2 über 300.000 laut Anbieter | 1 schwach für Deutschland | 3 | 2 | Suche in offener Lebensmittel-Liste, kostet keine Auswertung | u | Vorbild Fddb. Keine eigene Riesen-Datenbank, siehe Widersprüche
+Amtliche deutsche Nährwert-Liste in der App | ? | ? | ? | ? | ? | Deutsche Grundwerte mit Herkunft auf dem iPhone, damit Suche und Werte auch ohne Netz gehen | r | Vorbild Fddb. Braucht Prüfung von Nutzungsrecht und Größe; bis dahin offene Liste übers Netz
+Nährwert-Etikett fotografieren | ? | 3 Etikett lesen, änderbar | 3 eigener Etikett-Leser | ? | ? | Etikett fotografieren, Werte je 100 g übernehmen, Menge wählen | g | Gebaut, Texterkennung ohne KI, mit Tests; Kamera nur am iPhone prüfbar
+Eigenes Produkt bei unbekanntem Strichcode | ? | 2 eigene Lebensmittel | 3 auch aus Etikett | ? | ? | Etikett fotografieren oder Werte tippen, privat speichern; beim nächsten Scan kommt genau dieses Produkt | y | G-A8. Etikett lesen gebaut, gilt aber nur für den einen Eintrag; Speichern zum Strichcode fehlt
+Eigene Rezepte aus Zutaten anlegen | ? | 2 auch mehrere Portionen | 3 Zutaten und Unterrezepte | 3 | ? | Eigenes Gericht aus Zutaten speichern und als Portion eintragen | g | Gebaut, im Tagebuch erreichbar, mit Test; CI-Lauf steht aus
+Gekochtes Gericht nach Gewicht aufteilen | ? | ? | ? | ? | ? | Topf wiegen, Portion wiegen: „280 g gegessen“ statt „0,37 Portionen“ | r | G-A9. Eigene Gerichte teilen heute nur nach Portionen
+Portion mit dem Tiefensensor messen | ? | ? | ? | ? | ? | Später prüfen. Enger wird die Spanne zuerst über Rückfragen („Milch oder Wasser?“) und „gegessen statt serviert“ | o | Vorbild SnapCalorie. Keine Pflicht, ganz hinten in der Reihenfolge
 ## Ziel und Plan
-Tagesziel als Überschuss | 3 | 2 | 1 fürs Abnehmen | 1 | 1 | Ziel mit Überschuss, nach Appetit und Tempo | u |
-Ziel passt sich jede Woche ans echte Gewicht an | 3 | 3 bester | 0 | 0 | 0 | Wochen-Abgleich: ein Satz, zwei Gewichte, „übernehmen“ oder „beibehalten“ | u | Nie „weniger essen“ bei Essstörungs-Hinweis
-Echten Tagesbedarf aus Essen und Gewicht errechnen | ? | 3 eigene Kurve | 0 | 0 | 0 | Aus Eingetragenem und Gewichtsverlauf den echten Bedarf schätzen, als ruhige Kurve zeigen und im Wochen-Abgleich nutzen | r | Vorbild MacroFactor. Heute rechnet der Abgleich nur mit dem Gewichtstrend gegen den Plan
-Ziel jederzeit selbst ändern | ? | 3 eigener Bereich | 2 | 2 | 2 | Kalorien und Eiweiß im Profil verstellen, Fragebogen neu starten | u | Zielgewicht und Tempo nur über neuen Fragebogen
-Gewichtskurve mit Trend | 2 | 3 | ? | ? | 2 | Trendlinie, Tageswerte als Punkte, Ziel-Linie | u |
-Makros als Balken (Eiweiß, Kohlenhydrate, Fett) | 3 | 2 | 2 | 2 | 2 | Ring plus drei Balken | u |
-Wochenplan mit Einkaufsliste | 3 | 0 | 2 | 0 | 2 | 7 Tage, Gericht tauschen, Einkaufsliste zum Abhaken und Teilen | u |
-Wochenplan nach Vorlieben und Unverträglichkeiten | 2 Allergen-Marken | 0 | ? | 0 | ? | Gerichte ohne Fleisch, ohne Milch oder ohne Nüsse wählbar; Abneigungen werden nie vorgeschlagen | r | Bisher nicht geplant; feste Liste ohne jede Auswahl
-Rezepte „viel Energie, kleine Portion“ | 3 500 Rezepte | 0 | 3 3.000, fürs Abnehmen | 0 | 2 | Gerichte und Auffüll-Ideen mit vielen Kalorien | y | Bisher 12 feste Gerichte und 10 Auffüll-Ideen
-Wochentage mit eigenen Zielwerten | ? | 3 | ? | ? | 2 | Trainingstage antippen, dort Zuschlag in kcal; Ruhetage nie unter dem Grundziel | u | Am Zweig rszyxa gebaut, im Profil erreichbar, mit Tests; CI-Lauf steht aus
-Auswertung über Woche und Monat (Durchschnitt, erreichte Tage) | ? | 3 | 3 | ? | 3 | Wochen- und Monatsblick: Durchschnitt, Tage im Ziel | u | Am Zweig rszyxa gebaut, Karte im Fortschritt, mit Test; CI-Lauf steht aus
-Vitamine und 100 Nährstoffe | 2 | 3 | 2 | ? | 2 | Bewusst nicht: Ballast für die Zielperson | x |
-Wasser, Nahrungsergänzung abhaken | 2 | ? | 2 | ? | 2 | Bewusst nicht: lenkt vom Ziel ab | x |
-Fasten, Abnehm-Programme, Lektionen, Trainingsplan | ? | ? | 2 | ? | 2 | Bewusst nicht: falsche Richtung, lenkt ab | x |
-Sport und Schritte eintragen, verbrannte Kalorien gutschreiben | ? | ? | 2 | 2 | 3 | Bewusst nicht: Trainingstage bekommen einen festen Zuschlag, das reicht fürs Zunehmen | x |
+Tagesziel als Überschuss | 3 | 3 Hauptzweck | 2 | 1 fürs Abnehmen | 1 | Ziel mit Überschuss, nach Appetit und Tempo | u |
+Ziel passt sich jede Woche ans echte Gewicht an | 3 | 3 wöchentlich | 3 bester | 0 | 0 | Wochen-Abgleich: ein Satz, zwei Gewichte, „übernehmen“ oder „beibehalten“ | u | Nie „weniger essen“ bei Essstörungs-Hinweis
+Echten Tagesbedarf aus Essen und Gewicht errechnen | ? | 3 aus Gewicht und Essen | 3 eigene Kurve | 0 | 0 | Aus Eingetragenem und Gewichtsverlauf den Bedarf schätzen, als ruhige Kurve zeigen und im Abgleich nutzen; bei dünner Datenlage: geschätzter Bedarf und keine Änderung | r | Vorbild MacroFactor. Heute rechnet der Abgleich nur mit dem Gewichtstrend gegen den Plan
+Fehlender Tag ist nie null | ? | ? | 3 Teiltage markieren, ausschließen | ? | ? | Vor dem Abgleich: „War der Tag vollständig eingetragen?“; nicht Eingetragenes zählt nie als „nichts gegessen“; zu wenige brauchbare Tage: Ziel bleibt | y | G-A3. Abgleich nutzt nur Gewichte und schweigt bei zu wenigen; Durchschnitt zählt nur eingetragene Tage (Test). Frage nach vollständigen Tagen fehlt
+Ziel sperren (mit Arzt oder Beratung vereinbart) | ? | ? | 3 manuell statt automatisch | ? | ? | Ein vereinbartes Ziel lässt sich sperren; der Abgleich überschreibt es nie | r | G-A4. Bisher nicht gebaut
+Ziel jederzeit selbst ändern | ? | ? | 3 eigener Bereich | 2 | 2 | Kalorien und Eiweiß im Profil verstellen, Fragebogen neu starten | u | Zielgewicht und Tempo nur über neuen Fragebogen
+Nach dem Zunehmen: Halten oder Pause | ? | 2 Aufbau und Abbau | 3 Aufbau, Halten, Abbau | 2 Halten als Ziel | 2 Halten als Ziel | „Gewicht halten“ oder „Ziel pausieren“ ohne neuen Fragebogen; die App drängt dann nicht weiter zum Auffüllen | r | G-A6. Bisher nicht gebaut
+Gewichtskurve mit Trend | 2 | 3 geglättete Wochenlinie | 3 | ? | ? | Trendlinie, Tageswerte als Punkte, Ziel-Linie | u |
+Kalorien und Eiweiß zuerst, Fett und Kohlenhydrate dahinter | 3 | 3 weitere Balken zuschaltbar | 2 | 2 | 2 | Ring mit Kalorien und Eiweiß vorn, Fett und Kohlenhydrate in den Details | y | Kalorien und Eiweiß stehen zuerst; Fett und Kohlenhydrate noch auf derselben Karte statt in den Details
+Wochenplan mit Einkaufsliste | 3 | ? | 0 | 2 | 0 | 7 Tage, Gericht tauschen, Einkaufsliste zum Abhaken und Teilen | u |
+Ausschlüsse gelten überall (ohne Fleisch, Milch, Nüsse) | 1 nur Allergen-Marken | ? | 0 | ? | 0 | Einmal wählen, gilt im Wochenplan, bei Auffüll-Ideen und Teller-Zugaben; Abneigungen werden nie vorgeschlagen | r | G-A19. Bisher gibt es gar keine Auswahl
+Rezepte „viel Energie, kleine Portion“ | 3 500 Rezepte | 2 fertige Tellerideen | 0 | 3 3.000, fürs Abnehmen | 0 | Gerichte und Auffüll-Ideen mit vielen Kalorien | y | Bisher 12 feste Gerichte und 10 Auffüll-Ideen
+Wochentage mit eigenen Zielwerten | ? | ? | 3 | ? | ? | Trainingstage antippen, dort Zuschlag in kcal; Ruhetage nie unter dem Grundziel | g | Gebaut, im Profil erreichbar, mit Tests; CI-Lauf steht aus
+Auswertung über Woche und Monat (Durchschnitt, erreichte Tage) | ? | 3 Wochenrückblick | 3 | 3 | ? | Wochen- und Monatsblick: Durchschnitt, Tage im Ziel | g | Gebaut, Karte im Fortschritt, mit Test; CI-Lauf steht aus
+Vitamine und 100 Nährstoffe | 2 | ? | 3 | 2 | ? | Bewusst nicht: Ballast für die Zielperson | x |
+Wasser, Nahrungsergänzung abhaken | 2 | ? | 2 | 2 | ? | Bewusst nicht: lenkt vom Ziel ab | x |
+Fasten, Abnehm-Programme, Lektionen, Trainingsplan | ? | 0 kein Fastentimer | 2 Fastentage | 2 | ? | Bewusst nicht: falsche Richtung, lenkt ab | x |
+Sport und Schritte eintragen, verbrannte Kalorien gutschreiben | ? | ? | 0 Trend statt Sport-Zuschlag | 2 | 2 | Bewusst nicht: keine Sportkalorien automatisch gutschreiben; Trainingstage bekommen einen selbst gewählten Zuschlag, den Rest korrigiert der Wochen-Abgleich am Gewicht | x |
 ## Dranbleiben
-Serie und Abzeichen | 2 | ? | 1 Truhen, fehlerhaft | 1 verkauft „Serie retten“ | 1 Serien-Hinweise stören | Serie ohne Strafe, nie verkaufen | u |
-Erinnerung zur Essenszeit und zum Wiegen | ? | ? | 2 | ? | 2 | Erinnerung zur selbst gewählten Uhrzeit mit der fehlenden Menge („15 Uhr: 400 kcal fehlen noch“), Wiegen wöchentlich | y | Gebaut: feste Zeiten 13 und 19:30 Uhr mit festem Text, Wiegen montags. Fehlt: eigene Uhrzeit und die fehlende Menge im Text
-Kleines Fenster auf dem Startbildschirm (Widget) | 2 | 2 | 2 | ? | 2 | Widget „Noch x kcal“ | g | Gebaut, am iPhone ungeprüft
-Apple Health | 2 | 2 | 2 | 2 | 2 | Gewicht aus Health lesen | g | Gebaut, am iPhone ungeprüft
-Apple Watch | ? | ? | 2 | ? | 2 | Tagesstand und Schnell-Eintrag am Handgelenk | r | Bisher nicht geplant; niedrige Priorität
-Körpermaße und Fortschrittsfotos | 2 | ? | 2 | ? | 2 | Maße und Foto-Vergleich, Fotos verlassen das iPhone nie | u |
-Geschätzter Körperfettanteil | 2 im Wochen-Abgleich | ? | ? | ? | ? | Bewusst nicht: aus Gewicht allein nicht ehrlich zu schätzen, und für Menschen mit Essstörung riskant | x |
-Freunde und Gemeinschaft | ? | ? | ? | ? | 2 | Bewusst nicht: Vergleich mit anderen setzt unter Druck und braucht ein Konto | x |
+Serie und Abzeichen | 2 | 2 Eintragsserie | ? | 1 Truhen, fehlerhaft | 1 verkauft „Serie retten“ | Serie abschaltbar, zeigt nie einen Verlust, wird nie verkauft | y | Serie ohne Strafe gebaut; Ausschalten fehlt
+Erinnerung zur Essenszeit und zum Wiegen | ? | 2 nach Planbeginn | ? | 2 | ? | Uhrzeit frei wählbar, leise, pausierbar, nie mehrere Mahnungen; der Text nennt die fehlende Menge („15 Uhr: 400 kcal fehlen noch“); Wiegen wöchentlich | y | G-A20. Gebaut: aus, bis man sie einschaltet; dann feste Zeiten 13 und 19:30 Uhr mit festem Text, Wiegen montags. Fehlt: eigene Uhrzeit, Pause, fehlende Menge
+Persönliche Appetit-Zeiten | ? | ? | ? | ? | ? | Nach einer Mahlzeit freiwillig „ging leicht“ oder „ging schwer“; nach einigen Tagen schlägt die App eine eigene Erinnerungszeit vor | r | G-A21. Später, nach G-A20
+Kleines Fenster auf dem Startbildschirm (Widget) | 2 | 3 Werte plus Kamera | 3 Tageswerte | 2 | ? | Widget „Noch x kcal“ | g | Gebaut, am iPhone ungeprüft
+Apple Health | 2 | 3 Gewicht lesen, Ernährung schreiben | 3 | 2 | 2 | Gewicht aus Health lesen | g | Gebaut, am iPhone ungeprüft
+Apple Watch | ? | 0 nur iPhone | 3 am Handgelenk eintragen | 2 | ? | Bewusst nicht zum Start: das iPhone allein genügt; später prüfen | x |
+Körpermaße und Fortschrittsfotos | 2 | 2 Maße und Fotoreihe | 3 | 2 | ? | Freiwillig und nicht im Einstieg: Maße und Foto-Vergleich, Fotos verlassen das iPhone nie | u |
+Geschätzter Körperfettanteil | 2 im Wochen-Abgleich | ? | 2 | ? | ? | Bewusst nicht: aus Gewicht allein nicht ehrlich zu schätzen, und für Menschen mit Essstörung riskant | x |
+Freunde und Gemeinschaft | ? | ? | ? | ? | ? | Bewusst nicht: Vergleich mit anderen setzt unter Druck und braucht ein Konto | x |
 
 # Drumherum
 ## Verlauf und Weitergeben
-Tagebuch und Verlauf | 3 | 3 | 3 | 2 | 3 | Alle Tage, alle Mahlzeiten, Summe gegen Ziel | u |
-Export | ? | 2 | ? | ? | 2 | Tagebuch und Gewicht als Tabelle (CSV), auch ohne Abo | u |
-Ergebnis teilen | ? | ? | 2 | 2 | 2 | Teilen-Knopf am Ergebnis | u |
+Tagebuch und Verlauf | 3 | 2 Mahlzeiten und Kalender | 3 | 3 | 2 | Alle Tage, alle Mahlzeiten, Summe gegen Ziel | u |
+Export | ? | 3 Tabelle in der App | 3 Zeitraum wählbar | ? | ? | Tagebuch und Gewicht als Tabelle (CSV), auch ohne Abo | u |
+Bericht fürs Arztgespräch | ? | ? | ? | ? | ? | Eine Seite für den gewählten Zeitraum: Gewichtstrend, „wenig gegessen“ getrennt von „nicht notiert“; Fotos nur nach Auswahl | r | G-A11. Bisher nur Tabelle (CSV)
+Ergebnis teilen | ? | ? | 3 Fortschrittskarte | 2 | 2 | Kleiner Teilen-Knopf am Ergebnis, nur nach bewusster Auswahl | u |
 
 # Preis und Bezahlmodell
 ## Preis
-Preis im Monat | 6,99 € | 9,99–12,49 € | 14,99–83,90 € je Laufzeit, Monat nicht getrennt belegt | ab 2,99 € (Stufen) | 9,99–21,99 € | 5,99 € | g | Preis laut docs/PREISE.md; wird bei Apple eingestellt, dort noch nachsehen
-Preis im Jahr | 29,99–39,99 € | 73,99 € | bis 83,90 € | bis 59,99 € | 49,99–87,99 € | 30,99 € | g | Wie im Monat
+Preis im Monat | 6,99 € | 13,99 €, Angebote wechseln | 9,99–12,49 € | 14,99–83,90 € je Laufzeit, Monat nicht getrennt belegt | ab 2,99 € (Stufen) | 5,99 € | g | Preis laut docs/PREISE.md; wird bei Apple eingestellt, dort noch nachsehen
+Preis im Jahr | 29,99–39,99 € | 43,99–65,99 €, Angebot 30,99 € | 73,99 € | bis 83,90 € | bis 59,99 € | 30,99 € | g | Wie im Monat
 ## Fairness
-Kostenlos testen | ? | ? | ? | ? | ? | 7 Tage kostenlos, Datum der ersten Abbuchung sichtbar | u |
-Wenige, klare Stufen, keine Zusatzkäufe | 3 | 3 | 1 viele Stufen | 0 neun Stufen, Zusatzkauf | 1 | Genau zwei: Monat und Jahr. Kein Wochenabo, kein Rabatt-Trick | u |
-Abo auf neuem iPhone wiederherstellen, ohne Konto | ? | ? | 1 Abo nicht gefunden | 1 Abo-Ärger | ? | Knopf „Wiederherstellen“ auf der Bezahlseite und im Profil | u |
+Kostenlos testen | ? | 1 je nach Angebot | 3 sieben Tage | ? | ? | 7 Tage kostenlos, Datum der ersten Abbuchung sichtbar | u |
+Wenige, klare Stufen, keine Zusatzkäufe | 3 | 1 auch Wochenabos | 3 | 1 viele Stufen | 0 neun Stufen, Zusatzkauf | Genau zwei: Monat und Jahr. Kein Wochenabo, kein Rabatt-Trick | u |
+Abo auf neuem iPhone wiederherstellen, ohne Konto | ? | ? | ? | 1 Abo nicht gefunden | 1 Abo-Ärger | Knopf „Wiederherstellen“ auf der Bezahlseite und im Profil | u |
+Nach Testende ohne Abo bleibt alles lesbar | ? | ? | ? | ? | ? | Ohne Abo bleiben Tagebuch, Export und Löschen offen; das Abo schaltet nur neue Auswertungen frei | g | G-A17. Im Code sperrt nur die Auswertung; Test für die Zeit nach dem Testende fehlt, Kauf nur am iPhone prüfbar
 
 # Schutz
 ## Verantwortung
-Ab 18, Hinweis bei niedrigem Gewicht oder Essstörung | 0 | 0 | 0 | 0 | 0 | Altersgrenze, Hilfe-Hinweis, nie „weniger essen“ | u | Eigenes
+Ab 18, Hinweis bei niedrigem Gewicht oder Essstörung | 0 | 0 auch Minderjährige | ? | 0 | 0 | Altersgrenze, Hilfe-Hinweis, nie „weniger essen“ | u | Bei keinem belegt
+Schutz greift überall | ? | ? | ? | ? | ? | Bei Hinweis auf Essstörung pausieren Erinnerungen, Auffüll-Vorschläge und jede Zielsteigerung | y | G-A18. Heute: nie „weniger“ im Abgleich, Hilfe-Karte; Erinnerungen, Vorschläge und Steigerung laufen weiter
+Zahlenarme Ansicht | ? | ? | ? | ? | ? | Wahlweise „Mahlzeit notiert“ statt Zahlen, für alle, die das Zählen belastet | r | G-A13. Bisher nicht gebaut
 
 # Nischen-Zusatznutzen (das rechtfertigt die Spezialisierung)
 ## Hilfe für Wenig-Esser
-„So füllst du heute die Lücke“ mit drei Vorschlägen | 0 | 0 | 0 | 0 | 0 | Drei Ideen passend zur Lücke, bei kleinem Appetit zuerst Trinkbares | u |
-„Mach aus diesem Teller 200 kcal mehr“ | 0 | 0 | 0 | 0 | 0 | Unter jedem Ergebnis Zugaben mit Zahl (Öl, Käse, Nüsse), passend zum Gericht, mit einem Tipp dazu eingetragen | u | Am Zweig rszyxa gebaut, auf der Ergebnis-Seite, mit Test; CI-Lauf steht aus
-Essen nach der Uhr | 0 | 0 | 0 | 0 | 0 | Erinnerung zur gewählten Uhrzeit mit der fehlenden Menge | y | Nur feste Erinnerung ohne Menge, siehe „Erinnerung zur Essenszeit“
-Wochen-Abgleich in einem Satz, ohne Fachwörter | 2 | 2 | 0 | 0 | 0 | „Diese Woche +0,1 kg, Ziel war +0,3: ab morgen 150 kcal mehr“ | u |
+„So füllst du heute die Lücke“ mit drei Vorschlägen | 0 | 3 Ideen für die Restmenge | 0 | 0 | 0 | Drei Ideen passend zur Lücke, bei kleinem Appetit zuerst Trinkbares | u | Auch BulkMate und Klyo haben Vorschläge; mit Spanne und Schutz bei keinem belegt
+„Heute geht nur wenig“ | ? | 3 eigener Modus ohne Appetit | ? | ? | ? | Höchstens zwei kleine Vorschläge nach klein, kalt, weich, trinkbar oder ohne Kochen, aus eigenen gut vertragenen Speisen; „heute nichts vorschlagen“ gleichwertig | y | G-A2. Vorbild BulkMate, Klyo. Bei kleinem Appetit kommt Trinkbares zuerst (feste Liste); eigene Speisen und „heute nichts vorschlagen“ fehlen
+„Mach aus diesem Teller 200 kcal mehr“ | 0 | ? | 0 | 0 | 0 | Unter jedem Ergebnis Zugaben mit Zahl (Öl, Käse, Nüsse), passend zum Gericht, mit einem Tipp dazu eingetragen | g | Gebaut auf der Ergebnis-Seite, mit Test; CI-Lauf steht aus. In dieser Verbindung bei keinem belegt
+Wochen-Abgleich in einem Satz, ohne Fachwörter | 2 | 2 wöchentliche Anpassung | 2 | 0 | 0 | „Diese Woche +0,1 kg, Ziel war +0,3: ab morgen 150 kcal mehr“ | u |
 
-@widerspruch Riesige Lebensmittel-Datenbank (MyFitnessPal, Yazio) gegen Ruhe und Klarheit (Cal AI, MacroFactor): Wir nehmen Foto, Satz, Strichcode, Etikett und eine offene Lebensmittel-Liste, aber keine eigene Datenbank zum Durchstöbern. Sie ist nicht einholbar und laut Bewertungen oft unübersichtlich.
+@widerspruch Riesige Lebensmittel-Datenbank (MyFitnessPal, Yazio, Fddb) gegen Ruhe und Klarheit (Cal AI, MacroFactor): Wir nehmen Foto, Satz, Strichcode, Etikett und eine offene Lebensmittel-Liste, später eine amtliche deutsche Liste, aber keine eigene Datenbank zum Durchstöbern.
+@widerspruch Auswertung ganz auf dem iPhone (ProTrack AI) gegen verlässliche Erkennung: Wir wählen die verlässliche Erkennung. Gespeichert wird nur auf dem iPhone, das Foto geht nur zur Auswertung hinaus und das steht vor dem ersten Foto. Später erneut prüfen.
 @widerspruch Viele Nährstoffe (MacroFactor) gegen einfache Bedienung: Für jemanden, der zunehmen will, zählen Kalorien und Eiweiß. Alles Weitere lassen wir weg.
-@widerspruch Serie als Druckmittel (Cal AI verkauft „Serie retten“) gegen Freude: Serie ja, aber nie bestrafen und nie verkaufen.
+@widerspruch Serie als Druckmittel (Cal AI verkauft „Serie retten“) gegen Freude: Serie ja, aber abschaltbar, nie bestrafen und nie verkaufen.
 @widerspruch Wochenplan mit 500 Rezepten (BULKR) gegen schmale App: Wochenplan ja, aber aus einer kleinen, festen Gericht-Liste ohne KI. Die Liste wächst nach.

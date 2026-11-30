@@ -596,22 +596,60 @@ KI-Chat-Wegs am iPhone steht auf Niels' gebündelter Liste.
 **29.11. 23:20 Wien (nach 90,2):** Belegbild 5c bekommt zwei neutrale Beispielbilder ohne Person (Farbverlauf, Aufschrift „Beispielbild“), nur mit -seedDemo.
 **29.11. 23:16 Wien:** Bau für Beispielbilder angestoßen.
 
-## Aus der Soll-Tabelle gegen die Branchenführer (30.11.2026)
+## Aus der Soll-Tabelle gegen die Branchenführer (30.11.2026, Fassung 2 nach Abgleich mit OpenAI)
 
-Quelle: `docs/branche/soll-tabellen/GainPlate.md`. Auftrag des Inhabers vom 30.11.: Stärken der Branchenführer, die bisher
-nicht einmal geplant waren, gehören ins Soll. Diese Zeilen sind damit Teil des Solls; Reihenfolge nach Wirkung legt der App-Strang fest.
+Quelle: `docs/branche/soll-tabellen/GainPlate.md`. Fassung 2 ersetzt die erste vom selben Tag: OpenAI (gpt-6.2-astra) hat
+unsere Tabelle beurteilt und den Markt zusätzlich selbst gescannt; beide Fassungen sind abgeglichen in
+`docs/qualitaet/gegenlesen/tabelle-abgleich-1.md` (dort Begründung je Punkt, Abgelehntes und die Reihenfolge nach Wirkung).
+Auftrag des Inhabers: Stärken der Branchenführer, die bisher nicht geplant waren, gehören ins Soll. Die folgenden Zeilen
+sind damit Teil des Solls. Der Stand wurde am Code des App-Zweigs geprüft.
 
-| Herkunft | Merkmal | Soll | Stand |
-|---|---|---|---|
-| schon geplant | Nährwert-Etikett fotografieren | Etikett fotografieren, Werte übernehmen | nicht gebaut; Geplant, noch nicht gebaut |
-| neu aufgenommen | Eigene Rezepte aus Zutaten anlegen | Eigenes Gericht aus Zutaten speichern und wieder eintragen | nicht gebaut; Bisher nicht geplant, neu aufgenommen |
-| neu aufgenommen | Wochentage mit eigenen Zielwerten | Trainingstag und Ruhetag mit eigenem Ziel | nicht gebaut; Bisher nicht geplant, neu aufgenommen |
-| neu aufgenommen | Auswertung über Woche und Monat (Durchschnitt, erreichte Tage) | Wochen- und Monatsblick: Durchschnitt, Tage im Ziel | nicht gebaut; Bisher nicht geplant, neu aufgenommen |
-| neu aufgenommen | Apple Watch | Tagesstand und Schnell-Eintrag am Handgelenk | nicht gebaut; Bisher nicht geplant; niedrige Priorität |
+### Neu aufgenommen (war nie geplant) (10)
 
-Teilweise gebaut (fertig machen):
+- **Sicherung für ein neues iPhone, ohne Konto**: Verschlüsselte Sicherungsdatei; Einträge, Gerichte, Gewichte und Einstellungen kommen auf dem neuen iPhone wieder an (G-A12. Bisher nur Tabelle (CSV), kein Wiedereinlesen)
+- **Amtliche deutsche Nährwert-Liste in der App**: Deutsche Grundwerte mit Herkunft auf dem iPhone, damit Suche und Werte auch ohne Netz gehen (Vorbild Fddb. Braucht Prüfung von Nutzungsrecht und Größe; bis dahin offene Liste übers Netz)
+- **Gekochtes Gericht nach Gewicht aufteilen**: Topf wiegen, Portion wiegen: „280 g gegessen“ statt „0,37 Portionen“ (G-A9. Eigene Gerichte teilen heute nur nach Portionen)
+- **Echten Tagesbedarf aus Essen und Gewicht errechnen**: Aus Eingetragenem und Gewichtsverlauf den Bedarf schätzen, als ruhige Kurve zeigen und im Abgleich nutzen; bei dünner Datenlage: geschätzter Bedarf und keine Änderung (Vorbild MacroFactor. Heute rechnet der Abgleich nur mit dem Gewichtstrend gegen den Plan)
+- **Ziel sperren (mit Arzt oder Beratung vereinbart)**: Ein vereinbartes Ziel lässt sich sperren; der Abgleich überschreibt es nie (G-A4. Bisher nicht gebaut)
+- **Nach dem Zunehmen: Halten oder Pause**: „Gewicht halten“ oder „Ziel pausieren“ ohne neuen Fragebogen; die App drängt dann nicht weiter zum Auffüllen (G-A6. Bisher nicht gebaut)
+- **Ausschlüsse gelten überall (ohne Fleisch, Milch, Nüsse)**: Einmal wählen, gilt im Wochenplan, bei Auffüll-Ideen und Teller-Zugaben; Abneigungen werden nie vorgeschlagen (G-A19. Bisher gibt es gar keine Auswahl)
+- **Persönliche Appetit-Zeiten**: Nach einer Mahlzeit freiwillig „ging leicht“ oder „ging schwer“; nach einigen Tagen schlägt die App eine eigene Erinnerungszeit vor (G-A21. Später, nach G-A20)
+- **Bericht fürs Arztgespräch**: Eine Seite für den gewählten Zeitraum: Gewichtstrend, „wenig gegessen“ getrennt von „nicht notiert“; Fotos nur nach Auswahl (G-A11. Bisher nur Tabelle (CSV))
+- **Zahlenarme Ansicht**: Wahlweise „Mahlzeit notiert“ statt Zahlen, für alle, die das Zählen belastet (G-A13. Bisher nicht gebaut)
 
-- Foto-Erkennung trifft: Testphase mit günstigem KI-Modell; Modellwahl vor dem Einreichen
-- Gleiche Mahlzeit, gleiches Ergebnis: Feste Rechenregel, Wiederholung gemessen
-- Rezepte „viel Energie, kleine Portion“: Bisher feste kleine Liste
-- „Mach aus diesem Teller 200 kcal mehr“: Fett-Zusatz gebaut, fester Vorschlag je Teller noch nicht
+### Geplant, nicht gebaut (1)
+
+- **Portion mit dem Tiefensensor messen**: Später prüfen. Enger wird die Spanne zuerst über Rückfragen („Milch oder Wasser?“) und „gegessen statt serviert“ (Vorbild SnapCalorie. Keine Pflicht, ganz hinten in der Reihenfolge)
+
+### Teilweise gebaut (14)
+
+- **Zwei Wege: Muskeln aufbauen oder wenig Appetit**: Gleich am Anfang wählen: „Muskeln aufbauen“ oder „wenig Appetit, Gewicht zurückgewinnen“; beim zweiten Weg und bei Warnzeichen steigt das Ziel nie von selbst (G-A5. Fragen nach Ziel und Appetit gebaut; eigener Weg „Gewicht zurückgewinnen“ fehlt)
+- **Eintrag auf anderen Tag legen, mehrere verschieben**: Datum und Uhrzeit am Eintrag ändern; nach Mitternacht fragt die App „zu gestern?“; mehrere Einträge kopieren oder verschieben, mit Rückgängig (G-A10. Datum und Uhrzeit je Eintrag änderbar; „zu gestern?“, mehrere auf einmal und Rückgängig fehlen)
+- **Vorlese-Hilfe und große Schrift**: Foto, Ergebnis und Eintragen mit Vorlese-Hilfe (VoiceOver) und größter Schrift geprüft, nichts abgeschnitten (G-A16. Große Schrift mit Bildern belegt; Vorlese-Hilfe nur beschriftet, nie am iPhone durchgespielt)
+- **Foto-Erkennung trifft**: An gewogenen Mahlzeiten gemessen, Fehler für Kalorien und Eiweiß getrennt; die Spanne ist daran geeicht (G-A14. Vorbild Foodvisor. Gemessen: 20 fremde gewogene Teller, nur Kalorien, Testmodell; eigener Prüfsatz, Eiweiß und endgültiges Modell fehlen)
+- **Gleiche Mahlzeit, gleiches Ergebnis**: Feste Rechenregel, Wiederholung gemessen (Mit dem Testmodell gemessen (575 bis 580 kcal); mit dem endgültigen Modell offen)
+- **Gegessen statt serviert**: Nach dem Foto: „alles“, „etwa die Hälfte“ oder „Rest fotografieren“; nur das Gegessene zählt (G-A1. Portions-Regler („mehr oder weniger gegessen?“) deckt einen Teil; Frage und Rest-Foto fehlen)
+- **Eigenes Produkt bei unbekanntem Strichcode**: Etikett fotografieren oder Werte tippen, privat speichern; beim nächsten Scan kommt genau dieses Produkt (G-A8. Etikett lesen gebaut, gilt aber nur für den einen Eintrag; Speichern zum Strichcode fehlt)
+- **Fehlender Tag ist nie null**: Vor dem Abgleich: „War der Tag vollständig eingetragen?“; nicht Eingetragenes zählt nie als „nichts gegessen“; zu wenige brauchbare Tage: Ziel bleibt (G-A3. Abgleich nutzt nur Gewichte und schweigt bei zu wenigen; Durchschnitt zählt nur eingetragene Tage (Test). Frage nach vollständigen Tagen fehlt)
+- **Kalorien und Eiweiß zuerst, Fett und Kohlenhydrate dahinter**: Ring mit Kalorien und Eiweiß vorn, Fett und Kohlenhydrate in den Details (Kalorien und Eiweiß stehen zuerst; Fett und Kohlenhydrate noch auf derselben Karte statt in den Details)
+- **Rezepte „viel Energie, kleine Portion“**: Gerichte und Auffüll-Ideen mit vielen Kalorien (Bisher 12 feste Gerichte und 10 Auffüll-Ideen)
+- **Serie und Abzeichen**: Serie abschaltbar, zeigt nie einen Verlust, wird nie verkauft (Serie ohne Strafe gebaut; Ausschalten fehlt)
+- **Erinnerung zur Essenszeit und zum Wiegen**: Uhrzeit frei wählbar, leise, pausierbar, nie mehrere Mahnungen; der Text nennt die fehlende Menge („15 Uhr: 400 kcal fehlen noch“); Wiegen wöchentlich (G-A20. Gebaut: aus, bis man sie einschaltet; dann feste Zeiten 13 und 19:30 Uhr mit festem Text, Wiegen montags. Fehlt: eigene Uhrzeit, Pause, fehlende Menge)
+- **Schutz greift überall**: Bei Hinweis auf Essstörung pausieren Erinnerungen, Auffüll-Vorschläge und jede Zielsteigerung (G-A18. Heute: nie „weniger“ im Abgleich, Hilfe-Karte; Erinnerungen, Vorschläge und Steigerung laufen weiter)
+- **„Heute geht nur wenig“**: Höchstens zwei kleine Vorschläge nach klein, kalt, weich, trinkbar oder ohne Kochen, aus eigenen gut vertragenen Speisen; „heute nichts vorschlagen“ gleichwertig (G-A2. Vorbild BulkMate, Klyo. Bei kleinem Appetit kommt Trinkbares zuerst (feste Liste); eigene Speisen und „heute nichts vorschlagen“ fehlen)
+
+### Gebaut, Prüfung am iPhone oder Bau-Lauf offen (13)
+
+- **Eigenes Gesicht (Farbe, Aufbau)**: Eigene Akzentfarbe, eigener Aufbau, Apple-Niveau (Urteil von Niels am iPhone steht aus)
+- **Foto-Ergebnis in Sekunden**: Ergebnis in wenigen Sekunden, gemessen am ältesten unterstützten iPhone (G-A15. Im Simulator 20 bis 29 Sekunden bis ins Tagebuch; Messung am ältesten iPhone fehlt)
+- **Strichcode scannen**: Strichcode mit Packungswerten (Kamera-Scanner nur am iPhone prüfbar)
+- **Nährwert-Etikett fotografieren**: Etikett fotografieren, Werte je 100 g übernehmen, Menge wählen (Gebaut, Texterkennung ohne KI, mit Tests; Kamera nur am iPhone prüfbar)
+- **Eigene Rezepte aus Zutaten anlegen**: Eigenes Gericht aus Zutaten speichern und als Portion eintragen (Gebaut, im Tagebuch erreichbar, mit Test; CI-Lauf steht aus)
+- **Wochentage mit eigenen Zielwerten**: Trainingstage antippen, dort Zuschlag in kcal; Ruhetage nie unter dem Grundziel (Gebaut, im Profil erreichbar, mit Tests; CI-Lauf steht aus)
+- **Auswertung über Woche und Monat (Durchschnitt, erreichte Tage)**: Wochen- und Monatsblick: Durchschnitt, Tage im Ziel (Gebaut, Karte im Fortschritt, mit Test; CI-Lauf steht aus)
+- **Kleines Fenster auf dem Startbildschirm (Widget)**: Widget „Noch x kcal“ (Gebaut, am iPhone ungeprüft)
+- **Apple Health**: Gewicht aus Health lesen (Gebaut, am iPhone ungeprüft)
+- **Preis im Monat**: 5,99 € (Preis laut docs/PREISE.md; wird bei Apple eingestellt, dort noch nachsehen)
+- **Preis im Jahr**: 30,99 € (Wie im Monat)
+- **Nach Testende ohne Abo bleibt alles lesbar**: Ohne Abo bleiben Tagebuch, Export und Löschen offen; das Abo schaltet nur neue Auswertungen frei (G-A17. Im Code sperrt nur die Auswertung; Test für die Zeit nach dem Testende fehlt, Kauf nur am iPhone prüfbar)
+- **„Mach aus diesem Teller 200 kcal mehr“**: Unter jedem Ergebnis Zugaben mit Zahl (Öl, Käse, Nüsse), passend zum Gericht, mit einem Tipp dazu eingetragen (Gebaut auf der Ergebnis-Seite, mit Test; CI-Lauf steht aus. In dieser Verbindung bei keinem belegt)

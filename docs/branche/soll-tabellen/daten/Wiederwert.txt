@@ -1,125 +1,140 @@
 @app Wiederwert
 @stand 2026-11-30
-@nische Gebrauchtes fotografieren, Preis einschätzen, Inserat fertig, an Vinted, Kleinanzeigen oder eBay übergeben (Schwerpunkt Kleidung)
+@nische Gebrauchtes fotografieren, Preis grob einordnen, Inserat fertig, an Vinted, Kleinanzeigen oder eBay übergeben (Schwerpunkt Kleidung)
 @lage direkt
-@text Die Nische ist jung und richtet sich fast überall an Händler, die im Laden kaufen und teurer verkaufen. Niemand bedient gut die Person, die den eigenen Schrank ausmistet. Verglichen wird mit der gründlichsten deutschen App (Vendly), der bestbewerteten Wert-App (Bidstitch), der deutschen App mit echten eBay-Daten (Underpriced), der größten App (ThriftAI) und der App für viele Teile auf einmal (Flippr). Verkaufsklar (Inserat) und Kaufradar (Angebot prüfen) sind in Wiederwert aufgegangen; ihre Vorbilder stehen mit „Vorbild:“ in der Bemerkung.
+@text Die Nische richtet sich meist an Händler, die im Laden kaufen und teurer verkaufen. Mehrere Apps versuchen es für Privatleute (Postfast, VintSnap, Rescalu); keine beantwortet belegt die Frage, ob sich das Einstellen überhaupt lohnt. Verglichen wird mit dem nächsten direkten Gegner (Postfast: Foto, Preis, alle drei deutschen Plattformen, Verkaufsliste), der gründlichsten deutschen App (Vendly), der besten Vorlage für den Kleiderschrank (VintSnap), der App mit echten eBay-Verkaufsdaten und dem stärksten Angebots-Check (Underpriced) und der größten App der Nische (ThriftAI). Am Rand: Bidstitch hat die besten Noten und Belege am Preis, schreibt aber kein Inserat; Flippr erkennt viele Teile auf einem Foto; Rescalu sagt beim Ausmisten „verkaufen, verschenken, behalten“, ohne Inserat; RESAVO wirbt ebenfalls mit Wert und Inserat beim Ausmisten (nicht selbst geprüft); ResellEngine stellt direkt bei eBay ein; Vendoo verwaltet einen Bestand auf vielen Plattformen, vor allem in den USA; Selltag kommt ohne Konto aus, verkauft aber Guthaben und ein Wochenabo. Der härteste Ersatz sind Vinted und Kleinanzeigen selbst: Kleinanzeigen schlägt schon aus dem Foto einen Text vor; wir übergeben an beide und ersetzen sie nicht. Verkaufsklar (Inserat) und Kaufradar (Angebot prüfen) sind in Wiederwert aufgegangen; ihre Vorbilder und die Stärken von Bidstitch und Flippr stehen mit „Vorbild:“ in der Bemerkung.
 @punkte 86,5 von 100 (unabhängiger Prüfer, 30.11.), noch nicht zum Einreichen freigegeben
+@spalte Postfast | Frankreich, 13 Länder Europas, auch Deutschland | Deutschland noch ohne Wertung; Frankreich 4,9 Sterne (9) | Monat 6,99 €, Jahr 69,99 €; gratis 10 Inserate zum Start, dann 5 im Monat | Nächster direkter Gegner: Foto, Preis, Vinted, Kleinanzeigen und eBay, Verkaufsliste
 @spalte Vendly | Deutschland | 5,0 Sterne (7 DE) | 3 Inserate im Monat gratis; Paket 4,99 € einmalig; 9,99 € oder 24,99 € im Monat | Fast unser ganzer Umfang, am gründlichsten durchdacht
-@spalte Bidstitch | USA | 4,9 Sterne (1.926 USA), 4,9 (58 DE) | kostenlos | Beste Noten, Belege am Preis
-@spalte Underpriced | Deutschland / international | 5,0 Sterne (15 USA, 2 DE) | Monat 9,99 / 14,99 / 24,99 $, Jahr 59,99–179,99 $ | Echte eBay.de-Daten, Rechnung bis „bleibt dir“
-@spalte ThriftAI | USA | 4,8 Sterne (20.902 USA), 4,6 (51 DE), geschriebene Bewertungen nur 2,6 | Monat 9,99 $, Jahr 19,99–59,99 $ (Quellen uneinig), dazu Zusatzkäufe bis 39,99 $ | Größte App, klarstes Ergebnis
-@spalte Flippr | USA | 4,7 Sterne (2.164 USA) | Monat 8,99–29,99 €, Jahr 89,99–99,99 €, Stufen bis 600 € | Viele Teile aus einem Foto, Export
+@spalte VintSnap | Polen, auf Deutsch, für Vinted | 5,0 Sterne (3 DE), 4,3 (27 USA) | Kein Abo; erstes Inserat gratis; Guthaben 2,99 / 7,99 / 14,99 € | Beste Vorlage für den Kleiderschrank: vorne, hinten, Etikett, Feld für Feld zu Vinted
+@spalte Underpriced | Deutschland / international | 5,0 Sterne (16 USA, 1 DE) | Monat 9,99 / 14,99 / 24,99 $, Jahr 59,99–179,99 $ | Echte eBay.de-Verkäufe, stärkster Angebots-Check
+@spalte ThriftAI | USA | 4,8 Sterne (20.902 USA), 4,6 (51 DE), geschriebene Bewertungen nur 2,6 | Monat 9,99 $, Jahr 19,99–59,99 $ (Quellen uneinig), dazu Zusatzkäufe bis 39,99 $ | Größte App der Nische, klarstes Ergebnis
 @unserpreis Monat 4,99 €, Jahr 30,99 €, 7 Tage kostenlos
 
 # Design und Optik
 ## Erscheinungsbild
-Ergebnis auf einen Blick | ? | 3 farbige Marken, Sammler-Gefühl | 2 klar, aber sehr voll | 3 Urteil, Rechnung, ein Knopf | ? | Preis oben, eine Zeile „Lohnt sich“, ein fester Knopf | u | Mit Bild belegt
-Eigenes Gesicht, hochwertig | 2 | 3 | 1 dunkel und voll | 2 | ? | Ruhig, echte Fotos tragen, Apple-Niveau | y | Prüfer: Stapel und Angebots-Prüfung hochwertig, übrige Seiten noch nicht
-Keine scheingenauen Zahlen | ? | 1 eine große Zahl | 2 Spanne | 0 „89,2 %“ | 1 | Spanne, Sicherheit in Worten, offene Preise bleiben überall als offen erkennbar | u |
+Ergebnis auf einen Blick | 3 Preis direkt unter dem Titel | ? | 3 drei Preisziele | 2 klar, aber sehr voll | 3 Urteil, Rechnung, ein Knopf | Grobe Orientierung oben, eine Zeile „Lohnt sich“, ein fester Knopf | u | Mit Bild belegt. Vorbild: Bidstitch (kleine farbige Marken)
+Eigenes Gesicht, hochwertig | ? | 2 | ? | 1 dunkel und voll | 2 | Ruhig, echte Fotos tragen, Apple-Niveau | y | Prüfer: Stapel und Angebots-Prüfung hochwertig, übrige Seiten noch nicht. Vorbild: Bidstitch (kräftige Farbflächen)
+Keine scheingenauen Zahlen | ? | ? | ? | 2 Spanne | 0 „89,2 %“ | Grobe Orientierung überall mit „etwa“, offene Preise bleiben überall als offen erkennbar | y | Ergebnis, Stapel und Inserat gebaut und getestet; im Fahrplan stehen Plattform-Preise und Inseratspreis groß ohne „ca.“
 
 # Usability
 ## Einstieg
-Erstes Ergebnis ohne Bezahlen | 2 3 gratis im Monat | 3 alles gratis | ? | 1 | ? | Gratis-Auswertungen, Bezahlseite erst nach dem ersten Ergebnis | u |
-Kurzer Einstieg | ? | ? | ? | 1 langer Fragebogen, dann Bezahlseite | ? | Drei Seiten, dann Kamera | u |
-Ohne Konto | 0 Konto fürs Inventar | ? | ? | ? | ? | Kein Konto | u |
+Erstes Ergebnis ohne Bezahlen | 3 10 zum Start, dann 5 monatlich | 2 3 gratis im Monat | 2 erstes Inserat gratis | 1 Scans nur im Abo | 1 | Gratis-Auswertungen, Bezahlseite erst nach dem ersten Ergebnis | u | Vorbild: Bidstitch (ganz kostenlos)
+Kurzer Einstieg | ? | ? | ? | ? | 1 langer Fragebogen, dann Bezahlseite | Drei Seiten mit „Überspringen“, dann Kamera | u |
+Ohne Konto | 0 Anmeldung nötig | 0 Konto fürs Inventar | ? Gastablauf nicht belegt | 0 Dienst mit Konto | ? | Kein Konto, auch nicht nach Testende | u | Vorbild: Selltag und ResellEngine (ohne Konto)
 ## Ablauf
-Wenige Tipper vom Foto zum fertigen Inserat | 3 etwa 3–5 | 0 kein Inserat | 2 | 2 | 2 | Schnell 4 Tipper plus Übergabe, gründlich 6 plus Übergabe (Preis und Angaben werden bestätigt) | g | Laut Code; am iPhone noch nicht nachgezählt
-Kamera-Knopf in der Mitte der Menüleiste | 2 Plus in der Mitte | ? | ? | ? | ? | Mittelknopf „Teil fotografieren“, links Stapel und Prüfen, rechts Einnahmen und Profil | u |
-Angaben prüfen und ändern, Preis rechnet neu | 2 Stift je Feld | ? | ? | 1 | 3 | Jede Angabe bestätigen oder ändern; Unsicheres kommt nie ungeprüft ins Inserat | u |
-Deutsch, Euro, heimische Plattformen | 3 | 0 | 3 | 1 | 0 | Vinted, Kleinanzeigen, eBay.de, Euro | u |
+Wenige Tipper vom Foto zum fertigen Inserat | ? | 2 geschätzt 3–5, ohne Einfügen | ? | 2 | 2 | Schnell 4 Tipper plus Übergabe, gründlich 6 plus Übergabe (Preis und Angaben werden bestätigt) | g | Laut Code; am iPhone noch nicht nachgezählt
+Kamera-Knopf in der Mitte der Menüleiste | ? | 2 Plus in der Mitte | ? | ? | ? | Mittelknopf „Teil fotografieren“, links Stapel und Prüfen, rechts Einnahmen und Profil | u |
+Angaben prüfen und ändern, Preis rechnet neu | 2 vor dem Veröffentlichen | 2 Stift je Feld | 2 Felder und Wahlpreis | 3 einzelne Felder neu erzeugen | 1 | Jede Angabe bestätigen oder ändern; Unsicheres kommt nie ungeprüft ins Inserat | u | Vorbild: Flippr (Treffer bestätigen oder ändern)
+Deutsch, Euro, heimische Plattformen | 3 Deutsch, alle drei Plattformen | 3 | 2 Deutsch, nur Vinted | 3 | 1 | Vinted, Kleinanzeigen, eBay.de, Euro | u |
+Mit Vorlesen und großer Schrift bedienbar | ? | ? | ? | ? | ? | Vom Foto bis zum Kopieren mit Vorlesen (VoiceOver) und großer Schrift bedienbar; Urteil nie nur über Farbe | y | W-A17. Einzelne Vorlese-Beschriftungen gebaut, Bezahlseite bei großer Schrift belegt; ganzer Ablauf ungeprüft
 
 # Technik, Tempo, Verlässlichkeit
 ## Auswertung
-Erkennt Art, Marke, Größe, Zustand | 2 | 2 | 2 | 1 Marken oft nicht erkannt | 2 | Nur mit sichtbarem Hinweis, nichts erfinden | y | Günstiges Testmodell trifft 4–5 von 11; stärkeres 8–9. Modellwahl vor dem Einreichen
-Preis trifft den Markt | 2 „echter Marktpreis“ nur teuerste Stufe | 1 teils zu hoch | 3 echte Verkäufe | 1 60 $ geschätzt, 20 $ erzielt | 1 30–40 % zu hoch | Grobe Orientierung als Spanne plus Link zu echten Verkäufen; der Nutzer legt den Preis fest | y | Gemessen: nur 6 von 20 neuen Teilen in der Spanne. Deshalb nur Orientierung (Entscheidung Niels 29.11.); Modellwahl steht aus
-Gleiches Foto, gleicher Preis | ? | ? | ? | ? | ? | Feste Preistabelle | y | Mit einer früheren Tabellenfassung gemessen; für „andere Gegenstände“ schätzt weiter die KI
-Schnell, friert nicht ein | ? | ? | ? | 1 friert ein | ? | Ergebnis in Sekunden | g | Am iPhone nicht gemessen
+Erkennt Art, Marke, Größe, Zustand | 2 fragt fehlende Größe nach | 2 | 3 liest Größe und Material | 2 | 1 Marken oft nicht erkannt | Nur mit sichtbarem Hinweis, nichts erfinden | y | Günstiges Testmodell trifft 4–5 von 11; stärkeres 8–9. Modellwahl vor dem Einreichen
+Preis trifft den Markt | ? | 2 „echter Marktpreis“ nur teuerste Stufe | ? laut Hilfe nur KI-Schätzung | 3 echte Verkäufe | 1 60 $ geschätzt, 20 $ erzielt | Grobe Orientierung als Spanne plus Link zu echten Verkäufen; vor dem Einreichen blind an mindestens 100 echt verkauften Teilen geprüft, Zielwert vorher festgelegt | y | W-A15. Gemessen: nur 6 von 20 neuen Teilen in der Spanne (Entscheidung Niels 29.11.: nur Orientierung); Test mit 100 Teilen, Zielwert und Modellwahl fehlen
+Gleiches Foto, gleicher Preis | ? | ? | ? | ? | ? | Feste Preistabelle; gleiche bestätigte Angaben ergeben dasselbe Ergebnis | y | Mit einer früheren Tabellenfassung gemessen; für „andere Gegenstände“ schätzt weiter die KI
+Schnell, friert nicht ein, Zeit gemessen | ? nur Angabe des Herstellers | ? | 1 frühere Abstürze, später behoben | ? | 1 friert ein | Zeit vom ersten Foto bis zur fertigen Übergabe am ältesten unterstützten iPhone gemessen; Ergebnis in Sekunden | g | W-A16. Zeitpunkt des ersten Kopierens wird lokal gemerkt; am iPhone noch nicht gemessen
+Ohne KI weiterarbeiten | 2 Ersatzdienste | ? | 2 Ersatzmodell | ? | ? | Fällt der Dienst aus, bleibt ein Formular zum Ausfüllen von Hand | r | W-A19. Heute lässt sich ohne Auswertung kein Teil anlegen
+Erkennung ganz auf dem iPhone, ohne Netz | 0 Fotos gehen zum Dienst | ? | 0 Fotos gehen zum Dienst | 0 Fotos werden hochgeladen | ? | Bewusst nicht: verlässliche Erkennung geht vor; gespeichert wird nur lokal, die Übertragung steht im Datenblatt und vor dem ersten Foto | x | Vorschlag des zweiten Prüfers, nicht übernommen (siehe Widerspruch)
 ## Daten
-Daten nur auf dem iPhone, Verlauf geht nicht verloren | 0 | 1 Funktionen nachträglich entfernt | ? | ? | 1 Verlauf verschwand | Alles lokal; Test prüft jede Übertragung | u |
+Gespeichert nur auf dem iPhone, das Foto geht nur zur Auswertung | 0 Fotos auch auf Servern | ? | 3 Verlauf und Fotos lokal | 0 Verlauf mit Bildern beim Anbieter | ? | Alles lokal gespeichert; Test prüft, dass nur die Felder des Datenblatts übertragen werden | u | Vorbild: ResellEngine (Entwürfe nur lokal)
+Sicherung mit Fotos, wieder einlesbar | 3 App und Web | ? | 1 Anzeigen bleiben am Gerät | ? | ? | Sicherung mit Fotos als Datei an einem selbst gewählten Ort, auf einem zweiten iPhone wieder einlesbar; „nur lokal“ und „geht nicht verloren“ getrennt versprechen | r | W-A14. Heute nur eine Tabelle ohne Fotos; Flippr und Bidstitch zeigen, wie sehr verlorener Verlauf ärgert
 
 # Funktionsumfang
 ## Aufnahme
-Foto genügt | 2 | 2 | 2 | 2 | 2 | Ein Foto genügt | u |
-Mehrere Fotos je Teil (Teil, Etikett, Mangel) | 2 Etikett, Nähte | 2 | ? | 3 | 1 | Bis drei Fotos mit Ansage (Teil, Etikett, Mangel) | u |
-Aufnahme-Ansage je Art (Technik: Typenschild, Möbel: Maße) | ? | ? | ? | ? | ? | Ansage passend zur Art des Gegenstands | y | Vorbild: VintSnap. Heute für alle Arten dieselbe Ansage (Etikett, Mangel)
+Foto genügt | 3 Kamera und Mediathek | 2 | 3 Kamera und Mediathek | 2 | 2 | Ein Foto genügt | u |
+Mehrere Fotos je Teil (Teil, Etikett, Mangel) | 3 fünf Bilder zur Auswertung | 2 Etikett, Nähte | 3 vorne, hinten, Etikett | 2 bis drei Bilder | 3 | Bis drei Fotos mit Ansage (Teil, Etikett, Mangel) | u |
+Aufnahme-Ansage je Art (Technik: Typenschild, Schuhe: Sohle) | 2 Tipps je Art | ? | 3 vorne, hinten, Etikett | 2 geführte Fotos fürs Inserat | ? | Ansage passend zur Art des Gegenstands | y | Heute für alle Arten dieselbe Ansage (Etikett, Mangel)
 Mängel und Besonderheiten in Worten dazuschreiben, auch diktiert | ? | ? | ? | ? | ? | Feld „Marke, Größe oder Mängel“ unter der Kamera, Diktier-Taste der Tastatur | u | Vorbild: Hero
-Viele Teile nacheinander ohne Zwischenstopp | ? | ? | 2 | 1 nur gegen Aufpreis | 3 | Stapel-Runde als Haupteinstieg, ohne Aufpreis | u |
-Viele Teile aus einem einzigen Foto | 0 | 0 | 0 | 0 | 3 | Regal oder Haufen fotografieren, jedes Teil einzeln | o | Geplant, noch nicht gebaut
-Viele Fotos aus der Mediathek, App sortiert sie zu Teilen | ? | ? | ? | ? | ? | Fotos auswählen, die App bildet die Teile, der Nutzer bestätigt | o | Vorbild: PreLoved AI. Heute nur ein Foto aus der Mediathek je Teil
-Ohne Foto: Name eintippen oder Bildschirmfoto einer Anzeige | ? | ? | 3 | ? | ? | Bildschirmfoto prüfen und Name eintippen | y | Bildschirmfoto gebaut (Prüfen), Eintippen fehlt
-Strichcode für Bücher, Spiele, Medien | ? | ? | 3 | ? | 2 | Strichcode für Medien | r | Bisher nicht geplant; seit der Zusammenlegung nehmen wir auch Bücher und Medien an
-Maße mit der Kamera nehmen | ? | ? | ? | ? | ? | Länge und Breite mit der Kamera messen, als Zeile ins Inserat | o | Vorbild: SellOut. Laut Vergleich „später prüfen“, fehleranfällig
-Hintergrund säubern (Fotostudio) | 3 Vorher und Nachher | ? | ? | ? | ? | Sauberer Hintergrund mit einem Tipp | g | Gebaut, Ergebnis noch nicht mit Bild belegt
+Viele Teile nacheinander ohne Zwischenstopp | 3 bis 20 Anzeigen | ? | 3 bis 30 Teile | 2 | 1 nur gegen Aufpreis | Stapel-Runde als Haupteinstieg, ohne Aufpreis | u |
+Viele Teile aus einem einzigen Foto | ? | 0 | ? | 0 | 0 | Bewusst nicht zum Start: auf einem Haufen sind Etiketten und Mängel verdeckt; später prüfen | x | Vorbild: Flippr (ein Foto, viele Teile)
+Viele Fotos aus der Mediathek, App sortiert sie zu Teilen | ? | ? | ? | ? | ? | Fotos auswählen, die App bildet die Teile, der Nutzer bestätigt | r | Vorbild: PreLoved AI. Nicht im Soll; heute ein Foto aus der Mediathek je Teil
+Ohne Foto: Name eintippen oder Bildschirmfoto einer Anzeige | ? | ? | ? | 3 | ? | Bildschirmfoto prüfen und Name eintippen | y | Bildschirmfoto gebaut (Angebot prüfen), Eintippen fehlt
+Strichcode für Bücher, Spiele, Medien | ? | ? | ? | 3 | ? | Bewusst nicht zum Start: Kleidung zuerst | x | Vorbild: Flippr (Strichcode für Medien)
+Maße mit der Kamera nehmen | ? | ? | ? | ? | ? | Bewusst nicht: Messen mit der Kamera ist fehleranfällig | x | Vorbild war SellOut; ersetzt durch die Zeile darunter
+Zwei Kleidungsmaße von Hand, mit Skizze | 3 Messskizze je Kleidungsart | ? | ? | ? | ? | Zwei sinnvolle Maße (z. B. Breite und Länge) von Hand, mit kurzer Anleitung, nur wenn sie dem Verkauf helfen | r | Neu aus dem Abgleich; nicht gebaut
+Hintergrund säubern (Fotostudio) | 2 Studio-Hintergrund | 3 Vorher und Nachher | 2 Freistellen und Studio | 3 Freistellen, Farbe wählen | ? | Sauberer Hintergrund mit einem Tipp | g | Gebaut, Ergebnis noch nicht mit Bild belegt
+Originalfoto und Verkaufsfoto getrennt | ? | ? | 3 Original zuerst, KI gekennzeichnet | 2 Original im Bildeditor | ? | Original immer behalten, bearbeitetes Foto getrennt; für Vinted nur echte Fotos | r | W-A9. Heute ersetzt das Fotostudio-Bild das Original in Inserat, Stapel und Karte
 ## Erkennen und Echtheit
-Rückfrage bei Unsicherheit („bitte Etikett fotografieren“) | ? | ? | ? | ? | ? | Gezielte Frage, danach genauerer Preis | y | Vorbild SnapFlip. Gebaut: Karte „Marke oder Größe fehlt, kurz eintippen“. Fehlt: gezielte Foto-Rückfrage
-Antipp-Fragen zu Funktion, Zubehör und Mängeln | ? | ? | ? | ? | ? | Zwei bis drei Fragen zum Antippen (funktioniert es? Zubehör dabei? Mängel?), Antworten gehen ins Inserat | y | Vorbild: VintSnap. Zustand und Mängel werden bestätigt; Fragen nach Funktion und Zubehör fehlen
-Prüfliste statt Echtheits-Urteil | 2 begründet, „nie ein Zertifikat“ | 1 urteilt und lag falsch | 3 Warnzeichen-Liste | 1 Versprechen | ? | Prüfliste bei oft gefälschten Marken, nie ein Urteil | u |
-Alter, Seltenheit, Besonderheit | ? | 3 | ? | ? | ? | Ein Satz „Das macht dein Teil besonders“, nur wenn am Foto begründbar | o | Nur im Datenmodell, nirgends angezeigt
+Rückfrage bei Unsicherheit („bitte Etikett fotografieren“) | 2 fragt fehlende Größe nach | ? | ? | ? | ? | Gezielte Frage, danach genaueres Inserat | y | Vorbild: SnapFlip. Gebaut: Karte „Marke oder Größe fehlt, kurz eintippen“. Fehlt: gezielte Foto-Rückfrage
+Antipp-Fragen zu Funktion, Zubehör und Mängeln | 3 fragt fehlenden Lieferumfang nach | ? | 2 Zustand erkennen | ? | ? | Zwei bis drei Fragen zum Antippen (funktioniert es? Zubehör dabei? Mängel?), Antworten gehen ins Inserat | y | Zustand und Mängel werden bestätigt; Fragen nach Funktion und Zubehör fehlen
+Prüfliste statt Echtheits-Urteil | 2 Tipps, kein Urteil belegt | 2 begründet, „nie ein Zertifikat“ | 2 kein Echtheits-Urteil | 3 Warnzeichen-Liste | 1 Versprechen | Prüfliste bei oft gefälschten Marken, nie ein Urteil | u |
+Alter, Seltenheit, Besonderheit | ? | ? | ? | ? | ? | Bewusst nicht ohne Beleg: nur, wenn der Nutzer es bestätigt oder ein Beleg da ist | x | Vorbild: Bidstitch (Alter, Seltenheit, Geschichte). Feld im Datenmodell, nirgends angezeigt
 ## Preis
-Spanne statt einer Zahl | 2 | 0 | 3 | 2 | ? | Spanne | u |
-Sicherheit in Worten mit Grund | ? | 2 | 3 | ? | ? | „unsicher, weil das Etikett fehlt“ | u |
-Belege am Preis | 2 | 3 | 3 Treffer mit Bild und Datum | 1 Beispielbilder falsch | 1 | „weil“-Zeile und Knopf „Verkaufte Artikel ansehen“ | y | Eigene Vergleichs-Treffer in der App gibt es nicht (Entscheidung: kein eBay-Datenzugang)
-Preis nach Geduld (schnell, fair, mit Geduld) | ? | 0 | 0 | 0 | 0 | Drei Strategien | u | Vorbild auch VintSnap. Nur im Verkaufs-Fahrplan; dort stehen Plattform-Preise ohne „ca.“
-Zustand ändert den Preis sichtbar | ? | ? | ? | ? | 2 | Zustand antippen, Preis bewegt sich | y | Heute nur über „Angaben ändern und neu bewerten“ als Text
-Neupreis-Zeile fürs Inserat und als Vergleich beim Kauf | ? | ? | ? | ? | ? | „Neupreis ca. 110 €“ im Inserat und in der Angebots-Prüfung | o | Vorbild ThriftWise, What's It Worth. Nur im Datenmodell, nirgends angezeigt
+Spanne statt einer Zahl | 2 KI-Preis mit Gegenprüfung | 2 | 2 Spanne mit Unsicherheit | 3 | 2 | Spanne | u |
+Sicherheit in Worten mit Grund | ? | ? | 2 nennt unsichere Angaben | 3 | ? | „unsicher, weil das Etikett fehlt“ | u | Vorbild: Bidstitch (Sicherheitsstufe)
+Herkunft an jeder Preiszahl: verkauft, angeboten oder nur geschätzt | 2 öffnet eBay-Suche nach Verkauftem | 2 | 1 nur laufende Angebote | 3 Treffer mit Bild und Datum | 1 Beispielbilder falsch | An jeder Preiszahl sichtbar „verkauft“, „angeboten“ oder „nur geschätzt“; ohne Belege keine Zahl, sondern „nicht belastbar“; Knopf „Verkaufte Artikel ansehen“ | y | W-A1. Gebaut und getestet: Herkunft der Spanne (Tabelle oder KI), Trefferquote im Test, eigene Verkäufe getrennt, Link. Fehlt: Kennzeichnung je Zahl und „nicht belastbar“. Vorbild: Bidstitch (Belege am Preis)
+Dein Einstellpreis und deine Untergrenze | ? | ? | 3 schnell, fair, maximal | 2 Zielpreis und Verhandlungsgrenze | ? | Am Ergebnis dein Einstellpreis und deine Untergrenze, aus deinem Preis gerechnet („Stell für 34 € ein, nimm ab 27 € an“); Schnellpreis höchstens als zweite Zahl | y | W-A2. Satz ist geschrieben, wird aber nicht angezeigt; im Fahrplan noch drei Preise nach Tempo und die Untergrenze aus der groben Orientierung
+Zustand ändert den Preis sichtbar | ? | ? | ? | ? | ? | Zustand antippen, Preis bewegt sich | y | Heute nur über „Angaben ändern und neu bewerten“ als Text. Vorbild: Flippr
+Neupreis-Zeile fürs Inserat und als Vergleich beim Kauf | ? | ? | ? | ? | ? | Bewusst nicht ohne Beleg: nur ein belegter oder vom Nutzer bestätigter Neupreis | x | Vorbild: ThriftWise. Feld im Datenmodell, nirgends angezeigt
 ## Entscheiden
-Urteil in einem Wort | ? | ? | 3 | 3 | ? | „Lohnt sich das Einstellen?“ ja / im Paket / lieber spenden | u |
-Was nach Gebühren und Versand bleibt | 2 Marge | ? | 3 Zeile für Zeile | 2 | ? | „Dir bleiben ca. … €“ je Plattform | y | Gebühren und wer das Porto trägt ja; Versandkosten nach Paketgröße noch nicht
-Beste Plattform mit Grund | ? | ? | 2 | ? | ? | Plattform vorausgewählt, mit Grund | y | Vorauswahl gebaut; der Grund wird nicht mehr angezeigt
-Wie schnell verkauft es sich | ? | ? | ? | 1 kostet extra | 2 | „Solche Teile brauchen meist etwa 10 Tage“, als Schätzung gekennzeichnet | y | Nur im Fahrplan nach dem Einstellen, nicht als Schätzung gekennzeichnet
-Verhandeln: Einstellpreis und Untergrenze | ? | ? | 2 | ? | ? | „Stell für 34 € ein, nimm Angebote ab 27 € an“ | y | Satz am Ergebnis ist geschrieben, wird aber nicht angezeigt; Untergrenze nur im Fahrplan und aus der groben Orientierung statt aus deinem Preis
-Fremdes Angebot prüfen (lohnt der Kauf?) | ? „Artikel prüfen“ unklar | 0 | 2 | 2 | 2 | Angebot oder Anzeige prüfen: Urteil gegen Vergleichspreis, Gegenangebot, Spielraum | u | Urteil nur mit eingetragenem Vergleichspreis
-Prüfliste und Fragen an den Verkäufer vor dem Kauf | ? | ? | ? | 0 | ? | Liste zum Abhaken für genau diesen Gegenstand, dazu fertige Fragen | y | Vorbild: Kaufradar-Soll. Eine Frage zum Kopieren gebaut; Liste zum Abhaken fehlt
-Freier KI-Chat zum Teil | ? | ? | ? | 1 vergisst Gesagtes | ? | Bewusst nicht: verwirrt und kostet; feste Fragen sind besser | x |
+Urteil in einem Wort | ? | ? | ? | 3 | 3 | „Lohnt sich das Einstellen?“ als grobe Einschätzung: einzeln / im Paket / eher spenden | u |
+Was nach Gebühren und Versand bleibt | 2 Gebühren erfassen | 2 Marge | ? | 3 Zeile für Zeile | 2 | „Dir bleiben ca. … €“ je Plattform, Rechnung sichtbar | y | Gebühren und wer das Porto trägt ja; Versandkosten nach Paketgröße noch nicht
+Beste Plattform mit Grund | ? | ? | ? | 2 | ? | Plattform vorausgewählt, mit Grund | y | Vorauswahl gebaut; der Grund wird nicht mehr angezeigt
+Wie schnell verkauft es sich | 2 zeigt liegen gebliebene Ware | ? | 2 Hinweise zur Saison | 3 Tempo und Verkaufsquote | 1 kostet extra | Dauer nur nennen, wenn die Daten reichen, und als Schätzung kennzeichnen | y | Steht nur im Fahrplan, nicht als Schätzung gekennzeichnet. Vorbild: Flippr
+Fremdes Angebot prüfen (lohnt der Kauf?) | 2 Bewertung vor dem Kauf | ? „Artikel prüfen“ unklar | ? | 2 | 2 | Angebot mit deinem Vergleichspreis vergleichen: Abstand, Gegenangebot, Spielraum | u | Urteil nur mit eingetragenem Vergleichspreis. Offen: nach dem iPhone-Test entscheiden, ob „Angebot prüfen“ ins Profil wandert
+Kaufcheck aus Käufersicht: Gesamtpreis, Fragen an den Verkäufer | 3 Fragen zum Kopieren | ? | ? | 3 Prüffragen je Artikel | 0 | Gesamtpreis mit Versand; fehlende Angabe als fertige Frage; Liste zum Abhaken; Bildschirmfoto über „Teilen“ aus anderen Apps | y | W-A20. Bildschirmfoto über die Fotoauswahl und eine kopierbare Frage gebaut; Versand im Gesamtpreis, Liste und „Teilen“ fehlen
+Freier KI-Chat zum Teil | ? | ? | 2 Angebots-Hilfe | 3 Fachchat | 1 vergisst Gesagtes | Bewusst nicht: verwirrt und kostet; feste Fragen sind besser | x |
 ## Verkaufen
-Inserat je Plattform, änderbar, kopieren | 3 | 0 | 3 | 2 | 2 | Reiter je Plattform, Ändern je Feld | u |
-Ein Knopf zur Plattform (Text und Foto gehen mit) | 3 | 0 | 2 | 2 | 2 | „Bei Vinted einstellen“ | g | Gebaut; Test am iPhone durch Niels offen
-Weitere Plattformen (willhaben, Vestiaire) | 2 Vestiaire | ? | ? | ? | ? | Inserat auch für willhaben (Österreich) und Vestiaire (Luxus) | o | Laut Konkurrenz-Vergleich vorgesehen; heute nur Vinted, Kleinanzeigen, eBay
-Inserat auch auf Englisch | ? | ? | ? | ? | ? | Zweite Fassung auf Englisch für eBay international und Vinted im Ausland | o | Vorbild: FlipFast
-Emojis und Suchwörter ein- oder ausschalten | ? | ? | ? | ? | ? | Schalter für Emojis und Suchwörter bei Vinted; sachlich bleibt voreingestellt | y | Vorbild: Listed AI. Suchwörter bei Vinted kommen automatisch, ein Schalter fehlt
-„Das fehlt noch“ statt erfundener Angaben | ? | ? | ? | ? | ? | Liste fehlender Angaben (Maße, Modellnummer) am Inserat | y | Vorbild: VintSnap. Marke, Größe und Material als fehlend markiert; Maße und Modellnummer nicht
-Direkt einstellen ohne Einfügen | 0 | ? | 3 bei eBay | 2 | 2 | Bewusst nicht: Vinted erlaubt es nicht; eBay später möglich | x |
-Nachricht an Interessenten bei Preissenkung | 2 | ? | ? | ? | ? | Fertiger Text zum Kopieren für Merker und Interessenten | r | Bisher nicht geplant, neu aufgenommen
-Fertige Antworten an Käufer („noch da?“, „letzter Preis?“, Absage) | 1 nur an Merker | ? | ? | ? | ? | Antworten zum Kopieren, Gegenangebot mit eigener Untergrenze | o | In Verkaufsklar geplant und gebaut, bei der Zusammenlegung nicht übernommen
-Warnung vor Betrugsmaschen (fremde Bezahl-Links, „Kurier holt ab“) | 0 | ? | ? | 0 | ? | Kurzer Hinweis bei typischen Maschen, für Verkäufer und Käufer | o | Im Soll von Verkaufsklar und Kaufradar, nicht gebaut
+Inserat je Plattform, änderbar, kopieren | 3 Titel und Text aus Fotos | 3 | 3 Titel und Text aus Fotos | 3 | 2 | Reiter je Plattform, Ändern je Feld | u |
+Pflichtfelder und Titel-Länge je Plattform | 2 Kategorie, eBay-Merkmale | ? | 3 Vinted-Kategoriepfad | 3 Felder je Plattform | ? | Fehlende Pflichtfelder je Plattform und Art vor der Übergabe zeigen; Titel-Länge je Plattform zählen | y | W-A5. Titel wird je Plattform gekürzt (eBay 80, sonst 60 Zeichen, mit Test); Pflichtfelder je Art fehlen
+Ein Knopf zur Plattform, ehrlich beschriftet | 2 geführtes Einfügen | 2 öffnet Vinted, kopiert Titel | 3 Feldfolge samt Preis | 2 | 2 | Knopf „Zu Vinted wechseln und einfügen“: Text und Foto gehen über das Teilen-Menü mit; nie „eingestellt“ versprechen, solange du selbst veröffentlichst | g | W-A18. Übergabe gebaut, Test am iPhone durch Niels offen; der Knopf heißt noch „An Vinted übergeben“
+Geführtes Einfügen Feld für Feld | 3 Titel, danach Beschreibung | 2 Kopieren je Feld | 3 sieben geführte Felder | 3 Kopierpaket in Formular-Reihenfolge | ? | Nach dem Wechsel zur Plattform und zurück beim nächsten Feld weitermachen | y | W-A6. Kopieren je Feld und Teilen-Menü gebaut; Rückkehr zum nächsten Feld fehlt
+Weitere Plattformen (willhaben, Vestiaire) | 3 je Verkaufsland, auch Vestiaire | 2 Vestiaire | 2 Format für eBay, Depop | 3 elf Ziel-Vorlagen | ? | Bewusst nicht zum Start: Kleidung zuerst, nur Vinted, Kleinanzeigen, eBay | x |
+Inserat auch auf Englisch | 3 bis drei Sprachen | ? | 3 nach Zielmarkt | ? | ? | Bewusst nicht zum Start: Kleidung zuerst, Deutschland zuerst | x | Vorbild: FlipFast
+Emojis und Suchwörter ein- oder ausschalten | 3 Ton, Emojis, Einleitung, Schluss | ? | 3 Tonarten, Suchwörter, Ich-Form | 2 Texte je Zielkanal | ? | Bewusst nicht zum Start: Kleidung zuerst; sachlicher Text bleibt Standard und ist frei änderbar | x | Vorbild: Listed AI
+„Das fehlt noch“ statt erfundener Angaben | 2 nennt fehlende Merkmale | ? | 3 Gütewert und Vinted-Regelhinweis | 3 Foto-Checkliste und Feldwarnungen | ? | Liste fehlender Angaben (Maße, Modellnummer) am Inserat | y | Marke, Größe und Material als fehlend markiert; Maße und Modellnummer nicht
+Bestätigter Mangel gilt überall | ? | ? | ? | 3 Markierungen im Detailfoto | ? | Ein bestätigter Mangel steht in jeder Plattform-Fassung und geht beim Neuschreiben nie verloren; das Mangel-Foto gehört dazu | y | W-A8. Mängel stehen aus einer Quelle in allen drei Fassungen; das Mangel-Foto dient nur der Auswertung und geht nicht ins Inserat
+Direkt einstellen ohne Einfügen | 3 eBay angebunden, auch Deutschland | 0 | 0 veröffentlicht nicht selbst | 3 bei eBay | 2 | Bewusst nicht zum Start: Vinted erlaubt es nicht; eBay über die offizielle Anbindung später möglich | x | Vorbild: ResellEngine (eBay direkt)
+Nachricht an Interessenten bei Preissenkung | ? | 2 | ? | ? | ? | Bewusst nicht zum Start: Kleidung zuerst; sachlicher Text bleibt Standard | x |
+Fertige Antworten an Käufer („noch da?“, „letzter Preis?“, Absage) | ? | 1 nur an Merker | 3 Antwort auf Kaufangebot | ? | ? | Antworten zum Kopieren, Gegenangebot mit eigener Untergrenze | r | Nur im Soll von Verkaufsklar, nicht im Wiederwert-Soll; nicht gebaut
+Warnung vor Betrugsmaschen (fremde Bezahl-Links, „Kurier holt ab“) | ? | 0 | ? | ? | 0 | Kurzer Hinweis bei typischen Maschen, für Verkäufer und Käufer | r | Nur im Soll von Verkaufsklar und Kaufradar, nicht im Wiederwert-Soll; nicht gebaut
 
 # Drumherum
 ## Verwalten
-Inventar mit Zuständen und Suche | 3 | 2 | ? | ? | 2 | Stapel: prüfen, fertig, online, verkauft; Suche | u |
-Geld-Übersicht | 3 Einkauf, Verkauf, Marge | 2 | ? | ? | 2 | Einnahmen, Erlös je Teil | u | Einkaufspreis bewusst nicht: wir verkaufen Eigenes
-Ziel verfolgen | 3 Ring | ? | ? | ? | ? | Sparziel in Euro mit Ring | u |
-Gesamtwert mit Verlauf über die Zeit | ? | 3 Zahl mit Kurve | ? | ? | ? | „Im Stapel liegen noch … €“, dazu Kurve | y | Summe gebaut, Kurve fehlt
-Schätzung gegen echten Erlös | ? | ? | ? | ? | ? | „Unsere Orientierung lag im Schnitt … € daneben“ | y | „geschätzt → erzielt“ je Teil gebaut, Durchschnitt fehlt; Vorbild ResalePal
+Inventar mit Zuständen und Suche | 3 online, verkauft, liegen geblieben | 3 | 3 Entwurf, inseriert, verkauft | 3 Bestand bis archiviert | ? | Stapel: prüfen, fertig, online, verkauft; Suche | u | Vorbild: Flippr
+Zustand je Plattform, nie „online“ vortäuschen | 3 merkt aktive Plattformen | ? | ? | 2 weitere Links von Hand | ? | Je Plattform: Entwurf, übergeben, online, reserviert, verkauft, mit Zeitpunkt; Rückkehr aus der fremden App gilt nie als „online“ | y | W-A3. Nach der Rückkehr fragt die App „Ist das Inserat online?“ statt es anzunehmen; Zustand gibt es nur je Teil, nicht je Plattform. Vorbild: Vendoo
+Nach dem Verkauf: andere Inserate beenden, Storno | 2 eBay direkt, sonst von Hand | ? | 2 „verkauft“ rückgängig machen | 2 erinnert an andere Kanäle | ? | „Noch auf Kleinanzeigen und eBay online, bitte beenden“; Storno und Rückgabe korrigieren die Summe | r | W-A4. Je Teil gibt es nur eine Plattform; „Einen Schritt zurück“ im Fahrplan nimmt einen Verkauf zurück
+Geld-Übersicht: erwartet, vereinbart, erhalten | 3 Verkäufe und Marge | 3 Einkauf, Verkauf, Marge | 2 summierte Einnahmen | 3 Erlös samt Kosten | ? | Einnahmen und Erlös je Teil; erwartet, vereinbart und erhalten getrennt; echte Auszahlung nach Gebühren und Porto | y | W-A11. Einnahmen und Erlös je Teil gebaut (ohne Porto eingetragen); getrennte Zahlen fehlen. Einkaufspreis bewusst nicht: wir verkaufen Eigenes
+Ziel verfolgen, auch in Stück | ? | 3 Ring „6 von 12“ | 2 Ausmist-Aktion angekündigt | ? | ? | Ziel in Stück oder Platz („20 Teile raus“) oder in Euro, mit Ring | y | W-A13. Sparziel in Euro mit Ring gebaut; Ziel in Stück fehlt
+Gesamtwert mit Verlauf über die Zeit | ? | ? | ? | ? | ? | Bewusst nicht: eine Kurve aus Schätzwerten ist Händler-Denke; „Wert im Stapel“ zählt nur bestätigte Preise | x | Vorbild: Bidstitch (Zahl mit Kurve). Stattdessen Ziel in Stück (W-A13)
+Eigenes Preisgedächtnis: Schätzung gegen echten Erlös | ? | ? | ? | ? | ? | Vorgeschlagen, eingestellt, erhalten und Tage gemerkt; beim nächsten ähnlichen Teil „deine eigenen Verkäufe“; „Unsere Orientierung lag im Schnitt … € daneben“ | y | W-A10. „geschätzt → erzielt“ je Teil und eigene Verkäufe ähnlicher Teile gebaut; Tage und Durchschnitt fehlen. Vorbild: ResalePal
 ## Wiederkommen
-Erinnerungen (Abend-Runde, Ladenhüter mit Preisvorschlag) | 3 | ? | ? | ? | ? | Abend-Runde, Ladenhüter nach 14 Tagen | u |
-Wochen-Rückblick | 2 | ? | ? | ? | ? | „Deine letzten 7 Tage“ | u |
+Erinnerungen nur nach eigener Wahl (Abend-Runde, Ladenhüter) | 2 Liste zum Neueinstellen | 3 | 3 Preissenkung und Marktänderung | 2 Hinweise auf alte Inserate | ? | Nur nach eigener Wahl: Abend-Runde aus, im Profil einschaltbar; Ladenhüter nach 14 Tagen mit Preisvorschlag | y | Abend-Runde ist aus und nur im Profil einschaltbar; die Ladenhüter-Erinnerung wird beim Markieren als online ohne eigene Wahl gestellt
+Wochen-Rückblick | ? | 2 | ? | ? | ? | „Deine letzten 7 Tage“ | u |
 ## Weitergeben
-Liste als Tabelle | ? | ? | ? | ? | 2 | Tabelle teilen, ohne Abo | u |
-Ergebnis als Karte teilen | ? | 3 | ? | ? | ? | Eigene Karte mit Foto und Spanne | u |
-Ratgeber und Tipp des Tages | 2 | ? | ? | ? | ? | Bewusst nicht: Tipps stehen am Teil | x |
-Öffentlicher Feed, fremde Schränke | 0 | 2 | ? | ? | ? | Bewusst nicht: braucht Server, Daten bleiben bei uns lokal | x |
+Liste als Tabelle | 3 Import und Export | ? | ? | 3 Tabellen und Berichte | ? | Tabelle teilen, ohne Abo | u | Vorbild: Flippr
+Ergebnis als Karte teilen | ? | ? | 3 E-Mail und teilbare Kurztexte | 2 Kopierpakete | ? | Eigene Karte mit Foto und grober Orientierung | u | Vorbild: Bidstitch
+Ratgeber und Tipp des Tages | 2 Ratgeber | 2 | ? | ? | ? | Bewusst nicht: Tipps stehen am Teil | x |
+Öffentlicher Feed, fremde Schränke | ? | 0 | ? | ? | ? | Bewusst nicht: braucht Server, Daten bleiben bei uns lokal | x | Bidstitch hat einen Feed (nachträglich eingeschränkt)
 
 # Preis und Bezahlmodell
 ## Preis
-Preis im Monat | 9,99 / 24,99 € | 0 € | 9,99–24,99 $ | 9,99 $ | 8,99–29,99 € | 4,99 € | g | Preis laut docs/PREISE.md; wird bei Apple eingestellt, dort noch nachsehen
-Preis im Jahr | – | 0 € | 59,99–179,99 $ | 19,99–59,99 $ | 89,99–99,99 € | 30,99 € | g | Wie im Monat
+Preis im Monat | 6,99 € | 9,99 / 24,99 € | kein Abo | 9,99–24,99 $ | 9,99 $ | 4,99 € | g | Preis laut docs/PREISE.md; wird bei Apple eingestellt, dort noch nachsehen
+Preis im Jahr | 69,99 € | – | kein Abo; Guthaben 2,99–14,99 € | 59,99–179,99 $ | 19,99–59,99 $ | 30,99 € | g | Wie im Monat
 ## Fairness
-Kostenlos testen | 3 Gratis-Teil | 3 | ? | ? | 1 Abbuchung nach vergessener Testphase | 7 Tage kostenlos, Abbuchungstag sichtbar | u |
-Klare Stufen, keine Zusatzkäufe | 1 vier Tarife | 3 | 1 drei Stufen | 0 Zusatzkäufe | 0 | Zwei Stufen, kein Wochenabo | u |
-Einmal-Paket statt Abo für eine Ausmist-Runde | 2 Paket 4,99 € | ? | 0 | 0 | 0 | Pass für eine Woche oder Paket mit Teilen, ohne Abo | o | Vorbild: Rescalu. Im Bedarfsblatt erwogen, Entscheidung von Niels offen
+Kostenlos testen | 3 fortlaufend 5 im Monat | 3 Gratis-Teil | 2 erstes Inserat gratis | 1 7 Tage nur beim Jahresabo | ? | 7 Tage kostenlos, Abbuchungstag sichtbar | g | Bezahlseite mit Bild belegt; Kauf mit Testzeit bei Apple am iPhone ungeprüft. Vorbild: Bidstitch (ganz kostenlos)
+Klare Stufen, keine Zusatzkäufe | 2 Bildpakete zusätzlich | 1 vier Tarife | 1 Guthaben, Werbevideos | 1 drei Stufen | 0 Zusatzkäufe | Zwei Laufzeiten, kein Wochenabo, keine Werbung | u |
+Einmal-Paket statt Abo für eine Ausmist-Runde | 2 Gratis-Kontingent, Bildpakete | 2 Paket 4,99 € | 3 Guthaben statt Abo | 0 | 0 | Pass für eine Woche oder Paket mit Teilen, ohne Verlängerung | o | Vorbild: Rescalu. Im Bedarfsblatt erwogen; Entscheidung von Niels offen (Geld)
+Nach Testende ohne Abo bleibt alles Eigene | ? | ? | ? | 1 Inventar gratis, Scans nur im Abo | ? | Bestand lesen, Verkauf abschließen, exportieren, löschen, auch ohne Abo | g | W-A21. Laut Code sperrt nur das Erfassen neuer Teile; mit abgelaufenem Abo am iPhone ungeprüft
 
 # Schutz
 ## Sicherheit und Recht
-Hinweise bei Kindersitz, Helm, defekten Elektrogeräten, Fälschungsverdacht | ? | ? | ? | ? | ? | Fester Hinweis am Ergebnis, nie „funktioniert“ ohne Beleg, Fälschungen nie unter der Marke | y | Regel in der KI-Anweisung, Hinweis wird angezeigt; ein gültiger Freigabe-Lauf ohne Sperrfehler fehlt
+Hinweise bei Kindersitz, Helm, defekten Elektrogeräten, Fälschungsverdacht | ? | ? | ? | ? | ? | Fester Hinweis am Ergebnis, nie „funktioniert“ ohne Beleg, Fälschungen nie unter der Marke; als Freigabe-Regel mit Prüflauf | y | W-A22. Regel in der KI-Anweisung, Hinweis wird angezeigt; ein gültiger Freigabe-Lauf ohne Sperrfehler fehlt
+Keine Passwörter der Plattformen, kein verdecktes Auslesen | 3 offizielle Freigabe oder Kopieren | ? | 3 keine Anmeldung bei Vinted | 3 Anmeldung direkt bei eBay | ? | Nie Passwörter von Vinted, Kleinanzeigen oder eBay; nie fremde Seiten heimlich auslesen | u | Keine Anmeldung bei Plattformen im Code; Test prüft, dass nur die Felder des Datenblatts übertragen werden
 
 # Nischen-Zusatznutzen (das rechtfertigt die Spezialisierung)
 ## Für Leute, die den eigenen Schrank ausmisten
-Ausmist-Runde mit Abschluss | 0 | 0 | 0 | 0 | 0 | „Verkaufen: 6 Teile. Im Paket: 3. Spenden: 1“ | y | Urteil je Teil gebaut (einzeln, im Paket, spenden); die Zusammenfassung am Ende der Runde fehlt
-Nicht an eine Plattform gebunden | 2 | 0 | 2 | 1 | 1 | Vinted, Kleinanzeigen, eBay gleichwertig | u |
-Erinnerung zur Saison („Winterjacken jetzt einstellen“) | 0 | 0 | 0 | 0 | 0 | Saison-Hinweis für passende Teile im Stapel | o | Im Konzept, noch nicht gebaut
-Ehrlichkeit als Merkmal | 1 | 1 | 2 | 0 | 0 | Kein Echtheits-Urteil, keine erfundene Quelle, offen bleibt offen, „Privatverkauf“ im Inserat | u |
+Ausmist-Runde, die weitergeht, mit Abschluss | 2 Entwurf bleibt nach Schließen | 0 | 2 Entwürfe bleiben lokal | 0 | 0 | Entwürfe sichern sich nach jedem Foto, Runde später fortsetzen, Abschluss „Verkaufen: 6. Im Paket: 3. Spenden: 1“ | y | W-A12. Jedes Teil liegt nach „Ablegen und nächstes Teil“ im Stapel und bleibt dort; die Zusammenfassung am Ende fehlt
+„Lohnt meine Zeit?“ mit eigener Grenze und echten Paketen | ? | ? | ? | ? | ? | Eigene Grenze („mindestens 8 € je Einzelverkauf“): einzeln, als Paket oder abgeben; Pakete wirklich bilden (Größe, Saison) und als ein Inserat schreiben | y | W-A7. Urteil je Teil gebaut (feste Grenzen 12 € und 5 €); eigene Grenze und Paketbildung fehlen
+Nicht an eine Plattform gebunden | 3 alle drei Plattformen | 2 | 1 nur Vinted | 2 | 1 | Vinted, Kleinanzeigen, eBay gleichwertig | g | Entwürfe für alle drei gebaut und getestet; Übergabe am iPhone je Plattform offen
+Erinnerung zur Saison („Winterjacken jetzt einstellen“) | ? | 0 | 2 Hinweise zur Saison | 0 | 0 | Saison-Hinweis für passende Teile im Stapel | o | Im Konzept („Erinnerung mit Anlass“), noch nicht gebaut
+Kaufcheck gegen eigenes Lieblingsstück | ? | ? | ? | ? | ? | Maße einer gut sitzenden Jeans, eines Schuhs oder einer Tasche lokal hinterlegen; beim Angebot passt es oder die offene Frage steht da | r | W-A23, später. Nicht gebaut
+Ehrlichkeit als Merkmal | ? | 1 | 2 Preis klar als KI-Schätzung | 2 | 0 | Kein Echtheits-Urteil, keine erfundene Quelle, offen bleibt offen, „Privatverkauf“ im Inserat | y | An Ergebnis, Inserat und Stapel gebaut und getestet; Fahrplan zeigt Preise ohne „ca.“, „Privatverkauf“ steht nur im Beispiel und nicht fest im Inserat, gültiger Freigabe-Lauf fehlt
 
-@widerspruch Eine große, sichere Zahl (ThriftAI, Bidstitch) gegen Ehrlichkeit (Underpriced): Unsere Eichung an echten eBay-Verkäufen traf nur 5 von 10, dann 1 von 10. Deshalb zeigen wir eine grobe Spanne und führen zu echten Verkäufen. Niels hat das am 29.11. so entschieden.
-@widerspruch Direkt einstellen (Underpriced bei eBay) gegen „nicht an eine Plattform gebunden“: Vinted erlaubt fremden Apps das Einstellen nicht. Wir übergeben mit einem Knopf und versprechen nie „ein Klick überall“.
-@widerspruch Einkaufspreis und Marge (Vendly, Händler-Apps) gegen unsere Zielperson: Wer Eigenes verkauft, hat keinen Einkaufspreis. Wir zeigen Erlös und Sparziel.
-@widerspruch Ratgeber-Reiter und Feed (Vendly, Bidstitch) gegen Tempo: Beides lenkt vom Stapel ab und braucht teils Server.
+@widerspruch Eine große, sichere Zahl (ThriftAI, Bidstitch) gegen Ehrlichkeit (Underpriced): Unsere Eichung an echten eBay-Verkäufen traf nur 5 von 10, dann 1 von 10. Deshalb zeigen wir eine grobe Spanne mit ihrer Herkunft und führen zu echten Verkäufen. Niels hat das am 29.11. so entschieden.
+@widerspruch Erkennung ganz auf dem iPhone und gekaufte Preisdaten (Vorschlag des zweiten Prüfers) gegen verlässliche Erkennung und Niels' Entscheidung vom 29.11.: Ein Modell auf dem Gerät erkennt heute deutlich schlechter, und gekaufte Preisdaten kosten Geld und Verträge. Wir bleiben bei der KI-Auswertung (gespeichert wird nur lokal, die Übertragung steht im Datenblatt und vor dem ersten Foto) und bei grober Orientierung plus Link zu echten Verkäufen. Bezahlte Preisdaten sind eine spätere Geld-Frage an Niels.
+@widerspruch Direkt einstellen (Postfast und Underpriced bei eBay) gegen „nicht an eine Plattform gebunden“: Vinted erlaubt fremden Apps das Einstellen nicht. Wir übergeben mit einem ehrlich beschrifteten Knopf und versprechen nie „ein Klick überall“; eBay direkt ist später möglich.
+@widerspruch Schöne Studio-Bilder (VintSnap, Underpriced) gegen ehrlichen Zustand: Für Vinted zählen echte Fotos. Wir behalten das Original, das bearbeitete Foto ist freiwillig, Mängel bekommen ein eigenes Foto.
+@widerspruch Einkaufspreis und Marge (Vendly, Postfast, Händler-Apps) gegen unsere Zielperson: Wer Eigenes verkauft, hat keinen Einkaufspreis. Wir zeigen Erlös, Ziel in Euro oder Stück und ob sich die Zeit lohnt.

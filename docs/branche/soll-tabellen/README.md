@@ -5,8 +5,8 @@ unserer App und der Stand der Umsetzung. Daten in `daten/<App>.txt`, erzeugt mit
 
 | App | Verglichen mit | Umgesetzt | Gebaut, Test offen | Teilweise | Geplant | Neu aufgenommen | Bewusst nicht |
 |---|---|---|---|---|---|---|---|
-| [GainPlate](GainPlate.md) | BULKR, MacroFactor, Yazio, Cal AI, MyFitnessPal | 40 | 8 | 5 | 0 | 4 | 6 |
-| [Wiederwert](Wiederwert.md) | Vendly, Bidstitch, Underpriced, ThriftAI, Flippr | 31 | 6 | 21 | 11 | 2 | 4 |
+| [GainPlate](GainPlate.md) | BULKR, BulkMate, MacroFactor, Yazio, Cal AI | 35 | 13 | 14 | 1 | 10 | 8 |
+| [Wiederwert](Wiederwert.md) | Postfast, Vendly, VintSnap, Underpriced, ThriftAI | 24 | 9 | 30 | 2 | 9 | 15 |
 | [Rotstift](Rotstift.md) | GradeUp, ZipGrade, teachify, Korektly, Rotfeder | 31 | 5 | 3 | 2 | 3 | 3 |
 | [Bauchgefühl](Bauchgefuehl.md) | MamaCheck, Pregnancy Safe Food, SafeMom, PregnancyPlate, Prenascan | 30 | 6 | 7 | 4 | 2 | 4 |
 | [Briefklar](Briefklar.md) | Brief verstanden, Postklar, Amtwise, Levamio, DocuWhale | 32 | 4 | 6 | 7 | 9 | 3 |

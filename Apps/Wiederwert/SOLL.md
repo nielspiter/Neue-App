@@ -539,27 +539,72 @@ Das Modell liefert nur Merkmale (Warengruppe, Preisklasse der Marke, Zustand, Ne
 - 29.11.2026, Fassung 4 (Aufbau, keine Zelle verstellt): Die zählende Runde 2 an 10 neuen Teilen traf 5 von 10, alle Fehlgriffe zu niedrig (3eas0q 14cd82bc). Grundlage der Änderung sind alle 19 auswertbaren Mode-Punkte beider Runden: (1) allgemeines Niveau × 1,15 (Median Verkauf/Tabelle ohne bekannte Modelle 1,13, Runde 2 allein 1,28); (2) Spanne nach oben weiter als nach unten (0,7 bis 1,45 × typisch, bei unsicherer Marke oder Luxusverdacht 0,55 bis 1,7), weil Verkaufspreise nach oben streuen; (3) neues Merkmal `known_model` mit Fundstelle `evidence.model`: Zuschlag × 1,5 nur bei lesbarem Modellnamen oder modelltypischem Schriftzug im Foto, sicherer Marke und Klasse mid bis designer, nie nach bloßem Aussehen; (4) die Abschläge für Kleinanzeigen (0,85) und eBay (0,95) sind ungeprüft, das steht jetzt auch im Herkunftssatz der App. An den 19 Punkten, an denen der Aufbau gewählt wurde, liegen 17 in der Spanne (daneben: Chino No-Name 14 €, Sommerkleid No-Name 5 €). Das zählt nicht. Gültig ist erst die nächste Prüfung des Test-Strangs an 10 wieder neuen Teilen; höchstens zwei solche Runden, danach steht das erreichte Ergebnis ehrlich hier und in der App („trifft in etwa x von 10 Fällen“).
 - 29.11.2026, Fassung 5: Die zählende Runde 3 an 10 neuen Teilen traf mit Fassung 4 nur 1 von 10 (3eas0q 2b6464d6). Acht Teile lagen zu hoch, darunter alle drei mit bekanntem Modell (2,3- bis 2,6-mal). Niveau 1,15 und Modell-Zuschlag sind zurückgenommen. Die Spanne ist wieder 0,75 bis 1,3 (unsicher 0,6 bis 1,5). Zellen mit Verkaufsdaten stehen jetzt auf dem Median aller drei Runden, Werte im Kommentar der Tabelle. `known_model` bleibt als Merkmal, aber nur für die Suche nach verkauften Artikeln. Ergebnis an neuen Teilen insgesamt: 6 von 20 (Fassung 3, Runden 2 und 3). Keine weitere Tabellenfassung zum Nachjustieren; die App nennt die Zahl grobe Orientierung (siehe oben).
 
-## Aus der Soll-Tabelle gegen die Branchenführer (30.11.2026)
+## Aus der Soll-Tabelle gegen die Branchenführer (30.11.2026, Fassung 2 nach Abgleich mit OpenAI)
 
-Quelle: `docs/branche/soll-tabellen/Wiederwert.md`. Auftrag des Inhabers vom 30.11.: Stärken der Branchenführer, die bisher
-nicht einmal geplant waren, gehören ins Soll. Diese Zeilen sind damit Teil des Solls; Reihenfolge nach Wirkung legt der App-Strang fest.
+Quelle: `docs/branche/soll-tabellen/Wiederwert.md`. Fassung 2 ersetzt die erste vom selben Tag: OpenAI (gpt-6.2-astra) hat
+unsere Tabelle beurteilt und den Markt zusätzlich selbst gescannt; beide Fassungen sind abgeglichen in
+`docs/qualitaet/gegenlesen/tabelle-abgleich-1.md` (dort Begründung je Punkt, Abgelehntes und die Reihenfolge nach Wirkung).
+Auftrag des Inhabers: Stärken der Branchenführer, die bisher nicht geplant waren, gehören ins Soll. Die folgenden Zeilen
+sind damit Teil des Solls. Der Stand wurde am Code des App-Zweigs geprüft.
 
-| Herkunft | Merkmal | Soll | Stand |
-|---|---|---|---|
-| schon geplant | Viele Teile aus einem einzigen Foto | Regal oder Haufen fotografieren, jedes Teil einzeln | nicht gebaut; Geplant, noch nicht gebaut |
-| neu aufgenommen | Strichcode für Bücher, Spiele, Medien | Strichcode für Medien | nicht gebaut; Bisher nicht geplant; seit der Zusammenlegung nehmen wir auch Bücher und Medien an |
-| schon geplant | Rückfrage bei Unsicherheit („bitte Etikett fotografieren“) | Gezielte Frage, danach genauerer Preis | nicht gebaut; Vorbild SnapFlip; heute bestätigt der Nutzer unsichere Angaben |
-| neu aufgenommen | Nachricht an Interessenten bei Preissenkung | Fertiger Text zum Kopieren für Merker und Interessenten | nicht gebaut; Bisher nicht geplant, neu aufgenommen |
-| schon geplant | Erinnerung zur Saison („Winterjacken jetzt einstellen“) | Saison-Hinweis für passende Teile im Stapel | nicht gebaut; Im Konzept, noch nicht gebaut |
+### Neu aufgenommen (war nie geplant) (9)
 
-Teilweise gebaut (fertig machen):
+- **Ohne KI weiterarbeiten**: Fällt der Dienst aus, bleibt ein Formular zum Ausfüllen von Hand (W-A19. Heute lässt sich ohne Auswertung kein Teil anlegen)
+- **Sicherung mit Fotos, wieder einlesbar**: Sicherung mit Fotos als Datei an einem selbst gewählten Ort, auf einem zweiten iPhone wieder einlesbar; „nur lokal“ und „geht nicht verloren“ getrennt versprechen (W-A14. Heute nur eine Tabelle ohne Fotos; Flippr und Bidstitch zeigen, wie sehr verlorener Verlauf ärgert)
+- **Viele Fotos aus der Mediathek, App sortiert sie zu Teilen**: Fotos auswählen, die App bildet die Teile, der Nutzer bestätigt (Vorbild: PreLoved AI. Nicht im Soll; heute ein Foto aus der Mediathek je Teil)
+- **Zwei Kleidungsmaße von Hand, mit Skizze**: Zwei sinnvolle Maße (z. B. Breite und Länge) von Hand, mit kurzer Anleitung, nur wenn sie dem Verkauf helfen (Neu aus dem Abgleich; nicht gebaut)
+- **Originalfoto und Verkaufsfoto getrennt**: Original immer behalten, bearbeitetes Foto getrennt; für Vinted nur echte Fotos (W-A9. Heute ersetzt das Fotostudio-Bild das Original in Inserat, Stapel und Karte)
+- **Fertige Antworten an Käufer („noch da?“, „letzter Preis?“, Absage)**: Antworten zum Kopieren, Gegenangebot mit eigener Untergrenze (Nur im Soll von Verkaufsklar, nicht im Wiederwert-Soll; nicht gebaut)
+- **Warnung vor Betrugsmaschen (fremde Bezahl-Links, „Kurier holt ab“)**: Kurzer Hinweis bei typischen Maschen, für Verkäufer und Käufer (Nur im Soll von Verkaufsklar und Kaufradar, nicht im Wiederwert-Soll; nicht gebaut)
+- **Nach dem Verkauf: andere Inserate beenden, Storno**: „Noch auf Kleinanzeigen und eBay online, bitte beenden“; Storno und Rückgabe korrigieren die Summe (W-A4. Je Teil gibt es nur eine Plattform; „Einen Schritt zurück“ im Fahrplan nimmt einen Verkauf zurück)
+- **Kaufcheck gegen eigenes Lieblingsstück**: Maße einer gut sitzenden Jeans, eines Schuhs oder einer Tasche lokal hinterlegen; beim Angebot passt es oder die offene Frage steht da (W-A23, später. Nicht gebaut)
 
-- Eigenes Gesicht, hochwertig: Prüfer: Stapel und Angebots-Prüfung hochwertig, übrige Seiten noch nicht
-- Erkennt Art, Marke, Größe, Zustand: Günstiges Testmodell trifft 4–5 von 11; stärkeres 8–9. Modellwahl vor dem Einreichen
-- Ohne Foto: Name eintippen oder Bildschirmfoto einer Anzeige: Bildschirmfoto gebaut (Prüfen), Eintippen fehlt
-- Alter, Seltenheit, Besonderheit: Feld vorhanden, Anzeige fehlt
-- Belege am Preis: Eigene Vergleichs-Treffer in der App gibt es nicht (Entscheidung: kein eBay-Datenzugang)
-- Neupreis-Zeile fürs Inserat: Feld vorhanden, Anzeige fehlt; Vorbild ThriftWise
-- Was nach Gebühren und Versand bleibt: Gebühren und Versandart ja, Versandkosten nach Paketgröße noch nicht
-- Gesamtwert mit Verlauf über die Zeit: Summe gebaut, Kurve fehlt
-- Schätzung gegen echten Erlös: Erlös wird erfasst, Vergleich fehlt; Vorbild ResalePal
+### Geplant, nicht gebaut (2)
+
+- **Einmal-Paket statt Abo für eine Ausmist-Runde**: Pass für eine Woche oder Paket mit Teilen, ohne Verlängerung (Vorbild: Rescalu. Im Bedarfsblatt erwogen; Entscheidung von Niels offen (Geld))
+- **Erinnerung zur Saison („Winterjacken jetzt einstellen“)**: Saison-Hinweis für passende Teile im Stapel (Im Konzept („Erinnerung mit Anlass“), noch nicht gebaut)
+
+### Teilweise gebaut (30)
+
+- **Eigenes Gesicht, hochwertig**: Ruhig, echte Fotos tragen, Apple-Niveau (Prüfer: Stapel und Angebots-Prüfung hochwertig, übrige Seiten noch nicht. Vorbild: Bidstitch (kräftige Farbflächen))
+- **Keine scheingenauen Zahlen**: Grobe Orientierung überall mit „etwa“, offene Preise bleiben überall als offen erkennbar (Ergebnis, Stapel und Inserat gebaut und getestet; im Fahrplan stehen Plattform-Preise und Inseratspreis groß ohne „ca.“)
+- **Mit Vorlesen und großer Schrift bedienbar**: Vom Foto bis zum Kopieren mit Vorlesen (VoiceOver) und großer Schrift bedienbar; Urteil nie nur über Farbe (W-A17. Einzelne Vorlese-Beschriftungen gebaut, Bezahlseite bei großer Schrift belegt; ganzer Ablauf ungeprüft)
+- **Erkennt Art, Marke, Größe, Zustand**: Nur mit sichtbarem Hinweis, nichts erfinden (Günstiges Testmodell trifft 4–5 von 11; stärkeres 8–9. Modellwahl vor dem Einreichen)
+- **Preis trifft den Markt**: Grobe Orientierung als Spanne plus Link zu echten Verkäufen; vor dem Einreichen blind an mindestens 100 echt verkauften Teilen geprüft, Zielwert vorher festgelegt (W-A15. Gemessen: nur 6 von 20 neuen Teilen in der Spanne (Entscheidung Niels 29.11.: nur Orientierung); Test mit 100 Teilen, Zielwert und Modellwahl fehlen)
+- **Gleiches Foto, gleicher Preis**: Feste Preistabelle; gleiche bestätigte Angaben ergeben dasselbe Ergebnis (Mit einer früheren Tabellenfassung gemessen; für „andere Gegenstände“ schätzt weiter die KI)
+- **Aufnahme-Ansage je Art (Technik: Typenschild, Schuhe: Sohle)**: Ansage passend zur Art des Gegenstands (Heute für alle Arten dieselbe Ansage (Etikett, Mangel))
+- **Ohne Foto: Name eintippen oder Bildschirmfoto einer Anzeige**: Bildschirmfoto prüfen und Name eintippen (Bildschirmfoto gebaut (Angebot prüfen), Eintippen fehlt)
+- **Rückfrage bei Unsicherheit („bitte Etikett fotografieren“)**: Gezielte Frage, danach genaueres Inserat (Vorbild: SnapFlip. Gebaut: Karte „Marke oder Größe fehlt, kurz eintippen“. Fehlt: gezielte Foto-Rückfrage)
+- **Antipp-Fragen zu Funktion, Zubehör und Mängeln**: Zwei bis drei Fragen zum Antippen (funktioniert es? Zubehör dabei? Mängel?), Antworten gehen ins Inserat (Zustand und Mängel werden bestätigt; Fragen nach Funktion und Zubehör fehlen)
+- **Herkunft an jeder Preiszahl: verkauft, angeboten oder nur geschätzt**: An jeder Preiszahl sichtbar „verkauft“, „angeboten“ oder „nur geschätzt“; ohne Belege keine Zahl, sondern „nicht belastbar“; Knopf „Verkaufte Artikel ansehen“ (W-A1. Gebaut und getestet: Herkunft der Spanne (Tabelle oder KI), Trefferquote im Test, eigene Verkäufe getrennt, Link. Fehlt: Kennzeichnung je Zahl und „nicht belastbar“. Vorbild: Bidstitch (Belege am Preis))
+- **Dein Einstellpreis und deine Untergrenze**: Am Ergebnis dein Einstellpreis und deine Untergrenze, aus deinem Preis gerechnet („Stell für 34 € ein, nimm ab 27 € an“); Schnellpreis höchstens als zweite Zahl (W-A2. Satz ist geschrieben, wird aber nicht angezeigt; im Fahrplan noch drei Preise nach Tempo und die Untergrenze aus der groben Orientierung)
+- **Zustand ändert den Preis sichtbar**: Zustand antippen, Preis bewegt sich (Heute nur über „Angaben ändern und neu bewerten“ als Text. Vorbild: Flippr)
+- **Was nach Gebühren und Versand bleibt**: „Dir bleiben ca. … €“ je Plattform, Rechnung sichtbar (Gebühren und wer das Porto trägt ja; Versandkosten nach Paketgröße noch nicht)
+- **Beste Plattform mit Grund**: Plattform vorausgewählt, mit Grund (Vorauswahl gebaut; der Grund wird nicht mehr angezeigt)
+- **Wie schnell verkauft es sich**: Dauer nur nennen, wenn die Daten reichen, und als Schätzung kennzeichnen (Steht nur im Fahrplan, nicht als Schätzung gekennzeichnet. Vorbild: Flippr)
+- **Kaufcheck aus Käufersicht: Gesamtpreis, Fragen an den Verkäufer**: Gesamtpreis mit Versand; fehlende Angabe als fertige Frage; Liste zum Abhaken; Bildschirmfoto über „Teilen“ aus anderen Apps (W-A20. Bildschirmfoto über die Fotoauswahl und eine kopierbare Frage gebaut; Versand im Gesamtpreis, Liste und „Teilen“ fehlen)
+- **Pflichtfelder und Titel-Länge je Plattform**: Fehlende Pflichtfelder je Plattform und Art vor der Übergabe zeigen; Titel-Länge je Plattform zählen (W-A5. Titel wird je Plattform gekürzt (eBay 80, sonst 60 Zeichen, mit Test); Pflichtfelder je Art fehlen)
+- **Geführtes Einfügen Feld für Feld**: Nach dem Wechsel zur Plattform und zurück beim nächsten Feld weitermachen (W-A6. Kopieren je Feld und Teilen-Menü gebaut; Rückkehr zum nächsten Feld fehlt)
+- **„Das fehlt noch“ statt erfundener Angaben**: Liste fehlender Angaben (Maße, Modellnummer) am Inserat (Marke, Größe und Material als fehlend markiert; Maße und Modellnummer nicht)
+- **Bestätigter Mangel gilt überall**: Ein bestätigter Mangel steht in jeder Plattform-Fassung und geht beim Neuschreiben nie verloren; das Mangel-Foto gehört dazu (W-A8. Mängel stehen aus einer Quelle in allen drei Fassungen; das Mangel-Foto dient nur der Auswertung und geht nicht ins Inserat)
+- **Zustand je Plattform, nie „online“ vortäuschen**: Je Plattform: Entwurf, übergeben, online, reserviert, verkauft, mit Zeitpunkt; Rückkehr aus der fremden App gilt nie als „online“ (W-A3. Nach der Rückkehr fragt die App „Ist das Inserat online?“ statt es anzunehmen; Zustand gibt es nur je Teil, nicht je Plattform. Vorbild: Vendoo)
+- **Geld-Übersicht: erwartet, vereinbart, erhalten**: Einnahmen und Erlös je Teil; erwartet, vereinbart und erhalten getrennt; echte Auszahlung nach Gebühren und Porto (W-A11. Einnahmen und Erlös je Teil gebaut (ohne Porto eingetragen); getrennte Zahlen fehlen. Einkaufspreis bewusst nicht: wir verkaufen Eigenes)
+- **Ziel verfolgen, auch in Stück**: Ziel in Stück oder Platz („20 Teile raus“) oder in Euro, mit Ring (W-A13. Sparziel in Euro mit Ring gebaut; Ziel in Stück fehlt)
+- **Eigenes Preisgedächtnis: Schätzung gegen echten Erlös**: Vorgeschlagen, eingestellt, erhalten und Tage gemerkt; beim nächsten ähnlichen Teil „deine eigenen Verkäufe“; „Unsere Orientierung lag im Schnitt … € daneben“ (W-A10. „geschätzt → erzielt“ je Teil und eigene Verkäufe ähnlicher Teile gebaut; Tage und Durchschnitt fehlen. Vorbild: ResalePal)
+- **Erinnerungen nur nach eigener Wahl (Abend-Runde, Ladenhüter)**: Nur nach eigener Wahl: Abend-Runde aus, im Profil einschaltbar; Ladenhüter nach 14 Tagen mit Preisvorschlag (Abend-Runde ist aus und nur im Profil einschaltbar; die Ladenhüter-Erinnerung wird beim Markieren als online ohne eigene Wahl gestellt)
+- **Hinweise bei Kindersitz, Helm, defekten Elektrogeräten, Fälschungsverdacht**: Fester Hinweis am Ergebnis, nie „funktioniert“ ohne Beleg, Fälschungen nie unter der Marke; als Freigabe-Regel mit Prüflauf (W-A22. Regel in der KI-Anweisung, Hinweis wird angezeigt; ein gültiger Freigabe-Lauf ohne Sperrfehler fehlt)
+- **Ausmist-Runde, die weitergeht, mit Abschluss**: Entwürfe sichern sich nach jedem Foto, Runde später fortsetzen, Abschluss „Verkaufen: 6. Im Paket: 3. Spenden: 1“ (W-A12. Jedes Teil liegt nach „Ablegen und nächstes Teil“ im Stapel und bleibt dort; die Zusammenfassung am Ende fehlt)
+- **„Lohnt meine Zeit?“ mit eigener Grenze und echten Paketen**: Eigene Grenze („mindestens 8 € je Einzelverkauf“): einzeln, als Paket oder abgeben; Pakete wirklich bilden (Größe, Saison) und als ein Inserat schreiben (W-A7. Urteil je Teil gebaut (feste Grenzen 12 € und 5 €); eigene Grenze und Paketbildung fehlen)
+- **Ehrlichkeit als Merkmal**: Kein Echtheits-Urteil, keine erfundene Quelle, offen bleibt offen, „Privatverkauf“ im Inserat (An Ergebnis, Inserat und Stapel gebaut und getestet; Fahrplan zeigt Preise ohne „ca.“, „Privatverkauf“ steht nur im Beispiel und nicht fest im Inserat, gültiger Freigabe-Lauf fehlt)
+
+### Gebaut, Prüfung am iPhone oder Bau-Lauf offen (9)
+
+- **Wenige Tipper vom Foto zum fertigen Inserat**: Schnell 4 Tipper plus Übergabe, gründlich 6 plus Übergabe (Preis und Angaben werden bestätigt) (Laut Code; am iPhone noch nicht nachgezählt)
+- **Schnell, friert nicht ein, Zeit gemessen**: Zeit vom ersten Foto bis zur fertigen Übergabe am ältesten unterstützten iPhone gemessen; Ergebnis in Sekunden (W-A16. Zeitpunkt des ersten Kopierens wird lokal gemerkt; am iPhone noch nicht gemessen)
+- **Hintergrund säubern (Fotostudio)**: Sauberer Hintergrund mit einem Tipp (Gebaut, Ergebnis noch nicht mit Bild belegt)
+- **Ein Knopf zur Plattform, ehrlich beschriftet**: Knopf „Zu Vinted wechseln und einfügen“: Text und Foto gehen über das Teilen-Menü mit; nie „eingestellt“ versprechen, solange du selbst veröffentlichst (W-A18. Übergabe gebaut, Test am iPhone durch Niels offen; der Knopf heißt noch „An Vinted übergeben“)
+- **Preis im Monat**: 4,99 € (Preis laut docs/PREISE.md; wird bei Apple eingestellt, dort noch nachsehen)
+- **Preis im Jahr**: 30,99 € (Wie im Monat)
+- **Kostenlos testen**: 7 Tage kostenlos, Abbuchungstag sichtbar (Bezahlseite mit Bild belegt; Kauf mit Testzeit bei Apple am iPhone ungeprüft. Vorbild: Bidstitch (ganz kostenlos))
+- **Nach Testende ohne Abo bleibt alles Eigene**: Bestand lesen, Verkauf abschließen, exportieren, löschen, auch ohne Abo (W-A21. Laut Code sperrt nur das Erfassen neuer Teile; mit abgelaufenem Abo am iPhone ungeprüft)
+- **Nicht an eine Plattform gebunden**: Vinted, Kleinanzeigen, eBay gleichwertig (Entwürfe für alle drei gebaut und getestet; Übergabe am iPhone je Plattform offen)
