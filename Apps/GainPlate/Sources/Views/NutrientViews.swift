@@ -56,6 +56,8 @@ struct NutrientOverviewView: View {
     @AppStorage(NutrientTargets.storageKey) private var targetsRaw = ""
     @AppStorage(NutrientPins.storageKey) private var pinsRaw = ""
     @AppStorage("gain.nutrients.knownOnly") private var knownOnly = false
+    /// Alkohol-Anzeige (33, entschieden 30.11.2026): abschaltbar unter App und Daten › Eintragen; ab Werk an.
+    @AppStorage(NutrientPrefs.alcoholShownKey) private var showsAlcohol = true
 
     @State private var scope: NutrientScope
     @State private var day: Date
@@ -252,8 +254,10 @@ struct NutrientOverviewView: View {
                 }
                 Divider()
                 macroLink(.fat, scoped)
-                Divider()
-                nutrientRow(NutrientCatalog.alcohol, entries: entries, nested: false)
+                if showsAlcohol {
+                    Divider()
+                    nutrientRow(NutrientCatalog.alcohol, entries: entries, nested: false)
+                }
             }
         }
     }

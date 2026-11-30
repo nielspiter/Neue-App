@@ -5,7 +5,7 @@ Connect schon angelegt. Regeln für diesen Text:
 - keine Gewichts- oder Muskel-Versprechen, keine Vorher-nachher-Bilder, keine Bestwerte
 - Kalorien als Schätzung beschreiben (Spanne), nie „genau“
 - Zielgruppe ausdrücklich Erwachsene, mit Hinweis auf ärztlichen Rat bei Untergewicht oder Essstörung
-- Datenschutz nur mit dem A17-Satz (Foto geht zur Auswertung; Ergebnisse und Verlauf bleiben auf dem iPhone)
+- Datenschutz nur mit dem Satz aus A 9 (Tagebuch auf dem iPhone geführt; Fotos und Beschreibungen nur zur Auswertung gesendet, wenn gewählt und zugestimmt)
 - keine fremden Marken in den Stichwörtern (Richtlinie 2.3.7)
 
 Längen nachgezählt: Untertitel höchstens 30, Werbetext höchstens 170, Stichwörter höchstens 100 Zeichen.
@@ -42,7 +42,7 @@ DRANBLEIBEN
 • Erinnerung zur Essenszeit und ans Wiegen, Serie ohne Strafe.
 
 GUT ZU WISSEN
-• Kein Konto. Das Foto (oder deine Beschreibung) wird zur Auswertung übertragen, von uns nicht gespeichert und nicht zum Training verwendet. Der KI-Dienst kann Anfragen kurz vorhalten. Ergebnisse und Verlauf bleiben auf deinem iPhone, auch Gewicht, Maße und Fortschrittsfotos.
+• Kein Konto. Dein Tagebuch wird auf deinem iPhone geführt. Fotos und Beschreibungen deines Essens werden nur zur Auswertung gesendet, wenn du das wählst und zugestimmt hast, von uns nicht gespeichert und nicht zum Training verwendet. Der KI-Dienst kann Anfragen kurz vorhalten. Gewicht, Maße und Fortschrittsfotos werden nie zur Auswertung gesendet.
 • Kalorien aus einem Foto sind immer eine Schätzung. Packungswerte und eigene Gerichte rechnet GainPlate genau.
 • Nur für Erwachsene. GainPlate ersetzt keine ärztliche Beratung. Bei Untergewicht oder einer Essstörung bitte mit Ärztin oder Arzt planen.
 • Tagebuch, Eintragen von Hand, Strichcode und Gewicht sind immer gratis. Schätzen per Foto oder Text, Wochenplan und tiefe Auswertungen gehören zu Premium: 14 Tage gratis testen, danach Monats- oder Jahresabo, jederzeit kündbar. Export als Tabelle ist immer frei.
@@ -81,7 +81,7 @@ STAY ON TRACK
 • Reminders at mealtimes and for weighing, a streak without penalties.
 
 GOOD TO KNOW
-• No account. The photo (or your description) is sent for analysis. We do not store it or use it for training. The AI service may keep requests for a short time. Results and history stay on your iPhone, including weight, measurements and progress photos.
+• No account. Your diary is kept on your iPhone. Photos and descriptions of your food are only sent for analysis if you choose that and have agreed. We do not store them or use them for training. The AI service may keep requests for a short time. Weight, measurements and progress photos are never sent for analysis.
 • Calories from a photo are always an estimate. Package values and your own dishes are calculated exactly.
 • Adults only. GainPlate is not medical advice. If you are underweight or have an eating disorder, please plan with a doctor.
 • Diary, logging by hand, barcode and weight are always free. Estimating by photo or text, the week plan and in-depth analyses are part of Premium: try it free for 14 days, then a monthly or yearly subscription, cancel any time. Export as a table is always free.

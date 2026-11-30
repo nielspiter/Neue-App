@@ -11,7 +11,7 @@ struct GoalFineTuneView: View {
     var focus: Focus? = nil
 
     /// Fester Anker eines Abschnitts (`FunctionRoute.anchor`).
-    enum Focus: String { case budget, check, expenditure, redo }
+    enum Focus: String { case budget, check, expenditure, floor, redo }
 
     private var locked: Bool { planStore.plan?.isGoalLocked ?? false }
 
@@ -52,6 +52,16 @@ struct GoalFineTuneView: View {
                 }
                 ExpenditureSections()
                     .disabled(locked)
+                // Untergrenze (Nr. 12, entschieden 30.11.2026): bleibt immer, nur die Stufe ist wählbar, nie „keine“.
+                Section {
+                    floorPicker
+                        .disabled(locked)
+                } header: {
+                    groupHeader(T("dec5.floor.title"), T("dec5.floor.purpose"))
+                        .id(Focus.floor.rawValue)
+                } footer: {
+                    Text(T("dec5.floor.d"))
+                }
                 Section {
                     Button(T("profile.redo")) {
                         OnboardingStore.reset()
@@ -71,6 +81,34 @@ struct GoalFineTuneView: View {
         }
         .navigationTitle(T("plan3.fine.title"))
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    /// Stufe der Untergrenze; jede Wahl sagt in einem Satz, was sie bewirkt.
+    private var floorPicker: some View {
+        let current: KcalFloor = planStore.plan.map { KcalFloor.level($0) } ?? .standard
+        return ForEach(KcalFloor.allCases) { level in
+            Button {
+                guard var plan = planStore.plan else { return }
+                plan.kcalFloorLevel = level == .standard ? nil : level.rawValue
+                planStore.plan = plan
+                Haptics.tick()
+            } label: {
+                HStack(alignment: .top) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(T("dec5.floor.\(level.rawValue)")).foregroundStyle(.primary)
+                        Text(T("dec5.floor.\(level.rawValue).d")).font(.footnote).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 8)
+                    if level == current {
+                        Image(systemName: "checkmark").foregroundStyle(theme.accent)
+                            .accessibilityLabel(T("dec5.floor.chosen"))
+                    }
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        }
     }
 
     /// Überschrift eines Abschnitts: Name und darunter in einem Satz, wozu er da ist.
@@ -95,8 +133,6 @@ struct GoalFineTuneView: View {
 struct TrainingDaysView: View {
     @Environment(\.theme) private var theme
     @Environment(PlanStore.self) private var planStore
-    /// Hinweis, wenn der Trainingstag-Zuschlag die Umverteilung ausgeschaltet hat (G-29).
-    @State private var trainingNote: String?
 
     var body: some View {
         List {
@@ -130,46 +166,22 @@ struct TrainingDaysView: View {
                 get: { Set(plan.trainingWeekdays ?? []) },
                 set: { days in
                     guard let current = planStore.plan else { return }
-                    let result = TrainingBudget.settingWeekdays(Array(days), on: current)
-                    planStore.plan = result.plan
-                    if result.turnedOffShift { trainingNote = T("g29.exclusive.shiftOff") }
+                    planStore.plan = TrainingBudget.settingWeekdays(Array(days), on: current)
                 }
             ))
-            // Ist „Wochensumme umverteilen“ aktiv, ist der Zuschlag gesperrt, mit Grund und Weg (C0 `PL-TRAIN`).
-            let shiftLocked: Bool = TrainingBudget.shiftActive(plan)
+            // Nur Zuschlag oben drauf (Entscheidung 30.11.2026, Punkt 4): nie gesperrt, nie umverteilt.
             Stepper(value: Binding(
                 get: { plan.trainingExtraKcal ?? 0 },
                 set: { kcal in
                     guard let current = planStore.plan else { return }
-                    let result = TrainingBudget.settingExtra(kcal, on: current)
-                    planStore.plan = result.plan
-                    if result.turnedOffShift { trainingNote = T("g29.exclusive.shiftOff") }
+                    planStore.plan = TrainingBudget.settingExtra(kcal, on: current)
                 }
             ), in: 0...600, step: 50) {
                 LabeledContent(T("training.extra"), value: "+" + Units.energyText(plan.trainingExtraKcal ?? 0))
             }
-            .disabled(shiftLocked)
-            if shiftLocked {
-                VStack(alignment: .leading, spacing: 6) {
-                    Label(T("prot4.train.locked"), systemImage: "lock")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    NavigationLink {
-                        GoalFineTuneView(focus: .budget)
-                    } label: {
-                        Text(T("prot4.train.toWeek")).font(.footnote.weight(.semibold))
-                    }
-                }
-            }
-            // Zuschlag und Umverteilung nie zugleich (G-29): sagen, was eben ausgeschaltet wurde oder gerade gilt.
-            if let trainingNote {
-                Label(trainingNote, systemImage: "info.circle")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            } else if shiftLocked && !(plan.trainingWeekdays ?? []).isEmpty {
-                Label(T("g29.exclusive.shiftOn"), systemImage: "info.circle")
+            // Gilt zugleich eine eigene Wochenverteilung, sagt ein Satz, wie beides zusammenwirkt.
+            if TrainingBudget.shiftActive(plan) && plan.usesWeekShift {
+                Label(T("dec5.train.withShift"), systemImage: "info.circle")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -181,8 +193,8 @@ struct TrainingDaysView: View {
             let base: Double = plan.kcalTarget
             let active: Bool = !(plan.trainingWeekdays ?? []).isEmpty && extra > 0
             let first: String = active ? T("training.footer.on", (base + extra).whole, base.whole) : T("training.footer.off")
-            // Zuschlag oben drauf (G-29): kein anderer Tag bekommt deshalb weniger; Umverteilen ist ein eigener Regler.
-            Text(first + " " + T("g29.training.onTop"))
+            // Zuschlag oben drauf: kein anderer Tag bekommt deshalb weniger, die Woche wird nie umverteilt.
+            Text(first + " " + T("dec5.train.onTop"))
         }
     }
 }

@@ -79,6 +79,8 @@ enum GatedOutput: String, CaseIterable {
     case homeWidget, lockWidget, siri, watch
     case notifyMeal, notifyWeigh, notifyCheck, notifyBadges
     case shareExport, importPreview, purchaseHints, help
+    /// Definieren (Mini-Cut, Entscheidung 30.11.2026, Punkt 9): im Schutzfall gar nicht sichtbar.
+    case defineMode
     /// Offene Funktion (A 3): nie sichtbar, in keinem Zustand.
     case openFunction
 }
@@ -102,8 +104,11 @@ enum GateDisplay: Equatable {
 enum GateAction: String, CaseIterable {
     case acceptGoalSuggestion, paceAboveLimit, enableBalance, enableBodyPhotos, enableBeforeAfter
     case enableWaterGoal, enableStepGoal, enableBadges, upgradePlate, highFilter
-    /// Schritte in der Verbrauchsrechnung (121): offen, kein Schalter; im Schutzfall nie wirksam.
+    /// Schritte in der Verbrauchsrechnung (121, entschieden 30.11.2026): sichtbarer Schalter, ab Werk aus; im Schutzfall
+    /// nie wirksam, auch wenn früher eingeschaltet.
     case stepsInExpenditure
+    /// Definieren beginnen (Punkt 9): nie im Schutzfall.
+    case startDefine
     /// Zahlenarme Ansicht ausschalten: im Schutzfall fest an.
     case endFewNumbers
     /// Ziel, Tagesziele und Zielberechnung ändern: bei Sperre nur lesen.
@@ -115,7 +120,7 @@ enum ProtectionGate {
     static let hiddenInProtection: Set<GatedOutput> = [
         .yesterdayQuestion, .weighStep, .calendarWeighDot, .upgradePlate, .timeSuggestions, .highFilter, .ideas,
         .progressTrend, .forecast, .weeklyCheck, .expenditure, .balance, .nutrients, .bodyPhotos, .bodyCompare,
-        .waterSteps, .badges, .notifyWeigh, .notifyCheck, .notifyBadges, .purchaseHints
+        .waterSteps, .badges, .notifyWeigh, .notifyCheck, .notifyBadges, .purchaseHints, .defineMode
     ]
 
     /// Tragen keine Zahl oder bleiben in der zahlenarmen Ansicht „wie normal“ (V3, Spalte Zahlenarm).
@@ -150,7 +155,7 @@ enum ProtectionGate {
     /// Darf ausgelöst werden? Gesperrte Tasten erscheinen nicht; Suche und Direktlink lösen sie auch nicht aus.
     static func mayTrigger(_ action: GateAction, _ state: GateState) -> Bool {
         switch action {
-        case .stepsInExpenditure: return false
+        case .stepsInExpenditure, .startDefine: return !state.protection
         case .acceptGoalSuggestion: return !state.protection && !state.paused && !state.goalLocked
         case .changeGoal: return !state.goalLocked
         case .endFewNumbers: return !state.protection

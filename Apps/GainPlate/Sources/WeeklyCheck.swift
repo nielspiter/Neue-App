@@ -12,7 +12,10 @@ struct WeeklyCheck: Equatable {
     /// `paused`: Der Nutzer hat den Abgleich pausiert (Einstellungen). `adjustmentOff`: Anpassung nach Gewicht ist aus.
     /// In beiden Fällen kein Vorschlag, nur was Waage und Tagebuch zeigen.
     /// `locked`: „Ziel sperren“ ist an (G-29). Nie ein Vorschlag, bis die Sperre gelöst ist.
-    enum Kind: Equatable { case raise, lower, keep, tooFewLoggedDays, protected, manualProgram, locked, paused, adjustmentOff }
+    /// `defineEnded`: Die begrenzte Zeit „Definieren“ ist um. Kein Vorschlag, nur „Zurück zum Aufbau“ (Punkt 9).
+    enum Kind: Equatable {
+        case raise, lower, keep, tooFewLoggedDays, protected, manualProgram, locked, paused, adjustmentOff, defineEnded
+    }
 
     let kind: Kind
     /// Tatsächliche Zunahme in kg pro Woche (Trend aus den Einträgen).
@@ -35,6 +38,8 @@ struct WeeklyCheck: Equatable {
     let loggedDays: Int
     /// So viele Tage mit Einträgen braucht ein Vorschlag.
     let neededLoggedDays: Int
+    /// „Ziel vorausdenken“ (122): so viele kcal sind im Vorschlag schon für den Anstieg des Verbrauchs eingeplant.
+    var anticipatedKcal: Double = 0
 
     /// Gibt es einen Vorschlag zum Übernehmen?
     var suggestsChange: Bool { kind == .raise || kind == .lower }
@@ -61,6 +66,7 @@ struct WeeklyCheck: Equatable {
     /// sie zählen nicht als brauchbar (G-A3). Tage ohne Eintrag zählen ohnehin nie, schon gar nicht als 0 kcal.
     static func evaluate(plan: GainPlan, weights: [(date: Date, kg: Double)], mealDates: [Date],
                          incompleteDays: Set<String> = [], settings: WeeklyCheckSettings = WeeklyCheckSettings(),
+                         anticipates: Bool = ExpenditureSettings.load().anticipatesGoal,
                          now: Date = .now, calendar: Calendar = .current) -> WeeklyCheck? {
         let start = Calendar.current.date(byAdding: .day, value: -window, to: now) ?? now
         let recent = weights.filter { $0.date >= start && $0.date <= now && $0.kg > 0 }.sorted { $0.date < $1.date }
@@ -89,9 +95,18 @@ struct WeeklyCheck: Equatable {
         }
         // Bei Essstörung in der Vorgeschichte schlägt die App nie vor, weniger zu essen.
         if delta < 0, plan.edCaution { delta = 0 }
+        // Definieren (Punkt 9): der Abstand ist fest gedeckelt; der Abgleich schlägt dort nie „weniger“ vor (kein Druck).
+        if delta < 0, plan.isDefining { delta = 0 }
+        // „Ziel vorausdenken“ (122, Schalter, ab Werk aus): ein Vorschlag zum Erhöhen plant den Anstieg des Verbrauchs
+        // durch das geplante Zunehmen der nächsten vier Wochen schon mit ein. Nie beim Halten oder Definieren.
+        var anticipated = 0.0
+        if anticipates, delta > 0 {
+            anticipated = GoalAnticipation.kcal(plan: plan)
+            delta += anticipated
+        }
 
-        // Untergrenze: nie unter den 1,2-fachen Grundumsatz beim aktuellen Gewicht.
-        let floor = (GainPlan.bmr(sex: plan.sex, weight: last.kg, heightCm: plan.heightCm, age: plan.age) * 1.2 / 10).rounded() * 10
+        // Untergrenze (Stufe wählbar, nie „keine“): nie unter Grundumsatz × Faktor beim aktuellen Gewicht.
+        let floor = KcalFloor.kcal(plan: plan, currentKg: last.kg)
         let target = max(plan.kcalTarget + delta, floor)
         delta = target - plan.kcalTarget
         var kind: Kind = delta > 0 ? .raise : delta < 0 ? .lower : .keep
@@ -114,6 +129,10 @@ struct WeeklyCheck: Equatable {
             // Ziel gesperrt (G-29): Tatsachen ja, Änderung nie.
             kind = .locked
             delta = 0
+        } else if DefineRules.isOver(plan, now: now) {
+            // Definieren ist um: kein neues Ziel, nur der klare Weg zurück zum Aufbau.
+            kind = .defineEnded
+            delta = 0
         } else if settings.isPaused(now: now, calendar: calendar) {
             kind = .paused
             delta = 0
@@ -124,10 +143,12 @@ struct WeeklyCheck: Equatable {
             kind = .tooFewLoggedDays
             delta = 0
         }
+        let shownAnticipation: Double = kind == .raise ? min(anticipated, max(delta, 0)) : 0
         return WeeklyCheck(kind: kind, actualPerWeek: perWeek, plannedPerWeek: planned, deltaKcal: delta,
                            newTarget: plan.kcalTarget + delta, oldTarget: plan.kcalTarget,
                            periodStart: first.date, periodEnd: now, periodDays: periodDays,
-                           weighIns: recent.count, loggedDays: loggedDays, neededLoggedDays: needed)
+                           weighIns: recent.count, loggedDays: loggedDays, neededLoggedDays: needed,
+                           anticipatedKcal: shownAnticipation)
     }
 
     /// Kalendertage mit mindestens einem Eintrag zwischen `start` und `end`, ohne die Tage in `excluding`

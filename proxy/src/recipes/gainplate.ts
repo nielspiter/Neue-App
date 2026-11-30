@@ -6,8 +6,9 @@ const nutrients = { kcal: num, protein_g: num, carbs_g: num, fat_g: num };
 export const recipe: AnalysisRecipe = {
   id: "gainplate",
   schemaName: "meal_analysis",
-  /** 2: Portions-Rückfrage (household_measure, main_uncertainty). 3: Größenbezug (size_anchor). 4: kleine Mengen zählen. Siehe Apps/GainPlate/G15-HEBEL.md. */
-  version: "4",
+  /** 2: Portions-Rückfrage (household_measure, main_uncertainty). 3: Größenbezug (size_anchor). 4: kleine Mengen zählen. Siehe Apps/GainPlate/G15-HEBEL.md.
+   *  5: weitere Foto-Arten über `scan_kind` (menu, products, recipe) und Portionen eines Rezepts (servings). */
+  version: "5",
   /** Eintragen per Text ohne Foto („2 Scheiben Brot mit Käse“), Text steht in context.description. */
   allowsTextOnly: true,
   schema: obj({
@@ -24,6 +25,8 @@ export const recipe: AnalysisRecipe = {
     main_uncertainty: oneOf("portion", "fat", "none"),
     // Woran die Größe gemessen wurde (Gabel, Hand, Tellerrand, Verpackung); leer = kein Bezug, dann nie "high".
     size_anchor: str,
+    // Portionen eines Rezepts (scan_kind "recipe"); sonst 1.
+    servings: num,
     gain_tip: str,
     note: str,
   }),
@@ -32,7 +35,8 @@ Look at the photo and estimate what is on the plate, the portion size in grams a
 Rules:
 - Be realistic. Use typical restaurant/home portions when unsure and use visible cues (plate size, cutlery, packaging) to judge size.
 - If the photo shows no food or drink, set is_food to false, use empty items and zero totals.
-- An empty or nearly empty plate, bowl or packaging (only crumbs, sauce traces or scraps, together clearly under about 50 kcal), a menu, a recipe page or a picture of food on a screen is NOT a meal to log: is_food false.
+- An empty or nearly empty plate, bowl or packaging (only crumbs, sauce traces or scraps, together clearly under about 50 kcal), a menu, a recipe page or a picture of food on a screen is NOT a meal to log: is_food false. Exception: when the user message names a scan kind (menu, products or recipe), follow the rules for that scan kind instead.
+- servings: 1 for a plate or a meal. Only for the scan kind recipe: the number of servings the recipe makes.
 - When is_food is false: meal_name says briefly what is shown, gain_tip is an empty string, confidence is "low".
 - Consistency: the same photo must give the same numbers. Estimate grams from fixed anchors (dinner plate about 26 cm, bowl about 15 cm, fork about 19 cm, slice of bread about 40 g, egg about 55 g), round each item to 10 g and use standard nutrition values (USDA / BLS) for the named food, not a guess of your own.
 - Photo estimates tend to come out too low on full plates. Use these fixed anchors so the same plate always gets the same grams: a heaped portion holds about 1.5 times a flat one of the same area; a palm-sized cooked piece of meat or fish is 130 g; a chicken thigh with bone has 130 g edible; a handful of nuts is 30 g; a quarter avocado is 40 g; 10 olives are 40 g; a thin slice of cheese is 20 g. List energy-dense items (nuts, seeds, cheese, avocado, olives, bacon, sausage, poultry skin, fatty fish, fried potatoes) as separate items when visible.
@@ -56,13 +60,41 @@ Rules:
 - note: one short sentence on what made the estimate uncertain, or an empty string.
 - Write meal_name, item names, household_measure, size_anchor, confidence_reason, gain_tip and note in ${languageName(language)}. Numbers are plain numbers without units.`,
   userText: (ctx) => {
-    const lines = [ctx.input === "text" ? "Estimate this meal from the user's text. No photo is attached." : "Estimate this meal."];
+    const kind = SCAN_KINDS[ctx.scan_kind ?? ""];
+    const lines = kind
+      ? [kind, ...(ctx.input === "text" ? ["No photo is attached; use the user's text only."] : [])]
+      : [ctx.input === "text" ? "Estimate this meal from the user's text. No photo is attached." : "Estimate this meal."];
     if (ctx.description) lines.push(`The user describes it as: "${ctx.description}".`);
     if (ctx.remaining_kcal) lines.push(`Today the user still needs about ${ctx.remaining_kcal} kcal and ${ctx.remaining_protein ?? "?"} g protein; use this only for the tip.`);
     return lines.join("\n");
   },
   // Feste Rechenregeln nach der KI (ohne Mehrkosten): gleiche Posten ergeben gleiche Zahlen, Summe stimmt immer.
-  finalize: (result) => finalizeMeal(result),
+  finalize: (result, ctx) => finalizeMeal(result, ctx),
+};
+
+/**
+ * Weitere Foto-Arten der App (Entscheidung 30.11.2026, Nr. 48, 49, 80). Die App bucht nichts davon ungefragt:
+ * Speisekarte und Packungen werden einzeln bestätigt, ein Rezept wird vor dem Speichern geprüft.
+ */
+export const SCAN_KINDS: Record<string, string> = {
+  menu: [
+    "Scan kind: menu. The photo shows a restaurant menu, not a plate.",
+    "List each dish you can read on the menu as one item (at most 20): the dish name as written, one typical restaurant portion in grams and its nutrients.",
+    "These are only suggestions; the user will confirm what they actually ate. Set is_food to true when at least one dish can be read, otherwise false.",
+    "confidence is never \"high\" (nothing is on a plate), size_anchor is an empty string, servings is 1, mixed_dish follows the dishes.",
+  ].join("\n"),
+  products: [
+    "Scan kind: products. The photo shows one or more packaged, branded food or drink products.",
+    "List each distinct product as its own item (at most 12): brand and product name as printed, one usual serving in grams (or the printed serving size) and its nutrients for that serving, using printed nutrition facts when they are readable.",
+    "The user confirms each product separately. Set is_food to true when at least one product can be identified, otherwise false.",
+    "size_anchor is \"packaging\" when a printed size was used, otherwise an empty string; servings is 1.",
+  ].join("\n"),
+  recipe: [
+    "Scan kind: recipe. The photo or text shows a recipe (a recipe page, a card, a screenshot or a list of ingredients), not a plate.",
+    "List every ingredient of the WHOLE recipe as one item with its amount in grams (convert cups, spoons and pieces to grams) and its nutrients for that amount.",
+    "meal_name is the name of the dish. servings is the number of servings the recipe states; if none is stated, estimate a sensible number.",
+    "Set is_food to true when ingredients can be read, otherwise false. confidence is never \"high\", size_anchor is an empty string, main_uncertainty is \"none\", gain_tip may be an empty string.",
+  ].join("\n"),
 };
 
 /** Getränke mit Alkohol: dort stimmt 4/4/9 nicht (Alkohol hat 7 kcal/g), die kcal der KI bleiben. */
@@ -77,11 +109,14 @@ const round = (v: unknown, step: number) => {
  * Nachschritt: Gramm auf 10 g, Nährwerte auf 1 g, kcal je Posten aus Eiweiß/Kohlenhydraten/Fett (4/4/9) auf 5 kcal,
  * Summe = Posten. Kein Essen → alles null und kein Tipp.
  */
-export function finalizeMeal(raw: unknown): unknown {
+export function finalizeMeal(raw: unknown, ctx: Record<string, string> = {}): unknown {
   const r = raw as any;
   if (!r || typeof r !== "object") return raw;
   if (typeof r.size_anchor !== "string") r.size_anchor = "";
   r.size_anchor = r.size_anchor.trim();
+  // Portionen nur beim Rezept (1 bis 20, ganze Zahl), sonst immer 1.
+  const servings = typeof r.servings === "number" && Number.isFinite(r.servings) ? Math.round(r.servings) : 1;
+  r.servings = ctx.scan_kind === "recipe" ? Math.min(Math.max(servings, 1), 20) : 1;
   if (!r.is_food) {
     r.main_uncertainty = "none";
     r.items = [];
@@ -101,8 +136,9 @@ export function finalizeMeal(raw: unknown): unknown {
   }
   // Ohne gültige Angabe (z. B. anderer Anbieter) entscheidet die App nach hidden_fat wie bei älteren Antworten.
   if (!["portion", "fat", "none"].includes(r.main_uncertainty)) delete r.main_uncertainty;
-  // Ohne Größenbezug nie "high" (G-15-Hebel 2).
+  // Ohne Größenbezug nie "high" (G-15-Hebel 2). Speisekarte und Rezept zeigen keinen Teller: nie "high".
   if (r.confidence === "high" && r.size_anchor === "") r.confidence = "medium";
+  if (r.confidence === "high" && (ctx.scan_kind === "menu" || ctx.scan_kind === "recipe")) r.confidence = "medium";
   if (r.confidence === "high") r.main_uncertainty = "none";
   if (items.length > 0) {
     const sum = (k: string) => items.reduce((a: number, it: any) => a + (it[k] ?? 0), 0);

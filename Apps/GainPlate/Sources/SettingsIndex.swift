@@ -82,6 +82,8 @@ enum SettingsIndex {
         case diaryDay
         /// Fortschritt › Gewicht (`FS-GEW`), Stammplatz des einen Gewichtseditors `FS-WIEG`.
         case weight
+        /// App und Daten › Eintragen (`AD-EIN`, B5 Gruppe 6): Eintrage-Einstellungen (Alkohol, 33).
+        case logging
 
         var id: String { rawValue }
 
@@ -96,7 +98,7 @@ enum SettingsIndex {
         /// Liegt in „App und Daten“ (Plan, oben rechts).
         var isAppData: Bool {
             switch self {
-            case .help, .subscription, .reminders, .connections, .display, .data: return true
+            case .help, .subscription, .reminders, .connections, .display, .logging, .data: return true
             default: return false
             }
         }
@@ -117,6 +119,7 @@ enum SettingsIndex {
             case .diaryDisplay: return T("plan3.diary.area")
             case .diaryDay: return T("own4.area.diaryDay")
             case .weight: return T("casc3.area.weight")
+            case .logging: return T("dec5.area.logging")
             }
         }
 
@@ -181,6 +184,8 @@ enum SettingsPage: String, CaseIterable, Identifiable, Hashable {
     /// Erfassungsstand (Suchprobe „Fastentag“ → „Nichts gegessen“), `TB-SUM` Tagessumme, `AD-DATEN` Datenblatt und
     /// `AD-SICH-EIN` der eine Import (Suchprobe „umziehen“, „Backup“).
     case fixedMeals, planMeal, diaryState, diarySum, dataSheet, restore
+    /// Entschieden 30.11.2026: `AD-NAME` Profilname (34) und `AD-EIN` Eintrage-Einstellungen (Alkohol, 33).
+    case profileName, logSettings
 
     /// Seiten mit Texten unter `own4.page.` (F8/F9).
     private var isOwn4: Bool {
@@ -197,6 +202,8 @@ enum SettingsPage: String, CaseIterable, Identifiable, Hashable {
         switch self {
         case .fewNumbers: return T("prot4.page.fewNumbers")
         case .weighIn: return T("prot4.page.weighIn")
+        case .profileName: return T("dec5.page.profileName")
+        case .logSettings: return T("dec5.page.logSettings")
         default: return isOwn4 ? T("own4.page.\(rawValue)") : T("plan3.page.\(rawValue)")
         }
     }
@@ -205,6 +212,8 @@ enum SettingsPage: String, CaseIterable, Identifiable, Hashable {
         switch self {
         case .fewNumbers: return T("prot4.page.fewNumbers.d")
         case .weighIn: return T("prot4.page.weighIn.d")
+        case .profileName: return T("dec5.page.profileName.d")
+        case .logSettings: return T("dec5.page.logSettings.d")
         default: return isOwn4 ? T("own4.page.\(rawValue).d") : T("plan3.page.\(rawValue).d")
         }
     }
@@ -248,6 +257,8 @@ enum SettingsPage: String, CaseIterable, Identifiable, Hashable {
         case .diarySum: return "sum"
         case .dataSheet: return "hand.raised"
         case .restore: return "arrow.down.doc"
+        case .profileName: return "person.text.rectangle"
+        case .logSettings: return "square.and.pencil"
         }
     }
 

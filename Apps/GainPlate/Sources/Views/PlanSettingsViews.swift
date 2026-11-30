@@ -29,8 +29,6 @@ struct WeekBudgetContent: View {
     var showsPurpose: Bool = true
     /// Betrag der Vorlagen (kcal mehr an den gewählten Tagen).
     @State private var amount: Double = 300
-    /// Hinweis, wenn das Einschalten den Trainingstag-Zuschlag ausgeschaltet hat (G-29).
-    @State private var note: String?
 
     var body: some View {
         Group {
@@ -134,7 +132,7 @@ struct WeekBudgetContent: View {
 
     private func shiftCard(_ plan: GainPlan) -> some View {
         let on = plan.weekShift != nil
-        let training = plan.trainingWeekdays ?? []
+        let trainingOn: Bool = TrainingBudget.extraActive(plan)
         return Card {
             VStack(alignment: .leading, spacing: 12) {
                 Toggle(isOn: Binding(get: { on }, set: { value in setShift(value ? WeekBudget.zero() : nil) })) {
@@ -145,33 +143,22 @@ struct WeekBudgetContent: View {
                     }
                 }
                 .tint(theme.accent)
-                if !on && TrainingBudget.extraActive(plan) {
-                    Text(T("g29.exclusive.extraOn")).font(.footnote).foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+                // Training verteilt die Woche nie um (Entscheidung 30.11.2026, Punkt 4): hier steht nur die eigene Wahl.
+                Text(trainingOn ? T("dec5.budget.training.on") : T("dec5.budget.training.off"))
+                    .font(.footnote).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
                 if on {
                     Divider()
                     Stepper(value: $amount, in: 100...WeekBudget.maxShift, step: WeekBudget.step) {
                         LabeledContent(T("gx.budget.amount"), value: "+\(amount.whole) kcal")
                     }
                     HStack(spacing: 8) {
-                        ForEach(WeekBudget.availablePresets(plan: plan)) { preset in
+                        ForEach(WeekBudget.presets) { preset in
                             presetButton(presetTitle(preset), preset, plan)
                         }
                     }
                     Text(T("gx.budget.presets.d")).font(.footnote).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
-                    // Zwei getrennte Regler (G-29): der Trainingstag-Zuschlag kommt oben drauf, hier wird nur umverteilt.
-                    if let note {
-                        Label(note, systemImage: "info.circle")
-                            .font(.footnote)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    if !training.isEmpty {
-                        Text(plan.isMaintaining ? T("g29.budget.training.maintain") : T("g29.budget.training.gain"))
-                            .font(.footnote).foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
                 }
             }
         }
@@ -180,7 +167,6 @@ struct WeekBudgetContent: View {
     private func presetTitle(_ preset: WeekBudget.Preset) -> String {
         switch preset {
         case .weekend: return T("gx.budget.preset.weekend")
-        case .training: return T("gx.budget.preset.training")
         case .even: return T("gx.budget.preset.even")
         }
     }
@@ -188,7 +174,7 @@ struct WeekBudgetContent: View {
     private func presetButton(_ title: String, _ preset: WeekBudget.Preset, _ plan: GainPlan) -> some View {
         Button(title) {
             let limits = WeekBudget.limits(dayBase: WeekBudget.dayBase(plan: plan))
-            setShift(WeekBudget.preset(preset, amount: amount, trainingWeekdays: plan.trainingWeekdays ?? [], limits: limits))
+            setShift(WeekBudget.preset(preset, amount: amount, limits: limits))
             Haptics.tick()
         }
         .buttonStyle(.bordered)
@@ -237,10 +223,8 @@ struct WeekBudgetContent: View {
 
     private func setShift(_ shifts: [Double]?) {
         guard let plan = planStore.plan else { return }
-        // Zuschlag und Umverteilung nie zugleich (G-29): Einschalten nimmt den Zuschlag zurück und sagt es.
-        let result = TrainingBudget.settingShift(shifts, on: plan)
-        planStore.plan = result.plan
-        if result.turnedOffExtra { note = T("g29.exclusive.extraOff") }
+        // Eigene Verteilung; der Trainingstag-Zuschlag bleibt unverändert oben drauf.
+        planStore.plan = TrainingBudget.settingShift(shifts, on: plan)
     }
 }
 
@@ -417,7 +401,11 @@ struct ExpenditureSettingsView: View {
 /// Abschnitte zur Rechnung für den Verbrauch (neue Basis, Startwert, fester Wert). Eigene Seite und Abschnitt in
 /// „Feineinstellungen zum Ziel“.
 struct ExpenditureSections: View {
+    @Environment(PlanStore.self) private var planStore
     @AppStorage(ExpenditureSettings.storageKey) private var data = Data()
+    @AppStorage(HealthSettings.readSteps) private var readsSteps = false
+    /// Schnitt der Schritte der letzten 14 Tage (nur zur Anzeige; gemerkt in `StepsActivity`).
+    @State private var stepsAverage: Double? = StepsActivity.stored()
 
     private var settings: ExpenditureSettings { ExpenditureSettings.decode(data) }
 
@@ -472,11 +460,74 @@ struct ExpenditureSections: View {
             } footer: {
                 Text(T("gx.exp.fixed.d"))
             }
+            stepsSection(s)
+            anticipateSection(s)
             if !s.isDefault {
                 Section {
                     Button(T("gx.exp.reset")) { data = ExpenditureSettings().encoded }
                 }
             }
+        }
+        .task(id: s.countsSteps && readsSteps) {
+            guard s.countsSteps, readsSteps else { return }
+            let days: [HealthMerge.Reading] = await HealthBridge.dailySteps(days: StepsActivity.days)
+            let average: Double? = HealthMerge.averageSteps(days)
+            StepsActivity.store(average)
+            stepsAverage = average
+        }
+    }
+
+    /// „Schritte berücksichtigen“ (121, entschieden 30.11.2026): sichtbarer Schalter mit Erklärung, ab Werk aus.
+    /// Im Schutzfall nicht einschaltbar und nie wirksam, auch wenn früher eingeschaltet (V3).
+    @ViewBuilder
+    private func stepsSection(_ s: ExpenditureSettings) -> some View {
+        let gate: GateState = GateState.current(plan: planStore.plan)
+        let allowed: Bool = ProtectionGate.mayTrigger(.stepsInExpenditure, gate)
+        Section {
+            Toggle(T("dec5.steps.toggle"), isOn: Binding(
+                get: { s.countsSteps && allowed },
+                set: { on in update { $0.usesSteps = on ? true : nil } }
+            ))
+            .disabled(!allowed)
+            if !allowed {
+                Text(T("dec5.steps.protected")).font(.footnote).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else if s.countsSteps && !readsSteps {
+                Text(T("dec5.steps.needHealth")).font(.footnote).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                NavigationLink(T("dec5.steps.toHealth")) { HealthSettingsView() }
+                    .font(.footnote.weight(.semibold))
+            } else if s.countsSteps, let average = stepsAverage {
+                let factor: Double = StepsActivity.factor(averageSteps: average)
+                Text(T("dec5.steps.now", average.whole, factor.formatted(.number.precision(.fractionLength(2)))))
+                    .font(.footnote).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        } header: {
+            Text(T("dec5.steps.title"))
+        } footer: {
+            Text(T("dec5.steps.d"))
+        }
+    }
+
+    /// „Ziel vorausdenken“ (122, entschieden 30.11.2026): sichtbarer Schalter mit Erklärung, ab Werk aus.
+    @ViewBuilder
+    private func anticipateSection(_ s: ExpenditureSettings) -> some View {
+        let extra: Double = planStore.plan.map { GoalAnticipation.kcal(plan: $0) } ?? 0
+        Section {
+            Toggle(T("dec5.ahead.toggle"), isOn: Binding(
+                get: { s.anticipatesGoal },
+                set: { on in update { $0.anticipates = on ? true : nil } }
+            ))
+            if s.anticipatesGoal {
+                Text(extra > 0 ? T("dec5.ahead.now", extra.whole) : T("dec5.ahead.inactive"))
+                    .font(.footnote).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        } header: {
+            Text(T("dec5.ahead.title"))
+        } footer: {
+            Text(T("dec5.ahead.d"))
         }
     }
 }

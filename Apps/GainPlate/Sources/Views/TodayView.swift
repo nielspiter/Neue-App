@@ -60,6 +60,8 @@ struct TodayView: View {
     private var kcalTarget: Double { DayTargets.make(plan: planStore.plan, on: day).kcal }
     private var proteinTarget: Double { DayTargets.make(plan: planStore.plan, on: day).protein }
     private var streak: Int { Streaks.compute(dates: meals.map(\.date)).current }
+    /// Profilname (34): nur für die Anrede, liegt nur auf diesem iPhone (`AD-NAME`).
+    @AppStorage(ProfileName.storageKey) private var profileName = ""
 
     /// Für das Startbildschirm-Widget: immer der heutige Tag.
     private var widgetValues: GainWidgetValues {
@@ -98,6 +100,11 @@ struct TodayView: View {
             ScrollViewReader { reader in
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
+                    if !ProfileName.clean(profileName).isEmpty {
+                        Text(T("dec5.name.greeting", ProfileName.clean(profileName)))
+                            .font(.title3.weight(.semibold))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                     PurposeHeader(text: T("casc3.today.purpose"))
                     if router.showsNeutralNotice {
                         DeepLinkNoticeRow { router.showsNeutralNotice = false }

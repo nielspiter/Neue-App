@@ -450,9 +450,12 @@ enum NutrientPins {
     }
 }
 
-/// Schnell-Eintrag: Feld „Alkohol“ an oder aus.
+/// Alkohol (33, entschieden 30.11.2026): beide Schalter stehen nur unter App und Daten › Eintragen (`AD-EIN`, D-33).
+/// `alcoholFieldKey`: Feld „Alkohol“ im Schnellwert (ab Werk aus). `alcoholShownKey`: Zeile „Alkohol“ in der
+/// Nährstoff-Übersicht (ab Werk an, wie bisher).
 enum NutrientPrefs {
     static let alcoholFieldKey = "gain.nutrients.alcoholField"
+    static let alcoholShownKey = "gain.nutrients.alcoholShown"
 
     /// Kalorien aus Eiweiß, Kohlenhydraten, Fett und Alkohol (4 / 4 / 9 / 7 kcal je Gramm), auf 5 gerundet.
     static func kcal(protein: Double, carbs: Double, fat: Double, alcohol: Double) -> Double {

@@ -833,6 +833,18 @@ struct WeeklyCheckCard: View {
         case .adjustmentOff:
             Text(T("gx.weekly.adjustOff")).font(.system(.subheadline))
                 .fixedSize(horizontal: false, vertical: true)
+        case .defineEnded:
+            // Definieren ist um (Punkt 9): kein neues Ziel, nur der klare Weg zurück zum Aufbau.
+            Text(T("dec5.weekly.defineEnded")).font(.system(.subheadline))
+                .fixedSize(horizontal: false, vertical: true)
+            Button(T("dec5.define.back")) {
+                if let plan = planStore.plan { planStore.plan = GoalModes.endDefining(plan) }
+                weeklyHandled = Date().timeIntervalSince1970
+                checkEarly = false
+                Haptics.success()
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(theme.accent)
         case .keep:
             Text(T("weekly.keep", check.newTarget.whole)).font(.system(.subheadline, weight: .semibold))
                 .fixedSize(horizontal: false, vertical: true)
@@ -854,6 +866,12 @@ struct WeeklyCheckCard: View {
             Text(T("weekly.compare", check.oldTarget.whole, check.newTarget.whole))
                 .font(.system(.subheadline, weight: .semibold).monospacedDigit())
                 .fixedSize(horizontal: false, vertical: true)
+            // „Ziel vorausdenken“ (122): sichtbar sagen, welcher Teil vorausgedacht ist, nie eine verborgene Korrektur.
+            if check.anticipatedKcal > 0 {
+                Text(T("dec5.weekly.ahead", check.anticipatedKcal.whole))
+                    .font(.footnote).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             weeklyBasis(check)
             HStack {
                 Button(T("weekly.apply")) {

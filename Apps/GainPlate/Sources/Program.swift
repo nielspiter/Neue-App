@@ -144,8 +144,8 @@ extension GainPlan {
     func budgetShift(on date: Date, calendar: Calendar = .current) -> Double {
         guard let shifts = weekShift, shifts.count == 7 else { return 0 }
         guard activeStyle(on: date, calendar: calendar) != .manual, Protection.allowsBudgetShift(plan: self) else { return 0 }
-        // Nie beides zugleich (G-29): Ist der Trainingstag-Zuschlag an (ältere Pläne), gilt nur er.
-        guard !TrainingBudget.extraActive(self) else { return 0 }
+        // Die Verteilung ist eine eigene Wahl und hängt nicht am Training (Entscheidung 30.11.2026, Punkt 4): ein
+        // Trainingstag-Zuschlag kommt getrennt oben drauf (`trainingExtra`), keines schaltet das andere aus.
         if let since = weekShiftSince, date < calendar.startOfDay(for: since) { return 0 }
         let index = calendar.component(.weekday, from: date) - 1
         return shifts.indices.contains(index) ? shifts[index] : 0
@@ -166,7 +166,7 @@ extension GainPlan {
     func targets(on date: Date, calendar: Calendar = .current) -> DayMacros {
         switch activeStyle(on: date, calendar: calendar) {
         case .guided:
-            // Trainingstag-Zuschlag plus Verschiebung im Wochenbudget (Summe der Woche bleibt gleich).
+            // Eigene Wochenverteilung (Summe der Woche bleibt gleich) plus Trainingstag-Zuschlag oben drauf.
             let extra: Double = trainingExtra(on: date, calendar: calendar) + budgetShift(on: date, calendar: calendar)
             let base: Double = kcalTarget
             let protein: Double = proteinTarget

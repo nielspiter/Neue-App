@@ -10,6 +10,9 @@ struct ProgressPhotosCard: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \ProgressPhoto.date) private var photos: [ProgressPhoto]
     @Query(sort: \WeightEntry.date) private var weights: [WeightEntry]
+    @Environment(PlanStore.self) private var planStore
+    /// Vorher-Nachher-Bild (164): entsteht nur auf Tipp, geteilt wird nur über „Teilen“.
+    @State private var showsBeforeAfter = false
 
     @State private var pickerItem: PhotosPickerItem?
     @State private var opened: ProgressPhoto?
@@ -25,6 +28,17 @@ struct ProgressPhotosCard: View {
                 if let first = photos.first, let last = photos.last, photos.count > 1 {
                     compare(first, last)
                     strip
+                    if BeforeAfter.allowed(GateState.current(plan: planStore.plan)),
+                       BeforeAfter.pair(photos, date: { $0.date }) != nil {
+                        Button {
+                            showsBeforeAfter = true
+                        } label: {
+                            Label(T("dec5.ba.make"), systemImage: "rectangle.split.2x1")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.bordered)
+                        .tint(theme.accent)
+                    }
                 } else if let only = photos.first {
                     thumbnail(only, height: 220)
                     Text(T("photos.one")).font(.subheadline).foregroundStyle(.secondary)
@@ -52,6 +66,24 @@ struct ProgressPhotosCard: View {
         }
         .sheet(item: $opened) { photo in
             PhotoDetail(photo: photo, files: files)
+        }
+        .task {
+            // Nur Bildschirmfotos (`-shotBeforeAfter YES`, Bild 15k): gleiche Prüfung wie der Knopf.
+            guard ScreenshotSupport.showsBeforeAfter else { return }
+            try? await Task.sleep(nanoseconds: 800_000_000)
+            if BeforeAfter.allowed(GateState.current(plan: planStore.plan)),
+               BeforeAfter.pair(photos, date: { $0.date }) != nil {
+                showsBeforeAfter = true
+            }
+        }
+        .sheet(isPresented: $showsBeforeAfter) {
+            if let pair = BeforeAfter.pair(photos, date: { $0.date }) {
+                let samples: [(date: Date, kg: Double)] = weights.map { (date: $0.date, kg: $0.kg) }
+                BeforeAfterSheet(before: pair.before, after: pair.after,
+                                 beforeKg: ProgressPhotoCompare.weight(near: pair.before.date, in: samples),
+                                 afterKg: ProgressPhotoCompare.weight(near: pair.after.date, in: samples),
+                                 files: files)
+            }
         }
     }
 

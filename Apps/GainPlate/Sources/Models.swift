@@ -244,16 +244,18 @@ struct MealAnalysis: Codable, Equatable {
     var mainUncertainty: String?
     /// Größenbezug, an dem die KI die Menge gemessen hat (Gabel, Hand, Tellerrand, Verpackung); leer, wenn keiner.
     var sizeAnchor: String?
+    /// Portionen eines Rezepts (80, Art „recipe“); beim Teller 1. Fehlt bei älteren Antworten (dann `nil`).
+    var servings: Double?
 
     enum CodingKeys: String, CodingKey {
         case isFood = "is_food", mealName = "meal_name", items, total, confidence, gainTip = "gain_tip", note
         case mixedDish = "mixed_dish", hiddenFat = "hidden_fat", confidenceReason = "confidence_reason"
-        case mainUncertainty = "main_uncertainty", sizeAnchor = "size_anchor"
+        case mainUncertainty = "main_uncertainty", sizeAnchor = "size_anchor", servings
     }
 
     init(isFood: Bool, mealName: String, items: [MealItem], total: Nutrients, confidence: String,
          gainTip: String, note: String, mixedDish: Bool = false, hiddenFat: String = "possible", confidenceReason: String = "",
-         mainUncertainty: String? = nil, sizeAnchor: String? = nil) {
+         mainUncertainty: String? = nil, sizeAnchor: String? = nil, servings: Double? = nil) {
         self.isFood = isFood
         self.mealName = mealName
         self.items = items
@@ -266,6 +268,7 @@ struct MealAnalysis: Codable, Equatable {
         self.confidenceReason = confidenceReason
         self.mainUncertainty = mainUncertainty
         self.sizeAnchor = sizeAnchor
+        self.servings = servings
     }
 
     /// Neue Felder sind optional, damit ältere gespeicherte Antworten und das Demo-Ergebnis weiter lesbar sind.
@@ -283,6 +286,7 @@ struct MealAnalysis: Codable, Equatable {
         confidenceReason = try c.decodeIfPresent(String.self, forKey: .confidenceReason) ?? ""
         mainUncertainty = try c.decodeIfPresent(String.self, forKey: .mainUncertainty)
         sizeAnchor = try c.decodeIfPresent(String.self, forKey: .sizeAnchor)
+        servings = try c.decodeIfPresent(Double.self, forKey: .servings)
     }
 }
 

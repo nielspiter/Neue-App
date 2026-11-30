@@ -10,6 +10,8 @@ enum GoalModeText {
         case .locked: return T("g29.status.locked")
         case .maintaining: return T("g29.status.maintain")
         case .maintainingLocked: return T("g29.status.both")
+        case .defining: return T("dec5.status.define")
+        case .definingLocked: return T("dec5.status.defineLocked")
         }
     }
 }
@@ -21,14 +23,30 @@ struct GoalModeBadge: View {
     var body: some View {
         let status = GoalModes.status(plan)
         if status != .none {
-            Label(status == .maintaining ? T("g29.badge.maintain")
-                  : status == .locked ? T("g29.badge.locked") : T("g29.badge.both"),
-                  systemImage: status == .maintaining ? "equal.circle" : "lock.fill")
+            Label(badgeText(status), systemImage: badgeSymbol(status))
                 .font(.footnote.weight(.semibold))
                 .padding(.horizontal, 10)
                 .padding(.vertical, 6)
                 .background(Color.secondary.opacity(0.12), in: Capsule())
                 .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func badgeText(_ status: GoalModes.Status) -> String {
+        switch status {
+        case .maintaining: return T("g29.badge.maintain")
+        case .locked: return T("g29.badge.locked")
+        case .defining: return T("dec5.badge.define")
+        case .definingLocked: return T("dec5.badge.defineLocked")
+        default: return T("g29.badge.both")
+        }
+    }
+
+    private func badgeSymbol(_ status: GoalModes.Status) -> String {
+        switch status {
+        case .maintaining: return "equal.circle"
+        case .defining: return "arrow.down.right.circle"
+        default: return "lock.fill"
         }
     }
 }
@@ -40,6 +58,14 @@ struct GoalModeView: View {
     @Environment(PlanStore.self) private var planStore
     @Query(sort: \WeightEntry.date) private var weights: [WeightEntry]
     @Query(sort: \Meal.date) private var meals: [Meal]
+    @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
+    /// Gewählte Dauer für Definieren (Wochen).
+    @State private var defineWeeks: Int = DefineRules.defaultWeeks
+
+    private var gate: GateState {
+        GateState(status: CareStatus.current(plan: planStore.plan), fewNumbersChosen: fewNumbers,
+                  planLocked: planStore.plan?.isGoalLocked ?? false)
+    }
 
     private func currentKg(_ plan: GainPlan) -> Double {
         WeightTrend.smooth(weights.map { (date: $0.date, kg: $0.kg) }).last?.kg ?? plan.startWeight
@@ -59,6 +85,10 @@ struct GoalModeView: View {
                     PurposeHeader(text: T("g29.purpose"))
                     if Protection.showsSafetyNote(plan: plan) { GoalSafetyCard(plan: plan) }
                     phaseCard(plan)
+                    // Definieren (Punkt 9): im Schutzfall weder sichtbar noch auslösbar (V3).
+                    if plan.currentPhase == .gain && ProtectionGate.shows(.defineMode, gate) {
+                        defineCard(plan)
+                    }
                     lockCard(plan)
                     Card {
                         VStack(alignment: .leading, spacing: 8) {
@@ -86,10 +116,21 @@ struct GoalModeView: View {
         return Card {
             VStack(alignment: .leading, spacing: 10) {
                 Text(T("g29.phase.title")).font(theme.font(.headline, weight: .semibold))
-                Text(plan.isMaintaining ? T("g29.phase.now.maintain") : T("g29.phase.now.gain"))
+                Text(phaseNowText(plan))
                     .font(.subheadline)
                     .fixedSize(horizontal: false, vertical: true)
-                if !Protection.allowsMaintainPhase(plan: plan) && !plan.isMaintaining {
+                if plan.isDefining {
+                    // Klarer Weg zurück zum Aufbau, jederzeit (auch vor dem Ende).
+                    Text(DefineRules.isOver(plan) ? T("dec5.define.over") : T("dec5.define.back.d"))
+                        .font(.footnote).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Button(T("dec5.define.back")) {
+                        planStore.plan = GoalModes.endDefining(plan)
+                        Haptics.success()
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(theme.accent)
+                } else if !Protection.allowsMaintainPhase(plan: plan) && !plan.isMaintaining {
                     Text(T("g29.phase.protected")).font(.footnote).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 } else if plan.isMaintaining {
@@ -117,6 +158,60 @@ struct GoalModeView: View {
                     .buttonStyle(.bordered)
                     .tint(theme.accent)
                 }
+            }
+        }
+    }
+
+    private func phaseNowText(_ plan: GainPlan) -> String {
+        switch plan.currentPhase {
+        case .gain: return T("g29.phase.now.gain")
+        case .maintain: return T("g29.phase.now.maintain")
+        case .define:
+            let days: Int = DefineRules.daysLeft(plan)
+            return days > 0 ? T("dec5.define.now", days) : T("dec5.define.nowLast")
+        }
+    }
+
+    /// Definieren (Mini-Cut) als freiwillige, kurze Phase: neutral beschrieben, Dauer wählbar, Abstand gedeckelt.
+    private func defineCard(_ plan: GainPlan) -> some View {
+        let kg: Double = currentKg(plan)
+        let maintenance: Double = GoalModes.maintenanceKcal(plan: plan, currentKg: kg, expenditureMid: expenditureMid(plan))
+        let target: Double = DefineRules.targetKcal(plan: plan, maintenanceKcal: maintenance,
+                                                    deficit: DefineRules.defaultDeficit, currentKg: kg)
+        let allowed: Bool = ProtectionGate.mayTrigger(.startDefine, gate) && !plan.isGoalLocked
+        let numbers: Bool = ProtectionGate.showsNumbers(.planHeader, gate)
+        return Card {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(T("dec5.define.title")).font(theme.font(.headline, weight: .semibold))
+                Text(T("dec5.define.d")).font(.footnote).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Picker(T("dec5.define.weeks"), selection: $defineWeeks) {
+                    ForEach(DefineRules.weekChoices, id: \.self) { weeks in
+                        Text(T("dec5.define.weeksValue", weeks)).tag(weeks)
+                    }
+                }
+                .pickerStyle(.segmented)
+                if numbers && GoalModes.adjustsKcal(plan) {
+                    LabeledContent(T("dec5.define.preview"),
+                                   value: T("dec5.define.previewValue", target.whole, maintenance.whole))
+                        .monospacedDigit()
+                }
+                Text(plan.style == .manual ? T("dec5.define.manual") : T("dec5.define.limits"))
+                    .font(.footnote).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                if plan.isGoalLocked {
+                    Text(T("dec5.define.locked")).font(.footnote).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Button(T("dec5.define.start")) {
+                    guard let current = planStore.plan, ProtectionGate.mayTrigger(.startDefine, gate) else { return }
+                    planStore.plan = GoalModes.startDefining(current, maintenanceKcal: maintenance, weeks: defineWeeks,
+                                                             currentKg: kg)
+                    Haptics.success()
+                }
+                .buttonStyle(.bordered)
+                .tint(theme.accent)
+                .disabled(!allowed)
             }
         }
     }

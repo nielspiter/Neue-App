@@ -23,6 +23,8 @@ struct OwnFoodsScreen: View {
     @State private var editingDish: OwnDish?
     @State private var creatingFood = false
     @State private var creatingDish = false
+    /// Gericht aus Foto oder Text (80): erst prüfen, dann speichern.
+    @State private var importingDish = false
 
     init(filter: OwnLibrary.Filter = .foods) {
         _filter = State(initialValue: filter)
@@ -80,6 +82,7 @@ struct OwnFoodsScreen: View {
                 Menu {
                     Button { creatingFood = true } label: { Label(T("own4.eig.new.food"), systemImage: "carrot") }
                     Button { creatingDish = true } label: { Label(T("own4.eig.new.dish"), systemImage: "fork.knife") }
+                    Button { importingDish = true } label: { Label(T("dec5.recipe.new"), systemImage: "camera.viewfinder") }
                 } label: {
                     Label(T("own4.eig.new"), systemImage: "plus")
                         .labelStyle(.titleAndIcon)
@@ -90,10 +93,13 @@ struct OwnFoodsScreen: View {
         .navigationDestination(item: $editingDish) { dish in OwnDishEditor(dish: dish) }
         .navigationDestination(isPresented: $creatingFood) { OwnFoodEditor(food: nil) }
         .navigationDestination(isPresented: $creatingDish) { OwnDishEditor() }
+        .navigationDestination(isPresented: $importingDish) { RecipeImportView() }
         .onChange(of: filter) { _, _ in favoritesEditMode = .inactive }
         .task {
             // Nur Bildschirmfotos: `-editDish YES` öffnet das erste Gericht (Bild 14g).
             if ScreenshotSupport.editsDish, editingDish == nil { editingDish = dishes.first }
+            // Nur Bildschirmfotos: `-shotRecipe YES` öffnet „Gericht aus Foto oder Text“ mit Beispiel-Entwurf (Bild 15j).
+            if ScreenshotSupport.showsRecipeDraft { importingDish = true }
         }
     }
 

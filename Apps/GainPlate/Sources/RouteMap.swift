@@ -4,7 +4,9 @@ import Foundation
 //  1. den Bildschirm-IDs aus dem Register C0 (`ScreenID`),
 //  2. je Funktions-ID dem einen Editor und seinem Anker (`FunctionRoute.all`, nur gebaute und sichtbare Funktionen),
 //  3. den offenen Funktionen, die bis zur Entscheidung des Inhabers NICHT sichtbar sind (`FunctionRoute.openFunctions`,
-//     Grundsatz A 3: keine Zeile, kein Schalter, kein Suchtreffer; vorhandener Code bleibt),
+//     Grundsatz A 3: keine Zeile, kein Schalter, kein Suchtreffer; vorhandener Code bleibt), dazu seit der Entscheidung
+//     vom 30.11.2026 (Streich-Kandidaten) die entschiedenen Zeilen ohne eigene Bedienung (`decidedWithoutControl`) und
+//     die „später“ vorgemerkten (`laterFunctions`),
 //  4. den Direktlinks (`DeepLink`), die nur auf IDs aus C0 zeigen.
 // Die Einstellungssuche (`SettingsIndex.search`), die Zeilen von „App und Daten“, die App-Karte im Hilfe-Center und
 // die Direktlinks lesen nur von hier. Vor jedem Anzeigen und Auslösen fragen sie die Schutzprüfung (`ProtectionGate`).
@@ -72,8 +74,8 @@ enum ScreenID: String, CaseIterable, Identifiable {
         return .plan
     }
 
-    /// Offen und registriert, aber nicht sichtbar (C0: `AD-NAME`). Kein Direktlink, keine Zeile.
-    var isVisible: Bool { self != .profileName }
+    /// Alle Seiten sind sichtbar, seit der Profilname (`AD-NAME`, Nr. 34) am 30.11.2026 entschieden und gebaut ist.
+    var isVisible: Bool { true }
 
     /// Welche Ausgabe der Schutzmatrix (V3) die ganze Seite trägt. `nil`: die Seite ist in jedem Zustand erlaubt
     /// (sie zeigt dann selbst die passende Form, z. B. zahlenarm).
@@ -82,7 +84,6 @@ enum ScreenID: String, CaseIterable, Identifiable {
         case .energy: return .expenditure
         case .nutrients, .nutrient: return .nutrients
         case .badges: return .badges
-        case .profileName: return .openFunction
         default: return nil
         }
     }
@@ -154,7 +155,13 @@ struct FunctionRoute: Identifiable, Equatable {
         "restore", "backupCreate"
     ]
 
-    private var textPrefix: String { FunctionRoute.own4Keys.contains(key) ? "own4.idx." : "plan3.idx." }
+    /// Zeilen aus der Entscheidung vom 30.11.2026 tragen ihre Texte unter `dec5.idx.`.
+    static let dec5Keys: Set<String> = ["alcohol", "profileName", "steps", "ahead", "floor", "macroSplit", "dishFromPhoto"]
+
+    private var textPrefix: String {
+        if FunctionRoute.dec5Keys.contains(key) { return "dec5.idx." }
+        return FunctionRoute.own4Keys.contains(key) ? "own4.idx." : "plan3.idx."
+    }
     var title: String { T(textPrefix + key) }
     var keywords: String { T(textPrefix + key + ".k") }
     var path: String { area.path }
@@ -201,6 +208,10 @@ struct FunctionRoute: Identifiable, Equatable {
         FunctionRoute(id: "E-31", key: "fewNumbers", area: .display, editor: .fewNumbers),
         FunctionRoute(id: "174", key: "units", area: .display, editor: .units),
         FunctionRoute(id: "175", key: "language", area: .display, editor: .appData, status: .partial),
+        // Profilname (34, entschieden 30.11.2026): nur die Anrede auf „Heute“, bleibt auf dem iPhone.
+        FunctionRoute(id: "34", key: "profileName", area: .display, editor: .profileName),
+        // Eintragen (`AD-EIN`): Alkohol erfassen und anzeigen (33, entschieden 30.11.2026), Schalter nur hier (D-33).
+        FunctionRoute(id: "33", key: "alcohol", area: .logging, editor: .logSettings, anchor: "alcohol"),
         // Deine Daten
         // F9: eigenes Datenblatt nach A 9 (`AD-DATEN`).
         FunctionRoute(id: "E-42", key: "dataSheet", area: .data, editor: .dataSheet),
@@ -220,6 +231,8 @@ struct FunctionRoute: Identifiable, Equatable {
         FunctionRoute(id: "93", key: "nutrientHistory", area: .myGoal, editor: .goalHistory, anchor: "nutrients",
                       output: .nutrients),
         FunctionRoute(id: "127", key: "program", area: .myGoal, editor: .program),
+        // Verteilung von Eiweiß, Fett und Kohlenhydraten frei wählbar, ohne Diät-Namen (Ersatz für 11, Streich-Liste A).
+        FunctionRoute(id: "11", key: "macroSplit", area: .myGoal, editor: .program),
         FunctionRoute(id: "E-41", key: "training", area: .myGoal, editor: .training),
         FunctionRoute(id: "E-28", key: "goalMode", area: .myGoal, editor: .goalMode),
         FunctionRoute(id: "131", key: "goalHistory", area: .myGoal, editor: .goalHistory),
@@ -238,6 +251,11 @@ struct FunctionRoute: Identifiable, Equatable {
         // „Neue Basis ab einem Tag“ gehört zum Abschnitt Verbrauch (wie 123); früher hier als 119 geführt. 119
         // („Trend mit wählbarer Grundlage“) ist offen und steht in `openFunctions`.
         FunctionRoute(id: "123b", key: "expSince", area: .goalFine, editor: .goalFine, anchor: "expenditure"),
+        // Entschieden 30.11.2026 (Streich-Kandidaten C und A): sichtbare Schalter mit Erklärung, ab Werk aus.
+        FunctionRoute(id: "121", key: "steps", area: .goalFine, editor: .goalFine, anchor: "expenditure",
+                      visibility: .notInProtection),
+        FunctionRoute(id: "122", key: "ahead", area: .goalFine, editor: .goalFine, anchor: "expenditure"),
+        FunctionRoute(id: "12", key: "floor", area: .goalFine, editor: .goalFine, anchor: "floor"),
         FunctionRoute(id: "3", key: "redo", area: .goalFine, editor: .goalFine, anchor: "redo"),
         // Plan › Mein Essen
         FunctionRoute(id: "E-09", key: "weekPlan", area: .myFood, editor: .weekPlan),
@@ -254,6 +272,8 @@ struct FunctionRoute: Identifiable, Equatable {
         FunctionRoute(id: "77", key: "ownDish", area: .myFood, editor: .myFoods, anchor: "dishes", links: [.logSheet]),
         FunctionRoute(id: "78", key: "cookedWeight", area: .myFood, editor: .myFoods, anchor: "dishes"),
         FunctionRoute(id: "79", key: "dishLink", area: .myFood, editor: .myFoods, anchor: "dishes", status: .partial),
+        // Gericht aus Foto oder Text (80, entschieden 30.11.2026): `PL-EIG` „Neu › Aus Foto oder Text“.
+        FunctionRoute(id: "80", key: "dishFromPhoto", area: .myFood, editor: .myFoods, anchor: "dishes"),
         FunctionRoute(id: "76a", key: "shareFood", area: .myFood, editor: .myFoods, anchor: "foods"),
         FunctionRoute(id: "76b", key: "shareDish", area: .myFood, editor: .myFoods, anchor: "dishes"),
         FunctionRoute(id: "E-08", key: "tolerable", area: .myFood, editor: .myFoods, status: .partial),
@@ -293,30 +313,44 @@ struct FunctionRoute: Identifiable, Equatable {
         let hasHiddenCode: Bool
     }
 
+    /// Noch offen (nicht Teil der Entscheidung vom 30.11.2026): Rezeptlink-Import (Frage 4 an den Inhaber). Das Melden
+    /// an Open Food Facts (74, 75) und Gemeinschaft/Newsletter (200, 201) sind lokal entschieden (Streich-Liste B):
+    /// es bleibt lokal bzw. bei der Hilfe in der App; ein späterer Weg nach außen wäre eine neue Entscheidung.
     static let openFunctions: [OpenFunction] = [
-        OpenFunction(id: "153", screen: .badges, hasHiddenCode: true),        // Serien
-        OpenFunction(id: "121", screen: .goalCalc, hasHiddenCode: false),     // Schritte in der Verbrauchsrechnung
-        OpenFunction(id: "122", screen: .goalCalc, hasHiddenCode: false),     // Ziel vorausdenken
-        OpenFunction(id: "34", screen: .profileName, hasHiddenCode: false),   // Profilname
-        OpenFunction(id: "12", screen: .goalCalc, hasHiddenCode: false),      // Untergrenze
-        OpenFunction(id: "11", screen: .goalCalc, hasHiddenCode: false),      // Ernährungsform-Vorlagen
-        OpenFunction(id: "155", screen: nil, hasHiddenCode: false),           // Spiel
-        OpenFunction(id: "164", screen: .body, hasHiddenCode: false),         // Vorher-nachher als Bild zum Teilen
-        OpenFunction(id: "7", screen: .questionnaire, hasHiddenCode: false),  // Trainingserfahrung
-        OpenFunction(id: "48", screen: nil, hasHiddenCode: false),            // Speisekarte
-        OpenFunction(id: "49", screen: nil, hasHiddenCode: false),            // Mehrere Packungen
-        OpenFunction(id: "80", screen: nil, hasHiddenCode: false),            // Gericht aus Foto oder Text
         OpenFunction(id: "79i", screen: .ownDish, hasHiddenCode: false),      // echter Rezeptlink-Import
-        OpenFunction(id: "74", screen: nil, hasHiddenCode: false),            // Etiketten an Open Food Facts
-        OpenFunction(id: "75", screen: nil, hasHiddenCode: false),            // Produktfehler melden
+        OpenFunction(id: "74", screen: nil, hasHiddenCode: false),            // Etiketten an Open Food Facts (Weg d)
+        OpenFunction(id: "75", screen: nil, hasHiddenCode: false),            // Produktfehler melden (Weg d)
         OpenFunction(id: "200", screen: nil, hasHiddenCode: false),           // Gemeinschaft
-        OpenFunction(id: "201", screen: nil, hasHiddenCode: false),           // Newsletter
-        OpenFunction(id: "119", screen: nil, hasHiddenCode: false),           // Trend mit wählbarer Grundlage
-        OpenFunction(id: "125", screen: nil, hasHiddenCode: false),           // Rechenverfahren wählen
-        OpenFunction(id: "4", screen: nil, hasHiddenCode: false)              // Körperfett aus Bildern
+        OpenFunction(id: "201", screen: nil, hasHiddenCode: false)            // Newsletter
     ]
 
+    /// Entschieden am 30.11.2026 (Streich-Kandidaten A und B): nicht in der Form von MacroFactor. GainPlate hat dafür
+    /// den genannten Ersatz (eigene Zeile oder Teil einer Seite). Ohne eigenen Schalter und ohne eigenen Suchtreffer.
+    struct DecidedFunction: Equatable {
+        let id: String
+        /// Wo der Ersatz steht (`nil`: entfällt ohne Ersatz, weil es nur ein Rechenweg ist).
+        let replacement: ScreenID?
+    }
+
+    static let decidedWithoutControl: [DecidedFunction] = [
+        DecidedFunction(id: "153", replacement: .diaryCalendar),  // Serien → Kalender zum Nachtragen, ohne Verlust
+        DecidedFunction(id: "4", replacement: .body),             // Körperfett aus Bildern → selbst eingetragen (157)
+        DecidedFunction(id: "52", replacement: .log),             // nur Kalorien → Eiweiß „unbekannt“ (Schnellwert)
+        DecidedFunction(id: "136", replacement: .goalState),      // Diätpausen, Refeeds → Pause und Halten
+        DecidedFunction(id: "119", replacement: nil),             // Trend mit wählbarer Grundlage: ein Verfahren
+        DecidedFunction(id: "125", replacement: nil),             // Rechenverfahren wählen: ein Verfahren
+        DecidedFunction(id: "1", replacement: .start),            // Konto → kein Konto, Kauf über Apple
+        DecidedFunction(id: "197", replacement: .start),          // E-Mail und Passwort → kein Konto
+        DecidedFunction(id: "181c", replacement: .restore),       // Cloud-Abgleich → verschlüsselte Sicherung als Datei
+        DecidedFunction(id: "173", replacement: .health)          // Trainings-App → Apple Health
+    ]
+
+    /// Entschieden „später“ (Streich-Liste C): ohne Zeile, ohne Schalter, ohne Suchtreffer (`LaterFunctions`).
+    static let laterFunctions: [String] = LaterFunctions.ids
+
     static func isOpen(_ id: String) -> Bool { openFunctions.contains { $0.id == id } }
+    static func isDecidedWithoutControl(_ id: String) -> Bool { decidedWithoutControl.contains { $0.id == id } }
+    static func isLater(_ id: String) -> Bool { laterFunctions.contains(id) }
 }
 
 // MARK: - Editor → Bildschirm-ID
@@ -360,6 +394,8 @@ extension SettingsPage {
         case .diarySum: return .diarySum
         case .dataSheet: return .dataSheet
         case .restore: return .restore
+        case .profileName: return .profileName
+        case .logSettings: return .logSettings
         }
     }
 

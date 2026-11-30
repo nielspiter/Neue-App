@@ -308,7 +308,8 @@ struct QuickAddView: View {
             LogSearchTab(date: date, focusOnStart: start == .search) { meal, close in insert(meal, close: close) }
         case .ai:
             LogAITab(date: date, remainingKcal: remainingKcal, remainingProtein: remainingProtein,
-                     onPhoto: startPhoto) { meal in insert(meal, close: true) }
+                     showsModes: !isPicking, onPhoto: startPhoto,
+                     onBook: { list, asPlate in insertConfirmed(list, asPlate: asPlate) }) { meal in insert(meal, close: true) }
         case .quick:
             LogQuickTab(date: date) { meal in insert(meal, close: true) }
         case .library:
@@ -353,6 +354,19 @@ struct QuickAddView: View {
             ScanRescue.shared.rescueKey = nil
         }
         request([meal], close: close, asPlate: false)
+    }
+
+    /// Bestätigte Treffer aus Speisekarte oder Packungen (48, 49): gesammelt wie andere Einträge, sonst genau einmal
+    /// gebucht (Buchungsvertrag V1). Beim Planen gibt es die Foto-Arten nicht.
+    private func insertConfirmed(_ list: [Meal], asPlate: Bool) {
+        guard !list.isEmpty, !isPicking else { return }
+        if plate.collecting {
+            for meal in list { plate.add(meal, day: draft.day, slotID: draft.slotID) }
+            Haptics.tick()
+            return
+        }
+        guard let first = list.first, BookingGuard.shared.claimTap(first.bookingTapKey) else { return }
+        request(list, close: true, asPlate: asPlate)
     }
 
     /// Konfliktfall am Zieltag zuerst klären (V2), sonst gleich buchen.
@@ -951,7 +965,11 @@ struct LogAITab: View {
     let date: Date
     let remainingKcal: Double
     let remainingProtein: Double
+    /// Weitere Foto-Arten (48, 49); beim Planen aus.
+    let showsModes: Bool
     let onPhoto: () -> Void
+    /// Bestätigte Treffer und ob sie eine Mahlzeit bilden.
+    let onBook: ([Meal], Bool) -> Void
     let onAdd: (Meal) -> Void
 
     var body: some View {
@@ -973,6 +991,9 @@ struct LogAITab: View {
                 .padding(.vertical, 4)
             } header: {
                 Text(T("log.ai.photoTitle"))
+            }
+            if showsModes {
+                PhotoModeSection(date: date, onBook: onBook)
             }
             TextEntrySection(remainingKcal: remainingKcal, remainingProtein: remainingProtein) { analysis, text in
                 let t = analysis.total
@@ -1008,7 +1029,8 @@ struct LogQuickTab: View {
     @State private var fat: Double?
     @State private var carbs: Double?
     @State private var alcohol: Double?
-    /// Feld „Alkohol“ an oder aus (bleibt gemerkt). Aus: wie bisher vier Werte.
+    /// Feld „Alkohol“ an oder aus. Der Schalter liegt seit der Entscheidung vom 30.11.2026 (33, D-33) nur unter
+    /// App und Daten › Eintragen; hier wird nur gelesen. Aus: wie bisher vier Werte.
     @AppStorage(NutrientPrefs.alcoholFieldKey) private var tracksAlcohol = false
 
     /// Kalorien aus den eingegebenen Werten (4 / 4 / 9 / 7 kcal je Gramm), solange keine eigene Zahl dasteht.
@@ -1034,7 +1056,6 @@ struct LogQuickTab: View {
                 if tracksAlcohol {
                     numberField(T("nutr.alcohol"), value: $alcohol, unit: "g")
                 }
-                Toggle(T("nutrx.quick.alcoholToggle"), isOn: $tracksAlcohol)
                 if kcal == nil, computedKcal > 0 {
                     Button(T("nutrx.quick.fromMacros", computedKcal.whole)) { kcal = computedKcal }
                         .font(.subheadline)
@@ -1052,7 +1073,7 @@ struct LogQuickTab: View {
             } header: {
                 Text(T("quick.custom"))
             } footer: {
-                Text(T("log.quick.footer") + (tracksAlcohol ? " " + T("nutrx.quick.alcoholFooter") : ""))
+                Text(T("log.quick.footer") + " " + (tracksAlcohol ? T("nutrx.quick.alcoholFooter") : T("dec5.quick.alcoholWhere")))
             }
             Section(T("quick.presets")) {
                 ForEach(presets, id: \.0) { preset in

@@ -1,7 +1,9 @@
 import Foundation
 
-/// Wochenbudget (Abgleich MacroFactor Nr. 14, 129): Die Woche hat eine feste Summe; kcal lassen sich zwischen den
-/// Tagen verschieben (z. B. mehr am Wochenende oder an Trainingstagen), die Summe bleibt gleich.
+/// Wochenbudget (Abgleich MacroFactor Nr. 14, 129): Die Woche hat eine feste Summe; kcal lassen sich nach eigener Wahl
+/// zwischen den Tagen verschieben (z. B. mehr am Wochenende), die Summe bleibt gleich. Training verteilt nie um
+/// (Entscheidung des Inhabers 30.11.2026, Punkt 4): der Trainingstag-Zuschlag kommt getrennt oben drauf
+/// (`TrainingBudget`), darum gibt es keine Vorlage „Trainingstage“.
 /// Die Verschiebung liegt im Plan (`GainPlan.weekShift`, Index = Kalender-Wochentag − 1) und wirkt über
 /// `GainPlan.targets(on:)` überall, wo ein Tagesziel steht. Reine Regeln ohne Ansicht.
 enum WeekBudget {
@@ -16,9 +18,12 @@ enum WeekBudget {
     static let order = [2, 3, 4, 5, 6, 7, 1]
 
     enum Preset: String, CaseIterable, Identifiable {
-        case even, weekend, training
+        case even, weekend
         var id: String { rawValue }
     }
+
+    /// Vorlagen in der Ansicht (dieselben in jeder Phase).
+    static let presets: [Preset] = [.weekend, .even]
 
     static func zero() -> [Double] { Array(repeating: 0, count: 7) }
 
@@ -70,14 +75,13 @@ enum WeekBudget {
         return balanced(out, keep: [i], limits: limits)
     }
 
-    /// Vorlagen: gleichmäßig, mehr am Wochenende (Sa, So), mehr an Trainingstagen.
-    static func preset(_ preset: Preset, amount: Double, trainingWeekdays: [Int], limits: [ClosedRange<Double>]) -> [Double] {
+    /// Vorlagen: gleichmäßig oder mehr am Wochenende (Sa, So).
+    static func preset(_ preset: Preset, amount: Double, limits: [ClosedRange<Double>]) -> [Double] {
         var out = zero()
         let plus: [Int]
         switch preset {
         case .even: return zero()
         case .weekend: plus = [7, 1]
-        case .training: plus = trainingWeekdays.filter { (1...7).contains($0) }
         }
         guard !plus.isEmpty, plus.count < 7 else { return zero() }
         let minus = (1...7).filter { !plus.contains($0) }

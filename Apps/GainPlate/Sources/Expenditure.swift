@@ -26,6 +26,8 @@ struct ExpenditureEstimate: Equatable {
     let loggedDays: Int
     /// So viele brauchbare Tage braucht die Rechnung aus Waage und Tagebuch.
     let neededLoggedDays: Int
+    /// Formel-Schätzung mit der Aktivität aus den Schritten (121, Schalter „Schritte berücksichtigen“).
+    var usedSteps: Bool = false
 
     var mid: Double { (low + high) / 2 }
 }
@@ -46,6 +48,7 @@ enum Expenditure {
     /// `intake`: Tage mit Einträgen (`IntakeDay.make`), `weights`: alle Wiegungen. Heute zählt nicht (Tag läuft noch).
     static func estimate(intake: [IntakeDay], weights: [(date: Date, kg: Double)], plan: GainPlan?,
                          settings: ExpenditureSettings = ExpenditureSettings(),
+                         averageSteps: Double? = StepsActivity.stored(),
                          now: Date = .now, calendar: Calendar = .current) -> ExpenditureEstimate? {
         let input = settings.filter(intake: intake, weights: weights, calendar: calendar)
         let result = fromData(intake: input.intake, weights: input.weights, now: now, calendar: calendar)
@@ -65,12 +68,16 @@ enum Expenditure {
         }
         guard let plan else { return nil }
         let kg = weights.filter { $0.date <= now && $0.kg > 0 }.max { $0.date < $1.date }?.kg ?? plan.startWeight
-        let maintenance = GainPlan.bmr(sex: plan.sex, weight: kg, heightCm: plan.heightCm, age: plan.age) * plan.activityFactor
+        // Schritte (121): nur die Aktivität der Formel, nie eine Gutschrift je Tag; im Schutzfall nie.
+        let stepFactor: Double? = StepsActivity.factor(settings: settings, plan: plan, averageSteps: averageSteps)
+        let factor: Double = stepFactor ?? plan.activityFactor
+        let maintenance = GainPlan.bmr(sex: plan.sex, weight: kg, heightCm: plan.heightCm, age: plan.age) * factor
         return ExpenditureEstimate(source: .formula,
                                    low: (maintenance * (1 - formulaShare)).insightStep(50),
                                    high: (maintenance * (1 + formulaShare)).insightStep(50),
                                    missing: result.missing, spanDays: result.spanDays, weighIns: result.weighIns,
-                                   loggedDays: result.loggedDays, neededLoggedDays: result.needed)
+                                   loggedDays: result.loggedDays, neededLoggedDays: result.needed,
+                                   usedSteps: stepFactor != nil)
     }
 
     /// Rechnung nur aus Waage und Tagebuch; mit Grund, falls sie nicht möglich ist.
@@ -154,12 +161,24 @@ struct ExpenditureSettings: Codable, Equatable {
     var dataSince: Date?
     var startKcal: Double?
     var fixedKcal: Double?
+    /// „Schritte berücksichtigen“ (121): ab Werk aus. An: die Formel-Schätzung nimmt die Aktivität aus dem Schnitt der
+    /// Schritte (Apple Health) statt aus dem Fragebogen. Nie eine Gutschrift je Tag, im Schutzfall nie wirksam.
+    var usesSteps: Bool?
+    /// „Ziel vorausdenken“ (122): ab Werk aus. An: ein Vorschlag zum Erhöhen im Wochen-Abgleich plant den Anstieg des
+    /// Verbrauchs durch das geplante Zunehmen schon mit ein (`GoalAnticipation`).
+    var anticipates: Bool?
 
-    init(dataSince: Date? = nil, startKcal: Double? = nil, fixedKcal: Double? = nil) {
+    init(dataSince: Date? = nil, startKcal: Double? = nil, fixedKcal: Double? = nil,
+         usesSteps: Bool? = nil, anticipates: Bool? = nil) {
         self.dataSince = dataSince
         self.startKcal = startKcal
         self.fixedKcal = fixedKcal
+        self.usesSteps = usesSteps
+        self.anticipates = anticipates
     }
+
+    var countsSteps: Bool { usesSteps ?? false }
+    var anticipatesGoal: Bool { anticipates ?? false }
 
     static let storageKey = "gain.expenditure.settings"
     /// Breite der eigenen Start-Schätzung: ± 10 %.
