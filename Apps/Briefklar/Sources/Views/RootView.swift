@@ -65,10 +65,14 @@ struct RootView: View {
 @MainActor
 enum ScreenshotSupport {
     static var startTab: String? { UserDefaults.standard.string(forKey: "startTab") }
+    /// `-shotAsk YES`: Nachfragen auch im Beispiel zeigen (sonst nur bei echten Briefen).
+    static var showsAsk: Bool { UserDefaults.standard.bool(forKey: "shotAsk") }
+    /// `-shotFocus ask|facts`: im Ergebnis zu diesem Teil rollen.
+    static var focus: String? { UserDefaults.standard.string(forKey: "shotFocus") }
 
+    /// Dasselbe Beispiel wie im Ergebnis (gleiches Briefdatum), damit Start, Liste und Ergebnis dieselbe Frist zeigen.
     static func demoAnalysis() -> LetterAnalysis? {
-        guard let url = Bundle.main.url(forResource: "DemoLetter", withExtension: "json"),
-              let data = try? Data(contentsOf: url) else { return nil }
+        guard let data = BriefklarApp.demoData() else { return nil }
         return try? JSONDecoder().decode(LetterAnalysis.self, from: data)
     }
 
@@ -90,10 +94,14 @@ enum ScreenshotSupport {
             analysis.sender.kind = sample.1
             analysis.subject = sample.2
             analysis.urgency = sample.6
+            if index > 0 { analysis.otherDeadlinesRaw = nil }
             let item = LetterCase(analysis: analysis, pages: [])
             item.createdAt = Calendar.current.date(byAdding: .day, value: -index * 3 - 1, to: .now) ?? .now
-            item.deadline = sample.3.flatMap { Calendar.current.date(byAdding: .day, value: $0, to: .now) }
-            item.deadlineConfirmed = true
+            // Der Steuerbescheid ist derselbe Brief wie im Ergebnis: Frist gerechnet und offen, bis der Ankunftstag bestätigt ist.
+            if index > 0 {
+                item.deadline = sample.3.flatMap { Calendar.current.date(byAdding: .day, value: $0, to: .now) }
+                item.deadlineConfirmed = true
+            }
             item.completedSteps = sample.4
             if sample.5 { item.closedAt = Calendar.current.date(byAdding: .day, value: -14, to: .now) }
             context.insert(item)

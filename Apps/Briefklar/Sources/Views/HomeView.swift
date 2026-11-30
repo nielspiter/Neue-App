@@ -11,7 +11,6 @@ struct HomeView: View {
     let onShowAll: () -> Void
 
     private var open: [LetterCase] { Letters.sortedOpen(cases) }
-    private var summary: Letters.Summary { Letters.summary(of: cases) }
 
     var body: some View {
         NavigationStack {
@@ -26,11 +25,7 @@ struct HomeView: View {
                         } else {
                             allDone
                         }
-                        HStack(spacing: 10) {
-                            StatTile(value: "\(summary.open)", label: T("home.stat.open"), systemImage: "tray.full.fill")
-                            StatTile(value: "\(summary.dueThisWeek + summary.overdue)", label: T("home.stat.week"), systemImage: "calendar")
-                            StatTile(value: "\(summary.closed)", label: T("home.stat.closed"), systemImage: "checkmark.circle.fill")
-                        }
+                        // Statt Zählern gleich der nächste Brief: der Platz gehört der Post, nicht der Statistik.
                         if open.count > 1 {
                             HStack(alignment: .firstTextBaseline) {
                                 SectionHeader(T("home.open"))
@@ -124,7 +119,7 @@ struct NextUpCard: View {
     let item: LetterCase
 
     private var days: Int? { item.deadline.map { Letters.daysLeft(until: $0) } }
-    private var tint: Color { Letters.tint(days: days, urgency: item.urgency) }
+    private var tint: Color { item.deadlineIsOpen ? Letters.openTint : Letters.tint(days: days, urgency: item.urgency) }
     private var currentStep: LetterAnalysis.Step? {
         item.completedSteps < item.steps.count ? item.steps[item.completedSteps] : nil
     }
@@ -150,13 +145,14 @@ struct NextUpCard: View {
                     Text(item.sender).font(theme.font(.subheadline)).foregroundStyle(.secondary).lineLimit(1)
                 }
             }
-            if let deadline = item.deadline {
-                Label(T("home.next.due", deadline.formatted(date: .complete, time: .omitted)), systemImage: "calendar.badge.clock")
+            if let text = Letters.deadlineText(item, style: .dateTime.weekday(.wide).day().month(.wide).year()) {
+                Label(T("home.next.due", text), systemImage: "calendar.badge.clock")
                     .font(theme.font(.subheadline, weight: .semibold))
+                    .foregroundStyle(item.deadlineIsOpen ? Color.secondary : Color.primary)
             }
             if let currentStep {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(T("home.next.step", item.completedSteps + 1, item.steps.count))
+                    Text(Letters.stepsLeftText(item))
                         .font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
                     HStack {
                         Text(currentStep.title).font(theme.font(.headline, weight: .semibold))
