@@ -22,4 +22,4 @@
 # Lauf 24: Navigationskarte Fassung 3 nach dem Kaskaden-Prinzip (G-44)
 # erledigt: frage-navigationskarte-3: docs/qualitaet/gegenlesen/eingabe/frage-navigationskarte-auftrag.md docs/qualitaet/gegenlesen/eingabe/navigationskarte-fassung3.md
 # Lauf 25: Navigationskarte Fassung 4 (Routenvertrag), Prüfung der Auflagen aus Lauf 24
-frage-navigationskarte-4: docs/qualitaet/gegenlesen/eingabe/frage-navigationskarte-4-auftrag.md docs/qualitaet/gegenlesen/frage-navigationskarte-3.md docs/qualitaet/gegenlesen/eingabe/navigationskarte-fassung4.md
+# erledigt: frage-navigationskarte-4: docs/qualitaet/gegenlesen/eingabe/frage-navigationskarte-4-auftrag.md docs/qualitaet/gegenlesen/frage-navigationskarte-3.md docs/qualitaet/gegenlesen/eingabe/navigationskarte-fassung4.md
