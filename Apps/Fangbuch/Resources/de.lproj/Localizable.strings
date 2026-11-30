@@ -336,12 +336,12 @@
 "weather.trend.rising" = "steigt";
 "weather.trend.falling" = "fällt";
 "weather.trend.steady" = "gleich";
-"weather.band.low" = "tiefem Luftdruck";
-"weather.band.normal" = "normalem Luftdruck";
-"weather.band.high" = "hohem Luftdruck";
+"weather.band.low" = "tiefem Druck";
+"weather.band.normal" = "normalem Druck";
+"weather.band.high" = "hohem Druck";
 "weather.legal" = "Datenquellen";
 "weather.manual.hint" = "Selbst eintragen. Bleibt nur auf deinem iPhone.";
-"bite.pressure" = "Die meisten Fänge mit Luftdruck: bei %@.";
+"bite.pressure" = "Die meisten Fänge bei %@.";
 "detail.share" = "Fang teilen";
 "share.footer" = "Aus meinem Fangbuch.";
 "bite.basis" = "Beruht nur auf deinen %d eigenen Fängen (Luftdruck: %d Fänge mit Wetter). Keine Vorhersage.";
@@ -349,7 +349,7 @@
 "species.unconfirmed.group" = "Art nicht bestätigt";
 "length.approx" = "ca. %@";
 "length.unknown" = "–";
-"records.row.count" = "%d Fänge, ohne gemessene Länge";
+"records.row.count" = "%d gefangen, ohne gemessene Länge";
 "region.other.phrase" = "dein Land";
 "plan.unverified.still" = "Was trotzdem geht: Fangbuch, Rekorde, Beißzeiten und deine eigene Vereinsregel.";
 "decision.keep" = "Darf mit";
@@ -365,3 +365,4 @@
 "q.welcome.l2" = "Regel aus der amtlichen Tabelle";
 "q.welcome.l2.detail" = "Mit Quelle und Prüfdatum, geprüft für 5 Bundesländer";
 "q.welcome.privacy" = "Dein Fangbuch bleibt auf dem iPhone; zur Auswertung geht nur das Foto, fürs Wetter nur der ungefähre Ort.";
+"calendar.status.area" = "je nach Gewässer";
