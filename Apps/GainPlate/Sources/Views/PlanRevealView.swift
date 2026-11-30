@@ -85,7 +85,11 @@ struct PlanRevealView: View {
                         Text(T("plan.path", plan.weeklyGainKg.formatted(.number.precision(.fractionLength(0...2)))))
                             .font(.system(.subheadline, weight: .semibold))
                         Chart {
+                            // Gerade Rechenlinie, kein erwarteter Körperverlauf: beschriftet als „Plan“ (Urteil Astra 2).
                             LineMark(x: .value("t", plan.startDate), y: .value("kg", plan.startWeight))
+                                .annotation(position: .top, alignment: .leading) {
+                                    Text(T("chart.plan")).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                                }
                             LineMark(x: .value("t", plan.goalDate), y: .value("kg", plan.targetWeight))
                             PointMark(x: .value("t", plan.goalDate), y: .value("kg", plan.targetWeight))
                                 .symbolSize(120)
@@ -107,7 +111,7 @@ struct PlanRevealView: View {
                 MedicalDisclaimer()
             }
             .padding(.horizontal, 22)
-            .padding(.bottom, 24)
+            .padding(.bottom, 32)
             .opacity(appeared ? 1 : 0)
         }
         .onAppear {
@@ -122,6 +126,8 @@ struct PlanRevealView: View {
                 .buttonStyle(.primary)
                 .padding(.horizontal, 22)
                 .padding(.vertical, 10)
+                // Fester Fuß wächst bei großer Schrift nur begrenzt mit, damit er den Inhalt nicht verdeckt.
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .background(.bar)
         }
     }

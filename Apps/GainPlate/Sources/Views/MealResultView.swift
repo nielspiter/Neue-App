@@ -7,6 +7,7 @@ import PhotoCore
 struct MealResultView: View {
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(PlanStore.self) private var planStore
     @Environment(BadgeStore.self) private var badges
     @Query(sort: \Meal.date, order: .reverse) private var meals: [Meal]
@@ -67,6 +68,12 @@ struct MealResultView: View {
         MealEstimate.proteinRange(protein: scaled.protein, confidence: confidence, mixedDish: analysis.mixedDish)
     }
 
+    /// Große Unsicherheit (Mischgericht oder obere Grenze mindestens doppelt so hoch wie die untere): Dann steht die
+    /// Fett-Frage direkt unter der Schätzung, noch vor dem Portionsregler (Urteil Astra 2, Punkt 4).
+    private var isVeryUnsure: Bool {
+        MealEstimate.isVeryUnsure(low: range.low, high: range.high, mixedDish: analysis.mixedDish)
+    }
+
     var body: some View {
         ZStack {
             content
@@ -114,14 +121,16 @@ struct MealResultView: View {
                         low: proteinRange.low, high: proteinRange.high, typical: scaled.protein.rounded(),
                         caption: T("result.protein.caption"), style: .text, format: { "\($0.whole) g" }
                     )
-                    Label(T("result.counted", MealEstimate.rounded(scaled.kcal).whole, scaled.protein.whole), systemImage: "checkmark.circle")
+                    // Ohne Haken und in normaler Textfarbe: eine unbestätigte Zahl ist kein Messwert (Urteil Astra 2, Punkt 4).
+                    Text(T("result.counted", MealEstimate.rounded(scaled.kcal).whole, scaled.protein.whole))
                         .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(theme.accent)
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                    portionCard
+                    // Grund der Unsicherheit direkt unter den Zahlen, damit er bei großer Schrift nicht unter den Knopf rutscht.
                     ConfidenceBadge(shownConfidence, reason: confidenceReason)
                         .frame(maxWidth: .infinity, alignment: .leading)
+                    if isVeryUnsure { fatCard }
+                    portionCard
                     if MealEstimate.isWide(low: range.low, high: range.high) {
                         Label(T("result.wide", Int(MealEstimate.rounded(scaled.kcal))), systemImage: "info.circle")
                             .font(.footnote).foregroundStyle(.secondary)
@@ -131,7 +140,7 @@ struct MealResultView: View {
                     SourceNote(.estimated)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                fatCard
+                if !isVeryUnsure { fatCard }
                 macroChips
                 if !analysis.gainTip.isEmpty { tipCard }
                 if analysis.isFood && !saved { boostCard }
@@ -141,7 +150,7 @@ struct MealResultView: View {
                 MedicalDisclaimer()
             }
             .padding(.horizontal, 20)
-            .padding(.bottom, 24)
+            .padding(.bottom, 32)
         }
         .safeAreaInset(edge: .bottom) { actions }
     }
@@ -158,7 +167,8 @@ struct MealResultView: View {
         Image(uiImage: image)
             .resizable()
             .scaledToFill()
-            .frame(height: 220)
+            // Bei großer Schrift flacher, damit Zahlen und Grund mehr Platz haben.
+            .frame(height: typeSize.isAccessibilitySize ? 130 : 220)
             .frame(maxWidth: .infinity)
             .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius + 6, style: .continuous))
             .overlay(alignment: .topLeading) {
@@ -223,6 +233,19 @@ struct MealResultView: View {
                         .accessibilityAddTraits(fat == option ? .isSelected : [])
                     }
                 }
+                // „Weiß ich nicht“ lässt die Spanne, wie sie ist (nichts wird dazugerechnet).
+                Button {
+                    Haptics.tick()
+                    withAnimation(.snappy) { fat = nil }
+                } label: {
+                    Label(T("fat.unknown"), systemImage: fat == nil ? "checkmark.circle.fill" : "circle")
+                        .font(.subheadline)
+                        .foregroundStyle(fat == nil ? AnyShapeStyle(theme.accent) : AnyShapeStyle(.secondary))
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(fat == nil ? .isSelected : [])
             }
         }
     }
@@ -234,20 +257,65 @@ struct MealResultView: View {
         }
     }
 
+    /// Portion als Vielfaches der fotografierten Menge („1½ ×“) statt Prozent, mit Rastpunkten bei ½, 1, 1½ und 2
+    /// (Urteil Astra 2, Punkt 4). Eine geänderte Menge bleibt eine Schätzung: Gespeichert wird sie wie jede Foto-Schätzung.
     private var portionCard: some View {
         Card {
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
                     Text(T("result.portion")).font(.system(.subheadline, weight: .semibold))
                     Spacer()
-                    Text(portion.formatted(.percent.precision(.fractionLength(0))))
-                        .font(.subheadline.monospacedDigit())
+                    Text(PortionScale.label(portion))
+                        .font(.headline.monospacedDigit())
                         .foregroundStyle(theme.accent)
                 }
-                Slider(value: $portion, in: 0.25...2.5, step: 0.25, onEditingChanged: { _ in Haptics.tick() })
-                    .tint(theme.accent)
-                    .accessibilityLabel(T("result.portion"))
+                Slider(value: $portion, in: PortionScale.range, step: PortionScale.step, onEditingChanged: { editing in
+                    // Beim Loslassen in der Nähe eines Rastpunkts genau darauf einrasten.
+                    if !editing { portion = PortionScale.snapped(portion) }
+                    Haptics.tick()
+                })
+                .tint(theme.accent)
+                .accessibilityLabel(T("result.portion"))
+                .accessibilityValue(T("result.portion.of", PortionScale.label(portion)))
+                HStack(spacing: 8) {
+                    ForEach(PortionScale.detents, id: \.self) { detent in
+                        let on = abs(portion - detent) < 0.01
+                        Button {
+                            Haptics.tick()
+                            withAnimation(.snappy) { portion = detent }
+                        } label: {
+                            Text(PortionScale.label(detent))
+                                .font(.subheadline.weight(.semibold).monospacedDigit())
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.6)
+                                .frame(maxWidth: .infinity, minHeight: 44)
+                                .foregroundStyle(on ? theme.onAccent : Color.primary)
+                                .background(
+                                    on ? AnyShapeStyle(theme.accent) : AnyShapeStyle(Color.secondary.opacity(0.12)),
+                                    in: Capsule()
+                                )
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(T("result.portion.of", PortionScale.label(detent)))
+                        .accessibilityAddTraits(on ? .isSelected : [])
+                    }
+                }
+                Text(T("result.portion.of", PortionScale.label(portion)))
+                    .font(.subheadline)
+                    .fixedSize(horizontal: false, vertical: true)
                 Text(T("result.portion.hint")).font(.caption).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                if abs(portion - 1) >= 0.01 {
+                    Button {
+                        Haptics.tick()
+                        withAnimation(.snappy) { portion = 1 }
+                    } label: {
+                        Label(T("result.portion.reset"), systemImage: "arrow.uturn.backward")
+                            .frame(minHeight: 44)
+                    }
+                    .font(.system(.subheadline, weight: .semibold))
+                    .foregroundStyle(theme.accent)
+                }
             }
         }
     }
@@ -390,6 +458,8 @@ struct MealResultView: View {
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 10)
+        // Fester Fuß wächst bei großer Schrift nur begrenzt mit, damit er den Inhalt nicht verdeckt.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .background(.bar)
         .task(id: "\(portion)-\(fat?.rawValue ?? "")-\(excluded.count)") { renderShare() }
     }

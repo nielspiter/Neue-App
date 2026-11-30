@@ -14,14 +14,30 @@ struct ProgressScreen: View {
     @Query(sort: \Meal.date) private var meals: [Meal]
 
     @State private var showWeight = false
+    /// Zukunft (Plan-Linie bis zum Ziel) nur auf Wunsch; sonst die letzten vier Wochen groß (Urteil Astra 2, Punkt 9).
+    @State private var showsPlan = false
     @AppStorage(WeeklyCheck.storageKey) private var weeklyHandled: Double = 0
 
     private var weeklyCheck: WeeklyCheck? {
         guard let plan = planStore.plan else { return nil }
-        return WeeklyCheck.evaluate(plan: plan, weights: weights.map { (date: $0.date, kg: $0.kg) })
+        return WeeklyCheck.evaluate(plan: plan, weights: weights.map { (date: $0.date, kg: $0.kg) }, mealDates: meals.map(\.date))
     }
 
     private var trend: [(date: Date, kg: Double)] { WeightTrend.smooth(weights.map { (date: $0.date, kg: $0.kg) }) }
+
+    /// Beginn der Standardansicht: vier Wochen zurück.
+    private var recentStart: Date { Calendar.current.date(byAdding: .day, value: -28, to: .now) ?? .now }
+    private var recentWeights: [WeightEntry] { weights.filter { $0.date >= recentStart } }
+    /// Mit Plan alle Wiegungen, sonst nur die letzten vier Wochen (der Trend ist trotzdem aus allen Wiegungen gerechnet).
+    private var chartWeights: [WeightEntry] { showsPlan ? weights : recentWeights }
+    private var chartTrend: [(date: Date, kg: Double)] { showsPlan ? trend : trend.filter { $0.date >= recentStart } }
+    private var chartDomain: ClosedRange<Date> {
+        let now = Date.now
+        guard showsPlan, let plan = planStore.plan else { return recentStart...now }
+        let start = min(plan.startDate, weights.first?.date ?? plan.startDate, now)
+        let end = max(plan.goalDate, now)
+        return start...end
+    }
     /// Aktuelles Gewicht = letzter Trendwert (ruhiger als die letzte Tageszahl).
     private var current: Double? { trend.last?.kg ?? planStore.plan?.startWeight }
     private var gained: Double {
@@ -82,12 +98,26 @@ struct ProgressScreen: View {
                             case .keep:
                                 Text(T("weekly.keep", check.newTarget.whole)).font(.system(.subheadline, weight: .semibold))
                                     .fixedSize(horizontal: false, vertical: true)
+                                weeklyBasis(check)
+                            case .tooFewLoggedDays:
+                                // Lückenhaftes Tagebuch: kein Vorschlag, nur der Grund.
+                                Text(T("weekly.gaps")).font(.system(.subheadline, weight: .semibold))
+                                    .fixedSize(horizontal: false, vertical: true)
+                                Text(T("weekly.gaps.d", String(check.loggedDays), String(check.periodDays), String(check.neededLoggedDays)))
+                                    .font(.system(.subheadline)).foregroundStyle(.secondary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                weeklyBasis(check)
                             case .raise, .lower:
                                 Text(check.kind == .raise
                                      ? T("weekly.raise", abs(check.deltaKcal).whole, check.newTarget.whole)
                                      : T("weekly.lower", abs(check.deltaKcal).whole, check.newTarget.whole))
                                     .font(.system(.subheadline, weight: .semibold))
                                     .fixedSize(horizontal: false, vertical: true)
+                                // Vor dem Übernehmen: bisher → neu, Zeitraum, Wiegungen und eingetragene Tage.
+                                Text(T("weekly.compare", check.oldTarget.whole, check.newTarget.whole))
+                                    .font(.system(.subheadline, weight: .semibold).monospacedDigit())
+                                    .fixedSize(horizontal: false, vertical: true)
+                                weeklyBasis(check)
                                 HStack {
                                     Button(T("weekly.apply")) {
                                         if let plan = planStore.plan { planStore.plan = check.applied(to: plan) }
@@ -117,6 +147,16 @@ struct ProgressScreen: View {
         }
     }
 
+    /// Worauf der Abgleich beruht: Zeitraum, Zahl der Wiegungen, Tage mit Tagebuch-Einträgen.
+    private func weeklyBasis(_ check: WeeklyCheck) -> some View {
+        let from = check.periodStart.formatted(.dateTime.day().month(.abbreviated))
+        let to = check.periodEnd.formatted(.dateTime.day().month(.abbreviated))
+        return Text(T("weekly.basis", from, to, String(check.weighIns), String(check.loggedDays), String(check.periodDays)))
+            .font(.footnote)
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
     private func signed(_ value: Double) -> String { (value >= 0 ? "+" : "") + value.formatted(.number.precision(.fractionLength(0...2))) }
 
     private var chartCard: some View {
@@ -134,37 +174,60 @@ struct ProgressScreen: View {
                             .foregroundStyle(gained >= 0 ? theme.accent : .secondary)
                     }
                 }
-                if weights.count >= 2 || planStore.plan != nil {
+                if showsPlan || recentWeights.count >= 2 {
                     Chart {
                         // Wie bei MacroFactor: Tageswerte als kleine Punkte, der ruhige Trend als Linie.
-                        ForEach(weights) { entry in
+                        ForEach(chartWeights) { entry in
                             PointMark(x: .value("Datum", entry.date), y: .value("kg", entry.kg))
                                 .foregroundStyle(theme.accent.opacity(0.45))
                                 .symbolSize(28)
                         }
-                        ForEach(Array(trend.enumerated()), id: \.offset) { _, point in
+                        ForEach(Array(chartTrend.enumerated()), id: \.offset) { _, point in
                             LineMark(x: .value("Datum", point.date), y: .value("kg", point.kg), series: .value("s", "trend"))
                                 .foregroundStyle(theme.accent)
                                 .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round))
                                 .interpolationMethod(.catmullRom)
                         }
-                        if let plan = planStore.plan {
+                        if showsPlan, let plan = planStore.plan {
                             RuleMark(y: .value(T("progress.target"), plan.targetWeight))
                                 .foregroundStyle(theme.accentSecondary)
                                 .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
                                 .annotation(position: .top, alignment: .leading) {
                                     Text(T("progress.targetValue", plan.targetWeight.oneDecimal)).font(.caption2).foregroundStyle(.secondary)
                                 }
+                            // Gerade Rechenlinie, kein erwarteter Körperverlauf: darum beschriftet als „Plan“.
                             LineMark(x: .value("Datum", plan.startDate), y: .value("Plan", plan.startWeight), series: .value("s", "plan"))
                                 .foregroundStyle(Color.secondary.opacity(0.5))
                                 .lineStyle(StrokeStyle(lineWidth: 1, dash: [2, 3]))
                             LineMark(x: .value("Datum", plan.goalDate), y: .value("Plan", plan.targetWeight), series: .value("s", "plan"))
                                 .foregroundStyle(Color.secondary.opacity(0.5))
                                 .lineStyle(StrokeStyle(lineWidth: 1, dash: [2, 3]))
+                                .annotation(position: .bottom, alignment: .trailing) {
+                                    Text(T("chart.plan")).font(.caption2).foregroundStyle(.secondary)
+                                }
                         }
                     }
+                    .chartXScale(domain: chartDomain)
                     .chartYScale(domain: .automatic(includesZero: false))
-                    .frame(height: 190)
+                    .frame(height: 220)
+                    Text(showsPlan ? T("progress.chart.plan.d") : T("progress.chart.recent"))
+                        .font(.caption).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else {
+                    Text(T("progress.chart.empty"))
+                        .font(.subheadline).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if planStore.plan != nil {
+                    Button {
+                        withAnimation(.snappy) { showsPlan.toggle() }
+                    } label: {
+                        Label(showsPlan ? T("progress.plan.hide") : T("progress.plan.show"),
+                              systemImage: showsPlan ? "chevron.up" : "chart.line.uptrend.xyaxis")
+                            .frame(minHeight: 44)
+                    }
+                    .font(.system(.subheadline, weight: .semibold))
+                    .foregroundStyle(theme.accent)
                 }
                 Button { showWeight = true } label: {
                     Label(T("weight.add"), systemImage: "scalemass.fill")

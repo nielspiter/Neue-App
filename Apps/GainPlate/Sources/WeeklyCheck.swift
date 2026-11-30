@@ -4,7 +4,9 @@ import PhotoCore
 /// Wochen-Abgleich: passt das Kalorienziel an das echte Gewicht an (Funktionsvergleich: MacroFactor, BULKR).
 /// Gerechnet wird nur auf dem iPhone aus den eigenen Gewichtseinträgen; nichts davon geht an die KI.
 struct WeeklyCheck: Equatable {
-    enum Kind: Equatable { case raise, lower, keep }
+    /// `tooFewLoggedDays`: Das Tagebuch hat zu viele Lücken. Dann schlägt die App nichts vor, statt zu unterstellen,
+    /// das bisherige Ziel sei gegessen worden (Urteil Astra 2, Punkt 7).
+    enum Kind: Equatable { case raise, lower, keep, tooFewLoggedDays }
 
     let kind: Kind
     /// Tatsächliche Zunahme in kg pro Woche (Trend aus den Einträgen).
@@ -13,6 +15,22 @@ struct WeeklyCheck: Equatable {
     /// Änderung des Tagesziels in kcal (mit Vorzeichen, auf 50 gerundet).
     let deltaKcal: Double
     let newTarget: Double
+    /// Bisheriges Tagesziel (Grundziel ohne Trainingstag-Zuschlag).
+    let oldTarget: Double
+    /// Zeitraum der Auswertung: erste Wiegung im Fenster bis heute.
+    let periodStart: Date
+    let periodEnd: Date
+    /// Kalendertage im Zeitraum (beide Enden mitgezählt).
+    let periodDays: Int
+    /// Wiegungen im Zeitraum.
+    let weighIns: Int
+    /// Tage mit mindestens einem Eintrag im Tagebuch im Zeitraum.
+    let loggedDays: Int
+    /// So viele Tage mit Einträgen braucht ein Vorschlag.
+    let neededLoggedDays: Int
+
+    /// Gibt es einen Vorschlag zum Übernehmen?
+    var suggestsChange: Bool { kind == .raise || kind == .lower }
 
     /// Faustwert: 1 kg Körpergewicht entspricht etwa 7.700 kcal (Hall, Int J Obes 2008: grobe Näherung).
     static let kcalPerKg = 7700.0
@@ -22,9 +40,18 @@ struct WeeklyCheck: Equatable {
     static let maxLower = 200.0
     static let window = 28
     static let minSpanDays = 10.0
+    /// Mindestens jeder zweite Tag im Zeitraum und mindestens 5 Tage müssen im Tagebuch stehen.
+    static let minLoggedDays = 5
+    static let minLoggedShare = 0.5
+
+    static func neededLoggedDays(periodDays: Int) -> Int {
+        max(minLoggedDays, Int((Double(periodDays) * minLoggedShare).rounded(.up)))
+    }
 
     /// Vorschlag aus den Gewichtseinträgen der letzten vier Wochen oder nil, wenn es zu wenige sind.
-    static func evaluate(plan: GainPlan, weights: [(date: Date, kg: Double)], now: Date = .now) -> WeeklyCheck? {
+    /// `mealDates`: Zeitpunkte der Tagebuch-Einträge; bei zu vielen Lücken gibt es keinen Vorschlag (`tooFewLoggedDays`).
+    static func evaluate(plan: GainPlan, weights: [(date: Date, kg: Double)], mealDates: [Date],
+                         now: Date = .now, calendar: Calendar = .current) -> WeeklyCheck? {
         let start = Calendar.current.date(byAdding: .day, value: -window, to: now) ?? now
         let recent = weights.filter { $0.date >= start && $0.date <= now && $0.kg > 0 }.sorted { $0.date < $1.date }
         guard let first = recent.first, let last = recent.last, recent.count >= 2 else { return nil }
@@ -56,12 +83,27 @@ struct WeeklyCheck: Equatable {
         let floor = (GainPlan.bmr(sex: plan.sex, weight: last.kg, heightCm: plan.heightCm, age: plan.age) * 1.2 / 10).rounded() * 10
         let target = max(plan.kcalTarget + delta, floor)
         delta = target - plan.kcalTarget
-        let kind: Kind = delta > 0 ? .raise : delta < 0 ? .lower : .keep
-        return WeeklyCheck(kind: kind, actualPerWeek: perWeek, plannedPerWeek: planned, deltaKcal: delta, newTarget: target)
+        var kind: Kind = delta > 0 ? .raise : delta < 0 ? .lower : .keep
+
+        // Tagebuch im selben Zeitraum: Ohne genug eingetragene Tage weiß die App nicht, was gegessen wurde.
+        let startDay = calendar.startOfDay(for: first.date)
+        let endDay = calendar.startOfDay(for: now)
+        let periodDays = (calendar.dateComponents([.day], from: startDay, to: endDay).day ?? 0) + 1
+        let loggedDays = Set(mealDates.filter { $0 >= startDay && $0 <= now }.map { calendar.startOfDay(for: $0) }).count
+        let needed = neededLoggedDays(periodDays: periodDays)
+        if loggedDays < needed {
+            kind = .tooFewLoggedDays
+            delta = 0
+        }
+        return WeeklyCheck(kind: kind, actualPerWeek: perWeek, plannedPerWeek: planned, deltaKcal: delta,
+                           newTarget: plan.kcalTarget + delta, oldTarget: plan.kcalTarget,
+                           periodStart: first.date, periodEnd: now, periodDays: periodDays,
+                           weighIns: recent.count, loggedDays: loggedDays, neededLoggedDays: needed)
     }
 
     /// Plan mit neuem Ziel; Eiweiß und Fett bleiben, die Änderung geht in die Kohlenhydrate.
     func applied(to plan: GainPlan) -> GainPlan {
+        guard suggestsChange else { return plan }
         var p = plan
         p.kcalTarget = newTarget
         p.carbsTarget = max(((newTarget - p.proteinTarget * 4 - p.fatTarget * 9) / 4).rounded(), 0)

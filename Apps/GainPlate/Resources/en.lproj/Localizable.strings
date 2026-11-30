@@ -19,7 +19,7 @@
 
 /* Onboarding */
 "q.welcome.title" = "Snap your food. See what's still missing today.";
-"q.welcome.sub" = "This is what a result in GainPlate looks like:";
+"q.welcome.sub" = "An example result from GainPlate:";
 "q.goal.title" = "What's your goal?";
 "q.goal.muscle" = "Build muscle";
 "q.goal.muscle.sub" = "Gain slowly, as much muscle as possible";
@@ -71,7 +71,7 @@
 "plan.title" = "Your plan is ready";
 "plan.subtitle" = "If your weight rises as planned, you would be at %1$@ kg around %2$@. This is a calculation, not a promise: bodies don't follow plans.";
 "plan.daily" = "Your daily goal";
-"plan.path" = "About %@ kg per week: slow enough for muscle, not just fat";
+"plan.path" = "Your chosen pace: about %@ kg per week";
 "plan.weeks" = "About %d weeks to your goal. We'll adjust as you log your weight.";
 "plan.cta" = "Let's go";
 "safety.title" = "We want you to be well";
@@ -80,9 +80,8 @@
 "safety.help" = "View support services";
 
 /* Paywall */
-"paywall.headline" = "Estimate every meal without counting";
-"paywall.headline.plan" = "Estimate every meal, for your goal of %1$@ kg";
-"paywall.sub" = "With a subscription you can estimate as often as you like.";
+"paywall.headline" = "Estimate meals by photo or text";
+"paywall.sub" = "Diary, plan, shopping list and export stay free";
 "paywall.b.scans" = "Unlimited meal photos and estimates";
 "paywall.b.tips" = "A tip with every meal on how to eat more easily";
 
@@ -99,8 +98,8 @@
 
 /* Result */
 "result.name" = "Meal name";
-"result.portion" = "Adjust portion";
-"result.portion.hint" = "Ate more or less? Move the slider.";
+"result.portion" = "Portion";
+"result.portion.hint" = "Ate more or less? Move the slider. The values stay an estimate.";
 "result.tip" = "Tip for more";
 "result.items" = "Recognised";
 "result.save" = "Add to diary";
@@ -178,7 +177,7 @@
 "profile.pace" = "Pace";
 "profile.paceValue" = "%@ kg per week";
 "profile.redo" = "Create a new plan";
-"profile.reminders" = "Reminders";
+"profile.reminders" = "Reminders and data";
 "profile.rem.meals" = "Lunch and dinner";
 "profile.rem.weight" = "Weekly weigh-in (Monday)";
 "profile.reminders.footer" = "Only short, helpful reminders. You can turn them off anytime.";
@@ -245,12 +244,10 @@
 
 /* Eigene Wortlaute für Kern-Texte (Zustimmung, Datenschutz-Satz an der Kamera) */
 "kern.consent.title" = "Before you snap your first plate";
-"kern.consent.send.title" = "%@ estimates your meal photo";
-"kern.consent.send.detail" = "It is sent encrypted for this estimate only. We do not store it and it is not used for training; the AI service may keep requests briefly. Location and camera data stay out.";
-"kern.consent.local.title" = "Plan, diary and weight stay with you";
-"kern.consent.local.detail" = "Everything lives on this iPhone only, no account.";
-"kern.consent.control.title" = "Change it anytime";
-"kern.consent.control.detail" = "You can withdraw your consent in your profile.";
+"kern.consent.send.title" = "For the estimate we send the meal photo or your text and rounded open day values";
+"kern.consent.send.detail" = "Open day values means: how many kcal and grams of protein you still need today, rounded to whole numbers. Encrypted, without location or camera data. Weight, age and goal are not sent.";
+"kern.consent.local.title" = "Diary, weight and body photos remain on your iPhone";
+"kern.consent.local.detail" = "No account. You can withdraw your consent anytime in your profile.";
 "kern.consent.agree" = "Got it, snap my plate";
 "kern.capture.private" = "Meal photo used for the estimate only: not stored by us, not used for training. Diary stays on your iPhone.";
 "export.button" = "Export diary as a table";
@@ -294,7 +291,7 @@
 "text.error" = "That didn't work just now. Check your connection and try again.";
 "text.notFood" = "We couldn't find any food or drink in that. Try e.g. \"bowl of pasta with pesto\".";
 "text.check" = "Estimated from your text only, less precise without a photo. Naming amounts helps.";
-"text.footer" = "Only this text is sent for the estimate, no photo. Counts like a photo analysis.";
+"text.footer" = "For the estimate your text and rounded open day values are sent, no photo. Counts like a photo analysis.";
 "paywall.b.text" = "Unlimited text descriptions instead of photos";
 "paywall.b.range" = "Range, fat question and correction with every estimate";
 "paywall.free" = "Always free, even without a subscription: diary, goals, progress, weekly check, reminders and export.";
@@ -372,7 +369,7 @@
 "food.servings2" = "2 servings";
 "food.portion" = "Choose amount";
 "food.source" = "Nutrition per the label, source Open Food Facts (ODbL). Converted to your amount on the iPhone.";
-"result.wide" = "Wide range: the most likely value, %d kcal, is counted; the range stays visible in your diary. It gets more precise with the fat question, with “Something's off?” or when you add ingredients via search.";
+"result.wide" = "Wide range: your diary counts the estimate, approx. %d kcal; the range stays visible. It gets more precise with the fat question, with “Something's off?” or when you add ingredients via search.";
 
 /* Herkunft und Spanne überall gleich (29.11.) */
 "kcal.span" = "%1$@–%2$@ kcal";
@@ -390,7 +387,7 @@
 "diary.missing" = "%1$@ kcal below goal (%2$d %% done)";
 "detail.origin" = "Source";
 "detail.span" = "Range";
-"detail.origin.estimate" = "The most likely value is counted. If you enter your own calorie number below, it counts as confirmed by you and shows everywhere without a range.";
+"detail.origin.estimate" = "Your diary counts the estimate. If you enter your own calorie number below, it counts as confirmed by you and shows everywhere without a range.";
 "detail.origin.fixed" = "Fixed number: from the package, the fixed GainPlate list or from you.";
 "today.span" = "Includes estimates: the day is between %1$@ and %2$@ kcal.";
 "today.scanMeal" = "Photograph a meal";
@@ -399,9 +396,9 @@
 "export.col.high" = "kcal to";
 "export.col.origin" = "Source";
 "q.welcome.l1" = "Grilled chicken thighs: 560–940 kcal";
-"q.welcome.l1.d" = "72 g protein · Medium confidence, because the fat in skin and marinade is hard to see in a photo.";
+"q.welcome.l1.d" = "approx. 72 g protein · Medium confidence, because the fat in skin and marinade is hard to see in a photo.";
 "q.welcome.l2" = "Into your diary with the range";
-"q.welcome.l2.d" = "The most likely value, 750 kcal, is counted. The range stays visible until you confirm the number.";
+"q.welcome.l2.d" = "Your diary counts the estimate, approx. 750 kcal. The range stays visible until you confirm the number.";
 "q.welcome.l3" = "Packaged food? Scan the barcode";
 "q.welcome.l3.d" = "Then the package values apply, no estimate at all.";
 "q.welcome.foot" = "3 free photos · no account · your plan, diary and weight are saved only on this iPhone; photos go out briefly for the estimate";
@@ -409,7 +406,7 @@
 
 /* Urteil Runde 1 (29.11.) */
 "result.protein.caption" = "Protein, estimated";
-"result.counted" = "Counted: %1$@ kcal and %2$@ g protein";
+"result.counted" = "For your diary: approx. %1$@ kcal · approx. %2$@ g protein";
 "today.kcalOf" = "of %@ kcal eaten";
 "frequent.info" = "How “Often eaten” works";
 "diary.missingSpan" = "Still %1$@ to %2$@ kcal to your goal.";
@@ -423,7 +420,7 @@
 "rem.ask" = "Should GainPlate remind you at lunch and dinner to log your meals?";
 "rem.ask.yes" = "Yes, remind me";
 "rem.ask.no" = "No, thanks";
-"text.consent.short" = "Only this text goes to the AI service OpenAI for the estimate; we don't store it.";
+"text.consent.short" = "Your diary, weight and body photos remain on your iPhone. For the estimate we send the meal photo or your text and rounded open day values through our relay server to OpenAI.";
 "text.consent.more" = "More details";
 /* Fortschrittsfotos */
 "photos.title" = "Progress photos";
@@ -599,3 +596,23 @@
 "entry.search.hint" = "Opens the food search.";
 "entry.barcode" = "Scan barcode";
 "slot.add" = "Log %@ without a photo";
+/* Ergebnis, Zustimmung, Abgleich (30.11.) */
+"kern.consent.who.title" = "Through our relay server to %@";
+"kern.consent.who.detail" = "Neither we nor the relay server store any of it. Under its terms, %@ does not use requests for training and may keep them briefly to detect abuse.";
+"kern.consent.details" = "Each estimate sends: the meal photo (at most 1280 pixels, without location or camera data) or your text (at most 200 characters), rounded open kcal and protein, your optional description or correction, language and region, a fixed app key and a random device ID not linked to you (only to limit too many requests). Recipients: our relay server (Cloudflare, stores nothing), then the AI service. Purpose: this estimate only. Product and barcode search asks Open Food Facts separately, without photo and without device ID.";
+"kern.consent.decline" = "No, log without photo";
+"kern.consent.fine" = "Without consent nothing is sent. You can still log: with search, barcode or your own numbers.";
+"kern.failure.notCounted" = "This attempt does not count as an estimate. To log without AI, close this and use “Without photo”.";
+"fat.unknown" = "Not sure";
+"result.portion.of" = "%@ the photographed portion";
+"result.portion.reset" = "Back to 1 portion";
+"weekly.compare" = "Current goal %1$@ kcal → suggested goal %2$@ kcal";
+"weekly.basis" = "Period %1$@ to %2$@: %3$@ weigh-ins, food logged on %4$@ of %5$@ days.";
+"weekly.gaps" = "Too few days logged to adjust your goal safely.";
+"weekly.gaps.d" = "Logged on %1$@ of %2$@ days, at least %3$@ are needed. Otherwise GainPlate cannot tell whether you ate your current goal. Your goal stays as it is.";
+"chart.plan" = "Plan";
+"progress.chart.recent" = "Last 4 weeks: dots are your weigh-ins, the line is the smoothed trend.";
+"progress.chart.plan.d" = "Dashed: the plan as a straight line from start to goal. It is a calculation, not a forecast.";
+"progress.chart.empty" = "Log your weight at least twice to see the last 4 weeks here.";
+"progress.plan.show" = "Show plan";
+"progress.plan.hide" = "Hide plan";

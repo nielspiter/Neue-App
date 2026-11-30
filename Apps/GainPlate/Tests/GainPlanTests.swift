@@ -112,7 +112,8 @@ final class GainPlanTests: XCTestCase {
 
     // MARK: Wochen-Abgleich
 
-    private func weekly(_ perWeek: Double, days: Int = 21, ed: Bool = false) -> (GainPlan, WeeklyCheck?) {
+    /// `loggedDays`: so viele der letzten Tage (heute mitgezählt) stehen im Tagebuch; `nil` = jeder Tag.
+    private func weekly(_ perWeek: Double, days: Int = 21, ed: Bool = false, loggedDays: Int? = nil) -> (GainPlan, WeeklyCheck?) {
         let year = Calendar.current.component(.year, from: .now) - 25
         var values = ["goal": "gain", "sex": "male", "birthYear": String(year), "height": "180", "weight": "65", "target": "75"]
         if ed { values["edHistory"] = "yes" }
@@ -121,7 +122,8 @@ final class GainPlanTests: XCTestCase {
         let entries = stride(from: days, through: 0, by: -7).map { d -> (date: Date, kg: Double) in
             (date: now.addingTimeInterval(Double(-d) * 86_400), kg: 65 + perWeek * Double(days - d) / 7)
         }
-        return (plan, WeeklyCheck.evaluate(plan: plan, weights: entries, now: now))
+        let mealDates = (0..<(loggedDays ?? days + 1)).compactMap { Calendar.current.date(byAdding: .day, value: -$0, to: now) }
+        return (plan, WeeklyCheck.evaluate(plan: plan, weights: entries, mealDates: mealDates, now: now))
     }
 
     func testWeeklyCheckNeedsTwoEntriesTenDaysApart() {
@@ -149,6 +151,52 @@ final class GainPlanTests: XCTestCase {
     func testWeeklyCheckLowersButNeverWithEatingDisorderHistory() {
         XCTAssertEqual(weekly(1.0).1?.kind, .lower)
         XCTAssertEqual(weekly(1.0, ed: true).1?.kind, .keep)
+    }
+
+    func testWeeklyCheckNamesPeriodWeighInsAndLoggedDays() {
+        let (plan, check) = weekly(0.0)
+        XCTAssertEqual(check?.oldTarget, plan.kcalTarget)
+        XCTAssertEqual(check?.weighIns, 4)
+        // 21 Tage zurück bis heute, beide Enden mitgezählt (um eine Zeitumstellung herum ein Tag mehr).
+        XCTAssertTrue((22...23).contains(check?.periodDays ?? 0))
+        XCTAssertGreaterThanOrEqual(check?.loggedDays ?? 0, 22)
+        XCTAssertEqual(check?.neededLoggedDays, WeeklyCheck.neededLoggedDays(periodDays: check?.periodDays ?? 0))
+        XCTAssertEqual(WeeklyCheck.neededLoggedDays(periodDays: 22), 11)
+        XCTAssertEqual(check?.suggestsChange, true)
+    }
+
+    func testWeeklyCheckMakesNoSuggestionWithDiaryGaps() {
+        // 4 von 22 Tagen eingetragen: keine Annahme, das bisherige Ziel sei gegessen worden.
+        let (plan, gaps) = weekly(0.0, loggedDays: 4)
+        XCTAssertEqual(gaps?.kind, .tooFewLoggedDays)
+        XCTAssertEqual(gaps?.deltaKcal, 0)
+        XCTAssertEqual(gaps?.newTarget, plan.kcalTarget)
+        XCTAssertEqual(gaps?.suggestsChange, false)
+        XCTAssertEqual(gaps.map { $0.applied(to: plan) }, plan)
+        // Ganz ohne Tagebuch-Einträge ebenfalls nicht.
+        XCTAssertEqual(weekly(0.0, loggedDays: 0).1?.kind, .tooFewLoggedDays)
+        // Gut jeder zweite Tag reicht.
+        XCTAssertEqual(weekly(0.0, loggedDays: 12).1?.kind, .raise)
+        // Kurzer Zeitraum: mindestens 5 Tage.
+        XCTAssertEqual(WeeklyCheck.neededLoggedDays(periodDays: 8), 5)
+    }
+
+    func testPortionScaleShowsPortionsAndSnapsToDetents() {
+        XCTAssertEqual(PortionScale.label(1), "1 ×")
+        XCTAssertEqual(PortionScale.label(1.5), "1½ ×")
+        XCTAssertEqual(PortionScale.label(0.5), "½ ×")
+        XCTAssertEqual(PortionScale.label(0.75), "¾ ×")
+        XCTAssertEqual(PortionScale.label(2.25), "2¼ ×")
+        XCTAssertEqual(PortionScale.snapped(1.45), 1.5)
+        XCTAssertEqual(PortionScale.snapped(0.75), 0.75)
+        XCTAssertEqual(PortionScale.snapped(3), 2.5)
+    }
+
+    func testVeryUnsureWhenMixedOrDoubleRange() {
+        XCTAssertTrue(MealEstimate.isVeryUnsure(low: 500, high: 600, mixedDish: true))
+        XCTAssertTrue(MealEstimate.isVeryUnsure(low: 400, high: 800, mixedDish: false))
+        XCTAssertFalse(MealEstimate.isVeryUnsure(low: 560, high: 940, mixedDish: false))
+        XCTAssertFalse(MealEstimate.isVeryUnsure(low: 0, high: 0, mixedDish: false))
     }
 
     func testWeightTrendIsCalmerThanSingleWeighIns() {
