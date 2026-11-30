@@ -224,6 +224,32 @@ def frage(text, bilder=()):
     raise RuntimeError("Kein Modell erreichbar: " + str(letzter))
 
 
+TABELLE = """Du bist ein unabhängiger, sehr kritischer Produkt-Gutachter für iPhone-Apps und kennst den App-Markt
+(Deutschland, Europa, USA) gut. Ein kleines Team baut eine spezialisierte Foto-KI-App. Der Inhaber verlangt: Die App
+soll die Summe aller Stärken der besten Apps ihrer Nische sein (Funktionen, Bedienung, Design, Technik, Drumherum wie
+Verlauf, Ziele, Erinnern, Teilen, Export, Preis), ohne deren Schwächen, und dazu einen eigenen Nischen-Nutzen haben.
+
+Du bekommst die Soll-Tabelle der App (Zeilen = Merkmale nach Kategorie, Spalten = fünf Vergleichs-Apps mit Note,
+dann das Soll der eigenen App und der Stand der Umsetzung) und den internen Funktionsvergleich, aus dem sie stammt.
+Die Verfasser konnten keine fremde App installieren; sie stützen sich auf Store-Texte, Store-Bilder und Bewertungen.
+Nutze dein eigenes Wissen über die genannten und über weitere Apps. Sage bei jeder Aussage über eine fremde App,
+wie sicher du bist (sicher / wahrscheinlich / unsicher). Erfinde nichts.
+
+Prüfe und antworte auf Deutsch, in einfacher Sprache, als Markdown, mit genau dieser Gliederung:
+## A. Vergleichs-Apps: Sind das die fünf besten? Welche Top-App fehlt, welche gehört nicht hinein (mit Grund)
+## B. Fehlende Merkmale: Stärken der Branchenführer, die in der Tabelle fehlen (Tabelle: Kategorie, Merkmal,
+   welche App hat es, wie sicher, vorgeschlagenes Soll, Wichtigkeit hoch/mittel/niedrig)
+## C. Falsche oder zweifelhafte Noten in den Konkurrenz-Spalten (Zeile, App, was stimmt nicht, wie sicher)
+## D. Soll-Spalte: Wo ist das Soll zu schwach, zu vage oder schlechter als der Branchenführer; wo wurde bei
+   „Bewusst nicht“ oder bei den Widersprüchen falsch gewählt (mit besserem Vorschlag)
+## E. Rangfolge: die zehn Änderungen an der Anforderungsliste, die die App am meisten zur besten ihrer Nische
+   machen würden, nach Wirkung geordnet, je mit einem Satz Begründung und grobem Aufwand (klein/mittel/groß)
+## F. Was ich streichen würde (Ballast, der die App schlechter oder teurer macht)
+## G. Stand der Umsetzung: Zeilen, bei denen „Umgesetzt“ nach der Beschreibung unglaubwürdig wirkt
+Keine Höflichkeitsformeln, kein Lob. Sei konkret; nenne die Zeile der Tabelle wörtlich.
+"""
+
+
 def main():
     heute = datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC")
     zeilen = [z.strip() for z in open("docs/qualitaet/gegenlesen/anfrage.txt", encoding="utf-8")
@@ -236,6 +262,8 @@ def main():
         bilder = []
         if name.startswith("app-"):
             text = APPURTEIL
+        elif name.startswith("tabelle") and "qualitaet/gegenlesen/" not in rest:
+            text = TABELLE
         elif name.startswith("dialog"):
             text = DIALOG
         elif name.startswith("plan"):
