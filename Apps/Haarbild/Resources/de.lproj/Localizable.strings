@@ -38,7 +38,7 @@
 "q.welcome.sub" = "Haarbild vergleicht deine Fotos über Monate. So siehst du, was sich wirklich tut, statt jeden Tag im Spiegel zu suchen.";
 "q.welcome.b1" = "Dichte in Worten für Ansatz, Oberkopf und Wirbel, keine springende Zahl";
 "q.welcome.b2" = "Fotos alle paar Wochen, mit gleichem Licht und Abstand";
-"q.welcome.b3" = "Deine Checks speichert Haarbild nur auf deinem iPhone. Fotos und Angaben gehen nur zur Auswertung an den KI-Dienst, von uns nicht gespeichert und nicht zum Training verwendet.";
+"q.welcome.b3" = "Deine Checks speichert Haarbild nur auf deinem iPhone. Fotos und Angaben gehen nur zur Auswertung an den KI-Dienst. Wir speichern sie nicht; der KI-Dienst nutzt solche Anfragen nach seinen Bedingungen nicht zum Training und kann sie kurz vorhalten.";
 "q.concern.title" = "Was beschäftigt dich am meisten?";
 "q.concern.sub" = "Darauf achtet die Auswertung besonders.";
 "q.concern.temples" = "Geheimratsecken";
@@ -137,7 +137,7 @@
 "guide.rule.crown" = "Für den Wirbel: eine zweite Person oder ein Spiegel.";
 "guide.soon.title" = "Noch etwas früh";
 "guide.soon.d" = "Seit dem letzten Check sind weniger als zwei Wochen vergangen. Veränderung sieht man erst nach Wochen. In %d Tagen ist ein Vergleich aussagekräftiger.";
-"guide.private" = "Die Fotos gehen mit Alter, Geschlecht, Haartyp, Waschrhythmus und deiner Sorge zur Auswertung an den KI-Dienst. Von uns werden sie nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Deine Checks und Behandlungen speichert Haarbild nur auf deinem iPhone.";
+"guide.private" = "Die Fotos gehen mit Alter, Geschlecht, Haartyp, Waschrhythmus und deiner Sorge zur Auswertung an den KI-Dienst. Wir speichern sie nicht; der KI-Dienst nutzt solche Anfragen nach seinen Bedingungen nicht zum Training und kann sie kurz vorhalten. Deine Checks und Behandlungen speichert Haarbild nur auf deinem iPhone.";
 "guide.start" = "Kamera öffnen";
 
 "today.hello" = "Kleine Schritte, jeden Tag";
@@ -246,7 +246,7 @@
 "timeline.deleteHint" = "Lange drücken, um einen Check zu löschen.";
 "timeline.delete.title" = "Check löschen?";
 "timeline.delete.body" = "Fotos und Werte dieses Checks werden von deinem iPhone gelöscht.";
-"timeline.private" = "Deine Checks sind nur auf deinem iPhone gespeichert. Fotos gehen nur zur Auswertung an den KI-Dienst, werden von uns nicht gespeichert und nicht zum Training verwendet.";
+"timeline.private" = "Deine Checks sind nur auf deinem iPhone gespeichert. Fotos gehen nur zur Auswertung an den KI-Dienst; wir speichern sie nicht, und der Dienst nutzt sie nach seinen Bedingungen nicht zum Training.";
 
 "plan.chart" = "Haardichte im Verlauf";
 "plan.chart.date" = "Datum";
