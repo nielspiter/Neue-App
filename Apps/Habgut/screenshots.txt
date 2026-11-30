@@ -5,6 +5,7 @@
 3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 3-raumliste -shotStage 2 -seedDemo YES -shotScan YES
 4-uebersicht -shotStage 2 -seedDemo YES
+5-raeume -shotStage 2 -seedDemo YES -startTab rooms
 5-raum -shotStage 2 -seedDemo YES -startTab rooms -openRoom YES
 6-versicherung -shotStage 2 -seedDemo YES -startTab check
 7-profil -shotStage 2 -seedDemo YES -startTab profile
