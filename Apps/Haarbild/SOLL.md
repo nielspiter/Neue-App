@@ -285,7 +285,7 @@ Liste der Fehler). Keine fremden Texte, Bilder, Namen oder Abläufe 1:1.
 | --- | --- | --- |
 | Feste Aufnahmepunkte (Ansatz, Oberkopf, Hinterkopf) mit Vorlage „wie beim letzten Mal“ | HairKit | gebaut |
 | Halbdurchsichtiges Vorher-Foto in der Kamera | HairKit | gebaut Runde 3 (Kern `referenceImages`, Fotos des letzten verlässlichen Checks) |
-| Neigungsanzeige in der Kamera | HairKit | eingeschaltet Runde 7 (Kern-Schalter `showsLevel`); auf `Haarbild-3b-kamera.jpg` noch nicht zu sehen: Lagesensor startet im Kern nicht (an den Kern gemeldet 30.11.) |
+| Neigungsanzeige in der Kamera | HairKit | **gebaut** Runde 7 (Kern-Schalter `showsLevel`, Wasserwaage über dem durchscheinenden Vorher-Foto, „4° schief“ auf `Haarbild-3b-kamera.jpg`) |
 | Zwei Termine nebeneinander und übereinander, mit Originalfotos | Plume | gebaut (Zeitreise, Überblenden) |
 | Routine täglich abhaken, Serie, Wochenfortschritt | Plume, Regrowl | gebaut (Heute, Fahrplan) |
 | Widget auf dem Home-Bildschirm (nächster Check, Routine) | Plume | gebaut Runde 5 (`Widget/`, App-Gruppe `group.com.nielspiter.haarbild` über PhotoCoreShared wie GainPlate; nur Termin und Zähler, keine Fotos) |
