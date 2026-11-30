@@ -8,13 +8,13 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "Hemdbluse",
+   "title": "Hemd",
    "brand": "",
-   "category": "Hemdbluse",
+   "category": "Hemd",
    "size": "",
    "color": "Creme",
    "material": "vermutlich Baumwolle",
-   "audience": "unisex"
+   "audience": "men"
   },
   "brand_confidence": "low",
   "item_group": "shirt_blouse",
@@ -28,73 +28,72 @@
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Eine schlichte Hemdbluse ohne erkennbare Marke; der sichtbare starke Knitter- und Gebrauchszustand drückt den Preis deutlich.",
+  "price_reason": "Ein schlichtes, ungebadetes Hemd ohne erkennbare Marke hat gebraucht nur einen geringen Wert; die sichtbaren Knitter und leichten Gebrauchsspuren drücken den Preis zusätzlich.",
   "evidence": {
-   "kind": "Form und Knopfleiste",
+   "kind": "Form und Kragen",
    "brand": "",
    "size": "",
    "material": "Optik des Stoffes",
    "model": ""
   },
   "condition": {
-   "grade": "fair",
+   "grade": "good",
    "flaws": [
     "stark zerknittert",
-    "sichtbare Verfärbungen/Schmutzspuren",
-    "leichte Abnutzung an den Ärmeln und Kanten"
+    "leichte Verschmutzungen/Verfärbungen sichtbar"
    ],
-   "summary": "Der Zustand wirkt deutlich gebraucht; eine Reinigung und gutes Bügeln wären vor dem Verkauf sinnvoll."
+   "summary": "Gebrauchter Zustand mit sichtbaren Knitterfalten und leichten Verschmutzungen; keine Marke oder Größe erkennbar."
   },
   "price": {
-   "low": 5,
-   "typical": 6,
-   "high": 8,
+   "low": 6,
+   "typical": 8,
+   "high": 10,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 5,
-    "typical": 6,
-    "high": 8,
-    "sell_days": 14,
-    "note": "Für einfache Kleidung gut geeignet, wenn sauber und ordentlich fotografiert."
+    "low": 6,
+    "typical": 8,
+    "high": 10,
+    "sell_days": 21,
+    "note": "Für einfache Kleidung gut geeignet, aber ohne Marke nur niedriger Preis."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 4,
-    "typical": 5,
-    "high": 7,
-    "sell_days": 21,
-    "note": "Eher für Abholung oder als günstiges Einzelteil interessant."
+    "low": 5,
+    "typical": 7,
+    "high": 9,
+    "sell_days": 14,
+    "note": "Lokal oft nur als günstiges Einzelteil oder im Bundle interessant."
    },
    {
     "marketplace": "ebay",
-    "low": 4,
-    "typical": 6,
-    "high": 7,
+    "low": 6,
+    "typical": 8,
+    "high": 10,
     "sell_days": 30,
-    "note": "Ohne Marke meist langsamer, aber bundesweit sichtbar."
+    "note": "Weniger stark als Vinted für ein markenloses Hemd, aber möglich."
    }
   ],
-  "best_market": "vinted",
+  "best_market": "kleinanzeigen",
   "listing": {
-   "title": "Hemdbluse creme unisex",
-   "description": "Schlichte Hemdbluse in cremefarbenem Ton. Der Zustand ist gebraucht mit sichtbaren Verfärbungen/Schmutzspuren und deutlichen Knitterfalten. Vor dem Verkauf am besten reinigen und bügeln. Privatverkauf.",
+   "title": "Hemd creme, langarm",
+   "description": "Langärmeliges Hemd in Creme. Der Zustand ist gebraucht mit sichtbaren Knitterfalten und leichten Verschmutzungen. Keine Marke und keine Größe erkennbar. Privatverkauf.",
    "hashtags": [
-    "Hemdbluse",
-    "Bluse",
+    "Hemd",
+    "langarm",
     "creme",
-    "unisex",
+    "oberteil",
     "vintage"
    ]
   },
   "tips": [
-   "Vor dem Fotografieren waschen oder reinigen und gut bügeln.",
-   "Ein Foto von Kragen, Knopfleiste und eventuellem Etikett ergänzen.",
-   "Im Frühjahr/Sommer einstellen, dann ist die Nachfrage meist besser."
+   "Vor dem Einstellen waschen und bügeln, das verbessert den Eindruck deutlich.",
+   "Ein Foto vom Etikett oder der Innenseite nachreichen, falls doch eine Größe/Marke sichtbar ist.",
+   "Als günstiges Bundle mit weiteren Hemden anbieten."
   ],
-  "search_query": "Hemdbluse creme",
+  "search_query": "Hemd creme langarm",
   "note": "Marke und Größe sind auf dem Foto nicht erkennbar.",
   "price_source": "table"
  }

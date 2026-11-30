@@ -28,7 +28,7 @@
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Auf dem Foto sind keine verkäufliche Sache, sondern Personen mit Urkunden/Medaille zu sehen; dafür lässt sich kein privater Wiederverkaufswert für einen Gegenstand ansetzen.",
+  "price_reason": "Auf dem Bild sind keine verkaufbaren Gegenstände zu sehen, sondern Personen mit Urkunden/Medaille.",
   "evidence": {
    "kind": "",
    "brand": "",
@@ -37,9 +37,9 @@
    "model": ""
   },
   "condition": {
-   "grade": "poor",
+   "grade": "good",
    "flaws": [],
-   "summary": "Kein verkäuflicher Gegenstand erkennbar; es sind Personen auf einer Bühne zu sehen."
+   "summary": "Kein verkaufbarer Gegenstand erkennbar."
   },
   "price": {
    "low": 0,
@@ -54,7 +54,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht passend, da kein verkäuflicher Artikel sichtbar ist."
+    "note": "Nicht passend, da kein Fashion- oder Second-hand-Artikel sichtbar ist."
    },
    {
     "marketplace": "kleinanzeigen",
@@ -62,7 +62,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht passend, da kein verkäuflicher Artikel sichtbar ist."
+    "note": "Nicht passend, da kein verkaufbarer Gegenstand sichtbar ist."
    },
    {
     "marketplace": "ebay",
@@ -70,7 +70,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht passend, da kein verkäuflicher Artikel sichtbar ist."
+    "note": "Nicht passend, da kein sammelbarer Gegenstand klar erkennbar ist."
    }
   ],
   "best_market": "kleinanzeigen",
@@ -79,11 +79,9 @@
    "description": "",
    "hashtags": []
   },
-  "tips": [
-   "Kein Artikel erkennbar, daher keine Verkaufstipps möglich."
-  ],
+  "tips": [],
   "search_query": "",
-  "note": "Kein verkäuflicher Gegenstand sichtbar.",
+  "note": "Kein verkaufbarer Gegenstand sichtbar.",
   "price_source": "unclear"
  }
 }

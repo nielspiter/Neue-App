@@ -8,11 +8,11 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "Textilfragment",
+   "title": "Oberteil Textilfragment",
    "brand": "",
-   "category": "Sonstiges",
+   "category": "Oberteil",
    "size": "",
-   "color": "Beige / Dunkelbraun",
+   "color": "Beige, Braun",
    "material": "vermutlich Textil",
    "audience": "unknown"
   },
@@ -28,7 +28,7 @@
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Das ist ein kleines, stark beschädigtes Textilfragment ohne erkennbare Marke; als Sammlungs- oder Dekostück hat es nur einen sehr geringen Marktwert.",
+  "price_reason": "Das ist ein kleines, stark beschädigtes Textilfragment ohne erkennbare Marke oder nutzbaren Kleidungswert; als Sammler- oder Dekoobjekt nur sehr begrenzt verkäuflich.",
   "evidence": {
    "kind": "Textilfragment im Foto",
    "brand": "",
@@ -42,62 +42,61 @@
     "stark beschädigt",
     "mehrere Löcher",
     "ausgefranste Kanten",
-    "Farbabrieb/Verfärbungen",
-    "abgenutzt und unvollständig"
+    "abgenutzt/fragmentarisch"
    ],
-   "summary": "Der Zustand ist deutlich schlecht; es wirkt wie ein stark beschädigtes, unvollständiges Textilfragment."
+   "summary": "Nur ein stark beschädigtes Stofffragment auf Trägerfolie; der Zustand ist deutlich schlecht."
   },
   "price": {
    "low": 1,
-   "typical": 5,
-   "high": 10,
+   "typical": 3,
+   "high": 8,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
     "low": 1,
-    "typical": 5,
-    "high": 8,
+    "typical": 3,
+    "high": 5,
     "sell_days": 60,
-    "note": "Nur als kleines Deko- oder Sammlerstück interessant, daher eher geringe Nachfrage."
+    "note": "Für Modekäufer kaum relevant, höchstens als Bastel- oder Sammlerrest."
    },
    {
     "marketplace": "kleinanzeigen",
     "low": 1,
-    "typical": 5,
-    "high": 10,
+    "typical": 3,
+    "high": 8,
     "sell_days": 45,
-    "note": "Für lokale Abholung oder Bastel-/Sammlerzwecke am ehesten geeignet."
+    "note": "Lokale Abholung kann bei Deko-, Bastel- oder Sammlerinteresse am ehesten funktionieren."
    },
    {
     "marketplace": "ebay",
     "low": 2,
-    "typical": 6,
-    "high": 12,
+    "typical": 5,
+    "high": 10,
     "sell_days": 90,
-    "note": "Bundesweit erreichbar, aber ohne erkennbare Herkunft bleibt die Nachfrage klein."
+    "note": "Für Sammler historischer Textilien etwas besser geeignet als reine Modeplattformen."
    }
   ],
   "best_market": "kleinanzeigen",
   "listing": {
-   "title": "Textilfragment, stark beschädigt",
-   "description": "Stark beschädigtes Textilfragment wie auf den Fotos zu sehen. Mehrere Löcher, ausgefranste Kanten und deutliche Gebrauchsspuren. Verkauf als Sammlungs-, Bastel- oder Dekoobjekt. Privatverkauf.",
+   "title": "Textilfragment / Oberteil, beschädigt",
+   "description": "Stark beschädigtes Textilfragment wie auf den Fotos zu sehen. Mehrere Löcher und ausgefranste Kanten sind vorhanden. Verkauf als Sammler-, Bastel- oder Dekoobjekt. Privatverkauf.",
    "hashtags": [
     "Textilfragment",
-    "Vintage",
     "Sammlerobjekt",
-    "Deko",
-    "Basteln"
+    "Bastelmaterial",
+    "Vintage",
+    "Deko"
    ]
   },
   "tips": [
-   "Ein Foto mit Maßstab und Rückseite ergänzt die Anzeige sinnvoll.",
-   "Die Herkunft oder Datierung nur nennen, wenn sie sicher belegt ist.",
-   "Als Konvolut mit ähnlichen Fragmenten lässt es sich oft besser verkaufen."
+   "Den Fundkontext oder die Herkunft dazuschreiben, falls bekannt.",
+   "Gute Nahaufnahmen der Struktur und der Schäden ergänzen.",
+   "Als Sammlerfragment statt als Kleidung anbieten."
   ],
-  "search_query": "Textilfragment alt",
-  "note": "Ohne erkennbare Herkunft oder Marke ist die Einordnung nur grob möglich.",
+  "search_query": "Textilfragment Sammler",
+  "note": "Der genaue Gegenstand ist nicht sicher bestimmbar; bewertet wurde nur das sichtbare Fragment.",
   "price_source": "model"
  }
 }

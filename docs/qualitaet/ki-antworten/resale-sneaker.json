@@ -13,7 +13,7 @@
    "category": "Sneaker",
    "size": "",
    "color": "weiß",
-   "material": "vermutlich Kunstleder/Textil",
+   "material": "vermutlich Synthetik/Textil",
    "audience": "unisex"
   },
   "brand_confidence": "low",
@@ -28,7 +28,7 @@
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "No-Name-Sneaker in gebrauchtem Zustand erzielen gebraucht nur einen niedrigen Preis; leichte Gebrauchsspuren und die schlichte Ausführung drücken den Wert.",
+  "price_reason": "No-name Sneaker in sichtbarem gebrauchten Zustand; solche Modelle erzielen privat meist nur einen niedrigen zweistelligen Betrag.",
   "evidence": {
    "kind": "Form und Schnürung",
    "brand": "",
@@ -39,10 +39,10 @@
   "condition": {
    "grade": "good",
    "flaws": [
-    "leichte Verschmutzungen",
-    "Gebrauchsspuren an den Sohlen"
+    "leichte Gebrauchsspuren",
+    "mögliche Verschmutzungen an Obermaterial und Sohle"
    ],
-   "summary": "Insgesamt ordentlich gebraucht, keine starken Schäden erkennbar."
+   "summary": "Gebraucht, insgesamt ordentlich; die Funktion wurde nicht geprüft, sichtbare Tragespuren sind vorhanden."
   },
   "price": {
    "low": 18,
@@ -57,7 +57,7 @@
     "typical": 24,
     "high": 30,
     "sell_days": 14,
-    "note": "Passt gut zu günstigen Sneakern für Käuferinnen und Käufer auf Vinted."
+    "note": "Passt gut für Sneaker, wenn sauber fotografiert und beschrieben."
    },
    {
     "marketplace": "kleinanzeigen",
@@ -65,7 +65,7 @@
     "typical": 20,
     "high": 27,
     "sell_days": 10,
-    "note": "Lokal oft nur mit etwas Verhandlung verkäuflich, besonders ohne Marke."
+    "note": "Lokal gut verkäuflich, aber meist mit etwas Verhandlung."
    },
    {
     "marketplace": "ebay",
@@ -73,26 +73,26 @@
     "typical": 23,
     "high": 30,
     "sell_days": 21,
-    "note": "Möglich, aber No-Name-Sneaker laufen dort meist langsamer."
+    "note": "Möglich, aber ohne Marke oft langsamer als auf Vinted."
    }
   ],
   "best_market": "vinted",
   "listing": {
-   "title": "Weiße Sneaker Gr. ",
-   "description": "Weiße Sneaker in schlichtem Design. Der Zustand ist gebraucht mit leichten Verschmutzungen und normalen Gebrauchsspuren an den Sohlen. Privatverkauf.",
+   "title": "Weiße Sneaker Schuhe Gr.",
+   "description": "Weiße Sneaker in gebrauchtem Zustand mit normalen Tragespuren. Die Schuhe sind insgesamt ordentlich, es sind leichte Verschmutzungen bzw. Gebrauchsspuren sichtbar. Privatverkauf.",
    "hashtags": [
     "Sneaker",
-    "weiß",
-    "Schuhe",
-    "unisex"
+    "weiße Schuhe",
+    "unisex",
+    "Freizeitschuhe"
    ]
   },
   "tips": [
-   "Vor dem Einstellen gründlich reinigen und die Sohlen säubern.",
-   "Ein Foto von der Innensohle und der Ferse ergänzt die Anzeige sinnvoll.",
-   "Als günstiges Paar auf Vinted einstellen, dort ist die Nachfrage meist besser."
+   "Vor dem Einstellen gründlich reinigen und die Sohlen mitfotografieren.",
+   "Ein Foto von Innenlabel/Größe ergänzt die Anzeige und schafft Vertrauen.",
+   "Als Paar mit klaren Nahaufnahmen von Zehen, Ferse und Sohle verkaufen."
   ],
-  "search_query": "weiße Sneaker",
+  "search_query": "weiße Sneaker unisex",
   "note": "Marke und Größe sind auf dem Foto nicht erkennbar.",
   "price_source": "table"
  }
