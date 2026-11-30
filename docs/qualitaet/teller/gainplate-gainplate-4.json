@@ -2,8 +2,8 @@
  "recipe": "gainplate",
  "fassung": "gainplate@4",
  "modell": "gpt-6.1-terra",
- "nachgerechnet": false,
- "stand": "2026-11-30 15:29 UTC",
+ "nachgerechnet": true,
+ "stand": "2026-11-30 15:31 UTC",
  "quelle": "Nutrition5k (CC BY 4.0)",
  "sekunden_je_foto": 25.1,
  "kosten_eur": 0.1324,
@@ -235,7 +235,7 @@
       "hoch_mittel": 5,
       "hoch_mittel_treffer": 4,
       "in_spanne_ohne_breitengrenze": 9,
-      "mittlere_abweichung": 0.168,
+      "mittlere_abweichung": 0.14,
       "mittlere_breite": 1.87,
       "bestanden": false,
       "mit_frage": 5,
@@ -248,14 +248,14 @@
      },
      "eiweiss": {
       "faelle": 10,
-      "treffer": 8,
+      "treffer": 6,
       "niedrig": 5,
-      "niedrig_treffer": 5,
+      "niedrig_treffer": 3,
       "hoch_mittel": 5,
       "hoch_mittel_treffer": 3,
-      "in_spanne_ohne_breitengrenze": 8,
-      "mittlere_abweichung": 0.259,
-      "mittlere_breite": 2.04,
+      "in_spanne_ohne_breitengrenze": 6,
+      "mittlere_abweichung": 0.292,
+      "mittlere_breite": 2.03,
       "bestanden": false
      },
      "einzeln": [
@@ -316,19 +316,19 @@
       {
        "id": "n5k-1565107211",
        "wahr": 524,
-       "lo": 430,
-       "hi": 920,
+       "lo": 340,
+       "hi": 730,
        "stufe": "low",
        "treffer": true,
        "frage": "portion",
-       "antwort": "gross",
-       "geschaetzt": 656,
-       "breite": 2.14,
+       "antwort": "mittel",
+       "geschaetzt": 525,
+       "breite": 2.15,
        "eiweiss": [
         48,
-        23,
-        53,
-        true
+        19,
+        43,
+        false
        ]
       },
       {
@@ -370,19 +370,19 @@
       {
        "id": "n5k-1567613019",
        "wahr": 377,
-       "lo": 280,
-       "hi": 600,
+       "lo": 220,
+       "hi": 470,
        "stufe": "low",
        "treffer": true,
        "frage": "portion",
-       "antwort": "gross",
-       "geschaetzt": 425,
+       "antwort": "mittel",
+       "geschaetzt": 340,
        "breite": 2.14,
        "eiweiss": [
         39,
-        20,
-        46,
-        true
+        16,
+        36,
+        false
        ]
       },
       {
@@ -1101,7 +1101,7 @@
       "hoch_mittel": 5,
       "hoch_mittel_treffer": 4,
       "in_spanne_ohne_breitengrenze": 9,
-      "mittlere_abweichung": 0.168,
+      "mittlere_abweichung": 0.14,
       "mittlere_breite": 1.87,
       "bestanden": false,
       "mit_frage": 5,
@@ -1114,14 +1114,14 @@
      },
      "eiweiss": {
       "faelle": 10,
-      "treffer": 8,
+      "treffer": 6,
       "niedrig": 5,
-      "niedrig_treffer": 5,
+      "niedrig_treffer": 3,
       "hoch_mittel": 5,
       "hoch_mittel_treffer": 3,
-      "in_spanne_ohne_breitengrenze": 8,
-      "mittlere_abweichung": 0.259,
-      "mittlere_breite": 2.04,
+      "in_spanne_ohne_breitengrenze": 6,
+      "mittlere_abweichung": 0.292,
+      "mittlere_breite": 2.03,
       "bestanden": false
      },
      "einzeln": [
@@ -1182,19 +1182,19 @@
       {
        "id": "n5k-1565107211",
        "wahr": 524,
-       "lo": 430,
-       "hi": 920,
+       "lo": 340,
+       "hi": 730,
        "stufe": "low",
        "treffer": true,
        "frage": "portion",
-       "antwort": "gross",
-       "geschaetzt": 656,
-       "breite": 2.14,
+       "antwort": "mittel",
+       "geschaetzt": 525,
+       "breite": 2.15,
        "eiweiss": [
         48,
-        23,
-        53,
-        true
+        19,
+        43,
+        false
        ]
       },
       {
@@ -1236,19 +1236,19 @@
       {
        "id": "n5k-1567613019",
        "wahr": 377,
-       "lo": 280,
-       "hi": 600,
+       "lo": 220,
+       "hi": 470,
        "stufe": "low",
        "treffer": true,
        "frage": "portion",
-       "antwort": "gross",
-       "geschaetzt": 425,
+       "antwort": "mittel",
+       "geschaetzt": 340,
        "breite": 2.14,
        "eiweiss": [
         39,
-        20,
-        46,
-        true
+        16,
+        36,
+        false
        ]
       },
       {
@@ -1967,7 +1967,7 @@
       "hoch_mittel": 5,
       "hoch_mittel_treffer": 4,
       "in_spanne_ohne_breitengrenze": 9,
-      "mittlere_abweichung": 0.168,
+      "mittlere_abweichung": 0.14,
       "mittlere_breite": 1.87,
       "bestanden": false,
       "mit_frage": 5,
@@ -1980,14 +1980,14 @@
      },
      "eiweiss": {
       "faelle": 10,
-      "treffer": 8,
+      "treffer": 6,
       "niedrig": 5,
-      "niedrig_treffer": 5,
+      "niedrig_treffer": 3,
       "hoch_mittel": 5,
       "hoch_mittel_treffer": 3,
-      "in_spanne_ohne_breitengrenze": 8,
-      "mittlere_abweichung": 0.259,
-      "mittlere_breite": 2.04,
+      "in_spanne_ohne_breitengrenze": 6,
+      "mittlere_abweichung": 0.292,
+      "mittlere_breite": 2.03,
       "bestanden": false
      },
      "einzeln": [
@@ -2048,19 +2048,19 @@
       {
        "id": "n5k-1565107211",
        "wahr": 524,
-       "lo": 430,
-       "hi": 920,
+       "lo": 340,
+       "hi": 730,
        "stufe": "low",
        "treffer": true,
        "frage": "portion",
-       "antwort": "gross",
-       "geschaetzt": 656,
-       "breite": 2.14,
+       "antwort": "mittel",
+       "geschaetzt": 525,
+       "breite": 2.15,
        "eiweiss": [
         48,
-        23,
-        53,
-        true
+        19,
+        43,
+        false
        ]
       },
       {
@@ -2102,19 +2102,19 @@
       {
        "id": "n5k-1567613019",
        "wahr": 377,
-       "lo": 280,
-       "hi": 600,
+       "lo": 220,
+       "hi": 470,
        "stufe": "low",
        "treffer": true,
        "frage": "portion",
-       "antwort": "gross",
-       "geschaetzt": 425,
+       "antwort": "mittel",
+       "geschaetzt": 340,
        "breite": 2.14,
        "eiweiss": [
         39,
-        20,
-        46,
-        true
+        16,
+        36,
+        false
        ]
       },
       {

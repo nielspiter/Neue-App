@@ -435,6 +435,7 @@ MINDEST_KCAL, MINDEST_EIWEISS = 60, 5
 FRAGEN_MAX = 0.4  # Prüfer cfee003d Nr. 4: höchstens 4 von 10 Tellern mit Rückfrage
 APP_STAND = {"mindestbreite": True, "kleine_portionen": True}
 PORTION_ANTWORT = {"klein": 0.75, "mittel": 1.0, "gross": 1.25}
+PORTION_KLEIN, PORTION_GROSS = 0.7, 1.4  # wahre Masse / angenommene Gramm, ab der ein Mensch „klein“ / „groß“ antwortet
 
 
 def _kappe(stufe, protein=False):
@@ -509,10 +510,13 @@ def teller_nachstellen(case, result, beantworten=True, stand=APP_STAND):
     if q != "none":
         zustand, antwort = "uebersprungen", "weiß nicht"
         if beantworten and q == "portion":
+            # Prüfer 2pechx 160ff77a: nur was ein Mensch am Tisch sieht (klein unter 0,7, groß über 1,4), und nur, wenn die
+            # App die angenommene Menge sichtbar nennt (household_measure), sonst „Weiß ich nicht“.
             masse = case.get("gramm")
             g = sum(i.get("grams") or 0 for i in items)
-            if isinstance(masse, (int, float)) and g > 0:
-                antwort = "klein" if masse < 0.8 * g else "gross" if masse > 1.25 * g else "mittel"
+            sichtbar = any(str(i.get("household_measure") or "").strip() for i in items)
+            if isinstance(masse, (int, float)) and g > 0 and sichtbar:
+                antwort = "klein" if masse < PORTION_KLEIN * g else "gross" if masse > PORTION_GROSS * g else "mittel"
                 portion, zustand = PORTION_ANTWORT[antwort], "beantwortet"
         elif beantworten and q == "fat" and isinstance(case.get("fett_kcal"), (int, float)):
             fett = fett_zuschlag(case["fett_kcal"])

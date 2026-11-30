@@ -3,7 +3,7 @@
 echte, nachgewogene Mahlzeiten durch den Proxy schicken und so rechnen, wie die App die Spanne zeigt.
 
 Die App stellt höchstens eine Rückfrage je Teller (Portion oder Fett, Apps/GainPlate/G15-HEBEL.md). Der Test stellt sie
-ehrlich nach (Portion: wahre Masse gegen die Gramm der KI; Fett: wahres Öl; sonst „Weiß ich nicht“) und rechnet zwei
+ehrlich nach (Portion: wahre Masse gegen die Gramm der KI, klein unter 0,7, groß über 1,4, nur bei sichtbarer Menge; Fett: wahres Öl; sonst „Weiß ich nicht“) und rechnet zwei
 Fassungen: (a) alle Fragen beantwortet, (b) alle Fragen „Weiß ich nicht“. Dazu drei Rechenstände der App:
 Hebel 1/2 (ohne Mindestbreite), Hebel 3 (Mindestbreite ±60 kcal / ±5 g), Hebel 4 (dazu Portionsfrage bei kleinen Tellern).
 Welcher Stand gilt, hängt von der Rezept-Fassung (meta.recipe) ab; berichtet werden alle drei.
@@ -83,7 +83,8 @@ def main():
     old = None
     if nach:
         src = next((a for a in sys.argv[2:] if a.endswith(".json")), None)
-        old = {r["id"]: r for r in json.loads(Path(src).read_text(encoding="utf-8"))["roh"]}
+        alt = json.loads(Path(src).read_text(encoding="utf-8"))
+        old = {r["id"]: r for r in alt["roh"]}
     rows, eur, secs = [], 0.0, []
     for case in spec["faelle"]:
         if old is not None:
@@ -113,6 +114,10 @@ def main():
                "kosten_eur": round(eur, 4), "kosten_eur_je_1000": round(eur / len(secs) * 1000, 2) if secs else None,
                "ergebnis": ergebnis,
                "roh": [{k: r[k] for k in ("id", "satz", "antwort", "fassung", "sekunden")} for r in rows]}
+    if nach:  # Zeit und Kosten des ursprünglichen Laufs behalten
+        for k in ("sekunden_je_foto", "kosten_eur", "kosten_eur_je_1000", "modell"):
+            summary[k] = alt.get(k, summary[k])
+        modell = summary["modell"]
     base = out / f"{recipe}-{tag}"
     base.with_suffix(".json").write_text(json.dumps(summary, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
@@ -121,9 +126,9 @@ def main():
           "mit Rückfrage-Zusatz des Prüfers (gegenpruefung.md, 2pechx a3a921fe / cfee003d).", ""]
     if nach:
         md += ["_Nachgerechnet aus den gespeicherten Antworten, ohne neuen KI-Aufruf._", ""]
-    if secs:
-        md += [f"{len(secs)} Fotos, {summary['sekunden_je_foto']} s je Foto, geschätzt {eur:.2f} € "
-               f"({summary['kosten_eur_je_1000']:.2f} € je 1.000 Fotos).", ""]
+    if summary["sekunden_je_foto"]:
+        md += [f"{len(rows)} Fotos, {summary['sekunden_je_foto']} s je Foto, geschätzt {summary['kosten_eur']:.2f} € "
+               f"({summary['kosten_eur_je_1000']:.2f} € je 1.000 Fotos{', ursprünglicher Lauf' if nach else ''}).", ""]
     md += ["| Rechenstand | Antworten | Teil | kcal Treffer | hoch/mittel | niedrig (im Band) | Abw. | Breite | "
            "mit Frage (Treffer, Breite) | ohne Frage (Treffer, Breite) | weit daneben | Eiweiß Treffer | Eiweiß niedrig | Eiweiß Abw. | G-15 |",
            "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
