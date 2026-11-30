@@ -48,6 +48,22 @@ Anlass: Urteil 1 (`docs/qualitaet/gegenlesen/app-kartenwert-1.md`, „Claude sta
 
 **Für den Inhaber, gesammelt:** Markennamen (Pokémon, Magic, Yu-Gi-Oh!) im Text, Nutzungsrecht der Preisdaten bei TCGdex und YGOPRODeck (kein ausdrückliches Recht), Verkleinern auf ein Kartenspiel zum Start.
 
+**Nachtrag 30.11.2026 (Sammelzweig `c5f78eee`, nur Code, Tests und Bilder): 79,1**
+
+Teil A 34 von 42, Teil B 6 von 8, eigenes Soll 27 von 34. Getrennt: Produkt 31 von 34, Genauigkeit 3 von 8.
+
+- „Vermutlich wertvoll“ statt „Wertvoll“ (Bild `4-ergebnis`).
+- **A17 erfüllt:** `Tests/DataSheetTests.swift` mit sechs Tests, auch für die Abfragen bei den drei Karten-Datenbanken (Magic: Name, Set, Nummer; Pokémon und Yu-Gi-Oh!: nur der Name; sonst keine Abfrage). Vorbehalt ohne Abzug: Mitschnitt am echten iPhone vor dem Einreichen.
+- Die Begrüßung nennt jetzt die Abfrage bei den Karten-Datenbanken („nie dein Foto“).
+- Die Leiste hat Wörter und verdeckt im Profil nichts mehr.
+
+**Offen**
+1. Genauigkeit: kein Lauf.
+2. Im Ordnerkopf steht noch „etwa 1,00 € geschätzt“ (Korrektur laut Strang unterwegs). Im Ergebnis bleibt die Spanne „grob etwa 78–110 €“ eine Annahme.
+3. Einzel-Inserat und Sammel-Inserat: weiter kein Bild.
+4. Begrüßung verspricht noch „sieh sofort, was sie bringt“, obwohl es bei wertvollen Karten bewusst keinen Preis gibt.
+5. Für den Inhaber wie bisher: Markennamen, Nutzungsrecht der Preisdaten, Verkleinern auf ein Spiel.
+
 ## Funktionsvergleich (Stand 2026-11-28)
 
 Tabelle von vierzehn Konkurrenz-Apps mit jeder Funktion, Note und Urteil: `docs/branche/funktionen/Kartenwert.md`.
