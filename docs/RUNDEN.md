@@ -248,3 +248,10 @@ Kartenwert (Geschwister Familie 1): Funktionen fast, Bedienung und Aussehen noch
 gegen Schätzung, Nr. 38), Wert liegt im Ergebnis unter dem sichtbaren Bereich, kein Kartenbild, Nutzungsrecht der Preisquellen offen. Datei
 `docs/qualitaet/gegenlesen/app-kartenwert-1.md`. Zahlen des Prüfers: Fangbuch 86,9; Haarbild 82,6 (Urteil in Runde 5 und 6 umgesetzt, eine
 Quelle für die Stufe). Nächstes Urteil: Fundwert.
+
+### 30.11.2026, 08:40 UTC: Urteil Fundwert 1 (Claude statt Astra)
+
+Fundwert (Geschwister Familie 1): Funktionen, Bedienung, Aussehen jeweils fast. Wichtigster Punkt: Flohmarkt-Modus ruft „Schnäppchen“,
+obwohl Nachbau möglich ist (Nr. 38). Dazu Beleg-Link zu verkauften Stücken, echte Fotos, ein Aufnahme-Knopf. Datei
+`docs/qualitaet/gegenlesen/app-fundwert-1.md`. Kartenwert: Urteil 1 Punkte 1 bis 9 umgesetzt und im Sammelzweig (3aa46a06), Prüfer prüft.
+Kern: Wörter unter allen Zeichen der schwebenden Leiste und Neigungsanzeige gebaut (vw10q6 1e174b36). Nächstes Urteil: Habgut.
