@@ -89,13 +89,19 @@ enum Recipe {
             tips: [T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3")],
             analyzingSteps: [T("scan.step.1"), T("scan.step.2"), T("scan.step.3"), T("scan.step.4")],
             descriptionPrompt: T("scan.describe"),
-            context: {
-                [
-                    "remaining_kcal": String(Int(max(remainingKcal, 0))),
-                    "remaining_protein": String(Int(max(remainingProtein, 0)))
-                ]
-            }
+            context: { analysisContext(remainingKcal: remainingKcal, remainingProtein: remainingProtein) }
         )
+    }
+
+    /// Alles, was GainPlate selbst zur Auswertung mitschickt (Datenblatt in APP.md). Beim Text kommt `input = text` dazu,
+    /// den Text selbst setzt der Kern als `description`. Gewicht, Alter, Ziel und Tagebuch gehören bewusst nicht hierher.
+    static func analysisContext(remainingKcal: Double, remainingProtein: Double, isText: Bool = false) -> [String: String] {
+        var context = [
+            "remaining_kcal": String(Int(max(remainingKcal, 0))),
+            "remaining_protein": String(Int(max(remainingProtein, 0)))
+        ]
+        if isText { context["input"] = "text" }
+        return context
     }
 
     static let badges: [Badge] = [
@@ -116,7 +122,12 @@ enum Recipe {
         [
             OnboardingQuestion(
                 id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .info(systemImage: "fork.knife.circle.fill", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
+                // Echtes Beispiel statt Symbol und Häkchenliste (Lehre 3): Foto, Spanne mit Grund, nächster Schritt.
+                kind: .showcase(imageName: "demo-scan", lines: [
+                    ShowcaseLine(T("q.welcome.l1"), detail: T("q.welcome.l1.d"), systemImage: "flame.fill"),
+                    ShowcaseLine(T("q.welcome.l2"), detail: T("q.welcome.l2.d"), systemImage: "target"),
+                    ShowcaseLine(T("q.welcome.l3"), detail: T("q.welcome.l3.d"), systemImage: "barcode.viewfinder")
+                ], footnote: T("q.welcome.foot"))
             ),
             OnboardingQuestion(
                 id: "goal", title: T("q.goal.title"),
@@ -186,11 +197,9 @@ enum Recipe {
                     OnboardingOption("yes", title: T("q.ed.yes")),
                     OnboardingOption("skip", title: T("q.ed.skip"))
                 ])
-            ),
-            OnboardingQuestion(
-                id: "ready", title: T("q.ready.title"), subtitle: T("q.ready.sub"),
-                kind: .info(systemImage: "wand.and.stars", bullets: [T("q.ready.b1"), T("q.ready.b2"), T("q.ready.b3")])
             )
+            // Die frühere Seite „So hilft dir GainPlate“ ist weg: kürzerer Weg zum ersten Foto (Lehre 3);
+            // der Hinweis „Schätzungen, keine medizinische Beratung“ steht auf dem Plan und unter „Heute“.
         ]
     }
 }

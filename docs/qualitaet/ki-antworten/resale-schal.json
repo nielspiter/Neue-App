@@ -22,11 +22,12 @@
   "brand_clues": [],
   "material_basis": "unknown",
   "tags_attached": false,
+  "close_up": true,
   "luxury_suspected": false,
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Auf dem Foto ist kein klar verkäuflicher Gegenstand erkennbar, sondern nur ein kleines Textilfragment/Objekt mit Inventarnummer. Dafür lässt sich kein sinnvoller Wiederverkaufswert ansetzen.",
+  "price_reason": "Es ist nur ein stark beschädigter Stoff-/Textilrest mit Inventarnummer zu sehen; als eigenständiger Gebrauchsgegenstand ist kein sinnvoller Wiederverkaufswert erkennbar.",
   "evidence": {
    "kind": "",
    "brand": "",
@@ -38,10 +39,10 @@
    "flaws": [
     "stark beschädigt",
     "ausgefranst",
-    "unvollständig",
-    "verschmutzt/vergilbt"
+    "mehrere Löcher",
+    "nur Fragment erhalten"
    ],
-   "summary": "Das Foto zeigt nur ein stark beschädigtes, fragmentarisches Textilstück; eine Funktion oder ein vollständiger Gegenstand ist nicht erkennbar."
+   "summary": "Nur ein kleiner, stark beschädigter Textilrest ist sichtbar; der Zustand ist sehr schlecht."
   },
   "price": {
    "low": 0,
@@ -64,7 +65,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Kein normaler Privatverkauf erkennbar."
+    "note": "Als Fragment ohne Nutzwert kaum verkäuflich."
    },
    {
     "marketplace": "ebay",
@@ -72,20 +73,28 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nur als Sammlungs-/Archivobjekt denkbar, aber ohne klaren Marktwert."
+    "note": "Allenfalls als Sammler-/Archivstück, aber ohne klaren Gegenstand kein Marktwert."
    }
   ],
   "best_market": "kleinanzeigen",
   "listing": {
-   "title": "",
-   "description": "",
-   "hashtags": []
+   "title": "Textilfragment mit Inventarnummer",
+   "description": "Zu sehen ist nur ein stark beschädigtes Textilfragment mit Inventarnummer. Der Zustand ist sehr schlecht, mit Ausfransungen und mehreren Löchern. Verkauf als Privatverkauf. Für Sammler oder Archivzwecke eventuell interessant, sonst kaum nutzbar.",
+   "hashtags": [
+    "textilfragment",
+    "fragment",
+    "sammler",
+    "archiv",
+    "defekt"
+   ]
   },
   "tips": [
-   "Falls es ein Museums- oder Sammlungsobjekt ist, Herkunft und Kontext dokumentieren.",
-   "Nur mit genauer Identifikation und Provenienz überhaupt anbieten."
+   "Falls es aus einem Archiv oder Museum stammt, Herkunft und Kontext angeben.",
+   "Einzeln als Sammlerfragment statt als Gebrauchsartikel einstellen.",
+   "Klare Fotos von Vorder- und Rückseite sowie der Nummer helfen bei der Einordnung."
   ],
   "search_query": "Textilfragment Inventarnummer",
-  "note": "Wert unklar, Fachleute fragen."
+  "note": "Kein regulärer Verkaufsgegenstand erkennbar, daher kein verwertbarer Marktpreis.",
+  "price_source": "unclear"
  }
 }

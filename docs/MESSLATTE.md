@@ -383,6 +383,23 @@ Genauigkeit der Auswertung getrennt aus. (d) Nr. 24 bleibt Sperrpunkt für die F
 der Inhaber anhand von Zahlen über das Modell, danach wird genau einmal mit dem Veröffentlichungs-Modell gemessen.
 (e) Für Konzepte, Soll-Anforderungen, Vergleiche und Urteile über Apps arbeiten nur die besten Modelle.
 
+**37. Ein offener Zustand bleibt überall offen (aus dem Astra-Urteil über Rotstift, vom Prüfer vorgeschlagen,
+29.11.2026).** Ist ein Ergebnis unsicher, ungeklärt oder vom Nutzer noch nicht bestätigt, darf es in keiner
+Folgeansicht als sicher erscheinen: nicht in Zusammenfassung, Kinder- oder Teilen-Ansicht, PDF, Export, Verlauf,
+Statistik, Summe oder Ziel. Alle Ansichten lesen denselben Zustand, und alle Zählungen nennen dieselbe Grundmenge.
+Das gilt für jede App (Preis unklar, Lesung offen, Portion geschätzt, Befund unsicher). Abnahme: ein fester Testfall
+je App, der nach Bestätigung in beide Richtungen und bei „unklar“ in allen Ansichten geprüft wird. Sonst ist A12
+höchstens „teilweise“.
+
+**38. Keine Scheinzahlen (aus der Prüfung von Wandklar und dem Urteil über Haltungscheck, 29.11.2026).** Eine Zahl,
+die gemessen wirkt (Fläche in cm², Winkel in Grad, Gewicht, Länge, Menge, Prozent, Preis), darf nur stehen, wenn sie
+gerechnet, nachgeschlagen oder vom Nutzer selbst gemessen ist. Was die KI aus einem Foto nur schätzt, steht in Worten
+oder als grobe Klasse („etwa handgroß“, „tief genug gebeugt“) oder als ehrlich breite Spanne mit dem Wort „etwa“ und
+der Herkunft daneben. Vergleiche über die Zeit („größer“, „kleiner“, „besser“) gibt es nur zwischen Werten gleicher
+Herkunft, sonst heißt es „nicht vergleichbar“. Eine Vermutung steht nie als Tatsache in Titeln, Briefen, PDF oder
+Teilen-Texten („Verdacht auf …“). Abnahme: ein Test je App, der prüft, dass kein Text ohne Vorbehalt und keine
+geschätzte Zahl ohne Herkunft hinausgeht. Sonst ist A12 höchstens „teilweise“.
+
 ## Erlebnis-Kennzahlen (ab Fassung 2.2, in 3.0 eingeschränkt)
 
 **Geändert in 3.0:** Die Erlebnis-Gesamtzahl ist kein Freigabe-Kriterium mehr und nur noch eine Übersicht. Freigaben

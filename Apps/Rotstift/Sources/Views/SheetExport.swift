@@ -57,16 +57,21 @@ struct CorrectionSheetPage: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(T("sheet.title")).font(.system(size: 22, weight: .semibold, design: .serif))
+                    Text(analysis.openCount > 0 ? T("sheet.title.draft") : T("sheet.title")).font(.system(size: 22, weight: .semibold, design: .serif))
                     Text("\(analysis.subjectKind.title) · \(analysis.topic)").font(.system(size: 12))
-                    Text(date.formatted(date: .long, time: .omitted)).font(.system(size: 11)).foregroundStyle(.gray)
+                    Text(date.formatted(date: .long, time: .omitted)).font(.system(size: 11)).foregroundStyle(Color(white: 0.35))
                 }
                 Spacer()
                 VStack(alignment: .trailing, spacing: 4) {
-                    Text(T("task.points", analysis.pointsAwarded.points, analysis.pointsMax.points))
+                    Text(analysis.openCount > 0
+                         ? T("result.counts", analysis.correctCount, analysis.mistakes.count, analysis.openCount)
+                         : T("task.points", analysis.pointsAwarded.points, analysis.pointsMax.points))
                         .font(.system(size: 16, weight: .semibold, design: .serif))
                     Text(gradeLine).font(.system(size: 12, weight: .semibold)).foregroundStyle(red)
                         .multilineTextAlignment(.trailing)
+                    if let note = analysis.excludedNote {
+                        Text(note).font(.system(size: 11)).foregroundStyle(Color(white: 0.35))
+                    }
                 }
             }
             Rectangle().fill(red).frame(height: 1.5)
@@ -74,22 +79,30 @@ struct CorrectionSheetPage: View {
             ForEach(analysis.tasks.indices, id: \.self) { index in
                 let task = analysis.tasks[index]
                 HStack(alignment: .top, spacing: 10) {
-                    Text(mark(task.verdict)).font(.system(size: 14, weight: .bold)).foregroundStyle(red).frame(width: 18)
+                    Text(task.excluded ? "–" : task.needsCheck ? "?" : mark(task.verdict)).font(.system(size: 14, weight: .bold))
+                        .foregroundStyle(task.needsCheck ? Color(hex: 0x8A5200) : red).frame(width: 18)
                     VStack(alignment: .leading, spacing: 3) {
                         Text("\(task.number)  \(task.question)").font(.system(size: 12, weight: .semibold))
                         Text(T("sheet.answer", task.studentAnswer.isEmpty ? T("task.noAnswer") : task.studentAnswer)).font(.system(size: 11))
+                        if task.excluded {
+                            Text(T("excluded.short")).font(.system(size: 11, weight: .semibold)).foregroundStyle(Color(white: 0.35))
+                        } else if task.needsCheck {
+                            // Offen: weder Kreuz noch Punkte noch Fehlerursache.
+                            Text(T("sheet.open")).font(.system(size: 11, weight: .semibold)).foregroundStyle(Color(hex: 0x8A5200))
+                        } else {
                         if task.verdict != .correct && !task.correctAnswer.isEmpty {
                             Text(T("sheet.correct", task.correctAnswer)).font(.system(size: 11))
                         }
                         if !task.noteAdult.isEmpty {
-                            Text(task.noteAdult).font(.system(size: 11)).foregroundStyle(.gray)
+                            Text(task.noteAdult).font(.system(size: 11)).foregroundStyle(Color(white: 0.35))
                         }
                         if task.errorKind != .none {
                             Text(task.errorKind.title).font(.system(size: 10, weight: .semibold)).foregroundStyle(red)
                         }
+                        }
                     }
                     Spacer()
-                    Text(T("task.points", task.pointsAwarded.points, task.pointsMax.points))
+                    Text(task.needsCheck || task.excluded ? "–" : T("task.points", task.pointsAwarded.points, task.pointsMax.points))
                         .font(.system(size: 11, weight: .semibold)).monospacedDigit()
                 }
                 .fixedSize(horizontal: false, vertical: true)
@@ -110,12 +123,12 @@ struct CorrectionSheetPage: View {
                 Rectangle().fill(Color.gray.opacity(0.4)).frame(height: 0.5)
                 Text(T("detail.practice")).font(.system(size: 12, weight: .semibold))
                 ForEach(analysis.practice.indices, id: \.self) { index in
-                    Text("\(index + 1). \(analysis.practice[index].question)").font(.system(size: 11))
+                    Text("\(index + 1). \(PracticeSheet.normalized(analysis.practice[index].question))").font(.system(size: 11))
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            Text(T("result.disclaimer")).font(.system(size: 9)).foregroundStyle(.gray).padding(.top, 8)
-            Text(T("sheet.footer")).font(.system(size: 9)).foregroundStyle(.gray)
+            Text(T("result.disclaimer")).font(.system(size: 9)).foregroundStyle(Color(white: 0.35)).padding(.top, 8)
+            Text(T("sheet.footer")).font(.system(size: 9)).foregroundStyle(Color(white: 0.35))
         }
         .padding(40)
         .foregroundStyle(.black)
@@ -127,7 +140,7 @@ struct CorrectionSheetPage: View {
         switch analysis.gradeHold {
         case nil:
             let grade = GradingScale.current.grade(percent: analysis.percent, passMark: GradingScale.currentPassMark)
-            return T("sheet.grade", grade.short, GradingScale.current.title)
+            return T("sheet.grade", grade.short, GradingScale.current.titleWithSource)
         case .openWork: return T("hold.open.title")
         case .needsCheck(let n): return n == 1 ? T("hold.check.title.one") : T("hold.check.title", n)
         case .estimatedPoints: return T("hold.points.title")

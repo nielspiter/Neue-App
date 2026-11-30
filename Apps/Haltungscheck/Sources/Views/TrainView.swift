@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Start: die zwei Wege (Foto oder Video), Fokus-Korrektur für heute, Wochenziel und die eigenen Übungen.
+/// Start: ein Aufnahme-Knopf, Fokus-Korrektur für heute, Wochenziel und die eigenen Übungen.
 struct TrainView: View {
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
@@ -24,7 +24,7 @@ struct TrainView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     header
-                    waysCard
+                    recordCard
                     if plan?.painCaution == true {
                         PainCard(text: T("pain.onboarding"))
                     }
@@ -69,31 +69,29 @@ struct TrainView: View {
             .foregroundStyle(.secondary)
     }
 
-    /// Beide Wege gleich sichtbar: Foto mit KI-Fehlerliste oder Video, das auf dem iPhone bleibt (Bauvorgabe P1).
-    private var waysCard: some View {
-        HStack(alignment: .top, spacing: 10) {
-            wayTile(T("way.photo"), detail: T("way.photo.d"), symbol: "camera.fill", filled: true)
-            wayTile(T("way.video"), detail: T("way.video.d"), symbol: "video.fill", filled: false)
-        }
-    }
-
-    private func wayTile(_ title: String, detail: String, symbol: String, filled: Bool) -> some View {
+    /// Ein großer Aufnahme-Knopf; Foto, Selbstauslöser oder Video wählt man danach (Urteil Runde 1, Nr. 5).
+    private var recordCard: some View {
         Button { onCheck(nil) } label: {
-            VStack(alignment: .leading, spacing: 8) {
-                Image(systemName: symbol)
-                    .font(.title3.weight(.semibold))
-                    .foregroundStyle(filled ? theme.onAccent : theme.accent)
-                    .frame(width: 40, height: 40)
-                    .background(filled ? AnyShapeStyle(theme.accent) : AnyShapeStyle(theme.accent.opacity(0.12)), in: Circle())
-                Text(title).font(theme.font(.headline)).foregroundStyle(.primary)
-                Text(detail).font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 14) {
+                Image(systemName: "camera.fill")
+                    .font(.title2.weight(.bold))
+                    .foregroundStyle(theme.accent)
+                    .frame(width: 54, height: 54)
+                    .background(.white, in: Circle())
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(T("train.record")).font(theme.heading(.title3)).foregroundStyle(theme.onAccent)
+                    Text(T("train.record.d")).font(theme.font(.footnote)).foregroundStyle(theme.onAccent.opacity(0.9))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right").font(.headline).foregroundStyle(theme.onAccent.opacity(0.8))
             }
-            .padding(14)
-            .frame(maxWidth: .infinity, minHeight: 160, alignment: .topLeading)
-            .cardSurface()
+            .padding(18)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(theme.gradient, in: RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(T("train.record"))
     }
 
     private var firstCard: some View {
@@ -119,15 +117,15 @@ struct TrainView: View {
                 Spacer()
                 Text(Exercise.title(for: focus.exercise)).font(.caption.weight(.semibold))
             }
-            .foregroundStyle(theme.onAccent.opacity(0.85))
-            Text(focus.fault.title).font(theme.heading(.title2)).foregroundStyle(theme.onAccent)
+            .foregroundStyle(theme.accent)
+            Text(focus.fault.title).font(theme.heading(.title2)).foregroundStyle(.primary)
             if !focus.fault.cue.isEmpty {
-                Text("„\(focus.fault.cue)“").font(theme.font(.body, weight: .semibold)).foregroundStyle(theme.onAccent)
+                Text("„\(focus.fault.cue)“").font(theme.font(.body, weight: .semibold)).foregroundStyle(theme.accent)
             }
             if !focus.fault.drill.isEmpty {
                 Label(focus.fault.drill, systemImage: "figure.cooldown")
                     .font(theme.font(.subheadline))
-                    .foregroundStyle(theme.onAccent.opacity(0.9))
+                    .foregroundStyle(.secondary)
             }
             HStack(spacing: 10) {
                 Button {
@@ -137,18 +135,18 @@ struct TrainView: View {
                         .font(.subheadline.weight(.bold))
                         .padding(.horizontal, 14)
                         .padding(.vertical, 10)
-                        .background(.white.opacity(done ? 0.18 : 0.95), in: Capsule())
-                        .foregroundStyle(done ? theme.onAccent : theme.accent)
+                        .background(done ? AnyShapeStyle(theme.accent.opacity(0.12)) : AnyShapeStyle(theme.accent), in: Capsule())
+                        .foregroundStyle(done ? theme.accent : theme.onAccent)
                 }
                 .disabled(done)
                 Button(T("train.focus.all"), action: onShowFaults)
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(theme.onAccent)
+                    .foregroundStyle(theme.accent)
             }
         }
         .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(theme.gradient, in: RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
+        .cardSurface()
     }
 
     private var weekCard: some View {

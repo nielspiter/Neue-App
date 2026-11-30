@@ -8,7 +8,8 @@ struct RotstiftApp: App {
     @State private var badges = BadgeStore(badges: AppRecipe.badges)
 
     init() {
-        let demo = Bundle.main.url(forResource: ScreenshotSupport.demoName, withExtension: "json").flatMap { try? Data(contentsOf: $0) }
+        let demo = ScreenshotSupport.decided(Bundle.main.url(forResource: ScreenshotSupport.demoName, withExtension: "json")
+            .flatMap { try? Data(contentsOf: $0) })
         // Nur für das Bildschirmfoto der Schwärz-Vorschau (`-shotRedact YES -qaPhoto qa-schwaerzen.jpg`):
         // Zustimmung als gegeben setzen und den Foto-Ablauf sofort öffnen, damit die Vorschau erscheint.
         if ScreenshotSupport.showsRedaction { AIConsent.give(for: AppRecipe.config.aiService) }

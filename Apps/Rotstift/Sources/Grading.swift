@@ -13,6 +13,10 @@ enum GradingScale: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
     var title: String { T("scale.\(rawValue)") }
+    /// Name mit Herkunft des Schlüssels: eigener Schlüssel der Schule oder üblicher Vorschlag mit Stand.
+    var titleWithSource: String {
+        title + " · " + (GradingScale.customLimits(for: self) != nil ? T("scale.source.custom") : T("scale.source.default"))
+    }
     /// Ob sich die Bestehensgrenze einstellen lässt.
     var hasPassMark: Bool { self != .points }
 
@@ -190,7 +194,8 @@ enum Insights {
     }
 
     static func subjects(_ corrections: [Correction]) -> [SubjectSummary] {
-        Dictionary(grouping: corrections, by: \.subject).map { subject, items in
+        // Arbeiten mit offenen (unsicher gelesenen) Aufgaben zählen erst, wenn sie geklärt sind.
+        Dictionary(grouping: corrections.filter(\.isSettled), by: \.subject).map { subject, items in
             let sorted = items.sorted { $0.createdAt < $1.createdAt }
             let average = sorted.map(\.percent).reduce(0, +) / Double(sorted.count)
             var trend: Double?
@@ -239,5 +244,65 @@ enum Insights {
     /// Ob sich ein Fach bei der letzten Arbeit um mindestens 10 Prozentpunkte verbessert hat.
     static func hasImproved(_ corrections: [Correction]) -> Bool {
         subjects(corrections).contains { ($0.trend ?? 0) >= 10 }
+    }
+}
+
+/// Ein Lernziel je Kind und Fach: der Schwerpunkt, der in den letzten Arbeiten am häufigsten vorkam.
+struct LearningGoal: Equatable, Identifiable {
+    let learner: Learner
+    let subject: Subject
+    let text: String
+    /// In wie vielen der letzten Arbeiten (Kind + Fach) der Punkt vorkam.
+    let works: Int
+    var id: String { "\(learner.rawValue)|\(subject.rawValue)|\(text.lowercased())" }
+}
+
+extension Insights {
+    /// Ein Ziel je Kind und Fach, nur aus Arbeiten mit feststehendem Ergebnis, häufigstes zuerst.
+    static func goals(_ corrections: [Correction]) -> [LearningGoal] {
+        let groups = Dictionary(grouping: corrections.filter(\.isSettled)) { "\($0.learnerRaw)|\($0.subjectRaw)" }
+        let goals: [(goal: LearningGoal, latest: Date)] = groups.compactMap { _, items in
+            let recent = Array(items.sorted { $0.createdAt > $1.createdAt }.prefix(5))
+            guard let first = recent.first, let top = recurring(recent, minWorks: 1).first else { return nil }
+            return (LearningGoal(learner: first.learner, subject: first.subject, text: top.text, works: top.works), first.createdAt)
+        }
+        return goals.sorted { $0.goal.works == $1.goal.works ? $0.latest > $1.latest : $0.goal.works > $1.goal.works }.map(\.goal)
+    }
+}
+
+/// Wann ein Lernziel zuletzt als geübt markiert wurde. Nur auf dem Gerät; zählt nicht als Lernfortschritt.
+enum GoalLog {
+    private static let key = "rotstift.goals.practiced"
+
+    static func practicedAt(_ goal: LearningGoal) -> Date? {
+        guard let stamp = all()[goal.id] else { return nil }
+        return Date(timeIntervalSince1970: stamp)
+    }
+
+    static func markPracticed(_ goal: LearningGoal, at date: Date = .now) {
+        var log = all()
+        log[goal.id] = date.timeIntervalSince1970
+        if let data = try? JSONEncoder().encode(log) { UserDefaults.standard.set(data, forKey: key) }
+    }
+
+    private static func all() -> [String: Double] {
+        guard let data = UserDefaults.standard.data(forKey: key) else { return [:] }
+        return (try? JSONDecoder().decode([String: Double].self, from: data)) ?? [:]
+    }
+}
+
+extension GradeHold {
+    /// Grund ist eine unsicher gelesene Stelle (dafür gibt es die eigene Leseprüfung).
+    var isReadingCheck: Bool { if case .needsCheck = self { return true } else { return false } }
+}
+
+extension CorrectionAnalysis {
+    /// Vermerk für Aufgaben, die ohne Wertung bleiben (Nr. 37: in allen Ansichten gleich).
+    var excludedNote: String? {
+        switch excludedCount {
+        case 0: return nil
+        case 1: return T("excluded.one")
+        default: return T("excluded.many", excludedCount)
+        }
     }
 }

@@ -162,7 +162,7 @@ extension Array where Element == Plate {
         filter { calendar.isDate($0.date, inSameDayAs: day) }
     }
 
-    var entries: [WeekStatus.Entry] { map { WeekStatus.Entry(date: $0.date, amounts: $0.amounts) } }
+    var entries: [WeekStatus.Entry] { map { WeekStatus.Entry(date: $0.date, amounts: $0.amounts, uncertain: $0.confidence == "low") } }
 }
 
 extension Array where Element == SupplementLog {

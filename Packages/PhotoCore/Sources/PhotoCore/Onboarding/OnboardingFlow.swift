@@ -124,6 +124,16 @@ public struct OnboardingFlow: View {
     private func footer(for question: OnboardingQuestion) -> some View {
         let hideButton: Bool = { if case .choice = question.kind { return true } else { return false } }()
         VStack {
+            // Der kleine Satz der Begrüßung (z. B. „3 Korrekturen gratis, kein Konto") steht fest über dem Knopf,
+            // nicht unten im Scrollbereich.
+            if case .showcase(_, _, let footnote?) = question.kind {
+                Text(footnote)
+                    .font(theme.font(.footnote))
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.bottom, 6)
+            }
             if !hideButton {
                 Button(index == visible.count - 1 ? (finishTitle ?? L("onboarding.finish")) : L("common.continue")) {
                     next(from: question.id)
@@ -161,14 +171,21 @@ public struct OnboardingFlow: View {
     private func priceHint(_ core: CoreServices) -> String {
         let free = core.gate.freeScans
         if let product = core.purchases.yearly ?? core.purchases.monthly {
+            // Gibt es Gratis-Tage, stehen sie mit im Satz (sonst wirkt das Angebot schlechter, als es ist).
+            let trial = core.purchases.trialDays(for: product)
+            if trial > 0 { return L("onboarding.price.trial", free, product.displayPrice, PlanOffer.periodName(product), trial) }
             return L("onboarding.price", free, product.displayPrice, PlanOffer.periodName(product))
         }
         // Automatische Bildschirmfotos: Apple liefert im Simulator keinen Preis, dann den geplanten Beispielpreis zeigen,
         // damit prüfbar ist, dass der Preis schon hier steht.
+        #if DEBUG
         if UserDefaults.standard.object(forKey: "shotStage") != nil, !core.purchases.config.yearlyID.isEmpty {
             let sample = core.purchases.config.sampleYearlyPrice.formatted(.currency(code: "EUR"))
+            let trial = core.purchases.config.trialDays
+            if trial > 0 { return L("onboarding.price.trial", free, sample, L("period.year"), trial) }
             return L("onboarding.price", free, sample, L("period.year"))
         }
+        #endif
         return L("onboarding.price.free", free)
     }
 
@@ -234,8 +251,9 @@ struct QuestionPage: View {
         switch question.kind {
         case .info(let systemImage, let bullets):
             InfoContent(systemImage: systemImage, bullets: bullets)
-        case .showcase(let imageName, let lines, let footnote):
-            ShowcaseContent(imageName: imageName, lines: lines, footnote: footnote)
+        case .showcase(let imageName, let lines, _):
+            // Der kleine Satz steht im Fuß der Seite über dem Weiter-Knopf (siehe `OnboardingFlow.footer`).
+            ShowcaseContent(imageName: imageName, lines: lines, footnote: nil)
         case .choice(let options):
             optionContainer {
                 ForEach(options) { option in
@@ -508,15 +526,27 @@ struct ShowcaseContent: View {
         return UIImage(contentsOfFile: path)
     }
 
+    /// Das Foto nimmt etwa ein Fünftel der Bildschirmhöhe ein (und bei mehr als zwei Zeilen etwas weniger), damit
+    /// Zeilen und kleiner Satz auf üblichen iPhones ohne Scrollen über dem Weiter-Knopf Platz haben.
+    private var imageHeight: CGFloat {
+        let share: CGFloat = lines.count > 2 ? 0.18 : 0.22
+        return min(220, max(130, UIScreen.main.bounds.height * share))
+    }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 12) {
             VStack(spacing: 0) {
                 if let image {
-                    Image(uiImage: image)
-                        .resizable()
-                        .scaledToFill()
+                    // Das Bild liegt als Auflage auf einer festen Fläche. Sonst setzt ein breites Bild seine
+                    // eigene Breite durch und schiebt die ganze Seite über den Bildschirmrand.
+                    Color.clear
+                        .frame(height: imageHeight)
                         .frame(maxWidth: .infinity)
-                        .frame(height: 220)
+                        .overlay {
+                            Image(uiImage: image)
+                                .resizable()
+                                .scaledToFill()
+                        }
                         .clipped()
                         .accessibilityHidden(true)
                 }
@@ -541,7 +571,7 @@ struct ShowcaseContent: View {
                             }
                             Spacer(minLength: 0)
                         }
-                        .padding(.vertical, 12)
+                        .padding(.vertical, 10)
                         .accessibilityElement(children: .combine)
                     }
                 }

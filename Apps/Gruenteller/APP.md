@@ -60,7 +60,8 @@ Gespeichert wird nur auf dem iPhone. Zur Auswertung gehen erst nach der Zustimmu
 
 Nicht gesendet: Gewicht, Alter, Geschlecht, Schwangerschaft, Verlauf, Einkaufsliste. Urteilsfärbend ist keins der
 Felder: `focus` und `supplements` ändern nur die Tausch-Ideen, nicht die geschätzten Nährwerte (steht so in
-`proxy/src/recipes/vegan.ts`). Noch zu prüfen am gebauten Stand (Fassung 3.0): kein Aufruf vor der Zustimmung,
+`proxy/src/recipes/vegan.ts`). Beleg: `Tests/DataSheetTests.swift` fängt jede Anfrage im Simulator ab und vergleicht
+sie Feld für Feld mit dieser Liste (Foto, bis 4 Fotos, Beschreibung, Eintragen ohne Foto sendet nichts). Noch zu prüfen am gebauten Stand (Fassung 3.0): kein Aufruf vor der Zustimmung,
 keiner nach Ablehnung, keine Ortsangaben im Foto.
 
 ## Wünsche an den Kern

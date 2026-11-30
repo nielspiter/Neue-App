@@ -405,3 +405,8 @@
 "result.share" = "Teilen";
 "paywall.b.free" = "Bleibt ohne Abo: 3 Checks, dein ganzer Verlauf, Zeitreise, Behandlungen und das Blatt für den Hautarzt";
 "today.due.hint" = "Unten auf „Haar-Check“ tippen";
+"exclude.corrected" = "Zählt nicht für den Verlauf: %@";
+"exclude.unusable" = "Zählt nicht für den Verlauf: keine verwertbare Einschätzung";
+"exclude.closeUp" = "Nahaufnahme, zählt nicht für den Verlauf";
+"exclude.notComparable" = "Nicht vergleichbar, zählt nicht für den Verlauf";
+"report.notCounted" = "Nicht im Verlauf berücksichtigt: %@";

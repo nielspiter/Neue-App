@@ -18,7 +18,8 @@ enum ScreenshotSupport {
         let existing = (try? context.fetchCount(FetchDescriptor<TechniqueCheck>())) ?? 0
         guard existing == 0 else { return }
         let calendar = Calendar.current
-        let start = calendar.date(byAdding: .day, value: -26, to: .now) ?? .now
+        // Plan vor knapp zwei Wochen begonnen, läuft also noch gut zwei Wochen; alle Aufnahmen liegen darin.
+        let start = calendar.date(byAdding: .day, value: -13, to: .now) ?? .now
         let year = calendar.component(.year, from: .now) - 31
         planStore.plan = TechniquePlan.make(
             from: OnboardingAnswers(values: [
@@ -29,12 +30,12 @@ enum ScreenshotSupport {
         )
 
         let entries: [(exercise: Exercise, days: Int, faults: [(String, String)], inside: Int, total: Int)] = [
-            (.squat, -24, [("knees_cave_in", "high"), ("heels_lift", "medium"), ("not_deep_enough", "low")], 1, 3),
-            (.squat, -12, [("knees_cave_in", "medium"), ("heels_lift", "low")], 2, 3),
+            (.squat, -12, [("knees_cave_in", "high"), ("heels_lift", "medium"), ("not_deep_enough", "low")], 1, 3),
+            (.squat, -6, [("knees_cave_in", "medium"), ("heels_lift", "low")], 2, 3),
             (.squat, -1, [("knees_cave_in", "low")], 3, 3),
-            (.pushup, -20, [("hips_sag", "high"), ("elbows_flare", "medium")], 1, 2),
+            (.pushup, -11, [("hips_sag", "high"), ("elbows_flare", "medium")], 1, 2),
             (.pushup, -3, [("elbows_flare", "medium")], 2, 2),
-            (.plank, -10, [("head_drops", "low")], 2, 2)
+            (.plank, -8, [("head_drops", "low")], 2, 2)
         ]
         for entry in entries {
             let analysis = DemoData.analysis(exercise: entry.exercise, faults: entry.faults)
@@ -45,9 +46,9 @@ enum ScreenshotSupport {
                                           pose: pose, poseAspect: DemoArt.aspect, hits: (entry.inside, entry.total)))
         }
         let drillDays: [(Int, String, String)] = [
-            (-22, "squat", "knees_cave_in"), (-20, "squat", "heels_lift"), (-18, "pushup", "hips_sag"),
-            (-15, "squat", "knees_cave_in"), (-13, "pushup", "hips_sag"), (-9, "squat", "knees_cave_in"),
-            (-6, "pushup", "elbows_flare"), (-2, "squat", "knees_cave_in"), (0, "pushup", "elbows_flare")
+            (-12, "squat", "knees_cave_in"), (-11, "squat", "heels_lift"), (-10, "pushup", "hips_sag"),
+            (-9, "squat", "knees_cave_in"), (-7, "pushup", "hips_sag"), (-5, "squat", "knees_cave_in"),
+            (-4, "pushup", "elbows_flare"), (-2, "squat", "knees_cave_in"), (0, "pushup", "elbows_flare")
         ]
         for (day, exercise, code) in drillDays {
             context.insert(DrillLog(date: calendar.date(byAdding: .day, value: day, to: .now) ?? .now, exercise: exercise, faultCode: code))

@@ -37,34 +37,30 @@ struct ReportLabel: View {
     }
 }
 
-/// Drei Stufen nebeneinander, die aktuelle ist gefüllt.
-struct UrgencyScale: View {
+/// Dringlichkeit als eine Zeile: Stufe, Begründung und, falls nötig, ein Satz zur Entwicklung.
+struct UrgencyLine: View {
     @Environment(\.theme) private var theme
     let level: Urgency
+    let reason: String
+    var trendNote: String? = nil
 
     var body: some View {
-        HStack(spacing: 6) {
-            ForEach(Urgency.allCases, id: \.self) { step in
-                let active = step == level
-                VStack(alignment: .leading, spacing: 4) {
-                    Image(systemName: step.symbol).font(.system(size: 13, weight: .bold))
-                    Text(step.title)
-                        .font(theme.font(.caption, weight: active ? .bold : .regular))
-                        .lineLimit(2)
-                        .minimumScaleFactor(0.8)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .padding(10)
-                .frame(maxWidth: .infinity, minHeight: 62, alignment: .topLeading)
-                .foregroundStyle(active ? Color.white : Color.secondary)
-                .background(
-                    RoundedRectangle(cornerRadius: 6, style: .continuous)
-                        .fill(active ? step.tint : Color.secondary.opacity(0.08))
-                )
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: level.symbol)
+                .font(.system(size: 16, weight: .bold))
+                .foregroundStyle(.white)
+                .frame(width: 34, height: 34)
+                .background(Circle().fill(level.tint))
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(level.title).font(theme.font(.headline, weight: .bold)).foregroundStyle(level.tint)
+                Text([reason, trendNote].compactMap { $0 }.joined(separator: " "))
+                    .font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T("a11y.urgency", level.title))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -78,12 +74,12 @@ struct AreaMeter: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
-                Text(measured ? AreaText.value(areaCm2) : AreaText.range(areaCm2))
+                Text(AreaText.label(areaCm2, measured: measured))
                     .font(theme.heading(.title2))
                     .monospacedDigit()
                     .minimumScaleFactor(0.7)
                     .lineLimit(1)
-                Text(measured ? T("area.measured") : T("area.estimate")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                Text(measured ? T("area.source.self") : T("area.source.photo")).font(theme.font(.caption)).foregroundStyle(.secondary)
                 Spacer()
             }
             GeometryReader { proxy in
@@ -96,7 +92,8 @@ struct AreaMeter: View {
             }
             .frame(height: 8)
             HStack {
-                Text(AreaText.comparison(areaCm2)).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                Text(measured ? AreaText.comparison(areaCm2) : T("area.noScale")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
                 Spacer()
                 Text(T("area.limit")).font(theme.font(.caption2)).foregroundStyle(.secondary)
             }
@@ -173,7 +170,10 @@ struct NumberedList: View {
                         .foregroundStyle(theme.onAccent)
                         .frame(width: 22, height: 22)
                         .background(theme.accent, in: RoundedRectangle(cornerRadius: 4))
-                    Text(item).font(theme.font(.subheadline)).fixedSize(horizontal: false, vertical: true)
+                    Text(item).font(theme.font(.subheadline)).lineLimit(nil)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .layoutPriority(1)
                 }
             }
         }
@@ -235,8 +235,10 @@ struct TrendTag: View {
         switch trend {
         case .growing: return .red
         case .stable: return .orange
-        case .shrinking, .gone: return .green
-        case .unknown: return .secondary
+        // Kleiner heißt nicht erledigt: nur „Verschwunden“ ist grün, sonst stünde Grün neben „Bald handeln“.
+        case .gone: return .green
+        case .shrinking: return .secondary
+        case .unknown, .notComparable: return .secondary
         }
     }
 
@@ -248,26 +250,48 @@ struct TrendTag: View {
 }
 
 /// Zeile einer Stelle in Listen.
+/// Raum klein darüber, die Stelle groß darunter (bis zu zwei Zeilen statt abgeschnitten).
+struct SpotTitle: View {
+    @Environment(\.theme) private var theme
+    let spot: Spot
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Label(spot.room.title, systemImage: spot.room.symbol)
+                .font(theme.font(.caption)).foregroundStyle(.secondary).lineLimit(1)
+            Text(spot.label.isEmpty ? spot.kind.suspectedTitle : spot.label)
+                .font(theme.font(.subheadline, weight: .semibold))
+                .lineLimit(2).fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
 struct SpotRow: View {
     @Environment(\.theme) private var theme
     let spot: Spot
+
+    @ViewBuilder private var statusTags: some View {
+        TrendTag(trend: spot.trend).fixedSize()
+        if spot.isCheckDue {
+            Label(T("spot.due"), systemImage: "camera.badge.clock")
+                .font(theme.font(.caption, weight: .semibold)).foregroundStyle(theme.accentSecondary)
+                .fixedSize()
+        }
+    }
 
     var body: some View {
         HStack(spacing: 12) {
             SpotThumb(photo: spot.latest?.photo, kind: spot.kind)
             VStack(alignment: .leading, spacing: 3) {
-                Text(spot.title).font(theme.font(.subheadline, weight: .semibold)).lineLimit(1)
-                Text(spot.kind.title).font(theme.font(.caption)).foregroundStyle(.secondary)
-                HStack(spacing: 10) {
-                    if spot.isResolved {
-                        Label(T("spot.resolved"), systemImage: "checkmark.seal.fill")
-                            .font(theme.font(.caption, weight: .semibold)).foregroundStyle(.green)
-                    } else {
-                        TrendTag(trend: spot.trend)
-                        if spot.isCheckDue {
-                            Label(T("spot.due"), systemImage: "camera.badge.clock")
-                                .font(theme.font(.caption, weight: .semibold)).foregroundStyle(theme.accentSecondary)
-                        }
+                SpotTitle(spot: spot)
+                if spot.isResolved {
+                    Label(T("spot.resolved"), systemImage: "checkmark.seal.fill")
+                        .font(theme.font(.caption, weight: .semibold)).foregroundStyle(.green)
+                } else {
+                    // Nebeneinander, wenn Platz ist, sonst untereinander (nie abgeschnitten).
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 10) { statusTags }
+                        VStack(alignment: .leading, spacing: 2) { statusTags }
                     }
                 }
             }
