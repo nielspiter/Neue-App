@@ -81,7 +81,7 @@ struct ProgressPhotosCard: View {
         VStack(alignment: .leading, spacing: 4) {
             thumbnail(photo, height: 200)
             Text(title).font(.caption.weight(.semibold))
-            Text(photo.date.formatted(date: .abbreviated, time: .omitted) + (kg.map { " · \($0.oneDecimal) kg" } ?? ""))
+            Text(photo.date.formatted(date: .abbreviated, time: .omitted) + (kg.map { " · " + Units.massText($0) } ?? ""))
                 .font(.caption).foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

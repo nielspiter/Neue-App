@@ -224,12 +224,12 @@ struct InsightsSection: View {
             } else {
                 Chart {
                     ForEach(Array(dots.enumerated()), id: \.offset) { _, w in
-                        PointMark(x: .value("Tag", w.date), y: .value("kg", w.kg))
+                        PointMark(x: .value("Tag", w.date), y: .value("kg", Units.displayMass(w.kg)))
                             .foregroundStyle(theme.accent.opacity(0.4))
                             .symbolSize(10)
                     }
                     ForEach(Array(trend.enumerated()), id: \.offset) { _, p in
-                        LineMark(x: .value("Tag", p.date), y: .value("kg", p.kg), series: .value("s", "trend"))
+                        LineMark(x: .value("Tag", p.date), y: .value("kg", Units.displayMass(p.kg)), series: .value("s", "trend"))
                             .foregroundStyle(theme.accent)
                             .interpolationMethod(.catmullRom)
                     }
@@ -293,8 +293,10 @@ struct InsightTile<Spark: View>: View {
     init(title: String, period: String, value: String, unit: String, @ViewBuilder spark: () -> Spark) {
         self.title = title
         self.period = period
-        self.value = value
-        self.unit = unit
+        // Gewählte Einheit (kg/lb, kcal/kJ), gerechnet bleibt metrisch.
+        let shown = Units.split(value: value, unit: unit)
+        self.value = shown.value
+        self.unit = shown.unit
         self.spark = spark()
     }
 

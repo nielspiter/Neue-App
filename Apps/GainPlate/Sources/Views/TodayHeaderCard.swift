@@ -316,7 +316,7 @@ struct TodayHeaderCard: View {
         let of: String
         switch n {
         case .kcal:
-            value = (estimates ? "≈" : "") + totals.kcal.whole + " kcal"
+            value = (estimates ? "≈" : "") + Units.energyText(totals.kcal)
             of = T("dash.of", targets.kcal.whole)
         case .protein:
             value = (dayMeals.hasProteinEstimates ? "≈" : "") + totals.protein.whole + " g " + T("dash.short.protein")
@@ -363,7 +363,7 @@ struct TodayHeaderCard: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(T("dash.balance.avg")).font(.caption).foregroundStyle(.secondary)
                     // Schnitt immer mit „≈“ und auf 50 kcal gerundet (PeriodSummary.roundedAvgKcal).
-                    Text("≈" + s.roundedAvgKcal.whole + " kcal")
+                    Text("≈" + Units.energyText(s.roundedAvgKcal))
                         .font(theme.font(.title2, weight: .bold)).monospacedDigit()
                     Text(s.loggedDays == 1 ? T("period.basis.one") : T("period.basis", s.loggedDays))
                         .font(.caption).foregroundStyle(.secondary)

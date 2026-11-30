@@ -61,3 +61,6 @@ light
 5j-einblicke-schutz -shotStage 2 -seedDemo YES -seedED YES -startTab progress -scrollTo insights
 6c-programm -shotStage 2 -seedDemo YES -startTab profile -showProgram YES -programStyle guided
 6d-programm-manuell -shotStage 2 -seedDemo YES -startTab profile -showProgram YES -programStyle manual
+7f-koerperfett-masse -shotStage 2 -seedDemo YES -startTab progress -scrollTo bodyfat
+7g-zyklus -shotStage 2 -seedDemo YES -startTab progress -scrollTo cycle -gain.cycle.enabled YES
+7h-apple-health -shotStage 2 -seedDemo YES -startTab profile -showHealth YES

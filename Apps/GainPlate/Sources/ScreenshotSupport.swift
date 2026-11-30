@@ -49,6 +49,8 @@ enum ScreenshotSupport {
     static var showsSources: Bool { UserDefaults.standard.bool(forKey: "showSources") }
     /// `-freshWeights YES`: nur zwei Wiegungen in den letzten Tagen, damit der Zähler bis zum ersten Abgleich zu sehen ist.
     static var freshWeights: Bool { UserDefaults.standard.bool(forKey: "freshWeights") }
+    /// `-showHealth YES`: im Profil ist „Apple Health“ gleich offen.
+    static var showsHealth: Bool { UserDefaults.standard.bool(forKey: "showHealth") }
     /// `-showProgram YES`: im Profil ist „Programm“ gleich offen.
     static var showsProgram: Bool { UserDefaults.standard.bool(forKey: "showProgram") }
     /// `-programStyle manual`: der Beispielplan bekommt diesen Programmstil.
@@ -56,6 +58,7 @@ enum ScreenshotSupport {
 
     static func seedIfRequested(context: ModelContext, planStore: PlanStore, badges: BadgeStore) {
         guard UserDefaults.standard.bool(forKey: "seedDemo") else { return }
+        seedBody(context: context)
         let existing = (try? context.fetchCount(FetchDescriptor<Meal>())) ?? 0
         let withED = UserDefaults.standard.bool(forKey: "seedED")
         guard existing == 0 || withED || freshWeights || programStyle != nil else { return }
@@ -144,6 +147,7 @@ enum ScreenshotSupport {
                 context.insert(ProgressPhoto(date: calendar.date(byAdding: .day, value: offset, to: .now) ?? .now, fileName: name))
             }
         }
+        seedBody(context: context)
         try? context.save()
         Achievements.evaluate(context: context, badges: badges, plan: withTraining)
         badges.justUnlocked = nil
@@ -157,6 +161,35 @@ enum ScreenshotSupport {
             "vitamin-b2": 0.4, "vitamin-b12": 1.2, "vitamin-c": 12
         ]
         return NutrientStorage.scale(base, factor)
+    }
+
+    /// Körper-Beispiele (Körperfett, weitere Maße, Zyklus), unabhängig von früheren Bildschirmfotos auf demselben Simulator.
+    private static func seedBody(context: ModelContext) {
+        let calendar = Calendar.current
+        func daysAgo(_ n: Int) -> Date { calendar.date(byAdding: .day, value: -n, to: .now) ?? .now }
+        if ((try? context.fetchCount(FetchDescriptor<BodyFatEntry>())) ?? 0) == 0 {
+            for (offset, percent) in [(28, 14.2), (14, 14.6), (1, 15.1)] {
+                context.insert(BodyFatEntry(date: daysAgo(offset), percent: percent, method: .scale))
+            }
+        }
+        // Weitere Stellen an den beiden Beispiel-Messungen (ältere Bildschirmfotos haben nur vier).
+        let measures = (try? context.fetch(FetchDescriptor<BodyMeasure>(sortBy: [SortDescriptor(\.date)]))) ?? []
+        if measures.count >= 2, measures.allSatisfy({ $0.neck == 0 }) {
+            let extra: [(MeasureChange.Part, Double, Double)] = [(.neck, 37, 38), (.shoulders, 112, 115.5), (.hips, 94, 95.5),
+                                                                 (.calfLeft, 36, 36.5), (.calfRight, 36.5, 37)]
+            for (part, first, last) in extra {
+                measures[0].set(part, first)
+                measures[measures.count - 1].set(part, last)
+            }
+        }
+        // Zyklus nur, wenn er für das Bildschirmfoto eingeschaltet ist (`-gain.cycle.enabled YES`).
+        if UserDefaults.standard.bool(forKey: BodyMath.cycleEnabledKey),
+           ((try? context.fetchCount(FetchDescriptor<CycleDay>())) ?? 0) == 0 {
+            for offset in [33, 32, 31, 30, 5, 4, 3, 2] {
+                context.insert(CycleDay(day: calendar.startOfDay(for: daysAgo(offset))))
+            }
+        }
+        try? context.save()
     }
 
     private static func calendar30DaysAgo() -> Date {

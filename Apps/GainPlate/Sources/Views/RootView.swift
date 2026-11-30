@@ -7,6 +7,7 @@ struct RootView: View {
     @Environment(PlanStore.self) private var planStore
     @Environment(BadgeStore.self) private var badges
     @Environment(\.modelContext) private var context
+    @Environment(\.scenePhase) private var scenePhase
     @Query(sort: \Meal.date, order: .reverse) private var meals: [Meal]
 
     @State private var tab = "today"
@@ -102,6 +103,12 @@ struct RootView: View {
         // Geplante Erinnerungen mit dem passenden Text: in Schutzfällen ruhig (G-A18), auch nach einem neuen Fragebogen.
         .task(id: Protection(plan: planStore.plan).isActive) {
             await MealReminders.refresh(plan: planStore.plan)
+        }
+        // Apple Health (nur was im Profil eingeschaltet ist): beim Öffnen und beim Verlassen der App abgleichen,
+        // damit Nachträge im Tagebuch und neue Wiegungen ankommen. Ohne Einschalten passiert nichts.
+        .onChange(of: scenePhase, initial: true) { _, phase in
+            guard phase != .inactive, HealthSettings.anyOn else { return }
+            Task { await HealthSync.run(context: context) }
         }
         .onAppear {
             ScreenshotSupport.seedIfRequested(context: context, planStore: planStore, badges: badges)

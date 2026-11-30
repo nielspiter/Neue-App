@@ -75,6 +75,15 @@ enum Protection: Equatable {
     /// ohne Druck. Werte, Datenlage, Verlauf, Quellen und Tageszeit bleiben (neutral, keine Essens-Idee).
     static func showsNutrientTargets(plan: GainPlan?) -> Bool { !Protection(plan: plan).isActive }
 
+    /// Körper-Karten (Körperfett, Maße, Tagesansicht): Veränderungen („+1,5 cm seit …“), Verlaufskurven und der Vergleich
+    /// zweier Tage. Bei Essstörung nicht: kein Blick auf Körper-Veränderungen als Zahl oder Kurve; Eintragen und die
+    /// einzelnen Werte bleiben (Zeilen 157–162 des Abgleichs, 30.11.).
+    static func showsBodyChanges(plan: GainPlan?) -> Bool { !Protection(plan: plan).hasEDCaution }
+
+    /// Einmaliges Angebot „Gewichte aus Apple Health übernehmen“ im Fortschritt. In jedem Schutzfall nicht von sich aus
+    /// (kein Anstoß zum Blick auf die Waage); die Einstellung im Profil bleibt.
+    static func offersHealthImport(plan: GainPlan?) -> Bool { !Protection(plan: plan).isActive }
+
     /// Erinnerungen (G-A18): welche Mitteilung zu welcher Zeit.
     enum Reminder: CaseIterable { case lunch, dinner, weight }
 

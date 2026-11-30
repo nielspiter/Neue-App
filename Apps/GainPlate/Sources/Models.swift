@@ -103,7 +103,7 @@ extension Meal {
     /// „560–940 kcal“ bei einer Schätzung, sonst „750 kcal“.
     var kcalText: String {
         let span = kcalSpan
-        return isEstimate ? T("kcal.span", span.low.whole, span.high.whole) : "\(kcal.whole) kcal"
+        return isEstimate ? T("kcal.span", span.low.whole, span.high.whole) : Units.energyText(kcal)
     }
 
     /// Spanne des Eiweißes in g, gleiche Regel wie bei den Kalorien; bei sicheren Werten beide Enden gleich.
@@ -204,6 +204,9 @@ extension Meal {
 final class WeightEntry {
     var date: Date = Date()
     var kg: Double = 0
+    /// Herkunft: leer = selbst eingetragen, „health“ = aus Apple Health übernommen (`HealthSync`). Eigene Einträge
+    /// gehen vor: An einem Tag mit eigener Wiegung wird nichts übernommen.
+    var source: String = ""
 
     init(date: Date = .now, kg: Double) {
         self.date = date
@@ -379,14 +382,30 @@ extension Array where Element == Meal {
 }
 
 /// Körpermaße in cm (Vorlage BULKR „Measurements“, MacroFactor): zeigt, wo das Zunehmen ankommt. 0 = nicht gemessen.
-/// Bleibt nur auf dem iPhone, geht nie an die KI.
+/// Bleibt nur auf dem iPhone, geht nie an die KI. Die ersten vier Felder gab es von Anfang an; die weiteren Stellen
+/// (Zeile 158 des Abgleichs) kamen am 30.11. dazu, alle mit 0 vorbelegt, damit ältere Messungen lesbar bleiben.
 @Model
 final class BodyMeasure {
     var date: Date = Date()
+    /// Oberarm ohne Seite (ältere Messungen und wer nur einen Arm misst).
     var arm: Double = 0
     var chest: Double = 0
     var waist: Double = 0
+    /// Oberschenkel ohne Seite (wie `arm`).
     var thigh: Double = 0
+    var neck: Double = 0
+    var shoulders: Double = 0
+    var abdomen: Double = 0
+    var hips: Double = 0
+    var upperArmLeft: Double = 0
+    var upperArmRight: Double = 0
+    var forearmLeft: Double = 0
+    var forearmRight: Double = 0
+    var wrist: Double = 0
+    var thighLeft: Double = 0
+    var thighRight: Double = 0
+    var calfLeft: Double = 0
+    var calfRight: Double = 0
 
     init(date: Date = .now, arm: Double = 0, chest: Double = 0, waist: Double = 0, thigh: Double = 0) {
         self.date = date
@@ -395,20 +414,64 @@ final class BodyMeasure {
         self.waist = waist
         self.thigh = thigh
     }
-}
 
-/// Veränderung eines Maßes zwischen erster und letzter Messung, auf 0,5 cm gerundet. Nil, wenn eines fehlt.
-enum MeasureChange {
-    enum Part: CaseIterable { case arm, chest, waist, thigh }
-
-    static func value(_ m: BodyMeasure, _ part: Part) -> Double {
+    /// Wert einer Stelle in cm (0 = nicht gemessen).
+    func value(_ part: MeasureChange.Part) -> Double {
         switch part {
-        case .arm: return m.arm
-        case .chest: return m.chest
-        case .waist: return m.waist
-        case .thigh: return m.thigh
+        case .arm: return arm
+        case .chest: return chest
+        case .waist: return waist
+        case .thigh: return thigh
+        case .neck: return neck
+        case .shoulders: return shoulders
+        case .abdomen: return abdomen
+        case .hips: return hips
+        case .upperArmLeft: return upperArmLeft
+        case .upperArmRight: return upperArmRight
+        case .forearmLeft: return forearmLeft
+        case .forearmRight: return forearmRight
+        case .wrist: return wrist
+        case .thighLeft: return thighLeft
+        case .thighRight: return thighRight
+        case .calfLeft: return calfLeft
+        case .calfRight: return calfRight
         }
     }
+
+    func set(_ part: MeasureChange.Part, _ cm: Double) {
+        switch part {
+        case .arm: arm = cm
+        case .chest: chest = cm
+        case .waist: waist = cm
+        case .thigh: thigh = cm
+        case .neck: neck = cm
+        case .shoulders: shoulders = cm
+        case .abdomen: abdomen = cm
+        case .hips: hips = cm
+        case .upperArmLeft: upperArmLeft = cm
+        case .upperArmRight: upperArmRight = cm
+        case .forearmLeft: forearmLeft = cm
+        case .forearmRight: forearmRight = cm
+        case .wrist: wrist = cm
+        case .thighLeft: thighLeft = cm
+        case .thighRight: thighRight = cm
+        case .calfLeft: calfLeft = cm
+        case .calfRight: calfRight = cm
+        }
+    }
+}
+
+/// Veränderung eines Maßes zwischen zwei Messungen, auf 0,5 cm gerundet. Nil, wenn eines fehlt.
+enum MeasureChange {
+    /// Alle Messstellen, von oben nach unten. Rohwerte sind fest (gespeichert in der Auswahl „verfolgte Maße“).
+    enum Part: String, CaseIterable, Identifiable {
+        case neck, shoulders, chest, arm, upperArmLeft, upperArmRight, forearmLeft, forearmRight, wrist,
+             waist, abdomen, hips, thigh, thighLeft, thighRight, calfLeft, calfRight
+
+        var id: String { rawValue }
+    }
+
+    static func value(_ m: BodyMeasure, _ part: Part) -> Double { m.value(part) }
 
     static func diff(first: Double, last: Double) -> Double? {
         guard first > 0, last > 0 else { return nil }
