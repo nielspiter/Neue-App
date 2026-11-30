@@ -52,16 +52,21 @@ struct CollectionView: View {
                             Card { BadgeGrid(store: badges) }
                         }
                         .padding(.horizontal, 20)
-                        .padding(.bottom, 96)
+                        .padding(.bottom, 24)
                     }
                 }
             }
             .screenBackground()
             .navigationTitle(T("tab.collection"))
             .solidHeader()
-            // Bereich Möbel hat einen eigenen großen Knopf: dann kein zweiter schwebender Aufnahme-Knopf.
-            .hidesShellScanButton(mode == "furniture")
             .toolbar {
+                if mode != "furniture" && !(finds.isEmpty && pieces.isEmpty) {
+                    // Aufnahme oben in der Leiste statt schwebend über der Liste (Möbel haben einen eigenen Knopf).
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button(action: onScan) { Label(T("scan.button"), systemImage: "camera.fill") }
+                            .labelStyle(.titleAndIcon)
+                    }
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
                         if !finds.isEmpty || !pieces.isEmpty {
@@ -191,6 +196,20 @@ struct CollectionView: View {
             }
             .buttonStyle(.primary)
             Text(T("furniture.lead")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+            if !pieces.isEmpty {
+                // Möbel haben eine eigene Summe; die Summe oben zählt nur Fundstücke.
+                let sum = Selling.summary(of: pieces)
+                Card {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(T("furniture.total")).font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.secondary)
+                        Text(Money.range(PriceEstimate(low: sum.low, typical: sum.typical, high: sum.high, currency: pieces.first?.analysis?.currency ?? "EUR").normalized))
+                            .font(.system(.title3, design: .serif, weight: .bold)).monospacedDigit().foregroundStyle(theme.accent)
+                        Text(T("furniture.total.hint", sum.count - sum.unclear - sum.sold))
+                            .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
             ForEach(pieces) { piece in
                 NavigationLink { PieceDetailView(piece: piece) } label: {
                     PieceRow(piece: piece).padding(12).cardSurface()

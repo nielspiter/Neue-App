@@ -27,7 +27,7 @@
 "flea.scan.extra.hint" = "Optional, but often decisive for the value.";
 "q.welcome.title" = "What is your find worth?";
 "q.welcome.sub" = "Fundwert assesses antiques and art from a photo.";
-"q.welcome.b1" = "Recognise period, style and maker, including marks and signatures";
+"q.welcome.b1" = "Estimate period and style, read marks and signatures: what it is or what it resembles";
 "q.welcome.b2" = "Rough value range and an honest hint when an appraiser is worth it";
 "q.welcome.b3" = "See instantly at the flea market whether the price is right";
 "q.situation.title" = "What brings you here?";
@@ -207,7 +207,7 @@
 "collection.empty.title" = "Your cabinet is still empty";
 "collection.empty.body" = "Every assessed object lands here, ordered by century, with a total value.";
 "collection.total" = "Estimated value of the collection";
-"collection.total.hint" = "Sum of the estimated ranges, not a fixed value. Entered appraisals replace the estimate. Sold objects are not included.";
+"collection.total.hint" = "Sum of the estimated ranges, not a fixed value. Your own values (appraisal or checked yourself) replace the estimate. Sold objects and furniture are not included; furniture has its own total under Furniture.";
 "collection.pieces" = "objects";
 "collection.openChecks" = "open checks";
 "collection.openChecks.hint" = "Opens the first object that still has something to check.";
@@ -742,6 +742,11 @@
 "home.mode.furniture.short" = "Keep, restore or sell?";
 "next.first.hint" = "Tap “Assess an object” at the bottom right.";
 "row.unclear" = "Value unclear";
+"furniture.total" = "Value of the furniture together";
+"furniture.total.hint" = "Separate total for %d pieces of furniture as they are, not included in the total above. Unclear and sold pieces are not included.";
+"next.tab.inquiry" = "Auction house";
+"next.tab.listing" = "Listing";
+"next.send" = "Send or copy";
 "verdict.worth" = "Worth it";
 "verdict.worth.d" = "The price is fair and everything in the photo points to a genuine piece: mark clearly visible, low reproduction risk.";
 "verdict.worthIfGenuine" = "Worth it if genuine";
