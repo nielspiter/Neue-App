@@ -48,6 +48,10 @@ public struct ScanFlowConfig {
     /// Wasserwaage in der Kamera: eine Linie zeigt die Neigung des iPhones und wird grün, wenn es gerade ist
     /// (flach gehalten: ein Ring). Für Apps, die dasselbe Motiv in Abständen fotografieren. Braucht keine Erlaubnis.
     public var showsLevel: Bool
+    /// Anderer Weg ohne Foto, als sichtbare Zeile unten auf dem Kamera-Bildschirm (z. B. „Anders eintragen") und als
+    /// Taste, wenn die Kamera verweigert oder nicht vorhanden ist. Die App schließt den Ablauf im Rückruf selbst
+    /// und öffnet ihr eigenes Blatt. `nil` = keine Zeile.
+    public var alternateEntry: AlternateEntry?
     /// Schwärzen vor dem Senden: Nach der Aufnahme zeigt der Ablauf eine Vorschau, in der Namensfelder schon
     /// überdeckt sind und der Nutzer weitere Stellen schwärzen kann. Nur das geschwärzte Foto wird gesendet
     /// und an die Ergebnisansicht gegeben. `nil` = kein Schwärzen.
@@ -70,6 +74,7 @@ public struct ScanFlowConfig {
         referenceImages: [UIImage] = [],
         autoAnalyzeAfterFirstShot: Bool = false,
         showsLevel: Bool = false,
+        alternateEntry: AlternateEntry? = nil,
         redaction: RedactionConfig? = nil,
         context: @escaping () -> [String: String] = { [:] }
     ) {
@@ -87,6 +92,7 @@ public struct ScanFlowConfig {
         self.referenceImages = Array(referenceImages.prefix(4))
         self.autoAnalyzeAfterFirstShot = autoAnalyzeAfterFirstShot
         self.showsLevel = showsLevel
+        self.alternateEntry = alternateEntry
         self.redaction = redaction
         self.context = context
     }
@@ -116,9 +122,63 @@ public struct ScanResult<Output> {
     /// Dieselben Fotos werden mit der Frage neu ausgewertet; das Rezept liefert die Antwort in seinem
     /// Feld `answer`. Zählt wie `reanalyze` und kostet keine weitere Gratis-Auswertung.
     public let ask: (String) -> Void
+    /// Kennung dieser Aufnahme. Dieselbe wie in `ScanFailure.captureID`, wenn dieselben Fotos vorher gescheitert
+    /// sind und ein neuer Versuch nun geklappt hat: So kann die App einen behaltenen Entwurf durch das Ergebnis ersetzen.
+    public let captureID: UUID
 
     public var image: UIImage { images[0] }
     public var canReanalyze: Bool { reanalysesLeft > 0 }
+}
+
+/// Anderer Weg ohne Foto auf dem Kamera-Bildschirm, z. B. „Anders eintragen".
+public struct AlternateEntry {
+    public let title: String
+    public let action: () -> Void
+
+    public init(title: String, action: @escaping () -> Void) {
+        self.title = title
+        self.action = action
+    }
+}
+
+/// Eine Auswertung ist gescheitert oder das Foto wurde abgelehnt. Die App bekommt die Fotos und den Grund,
+/// damit nichts verloren geht (Rettungsweg): Entwurf mit Foto behalten, später noch einmal versuchen oder
+/// von Hand abschließen. Ein gescheiterter Versuch verbraucht keine Gratis-Auswertung.
+public struct ScanFailure {
+    public enum Reason: Equatable {
+        /// Technisch gescheitert: kein Netz, Zeitüberschreitung, Dienst pausiert, Antwort unlesbar …
+        case analysis(AnalysisError)
+        /// Ausgewertet, aber unbrauchbar (falsches Motiv, nichts erkannt), siehe `rejection` der App.
+        case rejected(ScanRejection)
+    }
+
+    /// Kennung der Aufnahme. Bleibt bei „Noch einmal versuchen" gleich, ein neues Foto bekommt eine neue.
+    /// Damit erkennt die App Wiederholungen und legt keinen doppelten Entwurf an.
+    public let captureID: UUID
+    /// Die Fotos so, wie sie zur Auswertung gegangen wären (nach dem Schwärzen); das erste ist das Hauptfoto.
+    public let images: [UIImage]
+    public let reason: Reason
+    /// Was der Nutzer in der Kamera dazugeschrieben hat (leer, wenn nichts).
+    public let userDescription: String
+
+    public var image: UIImage { images[0] }
+    /// `true`, wenn ein neuer Versuch mit denselben Fotos sinnvoll ist (z. B. kein Netz), `false` bei abgelehntem Foto.
+    public var canRetrySamePhotos: Bool {
+        if case .analysis(let error) = reason { return error != .notConfigured }
+        return false
+    }
+}
+
+/// Zusätzlicher Ausweg auf dem Fehler-Bildschirm, z. B. „Von Hand abschließen". Die App bekommt die Fotos
+/// und schließt den Ablauf danach selbst (ihr `onClose` wird nicht automatisch aufgerufen).
+public struct ScanFallback {
+    public let title: String
+    public let action: (ScanFailure) -> Void
+
+    public init(title: String, action: @escaping (ScanFailure) -> Void) {
+        self.title = title
+        self.action = action
+    }
 }
 
 /// Die App sagt damit: Mit diesem Foto lässt sich nichts Sinnvolles anfangen (falsches Motiv, nichts erkannt).
@@ -159,6 +219,8 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
     let presetImages: [UIImage]
     let countsAsScan: (Output) -> Bool
     let rejection: (Output) -> ScanRejection?
+    let onFailure: ((ScanFailure) -> Void)?
+    let fallback: ScanFallback?
     let onClose: () -> Void
     let result: (ScanResult<Output>) -> ResultContent
 
@@ -181,6 +243,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
     @State private var countedScan = false
     @State private var presetUsed = false
     @State private var question: String?
+    @State private var captureID = UUID()
 
     /// - Parameters:
     ///   - presetImages: schon vorhandene Fotos (z. B. Standbild aus einem Video, altes Foto aus dem Verlauf).
@@ -190,12 +253,18 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
     ///     Dann wird keine Gratis-Analyse verbraucht.
     ///   - rejection: einen Tipp zurückgeben, wenn das Foto nicht zum Zweck der App passt oder nichts erkannt wurde.
     ///     Dann zeigt der Kern den Tipp und bietet ein neues Foto an; das Ergebnis der App erscheint nicht.
+    ///   - onFailure: wird bei jedem gescheiterten Versuch und bei jedem abgelehnten Foto aufgerufen, mit den Fotos
+    ///     und dem Grund. Die App kann damit einen Entwurf behalten. Wiederholungen derselben Aufnahme haben dieselbe
+    ///     `captureID`; klappt ein neuer Versuch, trägt das Ergebnis (`ScanResult.captureID`) dieselbe Kennung.
+    ///   - fallback: zusätzlicher Knopf auf dem Fehler-Bildschirm (z. B. „Von Hand abschließen").
     ///   - result: Ergebnis-Ansicht der App.
     public init(
         config: ScanFlowConfig,
         presetImages: [UIImage] = [],
         countsAsScan: @escaping (Output) -> Bool = { _ in true },
         rejection: @escaping (Output) -> ScanRejection? = { _ in nil },
+        onFailure: ((ScanFailure) -> Void)? = nil,
+        fallback: ScanFallback? = nil,
         onClose: @escaping () -> Void,
         @ViewBuilder result: @escaping (ScanResult<Output>) -> ResultContent
     ) {
@@ -204,6 +273,8 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
         self.presetImages = Array((presetImages.isEmpty ? QA.photos : presetImages).prefix(4))
         self.countsAsScan = countsAsScan
         self.rejection = rejection
+        self.onFailure = onFailure
+        self.fallback = fallback
         self.onClose = onClose
         self.result = result
     }
@@ -260,6 +331,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
                         referenceImages: config.referenceImages,
                         analyzesAfterFirstShot: config.autoAnalyzeAfterFirstShot,
                         showsLevel: config.showsLevel,
+                        alternateEntry: config.alternateEntry,
                         userDescription: $userDescription,
                         onImages: { images in begin(images) },
                         onClose: close
@@ -297,20 +369,24 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
                         reanalysesLeft: reanalysesLeft,
                         reanalyze: { additions in reanalyze(images, additions: additions) },
                         question: question,
-                        ask: { text in ask(images, question: text) }
+                        ask: { text in ask(images, question: text) },
+                        captureID: captureID
                     ))
                     .transition(.move(edge: .bottom).combined(with: .opacity))
                 case .rejected(let images, let rejection):
                     PhotoProblemView(
                         image: images[0], title: rejection.title ?? L("rejection.title"), message: rejection.tip,
                         primaryTitle: L("failure.retake"), primary: { withAnimation { phase = .capture } },
-                        secondaryTitle: nil, secondary: nil,
+                        secondaryTitle: fallback?.title,
+                        secondary: fallbackAction(images, .rejected(rejection)),
                         close: close
                     )
                     .transition(.opacity)
                 case .failed(let images, let error):
                     FailureView(image: images[0], error: error, retry: { start(images, reanalysis: isReanalysis) }, retake: {
                         withAnimation { phase = .capture }
+                    }, fallbackTitle: fallback?.title, fallback: {
+                        fallback?.action(failure(images, .analysis(error)))
                     }, close: close)
                 }
             }
@@ -357,9 +433,27 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
         begin(presetImages)
     }
 
+    private func failure(_ images: [UIImage], _ reason: ScanFailure.Reason) -> ScanFailure {
+        ScanFailure(captureID: captureID, images: images, reason: reason,
+                    userDescription: userDescription.trimmingCharacters(in: .whitespacesAndNewlines))
+    }
+
+    private func fallbackAction(_ images: [UIImage], _ reason: ScanFailure.Reason) -> (() -> Void)? {
+        guard let fallback else { return nil }
+        let info = failure(images, reason)
+        return { fallback.action(info) }
+    }
+
+    /// Scheitern anzeigen und der App melden (Rettungsweg).
+    private func fail(_ images: [UIImage], _ error: AnalysisError) {
+        phase = .failed(images, error)
+        onFailure?(failure(images, .analysis(error)))
+    }
+
     /// Neue Fotos aus der Kamera: erst auf dem iPhone prüfen, dann auswerten.
     private func begin(_ images: [UIImage]) {
         guard !images.isEmpty else { return }
+        captureID = UUID()
         if config.checksPhotoQuality, !isShotScan, let issue = images.lazy.compactMap({ PhotoQuality.issue(in: $0) }).first {
             Haptics.warning()
             withAnimation { phase = .quality(images, issue) }
@@ -407,7 +501,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
             let started = Date()
             let jpegs = images.compactMap { ImagePrep.uploadJPEG($0, fine: config.sendsFineDetail) }
             guard jpegs.count == images.count else {
-                phase = .failed(images, .unreadable)
+                fail(images, .unreadable)
                 return
             }
             var context = config.context()
@@ -425,6 +519,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
                 if let rejected = rejection(output) {
                     Haptics.warning()
                     phase = .rejected(images, rejected)
+                    onFailure?(failure(images, .rejected(rejected)))
                     return
                 }
                 // Neu auswerten und schon gespeicherte Ergebnisse kosten keine Gratis-Auswertung.
@@ -441,11 +536,11 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
             } catch let error as AnalysisError {
                 guard !Task.isCancelled else { return }
                 Haptics.warning()
-                phase = .failed(images, error)
+                fail(images, error)
             } catch {
                 guard !Task.isCancelled else { return }
                 Haptics.warning()
-                phase = .failed(images, .server(retryable: true))
+                fail(images, .server(retryable: true))
             }
         }
     }
@@ -458,6 +553,8 @@ struct FailureView: View {
     let error: AnalysisError
     let retry: () -> Void
     let retake: () -> Void
+    var fallbackTitle: String?
+    var fallback: () -> Void = {}
     let close: () -> Void
 
     var body: some View {
@@ -487,6 +584,9 @@ struct FailureView: View {
                 Button(L("common.retry"), action: retry).buttonStyle(.primary)
             }
             Button(L("failure.retake"), action: retake).buttonStyle(.secondary)
+            if let fallbackTitle {
+                Button(fallbackTitle, action: fallback).buttonStyle(.secondary)
+            }
             Button(L("common.close"), action: close).font(.subheadline).foregroundStyle(.secondary)
         }
         .padding(28)
