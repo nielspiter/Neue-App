@@ -155,7 +155,8 @@ struct CaptureView: View {
             }
             .padding(32)
         case .unknown:
-            ProgressView().tint(.white)
+            // Mit Wasserwaage sitzt der Lade-Kreisel tiefer, damit er die Linie in der Bildmitte nicht überdeckt.
+            ProgressView().tint(.white).offset(y: showsLevel ? 110 : 0)
         }
     }
 
