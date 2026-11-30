@@ -13,11 +13,12 @@ final class StilfadenTests: XCTestCase {
         let url = try XCTUnwrap(Bundle.main.url(forResource: "DemoOutfit", withExtension: "json"))
         let analysis = try JSONDecoder().decode(OutfitAnalysis.self, from: Data(contentsOf: url))
         XCTAssertTrue(analysis.isUsable)
-        XCTAssertEqual(analysis.items.count, 4)
-        XCTAssertEqual(analysis.items[0].garmentCategory, .outerwear)
+        XCTAssertEqual(analysis.items.count, 3)
+        XCTAssertEqual(analysis.items[0].garmentCategory, .top)
         XCTAssertEqual(analysis.rating.colors, .strong)
         XCTAssertFalse(analysis.rating.colorsWhy.isEmpty)
-        XCTAssertEqual(analysis.items[2].ownedMatch, "Dunkle Straight-Jeans")
+        XCTAssertEqual(analysis.items[1].ownedMatch, "Helle Skinny-Jeans")
+        XCTAssertEqual(analysis.items[2].confidence, "unsure", "Beispiel zeigt ein unsicher erkanntes Teil (Nr. 37)")
     }
 
     func testColorHarmony() {
@@ -166,7 +167,7 @@ final class StilfadenTests: XCTestCase {
         var edits = analysis.items.enumerated().map { PieceEdit(index: $0.offset, item: $0.element) }
         XCTAssertEqual(Corrections.summary(edits, original: analysis.items, note: ""), "")
         edits[1].removed = true
-        edits[3].material = "Leder"
+        edits[2].material = "Leder"
         let text = Corrections.summary(edits, original: analysis.items, note: String(repeating: "lang ", count: 100))
         XCTAssertTrue(text.contains("Piece 2"))
         XCTAssertTrue(text.contains("not in the photo"))
@@ -267,7 +268,7 @@ final class StilfadenTests: XCTestCase {
 
         analysis.items[1].confidence = "unsure"
         XCTAssertTrue(Unconfirmed.needsCheck(analysis.items[1]))
-        XCTAssertEqual(Unconfirmed.shareNote(analysis), T("unsure.share.items", 1))
+        XCTAssertEqual(Unconfirmed.shareNote(analysis), T("unsure.share.items"))
         XCTAssertEqual(Unconfirmed.count(analysis.items.map(Unconfirmed.needsCheck)), 1)
 
         // Tabelle und Sicherung tragen denselben offenen Zustand weiter.
@@ -295,5 +296,88 @@ final class StilfadenTests: XCTestCase {
         var lowRating = fixed
         lowRating.rating.confidence = "low"
         XCTAssertEqual(Unconfirmed.shareNote(lowRating), T("unsure.share.rating"))
+    }
+
+    // MARK: Runde 5 (Urteil Runde 1, Abschnitt E)
+
+    func testRecentlyWornMovesBackAndRestedComesForward() {
+        let now = Date()
+        let wornYesterday = piece(.top, "#F4F2EE", lastWornDaysAgo: 1)
+        let resting = piece(.top, "#F4F2EE", lastWornDaysAgo: 40)
+        let jeans = piece(.bottom, "#1F2A44", lastWornDaysAgo: 10)
+        let result = OutfitPlanner.suggest(from: [wornYesterday, resting, jeans], occasion: .casual, weather: .mild, now: now)
+        XCTAssertEqual(result.first?.pieces.first { $0.category == .top }?.id, resting.id, "nicht schon wieder")
+        XCTAssertTrue(result.first?.reasons.contains(.rested) ?? false)
+        XCTAssertEqual(OutfitPlanner.restedDays(resting, now: now), 40)
+        XCTAssertNil(OutfitPlanner.restedDays(jeans, now: now))
+    }
+
+    func testSwapOnlyReplacesOnePiece() {
+        let shirt = piece(.top, "#F4F2EE")
+        let jeans = piece(.bottom, "#1F2A44")
+        let sneakers = piece(.shoes, "#F2F2F0")
+        let loafers = piece(.shoes, "#5A3A25")
+        let boots = piece(.shoes, "#1B1B1D")
+        let all = [shirt, jeans, sneakers, loafers, boots]
+        let base = OutfitPlanner.rate([shirt, jeans, sneakers], occasion: .casual, weather: .mild, now: Date())
+        let options = OutfitPlanner.swapOptions(in: base, replacing: sneakers.id, from: all, occasion: .casual, weather: .mild)
+        XCTAssertEqual(options.count, 2)
+        for option in options {
+            XCTAssertTrue(option.pieces.contains(shirt) && option.pieces.contains(jeans))
+            XCTAssertFalse(option.pieces.contains(sneakers))
+            XCTAssertEqual(option.pieces.filter { $0.category == .shoes }.count, 1)
+        }
+        XCTAssertTrue(OutfitPlanner.swapOptions(in: base, replacing: shirt.id, from: all, occasion: .casual, weather: .mild).isEmpty)
+    }
+
+    func testOwnOutfitsStoreAndRate() throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "stilfaden.tests.own"))
+        defaults.removePersistentDomain(forName: "stilfaden.tests.own")
+        let shirt = piece(.top, "#F4F2EE"), jeans = piece(.bottom, "#1F2A44")
+        XCTAssertFalse(OwnOutfits.add([shirt.id], defaults: defaults), "eine Kombi braucht mindestens zwei Teile")
+        XCTAssertTrue(OwnOutfits.add([shirt.id, jeans.id], defaults: defaults))
+        XCTAssertTrue(OwnOutfits.add([jeans.id, shirt.id], defaults: defaults))
+        XCTAssertEqual(OwnOutfits.all(defaults: defaults).count, 1, "dieselbe Auswahl nur einmal")
+        let own = try XCTUnwrap(OutfitPlanner.own([shirt.id, jeans.id], from: [shirt, jeans], occasion: .casual, weather: .mild))
+        XCTAssertTrue(own.isOwn)
+        XCTAssertEqual(own.reasons.first, .own)
+        XCTAssertNil(OutfitPlanner.own([shirt.id, UUID()], from: [shirt, jeans], occasion: .casual, weather: .mild), "Teil fehlt")
+        let backup = ClosetBackup(createdAt: Date(timeIntervalSince1970: 1_700_000_000), pieces: [], worn: [], outfits: [[shirt.id, jeans.id]])
+        XCTAssertEqual(try ClosetBackup.decode(ClosetBackup.encoder().encode(backup)).outfits, [[shirt.id, jeans.id]], "Sicherung behält eigene Kombis")
+        OwnOutfits.remove(try XCTUnwrap(OwnOutfits.all(defaults: defaults).first).id, defaults: defaults)
+        XCTAssertTrue(OwnOutfits.all(defaults: defaults).isEmpty)
+    }
+
+    @MainActor
+    func testBuildKeepsOnePiecePerKind() {
+        let top1 = UUID(), top2 = UUID(), jeans = UUID(), dress = UUID(), ring = UUID(), scarf = UUID()
+        let kinds: [UUID: GarmentCategory] = [top1: .top, top2: .top, jeans: .bottom, dress: .dress, ring: .accessory, scarf: .accessory]
+        XCTAssertEqual(BuildOutfitView.adding(.top, to: [top1, jeans], categoryOf: { kinds[$0] }), [jeans])
+        XCTAssertEqual(BuildOutfitView.adding(.dress, to: [top1, jeans, ring], categoryOf: { kinds[$0] }), [ring])
+        XCTAssertEqual(BuildOutfitView.adding(.bottom, to: [dress], categoryOf: { kinds[$0] }), [])
+        XCTAssertEqual(BuildOutfitView.adding(.accessory, to: [ring], categoryOf: { kinds[$0] }), [ring], "mehrere Accessoires erlaubt")
+        _ = (top2, scarf)
+    }
+
+    @MainActor
+    func testSeriesColorPicksNearestShade() {
+        let palette = ManualGarmentView.palette.map(\.hex)
+        let navy = SeriesColor.nearest(hex: "#22304A", in: palette)
+        XCTAssertEqual(navy.map { ManualGarmentView.palette[$0].key }, "shade.navy")
+        let white = SeriesColor.nearest(hex: "#FAFAF7", in: palette)
+        XCTAssertEqual(white.map { ManualGarmentView.palette[$0].key }, "shade.white")
+        XCTAssertNil(SeriesColor.nearest(hex: "kaputt", in: palette))
+        XCTAssertEqual(SeriesColor.hex(1, 0, 0), "#FF0000")
+        XCTAssertEqual(SeriesColor.name(category: "Oberteil", color: "Weiß"), "Oberteil Weiß")
+    }
+
+    /// Messlatte Nr. 38: Der Teilen-Text fügt keine geschätzten Zahlen hinzu, und Unsicheres steht mit Vorbehalt darin.
+    func testShareTextHasNoEstimatedNumbers() throws {
+        var analysis = try demo()
+        let text = ShareSummary.text(analysis)
+        XCTAssertFalse(text.contains { $0.isNumber }, "keine Zahl, die die App aus dem Foto schätzt")
+        XCTAssertTrue(text.contains(T("unsure.share.items")), "Beispiel hat ein unsicheres Teil")
+        for index in analysis.items.indices { analysis.items[index].confidence = "sure" }
+        XCTAssertFalse(ShareSummary.text(analysis).contains(T("unsure.share.items")))
     }
 }

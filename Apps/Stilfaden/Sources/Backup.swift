@@ -36,6 +36,8 @@ struct ClosetBackup: Codable, Equatable {
     var createdAt: Date
     var pieces: [Piece]
     var worn: [Worn]
+    /// Selbst gebaute Kombis (Kennungen der Teile). Ältere Sicherungen haben keine.
+    var outfits: [[UUID]]? = nil
 
     static func encoder() -> JSONEncoder {
         let encoder = JSONEncoder()
@@ -69,6 +71,8 @@ extension ClosetBackup {
                   photo: $0.photo, needsCheck: $0.needsCheck ? true : nil)
         }
         worn = events.map { Worn(date: $0.date, occasion: $0.occasionRaw, garmentIDs: $0.garmentIDsRaw) }
+        let own = OwnOutfits.all().map(\.pieceIDs)
+        outfits = own.isEmpty ? nil : own
     }
 
     /// Liest eine Sicherung ein und gibt die Zahl der neuen Teile zurück.
@@ -98,6 +102,7 @@ extension ClosetBackup {
             context.insert(event)
         }
         try? context.save()
+        for ids in (backup.outfits ?? []).reversed() { OwnOutfits.add(ids) }
         return fresh.count
     }
 }

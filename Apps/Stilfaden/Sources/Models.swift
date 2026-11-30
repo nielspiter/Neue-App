@@ -75,8 +75,7 @@ enum Unconfirmed {
 
     /// Hinweiszeile für geteilte Texte, wenn etwas in der Auswertung unsicher ist, sonst nil.
     static func shareNote(_ analysis: OutfitAnalysis) -> String? {
-        let open = analysis.items.filter(needsCheck).count
-        if open > 0 { return T("unsure.share.items", open) }
+        if analysis.items.contains(where: needsCheck) { return T("unsure.share.items") }
         if analysis.rating.confidence == "low" { return T("unsure.share.rating") }
         return nil
     }

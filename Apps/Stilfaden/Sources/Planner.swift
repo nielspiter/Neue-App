@@ -15,12 +15,14 @@ struct PlannerPiece: Equatable, Identifiable {
 
 /// Ein Vorschlag für heute.
 struct OutfitSuggestion: Identifiable, Equatable {
-    enum Reason: String, Equatable { case colors, occasion, sleeper, weather, formality, fresh, closest }
+    enum Reason: String, Equatable { case colors, occasion, sleeper, rested, weather, formality, fresh, closest, own }
 
     let pieces: [PlannerPiece]
     /// 0 bis 1.
     let score: Double
     let reasons: [Reason]
+    /// Von Hand gebaute und gespeicherte Kombi („Deine Kombi“).
+    var isOwn = false
 
     var id: String { pieces.map(\.id.uuidString).joined(separator: "+") }
     var percent: Int { Int((score * 100).rounded()) }
@@ -172,6 +174,10 @@ enum OutfitPlanner {
             let days = now.timeIntervalSince(last) / 86_400
             return days < 1 ? 0 : days < 3 ? 0.5 : 1
         }.reduce(0, +) / count
+        // „Nicht schon wieder“: ein Hauptteil, das in den letzten zwei Tagen getragen wurde, rutscht deutlich nach hinten.
+        let repeatsMain = combo.contains { isMain($0) && recentlyWorn($0, now: now) }
+        // Lange nicht Getragenes (drei Wochen und mehr) kommt nach vorn.
+        let rested = combo.filter { restedDays($0, now: now) != nil }.count
         let averageWarmth = combo.map(\.warmth.value).reduce(0, +) / count
         let warmthFit: Double
         switch weather {
@@ -181,13 +187,15 @@ enum OutfitPlanner {
         }
         let sleepers = combo.filter { WearMath.isSleeper(lastWorn: $0.lastWorn, addedAt: $0.addedAt, now: now) }.count
         let sleeperBonus = min(Double(sleepers) * 0.05, 0.1)
+        let restedBonus = min(Double(rested) * 0.04, 0.08)
 
-        let score = min(0.3 * colors + 0.25 * formality + 0.2 * occasionFit + 0.15 * freshness + 0.1 * warmthFit + sleeperBonus, 1)
+        let raw = 0.3 * colors + 0.25 * formality + 0.2 * occasionFit + 0.15 * freshness + 0.1 * warmthFit + sleeperBonus + restedBonus
+        let score = max(min(raw - (repeatsMain ? 0.3 : 0), 1), 0)
 
         var reasons: [OutfitSuggestion.Reason] = []
         if colors >= 0.85 { reasons.append(.colors) }
         if occasionFit >= 0.75 && formality >= 0.75 { reasons.append(.occasion) }
-        if sleepers > 0 { reasons.append(.sleeper) }
+        if sleepers > 0 { reasons.append(.sleeper) } else if rested > 0 { reasons.append(.rested) }
         if weather == .cold && combo.contains(where: { $0.category == .outerwear }) { reasons.append(.weather) }
         // Jeder Vorschlag nennt mindestens einen ehrlichen Grund.
         if reasons.isEmpty {
@@ -196,6 +204,45 @@ enum OutfitPlanner {
             else { reasons.append(.closest) }
         }
         return OutfitSuggestion(pieces: combo, score: score, reasons: reasons)
+    }
+
+    static func isMain(_ piece: PlannerPiece) -> Bool { [.top, .bottom, .dress].contains(piece.category) }
+
+    /// In den letzten zwei Tagen getragen.
+    static func recentlyWorn(_ piece: PlannerPiece, now: Date) -> Bool {
+        guard let last = piece.lastWorn else { return false }
+        return now.timeIntervalSince(last) < 2 * 86_400
+    }
+
+    /// Tage seit dem letzten Tragen, wenn es mindestens drei Wochen sind (sonst nil). Nie getragen zählt ab dem Hinzufügen.
+    static func restedDays(_ piece: PlannerPiece, now: Date) -> Int? {
+        let since = piece.lastWorn ?? piece.addedAt
+        let days = Int((now.timeIntervalSince(since) / 86_400).rounded())
+        return days >= 21 ? days : nil
+    }
+
+    /// Ein Teil der Kombi tauschen: passende andere Teile derselben Art, beste zuerst.
+    static func swapOptions(in suggestion: OutfitSuggestion, replacing id: UUID, from all: [PlannerPiece], occasion: Occasion,
+                            weather: Weather, now: Date = .now, limit: Int = 4) -> [OutfitSuggestion] {
+        guard let old = suggestion.pieces.first(where: { $0.id == id }) else { return [] }
+        let inCombo = Set(suggestion.pieces.map(\.id))
+        let options = all.filter { $0.category == old.category && !inCombo.contains($0.id) && allowed($0, weather: weather) }
+        let rated = options.map { piece -> OutfitSuggestion in
+            let combo = suggestion.pieces.map { $0.id == id ? piece : $0 }
+            var next = rate(combo, occasion: occasion, weather: weather, now: now)
+            next.isOwn = false
+            return next
+        }
+        return Array(rated.sorted { $0.score == $1.score ? $0.id < $1.id : $0.score > $1.score }.prefix(limit))
+    }
+
+    /// Eine eigene, gespeicherte Kombi für heute bewerten (Gründe wie bei den Vorschlägen), nil wenn ein Teil fehlt.
+    static func own(_ ids: [UUID], from all: [PlannerPiece], occasion: Occasion, weather: Weather, now: Date = .now) -> OutfitSuggestion? {
+        let pieces = ids.compactMap { id in all.first { $0.id == id } }
+        guard !pieces.isEmpty, pieces.count == ids.count else { return nil }
+        let rated = rate(pieces, occasion: occasion, weather: weather, now: now)
+        return OutfitSuggestion(pieces: rated.pieces, score: rated.score, reasons: [.own] + rated.reasons.filter { $0 != .closest },
+                                isOwn: true)
     }
 }
 

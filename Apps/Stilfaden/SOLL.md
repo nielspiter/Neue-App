@@ -326,3 +326,23 @@ Teilen noch nicht bestätigt“, gleiche Grundmenge wie die Teilezahl), Tabellen
 (Feld bleibt erhalten). Der Teilen-Text eines Ergebnisses nennt unsichere Teile oder eine schwer zu beurteilende
 Aufnahme. Bestätigt wird in der Teil-Ansicht („Stimmt so“) oder durch Korrigieren im Ergebnis (wird „sure“).
 Fester Testfall: `testUnsureStaysOpenEverywhere` (offen, bestätigt, Rückweg bei unsicherer Gesamtbewertung). Bau steht aus.
+
+## Runde 5: Urteil Runde 1 (Claude, 30.11.2026), Abschnitt E umgesetzt
+
+1. Kombi als Bild: `OutfitPhotoStrip` (Fotos der eigenen Teile, sonst Farbtupfer) oben in jeder Karte auf Heute, bei der
+   vorgemerkten Kombi, im Wochenplan und unter einem angetippten Kalender-Tag in der Bilanz.
+2. Eigene Kombi: „Kombi bauen“ (Heute und Schrank), je Art ein Teil, Kleid ersetzt Oberteil und Hose; erscheint als
+   „Deine Kombi“ vor den Vorschlägen; in der Sicherung enthalten (`OwnOutfits`, Test).
+3. Schrank schneller füllen: „Serie fotografieren“, Kamera bleibt offen (eigener Auslöser), Art vorwählen, Freistellen und
+   Farbe im Hintergrund auf dem iPhone, nichts wird übertragen, jedes Teil mit „Prüfen“ (Nr. 37). Ohne Kamera: mehrere Fotos.
+4. Ein Teil tauschen: Zeile in der Karte antippen, andere Teile derselben Art, beste zuerst (`swapOptions`, Test).
+5. Überschrift „Vorschlag 1 von 3“ bzw. „Deine Kombi“, Gründe bleiben, kein Preis je Tragen auf Heute.
+6. Kacheln ohne Foto: „Foto hinzufügen“; in der Teil-Ansicht Kamera oder Fotos, freigestellt. Filter „Lange nicht getragen“.
+7. „Nicht schon wieder“: Hauptteile aus den letzten zwei Tagen rutschen deutlich nach hinten, ab drei Wochen Ruhe kommt ein
+   Teil nach vorn („seit x Wochen nicht getragen“, Grund „Lange nicht getragen“, Test). Nach „Trage ich heute“ bleibt die Liste stehen.
+8. Bilanz: Satz, was „genutzt“ zählt (90 Tage, gleiche Regel wie Schläfer, x von y); Platz für den Mittelknopf.
+9. Stilfaden-Seite: ein Satz plus „Genauer“. Alle Datenschutz-Sätze ohne „alles bleibt auf dem iPhone“ (Prüfskript ohne Warnung).
+10. Ergebnis-Foto: freies Foto `Resources/DemoPhotos/demo-scan.jpg`, Beispiel-Ergebnis passt dazu; unsicher Erkanntes ist im
+    Ergebnis nicht vorausgewählt und erklärt („erst prüfen“). Beispiel-Schrank: sieben Teile mit freien Fotos.
+
+Dazu: Messlatte Nr. 38 (Teilen-Text ohne geschätzte Zahlen, Test), A17 Abfang-Test `DataSheetTests`. Bau steht aus.
