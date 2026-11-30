@@ -74,6 +74,14 @@ Ich habe das Alter der Bilder am Datum der letzten Änderung im Repo gemessen. D
 - Die Fragebogen-Bilder zählen wieder. Teil A 34 von 42, neue Zahl **79,7** (Teil B 10,0, eigenes Soll 28 von 30; Produkt 31 von 34, Genauigkeit 3 von 8).
 - Mittelknopf: Die Korrektur ändert nur den Abstand am Listenende. Das obere Bild kann sie nicht zeigen. Dafür braucht es ein Bild vom Ende der Liste oder einen Test. Bis dahin bleibt es bei „nur im Code“.
 
+**Nachtrag 30.11.2026 (Sammelzweig `647e15b8`): 80,7**
+
+Bild `5c-schrank-ende` zeigt das Ende der Schrankliste: Die letzten Teile sind ganz zu sehen, darunter bleibt Abstand, der Mittelknopf verdeckt nichts. Der Punkt zählt. Teil A 35 von 42, Teil B 10,0, eigenes Soll 28 von 30. Getrennt: Produkt 32 von 34, Genauigkeit 3 von 8.
+
+Kleine Reste ohne Abzug: Für die Bilanz gibt es kein Bild vom Seitenende. Beim Scrollen liegen Uhrzeit und Kopfknöpfe ohne Hintergrund über den Fotos der Teile, das wirkt unruhig.
+
+Offen bleibt die Genauigkeit (kein gültiger Lauf, Ergebnis nur Demo). Nicht einreichbar.
+
 ## Funktionsvergleich (Stand 2026-11-28)
 
 Ganze Tabelle: `docs/branche/funktionen/Stilfaden.md` (14 Apps, 21 Funktionen). N5: 10 von 12 Muss-Funktionen ganz.
