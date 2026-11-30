@@ -1,6 +1,6 @@
 # Kennzahlen Wiederwert
 
-Stand: 2026-11-30 23:14 UTC. 15 von 18 gemessen, 6 unter der Schwelle.
+Stand: 2026-11-30 23:19 UTC. 15 von 18 gemessen, 6 unter der Schwelle.
 Quellen: Rundgang-Roboter (`qualitaet.yml`), KI-Testfotos (`ki-testfotos.yml`), Bildvergleich der Rundgang-Fotos.
 
 | Kennzahl | Wert | Schwelle | Stand | Hinweis |
