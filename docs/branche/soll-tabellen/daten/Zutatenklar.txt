@@ -1,0 +1,97 @@
+@app Zutatenklar
+@stand 2026-11-30
+@nische Zutatenliste fotografieren: Was steht wirklich drin, und passt das zu halal, koscher, vegetarisch oder vegan? Mit Grund je Zutat und fertiger Frage an den Hersteller
+@lage direkt
+@text Halal ist in Deutschland ein großer, besetzter Markt: Der Halal Scanner (TagHalal) hat 4.182 Bewertungen, die geschriebenen liegen aber nur bei 2,9, wegen falscher Auskunft, Werbung nach jedem Scan und Geld für eine Glaubensfrage. Für koscher ist KosherScan der Maßstab (Frage an einen Rabbiner). Vier Profile in einer App hat niemand; Nosher (Allergie und vegan) kommt am nächsten. Verglichen wird mit dem Marktführer (TagHalal), dem Koscher-Maßstab (KosherScan), der besten Gratis-App mit Grund je Zutat (Halal Check, nur USA), der besten Begründung (Halal AI) und der einzigen App mit mehreren Profilen (Nosher). Die Vegan-Scanner sind zu klein für eine eigene Spalte.
+@punkte 85,6 von 100 (unabhängiger Prüfer, Fassung 3.2, 30.11.), Genauigkeit 6 von 8, nicht zum Einreichen freigegeben
+@spalte Halal Scanner (TagHalal) | Deutschland / international | 4,6 Sterne (4.182 DE), geschrieben 2,9 | Monat 4,99 €, Jahr 49,99 €; Werbung | Marktführer, ganzer Kreis
+@spalte KosherScan | international, Store-Text deutsch | 4,8 Sterne (345 DE), geschrieben 4,6 | 4,99 / 9,99 / 29,99 €, Frage an den Rabbiner 0,99 € | Maßstab für koscher, Frage an eine Stelle
+@spalte Halal Check | international (nur USA) | 4,5 Sterne (1.706 USA), geschrieben 3,0 | gratis, Zusatz 2,99 und 14,99 $ | Grund je Zutat, fünf Richtungen, gratis
+@spalte Halal AI | international, Store-Text deutsch | 4,3 Sterne (51 DE) | 9,99 / 22,99 / 99,99 € | Was belegt ist, was offen bleibt
+@spalte Nosher | international, deutsch | 4,2 Sterne (27 DE), geschrieben 2,9 | Woche 3,99–6,99 €, Jahr 24,99 €, einmalig 14,99–44,99 € | Mehrere Profile (Allergie, vegan)
+@unserpreis Vorschlag Monat 2,99 €, Jahr 19,99 €, 7 Tage kostenlos, 10 Gratis-Prüfungen (aus Steckbrief und Code; fehlt in der Preisliste; etwa 13 % unter HalalChecker AI)
+
+# Design und Optik
+## Erscheinungsbild
+Ruhig, sachlich, für alle Profile gleich | 1 grelles „Warning! HARAM“ | 2 | ? | ? | ? | Buchstaben-Zeichen, Tintenblau und Bernstein, keine religiösen Symbole | g | Urteil von Niels am iPhone steht aus
+Funde in der Zutatenliste markiert | 3 im Kamerabild eingekreist | ? | ? | ? | ? | Farbige Kapseln je Zutat und ganzer gelesener Text | u |
+Funde direkt im Foto eingekreist | 3 | ? | ? | ? | ? | Auffällige Wörter im Foto selbst markieren | o | Im Vorlagen-Blatt übernommen („im Bild oder im Text“); nur im Text gebaut
+Ohne Werbung | 1 Werbung nach jedem Scan | ? | 3 | ? | ? | Nie Werbung | u |
+## Tonfall
+Kein religiöses Urteil | 1 „HARAM“ als Urteil der App | 2 Rabbiner urteilt | 2 | 2 | ? | „Nichts Fragliches gefunden“, „fraglich“, „passt nicht zu deinem Profil“ | u | Test sucht in allen Texten
+Demut: „wird unterschiedlich gesehen“ | 0 | ? | 3 je Richtung | 3 | ? | Bei strittigen Zutaten „üblich: … · streng: …“ | u |
+
+# Usability
+## Einstieg
+Großzügig gratis | 1 | 2 | 3 „no paywall“ | 1 „Money money money“ | 1 bezahlt und gesperrt | Lexikon, Herstellerfrage und Regal frei, 10 Gratis-Prüfungen | u |
+Tägliche Gratis-Prüfung | ? | ? | 3 | ? | ? | Mindestens eine Foto-Prüfung am Tag gratis | y | Heute 10 insgesamt; tägliche braucht den Kern
+Ohne Konto, Profil bleibt auf dem iPhone | ? | ? | ? | ? | ? | Profil verlässt nie das Gerät | u | Test prüft jede Übertragung
+Deutsch | 3 15 Sprachen | 2 | 0 | 2 | 3 | Deutsch und Englisch | u |
+Weitere App-Sprachen (Türkisch, Arabisch) | 3 15 Sprachen | ? | 0 | ? | ? | App auch auf Türkisch und Arabisch | r | Bisher nicht geplant, neu aufgenommen; Texte bräuchten Gegenlesen
+## Alltag
+Wenige Tipper bis zum Ergebnis | 3 1–2 mit Strichcode | ? | ? | ? | 1 | App öffnen, „Zutaten prüfen“, Foto = 3 Tipper; Profil nie erneut gefragt | y | Zeit am iPhone nicht gemessen
+Profil ändern ohne neues Foto | ? | ? | ? | ? | ? | Alle Prüfungen werden sofort neu abgeglichen | u |
+
+# Technik, Tempo, Verlässlichkeit
+## Auswertung
+Zutatenliste richtig gelesen | 2 | ? | 2 über 30 Sprachen | 2 | 1 nur Produktname | Jede Sprache, Namen in App-Sprache; gelesenen Text berichtigen | y | Entwicklungs-Satz 10 von 11; verdeckter Freigabe-Satz mit Veröffentlichungs-Modell fehlt
+Einstufung aus geprüfter Tabelle, nicht aus der KI | 2 eigene Regeln | 3 Rabbiner | 2 | 1 KI | ? | Tabelle auf dem iPhone; die KI liest nur | u | Tabelle von Claude zusammengestellt, nicht fachlich gegengelesen
+Unlesbar oder unvollständig heißt nie „passt“ | 1 „sagt halal, war es nicht“ | ? | ? | ? | ? | Höchstens „fraglich“ und „neu fotografieren“; unlesbar zählt nicht | u | Test vorhanden
+Unsicheres bleibt überall unsicher | 0 | 0 | 0 | 2 | 0 | Gleiche Stufe in Start, Regal, Export und Teilen | u | Test vorhanden
+## Daten
+Lexikon ohne Netz | 2 | ? | ? | 3 ohne Netz | ? | E-Nummern und Zutaten auf dem iPhone, mit Stand und Quelle | u |
+
+# Funktionsumfang
+## Prüfen
+Drei Stufen mit Liste der Funde | 3 | 2 | 2 | 2 | 2 | „Nichts Fragliches“, „fraglich“, „passt nicht“, je Zutat | u |
+Grund je Zutat, was offen ist, nächster Schritt | 2 | 2 | 3 erklärt das Warum | 3 | 1 | Grund, Quelle der Einstufung, „Dein nächster Schritt“ | u |
+Strenge und eigene Richtung einstellbar | 3 Regel je Zusatzstoff | 3 eigener Rabbiner | 3 fünf Richtungen | ? | ? | Übliche oder strenge Auslegung, eigene Wahl bei strittigen Punkten | u | Keine Namen von Rechtsschulen
+Vier Profile, auch kombiniert | 0 nur halal | 0 nur koscher | 0 | 0 | 1 Allergie und vegan | Halal, koscher, vegetarisch, vegan, auch zusammen | u | Eigenes
+Koscher: Herstellung und Aufsicht zählen | 0 | 3 Siegel und Rabbiner | 0 | 0 | 0 | Satz auf jeder Koscher-Karte, Fleisch mit Milch „passt nicht“ | u |
+Siegel auf der Packung erkennen | 3 Name und Logo der Stelle | 3 | ? | ? | ? | „Siegel gesehen, nicht von uns geprüft“; ändert keine Stufe | u | Ohne Testfoto
+Zertifizierte Produkte als Datenbank | 3 | 2 | ? | ? | ? | Bewusst nicht: bräuchte eine geprüfte Datenbank | x |
+Strichcode scannen | 3 | 2 | 1 fehlt, Nutzer vermissen ihn | ? | 2 | Bewusst nicht: die echte Liste auf der Packung zählt, Rezepturen ändern sich | x |
+Allergene prüfen | 0 | 0 | 0 | 0 | 2 | Allergene der EU-Liste als weiteres Profil | r | Bisher nicht geplant; prüfen, ob es zur App passt
+## Nachfragen und Melden
+Fertige Frage an den Hersteller | 0 | 2 Frage an den Rabbiner, 0,99 € | 0 | 1 | 0 | Text mit Produkt und Zutat, kopieren oder teilen, Erinnerung nach 7 Tagen | u | Eigenes
+Nachfragen zum Ergebnis | 0 | 2 | 0 | 3 Gespräch | 0 | „Nachfragen“ an jeder fraglichen Zutat, drei Vorschläge und eigene Frage | y | Gebaut; echte Antworten noch nicht geprüft
+Fehler melden | 2 Formular, Prüfung in 48 Stunden | 2 | ? | ? | ? | Selbst berichtigen oder Hinweis teilen, ohne Foto und Profil | u |
+## Lexikon
+E-Nummern nachschlagen, frei | 3 über 500 Stoffe | ? | ? | 2 | ? | 96 Einträge, ganz frei, Schnellsuche auf dem Start | u |
+Lexikon so groß wie beim Marktführer | 3 über 500 | ? | ? | ? | ? | Häufige KI-Funde ergänzen, fachkundig gegenlesen | o | Im Soll als nächste Runde; nur mit Niels' Ja
+## Weggelassen
+Restaurants, Gebetszeiten, Kosmetik | ? | ? | 1 Gebetszeit falsch | ? | ? | Bewusst nicht: anderes Produkt | x |
+Nährwert-Noten | 2 | ? | ? | ? | ? | Bewusst nicht: Beiwerk, lenkt ab | x |
+
+# Drumherum
+## Verlauf und Weitergeben
+Verlauf aller Prüfungen | 3 mit Marken | ? | ? | ? | ? | Regal nach Stufe sortiert, mit Kennzahlen | u |
+Merkliste und Suche im Verlauf | 2 | ? | ? | ? | ? | „Ins Regal“, Filter „nur gemerkte“, Suche nach Produkt oder Marke | u |
+Ergebnis teilen | 2 | ? | ? | ? | ? | Ein Produkt als Bild oder Text, Regal als Liste | u |
+
+# Preis und Bezahlmodell
+## Preis
+Preis im Monat | 4,99 € | 4,99–9,99 € | gratis | 9,99–22,99 € | Woche 3,99–6,99 € | 2,99 € (Vorschlag) | g | Als Beispielpreis im Code; fehlt in der Preisliste, Niels legt ihn fest
+Preis im Jahr | 49,99 € | 29,99 € | gratis | bis 99,99 € | 24,99 € | 19,99 € (Vorschlag) | g |
+## Fairness
+Kein Wochenabo, keine Gebühr je Frage | 2 | 1 Gebühr je Frage | 3 | 1 | 1 Wochenabo | Monat und Jahr, Herstellerfrage gratis | u |
+Einmal kaufen statt Abo | 0 | ? | ? | ? | 2 einmalig ab 14,99 € | Einmal-Kauf neben dem Abo | o | Preisentscheidung von Niels offen
+Familienfreigabe | ? | ? | ? | ? | ? | Abo in der Familie teilen | o | Beim Anlegen des Abos bei Apple einschalten; vorgemerkt
+
+# Schutz
+## Verantwortung
+Verweis auf Zertifikat, Hersteller oder eigene religiöse Stelle | 2 | 3 Rabbiner | 2 | 2 | ? | Auf jedem Ergebnis | u |
+Feste Texte von der Gemeinschaft gegengelesen | ? | 3 Rabbiner | ? | ? | ? | Je eine Person für halal und koscher liest gegen | o | Für Niels vorgemerkt
+Kurze Rechtsprüfung der Aussagen | ? | ? | ? | ? | ? | Aussagen zu halal und koscher rechtlich geprüft | o | Vor dem Einreichen; offen
+
+# Nischen-Zusatznutzen (das rechtfertigt die Spezialisierung)
+## Ehrliche Auskunft statt Urteil
+Fertige Herstellerfrage mit Erinnerung und Antwort eintragen | 0 | 1 | 0 | 0 | 0 | Antwort eintragen gleicht neu ab | u |
+Vier Profile in eigener, respektvoller Sprache | 0 | 0 | 0 | 0 | 1 | Profile verwässern sich nicht gegenseitig | u |
+Tabelle mit Ablaufdatum | 0 | 0 | 0 | 0 | 0 | Stand und Ablauf sichtbar; abgelaufen macht „fraglich“ | u |
+Gelesenen Text berichtigen, sofort neu abgleichen | 0 | 0 | 0 | 0 | 0 | Text ändern, Ergebnis rechnet ohne neue Auswertung | u | Test vorhanden
+
+@widerspruch Strichcode-Datenbank (TagHalal, Scan Halal) gegen echte Zutatenliste: Rezepturen ändern sich, die Datenbank irrt. Wir lesen immer die Liste auf der Packung und lassen den Strichcode weg.
+@widerspruch Urteil „halal / haram“ (TagHalal) gegen Demut (Halal Check, Halal AI): Wir urteilen nie religiös, sondern sagen, was fraglich ist und warum.
+@widerspruch Fünf Rechtsschulen zur Auswahl (Halal Check) gegen einfache Bedienung: Wir fragen je strittigem Punkt nach der eigenen Wahl statt nach dem Namen einer Schule.
+@widerspruch Frage an einen Rabbiner gegen Geld (KosherScan, 0,99 € je Frage) gegen App ohne fremde Fachleute: Wir bauen die Frage an den Hersteller fertig und verweisen auf die eigene Stelle, kostenlos.

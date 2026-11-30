@@ -1,0 +1,105 @@
+@app Formwerk
+@stand 2026-11-30
+@nische Körper alle paar Wochen fotografieren: ehrlicher Vergleich, Muskelgruppen in Worten, Trainings-Schwerpunkte (ab 18)
+@lage direkt
+@text Die Nische hat ein Vertrauensproblem: Fast alle KI-Körper-Apps zeigen die Bezahlseite erst, wenn man alles eingegeben und die Fotos gemacht hat, und liefern Zahlen, die beim zweiten Hochladen springen. Geschriebene Bewertungen liegen dort bei 1,5 Sternen. Verglichen wird mit dem neuen direkten Gegner (GainFrame), der bekanntesten Muskel-Auswertung (Vscale), dem deutschen Vertreter der Bewertungs-Apps (Rate My Physique) und den zwei besten Apps ohne KI: der größten Fortschritts-App (Progress) und dem besten Foto-Werkzeug (Body tracker). Unser Platz: erst sehen, dann zahlen, Spanne statt Kommazahl, keine Note für den Menschen.
+@punkte 55,9 von 100 (unabhängiger Prüfer, 28.11.); gilt nach Messlatte 3.0 als nicht neu bewertet, Rechtsprüfung für Körperfotos offen, nicht zum Einreichen freigegeben
+@spalte GainFrame | international, Store-Text deutsch | 4,8 Sterne (79 USA), geschrieben 4,6 | Woche 3,99–9,99 €, Monat 6,99–8,99 €, Jahr 44,99–59,99 € | Direkter Gegner, einzige mit guten Texten
+@spalte Vscale | international | 4,7 Sterne (1.011 USA), geschrieben 1,5 | 8,99 €, Jahr 34,99 €, dazu Freischaltungen 3,99–5,99 € | Bekannteste Muskel-Auswertung
+@spalte Rate My Physique | international, deutsch | 4,5 Sterne (213 USA), geschrieben 3,7 | zehn Stufen 3,99–59,99 € | Bewertungs-App mit Vergleich, auf Deutsch
+@spalte Progress | international, deutsch | 4,6 Sterne (9.396 USA), geschrieben 4,1 | Monat 3,99–6,99 €, Jahr 12,49–22,99 €, einmalig 34,99 € | Größte Fortschritts-App ohne KI
+@spalte Body tracker | international, deutsch | 4,4 Sterne (635 USA) | einmalig 5,99–8,99 € | Bestes Foto-Werkzeug ohne KI
+@unserpreis Monat 6,99 €, Jahr 39,99 €, 7 Tage kostenlos (laut Preisliste; im Steckbrief steht noch 9,99 € im Monat)
+
+# Design und Optik
+## Erscheinungsbild
+Schlicht, wenige Zahlen je Bildschirm | 2 viele Zahlen auf einem Bildschirm | 2 wirkt wie ein Messgerät | ? | 2 | 3 „no fluff“ | Fokus, Wochenplan, ein Ergebnis in Worten | g | Urteil von Niels am iPhone steht aus
+Körperfigur mit eingefärbten Muskelgruppen | 3 vorn und hinten | 3 | ? | 0 | 0 | Eigene Zeichnung: stark, ausgeglichen, Nachholbedarf auf einen Blick | o | Im Soll als Kür, nicht gebaut; heute Liste mit Zeichen
+Aussehen wählbar (Farben, hell und dunkel) | ? | ? | ? | 2 sieben Farben | ? | Hell und dunkel nach iPhone-Einstellung, eine eigene Farbe | r | Bisher nicht geplant; niedrige Priorität
+## Tonfall
+Sachlich, keine Note für den Menschen | 1 Wert „Impressive 68“ | 1 Note je Muskel | 1 Note für den Körper | 2 | 3 | Keine Gesamtnote, keine Attraktivität, sachlicher Ton | u | Form-Index entfernt
+Muskelgruppen in Worten statt Kommazahl | 1 Skala bis „Elite“ | 1 Zahl je Muskel | 1 Kommazahl | 0 | 0 | Drei Stufen: Luft nach oben, ausgeglichen, stark, mit Satz „weil …“ | u | Test vorhanden; neues Bildschirmfoto steht aus
+
+# Usability
+## Einstieg
+Erstes Ergebnis sehen, bevor man zahlt | ? | 1 „alles eingegeben, dann Bezahlseite“ | 1 | 1 Fotos erst nach Kauf | 2 Einmalkauf | Zwei Gratis-Check-ins, Bezahlseite erst nach dem ersten Ergebnis | u | Rundgang am iPhone steht aus
+Preis vor dem ersten Foto genannt | ? | 0 | 0 | ? | 2 | Preis und Gratis-Check-ins schon auf der Plan-Seite | u |
+Kurzer Fragebogen | ? | 1 zehn Fragen vor der Bezahlseite | 1 | ? | 3 | Wenige Fragen, jede nützt | y | Heute 11 Fragen; Zusammenlegen geplant
+Ohne Konto | ? | ? | ? | 2 | 2 | Kein Konto | u |
+## Aufnehmen
+Letztes Foto durchscheinend in der Kamera | 2 Pose-Vorlagen | ? | ? | ? | 3 mit Raster | Letzter Check-in durchscheinend, ein- und ausblendbar | g | Gebaut im Kern, am iPhone ungeprüft
+Selbstauslöser mit Countdown | ? | ? | ? | ? | 3 | Selbstauslöser 10 Sekunden mit Ansage | o | Im Soll übernommen, nicht gebaut; nur Tipp im Text
+Mehrere Ansichten (vorn, Seite, hinten) | 2 | 2 | ? | 2 | 2 | Bis drei Fotos je Check-in | u |
+Kamera bricht nie ab, gibt nur Hinweise | ? | ? | ? | ? | ? | Hinweise statt Abbruch | u |
+
+# Technik, Tempo, Verlässlichkeit
+## Auswertung
+Gleiches Foto, gleiches Ergebnis | ? | ? | 1 9,6 und 8,5 für dasselbe Foto | 0 keine KI | 0 keine KI | Gleiche Fotos: in 9 von 10 Fällen dieselben drei Stufen | y | Fallen gemessen; echte Körperfotos nur mit Einwilligung, Modellwahl vor dem Einreichen
+Foto geprüft, sonst abgelehnt statt geraten | ? | ? | ? | 0 | 0 | Sechs Gründe (zu dunkel, zwei Personen, jung wirkend …), zählt nicht als Check-in | u | Am Code und mit fünf Fallen belegt
+Kein falscher Trend aus nicht vergleichbaren Fotos | ? | ? | 1 | 0 | 0 | Erst ab spürbarer Änderung, sonst „etwa gleich“; letzter Check-in geht nicht an die KI | u | Test vorhanden
+## Daten
+Fotos bleiben auf dem iPhone | ? | ? | ? | 3 nicht in der Fotos-App | 2 | Fotos nur in der App, zur Auswertung übertragen und dort nicht gespeichert | u |
+Verlauf bleibt nach Updates erhalten | ? | ? | ? | 2 | 1 Verlauf nach Update weg | Alles lokal, Export als Tabelle | u |
+Sichern und Wiederherstellen | ? | ? | ? | 3 Sicherung | ? | Sicherung samt Fotos im Profil, erklärt | o | Im Vorlagen-Blatt übernommen; heute nur Export der Zahlen
+App sperren (Face ID) | ? | ? | ? | 2 Zusatz-Sperre | ? | Sperre mit Face ID für die Körperfotos | o | Im Vorlagen-Blatt übernommen, nicht gebaut
+
+# Funktionsumfang
+## Auswertung
+Einschätzung je Muskelgruppe mit Begründung | 2 | 2 nur nach Bezahlen | 2 | 0 | 0 | Sieben Gruppen, je Stufe ein Satz „weil …“ | u |
+Körperfett ehrlich als Spanne, ausblendbar | 2 „17,9 %“ | 2 „14,2 %“ | 2 eine Zahl | 0 | 0 | „16–20 % (Schätzung)“, Schalter im Profil | u | Hat sonst niemand
+Haltung aus der Seitenansicht | ? | ? | ? | 0 | 0 | Hinweis zur Haltung im Ergebnis | u |
+Fragen zum eigenen Ergebnis | 2 „Coach“ in drei Tonarten | ? | 2 | 0 | 0 | Drei antippbare Fragen statt freiem Gespräch | o | Im Vergleich als „später“
+Zentimeter-Maße aus dem Foto | ? | ? | ? | 0 | 0 | Bewusst nicht: Foto gibt diese Genauigkeit nicht her | x |
+Erzeugtes Bild „dein Körper in Zukunft“ | 1 | ? | 1 läuft nicht | 0 | 0 | Bewusst nicht: weckt falsche Erwartungen | x |
+## Vergleichen
+Vorher und Nachher nebeneinander oder mit Schieber | 3 mit erkannter Veränderung | 2 Schieber | 2 | 2 | 3 | Schieber oder nebeneinander, Termine frei wählbar | u |
+Ein Satz „Das hat sich verändert“ | 3 | ? | ? | 0 | 0 | Veränderung in Worten je Muskelgruppe und Körperfett | u |
+Zwei Fotos nachträglich angleichen (Größe, Lage) | ? | ? | ? | ? | 3 | Fotos verschieben und vergrößern, bis sie deckungsgleich sind | o | Im Soll als Kür, nicht gebaut
+Ältere Fotos als Startpunkt einlesen | 2 | ? | ? | ? | ? | Alte Fotos mit Datum übernehmen, Vergleich am ersten Tag | o | Im Soll übernommen, nicht gebaut
+Rückblick von selbst („vor 3 Monaten“) | 3 | ? | ? | ? | ? | Karte auf dem Start: damals und heute | o | Im Vorlagen-Blatt übernommen, nicht gebaut
+## Plan und Dranbleiben
+Schwerpunkte fürs Training aus dem Ergebnis | 2 | 1 nur Kalorien | 2 | 0 | 0 | „Dein Fokus“ mit Übungen, Einheiten abhaken, 12 Wochen | u |
+Erinnerung im eigenen Abstand | 2 Wochen-Serie | ? | ? | ? | ? | Mitteilung am Tag des nächsten Termins (1, 2 oder 4 Wochen) | g | Gebaut und getestet, Mitteilung am iPhone ungeprüft
+Wochenziel und Wochen-Serie statt Tages-Serie | 3 „Woche gesichert“ | ? | ? | 2 | ? | Einheiten je Woche, Serie in Wochen | u |
+Abzeichen | 2 | ? | ? | 2 für Etappen | ? | Abzeichen für Check-ins, Einheiten, 12 Wochen | u |
+Gewicht mit Ziel, Etappen und Kurve | 3 | 2 | 2 | 3 | 2 | Gewicht freiwillig beim Check-in, Kurve mit Ziel und Etappen | y | Gewicht je Check-in gebaut; Ziel, Etappen und Kurve fehlen
+Körpermaße von Hand (Taille, Arme) | ? | 2 | 2 | 3 | 2 mit Anleitung | Taille und Arme freiwillig neben dem Foto | o | Im Vergleich als „später, klein“
+Zu häufiges Prüfen bremsen | ? | ? | ? | ? | ? | Rückfrage bei Check-in nach weniger als 3 Tagen | u | Eigenes
+Gewohnheiten, Essen, Trainings-Tagebuch | ? | ? | 2 | ? | ? | Bewusst nicht: anderes Produkt | x |
+Rangliste, Vergleich mit anderen | ? | ? | ? | ? | 1 unerwünscht | Bewusst nicht: heikel fürs Körperbild | x |
+
+# Drumherum
+## Verlauf und Weitergeben
+Verlauf als Zeitleiste | 2 | 2 | 2 | 3 | 2 | Alle Check-ins mit Stufen je Muskelgruppe | u |
+Wochen- und Monats-Rückblick | 2 | ? | ? | 2 Ziel-Übersicht | ? | Rückblick „wie weit gekommen, wie weit noch“ | o | Im Vorlagen-Blatt übernommen, nicht gebaut
+Vergleich als Bild teilen | 2 | ? | 2 | ? | ? | Teilen nur auf Wunsch, als Bild | u |
+Export | ? | ? | ? | ? | ? | Check-ins als Tabelle (CSV), Fotos bleiben auf dem iPhone | u |
+Apple Health (Gewicht, Training) | 2 | ? | ? | ? | ? | Gewicht aus Health lesen | r | Bisher nicht geplant, neu aufgenommen
+
+# Preis und Bezahlmodell
+## Preis
+Preis im Monat | 6,99–8,99 € (dazu Wochenabo) | 8,99 € | 3,99–59,99 € in zehn Stufen | 3,99–6,99 € | Einmalkauf | 6,99 € | g | Preis legt Niels bei Apple fest; Steckbrief nennt noch 9,99 €
+Preis im Jahr | 44,99–59,99 € | 34,99 € plus Freischaltungen | bis 59,99 € | 12,49–22,99 € | 5,99–8,99 € einmalig | 39,99 € | g |
+## Fairness
+Kein Geld pro Scan neben dem Abo | 2 | 1 Abo und dann extra | 1 | 2 | 3 | Nur zwei Abos, auf der Bezahlseite gesagt | u |
+Kein Wochenabo | 1 | 2 | 1 | 2 | 3 | Monat und Jahr | u |
+Einmalkauf statt Abo | 0 | 0 | 0 | 2 34,99 € | 3 | Bewusst nicht: alle Apps der Familie mit Monats- und Jahresabo (Preisliste) | x |
+Kündigen ohne Umweg | ? | ? | ? | ? | ? | Über Apple, Weg im Profil erklärt | u |
+
+# Schutz
+## Verantwortung
+Nur ab 18 | 0 ab 4 | 0 ab 4 | 2 ab 17 | ? | ? | Alterstor in der App, Einstufung 18+ im Store | y | Einstufung im Store setzt Niels
+Schutz bei belastendem Körperbild | 0 | 0 | 0 | 0 | 0 | Frage im Fragebogen, dann keine Zahlen, Hilfe-Karte | u | Eigenes
+Kein Abnehm-Rat bei niedrigen Werten | 0 | 0 | 0 | 0 | 0 | Bei niedrigem BMI oder sehr wenig Körperfett Hilfe statt Definitions-Tipps | u | Test vorhanden
+
+# Nischen-Zusatznutzen (das rechtfertigt die Spezialisierung)
+## Ehrlicher Fortschritt statt Note
+Erst sehen, dann zahlen, nie Geld pro Scan | 1 | 0 | 0 | 1 | 2 | Zwei Gratis-Check-ins, zwei klare Abos | u |
+Spanne und Worte statt Scheingenauigkeit | 0 | 0 | 0 | 0 | 0 | Spanne fürs Körperfett, drei Stufen je Muskelgruppe | u |
+Vom Befund zur Trainingswoche | 1 | 0 | 1 | 0 | 0 | Schwerpunkte folgen aus dem Foto und lassen sich abhaken | u |
+Vergleich, der wirklich vergleichbar ist | 2 | 1 | 1 | 1 | 2 | Durchscheinendes letztes Foto, Hinweis auf gleiches Licht, „etwa gleich“ bei kleinen Änderungen | g | Kamera-Teil am iPhone ungeprüft
+
+@widerspruch Zahl je Muskel und Gesamtwert (GainFrame, Vscale) gegen Verlässlichkeit: Dieselben Fotos ergeben bei der Konkurrenz andere Zahlen. Wir zeigen drei Stufen in Worten und keine Note für den Körper.
+@widerspruch Einmalkauf ohne KI (Body tracker, Progress) gegen KI-Auswertung mit laufenden Kosten: Jede Auswertung kostet uns Geld, deshalb Abo, aber nur Monat und Jahr und nie Geld pro Scan.
+@widerspruch Zentimeter-Maße und 3D-Figur (MeThreeSixty, ZOZOFIT) gegen Ehrlichkeit: Ein Foto gibt diese Genauigkeit nicht her. Maße höchstens freiwillig von Hand.
+@widerspruch Coach-Gespräch (GainFrame) gegen ruhige, sichere App: Später nur drei antippbare Fragen zum eigenen Ergebnis, kein freies Gespräch über den Körper.

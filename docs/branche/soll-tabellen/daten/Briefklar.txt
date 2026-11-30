@@ -1,0 +1,107 @@
+@app Briefklar
+@stand 2026-11-30
+@nische Brief vom Amt, von Kasse oder Vermieter fotografieren: verstehen, Frist sicher sehen, fertige Antwort bekommen
+@lage direkt
+@text Seit Frühjahr 2026 sind im deutschen Store mindestens fünfzehn Apps mit genau dieser Idee erschienen, aber keine hat Fuß gefasst (höchstens 11 Bewertungen). Es gibt keinen Marktführer und keine internationale App mit Bewertungen; verglichen wird deshalb mit den fünf deutschen Apps, die laut Store-Text und Store-Fotos am weitesten gedacht sind: Brief verstanden (ein Satz oben, Betrugs-Check), Postklar (Hauptvorlage: Angaben zum Kopieren, Rückfragen, Beispielbrief), Amtwise (Schwärzen, Frist mit Rechenweg), Levamio (Frist mit Stelle im Brief) und DocuWhale (Aufgaben und Ablage). Der eigentliche Gegner im Alltag ist ChatGPT mit Foto. Noten beruhen fast nur auf Store-Texten und Store-Fotos.
+@punkte 50,7 von 100 (unabhängiger Prüfer, 28.11.), seither nicht neu geprüft; nicht zum Einreichen freigegeben
+@spalte Brief verstanden | Deutschland | 5,0 Sterne (5) | eine Erklärung 0,99 €, zehn 3,99 €; Monat 3,99 €, Jahr 19,99 €; Familie 4,99 / 39,99 € | Ruhigstes Design, Betrugs-Check, tiefster Umfang
+@spalte Postklar | Deutschland | 5,0 Sterne (5) | 5 Scans 2,99 €; Monat 3,99 €, Jahr 24,99 € | Hauptvorlage: am saubersten gebaut
+@spalte Amtwise | Deutschland | 5,0 Sterne (1) | keine Käufe gemeldet | Angaben vor dem Senden ersetzen, Frist-Rechenweg
+@spalte Levamio | Deutschland | noch keine Bewertungen | keine Käufe gemeldet | Frist mit genauer Stelle im Brief
+@spalte DocuWhale | Deutschland | 5,0 Sterne (6) | 5,99 und 9,99 €; 100 Guthaben 4,99 € | Aufgaben und Ablage, „Heute durchgehen“
+@unserpreis Monat 3,49 €, Jahr 21,99 €, 7 Tage kostenlos, dazu 3 Gratis-Briefe
+
+# Design und Optik
+## Erscheinungsbild
+Das Wichtigste in einem Satz ganz oben | 3 „Du musst bis Mittwoch …“ | 3 farbige Marke mit Betrag, Datum | ? | ? | ? | Ein Satz mit Datum ganz oben, darunter „Wenn du nichts tust“ | y | Gebaut; vom Prüfer noch nicht gesehen (Prüfung vom 28.11. war davor)
+Ruhig und klar, Signalfarbe nur bei Gefahr | 3 sehr ruhig, Design-Note 5 | 2 dunkelblau, Design-Note 4 | ? | ? | ? | Ruhig, Farbe nur für Dringlichkeit und Warnung | y | Prüfer: Titel abgeschnitten, Text läuft unter den Knopf
+Start zeigt, was zu erledigen ist | ? | 3 „Zu erledigen: 3 Briefe“ | ? | ? | 2 „Heute durchgehen“ | Dringendster Brief oben, darunter offene Briefe nach Frist | u |
+
+# Usability
+## Einstieg
+Erster Brief gratis, ohne Konto | ? | 2 | ? | ? | ? | 3 Gratis-Briefe, kein Konto, „kein Brief erkannt“ zählt nicht | u |
+Kurzer Einstieg | ? | ? | ? | ? | ? | Drei Seiten (Sprache, Land), dann Kamera | u |
+Beispielbrief zum Ausprobieren | ? | 2 | ? | ? | ? | Knopf „Beispiel ansehen“ ohne eigenen Brief | o | Beispiel gibt es nur für Bildschirmfotos und ohne eingerichtete Auswertung; für Nutzer nicht erreichbar
+Erlaubnis vor dem ersten Senden | ? | 3 mit „Nur auf dem Gerät“ | ? | ? | ? | Zustimmung vor der ersten Auswertung, sagt klar, wohin das Foto geht | u |
+## Ablauf
+Wenige Tipper bis zur Erklärung | ? | 3 etwa 2–3 | ? | ? | ? | Kamera-Knopf, Foto, Erklärung | y | Tipper und Zeit noch nicht gemessen
+Kurz oder genau lesen | 3 Schalter „Kurz / Genau“ | ? | ? | ? | ? | Schalter „Kurz / Genau“ | y | Gebaut; vom Prüfer noch nicht gesehen
+Vorlesen | ? | ? | ? | ? | ? | Knopf „Vorlesen“ in der Sprache der Erklärung | g | Gebaut; am iPhone nicht angehört; Vorbild Letterbe
+Erklärung in der eigenen Sprache | ? | 2 acht Sprachen | ? | ? | ? | 10 Sprachen und einfaches Deutsch, Antwort an den Absender bleibt deutsch | u |
+
+# Technik, Tempo, Verlässlichkeit
+## Auswertung
+Erkennt Art des Briefs, Absender, Beträge | ? | 2 Zahlen mit Brief abgeglichen | ? | ? | ? | Richtige Art, Beträge und Zeichen; Unsicheres markiert | y | Testbriefe gegen die KI stehen aus; Modellwahl vor dem Einreichen
+Frist nie zu spät | ? | 2 auch aus Rechtsbehelfsbelehrung | 3 erklärt die Berechnung | 3 Stelle im Brief | ? | Frist auf dem iPhone gerechnet aus Ankunftstag, Zeitraum, Wochenende, Feiertagen | y | Rechnung durch Tests belegt; ob die KI den Zeitraum richtig liest, ist ungeprüft
+Mehrseitige Briefe | ? | 2 | ? | ? | ? | Bis vier Seiten | u |
+Kein Brief erkannt kostet nichts | ? | ? | ? | ? | ? | „Das sieht nicht nach einem Brief aus“ mit Tipp, zählt nicht | u |
+## Daten
+Persönliche Angaben vor dem Senden abdecken | 2 freiwillig | ? | 3 ersetzt, zeigt was gesendet wird | ? | ? | Geburtsdatum und Versicherungsnummer automatisch abgedeckt, weitere Balken selbst ziehen | g | Gebaut; am echten iPhone nicht geprüft
+Nichts auf fremden Rechnern | ? | 1 Text geht an US-Dienst | ? | ? | 1 Ablage auf eigenem Server | Ablage nur auf dem iPhone; Dienst speichert nichts | u |
+
+# Funktionsumfang
+## Aufnahme
+Foto genügt | 2 | 2 | 2 | 2 | 2 | Ein Foto genügt | u |
+Bildschirmfoto statt Kamera | 2 | 2 | ? | ? | ? | Bild aus den Fotos wählen | y | Knopf für Fotos in der Kamera vorhanden; für Briefe nicht eigens geprüft
+PDF statt Foto | 2 Foto, PDF, Text | 2 | ? | ? | 2 per E-Mail | PDF aus Dateien öffnen | o | Wartet auf den gemeinsamen Kern
+Brieftext einfügen statt Foto | 2 | ? | ? | ? | ? | Text aus einer E-Mail einfügen und erklären lassen | r | Bisher nicht geplant, neu aufgenommen
+Post per E-Mail weiterleiten | ? | ? | ? | ? | 2 eigene Adresse | Bewusst nicht: Post läge auf fremden Rechnern | x |
+## Verstehen
+Feste Erklärung: wer, was, was tun, bis wann, was sonst | 3 | 2 | ? | ? | ? | Fünf Punkte immer in gleicher Reihenfolge | u |
+Fachwörter erklärt | ? | ? | ? | ? | ? | Schwierige Wörter aus dem Brief einfach erklärt | u |
+Rückfragen zum Brief | ? | 2 „Frag einfach nach“ | ? | ? | 2 | „Frag nach“ mit drei Vorschlägen und freiem Feld | y | Gebaut; vom Prüfer noch nicht gesehen
+Fragen über alle Briefe | ? | ? | ? | ? | 2 „Frag deine Dokumente“ | Frage über die ganze Ablage | r | Bisher nicht geplant, neu aufgenommen
+Stelle im Brief zu jeder Aussage | 2 „Wo steht das?“ | ? | ? | 3 bei Fristen | ? | Zu Frist, Betrag und Forderung die wörtliche Stelle zeigen | r | Bisher nur für die Frist gebaut; für andere Aussagen nicht geplant
+## Frist
+Frist mit Stelle und Rechenweg | ? | ? | 3 | 3 | ? | Wörtliche Stelle, Rechnung sichtbar, Frage „Wann kam der Brief an?“ | u |
+Feiertage und Wochenende | ? | ? | ? | ? | ? | Landesweite Feiertage DE, AT, CH; Ende nie zu spät | u |
+Frist in den Kalender | ? | 2 ein Tipper | ? | ? | 2 Termine | Knopf „In den Kalender“ ohne Kalender-Zugriff | u |
+Erinnerung vor der Frist | ? | 2 | ? | ? | 2 | Erinnerungen vor dem Fristende, abschaltbar | u |
+## Erledigen
+Was zu tun ist, Schritt für Schritt | ? | 3 nummerierte Schritte | ? | ? | 2 Aufgaben | Schritte zum Abhaken mit Fortschritt | u |
+Betrag, IBAN, Aktenzeichen zum Kopieren | ? | 3 Block „Angaben“ | ? | ? | ? | Antippen kopiert | y | Gebaut; vom Prüfer noch nicht gesehen
+Angaben von Hand ändern | ? | 2 „Bearbeiten“ | ? | ? | ? | Falsch gelesene Angaben korrigieren | r | Bisher nur Frist und Ankunftstag änderbar; Betrag und Zeichen nicht geplant
+Betrugs-Hinweis | 3 Ampel, gratis | ? | ? | 2 Warnzeichen | ? | Warnzeichen-Liste mit IBAN-Prüfung, nie als Urteil | u |
+Betrugs-Check für SMS, Links, QR-Codes | 3 | ? | ? | ? | ? | Auch verdächtige SMS und Links prüfen | r | Bisher nicht geplant; erst entscheiden, ob es zur App passt
+Antwort als druckbarer Brief (PDF) | 2 | 2 | ? | 2 bearbeiten, PDF | 2 | Absender, Empfänger, Betreff mit Zeichen, Text änderbar, PDF teilen oder drucken | u |
+Geprüfte Textbausteine | ? | 0 | ? | ? | ? | Widerspruch, Fristverlängerung, Ratenzahlung, Unterlagen nachreichen; KI füllt nur Lücken | u |
+Unterschrift im Antwortbrief | 2 | ? | ? | ? | ? | Mit dem Finger unterschreiben | r | Bisher nicht geplant; heute steht „Unterschreiben nicht vergessen“
+Brief per Post verschicken | 2 | ? | ? | ? | ? | Bewusst nicht: Kosten und Verträge | x |
+Anträge und Formulare ausfüllen | 2 mit Unterlagen-Liste | ? | ? | 2 | ? | Bewusst nicht: eigenes Thema, App bleibt schmal | x |
+
+# Drumherum
+## Verwalten
+Ablage mit Fristenliste | 2 | 2 | ? | ? | 3 | Briefe offen und erledigt, nach Frist sortiert | u |
+Suche | ? | 2 | ? | ? | 2 | Suche nach Absender, Betreff, Notiz | u |
+Ordner von selbst nach Thema und Absender | ? | 3 Regal mit Ordner-Rücken | ? | ? | 2 | Briefe ordnen sich nach Thema und Absender | o | In der Übernahme-Liste, noch nicht gebaut
+Zusammengehörige Briefe als eine Akte | ? | ? | ? | ? | 2 Vertrag mit Nachträgen | Folgebriefe zum selben Zeichen zusammenlegen | r | Bisher nicht geplant, neu aufgenommen
+Aufgaben „Heute durchgehen“ | ? | ? | ? | ? | 3 Karte für Karte | Offene Schritte aller Briefe als eine Liste | o | In der Übernahme-Liste, noch nicht gebaut
+Notizen am Brief | ? | ? | ? | ? | ? | Eigene Notiz je Brief | u |
+## Weitergeben
+Ablage als PDF exportieren | ? | 2 | ? | ? | ? | Alle Briefe mit Erklärung als PDF | o | Geplant (A17), noch nicht gebaut
+Abgleich über eigene iCloud | ? | 2 | ? | ? | ? | Ablage auf eigenem iPad und neuem iPhone | r | Bisher nicht geplant, neu aufgenommen
+Familien-Zugang | 2 eigene Preisstufe | 2 bis sechs Personen | ? | ? | ? | Familienfreigabe für das Abo | o | Nur als „später“ notiert
+
+# Preis und Bezahlmodell
+## Preis
+Preis im Monat | 3,99 € | 3,99 € | – | – | – | 3,49 € | g | Im Code hinterlegt; Preise bei Apple noch nachsehen
+Preis im Jahr | 19,99 € | 24,99 € | – | – | – | 21,99 € | g |
+## Fairness
+Kostenlos testen | ? | 2 | ? | ? | ? | 3 Gratis-Briefe, dann 7 Tage kostenlos, Abbuchungstag sichtbar | u |
+Einzelkauf neben dem Abo | 3 0,99 € je Erklärung | 2 5 Scans 2,99 € | ? | ? | 2 Guthaben | Kleines Paket für wenige Briefe im Jahr | o | Im Vergleich zum Prüfen notiert, nicht gebaut
+Wenige klare Stufen, kein Wochenabo | 1 fünf Angebote | 2 | ? | ? | 1 Guthaben | Monat und Jahr, kein Wochenabo | u |
+
+# Schutz
+## Recht
+Keine Rechtsberatung, keine Erfolgsaussichten | ? | ? | ? | ? | ? | Hinweis unter jeder Erklärung; KI-Anweisung verbietet Erfolgsaussagen | u |
+
+# Nischen-Zusatznutzen (das rechtfertigt die Spezialisierung)
+## Was ChatGPT mit Foto nicht bietet
+Frist, der man trauen kann | ? | ? | 2 | 2 | ? | Nie eine geratene Frist als sicher; Ankunftstag wird erfragt | u |
+Beratungsstellen, wenn es ernst wird | ? | ? | ? | ? | ? | Passende Stellen bei Gericht, Kündigung, hohen Beträgen, mit Stand | u |
+Feste Antwort-Vorlagen statt erfundener Briefe | ? | 0 | ? | ? | ? | Wortlaut steht fest, KI füllt nur Datum, Zeichen, Betrag | u |
+Pünktlich-Abzeichen und erledigte Briefe | ? | ? | ? | ? | ? | Abzeichen für pünktlich Erledigtes, „Alles erledigt“ | u |
+
+@widerspruch Alles in einer App (Brief verstanden: Anträge, Postversand, SMS-Prüfung) gegen eine App, die in einem Punkt unangreifbar ist: Wir machen Frist und Antwort verlässlich und lassen Postversand und Formulare weg.
+@widerspruch Ablage auf dem eigenen Server mit E-Mail-Weiterleitung (DocuWhale) gegen „Ablage nur auf dem iPhone“: Wir nehmen PDF und Bildschirmfoto auf, aber keine eigene E-Mail-Adresse.
+@widerspruch Einzelkauf (Brief verstanden, Postklar) gegen wenige klare Stufen: Viele haben nur drei Briefe im Jahr. Ein kleines Paket neben Monat und Jahr wird geprüft; Wochenabo und drei Preisstufen bleiben weg.

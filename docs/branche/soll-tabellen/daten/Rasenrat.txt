@@ -1,0 +1,100 @@
+@app Rasenrat
+@stand 2026-11-30
+@nische Rasen oder Unkraut fotografieren: was fehlt, welche Ursachen in Frage kommen, was jetzt zu tun ist und wie viel wovon
+@lage direkt
+@text In Deutschland gibt es einen direkten Gegner: RasenCoach (seit März 2026, teuer, ein Update löschte Verläufe). Die großen US-Apps verkaufen Dünger, der Plan ist ihre Verkaufsliste. Deutsche Tagebuch-Apps haben treue Nutzer, aber kein Foto und kein Urteil. Verglichen wird deshalb mit dem direkten Gegner (RasenCoach), der bestbewerteten Planer-App (Lawn Dominator), der größten Plan-App mit Laden (Yard Mastery), dem deutschen Rasen-Tagebuch (RASN) und der größten deutschen Garten-App (Plantura).
+@punkte 56,0 von 100 (unabhängiger Prüfer, 28.11., Messlatte 2.0, ohne ein einziges Bildschirmfoto); seither nicht neu geprüft
+@spalte RasenCoach | Deutschland | 4,0 Sterne (14 DE) | Monat 12,99 €, Jahr 59,99 €, einmalig 129,99 € | Direkter deutscher Gegner, Hauptvorlage
+@spalte Lawn Dominator | USA | 4,9 Sterne (159 USA), geschrieben 4,8 | Monat 6,99 €, Jahr 29,99 €, einmalig 44,99 € | Bester Planer, Wetter, Widgets
+@spalte Yard Mastery | USA | 4,8 Sterne (8.813 USA), geschrieben 4,1 | nicht auslesbar, Laden dahinter | Plan in großer Zahl bewährt
+@spalte RASN | Deutschland | 4,1 Sterne (29 DE) | Pro 29,99 € | Deutsches Rasen-Tagebuch
+@spalte Plantura | Deutschland | 4,6 Sterne (16.525 DE), geschrieben 4,9 | gratis, verkauft eigene Produkte | Größte deutsche Garten-App
+@unserpreis Vorschlag laut Datenblatt der App: Monat 4,99 €, Jahr 24,99 €, 7 Tage kostenlos (fehlt in PREISE.md; 10 % unter RasenCoach wären 11,99 € und 53,99 €, unter Lawn Dominator 5,99 € und 26,99 €)
+
+# Design und Optik
+## Erscheinungsbild
+Ruhig, ein klarer nächster Schritt oben | 3 „nächster sinnvoller Schritt“ | 1 „zu voll“ | 2 | ? | 2 | Hauptschritt-Karte oben, Moosgrün und Stroh-Gold | g | Kein Bildschirmfoto geprüft; Urteil von Niels steht aus
+Befund in Worten statt Gesamtnote | 1 Zustandszahl auf den Punkt | ? | ? | 0 | ? | Vier Merkmale in Stufen (Dichte, Farbe, Moos, Unkraut), je mit Grund | u | Mit Tests belegt
+## Tonfall
+Einfache Sprache ohne Fachbegriffe | 2 | 1 Fachbegriffe für Kenner | 2 | 2 | 3 | Alltagsdeutsch, „so prüfst du es“ | u |
+
+# Usability
+## Einstieg
+Erster Befund ohne Bezahlen | ? | ? | 1 Plan hinter Bezahlseite | ? | 3 gratis | 3 Prüfungen gratis, Rechner und Kalender immer frei | u |
+Ohne Konto | ? | ? | 1 | 1 Anmeldung seit Wochen kaputt | ? | Kein Konto | u |
+Deutsch | 3 | 0 | 0 | 3 | 3 | Deutsch und Englisch | u |
+Garten-Profil einmal anlegen | 3 Fläche, Boden, Licht, Geräte | 2 | 2 | ? | ? | Nutzung, Sonne, Boden, Klima, Fläche im Fragebogen | u |
+## Ablauf
+Wenige Tipper bis zum Befund | 2 etwa 2–3 | ? | ? | 0 kein Foto | ? | Beim zweiten Mal 3 Tipper: Prüfen, Auslösen, Foto nehmen | y | Nach Code geschätzt, am Gerät nicht gezählt
+Nachkontrolle derselben Stelle ohne Gratis-Verbrauch | ? | ? | ? | ? | ? | Neues Foto einer gespeicherten Stelle kostet keine Auswertung | u |
+
+# Technik, Tempo, Verlässlichkeit
+## Auswertung
+Ergebnis in Sekunden | 2 | ? | ? | ? | ? | Befund in wenigen Sekunden | g | Am echten iPhone nicht gemessen
+Rat mit Bezug zum eigenen Foto | 2 | ? | ? | 0 | ? | Jeder Satz nennt ein Merkmal aus dem Bild | y | Nie mit echten Testfotos gemessen; Modellwahl vor dem Einreichen
+Nicht-Rasen wird erkannt | ? | ? | ? | ? | ? | Kunstrasen, Teppich, Salat werden abgelehnt und zählen nicht | u |
+Ehrliche Sicherheit statt „sicher erkannt“ | 1 Zahl auf den Punkt | ? | ? | ? | ? | „Gut erkennbar“, „Wahrscheinlich“, „Unsicher“, „nicht zu sehen“ | u |
+## Daten
+Daten nur auf dem iPhone | ? | ? | ? | 1 Konto | ? | Alles lokal | u |
+Verlauf geht nie verloren | 1 Update löschte den Verlauf | 2 | 1 Einträge verschwinden | ? | ? | Sicherung als Datei, Wiederherstellen ohne Doppelte | u | Mit Test belegt
+
+# Funktionsumfang
+## Befund
+Foto ergibt Befund mit Ursache | 2 | 0 kein Foto | 1 | 0 | 2 Pflanzen-Doktor | Zwei bis drei Ursachen, je „woran erkannt“ | u |
+Probe statt Urteil, wenn das Foto nicht reicht | 0 | 0 | 0 | 0 | 0 | „Sode anheben“, „Spatenprobe“, „Bodentest“ | u | Eigenes
+Unkraut bestimmen, ohne Gift bekämpfen | ? | 2 | 2 mit Mitteln | ? | 2 | Name, was es über den Boden verrät, Lösung natürlich, von Hand, Pflege | u |
+Betroffener Anteil | 2 Teilwerte | ? | ? | 0 | ? | „etwa ein Viertel betroffen“ | u |
+Grasart bestimmen | ? | ? | 2 | 0 | ? | Bewusst nicht: bei deutschen Mischungen ohne Nutzen | x |
+Gesamtnote (Rasen-Zahl) | 3 „RasenScore“ | 0 | 0 | 0 | 0 | Bewusst nicht: sagt nicht, was zu tun ist | x |
+Fragen an eine KI (Coach) | 2 mit Foto und Plan | 0 | 0 | 0 | ? | Bewusst nicht: freies Gespräch ist die Hauptquelle von 1-Stern-Bewertungen | x |
+## Plan und Mengen
+Ein nächster Schritt mit Zeitfenster und Menge | 3 | 2 | 2 | 0 | ? | Hauptschritt mit Aufgabe, Zeitfenster und Gramm für die eigene Fläche | u |
+„Jetzt lieber nichts tun, weil …“ | 3 bei Hitze, Frost, Regen | ? | ? | 0 | ? | Eigene Antwort, wenn nichts zu tun ist | u |
+Jahresplan nach Region und Monat | 2 | 3 | 2 | ? | 2 | Pflegekalender nach Nutzung, Sonne, Klima, Problemen, auch Südhalbkugel | u | Tabelle ohne geprüfte Quelle, als „Richtwert“ gekennzeichnet
+Erinnerung an Pflegeschritte | 2 | 3 | 2 | ? | ? | Mitteilung am Monatsanfang, nur auf dem iPhone | u |
+Mengenrechner für Dünger, Saat, Kalk, Wasser | 2 am Schritt | 2 | ? | ? | ? | Gratis, ohne Foto, Warnung bei zu viel | u | Mit Tests belegt
+Eigenes Produkt mit Packungswert | 1 Produkte aus dem Laden | ? | 1 eigene Ware | 3 eigene Produkte | 1 eigene Ware | Wert je m² von der Packung, Plan und Rechner nehmen ihn | u |
+Wetter und Bodentemperatur einbeziehen | 2 lokales Wetter | 3 Bodentemperatur, Gradtage | ? | ? | ? | „Erst ab 10 °C Boden“ mit echtem Wetter, ohne Standort zu speichern | o | Im Soll für später; heute nur Faustregel im Text
+Regen mitzählen, Gießen überspringen | ? | 3 | ? | ? | ? | „Es hat geregnet, heute nicht gießen“ | o | Hängt am Wetter; im Vorlagen-Blatt als fehlend vermerkt
+Nachsaat begleiten, bis das Gras steht | ? | 3 Gießplan | ? | ? | ? | Nach dem Nachsäen täglicher Gieß-Hinweis für drei Wochen | r | Bisher nicht geplant, neu aufgenommen
+Mehrere Rasenflächen getrennt | ? | 3 Abschnitte | ? | ? | ? | Vorgarten und Garten mit eigener Fläche und eigenem Plan | r | Bisher nicht geplant; heute gibt es nur Stellen innerhalb einer Fläche
+Jahreskosten im Blick | 2 Übersicht | ? | ? | ? | ? | Ausgaben für Dünger und Saat je Jahr | r | Bisher nicht geplant; niedrige Priorität
+
+# Drumherum
+## Verlauf und Verwalten
+Tagebuch: was wurde wann gemacht | 2 erledigte Schritte | 3 Protokoll je Dünger | 2 | 3 | ? | Abhaken ergibt Eintrag; eigene Einträge (gemäht, gegossen, gedüngt, nachgesät) | u |
+Foto-Verlauf derselben Stelle | 2 | ? | ? | 0 | ? | Stellen benennen, Vorher und Jetzt nebeneinander, Merkmal-Verlauf | u |
+Plan verweist auf das Foto, aus dem er entstand | ? | ? | ? | 0 | ? | Jede Plan-Zeile nennt Befund und Datum | y | Hauptschritt nennt den Befund, die Plan-Zeile noch nicht
+Unkraut-Funde sammeln | ? | ? | ? | ? | ? | „Deine Funde“ mit Anzahl und Datum | u |
+Kleines Fenster auf dem Startbildschirm (Widget) | ? | 3 Countdown zur nächsten Arbeit | ? | ? | ? | Widget „nächste Arbeit in … Tagen“ | o | Kern-Wunsch, nicht gebaut
+## Weitergeben
+Befund teilen | ? | ? | ? | ? | ? | Befund als Text, ohne Mengen und Mittel | u |
+Plan teilen | ? | ? | ? | ? | ? | Jahresplan als Text | u |
+Plan als Kalender-Eintrag | ? | ? | ? | ? | ? | Pflegeschritte in den iPhone-Kalender übernehmen | o | Im Soll vermerkt, nicht gebaut
+
+# Preis und Bezahlmodell
+## Preis
+Preis im Monat | 12,99 € | 6,99 € | ? | – | 0 € | Vorschlag 4,99 € | g | Nicht in PREISE.md; Höhe entscheidet Niels, bei Apple prüfen
+Preis im Jahr | 59,99 € oder einmalig 129,99 € | 29,99 € oder einmalig 44,99 € | ? | einmalig 29,99 € | 0 € | Vorschlag 24,99 € | g | Rasen ist Saison-Sache; Jahr deutlich unter RasenCoach
+## Fairness
+Kostenlos testen, Abbuchungstag sichtbar | ? | ? | ? | ? | ? | 7 Tage kostenlos, Datum der ersten Abbuchung | u |
+Rechner und Kalender immer frei | ? | ? | 1 Plan hinter Bezahlseite | ? | 3 | Bezahlt wird nur für mehr Fotos und den Stellen-Verlauf | u |
+Kein Wochenabo, keine Zusatzkäufe | 2 | 3 | ? | 3 einmalig | 3 | Zwei Stufen: Monat und Jahr | u |
+
+# Schutz
+## Verantwortung
+Keine verbotenen Mittel, kein Essig oder Salz | ? | 1 Mittel für US-Recht | 1 verkauft Mittel | ? | 1 eigene Mittel | Nie Unkrautvernichter, Wirkstoffe, Hausmittel; Kalk nur nach Bodentest | u |
+Mengen nie aus der KI, mit Obergrenze | ? | ? | 1 „Programm hat den Rasen beschädigt“ | ? | ? | Mengen nur aus dem festen Rechner, Warnung bei zu viel | u |
+
+# Nischen-Zusatznutzen (das rechtfertigt die Spezialisierung)
+## Was eine allgemeine Garten-App oder ChatGPT nicht bietet
+„Wir verkaufen nichts“ | 1 Knopf zum Laden | 2 | 0 Plan als Verkaufsliste | 2 | 0 verkauft eigene Ware | Keine Marken, keine Provision, sichtbar auf dem Start | u |
+Mehrere Ursachen mit Probe zum Unterscheiden | 0 | 0 | 0 | 0 | 0 | „wahrscheinlich / möglich / eher nicht“, je mit Probe | u |
+Schonende Lösung zuerst | ? | 0 | 0 | ? | ? | Natürlich, dann von Hand, dann Pflege | u |
+Foto, Plan, Rechner und Tagebuch in einer App, ohne Konto | 2 | 1 kein Foto | 1 | 1 kein Foto | 1 | Alles auf dem iPhone, deutsch | u |
+Schneller als ein neuer Chat | 0 | 0 | 0 | 0 | 0 | Fläche, Klima, Packungswert und Stellen sind gemerkt | u |
+
+@widerspruch Gesamtnote (RasenCoach) gegen klaren Rat: Eine Zahl sagt nicht, was zu tun ist. Wir zeigen vier Merkmale in Worten und einen nächsten Schritt.
+@widerspruch Produktvorschlag mit Laden (RasenCoach, Yard Mastery, Plantura) gegen Vertrauen: Wir nennen Düngertyp und Menge, nie eine Marke; das eigene Produkt trägt man selbst ein.
+@widerspruch Tiefe für Kenner (Lawn Dominator: Gradtage, Wachstumsregler) gegen einfache Bedienung: Wir übernehmen Bodentemperatur und Regen als einfache Hinweise, keine Fachwerte.
+@widerspruch KI-Coach zum Fragen (RasenCoach) gegen Verlässlichkeit: Statt freiem Gespräch gibt es feste Proben zum Selbstprüfen.

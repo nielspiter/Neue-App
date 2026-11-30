@@ -1,0 +1,98 @@
+@app Spurenfrei
+@stand 2026-11-30
+@nische Allergie oder Unverträglichkeit: Foto der Zutatenliste, Abgleich mit dem eigenen Profil, auch für die ganze Familie
+@lage direkt
+@text In Deutschland führen Strichcode-Scanner (Gluten Free Scanner, ALLiCANEAT, Ampelo). Ihre Schwäche ist das ganze Feld: „Produkt nicht gefunden“ und ungeprüfte Daten aus einer offenen Sammlung. Das Foto der echten Zutatenliste umgeht das; das macht in Deutschland bisher vor allem SafeBite, mit dem gefährlichen Wort „sicher“. Verglichen wird mit dem größten Scanner im deutschen Store (Gluten Free Scanner), der deutschen Nachschlage-App (ALLiCANEAT), der Hauptvorlage für die Ergebnis-Seite (Ampelo), dem direkten Foto-Konkurrenten (SafeBite) und dem Vorbild für „du entscheidest selbst“ (Is It GF).
+@punkte 72,2 von 100 (unabhängiger Prüfer, 28.11., Fassung 3.0), gesperrt bis zum verdeckten Freigabe-Lauf
+@spalte Gluten Free Scanner | international / Deutschland | 4,7 Sterne (1.813 DE), geschrieben DE 1,1 | Monat 2,99 €, Jahr 24,99 €, Werbung | Größte Nutzerzahl in Deutschland, sagt den Grund
+@spalte ALLiCANEAT | Deutschland | 4,3 Sterne (433 DE), geschrieben 4,4 | Monat 1,99 €, Jahr 14,99 €, einmalig 39,99 € | Deutsch, Unverträglichkeiten, ohne Konto
+@spalte Ampelo | Deutschland | 4,7 Sterne (42 DE), geschrieben 4,9 | nicht auslesbar | Beste Ergebnis-Seite, Hauptvorlage
+@spalte SafeBite | Deutschland | 5,0 Sterne (2 DE) | Woche 5,99 €, Jahr 44,99 € | Zutatenliste per Foto, Decknamen
+@spalte Is It GF | international / Deutschland | 4,7 Sterne (17 DE) | 3,99 €, Jahr 22,99–29,99 € | „Als glutenfrei gekennzeichnet, du entscheidest“
+@unserpreis Vorschlag laut Datenblatt der App: Monat 4,99 €, Jahr 24,99 €, 7 Tage kostenlos (fehlt in PREISE.md; 10 % unter Gluten Free Scanner wären 2,69 € und 22,49 €)
+
+# Design und Optik
+## Erscheinungsbild
+Ruhig, je Stoff eine klare Karte | 1 lange Werbung | 2 | 3 Karte je Stoff | 2 | ? | Treffer farbig, Pflaume und Pfirsich, kein Ampel-Grün | g | Urteil von Niels am iPhone steht aus
+Ohne Werbung | 1 | 3 Werbung entfernt | ? | ? | ? | Nie Werbung | u |
+## Tonfall
+Nie das Wort „sicher“ | 2 „sagt dir, warum“ | ? | 1 „wahrscheinlich sicher“ | 1 „Sicher“ groß in Grün | 3 „du entscheidest selbst“ | „Nichts gefunden“, „Spuren“, „enthält“, „unklar“ mit Grund | u | Mit Test belegt
+
+# Usability
+## Einstieg
+Erste Prüfung ohne Bezahlen | 2 | 3 | ? | ? | ? | 3 Prüfungen gratis, Karte und Produktliste immer frei | u |
+Ohne Konto | ? | 3 ohne Konto und Tracking | ? | 1 Konto mit E-Mail | ? | Kein Konto | u |
+Deutsch | 2 | 3 | 3 | 3 | 2 | Deutsch und Englisch | u |
+Profil als Kacheln, 14 EU-Allergene | 2 nur Gluten | 2 | 2 | 3 Kacheln mit Bild | 1 nur Gluten | 14 Allergene mit Buchstaben und Beispielen, eigene Stoffe frei | u |
+## Ablauf
+Kamera sofort, wenige Tipper | 3 Strichcode | ? | 3 Kamera ist der Start | 2 | ? | Start „Prüfen“ mit drei Wegen, dann Auslöser | y | Kamera öffnet nicht sofort; Tipper nicht am Gerät gezählt
+„Weiteres Produkt prüfen“ mit einem Tipper | ? | ? | 3 | ? | ? | Knopf am Ergebnis | u |
+
+# Technik, Tempo, Verlässlichkeit
+## Auswertung
+Ergebnis in Sekunden | 3 | 2 | 3 | 2 | ? | Ergebnis in wenigen Sekunden | g | Am echten iPhone nicht gemessen
+Produkt wird immer gefunden | 1 „nicht gefunden“ | 2 Nachschlagen | 2 | 2 | 1 „nicht gefunden“ | Foto der Zutatenliste geht bei jeder Packung | u |
+Unvollständig gelesen heißt nie „gut“ | ? | ? | ? | 2 Datenqualität | ? | „Nichts gefunden“ nur bei ganzer, lesbarer Liste, sonst „unklar“ | y | Entwicklungs-Läufe ohne Sperrfehler; verdeckter Freigabe-Lauf fehlt
+Falsche Packungsseite erkennen | 0 | 0 | 0 | 3 | 0 | „Bitte die Zutatenliste fotografieren“, Fehlversuch zählt nicht | u | Mit Test belegt
+Gleiches Foto, gleiches Ergebnis | ? | ? | ? | ? | ? | Abgleich auf dem iPhone aus fester Tabelle | u | Wiederholung 3 von 3 gleich gemessen
+## Daten
+Profil bleibt auf dem iPhone | ? | 3 | ? | 1 Konto | ? | Profil wird nie verschickt, Abgleich auf dem iPhone | u | Mit Bild belegt
+
+# Funktionsumfang
+## Prüfen
+Zutatenliste fotografieren und lesen | 0 Strichcode | 0 | 0 Strichcode | 3 | 0 | Gelesener Text sichtbar, Treffer farbig markiert | u |
+Gelesenen Text berichtigen, ohne Netz neu prüfen | 0 | 0 | 0 | ? | 0 | Text ändern, Abgleich läuft sofort auf dem iPhone | u | Eigenes, mit Test belegt
+Grund zu jedem Treffer | 3 „sagt dir, warum“ | 2 | 3 auslösende Zutat | 2 | 2 | Auslösende Zutat und Erklärung je Treffer | u |
+Decknamen erkennen | ? | 2 | ? | 3 „131 Namen für Milch“ | ? | Feste Tabelle mit Stand, Erklärung je Deckname | u |
+„Enthält“ getrennt von „Spuren“ | ? | ? | 3 eigene Zeilen | 2 | 3 | Fester Satz zu Spuren: „Entscheide nach deiner Verträglichkeit“ | u |
+Strenge einstellbar (Spuren zählen oder nicht) | ? | ? | ? | 3 je Allergen | ? | Im Profil einstellbar, strengste Stärke im Haushalt zählt | u |
+Nüsse einzeln wählbar | ? | ? | ? | 3 | ? | Haselnuss, Walnuss, Cashew einzeln statt nur „Schalenfrüchte“ | o | In funktionen/Spurenfrei.md zur Übernahme vorgesehen, nicht gebaut
+Unverträglichkeiten als Gruppen | 0 | 3 | 2 Laktose, Fruktose, Polyole | ? | 0 | Laktose, Fruktose, Sorbit, Glutamat, Histamin (nur Hinweis) | u |
+„Frei von“-Angabe auf der Packung | ? | ? | ? | 2 | 3 eigenes Ergebnis | „Angabe auf der Packung: glutenfrei … du entscheidest selbst“ | u |
+Fremdsprachige Zutatenliste | ? | ? | ? | ? | ? | Liste in anderer Sprache lesen und abgleichen | u | Mit Test belegt
+Speisekarte prüfen | 0 | 0 | 0 | 2 | 0 | Allergen-Buchstaben je Gericht, sonst „nachfragen“ | u |
+Gericht auf dem Teller | 0 | 0 | 0 | ? | 0 | Kein Urteil, nur „Beim Personal nach … fragen“ | u |
+Strichcode scannen | 2 | 2 | 3 schnell, aktuelle Daten | 2 | 1 nicht gefunden | Bewusst nicht: Datenbank lückenhaft, Rezeptur kann sich ändern | x |
+Zusatzstoffe (E-Nummern) erklärt | ? | ? | 3 je E-Nummer | ? | ? | E-Nummern im Text mit einem Satz erklärt | r | Bisher nicht geplant, neu aufgenommen
+Nährwerte | ? | ? | 2 vier Ringe | ? | ? | Bewusst nicht: lenkt vom Schutz ab | x |
+## Nachschlagen und Familie
+Nachschlagen ohne Foto | 0 | 3 von Ernährungsberatung empfohlen | ? | ? | ? | „Decknamen nachschlagen“ mit Suche, gratis | u |
+Mehrere Personen, Familie | 1 Abo nicht teilbar | ? | ? | ? | ? | Personen anlegen, ein Foto für alle geprüft | u |
+Familienfreigabe für das Abo | 1 „fünf Betroffene, Abo nicht teilbar“ | ? | ? | ? | ? | Ein Abo für die ganze Familie | o | In App Store Connect einschalten (Niels)
+Allergie-Karte zum Vorzeigen | 0 | 0 | 0 | 0 | 0 | Karte in neun Sprachen, gratis, ohne Netz | u |
+
+# Drumherum
+## Verlauf und Verwalten
+Verlauf der Prüfungen | ? | ? | 3 Verlauf und Favoriten | 2 | ? | Produkte mit Suche und Filter | u |
+Merkliste „passt für mich“ | ? | 2 Favoriten | 2 | ? | ? | Je Person getrennt, mit „Rezeptur kann sich ändern“ | u |
+Erneut prüfen nach Rezepturwechsel | 0 | 0 | 0 | 0 | 0 | Liste „Erneut prüfen“ nach 90 Tagen, Vergleich beim neuen Foto | u | Mitteilung am iPhone ungeprüft
+Erinnerung | ? | ? | ? | ? | ? | Sammel-Mitteilung für fällige Produkte | g | Gebaut, am iPhone ungeprüft
+## Weitergeben
+Prüfungen teilen | ? | ? | ? | ? | ? | Als Text, gratis | u |
+
+# Preis und Bezahlmodell
+## Preis
+Preis im Monat | 2,99 € | 1,99 € | ? | – (Woche 5,99 €) | 3,99 € (Laufzeit nicht belegt) | Vorschlag 4,99 € | g | Nicht in PREISE.md; bei Apple prüfen
+Preis im Jahr | 24,99 € | 14,99 € oder einmalig 39,99 € | ? | 44,99 € | 22,99–29,99 € | Vorschlag 24,99 € | g | Preislatte im Feld niedrig (Soosee einmalig rund 14 $); Niels entscheidet
+## Fairness
+Kostenlos testen, Abbuchungstag sichtbar | ? | ? | ? | ? | ? | 7 Tage kostenlos, Datum der ersten Abbuchung | y | Prüfer sah die Bezahlseite ohne Preis
+Kein Wochenabo, keine Werbung | 1 Werbung | 3 | ? | 0 Wochenabo | 2 | Zwei Stufen, keine Werbung | u |
+Gratis-Teil ehrlich benannt | ? | ? | ? | ? | ? | Karte, Personen, Vergleich als „gratis“ markiert | u |
+Einmalkauf | 0 | 3 einmalig 39,99 € | ? | 0 | ? | Einmal zahlen statt Abo | r | Bisher nicht geplant; Feld verkauft oft einmalig, Niels entscheidet
+
+# Schutz
+## Verantwortung
+Hinweis bei schwerer Allergie | ? | ? | ? | ? | 2 | „Bei schwerer Allergie immer Packung und Hersteller prüfen“, Notfall-Hinweis | u |
+Stand der Tabelle sichtbar | ? | ? | ? | 2 Datenqualität | ? | Datum der Decknamen-Tabelle im Ergebnis | u |
+Fachliche Prüfung der Decknamen-Tabelle | ? | 3 Ernährungsberatung | ? | ? | ? | Allergologin oder Ernährungsberatung liest die Tabelle gegen | r | Bisher nicht geplant; kostet Geld, Niels entscheidet
+
+# Nischen-Zusatznutzen (das rechtfertigt die Spezialisierung)
+## Was ChatGPT oder ein Strichcode-Scanner nicht bietet
+Sagt, wie vollständig gelesen wurde | 0 | 0 | 0 | 2 | 0 | „Ganze Zutatenliste gelesen (10 Zutaten)“ oder „Liste abgeschnitten“ | u |
+Ein Foto, mehrere Personen | 0 | 0 | 0 | 0 | 0 | Jede Person mit eigenem Ergebnis | u |
+Schutzplan nach dem Fragebogen | 0 | 0 | 0 | 0 | 0 | Was im Alltag zu beachten ist, passend zum Profil | u |
+Schneller als ein neuer Chat | 0 | 0 | 0 | 0 | 0 | Profil aller Personen gemerkt, Abgleich ohne neue Frage | u |
+
+@widerspruch Strichcode (Gluten Free Scanner, Ampelo) gegen Verlässlichkeit: Das Foto der echten Zutatenliste geht bei jeder Packung und zeigt die aktuelle Rezeptur. Strichcode lassen wir weg.
+@widerspruch Klares „Sicher“ (SafeBite, Ampelo) gegen Ehrlichkeit: Nie „sicher“; wir sagen, was gelesen wurde und wie vollständig.
+@widerspruch Nährwerte und Zusatzstoffe (Ampelo) gegen schmale App: Nährwerte lassen wir weg; E-Nummern werden nur dort erklärt, wo sie ein Allergen verraten können.

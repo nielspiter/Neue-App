@@ -1,0 +1,102 @@
+@app Kartenwert
+@stand 2026-11-30
+@nische Sammelkarten fotografieren (gefunden, geerbt, altes Album): Was ist es wert in Euro, und was tue ich damit?
+@lage direkt
+@text Die vollste und härteste unserer Nischen: über 45 Karten-Scanner, zehn mit mehr als 10.000 Bewertungen; Erkennen, Marktpreis und Sammlung mit Wertkurve sind dort Standard und oft gratis. Alle bauen für Sammler, niemand für Laien mit einem alten Album. Die häufigste deutsche Klage bei fast allen Großen: deutsche Karten werden nicht erkannt oder mit dem englischen Preis bewertet. Verglichen wird mit dem Marktführer (Collectr, Hauptvorlage), der App mit der besten Erkennung und eBay-Belegen (Ludex), der App mit europäischen Preisen gratis (Dragon Shield), der bestbewerteten App im deutschen Store (PokéCardex) und der neuen deutschen App mit Beleg-Link (SCNDX).
+@punkte 81,5 von 100 (unabhängiger Prüfer, Nachtrag 30.11.), Genauigkeit 3 von 8; nicht zum Einreichen freigegeben
+@spalte Collectr | USA / international | 4,9 Sterne (71.133 USA), DE 4,7 (1.497), geschrieben DE 3,2 | Monat 7,99 €, Jahr 59,99 €; Grundfunktionen gratis | Marktführer, Sammlung als Depot mit Wertkurve
+@spalte Ludex | USA | 4,7 Sterne (28.416 USA), DE 4,3 (63) | Monat 3,99–29,99 €, Jahr 44,99–249,99 € | Beste Erkennung, Links zu echten eBay-Verkäufen
+@spalte Dragon Shield | international | 4,6 Sterne (13.831 USA), DE 4,5 (360) | Monat 1,99–3,99 €, Jahr 29,99–39,99 €; gratis nutzbar | Europäische Preise gratis, Export, Tausch
+@spalte PokéCardex | Deutschland / Europa | 4,8 Sterne (718 DE), geschrieben 4,2 | Woche 2,49 €, Monat 4,99 €, Jahr 49,99 €; 30 Scans gratis | Beste geschriebene Noten im deutschen Store
+@spalte SCNDX | Deutschland | 4,2 Sterne (21 DE) | Monat 5,49 oder 10,99 €, Jahr 44,99–99,99 €, dazu Pakete | Deutsche Karten, Preis nur mit Beleg-Link
+@unserpreis Monat 5,99 €, Jahr 53,99 €, 7 Tage kostenlos, dazu 5 Gratis-Auswertungen
+
+# Design und Optik
+## Erscheinungsbild
+Gesamtwert groß auf dem Start | 3 große Zahl mit Kurve | ? | 2 | ? | 2 | Gesamtwert groß, belegt und geschätzt getrennt, offene Karten daneben gezählt | u |
+Kartenbild überall sichtbar | 3 Kacheln mit Bild | ? | ? | ? | 3 Ordner mit Preis je Karte | Eigenes Foto auf Ordnerseiten zu je neun, im Fach und im Inserat | u |
+Laien-Sprache statt Sammler-Kürzel | 1 „Portfolio“-Sprache | ? | 1 für Spieler | ? | ? | Einfache Worte statt NM und EX, mit Bildhilfe je Merkmal | y | Worte vorhanden, Bildhilfe (Ecke, Kratzer, Zentrierung) fehlt
+
+# Usability
+## Einstieg
+Preise ohne Bezahlung sehen | 2 | ? | 3 gratis nutzbar | 2 „einzige ohne Abo“ | 1 Live-Preise kosten extra | Marktpreise und „Preis nachsehen“ bleiben gratis | u |
+Tägliche Gratis-Auswertungen | ? | 1 Grenze 60 Karten | ? | 1 30 Scans | ? | Jeden Tag einige Auswertungen gratis statt nur fünf einmalig | o | Wunsch an den Kern gemeldet, nicht gebaut
+Ohne Konto, alles auf dem iPhone | ? | 1 Konto nötig | ? | 1 Anmeldung, kein Offline | ? | Kein Konto, Sammlung nur lokal | u |
+Deutsch | 0 | 0 | 0 | 2 | 3 | Deutsch und Englisch | u |
+## Ablauf
+Wenige Tipper je Karte | 3 etwa 2–3 | ? | ? | ? | ? | Ein Aufnahme-Knopf, danach „Nächste Karte“ | y | Tipper nicht gemessen
+Karte berichtigen, Wert rechnet neu | 2 | 1 fehlende Karte nicht anlegbar | ? | ? | ? | Name, Set, Nummer, Variante, Sprache, Zustand ändern | u |
+
+# Technik, Tempo, Verlässlichkeit
+## Auswertung
+Erkennt die richtige Karte | 2 teils falsche Karte | 3 „98 % beim ersten Scan“ | 1 „70 % nicht erkannt“ | ? | ? | 8 von 10 richtig, sonst Auswahl oder „nicht sicher“ | y | Kein Lauf mit echten Karten; Modellwahl vor dem Einreichen
+Deutsche Karten erkennen | 1 als englisch einsortiert | ? | 1 | 2 Sprache je Karte | 3 sechs Sprachen | Sprache erkannt, sichtbar und korrigierbar | y | Gebaut; Trefferquote bei deutschen Karten nie gemessen
+Ehrlich, wenn der Preis von der englischen Ausgabe stammt | 1 englischer Preis | ? | 1 | ? | ? | Hinweis „Preis der englischen Ausgabe“ am Marktpreis | u |
+Auflage und Variante (Holo, Reverse, 1. Edition) | ? | 2 teils falsche Varianten | ? | ? | ? | Bei Unsicherheit bis drei Ausgaben zum Antippen, unsichere Karte bleibt ohne Preis | u |
+Karte in Hülle oder Toploader | ? | ? | ? | ? | ? | Spiegelnde Hülle erkennen, Tipp geben | o | Als Testfall geplant, nicht geprüft
+## Daten
+Nur Nötiges verlässt das iPhone | ? | ? | ? | ? | ? | Foto an die KI; an Karten-Datenbanken nur Name, Set, Nummer | u |
+
+# Funktionsumfang
+## Erkennen
+Foto genügt, Rückseite und Ecke freiwillig | 2 | 2 | 2 | 2 | 2 | Ein Foto genügt, Rückseite und Nahaufnahme verbessern den Zustand | u |
+Viele Karten nacheinander | ? | 2 | 2 | ? | 2 nur im Abo | Stapel ohne Aufpreis | u |
+Ganze Album-Seite in einem Foto | ? | ? | ? | ? | ? | Album-Seite fotografieren: Summe und drei Stapel | u |
+Suche ohne Foto | 2 | ? | ? | ? | 3 | Name, Set, Nummer eintippen, gratis, ohne KI | y | Gebaut, aber nur mit englischem Kartennamen
+Suche mit deutschem Kartennamen | ? | ? | ? | ? | 3 deutsch und englisch gemischt | Deutschen Namen eintippen, App findet die Karte | r | Bisher nicht geplant, neu aufgenommen
+## Preis
+Marktpreis in Euro vom europäischen Markt | 1 US-Preise „viel zu hoch“ | ? | 3 Cardmarket täglich | 3 Cardmarket | 2 Euro, Live-Preis extra | Euro-Marktpreis für Magic, Pokémon, Yu-Gi-Oh!; sonst nur Spanne | y | Nur drei Spiele; Nutzungsrecht der Preisdaten beim Inhaber offen
+Preis mit Beleg: Quelle, Stand, Link | ? | 3 Links zu eBay-Verkäufen | ? | ? | 3 Beleg-Link | Quelle, Stand und Link an jedem Marktpreis | u |
+Ohne Beleg kein Preis | ? | ? | ? | ? | 3 „zeigen wir keinen“ | Ab 20 € ohne Beleg: kein Preis, Knopf „Verkaufte Artikel ansehen“ | u |
+Preis je Zustand | ? | ? | ? | ? | ? | Wert sinkt sichtbar mit schlechterem Zustand | u |
+Bewertete Karten getrennt | 2 | ? | ? | ? | ? | Wert mit Note nur in der Grading-Rechnung, nie als Kartenwert | u |
+Preisverlauf einer einzelnen Karte | 3 Kurve je Karte | ? | 2 30 Tage | 2 | ? | Kurve je Karte aus gespeicherten Marktpreisen | o | Nur als „später“ notiert
+Preis-Alarm, Wunschliste mit Schnäppchen | 2 Zielpreis | ? | ? | ? | ? | Bewusst nicht: Sammler-Funktion, braucht Server | x |
+## Zustand und Grading
+Zustand aus dem Foto mit Teilnoten | ? | ? | ? | ? | ? | Vier Teilnoten, Satz in einfachen Worten, „nach Foto beurteilt“ | u |
+Schäden am eigenen Foto markiert | ? | ? | ? | ? | ? | Ecke, Kratzer, Zentrierung im Foto zeigen | o | Im Vergleich als „besser machen“ geplant; Vorbild Pokiframe
+„Lohnt sich das Einschicken?“ in Euro | ? | ? | ? | ? | ? | Kosten, erwartete Note, Mehrwert; erst mit belegtem Preis | u |
+## Verkaufen
+Laien-Urteil in einem Satz | 0 | 0 | 0 | 0 | 0 | „Vermutlich wertvoll“, „Ein paar Euro“, „Kleinkram“ ganz oben | u |
+Einzeln, als Paket oder behalten | ? | 2 | ? | ? | ? | Rat je Karte und je Album-Seite mit Summe | u |
+Inserat für eine Karte | ? | 2 | ? | ? | ? | Plattform wählen, Text aus bestätigten Angaben, Preis nur mit Beleg | u |
+Paket-Inserat für Kleinkram | ? | ? | ? | ? | ? | Paket-Text mit eigenen Fotos, ohne Preis | u |
+Direkt aus der App einstellen | ? | 2 | ? | ? | ? | Karte bei eBay direkt einstellen | r | Bisher nicht geplant; heute Text kopieren und Plattform öffnen
+Fälschung: Prüfliste statt Urteil | ? | ? | ? | ? | ? | Prüfliste (Rückseite, Schriftbild, Lichttest), nie „echt“ | y | Nur ein Hinweis „Echtheit prüfen“, die Prüfliste fehlt
+
+# Drumherum
+## Sammlung
+Ordner mit Gesamtwert | 3 | ? | 2 | ? | 2 | Sammelordner mit Summe, Filter nach Spiel, Suche | u |
+Mehrere eigene Ordner | 2 mehrere Sammlungen | ? | 2 eigene Ordner | ? | ? | Eigener Ordner „Album vom Dachboden“ | o | In der Übernahme-Liste, nicht gebaut
+Wertvollste zuerst | ? | ? | 2 | ? | ? | Standard-Sortierung nach Wert | u |
+Wertverlauf der Sammlung | 3 Kurve, Zeiträume | ? | 2 | ? | ? | Verlauf je Monat aus Marktpreisen gleicher Quelle | u |
+„Was hat sich bewegt“, Gewinner und Verlierer | 3 „Top Gainers“ | ? | 2 | ? | ? | Größte Bewegungen der eigenen Karten | y | Nur „Gleiche Karten: + … € seit …“, keine Liste
+Wochen-Meldung zur Wertänderung | 2 | ? | 2 | ? | ? | Mitteilung „Dein Ordner ist … gestiegen“ | o | In der Übernahme-Liste, nicht gebaut
+Kaufpreis und Gewinn je Karte | 2 | ? | ? | ? | 2 | Kaufpreis eintragen, „seit Kauf etwa …“ | u |
+Versiegelte Ware (Booster, Displays) | 2 | ? | ? | 2 | 2 | Versiegelte Packungen erfassen | o | Nur als „später“ notiert
+Set-Fortschritt, Merkliste | 2 Merkliste | ? | 2 | 3 gelobt | ? | Bewusst nicht: Sammler-Funktion, Zielperson will verstehen oder verkaufen | x |
+Tausch-Rechner | 2 | ? | 2 | ? | 3 „Fair tauschen“ | Zwei Stapel vergleichen: wer liegt vorn | o | Im Soll als nächste Lücke; Liste „zum Tauschen“ gibt es schon
+Decks, Regeln, Freunde, Marktplatz | 2 Feed, Auktionen | ? | 3 Decks, Regeln | ? | ? | Bewusst nicht: für Spieler, lenkt Laien ab | x |
+## Weitergeben
+Liste als Datei, gratis | 1 nur im Abo | ? | 3 Tabelle, gratis | ? | ? | Tabelle mit Wert, Herkunft, Quelle, Stand, Beleg | u |
+
+# Preis und Bezahlmodell
+## Preis
+Preis im Monat | 7,99 € | 3,99–29,99 € | 1,99–3,99 € | 4,99 € (Woche 2,49 €) | 5,49 oder 10,99 € | 5,99 € | g | Im Code hinterlegt; Preise bei Apple noch nachsehen
+Preis im Jahr | 59,99 € | 44,99–249,99 € | 29,99–39,99 € | 49,99 € | 44,99–99,99 € | 53,99 € | g |
+## Fairness
+Kostenlos testen | 2 Grundfunktionen gratis | 1 Jahr nach Testphase abgebucht | 3 | 2 30 Scans | 1 | 5 Gratis-Auswertungen, 7 Tage kostenlos, Abbuchungstag sichtbar | u |
+Ein klarer Preis, kein Wochenabo | 2 | 1 viele Stufen | 2 | 1 Wochenabo | 1 „11 € und nicht unbegrenzt“ | Monat und Jahr, keine Pakete | u |
+Einmal-Paket „Album durchsehen“ | ? | ? | ? | ? | 2 Scan-Pakete | Einmalkauf für den einen Anlass | o | Zum Prüfen notiert, nicht gebaut
+
+# Nischen-Zusatznutzen (das rechtfertigt die Spezialisierung)
+## Für Laien mit einem alten Album
+Album-Durchsicht mit drei Stapeln | 0 | 0 | 0 | 0 | 0 | „3 Karten einzeln, der Rest als Paket“ mit Summe | u |
+Wertvolle Karte schützen | ? | ? | ? | ? | ? | „Noch ohne Schutz: Hülle und Toploader“ als nächster Schritt | u |
+Geld-Antworten statt Zahlen | 0 | 0 | 0 | 0 | 0 | Lohnt Bewerten, lohnt Einzelverkauf, wo verkaufen | u |
+Ehrlich bei unsicherer Erkennung | ? | ? | ? | ? | 2 | Offene Karte ohne Preis, nicht in Summe und Verlauf | u |
+
+@widerspruch Große Zahl mit Kurve (Collectr) gegen „ohne Beleg kein Preis“ (SCNDX): Wir zeigen die Summe nur aus belegten Preisen und Spannen, offene Karten daneben gezählt; die Kurve nur aus Marktpreisen gleicher Quelle.
+@widerspruch Sammler-Umfang (Set-Fortschritt, Decks, Preis-Alarm, Feed bei Collectr, Dragon Shield, PokéCardex) gegen Laien-Klarheit: Als Sammlungs-Verwaltung sind wir nicht zu gewinnen; wir stellen Laien-Antworten nach vorn und lassen Sammler-Funktionen weg.
+@widerspruch Cardmarket-Preise (Dragon Shield, PokéCardex) gegen Rechtslage: Cardmarket vergibt keine neuen Daten-Zugänge. Wir nutzen freie Datenbanken für drei Spiele, nennen die echte Quelle und zeigen sonst nur eine Spanne.
+@widerspruch Tausch-Rechner (SCNDX, Dragon Shield): die Übernahme-Liste sagt weglassen, das Soll führt ihn als nächste Lücke. Gewählt: als geplant führen, weil Eltern und Kinder beim Tauschen einen echten Nutzen haben.

@@ -1,0 +1,101 @@
+@app Stilfaden
+@stand 2026-11-30
+@nische Outfit fotografieren: freundliche Rückmeldung zur Kleidung, und der eigene Kleiderschrank füllt sich nebenbei
+@lage direkt
+@text Das ist die am dichtesten besetzte Nische aller unserer Apps. Gut gelitten sind die ehrlichen Schrank-Apps, schlecht die „KI-Stylisten“ mit Bezahlseite nach dem Fragebogen. Die größte Klage im Feld ist die Fleißarbeit beim Anlegen des Schranks, die zweite sind Guthaben und Obergrenzen. Verglichen wird mit Alta Daily (beste Noten im Feld, Hauptvorlage), Whering (deutsch, Schrank-Zahlen, Wetter-Planer), Fits (aus Deutschland, Freistellen, Kalender), Indyx (Kosten pro Tragen, ruhige Oberfläche) und Acloset (Kauf-Check gegen den eigenen Schrank).
+@punkte 80,7 von 100 (unabhängiger Prüfer, 30.11.), nicht einreichbar: kein gültiger Lauf für die Erkennung
+@spalte Alta Daily | international | 4,9 Sterne (21.346 USA), 4,9 (1.777 DE), geschrieben 4,8 / 4,4 | nicht auslesbar | Beste Noten; Outfits für heute, Schrank aus einem Outfit-Foto
+@spalte Whering | Europa, auf Deutsch | 4,5 Sterne (1.598 DE), geschrieben 4,4 | gratis; Guthaben 2,99–11,99 € | Schrank-Zahlen, Wetter-Planer
+@spalte Fits | Deutschland | 4,4 Sterne (1.877 DE), geschrieben 4,1 | Pro 9,99 / 24,99 / 44,99 €, Guthaben 1,99–79,99 € | Deutsch; Freistellen, Trage-Kalender
+@spalte Indyx | international | 4,7 Sterne (144 DE), 4,8 (1.689 USA), geschrieben 4,7 | Monat 13,99 €, Jahr 84,99 € | Kosten pro Tragen, ruhige Oberfläche
+@spalte Acloset | international, auf Deutsch | 4,4 Sterne (1.087 DE), geschrieben 2,9 | Monat 3,99–29,99 €, Jahr 29,99–179,99 €, dazu Guthaben | Kauf-Check gegen den eigenen Schrank
+@unserpreis Vorschlag: Monat 5,49 €, Jahr 29,99 €, 7 Tage kostenlos (etwa 10 bis 15 % unter GetWardrobe; fehlt in PREISE.md, im Steckbrief 5,99 € / 29,99 €)
+
+# Design und Optik
+## Erscheinungsbild
+Ruhige, aufgeräumte Oberfläche | 3 | 2 Gemeinschaft im Vordergrund | 1 „zugemüllt“ nach Umbau | 3 gelobt | 1 voller geworden | Heute, Schrank, Bilanz; keine Gemeinschaft, keine Läden | u | Bilder „3-heute“, „5-schrank“
+Kombi als Bild aus eigenen Fotos | 3 Teile lose nebeneinander | 2 | 3 schöne Collagen | 2 | 2 | Fotos der eigenen Teile oben in jeder Kombi-Karte | u | Bild „3-heute“
+Eigenes Gesicht (Farbe, Aufbau) | 3 | 2 | 2 | 3 | 2 | Serifenschrift, getönter Hintergrund, eigener Aufbau | g | Urteil von Niels am iPhone steht aus
+Kopfzeile beim Scrollen ruhig | ? | ? | ? | ? | ? | Uhrzeit und Kopfknöpfe mit Hintergrund über den Fotos | y | Prüfer: wirkt beim Scrollen unruhig
+## Tonfall
+Rückmeldung zur Kleidung, nie zum Körper, ohne Note | 2 | 2 | 2 | 1 schließt Menschen aus | ? | Drei Stufen mit „weil …“, kein Satz über Figur oder Gewicht | y | KI-Anweisung verbietet es; Testfotos verschiedener Figuren fehlen
+
+# Usability
+## Einstieg
+Nutzen ab dem ersten Foto, ohne Schrank anzulegen | 2 | 1 | 1 | 1 | 1 | Erstes Outfit-Foto ergibt Rückmeldung | u | Erstes Ergebnis im Bild ist noch ein Beispiel
+Ohne Konto | 1 Konto | 1 | 1 Daten weg | ? | ? | Kein Konto | u |
+Deutsch | 0 | 3 | 3 | 0 | 2 | Deutsch und Englisch | u |
+Start-Auswahl „Das trage ich oft“ | 2 | ? | ? | ? | ? | Häufige Teile antippen, Schrank ist sofort gefüllt | u | Test
+## Alltag
+Outfits für heute stehen schon auf dem Start | 3 0 bis 1 Tipper | 2 | ? | ? | 2 | Drei Vorschläge nach Anlass und Wetter auf „Heute“ | u | Bild „3-heute“
+Ein Teil in der Kombi tauschen | 3 je Art wischen | ? | ? | ? | ? | Zeile antippen, andere Teile derselben Art, beste zuerst | u | Bild „3c-tauschen“, Test
+Eigene Kombi von Hand bauen | 2 | 2 | 2 | 3 Outfit-Tafeln | 2 | „Kombi bauen“, je Art ein Teil | u | Bild „3b-kombi-bauen“
+Wunsch in einem Satz („Feier am Samstag“) | 3 | ? | ? | ? | 2 | Satz tippen, Vorschläge aus dem Schrank | o | Übernahme-Liste Nr. 2; nicht gebaut, heute Anlass und Wetter zum Antippen
+
+# Technik, Tempo, Verlässlichkeit
+## Erkennung
+Teile aus dem Outfit-Foto richtig erkannt | 2 | 2 | 3 Freistellen gelobt | 3 „unordentliche Fotos reichen“ | 1 | Art und Farbe stimmen, unsichere Teile mit „Prüfen“ | y | Kein gültiger Lauf seit der letzten Änderung der KI-Anweisung
+Teil wiedererkennen statt doppelt anlegen | 1 | ? | ? | ? | ? | Bekanntes Teil zählt nur als getragen; Doppelte zusammenlegen | y | Sieben Testfotos ohne Doppelte nicht gemessen
+Unsicher bleibt überall unsicher | ? | ? | ? | ? | ? | „Prüfen“ in Schrank, Heute, Bilanz und Export, bis bestätigt | u | Test
+Ergebnis in Sekunden | 2 | ? | ? | ? | ? | Rückmeldung in wenigen Sekunden | g | Am echten iPhone nicht gemessen
+## Daten
+Kein Datenverlust, Sicherung frei | 2 | 2 | 1 alle Outfits weg | 2 | 1 | Sicherung als Datei mit Fotos, Einlesen ohne Doppelte, ohne Abo | u | Test
+Nur Datenblatt-Felder gehen an die KI | ? | ? | ? | 1 liest das Postfach | ? | Abfang-Test vergleicht jede Anfrage mit dem Datenblatt; Kauf-Check ohne Preise | u | Test
+Alle Daten löschen mit einem Knopf | ? | ? | ? | ? | ? | Löscht Schrank, Fotos, Kalender, Pläne | u |
+
+# Funktionsumfang
+## Schrank füllen
+Mehrere Teile aus einem Outfit-Foto | 2 | ? | ? | ? | ? | „Erkannte Teile“, ein Knopf legt alle an | u | Vorbild Cladwell
+Teil einzeln fotografieren, Hintergrund weg | 2 | 2 | 3 | 3 | 2 | Freistellen auf dem iPhone, Rückfall auf das Foto | u |
+Serie fotografieren (Kamera bleibt offen) | ? | ? | ? | 2 | ? | Art vorwählen, Teil für Teil, nichts wird übertragen | u | Bild „5b-serie“
+Keine Obergrenze, kein Guthaben | 2 | 1 Guthaben | 1 „ruiniert es“ | 2 | 1 Guthaben | Schrank unbegrenzt, Gratis-Grenze nur bei neuen KI-Rückmeldungen | u |
+Teile aus dem Netz oder aus Kauf-Mails holen | 2 Belege weiterleiten | 2 | ? | 3 liest das Postfach | 2 | Bewusst nicht: Zugriff aufs Postfach passt nicht zum Datenschutz | x |
+## Anziehen
+Vorschläge nur aus eigenen Teilen | 3 | 3 | ? | ? | 2 | Nur Schrankteile; fehlt etwas, steht es als Lücke ohne Kauftipp | u | Test
+Nach Anlass und Wetter | 3 Wetter oben | 3 Wetter-Planer | ? | ? | 2 | Anlass und Wetter wählen | u | Wetter wird gewählt, nicht abgerufen; reicht laut Funktionsvergleich
+Grund zu jedem Vorschlag | ? | ? | ? | ? | ? | Jeder Vorschlag mit „weil …“ | u | Test
+Abwechslung („nicht schon wieder“) | 2 | ? | ? | ? | 1 | Teile der letzten zwei Tage nach hinten, lange Ungetragenes nach vorn | u | Test
+Outfit für morgen vormerken | 2 | 2 | ? | ? | ? | Morgens mit einem Tipp tragen | u | Test
+Wochenplan | 2 Wochenleiste | 3 | ? | ? | ? | Sieben Tage, Anlass je Tag, kein gleiches Oberteil an Folgetagen | u | Test
+Reise packen | 2 Reiseziel, Koffer | ? | ? | ? | ? | Tage und Anlässe, Packliste aus eigenen Teilen, teilen | u | Test
+Kauf-Check: lohnt sich das Teil? | ? | ? | ? | ? | 3 Bericht gegen den Schrank | Foto des Teils, passt zu wie vielen eigenen Teilen | u | Test
+Nachfragen zum Ergebnis | 2 | ? | ? | ? | ? | „Was würdest du tauschen?“, drei je Foto, kostet keinen Check | u |
+Ergebnis korrigieren und neu auswerten | ? | ? | ? | ? | ? | Teil berichtigen, KI wertet neu aus | u | Test
+Anprobe an der eigenen Figur | 1 „sieht mir nicht ähnlich“ | ? | ? | ? | ? | Bewusst nicht: wirkt fremd | x |
+Körpertyp, Farbtyp aus dem Selfie | ? | ? | ? | ? | ? | Bewusst nicht: verletzend; Farbtyp kommt aus Farbsaison | x |
+Wunschliste (Teile, die man haben möchte) | 2 | 2 | ? | ? | ? | Gewünschte Teile merken, Kauf-Check daraus starten | r | Bisher nicht geplant, neu aufgenommen
+## Zahlen
+Kosten pro Tragen | ? | 3 | ? | 3 | ? | Kaufpreis je Teil, Kosten pro Tragen, Ziel 30-mal | u | Test
+Meistgetragen und lange nicht getragen | 3 | 3 „75 % gebraucht gekauft“ | 2 | 2 | 2 | Lieblinge, „seit 90 Tagen nicht getragen“, Filter dazu | u | Bild „6-bilanz“
+Eine Zahl zum Erzählen | ? | 3 | ? | ? | ? | „Du trägst 18 von 60 Teilen regelmäßig“, teilbar | u |
+Trage-Kalender mit Serie | 3 Monats-Raster, Serie | 2 | 3 „Fitcheck Kalender“ | 2 | ? | Monatsansicht in der Bilanz, Kombi unter dem Tag, Serie | u | Test
+
+# Drumherum
+## Erinnern und Weitergeben
+Morgen-Erinnerung | ? | 2 | ? | ? | ? | Erinnerung um 7:15, im Profil abschaltbar | g | Mitteilungen nur am iPhone prüfbar
+Kleines Fenster auf dem Startbildschirm (Widget) | 2 Outfit des Tages | ? | ? | ? | ? | Widget mit der Kombi für heute | r | Bisher nicht geplant, neu aufgenommen
+Kombi als Bild teilen | 2 | ? | 3 Collage | 2 | ? | Collage auf dem iPhone, Teilen | g | Teilen an andere Apps nur am iPhone prüfbar
+Freunde um Rat fragen (Kombi oder Schrank zeigen) | ? | 2 | ? | 2 | ? | Kombi als Bild mit einer Frage teilen, ohne Gemeinschaft in der App | r | Bisher nicht geplant, neu aufgenommen; niedrige Priorität
+Schrank als Tabelle exportieren | ? | ? | ? | 2 | ? | Tabelle mit Spalte „Erkennung“ | u | Test
+Gemeinschaft, Läden, Kauf-Tipps | 2 Kauf-Empfehlungen | 2 | 2 | 1 bezahlte Beratung | 2 | Bewusst nicht: lenkt vom eigenen Schrank ab | x |
+Palette aus Farbsaison übernehmen | ? | ? | ? | ? | ? | Farbtyp und Palette fließen in die Vorschläge | o | Kommt mit dem Familien-Baustein (Champion Stilfaden)
+
+# Preis und Bezahlmodell
+## Preis
+Preis im Monat | nicht auslesbar | gratis, Guthaben | Pro ab 9,99 € | 13,99 € | 3,99–29,99 € | 5,49 € (Vorschlag) | o | Fehlt in PREISE.md; Steckbrief nennt 5,99 €; bei Apple noch nicht angelegt
+Preis im Jahr | nicht auslesbar | gratis, Guthaben | bis 44,99 € | 84,99 € | 29,99–179,99 € | 29,99 € (Vorschlag) | o |
+## Fairness
+Kostenlos testen | ? | 3 gratis | ? | ? | ? | 7 Tage kostenlos, Abbuchungstag als Datum | u |
+Kein Guthaben, kein Wochenabo; Schrank ohne Abo lesbar | ? | 2 Guthaben | 1 Guthaben | 2 | 1 Guthaben und Abo | Nur Monat und Jahr, Schrank, Sicherung und Export immer frei | u |
+
+# Nischen-Zusatznutzen (das rechtfertigt die Spezialisierung)
+## Erst der Nutzen, dann der Schrank
+Schrank füllt sich nebenbei aus Outfit-Fotos | 2 | 0 | 0 | 1 | 0 | Nach einer Woche sind die meistgetragenen Teile drin | y | Wiedererkennen nicht gemessen
+Lücken statt Kauf-Tipps | 1 Kauf-Empfehlungen | 0 | 0 | 0 | 1 | „Dir fehlt eine helle Jacke“, ohne Laden-Link | u |
+Kein Konto, keine Obergrenze, Sicherung frei | 0 | 1 | 0 | 1 | 0 | Alles drei zusammen | u |
+Schneller als ein neuer Chat mit ChatGPT | 0 | 0 | 0 | 0 | 0 | Schrank, Kalender und frühere Kombis sind gemerkt | u | Direktvergleich mit ChatGPT ruht bis vor dem Einreichen
+
+@widerspruch Schrank aus Kauf-Mails (Indyx, Alta) gegen Datenschutz: Zugriff aufs Postfach lassen wir weg. Dafür füllt sich der Schrank aus Outfit-Fotos und einer Serien-Aufnahme.
+@widerspruch Gemeinschaft und Kauf-Empfehlungen (Whering, Alta) gegen Ruhe: Wir zeigen Lücken ohne Laden-Link und teilen nur über das System-Menü.
+@widerspruch Gratis mit Guthaben (Whering, Fits) gegen ehrlichen Preis: Kein Guthaben. Schrank, Sicherung und Export bleiben frei, nur neue KI-Rückmeldungen brauchen nach drei Checks das Abo.
+@widerspruch Wetter automatisch abrufen (Alta) gegen Datenschutz: Das Wetter wird gewählt, nicht über den Standort geholt.

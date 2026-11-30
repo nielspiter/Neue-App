@@ -1,0 +1,106 @@
+@app Haarbild
+@stand 2026-11-30
+@nische Alle vier Wochen dieselben Fotos vom Kopf: Wird das Haar dünner oder nicht? (ab 18)
+@lage direkt
+@text Es gibt zwei große Haar-Apps, beide mit schlechtem Ruf: Hair Snap (meiste Bewertungen, auch in Deutschland) und Hair Scan (deutsch). Bei beiden gibt es das Ergebnis erst nach dem Bezahlen, und die Werte wirken zufällig. Daneben viele kleine Tracker. Verglichen wird mit den beiden großen, dazu mit Kera (vollständigstes Drumherum, beste geschriebene Noten), HairKit (beste Aufnahme mit Neigungsanzeige, deutsch) und Regrowl (bestes Festhalten von Behandlungen).
+@punkte 86,3 von 100 (unabhängiger Prüfer, 30.11.), nicht einreichbar: Lauf mit dem endgültigen KI-Modell, iPhone-Test und Rechtsprüfung fehlen
+@spalte Hair Snap | international und Deutschland | 4,7 Sterne (9.161 USA), 4,5 (321 DE), geschrieben 2,6 / 2,0 | laut Bewertung etwa 5 $ je Woche | Größte App; zeigt, was Nutzer erwarten und was sie ärgert
+@spalte Hair Scan | Deutschland / international | 4,6 Sterne (1.566 USA), 4,4 (68 DE), geschrieben 2,9 | nicht auslesbar | Zweitgrößte, auf Deutsch
+@spalte Kera | international (USA) | 4,6 Sterne (197 USA), geschrieben 4,1 | nicht auslesbar | Vollständigstes Drumherum: Routine, Fotokalender, Vorher-Nachher
+@spalte HairKit | international, auf Deutsch | noch keine Bewertungen | Woche 5,99 €, Monat 9,99 €, Jahr 48,99 € | Beste Aufnahme: vier Bereiche, Neigungssensor
+@spalte Regrowl | international (USA) | 3,9 Sterne (7 USA), geschrieben 4,3 | Woche 5,99 €, Monat 9,99 €, Jahr 49,99 € | Behandlungen festhalten, fragt nach
+@unserpreis Vorschlag: Monat 8,99 €, Jahr 39,99 €, 7 Tage kostenlos (etwa 10 % unter HairKit, Regrowl, Folik; Haarbild fehlt in PREISE.md, im Steckbrief bisher 7,99 € / 34,99 €)
+
+# Design und Optik
+## Erscheinungsbild
+Ruhiges Ergebnis in Worten, ohne Zahlenwand | 1 | 1 | 1 13 Werte, Ring 67/100 | 1 „echte Zahlen“ | ? | Gesamturteil in Worten, Dichte je Zone als Wort, Begründung unter jedem Foto | u | Bild „4-ergebnis“, vom Prüfer belegt
+Eigenes Gesicht (Farbe, Aufbau) | ? | ? | 2 | ? | ? | Eigene Farbe und Aufbau, Leiste mit Wörtern | g | Urteil von Niels am iPhone steht aus
+## Tonfall
+Ruhig, ohne Angst und ohne Heil-Versprechen | 1 „nachwachsen“ | ? | 2 „keine klinischen Messwerte“ | ? | ? | Keine Vorhersage, kein „wächst nach“, ruhige Bezahlseite | u |
+
+# Usability
+## Einstieg
+Erstes Ergebnis ohne Bezahlen | 1 erst nach dem Abo | 1 Bezahlseite nach dem Scan | 1 | ? | 1 | Drei Gratis-Checks, Bezahlseite sagt, was gratis bleibt | u |
+Ohne Konto nutzbar | ? | ? | ? | ? | ? | Kein Konto | u |
+Deutsch | 0 | 2 | 2 laut Vorlagen-Blatt jetzt deutsch | 2 | 0 | Deutsch und Englisch | u |
+Kurzer Fragebogen, der zur passenden Skala führt | 1 Fragebogen, dann Abo | 1 | 2 | ? | 1 Bezahlseite am Ende | Sorge, Geschlecht, Alter, Beginn, Haartyp, Wäschen; Frau führt zur Ludwig-Skala | u |
+## Ablauf
+Wenige Tipper beim zweiten Check | ? | ? | 2 etwa 3–4 | ? | ? | Erinnerung, „Haar-Check“, „Los“, drei Fotos, Speichern: 7 Tipper | y | Am Code gezählt, nicht gemessen
+Gleicher Winkel jedes Mal (Neigungsanzeige) | ? | ? | ? | 3 Neigungssensor, Gesichtserkennung | ? | Wasserwaage in der Kamera („4° schief“) | u | Bild „3b-kamera“
+Letztes Foto halb durchsichtig als Vorlage | 0 | 0 | 0 | 2 | ? | Vorher-Foto scheint im Kamerabild durch | u | Bild „3b-kamera“
+
+# Technik, Tempo, Verlässlichkeit
+## Auswertung
+Ergebnis in Sekunden | 2 | 2 | 2 | ? | ? | Ergebnis in wenigen Sekunden | g | Am echten iPhone nicht gemessen
+Einschätzung stimmt | 1 „wirkt zufällig“ | 1 volles Haar, meldet Rückgang | 2 | ? | 2 | 9 von 9 Testfällen richtig, kein Sperrfehler | y | Nur günstiges Testmodell; Lauf mit dem Modell der Veröffentlichung fehlt
+Gleiches Foto, gleiches Ergebnis | 1 | 1 | ? | ? | ? | Dreimal gleiches Foto: gleiches Muster; Veränderung erst ab deutlichem Abstand | u | Gemessen 29.11., Dichte streut, bleibt unter der Meldeschwelle
+Prüft, ob zwei Fotos vergleichbar sind (Licht, nass, Winkel) | 0 | 0 | 0 | 2 | 0 | Warnkarte „nicht vergleichbar“ mit Tipp, dann kein Trend | y | Im Code mit Test; Testpaar hell/dunkel und nass/trocken nicht gemessen
+## Daten
+Fotos bleiben privat | ? | ? | ? | ? | ? | Nur zur Auswertung übertragen, nichts gespeichert; Behandlungen bleiben auf dem iPhone | u | Abfang-Test gegen das Datenblatt
+Einzelne Fotos und alles löschen | ? | 1 „Fotos nicht löschbar“ | ? | ? | ? | Einzelnen Check löschen, „Alle Daten löschen“ im Profil | u |
+
+# Funktionsumfang
+## Aufnehmen
+Feste Aufnahmepunkte am Kopf | ? | ? | ? | 3 vier Bereiche | 2 | Ansatz mit Ecken, Oberkopf, Wirbel; Rahmen und Regeln vor der Kamera | u |
+Nahaufnahme von Kopfhaut und Längen | ? | 2 | 2 | ? | ? | Nahaufnahme ohne Zone erlaubt, zählt nicht für den Verlauf | u | Im Testsatz beantwortet
+Ältere Galerie-Fotos mit Datum einlesen | ? | ? | ? | ? | ? | Alte Fotos einlesen, Verlauf beginnt nicht bei null | u | Vorbild Hairly
+## Einschätzen
+Haar-Wert als Zahl | 2 | 2 | 2 Ring 67/100 | 2 | ? | Bewusst nicht: springt von Foto zu Foto | x |
+Muster einordnen (Norwood für Männer, Ludwig für Frauen) | 2 | ? | ? | 2 | ? | Stufen-Leiste mit markiertem Bereich, „Schätzung aus Fotos“ | u |
+Begründung am eigenen Foto | 0 | 0 | 1 ein Satz insgesamt | ? | ? | Je Zone ein Satz mit sichtbarer Stelle | u | Eigenes
+Ehrlich „kein Unterschied erkennbar“ | 0 | 0 | ? | ? | ? | Veränderung erst ab deutlichem Abstand, sonst „unverändert“ | u | Test „Urteil ist ehrlich“
+Zustand von Haar und Kopfhaut (Spliss, Schuppen) | ? | 2 | 3 Struktur, Porosität | ? | ? | Feld „Zustand der Haare“, Antwort auf eigene Frage | u |
+Nachfragen zum Ergebnis | ? | ? | ? | ? | ? | Knopf „Nachfragen“, Antwort-Karte | u | Bild „4b-nachfragen“
+Ergebnis berichtigen („Haar war nass“) | ? | ? | ? | ? | ? | Check als nicht vergleichbar markieren, zählt dann nicht | u | Test
+Hautarzt-Hinweis bei plötzlichem oder fleckigem Ausfall | ? | ? | ? | ? | ? | „Plötzlich“ im Fragebogen und runde Stellen führen zum Hautarzt-Hinweis | u |
+## Vergleichen
+Zwei Termine nebeneinander | 2 | ? | 2 | ? | 2 | Zeitreise: zwei Daten wählen, nebeneinander | u |
+Vorher-Nachher übereinander (Regler) | ? | ? | 3 | ? | ? | Überblenden je Zone | u |
+Fotokalender (jedes Foto am Tag) | ? | ? | 3 Monats-Raster | ? | ? | Termine als Karten, Verlauf je Zone | y | Kein Monats-Raster; bei 4-Wochen-Takt nur wenige Fotos
+Verlaufskurve je Zone | 2 | 2 | 2 „beobachtet gegen erwartet“ | ? | 2 | Stufen je Check, Wechsel nur bei deutlichem Unterschied | u | Test „Diagramm widerspricht Ergebnis nie“
+## Pflege und Behandlung
+Routine zum Abhaken mit Serie | ? | ? | 3 morgens, abends, Serie | ? | 2 | Grund-Routine aus dem Fragebogen, jeder Schritt mit „weil“, Wochenfortschritt | u |
+Waschtage im Plan | ? | ? | 2 4-Wochen-Plan | ? | ? | Wäschen je Woche aus dem Fragebogen in der Routine | u |
+Behandlungen mit Beginn und Ende im Verlauf | ? | ? | ? | ? | 3 | Mittel, seit wann, bis wann; Linie im Verlauf und im Arzt-Blatt | u |
+Erinnerung nur, wenn nichts abgehakt ist | ? | ? | 2 | ? | 3 fragt nach 15 Minuten nach | Abend-Erinnerung schweigt, sobald heute etwas abgehakt ist | g | Mitteilungen nur am iPhone prüfbar
+Haarausfall festhalten (Haare in Bürste, Abfluss) | ? | ? | 2 | ? | ? | Kurz eintragen „heute viel / normal / wenig“, sichtbar im Verlauf | r | Bisher nicht geplant, neu aufgenommen
+Ziel wählen (dichter werden, Stand halten) | 2 | ? | 2 Ziel und Plan | ? | ? | Ziel im Fragebogen, Urteil misst sich daran | r | Bisher nicht geplant; heute nur „Was beschäftigt dich?“
+Etikett eines Pflegemittels prüfen | ? | ? | 2 Inhaltsstoffe erklärt | ? | ? | Etikett fotografieren, Inhaltsstoffe in einfachen Worten, nie Medikamente | o | „Später“ im Funktionsvergleich
+Kurz-Anleitungen (Waschen, Föhnen, Kopfhaut) | ? | ? | 2 acht Guides | ? | ? | Wenige kurze Anleitungen zur Pflege | r | Bisher nicht geplant, neu aufgenommen; niedrige Priorität
+Dosis-Erinnerung, Auskunft zu Medikamenten | ? | ? | ? | ? | 3 | Bewusst nicht: gehört zum Hautarzt | x |
+Frisuren und Farben ausprobieren | 2 | 2 | 3 60 Frisuren, 28 Farben | ? | ? | Bewusst nicht: anderes Produkt | x |
+
+# Drumherum
+## Dranbleiben
+Erinnerung im richtigen Takt | 1 tägliche Scans | ? | 2 wöchentlich | ? | 2 | Alle 4 Wochen (wählbar 6 oder 8), erklärt warum nicht täglich | g | Mitteilungen nur am iPhone prüfbar
+Abzeichen | ? | ? | 2 Serie | ? | ? | Acht Abzeichen, Serie bei der Routine | u |
+Kleines Fenster auf dem Startbildschirm (Widget) | ? | ? | ? | ? | ? | „Nächster Haar-Check“, klein und Sperrbildschirm | g | Gebaut, am iPhone ungeprüft
+## Weitergeben
+Blatt für den Hautarzt | 0 | 0 | 0 | 0 | 0 | PDF mit Fotos, Daten, Stufen, Behandlungen; immer frei | g | Gebaut; Teilen an andere Apps nur am iPhone prüfbar
+Ergebnis teilen | ? | ? | 2 | ? | ? | Ergebnis als Text mit Sicherheit | u |
+Bitte um Bewertung erst spät | ? | 1 bettelt vor dem Ergebnis | ? | ? | ? | Nie vor dem zweiten Termin | u |
+
+# Preis und Bezahlmodell
+## Preis
+Preis im Monat | etwa 5 $ je Woche | ? | ? | 9,99 € | 9,99 € | 8,99 € (Vorschlag) | o | Fehlt in PREISE.md; Code nennt 7,99 €; bei Apple noch nicht angelegt
+Preis im Jahr | ? | ? | ? | 48,99 € | 49,99 € | 39,99 € (Vorschlag) | o | Fehlt in PREISE.md; Code nennt 34,99 €
+## Fairness
+Kostenlos testen | 1 | 1 | ? | ? | ? | 7 Tage kostenlos, Abbuchungstag sichtbar | u |
+Kein Wochenabo, ein fester Preis | 1 Wochenabo, Zusatz-Scans kosten | ? | ? | 1 Wochenabo | 1 Wochenabo | Nur Monat und Jahr, kein Lockangebot | u |
+
+# Schutz
+## Verantwortung
+Ab 18, „keine medizinische Beratung“ | 1 Freigabe 4+, Kinder nutzen sie | ? | ? | ? | ? | Altersgrenze 18, Hinweis an jedem Ergebnis, Store-Einstufung 17+ | y | Store-Einstufung noch nicht gewählt
+Keine Mittel, Wirkstoffe, Kliniken empfehlen | 1 | ? | 2 | ? | 1 Medikamente abhaken | Nur „mit dem Hautarzt besprechen“ | u | Im Testsatz keine Medikamente genannt
+
+# Nischen-Zusatznutzen (das rechtfertigt die Spezialisierung)
+## Ehrlicher Verlauf über Monate
+Vergleich nur, wenn die Fotos vergleichbar sind | 0 | 0 | 0 | 1 | 0 | Licht, Winkel, nass oder trocken werden geprüft | y | Testpaare fehlen
+Takt von vier Wochen, offen begründet | 0 tägliche Scans | 0 | 0 | 0 | 0 | „Haar ändert sich nicht in Tagen“ | u |
+Für Frauen genauso (Scheitel, diffuse Ausdünnung) | 1 | ? | 2 | 1 | ? | Ludwig-Skala, Scheitelbreite | u |
+Schneller als ein neuer Chat mit ChatGPT | 0 | 0 | 0 | 0 | 0 | Vorlage vom letzten Mal, frühere Stufen, Behandlungen sind gemerkt | u | Direktvergleich mit ChatGPT ruht bis vor dem Einreichen
+
+@widerspruch Haar-Wert als Zahl (Hair Snap, Kera, HairKit) gegen ehrliches Urteil: Die Zahl springt von Foto zu Foto. Wir zeigen Stufen in Worten und melden eine Veränderung erst, wenn sie deutlich ist.
+@widerspruch Tägliche Scans und Fotokalender (Kera, Regrow AI) gegen den Takt des Haars: Haar ändert sich in Monaten. Wir fotografieren alle vier Wochen und haken täglich nur die Pflege ab.
+@widerspruch Frisuren und Farben ausprobieren (Kera, Hair Snap) gegen eine schmale App: Das wäre ein anderes Produkt. Wir bleiben beim Verlauf.
+@widerspruch Medikamente abhaken (Regrowl, TrackHair) gegen Schutz: Behandlungen halten wir mit Beginn und Ende fest, Dosis und Auskunft zu Mitteln gehören zum Hautarzt.

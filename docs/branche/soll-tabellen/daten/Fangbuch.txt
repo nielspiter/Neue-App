@@ -1,0 +1,109 @@
+@app Fangbuch
+@stand 2026-11-30
+@nische Fang fotografieren: Fischart, Länge, Schonmaß und Schonzeit des Bundeslands, dazu ein privates Fangbuch
+@lage direkt
+@text Private Fangbücher gibt es in Deutschland schon, und sie sind gut (LogIT, AngelStratege). Der deutsche Platzhirsch ALLE ANGELN setzt dagegen auf Gemeinschaft und Gewässerkarte. Foto-Erkenner haben einen schlechten Ruf. Niemand verbindet in Deutschland Foto, Schonmaß je Bundesland und Fangbuch; das macht nur FishVerify in den USA. Verglichen wird deshalb mit dem besten privaten Fangbuch (LogIT), dem deutschen Marktführer (ALLE ANGELN), dem Vorbild für den eigenen Beißindex (AngelStratege), dem Vorbild für „Foto plus Regel“ (FishVerify) und der weltweit größten Angel-App (Fishbrain).
+@punkte 85,7 von 100 (unabhängiger Prüfer, 30.11.), Produkt 34 von 34, Genauigkeit 3 von 8; nicht einreichbar
+@spalte LogIT | Deutschland / international | 4,8 Sterne (102 DE), geschrieben 4,9 | Monat 1,99 €, Jahr 9,99 €, einmalig 29,99 € | Bestes privates Fangbuch, Hauptvorlage
+@spalte ALLE ANGELN | Deutschland | 4,8 Sterne (8.688 DE) | Monat 3,99–4,99 €, Jahr 27,99–34,99 € | Marktführer in Deutschland, Gemeinschaft und Karte
+@spalte AngelStratege | Deutschland | 4,7 Sterne (30 DE), geschrieben 5,0 | Monat 1,99 €, Jahr 17,99 € | Eigener Beißindex, Angelwetter
+@spalte FishVerify | USA | 4,6 Sterne (2.261 USA) | Monat 6,99 €, Jahr 30,99–34,99 €, Scan-Pakete | Foto plus Regel nach Standort
+@spalte Fishbrain | international | 4,7 Sterne (77.807 USA), DE 4,2 | Monat 14,99–17,99 €, Jahr 89,99 € | Größte Angel-App weltweit
+@unserpreis Vorschlag: Monat 3,49 €, Jahr 24,99 €, 7 Tage kostenlos (etwa 10 % unter ALLE ANGELN; fehlt in PREISE.md, im Datenblatt der App stehen 4,99 € und 24,99 €)
+
+# Design und Optik
+## Erscheinungsbild
+Ruhig, aufgeräumt, gut lesbar am Wasser | 2 | 1 voll, Gemeinschaft | 1 viel Zahlen-Sprache | ? | ? | Oliv-Akzent, Karten, Urteil groß ganz oben, hell und dunkel lesbar | g | Urteil von Niels am iPhone steht aus
+Eigenes Gesicht | 2 | 2 | 1 | 2 | 2 | Messbrett mit Schonmaß als rote Linie, echtes Fischfoto auf der Fangkarte | u |
+## Tonfall
+Angler-Sprache, sachlich, ohne Druck | 3 „von Anglern gebaut“ | 2 | 2 | ? | 2 | Kurze Hinweise, „ohne Gewähr, Gewässerregeln gehen vor“ | u |
+
+# Usability
+## Einstieg
+Erster Fang ohne Bezahlen | 2 unbegrenzt loggen | 2 | ? | 1 Scan-Pakete | ? | 3 Fänge gratis bestimmen, Fangbuch unbegrenzt frei | u |
+Ohne Konto nutzbar | 3 privat | 1 Anmeldung scheitert | 2 | ? | 1 Anmeldung scheitert | Kein Konto, sofort los | u |
+Deutsch, deutsche Fischnamen | 2 | 2 | 2 | 0 nur Englisch | 0 nur Englisch | Deutsch und Englisch, Namen wie „Döbel (Aitel)“ | u |
+## Alltag am Wasser
+Wenige Tipper bis zum gespeicherten Fang | 1 etwa 6–8 | ? | ? | ? | ? | Beim zweiten Mal 3 Tipper: Kamera, Auslöser, Speichern | y | Tipper nicht am Gerät gemessen
+Gewässer und Köder für den Tag einmal einstellen | ? | ? | ? | ? | ? | „Heute am Wasser“: jeder Fang übernimmt Gewässer und Köder | u |
+Eintragen ohne Netz | 3 | ? | 3 | ? | ? | Eintrag ohne Foto, Regel-Tabelle liegt auf dem iPhone | u |
+Keine Bitte um Bewertung mitten im Eintragen | 1 „bettelt um Bewertung“ | ? | ? | ? | ? | Nie während eines Eintrags | u |
+
+# Technik, Tempo, Verlässlichkeit
+## Auswertung
+Ergebnis in Sekunden | 0 kein Foto-Erkennen | 0 | 0 | 2 | ? | Fangkarte in wenigen Sekunden | g | Am echten iPhone noch nicht gemessen
+Foto-Erkennung trifft | 0 | 0 | 0 | 2 | ? | Art so gut wie ChatGPT, Verwechslungen ehrlich angezeigt | y | Kein Freigabe-Lauf mit echten Fotos; Modellwahl vor dem Einreichen
+Unsichere Art oder geschätzte Länge nie „grün“ | 0 | 0 | 0 | ? | ? | Grün nur mit bestätigter Art und selbst gemessener Länge | u | Eigenes, mit Tests belegt
+## Daten
+Daten nur auf dem iPhone, Stellen bleiben geheim | 3 privat | 1 Gemeinschaft | 2 | ? | 1 Gemeinschaft | Alles lokal; ein Test prüft jede Übertragung gegen das Datenblatt | u |
+Sicherung bei neuem iPhone | 2 iCloud | ? | ? | ? | ? | Fangbuch in Apples eigener Sicherung, ohne eigenes Konto | r | Bisher nicht geplant, neu aufgenommen
+
+# Funktionsumfang
+## Erkennen und Messen
+Art per Foto erkennen | 0 | 0 | 0 | 2 | ? | Art mit Merkmalen „woran erkannt“ | u |
+Verwechslungsarten mit Unterscheidungsmerkmal | 0 | 0 | 0 | ? | ? | „Doch eher …“ als Knöpfe, Ampel rechnet sofort neu | u | Eigenes
+Länge aus dem Foto | 0 | 0 | 0 | ? | ? | Nur mit Maßband im Bild, sonst ehrlich „bitte nachmessen“; Zusatzfoto mit Maßband oder Detail möglich | u |
+Gewicht | 2 in kg | ? | ? | ? | ? | Nur grob als „ca.“, nie als genaue Zahl | u |
+## Regeln
+Schonmaß und Schonzeit am Fang | 0 | 2 Verbote je Gewässer | 0 | 3 nach Standort, USA | ? | Schonmaß und Schonzeit des Bundeslands direkt auf der Fangkarte | u |
+Sofort-Urteil: mitnehmen oder zurücksetzen | 0 | 0 | 0 | 2 | 0 | Ampel „Darf mit“, „Zurücksetzen“, „Noch offen“ | u |
+Alle 16 Bundesländer geprüft | 0 | ? | 0 | 0 | 0 | Alle Länder mit Quelle und Prüfdatum | y | Geprüft sind 5 von 16; die anderen zeigen ehrlich „nicht geprüft“
+Eigene Vereins- oder Gewässerregel | ? | ? | ? | ? | ? | Eigene Regel je Art, die strengere zählt | u |
+Schonzeiten aller Arten im Überblick | ? | ? | ? | ? | ? | Schonzeiten-Kalender mit Quelle, „je nach Gewässer“ wo nötig | u |
+Erinnerung an Beginn und Ende der Schonzeit | ? | ? | ? | ? | ? | Mitteilung für die Zielfische | u |
+Gewässer-Seite mit Pegel und Wasserstand | 0 | 3 Pegel, Beißzeiten, Verbote | 0 | ? | ? | Pegel des eingetragenen Gewässers anzeigen | r | Bisher nicht geplant, neu aufgenommen; braucht fremde Daten, niedrige Priorität
+## Eintragen
+Fang mit Art, Länge, Datum ins Fangbuch | 3 | 2 | 3 | ? | 2 | Fangkarte, ein Knopf „Ins Fangbuch eintragen“ | u |
+Köder und Montage | 3 | ? | ? | ? | ? | Köder-Auswahl mit Lieblingsködern vorne, freies Feld „Montage“ | u |
+Zurückgesetzt oder entnommen | ? | ? | ? | ? | ? | Auswahl am Fang, Warnung wenn Entnahme laut Ampel falsch | u |
+Gewässer frei anlegen | 2 | 2 | 2 von Hand | ? | ? | Gewässer als Name, kein Standort nötig | u |
+Wetter und Luftdruck von selbst | 3 lädt automatisch | ? | 3 Angelwetter | ? | ? | Einmal beim Speichern über Apples Wetterdienst, sonst von Hand | g | Gebaut, am iPhone ungeprüft
+Mondphase zum Fang | 3 | ? | 2 | ? | ? | Aus dem Datum gerechnet | u |
+Wassertemperatur zum Fang | 2 Block „Wasser“ | ? | ? | ? | ? | Feld Wassertemperatur am Fang, von Hand | r | Bisher nicht geplant, neu aufgenommen
+Mehrere Fotos je Fang | 3 bis 8 Fotos | ? | ? | ? | ? | Bis vier Fotos je Fang speichern | r | Bisher nicht geplant; heute wird ein Foto je Fang gespeichert
+Tage ohne Fang mitzählen | 2 Schneidertage | ? | 2 | ? | ? | Angeltag ohne Fang mit einem Tipp, zählt in Erfolgsquote und Beißindex | o | In funktionen/Fangbuch.md zur Übernahme vorgesehen, nicht gebaut
+## Auswerten
+Rekorde und Statistik je Art | 3 Bestwerte je Art | 1 erst nach 3 geteilten Fängen | 3 | ? | 2 | Rekorde nur aus gemessenen Längen, Schnitt, Abzeichen | u |
+Bester Köder | 3 | ? | ? | ? | ? | „Was wirklich fängt“: Köder je Art | u |
+Highlights: bester Platz, Erfolgsquote, Fänge je Stunde | 3 | ? | 2 | ? | ? | Bestes Gewässer, Fänge je Angeltag, beste Stunde | y | Bester Köder und Tageszeit gebaut; bester Platz und Erfolgsquote fehlen
+Eigener Beißindex aus den eigenen Fängen | 2 eigene Prognose | 2 Beißzeiten | 3 | 0 | ? | „Wann es bei dir beißt“: Tageszeit, Monat, Mond, Luftdruck; ausdrücklich keine Vorhersage | u |
+Private Karte der eigenen Plätze | 2 | 3 öffentlich | ? | ? | 3 | Eigene Plätze als Punkte, nie geteilt | o | In funktionen/Fangbuch.md zur Übernahme vorgesehen; braucht Standort, heute bewusst ohne
+Gewässerkarte fremder Stellen | 0 | 3 | 0 | ? | 3 gelobt | Bewusst nicht: braucht Gemeinschaft und legt Plätze offen | x |
+## Dranbleiben
+Saisonziele und Abzeichen | ? | ? | ? | ? | ? | Ziele als Zeitleiste, Abzeichen ohne Druck | u |
+Kleines Fenster auf dem Startbildschirm (Widget) | ? | ? | ? | ? | ? | Widget „nächste Schonzeit“ und „Fänge dieses Jahr“ | o | In funktionen/Fangbuch.md als „später (Kern)“ vermerkt
+Gemeinschaft, Rangliste, Forum | 0 | 3 | 0 | 0 | 2 | Bewusst nicht: privat ist unser Versprechen | x |
+
+# Drumherum
+## Verlauf und Weitergeben
+Fangbuch nach Angeltagen, Filter nach Art | 3 Suche nach Art | 2 | 2 | ? | 2 | Fangbuch nach Tagen, Filter nach Art, Jahreszahlen oben | u |
+Fang teilen | ? | 3 | ? | ? | 2 | Fangkarte als Bild, nie mit Ort | u |
+Jahresliste für Verein oder Fangkarte | 0 | 0 | 0 | ? | ? | Jahr je Gewässer und Art zusammengefasst, frei | y | Als Text gebaut; PDF oder Tabelle fehlt (Soll V4)
+
+# Preis und Bezahlmodell
+## Preis
+Preis im Monat | 1,99 € | 3,99–4,99 € | 1,99 € | 6,99 € | 14,99–17,99 € | Vorschlag 3,49 € | g | Nicht in PREISE.md; bei Apple noch anlegen und prüfen
+Preis im Jahr | 9,99 € oder einmalig 29,99 € | 27,99–34,99 € | 17,99 € | 30,99–34,99 € | 89,99 € | Vorschlag 24,99 € | g | Soll nennt höchstens rund 20 € im Jahr; Niels entscheidet
+## Fairness
+Kostenlos testen | ? | ? | ? | ? | ? | 7 Tage kostenlos, Abbuchungstag sichtbar | u |
+Fangbuch ohne Abo führbar | 2 | 2 | ? | 1 | ? | Fangbuch, Rekorde, Jahresliste ohne Abo; bezahlt wird nur das Foto-Erkennen | u |
+Einmalkauf statt Abo | 3 einmalig 29,99 € | 0 | 0 | 1 Scan-Pakete | 0 | Einmal kaufen, für immer | o | Im Soll als Entscheidung von Niels; PREISE.md sieht nur Abos vor, Widerspruch klären
+Wenige, klare Stufen, keine Zusatzkäufe | 2 | 2 | 3 | 1 Pakete dazu | 2 | Zwei Stufen, kein Wochenabo, keine Einzelteile | u |
+
+# Schutz
+## Verantwortung
+Hinweis „ohne Gewähr“, Quelle und Ablaufdatum der Tabelle | 0 | ? | 0 | ? | 0 | Quelle, Prüfdatum, Ablauf; danach „nicht geprüft“ statt alter Regel | u | Eigenes; Haftung rechtlich noch offen
+Schonender Umgang mit dem Fisch | ? | ? | ? | ? | ? | Kurze Hinweise: schnell sein, feuchte Hände, schonend zurücksetzen | u |
+
+# Nischen-Zusatznutzen (das rechtfertigt die Spezialisierung)
+## Was keine Angel-App in Deutschland bietet
+Ampel am Wasser für Deutschland: Art, Länge, Regel in einem Blick | 0 | 0 | 0 | 2 nur USA | 0 | Urteil oben, darunter Länge und Regel mit Quelle | u |
+Entnahmefenster (Hessen) | 0 | ? | 0 | ? | 0 | „Über dem Entnahmefenster: zurücksetzen“ | u |
+Strengere Regel der Verwechslungsart bis zur Bestätigung | 0 | 0 | 0 | ? | 0 | Bei Hecht oder Zander unsicher: es zählt die strengere Regel | u |
+Alles in einer App: Fangbuch, Schonzeiten, Foto | 1 drei getrennte Apps | 1 | 1 | 1 kein Fangbuch-Schwerpunkt | 1 | Eine App, eine Bezahlung | u |
+Privat ohne Konto und trotzdem mit Foto-Erkennung | 0 kein Foto | 0 | 0 | ? | 0 | Kein Konto, nichts auf Servern | u |
+
+@widerspruch Gemeinschaft und Gewässerkarte (ALLE ANGELN, Fishbrain) gegen privates Fangbuch (LogIT): Wir bleiben privat. Gemeinschaft legt Plätze offen und braucht ein Konto; genau das schätzen die Nutzer von LogIT.
+@widerspruch Volles Eintragen mit vielen Feldern (LogIT) gegen schnelles Eintragen am Wasser: Das Foto füllt Art und Länge vor, Gewässer und Köder kommen aus „Heute am Wasser“. Weitere Felder nur freiwillig.
+@widerspruch Gewicht als Zahl (LogIT) gegen Ehrlichkeit: Aus einem Foto lässt sich das Gewicht nicht sicher schätzen. Es steht nur als „ca.“ da und zählt für keinen Rekord.
+@widerspruch Abo (ALLE ANGELN, Fishbrain) gegen Einmalkauf (LogIT): Fangbuch ohne Abo frei, nur das Foto-Erkennen kostet. Ob es zusätzlich einen Einmalkauf gibt, entscheidet Niels.

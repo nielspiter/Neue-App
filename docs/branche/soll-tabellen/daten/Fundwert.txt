@@ -1,0 +1,105 @@
+@app Fundwert
+@stand 2026-11-30
+@nische Fund vom Flohmarkt, Dachboden oder aus dem Erbe fotografieren: Was ist das, was ist es wert, was prüfe ich als Nächstes; dazu alte Möbel: behalten, herrichten oder verkaufen
+@lage direkt
+@text Hier gibt es echte Größe (AntiqSnap über 31.000 Bewertungen), aber die Sterne täuschen: Geschriebene deutsche Bewertungen liegen teils bei 1,4. Drei Klagen kehren überall wieder: Wert falsch oder zu hoch, jedes Foto ein anderes Ergebnis, Testphase wird zur Jahresrechnung. Verglichen wird mit der größten App (AntiqSnap), der Hauptvorlage mit deutscher Oberfläche (Curio), der besten Umsetzung der ehrlichen Grenze („Antiquitäten erkennen per Foto“, klein und neu), der deutschen Flohmarkt-App mit Verkaufstext (FlohmarktDealer) und, für den Bereich Möbel aus dem früheren Möbelwert, WoodSense (Holz erkennen, Herrichten). Reine Möbel-Erkenner sind klein und schwach; Collectibles.com (Sammlung mit Wertverlauf) fließt über die Übernahme-Liste ein.
+@punkte 85,4 von 100 (unabhängiger Prüfer, Nachtrag 30.11.), Genauigkeit 4 von 8; nicht zum Einreichen freigegeben (Lauf, iPhone-Test, Rechtsprüfung, Ja des Inhabers fehlen)
+@spalte AntiqSnap | USA / international | 4,7 Sterne (31.538 USA), DE 4,4 (403), geschrieben DE 1,4 | 3,99 bis 44,99 € in vier Stufen | Größte App der Nische
+@spalte Curio | USA / international | 4,8 Sterne (17.815 USA), DE 4,7 (37), geschrieben 4,1 | 3,99 bis 35,99 € in sieben Stufen | Hauptvorlage: klarer Ablauf, deutsche Oberfläche
+@spalte Antiquitäten erkennen per Foto | Deutschland | 5,0 Sterne (2 DE, 3 USA) | Woche 3,99 €, Jahr 34,99 € | Beste ehrliche Umsetzung: Sicherheit, Zustand, Preise je Weg
+@spalte FlohmarktDealer | Deutschland | 4,7 Sterne (14 DE) | Pro: Monat 4,99 €, Jahr 44,99 €; Premium 14,99 / 134,99 € | Wert plus fertiger Verkaufstext
+@spalte WoodSense | international | 4,7 Sterne (25.179 USA), DE 4,7 (911), geschrieben 3,3 | 3,99 bis 44,99 € | Holz erkennen, Herrichten (Bereich Möbel)
+@unserpreis Vorschlag (fehlt in PREISE.md): Monat 4,49 €, Jahr 31,99 €, 7 Tage kostenlos, dazu 3 Gratis-Einschätzungen; APP.md nennt bisher 7,99 / 34,99 €
+
+# Design und Optik
+## Erscheinungsbild
+Ergebnis mit Marken oben, Blöcke darunter | 2 „sieht schön aus“ | 3 Preis, Herkunft, Epoche oben | ? | ? | ? | Wert, Zeit, Bestimmung oben; erster Satz ehrlich („im Stil von“) | u |
+Sammlung wie ein Katalog | ? | 2 Kacheln je Sammlung | ? | ? | ? | Vitrine und Zeitstrahl nach Jahrhunderten | u |
+Gesamtwert nicht als Kaufargument | ? | ? | ? | ? | ? | Summe klein, als Spanne, unklare Stücke daneben gezählt | u |
+
+# Usability
+## Einstieg
+Erst ausprobieren, dann zahlen | ? | 1 „Not Free at ALL“ | ? | ? | ? | 3 ganze Einschätzungen gratis, auch am Flohmarkt | u |
+Deutsch und Euro | 2 | 2 | 3 | 3 | 2 | Deutsch und Englisch, Euro | u |
+Bild aus den Fotos auswerten | ? | 1 geht nicht mehr | ? | ? | ? | Kamera oder Foto aus einer Anzeige | u |
+## Ablauf
+Wenige Tipper bis zum Ergebnis | ? | 3 etwa 1–2 | ? | ? | ? | Höchstens 4 Tipper bis zum abgelegten Stück | y | Heute etwa 5, geschätzt, nicht gemessen
+Eigenes Wissen ergänzen | ? | ? | ? | ? | ? | „Du weißt mehr? Angaben ergänzen“, neu einschätzen | u |
+
+# Technik, Tempo, Verlässlichkeit
+## Auswertung
+Erkennt Art, Zeit, Marke richtig | 1 „Limoges als japanisch“ | 1 „often wrong“ | ? | ? | ? | Richtige Art und Zeit; Marke nur, wenn im Foto lesbar | y | Kein gültiger Lauf seit den Änderungen; Möbel nie gegen Testfotos; Modellwahl vor dem Einreichen
+Wert nicht überhöht | 1 | 1 „overestimates price“ | 3 „keine echten Verkäufe“ | 2 | ? | Breite Spanne, Alltagsware unter 100 €, unklarer Wert bleibt offen | y | Regeln getestet, echte Fotos nicht nachgemessen
+Gleiches Stück, gleiches Ergebnis | ? | ? | ? | ? | ? | Feste Preisstufen, gleiches Urteil beim Speichern | y | Feste Stufen getestet; Streuung bei echten Fotos (zuletzt bis 38 %) nicht nachgemessen
+Am Stand schnell | ? | 1 zu langsam für Auktionen | ? | ? | ? | Urteil am Flohmarkt in unter 10 Sekunden | g | Am iPhone nicht gemessen
+## Daten
+Nur Nötiges verlässt das iPhone | ? | ? | ? | ? | ? | Stand-Preis, Kaufpreis, Notizen bleiben auf dem iPhone; Test prüft jede Anfrage | u |
+
+# Funktionsumfang
+## Aufnahme
+Geführte Zusatzfotos (Marke, Unterseite, Schäden) | ? | ? | ? | ? | ? | Hauptfoto plus drei Zusatzfotos mit Ansage | y | Gebaut; in keinem Prüfer-Bild zu sehen
+## Bestimmen
+Art, Zeit, Stil, Material mit Begründung | 2 | 2 | 3 | ? | ? | Jede Angabe mit „Erkannt an“ | u |
+Sicherheit in Worten mit Grund | ? | ? | 3 | ? | ? | Zwei Stufen: „Was ist es“ und „Was ist es wert“ | u |
+„Könnte auch sein“ | ? | ? | 3 | ? | ? | Höchstens zwei andere Deutungen mit Grund | u |
+Original, Nachbau oder „im Stil von“ | ? | ? | 2 „was stimmig wirkt“ | ? | ? | Ehrlich bis „am Foto nicht zu klären“, Nachbau-Risiko | u |
+Merkmal-Checkliste mit Belegfotos | ? | ? | ? | ? | ? | Darauf achten Kenner: abhaken, Belegfoto je Merkmal | u |
+Holzart erkennen (Möbel) | ? | ? | ? | ? | 3 | Holzart als eigene Zeile mit Sicherheit | u |
+Geschichte zum Stück | ? | 2 Hersteller, Epoche, Stil | ? | ? | ? | Kurzer eigener Block, drei Sätze | y | Nur auf Nachfrage im Chat, kein eigener Block
+## Wert
+Spanne statt einer Zahl | 1 | 1 feste Zahl | 3 | 2 Spanne und Schnitt | ? | Nur Spannen auf festen Stufen | u |
+Wert nach Zustand in Stufen | ? | ? | 3 gut, mäßig, abgenutzt | ? | ? | Stufen mit eigenem Stück markiert | u |
+Preise je Verkaufsweg | ? | ? | 3 Schnell, Auktion, Versicherung | 2 | ? | Flohmarkt und privat gegen Händler und Auktion | u |
+Versicherungswert | ? | ? | 2 | ? | ? | Bewusst nicht: braucht ein Gutachten, rechtlich heikel | x |
+Ähnliche Angebote zum Selbst-Prüfen | ? | 2 Angebote mit Fotos | ? | 2 | ? | Knopf „Verkaufte Stücke ansehen“, eigener Preis eintragbar | y | Nur Link nach außen; Treffer mit Fotos in der App fehlen
+Ansage „ab hier lohnt ein Gutachter“ | ? | ? | ? | ? | ? | Ab 500 € oder bei „unklar“, mit passender Stelle | u |
+## Flohmarkt
+Lohnt sich der Kauf am Stand? | ? | 1 | ? | ? | ? | Preis am Stand eingeben, Urteil auf dem iPhone gerechnet, grün nur mit Beleg | u |
+Freundliches Gegenangebot | ? | ? | ? | ? | ? | Gegenangebot unter dem Stand-Preis | u |
+## Möbel
+Behalten, herrichten oder verkaufen, mit Rechnung | ? | ? | ? | ? | 1 Ideen ohne Rechnung | Wert jetzt, Kosten, Wert danach; selbst oder Werkstatt | u |
+Warnung: Herrichten kann den Wert mindern | ? | ? | ? | ? | 1 Restaurieren ohne Warnung | Originaloberfläche sperrt „Restaurieren“ | u |
+Bau-Anleitungen und Deko-Ideen | ? | ? | ? | ? | 2 Pläne passen nicht | Bewusst nicht: anderes Produkt | x |
+## Verkaufen
+Fertiger Verkaufstext | ? | ? | ? | 3 | ? | Ehrlicher Text ohne Echtheitsaussage, Mängel immer drin, bei Möbeln mit Maßen | u |
+Beste Plattform | ? | ? | ? | 3 | ? | Bester Weg zuerst, Gebühr des Auktionshauses genannt | u |
+Anfrage ans Auktionshaus | ? | ? | ? | ? | ? | Sachliche Anfrage mit offenen Punkten | u |
+
+# Drumherum
+## Verwalten
+Sammlung mit Foto, Datum, Wert | 2 | 2 | ? | ? | ? | Sammlung nach Art, Zeit, Möbel getrennt | u |
+Eigene benannte Sammlungen | ? | 3 „Meine Sammlungen“ | ? | ? | ? | Sammlung selbst benennen („Omas Porzellan“) | o | In der Übernahme-Liste, nicht gebaut
+Sortieren nach Wert und Datum | ? | ? | ? | ? | ? | Neueste, Wert, Name, älteste | u |
+Fragen zum Stück | 2 „Ask AI“ | 2 | ? | ? | ? | „Frage zum Stück“ mit Verlauf und Vorschlägen | u |
+Erinnerungen | ? | 2 Sammel-Ziele | ? | ? | ? | Erinnerung an offene Prüfungen | o | Soll wartet auf den Familien-Baustein aus Wiederwert
+Wert-Verlauf der Sammlung | 2 | ? | ? | ? | ? | Kurve aus eigenen Einschätzungen | o | Soll wartet auf den Familien-Baustein aus Wiederwert
+## Weitergeben
+Bestandsliste und Sicherung als Datei, gratis | ? | ? | ? | ? | ? | Liste teilen, Sicherung speichern und laden, auch Möbel | u |
+Mappe für den Gutachter | ? | ? | ? | ? | ? | Mappe mit Angaben, Prüfungen, Hinweis „keine Echtheitsprüfung“ als PDF | y | Als Text gebaut; PDF fehlt (Kern)
+Ergebnis teilen | ? | 2 | ? | ? | ? | Teilen aus dem Stück | u |
+
+# Preis und Bezahlmodell
+## Preis
+Preis im Monat | 3,99–44,99 € (vier Stufen) | 3,99–35,99 € (sieben Stufen) | Woche 3,99 € | 4,99 € | 3,99–44,99 € | Vorschlag 4,49 € | y | Fehlt in PREISE.md; Entscheidung des Inhabers offen
+Preis im Jahr | ? | ? | 34,99 € | 44,99 € | ? | Vorschlag 31,99 € | y |
+## Fairness
+Ehrliche Testphase, Kündigen leicht | ? | 1 Abo-Ärger | ? | ? | ? | 7 Tage kostenlos, Abbuchungstag sichtbar, Kündigen im Profil | u |
+Wenige Stufen, kein Wochenabo | 1 vier Stufen | 1 sieben Stufen | 1 Wochenabo | 2 | ? | Monat und Jahr; Sammlung, Liste, Sicherung immer gratis | u |
+Einmalkauf für Erben | ? | ? | ? | ? | ? | Paket „Haushaltsauflösung“ oder Tagespass | o | Entscheidung des Inhabers offen
+
+# Schutz
+## Ehrlichkeit
+Kein Echtheits-Urteil | 1 | ? | 2 | ? | ? | Nie „echt“ oder „Original“; kein Künstler ohne lesbare Signatur | u |
+Kein Kaufrat bei unklarem Wert | ? | ? | ? | ? | ? | Bei „unklar“ kein „Schnäppchen“, nur der nächste Prüfschritt | u |
+
+# Nischen-Zusatznutzen (das rechtfertigt die Spezialisierung)
+## Was eine allgemeine KI oder Google Lens nicht bietet
+Kaufgrenze am Flohmarkt | 0 | 0 | 0 | 0 | 0 | „Lohnt sich bis etwa …“, gelb „wenn echt“ | u |
+Nächster Prüfschritt statt Urteil | ? | ? | ? | ? | ? | Ein klarer Schritt: „Marke auf dem Boden fotografieren“ | u |
+Stück wird über die Zeit sicherer | ? | ? | ? | ? | ? | Abgehakte Merkmale und Belegfotos bleiben bei neuer Einschätzung | u |
+Möbel und Kleinkram in einer App | ? | ? | ? | ? | ? | Eigener Bereich Möbel mit eigener Summe | u |
+
+@widerspruch Eine große, feste Zahl (Curio, AntiqSnap) gegen Ehrlichkeit („Antiquitäten erkennen per Foto“): Unsere Läufe streuten bis 38 %. Wir zeigen nur Spannen auf festen Stufen, und ein unklarer Wert bleibt offen.
+@widerspruch Versicherungswert (Antiquitäten erkennen per Foto) gegen Rechtslage: Ein Wert für Versicherung oder Nachlass braucht ein Gutachten. Wir zeigen privat und Händler und sagen, ab wann ein Gutachter lohnt.
+@widerspruch Restaurieren und Bau-Ideen (WoodSense) gegen Werterhalt: Herrichten kann den Wert mindern. Wir rechnen „behalten, herrichten, verkaufen“ und sperren „Restaurieren“ bei erhaltenswerter Originaloberfläche.
+@widerspruch Ähnliche Angebote mit Fotos in der App (Curio) gegen „nur lokal, keine fremden Daten“: Wir führen mit einem Knopf zu verkauften Stücken und lassen den Nutzer selbst vergleichen.

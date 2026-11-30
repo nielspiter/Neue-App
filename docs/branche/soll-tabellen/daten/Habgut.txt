@@ -1,0 +1,104 @@
+@app Habgut
+@stand 2026-11-30
+@nische Raum fotografieren: Hausrat-Liste mit Foto, Wert und Beleg für die Hausratversicherung, Schadensliste im Ernstfall
+@lage direkt
+@text Es gibt gute, beliebte Inventar-Apps, aber keine ist für den deutschen Versicherungsfall gebaut, und fast alle sind englisch. Die schlimmste Klage im Feld ist Datenverlust, die zweite eine Grenze erst nach getaner Arbeit; Monatsabos für etwas, das man einmal im Jahr braucht, werden übel genommen. Verglichen wird mit der beliebtesten Inventar-App im deutschen Store (Home Contents, Hauptvorlage, einmalig 6,99 €), der deutschen App mit dem gründlichsten Export (Retinelle), der einzigen mit Versicherungs-Abgleich und Beleg-Auslesen (Under My Roof), der App mit den besten geschriebenen Noten unter den Abo-Apps (Everspruce) und der größten Inventar-App (Sortly, eigentlich für Betriebe).
+@punkte 79,1 von 100 (unabhängiger Prüfer, 30.11.), Genauigkeit 3 von 8; nicht zum Einreichen freigegeben
+@spalte Home Contents | international | 4,7 Sterne (137 DE, 1.467 USA), geschrieben DE 4,7 | einmalig 6,99 € | Hauptvorlage: „erst aufnehmen, später ordnen“
+@spalte Retinelle | Deutschland / international | 4,9 Sterne (11 DE, 312 USA), geschrieben 4,8 | Monat 5,69 €, Jahr 39,90 € | Deutsch, ohne Konto, gründlichster Export
+@spalte Under My Roof | USA | 4,7 Sterne (545 USA), DE 4,2 (16), geschrieben DE 3,1 | Monat 5,99 €, Jahr 39,99 € | Versicherungs-Abgleich, Beleg auslesen, Schadensfälle
+@spalte Everspruce | USA | 4,7 Sterne (481 USA, 9 DE), geschrieben 4,6 | Monat 6,49–9,99 €, Jahr 47,99–59,99 € | Beste Noten unter den Abo-Apps
+@spalte Sortly | international | 4,7 Sterne (9.595 USA), DE 4,5 (104), geschrieben DE 3,4 | Monat 5,49 oder 54,99 €, Jahr 49,99 oder 499,99 € | Größte Inventar-App (für Betriebe)
+@unserpreis Monat 4,99 €, Jahr 35,99 €, 7 Tage kostenlos, dazu 5 Gratis-Raumfotos; Eintragen von Hand, Export und Sicherung immer frei
+
+# Design und Optik
+## Erscheinungsbild
+Ruhige Gegenstand-Seite | 3 ruhige Liste, farbige Marken | ? | ? | ? | ? | Alle Felder ruhig untereinander, Blättern mit Pfeilen | u |
+Echte Fotos tragen die Liste | 2 kleines Foto je Zeile | 2 Raster oder Liste | ? | ? | ? | Foto je Eintrag; Beispiel mit echten Raumfotos | y | Beispiel zeigt eine blaue Fläche statt eines Raumfotos
+Raster-Ansicht | ? | 2 Raster oder Liste | ? | ? | ? | Wahlweise Raster mit großen Fotos | o | Im Soll als fehlend geführt
+
+# Usability
+## Einstieg
+Grenzen von Anfang an sichtbar | 2 25 Gegenstände frei | ? | ? | 1 „50 frei, früher mehr“ | ? | Plan-Seite „Was gratis ist“ vor dem ersten Foto | u |
+Erstes Raum-Ergebnis vor der Bezahlseite | ? | ? | ? | ? | ? | Kamera sofort nach dem Plan, 5 Gratis-Raumfotos | u |
+Ohne Konto | 2 | 3 | ? | ? | 1 Konto | Kein Konto | u |
+Deutsch | 0 | 3 | 0 | 0 | 0 | Deutsch und Englisch | u |
+## Ablauf
+Erst aufnehmen, später ordnen | 3 „Capture First“ | 3 | ? | ? | ? | „Nur Fotos ablegen“, kein Pflichtfeld | u |
+Serienaufnahme: Kamera bleibt offen | 3 jeder Auslöser ein Gegenstand | ? | ? | ? | ? | Serienaufnahme im Raum | u |
+Wenige Tipper je neuem Gegenstand | 3 etwa 22 für 20 Stücke | ? | 1 unausgereift | ? | 1 | Höchstens 6 Tipper mit Beleg | y | Nicht am Gerät gezählt
+Einfache Bedienung | 2 | ? | 1 | ? | 1 | Vier Reiter: Übersicht, Räume, Versicherung, Profil | y | Prüfer: Knopf „Raum erfassen“ schwebt über Inhalt; „Abo kündigen“ im Profil nicht zu sehen
+
+# Technik, Tempo, Verlässlichkeit
+## Auswertung
+Mehrere Gegenstände aus einem Raumfoto | 0 | 0 | 2 Gegenstände aus Fotos | 0 | 0 | Raumfoto ergibt Vorschlagsliste zum Abhaken | y | Kein Lauf mit echten Raumfotos; Modellwahl vor dem Einreichen
+KI füllt Bezeichnung, Marke nur wenn lesbar | 0 alles von Hand | ? | 2 | ? | ? | Bezeichnung, Warengruppe, Wert; Marke nur, wenn lesbar | y | Erfundene Marken nicht gemessen
+Unsicheres bleibt offen | ? | ? | ? | ? | ? | Nur sicher Erkanntes vorab angehakt; „Noch offen: … unsicher geschätzt“ überall | u |
+## Daten
+Kein Datenverlust | 1 speichert nicht beim Abgleich | 2 Tipps zur Sicherung | ? | 1 „Inventar weg“ | 1 „alles gelöscht“ | Sicherungsdatei, auf zweitem Gerät vollständig, alte Fassungen lesbar | u |
+Automatische Sicherung | 2 | 3 automatisch | ? | ? | ? | Still beim Verlassen in den App-Ordner | g | Gebaut; am iPhone nicht geprüft
+Sperre mit Face ID | 2 | ? | 2 | ? | ? | Sperre beim Öffnen und im Hintergrund | y | Deckt Kamera und Bezahlseite nicht ab (Wunsch an den Kern)
+Nur Raumfoto verlässt das iPhone | ? | 2 ohne Netz | 2 auf dem Gerät | ? | 1 Cloud-Konto | Beleg und Kaufdaten nur auf dem iPhone gelesen | y | Abfang-Test für das Datenblatt fehlt
+
+# Funktionsumfang
+## Erfassen
+Felder: Seriennummer, Kaufdatum, Kaufpreis, Beleg, Raum | 3 | 2 | 3 | 2 | 2 | Alle Felder plus Anzahl, Zustand, Notiz | u |
+Garantie mit Ablauf und Erinnerung | 3 rotes „Expired“ | ? | ? | ? | ? | Garantie bis, Mitteilung 30 Tage vorher | u |
+Beleg fotografieren, Kaufdaten auslesen | ? | ? | 3 | ? | ? | Datum, Betrag, Händler vorschlagen, nur auf dem iPhone | u |
+Mehrere Fotos je Gegenstand | 3 | 2 | ? | ? | ? | „Weitere Fotos“, auch in Sicherung und PDF | u |
+Duplizieren | 2 | ? | ? | ? | ? | Gegenstand duplizieren | u |
+Eigene Felder | ? | 2 mit Sortieren und Filtern | ? | ? | 2 | Eigene Felder anlegen | o | Im Soll als fehlend geführt
+Strichcode scannen | 1 fehlt laut Nutzern | ? | ? | ? | 2 | Bewusst nicht: die KI liest das Foto | x |
+## Wert
+Heutiger Wert getrennt vom Kaufpreis | ? | ? | ? | ? | ? | Eigene Angabe, KI-Schätzung, laut Beleg je Zeile getrennt | u |
+Keine scheingenauen Summen | ? | ? | ? | ? | ? | Summe mit Schätzanteil gerundet und mit „etwa“ | u |
+Auswertung nach Warengruppe | ? | ? | ? | ? | ? | „Wo der Wert steckt“ | u |
+## Versicherung
+Liste neben der Versicherungssumme | 0 | 0 | 3 „richtig versichert?“ | 0 | 0 | Liste neutral neben der Summe aus dem Vertrag, kein Urteil | u |
+Wertsachen-Grenze | ? | ? | 2 Grenzen je Gruppe | ? | ? | Wertsachen nach Art getrennt | u |
+Schadensfall-Liste | 0 | 0 | 2 Schadensfälle | 0 | 0 | Stücke antippen, PDF mit Liste für Versicherer und Polizei | u |
+## Ordnen
+Suche über alle Felder | 2 auch per Strichcode | ? | ? | ? | 2 | Name, Marke, Seriennummer, Notiz, Raum | u |
+Kluge Listen und Filter | 3 „ohne Wert“, Garantien | ? | ? | ? | ? | Ohne Beleg, Wertsachen, ohne Wert, Garantie | u |
+Suche in normaler Sprache | ? | ? | ? | ? | ? | „Wo ist meine Kamera?“ | o | Nur als „später“ notiert
+Mehrere Wohnungen | 3 drei Ebenen | ? | ? | ? | 2 | Bewusst nicht: ein Haushalt | x |
+Kisten mit QR-Code | ? | ? | ? | ? | 2 | Bewusst nicht: anderes Produkt (Ordnung, nicht Versicherung) | x |
+Verbleib: verkauft, verschenkt, entsorgt | ? | ? | 2 | ? | ? | Eintrag als „nicht mehr da“ markieren, bleibt im Verlauf, fällt aus der Summe | r | Bisher nicht geplant, neu aufgenommen; heute nur Löschen
+Verleih und Wartung | ? | 2 Verleih | 1 Wartung unausgereift | ? | ? | Bewusst nicht: lenkt vom Versicherungsfall ab | x |
+
+# Drumherum
+## Weitergeben
+PDF nach Räumen mit Fotos | 2 | 3 PDF einstellbar | ? | ? | 2 | PDF mit Fotos, Raum- und Gesamtsumme, Herkunft je Zeile, Vorschau | u |
+Bericht einstellbar | 2 nach Ort, Kategorie, Wert | 3 Aufbau, Bildgröße | ? | ? | ? | Nach Raum, Warengruppe, Wert; große Fotos, Belege | u |
+Tabelle | ? | 3 Tabelle | ? | ? | 2 | Tabelle, Formeln entschärft | u |
+Fotos und Belege als ZIP | ? | 3 ZIP je Projekt | ? | ? | ? | Alle Fotos je Raum mit Tabelle | u |
+Einzelbericht für teure Stücke | 2 | ? | ? | ? | ? | PDF je Gegenstand | u |
+Abgleich über eigene iCloud, Familie | 2 eigene iCloud | ? | ? | 2 Familie gemeinsam | 2 | Abgleich zwischen eigenen Geräten | o | Bewusst später; Datei weitergeben reicht zuerst
+## Wiederkommen
+Jährliche Erinnerung „Neues dazugekommen?“ | ? | ? | ? | ? | ? | Erinnerung nach dem ersten Raum, schaltbar | u |
+Erste Schritte und nächster Schritt | ? | 2 Tipps zum ersten PDF | ? | ? | ? | „Nächster Schritt“: Raum, Beleg, Sicherung | u |
+
+# Preis und Bezahlmodell
+## Preis
+Preis im Monat | – | 5,69 € | 5,99 € | 6,49–9,99 € | 5,49 oder 54,99 € | 4,99 € | g | Im Code hinterlegt; Preise bei Apple noch nachsehen
+Preis im Jahr | einmalig 6,99 € | 39,90 € | 39,99 € | 47,99–59,99 € | 49,99 oder 499,99 € | 35,99 € | g |
+## Fairness
+Export nie hinter der Bezahlschranke | 2 | ? | ? | 1 Grenze nach der Arbeit | 1 Export nur bezahlt | PDF, Tabelle, Sicherung immer frei, auch nach Abo-Ende | u |
+Preis passend zu seltener Nutzung | 3 einmalig | 1 Abo | 1 Monatsabo | 1 „Monatlich? Wirklich?“ | 1 | Einmalkauf (Vorschlag 9,99 €) neben dem Abo | o | Als Test-Vorschlag notiert, braucht das Ja des Inhabers
+Kostenlos testen, kein Wochenabo | 2 25 frei | ? | ? | 2 50 frei | 1 kein Geld zurück | 7 Tage kostenlos, Abbuchungstag sichtbar | u |
+
+# Schutz
+## Ehrlichkeit
+Kein „Versicherungswert“ oder „Nachweis“ | ? | ? | ? | ? | ? | Nur „geschätzt“; PDF sagt „Schätzung, kein Nachweis“ | u |
+Kein Urteil über den Versicherungsschutz | ? | ? | 2 sagt „richtig versichert?“ | ? | ? | „Habgut sagt nicht, ob deine Summe reicht“ | u |
+
+# Nischen-Zusatznutzen (das rechtfertigt die Spezialisierung)
+## Für den deutschen Versicherungsfall
+Ein Raumfoto ergibt viele Einträge | 0 | 0 | 1 | 0 | 0 | Vorschläge abhaken statt jeden Gegenstand einzeln | y | Wie oben: echte Raumfotos nicht gemessen
+Blatt für den deutschen Versicherer | 0 | 1 englisch | 1 US-Bezug | 0 | 0 | Beschreibung, Neuwert, Kaufpreis, Datum, Foto, Beleg; geschätzt und belegt getrennt | u |
+Schadensliste in Minuten | 0 | 0 | 2 | 0 | 0 | Mit Hinweis auf sofortige Meldung | u |
+
+@widerspruch Einmalkauf (Home Contents) gegen Abo (Retinelle, Under My Roof): Niels hat am 28.11. das Abo 10 % unter Retinelle gewählt; dafür bleiben Eintragen von Hand, Export und Sicherung immer frei. Ein Einmalkauf wird als Test vorgeschlagen.
+@widerspruch „Bin ich richtig versichert?“ (Under My Roof) gegen Ehrlichkeit: Eine geschätzte Liste kann die Versicherungssumme nicht prüfen. Wir stellen die Liste neutral neben die Summe und urteilen nicht.
+@widerspruch Abgleich über eigene iCloud (Home Contents) gegen Einfachheit und Datenverlust: Zuerst eine vollständige Sicherungsdatei, die auf einem zweiten Gerät nachweislich alles öffnet; der Abgleich kommt später.
+@widerspruch Verwaltung von Kisten, Wartung, Verleih (Sortly, Under My Roof, Retinelle) gegen Fokus: Das ist Ordnung, nicht Versicherung; wir lassen es weg.

@@ -1,0 +1,95 @@
+@app Leichtraum
+@stand 2026-11-30
+@nische Foto vom unordentlichen Raum: kleine Ausmist-Aufgaben, eine nach der anderen, und der Mensch entscheidet je Ding
+@lage direkt
+@text „Foto vom Zimmer, Plan in kleinen Schritten“ gibt es schon dreimal, alle aus den USA und für Menschen mit ADHS gedacht: Clean AI, „Zimmer aufräumen in Schritten“ und Mopkin. In Deutschland ist keine davon eingeführt. Geliebt wird hier Tody, ein ruhiger Putzplan ohne Foto. Verglichen wird deshalb mit den drei Foto-Apps (Clean AI mit deutschem Text, „Zimmer aufräumen“ mit Vorlesen, Mopkin als bester Ablauf) und den zwei beliebtesten Haushalts-Planern im deutschen Store (Tody, Tidy).
+@punkte 69,5 von 100 (unabhängiger Prüfer, 28.11., Fassung 3.2), nicht einreichbar
+@spalte Clean AI | USA / Deutschland | 4,7 Sterne (300 USA), DE 5,0 (7) | Woche 2,99 €, Jahr 29,99 €, einmalig 59,99 € | Foto ergibt Plan, deutscher Text
+@spalte Zimmer aufräumen | USA | 4,7 Sterne (176 USA) | Woche 5,99 €, Monat 6,99 €, Jahr 39,99–44,99 € | Foto in Schritten, liest vor
+@spalte Mopkin | USA | 5,0 Sterne (24 USA) | nicht auslesbar | Bester Ablauf: Kraft wählen, ein Schritt, Hauptvorlage
+@spalte Tody | Deutschland / international | 4,7 Sterne (2.115 DE), geschrieben 4,7 | einmalig 9,99 €, Duo 24,99 €, Familie 39,99 € | Beliebtester Haushalts-Helfer
+@spalte Tidy | Deutschland / international | 4,6 Sterne (228 DE) | Monat 5,99 €, Jahr 24,99 € | Putzplan mit Belohnung
+@unserpreis Monat 5,99 €, Jahr 26,99 €, 7 Tage kostenlos (entschieden von Niels, 10 % unter Clean AI; steht nicht in PREISE.md, aber im Datenblatt der App)
+
+# Design und Optik
+## Erscheinungsbild
+Ruhige Startseite mit genau der nächsten Aufgabe | 2 | 2 | 3 ein Knopf „Foto vom Chaos“ | 3 | 2 | „Heute“: eine Aufgabe, Uhr, „Dein Warum“ | u |
+Eigenes Gesicht | 2 | 2 | 3 eigene Figur und Welt | 1 alte Oberfläche | 2 | Eigener Start mit Aufgabe des Tages und Uhr | y | Prüfer: Zustimmung, Profil, Bezahlseite sehen aus wie bei den Schwester-Apps; Leiste verdeckt Inhalte
+## Tonfall
+Freundlich, nichts Wertendes, kein Befehlston | 2 | 2 | 3 „gut, wenn ich überfordert bin“ | 2 | 2 | „Fertig ist besser als perfekt“, Vorschläge als Fragen | u |
+
+# Usability
+## Einstieg
+Erste Aufgabe ohne Bezahlen | 1 Bezahlseite vor dem ersten Foto | 1 Foto verbraucht, kein Plan | 2 gratis | 2 | ? | Gratis-Auswertung, Fehlversuch zählt nie | u |
+Ohne Konto, kaum Einrichten | ? | ? | 3 | 1 alles von Hand anlegen | ? | Zwei Fragen, dann sofort das erste Foto | u |
+Deutsch | 2 | 2 | 0 nur Englisch | 3 | 2 | Deutsch und Englisch | u |
+## Ablauf
+Zeit und Kraft vor dem Plan wählen | ? | ? | 3 „wie viel Energie hast du?“ | ? | ? | „5 Min., 15 Min., 1 Std.“, auch jederzeit auf „Heute“ | u |
+Wenige Tipper bis zur laufenden Uhr | ? | ? | 3 etwa 3 | ? | ? | Beim zweiten Mal 1 Tipper bis die Uhr läuft | y | Am Gerät nicht gezählt
+Reihenfolge frei wählen, „Später“ | ? | ? | 3 „nicht dieser“ | 1 nicht sortierbar | ? | „Als Nächstes“ und „Später“ an jeder Aufgabe | u |
+Rückgängig machen | ? | ? | 2 | ? | ? | Häkchen zurücknehmen | u |
+
+# Technik, Tempo, Verlässlichkeit
+## Auswertung
+Ergebnis in Sekunden | 2 | 2 | 2 | 0 kein Foto | 0 kein Foto | Plan in wenigen Sekunden | g | Am echten iPhone nicht gemessen
+Aufgaben beziehen sich wirklich auf das Bild | 2 | 2 | 3 | 0 | 0 | Jede Aufgabe nennt eine Stelle aus dem Foto | y | Kein Direktvergleich mit einer allgemeinen KI, kein Freigabe-Lauf; Modellwahl vor dem Einreichen
+Sagt, was sie nicht sehen kann | ? | ? | ? | 0 | 0 | „Die Schranktür ist zu, was dahinter liegt, sehe ich nicht“ | u | Eigenes, mit Bild belegt
+Unbrauchbares Foto zählt nicht | ? | 1 Foto verbraucht | ? | 0 | 0 | Unbrauchbare und Nachher-Fotos kosten keine Auswertung | u | Mit Test belegt
+## Daten
+Privates im Foto wird nicht ausgewertet | 1 Bilder-Verwendung nicht abschaltbar | ? | 2 KI abschaltbar | 2 kein Foto | 2 kein Foto | Personen, Unterlagen, Bildschirme werden nicht beschrieben | y | Nur in der KI-Anweisung; nicht mit Testfotos geprüft
+Daten nur auf dem iPhone | 1 | ? | 3 | ? | ? | Alles lokal, Datenschutz-Satz vor dem ersten Foto | u |
+
+# Funktionsumfang
+## Plan aus dem Foto
+Foto ergibt Aufgaben mit Dauer | 2 | 2 | 3 | 0 | 0 | Aufgaben mit Zeitspanne und Grund | u |
+Ein Schritt zur Zeit | 2 klarere Schritte | 2 | 3 | 2 | 2 | Genau eine Aufgabe „dran“, Schritte in der Uhr zum Abhaken | u |
+Stelle im eigenen Foto markiert | ? | ? | 3 Rahmen je Schritt | 0 | 0 | Heller Rahmen um die Stelle der Aufgabe | o | Im Vorlagen-Blatt zur Übernahme vorgesehen, nicht gebaut
+„Warum diese Aufgabe zuerst?“ | ? | ? | 3 | 0 | 0 | „Warum zuerst: …“ an der Aufgabe | u |
+Raum in Zonen, eine „jetzt dran“ | 0 | 0 | 0 | 2 Bereiche | 0 | Zonen im Raum, umbenennbar | u | Eigenes
+Schritte vorlesen | 0 | 3 natürliche Stimme | ? | 0 | 0 | Lautsprecher-Knopf in der Uhr | u |
+Uhr für den Ausmist-Block | ? | ? | 2 | 0 | 0 | Uhr mit Schritten, Erinnerung am Ende | u |
+Plan mit Korrekturen neu auswerten | ? | ? | ? | 0 | 0 | Eigene Änderungen zählen beim nächsten Plan | o | Im Soll als offen vermerkt
+Eigene Aufgaben hinzufügen, Aufgaben streichen | ? | ? | ? | 3 | 2 | Aufgaben streichen und selbst anlegen | u |
+## Entscheiden je Ding
+Entscheidungshilfe je Gegenstand | 0 | 0 | 0 | 0 | 0 | Hilfsfrage, Vorschlag, vier Stapel: behalten, verkaufen, spenden, weg | y | Gebaut; Prüfer fand kein Bild der Stapel
+„Bleibt immer“-Liste | 0 | 0 | 0 | 0 | 0 | Dinge, die die KI nie wieder vorschlägt | u |
+Verkaufen-Stapel an Wiederwert übergeben | 0 | 0 | 0 | 0 | 0 | Ein Tipper vom Stapel zum Verkaufs-Helfer | o | Im Soll als offen vermerkt
+Euro-Wert der Dinge | 0 | 0 | 0 | 0 | 0 | Bewusst nicht: lenkt vom Ausmisten ab | x |
+## Dranbleiben
+Serie ohne Strafe | ? | ? | 3 Tage, Wochenpunkte | ? | 2 | Serie mit Pausentag | u | Mit Test belegt
+Etwas wächst mit jedem Tag | ? | ? | 3 kleine Welt | 0 | 2 Stempel-Album | „Wird jeden Tag leichter“: Balken je Tag, Minuten, Dinge weg | u |
+Abzeichen und Ausmist-Reise | 2 | ? | 2 | 0 | 2 | Ziele, Abzeichen, „Dinge weg“ | u |
+Erinnerung | 2 | ? | 3 erst nach dem Erfolg gefragt | 2 | 2 | Tägliche Erinnerung mit eigenem Warum, abschaltbar | y | Gebaut; wird nicht erst nach dem ersten Erfolg angeboten
+Bedarfs-Balken je Raum | ? | ? | ? | 3 grün bis rot | 2 | Je Raum: wann zuletzt ausgemistet | o | Im Vorlagen-Blatt als „später“ vermerkt
+Freiwillige Challenge („30 Tage“) | ? | ? | ? | 0 | ? | Freiwillige Runde, ohne Druck | o | Im Soll als „später“ vermerkt
+Kleines Fenster auf dem Startbildschirm (Widget) | ? | ? | ? | 2 | 2 | Widget „Heutige Aufgabe“ | r | Bisher nicht geplant, neu aufgenommen
+Wiederkehrender Putzplan | 2 | 0 | 0 | 3 | 3 | Bewusst nicht: anderes Produkt | x |
+
+# Drumherum
+## Verlauf und Weitergeben
+Räume mit früheren Einsätzen | 2 | ? | 3 „frühere Einsätze“ | 2 | 2 | Reiter „Räume“ mit Aufgaben, Stapeln, Häkchen | u |
+Echtes Vorher und Nachher | 2 größere Fotos | ? | 1 gemalte Vorschau | 0 | 0 | Eigene Fotos nebeneinander, mit Schieberegler | y | Gebaut; Prüfer fand kein Bild davon
+Abschluss-Seite mit Zeit und Schritten | ? | ? | 3 | ? | ? | „Geschafft“ mit Minuten, Dingen, Vorher und Nachher | y | Teile da, als eigene Seite nicht belegt
+Liste der Stapel teilen | 2 | ? | 2 Teilen | ? | ? | Stapel-Liste für Spende oder Familie, frei | u |
+Gemeinsames Zuhause, Aufgaben verteilen | 2 | ? | ? | 3 Personen, Filter | 2 | Aufgaben an Familienmitglieder | o | Im Soll als „später prüfen“; Abgleich zwischen Geräten widerspricht „nur lokal“
+
+# Preis und Bezahlmodell
+## Preis
+Preis im Monat | – (Woche 2,99 €) | 6,99 € | ? | – | 5,99 € | 5,99 € | g | Im Code hinterlegt; Preise bei Apple noch nachsehen
+Preis im Jahr | 29,99 € oder einmalig 59,99 € | 39,99–44,99 € | ? | einmalig 9,99 € | 24,99 € | 26,99 € | g |
+## Fairness
+Kostenlos testen, Abbuchungstag sichtbar | ? | ? | ? | ? | 1 doppelte Abbuchung | 7 Tage kostenlos, Datum der ersten Abbuchung | u |
+Kein Wochenabo | 0 Wochenabo | 0 Wochenabo | ? | 3 | 3 | Zwei Stufen: Monat und Jahr | u |
+Räume bleiben ohne Abo offen | ? | ? | ? | 3 Einmalkauf | ? | „Deine Räume bleiben immer offen, auch ohne Abo“ | u |
+
+# Nischen-Zusatznutzen (das rechtfertigt die Spezialisierung)
+## Was ChatGPT oder ein Putzplan nicht bietet
+Der Mensch entscheidet, nie „wirf das weg“ | ? | ? | ? | 0 | 0 | Die App fragt, schlägt vor, der Mensch tippt | u |
+Plan läuft über Tage weiter | 2 | ? | 2 | 0 | 0 | Start zeigt immer die nächste Aufgabe; ein Chat weiß am zweiten Tag nichts mehr | u |
+Das eigene „Warum“ am Ziel | 0 | 0 | 0 | 0 | 0 | „Dein Warum“ auf dem Start und in der Erinnerung | u |
+Nie ein erfundenes Nachher-Bild | ? | ? | 1 gemalte Vorschau | 0 | 0 | Nur echte Fotos | u |
+
+@widerspruch Gemalte Vorschau des aufgeräumten Raums (Mopkin) gegen Ehrlichkeit: Wir zeigen nur echte Fotos, das echte Nachher ist die Belohnung.
+@widerspruch Wiederkehrender Putzplan (Tody, Tidy) gegen schmale App: Wir bleiben beim Ausmisten in kleinen Blöcken; den Putzplan lassen wir weg.
+@widerspruch Gemeinsames Zuhause (Clean AI, Tody) gegen „Daten nur auf dem iPhone“: Erst prüfen, ob ein Abgleich ohne eigenen Server geht; bis dahin nicht.
+@widerspruch Einmalkauf (Tody) gegen Abo: Niels hat Abo ohne Einmalkauf entschieden; dafür bleiben die Räume auch ohne Abo offen.

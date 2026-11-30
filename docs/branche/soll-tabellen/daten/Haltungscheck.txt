@@ -1,0 +1,104 @@
+@app Haltungscheck
+@stand 2026-11-30
+@nische Foto oder Video einer Kraftübung: Was mache ich falsch, und was ändere ich beim nächsten Satz?
+@lage direkt
+@text Es gibt viele, sehr junge und sehr kleine Technik-Prüfer; keiner hat mehr als 28 Bewertungen. Die großen Namen (Zing, Motra) sind Trainingsplaner, dort ist Technik Nebensache. Verglichen wird deshalb mit den fünf besten Technik-Prüfern: FormLens (deutsche Store-Seite, ganzer Kreis von Filmen bis Verlauf), VeraLift (deutsch, vorsichtig, erste Prüfung ohne Konto), Sculptor (markiert den Moment, eine Sache für den nächsten Satz), SetBuddy (prüft vorher die Kamera-Aufstellung) und Formlit (meiste Bewertungen, zeigt, was Nutzer ärgert). Die Noten beruhen fast nur auf Store-Texten.
+@punkte 83,2 von 100 (unabhängiger Prüfer, 30.11.), nicht einreichbar: Erkennung nie gemessen
+@spalte FormLens | Deutschland / international | 5,0 Sterne (2 DE) | Woche 2,99 €, Monat 7,99 €, Jahr 49,99 € | Hauptvorlage: filmen, eine Korrektur, Verlauf
+@spalte VeraLift | international, auf Deutsch | 5,0 Sterne (1 USA) | Monat 8,99 €, Jahr 44,99 € | Vorsichtig, erste Prüfung ohne Konto
+@spalte Sculptor AI | international (USA) | 5,0 Sterne (4 USA) | Monat 8,99 €, Jahr 89,99 € | Markiert den Moment, eine Sache für den nächsten Satz
+@spalte SetBuddy | international (USA) | 5,0 Sterne (7 USA) | Monat 6,99 €, Jahr 49,99 €, einmalig 129,99 € | Prüft die Kamera-Aufstellung, live
+@spalte Formlit | international | 4,2 Sterne (28 USA), geschrieben 2,0 | Woche 5,99 €, Monat 14,99 €, Jahr 44,99 € | Meiste Bewertungen der Technik-Prüfer, viele Klagen
+@unserpreis Vorschlag: Monat 7,99 €, Jahr 39,99 €, 7 Tage kostenlos (etwa 10 % unter VeraLift; fehlt in PREISE.md, im Steckbrief bisher 8,99 € / 32,99 €)
+
+# Design und Optik
+## Erscheinungsbild
+Ergebnis ruhig: ein Hauptfehler oben, Rest dahinter | 3 ein Kasten mit Korrektur | 2 | 3 eine Sache | 2 | 1 | Oben genau ein „Das zuerst ändern“ mit Merksatz | u | Bild „4-ergebnis“
+Eigenes Foto mit Skelett und Winkeln | 3 grünes Skelett | ? | ? | 3 live | 1 erkennt Gelenke nicht | Skelett und Winkel auf dem eigenen Foto, Umschalter „Mit Foto / Nur Figur“ | u | Bild „4c-nur-figur“
+Eigenes Gesicht (Farbe, Aufbau) | 1 Oberfläche englisch | ? | ? | ? | ? | Eigene Farbe, Aufbau, Skizze je Übung | g | Urteil von Niels am iPhone steht aus
+## Tonfall
+Einfache Sprache statt Kraftsport-Sprache | 1 | 2 | 1 | 1 | 1 | Deutsch, einfach, ohne Fachwörter | u |
+
+# Usability
+## Einstieg
+Erste Prüfung ohne Bezahlen | ? | 3 | ? | ? | ? | Drei Gratis-Auswertungen, Video-Weg immer gratis | u |
+Erste Prüfung je Übung gratis | ? | 3 | ? | ? | ? | Jede Übung einmal gratis | y | Heute 3 gesamt; „je Übung“ braucht einen Zähler im Kern
+Ohne Konto nutzbar | ? | 3 | ? | ? | ? | Kein Konto | u |
+Deutsch | 2 Store-Seite, Oberfläche englisch | 2 | 0 | 0 | 0 | Deutsch und Englisch | u |
+## Ablauf
+Wenige Tipper bis zur Korrektur | 2 etwa 3–4 | ? | ? | ? | 1 Einstieg hängt | Übung, Foto oder Video, Ergebnis | y | Tipper nicht gemessen
+Aufnahme-Anleitung je Übung | ? | ? | ? | 2 | ? | Eigene Skizze je Übung, welcher Moment, welche Seite | u |
+Aufstellung prüfen vor der Auswertung | ? | ? | ? | 3 „Setup Checker“ | 0 | Vor dem Senden prüfen, ob die ganze Person von der Seite zu sehen ist | y | Video-Weg ja; Foto-Weg prüft erst die KI, Haken im Kern fehlt
+Selbstauslöser mit Umriss und Ton | ? | ? | ? | ? | ? | Umriss im Bild, Countdown mit Ton | u | Bild „4e-selbstausloeser“
+Letztes Foto durchscheinend in der Kamera | ? | ? | ? | ? | ? | Gleiche Position wie beim letzten Mal | u | Im Code (Vorlage-Bild im Kern)
+
+# Technik, Tempo, Verlässlichkeit
+## Erkennung
+Erkennung sitzt oder sagt ehrlich ab | ? | 2 „nur was sichtbar ist“ | ? | ? | 1 „funktioniert nicht einmal“ | „Nicht beurteilbar“ als eigenes Ergebnis, zählt nicht | y | Am Code und mit Test; Testreihe mit 20 Fotos je Übung fehlt
+Fehlerbilder stimmen | ? | ? | ? | ? | 1 | Gefundene Fehlerbilder stimmen mit einem Trainer überein | y | Nie gemessen; günstiges Testmodell, Modellwahl vor dem Einreichen
+Winkel ohne Scheingenauigkeit | 1 Zahl auf den Punkt | ? | ? | 2 | 1 | Gerundete Spanne „etwa 75–85°“, Herkunft genannt, nur vom iPhone gerechnet | u | Tests
+Sicherheit je Fehlerbild | ? | 2 | ? | ? | ? | „Sicher gesehen“ oder „bitte neu prüfen“ | u | Test
+## Daten
+Video bleibt auf dem iPhone | 3 | ? | ? | ? | ? | Video wird nur auf dem iPhone ausgewertet; nur ein Standbild geht hinaus | u | Abfang-Test gegen das Datenblatt
+Messung ohne Netz | 3 | ? | ? | 2 live | ? | Winkel und Wiederholungen im Video ohne Netz | u |
+Alle Daten löschen mit einem Knopf | ? | ? | ? | ? | ? | Löscht Aufnahmen, Tagebuch, Plan | u |
+
+# Funktionsumfang
+## Aufnehmen
+Video auswerten (aus der Mediathek) | 2 | 2 | 2 | 2 | 2 | iPhone sucht den wichtigen Moment selbst | u |
+Video in der App aufnehmen | 2 | ? | 2 | 2 | ? | Aufnahme bis 20 Sekunden | u |
+Foto reicht (Liegestütz, Plank) | 0 | 0 | 0 | 0 | 0 | Halteübungen per Foto, voll ausgebaut | u | Eigenes
+Standbild aus dem Video an die KI | ? | 2 | 2 | ? | ? | KI-Fehlerliste für genau dieses Standbild | y | Im Code seit Kern-Stand 2954c9a; vom Prüfer nicht eigens belegt
+Start und tiefster Punkt getrennt | ? | ? | ? | ? | ? | Zwei Momente bei Kniebeuge und Kreuzheben | u |
+Übungen | 2 | 2 | 2 | 3 13 Übungen | 2 | Kniebeuge, Kreuzheben, Liegestütz, Plank, Ausfallschritt, Schulterdrücken | u |
+## Rückmeldung
+Fehler benennen und Moment zeigen | 2 | 2 Hinweise mit Zeitmarke | 3 markiert den Moment | 2 | 1 | Höchstens drei Fehlerbilder, „Beurteilt: tiefster Punkt“, Zeitmarke im Video | u |
+Eine Sache für den nächsten Satz | 3 | ? | 3 | ? | ? | Merksatz-Karte, groß | u |
+Merksatz vorlesen | ? | ? | ? | ? | ? | Vorlesen ohne Netz | u | Im Code
+Kniebeuge: „Tiefe erreicht: ja, knapp, nein“ | ? | ? | ? | ? | ? | Erste Zeile bei der Kniebeuge, neutral in Grau | u | Test; Vorbild SquatEye
+Messwerte je Wiederholung | 3 Balken je Wiederholung | ? | ? | 3 | 2 | Wiederholungen zählen, Winkel je Wiederholung als Balken | y | Wiederholungen werden gezählt; Werte je Wiederholung fehlen (Übernahme-Liste Nr. 4)
+Im Video an die beurteilte Stelle springen | ? | 2 | 3 Notiz an der Sekunde | ? | ? | Antippen der Zeitmarke spielt das Video an dieser Stelle ab | o | Übernahme-Liste Nr. 4; heute nur die Zeitmarke als Zahl
+Rückfrage zum Ergebnis | ? | ? | ? | ? | ? | „Frag nach“, Antwort oben im Ergebnis | u |
+Übung nachträglich ändern | ? | ? | ? | ? | ? | „Andere Übung“ im Ergebnis, neue Auswertung | u |
+„Mit dieser Korrektur erneut filmen“ | 3 | ? | 2 | ? | ? | Knopf im Ergebnis, danach Vergleich vorher und nachher | u |
+Punktzahl oder Rang | 2 0 bis 100 | 2 Formscore | 0 | ? | 1 Rang in Prozent | Bewusst nicht: keine Note für den Menschen | x |
+Live-Auswertung beim Training | ? | ? | ? | 2 Skelett live | 1 | Bewusst nicht: fehleranfällig, anderes Produkt | x |
+Aussagen zu Verletzungen | ? | ? | ? | 1 | ? | Bewusst nicht: Apple-Regel 1.4.1; nur „bei Schmerz abbrechen“ | x |
+## Üben
+Korrektur-Plan mit Übungen | 2 Korrektur-Pläne | ? | ? | ? | ? | Reiter „Üben“, Wochenziel, Fahrplan 4 Wochen | u |
+Trainings-Tagebuch (Gewicht, Wiederholungen, Notiz) | 3 Trainingsbuch, Bestwerte | ? | 2 | ? | ? | Notiz, Gewicht und Wiederholungen je Aufnahme | u |
+Gewichts-Vorschlag, Bestwerte, Muskel-Balance | 3 | ? | ? | ? | ? | Bewusst nicht: Trainingsbuch macht die App breit | x |
+
+# Drumherum
+## Verlauf und Weitergeben
+Verlauf je Übung | 2 Kurve | ? | 2 Tagebuch | ? | 2 | Liste mit Datum, behobene Fehlerbilder, Säulen | u | Bild „6-verlauf“
+Zwei Aufnahmen nebeneinander | ? | ? | 2 | ? | 0 | Erste und neueste Aufnahme mit Skelett nebeneinander | u |
+Erinnerungen | ? | ? | ? | ? | ? | Täglich üben, samstags neu prüfen, einmalig in 7 Tagen | g | Mitteilungen nur am iPhone prüfbar
+Export | ? | ? | ? | ? | ? | Verlauf als Tabelle (CSV) | u | Test
+Ergebnis teilen | 2 | ? | ? | ? | ? | Ergebnis als Text teilen | u |
+Ergebnis als Bild-Karte teilen | 2 „Share your score card“ | ? | ? | ? | ? | Bild mit Skelett, Hauptfehler und Merksatz, ohne Note | r | Bisher nicht geplant, neu aufgenommen; niedrige Priorität
+Abzeichen | ? | ? | ? | ? | ? | Abzeichen für behobene Fehlerbilder | u |
+
+# Preis und Bezahlmodell
+## Preis
+Preis im Monat | 7,99 € | 8,99 € | 8,99 € | 6,99 € | 14,99 € | 7,99 € (Vorschlag) | o | Fehlt in PREISE.md; Code-Steckbrief nennt 8,99 €; bei Apple noch nicht angelegt
+Preis im Jahr | 49,99 € | 44,99 € | 89,99 € | 49,99 € | 44,99 € | 39,99 € (Vorschlag) | o | Fehlt in PREISE.md; Steckbrief nennt 32,99 €
+## Fairness
+Kostenlos testen | ? | 2 | ? | ? | ? | 7 Tage kostenlos, Abbuchungstag sichtbar | u |
+Kein Wochenabo, keine Zusatzkäufe | 1 Wochenabo | 2 | 2 | 1 Einmalkauf 129,99 € | 1 Wochenabo | Nur Monat und Jahr, keine Pakete | u |
+
+# Schutz
+## Verantwortung
+„Ersetzt keinen Trainer“, bei Schmerz abbrechen | ? | 2 | ? | 1 | ? | Schmerz-Frage, Hinweis statt Tipp, keine medizinische Beratung | u | Bild „4d-schmerz-hinweis“
+
+# Nischen-Zusatznutzen (das rechtfertigt die Spezialisierung)
+## Ehrliche Technik-Hilfe
+Keine Note, nur benannte Fehlerbilder | 0 | 0 | 2 | 0 | 0 | Höchstens drei Fehlerbilder mit Merksatz | u |
+Ehrliche Absage statt geratener Auswertung | 0 | 2 | ? | ? | 0 | „Nicht beurteilbar“ mit vier Schritten zum neuen Foto | u |
+Foto und Video: Gerät misst, KI erklärt | 1 | 0 | 0 | 1 | 0 | Winkel vom iPhone, Fehlerliste von der KI, beides getrennt gekennzeichnet | u |
+Schneller als ein neuer Chat mit ChatGPT | 0 | 0 | 0 | 0 | 0 | Übung, Erfahrung, letzte Aufnahme sind gemerkt; Vergleich nebeneinander | u | Direktvergleich mit ChatGPT ruht bis vor dem Einreichen
+
+@widerspruch Zahl von 0 bis 100 (FormLens, VeraLift, Formlit) gegen ehrliche Rückmeldung: Ein Foto oder Clip trägt keine genaue Note. Wir nennen Fehlerbilder mit Sicherheit und Winkel nur als Spanne.
+@widerspruch Volles Trainingsbuch (FormLens) gegen schmale App: Tagebuch je Aufnahme ja, Gewichts-Vorschläge, Schlaf und Puls nein.
+@widerspruch Live-Skelett beim Training (SetBuddy) gegen Verlässlichkeit: Live ist fehleranfällig und laut Bewertungen oft kaputt. Wir werten eine Aufnahme in Ruhe aus.
+@widerspruch Werte je Wiederholung (FormLens, SetBuddy) gegen einfache Sprache: Wir zählen die Wiederholungen und zeigen die Werte als einfache Balken, ohne Fachsprache.

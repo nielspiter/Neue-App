@@ -1,0 +1,106 @@
+@app Restlos
+@stand 2026-11-30
+@nische Kühlschrank fotografieren, Reste verkochen, weniger wegwerfen und Geld sparen
+@lage direkt
+@text Seit November 2026 gibt es unser Konzept auf Deutsch und gut gemacht: Foodoholic (Kühlschrank per Foto, Zutaten mit Mengen, Rezepte, Einkaufsliste, Wochenplan). Daneben stehen zwei Lager, die nicht zusammenfinden: Rezept-Apps (SuperCook, Zu gut für die Tonne, Restegourmet) und Vorrats-Apps (FoodShiner). Keine schätzt die Haltbarkeit aus dem Foto. Verglichen wird mit dem direkten Gegner (Foodoholic), dem weltweiten Maßstab für „Rezepte aus dem, was da ist“ (SuperCook), der kostenlosen App des Bundesministeriums (Zu gut für die Tonne), der bestbewerteten Vorrats-App (FoodShiner) und der verbreiteten deutschen Reste-App (Restegourmet). Unser Platz ist „Reste-Retter“ mit Euro-Bilanz, nicht Koch-App.
+@punkte 47,0 von 100 (unabhängiger Prüfer, 28.11.); gilt nach Messlatte 3.0 als nicht neu bewertet, noch nicht zum Einreichen freigegeben
+@spalte Foodoholic | Deutschland | 4,8 Sterne (1.337 DE), geschrieben 4,0 | Monat 6,99–9,99 €, Jahr 39,99–59,99 € | Direkter Gegner: Kühlschrank per Foto, deutsch
+@spalte SuperCook | international | 4,8 Sterne (21.907 USA) | gratis | Maßstab „nur was ich jetzt kochen kann“
+@spalte Zu gut für die Tonne | Deutschland | 4,5 Sterne (1.834 DE), geschrieben 3,0 | gratis (Bundesministerium) | Bekannteste deutsche Reste-App, Haltbarkeitstipps
+@spalte FoodShiner | Deutschland / Europa | 4,7 Sterne (1.005 DE), geschrieben 4,9 | nur Trinkgeld 0,99–22,99 € | Bester Vorrat mit Erinnerung
+@spalte Restegourmet | Deutschland | 4,6 Sterne (467 DE), geschrieben 3,6 | 0,99–2,99 € im Monat, 5,99–17,99 € im Jahr; sonst Werbung | Verbreitete deutsche Reste-App
+@unserpreis Monat 5,99 €, Jahr 26,99 €, 7 Tage kostenlos (laut Preisliste; im Steckbrief steht noch der ältere Vorschlag 2,99 € und 14,99 €)
+
+# Design und Optik
+## Erscheinungsbild
+Ruhig, ein Gedanke je Bildschirm | 3 dunkles Grün, große Fotos | ? | ? | 2 „gute Übersicht“ | 1 Weg schwer zu finden | Ruhig und klar, große Zahl oben | g | Urteil von Niels am iPhone steht aus
+Echte Essensfotos an den Rezepten | 3 eigene Fotos | ? | 1 „Bilder fehlen!“ | 0 keine Rezepte | 2 KI-Bild | Später ein Bild je Rezept, nie ein erfundenes ohne Kennzeichnung | o | Bisher nur Zeichen statt Bild
+Eigenes Foto im Ergebnis statt leerer Fläche | 3 Fotos klein oben | ? | ? | ? | ? | Das eigene Kühlschrank-Foto oben im Ergebnis | u | Im Code vorhanden; neues Bildschirmfoto steht aus
+Ohne Werbung | 2 | 2 | 3 | 3 | 1 Werbevideo oder zahlen | Nie Werbung | u |
+## Tonfall
+Ergebnis nennt zuerst die Zahl („22 Zutaten erkannt“) | 3 | ? | ? | ? | ? | Oben große Zahl der erkannten Zutaten, dann die Rezepte | u | Zahl der Rezepte steht nicht mit oben
+Ehrlich bei Haltbarkeit („etwa“, Packung gilt) | ? | ? | 2 Tipps vom Ministerium | 1 nur Datum von Hand | ? | „etwa 2 Tage“, „Das Datum auf der Packung gilt“ | u |
+
+# Usability
+## Einstieg
+Erstes Rezept ohne Bezahlen | 2 | 3 gratis | 3 gratis | 3 | 1 Werbevideo oder zahlen | Drei Gratis-Fotos, Bezahlseite erst danach | u |
+Ohne Konto nutzbar | 1 Konto zum Teilen | 1 Konto nötig, Anmeldung scheitert | 3 | 3 | ? | Kein Konto | u |
+Kurzer Fragebogen, jede Frage nützt | ? | ? | ? | ? | ? | Sechs Fragen: Ernährung, Allergien, Personen, Zeit, Können, Wochenziel | u |
+## Alltag
+Wenige Tipper vom Öffnen bis zum Rezept | 2 etwa 7 | 1 alles zusammentippen | 1 höchstens drei Zutaten | 0 | 2 | Kamera-Knopf, Foto, Rezept | y | Tipper und Zeit noch nicht gemessen
+Mehrere Fotos mit Ansage je Fach | 3 „Foto 2 von 3“ | 0 | 0 | 0 | 0 | Bis vier Fotos, je Foto ein Satz „Jetzt das Gemüsefach“ | y | Bis vier Fotos gebaut, Ansage je Fach fehlt
+Vorrat wischen: verbraucht, weggeworfen | ? | 0 | 0 | 2 | ? | Nach rechts verbraucht, nach links weggeworfen | u |
+
+# Technik, Tempo, Verlässlichkeit
+## Auswertung
+Kühlschrank-Foto erkennt Zutaten richtig | 3 „22 Zutaten erkannt“ | 0 kein Foto | 0 kein Foto | 0 kein Foto | 2 | Mindestens 8 von 10 sichtbaren Zutaten richtig | y | 8 von 10 am Entwicklungssatz; Freigabe-Satz fehlt, Modellwahl vor dem Einreichen
+Unsicher Erkanntes gekennzeichnet | ? | ? | ? | ? | ? | Fragezeichen bei „nur vermutet“ | u |
+Rezepte, die man wirklich kochen würde | 2 Auswahl begrenzt | 2 „sehr wiederholend“ | 3 mit Fachleuten | ? | 2 | Vertraute Alltagsgerichte, mit Testfotos geprüft | y | Nicht gemessen
+Gleiches Foto, gleiches Ergebnis | ? | ? | ? | ? | ? | Gespeichertes Ergebnis gilt, Streuung gemessen | y | Wert und Haltbarkeit streuen bei Wiederholung stark
+## Daten
+Daten gehen nicht verloren | ? | 1 „alle Daten verloren“ | ? | 3 Sicherung, kein Konto | ? | Alles lokal; Export als Tabelle | u |
+Sichern und Wiederherstellen sichtbar | ? | ? | ? | 3 über Dateien-App | ? | Sichern und Wiederherstellen im Profil, erklärt | y | Export gebaut; Wiederherstellen aus einer Sicherung fehlt
+
+# Funktionsumfang
+## Erfassen
+Zutaten aus dem Kühlschrank-Foto, mit Menge | 3 | 0 | 0 | 0 | 2 | Zutaten mit Menge und Haltbarkeit | u |
+Erkanntes abhaken und ergänzen, dann neue Rezepte | ? | ? | ? | ? | ? | „Stimmt das?“ mit Haken, Zutat ergänzen, neue Rezepte ohne neues Foto | u |
+Einkauf oder Kassenzettel fotografieren füllt den Vorrat | 2 Einkauf | 0 | 0 | 2 Bon zuordnen | 2 | Kassenzettel oder Einkauf fotografieren, Vorrat füllt sich | y | Kassenzettel wird erkannt; Testfoto im Satz fehlt
+Grundzutaten einmal eintragen („Das habe ich immer da“) | ? | 3 über 2.000 Zutaten | 1 | ? | ? | Liste im Profil, nie auf der Einkaufsliste | u |
+Strichcode scannen | ? | 0 | 0 | 3 | ? | Bewusst nicht: Stück für Stück scannen ist die Arbeit, die das Foto erspart | x |
+Fragen in Worten oder gesprochen („Was koche ich heute?“) | 2 Küchenhelfer | 0 | 0 | 0 | 0 | Küchenhelfer, der den Vorrat kennt | o | Braucht Text-Modus im Kern; Freitext vor dem Foto gibt es schon
+## Rezepte
+Getrennt „alles da“ und „es fehlt wenig“, „5 von 6 da“ | 3 | 3 Filter „eine Zutat fehlt“ | ? | 0 | ? | Zwei Gruppen, Balken „5 von 6 da“ | u | Bildschirmfoto steht aus
+Zuerst aufbrauchen, was bald verdirbt | 2 | 0 | 0 | 0 | 0 | Rezept mit „rettet 2 bald fällige Zutaten“; Fälliges geht als Hinweis an die KI | y | Rezepte selbst nicht nach „rettet am meisten“ geordnet
+Grund am Rezept („weil der Frischkäse bald weg muss“) | 3 | 0 | 0 | 0 | 0 | Ein Satz je Rezept, warum gerade dieses | y | Nur Zahl „rettet x“, kein Satz mit Namen
+Ernährungsweise und Allergien werden eingehalten | 2 | ? | 1 „für vegan zu wenig“ | 0 | ? | Rezept auf dem iPhone geprüft, unpassende ausgeblendet | y | Prüfung gebaut; neuer KI-Testlauf nach Joghurt-Befund steht aus
+Kochmodus: Schritt für Schritt, Timer, Bildschirm bleibt an | 3 Menge im Schritt | ? | 2 | 0 | 2 | Kochmodus mit Timer aus dem Schritt, Bildschirm bleibt an | u |
+Portionen wählen | 2 Personenzahl | ? | ? | 0 | ? | Personenzahl im Profil | u |
+„Kauf Eier, dann gehen drei Gerichte mehr“ | 3 | 0 | 0 | 0 | 0 | Ein Satz: die eine Zutat, die die meisten Rezepte bringt | o | Im Soll als Kür, nicht gebaut
+Rezepte merken, „gekocht“ abhaken | 2 | ? | ? | 0 | 2 | Merken und als gekocht abhaken | u |
+Kalorien je Rezept | 2 Nährwert-Ringe | ? | ? | 0 | ? | Kalorien je Portion als Spanne, keine Nährwert-Ringe | u |
+Eigene Rezepte anlegen | 2 | ? | ? | 0 | ? | Eigenes Rezept speichern, Vorrat prüft mit | r | Bisher nicht geplant, neu aufgenommen; niedrige Priorität
+Wochenplan mit Tagen | 3 Tage tauschen | 0 | ? | 0 | 2 | Bewusst nicht: anderes Produkt; wir haben ein Wochenziel „3 Reste-Gerichte“ | x |
+## Vorrat
+Vorrat sortiert nach „bald fällig“ | 2 | 0 | 0 | 3 kluge Listen | 1 gratis begrenzt | Heute, in 1 bis 2 Tagen, hält noch | u |
+Haltbarkeit ohne Tippen, frei änderbar | 1 | 0 | 0 | 1 nur von Hand | 0 | Aus dem Foto geschätzt, Datum antippen und ändern | u | Hat sonst niemand
+Erinnerung, bevor etwas verdirbt | 2 | 0 | 0 | 3 frei einstellbar | ? | Erinnerung am Vortag, abschaltbar | g | Am iPhone ungeprüft
+Mehrere Orte: Gefrierfach, Vorratsschrank | ? | 0 | 0 | 3 Orte und Unter-Orte | ? | Drei feste Orte, beim Foto wählbar | o | Im Soll als Kür, nicht gebaut
+„Geöffnet“ und Restmenge | ? | 0 | 0 | 2 | ? | Merken „geöffnet“, Restmenge ändern | o | Im Vergleich als „später“; Menge heute nur als Text
+Einkaufsliste aus dem, was fehlt, zum Teilen | 3 nur die Differenz | 1 | ? | 2 | 2 | Fehlendes mit einem Tipp auf die Liste, Liste teilen | u |
+Einkaufsliste nach Abteilung sortiert, Erinnerung am Einkaufstag | 3 | ? | ? | ? | ? | Liste nach Abteilung im Laden | r | Bisher nicht geplant, neu aufgenommen; niedrige Priorität
+
+# Drumherum
+## Verlauf und Weitergeben
+Bilanz: verbraucht gegen weggeworfen | ? | 0 | 0 | 2 Abfall-Wert und Erfolge | 0 | Rettungsquote, Wochen-Bilanz in Euro als Schätzung | u |
+Serie, Abzeichen, Wochenziel | ? | 0 | 0 | 2 | ? | Wochenziel, Serie ohne Strafe, Abzeichen | u |
+Export | ? | ? | ? | 2 Sicherung | ? | Vorrat und gekochte Rezepte als Tabelle (CSV) | u |
+Mit dem Haushalt teilen | 3 gleichzeitig aktuell | 1 Daten weg | 0 | 2 über iCloud | ? | Später, nur über die iCloud des Nutzers; bis dahin Liste als Text | o | Im Vergleich als „später“
+Kleines Fenster auf dem Startbildschirm (Widget) | ? | 0 | 0 | ? | ? | „Heute verbrauchen: 3 Sachen“ | o | Im Vergleich als „später“
+App sperren (Face ID) | ? | ? | ? | 2 | ? | Sperre mit Face ID im Profil | r | Bisher nicht geplant; niedrige Priorität
+
+# Preis und Bezahlmodell
+## Preis
+Preis im Monat | 6,99–9,99 € | gratis | gratis | Trinkgeld | 0,99–2,99 € | 5,99 € | g | Preis legt Niels bei Apple fest; Steckbrief nennt noch 2,99 €
+Preis im Jahr | 39,99–59,99 € | gratis | gratis | Trinkgeld | 5,99–17,99 € | 26,99 € | g | Steckbrief nennt noch 14,99 €; eine Zahl festlegen
+## Fairness
+Kostenlos testen | ? | 3 gratis | 3 gratis | 3 | 1 Werbung als Preis | 7 Tage kostenlos, Abbuchungstag sichtbar | u |
+Wenige, klare Stufen, kein Wochenabo | 2 Monat, Quartal, Jahr | 3 | 3 | 3 | 1 viele Stufen plus Werbung | Genau zwei: Monat und Jahr | u |
+
+# Schutz
+## Verantwortung
+Vorsicht bei Fleisch, Fisch, Ei | ? | ? | 2 Tipps | 0 | ? | Eigener Hinweis „zu verbrauchen bis, danach nicht mehr essen“ | u |
+Nie „noch gut“ oder „verdorben“ als Urteil | ? | ? | ? | ? | ? | Nur Schätzung, „ansehen, Packung gilt“ | u |
+
+# Nischen-Zusatznutzen (das rechtfertigt die Spezialisierung)
+## Reste retten statt Kochbuch
+Vorrat ohne Tippen mit geschätzter Haltbarkeit | 1 | 0 | 0 | 0 | 0 | Ein Foto, die App weiß, was bis wann weg muss | u | Hat sonst niemand
+Geld statt Punkte: „Diese Woche ca. 6 € gerettet“ | 0 | 0 | 0 | 1 Abfall-Wert | 0 | Euro-Bilanz je Woche auf dem Start, ehrlich als Schätzung | u |
+„Mindestens haltbar“ gegen „zu verbrauchen bis“ erklärt | 0 | 0 | 2 | 0 | 0 | Erklärung im Vorrat, bei Fleisch und Fisch Warnung | u |
+„Was muss heute weg?“ als ein Tipp vom Start | 2 | 0 | 0 | 1 | 0 | Knopf auf dem Start: Rezept für die fälligen Sachen | u |
+Nach dem Kochen wird der Vorrat abgehakt | ? | 0 | 0 | 0 | 0 | Passende Vorrats-Dinge als verbraucht markiert | u |
+
+@widerspruch Großer Wochenplaner mit Nährwerten (Foodoholic) gegen schmale Reste-App: Wir nehmen ein Wochenziel und den Vorrat, keinen Tagesplaner. Foodoholic ist beim Planen weit voraus, wir sind es beim Wegwerfen.
+@widerspruch Strichcode für jedes Teil (FoodShiner) gegen ein Foto für alles: Das Foto erspart genau diese Tipparbeit. Strichcode lassen wir weg.
+@widerspruch Gratis mit Werbung (Restegourmet) gegen ehrliche Bezahlseite: Keine Werbung, dafür wenige Gratis-Fotos und ein niedriges Abo.
+@widerspruch Riesige Zutaten-Liste zum Antippen (SuperCook) gegen Foto: Wir nehmen nur die kleine Liste „Das habe ich immer da“; der Rest kommt aus dem Foto.

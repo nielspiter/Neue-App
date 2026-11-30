@@ -1,0 +1,99 @@
+@app Grünteller
+@stand 2026-11-30
+@nische Veganes oder vegetarisches Essen fotografieren: Was fehlt mir diese Woche an B12, Eisen, Eiweiß, Omega-3, Jod und Calcium, und womit fülle ich die Lücke?
+@lage direkt
+@text Eine eingeführte App nur für pflanzliche Ernährung gibt es nicht. Zwei ganz neue Gratis-Apps treffen unsere Idee fast wörtlich (GapPlate, dazu die deutsche MyNutriTracker), beide ohne Bewertungen und soweit belegt ohne Foto. Die Großen sind allgemeine Kalorienzähler (Yazio), die genauen Nährstoff-Zähler (Foodnoms, Microgram) gelten als schwer zu bedienen. Verglichen wird mit dem direkten Gegner (GapPlate), der besten Eintrage-App mit Nährstoffen (Foodnoms), dem genauesten Nährstoff-Zähler (Microgram), dem Vorbild für Pflanzen-Vielfalt (Plant Power) und dem deutschen Marktführer (Yazio). Die Lücken-Anzeige allein lässt sich nicht verkaufen; unser Wert sind Foto, Wochen-Sicht, Tabletten zählen mit, Tausch und Einkaufsliste.
+@punkte 81,2 von 100 (unabhängiger Prüfer, Fassung 3.2, 29.11.), Genauigkeit 4 von 8, nicht zum Einreichen freigegeben
+@spalte GapPlate | international, Store-Text deutsch | neu (11/2026), noch keine Bewertungen | gratis, ohne Abo | Direkter Gegner: Lücken zeigen und füllen
+@spalte Foodnoms | international | 4,7 Sterne (8.027 USA), geschrieben 4,6 | Monat 5,09 €, Jahr 34 €; Familie 8,49 / 59,90 € | Bester Eintrag: Foto, Worte, Etikett
+@spalte Microgram | international | 4,7 Sterne (1.148 USA), geschrieben 4,1 | Monat 9,99–22,99 €, Jahr 24,90–69,99 € | Genauester Nährstoff-Zähler
+@spalte Plant Power | international | 4,6 Sterne (64 USA), geschrieben 4,7 | Monat 1,99–3,99 €, einmalig 5,99–29,99 € | Pflanzen-Vielfalt, unkompliziert
+@spalte Yazio | Deutschland / Europa | 4,6 Sterne (451.465 DE) | 14,99–83,90 € in acht Stufen | Marktführer in Deutschland
+@unserpreis Vorschlag Monat 4,49 €, Jahr 29,99 €, 7 Tage kostenlos (etwa 10 % unter Foodnoms; fehlt in der Preisliste, der Steckbrief nennt 5,99 € und 29,99 €)
+
+# Design und Optik
+## Erscheinungsbild
+Ruhig statt Zahlenwand | 1 sehr viele Zahlen | 2 | 1 „schwer zu bedienen“ | 3 „unkompliziert“ | 2 | Start zeigt nur sechs Lichter und einen Schritt | u |
+Nährstoffe als Stufe statt Milligramm | 1 Prozent-Balken | 1 Zahlen | 0 Milligramm | ? | 1 | „viel, etwas, kaum“; Zahlen erst auf Wunsch, dann als Spanne | u |
+Ohne Werbung | 3 | 3 | ? | ? | 1 Werbung im Gratis-Teil | Nie Werbung | u |
+## Tonfall
+Keine Diagnose-Wörter, kein Rot für eine Mahlzeit | 1 „Mangel“ als Gruppe | ? | ? | ? | 1 Druck durch Tageszahlen | „wenig erfasst“ statt „Mangel“; Rot nur in der Wochen-Sicht | u |
+Ehrliche Schätzung, Unsicheres bleibt unsicher | 0 | 0 | 0 | 0 | 0 | Jod und B12 immer „unsicher“; Spanne mit „etwa“ bis in Verlauf und Export | u | Test vorhanden
+
+# Usability
+## Einstieg
+Erstes Ergebnis ohne Bezahlen | 3 gratis | 2 | ? | ? | 2 | Drei Gratis-Fotos, Plan nennt sie vor der Bezahlseite | u |
+Ohne Konto | 3 | 3 | ? | ? | 0 | Kein Konto | u |
+Deutsch, deutsche Richtwerte | 0 nur Englisch | 0 | 0 | 0 | 3 | Deutsch, Richtwerte nach DGE mit Quelle | u |
+## Alltag
+Wenige Tipper bis zum Ergebnis | 2 etwa 3–4 | 3 in Sekunden | 1 | 3 | 2 | Kamera-Knopf, Foto, Ergebnis | y | Tipper und Zeit am iPhone nicht gemessen
+Gleiche Mahlzeit mit einem Tipp noch einmal | ? | 3 | ? | ? | 2 Favoriten | „Schon mal gegessen“, auch nachträglich mit Uhrzeit | u |
+Erinnerung nennt die fehlende Mahlzeit | ? | ? | ? | ? | 2 | „Heute fehlt noch dein Mittagessen“ | g | Gebaut und getestet, Mitteilung am iPhone ungeprüft
+
+# Technik, Tempo, Verlässlichkeit
+## Auswertung
+Zutaten auf dem Foto richtig erkannt | ? kein Foto belegt | 2 | 2 | 0 kein Foto | 2 | So verlässlich wie ChatGPT; „Sieht vegan aus“ nur wenn sicher | y | Genauigkeit 4 von 8; Freigabe-Lauf für das heutige Rezept fehlt, Modellwahl vor dem Einreichen
+Etikett und angereicherte Produkte lesen | ? | 3 liest Nährwert-Etikett | ? | ? | 2 | Gedruckte Werte vom Etikett zählen (Calcium, B12, Jod) | y | In der KI-Anweisung; nicht eigens gekennzeichnet, ohne Testfoto
+Ohne Netz suchen | 3 4.000 Lebensmittel eingebaut | ? | ? | ? | ? | Tabelle auf dem iPhone, Eintragen ohne Foto ohne Netz | u |
+## Daten
+Daten nur auf dem iPhone | 3 | 3 „respektiert Privatsphäre“ | ? | ? | 0 | Alles lokal; Test prüft jede Übertragung gegen das Datenblatt | u |
+
+# Funktionsumfang
+## Eintragen
+Mahlzeit per Foto | ? | 3 | 2 | 0 | 2 | Bis vier Fotos je Teller | u |
+Mahlzeit in einem Satz beschreiben | ? | 3 | ? | ? | 2 | Satz wird auf dem iPhone mit der Tabelle abgeglichen, kostet keine Auswertung | u |
+Lebensmittel suchen | 2 | 3 | 2 | 2 | 3 riesig | Suche über 38 Lücken-Schließer mit Portion | u | Bewusst klein
+Erkanntes berichtigen | ? | 2 | ? | ? | 2 | Zutat streichen, Portion ändern, Zutat ergänzen mit neuer Auswertung | y | Ergänzen mit neuer Auswertung fehlt (Kern-Wunsch)
+„Was das Foto nicht sieht“ (Jodsalz, Drink mit Calcium, Leinöl) | 0 | 0 | 0 | 0 | 0 | Ein Tipp nach dem Foto, ändert das Ergebnis sichtbar | u | Eigenes
+Strichcode scannen | 2 | 3 | ? | ? | 3 | Bewusst nicht: Datenbank nicht einholbar, Foto und Etikett reichen | x |
+Sprechen statt Tippen | 2 | ? | ? | ? | ? | Satz diktieren | y | Diktieren nur über die iPhone-Tastatur
+## Lücken
+Kritische Nährstoffe bei pflanzlicher Kost zuerst | 3 B12, Eisen, Calcium, D, Jod | 1 | 2 | 0 | 0 | Sechs: B12, Eisen, Eiweiß, Omega-3, Jod, Calcium | u |
+Vitamin D | 3 | 2 | 2 | ? | ? | Bewusst nicht als Licht: kommt aus Sonne, kein Foto sagt etwas; Satz mit Winter-Rat im Profil | x |
+Lücke zeigen und sagen, was sie füllt | 3 aus eigenen Lebensmitteln | 0 | 1 | 0 | 0 | Je Lücke Vorschläge mit Menge („2 EL Leinsamen“), Quelle und Stand | u |
+Woche statt Tag | 1 Tag zuerst | 1 | 1 | 2 Vielfalt je Woche | 0 | Wochen-Ampel, „im Schnitt fehlt ca. … pro Tag“ | u |
+Tabletten und angereicherte Produkte zählen mit | 0 | 2 eigene Lebensmittel | ? | ? | 1 | B12 täglich oder wöchentlich, Jod, Algenöl abhaken | u |
+Tausch an genau dieser Mahlzeit | 0 | 0 | 0 | 0 | 0 | „Statt X nimm Y, + x mg Calcium“ | u |
+Pflanzen-Vielfalt je Woche | 0 | 0 | 0 | 3 „30 Pflanzen“ | 0 | „14 von 30 Pflanzen“, zählt nur hoch | u |
+Eisen besser aufnehmen (Vitamin C, Abstand zum Kaffee) | ? | ? | ? | ? | ? | Kurze Karte „Besser aufnehmen“ | u |
+Sieben-Tage-Muster (häufigste Lücken) | 3 | 2 | 2 | ? | 2 | Karte „Am häufigsten wenig erfasst“ | y | Wochen-Lichter zeigen das; eigene Muster-Karte fehlt
+Eigene Ziele je Nährstoff einstellen | 3 | 3 | 3 | ? | 2 | Richtwert je Nährstoff im Profil änderbar | r | Bisher nicht geplant, neu aufgenommen; heute Richtwerte je Person fest
+Nachfragen zum Ergebnis | ? | ? | ? | ? | ? | „Warum ist Jod unsicher?“ als antippbare Frage | o | Im Vorlagen-Blatt übernommen; braucht Kern-Baustein
+Rezepte je Lücke | 0 | ? | 0 | ? | 2 | Drei Rezept-Ideen je Lücke aus fester Liste | o | Im Vergleich als „später“
+40 bis 80 Nährstoffe | 2 | 2 | 3 | 0 | 1 | Bewusst nicht: Zahlenwand | x |
+Kalorien, Abnehmen, Fasten | 2 Kalorien-Ring | 2 | 2 | 0 | 3 | Bewusst nicht: Kalorien nur hinter „Zahlen zeigen“ | x |
+
+# Drumherum
+## Verlauf und Weitergeben
+Verlauf nach Tagen, Wochen-Balken | 3 Tag bis Jahr | 3 Kacheln | 2 | 2 | 3 | Teller nach Tagen, 4-Wochen-Balken, Fahrplan | u |
+Einkaufsliste der Lücken | 0 | 0 | 0 | 0 | 0 | Aus der Wochen-Sicht, abhakbar, teilbar, ohne Abo | u | Eigenes
+Serie und Abzeichen | ? | 2 Serie | ? | ? | 2 | Serie ohne Strafe, Abzeichen | u |
+Export | ? | 2 | ? | ? | ? | Verlauf als Text oder Tabelle (CSV), frei | u |
+Kleines Fenster auf dem Startbildschirm (Widget) | ? | 2 | ? | ? | 2 | Widget mit den sechs Lichtern der Woche | o | Im Vorlagen-Blatt übernommen, nicht gebaut
+Apple Health | ? | ? | ? | ? | 2 | Bewusst nicht versprochen, solange nicht gebaut und getestet | x |
+
+# Preis und Bezahlmodell
+## Preis
+Preis im Monat | gratis | 5,09 € | 9,99–22,99 € | 1,99–3,99 € | ab 14,99 € | 4,49 € (Vorschlag) | o | Fehlt in der Preisliste; Niels legt ihn fest
+Preis im Jahr | gratis | 34 € | 24,90–69,99 € | einmalig 5,99–29,99 € | bis 83,90 € | 29,99 € (Vorschlag) | o |
+## Fairness
+Was gratis ist, bleibt gratis | 3 ganz gratis | 1 nachträglich kostenpflichtig | 1 | ? | 2 | Ampel, Einkaufsliste, Ergänzungen, Eintragen ohne Foto bleiben frei; bezahlt wird nur die Foto-Auswertung | u |
+Wenige, klare Stufen, kein Wochenabo | 3 | 2 | 1 | 2 | 1 acht Stufen | Monat und Jahr, 7 Tage kostenlos | u |
+Familien-Abo | 0 | 2 | ? | ? | ? | Abo für die Familie teilen (Familienfreigabe bei Apple) | r | Bisher nicht geplant, neu aufgenommen
+
+# Schutz
+## Verantwortung
+Keine Diagnose, Blutwerte klärt die Arztpraxis | 0 | ? | ? | ? | ? | Satz im Ergebnis und in der Wochen-Sicht | u |
+Kein Abnehm-Versprechen | 1 Kalorien im Mittelpunkt | 1 | ? | 3 | 1 | Kein Gewichtsziel | u |
+
+# Nischen-Zusatznutzen (das rechtfertigt die Spezialisierung)
+## Pflanzlich essen ohne Zahlenwüste
+Foto und Wochen-Sicht in einer ruhigen App | 1 | 1 | 0 | 1 | 1 | Ein Foto, die Woche zeigt, was fehlt | u |
+Tabletten, Pflanzendrink, Jodsalz zählen mit | 0 | 1 | 0 | 0 | 0 | B12-Tablette färbt B12 nie rot | u | Test vorhanden
+Lücken-Schließer mit Menge und Quelle | 2 | 0 | 0 | 0 | 0 | Tabelle auf dem iPhone mit Quelle und Stand | u |
+Sieht es vegan aus? | 0 | 0 | 0 | 0 | 0 | Neutraler Vegan-Check am Teller, „unklar“ wenn unsicher | u |
+
+@widerspruch Viele Nährstoffe (Microgram, Foodnoms) gegen einfache Bedienung (Plant Power): Wir zeigen nur die sechs heiklen Nährstoffe als Stufen. Mehr wäre Scheingenauigkeit aus einem Foto.
+@widerspruch Gratis-Lückenanzeige (GapPlate, MyNutriTracker) gegen Abo: Wir lassen Ampel, Liste und Eintragen ohne Foto frei und verlangen Geld nur für die Foto-Auswertung, die uns Geld kostet.
+@widerspruch Tageszahlen (Yazio, GapPlate) gegen Wochen-Sicht: Für B12, Jod und Omega-3 zählt die Woche. Tagesdruck lassen wir weg.
+@widerspruch Vitamin D als Wert (GapPlate) gegen Ehrlichkeit: Kein Foto sagt etwas über Sonnenlicht. Wir geben einen Satz statt eines Lichts.
