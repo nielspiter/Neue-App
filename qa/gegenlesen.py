@@ -292,6 +292,28 @@ Möglichkeiten und deiner Empfehlung.
 Erfinde nichts; trenne Gesehenes von Vermutetem.
 """
 
+BEWEGUNG_TEIL = """Du bekommst dichte Bildfolgen (acht Bilder je Sekunde) aus dem Bildschirmvideo einer fremden iOS-App
+(MacroFactor). Jede Folge zeigt einen Übergang; der Dateiname beginnt mit der Nummer der Folge (w01, w02, …), dann die
+Startsekunde im Video, dann die Bildnummer. Zwischen zwei Bildern liegen 125 Millisekunden. Dies ist Teil {teil} von
+{teile}. Beurteile je Folge auf Deutsch, ohne Einleitung:
+1. Was passiert (von welchem Bildschirm wohin, ausgelöst wodurch, soweit erkennbar)?
+2. Bewegung: Woher kommt das neue Element (von unten, von der Seite, aus dem angetippten Element), wie viele Bilder
+   dauert der Übergang (also etwa wie viele Millisekunden), läuft er gleichmäßig oder mit Sprung, gibt es Zwischenbilder
+   mit Überlagerung, leerer Fläche, Flackern oder Layout-Sprung?
+3. Rückmeldung: Reagiert die angetippte Stelle sichtbar, bevor der neue Bildschirm kommt? Bleibt der Zusammenhang
+   erhalten (Ursprung sichtbar, Abdunklung, Position)?
+4. Urteil: Was wirkt hochwertig, was billig oder unruhig? Was sollte eine eigene App davon übernehmen, was besser machen?
+Erfinde nichts; was acht Bilder je Sekunde nicht zeigen können (Haptik, Feinheiten unter 125 ms), ausdrücklich nennen.
+"""
+
+BEWEGUNG_URTEIL = """Unten stehen deine Einzelurteile zu dichten Bildfolgen (acht Bilder je Sekunde) der Übergänge in
+MacroFactor. Fasse auf Deutsch zusammen, ohne Höflichkeiten: A. Die Bewegungs-Grammatik der App (welche Art Übergang
+für welche Art Wechsel, typische Dauer). B. Was daran die Anmutung eines Marktführers erzeugt. C. Wo es bricht
+(mit Folge und Bildnummer). D. Zehn konkrete Regeln für Bewegung und Rückmeldung in unserer eigenen App GainPlate
+(SwiftUI, iOS 17+), je mit Dauer in Millisekunden, Richtung, Auslöser und Prüfmethode. E. Was sich so nicht beurteilen
+lässt und wie man es am Gerät ersatzweise prüft.
+"""
+
 
 def video_lauf(name, rest):
     """Ganzes Video: Bildpakete nacheinander protokollieren, dann ein Gesamturteil mit dem Soll-Konzept."""
@@ -304,14 +326,27 @@ def video_lauf(name, rest):
         else:
             text += f"\n\n# Datei {pfad}\n\n" + open(pfad, encoding="utf-8").read()
     bilder = sorted(bilder, key=os.path.basename)[:MAX_BILDER_VIDEO]
-    pakete = [bilder[i:i + PAKET_VIDEO] for i in range(0, len(bilder), PAKET_VIDEO)]
+    bewegung = name.startswith("video-bewegung")
+    teil_text, urteil_text = (BEWEGUNG_TEIL, BEWEGUNG_URTEIL) if bewegung else (VIDEO_TEIL, VIDEO_URTEIL)
+    if bewegung:
+        # Folgen nicht zerschneiden: ganze Folgen (Namensanfang w01, w02, …) zu Paketen bis 60 Bilder bündeln.
+        pakete, folgen = [], {}
+        for b in bilder:
+            folgen.setdefault(os.path.basename(b)[:3], []).append(b)
+        for f in folgen.values():
+            if pakete and len(pakete[-1]) + len(f) <= 60:
+                pakete[-1] += f
+            else:
+                pakete.append(list(f))
+    else:
+        pakete = [bilder[i:i + PAKET_VIDEO] for i in range(0, len(bilder), PAKET_VIDEO)]
     protokolle, usage_summe, modell = [], {"prompt_tokens": 0, "completion_tokens": 0}, ""
     from concurrent.futures import ThreadPoolExecutor
 
     def teil(arg):
         nr, paket = arg
         try:
-            m, antwort, usage = frage(VIDEO_TEIL.format(teil=nr, teile=len(pakete)), paket)
+            m, antwort, usage = frage(teil_text.format(teil=nr, teile=len(pakete)), paket)
         except RuntimeError as e:
             print(f"{name} Teil {nr}: gescheitert ({e})", file=sys.stderr)
             m, antwort, usage = "", f"(Teil {nr} konnte nicht ausgewertet werden)", {}
@@ -324,7 +359,7 @@ def video_lauf(name, rest):
                 usage_summe[k] += usage.get(k, 0)
             protokolle.append(f"## Protokoll Teil {nr} (Bilder {os.path.basename(paket[0])} bis {os.path.basename(paket[-1])})\n\n{antwort}")
     protokoll = "\n\n".join(protokolle)
-    gesamt = sauber(VIDEO_URTEIL + "\n\n# Protokolle des Videos\n\n" + protokoll + text)[:MAX_ZEICHEN_VIDEO]
+    gesamt = sauber(urteil_text + "\n\n# Protokolle des Videos\n\n" + protokoll + text)[:MAX_ZEICHEN_VIDEO]
     modell, antwort, usage = frage(gesamt)
     for k in usage_summe:
         usage_summe[k] += usage.get(k, 0)
