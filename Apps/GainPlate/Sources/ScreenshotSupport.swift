@@ -26,6 +26,10 @@ enum ScreenshotSupport {
     static var opensFirstDish: Bool { UserDefaults.standard.bool(forKey: "weekOpenDish") }
     /// `-openCalendar YES`: auf „Heute“ ist der Kalender zum Springen auf einen früheren Tag gleich offen.
     static var opensCalendar: Bool { UserDefaults.standard.bool(forKey: "openCalendar") }
+    /// `-showSources YES`: im Profil ist „Quellen und Methoden“ gleich offen.
+    static var showsSources: Bool { UserDefaults.standard.bool(forKey: "showSources") }
+    /// `-freshWeights YES`: nur zwei Wiegungen in den letzten Tagen, damit der Zähler bis zum ersten Abgleich zu sehen ist.
+    static var freshWeights: Bool { UserDefaults.standard.bool(forKey: "freshWeights") }
 
     static func seedIfRequested(context: ModelContext, planStore: PlanStore, badges: BadgeStore) {
         guard UserDefaults.standard.bool(forKey: "seedDemo") else { return }
@@ -76,9 +80,16 @@ enum ScreenshotSupport {
                 if dayOffset == 0, sample.5 == "demo-skyr" { context.insert(FavoriteMeal(from: meal)) }
             }
         }
-        for week in 0..<5 {
-            let date = calendar.date(byAdding: .day, value: -30 + week * 7, to: .now) ?? .now
-            context.insert(WeightEntry(date: date, kg: 66 + Double(week) * 0.45))
+        if freshWeights {
+            // Zähler „Erster Abgleich in … Tagen“: erste Wiegung vor 4 Tagen, die zweite gestern.
+            for (offset, kg) in [(-4, 66.0), (-1, 66.3)] {
+                context.insert(WeightEntry(date: calendar.date(byAdding: .day, value: offset, to: .now) ?? .now, kg: kg))
+            }
+        } else {
+            for week in 0..<5 {
+                let date = calendar.date(byAdding: .day, value: -30 + week * 7, to: .now) ?? .now
+                context.insert(WeightEntry(date: date, kg: 66 + Double(week) * 0.45))
+            }
         }
         context.insert(BodyMeasure(date: calendar.date(byAdding: .day, value: -28, to: .now) ?? .now, arm: 31.5, chest: 92, waist: 76, thigh: 51))
         context.insert(BodyMeasure(date: calendar.date(byAdding: .day, value: -1, to: .now) ?? .now, arm: 33, chest: 95, waist: 77, thigh: 53.5))

@@ -196,6 +196,68 @@ final class GainPlanTests: XCTestCase {
         XCTAssertEqual(WeeklyCheck.neededLoggedDays(periodDays: 8), 5)
     }
 
+    // MARK: Zähler bis zum ersten Wochen-Abgleich
+
+    private var utc: Calendar {
+        var c = Calendar(identifier: .gregorian)
+        c.timeZone = TimeZone(identifier: "UTC")!
+        return c
+    }
+
+    private var noon: Date {
+        utc.date(from: DateComponents(year: 2026, month: 3, day: 15, hour: 12)) ?? Date(timeIntervalSince1970: 0)
+    }
+
+    private func daysAgo(_ d: Int) -> Date { noon.addingTimeInterval(Double(-d) * 86_400) }
+
+    func testWeeklyProgressWithoutWeighInStartsAtZero() {
+        let p = WeeklyCheckProgress.make(weights: [], mealDates: [], now: noon, calendar: utc)
+        XCTAssertEqual(p.day, 0)
+        XCTAssertEqual(p.totalDays, 11)
+        XCTAssertEqual(p.daysLeft, 10)
+        XCTAssertEqual(p.weighIns, 0)
+        XCTAssertEqual(p.neededWeighIns, 2)
+        XCTAssertFalse(p.hasWeighIn)
+        // Am frühesten Abgleich-Tag (11 Tage) braucht es 6 Tage mit Einträgen.
+        XCTAssertEqual(p.neededLoggedDays, 6)
+        XCTAssertEqual(p.fraction, 0)
+    }
+
+    func testWeeklyProgressCountsFromFirstWeighInInWindow() {
+        let weights: [(date: Date, kg: Double)] = [(daysAgo(40), 64), (daysAgo(4), 66), (daysAgo(1), 66.3)]
+        let meals = [daysAgo(3), daysAgo(3).addingTimeInterval(3600), daysAgo(1), noon, daysAgo(6)]
+        let p = WeeklyCheckProgress.make(weights: weights, mealDates: meals, now: noon, calendar: utc)
+        // Die Wiegung vor 40 Tagen liegt außerhalb der 4 Wochen und zählt nicht.
+        XCTAssertEqual(p.weighIns, 2)
+        XCTAssertEqual(p.day, 5)
+        XCTAssertEqual(p.daysLeft, 6)
+        // Einträge vor der ersten Wiegung zählen nicht, zwei am selben Tag zählen einmal.
+        XCTAssertEqual(p.loggedDays, 3)
+        XCTAssertEqual(p.neededLoggedDays, 6)
+        XCTAssertEqual(p.fraction, 5.0 / 11.0, accuracy: 0.0001)
+    }
+
+    func testWeeklyProgressMatchesWeeklyCheckRules() {
+        let plan = GainPlan.make(from: answers(["weight": "65", "height": "180", "target": "72"]))
+        // Tag 10 von 11: noch ein Tag, der Abgleich gibt noch nichts.
+        let early: [(date: Date, kg: Double)] = [(daysAgo(9), 65), (noon, 65.4)]
+        let p1 = WeeklyCheckProgress.make(weights: early, mealDates: [], now: noon, calendar: utc)
+        XCTAssertEqual(p1.day, 10)
+        XCTAssertEqual(p1.daysLeft, 1)
+        XCTAssertNil(WeeklyCheck.evaluate(plan: plan, weights: early, mealDates: [], now: noon, calendar: utc))
+        // Tag 11: Zähler bei null, und mit der Wiegung von heute gibt es einen Abgleich.
+        let ready: [(date: Date, kg: Double)] = [(daysAgo(10), 65), (noon, 65.4)]
+        let p2 = WeeklyCheckProgress.make(weights: ready, mealDates: [], now: noon, calendar: utc)
+        XCTAssertEqual(p2.day, 11)
+        XCTAssertEqual(p2.daysLeft, 0)
+        XCTAssertNotNil(WeeklyCheck.evaluate(plan: plan, weights: ready, mealDates: [], now: noon, calendar: utc))
+        // Später bleibt der Balken voll; die nötigen Tage mit Einträgen wachsen mit dem Zeitraum wie im Abgleich.
+        let late = WeeklyCheckProgress.make(weights: [(daysAgo(21), 65)], mealDates: [], now: noon, calendar: utc)
+        XCTAssertEqual(late.day, 11)
+        XCTAssertEqual(late.daysLeft, 0)
+        XCTAssertEqual(late.neededLoggedDays, WeeklyCheck.neededLoggedDays(periodDays: 22))
+    }
+
     func testPortionScaleShowsPortionsAndSnapsToDetents() {
         XCTAssertEqual(PortionScale.label(1), "1 ×")
         XCTAssertEqual(PortionScale.label(1.5), "1½ ×")

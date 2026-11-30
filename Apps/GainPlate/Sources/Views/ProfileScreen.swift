@@ -13,6 +13,8 @@ struct ProfileScreen: View {
     @AppStorage("gain.reminders.meals") private var mealReminders = false
     @AppStorage("gain.reminders.weight") private var weightReminder = false
     @State private var showHelp = false
+    /// Nur für Bildschirmfotos (`-showSources YES`): „Quellen und Methoden“ gleich offen.
+    @State private var showSources = false
 
     var body: some View {
         NavigationStack {
@@ -21,8 +23,13 @@ struct ProfileScreen: View {
                 goalsSection
                 remindersSection
                 exportSection
+                moreSection
             }
             .navigationTitle(T("tab.profile"))
+            .navigationDestination(isPresented: $showSources) { SourcesMethodsView() }
+            .onAppear {
+                if ScreenshotSupport.showsSources { showSources = true }
+            }
             .sheet(isPresented: $showHelp) {
                 NavigationStack { HelpResourcesView() }
             }
@@ -106,6 +113,33 @@ struct ProfileScreen: View {
             .disabled(meals.isEmpty && weights.isEmpty)
         } footer: {
             Text(T("export.footer"))
+        }
+    }
+
+    /// Quellen und Methoden, Widgets, Siri (Funktionsvergleich BULKR): alles in einem Abschnitt der App.
+    private var moreSection: some View {
+        Group {
+            Section {
+                NavigationLink {
+                    SourcesMethodsView()
+                } label: {
+                    Label(T("sources.title"), systemImage: "text.book.closed")
+                }
+            } header: {
+                Text(T("profile.more"))
+            } footer: {
+                Text(T("sources.row.footer"))
+            }
+            Section {
+                WidgetShowcase()
+            } header: {
+                Text(T("widgets.title"))
+            }
+            Section {
+                ShortcutsInfo()
+            } header: {
+                Text(T("siri.title"))
+            }
         }
     }
 

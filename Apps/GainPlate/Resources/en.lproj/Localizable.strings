@@ -634,3 +634,73 @@
 "protect.profile.footer" = "Because of what you told us at the start, GainPlate suggests no new goal and shows no food ideas on \"Today\". If you change your goal here, please talk to your doctor or care team first.";
 "food.per100ml" = "%d kcal · %d g\nper 100 ml";
 "food.books" = "Will be logged: %1$@ = %2$d kcal, %3$d g protein.";
+
+/* Weekly check: countdown and explainer (BULKR comparison, 30.11.) */
+"weekly.count.first" = "First check-in in %d days";
+"weekly.count.first.one" = "First check-in tomorrow";
+"weekly.count.next" = "Next check-in in %d days";
+"weekly.count.next.one" = "Next check-in tomorrow";
+"weekly.count.ready" = "Check-in possible from today: log your weight.";
+"weekly.count.start" = "Log your weight to start the countdown to your first check-in.";
+"weekly.count.day" = "Day %1$d of %2$d";
+"weekly.count.weighins" = "Weigh-ins so far: %1$d (needed: at least %2$d, 10 days apart)";
+"weekly.count.logged" = "Days with entries: %1$d of %2$d";
+"weekly.how" = "How does the check-in work?";
+"weekly.how.close" = "Done";
+"weekly.how.1" = "GainPlate compares what your scale showed over the last 4 weeks with your plan. It needs at least two weigh-ins, the first and the last 10 days apart.";
+"weekly.how.2" = "All weigh-ins are turned into a calm trend, so a single outlier (water, time of day) counts little. Rule of thumb: 1 kg is about 7,700 kcal.";
+"weekly.how.3" = "If the trend differs from the plan by 0.1 kg per week or more, GainPlate suggests a new daily goal: at most 250 kcal more or 200 kcal less per day. You decide whether to take it.";
+"weekly.how.4" = "If meals are logged on fewer than every second day, there is no suggestion, because it is unclear what was eaten. The math runs on your iPhone; none of it goes to the AI.";
+
+/* Sources and methods (30.11.) */
+"profile.more" = "More about GainPlate";
+"sources.title" = "Sources and methods";
+"sources.row.footer" = "Where every number in GainPlate comes from and how it is calculated.";
+"sources.intro" = "This is how the numbers in GainPlate come about. They are guide values for adults, not medical advice.";
+"sources.photo.title" = "Photo estimate";
+"sources.photo.body" = "An AI service estimates calories and protein from your photo or your description. You always see a range and a confidence level (high, medium, low); mixed dishes get a wider range. Your diary counts the estimate. The photo goes through our relay, which stores nothing, to the AI service: only for this one estimate, not for training.";
+"sources.barcode.title" = "Barcode and product search";
+"sources.barcode.body" = "Nutrition values come from Open Food Facts, an open database where people enter the details from packages. GainPlate asks it without a photo and without a device ID and scales the values to your amount on your iPhone. The database can contain mistakes.";
+"sources.label.title" = "Nutrition label";
+"sources.label.body" = "Text recognition reads the per-100 g table right on your iPhone, without an AI service, and sends nothing. Reading mistakes are possible, so GainPlate shows you the values to check.";
+"sources.label.source" = "nutrition label on the package";
+"sources.own.title" = "Your own numbers";
+"sources.own.body" = "If you enter a calorie number yourself, it counts as confirmed by you and shows without a range. GainPlate calculates your own dishes from package values and your amounts, without AI.";
+"sources.week.title" = "Week plan";
+"sources.week.body" = "The dishes come from a fixed GainPlate list. Nutrition values are typical averages from the German food database (BLS) and the USDA database, rounded. Portions are scaled to your daily goal.";
+"sources.goal.title" = "Daily goal (kcal)";
+"sources.goal.body" = "Resting energy use by the Mifflin-St Jeor formula (weight, height, age, sex), times an activity factor of 1.35 to 1.85 (plus 0.05 with 4 or more training days a week), plus a surplus per goal: 300 kcal (muscle), 375 kcal (both) or 450 kcal (weight). That plans 0.25 to 0.4 kg per week. GainPlate plans your target weight up to BMI 27 at most.";
+"sources.protein.title" = "Protein, fat, carbs";
+"sources.protein.body" = "Protein: 1.8 g per kg of starting weight. Fat: 28% of calories. Carbs: the rest of the daily goal.";
+"sources.weekly.title" = "Weekly check-in";
+"sources.weekly.body" = "From your weigh-ins of the last 4 weeks GainPlate calculates a calm trend (at least 2 weigh-ins, 10 days apart). If it differs from the plan by 0.1 kg per week or more, the app suggests a new goal using the rule of thumb 1 kg ≈ 7,700 kcal: at most 250 kcal more or 200 kcal less per day, and never below 1.2 times your resting energy use. This only happens when meals are logged on at least every second day. You decide whether to take the suggestion.";
+"sources.weekly.protected" = "GainPlate shows what your scale showed over the last 4 weeks and on how many days meals were logged. GainPlate does not change your goal by itself.";
+"sources.footer" = "The math runs on your iPhone. Only for an estimate from a photo or text is something sent to the AI service, exactly what is listed when you agree to the AI analysis.";
+
+/* Widgets in profile (30.11.) */
+"widgets.title" = "Widgets";
+"widgets.text" = "See on your Home or Lock Screen how many kcal you still need today, without opening the app.";
+"widgets.example" = "Preview with sample numbers.";
+"widgets.preview.a11y" = "Preview of the GainPlate widgets for Home and Lock Screen with sample numbers.";
+"widgets.preview.kcalLeft" = "kcal to your goal";
+"widgets.preview.span" = "estimated %1$@ to %2$@";
+"widgets.preview.protein" = "Protein: %1$@–%2$@ g to go";
+"widgets.preview.inline" = "%@ kcal to go";
+"widgets.preview.approx" = "Protein: about %@ g to go";
+"widgets.how" = "How to set it up";
+"widgets.step.1" = "Touch and hold an empty spot on your Home Screen until the apps jiggle.";
+"widgets.step.2" = "Tap “Edit” in the top left, then “Add Widget” (on older iOS versions tap “+”).";
+"widgets.step.3" = "Search for “GainPlate”, pick a size and tap “Add Widget”.";
+"widgets.lock" = "For the Lock Screen: touch and hold the Lock Screen, choose “Customize” and “Lock Screen”, tap the widget area and pick GainPlate.";
+
+/* Siri and Shortcuts (30.11.) */
+"siri.title" = "Siri Shortcuts";
+"siri.text" = "Say one of these phrases to Siri. You also find them in the Shortcuts app, for example for your Home Screen or the Action button.";
+"siri.scan" = "“Photograph a meal with GainPlate”";
+"siri.today" = "“Today in GainPlate”";
+"intent.scan.title" = "Photograph a meal";
+"intent.scan.description" = "Opens GainPlate and starts the camera right away.";
+"intent.scan.short" = "Photograph a meal";
+"intent.today.title" = "Today in GainPlate";
+"intent.today.description" = "Opens GainPlate on the Today page.";
+"intent.today.short" = "Today";
