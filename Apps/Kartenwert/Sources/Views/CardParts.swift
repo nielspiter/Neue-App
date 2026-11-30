@@ -200,42 +200,52 @@ struct ConditionCard: View {
 }
 
 /// Lohnt sich eine professionelle Bewertung (Grading)? Rechnung offen gezeigt.
+/// Ohne belegten Preis keine Rechnung mit Zahlen (Messlatte Nr. 38); bei Schätzungen steht „etwa“ davor.
 struct GradingCard: View {
     @Environment(\.theme) private var theme
     let analysis: CardAnalysis
     let live: LiveQuote?
+    var basis: Valuation.PriceBasis = .open
     @AppStorage("kartenwert.gradingCost") private var gradingCost: Double = Valuation.gradingCost
 
     var body: some View {
         let advice = Valuation.gradingAdvice(for: analysis, live: live, cost: gradingCost)
         let currency = analysis.price.normalized.currency
+        let canCalculate = basis.countsInSum
+        let prefix = basis.isProven ? "" : T("approx") + " "
         Card {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 10) {
-                    Image(systemName: icon(advice.verdict))
+                    Image(systemName: canCalculate ? icon(advice.verdict) : "hourglass")
                         .font(.title3.weight(.bold))
-                        .foregroundStyle(tint(advice.verdict))
+                        .foregroundStyle(canCalculate ? tint(advice.verdict) : .secondary)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(T("grading.label")).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
-                        Text(title(advice.verdict)).font(theme.heading(.headline))
+                        Text(canCalculate ? title(advice.verdict) : T("grading.needsPrice")).font(theme.heading(.headline))
                     }
                 }
-                if advice.gradedValue > 0 && !analysis.grading.expectedGrade.isEmpty {
+                if !analysis.grading.expectedGrade.isEmpty {
+                    KeyValueRow(T("grading.expected"), value: analysis.grading.expectedGrade)
+                }
+                if canCalculate, advice.gradedValue > 0, !analysis.grading.expectedGrade.isEmpty {
                     VStack(spacing: 8) {
-                        KeyValueRow(T("grading.expected"), value: analysis.grading.expectedGrade)
-                        KeyValueRow(T("grading.gradedValue"), value: Money.format(advice.gradedValue, currency: currency))
-                        KeyValueRow(T("grading.raw"), value: "− " + Money.format(advice.rawValue, currency: currency))
+                        KeyValueRow(T("grading.gradedValue"), value: T("approx") + " " + Money.format(advice.gradedValue, currency: currency))
+                        KeyValueRow(T("grading.raw"), value: "− " + prefix + Money.format(advice.rawValue, currency: currency))
                         KeyValueRow(T("grading.cost"), value: "− " + Money.format(advice.cost, currency: currency))
                         Divider()
                         HStack {
                             Text(T("grading.net")).font(theme.font(.subheadline, weight: .bold))
                             Spacer()
-                            Text((advice.netGain >= 0 ? "+ " : "− ") + Money.format(abs(advice.netGain), currency: currency))
+                            Text(T("approx") + " " + (advice.netGain >= 0 ? "+ " : "− ") + Money.format(abs(advice.netGain), currency: currency))
                                 .font(theme.font(.headline, weight: .heavy))
                                 .monospacedDigit()
                                 .foregroundStyle(advice.netGain > 0 ? theme.accent : .secondary)
                         }
                     }
+                    SourceNote(.calculated)
+                } else if !canCalculate {
+                    Text(T("grading.needsPrice.body")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 if !analysis.grading.reason.isEmpty {
                     Text(analysis.grading.reason).font(theme.font(.footnote)).foregroundStyle(.secondary)
@@ -322,7 +332,7 @@ struct LivePriceRow: View {
 struct OtherCardsCard: View {
     @Environment(\.theme) private var theme
     let others: [OtherCard]
-    let mainValue: Double
+    let mainBasis: Valuation.PriceBasis
     let currency: String
 
     var body: some View {
@@ -337,7 +347,9 @@ struct OtherCardsCard: View {
                             .font(theme.font(.caption)).foregroundStyle(.secondary)
                     }
                     Spacer(minLength: 6)
-                    Text(card.typical > 0 ? T("pile.value", Money.format(card.typical, currency: currency, cents: card.typical < 10)) : T("pile.unknown"))
+                    Text(card.typical > 0 && card.typical < Valuation.proofNeededFrom
+                         ? T("pile.value", Money.format(card.typical, currency: currency, cents: card.typical < 10))
+                         : card.typical > 0 ? T("tag.unverified") : T("pile.unknown"))
                         .font(theme.font(.subheadline)).monospacedDigit()
                 }
                 Divider()
@@ -345,9 +357,14 @@ struct OtherCardsCard: View {
             HStack {
                 Text(T("pile.total")).font(theme.font(.subheadline, weight: .bold))
                 Spacer()
-                let total = Valuation.pageTotal(main: mainValue, others: others)
-                Text(T("pile.value", Money.format(total, currency: currency, cents: total < 10)))
+                let total = Valuation.pageTotal(main: mainBasis.range, others: others)
+                Text(T("approx.range", Valuation.coarseRangeText(total.low, total.high, currency: currency)))
                     .font(theme.font(.headline)).monospacedDigit()
+            }
+            if !Valuation.pageIsComplete(main: mainBasis, others: others) {
+                Label(T("pile.incomplete"), systemImage: "exclamationmark.magnifyingglass")
+                    .font(theme.font(.caption)).foregroundStyle(.orange)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             Label(T("pile.hint"), systemImage: "info.circle")
                 .font(theme.font(.caption)).foregroundStyle(.secondary)
@@ -410,7 +427,7 @@ func valueText(_ value: Double, currency: String) -> String {
 @MainActor
 enum PriceRefresher {
     static func refresh(_ card: CollectedCard, context: ModelContext) async -> Bool {
-        guard let analysis = card.analysis,
+        guard card.identityConfirmed, let analysis = card.analysis,
               let quote = await LivePrices.fetch(for: analysis.card, currency: analysis.price.normalized.currency) else { return false }
         card.apply(quote)
         try? context.save()
@@ -458,6 +475,8 @@ struct GradeScale: View {
 struct TierCard: View {
     @Environment(\.theme) private var theme
     let tier: Valuation.Tier
+    /// Ohne belegten Preis ist die Einstufung eine Vermutung und wird so benannt (Messlatte Nr. 38).
+    var presumed = false
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
@@ -466,7 +485,7 @@ struct TierCard: View {
                 .foregroundStyle(theme.gradient)
                 .frame(width: 32)
             VStack(alignment: .leading, spacing: 3) {
-                Text(tier.title).font(theme.heading(.headline))
+                Text(presumed ? T("tier.\(tier.rawValue).presumed") : tier.title).font(theme.heading(.headline))
                 Text(tier.tip).font(theme.font(.subheadline)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }

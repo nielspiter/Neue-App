@@ -19,24 +19,32 @@
    },
    {
     "name": "Schokoladensauce",
-    "grams": 15,
-    "kcal": 45,
+    "grams": 20,
+    "kcal": 65,
     "protein_g": 0,
-    "carbs_g": 10,
+    "carbs_g": 12,
+    "fat_g": 2
+   },
+   {
+    "name": "Kakaopulver",
+    "grams": 10,
+    "kcal": 25,
+    "protein_g": 1,
+    "carbs_g": 3,
     "fat_g": 1
    }
   ],
   "total": {
-   "kcal": 585,
-   "protein_g": 9,
-   "carbs_g": 55,
-   "fat_g": 37
+   "kcal": 630,
+   "protein_g": 10,
+   "carbs_g": 60,
+   "fat_g": 39
   },
-  "confidence": "medium",
-  "confidence_reason": "Das Tiramisu-Stück ist klar sichtbar, aber die genaue Dicke und Menge der Sauce sind nur grob abschätzbar.",
+  "confidence": "high",
+  "confidence_reason": "Das Stück Tiramisu ist klar sichtbar und die Portionsgröße lässt sich am Teller gut abschätzen; die Dekoration ist ebenfalls erkennbar.",
   "mixed_dish": true,
   "hidden_fat": "likely",
-  "gain_tip": "Dazu passt ein Glas Milch oder ein Skyr für extra Protein und Kalorien.",
-  "note": "Die Portionsgröße wurde anhand des Tellers und des Kuchens grob geschätzt."
+  "gain_tip": "Dazu passt ein Glas Vollmilch oder ein kleiner Joghurt für extra Kalorien und Protein.",
+  "note": "Die genaue Rezeptur und die Menge der Creme sind nicht sichtbar."
  }
 }

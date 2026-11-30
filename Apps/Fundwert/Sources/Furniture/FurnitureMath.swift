@@ -225,7 +225,10 @@ enum Selling {
             let row = [piece.title, maker, era, T("mw.attribution.\(analysis.attribution)"), v.low.whole, v.typical.whole, v.high.whole,
                        v.currency, piece.decision.title, piece.measurements.isComplete ? piece.measurements.line : "",
                        piece.purchasePrice > 0 ? piece.purchasePrice.whole : "",
-                       piece.purchaseDate.map { $0.formatted(date: .numeric, time: .omitted) } ?? ""]
+                       piece.purchaseDate.map { $0.formatted(date: .numeric, time: .omitted) } ?? "",
+                       // Messlatte Nr. 37: Sicherheit von Wert und Einordnung wandert mit in den Export.
+                       FurnitureCertainty.title(analysis.valueConfidence, photoCount: piece.photoCount),
+                       FurnitureCertainty.title(analysis.attributionConfidence, photoCount: piece.photoCount)]
             lines.append(row.map { "\"" + $0.replacingOccurrences(of: "\"", with: "'") + "\"" }.joined(separator: ";"))
         }
         return lines.joined(separator: "\n")
@@ -240,6 +243,8 @@ enum Selling {
         var forSale = 0
         var sold = 0
         var earned = 0.0
+        /// Stücke mit unklarem Wert: nicht in der Summe (wie bei den Fundstücken, Messlatte Nr. 37).
+        var unclear = 0
     }
 
     static func summary(of pieces: [Piece]) -> Summary {
@@ -254,6 +259,11 @@ enum Selling {
                 s.earned += piece.soldPrice
                 continue
             default: break
+            }
+            if let analysis = piece.analysis,
+               FurnitureCertainty.level(analysis.valueConfidence, photoCount: piece.photoCount) == "low" {
+                s.unclear += 1
+                continue
             }
             if let v = piece.analysis?.value.asIs.normalized {
                 s.low += v.low

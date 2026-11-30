@@ -48,13 +48,15 @@ Ergebnis wird auf dem Gerät wiederverwendet, ohne neuen Versand.
 
 | Feld | Inhalt | Warum |
 |---|---|---|
-| Fotos | bis zu 4, auf dem iPhone verkleinert (längste Seite 1280 px) und neu als JPEG gespeichert, dadurch ohne Ortsangaben | die Auswertung |
+| Fotos | bis zu 4, auf dem iPhone verkleinert (längste Seite 1280 px) und neu als JPEG gespeichert, dadurch ohne Ortsangaben. Vor dem Senden: Zeilen mit Name, Vorname, Klasse, Datum oder Schüler im oberen Drittel werden auf dem iPhone schwarz überdeckt (Texterkennung auf dem Gerät), weitere Balken zieht der Nutzer selbst; gesendet und gespeichert wird nur das geschwärzte Foto. Die Erkennung ist eine Hilfe, keine Garantie: Namensfelder werden nach Möglichkeit überdeckt, du prüfst die Vorschau vor dem Senden. | die Auswertung |
 | `app`, `locale`, `region` | App-Kennung, Sprache und Land der App | Antwort in der richtigen Sprache und Rechtslage |
 | `X-Device-Id` | zufällige Kennung dieser Installation, kein Name | Schutz vor Missbrauch (Anfragen je Gerät begrenzen) |
 | `description` | nur, wenn der Nutzer beim Fotografieren selbst etwas eintippt | Hinweis an die KI |
 | `user_question` | nur, wenn der Nutzer im Ergebnis „Frag nach“ nutzt (höchstens 280 Zeichen, dieselben Fotos erneut) | Antwort auf die Rückfrage |
 | `role` | Rolle aus dem Fragebogen (Lehrkraft, Nachhilfe, Eltern) | Ton und Strenge |
 | `level` | Schulstufe aus dem Fragebogen (Grundschule, Sek. I, Oberstufe) | richtige Erwartung an Lösungen |
+
+Belegt am gebauten Stand: `Tests/DataSheetTests.swift` fängt jede Anfrage ab und vergleicht sie Feld für Feld mit dieser Liste.
 
 Nicht gesendet: Name, Adresse, Absender-Angaben für Briefe und PDFs, frühere Ergebnisse, Fotos aus dem Verlauf,
 Kaufdaten. Noch offen (gilt bis dahin höchstens als „teilweise“): Prüfung am gebauten Stand, dass vor der Zustimmung

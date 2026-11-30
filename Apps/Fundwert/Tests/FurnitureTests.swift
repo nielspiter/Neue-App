@@ -1,4 +1,5 @@
 import XCTest
+import SwiftData
 import PhotoCore
 @testable import Fundwert
 
@@ -14,6 +15,27 @@ final class FurnitureTests: XCTestCase {
         XCTAssertEqual(a.channels.count, 4)
         XCTAssertEqual(a.attribution, "in_the_style_of")
         XCTAssertFalse(a.value.dealerAsking.isZero)
+    }
+
+    func testDemoHasWoodWithCertainty() throws {
+        let wood = try XCTUnwrap(try demo().wood)
+        XCTAssertFalse(wood.name.isEmpty)
+        XCTAssertEqual(wood.confidence, "medium")
+        XCTAssertFalse(wood.reason.isEmpty)
+    }
+
+    func testBackupContainsPieces() throws {
+        let container = try ModelContainer(for: Piece.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let context = ModelContext(container)
+        let piece = Piece(analysis: try demo(), photo: Data([1, 2, 3]), photoCount: 2)
+        context.insert(piece)
+        piece.width = 160
+        piece.ownNote = "Vom Opa"
+        let file = try Backup.decode(Backup.encode([], pieces: [piece]))
+        XCTAssertEqual(file.pieces?.count, 1)
+        XCTAssertEqual(file.pieces?.first?.width, 160)
+        XCTAssertEqual(file.pieces?.first?.ownNote, "Vom Opa")
+        XCTAssertEqual(file.pieces?.first?.id, piece.id)
     }
 
     func testUnusableWhenNoFurnitureOrBadPhoto() throws {

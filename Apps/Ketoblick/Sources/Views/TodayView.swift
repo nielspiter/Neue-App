@@ -13,6 +13,7 @@ struct TodayView: View {
     let onScan: () -> Void
     let onManual: () -> Void
     let onDescribe: () -> Void
+    @State private var editMeal: KetoMeal?
 
     private var today: [KetoMeal] { meals.on(.now) }
     private var totals: KetoMacros { today.totals }
@@ -21,6 +22,11 @@ struct TodayView: View {
     private var remaining: Double { budget - totals.netCarbs }
 
     var body: some View {
+        content
+            .sheet(item: $editMeal) { ManualAddSheet(editing: $0) }
+    }
+
+    private var content: some View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 16) {
@@ -38,7 +44,8 @@ struct TodayView: View {
                     MedicalDisclaimer(text: T("disclaimer"))
                 }
                 .padding(.horizontal, 20)
-                .padding(.bottom, 24)
+                // Platz für den großen Mittelknopf der Menüleiste, damit kein Knopf darunter liegt.
+                .padding(.bottom, 64)
             }
             .screenBackground()
             .navigationTitle(Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide)))
@@ -62,16 +69,19 @@ struct TodayView: View {
                         .font(theme.font(.subheadline, weight: .semibold))
                         .foregroundStyle(.secondary)
                 }
+                if today.containsEstimate {
+                    // Geschätzte Mahlzeiten bleiben auch in der Tagessumme geschätzt.
+                    Text(T("today.estimate", today.netRange.low.whole, today.netRange.high.whole))
+                        .font(theme.font(.caption)).foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                }
                 CarbBlocks(used: totals.netCarbs, budget: budget)
                 HStack(spacing: 8) {
                     Image(systemName: light.symbol).foregroundStyle(light.color)
                     Text(light.title).font(theme.font(.subheadline, weight: .bold))
                 }
                 Text(light.detail).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
-                Button(action: onScan) {
-                    Label(T("today.scan"), systemImage: "viewfinder")
-                }
-                .buttonStyle(.primary)
+                // Fotografieren macht der große Mittelknopf der Menüleiste; hier nur der Weg ohne Foto.
                 Button(action: onDescribe) {
                     Label(T("today.describe"), systemImage: "text.bubble")
                 }
@@ -91,7 +101,8 @@ struct TodayView: View {
 
     @ViewBuilder
     private var mealsSection: some View {
-        SectionHeader(T("today.meals"), trailing: today.isEmpty ? nil : T("unit.net", totals.netCarbs.whole))
+        SectionHeader(T("today.meals"), trailing: today.isEmpty ? nil
+                      : (today.containsEstimate ? T("unit.net.approx", totals.netCarbs.whole) : T("unit.net", totals.netCarbs.whole)))
         if today.isEmpty {
             Card {
                 EmptyStateView(systemImage: "fork.knife.circle", title: T("today.empty.title"), message: T("today.empty.body"),
@@ -106,6 +117,9 @@ struct TodayView: View {
                                 Button { repeatMeal(meal) } label: {
                                     Label(T("meal.repeat"), systemImage: "arrow.counterclockwise")
                                 }
+                                Button { editMeal = meal } label: {
+                                    Label(T("meal.edit"), systemImage: "pencil")
+                                }
                                 Button(role: .destructive) { delete(meal) } label: {
                                     Label(T("common.delete"), systemImage: "trash")
                                 }
@@ -118,10 +132,50 @@ struct TodayView: View {
         if !today.isEmpty {
             Text(T("today.longpress")).font(.caption).foregroundStyle(.secondary)
         }
+        if !recent.isEmpty { quickAgain }
         Button(action: onManual) {
             Label(T("today.manual"), systemImage: "square.and.pencil")
         }
         .buttonStyle(.secondary)
+    }
+
+    /// Häufige Mahlzeiten der letzten Wochen, mit einem Tipp wieder eingetragen (wie Favoriten bei Tagebuch-Apps).
+    private var recent: [KetoMeal] {
+        var seen = Set<String>()
+        var result: [KetoMeal] = []
+        let earlier = meals.filter { !Calendar.current.isDateInToday($0.date) }.sorted { $0.date > $1.date }
+        let counts = Dictionary(earlier.map { ($0.name.lowercased(), 1) }, uniquingKeysWith: +)
+        for meal in earlier.sorted(by: { (counts[$0.name.lowercased()] ?? 0) > (counts[$1.name.lowercased()] ?? 0) })
+        where !meal.name.isEmpty && seen.insert(meal.name.lowercased()).inserted {
+            result.append(meal)
+            if result.count == 6 { break }
+        }
+        return result
+    }
+
+    private var quickAgain: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(T("today.again")).font(theme.font(.subheadline, weight: .semibold))
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(recent) { meal in
+                        Button { repeatMeal(meal) } label: {
+                            HStack(spacing: 6) {
+                                Image(systemName: "plus.circle.fill")
+                                Text(meal.name).lineLimit(1)
+                                Text(T("unit.net", meal.netCarbs.whole)).foregroundStyle(.secondary)
+                            }
+                            .font(theme.font(.footnote, weight: .semibold))
+                            .padding(.horizontal, 12).padding(.vertical, 9)
+                            .background(theme.accent.opacity(0.12), in: Capsule())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(T("today.again.a11y", meal.name))
+                    }
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func repeatMeal(_ meal: KetoMeal) {

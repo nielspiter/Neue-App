@@ -1,4 +1,5 @@
 import XCTest
+import SwiftData
 import PhotoCore
 @testable import Zutatenklar
 
@@ -82,6 +83,9 @@ final class ZutatenklarTests: XCTestCase {
         XCTAssertEqual(aroma.perDiet[.halal]?.verdict, .fits)
         XCTAssertTrue(aroma.perDiet[.halal]?.disputed ?? false)
         XCTAssertEqual(Rules.product(.halal, results: normal, reading: reading).verdict, .unclear)
+        // Was die Begrüßung als Beispiel zeigt, muss genau so herauskommen.
+        XCTAssertEqual(normal.first { $0.entry?.e == "E120" }?.perDiet[.halal]?.verdict, .unclear)
+        XCTAssertEqual(MakerQuestion.uniqueQuestions(normal).count, 3)
 
         let strict = Rules.results(for: reading, overrides: [:], profile: halalStrict)
         let carmine = try XCTUnwrap(strict.first { $0.entry?.e == "E120" })
@@ -194,6 +198,31 @@ final class ZutatenklarTests: XCTestCase {
         XCTAssertEqual(Rules.evaluate(odd, override: nil, diet: .halal, strictness: .normal).basis, .ai)
     }
 
+    /// Messlatte Nr. 38: Eine KI-Einordnung erscheint als Vermutung, nie als Tatsache (Ergebnis, Export, Karte).
+    func testAIGuessIsWordedAsGuessEverywhere() {
+        let guessed = item("Fantasiezutat Q", source: .pork)
+        let v = Rules.evaluate(guessed, override: nil, diet: .halal, strictness: .normal)
+        XCTAssertEqual(v.basis, .ai)
+        XCTAssertTrue(v.reason.hasPrefix(T("why.ai", "").trimmingCharacters(in: .whitespaces)))
+        let r = reading([guessed])
+        let results = Rules.results(for: r, overrides: [:], profile: halal)
+        XCTAssertTrue(results[0].guessed)
+        XCTAssertTrue(results[0].listLabel.contains(T("basis.ai.short")))
+        let check = Check(reading: r, photo: nil)
+        XCTAssertTrue(ShelfExport.single(check, profile: halal).contains(T("basis.ai.short")))
+        XCTAssertTrue(ShelfExport.text([check], profile: halal).contains(T("basis.ai.short")))
+        // Auf der Packung angegeben: keine Vermutung.
+        let stated = Rules.results(for: reading([item("Gelatine (Schwein)", source: .pork, stated: true)]), overrides: [:], profile: halal)
+        XCTAssertFalse(stated[0].guessed)
+    }
+
+    /// Einzahl richtig („1 Zutat“, nicht „1 Zutaten“).
+    func testHeadlineSingular() {
+        let one = Rules.product(.halal, results: Rules.results(for: reading([item("Schweinefleisch", source: .pork, stated: true)]), overrides: [:], profile: halal),
+                                reading: reading([item("Schweinefleisch", source: .pork, stated: true)]))
+        XCTAssertEqual(one.headline, T("product.conflicts.one"))
+    }
+
     func testKosherMeatAndDairyTogetherConflicts() {
         let r = reading([item("Rindfleisch", source: .beef, stated: true), item("Sahne", source: .dairy, stated: true)])
         let kosher = DietProfile(diets: [.kosher], strictness: .normal)
@@ -234,6 +263,20 @@ final class ZutatenklarTests: XCTestCase {
         XCTAssertTrue(text.contains("E471"))
     }
 
+    /// A12: Kein Text der App nennt den günstigen Fall pauschal „passt“ / „fits“ (nur „passt nicht“ / „does not fit“ ist erlaubt).
+    func testNoBareFitsWordInAnyText() throws {
+        for lang in ["de", "en"] {
+            let url = try XCTUnwrap(Bundle.main.url(forResource: "Localizable", withExtension: "strings", subdirectory: nil, localization: lang))
+            let plist = try PropertyListSerialization.propertyList(from: Data(contentsOf: url), format: nil)
+            let table = try XCTUnwrap(plist as? [String: String])
+            let pattern = try NSRegularExpression(pattern: #"\bpasst\b(?! nicht)|(?<!not )\bfits\b"#, options: [.caseInsensitive])
+            for (key, value) in table {
+                let range = NSRange(value.startIndex..., in: value)
+                XCTAssertNil(pattern.firstMatch(in: value, range: range), "\(lang) \(key): \(value)")
+            }
+        }
+    }
+
     func testNoReligiousRulingInTexts() throws {
         for lang in ["de", "en"] {
             let url = try XCTUnwrap(Bundle.main.url(forResource: "Localizable", withExtension: "strings", subdirectory: nil, localization: lang))
@@ -246,6 +289,78 @@ final class ZutatenklarTests: XCTestCase {
                 XCTAssertFalse(text.contains(word), "\(lang): \(word)")
             }
         }
+    }
+
+    /// Rückfrage ohne Foto: übertragen wird nur die Zutat, nie Profil oder Einstufung.
+    func testFollowUpSummaryCarriesNoProfileOrVerdict() throws {
+        let label = try demo()
+        let gelatine = try XCTUnwrap(label.ingredients.first { Lexicon.shared.match($0)?.id == "e441" } ?? label.ingredients.first)
+        let summary = IngredientQuestion.summary(for: gelatine, reading: label)
+        XCTAssertTrue(summary.contains(gelatine.printed))
+        XCTAssertLessThanOrEqual(summary.count, 2000)
+        let lower = summary.lowercased()
+        for word in ["halal", "kosher", "koscher", "vegan", "vegetar", "strict", "streng", Verdict.unclear.word.lowercased(), Verdict.conflicts.word.lowercased()] {
+            XCTAssertFalse(lower.contains(word), word)
+        }
+        XCTAssertEqual(IngredientQuestion.recipeID, "halal-frage")
+        XCTAssertEqual(IngredientQuestion.suggestions(for: gelatine).count, 3)
+        let decoded = try JSONDecoder().decode(IngredientAnswer.self, from: Data(#"{"answer":"x","needs":"weird"}"#.utf8))
+        XCTAssertEqual(decoded.needs, .none)
+    }
+
+    /// Messlatte Nr. 37: Eine unsichere Prüfung erscheint in keiner Folgeansicht als sicher.
+    func testUncertainResultStaysUncertainEverywhere() {
+        let partial = reading([item("Zucker", source: .plant, stated: true)], readable: .partial)
+        let check = Check(reading: partial, photo: nil)
+        // Regal-Gruppe, Startseite und Export lesen denselben Zustand: "nicht vollständig gelesen", nie "passt".
+        XCTAssertEqual(Rules.overall(partial, overrides: [:], profile: halal), .unclear)
+        XCTAssertEqual(Rules.status(check, profile: halal), .incomplete)
+        let results = Rules.results(for: partial, overrides: [:], profile: halal)
+        let product = Rules.product(.halal, results: results, reading: partial)
+        XCTAssertTrue(product.incomplete)
+        XCTAssertEqual(product.headline, T("product.incomplete"))
+        // Schwein bleibt "passt nicht", auch wenn die Liste unvollständig ist.
+        let porkPartial = reading([item("Schweinefleisch", source: .pork, stated: true)], readable: .partial)
+        XCTAssertEqual(Rules.status(porkPartial, overrides: [:], profile: halal), .conflicts)
+        // Vollständig gelesen und unbedenklich: passt (Gegenrichtung).
+        let full = reading([item("Zucker", source: .plant, stated: true)])
+        XCTAssertEqual(Rules.status(full, overrides: [:], profile: halal), .fits)
+        // Regal-Export: nicht "passt", Grund dabei.
+        let list = ShelfExport.text([check], profile: halal)
+        XCTAssertFalse(list.contains("· \(CheckStatus.fits.word) ·"))
+        XCTAssertTrue(list.contains("· \(CheckStatus.incomplete.word) ·"))
+        XCTAssertTrue(list.contains(T("note.partial")))
+        // Einzelnes Ergebnis teilen: keine Entwarnung.
+        let single = ShelfExport.single(check, profile: halal)
+        XCTAssertFalse(single.contains(T("product.fits")))
+        XCTAssertTrue(single.contains(T("note.partial")))
+        // A12: Das Schild in Regal und Einkaufsliste sagt nie pauschal „passt“, sondern nur, dass nichts Fragliches gefunden wurde.
+        // Und kein Wort für den günstigen Fall sagt pauschal „passt“ (Ergebnis, Lexikon, „damals …“, Export).
+        for word in [CheckStatus.fits.word, Verdict.fits.word] {
+            XCTAssertFalse(["passt", "fits"].contains(word.lowercased()), word)
+        }
+        XCTAssertFalse(ShelfExport.text([Check(reading: full, photo: nil)], profile: halal).lowercased().contains("· passt ·"))
+        // Einkaufsliste: derselbe Zustand.
+        check.onList = true
+        let shopping = ShelfExport.shoppingList([check], profile: halal)
+        XCTAssertTrue(shopping.contains(CheckStatus.incomplete.word))
+        XCTAssertFalse(shopping.contains(CheckStatus.fits.word))
+    }
+
+    /// Tempo im Laden: dasselbe Produkt wird am Namen wiedererkannt, ein anderes nicht.
+    func testRecognisesEarlierCheckOfSameProduct() throws {
+        let container = try ModelContainer(for: Check.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let context = ModelContext(container)
+        let old = Check(reading: try demo(), photo: nil)
+        old.date = Date(timeIntervalSinceNow: -86_400 * 30)
+        context.insert(old)
+        try context.save()
+        let again = Check(reading: try demo(), photo: nil)
+        again.productName = old.productName.uppercased()
+        XCTAssertTrue(ScanResultScreen.earlier(than: again, in: context) === old)
+        let other = Check(reading: try demo(), photo: nil)
+        other.productName = "Ganz anderes Produkt"
+        XCTAssertNil(ScanResultScreen.earlier(than: other, in: context))
     }
 
     func testShelfExportListsProductsAndOpenPoints() throws {

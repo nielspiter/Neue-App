@@ -34,6 +34,13 @@ Vorschlag: Nach der Übergabe kehrt die App mit dem Knopf „Nächstes Teil foto
 
 Die Sekunden im Test (33 s für Teil 2) sind keine Nutzerzeit: Der Testroboter wartet nach jedem Tipper fest 2 bis 3 s.
 
+## Nachmessung 29.11.2026 (Stand hebc7k ~03:45 UTC)
+
+Der Übergabe-Knopf heißt jetzt „An Vinted übergeben“. Die Auswertung startet nach dem Foto von selbst. Die Tipper bleiben bei 4 in
+Serie und 5 vom Stapel (Start über die Kamera-Taste in der Leiste). Das Teilen-Menü bietet jetzt „Bild sichern“ an, das Foto geht also
+mit (Befund 2 im Simulator teilweise erledigt; ob Vinted es übernimmt, zeigt weiter nur das iPhone). Details:
+[messung-2026-11-29.md](messung-2026-11-29.md), Abschnitt B.
+
 ## Befunde
 
 1. **Gleiche Preise bei verschiedenen Teilen.** Jeans und Sneaker bekamen beide 15 € (Spanne 8–25 €), „Unsicher“, „Zustand Gut,

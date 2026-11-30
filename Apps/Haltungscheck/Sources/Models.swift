@@ -17,14 +17,36 @@ struct TechniqueAnalysis: Codable, Equatable {
     var changeVsPrevious: String
     var painFlag: Bool
     var safetyNote: String
+    /// Antwort auf eine Rückfrage des Nutzers (leer oder fehlend, wenn keine gestellt wurde).
+    var answer: String? = nil
 
     enum CodingKeys: String, CodingKey {
-        case usable, issue, exercise, view, phase, confidence, summary, angles, faults, strengths
+        case usable, issue, exercise, view, phase, confidence, summary, angles, faults, strengths, answer
         case mainCue = "main_cue", changeVsPrevious = "change_vs_previous", painFlag = "pain_flag", safetyNote = "safety_note"
     }
 
     /// Nur ein brauchbares Foto zählt als Analyse.
     var isUsable: Bool { usable && issue == "none" }
+
+    /// Gründe, aus denen ein Foto nicht beurteilbar ist und neu gemacht werden sollte.
+    static let retakeIssues: Set<String> = ["wrong_angle", "body_cut_off", "loose_clothing", "view_unclear", "too_dark"]
+
+    /// Warum dieses Foto nicht beurteilbar ist (`nil` = beurteilbar). Auch bei unklarer Sicht ohne erkanntes
+    /// Fehlerbild: Dann wäre „nichts gesehen“ eine falsche Beruhigung (Urteil Runde 1, Nr. 2).
+    var notJudgeableReason: String? {
+        if !isUsable { return Self.retakeIssues.contains(issue) ? issue : nil }
+        if confidence == "low" && faults.isEmpty { return "view_unclear" }
+        return nil
+    }
+
+    /// Zählt als Aufnahme (Gratis-Kontingent, Verlauf, Abzeichen): nur, wenn wirklich etwas beurteilt wurde.
+    var countsAsCheck: Bool { isUsable && notJudgeableReason == nil }
+
+    /// Gesamtaussage. Bewusst nie „alles sauber“: Ein Foto zeigt nur einen Moment (Urteil Runde 1, Nr. 3).
+    var verdict: Verdict {
+        if let reason = notJudgeableReason { return .notJudgeable(reason) }
+        return sortedFaults.isEmpty ? .nothingSeen : .faults(sortedFaults.count)
+    }
 
     /// Fehler nach Wichtigkeit sortiert (hoch zuerst), höchstens drei: lieber wenige klare Hinweise als eine lange Liste.
     var sortedFaults: [TechniqueFault] {
@@ -41,6 +63,16 @@ struct TechniqueAnalysis: Codable, Equatable {
     func aiAngle(_ joint: Joint) -> AngleReading? {
         angles.first { $0.joint == joint.rawValue }
     }
+}
+
+/// Gesamtaussage eines Fotos.
+enum Verdict: Equatable {
+    /// Nicht beurteilbar: keine Fehler, keine Haken, sondern Hinweise zum neuen Foto.
+    case notJudgeable(String)
+    /// So viele Fehlerbilder gesehen (höchstens drei).
+    case faults(Int)
+    /// In diesem Moment nichts Auffälliges gesehen. Kein grünes Gesamturteil.
+    case nothingSeen
 }
 
 struct AngleReading: Codable, Equatable {
@@ -64,6 +96,9 @@ struct TechniqueFault: Codable, Equatable, Identifiable {
     enum CodingKeys: String, CodingKey {
         case code, title, severity, bodyPart = "body_part", why, cue, drill, confidence
     }
+
+    /// Zwei klare Stufen statt drei ähnlicher Wörter: „sicher gesehen“ oder „bitte neu prüfen“.
+    var isSure: Bool { confidence == "high" }
 
     var severityRank: Int {
         switch severity {
@@ -150,6 +185,9 @@ final class TechniqueCheck {
     var anglesTotal: Int = 0
     /// "photo" = Foto mit KI-Fehlerliste, "video" = nur auf dem iPhone gemessenes Video.
     var source: String = "photo"
+    /// Tagebuch: eigene Notiz und Gewicht/Wiederholungen (nur auf dem iPhone, geht nie an die KI).
+    var note: String = ""
+    var load: String = ""
 
     init(date: Date = .now, exercise: String, photo: Data?, analysis: TechniqueAnalysis,
          pose: BodyPose? = nil, poseAspect: Double = 0, hits: (inside: Int, total: Int) = (0, 0)) {

@@ -50,6 +50,8 @@ struct SmileAnalysis: Codable, Equatable, Sendable {
         var reason: String
     }
 
+    /// Ja/Nein der KI, ob sich die Zahnfarbe beurteilen lässt (für die Testfotos). Fehlt bei älteren Antworten.
+    var assessable: Bool?
     var teethVisible: String
     var photo: PhotoInfo
     var shade: ShadeInfo
@@ -60,14 +62,14 @@ struct SmileAnalysis: Codable, Equatable, Sendable {
     var note: String
 
     enum CodingKeys: String, CodingKey {
-        case photo, shade, stains, confidence, note
+        case photo, shade, stains, confidence, note, assessable
         case teethVisible = "teeth_visible"
         case careTips = "care_tips"
         case checkWithDentist = "check_with_dentist"
     }
 
     /// Unbrauchbar, wenn keine Zähne zu sehen sind: kostet keine Gratis-Auswertung.
-    var isUsable: Bool { teethVisible != "none" }
+    var isUsable: Bool { teethVisible != "none" && assessable != false }
 
     /// Stufe 1 (hellste) bis 16 (dunkelste), auf dem iPhone aus dem Farbton berechnet.
     var stage: Int { ShadeScale.stage(of: shade.nearest) }
@@ -163,7 +165,10 @@ struct PhotoConditions: Equatable, Sendable {
     }
 
     /// Gut: Tageslicht, weißes Blatt, gerade, alle Frontzähne. Mäßig: Tageslicht oder Blatt. Sonst schwach.
+    /// Farbstich (zu warm, zu kalt) oder Blitz: immer schwach, also nie Teil eines Trends. Der Foto-Test vom 29.11.
+    /// zeigte, dass dasselbe Foto warm und kalt eingefärbt eine andere Stufe ergibt.
     var comparability: Comparability {
+        if ["too_warm", "too_cool", "flash"].contains(lighting) { return .poor }
         if daylight && paper && straight && fullView { return .good }
         if (daylight || paper) && lighting != "flash" && fullView { return .fair }
         return .poor
@@ -224,6 +229,15 @@ final class SmileCheck {
     var analysis: SmileAnalysis? { try? JSONDecoder().decode(SmileAnalysis.self, from: analysisData) }
     var comparability: Comparability { Comparability(rawValue: comparabilityRaw) ?? .fair }
     var shadeCode: String { ShadeScale.code(of: stage) }
+
+    /// Messlatte Nr. 37: Nur vergleichbare Fotos zählen in Kurve, Vergleich, Bilanz und Export als Verlaufswert.
+    var countsInTrend: Bool { comparability != .poor }
+}
+
+/// Eine Grundmenge für alle Ansichten (Verlauf, Vergleich, Bilanz, Ergebnis, Export): nur Fotos, die nicht „kaum
+/// vergleichbar“ sind. Reihenfolge bleibt erhalten.
+enum TrendSet {
+    static func comparable(_ checks: [SmileCheck]) -> [SmileCheck] { checks.filter(\.countsInTrend) }
 }
 
 /// Ein Eintrag im Färbe-Tagebuch (Kaffee, Tee, Rotwein ...).

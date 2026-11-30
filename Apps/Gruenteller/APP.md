@@ -60,10 +60,15 @@ Gespeichert wird nur auf dem iPhone. Zur Auswertung gehen erst nach der Zustimmu
 
 Nicht gesendet: Gewicht, Alter, Geschlecht, Schwangerschaft, Verlauf, Einkaufsliste. Urteilsfärbend ist keins der
 Felder: `focus` und `supplements` ändern nur die Tausch-Ideen, nicht die geschätzten Nährwerte (steht so in
-`proxy/src/recipes/vegan.ts`). Noch zu prüfen am gebauten Stand (Fassung 3.0): kein Aufruf vor der Zustimmung,
+`proxy/src/recipes/vegan.ts`). Beleg: `Tests/DataSheetTests.swift` fängt jede Anfrage im Simulator ab und vergleicht
+sie Feld für Feld mit dieser Liste (Foto, bis 4 Fotos, Beschreibung, Eintragen ohne Foto sendet nichts). Noch zu prüfen am gebauten Stand (Fassung 3.0): kein Aufruf vor der Zustimmung,
 keiner nach Ablehnung, keine Ortsangaben im Foto.
 
 ## Wünsche an den Kern
 - ~~Zustimmung vor dem ersten Foto (A21)~~: erledigt in Kern-Runde 1.
 - Bezahlseite: Kopfbild je App (hier ein Teller) statt nur Symbol.
-- `ScanFlowConfig`: Teller aus dem Verlauf erneut einfügen ohne neues Foto (für Lieblingsgerichte).
+- ~~Teller aus dem Verlauf erneut einfügen~~: in der App gelöst („Schon mal gegessen“ beim Eintragen ohne Foto).
+- Ergebnis-Ansicht: „Zutat ergänzen und neu auswerten“ (Messlatte A11, Vorlagen-Blatt): Text der Ergänzung als
+  `description` mit demselben Foto erneut schicken; das Ergebnis aus dem Speicher darf dabei nicht greifen.
+- Nachfragen zum Ergebnis (Messlatte 3.2 Nr. 32): ein Frage-Feld unter dem Ergebnis, das Foto und bisheriges Ergebnis
+  als Zusammenhang mitschickt; Antworten nur in Worten, ohne neue Nährwert-Zahlen.

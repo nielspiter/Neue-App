@@ -19,7 +19,7 @@ enum AppRecipe {
         backdrop: .grouped,
         headingWeight: .bold,
         layout: LayoutVariants(
-            shell: .floating,
+            shell: .classic,
             onboardingProgress: .segments,
             onboardingOptions: .tiles,
             onboardingCentered: false,
@@ -83,6 +83,9 @@ enum AppRecipe {
                 ExtraShot(title: T("scan.extra.start"), hint: T("scan.extra.start.hint")),
                 ExtraShot(title: T("scan.extra.front"), hint: T("scan.extra.front.hint"))
             ],
+            // Letztes Foto derselben Übung durchscheinend in der Kamera: gleiche Position, vergleichbarer Verlauf.
+            // Beim ersten Mal ein Umriss, wie man stehen soll (seitlich, ganzer Körper im Bild).
+            referenceImages: [previous.flatMap { $0.photo }.flatMap(UIImage.init(data:)) ?? OutlineArt.image(for: exercise)],
             context: { analysisContext(exercise: exercise, plan: plan, previous: previous) }
         )
     }
@@ -105,7 +108,7 @@ enum AppRecipe {
         Badge(id: "first_check", title: T("badge.first_check"), detail: T("badge.first_check.d"), systemImage: "camera.viewfinder"),
         Badge(id: "three_exercises", title: T("badge.three_exercises"), detail: T("badge.three_exercises.d"), systemImage: "square.grid.3x1.below.line.grid.1x2"),
         Badge(id: "one_fault", title: T("badge.one_fault"), detail: T("badge.one_fault.d"), systemImage: "star.circle.fill"),
-        Badge(id: "no_fault", title: T("badge.no_fault"), detail: T("badge.no_fault.d"), systemImage: "crown.fill"),
+        Badge(id: "no_fault", title: T("badge.no_fault"), detail: T("badge.no_fault.d"), systemImage: "eye.circle.fill"),
         Badge(id: "fault_fixed", title: T("badge.fault_fixed"), detail: T("badge.fault_fixed.d"), systemImage: "wrench.and.screwdriver.fill"),
         Badge(id: "drills_10", title: T("badge.drills_10"), detail: T("badge.drills_10.d"), systemImage: "repeat.circle.fill"),
         Badge(id: "two_fewer", title: T("badge.two_fewer"), detail: T("badge.two_fewer.d"), systemImage: "arrow.down.right.circle.fill"),

@@ -13,6 +13,9 @@ struct CardDetailView: View {
     @State private var loadingLive = false
     @State private var confirmDelete = false
     @State private var purchaseText = ""
+    @State private var ownText = ""
+    @State private var showListing = false
+    @State private var showFix = false
     @FocusState private var editingPrice: Bool
 
     static let storages = ["binder", "sleeve", "toploader", "graded"]
@@ -62,6 +65,20 @@ struct CardDetailView: View {
         }
         .onAppear {
             purchaseText = card.purchasePrice > 0 ? card.purchasePrice.formatted(.number.precision(.fractionLength(0...2))) : ""
+            ownText = card.ownPrice > 0 ? card.ownPrice.formatted(.number.precision(.fractionLength(0...2))) : ""
+        }
+        .sheet(isPresented: $showListing) { SingleListingSheet(card: card) }
+        .sheet(isPresented: $showFix) {
+            if let analysis = card.analysis {
+                CorrectionSheet(title: T("fix.title"), fields: [
+                    CorrectionField(label: T("fix.name"), value: analysis.card.name),
+                    CorrectionField(label: T("fix.set"), placeholder: T("fix.set.ph"), value: analysis.card.setName),
+                    CorrectionField(label: T("fix.number"), placeholder: "125/197", value: analysis.card.number),
+                    CorrectionField(label: T("fix.variant"), placeholder: T("fix.variant.ph"), value: analysis.card.variant)
+                ], allowsFreeText: false) { changes in
+                    applyFix(changes)
+                }
+            }
         }
         .task {
             if Valuation.isStale(card.marketCheckedAt) { await refresh() }
@@ -70,7 +87,6 @@ struct CardDetailView: View {
 
     private func content(_ analysis: CardAnalysis) -> some View {
         let currency = analysis.price.normalized.currency
-        let unit = Valuation.unitValue(of: card)
         return ScrollView {
             VStack(spacing: 18) {
                 HStack(alignment: .top, spacing: 16) {
@@ -90,52 +106,51 @@ struct CardDetailView: View {
                 }
                 .padding(.top, 8)
 
-                Card(padding: 20) {
-                    VStack(alignment: .leading, spacing: 14) {
-                        HStack(alignment: .firstTextBaseline) {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(T("detail.value")).font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.secondary)
-                                Text(valueText(unit, currency: currency))
-                                    .font(.system(size: 44, weight: .heavy, design: theme.fontDesign))
-                                    .monospacedDigit()
-                                    .foregroundStyle(theme.gradient)
-                                    .contentTransition(.numericText())
-                            }
-                            Spacer()
-                            if card.quantity > 1 {
-                                VStack(alignment: .trailing, spacing: 2) {
-                                    Text(T("detail.total", card.quantity)).font(theme.font(.caption)).foregroundStyle(.secondary)
-                                    Text(valueText(unit * Double(card.quantity), currency: currency))
-                                        .font(theme.font(.headline, weight: .bold)).monospacedDigit()
-                                }
-                            }
-                        }
-                        if card.purchasePrice > 0 {
-                            let diff = unit - card.purchasePrice
-                            Label(diff >= 0 ? T("detail.gain", valueText(diff, currency: currency)) : T("detail.loss", valueText(-diff, currency: currency)),
-                                  systemImage: diff >= 0 ? "arrow.up.right" : "arrow.down.right")
-                                .font(theme.font(.subheadline, weight: .semibold))
-                                .foregroundStyle(diff >= 0 ? theme.accent : .orange)
-                        }
-                        Divider()
-                        LivePriceRow(quote: card.liveQuote, isLoading: loadingLive,
-                                     isSupported: LivePrices.isSupported(analysis.card, currency: currency)) {
+                if !card.identityConfirmed {
+                    IdentityConfirmCard(
+                        analysis: analysis,
+                        onConfirm: {
+                            card.identityConfirmed = true
+                            save()
                             Task { await refresh() }
-                        }
-                        if card.liveQuote != nil {
-                            Text(T("detail.liveNote", analysis.condition.short)).font(theme.font(.caption)).foregroundStyle(.secondary)
-                        }
+                        },
+                        onChoose: { candidate in
+                            card.choose(candidate)
+                            save()
+                            Task { await refresh() }
+                        },
+                        onFix: { showFix = true }
+                    )
+                }
+                PriceBlock(basis: basis, analysis: analysis, quantity: card.quantity, isLoading: loadingLive,
+                           supportsLive: card.identityConfirmed && LivePrices.isSupported(analysis.card, currency: currency)) {
+                    Task { await refresh() }
+                }
+                if card.purchasePrice > 0, let range = basis.range {
+                    gainLine(range: range, currency: currency)
+                }
+                if card.identityConfirmed, !isMarket { ownPriceCard(currency: currency) }
+                if card.identityConfirmed {
+                    Button {
+                        showListing = true
+                    } label: {
+                        Label(T("listing.button"), systemImage: "tag.fill")
                     }
+                    .buttonStyle(.primary)
                 }
 
                 myCopy(currency: currency)
                 ConditionCard(condition: analysis.condition)
-                GradingCard(analysis: analysis, live: card.liveQuote)
+                if card.identityConfirmed { GradingCard(analysis: analysis, live: card.liveQuote, basis: basis) }
                 if analysis.authenticity.concerns { AuthenticityCard(authenticity: analysis.authenticity) }
                 VStack(alignment: .leading, spacing: 10) {
                     SectionHeader(T("result.markets"))
-                    MarketComparison(quotes: analysis.markets, currency: currency,
-                                     searchQuery: analysis.bestSearchQuery, recommended: analysis.bestMarket)
+                    if basis.isEstimate {
+                        MarketComparison(quotes: analysis.markets, currency: currency,
+                                         searchQuery: analysis.bestSearchQuery, recommended: analysis.bestMarket)
+                    } else {
+                        MarketLinks(analysis: analysis)
+                    }
                 }
                 if !analysis.careTips.isEmpty { CareTipsCard(tips: analysis.careTips) }
                 Text(T("detail.added", card.createdAt.formatted(date: .abbreviated, time: .omitted)))
@@ -145,6 +160,70 @@ struct CardDetailView: View {
             .padding(.horizontal, 20)
             .padding(.bottom, 30)
         }
+    }
+
+    private var basis: Valuation.PriceBasis { Valuation.basis(of: card) }
+
+    private var isMarket: Bool {
+        if case .market = basis { return true }
+        return false
+    }
+
+    /// Gewinn oder Verlust seit Kauf. Immer „etwa“: der Zustands-Abschlag ist ein Richtwert (Gutachten Nr. 9).
+    private func gainLine(range: (low: Double, high: Double), currency: String) -> some View {
+        let low = range.low - card.purchasePrice, high = range.high - card.purchasePrice
+        let mid = (low + high) / 2
+        let amount = abs(high - low) < 0.005
+            ? valueText(abs(low), currency: currency)
+            : Valuation.rangeText(min(abs(low), abs(high)), max(abs(low), abs(high)), currency: currency)
+        return Label(mid >= 0 ? T("detail.gain", amount) : T("detail.loss", amount),
+                     systemImage: mid >= 0 ? "arrow.up.right" : "arrow.down.right")
+            .font(theme.font(.subheadline, weight: .semibold))
+            .foregroundStyle(mid >= 0 ? theme.accent : .orange)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Eigener Preis, z. B. aus verkauften Artikeln: macht eine Karte ohne Marktpreis belegt.
+    private func ownPriceCard(currency: String) -> some View {
+        Card {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(T("own.title")).font(theme.font(.subheadline, weight: .bold)).foregroundStyle(theme.accent)
+                HStack {
+                    Text(T("own.label"))
+                    Spacer()
+                    TextField(T("own.placeholder"), text: $ownText)
+                        .keyboardType(.decimalPad)
+                        .multilineTextAlignment(.trailing)
+                        .focused($editingPrice)
+                        .frame(maxWidth: 120)
+                        .onChange(of: ownText) { _, text in
+                            let value = max(Double(text.replacingOccurrences(of: ",", with: ".")) ?? 0, 0)
+                            guard abs(value - card.ownPrice) > 0.001 else { return }
+                            card.ownPrice = value
+                            card.ownPriceAt = value > 0 ? .now : nil
+                            save()
+                        }
+                    Text(currency == "EUR" ? "€" : currency).foregroundStyle(.secondary)
+                }
+                Text(T("own.hint")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .font(theme.font(.subheadline))
+        }
+    }
+
+    /// Angaben von Hand korrigiert: übernehmen wie eine gewählte Ausgabe (alte Schätzung gilt nicht mehr).
+    private func applyFix(_ changes: [String: String]) {
+        guard let analysis = card.analysis else { return }
+        let candidate = CardCandidate(
+            name: changes[T("fix.name")] ?? analysis.card.name,
+            setName: changes[T("fix.set")] ?? analysis.card.setName,
+            number: changes[T("fix.number")] ?? analysis.card.number,
+            variant: changes[T("fix.variant")] ?? analysis.card.variant
+        )
+        card.choose(candidate)
+        save()
+        Task { await refresh() }
     }
 
     /// Eigene Angaben: Anzahl, Kaufpreis, Aufbewahrung, zum Tauschen/Verkaufen.
@@ -195,7 +274,7 @@ struct CardDetailView: View {
     }
 
     private func refresh() async {
-        guard !loadingLive, let analysis = card.analysis,
+        guard !loadingLive, card.identityConfirmed, let analysis = card.analysis,
               LivePrices.isSupported(analysis.card, currency: analysis.price.normalized.currency) else { return }
         loadingLive = true
         _ = await PriceRefresher.refresh(card, context: context)

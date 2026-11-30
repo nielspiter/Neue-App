@@ -15,12 +15,14 @@ struct PlannerPiece: Equatable, Identifiable {
 
 /// Ein Vorschlag für heute.
 struct OutfitSuggestion: Identifiable, Equatable {
-    enum Reason: String, Equatable { case colors, occasion, sleeper, weather, formality, fresh, closest }
+    enum Reason: String, Equatable { case colors, occasion, sleeper, rested, weather, formality, fresh, closest, own }
 
     let pieces: [PlannerPiece]
     /// 0 bis 1.
     let score: Double
     let reasons: [Reason]
+    /// Von Hand gebaute und gespeicherte Kombi („Deine Kombi“).
+    var isOwn = false
 
     var id: String { pieces.map(\.id.uuidString).joined(separator: "+") }
     var percent: Int { Int((score * 100).rounded()) }
@@ -172,6 +174,10 @@ enum OutfitPlanner {
             let days = now.timeIntervalSince(last) / 86_400
             return days < 1 ? 0 : days < 3 ? 0.5 : 1
         }.reduce(0, +) / count
+        // „Nicht schon wieder“: ein Hauptteil, das in den letzten zwei Tagen getragen wurde, rutscht deutlich nach hinten.
+        let repeatsMain = combo.contains { isMain($0) && recentlyWorn($0, now: now) }
+        // Lange nicht Getragenes (drei Wochen und mehr) kommt nach vorn.
+        let rested = combo.filter { restedDays($0, now: now) != nil }.count
         let averageWarmth = combo.map(\.warmth.value).reduce(0, +) / count
         let warmthFit: Double
         switch weather {
@@ -181,13 +187,15 @@ enum OutfitPlanner {
         }
         let sleepers = combo.filter { WearMath.isSleeper(lastWorn: $0.lastWorn, addedAt: $0.addedAt, now: now) }.count
         let sleeperBonus = min(Double(sleepers) * 0.05, 0.1)
+        let restedBonus = min(Double(rested) * 0.04, 0.08)
 
-        let score = min(0.3 * colors + 0.25 * formality + 0.2 * occasionFit + 0.15 * freshness + 0.1 * warmthFit + sleeperBonus, 1)
+        let raw = 0.3 * colors + 0.25 * formality + 0.2 * occasionFit + 0.15 * freshness + 0.1 * warmthFit + sleeperBonus + restedBonus
+        let score = max(min(raw - (repeatsMain ? 0.3 : 0), 1), 0)
 
         var reasons: [OutfitSuggestion.Reason] = []
         if colors >= 0.85 { reasons.append(.colors) }
         if occasionFit >= 0.75 && formality >= 0.75 { reasons.append(.occasion) }
-        if sleepers > 0 { reasons.append(.sleeper) }
+        if sleepers > 0 { reasons.append(.sleeper) } else if rested > 0 { reasons.append(.rested) }
         if weather == .cold && combo.contains(where: { $0.category == .outerwear }) { reasons.append(.weather) }
         // Jeder Vorschlag nennt mindestens einen ehrlichen Grund.
         if reasons.isEmpty {
@@ -196,6 +204,45 @@ enum OutfitPlanner {
             else { reasons.append(.closest) }
         }
         return OutfitSuggestion(pieces: combo, score: score, reasons: reasons)
+    }
+
+    static func isMain(_ piece: PlannerPiece) -> Bool { [.top, .bottom, .dress].contains(piece.category) }
+
+    /// In den letzten zwei Tagen getragen.
+    static func recentlyWorn(_ piece: PlannerPiece, now: Date) -> Bool {
+        guard let last = piece.lastWorn else { return false }
+        return now.timeIntervalSince(last) < 2 * 86_400
+    }
+
+    /// Tage seit dem letzten Tragen, wenn es mindestens drei Wochen sind (sonst nil). Nie getragen zählt ab dem Hinzufügen.
+    static func restedDays(_ piece: PlannerPiece, now: Date) -> Int? {
+        let since = piece.lastWorn ?? piece.addedAt
+        let days = Int((now.timeIntervalSince(since) / 86_400).rounded())
+        return days >= 21 ? days : nil
+    }
+
+    /// Ein Teil der Kombi tauschen: passende andere Teile derselben Art, beste zuerst.
+    static func swapOptions(in suggestion: OutfitSuggestion, replacing id: UUID, from all: [PlannerPiece], occasion: Occasion,
+                            weather: Weather, now: Date = .now, limit: Int = 4) -> [OutfitSuggestion] {
+        guard let old = suggestion.pieces.first(where: { $0.id == id }) else { return [] }
+        let inCombo = Set(suggestion.pieces.map(\.id))
+        let options = all.filter { $0.category == old.category && !inCombo.contains($0.id) && allowed($0, weather: weather) }
+        let rated = options.map { piece -> OutfitSuggestion in
+            let combo = suggestion.pieces.map { $0.id == id ? piece : $0 }
+            var next = rate(combo, occasion: occasion, weather: weather, now: now)
+            next.isOwn = false
+            return next
+        }
+        return Array(rated.sorted { $0.score == $1.score ? $0.id < $1.id : $0.score > $1.score }.prefix(limit))
+    }
+
+    /// Eine eigene, gespeicherte Kombi für heute bewerten (Gründe wie bei den Vorschlägen), nil wenn ein Teil fehlt.
+    static func own(_ ids: [UUID], from all: [PlannerPiece], occasion: Occasion, weather: Weather, now: Date = .now) -> OutfitSuggestion? {
+        let pieces = ids.compactMap { id in all.first { $0.id == id } }
+        guard !pieces.isEmpty, pieces.count == ids.count else { return nil }
+        let rated = rate(pieces, occasion: occasion, weather: weather, now: now)
+        return OutfitSuggestion(pieces: rated.pieces, score: rated.score, reasons: [.own] + rated.reasons.filter { $0 != .closest },
+                                isOwn: true)
     }
 }
 
@@ -224,6 +271,8 @@ enum ClosetExport {
         let price: Double?
         let wears: Int
         let lastWorn: Date?
+        /// Unsicher erkannt und noch nicht bestätigt.
+        var needsCheck = false
     }
 
     static func csv(_ rows: [Row]) -> String {
@@ -238,7 +287,8 @@ enum ClosetExport {
             let price = row.price.map { String(format: "%.2f", $0) } ?? ""
             let cpw = WearMath.costPerWear(price: row.price, wears: row.wears).map { String(format: "%.2f", $0) } ?? ""
             let last = row.lastWorn.map { formatter.string(from: $0) } ?? ""
-            lines.append([cell(row.name), cell(row.category), cell(row.color), price, "\(row.wears)", cpw, last].joined(separator: ";"))
+            lines.append([cell(row.name), cell(row.category), cell(row.color), price, "\(row.wears)", cpw, last,
+                          row.needsCheck ? T("export.check.open") : T("export.check.ok")].joined(separator: ";"))
         }
         return lines.joined(separator: "\n")
     }
@@ -287,4 +337,40 @@ struct StarterPiece: Hashable, Identifiable {
         StarterPiece(key: "starter.coat", category: .outerwear, colorKey: "shade.beige", hex: "#D8C3A5", formality: 3, warmth: .warm, occasions: [.casual, .work]),
         StarterPiece(key: "starter.dress", category: .dress, colorKey: "shade.black", hex: "#1B1B1D", formality: 4, warmth: .light, occasions: [.date, .festive])
     ]
+}
+
+/// Reise packen: für jeden Tag eine Kombi aus dem eigenen Schrank, mit möglichst wenigen Teilen im Koffer.
+enum TripPlanner {
+    struct Plan: Equatable {
+        let days: [OutfitSuggestion]
+        let pieces: [PlannerPiece]
+    }
+
+    static func plan(from all: [PlannerPiece], days: Int, occasions: [Occasion], weather: Weather) -> Plan {
+        let wanted = occasions.isEmpty ? [Occasion.casual] : occasions
+        // Für die Reise zählt nicht, was zuletzt getragen wurde.
+        let fresh = all.map {
+            PlannerPiece(id: $0.id, category: $0.category, hex: $0.hex, formality: $0.formality, warmth: $0.warmth,
+                         occasions: $0.occasions, wearCount: $0.wearCount, lastWorn: nil, addedAt: $0.addedAt)
+        }
+        var packed: [PlannerPiece] = []
+        var chosen: [OutfitSuggestion] = []
+        for day in 0..<max(days, 0) {
+            let occasion = wanted[day % wanted.count]
+            let options = OutfitPlanner.suggest(from: fresh, occasion: occasion, weather: weather, limit: 8)
+            guard !options.isEmpty else { break }
+            let previousMains = Set((chosen.last?.pieces ?? []).filter { [.top, .dress].contains($0.category) }.map(\.id))
+            let packedIDs = Set(packed.map(\.id))
+            let best = options.max { value($0, packedIDs, previousMains) < value($1, packedIDs, previousMains) }!
+            chosen.append(best)
+            for piece in best.pieces where !packed.contains(where: { $0.id == piece.id }) { packed.append(piece) }
+        }
+        return Plan(days: chosen, pieces: packed)
+    }
+
+    private static func value(_ s: OutfitSuggestion, _ packed: Set<UUID>, _ previousMains: Set<UUID>) -> Double {
+        let reuse = Double(s.pieces.filter { packed.contains($0.id) }.count) / Double(max(s.pieces.count, 1))
+        let repeatsTop = s.pieces.contains { previousMains.contains($0.id) }
+        return s.score + 0.2 * reuse - (repeatsTop ? 0.35 : 0)
+    }
 }

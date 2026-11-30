@@ -148,6 +148,8 @@ struct PlanCautions: View {
 struct CarbBadge: View {
     let netCarbs: Double
     let budget: Double
+    /// KI-Schätzung: mit „≈“ zeigen, nie als genaue Zahl.
+    var isEstimate = false
 
     private var tint: Color {
         let share = budget > 0 ? netCarbs / budget : 0
@@ -157,7 +159,7 @@ struct CarbBadge: View {
     }
 
     var body: some View {
-        Text(T("unit.net", netCarbs.whole))
+        Text(isEstimate ? T("unit.net.approx", netCarbs.whole) : T("unit.net", netCarbs.whole))
             .font(.subheadline.weight(.heavy).monospacedDigit())
             .padding(.horizontal, 10)
             .padding(.vertical, 5)
@@ -203,7 +205,10 @@ struct MealRow: View {
                 .lineLimit(1)
             }
             Spacer(minLength: 8)
-            CarbBadge(netCarbs: meal.netCarbs, budget: budget)
+            CarbBadge(netCarbs: meal.netCarbs, budget: budget, isEstimate: meal.isEstimate)
+                .accessibilityLabel(meal.isEstimate
+                    ? T("row.range.a11y", meal.netRange.low.whole, meal.netRange.high.whole)
+                    : T("unit.net", meal.netCarbs.whole))
         }
         .accessibilityElement(children: .combine)
     }
@@ -217,16 +222,24 @@ struct ManualAddSheet: View {
     @Environment(PlanStore.self) private var planStore
     @Environment(BadgeStore.self) private var badges
 
+    /// Gesetzt = vorhandenen Eintrag bearbeiten statt neu anlegen.
+    var editing: KetoMeal? = nil
+
     @State private var name = ""
     @State private var netCarbs: Double = 5
     @State private var protein: Double = 0
     @State private var fat: Double = 0
+    @State private var date = Date.now
+    @State private var loaded = false
 
     var body: some View {
         NavigationStack {
             Form {
                 Section {
                     TextField(T("manual.name"), text: $name)
+                    // Vergessene Mahlzeiten der letzten zwei Wochen nachtragen.
+                    DatePicker(T("manual.when"), selection: $date,
+                               in: Calendar.current.date(byAdding: .day, value: -14, to: .now)!...Date.now)
                 } footer: {
                     Text(T("manual.footer"))
                 }
@@ -236,7 +249,16 @@ struct ManualAddSheet: View {
                     gramStepper(T("macro.fat"), value: $fat, range: 0...200)
                 }
             }
-            .navigationTitle(T("manual.title"))
+            .navigationTitle(editing == nil ? T("manual.title") : T("manual.edit"))
+            .onAppear {
+                guard !loaded, let editing else { return }
+                loaded = true
+                name = editing.name
+                netCarbs = editing.netCarbs.rounded()
+                protein = editing.protein.rounded()
+                fat = editing.fat.rounded()
+                date = editing.date
+            }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
@@ -257,9 +279,21 @@ struct ManualAddSheet: View {
 
     private func save() {
         let kcal = netCarbs * 4 + protein * 4 + fat * 9
-        let meal = KetoMeal(name: name.trimmingCharacters(in: .whitespaces),
-                            macros: KetoMacros(netCarbs: netCarbs, fiber: 0, protein: protein, fat: fat, kcal: kcal))
-        context.insert(meal)
+        let trimmed = name.trimmingCharacters(in: .whitespaces)
+        if let editing {
+            editing.name = trimmed
+            editing.date = date
+            if editing.netCarbs.rounded() != netCarbs || editing.protein.rounded() != protein || editing.fat.rounded() != fat {
+                editing.netCarbs = netCarbs
+                editing.protein = protein
+                editing.fat = fat
+                editing.kcal = kcal
+                editing.confidence = "manual"
+            }
+        } else {
+            context.insert(KetoMeal(date: date, name: trimmed,
+                                    macros: KetoMacros(netCarbs: netCarbs, fiber: 0, protein: protein, fat: fat, kcal: kcal)))
+        }
         try? context.save()
         Haptics.success()
         Achievements.evaluate(context: context, badges: badges, budget: planStore.budget)

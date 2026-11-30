@@ -1,0 +1,213 @@
+{
+ "fall": {
+  "recipe": "correction",
+  "id": "de-aufsatz",
+  "synth": "de-aufsatz",
+  "context": {
+   "region": "DE"
+  },
+  "wahrheit": "4 Rechtschreibfehler: Famiele→Familie, gesehn→gesehen, riesich→riesig, gesprizt→gespritzt. Ohne Klassenstufe (work_type offen)."
+ },
+ "foto": "",
+ "varianten": {
+  "A heute #1": {
+   "model": "gpt-5.4-mini",
+   "detail": "auto",
+   "px": [
+    960,
+    1280
+   ],
+   "sekunden": 3.8,
+   "tokens": {
+    "input": 4062,
+    "output": 820,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0062,
+   "antwort": {
+    "is_schoolwork": true,
+    "subject": "german",
+    "topic": "Aufsatz: Mein schönster Ausflug",
+    "level_guess": "Grundschule, vermutlich Klasse 2–4",
+    "tasks": [
+     {
+      "number": "1",
+      "question": "Aufsatztext",
+      "student_answer": "Am Wochenende bin ich mit meiner Famiele in den Zoo gefahren. Dort haben wir viele Tiere gesehen. Der Elefant war riesich groß und hat mit seinem Rüssel Wasser gespritzt. Danach haben wir ein Eis gegessen. Das war ein toller Tag.",
+      "correct_answer": "Am Wochenende bin ich mit meiner Familie in den Zoo gefahren. Dort haben wir viele Tiere gesehen. Der Elefant war riesig groß und hat mit seinem Rüssel Wasser gespritzt. Danach haben wir ein Eis gegessen. Das war ein toller Tag.",
+      "verdict": "partly",
+      "points_awarded": 0.5,
+      "points_max": 1,
+      "error_type": "spelling",
+      "explanation_child": "Du hast schon einen schönen Text geschrieben. Achte noch auf die richtige Schreibweise von Wörtern wie „Familie“ und „riesig“.",
+      "note_adult": "Der Text ist inhaltlich stimmig; es gibt nur wenige Rechtschreibfehler.",
+      "certainty": "sure",
+      "reading_note": ""
+     }
+    ],
+    "points_printed": false,
+    "strengths": [
+     "Der Text ist klar und gut verständlich.",
+     "Die Sätze sind sinnvoll verbunden.",
+     "Du beschreibst den Ausflug anschaulich."
+    ],
+    "practice_focus": [
+     "Wörter genau abschreiben und kontrollieren.",
+     "Schwierige Wörter wie „Familie“ und „riesig“ üben."
+    ],
+    "practice": [
+     {
+      "question": "Schreibe richtig: meine Fami__e",
+      "hint": "Achte auf die richtige Mitte des Wortes.",
+      "answer": "Familie"
+     },
+     {
+      "question": "Schreibe richtig: rie__ig",
+      "hint": "Das Wort endet auf -ig.",
+      "answer": "riesig"
+     },
+     {
+      "question": "Setze den Satz richtig: Wir fahren in den Zoo.",
+      "hint": "Achte auf Großschreibung am Satzanfang und bei Nomen.",
+      "answer": "Wir fahren in den Zoo."
+     }
+    ],
+    "summary_child": "Gut gemacht! Dein Aufsatz ist schön und leicht zu verstehen. Mit ein bisschen Rechtschreibtraining wird er noch besser.",
+    "summary_adult": "Der Aufsatz ist sprachlich und inhaltlich gelungen. Es fallen nur wenige Rechtschreibfehler auf, vor allem bei schwierigen Wörtern.",
+    "legibility": "good",
+    "work_type": "open",
+    "text_review": {
+     "present": true,
+     "language": "de",
+     "original_text": "Am Wochenende bin ich mit meiner Famiele\nin den Zoo gefahren. Dort haben wir viele\nTiere gesehen. Der Elefant war riesich groß\nund hat mit seinem Rüssel Wasser gespritzt.\nDanach haben wir ein Eis gegessen.\nDas war ein toller Tag.",
+     "corrected_text": "Am Wochenende bin ich mit meiner Familie\nin den Zoo gefahren. Dort haben wir viele\nTiere gesehen. Der Elefant war riesig groß\nund hat mit seinem Rüssel Wasser gespritzt.\nDanach haben wir ein Eis gegessen.\nDas war ein toller Tag.",
+     "improved_text": "Am Wochenende bin ich mit meiner Familie in den Zoo gefahren. Dort haben wir viele Tiere gesehen. Der Elefant war riesig groß und hat mit seinem Rüssel Wasser gespritzt. Danach haben wir ein Eis gegessen. Das war ein toller Tag.",
+     "corrections": [
+      {
+       "original": "Famiele",
+       "corrected": "Familie",
+       "kind": "spelling",
+       "explanation": "Das Wort wird mit -lie- geschrieben.",
+       "rule": "ie-Schreibung"
+      },
+      {
+       "original": "riesich",
+       "corrected": "riesig",
+       "kind": "spelling",
+       "explanation": "Das Wort endet auf -ig, nicht auf -ich.",
+       "rule": "Wortendung -ig"
+      }
+     ],
+     "level_feedback": "Du kannst schon zusammenhängend und anschaulich schreiben. Übe weiter die Rechtschreibung von häufigen Wörtern und kontrolliere schwierige Stellen noch einmal."
+    },
+    "note": "",
+    "answer": ""
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "correction@1"
+   }
+  },
+  "A heute #2": {
+   "model": "gpt-5.4-mini",
+   "detail": "auto",
+   "px": [
+    960,
+    1280
+   ],
+   "sekunden": 3.7,
+   "tokens": {
+    "input": 4062,
+    "output": 855,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0063,
+   "antwort": {
+    "is_schoolwork": true,
+    "subject": "german",
+    "topic": "Aufsatz: Mein schönster Ausflug",
+    "level_guess": "Grundschule, vermutlich Klasse 2–4",
+    "tasks": [
+     {
+      "number": "1",
+      "question": "Aufsatz",
+      "student_answer": "Am Wochenende bin ich mit meiner Famiele in den Zoo gefahren. Dort haben wir viele Tiere gesehen. Der Elefant war riesich groß und hat mit seinem Rüssel Wasser gespritzt. Danach haben wir ein Eis gegessen. Das war ein toller Tag.",
+      "correct_answer": "Am Wochenende bin ich mit meiner Familie in den Zoo gefahren. Dort haben wir viele Tiere gesehen. Der Elefant war riesig groß und hat mit seinem Rüssel Wasser gespritzt. Danach haben wir ein Eis gegessen. Das war ein toller Tag.",
+      "verdict": "partly",
+      "points_awarded": 0.5,
+      "points_max": 1,
+      "error_type": "spelling",
+      "explanation_child": "Du hast schon einen schönen Text geschrieben und die Sätze sind gut verbunden. Achte noch auf die richtige Schreibweise von Wörtern wie „Familie“ und „riesig“.",
+      "note_adult": "Mehrere Rechtschreibfehler, der Text ist aber inhaltlich klar und gut verständlich.",
+      "certainty": "sure",
+      "reading_note": ""
+     }
+    ],
+    "points_printed": false,
+    "strengths": [
+     "Der Text ist inhaltlich klar und zusammenhängend.",
+     "Die Sätze sind sinnvoll aufgebaut.",
+     "Du verwendest schon passende Verben und Zeitformen."
+    ],
+    "practice_focus": [
+     "Wörter richtig schreiben",
+     "Nomen und Adjektive genau kontrollieren",
+     "Texte am Ende noch einmal auf Rechtschreibung prüfen"
+    ],
+    "practice": [
+     {
+      "question": "Schreibe richtig: meine Fami__e",
+      "hint": "Das Wort heißt mit ie und am Ende -lie.",
+      "answer": "Familie"
+     },
+     {
+      "question": "Schreibe richtig: ries__g",
+      "hint": "Zwischen s und g kommt ein i.",
+      "answer": "riesig"
+     },
+     {
+      "question": "Schreibe den Satz richtig: Wir haben im Zoo viele Tiere gesehn.",
+      "hint": "Das Verb braucht am Ende ein -en.",
+      "answer": "Wir haben im Zoo viele Tiere gesehen."
+     }
+    ],
+    "summary_child": "Gut gemacht! Dein Text ist schön und leicht zu verstehen. Mit ein bisschen mehr Rechtschreibtraining wird er noch besser.",
+    "summary_adult": "Der Aufsatz ist sprachlich altersgemäß und inhaltlich stimmig. Auffällig sind vor allem einzelne Rechtschreibfehler bei bekannten Wörtern, die beim Überarbeiten noch einmal kontrolliert werden sollten.",
+    "legibility": "good",
+    "work_type": "open",
+    "text_review": {
+     "present": true,
+     "language": "de",
+     "original_text": "Am Wochenende bin ich mit meiner Famiele\nin den Zoo gefahren. Dort haben wir viele\nTiere gesehen. Der Elefant war riesich groß\nund hat mit seinem Rüssel Wasser gespritzt.\nDanach haben wir ein Eis gegessen.\nDas war ein toller Tag.",
+     "corrected_text": "Am Wochenende bin ich mit meiner Familie\nin den Zoo gefahren. Dort haben wir viele\nTiere gesehen. Der Elefant war riesig groß\nund hat mit seinem Rüssel Wasser gespritzt.\nDanach haben wir ein Eis gegessen.\nDas war ein toller Tag.",
+     "improved_text": "Am Wochenende bin ich mit meiner Familie in den Zoo gefahren. Dort haben wir viele Tiere gesehen. Der Elefant war riesig groß und hat mit seinem Rüssel Wasser gespritzt. Danach haben wir ein Eis gegessen. Das war ein toller Tag.",
+     "corrections": [
+      {
+       "original": "Famiele",
+       "corrected": "Familie",
+       "kind": "spelling",
+       "explanation": "Das Wort wird mit „ie“ geschrieben.",
+       "rule": "ie-Schreibung"
+      },
+      {
+       "original": "riesich",
+       "corrected": "riesig",
+       "kind": "spelling",
+       "explanation": "Das Wort endet auf „-ig“, nicht auf „-ich“.",
+       "rule": "Wortschreibung: -ig"
+      }
+     ],
+     "level_feedback": "Du kannst schon gut zusammenhängend erzählen und passende Sätze bilden. Übe jetzt vor allem die Rechtschreibung häufiger Wörter und lies deinen Text am Ende noch einmal genau durch."
+    },
+    "note": "",
+    "answer": ""
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "correction@1"
+   }
+  }
+ }
+}

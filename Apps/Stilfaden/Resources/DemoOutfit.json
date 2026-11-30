@@ -1,1 +1,106 @@
-{"is_clothing":true,"items":[{"name":"Camel-Wollmantel","category":"outerwear","color_name":"Camel","color_hex":"#B98A5E","pattern":"plain","material":"","formality":4,"warmth":"warm","occasions":["work","date"],"confidence":"sure","owned_match":""},{"name":"Cremefarbener Rollkragenpullover","category":"top","color_name":"Creme","color_hex":"#EFE6D6","pattern":"plain","material":"","formality":3,"warmth":"medium","occasions":["work","casual","date"],"confidence":"sure","owned_match":""},{"name":"Dunkle Straight-Jeans","category":"bottom","color_name":"Dunkelblau","color_hex":"#1F2A44","pattern":"plain","material":"","formality":2,"warmth":"medium","occasions":["casual","date","outdoor"],"confidence":"sure","owned_match":"Dunkle Straight-Jeans"},{"name":"Weiße Leder-Sneaker","category":"shoes","color_name":"Weiß","color_hex":"#F2F2F0","pattern":"plain","material":"","formality":2,"warmth":"medium","occasions":["casual","work"],"confidence":"medium","owned_match":""}],"detected_occasion":"casual","rating":{"verdict":"Ruhig, warm und stimmig","colors":"strong","coherence":"good","occasion_match":"good","colors_why":"Camel, Creme und Dunkelblau gehören zur selben ruhigen Farbfamilie.","coherence_why":"Mantel und Rollkragen sind schick, Jeans und Sneaker lässig: das passt, wirkt aber eher Wochenende.","occasion_why":"Für den Alltag ideal; für das Büro fehlt nur ein feinerer Schuh.","confidence":"high","summary":"Erdtöne mit Dunkelblau wirken ruhig und hochwertig. Die Sneaker halten den Look locker, für die Arbeit wäre ein Lederschuh noch runder."},"strengths":["Camel, Creme und Dunkelblau sind eine klassische, ruhige Farbfamilie.","Der Mantel gibt dem lässigen Unterteil Struktur.","Glatte Stoffe ohne Muster lassen sich leicht neu kombinieren."],"improvements":[{"tip":"Für Büro oder Abendessen den Schuh aufwerten.","swap_from":"Weiße Leder-Sneaker","swap_to":"Braune Loafer"},{"tip":"Ein Farbakzent am Hals bringt Leben in die ruhigen Töne.","swap_from":"","swap_to":"Senfgelber Schal"}],"pairings":[{"owned_piece":"Camel-Stoffhose","idea":"Mit dem Rollkragen Ton in Ton: wirkt im Büro sehr gepflegt."},{"owned_piece":"Schwarzes Midikleid","idea":"Den Camel-Mantel darüber: schlicht und abendtauglich."},{"owned_piece":"Gestreiftes Langarmshirt","idea":"Mit Jeans und Sneakern für das Wochenende."}],"care_tip":"Wollmäntel nach dem Tragen auslüften und nur selten reinigen lassen.","note":""}
+{
+  "is_clothing": true,
+  "items": [
+    {
+      "name": "Weiße Oxford-Bluse",
+      "category": "top",
+      "color_name": "Weiß",
+      "color_hex": "#F4F1EA",
+      "pattern": "plain",
+      "material": "Baumwolle",
+      "formality": 3,
+      "warmth": "light",
+      "occasions": [
+        "work",
+        "casual",
+        "date"
+      ],
+      "confidence": "sure",
+      "owned_match": "Weiße Oxford-Bluse"
+    },
+    {
+      "name": "Helle Skinny-Jeans",
+      "category": "bottom",
+      "color_name": "Hellblau",
+      "color_hex": "#8EAACB",
+      "pattern": "plain",
+      "material": "Denim",
+      "formality": 2,
+      "warmth": "medium",
+      "occasions": [
+        "casual",
+        "outdoor"
+      ],
+      "confidence": "sure",
+      "owned_match": "Helle Skinny-Jeans"
+    },
+    {
+      "name": "Feines Armband",
+      "category": "accessory",
+      "color_name": "Silber",
+      "color_hex": "#C9CCD1",
+      "pattern": "plain",
+      "material": "",
+      "formality": 3,
+      "warmth": "light",
+      "occasions": [
+        "casual",
+        "date"
+      ],
+      "confidence": "unsure",
+      "owned_match": ""
+    }
+  ],
+  "detected_occasion": "casual",
+  "rating": {
+    "verdict": "Weiße Bluse mit heller Jeans",
+    "colors": "strong",
+    "coherence": "good",
+    "occasion_match": "good",
+    "colors_why": "Weiß und helles Blau sind eine ruhige, sommerliche Kombination.",
+    "coherence_why": "Die hochgekrempelten Ärmel passen zur lässigen Jeans; die Bluse hält den Look trotzdem ordentlich.",
+    "occasion_why": "Für Alltag und Wochenende ideal; fürs Büro wäre eine dunklere Hose ruhiger.",
+    "confidence": "high",
+    "summary": "Weiße Bluse und helle Jeans wirken frisch und klar. Mit dunkleren Schuhen oder einer Stoffhose wird daraus schnell ein Bürolook."
+  },
+  "strengths": [
+    "Weiß und Hellblau sind ein Klassiker, der zu fast allem passt.",
+    "Die gekrempelten Ärmel machen die Bluse lässig, ohne nachlässig zu wirken.",
+    "Wenige, glatte Teile: leicht neu zu kombinieren."
+  ],
+  "improvements": [
+    {
+      "tip": "Fürs Büro die Jeans gegen eine Stoffhose tauschen.",
+      "swap_from": "Helle Skinny-Jeans",
+      "swap_to": "Graue Hahnentritt-Stoffhose"
+    },
+    {
+      "tip": "Ein warmer Akzent am Hals bringt Farbe ins helle Outfit.",
+      "swap_from": "",
+      "swap_to": "Senfgelber Schal"
+    }
+  ],
+  "pairings": [
+    {
+      "owned_piece": "Graue Hahnentritt-Stoffhose",
+      "idea": "Mit der Bluse und braunen Loafern: gepflegt fürs Büro."
+    },
+    {
+      "owned_piece": "Cremefarbener Grobstrick-Pullover",
+      "idea": "Über die Bluse gezogen, Kragen raus: warm für kühle Tage."
+    },
+    {
+      "owned_piece": "Weiße Sneaker",
+      "idea": "Zu der hellen Jeans für das Wochenende."
+    }
+  ],
+  "care_tip": "Helle Jeans auf links und kalt waschen, damit die Farbe länger hält.",
+  "note": "",
+  "buy_check": {
+    "verdict": "not_asked",
+    "combines_with": [],
+    "similar_owned": [],
+    "why": ""
+  },
+  "answer": ""
+}

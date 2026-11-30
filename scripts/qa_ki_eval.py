@@ -138,7 +138,10 @@ def _commons(url):
 _photo_cache = {}
 
 
-def jpeg_base64(url, darken=None, blur=None):
+TINTS = {"warm": (1.12, 1.0, 0.78), "kalt": (0.85, 0.97, 1.15), "neutral": (1.0, 1.0, 1.0)}
+
+
+def jpeg_base64(url, darken=None, blur=None, tint=None):
     from PIL import Image, ImageEnhance, ImageFilter
     cp = _cache_path(url, ".img")
     if url not in _photo_cache and cp and cp.exists():
@@ -163,6 +166,9 @@ def jpeg_base64(url, darken=None, blur=None):
         im = ImageEnhance.Brightness(im).enhance(float(darken))
     if blur:  # Radius in Pixeln = verwackeltes Foto
         im = im.filter(ImageFilter.GaussianBlur(float(blur)))
+    if tint:  # Farbstich wie bei Glühbirne ("warm") oder Tageslicht im Schatten ("kalt"), oder [r, g, b]-Faktoren
+        f = TINTS[tint] if isinstance(tint, str) else tint
+        im = Image.merge("RGB", [ch.point(lambda v, k=float(k): min(255, int(v * k))) for ch, k in zip(im.split(), f)])
     buf = io.BytesIO()
     im.save(buf, "JPEG", quality=80)
     return base64.b64encode(buf.getvalue()).decode()
@@ -408,14 +414,23 @@ def evaluate(app_id, app, case, freigabe):
     """Wertet einen Fall aus. Gibt (Fehlerliste, Foto, Antworten, Kosten-Liste) zurück oder None (übersprungen)."""
     photos = []
     files = case.get("files") or ([case["file"]] if case.get("file") else None)
+    if freigabe and not files:  # verdeckter Satz nur mit festen, angesehenen Fotos (nie Suchtreffer)
+        return None, "noch kein festes Foto (Fotoauswahl offen)"
     for skip in ([0, 1] if case.get("pair") else [0]):
         photo = find_file(files[skip]) if files and skip < len(files) else find_photo(case["search"], skip)
         if not photo:
             return None, "kein freies Foto gefunden"
         photos.append(photo)
-    images = [jpeg_base64(ph["thumb"], case.get("darken"), case.get("blur")) for ph in photos]
     context = {**app.get("context", {}), **case.get("context", {})}
     times = int(case.get("repeat", 1))
+    if case.get("tints"):  # Licht-Paar: dasselbe Foto in mehreren Farbstichen, Vergleich wie bei Wiederholungen
+        tints = case["tints"]
+        if times != len(tints) or case.get("pair"):
+            return None, "tints braucht repeat = Anzahl Farbstiche und kein pair"
+        images = [jpeg_base64(photos[0]["thumb"], case.get("darken"), case.get("blur"), t) for t in tints]
+        times = 1
+    else:
+        images = [jpeg_base64(ph["thumb"], case.get("darken"), case.get("blur"), case.get("tint")) for ph in photos]
     calls = []  # (antwort, sekunden, usage)
     for image in images:
         for _ in range(times):
@@ -449,7 +464,12 @@ def main():
     spec = json.loads(spec_path.read_text())
     if not only and not freigabe:
         changed = changed_recipes(repo, before, spec)
-        only = changed if changed is not None else set()
+        if changed is None:
+            # Inhaber 29.11. 02:40 Wien: keine Läufe über alle Apps mehr, nur die geänderte App, gezielt gestartet.
+            print("::warning::Änderung betrifft alle Rezepte (gemeinsamer Teil): kein automatischer Lauf über alle Apps. "
+                  "Gezielt per „Run workflow“ mit Rezept-ID der geänderten App starten.")
+            return 0
+        only = changed
         if changed is not None and not changed:
             print("Keine Rezepte oder Testfälle geändert, nichts zu prüfen.")
             return 0

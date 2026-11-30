@@ -59,8 +59,8 @@ enum Recipe {
             benefits: [
                 PaywallBenefit(systemImage: "camera.viewfinder", text: T("paywall.b.scans")),
                 PaywallBenefit(systemImage: "arrow.triangle.swap", text: T("paywall.b.swaps")),
-                PaywallBenefit(systemImage: "light.beacon.max.fill", text: T("paywall.b.light")),
-                PaywallBenefit(systemImage: "chart.bar.fill", text: T("paywall.b.week"))
+                PaywallBenefit(systemImage: "text.bubble", text: T("paywall.b.describe")),
+                PaywallBenefit(systemImage: "magnifyingglass", text: T("paywall.b.hidden"))
             ],
             symbol: "leaf.circle.fill"
         )

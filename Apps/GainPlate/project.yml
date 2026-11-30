@@ -24,8 +24,21 @@ targets:
     sources:
       - Sources
       - Resources
+      - Shared
     dependencies:
       - package: PhotoCore
+      # Kleine Ablage für das Widget (App-Gruppe) und Gewicht aus Apple Health (nur lesen).
+      - package: PhotoCore
+        product: PhotoCoreShared
+      - package: PhotoCore
+        product: PhotoCoreHealth
+      - target: GainPlateWidget
+    entitlements:
+      path: Config/GainPlate.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.nielspiter.gainplate]
+        com.apple.developer.healthkit: true
+        com.apple.developer.healthkit.access: []
     info:
       path: Generated/Info.plist
       properties:
@@ -36,7 +49,9 @@ targets:
         CFBundleLocalizations: [de, en]
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
-        NSCameraUsageDescription: "GainPlate fotografiert dein Essen, um Kalorien und Eiweiß zu schätzen."
+        NSCameraUsageDescription: "GainPlate fotografiert dein Essen, um Kalorien und Eiweiß zu schätzen, und liest Strichcodes von Verpackungen."
+        NSHealthShareUsageDescription: "GainPlate liest auf deinen Wunsch dein letztes Gewicht aus Apple Health, damit du es nicht abtippen musst. Der Wert bleibt auf diesem iPhone."
+        NSHealthUpdateUsageDescription: "GainPlate schreibt nichts in Apple Health. Die App liest nur auf deinen Wunsch dein letztes Gewicht."
         ITSAppUsesNonExemptEncryption: false
         ProxyBaseURL: $(PROXY_BASE_URL)
         AppSharedSecret: $(APP_SHARED_SECRET)
@@ -48,6 +63,39 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: $(APPLE_TEAM_ID)
+  # Widget „Noch x kcal bis zum Ziel“ für Start- und Sperrbildschirm. Liest nur die App-Gruppe, kein Netz.
+  GainPlateWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Widget
+      - Shared
+    dependencies:
+      - package: PhotoCore
+        product: PhotoCoreShared
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+    entitlements:
+      path: Config/GainPlateWidget.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.nielspiter.gainplate]
+    info:
+      path: Generated/Widget-Info.plist
+      properties:
+        CFBundleDisplayName: GainPlate
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: de
+        CFBundleLocalizations: [de, en]
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.nielspiter.gainplate.widget
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: $(APPLE_TEAM_ID)
+        SKIP_INSTALL: YES
   GainPlateTests:
     type: bundle.unit-test
     platform: iOS

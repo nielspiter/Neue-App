@@ -14,6 +14,8 @@ struct VideoReportView: View {
     let exercise: Exercise
     let onClose: () -> Void
     let onPhoto: (Exercise) -> Void
+    /// Das Standbild des entscheidenden Moments an die KI geben (nur dieses eine Bild verlässt das iPhone).
+    var onAnalyzeStill: ((Exercise, UIImage) -> Void)?
 
     enum Phase {
         case working
@@ -158,9 +160,10 @@ struct VideoReportView: View {
 
                 if findings.isEmpty {
                     Card {
-                        Label(T("video.allGood"), systemImage: "checkmark.seal.fill")
-                            .font(theme.font(.subheadline, weight: .semibold))
-                            .foregroundStyle(.green)
+                        // Kein grünes Gesamturteil (Urteil Runde 1, Nr. 3), nur die Aussage zu den Winkeln.
+                        Label(T("video.allGood"), systemImage: "eye")
+                            .font(theme.font(.subheadline))
+                            .foregroundStyle(.secondary)
                     }
                 } else {
                     SectionHeader(T("video.findings"), trailing: "\(findings.count)")
@@ -182,6 +185,10 @@ struct VideoReportView: View {
                     VStack(alignment: .leading, spacing: 10) {
                         Label(T("video.ai.title"), systemImage: "list.bullet.clipboard").font(theme.heading(.headline))
                         Text(T("video.ai.body", exercise.checkpoint)).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                        if let onAnalyzeStill {
+                            Button(T("video.analyzeStill")) { onAnalyzeStill(exercise, output.keyImage) }.buttonStyle(.primary)
+                            Text(T("privacy.photo")).font(.caption).foregroundStyle(.secondary)
+                        }
                         Button(T("video.photoInstead")) { onPhoto(exercise) }.buttonStyle(.secondary)
                     }
                 }

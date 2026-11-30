@@ -27,13 +27,15 @@ struct AntiqueAnalysis: Codable, Equatable {
     /// Runde 3: „Könnte auch sein“ und Wert nach Zustand.
     var alternatives: [Alternative]?
     var valueByCondition: ConditionValues?
+    /// Antwort auf eine Frage des Besitzers (nur bei „Frage zum Stück“).
+    var answer: String?
 
     enum CodingKeys: String, CodingKey {
         case isAntiqueOrArt = "is_antique_or_art", object, period, reproductionRisk = "reproduction_risk"
         case authenticitySignals = "authenticity_signals", marks, checklist, condition, value, appraisal, selling
         case careTips = "care_tips", searchQuery = "search_query", note
         case identification, valueConfidence = "value_confidence", valueBasis = "value_basis", dealerPrice = "dealer_price"
-        case periodReason = "period_reason", alternatives, valueByCondition = "value_by_condition"
+        case periodReason = "period_reason", alternatives, valueByCondition = "value_by_condition", answer
     }
 
     /// Brauchbar heißt: Fundstück erkannt und eine Wertspanne größer null.
@@ -44,6 +46,14 @@ struct AntiqueAnalysis: Codable, Equatable {
 struct Identification: Codable, Equatable {
     var confidence: String
     var reason: String
+}
+
+/// Eine Frage des Besitzers zum Stück und die Antwort.
+struct PieceQuestion: Codable, Equatable, Identifiable {
+    var id = UUID()
+    var question: String
+    var answer: String
+    var date: Date
 }
 
 /// Was das Stück sonst noch sein könnte, mit dem sichtbaren Grund.
@@ -263,9 +273,13 @@ final class Find {
     var paidPrice: Double = 0
     /// Ergebnis eines Gutachtens, falls eingetragen (0 = keins).
     var appraisedValue: Double = 0
+    /// Selbst nachgesehener Wert (z. B. bei verkauften Stücken auf eBay), ersetzt die Schätzung (0 = keiner).
+    var checkedValue: Double = 0
     var notes: String = ""
     /// Eigene Angaben des Besitzers (Marke, Material, Maße …), mit denen neu eingeschätzt wurde.
     var ownerFacts: String = ""
+    /// Fragen des Besitzers zu diesem Stück mit den Antworten (JSON, nur auf dem Gerät).
+    var questionsData: Data?
 
     init(analysis: AntiqueAnalysis, photo: Data?, askingPrice: Double = 0) {
         self.title = analysis.object.title
@@ -303,6 +317,11 @@ final class Find {
 
     /// Neue Einschätzung übernehmen: Titel und Ergebnis ersetzen, abgehakte Merkmale und Belegfotos behalten,
     /// soweit die neue Checkliste sie noch enthält.
+    var questions: [PieceQuestion] {
+        get { questionsData.flatMap { try? JSONDecoder().decode([PieceQuestion].self, from: $0) } ?? [] }
+        set { questionsData = try? JSONEncoder().encode(newValue) }
+    }
+
     func apply(_ newAnalysis: AntiqueAnalysis) {
         analysisData = try? JSONEncoder().encode(newAnalysis)
         title = newAnalysis.object.title

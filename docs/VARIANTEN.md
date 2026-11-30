@@ -63,14 +63,14 @@ andere App hat, und trägt die Änderung hier ein.
 | Haarbild (Haaranalyse) | floating | bar | rows | mittig | planThenMain | timeline | rings | portrait | cards | elevated | rounded, gradient | grouped | serif, semibold |
 | Bauchgefühl (Schwangerschaft & Essen) | dock | bar | tiles | mittig | straightToScan | timeline | checklist | rounded | timeline | outlined | rounded, gradient | tinted | rounded, semibold |
 | Leichtraum (Ausmisten-Coach) | floating | segments | rows | mittig | planThenMain | spotlight | checklist | none | stepper | filled | block, solid | plain | rounded, bold |
-| Haltungscheck (Übungs-Technik) | floating | segments | tiles | links | planThenMain | spotlight | rings | corners | timeline | elevated | capsule, solid | grouped | default, bold |
+| Haltungscheck (Übungs-Technik) | classic (seit 29.11., Urteil Runde 1: Leiste mit Wörtern, kein schwebender Knopf) | segments | tiles | links | planThenMain | spotlight | rings | corners | timeline | elevated | capsule, solid | grouped | default, bold |
 | Ketoblick (Keto & Low-Carb) | dock | segments | rows | mittig | planThenMain | timeline | checklist | corners | stepper | filled | capsule, gradient | tinted | default, heavy |
 | Spurenfrei (Allergie-Check) | floating | counter | rows | links | planThenPaywall | spotlight | checklist | none | timeline | filled | capsule, gradient | grouped | default, semibold |
 | ~~Kaufradar (Schnäppchen-Käufer)~~ (seit 28.11. Bereich in Wiederwert, Zeile nicht mehr vergeben) | floating | bar | rows | mittig | straightToScan | spotlight | rings | corners | cards | outlined | rounded, solid | tinted | rounded, bold |
 | Farbsaison (Farbtyp) | dock | bar | tiles | links | planThenMain | spotlight | checklist | rounded | stepper | outlined | capsule, gradient | plain | default, bold |
 | Fangbuch (Angeln) | classic | counter | rows | mittig | planThenMain | comparison | rings | corners | timeline | outlined | block, gradient | grouped | default, semibold |
 | Rasenrat (Rasen & Unkraut) | dock | counter | tiles | mittig | planThenMain | comparison | beam | portrait | cards | filled | block, solid | grouped | serif, heavy |
-| Entdeckerfuchs (Kinder-Entdecker) | classic | bar | tiles | links | planThenMain | comparison | rings | rounded | cards | elevated | block, gradient | plain | rounded, heavy |
+| Entdeckerfuchs (Kinder-Entdecker) | dock | bar | tiles | links | planThenMain | comparison | rings | rounded | cards | elevated | block, gradient | plain | rounded, heavy |
 | Zutatenklar (Halal & Koscher) | classic | segments | tiles | links | planThenMain | timeline | checklist | none | stepper | elevated | rounded, gradient | plain | serif, semibold |
 | Habgut (Hausrat-Inventar) | classic | bar | rows | mittig | planThenMain | timeline | checklist | portrait | cards | outlined | capsule, solid | plain | rounded, heavy |
 | ~~Möbelwert (Vintage-Möbel)~~ (seit 28.11. Bereich in Fundwert, Zeile nicht mehr vergeben) | dock | counter | rows | links | planThenMain | timeline | beam | rounded | cards | outlined | rounded, gradient | tinted | serif, heavy |

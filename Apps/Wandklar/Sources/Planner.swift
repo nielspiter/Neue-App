@@ -68,6 +68,8 @@ enum DefectLetter {
         var photoCount: Int
         var trend: Growth.Trend
         var areaCm2: Double
+        /// Fläche selbst gemessen (sonst nur grob aus Fotos).
+        var areaMeasured: Bool = false
         var deadlineDays: Int = 14
         var today: Date = .now
     }
@@ -96,7 +98,12 @@ enum DefectLetter {
             input.description,
             T("letter.seen", dates.string(from: input.firstSeen), "\(input.photoCount)")
         ]
-        if input.areaCm2 > 0 { parts.append(T("letter.size", AreaText.value(input.areaCm2))) }
+        if input.areaCm2 > 0 {
+            parts.append(input.areaMeasured ? T("letter.size.measured", AreaText.value(input.areaCm2))
+                                            : T("letter.size", AreaText.sizeWord(input.areaCm2)))
+        }
+        // Vorbehalt geht immer mit: Einschätzung aus Fotos, kein Gutachten (Messlatte Nr. 37).
+        parts.append(T("letter.reservation"))
         if !trendLine.isEmpty { parts.append(trendLine) }
         parts.append(contentsOf: [
             "",

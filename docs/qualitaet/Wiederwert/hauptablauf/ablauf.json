@@ -2,11 +2,11 @@
  {
   "knopf": "Erstes Teil fotografieren",
   "schritt": 1,
-  "sekunden": 1.3251630067825317,
+  "sekunden": 1.8687440156936646,
   "sichtbar": [
-   "Teil bewerten",
    "Stapel",
-   "Teile",
+   "Angebot prüfen",
+   "Erfassen",
    "Einnahmen",
    "Profil",
    "Erstes Teil fotografieren"
@@ -16,66 +16,70 @@
  {
   "knopf": "Einverstanden, weiter zur Kamera",
   "schritt": 2,
-  "sekunden": 11.357668042182922,
+  "sekunden": 9.702947974205017,
   "sichtbar": [
    "Einverstanden, weiter zur Kamera",
    "Nicht jetzt",
    "Schließen",
+   "Mehr dazu",
    "Datenschutz von Wiederwert",
    "Datenschutz von OpenAI"
   ],
   "teil": 1
  },
  {
-  "knopf": "Angaben stimmen – an Vinted übergeben",
+  "alle_knoepfe": [
+   "Stapel (verdeckt)",
+   "Angebot prüfen (verdeckt)",
+   "Erfassen (verdeckt)",
+   "Einnahmen (verdeckt)",
+   "Profil (verdeckt)",
+   "Abbrechen",
+   "Erstes Teil fotografieren (verdeckt)"
+  ],
+  "teil": 1,
+  "wartet": true
+ },
+ {
+  "knopf": "An Vinted übergeben",
   "schritt": 4,
-  "sekunden": 52.37372398376465,
+  "sekunden": 37.910367012023926,
   "sichtbar": [
    "Als Karte teilen",
    "Schließen",
-   "Angaben stimmen – an Vinted übergeben",
+   "An Vinted übergeben",
    "Ablegen und nächstes Teil",
-   "Schnell, 8 €. Niedriger Preis, meist in wenigen Tagen verkauft.",
-   "Realistisch, 15 €. Der Preis, zu dem solche Artikel üblicherweise weggehen.",
-   "Mit Geduld, 25 €. Höherer Preis, kann einige Wochen dauern."
+   "Fotostudio",
+   "Marke oder Größe fehlt, Steht auf dem Etikett? Kurz eintippen, dann wird der Preis genauer. Kostet keine Auswertung.",
+   "Schnell, 6 €. Niedriger Preis, meist in wenigen Tagen verkauft.",
+   "Realistisch, 8 €. Der Preis, zu dem solche Artikel üblicherweise weggehen.",
+   "Mit Geduld, 10 €. Höherer Preis, kann einige Wochen dauern."
   ],
   "teil": 1
  },
  {
   "ergebnis": "Übergabe erreicht",
-  "sekunden_bis_uebergabe": 55.637266993522644,
+  "sekunden_bis_uebergabe": 41.24872004985809,
   "teil": 1,
   "tipper_im_test": 3
  },
  {
-  "knopf": "Nächstes Teil fotografieren",
-  "schritt": 1,
-  "sekunden": 1.103706955909729,
-  "sichtbar": [
-   "Teil bewerten",
+  "alle_knoepfe": [
    "Stapel",
-   "Teile",
+   "Angebot prüfen",
+   "Erfassen",
    "Einnahmen",
    "Profil",
    "Als Tabelle teilen",
-   "Nächstes Teil fotografieren",
-   "Jeans im Used-Look, Inserat fertig · 18 €"
+   "Jeans, Inserat fertig · 9 €"
   ],
-  "teil": 2
- },
- {
-  "knopf": "Angaben stimmen – an Vinted übergeben",
-  "schritt": 2,
-  "sekunden": 30.024362921714783,
-  "sichtbar": [
-   "Als Karte teilen"
-  ],
-  "teil": 2
- },
- {
-  "ergebnis": "Übergabe erreicht",
-  "sekunden_bis_uebergabe": 33.38919997215271,
   "teil": 2,
-  "tipper_im_test": 2
+  "wartet": true
+ },
+ {
+  "ergebnis": "Übergabe NICHT erreicht",
+  "sekunden_bis_uebergabe": -1,
+  "teil": 2,
+  "tipper_im_test": 0
  }
 ]

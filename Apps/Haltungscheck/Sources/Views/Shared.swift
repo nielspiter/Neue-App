@@ -4,24 +4,28 @@ import PhotoCore
 extension AngleStatus {
     var color: Color {
         switch self {
-        case .ok: return .green
+        case .ok: return .gray
         case .watch: return .orange
         case .fix: return .red
         }
     }
 }
 
-/// Foto mit erkanntem Skelett und Winkel-Beschriftungen an den Gelenken.
+/// Eigenes Foto mit erkanntem Skelett und Winkel-Beschriftungen an den Gelenken.
+/// `showsPhoto = false`: nur die Figur auf ruhigem Grund (gleiche Größe, damit nichts springt).
 struct PoseOverlayImage: View {
     @Environment(\.theme) private var theme
     let image: UIImage
     let pose: BodyPose?
     let results: [AngleResult]
+    var showsPhoto = true
 
     var body: some View {
         Image(uiImage: image)
             .resizable()
             .scaledToFit()
+            .opacity(showsPhoto ? 1 : 0)
+            .background(Color(white: 0.12))
             .overlay {
                 GeometryReader { geo in
                     if let pose {
@@ -62,6 +66,8 @@ struct PoseOverlayImage: View {
             Text(result.rangeText)
         }
         .font(.caption.weight(.bold).monospacedDigit())
+        // Beschriftungen im Bild wachsen nur begrenzt mit, sonst überdecken sie sich und die Figur.
+        .dynamicTypeSize(...DynamicTypeSize.large)
         .foregroundStyle(.white)
         .padding(.horizontal, 7)
         .padding(.vertical, 4)
@@ -97,7 +103,7 @@ struct AngleRow: View {
                     ZStack(alignment: .leading) {
                         Capsule().fill(Color.secondary.opacity(0.15))
                         Capsule()
-                            .fill(Color.green.opacity(0.35))
+                            .fill(Color.secondary.opacity(0.3))
                             .frame(width: max((position(check.target.upperBound) - position(check.target.lowerBound)) * width, 8))
                             .offset(x: position(check.target.lowerBound) * width)
                         Circle()
@@ -157,7 +163,10 @@ struct FaultCard: View {
                     Spacer(minLength: 0)
                     VStack(alignment: .trailing, spacing: 4) {
                         SeverityTag(severity: fault.severity)
-                        Text(confidenceText).font(.caption2).foregroundStyle(.secondary)
+                        Label(fault.isSure ? T("fault.conf.high") : T("fault.conf.check"),
+                              systemImage: fault.isSure ? "eye.fill" : "arrow.clockwise")
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(fault.isSure ? Color.secondary : Color.orange)
                     }
                 }
                 if !fault.cue.isEmpty {
@@ -191,13 +200,6 @@ struct FaultCard: View {
         }
     }
 
-    private var confidenceText: String {
-        switch fault.confidence {
-        case "high": return T("fault.conf.high")
-        case "low": return T("fault.conf.low")
-        default: return T("fault.conf.medium")
-        }
-    }
 }
 
 struct SeverityTag: View {
@@ -237,9 +239,10 @@ struct FaultCountBadge: View {
 
     var body: some View {
         ZStack {
-            Circle().fill((count == 0 ? Color.green : theme.accent).opacity(0.14))
+            // Null Fehlerbilder ist kein grünes „alles gut“: nur „nichts Auffälliges gesehen“ (neutral).
+            Circle().fill((count == 0 ? Color.secondary : theme.accent).opacity(0.14))
             if count == 0 {
-                Image(systemName: "checkmark").font(.system(size: size * 0.38, weight: .bold)).foregroundStyle(.green)
+                Image(systemName: "eye").font(.system(size: size * 0.36, weight: .semibold)).foregroundStyle(.secondary)
             } else {
                 Text("\(count)").font(.system(size: size * 0.4, weight: .bold, design: theme.fontDesign).monospacedDigit())
                     .foregroundStyle(theme.accent)
@@ -273,6 +276,17 @@ struct PainCard: View {
     }
 }
 
+/// Kurzer, immer sichtbarer Hinweis bei Schmerzen.
+struct PainLine: View {
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        Label(T("pain.line"), systemImage: "hand.raised.fill")
+            .font(theme.font(.footnote, weight: .semibold))
+            .foregroundStyle(.red)
+    }
+}
+
 /// Kurze Anleitung, wie das Handy aufgestellt wird: seitlich, auf Hüfthöhe, ganzer Körper im Bild.
 struct SetupGuide: View {
     @Environment(\.theme) private var theme
@@ -296,6 +310,7 @@ struct SetupGuide: View {
             step("1.circle.fill", T("setup.1"))
             step("2.circle.fill", T("setup.2"))
             step("3.circle.fill", exercise?.checkpoint ?? T("setup.3"))
+            step("timer", T("setup.timer"))
         }
     }
 
@@ -352,7 +367,7 @@ struct DepthLine: View {
 
     private var symbol: String {
         switch depth {
-        case .yes: return "checkmark.circle.fill"
+        case .yes: return "arrow.down.to.line.compact"
         case .almost: return "minus.circle.fill"
         case .no: return "xmark.circle.fill"
         }
@@ -360,9 +375,24 @@ struct DepthLine: View {
 
     private var color: Color {
         switch depth {
-        case .yes: return .green
+        case .yes: return .gray
         case .almost: return .orange
         case .no: return .red
+        }
+    }
+}
+
+/// Nebeneinander bei normaler Schrift, untereinander bei sehr großer Schrift (nichts bricht mitten im Wort um).
+struct AdaptiveStack<Content: View>: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    var spacing: CGFloat = 10
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: spacing, content: content)
+        } else {
+            HStack(alignment: .center, spacing: spacing, content: content)
         }
     }
 }

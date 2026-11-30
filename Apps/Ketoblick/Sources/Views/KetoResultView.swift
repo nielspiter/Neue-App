@@ -19,6 +19,9 @@ struct KetoResultView: View {
     var isDescribed = false
     let onDone: () -> Void
     let onRetake: () -> Void
+    /// Dasselbe Foto mit Angaben des Nutzers neu auswerten (`nil` = nicht mehr möglich).
+    var onCorrect: (([String: String]) -> Void)? = nil
+    @State private var showCorrection = false
 
     @State private var portion: Double = 1
     @State private var applied: Set<Int> = []
@@ -71,6 +74,19 @@ struct KetoResultView: View {
         }
         .screenBackground()
         .onAppear { name = analysis.mealName }
+        .sheet(isPresented: $showCorrection) {
+            CorrectionSheet(
+                title: T("correct.title"),
+                fields: [
+                    CorrectionField(label: T("correct.what"), placeholder: analysis.mealName),
+                    CorrectionField(label: T("correct.amount"), placeholder: T("correct.amount.placeholder")),
+                    CorrectionField(label: T("correct.sauce"), placeholder: T("correct.sauce.placeholder"))
+                ]
+            ) { changes in
+                showCorrection = false
+                if !changes.isEmpty { onCorrect?(changes) }
+            }
+        }
     }
 
     private var notFood: some View {
@@ -150,7 +166,7 @@ struct KetoResultView: View {
                 .accessibilityLabel(T("result.range.a11y", range.low.whole, range.high.whole))
                 Text(analysis.fromLabel ? T("result.netCarbs.label") : T("result.netCarbs"))
                     .font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.secondary)
-                Text(T("result.share", (budget > 0 ? total.netCarbs / budget : 0).formatted(.percent.precision(.fractionLength(0)))))
+                Text(shareText)
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
@@ -224,13 +240,28 @@ struct KetoResultView: View {
 
     // MARK: Was das für heute bedeutet
 
+    /// Tagesstand nach dieser Mahlzeit als Spanne: bisherige Einträge (mit ihren Spannen) plus diese Schätzung.
+    private var dayLow: Double { meals.on(.now).netRange.low + range.low }
+    private var dayHigh: Double { meals.on(.now).netRange.high + range.high }
+    private var lightLow: CarbLight { CarbLight.forDay(netCarbs: dayLow, budget: budget) }
+    private var lightHigh: CarbLight { CarbLight.forDay(netCarbs: dayHigh, budget: budget) }
+
+    private var shareText: String {
+        func percent(_ value: Double) -> String {
+            (budget > 0 ? value / budget : 0).formatted(.percent.precision(.fractionLength(0)))
+        }
+        return range.low == range.high ? T("result.share", percent(range.low))
+                                       : T("result.shareRange", percent(range.low), percent(range.high))
+    }
+
     private var dayImpact: some View {
         Card {
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(T("result.after")).font(theme.heading(.headline))
-                        Text(T("result.after.sub", (before + total.netCarbs).whole, budget.whole))
+                        Text(dayLow == dayHigh ? T("result.after.sub", dayLow.whole, budget.whole)
+                                                : T("result.after.subRange", dayLow.whole, dayHigh.whole, budget.whole))
                             .font(.footnote).foregroundStyle(.secondary)
                     }
                     Spacer()
@@ -239,6 +270,11 @@ struct KetoResultView: View {
                 CarbBudgetBar(parts: meals.on(.now).map(\.netCarbs), highlight: total.netCarbs, budget: budget)
                 Text(dayLight == .green ? T("result.after.green", max(budget - before - total.netCarbs, 0).whole) : dayLight.detail)
                     .font(theme.font(.subheadline))
+                // Nr. 37: Wenn die Spanne über eine Ampel-Grenze reicht, sagen, dass es auch anders ausgehen kann.
+                if lightLow != lightHigh {
+                    Text(T("result.after.uncertain", lightLow.title, lightHigh.title))
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
             }
         }
     }
@@ -448,7 +484,15 @@ struct KetoResultView: View {
             .buttonStyle(.primary)
             .disabled(saved)
             if !saved {
-                Button(T("result.retake"), action: onRetake).buttonStyle(.secondary)
+                HStack(spacing: 10) {
+                    if onCorrect != nil {
+                        Button { showCorrection = true } label: {
+                            Label(T("result.correct"), systemImage: "pencil")
+                        }
+                        .buttonStyle(.secondary)
+                    }
+                    Button(T("result.retake"), action: onRetake).buttonStyle(.secondary)
+                }
             }
         }
         .padding(.horizontal, 20)

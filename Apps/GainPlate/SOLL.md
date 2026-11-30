@@ -52,6 +52,140 @@ Beleg im Sammelzweig (`docs/qualitaet/ki/gainplate.json`, Lauf 01:40 UTC, Testmo
 
 Getrennt ausgewiesen: **Produkt** (Funktionen, Ablauf, Aussehen, Ehrlichkeit, Bezahlen, Daten) 27 von 34 Punkten in Teil A. **Genauigkeit der Auswertung** (A9, A10, A12, A16; gemessen mit dem Testmodell) 6 von 8. Offen bleiben dort A12 und A16: Teller mit bekanntem Wert und der Direktvergleich fehlen; das wird vor dem Einreichen einmal mit dem Veröffentlichungs-Modell gemessen. Die Freigabe bleibt davon unberührt gesperrt.
 
+### Nachsehen (2026-11-29, 04:00 UTC, Sammelzweig `9b64385` mit `db1c59e`, 12 Fotos von 03:24 UTC)
+
+**Geprüfte Punktzahl (F3.2): 81,4 von 100, unverändert.** Produkt 27 von 34, Genauigkeit 6 von 8. Das Neue liegt in Punkten, die schon voll gewertet waren (Verlauf, nächster Schritt), deshalb bewegt sich die Zahl nicht. Es verbessert aber den Umfang gegen die Vorlagen.
+
+**Neu mit Foto belegt:** Wochenplan (7 Tage, Portionen aufs Tagesziel, Quelle „feste GainPlate-Liste, BLS/USDA“, auf dem iPhone berechnet), Körpermaße mit Veränderung seit der ersten Messung, „Oft gegessen“ mit Erklärung, Mahlzeiten nach Tageszeit mit echten Essensbildern, Bezahlseite in Euro. Vorlagen-Abdeckung 83 % nach Code übernommen; an Fotos sind jetzt 9 der gebauten Zeilen zu sehen.
+
+**Offen**
+1. Zwei Fotos sind leer (`2-plan`, `3-start`, je 8838 Bytes). Der Plan-Satz „Rechnung, keine Zusage“ ist damit in dieser Runde nicht belegt. Die Einkaufsliste (zweiter Reiter) ist auf keinem Foto.
+2. Das Ergebnis heißt weiter „Demo“ mit oranger Fläche und dem Satz „Die echte Auswertung ist noch nicht eingerichtet“. Ein Foto mit echter Auswertung fehlt.
+3. Unverändert: Teller mit bekanntem Wert, Tipper und Zeit gegen einen neuen KI-Chat (kostenloser Teil von Nr. 24), Hilfe-Karte und Alterstor auf Foto, Rechtsfrage 18+ beim Inhaber.
+
+### Zweites Nachsehen (2026-11-29, 05:30 UTC, Sammelzweig `3f8e1f7` mit `b092c72`, 15 Fotos, alle gefüllt)
+
+**Geprüfte Punktzahl (F3.2): 82,7 von 100** (vorher 81,4) · Teil A 31,4 (33 von 42) · Teil B 17,5 (7 von 8) · Eigenes Soll 33,8 (27 von 32). Diese Zahl gilt. Produkt 27 von 34, Genauigkeit 6 von 8.
+
+**Behoben und belegt:** Plan mit „Das ist eine Rechnung, keine Zusage“ und Quelle der Formel; Start hell; Ergebnis mit echtem Essensfoto, passendem Namen, Spanne „600–900 kcal“, Grund der Unsicherheit und Fett-Frage, ohne „Demo“; Einkaufsliste mit zusammengerechneten Mengen zum Abhaken und Teilen. Der wichtigste Bildschirm ist damit erstmals so zu sehen, wie ihn ein Nutzer sieht (ein Punkt mehr im eigenen Soll: keine Scheingenauigkeit).
+
+**Offen**
+1. Teller mit bekanntem Wert (A12) und Tipper und Zeit gegen einen neuen KI-Chat (A16).
+2. Hilfe-Karte und Alterstor auf keinem Foto; Fragebogen-Foto ist vom 28.11. Die Spanne 600 bis 900 kcal ist breit: ehrlich, aber im Alltag wenig hilfreich, wenn sie bei den meisten Tellern so ausfällt (am Gerät beobachten).
+3. Rechtsfrage 18+ und Gesundheitsangaben beim Inhaber.
+
+### Drittes Nachsehen (2026-11-29, 06:15 UTC, Sammelzweig `47738c4`)
+
+**Geprüfte Punktzahl (F3.2): 83,6 von 100** (vorher 82,7) · Teil A 32,4 (34 von 42) · Teil B 17,5 (7 von 8) · Eigenes Soll 33,8 (27 von 32). Diese Zahl gilt. Produkt 28 von 34, Genauigkeit 6 von 8.
+
+**Neu belegt:** Alterstor („ab 18 Jahren“) und Hilfe-Karte mit Hilfe-Adressen als Fotos; damit ist der Schutz (A20) erfüllt, die Rechtsfrage bleibt Sache des Inhabers.
+
+**Teller mit bekanntem Wert (`docs/qualitaet/teller/gainplate.md`): A12 bleibt „teilweise“.** Gut ist, dass es die Messung gibt und dass ein getrennter Kontrollsatz verwendet wurde. Aber: Über alle 20 Teller liegt der wahre Wert nur 12-mal in der gezeigten Spanne (60 %), im Abstimm-Satz 5 von 10. Nur der Kontrollsatz erreicht 7 von 10. Die Zahlen „mit passender Fett-Antwort“ zähle ich nicht, weil dort die Antwort aus dem wahren Wert gewählt ist. Außerdem steht die Sicherheitsstufe bei allen 20 Tellern auf „mittel“, sie sagt dem Nutzer also nichts. Weg ohne Kosten: Spanne aus denselben Antworten so weiten, dass mindestens 14 von 20 treffen, und die Stufe an die Breite koppeln; das ist reine Rechnung.
+
+**Tipper und Zeit (A16):** bleibt „teilweise“. Die Tabelle ist eine Schätzung nach Rechenmodell, keine Messung. Drei Durchgänge mit Stoppuhr am Gerät genügen.
+
+**Sonst offen:** Die Fotos `3e-wochenplan` und `5b-koerpermasse` sind in diesem Lauf leer (waren um 03:24 UTC belegt). Fragebogen-Foto vom 28.11.
+
+### Viertes Nachsehen (2026-11-29, 06:40 UTC, Sammelzweig `379f920`, Rezept `ee47aa9`)
+
+**Geprüfte Punktzahl (F3.2): 84,6 von 100** (vorher 83,6) · Teil A 33,3 (35 von 42) · Teil B 17,5 (7 von 8) · Eigenes Soll 33,8 (27 von 32). Diese Zahl gilt. Produkt 28 von 34, Genauigkeit 7 von 8 (Testmodell).
+
+**A12 ist jetzt erfüllt (für das Testmodell):** 15 von 20 Tellern in der Spanne (75 %, Ziel 70 %), Kontrollsatz 8 von 10, Abstimm-Satz 7 von 10, mittlere Abweichung 22 % (Ziel höchstens 25 %). Dasselbe Foto fünfmal: 575 bis 580 kcal. Entwicklungssatz 20 von 20, kein Sperrfehler.
+
+Vorbehalte, ohne Abzug in der Zahl:
+1. Der Kontrollsatz war schon einmal ausgewertet (der Strang sagt das selbst). Vor dem Einreichen wird mit dem Veröffentlichungs-Modell an Tellern gemessen, die noch keiner gesehen hat.
+2. Ein Teil des Gewinns kommt aus breiteren Spannen (zum Beispiel 442 bis 914 kcal). Das ist ehrlich, aber eine so breite Spanne hilft im Alltag wenig. Am Gerät beobachten, wie oft sie so breit ausfällt.
+3. Die Sicherheitsstufe steht in der Tabelle weiter bei allen 20 Tellern auf „mittel“. Dass sie bei gemischten Gerichten sinkt, ist in diesem Beleg nicht zu sehen.
+4. Drei Teller liegen grob daneben (946 wahr gegen 540 geschätzt, 552 gegen 310, 425 gegen 220), alle zu niedrig. Für eine Zunehm-App ist das die harmlosere Richtung, die Tendenz von minus 9 % sollte aber im Blick bleiben.
+
+**Offen bis 85:** Tipper und Zeit mit Stoppuhr statt Schätzung (A16), Foto `3e-wochenplan` leer, Fragebogen-Foto vom 28.11. Für die Freigabe weiter: Freigabetest und Direktvergleich mit dem Veröffentlichungs-Modell, Rechtsfrage 18+ beim Inhaber.
+
+### Nachtrag zum vierten Nachsehen (2026-11-29, 07:45 UTC): Hauptablauf gemessen
+
+Beleg: `docs/qualitaet/GainPlate/hauptablauf.md` (Simulator, Stand `379f920`). Drei Essen nacheinander, alle landen im Tagebuch; ab dem zweiten Essen 2 Tipper (am Gerät 3 mit Auslöser) und 20 bis 29 Sekunden. Der Ablauf ist geschlossen und belegt (Nr. 30 und Nr. 33 für die App-Seite).
+
+**Punktzahl bleibt 84,6.** A16 bleibt „teilweise“: Gemessen ist nur die App. Der Weg über einen neuen KI-Chat ist weiter eine Schätzung (rund 40 Sekunden), und die gemessene App-Zeit ist mit 20 bis 29 Sekunden deutlich länger als die früher geschätzten 11. Der Vorsprung ist bei den Tippern klar (3 gegen 8 und Tippen), bei der Zeit noch nicht belegt. Es genügt, den Chat-Weg dreimal mit Stoppuhr am iPhone zu messen; das kostet nichts.
+
+Befunde aus dem Lauf, bitte beheben: Spanne beim Curry 550 bis 1.140 kcal (Faktor 2) ist für ein Tagebuch zu breit, eingetragen wird trotzdem ein Mittelwert ohne Hinweis; „1 Tage“ statt „1 Tag“.
+
+### Fünftes Nachsehen (2026-11-29, 10:20 UTC, Sammelzweig `76a465f` mit `c71a1f7`; 25 Fotos von 08:03 bis 10:01 UTC; nur aus Code, Tests und Bildern)
+
+**Geprüfte Punktzahl (F3.2): 84,6 von 100, unverändert** · Teil A 35 von 42 · Teil B 7 von 8 · Eigenes Soll 27 von 32 · Produkt 28 von 34, Genauigkeit 7 von 8. Die Verbesserungen liegen in Punkten, die schon voll gewertet waren (A7, A12, A14); sie machen diese Punkte aber deutlich belastbarer.
+
+**Messlatte Nr. 37 (offener Zustand bleibt überall offen): erfüllt, mit Foto und Test.** Die Spanne und die Herkunft stehen jetzt in jeder Folgeansicht: Tagebuch je Zeile („540–900 kcal, gezählt 720, KI-Schätzung vom Foto, mittel sicher“ gegen „260 kcal, Packungswert“), Tagessumme mit „≈“, „Mit Schätzungen lag der Tag zwischen 1.340 und 1.900 kcal“, „Oft gegessen“ mit Spanne, Ring mit „≈1.340“. Tests: `testPhotoEstimateKeepsItsRangeAndOrigin`, `testDayIsOnlyReachedWhenTheLowEndReaches`, `testExportCarriesRangeAndOrigin`, `testFixedNumbersHaveNoRange`. Das ist die sauberste Umsetzung dieser Regel im Bestand.
+
+**Weiter belegt:** Hauptaktion „Mahlzeit fotografieren“ oben auf Heute; Tagebuch stellt je Tag Ziel gegen erreicht („1.340 kcal unter Ziel, 55 % geschafft“); Begrüßung mit echtem Beispiel; dunkle Ansichten; große Schrift auf Heute und Tagebuch ohne abgeschnittene Texte.
+
+**Was zur 85 fehlt (je ein Punkt in Teil A)**
+1. A19: Bei großer Schrift verdeckt der Kaufknopf den Monatstarif (`9d-bezahlseite-gross`). Das liegt im Kern und trifft alle Apps.
+2. A16: Der Weg über einen neuen KI-Chat ist weiter nur geschätzt.
+
+**Kleinere Befunde:** Die Beispielwerte der Begrüßung stammen aus einer Beispieldatei, nicht aus einem Lauf mit diesem Foto (der Strang sagt das selbst; bei der nächsten Rezept-Änderung mitmessen). Samstag und Sonntag zeigen im Beispiel dieselbe Summe. Strichcode und Suche sind am Gerät nicht belegt. Rechtsfrage 18+ beim Inhaber.
+
+### Sechstes Nachsehen (2026-11-29, 15:00 UTC, Sammelzweig `2ab76a4`): A19
+
+**Geprüfte Punktzahl (F3.2): 85,5 von 100** (vorher 84,6) · Teil A 34,3 (36 von 42) · Teil B 17,5 (7 von 8) · Eigenes Soll 33,8 (27 von 32). Diese Zahl gilt. Produkt 29 von 34, Genauigkeit 7 von 8.
+
+**A19 ist erfüllt:** Bei großer Schrift stehen Jahr und Monat vor dem Kaufbereich, nichts ist verdeckt (`9d-bezahlseite-gross`); bei der größten Schrift scrollt der Kaufbereich mit dem Inhalt (`bezahlseite-groesste-schrift`). Dazu aus früheren Runden: dunkle Ansichten, große Schrift auf Heute und Tagebuch, Hauptablauf dreimal bis ins Tagebuch. Kleiner Rest ohne Abzug: Das Abzeichen „Günstiger pro Monat“ wird bei großer Schrift zu „Günstig…“ gekürzt und liegt bei der größten Schrift eng an „Jährlich“.
+
+**Wichtig: 85 Punkte heißt nicht einreichbar.** GainPlate ist die erste App über der Punkt-Schwelle. Die Freigaberegel der Messlatte (Fassung 3.1 Nr. 11) ist aber nicht erfüllt. Es fehlen: Freigabetest und Direktvergleich mit dem Veröffentlichungs-Modell (Nr. 24, Nr. 35), Zeit gegen einen neuen KI-Chat gemessen statt geschätzt (A16), Prüfung des Datenblatts am gebauten Stand (A17), Test am iPhone durch den Inhaber, die Rechtsfrage 18+ und Gesundheitsangaben und das Ja des Inhabers.
+
+### Siebtes Nachsehen (2026-11-29, 18:45 UTC, Sammelzweig `db18523a`, App-Code `b1fca6a8` von 17:56 UTC, 18 Fotos von 18:13 UTC)
+
+Anlass: Runde 1 nach dem Urteil „Claude statt Astra“ (`docs/qualitaet/gegenlesen/app-gainplate-1.md`, Abschnitt E). Nur aus Code, Tests und Bildern.
+
+**Geprüfte Punktzahl (F3.2): 86,8 von 100** (vorher 85,5) · Teil A 34,3 (36 von 42) · Teil B 17,5 (7 von 8) · Eigenes Soll 35,0 (28 von 32). Produkt 29 von 34, Genauigkeit 7 von 8. Diese Zahl gilt. Weiter nicht einreichbar, die Liste aus dem sechsten Nachsehen gilt unverändert.
+
+| Punkt aus Abschnitt E | Stand |
+| --- | --- |
+| 1 Eiweiß als Spanne, „Gezählt werden …“ | belegt (`4-ergebnis`, Test `testProteinRangeUsesSameWidthAsCalories`) |
+| 2 Portions-Regler statt Scheinregler | belegt im Bild; dass sich die Zahlen mitbewegen, zeigt kein Bild |
+| 3 Wochenplan mit Werten, Tausch | belegt (`3e-wochenplan`, Test `testSwapReplacesOneDishAndKeepsTheRest`); Zutaten auf Tipp ohne Bild |
+| 4 Ring zeigt Gegessenes, oben was fehlt | belegt (1.620 von 2.960, oben 1.340) |
+| 5 Tagebuch-Fuß | belegt |
+| 6 Ein fester Knopf, Teilen oben | belegt |
+| 7 Erinnerungsfrage | nur Code, kein Bild |
+| 8 „Schnell eintragen“ deckend, Suche zuerst | belegt (`3c-ohne-foto`) |
+| 9 Widget und Health | offen |
+| 10 Kleinigkeiten | belegt (74 kg, Info-Zeichen), Quelle im Wochen-Abgleich bricht um |
+
+**Nr. 37:** In Tagebuch, Mahlzeiten-Liste und Ring bleiben Schätzungen erkennbar („≈“, Spanne, „gezählt“). Hält.
+
+**Neue Einwände**
+1. Die Eiweiß-Spanne (54–90 g) ist dieselbe Breite wie bei den Kalorien, aber nie gemessen. Die Teller-Messung galt nur den Kalorien. Bis zu einer Messung ist das eine Annahme und sollte im Soll so stehen. Kein Abzug nach Nr. 36, aber kein Beleg.
+2. Wochenplan: Unter dem Tag steht „Portionen etwas kleiner, damit der Tag zu deinem Ziel passt“, die Tagessumme ist aber 3.015 kcal bei einem Ziel von 2.960. Entweder passt der Satz nicht oder die Rechnung.
+3. Bild `2-plan` zeigt nur den Lade-Moment und zählt nicht. Im Bild `3d-mahlzeiten` schimmert oben Inhalt unter dem Titel durch.
+
+### Achtes Nachsehen (2026-11-29, 21:25 UTC, Sammelzweig `7847516e` mit `1bb3f735`, App-Code `2feb0e7a` von 20:47 UTC, Fotos von 21:03 UTC)
+
+**Geprüfte Punktzahl (F3.2): 88,0 von 100** (vorher 86,8) · Teil A 34,3 (36 von 42) · Teil B 17,5 (7 von 8) · Eigenes Soll 36,3 (29 von 32). Produkt 29 von 34, Genauigkeit 7 von 8. Diese Zahl gilt. Weiter nicht einreichbar, die Liste aus dem sechsten Nachsehen gilt unverändert.
+
+**Jetzt mit Bild belegt:** Der Portions-Regler bewegt die Zahlen (150 %: 840–1.410 kcal, 81–135 g, gezählt 1.130 und 108). Die Erinnerungsfrage kommt als Karte mit „Nein, danke“ und „Ja, erinnern“. Der Plan ist fertig aufgebaut und sagt „Das ist eine Rechnung, keine Zusage“, mit Quelle der Formel. Der Wochenplan zeigt Zutaten mit Mengen, und der Satz nennt das Ziel. Die Eiweiß-Spanne steht im Soll als Annahme.
+
+**Nur Code und Tests, deshalb „teilweise“:** Widget „Noch x kcal“ und Gewicht aus Apple Health. Beides ist nur am iPhone zu prüfen.
+
+**Hinweise für die Freigabe:** Mit Apple Health kommt ein neuer Prüfpunkt dazu. Die Datenschutzseite und die Angaben im Store müssen das Lesen des Gewichts nennen, und Apple sieht bei Health-Zugriff genauer hin. Das Datenblatt in `APP.md` ist ergänzt, am gebauten Stand aber noch nicht geprüft (A17 bleibt „teilweise“).
+
+### Neuntes Nachsehen (2026-11-29, 22:05 UTC, Sammelzweig mit `d9c6691e`): A17
+
+**Geprüfte Punktzahl (F3.2): 89,0 von 100** (vorher 88,0) · Teil A 35,2 (37 von 42) · Teil B 17,5 (7 von 8) · Eigenes Soll 36,3 (29 von 32). Produkt 30 von 34, Genauigkeit 7 von 8. Diese Zahl gilt. Weiter nicht einreichbar.
+
+**A17 ist erfüllt:** `Tests/DataSheetTests.swift` fängt am gebauten Stand jede Anfrage ab und vergleicht sie Feld für Feld mit dem Datenblatt in `APP.md`: Foto-Auswertung mit genau einem Bild und nur den erlaubten Feldern und Kopfzeilen, Text ohne Bild, Suche und Strichcode nur an Open Food Facts ohne Geräte-Kennung und ohne Inhalt. Gewicht, Alter und Ziel können über `Recipe.analysisContext` nicht hinaus. Der Test schlägt fehl, sobald ein Feld dazukommt; das ist der Beleg, den die Regel verlangt.
+
+**Vorbehalt für die Freigabe (kein Abzug):** Ein Mitschnitt am echten iPhone steht noch aus, und der Test prüft die App, nicht, was der Vermittler an den KI-Dienst weitergibt (dafür gelten die Proxy-Tests).
+
+### Zehntes Nachsehen (2026-11-29, 22:40 UTC, Sammelzweig mit `aa15c1e1`, Foto `5c` von 22:09 UTC)
+
+**Geprüfte Punktzahl (F3.2): 90,2 von 100** (vorher 89,0) · Teil A 35,2 (37 von 42) · Teil B 17,5 (7 von 8) · Eigenes Soll 37,5 (30 von 32). Produkt 30 von 34, Genauigkeit 7 von 8. Diese Zahl gilt. Weiter nicht einreichbar.
+
+**Neu belegt:** Karte „Fortschrittsfotos“ mit dem Satz „Deine Fotos werden nie gesendet und nicht ausgewertet. Sie liegen nur in GainPlate“ (`5c`), dazu Tests für Speicherort, Entfernen und den Vergleich mit dem nächsten Gewicht. „Alle Daten löschen“ entfernt jetzt auch Maße, Fotos und die Zahlen im Widget (Test `testDeletingAllDataClearsTheWidget`); das war ein echter Fehler gegen das eigene Datenschutz-Versprechen und ist gut, dass er vor der Freigabe gefunden wurde. Health fragt nur Lesen an (`toShare: []`), der Text sagt das ehrlich.
+
+**Gewertet als „teilweise“:** Der Vergleich erstes gegen neuestes Foto hat kein Bild (bewusst keine Körperfotos als Beispiel). Ein neutrales Platzhalter-Motiv würde reichen. Widget und Health bleiben bis zum Gerätetest „teilweise“, auch wenn sie im Soll auf „gebaut“ stehen.
+
+**Datenblatt:** Fortschrittsfotos und Health stehen bereits in `APP.md` und in `docs/gainplate/privacy.html` (nachgesehen am Sammelzweig `09f900e7`). Für die Freigabe bleibt, dass die Store-Angaben dasselbe sagen.
+
+**Nachtrag 00:10 UTC (Sammelzweig mit `7a93e96f`, Foto `5c` von 22:35 UTC):** Der Foto-Vergleich ist mit zwei neutralen, als „Beispielbild“ beschrifteten Motiven belegt („Erstes Foto 1. Nov. · 66 kg“, „Neuestes Foto 28. Nov. · 67,8 kg“, „laut Waage +1,8 kg“). **Geprüfte Punktzahl (F3.2): 91,5 von 100** · Teil A 35,2 (37 von 42) · Teil B 17,5 (7 von 8) · Eigenes Soll 38,8 (31 von 32). Produkt 30 von 34, Genauigkeit 7 von 8. Diese Zahl gilt. Weiter nicht einreichbar. Klein: Vom 1. bis 28. November sind es fast vier Wochen, die Zeile sagt „3 Wochen dazwischen“.
+
 Quelle der Marktdaten: `docs/branche/01-essen-ziele.md`, Abschnitt „GainPlate“ und „Gruppenübergreifende Lehren“.
 
 Hinweis zum Ist-Stand: Bewertet wurden Code und die neun Bildschirmfotos `docs/screenshots/GainPlate-*.jpg`.
@@ -217,21 +351,21 @@ Foto in Sekunden). Übernommen wird die Funktion und der Ablauf, nie Texte, Bild
 | 3 | Mahlzeiten getrennt (Frühstück, Mittag …) | **gebaut 28.11.** (aus der Uhrzeit, mit kcal je Gruppe) |
 | 4 | Blatt „Hinzufügen“ mit Menge per Plus/Minus | gebaut (Portion ½ bis 2×, Posten abwählbar) |
 | 5 | Mahlzeit als Vorlage merken | gebaut: „Oft gegessen“ auf Heute (mind. 2× in 30 Tagen, ein Tipp trägt ein) plus „Noch einmal eintragen“; Test `testFrequentMealsNeedTwoEntriesInThirtyDays` |
-| 6 | Vier Eingabewege: Foto, Text/Sprache, Strichcode, Suche | teilweise: Foto und **Text gebaut 29.11.** (Kern-Text-Modus, Sprache über die Diktier-Taste der Tastatur); Strichcode und Suche offen |
+| 6 | Vier Eingabewege: Foto, Text/Sprache, Strichcode, Suche | **gebaut 29.11.**: Foto, Text (Kern-Text-Modus, Sprache über die Diktier-Taste), Strichcode (VisionKit) und Suche (Open Food Facts, Werte laut Packung, Menge wählbar, kostet keine Auswertung) |
 | 7 | Wochen-Abgleich: Gewicht gegen Plan, neues Ziel, Übernehmen/Beibehalten | gebaut (Karte im Fortschritt, Foto) |
 | 8 | Gewichts-Trend statt Tageszahl, keine roten Zahlen | **gebaut 28.11.** (Trendlinie, Punkte für Tageswerte) |
-| 9 | Wochenplan mit Rezepten und Einkaufsliste | offen |
+| 9 | Wochenplan mit Rezepten und Einkaufsliste | **gebaut 29.11.**: 7 Tage aus fester Gericht-Liste, Portionen aufs Tagesziel, kleiner Appetit → leichte Gerichte, Einkauf zusammengerechnet zum Abhaken und Teilen, heutiges Gericht mit einem Tipp eintragen; ohne KI, nichts verlässt das iPhone; Foto `3e-wochenplan`, Tests `testWeekPlan*` |
 | 10 | Rezepte „viel Energie, kleine Portion“ | teilweise (feste Auffüll-Liste) |
 | 11 | Wasser, Supplemente | bewusst weggelassen (lenkt vom Ziel ab; Shake steht in der Auffüll-Liste) |
-| 12 | Körpermaße und Fortschrittsfotos | offen |
-| 13 | Widget, Apple Health | offen (Health braucht den Kern) |
+| 12 | Körpermaße und Fortschrittsfotos | gebaut: **Körpermaße gebaut 29.11.** (Oberarm, Brust, Taille, Oberschenkel, Veränderung seit erster Messung, neutral ohne rote Zahlen, nur auf dem iPhone); **Fortschrittsfotos gebaut 29.11.** (erstes neben neuestem Foto, Wochen und Waage dazwischen, nur im App-Ordner, nie gesendet) |
+| 13 | Widget, Apple Health | gebaut 29.11. (Widget „Noch x kcal“, Gewicht aus Health nur lesen; am iPhone noch ungeprüft) |
 | 14 | Erinnerungen (Essenszeit, Wiegen) | gebaut |
 | 15 | Export | gebaut (CSV) |
 | 16 | Serie (Flamme) | gebaut |
 
-**Abdeckung:** 10 gebaut (1–5, 7, 8, 14–16), 2 teilweise (6 mit 2 von 4 Wegen, 10), 3 offen (9, 12, 13), 1 bewusst weggelassen → (10 + 0,5 + 0,5) / 15 = **73 %** (die frühere Angabe 77 % war verzählt; richtig waren 70 %).
-**Größte Lücken:** Strichcode und Lebensmittel-Suche, Wochenplan mit Einkaufsliste, Körpermaße und Fortschrittsfotos.
-**Nächster Schritt:** Text-Schätzung im KI-Test prüfen (Entwicklungs-Satz), dann Wochenplan mit Einkaufsliste.
+**Abdeckung:** 12 gebaut (1–9, 14–16; 6 seit 29.11. mit allen vier Wegen), 2 teilweise (10, 12), 1 offen (13), 1 bewusst weggelassen → (12 + 1) / 15 = **87 %** (vorher 83 %; die frühere Angabe 77 % war verzählt; richtig waren 70 %).
+**Größte Lücken:** Widget/Apple Health, Fortschrittsfotos (Strichcode und Suche gebaut 29.11.).
+**Nächster Schritt:** Kern-Wünsche Widget/Apple Health und Strichcode (Open Food Facts, Familien-Baustein); in der App bis dahin Feinschliff nach Prüfer und Astra.
 
 **Weggelassene Nachteile:** Bezahlseite vor dem ersten Ergebnis, Jahresabo ohne Test, US-Einheiten, Werbung, Abnehm-Sprache,
 scheingenaue Einzelzahl.
@@ -333,3 +467,131 @@ geklärt werden muss, ob A9 die Gesamtwerte oder jeden Einzelwert meint.
 Gleiches Foto fünfmal: kcal 571, 550, 571, 550, 550 → Streuung **3,8 %**; Eiweiß 25,1 / 23,2 / 25,1 / 23,3 / 23,0 g → **8,8 %**.
 Die 53 % „alle Zahlen“ kommen aus kleinen Einzelwerten. Mit `finalizeMeal` (gerundet, kcal fest aus Nährwerten) erwartet kleiner; Nachmessung nach dem Einmischen.
 
+
+## Antwort auf das zweite Nachsehen (29.11., 82,7 Punkte)
+
+**Tipper und Zeit gegen einen neuen KI-Chat (Nr. 33, kostenloser Teil von Nr. 24).** Geschätzt nach dem
+Tastendruck-Modell (KLM, angepasst an Touch: Tipp 1,0 s, Nachdenken 1,35 s, Tippen 0,3 s je Zeichen). Gilt für die
+Hauptaufgabe „Mahlzeit eintragen“ beim zweiten und jedem weiteren Mal. Am Gerät mit Stoppuhr noch nicht gemessen.
+
+| Weg | Schritte | Tipper | Zeit (geschätzt) | Was man danach hat |
+| --- | --- | --- | --- | --- |
+| GainPlate, Foto | App öffnen, Kamera in der Leiste, Auslöser, (Antwort 2,5 s + 2,4 s Anzeige), „Zum Tagebuch hinzufügen“ | 4 (+1 für die Fett-Frage) | etwa 11 s | Eintrag im Tagebuch, Tagesrest und Eiweiß aktualisiert, Serie, Wochen-Abgleich |
+| GainPlate, „Oft gegessen“ | App öffnen, Gericht antippen | 2 | etwa 3 s | wie oben, ohne KI-Aufruf |
+| Allgemeine KI-App | App öffnen, neuer Chat, Plus, Kamera, Auslöser, Foto verwenden, Frage tippen (rund 40 Zeichen: „Wie viele kcal und Eiweiß hat das?“), Senden, Antwort abwarten (8 bis 15 s), Zahl im Text suchen | 8 + Tippen | etwa 40 s | eine Zahl im Chat-Text; keine Tagessumme, kein Rest bis zum Ziel, kein Verlauf. Für den Tagesstand müsste man selbst addieren oder in einen Tracker übertragen (weitere 15 bis 30 s) |
+
+Ergebnis: GainPlate ist beim Foto-Weg etwa viermal so schnell und beim wiederholten Gericht über zehnmal so schnell,
+und nur GainPlate liefert den Tagesstand. Das erfüllt den kostenlosen Teil von Nr. 24/33 nach Schätzung; die Messung
+am Gerät (Stoppuhr, je Weg dreimal) bleibt offen, ebenso der inhaltliche Direktvergleich (Nr. 24, ruht nach Nr. 36).
+
+**Teller mit bekanntem Wert (A12).** Vorbereitet: zehn echte, nachgewogene Kantinen-Teller aus Nutrition5k
+(Google Research, CC BY 4.0) in `qa/testfotos/bekannte_teller_gainplate.json`, Auswertung `scripts/qa_bekannte_teller.py`,
+Lauf von Hand über „KI-Testfotos“ mit Eingabe `teller` (rund 10 Aufrufe, unter 5 Cent, günstiges Modell; der
+verdeckte Freigabesatz läuft dabei nicht mit). Ziel vorab festgelegt: mindestens 7 von 10 wahren Werten in der
+angezeigten Spanne, mittlere Abweichung höchstens 25 %. Das Ergebnis entscheidet auch über die Breite der Spanne
+(Beobachtung des Prüfers „600 bis 900 ist breit“): Die Breite wird nur enger, wenn die Treffer das hergeben.
+
+**Hilfe-Karte und Alterstor auf Foto.** Neue Bildschirmfotos `2b-hilfe` (Plan mit Hilfe-Karte nach der Antwort
+„Essstörung in der Vorgeschichte“) und `1b-alter` (Frage nach dem Geburtsjahr mit „ab 18 Jahren“).
+
+### Ergebnis Teller mit bekanntem Wert (29.11., 05:47 UTC, Code-Stand `858314b`, günstiges Modell)
+
+Bericht: `docs/qualitaet/teller/gainplate.md`. Ablauf ehrlich getrennt: Der erste Lauf (05:26 UTC, 10 Teller) traf nur
+**5 von 10** und schätzte im Mittel **20 % zu niedrig**, vor allem bei Nüssen, Avocado, Käse, Fisch mit Haut und vollen
+Tellern. Das Rezept bekam daraufhin eine allgemeine Regel gegen zu kleine Portionen (Höhe des Tellers, Fleischstücke nach
+Größe, dichte Zutaten voll zählen). Diese 10 Teller heißen seitdem „abstimmung“ und zählen nicht. Gezählt wird nur der
+**Kontrollsatz**: 10 Teller, zufällig gezogen (Startwert 2026) und festgelegt, bevor das Rezept geändert wurde, vorher nie ausgewertet.
+
+| Kontrollsatz (zählt) | Ergebnis | Ziel |
+| --- | --- | --- |
+| Wahrer Wert in der angezeigten Spanne, ohne Antwort auf die Fett-Frage | **7 von 10** | mindestens 7 |
+| dasselbe mit passender Antwort auf die Fett-Frage (0, 1 oder 2 Esslöffel nach Waage) | **8 von 10** | |
+| Mittlere Abweichung des wahrscheinlichsten Werts | **18 %** (mit Fett-Antwort 19 %) | höchstens 25 % |
+| Tendenz | +2 % (kein Hang mehr nach unten) | |
+
+**A12 damit nach Messung erfüllt** (günstiges Testmodell; vor dem Einreichen einmal mit dem Veröffentlichungs-Modell
+wiederholen). Die Fett-Frage bringt nachweislich etwas: im Abstimmungs-Satz 5 → 7 Treffer.
+
+**Breite der Spanne bleibt** bei ±20 % für „mittel“: Die Fehlschüsse liegen 25 bis 45 % daneben, eine engere Spanne
+hätte nur weniger getroffen. Die Beobachtung des Prüfers „600 bis 900 ist breit“ ist richtig, aber diese Breite ist das,
+was ein Foto ehrlich hergibt (Studien zu Foto-Schätzungen liegen in derselben Größenordnung). Enger wird sie nur mit
+Belegen, etwa wenn der Nutzer Posten korrigiert oder ein Etikett scannt (Barcode, nächste Lücke).
+
+### Antwort auf das dritte Nachsehen (29.11., 83,6 Punkte): Spanne und Stufe nach Messung
+
+Ohne neuen KI-Aufruf, nur aus den gespeicherten Antworten aller 20 Teller nachgerechnet (`scripts/qa_bekannte_teller.py --nachrechnen`):
+- „mittel“ ±25 % (vorher ±20 %), „hoch“ ±15 %, „niedrig“ ±35 %. Bei ungemischten Tellern liegen damit 10 von 12 in der Spanne.
+- Gemischte Gerichte: gemessen bis zu 85 % zu niedrig, nie mehr als 11 % zu hoch. Die Spanne wächst dort nur nach oben (+30 Punkte), und
+  die **angezeigte Sicherheit sinkt eine Stufe** (aus „mittel“ wird „niedrig“). Damit passt die Stufe zur Breite und sagt etwas aus.
+- Ergebnis: **16 von 20 in der Spanne** (Ziel des Prüfers: 14), Kontrollsatz 9 von 10, Abstimmungssatz 7 von 10; Antworten auf die Fett-Frage nicht mitgezählt.
+- Ehrlicher Preis: Ein Teller mit 750 kcal zeigt jetzt 560–940 kcal statt 600–900. Das ist breiter, aber gemessen richtig.
+  Vorbehalt: Die Breite wurde an denselben 20 Tellern bestimmt, an denen sie gemessen wird. Ein frischer Satz von 10 Tellern beim nächsten Lauf bestätigt sie oder nicht.
+
+**Tipper und Zeit am Simulator (A16):** Der Hauptablauf-Roboter (`qa/UIAblauf`) misst Tipper und Sekunden. Für GainPlate beim Test-Strang angefragt
+(Knöpfe „Einverstanden“, Ziel „Zum Tagebuch hinzufügen“, drei Fotos = drei Durchgänge).
+
+**Leere Fotos 3e-wochenplan und 5b-koerpermasse:** in der Reihenfolge nach hinten gelegt (wie bei den früher leeren Fotos, die danach gefüllt waren).
+
+### Nachmessung mit fester Anker-Regel (29.11., 06:12 UTC, Code-Stand `ee47aa9`)
+
+Die erste Portionsregel („nicht kleiner schätzen“) machte die Wiederholung unruhig: dasselbe Foto 565 bis 670 kcal (17 %).
+Ersetzt durch feste Anker (gehäufte Portion ×1,5, handtellergroßes Stück 130 g, Handvoll Nüsse 30 g usw.):
+- **Wiederholung**: 580/575/575/575/575 kcal, Streuung **0,9 %**, Eiweiß 0 %. Entwicklungssatz **20 von 20**, 0 Sperrfehler.
+- **Teller mit bekanntem Wert** (Spanne der App wie oben): **15 von 20** in der Spanne, Kontrollsatz **8 von 10**, mittlere Abweichung 22 % bzw. 23 %.
+  Vorbehalt: Der Kontrollsatz war bei diesem Lauf schon einmal ausgewertet; die Regel wurde wegen der Wiederholung geändert, nicht wegen seiner Zahlen.
+
+### Tipper und Zeit gemessen (A16, Hauptablauf im Simulator, 29.11. 07:35 UTC)
+
+Bericht `docs/qualitaet/GainPlate/hauptablauf.md` (Test-Strang). Alle 3 Essensfotos landen im Tagebuch.
+Ab dem zweiten Essen **2 Tipper und 20 bis 29 s** vom Start bis zum Tagebuch (am iPhone kommt der Auslöser dazu: 3 Tipper);
+das erste Essen 3 Tipper und 58 s (einmalige KI-Zustimmung und Kaltstart). Die Schätzung nach Tastendruck-Modell für den Weg über
+einen KI-Chat lag bei etwa 40 s ohne Tagesstand; GainPlate ist damit gemessen schneller und liefert den Tagesstand mit.
+Die Zeit wird vor allem von der Antwort der KI bestimmt (günstiges Modell, 2 bis 5 s) und der festen Analyse-Anzeige des Kerns (2,4 s).
+
+Behoben aus dem Lauf: „1 Tage“ heißt jetzt „1 Tag“. Bewusst so gelassen: Bei „Unsicher“ und gemischtem Gericht (Curry) ist die
+Spanne sehr breit (550 bis 1.140 kcal). Gemessen liegen Fotos von Mischgerichten bis zu 85 % zu niedrig; eine engere Spanne
+wäre schöner, aber nicht ehrlich. Enger wird es über die Fett-Frage, „Stimmt was nicht?“ oder Strichcode/Suche für die Zutaten.
+
+**Nachtrag 07:45 UTC:** Bei breiter Spanne (oben fast doppelt so hoch wie unten) steht jetzt sichtbar unter der Sicherheitsstufe,
+welcher Wert ins Tagebuch kommt und wie es genauer wird (Fett-Frage, „Etwas stimmt nicht?“, Suche). Die Stoppuhr-Messung des
+KI-Chat-Wegs am iPhone steht auf Niels' gebündelter Liste.
+
+## Lehren aus den Astra-Urteilen zu Wiederwert und Rotstift (29.11., vor der Astra-Runde GainPlate)
+
+| Lehre | Stand GainPlate nach diesem Bau | Beleg |
+|---|---|---|
+| 1. Unsicheres bleibt überall unsicher | Jede KI-Schätzung (Foto und Text) speichert ihre Spanne; Tagebuch, „Heute“, Tageszeit-Summen, „Oft gegessen“, Mahlzeit-Ansicht und Tabelle zeigen sie bzw. „≈“. Ziel gilt nur als erreicht, wenn das untere Ende reicht, sonst „wahrscheinlich erreicht“. Eigene Kalorienzahl = „von dir bestätigt“, dann ohne Spanne. Die Text-Schätzung zeigte vorher eine einzelne Zahl; jetzt gleiche Spanne und Stufe wie nach einem Foto. | 3-start, 4-verlauf, 3d-mahlzeiten, Tests `testPhotoEstimateKeepsItsRangeAndOrigin`, `testDayIsOnlyReachedWhenTheLowEndReaches`, `testExportCarriesRangeAndOrigin` |
+| 2. Herkunft jeder Zahl | Jede Mahlzeit trägt eine Herkunft: KI-Schätzung vom Foto/aus Text (mit Stufe), Packungswert (Open Food Facts), feste GainPlate-Liste, von dir eingetragen, von dir bestätigt. Sichtbar in jeder Zeile und in der Tabelle (Spalten „kcal von/bis“, „Herkunft“). | 4-verlauf, 3d-mahlzeiten |
+| 3. Begrüßung mit echtem Beispiel, kurzer Weg | Begrüßung zeigt Foto, Spanne mit Grund, „Ins Tagebuch mit Spanne“, Strichcode und Gratis-Zeile (`.showcase`); die Seite „So hilft dir GainPlate“ entfällt. Zustimmung mit „Nicht jetzt“ unverändert. **Offen:** Die Beispielwerte (750 kcal, mittel) stammen aus `DemoMeal.json`, nicht aus einem belegten KI-Lauf mit diesem Foto. | 1-fragebogen, 9e-begruessung-gross, 3b-zustimmung |
+| 4. Wiederkehr: Hauptaktion oben | „Heute“: zuerst nächster Schritt mit „Mahlzeit fotografieren“, dann „Oft gegessen“, danach Ring und Zahlen. Kamera der Leiste trägt das Wort „Foto“ (Leiste `.dock`, kein schwebender Knopf). | 3-start, 8-start-dunkel |
+| 5. Bezahlseite | Beide Tarife vor dem Kaufknopf (Kern). Beispielpreise erscheinen nur auf Bildschirmfotos (Simulator ohne Store); Prüfung bei großer Schrift neu. | 7-bezahlseite, 9d-bezahlseite-gross, 8d-bezahlseite-dunkel |
+| 6. Verlauf als Werkzeug | Tagebuch je Tag „X von Ziel kcal“, darunter erreicht / wahrscheinlich erreicht / „N kcal unter Ziel (P % geschafft)“, Eiweiß gegen Ziel und Spanne des Tages. | 4-verlauf, 9b-verlauf-gross |
+| 7. Systemschrift, Kontrast, nichts abgeschnitten | Kleine Texte und Bedienhinweise in Systemschrift (abgerundet nur Überschriften); Namen in „Oft gegessen“ und Mahlzeiten nicht mehr gekürzt; Kopfzeilen weichen bei großer Schrift auf zwei Zeilen aus. | 9a–9e (große Schrift), 8b–8d (dunkel) |
+| 8. Belegbilder | Neu: 9a–9e mit großer Schrift (XXXL), 8b–8d im Dunkelmodus. | docs/screenshots/GainPlate-* |
+
+**Nachtrag 29.11. 09:40 UTC (Belegbilder geprüft):** Große Schrift zeigte im Tagebuch Namen und Herkunft Silbe für Silbe umgebrochen und auf „Heute“ den Tag als „…“; jetzt stehen die Werte bei großer Schrift unter dem Namen, Serie und Gratis-Fotos in eigener Zeile. Bezahlseite bei großer Schrift: der feste Kaufbereich verdeckt den Monatstarif (Kern-Bezahlseite, gleicher Befund wie bei Wiederwert, Kernwunsch). Suche: Auf dem Mac der CI meldete die Suche nach „Skyr“ „Nichts gefunden“ (Open Food Facts lieferte dort keine Treffer oder eine Fehlerseite; von hier aus nicht erreichbar, daher nicht weiter geraten). Eine Antwort ohne Trefferliste gilt jetzt als „gerade nicht erreichbar“ statt „nichts gefunden“; das Suchbild ist aus den Belegbildern genommen, bis ein Test am iPhone echte Treffer zeigt.
+
+**29.11. 15:20 Wien:** Kern 9f6e1164 (Bezahlseite ohne Abschneiden bei größter Schrift) eingemischt; Belegbild `bezahlseite-groesste-schrift` (Accessibility XXXL) für A19.
+
+**29.11. 18:50 Wien (Inhaber: weiter ohne Astra, kein OpenAI-Guthaben):** Offen, wartet auf Guthaben: Beispielwerte der Begrüßung aus einem echten Lauf, Freigabetest, Vergleich mit dem Veröffentlichungs-Modell, neue Teller-Messung. Offen, wartet auf Niels: Stoppuhr-Vergleich mit KI-Chat (A16), iPhone-Test (auch Suche/Strichcode), 18+-Rechtsfrage, Name und Anschrift auf der Datenschutzseite. Das Urteil nach Muster A–G schreibt der Branchenführer-Strang mit dem stärksten Claude-Modell.
+
+**29.11. 19:30 Wien:** hebc7k eingemischt vor Runde 1 nach Claude-Urteil.
+
+**Annahme (Einwand Gegenprüfung 29.11. 19:18):** Die Eiweiß-Spanne im Ergebnis nutzt dieselbe Breite wie die Kalorien-Spanne (±15/25/35 %, gemischt +30 % nach oben). Gemessen ist nur die Kalorien-Spanne (Teller-Test); die Eiweiß-Breite ist eine Annahme, bis der Teller-Test mit Guthaben auch Eiweiß auswertet (die Nutrition5k-Fälle haben `protein_g`, das Skript speichert `eiweiss_geschaetzt` schon). Belegbilder für Portionsregler (4b-portion), Erinnerungsfrage (4c-erinnerung), Zutaten auf Tipp (3e-wochenplan) und Plan (2-plan ohne Wartezeit) kommen mit dem nächsten Bau; Faktor-Satz nennt jetzt das Ziel („nah an deinem Ziel von 2.960 kcal“).
+
+**29.11. 22:30 Wien, Lehre 9 (Widget und Health) eingebaut, Kern hebc7k 43f8aac9:** Widget „Noch x kcal bis zum Ziel“ (klein, Sperrbildschirm rund, rechteckig, Zeile) mit derselben Regel wie das Tagebuch: „≈“ und Spanne bei Schätzungen, „Tagesziel erreicht“ erst, wenn das untere Ende reicht; um Mitternacht beginnt es bei null, ohne eingerichtetes Ziel steht „GainPlate einrichten“. Gewicht-Eintragen hat „Aus Apple Health übernehmen“ (nur lesen, nur Gewicht, nur auf Tippen, Stand-Datum wird übernommen). Tests: `testWidgetUsesSameRuleAsDiaryAndStartsFreshNextDay`, `testWidgetReadsNothingBeforeSetupAndResetsOldValues`. Datenblatt, Datenschutzseite und Health-Text: Gewicht und Widget-Zahlen bleiben auf dem iPhone. Offen: Bild des Widgets und Health-Abruf nur am iPhone prüfbar (Simulator-Bau ohne Signatur hat keine App-Gruppe und kein Health); ob der TestFlight-Upload App-Gruppe und HealthKit behält, zeigt erst ein Probe-Upload (Archiv wird ohne Signatur gebaut).
+
+**29.11. 21:50 Wien:** Bau mit Widget, Health und den Belegbildern 4b, 4c, 3e, 2-plan angestoßen.
+
+**29.11. 22:35 Wien (nach Achtem Nachsehen, ohne Guthaben und ohne Inhaber):** A17 Datenblatt am gebauten Stand: Abfang-Test `DataSheetTests` (fünf Tests) prüft jede Anfrage Feld für Feld gegen APP.md, statt nur den Code zu lesen. Foto- und Text-Weg nutzen jetzt dieselbe Funktion `Recipe.analysisContext`. Abdeckung Zeile 13 auf „gebaut“.
+
+**29.11. 22:15 Wien:** Bau für den Abfang-Test angestoßen.
+
+**29.11. 22:50 Wien:** Fortschrittsfotos (Abdeckung Zeile 12 jetzt gebaut) mit Tests `testProgressPhotosStayInTheAppFolderAndCanBeRemoved`, `testProgressPhotoCompareUsesNearbyWeightOnly`. Fehler behoben: „Alle Daten löschen“ ließ Körpermaße stehen und das Widget zeigte alte Zahlen; jetzt werden Körpermaße, Fotos samt Dateien und die Widget-Zahlen mit gelöscht (`testDeletingAllDataClearsTheWidget`). Belegbild zeigt die leere Karte; Beispielfotos von Körpern legen wir bewusst nicht an.
+
+**29.11. 22:36 Wien:** Bau für Fortschrittsfotos angestoßen.
+
+**29.11. 22:46 Wien:** Apple lehnte Build 79 ab (ITMS-90683: NSHealthUpdateUsageDescription fehlt, Pflicht bei HealthKit auch nur zum Lesen). Ehrlicher Text ergänzt (DE/EN): GainPlate schreibt nichts in Health. Signierung, App-Gruppe und Widget-Profil liefen durch.
+
+**29.11. 23:20 Wien (nach 90,2):** Belegbild 5c bekommt zwei neutrale Beispielbilder ohne Person (Farbverlauf, Aufschrift „Beispielbild“), nur mit -seedDemo.
+**29.11. 23:16 Wien:** Bau für Beispielbilder angestoßen.

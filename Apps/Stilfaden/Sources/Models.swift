@@ -13,10 +13,14 @@ struct OutfitAnalysis: Codable, Equatable {
     var pairings: [Pairing]
     var careTip: String
     var note: String
+    /// Nur beim Kauf-Check: passt das Teil zum eigenen Schrank? Fehlt bei älteren Ergebnissen.
+    var buyCheck: BuyCheck?
+    /// Antwort auf eine Nachfrage zum Ergebnis; leer oder fehlend ohne Nachfrage.
+    var answer: String?
 
     enum CodingKeys: String, CodingKey {
         case isClothing = "is_clothing", items, detectedOccasion = "detected_occasion", rating, strengths
-        case improvements, pairings, careTip = "care_tip", note
+        case improvements, pairings, careTip = "care_tip", note, buyCheck = "buy_check", answer
     }
 
     var isUsable: Bool { isClothing && !items.isEmpty }
@@ -58,6 +62,23 @@ struct DetectedItem: Codable, Equatable, Hashable {
     }
 
     var garmentCategory: GarmentCategory { GarmentCategory(rawValue: category) ?? .accessory }
+}
+
+/// Ein offener Zustand bleibt überall offen (Messlatte Nr. 37): Schrank, Kombis, Bilanz, Export, Sicherung und Teilen
+/// lesen alle dasselbe Feld `Garment.needsCheck` bzw. dieselbe Sicherheit der Auswertung.
+enum Unconfirmed {
+    /// Nur „unsure“ gilt als offen; „medium“ und „sure“ werden wie bisher übernommen.
+    static func needsCheck(_ item: DetectedItem) -> Bool { item.confidence == "unsure" }
+
+    /// Wie viele der Teile noch zu prüfen sind (gleiche Grundmenge wie die Gesamtzahl).
+    static func count(_ flags: [Bool]) -> Int { flags.filter { $0 }.count }
+
+    /// Hinweiszeile für geteilte Texte, wenn etwas in der Auswertung unsicher ist, sonst nil.
+    static func shareNote(_ analysis: OutfitAnalysis) -> String? {
+        if analysis.items.contains(where: needsCheck) { return T("unsure.share.items") }
+        if analysis.rating.confidence == "low" { return T("unsure.share.rating") }
+        return nil
+    }
 }
 
 /// Stufe je Aspekt, bewusst ohne Zahl (keine Note für ein Foto mit einem Menschen darauf).
@@ -118,6 +139,36 @@ struct Improvement: Codable, Equatable, Hashable {
     var swapTo: String
 
     enum CodingKeys: String, CodingKey { case tip, swapFrom = "swap_from", swapTo = "swap_to" }
+}
+
+/// Kauf-Check gegen den eigenen Schrank (Vorbild der Idee: Acloset; eigene Umsetzung ohne Preis- oder Markenurteil).
+struct BuyCheck: Codable, Equatable {
+    enum Verdict: String, Codable { case worthIt = "worth_it", similarOwned = "similar_owned", fewMatches = "few_matches", unsure, notAsked = "not_asked" }
+
+    var verdict: Verdict
+    var combinesWith: [String]
+    var similarOwned: [String]
+    var why: String
+
+    enum CodingKeys: String, CodingKey { case verdict, combinesWith = "combines_with", similarOwned = "similar_owned", why }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        verdict = (try? c.decode(Verdict.self, forKey: .verdict)) ?? .unsure
+        combinesWith = try c.decodeIfPresent([String].self, forKey: .combinesWith) ?? []
+        similarOwned = try c.decodeIfPresent([String].self, forKey: .similarOwned) ?? []
+        why = try c.decodeIfPresent(String.self, forKey: .why) ?? ""
+    }
+
+    var isAsked: Bool { verdict != .notAsked }
+
+    /// Gegenprobe auf dem Gerät: nur Namen, die wirklich im Schrank stehen (die KI darf nichts erfinden).
+    func onlyOwned(_ names: Set<String>) -> BuyCheck {
+        var copy = self
+        copy.combinesWith = combinesWith.filter { names.contains($0.lowercased()) }
+        copy.similarOwned = similarOwned.filter { names.contains($0.lowercased()) }
+        return copy
+    }
 }
 
 struct Pairing: Codable, Equatable, Hashable {
@@ -259,6 +310,8 @@ final class Garment {
     var lastWorn: Date?
     var addedAt: Date = Date()
     @Attribute(.externalStorage) var photo: Data?
+    /// Unsicher erkannt und vom Nutzer noch nicht bestätigt (Messlatte Nr. 37): zeigt überall „prüfen“.
+    var needsCheck: Bool = false
 
     init(name: String, category: GarmentCategory, colorName: String, colorHex: String, formality: Int = 3,
          warmth: Warmth = .medium, occasions: [Occasion] = [], price: Double? = nil, photo: Data? = nil) {
@@ -281,6 +334,7 @@ final class Garment {
         )
         self.pattern = item.pattern
         self.material = item.material
+        self.needsCheck = Unconfirmed.needsCheck(item)
     }
 
     var category: GarmentCategory {

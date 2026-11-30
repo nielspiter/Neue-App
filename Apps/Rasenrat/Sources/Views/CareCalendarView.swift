@@ -58,6 +58,10 @@ struct CareCalendarView: View {
                 CalculatorView(material: material)
                     .presentationDetents([.medium, .large])
             }
+            .onAppear {
+                // Nur für Bildschirmfotos in der CI (`-shotCalc YES`).
+                if UserDefaults.standard.bool(forKey: "shotCalc"), calculatorMaterial == nil { calculatorMaterial = .fertilizer }
+            }
         }
     }
 
@@ -70,7 +74,7 @@ struct CareCalendarView: View {
                     .frame(width: 62, height: 62)
                     .overlay(Text("\(done)").font(.system(.title3, design: .serif, weight: .heavy)))
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(T("calendar.year", year)).font(theme.heading(.headline))
+                    Text(T("calendar.year", String(year))).font(theme.heading(.headline))
                     Text(T("calendar.year.d", done, allTasks.count)).font(theme.font(.subheadline)).foregroundStyle(.secondary)
                 }
                 Spacer(minLength: 0)
@@ -180,11 +184,11 @@ struct CareCalendarView: View {
 
     private func amountText(_ material: Material, showTotal: Bool) -> String {
         guard showTotal else { return T("calendar.limeAfterTest") }
-        let result = Calculator.compute(material, perSquareMeter: material.perSquareMeter, area: profile.area)
+        let result = Calculator.compute(material, perSquareMeter: PackValue.value(material), area: profile.area)
         let total = Calculator.format(material, total: result.total)
         return material.isWater
-            ? T("amount.water", Int(material.perSquareMeter), total, Int(profile.area))
-            : T("amount.grams", Int(material.perSquareMeter), total, Int(profile.area))
+            ? T("amount.water", Int(PackValue.value(material)), total, Int(profile.area))
+            : T("amount.grams", Int(PackValue.value(material)), total, Int(profile.area))
     }
 
     private var calculatorCard: some View {
@@ -267,7 +271,7 @@ struct CalculatorView: View {
                         }
                     }
                 } footer: {
-                    Text(T("calc.per.footer", Int(material.perSquareMeter), unit))
+                    Text(T("calc.per.footer", Int(material.perSquareMeter), unit) + " " + T("calc.per.remember"))
                 }
                 Section {
                     HStack {
@@ -292,7 +296,8 @@ struct CalculatorView: View {
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button(T("common.done")) { dismiss() } }
             }
-            .onAppear { if perSquareMeter == 0 { perSquareMeter = material.perSquareMeter } }
+            .onAppear { if perSquareMeter == 0 { perSquareMeter = PackValue.value(material) } }
+            .onChange(of: perSquareMeter) { _, new in if new > 0 { PackValue.save(new, for: material) } }
         }
     }
 }
@@ -300,7 +305,7 @@ struct CalculatorView: View {
 /// Der Jahresplan als Text zum Teilen oder Drucken (frei, auch ohne Abo).
 enum PlanText {
     static func make(tasks: [CareTask], profile: LawnProfile, year: Int) -> String {
-        var lines = [T("share.title", year), T("share.sub", Int(profile.area), T("use.\(profile.use.rawValue)")), ""]
+        var lines = [T("share.title", String(year)), T("share.sub", Int(profile.area), T("use.\(profile.use.rawValue)")), ""]
         for month in 1...12 {
             let monthTasks = CareCalendar.tasks(in: month, of: tasks)
             guard !monthTasks.isEmpty else { continue }
@@ -308,7 +313,7 @@ enum PlanText {
             for task in monthTasks {
                 var line = "• " + T(task.titleKey)
                 if let material = task.material, task.id != "soil_test" {
-                    let total = Calculator.compute(material, perSquareMeter: material.perSquareMeter, area: profile.area).total
+                    let total = Calculator.compute(material, perSquareMeter: PackValue.value(material), area: profile.area).total
                     line += " (" + Calculator.format(material, total: total) + ")"
                 }
                 lines.append(line)
