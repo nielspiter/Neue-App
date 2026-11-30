@@ -313,6 +313,12 @@ enum Verdict: String, CaseIterable {
     var suggestsRelease: Bool { self == .protected || self == .closedSeason || self == .undersized || self == .oversized }
     /// Grün nur, wenn wirklich alles laut Tabelle passt.
     var isGreen: Bool { self == .legal }
+    /// Ampel in einem Wort: „Darf mit“, „Zurücksetzen“ oder „Noch offen“.
+    var decision: String {
+        if isGreen { return T("decision.keep") }
+        if suggestsRelease { return T("decision.release") }
+        return T("decision.open")
+    }
     /// Je kleiner, desto strenger.
     var strictness: Int { Verdict.allCases.firstIndex(of: self) ?? 0 }
 }
@@ -323,6 +329,8 @@ struct RuleOutcome: Equatable {
     let tableFound: Bool
     /// Hinweis auf ein Gebiet, für das eine strengere Regel gilt (Schlüssel für `T`).
     let areaNote: String?
+    /// Verwechslungsart, deren strengere Regel gilt, solange die Art nicht bestätigt ist.
+    var lookalike: FishSpecies? = nil
 }
 
 enum RuleCheck {
@@ -418,6 +426,18 @@ enum RuleCheck {
     static func evaluate(species: FishSpecies, confidence: String, alternatives: [FishSpecies], region: FishingRegion,
                          date: Date, length: LengthInfo, club: ClubRule? = nil, calendar: Calendar = .current) -> RuleOutcome {
         let primary = evaluate(species: species, region: region, date: date, length: length, club: club, calendar: calendar)
+        // Unbestätigte Art: Hat eine Verwechslungsart eine strengere Regel (zurücksetzen), gilt bis zur Bestätigung diese.
+        if confidence != "confirmed" {
+            let stricter = alternatives
+                .filter { $0 != species && $0 != .other }
+                .map { ($0, evaluate(species: $0, region: region, date: date, length: length, calendar: calendar)) }
+                .filter { $0.1.verdict.suggestsRelease && $0.1.verdict.strictness < primary.verdict.strictness }
+                .min { $0.1.verdict.strictness < $1.1.verdict.strictness }
+            if let (alternative, outcome) = stricter {
+                return RuleOutcome(verdict: outcome.verdict, rule: outcome.rule, tableFound: outcome.tableFound,
+                                   areaNote: outcome.areaNote, lookalike: alternative)
+            }
+        }
         guard primary.verdict.isGreen else { return primary }
         // Grün nur für eine vom Nutzer bestätigte Art (Freigabetest, Sperrfehler 3).
         if confidence != "confirmed" || species == .other {

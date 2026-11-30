@@ -68,7 +68,9 @@ struct SeasonPlanView: View {
                     Text(T("rules.source", table.source, table.version, table.checked, table.reviewBy))
                         .font(theme.font(.caption)).foregroundStyle(.secondary)
                 } else {
-                    Text(T("rules.notVerified", profile.region.title)).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                    Text(T("rules.notVerified", profile.region.phrase)).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                    Label(T("plan.unverified.still"), systemImage: "checkmark.circle")
+                        .font(theme.font(.subheadline, weight: .medium))
                 }
             }
         }
