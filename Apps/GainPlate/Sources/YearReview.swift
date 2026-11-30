@@ -109,27 +109,49 @@ enum PeriodReviewMath {
         // Trend aus allen Wiegungen bis zum Ende, damit der Anfang des Zeitraums schon ruhig ist.
         let trend = WeightTrend.smooth(valid.filter { $0.date < interval.end })
         let trendIn = trend.filter { $0.date >= interval.start }
-        let elapsed = max(calendar.dateComponents([.day], from: interval.start, to: end).day ?? 0, 0)
+        let elapsedRaw: Int = calendar.dateComponents([.day], from: interval.start, to: end).day ?? 0
+        let elapsed: Int = max(elapsedRaw, 0)
 
         let avg = averages(days)
         let names = mealNames.filter { $0.date >= interval.start && $0.date < interval.end }
-        let counts = Dictionary(grouping: names.map { $0.name.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }) { $0 }
-            .map { ReviewMealCount(name: $0.key, count: $0.value.count) }
-            .sorted { $0.count != $1.count ? $0.count > $1.count : $0.name < $1.name }
-        let weekdayCounts = Dictionary(grouping: days) { calendar.component(.weekday, from: $0.day) }.mapValues(\.count)
-        let topWeekday = weekdayCounts.max { $0.value != $1.value ? $0.value < $1.value : $0.key > $1.key }?.key
+        var nameCounts: [String: Int] = [:]
+        for entry in names {
+            let trimmed: String = entry.name.trimmingCharacters(in: .whitespaces)
+            if !trimmed.isEmpty { nameCounts[trimmed, default: 0] += 1 }
+        }
+        var counts: [ReviewMealCount] = nameCounts.map { ReviewMealCount(name: $0.key, count: $0.value) }
+        counts.sort(by: Self.mealOrder)
+        var weekdayCounts: [Int: Int] = [:]
+        for day in days {
+            let weekday: Int = calendar.component(.weekday, from: day.day)
+            weekdayCounts[weekday, default: 0] += 1
+        }
+        var topWeekday: Int?
+        var topCount: Int = 0
+        for weekday in weekdayCounts.keys.sorted() {
+            let count: Int = weekdayCounts[weekday] ?? 0
+            if count > topCount { topCount = count; topWeekday = weekday }
+        }
 
+        let hasTrend: Bool = trendIn.count >= 2
+        let trendStart: Double? = hasTrend ? trendIn.first?.kg : nil
+        let trendEnd: Double? = hasTrend ? trendIn.last?.kg : nil
+        let hasEstimates: Bool = days.contains { $0.hasEstimates }
+        let run: Int = longestRun(days.map { $0.day }, calendar: calendar)
+        let topMeals: [ReviewMealCount] = Array(counts.prefix(3))
+        let reviewGroups: [ReviewGroup] = groups(interval: interval, end: end, grouping: grouping, days: days,
+                                                 trend: trendIn, weights: inPeriod, calendar: calendar)
         return PeriodReview(
             interval: interval, elapsedDays: elapsed, loggedDays: days.count, weighIns: inPeriod.count,
             avgKcal: avg.kcal, avgKcalLow: avg.low, avgKcalHigh: avg.high, avgProtein: avg.protein,
-            hasEstimates: days.contains { $0.hasEstimates },
-            trendStartKg: trendIn.count >= 2 ? trendIn.first?.kg : nil,
-            trendEndKg: trendIn.count >= 2 ? trendIn.last?.kg : nil,
-            longestRun: longestRun(days.map(\.day), calendar: calendar),
-            topWeekday: days.isEmpty ? nil : topWeekday,
-            topMeals: Array(counts.prefix(3)),
-            groups: groups(interval: interval, end: end, grouping: grouping, days: days, trend: trendIn,
-                           weights: inPeriod, calendar: calendar))
+            hasEstimates: hasEstimates, trendStartKg: trendStart, trendEndKg: trendEnd,
+            longestRun: run, topWeekday: days.isEmpty ? nil : topWeekday,
+            topMeals: topMeals, groups: reviewGroups)
+    }
+
+    private static func mealOrder(_ a: ReviewMealCount, _ b: ReviewMealCount) -> Bool {
+        if a.count != b.count { return a.count > b.count }
+        return a.name < b.name
     }
 
     static func averages(_ days: [IntakeDay]) -> (kcal: Double, low: Double, high: Double, protein: Double) {
@@ -180,8 +202,10 @@ enum PeriodReviewMath {
             guard let next = calendar.dateInterval(of: grouping, for: cursor)?.end, next > cursor else { break }
             let from = max(cursor, interval.start)
             let to = min(next, interval.end)
-            let countedEnd = min(to, max(end, from))
-            let span = max(calendar.dateComponents([.day], from: from, to: countedEnd).day ?? 0, 0)
+            let laterEnd: Date = max(end, from)
+            let countedEnd: Date = min(to, laterEnd)
+            let spanRaw: Int = calendar.dateComponents([.day], from: from, to: countedEnd).day ?? 0
+            let span: Int = max(spanRaw, 0)
             let inGroup = days.filter { $0.day >= from && $0.day < to }
             let avg = averages(inGroup)
             let trendKg = trend.last(where: { $0.date >= from && $0.date < to })?.kg
