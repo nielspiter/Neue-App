@@ -152,8 +152,8 @@ final class CareStateTests: XCTestCase {
         defer { UserDefaults.standard.removeObject(forKey: key) }
         let badges = BadgeStore(badges: Recipe.badges, storageKey: key)
         Achievements.evaluate(context: context, badges: badges, plan: plan(weight: "70", ed: "yes"))
-        XCTAssertTrue(badges.isUnlocked("meals_10"))
-        for id in ["streak_3", "streak_7", "kcal_goal", "protein_goal", "weight_logged"] {
+        // Karte 4.1 V3/V4: im Schutzfall entstehen gar keine neuen Abzeichen (gesammelte bleiben gespeichert).
+        for id in ["meals_10", "streak_3", "streak_7", "kcal_goal", "protein_goal", "weight_logged"] {
             XCTAssertFalse(badges.isUnlocked(id), id)
         }
         let normalKey = key + "-normal"
