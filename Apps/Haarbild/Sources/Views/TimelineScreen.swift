@@ -58,7 +58,7 @@ struct TimelineScreen: View {
                             NavigationLink {
                                 CheckDetailView(check: check)
                             } label: {
-                                CheckRow(check: check)
+                                CheckRow(check: check, levels: HairMath.heldLevels(of: check, in: checks))
                             }
                             .buttonStyle(.plain)
                             .contextMenu {
@@ -151,11 +151,11 @@ struct TimelineScreen: View {
         let new = after.zonePhoto(zone)
         Card(padding: 12) {
             VStack(spacing: 12) {
-                Picker(T("timeline.mode"), selection: $mode) {
-                    Text(T("timeline.mode.blend")).tag(Mode.blend)
-                    Text(T("timeline.mode.side")).tag(Mode.side)
+                // Gut sichtbarer Umschalter (der Standard-Umschalter verschwand auf der hellen Karte).
+                HStack(spacing: 8) {
+                    modeButton(.blend, title: T("timeline.mode.blend"), symbol: "square.on.square")
+                    modeButton(.side, title: T("timeline.mode.side"), symbol: "rectangle.split.2x1")
                 }
-                .pickerStyle(.segmented)
 
                 if old == nil || new == nil {
                     EmptyStateView(systemImage: zone.symbol, title: T("timeline.noZone.title"),
@@ -169,6 +169,7 @@ struct TimelineScreen: View {
                     .overlay(alignment: .topLeading) {
                         tag(blend < 0.5 ? before.date.shortDay : after.date.shortDay)
                     }
+                    .overlay(alignment: .bottomTrailing) { comparableMark(before: before, after: after) }
                     HStack(spacing: 10) {
                         Text(before.date.shortDay).font(.caption).foregroundStyle(.secondary)
                         Slider(value: $blend, in: 0...1)
@@ -182,9 +183,38 @@ struct TimelineScreen: View {
                         ZonePhoto(data: old, cornerRadius: 14).frame(height: 260).overlay(alignment: .topLeading) { tag(before.date.shortDay) }
                         ZonePhoto(data: new, cornerRadius: 14).frame(height: 260).overlay(alignment: .topLeading) { tag(after.date.shortDay) }
                     }
+                    .overlay(alignment: .bottomTrailing) { comparableMark(before: before, after: after) }
                 }
             }
         }
+    }
+
+    private func modeButton(_ value: Mode, title: String, symbol: String) -> some View {
+        let selected = mode == value
+        return Button {
+            withAnimation(.snappy) { mode = value }
+        } label: {
+            Label(title, systemImage: symbol)
+                .font(theme.font(.subheadline, weight: .semibold))
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 9)
+                .foregroundStyle(selected ? theme.onAccent : theme.accent)
+                .background(selected ? AnyShapeStyle(theme.gradient) : AnyShapeStyle(theme.accent.opacity(0.1)), in: Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    /// Marke am Bild: dürfen diese beiden Checks verglichen werden? Gleiche Regel wie Pfeile, Diagramm und Ergebnis.
+    private func comparableMark(before: HairCheck, after: HairCheck) -> some View {
+        let ok = before.countsForTrend && after.countsForTrend
+        return Label(ok ? T("timeline.mark.ok") : T("trend.notComparable"),
+                     systemImage: ok ? "checkmark.seal.fill" : "exclamationmark.triangle.fill")
+            .font(.caption2.weight(.bold))
+            .foregroundStyle(.white)
+            .padding(.horizontal, 8).padding(.vertical, 4)
+            .background((ok ? Color.green : Color.orange).opacity(0.85), in: Capsule())
+            .padding(8)
     }
 
     private func tag(_ text: String) -> some View {
@@ -197,7 +227,7 @@ struct TimelineScreen: View {
     }
 
     private func deltas(before: HairCheck, after: HairCheck) -> some View {
-        let weeks = max((Calendar.current.dateComponents([.day], from: before.date, to: after.date).day ?? 0) / 7, 0)
+        let weeks = HairMath.weeksBetween(before.date, after.date)
         return Card {
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
@@ -209,8 +239,12 @@ struct TimelineScreen: View {
                     ForEach(HairZone.allCases) { zone in
                         VStack(spacing: 4) {
                             Text(zone.title).font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
-                            if let old = before.density(zone), let new = after.density(zone) {
-                                Text(DensityLevel(new).title)
+                            // Gehaltene Stufen aus derselben Quelle wie Ergebnis und Fahrplan (Messlatte Nr. 37).
+                            if let oldLevel = HairMath.heldLevels(of: before, in: checks)[zone],
+                               let newLevel = HairMath.heldLevels(of: after, in: checks)[zone],
+                               after.density(zone) != nil {
+                                let old = oldLevel.representative, new = newLevel.representative
+                                Text(newLevel.title)
                                     .font(.system(.subheadline, design: theme.fontDesign).weight(.semibold))
                                     .lineLimit(1)
                                     .minimumScaleFactor(0.7)
@@ -238,6 +272,8 @@ struct TimelineScreen: View {
 struct CheckRow: View {
     @Environment(\.theme) private var theme
     let check: HairCheck
+    /// Gezeigte Stufen (HairMath.heldLevels), gleiches Wort wie im Ergebnis und im Fahrplan.
+    let levels: [HairZone: DensityLevel]
 
     var body: some View {
         Card(padding: 12) {
@@ -248,7 +284,7 @@ struct CheckRow: View {
                     if check.isImported {
                         Label(T("import.row"), systemImage: "photo").font(theme.font(.caption)).foregroundStyle(.secondary)
                     } else {
-                        Text(HairZone.allCases.compactMap { zone in check.level(zone).map { "\(zone.title): \($0.title)" } }.joined(separator: " · "))
+                        Text(HairZone.allCases.compactMap { zone in levels[zone].map { "\(zone.title): \($0.title)" } }.joined(separator: " · "))
                             .font(theme.font(.caption)).foregroundStyle(.secondary).lineLimit(2)
                     }
                     if !check.isImported, let reason = check.trendExclusion {
@@ -271,6 +307,9 @@ struct CheckDetailView: View {
     @Environment(\.modelContext) private var context
     @Bindable var check: HairCheck
     @State private var pendingPhoto: HairZone?
+    @Query(sort: \HairCheck.date) private var allChecks: [HairCheck]
+
+    private var levels: [HairZone: DensityLevel] { HairMath.heldLevels(of: check, in: allChecks) }
 
     var body: some View {
         ScrollView {
@@ -293,7 +332,7 @@ struct CheckDetailView: View {
                 if let analysis = check.analysis {
                     Card {
                         HStack(spacing: 16) {
-                            ScalpMap(density: { analysis.density($0) }).frame(width: 100)
+                            ScalpMap(density: { levels[$0]?.representative }).frame(width: 100)
                             VStack(alignment: .leading, spacing: 6) {
                                 Text(T("result.stage")).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                                 Text(analysis.hasStage ? analysis.stageText : "–")
@@ -312,7 +351,7 @@ struct CheckDetailView: View {
                     Card {
                         VStack(alignment: .leading, spacing: 12) {
                             ForEach(HairZone.allCases) { zone in
-                                ZoneDots(zone: zone, value: analysis.density(zone),
+                                ZoneDots(zone: zone, value: levels[zone]?.representative,
                                          comment: analysis.zones.first { $0.zone == zone.rawValue }?.comment)
                             }
                         }

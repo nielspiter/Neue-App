@@ -158,7 +158,7 @@
 "today.streak" = "%d days in a row";
 "today.last" = "Last check on %@";
 "today.last.hint" = "Opens time travel";
-"today.stage" = "%@: %@";
+"today.stage" = "%@: resembles %@ (estimate from photos)";
 
 "care.massage" = "Scalp massage";
 "care.massage.d" = "Four minutes with your fingertips in small circles.";
@@ -252,7 +252,7 @@
 "plan.chart.date" = "Date";
 "plan.chart.density" = "Density";
 "plan.chart.zone" = "Zone";
-"plan.chart.d" = "Estimated density level per zone. What matters is the trend over months, not a single check.";
+"plan.chart.d" = "Estimated density level per zone from your photos. The level only changes when a check shows a clear difference, exactly as in the result.";
 "plan.empty.title" = "No history yet";
 "plan.empty.body" = "After your first check, your curve appears here.";
 "plan.stat.checks" = "Checks";
@@ -300,10 +300,9 @@
 "badge.half_year" = "Half a year";
 "badge.half_year.d" = "Six months of tracking";
 
-"demo.summary" = "Example: slightly receding temples, top and crown dense. The routine works, the trend is stable.";
-"demo.pattern" = "Example: slight corners at the temples, otherwise even.";
+"demo.summary" = "Slightly receding temples, top and crown dense. No clear difference since your last check.";
+"demo.pattern" = "Slight corners at the temples, otherwise even.";
 "demo.hairType" = "fine, straight, dark blond";
-"demo.change" = "Example: compared with last time the top looks a little denser. Light and angle are similar.";
 "demo.zone.hairline" = "Corners slightly receded, middle closed.";
 "demo.zone.top" = "Even, the scalp barely shows through.";
 "demo.zone.crown" = "Normal crown.";
@@ -318,7 +317,7 @@
 "result.compare.partly" = "Only partly comparable";
 "result.compare.d" = "Light, angle or hair condition differ from last time. The change is therefore uncertain.";
 "reveal.price" = "The first 2 hair checks are free and complete. After that you continue with Premium, as a monthly or yearly subscription, cancel any time.";
-"plan.chart.d.treat" = "Estimated density level per zone. Dashed lines: start of a treatment or care change.";
+"plan.chart.d.treat" = "Estimated density level per zone from your photos; changes only on a clear difference. Dashed: start of a treatment or care change.";
 "treat.title" = "Treatments and changes";
 "treat.add" = "Log a treatment";
 "treat.empty" = "Note what you started and when, for example a new shampoo or a medical treatment. Then you see in the history what happened afterwards.";
@@ -346,7 +345,7 @@
 "verdict.thinner" = "A little thinner";
 "verdict.notComparable" = "Not comparable";
 "result.hero.first" = "First check";
-"result.hero.stage" = "%@: resembles stage %@ (estimate)";
+"result.hero.stage" = "%@: resembles stage %@ (estimate from photos)";
 "result.unchanged.note" = "Unchanged means: these photos show no clear difference. It says nothing about the health of your hair.";
 "report.title" = "Haarbild: history for the talk with your dermatologist";
 "report.range" = "Checks from %@ to %@";
@@ -410,3 +409,9 @@
 "exclude.closeUp" = "Close-up, not counted in your trend";
 "exclude.notComparable" = "Not comparable, not counted in your trend";
 "report.notCounted" = "Not included in the trend: %@";
+"plan.chart.grey" = "Grey: check not comparable, not counted";
+"today.last.open" = "Compare in time travel";
+"timeline.mark.ok" = "Comparable";
+"plan.stat.month" = "Month";
+"level.raw.denser" = "Looks a little denser in this photo, no clear difference yet.";
+"level.raw.thinner" = "Looks a little thinner in this photo, no clear difference yet.";

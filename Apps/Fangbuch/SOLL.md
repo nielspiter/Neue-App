@@ -63,6 +63,15 @@ Teil A 37 von 42, Teil B 7 von 8, eigenes Soll 28 von 34. Getrennt: Produkt 34 v
 2. Genauigkeit: kein Freigabe-Lauf. Die Zahl liegt über 85, einreichbar ist Fangbuch trotzdem nicht. Dafür fehlen der Lauf mit dem Modell der Veröffentlichung, der iPhone-Test, die rechtliche Prüfung (Hinweis ohne Gewähr, Haftung) und das Ja des Inhabers.
 3. Nur im Code, ohne Bild: die Bestätigung, bevor Plus oder Minus eine Schätzung zum Messwert macht.
 
+**Nachtrag 30.11.2026 (Sammelzweig `5b4caebd`, nur Code, Tests und Bilder): 86,9**
+
+Teil A 37 von 42, Teil B 7 von 8, eigenes Soll 29 von 34. Getrennt: Produkt 34 von 34, Genauigkeit 3 von 8.
+
+- Aal im Schonzeiten-Kalender steht jetzt orange auf „je nach Gewässer“ (Bild `10-schonzeiten`, Test `testCalendarShowsAreaSeasonForEel`). F1 zählt wieder voll.
+- Die Bestätigung vor dem Messwert ist belegt: „Selbst gemessen? Die Länge zählt dann als Messwert für Ampel und Rekorde“ (Bild `10-messwert-bestaetigen`, mit Test).
+
+Offen bleibt nur noch, was Guthaben, Gerät oder den Inhaber braucht: Freigabe-Lauf mit dem Modell der Veröffentlichung, iPhone-Test, rechtliche Prüfung (Hinweis ohne Gewähr, Haftung), Ja des Inhabers. Nicht einreichbar. Weitere kleine Runden bringen bis dahin keine Punkte.
+
 Quelle der Marktdaten: `docs/branche/06-alltag-natur-schrift.md`, Abschnitt „Fangbuch“ und „Gruppenübergreifende Lehren“.
 Steckbrief: `docs/WELLE2.md`, Zeile 24. Gruppe der Messlatte: B6.
 
@@ -354,3 +363,5 @@ Wetter nur lokal, im Datenblatt (APP.md) eingetragen. Die App-ID hat die Fähigk
 | 3.2 | 2026-11-28 | offen | Vorlagen-Blatt, Sperrpunkte 24 bis 33: Schonzeiten-Kalender, Beißindex nach Tageszeit, Monat, Mond und Luftdruck, Wetter zum Fang (Apple), Fang teilen |
 | Urteil 1 | 2026-11-30 | Funktionen ja knapp, Bedienung fast, Aussehen fast | Umgesetzt: Ampel-Wort oben („Darf mit“, „Zurücksetzen“, „Noch offen“) und Längenfeld direkt darunter, echtes Fischfoto auf Fangkarte, Vorschaubild je Fang, Rekordfang mit Foto, Rekorde nur gemessen („gemessen“/„etwa … geschätzt, kein Rekord“), Foto-Hauptknopf in „Am Wasser“ und kein schwebender Knopf außer im Fangbuch, Begrüßung mit echtem Beispiel, Beispieldaten Bayern mit verschiedenen Uhrzeiten, Zeichen für Gummifisch, nach dem Eintragen „Nächsten Fang fotografieren“ und „Fangkarte teilen“ (Bild ohne Ort), strengere Regel der Verwechslungsart bis zur Bestätigung. Offen: weitere Bundesländer |
 | Prüfer 3.2 | 2026-11-30 | 83,8 (Fassung 3.2) | Nr. 37, 38, A17 voll; nachgezogen: Aal „je nach Gewässer“, Begrüßungssatz nach Datenblatt, Listenende frei, Messwert nur nach Bestätigung |
+| Prüfer 3.2 b | 2026-11-30 | 85,7 (Fassung 3.2), Produkt 34 von 34 | Nachgezogen: Aal im Kalender „je nach Gewässer“, Bestätigung vor Messwert mit Test und Bild. Danach Pause bis Guthaben (Freigabe-Lauf) |
+| Kalender-Fix | 2026-11-30 | 85,7 | Kalender prüft laufende Gewässer-Schonzeit unabhängig von „nachmessen“ (Aal ab Herbst „je nach Gewässer“), mit Test und Bild 10-schonzeiten |

@@ -1,6 +1,7 @@
 import SwiftUI
 import SwiftData
 import PhotoCore
+import PhotoCoreShared
 
 /// Profil: Rhythmus, Routine bearbeiten, Erinnerungen und die gemeinsamen Einstellungen.
 struct ProfileScreen: View {
@@ -125,5 +126,6 @@ struct ProfileScreen: View {
         checkReminder = false
         careReminder = false
         Reminders.cancel(["haarbild.check"] + CareReminder.ids())
+        HairWidgetValues.clear(HairWidget.store)
     }
 }
