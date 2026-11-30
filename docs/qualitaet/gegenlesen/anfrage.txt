@@ -8,4 +8,6 @@
 # Lauf 17: Design-Leitfaden Anmutung eines Marktführers
 # erledigt: leitfaden-premium-1: docs/design/PREMIUM_LEITFADEN.md docs/qualitaet/gegenlesen/eingabe/macrofactor-bilder.enc docs/qualitaet/gegenlesen/eingabe/gainplate/gainplate-3-start.jpg docs/qualitaet/gegenlesen/eingabe/gainplate/gainplate-3d-mahlzeiten.jpg docs/qualitaet/gegenlesen/eingabe/gainplate/gainplate-3k-rezepte.jpg docs/qualitaet/gegenlesen/eingabe/gainplate/gainplate-4-ergebnis.jpg docs/qualitaet/gegenlesen/eingabe/gainplate/gainplate-5-fortschritt.jpg docs/qualitaet/gegenlesen/eingabe/gainplate/gainplate-6-profil.jpg
 # Lauf 18: Strategie Design, Bedienung, Erlebnis, Funktionslogik aus den besten Apps
-strategie-ux-1: docs/qualitaet/gegenlesen/eingabe/strategie-ux-auftrag.md
+# erledigt: strategie-ux-1: docs/qualitaet/gegenlesen/eingabe/strategie-ux-auftrag.md
+# Lauf 19: ganzes MacroFactor-Video lückenlos (313 Bilder in Paketen), Urteil zu Funktionen, Bedienwegen, Design und Gegenprüfung des GainPlate-Solls
+video-macrofactor-1: docs/qualitaet/gegenlesen/eingabe/video-macrofactor-bilder.enc docs/qualitaet/gegenlesen/eingabe/video-hinweise.md docs/qualitaet/gegenlesen/eingabe/funktion-gainplate-soll.md docs/qualitaet/gegenlesen/eingabe/video-macrofactor-abgleich-gainplate.md docs/qualitaet/gegenlesen/eingabe/video-navigationskarte.md docs/design/PREMIUM_LEITFADEN.md docs/qualitaet/gegenlesen/vorlage-macrofactor-1.md docs/qualitaet/gegenlesen/funktion-gainplate-1.md

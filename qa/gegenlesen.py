@@ -17,6 +17,9 @@ MAX_AUFTRAEGE = 8
 MAX_ZEICHEN = 170000
 MAX_BILDER = 16
 MAX_BILDER_VORLAGE = 44
+MAX_BILDER_VIDEO = 480
+PAKET_VIDEO = 40
+MAX_ZEICHEN_VIDEO = 400000
 # Vorgabe des Inhabers (28.11.2026): nur das stärkste Modell, kein Rückfall auf ein schwächeres.
 MODELLE = [os.environ.get("GEGENLESE_MODELL", "gpt-6.2-astra")]
 STUFE = os.environ.get("GEGENLESE_STUFE", "high")
@@ -252,6 +255,82 @@ H. Wo würdest du dem Inhaber widersprechen?
 """
 
 
+VIDEO_TEIL = """Du bekommst einen Abschnitt eines Bildschirmvideos einer fremden App (MacroFactor oder BULKR), lückenlos in
+Einzelbildern in zeitlicher Reihenfolge. Der Dateiname ist die laufende Bildnummer im ganzen Video. Dies ist Teil
+{teil} von {teile}. Schreibe ein genaues Protokoll auf Deutsch, ohne Einleitung:
+
+1. Je Bildschirm oder Zustand (aufeinanderfolgende Bilder desselben Bildschirms zusammenfassen, Bildnummern nennen):
+   Name des Bildschirms, was er zeigt, alle sichtbaren Funktionen, Tasten, Menüpunkte und Einstellungen (vollständig,
+   auch Kleines), und wie der Nutzer dorthin kam (Bedienweg, soweit aus der Bildfolge erkennbar).
+2. Bedienung: Wo ist der Weg klar, wo stockt er, wo braucht es zu viele Schritte, wo fehlt Rückmeldung?
+3. Design: Schrift, Farbe, Abstände, Raster, Diagramme, Bewegung (soweit aus der Folge erkennbar), was hochwertig wirkt
+   und was nicht.
+4. Stärken und Schwächen dieses Abschnitts, je mit Bildnummer.
+Erfinde nichts. Was nicht lesbar ist, als nicht lesbar kennzeichnen. Persönliche Angaben nicht wiedergeben.
+"""
+
+VIDEO_URTEIL = """Du bist ein unabhängiger, strenger Gutachter für iOS-Apps. Unten stehen (a) deine Protokolle aller
+Abschnitte eines vollständigen Bildschirmvideos der fremden App, lückenlos Bild für Bild ausgewertet, und (b) das
+Soll-Konzept unserer eigenen App GainPlate (Zunehmen, Foto-Auswertung des Tellers; alle Daten nur auf dem iPhone):
+Merkmalsliste, Abgleich mit der vollständigen Funktionsliste, Navigationskarte und Design-Leitfaden. Der Inhaber will
+alle Funktionen des Marktführers ohne Kürzung, aber mit klar sichtbarem rotem Faden und der Anmutung eines Marktführers.
+Schreibe ein kritisches Urteil auf Deutsch, klar und ohne Höflichkeiten:
+
+Teil 1: Die fremde App. A. Vollständige Liste der Bereiche und Funktionen mit Bedienweg (Tabelle). B. Stärken in
+Funktion, Bedienung und Design. C. Schwächen und Brüche, je mit Bildnummer. D. Was davon ist wirklich der Grund ihres
+Erfolgs, was ist Ballast?
+
+Teil 2: Unser Soll-Konzept kritisch gegengeprüft. E. Was fehlt gegenüber dem Video (Funktion, Bedienweg, Zustand)?
+F. Was ist falsch gewichtet (zu wichtig, zu unwichtig, falsche Ebene)? G. Wo widersprechen sich Merkmalsliste,
+Navigationskarte und Leitfaden? H. Wo ist die Bedienung im Soll schlechter als im Video, wo besser? I. Wo droht die
+App trotz allem klein oder überladen zu wirken?
+
+Teil 3: J. Was korrigierst oder ergänzt du an deinen früheren Urteilen, die nur auf 35 Einzelbildern beruhten?
+K. Die höchstens zwölf wichtigsten Änderungen am Soll, nach Wirkung geordnet, je mit Begründung und Aufwand.
+L. Strittige Punkte, über die der Inhaber selbst entscheiden muss (höchstens acht), je mit deinen zwei besten
+Möglichkeiten und deiner Empfehlung.
+Erfinde nichts; trenne Gesehenes von Vermutetem.
+"""
+
+
+def video_lauf(name, rest):
+    """Ganzes Video: Bildpakete nacheinander protokollieren, dann ein Gesamturteil mit dem Soll-Konzept."""
+    bilder, text = [], ""
+    for pfad in rest.split():
+        if not os.path.exists(pfad):
+            print("fehlt:", pfad, file=sys.stderr)
+        elif pfad.lower().endswith(".enc"):
+            bilder += bilder_aus_enc(pfad)
+        else:
+            text += f"\n\n# Datei {pfad}\n\n" + open(pfad, encoding="utf-8").read()
+    bilder = sorted(bilder, key=os.path.basename)[:MAX_BILDER_VIDEO]
+    pakete = [bilder[i:i + PAKET_VIDEO] for i in range(0, len(bilder), PAKET_VIDEO)]
+    protokolle, usage_summe, modell = [], {"prompt_tokens": 0, "completion_tokens": 0}, ""
+    from concurrent.futures import ThreadPoolExecutor
+
+    def teil(arg):
+        nr, paket = arg
+        try:
+            m, antwort, usage = frage(VIDEO_TEIL.format(teil=nr, teile=len(pakete)), paket)
+        except RuntimeError as e:
+            print(f"{name} Teil {nr}: gescheitert ({e})", file=sys.stderr)
+            m, antwort, usage = "", f"(Teil {nr} konnte nicht ausgewertet werden)", {}
+        print(f"{name}: Teil {nr}/{len(pakete)} fertig")
+        return nr, paket, m, antwort, usage
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        for nr, paket, m, antwort, usage in pool.map(teil, enumerate(pakete, 1)):
+            for k in usage_summe:
+                usage_summe[k] += usage.get(k, 0)
+            protokolle.append(f"## Protokoll Teil {nr} (Bilder {os.path.basename(paket[0])} bis {os.path.basename(paket[-1])})\n\n{antwort}")
+    protokoll = "\n\n".join(protokolle)
+    gesamt = sauber(VIDEO_URTEIL + "\n\n# Protokolle des Videos\n\n" + protokoll + text)[:MAX_ZEICHEN_VIDEO]
+    modell, antwort, usage = frage(gesamt)
+    for k in usage_summe:
+        usage_summe[k] += usage.get(k, 0)
+    return modell, antwort + f"\n\n---\n\n# Anhang: Protokolle Bild für Bild ({len(bilder)} Bilder)\n\n" + protokoll, usage_summe
+
+
 def bilder_aus_enc(pfad):
     """Verschlüsseltes Bildpaket (tar, mit dem CI-Schlüssel verschlüsselt) nur im Lauf auspacken. Das Repo ist
     öffentlich; fremde Bildschirmfotos liegen deshalb nie offen im Repo."""
@@ -379,7 +458,10 @@ def main():
             text += f"\n\n# Datei {pfad}\n\n" + open(pfad, encoding="utf-8").read()
         text = sauber(text)[:MAX_ZEICHEN]
         try:
-            modell, antwort, usage = frage(text, bilder)
+            if name.startswith("video"):
+                modell, antwort, usage = video_lauf(name, rest)
+            else:
+                modell, antwort, usage = frage(text, bilder)
         except RuntimeError as e:
             print(f"{name}: gescheitert ({e})", file=sys.stderr)
             fehler += 1
