@@ -1,0 +1,121 @@
+# Soll-Tabelle: Wiederwert
+
+Stand 2026-11-30 · erzeugt aus `daten/Wiederwert.txt` mit `qa/soll_tabellen.py` (nicht von Hand ändern).
+
+**Nische:** Gebrauchtes fotografieren, Preis einschätzen, Inserat fertig, an Vinted, Kleinanzeigen oder eBay übergeben (Schwerpunkt Kleidung)
+
+Die Nische ist jung und richtet sich fast überall an Händler, die im Laden kaufen und teurer verkaufen. Niemand bedient gut die Person, die den eigenen Schrank ausmistet. Verglichen wird mit der gründlichsten deutschen App (Vendly), der bestbewerteten Wert-App (Bidstitch), der deutschen App mit echten eBay-Daten (Underpriced), der größten App (ThriftAI) und der App für viele Teile auf einmal (Flippr).
+
+**Unser Preis:** Monat 4,99 €, Jahr 30,99 €, 7 Tage kostenlos · **Geprüfte Punktzahl:** 86,5 von 100 (unabhängiger Prüfer, 30.11.), noch nicht zum Einreichen freigegeben
+
+Zeichen: ●●● vorbildlich · ●● vorhanden · ● schwach oder beklagt · – fehlt · k. A. nicht belegt.
+
+## Vergleichs-Apps
+
+| App | Markt | Bewertung | Preise | Warum |
+|---|---|---|---|---|
+| Vendly | Deutschland | 5,0 Sterne (7) | 3 Inserate im Monat gratis; Paket 4,99 € einmalig; 9,99 € oder 24,99 € im Monat | Fast unser ganzer Umfang, am gründlichsten durchdacht |
+| Bidstitch | USA | 4,9 Sterne (1.926) | kostenlos | Beste Noten, Belege am Preis |
+| Underpriced | Deutschland / international | 5,0 Sterne (15) | Monat 9,99 / 14,99 / 24,99 $, Jahr 59,99–179,99 $ | Echte eBay.de-Daten, Rechnung bis „bleibt dir“ |
+| ThriftAI | USA | 4,8 Sterne (20.902), geschriebene Bewertungen nur 2,6 | Monat 9,99 $, Jahr 19,99–49,99 $, dazu Zusatzkäufe bis 39,99 $ | Größte App, klarstes Ergebnis |
+| Flippr | USA | 4,7 Sterne (2.164) | Monat 8,99–29,99 €, Jahr 89,99–99,99 €, Stufen bis 600 € | Viele Teile aus einem Foto, Export |
+
+## Design und Optik
+
+| Unterkategorie | Merkmal | Vendly | Bidstitch | Underpriced | ThriftAI | Flippr | Soll unsere App | Stand | Bemerkung |
+|---|---|---|---|---|---|---|---|---|---|
+| Erscheinungsbild | Ergebnis auf einen Blick | k. A. | ●●● farbige Marken, Sammler-Gefühl | ●● klar, aber sehr voll | ●●● Urteil, Rechnung, ein Knopf | k. A. | Preis oben, eine Zeile „Lohnt sich“, ein fester Knopf | **Umgesetzt** | Mit Bild belegt |
+| Erscheinungsbild | Eigenes Gesicht, hochwertig | ●● | ●●● | ● dunkel und voll | ●● | k. A. | Ruhig, echte Fotos tragen, Apple-Niveau | **Teilweise** | Prüfer: Stapel und Angebots-Prüfung hochwertig, übrige Seiten noch nicht |
+| Erscheinungsbild | Keine scheingenauen Zahlen | k. A. | ● eine große Zahl | ●● Spanne | – „89,2 %“ | ● | Spanne, Sicherheit in Worten, offene Preise bleiben überall als offen erkennbar | **Umgesetzt** |  |
+
+## Usability
+
+| Unterkategorie | Merkmal | Vendly | Bidstitch | Underpriced | ThriftAI | Flippr | Soll unsere App | Stand | Bemerkung |
+|---|---|---|---|---|---|---|---|---|---|
+| Einstieg | Erstes Ergebnis ohne Bezahlen | ●● 3 gratis im Monat | ●●● alles gratis | k. A. | ● | k. A. | Gratis-Auswertungen, Bezahlseite erst nach dem ersten Ergebnis | **Umgesetzt** |  |
+| Einstieg | Kurzer Einstieg | k. A. | k. A. | k. A. | ● langer Fragebogen, dann Bezahlseite | k. A. | Drei Seiten, dann Kamera | **Umgesetzt** |  |
+| Einstieg | Ohne Konto | – Konto fürs Inventar | k. A. | k. A. | k. A. | k. A. | Kein Konto | **Umgesetzt** |  |
+| Ablauf | Wenige Tipper vom Foto zum fertigen Inserat | ●●● etwa 3–5 | – kein Inserat | ●● | ●● | ●● | Drei Tipper: Mittelknopf, Auslöser, „Bei Vinted einstellen“ | **Gebaut, Test offen** | Laut Code; am iPhone noch nicht nachgezählt |
+| Ablauf | Angaben prüfen und ändern, Preis rechnet neu | ●● Stift je Feld | k. A. | k. A. | ● | ●●● | Jede Angabe bestätigen oder ändern; Unsicheres kommt nie ungeprüft ins Inserat | **Umgesetzt** |  |
+| Ablauf | Deutsch, Euro, heimische Plattformen | ●●● | – | ●●● | ● | – | Vinted, Kleinanzeigen, eBay.de, Euro | **Umgesetzt** |  |
+
+## Technik, Tempo, Verlässlichkeit
+
+| Unterkategorie | Merkmal | Vendly | Bidstitch | Underpriced | ThriftAI | Flippr | Soll unsere App | Stand | Bemerkung |
+|---|---|---|---|---|---|---|---|---|---|
+| Auswertung | Erkennt Art, Marke, Größe, Zustand | ●● | ●● | ●● | ● Marken oft nicht erkannt | ●● | Nur mit sichtbarem Hinweis, nichts erfinden | **Teilweise** | Günstiges Testmodell trifft 4–5 von 11; stärkeres 8–9. Modellwahl vor dem Einreichen |
+| Auswertung | Preis trifft den Markt | ●● „echter Marktpreis“ nur teuerste Stufe | ● teils zu hoch | ●●● echte Verkäufe | ● 60 $ geschätzt, 20 $ erzielt | ● 30–40 % zu hoch | Grobe Orientierung als Spanne plus Link zu echten Verkäufen; der Nutzer legt den Preis fest | **Umgesetzt** | Entscheidung Niels 29.11. nach Eichung |
+| Auswertung | Gleiches Foto, gleicher Preis | k. A. | k. A. | k. A. | k. A. | k. A. | Feste Preistabelle | **Umgesetzt** |  |
+| Auswertung | Schnell, friert nicht ein | k. A. | k. A. | k. A. | ● friert ein | k. A. | Ergebnis in Sekunden | **Gebaut, Test offen** | Am iPhone nicht gemessen |
+| Daten | Daten nur auf dem iPhone, Verlauf geht nicht verloren | – | ● Funktionen nachträglich entfernt | k. A. | k. A. | ● Verlauf verschwand | Alles lokal; Test prüft jede Übertragung | **Umgesetzt** |  |
+
+## Funktionsumfang
+
+| Unterkategorie | Merkmal | Vendly | Bidstitch | Underpriced | ThriftAI | Flippr | Soll unsere App | Stand | Bemerkung |
+|---|---|---|---|---|---|---|---|---|---|
+| Aufnahme | Foto genügt | ●● | ●● | ●● | ●● | ●● | Ein Foto genügt | **Umgesetzt** |  |
+| Aufnahme | Mehrere Fotos je Teil (Teil, Etikett, Mangel) | ●● | ●● | k. A. | ●●● | ● | Bis vier Fotos mit Ansage | **Umgesetzt** |  |
+| Aufnahme | Viele Teile nacheinander ohne Zwischenstopp | k. A. | k. A. | ●● | ● nur gegen Aufpreis | ●●● | Stapel-Runde als Haupteinstieg, ohne Aufpreis | **Umgesetzt** |  |
+| Aufnahme | Viele Teile aus einem einzigen Foto | – | – | ●● | – | ●●● | Regal oder Haufen fotografieren, jedes Teil einzeln | **Geplant** | Geplant, noch nicht gebaut |
+| Aufnahme | Ohne Foto: Name eintippen oder Bildschirmfoto einer Anzeige | k. A. | k. A. | ●●● | k. A. | k. A. | Bildschirmfoto prüfen und Name eintippen | **Teilweise** | Bildschirmfoto gebaut (Prüfen), Eintippen fehlt |
+| Aufnahme | Strichcode für Bücher, Spiele, Medien | k. A. | – | ●●● | k. A. | ●● | Strichcode für Medien | **Neu aufgenommen** | Bisher nicht geplant; seit der Zusammenlegung nehmen wir auch Bücher und Medien an |
+| Aufnahme | Hintergrund säubern (Fotostudio) | ●●● Vorher und Nachher | – | k. A. | k. A. | k. A. | Sauberer Hintergrund mit einem Tipp | **Gebaut, Test offen** | Gebaut, Ergebnis noch nicht mit Bild belegt |
+| Erkennen und Echtheit | Rückfrage bei Unsicherheit („bitte Etikett fotografieren“) | k. A. | k. A. | k. A. | k. A. | k. A. | Gezielte Frage, danach genauerer Preis | **Geplant** | Vorbild SnapFlip; heute bestätigt der Nutzer unsichere Angaben |
+| Erkennen und Echtheit | Prüfliste statt Echtheits-Urteil | ●● begründet, „nie ein Zertifikat“ | ● urteilt und lag falsch | ●●● Warnzeichen-Liste | ● Versprechen | k. A. | Prüfliste bei oft gefälschten Marken, nie ein Urteil | **Umgesetzt** |  |
+| Erkennen und Echtheit | Alter, Seltenheit, Besonderheit | k. A. | ●●● | k. A. | k. A. | k. A. | Ein Satz „Das macht dein Teil besonders“, nur wenn am Foto begründbar | **Teilweise** | Feld vorhanden, Anzeige fehlt |
+| Preis | Spanne statt einer Zahl | ? | 0 | 3 | 2 | ? | Spanne | **Umgesetzt** |  |
+| Preis | Sicherheit in Worten mit Grund | ? | 2 | 3 | ? | ? | „unsicher, weil das Etikett fehlt“ | **Umgesetzt** |  |
+| Preis | Belege am Preis | 2 | 3 | 3 Treffer mit Bild und Datum | 1 Beispielbilder falsch | 1 | „weil“-Zeile und Knopf „Verkaufte Artikel ansehen“ | **Teilweise** | Eigene Vergleichs-Treffer in der App gibt es nicht (Entscheidung: kein eBay-Datenzugang) |
+| Preis | Preis nach Geduld (schnell, fair, mit Geduld) | 0 | 0 | 0 | 0 | 0 | Drei Strategien | **Umgesetzt** | Eigenes |
+| Preis | Zustand ändert den Preis sichtbar | ? | ? | ? | ? | 2 | Zustand antippen, Preis bewegt sich | **Umgesetzt** |  |
+| Preis | Neupreis-Zeile fürs Inserat | ? | ? | ? | ? | ? | „Neupreis ca. 110 €“ | **Teilweise** | Feld vorhanden, Anzeige fehlt; Vorbild ThriftWise |
+| Entscheiden | Urteil in einem Wort | k. A. | k. A. | ●●● | ●●● | k. A. | „Lohnt sich das Einstellen?“ ja / im Paket / lieber spenden | **Umgesetzt** |  |
+| Entscheiden | Was nach Gebühren und Versand bleibt | ●● Marge | k. A. | ●●● Zeile für Zeile | ●● | k. A. | „Dir bleiben ca. … €“ je Plattform | **Teilweise** | Gebühren und Versandart ja, Versandkosten nach Paketgröße noch nicht |
+| Entscheiden | Beste Plattform mit Grund | ●● | – | ●● | k. A. | k. A. | Plattform vorausgewählt, mit Grund | **Umgesetzt** |  |
+| Entscheiden | Verhandeln: Einstellpreis und Untergrenze | k. A. | k. A. | ●● | k. A. | k. A. | „Stell für 34 € ein, nimm Angebote ab 27 € an“ | **Umgesetzt** |  |
+| Entscheiden | Fremdes Angebot prüfen (lohnt der Kauf?) | ●● „Artikel prüfen“ | – | ●● | ●● | ●● | Angebot oder Anzeige prüfen: Urteil, Gegenangebot, Spielraum | **Umgesetzt** |  |
+| Verkaufen | Inserat je Plattform, änderbar, kopieren | ●●● | – | ●●● | ●● | ●● | Reiter je Plattform, Ändern je Feld | **Umgesetzt** |  |
+| Verkaufen | Ein Knopf zur Plattform (Text und Foto gehen mit) | ●●● | – | ●● | ●● | ●● | „Bei Vinted einstellen“ | **Gebaut, Test offen** | Gebaut; Test am iPhone durch Niels offen |
+| Verkaufen | Direkt einstellen ohne Einfügen | – | – | ●●● bei eBay | ●● | ●● | Bewusst nicht: Vinted erlaubt es nicht; eBay später möglich | **Bewusst nicht** |  |
+| Verkaufen | Nachricht an Interessenten bei Preissenkung | ●● | – | k. A. | k. A. | k. A. | Fertiger Text zum Kopieren für Merker und Interessenten | **Neu aufgenommen** | Bisher nicht geplant, neu aufgenommen |
+
+## Drumherum
+
+| Unterkategorie | Merkmal | Vendly | Bidstitch | Underpriced | ThriftAI | Flippr | Soll unsere App | Stand | Bemerkung |
+|---|---|---|---|---|---|---|---|---|---|
+| Verwalten | Inventar mit Zuständen und Suche | ●●● | ●● | k. A. | k. A. | ●● | Stapel: prüfen, fertig, online, verkauft; Suche | **Umgesetzt** |  |
+| Verwalten | Geld-Übersicht | ●●● Einkauf, Verkauf, Marge | ●● | k. A. | k. A. | ●● | Einnahmen, Erlös je Teil | **Umgesetzt** | Einkaufspreis bewusst nicht: wir verkaufen Eigenes |
+| Verwalten | Ziel verfolgen | ●●● Ring | – | k. A. | k. A. | k. A. | Sparziel in Euro mit Ring | **Umgesetzt** |  |
+| Verwalten | Gesamtwert mit Verlauf über die Zeit | k. A. | ●●● Zahl mit Kurve | k. A. | k. A. | k. A. | „Im Stapel liegen noch … €“, dazu Kurve | **Teilweise** | Summe gebaut, Kurve fehlt |
+| Verwalten | Schätzung gegen echten Erlös | k. A. | k. A. | k. A. | k. A. | k. A. | „Unsere Orientierung lag im Schnitt … € daneben“ | **Teilweise** | Erlös wird erfasst, Vergleich fehlt; Vorbild ResalePal |
+| Wiederkommen | Erinnerungen (Abend-Runde, Ladenhüter mit Preisvorschlag) | ●●● | – | k. A. | k. A. | k. A. | Abend-Runde, Ladenhüter nach 14 Tagen | **Umgesetzt** |  |
+| Wiederkommen | Wochen-Rückblick | ●● | – | k. A. | k. A. | k. A. | „Deine letzten 7 Tage“ | **Umgesetzt** |  |
+| Weitergeben | Liste als Tabelle | k. A. | k. A. | k. A. | k. A. | ●● | Tabelle teilen, ohne Abo | **Umgesetzt** |  |
+| Weitergeben | Ergebnis als Karte teilen | k. A. | ●●● | k. A. | k. A. | k. A. | Eigene Karte mit Foto und Spanne | **Umgesetzt** |  |
+| Weitergeben | Ratgeber und Tipp des Tages | ●● | – | k. A. | k. A. | k. A. | Bewusst nicht: Tipps stehen am Teil | **Bewusst nicht** |  |
+| Weitergeben | Öffentlicher Feed, fremde Schränke | – | ●● | k. A. | k. A. | k. A. | Bewusst nicht: braucht Server, Daten bleiben bei uns lokal | **Bewusst nicht** |  |
+
+## Preis und Bezahlmodell
+
+| Unterkategorie | Merkmal | Vendly | Bidstitch | Underpriced | ThriftAI | Flippr | Soll unsere App | Stand | Bemerkung |
+|---|---|---|---|---|---|---|---|---|---|
+| Preis | Preis im Monat | 9,99 / 24,99 € | 0 € | 9,99–24,99 $ | 9,99 $ | 8,99–29,99 € | 4,99 € | **Gebaut, Test offen** | Im Code hinterlegt; Preise bei Apple noch nachsehen |
+| Preis | Preis im Jahr | – | 0 € | 59,99–179,99 $ | 19,99–49,99 $ | 89,99–99,99 € | 30,99 € | **Gebaut, Test offen** |  |
+| Fairness | Kostenlos testen | ●●● Gratis-Teil | ●●● | k. A. | k. A. | ● Abbuchung nach vergessener Testphase | 7 Tage kostenlos, Abbuchungstag sichtbar | **Umgesetzt** |  |
+| Fairness | Klare Stufen, keine Zusatzkäufe | ● vier Tarife | ●●● | ● drei Stufen | – Zusatzkäufe | – | Zwei Stufen, kein Wochenabo | **Umgesetzt** |  |
+
+## Nischen-Zusatznutzen (das rechtfertigt die Spezialisierung)
+
+| Unterkategorie | Merkmal | Vendly | Bidstitch | Underpriced | ThriftAI | Flippr | Soll unsere App | Stand | Bemerkung |
+|---|---|---|---|---|---|---|---|---|---|
+| Für Leute, die den eigenen Schrank ausmisten | Ausmist-Runde mit Abschluss | – | – | – | – | – | „Verkaufen: 6 Teile. Im Paket: 3. Spenden: 1“ | **Umgesetzt** |  |
+| Für Leute, die den eigenen Schrank ausmisten | Nicht an eine Plattform gebunden | ●● | – | ●● | ● | ● | Vinted, Kleinanzeigen, eBay gleichwertig | **Umgesetzt** |  |
+| Für Leute, die den eigenen Schrank ausmisten | Erinnerung zur Saison („Winterjacken jetzt einstellen“) | – | – | – | – | – | Saison-Hinweis für passende Teile im Stapel | **Geplant** | Im Konzept, noch nicht gebaut |
+| Für Leute, die den eigenen Schrank ausmisten | Ehrlichkeit als Merkmal | ● | ● | ●● | – | – | Kein Echtheits-Urteil, keine erfundene Quelle, offen bleibt offen | **Umgesetzt** |  |
+
+## Widersprüche und Auswahl
+
+- Eine große, sichere Zahl (ThriftAI, Bidstitch) gegen Ehrlichkeit (Underpriced): Unsere Eichung an echten eBay-Verkäufen traf nur 5 von 10, dann 1 von 10. Deshalb zeigen wir eine grobe Spanne und führen zu echten Verkäufen. Niels hat das am 29.11. so entschieden.
+- Direkt einstellen (Underpriced bei eBay) gegen „nicht an eine Plattform gebunden“: Vinted erlaubt fremden Apps das Einstellen nicht. Wir übergeben mit einem Knopf und versprechen nie „ein Klick überall“.
+- Einkaufspreis und Marge (Vendly, Händler-Apps) gegen unsere Zielperson: Wer Eigenes verkauft, hat keinen Einkaufspreis. Wir zeigen Erlös und Sparziel.
+- Ratgeber-Reiter und Feed (Vendly, Bidstitch) gegen Tempo: Beides lenkt vom Stapel ab und braucht teils Server.

@@ -595,3 +595,23 @@ KI-Chat-Wegs am iPhone steht auf Niels' gebündelter Liste.
 
 **29.11. 23:20 Wien (nach 90,2):** Belegbild 5c bekommt zwei neutrale Beispielbilder ohne Person (Farbverlauf, Aufschrift „Beispielbild“), nur mit -seedDemo.
 **29.11. 23:16 Wien:** Bau für Beispielbilder angestoßen.
+
+## Aus der Soll-Tabelle gegen die Branchenführer (30.11.2026)
+
+Quelle: `docs/branche/soll-tabellen/GainPlate.md`. Auftrag des Inhabers vom 30.11.: Stärken der Branchenführer, die bisher
+nicht einmal geplant waren, gehören ins Soll. Diese Zeilen sind damit Teil des Solls; Reihenfolge nach Wirkung legt der App-Strang fest.
+
+| Herkunft | Merkmal | Soll | Stand |
+|---|---|---|---|
+| schon geplant | Nährwert-Etikett fotografieren | Etikett fotografieren, Werte übernehmen | nicht gebaut; Geplant, noch nicht gebaut |
+| neu aufgenommen | Eigene Rezepte aus Zutaten anlegen | Eigenes Gericht aus Zutaten speichern und wieder eintragen | nicht gebaut; Bisher nicht geplant, neu aufgenommen |
+| neu aufgenommen | Wochentage mit eigenen Zielwerten | Trainingstag und Ruhetag mit eigenem Ziel | nicht gebaut; Bisher nicht geplant, neu aufgenommen |
+| neu aufgenommen | Auswertung über Woche und Monat (Durchschnitt, erreichte Tage) | Wochen- und Monatsblick: Durchschnitt, Tage im Ziel | nicht gebaut; Bisher nicht geplant, neu aufgenommen |
+| neu aufgenommen | Apple Watch | Tagesstand und Schnell-Eintrag am Handgelenk | nicht gebaut; Bisher nicht geplant; niedrige Priorität |
+
+Teilweise gebaut (fertig machen):
+
+- Foto-Erkennung trifft: Testphase mit günstigem KI-Modell; Modellwahl vor dem Einreichen
+- Gleiche Mahlzeit, gleiches Ergebnis: Feste Rechenregel, Wiederholung gemessen
+- Rezepte „viel Energie, kleine Portion“: Bisher feste kleine Liste
+- „Mach aus diesem Teller 200 kcal mehr“: Fett-Zusatz gebaut, fester Vorschlag je Teller noch nicht

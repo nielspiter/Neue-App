@@ -323,3 +323,22 @@ Aus der Gegenprüfung vom 29.11. (69,8):
 | 6 | 2026-11-29 | – | Nach Claude-Urteil 2 (Abschnitt E): dritter Weg „Ohne diese Aufgabe werten“ bei unlesbarer Stelle (Note aus den übrigen Aufgaben, Vermerk „1 Aufgabe nicht gewertet“ in Ergebnis, Kinderansicht, PDF, Mappe und Lernstand, Unit-Test), auf „Heute“ nur „Neue Arbeit fotografieren“ gefüllt, „Diese Woche üben“ als Umriss, „Geübt“ als Link, „Noch 3 gratis“ beschriftet statt Zeichen, keine zweite gelbe Karte unter der Leseprüfung, Übungsblatt mit höchstens zehn Aufgaben, Tipps nur bei den ersten drei, Namensfeld, einheitlich „=“, ein Zeichen je Aufgabe in der Kinderansicht (Stern, Fragezeichen für offen, Strich für nicht gewertet), „Nächste Arbeit fotografieren“ nach dem Speichern, „Lesung prüfen“ gesammelt oben in der Mappe, Lernstand je Fach wählbar und ohne doppeltes Lernziel, deckende Kopfleiste im Ergebnis. Sende-Bild vor dem Senden liegt beim Kern. |
 | 6b | 2026-11-29 | 84,6 (Prüfer, vor 6b) | Prüfer-Reste: nach „Ohne diese Aufgabe werten“ zählen alle „x von y“ ohne die nicht gewertete Aufgabe (4 von 5 in Erwachsenen-, Kinderansicht und Liste, Unit-Test), alter KI-Satz nach entschiedener Lesung durch eigenen Satz ersetzt, Beispiel-Übungsblatt mit zehn Aufgaben, Belegbilder 5d (Mappe) und 4l (Korrekturbogen) für den Vermerk, Übungsaufgaben im Bogen einheitlich mit „=“, Notenschlüssel im Ergebnis und Bogen mit Herkunft und Stand („üblicher Schlüssel, Stand 11/2026“ oder „Schlüssel deiner Schule“). |
 | 6c | 2026-11-29 | 88,3 (Prüfer, vor 6c) | Abfang-Test Datenblatt (A17): jede Anfrage Feld für Feld gegen APP.md (Rolle, Stufe, Beschreibung, Rückfrage), Fragebogen-Angaben außerhalb des Datenblatts gehen nie mit. Belegfoto 2b „So geht es hinaus“. |
+
+## Aus der Soll-Tabelle gegen die Branchenführer (30.11.2026)
+
+Quelle: `docs/branche/soll-tabellen/Rotstift.md`. Auftrag des Inhabers vom 30.11.: Stärken der Branchenführer, die bisher
+nicht einmal geplant waren, gehören ins Soll. Diese Zeilen sind damit Teil des Solls; Reihenfolge nach Wirkung legt der App-Strang fest.
+
+| Herkunft | Merkmal | Soll | Stand |
+|---|---|---|---|
+| schon geplant | Korrektur direkt am Blatt sichtbar | Fehlerstellen im Foto markiert, antippen springt zur Erklärung | nicht gebaut; Geplant, noch nicht gebaut; größte sichtbare Lücke |
+| schon geplant | Ränder erkennen, zuschneiden, drehen | Blatt wird gerade gezogen, Zuschneiden und Drehen | nicht gebaut; Geplant im gemeinsamen Kern |
+| neu aufgenommen | Fehler selbst auswählen für das Übungsblatt | Antippen, welche Fehler aufs Blatt kommen | nicht gebaut; Bisher nicht geplant, neu aufgenommen |
+| neu aufgenommen | Filter nach Art (Hausaufgabe, Test, Klassenarbeit) | Art der Arbeit wählen und danach filtern | nicht gebaut; Bisher nicht geplant, neu aufgenommen |
+| neu aufgenommen | Export als Word oder Tabelle | Notenliste als Tabelle | nicht gebaut; Bisher nicht geplant; niedrige Priorität |
+
+Teilweise gebaut (fertig machen):
+
+- Wenige Tipper bis zum Ergebnis: Tipper und Zeit noch nicht gemessen
+- Urteil stimmt: Deutsche Kinderschrift ist mit dem günstigen Testmodell schwach; Modellwahl vor dem Einreichen
+- Übungsblatt aus den Fehlern: Gebaut, aber nur drei statt zehn Aufgaben

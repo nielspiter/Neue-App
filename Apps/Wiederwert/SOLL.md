@@ -538,3 +538,28 @@ Das Modell liefert nur Merkmale (Warengruppe, Preisklasse der Marke, Zustand, Ne
 - 29.11.2026, Fassung 3: ausgerichtet an verkauften eBay-Artikeln (gebraucht, Deutschland, je Zelle 12 Treffer), Bericht `docs/qualitaet/Wiederwert/eichung-2026-11-29.md` (Test-Strang, 3eas0q 3971d476). Schuhe No-Name und Fast Fashion 19, Blusen No-Name 6, Luxustaschen 950, neue Zeilen „vest“ (etwa 0,6 × Jacke) und „kids_outerwear“ (Kinderjacken, No-Name 5), Outdoor-Schuhmarken (Lowa, Meindl, Hanwag) als premium. Für „other“ gibt das Rezept Richtwerte aus derselben Quelle (Median mit Spanne) statt freier Schätzung. Nach diesen Werten 9 von 9 der Eichzellen getroffen. Das zählt nicht als Nachweis, weil an denselben Zellen eingestellt wurde. Die unabhängige Nachprüfung an neuen Teilen macht der Test-Strang. Bis dahin wird nicht weiter an diesen Werten feinjustiert. Der Satz in der App lautet jetzt: „ausgerichtet an verkauften eBay-Artikeln vom 29.11.2026, noch nicht an neuen Teilen nachgeprüft“.
 - 29.11.2026, Fassung 4 (Aufbau, keine Zelle verstellt): Die zählende Runde 2 an 10 neuen Teilen traf 5 von 10, alle Fehlgriffe zu niedrig (3eas0q 14cd82bc). Grundlage der Änderung sind alle 19 auswertbaren Mode-Punkte beider Runden: (1) allgemeines Niveau × 1,15 (Median Verkauf/Tabelle ohne bekannte Modelle 1,13, Runde 2 allein 1,28); (2) Spanne nach oben weiter als nach unten (0,7 bis 1,45 × typisch, bei unsicherer Marke oder Luxusverdacht 0,55 bis 1,7), weil Verkaufspreise nach oben streuen; (3) neues Merkmal `known_model` mit Fundstelle `evidence.model`: Zuschlag × 1,5 nur bei lesbarem Modellnamen oder modelltypischem Schriftzug im Foto, sicherer Marke und Klasse mid bis designer, nie nach bloßem Aussehen; (4) die Abschläge für Kleinanzeigen (0,85) und eBay (0,95) sind ungeprüft, das steht jetzt auch im Herkunftssatz der App. An den 19 Punkten, an denen der Aufbau gewählt wurde, liegen 17 in der Spanne (daneben: Chino No-Name 14 €, Sommerkleid No-Name 5 €). Das zählt nicht. Gültig ist erst die nächste Prüfung des Test-Strangs an 10 wieder neuen Teilen; höchstens zwei solche Runden, danach steht das erreichte Ergebnis ehrlich hier und in der App („trifft in etwa x von 10 Fällen“).
 - 29.11.2026, Fassung 5: Die zählende Runde 3 an 10 neuen Teilen traf mit Fassung 4 nur 1 von 10 (3eas0q 2b6464d6). Acht Teile lagen zu hoch, darunter alle drei mit bekanntem Modell (2,3- bis 2,6-mal). Niveau 1,15 und Modell-Zuschlag sind zurückgenommen. Die Spanne ist wieder 0,75 bis 1,3 (unsicher 0,6 bis 1,5). Zellen mit Verkaufsdaten stehen jetzt auf dem Median aller drei Runden, Werte im Kommentar der Tabelle. `known_model` bleibt als Merkmal, aber nur für die Suche nach verkauften Artikeln. Ergebnis an neuen Teilen insgesamt: 6 von 20 (Fassung 3, Runden 2 und 3). Keine weitere Tabellenfassung zum Nachjustieren; die App nennt die Zahl grobe Orientierung (siehe oben).
+
+## Aus der Soll-Tabelle gegen die Branchenführer (30.11.2026)
+
+Quelle: `docs/branche/soll-tabellen/Wiederwert.md`. Auftrag des Inhabers vom 30.11.: Stärken der Branchenführer, die bisher
+nicht einmal geplant waren, gehören ins Soll. Diese Zeilen sind damit Teil des Solls; Reihenfolge nach Wirkung legt der App-Strang fest.
+
+| Herkunft | Merkmal | Soll | Stand |
+|---|---|---|---|
+| schon geplant | Viele Teile aus einem einzigen Foto | Regal oder Haufen fotografieren, jedes Teil einzeln | nicht gebaut; Geplant, noch nicht gebaut |
+| neu aufgenommen | Strichcode für Bücher, Spiele, Medien | Strichcode für Medien | nicht gebaut; Bisher nicht geplant; seit der Zusammenlegung nehmen wir auch Bücher und Medien an |
+| schon geplant | Rückfrage bei Unsicherheit („bitte Etikett fotografieren“) | Gezielte Frage, danach genauerer Preis | nicht gebaut; Vorbild SnapFlip; heute bestätigt der Nutzer unsichere Angaben |
+| neu aufgenommen | Nachricht an Interessenten bei Preissenkung | Fertiger Text zum Kopieren für Merker und Interessenten | nicht gebaut; Bisher nicht geplant, neu aufgenommen |
+| schon geplant | Erinnerung zur Saison („Winterjacken jetzt einstellen“) | Saison-Hinweis für passende Teile im Stapel | nicht gebaut; Im Konzept, noch nicht gebaut |
+
+Teilweise gebaut (fertig machen):
+
+- Eigenes Gesicht, hochwertig: Prüfer: Stapel und Angebots-Prüfung hochwertig, übrige Seiten noch nicht
+- Erkennt Art, Marke, Größe, Zustand: Günstiges Testmodell trifft 4–5 von 11; stärkeres 8–9. Modellwahl vor dem Einreichen
+- Ohne Foto: Name eintippen oder Bildschirmfoto einer Anzeige: Bildschirmfoto gebaut (Prüfen), Eintippen fehlt
+- Alter, Seltenheit, Besonderheit: Feld vorhanden, Anzeige fehlt
+- Belege am Preis: Eigene Vergleichs-Treffer in der App gibt es nicht (Entscheidung: kein eBay-Datenzugang)
+- Neupreis-Zeile fürs Inserat: Feld vorhanden, Anzeige fehlt; Vorbild ThriftWise
+- Was nach Gebühren und Versand bleibt: Gebühren und Versandart ja, Versandkosten nach Paketgröße noch nicht
+- Gesamtwert mit Verlauf über die Zeit: Summe gebaut, Kurve fehlt
+- Schätzung gegen echten Erlös: Erlös wird erfasst, Vergleich fehlt; Vorbild ResalePal

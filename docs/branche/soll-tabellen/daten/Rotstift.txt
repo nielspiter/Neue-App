@@ -1,0 +1,90 @@
+@app Rotstift
+@stand 2026-11-30
+@nische Hausaufgabe oder Klassenarbeit des Kindes fotografieren: Fehler finden, erklären, gezielt üben (für Eltern)
+@lage analog
+@text Eine App genau für Eltern gibt es im Store nicht. Zwei Suchläufe mit elf Begriffen fanden nur drei Sorten: Löser für Schüler, Werkzeuge für Lehrkräfte und Scanner. Verglichen wird deshalb mit den nächstähnlichen Top-Apps: dem einzigen größeren Nachbarn im deutschen Store (GradeUp), der bestbewerteten Korrektur-App für Lehrkräfte (ZipGrade) und drei neuen deutschen Lehrer-Apps mit den besten Einzelideen (teachify, Korektly, Rotfeder). Der eigentliche Gegner im Alltag ist, dass Eltern das Foto einfach in ChatGPT laden. Weil es keinen direkten Konkurrenten gibt, steht am Ende die Liste der Zusatzfunktionen, die die Spezialisierung auf Eltern rechtfertigen.
+@punkte 89,3 von 100 (unabhängiger Prüfer, 29.11.), noch nicht zum Einreichen freigegeben
+@spalte GradeUp | Deutschland / international | 4,7 Sterne (1.045 DE), geschrieben 3,9 | Jahr 21,49–44,99 €; ohne Abo geht fast nichts | Blatt scannen, Fehler sammeln, neu üben
+@spalte ZipGrade | international | 4,9 Sterne (36.868 USA) | kleine Jahresgebühr | Beste Noten; Auswertung nach Kind, Fach, Arbeit
+@spalte teachify | Deutschland | neu, noch keine Bewertungen | Abo „Plus“, 7 Tage gratis | Datenschutz vor der KI, Lösungsblatt
+@spalte Korektly | Deutschland | 5,0 Sterne (3) | keine Käufe gemeldet | Punkte und Begründung je Aufgabe
+@spalte Rotfeder | Deutschland | 5,0 Sterne (1) | keine Käufe gemeldet | Korrektur direkt auf dem Blatt, PDF
+@unserpreis Monat 4,99 €, Jahr 28,99 €, 7 Tage kostenlos
+
+# Design und Optik
+## Erscheinungsbild
+Ruhig, klar, erwachsen | 1 bunt, viele Aufkleber | ? | ? | ? | 3 ruhig und freundlich | Klar und erwachsen, die Note nicht übergroß | g | Urteil von Niels am iPhone steht aus
+Korrektur direkt am Blatt sichtbar | 2 rote Kreuze je Aufgabe | 2 | ? | ? | 3 Wort antippen, rot, Korrektur darüber | Fehlerstellen im Foto markiert, antippen springt zur Erklärung | o | Geplant, noch nicht gebaut; größte sichtbare Lücke
+Freundliche Ansicht fürs Kind | 1 | 0 | 0 | 0 | 2 | Schalter „Für mich / Fürs Kind“, fürs Kind ohne Note | u | Eigenes
+
+# Usability
+## Einstieg
+Erste Korrektur ohne Bezahlen | 1 „Gratis-Fassung sinnlos“ | 2 | 2 7 Tage | 3 | 3 | Drei Gratis-Korrekturen, Zähler „Noch 3 gratis“ sichtbar | u |
+Ohne Konto | ? | 0 Webseite | 3 | ? | ? | Kein Konto | u |
+Deutsch | 2 | 0 | 3 | 3 | 3 | Deutsch und Englisch | u |
+## Ablauf
+Eine klare Hauptaktion | 2 großer Kamera-Knopf | 2 | ? | ? | ? | Ein Knopf „Arbeit fotografieren“ | u |
+Wenige Tipper bis zum Ergebnis | 1 etwa 7–10 bis zum Übungsblatt | 3 | ? | ? | ? | Foto, Lese-Kontrolle, Ergebnis | y | Tipper und Zeit noch nicht gemessen
+Ränder erkennen, zuschneiden, drehen | 3 | 3 | ? | ? | ? | Blatt wird gerade gezogen, Zuschneiden und Drehen | o | Geplant im gemeinsamen Kern
+Mehrseitige Arbeiten | 2 | 2 | ? | ? | ? | Bis vier Fotos je Arbeit | u |
+
+# Technik, Tempo, Verlässlichkeit
+## Auswertung
+Urteil stimmt | 1 „10 Antworten falsch“ | 3 nur Ankreuzbögen | ? | ? | ? | Gefundene Fehler stimmen; ehrlicher Hinweis, dass bei Handschrift einzelne übersehen werden können | y | Deutsche Kinderschrift ist mit dem günstigen Testmodell schwach; Modellwahl vor dem Einreichen
+Gleiches Foto, gleiche Note | ? | 3 | ? | ? | ? | Note wird auf dem iPhone gerechnet; Unsicheres zählt erst nach Bestätigung | u |
+Mathe und jede Sprache | 2 | 1 | 2 | 2 | 2 | Rechnen, Deutsch, Fremdsprachen, freier Text | u |
+## Daten
+Name des Kindes verlässt das Gerät nicht | ? | ? | 3 Platzhalter statt Namen | ? | ? | Name, Klasse, Datum werden vor dem Senden geschwärzt, mit Vorschau | g | Gebaut; Test am echten iPhone offen
+Erlaubnis vor dem ersten Senden | ? | ? | 3 | ? | ? | Zustimmung vor der ersten Auswertung | u |
+Nichts auf Servern gespeichert | ? | 0 | 3 | ? | ? | Alles lokal; Test prüft jede Übertragung | u |
+
+# Funktionsumfang
+## Prüfen
+Fehler Aufgabe für Aufgabe mit Fehlerart | 1 | 2 | 2 | 2 Kommentar, Begründung, Punkte | 2 | Aufgabenkarten mit Punkten und Fehlerart | u |
+Unsichere Handschrift vor der Note bestätigen | 0 | 0 | 0 | 0 | 0 | Liste „Das konnte ich schlecht lesen“, auch „ohne diese Aufgabe werten“ | u | Eigenes
+Punkte je Aufgabe ändern, Note rechnet neu | ? | 2 Schlüssel ändern | 2 | 2 | ? | Jede Aufgabe antippen, Punkte ändern | u |
+Notenschlüssel einstellbar | ? | ? | 2 | 2 | ? | Deutschland 1–6, Österreich 1–5, Punkte 0–15, eigene Grenzen | u |
+Lösungsblatt als Maßstab | 0 | 3 | 2 | 2 Musterlösung | ? | Freiwillig ein Foto der Lösung dazu | u |
+Aufsätze: Hinweise statt Note | 0 | 0 | ? | ? | ? | Bei freiem Text keine Note, jeder Fehler mit Regel | u |
+## Erklären und Üben
+Erklärung des Fehlers | 2 erklärt die Lösung, nicht den Fehler | 0 | ? | 2 | 2 | Einmal für mich, einmal fürs Kind | u |
+Rückfrage („Warum ist das falsch?“) | 2 „Frag mich alles“ | 0 | ? | ? | ? | „Frag nach“ mit passenden Vorschlägen | u |
+Fehler über mehrere Arbeiten sammeln | 2 nach Fach | 2 | 2 Profil je Schüler | ? | ? | Fehler-Sammlung je Kind und Fach, „Das kommt immer wieder“ | u |
+Übungsblatt aus den Fehlern | 2 eigener Test | 0 | 2 Tests entwerfen | ? | ? | Übungsblatt als PDF, Lösungen getrennt | y | Gebaut, aber nur drei statt zehn Aufgaben
+Fehler selbst auswählen für das Übungsblatt | 2 | 0 | ? | ? | ? | Antippen, welche Fehler aufs Blatt kommen | r | Bisher nicht geplant, neu aufgenommen
+Frisches Blatt (Handschrift entfernen) | 3 | 0 | 0 | 0 | 0 | Bewusst nicht: das Übungsblatt deckt den Zweck | x |
+Aufgaben für Schüler lösen | 2 | 0 | 0 | 0 | 0 | Bewusst nicht: anderer Zweck, Eltern sehen das kritisch | x |
+
+# Drumherum
+## Verwalten
+Ablage aller Arbeiten | 2 Bild, Datum, Fach | 3 | 2 | ? | ? | Mappe nach Fach, Filter nach Kind | u |
+Filter nach Art (Hausaufgabe, Test, Klassenarbeit) | 2 | 2 | 2 | ? | ? | Art der Arbeit wählen und danach filtern | r | Bisher nicht geplant, neu aufgenommen
+Mehrere Kinder | ? | 3 | 3 | ? | 2 | Kinder anlegen, alles je Kind | u |
+Lernstand über die Zeit | ? | 3 Berichte | 2 Notenspiegel | ? | ? | Lernstand je Fach mit Verlauf | u |
+Erinnerung zum Wiederholen | ? | 0 | ? | ? | ? | Lernziel und Erinnerung | u |
+## Weitergeben
+Korrekturbogen als PDF, drucken | 2 PDF, Bild, Drucken | 2 PDF und Tabelle | ? | ? | 2 A4-PDF | Korrekturbogen mit Vorschau, teilen, drucken | u |
+Export als Word oder Tabelle | 2 Word | 2 Tabelle | ? | ? | ? | Notenliste als Tabelle | r | Bisher nicht geplant; niedrige Priorität
+Klassen, Notenspiegel, Anwesenheit | 0 | 3 | 3 | 2 | 2 | Bewusst nicht: Produkt für Schulen mit eigenen Regeln | x |
+
+# Preis und Bezahlmodell
+## Preis
+Preis im Monat | ? | ? | ? | 0 € | 0 € | 4,99 € | g | Im Code hinterlegt; Preise bei Apple noch nachsehen
+Preis im Jahr | 21,49–44,99 € | kleine Gebühr | ? | 0 € | 0 € | 28,99 € | g |
+## Fairness
+Kostenlos testen | 1 | 2 | 3 7 Tage | 3 | 3 | 7 Tage kostenlos, Abbuchungstag sichtbar | u |
+Kein Wochenabo, keine Gebühr je Frage | 2 | 3 | 2 | 3 | 3 | Zwei Stufen: Monat und Jahr | u |
+
+# Nischen-Zusatznutzen (das rechtfertigt die Spezialisierung auf Eltern)
+## Was eine allgemeine App oder ChatGPT nicht bietet
+Zwei Ansichten: für mich und fürs Kind | 0 | 0 | 0 | 0 | 0 | Dieselbe Arbeit zweimal erklärt, fürs Kind ohne Note | u |
+Fehlerart statt nur „falsch“, mit passenden Übungen | 1 | 0 | ? | 1 | 1 | Fehlerart je Aufgabe, drei Übungen mit Tipp und Lösung | u |
+„Das kommt immer wieder“ | 1 | 1 | 1 | 0 | 0 | Muster über alle Arbeiten eines Kindes | u |
+Ehrliche Rolle: zweites Paar Augen | 0 | 0 | 2 | 2 | ? | „Vorschlag, es gilt die Lehrkraft“; Note nur, wenn sicher | u |
+Kinderdaten geschützt | 0 | 0 | 3 | ? | ? | Schwärzen, kein Konto, nichts gespeichert | g | Gerätetest offen
+Schneller als ein neuer Chat | 0 | 0 | 0 | 0 | 0 | Kind, Fach, Notenschlüssel sind gemerkt; Verlauf und Sammlung bleiben | u |
+
+@widerspruch Volle Note für alles (Lehrer-Apps) gegen Verlässlichkeit: Noten für Aufsätze schwanken nachweislich um mehr als eine Note. Wir geben dort Hinweise statt einer Note.
+@widerspruch Aufgaben lösen (GradeUp, Brainly) gegen unseren Zweck: Wir prüfen die Arbeit des Kindes und erklären den Fehler. Lösen lassen wir weg.
+@widerspruch Klassenverwaltung (teachify, Korektly, Rotfeder, ZipGrade) gegen schmale App für Eltern: Schul-Produkte brauchen Freigaben der Länder. Wir bleiben bei der Familie.
+@widerspruch Handschrift entfernen (GradeUp) gegen Einfachheit: Das eigene Übungsblatt aus den Fehlern erfüllt denselben Zweck mit weniger Schritten.
