@@ -59,24 +59,24 @@ Lebensmittel suchen | 1 nur 10.000 Einträge | 2 über 300.000 laut Anbieter | 1
 Amtliche deutsche Nährwert-Liste in der App | ? | ? | ? | ? | ? | Deutsche Grundwerte mit Herkunft auf dem iPhone, damit Suche und Werte auch ohne Netz gehen | r | Vorbild Fddb. Braucht Prüfung von Nutzungsrecht und Größe; bis dahin offene Liste übers Netz
 Nährwert-Etikett fotografieren | ? | 3 Etikett lesen, änderbar | 3 eigener Etikett-Leser | ? | ? | Etikett fotografieren, Werte je 100 g übernehmen, Menge wählen | g | Gebaut, Texterkennung ohne KI, mit Tests; Kamera nur am iPhone prüfbar
 Eigenes Produkt bei unbekanntem Strichcode | ? | 2 eigene Lebensmittel | 3 auch aus Etikett | ? | ? | Etikett fotografieren oder Werte tippen, privat speichern; beim nächsten Scan kommt genau dieses Produkt | y | G-A8. Etikett lesen gebaut, gilt aber nur für den einen Eintrag; Speichern zum Strichcode fehlt
-Eigene Rezepte aus Zutaten anlegen | ? | 2 auch mehrere Portionen | 3 Zutaten und Unterrezepte | 3 | ? | Eigenes Gericht aus Zutaten speichern und als Portion eintragen | g | Gebaut, im Tagebuch erreichbar, mit Test; CI-Lauf steht aus
+Eigene Rezepte aus Zutaten anlegen | ? | 2 auch mehrere Portionen | 3 Zutaten und Unterrezepte | 3 | ? | Eigenes Gericht aus Zutaten speichern und als Portion eintragen | u | Mit Test, Bau-Lauf grün (30.11.)
 Gekochtes Gericht nach Gewicht aufteilen | ? | ? | ? | ? | ? | Topf wiegen, Portion wiegen: „280 g gegessen“ statt „0,37 Portionen“ | r | G-A9. Eigene Gerichte teilen heute nur nach Portionen
 Portion mit dem Tiefensensor messen | ? | ? | ? | ? | ? | Später prüfen. Enger wird die Spanne zuerst über Rückfragen („Milch oder Wasser?“) und „gegessen statt serviert“ | o | Vorbild SnapCalorie. Keine Pflicht, ganz hinten in der Reihenfolge
 ## Ziel und Plan
 Tagesziel als Überschuss | 3 | 3 Hauptzweck | 2 | 1 fürs Abnehmen | 1 | Ziel mit Überschuss, nach Appetit und Tempo | u |
 Ziel passt sich jede Woche ans echte Gewicht an | 3 | 3 wöchentlich | 3 bester | 0 | 0 | Wochen-Abgleich: ein Satz, zwei Gewichte, „übernehmen“ oder „beibehalten“ | u | Nie „weniger essen“ bei Essstörungs-Hinweis
 Echten Tagesbedarf aus Essen und Gewicht errechnen | ? | 3 aus Gewicht und Essen | 3 eigene Kurve | 0 | 0 | Aus Eingetragenem und Gewichtsverlauf den Bedarf schätzen, als ruhige Kurve zeigen und im Abgleich nutzen; bei dünner Datenlage: geschätzter Bedarf und keine Änderung | r | Vorbild MacroFactor. Heute rechnet der Abgleich nur mit dem Gewichtstrend gegen den Plan
-Fehlender Tag ist nie null | ? | ? | 3 Teiltage markieren, ausschließen | ? | ? | Vor dem Abgleich: „War der Tag vollständig eingetragen?“; nicht Eingetragenes zählt nie als „nichts gegessen“; zu wenige brauchbare Tage: Ziel bleibt | y | G-A3. Abgleich nutzt nur Gewichte und schweigt bei zu wenigen; Durchschnitt zählt nur eingetragene Tage (Test). Frage nach vollständigen Tagen fehlt
+Fehlender Tag ist nie null | ? | ? | 3 Teiltage markieren, ausschließen | ? | ? | Vor dem Abgleich: „War der Tag vollständig eingetragen?“; nicht Eingetragenes zählt nie als „nichts gegessen“; zu wenige brauchbare Tage: Ziel bleibt | u | G-A3. Frage „War gestern vollständig?“, unvollständige Tage zählen nicht, Ziel bleibt; mit Tests, Bau-Lauf grün (30.11.)
 Ziel sperren (mit Arzt oder Beratung vereinbart) | ? | ? | 3 manuell statt automatisch | ? | ? | Ein vereinbartes Ziel lässt sich sperren; der Abgleich überschreibt es nie | r | G-A4. Bisher nicht gebaut
 Ziel jederzeit selbst ändern | ? | ? | 3 eigener Bereich | 2 | 2 | Kalorien und Eiweiß im Profil verstellen, Fragebogen neu starten | u | Zielgewicht und Tempo nur über neuen Fragebogen
 Nach dem Zunehmen: Halten oder Pause | ? | 2 Aufbau und Abbau | 3 Aufbau, Halten, Abbau | 2 Halten als Ziel | 2 Halten als Ziel | „Gewicht halten“ oder „Ziel pausieren“ ohne neuen Fragebogen; die App drängt dann nicht weiter zum Auffüllen | r | G-A6. Bisher nicht gebaut
 Gewichtskurve mit Trend | 2 | 3 geglättete Wochenlinie | 3 | ? | ? | Trendlinie, Tageswerte als Punkte, Ziel-Linie | u |
 Kalorien und Eiweiß zuerst, Fett und Kohlenhydrate dahinter | 3 | 3 weitere Balken zuschaltbar | 2 | 2 | 2 | Ring mit Kalorien und Eiweiß vorn, Fett und Kohlenhydrate in den Details | y | Kalorien und Eiweiß stehen zuerst; Fett und Kohlenhydrate noch auf derselben Karte statt in den Details
 Wochenplan mit Einkaufsliste | 3 | ? | 0 | 2 | 0 | 7 Tage, Gericht tauschen, Einkaufsliste zum Abhaken und Teilen | u |
-Ausschlüsse gelten überall (ohne Fleisch, Milch, Nüsse) | 1 nur Allergen-Marken | ? | 0 | ? | 0 | Einmal wählen, gilt im Wochenplan, bei Auffüll-Ideen und Teller-Zugaben; Abneigungen werden nie vorgeschlagen | r | G-A19. Bisher gibt es gar keine Auswahl
+Ausschlüsse gelten überall (ohne Fleisch, Milch, Nüsse) | 1 nur Allergen-Marken | ? | 0 | ? | 0 | Einmal wählen, gilt im Wochenplan, bei Auffüll-Ideen und Teller-Zugaben; Abneigungen werden nie vorgeschlagen | u | G-A19. Auswahl im Profil, gilt für Wochenplan, Auffüll-Ideen und Zugaben; mit Test, Bau-Lauf grün (30.11.). War bis heute nicht geplant
 Rezepte „viel Energie, kleine Portion“ | 3 500 Rezepte | 2 fertige Tellerideen | 0 | 3 3.000, fürs Abnehmen | 0 | Gerichte und Auffüll-Ideen mit vielen Kalorien | y | Bisher 12 feste Gerichte und 10 Auffüll-Ideen
-Wochentage mit eigenen Zielwerten | ? | ? | 3 | ? | ? | Trainingstage antippen, dort Zuschlag in kcal; Ruhetage nie unter dem Grundziel | g | Gebaut, im Profil erreichbar, mit Tests; CI-Lauf steht aus
-Auswertung über Woche und Monat (Durchschnitt, erreichte Tage) | ? | 3 Wochenrückblick | 3 | 3 | ? | Wochen- und Monatsblick: Durchschnitt, Tage im Ziel | g | Gebaut, Karte im Fortschritt, mit Test; CI-Lauf steht aus
+Wochentage mit eigenen Zielwerten | ? | ? | 3 | ? | ? | Trainingstage antippen, dort Zuschlag in kcal; Ruhetage nie unter dem Grundziel | u | Mit Tests, Bau-Lauf grün (30.11.)
+Auswertung über Woche und Monat (Durchschnitt, erreichte Tage) | ? | 3 Wochenrückblick | 3 | 3 | ? | Wochen- und Monatsblick: Durchschnitt, Tage im Ziel | u | Mit Test, Bau-Lauf grün (30.11.)
 Vitamine und 100 Nährstoffe | 2 | ? | 3 | 2 | ? | Bewusst nicht: Ballast für die Zielperson | x |
 Wasser, Nahrungsergänzung abhaken | 2 | ? | 2 | 2 | ? | Bewusst nicht: lenkt vom Ziel ab | x |
 Fasten, Abnehm-Programme, Lektionen, Trainingsplan | ? | 0 kein Fastentimer | 2 Fastentage | 2 | ? | Bewusst nicht: falsche Richtung, lenkt ab | x |
@@ -112,14 +112,14 @@ Nach Testende ohne Abo bleibt alles lesbar | ? | ? | ? | ? | ? | Ohne Abo bleibe
 # Schutz
 ## Verantwortung
 Ab 18, Hinweis bei niedrigem Gewicht oder Essstörung | 0 | 0 auch Minderjährige | ? | 0 | 0 | Altersgrenze, Hilfe-Hinweis, nie „weniger essen“ | u | Bei keinem belegt
-Schutz greift überall | ? | ? | ? | ? | ? | Bei Hinweis auf Essstörung pausieren Erinnerungen, Auffüll-Vorschläge und jede Zielsteigerung | y | G-A18. Heute: nie „weniger“ im Abgleich, Hilfe-Karte; Erinnerungen, Vorschläge und Steigerung laufen weiter
+Schutz greift überall | ? | ? | ? | ? | ? | Bei Hinweis auf Essstörung pausieren Erinnerungen, Auffüll-Vorschläge und jede Zielsteigerung | u | G-A18. Im Schutzfall keine Erinnerungen, kein Zielvorschlag, neutrale Anzeige; mit Tests, Bau-Lauf grün (30.11.)
 Zahlenarme Ansicht | ? | ? | ? | ? | ? | Wahlweise „Mahlzeit notiert“ statt Zahlen, für alle, die das Zählen belastet | r | G-A13. Bisher nicht gebaut
 
 # Nischen-Zusatznutzen (das rechtfertigt die Spezialisierung)
 ## Hilfe für Wenig-Esser
 „So füllst du heute die Lücke“ mit drei Vorschlägen | 0 | 3 Ideen für die Restmenge | 0 | 0 | 0 | Drei Ideen passend zur Lücke, bei kleinem Appetit zuerst Trinkbares | u | Auch BulkMate und Klyo haben Vorschläge; mit Spanne und Schutz bei keinem belegt
 „Heute geht nur wenig“ | ? | 3 eigener Modus ohne Appetit | ? | ? | ? | Höchstens zwei kleine Vorschläge nach klein, kalt, weich, trinkbar oder ohne Kochen, aus eigenen gut vertragenen Speisen; „heute nichts vorschlagen“ gleichwertig | y | G-A2. Vorbild BulkMate, Klyo. Bei kleinem Appetit kommt Trinkbares zuerst (feste Liste); eigene Speisen und „heute nichts vorschlagen“ fehlen
-„Mach aus diesem Teller 200 kcal mehr“ | 0 | ? | 0 | 0 | 0 | Unter jedem Ergebnis Zugaben mit Zahl (Öl, Käse, Nüsse), passend zum Gericht, mit einem Tipp dazu eingetragen | g | Gebaut auf der Ergebnis-Seite, mit Test; CI-Lauf steht aus. In dieser Verbindung bei keinem belegt
+„Mach aus diesem Teller 200 kcal mehr“ | 0 | ? | 0 | 0 | 0 | Unter jedem Ergebnis Zugaben mit Zahl (Öl, Käse, Nüsse), passend zum Gericht, mit einem Tipp dazu eingetragen | u | Mit Test, Bau-Lauf grün (30.11.). In dieser Verbindung bei keinem belegt
 Wochen-Abgleich in einem Satz, ohne Fachwörter | 2 | 2 wöchentliche Anpassung | 2 | 0 | 0 | „Diese Woche +0,1 kg, Ziel war +0,3: ab morgen 150 kcal mehr“ | u |
 
 @widerspruch Riesige Lebensmittel-Datenbank (MyFitnessPal, Yazio, Fddb) gegen Ruhe und Klarheit (Cal AI, MacroFactor): Wir nehmen Foto, Satz, Strichcode, Etikett und eine offene Lebensmittel-Liste, später eine amtliche deutsche Liste, aber keine eigene Datenbank zum Durchstöbern.
