@@ -413,3 +413,5 @@
 "today.last.open" = "Compare in time travel";
 "timeline.mark.ok" = "Comparable";
 "plan.stat.month" = "Month";
+"level.raw.denser" = "Looks a little denser in this photo, no clear difference yet.";
+"level.raw.thinner" = "Looks a little thinner in this photo, no clear difference yet.";

@@ -24,6 +24,29 @@ struct HairResultView: View {
     @State private var saved = false
     @State private var celebrate = false
     @State private var showAsk = false
+    /// Nach dem Speichern steht dieser Check selbst in `checks`; für die Stufen-Rechnung nicht doppelt zählen.
+    @State private var savedCheck: HairCheck?
+    /// Zeitpunkt dieses Ergebnisses (fest, damit sich die Rechnung beim Neuzeichnen nicht verschiebt).
+    @State private var resultDate = Date()
+
+    /// Die eine Quelle für das Stufen-Wort je Zone (Messlatte Nr. 37): gleich wie Fahrplan, Liste und Arzt-Blatt.
+    private var held: [HairZone: DensityLevel] {
+        HairMath.heldLevels(new: analysis, date: resultDate, history: checks.filter { $0 !== savedCheck })
+    }
+
+    private var previousHeld: [HairZone: DensityLevel] {
+        guard let previous else { return [:] }
+        return HairMath.heldLevels(of: previous, in: checks.filter { $0 !== savedCheck })
+    }
+
+    /// Weicht die rohe Schätzung dieses Fotos von der gehaltenen Stufe ab, als Zusatz statt als neues Wort.
+    private func rawHint(_ zone: HairZone) -> String? {
+        guard let density = analysis.density(zone), let shown = held[zone] else { return nil }
+        let raw = DensityLevel(density)
+        if raw > shown { return T("level.raw.denser") }
+        if raw < shown { return T("level.raw.thinner") }
+        return nil
+    }
 
     private var previous: HairCheck? { checks.latestReliable }
 
@@ -169,7 +192,7 @@ struct HairResultView: View {
                     Spacer(minLength: 0)
                     // Kopf-Figur nur, wenn sich die Zonen unterscheiden; dreimal dieselbe Stufe sagt nichts.
                     if zonesDiffer {
-                        ScalpMap(density: { analysis.density($0) })
+                        ScalpMap(density: { held[$0]?.representative })
                             .frame(width: 118)
                     }
                 }
@@ -185,7 +208,7 @@ struct HairResultView: View {
     }
 
     private var zonesDiffer: Bool {
-        Set(analysis.visibleZones.map { DensityLevel($0.density) }).count > 1
+        Set(held.values).count > 1
     }
 
     private var confidence: some View {
@@ -211,8 +234,12 @@ struct HairResultView: View {
                         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                     Text(HairZone.allCases[index].title).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                     // Begründung der KI direkt unter dem eigenen Foto.
-                    if let density = analysis.density(HairZone.allCases[index]) {
-                        Text(DensityLevel(density).title).font(theme.font(.caption, weight: .semibold))
+                    if let level = held[HairZone.allCases[index]] {
+                        Text(level.title).font(theme.font(.caption, weight: .semibold))
+                    }
+                    if let hint = rawHint(HairZone.allCases[index]) {
+                        Text(hint).font(.caption2).foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                     }
                     if let comment = analysis.zones.first(where: { $0.zone == HairZone.allCases[index].rawValue })?.comment, !comment.isEmpty {
                         Text(comment).font(.caption2).foregroundStyle(.secondary)
@@ -296,7 +323,7 @@ struct HairResultView: View {
             VStack(alignment: .leading, spacing: 14) {
                 Text(T("result.zones")).font(theme.heading(.headline))
                 ForEach(HairZone.allCases) { zone in
-                    ZoneDots(zone: zone, value: analysis.density(zone), previous: previous?.density(zone),
+                    ZoneDots(zone: zone, value: held[zone]?.representative, previous: previousHeld[zone]?.representative,
                              comment: nil,
                              notComparable: analysis.comparable == "no")
                 }
@@ -437,7 +464,9 @@ struct HairResultView: View {
         let main = ImagePrep.resized(images[0], maxSide: 1280).jpegData(compressionQuality: 0.75)
         // Alle Zonen in guter Größe: sie werden später übereinander verglichen.
         let extras = images.dropFirst().prefix(2).compactMap { ImagePrep.resized($0, maxSide: 1024).jpegData(compressionQuality: 0.7) }
-        context.insert(HairCheck(photo: main, extraPhotos: Array(extras), analysis: analysis))
+        let check = HairCheck(date: resultDate, photo: main, extraPhotos: Array(extras), analysis: analysis)
+        savedCheck = check
+        context.insert(check)
         if adoptCare, !analysis.carePlan.isEmpty, var plan = planStore.plan {
             plan.adopt(analysis.carePlan)
             planStore.plan = plan

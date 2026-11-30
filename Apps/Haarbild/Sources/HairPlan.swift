@@ -229,37 +229,85 @@ enum HairMath {
         let counts: Bool
     }
 
-    /// Stufen fürs Diagramm, die dem Ergebnis nie widersprechen (Messlatte Nr. 37/38):
-    /// Eine Zone wechselt die Stufe nur, wenn das Ergebnis dieses Checks gegenüber dem vorigen belastbaren Check
-    /// „dichter“ oder „lichter“ sagt und diese Zone sich in dieselbe Richtung deutlich (ab 1,5) verändert hat.
-    /// Sonst bleibt die bisherige Stufe stehen. Nicht zählende Checks erscheinen grau auf der bisherigen Stufe.
-    /// - Parameter checks: in zeitlicher Reihenfolge (älteste zuerst).
-    static func chartPoints(_ checks: [HairCheck]) -> [ChartPoint] {
-        var points: [ChartPoint] = []
+    /// Ein Eintrag für die Stufen-Rechnung: Datum, Auswertung und ob der Check für den Verlauf zählt.
+    struct LevelEntry {
+        let date: Date
+        let analysis: HairAnalysis
+        let counts: Bool
+    }
+
+    /// Die eine Quelle für die gezeigte Stufe je Check und Zone (Messlatte Nr. 37/38). Ergebnis, Heute, Liste,
+    /// Zeitreise, Fahrplan, Arzt-Blatt und Teilen zeigen alle dieses Wort.
+    /// Eine Zone wechselt die Stufe nur, wenn das Gesamturteil dieses Checks gegenüber dem vorigen belastbaren Check
+    /// „dichter“ oder „lichter“ ist und die Zone sich in dieselbe Richtung deutlich (ab 1,5) verändert hat.
+    /// Sonst bleibt die bisherige Stufe stehen. Nicht zählende Checks behalten die bisherige Stufe.
+    /// - Parameter entries: in zeitlicher Reihenfolge (älteste zuerst). Rückgabe: eine Zuordnung je Eintrag.
+    static func heldLevels(_ entries: [LevelEntry]) -> [[HairZone: DensityLevel]] {
+        var result: [[HairZone: DensityLevel]] = []
         var shown: [HairZone: DensityLevel] = [:]
         var lastReliable: HairAnalysis?
-        for check in checks {
-            guard let analysis = check.analysis else { continue }
-            guard check.countsForTrend else {
+        for entry in entries {
+            let analysis = entry.analysis
+            guard entry.counts else {
+                var held: [HairZone: DensityLevel] = [:]
                 for zone in HairZone.allCases {
-                    if let level = shown[zone] { points.append(ChartPoint(date: check.date, zone: zone, level: level, counts: false)) }
+                    // Noch keine Stufe (erster Check nicht vergleichbar): die eigene Schätzung, aber sie zählt nicht.
+                    held[zone] = shown[zone] ?? analysis.density(zone).map(DensityLevel.init)
                 }
+                result.append(held.filter { analysis.density($0.key) != nil || shown[$0.key] != nil })
                 continue
             }
             let verdict = verdict(from: lastReliable, to: analysis)
+            var current: [HairZone: DensityLevel] = [:]
             for zone in HairZone.allCases {
                 guard let density = analysis.density(zone) else { continue }
-                if let current = shown[zone], let before = lastReliable?.density(zone) {
+                if let held = shown[zone], let before = lastReliable?.density(zone) {
                     let zoneTrend = trend(density - before)
                     let candidate = DensityLevel(density)
-                    if verdict == .denser, zoneTrend == .up, candidate > current { shown[zone] = candidate }
-                    if verdict == .thinner, zoneTrend == .down, candidate < current { shown[zone] = candidate }
-                } else if shown[zone] == nil {
+                    if verdict == .denser, zoneTrend == .up, candidate > held { shown[zone] = candidate }
+                    if verdict == .thinner, zoneTrend == .down, candidate < held { shown[zone] = candidate }
+                } else if shown[zone] == nil || lastReliable?.density(zone) == nil {
                     shown[zone] = DensityLevel(density)
                 }
-                if let level = shown[zone] { points.append(ChartPoint(date: check.date, zone: zone, level: level, counts: true)) }
+                current[zone] = shown[zone]
             }
+            result.append(current)
             lastReliable = analysis
+        }
+        return result
+    }
+
+    static func entries(_ checks: [HairCheck]) -> [LevelEntry] {
+        checks.compactMap { check in
+            check.analysis.map { LevelEntry(date: check.date, analysis: $0, counts: check.countsForTrend) }
+        }
+    }
+
+    /// Gezeigte Stufen eines gespeicherten Checks, gerechnet über alle Checks bis zu ihm.
+    static func heldLevels(of check: HairCheck, in checks: [HairCheck]) -> [HairZone: DensityLevel] {
+        let history = checks.filter { $0.date <= check.date }.sorted { $0.date < $1.date }
+        return heldLevels(entries(history)).last ?? [:]
+    }
+
+    /// Gezeigte Stufen für ein neues, noch nicht gespeichertes Ergebnis.
+    static func heldLevels(new analysis: HairAnalysis, date: Date = .now, history checks: [HairCheck]) -> [HairZone: DensityLevel] {
+        let history = checks.filter { $0.date < date }.sorted { $0.date < $1.date }
+        let entry = LevelEntry(date: date, analysis: analysis, counts: analysis.countsForTrend)
+        return heldLevels(entries(history) + [entry]).last ?? [:]
+    }
+
+    /// Stufen fürs Diagramm, aus derselben Quelle wie alle anderen Ansichten.
+    /// - Parameter checks: in zeitlicher Reihenfolge (älteste zuerst).
+    static func chartPoints(_ checks: [HairCheck]) -> [ChartPoint] {
+        let list = entries(checks)
+        let levels = heldLevels(list)
+        var points: [ChartPoint] = []
+        for (entry, held) in zip(list, levels) {
+            for zone in HairZone.allCases {
+                if let level = held[zone] {
+                    points.append(ChartPoint(date: entry.date, zone: zone, level: level, counts: entry.counts))
+                }
+            }
         }
         return points
     }
