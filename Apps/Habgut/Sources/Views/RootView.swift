@@ -98,6 +98,13 @@ enum ScreenshotSupport {
         return try? JSONDecoder().decode(InventoryAnalysis.self, from: data)
     }
 
+    /// Freies Beispielfoto aus Resources/DemoPhotos (nur Beispiel und Bildschirmfotos), Herkunft in LIZENZEN.md dort.
+    static func demoPhoto(_ name: String) -> Data? {
+        let url = Bundle.main.url(forResource: name, withExtension: "jpg")
+            ?? Bundle.main.url(forResource: name, withExtension: "jpg", subdirectory: "DemoPhotos")
+        return url.flatMap { try? Data(contentsOf: $0) }
+    }
+
     static func seedIfRequested(context: ModelContext, badges: BadgeStore) {
         guard UserDefaults.standard.bool(forKey: "seedDemo"),
               ((try? context.fetchCount(FetchDescriptor<Item>())) ?? 0) == 0,
@@ -112,11 +119,13 @@ enum ScreenshotSupport {
         let calendar = Calendar.current
         func monthsAgo(_ months: Int) -> Date { calendar.date(byAdding: .month, value: -months, to: .now) ?? .now }
 
-        // Wohnzimmer: Liste aus dem Beispiel-Ergebnis, zwei Stücke mit Beleg.
+        // Wohnzimmer: Liste aus dem Beispiel-Ergebnis zum echten Beispielfoto, zwei Stücke mit Beleg.
+        // Wie in der App selbst bekommt jeder Eintrag aus dem Raumfoto dieses Foto.
+        let roomPhoto = demoPhoto("demo-scan").flatMap(UIImage.init(data:)).flatMap { Photo.small($0) }
         let living = room(.living)
         living.lastScanAt = calendar.date(byAdding: .day, value: -2, to: .now)
         for (index, detected) in demo.items.enumerated() {
-            let item = Item(detected: detected, photo: DemoArt.item(detected.kind, seed: index))
+            let item = Item(detected: detected, photo: roomPhoto ?? DemoArt.item(detected.kind, seed: index))
             if index == 0 {
                 item.purchasePrice = 1_290
                 item.purchaseDate = monthsAgo(30)
@@ -140,16 +149,23 @@ enum ScreenshotSupport {
         laptop.ownNewValue = 1_199
         laptop.purchasePrice = 1_249
         laptop.purchaseDate = monthsAgo(8)
-        laptop.photo = DemoArt.item(.electronics, seed: 7)
+        laptop.photo = demoPhoto("demo-schreibtisch") ?? DemoArt.item(.electronics, seed: 7)
         context.insert(laptop)
         laptop.room = office
         let desk = Item(name: T("demo.desk"), category: .furniture)
         desk.aiLow = 380
         desk.aiHigh = 520
         desk.aiConfidence = "medium"
-        desk.photo = DemoArt.item(.furniture, seed: 8)
+        desk.photo = demoPhoto("demo-schreibtisch") ?? DemoArt.item(.furniture, seed: 8)
         context.insert(desk)
         desk.room = office
+        let shelf = Item(name: T("demo.shelf"), category: .furniture)
+        shelf.aiLow = 250
+        shelf.aiHigh = 500
+        shelf.aiConfidence = "medium"
+        shelf.photo = demoPhoto("demo-regal") ?? DemoArt.item(.furniture, seed: 3)
+        context.insert(shelf)
+        shelf.room = office
 
         // Schlafzimmer: Ring als Wertsache, ohne Beleg.
         let bedroom = room(.bedroom)
@@ -158,9 +174,15 @@ enum ScreenshotSupport {
         ring.aiHigh = 1_400
         ring.aiConfidence = "low"
         ring.aiValuable = true
-        ring.photo = DemoArt.item(.jewelryWatches, seed: 9)
+        ring.photo = demoPhoto("demo-ring") ?? DemoArt.item(.jewelryWatches, seed: 9)
         context.insert(ring)
         ring.room = bedroom
+        let lamp = Item(name: T("demo.lamp"), category: .decor)
+        lamp.purchasePrice = 89
+        lamp.purchaseDate = monthsAgo(40)
+        lamp.photo = demoPhoto("demo-stehlampe") ?? DemoArt.item(.decor, seed: 4)
+        context.insert(lamp)
+        lamp.room = bedroom
 
         try? context.save()
         let all = (try? context.fetch(FetchDescriptor<Room>())) ?? []

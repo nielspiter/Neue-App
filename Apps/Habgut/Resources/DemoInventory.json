@@ -1,17 +1,101 @@
 {
-  "is_household": true,
-  "scene": "room",
-  "room_guess": "living",
-  "items": [
-    {"name": "Sofa, 3-Sitzer, Stoff grau", "category": "furniture", "brand_model": "", "quantity": 1, "condition": "good", "new_value_low": 900, "new_value_high": 1400, "confidence": "high", "reason": "Breites Stoffsofa mit Holzfüßen, typische Mittelklasse im Möbelhaus.", "valuable": false, "serial_hint": ""},
-    {"name": "LED-Fernseher, etwa 55 Zoll", "category": "electronics", "brand_model": "", "quantity": 1, "condition": "good", "new_value_low": 550, "new_value_high": 900, "confidence": "medium", "reason": "Flacher Fernseher dieser Größe kostet neu meist zwischen 550 und 900 €; Marke nicht erkennbar.", "valuable": false, "serial_hint": "Typenschild hinten am Gerät, meist unten rechts"},
-    {"name": "Bücherregal, weiß, 5 Fächer", "category": "furniture", "brand_model": "", "quantity": 2, "condition": "used", "new_value_low": 80, "new_value_high": 140, "confidence": "high", "reason": "Einfaches Regal aus beschichteter Spanplatte, häufige Bauart.", "valuable": false, "serial_hint": ""},
-    {"name": "Bücher, Taschenbuch und gebunden", "category": "books_media", "brand_model": "", "quantity": 60, "condition": "used", "new_value_low": 10, "new_value_high": 18, "confidence": "low", "reason": "Etwa 60 Bücher sichtbar; Neupreis je Buch geschätzt.", "valuable": false, "serial_hint": ""},
-    {"name": "Couchtisch, Holz", "category": "furniture", "brand_model": "", "quantity": 1, "condition": "good", "new_value_low": 150, "new_value_high": 300, "confidence": "medium", "reason": "Massiv wirkende Tischplatte, mittlere Preisklasse.", "valuable": false, "serial_hint": ""},
-    {"name": "Stehlampe", "category": "decor", "brand_model": "", "quantity": 1, "condition": "good", "new_value_low": 60, "new_value_high": 120, "confidence": "medium", "reason": "Schlichte Metall-Stehlampe mit Stoffschirm.", "valuable": false, "serial_hint": ""},
-    {"name": "Teppich, etwa 160 × 230 cm", "category": "textiles", "brand_model": "", "quantity": 1, "condition": "used", "new_value_low": 120, "new_value_high": 260, "confidence": "low", "reason": "Kurzflor-Teppich, Material auf dem Foto nicht sicher erkennbar.", "valuable": false, "serial_hint": ""}
-  ],
-  "missed_hint": "Inhalt von Schränken und Schubladen ist nicht zu sehen; trag ihn von Hand nach.",
-  "confidence": "medium",
-  "note": ""
+ "is_household": true,
+ "scene": "room",
+ "room_guess": "living",
+ "items": [
+  {
+   "name": "Sofa, 3-Sitzer, Samt blau",
+   "category": "furniture",
+   "brand_model": "",
+   "quantity": 1,
+   "condition": "good",
+   "new_value_low": 800,
+   "new_value_high": 1300,
+   "confidence": "high",
+   "reason": "Dreisitzer mit Samtbezug und Holzfüßen, typische Mittelklasse im Möbelhaus.",
+   "valuable": false,
+   "serial_hint": ""
+  },
+  {
+   "name": "Flachbildfernseher, etwa 50 Zoll",
+   "category": "electronics",
+   "brand_model": "",
+   "quantity": 1,
+   "condition": "good",
+   "new_value_low": 450,
+   "new_value_high": 750,
+   "confidence": "medium",
+   "reason": "Flacher Fernseher dieser Größe kostet neu meist zwischen 450 und 750 €; Marke nicht erkennbar.",
+   "valuable": false,
+   "serial_hint": "Typenschild hinten am Gerät, meist unten rechts"
+  },
+  {
+   "name": "Lowboard, weiß, lang",
+   "category": "furniture",
+   "brand_model": "",
+   "quantity": 1,
+   "condition": "good",
+   "new_value_low": 300,
+   "new_value_high": 600,
+   "confidence": "high",
+   "reason": "Langes, grifflos wirkendes Lowboard aus beschichteter Platte.",
+   "valuable": false,
+   "serial_hint": ""
+  },
+  {
+   "name": "Schalensessel, weiß",
+   "category": "furniture",
+   "brand_model": "",
+   "quantity": 1,
+   "condition": "good",
+   "new_value_low": 120,
+   "new_value_high": 400,
+   "confidence": "medium",
+   "reason": "Kunststoffschale auf Holzbeinen; Nachbauten günstig, Originale deutlich teurer. Ob Original, ist am Foto nicht zu sehen.",
+   "valuable": false,
+   "serial_hint": "Prägung oder Etikett unter der Sitzschale"
+  },
+  {
+   "name": "Stehlampe, schlank",
+   "category": "decor",
+   "brand_model": "",
+   "quantity": 1,
+   "condition": "good",
+   "new_value_low": 40,
+   "new_value_high": 150,
+   "confidence": "medium",
+   "reason": "Einfache Stehlampe mit schmalem Fuß, im Hintergrund.",
+   "valuable": false,
+   "serial_hint": ""
+  },
+  {
+   "name": "Zimmerpflanzen mit Töpfen",
+   "category": "decor",
+   "brand_model": "",
+   "quantity": 6,
+   "condition": "good",
+   "new_value_low": 15,
+   "new_value_high": 40,
+   "confidence": "low",
+   "reason": "Etwa 6 Pflanzen am Fenster und auf dem Lowboard sichtbar; Preis je Pflanze mit Topf geschätzt.",
+   "valuable": false,
+   "serial_hint": ""
+  },
+  {
+   "name": "Vorhänge, gemustert",
+   "category": "textiles",
+   "brand_model": "",
+   "quantity": 2,
+   "condition": "good",
+   "new_value_low": 30,
+   "new_value_high": 80,
+   "confidence": "low",
+   "reason": "Zwei Vorhangschals am Fenster; Stoff und Größe nur grob erkennbar.",
+   "valuable": false,
+   "serial_hint": ""
+  }
+ ],
+ "missed_hint": "Was in Schränken und im Lowboard liegt, ist nicht zu sehen. Ein Foto mit offenen Türen hilft.",
+ "confidence": "medium",
+ "note": ""
 }

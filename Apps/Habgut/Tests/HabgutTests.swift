@@ -19,9 +19,9 @@ final class HabgutTests: XCTestCase {
         XCTAssertTrue(analysis.isUsable)
         XCTAssertEqual(analysis.room, .living)
         XCTAssertGreaterThanOrEqual(analysis.items.count, 5)
-        // Bücher: 60 Stück zu 10–18 € = 600–1.080 €.
-        let books = try XCTUnwrap(analysis.items.first { $0.kind == .booksMedia })
-        XCTAssertEqual(books.range, ValueRange(low: 600, high: 1_080))
+        // Pflanzen: 6 Stück zu 15–40 € = 90–240 €.
+        let plants = try XCTUnwrap(analysis.items.first { $0.quantity == 6 })
+        XCTAssertEqual(plants.range, ValueRange(low: 90, high: 240))
     }
 
     func testNotUsableWithoutItems() throws {
@@ -151,18 +151,18 @@ final class HabgutTests: XCTestCase {
         XCTAssertEqual(laptop.valueText, Euro.euro(1_199))
         XCTAssertTrue(sofa.valueText.hasPrefix(T("approx.label")))
 
-        // „60 × Bücher“ aus dem Foto: etwa, im PDF und in der Tabelle geschätzt, bis bestätigt.
+        // „6 × Pflanzen“ aus dem Foto: etwa, im PDF und in der Tabelle geschätzt, bis bestätigt.
         let sample = try demo()
-        let detected = try XCTUnwrap(sample.items.first { $0.quantity == 60 })
+        let detected = try XCTUnwrap(sample.items.first { $0.quantity == 6 })
         let books = Item(detected: detected, photo: nil)
         XCTAssertTrue(books.isCountEstimated)
         XCTAssertTrue(books.titleWithCount("Bücher").hasPrefix(T("approx.label")))
         XCTAssertTrue(Totals(items: [books]).openNote != nil)
         let section = Export.Section(title: "Wohnzimmer", items: [books])
-        XCTAssertTrue(Export.csv(sections: [section]).contains(T("qty.about.cell", "60")))
+        XCTAssertTrue(Export.csv(sections: [section]).contains(T("qty.about.cell", "6")))
         books.quantityConfirmed = true
-        XCTAssertEqual(books.titleWithCount("Bücher"), "60 × Bücher")
-        XCTAssertFalse(Export.csv(sections: [section]).contains(T("qty.about.cell", "60")))
+        XCTAssertEqual(books.titleWithCount("Bücher"), "6 × Bücher")
+        XCTAssertFalse(Export.csv(sections: [section]).contains(T("qty.about.cell", "6")))
         let single = Item(detected: try XCTUnwrap(sample.items.first { $0.quantity == 1 }), photo: nil)
         XCTAssertFalse(single.isCountEstimated)
         // Die geschätzte Anzahl übersteht die Sicherung.
