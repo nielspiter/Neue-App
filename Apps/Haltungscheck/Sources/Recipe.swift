@@ -86,6 +86,8 @@ enum AppRecipe {
             // Letztes Foto derselben Übung durchscheinend in der Kamera: gleiche Position, vergleichbarer Verlauf.
             // Beim ersten Mal ein Umriss, wie man stehen soll (seitlich, ganzer Körper im Bild).
             referenceImages: [previous.flatMap { $0.photo }.flatMap(UIImage.init(data:)) ?? OutlineArt.image(for: exercise)],
+            // Neigungsanzeige in der Kamera: schräg gehaltenes iPhone verzerrt die Gelenkwinkel.
+            showsLevel: true,
             context: { analysisContext(exercise: exercise, plan: plan, previous: previous) }
         )
     }
