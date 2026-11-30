@@ -23,6 +23,18 @@ export const SENDER_KINDS = [
 /** Wofür ein Laie typischerweise Hilfe bekommt (steuert die Liste der Beratungsstellen in der App). */
 export const HELP_TOPICS = ["consumer", "debt", "tenancy", "social", "tax", "labour", "general"] as const;
 
+/** Eine Frist, wie sie im Brief steht. Das Ende rechnet die App selbst. */
+const DEADLINE = obj({
+  date: str,
+  kind: oneOf("respond", "pay", "appear", "submit_documents", "objection", "other", "none"),
+  description: str,
+  is_estimated: bool,
+  basis: oneOf("fixed_date", "after_receipt", "after_letter_date", "none"),
+  period_amount: num,
+  period_unit: oneOf("days", "weeks", "months", "none"),
+  quote: str,
+});
+
 const COUNTRIES: Record<string, string> = { DE: "Germany", AT: "Austria", CH: "Switzerland" };
 
 /** Behördenbrief-Erklärer: Brief fotografieren, verstehen, Frist und nächste Schritte, Antwortentwurf. */
@@ -42,19 +54,11 @@ export const recipe: AnalysisRecipe = {
     summary: str,
     key_points: arr(str),
     if_ignored: str,
-    deadline: obj({
-      date: str,
-      kind: oneOf("respond", "pay", "appear", "submit_documents", "objection", "other", "none"),
-      description: str,
-      is_estimated: bool,
-      basis: oneOf("fixed_date", "after_receipt", "after_letter_date", "none"),
-      period_amount: num,
-      period_unit: oneOf("days", "weeks", "months", "none"),
-      quote: str,
-    }),
+    deadline: DEADLINE,
+    other_deadlines: arr(DEADLINE),
     urgency: oneOf("low", "medium", "high"),
-    amounts: arr(obj({ label: str, value: num, currency: str })),
-    references: arr(obj({ label: str, value: str })),
+    amounts: arr(obj({ label: str, value: num, currency: str, uncertain: bool })),
+    references: arr(obj({ label: str, value: str, uncertain: bool })),
     steps: arr(obj({ title: str, detail: str })),
     reply: obj({ needed: bool, subject: str, body: str }),
     terms: arr(obj({ term: str, meaning: str })),
@@ -85,10 +89,12 @@ What to return:
   - date as YYYY-MM-DD: for fixed_date the printed date. For a period, your best estimate (in Germany a posted notice counts as received 4 days after the letter date; in Austria and Switzerland assume 3 days), and set is_estimated to true. If there is no deadline, date "" and kind "none".
   - description: one plain sentence what must be done by then. Do not repeat the calculation.
   - If you find no deadline, never suggest that nothing needs to be done; the app tells the user to read the whole letter.
+  - If the letter clearly sets a deadline but you cannot read the sentence word for word (blurred, folded, cut off), keep kind and basis, leave quote "" and say so in note. Never paraphrase or reconstruct a quote: without a quote the app shows "deadline not found" instead of a number.
+- other_deadlines: every further deadline in the same letter that has its own rule, in the same format as deadline, each with its own word-for-word quote (e.g. the objection period from the notice on legal remedies next to the payment period). Do not repeat the main deadline. Empty list if there is only one.
 - urgency: high if money must be paid soon, a deadline is within 14 days, there is a court, enforcement, termination, eviction, benefit cut or dunning; medium if a reply or documents are needed; low if it is only information.
-- amounts: every sum that matters (to pay, refund, new rent, benefit amount) with a short label; currency as ISO code. Empty list if none.
+- amounts: every sum that matters (to pay, refund, new rent, benefit amount) with a short label; currency as ISO code. Empty list if none. uncertain: true if a digit is not clearly readable; the app then asks the reader to check the letter.
 - scam_signs: concrete warning signs that this letter may be fake or a scam, each as one short plain sentence: payment to a private or foreign account for an authority, gift cards or crypto, a link or QR code to "verify" data, threats of arrest or immediate seizure, unusual time pressure (24 hours), spelling errors in the letterhead, missing file number, sender name not matching the account holder. Only signs you actually see. Empty list if none. Never call a letter fake; only list the signs.
-- references: the identifiers the reader needs when replying or paying (file number / Aktenzeichen, tax number, customer number, BG number, invoice number, IBAN of the recipient, payment reference). Copy exactly as printed. Never invent.
+- references: the identifiers the reader needs when replying or paying (file number / Aktenzeichen, tax number, customer number, BG number, invoice number, IBAN of the recipient, payment reference). Copy exactly as printed. Never invent. uncertain: true if any character is not clearly readable (then the app does not offer it for copying until the reader has checked it).
 - steps: 2 to 5 concrete next steps in order, like a parcel-tracking plan. title: at most 5 words, starting with a verb ("Unterlagen sammeln"). detail: one or two sentences, practical (what to collect, whom to call, what to write). The last step is usually filing the letter or waiting for the answer. For information-only letters: check, then file.
 - reply: needed true if writing back makes sense (objection, sending documents, asking for an extension or instalments, explaining). Then subject and body are a short, polite, formal letter in the language of the original letter (usually German), ready to send. Use placeholders in square brackets for what you do not know: [Vorname Nachname], [Adresse], [Datum], [Unterschrift]. Include the references in the subject line. For an objection, keep it general ("Hiermit lege ich gegen den Bescheid vom ... fristgerecht Widerspruch ein. Die Begründung reiche ich nach.") and do not invent reasons. If not needed: needed false, empty strings.
 - terms: 2 to 6 difficult words from the letter with a one-sentence plain meaning (e.g. "Bescheid", "Säumniszuschlag", "Bedarfsgemeinschaft"). Keep the term as written in the letter.

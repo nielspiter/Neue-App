@@ -61,6 +61,8 @@ extension Meal {
         case list
         /// Eigene Zahl des Nutzers.
         case own
+        /// Eigenes Gericht aus Zutaten (Packungswerte oder eigene Zahlen), auf dem iPhone gerechnet.
+        case recipe
     }
 
     var origin: Origin {
@@ -95,6 +97,7 @@ extension Meal {
         case .package: return T("origin.package")
         case .list: return T("origin.list")
         case .own: return T("origin.own")
+        case .recipe: return T("origin.recipe")
         }
     }
 
@@ -105,6 +108,7 @@ extension Meal {
         case .package: return "barcode"
         case .list: return "function"
         case .own: return "person.fill"
+        case .recipe: return "frying.pan"
         }
     }
 }

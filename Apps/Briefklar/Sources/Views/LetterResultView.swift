@@ -50,7 +50,7 @@ struct LetterResultView: View {
             }
             .sheet(isPresented: $showCalendar) {
                 if let date = plan.date {
-                    CalendarSheet(title: T("calendar.title", analysis.subject), date: date,
+                    CalendarSheet(title: T(plan.isEstimated ? "calendar.title.open" : "calendar.title", analysis.subject), date: date,
                                   notes: analysis.deadline.description) { showCalendar = false }
                         .ignoresSafeArea()
                 }
@@ -80,15 +80,18 @@ struct LetterResultView: View {
     }
 
     private var content: some View {
+        ScrollViewReader { reader in
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 LetterHeader(analysis: analysis)
                     .padding(.top, 4)
+                // Das Wichtigste in einem Satz ganz oben, die Frage nach dem Ankunftstag klein darunter.
+                OneSentenceCard(sentence: analysis.inOneSentence)
                 if let question, !analysis.answer.isEmpty {
                     AnswerCard(question: question, answer: analysis.answer)
                 }
                 ScamCard(signs: ScamCheck.signs(for: analysis))
-                if plan.asksForReceipt {
+                if plan.asksForReceipt || otherPlans.contains(where: \.asksForReceipt) {
                     ReceiptCard(receivedAt: $receivedAt, confirmed: $receiptConfirmed, letterDate: analysis.dateOfLetter)
                 }
                 DeadlineBanner(
@@ -98,16 +101,27 @@ struct LetterResultView: View {
                     isEstimated: plan.isEstimated,
                     calculation: plan.calculation,
                     quote: analysis.deadline.quote,
-                    onCalendar: { showCalendar = true }
+                    onCalendar: { showCalendar = true },
+                    kindLabel: analysis.otherDeadlines.isEmpty ? nil : Letters.deadlineKindLabel(analysis.deadline.kind),
+                    missingQuote: plan.missingQuote,
+                    onReply: analysis.reply.needed ? { withAnimation { reader.scrollTo("reply", anchor: .top) } } : nil
                 )
-                PlainWordsCard(analysis: analysis)
+                // Weitere Fristen getrennt, je mit eigener Stelle und Rechnung.
+                ForEach(Array(zip(analysis.otherDeadlines, otherPlans).enumerated()), id: \.offset) { _, pair in
+                    DeadlineBanner(deadline: pair.1.date, description: pair.0.description, urgency: analysis.urgencyLevel,
+                                   isEstimated: pair.1.isEstimated, calculation: pair.1.calculation, quote: pair.0.quote,
+                                   kindLabel: Letters.deadlineKindLabel(pair.0.kind), missingQuote: pair.1.missingQuote)
+                }
+                PlainWordsCard(analysis: analysis, showsSentence: false)
                 if !analysis.steps.isEmpty {
                     SectionHeader(T("result.steps"), trailing: T("result.steps.count", analysis.steps.count))
                     RoadmapView(steps: previewSteps)
                 }
                 Group {
                     FactsCard(amounts: analysis.amounts, references: analysis.references)
+                        .id("facts")
                     ReplyCard(analysis: analysis, onUsed: { badges.evaluate("replied", when: true) })
+                        .id("reply")
                     TermsCard(terms: analysis.terms)
                     HelpCard(help: analysis.help)
                 }
@@ -115,14 +129,23 @@ struct LetterResultView: View {
                     Label(analysis.note, systemImage: "exclamationmark.bubble")
                         .font(theme.font(.footnote)).foregroundStyle(.secondary)
                 }
-                if !isDemo {
-                    AskCard(asksLeft: asksLeft, suggestions: [T("ask.suggest.1"), T("ask.suggest.2"), T("ask.suggest.3")], onAsk: onAsk)
+                if !isDemo || ScreenshotSupport.showsAsk {
+                    AskCard(asksLeft: max(asksLeft, ScreenshotSupport.showsAsk ? 2 : 0),
+                            suggestions: [T("ask.suggest.1"), T("ask.suggest.2"), T("ask.suggest.3")], onAsk: onAsk)
+                        .id("ask")
                 }
                 if isDemo { DemoPill() }
                 LegalNote()
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
+        }
+        .task {
+            // Nur für Bildschirmfotos (`-shotFocus ask|facts|deadlines`).
+            guard let focus = ScreenshotSupport.focus else { return }
+            try? await Task.sleep(for: .milliseconds(500))
+            reader.scrollTo(focus, anchor: .top)
+        }
         }
         .safeAreaInset(edge: .bottom) {
             Button {
@@ -134,6 +157,12 @@ struct LetterResultView: View {
             .padding(.horizontal, 20)
             .padding(.vertical, 10)
             .background(.bar)
+        }
+    }
+
+    private var otherPlans: [DeadlineRules.Plan] {
+        analysis.otherDeadlines.map {
+            DeadlineRules.plan(for: $0, letterDate: analysis.dateOfLetter, receivedAt: receiptConfirmed ? receivedAt : nil)
         }
     }
 

@@ -40,7 +40,11 @@ enum ScreenshotSupport {
             ]),
             now: Calendar.current.date(byAdding: .day, value: -30, to: .now) ?? .now
         )
-        planStore.plan = plan
+        var withTraining = plan
+        // Trainingstage Mo, Mi, Fr mit 250 kcal mehr: zeigt Wochentage mit eigenem Ziel auf Profil und Wochenplan.
+        withTraining.trainingWeekdays = [2, 4, 6]
+        withTraining.trainingExtraKcal = 250
+        planStore.plan = withTraining
         // Hilfe-Karte: nur der Plan wird ersetzt, Mahlzeiten aus früheren Bildschirmfotos bleiben.
         guard existing == 0 else { return }
         let calendar = Calendar.current
@@ -69,6 +73,12 @@ enum ScreenshotSupport {
         }
         context.insert(BodyMeasure(date: calendar.date(byAdding: .day, value: -28, to: .now) ?? .now, arm: 31.5, chest: 92, waist: 76, thigh: 51))
         context.insert(BodyMeasure(date: calendar.date(byAdding: .day, value: -1, to: .now) ?? .now, arm: 33, chest: 95, waist: 77, thigh: 53.5))
+        // Ein eigenes Gericht für „Meine Gerichte“ im Blatt „Schnell eintragen“.
+        context.insert(OwnDish(name: T("shot.dish"), portions: 4, items: [
+            OwnDishMath.item(name: T("shot.dish.rice"), grams: 300, kcal100: 350, protein100: 7),
+            MealItem(name: T("shot.dish.mince"), grams: 500, kcal: 1250, protein: 100, carbs: 0, fat: 95),
+            OwnDishMath.item(name: T("shot.dish.beans"), grams: 400, kcal100: 90, protein100: 6)
+        ]))
         // Fortschrittsfotos für den Vergleich: neutrale Beispielbilder ohne Person (Gegenprüfung 29.11.), deutlich beschriftet.
         for (offset, shade) in [(-28, 0.55), (-1, 0.75)] {
             if let jpeg = neutralSample(shade: shade, label: T("photos.sample")), let name = ProgressPhotoFiles.standard.save(jpeg) {
@@ -76,7 +86,7 @@ enum ScreenshotSupport {
             }
         }
         try? context.save()
-        Achievements.evaluate(context: context, badges: badges, plan: plan)
+        Achievements.evaluate(context: context, badges: badges, plan: withTraining)
         badges.justUnlocked = nil
     }
 

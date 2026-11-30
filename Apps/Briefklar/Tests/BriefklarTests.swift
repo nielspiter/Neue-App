@@ -177,4 +177,60 @@ final class BriefklarTests: XCTestCase {
         letter.scamSignsRaw = ["Zahlung per Gutschein verlangt"]
         XCTAssertEqual(ScamCheck.signs(for: letter, country: "DE").count, 2)
     }
+
+    // MARK: - Urteil Briefklar 1: offene Frist, getrennte Fristen, keine Zahl ohne Stelle, unsichere Werte
+
+    /// Messlatte Nr. 37: Ohne bestätigten Ankunftstag bleibt die Frist überall „voraussichtlich“ und neutral.
+    func testDeadlineStaysOpenUntilReceiptConfirmed() throws {
+        let analysis = try demo()
+        let item = LetterCase(analysis: analysis, pages: [])
+        XCTAssertNotNil(item.deadline)
+        XCTAssertTrue(item.deadlineIsOpen)
+        XCTAssertEqual(Letters.deadlineText(item), T("deadline.probably.short", try XCTUnwrap(item.deadline).formatted(.dateTime.day().month(.abbreviated))))
+        let confirmed = LetterCase(analysis: analysis, pages: [], receivedAt: day("2026-11-24"))
+        XCTAssertFalse(confirmed.deadlineIsOpen)
+        XCTAssertFalse(try XCTUnwrap(Letters.deadlineText(confirmed)).contains(T("deadline.probably.short", "")))
+    }
+
+    /// Messlatte Nr. 38: Fehlt die wörtliche Stelle, rechnet die App keine Zahl.
+    func testNoQuoteMeansNoNumber() throws {
+        var analysis = try demo()
+        analysis.deadline.quote = "  "
+        let plan = DeadlineRules.plan(for: analysis, receivedAt: day("2026-11-24"), country: "DE", calendar: berlin)
+        XCTAssertNil(plan.date)
+        XCTAssertTrue(plan.missingQuote)
+        XCTAssertNil(LetterCase(analysis: analysis, pages: []).deadline)
+    }
+
+    /// Zahlung und Einspruch sind zwei Fristen, jede mit eigener Stelle und eigener Rechnung.
+    func testSeparateDeadlinesEachWithQuote() throws {
+        let analysis = try demo()
+        XCTAssertEqual(analysis.allDeadlines.map(\.kind), ["pay", "objection"])
+        let objection = try XCTUnwrap(analysis.otherDeadlines.first)
+        XCTAssertNotEqual(objection.quote, analysis.deadline.quote)
+        let plan = DeadlineRules.plan(for: objection, letterDate: analysis.dateOfLetter, receivedAt: day("2026-11-24"), country: "DE", calendar: berlin)
+        XCTAssertFalse(plan.isEstimated)
+        XCTAssertFalse(plan.calculation.isEmpty)
+    }
+
+    /// Rechenweg sprachlich richtig: erst das erreichte Ende, dann der Grund für die Verschiebung.
+    func testCalculationNamesTheMovedDay() throws {
+        // 27.11.2026 + 1 Monat = So 27.12. -> Mo 28.12.
+        let end = try XCTUnwrap(DeadlineRules.end(start: day("2026-11-27"), amount: 1, unit: "months", country: "DE", calendar: berlin))
+        XCTAssertTrue(end.movedFromWeekend)
+        XCTAssertEqual(berlin.dateComponents([.day], from: end.original).day, 27)
+        XCTAssertEqual(berlin.dateComponents([.day], from: end.date).day, 28)
+        let text = DeadlineRules.calculationText(startLabel: T("calc.received"), start: day("2026-11-27"), amount: 1, unit: "months", end: end, calendar: berlin)
+        XCTAssertTrue(text.hasSuffix("."))
+        XCTAssertTrue(text.contains("27"))
+        XCTAssertTrue(text.contains("28"))
+    }
+
+    /// Unsicher gelesene Nummern sind markiert; ältere Briefe ohne Angabe gelten als sicher.
+    func testUncertainValuesDecode() throws {
+        let analysis = try demo()
+        XCTAssertTrue(try XCTUnwrap(analysis.references.first { $0.label.hasPrefix("IBAN") }).isUncertain)
+        let old = try JSONDecoder().decode(LetterAnalysis.Reference.self, from: Data(#"{"label": "Az", "value": "1"}"#.utf8))
+        XCTAssertFalse(old.isUncertain)
+    }
 }
