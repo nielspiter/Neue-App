@@ -272,7 +272,7 @@ struct NutrientOverviewView: View {
 
     private func macroLink(_ nutrient: InsightNutrient, _ scoped: [Meal]) -> some View {
         NavigationLink {
-            InsightDetailView(metric: nutrient.metric)
+            PremiumLocked(feature: .deepInsights) { InsightDetailView(metric: nutrient.metric) }
         } label: {
             plainRowContent(nutrient.metric.title, macroValue(nutrient, scoped), sub: nil, nested: false, chevron: true)
         }

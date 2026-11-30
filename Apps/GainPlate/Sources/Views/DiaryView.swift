@@ -173,7 +173,8 @@ struct DiaryView: View {
             }
             .sheet(isPresented: $showFixedMeals) {
                 NavigationStack {
-                    FixedMealsView()
+                    // Feste Mahlzeiten gehören zum Wochenplan (Premium „Besser planen“, `PremiumGate`).
+                    PremiumLocked(feature: .weekPlan) { FixedMealsView() }
                         .toolbar {
                             ToolbarItem(placement: .confirmationAction) {
                                 Button(T("common.close")) { showFixedMeals = false }

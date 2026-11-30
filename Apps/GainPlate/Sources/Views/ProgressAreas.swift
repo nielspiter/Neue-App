@@ -15,7 +15,8 @@ extension View {
                 ProgressAreaView(area: area)
             }
             .navigationDestination(for: InsightMetric.self) { metric in
-                InsightDetailView(metric: metric)
+                // Tiefe Auswertungen: Premium „Besser planen“ (`PremiumGate`).
+                PremiumLocked(feature: .deepInsights) { InsightDetailView(metric: metric) }
             }
             .navigationDestination(for: ProgressPage.self) { page in
                 switch page {
@@ -516,6 +517,9 @@ struct WeeklyBasisScreen: View {
 struct WeeklyCheckCard: View {
     @Environment(\.theme) private var theme
     @Environment(PlanStore.self) private var planStore
+    @Environment(CoreServices.self) private var core
+    /// Erklärung „Ziel an die Waage anpassen“ (Premium, `PremiumGate`); öffnet nur auf Tipp.
+    @State private var showPremiumInfo = false
     @Query(sort: \WeightEntry.date) private var weights: [WeightEntry]
     @Query(sort: \Meal.date) private var meals: [Meal]
 
@@ -677,7 +681,12 @@ struct WeeklyCheckCard: View {
                     .font(.system(.subheadline))
                     .fixedSize(horizontal: false, vertical: true)
                 if checkSettings.isDue(lastHandled: weeklyHandled) || checkEarly {
-                    weeklyDecision(check)
+                    // Der Vorschlag, der das Ziel anpasst, gehört zu Premium. Die Woche selbst bleibt gratis.
+                    if (check.kind == .raise || check.kind == .lower) && !PremiumGate.hasAccess(core) {
+                        weeklyPremiumLine(check)
+                    } else {
+                        weeklyDecision(check)
+                    }
                 } else {
                     Text(T("weekly.done")).font(.system(.subheadline)).foregroundStyle(.secondary)
                     weeklyNextLine
@@ -778,6 +787,33 @@ struct WeeklyCheckCard: View {
     }
 
     /// Vorschlag, „passt“ oder der Grund, warum es keinen Vorschlag gibt.
+    /// Ohne Premium: kein Vorschlag. Ein Hinweis auf Premium nur, wenn die Woche nach Plan oder besser lief, nie nach
+    /// Gewichtsverlust oder verfehltem Ziel und nie im Schutzfall.
+    @ViewBuilder private func weeklyPremiumLine(_ check: WeeklyCheck) -> some View {
+        let hint: Bool = PremiumGate.allowsHintInWeeklyCheck(actualPerWeek: check.actualPerWeek,
+                                                             plannedPerWeek: check.plannedPerWeek,
+                                                             gate: GateState.current(plan: planStore.plan))
+        Text(T("pay5.weekly.own"))
+            .font(.system(.subheadline))
+            .fixedSize(horizontal: false, vertical: true)
+        if hint {
+            Button {
+                showPremiumInfo = true
+            } label: {
+                HStack(spacing: 6) {
+                    Text(T("pay5.weekly.more"))
+                    PremiumMark()
+                }
+                .font(.footnote.weight(.semibold))
+            }
+            .buttonStyle(.borderless)
+            .tint(theme.accent)
+            .sheet(isPresented: $showPremiumInfo) {
+                PremiumExplainSheet(feature: .weeklyAdjust)
+            }
+        }
+    }
+
     @ViewBuilder private func weeklyDecision(_ check: WeeklyCheck) -> some View {
         switch check.kind {
         case .protected:

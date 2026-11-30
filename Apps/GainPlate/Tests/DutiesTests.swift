@@ -44,10 +44,13 @@ final class DutiesTests: XCTestCase {
     }
 
     func testFreePhotoLimitIsReadFromTheConfig() {
-        // G-20: die Zahl auf der Bezahlseite kommt aus derselben Stelle, die der Kern zählt.
-        XCTAssertEqual(Recipe.config.freeScans, 3)
+        // Bezahlmodell 30.11.2026: 0 Gratis-Schätzungen. Ältere Kern-Stände heben 0 auf 1, darum höchstens 1;
+        // GainPlate sperrt Foto und Text dann selbst (`PremiumGate`).
+        XCTAssertEqual(PremiumGate.freeEstimates, 0)
+        XCTAssertLessThanOrEqual(Recipe.config.freeScans, 1)
         XCTAssertNotNil(Recipe.paywall().freeNote)
-        XCTAssertTrue(Recipe.paywall().freeNote?.contains("3") ?? false)
+        // Kein Gratis-Kontingent mehr auf der Bezahlseite.
+        XCTAssertFalse(Recipe.paywall().freeNote?.contains("3 ") ?? true)
     }
 
     // MARK: G-17 gegessen statt serviert

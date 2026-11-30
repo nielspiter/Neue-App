@@ -35,11 +35,14 @@ enum Recipe {
         id: appID,
         displayName: "GainPlate",
         theme: theme,
-        freeScans: 3,
+        // Bezahlmodell 30.11.2026: keine Gratis-Schätzungen außerhalb des Tests (`PremiumGate.freeEstimates`). Ältere
+        // Kern-Stände heben 0 auf 1; GainPlate prüft Foto und Text deshalb selbst über `PremiumGate`.
+        freeScans: 0,
         subscriptions: SubscriptionConfig(
             yearlyID: "gainplate.premium.yearly",
             monthlyID: "gainplate.premium.monthly",
-            trialDays: 7,
+            // 14 Tage Test (Entscheidung 30.11.2026); in App Store Connect als Einführungsangebot „2 Wochen gratis“.
+            trialDays: 14,
             // Beispielpreise nur für Bildschirmfotos, gleich wie in docs/PREISE.md (5,99 € Monat, 30,99 € Jahr).
             sampleYearlyPrice: 30.99,
             sampleMonthlyPrice: 5.99
@@ -73,20 +76,21 @@ enum Recipe {
     )
 
     /// Immer dieselbe sachliche Überschrift: kein Körperziel als Verkaufsargument (Urteil Astra 2, Punkt 10).
+    /// Bezahlmodell 30.11.2026: zwei Versprechen („Bequemer erfassen“, „Besser planen“), nur Gebautes, ehrlich benannt.
     static func paywall() -> PaywallContent {
         PaywallContent(
-            headline: T("paywall.headline"),
-            subheadline: T("paywall.sub"),
-            // Nur, was das Abo wirklich freischaltet (Gegenprüfung 29.11.): unbegrenzte Schätzungen. Freies steht im Hinweis.
+            headline: T("pay5.headline"),
+            subheadline: T("pay5.sub"),
+            // Speisekarte und Rezept aus dem Foto (`pay5.b.menu`) erst eintragen, wenn sie gebaut sind.
             benefits: [
-                PaywallBenefit(systemImage: "camera.viewfinder", text: T("paywall.b.scans")),
-                PaywallBenefit(systemImage: "text.bubble", text: T("paywall.b.text")),
+                PaywallBenefit(systemImage: "camera.viewfinder", text: T("pay5.b.estimates", PremiumGate.dailyCap)),
                 PaywallBenefit(systemImage: "slider.horizontal.3", text: T("paywall.b.range")),
-                PaywallBenefit(systemImage: "lightbulb.fill", text: T("paywall.b.tips"))
+                PaywallBenefit(systemImage: "calendar", text: T("pay5.b.weekplan")),
+                PaywallBenefit(systemImage: "arrow.triangle.2.circlepath", text: T("pay5.b.weekly")),
+                PaywallBenefit(systemImage: "chart.xyaxis.line", text: T("pay5.b.insights"))
             ],
-            // G-20: vor dem Test die Zahl der Gratis-Schätzungen (aus `config.freeScans`, Foto und Text zählen gleich,
-            // insgesamt) und was ohne Abo frei bleibt. Im Test und mit Abo zählt der Kern nichts (`AccessGate`).
-            freeNote: T("paywall.free", config.freeScans)
+            // G-20: was ohne Abo für immer gratis bleibt; keine Gratis-Schätzungen außerhalb des Tests.
+            freeNote: T("pay5.free.note")
         )
     }
 

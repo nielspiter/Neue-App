@@ -328,18 +328,26 @@ struct TodayNextStepCard: View {
     private var photoLink: some View {
         if let onScan {
             Button(action: onScan) {
-                Label(T("nextcard.photo"), systemImage: "camera")
-                    .frame(minHeight: 44)
+                HStack(spacing: 6) {
+                    Label(T("nextcard.photo"), systemImage: "camera")
+                    // Ohne Test und Premium ein kleines Zeichen; der Tipp zeigt die Erklärung (`PremiumGate`).
+                    if PremiumGate.showsMark(hasAccess: PremiumGate.hasAccess(core),
+                                             gate: GateState(protection: protection.isActive)) {
+                        PremiumMark()
+                    }
+                }
+                .frame(minHeight: 44)
             }
             .font(.subheadline)
             .foregroundStyle(.secondary)
         }
     }
 
-    /// Serie und Gratis-Fotos: weiter da, aber leise unter der Karte statt in der ersten Zeile.
+    /// Serie und Gratis-Fotos: weiter da, aber leise unter der Karte statt in der ersten Zeile. Seit dem Bezahlmodell
+    /// vom 30.11.2026 gibt es keine Gratis-Fotos außerhalb des Tests (`PremiumGate.freeEstimates == 0`): dann kein Zähler.
     @ViewBuilder
     private var statusRow: some View {
-        let showsFree = !core.purchases.hasAccess
+        let showsFree: Bool = PremiumGate.freeEstimates > 0 && !core.purchases.hasAccess
         if streak > 0 || showsFree {
             HStack(spacing: 16) {
                 if streak > 0 {

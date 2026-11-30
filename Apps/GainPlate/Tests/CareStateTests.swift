@@ -186,10 +186,11 @@ final class CareStateTests: XCTestCase {
     }
 
     func testPurchaseStatesAreNamed() {
-        // Kontingent aus derselben Stelle, die der Kern zählt; danach bleibt Lesen, Export, Sicherung, Löschen.
+        // Bezahlmodell 30.11.2026: keine Gratis-Schätzungen außerhalb des Tests; der Hinweis nennt, was gratis bleibt.
         let free = Recipe.paywall().freeNote ?? ""
-        XCTAssertTrue(free.contains(String(Recipe.config.freeScans)))
-        XCTAssertEqual(Recipe.config.subscriptions.trialDays, 7)
+        XCTAssertFalse(free.isEmpty)
+        XCTAssertEqual(free, T("pay5.free.note"))
+        XCTAssertEqual(Recipe.config.subscriptions.trialDays, 14)
         XCTAssertTrue(HelpCenter.Article.allCases.contains(.subscription))
         XCTAssertFalse(HelpCenter.Article.subscription.body.hasPrefix("help3."))
         XCTAssertFalse(HelpCenter.search(HelpCenter.Article.subscription.title).isEmpty)

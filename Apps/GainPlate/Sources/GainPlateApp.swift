@@ -27,7 +27,8 @@ struct GainPlateApp: App {
                     planStore.plan = GainPlan.make(from: answers)
                 },
                 plan: { _, next in
-                    // Nach dem Plan sofort das erste Foto: Ergebnis zuerst, Bezahlseite erst nach den Gratis-Fotos.
+                    // Nach dem Plan sofort das erste Foto. Ohne Test und Premium zeigt `RootView.openScan` statt der Kamera
+                    // einmal die Erklärung mit Beispiel und „Von Hand eintragen“ (Bezahlmodell 30.11.2026, `PremiumGate`).
                     PlanRevealView(onContinue: {
                         if !core.purchases.hasAccess { core.wantsImmediateScan = true }
                         next()

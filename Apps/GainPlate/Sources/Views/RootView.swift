@@ -24,6 +24,10 @@ struct RootView: View {
     /// Sonderzustände vor der Kamera (V1): Kamera aus, Foto-Schätzungen für diesen Zeitraum genutzt.
     @State private var showCameraOff = false
     @State private var showPhotoLimit = false
+    /// Bezahlmodell 30.11.2026 (`PremiumGate`): ohne Test und Premium die Erklärung statt der Kamera; mit Premium
+    /// nach etwa 15 Schätzungen am Tag ein neutraler Satz.
+    @State private var premiumInfo: PremiumFeature?
+    @State private var showDailyCap = false
     /// „Zum Teller“ im Foto-Ergebnis: danach das Blatt „Eintragen“ mit dem offenen Teller.
     @State private var showPlateAdd = false
 
@@ -35,6 +39,11 @@ struct RootView: View {
     }
 
     private var todayTotals: Nutrients { meals.on(.now).totals }
+
+    /// Kleines „Premium“ unter dem Foto-Knopf: ohne Test und Premium, nie im Schutzfall.
+    private var showsPremiumMark: Bool {
+        PremiumGate.showsMark(hasAccess: PremiumGate.hasAccess(core), gate: GateState.current(plan: planStore.plan))
+    }
 
     var body: some View {
         TabShell(
@@ -53,8 +62,8 @@ struct RootView: View {
                 }
             ],
             selection: $tab,
-            scanLabel: T("scan.title"),
-            scanTitle: T("scan.short"),
+            scanLabel: showsPremiumMark ? T("pay5.scan.a11y") : T("scan.title"),
+            scanTitle: showsPremiumMark ? T("pay5.scan.short") : T("scan.short"),
             onScan: { openScan() }
         )
         .badgeCelebration(store: badges)
@@ -79,7 +88,12 @@ struct RootView: View {
         }) {
             ScanFlowView<MealAnalysis, MealResultView>(
                 config: rescuingConfig,
-                countsAsScan: { $0.isFood },
+                countsAsScan: { analysis in
+                    // Faire Tagesgrenze: nur auf diesem iPhone gezählt (`EstimateQuota`), der Vermittler speichert nichts.
+                    let counts: Bool = analysis.isFood
+                    if counts { EstimateQuota.standard.record() }
+                    return counts
+                },
                 rejection: { $0.isFood ? nil : ScanRejection(title: T("result.notFood.title"), tip: T("result.notFood.body")) },
                 onClose: {
                     // Ohne Zustimmung geschlossen heißt: abgelehnt (der Kern schließt den Ablauf beim Ablehnen).
@@ -162,6 +176,12 @@ struct RootView: View {
                             onManual: { showQuickAdd = true },
                             onPurchase: { core.isPaywallPresented = true })
         }
+        .sheet(item: $premiumInfo) { feature in
+            PremiumExplainSheet(feature: feature, onManual: { showQuickAdd = true })
+        }
+        .sheet(isPresented: $showDailyCap) {
+            DailyCapSheet(onManual: { showQuickAdd = true })
+        }
         // „Foto/KI“ im Blatt „Eintragen“: erst Blatt zu, dann Kamera (auch wenn das Blatt von „Heute“ geöffnet wurde).
         .onChange(of: LogSheetRouter.shared.wantsPhoto) { _, wants in
             guard wants else { return }
@@ -184,6 +204,9 @@ struct RootView: View {
             // Bilder 13k: Sonderzustände vor der Kamera (V1).
             if ScreenshotSupport.showsCameraOff { showCameraOff = true }
             if ScreenshotSupport.showsPhotoLimit { showPhotoLimit = true }
+            // Bilder 16b, 16c, 16h: Erklärung zu Premium und Tagesgrenze.
+            if let info = PremiumGate.shotInfo { premiumInfo = info }
+            if PremiumGate.shotDailyCap { showDailyCap = true }
         }
     }
 
@@ -213,7 +236,8 @@ struct RootView: View {
             if !showScan { showQuickAdd = true }
         case .camera, .photoResult, .photoFix, .photoParts:
             tab = "today"
-            showScan = true
+            // Auch ein Direktlink geht durch die Premium-Prüfung.
+            openScan()
         default:
             if let page = SettingsPage.page(for: screen), !page.opensAsSheet {
                 tab = "profile"
@@ -241,6 +265,17 @@ struct RootView: View {
         if UserDefaults.standard.bool(forKey: "shotScan") {
             showScan = true
             return
+        }
+        // Zuerst Premium (Test oder Abo) und die faire Tagesgrenze, danach Kamera aus und Zustand K wie bisher.
+        switch PremiumGate.estimateStart(core) {
+        case .premiumNeeded:
+            premiumInfo = .photoEstimate
+            return
+        case .dailyCapReached:
+            showDailyCap = true
+            return
+        case .allowed:
+            break
         }
         switch CameraGate.photoStart(access: CameraGate.access, canEstimate: core.gate.canScan) {
         case .open: showScan = true

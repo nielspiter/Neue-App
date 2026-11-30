@@ -20,6 +20,8 @@ struct AppDataScreen: View {
     @State private var query = ScreenshotSupport.settingsSearch ?? ""
     @State private var target: SettingsRoute?
     @State private var sheetPage: SettingsPage?
+    /// Nur Bildschirmfotos (`-shotPremiumOverview YES`, Bild 16e): „Was Premium enthält“ gleich öffnen.
+    @State private var showPremiumOverview = false
 
     /// Gruppen von „App und Daten“, die GainPlate selbst füllt (das Abo kommt aus dem Kern).
     private let groups: [SettingsIndex.Area] = [.help, .reminders, .connections, .display, .data]
@@ -38,6 +40,9 @@ struct AppDataScreen: View {
                     ForEach(groups) { area in
                         groupSection(area)
                     }
+                    // Abo (Bezahlmodell 30.11.2026): was Premium enthält und „Gutschein einlösen“, direkt über dem
+                    // Abo-Block des Kerns (Kaufen, Wiederherstellen, Kündigen).
+                    PremiumSubscriptionSection()
                 }
             } else {
                 results
@@ -52,6 +57,7 @@ struct AppDataScreen: View {
         .sheet(item: $sheetPage) { page in
             SettingsDestination(page: page, anchor: nil)
         }
+        .navigationDestination(isPresented: $showPremiumOverview) { PremiumOverviewView() }
         .onAppear(perform: openForScreenshot)
     }
 
@@ -144,6 +150,10 @@ struct AppDataScreen: View {
 
     /// Nur Bildschirmfotos: gleich in eine Unterseite (`-showBackup`, `-showHealth`, `-showSources`, `-showHelpCenter`).
     private func openForScreenshot() {
+        if UserDefaults.standard.bool(forKey: "shotPremiumOverview") {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { showPremiumOverview = true }
+            return
+        }
         guard target == nil, let page = ScreenshotSupport.appDataPage else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { open(page, anchor: nil) }
     }
@@ -246,9 +256,10 @@ struct SettingsDestination: View {
         case .goalMode: GoalModeView()
         case .goalHistory: GoalHistoryView(filter: GoalTimeline.Filter.from(anchor: anchor))
         case .goalFine: GoalFineTuneView(focus: anchor.flatMap(GoalFineTuneView.Focus.init(rawValue:)))
-        case .weekPlan: WeekPlanView(initialTab: 0)
-        case .recipes: WeekPlanView(initialTab: 2)
-        case .shopping: WeekPlanView(initialTab: 1)
+        // Premium „Besser planen“: Wochenplan mit Einkaufsliste und festen Mahlzeiten (`PremiumGate`).
+        case .weekPlan: PremiumLocked(feature: .weekPlan) { WeekPlanView(initialTab: 0) }
+        case .recipes: PremiumLocked(feature: .weekPlan) { WeekPlanView(initialTab: 2) }
+        case .shopping: PremiumLocked(feature: .weekPlan) { WeekPlanView(initialTab: 1) }
         case .exclusions: FoodExclusionView()
         case .myFoods: OwnFoodsScreen(filter: OwnLibrary.Filter.from(anchor: anchor))
         case .foodFine: FoodFineTuneView()
@@ -260,7 +271,7 @@ struct SettingsDestination: View {
         // Der eine Gewichtseditor (FS-WIEG) als Blatt, z. B. aus der Suche („früher wiegen“).
         case .weighIn: WeightEntrySheet(initial: weights.last?.kg ?? 70)
         // F7/F8/F9: Seiten aus Tag und Planung, Datenblatt und der eine Import.
-        case .fixedMeals: FixedMealsView()
+        case .fixedMeals: PremiumLocked(feature: .weekPlan) { FixedMealsView() }
         case .planMeal: PlanMealEditor(day: SettingsDestination.tomorrow)
         // „Nichts gegessen“ gibt es nur rückblickend: der Stand öffnet für gestern (V2).
         case .diaryState: DayStatusSheet(day: SettingsDestination.yesterday)

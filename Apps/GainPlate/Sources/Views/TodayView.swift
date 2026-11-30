@@ -123,7 +123,7 @@ struct TodayView: View {
                 .padding(.bottom, 24)
             }
             .navigationDestination(isPresented: $showMyWeek) { MyWeekView() }
-            .navigationDestination(isPresented: $showWeekPlan) { WeekPlanView() }
+            .navigationDestination(isPresented: $showWeekPlan) { PremiumLocked(feature: .weekPlan) { WeekPlanView() } }
             .sheet(isPresented: $showCustomize) {
                 TodayCustomizeSheet()
                     .presentationDetents([.large])

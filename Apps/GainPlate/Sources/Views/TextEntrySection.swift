@@ -20,6 +20,9 @@ struct TextEntrySection: View {
     @State private var showPaywall = false
     /// Zustand K (V1): Schätzungen für diesen Zeitraum genutzt; neutral, kein Zähler.
     @State private var showLimit = false
+    /// Bezahlmodell 30.11.2026: Text-Schätzung nur im Test und mit Premium; faire Tagesgrenze (`PremiumGate`).
+    @State private var showPremium = false
+    @State private var showCap = false
     @FocusState private var focused: Bool
 
     static let maxLength = 200
@@ -67,7 +70,12 @@ struct TextEntrySection: View {
                 }
             }
         } header: {
-            Text(T("text.title"))
+            HStack(spacing: 6) {
+                Text(T("text.title"))
+                if PremiumGate.showsMark(hasAccess: PremiumGate.hasAccess(core), gate: GateState.current(plan: planStore.plan)) {
+                    PremiumMark()
+                }
+            }
         } footer: {
             Text(T("text.footer"))
         }
@@ -77,6 +85,12 @@ struct TextEntrySection: View {
         .sheet(isPresented: $showLimit) {
             PhotoLimitSheet(showsPurchase: CameraGate.showsPurchaseHint(plan: planStore.plan),
                             onManual: {}, onPurchase: { showPaywall = true })
+        }
+        .sheet(isPresented: $showPremium) {
+            PremiumExplainSheet(feature: .textEstimate)
+        }
+        .sheet(isPresented: $showCap) {
+            DailyCapSheet()
         }
     }
 
@@ -107,6 +121,17 @@ struct TextEntrySection: View {
 
     private func estimate() async {
         focused = false
+        // Der Kern prüft den Text-Weg nicht: Premium und Tagesgrenze hier, vor Zustimmung und Senden.
+        switch PremiumGate.estimateStart(core) {
+        case .premiumNeeded:
+            showPremium = true
+            return
+        case .dailyCapReached:
+            showCap = true
+            return
+        case .allowed:
+            break
+        }
         if !core.hasAIConsent { core.giveAIConsent() }
         guard core.gate.canScan else { showLimit = true; return }
         isLoading = true
@@ -118,6 +143,8 @@ struct TextEntrySection: View {
                 context: Recipe.analysisContext(remainingKcal: remainingKcal, remainingProtein: remainingProtein, isText: true)
             )
             result = r
+            // Jede beantwortete Anfrage zählt zur Tagesgrenze (sie hat die KI aufgerufen).
+            EstimateQuota.standard.record()
             if r.isFood { core.gate.recordSuccessfulScan(); Haptics.success() } else { Haptics.warning() }
         } catch {
             failed = true
