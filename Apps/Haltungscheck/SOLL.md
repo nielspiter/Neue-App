@@ -55,6 +55,16 @@ Stand: Sammelzweig `46e78ba2`, App-Code `996f4f4d` (22:35 UTC), 10 Fotos von 22:
 
 **Nachtrag 03:10 UTC (Sammelzweig `0b05c90e`, Fotos von 00:57 UTC):** Der Umschalter „Mit Foto | Nur Figur“ ist mit einem fotoähnlichen Beispiel und der Figur darüber belegt. Größte Schrift ist für Training, Ergebnis und Verlauf belegt. Die Erklärung zu den drei Bildern mit altem Datum (jedes Mal neu erzeugt, aber unverändert) nehme ich an, sie zählen. **Geprüfte Punktzahl (F3.2): 82,2 von 100** (vorher 81,1) · Teil A 31,4 (33 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 35,8 (34 von 38). Produkt 29 von 34, Genauigkeit 4 von 8. Diese Zahl gilt. Nicht einreichbar. A19 bleibt „teilweise“: Bei größter Schrift ist im Verlauf „Fersen heben ab, Noch nicht ti…“ abgeschnitten, und im Ergebnis verdecken die zwei festen Knöpfe gut ein Drittel des Bildschirms, der Hinweis zur Herkunft der Gradzahlen ist nur angeschnitten zu sehen. Offen bleibt vor allem die Messung der Erkennung.
 
+**Nachtrag 30.11.2026 (Sammelzweig `11bb2954`, App-Code `3dddbce3`, Bilder von 01:18 UTC, nur Code und Bilder)**
+
+Neue Punktzahl: **83,2** (vorher 82,2) · Teil A 34 von 42, Teil B 6 von 8, eigenes Soll 34 von 38. Getrennt: Produkt 30 von 34, Genauigkeit 4 von 8.
+
+- A19 jetzt erfüllt: Bild `6b` zeigt die Liste der behobenen Fehlerbilder ganz, ohne Kürzung. Bild `4f` hat bei größter Schrift keine feste Knopfleiste mehr, das Ergebnis ist frei lesbar.
+- Vorbehalt ohne Abzug: Dass die Knöpfe am Ende der Seite stehen, sieht man im Bild nicht (die Seite ist länger als der Ausschnitt). Das gehört in den iPhone-Test.
+- Unverändert offen: keine Messung der Erkennung (Genauigkeit 4 von 8), rechtliche Prüfung zu Körperfotos und Trainingshinweisen, iPhone-Test.
+
+Nicht einreichbar. Ohne Messung bringen weitere kleine Runden keine Punkte mehr.
+
 Quelle der Marktdaten: `docs/branche/03-koerper-aussehen.md`, Abschnitt „Haltungscheck“ und „Gruppenübergreifende
 Lehren“. Steckbrief: `docs/WELLE2.md`, Zeile 19. Gruppe der Messlatte: B3.
 
