@@ -288,6 +288,10 @@ Grundlage: `docs/qualitaet/gegenlesen/app-kartenwert-1.md`. Keine Selbstbewertun
 9. **Ein Aufnahme-Knopf** (unten); oben nur Teilen und Suche; „Preis ohne Foto nachsehen“ unter den Ordnerseiten. Begrüßung als Beispiel
    mit Kartenfoto, ohne Silbentrennung. „seit Kauf“ und Gewinn immer mit „etwa“.
 
+Nachgezogen nach Prüfung 76,1 (Fassung 3.2): Einstufung ohne Beleg als „Vermutlich …“, geschätzte Summen auf ganze Euro,
+Abfang-Test `Tests/DataSheetTests.swift` (Vermittler und drei Karten-Datenbanken), Begrüßung nennt die Datenbank-Abfrage,
+Leiste mit Wörtern, Sammel-Inserat mit eigenen Kartenfotos.
+
 Offen für den Inhaber (nicht von der App-Arbeit entschieden): Verkleinern auf ein Kartenspiel zum Start (Gutachten Nr. 5) und Nutzungsrecht
 der Preisquellen (Abschnitt 7c, Gutachten Nr. 10).
 
