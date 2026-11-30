@@ -31,9 +31,13 @@ final class OwnDish {
         let p = perPortion
         let share = 1 / Double(max(portions, 1))
         let parts = items.map { MealItem(name: $0.name, grams: ($0.grams * share).rounded(), kcal: $0.kcal * share,
-                                          protein: $0.protein * share, carbs: $0.carbs * share, fat: $0.fat * share) }
-        return Meal(date: date, name: name, kcal: p.kcal.rounded(), protein: p.protein.rounded(), carbs: p.carbs, fat: p.fat,
-                    confidence: "high", items: parts, origin: .recipe)
+                                          protein: $0.protein * share, carbs: $0.carbs * share, fat: $0.fat * share,
+                                          micros: $0.micros.map { NutrientStorage.scale($0, share) }) }
+        let meal = Meal(date: date, name: name, kcal: p.kcal.rounded(), protein: p.protein.rounded(), carbs: p.carbs, fat: p.fat,
+                        confidence: "high", items: parts, origin: .recipe)
+        // Weitere Nährwerte nur, wenn jede Zutat sie kennt (sonst wäre die Summe zu niedrig).
+        meal.micros = NutrientStorage.combine(parts.map(\.micros))
+        return meal
     }
 }
 

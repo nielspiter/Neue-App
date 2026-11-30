@@ -70,6 +70,11 @@ enum Protection: Equatable {
     /// „Tagebuch“ bleibt, ohne Serie und ohne Druck.
     static func showsWeighHabit(plan: GainPlan?) -> Bool { !Protection(plan: plan).hasEDCaution }
 
+    /// Nährstoff-Übersicht: Richtwerte je Nährstoff (Füllstand, „erreicht“, „unter Richtwert“, Zahl erreichter Richtwerte)
+    /// und der Knopf zum Bearbeiten. In jedem Schutzfall nicht: dort nur, was gegessen und bekannt ist, ohne Soll und
+    /// ohne Druck. Werte, Datenlage, Verlauf, Quellen und Tageszeit bleiben (neutral, keine Essens-Idee).
+    static func showsNutrientTargets(plan: GainPlan?) -> Bool { !Protection(plan: plan).isActive }
+
     /// Erinnerungen (G-A18): welche Mitteilung zu welcher Zeit.
     enum Reminder: CaseIterable { case lunch, dinner, weight }
 

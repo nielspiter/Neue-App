@@ -25,6 +25,8 @@ struct SourcesMethodsView: View {
             entry(T("sources.goal.title"), "target", T("sources.goal.body"),
                   SourceNote(.calculated, source: T("plan.source")))
             entry(T("sources.protein.title"), "bolt.heart", T("sources.protein.body"), SourceNote(.calculated))
+            entry(T("nutrx.sources.methods.title"), "leaf", T("nutrx.sources.methods.body"),
+                  SourceNote(.calculated, source: "DGE (D-A-CH) · EFSA · Open Food Facts (ODbL)"))
             // Schutzfall (G-14): nur neutral, dass die Waage gezeigt wird; kein Wort von Vorschlägen für ein neues Ziel.
             if Protection.allowsGoalSuggestion(plan: planStore.plan) {
                 entry(T("sources.weekly.title"), "arrow.triangle.2.circlepath", T("sources.weekly.body"),

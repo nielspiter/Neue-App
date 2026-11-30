@@ -360,6 +360,7 @@ struct MealDetailView: View {
                     Text(T("detail.amount.footer"))
                 }
             }
+            MealNutrientsSection(meal: meal)
             if !meal.items.isEmpty {
                 Section(T("result.items")) {
                     ForEach(meal.items) { item in

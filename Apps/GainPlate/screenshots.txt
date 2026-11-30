@@ -35,6 +35,8 @@
 5h-gewichtstrend -shotStage 2 -seedDemo YES -startTab progress -openInsight weightTrend
 5i-energiebilanz -shotStage 2 -seedDemo YES -startTab progress -openInsight energyBalance
 5k-wiegungen -shotStage 2 -seedDemo YES -startTab progress -showWeighIns YES
+7a-naehrstoffe -shotStage 2 -seedDemo YES -startTab progress -openNutrients YES
+7b-naehrstoff-verlauf -shotStage 2 -seedDemo YES -startTab progress -openNutrients YES -openNutrient calcium
 3f-einkauf -shotStage 2 -seedDemo YES -showWeekPlan YES -weekTab 1
 3k-rezepte -shotStage 2 -seedDemo YES -showWeekPlan YES -weekTab 2
 3l-rezept -shotStage 2 -seedDemo YES -showWeekPlan YES -weekTab 2 -weekRecipe chickenrice
