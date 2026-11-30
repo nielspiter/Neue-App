@@ -54,13 +54,14 @@ Vermittler (Cloudflare Worker) und von dort an den KI-Dienst (OpenAI):
 | `room` | wenn für einen Raum fotografiert wird | Raumart auf Englisch, z. B. „living room“ (nicht der eigene Raumname) |
 | `known_items` | wenn der Raum schon Einträge hat | Namen von bis zu 20 Einträgen, höchstens 280 Zeichen |
 | `description` | nur wenn eingetippt | freiwillige Beschreibung |
+| `user_correction` | nur wenn der Nutzer nach dem Ergebnis etwas ergänzt | seine Ergänzung als Text |
 | `region`, Sprache | immer (Kern) | Land und Sprache des iPhones |
 | Gerätekennung | immer (Kern) | zufällige Kennung zur Begrenzung der Anfragen, nicht gespeichert |
 
 **Nie übertragen:** Belegfotos, Kaufpreise, Kaufdaten, Seriennummern, Notizen, Versicherungssumme,
 Sicherungsdateien. PDFs, Tabellen und Sicherungen gehen nur dorthin, wohin der Nutzer sie selbst teilt.
 Urteilsfärbende Angaben: keine (die frühere Frage nach der Ausstattungsklasse wurde entfernt).
-Noch nicht am gebauten Stand geprüft (kein Aufruf vor Zustimmung, keine Ortsdaten): deshalb A17 höchstens teilweise.
+Am gebauten Stand geprüft durch `Tests/DataSheetTests.swift` (Abfang-Test): jede Anfrage wird im Simulator abgefangen und Feld für Feld mit dieser Tabelle verglichen; Kaufpreis, Seriennummer, Notiz, Beleg, eigener Raumname und Versicherungssumme gehen nachweislich nicht mit. Belege werden nur auf dem iPhone gelesen.
 
 ## Bedarfsblatt
 

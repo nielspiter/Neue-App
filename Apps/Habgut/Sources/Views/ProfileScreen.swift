@@ -11,7 +11,8 @@ struct ProfileScreen: View {
 
     var body: some View {
         NavigationStack {
-            CoreSettingsView(onDeleteAllData: deleteAll) {
+            // Abo (verwalten oder kündigen) steht oben, die eigenen Einstellungen darunter.
+            CoreSettingsView(appSectionFirst: false, onDeleteAllData: deleteAll) {
                 Section {
                     Toggle(isOn: Binding(get: { lock.isEnabled }, set: { on in Task { await lock.setEnabled(on) } })) {
                         Label(T("profile.lock"), systemImage: "faceid")

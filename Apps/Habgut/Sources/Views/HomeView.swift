@@ -37,10 +37,13 @@ struct HomeView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(20)
-                .padding(.bottom, 80)
+                .padding(.bottom, 24)
             }
             .screenBackground()
             .navigationTitle(T("tab.home"))
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) { ScanToolbarButton { onScan(nil) } }
+            }
             .shareSheet($shared)
             .onAppear { lastBackup = BackupFile.lastBackup }
         }

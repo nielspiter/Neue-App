@@ -32,6 +32,7 @@ struct RoomsView: View {
             .navigationTitle(T("tab.rooms"))
             .searchable(text: $query, prompt: T("search.prompt"))
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) { ScanToolbarButton { onScan(nil) } }
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
                         Picker(T("filter.title"), selection: $filter) {
@@ -84,7 +85,7 @@ struct RoomsView: View {
             }
         }
         .padding(20)
-        .padding(.bottom, 80)
+        .padding(.bottom, 24)
     }
 
     private var roomList: some View {
@@ -104,7 +105,7 @@ struct RoomsView: View {
                     .foregroundStyle(theme.accent)
                 }
                 .padding(20)
-                .padding(.bottom, 80)
+                .padding(.bottom, 24)
     }
 
     private func add(_ kind: RoomKind) {

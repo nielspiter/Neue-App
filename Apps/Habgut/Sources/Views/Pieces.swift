@@ -205,3 +205,20 @@ struct ShareBar: View {
         .accessibilityHidden(true)
     }
 }
+
+/// Aufnahme-Knopf oben in der Leiste: fest an seinem Platz, liegt nie über Inhalt.
+struct ScanToolbarButton: View {
+    @Environment(\.theme) private var theme
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Label(T("scan.button"), systemImage: "camera.viewfinder")
+                .labelStyle(.titleAndIcon)
+                .font(theme.font(.subheadline, weight: .semibold))
+        }
+        .buttonStyle(.borderedProminent)
+        .buttonBorderShape(.capsule)
+        .tint(theme.accent)
+    }
+}

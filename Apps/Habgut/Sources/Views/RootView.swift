@@ -30,6 +30,9 @@ struct RootView: View {
             ],
             selection: $tab,
             scanLabel: T("scan.button"),
+            // Kein schwebender Knopf über Inhalt: Übersicht und Räume haben „Raum erfassen“ oben in der Leiste,
+            // der Raum selbst seinen eigenen Knopf; Versicherung und Profil brauchen keinen.
+            hidesScanButtonOn: ["home", "rooms", "check", "profile"],
             onScan: { startScan(nil) }
         )
         .badgeCelebration(store: badges)
