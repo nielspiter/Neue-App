@@ -47,6 +47,26 @@ Stand: Sammelzweig `69ad13a6`, App-Code `a144a19f` (00:33 UTC), 10 Fotos von 00:
 4. Ohne Bild, nur Tests: eigene Kombi bauen, ein Teil tauschen, Serien-Aufnahme.
 5. Der schwebende Mittelknopf liegt in Schrank und Bilanz weiter über dem Inhalt. „Genauer“ fehlt im Bild der Stilfaden-Seite (gemeldet).
 
+### Dritte Prüfung (2026-11-30, Sammelzweig `f29d8181`, nur Code, Tests und Bilder)
+
+Stand: App-Code `6eab5af6` (01:04 UTC), neue Bilder von 01:17 UTC (Heute, Kombi bauen, Tauschen, Ergebnis, Serie, Heute dunkel).
+
+**Geprüfte Punktzahl (F3.2): 78,8 von 100** (vorher 74,7) · Teil A 31,4 (33 von 42) · Teil B 10,0 · Eigenes Soll 37,3 (28 von 30). Getrennt: Produkt 30 von 34, Genauigkeit 3 von 8. Diese Zahl gilt. Nicht einreichbar.
+
+**Behoben und belegt**
+- „Deine Kombi“ zeigt drei echte Fotos (Bild `3-heute`, auch dunkel).
+- Eigene Kombi bauen, ein Teil tauschen und die Serien-Aufnahme sind jetzt im Bild belegt (`3b`, `3c`, `5b`). Dafür drei Punkte mehr im eigenen Soll.
+- Bild `4-ergebnis` passt jetzt zum Foto (Bluse und helle Jeans), die Überschrift ist sachlich, „Rückmeldung zur Kleidung“ steht am Foto.
+
+**Offen**
+1. Genauigkeit, unverändert der größte Abstand zu 85: Es gibt keinen gültigen Lauf. Die KI-Anweisung wurde erneut geändert (neutrale Überschrift), damit gilt auch kein älterer Lauf (Nr. 35). A10 offen, A9 und A12 teilweise.
+2. Das erste Ergebnis ist weiter ein „Beispiel-Ergebnis (Demo)“. Das ist ehrlich beschriftet, aber kein Beleg für ein echtes Ergebnis.
+3. Mittelknopf: Die Bilder von Schrank und Bilanz (00:44 UTC) sind älter als die Korrektur (01:04 UTC). Auf „Heute“ verdeckt der Knopf nichts. Für Schrank und Bilanz fehlt das neue Bild, deshalb noch kein Punkt.
+4. Die zwei Fragebogen-Bilder sind vom 28.11. und zählen nicht.
+5. Rechtlich und am Gerät offen wie bisher (iPhone-Test, echte Preise).
+
+Ohne neue Messung der Erkennung bringen weitere kleine Runden kaum noch Punkte.
+
 ## Funktionsvergleich (Stand 2026-11-28)
 
 Ganze Tabelle: `docs/branche/funktionen/Stilfaden.md` (14 Apps, 21 Funktionen). N5: 10 von 12 Muss-Funktionen ganz.
