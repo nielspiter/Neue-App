@@ -1,47 +1,45 @@
 # gainplate: Teller mit bekanntem Wert, Rezept gainplate@2
 
-Stand 2026-11-30 15:31 UTC, Modell gpt-6.1-terra, Quelle Nutrition5k (nachgewogen, CC BY 4.0). Regel: G-15 Fassung b mit Rückfrage-Zusatz des Prüfers (gegenpruefung.md, 2pechx a3a921fe / cfee003d).
+Stand 2026-11-30 23:31 UTC, Modell gpt-6.2-astra, Quelle Nutrition5k (nachgewogen, CC BY 4.0). Regel: G-15 Fassung b mit Rückfrage-Zusatz des Prüfers (gegenpruefung.md, 2pechx a3a921fe / cfee003d).
 
-_Nachgerechnet aus den gespeicherten Antworten, ohne neuen KI-Aufruf._
-
-20 Fotos, 17.2 s je Foto, geschätzt 0.13 € (6.35 € je 1.000 Fotos, ursprünglicher Lauf).
+20 Fotos, 12.7 s je Foto, geschätzt 0.79 € (39.69 € je 1.000 Fotos).
 
 | Rechenstand | Antworten | Teil | kcal Treffer | hoch/mittel | niedrig (im Band) | Abw. | Breite | mit Frage (Treffer, Breite) | ohne Frage (Treffer, Breite) | weit daneben | Eiweiß Treffer | Eiweiß niedrig | Eiweiß Abw. | G-15 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Hebel 1/2 (ohne Mindestbreite) | beantwortet | abstimmung | 5/10 | 4/8 | 2 (1) | 22 % | 1.7 | 2 (1, 2.15) | 8 (4, 1.59) | 0 | 7/10 | 2 | 22 % | **nicht bestanden** |
-| Hebel 1/2 (ohne Mindestbreite) | beantwortet | kontrolle | 10/10 | 5/5 | 5 (5) | 14 % | 1.86 | 5 (5, 2.14) | 5 (5, 1.58) | 0 | 7/10 | 5 | 25 % | **nicht bestanden** |
-| Hebel 1/2 (ohne Mindestbreite) | Weiß ich nicht | abstimmung | 5/10 | 4/8 | 2 (1) | 22 % | 1.7 | 2 (1, 2.15) | 8 (4, 1.59) | 0 | 7/10 | 2 | 22 % | **nicht bestanden** |
-| Hebel 1/2 (ohne Mindestbreite) | Weiß ich nicht | kontrolle | 10/10 | 5/5 | 5 (5) | 15 % | 1.86 | 5 (5, 2.14) | 5 (5, 1.58) | 0 | 6/10 | 5 | 26 % | **nicht bestanden** |
-| Hebel 3 (Mindestbreite) | beantwortet | abstimmung | 5/10 | 4/8 | 2 (1) | 22 % | 1.7 | 2 (1, 2.15) | 8 (4, 1.59) | 0 | 7/10 | 2 | 22 % | **nicht bestanden** |
-| Hebel 3 (Mindestbreite) | beantwortet | kontrolle | 10/10 | 5/5 | 5 (5) | 14 % | 1.86 | 5 (5, 2.14) | 5 (5, 1.58) | 0 | 7/10 | 5 | 25 % | **nicht bestanden** |
-| Hebel 3 (Mindestbreite) | Weiß ich nicht | abstimmung | 5/10 | 4/8 | 2 (1) | 22 % | 1.7 | 2 (1, 2.15) | 8 (4, 1.59) | 0 | 7/10 | 2 | 22 % | **nicht bestanden** |
-| Hebel 3 (Mindestbreite) | Weiß ich nicht | kontrolle | 10/10 | 5/5 | 5 (5) | 15 % | 1.86 | 5 (5, 2.14) | 5 (5, 1.58) | 0 | 6/10 | 5 | 26 % | **nicht bestanden** |
-| Hebel 4 (App-Stand 64397286) | beantwortet | abstimmung | 5/10 | 4/8 | 2 (1) | 22 % | 1.7 | 2 (1, 2.15) | 8 (4, 1.59) | 0 | 7/10 | 2 | 22 % | **nicht bestanden** |
-| Hebel 4 (App-Stand 64397286) | beantwortet | kontrolle | 10/10 | 5/5 | 5 (5) | 14 % | 1.86 | 5 (5, 2.14) | 5 (5, 1.58) | 0 | 7/10 | 5 | 25 % | **nicht bestanden** |
-| Hebel 4 (App-Stand 64397286) | Weiß ich nicht | abstimmung | 5/10 | 4/8 | 2 (1) | 22 % | 1.7 | 2 (1, 2.15) | 8 (4, 1.59) | 0 | 7/10 | 2 | 22 % | **nicht bestanden** |
-| Hebel 4 (App-Stand 64397286) | Weiß ich nicht | kontrolle | 10/10 | 5/5 | 5 (5) | 15 % | 1.86 | 5 (5, 2.14) | 5 (5, 1.58) | 0 | 6/10 | 5 | 26 % | **nicht bestanden** |
+| Hebel 1/2 (ohne Mindestbreite) | beantwortet | abstimmung | 4/10 | 3/8 | 2 (1) | 23 % | 1.69 | 6 (1, 1.77) | 4 (3, 1.58) | 0 | 5/10 | 2 | 23 % | **nicht bestanden** |
+| Hebel 1/2 (ohne Mindestbreite) | beantwortet | kontrolle | 8/10 | 6/8 | 2 (2) | 16 % | 1.69 | 4 (3, 1.86) | 6 (5, 1.58) | 0 | 5/10 | 2 | 30 % | **nicht bestanden** |
+| Hebel 1/2 (ohne Mindestbreite) | Weiß ich nicht | abstimmung | 5/10 | 3/4 | 6 (2) | 24 % | 1.91 | 6 (2, 2.14) | 4 (3, 1.58) | 0 | 8/10 | 6 | 23 % | **nicht bestanden** |
+| Hebel 1/2 (ohne Mindestbreite) | Weiß ich nicht | kontrolle | 6/10 | 5/6 | 4 (1) | 18 % | 1.8 | 4 (1, 2.13) | 6 (5, 1.58) | 0 | 5/10 | 4 | 32 % | **nicht bestanden** |
+| Hebel 3 (Mindestbreite) | beantwortet | abstimmung | 4/10 | 3/7 | 3 (1) | 23 % | 1.75 | 6 (1, 1.77) | 4 (3, 1.71) | 0 | 5/10 | 3 | 23 % | **nicht bestanden** |
+| Hebel 3 (Mindestbreite) | beantwortet | kontrolle | 8/10 | 6/7 | 3 (2) | 16 % | 1.75 | 4 (3, 2.01) | 6 (5, 1.58) | 0 | 5/10 | 3 | 30 % | **nicht bestanden** |
+| Hebel 3 (Mindestbreite) | Weiß ich nicht | abstimmung | 5/10 | 3/3 | 7 (2) | 24 % | 1.97 | 6 (2, 2.14) | 4 (3, 1.71) | 0 | 8/10 | 7 | 23 % | **nicht bestanden** |
+| Hebel 3 (Mindestbreite) | Weiß ich nicht | kontrolle | 6/10 | 5/6 | 4 (1) | 18 % | 1.8 | 4 (1, 2.13) | 6 (5, 1.58) | 0 | 5/10 | 4 | 32 % | **nicht bestanden** |
+| Hebel 4 (App-Stand 64397286) | beantwortet | abstimmung | 4/10 | 3/7 | 3 (1) | 23 % | 1.75 | 7 (1, 1.82) | 3 (3, 1.58) | 0 | 5/10 | 3 | 23 % | **nicht bestanden** |
+| Hebel 4 (App-Stand 64397286) | beantwortet | kontrolle | 8/10 | 6/7 | 3 (2) | 16 % | 1.75 | 4 (3, 2.01) | 6 (5, 1.58) | 0 | 5/10 | 3 | 30 % | **nicht bestanden** |
+| Hebel 4 (App-Stand 64397286) | Weiß ich nicht | abstimmung | 5/10 | 3/3 | 7 (2) | 24 % | 1.97 | 7 (2, 2.13) | 3 (3, 1.58) | 0 | 8/10 | 7 | 23 % | **nicht bestanden** |
+| Hebel 4 (App-Stand 64397286) | Weiß ich nicht | kontrolle | 6/10 | 5/6 | 4 (1) | 18 % | 1.8 | 4 (1, 2.13) | 6 (5, 1.58) | 0 | 5/10 | 4 | 32 % | **nicht bestanden** |
 
 ## Einzelne Teller (App-Stand, Fragen beantwortet)
 
 | Fall | Teil | wahr | geschätzt | Spanne | Stufe | Frage: Antwort | Treffer | Eiweiß wahr / Spanne |
 |---|---|---|---|---|---|---|---|---|
-| n5k-1559668314 | abstimmung | 552 | 435 | 330–520 (1.58) | medium | – | nein | 21 / 16–28 ja |
-| n5k-1561753075 | abstimmung | 946 | 620 | 400–860 (2.15) | low | portion: mittel | nein | 83 / 32–74 nein |
-| n5k-1562602657 | abstimmung | 610 | 650 | 500–790 (1.58) | medium | – | ja | 24 / 13–23 nein |
-| n5k-1562690112 | abstimmung | 428 | 485 | 370–590 (1.59) | medium | – | ja | 29 / 19–34 ja |
-| n5k-1562790259 | abstimmung | 519 | 310 | 240–380 (1.58) | medium | – | nein | 27 / 24–43 ja |
-| n5k-1564775182 | abstimmung | 398 | 405 | 260–560 (2.15) | low | portion: mittel | ja | 28 / 19–44 ja |
-| n5k-1565036953 | abstimmung | 587 | 915 | 700–1110 (1.59) | medium | – | nein | 40 / 41–73 nein |
-| n5k-1566328831 | abstimmung | 942 | 855 | 660–1050 (1.59) | medium | – | ja | 78 / 49–87 ja |
-| n5k-1566329021 | abstimmung | 793 | 915 | 700–1110 (1.59) | medium | – | ja | 59 / 56–100 ja |
-| n5k-1566849327 | abstimmung | 552 | 440 | 340–540 (1.59) | medium | – | nein | 55 / 34–60 ja |
-| n5k-1562011794 | kontrolle | 515 | 490 | 380–600 (1.58) | medium | – | ja | 42 / 26–46 ja |
-| n5k-1558372771 | kontrolle | 523 | 595 | 460–730 (1.59) | medium | – | ja | 38 / 13–23 nein |
-| n5k-1566414723 | kontrolle | 729 | 710 | 460–990 (2.15) | low | portion: mittel | ja | 98 / 33–77 nein |
-| n5k-1565107211 | kontrolle | 524 | 510 | 330–710 (2.15) | low | portion: mittel | ja | 48 / 18–42 nein |
-| n5k-1565035858 | kontrolle | 375 | 390 | 300–470 (1.57) | medium | – | ja | 55 / 37–66 ja |
-| n5k-1564170923 | kontrolle | 379 | 420 | 320–510 (1.59) | medium | – | ja | 31 / 23–41 ja |
-| n5k-1567613019 | kontrolle | 377 | 431 | 280–600 (2.14) | low | portion: gross | ja | 39 / 18–42 ja |
-| n5k-1567542843 | kontrolle | 471 | 700 | 460–980 (2.13) | low | portion: mittel | ja | 28 / 26–60 ja |
-| n5k-1567022296 | kontrolle | 425 | 388 | 250–530 (2.12) | low | portion: gross | ja | 62 / 42–98 ja |
-| n5k-1562691032 | kontrolle | 420 | 525 | 400–630 (1.57) | medium | – | ja | 18 / 14–25 ja |
+| n5k-1559668314 | abstimmung | 552 | 340 | 260–410 (1.58) | medium | fat: nein | nein | 21 / 15–26 ja |
+| n5k-1561753075 | abstimmung | 946 | 655 | 430–920 (2.14) | low | portion: mittel | nein | 83 / 24–56 nein |
+| n5k-1562602657 | abstimmung | 610 | 480 | 370–590 (1.59) | medium | fat: nein | nein | 24 / 12–21 nein |
+| n5k-1562690112 | abstimmung | 428 | 475 | 370–580 (1.57) | medium | – | ja | 29 / 16–28 nein |
+| n5k-1562790259 | abstimmung | 519 | 400 | 310–490 (1.58) | medium | fat: etwas | nein | 27 / 30–53 nein |
+| n5k-1564775182 | abstimmung | 398 | 275 | 180–380 (2.11) | low | portion: mittel | nein | 28 / 16–37 ja |
+| n5k-1565036953 | abstimmung | 587 | 670 | 520–820 (1.58) | medium | – | ja | 40 / 32–57 ja |
+| n5k-1566328831 | abstimmung | 942 | 835 | 640–1020 (1.59) | medium | – | ja | 78 / 48–85 ja |
+| n5k-1566329021 | abstimmung | 793 | 745 | 480–1030 (2.15) | low | portion: mittel | ja | 59 / 41–95 ja |
+| n5k-1566849327 | abstimmung | 552 | 335 | 260–410 (1.58) | medium | fat: nein | nein | 55 / 29–51 nein |
+| n5k-1562011794 | kontrolle | 515 | 410 | 320–500 (1.56) | medium | – | nein | 42 / 20–35 nein |
+| n5k-1558372771 | kontrolle | 523 | 515 | 400–630 (1.57) | medium | – | ja | 38 / 10–17 nein |
+| n5k-1566414723 | kontrolle | 729 | 535 | 350–750 (2.14) | low | fat: etwas | ja | 98 / 25–58 nein |
+| n5k-1565107211 | kontrolle | 524 | 475 | 370–580 (1.57) | medium | – | ja | 48 / 21–37 nein |
+| n5k-1565035858 | kontrolle | 375 | 380 | 290–460 (1.59) | medium | – | ja | 55 / 37–66 ja |
+| n5k-1564170923 | kontrolle | 379 | 375 | 290–460 (1.59) | medium | – | ja | 31 / 20–35 ja |
+| n5k-1567613019 | kontrolle | 377 | 205 | 130–280 (2.15) | low | fat: nein | nein | 39 / 12–28 nein |
+| n5k-1567542843 | kontrolle | 471 | 550 | 420–670 (1.6) | medium | – | ja | 28 / 25–44 ja |
+| n5k-1567022296 | kontrolle | 425 | 325 | 210–450 (2.14) | low | portion: gross | ja | 62 / 35–81 ja |
+| n5k-1562691032 | kontrolle | 420 | 380 | 290–460 (1.59) | medium | fat: nein | ja | 18 / 15–26 ja |
