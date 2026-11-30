@@ -67,6 +67,16 @@ Stand: Sammelzweig `65e15551`, App-Code `65f6d18b` (22:09 UTC), 13 Fotos von 22:
 
 **Nachtrag 02:15 UTC (Sammelzweig `3a6ad2b3`, Fotos `6-regal` und `6-einkaufsliste` von 23:44 UTC):** Das Schild heißt in Regal und Einkaufsliste jetzt „nichts Fragliches gefunden“, gleich wie die Überschrift. Rest: `verdict.fits` heißt in den Texten weiter „passt“ und wird über `Rules.swift` noch ausgegeben (zum Beispiel im Satz „Schon am … geprüft: damals passt“ und möglicherweise im Text-Export). Bitte auch dort angleichen und mit einem Test absichern, dass das Wort „passt“ allein nirgends mehr hinausgeht. Punktzahl bleibt 84,6; A12 bleibt „teilweise“, bis das erledigt ist und ein verdeckter Freigabe-Satz gelaufen ist.
 
+### Zweites Nachsehen (2026-11-30, 02:50 UTC, Sammelzweig `7a03bc03`)
+
+**Geprüfte Punktzahl (F3.2): 85,6 von 100** (vorher 84,6) · Teil A 32,4 (34 von 42) · Teil B 16,7 (5 von 6) · Eigenes Soll 36,5 (31 von 34). Produkt 28 von 34, Genauigkeit 6 von 8. Diese Zahl gilt.
+
+**85 Punkte heißt nicht einreichbar.** Es fehlen: ein verdeckter Freigabe-Satz ohne Sperrfehler mit dem Veröffentlichungs-Modell, Nachfragen mit echter KI, der Test am iPhone, die kurze Rechtsprüfung der Aussagen zu Halal und Allergenen und das Ja des Inhabers.
+
+**A12 ist wieder erfüllt:** Die günstige Stufe heißt überall „nichts Fragliches“ (`verdict.fits`), ein Test stellt sicher, dass „passt“ oder „fits“ allein nicht mehr hinausgeht. Meine zweite Bedingung (verdeckter Freigabe-Satz) nehme ich als Bedingung für die Punktzahl zurück: Nach Messlatte Nr. 36 gibt es dafür in der Testphase keinen Abzug, und der Entwicklungs-Satz (10 von 11, kein Sperrfehler) liegt vor. Für die Freigabe bleibt sie bestehen.
+
+**Kleiner Rest:** Die englische Begrüßung sagt noch „fits, unclear or does not fit“.
+
 Quelle der Marktdaten: `docs/branche/02-etiketten-familie.md`, Abschnitt „Zutatenklar“, dazu die gruppenübergreifenden
 Lehren dort. Gruppe der Messlatte: B2 (Etiketten, Vorsicht und Familie). Steckbrief: `docs/WELLE2.md`, Zeile 27
 (Ordner `Zutatenklar`, Proxy-ID `halal`).

@@ -160,6 +160,7 @@ Erste Prüfung nach Fassung 3.0. Alle fünf Apps haben frische Fotos. Freigabete
 | Wandklar (Nachtrag, `e2ba09fe`, **Fassung 3.2**) | keine | **75,8** (vorher 74,5); Produkt 28 von 34, Genauigkeit 3 von 8 | ja | ja | Bad-Vergleich: rechtes Foto sichtbar schlimmer, Urteil „Etwa gleich groß“; Genauigkeit 3 von 8 unverändert |
 | Wandklar (Nachtrag, `44319349`, **Fassung 3.2**) | keine | **77,0** (vorher 75,8); Produkt 28 von 34, Genauigkeit 3 von 8 | ja | ja | Genauigkeit 3 von 8 mit Sperrfehler, nichts neu gemessen; größte Schrift; Rechtsprüfung Mängelanzeige |
 | Haltungscheck (Nachsehen, `523c2f81`, **Fassung 3.2**) | keine | **81,1** (vorher 75,0); Produkt 29 von 34, Genauigkeit 4 von 8 | ja (3 alt) | ja | keine Messung der Erkennung; eigenes Foto unter der Figur nicht belegt; Rechtsfrage Körperfotos |
+| Zutatenklar (zweites Nachsehen, `7a03bc03`, **Fassung 3.2**) | keine | **85,6** (vorher 84,6); Produkt 28 von 34, Genauigkeit 6 von 8 | ja | ja | verdeckter Freigabe-Satz, Nachfragen mit echter KI, Rechtsprüfung Halal und Allergene; nicht einreichbar |
 
 Die Zahlen aus Teil eins und zwei sind **nicht nach Fassung 3.0 bewertet** (Fassung 2.0, Stände `319e6f0` und `fcac965`) und geben nichts frei.
 
