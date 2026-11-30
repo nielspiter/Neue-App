@@ -1205,4 +1205,32 @@ final class GainPlanTests: XCTestCase {
                                 confidence: "medium", gainTip: "", note: "")
         XCTAssertEqual(MealEstimate.span(for: text).shown, .low)
     }
+
+    // MARK: G-15-Hebel 4: Bei „niedrig“ steht immer die Frage
+
+    func testLowAlwaysShowsTheQuestion() {
+        // Kleiner Teller, den die KI „mittel“ ohne Frage einstuft: Die Mindestbreite macht ihn „niedrig“, also Portionsfrage.
+        let snack = plate("medium", uncertainty: "none", kcal: 180, protein: 5)
+        XCTAssertEqual(PlateQuestion.pick(for: snack), .none)
+        XCTAssertEqual(PlateQuestion.pick(for: snack, includingSmallPortions: true), .portion)
+        // Auch bei „hoch“ und sehr kleiner Menge.
+        XCTAssertEqual(PlateQuestion.pick(for: plate("high", uncertainty: "none", kcal: 100, protein: 1),
+                                          includingSmallPortions: true), .portion)
+        // Normaler klarer Teller: weiter keine Frage (höchstens 4 von 10 Tellern mit Frage).
+        XCTAssertEqual(PlateQuestion.pick(for: plate("medium", uncertainty: "none", kcal: 700), includingSmallPortions: true), .none)
+        XCTAssertEqual(PlateQuestion.pick(for: plate("high", uncertainty: "none", kcal: 700), includingSmallPortions: true), .none)
+        // Eine Frage der KI bleibt, wie sie ist.
+        XCTAssertEqual(PlateQuestion.pick(for: plate("medium", uncertainty: "fat", kcal: 150), includingSmallPortions: true), .fat)
+        XCTAssertEqual(PlateQuestion.pick(for: plate("low", uncertainty: "none", kcal: 700), includingSmallPortions: true), .portion)
+        // Jede „niedrig“-Stufe im Foto-Ergebnis hat damit eine Frage.
+        for kcal in stride(from: 40.0, through: 1200, by: 40) {
+            for (c, u) in [("high", "none"), ("medium", "none"), ("medium", "portion"), ("low", "none")] {
+                let a = plate(c, uncertainty: u, kcal: kcal, protein: kcal / 25)
+                let q = PlateQuestion.pick(for: a, includingSmallPortions: true)
+                let s = MealEstimate.plateSpan(kcal: kcal, protein: kcal / 25, confidence: Confidence(c), mixedDish: false,
+                                               question: q, state: .open)
+                if s.shown == .low { XCTAssertNotEqual(q, .none, "\(kcal) \(c)") }
+            }
+        }
+    }
 }

@@ -39,7 +39,7 @@ struct MealResultView: View {
 
     private var confidence: Confidence { Confidence(analysis.confidence) }
     /// Welche eine Frage dieser Teller bekommt (oder keine).
-    private var question: PlateQuestion { PlateQuestion.pick(for: analysis) }
+    private var question: PlateQuestion { PlateQuestion.pick(for: analysis, includingSmallPortions: true) }
     /// Angezeigte Stufe, passend zur Breite der Spanne: ohne Antwort auf die Frage „niedrig“ statt „mittel“.
     private var shownConfidence: Confidence { span.shown }
 

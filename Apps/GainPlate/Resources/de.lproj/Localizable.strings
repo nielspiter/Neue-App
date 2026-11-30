@@ -373,7 +373,7 @@
 "food.servings2" = "2 Portionen";
 "food.portion" = "Menge wählen";
 "food.source" = "Nährwerte laut Packung, Quelle Open Food Facts (ODbL). Auf dem iPhone auf die Menge umgerechnet.";
-"result.wide" = "Breite Spanne: Fürs Tagebuch zählt der Schätzwert, ca. %d kcal; die Spanne bleibt sichtbar. Genauer wird es mit der Fett-Frage, mit „Etwas stimmt nicht?“ oder wenn du Zutaten über die Suche einträgst.";
+"result.wide" = "Breite Spanne: Fürs Tagebuch zählt der Schätzwert, ca. %d kcal; die Spanne bleibt sichtbar. Genauer wird es mit der Frage oben, mit „Etwas stimmt nicht?“ oder wenn du Zutaten über die Suche einträgst.";
 
 /* Herkunft und Spanne überall gleich (29.11.) */
 "kcal.span" = "%1$@–%2$@ kcal";

@@ -61,7 +61,8 @@ enum MealEstimate {
     static func isWide(low: Double, high: Double) -> Bool { low > 0 && high / low >= 1.9 }
 
     /// Große Unsicherheit: gemischtes Gericht oder obere Grenze mindestens doppelt so hoch wie die untere.
-    /// Dann kommt die Rückfrage zum Fett vor dem Portionsregler (Urteil Astra 2, Punkt 4).
+    /// Früher stand dann die Fett-Frage vor dem Portionsregler (Urteil Astra 2, Punkt 4); seit G-15-Hebel 1 steht die
+    /// eine Frage des Tellers (`PlateQuestion`) immer direkt unter der Spanne, bei „niedrig“ in jedem Fall.
     static func isVeryUnsure(low: Double, high: Double, mixedDish: Bool) -> Bool {
         mixedDish || (low > 0 && high >= 2 * low)
     }
@@ -177,6 +178,17 @@ enum PlateQuestion: String, Equatable {
         }
         if picked == .none && c == .low { return .portion }
         return picked
+    }
+
+    /// Wie `pick`, dazu G-15-Hebel 4: Wird der Teller erst durch die Mindestbreite „niedrig“ (kleine Portion), bekommt
+    /// er ebenfalls die Portionsfrage. Wo nichts hilft, steht bei „niedrig“ die Frage, nicht nur eine geratene Zahl.
+    /// Gerechnet mit der Menge der KI (nicht mit dem Regler), damit die Frage beim Verschieben nicht springt.
+    static func pick(for analysis: MealAnalysis, includingSmallPortions: Bool) -> PlateQuestion {
+        let q = pick(for: analysis)
+        guard includingSmallPortions, q == .none, analysis.isFood, analysis.total.kcal > 0 else { return q }
+        let s = MealEstimate.plateSpan(kcal: analysis.total.kcal, protein: analysis.total.protein,
+                                       confidence: Confidence(analysis.confidence), mixedDish: analysis.mixedDish)
+        return s.shown == .low ? .portion : .none
     }
 }
 
