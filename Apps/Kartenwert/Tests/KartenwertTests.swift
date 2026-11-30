@@ -31,6 +31,31 @@ final class KartenwertTests: XCTestCase {
         XCTAssertEqual(Valuation.coarseRangeText(0.1, 0.3), T("approx.belowOne", Money.format(1, currency: "EUR")))
     }
 
+    /// Nr. 37: Das Inserat schlägt nur einen Preis vor, wenn er belegt ist (Marktpreis oder eigene Angabe).
+    @MainActor
+    func testListingSuggestsNoPriceWithoutProof() throws {
+        let container = try ModelContainer(for: CollectedCard.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let analysis = try demo() // wie das Beispiel-Ergebnis: kein Marktpreis, Schätzung 78–110 €
+        let card = CollectedCard(analysis: analysis, photo: nil)
+        container.mainContext.insert(card)
+        XCTAssertEqual(Valuation.basis(of: card), .unverified)
+        XCTAssertNil(Valuation.suggestedAskingPrice(card))
+        XCTAssertFalse(Valuation.singleListing(card, askingPrice: Valuation.suggestedAskingPrice(card)).text.contains("€"))
+
+        var cheapAnalysis = analysis
+        cheapAnalysis.price = PriceEstimate(low: 1, typical: 2, high: 3)
+        let cheap = CollectedCard(analysis: cheapAnalysis, photo: nil)
+        container.mainContext.insert(cheap)
+        XCTAssertNil(Valuation.suggestedAskingPrice(cheap), "Schätzung ist kein Beleg")
+
+        card.identityConfirmed = false
+        card.ownPrice = 95
+        card.ownPriceAt = .now
+        XCTAssertNil(Valuation.suggestedAskingPrice(card), "offene Karte: kein Vorschlag")
+        card.identityConfirmed = true
+        XCTAssertEqual(Valuation.suggestedAskingPrice(card), 95)
+    }
+
     func testDemoCardHasNoDemoPrefix() throws {
         XCTAssertFalse(try demo().card.name.hasPrefix("Demo"))
     }
