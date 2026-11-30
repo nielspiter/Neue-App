@@ -71,3 +71,7 @@ des Vermittlers) steht aus.
 - Halbdurchsichtiges „Geisterbild“ des letzten Fotos im Kamerabild (`ScanFlowConfig.overlayImages`), damit Abstand und
   Winkel exakt gleich werden. Haarbild löst es vorerst mit der Vorlage-Seite vor der Kamera.
 - Eigene Beschriftung je Zusatzfoto im Ergebnis (`ScanResult` liefert die Titel der `extraShots` mit).
+
+## Widget
+
+Startbildschirm- und Sperrbildschirm-Widget „Nächster Haar-Check“: liest aus der App-Gruppe `group.com.nielspiter.haarbild` nur den Termin des nächsten Checks und die Zahl der heute abgehakten Routine-Schritte. Keine Fotos, keine Einschätzung, nichts verlässt das iPhone. Für TestFlight müssen App-Gruppe und die Kennung `com.nielspiter.haarbild.widget` bei Apple angelegt sein (wie bei GainPlate).

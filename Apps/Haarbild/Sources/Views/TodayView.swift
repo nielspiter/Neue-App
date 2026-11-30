@@ -1,6 +1,7 @@
 import SwiftUI
 import SwiftData
 import PhotoCore
+import PhotoCoreShared
 
 /// Start: Pflege-Routine für heute, Kalenderblatt mit dem nächsten Check, letzter Stand als Kopfkarte.
 struct TodayView: View {
@@ -18,6 +19,15 @@ struct TodayView: View {
     private var plan: HairPlan? { planStore.plan }
     private var latest: HairCheck? { checks.first { !$0.isImported } }
     private var routine: [CareItem] { plan?.routine ?? [] }
+
+    /// Für das Startbildschirm-Widget: nächster Check und heute Abgehaktes, gleiche Rechnung wie die Karten hier.
+    private var widgetValues: HairWidgetValues? {
+        guard let plan else { return nil }
+        let doneToday = Set(logs.filter { Calendar.current.isDateInToday($0.date) }.map(\.itemID))
+        return HairWidgetValues(nextCheck: plan.nextCheck(after: latest?.date),
+                                routineDone: routine.filter { doneToday.contains($0.id) }.count,
+                                routineTotal: routine.count)
+    }
 
     var body: some View {
         NavigationStack {
@@ -42,6 +52,7 @@ struct TodayView: View {
             .screenBackground()
             .navigationTitle(T("tab.today"))
             .navigationBarTitleDisplayMode(.inline)
+            .onChange(of: widgetValues, initial: true) { _, values in values?.write(to: HairWidget.store) }
         }
     }
 
