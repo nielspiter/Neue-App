@@ -274,3 +274,7 @@
 "price.approx" = "approx. %@";
 "capture.level.ok" = "Level";
 "capture.level.tilt" = "%d° off";
+"onboarding.price.nofree" = "Analyses are part of Premium: %1$@ per %2$@, cancel anytime. You will see the price before anything is charged.";
+"onboarding.price.nofree.trial" = "Analyses are part of Premium: %3$d days free, then %1$@ per %2$@, cancel anytime. Nothing is charged before that.";
+"onboarding.price.nofree.unknown" = "Analyses are part of Premium. You will see the price before anything is charged.";
+"settings.noFree" = "Analyses are part of Premium";

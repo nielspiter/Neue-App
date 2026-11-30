@@ -44,7 +44,8 @@ public struct AppConfig: Sendable {
         // Sehr dunkle Akzentfarben werden in der dunklen Ansicht aufgehellt, damit Knöpfe und Verweise lesbar bleiben.
         self.theme = theme.readableInDarkMode()
         // Mindestens eine Gratis-Auswertung: Das erste echte Ergebnis kommt immer vor der Bezahlseite.
-        self.freeScans = max(1, freeScans)
+        // 0 ist erlaubt: Auswertungen gibt es dann nur im Gratis-Test oder mit Premium (Standard bleibt 3).
+        self.freeScans = max(0, freeScans)
         self.subscriptions = subscriptions
         self.legal = legal
         self.minimumAge = minimumAge

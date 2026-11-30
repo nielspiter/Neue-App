@@ -173,6 +173,11 @@ public struct OnboardingFlow: View {
         if let product = core.purchases.yearly ?? core.purchases.monthly {
             // Gibt es Gratis-Tage, stehen sie mit im Satz (sonst wirkt das Angebot schlechter, als es ist).
             let trial = core.purchases.trialDays(for: product)
+            // Ohne Gratis-Auswertungen steht kein Gratis-Zähler im Satz.
+            if free == 0 {
+                if trial > 0 { return L("onboarding.price.nofree.trial", product.displayPrice, PlanOffer.periodName(product), trial) }
+                return L("onboarding.price.nofree", product.displayPrice, PlanOffer.periodName(product))
+            }
             if trial > 0 { return L("onboarding.price.trial", free, product.displayPrice, PlanOffer.periodName(product), trial) }
             return L("onboarding.price", free, product.displayPrice, PlanOffer.periodName(product))
         }
@@ -182,11 +187,15 @@ public struct OnboardingFlow: View {
         if UserDefaults.standard.object(forKey: "shotStage") != nil, !core.purchases.config.yearlyID.isEmpty {
             let sample = core.purchases.config.sampleYearlyPrice.formatted(.currency(code: "EUR"))
             let trial = core.purchases.config.trialDays
+            if free == 0 {
+                if trial > 0 { return L("onboarding.price.nofree.trial", sample, L("period.year"), trial) }
+                return L("onboarding.price.nofree", sample, L("period.year"))
+            }
             if trial > 0 { return L("onboarding.price.trial", free, sample, L("period.year"), trial) }
             return L("onboarding.price", free, sample, L("period.year"))
         }
         #endif
-        return L("onboarding.price.free", free)
+        return free == 0 ? L("onboarding.price.nofree.unknown") : L("onboarding.price.free", free)
     }
 
     /// `id` schützt vor doppeltem Weiterspringen, wenn eine Antwort schnell zweimal angetippt wird.

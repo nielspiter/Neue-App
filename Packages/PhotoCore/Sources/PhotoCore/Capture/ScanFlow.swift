@@ -326,7 +326,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
                         tips: config.tips,
                         descriptionPrompt: config.descriptionPrompt,
                         extraShots: config.extraShots,
-                        freeScansLeft: core.purchases.hasAccess || config.isFreeOfCharge || (core.gate.freeScansLeft == 0 && core.gate.paidScansLeft > 0) ? nil : core.gate.freeScansLeft,
+                        freeScansLeft: core.purchases.hasAccess || config.isFreeOfCharge || core.gate.freeScans == 0 || (core.gate.freeScansLeft == 0 && core.gate.paidScansLeft > 0) ? nil : core.gate.freeScansLeft,
                         startsWithFrontCamera: config.startsWithFrontCamera,
                         referenceImages: config.referenceImages,
                         analyzesAfterFirstShot: config.autoAnalyzeAfterFirstShot,

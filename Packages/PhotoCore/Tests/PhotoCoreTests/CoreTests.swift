@@ -234,15 +234,23 @@ final class ConsentAndConfigTests: XCTestCase {
         XCTAssertFalse(AIConsent.isGiven(for: .openAI, defaults: defaults))
     }
 
-    func testAlwaysOneFreeScan() {
+    /// 0 Gratis-Auswertungen sind erlaubt (Auswertung nur im Test oder mit Premium), negative Werte nicht.
+    func testFreeScansMayBeZero() {
         let config = AppConfig(
             id: "x", displayName: "X", theme: .default, freeScans: 0,
             subscriptions: SubscriptionConfig(yearlyID: "y"),
             legal: LegalLinks(privacy: URL(string: "https://example.com")!, terms: LegalLinks.appleStandardTerms),
             proxy: ProxyConfig(baseURL: nil, sharedSecret: "")
         )
-        XCTAssertEqual(config.freeScans, 1)
+        XCTAssertEqual(config.freeScans, 0)
         XCTAssertEqual(config.aiService, .openAI)
+        let negative = AppConfig(
+            id: "x", displayName: "X", theme: .default, freeScans: -2,
+            subscriptions: SubscriptionConfig(yearlyID: "y"),
+            legal: LegalLinks(privacy: URL(string: "https://example.com")!, terms: LegalLinks.appleStandardTerms),
+            proxy: ProxyConfig(baseURL: nil, sharedSecret: "")
+        )
+        XCTAssertEqual(negative.freeScans, 0)
     }
 }
 
