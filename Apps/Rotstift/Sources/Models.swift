@@ -17,15 +17,65 @@ struct CorrectionAnalysis: Codable, Equatable {
     var summaryAdult: String
     var legibility: String
     var note: String
+    /// Art der Arbeit: "closed" (Rechnen, Lücken, kurze Antworten), "open" (Aufsatz, freier Text), "mixed".
+    var workType: String = "closed"
+    /// Ob die erwachsene Person die geschätzten Punkte bestätigt hat (nur auf dem Gerät, nicht von der KI).
+    var pointsConfirmed: Bool = false
+    /// Sprach- und Textkorrektur: jeder Fehler mit Verbesserung und Regel (fehlt bei älteren Arbeiten).
+    var textReview: TextReview?
+    /// Antwort auf eine Rückfrage zum Ergebnis („Warum ist das falsch?“); leer ohne Rückfrage.
+    var answer: String = ""
 
     enum CodingKeys: String, CodingKey {
         case isSchoolwork = "is_schoolwork", subject, topic, levelGuess = "level_guess", tasks
         case pointsPrinted = "points_printed", strengths, practiceFocus = "practice_focus", practice
         case summaryChild = "summary_child", summaryAdult = "summary_adult", legibility, note
+        case workType = "work_type", pointsConfirmed = "points_confirmed", textReview = "text_review", answer
     }
 
-    var pointsAwarded: Double { tasks.reduce(0) { $0 + max(0, min($1.pointsAwarded, $1.pointsMax)) } }
-    var pointsMax: Double { tasks.reduce(0) { $0 + max(0, $1.pointsMax) } }
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        isSchoolwork = try c.decode(Bool.self, forKey: .isSchoolwork)
+        subject = try c.decodeIfPresent(String.self, forKey: .subject) ?? "other"
+        topic = try c.decodeIfPresent(String.self, forKey: .topic) ?? ""
+        levelGuess = try c.decodeIfPresent(String.self, forKey: .levelGuess) ?? ""
+        tasks = try c.decodeIfPresent([TaskResult].self, forKey: .tasks) ?? []
+        pointsPrinted = try c.decodeIfPresent(Bool.self, forKey: .pointsPrinted) ?? false
+        strengths = try c.decodeIfPresent([String].self, forKey: .strengths) ?? []
+        practiceFocus = try c.decodeIfPresent([String].self, forKey: .practiceFocus) ?? []
+        practice = try c.decodeIfPresent([PracticeItem].self, forKey: .practice) ?? []
+        summaryChild = try c.decodeIfPresent(String.self, forKey: .summaryChild) ?? ""
+        summaryAdult = try c.decodeIfPresent(String.self, forKey: .summaryAdult) ?? ""
+        legibility = try c.decodeIfPresent(String.self, forKey: .legibility) ?? "good"
+        note = try c.decodeIfPresent(String.self, forKey: .note) ?? ""
+        workType = try c.decodeIfPresent(String.self, forKey: .workType) ?? "closed"
+        pointsConfirmed = try c.decodeIfPresent(Bool.self, forKey: .pointsConfirmed) ?? false
+        textReview = try? c.decodeIfPresent(TextReview.self, forKey: .textReview)
+        answer = try c.decodeIfPresent(String.self, forKey: .answer) ?? ""
+    }
+
+    /// Text zum Anzeigen: nur, wenn die KI wirklich einen Text des Lernenden geprüft hat.
+    var shownTextReview: TextReview? {
+        guard let textReview, textReview.present, !textReview.originalText.isEmpty else { return nil }
+        return textReview
+    }
+
+    /// Aufsatz oder freier Text: Rotstift gibt Hinweise, aber keine Note.
+    var isOpenWork: Bool { workType == "open" }
+
+    /// Aufgaben, bei denen die KI unsicher war und die noch niemand bestätigt hat.
+    var tasksToCheck: [Int] { tasks.indices.filter { tasks[$0].needsCheck } }
+
+    /// Ob ein Notenvorschlag gezeigt werden darf. Gründe dagegen siehe `GradeHold`.
+    var gradeHold: GradeHold? {
+        if isOpenWork { return .openWork }
+        if !tasksToCheck.isEmpty { return .needsCheck(tasksToCheck.count) }
+        if !pointsPrinted && !pointsConfirmed { return .estimatedPoints }
+        return nil
+    }
+
+    var pointsAwarded: Double { tasks.filter { !$0.needsCheck && !$0.excluded }.reduce(0) { $0 + max(0, min($1.pointsAwarded, $1.pointsMax)) } }
+    var pointsMax: Double { tasks.filter { !$0.excluded }.reduce(0) { $0 + max(0, $1.pointsMax) } }
 
     /// Anteil der erreichten Punkte in Prozent (0 bis 100).
     var percent: Double {
@@ -33,8 +83,14 @@ struct CorrectionAnalysis: Codable, Equatable {
         return min(100, max(0, pointsAwarded / pointsMax * 100))
     }
 
-    var correctCount: Int { tasks.filter { $0.verdict == .correct }.count }
-    var mistakes: [TaskResult] { tasks.filter { $0.verdict != .correct } }
+    /// Nur entschiedene Aufgaben zählen; offene (unsicher gelesene) zählen weder als richtig noch als falsch.
+    var correctCount: Int { tasks.filter { !$0.needsCheck && !$0.excluded && $0.verdict == .correct }.count }
+    var mistakes: [TaskResult] { tasks.filter { !$0.needsCheck && !$0.excluded && $0.verdict != .correct } }
+    /// Aus der Wertung genommene Aufgaben (unlesbar, „ohne diese Aufgabe werten“).
+    var excludedCount: Int { tasks.filter(\.excluded).count }
+    var openCount: Int { tasks.filter(\.needsCheck).count }
+    /// Grundmenge für alle Zählungen „x von y“: alle Aufgaben außer den nicht gewerteten (Messlatte Nr. 37).
+    var gradedCount: Int { tasks.count - excludedCount }
 
     /// Brauchbar heißt: Schularbeit erkannt und mindestens eine Aufgabe mit Punkten.
     var isUsable: Bool { isSchoolwork && !tasks.isEmpty && pointsMax > 0 }
@@ -59,6 +115,16 @@ struct TaskResult: Codable, Equatable, Identifiable {
     var errorType: String
     var explanationChild: String
     var noteAdult: String
+    /// "sure" oder "check" (Handschrift unklar, Bewertung Ermessenssache).
+    var certainty: String = "sure"
+    /// Was schwer zu lesen war, wörtlich wie gelesen; leer, wenn alles lesbar war.
+    var readingNote: String = ""
+    /// Von der erwachsenen Person geprüft oder geändert (nur auf dem Gerät).
+    var confirmed: Bool = false
+    /// Von der erwachsenen Person als „unlesbar“ markiert: bleibt offen, die Note bleibt gesperrt.
+    var unreadable: Bool = false
+    /// „Ohne diese Aufgabe werten“: zählt weder für Punkte noch für die Note, wird überall als „nicht gewertet“ genannt.
+    var excluded: Bool = false
 
     var id: String { number + question }
 
@@ -66,6 +132,67 @@ struct TaskResult: Codable, Equatable, Identifiable {
         case number, question, studentAnswer = "student_answer", correctAnswer = "correct_answer", verdictRaw = "verdict"
         case pointsAwarded = "points_awarded", pointsMax = "points_max", errorType = "error_type"
         case explanationChild = "explanation_child", noteAdult = "note_adult"
+        case certainty, readingNote = "reading_note", confirmed, unreadable, excluded
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        number = try c.decodeIfPresent(String.self, forKey: .number) ?? ""
+        question = try c.decodeIfPresent(String.self, forKey: .question) ?? ""
+        studentAnswer = try c.decodeIfPresent(String.self, forKey: .studentAnswer) ?? ""
+        correctAnswer = try c.decodeIfPresent(String.self, forKey: .correctAnswer) ?? ""
+        verdictRaw = try c.decodeIfPresent(String.self, forKey: .verdictRaw) ?? "wrong"
+        pointsAwarded = try c.decodeIfPresent(Double.self, forKey: .pointsAwarded) ?? 0
+        pointsMax = try c.decodeIfPresent(Double.self, forKey: .pointsMax) ?? 0
+        errorType = try c.decodeIfPresent(String.self, forKey: .errorType) ?? "none"
+        explanationChild = try c.decodeIfPresent(String.self, forKey: .explanationChild) ?? ""
+        noteAdult = try c.decodeIfPresent(String.self, forKey: .noteAdult) ?? ""
+        certainty = try c.decodeIfPresent(String.self, forKey: .certainty) ?? "sure"
+        readingNote = try c.decodeIfPresent(String.self, forKey: .readingNote) ?? ""
+        confirmed = try c.decodeIfPresent(Bool.self, forKey: .confirmed) ?? false
+        unreadable = try c.decodeIfPresent(Bool.self, forKey: .unreadable) ?? false
+        excluded = try c.decodeIfPresent(Bool.self, forKey: .excluded) ?? false
+    }
+
+    /// Muss noch von einem Menschen geprüft werden. Solange das so ist, ist die Aufgabe „offen“:
+    /// kein Haken, kein Kreuz, keine Punkte, keine Fehlerursache, nicht in Fehler-Sammlung oder Lernstand.
+    var needsCheck: Bool { !excluded && (unreadable || (!confirmed && (certainty == "check" || !readingNote.isEmpty))) }
+
+    /// Offene Aufgabe entscheiden: richtig (volle Punkte) oder falsch (0 Punkte).
+    mutating func decide(correct: Bool) {
+        unreadable = false
+        excluded = false
+        verdictRaw = correct ? Verdict.correct.rawValue : Verdict.wrong.rawValue
+        pointsAwarded = correct ? pointsMax : 0
+        if correct { errorType = ErrorType.none.rawValue }
+        confirmed = true
+    }
+
+    /// Die Stelle ist auch für Menschen nicht lesbar: bleibt offen, die Note bleibt gesperrt.
+    mutating func markUnreadable() {
+        unreadable = true
+        excluded = false
+        confirmed = false
+    }
+
+    /// Unlesbare Stelle aus der Wertung nehmen: Note aus den übrigen Aufgaben, mit Vermerk.
+    mutating func exclude() {
+        excluded = true
+        unreadable = false
+        confirmed = true
+    }
+
+    /// Punkte ändern: bleiben zwischen 0 und Höchstpunkten; das Urteil folgt den Punkten.
+    mutating func setPoints(_ value: Double) {
+        pointsAwarded = min(max(value, 0), pointsMax)
+        confirmed = true
+        unreadable = false
+        excluded = false
+        if pointsMax > 0 {
+            if pointsAwarded >= pointsMax { verdictRaw = Verdict.correct.rawValue }
+            else if pointsAwarded > 0 { verdictRaw = Verdict.partly.rawValue }
+            else if verdict != .unanswered { verdictRaw = Verdict.wrong.rawValue }
+        }
     }
 
     var verdict: Verdict { Verdict(rawValue: verdictRaw) ?? .wrong }
@@ -76,6 +203,16 @@ struct PracticeItem: Codable, Equatable {
     var question: String
     var hint: String
     var answer: String
+}
+
+/// Warum (noch) keine Note gezeigt wird.
+enum GradeHold: Equatable {
+    /// Aufsatz oder freier Text: nur Hinweise, keine Note.
+    case openWork
+    /// Einige Aufgaben muss ein Mensch erst prüfen.
+    case needsCheck(Int)
+    /// Höchstpunkte standen nicht auf dem Blatt und sind nur geschätzt.
+    case estimatedPoints
 }
 
 enum Verdict: String {
@@ -156,6 +293,10 @@ final class Correction {
     @Attribute(.externalStorage) var photo: Data?
     var pointsAwarded: Double = 0
     var pointsMax: Double = 0
+    /// Noch offene (unsicher gelesene) Aufgaben. Solange es welche gibt, zählt die Arbeit nicht im Lernstand.
+    var openTasks: Int = 0
+    /// Nicht gewertete Aufgaben (Vermerk in Mappe, Lernstand, PDF).
+    var excludedTasks: Int = 0
     /// Erledigte Übungsaufgaben als Komma-Liste der Nummern (0, 1, 2).
     var practiceDoneRaw: String = ""
     var discussedAt: Date?
@@ -170,6 +311,8 @@ final class Correction {
         self.photo = photo
         self.pointsAwarded = analysis.pointsAwarded
         self.pointsMax = analysis.pointsMax
+        self.openTasks = analysis.openCount
+        self.excludedTasks = analysis.excludedCount
     }
 
     var analysis: CorrectionAnalysis? {
@@ -189,6 +332,113 @@ final class Correction {
         set { practiceDoneRaw = newValue.sorted().map(String.init).joined(separator: ",") }
     }
 
+    /// Neue Fassung nach dem Ändern von Punkten speichern.
+    func update(_ analysis: CorrectionAnalysis) {
+        analysisData = try? JSONEncoder().encode(analysis)
+        pointsAwarded = analysis.pointsAwarded
+        pointsMax = analysis.pointsMax
+        openTasks = analysis.openCount
+        excludedTasks = analysis.excludedCount
+    }
+
+    /// Ergebnis steht fest (keine offene Aufgabe): nur dann zählt die Arbeit in Lernstand und Durchschnitt.
+    var isSettled: Bool { openTasks == 0 }
+
+    /// Notenvorschlag, wenn einer gezeigt werden darf.
+    var grade: Grade? {
+        guard analysis?.gradeHold == nil else { return nil }
+        return GradingScale.current.grade(percent: percent, passMark: GradingScale.currentPassMark)
+    }
+
     var practiceCount: Int { analysis?.practice.count ?? 0 }
     var practiceOpen: Int { max(0, practiceCount - practiceDone.count) }
+}
+
+/// Sprach- und Textkorrektur wie von einer guten Lehrkraft: Original, Fehler, Verbesserung, bessere Fassung.
+struct TextReview: Codable, Equatable {
+    var present: Bool
+    var language: String
+    var originalText: String
+    var correctedText: String
+    var improvedText: String
+    var corrections: [TextCorrection]
+    var levelFeedback: String
+
+    enum CodingKeys: String, CodingKey {
+        case present, language, originalText = "original_text", correctedText = "corrected_text"
+        case improvedText = "improved_text", corrections, levelFeedback = "level_feedback"
+    }
+
+    init(present: Bool, language: String, originalText: String, correctedText: String, improvedText: String,
+         corrections: [TextCorrection], levelFeedback: String) {
+        self.present = present
+        self.language = language
+        self.originalText = originalText
+        self.correctedText = correctedText
+        self.improvedText = improvedText
+        self.corrections = corrections
+        self.levelFeedback = levelFeedback
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        present = try c.decodeIfPresent(Bool.self, forKey: .present) ?? false
+        language = try c.decodeIfPresent(String.self, forKey: .language) ?? ""
+        originalText = try c.decodeIfPresent(String.self, forKey: .originalText) ?? ""
+        correctedText = try c.decodeIfPresent(String.self, forKey: .correctedText) ?? ""
+        improvedText = try c.decodeIfPresent(String.self, forKey: .improvedText) ?? ""
+        corrections = try c.decodeIfPresent([TextCorrection].self, forKey: .corrections) ?? []
+        levelFeedback = try c.decodeIfPresent(String.self, forKey: .levelFeedback) ?? ""
+    }
+
+    /// Fehler nach Art gezählt, häufigste zuerst (für "Das übst du als Nächstes").
+    var kindCounts: [(TextCorrection.Kind, Int)] {
+        let counts = Dictionary(grouping: corrections.map(\.errorKind), by: { $0 }).mapValues(\.count)
+        let sorted = counts.sorted { a, b in a.value == b.value ? a.key.rawValue < b.key.rawValue : a.value > b.value }
+        return sorted.map { ($0.key, $0.value) }
+    }
+
+    /// Bereiche im Originaltext, die als Fehler markiert werden (in Reihenfolge, ohne Überlappung).
+    func markedRanges() -> [(range: Range<String.Index>, correction: TextCorrection)] {
+        var result: [(range: Range<String.Index>, correction: TextCorrection)] = []
+        var searchStart = originalText.startIndex
+        for correction in corrections where !correction.original.isEmpty {
+            let found = wordRange(of: correction.original, from: searchStart) ?? wordRange(of: correction.original, from: originalText.startIndex)
+            guard let range = found, !result.contains(where: { $0.range.overlaps(range) }) else { continue }
+            result.append((range: range, correction: correction))
+            if range.lowerBound >= searchStart { searchStart = range.upperBound }
+        }
+        return result.sorted { $0.range.lowerBound < $1.range.lowerBound }
+    }
+
+    /// Fundstelle als ganzes Wort ("go" nicht in "good"); sonst die erste Fundstelle überhaupt.
+    private func wordRange(of needle: String, from start: String.Index) -> Range<String.Index>? {
+        var lower = start
+        var fallback: Range<String.Index>?
+        while lower < originalText.endIndex,
+              let range = originalText.range(of: needle, range: lower..<originalText.endIndex) {
+            if fallback == nil { fallback = range }
+            let before = range.lowerBound > originalText.startIndex ? originalText[originalText.index(before: range.lowerBound)] : " "
+            let after = range.upperBound < originalText.endIndex ? originalText[range.upperBound] : " "
+            if !before.isLetter && !after.isLetter { return range }
+            lower = originalText.index(after: range.lowerBound)
+        }
+        return fallback
+    }
+}
+
+struct TextCorrection: Codable, Equatable, Hashable {
+    var original: String
+    var corrected: String
+    var kind: String
+    var explanation: String
+    var rule: String
+
+    enum Kind: String, CaseIterable {
+        case spelling, grammar, wordChoice = "word_choice", wordOrder = "word_order", punctuation, capitalization, tense, style
+
+        var title: String { T("text.kind.\(rawValue)") }
+    }
+
+    var errorKind: Kind { Kind(rawValue: kind) ?? .grammar }
 }

@@ -1,0 +1,141 @@
+import SwiftUI
+import SwiftData
+import PhotoCore
+
+/// Profil: Plan, Übungsauswahl, Erinnerungen und die gemeinsamen Einstellungen.
+struct ProfileScreen: View {
+    @Environment(\.modelContext) private var context
+    @Environment(PlanStore.self) private var planStore
+    @Environment(BadgeStore.self) private var badges
+    @AppStorage("haltungscheck.reminders.drill") private var drillReminder = false
+    @AppStorage("haltungscheck.reminders.recheck") private var recheckReminder = false
+    @Query(sort: \TechniqueCheck.date) private var checks: [TechniqueCheck]
+    @State private var exportURL: URL?
+
+    var body: some View {
+        NavigationStack {
+            CoreSettingsView(onDeleteAllData: deleteAll) {
+                planSection
+                remindersSection
+                exportSection
+                safetySection
+            }
+            .navigationTitle(T("tab.profile"))
+        }
+    }
+
+    @ViewBuilder
+    private var planSection: some View {
+        if let plan = planStore.plan {
+            Section {
+                LabeledContent(T("profile.experience"), value: plan.experienceTitle)
+                Stepper(value: Binding(
+                    get: { plan.sessionsPerWeek },
+                    set: { planStore.plan?.sessionsPerWeek = $0 }
+                ), in: 1...7) {
+                    LabeledContent(T("profile.sessions"), value: T("profile.sessions.value", plan.sessionsPerWeek))
+                }
+                ForEach(Exercise.allCases) { exercise in
+                    Toggle(isOn: Binding(
+                        get: { plan.exercises.contains(exercise) },
+                        set: { on in
+                            guard var list = planStore.plan?.exercises else { return }
+                            if on {
+                                if !list.contains(exercise) { list.append(exercise) }
+                            } else if list.count > 1 {
+                                list.removeAll { $0 == exercise }
+                            }
+                            planStore.plan?.exercises = list
+                        }
+                    )) {
+                        Label(exercise.title, systemImage: exercise.symbol)
+                    }
+                }
+                Button(T("profile.redo")) {
+                    OnboardingStore.reset()
+                }
+            } header: {
+                Text(T("profile.plan"))
+            } footer: {
+                Text(T("profile.plan.footer"))
+            }
+        }
+    }
+
+    private var remindersSection: some View {
+        Section {
+            Toggle(T("profile.rem.drill"), isOn: $drillReminder)
+                .onChange(of: drillReminder) { _, on in
+                    Task { await updateDrillReminder(on) }
+                }
+            Toggle(T("profile.rem.recheck"), isOn: $recheckReminder)
+                .onChange(of: recheckReminder) { _, on in
+                    Task { await updateRecheckReminder(on) }
+                }
+        } header: {
+            Text(T("profile.reminders"))
+        } footer: {
+            Text(T("profile.reminders.footer"))
+        }
+    }
+
+    private var exportSection: some View {
+        Section {
+            if let exportURL {
+                ShareLink(item: exportURL) {
+                    Label(T("profile.export"), systemImage: "tablecells")
+                }
+            } else {
+                Label(T("profile.export.empty"), systemImage: "tablecells").foregroundStyle(.secondary)
+            }
+        } header: {
+            Text(T("profile.export.header"))
+        } footer: {
+            Text(T("profile.export.footer"))
+        }
+        .task(id: checks.count) { exportURL = ExportFile.writeCSV(checks) }
+    }
+
+    private var safetySection: some View {
+        Section {
+            Label(T("profile.safety.1"), systemImage: "hand.raised.fill")
+            Label(T("profile.safety.2"), systemImage: "cross.case.fill")
+            Label(T("profile.safety.3"), systemImage: "lock.shield.fill")
+        } header: {
+            Text(T("profile.safety"))
+        }
+        .font(.footnote)
+    }
+
+    private func updateDrillReminder(_ on: Bool) async {
+        Reminders.cancel(["haltungscheck.drill"])
+        guard on else { return }
+        guard await Reminders.requestPermission() else {
+            drillReminder = false
+            return
+        }
+        await Reminders.scheduleDaily(id: "haltungscheck.drill", hour: 18, minute: 0, title: "Haltungscheck", body: T("rem.drill"))
+    }
+
+    private func updateRecheckReminder(_ on: Bool) async {
+        Reminders.cancel(["haltungscheck.recheck"])
+        guard on else { return }
+        guard await Reminders.requestPermission() else {
+            recheckReminder = false
+            return
+        }
+        // Samstag 10 Uhr: Zeit für eine neue Aufnahme der wichtigsten Übung.
+        await Reminders.scheduleWeekly(id: "haltungscheck.recheck", weekday: 7, hour: 10, title: "Haltungscheck", body: T("rem.recheck"))
+    }
+
+    private func deleteAll() {
+        try? context.delete(model: TechniqueCheck.self)
+        try? context.delete(model: DrillLog.self)
+        try? context.save()
+        planStore.plan = nil
+        badges.reset()
+        drillReminder = false
+        recheckReminder = false
+        Reminders.cancel(["haltungscheck.drill", "haltungscheck.recheck"])
+    }
+}

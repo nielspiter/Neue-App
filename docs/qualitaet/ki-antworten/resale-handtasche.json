@@ -8,73 +8,96 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "Hermès Kelly Bag aus Straußenleder",
+   "title": "Hermès Handtasche aus Straußenleder",
    "brand": "Hermès",
-   "category": "Tasche",
-   "size": "M",
-   "color": "Grün",
-   "material": "Straußenleder",
+   "category": "Handtasche",
+   "size": "",
+   "color": "grün",
+   "material": "vermutlich Straußenleder",
    "audience": "women"
   },
-  "brand_confidence": "high",
+  "brand_confidence": "medium",
+  "item_group": "bag",
+  "price_class": "luxury",
+  "brand_clues": [
+   "Staubbeutel mit Hermès-Logo",
+   "typische Hermès-Schloss-/Beschlagoptik",
+   "H-Logo auf dem Staubbeutel"
+  ],
+  "material_basis": "visual",
+  "tags_attached": false,
+  "close_up": false,
+  "luxury_suspected": true,
+  "new_price": 0,
+  "notable": "Klassische Hermès-Optik mit exotischer Lederstruktur und Staubbeutel.",
+  "asking_price_seen": 0,
+  "price_reason": "Hermès-Handtaschen erzielen gebraucht hohe Preise; die sichtbaren Gebrauchsspuren und die nicht bestätigte Echtheit drücken den Wert etwas.",
+  "evidence": {
+   "kind": "Form, Henkel, Schloss und Staubbeutel",
+   "brand": "Staubbeutel-Logo und Beschlagoptik",
+   "size": "",
+   "material": "Oberfläche und Struktur"
+  },
   "condition": {
-   "grade": "very_good",
+   "grade": "good",
    "flaws": [
-    "leichte Gebrauchsspuren an den Kanten",
-    "mögliche Druck- und Reibespuren auf dem Leder"
+    "leichte Gebrauchsspuren an Kanten und Oberfläche",
+    "kleine Druck-/Narbenstruktur sichtbar",
+    "Ecken und Trageriemen mit leichten Abriebspuren"
    ],
-   "summary": "Der Zustand wirkt insgesamt sehr gut mit nur leichten sichtbaren Gebrauchsspuren. Die genaue Echtheit und der komplette Material-/Modellnachweis sind anhand des Fotos nicht sicher prüfbar."
+   "summary": "Guter gebrauchter Zustand mit sichtbaren, aber nicht gravierenden Gebrauchsspuren; Echtheit sollte vor dem Verkauf geprüft werden."
   },
   "price": {
-   "low": 1200,
-   "typical": 2500,
-   "high": 4500,
+   "low": 360,
+   "typical": 600,
+   "high": 900,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 1000,
-    "typical": 2200,
-    "high": 4000,
+    "low": 360,
+    "typical": 600,
+    "high": 900,
     "sell_days": 30,
-    "note": "Für Luxus-Mode sichtbar, aber Käufer erwarten dort oft einen günstigeren Preis."
+    "note": "Für Luxusmode möglich, aber Käufer erwarten gute Fotos und Echtheitsnachweise."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 1100,
-    "typical": 2300,
-    "high": 4200,
+    "low": 310,
+    "typical": 510,
+    "high": 770,
     "sell_days": 21,
-    "note": "Gut für lokale Abholung und direkte Verhandlungen bei hochpreisigen Taschen."
+    "note": "Lokale Abholung und Verhandlung sind hier oft gut für teure Taschen."
    },
    {
     "marketplace": "ebay",
-    "low": 1300,
-    "typical": 2600,
-    "high": 4500,
-    "sell_days": 35,
-    "note": "Geeignet für teure Markenartikel und größere Reichweite, aber mit mehr Konkurrenz."
+    "low": 340,
+    "typical": 570,
+    "high": 860,
+    "sell_days": 45,
+    "note": "Geeignet für seltene Luxusartikel und überregionale Käuferschaft."
    }
   ],
   "best_market": "ebay",
   "listing": {
-   "title": "Hermès Kelly Tasche grün Straußenleder",
-   "description": "Hermès Tasche in Grün, laut Foto aus Straußenleder. Zustand insgesamt sehr gut mit leichten Gebrauchsspuren an den Kanten und möglichen Druckspuren am Leder. Bitte Fotos genau ansehen; Echtheit kann ich anhand der Bilder nicht sicher bestätigen. Privater Verkauf.",
+   "title": "Hermès Handtasche grün Straußenleder",
+   "description": "Handtasche in grün mit Schulterriemen und Schloss. Der Zustand ist gebraucht mit leichten Abriebspuren an Kanten und Oberfläche. Der Staubbeutel ist vorhanden. Privatverkauf, Echtheit bitte vor dem Verkauf prüfen lassen.",
    "hashtags": [
     "Hermès",
-    "Kelly",
-    "Luxus Tasche",
+    "Handtasche",
     "Straußenleder",
+    "Luxus",
     "grün"
    ]
   },
   "tips": [
-   "Ein klares Foto von Logo, Schloss, Schlüsseln und Innenetikett erhöht das Vertrauen.",
-   "Authentizitätspapiere, Staubbeutel und Rechnung mitfotografieren, falls vorhanden.",
-   "Hochwertige Nahaufnahmen der Ecken und des Leders machen, damit der Zustand besser bewertet wird."
+   "Echtheitsprüfung oder Rechnung vorlegen, das steigert den Verkaufspreis deutlich.",
+   "Mehrere scharfe Fotos von Schloss, Nähten, Ecken und Innenraum machen.",
+   "Den Staubbeutel und alle Zubehörteile mit fotografieren und erwähnen."
   ],
-  "search_query": "Hermès Kelly Straußenleder",
-  "note": "Die Echtheit und das exakte Modell sind auf Basis des Fotos nicht vollständig verifizierbar."
+  "search_query": "Hermès Handtasche Ostrich",
+  "note": "Echtheit ist anhand des Fotos nicht sicher bestätigbar.",
+  "price_source": "table"
  }
 }

@@ -13,6 +13,14 @@ on:
         description: "Rezept-IDs (Leerzeichen getrennt, leer = alle)"
         required: false
         default: ""
+      model:
+        description: "OpenAI-Modell für diesen Lauf (leer = wie proxy/wrangler.toml, Testmodell). Z. B. gpt-6.1-terra"
+        required: false
+        default: ""
+      rezept_stand:
+        description: "Nur mit „teller“: Commit, aus dem proxy/src für diesen Lauf genommen wird (z. B. ein Hebel-Commit eines App-Zweigs)"
+        required: false
+        default: ""
   push:
     branches:
       - claude/project-thread-hebc7k
@@ -38,6 +46,8 @@ jobs:
     timeout-minutes: 100
     env:
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      QA_FOTO_CACHE: /home/runner/.qa-fotos
+      QA_MAX_MIN: "80"
     steps:
       - uses: actions/checkout@v4
         with:
@@ -48,20 +58,53 @@ jobs:
       - name: Proxy dieses Zweigs lokal starten
         id: proxy
         working-directory: proxy
+        env:
+          MODEL: ${{ github.event.inputs.model }}
+          STAND: ${{ github.event.inputs.rezept_stand }}
         run: |
           [ -n "$OPENAI_API_KEY" ] || { echo "::error::Secret OPENAI_API_KEY fehlt"; exit 1; }
+          # Rezept-Stand eines anderen Commits (G-15-Hebel einzeln messen); wird nicht eingecheckt.
+          if [ -n "$STAND" ]; then
+            echo "$STAND" | grep -Eq '^[0-9a-f]{7,40}$' || { echo "::error::rezept_stand ist kein Commit"; exit 1; }
+            git checkout "$STAND" -- src
+            echo "Proxy-Quellen aus $STAND" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
           npm ci --silent
           npm run registry
+          # Modell für diesen Lauf (Nr. 36 d: Abschlusstest mit dem Veröffentlichungs-Modell). Preise je 1 Mio. Tokens
+          # in US-Dollar für die Kostenbremse (Quelle: scripts/qa_modellvergleich.py).
+          if [ -n "$MODEL" ]; then
+            echo "$MODEL" | grep -Eq '^[A-Za-z0-9._:-]{1,80}$' || { echo "::error::Modellname ungültig"; exit 1; }
+            case "$MODEL" in
+              gpt-5.4-mini) pin=0.75; pout=4.50 ;;
+              gpt-6.1-terra) pin=1.00; pout=5.00 ;;
+              gpt-6.2-sol) pin=2.00; pout=10.00 ;;
+              gpt-6.2-astra) pin=8.00; pout=40.00 ;;
+              *) echo "::error::Kein Preis für $MODEL hinterlegt, Kostenbremse würde falsch rechnen"; exit 1 ;;
+            esac
+            export OPENAI_MODEL="$MODEL"
+            echo "QA_MODELL=$MODEL" >> "$GITHUB_ENV"
+            { echo "QA_PRICE_IN_PER_M=$pin"; echo "QA_PRICE_OUT_PER_M=$pout"; } >> "$GITHUB_ENV"
+            echo "Modell für diesen Lauf: $MODEL (Preise $pin / $pout USD je 1 Mio. Tokens)" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
           nohup node --experimental-strip-types ../qa/testfotos/local_proxy.ts > ../proxy.log 2>&1 &
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8787/health && break; sleep 1; done
           echo "PROXY_URL=http://127.0.0.1:8787" >> "$GITHUB_ENV"
+      - name: Foto-Zwischenspeicher (Wikimedia bremst viele Abrufe)
+        uses: actions/cache@v4
+        with:
+          path: ~/.qa-fotos
+          key: qa-fotos-${{ github.run_id }}
+          restore-keys: qa-fotos-
       - name: Testfotos auswerten
+        if: github.event.inputs.recipes != 'teller'
         run: |
           pip install --quiet pillow
           python3 scripts/qa_ki_eval.py . --before "$BEFORE" $INPUT
         env:
           BEFORE: ${{ github.event.before }}
           INPUT: ${{ github.event.inputs.recipes }}
+          QA_FORCE: ${{ github.event.inputs.recipes }}
       - name: Verdeckten Freigabesatz prüfen
         id: freigabe
         if: always() && steps.proxy.outcome == 'success'
@@ -69,6 +112,7 @@ jobs:
           BEFORE: ${{ github.event.before }}
           QA_FREIGABE_SEED: ${{ secrets.OPENAI_API_KEY }}
           EVENT: ${{ github.event_name }}
+          INPUT: ${{ github.event.inputs.recipes }}
         run: |
           pip install --quiet pillow cryptography
           if [ ! -f qa/testfotos/freigabe.ci.pub ]; then
@@ -76,7 +120,8 @@ jobs:
             echo "Öffentlicher CI-Schlüssel neu abgelegt: qa/testfotos/freigabe.ci.pub" >> "$GITHUB_STEP_SUMMARY"
           fi
           want=no
-          if [ "$EVENT" = workflow_dispatch ]; then want=yes
+          if [ "$EVENT" = workflow_dispatch ] && [ "$INPUT" = teller ]; then want=no
+          elif [ "$EVENT" = workflow_dispatch ]; then want=yes
           elif [ -n "$BEFORE" ] && ! echo "$BEFORE" | grep -qE '^0+$' && git diff --name-only "$BEFORE" HEAD | grep -qx 'qa/freigabe-anfrage.txt'; then want=yes; fi
           # Nur auf dem Test-Zweig, damit das Einmischen in den Sammelzweig keinen zweiten (doppelt bezahlten) Lauf startet.
           if [ "$EVENT" != workflow_dispatch ] && [ "$GITHUB_REF_NAME" != claude/project-thread-3eas0q ]; then want=no; fi
@@ -88,11 +133,25 @@ jobs:
             rm -f qa/testfotos/freigabe.ci.pub; exit 1
           fi
           set +e
-          python3 scripts/qa_ki_eval.py . --satz freigabe --faelle "$plain"
+          # Nur die Rezepte aus der letzten Zeile „rezepte: …“ der Anfrage (Messlatte Nr. 19: kein Lauf über alle ohne Anlass).
+          ids=$(grep -i '^rezepte:' qa/freigabe-anfrage.txt | tail -1 | cut -d: -f2-)
+          # Handstart für bestimmte Rezepte: nur diese, und nur wenn der Freigabesatz Fälle dafür hat (sonst überspringen).
+          if [ "$EVENT" = workflow_dispatch ] && [ -n "$INPUT" ]; then
+            ids=$(python3 -c "import json,sys; a=json.load(open(sys.argv[1]))['apps']; print(' '.join(r for r in sys.argv[2].replace(',', ' ').split() if a.get(r)))" "$plain" "$INPUT")
+            if [ -z "$ids" ]; then rm -f "$plain"; echo "Freigabesatz hat keine Fälle für: $INPUT. Übersprungen." | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          fi
+          python3 scripts/qa_ki_eval.py . --satz freigabe --faelle "$plain" $ids
           code=$?
           rm -f "$plain"
           [ -f docs/qualitaet/ki-freigabe.md ] && cat docs/qualitaet/ki-freigabe.md >> "$GITHUB_STEP_SUMMARY"
           exit $code
+      # Teller mit bekanntem Wert (Messlatte A12): nur von Hand mit Eingabe „teller“, rund 10 Aufrufe.
+      - name: Teller mit bekanntem Wert
+        if: github.event.inputs.recipes == 'teller' && steps.proxy.outcome == 'success'
+        run: |
+          pip install --quiet pillow
+          for f in qa/testfotos/bekannte_teller_*.json; do python3 scripts/qa_bekannte_teller.py "$f"; done
+          cat docs/qualitaet/teller/*.md >> "$GITHUB_STEP_SUMMARY"
       - name: Kennzahlen zusammenführen
         if: always()
         run: |
@@ -119,6 +178,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout HEAD -- proxy/src 2>/dev/null || true
           git add docs/qualitaet
           [ -f qa/testfotos/freigabe.ci.pub ] && git add qa/testfotos/freigabe.ci.pub
           git diff --cached --quiet && exit 0

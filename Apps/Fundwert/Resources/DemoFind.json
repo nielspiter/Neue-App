@@ -1,99 +1,117 @@
 {
   "is_antique_or_art": true,
   "object": {
-    "title": "Demo: Meissen Kaffeekanne, Zwiebelmuster",
+    "title": "Deckelvase im Stil des 18. Jahrhunderts, Porzellan",
     "category": "porcelain_ceramics",
-    "material": "Porzellan, Unterglasur-Blaumalerei",
-    "maker": "Meissen",
-    "style": "Zwiebelmuster",
-    "origin": "Sachsen, Deutschland"
+    "material": "Porzellan, Aufglasurmalerei mit Gold",
+    "maker": "",
+    "style": "Louis-seize-Stil",
+    "origin": ""
   },
   "period": {
-    "label": "um 1890",
-    "year_from": 1880,
+    "label": "um 1870 bis 1900",
+    "year_from": 1870,
     "year_to": 1900,
     "confidence": "medium"
   },
   "reproduction_risk": "medium",
   "authenticity_signals": [
-    "Blaumalerei wirkt von Hand gemalt, leichte Farbunterschiede",
-    "Glasur am Standring berieben, passt zum Alter",
-    "Schwertermarke nur teilweise sichtbar: Zwiebelmuster wurde oft nachgeahmt"
+    "Malerei im Bildfeld wirkt von Hand gemalt, feine Pinselstriche",
+    "Vergoldung am Fuß leicht berieben, passt zu Gebrauch",
+    "Ohne Marke auf dem Boden nicht zu klären, ob Manufakturarbeit oder spätere Nachschöpfung"
   ],
-  "marks": [
-    {
-      "name": "Gekreuzte Schwerter (Meissen)",
-      "location": "Unterseite, blau unter der Glasur",
-      "meaning": "Marke der Porzellan-Manufaktur Meissen. Form der Schwerter hilft bei der Datierung."
-    }
-  ],
+  "marks": [],
   "checklist": [
     {
       "id": "maker_mark",
-      "title": "Schwertermarke genau ansehen",
-      "where": "Unterseite, mittig unter der Glasur",
-      "why": "Form und Knauf der Schwerter verraten die Zeit. Striche durch die Marke bedeuten zweite Wahl.",
-      "status": "unclear"
+      "title": "Marke auf dem Boden fotografieren",
+      "where": "Unterseite des Fußes, unter der Glasur oder aufgemalt",
+      "why": "Erst die Marke zeigt, ob es eine Manufakturarbeit oder eine spätere Nachschöpfung ist. Das ändert den Wert stark.",
+      "status": "not_visible"
     },
     {
       "id": "hallmark",
-      "title": "Pressnummer und Malerzeichen suchen",
-      "where": "Unterseite neben der Marke, eingeprägt",
-      "why": "Formnummern und Malerzeichen bestätigen Meissen und grenzen das Jahrzehnt ein.",
+      "title": "Pressnummer oder Malerzeichen suchen",
+      "where": "Boden neben der Marke, eingeprägt oder klein gemalt",
+      "why": "Nummern und Zeichen grenzen Werkstatt und Jahrzehnt ein.",
       "status": "not_visible"
     },
     {
       "id": "damage",
-      "title": "Deckel und Ausguss auf Chips prüfen",
-      "where": "Deckelrand, Ausgussspitze, Henkelansatz",
+      "title": "Deckelrand und Henkel auf Chips prüfen",
+      "where": "Deckelrand, durchbrochene Henkel, Fußrand",
       "why": "Kleine Chips oder Restaurierungen senken den Wert oft um ein Drittel.",
       "status": "not_visible"
     },
     {
       "id": "wear",
-      "title": "Abrieb am Standring prüfen",
-      "where": "Unterer Rand, wo die Kanne aufsteht",
-      "why": "Gleichmäßiger Abrieb spricht für echtes Alter, ein scharfer Rand eher für neuere Ware.",
+      "title": "Abrieb am Standring und an der Vergoldung prüfen",
+      "where": "Unterer Rand und Goldkanten",
+      "why": "Gleichmäßiger Abrieb spricht für Alter, scharfe Goldkanten eher für neuere Ware.",
       "status": "found"
     }
   ],
   "condition": {
     "grade": "good",
     "damages": [
-      "Kleiner Glasurabplatzer am Deckelrand"
+      "Leichter Abrieb der Vergoldung am Fuß"
     ],
-    "summary": "Gut erhalten, Bemalung kräftig, Gebrauchsspuren passend zum Alter."
+    "summary": "Gut erhalten, Farben kräftig, Gebrauchsspuren passend zum Alter."
   },
   "value": {
-    "low": 180,
-    "typical": 260,
-    "high": 380,
+    "low": 150,
+    "typical": 250,
+    "high": 400,
     "currency": "EUR"
   },
   "appraisal": {
     "recommended": false,
-    "reason": "Bei Zwiebelmuster-Kannen ist der Wert meist überschaubar. Ein Gutachten lohnt erst, wenn die Marke vor 1860 datiert.",
-    "expert": "specialist_dealer"
+    "reason": "Ohne Marke ist eine Manufakturarbeit nicht zu belegen. Zeigt der Boden eine alte Manufakturmarke, lohnt ein Auktionshaus.",
+    "expert": "auction_house"
   },
   "selling": {
     "best_channel": "online_auction",
-    "note": "Meissen-Zwiebelmuster hat viele Sammler, Online-Auktionen erzielen faire Preise."
+    "note": "Vasen dieser Art finden in Online-Auktionen Käufer, mit lesbarer Marke deutlich mehr."
   },
   "care_tips": [
-    "Nicht in die Spülmaschine geben, das greift Glasur und Goldrand an.",
-    "Abplatzer nicht selbst kleben: eine Fachrestaurierung erhält den Wert besser."
+    "Nicht in die Spülmaschine geben, das greift Malerei und Gold an.",
+    "Nichts selbst kleben oder nachvergolden: das senkt den Wert mehr als der Schaden."
   ],
-  "search_query": "Meissen Zwiebelmuster Kaffeekanne",
+  "search_query": "Porzellan Deckelvase Puttenmalerei türkis Gold",
   "note": "",
   "identification": {
-    "confidence": "high",
-    "reason": "Blaues Zwiebelmuster in Unterglasur-Malerei und gekreuzte Schwerter als Marke auf dem Boden."
+    "confidence": "medium",
+    "reason": "Türkisblauer Fond, Goldrahmen um ein gemaltes Puttenbild und durchbrochene Henkel. Solche Vasen wurden im 19. Jahrhundert oft nachgeschaffen, eine Marke ist nicht zu sehen, deshalb nur wahrscheinlich."
   },
   "value_confidence": "medium",
-  "value_basis": "Häufige Form aus Meissen mit lesbarer Marke, leichter Abrieb; Spanne aus typischen Auktions- und Privatverkäufen in Deutschland geschätzt, keine echten Verkaufsdaten.",
+  "value_basis": "Dekorvase im Stil des 18. Jahrhunderts ohne sichtbare Marke, gut erhalten; nach typischen Auktions- und Privatverkäufen in Deutschland.",
   "dealer_price": {
-    "low": 380,
-    "high": 650
+    "low": 400,
+    "high": 800
   },
-  "period_reason": "Form der Kanne und Stil der Schwertermarke mit Knauf passen zur Zeit um 1890."
+  "period_reason": "Form, kräftiger Fond und Malweise passen zu den vielen Nachschöpfungen des Historismus um 1870 bis 1900.",
+  "value_by_condition": {
+    "very_good": {
+      "low": 300,
+      "high": 600
+    },
+    "used": {
+      "low": 150,
+      "high": 400
+    },
+    "damaged": {
+      "low": 40,
+      "high": 100
+    }
+  },
+  "alternatives": [
+    {
+      "title": "Manufakturarbeit des 18. Jahrhunderts",
+      "why": "Fond, Malerei und Vergoldung sind sehr fein; das kann nur eine alte Marke auf dem Boden stützen."
+    },
+    {
+      "title": "Moderne Dekorvase in altem Stil",
+      "why": "Solche Formen werden bis heute nachgemacht; scharfe Goldkanten sprächen dafür."
+    }
+  ]
 }

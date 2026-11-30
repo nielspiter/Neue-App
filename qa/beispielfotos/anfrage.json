@@ -1,0 +1,211 @@
+{
+ "_regel": "Je App Beispiel-Einträge für Bildschirmfotos (Messlatte Nr. 31). Nur gemeinfreie Fotos (CC0, Public Domain), keine Marken, keine erkennbaren fremden Gesichter. Kandidaten landen in qa/beispielfotos/<App>/kandidaten/, der Test-Strang wählt aus und legt die Auswahl unter dem Namen hier nach qa/beispielfotos/<App>/<name>.jpg. Wiederwert ist erledigt (eigene Auswahl in Apps/Wiederwert/Resources/Samples). Rotstift nimmt künstliche Seiten statt echter Schülerarbeiten.",
+ "GainPlate": [
+  {
+   "name": "demo-oats",
+   "search": "oatmeal porridge bowl"
+  },
+  {
+   "name": "demo-chicken",
+   "search": "grilled chicken plate unsplash"
+  },
+  {
+   "name": "demo-skyr",
+   "search": "yogurt berries bowl unsplash"
+  },
+  {
+   "name": "demo-skyr2",
+   "search": "yogurt granola bowl"
+  }
+ ],
+ "Handfest": [
+  {
+   "name": "demo-wasserhahn",
+   "search": "dripping water tap faucet"
+  }
+ ],
+ "Pfotencheck": [
+  {
+   "name": "demo-hund",
+   "search": "dog portrait"
+  },
+  {
+   "name": "demo-katze",
+   "search": "cat portrait"
+  }
+ ],
+ "Entdeckerfuchs": [
+  {
+   "name": "demo-kaefer",
+   "search": "ladybug leaf macro"
+  },
+  {
+   "name": "demo-pusteblume",
+   "search": "dandelion seed head"
+  },
+  {
+   "name": "demo-bagger2",
+   "search": "toy excavator sandbox"
+  }
+ ],
+ "Fangbuch": [
+  {
+   "name": "demo-forelle",
+   "search": "brown trout caught fish"
+  },
+  {
+   "name": "demo-hecht",
+   "search": "northern pike fish"
+  },
+  {
+   "name": "demo-barsch",
+   "search": "european perch fish"
+  }
+ ],
+ "Rasenrat": [
+  {
+   "name": "demo-moos2",
+   "search": "moss growing in grass lawn"
+  },
+  {
+   "name": "demo-klee",
+   "search": "white clover in lawn"
+  },
+  {
+   "name": "demo-rasen",
+   "search": "lawn grass closeup unsplash"
+  }
+ ],
+ "Fundwert": [
+  {
+   "name": "demo-vase",
+   "search": "antique porcelain vase"
+  },
+  {
+   "name": "demo-uhr",
+   "search": "antique pocket watch"
+  },
+  {
+   "name": "demo-kommode",
+   "search": "antique wooden chest of drawers"
+  },
+  {
+   "name": "demo-stuhl",
+   "search": "bentwood chair"
+  },
+  {
+   "name": "demo-kommode2",
+   "search": "antique dresser furniture unsplash"
+  }
+ ],
+ "Bauchgefuehl": [
+  {
+   "name": "demo-pasta",
+   "search": "pasta dish plate unsplash"
+  },
+  {
+   "name": "demo-salat",
+   "search": "salad bowl unsplash"
+  },
+  {
+   "name": "demo-fruehstueck",
+   "search": "breakfast toast eggs unsplash"
+  }
+ ],
+ "Gruenteller": [
+  {
+   "name": "demo-buddha-bowl",
+   "search": "vegan buddha bowl"
+  },
+  {
+   "name": "demo-curry",
+   "search": "chickpea curry"
+  },
+  {
+   "name": "demo-tofu",
+   "search": "tofu vegetables plate"
+  }
+ ],
+ "Haarbild": [
+  {
+   "name": "demo-haar2",
+   "search": "woman hair from behind unsplash"
+  },
+  {
+   "name": "demo-locken",
+   "search": "curly hair back view"
+  }
+ ],
+ "Stilfaden": [
+  {
+   "name": "demo-pullover-salbei",
+   "search": "sweater unsplash"
+  },
+  {
+   "name": "demo-jeans",
+   "search": "jeans unsplash"
+  },
+  {
+   "name": "demo-sneaker",
+   "search": "white sneakers unsplash"
+  },
+  {
+   "name": "demo-mantel",
+   "search": "coat hanger unsplash"
+  },
+  {
+   "name": "demo-rollkragen",
+   "search": "turtleneck unsplash"
+  },
+  {
+   "name": "demo-stoffhose",
+   "search": "trousers pants unsplash"
+  },
+  {
+   "name": "demo-kleid",
+   "search": "black dress unsplash"
+  },
+  {
+   "name": "demo-kleiderstange",
+   "search": "clothes rack hangers unsplash"
+  },
+  {
+   "name": "demo-outfit",
+   "search": "fashion outfit unsplash"
+  },
+  {
+   "name": "demo-flatlay",
+   "search": "clothing flat lay"
+  }
+ ],
+ "Habgut": [
+  {
+   "name": "demo-wohnzimmer",
+   "search": "living room sofa bookshelf interior"
+  },
+  {
+   "name": "demo-sofa",
+   "search": "grey fabric sofa"
+  },
+  {
+   "name": "demo-regal",
+   "search": "white bookshelf with books"
+  },
+  {
+   "name": "demo-couchtisch",
+   "search": "wooden coffee table"
+  },
+  {
+   "name": "demo-stehlampe",
+   "search": "floor lamp"
+  },
+  {
+   "name": "demo-schreibtisch",
+   "search": "wooden desk home office"
+  },
+  {
+   "name": "demo-ring",
+   "search": "gold ring jewelry"
+  }
+ ]
+}

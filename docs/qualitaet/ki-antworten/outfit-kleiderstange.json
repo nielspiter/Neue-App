@@ -9,252 +9,58 @@
   "is_clothing": true,
   "items": [
    {
-    "name": "Gemustertes Oberteil links",
-    "category": "top",
-    "color_name": "Braun-Blau",
-    "color_hex": "#6B4F7A",
-    "pattern": "floral",
-    "material": "",
-    "formality": 2,
-    "warmth": "light",
-    "occasions": [
-     "casual"
-    ],
-    "confidence": "unsure",
-    "owned_match": ""
-   },
-   {
-    "name": "Grünes Strickkleid",
-    "category": "dress",
-    "color_name": "Grün",
-    "color_hex": "#4F7A57",
-    "pattern": "plain",
-    "material": "",
-    "formality": 2,
-    "warmth": "medium",
-    "occasions": [
-     "casual",
-     "work"
-    ],
-    "confidence": "medium",
-    "owned_match": ""
-   },
-   {
-    "name": "Schwarzes Kleid",
-    "category": "dress",
-    "color_name": "Schwarz",
-    "color_hex": "#1A1A1A",
-    "pattern": "plain",
-    "material": "",
-    "formality": 3,
-    "warmth": "medium",
-    "occasions": [
-     "work",
-     "date"
-    ],
-    "confidence": "medium",
-    "owned_match": ""
-   },
-   {
-    "name": "Blaue Hose",
-    "category": "bottom",
-    "color_name": "Blau",
-    "color_hex": "#4A6FA5",
-    "pattern": "plain",
-    "material": "",
-    "formality": 2,
-    "warmth": "light",
-    "occasions": [
-     "casual",
-     "work"
-    ],
-    "confidence": "unsure",
-    "owned_match": ""
-   },
-   {
-    "name": "Lila Oberteil",
-    "category": "top",
-    "color_name": "Lila",
-    "color_hex": "#8B6BBE",
-    "pattern": "plain",
-    "material": "",
-    "formality": 2,
-    "warmth": "light",
-    "occasions": [
-     "casual",
-     "date"
-    ],
-    "confidence": "medium",
-    "owned_match": ""
-   },
-   {
-    "name": "Türkisfarbenes Top",
-    "category": "top",
-    "color_name": "Türkis",
-    "color_hex": "#2AAFB3",
-    "pattern": "plain",
-    "material": "",
-    "formality": 2,
-    "warmth": "light",
-    "occasions": [
-     "casual",
-     "sport"
-    ],
-    "confidence": "medium",
-    "owned_match": ""
-   },
-   {
-    "name": "Weißes Oberteil",
-    "category": "top",
-    "color_name": "Weiß",
-    "color_hex": "#F5F5F0",
-    "pattern": "plain",
-    "material": "",
-    "formality": 2,
-    "warmth": "light",
-    "occasions": [
-     "casual",
-     "work"
-    ],
-    "confidence": "medium",
-    "owned_match": ""
-   },
-   {
-    "name": "Blumiges Kleid",
-    "category": "dress",
-    "color_name": "Mehrfarbig",
-    "color_hex": "#C9C2A8",
-    "pattern": "floral",
-    "material": "",
-    "formality": 3,
-    "warmth": "light",
-    "occasions": [
-     "casual",
-     "date"
-    ],
-    "confidence": "medium",
-    "owned_match": ""
-   },
-   {
-    "name": "Rotes Kleid",
-    "category": "dress",
-    "color_name": "Rot",
-    "color_hex": "#E85C67",
-    "pattern": "plain",
-    "material": "",
-    "formality": 3,
-    "warmth": "light",
-    "occasions": [
-     "date",
-     "festive"
-    ],
-    "confidence": "medium",
-    "owned_match": ""
-   },
-   {
-    "name": "Gestreiftes Oberteil",
-    "category": "top",
-    "color_name": "Rosa-Beige",
-    "color_hex": "#D8B9B0",
+    "name": "Kleiderstange mit Kleidung",
+    "category": "accessory",
+    "color_name": "gemischt",
+    "color_hex": "#A9A9A9",
     "pattern": "striped",
     "material": "",
-    "formality": 2,
+    "formality": 1,
     "warmth": "light",
     "occasions": [
-     "casual"
-    ],
-    "confidence": "medium",
-    "owned_match": ""
-   },
-   {
-    "name": "Cremiges Kleid",
-    "category": "dress",
-    "color_name": "Creme",
-    "color_hex": "#E8E1D3",
-    "pattern": "plain",
-    "material": "",
-    "formality": 3,
-    "warmth": "light",
-    "occasions": [
+     "casual",
      "work",
      "date"
     ],
-    "confidence": "medium",
-    "owned_match": ""
-   },
-   {
-    "name": "Schwarzes Oberteil",
-    "category": "top",
-    "color_name": "Schwarz",
-    "color_hex": "#1A1A1A",
-    "pattern": "plain",
-    "material": "",
-    "formality": 2,
-    "warmth": "light",
-    "occasions": [
-     "casual",
-     "work"
-    ],
-    "confidence": "medium",
-    "owned_match": ""
-   },
-   {
-    "name": "Rosa Oberteil",
-    "category": "top",
-    "color_name": "Rosa",
-    "color_hex": "#F2B6C1",
-    "pattern": "plain",
-    "material": "",
-    "formality": 2,
-    "warmth": "light",
-    "occasions": [
-     "casual",
-     "date"
-    ],
-    "confidence": "medium",
+    "confidence": "unsure",
     "owned_match": ""
    }
   ],
   "detected_occasion": "casual",
   "rating": {
-   "verdict": "Vielseitig und locker",
-   "colors": "good",
-   "coherence": "good",
-   "occasion_match": "strong",
-   "colors_why": "Die Mischung aus Grün, Schwarz, Creme und Rosa wirkt insgesamt stimmig und ruhig.",
-   "coherence_why": "Die Teile hängen als legere, alltagstaugliche Auswahl mit ähnlicher Formaltät zusammen.",
-   "occasion_why": "Die Looks wirken klar alltagstauglich und passen gut zu casual Anlässen.",
-   "confidence": "medium",
-   "summary": "Es ist eine vielseitige, entspannte Auswahl mit vielen tragbaren Farben und Formen. Insgesamt wirkt die Kollektion gut für den Alltag geeignet."
+   "verdict": "Kein Outfit erkennbar",
+   "colors": "improve",
+   "coherence": "improve",
+   "occasion_match": "improve",
+   "colors_why": "Es ist keine zusammenhängende Farbkombination eines einzelnen Outfits erkennbar, sondern viele verschiedene Kleidungsstücke auf einer Stange.",
+   "coherence_why": "Die Aufnahme zeigt keine Person mit getragener Kleidung, sondern mehrere getrennte Teile nebeneinander.",
+   "occasion_why": "Ohne klar sichtbares Outfit lässt sich nicht beurteilen, ob es zu einem Anlass passt.",
+   "confidence": "low",
+   "summary": "Auf dem Bild ist kein getragenes Outfit klar zu erkennen. Bitte lade ein Foto hoch, auf dem das gesamte Outfit an einer Person sichtbar ist."
   },
   "strengths": [
-   "Die Farbpalette ist harmonisch und vielseitig.",
-   "Es sind sowohl schlichte als auch gemusterte Teile dabei.",
-   "Die meisten Stücke wirken alltagstauglich und gut kombinierbar."
+   "Viel Auswahl an Farben und Mustern ist zu sehen.",
+   "Die Aufnahme ist insgesamt recht hell.",
+   "Mehrere verschiedene Stile sind vorhanden."
   ],
   "improvements": [
    {
-    "tip": "Für mehr Spannung ein stärkeres Kontrastteil ergänzen.",
-    "swap_from": "Weißes Oberteil",
-    "swap_to": "Türkisfarbenes Top"
-   },
-   {
-    "tip": "Ein markanteres Key-Piece würde die Auswahl profilierter machen.",
-    "swap_from": "Schwarzes Oberteil",
-    "swap_to": "Rotes Kleid"
+    "tip": "Ein Foto mit der kompletten getragenen Kleidung an einer Person hochladen.",
+    "swap_from": "",
+    "swap_to": "Weiter zurückgehen, damit Oberteil, Hose/Rock und Schuhe sichtbar sind."
    }
   ],
   "pairings": [
    {
-    "owned_piece": "Cremiges Kleid",
-    "idea": "Mit einem leichten Cardigan für einen ruhigen, sauberen Look kombinieren."
+    "owned_piece": "Basics in Neutralfarben",
+    "idea": "Mit einem klar sichtbaren Outfit-Foto kann ich konkrete Kombinationen prüfen."
    },
    {
-    "owned_piece": "Schwarzes Oberteil",
-    "idea": "Mit einer der schlichten Hosen oder Röcke aus der Garderobe für einen einfachen Alltagslook tragen."
+    "owned_piece": "Schlichte Schuhe",
+    "idea": "Mit einem klar sichtbaren Outfit-Foto kann ich passende Schuhkombinationen beurteilen."
    }
   ],
-  "care_tip": "Empfindliche Teile am besten schonend waschen und lufttrocknen.",
-  "note": "Einige Stücke sind teilweise verdeckt, daher ist die Zuordnung bei einzelnen Teilen nur ungefähr."
+  "care_tip": "Je nach Material separat und nach Etikett waschen.",
+  "note": "Es ist kein getragenes Outfit zu sehen, sondern eine Kleiderstange mit vielen Teilen."
  }
 }

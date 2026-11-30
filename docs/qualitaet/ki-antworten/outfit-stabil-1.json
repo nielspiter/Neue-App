@@ -10,29 +10,26 @@
   "items": [],
   "detected_occasion": "casual",
   "rating": {
-   "verdict": "Kein Outfit sichtbar",
+   "verdict": "Keine Kleidung sichtbar",
    "colors": "improve",
    "coherence": "improve",
    "occasion_match": "improve",
-   "colors_why": "Im Bild ist keine Kleidung erkennbar, sondern ein technisches Objekt.",
-   "coherence_why": "Es sind keine Kleidungsstücke zu sehen, die zusammen beurteilt werden könnten.",
-   "occasion_why": "Ohne sichtbare Kleidung lässt sich kein Anlass bewerten.",
-   "confidence": "high",
-   "summary": "Auf dem Foto ist kein Outfit zu sehen, sondern ein antikes Gerät. Lade bitte ein Bild mit sichtbarer Kleidung oder einem ganzen Outfit hoch."
+   "colors_why": "Es sind keine Kleidungsstücke erkennbar, nur ein Objekt.",
+   "coherence_why": "Ohne sichtbare Kleidung lässt sich kein Look beurteilen.",
+   "occasion_why": "Das Foto zeigt kein Outfit und keine tragbaren Teile.",
+   "confidence": "low",
+   "summary": "Ich sehe hier keine Kleidung, sondern ein einzelnes Objekt. Lade bitte ein Foto hoch, auf dem das ganze Outfit gut sichtbar ist."
   },
-  "strengths": [
-   "Das Bild ist klar und scharf.",
-   "Das Objekt ist deutlich erkennbar."
-  ],
+  "strengths": [],
   "improvements": [
    {
-    "tip": "Fotografiere das ganze Outfit bei gutem Licht.",
+    "tip": "Mach ein Foto mit sichtbarer Kleidung von Kopf bis Fuß.",
     "swap_from": "",
-    "swap_to": "Ein vollständiges Outfitfoto"
+    "swap_to": "helleres, weiter zurück aufgenommenes Bild"
    }
   ],
   "pairings": [],
   "care_tip": "",
-  "note": "Es ist keine Kleidung, kein Schuh und keine Tasche sichtbar."
+  "note": "Es ist nur ein Objekt zu sehen, keine Kleidung."
  }
 }

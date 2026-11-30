@@ -24,6 +24,8 @@ struct AirView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
+                    // Die Frage des Augenblicks zuerst, der feste Plan darunter.
+                    airNowCard
                     planCard
                     if active { todayCard }
                     climateCard
@@ -108,6 +110,23 @@ struct AirView: View {
         }
     }
 
+    /// „Bringt Lüften jetzt etwas?“ aus dem letzten Innenwert und den Außenwerten.
+    private var airNowCard: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 12) {
+                if let latest = readings.first {
+                    OutsideCheck(insideTemperature: latest.temperature, insideHumidity: latest.humidity)
+                } else {
+                    Text(T("air.outside.title")).font(theme.font(.subheadline, weight: .bold))
+                    Text(T("air.now.empty")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Button { showReading = true } label: { Label(T("air.add"), systemImage: "plus") }
+                        .buttonStyle(.secondary)
+                }
+            }
+        }
+    }
+
     private var climateCard: some View {
         ReportCard(title: T("air.climate")) {
             if let latest = readings.first {
@@ -129,6 +148,10 @@ struct AirView: View {
                 KeyValueRow(T("air.corner"), value: "\(corner.whole) %", systemImage: "thermometer.snowflake")
                 Text(corner >= Climate.moldSurfaceHumidity ? T("air.corner.risk") : T("air.corner.ok"))
                     .font(theme.font(.caption)).foregroundStyle(corner >= Climate.moldSurfaceHumidity ? .red : .secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Label(T("air.limit", Climate.maxRoomHumidity(temperature: latest.temperature), latest.temperature.whole),
+                      systemImage: "target")
+                    .font(theme.font(.subheadline, weight: .semibold))
                     .fixedSize(horizontal: false, vertical: true)
             } else {
                 Text(T("air.climate.empty")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
@@ -244,6 +267,35 @@ struct ReadingSheet: View {
                     .fontWeight(.bold)
                 }
             }
+        }
+    }
+}
+
+/// "Bringt Lüften jetzt etwas?" Außenwerte vom Wetterbericht oder Thermometer eintragen; ohne Standort, nur Rechnung.
+private struct OutsideCheck: View {
+    @Environment(\.theme) private var theme
+    let insideTemperature: Double
+    let insideHumidity: Double
+    @State private var outsideTemperature = 5
+    @State private var outsideHumidity = 85
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(T("air.outside.title")).font(theme.heading(.title3))
+            Text(T("air.now.inside", insideHumidity.whole, insideTemperature.oneDecimal))
+                .font(theme.font(.footnote)).foregroundStyle(.secondary)
+            Stepper(value: $outsideTemperature, in: -20...40) {
+                KeyValueRow(T("air.outside.temp"), value: "\(outsideTemperature) °C", systemImage: "thermometer.medium")
+            }
+            Stepper(value: $outsideHumidity, in: 10...100, step: 5) {
+                KeyValueRow(T("air.outside.humidity"), value: "\(outsideHumidity) %", systemImage: "humidity")
+            }
+            let helps = Climate.airingHelps(insideTemperature: insideTemperature, insideHumidity: insideHumidity,
+                                            outsideTemperature: Double(outsideTemperature), outsideHumidity: Double(outsideHumidity))
+            Label(helps ? T("air.outside.yes") : T("air.outside.no"), systemImage: helps ? "wind" : "xmark.circle")
+                .font(theme.font(.subheadline, weight: .semibold))
+                .foregroundStyle(helps ? Color.green : Color.orange)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 }

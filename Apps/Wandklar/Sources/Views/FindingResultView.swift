@@ -10,15 +10,35 @@ struct FindingResultView: View {
     @Environment(CoreServices.self) private var core
 
     let images: [UIImage]
-    let analysis: MoldAnalysis
+    /// Als Zustand gehalten, damit eine nachgemessene Fläche sofort zählt und mitgespeichert wird.
+    @State private var analysis: MoldAnalysis
     let isDemo: Bool
     /// Stelle, die erneut fotografiert wurde (Nachkontrolle), sonst nil.
     let target: Spot?
     let onRetake: () -> Void
+    let question: String?
+    let asksLeft: Int
+    let onAsk: (String) -> Void
     /// Schließen; mit der gespeicherten Stelle, wenn eine angelegt oder ergänzt wurde.
     let onDone: (Spot?) -> Void
 
     @State private var showSave = false
+    @State private var showMeasure = false
+
+    init(images: [UIImage], analysis: MoldAnalysis, isDemo: Bool, target: Spot?,
+         onRetake: @escaping () -> Void,
+         question: String? = nil, asksLeft: Int = 0, onAsk: @escaping (String) -> Void = { _ in },
+         onDone: @escaping (Spot?) -> Void) {
+        self.question = question
+        self.asksLeft = asksLeft
+        self.onAsk = onAsk
+        self.images = images
+        _analysis = State(initialValue: analysis)
+        self.isDemo = isDemo
+        self.target = target
+        self.onRetake = onRetake
+        self.onDone = onDone
+    }
 
     private var sensitive: Bool { AppRecipe.isSensitive }
     private var urgency: Urgency { Rules.urgency(analysis, sensitive: sensitive) }
@@ -38,6 +58,13 @@ struct FindingResultView: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(T("common.close")) { onDone(nil) }
                 }
+            }
+            .sheet(isPresented: $showMeasure) {
+                MeasureSheet { width, height in
+                    analysis.setMeasured(widthCm: width, heightCm: height)
+                    Haptics.success()
+                }
+                .presentationDetents([.medium])
             }
             .sheet(isPresented: $showSave) {
                 SaveSpotSheet(analysis: analysis) { room, label, existing in
@@ -72,14 +99,35 @@ struct FindingResultView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 header
-                UrgencyScale(level: urgency)
-                Text(urgency.detail).font(theme.font(.footnote)).foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                if let target, let previous = target.latest {
-                    CompareCard(previous: previous, nowImage: images.first, nowArea: analysis.areaCm2)
+                if let question, !analysis.answer.isEmpty {
+                    AnswerCard(question: question, answer: analysis.answer)
                 }
-                if analysis.areaCm2 > 0 {
-                    ReportCard(title: T("result.area")) { AreaMeter(areaCm2: analysis.areaCm2) }
+                if !analysis.missingPhoto.isEmpty && !isDemo {
+                    Card {
+                        VStack(alignment: .leading, spacing: 8) {
+                            Label(analysis.missingPhoto, systemImage: "camera.badge.ellipsis")
+                                .font(theme.font(.subheadline, weight: .semibold))
+                                .fixedSize(horizontal: false, vertical: true)
+                            Button(T("result.missing.retake"), action: onRetake)
+                                .font(theme.font(.footnote, weight: .semibold))
+                                .tint(theme.accent)
+                        }
+                    }
+                }
+                if !analysis.alternatives.isEmpty { alternativesCard }
+                UrgencyLine(level: urgency, reason: Rules.urgencyReason(analysis, sensitive: sensitive))
+                if let target, let previous = target.latest {
+                    CompareCard(previous: previous, nowImage: images.first, nowArea: analysis.areaCm2, nowMeasured: analysis.isMeasured)
+                }
+                if analysis.areaCm2 > 0 || analysis.moldLikely {
+                    ReportCard(title: T("result.area")) {
+                        if analysis.areaCm2 > 0 { AreaMeter(areaCm2: analysis.areaCm2, measured: analysis.isMeasured) }
+                        Button { showMeasure = true } label: {
+                            Label(analysis.isMeasured ? T("measure.again") : T("measure.open"), systemImage: "ruler")
+                        }
+                        .font(theme.font(.footnote, weight: .semibold))
+                        .tint(theme.accent)
+                    }
                 }
                 if !ranked.isEmpty { causeCard }
                 if !analysis.immediateSteps.isEmpty {
@@ -97,8 +145,12 @@ struct FindingResultView: View {
                     Label(analysis.note, systemImage: "info.circle")
                         .font(theme.font(.footnote)).foregroundStyle(.secondary)
                 }
+                if !isDemo {
+                    AskCard(asksLeft: asksLeft, suggestions: [T("ask.suggest.1"), T("ask.suggest.2"), T("ask.suggest.3")], onAsk: onAsk)
+                }
                 if isDemo { DemoPill() }
                 Text(T("result.disclaimer")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                Text(T("result.rules", Rules.asOf)).font(theme.font(.caption2)).foregroundStyle(.secondary)
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
@@ -115,7 +167,7 @@ struct FindingResultView: View {
                     .frame(height: 200)
                     .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
                     .overlay(alignment: .bottomLeading) {
-                        Label(analysis.kind.title, systemImage: analysis.kind.symbol)
+                        Label(analysis.moldLikely ? FindingKind.mold.suspectedTitle : analysis.kind.suspectedTitle, systemImage: analysis.kind.symbol)
                             .font(theme.font(.caption, weight: .bold))
                             .padding(.horizontal, 10).padding(.vertical, 6)
                             .foregroundStyle(.white)
@@ -126,9 +178,15 @@ struct FindingResultView: View {
             }
             ReportLabel(text: T("result.finding", Date.now.formatted(date: .abbreviated, time: .omitted)))
                 .padding(.top, 4)
-            Text(analysis.finding.title)
+            // Ergebnis groß in der Überschrift, die Beschreibung der Stelle darunter.
+            Text(verdict)
                 .font(theme.heading(.title))
                 .fixedSize(horizontal: false, vertical: true)
+            if !analysis.finding.title.isEmpty && analysis.finding.title != verdict {
+                Text(analysis.finding.title)
+                    .font(theme.font(.headline))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             if !analysis.finding.summary.isEmpty {
                 Text(analysis.finding.summary).font(theme.font(.body)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -138,12 +196,41 @@ struct FindingResultView: View {
                     .font(theme.font(.footnote)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            HStack(spacing: 6) {
-                Chip(T("conf.\(["low", "medium", "high"].contains(analysis.confidence) ? analysis.confidence : "medium")"), systemImage: "scope")
-                if analysis.moldLikely { Chip(T("result.moldLikely"), systemImage: "allergens") }
-            }
+            Label(T("result.quality", T("quality.\(confidenceLevel)")), systemImage: "camera.metering.center.weighted")
+                .font(theme.font(.caption)).foregroundStyle(.secondary)
         }
         .padding(.top, 4)
+    }
+
+    private var confidenceLevel: String {
+        ["low", "medium", "high"].contains(analysis.confidence) ? analysis.confidence : "medium"
+    }
+
+    /// „Wahrscheinlich Schimmel“, „Feuchtefleck“ usw.: Art und Sicherheit in einem Satzteil.
+    private var verdict: String {
+        let kind = analysis.moldLikely ? FindingKind.mold : analysis.kind
+        if kind == .other { return analysis.finding.title.isEmpty ? kind.suspectedTitle : analysis.finding.title }
+        // Nie als Tatsache: „Verdacht auf Schimmel“, bei schlechtem Bild mit Bitte um genaueren Blick.
+        return confidenceLevel == "low" ? T("verdict.low", kind.suspectedTitle) : kind.suspectedTitle
+    }
+
+    /// „Das könnte es auch sein“ mit dem Merkmal, an dem man den Unterschied selbst erkennt.
+    private var alternativesCard: some View {
+        ReportCard(title: T("result.alternatives")) {
+            ForEach(analysis.alternatives, id: \.self) { item in
+                HStack(alignment: .top, spacing: 10) {
+                    Image(systemName: item.findingKind.symbol).foregroundStyle(theme.accentSecondary)
+                        .frame(width: 22).accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(item.findingKind.title).font(theme.font(.subheadline, weight: .semibold))
+                        Text(item.tellApart).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .accessibilityElement(children: .combine)
+            }
+            Text(T("result.alternatives.note")).font(theme.font(.caption)).foregroundStyle(.secondary)
+        }
     }
 
     private var causeCard: some View {
@@ -224,6 +311,7 @@ struct FindingResultView: View {
     /// Begründung: zuerst die Regel der App (Fläche, Personen), sonst die der KI.
     private var proReason: String {
         if analysis.areaCm2 >= Rules.proAreaCm2 { return T("result.pro.area") }
+        if analysis.mayExceedAreaLimit { return T("result.pro.areaMaybe") }
         if sensitive && analysis.moldLikely { return T("result.pro.sensitive") }
         if !analysis.professional.reason.isEmpty { return analysis.professional.reason }
         return T("result.pro.body")
@@ -282,52 +370,137 @@ struct FindingResultView: View {
     }
 }
 
-/// Vorher und jetzt nebeneinander, mit Entwicklung der Fläche.
+/// Vorher und jetzt: nebeneinander und übereinander mit Schieber, dazu die Entwicklung der Fläche mit Herkunft.
 struct CompareCard: View {
     @Environment(\.theme) private var theme
-    let previous: SpotCheck
-    let nowImage: UIImage?
-    let nowArea: Double
+    let beforeTitle: String
+    let beforeImage: UIImage?
+    let beforeArea: Double
+    let beforeMeasured: Bool
+    let afterTitle: String
+    let afterImage: UIImage?
+    let afterArea: Double
+    let afterMeasured: Bool
 
-    private var trend: Growth.Trend { Growth.trend(previous: previous.areaCm2, latest: nowArea) }
+    /// Neues Foto beim Befund gegen das letzte Foto der Stelle.
+    init(previous: SpotCheck, nowImage: UIImage?, nowArea: Double, nowMeasured: Bool = false) {
+        beforeTitle = previous.date.formatted(date: .abbreviated, time: .omitted)
+        beforeImage = previous.photo.flatMap(UIImage.init(data:))
+        beforeArea = previous.areaCm2
+        beforeMeasured = previous.isMeasured
+        afterTitle = T("result.compare.now")
+        afterImage = nowImage
+        afterArea = nowArea
+        afterMeasured = nowMeasured
+    }
+
+    /// Zwei gespeicherte Fotos einer Stelle.
+    init(before: SpotCheck, after: SpotCheck) {
+        beforeTitle = before.date.formatted(date: .abbreviated, time: .omitted)
+        beforeImage = before.photo.flatMap(UIImage.init(data:))
+        beforeArea = before.areaCm2
+        beforeMeasured = before.isMeasured
+        afterTitle = after.date.formatted(date: .abbreviated, time: .omitted)
+        afterImage = after.photo.flatMap(UIImage.init(data:))
+        afterArea = after.areaCm2
+        afterMeasured = after.isMeasured
+    }
+
+    private var trend: Growth.Trend {
+        Growth.trend(previous: beforeArea, latest: afterArea, previousMeasured: beforeMeasured, latestMeasured: afterMeasured)
+    }
 
     var body: some View {
         ReportCard(title: T("result.compare")) {
-            HStack(spacing: 10) {
-                column(title: previous.date.formatted(date: .abbreviated, time: .omitted),
-                       image: previous.photo.flatMap(UIImage.init(data:)), area: previous.areaCm2)
+            CompareSlider(before: beforeImage, after: afterImage, beforeTitle: beforeTitle, afterTitle: afterTitle)
+            HStack(alignment: .top, spacing: 10) {
+                column(title: beforeTitle, area: beforeArea, measured: beforeMeasured)
                 Image(systemName: "arrow.right").foregroundStyle(.secondary).accessibilityHidden(true)
-                column(title: T("result.compare.now"), image: nowImage, area: nowArea)
+                column(title: afterTitle, area: afterArea, measured: afterMeasured)
             }
             HStack {
                 TrendTag(trend: trend)
                 Spacer()
-                if let change = Growth.percentChange(previous: previous.areaCm2, latest: nowArea) {
+                if let change = Growth.percentChange(previous: beforeArea, latest: afterArea,
+                                                      previousMeasured: beforeMeasured, latestMeasured: afterMeasured) {
                     Text(change > 0 ? "+\(change) %" : "\(change) %")
                         .font(theme.font(.subheadline, weight: .bold)).monospacedDigit()
                 }
             }
-            Text(T("result.compare.note")).font(theme.font(.caption)).foregroundStyle(.secondary)
+            Text(trend == .notComparable ? T("result.compare.mixed") : T("result.compare.note"))
+                .font(theme.font(.caption)).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
-    private func column(title: String, image: UIImage?, area: Double) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Group {
-                if let image {
-                    Image(uiImage: image).resizable().scaledToFill()
-                } else {
-                    theme.accent.opacity(0.12)
-                }
-            }
-            .frame(maxWidth: .infinity)
-            .frame(height: 110)
-            .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
-            .accessibilityHidden(true)
+    private func column(title: String, area: Double, measured: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
             Text(title).font(theme.font(.caption, weight: .semibold))
-            Text(AreaText.value(area)).font(theme.font(.caption)).foregroundStyle(.secondary).monospacedDigit()
+            Text(AreaText.label(area, measured: measured))
+                .font(theme.font(.caption)).foregroundStyle(.secondary).monospacedDigit()
+            Text(measured ? T("area.source.self") : T("area.source.photo"))
+                .font(theme.font(.caption2)).foregroundStyle(.secondary)
         }
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Altes und neues Foto übereinander; der Schieber gibt nach rechts mehr vom neuen Foto frei.
+struct CompareSlider: View {
+    @Environment(\.theme) private var theme
+    let before: UIImage?
+    let after: UIImage?
+    let beforeTitle: String
+    let afterTitle: String
+    @State private var split: Double = 0.5
+
+    var body: some View {
+        VStack(spacing: 8) {
+            GeometryReader { geo in
+                ZStack(alignment: .leading) {
+                    picture(before, size: geo.size)
+                    picture(after, size: geo.size)
+                        .mask(alignment: .trailing) {
+                            Rectangle().frame(width: geo.size.width * (1 - split))
+                        }
+                    Rectangle().fill(.white).frame(width: 2)
+                        .shadow(radius: 2)
+                        .offset(x: geo.size.width * split - 1)
+                }
+                .overlay(alignment: .topLeading) { tag(beforeTitle).padding(8) }
+                .overlay(alignment: .topTrailing) { tag(afterTitle).padding(8) }
+                .contentShape(Rectangle())
+                .gesture(DragGesture(minimumDistance: 0).onChanged { value in
+                    split = min(1, max(0, value.location.x / max(1, geo.size.width)))
+                })
+            }
+            .frame(height: 220)
+            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .accessibilityHidden(true)
+            Slider(value: $split, in: 0...1)
+                .tint(theme.accent)
+                .accessibilityLabel(T("compare.slider"))
+        }
+    }
+
+    /// Beide Fotos füllen dieselbe feste Fläche, damit der Schieber genau an derselben Stelle der Wand trennt.
+    private func picture(_ image: UIImage?, size: CGSize) -> some View {
+        Group {
+            if let image {
+                Image(uiImage: image).resizable().scaledToFill()
+                    .frame(width: size.width, height: size.height)
+            } else {
+                theme.accent.opacity(0.12)
+            }
+        }
+        .frame(width: size.width, height: size.height)
+        .clipped()
+    }
+
+    private func tag(_ text: String) -> some View {
+        Text(text).font(theme.font(.caption2, weight: .bold)).foregroundStyle(.white)
+            .padding(.horizontal, 8).padding(.vertical, 4)
+            .background(.black.opacity(0.55), in: RoundedRectangle(cornerRadius: 4))
     }
 }
 

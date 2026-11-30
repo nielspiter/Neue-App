@@ -1,0 +1,61 @@
+{
+ "foto": {
+  "title": "File:Flower Love Sushi.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Flower_Love_Sushi.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/Flower_Love_Sushi.jpg/1280px-Flower_Love_Sushi.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_food": true,
+  "photo_kind": "packaged",
+  "photo_quality": "good",
+  "dish_name": "Sushi-Rollen mit Fischrogen",
+  "verdict": "caution",
+  "verdict_reason": "Ich sehe ein verpacktes Sushi-Produkt mit Fischrogen; ob der Fisch kalt geräuchert, roh oder komplett durchgegart ist, sehe ich auf dem Foto nicht.",
+  "confidence": "medium",
+  "label_text": "花之戀  $45\n共6件（小心細骨）\n成份/內容: 飯、三文魚、沙律醬、壽司酢",
+  "items": [
+   {
+    "name": "Fisch",
+    "status": "caution",
+    "risk": "other",
+    "reason": "Auf dem Foto ist Fisch in Sushi zu sehen, aber ich kann die Zubereitung nicht sicher erkennen.",
+    "safer_option": "Nur essen, wenn der Fisch vollständig gegart ist.",
+    "question": "Ist der Fisch vollständig gegart und nicht roh oder kalt geräuchert?",
+    "if_yes": "ok",
+    "if_no": "avoid"
+   },
+   {
+    "name": "Fischrogen",
+    "status": "caution",
+    "risk": "other",
+    "reason": "Rogen ist auf dem Foto sichtbar; die genaue Behandlung kann ich nicht prüfen.",
+    "safer_option": "Nur essen, wenn er pasteurisiert oder erhitzt ist.",
+    "question": "Ist der Fischrogen erhitzt oder pasteurisiert?",
+    "if_yes": "ok",
+    "if_no": "avoid"
+   }
+  ],
+  "caffeine_mg": 0,
+  "contains_alcohol": false,
+  "make_it_safe": [
+   "Nur essen, wenn Fisch und Rogen vollständig erhitzt sind.",
+   "Wenn du unsicher bist, nimm lieber Sushi ohne rohen Fisch und ohne Rogen."
+  ],
+  "check_yourself": [
+   "Frag, ob der Fisch roh, kalt geräuchert oder durchgegart ist.",
+   "Frag, ob der Rogen pasteurisiert oder erhitzt ist."
+  ],
+  "good_for_you": [
+   {
+    "nutrient": "protein",
+    "note": "Fisch liefert Eiweiß."
+   },
+   {
+    "nutrient": "omega3",
+    "note": "Fisch kann Omega-3-Fettsäuren liefern."
+   }
+  ],
+  "note": "Die Packung ist auf Chinesisch, und ich kann nicht alle Zutaten sicher lesen."
+ }
+}

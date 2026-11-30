@@ -25,9 +25,9 @@ final class FundwertTests: XCTestCase {
         let analysis = try demo()
         XCTAssertTrue(analysis.isUsable)
         XCTAssertEqual(analysis.checklist.count, 4)
-        XCTAssertEqual(analysis.checklist.first?.place, "Unterseite, mittig unter der Glasur")
-        XCTAssertEqual(analysis.marks.count, 1)
-        XCTAssertEqual(analysis.period.midYear, 1890)
+        XCTAssertEqual(analysis.checklist.first?.place, "Unterseite des Fußes, unter der Glasur oder aufgemalt")
+        XCTAssertEqual(analysis.marks.count, 0, "Vorderansicht: keine Marke sichtbar, also keine erfunden")
+        XCTAssertEqual(analysis.period.midYear, 1885)
         XCTAssertEqual(analysis.condition.level, 3)
     }
 
@@ -78,8 +78,8 @@ final class FundwertTests: XCTestCase {
         _ = try makeFind(asking: 50) // nicht gekauft: nicht in der Sammlung
         let totals = Valuation.totals(of: [a, b, sold])
         XCTAssertEqual(totals.count, 2)
-        XCTAssertEqual(totals.low, 180 + 1000)
-        XCTAssertEqual(totals.typical, 260 + 1000)
+        XCTAssertEqual(totals.low, 150 + 1000)
+        XCTAssertEqual(totals.typical, 250 + 1000)
         XCTAssertEqual(totals.appraisedCount, 1)
         let flea = try makeFind(asking: 50)
         XCTAssertFalse(flea.inCollection)
@@ -120,7 +120,7 @@ final class FundwertTests: XCTestCase {
         find.checked = ["maker_mark"]
         find.notes = "Von Oma geerbt"
         let text = Valuation.dossier(for: find)
-        XCTAssertTrue(text.contains("Meissen"))
+        XCTAssertTrue(text.contains("Deckelvase"))
         XCTAssertTrue(text.contains("Von Oma geerbt"))
         XCTAssertTrue(text.contains(find.analysis!.checklist[0].title))
         XCTAssertTrue(text.contains(Money.range(find.analysis!.value)))
@@ -128,7 +128,7 @@ final class FundwertTests: XCTestCase {
 
     func testDemoHasCertaintyAndDealerPrice() throws {
         let analysis = try demo()
-        XCTAssertEqual(Certainty(analysis.identification?.confidence), .high)
+        XCTAssertEqual(Certainty(analysis.identification?.confidence), .medium)
         XCTAssertEqual(Certainty(analysis.valueConfidence), .medium)
         XCTAssertEqual(Certainty(nil), .low)
         XCTAssertFalse(analysis.valueBasis?.isEmpty ?? true)
@@ -175,7 +175,7 @@ final class FundwertTests: XCTestCase {
         let totals = Valuation.totals(of: [clear, unclear])
         XCTAssertEqual(totals.count, 1)
         XCTAssertEqual(totals.unclearCount, 1)
-        XCTAssertEqual(totals.low, 180)
+        XCTAssertEqual(totals.low, 150)
         unclear.appraisedValue = 400
         XCTAssertEqual(Valuation.totals(of: [clear, unclear]).count, 2)
         XCTAssertEqual(Valuation.recommendation(for: unclearAnalysis, asking: 20), .dontBuyUnclear)
@@ -185,8 +185,8 @@ final class FundwertTests: XCTestCase {
         var analysis = try demo()
         XCTAssertEqual(Valuation.recommendation(for: analysis, asking: 300), .leave)
         if case .buyUpTo(let range) = Valuation.recommendation(for: analysis, asking: 100) {
-            XCTAssertEqual(range.low, 180)
-            XCTAssertEqual(range.high, 260)
+            XCTAssertEqual(range.low, 150)
+            XCTAssertEqual(range.high, 250)
         } else {
             XCTFail("Flohmarkt unter dem Wert sollte eine Kaufgrenze nennen")
         }
@@ -196,5 +196,213 @@ final class FundwertTests: XCTestCase {
         analysis.valueConfidence = "high"
         analysis.selling.bestChannel = "keep"
         XCTAssertEqual(Valuation.recommendation(for: analysis, asking: 0), .keep)
+    }
+
+    // MARK: Runde 3 (Funktionsvergleich)
+
+    func testPricesSnapToFixedSteps() {
+        XCTAssertEqual(Valuation.step(183, up: false), 150)
+        XCTAssertEqual(Valuation.step(371, up: true), 400)
+        XCTAssertEqual(Valuation.step(400, up: true), 400)
+        XCTAssertEqual(Valuation.step(7300, up: true), 8000)
+        XCTAssertEqual(Valuation.step(0, up: true), 0)
+        // Zwei leicht streuende Antworten zum selben Stück ergeben dieselbe Spanne.
+        let first = Valuation.stepped(PriceEstimate(low: 170, typical: 240, high: 360))
+        let second = Valuation.stepped(PriceEstimate(low: 190, typical: 280, high: 390))
+        XCTAssertEqual(first.low, second.low)
+        XCTAssertEqual(first.high, second.high)
+        XCTAssertLessThanOrEqual(first.low, first.typical)
+        XCTAssertLessThanOrEqual(first.typical, first.high)
+    }
+
+    func testStabilizedKeepsDemoAndStepsLadder() throws {
+        var analysis = try demo()
+        XCTAssertEqual(Valuation.stabilized(analysis), analysis, "Demo liegt schon auf den Stufen")
+        analysis.valueByCondition?.used = DealerPrice(low: 130, high: 390)
+        let stable = Valuation.stabilized(analysis)
+        XCTAssertEqual(stable.valueByCondition?.used, DealerPrice(low: 120, high: 400))
+    }
+
+    func testDemoHasAlternativesAndConditionLadder() throws {
+        let analysis = try demo()
+        XCTAssertEqual(analysis.alternatives?.count, 2)
+        let ladder = try XCTUnwrap(analysis.valueByCondition)
+        XCTAssertGreaterThan(ladder.veryGood.high, ladder.used.high)
+        XCTAssertGreaterThan(ladder.used.high, ladder.damaged.high)
+        XCTAssertEqual(Valuation.conditionStage(analysis.condition), "used")
+        XCTAssertEqual(ladder.used.high, analysis.value.high)
+    }
+
+    func testListingTextIsHonest() throws {
+        let analysis = try demo()
+        let text = Valuation.listingText(for: analysis, ownerFacts: "Höhe 21 cm")
+        XCTAssertTrue(text.hasPrefix(analysis.object.title))
+        XCTAssertTrue(text.contains("Höhe 21 cm"))
+        XCTAssertTrue(text.contains(analysis.period.label))
+        for damage in analysis.condition.damages { XCTAssertTrue(text.contains(damage)) }
+        XCTAssertFalse(text.lowercased().contains(" echt"))
+        XCTAssertFalse(text.lowercased().contains("original"))
+    }
+
+    func testSortOrders() throws {
+        var cheapAnalysis = try demo()
+        cheapAnalysis.value = PriceEstimate(low: 10, typical: 20, high: 30)
+        cheapAnalysis.object.title = "Aaa Teller"
+        cheapAnalysis.period = Period(label: "um 1800", yearFrom: 1790, yearTo: 1810, confidence: "low")
+        let cheap = try makeFind(cheapAnalysis)
+        let rich = try makeFind()
+        rich.appraisedValue = 2000
+        cheap.createdAt = Date(timeIntervalSince1970: 1000)
+        rich.createdAt = Date(timeIntervalSince1970: 2000)
+        XCTAssertEqual(Valuation.sorted([cheap, rich], by: .newest).first?.id, rich.id)
+        XCTAssertEqual(Valuation.sorted([cheap, rich], by: .value).first?.id, rich.id)
+        XCTAssertEqual(Valuation.sorted([rich, cheap], by: .name).first?.id, cheap.id)
+        XCTAssertEqual(Valuation.sorted([rich, cheap], by: .age).first?.id, cheap.id)
+    }
+
+    func testBackupRoundTrip() throws {
+        let find = try makeFind()
+        find.notes = "Von Oma"
+        find.appraisedValue = 700
+        find.checked = ["maker_mark"]
+        let data = try Backup.encode([find])
+        let file = try Backup.decode(data)
+        XCTAssertEqual(file.finds.count, 1)
+        XCTAssertEqual(file.finds[0].notes, "Von Oma")
+        XCTAssertEqual(file.finds[0].appraisedValue, 700)
+        XCTAssertEqual(file.finds[0].id, find.id)
+        XCTAssertThrowsError(try Backup.decode(Data("{}".utf8)))
+    }
+
+    /// Messlatte Nr. 37: Ein unklarer Wert erscheint in keiner Folgeansicht als sicher.
+    func testUnclearValueNeverLooksCertainAnywhere() throws {
+        var analysis = try demo()
+        analysis.valueConfidence = "low"
+        let find = try makeFind(analysis, asking: 20)
+        find.paidPrice = 20
+        find.inCollection = true
+        // Urteil und Flohmarkt-Liste
+        XCTAssertEqual(Valuation.priceCall(for: analysis, price: 20), .unclear)
+        XCTAssertEqual(Valuation.recommendation(for: analysis, asking: 20), .dontBuyUnclear)
+        // Statistik „unter Schätzung gekauft“
+        XCTAssertFalse(Valuation.boughtBelowEstimate(find))
+        // Summe und Anzahl
+        let totals = Valuation.totals(of: [find])
+        XCTAssertEqual(totals.count, 0)
+        XCTAssertEqual(totals.unclearCount, 1)
+        // Bestandsliste nennt den Wert ausdrücklich unklar
+        XCTAssertTrue(Valuation.inventory(of: [find]).contains(T("inventory.unclear")))
+        // Mittlere Sicherheit: nie grün, nur „Lohnt sich, wenn echt“
+        analysis.valueConfidence = "medium"
+        XCTAssertEqual(Valuation.priceCall(for: analysis, price: 20), .worthIfGenuine)
+    }
+
+    // MARK: Urteil Fundwert 1 (30.11.)
+
+    private func provenDemo() throws -> AntiqueAnalysis {
+        var analysis = try demo()
+        analysis.reproductionRisk = "low"
+        analysis.valueConfidence = "high"
+        analysis.identification = Identification(confidence: "high", reason: "Marke gut lesbar")
+        return analysis
+    }
+
+    /// Kein grünes „Lohnt sich“, solange im selben Kasten „Nachbau möglich“ stehen müsste.
+    func testFleaVerdictIsGreenOnlyWithProvenAuthenticity() throws {
+        var analysis = try demo()   // Nachbau-Risiko mittel
+        XCTAssertEqual(Valuation.priceCall(for: analysis, price: 100), .worthIfGenuine)
+        XCTAssertEqual(Valuation.priceCall(for: analysis, price: 300), .leave)
+        analysis.reproductionRisk = "high"
+        analysis.valueConfidence = "high"
+        analysis.identification = Identification(confidence: "high", reason: "")
+        XCTAssertEqual(Valuation.priceCall(for: analysis, price: 100), .worthIfGenuine)
+        XCTAssertEqual(Valuation.priceCall(for: try provenDemo(), price: 100), .worth)
+        // Die eine Prüfung jetzt: erstes Merkmal, das am Foto noch nicht gefunden wurde.
+        XCTAssertTrue(Valuation.checkNow(try demo()).hasPrefix("Marke auf dem Boden fotografieren"))
+    }
+
+    /// Gespeicherte Käufe zeigen dasselbe Urteil wie das Ergebnis, auch Abzeichen und Statistik.
+    func testSavedPurchaseKeepsSameVerdictAndBadge() throws {
+        let unsure = try makeFind(asking: 100)
+        unsure.paidPrice = 100
+        XCTAssertEqual(Valuation.priceCall(for: unsure), .worthIfGenuine)
+        let cheapUnsure = try makeFind(asking: 50)
+        cheapUnsure.paidPrice = 50
+        let badges = BadgeStore(badges: AppRecipe.badges, storageKey: "fw-test-\(UUID())")
+        Achievements.evaluate(finds: [unsure, cheapUnsure], badges: badges)
+        XCTAssertFalse(badges.isUnlocked("bargain"), "Ohne belegte Echtheit kein Schnäppchen-Abzeichen")
+        let proven = try makeFind(try provenDemo(), asking: 50)
+        proven.paidPrice = 50
+        XCTAssertEqual(Valuation.priceCall(for: proven), .worth)
+        Achievements.evaluate(finds: [proven], badges: badges)
+        XCTAssertTrue(badges.isUnlocked("bargain"))
+    }
+
+    /// Nr. 37/38: Unsichere Bestimmung bleibt offen: keine Spanne, Foto zuerst, nicht in der Summe.
+    func testUndeterminedStaysOpenEverywhere() throws {
+        var analysis = try demo()
+        analysis.identification = Identification(confidence: "low", reason: "Nur Vorderseite, unscharf")
+        XCTAssertTrue(Valuation.isUndetermined(analysis))
+        XCTAssertEqual(Valuation.priceCall(for: analysis, price: 20), .unclear)
+        if case .takePhoto = Valuation.recommendation(for: analysis, asking: 0) {} else { XCTFail("Erst ein Foto") }
+        if case .takePhoto = Valuation.recommendation(for: analysis, asking: 20) {} else { XCTFail("Auch am Stand erst ein Foto") }
+        let find = try makeFind(analysis)
+        let totals = Valuation.totals(of: [find])
+        XCTAssertEqual(totals.count, 0)
+        XCTAssertEqual(totals.unclearCount, 1)
+        let inventory = Valuation.inventory(of: [find])
+        XCTAssertTrue(inventory.contains(T("inventory.undetermined")))
+        XCTAssertFalse(inventory.contains(T("inventory.estimated", Money.range(analysis.value.normalized))))
+        XCTAssertFalse(Valuation.boughtBelowEstimate(find))
+    }
+
+    /// Selbst nachgesehener Wert ersetzt die Schätzung in Urteil, Summe, Bestandsliste und Sicherung.
+    func testCheckedValueReplacesEstimate() throws {
+        var unclearAnalysis = try demo()
+        unclearAnalysis.valueConfidence = "low"
+        let find = try makeFind(unclearAnalysis, asking: 60)
+        find.inCollection = true
+        find.checkedValue = 90
+        XCTAssertEqual(Valuation.priceCall(for: find), .worthIfGenuine)
+        find.askingPrice = 120
+        XCTAssertEqual(Valuation.priceCall(for: find), .leave)
+        let totals = Valuation.totals(of: [find])
+        XCTAssertEqual(totals.count, 1)
+        XCTAssertEqual(totals.low, 90)
+        XCTAssertEqual(totals.high, 90)
+        XCTAssertTrue(Valuation.inventory(of: [find]).contains(T("inventory.checked", Money.format(90, currency: "EUR"))))
+        let data = try Backup.encode([find])
+        let file = try Backup.decode(data)
+        XCTAssertEqual(file.finds.first?.checkedValue, 90)
+    }
+
+    func testSoldItemsLinkAndPriceEntry() throws {
+        let url = try XCTUnwrap(SoldItems.url(for: try demo()))
+        XCTAssertTrue(url.absoluteString.contains("LH_Sold=1"))
+        XCTAssertTrue(url.absoluteString.contains("ebay.de"))
+        XCTAssertEqual(SoldItems.parse("80 €"), 80)
+        XCTAssertEqual(SoldItems.parse("1.250"), 1250)
+        XCTAssertEqual(SoldItems.parse("1250,50"), 1250.5)
+        XCTAssertEqual(SoldItems.parse("abc"), 0)
+    }
+
+    /// Teilen: Anfrage ans Auktionshaus nennt Stück und offene Punkte, aber weder Wert noch Echtheit.
+    func testAuctionInquiryIsNeutral() throws {
+        let analysis = try demo()
+        let text = Valuation.auctionInquiry(for: analysis, ownerFacts: "Höhe 30 cm")
+        XCTAssertTrue(text.contains(analysis.object.title))
+        XCTAssertTrue(text.contains("Höhe 30 cm"))
+        XCTAssertTrue(text.contains(analysis.checklist[0].title))
+        XCTAssertFalse(text.contains(Money.format(analysis.value.normalized.typical, currency: "EUR")))
+        XCTAssertFalse(text.lowercased().contains(" echt"))
+    }
+
+    func testOpenChecksCountsOnlyUnfinishedPieces() throws {
+        let open = try makeFind()
+        let done = try makeFind()
+        done.checked = Set(done.analysis!.checklist.map(\.id))
+        let sold = try makeFind()
+        sold.decision = .sold
+        XCTAssertEqual(Valuation.openChecks([open, done, sold]).map(\.id), [open.id])
     }
 }

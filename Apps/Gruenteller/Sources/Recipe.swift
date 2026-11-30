@@ -23,7 +23,7 @@ enum AppRecipe {
             onboardingProgress: .segments,
             onboardingOptions: .rows,
             onboardingCentered: true,
-            entry: .planThenPaywall,
+            entry: .planThenMain,
             paywall: .comparison,
             discovery: .checklist,
             captureFrame: .corners,
@@ -124,14 +124,6 @@ enum AppRecipe {
                 })
             ),
             OnboardingQuestion(
-                id: "activity", title: T("q.activity.title"),
-                kind: .choice([
-                    OnboardingOption("low", title: T("q.activity.low"), subtitle: T("q.activity.low.sub"), systemImage: "figure.walk"),
-                    OnboardingOption("medium", title: T("q.activity.medium"), subtitle: T("q.activity.medium.sub"), systemImage: "figure.hiking"),
-                    OnboardingOption("high", title: T("q.activity.high"), subtitle: T("q.activity.high.sub"), systemImage: "figure.strengthtraining.functional")
-                ])
-            ),
-            OnboardingQuestion(
                 id: "pregnant", title: T("q.pregnant.title"), subtitle: T("q.pregnant.sub"),
                 kind: .choice([
                     OnboardingOption("no", title: T("q.pregnant.no")),
@@ -164,15 +156,6 @@ enum AppRecipe {
                     OnboardingOption("drink", title: T("q.habits.drink"), subtitle: T("q.habits.drink.sub"), systemImage: "cup.and.saucer.fill"),
                     OnboardingOption("linseed", title: T("q.habits.linseed"), subtitle: T("q.habits.linseed.sub"), systemImage: "drop.fill"),
                     OnboardingOption("none", title: T("q.habits.none"), systemImage: "xmark.circle")
-                ])
-            ),
-            OnboardingQuestion(
-                id: "shopDay", title: T("q.shop.title"), subtitle: T("q.shop.sub"),
-                kind: .choice([
-                    OnboardingOption("6", title: T("q.shop.fri"), systemImage: "cart"),
-                    OnboardingOption("7", title: T("q.shop.sat"), systemImage: "cart.fill"),
-                    OnboardingOption("2", title: T("q.shop.mon"), systemImage: "cart"),
-                    OnboardingOption("0", title: T("q.shop.varies"), systemImage: "shuffle")
                 ])
             ),
             OnboardingQuestion(

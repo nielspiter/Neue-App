@@ -9,17 +9,21 @@
 "scan.button" = "Arbeit korrigieren";
 
 /* Fragebogen */
-"q.welcome.title" = "Korrigieren in einer Minute";
-"q.welcome.sub" = "Foto von Hausaufgabe, Test oder Klassenarbeit machen. Rotstift prüft Aufgabe für Aufgabe.";
-"q.welcome.b1" = "Richtig oder falsch, mit Punkten und Notenvorschlag";
+"q.welcome.title" = "Hausaufgabe fotografieren. Fehler verstehen.";
+"q.welcome.sub" = "Foto von Hausaufgabe, Test oder ein paar Sätzen: Rotstift prüft, erklärt und übt mit euch. Du entscheidest, was zählt.";
+"q.welcome.b1" = "Mathe, Deutsch, Englisch und mehr: Fehler markiert, verbessert und erklärt";
 "q.welcome.b2" = "Fehler kindgerecht erklärt, dazu passende Übungen";
-"q.welcome.b3" = "Keine Namen nötig. Alles bleibt auf deinem iPhone.";
+"q.welcome.l1" = "go → went";
+"q.welcome.l1.detail" = "Vergangenheit (simple past)";
+"q.welcome.l3" = "Warum „went“?";
+"q.welcome.l3.detail" = "Frag nach, Rotstift erklärt es";
+"q.welcome.b3" = "3 Korrekturen gratis, kein Konto. Bevor ein Foto gesendet wird, fragt Rotstift dich und sagt, wohin es geht.";
 "q.role.title" = "Wer korrigiert?";
 "q.role.sub" = "Danach richten sich Ton und Erklärungen.";
 "q.role.parent" = "Ich bin Mutter oder Vater";
 "q.role.parent.sub" = "Hausaufgaben prüfen und gemeinsam üben";
 "q.role.teacher" = "Ich bin Lehrkraft";
-"q.role.teacher.sub" = "Schnell korrigieren, Punkte und Note vorschlagen";
+"q.role.teacher.sub" = "Punktevorschlag prüfen, anpassen, Korrekturbogen teilen";
 "q.role.tutor" = "Ich gebe Nachhilfe";
 "q.role.tutor.sub" = "Lücken finden und gezielt üben";
 "q.level.title" = "Welche Schulstufe?";
@@ -35,7 +39,7 @@
 /* Kamera */
 "scan.title" = "Arbeit fotografieren";
 "scan.tip.1" = "Ganze Seite gerade von oben, gut beleuchtet";
-"scan.tip.2" = "Namen vorher abdecken: Rotstift braucht ihn nicht";
+"scan.tip.2" = "Name und Klasse schwärzt Rotstift vor dem Senden, du siehst vorher eine Vorschau";
 "scan.tip.3" = "Mehrere Seiten? Danach einfach weiter fotografieren";
 "scan.describe" = "Optional: Hinweis, z. B. „nur Aufgabe 2 bis 5“";
 "scan.page.2" = "Seite 2";
@@ -137,7 +141,7 @@
 "grade.points" = "%d Punkte";
 "key.from" = "ab %@ %%";
 "key.below" = "unter %@ %%";
-"key.footer" = "Notenschlüssel unterscheiden sich je nach Land, Schule und Lehrkraft. Die Grenzen sind ein üblicher Vorschlag.";
+"key.footer" = "Üblicher Vorschlag, Stand November 2026. Notenschlüssel unterscheiden sich je nach Land, Bundesland, Schule und Lehrkraft; mit „Eigener Schlüssel meiner Schule“ rechnet Rotstift mit deinen Grenzen.";
 
 /* Nachbereitung */
 "follow.title" = "Nachbereitung";
@@ -165,7 +169,7 @@
 "detail.broken.body" = "Die gespeicherten Daten sind beschädigt. Du kannst die Arbeit löschen und neu fotografieren.";
 
 /* Start */
-"home.free" = "%d gratis";
+"home.free" = "Noch %d gratis";
 "home.first.title" = "Erste Arbeit korrigieren";
 "home.first.body" = "Fotografiere eine Hausaufgabe oder einen Test. Nach einer Minute siehst du, was richtig ist, und bekommst Erklärungen fürs Kind.";
 "home.how" = "So geht's";
@@ -175,7 +179,7 @@
 "home.how.2.d" = "Punkte, Notenvorschlag und Erklärungen fürs Kind.";
 "home.how.3" = "Nachbereiten";
 "home.how.3.d" = "Besprechen, üben und nach einer Woche wiederholen.";
-"home.privacy" = "Keine Namen, kein Konto. Fotos werden nur für die Auswertung gesendet und nicht gespeichert.";
+"home.privacy" = "Kein Konto, keine Namen nötig. Fotos gehen nur zur Auswertung an den KI-Dienst, Rotstift speichert sie nirgends außer auf deinem iPhone. Deck Namen auf dem Blatt vorher ab.";
 "next.label" = "Als Nächstes";
 "next.discuss" = "Arbeit gemeinsam ansehen";
 "next.understand" = "Fehler verstehen";
@@ -217,8 +221,8 @@
 "progress.subjects" = "Fächer";
 "progress.count" = "%d Arbeiten";
 "progress.count.one" = "1 Arbeit";
-"progress.trend.up" = "%@ Punkte besser";
-"progress.trend.down" = "%@ Punkte schwächer";
+"progress.trend.up" = "%@ Prozentpunkte mehr";
+"progress.trend.down" = "%@ Prozentpunkte weniger";
 "progress.errors" = "Typische Fehler";
 "progress.errors.tip" = "Tipp gegen „%@“";
 "progress.badges" = "Abzeichen";
@@ -257,6 +261,167 @@
 "badge.followup" = "Ganz nachbereitet";
 "badge.followup.d" = "Alle vier Schritte einer Arbeit erledigt.";
 "badge.improved" = "Aufwärts";
-"badge.improved.d" = "In einem Fach um 10 Punkte besser geworden.";
+"badge.improved.d" = "In einem Fach um 10 Prozentpunkte besser geworden.";
 "badge.perfect" = "Alles richtig";
 "badge.perfect.d" = "Eine Arbeit ohne Fehler.";
+
+/* Runde 1 Schleife */
+"task.check.badge" = "Bitte selbst prüfen";
+"task.reading" = "Schwer zu lesen. Gelesen als: „%@“";
+"task.edit.points" = "Punkte: %@";
+"task.edit.max" = "Höchstpunkte: %@";
+"task.check.ok" = "Stimmt so";
+"task.check.done" = "Von dir geprüft";
+"hold.open.title" = "Hinweise statt Note";
+"hold.open.body" = "Bei Aufsätzen und freien Texten gibt Rotstift Hinweise, aber keine Note. Solche Texte bewertet am besten ein Mensch.";
+"hold.check.title" = "Erst %d Aufgaben prüfen";
+"hold.check.title.one" = "Erst 1 Aufgabe prüfen";
+"hold.check.body" = "Hier war die Schrift schwer zu lesen oder die Bewertung ist Ermessenssache. Tippe die markierten Aufgaben an, prüfe die Punkte und bestätige. Dann gibt es einen Notenvorschlag.";
+"hold.points.title" = "Punkte sind geschätzt";
+"hold.points.body" = "Auf dem Blatt standen keine Punkte. Prüfe die Punkte je Aufgabe, dann rechnet Rotstift einen Notenvorschlag.";
+"hold.points.confirm" = "Punkte stimmen so";
+"result.points.caption" = "PUNKTE";
+"result.tasks.edit" = "Tippe eine Aufgabe an, um Punkte zu ändern. Die Note rechnet sofort neu.";
+"result.teacher.hint" = "Für den Unterricht: Ob du KI-Hilfen dienstlich nutzen darfst, regeln Schule und Land. Frag im Zweifel nach. Keine Namen fotografieren.";
+"reminder.repeat.title" = "Zeit zum Wiederholen";
+"reminder.repeat.body" = "Eine Woche ist um: Löst die Übungen zu „%@“ noch einmal ohne Tipp.";
+"sheet.share" = "Korrekturbogen";
+"sheet.title" = "Korrekturbogen";
+"sheet.filename" = "Korrekturbogen %@";
+"sheet.answer" = "Antwort: %@";
+"sheet.correct" = "Richtig wäre: %@";
+"sheet.grade" = "Notenvorschlag %@ (%@)";
+"sheet.footer" = "Erstellt mit Rotstift. Ohne Namen, auf dem iPhone erzeugt.";
+"key.custom" = "Eigener Schlüssel meiner Schule";
+"key.custom.footer" = "Schulen, Fächer und Bundesländer nutzen oft andere Grenzen. Schalte das ein und trage die Prozent-Grenzen deines Notenschlüssels ein. Die Note rechnet dann mit deinem Schlüssel.";
+"scan.key" = "Lösungsblatt (freiwillig)";
+"scan.key.hint" = "Hast du die Lösungen aus dem Buch oder von der Lehrkraft? Fotografiere sie mit, dann richtet sich Rotstift danach.";
+"text.title" = "Text und Sprache";
+"text.count" = "%d Fehler";
+"text.limit" = "Bei Handschrift kann die KI einzelne Fehler übersehen, weil sie beim Lesen glättet. Lies den Text am besten noch einmal selbst.";
+"text.marked" = "Fehler im Text";
+"text.mostly" = "Am häufigsten: %@ (%d×)";
+"text.corrected" = "Richtig geschrieben";
+"text.improved" = "So klingt es noch besser";
+"text.errors" = "Gefundene Fehler erklärt";
+"text.copy" = "Kopieren";
+"text.kind.spelling" = "Rechtschreibung";
+"text.kind.grammar" = "Grammatik";
+"text.kind.word_choice" = "Wortwahl";
+"text.kind.word_order" = "Satzstellung";
+"text.kind.punctuation" = "Zeichensetzung";
+"text.kind.capitalization" = "Groß und klein";
+"text.kind.tense" = "Zeitform";
+"text.kind.style" = "Ausdruck";
+"progress.recurring" = "Das kommt immer wieder";
+"progress.recurring.works" = "in %d Arbeiten";
+"progress.recurring.tip" = "Diese Punkte tauchen in mehreren Arbeiten auf. Hier lohnt sich gezieltes Üben am meisten.";
+"collection.title" = "Fehler-Sammlung";
+"collection.teaser" = "Alle Fehler nach Fach, dazu ein Übungsblatt zum Ausdrucken";
+"collection.subject" = "Fach";
+"collection.all" = "Alle";
+"collection.sheet.title" = "Übungsblatt";
+"collection.sheet.body" = "Aus den Fehlern der letzten Arbeiten: Aufgaben zum Nochmal-Lösen und passende Übungen. Tipps ohne Lösung, die Lösungen auf einer eigenen Seite.";
+"collection.sheet.make" = "Übungsblatt erstellen";
+"collection.sheet.share" = "Übungsblatt teilen oder drucken";
+"collection.empty" = "Noch keine Fehler gesammelt.";
+"collection.wrote" = "Geschrieben: %@";
+"collection.right" = "Richtig: %@";
+"collection.filename" = "Rotstift-Uebungsblatt-%@";
+"collection.fix" = "Verbessere: „%@“";
+"collection.hint" = "Tipp: %@";
+"collection.sheet.heading" = "Übungsblatt";
+"collection.solutions" = "Lösungen";
+
+"ask.title" = "Frag nach";
+"ask.body" = "Etwas unklar? Frag Rotstift zu genau dieser Arbeit. Die Antwort steht dann oben im Ergebnis.";
+"ask.placeholder" = "z. B. Warum ist Aufgabe 3 falsch?";
+"ask.send" = "Frage senden";
+"ask.left" = "Noch %d Rückfragen zu dieser Arbeit";
+"ask.none" = "Zu dieser Arbeit sind keine Rückfragen mehr möglich. Für eine neue Frage einfach noch einmal fotografieren.";
+"ask.suggest.why" = "Warum ist Aufgabe %@ falsch?";
+"ask.suggest.rule" = "Erklär mir die Regel bei „%@“";
+"ask.suggest.simpler" = "Erklär es einfacher, für ein Kind";
+"ask.suggest.similar" = "Gib mir drei ähnliche Übungen";
+
+"shot.ask.question" = "Warum heißt es „went“ und nicht „go“?";
+"sheet.preview.title" = "Korrekturbogen";
+"task.origin.confirmed" = "Von dir geprüft und bestätigt.";
+"task.origin.ai" = "Vorschlag der KI, sicher gelesen. %@";
+"task.origin.unsure" = "Vorschlag der KI, unsicher gelesen. %@";
+"task.origin.pointsPrinted" = "Höchstpunkte vom Blatt übernommen.";
+"task.origin.pointsEstimated" = "Höchstpunkte geschätzt, weil keine auf dem Blatt standen.";
+"state.open" = "offen";
+"state.open.read" = "Lesung offen";
+"state.notGraded" = "Noch nicht bewertet";
+"state.notGraded.short" = "offen";
+"child.open" = "Schauen wir noch an";
+"child.open.detail" = "Hier konnte Rotstift nicht sicher lesen, was du geschrieben hast. Das schauen wir gleich zusammen am Blatt an.";
+"child.open.summary" = "Eine Stelle konnte Rotstift nicht sicher lesen. Die schauen wir noch zusammen an.";
+"task.unreadable.badge" = "Als unlesbar markiert";
+"task.answer.read" = "So gelesen";
+"task.decide.title" = "Am Blatt prüfen: Was steht da?";
+"task.decide.correct" = "Ist richtig";
+"task.decide.wrong" = "Ist falsch";
+"task.decide.unreadable" = "Unlesbar";
+"task.unreadable.body" = "Als unlesbar markiert. Die Aufgabe bleibt offen, deshalb gibt es keine Note. Du kannst sie jederzeit noch entscheiden.";
+"open.title" = "Erst diese Stelle prüfen";
+"open.title.many" = "Erst %d Stellen prüfen";
+"open.read" = "So gelesen: %@";
+"open.body" = "Schau aufs Blatt. Ist die Antwort richtig, falsch oder nicht lesbar? Bis dahin gibt es dafür keine Punkte und keine Note.";
+"source.open" = "Blatt ansehen";
+"source.compare" = "Foto und Abschrift vergleichen";
+"source.title" = "Foto und Abschrift";
+"source.hint" = "Das ganze Blatt, wie es gesendet wurde (geschwärzt). Darunter steht, was Rotstift gelesen hat. Zum Vergrößern mit zwei Fingern ziehen.";
+"source.transcript" = "So hat Rotstift gelesen";
+"source.done" = "Fertig";
+"result.counts" = "%d richtig · %d falsch · %d offen";
+"result.save.child" = "Zusammen üben";
+"sheet.title.draft" = "Korrekturbogen (Entwurf)";
+"sheet.open" = "Lesung offen – noch nicht bewertet";
+"ask.resend" = "Dafür werden die geschwärzten Fotos dieser Arbeit noch einmal an den KI-Dienst gesendet.";
+"consent.note" = "Zweck: nur die Korrektur dieser Arbeit. Gesendet wird das geschwärzte Foto ohne Standortdaten. OpenAI kann Anfragen bis zu 30 Tage aufbewahren, um Missbrauch zu erkennen, und nutzt sie nicht zum Trainieren. Bei „Frag nach“ werden dieselben geschwärzten Fotos noch einmal gesendet.";
+
+/* Runde 5: Wiederkehr */
+"home.scan" = "Neue Arbeit fotografieren";
+"home.open.task" = "Lesung in Aufgabe %@ prüfen";
+"collection.fix.sentence" = "Finde den Fehler und schreibe den Satz richtig: „%@“";
+"collection.solutions.next" = "Die Lösungen stehen auf der nächsten Seite.";
+"collection.pick" = "%d von %d Aufgaben ausgewählt";
+"collection.sheet.make.one" = "Übungsblatt mit 1 Aufgabe erstellen";
+"collection.sheet.make.n" = "Übungsblatt mit %d Aufgaben erstellen";
+"answer.more" = "Mehr Beispiele zeigen";
+"answer.less" = "Weniger zeigen";
+
+/* Runde 5: Lernziel */
+"goal.title" = "Lernziel bis zur nächsten Arbeit";
+"goal.works.one" = "kam in der letzten Arbeit vor";
+"goal.works" = "kam in %d Arbeiten vor";
+"goal.practice" = "Diese Woche üben";
+"goal.done" = "Geübt";
+"goal.practiced" = "Geübt am %@. Ob es sitzt, zeigt die nächste Arbeit.";
+"goal.remind" = "In 7 Tagen erinnern";
+"goal.remind.set" = "Erinnerung in 7 Tagen ist eingerichtet.";
+"goal.remind.denied" = "Mitteilungen sind aus. Du kannst sie in den iPhone-Einstellungen erlauben.";
+"goal.notify.title" = "Kurz wiederholen";
+"goal.notify.body" = "Vor einer Woche geübt: %@. Fünf Minuten auffrischen?";
+"result.child.count.open" = "%d von %d Aufgaben richtig, %d schauen wir noch an";
+"child.summary.decided" = "Schau dir die Aufgaben mit Kreuz an. Wir üben sie zusammen.";
+"child.summary.allright" = "Alles richtig gelöst. Super gemacht!";
+
+/* Runde 6 (Urteil 2) */
+"collection.sheet.name" = "Name:";
+"collection.sheet.date" = "Datum:";
+"task.decide.exclude" = "Ohne diese Aufgabe werten";
+"task.excluded.body" = "Nicht gewertet: Die Note kommt aus den übrigen Aufgaben. Du kannst die Aufgabe jederzeit doch noch entscheiden.";
+"child.excluded.detail" = "Diese Aufgabe zählt diesmal nicht mit.";
+"excluded.one" = "1 Aufgabe nicht gewertet";
+"excluded.many" = "%d Aufgaben nicht gewertet";
+"excluded.short" = "nicht gewertet";
+"progress.excluded" = "Bei Arbeiten mit nicht gewerteten Aufgaben zählt nur der Rest.";
+"folder.open" = "Lesung prüfen (%d)";
+"result.next" = "Nächste Arbeit fotografieren";
+"result.summary.decided" = "Gewertet: %d von %d Aufgaben richtig.";
+"result.summary.excluded" = "Aufgabe %@ ist nicht gewertet, weil sie nicht lesbar war.";
+"scale.source.default" = "üblicher Schlüssel, Stand 11/2026";
+"scale.source.custom" = "Schlüssel deiner Schule";

@@ -1,0 +1,620 @@
+{
+ "fall": {
+  "recipe": "resale",
+  "id": "jeans",
+  "file": "File:Denimjeans2.JPG",
+  "context": {
+   "region": "DE"
+  },
+  "wahrheit": "Sichtprüfung des Fotos durch den Test-Strang nach dem Lauf (Foto liegt im Bericht)."
+ },
+ "foto": "https://commons.wikimedia.org/wiki/File:Denimjeans2.JPG",
+ "varianten": {
+  "A heute #1": {
+   "model": "gpt-5.4-mini",
+   "detail": "auto",
+   "px": [
+    791,
+    1280
+   ],
+   "sekunden": 6.0,
+   "tokens": {
+    "input": 3460,
+    "output": 556,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0047,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Jeans",
+     "brand": "",
+     "category": "Jeans",
+     "size": "",
+     "color": "Blau",
+     "material": "vermutlich Baumwolle mit Elasthan",
+     "audience": "women"
+    },
+    "brand_confidence": "low",
+    "brand_clues": [],
+    "material_basis": "visual",
+    "tags_attached": false,
+    "luxury_suspected": false,
+    "new_price": 0,
+    "notable": "",
+    "asking_price_seen": 0,
+    "price_reason": "Unmarkierte Jeans mit deutlichen Tragespuren und ausgewaschenem Look erzielen gebraucht meist nur einen kleinen Betrag.",
+    "condition": {
+     "grade": "good",
+     "flaws": [
+      "starke Aufhellungen/Wear-Effekte an den Oberschenkeln und Knien",
+      "ausgeprägte Gebrauchsspuren am Saum und an den Kanten",
+      "leichte Abnutzung insgesamt"
+     ],
+     "summary": "Gebrauchter Zustand mit sichtbaren Wasch- und Tragespuren, aber ohne klar erkennbare größere Schäden."
+    },
+    "price": {
+     "low": 5,
+     "typical": 10,
+     "high": 15,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 5,
+      "typical": 10,
+      "high": 15,
+      "sell_days": 21,
+      "note": "Gut für günstige Jeans an junge Käuferinnen, wenn die Fotos sauber sind."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 5,
+      "typical": 10,
+      "high": 15,
+      "sell_days": 28,
+      "note": "Eher lokal und mit Verhandlung, deshalb meist etwas langsamer."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 5,
+      "typical": 10,
+      "high": 15,
+      "sell_days": 30,
+      "note": "Ohne Marke ist eBay weniger stark, außer bei passender Größe und guter Beschreibung."
+     }
+    ],
+    "best_market": "vinted",
+    "listing": {
+     "title": "Jeans blau, ausgewaschen",
+     "description": "Verkauft wird eine gebrauchte Jeans in blauem Denim mit sichtbaren Wasch- und Tragespuren. Der Zustand ist gebraucht, besonders an den Oberschenkeln, Knien und am Saum sind Aufhellungen zu sehen. Es gibt keine erkennbaren größeren Schäden auf dem Foto. Privater Verkauf.",
+     "hashtags": [
+      "jeans",
+      "denim",
+      "blau",
+      "usedlook",
+      "casual"
+     ]
+    },
+    "tips": [
+     "Die Jeans glattgelegt und bei Tageslicht fotografieren, damit Form und Waschung besser wirken.",
+     "Saum, Gesäßtaschen und Innenetikett noch einmal einzeln zeigen, falls vorhanden.",
+     "Als günstige Alltagsjeans einstellen und bei Vinted zuerst online stellen."
+    ],
+    "search_query": "blaue Jeans used look",
+    "note": "Marke, Größe und Material sind auf dem Foto nicht lesbar."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "resale@1"
+   }
+  },
+  "C terra scharf #1": {
+   "model": "gpt-6.1-terra",
+   "detail": "high",
+   "px": [
+    1266,
+    2048
+   ],
+   "sekunden": 11.0,
+   "tokens": {
+    "input": 5208,
+    "output": 893,
+    "model": "gpt-6.1-terra"
+   },
+   "eur": 0.0089,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Bootcut Jeans mit Waschung",
+     "brand": "",
+     "category": "Bootcut Jeans",
+     "size": "",
+     "color": "Blau",
+     "material": "vermutlich Baumwoll-Denim",
+     "audience": "unknown"
+    },
+    "brand_confidence": "low",
+    "brand_clues": [
+     "Das Etikett am Innenbund ist auf dem Foto nicht lesbar."
+    ],
+    "material_basis": "visual",
+    "tags_attached": false,
+    "luxury_suspected": false,
+    "new_price": 0,
+    "notable": "",
+    "asking_price_seen": 0,
+    "price_reason": "Die blaue Bootcut Jeans ist ohne erkennbare Marke und Größe nur begrenzt einzuordnen; die sichtbaren Aufhellungen können Waschung oder Gebrauchsspuren sein.",
+    "condition": {
+     "grade": "good",
+     "flaws": [
+      "Deutliche Aufhellungen an Oberschenkeln und Knien; ob Waschung oder Gebrauch, ist nicht sicher erkennbar.",
+      "Kleine helle Stelle am rechten unteren Hosenbein; Ursache nicht erkennbar."
+     ],
+     "summary": "Die Vorderseite wirkt insgesamt ordentlich, der Zustand ist wegen des kontrastreichen Fotos und der nicht sichtbaren Rückseite nur eingeschränkt beurteilbar."
+    },
+    "price": {
+     "low": 4,
+     "typical": 8,
+     "high": 12,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 4,
+      "typical": 8,
+      "high": 12,
+      "sell_days": 25,
+      "note": "Bootcut Jeans passen gut zum Modeangebot, die unbekannte Marke begrenzt aber den Preis."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 3,
+      "typical": 6,
+      "high": 10,
+      "sell_days": 30,
+      "note": "Vor Ort oder zusammen mit weiteren Hosen verkäuflich, einzeln oft mit Preisverhandlung."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 4,
+      "typical": 8,
+      "high": 12,
+      "sell_days": 35,
+      "note": "Ohne erkennbare Marke ist die Nachfrage gegenüber Vinted eher geringer."
+     }
+    ],
+    "best_market": "vinted",
+    "listing": {
+     "title": "Blaue Bootcut Jeans mit Waschung",
+     "description": "Blaue Jeans mit leicht ausgestelltem Bein und sichtbaren Aufhellungen. Größe und genaue Passform sind noch zu prüfen. Am rechten unteren Hosenbein ist eine kleine helle Stelle sichtbar; ob die Aufhellungen zur Waschung gehören, ist nicht sicher. Privatverkauf.",
+     "hashtags": [
+      "Jeans",
+      "Bootcut",
+      "blaueJeans",
+      "Denim",
+      "Waschung"
+     ]
+    },
+    "tips": [
+     "Marken-, Größen- und Materialetikett lesbar fotografieren und die Angaben ergänzen.",
+     "Bundweite und Innenbeinlänge messen und in der Anzeige angeben.",
+     "Rückseite, Säume und die helle Stelle bei neutralem Licht nah fotografieren."
+    ],
+    "search_query": "Bootcut Jeans blau Waschung",
+    "note": "Marke, Größe und genauer Zustand sind auf dem kontrastreichen Foto nicht sicher erkennbar."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-6.1-terra",
+    "recipe": "resale@1"
+   }
+  },
+  "A heute #2": {
+   "model": "gpt-5.4-mini",
+   "detail": "auto",
+   "px": [
+    791,
+    1280
+   ],
+   "sekunden": 4.4,
+   "tokens": {
+    "input": 3460,
+    "output": 510,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0045,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Jeans",
+     "brand": "",
+     "category": "Jeans",
+     "size": "",
+     "color": "Blau",
+     "material": "vermutlich Denim aus Baumwolle",
+     "audience": "unknown"
+    },
+    "brand_confidence": "low",
+    "brand_clues": [],
+    "material_basis": "visual",
+    "tags_attached": false,
+    "luxury_suspected": false,
+    "new_price": 0,
+    "notable": "",
+    "asking_price_seen": 0,
+    "price_reason": "No-Name-Jeans in sichtbar getragenem Zustand erzielen meist nur einen kleinen Wiederverkaufswert; die starke Waschung und der allgemeine Gebrauch drücken den Preis etwas.",
+    "condition": {
+     "grade": "good",
+     "flaws": [
+      "deutliche Waschung/Fading an den Oberschenkeln und Knien",
+      "sichtbare Tragespuren an Bund, Taschen und Beinabschlüssen"
+     ],
+     "summary": "Insgesamt gebraucht, aber noch ordentlich; keine klaren Risse oder Löcher erkennbar."
+    },
+    "price": {
+     "low": 8,
+     "typical": 10,
+     "high": 15,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 8,
+      "typical": 10,
+      "high": 15,
+      "sell_days": 14,
+      "note": "Gut für Jeans in diesem Zustand, aber der Preis bleibt niedrig."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 5,
+      "typical": 8,
+      "high": 12,
+      "sell_days": 21,
+      "note": "Lokal oft nur mit Verhandlung; eher für Abholung oder Bundle."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 8,
+      "typical": 10,
+      "high": 15,
+      "sell_days": 25,
+      "note": "Möglich, aber bei unbekannter Marke und Gebrauchsspuren weniger stark."
+     }
+    ],
+    "best_market": "vinted",
+    "listing": {
+     "title": "Jeans blau W28/W29",
+     "description": "Blaue Jeans mit sichtbarer Waschung und normalen Tragespuren. Der Zustand ist gebraucht, aber ohne klar erkennbare Löcher oder Risse. Private sale.",
+     "hashtags": [
+      "jeans",
+      "blau",
+      "denim",
+      "gebraucht",
+      "hose"
+     ]
+    },
+    "tips": [
+     "Am besten die Innen- und Außenetiketten separat fotografieren, falls noch vorhanden.",
+     "Einmal waschen und sauber fotografieren, damit die Waschung und der Zustand besser wirken.",
+     "Mit einer zweiten Hose zusammen einstellen, wenn du mehrere Basics verkaufen möchtest."
+    ],
+    "search_query": "blaue Jeans Damen",
+    "note": "Marke und Größe sind auf dem Foto nicht lesbar, daher ist die Schätzung nur grob."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "resale@1"
+   }
+  },
+  "C terra scharf #2": {
+   "model": "gpt-6.1-terra",
+   "detail": "high",
+   "px": [
+    1266,
+    2048
+   ],
+   "sekunden": 12.0,
+   "tokens": {
+    "input": 5208,
+    "output": 964,
+    "model": "gpt-6.1-terra"
+   },
+   "eur": 0.0092,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Blaue Bootcut-Jeans",
+     "brand": "",
+     "category": "Bootcut-Jeans",
+     "size": "",
+     "color": "Blau",
+     "material": "vermutlich Baumwoll-Denim",
+     "audience": "unknown"
+    },
+    "brand_confidence": "low",
+    "brand_clues": [
+     "Ein Etikett am Innenbund ist sichtbar, aber nicht lesbar."
+    ],
+    "material_basis": "visual",
+    "tags_attached": false,
+    "luxury_suspected": false,
+    "new_price": 0,
+    "notable": "",
+    "asking_price_seen": 0,
+    "price_reason": "Die Bootcut-Jeans ohne erkennbare Marke hat sichtbare Aufhellungen; Zustand und mögliche Waschung sind nur eingeschränkt beurteilbar.",
+    "condition": {
+     "grade": "good",
+     "flaws": [
+      "Deutliche Aufhellungen an Oberschenkeln und Knien; Waschung oder Tragespuren nicht sicher unterscheidbar."
+     ],
+     "summary": "Vermutlich guter gebrauchter Zustand; wegen der Bildqualität und fehlender Rückansicht nur eingeschränkt beurteilbar."
+    },
+    "price": {
+     "low": 4,
+     "typical": 8,
+     "high": 12,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 4,
+      "typical": 8,
+      "high": 12,
+      "sell_days": 25,
+      "note": "Gut geeignet für günstige Jeans und modebewusste Käufer."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 3,
+      "typical": 6,
+      "high": 10,
+      "sell_days": 30,
+      "note": "Lokal oder im Kleidungspaket verkäuflich, oft mit Preisverhandlung."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 4,
+      "typical": 8,
+      "high": 12,
+      "sell_days": 35,
+      "note": "Ohne erkennbare Marke ist die Nachfrage hier weniger gezielt."
+     }
+    ],
+    "best_market": "vinted",
+    "listing": {
+     "title": "Blaue Bootcut-Jeans mit Aufhellungen",
+     "description": "Blaue Jeans mit leicht ausgestelltem Bein. An Oberschenkeln und Knien sind deutliche Aufhellungen sichtbar; ob es sich um Waschung oder Tragespuren handelt, ist nicht sicher erkennbar. Weitere Details zum Zustand sind auf dem Foto nur eingeschränkt beurteilbar. Privatverkauf.",
+     "hashtags": [
+      "Jeans",
+      "Bootcut",
+      "Schlagjeans",
+      "Denim",
+      "Blau"
+     ]
+    },
+    "tips": [
+     "Marken-, Größen- und Materialetikett gut lesbar fotografieren.",
+     "Bundweite und Innenbeinlänge messen und im Inserat ergänzen.",
+     "Rückseite, Säume und die aufgehellten Stellen bei Tageslicht zeigen."
+    ],
+    "search_query": "Bootcut Jeans blau",
+    "note": "Marke, Größe und Materialzusammensetzung sind nicht lesbar; die Bildqualität erschwert die Zustandsbewertung."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-6.1-terra",
+    "recipe": "resale@1"
+   }
+  },
+  "A heute #3": {
+   "model": "gpt-5.4-mini",
+   "detail": "auto",
+   "px": [
+    791,
+    1280
+   ],
+   "sekunden": 4.4,
+   "tokens": {
+    "input": 3460,
+    "output": 498,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0044,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Jeans",
+     "brand": "",
+     "category": "Jeans",
+     "size": "",
+     "color": "blau",
+     "material": "vermutlich Denim",
+     "audience": "women"
+    },
+    "brand_confidence": "low",
+    "brand_clues": [],
+    "material_basis": "visual",
+    "tags_attached": false,
+    "luxury_suspected": false,
+    "new_price": 0,
+    "notable": "",
+    "asking_price_seen": 0,
+    "price_reason": "Normale Jeans ohne erkennbare Marke; die sichtbare Waschung und der gebrauchte Zustand drücken den Wiederverkaufswert etwas.",
+    "condition": {
+     "grade": "good",
+     "flaws": [
+      "sichtbare Waschung/Tragespuren",
+      "leichte Aufhellungen an den Oberschenkeln und Knien",
+      "Saum unten etwas abgenutzt"
+     ],
+     "summary": "Insgesamt ordentlich gebraucht, aber ohne erkennbare Marke nur begrenzt gefragt."
+    },
+    "price": {
+     "low": 8,
+     "typical": 15,
+     "high": 20,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 8,
+      "typical": 15,
+      "high": 20,
+      "sell_days": 14,
+      "note": "Geeignet für günstige Jeans mit breiter Zielgruppe."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 5,
+      "typical": 10,
+      "high": 15,
+      "sell_days": 21,
+      "note": "Lokal oft nur mit Rabatt verkäuflich, besonders ohne Marke."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 8,
+      "typical": 15,
+      "high": 20,
+      "sell_days": 30,
+      "note": "Ohne Marke eher weniger stark, aber überregional trotzdem möglich."
+     }
+    ],
+    "best_market": "vinted",
+    "listing": {
+     "title": "Jeans blau, Used Look",
+     "description": "Jeans in blau mit gebrauchter Waschung und sichtbaren Tragespuren. Der Zustand ist insgesamt ordentlich, am Saum unten gibt es leichte Abnutzung. Privatverkauf.",
+     "hashtags": [
+      "jeans",
+      "blau",
+      "usedlook",
+      "denim",
+      "casual"
+     ]
+    },
+    "tips": [
+     "Die Jeans glatt und bei Tageslicht fotografieren, damit die Waschung realistischer wirkt.",
+     "Saum und Taschen einzeln zeigen, um den Zustand transparent zu machen.",
+     "Mit einem schlichten, suchbaren Titel ohne Markenangabe einstellen."
+    ],
+    "search_query": "Jeans blau used",
+    "note": "Marke und Größe sind auf dem Foto nicht lesbar, daher nur eine konservative Schätzung."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "resale@1"
+   }
+  },
+  "C terra scharf #3": {
+   "model": "gpt-6.1-terra",
+   "detail": "high",
+   "px": [
+    1266,
+    2048
+   ],
+   "sekunden": 11.3,
+   "tokens": {
+    "input": 5208,
+    "output": 904,
+    "model": "gpt-6.1-terra"
+   },
+   "eur": 0.0089,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Bootcut Jeans mit Waschung",
+     "brand": "",
+     "category": "Bootcut Jeans",
+     "size": "",
+     "color": "Blau",
+     "material": "vermutlich Baumwoll-Denim",
+     "audience": "unknown"
+    },
+    "brand_confidence": "low",
+    "brand_clues": [
+     "Ein helles Etikett am Bund ist sichtbar, aber nicht lesbar."
+    ],
+    "material_basis": "visual",
+    "tags_attached": false,
+    "luxury_suspected": false,
+    "new_price": 0,
+    "notable": "",
+    "asking_price_seen": 0,
+    "price_reason": "Die Bootcut Jeans hat eine ausgeprägte Waschung; die unbekannte Marke und der nur eingeschränkt prüfbare Zustand begrenzen den Wert.",
+    "condition": {
+     "grade": "good",
+     "flaws": [
+      "Deutliche Aufhellungen an Oberschenkeln und Knien; möglicherweise Teil der Waschung.",
+      "Kleine helle Stelle am unteren Hosenbein; Ursache auf dem Foto unklar."
+     ],
+     "summary": "Gebrauchter Zustand; Rückseite und Details sind auf dem Foto nicht ausreichend beurteilbar."
+    },
+    "price": {
+     "low": 4,
+     "typical": 8,
+     "high": 12,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 4,
+      "typical": 8,
+      "high": 12,
+      "sell_days": 25,
+      "note": "Bootcut Jeans mit Waschung passen zum Modepublikum."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 3,
+      "typical": 6,
+      "high": 10,
+      "sell_days": 30,
+      "note": "Lokal verkäuflich, aber bei unbekannter Marke oft nur zu niedrigem Preis."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 4,
+      "typical": 8,
+      "high": 12,
+      "sell_days": 35,
+      "note": "Eine lesbare Marke und genaue Maße würden die Suche erleichtern."
+     }
+    ],
+    "best_market": "vinted",
+    "listing": {
+     "title": "Bootcut Jeans blau mit Waschung",
+     "description": "Blaue Jeans mit leicht ausgestelltem Bein und sichtbarer Waschung. An Oberschenkeln und Knien ist der Stoff deutlich aufgehellt. Am unteren Hosenbein ist eine kleine helle Stelle zu sehen, deren Ursache unklar ist. Privatverkauf.",
+     "hashtags": [
+      "Bootcut",
+      "Jeans",
+      "Denim",
+      "Waschung"
+     ]
+    },
+    "tips": [
+     "Bund- und Pflegeetikett lesbar fotografieren, um Marke, Größe und Zusammensetzung zu zeigen.",
+     "Bundweite, Innenbeinlänge und Beinöffnung messen und im Inserat ergänzen.",
+     "Rückseite, Säume und die helle Stelle am Hosenbein bei Tageslicht fotografieren."
+    ],
+    "search_query": "Bootcut Jeans blau Waschung",
+    "note": "Marke und Größe sind nicht lesbar; der Bildkontrast erschwert die Zustandsprüfung."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-6.1-terra",
+    "recipe": "resale@1"
+   }
+  }
+ }
+}

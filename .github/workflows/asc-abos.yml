@@ -1,0 +1,38 @@
+# Legt die Abos (Jahr + Monat) je App in App Store Connect an, setzt die Preise aus scripts/asc_preise.json
+# und gibt dem Jahresabo 7 Tage gratis. Kann gefahrlos wiederholt werden.
+name: Abos bei Apple anlegen
+
+on:
+  workflow_dispatch:
+    inputs:
+      nur_apps:
+        description: "Nur diese Apps (mit Komma getrennt), leer = alle"
+        required: false
+        default: ""
+  push:
+    branches: [claude/project-thread-hebc7k]
+    paths:
+      - .github/workflows/asc-abos.yml
+      - scripts/asc_abos.py
+      - scripts/asc_preise.json
+
+concurrency:
+  group: asc-abos
+  cancel-in-progress: false
+
+jobs:
+  abos:
+    name: Abos anlegen
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet "pyjwt[crypto]"
+      - run: python3 -u scripts/asc_abos.py
+        working-directory: .
+        env:
+          PYTHONPATH: scripts
+          NUR_APPS: ${{ github.event.inputs.nur_apps || '' }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}

@@ -3,13 +3,9 @@
 # Kosten: wenige Cent je App; Deckel und Protokoll siehe docs/qualitaet/kosten.md.
 name: Zweitprüfung
 
+# Seit 28.11.2026 nur noch von Hand (Vorgabe des Inhabers: keine Routine-Zweitprüfung, nur Freigabe-Prüfung).
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - "claude/project-thread-cznay1"
-    paths:
-      - "docs/qualitaet/zweitpruefung/anfrage.txt"
 
 concurrency:
   group: zweitpruefung-${{ github.ref }}

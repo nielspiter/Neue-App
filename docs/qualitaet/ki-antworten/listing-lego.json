@@ -8,12 +8,12 @@
  "antwort": {
   "is_sellable": true,
   "item": {
-   "title": "LEGO System Vintage Baustein-Set mit Schachteln",
+   "title": "LEGO System Vintage Konvolut Bauplatten und Teile",
    "brand": "LEGO",
    "model": "System",
-   "kind": "kids",
+   "kind": "hobby",
    "condition": "good",
-   "condition_note": "Gebrauchtes Vintage-Set mit sichtbaren Gebrauchsspuren, die genaue Vollständigkeit ist anhand des Fotos nicht sicher erkennbar.",
+   "condition_note": "Gebrauchtes LEGO-Konvolut mit sichtbaren Gebrauchsspuren, insgesamt ordentlich erhalten.",
    "details": [
     {
      "label": "Marke",
@@ -24,12 +24,20 @@
      "value": "System"
     },
     {
-     "label": "Art",
-     "value": "Vintage-Bausteine / Modellbaulandschaft"
+     "label": "Farbe",
+     "value": "mehrfarbig"
     },
     {
-     "label": "Farben",
-     "value": "mehrfarbig"
+     "label": "Material",
+     "value": "Kunststoff"
+    },
+    {
+     "label": "Art",
+     "value": "Konvolut mit Bauplatten und Teilen"
+    },
+    {
+     "label": "Thema",
+     "value": "Vintage/City"
     },
     {
      "label": "Zustand",
@@ -37,133 +45,139 @@
     }
    ],
    "flaws": [
-    "Die Vollständigkeit ist nicht sicher erkennbar.",
-    "Staub und Alters-/Gebrauchsspuren möglich."
+    "Staub und Gebrauchsspuren sichtbar",
+    "einzelne Teile können fehlen oder anders sein als ursprünglich"
    ],
    "included": [
-    "mehrere LEGO-Bausteine/Modelle",
-    "zwei Schachteln"
+    "mehrere LEGO-Modelle/Bauwerke",
+    "LEGO-Schachteln"
    ]
   },
   "price": {
    "low": 120,
-   "typical": 220,
-   "high": 320,
+   "typical": 180,
+   "high": 250,
    "currency": "EUR"
   },
-  "asking_price": 250,
+  "asking_price": 199,
   "min_price": 120,
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 120,
-    "typical": 180,
-    "high": 250,
-    "sell_days": 30,
-    "note": "Für Sammler interessant, aber Versand und Vollständigkeit sind wichtig."
+    "low": 110,
+    "typical": 170,
+    "high": 230,
+    "sell_days": 21,
+    "note": "Für Sammler und LEGO-Fans möglich, aber Versand und Größe begrenzen die Nachfrage."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 140,
-    "typical": 220,
-    "high": 320,
-    "sell_days": 21,
-    "note": "Vor Ort lassen sich große LEGO-Konvolute oft am besten verkaufen."
+    "low": 120,
+    "typical": 180,
+    "high": 250,
+    "sell_days": 14,
+    "note": "Großes Konvolut verkauft sich lokal oft am besten, ideal für Abholung."
    },
    {
     "marketplace": "ebay",
     "low": 130,
-    "typical": 230,
-    "high": 340,
-    "sell_days": 28,
-    "note": "Sammler zahlen bei guter Präsentation und vielen Fotos meist am meisten."
+    "typical": 190,
+    "high": 260,
+    "sell_days": 18,
+    "note": "Bundesweite Sammler-Reichweite ist gut, wenn die Fotos und Details stimmen."
    }
   ],
-  "best_market": "ebay",
+  "best_market": "kleinanzeigen",
   "listings": [
    {
     "marketplace": "vinted",
     "fit": "ok",
-    "title": "LEGO System Vintage Konvolut mit Schachteln",
-    "description": "Großes LEGO System Vintage-Konvolut mit den abgebildeten Modellen und Schachteln.\nDie Steine zeigen normale gebrauchte Spuren; Staub ist möglich.\nBitte den Umfang auf den Fotos prüfen.\nZustand: gebraucht, aus Sammlungsauflösung.",
+    "title": "LEGO System Vintage Konvolut",
+    "description": "Großes LEGO-System-Konvolut mit mehreren aufgebauten Modellen und Bauplatten.\nDie Teile sind gebraucht und zeigen sichtbare Gebrauchsspuren sowie Staub.\nBitte Fotos genau ansehen – es wird genau das verkauft, was auf den Bildern zu sehen ist.\nZustand: gebraucht mit Gebrauchsspuren.",
     "category": "Spielzeug > Bausteine > LEGO",
     "condition_label": "Gut",
     "keywords": [
-     "lego",
-     "system",
-     "vintage",
-     "bausteine",
-     "sammler"
+     "LEGO",
+     "Vintage",
+     "System",
+     "Konvolut",
+     "Bausteine"
     ]
    },
    {
     "marketplace": "kleinanzeigen",
     "fit": "great",
-    "title": "LEGO System Vintage Konvolut mit Schachteln",
-    "description": "Verkaufe das abgebildete LEGO System Vintage-Konvolut mit Schachteln und den gezeigten aufgebauten Modellen.\nZustand gebraucht mit sichtbaren Gebrauchsspuren; Staub und eine nicht sicher erkennbare Vollständigkeit sind möglich.\nInkludiert sind die auf den Fotos sichtbaren Bausteine und Schachteln.\nAbholung bevorzugt, Versand nach Absprache möglich.\nPrivatverkauf, keine Garantie oder Rücknahme.",
-    "category": "Familie, Kind & Baby > Spielzeug > LEGO & Klemmbausteine",
-    "condition_label": "Gut",
+    "title": "LEGO System Vintage Konvolut mit Bauwerken",
+    "description": "Verkauft wird ein großes LEGO-System-Konvolut mit den abgebildeten aufgebauten Modellen und Bauplatten.\nDer Zustand ist gebraucht, mit sichtbaren Gebrauchsspuren und Staub. Einzelne Teile können fehlen oder anders sein als ursprünglich.\nIm Lieferumfang sind nur die auf den Fotos gezeigten Teile und Boxen enthalten.\nAbholung ist sinnvoll, Versand wäre wegen Größe und Gewicht aufwendig.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Spielzeug > LEGO & Playmobil",
+    "condition_label": "Gebraucht",
     "keywords": [
-     "lego",
-     "system",
-     "vintage",
-     "konvolut",
-     "bausteine"
+     "LEGO",
+     "System",
+     "Vintage",
+     "Konvolut",
+     "Bauwerke"
     ]
    },
    {
     "marketplace": "ebay",
     "fit": "great",
-    "title": "LEGO System Vintage Baustein-Set Konvolut mit Schachteln gebraucht",
-    "description": "Vintage LEGO System Konvolut mit den abgebildeten Modellen und Schachteln.\nZustand: gebraucht, mit sichtbaren Gebrauchsspuren; Vollständigkeit nicht sicher erkennbar.\nDetails: mehrfarbiges Baustein-Konvolut, Sammlerware, Staub/Altersspuren möglich.\nLieferumfang: nur die auf den Fotos sichtbaren Teile und Schachteln.\nPrivatverkauf, keine Garantie oder Rücknahme.",
-    "category": "Spielzeug > Konstruktion & Baukästen > LEGO > LEGO Sets",
+    "title": "LEGO System vintage konvolut bauplatten aufbauten gebraucht",
+    "description": "Großes LEGO-System-Konvolut mit mehreren aufgebauten Modellen und Bauplatten.\nZustand:\nGebraucht, mit sichtbaren Gebrauchsspuren und Staub. Einzelne Teile können fehlen oder anders sein als ursprünglich.\nDetails:\nLEGO, System, mehrfarbig, Kunststoff, Vintage-Konvolut mit Bauwerken und Schachteln.\nLieferumfang:\nNur die auf den Fotos sichtbaren Teile und Boxen.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Spielzeug & Spiele > Baukästen & Konstruktion > LEGO",
     "condition_label": "Gebraucht",
     "keywords": [
      "LEGO",
      "System",
-     "vintage",
+     "Vintage",
      "Konvolut",
-     "Bausteine",
+     "Bauplatten",
      "gebraucht"
     ]
    }
   ],
   "shipping": {
-   "method": "parcel",
-   "weight_kg": 8,
-   "packing_tip": "Die Modelle einzeln in Papier oder Luftpolsterfolie sichern und die Schachteln flach zwischen Kartonlagen schützen."
+   "method": "pickup_only",
+   "weight_kg": 12,
+   "packing_tip": "Am besten nur mit persönlicher Abholung verkaufen, da die aufgebauten Teile beim Versand leicht beschädigt werden."
   },
   "photo_check": {
-   "score": 55,
+   "score": 62,
    "good": [
-    "Das Set ist als sammelwürdiger Gegenstand gut erkennbar.",
-    "Die Größe und der Vintage-Charakter kommen gut rüber."
+    "Das Item ist klar erkennbar und gut im ganzen Raum gezeigt.",
+    "Mehrere Ansichten der aufgebauten Modelle sind sichtbar."
    ],
    "missing": [
-    "Nahaufnahme der Schachteln mit Setnummern",
-    "Fotos von allen Seiten und von losen Teilen",
-    "Detailfotos eventueller Schäden oder fehlender Teile"
+    "Nahaufnahme von möglichen Beschädigungen oder fehlenden Teilen",
+    "Foto der originalen LEGO-Schachteln von vorne und hinten",
+    "Detailfoto eines typischen Sets mit Anleitung oder Typenangabe, falls vorhanden"
    ]
   },
   "buyer_faq": [
    {
-    "question": "Sind alle Teile vollständig?",
-    "answer": "Das kann ich anhand des Fotos nicht sicher bestätigen; ich schaue gern nach, soweit möglich."
+    "question": "Sind die LEGO-Modelle vollständig?",
+    "answer": "Das lässt sich aus dem Foto nicht sicher prüfen; ich schaue gern noch einmal nach."
    },
    {
-    "question": "Sind die Schachteln mit dabei?",
-    "answer": "Ja, die auf dem Foto sichtbaren Schachteln sind mit dabei."
+    "question": "Sind die Schachteln und Anleitungen dabei?",
+    "answer": "Schachteln sind auf den Fotos zu sehen. Ob Anleitungen dabei sind, prüfe ich gern für Sie."
    },
    {
-    "question": "Gibt es Bruch oder fehlende Teile?",
-    "answer": "Auf dem Foto sind keine klaren Brüche erkennbar; ob Teile fehlen, kann ich gern noch prüfen."
+    "question": "Wie viele Teile sind es ungefähr?",
+    "answer": "Die genaue Teilezahl ist auf dem Foto nicht erkennbar; ich kann sie bei Bedarf gern schätzen oder nachzählen."
    },
    {
-    "question": "Versenden Sie das Set auch?",
-    "answer": "Ja, Versand ist möglich; wegen der Größe wird es sorgfältig verpackt."
+    "question": "Kann der Artikel verschickt werden?",
+    "answer": "Wegen Größe und Aufbau ist Abholung am sinnvollsten; Versand wäre nur nach genauer Absprache möglich."
    }
   ],
-  "search_query": "LEGO System Vintage",
-  "note": "Ohne Setnummern und Vollständigkeitsprüfung ist die Preisrange nur grob schätzbar."
+  "search_query": "LEGO System Vintage Konvolut",
+  "missing_info": [
+   "Sind alle sichtbaren Sets vollständig?",
+   "Sind Anleitungen vorhanden?",
+   "Genaue Anzahl der Teile"
+  ],
+  "sale_warning": "",
+  "note": "Preis und Identifikation sind wegen des großen gemischten Konvoluts nur grob schätzbar."
  }
 }

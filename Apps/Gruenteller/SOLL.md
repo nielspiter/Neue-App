@@ -1,6 +1,72 @@
 # Soll-Konzept: Grünteller
 
-Stand: 2026-11-28 · Code-Stand: Zweig `claude/project-thread-kmaoaw` · Punktzahl: **nicht nach Fassung 3.0 bewertet**. Vorläufig höchstens 84 (Grundniveau), weil Freigabetest, Belegfotos (Fassung 2.1) und die Prüfung des Datenblatts fehlen. Nach Fassung 1.2 waren es 95 (Selbstbewertung, nicht gegengeprüft). Nicht bereit zum Einreichen.
+Stand: 2026-11-28 · Code-Stand: Zweig `claude/project-thread-kmaoaw` · Geprüfte Punktzahl: **74,5** (Fassung 3.0, Stand f1fcfef, siehe „Geprüft“; vorher 67,3). Danach behoben: Begrüßung ohne „in Sekunden“, Tagesziele als „Richtwerte (keine Messung)“, Platz unter dem Profil für den Foto-Knopf. Offen: Freigabe-Lauf, Rundgang für A1. Nicht bereit zum Einreichen.
+
+## Geprüft (unabhängige Gegenprüfung)
+
+Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · **Fassung 3.0** · Code-Stand: Sammelzweig `f1fcfef` (App-Code `6529738`, 19:57 UTC) · 11 Bildschirmfotos, 9 davon neuer als der Code (20:24 UTC); „Ziele“ und „Verlauf“ sind von 18:18 UTC und zählen nicht für Runde 3
+
+Zweite Prüfung (erste: 67,3 am Stand `03cc531`). „Erfüllt“ nur mit Foto oder Test; nur Code zählt als „teilweise“. A17 höchstens „teilweise“, bis das Datenblatt am gebauten Stand geprüft ist.
+
+**Geprüfte Punktzahl (F3.0): 74,5 von 100** · Teil A 28,6 (30 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 30,9 (17 von 22)
+
+| Freigabe nach 3.0 | Stand |
+| --- | --- |
+| Freigabetest (verdeckte Fotos, Sperrfehler) | **nicht geprüft** (nicht „durchgefallen“): es gab noch keinen Lauf |
+| Sperrfehler und Zielwert im Soll festgelegt | vorhanden |
+| Anspruch formuliert | vorhanden |
+| Datenblatt in `APP.md` | vorhanden, am gebauten Stand noch nicht geprüft |
+| Nicht voll erfüllte Sperrpunkte | A1 (Einstieg laut Rezept weiter „Bezahlseite nach dem Plan“, Rundgang nicht belegt), A4, A12, A19, A20 |
+
+**Behoben und belegt:** Die Ampel zeigt Wörter statt Milligramm („gut erfasst“, „wenig erfasst“, „Jod ist diese Woche am schwächsten erfasst“). Eigene Karte „Was das Foto nicht sieht“ mit Abhaken (Jodsalz, Pflanzendrink, Leinöl). Quelle der Tabelle mit Nutzungsrecht, Stand und Prüfdatum im Einkauf sichtbar (USDA FoodData Central, gemeinfrei, Stand November 2026, neu prüfen bis November 2027). Fragebogen kürzer. Eintragen ohne Foto auf dem Gerät, ohne Verbrauch. Bezahlseite mit ehrlicher Tabelle und Preis. Abzeichen heißt „B12 im Blick“ statt „B12 sicher“.
+
+**Die drei wichtigsten Mängel**
+1. Der Freigabe-Lauf fehlt. Die App sagt aus einem Foto weiter „Stark bei Eisen und Protein“, „Sieht vegan aus“ und „Gut erkannt“. Ob das bei echten Tellern stimmt (verstecktes Ei, Käse, Sahne), ist nie gemessen; ein falsches „Sieht vegan aus“ ist der Sperrfehler. Das Ergebnis im Foto ist ein Beispiel.
+2. Einstieg: Das Rezept führt nach dem Plan weiter zur Bezahlseite (`entry: .planThenPaywall`). Dass man vorher ein Gratis-Ergebnis sieht, ist nicht belegt (A1 teilweise). Die Begrüßung verspricht weiter „Nährstoffe in Sekunden“, obwohl die App jetzt zu Recht nur „erfasst“ sagt.
+3. Im Profil stehen die Tagesziele als genaue Zahlen (Jod 150 µg, B12 4,0 µg) neben einer Ampel, die bewusst keine Zahlen mehr zeigt; das passt nicht zusammen und sollte erklärt werden. Der schwebende Knopf verdeckt im Profil die Zeile „Jod-Tablette“. Kündigen ist im Profil-Foto nicht zu sehen. „Verlauf“ hat kein neues Foto.
+
+### Dritte Prüfung (2026-11-29, Fassung 3.2 mit Nr. 36 und Nr. 37)
+
+Stand: Sammelzweig `b349107d`, App-Code `f6c07a9c` (29.11. 09:13 UTC). Fotos „Ergebnis“, „Ohne Foto“ und „Bezahlseite größte Schrift“ sind von 17:54 UTC und gelten. „Einkauf“ und „Verlauf“ sind vom 28.11. und älter als der Code, der Rundgang (`docs/qualitaet/Gruenteller`, 28.11. 20:45 UTC) ebenfalls. Guthaben leer, deshalb nur Code, Tests und Bilder.
+
+**Geprüfte Punktzahl (F3.2): 76,3 von 100** (zweite Prüfung 74,5) · Teil A 30,5 (32 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 30,8 (20 von 26, neu mit Vorlagen-Blatt und Nr. 37). Getrennt: Produkt 28 von 34, Genauigkeit 4 von 8. Diese Zahl gilt. Nicht einreichbar.
+
+**Behoben und belegt:** Die Begrüßung verspricht keine „Nährstoffe in Sekunden“ mehr, sondern „Ergebnis in Worten statt Milligramm-Listen“. Das Profil nennt die Zahlen „Richtwerte pro Tag (keine Messung)“ mit Quelle. Eintragen ohne Foto hat ein Bild und sagt, dass nichts verschickt wird. Bezahlseite mit Preis, Gratis-Tagen und Tabelle.
+
+**Nr. 37 (Unsicheres bleibt unsicher):** Der Test `testUncertainPlateStaysUncertainEverywhere` belegt Woche (Zähler), Text-Export und CSV. Ein Bild eines unsicheren Tellers in Woche oder Verlauf gibt es nicht, und die Zeile im Verlauf zeigt die Sicherheitsstufe gar nicht (nur „vegan unklar“). A12 bleibt „teilweise“.
+
+**Die wichtigsten Mängel**
+1. Der Freigabe-Lauf vom 28.11. 19:50 UTC (19 von 20, 1 Sperrfehler) gilt nicht mehr: Das Rezept wurde um 22:53 UTC geändert (Etiketten, Speisekarten). Für den heutigen Stand ist nichts gemessen. Das ist nach Nr. 36 kein Abzug, aber auch kein Beleg für „Sieht vegan aus“ und „Gut erkannt“.
+2. Einstieg weiter `entry: .planThenPaywall`. Ein Gratis-Ergebnis vor der Bezahlseite ist nicht belegt (A1 teilweise).
+3. Der alte Rundgang zeigt im Licht-Blatt noch „Im Schnitt ca. 17 µg pro Tag, Ziel 150 µg“ und auf der Woche „fehlt ca. 133 µg“. Das neue Wochen-Foto zeigt nur Wörter, das Blatt hinter dem Tipp hat aber kein neues Bild. Bitte ein Foto des Blatts am heutigen Stand.
+4. Größte Schrift: Das Foto der Bezahlseite zeigt nur den Kopf, der Kaufknopf ist nicht zu sehen. Im alten Rundgang liegen auf der Kamera-Seite Texte übereinander (Kern). A19 bleibt „teilweise“. Kennzahlen: 101 Kontrast-Verstöße, 5 abgeschnittene Stellen, 3 Knöpfe ohne Vorlese-Text.
+5. Vorlagen-Blatt: „Zutat ergänzen mit neuer Auswertung“ und „Nachfragen zum Ergebnis“ fehlen (beide brauchen den Kern). CSV-Export ohne Bild.
+
+### Nachsehen zur dritten Prüfung (2026-11-29, 19:20 UTC, Sammelzweig `26ae0ee7`, App-Code `ecc83d6f` von 18:19 UTC, Fotos von 18:36 UTC)
+
+**Geprüfte Punktzahl (F3.2): 77,8 von 100** (vorher 76,3) · Teil A 30,5 (32 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 32,3 (21 von 26). Produkt 28 von 34, Genauigkeit 4 von 8. Diese Zahl gilt. Nicht einreichbar.
+
+**Behoben und mit Bild belegt:** Die Woche zeigt „1 von 20 Tellern nur unsicher geschätzt, die Ampel ist entsprechend grob“ (Nr. 37). Das Jod-Blatt sagt „Aus Fotos nur grob als Stufe schätzbar. Sicher zählt, was du abhakst“ und nennt keine µg-Tageswerte mehr.
+
+**Nur im Code, noch ohne Bild (deshalb „teilweise“):** Einstieg `.planThenMain` (A1: bitte ein Rundgang-Bild vom ersten Gratis-Ergebnis vor jeder Bezahlseite), die Zeile „unsicher geschätzt“ im Verlauf.
+
+**Rest:** Das Bild `2-ziele` ist mit 21 KB auffällig klein, bitte prüfen, ob es den fertigen Bildschirm zeigt. „Einkauf“ und „Verlauf“ sind weiter vom 28.11. Sonst gilt die Liste der dritten Prüfung (kein gültiger Lauf, größte Schrift, Kennzahlen des Rundgangs).
+
+### Zweites Nachsehen zur dritten Prüfung (2026-11-29, 20:20 UTC, Sammelzweig `5805055b`, Fotos von 19:51 UTC)
+
+**Geprüfte Punktzahl (F3.2): 80,2 von 100** (vorher 77,8) · Teil A 31,4 (33 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 33,8 (22 von 26). Produkt 29 von 34, Genauigkeit 4 von 8. Diese Zahl gilt. Nicht einreichbar.
+
+**Jetzt mit Bild belegt:** Der Plan endet mit „Die ersten 3 Fotos sind gratis, ganz ohne Abo“ und „Los geht's“, zusammen mit `entry: .planThenMain` ist A1 erfüllt. Im Verlauf trägt der unsichere Teller „unsicher geschätzt“ und „ca. 24 g“, die anderen nicht. Nr. 37 hält damit in Ergebnis, Woche, Verlauf und Export.
+
+**Weiter offen:** kein gültiger Freigabe-Lauf für das heutige Rezept (A12 bleibt „teilweise“), größte Schrift mit Kaufknopf, Bild „Einkauf“ vom 28.11., Kennzahlen des alten Rundgangs (Kontrast, Vorlese-Texte), zwei fehlende Kern-Bausteine aus dem Vorlagen-Blatt. Im Verlauf steht je Teller nur Eiweiß als Zahl, bei einer App für sechs Nährstoffe wirkt das zufällig.
+
+### Drittes Nachsehen (2026-11-29, 23:20 UTC, Sammelzweig mit `81dfa889`): A17
+
+**Geprüfte Punktzahl (F3.2): 81,2 von 100** (vorher 80,2) · Teil A 32,4 (34 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 33,8 (22 von 26). Produkt 30 von 34, Genauigkeit 4 von 8. Diese Zahl gilt. Nicht einreichbar.
+
+**A17 ist erfüllt:** `Tests/DataSheetTests.swift` lässt nur Schwerpunkt, Ergänzungen und Beschreibung zu, bis zu vier Bilder und sonst nichts, und belegt, dass das Eintragen ohne Foto keine Anfrage auslöst. Vorbehalt ohne Abzug: Mitschnitt am echten iPhone vor der Freigabe.
+
+**Nachtrag 00:50 UTC (Sammelzweig `46e78ba2`, Foto `6b-verlauf-teller` von 22:38 UTC), Nr. 38:** Gramm-Angaben aus Fotos stehen im Verlauf als Spanne mit „etwa“ („etwa 12–36 g“ beim unsicheren Teller, sonst etwa ±25 %), mit Test. Punktzahl bleibt 81,2. Hinweis: Die Breite der Spanne ist eine Annahme und nie gemessen; das sollte im Soll so stehen. Einträge aus der Tabelle (ohne Foto) zeigen dieselbe Spanne wie Foto-Schätzungen, obwohl sie nachgeschlagen sind.
 
 Quelle der Marktdaten: `docs/branche/01-essen-ziele.md`, Abschnitt „Grünteller“, dazu die gruppenübergreifenden
 Lehren dort. Gruppe der Messlatte: B1 (Essen und Ziele). Steckbrief: `docs/WELLE2.md`, Zeile 11 (Ordner `Gruenteller`,
@@ -8,6 +74,39 @@ Proxy-ID `vegan`).
 
 Übernommen aus der Bauvorgabe `docs/soll/Gruenteller.md`; der Stand ist je Punkt eingetragen. Der Marktbericht ist für diese Nische dünn: Nur Cronometer wurde wirklich geöffnet,
 alle veganen Spezial-Apps sind nur als Suchtreffer bekannt.
+
+## 0a. Vorlagen-Blatt (Messlatte 3.2 Nr. 34, Stand 2026-11-28)
+
+Grundlage: `docs/branche/funktionen/Gruenteller.md`. Keine fremde App installiert; übernommen werden Funktionen und
+Abläufe als eigene Umsetzung, keine Texte, Bilder, Namen oder Daten.
+
+**Vorlage-Apps:** Foodnoms (bester Eintrag: Foto, Beschreibung in Worten, schnelles Nachtragen, eigene Lebensmittel),
+GapPlate (Lücken zeigen und sagen, was sie füllt; kritische Nährstoffe bei vegan zuerst), Plant Power (Pflanzen-Vielfalt
+je Woche, unkompliziert).
+
+| Übernommen (Vorteil der Vorlage) | Vorlage | Stand bei uns |
+| --- | --- | --- |
+| Mahlzeit per Foto | Foodnoms | gebaut (Kern-Kamera, bis 4 Fotos) |
+| Mahlzeit in Worten beschreiben | Foodnoms | gebaut: ein Satz, Abgleich mit der Tabelle auf dem Gerät |
+| Lebensmittel suchen, deutsch | Foodnoms, MyNutriTracker | gebaut: Suche über 38 Lebensmittel mit Portion |
+| Schnell nachtragen, Lieblingsessen | Foodnoms | gebaut: „Schon mal gegessen“ mit einem Tipp, auch nachträglich mit Uhrzeit |
+| Erkannte Zutaten berichtigen | Foodnoms | teilweise: streichen und Portion ja, Zutat ergänzen mit neuer Auswertung fehlt (Kern-Wunsch) |
+| Kritische Nährstoffe bei vegan zuerst | GapPlate | gebaut: sechs Nährstoffe; Vitamin D bewusst als Hinweis, nicht als Licht |
+| Lücke zeigen und sagen, was sie füllt | GapPlate | gebaut, besser: mit Menge und Quelle, dazu Einkaufsliste |
+| Pflanzen-Vielfalt je Woche | Plant Power | gebaut: „14 von 30 Pflanzen“, zählt nur hoch |
+| Erinnerung nennt die fehlende Mahlzeit | Nutrient Logger | gebaut |
+| Verlauf, Tagebuch nach Tagen | Foodnoms | gebaut: Teller nach Tagen, 4-Wochen-Balken |
+| Ziele verfolgen | alle | gebaut: Richtwerte je Person, Wochen-Ampel, Fahrplan |
+| Export | Foodnoms | gebaut: Verlauf als Text oder Tabelle (CSV), Einkaufsliste als Text, frei (CSV noch ungebaut im Simulator) |
+| Ohne Konto, ohne Werbung | GapPlate, Foodnoms | gebaut |
+| Nachfragen zum Ergebnis (Nr. 32) | ChatGPT | fehlt (braucht Kern-Baustein) |
+
+**Weggelassene Nachteile:** Zahlenwand und 39 bis 84 Nährstoffe (Microgram, Nutrient Logger), Kalorien und Abnehmen als
+Hauptsache (Yazio, Foodvisor), Tagesdruck und Rot für eine Mahlzeit (Foodvisor), Gratis-Funktionen nachträglich
+kostenpflichtig (Foodnoms): Ampel, Liste, Ergänzungen und Eintragen ohne Foto bleiben dauerhaft frei; Wochenabo (VegAI).
+
+**Eigenes obendrauf:** Wochen-Sicht statt Tag; Tabletten und angereicherte Produkte zählen sicher mit; „Was das Foto nicht
+sieht“ mit einem Tipp; Tausch-Idee an genau diesem Teller; Einkaufsliste der Lücken; ehrliche Stufen statt Scheinzahlen.
 
 ## 0. Fassung 3.0: Freigabetest, Anspruch, Bedarf, Tabellen
 
@@ -34,7 +133,7 @@ alle veganen Spezial-Apps sind nur als Suchtreffer bekannt.
 
 „Wer vegan isst, sieht nach einer Woche mit Tellerfotos, welcher der sechs heiklen Nährstoffe am schwächsten
 erfasst ist, und bekommt einen konkreten Lebensmittel-Vorschlag dafür, ohne Gramm abzuwiegen und ohne Zahlenliste.“
-**Stärkste Alternative:** Cronometer kostenlos (genaue Werte, aber Abwiegen und Eintippen), und ganz ohne App: ein
+**Stärkste Alternative:** GapPlate (neu, gratis, gleiche Lücken-Idee, aber ohne belegtes Foto), Cronometer kostenlos (genaue Werte, aber Abwiegen und Eintippen), und ganz ohne App: ein
 B12-Präparat nach DGE-Rat plus Jodsalz, einmal im Jahr Blutwerte beim Hausarzt. Ehrlich: Für B12 und Jod ist die
 Alternative ohne App gleich gut; der Nutzen der App liegt bei Eisen, Calcium, Eiweiß und Omega-3 und im Überblick.
 Vorsprung ungeprüft, bis Menschen es bestätigt haben.
@@ -55,12 +154,29 @@ Vorsprung ungeprüft, bis Menschen es bestätigt haben.
 | Tabelle | Wo | Quelle | Stand | Neu prüfen bis |
 | --- | --- | --- | --- | --- |
 | Tagesziele je Nährstoff (`NutrientTargets.make`) | Gerät | DGE-Referenzwerte für die Nährstoffzufuhr, Eiweiß nach Körpergewicht | Nov 2026 | 30.11.2027 |
-| Lücken-Schließer mit Mengen (`GapFoods`) | Gerät | Bundeslebensmittelschlüssel (BLS), Durchschnittswerte | Nov 2026 | 30.11.2027 |
+| Lücken-Schließer mit Mengen (`GapFoods`) | Gerät | USDA FoodData Central (gemeinfrei, CC0), Durchschnittswerte; nicht der Bundeslebensmittelschlüssel (lizenzpflichtig) | Nov 2026 | 30.11.2027 |
+| Eintragen ohne Foto (`QuickFoods`, 38 Lebensmittel je Portion) | Gerät | USDA FoodData Central (gemeinfrei, CC0), Durchschnittswerte; nicht der Bundeslebensmittelschlüssel (lizenzpflichtig); angereicherte Produkte nach typischen Packungsangaben | Nov 2026 | 30.11.2027 |
 | Küchen-Zusätze (`PlateExtra`: Jodsalz, angereicherter Drink, Leinöl) | Gerät | Packungs-Durchschnitt angereicherter Drinks, Jodsalz 20 µg/g bei rund 1,5 g | Nov 2026 | 30.11.2027 |
 | Nährwerte je Teller | KI-Schätzung | keine Tabelle, als „geschätzt“ mit Spanne gezeigt | laufend | – |
+| Breite der Spanne bei Foto-Mengen (`Certainty.spread`, Nr. 38) | Gerät | **Annahme, nicht gemessen:** ±20 % bei „sicher“, ±30 % bei „mittel“, ±50 % bei „unsicher“; Gramm je Zutat ±30 % in 5er-Schritten; Wochen-Schnitt ±30 %. Wird mit dem Freigabe-Lauf geprüft (Ziel: Eiweiß-Spanne enthält den Tabellenwert in 7 von 10 Fällen) und dann angepasst | Nov 2026 | nächster Freigabe-Lauf |
 
 Die Quellen sind aus dem Fachwissen eingetragen und noch nicht Zeile für Zeile gegen die Originaltabellen geprüft
 (offen für die nächste Runde). Nutzungsrecht: nur Durchschnittswerte, keine kopierte Tabelle.
+
+## 0b. Funktionsvergleich (Stand 2026-11-28, Runde 3)
+
+Ganze Tabelle: `docs/branche/funktionen/Gruenteller.md`. Neu: GapPlate und MyNutriTracker (beide 11/2026, gratis)
+treffen die Lücken-Idee fast wörtlich; die Lücken-Anzeige allein lässt sich nicht verkaufen. Bezahlt wird deshalb
+nur die Foto-Auswertung, Wochen-Ampel, Einkaufsliste, Ergänzungen und Eintragen ohne Foto bleiben frei.
+
+| Aus dem Vergleich | Stand | Beleg |
+| --- | --- | --- |
+| Kleine Suche über die geprüfte Tabelle | **gebaut** (Runde 3): „Ohne Foto eintragen“ → „In der Tabelle suchen“, 38 Lebensmittel mit Portion | Code; Foto `5b-ohne-foto` |
+| Mahlzeit in einem Satz beschreiben statt Foto | **gebaut** (Runde 3): Satz wird auf dem Gerät mit der Tabelle abgeglichen, keine KI, kostet keine Auswertung, Portionen je Zutat änderbar | Code, Test `testSentenceFindsFoodsFromTheTable`; Foto `5b-ohne-foto` |
+| Vitamin D als siebter Nährstoff | **geprüft, nicht als Licht**: kommt vor allem aus Sonnenlicht, kein Foto sagt etwas darüber; ein Licht würde Scheingenauigkeit erzeugen (A12). Stattdessen Satz im Profil bei den Ergänzungen mit DGE-Rat für den Winter | Code |
+| Pflanzen-Vielfalt je Woche als eine Zahl | **gebaut** (Runde 3): „N Pflanzen diese Woche“ oben auf der Wochen-Seite, aus erkannten Zutaten und Tabellen-Einträgen | Code, Test; Foto `3-woche` |
+| Erinnerung nennt die fehlende Mahlzeit | **gebaut** (Runde 3): Schalter im Profil; um 20:30 „Heute fehlt noch dein Mittagessen“, wird nach jedem Teller neu geplant | Code, Test `testMissingMealAndPlantVariety` |
+| Preis nur für Foto-Auswertung | Code: Gratis-Vergleich auf der Bezahlseite zeigt Ampel, Liste, Ergänzungen frei; Preishöhe legt App Store Connect fest (klein halten) | Code, Foto `8-bezahlseite` |
 
 ## 1. Für wen und wofür (ein Satz)
 
@@ -151,8 +267,7 @@ höchstens als „teilweise“, wenn es vom Kern abhängt.
   Nachtragen ohne Foto, Essstörungs-Hilfe und kein Abnehm-Versprechen.
 - **Eigenes Soll (40):** 33 von 34 (P5 teilweise) → **38,8.**
 - **Summe: 95,0.** Nicht einreichbar, solange A19 ⛔ nicht voll belegt ist. Zählt erst nach Gegenprüfung.
-- Einstieg wieder `.planThenPaywall` (eigene Variante laut `docs/VARIANTEN.md`); der Kern zeigt die Bezahlseite
-  jetzt erst nach dem ersten Ergebnis, damit ist A1 erfüllt.
+- Einstieg `.planThenMain` (Variante laut `docs/VARIANTEN.md`): Bezahlseite erst, wenn die Gratis-Fotos verbraucht sind.
 
 ## 7. Kommt aus dem Kern, nicht selbst bauen
 
@@ -186,6 +301,14 @@ höchstens als „teilweise“, wenn es vom Kern abhängt.
 | Vorab | 2026-11-28 | noch nicht bewertet | Bauvorgabe geschrieben, App noch nicht gebaut |
 | 1 | 2026-11-28 | ca. 74 (Fassung 1.1) | App gebaut; erst Ergebnis, dann Bezahlseite; Angereichertes antippen; Teller ohne Foto wiederholen; falsche Zutat streichen |
 | 2 | 2026-11-28 | 87 (Fassung 1.2) | Bauvorgabe übernommen: Stufen statt Milligramm, Spanne und Sicherheit je Nährstoff, Grund „aus …“, Mischgerichte unsicherer, „fehlt noch“ je Licht, Küchen-Fragen (Jodsalz vorausgewählt), kein Wochenabo, Verlauf exportierbar, Quelle der Lebensmittel-Tabelle |
+| 3 | 2026-11-28 | nicht nach 3.0 bewertet (vorläufig höchstens 84) | Kern-Runde 1, Messlatte 3.0 (Freigabetest, Anspruch, Bedarfsblatt, Tabellen, Datenblatt), Funktionsvergleich: Eintragen ohne Foto per Satz oder Tabellen-Suche, Pflanzen-Vielfalt je Woche, Erinnerung mit fehlender Mahlzeit, Vitamin D geprüft (kein Licht), ehrlichere Speicher-Sätze |
+| 3b | 2026-11-28 | Gegenprüfung 67,3 (Fassung 3.0, Stand 03cc531) | Antwort auf die drei Mängel: (1) Jod, B12, Calcium und Omega-3 nur noch als Stufe in Worten, Zahlen nur für Eiweiß und Eisen oder für Angehaktes; „fehlt ca. … pro Tag“ und Prozente entfernt; Abzeichen heißt „B12 im Blick“. (2) Fragebogen von 12 auf 10 Schritte (Aktivität und Einkaufstag gestrichen, Einkaufstag jetzt im Profil); A1-Beleg kommt aus dem Rundgang. (3) Tabellen-Quelle auf USDA FoodData Central (gemeinfrei) umgestellt, mit Stand und Ablaufdatum in der App |
+| 3c | 2026-11-28 | nicht neu bewertet | Familie mit Champion GainPlate: nur noch Soll, Rezept und Fehler. Rezept liest Etiketten und Speisekarten (Nr. 26) und schätzt bei geteilten Gerichten eine Portion; Wochen-Seite ohne doppelten Foto-Knopf (Hauptweg ist der runde Knopf); Verlauf als CSV. Beispiel-Teller mit echten, gemeinfreien Fotos (Curry, Bowl, Tofu-Pfanne; Lizenzen in `Resources/DemoPhotos/LIZENZEN.md`) |
+| 3d | 2026-11-29 | nicht neu bewertet | Messlatte Nr. 37: unsichere Teller zählen mit, bleiben aber in Woche („2 von 9 Tellern nur unsicher geschätzt“), Text-Export und CSV als unsicher erkennbar, mit Vegan-Einschätzung; ein Export-Baustein für alle Ansichten; fester Testfall `testUncertainPlateStaysUncertainEverywhere` (Beleg: Code, Test; ungebaut) |
+| 3e | 2026-11-29 | Gegenprüfung 76,3 (Fassung 3.2, Stand b349107d) | Antwort auf die dritte Prüfung: (2) Einstieg auf `.planThenMain` wie in `docs/VARIANTEN.md`, die Bezahlseite kommt erst, wenn die Gratis-Fotos verbraucht sind. (3) Beispieldaten mit einem unsicher erkannten Mittagessen, damit Woche und Verlauf Nr. 37 im Bild zeigen. (4) Verlauf-Zeile zeigt „unsicher geschätzt“ und Eiweiß als „ca. … g“. Neues Bild vom Licht-Blatt (`3c-licht-blatt`), Einkauf und Verlauf werden beim nächsten Bau neu aufgenommen (Beleg: Code; ungebaut) |
+| 3f | 2026-11-29 | Gegenprüfung 77,8 | Bilder nachgereicht: Plan-Seite zeigt fertig aufgebaut „Die ersten 3 Fotos sind gratis, ganz ohne Abo“ über „Los geht's“ (Beleg für `.planThenMain`, Bild `2-ziele`, vorher mitten im Aufbau fotografiert); neues Bild `6b-verlauf-teller` mit der Zeile „unsicher geschätzt“ (Beleg: Code; ungebaut) |
+| 3g | 2026-11-29 | Gegenprüfung 80,2 | A17 mit Abfang-Test belegt (Muster GainPlate): `Tests/DataSheetTests.swift` fängt jede Anfrage ab und prüft Ziel, Kopfzeilen, Felder und Zusammenhang gegen das Datenblatt; Eintragen ohne Foto sendet nachweislich nichts (Beleg: Test; ungebaut) |
+| 3h | 2026-11-29 | nicht neu bewertet | Messlatte Nr. 38 (keine Scheinzahlen): Eiweiß und Eisen aus einem Foto stehen in Verlauf, Teller-Detail, Woche, Text-Export und CSV nur noch als Spanne mit „etwa“ (Breite nach Sicherheit), mit Herkunft „aus Foto geschätzt“ oder „aus Tabelle gerechnet“; Zutaten-Gramm als grobe Spanne; aus der Tabelle Gerechnetes bleibt Zahl. Fester Test `testNoFakePrecisionForPhotoEstimates` (Beleg: Test; ungebaut) |
 
 **Nächste Runde:** Zutat ergänzen und neu auswerten (P5, A11); Datenschutz-Satz direkt vor der Kamera (A17, besser im
 Kern); Bildschirmfotos der neuen Fassung prüfen; Testfotos gegen das Rezept (Stufe 2).

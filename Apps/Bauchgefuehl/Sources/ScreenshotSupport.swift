@@ -12,6 +12,16 @@ enum ScreenshotSupport {
 
     static var startTab: String? { UserDefaults.standard.string(forKey: "startTab") }
 
+    /// Gemeinfreies Beispielfoto aus `Resources/DemoPhotos` (Herkunft in LIZENZEN.md). Nur für Beispielbilder.
+    static func photo(_ name: String) -> UIImage? {
+        guard let url = Bundle.main.url(forResource: name, withExtension: "jpg") else { return nil }
+        return UIImage(contentsOfFile: url.path)
+    }
+
+    static func photoData(_ name: String) -> Data? {
+        photo(name).flatMap { ImagePrep.thumbnailJPEG($0) }
+    }
+
     /// Termin und Folsäure-Tage für Beispielbilder (Woche 23+4, Serie von 12 Tagen).
     static func prepareDefaults() {
         guard isActive else { return }
@@ -46,20 +56,34 @@ enum ScreenshotSupport {
         }
 
         // (Name, Ampel, Tage zurück, Uhrzeit, Art)
-        let samples: [(String, Verdict, Int, Int, String)] = [
-            (demo.dishName, SafetyRules.finalVerdict(demo), 0, 8, demo.photoKind),
-            (T("demo.s.pizza"), .ok, 0, 7, "dish"),
-            (T("demo.s.sushi"), .avoid, 1, 19, "menu"),
-            (T("demo.s.cheese"), .caution, 2, 12, "label"),
-            (T("demo.s.soup"), .ok, 3, 13, "dish"),
-            (T("demo.s.tiramisu"), .avoid, 5, 20, "dish")
+        // (Schlüssel, Ampel, Tage zurück, Uhrzeit, Art, Risiko)
+        let samples: [(String, Verdict, Int, Int, String, String)] = [
+            ("salad", .ok, 0, 7, "dish", "none"),
+            ("toast", .ok, 1, 8, "dish", "none"),
+            ("sushi", .avoid, 1, 19, "menu", "listeria"),
+            ("cheese", .caution, 2, 12, "label", "listeria"),
+            ("tiramisu", .caution, 5, 20, "dish", "raw_egg")
         ]
+        context.insert(FoodCheck(date: ago(0, hour: 8), analysis: demo, verdict: SafetyRules.finalVerdict(demo), week: 23,
+                                 photo: photoData("demo-pasta")))
+        let photos = ["salad": "demo-salat", "toast": "demo-fruehstueck"]
         for sample in samples {
             var analysis = demo
-            analysis.dishName = sample.0
+            analysis.dishName = T("demo.s.\(sample.0)")
             analysis.verdict = sample.1.rawValue
+            analysis.verdictReason = T("demo.s.\(sample.0).r")
             analysis.photoKind = sample.4
-            let check = FoodCheck(date: ago(sample.2, hour: sample.3), analysis: analysis, verdict: sample.1, week: 23, photo: nil)
+            analysis.labelText = ""
+            analysis.caffeineMg = 0
+            analysis.makeItSafe = []
+            analysis.checkYourself = []
+            analysis.goodForYou = []
+            analysis.note = ""
+            analysis.items = [FoodItem(name: analysis.dishName, status: sample.1.rawValue, risk: sample.5,
+                                       reason: analysis.verdictReason, saferOption: "", question: "",
+                                       ifYes: sample.1.rawValue, ifNo: sample.1.rawValue)]
+            let check = FoodCheck(date: ago(sample.2, hour: sample.3), analysis: analysis, verdict: sample.1, week: 23,
+                                  photo: photos[sample.0].flatMap { photoData($0) })
             context.insert(check)
         }
         // Koffein heute: Cappuccino am Morgen und ein Tee.

@@ -24,13 +24,18 @@ struct AntiqueAnalysis: Codable, Equatable {
     var valueBasis: String?
     var dealerPrice: DealerPrice?
     var periodReason: String?
+    /// Runde 3: „Könnte auch sein“ und Wert nach Zustand.
+    var alternatives: [Alternative]?
+    var valueByCondition: ConditionValues?
+    /// Antwort auf eine Frage des Besitzers (nur bei „Frage zum Stück“).
+    var answer: String?
 
     enum CodingKeys: String, CodingKey {
         case isAntiqueOrArt = "is_antique_or_art", object, period, reproductionRisk = "reproduction_risk"
         case authenticitySignals = "authenticity_signals", marks, checklist, condition, value, appraisal, selling
         case careTips = "care_tips", searchQuery = "search_query", note
         case identification, valueConfidence = "value_confidence", valueBasis = "value_basis", dealerPrice = "dealer_price"
-        case periodReason = "period_reason"
+        case periodReason = "period_reason", alternatives, valueByCondition = "value_by_condition", answer
     }
 
     /// Brauchbar heißt: Fundstück erkannt und eine Wertspanne größer null.
@@ -41,6 +46,31 @@ struct AntiqueAnalysis: Codable, Equatable {
 struct Identification: Codable, Equatable {
     var confidence: String
     var reason: String
+}
+
+/// Eine Frage des Besitzers zum Stück und die Antwort.
+struct PieceQuestion: Codable, Equatable, Identifiable {
+    var id = UUID()
+    var question: String
+    var answer: String
+    var date: Date
+}
+
+/// Was das Stück sonst noch sein könnte, mit dem sichtbaren Grund.
+struct Alternative: Codable, Equatable, Hashable {
+    var title: String
+    var why: String
+}
+
+/// Dieselbe Art Stück in drei Zuständen (sehr gut, gebraucht, beschädigt).
+struct ConditionValues: Codable, Equatable {
+    var veryGood: DealerPrice
+    var used: DealerPrice
+    var damaged: DealerPrice
+
+    enum CodingKeys: String, CodingKey { case veryGood = "very_good", used, damaged }
+
+    var isZero: Bool { veryGood.high <= 0 && used.high <= 0 && damaged.high <= 0 }
 }
 
 /// Was ein Händler für ein vergleichbares Stück typischerweise verlangt (Ladenpreis).
@@ -56,6 +86,8 @@ enum Certainty: String {
     init(_ raw: String?) { self = Certainty(rawValue: raw ?? "") ?? .low }
 
     var title: String { T("certainty.\(rawValue)") }
+    /// Bestimmung: höchste Stufe heißt „gut erkennbar“, nie „sicher“ oder „echt“.
+    var identityTitle: String { T("certainty.identity.\(rawValue)") }
     var symbol: String {
         switch self {
         case .high: return "checkmark.circle.fill"
@@ -241,9 +273,13 @@ final class Find {
     var paidPrice: Double = 0
     /// Ergebnis eines Gutachtens, falls eingetragen (0 = keins).
     var appraisedValue: Double = 0
+    /// Selbst nachgesehener Wert (z. B. bei verkauften Stücken auf eBay), ersetzt die Schätzung (0 = keiner).
+    var checkedValue: Double = 0
     var notes: String = ""
     /// Eigene Angaben des Besitzers (Marke, Material, Maße …), mit denen neu eingeschätzt wurde.
     var ownerFacts: String = ""
+    /// Fragen des Besitzers zu diesem Stück mit den Antworten (JSON, nur auf dem Gerät).
+    var questionsData: Data?
 
     init(analysis: AntiqueAnalysis, photo: Data?, askingPrice: Double = 0) {
         self.title = analysis.object.title
@@ -281,6 +317,11 @@ final class Find {
 
     /// Neue Einschätzung übernehmen: Titel und Ergebnis ersetzen, abgehakte Merkmale und Belegfotos behalten,
     /// soweit die neue Checkliste sie noch enthält.
+    var questions: [PieceQuestion] {
+        get { questionsData.flatMap { try? JSONDecoder().decode([PieceQuestion].self, from: $0) } ?? [] }
+        set { questionsData = try? JSONEncoder().encode(newValue) }
+    }
+
     func apply(_ newAnalysis: AntiqueAnalysis) {
         analysisData = try? JSONEncoder().encode(newAnalysis)
         title = newAnalysis.object.title

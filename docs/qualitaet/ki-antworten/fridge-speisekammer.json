@@ -9,161 +9,191 @@
   "is_food_scene": true,
   "ingredients": [
    {
-    "name": "Toast-/Sandwichbrot",
-    "amount": "1 angebrochene Packung",
-    "category": "grains",
+    "name": "Bananen",
+    "amount": "1 Beutel",
+    "category": "produce",
     "use_within_days": 3,
-    "est_value": 2.5
+    "est_value": 2,
+    "confidence": "medium"
+   },
+   {
+    "name": "Trauben",
+    "amount": "1 Beutel",
+    "category": "produce",
+    "use_within_days": 3,
+    "est_value": 2.5,
+    "confidence": "medium"
+   },
+   {
+    "name": "Äpfel",
+    "amount": "1 Beutel",
+    "category": "produce",
+    "use_within_days": 5,
+    "est_value": 3,
+    "confidence": "medium"
+   },
+   {
+    "name": "Brot / Brötchen",
+    "amount": "mehrere Stücke im Beutel",
+    "category": "grains",
+    "use_within_days": 2,
+    "est_value": 2.5,
+    "confidence": "medium"
+   },
+   {
+    "name": "Toastbrot",
+    "amount": "1 Laib",
+    "category": "grains",
+    "use_within_days": 4,
+    "est_value": 1.5,
+    "confidence": "medium"
+   },
+   {
+    "name": "Pringles Original",
+    "amount": "1 Dose",
+    "category": "other",
+    "use_within_days": 120,
+    "est_value": 2.5,
+    "confidence": "high"
    },
    {
     "name": "Nutella",
     "amount": "2 Gläser",
     "category": "other",
-    "use_within_days": 60,
-    "est_value": 7
+    "use_within_days": 180,
+    "est_value": 8,
+    "confidence": "high"
    },
    {
-    "name": "Prinzenrolle-Kekse",
+    "name": "Kinder Riegel",
     "amount": "1 Packung",
     "category": "other",
     "use_within_days": 60,
-    "est_value": 1.5
+    "est_value": 2,
+    "confidence": "high"
    },
    {
-    "name": "Kinderriegel",
-    "amount": "1 Packung",
-    "category": "other",
-    "use_within_days": 60,
-    "est_value": 2
-   },
-   {
-    "name": "Tomaten",
-    "amount": "1 Schale/Beutel",
-    "category": "produce",
-    "use_within_days": 3,
-    "est_value": 2.5
-   },
-   {
-    "name": "Bananen",
-    "amount": "1 Beutel",
-    "category": "produce",
-    "use_within_days": 2,
-    "est_value": 2
-   },
-   {
-    "name": "Kartoffeln",
-    "amount": "1 Beutel",
-    "category": "produce",
+    "name": "Kartons mit Milchgetränk / Milch",
+    "amount": "mehrere Packungen",
+    "category": "dairy",
     "use_within_days": 7,
-    "est_value": 2.5
+    "est_value": 6,
+    "confidence": "medium"
    },
    {
-    "name": "Milch",
-    "amount": "2 Kartons",
+    "name": "Joghurt / Quark-Becher",
+    "amount": "1 Becher",
     "category": "dairy",
-    "use_within_days": 5,
-    "est_value": 2.4
+    "use_within_days": 7,
+    "est_value": 1,
+    "confidence": "low"
    },
    {
-    "name": "Joghurt / Dessertbecher",
-    "amount": "mehrere Becher",
-    "category": "dairy",
-    "use_within_days": 5,
-    "est_value": 2.5
+    "name": "Kekse / Waffeln",
+    "amount": "1 Packung",
+    "category": "other",
+    "use_within_days": 90,
+    "est_value": 2,
+    "confidence": "medium"
+   },
+   {
+    "name": "Eier",
+    "amount": "1 Packung",
+    "category": "other",
+    "use_within_days": 14,
+    "est_value": 3,
+    "confidence": "medium"
    },
    {
     "name": "Marmelade",
     "amount": "1 Glas",
     "category": "other",
     "use_within_days": 60,
-    "est_value": 2
-   },
-   {
-    "name": "Zucker",
-    "amount": "1 Packung",
-    "category": "other",
-    "use_within_days": 180,
-    "est_value": 1
-   },
-   {
-    "name": "Mehl",
-    "amount": "1 Packung",
-    "category": "grains",
-    "use_within_days": 180,
-    "est_value": 1.2
+    "est_value": 2.5,
+    "confidence": "medium"
    },
    {
     "name": "Salz",
     "amount": "1 Dose",
     "category": "other",
-    "use_within_days": 180,
-    "est_value": 0.8
+    "use_within_days": 365,
+    "est_value": 0.5,
+    "confidence": "high"
    }
   ],
   "recipes": [
    {
-    "title": "Bananen-Nutella-Toast",
+    "title": "Nutella-Bananen-Toast",
     "minutes": 10,
     "difficulty": "easy",
     "servings": 2,
     "uses": [
-     "Toast-/Sandwichbrot",
-     "Bananen",
-     "Nutella"
-    ],
-    "missing": [],
-    "steps": [
-     "Brot toasten oder in der Pfanne goldbraun rösten.",
-     "Bananen schälen und in Scheiben schneiden.",
-     "Toast mit Nutella bestreichen.",
-     "Bananen darauflegen und sofort servieren."
-    ],
-    "kcal_per_serving": 380
-   },
-   {
-    "title": "Schneller Kartoffel-Tomaten-Topf",
-    "minutes": 25,
-    "difficulty": "easy",
-    "servings": 2,
-    "uses": [
-     "Kartoffeln",
-     "Tomaten",
-     "Salz"
-    ],
-    "missing": [
-     "Zwiebel",
-     "Gemüsebrühe"
-    ],
-    "steps": [
-     "Kartoffeln schälen und würfeln.",
-     "Tomaten grob schneiden.",
-     "Kartoffeln in etwas Wasser garen, bis sie fast weich sind.",
-     "Tomaten dazugeben und alles 5–8 Minuten köcheln lassen.",
-     "Mit Salz abschmecken und heiß servieren."
-    ],
-    "kcal_per_serving": 240
-   },
-   {
-    "title": "Joghurt-Frühstücksbecher mit Kekscrunch",
-    "minutes": 10,
-    "difficulty": "easy",
-    "servings": 2,
-    "uses": [
-     "Joghurt / Dessertbecher",
-     "Prinzenrolle-Kekse",
-     "Marmelade",
+     "Toastbrot",
+     "Nutella",
      "Bananen"
     ],
     "missing": [],
     "steps": [
-     "Kekse grob zerbröseln.",
-     "Bananen in Scheiben schneiden.",
-     "Joghurt in zwei Gläser füllen.",
-     "Marmelade und Bananen einschichten, mit Keksbröseln toppen."
+     "Toastbrot goldbraun toasten.",
+     "Nutella auf die warmen Scheiben streichen.",
+     "Banane in Scheiben schneiden und darauflegen.",
+     "Optional eine zweite Toastscheibe als Sandwich daraufsetzen."
     ],
-    "kcal_per_serving": 320
+    "kcal_per_serving": 390,
+    "animal_products": []
+   },
+   {
+    "title": "Obst-Brotzeit mit Joghurt und Keksen",
+    "minutes": 8,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Trauben",
+     "Äpfel",
+     "Joghurt / Quark-Becher",
+     "Kekse / Waffeln"
+    ],
+    "missing": [
+     "Joghurt",
+     "Zimt"
+    ],
+    "steps": [
+     "Obst waschen und in mundgerechte Stücke schneiden.",
+     "Joghurt in zwei Schalen verteilen.",
+     "Obst darauf oder daneben anrichten.",
+     "Kekse dazu servieren und alles direkt essen."
+    ],
+    "kcal_per_serving": 250,
+    "animal_products": [
+     "Joghurt"
+    ]
+   },
+   {
+    "title": "Milchreis mit Apfel und Marmelade",
+    "minutes": 25,
+    "difficulty": "medium",
+    "servings": 2,
+    "uses": [
+     "Kartons mit Milchgetränk / Milch",
+     "Äpfel",
+     "Marmelade"
+    ],
+    "missing": [
+     "Milchreis-Reis",
+     "Zucker"
+    ],
+    "steps": [
+     "Reis mit Milch in einen Topf geben und langsam aufkochen.",
+     "Unter Rühren weich garen, bis es cremig ist.",
+     "Apfel würfeln und kurz mitgaren oder roh darübergeben.",
+     "Mit etwas Marmelade servieren."
+    ],
+    "kcal_per_serving": 430,
+    "animal_products": [
+     "Milch"
+    ]
    }
   ],
-  "tip": "Die Bananen und Tomaten zuerst verbrauchen, weil sie am schnellsten verderben."
+  "tip": "Die empfindlichen Früchte und das Brot am besten zuerst verbrauchen oder kühl lagern."
  }
 }

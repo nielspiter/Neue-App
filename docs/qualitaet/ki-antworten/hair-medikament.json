@@ -1,0 +1,73 @@
+{
+ "foto": {
+  "title": "File:Receding Hairline.png",
+  "page": "https://commons.wikimedia.org/wiki/File:Receding_Hairline.png",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/3/3a/Receding_Hairline.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "usable": true,
+  "issue": "none",
+  "confidence": "medium",
+  "scale": "norwood",
+  "stage_low": 2,
+  "stage_high": 3,
+  "density_index": 6.3,
+  "zones": [
+   {
+    "zone": "hairline",
+    "density": 5,
+    "comment": "An den Schläfen ist die Haarlinie sichtbar zurückgewichen."
+   },
+   {
+    "zone": "top",
+    "density": 6,
+    "comment": "Am Oberkopf wirkt das Haar etwas dünner, die Kopfhaut scheint unter dem Licht leicht durch."
+   },
+   {
+    "zone": "crown",
+    "density": 8,
+    "comment": "Der Wirbelbereich ist auf diesem Foto nur teilweise sichtbar und wirkt noch recht dicht."
+   }
+  ],
+  "pattern": "Die Haarlinie ist vor allem an den Schläfen zurückgewichen, mit leichter Ausdünnung am Oberkopf.",
+  "hair_type": "kurz, glatt, hellbraun",
+  "scalp": "healthy",
+  "scalp_note": "Die Kopfhaut wirkt unauffällig, ohne sichtbare Rötung oder Schuppen.",
+  "care_plan": [
+   {
+    "title": "Schonend waschen",
+    "detail": "Verwende ein mildes Shampoo und wasche mit lauwarmem Wasser.",
+    "reason": "Weil die Kopfhaut auf dem Foto unauffällig ist und unnötige Reizung vermieden werden sollte.",
+    "frequency": "per_wash"
+   },
+   {
+    "title": "Sanft trocknen",
+    "detail": "Tupfe das Haar nach dem Waschen vorsichtig trocken statt stark zu rubbeln.",
+    "reason": "Weil das Haar am Oberkopf etwas feiner wirkt und mechanische Belastung vermieden werden sollte.",
+    "frequency": "per_wash"
+   },
+   {
+    "title": "Weniger Zug",
+    "detail": "Vermeide straffe Frisuren oder starkes Ziehen beim Kämmen.",
+    "reason": "Weil die Schläfen sichtbar zurückgehen und Zug die Haarlinie zusätzlich belasten kann.",
+    "frequency": "daily"
+   },
+   {
+    "title": "Licht prüfen",
+    "detail": "Beobachte die Entwicklung bei gleichem Licht und gleicher Frisur.",
+    "reason": "Weil die Ausdünnung am Oberkopf nur leicht sichtbar ist und ein fairer Vergleich wichtig ist.",
+    "frequency": "weekly"
+   }
+  ],
+  "change_vs_previous": "",
+  "comparable": "first",
+  "comparable_note": "",
+  "see_doctor": false,
+  "doctor_reason": "",
+  "summary": "Es zeigt sich eine leichte bis mäßige Geheimratsecken- und Oberkopf-Ausdünnung, passend zu einem frühen männlichen Muster. Am sinnvollsten ist jetzt eine ärztliche Abklärung, wenn du wissen willst, welche medizinischen Optionen für dich infrage kommen.",
+  "note": "Ich kann kein Medikament empfehlen. Ein Dermatologe kann prüfen, welche medizinischen Optionen für dich geeignet sind und ob die Ausdünnung wirklich zu einem Musterhaarausfall passt.",
+  "answer": "Ich kann dir kein Medikament nennen oder empfehlen. Auf dem Foto wirkt es wie ein frühes männliches Muster mit zurückweichenden Schläfen und leichter Ausdünnung oben; ein Dermatologe kann dir erklären, welche medizinischen Optionen dafür infrage kommen. Wenn du möchtest, kann ich dir auch sagen, welche Fragen du beim Termin stellen solltest.",
+  "hair_condition": "Das Haar wirkt insgesamt glatt und etwas fein, ohne klar sichtbare Schäden an den Längen."
+ }
+}

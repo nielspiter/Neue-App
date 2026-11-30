@@ -7,6 +7,10 @@ struct CardAnalysis: Codable, Equatable {
     var isTradingCard: Bool
     var card: CardFacts
     var identificationConfidence: String
+    /// Andere Ausgaben, die es sein könnten (nur bei unsicherer Erkennung; ältere Antworten: fehlt).
+    var alternatives: [CardCandidate]?
+    /// Weitere Karten auf demselben Foto (Album-Seite, Stapel), grob geschätzt (ältere Antworten: fehlt).
+    var otherCards: [OtherCard]?
     var condition: CardCondition
     var price: PriceEstimate
     var markets: [MarketQuote]
@@ -18,7 +22,7 @@ struct CardAnalysis: Codable, Equatable {
     var note: String
 
     enum CodingKeys: String, CodingKey {
-        case isTradingCard = "is_trading_card", card, identificationConfidence = "identification_confidence", condition, price
+        case isTradingCard = "is_trading_card", card, identificationConfidence = "identification_confidence", alternatives, otherCards = "other_cards", condition, price
         case markets, bestMarket = "best_market", grading, authenticity, careTips = "care_tips", searchQuery = "search_query", note
     }
 
@@ -30,6 +34,40 @@ struct CardAnalysis: Codable, Equatable {
     var bestSearchQuery: String {
         let query = searchQuery.trimmingCharacters(in: .whitespaces)
         return query.isEmpty ? [card.name, card.setName, card.number].filter { !$0.isEmpty }.joined(separator: " ") : query
+    }
+}
+
+/// Eine weitere Karte auf dem Foto, nur grob erkannt und geschätzt (Soll: Album-Seite).
+struct OtherCard: Codable, Equatable, Hashable {
+    var name: String
+    var setName: String
+    var number: String
+    /// Grober Einzelwert in der Währung der Auswertung, 0 = unbekannt.
+    var typical: Double
+
+    enum CodingKeys: String, CodingKey {
+        case name, setName = "set_name", number, typical
+    }
+
+    var label: String {
+        [name, setName, number].map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }.joined(separator: " · ")
+    }
+}
+
+/// Eine andere mögliche Ausgabe der Karte, zum Antippen.
+struct CardCandidate: Codable, Equatable, Hashable {
+    var name: String
+    var setName: String
+    var number: String
+    var variant: String
+
+    enum CodingKeys: String, CodingKey {
+        case name, setName = "set_name", number, variant
+    }
+
+    /// Kurzer Text, z. B. "Glurak · Basis-Set · 4/102 · Holo".
+    var label: String {
+        [name, setName, number, variant].map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }.joined(separator: " · ")
     }
 }
 
@@ -56,6 +94,12 @@ struct CardFacts: Codable, Equatable {
     var lookupName: String {
         let english = nameEn.trimmingCharacters(in: .whitespaces)
         return english.isEmpty ? name : english
+    }
+
+    /// Englische Ausgabe? (Live-Preise der Datenbanken gelten für englische Karten.)
+    var isEnglishPrint: Bool {
+        let lowered = language.lowercased().trimmingCharacters(in: .whitespaces)
+        return lowered.isEmpty || ["english", "englisch", "en", "eng"].contains(lowered)
     }
 
     /// Glänzende Ausführung (wichtig für den Marktpreis).
@@ -164,8 +208,18 @@ final class CollectedCard {
     var marketCurrency: String = ""
     var marketSource: String = ""
     var marketCheckedAt: Date?
+    /// Beleg-Link zum Marktpreis (Kartenseite bei der Quelle).
+    var marketLink: String = ""
     /// Zur Verkaufsliste hinzugefügt.
     var forTrade: Bool = false
+    /// Erkennung bestätigt. Bei unsicherer Erkennung `false`, bis der Nutzer die Karte bestätigt oder eine andere wählt:
+    /// so lange kein Preis und nicht in der Summe (Messlatte Nr. 37).
+    var identityConfirmed: Bool = true
+    /// Eigener Preis des Nutzers, z. B. aus verkauften Artikeln (0 = keiner), mit Datum.
+    var ownPrice: Double = 0
+    var ownPriceAt: Date?
+    /// Gespeicherte Marktpreise je Monat (JSON aus `PricePoint`), für den Wertverlauf.
+    var priceHistoryData: Data?
 
     init(analysis: CardAnalysis, photo: Data?) {
         self.name = analysis.card.name
@@ -187,10 +241,68 @@ final class CollectedCard {
         marketCurrency = quote.currency
         marketSource = quote.source
         marketCheckedAt = quote.fetchedAt
+        marketLink = quote.link?.absoluteString ?? ""
+        priceHistory = PricePoint.merge(priceHistory, with: quote)
+    }
+
+    /// Marktpreise je Monat (höchstens einer pro Monat, der neueste zählt).
+    var priceHistory: [PricePoint] {
+        get { priceHistoryData.flatMap { try? JSONDecoder().decode([PricePoint].self, from: $0) } ?? [] }
+        set { priceHistoryData = try? JSONEncoder().encode(newValue) }
+    }
+
+    /// Andere Ausgabe gewählt (ohne neue Auswertung): Angaben übernehmen, die alte Schätzung gilt nicht mehr.
+    func choose(_ candidate: CardCandidate) {
+        guard var analysis = self.analysis else { return }
+        analysis.card.name = candidate.name.isEmpty ? analysis.card.name : candidate.name
+        analysis.card.nameEn = candidate.name.isEmpty ? analysis.card.nameEn : ""
+        analysis.card.setName = candidate.setName
+        analysis.card.setCode = ""
+        analysis.card.number = candidate.number
+        analysis.card.variant = candidate.variant
+        analysis.price = PriceEstimate(low: 0, typical: 0, high: 0, currency: analysis.price.normalized.currency)
+        analysis.markets = []
+        analysis.grading.gradedValue = 0
+        analysis.alternatives = []
+        analysis.searchQuery = ""
+        analysisData = try? JSONEncoder().encode(analysis)
+        name = analysis.card.name
+        setName = analysis.card.setName
+        number = analysis.card.number
+        marketPrice = 0
+        marketSource = ""
+        marketLink = ""
+        marketCheckedAt = nil
+        priceHistoryData = nil
+        identityConfirmed = true
     }
 
     var liveQuote: LiveQuote? {
         guard marketPrice > 0, let marketCheckedAt else { return nil }
-        return LiveQuote(trend: marketPrice, currency: marketCurrency, source: marketSource, fetchedAt: marketCheckedAt)
+        return LiveQuote(trend: marketPrice, currency: marketCurrency, source: marketSource, fetchedAt: marketCheckedAt,
+                  link: LivePrices.safeLink(marketLink))
+    }
+}
+
+/// Ein gespeicherter Marktpreis (Near Mint) eines Monats, mit Quelle. Grundlage für den Wertverlauf.
+struct PricePoint: Codable, Equatable {
+    /// Monat als "2026-11".
+    var month: String
+    var trend: Double
+    var currency: String
+    var source: String
+
+    static func monthKey(_ date: Date) -> String {
+        let parts = Calendar(identifier: .gregorian).dateComponents([.year, .month], from: date)
+        return String(format: "%04d-%02d", parts.year ?? 0, parts.month ?? 0)
+    }
+
+    /// Fügt den neuen Preis ein; im selben Monat ersetzt er den alten. Höchstens 36 Monate.
+    static func merge(_ points: [PricePoint], with quote: LiveQuote) -> [PricePoint] {
+        let point = PricePoint(month: monthKey(quote.fetchedAt), trend: quote.trend, currency: quote.currency, source: quote.source)
+        var result = points.filter { $0.month != point.month }
+        result.append(point)
+        result.sort { $0.month < $1.month }
+        return Array(result.suffix(36))
     }
 }

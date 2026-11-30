@@ -10,6 +10,8 @@ struct DiscoverView: View {
     let onScan: () -> Void
     let onFlea: () -> Void
     let onCollection: () -> Void
+    var onFurniture: () -> Void = {}
+    var onMark: () -> Void = {}
 
     private var totals: Valuation.Totals { Valuation.totals(of: finds) }
 
@@ -21,12 +23,18 @@ struct DiscoverView: View {
                         .font(theme.font(.title3))
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
+                    // Genau ein Aufnahme-Knopf, fest im Inhalt (kein schwebender Knopf über Kacheln).
+                    Button(action: onScan) {
+                        Label(T("scan.button"), systemImage: "camera.fill")
+                    }
+                    .buttonStyle(.primary)
                     cabinet
                     nextCheck
                     HStack(spacing: 12) {
-                        ModeTile(title: T("home.mode.scan"), detail: T("home.mode.scan.d"), symbol: "magnifyingglass", action: onScan)
                         ModeTile(title: T("home.mode.flea"), detail: T("home.mode.flea.d"), symbol: "cart.fill", action: onFlea)
+                        ModeTile(title: T("collection.furniture"), detail: T("home.mode.furniture.short"), symbol: "chair.lounge.fill", action: onFurniture)
                     }
+                    ModeTile(title: T("home.mode.mark"), detail: T("home.mode.mark.d"), symbol: "seal.fill", action: onMark)
                     if !finds.isEmpty { recent }
                 }
                 .padding(.horizontal, 20)
@@ -34,6 +42,7 @@ struct DiscoverView: View {
             }
             .screenBackground()
             .navigationTitle("Fundwert")
+            .solidHeader()
             .toolbar {
                 if !core.purchases.hasAccess {
                     ToolbarItem(placement: .topBarTrailing) {
@@ -55,15 +64,17 @@ struct DiscoverView: View {
                     Image(systemName: "chevron.right").font(.footnote.weight(.bold))
                 }
                 .foregroundStyle(theme.onAccent.opacity(0.85))
-                Text(totals.count == 0 ? "–" : Money.range(totals.estimate))
-                    .font(.system(size: 40, weight: .heavy, design: .serif))
-                    .monospacedDigit()
-                    .minimumScaleFactor(0.5)
-                    .lineLimit(1)
+                Text(totals.count == 0 ? T("home.cabinet.empty") : T("home.cabinet.pieces", totals.count))
+                    .font(.system(size: 30, weight: .heavy, design: .serif))
+                    .minimumScaleFactor(0.6)
+                    .lineLimit(2)
                     .foregroundStyle(Color(hex: 0xF3D9A4))
-                Text(totals.count == 0 ? T("home.cabinet.empty") : T("home.cabinet.count", totals.count))
-                    .font(theme.font(.subheadline))
-                    .foregroundStyle(theme.onAccent.opacity(0.85))
+                if totals.count > 0 {
+                    Text(T("home.cabinet.range", Money.range(totals.estimate)))
+                        .font(theme.font(.subheadline))
+                        .monospacedDigit()
+                        .foregroundStyle(theme.onAccent.opacity(0.85))
+                }
             }
             .padding(20)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -107,8 +118,6 @@ struct DiscoverView: View {
                     Text(T("next.label")).font(theme.font(.caption, weight: .bold)).foregroundStyle(AppRecipe.brass)
                     Text(T("next.first.title")).font(theme.heading(.headline))
                     Text(T("next.first.body")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                    Button(action: onScan) { Label(T("scan.button"), systemImage: "magnifyingglass") }
-                        .buttonStyle(.primary)
                 }
             }
         }

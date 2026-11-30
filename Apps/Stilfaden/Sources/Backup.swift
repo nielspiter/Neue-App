@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import UniformTypeIdentifiers
 
-/// Sicherung des Schranks als Datei (ohne Fotos), frei ohne Abo. Gegen Datenverlust beim Gerätewechsel.
+/// Sicherung des Schranks als Datei (mit den kleinen Fotos der Teile), frei ohne Abo. Gegen Datenverlust beim Gerätewechsel.
 struct ClosetBackup: Codable, Equatable {
     struct Piece: Codable, Equatable {
         var uid: UUID
@@ -19,6 +19,10 @@ struct ClosetBackup: Codable, Equatable {
         var wearCount: Int
         var lastWorn: Date?
         var addedAt: Date
+        /// Kleines Foto des Teils, falls vorhanden (in der Datei als Text kodiert). Ältere Sicherungen haben keins.
+        var photo: Data? = nil
+        /// Noch nicht bestätigt (ältere Sicherungen: nein).
+        var needsCheck: Bool? = nil
     }
 
     struct Worn: Codable, Equatable {
@@ -32,6 +36,8 @@ struct ClosetBackup: Codable, Equatable {
     var createdAt: Date
     var pieces: [Piece]
     var worn: [Worn]
+    /// Selbst gebaute Kombis (Kennungen der Teile). Ältere Sicherungen haben keine.
+    var outfits: [[UUID]]? = nil
 
     static func encoder() -> JSONEncoder {
         let encoder = JSONEncoder()
@@ -61,9 +67,12 @@ extension ClosetBackup {
         pieces = garments.map {
             Piece(uid: $0.uid, name: $0.name, category: $0.categoryRaw, colorName: $0.colorName, colorHex: $0.colorHex,
                   pattern: $0.pattern, material: $0.material, formality: $0.formality, warmth: $0.warmthRaw,
-                  occasions: $0.occasionsRaw, price: $0.price, wearCount: $0.wearCount, lastWorn: $0.lastWorn, addedAt: $0.addedAt)
+                  occasions: $0.occasionsRaw, price: $0.price, wearCount: $0.wearCount, lastWorn: $0.lastWorn, addedAt: $0.addedAt,
+                  photo: $0.photo, needsCheck: $0.needsCheck ? true : nil)
         }
         worn = events.map { Worn(date: $0.date, occasion: $0.occasionRaw, garmentIDs: $0.garmentIDsRaw) }
+        let own = OwnOutfits.all().map(\.pieceIDs)
+        outfits = own.isEmpty ? nil : own
     }
 
     /// Liest eine Sicherung ein und gibt die Zahl der neuen Teile zurück.
@@ -82,6 +91,8 @@ extension ClosetBackup {
             garment.wearCount = piece.wearCount
             garment.lastWorn = piece.lastWorn
             garment.addedAt = piece.addedAt
+            garment.photo = piece.photo
+            garment.needsCheck = piece.needsCheck ?? false
             context.insert(garment)
         }
         let known = Set(events.map { "\($0.date.timeIntervalSince1970)|\($0.garmentIDsRaw)" })
@@ -91,6 +102,7 @@ extension ClosetBackup {
             context.insert(event)
         }
         try? context.save()
+        for ids in (backup.outfits ?? []).reversed() { OwnOutfits.add(ids) }
         return fresh.count
     }
 }

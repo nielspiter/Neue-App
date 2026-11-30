@@ -2,14 +2,28 @@
 
 Stand: 2026-11-28 · Code-Stand 10bacfb · Messlatte-Fassung: 3.0 · Punktzahl: **nicht nach Fassung 3.0 bewertet, gibt nichts frei** (zuletzt 46 von 100 vorläufig nach 2.2 (ohne Belegfotos nach 2.1; mit Belegfotos 61, siehe Abschnitt 11; Grundniveau 70 nicht erreicht, 6 Sperrpunkte nicht voll erfüllt). Erlebnis-Zahl: vergibt der unabhängige Prüfer)
 
-Quelle der Marktdaten: `docs/branche/02-etiketten-familie.md`, Abschnitt „Bauchgefühl“, dazu die gruppenübergreifenden
-Lehren dort. Gruppe der Messlatte: B2 (Etiketten, Vorsicht und Familie). Steckbrief: `docs/WELLE2.md`, Zeile 17
-(Ordner `Bauchgefuehl`, Proxy-ID `pregnancy`).
+## Geprüft (unabhängige Gegenprüfung)
 
-Übernommen aus der Bauvorgabe `docs/soll/Bauchgefuehl.md` (Runde 1). Bewertet nach Messlatte 2.0: Jeder Punkt nennt
-seine Belegstufe (*Code*, *Foto*, *gemessen*). „Erfüllt“ nur aus *Code* zählt als „teilweise“, solange ein Foto oder
-eine Messung möglich wäre. Fotos: `docs/screenshots/Bauchgefuehl-*.jpg`. Diese Nische ist gut belegt (acht Store-Seiten und ein Fachartikel geöffnet), aber
-nur aus dem US-Store. Deutsche Store-Daten und Reddit-Stimmen fehlen.
+Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-28 · **Fassung 3.0** · Code-Stand: Sammelzweig `34879a2` (App-Code `16aaa7e`, 19:58 UTC) · 11 Bildschirmfotos, 5 davon neuer als der Code (20:55 UTC: Begrüßung, Zustimmung, Ergebnis, Liste, Verlauf); Profil, Bezahlseite und Zutaten sind von 19:46 UTC, Woche, Heute und Heute dunkel von 17:54 UTC
+
+Zweite Prüfung (erste: 60,0 am Stand `03cc531`). „Erfüllt“ nur mit Foto oder Test; nur Code zählt als „teilweise“. A17 höchstens „teilweise“, bis das Datenblatt am gebauten Stand geprüft ist.
+
+**Geprüfte Punktzahl (F3.0): 65,5 von 100** · Teil A 28,6 (30 von 42) · Teil B 12,5 (5 von 8) · Eigenes Soll 24,4 (22 von 36)
+
+| Freigabe nach 3.0 | Stand |
+| --- | --- |
+| Freigabetest (verdeckte Fotos, Sperrfehler) | **nicht geprüft** (nicht „durchgefallen“): es gab noch keinen Lauf |
+| Sperrfehler und Zielwert im Soll festgelegt | vorhanden |
+| Anspruch formuliert | vorhanden |
+| Datenblatt in `APP.md` | vorhanden, am gebauten Stand noch nicht geprüft |
+| Nicht voll erfüllte Sperrpunkte | A4, A12, A19, A20 |
+
+**Behoben und belegt:** Die Zustimmung nennt jetzt auch das Koffein (`consent.note`), die Begrüßung sagt ehrlich „zusammen mit Woche und deinen Angaben“ (Foto). Die Liste zeigt je Eintrag „zu prüfen bis Ende 2027“ (Foto). Der Verlauf hat je Gericht einen eigenen Text (Foto). Kündigen und Gratis-Rest im Profil, Bezahlseite mit Preis und Abbuchungstag.
+
+**Die drei wichtigsten Mängel**
+1. Der Sperrfehler (Entwarnung bei rohem Ei, Rohmilch, rohem Fisch) ist nie gemessen, und das Ergebnis im Foto ist ein Beispiel. Bei einer App für Schwangere entscheidet nur dieser Lauf. Bis dahin bleibt A12 teilweise und die App gesperrt.
+2. Die Empfehlungen stammen weiter aus Quellen von 2018 und 2015. Das Prüfdatum ist jetzt da, aber wer die Liste fachlich gegengelesen hat, steht nirgends. Im Koffein-Zähler fehlt das Prüfdatum noch („EFSA, Stand 2015“, altes Foto). Für diese Zielgruppe sollte eine Fachperson (Hebamme, Ernährungsberatung) die Liste einmal prüfen; das kostet Geld und ist eine Entscheidung des Inhabers.
+3. In der Begrüßung ist der Datenschutz-Satz vom Knopf abgeschnitten („werden nur auf deinem…“). Die Bezahlseite führt Liste ohne Internet, Koffein-Zähler und Erinnerung als Vorteile auf, ohne zu sagen, was davon gratis ist. Sechs der elf Fotos sind älter als der Code; die dunkle Ansicht und „Heute“ sind damit nicht neu belegt.
 
 ## 0. Fassung 3.0: Freigabetest, Anspruch, Tabellen
 
@@ -64,6 +78,54 @@ Muss-Funktionen des Feldes ab; gebaut ist noch nichts.
 - **Vorsprung laut Soll:** Gelb mit der einen Frage (V2), Suche gratis ohne Netz (P2), deutsche Quellen mit Stand (V1),
   Koffein-Zähler (V3), Speisekarte mit Frage an die Bedienung (P3).
 - **Weglassen:** Barcode-Datenbank, Nährstoff-Tagebuch, Wochen-Begleiter, KI-Gespräch, Medikamenten-Urteil.
+
+**Übernommen und gebaut (Runde 2, Code-Stand nach 7c52985):**
+
+| Nr. | Punkt | Woran ein Test es erkennt | Stand |
+| --- | --- | --- | --- |
+| P9 | Beim Foto vom Gericht erst die erkannten Zutaten bestätigen, dann das Urteil; „Zutaten ändern“ wertet dasselbe Foto mit den Angaben neu aus (kostet nichts) | Foto 4a-zutaten: Liste „Stimmen die Zutaten?“ vor der Ampel; nach Ändern neues Ergebnis | gebaut (*Code*), Foto kommt mit dem nächsten Lauf |
+| P10 | Schwangerschaftswoche nur einmal eintragen | Fragebogen fragt die Woche, danach rechnet die App selbst weiter; änderbar im Profil | erfüllt (*Foto* 2-woche, 3-heute „SSW 23+4“) |
+| P11 | Sichtbar sagen: „Medikamente und Nahrungsergänzung prüfen wir nicht“ | Begrüßung und jedes Ergebnis | gebaut (*Code*) |
+| P12 | Vierte Stufe „in Maßen“ geprüft | Entscheidung: keine vierte Farbe (vier Farben machen die Ampel unklar), sondern Gelb heißt bei Mengen-Risiken (Koffein, Quecksilber, Vitamin A, Kräuter, Süßstoff) „In Maßen“, sonst „Je nachdem“ mit Frage; Test vorhanden | gebaut (*Code*, Test) |
+| P4 | (verbessert) Gelesene Zutatenliste direkt im Text berichtigen | „Ergebnis berichtigen“ öffnet Felder Gericht, Zutaten, Zutatenliste; dasselbe Foto wird neu ausgewertet | gebaut (*Code*) |
+
+Preis (Einmalpreis 19,99 bis 24,99 €) entscheidet Niels; der Kern kann noch keinen Einmalkauf.
+
+## Vorlagen-Blatt (Messlatte 3.2 Nr. 34, „beste Vorlage“)
+
+Grundlage: `docs/branche/funktionen/Bauchgefuehl.md`. Keine fremde App installiert, nichts kopiert; übernommen werden
+Funktionen und Abläufe als eigene Umsetzung.
+
+**Vorlage-Apps:** Prenascan (Urteil je Zutat mit Quelle), PregnancyPlate (Zutaten vor dem Urteil bestätigen),
+Bumpie (Gericht, Etikett und Speisekarte in einer App, Preis für einen Zeitraum); für die Suche Nevie (über 400 Einträge).
+
+| Übernommen | Von | Stand |
+| --- | --- | --- |
+| Urteil in Stufen mit Grund je Zutat und Namen des Risikos | Prenascan | gebaut |
+| Quelle je Aussage | Prenascan | gebaut (Quelle mit Stand und Prüfdatum je Eintrag und Zutat); antippbar: fehlt |
+| Erkannte Zutaten vor dem Urteil prüfen und ändern | PregnancyPlate | gebaut (Foto 4a-zutaten) |
+| Gericht, Etikett und Speisekarte mit einem Foto-Knopf | Bumpie | gebaut |
+| Suche nach Name, gratis, ohne Netz | Nevie | gebaut, 89 Einträge; Ziel 400 fehlt (nächste Runden, je Block gegen Gesund ins Leben geprüft) |
+| Verlauf, ohne Netz lesbar, mit Filter | Pregnancy Safe Food, SafeMom | gebaut |
+| Ergebnis teilen (Text an Partner oder Hebamme) | Grundablauf Nr. 30/32 | gebaut (Teilen-Knopf im Ergebnis und im Verlauf) |
+| Ergebnis berichtigen und neu auswerten | PregnancyPlate | gebaut (kostet keine Gratis-Prüfung) |
+| Nach Schwangerschafts-Drittel anpassen | Prenascan, Bumpie | gebaut (Woche geht in die Auswertung, Tipps je Drittel) |
+| Preis für die Dauer | Bumpie, MamaCheck | nicht gebaut: Vorgabe des Inhabers 7 Tage gratis, dann Abo |
+| Nachfrage zum Ergebnis („und wenn ich es durchbrate?“) | ChatGPT (Nr. 24/32) | fehlt; braucht einen Nachfrage-Baustein im Kern |
+| Export des ganzen Verlaufs | Drumherum (Nr. 34) | gebaut (Verlauf als Text teilen, ohne Fotos) |
+
+**Weggelassene Nachteile:** übertriebene Verbotslisten (Ingwer), Wochenabo und viele Preisstufen, Gratis-Umfang
+nachträglich streichen, „Produkt nicht erkannt“ ohne Ausweg, Barcode-Datenbank, Nährstoff-Tagebuch, Wochen-Begleiter,
+Medikamenten-Urteil, das Wort „sicher“.
+
+**Eigenes obendrauf:** Gelb mit der einen entscheidenden Frage (bei niemandem im Feld), Koffein-Zähler mit Tagesrest,
+deutsche Quellen mit Prüfdatum, Speisekarte mit Frage an die Bedienung, „In Maßen“ für Mengen-Risiken.
+
+**Hauptaufgabe und Tipper (Nr. 33):** „Darf ich das essen?“ für ein Gericht, eine Packung oder eine Speisekarte. Beim
+zweiten Mal: Foto-Knopf (1), Auslöser (2), bei Gerichten „Ja, stimmt“ (3), dann die Ampel. Zielwert höchstens 3 Tipper,
+mit Etikett-Zusatzfoto 4. Die App merkt sich Woche, Toxoplasmose, Ernährung und das Koffein des Tages und fragt nichts
+doppelt. Weitergabe mit einem Tipper: Teilen-Knopf. Gegen ChatGPT: kein Prompt tippen, Woche und Status sind schon
+bekannt, deutsche Tabelle setzt die Mindeststufe.
 
 ## 1. Für wen und wofür (ein Satz)
 

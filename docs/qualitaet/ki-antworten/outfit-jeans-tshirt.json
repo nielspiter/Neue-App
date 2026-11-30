@@ -12,14 +12,15 @@
     "name": "Weißes T-Shirt",
     "category": "top",
     "color_name": "weiß",
-    "color_hex": "#FFFFFF",
+    "color_hex": "#F5F5F5",
     "pattern": "plain",
     "material": "",
-    "formality": 1,
+    "formality": 2,
     "warmth": "light",
     "occasions": [
      "casual",
-     "work"
+     "work",
+     "date"
     ],
     "confidence": "sure",
     "owned_match": ""
@@ -28,26 +29,28 @@
     "name": "Dunkle Jeans",
     "category": "bottom",
     "color_name": "dunkelblau",
-    "color_hex": "#2F3B4F",
+    "color_hex": "#2F3B4A",
     "pattern": "plain",
     "material": "",
     "formality": 2,
-    "warmth": "light",
+    "warmth": "medium",
     "occasions": [
      "casual",
-     "work"
+     "work",
+     "date",
+     "outdoor"
     ],
     "confidence": "sure",
     "owned_match": ""
    },
    {
-    "name": "Pumps mit Schleife",
+    "name": "Slingback-Pumps",
     "category": "shoes",
     "color_name": "hell",
-    "color_hex": "#D9D2C8",
+    "color_hex": "#E8E0D8",
     "pattern": "plain",
     "material": "",
-    "formality": 3,
+    "formality": 4,
     "warmth": "light",
     "occasions": [
      "date",
@@ -60,48 +63,48 @@
   ],
   "detected_occasion": "date",
   "rating": {
-   "verdict": "Clean und schick",
+   "verdict": "Schlicht und elegant",
    "colors": "strong",
    "coherence": "good",
    "occasion_match": "good",
-   "colors_why": "Das weiße T-Shirt, die dunkle Jeans und die hellen Schuhe bilden einen klaren, harmonischen Kontrast.",
-   "coherence_why": "Das schlichte T-Shirt und die schmale Jeans passen gut zusammen; die verspielten Schuhe setzen einen eleganteren Akzent.",
-   "occasion_why": "Für ein entspanntes Date funktioniert der Mix aus Basic-Teilen und schickerem Schuhwerk sehr gut.",
+   "colors_why": "Das weiße T-Shirt, die dunkle Jeans und die hellen Schuhe bilden einen klaren, ruhigen Kontrast.",
+   "coherence_why": "Das einfache Oberteil und die schmal geschnittene Jeans passen gut zusammen; die eleganten Schuhe setzen einen stärkeren Akzent.",
+   "occasion_why": "Für ein Date wirkt die Kombination aus T-Shirt, Jeans und Pumps gepflegt und lässig-elegant.",
    "confidence": "high",
-   "summary": "Ein schlichtes, stimmiges Outfit mit moderner Basis. Die Schuhe geben dem Look eine elegantere Note."
+   "summary": "Ein cleanes, unkompliziertes Outfit mit gutem Kontrast. Die Schuhe heben den Look etwas an und machen ihn sofort angezogener."
   },
   "strengths": [
-   "Klare, klassische Farbkombination",
-   "Schlichte Basics wirken zusammen sehr ruhig",
-   "Die Schuhe werten den Look sichtbar auf"
+   "Klarer, zeitloser Farbkontrast",
+   "Gute Balance aus lässig und elegant",
+   "Die Schuhe geben dem Look Struktur"
   ],
   "improvements": [
    {
-    "tip": "Wenn du es noch lässiger willst, tausche die Pumps gegen schlichte Sneaker.",
-    "swap_from": "Pumps mit Schleife",
-    "swap_to": "Schlichte weiße Sneaker"
+    "tip": "Wenn es noch stimmiger wirken soll, ersetze die sehr eleganten Schuhe durch etwas schlichtere Heels oder Loafer.",
+    "swap_from": "Slingback-Pumps",
+    "swap_to": "schlichtere Pumps"
    },
    {
-    "tip": "Für mehr Eleganz könntest du ein strukturiertes Oberteil ergänzen.",
-    "swap_from": "Weißes T-Shirt",
-    "swap_to": "Enges Shirt mit stärkerem Stoff"
+    "tip": "Ein Gürtel in einer ähnlichen Farbe wie die Schuhe könnte den Look optisch abrunden.",
+    "swap_from": "",
+    "swap_to": "schmaler Gürtel"
    }
   ],
   "pairings": [
    {
-    "owned_piece": "Dunkle Jeans",
-    "idea": "Mit einem schwarzen Blazer für einen saubereren Look kombinieren."
+    "owned_piece": "Blazer",
+    "idea": "Für mehr Struktur über dem weißen T-Shirt tragen."
    },
    {
-    "owned_piece": "Weißes T-Shirt",
-    "idea": "Mit einer hellen Hose für ein noch leichteres Outfit tragen."
+    "owned_piece": "Jeansjacke",
+    "idea": "Für einen lässigeren Alltagslook darüber kombinieren."
    },
    {
-    "owned_piece": "Pumps mit Schleife",
-    "idea": "Zu einem schlichten Kleid für einen festlicheren Anlass tragen."
+    "owned_piece": "Trenchcoat",
+    "idea": "Als leichte Außenschicht für einen gepflegten Eindruck."
    }
   ],
-  "care_tip": "Weiße Oberteile getrennt und bei niedriger Temperatur waschen, damit sie länger frisch bleiben.",
-  "note": "Das Bild ist schwarzweiß, daher sind die Farbangaben nur aus den Helligkeitskontrasten abgeleitet."
+  "care_tip": "Weiße Baumwoll-Tops am besten getrennt und bei niedriger Temperatur waschen.",
+  "note": "Das Foto ist monochrom, daher ist die genaue Farbwirkung nur eingeschränkt beurteilbar."
  }
 }

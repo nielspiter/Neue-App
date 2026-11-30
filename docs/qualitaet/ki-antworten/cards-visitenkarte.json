@@ -20,6 +20,7 @@
    "year": ""
   },
   "identification_confidence": "low",
+  "alternatives": [],
   "condition": {
    "grade": "good",
    "centering": 0,
@@ -27,11 +28,11 @@
    "edges": 0,
    "surface": 0,
    "flaws": [
-    "Verfärbung",
-    "Kantenabrieb",
-    "Altersflecken"
+    "Vergilbung",
+    "Flecken",
+    "abgenutzte Kanten"
    ],
-   "summary": "Das Bild zeigt keine Sammelkarte, sondern eine alte Visitenkarte bzw. Namenskarte. Daher ist keine übliche Kartenbewertung möglich."
+   "summary": "Das Bild zeigt keine Trading Card, sondern eine alte Visitenkarte bzw. Firmenkarte mit Unterschrift. Daher ist keine seriöse Kartenbewertung möglich."
   },
   "price": {
    "low": 0,
@@ -46,7 +47,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht passend, da keine Trading Card."
+    "note": "Nicht passend, da keine Sammelkarte."
    },
    {
     "marketplace": "ebay",
@@ -54,7 +55,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Eher als Ephemera/Visitenkarte relevant, nicht als Sammelkarte."
+    "note": "Allenfalls als Autogramm-/Papiermemorabilia relevant, nicht als Trading Card."
    },
    {
     "marketplace": "kleinanzeigen",
@@ -62,25 +63,25 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nur lokal als alte Visitenkarte oder Papier-Ephemera interessant."
+    "note": "Nicht als Sammelkarte einzuordnen."
    }
   ],
-  "best_market": "kleinanzeigen",
+  "best_market": "ebay",
   "grading": {
    "expected_grade": "",
    "graded_value": 0,
-   "reason": "Für Grading einer Visitenkarte oder Nicht-Sammelkarte nicht sinnvoll."
+   "reason": "Keine sinnvolle Kartengradierung, da es keine Sammelkarte ist."
   },
   "authenticity": {
-   "concerns": false,
-   "note": "Keine Hinweise auf eine Trading Card; wirkt wie eine historische Visitenkarte."
+   "concerns": true,
+   "note": "Es ist keine Trading Card erkennbar; falls als Autogrammstück gedacht, sollte Papier, Druck und Herkunft geprüft werden."
   },
   "care_tips": [
-   "In eine säurefreie Hülle legen.",
-   "Vor Licht und Feuchtigkeit schützen.",
-   "Nicht direkt anfassen, um weitere Verfärbungen zu vermeiden."
+   "Trocken und plan lagern",
+   "In eine säurefreie Hülle oder Mappe legen",
+   "Vor Licht und Feuchtigkeit schützen"
   ],
   "search_query": "W. M. Wilson Karte",
-  "note": "Es ist keine Sammelkarte zu sehen, sondern eine alte Visitenkarte/Namenskarte."
+  "note": "Auf dem Foto ist keine Sammelkarte zu sehen, sondern eine alte Visitenkarte/Firmenkarte."
  }
 }

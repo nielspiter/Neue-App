@@ -7,7 +7,11 @@
 6-fahrplan -shotStage 2 -seedDemo YES -startTab plan
 7-vorlage -shotStage 2 -seedDemo YES -showGuide YES
 8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+10-profil -shotStage 2 -seedDemo YES -startTab profile
 dark
 9-heute-dunkel -shotStage 2 -seedDemo YES -startTab today
 light
+3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
+3b-kamera -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES -shotCamera YES -shotLevel YES
 4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
+4b-nachfragen -shotStage 2 -seedDemo YES -shotScan YES -showAsk YES

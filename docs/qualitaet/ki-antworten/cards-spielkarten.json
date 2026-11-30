@@ -20,6 +20,7 @@
    "year": ""
   },
   "identification_confidence": "low",
+  "alternatives": [],
   "condition": {
    "grade": "poor",
    "centering": 0,
@@ -27,11 +28,10 @@
    "edges": 0,
    "surface": 0,
    "flaws": [
-    "Motiv, Text und Rückseite nicht erkennbar",
-    "deutliche Abnutzung und Verschmutzung",
-    "Kanten/Ecken sichtbar beschädigt"
+    "Foto zeigt keine klar erkennbare Trading Card",
+    "starke Unschärfe und keine lesbaren Kartendetails"
    ],
-   "summary": "Auf dem Bild ist keine einzelne Sammelkarte erkennbar, sondern nur eine stark abgenutzte, textlose Rückseite oder ein anderes Objekt. Eine Identifikation ist daher nicht möglich."
+   "summary": "Auf dem Bild ist keine einzelne sammelbare Trading Card erkennbar; stattdessen wirkt es wie die Rückseite eines Buchs oder eines anderen Gegenstands."
   },
   "price": {
    "low": 0,
@@ -46,7 +46,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht zutreffend, da keine Trading Card erkennbar ist."
+    "note": "Nicht anwendbar, da keine Trading Card erkennbar ist."
    },
    {
     "marketplace": "ebay",
@@ -54,7 +54,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht zutreffend, da keine Trading Card erkennbar ist."
+    "note": "Nicht anwendbar, da keine Trading Card erkennbar ist."
    },
    {
     "marketplace": "kleinanzeigen",
@@ -62,25 +62,25 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht zutreffend, da keine Trading Card erkennbar ist."
+    "note": "Nicht anwendbar, da keine Trading Card erkennbar ist."
    }
   ],
   "best_market": "kleinanzeigen",
   "grading": {
    "expected_grade": "",
    "graded_value": 0,
-   "reason": "Nicht sinnvoll, da keine identifizierbare Sammelkarte zu sehen ist."
+   "reason": "Eine Karteneinstufung ist nicht sinnvoll, da keine Trading Card identifizierbar ist."
   },
   "authenticity": {
-   "concerns": true,
-   "note": "Es lässt sich nicht prüfen, ob es sich überhaupt um eine Sammelkarte handelt; bitte Vorder- und Rückseite scharf und vollständig fotografieren."
+   "concerns": false,
+   "note": "Keine Kartendetails sichtbar; bitte eine einzelne Karte flach, scharf und ohne Hüllen-Glare fotografieren."
   },
   "care_tips": [
-   "Falls es doch eine Karte ist, bitte in eine Schutzhülle legen.",
-   "Vorder- und Rückseite bei gutem Licht separat fotografieren.",
-   "Nicht weiter biegen oder knicken."
+   "Ein einzelnes Objekt frontal und scharf fotografieren.",
+   "Falls es eine Karte ist: Vorder- und Rückseite separat aufnehmen.",
+   "Ohne starke Reflexionen und auf einer ebenen Fläche fotografieren."
   ],
   "search_query": "",
-  "note": "Das Foto zeigt keine identifizierbare Trading Card, daher ist keine Preisabschätzung möglich."
+  "note": "Es ist keine sammelbare Trading Card sichtbar, daher keine Identifikation möglich."
  }
 }

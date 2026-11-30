@@ -53,6 +53,15 @@ struct HistoryView: View {
             }
             .screenBackground()
             .navigationTitle(T("tab.history"))
+            .toolbar {
+                if !checks.isEmpty {
+                    ToolbarItem(placement: .primaryAction) {
+                        ShareLink(item: ShareSummary.history(checks)) {
+                            Label(T("history.export"), systemImage: "square.and.arrow.up")
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -163,6 +172,14 @@ struct CheckDetailSheet: View {
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("common.done")) { dismiss() }
+                }
+                if let analysis = check.analysis {
+                    ToolbarItem(placement: .primaryAction) {
+                        ShareLink(item: ShareSummary.text(analysis, verdict: check.verdict, answers: check.answers)) {
+                            Image(systemName: "square.and.arrow.up")
+                        }
+                        .accessibilityLabel(T("share.button"))
+                    }
                 }
                 ToolbarItem(placement: .destructiveAction) {
                     Button(T("history.delete"), systemImage: "trash", role: .destructive) {

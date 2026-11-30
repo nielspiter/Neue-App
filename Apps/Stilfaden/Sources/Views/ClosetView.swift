@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import PhotosUI
 import PhotoCore
 
 /// Der digitale Kleiderschrank: Teile nach Kategorie, mit Tragen-Zähler und Kosten pro Tragen.
@@ -9,7 +10,12 @@ struct ClosetView: View {
     @State private var filter: GarmentCategory?
     @State private var sort: Sort = .recent
     @State private var showManual = false
+    @State private var sleepersOnly = false
+    @State private var showBuild = false
+    @State private var showSeries = false
     let onAddPiece: () -> Void
+
+    private func isSleeper(_ garment: Garment) -> Bool { WearMath.isSleeper(lastWorn: garment.lastWorn, addedAt: garment.addedAt) }
 
     enum Sort: String, CaseIterable, Identifiable {
         case recent, most, least, cost
@@ -25,7 +31,7 @@ struct ClosetView: View {
     }
 
     private var shown: [Garment] {
-        let list = garments.filter { filter == nil || $0.category == filter }
+        let list = garments.filter { (filter == nil || $0.category == filter) && (!sleepersOnly || isSleeper($0)) }
         switch sort {
         case .recent: return list
         case .most: return list.sorted { $0.wearCount > $1.wearCount }
@@ -40,8 +46,7 @@ struct ClosetView: View {
         NavigationStack {
             Group {
                 if garments.isEmpty {
-                    EmptyStateView(systemImage: "square.grid.2x2", title: T("closet.empty.title"), message: T("closet.empty.body"),
-                                   actionTitle: T("closet.add"), action: onAddPiece)
+                    StarterPicker(onPhoto: onAddPiece)
                 } else {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 14) {
@@ -54,13 +59,22 @@ struct ClosetView: View {
                             }
                         }
                         .padding(.horizontal, 20)
-                        .padding(.bottom, 24)
+                        .padding(.bottom, 110)
                     }
+                    // Nur für automatische Bildschirmfotos (`-shotScrollEnd YES`): Ende der Liste zeigen, damit belegt ist,
+                    // dass der mittlere Knopf das letzte Teil nicht verdeckt.
+                    .defaultScrollAnchor(UserDefaults.standard.bool(forKey: "shotScrollEnd") ? .bottom : nil)
                 }
             }
             .screenBackground()
             .navigationTitle(T("tab.closet"))
             .sheet(isPresented: $showManual) { ManualGarmentView() }
+            .sheet(isPresented: $showBuild) { BuildOutfitView() }
+            .fullScreenCover(isPresented: $showSeries) { SeriesCaptureView() }
+            .onAppear {
+                // Nur für automatische Bildschirmfotos (`-shotSeries YES`).
+                if UserDefaults.standard.bool(forKey: "shotSeries") { showSeries = true }
+            }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Menu {
@@ -79,7 +93,12 @@ struct ClosetView: View {
                     }
                     Menu {
                         Button(action: onAddPiece) { Label(T("closet.add.photo"), systemImage: "camera.aperture") }
+                        Button { showSeries = true } label: { Label(T("series.open"), systemImage: "square.stack.3d.down.right") }
                         Button { showManual = true } label: { Label(T("closet.add.manual"), systemImage: "square.and.pencil") }
+                        if garments.count >= 2 {
+                            Divider()
+                            Button { showBuild = true } label: { Label(T("build.open"), systemImage: "square.stack.3d.up") }
+                        }
                     } label: {
                         Label(T("closet.add"), systemImage: "plus")
                     }
@@ -92,21 +111,28 @@ struct ClosetView: View {
     private var exportText: String {
         ClosetExport.csv(garments.map {
             ClosetExport.Row(name: $0.name, category: $0.category.title, color: $0.colorName,
-                             price: $0.price, wears: $0.wearCount, lastWorn: $0.lastWorn)
+                             price: $0.price, wears: $0.wearCount, lastWorn: $0.lastWorn, needsCheck: $0.needsCheck)
         })
     }
 
     private var filters: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                Button { filter = nil } label: {
-                    TagLabel(text: T("closet.all", garments.count), systemImage: "square.grid.2x2", selected: filter == nil)
+                Button { filter = nil; sleepersOnly = false } label: {
+                    TagLabel(text: T("closet.all", garments.count), systemImage: "square.grid.2x2", selected: filter == nil && !sleepersOnly)
                 }
                 .buttonStyle(.plain)
+                let resting = garments.filter(isSleeper).count
+                if resting > 0 {
+                    Button { sleepersOnly.toggle(); if sleepersOnly { filter = nil } } label: {
+                        TagLabel(text: T("closet.filter.sleepers", resting), systemImage: "moon.zzz.fill", selected: sleepersOnly)
+                    }
+                    .buttonStyle(.plain)
+                }
                 ForEach(GarmentCategory.allCases) { category in
                     let count = garments.filter { $0.category == category }.count
                     if count > 0 {
-                        Button { filter = category } label: {
+                        Button { filter = category; sleepersOnly = false } label: {
                             TagLabel(text: "\(category.title) \(count)", systemImage: category.symbol, selected: filter == category)
                         }
                         .buttonStyle(.plain)
@@ -130,6 +156,25 @@ struct GarmentTile: View {
                 GarmentArt(garment: garment)
                     .frame(height: 140)
                     .frame(maxWidth: .infinity)
+                    .overlay(alignment: .bottom) {
+                        if garment.photo == nil {
+                            Label(T("closet.photo.add"), systemImage: "camera.fill")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(theme.accent)
+                                .padding(.horizontal, 10).padding(.vertical, 5)
+                                .background(.regularMaterial, in: Capsule())
+                                .padding(.bottom, 8)
+                        }
+                    }
+                if garment.needsCheck {
+                    Label(T("unsure.badge"), systemImage: "questionmark.circle.fill")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(.orange)
+                        .padding(.horizontal, 8).padding(.vertical, 5)
+                        .background(.regularMaterial, in: Capsule())
+                        .padding(8)
+                        .frame(maxWidth: .infinity, alignment: .topLeading)
+                }
                 if sleeper {
                     Image(systemName: "moon.zzz.fill")
                         .font(.caption.weight(.bold))
@@ -156,6 +201,46 @@ struct GarmentTile: View {
     }
 }
 
+extension GarmentDetailView {
+    /// Foto hinzufügen oder ändern: Kamera oder Fotos, freigestellt auf dem iPhone.
+    var photoMenu: some View {
+        Menu {
+            if UIImagePickerController.isSourceTypeAvailable(.camera) {
+                Button { showCamera = true } label: { Label(T("detail.photo.camera"), systemImage: "camera") }
+            }
+            PhotosPicker(selection: $photoPick, matching: .images) { Label(T("detail.photo.library"), systemImage: "photo") }
+        } label: {
+            Label(garment.photo == nil ? T("closet.photo.add") : T("detail.photo.change"), systemImage: "camera.fill")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(theme.accent)
+                .padding(.horizontal, 12).padding(.vertical, 7)
+                .background(.regularMaterial, in: Capsule())
+        }
+        .fullScreenCover(isPresented: $showCamera) {
+            SingleCamera { image in
+                showCamera = false
+                if let image { setPhoto(image) }
+            }
+            .ignoresSafeArea()
+        }
+        .onChange(of: photoPick) { _, item in
+            guard let item else { return }
+            Task {
+                if let data = try? await item.loadTransferable(type: Data.self), let image = UIImage(data: data) { setPhoto(image) }
+                photoPick = nil
+            }
+        }
+    }
+
+    func setPhoto(_ image: UIImage) {
+        let small = image.preparingThumbnail(of: CGSize(width: 1200, height: 1600)) ?? image
+        let shown = Cutout.make(from: small) ?? small
+        garment.photo = shown.preparingThumbnail(of: CGSize(width: 480, height: 640))?.jpegData(compressionQuality: 0.8)
+        try? context.save()
+        Haptics.success()
+    }
+}
+
 /// Ein Teil bearbeiten: Name, Kategorie, Preis, Anlässe. Dazu Kosten pro Tragen und das 30-mal-Ziel.
 struct GarmentDetailView: View {
     @Environment(\.theme) private var theme
@@ -166,6 +251,8 @@ struct GarmentDetailView: View {
     @Query private var allGarments: [Garment]
     @State private var priceText = ""
     @State private var confirmDelete = false
+    @State private var showCamera = false
+    @State private var photoPick: PhotosPickerItem?
     @FocusState private var priceFocused: Bool
 
     var body: some View {
@@ -177,6 +264,7 @@ struct GarmentDetailView: View {
                         .frame(maxWidth: .infinity)
                         .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
                         .stitched(.white, inset: 8)
+                        .overlay(alignment: .bottomTrailing) { photoMenu.padding(12) }
                     costBlock
                     Button {
                         Wardrobe.wear([garment], occasion: garment.occasions.first ?? .casual, context: context, badges: badges)
@@ -188,6 +276,19 @@ struct GarmentDetailView: View {
                 }
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
+            }
+
+            if garment.needsCheck {
+                Section {
+                    Label(T("unsure.detail"), systemImage: "questionmark.circle.fill").foregroundStyle(.orange)
+                    Button {
+                        withAnimation { garment.needsCheck = false }
+                        try? context.save()
+                        Haptics.success()
+                    } label: { Label(T("unsure.confirm"), systemImage: "checkmark.circle") }
+                } footer: {
+                    Text(T("unsure.detail.footer"))
+                }
             }
 
             Section(T("detail.section.piece")) {

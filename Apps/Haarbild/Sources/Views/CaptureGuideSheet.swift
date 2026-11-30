@@ -19,7 +19,7 @@ struct CaptureGuideSheet: View {
                         Text(last == nil ? T("guide.first.title") : T("guide.title"))
                             .font(theme.heading(.title2))
                             .multilineTextAlignment(.center)
-                        Text(last == nil ? T("guide.first.sub") : T("guide.sub", last!.date.shortDay))
+                        Text(last == nil ? T("guide.first.sub") : T("guide.sub", last!.date.formatted(.dateTime.day().month(.wide))))
                             .font(theme.font(.subheadline))
                             .foregroundStyle(.secondary)
                             .multilineTextAlignment(.center)

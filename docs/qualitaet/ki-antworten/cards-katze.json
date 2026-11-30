@@ -20,17 +20,15 @@
    "year": ""
   },
   "identification_confidence": "low",
+  "alternatives": [],
   "condition": {
    "grade": "good",
    "centering": 0,
    "corners": 0,
    "edges": 0,
    "surface": 0,
-   "flaws": [
-    "Kein Trading Card sichtbar.",
-    "Das Bild zeigt eine Katze und eine Eidechse, keine Sammelkarte."
-   ],
-   "summary": "Auf dem Foto ist keine einzelne Sammelkarte erkennbar, daher ist keine Identifikation oder Preisbewertung möglich."
+   "flaws": [],
+   "summary": "Auf dem Bild ist keine Trading Card zu sehen, sondern eine Katze mit einer Eidechse."
   },
   "price": {
    "low": 0,
@@ -45,7 +43,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht anwendbar, da keine Sammelkarte sichtbar ist."
+    "note": "Nicht anwendbar, da keine Trading Card erkennbar ist."
    },
    {
     "marketplace": "ebay",
@@ -53,7 +51,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht anwendbar, da keine Sammelkarte sichtbar ist."
+    "note": "Nicht anwendbar, da keine Trading Card erkennbar ist."
    },
    {
     "marketplace": "kleinanzeigen",
@@ -61,24 +59,25 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht anwendbar, da keine Sammelkarte sichtbar ist."
+    "note": "Nicht anwendbar, da keine Trading Card erkennbar ist."
    }
   ],
   "best_market": "cardmarket",
   "grading": {
    "expected_grade": "",
    "graded_value": 0,
-   "reason": "Keine Sammelkarte erkennbar, daher ist Grading nicht sinnvoll."
+   "reason": "Keine sinnvolle Grading-Bewertung, da keine Trading Card sichtbar ist."
   },
   "authenticity": {
    "concerns": false,
-   "note": "Keine Karte sichtbar, daher keine Echtheitsprüfung möglich."
+   "note": "Keine Kartendetails erkennbar; bitte eine einzelne Karte flach und ohne Glanz fotografieren."
   },
   "care_tips": [
-   "Falls du eine Karte bewerten lassen willst, lade bitte ein scharfes Foto von Vorder- und Rückseite hoch.",
-   "Achte darauf, dass die Karte den Rahmen komplett ausfüllt und die Nummer lesbar ist."
+   "Bitte eine einzelne Karte frontal und scharf fotografieren.",
+   "Ohne Hülle oder mit weniger Reflexionen ablichten.",
+   "Wenn mehrere Karten vorhanden sind, jede Karte einzeln fotografieren."
   ],
   "search_query": "",
-  "note": "Das Bild zeigt ein Tierfoto statt einer Sammelkarte."
+  "note": "Es ist keine Trading Card auf dem Foto zu sehen."
  }
 }

@@ -14,27 +14,22 @@
    "colors": "improve",
    "coherence": "improve",
    "occasion_match": "improve",
-   "colors_why": "Es sind keine Kleidungsstücke erkennbar.",
-   "coherence_why": "Auf dem Bild sieht man nur Landschaft, keine Kleidungskombination.",
-   "occasion_why": "Ohne sichtbare Kleidung lässt sich kein Anlass beurteilen.",
-   "confidence": "high",
-   "summary": "Auf dem Foto ist kein Outfit zu sehen, sondern nur eine Landschaft. Bitte lade ein Bild hoch, auf dem die Kleidung klar sichtbar ist."
+   "colors_why": "Es sind keine Kleidungsstücke sichtbar, nur Landschaft und Straße.",
+   "coherence_why": "Ohne sichtbare Kleidung kann ich die Kombination nicht beurteilen.",
+   "occasion_why": "Da kein Outfit zu sehen ist, lässt sich kein Anlass bewerten.",
+   "confidence": "low",
+   "summary": "Auf dem Bild ist kein Outfit erkennbar. Bitte lade ein Foto hoch, auf dem Kleidung deutlich zu sehen ist."
   },
   "strengths": [],
   "improvements": [
    {
-    "tip": "Bitte ein Foto hochladen, auf dem das gesamte Outfit sichtbar ist.",
+    "tip": "Bitte ein Foto hochladen, auf dem dein Outfit vollständig sichtbar ist.",
     "swap_from": "",
-    "swap_to": "weiter herauszoomen bzw. näher an die Kleidung herangehen"
-   },
-   {
-    "tip": "Für eine bessere Bewertung auf gutes Licht achten.",
-    "swap_from": "",
-    "swap_to": "heller fotografieren"
+    "swap_to": "mehr Bildausschnitt mit Kleidung"
    }
   ],
   "pairings": [],
   "care_tip": "",
-  "note": "Auf dem Bild sind keine Kleidung, Schuhe oder Taschen erkennbar."
+  "note": "Es sind nur Landschaft, Himmel und Straße zu sehen, keine Kleidung."
  }
 }

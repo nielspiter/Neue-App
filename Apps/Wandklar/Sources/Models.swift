@@ -21,8 +21,19 @@ struct MoldAnalysis: Codable, Equatable {
     var recheckDays: Int
     var confidence: String
     var note: String
+    /// Was es stattdessen sein könnte, mit Unterscheidungsmerkmal (fehlt bei älteren Befunden).
+    var alternativesRaw: [Alternative]?
+    /// Fläche vom Nutzer nachgemessen (nicht von der KI). Fehlt bei älteren Befunden.
+    var measuredRaw: Bool?
+    /// Welches Foto noch fehlt, damit die Einschätzung sicherer wird (fehlt bei älteren Befunden).
+    var missingPhotoRaw: String?
+    /// Antwort auf eine Rückfrage zum Befund (fehlt ohne Rückfrage).
+    var answerRaw: String?
+    var answer: String { answerRaw?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "" }
+    var missingPhoto: String { missingPhotoRaw?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "" }
 
     enum CodingKeys: String, CodingKey {
+        case alternativesRaw = "alternatives", measuredRaw = "measured_by_user", missingPhotoRaw = "missing_photo", answerRaw = "answer"
         case isWallIssue = "is_wall_issue", finding, moldLikely = "mold_likely", areaCm2 = "area_cm2", depth, surface
         case causes, urgency, healthNote = "health_note", immediateSteps = "immediate_steps", removal, professional
         case tenantNote = "tenant_note", defectDescription = "defect_description", recheckDays = "recheck_days"
@@ -35,6 +46,27 @@ struct MoldAnalysis: Codable, Equatable {
     var kind: FindingKind { FindingKind(rawValue: finding.kind) ?? .other }
     var aiUrgency: Urgency { Urgency(rawValue: urgency) ?? .actSoon }
     var isIntoMaterial: Bool { depth == "into_material" }
+    /// Fläche mit Zollstock nachgemessen: dann gilt die Zahl, nicht die Spanne.
+    var isMeasured: Bool { measuredRaw == true }
+    /// Könnte die Fläche über der Grenze liegen? Bei gemessener Fläche zählt nur die Zahl.
+    var mayExceedAreaLimit: Bool { !isMeasured && AreaText.mayExceedLimit(areaCm2) }
+
+    /// Nachgemessene Größe übernehmen (Breite mal Höhe in Zentimetern).
+    mutating func setMeasured(widthCm: Double, heightCm: Double) {
+        areaCm2 = max(0, widthCm) * max(0, heightCm)
+        measuredRaw = true
+    }
+    /// Andere mögliche Erklärungen, ohne die Hauptantwort selbst.
+    var alternatives: [Alternative] { (alternativesRaw ?? []).filter { $0.kind != finding.kind && !$0.tellApart.isEmpty } }
+}
+
+struct Alternative: Codable, Equatable, Hashable {
+    var kind: String
+    var tellApart: String
+
+    enum CodingKeys: String, CodingKey { case kind, tellApart = "tell_apart" }
+
+    var findingKind: FindingKind { FindingKind(rawValue: kind) ?? .other }
 }
 
 struct Finding: Codable, Equatable {
@@ -71,6 +103,8 @@ enum FindingKind: String, CaseIterable {
     case paintDamage = "paint_damage", other
 
     var title: String { T("kind.\(rawValue)") }
+    /// Mit Vorbehalt, wie es nach außen geht: „Verdacht auf Schimmel“, „Vermutlich Feuchtefleck“ (Nr. 37, kein Gutachten).
+    var suspectedTitle: String { T("kind.suspected.\(rawValue)") }
 
     var symbol: String {
         switch self {
@@ -194,7 +228,9 @@ final class Spot {
     var trend: Growth.Trend {
         let points = timeline
         guard points.count >= 2 else { return .unknown }
-        return Growth.trend(previous: points[points.count - 2].areaCm2, latest: points[points.count - 1].areaCm2)
+        let before = points[points.count - 2], now = points[points.count - 1]
+        return Growth.trend(previous: before.areaCm2, latest: now.areaCm2,
+                            previousMeasured: before.isMeasured, latestMeasured: now.isMeasured)
     }
 
     var causeAnswers: [String: CauseCheck.Answer] {
@@ -238,6 +274,13 @@ final class SpotCheck {
     var analysis: MoldAnalysis? {
         analysisData.flatMap { try? JSONDecoder().decode(MoldAnalysis.self, from: $0) }
     }
+
+    /// Fläche mit dem Zollstock nachgemessen (sonst aus dem Foto geschätzt).
+    var isMeasured: Bool { analysis?.isMeasured ?? false }
+    /// Herkunft der Fläche: „selbst gemessen“ oder „aus dem Foto geschätzt“.
+    var areaSource: String { isMeasured ? T("area.source.self") : T("area.source.photo") }
+    /// Fläche mit Herkunft: geschätzt „etwa 900 cm²“, gemessen „900 cm²“.
+    var areaText: String { AreaText.label(areaCm2, measured: isMeasured) }
 }
 
 /// Ein Messwert vom Hygrometer (Luftfeuchte und Temperatur).

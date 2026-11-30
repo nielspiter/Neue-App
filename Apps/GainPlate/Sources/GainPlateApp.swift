@@ -25,7 +25,11 @@ struct GainPlateApp: App {
                     core.paywall = Recipe.paywall(plan: plan)
                 },
                 plan: { _, next in
-                    PlanRevealView(onContinue: next)
+                    // Nach dem Plan sofort das erste Foto: Ergebnis zuerst, Bezahlseite erst nach den Gratis-Fotos.
+                    PlanRevealView(onContinue: {
+                        if !core.purchases.hasAccess { core.wantsImmediateScan = true }
+                        next()
+                    })
                 },
                 main: {
                     RootView()
@@ -36,6 +40,6 @@ struct GainPlateApp: App {
             .environment(badges)
             .environment(\.theme, Recipe.theme)
         }
-        .modelContainer(for: [Meal.self, WeightEntry.self])
+        .modelContainer(for: [Meal.self, WeightEntry.self, BodyMeasure.self, ProgressPhoto.self, OwnDish.self])
     }
 }

@@ -1,0 +1,249 @@
+import SwiftUI
+import SwiftData
+import PhotoCore
+
+/// Profil: Personen (ich, Kind, Partner) mit ihren Allergenen, dazu Abzeichen und die gemeinsamen Einstellungen.
+struct ProfileScreen: View {
+    @Environment(\.modelContext) private var context
+    @Environment(BadgeStore.self) private var badges
+    @AppStorage(AllergyProfile.storageKey) private var answersData = Data()
+    @AppStorage(Household.extrasKey) private var extrasData = Data()
+    @AppStorage(Household.activeKey) private var activeID = Person.meID
+    @AppStorage(RecheckReminder.enabledKey) private var reminderOn = false
+    @State private var reminderDenied = false
+    @Query private var checks: [Check]
+
+    private var people: [Person] { Household.people(answersData: answersData, extrasData: extrasData) }
+    private var extras: [ExtraPerson] { Household.extras(from: extrasData) }
+
+    var body: some View {
+        NavigationStack {
+            CoreSettingsView(onDeleteAllData: deleteAll) {
+                Section {
+                    ForEach(people) { person in
+                        NavigationLink {
+                            PersonEditor(personID: person.id)
+                        } label: {
+                            VStack(alignment: .leading, spacing: 3) {
+                                Label(person.name, systemImage: person.isMe ? "person.fill" : "person.2.fill")
+                                Text(summary(person.profile)).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                            }
+                        }
+                        .deleteDisabled(person.isMe)
+                    }
+                    .onDelete(perform: deletePeople)
+                    if extras.count < Household.maxExtras {
+                        Button {
+                            addPerson()
+                        } label: {
+                            Label(T("profile.person.add"), systemImage: "person.badge.plus")
+                        }
+                    }
+                } header: {
+                    Text(T("profile.section.people"))
+                } footer: {
+                    Text(T("profile.people.footer"))
+                }
+                Section {
+                    Toggle(isOn: Binding(get: { reminderOn }, set: setReminder)) {
+                        Label(T("reminder.toggle"), systemImage: "bell.badge")
+                    }
+                } footer: {
+                    Text(reminderDenied ? T("reminder.denied") : T("reminder.footer"))
+                }
+                Section {
+                    NavigationLink {
+                        AliasLookupView()
+                    } label: {
+                        Label(T("lookup.title"), systemImage: "character.book.closed")
+                    }
+                } footer: {
+                    Text(T("lookup.link.footer"))
+                }
+                Section(T("profile.section.badges")) {
+                    BadgeGrid(store: badges)
+                }
+            }
+            .navigationTitle(T("tab.profile"))
+        }
+    }
+
+    private func summary(_ profile: AllergyProfile) -> String {
+        let names = profile.allergens.map(\.title) + profile.custom
+        return names.isEmpty ? T("profile.person.none") : names.joined(separator: ", ")
+    }
+
+    private func addPerson() {
+        var list = extras
+        let person = ExtraPerson(id: UUID().uuidString, name: T("profile.person.new", list.count + 2),
+                                 profile: AllergyProfile(allergens: []))
+        list.append(person)
+        extrasData = Household.encode(list)
+        Haptics.tick()
+    }
+
+    private func deletePeople(_ offsets: IndexSet) {
+        // Index 0 ist "Ich" und kann nicht gelöscht werden.
+        var list = extras
+        let ids = offsets.compactMap { $0 == 0 ? nil : people[$0].id }
+        list.removeAll { ids.contains($0.id) }
+        extrasData = Household.encode(list)
+        if ids.contains(activeID) { activeID = Person.meID }
+    }
+
+    private func setReminder(_ on: Bool) {
+        reminderDenied = false
+        guard on else {
+            reminderOn = false
+            RecheckReminder.reschedule(checks: checks)
+            return
+        }
+        Task { @MainActor in
+            let allowed = await RecheckReminder.requestPermission()
+            reminderOn = allowed
+            reminderDenied = !allowed
+            RecheckReminder.reschedule(checks: checks)
+        }
+    }
+
+    private func deleteAll() {
+        RecheckReminder.removeAll()
+        try? context.delete(model: Check.self)
+        try? context.save()
+        badges.reset()
+        for key in [Keys.cardShown, Keys.cardLanguage, Household.extrasKey, Household.activeKey, RecheckReminder.enabledKey] {
+            UserDefaults.standard.removeObject(forKey: key)
+        }
+    }
+}
+
+/// Allergene, eigene Einträge und Stärke einer Person bearbeiten.
+struct PersonEditor: View {
+    @AppStorage(Household.extrasKey) private var extrasData = Data()
+    let personID: String
+
+    @State private var name = ""
+    @State private var profile = AllergyProfile(allergens: [])
+    @State private var newEntry = ""
+    @State private var loaded = false
+
+    private var isMe: Bool { personID == Person.meID }
+
+    var body: some View {
+        Form {
+            if !isMe {
+                Section(T("profile.person.name")) {
+                    TextField(T("profile.person.name"), text: $name)
+                }
+            }
+            Section {
+                ForEach(Allergen.allCases) { allergen in
+                    Toggle(isOn: binding(for: allergen)) {
+                        HStack(spacing: 12) {
+                            AllergenLetter(allergen: allergen, tint: AppRecipe.theme.accent, filled: profile.contains(allergen))
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(allergen.title)
+                                Text(allergen.examples).font(.caption).foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                }
+            } header: {
+                Text(T("profile.section.allergens"))
+            } footer: {
+                Text(T("profile.allergens.footer"))
+            }
+            Section {
+                ForEach(profile.custom, id: \.self) { entry in
+                    Label(entry, systemImage: "plus.circle.fill")
+                }
+                .onDelete { offsets in profile.custom.remove(atOffsets: offsets) }
+                if profile.custom.count < AllergyProfile.maxCustom {
+                    ForEach(IntoleranceGroup.all.filter { group in !profile.custom.contains { IntoleranceGroup.group(for: $0)?.id == group.id } }) { group in
+                        Button {
+                            profile.custom = AllergyProfile.cleanedCustom(profile.custom + [group.title])
+                            Haptics.tick()
+                        } label: {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Label(T("profile.group.add", group.title), systemImage: "plus.circle")
+                                Text(group.examples).font(.caption).foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                    HStack {
+                        TextField(T("profile.custom.placeholder"), text: $newEntry)
+                            .submitLabel(.done)
+                            .onSubmit(addEntry)
+                        Button(T("profile.custom.add"), action: addEntry)
+                            .disabled(newEntry.trimmingCharacters(in: .whitespaces).isEmpty)
+                    }
+                }
+            } header: {
+                Text(T("profile.section.custom"))
+            } footer: {
+                Text(T("profile.custom.footer"))
+            }
+            Section {
+                Picker(T("profile.severity"), selection: $profile.severity) {
+                    ForEach(Severity.allCases) { severity in
+                        Label(severity.title, systemImage: severity.symbol).tag(severity)
+                    }
+                }
+            } header: {
+                Text(T("profile.section.severity"))
+            } footer: {
+                Text(profile.severity.subtitle)
+            }
+        }
+        .navigationTitle(isMe ? T("person.me") : (name.isEmpty ? T("profile.person.name") : name))
+        .onAppear(perform: load)
+        .onChange(of: profile) { _, _ in save() }
+        .onChange(of: name) { _, _ in save() }
+    }
+
+    private func load() {
+        guard !loaded else { return }
+        loaded = true
+        if isMe {
+            profile = AllergyProfile.load()
+        } else if let extra = Household.extras(from: extrasData).first(where: { $0.id == personID }) {
+            name = extra.name
+            profile = extra.profile
+        }
+    }
+
+    private func save() {
+        guard loaded else { return }
+        if isMe {
+            profile.save()
+        } else {
+            var list = Household.extras(from: extrasData)
+            guard let index = list.firstIndex(where: { $0.id == personID }) else { return }
+            let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+            list[index].name = trimmed.isEmpty ? list[index].name : String(trimmed.prefix(30))
+            list[index].profile = profile
+            extrasData = Household.encode(list)
+        }
+    }
+
+    private func addEntry() {
+        let entry = newEntry.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !entry.isEmpty else { return }
+        profile.custom = AllergyProfile.cleanedCustom(profile.custom + [entry])
+        newEntry = ""
+        Haptics.tick()
+    }
+
+    private func binding(for allergen: Allergen) -> Binding<Bool> {
+        Binding(
+            get: { profile.contains(allergen) },
+            set: { on in
+                if on {
+                    profile.allergens = Allergen.allCases.filter { profile.allergens.contains($0) || $0 == allergen }
+                } else {
+                    profile.allergens.removeAll { $0 == allergen }
+                }
+            }
+        )
+    }
+}

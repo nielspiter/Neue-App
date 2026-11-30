@@ -1,0 +1,37 @@
+{
+ "foto": {
+  "title": "File:Spaghetti-prepared.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Spaghetti-prepared.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Spaghetti-prepared.jpg/1280px-Spaghetti-prepared.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_food": true,
+  "kind": "dish",
+  "product": {
+   "name": "Spaghetti mit Tomatensauce und Käse",
+   "brand": ""
+  },
+  "list_readable": "partial",
+  "label_language": "",
+  "ingredients": [],
+  "findings": [
+   {
+    "allergen": "gluten",
+    "status": "possible",
+    "evidence": "Spaghetti"
+   },
+   {
+    "allergen": "milk",
+    "status": "contains",
+    "evidence": "Käse"
+   }
+  ],
+  "traces_original": "",
+  "traces_statement": "",
+  "dishes": [],
+  "claims": [],
+  "note": "Das Foto zeigt ein Gericht, keine Zutatenliste. Die Erkennung basiert nur auf dem sichtbaren Essen und ist daher nicht vollständig.",
+  "tip": "Wenn du die Zutaten genau brauchst, frage nach den Rezeptzutaten oder fotografiere eine Speisekarte bzw. Verpackung mit Zutatenliste."
+ }
+}

@@ -1,0 +1,64 @@
+{
+ "foto": {
+  "title": "File:Red Apple.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Red_Apple.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Red_Apple.jpg/1280px-Red_Apple.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY 2.0"
+ },
+ "antwort": {
+  "subject_kind": "food",
+  "name": "Apfel",
+  "display_name": "ein Apfel",
+  "category": "food",
+  "confidence": "sure",
+  "look_closer": "",
+  "alternative": "",
+  "explanation": [
+   "Das ist ein Apfel.",
+   "Äpfel wachsen am Baum.",
+   "Hier sieht man seine rote, glänzende Schale."
+  ],
+  "fun_fact": "Äpfel können viele kleine Kerne in der Mitte haben.",
+  "traits": [
+   "red",
+   "round",
+   "hard",
+   "shiny",
+   "edible_food"
+  ],
+  "safety": "none",
+  "safety_note": "",
+  "quiz": [
+   {
+    "question": "Was ist auf dem Foto?",
+    "options": [
+     "Apfel",
+     "Banane",
+     "Karotte"
+    ],
+    "correct": 0
+   },
+   {
+    "question": "Welche Farbe hat der Apfel?",
+    "options": [
+     "Blau",
+     "Rot",
+     "Lila"
+    ],
+    "correct": 1
+   },
+   {
+    "question": "Was sieht man an ihm?",
+    "options": [
+     "Glänzende Schale",
+     "Federn",
+     "Räder"
+    ],
+    "correct": 0
+   }
+  ],
+  "mission": "Finde noch etwas Rundes in deiner Nähe.",
+  "parent_tip": "Fragen Sie gemeinsam: Welche andere Apfelsorte kennt ihr?",
+  "refusal": ""
+ }
+}

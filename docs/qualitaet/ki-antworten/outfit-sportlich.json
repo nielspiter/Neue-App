@@ -10,31 +10,26 @@
   "items": [],
   "detected_occasion": "casual",
   "rating": {
-   "verdict": "Kein Outfit sichtbar",
+   "verdict": "Keine Kleidung sichtbar",
    "colors": "improve",
    "coherence": "improve",
    "occasion_match": "improve",
-   "colors_why": "Es ist nur eine Schuhbox zu sehen, keine Kleidung zum Bewerten.",
-   "coherence_why": "Ohne sichtbare Kleidungsstücke lässt sich kein Styling beurteilen.",
-   "occasion_why": "Die Aufnahme zeigt kein Outfit, daher ist kein Anlass erkennbar.",
+   "colors_why": "Es ist nur ein Schuhkarton zu sehen, keine Kleidung.",
+   "coherence_why": "Ohne sichtbare Kleidung kann ich keine Kombination beurteilen.",
+   "occasion_why": "Die Aufnahme zeigt kein Outfit, daher ist keine Anlassbewertung möglich.",
    "confidence": "high",
-   "summary": "Auf dem Bild ist keine Kleidung zu sehen, sondern nur eine Schuhbox. Bitte lade ein Foto mit dem ganzen Outfit in gutem Licht hoch."
+   "summary": "Auf dem Bild ist nur ein Schuhkarton zu sehen, kein Outfit. Bitte lade ein Foto mit sichtbarer Kleidung hoch."
   },
   "strengths": [],
   "improvements": [
    {
-    "tip": "Tritt etwas weiter zurück, damit das komplette Outfit sichtbar ist.",
+    "tip": "Bitte ein Foto machen, auf dem das ganze Outfit klar zu sehen ist.",
     "swap_from": "",
-    "swap_to": "Ein vollständiges Outfit-Foto"
-   },
-   {
-    "tip": "Sorge für mehr Licht und weniger Abschattung.",
-    "swap_from": "",
-    "swap_to": "Helleres, gleichmäßiges Licht"
+    "swap_to": "Mehr Abstand und bessere Beleuchtung"
    }
   ],
   "pairings": [],
   "care_tip": "",
-  "note": "Auf dem Foto ist nur eine Box zu sehen, keine Kleidung."
+  "note": "Es ist keine Kleidung sichtbar, nur eine Schuhbox."
  }
 }

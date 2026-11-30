@@ -7,40 +7,113 @@ import PhotoCore
 @MainActor
 enum ScreenshotSupport {
     static var startTab: String? { UserDefaults.standard.string(forKey: "startTab") }
+    /// `-scrollTo meals`: „Heute“ gleich bei den Mahlzeiten nach Tageszeit.
+    static var scrollTarget: String? { UserDefaults.standard.string(forKey: "scrollTo") }
+    /// `-showWeekPlan YES`: Wochenplan gleich offen.
+    static var showsWeekPlan: Bool { UserDefaults.standard.bool(forKey: "showWeekPlan") }
+    /// `-showQuickAdd YES`: Blatt „Ohne Foto eintragen“ (Text, Extras, eigene Zahlen) gleich offen.
+    static var showsQuickAdd: Bool { UserDefaults.standard.bool(forKey: "showQuickAdd") }
+    /// `-foodSearch Skyr`: Lebensmittel-Suche gleich mit diesem Begriff (echte Antwort von Open Food Facts).
+    nonisolated static var foodSearch: String? { UserDefaults.standard.string(forKey: "foodSearch") }
+    /// `-shotPortion 1.5`: Ergebnis mit verschobenem Portionsregler (Beleg, dass die Zahlen mitgehen).
+    nonisolated static var portion: Double? {
+        let v = UserDefaults.standard.double(forKey: "shotPortion")
+        return v > 0 ? v : nil
+    }
+    /// `-shotReminderAsk YES`: Ergebnis zeigt die einmalige Erinnerungsfrage nach der ersten Mahlzeit.
+    nonisolated static var asksReminder: Bool { UserDefaults.standard.bool(forKey: "shotReminderAsk") }
+    /// `-weekOpenDish YES`: im Wochenplan ist das erste Gericht von heute aufgeklappt (Zutaten mit Mengen).
+    static var opensFirstDish: Bool { UserDefaults.standard.bool(forKey: "weekOpenDish") }
 
     static func seedIfRequested(context: ModelContext, planStore: PlanStore, badges: BadgeStore) {
         guard UserDefaults.standard.bool(forKey: "seedDemo") else { return }
         let existing = (try? context.fetchCount(FetchDescriptor<Meal>())) ?? 0
-        guard existing == 0 else { return }
+        let withED = UserDefaults.standard.bool(forKey: "seedED")
+        guard existing == 0 || withED else { return }
         let year = Calendar.current.component(.year, from: .now) - 27
         let plan = GainPlan.make(
             from: OnboardingAnswers(values: [
                 "goal": "both", "sex": "male", "birthYear": String(year), "height": "182",
-                "weight": "66", "target": "74", "activity": "medium", "trainingDays": "4"
+                "weight": "66", "target": "74", "activity": "medium", "trainingDays": "4",
+                // `-seedED YES`: Antwort „Essstörung in der Vorgeschichte“, damit die Hilfe-Karte auf ein Foto kommt.
+                "edHistory": withED ? "yes" : "no"
             ]),
             now: Calendar.current.date(byAdding: .day, value: -30, to: .now) ?? .now
         )
-        planStore.plan = plan
+        var withTraining = plan
+        // Trainingstage Mo, Mi, Fr mit 250 kcal mehr: zeigt Wochentage mit eigenem Ziel auf Profil und Wochenplan.
+        withTraining.trainingWeekdays = [2, 4, 6]
+        withTraining.trainingExtraKcal = 250
+        planStore.plan = withTraining
+        // Hilfe-Karte: nur der Plan wird ersetzt, Mahlzeiten aus früheren Bildschirmfotos bleiben.
+        guard existing == 0 else { return }
         let calendar = Calendar.current
-        let samples: [(Int, Int, String, Double, Double)] = [
-            (0, 8, "Haferflocken mit Banane und Erdnussbutter", 640, 22),
-            (0, 13, "Hähnchen mit Reis und Brokkoli", 720, 52),
-            (0, 16, "Skyr mit Beeren", 260, 24)
+        // Mittags eine Foto-Schätzung mit mittlerer Sicherheit: zeigt auf allen Bildern, dass sie als Spanne mitläuft.
+        let samples: [(Int, Int, String, Double, Double, String, String, Meal.Origin)] = [
+            (0, 8, "Haferflocken mit Banane und Erdnussbutter", 640, 22, "demo-oats", "high", .photo),
+            (0, 13, "Hähnchen mit Reis und Brokkoli", 720, 52, "demo-chicken", "medium", .photo),
+            (0, 16, "Skyr mit Beeren", 260, 24, "demo-skyr", "high", .package)
         ]
         for dayOffset in 0..<6 {
             for sample in samples {
                 guard dayOffset > 0 || sample.0 == 0 else { continue }
                 let day = calendar.date(byAdding: .day, value: -dayOffset, to: .now) ?? .now
                 let date = calendar.date(bySettingHour: sample.1, minute: 15, second: 0, of: day) ?? day
-                context.insert(Meal(date: date, name: sample.2, kcal: sample.3, protein: sample.4, carbs: sample.3 * 0.12, fat: sample.3 * 0.03, confidence: "high"))
+                // Frühere Tage mit anderen Portionen, damit nicht jeder Tag dieselbe Summe zeigt (Gegenprüfung 29.11.).
+                let factor = [1.0, 1.2, 0.85, 1.1, 0.9, 1.25][dayOffset]
+                let kcal = (sample.3 * (dayOffset == 0 ? 1 : factor) / 10).rounded() * 10
+                let range = sample.7 == .photo ? MealEstimate.range(kcal: kcal, confidence: Confidence(sample.6), mixedDish: false) : (low: 0.0, high: 0.0)
+                context.insert(Meal(date: date, name: sample.2, kcal: kcal, protein: (sample.4 * kcal / sample.3).rounded(), carbs: kcal * 0.12, fat: kcal * 0.03,
+                                    confidence: sample.6, photo: demoPhoto(sample.5), origin: sample.7, kcalLow: range.low, kcalHigh: range.high))
             }
         }
         for week in 0..<5 {
             let date = calendar.date(byAdding: .day, value: -30 + week * 7, to: .now) ?? .now
             context.insert(WeightEntry(date: date, kg: 66 + Double(week) * 0.45))
         }
+        context.insert(BodyMeasure(date: calendar.date(byAdding: .day, value: -28, to: .now) ?? .now, arm: 31.5, chest: 92, waist: 76, thigh: 51))
+        context.insert(BodyMeasure(date: calendar.date(byAdding: .day, value: -1, to: .now) ?? .now, arm: 33, chest: 95, waist: 77, thigh: 53.5))
+        // Ein eigenes Gericht für „Meine Gerichte“ im Blatt „Schnell eintragen“.
+        context.insert(OwnDish(name: T("shot.dish"), portions: 4, items: [
+            OwnDishMath.item(name: T("shot.dish.rice"), grams: 300, kcal100: 350, protein100: 7),
+            MealItem(name: T("shot.dish.mince"), grams: 500, kcal: 1250, protein: 100, carbs: 0, fat: 95),
+            OwnDishMath.item(name: T("shot.dish.beans"), grams: 400, kcal100: 90, protein100: 6)
+        ]))
+        // Fortschrittsfotos für den Vergleich: neutrale Beispielbilder ohne Person (Gegenprüfung 29.11.), deutlich beschriftet.
+        for (offset, shade) in [(-28, 0.55), (-1, 0.75)] {
+            if let jpeg = neutralSample(shade: shade, label: T("photos.sample")), let name = ProgressPhotoFiles.standard.save(jpeg) {
+                context.insert(ProgressPhoto(date: calendar.date(byAdding: .day, value: offset, to: .now) ?? .now, fileName: name))
+            }
+        }
         try? context.save()
-        Achievements.evaluate(context: context, badges: badges, plan: plan)
+        Achievements.evaluate(context: context, badges: badges, plan: withTraining)
         badges.justUnlocked = nil
+    }
+
+    /// Schlichtes Beispielbild ohne Person: Farbverlauf, Rahmen wie ein Spiegel und die Aufschrift „Beispielbild“.
+    private static func neutralSample(shade: Double, label: String) -> Data? {
+        let size = CGSize(width: 600, height: 800)
+        let image = UIGraphicsImageRenderer(size: size).image { ctx in
+            let colors = [UIColor(white: shade, alpha: 1).cgColor, UIColor(red: 1, green: 0.62, blue: 0.4, alpha: 1).cgColor] as CFArray
+            if let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors, locations: [0, 1]) {
+                ctx.cgContext.drawLinearGradient(gradient, start: .zero, end: CGPoint(x: 0, y: size.height), options: [])
+            }
+            let frame = UIBezierPath(roundedRect: CGRect(x: 120, y: 90, width: 360, height: 560), cornerRadius: 40)
+            UIColor.white.withAlphaComponent(0.55).setStroke()
+            frame.lineWidth = 14
+            frame.stroke()
+            let text = NSAttributedString(string: label, attributes: [
+                .font: UIFont.systemFont(ofSize: 44, weight: .semibold), .foregroundColor: UIColor.white
+            ])
+            let box = text.size()
+            text.draw(at: CGPoint(x: (size.width - box.width) / 2, y: 700))
+        }
+        return image.jpegData(compressionQuality: 0.8)
+    }
+
+    /// Echte Beispielfotos (frei nutzbar, Quelle in `Resources/DemoPhotos/LIZENZEN.md`), falls im Paket vorhanden.
+    private static func demoPhoto(_ name: String) -> Data? {
+        guard let url = Bundle.main.url(forResource: name, withExtension: "jpg") else { return nil }
+        return try? Data(contentsOf: url)
     }
 }

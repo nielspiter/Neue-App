@@ -60,6 +60,14 @@ struct ItemsView: View {
 
 /// Einnahmen: verdient, Sparziel, Kennzahlen, Abzeichen.
 struct EarningsView: View {
+    private func weekStat(_ value: String, _ label: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(value).font(.system(.title3, weight: .semibold)).monospacedDigit()
+            Text(label).font(.caption).foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
     @Environment(\.theme) private var theme
     @Environment(BadgeStore.self) private var badges
     @Query(sort: \ClosetItem.createdAt) private var items: [ClosetItem]
@@ -96,10 +104,74 @@ struct EarningsView: View {
                             }
                         }
                     }
+                    let week = Selling.week(items)
+                    Card(padding: 16) {
+                        VStack(alignment: .leading, spacing: 10) {
+                            Text(T("week.title")).font(theme.heading(.headline))
+                            HStack(spacing: 0) {
+                                weekStat("\(week.added)", T("week.added"))
+                                weekStat("\(week.listed)", T("week.listed"))
+                                weekStat("\(week.sold)", T("week.sold"))
+                                weekStat(Money.format(week.earned), T("week.earned"))
+                            }
+                        }
+                    }
+                    // Statt Abzeichen: letzte Verkäufe mit Schätzung und erzieltem Preis (hilft beim nächsten Preis).
+                    let recent = items.filter { $0.soldPrice > 0 }.sorted { ($0.soldAt ?? .distantPast) > ($1.soldAt ?? .distantPast) }.prefix(5)
+                    if !recent.isEmpty {
+                        SectionHeader(T("recent.title"))
+                        Card(padding: 12) {
+                            VStack(spacing: 10) {
+                                ForEach(Array(recent)) { item in
+                                    HStack(spacing: 12) {
+                                        ItemThumb(data: item.photo, size: 40)
+                                        VStack(alignment: .leading, spacing: 2) {
+                                            Text(item.title).font(theme.font(.subheadline, weight: .semibold)).lineLimit(1)
+                                            Text(T("recent.line",
+                                                   item.analysis.map { Money.range($0.price) } ?? "–",
+                                                   Money.format(item.soldPrice)))
+                                                .font(theme.font(.caption)).foregroundStyle(.secondary).lineLimit(1)
+                                        }
+                                        Spacer(minLength: 0)
+                                        if let date = item.soldAt {
+                                            Text(date.formatted(.dateTime.day().month(.abbreviated)))
+                                                .font(theme.font(.caption)).foregroundStyle(.secondary)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    let months = Selling.monthly(items)
+                    if months.contains(where: { $0.sold > 0 }) {
+                        let top = max(months.map(\.earned).max() ?? 1, 1)
+                        Card(padding: 16) {
+                            VStack(alignment: .leading, spacing: 12) {
+                                Text(T("months.title")).font(theme.heading(.headline))
+                                HStack(alignment: .bottom, spacing: 10) {
+                                    ForEach(months) { month in
+                                        VStack(spacing: 6) {
+                                            Text(month.earned > 0 ? Money.format(month.earned) : " ")
+                                                .font(theme.font(.caption2)).monospacedDigit().foregroundStyle(.secondary)
+                                                .lineLimit(1).minimumScaleFactor(0.7)
+                                            RoundedRectangle(cornerRadius: 5, style: .continuous)
+                                                .fill(month.earned > 0 ? theme.accent : Color.secondary.opacity(0.15))
+                                                .frame(height: max(6, 90 * month.earned / top))
+                                            Text(month.month.formatted(.dateTime.month(.abbreviated)))
+                                                .font(theme.font(.caption2)).foregroundStyle(.secondary)
+                                        }
+                                        .frame(maxWidth: .infinity)
+                                    }
+                                }
+                                .frame(height: 130, alignment: .bottom)
+                            }
+                        }
+                        .accessibilityElement(children: .combine)
+                    }
                     HStack(spacing: 10) {
                         StatTile(value: "\(summary.soldCount)", label: T("earn.sold"), systemImage: "checkmark.circle.fill")
                         StatTile(value: Money.format(summary.averageSale), label: T("earn.average"), systemImage: "divide.circle.fill")
-                        StatTile(value: Money.format(summary.openValue), label: T("earn.open"), systemImage: "hanger")
+                        StatTile(value: Selling.sumText(items.filter { !$0.stage.isSold }.compactMap { Selling.stackPrice(of: $0) }) ?? Money.format(0), label: T("earn.open"), systemImage: "hanger")
                     }
                     if summary.openCount == 0 {
                         Card {
@@ -111,8 +183,6 @@ struct EarningsView: View {
                             }
                         }
                     }
-                    SectionHeader(T("earn.badges"), trailing: "\(badges.unlocked.count)/\(badges.all.count)")
-                    Card { BadgeGrid(store: badges) }
                 }
                 .padding(.horizontal, 20)
                 .padding(.bottom, 24)
@@ -128,11 +198,30 @@ struct ProfileScreen: View {
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
     @AppStorage(Achievements.goalKey) private var goalStored: Double = 0
+    @AppStorage(Selling.showPriceKey) private var showPrice = true
+    @AppStorage(Selling.shippingKey) private var shippingRaw = ""
+    @AppStorage("wiederwert.eveningRound") private var eveningRound = false
 
     var body: some View {
         NavigationStack {
-            CoreSettingsView(onDeleteAllData: deleteAll) {
+            CoreSettingsView(appSectionFirst: true, onDeleteAllData: deleteAll) {
                 Section {
+                    Toggle(T("profile.showPrice"), isOn: $showPrice)
+                    Picker(T("profile.shipping"), selection: $shippingRaw) {
+                        ForEach(ShippingChoice.allCases) { Text($0.title).tag($0.rawValue) }
+                    }
+                    Toggle(T("profile.evening"), isOn: $eveningRound)
+                        .onChange(of: eveningRound) { _, on in
+                            Task {
+                                if on, await Reminders.requestPermission() {
+                                    await Reminders.scheduleDaily(id: "wiederwert.evening", hour: 19, minute: 0,
+                                                                  title: T("evening.push.title"), body: T("evening.push.body"))
+                                } else {
+                                    Reminders.cancel(["wiederwert.evening"])
+                                    if on { eveningRound = false }
+                                }
+                            }
+                        }
                     Stepper(value: Binding(get: { goalStored > 0 ? goalStored : 100 }, set: { goalStored = $0 }), in: 25...5000, step: 25) {
                         HStack {
                             Text(T("profile.goal"))

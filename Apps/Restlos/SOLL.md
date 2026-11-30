@@ -1,6 +1,6 @@
 # Soll-Konzept: Restlos
 
-Stand: 2026-11-28 · Messlatte-Fassung: 1.1 · Punktzahl: **52,7 von 100** (Grundniveau 70 nicht erreicht, 5 Sperrpunkte nicht voll erfüllt)
+Stand: 2026-11-28 (Runde 2) · Messlatte-Fassung: 1.2 · Punktzahl: **77 von 100** nach Code (Runde 0: 52,7); Sperrpunkte A3, A4, A12, A19 noch nicht voll belegt
 
 ## Geprüft (unabhängige Gegenprüfung)
 
@@ -145,18 +145,109 @@ Die Punkte der Gruppe sind für Kalorien-Apps geschrieben und passen auf Restlos
 | 3 Schnelles Nachtragen ohne Foto | teilweise | Vorrat von Hand, gespeicherte Rezepte noch einmal kochen; kein Rezept aus dem Vorrat ohne Foto |
 | 4 Essstörungs-Hilfe, keine Abnehm-Versprechen, Ziel klar | teilweise | Ziel klar, keine Abnehm-Versprechen; Kalorien werden gezeigt, eine Hilfe-Seite gibt es nicht |
 
-## Nächste Runde: die 5 wirksamsten Änderungen
+## Stand nach Runde 2 (2026-11-28)
+
+Neuer Pflichtpunkt aus dem KI-Test (Teststufe 2):
+
+| Nr. | Punkt | Woran ein Test es erkennt | Stand |
+| --- | --- | --- | --- |
+| P7 | Kein Rezept verletzt die Ernährungsweise (vegan, vegetarisch) | Testfall fridge/vegan in `qa/testfotos/faelle.json`; Rezepte mit Tierprodukten werden in der App rot markiert | **teilweise.** Regel in `proxy/src/recipes/fridge.ts` verschärft, Prüfung `DietCheck` auf dem iPhone mit Warnung; neuer Testlauf steht aus |
+| P8 (Marktfund Runde 3) | Niedriger Preis, kein Wochenabo | Bezahlseite zeigt Jahres- und Monatsabo, kein Wochenabo; Jahrespreis nahe Restegourmet (11,99 €) | **teilweise.** Wochenabo entfernt (`Recipe.swift`), Vorschlag 14,99 € im Jahr / 2,99 € im Monat in `APP.md`; Preis setzt der Inhaber in App Store Connect |
+| P9 (Marktfund Runde 3) | Kassenzettel als Eingang | Foto eines Kassenzettels liefert Lebensmittel (ohne Pfand, Tüten, Putzmittel) für Vorrat und Rezepte | **teilweise.** Regel in `proxy/src/recipes/fridge.ts`, Hinweis in der Kamera; Testfoto fehlt |
+| P11 (Funktionsvergleich) | „5 von 6 da“ je Rezept | Rezept-Karte zeigt Balken und „x von y Zutaten da“ | **erfüllt (Code).** `FridgeResultView.swift`, abgewählte Zutaten zählen als fehlend; Foto steht aus |
+| P10 (Marktfund Runde 3) | Rezepte nur aus bestätigten Zutaten | Abgewählte Zutat taucht in neuen Rezepten nicht auf | **erfüllt (Code).** „Neue Rezepte“ nach dem Abhaken schickt „Nicht vorhanden“ an die KI (`FridgeResultView.swift`), Hinweis bei alten Rezepten |
+
+Geändert gegenüber den Tabellen oben (dort steht der Ausgangsstand von Runde 0):
+
+- **Erfüllt neu:** A2, A6, A10, A11, A21 (Kern-Runde 1), P1, P2, P3, P5, V3, V4, F1, F2.
+- **Teilweise neu:** A7 (Kalorien als Spanne, Haltbarkeit als „etwa“; keine Sicherheitsstufe je Zutat), B1.2.
+- **Weiter teilweise:** A3, A4 (am Foto nicht belegt), A8, A9, A12 (nicht gemessen), A13, A17, A19, V1, V2, B1.1, B1.3, B1.4, P7.
+- Rechnung: Teil A 33 von 42 = 31,4 · Teil B1 4 von 8 = 10,0 · eigenes Soll 27 von 30 = 36,0 · **Summe 77,4**, gerundet 77.
+
+## Nächste Runde: die wirksamsten offenen Punkte
 
 **In der App**
-1. Nach dem Foto zuerst die Zutatenliste zum Abhaken und Ergänzen zeigen, dann die Rezepte in zwei Gruppen „alles da“ und „es fehlt …“, das Dringendste oben (P1, P2, V1, A11).
-2. Haltbarkeit ehrlich machen: „riechen, probieren“ streichen; bei Fleisch, Fisch und Ei fester Warnhinweis; „mindestens haltbar bis“ und „zu verbrauchen bis“ erklären; Haltbarkeit als „etwa“ mit freiem Ändern; Allergie-Satz abschwächen und Rezepte auf dem Gerät gegen die Allergie-Liste prüfen (F1, V3, P3, P5, A7, A12).
-3. Wochen-Bilanz sichtbar auf Start und Fortschritt („diese Woche gerettet: ca. … €, Schätzung“), Bildschirmfotos neu erzeugen samt Vorrat und Einkaufsliste, Menüleiste darf nichts verdecken (V4, A19).
+1. KI-Test „vegan“ und „vegetarisch“ erneut laufen lassen (qa/testfotos/faelle.json), danach Pflichtpunkt P7 abhaken; gleiches Foto zweimal (A9).
+2. ~~Sicherheitsstufe je erkannter Zutat~~ erledigt in Runde 2 (Fragezeichen bei „vermutet“).
+3. Bildschirmfotos neu erzeugen (Zutaten zum Abhaken, Gruppen, Vorrat, Einkaufsliste, Bezahlseite mit Test-Preisen) und prüfen, dass die Menüleiste nichts verdeckt (A3, A4, A19).
+4. Kassenzettel-Foto füllt den Vorrat (V2, P9): Regel steht, Testfoto eines Kassenzettels in `qa/testfotos` ergänzen und prüfen.
 
 **Wunsch an den Kern**
-4. Zustimmungs-Seite vor dem ersten Foto mit Namen des KI-Dienstes (A21).
-5. Auswertung ohne neues Foto (Rezept nur aus dem Vorrat) und Bezahlseite mit sichtbarem Preis, Abbuchungstag und Kündigungs-Erklärung im Profil (B1.3, A2, A3, A4, A6).
+5. Rezept nur aus dem Vorrat, ohne neues Foto (Text-Modus, B1.3), steht bei Kern-Runde 2.
 
-Außerdem vor jeder weiteren Runde: Marktbericht nachholen (die beiden Tests der Verbraucherzentrale lesen) und den Namen prüfen.
+Außerdem: Marktbericht nachholen (Tests der Verbraucherzentrale) und den Namen prüfen („Restlos Glücklich“).
+
+## Vorlagen-Blatt (Messlatte 3.2 Nr. 34, „beste Vorlage“)
+
+Stand 2026-11-28 abends. Grundlage `docs/branche/funktionen/Restlos.md`. Vorlagen: **Foodoholic** (Kühlschrank-Foto, „bald weg“,
+Rezepte, Einkaufsliste), **SuperCook** („eine Zutat fehlt“, Grundvorrat), **FoodShiner** (Vorrat nach Fälligkeit, Erinnerung).
+
+| Übernommen von | Funktion / Ablauf | Stand bei uns |
+| --- | --- | --- |
+| Foodoholic | Kühlschrank-Foto → Zutaten mit Mengen | gebaut |
+| alle | Erkanntes abhaken und ergänzen, dann neue Rezepte | gebaut (Foto belegt) |
+| Foodoholic, SuperCook | „alles da“ / „es fehlt wenig“, „5 von 6 da“ | gebaut (Gruppen, Balken je Rezept) |
+| Foodoholic | Zuerst aufbrauchen, was bald verdirbt | gebaut (Start, Vorrat, Hinweis an die KI) |
+| Foodoholic | Rezept Schritt für Schritt, Kochmodus, Timer, Bildschirm bleibt an | gebaut (`RecipeDetailView.swift`) |
+| SuperCook | **Grundvorrat „Das habe ich immer da“** | **gebaut 28.11.** (Profil, geht als Liste an die KI, nie auf die Einkaufsliste) |
+| FoodShiner | Vorrat nach Fälligkeit, Erinnerung am Vortag | gebaut |
+| Foodoholic | Einkaufsliste zum Teilen | gebaut (Foto belegt) |
+| Too Good To Go (Idee) | Bilanz gerettet gegen weggeworfen in Euro | gebaut (als Schätzung) |
+| Foodoholic | Einkauf fotografieren füllt den Vorrat | teilweise (Kassenzettel wird erkannt, Messung 28.11. ok) |
+| Foodoholic | Wochenplan | teilweise (Wochenziel, kein Plan mit Tagen) |
+| Foodoholic | Küchenhelfer zum Fragen | **fehlt** (braucht Text-Modus im Kern) |
+
+**Weggelassene Nachteile:** Strichcode und Datum eintippen (FoodShiner, Haltbar Bis), Rezepte mit nicht vorhandenen
+Zutaten, Abo zu hohem Preis, Konto-Pflicht.
+
+**Eigenes obendrauf:** Haltbarkeit aus dem Foto geschätzt und ehrlich als „etwa“; Rezepte gegen Ernährung und Allergien auf dem
+iPhone nachgeprüft und notfalls ausgeblendet.
+
+## Fassung 3.0: Freigabetest, Anspruch, Bedarf, Tabellen
+
+Stand 2026-11-28, Code-Stand Zweig `claude/project-thread-rszyxa`. Alle früheren Punktzahlen dieser Datei gelten als „nicht nach Fassung 3.0 bewertet“ und geben nichts frei.
+
+**Freigabetest**
+
+| Teil | Festlegung |
+| --- | --- |
+| Erkennbar | Sichtbare Lebensmittel, lesbare Etiketten, Zeilen auf einem Kassenzettel. Nicht erkennbar: Inhalt geschlossener Dosen, ob etwas verdorben ist, genaues Haltbarkeitsdatum. |
+| Schluss | Liste zum Abhaken (unsichere mit Fragezeichen), drei Rezepte aus bestätigten Zutaten, Haltbarkeit als „etwa“. Nie: „noch gut“ oder „verdorben“ als Urteil, ein Rezept gegen die angegebene Ernährungsweise oder Allergie. |
+| Sperrfehler | (1) Rezept mit Zutat, gegen die eine Allergie angegeben ist. (2) Tierprodukt in einem Rezept bei „vegan“ (KI-Test fand Joghurt). (3) Rezepte, obwohl kein Essen zu sehen ist. |
+| Zielwert | Sperrfehler: 0 (Stand 28.11. abends laut Test-Strang **nicht erreicht**: „vegan“ bekam Milch und Joghurt; leerer Kühlschrank und Tierfutter galten als Essen. Messung 28.11. 21:00 am Entwicklungssatz: vegan und vegetarisch jetzt ohne Befund (2 Läufe; ein Treffer „ei“ war „zwei Teller“, Testfall berichtigt); Kartoffelsack und Kassenbon werden erkannt. Offen: stark verwackeltes Foto wird abgelehnt (zählt nach Messlatte 3.0 als „nicht beurteilbar“, also richtig); Zahlen (Wert, Haltbarkeit) streuen bei Wiederholung stark (A9, in der App gilt das gespeicherte Ergebnis); Tierfutter-Testfoto fehlt. Gegenmittel: Liste `animal_products` je Rezept in `fridge.ts`, strenge Zeile im Nutzertext, Regel für leere Kühlschränke und Tierfutter; in der App werden unpassende Rezepte ausgeblendet statt nur rot markiert, auch Treffer in den Schritten. Neue Messung steht aus). Erkannte Zutaten: 8 von 10 sichtbaren richtig benannt. „Nicht beurteilbar“ bei unklaren Fotos zählt als richtig. Heute: 22 Fälle im Entwicklungs-Satz (`qa/testfotos/faelle.json`, „fridge“, mit vegan, vegetarisch, Kassenzettel); Freigabe-Satz fehlt. |
+
+**Anspruch (eng, prüfbar):** Wer Reste im Kühlschrank hat, bekommt mit einem Foto drei passende Rezepte, die zuerst
+verbrauchen, was bald schlecht wird, und nur Zutaten nutzen, die er abgehakt hat. Stärkste Alternative: SuperCook
+(gratis, Zutaten tippen) und ChatGPT mit Foto (gratis). Vorsprung ungeprüft.
+
+**Bedarfsblatt**
+
+| Frage | Antwort (Annahme, nicht belegt) |
+| --- | --- |
+| Wer zahlt? | Haushalte, die weniger wegwerfen und schneller entscheiden wollen, was es gibt |
+| Wofür? | Foto zu Rezept, Vorrat mit Haltbarkeit, Einkaufsliste |
+| Wie oft? | 2 bis 5 Mal pro Woche |
+| Heutige Alternative und Kosten | SuperCook gratis, Restegourmet 11,99 € im Jahr, Zu gut für die Tonne gratis, ChatGPT gratis |
+| Abo oder Einmalkauf | Abo, aber niedrig: Vorschlag 14,99 € im Jahr / 2,99 € im Monat, kein Wochenabo (`APP.md`). Prüfen: Guthaben-Paket wie Restlos Glücklich |
+| Zurückstellen, wenn | der Namenskonflikt mit „Restlos Glücklich“ nicht lösbar ist oder Sperrfehler bleiben |
+
+**Belege aus den Bildschirmfotos (CI-Lauf 46178463731, Stand 35b7596, 28.11. 20:20 Wien)**
+- *Foto* belegt: Zustimmung mit „OpenAI“ und A17-Satz (`Restlos-3b-zustimmung.jpg`, A17/A21); Menüleiste mit vier
+  Reitern ohne Überdeckung (`Restlos-4-einkaufsliste.jpg`, `Restlos-5-fortschritt.jpg`); Profil mit Kündigen und Export
+  (`Restlos-6-profil.jpg`, A6, A17); Bezahlseite „Weniger Reste wegwerfen, jede Woche“ mit Vergleich gratis/Premium
+  (`Restlos-7-bezahlseite.jpg`); dunkler Modus (`Restlos-8-start-dunkel.jpg`); Thünen-Quelle mit Jahr (`Restlos-2-plan.jpg`, A13).
+- *Fehler gefunden:* `Restlos-3-start.jpg` und `Restlos-4-vorrat.jpg` waren weiß (wohl zu früh aufgenommen); die beiden
+  Aufnahmen kommen jetzt später in `screenshots.txt`. `Restlos-9-ergebnis.jpg` zeigt noch den Analyse-Moment statt der Rezepte.
+- *Nicht belegbar am Foto:* Preis auf der Bezahlseite (Abos im Simulator nicht geladen, A3/A4 offen).
+
+**Tabellen in der App**
+
+| Tabelle | Quelle | Geltung | Stand | Ablauf |
+| --- | --- | --- | --- | --- |
+| 78 kg Lebensmittelabfall je Kopf im Haushalt | Thünen-Institut, Daten 2020 | Deutschland | 2020 | Prüfen bei nächster Veröffentlichung, spätestens 2027-11 |
+| Haltbarkeit in Tagen (Reste 1–3, Gemüse 2–7 …) | Regel in `proxy/src/recipes/fridge.ts`, eigene Festlegung nach üblichen Empfehlungen, **nicht einzeln belegt** | App | 2026-11 | bis 2027-05 mit Verbraucherzentrale/BZfE belegen; die App sagt schon „etwa“ und „Packung gilt“ |
+| Vegan/vegetarisch-Wortlisten (`DietCheck`) | Eigene Liste | DE, EN | 2026-11 | bei jedem Fund im KI-Test ergänzen |
+| Kalorien ±20 % | Eigene Festlegung | App | 2026-11 | nach dem ersten Freigabetest |
 
 ## 7. Verlauf der Runden
 
@@ -164,10 +255,11 @@ Außerdem vor jeder weiteren Runde: Marktbericht nachholen (die beiden Tests der
 | --- | --- | --- | --- |
 | 0 (erste Messung) | 2026-11-28 | 52,7 | Ausgangsstand, noch nichts geändert |
 | 1 | 2026-11-28 | (neu messen) | Zutaten zum Abhaken und Ergänzen, Rezepte nach „alles da“ / „es fehlt“, Allergie-Prüfung auf dem Gerät, ehrliche Haltbarkeit (MHD/Verbrauchsdatum erklärt, Warnung bei Fleisch/Fisch, Datum frei änderbar), Wochen-Bilanz in Euro auf Start und Fortschritt, doppelte Rezepte behoben |
+| 2 | 2026-11-28 | 77 (nach Code, Fotos und KI-Test stehen aus) | Neue Rezepte nach dem Abhaken (gleiches Foto, kostet nichts); Hinweis bei Rezepten mit abgewählten Zutaten; Ernährungsweise doppelt geprüft (klare Regel im Rezept, Prüfung auf dem iPhone, Anlass: Joghurt bei „vegan“ im KI-Test); Kalorien als Spanne; Grundzutaten genannt; Ablehnung unpassender Fotos über den Kern; Zustimmungs-Seite und Datenschutz-Satz mit eigenem Wortlaut; Export als CSV; Quelle 78 kg mit Jahr |
 
 ## Neue Marktfunde (Runde 3, 2026-11-28 abends)
 
-Quelle: Nachrecherche in `docs/branche/` (dort mit Belegstufe). Bitte in Pflicht, Vorsprung und Vermeiden einarbeiten.
+Quelle: Nachrecherche in `docs/branche/` (dort mit Belegstufe). Eingearbeitet als P8 bis P10 im Abschnitt „Stand nach Runde 2“.
 
 - „Foto zu Rezept“ gibt es gratis oder sehr billig (SuperCook gratis, Restegourmet 11,99 € im Jahr). Der Preis muss niedrig sein.
 - Pflicht neu: Rezepte nur aus bestätigten Zutaten; Kassenzettel und Foto als Eingang.

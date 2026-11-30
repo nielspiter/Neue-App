@@ -14,22 +14,30 @@
    "colors": "improve",
    "coherence": "improve",
    "occasion_match": "improve",
-   "colors_why": "Es sind keine Kleidungsstücke erkennbar, daher keine Farbbeurteilung möglich.",
-   "coherence_why": "Im Bild ist kein Outfit zu sehen, nur Gebäude und Umgebung.",
-   "occasion_why": "Ohne sichtbare Kleidung lässt sich kein Anlass beurteilen.",
+   "colors_why": "Im Bild sind keine Kleidungsstücke zu sehen, sondern nur Gebäude und ein Garten.",
+   "coherence_why": "Ohne sichtbare Kleidung lässt sich die Kombination nicht beurteilen.",
+   "occasion_why": "Es ist kein Outfit erkennbar, daher ist keine Anlassbewertung möglich.",
    "confidence": "low",
-   "summary": "Ich sehe in diesem Bild keine Kleidung oder Schuhe. Bitte lade ein Foto hoch, auf dem das Outfit klar sichtbar ist."
+   "summary": "Ich sehe hier kein sichtbares Outfit. Wenn du dein Outfit bewerten lassen möchtest, lade bitte ein Foto hoch, auf dem die Kleidung klar zu sehen ist."
   },
-  "strengths": [],
+  "strengths": [
+   "Das Bild ist scharf genug für die Umgebung.",
+   "Die Szene ist gut beleuchtet."
+  ],
   "improvements": [
    {
-    "tip": "Mach ein Foto, auf dem die ganze Person und das gesamte Outfit zu sehen sind.",
+    "tip": "Bitte ein Foto hochladen, auf dem dein Outfit vollständig sichtbar ist.",
     "swap_from": "",
-    "swap_to": "Mehr Abstand und helleres Licht"
+    "swap_to": ""
+   },
+   {
+    "tip": "Am besten frontal, mit mehr Abstand und ohne starke Schatten fotografieren.",
+    "swap_from": "",
+    "swap_to": ""
    }
   ],
   "pairings": [],
   "care_tip": "",
-  "note": "Im Bild ist nur eine Umgebung/Architektur zu sehen, keine Kleidung."
+  "note": "Auf dem Foto sind keine Kleidungsstücke, Schuhe oder Taschen erkennbar."
  }
 }

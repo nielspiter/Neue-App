@@ -9,11 +9,11 @@
   "is_clothing": true,
   "items": [
    {
-    "name": "Gemusterte Schuhe mit Keilabsatz",
+    "name": "Verzierte Keil-Schuhe",
     "category": "shoes",
     "color_name": "Türkis und Pink",
-    "color_hex": "#4FB7B3",
-    "pattern": "floral",
+    "color_hex": "#4FC3C7",
+    "pattern": "striped",
     "material": "",
     "formality": 2,
     "warmth": "light",
@@ -28,42 +28,38 @@
   "detected_occasion": "festive",
   "rating": {
    "verdict": "Auffällig und kreativ",
-   "colors": "good",
+   "colors": "strong",
    "coherence": "good",
    "occasion_match": "good",
-   "colors_why": "Das Türkis, Pink und Blau harmonieren lebendig und wirken bewusst kombiniert.",
-   "coherence_why": "Die dekorative Verarbeitung und der ungewöhnliche Schnitt ziehen als Statement-Piece zusammen.",
-   "occasion_why": "Die Schuhe passen gut zu einem kreativen oder festlichen Look, weniger zu formellen Anlässen.",
+   "colors_why": "Das Türkis, Pink und Blau bilden einen sehr lebendigen, harmonischen Farbkontrast.",
+   "coherence_why": "Die verspielte Verzierung und die Keilform wirken stimmig zusammen und geben dem Look eine klare Richtung.",
+   "occasion_why": "Für festliche oder kreative Anlässe passt der ausdrucksstarke Schuh gut, im Alltag wirkt er eher besonders als schlicht.",
    "confidence": "medium",
-   "summary": "Das ist ein sehr auffälliges, kunstvolles Schuh-Statement. Die Farbkombination wirkt stimmig und hat viel Charakter."
+   "summary": "Die Schuhe wirken sehr individuell und farblich spannend. Das ist ein kreativer Blickfang mit klarer festlicher Tendenz."
   },
   "strengths": [
-   "Sehr individuelle Optik mit starkem Wiedererkennungswert.",
-   "Die Farben wirken lebendig und gut aufeinander abgestimmt.",
-   "Als Statement-Piece bringt es viel Persönlichkeit in ein Outfit."
+   "Sehr auffällige, lebendige Farbkombination",
+   "Verspielte Details geben Charakter",
+   "Die Form wirkt bewusst gestaltet"
   ],
   "improvements": [
    {
-    "tip": "Kombiniere sie mit schlichteren Teilen, damit die Schuhe im Mittelpunkt bleiben.",
-    "swap_from": "",
-    "swap_to": "Einfache einfarbige Kleidung in ruhigeren Tönen"
+    "tip": "Für einen ruhigeren Gesamtlook mit einfarbigen Basics kombinieren",
+    "swap_from": "Verzierte Keil-Schuhe",
+    "swap_to": "schlichte neutrale Schuhe"
    }
   ],
   "pairings": [
    {
-    "owned_piece": "Weiße Hose",
-    "idea": "Für einen frischen, ruhigen Kontrast."
+    "owned_piece": "Jeans",
+    "idea": "Für einen lässigen Kontrast zur starken Schuhoptik."
    },
    {
-    "owned_piece": "Schwarzes Kleid",
-    "idea": "Damit die Schuhe als Blickfang wirken."
-   },
-   {
-    "owned_piece": "Jeansjacke",
-    "idea": "Für einen lässigen, kreativen Stil."
+    "owned_piece": "Einfarbiges Kleid",
+    "idea": "Damit die Schuhe als Highlight wirken können."
    }
   ],
-  "care_tip": "Am besten trocken reinigen oder vorsichtig punktuell säubern, damit die Verzierungen geschützt bleiben.",
-  "note": "Es ist nur das Schuhpaar sichtbar, kein komplettes Outfit."
+  "care_tip": "Am besten vorsichtig reinigen und die Verzierung nicht stark reiben.",
+  "note": "Es ist nur ein Schuhpaar zu sehen, daher bewerte ich nur dieses Stück."
  }
 }

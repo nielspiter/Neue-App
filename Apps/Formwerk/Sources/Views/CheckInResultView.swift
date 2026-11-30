@@ -16,11 +16,17 @@ struct CheckInResultView: View {
     let isDemo: Bool
     let onDone: () -> Void
     let onRetake: () -> Void
+    var canReanalyze = false
+    var reanalyze: ([String: String]) -> Void = { _ in }
 
     @State private var saveWeight = false
     @State private var weight: Double = 75
     @State private var saved = false
     @State private var celebrate = false
+    @State private var showCorrection = false
+    @AppStorage(CheckInReminder.storageKey) private var remindNext = false
+    /// Die Frage nach der Erinnerung nur zeigen, solange sie noch aus ist (beim ersten Speichern anbieten).
+    @State private var offerReminder = !CheckInReminder.isOn
 
     private var plan: BodyPlan? { planStore.plan }
     private var hideNumbers: Bool { plan?.hideBodyFat ?? false }
@@ -39,6 +45,17 @@ struct CheckInResultView: View {
             if celebrate { ConfettiView() }
         }
         .screenBackground()
+        .sheet(isPresented: $showCorrection) {
+            CorrectionSheet(
+                title: T("correct.title"),
+                fields: [
+                    CorrectionField(label: T("correct.hidden"), placeholder: T("correct.hidden.ph")),
+                    CorrectionField(label: T("correct.training"), placeholder: T("correct.training.ph"))
+                ]
+            ) { changes in
+                reanalyze(changes)
+            }
+        }
         .onAppear {
             if let last = previous?.weightKg, last > 0 { weight = last } else { weight = plan?.weightKg ?? 75 }
         }
@@ -102,6 +119,15 @@ struct CheckInResultView: View {
                     }
                 }
                 regionsCard
+                if canReanalyze, !saved {
+                    Button {
+                        showCorrection = true
+                    } label: {
+                        Label(T("correct.open"), systemImage: "text.badge.plus")
+                    }
+                    .font(theme.font(.subheadline, weight: .semibold))
+                    .foregroundStyle(theme.accent)
+                }
                 if !analysis.focus.isEmpty {
                     SectionHeader(needsCare ? T("result.focus.care") : T("result.focus"))
                     ForEach(Array(analysis.focus.prefix(3).enumerated()), id: \.offset) { index, focus in
@@ -121,6 +147,7 @@ struct CheckInResultView: View {
                     }
                 }
                 weightCard
+                reminderCard
                 if isDemo { DemoPill() }
                 Text(T("result.estimate")).font(theme.font(.footnote)).foregroundStyle(.secondary)
                 MedicalDisclaimer()
@@ -178,13 +205,13 @@ struct CheckInResultView: View {
         Card(padding: 20) {
             VStack(alignment: .leading, spacing: 12) {
                 if hideNumbers {
-                    Text(T("result.formIndex")).font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.secondary)
-                    HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        CountUp(analysis.formIndex, fractionDigits: 1, font: .system(size: 60, weight: .heavy, design: theme.fontDesign))
-                            .foregroundStyle(theme.gradient)
-                        Text("/ 10").font(theme.font(.title3, weight: .semibold)).foregroundStyle(.secondary)
-                    }
-                    Text(T("result.formIndex.d")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                    // Ohne Körperfett-Zahl: Stärken in Worten statt einer Note für den Körper.
+                    Text(T("result.strengths.title")).font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.secondary)
+                    let top = analysis.visibleRegions.filter { RegionLevel(score: $0.score) == .ahead }.map { BodyRegion.title(for: $0.region) }
+                    Text(top.isEmpty ? T("result.strengths.none") : top.joined(separator: " · "))
+                        .font(theme.heading(.title2))
+                        .foregroundStyle(theme.gradient)
+                        .fixedSize(horizontal: false, vertical: true)
                 } else {
                     Text(T("result.bodyFat")).font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.secondary)
                     HStack(alignment: .firstTextBaseline, spacing: 4) {
@@ -205,18 +232,9 @@ struct CheckInResultView: View {
     }
 
     private var confidence: some View {
-        let (text, icon, tint): (String, String, Color) = {
-            switch analysis.confidence {
-            case "high": return (T("conf.high"), "checkmark.shield.fill", .green)
-            case "low": return (T("conf.low"), "questionmark.circle.fill", .orange)
-            default: return (T("conf.medium"), "shield.lefthalf.filled", .blue)
-            }
-        }()
-        return VStack(alignment: .leading, spacing: 6) {
-            InfoPill(text, systemImage: icon, tint: tint)
-            if !analysis.note.isEmpty {
-                Text(analysis.note).font(.footnote).foregroundStyle(.secondary)
-            }
+        VStack(alignment: .leading, spacing: 6) {
+            ConfidenceBadge(Confidence(analysis.confidence), reason: analysis.note.isEmpty ? nil : analysis.note, style: .meter)
+            SourceNote(.estimated)
         }
     }
 
@@ -244,6 +262,22 @@ struct CheckInResultView: View {
                               previous: previous?.score(for: rating.region), comment: rating.comment)
                 }
                 Text(T("result.regions.d")).font(.caption).foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    /// Erinnerung an den nächsten Termin im eigenen Rhythmus (Soll P4, Messlatte B3.2).
+    @ViewBuilder
+    private var reminderCard: some View {
+        if offerReminder, let plan {
+            Card {
+                VStack(alignment: .leading, spacing: 6) {
+                    Toggle(isOn: $remindNext) {
+                        Text(T("result.remind", CheckInReminder.date(plan: plan, last: .now).formatted(.dateTime.weekday(.wide).day().month(.wide))))
+                            .font(theme.font(.subheadline, weight: .semibold))
+                    }
+                    Text(T("result.remind.d", plan.rhythmWeeks)).font(.caption).foregroundStyle(.secondary)
+                }
             }
         }
     }
@@ -299,6 +333,10 @@ struct CheckInResultView: View {
             core.notePositiveMoment()
         }
         Achievements.evaluate(context: context, badges: badges, plan: planStore.plan)
+        Task {
+            // Nächster Termin ab heute; fragt beim ersten Mal nach der Erlaubnis für Mitteilungen.
+            if !(await CheckInReminder.reschedule(plan: planStore.plan, last: .now)) { remindNext = false }
+        }
         Task {
             try? await Task.sleep(nanoseconds: celebrate ? 2_000_000_000 : 900_000_000)
             onDone()

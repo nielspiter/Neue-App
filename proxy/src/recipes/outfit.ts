@@ -46,6 +46,13 @@ export const recipe: AnalysisRecipe = {
     pairings: arr(obj({ owned_piece: str, idea: str })),
     care_tip: str,
     note: str,
+    answer: str,
+    buy_check: obj({
+      verdict: oneOf("worth_it", "similar_owned", "few_matches", "unsure", "not_asked"),
+      combines_with: arr(str),
+      similar_owned: arr(str),
+      why: str,
+    }),
   }),
   system: (language) => `You are the personal stylist inside a wardrobe app. The user photographs either a whole outfit they are wearing (mode "outfit") or a single clothing item lying flat or on a hanger (mode "piece").
 
@@ -61,21 +68,26 @@ What to return:
 - items[].owned_match: if the user sent a wardrobe list and this item is very likely the same piece as one in the list (same type, colour and details), copy that owned name exactly; otherwise an empty string. Do not match merely similar pieces.
 - colors_why, coherence_why, occasion_why: one short sentence each that names the concrete pieces behind that rating ("because ...").
 - confidence: "high" only if all pieces are clearly visible in good light; "medium" if some are cropped, dark or small; "low" if you had to guess. Never claim more than the photo shows.
-- verdict: a short headline of at most 6 words.
+- verdict: a short neutral headline of at most 6 words that names the look (e.g. "White shirt with light jeans"), never a grade, praise or judgement.
 - summary: 1 or 2 friendly sentences.
 - strengths: 2 or 3 concrete things that work.
 - improvements: 1 to 3 small, practical changes. swap_from is the visible piece to change (or an empty string to add something), swap_to the replacement. Prefer pieces from the user's wardrobe list when one fits, and then use its name exactly.
 - pairings: 2 to 4 combinations. If the user sent a wardrobe list, combine the photographed pieces ONLY with pieces from that list, and copy owned_piece exactly as written there. Without a list, suggest common basics and set owned_piece to the basic's name.
 - care_tip: one short sentence on caring for this kind of garment, or an empty string.
 - note: one short sentence on what made the assessment uncertain (light, crop, blur), or an empty string.
+- buy_check: only in mode "buy" (the user is in a shop and considers buying the photographed piece). Judge it ONLY against the user's wardrobe list: combines_with = owned pieces (names copied exactly) it clearly goes with; similar_owned = owned pieces that do almost the same job (same type and similar colour). verdict: "worth_it" if it combines with at least three owned pieces and nothing similar is owned; "similar_owned" if a very similar piece is already owned; "few_matches" if it combines with fewer than three; "unsure" without a wardrobe list or if the photo is unclear. why: one short sentence naming the pieces. Never judge price, brand or quality, never say "buy it" or "don't buy it" as an order; the user decides. In other modes return verdict "not_asked", empty lists and an empty why.
+- answer: only if the user asks a follow-up question about this photo: answer it in 2 to 4 friendly, concrete sentences about the clothes (same rules: no body comments, no shop or brand tips, prefer pieces from the wardrobe list). Keep the rest of the analysis consistent with your earlier result if one is given. Without a question, an empty string.
+- If the user sends corrections, they describe the same photo: trust them over what you see, use the corrected name, type, colour and material for those pieces, leave out pieces marked as not in the photo, set their confidence to "sure", and rate the outfit again with them.
 
 Respect the user's preferred style but do not force it. Never recommend buying something specific from a brand or shop. Write all text in ${languageName(language)}.`,
   userText: (ctx) => {
-    const mode = ctx.mode === "piece" ? "piece" : "outfit";
+    const mode = ctx.mode === "piece" || ctx.mode === "buy" ? ctx.mode : "outfit";
     const lines = [
-      mode === "piece"
-        ? "Mode: piece. Identify this single item for my wardrobe and show how it combines with what I own."
-        : "Mode: outfit. Rate the outfit I am wearing (clothes only).",
+      mode === "buy"
+        ? "Mode: buy. I am thinking about buying this single item. Check it against what I already own."
+        : mode === "piece"
+          ? "Mode: piece. Identify this single item for my wardrobe and show how it combines with what I own."
+          : "Mode: outfit. Rate the outfit I am wearing (clothes only).",
     ];
     if (ctx.occasion) lines.push(`Occasion: ${ctx.occasion}.`);
     if (ctx.weather) lines.push(`Weather today: ${ctx.weather}.`);
@@ -84,6 +96,9 @@ Respect the user's preferred style but do not force it. Never recommend buying s
     if (ctx.goal) lines.push(`My goal: ${ctx.goal}.`);
     if (ctx.wardrobe) lines.push(`My wardrobe (combine only with these): ${ctx.wardrobe}.`);
     if (ctx.description) lines.push(`I add: "${ctx.description}".`);
+    if (ctx.previous) lines.push(`Your earlier result for this photo: ${ctx.previous}.`);
+    if (ctx.question) lines.push(`My follow-up question: "${ctx.question}"`);
+    if (ctx.corrections) lines.push(`My corrections to the pieces you found (trust these over the photo): ${ctx.corrections}.`);
     return lines.join("\n");
   },
 };

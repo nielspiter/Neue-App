@@ -1,6 +1,7 @@
 import SwiftUI
 import SwiftData
 import PhotoCore
+import PhotoCoreShared
 
 /// Start: Pflege-Routine für heute, Kalenderblatt mit dem nächsten Check, letzter Stand als Kopfkarte.
 struct TodayView: View {
@@ -16,8 +17,17 @@ struct TodayView: View {
     let onTimeline: () -> Void
 
     private var plan: HairPlan? { planStore.plan }
-    private var latest: HairCheck? { checks.first }
+    private var latest: HairCheck? { checks.first { !$0.isImported } }
     private var routine: [CareItem] { plan?.routine ?? [] }
+
+    /// Für das Startbildschirm-Widget: nächster Check und heute Abgehaktes, gleiche Rechnung wie die Karten hier.
+    private var widgetValues: HairWidgetValues? {
+        guard let plan else { return nil }
+        let doneToday = Set(logs.filter { Calendar.current.isDateInToday($0.date) }.map(\.itemID))
+        return HairWidgetValues(nextCheck: plan.nextCheck(after: latest?.date),
+                                routineDone: routine.filter { doneToday.contains($0.id) }.count,
+                                routineTotal: routine.count)
+    }
 
     var body: some View {
         NavigationStack {
@@ -30,18 +40,19 @@ struct TodayView: View {
                     } else if plan?.suggestsDoctor == true {
                         DoctorCard(text: T("doctor.sudden"))
                     }
-                    routineCard
                     if let latest {
                         snapshot(latest)
                     }
+                    routineCard
                     MedicalDisclaimer(text: T("disclaimer")).padding(.top, 4)
                 }
                 .padding(.horizontal, 20)
-                .padding(.bottom, 110)
+                .padding(.bottom, 24)
             }
             .screenBackground()
             .navigationTitle(T("tab.today"))
             .navigationBarTitleDisplayMode(.inline)
+            .onChange(of: widgetValues, initial: true) { _, values in values?.write(to: HairWidget.store) }
         }
     }
 
@@ -97,12 +108,12 @@ struct TodayView: View {
                         .font(theme.font(.caption))
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
+                    // Kein eigener Knopf: der schwebende Haar-Check-Knopf unten ist der einzige Hauptknopf.
                     if due {
-                        Button(action: onCheck) {
-                            Label(latest == nil ? T("today.first.cta") : T("today.due.cta"), systemImage: "camera.aperture")
-                        }
-                        .buttonStyle(.primary)
-                        .padding(.top, 2)
+                        Label(T("today.due.hint"), systemImage: "arrow.down")
+                            .font(theme.font(.caption, weight: .semibold))
+                            .foregroundStyle(theme.accent)
+                            .padding(.top, 2)
                     }
                 }
                 .padding(16)
@@ -151,12 +162,12 @@ struct TodayView: View {
         Button(action: onTimeline) {
             Card {
                 HStack(spacing: 16) {
-                    ScalpMap(density: { check.density($0) })
-                        .frame(width: 96)
+                    ZonePhoto(data: check.photo, cornerRadius: 14)
+                        .frame(width: 72, height: 96)
                     VStack(alignment: .leading, spacing: 6) {
                         Text(T("today.last", check.date.shortDay)).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                         if let analysis = check.analysis {
-                            VerdictText(verdict: HairMath.verdict(from: checks.dropFirst().first?.analysis, to: analysis))
+                            VerdictText(verdict: HairMath.verdict(from: checks.filter { $0.date < check.date }.latestReliable?.analysis, to: analysis))
                                 .font(.system(.title3, design: theme.fontDesign).weight(.semibold))
                                 .foregroundStyle(theme.gradient)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -164,6 +175,8 @@ struct TodayView: View {
                         if let analysis = check.analysis, analysis.hasStage {
                             InfoPill(T("today.stage", analysis.hairScale.title, analysis.stageText), systemImage: "chart.bar.xaxis", tint: theme.accent)
                         }
+                        Label(T("today.last.open"), systemImage: "square.2.layers.3d")
+                            .font(.caption.weight(.semibold)).foregroundStyle(theme.accent)
                     }
                     Spacer(minLength: 0)
                     Image(systemName: "chevron.right").foregroundStyle(.secondary)
@@ -178,6 +191,8 @@ struct TodayView: View {
         if let existing = logs.first(where: { $0.itemID == item.id && Calendar.current.isDateInToday($0.date) }) {
             context.delete(existing)
             try? context.save()
+            let stillDone = logs.contains { $0 !== existing && Calendar.current.isDateInToday($0.date) }
+            Task { await CareReminder.refresh(doneToday: stillDone) }
             return
         }
         let before = HairMath.weekProgress(routine: routine, logs: logs)
@@ -189,5 +204,7 @@ struct TodayView: View {
             core.notePositiveMoment()
         }
         Achievements.evaluate(context: context, badges: badges, plan: plan)
+        // Heute abgehakt: heute Abend keine Erinnerung mehr.
+        Task { await CareReminder.refresh(doneToday: true) }
     }
 }

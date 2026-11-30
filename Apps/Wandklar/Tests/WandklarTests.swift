@@ -1,4 +1,5 @@
 import XCTest
+import SwiftData
 import PhotoCore
 @testable import Wandklar
 
@@ -62,13 +63,22 @@ final class WandklarTests: XCTestCase {
     }
 
     func testGrowthTrend() {
-        XCTAssertEqual(Growth.trend(previous: 500, latest: 650), .growing)
-        XCTAssertEqual(Growth.trend(previous: 500, latest: 540), .stable)
-        XCTAssertEqual(Growth.trend(previous: 500, latest: 300), .shrinking)
+        // Selbst gemessen: ab 20 % Unterschied größer oder kleiner, mit Prozent.
+        XCTAssertEqual(Growth.trend(previous: 500, latest: 650, previousMeasured: true, latestMeasured: true), .growing)
+        XCTAssertEqual(Growth.trend(previous: 500, latest: 540, previousMeasured: true, latestMeasured: true), .stable)
+        XCTAssertEqual(Growth.trend(previous: 500, latest: 300, previousMeasured: true, latestMeasured: true), .shrinking)
+        XCTAssertEqual(Growth.percentChange(previous: 400, latest: 500, previousMeasured: true, latestMeasured: true), 25)
+        // Aus Fotos geschätzt: nur ein Wechsel der Größenklasse zählt, nie eine Prozentzahl.
+        XCTAssertEqual(Growth.trend(previous: 500, latest: 650), .stable) // beide etwa DIN A4
+        XCTAssertEqual(Growth.trend(previous: 500, latest: 1500), .growing)
+        XCTAssertEqual(Growth.trend(previous: 500, latest: 100), .shrinking)
+        XCTAssertNil(Growth.percentChange(previous: 400, latest: 500))
         XCTAssertEqual(Growth.trend(previous: 500, latest: 0), .gone)
         XCTAssertEqual(Growth.trend(previous: 0, latest: 0), .unknown)
-        XCTAssertEqual(Growth.percentChange(previous: 400, latest: 500), 25)
-        XCTAssertNil(Growth.percentChange(previous: 0, latest: 500))
+        XCTAssertNil(Growth.percentChange(previous: 0, latest: 500, previousMeasured: true, latestMeasured: true))
+        // Ohne Messung keine Zahl in cm², nur Worte.
+        XCTAssertFalse(AreaText.label(560, measured: false).contains("cm"))
+        XCTAssertTrue(AreaText.label(560, measured: true).contains("560"))
     }
 
     func testCauseCheckShiftsTheEstimate() {
@@ -163,6 +173,18 @@ final class WandklarTests: XCTestCase {
         XCTAssertTrue(text.contains("Dunkle Flecken auf der Tapete."))
         XCTAssertTrue(text.contains("3"))
         XCTAssertFalse(text.contains("%@"))
+        // Nr. 37: Kein Text geht ohne Vorbehalt hinaus. Verdacht statt Tatsache, Fläche ohne Scheinzahl.
+        XCTAssertTrue(text.contains(T("letter.reservation")))
+        XCTAssertTrue(text.contains(T("letter.subject")))
+        XCTAssertFalse(text.contains("600"))
+        let measured = DefectLetter.text(DefectLetter.Input(
+            roomTitle: "Bad", label: "", description: "", firstSeen: .now, photoCount: 1, trend: .unknown,
+            areaCm2: 600, areaMeasured: true))
+        XCTAssertTrue(measured.contains("600"))
+        XCTAssertTrue(measured.contains(T("letter.reservation")))
+        for kind in FindingKind.allCases where kind != .other {
+            XCTAssertNotEqual(kind.suspectedTitle, kind.title, "\(kind) braucht einen Vorbehalt")
+        }
     }
 
     func testAreaTexts() {
@@ -175,5 +197,112 @@ final class WandklarTests: XCTestCase {
         let context = AppRecipe.context(answers: OnboardingAnswers(values: ["housing": "rent", "household": "kids,none"]))
         XCTAssertEqual(Set(context.keys), ["housing", "sensitive"])
         XCTAssertEqual(context["sensitive"], "baby or small children")
+    }
+
+    // MARK: Runde 1: ehrlicher Befund
+
+    func testAlternativesExcludeTheMainFinding() throws {
+        var analysis = try demo()
+        XCTAssertEqual(analysis.alternatives.count, 2)
+        analysis.alternativesRaw?.append(Alternative(kind: "mold", tellApart: "gleich"))
+        XCTAssertEqual(analysis.alternatives.count, 2)
+        analysis.alternativesRaw = nil
+        XCTAssertTrue(analysis.alternatives.isEmpty)
+    }
+
+    func testCausesAreCoarseLevels() {
+        XCTAssertEqual(CauseCheck.Likelihood(percent: 70), .likely)
+        XCTAssertEqual(CauseCheck.Likelihood(percent: 30), .possible)
+        XCTAssertEqual(CauseCheck.Likelihood(percent: 5), .unlikely)
+    }
+
+    func testDemoTitleNamesNoSpecies() throws {
+        XCTAssertFalse(try demo().finding.title.localizedCaseInsensitiveContains("schwarz"))
+    }
+
+    func testAreaRange() {
+        let b = AreaText.bounds(600)
+        XCTAssertEqual(b.low, 420)
+        XCTAssertEqual(b.high, 840)
+        XCTAssertTrue(AreaText.mayExceedLimit(4000))
+        XCTAssertFalse(AreaText.mayExceedLimit(1000))
+        XCTAssertFalse(AreaText.mayExceedLimit(6000))
+    }
+
+    /// Freigabetest: Eine geschätzte Fläche knapp unter der Grenze gibt keine Entwarnung, eine fehlende auch nicht.
+    func testEstimatedAreaNearLimitNeverAllowsDIY() throws {
+        var near = try demo()
+        near.areaCm2 = 4000
+        XCTAssertTrue(Rules.needsProfessional(near, sensitive: false))
+        XCTAssertFalse(Rules.diyRemovalAllowed(near, sensitive: false))
+        var unknown = try demo()
+        unknown.areaCm2 = 0
+        XCTAssertFalse(Rules.diyRemovalAllowed(unknown, sensitive: false))
+    }
+
+    /// Nachgemessen: Dann zählt die Zahl, nicht die Spanne, und alte Befunde ohne Feld bleiben lesbar.
+    func testMeasuredAreaReplacesEstimate() throws {
+        var spot = try demo()
+        XCTAssertFalse(spot.isMeasured)
+        spot.setMeasured(widthCm: 60, heightCm: 60) // 3600 cm²: geschätzt wäre das "könnte über 0,5 m² sein"
+        XCTAssertTrue(spot.isMeasured)
+        XCTAssertEqual(spot.areaCm2, 3600)
+        XCTAssertFalse(spot.mayExceedAreaLimit)
+        XCTAssertTrue(Rules.diyRemovalAllowed(spot, sensitive: false))
+        let data = try JSONEncoder().encode(spot)
+        XCTAssertTrue(try JSONDecoder().decode(MoldAnalysis.self, from: data).isMeasured)
+        spot.setMeasured(widthCm: 80, heightCm: 70)
+        XCTAssertTrue(Rules.needsProfessional(spot, sensitive: false))
+    }
+
+    /// Bei 20 °C und 5 Grad kälterer Ecke darf die Raumluft höchstens etwa 58 % haben.
+    func testMaxRoomHumidityAndAiring() {
+        XCTAssertEqual(Climate.maxRoomHumidity(temperature: 20), 58)
+        XCTAssertTrue(Climate.airingHelps(insideTemperature: 20, insideHumidity: 60, outsideTemperature: 5, outsideHumidity: 85))
+        XCTAssertFalse(Climate.airingHelps(insideTemperature: 20, insideHumidity: 40, outsideTemperature: 22, outsideHumidity: 70))
+    }
+
+    /// Messlatte Nr. 37: „wird kleiner“ nur bei zwei Flächen gleicher Herkunft, sonst „nicht vergleichbar“.
+    func testTrendNeedsTheSameAreaSource() throws {
+        XCTAssertEqual(Growth.trend(previous: 900, latest: 400, previousMeasured: false, latestMeasured: false), .shrinking)
+        XCTAssertEqual(Growth.trend(previous: 900, latest: 400, previousMeasured: true, latestMeasured: true), .shrinking)
+        XCTAssertEqual(Growth.trend(previous: 900, latest: 400, previousMeasured: false, latestMeasured: true), .notComparable)
+        XCTAssertEqual(Growth.trend(previous: 400, latest: 900, previousMeasured: true, latestMeasured: false), .notComparable)
+        XCTAssertNil(Growth.percentChange(previous: 900, latest: 400, previousMeasured: false, latestMeasured: true))
+        // Nichts mehr zu sehen bleibt „nicht mehr sichtbar“, egal woher die alte Zahl stammt.
+        XCTAssertEqual(Growth.trend(previous: 900, latest: 0, previousMeasured: true, latestMeasured: false), .gone)
+
+        // Am gespeicherten Verlauf einer Stelle: zweites Foto nachgemessen, also kein Trend.
+        let estimated = try demo()
+        var measured = estimated
+        measured.setMeasured(widthCm: 20, heightCm: 20)
+        let container = try ModelContainer(for: Spot.self, SpotCheck.self, ClimateReading.self,
+                                           configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let context = ModelContext(container)
+        let spot = Spot(room: .bedroom, label: "Ecke", kind: .mold)
+        context.insert(spot)
+        for (analysis, date) in [(estimated, Date.now.addingTimeInterval(-7 * 86_400)), (measured, Date.now)] {
+            let check = SpotCheck(analysis: analysis, photo: nil, date: date)
+            context.insert(check)
+            check.spot = spot
+        }
+        try context.save()
+        XCTAssertEqual(spot.trend, .notComparable)
+        XCTAssertNotEqual(spot.timeline[0].areaSource, spot.timeline[1].areaSource)
+    }
+
+    /// Dringlichkeit und Entwicklung widersprechen sich nicht: ein Satz verbindet beides.
+    func testUrgencyExplainsItselfAndTheTrend() throws {
+        let analysis = try demo()
+        XCTAssertFalse(Rules.urgencyReason(analysis, sensitive: false).isEmpty)
+        var calm = analysis
+        calm.urgency = Urgency.observe.rawValue
+        XCTAssertEqual(Rules.urgency(calm, sensitive: true), .actSoon)
+        XCTAssertEqual(Rules.urgencyReason(calm, sensitive: true), T("urg.reason.sensitive"))
+        XCTAssertEqual(Rules.urgencyReason(calm, sensitive: false), Urgency.observe.detail)
+        XCTAssertNotNil(Rules.urgencyTrendNote(.actSoon, trend: .shrinking))
+        XCTAssertNotNil(Rules.urgencyTrendNote(.observe, trend: .growing))
+        XCTAssertNil(Rules.urgencyTrendNote(.observe, trend: .shrinking))
+        XCTAssertNil(Rules.urgencyTrendNote(.actNow, trend: .stable))
     }
 }

@@ -30,11 +30,180 @@ enum Valuation {
         return .tooExpensive
     }
 
+    /// Eine gemeinsame Aussage zum Preis für alle Ansichten (Urteil, Flohmarkt-Liste, Statistik, Abzeichen, Teilen),
+    /// damit ein unsicherer Wert nirgends sicher wirkt (Messlatte Nr. 37). Grün nur bei belegter Echtheit:
+    /// kein „lohnt sich“, solange im selben Kasten „Nachbau möglich“ stehen müsste.
+    enum PriceCall: String, Equatable {
+        /// Wert oder Bestimmung unklar: kein Kaufurteil.
+        case unclear
+        /// Preis passt und die Echtheit ist belegt (geringes Nachbau-Risiko, gut erkennbar, sicherer Wert).
+        case worth
+        /// Preis passt, aber erst eine Prüfung vor Ort (gelb).
+        case worthIfGenuine
+        /// Preis über dem, was solche Stücke typisch bringen.
+        case leave
+
+        var title: String { T("verdict.\(rawValue)") }
+        var detail: String { T("verdict.\(rawValue).d") }
+        var symbol: String {
+            switch self {
+            case .unclear: return "questionmark.circle.fill"
+            case .worth: return "checkmark.seal.fill"
+            case .worthIfGenuine: return "exclamationmark.magnifyingglass"
+            case .leave: return "hand.raised.fill"
+            }
+        }
+        /// Preis passt (grün oder gelb).
+        var isGood: Bool { self == .worth || self == .worthIfGenuine }
+    }
+
+    /// Echtheit gilt nur als belegt, wenn alles drei passt: geringes Nachbau-Risiko, gut erkennbar, sicherer Wert.
+    static func isAuthenticityProven(_ analysis: AntiqueAnalysis) -> Bool {
+        analysis.reproductionRisk == "low"
+            && analysis.identification?.confidence == Certainty.high.rawValue
+            && analysis.valueConfidence == Certainty.high.rawValue
+    }
+
+    /// Die eine Prüfung, die jetzt am Stand zu tun ist: erstes Merkmal, das noch nicht gefunden wurde.
+    static func checkNow(_ analysis: AntiqueAnalysis) -> String {
+        guard let item = analysis.checklist.first(where: { $0.status != "found" }) ?? analysis.checklist.first else {
+            return T("verdict.check.default")
+        }
+        return item.place.isEmpty ? item.title : "\(item.title) (\(item.place))"
+    }
+
+    static func priceCall(for analysis: AntiqueAnalysis, price: Double) -> PriceCall {
+        if isValueUnclear(analysis) { return .unclear }
+        if price > analysis.value.normalized.typical { return .leave }
+        return isAuthenticityProven(analysis) ? .worth : .worthIfGenuine
+    }
+
+    /// Wie oben, aber mit dem selbst nachgesehenen Wert, falls der Besitzer einen eingetragen hat.
+    static func priceCall(for find: Find) -> PriceCall? {
+        guard let analysis = find.analysis else { return nil }
+        let price = find.paidPrice > 0 ? find.paidPrice : find.askingPrice
+        if find.checkedValue > 0 {
+            if price > find.checkedValue { return .leave }
+            return isAuthenticityProven(analysis) ? .worth : .worthIfGenuine
+        }
+        return priceCall(for: analysis, price: price)
+    }
+
+    /// Gekauft unter der unteren Schätzung, und der Wert ist nicht unklar.
+    static func boughtBelowEstimate(_ find: Find) -> Bool {
+        guard find.paidPrice > 0, let analysis = find.analysis else { return false }
+        if find.checkedValue > 0 { return find.paidPrice < find.checkedValue }
+        guard !isValueUnclear(analysis) else { return false }
+        return find.paidPrice < analysis.value.normalized.low
+    }
+
     /// Vorschlag für das eigene Angebot: deutlich unter dem verlangten Preis, höchstens der schnelle Verkaufswert.
     static func offer(asking: Double, value: PriceEstimate) -> Double {
         let value = value.normalized
         let target = min(asking * 0.8, max(value.low, asking * 0.6))
         return Money.roundedToFriendly(target)
+    }
+
+    // MARK: Gleiche Zahlen bei gleichem Stück
+
+    /// Feste Preisstufen: dasselbe Stück soll bei jedem Versuch dieselben Zahlen zeigen, auch wenn die KI leicht streut.
+    static let priceSteps: [Double] = [5, 10, 15, 20, 25, 30, 40, 50, 60, 80, 100, 120, 150, 200, 250, 300, 400, 500,
+                                       600, 800, 1000, 1200, 1500, 2000, 2500, 3000, 4000, 5000]
+
+    /// Rundet auf die nächste Stufe (unten ab, oben auf). Über 5.000 auf ganze Tausender.
+    static func step(_ value: Double, up: Bool) -> Double {
+        guard value.isFinite, value > 0 else { return 0 }
+        if value > 5000 {
+            return (up ? (value / 1000).rounded(.up) : (value / 1000).rounded(.down)) * 1000
+        }
+        if up { return priceSteps.first { $0 >= value } ?? 5000 }
+        return priceSteps.last { $0 <= value } ?? 5
+    }
+
+    static func stepped(_ range: DealerPrice) -> DealerPrice {
+        let low = step(min(range.low, range.high), up: false)
+        return DealerPrice(low: low, high: max(step(max(range.low, range.high), up: true), low))
+    }
+
+    static func stepped(_ estimate: PriceEstimate) -> PriceEstimate {
+        let value = estimate.normalized
+        guard value.high > 0 else { return value }
+        let range = stepped(DealerPrice(low: value.low, high: value.high))
+        let typical = min(max(Money.roundedToFriendly(value.typical), range.low), range.high)
+        return PriceEstimate(low: range.low, typical: typical, high: range.high, currency: value.currency)
+    }
+
+    /// Alle Preise eines Ergebnisses auf feste Stufen bringen (wird vor Anzeige und Speichern angewandt).
+    static func stabilized(_ analysis: AntiqueAnalysis) -> AntiqueAnalysis {
+        var result = analysis
+        result.value = stepped(analysis.value)
+        if let dealer = analysis.dealerPrice, dealer.high > 0 { result.dealerPrice = stepped(dealer) }
+        if var ladder = analysis.valueByCondition, !ladder.isZero {
+            ladder.veryGood = stepped(ladder.veryGood)
+            ladder.used = stepped(ladder.used)
+            ladder.damaged = stepped(ladder.damaged)
+            result.valueByCondition = ladder
+        }
+        return result
+    }
+
+    /// Welche der drei Zustandsstufen zu diesem Stück passt.
+    static func conditionStage(_ condition: ObjectCondition) -> String {
+        switch condition.grade {
+        case "excellent": return "very_good"
+        case "poor": return "damaged"
+        default: return "used"
+        }
+    }
+
+    // MARK: Verkaufstext
+
+    /// Ehrlicher Verkaufstext zum Einfügen in eine Anzeige: was es ist, Zeit, Material, Zustand mit Mängeln.
+    /// Keine Echtheitsbehauptung, Hersteller nur, wenn eine Marke lesbar ist.
+    static func listingText(for analysis: AntiqueAnalysis, ownerFacts: String = "") -> String {
+        var lines: [String] = [analysis.object.title]
+        var facts: [String] = []
+        if !analysis.period.label.isEmpty { facts.append(T("listing.period", analysis.period.label)) }
+        if !analysis.object.material.isEmpty { facts.append(T("listing.material", analysis.object.material)) }
+        if !analysis.object.style.isEmpty { facts.append(T("listing.style", analysis.object.style)) }
+        if !facts.isEmpty { lines.append(facts.joined(separator: ". ") + ".") }
+        if let mark = analysis.marks.first {
+            lines.append(T("listing.mark", mark.name, mark.location))
+        }
+        var condition = T("listing.condition", analysis.condition.title)
+        if !analysis.condition.damages.isEmpty {
+            condition += " " + T("listing.damages", analysis.condition.damages.joined(separator: ", "))
+        }
+        lines.append(condition)
+        let owner = ownerFacts.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !owner.isEmpty { lines.append(owner) }
+        lines.append(T("listing.disclaimer"))
+        return lines.joined(separator: "\n")
+    }
+
+    /// Fertige Anfrage an ein Auktionshaus: was es ist, was sichtbar ist, was offen ist. Keine Wertangabe,
+    /// damit das Haus unvoreingenommen schätzt; ohne Echtheitsbehauptung.
+    static func auctionInquiry(for analysis: AntiqueAnalysis, ownerFacts: String = "") -> String {
+        var lines: [String] = [T("inquiry.greeting"), "", T("inquiry.intro", analysis.object.title)]
+        var facts: [String] = []
+        if !analysis.period.label.isEmpty { facts.append(T("listing.period", analysis.period.label)) }
+        if !analysis.object.material.isEmpty { facts.append(T("listing.material", analysis.object.material)) }
+        if let mark = analysis.marks.first { facts.append(T("listing.mark", mark.name, mark.location)) }
+        facts.append(T("listing.condition", analysis.condition.title))
+        if !analysis.condition.damages.isEmpty {
+            facts.append(T("listing.damages", analysis.condition.damages.joined(separator: ", ")))
+        }
+        lines += facts.map { "• " + $0 }
+        let owner = ownerFacts.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !owner.isEmpty { lines.append("• " + owner) }
+        let open = analysis.checklist.filter { $0.status != "found" }.map(\.title)
+        if !open.isEmpty { lines.append(""); lines.append(T("inquiry.open", open.joined(separator: ", "))) }
+        lines.append("")
+        lines.append(T("inquiry.ask"))
+        lines.append(T("inquiry.photos"))
+        lines.append("")
+        lines.append(T("inquiry.thanks"))
+        return lines.joined(separator: "\n")
     }
 
     // MARK: Gutachter
@@ -50,9 +219,19 @@ enum Valuation {
             || (analysis.valueConfidence == Certainty.low.rawValue && high >= 100)
     }
 
-    /// Wert ist laut KI unklar und kein Gutachten eingetragen: zählt nicht zur Summe, keine Kaufempfehlung.
+    /// Wert ist laut KI unklar oder das Stück nicht bestimmt: zählt nicht zur Summe, keine Kaufempfehlung.
     static func isValueUnclear(_ analysis: AntiqueAnalysis) -> Bool {
-        analysis.valueConfidence == Certainty.low.rawValue
+        analysis.valueConfidence == Certainty.low.rawValue || isUndetermined(analysis)
+    }
+
+    /// Bestimmung unsicher: keine Wertspanne zeigen, erst ein weiteres Foto („noch nicht bestimmt“).
+    static func isUndetermined(_ analysis: AntiqueAnalysis) -> Bool {
+        analysis.identification?.confidence == Certainty.low.rawValue
+    }
+
+    /// Ein eigener Wert (Gutachten oder selbst nachgesehen) ersetzt die Schätzung.
+    static func ownValue(_ find: Find) -> Double {
+        find.appraisedValue > 0 ? find.appraisedValue : find.checkedValue
     }
 
     /// Flohmarkt: bis zu diesem Bereich lohnt sich der Kauf (schneller bis realistischer Verkaufswert).
@@ -100,6 +279,10 @@ enum Valuation {
 
     static func recommendation(for analysis: AntiqueAnalysis, asking: Double) -> Recommendation {
         let value = analysis.value.normalized
+        if isUndetermined(analysis) {
+            let missing = analysis.checklist.first(where: { $0.status != "found" })
+            return .takePhoto(missing.map { $0.place.isEmpty ? $0.title : $0.place } ?? T("rec.photo.mark"))
+        }
         if asking > 0 {
             if isValueUnclear(analysis) { return .dontBuyUnclear }
             return asking <= value.typical ? .buyUpTo(worthUpTo(value)) : .leave
@@ -136,17 +319,18 @@ enum Valuation {
         for find in finds where find.inCollection && find.decision != .sold {
             guard let analysis = find.analysis else { continue }
             let value = analysis.value.normalized
-            if find.appraisedValue <= 0 && isValueUnclear(analysis) {
+            let own = ownValue(find)
+            if own <= 0 && isValueUnclear(analysis) {
                 totals.unclearCount += 1
                 continue
             }
             if totals.count == 0 { totals.currency = value.currency }
             totals.count += 1
-            if find.appraisedValue > 0 {
+            if own > 0 {
                 totals.appraisedCount += 1
-                totals.low += find.appraisedValue
-                totals.typical += find.appraisedValue
-                totals.high += find.appraisedValue
+                totals.low += own
+                totals.typical += own
+                totals.high += own
             } else {
                 totals.low += value.low
                 totals.typical += value.typical
@@ -182,6 +366,32 @@ enum Valuation {
         }
     }
 
+    // MARK: Sortieren
+
+    enum SortOrder: String, CaseIterable, Identifiable {
+        case newest, value, name, age
+        var id: String { rawValue }
+        var title: String { T("sort.\(rawValue)") }
+    }
+
+    /// Sortiert Fundstücke: neueste zuerst, höchster Wert (Gutachten zählt vor Schätzung), Name, älteste zuerst.
+    static func sorted(_ finds: [Find], by order: SortOrder) -> [Find] {
+        switch order {
+        case .newest:
+            return finds.sorted { $0.createdAt > $1.createdAt }
+        case .value:
+            func worth(_ find: Find) -> Double {
+                ownValue(find) > 0 ? ownValue(find) : (find.analysis?.value.normalized.typical ?? 0)
+            }
+            return finds.sorted { worth($0) > worth($1) }
+        case .name:
+            return finds.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
+        case .age:
+            func year(_ find: Find) -> Int { find.analysis?.period.midYear ?? Int.max }
+            return finds.sorted { year($0) < year($1) }
+        }
+    }
+
     // MARK: Fortschritt je Stück
 
     /// Anteil der abgehakten Merkmale (0 bis 1).
@@ -213,6 +423,11 @@ enum Valuation {
             if l != r { return l < r }
             return lhs.createdAt < rhs.createdAt
         }
+    }
+
+    /// Stücke der Sammlung mit mindestens einem noch nicht abgehakten Merkmal (Reihenfolge bleibt).
+    static func openChecks(_ finds: [Find]) -> [Find] {
+        finds.filter { $0.inCollection && $0.decision != .sold && nextCheck($0) != nil }
     }
 
     /// Erstes Merkmal, das noch nicht abgehakt ist.
@@ -280,6 +495,10 @@ enum Valuation {
             lines.append(line)
             if find.appraisedValue > 0 {
                 lines.append("   " + T("inventory.appraised", Money.format(find.appraisedValue, currency: currency)))
+            } else if find.checkedValue > 0 {
+                lines.append("   " + T("inventory.checked", Money.format(find.checkedValue, currency: currency)))
+            } else if isUndetermined(analysis) {
+                lines.append("   " + T("inventory.undetermined"))
             } else {
                 lines.append("   " + T("inventory.estimated", Money.range(analysis.value.normalized)))
                 if isValueUnclear(analysis) { lines.append("   " + T("inventory.unclear")) }

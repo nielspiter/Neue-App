@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import UniformTypeIdentifiers
 import PhotoCore
 
 /// Die Sammlung: Gesamtwert, dann als Zeitstrahl nach Jahrhunderten oder nach Art geordnet.
@@ -7,15 +8,28 @@ struct CollectionView: View {
     @Environment(\.theme) private var theme
     @Environment(BadgeStore.self) private var badges
     @Query(filter: #Predicate<Find> { $0.inCollection == true }, sort: \Find.createdAt, order: .reverse) private var finds: [Find]
-    @State private var byCategory = false
+    @Query(sort: \Piece.createdAt, order: .reverse) private var pieces: [Piece]
+    /// timeline | category | furniture
+    @AppStorage("fundwert.collectionMode") private var mode = "timeline"
+    @State private var showGuide = false
+    @AppStorage("fundwert.sort") private var sortRaw = Valuation.SortOrder.newest.rawValue
+    @Environment(\.modelContext) private var context
+    @State private var backupItem: BackupItem?
+    @State private var showImporter = false
+    @State private var backupMessage: String?
+    @State private var shotFind: Find?
+
+    private var sortOrder: Valuation.SortOrder { Valuation.SortOrder(rawValue: sortRaw) ?? .newest }
+    private var sortedFinds: [Find] { Valuation.sorted(finds, by: sortOrder) }
     let onScan: () -> Void
+    var onFurniture: () -> Void = {}
 
     private var totals: Valuation.Totals { Valuation.totals(of: finds) }
 
     var body: some View {
         NavigationStack {
             Group {
-                if finds.isEmpty {
+                if finds.isEmpty && pieces.isEmpty {
                     EmptyStateView(systemImage: "building.columns", title: T("collection.empty.title"),
                                    message: T("collection.empty.body"), actionTitle: T("scan.button"), action: onScan)
                         .frame(maxHeight: .infinity)
@@ -23,12 +37,17 @@ struct CollectionView: View {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 18) {
                             summary
-                            Picker("", selection: $byCategory) {
-                                Text(T("collection.timeline")).tag(false)
-                                Text(T("collection.byCategory")).tag(true)
+                            Picker("", selection: $mode) {
+                                Text(T("collection.timeline")).tag("timeline")
+                                Text(T("collection.byCategory")).tag("category")
+                                Text(T("collection.furniture")).tag("furniture")
                             }
                             .pickerStyle(.segmented)
-                            if byCategory { categories } else { timeline }
+                            switch mode {
+                            case "category": categories
+                            case "furniture": furniture
+                            default: timeline
+                            }
                             SectionHeader(T("collection.badges"), trailing: "\(badges.unlocked.count)/\(badges.all.count)")
                             Card { BadgeGrid(store: badges) }
                         }
@@ -39,15 +58,49 @@ struct CollectionView: View {
             }
             .screenBackground()
             .navigationTitle(T("tab.collection"))
+            .solidHeader()
             .toolbar {
-                if !finds.isEmpty {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        ShareLink(item: Valuation.inventory(of: finds), subject: Text(T("inventory.subject"))) {
-                            Image(systemName: "square.and.arrow.up")
-                        }
-                        .accessibilityLabel(T("inventory.share"))
+                if mode != "furniture" && !(finds.isEmpty && pieces.isEmpty) {
+                    // Aufnahme oben in der Leiste statt schwebend über der Liste (Möbel haben einen eigenen Knopf).
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button(action: onScan) { Label(T("scan.button"), systemImage: "camera.fill") }
+                            .labelStyle(.titleAndIcon)
                     }
                 }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Menu {
+                        if !finds.isEmpty || !pieces.isEmpty {
+                            Picker(T("sort.title"), selection: $sortRaw) {
+                                ForEach(Valuation.SortOrder.allCases) { Text($0.title).tag($0.rawValue) }
+                            }
+                            ShareLink(item: Valuation.inventory(of: sortedFinds), subject: Text(T("inventory.subject"))) {
+                                Label(T("inventory.share"), systemImage: "list.bullet.rectangle.portrait")
+                            }
+                            Button { makeBackup() } label: { Label(T("backup.make"), systemImage: "externaldrive.badge.plus") }
+                        }
+                        Button { showImporter = true } label: { Label(T("backup.restore"), systemImage: "externaldrive.badge.checkmark") }
+                    } label: {
+                        Image(systemName: "ellipsis.circle")
+                    }
+                    .accessibilityLabel(T("collection.more"))
+                }
+            }
+            .navigationDestination(item: $shotFind) { FindDetailView(find: $0) }
+            .onAppear {
+                // Nur für automatische Bildschirmfotos: `-shotDetail YES` öffnet das neueste Stück.
+                if UserDefaults.standard.bool(forKey: "shotDetail"), shotFind == nil { shotFind = sortedFinds.first }
+            }
+            .sheet(item: $backupItem) { item in
+                BackupShareSheet(url: item.url, count: finds.count + pieces.count)
+                    .presentationDetents([.medium])
+            }
+            .fileImporter(isPresented: $showImporter, allowedContentTypes: [.json]) { result in
+                restoreBackup(result)
+            }
+            .alert(T("backup.title"), isPresented: Binding(get: { backupMessage != nil }, set: { if !$0 { backupMessage = nil } })) {
+                Button(T("common.ok")) {}
+            } message: {
+                Text(backupMessage ?? "")
             }
         }
     }
@@ -56,10 +109,20 @@ struct CollectionView: View {
         Card(padding: 20) {
             VStack(alignment: .leading, spacing: 12) {
                 Text(T("collection.total")).font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.secondary)
-                ValueRange(estimate: totals.estimate)
+                Text(Money.range(totals.estimate.normalized))
+                    .font(.system(.title2, design: .serif, weight: .bold))
+                    .monospacedDigit().foregroundStyle(theme.accent)
+                    .minimumScaleFactor(0.7).lineLimit(1)
                 HStack(spacing: 10) {
                     StatTile(value: "\(totals.count)", label: T("collection.pieces"), systemImage: "square.grid.2x2.fill")
-                    StatTile(value: "\(Valuation.eras(of: finds).filter { $0.century > 0 }.count)", label: T("collection.centuries"), systemImage: "hourglass")
+                    // Antippen öffnet das erste Stück mit offener Prüfung.
+                    let open = Valuation.openChecks(sortedFinds)
+                    Button { shotFind = open.first } label: {
+                        StatTile(value: "\(open.count)", label: T("collection.openChecks"), systemImage: "checklist")
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(open.isEmpty)
+                    .accessibilityHint(T("collection.openChecks.hint"))
                     StatTile(value: "\(totals.appraisedCount)", label: T("collection.appraised"), systemImage: "building.columns.fill")
                 }
                 Text(T("collection.total.hint")).font(theme.font(.footnote)).foregroundStyle(.secondary)
@@ -67,11 +130,35 @@ struct CollectionView: View {
                     Label(T("collection.unclear", totals.unclearCount), systemImage: "questionmark.circle")
                         .font(theme.font(.footnote, weight: .semibold)).foregroundStyle(.orange)
                 }
-                ShareLink(item: Valuation.inventory(of: finds), subject: Text(T("inventory.subject"))) {
-                    Label(T("inventory.share"), systemImage: "list.bullet.rectangle.portrait")
-                        .font(theme.font(.subheadline, weight: .semibold))
+                HStack(spacing: 18) {
+                    ShareLink(item: Valuation.inventory(of: sortedFinds), subject: Text(T("inventory.subject"))) {
+                        Label(T("inventory.share"), systemImage: "list.bullet.rectangle.portrait")
+                    }
+                    Button { makeBackup() } label: { Label(T("backup.short"), systemImage: "externaldrive.badge.plus") }
                 }
+                .font(theme.font(.subheadline, weight: .semibold))
+                .disabled(finds.isEmpty && pieces.isEmpty)
             }
+        }
+    }
+
+    private func makeBackup() {
+        do { backupItem = BackupItem(url: try Backup.write(sortedFinds, pieces: pieces)) } catch { backupMessage = T("backup.failed") }
+    }
+
+    private func restoreBackup(_ result: Result<URL, Error>) {
+        guard case .success(let url) = result else { backupMessage = T("backup.failed"); return }
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        do {
+            let file = try Backup.decode(Data(contentsOf: url))
+            let existing = Set((try? context.fetch(FetchDescriptor<Find>()))?.map(\.id) ?? [])
+                .union((try? context.fetch(FetchDescriptor<Piece>()))?.map(\.id) ?? [])
+            let added = Backup.restore(file, existing: existing, into: context)
+            try? context.save()
+            backupMessage = T("backup.restored", added)
+        } catch {
+            backupMessage = T("backup.failed")
         }
     }
 
@@ -101,8 +188,44 @@ struct CollectionView: View {
         }
     }
 
+    /// Bereich Möbel: behalten, herrichten oder verkaufen, mit eigener Rechnung je Stück.
+    private var furniture: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Button(action: onFurniture) {
+                Label(T("furniture.scan"), systemImage: "chair.lounge.fill")
+            }
+            .buttonStyle(.primary)
+            Text(T("furniture.lead")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+            if !pieces.isEmpty {
+                // Möbel haben eine eigene Summe; die Summe oben zählt nur Fundstücke.
+                let sum = Selling.summary(of: pieces)
+                Card {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(T("furniture.total")).font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.secondary)
+                        Text(Money.range(PriceEstimate(low: sum.low, typical: sum.typical, high: sum.high, currency: pieces.first?.analysis?.currency ?? "EUR").normalized))
+                            .font(.system(.title3, design: .serif, weight: .bold)).monospacedDigit().foregroundStyle(theme.accent)
+                        Text(T("furniture.total.hint", sum.count - sum.unclear - sum.sold))
+                            .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+            ForEach(pieces) { piece in
+                NavigationLink { PieceDetailView(piece: piece) } label: {
+                    PieceRow(piece: piece).padding(12).cardSurface()
+                }
+                .buttonStyle(.plain)
+            }
+            Button { showGuide = true } label: {
+                Label(T("furniture.guide"), systemImage: "book.closed.fill")
+                    .font(theme.font(.subheadline, weight: .semibold))
+            }
+            .sheet(isPresented: $showGuide) { FurnitureGuideView() }
+        }
+    }
+
     private var categories: some View {
-        let groups = Dictionary(grouping: finds) { $0.analysis?.object.category ?? "other" }
+        let groups = Dictionary(grouping: sortedFinds) { $0.analysis?.object.category ?? "other" }
         let keys: [String] = groups.keys.sorted { lhs, rhs in
             let l = groups[lhs]?.count ?? 0, r = groups[rhs]?.count ?? 0
             return l != r ? l > r : lhs < rhs
@@ -131,6 +254,34 @@ struct CollectionView: View {
     }
 }
 
+/// Die fertige Sicherungsdatei zum Ablegen in „Dateien“ oder Verschicken an sich selbst.
+struct BackupShareSheet: View {
+    @Environment(\.theme) private var theme
+    let url: URL
+    let count: Int
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Label(T("backup.ready"), systemImage: "checkmark.seal.fill")
+                .font(theme.heading(.title3)).foregroundStyle(theme.accent)
+            Text(T("backup.ready.body", count)).font(theme.font(.subheadline)).fixedSize(horizontal: false, vertical: true)
+            ShareLink(item: url) { Label(T("backup.save"), systemImage: "square.and.arrow.up") }
+                .buttonStyle(.primary)
+            Text(T("backup.hint")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(24)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .screenBackground()
+    }
+}
+
+/// Fertige Sicherungsdatei (für `.sheet(item:)`).
+struct BackupItem: Identifiable {
+    let url: URL
+    var id: String { url.path }
+}
+
 /// Flohmarkt-Modus: Preis am Stand eingeben, ein Foto, sofort ein Urteil mit Gegenangebot.
 struct FleaMarketView: View {
     @Environment(\.theme) private var theme
@@ -141,9 +292,9 @@ struct FleaMarketView: View {
 
     private var price: Double { Double(priceText.replacingOccurrences(of: ",", with: ".")) ?? 0 }
     private var bought: [Find] { finds.filter { $0.paidPrice > 0 } }
-    /// Realistischer Wert der gekauften Stücke minus bezahlter Preis.
-    private var advantage: Double {
-        bought.reduce(0) { $0 + ($1.analysis?.value.normalized.typical ?? 0) - $1.paidPrice }
+    /// Käufe unter der unteren Schätzung (Anzahl statt scheingenauer Geldsumme).
+    private var belowEstimate: Int {
+        bought.filter(Valuation.boughtBelowEstimate).count
     }
 
     var body: some View {
@@ -155,7 +306,7 @@ struct FleaMarketView: View {
                         HStack(spacing: 10) {
                             StatTile(value: "\(finds.count)", label: T("flea.stat.checked"), systemImage: "magnifyingglass")
                             StatTile(value: "\(bought.count)", label: T("flea.stat.bought"), systemImage: "cart.fill")
-                            StatTile(value: Money.format(advantage), label: T("flea.stat.advantage"), systemImage: "arrow.up.right")
+                            StatTile(value: "\(belowEstimate)", label: T("flea.stat.below"), systemImage: "arrow.down.right")
                         }
                         CatalogHeading(T("flea.history"))
                         ForEach(finds) { find in
@@ -167,11 +318,12 @@ struct FleaMarketView: View {
                     }
                 }
                 .padding(.horizontal, 20)
-                .padding(.bottom, 24)
+                .padding(.bottom, 96)
             }
             .scrollDismissesKeyboard(.interactively)
             .screenBackground()
             .navigationTitle(T("tab.flea"))
+            .solidHeader()
         }
     }
 
@@ -229,11 +381,12 @@ private struct FleaRow: View {
             FindThumb(data: find.photo, symbol: find.analysis?.object.categorySymbol ?? "shippingbox.fill", size: 50)
             VStack(alignment: .leading, spacing: 4) {
                 Text(find.title).font(theme.font(.headline, weight: .semibold)).lineLimit(1)
-                if let value = find.analysis?.value {
-                    let verdict = Valuation.verdict(asking: find.paidPrice > 0 ? find.paidPrice : find.askingPrice, value: value)
-                    Label(verdict.title, systemImage: verdict.symbol)
+                if let call = Valuation.priceCall(for: find) {
+                    Label(call.title, systemImage: call.symbol)
                         .font(theme.font(.caption, weight: .semibold))
-                        .foregroundStyle(verdict == .bargain || verdict == .fair ? Color.green : .orange)
+                        .foregroundStyle(call == .worthIfGenuine ? Color.primary : VerdictBanner.tint(call))
+                        .padding(.horizontal, 8).padding(.vertical, 3)
+                        .background(VerdictBanner.tint(call).opacity(0.18), in: Capsule())
                 }
             }
             Spacer(minLength: 4)
@@ -269,11 +422,13 @@ struct ProfileScreen: View {
                 }
             }
             .navigationTitle(T("tab.profile"))
+            .solidHeader()
         }
     }
 
     private func deleteAll() {
         try? context.delete(model: Find.self)
+        try? context.delete(model: Piece.self)
         try? context.save()
         badges.reset()
     }

@@ -1,0 +1,28 @@
+{
+  "assessable": true,
+  "teeth_visible": "full",
+  "photo": {
+    "lighting": "daylight",
+    "white_reference": "paper_visible",
+    "angle_ok": true,
+    "tip": "Halte das Blatt beim nächsten Mal etwas näher an die Wange, dann liegt es im gleichen Licht wie die Zähne."
+  },
+  "shade": {
+    "nearest": "C1",
+    "lighter_bound": "A2",
+    "darker_bound": "C2",
+    "tone": "yellowish",
+    "even": false,
+    "even_note": "Die Eckzähne wirken etwas dunkler als die Schneidezähne. Das ist häufig und kein Grund zur Sorge."
+  },
+  "stains": [
+    { "kind": "coffee_tea", "where": "leichter bräunlicher Belag an den Rändern der unteren Schneidezähne" }
+  ],
+  "care_tips": [
+    "Eine professionelle Zahnreinigung entfernt Oberflächen-Beläge oft besser als jede Zahnpasta.",
+    "Mit weicher Bürste und wenig Druck putzen, damit der Zahnschmelz geschont wird."
+  ],
+  "check_with_dentist": { "suggested": false, "reason": "" },
+  "confidence": "high",
+  "note": ""
+}

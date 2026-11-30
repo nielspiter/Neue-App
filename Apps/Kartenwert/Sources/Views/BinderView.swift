@@ -15,11 +15,13 @@ struct BinderView: View {
         var id: String { rawValue }
     }
 
-    @AppStorage("kartenwert.sort") private var sortRaw = Sort.newest.rawValue
+    @AppStorage("kartenwert.sort") private var sortRaw = Sort.value.rawValue
     @State private var gameFilter: CardGame?
     @State private var search = ""
     @State private var refreshing = false
     @State private var refreshMessage: String?
+    @State private var showLookup = false
+    @State private var showBundle = false
 
     private var sort: Sort { Sort(rawValue: sortRaw) ?? .newest }
     private var summary: Valuation.Summary { Valuation.summary(of: cards) }
@@ -34,7 +36,7 @@ struct BinderView: View {
         }
         switch sort {
         case .newest: return list
-        case .value: return list.sorted { Valuation.unitValue(of: $0) > Valuation.unitValue(of: $1) }
+        case .value: return list.sorted { Valuation.rankValue(of: $0) > Valuation.rankValue(of: $1) }
         case .name: return list.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
         }
     }
@@ -61,6 +63,7 @@ struct BinderView: View {
                         ForEach(Array(pages.enumerated()), id: \.offset) { index, page in
                             BinderPage(number: index + 1, cards: page)
                         }
+                        lookupRow
                     }
                 }
                 .padding(.horizontal, 20)
@@ -70,10 +73,21 @@ struct BinderView: View {
             .navigationTitle(T("binder.title"))
             .searchable(text: $search, prompt: T("binder.search"))
             .refreshable { await refreshPrices(all: true) }
+            .sheet(isPresented: $showLookup) { PriceLookupView() }
+            .sheet(isPresented: $showBundle) { BundleListingSheet(cards: cards) }
             .toolbar {
-                if !core.purchases.hasAccess {
+                if !cards.isEmpty {
                     ToolbarItem(placement: .topBarTrailing) {
-                        InfoPill(T("binder.free", core.gate.freeScansLeft), systemImage: "camera.viewfinder", tint: theme.accent)
+                        Menu {
+                            ShareLink(item: Valuation.csv(cards), preview: SharePreview(T("csv.share"))) {
+                                Label(T("csv.export"), systemImage: "tablecells")
+                            }
+                            Button { showBundle = true } label: {
+                                Label(T("bundle.export"), systemImage: "square.stack.3d.down.right")
+                            }
+                        } label: {
+                            Label(T("csv.export"), systemImage: "square.and.arrow.up")
+                        }
                     }
                 }
             }
@@ -93,16 +107,45 @@ struct BinderView: View {
 
     // MARK: Kopf
 
+    /// Summe als Spanne: belegte Preise plus geschätzte Spanne; Karten ohne Beleg oder offen stehen daneben, nicht darin.
     private var valueHero: some View {
         VStack(spacing: 10) {
             Text(cards.isEmpty ? T("binder.hero.empty") : T("binder.hero.caption"))
                 .font(theme.font(.subheadline, weight: .semibold))
                 .foregroundStyle(theme.onAccent.opacity(0.85))
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                CountUp(summary.totalValue, font: .system(size: 54, weight: .heavy, design: theme.fontDesign))
-                Text("€").font(.system(size: 28, weight: .bold, design: theme.fontDesign))
+            if summary.isAllProven {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    CountUp(summary.low, font: .system(size: 54, weight: .heavy, design: theme.fontDesign))
+                    Text("€").font(.system(size: 28, weight: .bold, design: theme.fontDesign))
+                }
+                .foregroundStyle(theme.onAccent)
+            } else {
+                VStack(spacing: 0) {
+                    Text(T("approx")).font(.system(size: 20, weight: .bold, design: theme.fontDesign))
+                    Text(Valuation.coarseRangeText(summary.low, summary.high))
+                        .font(.system(size: 46, weight: .heavy, design: theme.fontDesign))
+                        .monospacedDigit()
+                        .minimumScaleFactor(0.5)
+                        .lineLimit(1)
+                }
+                .foregroundStyle(theme.onAccent)
             }
-            .foregroundStyle(theme.onAccent)
+            if !cards.isEmpty {
+                VStack(spacing: 3) {
+                    if summary.provenCount > 0 {
+                        Text(T("binder.hero.proven", Money.format(summary.provenValue)))
+                    }
+                    if summary.estimateCount > 0 {
+                        Text(T("binder.hero.estimated", Valuation.coarseRangeText(summary.estimateLow, summary.estimateHigh)))
+                    }
+                    if summary.missingCount > 0 {
+                        Text(T("binder.hero.missing", summary.missingCount))
+                    }
+                }
+                .font(theme.font(.footnote, weight: .semibold))
+                .foregroundStyle(theme.onAccent.opacity(0.92))
+                .multilineTextAlignment(.center)
+            }
             Text(T("binder.hero.count", summary.cardCount, summary.uniqueCount))
                 .font(theme.font(.footnote, weight: .medium))
                 .foregroundStyle(theme.onAccent.opacity(0.85))
@@ -134,14 +177,23 @@ struct BinderView: View {
     @ViewBuilder
     private var nextStep: some View {
         let stale = Valuation.needsPriceCheck(cards)
+        let open = cards.filter { !$0.identityConfirmed }
         if cards.isEmpty {
             EmptyView()
+        } else if let first = open.first {
+            NavigationLink { CardDetailView(card: first) } label: {
+                nextCard(icon: "questionmark.circle", title: T("next.confirm.title", open.count), detail: T("next.confirm.body"), thumb: first)
+            }
+            .buttonStyle(.plain)
         } else if let valuable = Valuation.unprotectedValuable(cards) {
+            let basis = Valuation.basis(of: valuable)
             NavigationLink { CardDetailView(card: valuable) } label: {
                 nextCard(
                     icon: "shield.lefthalf.filled",
                     title: T("next.protect.title", valuable.name),
-                    detail: T("next.protect.body", valueText(Valuation.unitValue(of: valuable), currency: Valuation.currency(of: valuable))),
+                    detail: basis.isProven
+                        ? T("next.protect.body", Valuation.priceText(basis, currency: Valuation.currency(of: valuable)))
+                        : T("next.protect.bodyNoPrice"),
                     thumb: valuable
                 )
             }
@@ -206,12 +258,26 @@ struct BinderView: View {
                     Button(action: onScan) { Label(T("scan.button"), systemImage: "camera.viewfinder") }
                         .buttonStyle(.primary)
                         .frame(maxWidth: 240)
+                    Button { showLookup = true } label: { Label(T("lookup.button"), systemImage: "magnifyingglass") }
+                        .font(theme.font(.subheadline, weight: .semibold))
+                        .tint(theme.accent)
                 }
                 .padding(20)
                 .background(.regularMaterial, in: RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
                 .padding(24)
             }
         }
+    }
+
+    /// Preis ohne Foto nachsehen: frei, aber nicht als zweiter Aufnahme-Knopf oben (Gutachten Nr. 9).
+    private var lookupRow: some View {
+        Button { showLookup = true } label: {
+            Label(T("lookup.button"), systemImage: "magnifyingglass")
+                .font(theme.font(.subheadline, weight: .semibold))
+                .frame(maxWidth: .infinity)
+        }
+        .tint(theme.accent)
+        .padding(.top, 4)
     }
 
     private var filters: some View {
@@ -283,7 +349,8 @@ struct BinderPage: View {
             HStack {
                 Text(T("binder.page", number)).font(theme.font(.caption, weight: .bold)).foregroundStyle(.secondary)
                 Spacer()
-                Text(Money.format(cards.reduce(0.0) { $0 + Valuation.unitValue(of: $1) * Double(max($1.quantity, 1)) }))
+                let page = Valuation.summary(of: cards)
+                Text(Valuation.sumText(low: page.low, high: page.high) + (page.missingCount > 0 ? " " + T("binder.page.missing", page.missingCount) : ""))
                     .font(theme.font(.caption, weight: .bold)).foregroundStyle(.secondary).monospacedDigit()
             }
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 3), spacing: 14) {
@@ -332,15 +399,13 @@ struct BinderSlot: View {
             .aspectRatio(cardAspect, contentMode: .fit)
             Text(card.name).font(theme.font(.caption, weight: .semibold)).lineLimit(1)
             HStack(spacing: 4) {
-                Text(valueText(Valuation.unitValue(of: card), currency: Valuation.currency(of: card)))
-                    .font(theme.font(.caption, weight: .heavy)).monospacedDigit()
-                    .foregroundStyle(theme.accent)
+                PriceTag(basis: Valuation.basis(of: card), currency: Valuation.currency(of: card))
                 Spacer(minLength: 0)
                 if let analysis { GradeBadge(condition: analysis.condition) }
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(card.name), \(valueText(Valuation.unitValue(of: card), currency: Valuation.currency(of: card)))")
+        .accessibilityLabel("\(card.name), \(Valuation.priceText(Valuation.basis(of: card), currency: Valuation.currency(of: card)))")
         .accessibilityAddTraits(.isButton)
     }
 }

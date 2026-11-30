@@ -40,4 +40,35 @@ enum QA {
         return []
         #endif
     }
+
+    /// Foto für das automatische Ergebnis-Bildschirmfoto (`-shotScan YES`): zuerst `-qaPhoto`, sonst das
+    /// Beispielfoto der App. Die App legt dafür ein freies Foto mit dem Namen `demo-scan` (jpg, png oder
+    /// Bilder-Katalog) in ihre Resources, z. B. `Resources/DemoPhotos/demo-scan.jpg`. `nil` = keines da.
+    static var shotPhoto: UIImage? {
+        #if DEBUG
+        if let first = photos.first { return first }
+        for name in ["demo-scan", "demo-photo"] {
+            if let image = UIImage(named: name) { return image }
+            for type in ["jpg", "jpeg", "png", "heic"] {
+                if let path = Bundle.main.path(forResource: name, ofType: type), let image = UIImage(contentsOfFile: path) {
+                    return image
+                }
+            }
+        }
+        #endif
+        return nil
+    }
+}
+
+/// Kennzeichen für automatische Bildschirmfotos (`-shotScan YES`): Sobald das Ergebnis zu sehen ist, legt die App
+/// eine leere Datei in ihren temporären Ordner. `scripts/screenshots.sh` wartet darauf, statt auf Zeit zu vertrauen.
+/// Ohne das Startargument geschieht nichts.
+enum ShotMarker {
+    static let fileName = "shot-result-ready"
+
+    static func resultReady() {
+        guard UserDefaults.standard.bool(forKey: "shotScan") else { return }
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(fileName)
+        FileManager.default.createFile(atPath: url.path, contents: Data())
+    }
 }

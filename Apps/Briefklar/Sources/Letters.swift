@@ -75,6 +75,31 @@ enum Letters {
         }
     }
 
+    /// Art einer Frist als kurzes Wort („Zahlung“, „Einspruch“ …).
+    static func deadlineKindLabel(_ kind: String) -> String {
+        ["respond", "pay", "appear", "submit_documents", "objection", "other"].contains(kind) ? T("deadline.kind.\(kind)") : T("deadline.kind.other")
+    }
+
+    /// „4 Schritte offen“ statt „0/4 erledigt“.
+    static func stepsLeftText(_ item: LetterCase) -> String {
+        let left = max(item.steps.count - item.completedSteps, 0)
+        switch left {
+        case 0: return T("letters.steps.none")
+        case 1: return T("letters.steps.one")
+        default: return T("letters.steps.left", left)
+        }
+    }
+
+    /// Farbe einer offenen (nur vorgeschlagenen) Frist: neutral, bis der Ankunftstag bestätigt ist.
+    static let openTint = Color.gray
+
+    /// Frist eines gespeicherten Briefs als kurzer Text, offen mit „voraussichtlich“.
+    static func deadlineText(_ item: LetterCase, style: Date.FormatStyle = .dateTime.day().month(.abbreviated)) -> String? {
+        guard let deadline = item.deadline else { return nil }
+        let text = deadline.formatted(style)
+        return item.deadlineIsOpen ? T("deadline.probably.short", text) : text
+    }
+
     /// Farbe zur Frist: rot bis 3 Tage oder vorbei, orange bis 14 Tage, sonst ruhig.
     static func tint(days: Int?, urgency: Urgency) -> Color {
         if let days {
@@ -208,9 +233,11 @@ enum Letters {
         guard item.remindersOn, !item.isClosed, let deadline = item.deadline else { return }
         guard await Reminders.requestPermission() else { return }
         let calendar = Calendar.current
+        // Offene Frist (Ankunftstag nicht bestätigt) heißt auch in der Mitteilung „voraussichtlich“.
+        let open = item.deadlineIsOpen
         let plan: [(String, Int, String)] = [
-            (ids[0], -3, T("notify.early", item.title)),
-            (ids[1], 0, T("notify.day", item.title))
+            (ids[0], -3, open ? T("notify.early.open", item.title) : T("notify.early", item.title)),
+            (ids[1], 0, open ? T("notify.day.open", item.title) : T("notify.day", item.title))
         ]
         for (id, offset, body) in plan {
             guard let day = calendar.date(byAdding: .day, value: offset, to: deadline) else { continue }
@@ -247,6 +274,9 @@ struct AdviceCenter: Identifiable, Hashable {
 }
 
 enum AdviceCenters {
+    /// Wann die Liste zuletzt geprüft wurde.
+    static let asOf = "11/2026"
+
     static func list(topic: String, level: String, country: String) -> [AdviceCenter] {
         var result: [AdviceCenter] = []
         switch country {

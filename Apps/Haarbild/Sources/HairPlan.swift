@@ -95,20 +95,20 @@ struct HairPlan: Codable, Equatable {
     /// Grund-Routine aus den Antworten: sanfte, alltägliche Schritte.
     static func baseRoutine(hairType: String, washes: Int, concern: String, currentCare: [String], sex: Sex) -> [CareItem] {
         var items: [CareItem] = [
-            CareItem(id: "massage", title: T("care.massage"), detail: T("care.massage.d"), timesPerWeek: 7),
-            CareItem(id: "wash", title: T("care.wash"), detail: T("care.wash.d"), timesPerWeek: min(max(washes, 1), 7))
+            CareItem(id: "massage", title: T("care.massage"), detail: T("care.massage.d") + " " + T("care.massage.why"), timesPerWeek: 7),
+            CareItem(id: "wash", title: T("care.wash"), detail: T("care.wash.d") + " " + T("care.wash.why", min(max(washes, 1), 7)), timesPerWeek: min(max(washes, 1), 7))
         ]
         if hairType == "curly" || hairType == "coily" {
-            items.append(CareItem(id: "moisture", title: T("care.moisture"), detail: T("care.moisture.d"), timesPerWeek: 2))
+            items.append(CareItem(id: "moisture", title: T("care.moisture"), detail: T("care.moisture.d") + " " + T("care.moisture.why"), timesPerWeek: 2))
         }
         if concern == "part" || sex == .female || hairType == "coily" {
-            items.append(CareItem(id: "loose", title: T("care.loose"), detail: T("care.loose.d"), timesPerWeek: 7))
+            items.append(CareItem(id: "loose", title: T("care.loose"), detail: T("care.loose.d") + " " + T("care.loose.why"), timesPerWeek: 7))
         } else {
-            items.append(CareItem(id: "heat", title: T("care.heat"), detail: T("care.heat.d"), timesPerWeek: min(max(washes, 1), 7)))
+            items.append(CareItem(id: "heat", title: T("care.heat"), detail: T("care.heat.d") + " " + T("care.heat.why"), timesPerWeek: min(max(washes, 1), 7)))
         }
         if currentCare.contains("doctor") {
             // Nur zum Festhalten, was ärztlich besprochen wurde: Haarbild gibt dazu keinen Rat.
-            items.append(CareItem(id: "doctor", title: T("care.doctor"), detail: T("care.doctor.d"), timesPerWeek: 7))
+            items.append(CareItem(id: "doctor", title: T("care.doctor"), detail: T("care.doctor.d") + " " + T("care.doctor.why"), timesPerWeek: 7))
         }
         return items
     }
@@ -219,6 +219,104 @@ enum HairMath {
     }
 
     enum Verdict { case first, unchanged, denser, thinner, notComparable }
+
+    /// Ein Punkt im Fahrplan-Diagramm: angezeigte Stufe einer Zone bei einem Check.
+    struct ChartPoint: Equatable {
+        let date: Date
+        let zone: HairZone
+        let level: DensityLevel
+        /// false = Check zählt nicht für den Verlauf (nicht vergleichbar, korrigiert): grau, ändert keine Stufe.
+        let counts: Bool
+    }
+
+    /// Ein Eintrag für die Stufen-Rechnung: Datum, Auswertung und ob der Check für den Verlauf zählt.
+    struct LevelEntry {
+        let date: Date
+        let analysis: HairAnalysis
+        let counts: Bool
+    }
+
+    /// Die eine Quelle für die gezeigte Stufe je Check und Zone (Messlatte Nr. 37/38). Ergebnis, Heute, Liste,
+    /// Zeitreise, Fahrplan, Arzt-Blatt und Teilen zeigen alle dieses Wort.
+    /// Eine Zone wechselt die Stufe nur, wenn das Gesamturteil dieses Checks gegenüber dem vorigen belastbaren Check
+    /// „dichter“ oder „lichter“ ist und die Zone sich in dieselbe Richtung deutlich (ab 1,5) verändert hat.
+    /// Sonst bleibt die bisherige Stufe stehen. Nicht zählende Checks behalten die bisherige Stufe.
+    /// - Parameter entries: in zeitlicher Reihenfolge (älteste zuerst). Rückgabe: eine Zuordnung je Eintrag.
+    static func heldLevels(_ entries: [LevelEntry]) -> [[HairZone: DensityLevel]] {
+        var result: [[HairZone: DensityLevel]] = []
+        var shown: [HairZone: DensityLevel] = [:]
+        var lastReliable: HairAnalysis?
+        for entry in entries {
+            let analysis = entry.analysis
+            guard entry.counts else {
+                var held: [HairZone: DensityLevel] = [:]
+                for zone in HairZone.allCases {
+                    // Noch keine Stufe (erster Check nicht vergleichbar): die eigene Schätzung, aber sie zählt nicht.
+                    held[zone] = shown[zone] ?? analysis.density(zone).map(DensityLevel.init)
+                }
+                result.append(held.filter { analysis.density($0.key) != nil || shown[$0.key] != nil })
+                continue
+            }
+            let verdict = verdict(from: lastReliable, to: analysis)
+            var current: [HairZone: DensityLevel] = [:]
+            for zone in HairZone.allCases {
+                guard let density = analysis.density(zone) else { continue }
+                if let held = shown[zone], let before = lastReliable?.density(zone) {
+                    let zoneTrend = trend(density - before)
+                    let candidate = DensityLevel(density)
+                    if verdict == .denser, zoneTrend == .up, candidate > held { shown[zone] = candidate }
+                    if verdict == .thinner, zoneTrend == .down, candidate < held { shown[zone] = candidate }
+                } else if shown[zone] == nil || lastReliable?.density(zone) == nil {
+                    shown[zone] = DensityLevel(density)
+                }
+                current[zone] = shown[zone]
+            }
+            result.append(current)
+            lastReliable = analysis
+        }
+        return result
+    }
+
+    static func entries(_ checks: [HairCheck]) -> [LevelEntry] {
+        checks.compactMap { check in
+            check.analysis.map { LevelEntry(date: check.date, analysis: $0, counts: check.countsForTrend) }
+        }
+    }
+
+    /// Gezeigte Stufen eines gespeicherten Checks, gerechnet über alle Checks bis zu ihm.
+    static func heldLevels(of check: HairCheck, in checks: [HairCheck]) -> [HairZone: DensityLevel] {
+        let history = checks.filter { $0.date <= check.date }.sorted { $0.date < $1.date }
+        return heldLevels(entries(history)).last ?? [:]
+    }
+
+    /// Gezeigte Stufen für ein neues, noch nicht gespeichertes Ergebnis.
+    static func heldLevels(new analysis: HairAnalysis, date: Date = .now, history checks: [HairCheck]) -> [HairZone: DensityLevel] {
+        let history = checks.filter { $0.date < date }.sorted { $0.date < $1.date }
+        let entry = LevelEntry(date: date, analysis: analysis, counts: analysis.countsForTrend)
+        return heldLevels(entries(history) + [entry]).last ?? [:]
+    }
+
+    /// Stufen fürs Diagramm, aus derselben Quelle wie alle anderen Ansichten.
+    /// - Parameter checks: in zeitlicher Reihenfolge (älteste zuerst).
+    static func chartPoints(_ checks: [HairCheck]) -> [ChartPoint] {
+        let list = entries(checks)
+        let levels = heldLevels(list)
+        var points: [ChartPoint] = []
+        for (entry, held) in zip(list, levels) {
+            for zone in HairZone.allCases {
+                if let level = held[zone] {
+                    points.append(ChartPoint(date: entry.date, zone: zone, level: level, counts: entry.counts))
+                }
+            }
+        }
+        return points
+    }
+
+    /// Ganze Wochen zwischen zwei Tagen, gerundet (40 Tage = 6 Wochen, nicht 5).
+    static func weeksBetween(_ start: Date, _ end: Date, calendar: Calendar = .current) -> Int {
+        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: start), to: calendar.startOfDay(for: end)).day ?? 0
+        return max(Int((Double(days) / 7).rounded()), 0)
+    }
 
     static func daysUntil(_ date: Date, now: Date = .now, calendar: Calendar = .current) -> Int {
         calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: date)).day ?? 0

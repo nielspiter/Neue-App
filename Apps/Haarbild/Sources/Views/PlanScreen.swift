@@ -23,14 +23,16 @@ struct PlanScreen: View {
         let date: Date
         let zone: String
         let value: Double
+        let counts: Bool
     }
 
+    /// Stufen wie im Ergebnis (HairMath.chartPoints): Wechsel nur bei deutlichem, gemeldetem Unterschied.
     private var points: [Point] {
-        checks.flatMap { check in
-            HairZone.allCases.enumerated().compactMap { index, zone in
-                // Leicht versetzt, damit sich gleiche Stufen nicht verdecken.
-                check.level(zone).map { Point(date: check.date, zone: zone.title, value: Double($0.rawValue) + Double(index - 1) * 0.08) }
-            }
+        HairMath.chartPoints(checks).map { point in
+            let index = HairZone.allCases.firstIndex(of: point.zone) ?? 1
+            // Leicht versetzt, damit sich gleiche Stufen nicht verdecken.
+            return Point(date: point.date, zone: point.zone.title,
+                         value: Double(point.level.rawValue) + Double(index - 1) * 0.08, counts: point.counts)
         }
     }
 
@@ -49,7 +51,7 @@ struct PlanScreen: View {
                     Card { BadgeGrid(store: badges) }
                 }
                 .padding(.horizontal, 20)
-                .padding(.bottom, 110)
+                .padding(.bottom, 24)
             }
             .screenBackground()
             .navigationTitle(T("tab.plan"))
@@ -85,7 +87,7 @@ struct PlanScreen: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(item.name).font(theme.font(.subheadline, weight: .semibold))
                             Text(item.end.map { T("treat.range", item.start.shortDay, $0.shortDay) }
-                                 ?? T("treat.since", item.start.shortDay, max(HairMath.daysUntil(.now, now: item.start) / 7, 0)))
+                                 ?? T("treat.since", item.start.shortDay, HairMath.weeksBetween(item.start, .now)))
                                 .font(.caption).foregroundStyle(.secondary)
                         }
                         Spacer()
@@ -111,15 +113,22 @@ struct PlanScreen: View {
                 Text(T("plan.chart")).font(theme.heading(.headline))
                 if checks.isEmpty {
                     EmptyStateView(systemImage: "chart.xyaxis.line", title: T("plan.empty.title"),
-                                   message: T("plan.empty.body"), actionTitle: T("today.first.cta"), action: onCheck)
+                                   message: T("plan.empty.body"))
                 } else {
                     Chart {
-                        ForEach(points) { point in
+                        // Stufen statt weicher Bogen: zwischen zwei Checks ist nichts gemessen.
+                        ForEach(points.filter(\.counts)) { point in
                             LineMark(x: .value(T("plan.chart.date"), point.date), y: .value(T("plan.chart.density"), point.value))
                                 .foregroundStyle(by: .value(T("plan.chart.zone"), point.zone))
-                                .interpolationMethod(.monotone)
+                                .interpolationMethod(.stepEnd)
+                                .lineStyle(StrokeStyle(lineWidth: 1.5))
                             PointMark(x: .value(T("plan.chart.date"), point.date), y: .value(T("plan.chart.density"), point.value))
                                 .foregroundStyle(by: .value(T("plan.chart.zone"), point.zone))
+                        }
+                        ForEach(points.filter { !$0.counts }) { point in
+                            PointMark(x: .value(T("plan.chart.date"), point.date), y: .value(T("plan.chart.density"), point.value))
+                                .symbol(.circle)
+                                .foregroundStyle(Color.gray.opacity(0.45))
                         }
                         ForEach(treatments) { item in
                             RuleMark(x: .value(T("plan.chart.date"), item.start))
@@ -133,6 +142,14 @@ struct PlanScreen: View {
                         HairZone.crown.title: Color.gray
                     ])
                     .chartYScale(domain: 0.5...4.5)
+                    // Monate als Achse, Platz rechts: kein abgeschnittenes letztes Datum.
+                    .chartXAxis {
+                        AxisMarks(values: .stride(by: .month)) { _ in
+                            AxisGridLine()
+                            AxisValueLabel(format: .dateTime.month(.abbreviated), centered: false)
+                        }
+                    }
+                    .chartPlotStyle { $0.padding(.trailing, 12) }
                     .chartYAxis {
                         AxisMarks(values: DensityLevel.allCases.map { Double($0.rawValue) }) { value in
                             AxisGridLine()
@@ -145,6 +162,10 @@ struct PlanScreen: View {
                     }
                     .frame(height: 200)
                     Text(treatments.isEmpty ? T("plan.chart.d") : T("plan.chart.d.treat")).font(.caption).foregroundStyle(.secondary)
+                    if points.contains(where: { !$0.counts }) {
+                        Label(T("plan.chart.grey"), systemImage: "circle.fill")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
                 }
             }
         }
@@ -156,7 +177,7 @@ struct PlanScreen: View {
         return HStack(spacing: 10) {
             StatTile(value: "\(checks.count)", label: T("plan.stat.checks"), systemImage: "camera.aperture")
             StatTile(value: "\(streak.best)", label: T("plan.stat.streak"), systemImage: "flame.fill")
-            StatTile(value: "\(months)", label: T("plan.stat.months"), systemImage: "calendar")
+            StatTile(value: "\(months)", label: months == 1 ? T("plan.stat.month") : T("plan.stat.months"), systemImage: "calendar")
         }
     }
 

@@ -48,7 +48,9 @@ jobs:
           echo "Zu bauen: $apps"
           echo "apps=$apps" >> "$GITHUB_OUTPUT"
           all=$(ls Apps/*/project.yml | wc -l | tr -d ' ')
-          [ "$(echo "$apps" | jq length)" = "$all" ] && echo "core=true" >> "$GITHUB_OUTPUT" || echo "core=false" >> "$GITHUB_OUTPUT"
+          # Ob der Kern betroffen ist, zeigt die ungefilterte Liste (scripts/aktive_apps.txt kürzt nur den App-Bau).
+          full=$(ALLE_APPS=1 scripts/changed_apps.sh "$BEFORE")
+          [ "$(echo "$full" | jq length)" = "$all" ] && echo "core=true" >> "$GITHUB_OUTPUT" || echo "core=false" >> "$GITHUB_OUTPUT"
 
   core:
     name: Kern-Tests
@@ -64,7 +66,10 @@ jobs:
         run: |
           SIM=$(../../scripts/pick_simulator.sh)
           set -o pipefail
-          xcodebuild test -scheme PhotoCore -destination "id=$SIM" -skipPackagePluginValidation | tail -n 80
+          # Das Paket hat mehrere Module; das Schema für das ganze Paket enthält alle Tests.
+          SCHEME=PhotoCore
+          if xcodebuild -list 2>/dev/null | grep -q "PhotoCore-Package"; then SCHEME=PhotoCore-Package; fi
+          xcodebuild test -scheme "$SCHEME" -destination "id=$SIM" -skipPackagePluginValidation | tail -n 80
 
   apps:
     name: App bauen
@@ -125,3 +130,11 @@ jobs:
             sleep $((i * 5))
           done
           echo "::warning::Bildschirmfotos konnten nicht hochgeladen werden (sie liegen als Download am Lauf)."
+      - name: Wächter Ergebnis-Fotos
+        if: github.event_name != 'pull_request'
+        run: |
+          # Ein Foto namens „ergebnis" zeigte noch den Analyse-Moment (siehe scripts/screenshots.sh).
+          if [ -s shots/ergebnis-fehlt.txt ]; then
+            echo "::error::Ergebnis-Foto ohne Ergebnis: $(tr '\n' ' ' < shots/ergebnis-fehlt.txt)"
+            exit 1
+          fi

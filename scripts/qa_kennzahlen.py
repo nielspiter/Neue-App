@@ -69,7 +69,10 @@ def fmt(key, v):
     if v is None:
         return "noch nicht gemessen"
     if isinstance(v, dict):
-        return f"{v.get('same')} von {v.get('of')} gleich, Streuung {v.get('max_spread', 0) * 100:.0f} %"
+        extra = "".join(f", {label} {v[k] * 100:.0f} %" for k, label in
+                        (("preis_streuung", "Preis"), ("kcal_streuung", "kcal"), ("eiweiss_streuung", "Eiweiß"))
+                        if v.get(k) is not None)
+        return f"{v.get('same')} von {v.get('of')} gleich, Streuung {v.get('max_spread', 0) * 100:.0f} %{extra}"
     if key in ("erkennungsrate", "freigabe_quote", "fehlfoto_ablehnung", "aehnlichkeit_bild", "aehnlichkeit_text"):
         return pct(v)
     if key.endswith("_s"):

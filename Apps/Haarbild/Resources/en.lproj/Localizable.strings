@@ -38,7 +38,7 @@
 "q.welcome.sub" = "Haarbild compares your photos over months. You see what really changes instead of searching the mirror every day.";
 "q.welcome.b1" = "Density in words for hairline, top and crown, no jumping number";
 "q.welcome.b2" = "Photos every few weeks, with the same light and distance";
-"q.welcome.b3" = "Photos are only sent briefly for the analysis and not stored there. Everything else stays on your iPhone.";
+"q.welcome.b3" = "Haarbild saves your checks only on your iPhone. Photos and details go to the AI service only for the analysis. We do not store them; under its terms the AI service does not use such requests for training and may keep them briefly.";
 "q.concern.title" = "What concerns you most?";
 "q.concern.sub" = "The analysis pays special attention to it.";
 "q.concern.temples" = "Receding temples";
@@ -85,11 +85,6 @@
 "q.rhythm.4" = "Every 4 weeks";
 "q.rhythm.6" = "Every 6 weeks";
 "q.rhythm.8" = "Every 8 weeks";
-"q.ready.title" = "How to take the first photo";
-"q.ready.sub" = "Your first check is your starting picture. Later you always compare with it.";
-"q.ready.b1" = "Daylight from the front, for example facing a window";
-"q.ready.b2" = "Dry hair, without gel or spray";
-"q.ready.b3" = "For the crown, a second person or a mirror helps";
 "q.finish" = "Create my hair plan";
 
 "reveal.building" = "Creating your hair plan …";
@@ -97,8 +92,8 @@
 "reveal.sub" = "Watch calmly until %@";
 "reveal.dates" = "%d checks, every %d weeks";
 "reveal.dates.d" = "Today's first check is your starting picture. Haarbild reminds you of the next dates if you like.";
-"reveal.measure" = "What Haarbild measures";
-"reveal.measure.1" = "Hair density from 1 to 10 for hairline, top and crown";
+"reveal.measure" = "What Haarbild estimates";
+"reveal.measure.1" = "How dense your hair looks at hairline, top and crown, in four levels from “very thin” to “dense”";
 "reveal.measure.2" = "Stage on the %@ as an estimate";
 "reveal.measure.2.none" = "The pattern, if one is visible (Norwood or Ludwig)";
 "reveal.measure.3" = "Change since last time, with photos faded over each other";
@@ -110,9 +105,9 @@
 "paywall.headline.plan" = "Your hair in view until %@";
 "paywall.sub" = "Regular checks show change you don't notice in the mirror.";
 "paywall.b.checks" = "Unlimited hair checks for all three zones";
-"paywall.b.compare" = "Time travel: fade photos and compare density";
-"paywall.b.care" = "Care plan after every check, with a weekly routine";
-"paywall.b.private" = "Photos only sent for analysis, never stored. No tracking, no ads";
+"paywall.b.compare" = "Every new check is compared with your last one: overlay photos, change per zone";
+"paywall.b.care" = "Care plan that adapts after every new check";
+"paywall.b.private" = "Checks only on your iPhone. Photos not stored by us, no training, no tracking, no ads";
 
 "scan.title" = "Hair check";
 "scan.tip.1" = "Hairline first: face straight, forehead free, hair brushed back.";
@@ -122,7 +117,7 @@
 "scan.step.2" = "Estimating density per zone …";
 "scan.step.3" = "Comparing with your last check …";
 "scan.step.4" = "Putting together your care plan …";
-"scan.describe" = "Optional: what have you noticed? (e.g. more hair in the brush)";
+"scan.describe" = "Optional: a question or what you noticed (e.g. \"Is this dandruff?\", \"More hair in the brush\")";
 "scan.extra.top" = "Top from above";
 "scan.extra.top.hint" = "Tilt your head slightly forward, hold the phone above your head, part as usual.";
 "scan.extra.crown" = "Crown from behind";
@@ -142,7 +137,7 @@
 "guide.rule.crown" = "For the crown: a second person or a mirror.";
 "guide.soon.title" = "A bit early";
 "guide.soon.d" = "Less than two weeks have passed since your last check. Change only shows after weeks. In %d days a comparison says more.";
-"guide.private" = "The photos are briefly sent for the analysis and not stored there. Everything else stays on your iPhone.";
+"guide.private" = "Your photos go to the AI service for the analysis, together with age, sex, hair type, wash rhythm and your concern. We do not store them; under its terms the AI service does not use such requests for training and may keep them briefly. Haarbild saves your checks and treatments only on your iPhone.";
 "guide.start" = "Open camera";
 
 "today.hello" = "Small steps, every day";
@@ -163,7 +158,7 @@
 "today.streak" = "%d days in a row";
 "today.last" = "Last check on %@";
 "today.last.hint" = "Opens time travel";
-"today.stage" = "%@: %@";
+"today.stage" = "%@: resembles %@ (estimate from photos)";
 
 "care.massage" = "Scalp massage";
 "care.massage.d" = "Four minutes with your fingertips in small circles.";
@@ -207,12 +202,12 @@
 "result.save" = "Save check";
 "result.saved" = "Saved";
 "result.discard" = "Don't save";
-"result.estimate" = "All values are estimates from photos. Differences below one point often come from light and angle.";
+"result.estimate" = "Everything is an estimate from photos, not a measurement. Small differences often come from light and angle and count as unchanged.";
 "result.notCounted" = "This photo does not count as a check.";
 "result.retake" = "Take a new photo";
-"conf.high" = "Good photos, reliable estimate";
-"conf.medium" = "Useful estimate";
-"conf.low" = "Rough estimate, more light helps";
+"conf.high" = "Estimate: reliable";
+"conf.medium" = "Estimate: medium";
+"conf.low" = "Estimate: rough";
 "scalp.healthy" = "calm and healthy";
 "scalp.dry" = "rather dry";
 "scalp.oily" = "rather oily";
@@ -246,18 +241,18 @@
 "timeline.noZone.body" = "There isn't a photo of the %@ in both checks.";
 "timeline.change" = "Change";
 "timeline.weeks" = "over %d weeks";
-"timeline.change.d" = "A difference of less than one point counts as unchanged.";
+"timeline.change.d" = "Small differences count as unchanged, because light and angle often fake them.";
 "timeline.all" = "All checks";
 "timeline.deleteHint" = "Press and hold to delete a check.";
 "timeline.delete.title" = "Delete check?";
 "timeline.delete.body" = "The photos and values of this check will be deleted from your iPhone.";
-"timeline.private" = "Your photos only leave your iPhone for the analysis and are not stored there.";
+"timeline.private" = "Your checks are saved only on your iPhone. Photos go to the AI service only for the analysis; we do not store them, and under its terms the service does not use them for training.";
 
 "plan.chart" = "Hair density over time";
 "plan.chart.date" = "Date";
 "plan.chart.density" = "Density";
 "plan.chart.zone" = "Zone";
-"plan.chart.d" = "Estimates from 1 to 10. What matters is the trend over months, not a single point.";
+"plan.chart.d" = "Estimated density level per zone from your photos. The level only changes when a check shows a clear difference, exactly as in the result.";
 "plan.empty.title" = "No history yet";
 "plan.empty.body" = "After your first check, your curve appears here.";
 "plan.stat.checks" = "Checks";
@@ -283,8 +278,8 @@
 "profile.routine.reset" = "Restore basic routine";
 "profile.reminders" = "Reminders";
 "profile.rem.check" = "On the day of the next check";
-"profile.rem.care" = "Routine in the evening (9 pm)";
-"profile.reminders.footer" = "After each check Haarbild schedules the reminder for the next date, never daily: hair only changes over weeks. Reminders come only from your iPhone, without an account.";
+"profile.rem.care" = "Routine in the evening (9 pm, only if nothing is ticked yet)";
+"profile.reminders.footer" = "After each check Haarbild schedules the reminder for your next check, not daily: hair only changes over weeks. The routine reminder stays quiet on days you have already ticked something. Reminders come only from your iPhone, without an account.";
 "rem.check" = "Time for your hair check. Same light as last time.";
 "rem.care" = "Have you thought of your scalp routine?";
 
@@ -305,10 +300,9 @@
 "badge.half_year" = "Half a year";
 "badge.half_year.d" = "Six months of tracking";
 
-"demo.summary" = "Example: slightly receding temples, top and crown dense. The routine works, the trend is stable.";
-"demo.pattern" = "Example: slight corners at the temples, otherwise even.";
+"demo.summary" = "Slightly receding temples, top and crown dense. No clear difference since your last check.";
+"demo.pattern" = "Slight corners at the temples, otherwise even.";
 "demo.hairType" = "fine, straight, dark blond";
-"demo.change" = "Example: compared with last time the top looks a little denser. Light and angle are similar.";
 "demo.zone.hairline" = "Corners slightly receded, middle closed.";
 "demo.zone.top" = "Even, the scalp barely shows through.";
 "demo.zone.crown" = "Normal crown.";
@@ -323,7 +317,7 @@
 "result.compare.partly" = "Only partly comparable";
 "result.compare.d" = "Light, angle or hair condition differ from last time. The change is therefore uncertain.";
 "reveal.price" = "The first 2 hair checks are free and complete. After that you continue with Premium, as a monthly or yearly subscription, cancel any time.";
-"plan.chart.d.treat" = "Estimates from 1 to 10. Dashed lines: start of a treatment or care change.";
+"plan.chart.d.treat" = "Estimated density level per zone from your photos; changes only on a clear difference. Dashed: start of a treatment or care change.";
 "treat.title" = "Treatments and changes";
 "treat.add" = "Log a treatment";
 "treat.empty" = "Note what you started and when, for example a new shampoo or a medical treatment. Then you see in the history what happened afterwards.";
@@ -335,7 +329,7 @@
 "treat.name" = "What? (e.g. new shampoo)";
 "treat.start" = "Since";
 "treat.save" = "Save";
-"treat.sheet.foot" = "Stays only on your iPhone.";
+"treat.sheet.foot" = "Stays only on your iPhone. Treatments are not sent to the AI so they cannot sway the assessment.";
 "demo.treatment" = "Mild shampoo";
 
 "level.dense" = "dense";
@@ -351,7 +345,7 @@
 "verdict.thinner" = "A little thinner";
 "verdict.notComparable" = "Not comparable";
 "result.hero.first" = "First check";
-"result.hero.stage" = "%@: resembles stage %@ (estimate)";
+"result.hero.stage" = "%@: resembles stage %@ (estimate from photos)";
 "result.unchanged.note" = "Unchanged means: these photos show no clear difference. It says nothing about the health of your hair.";
 "report.title" = "Haarbild: history for the talk with your dermatologist";
 "report.range" = "Checks from %@ to %@";
@@ -362,3 +356,62 @@
 "demo.care.1.r" = "Because the questionnaire mentions receding temples and the scalp at the hairline looks calm.";
 "demo.care.2.r" = "Because the hair in the photo is fine and slightly breaks at the ends.";
 "demo.care.3.r" = "Because on top the scalp shows through slightly in the light.";
+
+/* Korrektur */
+"correction.title" = "Correct this result";
+"correction.body" = "Something off with this check? Mark it. It stays saved but no longer counts for comparisons and your trend.";
+"correction.active" = "Marked: %@. This check does not count for comparisons and your trend.";
+"correction.cta" = "Something is off";
+"correction.change" = "Change correction";
+"correction.undo" = "Remove correction";
+"correction.wet" = "Hair was wet or styled";
+"correction.light" = "Lighting was different";
+"correction.angle" = "Angle or distance was different";
+"correction.zone" = "Zone recognised wrongly";
+
+/* Gründe der Grund-Routine */
+"care.massage.why" = "Because it loosens the scalp. That massage makes hair grow is not proven.";
+"care.wash.why" = "Because you wash about %d times a week, the plan follows that.";
+"care.moisture.why" = "Because curly hair dries out faster and breaks more easily.";
+"care.loose.why" = "Because constant pull at the hairline can thin the hair there.";
+"care.heat.why" = "Because heat and rubbing break hair, and broken hair looks thinner.";
+"care.doctor.why" = "Because you said you discussed something with a doctor.";
+"scan.consent" = "These are photos of your head and scalp. Along with them, age, sex, hair type, wash rhythm, your concern and your own description if any go to the AI service, without names or contact details. Earlier checks and treatments stay on your iPhone.";
+
+/* Ältere Fotos, einzelne Fotos löschen */
+"import.button" = "Older photo";
+"import.title" = "Add older photos";
+"import.date" = "Taken on";
+"import.date.foot" = "The date the photos were taken. Your history then starts earlier.";
+"import.pick" = "Choose a photo from your library";
+"import.picked" = "Selected, tap to change";
+"import.foot" = "These photos get no AI estimate and are not sent anywhere. You can fade between them in Time travel.";
+"import.save" = "Save";
+"import.row" = "Own photo, no estimate";
+"import.detail" = "Photo added from your library, without an estimate. For comparing in Time travel.";
+"photo.delete" = "Delete this photo";
+"photo.delete.title" = "Delete this photo?";
+"photo.delete.hint" = "Press and hold a photo to delete just that photo.";
+"correction.row" = "Corrected, not counted in your trend";
+"ask.title" = "Ask or add details";
+"ask.question" = "Your question about this result";
+"ask.question.p" = "e.g. Is this from colouring my hair?";
+"ask.fact" = "What Haarbild should know";
+"ask.fact.p" = "e.g. Hair was freshly washed";
+"ask.answer" = "Answer to your question";
+"ask.button" = "Ask";
+"result.condition" = "Hair condition";
+"result.share" = "Share";
+"paywall.b.free" = "Free without a subscription: 3 checks, your full history, time travel, treatments and the sheet for your dermatologist";
+"today.due.hint" = "Tap “Hair check” below";
+"exclude.corrected" = "Not counted in your trend: %@";
+"exclude.unusable" = "Not counted in your trend: no usable assessment";
+"exclude.closeUp" = "Close-up, not counted in your trend";
+"exclude.notComparable" = "Not comparable, not counted in your trend";
+"report.notCounted" = "Not included in the trend: %@";
+"plan.chart.grey" = "Grey: check not comparable, not counted";
+"today.last.open" = "Compare in time travel";
+"timeline.mark.ok" = "Comparable";
+"plan.stat.month" = "Month";
+"level.raw.denser" = "Looks a little denser in this photo, no clear difference yet.";
+"level.raw.thinner" = "Looks a little thinner in this photo, no clear difference yet.";

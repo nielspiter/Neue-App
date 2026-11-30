@@ -8,6 +8,8 @@ struct ProfileScreen: View {
     @Environment(\.modelContext) private var context
     @Environment(PlanStore.self) private var planStore
     @Environment(BadgeStore.self) private var badges
+    @Query(sort: \Meal.date) private var meals: [Meal]
+    @Query(sort: \WeightEntry.date) private var weights: [WeightEntry]
     @AppStorage("gain.reminders.meals") private var mealReminders = false
     @AppStorage("gain.reminders.weight") private var weightReminder = false
 
@@ -16,6 +18,7 @@ struct ProfileScreen: View {
             CoreSettingsView(onDeleteAllData: deleteAll) {
                 goalsSection
                 remindersSection
+                exportSection
             }
             .navigationTitle(T("tab.profile"))
         }
@@ -38,11 +41,46 @@ struct ProfileScreen: View {
                     LabeledContent(T("macro.protein"), value: "\(plan.proteinTarget.whole) g")
                 }
                 LabeledContent(T("profile.targetWeight"), value: "\(plan.targetWeight.oneDecimal) kg")
-                LabeledContent(T("profile.pace"), value: T("profile.paceValue", plan.weeklyGainKg.formatted(.number.precision(.fractionLength(2)))))
+                LabeledContent(T("profile.pace"), value: T("profile.paceValue", plan.weeklyGainKg.formatted(.number.precision(.fractionLength(0...2)))))
                 Button(T("profile.redo")) {
                     OnboardingStore.reset()
                 }
             }
+            trainingSection(plan)
+        }
+    }
+
+    /// Trainingstage mit eigenem Ziel (Vorbild MacroFactor). Ruhetage bleiben beim Grundziel.
+    private func trainingSection(_ plan: GainPlan) -> some View {
+        Section {
+            WeekdayPicker(selected: Binding(
+                get: { Set(plan.trainingWeekdays ?? []) },
+                set: { planStore.plan?.trainingWeekdays = $0.sorted() }
+            ))
+            Stepper(value: Binding(
+                get: { plan.trainingExtraKcal ?? 0 },
+                set: { planStore.plan?.trainingExtraKcal = $0 }
+            ), in: 0...600, step: 50) {
+                LabeledContent(T("training.extra"), value: "+\((plan.trainingExtraKcal ?? 0).whole) kcal")
+            }
+        } header: {
+            Text(T("training.title"))
+        } footer: {
+            Text(plan.trainingWeekdays?.isEmpty == false && (plan.trainingExtraKcal ?? 0) > 0
+                 ? T("training.footer.on", (plan.kcalTarget + (plan.trainingExtraKcal ?? 0)).whole, plan.kcalTarget.whole)
+                 : T("training.footer.off"))
+        }
+    }
+
+    /// Daten nie einsperren: Export ist immer frei.
+    private var exportSection: some View {
+        Section {
+            ShareLink(item: DiaryExport.make(meals: meals, weights: weights), preview: SharePreview("GainPlate.csv")) {
+                Label(T("export.button"), systemImage: "square.and.arrow.up")
+            }
+            .disabled(meals.isEmpty && weights.isEmpty)
+        } footer: {
+            Text(T("export.footer"))
         }
     }
 
@@ -64,15 +102,7 @@ struct ProfileScreen: View {
     }
 
     private func updateMealReminders(_ on: Bool) async {
-        let ids = ["gain.lunch", "gain.dinner"]
-        Reminders.cancel(ids)
-        guard on else { return }
-        guard await Reminders.requestPermission() else {
-            mealReminders = false
-            return
-        }
-        await Reminders.scheduleDaily(id: ids[0], hour: 13, minute: 0, title: "GainPlate", body: T("rem.lunch"))
-        await Reminders.scheduleDaily(id: ids[1], hour: 19, minute: 30, title: "GainPlate", body: T("rem.dinner"))
+        if !(await MealReminders.set(on)) { mealReminders = false }
     }
 
     private func updateWeightReminder(_ on: Bool) async {
@@ -88,11 +118,63 @@ struct ProfileScreen: View {
     private func deleteAll() {
         try? context.delete(model: Meal.self)
         try? context.delete(model: WeightEntry.self)
+        try? context.delete(model: BodyMeasure.self)
+        try? context.delete(model: ProgressPhoto.self)
+        try? context.delete(model: OwnDish.self)
+        ProgressPhotoFiles.standard.removeAll()
         try? context.save()
+        GainWidgetValues.clear(GainWidget.store)
         planStore.plan = nil
         badges.reset()
         mealReminders = false
         weightReminder = false
         Reminders.cancel(["gain.lunch", "gain.dinner", "gain.weight"])
+    }
+}
+
+/// Erinnerung an Mittag und Abend: im Profil schaltbar und einmal nach der ersten Mahlzeit angeboten.
+enum MealReminders {
+    static let ids = ["gain.lunch", "gain.dinner"]
+
+    /// Gibt zurück, ob die Erinnerungen jetzt an sind (ohne Erlaubnis für Mitteilungen: aus).
+    @discardableResult
+    static func set(_ on: Bool) async -> Bool {
+        Reminders.cancel(ids)
+        guard on else { return false }
+        guard await Reminders.requestPermission() else { return false }
+        await Reminders.scheduleDaily(id: ids[0], hour: 13, minute: 0, title: "GainPlate", body: T("rem.lunch"))
+        await Reminders.scheduleDaily(id: ids[1], hour: 19, minute: 30, title: "GainPlate", body: T("rem.dinner"))
+        return true
+    }
+}
+
+/// Sieben Wochentage zum Antippen, Montag zuerst.
+struct WeekdayPicker: View {
+    @Environment(\.theme) private var theme
+    @Binding var selected: Set<Int>
+
+    /// Kalender-Wochentage (1 = Sonntag), in der Reihenfolge Montag bis Sonntag.
+    private let order = [2, 3, 4, 5, 6, 7, 1]
+
+    var body: some View {
+        HStack(spacing: 6) {
+            ForEach(order, id: \.self) { day in
+                let on = selected.contains(day)
+                Button {
+                    if on { selected.remove(day) } else { selected.insert(day) }
+                    Haptics.tick()
+                } label: {
+                    Text(Calendar.current.veryShortWeekdaySymbols[day - 1])
+                        .font(.subheadline.weight(.semibold))
+                        .frame(maxWidth: .infinity, minHeight: 36)
+                        .background(on ? AnyShapeStyle(theme.accent) : AnyShapeStyle(theme.accent.opacity(0.1)), in: Circle())
+                        .foregroundStyle(on ? AnyShapeStyle(Color.white) : AnyShapeStyle(theme.accent))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Calendar.current.weekdaySymbols[day - 1])
+                .accessibilityAddTraits(on ? .isSelected : [])
+            }
+        }
+        .padding(.vertical, 4)
     }
 }

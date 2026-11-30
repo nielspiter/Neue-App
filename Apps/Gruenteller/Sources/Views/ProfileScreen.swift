@@ -12,8 +12,12 @@ struct ProfileScreen: View {
     @AppStorage("gruen.rem.shopping") private var shoppingReminder = false
     @AppStorage("gruen.rem.blood") private var bloodReminder = false
     @AppStorage("gruen.bloodCheckDone") private var bloodCheckDone = false
+    @AppStorage(MealReminder.settingKey) private var mealReminder = false
+    @Query(sort: \Plate.date, order: .reverse) private var plates: [Plate]
 
-    private var shopWeekday: Int { OnboardingStore.load().int("shopDay") ?? 0 }
+    /// Einkaufstag (1 = Sonntag … 7 = Samstag, 0 = keiner). Früher im Fragebogen gefragt, jetzt nur hier.
+    @AppStorage("gruen.shopDay") private var shopDay = 0
+    private var shopWeekday: Int { shopDay > 0 ? shopDay : (OnboardingStore.load().int("shopDay") ?? 0) }
 
     var body: some View {
         NavigationStack {
@@ -23,6 +27,8 @@ struct ProfileScreen: View {
                 remindersSection
             }
             .navigationTitle(T("tab.profile"))
+            // Platz unter der letzten Zeile, damit der Foto-Knopf der Menüleiste nichts verdeckt.
+            .safeAreaInset(edge: .bottom) { Color.clear.frame(height: 44) }
         }
     }
 
@@ -89,10 +95,19 @@ struct ProfileScreen: View {
         Section {
             Toggle(T("profile.rem.supplement"), isOn: $supplementReminder)
                 .onChange(of: supplementReminder) { _, on in Task { await updateSupplementReminder(on) } }
+            Picker(T("profile.shopDay"), selection: Binding(get: { shopWeekday }, set: { shopDay = $0 })) {
+                Text(T("profile.shopDay.none")).tag(0)
+                ForEach([2, 3, 4, 5, 6, 7, 1], id: \.self) { day in
+                    Text(Calendar.current.weekdaySymbols[day - 1]).tag(day)
+                }
+            }
+            .onChange(of: shopDay) { _, _ in Task { await updateShoppingReminder(shoppingReminder) } }
             if shopWeekday > 0 {
                 Toggle(T("profile.rem.shopping"), isOn: $shoppingReminder)
                     .onChange(of: shoppingReminder) { _, on in Task { await updateShoppingReminder(on) } }
             }
+            Toggle(T("profile.rem.meal"), isOn: $mealReminder)
+                .onChange(of: mealReminder) { _, on in Task { await updateMealReminder(on) } }
             Toggle(T("profile.rem.blood"), isOn: $bloodReminder)
                 .onChange(of: bloodReminder) { _, on in Task { await updateBloodReminder(on) } }
         } header: {
@@ -122,6 +137,11 @@ struct ProfileScreen: View {
         await Reminders.scheduleWeekly(id: "gruen.shopping", weekday: dayBefore, hour: 19, title: "Grünteller", body: T("rem.shopping"))
     }
 
+    private func updateMealReminder(_ on: Bool) async {
+        if on, !(await Reminders.requestPermission()) { mealReminder = false }
+        await MealReminder.refresh(todayDates: plates.on(.now).map(\.date))
+    }
+
     private func updateBloodReminder(_ on: Bool) async {
         Reminders.cancel(["gruen.blood"])
         guard on else { return }
@@ -140,6 +160,7 @@ struct ProfileScreen: View {
         shoppingReminder = false
         bloodReminder = false
         bloodCheckDone = false
-        Reminders.cancel(["gruen.supplement", "gruen.shopping", "gruen.blood"])
+        mealReminder = false
+        Reminders.cancel(["gruen.supplement", "gruen.shopping", "gruen.blood", MealReminder.id])
     }
 }

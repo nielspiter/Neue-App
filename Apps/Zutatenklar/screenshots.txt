@@ -1,0 +1,20 @@
+# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
+1-begruessung -shotStage 0
+1-fragebogen-ernaehrung -shotStage 0 -shotQuestion 1
+1-fragebogen-strenge -shotStage 0 -shotQuestion 2
+2-pruefprofil -shotStage 1
+3-pruefen -shotStage 2 -seedDemo YES
+3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
+4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
+4-ergebnis-passt-nicht -shotStage 2 -seedDemo YES -openCheck pizza
+4-ergebnis-fraglich -shotStage 2 -seedDemo YES -openCheck fruchtgummi
+4-ergebnis-unvollstaendig -shotStage 2 -seedDemo YES -openCheck muesli
+5-lexikon -shotStage 2 -seedDemo YES -startTab lexicon
+6-regal -shotStage 2 -seedDemo YES -startTab shelf
+6-einkaufsliste -shotStage 2 -seedDemo YES -startTab shelf -shotList YES
+6-teilen-karte -shotStage 2 -seedDemo YES -shotCard fruchtgummi
+7-profil -shotStage 2 -seedDemo YES -startTab profile
+8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+dark
+9-ergebnis-dunkel -shotStage 2 -seedDemo YES -shotScan YES
+9-regal-dunkel -shotStage 2 -seedDemo YES -startTab shelf

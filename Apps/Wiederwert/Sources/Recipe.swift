@@ -5,26 +5,28 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "resale"
 
+    /// Ruhig im Apple-Stil (Messlatte 3.2 Nr. 31): grauer Grund wie in den iOS-Einstellungen, gefüllte Karten ohne Schatten,
+    /// eine einzige Akzentfarbe (Violett als Wiedererkennung), kein lauter Verlauf.
     static let theme = Theme(
         accent: Color(hex: 0x5B3DF5),
-        accentSecondary: Color(hex: 0xE0457B),
+        accentSecondary: Color(hex: 0x7B63F7),
         onAccent: .white,
         fontDesign: .default,
-        cornerRadius: 14,
-        scanSymbol: "tag.fill",
-        surface: .elevated,
-        buttonShape: .block,
+        cornerRadius: 16,
+        scanSymbol: "camera.fill",
+        surface: .filled,
+        buttonShape: .rounded,
         buttonFill: .solid,
-        backdrop: .plain,
-        headingWeight: .heavy,
+        backdrop: .grouped,
+        headingWeight: .bold,
         layout: LayoutVariants(
-            shell: .classic,
+            shell: .dock,
             onboardingProgress: .counter,
             onboardingOptions: .rows,
             onboardingCentered: true,
             entry: .straightToScan,
-            paywall: .spotlight,
-            discovery: .rings,
+            paywall: .calm,
+            discovery: .calm,
             captureFrame: .portrait,
             roadmap: .stepper
         )
@@ -38,8 +40,7 @@ enum AppRecipe {
         subscriptions: SubscriptionConfig(
             yearlyID: "wiederwert.premium.yearly",
             monthlyID: "wiederwert.premium.monthly",
-            weeklyID: "wiederwert.premium.weekly",
-            trialDays: 3
+            trialDays: 7
         ),
         legal: LegalLinks(
             privacy: URL(string: "https://nielspiter.github.io/Neue-App/wiederwert/privacy.html")!,
@@ -60,12 +61,13 @@ enum AppRecipe {
             PaywallBenefit(systemImage: "text.badge.checkmark", text: T("paywall.b.listing"), freeValue: "✓"),
             PaywallBenefit(systemImage: "shippingbox.fill", text: T("paywall.b.plan"), freeValue: "✓")
         ],
-        symbol: "tag.fill"
+        symbol: "tag.fill",
+        freeNote: T("paywall.free")
     )
 
-    static func scanConfig(answers: OnboardingAnswers) -> ScanFlowConfig {
+    static func scanConfig(answers: OnboardingAnswers, checkingOffer: Bool = false) -> ScanFlowConfig {
         ScanFlowConfig(
-            title: T("scan.title"),
+            title: checkingOffer ? T("bargain.scan.title") : T("scan.title"),
             tips: [T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3")],
             analyzingSteps: [T("scan.step.1"), T("scan.step.2"), T("scan.step.3"), T("scan.step.4")],
             descriptionPrompt: T("scan.describe"),
@@ -73,8 +75,11 @@ enum AppRecipe {
                 ExtraShot(title: T("scan.extra.label"), hint: T("scan.extra.label.hint")),
                 ExtraShot(title: T("scan.extra.flaw"), hint: T("scan.extra.flaw.hint"))
             ],
+            // Ein Fingertipp weniger: gleich nach dem Foto auswerten (Zusatzfotos bleiben vor dem Auslösen möglich).
+            autoAnalyzeAfterFirstShot: true,
             context: {
                 var context: [String: String] = [:]
+                if checkingOffer { context["mode"] = "check_offer" }
                 let markets = answers.list("markets").filter { $0 != "none" }
                 if !markets.isEmpty { context["preferred_markets"] = markets.joined(separator: ", ") }
                 switch answers["goal"] {
@@ -108,7 +113,12 @@ enum AppRecipe {
         [
             OnboardingQuestion(
                 id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .info(systemImage: "tag.fill", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
+                // Echtes Beispiel statt Symbol und Häkchenliste (Astra-Urteil 2): ein Teil, was die App daraus macht.
+                kind: .showcase(imageName: "demo-photo", lines: [
+                    ShowcaseLine(T("q.welcome.ex1"), detail: T("q.welcome.ex1.d"), systemImage: "tag.fill"),
+                    ShowcaseLine(T("q.welcome.ex2"), detail: T("q.welcome.ex2.d"), systemImage: "eurosign.circle.fill"),
+                    ShowcaseLine(T("q.welcome.ex3"), detail: T("q.welcome.ex3.d"), systemImage: "square.and.arrow.up.fill")
+                ], footnote: T("q.welcome.b3"))
             ),
             OnboardingQuestion(
                 id: "markets", title: T("q.markets.title"), subtitle: T("q.markets.sub"),
@@ -116,8 +126,9 @@ enum AppRecipe {
                     OnboardingOption("vinted", title: "Vinted", systemImage: "tshirt.fill"),
                     OnboardingOption("kleinanzeigen", title: "Kleinanzeigen", systemImage: "mappin.and.ellipse"),
                     OnboardingOption("ebay", title: "eBay", systemImage: "hammer.fill"),
-                    OnboardingOption("none", title: T("q.markets.none"), systemImage: "sparkles")
-                ])
+                    OnboardingOption("none", title: T("q.markets.none"), systemImage: "sparkles", isExclusive: true)
+                ]),
+                isSkippable: true
             ),
             OnboardingQuestion(
                 id: "goal", title: T("q.goal.title"), subtitle: T("q.goal.sub"),

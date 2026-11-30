@@ -38,7 +38,7 @@
 "q.welcome.sub" = "Haarbild vergleicht deine Fotos über Monate. So siehst du, was sich wirklich tut, statt jeden Tag im Spiegel zu suchen.";
 "q.welcome.b1" = "Dichte in Worten für Ansatz, Oberkopf und Wirbel, keine springende Zahl";
 "q.welcome.b2" = "Fotos alle paar Wochen, mit gleichem Licht und Abstand";
-"q.welcome.b3" = "Fotos gehen nur zur Auswertung kurz raus und werden dort nicht gespeichert. Alles andere bleibt auf deinem iPhone.";
+"q.welcome.b3" = "Deine Checks speichert Haarbild nur auf deinem iPhone. Fotos und Angaben gehen nur zur Auswertung an den KI-Dienst. Wir speichern sie nicht; der KI-Dienst nutzt solche Anfragen nach seinen Bedingungen nicht zum Training und kann sie kurz vorhalten.";
 "q.concern.title" = "Was beschäftigt dich am meisten?";
 "q.concern.sub" = "Darauf achtet die Auswertung besonders.";
 "q.concern.temples" = "Geheimratsecken";
@@ -85,11 +85,6 @@
 "q.rhythm.4" = "Alle 4 Wochen";
 "q.rhythm.6" = "Alle 6 Wochen";
 "q.rhythm.8" = "Alle 8 Wochen";
-"q.ready.title" = "So gelingt das erste Foto";
-"q.ready.sub" = "Dein erster Check ist dein Startbild. Später vergleichst du immer damit.";
-"q.ready.b1" = "Tageslicht von vorn, zum Beispiel vor einem Fenster";
-"q.ready.b2" = "Trockenes Haar, ohne Gel oder Spray";
-"q.ready.b3" = "Für den Wirbel hilft eine zweite Person oder ein Spiegel";
 "q.finish" = "Meinen Haar-Plan erstellen";
 
 "reveal.building" = "Dein Haar-Plan entsteht …";
@@ -97,8 +92,8 @@
 "reveal.sub" = "Ruhig beobachten bis %@";
 "reveal.dates" = "%d Checks, alle %d Wochen";
 "reveal.dates.d" = "Der erste Check heute ist dein Startbild. Haarbild erinnert dich an die nächsten Termine, wenn du möchtest.";
-"reveal.measure" = "Was Haarbild misst";
-"reveal.measure.1" = "Haardichte von 1 bis 10 für Ansatz, Oberkopf und Wirbel";
+"reveal.measure" = "Was Haarbild einschätzt";
+"reveal.measure.1" = "Wie dicht das Haar an Ansatz, Oberkopf und Wirbel wirkt, in vier Stufen von „sehr licht“ bis „dicht“";
 "reveal.measure.2" = "Stufe auf der %@ als Schätzung";
 "reveal.measure.2.none" = "Das Muster, falls eines zu sehen ist (Norwood oder Ludwig)";
 "reveal.measure.3" = "Veränderung zum letzten Mal, mit Überblenden der Fotos";
@@ -110,9 +105,9 @@
 "paywall.headline.plan" = "Dein Haar im Blick bis %@";
 "paywall.sub" = "Regelmäßige Checks zeigen Veränderung, die man im Spiegel nicht bemerkt.";
 "paywall.b.checks" = "Unbegrenzt Haar-Checks für alle drei Zonen";
-"paywall.b.compare" = "Zeitreise: Fotos überblenden und Dichte vergleichen";
-"paywall.b.care" = "Pflege-Plan nach jedem Check, mit Wochen-Routine";
-"paywall.b.private" = "Fotos nur zur Auswertung übertragen, nicht gespeichert. Kein Tracking, keine Werbung";
+"paywall.b.compare" = "Jeder neue Check wird mit dem letzten verglichen: Fotos überblenden, Veränderung je Zone";
+"paywall.b.care" = "Pflege-Plan, der sich nach jedem neuen Check anpasst";
+"paywall.b.private" = "Checks nur auf deinem iPhone. Fotos von uns nicht gespeichert, kein Training, kein Tracking, keine Werbung";
 
 "scan.title" = "Haar-Check";
 "scan.tip.1" = "Zuerst der Haaransatz: Gesicht gerade, Stirn frei, Haare nach hinten gestrichen.";
@@ -122,7 +117,7 @@
 "scan.step.2" = "Schätze die Dichte je Zone …";
 "scan.step.3" = "Vergleiche mit deinem letzten Check …";
 "scan.step.4" = "Stelle deinen Pflegeplan zusammen …";
-"scan.describe" = "Optional: Was ist dir aufgefallen? (z. B. mehr Haare in der Bürste)";
+"scan.describe" = "Optional: Frage oder Beobachtung (z. B. „Sind das Schuppen?“, „Mehr Haare in der Bürste“)";
 "scan.extra.top" = "Oberkopf von oben";
 "scan.extra.top.hint" = "Kopf leicht nach vorn neigen, Handy über den Kopf halten, Scheitel wie immer.";
 "scan.extra.crown" = "Wirbel von hinten";
@@ -142,7 +137,7 @@
 "guide.rule.crown" = "Für den Wirbel: eine zweite Person oder ein Spiegel.";
 "guide.soon.title" = "Noch etwas früh";
 "guide.soon.d" = "Seit dem letzten Check sind weniger als zwei Wochen vergangen. Veränderung sieht man erst nach Wochen. In %d Tagen ist ein Vergleich aussagekräftiger.";
-"guide.private" = "Die Fotos werden zur Auswertung kurz übertragen und dort nicht gespeichert. Alles andere bleibt auf deinem iPhone.";
+"guide.private" = "Die Fotos gehen mit Alter, Geschlecht, Haartyp, Waschrhythmus und deiner Sorge zur Auswertung an den KI-Dienst. Wir speichern sie nicht; der KI-Dienst nutzt solche Anfragen nach seinen Bedingungen nicht zum Training und kann sie kurz vorhalten. Deine Checks und Behandlungen speichert Haarbild nur auf deinem iPhone.";
 "guide.start" = "Kamera öffnen";
 
 "today.hello" = "Kleine Schritte, jeden Tag";
@@ -163,7 +158,7 @@
 "today.streak" = "%d Tage am Stück";
 "today.last" = "Letzter Check am %@";
 "today.last.hint" = "Öffnet die Zeitreise";
-"today.stage" = "%@: %@";
+"today.stage" = "%@: ähnelt %@ (Schätzung aus Fotos)";
 
 "care.massage" = "Kopfhaut-Massage";
 "care.massage.d" = "Vier Minuten mit den Fingerkuppen in kleinen Kreisen.";
@@ -207,12 +202,12 @@
 "result.save" = "Check speichern";
 "result.saved" = "Gespeichert";
 "result.discard" = "Nicht speichern";
-"result.estimate" = "Alle Werte sind Schätzungen aus Fotos. Unterschiede unter einem Punkt kommen oft von Licht und Winkel.";
+"result.estimate" = "Alles sind Schätzungen aus Fotos, keine Messung. Kleine Unterschiede kommen oft von Licht und Winkel und zählen als unverändert.";
 "result.notCounted" = "Dieses Foto zählt nicht als Check.";
 "result.retake" = "Neues Foto aufnehmen";
-"conf.high" = "Gute Fotos, verlässliche Schätzung";
-"conf.medium" = "Brauchbare Schätzung";
-"conf.low" = "Grobe Schätzung, mehr Licht hilft";
+"conf.high" = "Schätzung belastbar";
+"conf.medium" = "Schätzung mittel";
+"conf.low" = "Schätzung grob";
 "scalp.healthy" = "ruhig und gesund";
 "scalp.dry" = "eher trocken";
 "scalp.oily" = "eher fettig";
@@ -246,18 +241,18 @@
 "timeline.noZone.body" = "Für %@ gibt es nicht bei beiden Checks ein Foto.";
 "timeline.change" = "Veränderung";
 "timeline.weeks" = "über %d Wochen";
-"timeline.change.d" = "Weniger als ein Punkt Unterschied zählt als gleich geblieben.";
+"timeline.change.d" = "Kleine Unterschiede zählen als unverändert, weil Licht und Winkel sie oft vortäuschen.";
 "timeline.all" = "Alle Checks";
 "timeline.deleteHint" = "Lange drücken, um einen Check zu löschen.";
 "timeline.delete.title" = "Check löschen?";
 "timeline.delete.body" = "Fotos und Werte dieses Checks werden von deinem iPhone gelöscht.";
-"timeline.private" = "Deine Fotos verlassen dein iPhone nur für die Auswertung und werden dort nicht gespeichert.";
+"timeline.private" = "Deine Checks sind nur auf deinem iPhone gespeichert. Fotos gehen nur zur Auswertung an den KI-Dienst; wir speichern sie nicht, und der Dienst nutzt sie nach seinen Bedingungen nicht zum Training.";
 
 "plan.chart" = "Haardichte im Verlauf";
 "plan.chart.date" = "Datum";
 "plan.chart.density" = "Dichte";
 "plan.chart.zone" = "Zone";
-"plan.chart.d" = "Schätzwerte von 1 bis 10. Wichtig ist der Trend über Monate, nicht ein einzelner Punkt.";
+"plan.chart.d" = "Geschätzte Dichte-Stufe je Zone aus deinen Fotos. Die Stufe wechselt nur, wenn ein Check einen deutlichen Unterschied zeigt, genau wie im Ergebnis.";
 "plan.empty.title" = "Noch kein Verlauf";
 "plan.empty.body" = "Nach deinem ersten Check entsteht hier deine Kurve.";
 "plan.stat.checks" = "Checks";
@@ -283,8 +278,8 @@
 "profile.routine.reset" = "Grund-Routine wiederherstellen";
 "profile.reminders" = "Erinnerungen";
 "profile.rem.check" = "Am Tag des nächsten Checks";
-"profile.rem.care" = "Routine am Abend (21 Uhr)";
-"profile.reminders.footer" = "Nach jedem Check plant Haarbild die Erinnerung für den nächsten Termin, nicht täglich: Haar verändert sich erst über Wochen. Erinnerungen kommen nur von deinem iPhone, ohne Konto.";
+"profile.rem.care" = "Routine am Abend (21 Uhr, nur wenn noch nichts abgehakt ist)";
+"profile.reminders.footer" = "Nach jedem Check plant Haarbild die Erinnerung für den nächsten Check, nicht täglich: Haar verändert sich erst über Wochen. Die Routine-Erinnerung schweigt an Tagen, an denen du schon etwas abgehakt hast. Erinnerungen kommen nur von deinem iPhone, ohne Konto.";
 "rem.check" = "Zeit für deinen Haar-Check. Gleiches Licht wie beim letzten Mal.";
 "rem.care" = "Schon an deine Kopfhaut-Routine gedacht?";
 
@@ -305,10 +300,9 @@
 "badge.half_year" = "Halbes Jahr";
 "badge.half_year.d" = "Sechs Monate beobachtet";
 
-"demo.summary" = "Beispiel: Leichte Geheimratsecken, Oberkopf und Wirbel dicht. Die Routine wirkt, der Verlauf ist stabil.";
-"demo.pattern" = "Beispiel: Leichte Ecken an den Schläfen, sonst gleichmäßig.";
+"demo.summary" = "Leichte Geheimratsecken, Oberkopf und Wirbel dicht. Seit dem letzten Check ist kein deutlicher Unterschied zu sehen.";
+"demo.pattern" = "Leichte Ecken an den Schläfen, sonst gleichmäßig.";
 "demo.hairType" = "fein, glatt, dunkelblond";
-"demo.change" = "Beispiel: Im Vergleich zum letzten Mal wirkt der Oberkopf etwas dichter. Licht und Winkel sind ähnlich.";
 "demo.zone.hairline" = "Ecken leicht zurückgesetzt, Mitte geschlossen.";
 "demo.zone.top" = "Gleichmäßig, Kopfhaut scheint kaum durch.";
 "demo.zone.crown" = "Wirbel normal ausgeprägt.";
@@ -323,7 +317,7 @@
 "result.compare.partly" = "Nur bedingt vergleichbar";
 "result.compare.d" = "Licht, Winkel oder Haarzustand weichen vom letzten Mal ab. Die Veränderung ist deshalb unsicher.";
 "reveal.price" = "Die ersten 2 Haar-Checks sind gratis und vollständig. Danach geht es mit Premium weiter, als Monats- oder Jahresabo, jederzeit kündbar.";
-"plan.chart.d.treat" = "Schätzwerte von 1 bis 10. Gestrichelte Linien: Start einer Behandlung oder Pflege-Änderung.";
+"plan.chart.d.treat" = "Geschätzte Dichte-Stufe je Zone aus deinen Fotos; Wechsel nur bei deutlichem Unterschied. Gestrichelt: Start einer Behandlung oder Pflege-Änderung.";
 "treat.title" = "Behandlungen und Änderungen";
 "treat.add" = "Behandlung festhalten";
 "treat.empty" = "Halte fest, was du wann begonnen hast, zum Beispiel ein neues Shampoo oder eine ärztliche Behandlung. Dann siehst du im Verlauf, was danach passiert ist.";
@@ -335,7 +329,7 @@
 "treat.name" = "Was? (z. B. neues Shampoo)";
 "treat.start" = "Seit";
 "treat.save" = "Sichern";
-"treat.sheet.foot" = "Bleibt nur auf deinem iPhone.";
+"treat.sheet.foot" = "Bleibt nur auf deinem iPhone. Behandlungen werden nicht an die KI geschickt, damit sie das Urteil nicht beeinflussen.";
 "demo.treatment" = "Mildes Shampoo";
 
 "level.dense" = "dicht";
@@ -351,7 +345,7 @@
 "verdict.thinner" = "Etwas lichter";
 "verdict.notComparable" = "Nicht vergleichbar";
 "result.hero.first" = "Erster Check";
-"result.hero.stage" = "%@: ähnelt Stufe %@ (Schätzung)";
+"result.hero.stage" = "%@: ähnelt Stufe %@ (Schätzung aus Fotos)";
 "result.unchanged.note" = "Unverändert heißt: auf diesen Fotos ist kein deutlicher Unterschied zu sehen. Es ist keine Aussage über die Gesundheit deiner Haare.";
 "report.title" = "Haarbild: Verlauf für das Gespräch mit der Hautärztin oder dem Hautarzt";
 "report.range" = "Checks vom %@ bis %@";
@@ -362,3 +356,62 @@
 "demo.care.1.r" = "Weil der Fragebogen Geheimratsecken nennt und die Kopfhaut am Ansatz ruhig aussieht.";
 "demo.care.2.r" = "Weil das Haar auf dem Foto fein ist und an den Spitzen leicht bricht.";
 "demo.care.3.r" = "Weil am Oberkopf die Kopfhaut im Licht leicht durchscheint.";
+
+/* Korrektur */
+"correction.title" = "Ergebnis korrigieren";
+"correction.body" = "Stimmt etwas an diesem Check nicht? Markiere ihn. Er bleibt gespeichert, zählt aber nicht mehr für Vergleiche und den Verlauf.";
+"correction.active" = "Markiert: %@. Dieser Check zählt nicht für Vergleiche und den Verlauf.";
+"correction.cta" = "Etwas stimmt nicht";
+"correction.change" = "Korrektur ändern";
+"correction.undo" = "Korrektur aufheben";
+"correction.wet" = "Haar war nass oder gestylt";
+"correction.light" = "Licht war anders";
+"correction.angle" = "Winkel oder Abstand war anders";
+"correction.zone" = "Zone falsch erkannt";
+
+/* Gründe der Grund-Routine */
+"care.massage.why" = "Weil sie die Kopfhaut lockert. Dass Massage Haar wachsen lässt, ist nicht belegt.";
+"care.wash.why" = "Weil du etwa %d-mal pro Woche wäschst, richtet sich der Plan danach.";
+"care.moisture.why" = "Weil lockiges Haar schneller austrocknet und leichter bricht.";
+"care.loose.why" = "Weil dauernder Zug am Ansatz das Haar dort lichter machen kann.";
+"care.heat.why" = "Weil Hitze und Reiben Haar brechen lassen, und gebrochenes Haar wirkt lichter.";
+"care.doctor.why" = "Weil du angegeben hast, dass du etwas mit einem Arzt besprochen hast.";
+"scan.consent" = "Es sind Fotos von deinem Kopf und deiner Kopfhaut. Mit ihnen gehen Alter, Geschlecht, Haartyp, Waschrhythmus, deine Sorge und ggf. deine Beschreibung an den KI-Dienst, ohne Namen und Kontaktdaten. Frühere Checks und Behandlungen bleiben auf dem iPhone.";
+
+/* Ältere Fotos, einzelne Fotos löschen */
+"import.button" = "Älteres Foto";
+"import.title" = "Ältere Fotos übernehmen";
+"import.date" = "Aufgenommen am";
+"import.date.foot" = "Das Datum, an dem die Fotos entstanden sind. So beginnt dein Verlauf früher.";
+"import.pick" = "Foto aus der Mediathek wählen";
+"import.picked" = "Ausgewählt, tippen zum Ändern";
+"import.foot" = "Diese Fotos bekommen keine KI-Einschätzung und werden nirgendwohin geschickt. Du kannst sie in der Zeitreise überblenden.";
+"import.save" = "Sichern";
+"import.row" = "Eigenes Foto, ohne Einschätzung";
+"import.detail" = "Übernommenes Foto aus der Mediathek, ohne Einschätzung. Zum Vergleichen in der Zeitreise.";
+"photo.delete" = "Dieses Foto löschen";
+"photo.delete.title" = "Dieses Foto löschen?";
+"photo.delete.hint" = "Lange auf ein Foto drücken, um nur dieses Foto zu löschen.";
+"correction.row" = "Korrigiert, zählt nicht für den Verlauf";
+"ask.title" = "Nachfragen oder ergänzen";
+"ask.question" = "Deine Frage zu diesem Ergebnis";
+"ask.question.p" = "z. B. Liegt das an meinem Haarfärben?";
+"ask.fact" = "Was Haarbild wissen sollte";
+"ask.fact.p" = "z. B. Haar war frisch gewaschen";
+"ask.answer" = "Antwort auf deine Frage";
+"ask.button" = "Nachfragen";
+"result.condition" = "Zustand der Haare";
+"result.share" = "Teilen";
+"paywall.b.free" = "Bleibt ohne Abo: 3 Checks, dein ganzer Verlauf, Zeitreise, Behandlungen und das Blatt für den Hautarzt";
+"today.due.hint" = "Unten auf „Haar-Check“ tippen";
+"exclude.corrected" = "Zählt nicht für den Verlauf: %@";
+"exclude.unusable" = "Zählt nicht für den Verlauf: keine verwertbare Einschätzung";
+"exclude.closeUp" = "Nahaufnahme, zählt nicht für den Verlauf";
+"exclude.notComparable" = "Nicht vergleichbar, zählt nicht für den Verlauf";
+"report.notCounted" = "Nicht im Verlauf berücksichtigt: %@";
+"plan.chart.grey" = "Grau: Check nicht vergleichbar, zählt nicht";
+"today.last.open" = "In der Zeitreise vergleichen";
+"timeline.mark.ok" = "Vergleichbar";
+"plan.stat.month" = "Monat";
+"level.raw.denser" = "Wirkt auf diesem Foto etwas dichter, noch kein deutlicher Unterschied.";
+"level.raw.thinner" = "Wirkt auf diesem Foto etwas lichter, noch kein deutlicher Unterschied.";

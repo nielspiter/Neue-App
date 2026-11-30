@@ -1,0 +1,432 @@
+import Foundation
+import SwiftData
+import PhotoCore
+
+// MARK: - Antwort der KI (Format im Proxy unter recipes/allergy.ts)
+
+enum FindingStatus: String, Codable, CaseIterable, Comparable {
+    case possible, traces, contains
+
+    /// Reihenfolge der Schwere: enthält > Spuren > möglich.
+    var weight: Int {
+        switch self {
+        case .contains: return 3
+        case .traces: return 2
+        case .possible: return 1
+        }
+    }
+    static func < (lhs: FindingStatus, rhs: FindingStatus) -> Bool { lhs.weight < rhs.weight }
+
+    var title: String { T("status.\(rawValue)") }
+}
+
+enum CheckKind: String, Codable {
+    case label, dish, menu, other
+}
+
+enum Readability: String, Codable {
+    case full, partial, none
+}
+
+struct AllergenAnalysis: Codable, Equatable {
+    var isFood: Bool
+    var kind: CheckKind
+    var product: ProductInfo
+    var listReadable: Readability
+    var labelLanguage: String
+    /// Der gelesene Text der Zutatenliste, Zutat für Zutat, mit Übersetzung.
+    var ingredients: [Ingredient]
+    /// Was die KI selbst vermutet (alle 14 Allergene). Nur Rückfall, wenn der Abgleich im Text nichts findet.
+    var findings: [Finding]
+    /// Der Spuren-Satz im Original und übersetzt.
+    var tracesOriginal: String
+    var tracesStatement: String
+    var dishes: [MenuDish]
+    var note: String
+    var tip: String
+    /// Angaben des Herstellers wie "glutenfrei" oder "laktosefrei" (nur Information, ändert kein Urteil).
+    var claims: [String]?
+
+    enum CodingKeys: String, CodingKey {
+        case isFood = "is_food", kind, product, listReadable = "list_readable", labelLanguage = "label_language"
+        case ingredients, findings, tracesOriginal = "traces_original", tracesStatement = "traces_statement"
+        case dishes, note, tip, claims
+    }
+
+    /// Brauchbar = Lebensmittel erkannt. Sonst kostet das Foto keine Gratis-Analyse.
+    var isUsable: Bool { isFood && kind != .other && !isWrongSide }
+
+    /// Packung, aber keine Zutatenliste zu sehen (z. B. Vorderseite): zählt nicht als Prüfung, die App bittet um die Rückseite.
+    var isWrongSide: Bool { kind == .label && listReadable == .none && ingredients.isEmpty && tracesOriginal.isEmpty }
+
+    /// Aufgeräumt: je Allergen nur der stärkste KI-Befund, leere Einträge entfernt, Listen begrenzt.
+    var cleaned: AllergenAnalysis {
+        var copy = self
+        var best: [Allergen: Finding] = [:]
+        for finding in findings {
+            if let existing = best[finding.allergen], existing.status >= finding.status { continue }
+            best[finding.allergen] = finding
+        }
+        copy.findings = Allergen.allCases.compactMap { best[$0] }
+        copy.ingredients = Array(ingredients.filter { !$0.text.trimmingCharacters(in: .whitespaces).isEmpty }.prefix(80))
+        copy.dishes = Array(dishes.filter { !$0.name.isEmpty }.prefix(12))
+        copy.labelLanguage = labelLanguage.lowercased()
+        return copy
+    }
+
+    func aiStatus(of allergen: Allergen) -> FindingStatus? {
+        findings.first { $0.allergen == allergen }?.status
+    }
+
+    /// Gelesener Text, eine Zutat pro Zeile (zum Berichtigen).
+    var ingredientText: String { ingredients.map(\.text).joined(separator: "\n") }
+
+    /// Nach einer Berichtigung: neue Zutaten aus dem Text, die Liste gilt dann als vollständig gelesen.
+    func corrected(text: String, traces: String) -> AllergenAnalysis {
+        var copy = self
+        let old = Dictionary(ingredients.map { ($0.text, $0.translation) }, uniquingKeysWith: { a, _ in a })
+        copy.ingredients = text.split(whereSeparator: \.isNewline)
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty }
+            .map { Ingredient(text: $0, translation: old[$0] ?? "") }
+        if traces.trimmingCharacters(in: .whitespaces) != tracesStatement {
+            copy.tracesOriginal = ""
+            copy.tracesStatement = traces.trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        copy.listReadable = .full
+        if copy.kind == .other { copy.kind = .label }
+        // Die KI-Vermutungen passen nicht mehr zum berichtigten Text: nur noch der Abgleich zählt.
+        copy.findings = []
+        return copy
+    }
+}
+
+struct ProductInfo: Codable, Equatable {
+    var name: String
+    var brand: String
+}
+
+struct Ingredient: Codable, Equatable, Hashable {
+    var text: String
+    var translation: String
+
+    /// Übersetzung nur zeigen, wenn sie sich vom Original unterscheidet.
+    var shownTranslation: String? {
+        let t = translation.trimmingCharacters(in: .whitespaces)
+        return t.isEmpty || Matching.key(t) == Matching.key(text) ? nil : t
+    }
+}
+
+struct Finding: Codable, Equatable, Hashable {
+    var allergen: Allergen
+    var status: FindingStatus
+    var evidence: String
+}
+
+struct MenuDish: Codable, Equatable, Hashable {
+    var name: String
+    var allergens: [Allergen]
+    var note: String
+}
+
+// MARK: - Bewertung für das eigene Profil (läuft auf dem Gerät, getestet)
+
+/// Ein Treffer für das eigene Profil: Hauptallergen oder eigener Eintrag.
+struct Hit: Identifiable, Equatable, Hashable {
+    var id: String { key }
+    let key: String
+    let title: String
+    let status: FindingStatus
+    /// Begründung, z. B. "„Molke“ gehört zu Milch".
+    let reason: String
+    let allergen: Allergen?
+    let fromText: Bool
+}
+
+/// Gesamturteil. Es gibt bewusst kein "sicher": Das beste Ergebnis ist "nichts gefunden".
+enum VerdictLevel: Int, Comparable {
+    case nothingFound = 0, unclear, traces, contains
+
+    static func < (lhs: VerdictLevel, rhs: VerdictLevel) -> Bool { lhs.rawValue < rhs.rawValue }
+}
+
+struct Verdict: Equatable {
+    let level: VerdictLevel
+    /// Eigene Treffer, stärkster zuerst.
+    let hits: [Hit]
+    /// Spuren zählen bei schwerer Allergie als "meiden".
+    let tracesMatter: Bool
+    let readable: Readability
+    let kind: CheckKind
+
+    var contains: [Hit] { hits.filter { $0.status == .contains } }
+    var traces: [Hit] { hits.filter { $0.status == .traces } }
+    var possible: [Hit] { hits.filter { $0.status == .possible } }
+
+    /// Soll man es meiden? (enthält, oder Spuren bei schwerer Allergie)
+    var avoid: Bool { level == .contains || (level == .traces && tracesMatter) }
+}
+
+/// Befund für ein Allergen aus Text-Abgleich und KI-Vermutung.
+struct Detection: Equatable {
+    let status: FindingStatus
+    let reason: String
+    let fromText: Bool
+}
+
+/// Allergen im Produkt, das nicht im eigenen Profil steht.
+struct OtherFinding: Identifiable {
+    let allergen: Allergen
+    let detection: Detection
+    var id: String { allergen.rawValue }
+}
+
+enum AllergenCheck {
+    /// Befund für ein Hauptallergen. Der Text-Abgleich auf dem Gerät hat Vorrang. Findet er nichts, gilt die
+    /// Vermutung der KI (bei Packungen höchstens als "möglich", weil sie im Text nicht belegt ist).
+    static func detect(_ allergen: Allergen, in analysis: AllergenAnalysis) -> Detection? {
+        if analysis.kind == .label || !analysis.ingredients.isEmpty, let match = Detector.match(allergen, in: analysis) {
+            let reason: String
+            switch match.status {
+            case .contains: reason = T("reason.contains", match.term, allergen.title, match.source)
+            case .traces: reason = T("reason.traces", match.term)
+            case .possible: reason = T("reason.unsure", match.term, allergen.title)
+            }
+            return Detection(status: match.status, reason: reason, fromText: true)
+        }
+        guard let finding = analysis.findings.first(where: { $0.allergen == allergen }) else { return nil }
+        switch analysis.kind {
+        case .label:
+            // Nicht im Text belegt: nie stärker als "möglich" (Fehler der KI beim Lesen bleiben sichtbar, ohne zu übertreiben).
+            return Detection(status: .possible, reason: T("reason.ai.label", finding.evidence), fromText: false)
+        default:
+            // Gericht oder Speisekarte: Allergene sieht man auf einem Foto nicht sicher. Nie mehr als "möglich",
+            // der Hauptschritt wird eine Frage an das Personal.
+            return Detection(status: .possible, reason: T("reason.ai.dish", finding.evidence), fromText: false)
+        }
+    }
+
+    /// Befund für einen eigenen Eintrag (nur im gelesenen Text, die KI kennt das Profil nicht).
+    static func detectCustom(_ entry: String, in analysis: AllergenAnalysis) -> Detection? {
+        guard let match = Detector.matchCustom(entry, in: analysis) else { return nil }
+        let reason = match.status == .traces ? T("reason.traces", entry) : T("reason.custom", match.source)
+        return Detection(status: match.status, reason: reason, fromText: true)
+    }
+
+    /// Eigene Treffer heraussuchen und das Urteil bilden.
+    static func verdict(for analysis: AllergenAnalysis, profile: AllergyProfile) -> Verdict {
+        var hits: [Hit] = profile.allergens.compactMap { allergen in
+            detect(allergen, in: analysis).map {
+                Hit(key: allergen.rawValue, title: allergen.title, status: $0.status, reason: $0.reason, allergen: allergen, fromText: $0.fromText)
+            }
+        }
+        for entry in profile.custom {
+            if let d = detectCustom(entry, in: analysis) {
+                hits.append(Hit(key: "custom:" + Matching.key(entry), title: entry, status: d.status, reason: d.reason, allergen: nil, fromText: true))
+            }
+        }
+        if analysis.kind == .menu {
+            for dish in analysis.dishes {
+                for name in personalHits(dish, profile: profile) where !hits.contains(where: { $0.title == name }) {
+                    let allergen = Allergen.allCases.first { $0.title == name }
+                    hits.append(Hit(key: allergen?.rawValue ?? "custom:" + Matching.key(name), title: name, status: .possible,
+                                    reason: T("reason.menu", dish.name), allergen: allergen, fromText: false))
+                }
+            }
+        }
+        hits.sort { $0.status == $1.status ? $0.title < $1.title : $0.status > $1.status }
+
+        var level: VerdictLevel
+        switch hits.first?.status {
+        case .contains: level = .contains
+        case .traces: level = .traces
+        case .possible: level = .unclear
+        case nil:
+            // "Nichts gefunden" gibt es nur bei vollständig gelesener Zutatenliste einer Packung.
+            level = (analysis.kind == .label && analysis.listReadable == .full && !analysis.ingredients.isEmpty) ? .nothingFound : .unclear
+        }
+        // Gerichte und Speisekarten: Zutaten sind nie vollständig sichtbar, also nie "nichts gefunden".
+        if level == .nothingFound && analysis.kind != .label { level = .unclear }
+        return Verdict(level: level, hits: hits, tracesMatter: profile.severity.tracesMatter,
+                       readable: analysis.listReadable, kind: analysis.kind)
+    }
+
+    /// Weitere Allergene im Produkt, die nicht im eigenen Profil stehen (z. B. wenn man für andere einkauft).
+    static func others(in analysis: AllergenAnalysis, profile: AllergyProfile) -> [OtherFinding] {
+        Allergen.allCases.filter { !profile.contains($0) }.compactMap { a in
+            detect(a, in: analysis).map { OtherFinding(allergen: a, detection: $0) }
+        }
+    }
+
+    /// Zutat enthält eines der eigenen Allergene oder einen eigenen Eintrag (für die Markierung im gelesenen Text).
+    static func isPersonal(_ ingredient: Ingredient, profile: AllergyProfile) -> Bool {
+        let text = Detector.texts(of: ingredient)
+        if profile.allergens.contains(where: { Detector.find($0, in: text) != nil }) { return true }
+        return profile.custom.contains { Detector.findCustom($0, in: text) }
+    }
+
+    /// Gericht auf der Speisekarte mit eigenen Allergenen? (KI-Vermutung und Text-Abgleich im Namen)
+    static func personalHits(_ dish: MenuDish, profile: AllergyProfile) -> [String] {
+        let fromAI = dish.allergens.filter(profile.contains)
+        let fromText = profile.allergens.filter { Detector.find($0, in: dish.name + " " + dish.note)?.sure == true }
+        let allergens = Allergen.allCases.filter { fromAI.contains($0) || fromText.contains($0) }
+        return allergens.map(\.title) + profile.custom.filter { Detector.findCustom($0, in: dish.name + " " + dish.note) }
+    }
+
+    /// Ein Hauptschritt, der sagt, was jetzt zu tun ist.
+    static func nextStep(_ verdict: Verdict, personName: String?) -> String {
+        let who = personName ?? T("person.you")
+        let names = verdict.hits.prefix(2).map(\.title).joined(separator: ", ")
+        switch verdict.level {
+        case .contains: return T("next.contains", who, names)
+        case .traces: return verdict.tracesMatter ? T("next.traces.severe", who, names) : T("next.traces", names)
+        case .unclear:
+            switch verdict.kind {
+            case .dish, .menu: return verdict.hits.isEmpty ? T("next.ask.general") : T("next.ask", names)
+            default: return verdict.readable == .full ? T("next.check", names) : T("next.retake")
+            }
+        case .nothingFound: return T("next.none")
+        }
+    }
+}
+
+// MARK: - Gespeicherte Prüfung (nur auf dem iPhone)
+
+@Model
+final class Check {
+    var date: Date = Date()
+    var kindRaw: String = CheckKind.label.rawValue
+    var productName: String = ""
+    var brand: String = ""
+    var labelLanguage: String = ""
+    /// Auf der Merkliste "passt für mich" von "Ich".
+    var isFavorite: Bool = false
+    /// Merkliste der weiteren Personen: ihre Kennungen, durch Komma getrennt.
+    var favoritePeople: String = ""
+    var analysisData: Data?
+    @Attribute(.externalStorage) var photo: Data?
+
+    init(analysis: AllergenAnalysis, photo: Data?) {
+        self.kindRaw = analysis.kind.rawValue
+        self.productName = analysis.product.name.trimmingCharacters(in: .whitespacesAndNewlines)
+        self.brand = analysis.product.brand.trimmingCharacters(in: .whitespacesAndNewlines)
+        self.labelLanguage = analysis.labelLanguage
+        self.analysisData = try? JSONEncoder().encode(analysis)
+        self.photo = photo
+    }
+
+    var analysis: AllergenAnalysis? {
+        analysisData.flatMap { try? JSONDecoder().decode(AllergenAnalysis.self, from: $0) }
+    }
+
+    /// Nach einer Berichtigung des gelesenen Texts.
+    func update(_ analysis: AllergenAnalysis) {
+        kindRaw = analysis.kind.rawValue
+        analysisData = try? JSONEncoder().encode(analysis)
+    }
+
+    var kind: CheckKind { CheckKind(rawValue: kindRaw) ?? .label }
+
+    /// Merkliste je Person.
+    func isFavorite(for personID: String) -> Bool {
+        personID == Person.meID ? isFavorite : favoritePeople.split(separator: ",").contains { $0 == personID }
+    }
+
+    func toggleFavorite(for personID: String) {
+        if personID == Person.meID {
+            isFavorite.toggle()
+            return
+        }
+        var ids = favoritePeople.split(separator: ",").map(String.init)
+        if let index = ids.firstIndex(of: personID) { ids.remove(at: index) } else { ids.append(personID) }
+        favoritePeople = ids.joined(separator: ",")
+    }
+
+    var displayName: String {
+        if !productName.isEmpty { return productName }
+        switch kind {
+        case .dish: return T("check.unnamed.dish")
+        case .menu: return T("check.unnamed.menu")
+        default: return T("check.unnamed.label")
+        }
+    }
+
+    var productKey: String { ShelfInsights.productKey(name: productName, brand: brand) }
+}
+
+// MARK: - Auswertungen über alle Prüfungen (reine Rechenlogik, getestet)
+
+/// Was sich zwischen zwei Prüfungen desselben Produkts geändert hat.
+struct RecipeChange: Equatable, Identifiable {
+    var id: String { key }
+    let key: String
+    let title: String
+    let before: FindingStatus?
+    let after: FindingStatus?
+
+    var isWorse: Bool { (after?.weight ?? 0) > (before?.weight ?? 0) }
+}
+
+enum ShelfInsights {
+    /// Nach so vielen Tagen sollte man ein Produkt erneut prüfen: Hersteller ändern Rezepturen.
+    static let recheckDays = 90
+
+    static func productKey(name: String, brand: String) -> String {
+        Matching.key(brand + " " + name)
+    }
+
+    /// Die letzte frühere Prüfung desselben Produkts (nur Etiketten mit Namen).
+    static func previous(of check: Check, in checks: [Check]) -> Check? {
+        guard check.kind == .label, !Matching.key(check.productName).isEmpty else { return nil }
+        let key = check.productKey
+        return checks
+            .filter { $0 !== check && $0.kind == .label && $0.productKey == key && $0.date < check.date }
+            .max { $0.date < $1.date }
+    }
+
+    /// Unterschiede der Allergene zwischen zwei Prüfungen (alle 14 und die eigenen Einträge).
+    static func changes(from old: AllergenAnalysis, to new: AllergenAnalysis, custom: [String] = []) -> [RecipeChange] {
+        var out: [RecipeChange] = []
+        for allergen in Allergen.allCases {
+            let before = AllergenCheck.detect(allergen, in: old)?.status, after = AllergenCheck.detect(allergen, in: new)?.status
+            if before != after {
+                out.append(RecipeChange(key: allergen.rawValue, title: allergen.title, before: before, after: after))
+            }
+        }
+        for entry in custom {
+            let before = AllergenCheck.detectCustom(entry, in: old)?.status, after = AllergenCheck.detectCustom(entry, in: new)?.status
+            if before != after {
+                out.append(RecipeChange(key: "custom:" + Matching.key(entry), title: entry, before: before, after: after))
+            }
+        }
+        return out.sorted { $0.isWorse && !$1.isWorse }
+    }
+
+    /// Je Produkt nur die neueste Prüfung (Etiketten mit Namen), älteste zuerst, die erneut geprüft werden sollten.
+    static func dueForRecheck(_ checks: [Check], now: Date = .now) -> [Check] {
+        latestPerProduct(checks)
+            .filter { daysSince($0.date, now: now) >= recheckDays }
+            .sorted { $0.date < $1.date }
+    }
+
+    static func latestPerProduct(_ checks: [Check]) -> [Check] {
+        let labels = checks.filter { $0.kind == .label && !Matching.key($0.productName).isEmpty }
+        return Dictionary(grouping: labels, by: \.productKey).values.compactMap { $0.max { $0.date < $1.date } }
+    }
+
+    static func daysSince(_ date: Date, now: Date = .now) -> Int {
+        Calendar.current.dateComponents([.day], from: date, to: now).day ?? 0
+    }
+
+    /// Wie oft wurde ein Produkt erneut geprüft? (Produkte mit mindestens zwei Prüfungen)
+    static func recheckedProducts(_ checks: [Check]) -> Int {
+        let labels = checks.filter { $0.kind == .label && !Matching.key($0.productName).isEmpty }
+        return Dictionary(grouping: labels, by: \.productKey).values.filter { $0.count >= 2 }.count
+    }
+
+    /// Zutatenliste in einer anderen Sprache als der des iPhones.
+    static func isForeign(_ check: Check, deviceLanguage: String = Locale.current.language.languageCode?.identifier ?? "de") -> Bool {
+        let code = check.labelLanguage.prefix(2)
+        return !code.isEmpty && code != deviceLanguage.prefix(2)
+    }
+}

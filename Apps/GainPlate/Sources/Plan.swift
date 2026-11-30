@@ -24,6 +24,23 @@ struct GainPlan: Codable, Equatable {
     var lowBMI: Bool
     /// Angabe "in Behandlung wegen Essstörung" oder "möchte ich nicht sagen".
     var edCaution: Bool
+    /// Antwort auf „Wie leicht fällt dir Essen?“ ("hard", "sometimes", "easy"): steuert die Auffüll-Vorschläge.
+    var appetite: String? = nil
+    /// Trainingstage (Wochentag wie im Kalender: 1 = Sonntag … 7 = Samstag). Leer oder `nil`: jeder Tag hat dasselbe Ziel.
+    var trainingWeekdays: [Int]? = nil
+    /// Zusätzliche kcal an Trainingstagen (Vorbild MacroFactor: eigenes Ziel je Wochentag). Ruhetage bleiben beim Grundziel,
+    /// nie darunter: GainPlate nimmt an keinem Tag etwas weg.
+    var trainingExtraKcal: Double? = nil
+
+    /// Tagesziel für ein Datum: Grundziel, an Trainingstagen plus Zuschlag.
+    func kcalTarget(on date: Date, calendar: Calendar = .current) -> Double {
+        isTrainingDay(date, calendar: calendar) ? kcalTarget + max(trainingExtraKcal ?? 0, 0) : kcalTarget
+    }
+
+    func isTrainingDay(_ date: Date, calendar: Calendar = .current) -> Bool {
+        guard let days = trainingWeekdays, !days.isEmpty, (trainingExtraKcal ?? 0) > 0 else { return false }
+        return days.contains(calendar.component(.weekday, from: date))
+    }
 
     var totalGain: Double { max(targetWeight - startWeight, 0) }
     var weeksToGoal: Int { weeklyGainKg > 0 ? Int((totalGain / weeklyGainKg).rounded(.up)) : 0 }
@@ -86,7 +103,8 @@ struct GainPlan: Codable, Equatable {
         return GainPlan(
             goal: goal, sex: sex, age: age, heightCm: height, startWeight: weight, targetWeight: target,
             activityFactor: factor, kcalTarget: kcal, proteinTarget: protein, carbsTarget: carbs, fatTarget: fat,
-            weeklyGainKg: weekly, startDate: now, lowBMI: bmi < 17.5, edCaution: ed
+            weeklyGainKg: weekly, startDate: now, lowBMI: bmi < 17.5, edCaution: ed,
+            appetite: answers["appetite"]
         )
     }
 }

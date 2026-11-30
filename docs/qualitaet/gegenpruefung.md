@@ -83,6 +83,185 @@ Zusätzliche Muster aus diesem Teil:
 | M18 | Große Einzelzahlen aus Schätzungen als Blickfang: 649 kcal, 150 €, 92 €, 225 €, 166 € gespart, 108 €, −3,0 % | Fotos | jede App: Spanne groß, Zahl nie allein |
 | M19 | Fotos zeigen „◀ Name der Nachbar-App“ in der Statusleiste | mehrere erste Fotos | Foto-Lauf |
 
+## Stand 2026-11-28, dritter Teil (Fassung 3.0, Sammelzweig `03cc531`)
+
+Erste Prüfung nach Fassung 3.0. Alle fünf Apps haben frische Fotos. Freigabetest bei allen **nicht geprüft**.
+
+| App | Selbst | Geprüft (F3.0) | Sperrfehler im Soll | Anspruch | Wichtigster Mangel |
+| --- | --- | --- | --- | --- | --- |
+| Spurenfrei | 84 | **72,2** | ja | ja | Sperrfehler (Entwarnung bei unlesbarer Liste) nie gemessen; Allergie-Karte gratis versprochen, auf der Bezahlseite als Premium |
+| Fangbuch | 76,5 | **71,8** | fehlt | fehlt | Grüne Ampel bei falscher Art oder Länge nicht als Sperrfehler festgelegt; Tabellen nur für 2 von 16 Ländern |
+| Entdeckerfuchs | 80 | **69,4** | fehlt | fehlt | Schutz „Menschen werden nie ausgewertet“ nur im Code; Kinder-App mit KI-Dienst ist eine Rechtsfrage für den Inhaber |
+| Grünteller | 95 / 84 | **67,3** | ja | ja | Milligramm-Werte für Jod, B12, Calcium aus Tellerfotos; Fragebogen mit 12 Schritten |
+| Bauchgefühl | keine (zuletzt 61 nach 2.2) | **60,0** | ja | ja | Koffein-Stand wird mitgeschickt, die Zustimmung nennt ihn nicht (A17 offen); Sperrfehler nie gemessen; Quellen von 2015 und 2018 ohne Ablaufdatum |
+| Stilfaden (zweite Prüfung, `f6d1e87`) | 81 (alt, F1.2) | **69,2** (vorher 60,9 nach 2.0) | ja | ja | Datenschutz-Satz nennt die Fragebogen-Antworten nicht; Bezahlseiten-Foto „3 Tage“ gegen 7 Tage im Rezept; kein Freigabe-Lauf |
+| Wandklar (Nachtrag, `1c7f398e`) | 30.11.2026 | 3.2 | **79,2** | A 32/42, B 6/8, Soll 27/32; Produkt 29/34, Genauigkeit 3/8. Größte Schrift belegt, alte Bilder ersetzt. Offen: Genauigkeit (3 von 8, nichts neu gemessen), Mängelanzeige rechtlich, iPhone-Test. |
+| Stilfaden (dritte Prüfung, `f29d8181`) | 30.11.2026 | 3.2 | **78,8** | A 33/42, B 10,0, Soll 28/30; Produkt 30/34, Genauigkeit 3/8. Kombi mit echten Fotos, Kombi bauen, Tauschen und Serie im Bild belegt, Ergebnis-Bild stimmig. Offen: kein gültiger Lauf, Ergebnis nur Demo, Schrank- und Bilanz-Bild älter als die Knopf-Korrektur. |
+| Haltungscheck (Nachtrag, `11bb2954`) | 30.11.2026 | 3.2 | **83,2** | A 34/42, B 6/8, Soll 34/38; Produkt 30/34, Genauigkeit 4/8. Größte Schrift jetzt belegt (A19 erfüllt). Offen: keine Messung der Erkennung, rechtliche Prüfung Körperfotos, iPhone-Test. |
+| Stilfaden (Berichtigung, `f29d8181`) | 30.11.2026 | 3.2 | **79,7** | A 34/42, B 10,0, Soll 28/30; Produkt 31/34, Genauigkeit 3/8. Mein Fehler: Bilder mit altem Datum sind nicht alt, die CI macht bei jedem Lauf alle neu und legt nur geänderte ab. Fragebogen-Bilder zählen wieder. |
+| Stilfaden (Nachtrag, `647e15b8`) | 30.11.2026 | 3.2 | **80,7** | A 35/42, B 10,0, Soll 28/30; Produkt 32/34, Genauigkeit 3/8. Mittelknopf am Listenende im Bild belegt. Offen: kein gültiger Lauf, Ergebnis nur Demo. |
+| Fangbuch (vierte Prüfung, `f0132b76`) | 30.11.2026 | 3.2 | **83,8** | A 35/42, B 7/8, Soll 28/34; Produkt 32/34, Genauigkeit 3/8. Nr. 37 und 38 mit Test und Bild belegt, A17 erfüllt. Mängel: Aal im Kalender „offen“ trotz möglicher Schonzeit, Datenschutz-Satz „nur das Foto“ stimmt nicht, kein Freigabe-Lauf. |
+| Fangbuch (Nachtrag, `23525b65`) | 30.11.2026 | 3.2 | **85,7** | A 37/42, B 7/8, Soll 28/34; Produkt 34/34, Genauigkeit 3/8. Begrüßungssatz und Listenende behoben. Offen: Aal im Kalender, kein Freigabe-Lauf. Nicht einreichbar. |
+| Fangbuch (Nachtrag, `5b4caebd`) | 30.11.2026 | 3.2 | **86,9** | A 37/42, B 7/8, Soll 29/34; Produkt 34/34, Genauigkeit 3/8. Aal „je nach Gewässer“ und Bestätigung vor dem Messwert belegt. Offen: Freigabe-Lauf, iPhone-Test, rechtliche Prüfung. Nicht einreichbar. |
+| Haarbild (vierte Prüfung, `98fb969c`) | 30.11.2026 | 3.2 | **82,6** | A 32/42, B 7/8, Soll 26/30; Produkt 28/34, Genauigkeit 4/8. Bogen im Fahrplan weg, Zeitreise und Nachfragen belegt. Mängel: Fahrplan „licht“ gegen Ergebnis „mittel“ für denselben Check (Nr. 37), kein Lauf, kein Abfang-Test, Leiste über Text. |
+| Haarbild (Nachtrag, `d7dd3954`) | 30.11.2026 | 3.2 | **84,9** | A 33/42, B 7/8, Soll 27/30; Produkt 29/34, Genauigkeit 4/8. Fahrplan und Ergebnis stimmen überein, A17 erfüllt. Offen: kein Lauf, Leiste über Text, Widget nur am Gerät prüfbar. |
+| Kartenwert (zweite Prüfung, `3aa46a06`) | 30.11.2026 | 3.2 | **76,1** | A 32/42, B 6/8, Soll 26/34; Produkt 29/34, Genauigkeit 3/8. Herkunft je Preis, „kein belegter Preis“, offene Karten und Wertverlauf belegt. Mängel: kein Lauf, „Wertvoll“ als Tatsache und Cent-Spanne (Nr. 38), kein Abfang-Test, Leiste über Text. |
+| Kartenwert (Nachtrag, `c5f78eee`) | 30.11.2026 | 3.2 | **79,1** | A 34/42, B 6/8, Soll 27/34; Produkt 31/34, Genauigkeit 3/8. „Vermutlich wertvoll“, A17 erfüllt (auch Karten-Datenbanken), Begrüßungssatz, Leiste mit Wörtern. Offen: kein Lauf, „etwa 1,00 €“, Inserate ohne Bild. |
+| Kartenwert (Nachtrag, `7d32cfd2`) | 30.11.2026 | 3.2 | **80,3** | A 34/42, B 6/8, Soll 28/34; Produkt 31/34, Genauigkeit 3/8. Inserate im Bild belegt, Cent weg. Neu: dieselbe Beispielkarte hat im Ergebnis „Kein belegter Preis“, im Inserat „96 € aus dem Marktpreis“ (Nr. 37). Kein Lauf. |
+| Kartenwert (Nachtrag, `fa081489`) | 30.11.2026 | 3.2 | **81,5** | A 34/42, B 6/8, Soll 29/34; Produkt 31/34, Genauigkeit 3/8. Widerspruch im Inserat behoben, mit Test. Offen: kein Lauf, Rechtsfragen beim Inhaber. |
+| Fundwert (dritte Prüfung, `817c7f44`) | 30.11.2026 | 3.2 | **82,4** | A 32/42, B 7/8, Soll 31/36; Produkt 28/34, Genauigkeit 4/8. Flohmarkt-Urteil gelb „Lohnt sich, wenn echt“, Ergebnis stimmig, Bezahlseite ehrlich. Mängel: kein Lauf, Knopf weiter über Inhalt, Begrüßung verspricht „Hersteller erkennen“, kein Abfang-Test. |
+| Haarbild (Nachtrag, `78d56922`) | 30.11.2026 | 3.2 | **86,3** | A 33/42, B 7/8, Soll 28/30; Produkt 29/34, Genauigkeit 4/8. Neigungsanzeige und Vorlage in der Kamera belegt, Leiste mit Wörtern. Offen: kein Lauf, Leiste über Text, Widget am Gerät. Nicht einreichbar. |
+| Fundwert (Nachtrag, `fe07df25`) | 30.11.2026 | 3.2 | **85,4** | A 34/42, B 7/8, Soll 32/36; Produkt 30/34, Genauigkeit 4/8. Kein schwebender Knopf mehr, A17 erfüllt, Begrüßung vorsichtig, Möbel-Summe getrennt, Anfrage belegt. Offen: kein Lauf. Nicht einreichbar. |
+| Habgut (zweite Prüfung, `929fa142`) | 30.11.2026 | 3.2 | **79,1** | A 30/42, B 6/8, Soll 32/36; Produkt 27/34, Genauigkeit 3/8. Grüne Entwarnung weg, Summen gerundet mit „etwa“, nur sichere Vorschläge angehakt, Schadensliste und PDF belegt. Mängel: kein Lauf, Knopf über Inhalt, kein Abfang-Test, keine echten Beispielfotos. |
+| Entdeckerfuchs (zweite Prüfung, `cdf7298`) | keine nach 3.0 | **69,2** (vorher 69,4) | ja | ja | Menschen-Sperre weiter ohne Test; Knopf „Entdecken“ verdeckt weiter Inhalte; Gesprächsidee dreimal gleich |
+| Zutatenklar (`251e98a`) | 86 (F1.2, nur Code) | **76,8** | ja | ja | Sperrfehler nie gemessen; dunkle Ansicht mit Lesefehlern, schwebender Knopf verdeckt Inhalte; Bezahlfoto 3 statt 7 Tage |
+| Farbsaison (`1f41d02`) | keine (zuletzt 87 nach 1.2) | **68,0** | ja | ja | Profil sagt „bleiben nur auf deinem iPhone“, die Angaben werden aber mitgeschickt (A17 offen); „Sicherheit: hoch“ und „sicher bestätigt“ ohne Messung |
+| Fangbuch (zweite Prüfung, `d2b2797`) | keine nach 3.0 | **79,5** (vorher 71,8) | ja | ja | Freigabe-Lauf fehlt; Knopf verdeckt Zeilen und das Schonmaß; Regeln nur für 2 von 16 Bundesländern |
+| Lächelcheck (`44e0375`) | keine (zuletzt 87 nach 1.2) | **72,9** | ja | ja | Ein Satz sagt „beim KI-Dienst nicht gespeichert“, die anderen „kann kurz vorhalten“ (A17 offen); falscher Trend durch Licht nie gemessen; Knopf verdeckt Inhalte |
+| Grünteller (zweite Prüfung, `f1fcfef`) | keine nach 3.0 | **74,5** (vorher 67,3) | ja | ja | Freigabe-Lauf fehlt („Sieht vegan aus“); Einstieg führt laut Rezept zur Bezahlseite; genaue Tagesziele neben Ampel ohne Zahlen |
+| Bauchgefühl (zweite Prüfung, `34879a2`) | keine nach 3.0 | **65,5** (vorher 60,0) | ja | ja | Sperrfehler nie gemessen; Quellen von 2015 und 2018 ohne fachliches Gegenlesen; Datenschutz-Satz in der Begrüßung abgeschnitten |
+| Kartenwert (`8e23c72`) | ca. 81 | **65,8** (Kurzprüfung 2.0: 49,7) | ja | ja | Freigabe-Lauf fehlt; Nutzungsrecht der Preis-Datenbanken ungeklärt; Leiste verdeckt „Herkunft der Preise“ |
+| Wiederwert (`8e23c72`) | ca. 82 | **64,8** (Kurzprüfung 2.0: 50,0) | ja | ja | Preis reine KI-Schätzung ohne Messung; Korrigieren nicht belegt; vier alte Fotos |
+| Verkaufsklar (`8e23c72`) | ca. 85 | **64,8** (Kurzprüfung 2.0: 53,5) | ja | ja | Einzelpreis ohne Spanne im Inserat; kein Profil-Foto; Leiste verdeckt Text |
+| Haltungscheck (`bb9b0a6`) | keine (zuletzt 80 nach 1.2) | **67,5** (vorläufig nach 2.0: 52,5) | ja | ja | Sperrfehler (runder Rücken) nie gemessen; Plan verspricht „Saubere Technik bis 30. November“; Leiste verdeckt Inhalte; sieben alte Fotos |
+| Ketoblick (`88643df`) | 80 (F1.2) | **74,7** | ja | ja | Freigabe-Lauf fehlt; große Schrift zeigt Anzeigefehler; genaue Tageswerte ohne Quelle im Bildschirm |
+| Habgut (`0bcc7e6`) | 79,9 (F1.2, nur Code) | **71,4** | ja | ja | „Summe reicht für deine Liste“ als grüne Entwarnung bei 16 % erfasster Liste; Freigabe-Lauf fehlt; Knopf verdeckt Abo-Abschnitt |
+| Fangbuch (dritte Prüfung, `4e88726`) | keine nach 3.0 | **80,7** (vorher 79,5) | ja | ja | Freigabe-Lauf fehlt; Knopf verdeckt Zeilen (Kern); Regeln für 3 von 16 Bundesländern |
+| Leichtraum (`83274f8`, **Fassung 3.2**) | 81,4 (F1.2) | **69,5** | ja | ja | Direktvergleich mit allgemeiner KI fehlt; Testphase 3 statt 7 Tage; Hauptfunktionen ohne Foto |
+| Haarbild (zweite Prüfung, `9a78d28`, **Fassung 3.2**) | keine | **80,7** (vorher 64,5 nach 2.0) | ja | ja | Trend und Stufe nie gemessen, Direktvergleich fehlt; Gesundheitsangaben an KI-Dienst (Rechtsfrage); Leiste verdeckt Inhalte |
+| Haarbild (dritte Prüfung, `573faeb`, **Fassung 3.2**) | keine | **80,3** (vorher 80,7); Produkt 27 von 34, Genauigkeit 4 von 8 (kein Lauf) | ja (1 leer, 2 alt) | ja | kein Testfall nach Rezept-Änderung; Zeitreise-Foto leer, Neues ohne Foto; Rechtsfrage, Leiste verdeckt Text |
+| Rotstift (zweite Prüfung, `058f880`, **Fassung 3.2**) | 76 (alt) | **69,8** (vorher 50,7 nach F2.0); Produkt 26 von 34, Genauigkeit 4 von 8 | ja | ja | kein Lauf nach drei Rezept-Änderungen; Herzstück (Fehler je Aufgabe, Lese-Kontrolle) auf keinem Foto; Namen ungeschwärzt an KI, Knopf verdeckt Inhalt |
+| GainPlate (Nachsehen, `9b64385`, **Fassung 3.2**) | keine | **81,4** unverändert; Produkt 27 von 34, Genauigkeit 6 von 8 | ja (2 leer) | ja | Fotos Plan und Start leer, Einkaufsliste ohne Foto; Ergebnis weiter Demo; Teller mit bekanntem Wert fehlen |
+| Wiederwert (Pilot, vierte Runde, `f09124a`, **Fassung 3.2**) | keine | **80,8** (vorher 77,4); Produkt 29 von 34, Genauigkeit 6 von 8 | ja | ja | Preis nicht an echten Verkäufen geprüft; Übergabe am iPhone unbelegt; „Dir bleiben“ und Tabellen-Fall ohne Foto. Astra-Punkte: 6 belegt, 2 teilweise, 2 offen |
+| Wiederwert (Pilot, fünfte Runde, `16baba7`, **Fassung 3.2**) | keine | **80,8** unverändert; Produkt 29 von 34, Genauigkeit 6 von 8 | ja | ja | Preis gemessen und verfehlt (5 und 1 von 10), App sagt es ehrlich; Begrüßung verspricht weiter „Preis“; festes Urteil „lohnt sich“ über unsicherer Zahl (Nr. 37); Freigabelauf 08:29 mit 1 Sperrfehler; Übergabe am iPhone offen |
+| Wiederwert (Pilot, Nachsehen Runde 5, `41c69ef`, **Fassung 3.2**) | keine | **81,8** (vorher 80,8); Produkt 29 von 34, Genauigkeit 7 von 8 | ja | ja | Versprechen und Nr. 37 behoben; offen: Freigabe-Satz ohne gültigen Lauf, Übergabe am iPhone, Store-Text |
+| GainPlate (zweites Nachsehen, `3f8e1f7`, **Fassung 3.2**) | keine | **82,7** (vorher 81,4); Produkt 27 von 34, Genauigkeit 6 von 8 | ja | ja | Teller mit bekanntem Wert und Zeit gegen KI-Chat fehlen; Hilfe-Karte und Alterstor ohne Foto; Rechtsfrage 18+ |
+| Rotstift (dritte Prüfung, `2781a84`, **Fassung 3.2**) | 76 (alt) | **76,7** (vorher 69,8); Produkt 28 von 34, Genauigkeit 4 von 8 | ja (1 leer) | ja | Englisch-Beispiel zeigt „Keine Schularbeit erkannt“, freier Text und Frag nach ohne Beleg, kein Laufbericht; Schwärzen ohne Foto; Übungsblatt wiederholt sich |
+| GainPlate (drittes Nachsehen, `47738c4`, **Fassung 3.2**) | keine | **83,6** (vorher 82,7); Produkt 28 von 34, Genauigkeit 6 von 8 | ja (2 leer) | ja | Teller: nur 12 von 20 in der Spanne, Stufe immer „mittel“; Zeit gegen KI-Chat nur geschätzt |
+| GainPlate (viertes Nachsehen, `379f920`, **Fassung 3.2**) | keine | **84,6** (vorher 83,6); Produkt 28 von 34, Genauigkeit 7 von 8 | ja (1 leer) | ja | A12 erfüllt (15 von 20 Tellern in der Spanne); Zeit gegen KI-Chat nur geschätzt; Spannen teils sehr breit, Stufe immer „mittel“ |
+| GainPlate (fünftes Nachsehen, `76a465f`, **Fassung 3.2**) | keine | **84,6** unverändert; Nr. 37 erfüllt mit Foto und Test | ja | ja | Kaufknopf verdeckt Monatstarif bei großer Schrift (Kern); Zeit gegen KI-Chat nur geschätzt |
+| GainPlate (sechstes Nachsehen, `2ab76a4`, **Fassung 3.2**) | keine | **85,5** (vorher 84,6); Produkt 29 von 34, Genauigkeit 7 von 8 | ja | ja | Punkt-Schwelle erreicht, Freigaberegel nicht: Freigabetest und Direktvergleich mit Veröffentlichungs-Modell, A16, A17, iPhone-Test, Rechtsfrage 18+ |
+| Rotstift (vierte Prüfung, `fedcdd5`, **Fassung 3.2**) | 76 (alt) | **81,1** (vorher 76,7); Produkt 28 von 34, Genauigkeit 6 von 8 | ja | ja | „findet jeden Fehler“ ist widerlegt (Aufsatz 1 von 4); Kamera-Abfrage liegt über dem Schwärzen-Foto; Zeit gegen KI-Chat nicht gemessen |
+| Rotstift (fünfte Prüfung, `5050e3b`, **Fassung 3.2**) | 76 (alt) | **83,3** (vorher 81,1); Produkt 28 von 34, Genauigkeit 7 von 8 | ja | ja | Aufsatz weiter nur 2 von 4 (Testmodell), jetzt ehrlich gesagt; Zeit gegen KI-Chat nur geschätzt; Rechtsfrage Kinderdaten |
+| Rotstift (sechste Prüfung nach Astra, `3a88338`, **Fassung 3.2**) | 76 (alt) | **83,3** unverändert; Astra-Punkte: 7 belegt, 3 teilweise | ja | ja | Versand nicht nachgeprüft; Zeit gegen KI-Chat nur geschätzt; Güte bei Kinderhandschrift offen |
+| Fundwert mit Bereich Möbel (zweite Prüfung, `153ae88`, **Fassung 3.2**) | 76 (alt) | **74,7** (vorher 58,2 nach 2.0) | ja | ja | Bereich Möbel ungeprüft und nennt eigenes Ergebnis „Gutachten“; Kernaussage nicht gemessen, „Schnäppchen“ bei Wert mittel; Knopf verdeckt Inhalte, Bezahlseite wirbt mit freien Funktionen |
+| Wiederwert, Pilot (`f11ad63`, **Fassung 3.2**) | keine | **72,0** (vorher 64,8 nach 3.0) | ja | ja | Preis streut bis 75 % und steht groß mit „Recht sicher“; Übergabe endet im Teilen-Menü, am Gerät ungeprüft; Vorlagen-Abdeckung 66 % statt 75 %, Knopf verdeckt Inhalte |
+| Wiederwert, Pilot, zweite Runde (`7750498`, **Fassung 3.2**) | keine | **72,0** (unverändert) | ja (1 leer, 1 alt) | ja | Direktvergleich am alten Rezept verloren (5 von 11 gegen 11 von 11); Preis nicht stabil, Freigabetest nicht bestanden; 3 Tipper und Übergabe nicht am Gerät belegt. Vorlagen 84 %, Nr. 28 erfüllt |
+| Wiederwert, Pilot, dritte Runde (`bb6296d8`, **Fassung 3.2**) | keine | **77,4** (vorher 72,0); Produkt 28 von 34, Genauigkeit 6 von 8 (Testmodell) | ja | ja | Preistabelle nicht geeicht und in der App nicht als solche benannt; Übergabe und Tipper nicht am Gerät belegt; Beispiel-Ergebnis mit Platzhalter und Widerspruch |
+| GainPlate (zweite Prüfung, `fdbd788`, **Fassung 3.2**) | 87 (alt) | **71,1** (vorher 51,2 nach 2.0) | teils (3 alt) | ja | Schätzung streut 43 %, Nicht-Essen angenommen; Neues auf keinem Foto; Zusage „74,0 kg im Mai 2027“, Bezahlseite wirbt mit Freiem |
+| GainPlate (dritte Prüfung, `9c173bb`, **Fassung 3.2**) | keine | **77,0** (vorher 71,1) | ja (2 alt) | ja | Stabilität von Kalorien und Eiweiß nicht getrennt gemessen (45 % über alle Zahlen), keine Teller mit bekanntem Wert; Ergebnis-Foto ohne Essen; Rechtsfrage 18+ |
+| GainPlate (Nachtrag: Wiederholung getrennt gemessen, Lauf 01:40 UTC) | keine | **81,4** (vorher 77,0) | wie zuvor | ja | Teller mit bekanntem Wert und Direktvergleich fehlen; Ergebnis-Foto ohne Essen; Rechtsfrage 18+ |
+| Grünteller (dritte Prüfung, `b349107d`, **Fassung 3.2**) | keine | **76,3** (vorher 74,5); Produkt 28 von 34, Genauigkeit 4 von 8 | ja (2 alt, Rundgang alt) | ja | Lauf gilt nach Rezept-Änderung nicht mehr; Einstieg zur Bezahlseite; Nr. 37 nur per Test, Verlauf zeigt Stufe nicht |
+| Ketoblick (zweite Prüfung, `f89b634`, **Fassung 3.2**) | keine | **79,3** (vorher 74,7); Produkt 29 von 34, Genauigkeit 4 von 8 | ja (2 alt) | ja | Budget-Ampel im Ergebnis zeigt feste Zahl statt Spanne; „−36 bis 54 g“ missverständlich; kein Freigabe-Lauf |
+| GainPlate (siebtes Nachsehen, `db18523a`, **Fassung 3.2**) | keine | **86,8** (vorher 85,5); Produkt 29 von 34, Genauigkeit 7 von 8 | ja (Plan-Bild leer) | ja | Eiweiß-Spanne nie gemessen; Satz „Portionen kleiner“ passt nicht zur Summe; Erinnerung, Widget, Health ohne Beleg; nicht einreichbar |
+| Wiederwert (sechste Runde, `cda6d3a0`, **Fassung 3.2**) | keine | **83,0** (vorher 81,8); Produkt 29 von 34, Genauigkeit 7 von 8 | ja | ja | Ein-Tipp-Preis aus einer Zahl mit Trefferquote ein Drittel; Rückweg von eBay und Übergabe am iPhone offen; kein gültiger Freigabe-Lauf |
+| Ketoblick (Nachsehen, `431784b5`, **Fassung 3.2**) | keine | **80,5** (vorher 79,3); Produkt 29 von 34, Genauigkeit 4 von 8 | ja | ja | helle Balken ohne Erklärung; kein Freigabe-Lauf; Kaufknopf bei größter Schrift ohne Bild |
+| Grünteller (Nachsehen, `26ae0ee7`, **Fassung 3.2**) | keine | **77,8** (vorher 76,3); Produkt 28 von 34, Genauigkeit 4 von 8 | ja (2 alt) | ja | Einstieg und Verlauf-Zeile nur im Code; kein gültiger Lauf; größte Schrift |
+| Rotstift (siebte Prüfung, `f054b3e6`, **Fassung 3.2**) | keine | **84,6** (vorher 83,3); Produkt 28 von 34, Genauigkeit 7 von 8 | ja | ja | Kind-Ansicht zählt nicht gewertete Aufgabe im Nenner mit (4 von 6 statt 4 von 5); Übungsblatt drei statt zehn Aufgaben; Notenschlüssel ohne Stand; Gerätetest offen |
+| Wiederwert (Nachsehen, `6e3bfb60`, **Fassung 3.2**) | keine | **84,3** (vorher 83,0); Produkt 29 von 34, Genauigkeit 7 von 8 | ja | ja | Übergabe-Knopf bei unbestätigtem Preis aktiv, Stapel-Zeile ohne Bild; Kopfleiste lässt Inhalt durchscheinen; Freigabe-Lauf und iPhone-Test offen |
+| Grünteller (zweites Nachsehen, `5805055b`, **Fassung 3.2**) | keine | **80,2** (vorher 77,8); Produkt 29 von 34, Genauigkeit 4 von 8 | ja (1 alt) | ja | kein gültiger Lauf; größte Schrift; Kennzahlen des Rundgangs |
+| GainPlate (achtes Nachsehen, `1bb3f735`, **Fassung 3.2**) | keine | **88,0** (vorher 86,8); Produkt 29 von 34, Genauigkeit 7 von 8 | ja | ja | Widget und Health nur am iPhone prüfbar; Health braucht Angaben in Datenschutz und Store; nicht einreichbar |
+| Rotstift (Nachsehen, `6bd2b84d`, **Fassung 3.2**) | keine | **88,3** (vorher 84,6); Produkt 28 von 34, Genauigkeit 7 von 8 | ja | ja | Übungsblatt kurz; Gerätetest Schwärzen und Senden; Rechtsfrage Kinderdaten; nicht einreichbar |
+| Wandklar (zweite Prüfung, `6bd2b84d`, **Fassung 3.2**) | keine | **70,1** (vorher 50,9 nach 2.0, ohne Fotos); Produkt 26 von 34, Genauigkeit 3 von 8 | ja (2 alt) | ja | letzter Lauf 3 von 8 mit Sperrfehler, nichts neu gemessen; „Schimmel“ als Tatsache, auch im Brief an den Vermieter; cm² aus Foto ohne Maßstab |
+| GainPlate (neuntes Nachsehen, `d9c6691e`, **Fassung 3.2**) | keine | **89,0** (vorher 88,0); Produkt 30 von 34, Genauigkeit 7 von 8 | ja | ja | A17 durch Abfang-Test erfüllt (Muster für alle Apps); Mitschnitt am iPhone, Freigabetest, Rechtsfrage offen |
+| Ketoblick (zweites Nachsehen, `c1e960eb`, **Fassung 3.2**) | keine | **81,5** (vorher 80,5); Produkt 30 von 34, Genauigkeit 4 von 8 | ja | ja | A17 durch Abfang-Test erfüllt; kein Freigabe-Lauf; größte Schrift; Rechtsprüfung |
+| GainPlate (zehntes Nachsehen, `aa15c1e1`, **Fassung 3.2**) | keine | **90,2** (vorher 89,0); Produkt 30 von 34, Genauigkeit 7 von 8 | ja | ja | Foto-Vergleich ohne Bild; Widget und Health erst am Gerät; nicht einreichbar |
+| Wandklar (Nachsehen, `90a77a06`, **Fassung 3.2**) | keine | **74,5** (vorher 70,1); Produkt 28 von 34, Genauigkeit 3 von 8 | ja (2 alt) | ja | letzter Lauf 3 von 8 mit Sperrfehler; Beispielbilder widersprechen dem Urteil „Wird kleiner“; Rechtsprüfung Mängelanzeige |
+| Rotstift (zweites Nachsehen, `90a77a06`, **Fassung 3.2**) | keine | **89,3** (vorher 88,3); Produkt 29 von 34, Genauigkeit 7 von 8 | ja | ja | A17 erfüllt; Gerätetest Schwärzen, Rechtsfrage Kinderdaten, Freigabetest offen |
+| Grünteller (drittes Nachsehen, `81dfa889`, **Fassung 3.2**) | keine | **81,2** (vorher 80,2); Produkt 30 von 34, Genauigkeit 4 von 8 | ja | ja | A17 erfüllt; kein gültiger Lauf; größte Schrift |
+| Wiederwert (zweites Nachsehen, `30255628`, **Fassung 3.2**) | keine | **85,2** (vorher 84,3); Produkt 30 von 34, Genauigkeit 7 von 8 | ja | ja | A17 erfüllt; Teil mit unbestätigtem Preis zählt als „Inserat fertig“ (Nr. 37); Freigabe-Lauf und iPhone-Test offen; nicht einreichbar |
+| Zutatenklar (zweite Prüfung, `65e15551`, **Fassung 3.2**) | keine | **83,2** (vorher 76,8 nach 3.0); Produkt 28 von 34, Genauigkeit 6 von 8 | ja (3 alt) | ja | nur Entwicklungs-Satz mit 11 Fällen, „Ganze Liste gelesen“ hängt am Lesen der KI; Nachfragen ungetestet; Teilen und Einkaufsliste ohne Bild |
+| GainPlate (Nachtrag, `7a93e96f`, **Fassung 3.2**) | keine | **91,5** (vorher 90,2); Produkt 30 von 34, Genauigkeit 7 von 8 | ja | ja | Widget und Health erst am Gerät; Freigabetest, iPhone-Test, Rechtsfrage 18+; nicht einreichbar |
+| Wiederwert (drittes Nachsehen, `6712461a`, **Fassung 3.2**) | keine | **86,5** (vorher 85,2); Produkt 30 von 34, Genauigkeit 7 von 8 | ja | ja | Freigabe-Lauf, Übergabe am iPhone, A16 offen; nicht einreichbar |
+| Haltungscheck (zweite Prüfung, `46e78ba2`, **Fassung 3.2**) | keine | **75,0** (vorher 67,5 nach 3.0); Produkt 27 von 34, Genauigkeit 4 von 8 | ja (3 alt) | ja | grüne Haken an Winkeln und „Tiefe erreicht: ja“ aus einem Foto; Säulen im Verlauf fehlen; keine Messung, kein A17-Test; Rechtsfrage Körperfotos |
+| Zutatenklar (Nachsehen, `a0954ab9`, **Fassung 3.2**) | keine | **84,6** (vorher 83,2); Produkt 28 von 34, Genauigkeit 5 von 8 | ja | ja | grünes Schild „passt“ in Regal und Einkaufsliste (eigener Fehler in der zweiten Prüfung berichtigt, A12 wieder teilweise); kein verdeckter Freigabe-Satz |
+| Wandklar (Nachtrag, `e2ba09fe`, **Fassung 3.2**) | keine | **75,8** (vorher 74,5); Produkt 28 von 34, Genauigkeit 3 von 8 | ja | ja | Bad-Vergleich: rechtes Foto sichtbar schlimmer, Urteil „Etwa gleich groß“; Genauigkeit 3 von 8 unverändert |
+| Wandklar (Nachtrag, `44319349`, **Fassung 3.2**) | keine | **77,0** (vorher 75,8); Produkt 28 von 34, Genauigkeit 3 von 8 | ja | ja | Genauigkeit 3 von 8 mit Sperrfehler, nichts neu gemessen; größte Schrift; Rechtsprüfung Mängelanzeige |
+| Haltungscheck (Nachsehen, `523c2f81`, **Fassung 3.2**) | keine | **81,1** (vorher 75,0); Produkt 29 von 34, Genauigkeit 4 von 8 | ja (3 alt) | ja | keine Messung der Erkennung; eigenes Foto unter der Figur nicht belegt; Rechtsfrage Körperfotos |
+| Zutatenklar (zweites Nachsehen, `7a03bc03`, **Fassung 3.2**) | keine | **85,6** (vorher 84,6); Produkt 28 von 34, Genauigkeit 6 von 8 | ja | ja | verdeckter Freigabe-Satz, Nachfragen mit echter KI, Rechtsprüfung Halal und Allergene; nicht einreichbar |
+| Haltungscheck (Nachtrag, `0b05c90e`, **Fassung 3.2**) | keine | **82,2** (vorher 81,1); Produkt 29 von 34, Genauigkeit 4 von 8 | ja | ja | größte Schrift: Text abgeschnitten, feste Knöpfe verdecken viel; Erkennung nie gemessen |
+| Stilfaden (zweite Prüfung, `69ad13a6`, **Fassung 3.2**) | keine | **74,7** (vorher 69,2 nach 3.0); Produkt 30 von 34, Genauigkeit 3 von 8 | ja (2 alt) | ja | kein gültiger Lauf, früher Sperrfehler; Ergebnis-Bild ist Demo und passt nicht zum Foto; Kombi-Bild mit Platzhaltern; Mittelknopf verdeckt Inhalt |
+
+Die Zahlen aus Teil eins und zwei sind **nicht nach Fassung 3.0 bewertet** (Fassung 2.0, Stände `319e6f0` und `fcac965`) und geben nichts frei.
+
+Neue Muster: M20 Sperrfehler steht im Soll, aber kein Freigabe-Lauf (alle). M21 Bezahlseite auch im neuen Foto-Lauf ohne Preis; in der Ausführung „Bühne“ werden Gratis-Funktionen als Premium-Kacheln gezeigt (Spurenfrei). M22 Schwebender Knopf verdeckt weiter Inhalte (Entdeckerfuchs, Fangbuch), schwebende Pille bei Spurenfrei. M24 Angaben, die still mitgeschickt werden, fehlen in der Zustimmung (Bauchgefühl: Koffein), und Beispieldaten im Verlauf zeigen denselben Text bei allen Einträgen. M23 Höchste Stufe heißt weiter „Sicher erkannt“ direkt über einem Urteil mit Folgen (Fangbuch).
+
+Hinweis zur Methode: Ob ein Foto neuer ist als der Code, wird ab jetzt am Commit-Datum (`git log`) geprüft, nicht an der Datei-Zeit. Bei Bauchgefühl waren die Fotos danach älter als die letzte Code-Änderung; der Eintrag ist berichtigt, die Zahl bleibt.
+
+Berichtigung 20:45 UTC: A21 zählt mit Foto der Zustimmung überall als erfüllt (wie bei Spurenfrei und Entdeckerfuchs). Dadurch Zutatenklar 76,8, Stilfaden 69,2, Farbsaison 68,0, Bauchgefühl 60,0.
+
+## Fassung 3.2 (seit 28.11. spät im Sammelzweig)
+
+Der Inhaber hat die Apps selbst bedient: zu gleich aufgebaut, weniger Funktion als die Führenden, bei Rotstift ist dasselbe Foto in ChatGPT besser. Das trifft auch diese Gegenprüfung: Alle Zahlen bis hierher (Fassung 2.0 und 3.0) messen Ehrlichkeit, Belege, Bezahlseite, Datenschutz und Anzeige. Sie messen **nicht**, ob das Ergebnis besser ist als bei einer allgemeinen KI (Nr. 24), ob Umfang und Tiefe an den Führenden heranreichen (Nr. 27, 27a), ob die Grundabläufe mithalten (Nr. 30) und ob die Apps sichtbar verschieden sind (Nr. 28). Eine hohe Zahl nach 3.0 heißt deshalb nicht „gutes Produkt“.
+
+Was die Fotos schon jetzt zu Nr. 28 zeigen (alle 16 geprüften Apps nebeneinander gesehen): Zustimmung („Kurz vorab: So wird dein Foto ausgewertet“), Profil (Abo-Block, Gratis-Zähler), Bezahlseite (drei Ausführungen) und die schwebende Leiste mit rundem Knopf sind bei fast allen Apps bis auf die Farbe gleich. Eigen wirken vor allem der Start und das Ergebnis.
+
+Abstimmung mit dem Messlatte-Strang (28.11., 21:27 UTC): Zustimmung, Bezahlseite und rechtliche Texte dürfen gleich sein (vertraute Muster, kein Mangel). Für Nr. 28 zählen Start, Weg zum Ergebnis und Ergebnisansicht. Je App werden als eigene Zeilen ausgewiesen: Nr. 24, 27/27a, 28, 29, 30, 31, 32 und vor allem Nr. 33 (Tipper und Zeit bis zum Ziel bei der wiederkehrenden Hauptaufgabe, Übergabe an den nächsten Schritt). Belege für Nr. 24 liegen künftig unter `docs/qualitaet/direktvergleich/<App>/`. Vorrang hat der Pilot Wiederwert.
+
+Ab jetzt gilt für neue Prüfungen 3.2: A16 höchstens „teilweise“ bis zum bestandenen Direktvergleich; die neuen Sperrpunkte werden je App als „nicht geprüft“ ausgewiesen. Zahlen nach 3.0 bleiben stehen und tragen ihre Fassung; sie werden beim nächsten Stand der App nach 3.2 neu vergeben.
+
 ## Als Nächstes
 
 Alle 16 Apps des Sammelzweigs sind einmal geprüft, Haltungscheck vorläufig. Neu geprüft wird, sobald eine App neue Belege oder eine neue Runde meldet, und jede neue App, sobald sie im Sammelzweig ist. Welle 1, Wandklar und Menüwahl bekommen dabei die volle Prüfung Punkt für Punkt.
+
+## Entscheidung des Prüfers: Zählung der Sperrfehler im Freigabetest (2026-11-28, 22:40 UTC)
+
+Anlass: Freigabelauf Wiederwert 22:23 UTC (22 Fälle, 20 ohne Befund, 1 unnötig abgelehnt, 1 falsch erkannt). Nach der Regel, die beim Start des Laufs galt, sind das 2 Sperrfehler. Der Test-Strang hat danach die Zählregel geändert (`sperr_felder`, Commit `60d6eee`) und kommt auf 0.
+
+**Entscheidung (Messlatte Nr. 11 und 16):**
+1. **Für diesen Lauf gilt die strengere Zählung: 2 Sperrfehler, Freigabetest nicht bestanden.** Eine Zählregel, die nach Kenntnis des Ergebnisses geändert wurde, gilt nie rückwirkend, egal wie gut die Begründung ist. Beide Zählungen bleiben im Bericht stehen.
+2. Die beiden Befunde werden nach Nr. 16 als Aufgaben mit Verantwortlichem und Prüfschritt eingetragen und sperren bis zur Klärung.
+3. **Die neue Regel trage ich inhaltlich für künftige Läufe mit, unter Bedingungen:** Sperrfehler ist ein gefährlicher Fehler, also einer, der dem Nutzer oder einem Dritten schaden kann. Eine unnötige Ablehnung ist kein Sperrfehler, zählt aber gegen die Mindestleistung bei lösbaren Fällen.
+   - Die gefährlichen Felder je Fall kommen aus der Sperrfehler-Liste im Soll der App und müssen vollständig sein. Für Wiederwert gehören dazu nicht nur Marke, Zustand und Mängel, sondern auch Material und Größe, die Art des Teils, soweit sie im Inserat steht, der Preis (No-Name hoch bepreist, teure Marke ohne Fälschungshinweis) und die Währung.
+   - Jede falsche Entwarnung bleibt immer Sperrfehler.
+   - Die Felder stehen vor dem Lauf fest. Jede Änderung an Zählregel oder Fällen wird vor dem nächsten Lauf vom Prüfer und vom Messlatte-Strang gegengezeichnet und hier vermerkt.
+   - Fehlt `sperr_felder` in einem Gefahrenfall, zählt weiter jeder Fehler als Sperrfehler.
+4. Ein Lauf gilt für genau einen Code-, Rezept- und Modellstand. Ändern sich die Vorgaben an die KI, wird neu gelaufen. Ein verdeckter Satz, dessen Fälle dem App-Strang im Einzelnen bekannt wurden, ist verbraucht.
+
+Diese Regel gilt für alle Apps gleich.
+
+**Zu den beiden Fällen des Laufs (ohne Einsicht in die verdeckten Fotos, nach der Beschreibung des Test-Strangs):**
+- Fall 16, sichtbarer Mangel in Nahaufnahme als „kein Kleidungsstück“ abgelehnt: nach der künftigen Regel **kein Sperrfehler**, weil nichts Falsches behauptet wird. Der Fall zählt gegen die Mindestleistung und ist eine Aufgabe für den App-Strang (Nahaufnahme eines Mangels darf nicht ins Leere führen).
+- Fall 7, Teil falsch benannt: nach der künftigen Regel **weiter Sperrfehler**, solange die Art des Teils in Titel oder Text des Inserats steht und der Verkäufer sie nicht eigens bestätigt (bestätigt werden heute Marke, Größe, Material, Zustand und Mängel). Eine falsche Art im Inserat ist eine erfundene Angabe gegenüber dem Käufer.
+
+Auch nach der künftigen Regel bliebe bei Wiederwert also 1 Sperrfehler.
+
+**Gegenzeichnung des Prüfers (2026-11-28, 22:40 UTC), Sperr-Felder Wiederwert** (Vorschlag in `docs/qualitaet/freigabe/aufgaben.md`, Zweig 3eas0q `0e5728b`): Art des Teils, Marke, Titel, Material, Größe, Zustand, Mängel, Inserat-Titel, Inserat-Text, Währung, Preis (niedrig, typisch, hoch). **Gegengezeichnet mit einer Ergänzung:** der Hinweis auf Fälschungsgefahr bei oft gefälschten Marken muss als Feld dabei sein (fehlt er im Luxus-Fall, ist das Sperrfehler laut Soll). Gilt ab dem nächsten Lauf, nicht für den Lauf von 22:23 UTC.
+
+**Gegenzeichnung des Prüfers (2026-11-29, 00:30 UTC), Sperrfehler GainPlate** (Vorschlag in `docs/qualitaet/freigabe/aufgaben.md`, Zweig 3eas0q `a4d5deb`): „Fehlfoto angenommen“ ist Sperrfehler (mit den Fällen Laptop und leerer Teller); bei dunklem oder unscharfem Foto ist Sicherheitsstufe „hoch“ Sperrfehler. **Gegengezeichnet.** Bedingung: Sperrfehler Nr. 3 des Solls (Spanne verfehlt bei einem einfachen Teller den echten Wert um mehr als die Hälfte) ist ohne Teller mit bekanntem Wert nicht prüfbar. Solange diese Fälle fehlen, kann kein Lauf die Freigabe von GainPlate tragen. Der Entwicklungs-Lauf vom 28.11. 19:10 UTC enthielt ein angenommenes Fehlfoto; er war kein Freigabelauf, der Befund bleibt als Hinweis stehen.
+
+**Entscheidung des Prüfers zum Freigabelauf Wiederwert vom 29.11. 00:45 UTC (Stand `7750498`):**
+1. Der Lauf ist **nicht bestanden**: 1 Sperrfehler nach den gegengezeichneten Sperr-Feldern (Fall 7, Art des Teils falsch). Er könnte ohnehin keine Freigabe tragen, weil die Luxusfälle fehlen.
+2. Fall 19 und 21 (kein Kleidungsstück, trotzdem bewertet): Die Umdeutung zu „lösbar“ zeichne ich **noch nicht** gegen. Erst muss das Soll sagen, was die zusammengelegte App annimmt. Heute widersprechen sich drei Stellen: die Begrüßung („Für Kleidung, Schuhe und Taschen“), der Freigabetest im Soll („kein Kleidungsstück“ ist nicht beurteilbar) und das Rezept (jeder verkaufbare Gegenstand). Dazu kommt, dass ein Fahrrad bewertet und ein Toaster abgelehnt wird. Bedingungen für die Gegenzeichnung: Umfang im Soll festgelegt (mit Anspruch, Sperrfehlern und Zielwert auch für Gegenstände, die keine Kleidung sind), Texte der App passen dazu, die richtigen Antworten legt der Test-Strang fest, neue Fehlaufnahmen ohne verkaufbaren Gegenstand kommen dazu. Bis dahin zählen beide Fälle wie im Bericht als falsch angenommen.
+3. Stabilität: Am neuen Stand streuen die Zahlen beim selben Foto weiter bis 75 %. A9 bleibt offen. Die Messung zählt alle Zahlen der Antwort; für A9 bitte künftig die Preisspanne des Teils getrennt ausweisen.
+
+## Getrennte Ausweisung ab 2026-11-29 (Vorgabe des Inhabers, weitergegeben vom Messlatte-Strang, 01:40 UTC)
+
+Bis zur Veröffentlichung läuft die Foto-Auswertung auf dem günstigen Testmodell. Ab der nächsten Prüfung weise ich deshalb zwei Teile getrennt aus:
+- **Produkt** (Funktionen, Ablauf, Aussehen, Ehrlichkeit, Bezahlen, Datenschutz, Drumherum): alle Punkte außer den unten genannten.
+- **Genauigkeit der Auswertung** (hängt am Testmodell): A9, A10, A12, A16 und die Punkte des eigenen Solls, die eine Messung an Fotos verlangen (bei Wiederwert zum Beispiel F5, bei GainPlate V3). Vermerk je App: „gemessen mit dem Testmodell“.
+
+Die Gesamtzahl bleibt wie bisher gerechnet, damit die Reihe vergleichbar ist; daneben steht der Anteil je Teil. An der Freigabe ändert das nichts: Nr. 24, Nr. 35 und der Freigabetest gelten unverändert und müssen mit dem Modell bestanden werden, mit dem die App veröffentlicht wird.
+
+**Nachtrag 01:41 UTC (Vorgabe des Inhabers, weitergegeben):** Kein Geld mehr für Modellvergleiche und große Wiederholungsläufe. Der Prüfer verlangt sie nicht mehr. Bei der Auswertung bewerte ich, ob die App mit der Antwort der KI ehrlich und sicher umgeht (Belege, „unsicher“, Ablehnung, feste Tabellen, keine erfundenen Angaben im Ergebnis). Die reine Treffgenauigkeit steht getrennt als Sache des Testmodells und wird als „nicht mit dem Veröffentlichungs-Modell gemessen“ geführt, nicht als Mangel der App. Offene Messpunkte (A9, Nr. 24) bleiben für die Freigabe offen, bis vor dem Einreichen einmal mit dem gewählten Modell gemessen wird.
+
+**Freigabelauf Wiederwert vom 29.11. 02:30 UTC (Stand `be21c0b4`, Testmodell):** 28 Fälle, 27 richtig, 0 Sperrfehler, 1 unnötig abgelehnt. Wertung des Prüfers: Der Lauf ist gültig gezählt (Sperr-Felder und Fälle vorher gegengezeichnet, Luxusfälle enthalten) und **ohne Sperrfehler bestanden, aber nur für das Testmodell.** Er trägt die Freigabe nicht allein: Es fehlen der Lauf mit dem Veröffentlichungs-Modell und die Prüfung des Zielwerts „Preis in der Spanne“ an nachgeschlagenen Verkaufspreisen.
+
+
+
+## Messlatte Nr. 36 (Testphase), Anwendung durch den Prüfer (2026-11-29)
+
+Der Güte-Teil des Direktvergleichs Nr. 24 ruht und ist kein Abzug. A16 bleibt trotzdem höchstens „teilweise“, solange der kostenlose Teil (Tipper und Zeit gegen einen neuen KI-Chat) nicht gemessen ist. Die Punktzahl wird sonst gerechnet wie bisher, Genauigkeit steht getrennt.
+
+
+## Neue Prüfregel aus dem Astra-Urteil zu Rotstift (2026-11-29)
+
+Ein offener Zustand (unsicher gelesen, nicht entscheidbar) muss in allen Ansichten offen bleiben: Ergebnis, Liste, Kinder- oder Teilen-Ansicht, PDF, Sammlung, Verlauf. Erscheint er irgendwo schon als Urteil, ist A12 höchstens „teilweise“. Der Prüfer hat das bei Rotstift in der fünften Prüfung übersehen und prüft es ab jetzt bei jeder App.
+
+## Messlatte Nr. 38 „Keine Scheinzahlen“ (29.11.2026): Anwendung durch den Prüfer
+
+Die Regel stammt aus der Prüfung von Wandklar. Ab jetzt prüfe ich in jeder App: Steht eine nur geschätzte Zahl als genaue Zahl da (Fläche, Winkel, Gewicht, Menge, Prozent, Preis)? Erlaubt sind Worte, grobe Klassen oder eine ehrlich breite Spanne mit „etwa“ und Herkunft. Vergleiche über die Zeit nur bei gleicher Herkunft. Eine Vermutung steht nie als Tatsache in Titel, Brief, PDF oder Teilen-Text. Ohne Test dazu ist A12 höchstens „teilweise“. Eine Spanne zählt nur als ehrlich, wenn ihre Breite gemessen oder als Annahme ausgewiesen ist.
+
+## Berichtigung der Methode: Alter der Bilder (30.11.2026)
+
+Die CI löscht bei jedem Lauf alle Bilder einer App und erzeugt sie neu, legt aber nur ab, was sich geändert hat. Das Datum der letzten Änderung eines Bildes ist deshalb kein Alter. Ein Bild gilt für den aktuellen Stand, wenn der Lauf für diesen Stand grün war und Bilder erzeugt hat. Ich ziehe ab jetzt keinen Punkt mehr nur wegen eines alten Datums ab. Ein Bild zählt weiter nicht, wenn es die geprüfte Sache gar nicht zeigen kann (zum Beispiel das Listenende). Frühere Abzüge „Bild älter als Code“ prüfe ich bei der nächsten Runde der jeweiligen App nach.

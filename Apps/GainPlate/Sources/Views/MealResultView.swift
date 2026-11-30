@@ -2,7 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Ergebnis-Karte nach dem Foto: Bild oben, große Zahl, Details, nächster Schritt.
+/// Ergebnis-Karte nach dem Foto: Bild oben, ehrliche Spanne, Frage nach verstecktem Fett,
+/// änderbare Posten, Ergänzen und neu auswerten, Tipp für mehr.
 struct MealResultView: View {
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
@@ -10,76 +11,133 @@ struct MealResultView: View {
     @Environment(BadgeStore.self) private var badges
     @Query(sort: \Meal.date, order: .reverse) private var meals: [Meal]
 
-    let image: UIImage
-    let analysis: MealAnalysis
-    let isDemo: Bool
-    let onDone: () -> Void
-    let onRetake: () -> Void
+    let scan: ScanResult<MealAnalysis>
 
-    @State private var portion: Double = 1
+    private var image: UIImage { scan.image }
+    private var analysis: MealAnalysis { scan.output }
+
+    @State private var portion: Double = ScreenshotSupport.portion ?? 1
     @State private var name: String = ""
+    @State private var fat: HiddenFat?
+    @State private var excluded: Set<Int> = []
     @State private var saved = false
+    /// Gewählte Zugaben („Teller aufwerten“), werden beim Speichern als eigene Einträge angelegt.
+    @State private var boosts: Set<String> = []
     @State private var celebrate = false
+    @State private var showCorrection = false
     @State private var shareImage: Image?
+    /// Nach der ersten gespeicherten Mahlzeit einmal fragen, ob GainPlate erinnern soll (Urteil Runde 1, Punkt 7).
+    @State private var askReminder = ScreenshotSupport.asksReminder
+    @AppStorage("gain.reminders.asked") private var remindersAsked = false
+    @AppStorage("gain.reminders.meals") private var mealReminders = false
 
+    private var confidence: Confidence { Confidence(analysis.confidence) }
+    /// Angezeigte Stufe, passend zur Breite der Spanne (gemischte Gerichte eine Stufe tiefer).
+    private var shownConfidence: Confidence { MealEstimate.shown(confidence, mixedDish: analysis.mixedDish) }
+
+    /// Posten, die der Nutzer nicht abgewählt hat.
+    private var includedItems: [MealItem] {
+        analysis.items.enumerated().filter { !excluded.contains($0.offset) }.map(\.element)
+    }
+
+    /// Summe der gewählten Posten mal Portion, plus Öl/Butter laut Antwort.
     private var scaled: Nutrients {
-        Nutrients(
-            kcal: analysis.total.kcal * portion,
-            protein: analysis.total.protein * portion,
-            carbs: analysis.total.carbs * portion,
-            fat: analysis.total.fat * portion
+        let base: Nutrients
+        if analysis.items.isEmpty {
+            base = analysis.total
+        } else {
+            base = includedItems.reduce(into: Nutrients.zero) { sum, item in
+                sum.kcal += item.kcal; sum.protein += item.protein; sum.carbs += item.carbs; sum.fat += item.fat
+            }
+        }
+        let extra = fat ?? HiddenFat.none
+        return Nutrients(
+            kcal: base.kcal * portion + extra.extraKcal,
+            protein: base.protein * portion,
+            carbs: base.carbs * portion,
+            fat: base.fat * portion + extra.extraFat
         )
+    }
+
+    private var range: (low: Double, high: Double) {
+        MealEstimate.range(kcal: scaled.kcal, confidence: confidence, mixedDish: analysis.mixedDish)
+    }
+
+    private var proteinRange: (low: Double, high: Double) {
+        MealEstimate.proteinRange(protein: scaled.protein, confidence: confidence, mixedDish: analysis.mixedDish)
     }
 
     var body: some View {
         ZStack {
-            if analysis.isFood {
-                content
-            } else {
-                notFood
-            }
+            content
             if celebrate { ConfettiView() }
         }
         .screenBackground()
-        .onAppear { name = analysis.mealName }
-    }
-
-    private var notFood: some View {
-        VStack(spacing: 18) {
-            Spacer()
-            Image(uiImage: image).resizable().scaledToFill()
-                .frame(width: 160, height: 160)
-                .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
-            Text(T("result.notFood.title")).font(theme.font(.title2, weight: .bold))
-            Text(T("result.notFood.body")).foregroundStyle(.secondary).multilineTextAlignment(.center)
-            Text(T("result.notFood.free")).font(theme.font(.footnote)).foregroundStyle(.secondary)
-            Spacer()
-            Button(T("result.notFood.retake"), action: onRetake).buttonStyle(.primary)
-            Button(T("common.close"), action: onDone).buttonStyle(.secondary)
+        .onAppear {
+            name = analysis.mealName
+            if analysis.hiddenFat == "unlikely" { fat = HiddenFat.none }
         }
-        .padding(28)
+        .onChange(of: analysis) { _, new in
+            // Nach „Ergänzen und neu auswerten“: neue Posten, Auswahl zurücksetzen.
+            name = new.mealName
+            excluded = []
+        }
+        .sheet(isPresented: $showCorrection) {
+            CorrectionSheet(
+                title: T("correct.title"),
+                fields: [
+                    CorrectionField(label: T("correct.meal"), value: analysis.mealName),
+                    CorrectionField(label: T("correct.items"), placeholder: T("correct.items.ph"),
+                                    value: analysis.items.map { "\($0.name) \($0.grams.whole) g" }.joined(separator: ", "))
+                ]
+            ) { changes in
+                scan.reanalyze(changes)
+            }
+        }
     }
 
     private var content: some View {
         ScrollView {
             VStack(spacing: 18) {
                 photoHeader
-                VStack(spacing: 6) {
+                VStack(spacing: 10) {
                     TextField(T("result.name"), text: $name)
                         .font(theme.font(.title3, weight: .bold))
                         .multilineTextAlignment(.center)
-                    HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        CountUp(scaled.kcal, font: .system(size: 64, weight: .heavy, design: theme.fontDesign))
-                            .foregroundStyle(theme.gradient)
-                        Text("kcal").font(theme.font(.title3, weight: .semibold)).foregroundStyle(.secondary)
+                    // Kalorien und Eiweiß gleich gebaut, ohne Punkt (der sah wie ein Regler aus); der echte Regler
+                    // für die Portion steht direkt darunter (Urteil Runde 1, Punkte 1 und 2).
+                    EstimateRange(
+                        low: range.low, high: range.high, typical: MealEstimate.rounded(scaled.kcal),
+                        caption: T("result.range.caption"), style: .text, format: { "\($0.whole) kcal" }
+                    )
+                    EstimateRange(
+                        low: proteinRange.low, high: proteinRange.high, typical: scaled.protein.rounded(),
+                        caption: T("result.protein.caption"), style: .text, format: { "\($0.whole) g" }
+                    )
+                    Label(T("result.counted", MealEstimate.rounded(scaled.kcal).whole, scaled.protein.whole), systemImage: "checkmark.circle")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(theme.accent)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    portionCard
+                    ConfidenceBadge(shownConfidence, reason: confidenceReason)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    if MealEstimate.isWide(low: range.low, high: range.high) {
+                        Label(T("result.wide", Int(MealEstimate.rounded(scaled.kcal))), systemImage: "info.circle")
+                            .font(.footnote).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, alignment: .leading)
                     }
-                    confidence
+                    SourceNote(.estimated)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
+                fatCard
                 macroChips
-                portionCard
                 if !analysis.gainTip.isEmpty { tipCard }
+                if analysis.isFood && !saved { boostCard }
                 itemsCard
-                if isDemo { DemoPill() }
+                // Bildschirmfotos (`-shotScan`) zeigen die App wie im echten Gebrauch; sonst ehrlich als Beispiel markiert.
+                if scan.isDemo && !UserDefaults.standard.bool(forKey: "shotScan") { DemoPill() }
                 MedicalDisclaimer()
             }
             .padding(.horizontal, 20)
@@ -88,15 +146,23 @@ struct MealResultView: View {
         .safeAreaInset(edge: .bottom) { actions }
     }
 
+    private var confidenceReason: String? {
+        var parts: [String] = []
+        if !analysis.confidenceReason.isEmpty { parts.append(analysis.confidenceReason) }
+        if analysis.mixedDish { parts.append(T("result.mixed")) }
+        if !analysis.note.isEmpty, analysis.note != analysis.confidenceReason { parts.append(analysis.note) }
+        return parts.isEmpty ? nil : parts.joined(separator: " ")
+    }
+
     private var photoHeader: some View {
         Image(uiImage: image)
             .resizable()
             .scaledToFill()
-            .frame(height: 240)
+            .frame(height: 220)
             .frame(maxWidth: .infinity)
             .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius + 6, style: .continuous))
             .overlay(alignment: .topLeading) {
-                Button(action: onDone) {
+                Button(action: scan.close) {
                     Image(systemName: "xmark")
                         .font(.body.weight(.bold))
                         .foregroundStyle(.white)
@@ -106,28 +172,63 @@ struct MealResultView: View {
                 .padding(12)
                 .accessibilityLabel(T("common.close"))
             }
+            // Teilen als Zeichen oben rechts; unten bleibt nur ein fester Knopf (Urteil Runde 1, Punkt 6).
+            .overlay(alignment: .topTrailing) {
+                if let shareImage {
+                    ShareLink(item: shareImage, preview: SharePreview(name, image: shareImage)) {
+                        Image(systemName: "square.and.arrow.up")
+                            .font(.body.weight(.bold))
+                            .foregroundStyle(.white)
+                            .frame(width: 38, height: 38)
+                            .background(.black.opacity(0.35), in: Circle())
+                    }
+                    .padding(12)
+                    .accessibilityLabel(T("result.share"))
+                }
+            }
             .padding(.top, 8)
     }
 
-    private var confidence: some View {
-        let (text, icon, tint): (String, String, Color) = {
-            switch analysis.confidence {
-            case "high": return (T("result.conf.high"), "checkmark.shield.fill", .green)
-            case "low": return (T("result.conf.low"), "questionmark.circle.fill", .orange)
-            default: return (T("result.conf.medium"), "shield.lefthalf.filled", .blue)
-            }
-        }()
-        return VStack(spacing: 6) {
-            InfoPill(text, systemImage: icon, tint: tint)
-            if !analysis.note.isEmpty {
-                Text(analysis.note).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
+    /// „War Öl, Butter oder Soße dabei?“ – das größte Loch jeder Foto-Schätzung (Messlatte B1.1).
+    private var fatCard: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 8) {
+                    Image(systemName: "drop.fill").foregroundStyle(theme.accent)
+                    Text(T("fat.question")).font(.system(.subheadline, weight: .semibold))
+                }
+                Text(analysis.hiddenFat == "likely" ? T("fat.hint.likely") : T("fat.hint"))
+                    .font(.caption).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: 8) {
+                    ForEach(HiddenFat.allCases) { option in
+                        Button {
+                            Haptics.tick()
+                            withAnimation(.snappy) { fat = option }
+                        } label: {
+                            VStack(spacing: 2) {
+                                Text(option.title).font(.system(.subheadline, weight: .semibold))
+                                Text(option == .none ? "±0" : "+\(option.extraKcal.whole)")
+                                    .font(.caption2.monospacedDigit())
+                                    .opacity(0.8)
+                            }
+                            .frame(maxWidth: .infinity, minHeight: 48)
+                            .foregroundStyle(fat == option ? theme.onAccent : Color.primary)
+                            .background(
+                                fat == option ? AnyShapeStyle(theme.gradient) : AnyShapeStyle(Color.secondary.opacity(0.12)),
+                                in: Capsule()
+                            )
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(fat == option ? .isSelected : [])
+                    }
+                }
             }
         }
     }
 
     private var macroChips: some View {
         HStack(spacing: 10) {
-            StatTile(value: "\(scaled.protein.whole) g", label: T("macro.protein"), systemImage: "bolt.fill")
             StatTile(value: "\(scaled.carbs.whole) g", label: T("macro.carbs"), systemImage: "leaf.fill")
             StatTile(value: "\(scaled.fat.whole) g", label: T("macro.fat"), systemImage: "drop.fill")
         }
@@ -137,7 +238,7 @@ struct MealResultView: View {
         Card {
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
-                    Text(T("result.portion")).font(theme.font(.subheadline, weight: .semibold))
+                    Text(T("result.portion")).font(.system(.subheadline, weight: .semibold))
                     Spacer()
                     Text(portion.formatted(.percent.precision(.fractionLength(0))))
                         .font(.subheadline.monospacedDigit())
@@ -145,6 +246,7 @@ struct MealResultView: View {
                 }
                 Slider(value: $portion, in: 0.25...2.5, step: 0.25, onEditingChanged: { _ in Haptics.tick() })
                     .tint(theme.accent)
+                    .accessibilityLabel(T("result.portion"))
                 Text(T("result.portion.hint")).font(.caption).foregroundStyle(.secondary)
             }
         }
@@ -159,26 +261,91 @@ struct MealResultView: View {
                     .background(theme.gradient, in: Circle())
                 VStack(alignment: .leading, spacing: 4) {
                     Text(T("result.tip")).font(.caption.weight(.semibold)).foregroundStyle(theme.accent)
-                    Text(analysis.gainTip).font(theme.font(.subheadline))
+                    Text(analysis.gainTip).font(.system(.subheadline))
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
         }
     }
 
+    private var boostOptions: [PlateBoost] {
+        PlateBoost.suggestions(for: [analysis.mealName] + analysis.items.map(\.name))
+    }
+
+    /// Feste Zugaben zum Teller, mit einem Tipp dazu; die Schätzung des Fotos bleibt unverändert.
+    private var boostCard: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 10) {
+                Label(T("boost.title"), systemImage: "plus.circle.fill")
+                    .font(.system(.subheadline, weight: .semibold))
+                    .foregroundStyle(theme.accent)
+                ForEach(boostOptions) { boost in
+                    let on = boosts.contains(boost.id)
+                    Button {
+                        if on { boosts.remove(boost.id) } else { boosts.insert(boost.id) }
+                        Haptics.tick()
+                    } label: {
+                        HStack {
+                            Image(systemName: on ? "checkmark.circle.fill" : "circle")
+                                .foregroundStyle(on ? AnyShapeStyle(theme.accent) : AnyShapeStyle(.secondary))
+                            Text(boost.name).foregroundStyle(.primary)
+                            Spacer()
+                            Text("+\(boost.kcal.whole) kcal").font(.subheadline.monospacedDigit()).foregroundStyle(.secondary)
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(on ? .isSelected : [])
+                }
+                Text(T("boost.note")).font(.caption).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    /// Erkannte Posten: abwählen, was nicht gegessen wurde; Rest ergänzen und neu auswerten lassen.
     private var itemsCard: some View {
         Card {
             VStack(alignment: .leading, spacing: 10) {
-                Text(T("result.items")).font(theme.font(.subheadline, weight: .semibold))
-                ForEach(analysis.items) { item in
-                    HStack {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(item.name).font(.subheadline)
-                            Text("\((item.grams * portion).whole) g").font(.caption).foregroundStyle(.secondary)
+                HStack {
+                    Text(T("result.items")).font(.system(.subheadline, weight: .semibold))
+                    Spacer()
+                    Text(T("result.items.hint")).font(.caption).foregroundStyle(.secondary)
+                }
+                ForEach(Array(analysis.items.enumerated()), id: \.offset) { index, item in
+                    let on = !excluded.contains(index)
+                    Button {
+                        Haptics.tick()
+                        if on { excluded.insert(index) } else { excluded.remove(index) }
+                    } label: {
+                        HStack(alignment: .top, spacing: 10) {
+                            Image(systemName: on ? "checkmark.circle.fill" : "circle")
+                                .foregroundStyle(on ? theme.accent : .secondary)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(item.name).font(.subheadline)
+                                    .strikethrough(!on)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                Text("\((item.grams * portion).whole) g").font(.caption).foregroundStyle(.secondary)
+                            }
+                            Spacer()
+                            Text("\((item.kcal * portion).whole) kcal")
+                                .font(.subheadline.monospacedDigit())
+                                .foregroundStyle(on ? .primary : .secondary)
                         }
-                        Spacer()
-                        Text("\((item.kcal * portion).whole) kcal").font(.subheadline.monospacedDigit())
+                        .contentShape(Rectangle())
                     }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(on ? .isSelected : [])
                     Divider()
+                }
+                if scan.canReanalyze {
+                    Button {
+                        showCorrection = true
+                    } label: {
+                        Label(T("correct.open"), systemImage: "pencil.and.list.clipboard")
+                    }
+                    .font(.system(.subheadline, weight: .semibold))
+                    .foregroundStyle(theme.accent)
                 }
             }
         }
@@ -186,6 +353,28 @@ struct MealResultView: View {
 
     private var actions: some View {
         VStack(spacing: 10) {
+            if askReminder {
+                VStack(alignment: .leading, spacing: 10) {
+                    Label(T("rem.ask"), systemImage: "bell.badge")
+                        .font(.subheadline.weight(.semibold))
+                        .fixedSize(horizontal: false, vertical: true)
+                    HStack(spacing: 10) {
+                        Button(T("rem.ask.no")) {
+                            remindersAsked = true
+                            scan.close()
+                        }
+                        .buttonStyle(.secondary)
+                        Button(T("rem.ask.yes")) {
+                            remindersAsked = true
+                            Task {
+                                mealReminders = await MealReminders.set(true)
+                                scan.close()
+                            }
+                        }
+                        .buttonStyle(.primary)
+                    }
+                }
+            } else {
             Button {
                 save()
             } label: {
@@ -194,55 +383,69 @@ struct MealResultView: View {
             .buttonStyle(.primary)
             .disabled(saved)
 
-            HStack(spacing: 10) {
-                if let shareImage {
-                    ShareLink(item: shareImage, preview: SharePreview(name, image: shareImage)) {
-                        Label(T("result.share"), systemImage: "square.and.arrow.up")
-                    }
-                    .buttonStyle(.secondary)
-                }
-                if saved {
-                    Button(T("result.done"), action: onDone).buttonStyle(.secondary)
-                }
+            if saved {
+                Button(T("result.done"), action: scan.close).buttonStyle(.secondary)
+            }
             }
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 10)
         .background(.bar)
-        .task(id: portion) { renderShare() }
+        .task(id: "\(portion)-\(fat?.rawValue ?? "")-\(excluded.count)") { renderShare() }
     }
 
     private func renderShare() {
-        let card = ShareCardView(image: image, title: name.isEmpty ? analysis.mealName : name, kcal: scaled.kcal, protein: scaled.protein, theme: theme)
+        let card = ShareCardView(image: image, title: name.isEmpty ? analysis.mealName : name,
+                                 kcalText: "\(range.low.whole)–\(range.high.whole)", protein: scaled.protein, theme: theme)
         if let uiImage = ShareImage.render(card) {
             shareImage = Image(uiImage: uiImage)
         }
     }
 
     private func save() {
-        let before = meals.on(.now).totals
+        let beforeLow = meals.on(.now).kcalSpan.low
+        let isFirstMeal = meals.isEmpty
+        let total = scaled
+        let kcal = MealEstimate.rounded(total.kcal)
+        var items = includedItems.map { item in
+            MealItem(name: item.name, grams: item.grams * portion, kcal: item.kcal * portion,
+                     protein: item.protein * portion, carbs: item.carbs * portion, fat: item.fat * portion)
+        }
+        if let fat, fat != .none {
+            items.append(MealItem(name: T("fat.item"), grams: fat.tablespoons * 10, kcal: fat.extraKcal,
+                                  protein: 0, carbs: 0, fat: fat.extraFat))
+        }
         let meal = Meal(
             name: name.isEmpty ? analysis.mealName : name,
-            kcal: scaled.kcal, protein: scaled.protein, carbs: scaled.carbs, fat: scaled.fat,
-            confidence: analysis.confidence,
+            kcal: kcal, protein: total.protein, carbs: total.carbs, fat: total.fat,
+            confidence: shownConfidence.rawValue,
             photo: ImagePrep.thumbnailJPEG(image),
-            items: analysis.items.map { item in
-                MealItem(name: item.name, grams: item.grams * portion, kcal: item.kcal * portion,
-                         protein: item.protein * portion, carbs: item.carbs * portion, fat: item.fat * portion)
-            }
+            items: items,
+            origin: .photo, kcalLow: range.low, kcalHigh: range.high
         )
         context.insert(meal)
+        // Zugaben als eigene Einträge aus der festen Liste: genaue Zahlen, die Spanne des Fotos bleibt, wie sie ist.
+        let extras = boostOptions.filter { boosts.contains($0.id) }
+        for boost in extras {
+            context.insert(Meal(name: boost.name, kcal: boost.kcal, protein: boost.protein, origin: .list))
+        }
         try? context.save()
         Haptics.success()
         withAnimation(.spring) { saved = true }
 
-        if let plan = planStore.plan, before.kcal < plan.kcalTarget, before.kcal + scaled.kcal >= plan.kcalTarget {
+        // Feiern nur, wenn auch das untere Ende der Spannen das Ziel erreicht (gleiche Regel wie im Tagebuch).
+        let extraKcal = extras.reduce(0) { $0 + $1.kcal }
+        if let target = planStore.plan?.kcalTarget(on: .now), beforeLow < target, beforeLow + range.low + extraKcal >= target {
             celebrate = true
         }
         Achievements.evaluate(context: context, badges: badges, plan: planStore.plan)
+        if isFirstMeal && !remindersAsked {
+            withAnimation(.snappy) { askReminder = true }
+            return
+        }
         Task {
             try? await Task.sleep(nanoseconds: celebrate ? 2_200_000_000 : 900_000_000)
-            onDone()
+            scan.close()
         }
     }
 }
@@ -251,7 +454,8 @@ struct MealResultView: View {
 struct ShareCardView: View {
     let image: UIImage
     let title: String
-    let kcal: Double
+    /// Spanne wie im Ergebnis: auch geteilt wird eine Schätzung nicht zur festen Zahl (Messlatte Nr. 37).
+    let kcalText: String
     let protein: Double
     let theme: Theme
 
@@ -268,8 +472,9 @@ struct ShareCardView: View {
                 .lineLimit(2)
             HStack(spacing: 18) {
                 VStack {
-                    Text(kcal.whole).font(.system(size: 40, weight: .heavy, design: theme.fontDesign))
-                    Text("kcal").font(.caption.weight(.semibold))
+                    Text(kcalText).font(.system(size: 34, weight: .heavy, design: theme.fontDesign))
+                        .minimumScaleFactor(0.6).lineLimit(1)
+                    Text(T("share.kcalEstimated")).font(.caption.weight(.semibold))
                 }
                 VStack {
                     Text("\(protein.whole) g").font(.system(size: 40, weight: .heavy, design: theme.fontDesign))

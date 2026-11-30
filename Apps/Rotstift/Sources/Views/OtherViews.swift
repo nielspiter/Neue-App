@@ -32,6 +32,21 @@ struct FolderView: View {
                         .frame(maxHeight: .infinity)
                 } else {
                     List {
+                        // Alle offenen Lesungen gesammelt oben, damit man sie nach mehreren Arbeiten am Stück abarbeitet.
+                        let open = shown.filter { !$0.isSettled }
+                        if !open.isEmpty {
+                            Section {
+                                ForEach(open) { correction in
+                                    NavigationLink { CorrectionDetailView(correction: correction) } label: {
+                                        CorrectionRow(correction: correction, showLearner: learnerCount > 1)
+                                    }
+                                }
+                            } header: {
+                                Label(T("folder.open", open.count), systemImage: "questionmark.circle")
+                                    .font(.system(.footnote, weight: .semibold))
+                                    .foregroundStyle(Color(hex: 0xB86E00))
+                            }
+                        }
                         ForEach(subjects, id: \.self) { subject in
                             Section {
                                 ForEach(shown.filter { $0.subject == subject }) { correction in
@@ -46,7 +61,7 @@ struct FolderView: View {
                                 }
                             } header: {
                                 Label(subject.title, systemImage: subject.symbol)
-                                    .font(theme.font(.footnote, weight: .semibold))
+                                    .font(.system(.footnote, weight: .semibold))
                             }
                         }
                     }
@@ -55,6 +70,14 @@ struct FolderView: View {
             }
             .screenBackground()
             .navigationTitle(T("tab.folder"))
+            // Kein schwebender Foto-Knopf über Listen und Einstellungen (verdeckt sonst Inhalt).
+            .hidesShellScanButton()
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(action: onScan) { Image(systemName: "camera.fill") }
+                        .accessibilityLabel(T("scan.button"))
+                }
+            }
             .toolbar {
                 if learnerCount > 1 {
                     ToolbarItem(placement: .topBarTrailing) { LearnerFilterMenu(selection: $learnerFilter) }
@@ -71,12 +94,12 @@ struct CorrectionRow: View {
     var showLearner = false
 
     var body: some View {
-        let grade = GradingScale.current.grade(percent: correction.percent, passMark: GradingScale.currentPassMark)
         HStack(spacing: 12) {
             SheetThumb(data: correction.photo, subject: correction.subject, width: 38)
             VStack(alignment: .leading, spacing: 3) {
                 Text(correction.topic.isEmpty ? correction.subject.title : correction.topic)
-                    .font(theme.font(.headline, weight: .semibold)).lineLimit(1)
+                    .font(theme.font(.headline, weight: .semibold)).lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 6) {
                     if showLearner {
                         Image(systemName: correction.learner.symbol).foregroundStyle(theme.accentSecondary)
@@ -89,11 +112,22 @@ struct CorrectionRow: View {
                         Text(T("row.open"))
                     }
                 }
-                .font(theme.font(.caption))
-                .foregroundStyle(.secondary)
+                .font(.system(.caption))
+                .foregroundStyle(Color.subtleText)
+                if correction.excludedTasks > 0 {
+                    Text(correction.excludedTasks == 1 ? T("excluded.one") : T("excluded.many", correction.excludedTasks))
+                        .font(.system(.caption))
+                        .foregroundStyle(Color.subtleText)
+                }
             }
             Spacer(minLength: 4)
-            GradeBadge(grade: grade)
+            if let grade = correction.grade {
+                GradeBadge(grade: grade)
+            } else {
+                Text(correction.isSettled ? T("task.points", correction.pointsAwarded.points, correction.pointsMax.points) : T("state.open.read"))
+                    .font(.system(.caption, weight: .semibold)).monospacedDigit()
+                    .foregroundStyle(correction.isSettled ? Color.secondary : Color(hex: 0xB86E00))
+            }
         }
         .accessibilityElement(children: .combine)
     }
@@ -125,22 +159,44 @@ struct ProgressScreen: View {
     @AppStorage(Learner.countKey) private var learnerCount = 1
     @Query(sort: \Correction.createdAt) private var corrections: [Correction]
     @State private var learnerFilter: Learner?
+    @State private var showCollection = ["collection", "sheet"].contains(ScreenshotSupport.open ?? "")
+    @State private var collectionSubject: Subject?
     let onScan: () -> Void
 
-    private var shown: [Correction] {
+    @State private var subjectFilter: Subject?
+
+    /// Kind (falls mehrere) und Fach wählbar; der Verlauf mischt Fächer nur bei „Alle“.
+    private var forLearner: [Correction] {
         guard let learnerFilter else { return corrections }
         return corrections.filter { $0.learner == learnerFilter }
+    }
+
+    private var shown: [Correction] {
+        guard let subjectFilter else { return forLearner }
+        return forLearner.filter { $0.subject == subjectFilter }
+    }
+
+    private var subjectsAvailable: [Subject] {
+        Subject.allCases.filter { subject in forLearner.contains { $0.subject == subject } }
     }
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
+                    // Das Lernziel steht auf „Heute“; hier Verlauf je Kind und Fach.
+                    if subjectsAvailable.count > 1 {
+                        Picker(T("collection.subject"), selection: $subjectFilter.animation()) {
+                            Text(T("collection.all")).tag(Subject?.none)
+                            ForEach(subjectsAvailable, id: \.self) { Text($0.title).tag(Subject?.some($0)) }
+                        }
+                        .pickerStyle(.segmented)
+                    }
                     if shown.count < 2 {
                         Card {
                             VStack(alignment: .leading, spacing: 10) {
                                 Text(T("progress.empty.title")).font(theme.heading(.headline))
-                                Text(T("progress.empty.body")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                                Text(T("progress.empty.body")).font(.system(.subheadline)).foregroundStyle(Color.subtleText)
                                 Button(action: onScan) { Label(T("scan.button"), systemImage: "camera.fill") }
                                     .buttonStyle(.secondary)
                             }
@@ -149,7 +205,23 @@ struct ProgressScreen: View {
                         chart
                     }
                     if !shown.isEmpty {
+                        Button { collectionSubject = subjectFilter; showCollection = true } label: {
+                            Card {
+                                HStack(spacing: 12) {
+                                    Image(systemName: "tray.full.fill").font(.title2).foregroundStyle(theme.accent)
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(T("collection.title")).font(theme.font(.headline, weight: .semibold))
+                                        Text(T("collection.teaser")).font(.system(.subheadline)).foregroundStyle(Color.subtleText)
+                                            .fixedSize(horizontal: false, vertical: true)
+                                    }
+                                    Spacer()
+                                    Image(systemName: "chevron.right").foregroundStyle(.tertiary)
+                                }
+                            }
+                        }
+                        .buttonStyle(.plain)
                         subjects
+                        recurringCard
                         errors
                     }
                     SectionHeader(T("progress.badges"), trailing: "\(badges.unlocked.count)/\(badges.all.count)")
@@ -160,6 +232,15 @@ struct ProgressScreen: View {
             }
             .screenBackground()
             .navigationTitle(T("tab.progress"))
+            // Kein schwebender Foto-Knopf über Listen und Einstellungen (verdeckt sonst Inhalt).
+            .hidesShellScanButton()
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(action: onScan) { Image(systemName: "camera.fill") }
+                        .accessibilityLabel(T("scan.button"))
+                }
+            }
+            .navigationDestination(isPresented: $showCollection) { MistakeCollectionView(corrections: forLearner, initialSubject: collectionSubject) }
             .toolbar {
                 if learnerCount > 1 {
                     ToolbarItem(placement: .topBarTrailing) { LearnerFilterMenu(selection: $learnerFilter) }
@@ -171,16 +252,17 @@ struct ProgressScreen: View {
     private var chart: some View {
         Card {
             VStack(alignment: .leading, spacing: 12) {
-                Text(T("progress.chart")).font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.secondary)
+                Text(T("progress.chart")).font(.system(.subheadline, weight: .semibold)).foregroundStyle(Color.subtleText)
                 Chart {
                     RuleMark(y: .value(T("progress.pass"), GradingScale.currentPassMark))
                         .foregroundStyle(Color.secondary.opacity(0.4))
                         .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 4]))
-                    ForEach(shown) { correction in
+                    // Nur Arbeiten mit feststehendem Ergebnis; Messpunkte nicht glatt verbinden.
+                    ForEach(shown.filter(\.isSettled)) { correction in
                         LineMark(x: .value(T("progress.date"), correction.createdAt),
                                  y: .value(T("progress.percent"), correction.percent))
                             .foregroundStyle(theme.accentSecondary.opacity(0.5))
-                            .interpolationMethod(.monotone)
+                            .interpolationMethod(.linear)
                         PointMark(x: .value(T("progress.date"), correction.createdAt),
                                   y: .value(T("progress.percent"), correction.percent))
                             .foregroundStyle(theme.accent)
@@ -195,7 +277,11 @@ struct ProgressScreen: View {
                 }
                 .frame(height: 180)
                 Text(T("progress.pass.caption", GradingScale.currentPassMark.points))
-                    .font(theme.font(.caption)).foregroundStyle(.secondary)
+                    .font(.system(.caption)).foregroundStyle(Color.subtleText)
+                if shown.contains(where: { $0.isSettled && $0.excludedTasks > 0 }) {
+                    Text(T("progress.excluded")).font(.system(.caption)).foregroundStyle(Color.subtleText)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
         }
     }
@@ -227,12 +313,37 @@ struct ProgressScreen: View {
                                         .foregroundStyle(trend > 0 ? Color(hex: 0x2E8B57) : Color(hex: 0xD9822B))
                                 }
                             }
-                            .font(theme.font(.caption))
-                            .foregroundStyle(.secondary)
+                            .font(.system(.caption))
+                            .foregroundStyle(Color.subtleText)
                         }
                     }
                 }
                 .accessibilityElement(children: .combine)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var recurringCard: some View {
+        let items = Insights.recurring(shown)
+        if !items.isEmpty {
+            VStack(alignment: .leading, spacing: 10) {
+                SectionHeader(T("progress.recurring"))
+                Card {
+                    VStack(alignment: .leading, spacing: 10) {
+                        ForEach(Array(items.prefix(5).enumerated()), id: \.offset) { _, item in
+                            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                                Image(systemName: "arrow.triangle.2.circlepath").foregroundStyle(theme.accentSecondary)
+                                Text(item.text).font(theme.font(.subheadline)).fixedSize(horizontal: false, vertical: true)
+                                Spacer(minLength: 8)
+                                Text(T("progress.recurring.works", item.works)).font(.system(.caption, weight: .semibold))
+                                    .foregroundStyle(Color.subtleText).monospacedDigit()
+                            }
+                        }
+                        Text(T("progress.recurring.tip")).font(.system(.footnote)).foregroundStyle(Color.subtleText)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
             }
         }
     }
@@ -250,12 +361,12 @@ struct ProgressScreen: View {
                                 Label(entry.0.title, systemImage: entry.0.symbol)
                                     .font(theme.font(.subheadline))
                                 Spacer()
-                                Text("\(entry.1)×").font(theme.font(.subheadline, weight: .semibold)).monospacedDigit()
+                                Text("\(entry.1)×").font(.system(.subheadline, weight: .semibold)).monospacedDigit()
                             }
                         }
                         Divider()
                         Text(T("progress.errors.tip", top.0.title)).font(theme.font(.subheadline, weight: .semibold))
-                        Text(top.0.advice).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                        Text(top.0.advice).font(.system(.subheadline)).foregroundStyle(Color.subtleText)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -290,7 +401,7 @@ struct ProfileScreen: View {
                             HStack {
                                 Text(T("profile.pass"))
                                 Spacer()
-                                Text(pass.percentText).foregroundStyle(.secondary).monospacedDigit()
+                                Text(pass.percentText).foregroundStyle(Color.subtleText).monospacedDigit()
                             }
                         }
                     }
@@ -308,7 +419,7 @@ struct ProfileScreen: View {
                             HStack(spacing: 4) {
                                 ForEach(Learner.allCases.prefix(max(1, learnerCount))) { Image(systemName: $0.symbol) }
                             }
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Color.subtleText)
                         }
                     }
                     Button(T("profile.redo")) { OnboardingStore.reset() }
@@ -319,6 +430,8 @@ struct ProfileScreen: View {
                 }
             }
             .navigationTitle(T("tab.profile"))
+            // Kein schwebender Foto-Knopf über Listen und Einstellungen (verdeckt sonst Inhalt).
+            .hidesShellScanButton()
         }
     }
 
@@ -328,6 +441,7 @@ struct ProfileScreen: View {
         badges.reset()
         scaleRaw = ""
         passMark = 0
+        GradingScale.allCases.forEach { GradingScale.setCustomLimits(nil, for: $0) }
         learnerCount = 1
     }
 }
@@ -337,22 +451,27 @@ struct GradingKeyView: View {
     let scale: GradingScale
     let passMark: Double
 
+    @State private var limits: [Double] = []
+    @State private var custom = false
+
     var body: some View {
-        let limits = scale.thresholds(passMark: passMark)
         List {
             Section {
-                ForEach(0...limits.count, id: \.self) { index in
-                    let lower = index < limits.count ? limits[index] : 0
-                    let grade = scale.grade(percent: index < limits.count ? lower + 0.01 : 0, passMark: passMark)
-                    HStack {
-                        Text("\(grade.value)")
-                            .font(.system(.body, design: .serif).weight(.semibold))
-                            .frame(width: 32, alignment: .leading)
-                        Text(scale == .points ? T("grade.points", grade.value) : grade.word)
-                        Spacer()
-                        Text(index < limits.count ? T("key.from", lower.points) : T("key.below", (limits.last ?? 0).points))
-                            .foregroundStyle(.secondary).monospacedDigit()
+                Toggle(T("key.custom"), isOn: Binding(get: { custom }, set: { on in
+                    custom = on
+                    if !on {
+                        GradingScale.setCustomLimits(nil, for: scale)
+                        limits = scale.defaultThresholds(passMark: passMark)
+                    } else {
+                        GradingScale.setCustomLimits(limits, for: scale)
                     }
+                }))
+            } footer: {
+                Text(T("key.custom.footer"))
+            }
+            Section {
+                ForEach(0...limits.count, id: \.self) { index in
+                    row(index)
                 }
             } footer: {
                 Text(T("key.footer"))
@@ -360,5 +479,34 @@ struct GradingKeyView: View {
         }
         .navigationTitle(scale.title)
         .navigationBarTitleDisplayMode(.inline)
+        .onAppear {
+            custom = GradingScale.customLimits(for: scale) != nil
+            limits = scale.thresholds(passMark: passMark)
+        }
+    }
+
+    @ViewBuilder
+    private func row(_ index: Int) -> some View {
+        let lower = index < limits.count ? limits[index] : 0
+        let grade = scale.grade(percent: index < limits.count ? lower + 0.01 : 0, passMark: passMark)
+        let label = HStack {
+            Text("\(grade.value)")
+                .font(.system(.body, design: .serif).weight(.semibold))
+                .frame(width: 32, alignment: .leading)
+            Text(scale == .points ? T("grade.points", grade.value) : grade.word)
+            Spacer()
+            Text(index < limits.count ? T("key.from", lower.points) : T("key.below", (limits.last ?? 0).points))
+                .foregroundStyle(Color.subtleText).monospacedDigit()
+        }
+        if custom && index < limits.count {
+            let upper = index == 0 ? 100.0 : limits[index - 1] - 1
+            let floor = index == limits.count - 1 ? 1.0 : limits[index + 1] + 1
+            Stepper(value: Binding(get: { limits[index] }, set: { value in
+                limits[index] = value
+                GradingScale.setCustomLimits(limits, for: scale)
+            }), in: floor...max(floor, upper), step: 1) { label }
+        } else {
+            label
+        }
     }
 }

@@ -1,11 +1,14 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
 1-fragebogen -shotStage 0
 2-ziele -shotStage 1 -seedDemo YES
-3-woche -shotStage 2 -seedDemo YES
+3-woche -shotStage 2 -seedDemo YES -startTab week
+3c-licht-blatt -shotStage 2 -seedDemo YES -startTab week -shotDetail iodine
 3b-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
 5-einkauf -shotStage 2 -seedDemo YES -startTab shop
+5b-ohne-foto -shotStage 2 -seedDemo YES -shotQuick YES
 6-verlauf -shotStage 2 -seedDemo YES -startTab journey
+6b-verlauf-teller -shotStage 2 -seedDemo YES -startTab journey -scrollTo plates
 7-profil -shotStage 2 -seedDemo YES -startTab profile
 8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 dark

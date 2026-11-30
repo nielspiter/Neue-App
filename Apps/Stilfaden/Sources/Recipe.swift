@@ -7,9 +7,9 @@ enum AppRecipe {
 
     /// Pflaume und Safran, Serifenschrift: wie ein Etikett aus der Schneiderei.
     static let theme = Theme(
-        accent: Color(hex: 0x712D61),
+        accent: adaptive(light: 0x712D61, dark: 0xD7A1CC),
         accentSecondary: Color(hex: 0xD99A2B),
-        onAccent: .white,
+        onAccent: adaptive(light: 0xFFFFFF, dark: 0x24101F),
         fontDesign: .serif,
         cornerRadius: 20,
         scanSymbol: "camera.aperture",
@@ -31,6 +31,15 @@ enum AppRecipe {
         )
     )
 
+    /// Im dunklen Modus ein helleres Pflaume, damit Auswahl-Knöpfe und Texte gut lesbar bleiben.
+    private static func adaptive(light: UInt32, dark: UInt32) -> Color {
+        func ui(_ hex: UInt32) -> UIColor {
+            UIColor(red: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255,
+                    blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
+        }
+        return Color(UIColor { $0.userInterfaceStyle == .dark ? ui(dark) : ui(light) })
+    }
+
     static let config = AppConfig(
         id: appID,
         displayName: "Stilfaden",
@@ -39,8 +48,7 @@ enum AppRecipe {
         subscriptions: SubscriptionConfig(
             yearlyID: "stilfaden.premium.yearly",
             monthlyID: "stilfaden.premium.monthly",
-            weeklyID: "stilfaden.premium.weekly",
-            trialDays: 3
+            trialDays: 7
         ),
         legal: LegalLinks(
             privacy: URL(string: "https://nielspiter.github.io/Neue-App/stilfaden/privacy.html")!,
@@ -49,7 +57,9 @@ enum AppRecipe {
         ),
         minimumAge: nil,
         showsEatingDisorderHelp: false,
-        showsMedicalDisclaimer: false
+        showsMedicalDisclaimer: false,
+        // Gleicher, ehrlicher Datenschutz-Satz wie vor der Kamera (die Namen der eigenen Teile gehen mit an die KI).
+        texts: ["settings.privacy.body": T("core.privacy.body")]
     )
 
     static let paywall = PaywallContent(
@@ -57,19 +67,25 @@ enum AppRecipe {
         subheadline: T("paywall.sub"),
         benefits: [
             PaywallBenefit(systemImage: "camera.aperture", text: T("paywall.b.checks"), freeValue: "3×", premiumValue: "∞"),
-            PaywallBenefit(systemImage: "square.grid.2x2.fill", text: T("paywall.b.closet"), freeValue: "✓"),
-            PaywallBenefit(systemImage: "wand.and.stars", text: T("paywall.b.today"), freeValue: "✓"),
-            PaywallBenefit(systemImage: "eurosign.circle.fill", text: T("paywall.b.cost"), freeValue: "✓")
+            PaywallBenefit(systemImage: "hanger", text: T("paywall.b.pieces"), freeValue: "3×", premiumValue: "∞"),
+            PaywallBenefit(systemImage: "gift.fill", text: T("paywall.b.free"), freeValue: "✓"),
+            PaywallBenefit(systemImage: "square.and.arrow.up", text: T("paywall.b.export"), freeValue: "✓")
         ],
         symbol: "tshirt.fill"
     )
 
-    enum Mode { case outfit, piece }
+    enum Mode { case outfit, piece, buy }
 
     static func scanConfig(mode: Mode, answers: OnboardingAnswers, occasion: Occasion, weather: Weather, wardrobe: [String]) -> ScanFlowConfig {
-        let isPiece = mode == .piece
+        let isPiece = mode != .outfit
+        let modeName: String
+        switch mode {
+        case .outfit: modeName = "outfit"
+        case .piece: modeName = "piece"
+        case .buy: modeName = "buy"
+        }
         return ScanFlowConfig(
-            title: isPiece ? T("scan.piece.title") : T("scan.title"),
+            title: mode == .buy ? T("scan.buy.title") : isPiece ? T("scan.piece.title") : T("scan.title"),
             tips: isPiece
                 ? [T("scan.privacy"), T("scan.piece.tip.1"), T("scan.piece.tip.2"), T("scan.piece.tip.3")]
                 : [T("scan.privacy"), T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3")],
@@ -79,7 +95,7 @@ enum AppRecipe {
                 ? [ExtraShot(title: T("scan.extra.label"), hint: T("scan.extra.label.hint"))]
                 : [ExtraShot(title: T("scan.extra.shoes"), hint: T("scan.extra.shoes.hint"))],
             context: {
-                var context: [String: String] = ["mode": isPiece ? "piece" : "outfit", "occasion": occasion.rawValue, "weather": weather.rawValue]
+                var context: [String: String] = ["mode": modeName, "occasion": occasion.rawValue, "weather": weather.rawValue]
                 if let style = answers["style"] { context["style"] = style }
                 let colors = answers.list("colors")
                 if !colors.isEmpty { context["colors"] = colors.joined(separator: ", ") }

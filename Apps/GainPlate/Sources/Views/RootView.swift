@@ -33,19 +33,21 @@ struct RootView: View {
             ],
             selection: $tab,
             scanLabel: T("scan.title"),
+            scanTitle: T("scan.short"),
             onScan: { showScan = true }
         )
         .badgeCelebration(store: badges)
         .fullScreenCover(isPresented: $showScan) {
             ScanFlowView<MealAnalysis, MealResultView>(
                 config: Recipe.scanConfig(
-                    remainingKcal: (planStore.plan?.kcalTarget ?? 2500) - todayTotals.kcal,
+                    remainingKcal: (planStore.plan?.kcalTarget(on: .now) ?? 2500) - todayTotals.kcal,
                     remainingProtein: (planStore.plan?.proteinTarget ?? 120) - todayTotals.protein
                 ),
                 countsAsScan: { $0.isFood },
+                rejection: { $0.isFood ? nil : ScanRejection(title: T("result.notFood.title"), tip: T("result.notFood.body")) },
                 onClose: { showScan = false }
             ) { scan in
-                MealResultView(image: scan.image, analysis: scan.output, isDemo: scan.isDemo, onDone: scan.close, onRetake: scan.retake)
+                MealResultView(scan: scan)
             }
         }
         .reviewPrompt(core: core, isBusy: showScan || showQuickAdd)
@@ -60,6 +62,7 @@ struct RootView: View {
         .onAppear {
             ScreenshotSupport.seedIfRequested(context: context, planStore: planStore, badges: badges)
             if let start = ScreenshotSupport.startTab { tab = start }
+            if ScreenshotSupport.showsQuickAdd { showQuickAdd = true }
         }
     }
 }

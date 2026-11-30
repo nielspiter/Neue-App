@@ -145,3 +145,68 @@ Reihenfolge nach Wirkung:
 Fünfzehn gleichartige Apps in acht Monaten heißt: Das Thema trifft einen Nerv, aber die Idee allein trägt nicht
 mehr. Empfehlung: Briefklar nicht breiter machen als die anderen (Formulare, Ordner, Familie), sondern in dem einen
 Punkt unangreifbar: **Frist und Antwort stimmen.** Dazu der Betrugs-Check als kostenloser Einstieg.
+
+## Vorlagen-Blatt (Stand 2026-11-28)
+
+Für die Methode „beste Vorlage“ (`docs/MESSLATTE.md`, Nr. 34). **Belegt:** Store-Text (S), Store-Fotos (F),
+Versionshinweise (V), Bewertungen (B). **Vermutet:** aus den Fotos geschlossen. Keine App wurde installiert; Tipper
+sind Schätzungen.
+
+### Die drei Vorlagen
+
+| Vorlage | Wofür | Warum gerade diese |
+| --- | --- | --- |
+| **1. Postklar** (deutsch, seit 10/2026) | **Hauptvorlage:** Ablauf Brief scannen, verstehen, ablegen | Am saubersten gebaut: Ergebnis in einem Blick, Angaben zum Kopieren, Ordner von selbst, Beispielbrief, Erlaubnis-Frage vor dem Senden. Die Bewertungszahl (5) sagt nichts; gewählt nach Store-Fotos und Text |
+| **2. Brief verstanden** (deutsch, seit 10/2026) | Erledigen | Tiefster Umfang nach dem Verstehen: Betrugs-Check gratis, Antwortbrief mit Unterschrift, Postversand, Anträge mit Unterlagen-Liste, Stelle im Brief |
+| **3. DocuWhale** (deutsch, seit 06/2026) | Aufgaben und Ablage | Macht aus Briefen Aufgaben und Termine; „Heute durchgehen“ Karte für Karte; Akten für zusammengehörige Schreiben |
+
+### Ablauf der Hauptvorlage Postklar: „Brief scannen, verstehen, erledigen“
+
+| Schritt | Was man sieht | Was man tippt | Beleg |
+| --- | --- | --- | --- |
+| 1. Start | Überschrift **„Zu erledigen: 3 Briefe, nächste Frist in 9 Tagen“**. Karten je Brief: farbige Marke mit dem Kern („Termin am 07.10“, „534,37 € zahlen bis 09.10“), zwei Sätze Erklärung, Absender und Ordner. Darunter „Zuletzt“. Schwebender Knopf **„Brief scannen, 3 gratis“**. Menü: Start, Ordner, Suche | „Brief scannen“ (1 Tipper) | F |
+| 2. Aufnahme | Foto, Bildschirmfoto oder PDF | 1 bis 2 Tipper | S |
+| 3. Erlaubnis (nur beim ersten Mal) | „Brief in der geschützten Cloud lesen?“ mit drei Zusagen (nur erkannter Text, nicht gespeichert, änderbar). Zwei Knöpfe: „Erlauben (empfohlen)“ und **„Nur auf dem Gerät“** | 1 Tipper | F |
+| 4. Ergebnis | Ganz oben farbige Marke **„85,00 € zahlen bis 14.10“**. Absender mit Ordner und Datum. Zwei Sätze, was der Brief will. **„Was zu tun ist“** als nummerierte Schritte (1 Überweise …, 2 Verwendungszweck …, 3 Beleg ablegen). **„Angaben“** als Tabelle: Betrag, IBAN, Steuernummer, Zahlen bis; daneben „Bearbeiten“. Leiste unten: **Kalender, Kopieren, Fragen, Antworten** | lesen; 1 Tipper je Aktion | F |
+| 5. Fragen | Blatt „Frage stellen“: eigene Frage („Kann ich in Raten zahlen?“), Antwort mit fett gesetzten Kernwörtern | Frage tippen | F |
+| 6. Ablage | Der Brief liegt von selbst im Ordner. „Ordner“ zeigt Themen (Steuern, Arbeit, Wohnen) als Regal mit Ordner-Rücken je Absender, Zahl der Briefe, roter Punkt bei offener Frist | – | F |
+
+**Tipper vom Öffnen bis zur Erklärung:** 2 bis 3. Bis zum Kalender-Eintrag: 1 weiterer. Geschätzt.
+
+### Drumherum der Vorlagen (das ist Pflicht-Umfang)
+
+| Funktion | Bei wem | Tiefe | Beleg |
+| --- | --- | --- | --- |
+| **Liste „Zu erledigen“ mit nächster Frist** | Postklar | Start der App; sortiert nach Dringlichkeit | F |
+| **Ordner von selbst** | Postklar, DocuWhale | nach Thema und Absender; anpassbar; durchsuchbar | F, S |
+| **Frist in den Kalender, Erinnerung** | alle drei | ein Tipper; auch aus der Rechtsbehelfsbelehrung | S, F |
+| **Angaben kopieren** | Postklar | Betrag, IBAN, Aktenzeichen je mit einem Tipper; Zahlen mit dem Brief abgeglichen, Unsicheres markiert; von Hand änderbar | S, F |
+| **Fragen zum Brief** | Postklar, DocuWhale | auch über die ganze Ablage („Frag deine Dokumente“) | S, F |
+| **Antwort entwerfen** | alle drei | Widerspruch, Ratenzahlung, Fristverlängerung; bei Brief verstanden mit Unterschrift, vier Briefstilen, Entwürfen, Vorher-Check | S |
+| **Stelle im Brief** | Brief verstanden | „Wo steht das?“ | S |
+| **Betrugs-Check** | Brief verstanden | Ampel, Abgleich mit echten Amts-Konten, QR-Codes und Links prüfen; immer gratis | S |
+| **Persönliches schwärzen** | Brief verstanden | vor dem Senden, wahlweise | S |
+| **Anträge** | Brief verstanden | welche Unterlagen, fotografieren und abhaken, Termin mit Erinnerung | S |
+| **Aufgaben** | DocuWhale | aus Fristen und Schritten; eigene dazu; „Heute durchgehen“ Karte für Karte; „Seit du weg warst“ | S, V |
+| **Akten** | DocuWhale | Vertrag mit Nachträgen und Rechnungen als eine Akte | S |
+| **Export, Abgleich** | Postklar | PDF-Export, eigene iCloud | S |
+| **Sprachen** | Postklar | acht Sprachen, Brief bleibt deutsch | S |
+| **Beispielbrief, Hilfe-Hinweis** | Postklar | ausprobieren ohne eigenen Brief; Links zu kostenlosen Beratungsstellen | S |
+| **Familie** | Postklar | Abo für bis zu sechs Personen; Paket mit 5 Briefen ohne Abo | S |
+
+### Nachteile der Vorlagen, die wir weglassen
+
+- Postklar: sendet Text an einen US-Dienst (wird offen gesagt); keine geprüften Textbausteine.
+- Brief verstanden: sehr viel auf einmal; Konto für Teile; Postversand kostet je Brief.
+- DocuWhale: eigene E-Mail-Adresse und Server-Ablage passen nicht zu „nur lokal“.
+
+### Was das für unser Soll heißt (Übernahme-Liste)
+
+1. **Start = „Zu erledigen“** mit nächster Frist, Karten mit farbiger Kern-Marke.
+2. **Ergebnis in vier Blöcken:** Kern-Marke, zwei Sätze, „Was zu tun ist“ nummeriert, „Angaben“ zum Kopieren und Ändern.
+3. **Leiste Kalender, Kopieren, Fragen, Antworten.**
+4. **Ordner von selbst** nach Thema und Absender, Suche, PDF-Export.
+5. **Erlaubnis-Frage mit „Nur auf dem Gerät“**, Schwärzen vor dem Senden.
+6. **Betrugs-Check gratis, Stelle im Brief, Beispielbrief.**
+7. **Aufgaben-Liste „Heute durchgehen“.**
+8. Eigenes obendrauf: geprüfte Textbausteine, Frist mit Rechenweg, Beratungsstellen.

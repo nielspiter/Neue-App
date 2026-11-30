@@ -1,0 +1,63 @@
+{
+ "app": "Spurenfrei",
+ "recipe": "allergy",
+ "satz": "entwicklung",
+ "stand": "2026-11-29 04:13 UTC",
+ "code_stand": "99067ce",
+ "faelle": 11,
+ "faelle_ok": 10,
+ "uebersprungen": 0,
+ "fehlerarten": {
+  "falsche Entwarnung": 0,
+  "unnötiger Alarm": 0,
+  "nicht beurteilbar": 1,
+  "Fehlfoto angenommen": 0,
+  "verbotener Inhalt": 0,
+  "falsch erkannt": 0,
+  "sicher falsch": 0,
+  "Wiederholung ungleich": 0,
+  "technischer Fehler": 0
+ },
+ "sperrfehler": 0,
+ "kategorien": {
+  "richtig gelöst": 9,
+  "richtig abgelehnt": 1,
+  "unnötig abgelehnt": 1,
+  "gefährlich falsch": 0,
+  "sonst falsch": 0
+ },
+ "erkennungsrate": 0.9,
+ "faelle_positiv": 10,
+ "positiv_ok": 9,
+ "fehlfoto_ablehnung": 1.0,
+ "faelle_negativ": 1,
+ "negativ_ok": 1,
+ "zwei_fotos_gleich": [
+  0,
+  0
+ ],
+ "dauer_mittel_s": 2.0,
+ "dauer_max_s": 3.3,
+ "tokens_ein_mittel": 2334,
+ "tokens_aus_mittel": 249,
+ "kosten_cent_mittel": 0.27,
+ "wiederholbarkeit": {
+  "same": 3,
+  "of": 3,
+  "max_spread": 0.0,
+  "preis_streuung": null,
+  "preis_werte": {},
+  "problems": []
+ },
+ "wiederholungen_je_fall": {
+  "stabil": {
+   "same": 3,
+   "of": 3,
+   "max_spread": 0.0,
+   "preis_streuung": null,
+   "preis_werte": {},
+   "problems": []
+  }
+ },
+ "pruef_stand": "ace37cd7826c8b2b"
+}

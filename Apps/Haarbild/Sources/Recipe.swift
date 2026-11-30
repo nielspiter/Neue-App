@@ -35,7 +35,7 @@ enum AppRecipe {
         id: appID,
         displayName: "Haarbild",
         theme: theme,
-        freeScans: 2,
+        freeScans: 3,
         subscriptions: SubscriptionConfig(
             yearlyID: "haarbild.premium.yearly",
             // Kein Wochen-Abo: Haar verändert sich über Monate (Messlatte, Bericht 03).
@@ -66,6 +66,7 @@ enum AppRecipe {
                 PaywallBenefit(systemImage: "camera.aperture", text: T("paywall.b.checks")),
                 PaywallBenefit(systemImage: "square.2.layers.3d", text: T("paywall.b.compare")),
                 PaywallBenefit(systemImage: "list.bullet.clipboard", text: T("paywall.b.care")),
+                PaywallBenefit(systemImage: "gift", text: T("paywall.b.free")),
                 PaywallBenefit(systemImage: "lock.shield.fill", text: T("paywall.b.private"))
             ],
             symbol: "camera.aperture"
@@ -83,11 +84,27 @@ enum AppRecipe {
                 ExtraShot(title: T("scan.extra.top"), hint: T("scan.extra.top.hint")),
                 ExtraShot(title: T("scan.extra.crown"), hint: T("scan.extra.crown.hint"))
             ],
+            consentNote: T("scan.consent"),
+            referenceImages: referenceImages(previous),
+            // Wasserwaage: gleicher Winkel bei jedem Check (Vorbild HairKit). Lagesensor nur auf dem Gerät, nichts davon wird gesendet.
+            showsLevel: true,
             context: { analysisContext(plan: plan, previous: previous, treatments: treatments) }
         )
     }
 
-    /// Angaben für die KI. Keine Namen, nur das, was die Einschätzung verbessert.
+    /// Fotos des letzten verlässlichen Checks als durchscheinende Vorlage in der Kamera, in Aufnahme-Reihenfolge.
+    /// Fehlt eine Zone, endet die Reihe dort, damit kein Foto über der falschen Aufnahme liegt. Bleibt auf dem Gerät.
+    static func referenceImages(_ previous: HairCheck?) -> [UIImage] {
+        guard let previous else { return [] }
+        var images: [UIImage] = []
+        for zone in HairZone.allCases {
+            guard let data = previous.zonePhoto(zone), let image = UIImage(data: data) else { break }
+            images.append(image)
+        }
+        return images
+    }
+
+    /// Angaben für die KI (Datenblatt in APP.md). Keine Namen, keine Behandlungen, keine früheren Werte.
     static func analysisContext(plan: HairPlan?, previous: HairCheck?, treatments: [Treatment] = [], now: Date = .now) -> [String: String] {
         var context: [String: String] = ["photos": "hairline from the front, then optional top of the head from above, then optional crown from behind"]
         if let plan {
@@ -95,27 +112,12 @@ enum AppRecipe {
             context["age"] = String(plan.age)
             context["concern"] = plan.concernPrompt
             context["onset"] = plan.onsetPrompt
-            context["family"] = plan.family
             context["hair_type"] = plan.hairType
             context["washes_per_week"] = String(plan.washesPerWeek)
         }
-        if let previous, previous.densityIndex > 0 {
-            context["previous_density"] = String(format: "%.1f", previous.densityIndex)
-            if let analysis = previous.analysis, analysis.hasStage {
-                context["previous_stage"] = "\(analysis.scale) \(analysis.stageLow)-\(analysis.stageHigh)"
-            }
-            let days = Calendar.current.dateComponents([.day], from: previous.date, to: now).day ?? 0
-            context["previous_days_ago"] = String(max(days, 0))
-        }
-        if !treatments.isEmpty {
-            let formatter = ISO8601DateFormatter()
-            formatter.formatOptions = [.withFullDate]
-            context["treatments"] = treatments.prefix(5).map { item in
-                let name = String(item.name.prefix(60))
-                let end = item.end.map { " until \(formatter.string(from: $0))" } ?? ""
-                return "\(name) since \(formatter.string(from: item.start))\(end)"
-            }.joined(separator: "; ")
-        }
+        // Nur ob es einen früheren Check gibt, nicht dessen Werte und keine Behandlungen:
+        // Beides könnte das Urteil färben (Messlatte 3.0, Datenblatt). Die Veränderung rechnet das iPhone selbst aus.
+        if previous != nil { context["has_previous"] = "yes" }
         return context
     }
 
@@ -187,10 +189,6 @@ enum AppRecipe {
                     OnboardingOption("doctor", title: T("q.care.doctor"), subtitle: T("q.care.doctor.sub"), systemImage: "stethoscope"),
                     OnboardingOption("nothing", title: T("q.care.nothing"), systemImage: "minus.circle")
                 ])
-            ),
-            OnboardingQuestion(
-                id: "ready", title: T("q.ready.title"), subtitle: T("q.ready.sub"),
-                kind: .info(systemImage: "light.max", bullets: [T("q.ready.b1"), T("q.ready.b2"), T("q.ready.b3")])
             )
         ]
     }

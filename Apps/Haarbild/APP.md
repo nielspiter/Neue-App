@@ -29,6 +29,28 @@ pflegen wollen, ohne jeden Tag im Spiegel zu suchen.
 - **Pflegeplan:** Grund-Routine aus dem Fragebogen (Massage, mild waschen, je nach Haar Locken-Pflege, lockere Frisur),
   nach jedem Check Vorschläge der KI übernehmen; Wochen-Punkte, Serien, Abzeichen.
 
+## Datenblatt (was das Gerät verlässt)
+
+Gespeichert wird nur auf dem iPhone. Zur Auswertung gehen erst nach der Zustimmung im Kern, je Check einmal, über den
+Vermittler (Cloudflare Worker, speichert nichts) an den KI-Dienst (derzeit OpenAI):
+
+| Feld | Woher | Warum |
+| --- | --- | --- |
+| 1 bis 3 Fotos (Ansatz, Oberkopf, Wirbel), verkleinert, ohne Ort und Kameradaten | Kamera | Auswertung |
+| `sex`, `age` | Fragebogen | Skala (Norwood/Ludwig), 18+-Prüfung |
+| `concern`, `onset` | Fragebogen | Zonen-Fokus, Hautarzt-Hinweis bei plötzlichem Ausfall |
+| `hair_type`, `washes_per_week` | Fragebogen | Pflege-Vorschläge mit Grund |
+| `has_previous` (nur „yes“) | Gerät | Vergleichbarkeit der Aufnahme beurteilen |
+| `photos` (fester Satz zur Reihenfolge) | App | Zuordnung der Fotos |
+| `description` (freiwillig) | Eingabe vor der Auswertung | Frage oder Hinweis wie „Sind das Schuppen?“, „Haar war nass“ |
+| `user_correction` (freiwillig) | „Nachfragen“ im Ergebnis | Frage zum Ergebnis oder Ergänzung; dieselben Fotos werden neu ausgewertet |
+| Sprache, App-Kennung | App | Antwortsprache, Rezept |
+
+Nicht gesendet: frühere Werte und Stufen, Behandlungen, Pflege-Protokoll, Korrekturen, Name, Kontaktdaten. Behandlungen
+würden das Urteil färben (Messlatte 3.0). Prüfung am gebauten Stand: `Tests/DataSheetTests.swift` fängt eine echte Anfrage ab
+und vergleicht Felder und Kopfzeilen mit dieser Liste (A17). Offen: kein Aufruf vor Zustimmung, keine Fotos in Protokollen
+des Vermittlers (Kern und Vermittler).
+
 ## Schutz
 - Ab 18 über das Geburtsjahr; die KI wertet keine Fotos aus, auf denen jemand minderjährig wirken könnte.
 - Keine Medikamente, Wirkstoffe, Präparate, Transplantationen oder Kliniken (in der KI-Anweisung verboten).
@@ -46,6 +68,11 @@ pflegen wollen, ohne jeden Tag im Spiegel zu suchen.
 - App-ID und App in App Store Connect anlegen (macht der Apple-Thread).
 
 ## Wünsche an den Kern
+- Neigungs-Hilfe in der Kamera (Wasserwaage aus dem Lagesensor, Vorbild HairKit), zusammen mit dem halb durchsichtigen letzten Foto als Vorlage je Zusatzfoto: macht P1 „deckungsgleiche Aufnahme“ erst vollständig. Haarbild kann das nicht selbst bauen, die Kamera liegt im Kern.
 - Halbdurchsichtiges „Geisterbild“ des letzten Fotos im Kamerabild (`ScanFlowConfig.overlayImages`), damit Abstand und
   Winkel exakt gleich werden. Haarbild löst es vorerst mit der Vorlage-Seite vor der Kamera.
 - Eigene Beschriftung je Zusatzfoto im Ergebnis (`ScanResult` liefert die Titel der `extraShots` mit).
+
+## Widget
+
+Startbildschirm- und Sperrbildschirm-Widget „Nächster Haar-Check“: liest aus der App-Gruppe `group.com.nielspiter.haarbild` nur den Termin des nächsten Checks und die Zahl der heute abgehakten Routine-Schritte. Keine Fotos, keine Einschätzung, nichts verlässt das iPhone. Für TestFlight müssen App-Gruppe und die Kennung `com.nielspiter.haarbild.widget` bei Apple angelegt sein (wie bei GainPlate).

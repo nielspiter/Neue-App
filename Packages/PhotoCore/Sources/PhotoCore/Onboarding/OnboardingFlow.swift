@@ -124,12 +124,28 @@ public struct OnboardingFlow: View {
     private func footer(for question: OnboardingQuestion) -> some View {
         let hideButton: Bool = { if case .choice = question.kind { return true } else { return false } }()
         VStack {
+            // Der kleine Satz der Begrüßung (z. B. „3 Korrekturen gratis, kein Konto") steht fest über dem Knopf,
+            // nicht unten im Scrollbereich.
+            if case .showcase(_, _, let footnote?) = question.kind {
+                Text(footnote)
+                    .font(theme.font(.footnote))
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.bottom, 6)
+            }
             if !hideButton {
                 Button(index == visible.count - 1 ? (finishTitle ?? L("onboarding.finish")) : L("common.continue")) {
                     next(from: question.id)
                 }
                 .buttonStyle(.primary)
                 .disabled(question.needsAnswer && answers[question.id] == nil)
+            }
+            if question.isSkippable, question.needsAnswer, !isBirthYear(question), answers[question.id] == nil {
+                Button(L("onboarding.skip")) { next(from: question.id) }
+                    .font(theme.font(.subheadline, weight: .medium))
+                    .foregroundStyle(.secondary)
+                    .frame(minHeight: 44)
             }
             // Der Preis wird schon hier genannt, nicht erst nach dem Fragebogen (Messlatte A2).
             if index == visible.count - 1, let core, !core.purchases.hasAccess {
@@ -146,11 +162,30 @@ public struct OnboardingFlow: View {
         .frame(minHeight: hideButton ? 16 : 80)
     }
 
+    /// Das Geburtsjahr (Altersgrenze) lässt sich nie überspringen.
+    private func isBirthYear(_ question: OnboardingQuestion) -> Bool {
+        if case .birthYear = question.kind { return true }
+        return false
+    }
+
     private func priceHint(_ core: CoreServices) -> String {
         let free = core.gate.freeScans
         if let product = core.purchases.yearly ?? core.purchases.monthly {
+            // Gibt es Gratis-Tage, stehen sie mit im Satz (sonst wirkt das Angebot schlechter, als es ist).
+            let trial = core.purchases.trialDays(for: product)
+            if trial > 0 { return L("onboarding.price.trial", free, product.displayPrice, PlanOffer.periodName(product), trial) }
             return L("onboarding.price", free, product.displayPrice, PlanOffer.periodName(product))
         }
+        // Automatische Bildschirmfotos: Apple liefert im Simulator keinen Preis, dann den geplanten Beispielpreis zeigen,
+        // damit prüfbar ist, dass der Preis schon hier steht.
+        #if DEBUG
+        if UserDefaults.standard.object(forKey: "shotStage") != nil, !core.purchases.config.yearlyID.isEmpty {
+            let sample = core.purchases.config.sampleYearlyPrice.formatted(.currency(code: "EUR"))
+            let trial = core.purchases.config.trialDays
+            if trial > 0 { return L("onboarding.price.trial", free, sample, L("period.year"), trial) }
+            return L("onboarding.price", free, sample, L("period.year"))
+        }
+        #endif
         return L("onboarding.price.free", free)
     }
 
@@ -216,6 +251,9 @@ struct QuestionPage: View {
         switch question.kind {
         case .info(let systemImage, let bullets):
             InfoContent(systemImage: systemImage, bullets: bullets)
+        case .showcase(let imageName, let lines, _):
+            // Der kleine Satz steht im Fuß der Seite über dem Weiter-Knopf (siehe `OnboardingFlow.footer`).
+            ShowcaseContent(imageName: imageName, lines: lines, footnote: nil)
         case .choice(let options):
             optionContainer {
                 ForEach(options) { option in
@@ -227,16 +265,23 @@ struct QuestionPage: View {
                 }
             }
         case .multiChoice(let options):
+            Label(L("onboarding.multiple"), systemImage: "checklist")
+                .font(theme.font(.footnote, weight: .medium))
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, alignment: centered ? .center : .leading)
+                .padding(.top, -8)
             optionContainer {
                 ForEach(options) { option in
                     let selectedIDs = answers.list(question.id)
                     OptionButton(option: option, selected: selectedIDs.contains(option.id), multi: true) {
                         Haptics.tick()
                         var ids = selectedIDs
-                        if option.id == "none" {
-                            ids = ["none"]
+                        if option.isExclusive {
+                            // Ausschließende Antwort: an- und abwählbar, verdrängt alle anderen.
+                            ids = ids == [option.id] ? [] : [option.id]
                         } else {
-                            ids.removeAll { $0 == "none" }
+                            let exclusive = Set(options.filter(\.isExclusive).map(\.id))
+                            ids.removeAll { exclusive.contains($0) }
                             if let i = ids.firstIndex(of: option.id) { ids.remove(at: i) } else { ids.append(option.id) }
                         }
                         answers[question.id] = ids.isEmpty ? nil : ids.joined(separator: ",")
@@ -361,7 +406,7 @@ struct OptionButton: View {
                     .opacity(option.systemImage == nil ? 0 : 1)
                     .frame(height: option.systemImage == nil ? 0 : 34)
                 if multi {
-                    Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                    Image(systemName: selected ? "checkmark.square.fill" : "square")
                         .font(.body)
                         .foregroundStyle(selected ? theme.onAccent : .secondary)
                 }
@@ -401,7 +446,7 @@ struct OptionButton: View {
                 }
                 Spacer(minLength: 0)
                 if multi {
-                    Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                    Image(systemName: selected ? "checkmark.square.fill" : "square")
                         .font(.title3)
                         .foregroundStyle(selected ? theme.onAccent : .secondary)
                 }
@@ -463,5 +508,85 @@ struct NumberInput: View {
                 .foregroundStyle(theme.accent)
         }
         .buttonRepeatBehavior(.enabled)
+    }
+}
+
+/// Begrüßung mit echtem Beispiel: Foto, darunter die Ergebniszeilen wie in der App.
+struct ShowcaseContent: View {
+    @Environment(\.theme) private var theme
+    let imageName: String
+    let lines: [ShowcaseLine]
+    let footnote: String?
+
+    private var image: UIImage? {
+        if let image = UIImage(named: imageName) { return image }
+        let file = imageName as NSString
+        let type = file.pathExtension.isEmpty ? "jpg" : file.pathExtension
+        guard let path = Bundle.main.path(forResource: file.deletingPathExtension, ofType: type) else { return nil }
+        return UIImage(contentsOfFile: path)
+    }
+
+    /// Das Foto nimmt etwa ein Fünftel der Bildschirmhöhe ein (und bei mehr als zwei Zeilen etwas weniger), damit
+    /// Zeilen und kleiner Satz auf üblichen iPhones ohne Scrollen über dem Weiter-Knopf Platz haben.
+    private var imageHeight: CGFloat {
+        let share: CGFloat = lines.count > 2 ? 0.18 : 0.22
+        return min(220, max(130, UIScreen.main.bounds.height * share))
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            VStack(spacing: 0) {
+                if let image {
+                    // Das Bild liegt als Auflage auf einer festen Fläche. Sonst setzt ein breites Bild seine
+                    // eigene Breite durch und schiebt die ganze Seite über den Bildschirmrand.
+                    Color.clear
+                        .frame(height: imageHeight)
+                        .frame(maxWidth: .infinity)
+                        .overlay {
+                            Image(uiImage: image)
+                                .resizable()
+                                .scaledToFill()
+                        }
+                        .clipped()
+                        .accessibilityHidden(true)
+                }
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(Array(lines.enumerated()), id: \.element.id) { index, line in
+                        if index > 0 { Divider() }
+                        HStack(alignment: .firstTextBaseline, spacing: 12) {
+                            Image(systemName: line.systemImage ?? "checkmark.circle.fill")
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(theme.accent)
+                                .frame(width: 22)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(line.title)
+                                    .font(theme.font(.headline, weight: .semibold))
+                                    .fixedSize(horizontal: false, vertical: true)
+                                if let detail = line.detail {
+                                    Text(detail)
+                                        .font(theme.font(.subheadline))
+                                        .foregroundStyle(.secondary)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
+                            }
+                            Spacer(minLength: 0)
+                        }
+                        .padding(.vertical, 10)
+                        .accessibilityElement(children: .combine)
+                    }
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 4)
+            }
+            .cardSurface()
+            .clipShape(RoundedRectangle(cornerRadius: min(theme.cornerRadius, 24), style: .continuous))
+            if let footnote {
+                Text(footnote)
+                    .font(theme.font(.footnote))
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
     }
 }

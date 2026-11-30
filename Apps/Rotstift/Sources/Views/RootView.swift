@@ -35,19 +35,34 @@ struct RootView: View {
             ScreenshotSupport.seedIfRequested(context: context, badges: badges)
         }
         .fullScreenCover(isPresented: $showScan) {
-            ScanFlowView<CorrectionAnalysis, CorrectionResultView>(
+            ScanFlowView<CorrectionAnalysis, AnyView>(
                 config: AppRecipe.scanConfig(answers: OnboardingStore.load()),
                 countsAsScan: { $0.isUsable },
                 onClose: { showScan = false }
             ) { scan in
-                CorrectionResultView(
-                    image: scan.image, analysis: scan.output, isDemo: scan.isDemo,
+                AnyView(CorrectionResultView(
+                    image: ScreenshotSupport.shotImage ?? scan.image, analysis: scan.output,
+                    isDemo: scan.isDemo && !ScreenshotSupport.showsAsk,
                     onRetake: scan.retake,
+                    question: ScreenshotSupport.shotQuestion ?? scan.question,
+                    asksLeft: scan.reanalysesLeft,
+                    onAsk: scan.ask,
                     onDone: { saved in
                         if saved { tab = "home" }
                         scan.close()
+                    },
+                    onNext: {
+                        // Mehrere Arbeiten am Stück: schließen und gleich wieder die Kamera öffnen.
+                        tab = "home"
+                        scan.close()
+                        Task { @MainActor in
+                            try? await Task.sleep(for: .milliseconds(600))
+                            showScan = true
+                        }
                     }
                 )
+                // Neue Antwort (Rückfrage) = neues Ergebnis; sonst behielte die Ansicht die alte Arbeitskopie.
+                .id(scan.question ?? ""))
             }
         }
         .reviewPrompt(core: core, isBusy: showScan)
@@ -62,15 +77,87 @@ struct RootView: View {
 /// Nur für automatische Bildschirmfotos in der CI (`-seedDemo YES -startTab folder`).
 @MainActor
 enum ScreenshotSupport {
+    static var showsRedaction: Bool {
+        #if DEBUG
+        UserDefaults.standard.bool(forKey: "shotRedact")
+        #else
+        false
+        #endif
+    }
+    /// `-shotAudience child`: Ergebnis gleich in der Kinder-Ansicht zeigen.
+    static var audience: Audience? { UserDefaults.standard.string(forKey: "shotAudience").flatMap(Audience.init(rawValue:)) }
     static var startTab: String? { UserDefaults.standard.string(forKey: "startTab") }
 
-    static func demo() -> CorrectionAnalysis? {
-        guard let url = Bundle.main.url(forResource: "DemoCorrection", withExtension: "json"),
+    /// Beispiel-Ergebnisse passend zu den künstlichen Heftseiten: Rechnen (mit einer Aufgabe zum Prüfen) und ein
+    /// englischer Text mit Fehlern. `-shotDemo text` wählt den Text.
+    static var demoName: String { UserDefaults.standard.string(forKey: "shotDemo") == "text" ? "DemoText" : "DemoRechnen" }
+
+    static func load(_ name: String) -> CorrectionAnalysis? {
+        guard let url = Bundle.main.url(forResource: name, withExtension: "json"),
               let data = try? Data(contentsOf: url) else { return nil }
         return try? JSONDecoder().decode(CorrectionAnalysis.self, from: data)
     }
 
+    static func demo() -> CorrectionAnalysis? { load("DemoRechnen") }
+
+    /// `-shotDecide correct|wrong|unreadable`: offene Stellen im Beispiel so entscheiden, als hätte ein Erwachsener
+    /// aufs Blatt geschaut. Belegbilder für den Abnahmetest (144 überall richtig, 124 überall falsch, unlesbar gesperrt).
+    static func decided(_ data: Data?) -> Data? {
+        guard let data, let mode = UserDefaults.standard.string(forKey: "shotDecide"),
+              var analysis = try? JSONDecoder().decode(CorrectionAnalysis.self, from: data) else { return data }
+        for index in analysis.tasksToCheck {
+            switch mode {
+            case "correct": analysis.tasks[index].decide(correct: true)
+            case "wrong": analysis.tasks[index].decide(correct: false)
+            case "exclude": analysis.tasks[index].exclude()
+            default: analysis.tasks[index].markUnreadable()
+            }
+        }
+        return (try? JSONEncoder().encode(analysis)) ?? data
+    }
+
+    private static var isShotScan: Bool { UserDefaults.standard.bool(forKey: "shotScan") }
+
+    /// Bei `-shotScan` das passende Heftfoto statt der Farbfläche des Kerns zeigen.
+    static var shotImage: UIImage? {
+        guard isShotScan else { return nil }
+        let name = demoName == "DemoText" ? "demo-englisch" : "demo-rechnen"
+        return Bundle.main.url(forResource: name, withExtension: "jpg").flatMap { try? Data(contentsOf: $0) }.flatMap(UIImage.init(data:))
+    }
+
+    /// `-shotAsk YES`: Ergebnis mit beantworteter Rückfrage zeigen.
+    static var showsAsk: Bool { isShotScan && UserDefaults.standard.bool(forKey: "shotAsk") }
+    static var shotQuestion: String? { showsAsk ? T("shot.ask.question") : nil }
+
+    /// `-shotFocus tasks|text|ask|answer`: im Ergebnis zu diesem Teil rollen.
+    static var focus: String? { UserDefaults.standard.string(forKey: "shotFocus") }
+
+    /// `-shotOpen collection|sheet|bogen`: Fehler-Sammlung, Übungsblatt oder Korrekturbogen gleich öffnen.
+    static var open: String? { UserDefaults.standard.string(forKey: "shotOpen") }
+
+    /// Künstliche Heftseiten (Herkunft in Apps/Rotstift/BEISPIELFOTOS.md), nur für Bildschirmfotos.
+    private static func samplePhoto(for subject: Subject) -> Data? {
+        let name: String
+        switch subject {
+        case .math: name = "demo-rechnen"
+        case .english: name = "demo-englisch"
+        case .german: name = "demo-aufsatz"
+        default: return nil
+        }
+        return Bundle.main.url(forResource: name, withExtension: "jpg").flatMap { try? Data(contentsOf: $0) }
+    }
+
     static func seedIfRequested(context: ModelContext, badges: BadgeStore) {
+        // Die Bildschirmfotos laufen nacheinander auf derselben Installation: Beispieldaten liegen dann schon vor.
+        // Für den Beleg „nicht gewertet“ in der Mappe die offene Stelle der vorhandenen Arbeit nachträglich herausnehmen.
+        if UserDefaults.standard.bool(forKey: "seedDemo"), UserDefaults.standard.string(forKey: "shotDecide") == "exclude" {
+            for correction in (try? context.fetch(FetchDescriptor<Correction>())) ?? [] where correction.openTasks > 0 {
+                guard var analysis = correction.analysis else { continue }
+                for index in analysis.tasksToCheck { analysis.tasks[index].exclude() }
+                correction.update(analysis)
+            }
+            try? context.save()
+        }
         guard UserDefaults.standard.bool(forKey: "seedDemo"),
               ((try? context.fetchCount(FetchDescriptor<Correction>())) ?? 0) == 0,
               let demo = demo() else { return }
@@ -84,11 +171,34 @@ enum ScreenshotSupport {
             (.german, "Nomen und Artikel", 24, 0.7, 4),
             (.science, "Der Wasserkreislauf", 30, 0.85, 3)
         ]
+        let text = load("DemoText")
         for sample in samples {
-            var analysis = demo
+            var analysis = sample.0 == .english ? (text ?? demo) : demo
+            // Ältere Arbeiten hat ein Erwachsener schon geprüft; nur die heutige hat noch eine offene Stelle.
+            if sample.2 > 0 { for index in analysis.tasksToCheck { analysis.tasks[index].decide(correct: true) } }
+            // Beleg für „nicht gewertet“ in der Mappe: die heutige Arbeit ohne die unlesbare Aufgabe werten.
+            if sample.2 == 0, UserDefaults.standard.string(forKey: "shotDecide") == "exclude" {
+                for index in analysis.tasksToCheck { analysis.tasks[index].exclude() }
+            }
             analysis.subject = sample.0.rawValue
             analysis.topic = sample.1
-            let correction = Correction(analysis: analysis, photo: nil, learner: .hare)
+            // Schwerpunkte passend zum Fach (sonst stünde die Siebener-Reihe unter Deutsch).
+            if sample.0 == .german { analysis.practiceFocus = ["Wörter mit ie"] }
+            if sample.0 == .science { analysis.practiceFocus = [] }
+            // Ältere Mathe-Arbeiten bringen eigene Übungen mit, damit das Beispiel-Übungsblatt voll (10 Aufgaben) ist.
+            if sample.1 == "Schriftliche Addition" {
+                analysis.practice = [PracticeItem(question: "348 + 275 =", hint: "Erst die Einer, dann den Übertrag merken.", answer: "623"),
+                                     PracticeItem(question: "509 + 196 =", hint: "", answer: "705"),
+                                     PracticeItem(question: "627 + 288 =", hint: "", answer: "915"),
+                                     PracticeItem(question: "455 + 367 =", hint: "", answer: "822")]
+            }
+            if sample.1 == "Einmaleins" {
+                analysis.practice = [PracticeItem(question: "7 · 7 =", hint: "", answer: "49"),
+                                     PracticeItem(question: "8 · 7 =", hint: "", answer: "56"),
+                                     PracticeItem(question: "6 · 8 =", hint: "", answer: "48"),
+                                     PracticeItem(question: "9 · 7 =", hint: "", answer: "63")]
+            }
+            let correction = Correction(analysis: analysis, photo: samplePhoto(for: sample.0), learner: .hare)
             correction.createdAt = Calendar.current.date(byAdding: .day, value: -sample.2, to: .now) ?? .now
             correction.pointsMax = 20
             correction.pointsAwarded = (20 * sample.3 * 2).rounded() / 2

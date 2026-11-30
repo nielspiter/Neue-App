@@ -1,0 +1,63 @@
+{
+ "foto": {
+  "title": "File:Dandelion seed head (Taraxacum officinale).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Dandelion_seed_head_(Taraxacum_officinale).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Dandelion_seed_head_%28Taraxacum_officinale%29.jpg/1280px-Dandelion_seed_head_%28Taraxacum_officinale%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "subject_kind": "plant",
+  "name": "Löwenzahn",
+  "display_name": "ein Löwenzahn",
+  "category": "plants",
+  "confidence": "sure",
+  "look_closer": "",
+  "alternative": "",
+  "explanation": [
+   "Das ist ein Löwenzahn mit Samen.",
+   "Die Samen sehen aus wie ein Puschel.",
+   "Der Wind kann sie wegtragen."
+  ],
+  "fun_fact": "Ein Löwenzahn kann viele neue Pflanzen machen.",
+  "traits": [
+   "grows",
+   "round",
+   "soft",
+   "outdoors"
+  ],
+  "safety": "none",
+  "safety_note": "",
+  "quiz": [
+   {
+    "question": "Was siehst du hier?",
+    "options": [
+     "Löwenzahn",
+     "Stein",
+     "Auto"
+    ],
+    "correct": 0
+   },
+   {
+    "question": "Wie sehen die Samen aus?",
+    "options": [
+     "Wie ein Puschel",
+     "Wie Räder",
+     "Wie Blätter"
+    ],
+    "correct": 0
+   },
+   {
+    "question": "Was kann der Wind damit machen?",
+    "options": [
+     "Wegtragen",
+     "Anmalen",
+     "Zerbrechen"
+    ],
+    "correct": 0
+   }
+  ],
+  "mission": "Suche draußen noch eine runde Pflanze oder Blume.",
+  "parent_tip": "Fragen Sie: Woran erkennst du den Löwenzahn?",
+  "refusal": ""
+ }
+}

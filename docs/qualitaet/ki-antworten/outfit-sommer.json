@@ -1,0 +1,114 @@
+{
+ "foto": {
+  "title": "File:Austrian Olympic Team 2012 a Fabian Leimlehner.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Austrian_Olympic_Team_2012_a_Fabian_Leimlehner.jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/4/44/Austrian_Olympic_Team_2012_a_Fabian_Leimlehner.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "CC BY-SA 3.0"
+ },
+ "antwort": {
+  "is_clothing": true,
+  "items": [
+   {
+    "name": "Dunkelgrüne Uniformjacke",
+    "category": "outerwear",
+    "color_name": "dunkelgrün",
+    "color_hex": "#3E4A3F",
+    "pattern": "plain",
+    "material": "",
+    "formality": 4,
+    "warmth": "warm",
+    "occasions": [
+     "work",
+     "festive",
+     "outdoor"
+    ],
+    "confidence": "sure",
+    "owned_match": ""
+   },
+   {
+    "name": "Weißes Hemd",
+    "category": "top",
+    "color_name": "weiß",
+    "color_hex": "#F5F5F0",
+    "pattern": "plain",
+    "material": "",
+    "formality": 3,
+    "warmth": "light",
+    "occasions": [
+     "work",
+     "festive"
+    ],
+    "confidence": "sure",
+    "owned_match": ""
+   },
+   {
+    "name": "Dunkle Krawatte",
+    "category": "accessory",
+    "color_name": "dunkelgrau",
+    "color_hex": "#3A3A3A",
+    "pattern": "plain",
+    "material": "",
+    "formality": 4,
+    "warmth": "light",
+    "occasions": [
+     "work",
+     "festive"
+    ],
+    "confidence": "medium",
+    "owned_match": ""
+   },
+   {
+    "name": "Abzeichen",
+    "category": "accessory",
+    "color_name": "mehrfarbig",
+    "color_hex": "#C04030",
+    "pattern": "plain",
+    "material": "",
+    "formality": 4,
+    "warmth": "light",
+    "occasions": [
+     "work",
+     "festive"
+    ],
+    "confidence": "medium",
+    "owned_match": ""
+   }
+  ],
+  "detected_occasion": "work",
+  "rating": {
+   "verdict": "Klar und formell",
+   "colors": "good",
+   "coherence": "strong",
+   "occasion_match": "strong",
+   "colors_why": "Das dunkle Grün, Weiß und die dunkle Krawatte ergeben eine ruhige, einheitliche Farbwirkung.",
+   "coherence_why": "Uniformjacke, Hemd und Krawatte passen stilistisch sehr gut zusammen und wirken geschlossen.",
+   "occasion_why": "Die Kombination ist eindeutig für einen Arbeits- bzw. Dienstanlass geeignet.",
+   "confidence": "high",
+   "summary": "Ein sehr stimmiger, formeller Look mit klarer Linienführung. Die Farbpalette wirkt ruhig und professionell."
+  },
+  "strengths": [
+   "Die Kombination aus Uniformjacke, Hemd und Krawatte wirkt sehr ordentlich.",
+   "Die dunklen Töne geben dem Outfit eine klare, professionelle Wirkung.",
+   "Die Abzeichen setzen einen passenden, offiziellen Akzent."
+  ],
+  "improvements": [
+   {
+    "tip": "Falls gewünscht, könnte die Krawatte noch etwas schmaler oder dunkler ausfallen, um noch ruhiger zu wirken.",
+    "swap_from": "Dunkle Krawatte",
+    "swap_to": "Schmalere dunkle Krawatte"
+   }
+  ],
+  "pairings": [
+   {
+    "owned_piece": "Weißes Hemd",
+    "idea": "Mit der Uniformjacke bleibt der Look sauber und formal."
+   },
+   {
+    "owned_piece": "Dunkle Krawatte",
+    "idea": "Ergänzt das Hemd und passt zur offiziellen Wirkung."
+   }
+  ],
+  "care_tip": "Uniformteile am besten nach Pflegeetikett reinigen und die Abzeichen beim Bügeln schützen.",
+  "note": ""
+ }
+}

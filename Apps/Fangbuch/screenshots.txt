@@ -1,0 +1,21 @@
+# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
+1-begruessung -shotStage 0
+1-fragebogen-region -shotStage 0 -shotQuestion 1
+1-fragebogen-zielfische -shotStage 0 -shotQuestion 2
+2-plan -shotStage 1 -seedDemo YES
+3-am-wasser -shotStage 2 -seedDemo YES
+3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
+4-fangkarte -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-hecht.jpg
+5-fangbuch -shotStage 2 -seedDemo YES -startTab log
+5-fangbuch-ende -shotStage 2 -seedDemo YES -startTab log -shotFocus logEnd
+6-rekorde -shotStage 2 -seedDemo YES -startTab records
+7-profil -shotStage 2 -seedDemo YES -startTab profile
+8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+10-fang-detail -shotStage 2 -seedDemo YES -startTab log -shotOpen detail
+10-vereinsregel -shotStage 2 -seedDemo YES -shotOpen club
+10-messwert-bestaetigen -shotStage 2 -seedDemo YES -startTab log -shotOpen confirm
+10-schonzeiten -shotStage 2 -seedDemo YES -shotOpen calendar
+10-beisszeit -shotStage 2 -seedDemo YES -startTab records -shotFocus bite
+dark
+9-fangkarte-dunkel -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-hecht.jpg
+9-fangbuch-dunkel -shotStage 2 -seedDemo YES -startTab log

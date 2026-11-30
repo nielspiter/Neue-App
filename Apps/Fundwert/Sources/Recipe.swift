@@ -7,7 +7,7 @@ enum AppRecipe {
 
     /// Ochsenblut und Messing: Farben von Auktionskatalog und Vitrine.
     static let theme = Theme(
-        accent: Color(hex: 0x7A2836),
+        accent: AppRecipe.oxblood,
         accentSecondary: Color(hex: 0xB8862E),
         onAccent: .white,
         fontDesign: .serif,
@@ -34,6 +34,13 @@ enum AppRecipe {
     /// Messington für Akzente (Zahlen, Marken), gut lesbar auf hell und dunkel.
     static let brass = Color(hex: 0xB8862E)
 
+    /// Ochsenblut; im dunklen Modus heller, damit Zahlen, Links und Knöpfe lesbar bleiben.
+    static let oxblood = Color(UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(red: 0.85, green: 0.45, blue: 0.51, alpha: 1)
+            : UIColor(red: 0.478, green: 0.157, blue: 0.212, alpha: 1)
+    })
+
     static let config = AppConfig(
         id: appID,
         displayName: "Fundwert",
@@ -42,7 +49,7 @@ enum AppRecipe {
         subscriptions: SubscriptionConfig(
             yearlyID: "fundwert.premium.yearly",
             monthlyID: "fundwert.premium.monthly",
-            trialDays: 3
+            trialDays: 7
         ),
         legal: LegalLinks(
             privacy: URL(string: "https://nielspiter.github.io/Neue-App/fundwert/privacy.html")!,
@@ -51,30 +58,45 @@ enum AppRecipe {
         ),
         minimumAge: nil,
         showsEatingDisorderHelp: false,
-        showsMedicalDisclaimer: false
+        showsMedicalDisclaimer: false,
+        texts: [
+            "consent.title": T("core.consent.title"),
+            "consent.send.title": T("core.consent.send.title"),
+            "consent.send.detail": T("core.consent.send.detail"),
+            "consent.local.title": T("core.consent.local.title"),
+            "consent.local.detail": T("core.consent.local.detail"),
+            "consent.control.title": T("core.consent.control.title"),
+            "consent.agree": T("core.consent.agree"),
+            "capture.private": T("core.capture.private"),
+            "onboarding.price": T("core.onboarding.price"),
+            "onboarding.price.free": T("core.onboarding.price.free")
+        ]
     )
 
     static let paywall = PaywallContent(
         headline: T("paywall.headline"),
         subheadline: T("paywall.sub"),
         benefits: [
+            // Ehrlich: begrenzt ist nur die Zahl der Einschätzungen. Sammlung, Checkliste, Sicherung bleiben gratis.
             PaywallBenefit(systemImage: "magnifyingglass", text: T("paywall.b.scans"), freeValue: "3×", premiumValue: "∞"),
-            PaywallBenefit(systemImage: "checklist", text: T("paywall.b.checklist"), freeValue: "✓"),
-            PaywallBenefit(systemImage: "cart.fill", text: T("paywall.b.flea"), freeValue: "✓"),
-            PaywallBenefit(systemImage: "building.columns.fill", text: T("paywall.b.collection"), freeValue: "✓")
+            PaywallBenefit(systemImage: "bubble.left.and.text.bubble.right.fill", text: T("paywall.b.ask"),
+                           freeValue: T("paywall.free.whileScans"), premiumValue: "∞")
         ],
         symbol: "building.columns.fill"
     )
 
     /// Normale Einschätzung mit Zusatzfotos; am Flohmarkt (`askingPrice` > 0) nur ein schnelles Foto.
-    static func scanConfig(answers: OnboardingAnswers, askingPrice: Double = 0) -> ScanFlowConfig {
+    static func scanConfig(answers: OnboardingAnswers, askingPrice: Double = 0, markLookup: Bool = false) -> ScanFlowConfig {
         let flea = askingPrice > 0
         return ScanFlowConfig(
-            title: flea ? T("flea.scan.title") : T("scan.title"),
-            tips: flea ? [T("flea.scan.tip.1"), T("flea.scan.tip.2"), T("scan.tip.privacy")] : [T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3"), T("scan.tip.privacy")],
+            title: markLookup ? T("mark.scan.title") : flea ? T("flea.scan.title") : T("scan.title"),
+            tips: markLookup ? [T("mark.scan.tip.1"), T("mark.scan.tip.2")]
+                : flea ? [T("flea.scan.tip.1"), T("flea.scan.tip.2")] : [T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3")],
             analyzingSteps: [T("scan.step.1"), T("scan.step.2"), T("scan.step.3"), T("scan.step.4")],
-            descriptionPrompt: flea ? nil : T("scan.describe"),
-            extraShots: flea ? [
+            descriptionPrompt: flea || markLookup ? nil : T("scan.describe"),
+            extraShots: markLookup ? [
+                ExtraShot(title: T("mark.scan.extra"), hint: T("mark.scan.extra.hint"))
+            ] : flea ? [
                 ExtraShot(title: T("scan.extra.marks"), hint: T("flea.scan.extra.hint"))
             ] : [
                 ExtraShot(title: T("scan.extra.signature"), hint: T("scan.extra.signature.hint")),
@@ -90,7 +112,9 @@ enum AppRecipe {
                 case "attic": context["situation"] = "found the object at home and is curious"
                 default: break
                 }
-                if flea { context["asking_price"] = String(Int(askingPrice.rounded())) }
+                // Der Stand-Preis bleibt auf dem Gerät (Urteil wird hier gerechnet), damit er die Schätzung nicht färbt.
+                if flea { context["flea_market"] = "yes" }
+                if markLookup { context["mark_lookup"] = "yes" }
                 return context
             }
         )
@@ -112,7 +136,7 @@ enum AppRecipe {
         [
             OnboardingQuestion(
                 id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .info(systemImage: "building.columns.fill", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3"), T("q.welcome.b4")])
+                kind: .info(systemImage: "building.columns.fill", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
             ),
             OnboardingQuestion(
                 id: "situation", title: T("q.situation.title"), subtitle: T("q.situation.sub"),
@@ -150,11 +174,15 @@ enum Achievements {
         badges.evaluate("checked", when: finds.contains { Valuation.checkProgress($0) >= 1 && !($0.analysis?.checklist.isEmpty ?? true) })
         badges.evaluate("dossier", when: finds.contains { Valuation.stage(of: $0) >= .documented })
         badges.evaluate("bargain", when: finds.contains { find in
-            guard find.paidPrice > 0, let value = find.analysis?.value else { return false }
-            return Valuation.verdict(asking: find.paidPrice, value: value) == .bargain
+            // Nur bei belegter Echtheit und unter dem unteren Wert (oder dem selbst nachgesehenen).
+            guard find.paidPrice > 0, Valuation.priceCall(for: find) == .worth else { return false }
+            return Valuation.boughtBelowEstimate(find)
         })
         badges.evaluate("collection_10", when: collection.count >= 10)
         badges.evaluate("centuries_3", when: Valuation.eras(of: collection).filter { $0.century > 0 }.count >= 3)
-        badges.evaluate("treasure", when: collection.contains { ($0.analysis?.value.normalized.typical ?? 0) >= 500 || $0.appraisedValue >= 500 })
+        badges.evaluate("treasure", when: collection.contains { find in
+            Valuation.ownValue(find) >= 500
+                || (find.analysis.map { !Valuation.isValueUnclear($0) && $0.value.normalized.typical >= 500 } ?? false)
+        })
     }
 }

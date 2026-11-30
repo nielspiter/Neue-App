@@ -133,3 +133,64 @@ Reihenfolge nach Wirkung:
 3. **Ehrliche Spanne** und gleiche Mahlzeit, gleiches Ergebnis.
 4. **Wochenabgleich in einem Satz**, ohne Fachwörter.
 5. **Schutz und Privatsphäre:** ab 18, Hinweis bei niedrigem Gewicht, alles auf dem iPhone, kein Konto.
+
+## Vorlagen-Blatt (Stand 2026-11-28)
+
+Für die Methode „beste Vorlage“ (`docs/MESSLATTE.md`, Nr. 34). **Belegt:** Store-Text (S), Store-Fotos (F),
+Versionshinweise (V), Bewertungen (B). **Vermutet:** aus den Fotos geschlossen. Keine App wurde installiert; Tipper
+sind Schätzungen.
+
+### Die drei Vorlagen
+
+| Vorlage | Wofür | Warum gerade diese |
+| --- | --- | --- |
+| **1. BULKR** (deutsch, DE 4,7 / 223, geschrieben 4,8) | **Hauptvorlage:** Tagesablauf und Wochen-Anpassung | Dieselbe Aufgabe wie wir (zunehmen), deutsch, beste geschriebene Noten. Zeigt den ganzen Kreis: eintragen, wiegen, Wochen-Abgleich, Plan, Einkaufsliste |
+| **2. MacroFactor** (US 4,8 / 24.336, geschrieben 4,6; jetzt deutsch) | Auswertungen und der Wochen-Abgleich in seiner besten Form | Maßstab für „Ziel passt sich an“. Gewichts-Trend statt Tageszahl, keine roten Zahlen, schnellstes Eintragen |
+| **3. Yazio** (DE 4,6 / 451.465) | Breite des Drumherums | Marktführer in Deutschland; was dort selbstverständlich ist (Tagebuch, Wasser, Rezepte, Erinnerungen, Körpermaße, Jahres-Auswertung), erwarten deutsche Nutzer |
+
+### Ablauf der Hauptvorlage BULKR: „Mahlzeit eintragen“ und „Wochen-Abgleich“
+
+| Schritt | Was man sieht | Was man tippt | Beleg |
+| --- | --- | --- | --- |
+| 1. „Heute“ | Oben Pfeile für den Tag, Kalender, Marke „Muskelaufbau“. Karte: Serie (Flamme „32“), **Ring mit „1120 kcal übrig“** und „gegessen 2238“, darunter drei Balken Kohlenhydrate, Protein, Fett je mit Ist und Soll. Wasser-Balken „1.750 / 3.900 ml“ mit Plus. Dann „Mahlzeit 1“, „Mahlzeit 2“ … je mit kcal, Makros und Plus. Unten Suchfeld „Essen suchen“ mit Strichcode-Knopf. Menü: Start, Ernährung, Fortschritt, Profil | Plus an der Mahlzeit oder Suchfeld (1 Tipper) | F |
+| 2. Eingabe | Strichcode, Foto, Sprache oder Suche; seit neuestem genügt ein Satz („welches Produkt, welche Marke, welche Menge“) | 1 bis 2 Tipper | S, V |
+| 3. „Hinzufügen“ | Blatt von unten: Lebensmittel mit Bild, Anzahl mit Minus und Plus, **Menge „100 g“ mit Minus und Plus**, Nährwerte (Kalorien groß, dann Kohlenhydrate, Protein, Fett, klein Ballaststoffe, Salz, Zucker), „Mikronährstoffe“ zum Aufklappen. Oben Stift, Stern (als Vorlage merken), Schließen. Unten großer Knopf | Menge anpassen, Hinzufügen (2 Tipper) | F |
+| 4. Zurück auf „Heute“ | Ring und Balken sind gefüllt | – | vermutet |
+| 5. Wochen-Abgleich | Vollbild **„Woche 1“**, ein Satz als Urteil („Aufbau läuft etwas zu schnell.“), Vorwoche 80,0 kg, jetzt 80,5 kg, groß „+0,5 kg“, geschätzter Körperfettanteil. Karte „Empfohlene Anpassung: 2820 → 2670 kcal, −150 kcal pro Tag“. Zwei Knöpfe: „2670 kcal übernehmen“ und „Beibehalten“ | 1 Tipper | F |
+
+**Tipper je Mahlzeit:** etwa 3 bis 4 (Plus, Lebensmittel wählen oder Foto, Menge, Hinzufügen). Geschätzt.
+
+### Drumherum der Vorlagen (das ist Pflicht-Umfang)
+
+| Funktion | Bei wem | Tiefe | Beleg |
+| --- | --- | --- | --- |
+| **Tagebuch je Tag** | BULKR, Yazio, MacroFactor | Tage vor und zurück, Mahlzeiten getrennt, Summe gegen Ziel | F, S |
+| **Vier Eingabewege** | BULKR, MacroFactor | Foto, Strichcode, Sprache oder Text, Suche; MacroFactor zusätzlich Etikett-Scan und „Schnell-Eintrag“ | S, F |
+| **Vorlagen** | BULKR | Mahlzeiten als Vorlage speichern (Stern) | S, F |
+| **Wochen-Abgleich** | BULKR, MacroFactor | Gewicht gegen Vorwoche, neues Ziel, annehmen oder behalten; MacroFactor rechnet den wahren Verbrauch aus Essen und Gewicht und urteilt ohne rote Zahlen („adherence neutral“) | F, S |
+| **Gewichts-Trend** | MacroFactor | Tageswerte als dünne Linie, Trend als ruhige Linie, Zeiträume 1 Woche bis alles, darunter „Änderung in 3 und 7 Tagen“ | F |
+| **Verbrauchs-Verlauf** | MacroFactor | eigener Bildschirm mit Kurve und Schwankungsband | F |
+| **Wochenplan mit Einkaufsliste** | BULKR | Plan je Wochentag mit Tages-Summen, Mahlzeit tauschen, Einkaufsliste von selbst | F, S |
+| **Rezepte** | BULKR (500), Yazio (3.000) | Liste mit kcal, Makros, Dauer, Allergen-Marken; „kaloriendicht“ wählbar | F, S |
+| **Wasser, Supplemente** | BULKR, Yazio | Wasser-Balken; Supplemente täglich abhaken | F, S |
+| **Körpermaße, Fortschrittsfotos** | BULKR, Yazio | Maße und Fotos über die Zeit | S |
+| **Nährstoff-Übersicht** | MacroFactor, Yazio | alle Nährstoffe mit Balken gegen Ziel, Zeiträume Tag bis Jahr | F, S |
+| **Ziele verwalten** | MacroFactor | „Strategy“: neues Ziel, Ziel ändern, Programm; Wochentage mit eigenen Werten | F, S |
+| **Serie, Widget, Health** | BULKR | Flamme mit Tagen, Widget für den Startbildschirm, Apple Health | F, S |
+| **Erinnerungen** | Yazio | automatische Erinnerungen | S |
+
+### Nachteile der Vorlagen, die wir weglassen
+
+- BULKR: Wochen-Anpassung, Plan und KI nur im Abo; kleine Lebensmittel-Liste (10.000).
+- MacroFactor: kein Gratis-Teil; für Einsteiger viel auf einmal.
+- Yazio: fürs Abnehmen gebaut, Werbung, viele Preisstufen; Fasten passt nicht zu unserer Zielperson.
+
+### Was das für unser Soll heißt (Übernahme-Liste)
+
+1. **„Heute“ mit Ring, drei Balken, Mahlzeiten-Karten**, Tage vor und zurück.
+2. **Blatt „Hinzufügen“** mit Menge per Plus und Minus und „als Vorlage merken“.
+3. **Wochen-Abgleich als eigener Moment** mit einem Satz, zwei Gewichten, neuem Ziel und zwei Knöpfen. Das war schon unsere wichtigste Lücke.
+4. **Gewichts-Trend** statt nackter Tageszahl; keine roten Zahlen.
+5. **Wochenplan mit Einkaufsliste**, Rezepte nach „viel Energie in kleiner Portion“.
+6. **Körpermaße, Fortschrittsfotos, Widget, Erinnerungen, Health.**
+7. Eigenes obendrauf: Hilfe für Wenig-Esser (flüssige Kalorien, Essen nach der Uhr), Schutz-Bausteine, Daten nur auf dem Gerät.

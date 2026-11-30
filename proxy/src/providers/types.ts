@@ -6,7 +6,14 @@ export interface VisionRequest {
   imagesBase64: string[];
   schemaName: string;
   schema: Record<string, unknown>;
+  /** Wie genau das Modell die Fotos ansieht. "high" liest kleine Schrift besser, kostet aber mehr. */
+  detail?: "auto" | "high";
+  /** Zufall herausnehmen (temperature 0), damit dasselbe Foto dasselbe Ergebnis gibt. */
+  deterministic?: boolean;
 }
+
+/** Modelle, die `temperature` ablehnen (manche Denk-Modelle). Gemerkt, damit nicht jede Anfrage erst scheitert. */
+export const rejectsTemperature = new Set<string>();
 
 export interface VisionProvider {
   readonly name: string;
@@ -16,8 +23,11 @@ export interface VisionProvider {
 
 export class ProviderError extends Error {
   readonly retryable: boolean;
-  constructor(message: string, retryable: boolean) {
+  /** Dienst steht still (z. B. Guthaben leer): Die App zeigt dann die Pause-Meldung, der Versuch zählt nicht. */
+  readonly paused: boolean;
+  constructor(message: string, retryable: boolean, paused = false) {
     super(message);
     this.retryable = retryable;
+    this.paused = paused;
   }
 }

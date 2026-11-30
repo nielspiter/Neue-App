@@ -210,6 +210,13 @@ enum SafetyRules {
         return decided == .unclear ? .caution : decided
     }
 
+    /// Gelb ohne Frage bei einem Mengen-Risiko (Koffein, Quecksilber, Vitamin A, Kräuter, Süßstoff): „In Maßen“.
+    /// Keine vierte Farbe, nur ein genaueres Wort für Gelb.
+    static func isModerate(_ item: FoodItem, level: Verdict) -> Bool {
+        level == .caution && decidingQuestion(item) == nil
+            && ["caffeine", "mercury", "vitamin_a", "herbal", "sweetener"].contains(item.risk)
+    }
+
     /// Kommt die Einstufung aus der Tabelle auf dem Gerät?
     static func fromTable(_ item: FoodItem) -> LexiconEntry? { Lexicon.match(item.name) }
 
@@ -233,6 +240,37 @@ enum AlcoholNet {
         if lower.contains("alkoholfrei") || lower.contains("alcohol-free") || lower.contains("non-alcoholic") { return false }
         let found = Set(lower.components(separatedBy: CharacterSet.letters.inverted).filter { !$0.isEmpty })
         return words.contains { found.contains($0) }
+    }
+}
+
+// MARK: - Teilen
+
+/// Ergebnis als kurzer Text zum Teilen (z. B. an Partner oder Hebamme). Enthält kein Foto.
+enum ShareSummary {
+    static func text(_ analysis: FoodCheckAnalysis, verdict: Verdict, answers: SafetyRules.Answers = [:]) -> String {
+        var lines = ["\(analysis.dishName): \(verdict.title)"]
+        if !analysis.verdictReason.isEmpty { lines.append(analysis.verdictReason) }
+        for item in SafetyRules.sortedItems(analysis, answers: answers) {
+            let level = SafetyRules.itemVerdict(item, answer: answers[item.name])
+            lines.append("• \(item.name): \(level.short)" + (item.reason.isEmpty ? "" : " – \(item.reason)"))
+        }
+        lines.append("")
+        lines.append(T("share.footer"))
+        return lines.joined(separator: "\n")
+    }
+
+    /// Ganzer Verlauf als Text (Export, z. B. für die Hebamme). Ohne Fotos.
+    static func history(_ checks: [FoodCheck]) -> String {
+        var lines = [T("history.export.title"), ""]
+        for check in checks {
+            let date = check.date.formatted(date: .abbreviated, time: .shortened)
+            let week = check.week > 0 ? " · " + T("history.export.week", check.week) : ""
+            lines.append("\(date)\(week) · \(check.dishName): \(check.verdict.short)")
+            if let reason = check.analysis?.verdictReason, !reason.isEmpty { lines.append("  \(reason)") }
+        }
+        lines.append("")
+        lines.append(T("share.footer"))
+        return lines.joined(separator: "\n")
     }
 }
 

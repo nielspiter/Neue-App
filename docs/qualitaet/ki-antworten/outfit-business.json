@@ -9,58 +9,82 @@
   "is_clothing": true,
   "items": [
    {
-    "name": "Dunkles Sakko",
-    "category": "outerwear",
-    "color_name": "dunkel",
-    "color_hex": "#2E2E2E",
+    "name": "Helles Sporthemd",
+    "category": "top",
+    "color_name": "hellgrau",
+    "color_hex": "#D9D9D9",
     "pattern": "plain",
     "material": "",
-    "formality": 4,
+    "formality": 1,
+    "warmth": "light",
+    "occasions": [
+     "sport",
+     "outdoor"
+    ],
+    "confidence": "medium",
+    "owned_match": ""
+   },
+   {
+    "name": "Dunkle Hose",
+    "category": "bottom",
+    "color_name": "dunkelgrau",
+    "color_hex": "#4A4A4A",
+    "pattern": "plain",
+    "material": "",
+    "formality": 1,
     "warmth": "medium",
     "occasions": [
-     "work",
-     "date",
-     "festive"
+     "sport",
+     "outdoor"
     ],
     "confidence": "medium",
     "owned_match": ""
    }
   ],
-  "detected_occasion": "festive",
+  "detected_occasion": "sport",
   "rating": {
-   "verdict": "Klassisch und formell",
-   "colors": "strong",
-   "coherence": "strong",
-   "occasion_match": "good",
-   "colors_why": "Das dunkle Sakko hebt sich klar von den helleren Teilen ab und wirkt ruhig und stimmig.",
-   "coherence_why": "Der formelle Schnitt passt gut zur insgesamt sehr klassischen, zurückhaltenden Kleidung.",
-   "occasion_why": "Für festliche oder formelle Anlässe wirkt das Sakko passend, für sehr legere Situationen etwas zu streng.",
-   "confidence": "low",
-   "summary": "Ein sehr klassischer, formeller Look mit ruhiger Wirkung. Das Sakko macht den Eindruck ordentlich und zeitlos."
+   "verdict": "Sportlich und stimmig",
+   "colors": "good",
+   "coherence": "good",
+   "occasion_match": "strong",
+   "colors_why": "Die hellen Oberteile und die dunklen Hosen ergeben einen klaren, ruhigen Kontrast.",
+   "coherence_why": "Die einfachen, funktionalen Schnitte passen gut zusammen und wirken als einheitliche Sportgruppe.",
+   "occasion_why": "Die Kleidung ist klar sportlich und eignet sich sehr gut für eine Team- oder Trainingssituation.",
+   "confidence": "medium",
+   "summary": "Das Outfit wirkt schlicht, funktional und passend für Sport. Die Farbkombination ist ruhig und die Teile passen stilistisch gut zusammen."
   },
   "strengths": [
-   "Klarer, klassischer Stil",
-   "Ruhige Farbwirkung",
-   "Wirkt gepflegt und formell"
+   "Klarer, einheitlicher Sport-Look",
+   "Ruhige Farbgebung mit gutem Kontrast",
+   "Praktische, funktionale Kombination"
   ],
   "improvements": [
    {
-    "tip": "Für einen legereren Eindruck das Sakko mit einer helleren, weicheren Oberbekleidung ersetzen.",
-    "swap_from": "Dunkles Sakko",
-    "swap_to": "Helles Hemd"
+    "tip": "Wenn du den Look etwas markanter machen willst, könnte ein farblich abgestimmtes Oberteil helfen.",
+    "swap_from": "Helles Sporthemd",
+    "swap_to": "Ein Oberteil in einer kräftigeren Teamfarbe"
+   },
+   {
+    "tip": "Für mehr optische Klarheit wären sauberere, gleichmäßig sitzende Hosen eine kleine Aufwertung.",
+    "swap_from": "Dunkle Hose",
+    "swap_to": "Eine gleichmäßig geschnittene Sporthose"
    }
   ],
   "pairings": [
    {
-    "owned_piece": "Helles Hemd",
-    "idea": "Mit einem hellen Hemd wirkt das Sakko etwas weniger streng."
+    "owned_piece": "Schlichtes weißes T-Shirt",
+    "idea": "Als lässige Ergänzung unter oder statt des hellen Sporthemds"
    },
    {
-    "owned_piece": "Dunkle Hose",
-    "idea": "Eine dunkle Hose würde die formelle Wirkung sauber abrunden."
+    "owned_piece": "Dunkle Jogginghose",
+    "idea": "Für einen noch entspannteren Sport- oder Freizeitlook"
+   },
+   {
+    "owned_piece": "Sneaker",
+    "idea": "Als passende, praktische Schuhe zum sportlichen Stil"
    }
   ],
-  "care_tip": "Sakkos am besten auf einem breiten Bügel aufbewahren, damit die Form erhalten bleibt.",
-  "note": "Das Bild ist schwarzweiß und zeigt nur einen Teil der Kleidung klar, daher ist die Farbbewertung eingeschränkt."
+  "care_tip": "Helle Sportstoffe möglichst zeitnah waschen, damit sie sauber und frisch bleiben.",
+  "note": "Das Bild ist schwarzweiß und etwas weich, daher sind Farbe und Material nur eingeschränkt beurteilbar."
  }
 }

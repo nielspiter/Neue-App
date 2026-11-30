@@ -15,9 +15,26 @@ struct FoodResultView: View {
     let isDemo: Bool
     let onRetake: () -> Void
     let onDone: (_ saved: Bool) -> Void
+    /// Dieselben Fotos mit Berichtigungen neu auswerten (kostet keine Gratis-Prüfung); `nil` = nicht mehr möglich.
+    var reanalyze: (([String: String]) -> Void)?
+    /// Schon berichtigt: Zutaten gelten als bestätigt.
+    var corrected = false
 
     @State private var addCaffeine = true
     @State private var answers: SafetyRules.Answers = [:]
+    @State private var confirmed = false
+    @State private var showCorrection = false
+
+    /// Beim Foto vom Gericht erst die erkannten Zutaten bestätigen, dann das Urteil (Vorbild PregnancyPlate).
+    /// Im Beispiel-Modus für Bildschirmfotos ein echtes, gemeinfreies Foto statt des Platzhalters.
+    private var shownPhoto: UIImage? {
+        (ScreenshotSupport.isActive && isDemo ? ScreenshotSupport.photo("demo-pasta") : nil) ?? images.first
+    }
+
+    private var needsConfirmation: Bool {
+        guard analysis.isUsable, analysis.photoKind == "dish", !corrected, !confirmed else { return false }
+        return !(ScreenshotSupport.isActive && !UserDefaults.standard.bool(forKey: "shotConfirm"))
+    }
 
     private var caffeineToday: Int { Caffeine.total(caffeine) }
     private var verdict: Verdict { SafetyRules.finalVerdict(analysis, caffeineToday: caffeineToday, answers: answers) }
@@ -28,6 +45,15 @@ struct FoodResultView: View {
                 HStack {
                     if isDemo { DemoPill() }
                     Spacer()
+                    if analysis.isUsable && !needsConfirmation {
+                        ShareLink(item: ShareSummary.text(analysis, verdict: verdict, answers: answers)) {
+                            Image(systemName: "square.and.arrow.up")
+                                .font(.headline)
+                                .frame(width: 36, height: 36)
+                                .background(.thinMaterial, in: Circle())
+                        }
+                        .accessibilityLabel(T("share.button"))
+                    }
                     Button { onDone(false) } label: {
                         Image(systemName: "xmark")
                             .font(.headline)
@@ -36,10 +62,12 @@ struct FoodResultView: View {
                     }
                     .accessibilityLabel(T("common.close"))
                 }
-                if analysis.isUsable {
-                    CheckDetailContent(analysis: analysis, verdict: verdict, photo: images.first, answers: $answers)
+                if needsConfirmation {
+                    confirmCard
+                } else if analysis.isUsable {
+                    CheckDetailContent(analysis: analysis, verdict: verdict, photo: shownPhoto, answers: $answers)
                     if analysis.caffeineMg > 0 { caffeineCard }
-                    Button(action: onRetake) {
+                    Button(action: correct) {
                         Label(T("result.correct"), systemImage: "square.and.pencil")
                             .font(theme.font(.subheadline, weight: .semibold))
                     }
@@ -59,6 +87,50 @@ struct FoodResultView: View {
         .scrollIndicators(.hidden)
         .safeAreaInset(edge: .bottom) { actions }
         .screenBackground()
+        .sheet(isPresented: $showCorrection) {
+            CorrectionSheet(title: T("correct.title"), fields: correctionFields) { changes in
+                reanalyze?(changes)
+            }
+        }
+    }
+
+    private var correctionFields: [CorrectionField] {
+        var fields = [CorrectionField(label: T("correct.dish"), value: analysis.dishName),
+                      CorrectionField(label: T("correct.ingredients"), placeholder: T("correct.ingredients.hint"),
+                                      value: analysis.items.map(\.name).joined(separator: ", "))]
+        if analysis.photoKind == "label" || analysis.photoKind == "packaged" {
+            fields.append(CorrectionField(label: T("correct.label"), value: analysis.labelText))
+        }
+        return fields
+    }
+
+    /// Berichtigen: dasselbe Foto mit den Angaben neu auswerten, sonst neues Foto.
+    private func correct() {
+        if reanalyze != nil { showCorrection = true } else { onRetake() }
+    }
+
+    private var confirmCard: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            if let photo = shownPhoto {
+                Image(uiImage: photo).resizable().scaledToFill()
+                    .frame(maxWidth: .infinity).frame(height: 170)
+                    .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
+            }
+            Text(T("confirm.title")).font(theme.font(.title2, weight: .bold))
+            Text(T("confirm.sub", analysis.dishName)).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 8) {
+                ForEach(analysis.items) { item in
+                    Label(item.name, systemImage: "checkmark.circle")
+                        .font(theme.font(.body))
+                }
+            }
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .cardSurface()
+            Label(T("confirm.why"), systemImage: "info.circle")
+                .font(theme.font(.footnote))
+                .foregroundStyle(.secondary)
+        }
     }
 
     private var caffeineCard: some View {
@@ -98,7 +170,12 @@ struct FoodResultView: View {
 
     private var actions: some View {
         VStack(spacing: 10) {
-            if analysis.isUsable {
+            if needsConfirmation {
+                Button(T("confirm.yes")) { withAnimation { confirmed = true } }
+                    .buttonStyle(.primary)
+                Button(T("confirm.change")) { correct() }
+                    .buttonStyle(.secondary)
+            } else if analysis.isUsable {
                 Button(T("result.save")) { save() }
                     .buttonStyle(.primary)
                 Button(T("result.another")) { onRetake() }
@@ -229,7 +306,7 @@ struct CheckDetailContent: View {
                 HStack(alignment: .firstTextBaseline) {
                     Text(item.name).font(theme.font(.body, weight: .semibold))
                     Spacer(minLength: 6)
-                    VerdictTag(verdict: level)
+                    VerdictTag(verdict: level, text: SafetyRules.isModerate(item, level: level) ? T("verdict.moderate") : nil)
                 }
                 if level != .ok, let risk = RiskName.text(item.risk) {
                     Label(risk, systemImage: "exclamationmark.shield")

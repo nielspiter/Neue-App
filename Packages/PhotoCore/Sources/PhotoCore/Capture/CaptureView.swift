@@ -15,6 +15,15 @@ struct CaptureView: View {
     let freeScansLeft: Int?
     /// Mit der Frontkamera beginnen (Selfie-Apps). Wechseln kann der Nutzer immer.
     var startsWithFrontCamera = false
+    /// Frühere Fotos als durchscheinende Vorlage, eines je Aufnahme (Hauptfoto, dann Zusatzfotos).
+    /// Hilft, wieder aus derselben Position zu fotografieren. Bleibt auf dem Gerät.
+    var referenceImages: [UIImage] = []
+    /// Nach dem ersten Foto sofort auswerten, außer der Nutzer hat vorher „Weitere Fotos" gewählt.
+    var analyzesAfterFirstShot = false
+    /// Wasserwaage über dem Kamerabild (Lagesensor), für Fotos aus immer gleichem Winkel.
+    var showsLevel = false
+    /// Sichtbarer anderer Weg ohne Kamera (z. B. „Anders eintragen"). `nil` = keine Zeile.
+    var alternateEntry: AlternateEntry?
     @Binding var userDescription: String
     /// Alle Fotos sind da (das erste ist das Hauptfoto).
     let onImages: ([UIImage]) -> Void
@@ -26,6 +35,8 @@ struct CaptureView: View {
     @State private var flashScreen = false
     @State private var isCapturing = false
     @State private var loadFailed = false
+    @State private var showsReference = true
+    @State private var wantsMoreShots = false
     @FocusState private var descriptionFocused: Bool
 
     private var maxShots: Int { 1 + extraShots.count }
@@ -35,13 +46,50 @@ struct CaptureView: View {
         return extraShots[shots.count - 1]
     }
 
+    /// Vorlage für die Aufnahme, die als Nächstes dran ist.
+    private var currentReference: UIImage? {
+        shots.count < referenceImages.count ? referenceImages[shots.count] : nil
+    }
+
     var body: some View {
         ZStack {
             Color.black.ignoresSafeArea()
             cameraLayer
+            if showsReference, let reference = currentReference {
+                Color.clear
+                    .overlay {
+                        Image(uiImage: reference)
+                            .resizable()
+                            .scaledToFill()
+                    }
+                    .clipped()
+                    .ignoresSafeArea()
+                    .opacity(0.35)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
             frameOverlay
+            if showsLevel { LevelGuide() }
             VStack(spacing: 0) {
                 topBar
+                if currentReference != nil {
+                    HStack {
+                        Spacer()
+                        Button {
+                            Haptics.tick()
+                            withAnimation(.easeInOut(duration: 0.2)) { showsReference.toggle() }
+                        } label: {
+                            Label(L(showsReference ? "capture.reference.hide" : "capture.reference.show"),
+                                  systemImage: "square.on.square.dashed")
+                                .font(.footnote.weight(.semibold))
+                                .padding(.horizontal, 12)
+                                .padding(.vertical, 7)
+                                .background(.ultraThinMaterial, in: Capsule())
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.top, 8)
+                }
                 Spacer()
                 bottomControls
             }
@@ -100,16 +148,28 @@ struct CaptureView: View {
                 }
                 .buttonStyle(.secondary)
                 .frame(maxWidth: 260)
+                // Ohne Kamera bleibt ein anderer Weg erreichbar (Leitfaden A6).
+                if let alternateEntry {
+                    Button(alternateEntry.title) { alternateEntry.action() }
+                        .buttonStyle(.primary)
+                        .frame(maxWidth: 260)
+                }
             }
             .padding(32)
         case .unavailable:
             VStack(spacing: 12) {
                 Image(systemName: "photo.on.rectangle").font(.system(size: 40))
                 Text(L("capture.unavailable")).multilineTextAlignment(.center)
+                if let alternateEntry {
+                    Button(alternateEntry.title) { alternateEntry.action() }
+                        .buttonStyle(.primary)
+                        .frame(maxWidth: 260)
+                }
             }
             .padding(32)
         case .unknown:
-            ProgressView().tint(.white)
+            // Mit Wasserwaage sitzt der Lade-Kreisel tiefer, damit er die Linie in der Bildmitte nicht überdeckt.
+            ProgressView().tint(.white).offset(y: showsLevel ? 110 : 0)
         }
     }
 
@@ -198,7 +258,10 @@ struct CaptureView: View {
         VStack(spacing: 16) {
             if !shots.isEmpty {
                 shotStrip
-            } else if let descriptionPrompt {
+            } else if analyzesAfterFirstShot, !extraShots.isEmpty {
+                moreShotsChip
+            }
+            if shots.isEmpty, let descriptionPrompt {
                 TextField("", text: $userDescription, prompt: Text(descriptionPrompt).foregroundStyle(.white.opacity(0.6)))
                     .focused($descriptionFocused)
                     .submitLabel(.done)
@@ -254,10 +317,44 @@ struct CaptureView: View {
                 }
             }
             .padding(.horizontal, 32)
+            // Anderer Weg ohne Foto, als gut sichtbare Zeile unter dem Auslöser.
+            if shots.isEmpty, let alternateEntry {
+                Button {
+                    alternateEntry.action()
+                } label: {
+                    Text(alternateEntry.title)
+                        .font(.body.weight(.semibold))
+                        .padding(.horizontal, 18)
+                        .frame(minHeight: 44)
+                        .background(.ultraThinMaterial, in: Capsule())
+                }
+            }
             // Datenschutz-Satz direkt an der Kamera (Messlatte A17); Platz je nach Aufbau der App.
             if theme.layout.privacyLine == .belowShutter { privacyLine }
         }
         .padding(.bottom, 14)
+    }
+
+    /// Freiwillig mehr Fotos, wenn sonst gleich nach dem ersten ausgewertet wird.
+    private var moreShotsChip: some View {
+        Button {
+            Haptics.tick()
+            withAnimation(.spring(response: 0.3)) { wantsMoreShots.toggle() }
+        } label: {
+            Label(L("capture.moreShots"), systemImage: wantsMoreShots ? "checkmark" : "plus")
+                .font(theme.font(.subheadline, weight: .semibold))
+                .foregroundStyle(wantsMoreShots ? theme.onAccent : .white)
+                .padding(.horizontal, 14)
+                .frame(height: 38)
+                .background {
+                    if wantsMoreShots {
+                        Capsule().fill(theme.actionFill)
+                    } else {
+                        Capsule().fill(.ultraThinMaterial)
+                    }
+                }
+        }
+        .accessibilityAddTraits(wantsMoreShots ? .isSelected : [])
     }
 
     /// Schon aufgenommene Fotos, antippen entfernt eines wieder.
@@ -325,7 +422,7 @@ struct CaptureView: View {
     private func add(_ image: UIImage) {
         var next = shots
         next.append(image)
-        if next.count >= maxShots {
+        if next.count >= maxShots || (analyzesAfterFirstShot && !wantsMoreShots) {
             onImages(next)
         } else {
             withAnimation(.spring) { shots = next }

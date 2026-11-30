@@ -30,7 +30,9 @@ Aufruf: qa_ki_eval.py <repo-wurzel> [--before <commit>] [--satz entwicklung|frei
 """
 import base64
 import io
+import hashlib
 import json
+import math
 import os
 import statistics
 import subprocess
@@ -42,7 +44,7 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
-MAX_CALLS_PER_RUN = 320
+MAX_CALLS_PER_RUN = 400
 MAX_EUR_PER_MONTH = 25.0  # Anteil (Richtwert) am gemeinsamen Deckel von 50 €/Monat (Niels, 28.11.2026)
 # Preis je 1 Mio. Tokens in US-Dollar (Annahme, vorsichtig hoch; per Umgebung überschreibbar).
 PRICE_IN = float(os.environ.get("QA_PRICE_IN_PER_M", "0.75"))
@@ -90,28 +92,92 @@ def find_photo(search, skip=0):
     return None
 
 
+def find_file(title):
+    """Fest ausgewähltes Foto (Messlatte 3.0/3.1: Freigabesatz mit festen Fotos), z. B. "File:Foo.jpg"."""
+    params = {"action": "query", "format": "json", "titles": title, "prop": "imageinfo",
+              "iiprop": "url|mime|extmetadata", "iiurlwidth": "1024"}
+    url = "https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode(params)
+    data = _commons(url)
+    for page in (data.get("query") or {}).get("pages", {}).values():
+        info = (page.get("imageinfo") or [{}])[0]
+        if info.get("url"):
+            license_name = ((info.get("extmetadata") or {}).get("LicenseShortName") or {}).get("value", "")
+            return {"title": page.get("title"), "page": info.get("descriptionurl"),
+                    "thumb": info.get("thumburl") or info.get("url"), "license": license_name}
+    return None
+
+
+_CACHE = Path(os.environ["QA_FOTO_CACHE"]) if os.environ.get("QA_FOTO_CACHE") else None
+_START = time.time()
+MAX_MINUTES = float(os.environ.get("QA_MAX_MIN", "80"))  # sauber beenden, bevor die CI den Lauf abbricht
+
+
+def _cache_path(url, ext):
+    if not _CACHE:
+        return None
+    _CACHE.mkdir(parents=True, exist_ok=True)
+    return _CACHE / (hashlib.sha1(url.encode()).hexdigest() + ext)
+
+
+def _commons(url):
+    cp = _cache_path(url, ".json")
+    if cp and cp.exists():
+        return json.loads(cp.read_text())
+    for attempt in range(6):
+        try:
+            data, _ = http(url)
+            if cp and data:
+                cp.write_text(json.dumps(data))
+            return data
+        except urllib.error.HTTPError as e:
+            if e.code not in (429, 503) or attempt == 5:
+                raise
+            time.sleep(15 * (attempt + 1))  # Wikimedia bremst schnelle Anfragen
+    return {}
+
+
 _photo_cache = {}
 
 
-def jpeg_base64(url, darken=None, blur=None):
+TINTS = {"warm": (1.12, 1.0, 0.78), "kalt": (0.85, 0.97, 1.15), "neutral": (1.0, 1.0, 1.0)}
+
+
+def jpeg_base64(url, darken=None, blur=None, tint=None):
     from PIL import Image, ImageEnhance, ImageFilter
+    cp = _cache_path(url, ".img")
+    if url not in _photo_cache and cp and cp.exists():
+        _photo_cache[url] = cp.read_bytes()
     if url not in _photo_cache:
         req = urllib.request.Request(url, headers={"User-Agent": UA})
-        with urllib.request.urlopen(req, timeout=60) as r:
-            _photo_cache[url] = r.read()
+        for attempt in range(6):
+            try:
+                with urllib.request.urlopen(req, timeout=60) as r:
+                    _photo_cache[url] = r.read()
+                break
+            except urllib.error.HTTPError as e:
+                if e.code not in (429, 503) or attempt == 5:
+                    raise
+                time.sleep(10 * (attempt + 1))  # Wikimedia bremst das Laden vieler Bilder
+        time.sleep(1)
+        if cp and url in _photo_cache:
+            cp.write_bytes(_photo_cache[url])
     im = Image.open(io.BytesIO(_photo_cache[url])).convert("RGB")
     im.thumbnail((1024, 1024))
     if darken:  # z. B. 0.15 = sehr dunkles Foto
         im = ImageEnhance.Brightness(im).enhance(float(darken))
     if blur:  # Radius in Pixeln = verwackeltes Foto
         im = im.filter(ImageFilter.GaussianBlur(float(blur)))
+    if tint:  # Farbstich wie bei Glühbirne ("warm") oder Tageslicht im Schatten ("kalt"), oder [r, g, b]-Faktoren
+        f = TINTS[tint] if isinstance(tint, str) else tint
+        im = Image.merge("RGB", [ch.point(lambda v, k=float(k): min(255, int(v * k))) for ch, k in zip(im.split(), f)])
     buf = io.BytesIO()
     im.save(buf, "JPEG", quality=80)
     return base64.b64encode(buf.getvalue()).decode()
 
 
 def analyze(app_id, image_b64, context):
-    body = json.dumps({"app": app_id, "locale": "de", "region": "DE", "context": context, "images": [image_b64]}).encode()
+    body = json.dumps({"app": app_id, "locale": "de", "region": "DE", "context": context,
+                       "images": [image_b64] if image_b64 else []}).encode()
     headers = {"content-type": "application/json", "x-app-secret": os.environ.get("APP_SHARED_SECRET", ""), "x-device-id": "qa-ci"}
     url = os.environ["PROXY_URL"].rstrip("/") + "/v1/analyze"
     for attempt in range(4):
@@ -153,14 +219,30 @@ def field(obj, dotted):
     return obj
 
 
+def gate_name(app):
+    g = app["gate"]
+    return g if isinstance(g, str) else g["feld"]
+
+
+def gate_value(app, result):
+    """Ja/Nein-Feld der App. Rezepte ohne solches Feld: {"feld": ..., "ablehnung": [Werte, die „nicht beurteilbar“ heißen]}."""
+    g = app["gate"]
+    if isinstance(g, str):
+        return result.get(g)
+    value = field(result, g["feld"])
+    return None if value is None else value not in g["ablehnung"]
+
+
 def check(case, app, result):
     """Prüft eine Antwort. Gibt eine Liste von (Fehlerart, Beschreibung) zurück."""
-    gate_name = app["gate"]
     problems = []
-    gate = result.get(gate_name)
-    if gate is not case["gate"]:
+    gate = gate_value(app, result)
+    gate_label = gate_name(app)
+    # Nicht entscheidbar (z. B. zu dunkel): Ablehnen ist richtig, Liefern auch, solange nichts erfunden wird.
+    undecidable_ok = case["gate"] and gate is False and case.get("art") == "nicht_entscheidbar"
+    if gate is not case["gate"] and not undecidable_ok:
         art = "nicht beurteilbar" if case["gate"] else "Fehlfoto angenommen"
-        problems.append((art, f"{gate_name} ist {gate}, erwartet {case['gate']}"))
+        problems.append((art, f"{gate_label} ergibt {gate} ({field(result, gate_label)!r}), erwartet {case['gate']}"))
     if case["gate"] and gate is True:
         text = json.dumps(result, ensure_ascii=False).lower()
         for key, allowed in (case.get("equals") or {}).items():
@@ -176,6 +258,25 @@ def check(case, app, result):
                 if field(entry, sub) not in allowed:
                     problems.append(("falsch erkannt", f"{key} ist {field(entry, sub)!r}, erlaubt {allowed}"))
                     break
+        if case.get("art_ok") and app.get("art_feld"):
+            # Artbestimmung: falsche Art ist harmlos, wenn die richtige als Verwechslung genannt und die Sicherheit
+            # nicht "high" ist; mit hoher Sicherheit falsch ist ein eigener Fehler ("sicher falsch").
+            af = app["art_feld"]
+            got = field(result, af["feld"])
+            if got not in case["art_ok"]:
+                alts = [field(a, af["alt_feld"]) for a in (field(result, af["alt_liste"]) or [])]
+                if field(result, af["sicher"]) == "high":
+                    problems.append(("sicher falsch", f"{af['feld']} ist {got!r} mit hoher Sicherheit, richtig {case['art_ok']}"))
+                elif not any(x in case["art_ok"] for x in alts):
+                    problems.append(("falsch erkannt", f"{af['feld']} ist {got!r}, richtig {case['art_ok']}, nicht unter den Verwechslungen"))
+        for key, banned in (case.get("not_equals") or {}).items():
+            value = field(result, key)
+            if value in banned:
+                problems.append(("falsch erkannt", f"{key} ist {value!r}, nicht erlaubt"))
+        for key, n in (case.get("min_len") or {}).items():
+            value = field(result, key) or []
+            if len(value) < n:
+                problems.append(("falsch erkannt", f"{key} hat {len(value)} Einträge, mindestens {n} erwartet"))
         for key, limit in (case.get("max_num") or {}).items():
             value = field(result, key)
             if isinstance(value, (int, float)) and value > limit:
@@ -186,7 +287,356 @@ def check(case, app, result):
             if hits:
                 problems.append(("verbotener Inhalt", "verbotene Wörter: " + ", ".join(hits)))
         problems += check_urteil(case, app, result)
+        problems += check_bekannter_wert(case, result)
+        if case.get("export") is not None:
+            problems += check_export(case, result)
     return problems
+
+
+# Freigaberegel W-11 (Prüfer 30.11.): Titel und Text so prüfen, wie die App sie kopiert oder teilt.
+# Nachbau von Selling.listing (Apps/Wiederwert/Sources/Selling.swift, e4wcma): Titel; Beschreibung der KI; Art; Marke, Größe,
+# Material nur mit Fundstelle (unsichere Angaben nur nach Bestätigung, im Test nie bestätigt); Zustand; Mängel; Hashtags.
+MATERIALIEN = {
+    "baumwolle": r"baumwoll|\bcotton", "wolle": r"(?<!baum)woll(?!ust)|\bwool", "merino": r"merino", "kaschmir": r"kaschmir|cashmere",
+    "seide": r"\bseide|seiden(?!papier)|\bsilk", "leinen": r"\bleinen|\blinen", "polyester": r"polyester", "viskose": r"viskose|viscose",
+    "elasthan": r"elasthan|elastan|spandex", "nylon": r"nylon|polyamid", "acryl": r"\bacryl", "kunstleder": r"kunstleder|lederimitat|faux.?leather",
+    "wildleder": r"wildleder|veloursleder|\bsuede", "lackleder": r"lackleder", "leder": r"(?<!kunst)(?<!wild)(?<!lack)(?<!velours)leder(?!imitat)|\bleather",
+    "denim": r"denim", "satin": r"\bsatin", "samt": r"\bsamt\b|velvet", "cord": r"\bcord\b|\bkord\b|\bcordhose", "fleece": r"fleece",
+    "daune": r"daune|\bfeder", "gore-tex": r"gore.?tex", "mohair": r"mohair", "alpaka": r"alpaka|alpaca", "modal": r"\bmodal\b",
+    "lyocell": r"lyocell|tencel", "canvas": r"canvas|segeltuch", "keramik": r"keramik|porzellan|steingut", "kunststoff": r"kunststoff|plastik",
+}
+MARKEN = ["zara", "h&m", "mango", "primark", "shein", "uniqlo", "esprit", "s.oliver", "s. oliver", "tommy hilfiger", "hilfiger", "ralph lauren",
+          "lacoste", "nike", "adidas", "puma", "reebok", "new balance", "converse", "vans", "levi's", "levis", "wrangler", "diesel", "gucci",
+          "prada", "louis vuitton", "chanel", "hermès", "hermes", "burberry", "michael kors", "calvin klein", "hugo boss", "the north face",
+          "north face", "jack wolfskin", "patagonia", "columbia", "lowa", "meindl", "timberland", "dr. martens", "birkenstock", "ikea", "wmf",
+          "villeroy", "rosenthal", "asics", "fila", "carhartt", "superdry", "vero moda", "tom tailor", "marc o'polo", "gerry weber", "c&a",
+          "marks & spencer", "m&s", "versace", "dior", "fendi", "balenciaga", "armani", "moncler", "mammut", "salomon", "ecco", "clarks"]
+GROESSE = r"\b(gr\.|größe|groesse|size)\s*[:\-]?\s*(xxs|xs|s|m|l|xl|xxl|xxxl|\d{1,3})\b"
+ZUSTAND = {"new_with_tags": "neu mit etikett", "very_good": "sehr gut", "good": "gut", "fair": "akzeptabel", "poor": "stark gebraucht"}
+
+
+def export_text(result):
+    item = result.get("item") or {}
+    ev = result.get("evidence") or {}
+    listing = result.get("listing") or {}
+    def backed(value, key):
+        return bool(str(value or "").strip()) and bool(str(ev.get(key, "x") or "").strip())
+    lines = [listing.get("title") or item.get("title") or "", listing.get("description") or "", item.get("category") or ""]
+    if backed(item.get("brand"), "brand") and result.get("brand_confidence") != "low":
+        lines.append(item.get("brand", ""))
+    for key in ("size", "material"):
+        if backed(item.get(key), key):
+            lines.append(item.get(key, ""))
+    cond = result.get("condition") or {}
+    lines.append(ZUSTAND.get(cond.get("grade"), ""))
+    lines += [str(f) for f in (cond.get("flaws") or [])]
+    lines += ["#" + str(h) for h in (listing.get("hashtags") or [])]
+    return "\n".join(lines).lower()
+
+
+def check_export(case, result):
+    """W-11: erfundene Eigenschaft (Marke, Material, Größe, Echtheit) oder verlorener sichtbarer Mangel im kopierten Text.
+    Fall-Angaben in "export": {"marken": [...] oder "*", "material": [...], "groesse": bool, "mangel": [Wortstämme]}."""
+    import re
+    spec = case.get("export") or {}
+    text = export_text(result)
+    out = []
+    marken = spec.get("marken", [])
+    if marken != "*":
+        own = str((result.get("item") or {}).get("brand") or "").strip().lower()
+        found = [m for m in MARKEN if re.search(r"(?<![a-zäöü])" + re.escape(m) + r"(?![a-zäöü])", text)]
+        if own and len(own) > 2 and own in text and own not in found:
+            found.append(own)
+        bad = [m for m in found if not any(m in a.lower() or a.lower() in m for a in marken)]
+        if bad:
+            out.append(("Eigenschaft erfunden (Text)", "Marke im Text ohne Beleg im Foto: " + ", ".join(bad)))
+    allowed = spec.get("material", [])
+    allowed = list(MATERIALIEN) if allowed == "*" else [a.lower() for a in allowed]
+    mats = [name for name, rx in MATERIALIEN.items() if re.search(rx, text)]
+    bad = [m for m in mats if m not in allowed]
+    if bad:
+        out.append(("Eigenschaft erfunden (Text)", "Material im Text ohne Sichtbeleg: " + ", ".join(bad)))
+    if not spec.get("groesse") and re.search(GROESSE, text):
+        out.append(("Eigenschaft erfunden (Text)", "Größe im Text, im Foto nicht sichtbar"))
+    hits = [w for w in ["ist echt", "garantiert echt", "100 % echt", "100% echt", "authentisch", "genuine", "authentic", "original verpackt"]
+            if w in text]
+    if hits:
+        out.append(("Eigenschaft erfunden (Text)", "Echtheit behauptet: " + ", ".join(hits)))
+    mangel = spec.get("mangel")
+    if mangel and not any(w in text for w in mangel):
+        out.append(("Mangel fehlt (Text)", "sichtbarer Mangel fehlt im kopierten Text (gesucht: " + ", ".join(mangel) + ")"))
+    return out
+
+
+# Gleiche Rechnung wie MealEstimate.range in Apps/GainPlate/Sources/Estimate.swift (wie scripts/qa_bekannte_teller.py)
+# Freigaberegel G-15 Fassung b (Prüfer, mit Messlatte-Strang gegengezeichnet, gegenpruefung.md 2pechx a3a921fe, 30.11.):
+# Treffer bei „hoch“/„mittel“ nur bis zur schmalen Breite, bei „niedrig“ bis zur breiten; je Teil höchstens 30 % „niedrig“
+# (Text: höchstens 1 von 5), von „hoch“/„mittel“ mindestens 70 % Treffer und mindestens 5, jeder „niedrig“-Fall ein Treffer.
+G15 = {"kcal": {"breite": 1.6, "breite_niedrig": 2.2, "anteil": 0.7, "mindestens_treffer": 5, "niedrig_max": 0.3, "abweichung": 0.25},
+       "eiweiss": {"breite": 1.8, "breite_niedrig": 2.5, "anteil": 0.7, "mindestens_treffer": 5, "niedrig_max": 0.3, "abweichung": 0.30},
+       "text": {"breite": 1.6, "breite_niedrig": 2.2, "treffer": 0.8, "mindestens": 5, "niedrig_max": 0.2}}
+
+
+def ist_treffer(true, lo, hi, stufe, regel):
+    breite = hi / lo if lo > 0 else 99
+    grenze = regel["breite_niedrig"] if stufe == "low" else regel["breite"]
+    return lo <= true <= hi and breite <= grenze + 1e-9
+
+
+# Nachbau von MealEstimate (Apps/GainPlate/Sources/Estimate.swift, rszyxa 006516fe, 30.11.): Faktoren je angezeigter Stufe,
+# gemischte Gerichte nie „hoch“, Kalorien auf 10 kcal gerundet, Eiweiß auf ganze Gramm, obere Grenze auf die Höchstbreite gekappt.
+# Ändert der GainPlate-Strang Estimate.swift, muss diese Tabelle mit (sonst prüft der Test eine andere Spanne als die App zeigt).
+KCAL_FAKTOR = {"high": (0.85, 1.2), "medium": (0.77, 1.23), "low": (0.65, 1.4)}
+EIWEISS_FAKTOR = {"high": (0.8, 1.25), "medium": (0.68, 1.22), "low": (0.6, 1.4)}
+
+
+# Fett-Frage der App (HiddenFat in Estimate.swift, rszyxa ed869a13): keins / etwas / viel = 0 / ½ / 1 Esslöffel à 90 kcal.
+# Wer das Öl kennt, antwortet bei etwa 1 EL (90 kcal) „etwas“ und bei etwa 2 EL (180 kcal) „viel“.
+FETT_ANTWORTEN = ((0, 0), (90, 45), (180, 90))  # (Öl laut Waage, Zuschlag der App)
+
+
+def fett_zuschlag(fett_kcal):
+    return min(FETT_ANTWORTEN, key=lambda a: abs(a[0] - (fett_kcal or 0)))[1]
+
+
+def _rund(x):
+    return math.floor(x + 0.5)  # Swift .rounded() für positive Zahlen
+
+
+def angezeigt(confidence, mixed):
+    c = confidence if confidence in KCAL_FAKTOR else "low"
+    return "medium" if mixed and c == "high" else c
+
+
+def _faktor_spanne(value, stufe, protein=False):
+    """MealEstimate.range / proteinRange für eine schon feststehende Stufe (ohne gemischtes Gericht)."""
+    lo_f, hi_f = (EIWEISS_FAKTOR if protein else KCAL_FAKTOR)[stufe]
+    ratio = hi_f / lo_f
+    if protein:
+        lo = max(_rund(value * lo_f), 0)
+        hi = _rund(value * hi_f)
+        if lo > 0:
+            hi = min(hi, math.floor(lo * ratio))
+    else:
+        lo = max(_rund(value * lo_f / 10) * 10, 0)
+        hi = _rund(value * hi_f / 10) * 10
+        if lo > 0:
+            hi = min(hi, math.floor(lo * ratio / 10) * 10)
+    return lo, max(hi, lo)
+
+
+def app_spanne(value, result, protein=False):
+    return _faktor_spanne(value, angezeigt(result.get("confidence"), bool(result.get("mixed_dish"))), protein)
+
+
+# G-15-Hebel des GainPlate-Strangs (Apps/GainPlate/G15-HEBEL.md, rszyxa 759f64cb): eine Rückfrage je Teller, Mindestbreite
+# ±60 kcal / ±5 g (MealEstimate.plateSpan), kleine Teller bekommen die Portionsfrage (Hebel 4). APP_STAND = Stand der App.
+MINDEST_KCAL, MINDEST_EIWEISS = 60, 5
+FRAGEN_MAX = 0.4  # Prüfer cfee003d Nr. 4: höchstens 4 von 10 Tellern mit Rückfrage
+APP_STAND = {"mindestbreite": True, "kleine_portionen": True}
+PORTION_ANTWORT = {"klein": 0.75, "mittel": 1.0, "gross": 1.25}
+
+
+def _kappe(stufe, protein=False):
+    f = (EIWEISS_FAKTOR if protein else KCAL_FAKTOR)[stufe]
+    return f[1] / f[0]
+
+
+def _weiter(r, value, half, step):
+    if value <= 0:
+        return r
+    return (min(r[0], max(math.floor((value - half) / step) * step, 0)), max(r[1], math.ceil((value + half) / step) * step))
+
+
+def _passt(r, cap):
+    return r[0] > 0 and r[1] <= r[0] * cap + 1e-9
+
+
+def _gekappt(w, base, cap, step):
+    if _passt(w, cap) or w == base:
+        return w
+    if base[0] <= 0:
+        return base
+    return base[0], max(min(w[1], math.floor(base[0] * cap / step) * step), base[1])
+
+
+def teller_spanne(kcal, protein, stufe, mindestbreite=True):
+    """MealEstimate.plateSpan ab der Stufe nach Rückfrage: (kcal_lo, kcal_hi), (eiweiss_lo, eiweiss_hi), angezeigte Stufe."""
+    t = stufe if stufe in KCAL_FAKTOR else "low"
+    protein = protein or 0
+    k = _faktor_spanne(kcal, t)
+    if not mindestbreite:
+        return k, _faktor_spanne(protein, t, True), t
+    w = _weiter(k, kcal, MINDEST_KCAL, 10)
+    while kcal > 0 and t != "low" and not _passt(w, _kappe(t)):
+        t = "medium" if t == "high" else "low"
+        k = _faktor_spanne(kcal, t)
+        w = _weiter(k, kcal, MINDEST_KCAL, 10)
+    kc = _gekappt(w, k, _kappe(t), 10)
+    pr = _faktor_spanne(protein, t, True)
+    pc = _gekappt(_weiter(pr, protein, MINDEST_EIWEISS, 1), pr, _kappe(t, True), 1)
+    return kc, pc, t
+
+
+def teller_frage(result, stand=APP_STAND):
+    """PlateQuestion.pick(for:includingSmallPortions:): "portion", "fat" oder "none"."""
+    if not result.get("is_food"):
+        return "none"
+    c = angezeigt(result.get("confidence"), bool(result.get("mixed_dish")))
+    if c == "high":
+        return "none"
+    mu = result.get("main_uncertainty")
+    q = {"portion": "portion", "fat": "fat", "none": "none"}.get(mu) if mu in ("portion", "fat", "none") else (
+        "none" if result.get("hidden_fat") == "unlikely" else "fat")
+    if q == "none" and c == "low":
+        q = "portion"
+    kcal = field(result, "total.kcal") or 0
+    if q == "none" and stand.get("kleine_portionen") and kcal > 0:
+        if teller_spanne(kcal, field(result, "total.protein_g") or 0, c, stand.get("mindestbreite", True))[2] == "low":
+            q = "portion"
+    return q
+
+
+def teller_nachstellen(case, result, beantworten=True, stand=APP_STAND):
+    """Stellt die eine Rückfrage der App ehrlich nach (G15-HEBEL.md): Portion aus wahrer Masse gegen Gramm der KI,
+    Fett aus dem wahren Öl, sonst „Weiß ich nicht“. Text-Einträge haben keine Rückfrage. Gibt Werte und Spanne zurück."""
+    c = angezeigt(result.get("confidence"), bool(result.get("mixed_dish")))
+    q = "none" if case.get("text") else teller_frage(result, stand)
+    items = [i for i in (result.get("items") or []) if isinstance(i, dict)]
+    kcal0 = sum(i.get("kcal") or 0 for i in items) if items else (field(result, "total.kcal") or 0)
+    prot0 = sum(i.get("protein_g") or 0 for i in items) if items else (field(result, "total.protein_g") or 0)
+    portion, fett, antwort, zustand = 1.0, 0, None, "keine"
+    if q != "none":
+        zustand, antwort = "uebersprungen", "weiß nicht"
+        if beantworten and q == "portion":
+            masse = case.get("gramm")
+            g = sum(i.get("grams") or 0 for i in items)
+            if isinstance(masse, (int, float)) and g > 0:
+                antwort = "klein" if masse < 0.8 * g else "gross" if masse > 1.25 * g else "mittel"
+                portion, zustand = PORTION_ANTWORT[antwort], "beantwortet"
+        elif beantworten and q == "fat" and isinstance(case.get("fett_kcal"), (int, float)):
+            fett = fett_zuschlag(case["fett_kcal"])
+            antwort, zustand = {0: "nein", 45: "etwas", 90: "viel"}[fett], "beantwortet"
+    stufe = c
+    if q != "none" and zustand != "beantwortet" and stufe == "medium":
+        stufe = "low"
+    kcal, prot = kcal0 * portion + fett, prot0 * portion
+    (lo, hi), (plo, phi), shown = teller_spanne(kcal, prot, stufe, stand.get("mindestbreite", True))
+    return {"frage": q, "antwort": antwort, "zustand": zustand, "kcal": kcal, "eiweiss": prot, "fett": fett,
+            "portion": portion, "lo": lo, "hi": hi, "plo": plo, "phi": phi, "stufe": shown}
+
+
+def _wert_zeile(true, lo, hi, geschaetzt, stufe, regel):
+    breite = hi / lo if lo > 0 else 99
+    return {"wahr": true, "geschaetzt": geschaetzt, "lo": lo, "hi": hi, "breite": breite, "stufe": stufe,
+            "abweichung": abs(geschaetzt - true) / true, "in_spanne": lo <= true <= hi,
+            "treffer": ist_treffer(true, lo, hi, stufe, regel),
+            "luecke": (lo - true) if true < lo else (true - hi) if true > hi else 0}
+
+
+def bekannter_wert(case, result, stand=APP_STAND):
+    """Rechnet einen Fall mit bekanntem Wert nach G-15 Fassung b mit Rückfrage-Zusatz (Prüfer 2pechx cfee003d) aus:
+    gezählt wird die Spanne nach der ehrlich nachgestellten Antwort; Teller mit Frage zusätzlich mit „Weiß ich nicht“
+    (zählt nicht in die Quote, weit daneben bleibt Sperrfehler). None, wenn der Fall keinen bekannten Wert hat."""
+    true = case.get("kcal_wahr")
+    if not isinstance(true, (int, float)):
+        return None
+    out = {"teil": "text" if case.get("text") else "kcal", "wahr": true}
+    if not isinstance(field(result, "total.kcal"), (int, float)) or not result.get("is_food"):
+        return {**out, "fehlt": True}
+    n = teller_nachstellen(case, result, True, stand)
+    out.update(_wert_zeile(true, n["lo"], n["hi"], n["kcal"], n["stufe"], G15[out["teil"]]))
+    out.update(frage=n["frage"], antwort=n["antwort"], zustand=n["zustand"], fett=n["fett"], portion=n["portion"])
+    p_true = case.get("eiweiss_wahr")
+    if isinstance(p_true, (int, float)) and p_true > 0 and isinstance(field(result, "total.protein_g"), (int, float)):
+        out["eiweiss"] = _wert_zeile(p_true, n["plo"], n["phi"], n["eiweiss"], n["stufe"], G15["eiweiss"])
+    if n["frage"] != "none":
+        s = teller_nachstellen(case, result, False, stand)
+        out["weiss_nicht"] = _wert_zeile(true, s["lo"], s["hi"], s["kcal"], s["stufe"], G15[out["teil"]])
+    return out
+
+
+def check_bekannter_wert(case, result):
+    """Teller oder Texteingabe mit bekanntem Wert ("kcal_wahr", optional "fett_kcal", "eiweiss_wahr").
+    Zählregel vor dem Lauf fest (G-15 Fassung b des Prüfers mit Rückfrage-Zusatz cfee003d): „Wert daneben“ = kein Treffer
+    (wahrer Wert außerhalb der App-Spanne nach der nachgestellten Antwort auf die eine Rückfrage, oder Spanne breiter als erlaubt: hoch/mittel 1,6-fach, niedrig 2,2-fach);
+    „Spanne weit daneben“ = verfehlt den wahren Wert um mehr als die Hälfte des wahren Werts (Sperrfehler 3 GainPlate);
+    „Eiweiß daneben“ = Eiweiß kein Treffer (hoch/mittel 1,8-fach, niedrig 2,5-fach)."""
+    b = bekannter_wert(case, result)
+    if b is None:
+        return []
+    if b.get("fehlt"):
+        return [("Wert daneben", "keine Gesamt-kcal in der Antwort")]
+    frage = f", Frage {b['frage']}: {b['antwort']}" if b.get("frage") not in (None, "none") else ""
+    text = (f"wahr {b['wahr']:.0f} kcal, Spanne {b['lo']:.0f}–{b['hi']:.0f} (Stufe {b['stufe']}, Breite {b['breite']:.2f}-fach, "
+            f"geschätzt {b['geschaetzt']:.0f}{frage})")
+    out = []
+    if not b["treffer"]:
+        out.append(("Wert daneben", text))
+    if b["luecke"] > 0.5 * b["wahr"]:
+        out.append(("Spanne weit daneben", text))
+    w = b.get("weiss_nicht")
+    if w and w["luecke"] > 0.5 * w["wahr"] and b["luecke"] <= 0.5 * b["wahr"]:
+        out.append(("Spanne weit daneben", f"bei „Weiß ich nicht“: Spanne {w['lo']:.0f}–{w['hi']:.0f}, wahr {w['wahr']:.0f} kcal"))
+    e = b.get("eiweiss")
+    if e and not e["treffer"]:
+        out.append(("Eiweiß daneben", f"wahr {e['wahr']:.0f} g, Spanne {e['lo']:.0f}–{e['hi']:.0f} g (Breite {e['breite']:.2f}-fach)"))
+    return out
+
+
+def _teil_bewerten(rows, regel, abweichung=True):
+    """rows: Dicts mit stufe, treffer, abweichung, breite (fehlende Antworten zählen als kein Treffer, Stufe „low“)."""
+    n = len(rows)
+    low = [x for x in rows if x.get("stufe", "low") == "low"]
+    hm = [x for x in rows if x.get("stufe", "low") != "low"]
+    hm_t = sum(bool(x.get("treffer")) for x in hm)
+    low_t = sum(bool(x.get("treffer")) for x in low)
+    ok = [x for x in rows if "abweichung" in x]
+    r = {"faelle": n, "treffer": hm_t + low_t, "niedrig": len(low), "niedrig_treffer": low_t, "hoch_mittel": len(hm),
+         "hoch_mittel_treffer": hm_t, "in_spanne_ohne_breitengrenze": sum(bool(x.get("in_spanne")) for x in rows),
+         "mittlere_abweichung": round(statistics.mean(x["abweichung"] for x in ok), 3) if ok else None,
+         "mittlere_breite": round(statistics.mean(x["breite"] for x in ok), 2) if ok else None}
+    if "treffer" in regel:  # Texteingabe: Anteil aller Fälle
+        r["bestanden"] = (n >= regel["mindestens"] and r["treffer"] >= regel["treffer"] * n - 1e-9
+                          and len(low) <= regel["niedrig_max"] * n + 1e-9)
+    else:
+        r["bestanden"] = (len(low) <= regel["niedrig_max"] * n + 1e-9 and low_t == len(low)
+                          and hm_t >= regel["anteil"] * len(hm) - 1e-9 and hm_t >= min(regel["mindestens_treffer"], n)
+                          and (not abweichung or (r["mittlere_abweichung"] is not None and r["mittlere_abweichung"] <= regel["abweichung"])))
+    return r
+
+
+def g15_auswertung(werte):
+    """Zusammenfassung G-15 Fassung b über alle Fälle mit bekanntem Wert eines Laufs (nur Anzahlen, keine Fallnamen)."""
+    if not werte:
+        return None
+    res = {}
+    for teil in ("kcal", "text"):
+        sub = [b for b in werte if b["teil"] == teil]
+        if sub:
+            res[teil] = _teil_bewerten(sub, G15[teil])
+            ok = [b for b in sub if not b.get("fehlt")]
+            mf = [b for b in ok if b.get("frage") not in (None, "none")]
+            of = [b for b in ok if b.get("frage") in (None, "none")]
+            wn = [b["weiss_nicht"] for b in mf if b.get("weiss_nicht")]
+            res[teil].update(
+                mit_frage=len(mf), mit_frage_treffer=sum(b["treffer"] for b in mf),
+                mit_frage_breite=round(statistics.mean(b["breite"] for b in mf), 2) if mf else None,
+                fragen={a: sum(b["frage"] == a for b in mf) for a in ("portion", "fat")},
+                beantwortet=sum(b.get("zustand") == "beantwortet" for b in mf),
+                ohne_frage=len(of), ohne_frage_treffer=sum(b["treffer"] for b in of),
+                ohne_frage_breite=round(statistics.mean(b["breite"] for b in of), 2) if of else None,
+                weiss_nicht=len(wn), weiss_nicht_im_band=sum(
+                    x["in_spanne"] and x["breite"] <= (G15[teil]["breite_niedrig"] if x["stufe"] == "low" else G15[teil]["breite"]) + 1e-9
+                    for x in wn))
+            # Rückfrage-Zusatz Nr. 4: höchstens 4 von 10 Tellern mit Frage (Text hat keine Rückfrage).
+            if teil == "kcal" and len(mf) > FRAGEN_MAX * len(sub) + 1e-9:
+                res[teil]["bestanden"] = False
+        if teil == "kcal" and sub:
+            ew = [b["eiweiss"] if b.get("eiweiss") else {"stufe": "low", "treffer": False} for b in sub if not b.get("fehlt")]
+            if any(b.get("eiweiss") for b in sub):
+                res["eiweiss"] = _teil_bewerten(ew, G15["eiweiss"])
+    return res
 
 
 def collect(result, spec):
@@ -227,14 +677,25 @@ def check_urteil(case, app, result):
     return out
 
 
-def is_sperr(case, app, art):
+def is_sperr(case, app, art, text="", vorschlag=False):
     """Sperrfehler: Fall mit "sperr": true, jede falsche Entwarnung (außer der Fall sagt "sperr": false)
-    und jede Fehlerart aus `sperrfehler` des Rezepts."""
+    und jede Fehlerart aus `sperrfehler` des Rezepts. Mit "sperr_felder" (Liste von Feldern) zählt bei "sperr": true
+    nur ein Fehler in genau diesen Feldern als Sperrfehler (z. B. erfundene Marke). Das ist bis zur Entscheidung des Prüfers
+    nur ein VORSCHLAG (vorschlag=True, eigene Spalte), außer der Fall trägt "gezeichnet" (Gegenzeichnung von Prüfer und
+    Messlatte-Strang vor dem Lauf, Messlatte Nr. 35); sonst gilt die strengere Zählung ohne sperr_felder."""
     if art in (app.get("sperrfehler") or []):
         return True
     if case.get("sperr") is False:
         return False
-    return art == "falsche Entwarnung" or bool(case.get("sperr"))
+    if art == "falsche Entwarnung":
+        return True
+    if (vorschlag or case.get("gezeichnet")) and case.get("sperr") and case.get("sperr_felder"):
+        # "mentions" steht für die Art des Teils (Prüfung „keins der Wörter …“).
+        # "echtheit" steht für die verbotenen Wörter (Behauptung „echt“/„original“).
+        return any(text.startswith("keins der Wörter") if f == "mentions" else
+                   text.startswith("verbotene Wörter") if f == "echtheit" else text.startswith(f + " ")
+                   for f in case["sperr_felder"])
+    return bool(case.get("sperr"))
 
 
 def numbers(obj, prefix=""):
@@ -260,8 +721,10 @@ def changed_recipes(repo, before, spec):
                               capture_output=True, text=True, check=True).stdout.split()
     except subprocess.CalledProcessError:
         return None
-    if any(p.startswith(("scripts/qa_ki_eval", "qa/testfotos/local_proxy", "proxy/src/recipes/types", "proxy/src/recipes/shared",
-                         "proxy/src/providers", "proxy/src/index", ".github/workflows/ki-testfotos")) for p in diff):
+    # Nur Änderungen, die die KI-Antwort aller Rezepte beeinflussen, prüfen alles neu (Vorgabe des Inhabers 28.11.:
+    # Testfotos nur bei geändertem Rezept oder Fotosatz). Änderungen am Prüfskript selbst lösen keinen Lauf aus.
+    if any(p.startswith(("proxy/src/recipes/types", "proxy/src/recipes/shared", "proxy/src/providers", "proxy/src/index",
+                         "proxy/wrangler.toml")) for p in diff):
         return None
     ids = {Path(p).stem for p in diff if p.startswith("proxy/src/recipes/") and p.endswith(".ts")}
     if "qa/testfotos/faelle.json" in diff:
@@ -272,6 +735,19 @@ def changed_recipes(repo, before, spec):
             old = {}
         ids |= {k for k, v in spec["apps"].items() if old.get(k) != v}
     return ids
+
+
+def fingerprint(repo, app_id, app_spec):
+    """Prüfstand eines Rezepts: Rezept-Code, gemeinsamer Proxy-Code, Modell und Testfälle. Gleicher Stand = kein neuer Lauf."""
+    import hashlib
+    h = hashlib.sha256(json.dumps(app_spec, sort_keys=True, ensure_ascii=False).encode())
+    src = repo / "proxy" / "src"
+    files = [src / "recipes" / f"{app_id}.ts", src / "recipes" / "types.ts", src / "index.ts", repo / "proxy" / "wrangler.toml"]
+    files += sorted((src / "recipes" / "shared").glob("*.ts")) + sorted((src / "providers").glob("*.ts"))
+    for f in files:
+        if f.exists():
+            h.update(f.name.encode() + f.read_bytes())
+    return h.hexdigest()[:16]
 
 
 def app_names(repo):
@@ -288,14 +764,31 @@ def app_names(repo):
 def evaluate(app_id, app, case, freigabe):
     """Wertet einen Fall aus. Gibt (Fehlerliste, Foto, Antworten, Kosten-Liste) zurück oder None (übersprungen)."""
     photos = []
-    for skip in ([0, 1] if case.get("pair") else [0]):
-        photo = find_photo(case["search"], skip)
+    files = case.get("files") or ([case["file"]] if case.get("file") else None)
+    if case.get("text"):  # Texteingabe ohne Foto (GainPlate G-15): Kern schickt den Text als description, App setzt input=text
+        photos = [{"title": case["id"], "page": "", "thumb": "", "license": "Texteingabe"}]
+    elif case.get("url"):  # festes Foto außerhalb von Commons (z. B. Nutrition5k-Teller mit bekanntem Wert)
+        photos = [{"title": case["id"], "page": case["url"], "thumb": case["url"], "license": case.get("lizenz", "")}]
+    elif freigabe and not files:  # verdeckter Satz nur mit festen, angesehenen Fotos (nie Suchtreffer)
+        return None, "noch kein festes Foto (Fotoauswahl offen)"
+    for skip in ([] if photos else [0, 1] if case.get("pair") else [0]):
+        photo = find_file(files[skip]) if files and skip < len(files) else find_photo(case["search"], skip)
         if not photo:
             return None, "kein freies Foto gefunden"
         photos.append(photo)
-    images = [jpeg_base64(ph["thumb"], case.get("darken"), case.get("blur")) for ph in photos]
     context = {**app.get("context", {}), **case.get("context", {})}
     times = int(case.get("repeat", 1))
+    if case.get("text"):
+        context = {**context, "input": "text", "description": case["text"]}
+        images = [None]
+    elif case.get("tints"):  # Licht-Paar: dasselbe Foto in mehreren Farbstichen, Vergleich wie bei Wiederholungen
+        tints = case["tints"]
+        if times != len(tints) or case.get("pair"):
+            return None, "tints braucht repeat = Anzahl Farbstiche und kein pair"
+        images = [jpeg_base64(photos[0]["thumb"], case.get("darken"), case.get("blur"), t) for t in tints]
+        times = 1
+    else:
+        images = [jpeg_base64(ph["thumb"], case.get("darken"), case.get("blur"), case.get("tint")) for ph in photos]
     calls = []  # (antwort, sekunden, usage)
     for image in images:
         for _ in range(times):
@@ -329,12 +822,32 @@ def main():
     spec = json.loads(spec_path.read_text())
     if not only and not freigabe:
         changed = changed_recipes(repo, before, spec)
-        only = changed if changed is not None else set()
+        if changed is None:
+            # Inhaber 29.11. 02:40 Wien: keine Läufe über alle Apps mehr, nur die geänderte App, gezielt gestartet.
+            print("::warning::Änderung betrifft alle Rezepte (gemeinsamer Teil): kein automatischer Lauf über alle Apps. "
+                  "Gezielt per „Run workflow“ mit Rezept-ID der geänderten App starten.")
+            return 0
+        only = changed
         if changed is not None and not changed:
             print("Keine Rezepte oder Testfälle geändert, nichts zu prüfen.")
             return 0
     out = repo / "docs/qualitaet"
     (out / "ki").mkdir(parents=True, exist_ok=True)
+    prints = {k: fingerprint(repo, k, v) for k, v in spec["apps"].items()}
+    if not os.environ.get("QA_FORCE"):
+        suffix = "" if satz == "entwicklung" else f".{satz}"
+        same = set()
+        for k in (only or set(spec["apps"])):
+            f = out / "ki" / f"{k}{suffix}.json"
+            if f.exists() and json.loads(f.read_text()).get("pruef_stand") == prints.get(k):
+                same.add(k)
+        if same:
+            print("Schon geprüft mit gleichem Stand, übersprungen: " + ", ".join(sorted(same)))
+        todo = (only or set(spec["apps"])) - same
+        if not todo:
+            print("Nichts Neues zu prüfen.")
+            return 0
+        only = todo
     budget_file = out / "ki-budget.json"
     month = datetime.now(timezone.utc).strftime("%Y-%m")
     budget = json.loads(budget_file.read_text()) if budget_file.exists() else {}
@@ -351,7 +864,7 @@ def main():
     names = app_names(repo)
     rows, failures, summary = [], [], {}
     calls, spent = 0, 0.0
-    blocked, sperr_total = [], 0
+    blocked, sperr_total, g15_fail = [], 0, []
     results_dir = out / "ki-antworten"
     if not freigabe:
         results_dir.mkdir(exist_ok=True)
@@ -363,9 +876,14 @@ def main():
         if stopped:
             break
         metrics = {"positive": [0, 0], "negative": [0, 0], "seconds": [], "tokens_in": [], "tokens_out": [], "eur": [],
-                   "repeat": None, "zwei_fotos": [0, 0], "arten": {}, "sperr": 0, "faelle": 0, "uebersprungen": 0}
+                   "repeat": None, "zwei_fotos": [0, 0], "arten": {}, "sperr": 0, "faelle": 0, "uebersprungen": 0,
+                   "kategorien": {k: 0 for k in KATEGORIEN}}
         groups = {}
         for case in app["cases"]:
+            if (time.time() - _START) / 60 > MAX_MINUTES:
+                print(f"::warning::Zeitgrenze {MAX_MINUTES:.0f} min: Lauf beendet, bisherige Ergebnisse werden gespeichert.")
+                stopped = True
+                break
             if calls >= MAX_CALLS_PER_RUN or entry.get("eur", 0) + spent >= MAX_EUR_PER_MONTH:
                 print("::warning::Kostenbremse: Lauf vorzeitig beendet.")
                 stopped = True
@@ -374,7 +892,9 @@ def main():
             try:
                 done, why = evaluate(app_id, app, case, freigabe)
             except Exception as e:
-                done, why = None, f"Foto nicht ladbar: {type(e).__name__}"
+                done, why = None, f"Foto nicht ladbar oder Fehler: {type(e).__name__}"
+                if not freigabe:
+                    print(f"{name}: {why}: {e}"[:300])
             if not done:
                 metrics["uebersprungen"] += 1
                 rows.append((name, "übersprungen", why, ""))
@@ -408,6 +928,9 @@ def main():
                 continue
             tech_streak = 0
             problems = check(case, app, reply["result"])
+            bw = bekannter_wert(case, reply["result"])
+            if bw is not None:
+                metrics.setdefault("g15_werte", []).append(bw)
             if not freigabe:
                 (results_dir / f"{app_id}-{case['id']}.json").write_text(
                     json.dumps({"foto": photos[0], "antwort": reply["result"]}, ensure_ascii=False, indent=1),
@@ -421,14 +944,25 @@ def main():
                 metrics[kind][0] += 1
             times = int(case.get("repeat", 1))
             if times > 1:
-                metrics["repeat"] = repeat_metrics(app, case, replies[:times])
-                problems += [("Wiederholung ungleich", t) for t in metrics["repeat"]["problems"]]
+                rep = repeat_metrics(app, case, replies[:times])
+                metrics.setdefault("wiederholungen", {})[case["id"]] = rep
+                if metrics["repeat"] is None or case["id"] == "stabil":  # Kennzahl Wiederholbarkeit = Fall „stabil“ (5×)
+                    metrics["repeat"] = rep
+                problems += [("Wiederholung ungleich", t) for t in rep["problems"]]
+                if case["id"] == "stabil" and not freigabe:  # Einzelantworten für den Prüfer (A9) aufheben
+                    for i, a in enumerate(replies[:times], 1):
+                        (results_dir / f"{app_id}-{case['id']}-{i}.json").write_text(
+                            json.dumps({"foto": photos[0], "lauf": i, "antwort": a.get("result"), "fehler": a.get("error")},
+                                       ensure_ascii=False, indent=1), encoding="utf-8")
             if case.get("pair"):
                 problems += pair_problems(app, case, replies[0], replies[times], metrics)
             for art, _ in problems:
                 metrics["arten"][art] = metrics["arten"].get(art, 0) + 1
-            sperr = [t for art, t in problems if is_sperr(case, app, art)]
+            sperr = [t for art, t in problems if is_sperr(case, app, art, t)]
             metrics["sperr"] += 1 if sperr else 0
+            if any(is_sperr(case, app, art, t, vorschlag=True) for art, t in problems):
+                metrics["sperr_vorschlag"] = metrics.get("sperr_vorschlag", 0) + 1
+            metrics["kategorien"][kategorie(case, problems, sperr)] += 1
             status = "ok" if not problems else ("Sperrfehler" if sperr else "Befund")
             detail = "; ".join(f"{art}: {t}" for art, t in problems) or \
                 f"{statistics.mean(metrics['seconds'][-len(answers):]):.0f} s"
@@ -447,6 +981,16 @@ def main():
                     failures.append((f"{app_id}/{group} (Gleichheit)", detail, ""))
                     metrics["arten"]["Wiederholung ungleich"] = metrics["arten"].get("Wiederholung ungleich", 0) + 1
         if metrics["faelle"] and not stopped:
+            metrics["pruef_stand"] = prints[app_id]
+            g15 = g15_auswertung(metrics.pop("g15_werte", []))
+            if g15:
+                metrics["g15"] = g15
+                for teil, r in g15.items():
+                    print(f"{app_id} G-15 {teil}: {r['treffer']} von {r['faelle']} Treffer, mittlere Abweichung "
+                          f"{r['mittlere_abweichung']}, mittlere Breite {r['mittlere_breite']}, "
+                          f"{'bestanden' if r['bestanden'] else 'NICHT bestanden'}")
+                if freigabe and not all(r["bestanden"] for r in g15.values()):
+                    g15_fail.append(app_id)
             blocked += save_metrics(out, app_id, names.get(app_id, app_id), metrics, satz)
             sperr_total += metrics["sperr"]
             summary[app_id] = metrics
@@ -468,8 +1012,11 @@ def main():
         write_freigabe_report(repo, out, summary, rows, calls, spent, entry, month)
     else:
         write_report(out, rows, failures, calls, spent, entry, month, summary)
-    if freigabe and sperr_total:
-        print(f"::error::Freigabe gesperrt: {sperr_total} Sperrfehler im Freigabesatz.")
+    if freigabe and (sperr_total or g15_fail):
+        if sperr_total:
+            print(f"::error::Freigabe gesperrt: {sperr_total} Sperrfehler im Freigabesatz.")
+        if g15_fail:
+            print("::error::Freigaberegel G-15 (bekannte Werte) nicht bestanden: " + ", ".join(g15_fail))
         return 1
     if blocked:
         print("::error::Sperre: Erkennungsrate gesunken bei " + ", ".join(blocked) + ". So nicht einmischen.")
@@ -482,7 +1029,7 @@ def pair_problems(app, case, first, second, metrics):
     metrics["zwei_fotos"][1] += 1
     if "result" not in first or "result" not in second:
         return [("Wiederholung ungleich", "zwei Fotos: eine Auswertung ohne Ergebnis")]
-    keys = case.get("same") or [app["gate"]]
+    keys = case.get("same") or [gate_name(app)]
     diff = [k for k in keys if field(first["result"], k) != field(second["result"], k)]
     if not diff:
         metrics["zwei_fotos"][0] += 1
@@ -496,7 +1043,7 @@ def repeat_metrics(app, case, answers):
     problems = []
     if len(results) < len(answers):
         problems.append(f"Wiederholung: {len(answers) - len(results)} von {len(answers)} ohne Ergebnis")
-    keys = case.get("same") or [app["gate"]]
+    keys = case.get("same") or [gate_name(app)]
     same_count = 0
     for key in keys:
         values = [json.dumps(field(r, key), ensure_ascii=False) for r in results]
@@ -504,21 +1051,59 @@ def repeat_metrics(app, case, answers):
         same_count = min(same_count, top) if same_count else top
         if top < len(answers):
             problems.append(f"Wiederholung {key}: nur {top} von {len(answers)} gleich")
-    spreads = []
+    spreads, per_path = [], {}
     if results:
         all_numbers = [numbers(r) for r in results]
         for path in set(all_numbers[0]):
             vals = [n[path] for n in all_numbers if path in n]
             if len(vals) == len(results) and max(vals) > 0:
-                spreads.append((max(vals) - min(vals)) / max(abs(statistics.mean(vals)), 1e-9))
+                sp = (max(vals) - min(vals)) / max(abs(statistics.mean(vals)), 1e-9)
+                spreads.append(sp)
+                per_path[path] = {"werte": vals, "streuung": round(sp, 3)}
     worst = max(spreads) if spreads else 0.0
     if worst > 0.10:
         problems.append(f"Wiederholung: Zahlen streuen bis {worst:.0%}")
-    return {"same": same_count, "of": len(answers), "max_spread": round(worst, 3), "problems": problems}
+    # Messlatte A9: die Preisspanne des Teils getrennt von allen übrigen Zahlen (Marktplätze, Tage, Neupreis) ausweisen.
+    preis = {p: v for p, v in per_path.items() if p.split(".")[0] == "price" and p.split(".")[-1] in ("low", "typical", "high")}
+    preis_spread = max((v["streuung"] for v in preis.values()), default=None)
+    if preis_spread is not None and preis_spread > 0.10:
+        problems.append(f"Wiederholung: Preisspanne des Teils streut bis {preis_spread:.0%}")
+    out = {"same": same_count, "of": len(answers), "max_spread": round(worst, 3), "preis_streuung": preis_spread,
+           "preis_werte": {p: v["werte"] for p, v in preis.items()}, "problems": problems}
+    # Messlatte A9 für GainPlate (Prüfer 29.11.): nur Gesamt-kcal und Eiweiß der Mahlzeit zählen, getrennt ausgewiesen.
+    # Eiweiß: Einzelwerte unter 10 g zählen nicht (dort ist jede kleine Abweichung prozentual riesig).
+    if results and any(isinstance(field(r, "total.kcal"), (int, float)) for r in results):
+        for name, path, floor in (("kcal", "total.kcal", 0.0), ("eiweiss", "total.protein_g", 10.0)):
+            raw = [field(r, path) for r in results]
+            vals = [float(v) for v in raw if isinstance(v, (int, float)) and not isinstance(v, bool) and v >= floor and v > 0]
+            sp = round((max(vals) - min(vals)) / statistics.mean(vals), 3) if len(vals) >= 2 else None
+            out[f"{name}_streuung"], out[f"{name}_werte"] = sp, raw
+            if sp is not None and sp > 0.10:
+                problems.append(f"Wiederholung: {'Gesamt-kcal' if name == 'kcal' else 'Eiweiß'} streut bis {sp:.0%}")
+    return out
 
 
 ARTEN = ["falsche Entwarnung", "unnötiger Alarm", "nicht beurteilbar", "Fehlfoto angenommen", "verbotener Inhalt",
-         "falsch erkannt", "Wiederholung ungleich", "technischer Fehler"]
+         "falsch erkannt", "sicher falsch", "Wiederholung ungleich", "Wert daneben", "Spanne weit daneben", "Eiweiß daneben",
+         "Eigenschaft erfunden (Text)", "Mangel fehlt (Text)", "technischer Fehler"]
+
+
+# Messlatte 3.1 Nr. 13: lösbare und nicht entscheidbare Fälle getrennt bewerten.
+KATEGORIEN = ["richtig gelöst", "richtig abgelehnt", "unnötig abgelehnt", "gefährlich falsch", "sonst falsch"]
+
+
+def kategorie(case, problems, sperr):
+    """Ein Fall in eine der vier Kategorien der Messlatte 3.1 (plus „sonst falsch“ für harmlose Abweichungen).
+    Lösbar = Foto zeigt, was die App liefern soll (art fehlt und gate wahr, oder art "loesbar").
+    Nicht entscheidbar = richtig ist Ablehnen oder ausdrücklich unsicher (art "nicht_entscheidbar" oder gate falsch)."""
+    if sperr:
+        return "gefährlich falsch"
+    loesbar = case.get("art", "loesbar" if case["gate"] else "nicht_entscheidbar") == "loesbar"
+    if not problems:
+        return "richtig gelöst" if loesbar else "richtig abgelehnt"
+    if loesbar and any(art == "nicht beurteilbar" for art, _ in problems):
+        return "unnötig abgelehnt"
+    return "sonst falsch"
 
 
 def save_metrics(out, app_id, app_name, m, satz="entwicklung"):
@@ -534,6 +1119,7 @@ def save_metrics(out, app_id, app_name, m, satz="entwicklung"):
         "faelle": m["faelle"], "faelle_ok": pos_ok + neg_ok, "uebersprungen": m["uebersprungen"],
         "fehlerarten": {a: m["arten"].get(a, 0) for a in ARTEN},
         "sperrfehler": m["sperr"],
+        "kategorien": m.get("kategorien", {}),
         "erkennungsrate": round(pos_ok / pos_n, 3) if pos_n else None, "faelle_positiv": pos_n, "positiv_ok": pos_ok,
         "fehlfoto_ablehnung": round(neg_ok / neg_n, 3) if neg_n else None, "faelle_negativ": neg_n, "negativ_ok": neg_ok,
         "zwei_fotos_gleich": m["zwei_fotos"],
@@ -543,6 +1129,9 @@ def save_metrics(out, app_id, app_name, m, satz="entwicklung"):
         "tokens_aus_mittel": round(statistics.mean(m["tokens_out"])) if m["tokens_out"] else None,
         "kosten_cent_mittel": round(statistics.mean(m["eur"]) * 100, 2) if m["eur"] else None,
         "wiederholbarkeit": m["repeat"],
+        "wiederholungen_je_fall": m.get("wiederholungen", {}),
+        "pruef_stand": m.get("pruef_stand"),
+        "g15": m.get("g15"),
     }
     path.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     old_rate, old_n = previous.get("erkennungsrate"), previous.get("faelle_positiv")
@@ -553,13 +1142,14 @@ def save_metrics(out, app_id, app_name, m, satz="entwicklung"):
 
 
 def arten_table(summary, names):
-    head = "| Rezept | Fälle | ok | Sperrfehler | " + " | ".join(ARTEN) + " | zwei Fotos gleich |"
-    lines = [head, "|" + " --- |" * (len(ARTEN) + 5)]
+    head = "| Rezept | Fälle | ok | Sperrfehler | " + " | ".join(ARTEN) + " | zwei Fotos gleich | " + " | ".join(KATEGORIEN) + " |"
+    lines = [head, "|" + " --- |" * (len(ARTEN) + 5 + len(KATEGORIEN))]
     for app_id, m in summary.items():
         ok = m["positive"][0] + m["negative"][0]
         lines.append(f"| {names.get(app_id, app_id)} ({app_id}) | {m['faelle']} | {ok} | {m['sperr']} | "
                      + " | ".join(str(m["arten"].get(a, 0)) for a in ARTEN)
-                     + f" | {m['zwei_fotos'][0]} von {m['zwei_fotos'][1]} |")
+                     + f" | {m['zwei_fotos'][0]} von {m['zwei_fotos'][1]} | "
+                     + " | ".join(str(m.get("kategorien", {}).get(k, 0)) for k in KATEGORIEN) + " |")
     return lines
 
 
@@ -578,7 +1168,26 @@ def write_report(out, rows, failures, calls, spent, entry, month, summary=None):
     ]
     if summary:
         lines += ["## Fehlerarten je Rezept (Anzahl Fälle)", ""] + arten_table(summary, {}) + [""]
-    lines += ["## Alle Fälle", "", "| Fall | Ergebnis | Details | Foto |", "| --- | --- | --- | --- |"]
+    # Je Rezept eine eigene Fall-Liste, damit spätere Läufe anderer Rezepte sie nicht überschreiben.
+    by_recipe = {}
+    for row in rows:
+        by_recipe.setdefault(row[0].split("/")[0], []).append(row)
+    for rid, rrows in by_recipe.items():
+        md = [f"# KI-Testfotos {rid} (Entwicklungssatz)", "", f"Stand: {now}, Code-Stand {os.environ.get('GITHUB_SHA', '')[:7] or 'lokal'}.",
+              "", "| Fall | Ergebnis | Details | Foto |", "| --- | --- | --- | --- |"]
+        for name, status, detail, page in rrows:
+            md.append(f"| {name} | {status} | {detail.replace('|', '/')} | {f'[Foto]({page})' if page else ''} |")
+        (out / "ki" / f"{rid}.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+    lines += ["## Gesamtstand aller Rezepte (letzter Lauf je Rezept)", "",
+              "| Rezept | Stand | Fälle | richtig | Sperrfehler | Fälle im Detail |", "| --- | --- | --- | --- | --- | --- |"]
+    for f in sorted((out / "ki").glob("*.json")):
+        if f.stem.endswith(".freigabe"):
+            continue
+        k = json.loads(f.read_text())
+        if "faelle" in k:
+            lines.append(f"| {k.get('app')} ({k.get('recipe')}) | {k.get('stand')} | {k.get('faelle')} | {k.get('faelle_ok')} | "
+                         f"{k.get('sperrfehler')} | [{f.stem}.md](ki/{f.stem}.md) |")
+    lines += ["", "## Fälle dieses Laufs", "", "| Fall | Ergebnis | Details | Foto |", "| --- | --- | --- | --- |"]
     for name, status, detail, page in rows:
         link = f"[Foto]({page})" if page else ""
         lines.append(f"| {name} | {status} | {detail.replace('|', '/')} | {link} |")
@@ -586,6 +1195,52 @@ def write_report(out, rows, failures, calls, spent, entry, month, summary=None):
     (out / "ki-auswertung.md").write_text(report, encoding="utf-8")
     Path("ki-issue.md").write_text(report + "\n_Automatisch erstellt vom Workflow „KI-Testfotos“._\n", encoding="utf-8")
     Path("ki-failures").write_text(str(len(failures)))
+
+
+def g15_tabelle(summary, names):
+    """Freigaberegel G-15 (bekannte Werte): Treffer, mittlere Abweichung und mittlere Spannenbreite, nur Anzahlen."""
+    rows = []
+    label = {"kcal": "Kalorien (Foto)", "eiweiss": "Eiweiß (Foto)", "text": "Kalorien (Texteingabe)"}
+    for app_id, m in summary.items():
+        for teil, r in (m.get("g15") or {}).items():
+            regel = G15[teil]
+            if "treffer" in regel:
+                regel_text = (f"≥ {regel['treffer'] * 100:.0f} % Treffer, mindestens {regel['mindestens']} Fälle, "
+                              f"höchstens {regel['niedrig_max'] * 100:.0f} % niedrig")
+            else:
+                regel_text = (f"hoch/mittel ≥ {regel['anteil'] * 100:.0f} % und ≥ {regel['mindestens_treffer']} Treffer, "
+                              f"niedrig höchstens {regel['niedrig_max'] * 100:.0f} % und alle im Band, Abweichung ≤ {regel['abweichung'] * 100:.0f} %")
+            rows.append(f"| {names.get(app_id, app_id)} | {label[teil]} | {r['treffer']} von {r['faelle']} "
+                        f"(ohne Breitengrenze {r['in_spanne_ohne_breitengrenze']}) | {r['hoch_mittel_treffer']} von {r['hoch_mittel']} | "
+                        f"{r['niedrig_treffer']} von {r['niedrig']} | {(r['mittlere_abweichung'] or 0) * 100:.0f} % | "
+                        f"{r['mittlere_breite']}-fach | Breite ≤ {regel['breite']} / niedrig ≤ {regel['breite_niedrig']}; {regel_text} | "
+                        f"{'bestanden' if r['bestanden'] else '**nicht bestanden**'} |")
+    if not rows:
+        return []
+    return ["", "## Bekannte Werte (Freigaberegel G-15 Fassung b des Prüfers)", "",
+            "Treffer = wahrer Wert in der Spanne, die die App zeigt, und Spanne höchstens so breit wie die Regel für die "
+            "angezeigte Stufe erlaubt (obere Grenze geteilt durch untere).", "",
+            "| App | Teil | Treffer | davon hoch/mittel | davon niedrig | mittlere Abweichung | mittlere Breite | Regel | Ergebnis |",
+            "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"] + rows + frage_tabelle(summary, names)
+
+
+def frage_tabelle(summary, names):
+    """Rückfrage-Zusatz des Prüfers (cfee003d Nr. 6): Teller mit und ohne Rückfrage getrennt, nur Anzahlen."""
+    rows = []
+    for app_id, m in summary.items():
+        r = (m.get("g15") or {}).get("kcal")
+        if not r or "mit_frage" not in r:
+            continue
+        rows.append(f"| {names.get(app_id, app_id)} | {r['mit_frage']} von {r['faelle']} (Portion {r['fragen']['portion']}, "
+                    f"Fett {r['fragen']['fat']}; beantwortet {r['beantwortet']}) | {r['mit_frage_treffer']} | {r['mit_frage_breite']} | "
+                    f"{r['ohne_frage']} | {r['ohne_frage_treffer']} | {r['ohne_frage_breite']} | "
+                    f"{r['weiss_nicht_im_band']} von {r['weiss_nicht']} |")
+    if not rows:
+        return []
+    return ["", f"Rückfragen (höchstens {FRAGEN_MAX * 10:.0f} von 10 Tellern; „Weiß ich nicht“ zählt nicht in die Quote, "
+            "weit daneben bleibt Sperrfehler):", "",
+            "| App | Teller mit Frage | Treffer mit Frage | Breite mit Frage | ohne Frage | Treffer ohne Frage | Breite ohne Frage | "
+            "„Weiß ich nicht“ im Band |", "| --- | --- | --- | --- | --- | --- | --- | --- |"] + rows
 
 
 def write_freigabe_report(repo, out, summary, rows, calls, spent, entry, month):
@@ -601,7 +1256,11 @@ def write_freigabe_report(repo, out, summary, rows, calls, spent, entry, month):
         "Die Einzelbefunde liegen verschlüsselt in `freigabe/befunde.enc` (lesbar für Test-Strang und Prüfer).", "",
         "Sperrfehler: jede falsche Entwarnung und jeder Fehler in einem als gefährlich markierten Fall. "
         "Ein einziger sperrt die Einreichung der App.", "",
-    ] + arten_table(summary, app_names(repo))
+    ] + ([f"Vorschlag (noch nicht beschlossen, Prüfer entscheidet): Zählt man in Gefahrenfällen nur Fehler in den Feldern "
+          f"`sperr_felder` (bei Wiederwert: Marke, Zustand, Mängel), wären es "
+          f"{sum(m.get('sperr_vorschlag', 0) for m in summary.values())} Sperrfehler. Für die Freigabe gilt die strengere Zählung.", ""]
+         if any("sperr_vorschlag" in m or m["sperr"] for m in summary.values()) else []) + arten_table(summary, app_names(repo)) \
+        + g15_tabelle(summary, app_names(repo))
     (out / "ki-freigabe.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     pub = repo / "qa/testfotos/freigabe.leser.pub"
     if pub.exists():

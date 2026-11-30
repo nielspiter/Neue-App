@@ -20,7 +20,8 @@ struct RootView: View {
         TabShell(
             tabs: [
                 ShellTab(id: "today", title: T("tab.today"), systemImage: "sun.horizon") {
-                    TodayView(onCheckOutfit: { open(.outfit) }, onAddPiece: { open(.piece) }, onOpenCloset: { tab = "closet" })
+                    TodayView(onCheckOutfit: { open(.outfit) }, onAddPiece: { open(.piece) }, onOpenCloset: { tab = "closet" },
+                              onBuyCheck: { open(.buy) })
                 },
                 ShellTab(id: "closet", title: T("tab.closet"), systemImage: "square.grid.2x2") {
                     ClosetView(onAddPiece: { open(.piece) })
@@ -40,17 +41,15 @@ struct RootView: View {
         .onAppear { seedForScreenshots() }
         .fullScreenCover(isPresented: $showScan) {
             ScanFlowView<OutfitAnalysis, OutfitResultView>(
-                config: AppRecipe.scanConfig(
-                    mode: scanMode, answers: OnboardingStore.load(), occasion: occasion, weather: weather,
-                    wardrobe: garments.sorted { $0.wearCount > $1.wearCount }.map(\.name)
-                ),
+                config: scanConfig,
                 countsAsScan: { $0.isUsable },
                 onClose: { showScan = false }
             ) { scan in
                 OutfitResultView(
-                    image: scan.image, analysis: scan.output, isDemo: scan.isDemo,
-                    isPiece: scanMode == .piece, occasion: occasion,
+                    image: scan.image, images: scan.images, analysis: scan.output, requestContext: scanConfig.context(), isDemo: scan.isDemo,
+                    isPiece: scanMode != .outfit, occasion: occasion,
                     onRetake: scan.retake,
+                    isBuy: scanMode == .buy,
                     onDone: { tabAfter in
                         if let tabAfter { tab = tabAfter }
                         scan.close()
@@ -64,6 +63,13 @@ struct RootView: View {
             core.wantsImmediateScan = false
             open(.outfit)
         }
+    }
+
+    private var scanConfig: ScanFlowConfig {
+        AppRecipe.scanConfig(
+            mode: scanMode, answers: OnboardingStore.load(), occasion: occasion, weather: weather,
+            wardrobe: garments.sorted { $0.wearCount > $1.wearCount }.map(\.name)
+        )
     }
 
     private func open(_ mode: AppRecipe.Mode) {

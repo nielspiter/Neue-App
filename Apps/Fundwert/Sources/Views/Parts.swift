@@ -96,51 +96,61 @@ struct EraBar: View {
 /// Flohmarkt-Urteil als farbiges Band.
 struct VerdictBanner: View {
     @Environment(\.theme) private var theme
-    let verdict: Valuation.Verdict
+    /// Gemeinsame Aussage aus `Valuation.priceCall` (dieselbe wie in Liste, Statistik, Abzeichen).
+    let call: Valuation.PriceCall
     let asking: Double
     let offer: Double
     let currency: String
     /// Bis zu diesem Bereich lohnt sich der Kauf.
     var worthUpTo: PriceEstimate?
-    /// Wert unklar: dann keine Kaufempfehlung, nur der Hinweis.
-    var unclear = false
+    /// Die eine Prüfung, die jetzt am Stand zu tun ist (nur bei „Lohnt sich, wenn echt“).
+    var checkNow: String = ""
+    var certainty: Certainty = .medium
 
-    var tint: Color {
-        if unclear { return .orange }
-        switch verdict {
-        case .bargain: return .green
-        case .fair: return .teal
-        case .pricey: return .orange
-        case .tooExpensive: return .red
+    var tint: Color { Self.tint(call) }
+
+    static func tint(_ call: Valuation.PriceCall) -> Color {
+        switch call {
+        case .worth: return .green
+        case .worthIfGenuine: return .yellow
+        case .leave: return .red
+        case .unclear: return .orange
         }
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 10) {
-                Image(systemName: unclear ? "questionmark.circle.fill" : verdict.symbol).font(.title2)
+                Image(systemName: call.symbol).font(.title2).foregroundStyle(tint)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(unclear ? T("verdict.unclear") : verdict.title).font(theme.heading(.title3))
+                    Text(call.title).font(theme.heading(.title3))
                     Text(T("flea.asking", Money.format(asking, currency: currency)))
-                        .font(theme.font(.subheadline, weight: .semibold))
+                        .font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.secondary)
                 }
             }
-            .foregroundStyle(tint)
-            Text(unclear ? T("verdict.unclear.d") : verdict.detail)
+            Text(call.detail)
                 .font(theme.font(.subheadline)).fixedSize(horizontal: false, vertical: true)
-            if !unclear, let worthUpTo {
+            if call == .worthIfGenuine, !checkNow.isEmpty {
+                Label(T("verdict.checkNow", checkNow), systemImage: "magnifyingglass")
+                    .font(theme.font(.subheadline, weight: .bold))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if call.isGood, let worthUpTo {
                 Label(T("flea.worthUpTo", Money.range(worthUpTo)), systemImage: "hand.thumbsup.fill")
                     .font(theme.font(.subheadline, weight: .semibold))
             }
-            if !unclear && verdict != .bargain {
+            if call != .unclear {
+                CertaintyTag(label: T("certainty.value"), certainty: certainty)
+            }
+            if call == .leave || call == .worthIfGenuine {
                 Label(T("flea.offer", Money.format(offer, currency: currency)), systemImage: "bubble.left.fill")
                     .font(theme.font(.subheadline, weight: .semibold))
             }
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(tint.opacity(0.12), in: RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous).stroke(tint.opacity(0.5), lineWidth: 1.5))
+        .background(tint.opacity(0.14), in: RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous).stroke(tint.opacity(0.6), lineWidth: 1.5))
         .accessibilityElement(children: .combine)
     }
 }
@@ -189,10 +199,20 @@ struct FindRow: View {
                     Text(Money.format(find.appraisedValue, currency: currency))
                         .font(theme.font(.subheadline, weight: .bold)).monospacedDigit()
                     Text(T("row.appraised")).font(theme.font(.caption2)).foregroundStyle(.secondary)
-                } else if let value = find.analysis?.value {
-                    Text(Money.range(value)).font(theme.font(.subheadline, weight: .bold)).monospacedDigit()
-                        .foregroundStyle(theme.accent)
-                    Text(T("row.estimate")).font(theme.font(.caption2)).foregroundStyle(.secondary)
+                } else if find.checkedValue > 0 {
+                    Text(Money.format(find.checkedValue, currency: currency))
+                        .font(theme.font(.subheadline, weight: .bold)).monospacedDigit()
+                    Text(T("row.checked")).font(theme.font(.caption2)).foregroundStyle(.secondary)
+                } else if let analysis = find.analysis, Valuation.isUndetermined(analysis) {
+                    Text(T("row.undetermined"))
+                        .font(theme.font(.caption, weight: .semibold)).foregroundStyle(.orange)
+                } else if let analysis = find.analysis {
+                    let unclear = Valuation.isValueUnclear(analysis)
+                    Text(Money.range(analysis.value)).font(theme.font(.subheadline, weight: .bold)).monospacedDigit()
+                        .foregroundStyle(unclear ? Color.secondary : theme.accent)
+                    Text(unclear ? T("row.unclear") : T("row.estimate"))
+                        .font(theme.font(.caption2, weight: unclear ? .semibold : .regular))
+                        .foregroundStyle(unclear ? Color.orange : .secondary)
                 }
             }
         }
@@ -238,9 +258,10 @@ struct CertaintyTag: View {
     @Environment(\.theme) private var theme
     let label: String
     let certainty: Certainty
+    var isIdentity = false
 
     var body: some View {
-        Label("\(label): \(certainty.title)", systemImage: certainty.symbol)
+        Label("\(label): \(isIdentity ? certainty.identityTitle : certainty.title)", systemImage: certainty.symbol)
             .font(theme.font(.caption, weight: .bold))
             .foregroundStyle(certainty.color)
             .padding(.horizontal, 10).padding(.vertical, 5)
@@ -255,7 +276,7 @@ struct IdentityNote: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            CertaintyTag(label: T("certainty.identity"), certainty: Certainty(identification.confidence))
+            CertaintyTag(label: T("certainty.identity"), certainty: Certainty(identification.confidence), isIdentity: true)
             if !identification.reason.isEmpty {
                 Text(T("identity.because", identification.reason))
                     .font(theme.font(.subheadline))
@@ -273,10 +294,7 @@ struct ValueEvidence: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 8) {
-                CertaintyTag(label: T("certainty.value"), certainty: Certainty(analysis.valueConfidence))
-                Text(T("value.aiEstimate")).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
-            }
+            CertaintyTag(label: T("certainty.value"), certainty: Certainty(analysis.valueConfidence))
             if let basis = analysis.valueBasis, !basis.isEmpty {
                 Text(basis).font(theme.font(.footnote)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -289,6 +307,72 @@ struct ValueEvidence: View {
                                 systemImage: "storefront")
                     Text(T("value.dealer.hint")).font(theme.font(.caption)).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            if let ladder = analysis.valueByCondition, !ladder.isZero {
+                ConditionLadder(ladder: ladder, current: Valuation.conditionStage(analysis.condition),
+                                currency: analysis.value.normalized.currency)
+            }
+        }
+    }
+}
+
+/// Wert nach Zustand in drei Stufen; die Stufe dieses Stücks ist hervorgehoben.
+struct ConditionLadder: View {
+    @Environment(\.theme) private var theme
+    let ladder: ConditionValues
+    let current: String
+    let currency: String
+
+    private var rows: [(String, DealerPrice)] {
+        [("very_good", ladder.veryGood), ("used", ladder.used), ("damaged", ladder.damaged)]
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(T("ladder.title")).font(theme.font(.subheadline, weight: .semibold))
+            ForEach(rows, id: \.0) { key, range in
+                let isCurrent = key == current
+                HStack {
+                    Image(systemName: isCurrent ? "arrowtriangle.right.fill" : "circle")
+                        .font(.caption2).foregroundStyle(isCurrent ? theme.accent : .secondary).frame(width: 14)
+                    Text(T("ladder.\(key)")).font(theme.font(.subheadline, weight: isCurrent ? .bold : .regular))
+                    if isCurrent {
+                        Text(T("ladder.this")).font(theme.font(.caption, weight: .semibold)).foregroundStyle(theme.accent)
+                    }
+                    Spacer()
+                    Text(range.high > 0 ? "\(Money.format(range.low, currency: currency))–\(Money.format(range.high, currency: currency))" : "–")
+                        .font(theme.font(.subheadline, weight: isCurrent ? .bold : .regular)).monospacedDigit()
+                }
+                .accessibilityElement(children: .combine)
+            }
+            Text(T("ladder.hint")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(12)
+        .background(theme.accent.opacity(0.06), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+    }
+}
+
+/// „Könnte auch sein“: andere plausible Bestimmungen mit sichtbarem Grund.
+struct AlternativesNote: View {
+    @Environment(\.theme) private var theme
+    let alternatives: [Alternative]
+
+    var body: some View {
+        if !alternatives.isEmpty {
+            VStack(alignment: .leading, spacing: 6) {
+                Label(T("alt.title"), systemImage: "arrow.triangle.swap")
+                    .font(theme.font(.subheadline, weight: .semibold))
+                ForEach(alternatives, id: \.self) { alt in
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(alt.title).font(theme.font(.subheadline))
+                        if !alt.why.isEmpty {
+                            Text(alt.why).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    .accessibilityElement(children: .combine)
                 }
             }
         }

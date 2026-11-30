@@ -10,15 +10,15 @@
   "items": [],
   "detected_occasion": "casual",
   "rating": {
-   "verdict": "Kein Outfit erkennbar",
+   "verdict": "Keine Kleidung sichtbar",
    "colors": "improve",
    "coherence": "improve",
    "occasion_match": "improve",
-   "colors_why": "Es sind keine Kleidungsstücke sichtbar, nur ein mechanisches Objekt.",
-   "coherence_why": "Ohne erkennbare Kleidung lässt sich die Kombination nicht beurteilen.",
-   "occasion_why": "Das Bild zeigt kein Outfit, daher ist keine Anlassbewertung möglich.",
+   "colors_why": "Es sind keine Kleidungsstücke erkennbar, nur ein Gegenstand.",
+   "coherence_why": "Ohne sichtbare Kleidung lässt sich kein Outfit beurteilen.",
+   "occasion_why": "Das Foto zeigt kein tragbares Outfit.",
    "confidence": "low",
-   "summary": "Auf dem Bild ist kein Outfit zu sehen. Bitte lade ein Foto mit sichtbarer Kleidung hoch, am besten vollständig und gut beleuchtet."
+   "summary": "Auf dem Bild ist keine Kleidung zu sehen, sondern ein Möbel- oder Objektfoto. Lade bitte ein Foto hoch, auf dem dein Outfit komplett sichtbar ist."
   },
   "strengths": [],
   "improvements": [
@@ -28,13 +28,13 @@
     "swap_to": ""
    },
    {
-    "tip": "Mehr Licht und den ganzen Look im Bild zeigen.",
+    "tip": "Etwas weiter weg fotografieren, damit das ganze Outfit ins Bild passt.",
     "swap_from": "",
     "swap_to": ""
    }
   ],
   "pairings": [],
   "care_tip": "",
-  "note": "Es ist keine Kleidung zu sehen, sondern ein Gerät/Objekt."
+  "note": "Es ist keine Kleidung erkennbar, daher ist die Bewertung nicht möglich."
  }
 }
