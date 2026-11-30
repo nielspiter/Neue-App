@@ -25,6 +25,8 @@ struct ProfileScreen: View {
     @State private var showHealth = false
     /// Nur für Bildschirmfotos (`-showGoal`, `-showGoalHistory`, `-showBudget`, `-showCheckSettings`).
     @State private var showGoalScreen = false
+    /// Nur für Bildschirmfotos (`-showHelpCenter YES`): „Hilfe und Kontakt“ gleich offen.
+    @State private var showHelpCenter = false
 
     @ViewBuilder private var goalScreenshotDestination: some View {
         if ScreenshotSupport.showsGoalEditor {
@@ -57,10 +59,12 @@ struct ProfileScreen: View {
             .navigationDestination(isPresented: $showProgram) { ProgramScreen() }
             .navigationDestination(isPresented: $showHealth) { HealthSettingsView() }
             .navigationDestination(isPresented: $showGoalScreen) { goalScreenshotDestination }
+            .navigationDestination(isPresented: $showHelpCenter) { HelpCenterView() }
             .onAppear {
                 if ScreenshotSupport.showsSources { showSources = true }
                 if ScreenshotSupport.showsProgram { showProgram = true }
                 if ScreenshotSupport.showsHealth { showHealth = true }
+                if ScreenshotSupport.showsHelpCenter { showHelpCenter = true }
                 if ScreenshotSupport.showsGoalEditor || ScreenshotSupport.showsGoalHistory
                     || ScreenshotSupport.showsWeekBudget || ScreenshotSupport.showsCheckSettings { showGoalScreen = true }
             }
@@ -220,6 +224,12 @@ struct ProfileScreen: View {
     private var moreSection: some View {
         Group {
             Section {
+                // Hilfe und Kontakt (Abgleich Nr. 198, 199): Karte der App, Artikel, Wunsch/Fehler, Einführung.
+                NavigationLink {
+                    HelpCenterView()
+                } label: {
+                    PurposeRow(title: T("help3.title"), purpose: T("help3.row"), systemImage: "questionmark.circle")
+                }
                 NavigationLink {
                     SourcesMethodsView()
                 } label: {
@@ -284,17 +294,23 @@ struct ProfileScreen: View {
         try? context.delete(model: BodyFatEntry.self)
         try? context.delete(model: CycleDay.self)
         try? context.delete(model: OwnFood.self)
+        try? context.delete(model: PlannedMeal.self)
+        DiaryClipboard.shared.clear()
         TimeSuggestions.resetHidden()
         ProgressPhotoFiles.standard.removeAll()
         try? context.save()
         GainWidgetValues.clear(GainWidget.store)
         // Auch Wochenplan-Tausch, Einkaufs-Häkchen, Wochen-Abgleich und die einmalige Erinnerungsfrage.
         // Dazu die Ausschlüsse und die Antworten „War gestern vollständig eingetragen?“.
-        let storedKeys = ["gain.week.swaps", "gain.shopping.checked", "gain.reminders.asked", WeeklyCheck.storageKey,
+        var storedKeys: [String] = ["gain.week.swaps", "gain.shopping.checked", "gain.reminders.asked", WeeklyCheck.storageKey,
          FoodExclusion.storageKey, DayCompleteness.storageKey, TodayIdeas.pausedKey, TodayIdeas.skipDayKey,
          BodyMath.trackedKey, BodyMath.cycleEnabledKey,
          HealthOfferCard.dismissedKey, GoalHistory.storageKey, WeeklyCheckSettings.storageKey,
          ExpenditureSettings.storageKey] + PlanSetup.Keys.all + HealthSettings.allKeys + Units.allKeys
+        // Tagesnotizen, Hinweise und Darstellung des Tagebuchs (Welle 3).
+        storedKeys += [DayNotes.storageKey]
+        storedKeys += HelpTips.resettableKeys
+        storedKeys += DiaryPrefs.allLayoutKeys
         storedKeys.forEach { UserDefaults.standard.removeObject(forKey: $0) }
         planStore.plan = nil
         badges.reset()

@@ -8,17 +8,83 @@ struct DiaryDayStrip: View {
     @Environment(\.theme) private var theme
     @Environment(\.dynamicTypeSize) private var typeSize
     @AppStorage(DiaryPrefs.noNegativeKey) private var noNegative = true
+    /// Wochenleiste oder nur ein Tag mit Pfeilen (Abgleich Nr. 104).
+    @AppStorage(DiaryPrefs.stripKey) private var stripMode = DiaryPrefs.stripWeek
     @Binding var selectedDay: Date
     let meals: [Meal]
     let plan: GainPlan?
+    /// Vorab eingetragene Einträge (zählen nirgends mit; hier nur als Markierung und eigene Zeile).
+    var planned: [PlannedMeal] = []
 
     private var calendar: Calendar { DiaryWeek.calendar }
     private var today: Date { calendar.startOfDay(for: .now) }
+    /// Vorplanen: so weit voraus lassen sich Tage wählen.
+    private var lastDay: Date { DiaryPlanning.lastDay(calendar: calendar) }
     private var protected: Bool { Protection(plan: plan).isActive }
 
     var body: some View {
         let week = DiaryWeek.days(containing: selectedDay)
         VStack(spacing: 10) {
+            if stripMode == DiaryPrefs.stripDay {
+                singleDayRow
+            } else {
+                weekRow(week)
+            }
+            dayValues
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .contentShape(Rectangle())
+        .gesture(
+            DragGesture(minimumDistance: 30)
+                .onEnded { value in
+                    let dx = value.translation.width
+                    guard abs(dx) > 50, abs(dx) > abs(value.translation.height) else { return }
+                    if stripMode == DiaryPrefs.stripDay {
+                        changeDay(dx < 0 ? 1 : -1)
+                    } else {
+                        change(weeks: dx < 0 ? 1 : -1)
+                    }
+                }
+        )
+    }
+
+    /// Kompakte Leiste: ein Tag mit Pfeilen links und rechts.
+    private var singleDayRow: some View {
+        HStack(spacing: 8) {
+            Button { changeDay(-1) } label: {
+                Image(systemName: "chevron.left").frame(width: 44, height: 44)
+            }
+            .accessibilityLabel(T("plan3.day.prev"))
+            VStack(spacing: 2) {
+                Text(selectedDay.formatted(.dateTime.weekday(.wide).day().month(.wide)))
+                    .font(.subheadline.weight(.semibold))
+                if DiaryPlanning.isFutureDay(selectedDay) {
+                    Text(T("plan3.futureDay"))
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                } else if calendar.isDate(selectedDay, inSameDayAs: today) {
+                    Text(T("diary.today"))
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .frame(maxWidth: .infinity)
+            Button { changeDay(1) } label: {
+                Image(systemName: "chevron.right").frame(width: 44, height: 44)
+            }
+            .disabled(selectedDay >= lastDay)
+            .accessibilityLabel(T("plan3.day.next"))
+        }
+    }
+
+    private func changeDay(_ days: Int) {
+        let moved = calendar.date(byAdding: .day, value: days, to: calendar.startOfDay(for: selectedDay)) ?? selectedDay
+        withAnimation(.snappy) { selectedDay = min(moved, lastDay) }
+    }
+
+    private func weekRow(_ week: [Date]) -> some View {
+        VStack(spacing: 0) {
             HStack(spacing: 2) {
                 Button { change(weeks: -1) } label: {
                     Image(systemName: "chevron.left").frame(width: 28, height: 44)
@@ -30,27 +96,15 @@ struct DiaryDayStrip: View {
                 Button { change(weeks: 1) } label: {
                     Image(systemName: "chevron.right").frame(width: 28, height: 44)
                 }
-                .disabled(week.contains { $0 >= today })
+                .disabled(week.contains { $0 >= lastDay })
                 .accessibilityLabel(T("diary.week.next"))
             }
             .font(.footnote.weight(.semibold))
-            dayValues
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
-        .contentShape(Rectangle())
-        .gesture(
-            DragGesture(minimumDistance: 30)
-                .onEnded { value in
-                    let dx = value.translation.width
-                    guard abs(dx) > 50, abs(dx) > abs(value.translation.height) else { return }
-                    change(weeks: dx < 0 ? 1 : -1)
-                }
-        )
     }
 
     private func change(weeks: Int) {
-        withAnimation(.snappy) { selectedDay = DiaryWeek.shift(selectedDay, weeks: weeks) }
+        withAnimation(.snappy) { selectedDay = DiaryWeek.shift(selectedDay, weeks: weeks, latest: lastDay) }
     }
 
     private func chip(_ day: Date) -> some View {
@@ -58,6 +112,8 @@ struct DiaryDayStrip: View {
         let isToday = calendar.isDate(day, inSameDayAs: today)
         let eaten = meals.on(day, calendar: calendar)
         let target = plan?.kcalTarget(on: day) ?? 0
+        let isFuture = day > today
+        let hasPlanned = planned.contains { calendar.isDate($0.date, inSameDayAs: day) }
         return Button {
             withAnimation(.snappy) { selectedDay = day }
         } label: {
@@ -68,7 +124,14 @@ struct DiaryDayStrip: View {
                 Text(day.formatted(.dateTime.day()))
                     .font(.subheadline.weight(isToday ? .bold : .semibold))
                     .monospacedDigit()
-                fill(eaten: eaten, target: target)
+                if isFuture {
+                    // Später Tag: nur ein Ring, wenn etwas geplant ist. Geplantes füllt keinen Balken (zählt nicht).
+                    Circle()
+                        .strokeBorder(Color.secondary.opacity(hasPlanned ? 0.8 : 0.25), style: StrokeStyle(lineWidth: 1, dash: [1.5, 1.5]))
+                        .frame(width: 6, height: 6)
+                } else {
+                    fill(eaten: eaten, target: target)
+                }
             }
             .lineLimit(1)
             .minimumScaleFactor(0.7)
@@ -84,9 +147,9 @@ struct DiaryDayStrip: View {
             )
         }
         .buttonStyle(.plain)
-        .disabled(day > today)
-        .opacity(day > today ? 0.4 : 1)
-        .accessibilityLabel(chipLabel(day, eaten: eaten))
+        .disabled(day > lastDay)
+        .opacity(day > lastDay ? 0.4 : (isFuture ? 0.75 : 1))
+        .accessibilityLabel(isFuture ? T("plan3.chip.a11y", day.formatted(date: .complete, time: .omitted)) : chipLabel(day, eaten: eaten))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
@@ -140,6 +203,26 @@ struct DiaryDayStrip: View {
             if !eaten.isEmpty {
                 DiaryNutrientLink(day: selectedDay, meals: eaten)
             }
+            plannedLine
+        }
+    }
+
+    /// Geplantes am gewählten Tag: eigene Zeile, nie in den vier Werten darüber. Summe nur ohne Schutzfall und
+    /// nie gegen das Ziel; im Schutzfall nur die Zahl der Einträge.
+    @ViewBuilder
+    private var plannedLine: some View {
+        let dayPlanned = planned.filter { calendar.isDate($0.date, inSameDayAs: selectedDay) }
+        if !dayPlanned.isEmpty {
+            let previews = dayPlanned.map { $0.preview() }
+            let text: String = {
+                guard Protection.showsPlannedSums(plan: plan) else { return T("plan3.strip.count", dayPlanned.count) }
+                let approx = previews.hasEstimates ? "≈" : ""
+                return T("plan3.strip.sum", dayPlanned.count, approx + previews.totals.kcal.whole)
+            }()
+            Label(text, systemImage: "calendar.badge.clock")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -197,11 +280,16 @@ struct DiaryDayStrip: View {
 }
 
 /// Zeitleiste eines Tages: Stunden im eingestellten Bereich, je Stunde ein „+“, Stundensumme und Einträge als Karten.
+/// Geplante Einträge (spätere Tage oder noch nicht bestätigt) stehen in einem eigenen Block oben und zählen nirgends mit.
 struct DiaryTimelineView: View {
     @AppStorage(DiaryPrefs.startHourKey) private var startHour = DiaryPrefs.defaultStartHour
     @AppStorage(DiaryPrefs.endHourKey) private var endHour = DiaryPrefs.defaultEndHour
     @AppStorage(DiaryPrefs.timestampsKey) private var showTimestamps = true
     @AppStorage(DiaryPrefs.hourSumsKey) private var showHourSums = true
+    @AppStorage(DiaryPrefs.handKey) private var hand = DiaryPrefs.handRight
+    @AppStorage(DiaryPrefs.showThumbsKey) private var showThumbs = true
+    @AppStorage(DiaryPrefs.showOriginKey) private var showOrigin = true
+    @AppStorage(DiaryPrefs.showProteinKey) private var showProtein = true
     let day: Date
     let meals: [Meal]
     let onAdd: (Int) -> Void
@@ -209,6 +297,18 @@ struct DiaryTimelineView: View {
     let onMove: (Meal) -> Void
     let onYesterday: (Meal) -> Void
     let onDelete: (Meal) -> Void
+    /// Geplante Einträge (Vorplanen, Abgleich Nr. 112); gezeigt werden die dieses Tags.
+    var planned: [PlannedMeal] = []
+    /// Auswahl-Modus: `nil` = aus; sonst die ausgewählten Einträge.
+    var selection: Set<UUID>? = nil
+    var onToggle: (Meal) -> Void = { _ in }
+    var onCopy: (Meal) -> Void = { _ in }
+    var onCopyHour: (Int) -> Void = { _ in }
+    var onRepeat: (Meal) -> Void = { _ in }
+    var onConfirmPlanned: (PlannedMeal) -> Void = { _ in }
+    var onDeletePlanned: (PlannedMeal) -> Void = { _ in }
+
+    private var leftHanded: Bool { hand == DiaryPrefs.handLeft }
 
     var body: some View {
         let dayMeals = meals.on(day)
@@ -216,8 +316,12 @@ struct DiaryTimelineView: View {
         let regular = dayMeals.filter { !$0.isDaySummary }.sorted { $0.date < $1.date }
         let buckets = DiaryTimeline.buckets(dates: regular.map(\.date))
         let hours = DiaryTimeline.hours(range: DiaryTimeline.clampedRange(start: startHour, end: endHour), entryHours: Array(buckets.keys))
+        let dayPlanned = planned.filter { Calendar.current.isDate($0.date, inSameDayAs: day) }.sorted { $0.date < $1.date }
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 10) {
+                if !dayPlanned.isEmpty {
+                    PlannedBlock(items: dayPlanned, onConfirm: onConfirmPlanned, onDelete: onDeletePlanned)
+                }
                 ForEach(summaries) { meal in
                     card(meal)
                 }
@@ -237,12 +341,21 @@ struct DiaryTimelineView: View {
     private func hourRow(_ hour: Int, items: [Meal]) -> some View {
         let label = DiaryTimeline.date(on: day, hour: hour).formatted(date: .omitted, time: .shortened)
         return HStack(spacing: 8) {
-            Text(label)
-                .font(.caption.weight(.semibold))
-                .monospacedDigit()
-                .padding(.horizontal, 10)
-                .padding(.vertical, 5)
-                .background(Capsule().fill(Color.secondary.opacity(0.15)))
+            // Zeit antippen: hier eintragen oder die Einträge dieser Stunde kopieren.
+            Menu {
+                Button { onAdd(hour) } label: { Label(T("diary.addAt", label), systemImage: "plus") }
+                if !items.isEmpty {
+                    Button { onCopyHour(hour) } label: { Label(T("plan3.copyHour"), systemImage: "doc.on.doc") }
+                }
+            } label: {
+                Text(label)
+                    .font(.caption.weight(.semibold))
+                    .monospacedDigit()
+                    .foregroundStyle(.primary)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 5)
+                    .background(Capsule().fill(Color.secondary.opacity(0.15)))
+            }
             Button { onAdd(hour) } label: {
                 Image(systemName: "plus")
                     .font(.caption.weight(.bold))
@@ -266,13 +379,19 @@ struct DiaryTimelineView: View {
     }
 
     private func card(_ meal: Meal) -> some View {
-        HStack(alignment: .top, spacing: 12) {
+        let selecting = selection != nil
+        let isSelected = selection?.contains(meal.id) ?? false
+        return HStack(alignment: .top, spacing: 12) {
+            if selecting && !meal.isDaySummary {
+                SelectionMark(isOn: isSelected)
+            }
+            if leftHanded && !selecting { editMenu(meal) }
             if meal.isDaySummary {
                 Image(systemName: meal.isFastingDay ? "moon" : "sum")
                     .font(.title3)
                     .foregroundStyle(.secondary)
                     .frame(width: 36, height: 36)
-            } else {
+            } else if showThumbs {
                 MealThumb(data: meal.photo, size: 36)
             }
             VStack(alignment: .leading, spacing: 2) {
@@ -284,8 +403,8 @@ struct DiaryTimelineView: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
-                OriginLabel(meal: meal)
-                if !meal.isDaySummary && DiaryMove.suggestsYesterday(meal.date) {
+                if showOrigin { OriginLabel(meal: meal) }
+                if !selecting && !meal.isDaySummary && DiaryMove.suggestsYesterday(meal.date) {
                     Button(T("diary.move.yesterdayShort")) { onYesterday(meal) }
                         .font(.caption.weight(.semibold))
                         .buttonStyle(.bordered)
@@ -296,30 +415,45 @@ struct DiaryTimelineView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             VStack(alignment: .trailing, spacing: 2) {
                 KcalValue(meal: meal)
-                ProteinValue(meal: meal)
+                if showProtein { ProteinValue(meal: meal) }
             }
-            Menu {
-                Button { onEdit(meal) } label: { Label(T("diary.edit"), systemImage: "pencil") }
-                if !meal.isDaySummary {
-                    Button { onMove(meal) } label: { Label(T("diary.move"), systemImage: "clock.arrow.circlepath") }
-                    if DiaryMove.suggestsYesterday(meal.date) {
-                        Button { onYesterday(meal) } label: { Label(T("diary.move.yesterday"), systemImage: "arrow.uturn.backward") }
-                    }
-                }
-                Button(role: .destructive) { onDelete(meal) } label: { Label(T("common.delete"), systemImage: "trash") }
-            } label: {
-                Image(systemName: "pencil")
-                    .font(.caption.weight(.bold))
-                    .frame(width: 32, height: 32)
-                    .background(Circle().fill(Color.secondary.opacity(0.15)))
-            }
-            .accessibilityLabel(T("diary.edit"))
+            if !leftHanded && !selecting { editMenu(meal) }
         }
         .padding(12)
         .background(
             RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .fill(Color(uiColor: .secondarySystemGroupedBackground))
         )
+        .overlay(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .strokeBorder(isSelected ? Color.accentColor.opacity(0.6) : Color.clear, lineWidth: 1.5)
+        )
+        .contentShape(Rectangle())
+        .onTapGesture {
+            if selecting && !meal.isDaySummary { onToggle(meal) }
+        }
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    private func editMenu(_ meal: Meal) -> some View {
+        Menu {
+            Button { onEdit(meal) } label: { Label(T("diary.edit"), systemImage: "pencil") }
+            if !meal.isDaySummary {
+                Button { onRepeat(meal) } label: { Label(T("plan3.repeat"), systemImage: "arrow.counterclockwise") }
+                Button { onCopy(meal) } label: { Label(T("plan3.copy"), systemImage: "doc.on.doc") }
+                Button { onMove(meal) } label: { Label(T("diary.move"), systemImage: "clock.arrow.circlepath") }
+                if DiaryMove.suggestsYesterday(meal.date) {
+                    Button { onYesterday(meal) } label: { Label(T("diary.move.yesterday"), systemImage: "arrow.uturn.backward") }
+                }
+            }
+            Button(role: .destructive) { onDelete(meal) } label: { Label(T("common.delete"), systemImage: "trash") }
+        } label: {
+            Image(systemName: "pencil")
+                .font(.caption.weight(.bold))
+                .frame(width: 32, height: 32)
+                .background(Circle().fill(Color.secondary.opacity(0.15)))
+        }
+        .accessibilityLabel(T("diary.edit"))
     }
 }
 
@@ -337,7 +471,7 @@ struct DiaryDayPickerSheet: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                DatePicker(T("diary.calendar.pick"), selection: $picked, in: ...Date.now, displayedComponents: .date)
+                DatePicker(T("diary.calendar.pick"), selection: $picked, in: ...DiaryPlanning.lastMoment(), displayedComponents: .date)
                     .datePickerStyle(.graphical)
                     .padding(.horizontal, 16)
             }
@@ -383,6 +517,8 @@ struct DiarySettingsSheet: View {
                     .pickerStyle(.segmented)
                     .labelsHidden()
                 }
+                // Darstellung mit Vorschau (Abgleich Nr. 101, 104, 106, 107): jede Änderung sofort an der Beispielzeile.
+                DiaryLayoutSettings()
                 Section {
                     Stepper(value: $startHour, in: 0...max(endHour - 1, 0)) {
                         LabeledContent(T("diary.settings.from"), value: hourText(startHour))
@@ -502,6 +638,9 @@ struct DaySummarySheet: View {
     @State private var carbs: Double?
     @State private var fasting = false
     @State private var incomplete = false
+    /// Tagesnotiz (Abgleich Nr. 113): hier mit eintragbar, gezeigt im Tagebuch unter dem Tag.
+    @AppStorage(DayNotes.storageKey) private var notesRaw = ""
+    @State private var note = ""
 
     init(day: Date) {
         _day = State(initialValue: day)
@@ -534,7 +673,17 @@ struct DaySummarySheet: View {
                 } footer: {
                     Text(incomplete ? T("diary.summary.incomplete.hint") : (fasting ? T("diary.summary.fasting.hint") : T("diary.summary.complete.hint")))
                 }
+                Section {
+                    TextField(T("plan3.note.placeholder"), text: $note, axis: .vertical)
+                        .lineLimit(2...5)
+                } header: {
+                    Text(T("plan3.note.title"))
+                } footer: {
+                    Text(T("plan3.note.purpose"))
+                }
             }
+            .onAppear { note = DayNotes.note(for: day, in: notesRaw) ?? "" }
+            .onChange(of: day) { _, newDay in note = DayNotes.note(for: newDay, in: notesRaw) ?? "" }
             .onChange(of: fasting) { _, on in if on { incomplete = false } }
             .onChange(of: incomplete) { _, on in if on { fasting = false } }
             .navigationTitle(T("diary.summary.title"))
@@ -568,6 +717,7 @@ struct DaySummarySheet: View {
         guard entry.isValid else { return }
         context.insert(entry.makeMeal())
         DayCompleteness.mark(entry.day, complete: entry.completeMark)
+        notesRaw = DayNotes.setting(note, for: entry.day, in: notesRaw)
         try? context.save()
         Haptics.success()
         dismiss()

@@ -56,6 +56,9 @@ struct QuickAddView: View {
     private let start: Start
     /// Rettungsweg nach missglückter Foto-Auswertung (G-16): Uhrzeit des Versuchs; das Blatt startet bei „Suchen“.
     private let rescueDate: Date?
+    /// Vorplanen (Abgleich Nr. 112): Tag und Uhrzeit nach heute. Was hier entsteht, wird ein geplanter Eintrag
+    /// (`PlannedMeal`), keine Mahlzeit: er zählt nirgends mit, bis er an seinem Tag als gegessen bestätigt wird.
+    private let planDate: Date?
     @State private var tab: LogTab
     @State private var date = Date.now
     @State private var toast: String?
@@ -64,12 +67,16 @@ struct QuickAddView: View {
     @State private var plate: [PlateItem] = []
     @State private var showPlate = false
 
-    init(start: Start = .all, rescueDate: Date? = nil) {
+    init(start: Start = .all, rescueDate: Date? = nil, planDate: Date? = nil) {
         self.start = start
         self.rescueDate = rescueDate
+        self.planDate = planDate
         _tab = State(initialValue: rescueDate == nil ? LogTab.initial(for: start) : .search)
         if let rescueDate { _date = State(initialValue: rescueDate) }
+        if let planDate { _date = State(initialValue: planDate) }
     }
+
+    private var isPlanning: Bool { planDate != nil }
 
     private var dayMeals: [Meal] { meals.on(date) }
     private var target: Double { planStore.plan?.kcalTarget(on: date) ?? 2500 }
@@ -115,7 +122,9 @@ struct QuickAddView: View {
                     .buttonStyle(.plain)
                     .accessibilityLabel(T("common.close"))
                 }
-                ToolbarItem(placement: .principal) { counter }
+                ToolbarItem(placement: .principal) {
+                    if isPlanning { planningBadge } else { counter }
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     // Zeit-Knopf: Uhrzeit des Eintrags (heute), z. B. nachträglich das Frühstück.
                     DatePicker(T("log.time"), selection: $date, displayedComponents: .hourAndMinute)
@@ -166,6 +175,17 @@ struct QuickAddView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 16)
         .padding(.top, 8)
+    }
+
+    /// Vorplanen: statt Zähler nur der Tag. Geplantes zählt nicht, also auch kein „x / Ziel“.
+    private var planningBadge: some View {
+        Label(T("plan3.badge", date.formatted(.dateTime.weekday(.abbreviated).day().month())), systemImage: "calendar.badge.clock")
+            .font(.subheadline.weight(.semibold))
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
+            .background(Color(uiColor: .secondarySystemBackground), in: Capsule())
     }
 
     /// „640 / 2.870 kcal“ für den Tag des Eintrags; zählt nach jedem „+“ sofort mit.
@@ -228,6 +248,11 @@ struct QuickAddView: View {
 
     /// Foto-Ablauf des Kerns: Blatt schließen, `RootView` öffnet danach die Kamera.
     private func startPhoto() {
+        // Vorplanen: Ein Foto zeigt, was jetzt auf dem Teller liegt. Geplantes kommt über Beschreiben, Suche oder Bibliothek.
+        if isPlanning {
+            showToast(T("plan3.noPhoto"))
+            return
+        }
         LogSheetRouter.shared.wantsPhoto = true
         dismiss()
     }
@@ -239,6 +264,13 @@ struct QuickAddView: View {
             plate.append(PlateItem(meal: meal))
             Haptics.tick()
             showToast(T("lib7.plate.added", meal.name))
+            return
+        }
+        if isPlanning {
+            // Geplant statt eingetragen: keine Abzeichen, kein „Rückgängig“ über „Heute“, nichts zählt.
+            DiaryPlanning.plan(meal, in: context)
+            Haptics.success()
+            if close { dismiss() } else { showToast(T("plan3.added", meal.name)) }
             return
         }
         context.insert(meal)
@@ -263,20 +295,23 @@ struct QuickAddView: View {
 
     /// Teller: jedes Teil als eigener Eintrag, dann Blatt zu.
     private func logPlateSeparately() {
-        for meal in Plate.separate(plate, date: date) { context.insert(meal) }
+        for meal in Plate.separate(plate, date: date) {
+            if isPlanning { context.insert(PlannedMeal(values: MealValues(meal), date: meal.date)) } else { context.insert(meal) }
+        }
         finishPlate()
     }
 
     /// Teller: alles als eine Mahlzeit mit Zutaten, dann Blatt zu.
     private func logPlateTogether(_ name: String) {
-        context.insert(Plate.combined(plate, name: name, date: date))
+        let meal = Plate.combined(plate, name: name, date: date)
+        if isPlanning { context.insert(PlannedMeal(values: MealValues(meal), date: meal.date)) } else { context.insert(meal) }
         finishPlate()
     }
 
     private func finishPlate() {
         try? context.save()
         Haptics.success()
-        Achievements.evaluate(context: context, badges: badges, plan: planStore.plan)
+        if !isPlanning { Achievements.evaluate(context: context, badges: badges, plan: planStore.plan) }
         plate = []
         collecting = false
         showPlate = false

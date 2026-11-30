@@ -6,7 +6,8 @@ import Observation
 @MainActor
 @Observable
 final class ShortcutRouter {
-    enum Request: Equatable { case scan, today }
+    /// `quickAdd` und `weight` kommen von den Schnellaktionen auf dem App-Symbol (`QuickActions.swift`).
+    enum Request: Equatable { case scan, today, quickAdd, weight }
 
     static let shared = ShortcutRouter()
     var request: Request?
