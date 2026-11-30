@@ -306,3 +306,12 @@ G-A1 bis G-A21 und W-A1 bis W-A23 (i2n12f c2ebf55f) in Einreich-Stand und erstes
 Inhaber 14:26 UTC: GainPlate bleibt beim Modell Terra, kein Astra-Vergleichslauf. 14:27 UTC: alle Apps außer GainPlate pausiert, auch
 Wiederwert (Stand e4wcma eee39e2c, kurz vor Einreich-Stand; Prüfer 85,5). G-15 mit Terra am öffentlichen Satz nicht bestanden; Weg:
 Rückfrage vor der Spanne, Größenanker, zweites Foto. Zählung von Rückfragen im Freigabe-Lauf: Prüfer, 2pechx cfee003d.
+
+### 30.11.2026, 15:30 UTC: MacroFactor als Vorlage, Urteil von Astra
+
+Auftrag des Inhabers (15:06 UTC): Astra wertet die Bildschirmaufnahme von MacroFactor unabhängig aus. 34 Einzelbilder nur verschlüsselt im
+Repo (`eingabe/macrofactor-bilder.enc`, CI-Schlüssel), dazu sechs eigene Bilder. Ergebnis `vorlage-macrofactor-1.md` (0,27 $). Kern:
+Orange hat zu viele Aufgaben; auf „Heute“ ist die auffälligste Taste die Shake-Idee statt des Tellerfotos; vier Textrollen, festes Raster,
+Mahlzeiten als gruppierte Liste. Nachurteil GainPlate 3 (`app-gainplate-3.md`) mit sechs kleinen Punkten. Meine Haltung: übernehmen F1, F3,
+F5 bis F10; F2 nur teilweise (Spanne statt Restzahl ja, „fehlt noch“ bleibt außerhalb des Schutzfalls); F4 nicht ganz (Kamera bleibt in
+der Mitte der Menüleiste als Kern der App, aber ohne Leuchten und ohne zweite orange Markierung). Abgleich macht der GainPlate-Strang.
