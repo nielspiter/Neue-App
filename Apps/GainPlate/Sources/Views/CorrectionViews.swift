@@ -137,6 +137,7 @@ struct PortionConfirmSheet: View {
     @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
     @Environment(PlanStore.self) private var planStore
+    @Environment(BookingDraft.self) private var booking: BookingDraft?
     let draft: PortionDraft
     let onConfirm: (Meal) -> Void
     @State private var share: EatenShare = .all
@@ -149,6 +150,9 @@ struct PortionConfirmSheet: View {
     var body: some View {
         NavigationStack {
             Form {
+                if booking != nil {
+                    Section { BookingHeader() }
+                }
                 Section {
                     Text(draft.values.name).font(theme.font(.headline, weight: .semibold))
                     Picker(T("g24.portion.eaten"), selection: $share) {
@@ -186,11 +190,14 @@ struct PortionConfirmSheet: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(T("quick.add")) {
+                    Button(BookingLabel.confirm(booking, fallback: T("quick.add"))) {
                         // Doppeltipp bucht nicht zweimal.
                         guard !booked else { return }
                         booked = true
-                        onConfirm(preview)
+                        let meal = preview
+                        // Anteil von serviert (V1): „Etwa die Hälfte“ = 0,5; eine geänderte Menge bleibt ganz gegessen.
+                        meal.servedShare = share == .half ? 0.5 : 1
+                        onConfirm(meal)
                         dismiss()
                     }
                     .disabled(booked)

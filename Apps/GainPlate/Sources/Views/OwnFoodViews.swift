@@ -13,6 +13,7 @@ struct AmountPreset: Hashable {
 struct AmountSheet: View {
     @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
+    @Environment(BookingDraft.self) private var booking: BookingDraft?
     let title: String
     let unit: String
     let presets: [AmountPreset]
@@ -35,10 +36,16 @@ struct AmountSheet: View {
     }
 
     private var current: Nutrients { values(amount ?? 0) }
+    /// Bucht dieses Blatt ins Tagebuch (Standard-Knopf)? Dann mit Kopf „Für: …“ und Buchungs-Wort (V1).
+    private var isBooking: Bool { booking != nil && confirmTitle == T("quick.add") }
+    private var buttonTitle: String { isBooking ? BookingLabel.confirm(booking, fallback: confirmTitle) : confirmTitle }
 
     var body: some View {
         NavigationStack {
             Form {
+                if isBooking {
+                    Section { BookingHeader() }
+                }
                 Section {
                     Text(title).font(theme.font(.headline, weight: .semibold))
                     HStack {
@@ -79,7 +86,7 @@ struct AmountSheet: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(confirmTitle) {
+                    Button(buttonTitle) {
                         onAdd(amount ?? 0)
                         dismiss()
                     }

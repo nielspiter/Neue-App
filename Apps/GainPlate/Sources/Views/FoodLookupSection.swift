@@ -190,6 +190,7 @@ struct FoodLookupSection: View {
 struct PortionSheet: View {
     @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
+    @Environment(BookingDraft.self) private var booking: BookingDraft?
     let product: FoodProduct
     let onAdd: (Double) -> Void
     @State private var grams: Double?
@@ -205,6 +206,9 @@ struct PortionSheet: View {
     var body: some View {
         NavigationStack {
             Form {
+                if booking != nil {
+                    Section { BookingHeader() }
+                }
                 Section {
                     Text(product.displayName).font(theme.font(.headline, weight: .semibold))
                     HStack {
@@ -262,7 +266,7 @@ struct PortionSheet: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(T("quick.add")) {
+                    Button(BookingLabel.confirm(booking, fallback: T("quick.add"))) {
                         onAdd(grams ?? 0)
                         dismiss()
                     }

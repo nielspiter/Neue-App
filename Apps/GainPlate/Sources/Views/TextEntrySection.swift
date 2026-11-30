@@ -7,6 +7,8 @@ import PhotoCore
 struct TextEntrySection: View {
     @Environment(\.theme) private var theme
     @Environment(CoreServices.self) private var core
+    @Environment(PlanStore.self) private var planStore
+    @Environment(BookingDraft.self) private var booking: BookingDraft?
     let remainingKcal: Double
     let remainingProtein: Double
     let onAdd: (MealAnalysis, String) -> Void
@@ -16,6 +18,8 @@ struct TextEntrySection: View {
     @State private var result: MealAnalysis?
     @State private var failed = false
     @State private var showPaywall = false
+    /// Zustand K (V1): Schätzungen für diesen Zeitraum genutzt; neutral, kein Zähler.
+    @State private var showLimit = false
     @FocusState private var focused: Bool
 
     static let maxLength = 200
@@ -70,6 +74,10 @@ struct TextEntrySection: View {
         .sheet(isPresented: $showPaywall) {
             PaywallView(content: core.paywall) { showPaywall = false }
         }
+        .sheet(isPresented: $showLimit) {
+            PhotoLimitSheet(showsPurchase: CameraGate.showsPurchaseHint(plan: planStore.plan),
+                            onManual: {}, onPurchase: { showPaywall = true })
+        }
     }
 
     @ViewBuilder
@@ -93,14 +101,14 @@ struct TextEntrySection: View {
             }
             Text(T("text.check")).font(.caption).foregroundStyle(.secondary)
         }
-        Button(T("quick.add")) { onAdd(r, trimmed) }
+        Button(BookingLabel.confirm(booking, fallback: T("quick.add"))) { onAdd(r, trimmed) }
             .fontWeight(.semibold)
     }
 
     private func estimate() async {
         focused = false
         if !core.hasAIConsent { core.giveAIConsent() }
-        guard core.gate.canScan else { showPaywall = true; return }
+        guard core.gate.canScan else { showLimit = true; return }
         isLoading = true
         defer { isLoading = false }
         do {

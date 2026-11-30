@@ -113,3 +113,15 @@ light
 10g-meine-gerichte -shotStage 2 -seedDemo YES -startTab profile -showMyFoods YES
 10h-wochenplan-kein-gericht -shotStage 2 -seedDemo YES -startTab profile -showWeekPlan YES -weekTab 0 -gain.exclusions meat,fish,dairy,gluten,nuts,eggs
 10k-start-sicherung -shotStage 1 -seedDemo YES -scrollTo restore
+13a-eintragen-fuer-platz -shotStage 2 -seedDemo YES -startTab diary -shotDiary addSlot
+13b-portion-fuer-mittag -shotStage 2 -seedDemo YES -showQuickAdd YES -logTab search -foodSearch Skyr -logDetail YES
+13c-ergebnis-fuer-heute -shotStage 2 -seedDemo YES -shotScan YES -shotEaten half
+13d-eintrag-anteil-berichtigen -shotStage 2 -seedDemo YES -startTab diary -shotDiary editEntry
+13e-erfassungsstand -shotStage 2 -seedDemo YES -startTab diary -shotDiary status
+13f-kalender-tagesliste -shotStage 2 -seedDemo YES -startTab diary -openCalendar YES -shotCalendarList YES
+13g-restaurant-einplanen -shotStage 2 -seedDemo YES -startTab diary -shotDiary planEditor
+13h-planzeile-gegessen-entfaellt -shotStage 2 -seedDemo YES -startTab diary -diaryPlanned YES -shotDiary planRow
+13i-tag-bearbeiten -shotStage 2 -seedDemo YES -startTab diary -shotDiary dayEdit
+13j-mahlzeitenplaetze -shotStage 2 -seedDemo YES -startTab diary -shotDiary layout
+13k-kamera-aus -shotStage 2 -seedDemo YES -shotCamOff YES
+13k-foto-kontingent -shotStage 2 -seedDemo YES -shotLimit YES

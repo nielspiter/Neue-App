@@ -27,6 +27,10 @@ struct MealValues: Equatable {
     var proteinHigh: Double
     var confirmed: Bool
     var microsData: Data?
+    /// Menge, Einheit und Anteil von serviert (V1, G-25); wandern mit, damit eine Kopie ihre Geschichte behält.
+    var amount: Double = 0
+    var unit: String = ""
+    var servedShare: Double = 0
 
     init(_ meal: Meal) {
         name = meal.name
@@ -44,6 +48,9 @@ struct MealValues: Equatable {
         proteinHigh = meal.proteinHigh
         confirmed = meal.confirmed
         microsData = meal.microsData
+        amount = meal.amount
+        unit = meal.unit
+        servedShare = meal.servedShare
     }
 
     init(_ planned: PlannedMeal) {
@@ -62,6 +69,8 @@ struct MealValues: Equatable {
         proteinHigh = planned.proteinHigh
         confirmed = planned.confirmed
         microsData = planned.microsData
+        amount = planned.amount
+        unit = planned.unit
     }
 
     /// Eine neue Mahlzeit mit diesen Werten (nicht gespeichert).
@@ -73,6 +82,9 @@ struct MealValues: Equatable {
         meal.itemsData = itemsData
         meal.confirmed = confirmed
         meal.microsData = microsData
+        meal.amount = amount
+        meal.unit = unit
+        meal.servedShare = servedShare
         return meal
     }
 
@@ -89,6 +101,7 @@ struct MealValues: Equatable {
         out.kcalHigh *= factor
         out.proteinLow *= factor
         out.proteinHigh *= factor
+        out.amount *= factor
         if let itemsData, let items = try? JSONDecoder().decode([MealItem].self, from: itemsData) {
             out.itemsData = try? JSONEncoder().encode(EatenShare.scale(items, by: factor))
         }
@@ -121,6 +134,19 @@ final class PlannedMeal {
     var proteinHigh: Double = 0
     var confirmed: Bool = false
     var microsData: Data? = nil
+    /// Mahlzeitenplatz (`MealSlots`); leer = aus der Uhrzeit.
+    var slotID: String = ""
+    /// Planposition nur mit Namen („Restaurant“), ohne Werte (V2): zählt nie, zeigt keine Zahl.
+    var hasValues: Bool = true
+    /// Einmal (false) oder jede Woche am selben Wochentag (true).
+    var repeatsWeekly: Bool = false
+    /// „Ganze Reihe beenden“: ab diesem Tag (einschließlich) keine Vorkommen mehr. nil = offen.
+    var seriesEnd: Date? = nil
+    /// Stand je Vorkommen als JSON (`[Tag: PlanOccurrenceMark]`): erledigt (mit Eintrag), entfällt, nur dieses Mal gelöscht.
+    var occurrenceData: Data? = nil
+    /// Menge und Einheit des Inhalts (wie `Meal.amount`), 0 = nicht bekannt.
+    var amount: Double = 0
+    var unit: String = ""
 
     init(values: MealValues, date: Date) {
         self.date = date
@@ -139,6 +165,8 @@ final class PlannedMeal {
         self.proteinHigh = values.proteinHigh
         self.confirmed = values.confirmed
         self.microsData = values.microsData
+        self.amount = values.amount
+        self.unit = values.unit
     }
 
     var values: MealValues { MealValues(self) }
@@ -186,13 +214,24 @@ enum DiaryPlanning {
     /// Zeitpunkt der echten Mahlzeit beim Bestätigen: die geplante Uhrzeit, aber nie in der Zukunft.
     static func confirmedDate(planned: Date, now: Date = .now) -> Date { min(planned, now) }
 
-    /// Geplanten Eintrag als gegessen bestätigen: echte Mahlzeit anlegen, Planung entfernen. Vorher gesperrt.
+    /// Geplanten Eintrag als gegessen bestätigen (V2): echte Mahlzeit anlegen, das Vorkommen gilt als erledigt; die
+    /// Planposition bleibt (wöchentliche Reihen laufen weiter). Wird der Eintrag gelöscht, ist sie wieder „offen“.
+    /// Vor dem Tag gesperrt; Planpositionen ohne Werte gehen über „Gegessen eintragen“ → Eintragen.
     @discardableResult
-    static func confirm(_ planned: PlannedMeal, factor: Double = 1, now: Date = .now, in context: ModelContext) -> Meal? {
-        guard canConfirm(planned.date, now: now) else { return nil }
-        let meal = planned.values.scaled(by: factor).makeMeal(at: confirmedDate(planned: planned.date, now: now))
+    static func confirm(_ planned: PlannedMeal, day: Date? = nil, factor: Double = 1, now: Date = .now,
+                        in context: ModelContext, calendar: Calendar = .current) -> Meal? {
+        let occurrence = calendar.startOfDay(for: day ?? planned.date)
+        let planTime = planned.time(on: occurrence, calendar: calendar)
+        guard planned.hasValues, planned.occurs(on: occurrence, calendar: calendar),
+              canConfirm(planTime, now: now, calendar: calendar) else { return nil }
+        // Schon erledigt (Eintrag gibt es noch): kein zweiter Eintrag aus demselben Vorkommen.
+        let existingIDs = Set(((try? context.fetch(FetchDescriptor<Meal>())) ?? []).map(\.id))
+        if planned.state(on: occurrence, mealIDs: existingIDs, now: now, calendar: calendar) == .done { return nil }
+        let meal = planned.values.scaled(by: factor).makeMeal(at: confirmedDate(planned: planTime, now: now))
+        meal.slotID = planned.slotID
+        BookingAmount.fill(meal)
         context.insert(meal)
-        context.delete(planned)
+        markDone(planned, day: occurrence, mealID: meal.id, calendar: calendar)
         try? context.save()
         return meal
     }

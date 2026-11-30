@@ -70,13 +70,13 @@ struct PlateSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
     @Environment(\.theme) private var theme
+    @Environment(BookingDraft.self) private var booking: BookingDraft?
     @Binding var items: [PlateItem]
     let onLogSeparately: () -> Void
     let onLogTogether: (String) -> Void
     let onStop: () -> Void
 
     @State private var name = ""
-    @State private var savedDish = false
 
     private var totals: Nutrients { Plate.totals(items) }
     private var estimate: Bool { Plate.hasEstimates(items) }
@@ -84,6 +84,10 @@ struct PlateSheet: View {
     var body: some View {
         NavigationStack {
             Form {
+                if booking != nil {
+                    // Tag und Platz gelten für den ganzen Teller (V1, Zeile 56).
+                    Section { BookingHeader() }
+                }
                 Section {
                     if items.isEmpty {
                         Text(T("lib7.plate.emptyHint")).foregroundStyle(.secondary)
@@ -160,18 +164,13 @@ struct PlateSheet: View {
                         Text(T("lib7.plate.howTo.footer"))
                     }
                     Section {
-                        Button {
-                            if let dish = Plate.dish(items, name: mealName) {
-                                context.insert(dish)
-                                try? context.save()
-                                Haptics.success()
-                                savedDish = true
-                            }
+                        // „Als Gericht merken“ öffnet den Gericht-Editor mit den Teilen; bucht nichts (V1).
+                        NavigationLink {
+                            OwnDishEditor(prefill: Plate.dishItems(items), prefillName: mealName)
                         } label: {
-                            Label(savedDish ? T("lib7.plate.savedDish") : T("lib7.plate.saveDish"),
-                                  systemImage: savedDish ? "checkmark" : "book.closed")
+                            Label(T("lib7.plate.saveDish"), systemImage: "book.closed")
                         }
-                        .disabled(estimate || savedDish)
+                        .disabled(estimate)
                     } footer: {
                         Text(estimate ? T("lib7.plate.saveDish.estimate") : T("lib7.plate.saveDish.footer"))
                     }
