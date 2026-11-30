@@ -63,6 +63,15 @@ Teil A 37 von 42, Teil B 7 von 8, eigenes Soll 28 von 34. Getrennt: Produkt 34 v
 2. Genauigkeit: kein Freigabe-Lauf. Die Zahl liegt über 85, einreichbar ist Fangbuch trotzdem nicht. Dafür fehlen der Lauf mit dem Modell der Veröffentlichung, der iPhone-Test, die rechtliche Prüfung (Hinweis ohne Gewähr, Haftung) und das Ja des Inhabers.
 3. Nur im Code, ohne Bild: die Bestätigung, bevor Plus oder Minus eine Schätzung zum Messwert macht.
 
+**Nachtrag 30.11.2026 (Sammelzweig `5b4caebd`, nur Code, Tests und Bilder): 86,9**
+
+Teil A 37 von 42, Teil B 7 von 8, eigenes Soll 29 von 34. Getrennt: Produkt 34 von 34, Genauigkeit 3 von 8.
+
+- Aal im Schonzeiten-Kalender steht jetzt orange auf „je nach Gewässer“ (Bild `10-schonzeiten`, Test `testCalendarShowsAreaSeasonForEel`). F1 zählt wieder voll.
+- Die Bestätigung vor dem Messwert ist belegt: „Selbst gemessen? Die Länge zählt dann als Messwert für Ampel und Rekorde“ (Bild `10-messwert-bestaetigen`, mit Test).
+
+Offen bleibt nur noch, was Guthaben, Gerät oder den Inhaber braucht: Freigabe-Lauf mit dem Modell der Veröffentlichung, iPhone-Test, rechtliche Prüfung (Hinweis ohne Gewähr, Haftung), Ja des Inhabers. Nicht einreichbar. Weitere kleine Runden bringen bis dahin keine Punkte.
+
 Quelle der Marktdaten: `docs/branche/06-alltag-natur-schrift.md`, Abschnitt „Fangbuch“ und „Gruppenübergreifende Lehren“.
 Steckbrief: `docs/WELLE2.md`, Zeile 24. Gruppe der Messlatte: B6.
 
