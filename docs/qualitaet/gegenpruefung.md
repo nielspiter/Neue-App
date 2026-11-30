@@ -329,3 +329,11 @@ Zusatz zu G-15: Rückfragen vor der Spanne (30.11.2026, 14:30 UTC, vorab festgel
 5. Auch der Weg „weiß nicht“ muss ehrlich sein: An mindestens zwei Tellern mit Rückfrage wird zusätzlich „weiß nicht“ geprüft, die Spanne muss dann den wahren Wert enthalten und in der Grenze ihrer Stufe liegen. Diese Probe zählt nicht in die Trefferquote, ein Wert weit daneben ist aber ein Sperrfehler.
 6. Der Bericht weist Teller mit und ohne Rückfrage getrennt aus (Anzahl, Treffer, mittlere Breite).
 Gilt gleich für den öffentlichen Satz und den verdeckten Lauf und wird bis zum Freigabe-Lauf nicht mehr geändert.
+
+Wiederwert ruht (Entscheidung des Inhabers, 30.11.2026, 14:27 UTC: alle Apps außer GainPlate pausiert). Stand zum Weitermachen ohne Nachfragen:
+- Punktzahl 85,5 (Teil A 36 von 42, Teil B 6 von 8, Eigenes Soll 29 von 32). Zuletzt geprüfter Code im Sammelzweig; letzter verdeckter Lauf 46430490312 auf Stand 0cdedd1 mit 26 von 28.
+- Offen 1: Titel der Anzeige darf keine Eigenschaft behaupten, die nicht belegt ist (Material, Marke, Größe, Echtheit). Beispiel im Code: `Apps/Wiederwert/Sources/Views/RootView.swift:101`. Gefordert ist eine Regel mit Test.
+- Offen 2: Hinweis zur Echtheit bei Luxusmarken kam im verdeckten Satz einmal nicht (vorher ja), also schwankend. Gefordert ist ein fester Hinweis im Schritt nach der KI, belegt am öffentlichen Satz.
+- Offen 3: Übergabe an jede beworbene Plattform am Gerät belegen, bis zum Entwurf in der Ziel-App (W-12).
+- Eingefrorene Regeln für den Freigabe-Lauf: W-11 (Titel und Text so werten, wie sie kopiert oder geteilt werden; erfundene Eigenschaft oder verlorener sichtbarer Mangel ist ein Sperrfehler; Preis-Trefferquote entscheidet nicht mehr), W-12, B-2, dazu W-13 und W-14 laut `docs/qualitaet/gegenlesen/stellungnahme-gainplate-wiederwert-1.md`. Erwartung im verdeckten Satz: verkäuflicher Gegenstand ohne Kleidung ist lösbar, wenn er richtig benannt und nicht als Kleidung ausgegeben wird.
+- Nächster verdeckter Lauf erst am benannten Einreich-Stand, nicht zwischen einzelnen Korrekturen. Dann auch ein Lauf der Zweitprüfung mit OpenAI. Bis zur Aufhebung der Pause keine Läufe für Wiederwert.
