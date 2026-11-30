@@ -75,6 +75,14 @@ Teil A 34 von 42, Teil B 6 von 8, eigenes Soll 28 von 34. Getrennt: Produkt 31 v
 
 Offen sonst wie bisher: kein Lauf, Spanne im Ergebnis ist eine Annahme, Rechtsfragen beim Inhaber.
 
+**Nachtrag 30.11.2026 (Sammelzweig `fa081489`, nur Code, Tests und Bilder): 81,5**
+
+Teil A 34 von 42, Teil B 6 von 8, eigenes Soll 29 von 34. Getrennt: Produkt 31 von 34, Genauigkeit 3 von 8.
+
+Der Widerspruch bei „Funkendrache“ ist behoben: Das Inserat zeigt „95 €, Vorschlag aus deiner eigenen Angabe“. Der Test `testListingSuggestsNoPriceWithoutProof` sichert ab, dass es ohne Beleg keinen Vorschlag und kein „€“ im Text gibt, dass eine Schätzung kein Beleg ist und dass eine offene Karte keinen Vorschlag bekommt.
+
+Offen bleibt, was Guthaben, Gerät oder den Inhaber braucht: Lauf zur Erkennung, iPhone-Test, Markennamen, Nutzungsrecht der Preisdaten, Verkleinern auf ein Spiel. Nicht einreichbar. Weitere kleine Runden bringen bis dahin kaum Punkte.
+
 ## Funktionsvergleich (Stand 2026-11-28)
 
 Tabelle von vierzehn Konkurrenz-Apps mit jeder Funktion, Note und Urteil: `docs/branche/funktionen/Kartenwert.md`.
