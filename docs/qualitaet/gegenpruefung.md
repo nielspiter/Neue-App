@@ -95,6 +95,7 @@ Erste Prüfung nach Fassung 3.0. Alle fünf Apps haben frische Fotos. Freigabete
 | Grünteller | 95 / 84 | **67,3** | ja | ja | Milligramm-Werte für Jod, B12, Calcium aus Tellerfotos; Fragebogen mit 12 Schritten |
 | Bauchgefühl | keine (zuletzt 61 nach 2.2) | **60,0** | ja | ja | Koffein-Stand wird mitgeschickt, die Zustimmung nennt ihn nicht (A17 offen); Sperrfehler nie gemessen; Quellen von 2015 und 2018 ohne Ablaufdatum |
 | Stilfaden (zweite Prüfung, `f6d1e87`) | 81 (alt, F1.2) | **69,2** (vorher 60,9 nach 2.0) | ja | ja | Datenschutz-Satz nennt die Fragebogen-Antworten nicht; Bezahlseiten-Foto „3 Tage“ gegen 7 Tage im Rezept; kein Freigabe-Lauf |
+| Wandklar (Nachtrag, `1c7f398e`) | 30.11.2026 | 3.2 | **79,2** | A 32/42, B 6/8, Soll 27/32; Produkt 29/34, Genauigkeit 3/8. Größte Schrift belegt, alte Bilder ersetzt. Offen: Genauigkeit (3 von 8, nichts neu gemessen), Mängelanzeige rechtlich, iPhone-Test. |
 | Entdeckerfuchs (zweite Prüfung, `cdf7298`) | keine nach 3.0 | **69,2** (vorher 69,4) | ja | ja | Menschen-Sperre weiter ohne Test; Knopf „Entdecken“ verdeckt weiter Inhalte; Gesprächsidee dreimal gleich |
 | Zutatenklar (`251e98a`) | 86 (F1.2, nur Code) | **76,8** | ja | ja | Sperrfehler nie gemessen; dunkle Ansicht mit Lesefehlern, schwebender Knopf verdeckt Inhalte; Bezahlfoto 3 statt 7 Tage |
 | Farbsaison (`1f41d02`) | keine (zuletzt 87 nach 1.2) | **68,0** | ja | ja | Profil sagt „bleiben nur auf deinem iPhone“, die Angaben werden aber mitgeschickt (A17 offen); „Sicherheit: hoch“ und „sicher bestätigt“ ohne Messung |

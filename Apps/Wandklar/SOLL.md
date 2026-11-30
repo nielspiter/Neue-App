@@ -51,6 +51,18 @@ Stand: Sammelzweig `6bd2b84d`, App-Code `eb665d14` (21:03 UTC), 12 Fotos von 21:
 
 **Nachtrag 02:00 UTC (Sammelzweig `44319349`, Foto `5b` von 23:40 UTC):** Der Bad-Vergleich passt jetzt zum Bild: links „etwa DIN-A4-groß“, rechts „etwa postergroß“, Urteil „Wächst“ in Rot; die Kopfleiste ist deckend. **Geprüfte Punktzahl (F3.2): 77,0 von 100** (vorher 75,8) · Teil A 29,5 (31 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 32,5 (26 von 32). Produkt 28 von 34, Genauigkeit 3 von 8. Diese Zahl gilt. Nicht einreichbar. Am Bildschirm ist damit das Wesentliche getan. Der Abstand zu 85 liegt fast ganz in der Genauigkeit (letzter Lauf 3 von 8 mit Sperrfehler, seither nichts gemessen), dazu größte Schrift, die alten Bilder von Profil und Fragebogen und die Rechtsprüfung der Mängelanzeige.
 
+**Nachtrag 30.11.2026 (Sammelzweig `1c7f398e`, nur Code, Tests und Bilder, kein KI-Lauf)**
+
+Neue Punktzahl: **79,2** (Teil A 32 von 42, Teil B 6 von 8, eigenes Soll 27 von 32). Getrennt: Produkt 29 von 34, Genauigkeit 3 von 8.
+
+- A19 jetzt erfüllt: Für die größte Schrift gibt es zwei Bilder der Kernseiten (`Wandklar-10-start-groesste-schrift.jpg`, `Wandklar-10b-stelle-groesste-schrift.jpg`). Alles bleibt lesbar, nichts läuft über den Rand, lange Wörter werden an Silben getrennt.
+- Die alten Bilder sind ersetzt: Fragebogen und Profil sind vom 30.11. und passen zum Code. Dafür ein Punkt mehr im eigenen Soll.
+- Der Einstieg verspricht nur noch eine Einschätzung („was es sein könnte“) und nennt den Weg des Fotos zum KI-Dienst. Im Profil stehen „Deine Stellen“ und „Was Wandklar nicht kann“. Das passt zu Nr. 38.
+- Unverändert offen: die Genauigkeit. Der letzte gültige Lauf hatte 3 von 8 mit Sperrfehler, seither ist nichts neu gemessen. Dazu die rechtliche Prüfung der Mängelanzeige und der Test am iPhone.
+- Kleiner Rest ohne Abzug: In der größten Schrift verdeckt die Menüleiste auf der Stellen-Seite die Zeile mit der Größenangabe beim ersten Blick, bis man scrollt.
+
+Wandklar bleibt über dem Grundniveau, aber nicht einreichbar. Ohne neue Messung der Erkennung bringen weitere kleine Runden keine Punkte mehr.
+
 Quelle der Marktdaten: `docs/branche/06-alltag-natur-schrift.md`, Abschnitt „Wandklar“.
 
 **Wichtig:** Für Wandklar gibt es noch **keine Bildschirmfotos** in `docs/screenshots/` (die Liste
