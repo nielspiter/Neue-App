@@ -25,6 +25,30 @@ Dritte Prüfung (erste: 71,8 am Stand `03cc531`, zweite: 79,5 am Stand `d2b2797`
 2. Der Knopf „Fang fotografieren“ verdeckt weiter Zeilen in Fangbuch und Profil (Behebung liegt im Kern und ist noch nicht im Sammelzweig). Auf der Fangkarte steht „Schonmaß 50 cm“ im Foto genau an der Kante der unteren Leiste und ist nur halb zu sehen; die wichtigste Zahl sollte ohne Scrollen ganz sichtbar sein (A19 teilweise).
 3. Regeln nur für 3 von 16 Bundesländern; für alle anderen ist die App ein Fangbuch ohne Ampel. Das ist ehrlich gesagt, begrenzt aber den Nutzen und sollte im Store-Text stehen. Bezahlfoto zeigt „3 Tage“, das Rezept 7 Tage.
 
+### Vierte Prüfung (2026-11-30, Fassung 3.2 mit Nr. 36 bis 38)
+
+Stand: Sammelzweig `f0132b76`, Lauf 701 grün, 28 Tests, 18 Bilder. Anlass: Urteil 1 (`docs/qualitaet/gegenlesen/app-fangbuch-1.md`, „Claude statt Astra“). Nur aus Code, Tests und Bildern, kein KI-Lauf.
+
+**Geprüfte Punktzahl (F3.2): 83,8 von 100** (vorher 80,7 nach 3.0) · Teil A 33,3 (35 von 42) · Teil B 17,5 (7 von 8) · Eigenes Soll 32,9 (28 von 34). Getrennt: Produkt 32 von 34, Genauigkeit 3 von 8. Diese Zahl gilt. Nicht einreichbar.
+
+**Behoben und belegt**
+- Nr. 38: Rekorde und Schnitt kommen nur aus gemessenen Längen. Geschätzte stehen als „ca. 48 cm, geschätzt, kein Rekord“ (Bild `6-rekorde`, Test `testUncertainCatchNeverLooksSureDownstream`).
+- Nr. 37: „Art nicht bestätigt“ bleibt in Liste, Teilen, Jahresliste, Rekorden und Ködern offen (derselbe Test).
+- Fangkarte: Das Urteil steht ganz oben („NOCH OFFEN, bitte nachmessen“), darunter „Selbst nachgemessen“, mit echtem Foto. Hell und dunkel gut lesbar.
+- Verwechslungsart: Die strengere Regel gilt bis zur Bestätigung (`testUncertainSpeciesNeverGreen`).
+- **A17 erfüllt:** `Tests/DataSheetTests.swift` fängt jede Anfrage ab und vergleicht sie mit dem Datenblatt. Gewässer und Köder gehen nicht mit. Vorbehalt ohne Abzug: Mitschnitt am echten iPhone vor dem Einreichen.
+- Bezahlseite zeigt jetzt 7 Tage wie das Rezept, mit Abbuchungstag und Erinnerung. Bei größter Schrift ist der Kaufknopf zu sehen.
+- Geprüfte Regeln für fünf Bundesländer statt drei. „Wann es bei dir beißt“ sagt klar, dass es nur auf eigenen Fängen beruht und keine Vorhersage ist.
+
+**Mängel**
+1. Schonzeiten-Kalender, Bayern: Beim Aal steht am 30. November „offen“, obwohl in der Zeile darunter „1. Oktober bis 31. Dezember (nur in bestimmten Gewässern)“ steht. Ein „offen“ in einer möglichen Schonzeit ist genau der Fehler, den die App verhindern will. Richtig wäre „je nach Gewässer“. Bis das behoben ist, zählt F1 nur teilweise. (Dem Strang bekannt.)
+2. Der Datenschutz-Satz in der Begrüßung stimmt nicht ganz: „zur Auswertung geht nur das Foto“. Laut Datenblatt gehen auch Bundesland und Zielfische mit. In der dritten Prüfung stand das richtig da.
+3. Genauigkeit: Es gibt weiter keinen Freigabe-Lauf. Ob die KI Arten verwechselt, ist nie gemessen. A10 offen, A9 und A12 teilweise.
+4. Im Fangbuch liegt der Knopf „Fang fotografieren“ über einer Zeile. Ein Bild vom Ende der Liste fehlt.
+5. Klein: „1 Fänge“ in den Rekorden. Das Bild `10-vereinsregel` zeigt keine Vereinsregel. „Länge ändern speichert sie als selbst gemessen“: Ein Tipper auf Plus macht aus einer Schätzung einen Messwert und damit einen Rekord. Besser eine kurze Bestätigung.
+
+Rechtlich offen wie bisher: Hinweis „ohne Gewähr“ und Haftung bei falscher Regel.
+
 Quelle der Marktdaten: `docs/branche/06-alltag-natur-schrift.md`, Abschnitt „Fangbuch“ und „Gruppenübergreifende Lehren“.
 Steckbrief: `docs/WELLE2.md`, Zeile 24. Gruppe der Messlatte: B6.
 
