@@ -24,8 +24,17 @@ targets:
     sources:
       - Sources
       - Resources
+      - Shared
     dependencies:
       - package: PhotoCore
+      # Kleine Ablage für das Widget (App-Gruppe): nur Termin und Routine-Zähler, keine Fotos.
+      - package: PhotoCore
+        product: PhotoCoreShared
+      - target: HaarbildWidget
+    entitlements:
+      path: Config/Haarbild.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.nielspiter.haarbild]
     info:
       path: Generated/Info.plist
       properties:
@@ -48,6 +57,39 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: $(APPLE_TEAM_ID)
+  # Widget „Nächster Haar-Check“ für Start- und Sperrbildschirm. Liest nur die App-Gruppe, kein Netz.
+  HaarbildWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Widget
+      - Shared
+    dependencies:
+      - package: PhotoCore
+        product: PhotoCoreShared
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+    entitlements:
+      path: Config/HaarbildWidget.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.nielspiter.haarbild]
+    info:
+      path: Generated/Widget-Info.plist
+      properties:
+        CFBundleDisplayName: Haarbild
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: de
+        CFBundleLocalizations: [de, en]
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.nielspiter.haarbild.widget
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: $(APPLE_TEAM_ID)
+        SKIP_INSTALL: YES
   HaarbildTests:
     type: bundle.unit-test
     platform: iOS

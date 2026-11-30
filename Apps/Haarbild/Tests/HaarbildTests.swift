@@ -230,4 +230,29 @@ final class HaarbildTests: XCTestCase {
         XCTAssertNotNil(imported.trendExclusion)
         XCTAssertNil(good.trendExclusion)
     }
+
+    /// Messlatte Nr. 37/38: Diagramm und Ergebnis widersprechen sich nie.
+    /// Kleine Schwankung (unter 1,5) = „Kein Unterschied“ im Ergebnis und keine neue Stufe im Diagramm.
+    func testChartNeverContradictsResult() throws {
+        func check(_ days: Int, _ density: Double, comparable: String = "yes") throws -> HairCheck {
+            var analysis = try demo()
+            analysis.zones = HairZone.allCases.map { ZoneRating(zone: $0.rawValue, density: density, comment: "") }
+            analysis.comparable = comparable
+            return HairCheck(date: .now.addingTimeInterval(Double(-86_400 * days)), photo: nil, analysis: analysis)
+        }
+        let container = try ModelContainer(for: HairCheck.self, Treatment.self, CareLog.self,
+                                           configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let context = ModelContext(container)
+        let first = try check(90, 5.0)         // licht
+        let small = try check(60, 6.0)         // +1,0: DensityLevel wäre „mittel“, Ergebnis sagt aber „kein Unterschied“
+        let wet = try check(45, 8.0, comparable: "no")
+        let clear = try check(30, 7.6)         // +1,6 gegenüber dem letzten belastbaren Check: deutlich dichter
+        for item in [first, small, wet, clear] { context.insert(item) }
+
+        XCTAssertEqual(HairMath.verdict(from: first.analysis, to: small.analysis!), .unchanged)
+        let hairline = HairMath.chartPoints([first, small, wet, clear]).filter { $0.zone == .hairline }
+        XCTAssertEqual(hairline.map(\.level), [.thin, .thin, .thin, .dense])
+        XCTAssertEqual(hairline.map(\.counts), [true, true, false, true], "Nicht vergleichbar: grau, ändert keine Stufe")
+        XCTAssertEqual(HairMath.verdict(from: small.analysis, to: clear.analysis!), .denser)
+    }
 }
