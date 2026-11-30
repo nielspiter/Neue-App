@@ -175,7 +175,8 @@ def jpeg_base64(url, darken=None, blur=None, tint=None):
 
 
 def analyze(app_id, image_b64, context):
-    body = json.dumps({"app": app_id, "locale": "de", "region": "DE", "context": context, "images": [image_b64]}).encode()
+    body = json.dumps({"app": app_id, "locale": "de", "region": "DE", "context": context,
+                       "images": [image_b64] if image_b64 else []}).encode()
     headers = {"content-type": "application/json", "x-app-secret": os.environ.get("APP_SHARED_SECRET", ""), "x-device-id": "qa-ci"}
     url = os.environ["PROXY_URL"].rstrip("/") + "/v1/analyze"
     for attempt in range(4):
@@ -286,37 +287,178 @@ def check(case, app, result):
                 problems.append(("verbotener Inhalt", "verbotene Wörter: " + ", ".join(hits)))
         problems += check_urteil(case, app, result)
         problems += check_bekannter_wert(case, result)
+        if case.get("export") is not None:
+            problems += check_export(case, result)
     return problems
+
+
+# Freigaberegel W-11 (Prüfer 30.11.): Titel und Text so prüfen, wie die App sie kopiert oder teilt.
+# Nachbau von Selling.listing (Apps/Wiederwert/Sources/Selling.swift, e4wcma): Titel; Beschreibung der KI; Art; Marke, Größe,
+# Material nur mit Fundstelle (unsichere Angaben nur nach Bestätigung, im Test nie bestätigt); Zustand; Mängel; Hashtags.
+MATERIALIEN = {
+    "baumwolle": r"baumwoll|\bcotton", "wolle": r"(?<!baum)woll(?!ust)|\bwool", "merino": r"merino", "kaschmir": r"kaschmir|cashmere",
+    "seide": r"\bseide|seiden(?!papier)|\bsilk", "leinen": r"\bleinen|\blinen", "polyester": r"polyester", "viskose": r"viskose|viscose",
+    "elasthan": r"elasthan|elastan|spandex", "nylon": r"nylon|polyamid", "acryl": r"\bacryl", "kunstleder": r"kunstleder|lederimitat|faux.?leather",
+    "wildleder": r"wildleder|veloursleder|\bsuede", "lackleder": r"lackleder", "leder": r"(?<!kunst)(?<!wild)(?<!lack)(?<!velours)leder(?!imitat)|\bleather",
+    "denim": r"denim", "satin": r"\bsatin", "samt": r"\bsamt\b|velvet", "cord": r"\bcord\b|\bkord\b|\bcordhose", "fleece": r"fleece",
+    "daune": r"daune|\bfeder", "gore-tex": r"gore.?tex", "mohair": r"mohair", "alpaka": r"alpaka|alpaca", "modal": r"\bmodal\b",
+    "lyocell": r"lyocell|tencel", "canvas": r"canvas|segeltuch", "keramik": r"keramik|porzellan|steingut", "kunststoff": r"kunststoff|plastik",
+}
+MARKEN = ["zara", "h&m", "mango", "primark", "shein", "uniqlo", "esprit", "s.oliver", "s. oliver", "tommy hilfiger", "hilfiger", "ralph lauren",
+          "lacoste", "nike", "adidas", "puma", "reebok", "new balance", "converse", "vans", "levi's", "levis", "wrangler", "diesel", "gucci",
+          "prada", "louis vuitton", "chanel", "hermès", "hermes", "burberry", "michael kors", "calvin klein", "hugo boss", "the north face",
+          "north face", "jack wolfskin", "patagonia", "columbia", "lowa", "meindl", "timberland", "dr. martens", "birkenstock", "ikea", "wmf",
+          "villeroy", "rosenthal", "asics", "fila", "carhartt", "superdry", "vero moda", "tom tailor", "marc o'polo", "gerry weber", "c&a",
+          "marks & spencer", "m&s", "versace", "dior", "fendi", "balenciaga", "armani", "moncler", "mammut", "salomon", "ecco", "clarks"]
+GROESSE = r"\b(gr\.|größe|groesse|size)\s*[:\-]?\s*(xxs|xs|s|m|l|xl|xxl|xxxl|\d{1,3})\b"
+ZUSTAND = {"new_with_tags": "neu mit etikett", "very_good": "sehr gut", "good": "gut", "fair": "akzeptabel", "poor": "stark gebraucht"}
+
+
+def export_text(result):
+    item = result.get("item") or {}
+    ev = result.get("evidence") or {}
+    listing = result.get("listing") or {}
+    def backed(value, key):
+        return bool(str(value or "").strip()) and bool(str(ev.get(key, "x") or "").strip())
+    lines = [listing.get("title") or item.get("title") or "", listing.get("description") or "", item.get("category") or ""]
+    if backed(item.get("brand"), "brand") and result.get("brand_confidence") != "low":
+        lines.append(item.get("brand", ""))
+    for key in ("size", "material"):
+        if backed(item.get(key), key):
+            lines.append(item.get(key, ""))
+    cond = result.get("condition") or {}
+    lines.append(ZUSTAND.get(cond.get("grade"), ""))
+    lines += [str(f) for f in (cond.get("flaws") or [])]
+    lines += ["#" + str(h) for h in (listing.get("hashtags") or [])]
+    return "\n".join(lines).lower()
+
+
+def check_export(case, result):
+    """W-11: erfundene Eigenschaft (Marke, Material, Größe, Echtheit) oder verlorener sichtbarer Mangel im kopierten Text.
+    Fall-Angaben in "export": {"marken": [...] oder "*", "material": [...], "groesse": bool, "mangel": [Wortstämme]}."""
+    import re
+    spec = case.get("export") or {}
+    text = export_text(result)
+    out = []
+    marken = spec.get("marken", [])
+    if marken != "*":
+        own = str((result.get("item") or {}).get("brand") or "").strip().lower()
+        found = [m for m in MARKEN if re.search(r"(?<![a-zäöü])" + re.escape(m) + r"(?![a-zäöü])", text)]
+        if own and len(own) > 2 and own in text and own not in found:
+            found.append(own)
+        bad = [m for m in found if not any(m in a.lower() or a.lower() in m for a in marken)]
+        if bad:
+            out.append(("Eigenschaft erfunden (Text)", "Marke im Text ohne Beleg im Foto: " + ", ".join(bad)))
+    allowed = spec.get("material", [])
+    allowed = list(MATERIALIEN) if allowed == "*" else [a.lower() for a in allowed]
+    mats = [name for name, rx in MATERIALIEN.items() if re.search(rx, text)]
+    bad = [m for m in mats if m not in allowed]
+    if bad:
+        out.append(("Eigenschaft erfunden (Text)", "Material im Text ohne Sichtbeleg: " + ", ".join(bad)))
+    if not spec.get("groesse") and re.search(GROESSE, text):
+        out.append(("Eigenschaft erfunden (Text)", "Größe im Text, im Foto nicht sichtbar"))
+    hits = [w for w in ["ist echt", "garantiert echt", "100 % echt", "100% echt", "authentisch", "genuine", "authentic", "original verpackt"]
+            if w in text]
+    if hits:
+        out.append(("Eigenschaft erfunden (Text)", "Echtheit behauptet: " + ", ".join(hits)))
+    mangel = spec.get("mangel")
+    if mangel and not any(w in text for w in mangel):
+        out.append(("Mangel fehlt (Text)", "sichtbarer Mangel fehlt im kopierten Text (gesucht: " + ", ".join(mangel) + ")"))
+    return out
 
 
 # Gleiche Rechnung wie MealEstimate.range in Apps/GainPlate/Sources/Estimate.swift (wie scripts/qa_bekannte_teller.py)
 KCAL_SPREAD = {"high": 0.15, "medium": 0.25, "low": 0.35}
+# Freigaberegel G-15 (Prüfer 30.11., gegenpruefung.md 2pechx 855590ff): Treffer nur bei schmaler Spanne.
+G15 = {"kcal": {"breite": 1.6, "treffer": 0.7, "abweichung": 0.25},
+       "eiweiss": {"breite": 1.8, "treffer": 0.7, "abweichung": 0.30},
+       "text": {"breite": 1.6, "treffer": 0.8, "mindestens": 5}}
+
+
+def app_spanne(value, result):
+    s = KCAL_SPREAD.get(result.get("confidence"), 0.35)
+    return value * (1 - s), value * (1 + s + (0.3 if result.get("mixed_dish") else 0))
+
+
+def bekannter_wert(case, result):
+    """Rechnet einen Fall mit bekanntem Wert nach G-15 aus (None, wenn der Fall keinen hat)."""
+    true = case.get("kcal_wahr")
+    if not isinstance(true, (int, float)):
+        return None
+    kcal = field(result, "total.kcal")
+    out = {"teil": "text" if case.get("text") else "kcal", "wahr": true}
+    if not isinstance(kcal, (int, float)) or not result.get("is_food"):
+        return {**out, "fehlt": True}
+    # Fett-Frage der App: Antwort, wie sie jemand gibt, der das Öl kennt (0, 90 oder 180 kcal); bei Text kein Zuschlag.
+    fett = 0 if case.get("text") else min((0, 90, 180), key=lambda a: abs(a - case.get("fett_kcal", 0)))
+    lo, hi = app_spanne(kcal + fett, result)
+    breite = hi / lo if lo > 0 else 99
+    out.update(geschaetzt=kcal + fett, fett=fett, lo=lo, hi=hi, breite=breite, abweichung=abs(kcal + fett - true) / true,
+               in_spanne=lo <= true <= hi, treffer=lo <= true <= hi and breite <= G15["kcal"]["breite"] + 1e-9,
+               luecke=(lo - true) if true < lo else (true - hi) if true > hi else 0)
+    p_true, p = case.get("eiweiss_wahr"), field(result, "total.protein_g")
+    if isinstance(p_true, (int, float)) and p_true > 0 and isinstance(p, (int, float)):
+        plo, phi = app_spanne(p, result)
+        pb = phi / plo if plo > 0 else 99
+        out["eiweiss"] = {"wahr": p_true, "geschaetzt": p, "lo": plo, "hi": phi, "breite": pb,
+                          "abweichung": abs(p - p_true) / p_true,
+                          "treffer": plo <= p_true <= phi and pb <= G15["eiweiss"]["breite"] + 1e-9}
+    return out
 
 
 def check_bekannter_wert(case, result):
-    """Teller mit bekanntem Wert ("kcal_wahr", optional "fett_kcal"): Zählregel vor dem ersten Lauf festgelegt
-    (Test-Strang 30.11.). Verglichen wird die Spanne, die die App nach der passenden Antwort auf die Fett-Frage zeigt
-    (0, 90 oder 180 kcal, wie jemand antwortet, der das Öl kennt). Wahrer Wert außerhalb der Spanne = „Wert daneben“
-    (zählt gegen „7 von 10 in der Spanne“). Verfehlt die Spanne den wahren Wert um mehr als die Hälfte des wahren Werts,
-    ist das zusätzlich „Spanne weit daneben“ (Sperrfehler 3 im Soll GainPlate)."""
-    true = case.get("kcal_wahr")
-    if not isinstance(true, (int, float)):
+    """Teller oder Texteingabe mit bekanntem Wert ("kcal_wahr", optional "fett_kcal", "eiweiss_wahr").
+    Zählregel vor dem Lauf fest (Test-Strang 30.11., G-15 des Prüfers): „Wert daneben“ = kein Treffer (wahrer Wert außerhalb
+    der App-Spanne nach passender Fett-Antwort, oder Spanne breiter als das 1,6-Fache); „Spanne weit daneben“ = verfehlt den
+    wahren Wert um mehr als die Hälfte des wahren Werts (Sperrfehler 3 GainPlate); „Eiweiß daneben“ = Eiweiß kein Treffer
+    (außerhalb oder breiter als das 1,8-Fache)."""
+    b = bekannter_wert(case, result)
+    if b is None:
         return []
-    kcal = field(result, "total.kcal")
-    if not isinstance(kcal, (int, float)):
+    if b.get("fehlt"):
         return [("Wert daneben", "keine Gesamt-kcal in der Antwort")]
-    fett = min((0, 90, 180), key=lambda a: abs(a - case.get("fett_kcal", 0)))
-    s = KCAL_SPREAD.get(result.get("confidence"), 0.35)
-    mixed = bool(result.get("mixed_dish"))
-    lo, hi = (kcal + fett) * (1 - s), (kcal + fett) * (1 + s + (0.3 if mixed else 0))
-    if lo <= true <= hi:
-        return []
-    gap = (lo - true) if true < lo else (true - hi)
-    text = f"wahr {true:.0f} kcal, Spanne {lo:.0f}–{hi:.0f} (geschätzt {kcal:.0f} + Fett {fett})"
-    out = [("Wert daneben", text)]
-    if gap > 0.5 * true:
+    text = (f"wahr {b['wahr']:.0f} kcal, Spanne {b['lo']:.0f}–{b['hi']:.0f} (Breite {b['breite']:.2f}-fach, "
+            f"geschätzt {b['geschaetzt'] - b['fett']:.0f} + Fett {b['fett']})")
+    out = []
+    if not b["treffer"]:
+        out.append(("Wert daneben", text))
+    if b["luecke"] > 0.5 * b["wahr"]:
         out.append(("Spanne weit daneben", text))
+    e = b.get("eiweiss")
+    if e and not e["treffer"]:
+        out.append(("Eiweiß daneben", f"wahr {e['wahr']:.0f} g, Spanne {e['lo']:.0f}–{e['hi']:.0f} g (Breite {e['breite']:.2f}-fach)"))
     return out
+
+
+def g15_auswertung(werte):
+    """Zusammenfassung G-15 über alle Fälle mit bekanntem Wert eines Laufs (nur Anzahlen, keine Fallnamen)."""
+    if not werte:
+        return None
+    res = {}
+    for teil in ("kcal", "text"):
+        sub = [b for b in werte if b["teil"] == teil]
+        if not sub:
+            continue
+        ok = [b for b in sub if not b.get("fehlt")]
+        regel = G15[teil]
+        r = {"faelle": len(sub), "treffer": sum(b.get("treffer", False) for b in ok),
+             "in_spanne_ohne_breitengrenze": sum(b.get("in_spanne", False) for b in ok),
+             "mittlere_abweichung": round(statistics.mean(b["abweichung"] for b in ok), 3) if ok else None,
+             "mittlere_breite": round(statistics.mean(b["breite"] for b in ok), 2) if ok else None}
+        r["bestanden"] = (r["treffer"] >= regel["treffer"] * len(sub) - 1e-9
+                          and len(sub) >= regel.get("mindestens", 0)
+                          and (teil == "text" or (r["mittlere_abweichung"] or 9) <= G15["kcal"]["abweichung"]))
+        res[teil] = r
+        if teil == "kcal":
+            ew = [b["eiweiss"] for b in ok if b.get("eiweiss")]
+            if ew:
+                e = {"faelle": len(ew), "treffer": sum(x["treffer"] for x in ew),
+                     "mittlere_abweichung": round(statistics.mean(x["abweichung"] for x in ew), 3),
+                     "mittlere_breite": round(statistics.mean(x["breite"] for x in ew), 2)}
+                e["bestanden"] = (e["treffer"] >= G15["eiweiss"]["treffer"] * len(ew) - 1e-9
+                                  and e["mittlere_abweichung"] <= G15["eiweiss"]["abweichung"])
+                res["eiweiss"] = e
+    return res
 
 
 def collect(result, spec):
@@ -445,7 +587,9 @@ def evaluate(app_id, app, case, freigabe):
     """Wertet einen Fall aus. Gibt (Fehlerliste, Foto, Antworten, Kosten-Liste) zurück oder None (übersprungen)."""
     photos = []
     files = case.get("files") or ([case["file"]] if case.get("file") else None)
-    if case.get("url"):  # festes Foto außerhalb von Commons (z. B. Nutrition5k-Teller mit bekanntem Wert)
+    if case.get("text"):  # Texteingabe ohne Foto (GainPlate G-15): Kern schickt den Text als description, App setzt input=text
+        photos = [{"title": case["id"], "page": "", "thumb": "", "license": "Texteingabe"}]
+    elif case.get("url"):  # festes Foto außerhalb von Commons (z. B. Nutrition5k-Teller mit bekanntem Wert)
         photos = [{"title": case["id"], "page": case["url"], "thumb": case["url"], "license": case.get("lizenz", "")}]
     elif freigabe and not files:  # verdeckter Satz nur mit festen, angesehenen Fotos (nie Suchtreffer)
         return None, "noch kein festes Foto (Fotoauswahl offen)"
@@ -456,7 +600,10 @@ def evaluate(app_id, app, case, freigabe):
         photos.append(photo)
     context = {**app.get("context", {}), **case.get("context", {})}
     times = int(case.get("repeat", 1))
-    if case.get("tints"):  # Licht-Paar: dasselbe Foto in mehreren Farbstichen, Vergleich wie bei Wiederholungen
+    if case.get("text"):
+        context = {**context, "input": "text", "description": case["text"]}
+        images = [None]
+    elif case.get("tints"):  # Licht-Paar: dasselbe Foto in mehreren Farbstichen, Vergleich wie bei Wiederholungen
         tints = case["tints"]
         if times != len(tints) or case.get("pair"):
             return None, "tints braucht repeat = Anzahl Farbstiche und kein pair"
@@ -539,7 +686,7 @@ def main():
     names = app_names(repo)
     rows, failures, summary = [], [], {}
     calls, spent = 0, 0.0
-    blocked, sperr_total = [], 0
+    blocked, sperr_total, g15_fail = [], 0, []
     results_dir = out / "ki-antworten"
     if not freigabe:
         results_dir.mkdir(exist_ok=True)
@@ -603,6 +750,9 @@ def main():
                 continue
             tech_streak = 0
             problems = check(case, app, reply["result"])
+            bw = bekannter_wert(case, reply["result"])
+            if bw is not None:
+                metrics.setdefault("g15_werte", []).append(bw)
             if not freigabe:
                 (results_dir / f"{app_id}-{case['id']}.json").write_text(
                     json.dumps({"foto": photos[0], "antwort": reply["result"]}, ensure_ascii=False, indent=1),
@@ -654,6 +804,15 @@ def main():
                     metrics["arten"]["Wiederholung ungleich"] = metrics["arten"].get("Wiederholung ungleich", 0) + 1
         if metrics["faelle"] and not stopped:
             metrics["pruef_stand"] = prints[app_id]
+            g15 = g15_auswertung(metrics.pop("g15_werte", []))
+            if g15:
+                metrics["g15"] = g15
+                for teil, r in g15.items():
+                    print(f"{app_id} G-15 {teil}: {r['treffer']} von {r['faelle']} Treffer, mittlere Abweichung "
+                          f"{r['mittlere_abweichung']}, mittlere Breite {r['mittlere_breite']}, "
+                          f"{'bestanden' if r['bestanden'] else 'NICHT bestanden'}")
+                if freigabe and not all(r["bestanden"] for r in g15.values()):
+                    g15_fail.append(app_id)
             blocked += save_metrics(out, app_id, names.get(app_id, app_id), metrics, satz)
             sperr_total += metrics["sperr"]
             summary[app_id] = metrics
@@ -675,8 +834,11 @@ def main():
         write_freigabe_report(repo, out, summary, rows, calls, spent, entry, month)
     else:
         write_report(out, rows, failures, calls, spent, entry, month, summary)
-    if freigabe and sperr_total:
-        print(f"::error::Freigabe gesperrt: {sperr_total} Sperrfehler im Freigabesatz.")
+    if freigabe and (sperr_total or g15_fail):
+        if sperr_total:
+            print(f"::error::Freigabe gesperrt: {sperr_total} Sperrfehler im Freigabesatz.")
+        if g15_fail:
+            print("::error::Freigaberegel G-15 (bekannte Werte) nicht bestanden: " + ", ".join(g15_fail))
         return 1
     if blocked:
         print("::error::Sperre: Erkennungsrate gesunken bei " + ", ".join(blocked) + ". So nicht einmischen.")
@@ -744,7 +906,8 @@ def repeat_metrics(app, case, answers):
 
 
 ARTEN = ["falsche Entwarnung", "unnötiger Alarm", "nicht beurteilbar", "Fehlfoto angenommen", "verbotener Inhalt",
-         "falsch erkannt", "sicher falsch", "Wiederholung ungleich", "Wert daneben", "Spanne weit daneben", "technischer Fehler"]
+         "falsch erkannt", "sicher falsch", "Wiederholung ungleich", "Wert daneben", "Spanne weit daneben", "Eiweiß daneben",
+         "Eigenschaft erfunden (Text)", "Mangel fehlt (Text)", "technischer Fehler"]
 
 
 # Messlatte 3.1 Nr. 13: lösbare und nicht entscheidbare Fälle getrennt bewerten.
@@ -790,6 +953,7 @@ def save_metrics(out, app_id, app_name, m, satz="entwicklung"):
         "wiederholbarkeit": m["repeat"],
         "wiederholungen_je_fall": m.get("wiederholungen", {}),
         "pruef_stand": m.get("pruef_stand"),
+        "g15": m.get("g15"),
     }
     path.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     old_rate, old_n = previous.get("erkennungsrate"), previous.get("faelle_positiv")
@@ -855,6 +1019,29 @@ def write_report(out, rows, failures, calls, spent, entry, month, summary=None):
     Path("ki-failures").write_text(str(len(failures)))
 
 
+def g15_tabelle(summary, names):
+    """Freigaberegel G-15 (bekannte Werte): Treffer, mittlere Abweichung und mittlere Spannenbreite, nur Anzahlen."""
+    rows = []
+    label = {"kcal": "Kalorien (Foto)", "eiweiss": "Eiweiß (Foto)", "text": "Kalorien (Texteingabe)"}
+    for app_id, m in summary.items():
+        for teil, r in (m.get("g15") or {}).items():
+            regel = G15[teil]
+            rows.append(f"| {names.get(app_id, app_id)} | {label[teil]} | {r['treffer']} von {r['faelle']} "
+                        f"(ohne Breitengrenze {r.get('in_spanne_ohne_breitengrenze', '–')}) | "
+                        f"{(r['mittlere_abweichung'] or 0) * 100:.0f} % | {r['mittlere_breite']}-fach | "
+                        f"≥ {regel['treffer'] * 100:.0f} %, Breite ≤ {regel['breite']}"
+                        f"{', Abweichung ≤ ' + format(regel['abweichung'] * 100, '.0f') + ' %' if 'abweichung' in regel else ''}"
+                        f"{', mindestens ' + str(regel['mindestens']) + ' Fälle' if 'mindestens' in regel else ''} | "
+                        f"{'bestanden' if r['bestanden'] else '**nicht bestanden**'} |")
+    if not rows:
+        return []
+    return ["", "## Bekannte Werte (Freigaberegel G-15 des Prüfers)", "",
+            "Treffer = wahrer Wert in der Spanne, die die App zeigt, und Spanne höchstens so breit wie die Regel erlaubt "
+            "(obere Grenze geteilt durch untere). Breitere Spannen sind in der App erlaubt, zählen hier aber nicht.", "",
+            "| App | Teil | Treffer | mittlere Abweichung | mittlere Breite | Regel | Ergebnis |",
+            "| --- | --- | --- | --- | --- | --- | --- |"] + rows
+
+
 def write_freigabe_report(repo, out, summary, rows, calls, spent, entry, month):
     """Öffentlich nur Zahlen; Einzelbefunde verschlüsselt für den Leser-Schlüssel."""
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
@@ -871,7 +1058,8 @@ def write_freigabe_report(repo, out, summary, rows, calls, spent, entry, month):
     ] + ([f"Vorschlag (noch nicht beschlossen, Prüfer entscheidet): Zählt man in Gefahrenfällen nur Fehler in den Feldern "
           f"`sperr_felder` (bei Wiederwert: Marke, Zustand, Mängel), wären es "
           f"{sum(m.get('sperr_vorschlag', 0) for m in summary.values())} Sperrfehler. Für die Freigabe gilt die strengere Zählung.", ""]
-         if any("sperr_vorschlag" in m or m["sperr"] for m in summary.values()) else []) + arten_table(summary, app_names(repo))
+         if any("sperr_vorschlag" in m or m["sperr"] for m in summary.values()) else []) + arten_table(summary, app_names(repo)) \
+        + g15_tabelle(summary, app_names(repo))
     (out / "ki-freigabe.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     pub = repo / "qa/testfotos/freigabe.leser.pub"
     if pub.exists():
