@@ -65,9 +65,9 @@ Portion mit dem Tiefensensor messen | ? | ? | ? | ? | ? | Später prüfen. Enger
 ## Ziel und Plan
 Tagesziel als Überschuss | 3 | 3 Hauptzweck | 2 | 1 fürs Abnehmen | 1 | Ziel mit Überschuss, nach Appetit und Tempo | u |
 Ziel passt sich jede Woche ans echte Gewicht an | 3 | 3 wöchentlich | 3 bester | 0 | 0 | Wochen-Abgleich: ein Satz, zwei Gewichte, „übernehmen“ oder „beibehalten“ | u | Nie „weniger essen“ bei Essstörungs-Hinweis
-Echten Tagesbedarf aus Essen und Gewicht errechnen | ? | 3 aus Gewicht und Essen | 3 eigene Kurve | 0 | 0 | Aus Eingetragenem und Gewichtsverlauf den Bedarf schätzen, als ruhige Kurve zeigen und im Abgleich nutzen; bei dünner Datenlage: geschätzter Bedarf und keine Änderung | r | Vorbild MacroFactor. Heute rechnet der Abgleich nur mit dem Gewichtstrend gegen den Plan
+Echten Tagesbedarf aus Essen und Gewicht errechnen | ? | 3 aus Gewicht und Essen | 3 eigene Kurve | 0 | 0 | Aus Eingetragenem und Gewichtsverlauf den Bedarf schätzen, als ruhige Kurve zeigen und im Abgleich nutzen; bei dünner Datenlage: geschätzter Bedarf und keine Änderung | g | Vorbild MacroFactor. „Dein Bedarf“ als Spanne, erst ab genug Tagen. Gebaut mit Tests; Bau-Lauf vom 30.11. nachmittags läuft noch, am iPhone ungeprüft
 Fehlender Tag ist nie null | ? | ? | 3 Teiltage markieren, ausschließen | ? | ? | Vor dem Abgleich: „War der Tag vollständig eingetragen?“; nicht Eingetragenes zählt nie als „nichts gegessen“; zu wenige brauchbare Tage: Ziel bleibt | u | G-A3. Frage „War gestern vollständig?“, unvollständige Tage zählen nicht, Ziel bleibt; mit Tests, Bau-Lauf grün (30.11.)
-Ziel sperren (mit Arzt oder Beratung vereinbart) | ? | ? | 3 manuell statt automatisch | ? | ? | Ein vereinbartes Ziel lässt sich sperren; der Abgleich überschreibt es nie | r | G-A4. Bisher nicht gebaut
+Ziel sperren (mit Arzt oder Beratung vereinbart) | ? | ? | 3 manuell statt automatisch | ? | ? | Ein vereinbartes Ziel lässt sich sperren; der Abgleich überschreibt es nie | g | G-A4. Gelöst über Programm „Von Hand“: die App schlägt dann nie etwas vor, einzelne Tage sperrbar. Gebaut mit Tests; Bau-Lauf vom 30.11. nachmittags läuft noch, am iPhone ungeprüft
 Ziel jederzeit selbst ändern | ? | ? | 3 eigener Bereich | 2 | 2 | Kalorien und Eiweiß im Profil verstellen, Fragebogen neu starten | u | Zielgewicht und Tempo nur über neuen Fragebogen
 Nach dem Zunehmen: Halten oder Pause | ? | 2 Aufbau und Abbau | 3 Aufbau, Halten, Abbau | 2 Halten als Ziel | 2 Halten als Ziel | „Gewicht halten“ oder „Ziel pausieren“ ohne neuen Fragebogen; die App drängt dann nicht weiter zum Auffüllen | r | G-A6. Bisher nicht gebaut
 Gewichtskurve mit Trend | 2 | 3 geglättete Wochenlinie | 3 | ? | ? | Trendlinie, Tageswerte als Punkte, Ziel-Linie | u |
@@ -77,10 +77,34 @@ Ausschlüsse gelten überall (ohne Fleisch, Milch, Nüsse) | 1 nur Allergen-Mark
 Rezepte „viel Energie, kleine Portion“ | 3 500 Rezepte | 2 fertige Tellerideen | 0 | 3 3.000, fürs Abnehmen | 0 | Gerichte und Auffüll-Ideen mit vielen Kalorien | y | Bisher 12 feste Gerichte und 10 Auffüll-Ideen
 Wochentage mit eigenen Zielwerten | ? | ? | 3 | ? | ? | Trainingstage antippen, dort Zuschlag in kcal; Ruhetage nie unter dem Grundziel | u | Mit Tests, Bau-Lauf grün (30.11.)
 Auswertung über Woche und Monat (Durchschnitt, erreichte Tage) | ? | 3 Wochenrückblick | 3 | 3 | ? | Wochen- und Monatsblick: Durchschnitt, Tage im Ziel | u | Mit Test, Bau-Lauf grün (30.11.)
-Vitamine und 100 Nährstoffe | 2 | ? | 3 | 2 | ? | Bewusst nicht: Ballast für die Zielperson | x |
+Vitamine und 100 Nährstoffe | 2 | ? | 3 | 2 | ? | Weitere Nährwerte nur aus Packung und Liste, nie aus dem Foto geschätzt; eine Ebene tiefer, nicht auf dem Start | g | Vorbild MacroFactor. Gebaut mit Tests; Bau-Lauf vom 30.11. nachmittags läuft noch, am iPhone ungeprüft
 Wasser, Nahrungsergänzung abhaken | 2 | ? | 2 | 2 | ? | Bewusst nicht: lenkt vom Ziel ab | x |
 Fasten, Abnehm-Programme, Lektionen, Trainingsplan | ? | 0 kein Fastentimer | 2 Fastentage | 2 | ? | Bewusst nicht: falsche Richtung, lenkt ab | x |
 Sport und Schritte eintragen, verbrannte Kalorien gutschreiben | ? | ? | 0 Trend statt Sport-Zuschlag | 2 | 2 | Bewusst nicht: keine Sportkalorien automatisch gutschreiben; Trainingstage bekommen einen selbst gewählten Zuschlag, den Rest korrigiert der Wochen-Abgleich am Gewicht | x |
+## Auswertung und Programm (Vorbild MacroFactor, aus Niels' Bildschirmvideo)
+Kopfkarte zum Wischen: Woche, Bilanz, Tag | ? | ? | 3 | ? | ? | Drei Ansichten oben auf „Heute“; Woche als sieben Balken | g | Gebaut mit Tests; Bau-Lauf vom 30.11. nachmittags läuft noch, am iPhone ungeprüft
+Umschalten „gegessen“ oder „noch offen“ | 2 nur „übrig“ | ? | 3 | ? | ? | Ein Tipp wechselt die Sicht; im Schutzfall keine Restzahl | g | Gebaut mit Tests; Bau-Lauf vom 30.11. nachmittags läuft noch, am iPhone ungeprüft
+Übersicht selbst zusammenstellen | ? | ? | 3 | ? | ? | Kacheln an, aus und umsortieren; liegt eine Ebene tiefer, vorne bleibt es einfach | g | Gebaut mit Tests; Bau-Lauf vom 30.11. nachmittags läuft noch, am iPhone ungeprüft
+Einblicke mit Zeitraum (Woche bis alles), Ziellinie und Erklärung | ? | ? | 3 | 2 | ? | Kacheln Bedarf, Gewichtstrend, Bilanz, Zielfortschritt; jede öffnet eine Seite mit Zeitraum und Erklärung | g | Gebaut mit Tests; Bau-Lauf vom 30.11. nachmittags läuft noch, am iPhone ungeprüft
+Gewohnheiten als Monatsraster (Wiegen, Eintragen) | ? | 2 Eintragsserie | 3 | ? | ? | Raster ohne Druck, abschaltbar; im Schutzfall ohne Wiegen | g | Gebaut mit Tests; Bau-Lauf vom 30.11. nachmittags läuft noch, am iPhone ungeprüft
+Programm: geführt, gemeinsam oder von Hand | ? | ? | 3 | ? | ? | Geführt (App schlägt vor), gemeinsam (eigene Makros, App passt Kalorien an), von Hand; Eiweiß in Gramm je Kilo | g | Gebaut mit Tests; Bau-Lauf vom 30.11. nachmittags läuft noch, am iPhone ungeprüft
+Tagebuch als Zeitleiste nach Stunden | ? | ? | 3 | ? | ? | Als Einstellung; die einfache Liste bleibt Standard | g | Gebaut mit Tests; Bau-Lauf vom 30.11. nachmittags läuft noch, am iPhone ungeprüft
+Ein Eintragen-Blatt mit Reitern (Scannen, Suchen, KI, Schnell, Eigenes) | 2 | ? | 3 | 2 | 2 | Alle Wege auf einem Blatt, Suchverlauf zuerst | g | Gebaut mit Tests; Bau-Lauf vom 30.11. nachmittags läuft noch, am iPhone ungeprüft
+Export mit Zeitraum, kurz oder ausführlich | ? | ? | 3 | ? | ? | Zeitraum wählen; kurz (ein Tag je Zeile) oder ausführlich (jede Mahlzeit), auch ohne Abo | g | Gebaut mit Tests; Bau-Lauf vom 30.11. nachmittags läuft noch, am iPhone ungeprüft
+Einheiten umstellen (Pfund, Kilojoule) | ? | ? | 3 | 2 | 2 | Für andere Länder wählbar | o | Vorbild MacroFactor. Für den Start in Deutschland nicht nötig
+Neues, ruhigeres Aussehen (Etappe 2) | 2 | ? | 3 jede Farbe eine Aufgabe | 3 | 3 | Orange nur für die Hauptaktion, vier Schriftgrößen, Mahlzeiten als Liste, Foto ist die erste Aktion auf „Heute“ | o | Zehn Änderungen von OpenAI im Wortlaut liegen vor; noch nicht gebaut
+App-Symbol wählen, Einführung neu starten | ? | ? | 2 | ? | ? | Kleine Extras im Profil | o | Vorbild MacroFactor, niedrige Priorität
+Schritte zählen | 2 mit Schrittziel | ? | 2 | 2 | 2 | Bewusst nicht zum Start: fürs Zunehmen kaum Nutzen, mehr Gesundheitsdaten | x |
+Hilfe-Bot, Wunschliste mit Abstimmung, öffentliche Lebensmittel-Liste füllen | 2 Community | ? | 3 | ? | ? | Bewusst nicht: braucht Konto und Server. Stattdessen Hilfe-Seiten in der App und ein Mail-Knopf | x |
+## Plan und Dranbleiben (Vorbild BULKR, aus Niels' Bildschirmvideo)
+Plan-Fragen: Kochzeit, Geldbeutel, Abwechslung | 3 | ? | 0 | ? | 0 | Drei Fragen steuern den Wochenplan | u | Im grünen Bau-Lauf vom 30.11.
+Anderen Plan würfeln | 3 | ? | 0 | ? | 0 | Ein Knopf erstellt einen neuen Wochenplan | g | Im Code vorhanden, eigener Test nicht gefunden
+Zähler bis zum nächsten Wochen-Abgleich („Tag 5 von 14, Wiegungen 1 von 3“) | 3 | 2 | 2 | ? | ? | Karte zeigt, was bis zum Abgleich noch fehlt | u | Im grünen Bau-Lauf vom 30.11.
+Sprachbefehle (Siri): „Mahlzeit fotografieren“, „Heute ansehen“ | 2 | ? | 2 | ? | ? | Zwei Kurzbefehle | g | Im grünen Bau-Lauf; nur am iPhone prüfbar
+Seite „Quellen und Methoden“ | 2 | ? | 3 Wissensseiten | ? | ? | Eine Seite im Profil: woher Formeln und Werte kommen | u | Im grünen Bau-Lauf vom 30.11.
+Vergangenes Gewicht nachtragen | 2 | ? | 2 | ? | ? | Gewicht für einen früheren Tag eintragen | o | Im Code nicht gefunden
+Restaurant-Ketten und Speisekarte fotografieren | 2 | ? | ? | ? | ? | Bewusst nicht zum Start: braucht Daten der Ketten | x |
+Schummel-Mahlzeiten, Diät-Modus | 2 | ? | ? | 2 | 2 | Bewusst nicht: Diät-Sprache passt nicht zum Zunehmen mit Schutz | x |
 ## Dranbleiben
 Serie und Abzeichen | 2 | 2 Eintragsserie | ? | 1 Truhen, fehlerhaft | 1 verkauft „Serie retten“ | Serie abschaltbar, zeigt nie einen Verlust, wird nie verkauft | y | Serie ohne Strafe gebaut; Ausschalten fehlt
 Erinnerung zur Essenszeit und zum Wiegen | ? | 2 nach Planbeginn | ? | 2 | ? | Uhrzeit frei wählbar, leise, pausierbar, nie mehrere Mahnungen; der Text nennt die fehlende Menge („15 Uhr: 400 kcal fehlen noch“); Wiegen wöchentlich | y | G-A20. Gebaut: aus, bis man sie einschaltet; dann feste Zeiten 13 und 19:30 Uhr mit festem Text, Wiegen montags. Fehlt: eigene Uhrzeit, Pause, fehlende Menge
