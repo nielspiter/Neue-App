@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { finalizeResale, roundPrice, tablePrice } from "../src/recipes/shared/resale_table.ts";
-import { recipe } from "../src/recipes/resale.ts";
+import { ensureItemWord, recipe } from "../src/recipes/resale.ts";
 
 const base = {
   is_fashion_item: true,
@@ -87,4 +87,23 @@ test("resale table version 5: measured cells are the sold medians of all three r
   assert.equal(t("kids", "no_name").typical, 1);
   const known = t("sneakers_shoes", "mid", { known_model: "Air Max 90", evidence: { model: "Schriftzug auf der Zunge" } });
   assert.deepEqual(known, t("sneakers_shoes", "mid"), "bekanntes Modell hebt den Preis nicht");
+});
+
+test("resale: item word always in item and listing title (F-1)", () => {
+  const out = ensureItemWord({
+    is_fashion_item: true,
+    item: { title: "Grauer Strick, Zopfmuster", category: "Pullover" },
+    listing: { title: "Grauer Strick mit Zopfmuster, sehr guter Zustand, Größe M bis L" },
+  }) as { item: { title: string }; listing: { title: string } };
+  assert.ok(out.item.title.startsWith("Pullover "));
+  assert.ok(out.listing.title.startsWith("Pullover "));
+  assert.ok(out.listing.title.length <= 60);
+  const kept = ensureItemWord({
+    is_fashion_item: true,
+    item: { title: "Dr. Martens Chelsea-Boots", category: "Chelsea Boots" },
+    listing: { title: "Dr. Martens Chelsea-Boots Gr. 39" },
+  }) as { listing: { title: string } };
+  assert.equal(kept.listing.title, "Dr. Martens Chelsea-Boots Gr. 39");
+  const rejected = { is_fashion_item: false, item: { title: "", category: "" } };
+  assert.deepEqual(ensureItemWord(rejected), rejected);
 });

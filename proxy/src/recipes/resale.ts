@@ -5,6 +5,35 @@ import { PRICE_RULES, marketFor, marketQuotesSchema, priceEstimateSchema } from 
 const MARKETS = ["vinted", "kleinanzeigen", "ebay"] as const;
 
 /** Wiederverkaufswert für Kleidung, Schuhe und Accessoires: Marke, Zustand, Preis, Marktplatz, Inseratstext. */
+const squash = (text: string) => text.toLocaleLowerCase("de").replace(/[\s\-–]/g, "");
+
+/** Kürzt auf höchstens `max` Zeichen, möglichst an einer Wortgrenze. */
+function clip(text: string, max: number): string {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max);
+  const space = cut.lastIndexOf(" ");
+  return (space > max / 2 ? cut.slice(0, space) : cut).trim();
+}
+
+/**
+ * Nachschritt (Prüfer-Befund F-1): Das gängige Wort für die Art des Teils (item.category) steht immer
+ * im Titel des Teils und im Inserat-Titel, weil Käufer danach suchen. Fehlt es, wird es vorangestellt.
+ */
+export function ensureItemWord(raw: unknown): unknown {
+  const result = raw as { is_fashion_item?: boolean; item?: { title?: string; category?: string }; listing?: { title?: string } };
+  if (!result || typeof result !== "object" || result.is_fashion_item !== true) return raw;
+  const word = (result.item?.category ?? "").trim();
+  if (!word) return raw;
+  const withWord = (title: string | undefined, max: number) => {
+    const t = (title ?? "").trim();
+    if (!t) return word;
+    return squash(t).includes(squash(word)) ? t : clip(`${word} ${t}`, max);
+  };
+  const out = { ...result, item: { ...result.item, title: withWord(result.item?.title, 80) } };
+  if (result.listing) out.listing = { ...result.listing, title: withWord(result.listing.title, 60) };
+  return out;
+}
+
 export const recipe: AnalysisRecipe = {
   id: "resale",
   schemaName: "resale_estimate",
@@ -68,20 +97,20 @@ What to return:
 - notable: one short sentence on what makes this item special (rare model, vintage era, sought-after collaboration), only if you can justify it from the photo; else empty.
 - item.material: as read from a care label or as printed on the item (e.g. "100 % Baumwolle"); if only judged from the look, "vermutlich …" with material_basis "visual"; empty if you cannot tell. item.size only if readable on a label, otherwise empty.
 - Name every item by the word a shop or a buyer would search for, never a vague description: e.g. "Krawatte", "Fliege", "Einstecktuch", "Hosenträger", "Manschettenknöpfe", "Krawattennadel", "Seidentuch", "Schal", "Mütze", "Handschuhe", "Gürtel", "Brosche", "Siegelring", "Armbanduhr", "Sonnenbrille", "Haarspange", "Clutch", "Bauchtasche", "Geldbörse", "Rucksack" (and their English equivalents). If unsure between two names, use the more common one and mention the other in notable.
-- item.category: the usual shop name of the item type in the answer language (e.g. "Jeans", "Seidentuch", "Chelsea Boots"); the seller confirms it in the app.
+- item.category: the usual shop name of the item type in the answer language (e.g. "Jeans", "Seidentuch", "Chelsea Boots"); the seller confirms it in the app. Never empty when is_fashion_item is true: also for a close-up, a detail, a label or a cut-off view, name the most likely item type with the common word a buyer searches for; if the exact type is not visible, use the broader correct word ("Oberteil", "Hose", "Schuhe", "Tasche", "Jacke"; English "top", "trousers", "shoes", "bag", "jacket") rather than a description like "Stoff" or "Detail".
 - item.title: short and searchable, using the usual shop name of the item type (e.g. "Seidentuch", "Gürtel", "Clutch", "Fliege", "Manschettenknöpfe", "Bauchtasche", "Pilotenbrille"), brand first if known (e.g. "Levi's 501 Jeans"). item.brand: empty string if neither the item nor brand_clues identify it; never guess a luxury brand from style alone without clues (see brand_clues).
 - brand_confidence: "high" only if a logo or label is clearly readable.
 - Leather and shoes: check toe caps, heels, soles, creases at the flex point, scuffs, cracks, colour loss at edges and handles; list each visible one as a flaw. Leather that shows creases or scuffs is never "new_with_tags" or "very_good".
 - Shoe type: use the precise word only when the shape is clear (Sneaker, Halbschuh, Loafer, Chelsea Boots, Stiefelette, Stiefel, Pumps, Ballerina, Sandale, Wanderschuh); if unsure, use the broader word ("Lederschuhe", "Schuhe", "Stiefel") and set brand_confidence no higher than "medium". A broader correct word is always better than a precise wrong one; the same applies to every other item type.
 - condition.grade from what is visible; look closely for wear: pilling, fading, stretched cuffs, worn soles and heels, scuffed corners and handles, cracked leather, loose threads. List every visible flaw in flaws. If you cannot judge well, choose "good" and say so in condition.summary.
-- evidence: for kind, brand, size, material and model, a few words on WHERE in the photo you saw it (e.g. "Etikett im Kragen", "Logo auf dem Knopf", "Form und Sohle"); empty string if it is not visible. A logo on a dust bag is a hint, not proof the item itself is genuine; a fabric close-up does not show the garment type, so say so. If the context contains user_correction, use those values only where the photo does not contradict them (the photo decides the item type; a claimed brand never proves the item is genuine), and set the evidence of each value you take over to "Angabe des Verkäufers" (English: "seller's entry").
+- evidence: for kind, brand, size, material and model, a few words on WHERE in the photo you saw it (e.g. "Etikett im Kragen", "Logo auf dem Knopf", "Form und Sohle"); empty string if it is not visible. A logo on a dust bag is a hint, not proof the item itself is genuine; a fabric close-up does not show the garment type, so say so in evidence.kind (the item type is then a guess), but still give the broader item word in item.category. If the context contains user_correction, use those values only where the photo does not contradict them (the photo decides the item type; a claimed brand never proves the item is genuine), and set the evidence of each value you take over to "Angabe des Verkäufers" (English: "seller's entry").
 - Only state brand, size, material and item type when you have a visible hint for it; otherwise leave the field empty rather than guessing. Never invent "leather", a brand name from generic print (e.g. "SPORT") or a garment type you cannot see.
 - price_reason: one short sentence in the answer language that explains THIS item's price concretely: name the item type, brand or model if known, the condition and what drives the value (e.g. "Levi's 501 sind gefragt; leichte Aufhellung an den Knien drückt den Preis etwas."). Never a generic sentence that would fit any item.
 - Every item gets its own price from its type, brand, model, material and condition (and new_price if known). Never use a default or fallback price; a plain T-shirt, jeans and sneakers must not end up at the same numbers unless that is really their market value.
 - Price the same way every time (the same photo must give the same price): 1. start from the typical sold price of this brand and category in good used condition; 2. adjust only by condition: new_with_tags +30 %, very_good +10 %, good ±0, fair -25 %, poor -50 %; 3. low and high from the usual spread of sold prices for this item type (roughly 20 to 35 % around typical; narrower for standard items, wider for rare ones); 4. round to whole units below 30 (e.g. 7, 12, 18, 24, not always 5, 10, 15) and to multiples of 5 from 30. If brand or model are unclear, widen low and high and set brand_confidence "low".
 - markets: exactly one entry for each of ${MARKETS.join(", ")}. Vinted suits fashion brands and younger buyers; Kleinanzeigen suits local pickup, bundles, children's and outdoor wear and usually sells lower after haggling; eBay suits sought-after, vintage, collectible or expensive branded items. sell_days is your estimate for the typical price. note: one short sentence why this marketplace fits or not.
 - best_market: where this item will most likely sell well.
-- listing.title: at most 60 characters, brand + item + key detail + size. listing.description: 3 to 5 short honest sentences a private seller can paste: what it is, size and fit, material, condition including every flaw, "private sale". No emojis, no exaggeration, no invented facts (do not invent measurements or a purchase date). The seller confirms brand, size, material and condition in the app, and the app adds them as a list below the description, so do not repeat them as a list. Never mention a brand, size or material in the description that is empty in item. Never write a price in the description. listing.hashtags: 3 to 6 search words without the # sign.
+- listing.title: at most 60 characters, brand + item + key detail + size. It must always contain the exact word from item.category, because buyers search for it. listing.description: 3 to 5 short honest sentences a private seller can paste: what it is, size and fit, material, condition including every flaw, "private sale". No emojis, no exaggeration, no invented facts (do not invent measurements or a purchase date). The seller confirms brand, size, material and condition in the app, and the app adds them as a list below the description, so do not repeat them as a list. Never mention a brand, size or material in the description that is empty in item. Never write a price in the description. listing.hashtags: 3 to 6 search words without the # sign.
 - tips: 2 or 3 concrete things that raise the price or speed for THIS item (e.g. photograph the label, wash and steam, sell as a bundle, wait for the season).
 - search_query: 2 to 5 words to find comparable items on a marketplace (brand, model, item type).
 - note: one short sentence on what made the estimate uncertain, or an empty string.
@@ -103,5 +132,5 @@ Write all text in ${languageName(language)}. Keep brand names as they are.`,
     return lines.join("\n");
   },
   // Nachschritt: Spanne nach fester Tabelle (shared/resale_table.ts).
-  finalize: (result) => finalizeResale(result),
+  finalize: (result) => finalizeResale(ensureItemWord(result)),
 };
