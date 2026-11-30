@@ -8,9 +8,9 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "Hermès Kelly Bag",
+   "title": "Hermès Kelly Tasche",
    "brand": "Hermès",
-   "category": "Handtasche",
+   "category": "Tasche",
    "size": "",
    "color": "Grün",
    "material": "vermutlich Leder",
@@ -31,23 +31,23 @@
   "luxury_suspected": true,
   "known_model": "Kelly",
   "new_price": 0,
-  "notable": "Klassische Kelly-Form mit exotisch wirkender Prägung und Staubbeutel.",
+  "notable": "Klassische Kelly-Form mit passendem Staubbeutel.",
   "asking_price_seen": 0,
-  "price_reason": "Eine Hermès Kelly erzielt gebraucht sehr hohe Preise; der sichtbare Zustand wirkt ordentlich, aber die Authentizität ist aus dem Foto nicht sicher belegbar.",
+  "price_reason": "Eine Hermès Kelly erzielt gebraucht sehr hohe Preise; der sichtbare Zustand wirkt ordentlich, aber die Echtheit ist aus dem Foto nicht sicher belegbar.",
   "evidence": {
-   "kind": "Form und Verschluss",
-   "brand": "Staubbeutel-Logo und Design",
+   "kind": "Form und Verschluss der Tasche",
+   "brand": "Staubbeutel-Logo und Designanmutung",
    "size": "",
-   "material": "Oberfläche und Haptik wirken lederartig",
-   "model": "typische Kelly-Form"
+   "material": "Oberfläche und Haptik wirken wie Leder",
+   "model": "typische Kelly-Form und Verschluss"
   },
   "condition": {
    "grade": "good",
    "flaws": [
     "leichte Gebrauchsspuren an Kanten und Trageriemen",
-    "kleine Druck-/Narbenstruktur auf der Oberfläche sichtbar"
+    "kleine Druckstellen/Abnutzung auf der Oberfläche"
    ],
-   "summary": "Gebrauchter, gepflegter Eindruck; die Funktion wurde nicht getestet und die Echtheit sollte vor dem Verkauf geprüft werden."
+   "summary": "Guter gebrauchter Zustand mit sichtbaren leichten Tragespuren; Echtheit sollte vor dem Verkauf geprüft werden."
   },
   "price": {
    "low": 660,
@@ -62,7 +62,7 @@
     "typical": 1100,
     "high": 1650,
     "sell_days": 45,
-    "note": "Luxusartikel verkaufen sich hier nur mit sehr guter Präsentation und Echtheitsnachweis."
+    "note": "Für Luxusmode möglich, aber nur mit sehr guter Präsentation und Echtheitsnachweis."
    },
    {
     "marketplace": "kleinanzeigen",
@@ -70,7 +70,7 @@
     "typical": 940,
     "high": 1400,
     "sell_days": 35,
-    "note": "Lokale Abholung und direkte Verhandlung sind bei teuren Taschen oft sinnvoll."
+    "note": "Lokale Abholung und Verhandlung sind hier oft sinnvoll, besonders bei teuren Taschen."
    },
    {
     "marketplace": "ebay",
@@ -78,28 +78,28 @@
     "typical": 1050,
     "high": 1570,
     "sell_days": 60,
-    "note": "Für seltene Luxusmodelle mit internationaler Nachfrage geeignet."
+    "note": "Gut für seltene Luxusartikel und überregionale Nachfrage."
    }
   ],
   "best_market": "ebay",
   "listing": {
-   "title": "Hermès Kelly Bag grün",
-   "description": "Elegante Handtasche im klassischen Kelly-Stil mit Schulterriemen und Schloss. Der Zustand wirkt gebraucht und gepflegt, mit sichtbaren Gebrauchsspuren an Kanten und Riemen. Die Echtheit sollte vor dem Verkauf durch einen Service geprüft werden. Privatverkauf.",
+   "title": "Hermès Kelly Tasche grün",
+   "description": "Elegante Tasche in grünem Farbton mit Schulterriemen und Schloss. Der Zustand ist gebraucht mit leichten Tragespuren an Kanten und Riemen sowie kleinen Druckstellen auf der Oberfläche. Privatverkauf. Die Echtheit sollte vor dem Verkauf durch einen Service geprüft werden.",
    "hashtags": [
     "Hermès",
     "Kelly",
-    "Handtasche",
+    "Tasche",
     "Luxus",
     "grün"
    ]
   },
   "tips": [
-   "Echtheit vorab prüfen lassen und den Nachweis in die Anzeige aufnehmen.",
-   "Zusätzliche Fotos von Innenraum, Beschlägen, Serien-/Prägestempel und Kanten machen.",
-   "Mit Staubbeutel und Zubehör verkaufen, das erhöht die Nachfrage deutlich."
+   "Echtheitsprüfung und Belege vorlegen, das erhöht den Verkaufspreis deutlich.",
+   "Zusätzliche Fotos von Logo, Nähten, Schloss und Innenraum machen.",
+   "Mit Staubbeutel und Zubehör verkaufen, falls vorhanden."
   ],
-  "search_query": "Hermès Kelly Bag",
-  "note": "Die Marke ist nur anhand von Staubbeutel und Form plausibel, nicht sicher belegt.",
+  "search_query": "Hermès Kelly Tasche",
+  "note": "Echtheit ist aus dem Foto nicht sicher bestätigbar; daher nur vorsichtig als vermutete Hermès Kelly bewertet.",
   "price_source": "table"
  }
 }

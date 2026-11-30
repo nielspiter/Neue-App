@@ -6,18 +6,18 @@
   "license": "CC BY-SA 4.0"
  },
  "antwort": {
-  "is_fashion_item": false,
+  "is_fashion_item": true,
   "item": {
-   "title": "Schutzkleidung",
+   "title": "Jacke Arbeitsanzug",
    "brand": "",
-   "category": "Arbeitskleidung",
+   "category": "Jacke",
    "size": "",
    "color": "dunkelblau",
-   "material": "vermutlich Baumwollmischung",
-   "audience": "unisex"
+   "material": "vermutlich Baumwolle/Polyester",
+   "audience": "men"
   },
   "brand_confidence": "low",
-  "item_group": "other",
+  "item_group": "jacket_coat",
   "price_class": "no_name",
   "brand_clues": [],
   "material_basis": "visual",
@@ -28,73 +28,72 @@
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Die gezeigte Arbeitskleidung ist gebraucht und ohne erkennbare Marke; der Wert liegt vor allem im praktischen Nutzen, nicht im Sammlerwert.",
+  "price_reason": "Ein gebrauchter Arbeitsanzug ohne erkennbare Marke hat nur einen kleinen Wiederverkaufswert; sichtbare Gebrauchsspuren und der Einsatz als Arbeitskleidung drücken den Preis.",
   "evidence": {
-   "kind": "Form und Nutzung als Arbeitskleidung",
+   "kind": "Form und Einsatz als Arbeitskleidung",
    "brand": "",
    "size": "",
-   "material": "Optischer Eindruck der Stoffoberfläche",
+   "material": "Optik des Stoffes",
    "model": ""
   },
   "condition": {
    "grade": "good",
    "flaws": [
     "sichtbare Gebrauchsspuren",
-    "verschmutzt durch Werkstatt-/Schleifstaub",
-    "Abnutzung an Hosenbeinen und Ärmeln"
+    "verschmutzt/abgenutzt"
    ],
-   "summary": "Gebraucht mit deutlichen Werkstattspuren; die Funktion wurde vom Foto nicht getestet."
+   "summary": "Gebraucht mit deutlichen Arbeitsspuren; die Funktion wurde aus dem Foto nicht geprüft."
   },
   "price": {
-   "low": 10,
-   "typical": 20,
-   "high": 35,
+   "low": 26,
+   "typical": 35,
+   "high": 45,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 10,
-    "typical": 20,
-    "high": 30,
+    "low": 26,
+    "typical": 35,
+    "high": 45,
     "sell_days": 30,
-    "note": "Für Arbeitskleidung möglich, aber eher kleine Zielgruppe."
+    "note": "Für Arbeitskleidung möglich, aber eher langsamer Verkauf."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 10,
-    "typical": 20,
-    "high": 35,
+    "low": 22,
+    "typical": 30,
+    "high": 40,
     "sell_days": 14,
-    "note": "Lokale Abholung passt gut für robuste Arbeitskleidung."
+    "note": "Passt gut für lokale Abholung und günstige Arbeitskleidung."
    },
    {
     "marketplace": "ebay",
-    "low": 8,
-    "typical": 18,
-    "high": 30,
-    "sell_days": 25,
-    "note": "Eher schwächer, da kein Marken- oder Sammlerwert erkennbar."
+    "low": 25,
+    "typical": 35,
+    "high": 45,
+    "sell_days": 35,
+    "note": "Weniger passend als Kleinanzeigen, außer bei spezieller Nachfrage."
    }
   ],
   "best_market": "kleinanzeigen",
   "listing": {
-   "title": "Schutzkleidung Arbeitsjacke und Hose",
-   "description": "Gebrauchte Schutzkleidung für Werkstatt oder Handwerk.\nDunkelblau, mit sichtbaren Gebrauchsspuren und Verschmutzungen durch den Einsatz.\nDie Funktion wurde nur anhand des Fotos eingeschätzt und nicht getestet.\nPrivatverkauf.",
+   "title": "Arbeitsanzug Jacke dunkelblau",
+   "description": "Gebrauchter Arbeitsanzug in dunkler Farbe. Der Zustand ist gebraucht mit sichtbaren Arbeitsspuren und Abnutzung. Privatverkauf.",
    "hashtags": [
+    "Arbeitsanzug",
     "Arbeitskleidung",
-    "Werkstatt",
-    "Schutzkleidung",
-    "Handwerk"
+    "Jacke",
+    "gebraucht"
    ]
   },
   "tips": [
-   "Vor dem Einstellen reinigen und lose Staub-/Schmutzreste entfernen.",
-   "Nahaufnahmen von Etikett, Größenangabe und eventuellen Schutznormen ergänzen.",
-   "Als Set anbieten, das verkauft sich meist besser als einzeln."
+   "Vor dem Einstellen reinigen und lose Verschmutzungen entfernen.",
+   "Die Marke oder ein Etikett fotografieren, falls vorhanden.",
+   "Als günstige Arbeitskleidung oder im Bundle anbieten."
   ],
-  "search_query": "Arbeitskleidung Schutzjacke Hose",
-  "note": "Marke und Normen sind auf dem Foto nicht erkennbar.",
-  "price_source": "unclear"
+  "search_query": "Arbeitsanzug Jacke",
+  "note": "Nur die Arbeitskleidung ist erkennbar; Marke und genaue Größe sind nicht sichtbar.",
+  "price_source": "table"
  }
 }

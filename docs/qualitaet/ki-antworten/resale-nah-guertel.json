@@ -28,20 +28,22 @@
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Ein schlichter schwarzer Gürtel ohne erkennbare Marke erzielt gebraucht meist nur einen kleinen Betrag; die sichtbaren Gebrauchsspuren drücken den Preis etwas.",
+  "price_reason": "Ein schlichter schwarzer Gürtel ohne erkennbare Marke erzielt gebraucht meist nur einen kleinen Betrag; die sichtbaren Gebrauchsspuren und die unterschiedlichen Schnallen drücken den Preis etwas.",
   "evidence": {
-   "kind": "Form und Schnalle",
+   "kind": "Form und Schnallen",
    "brand": "",
    "size": "",
-   "material": "Optik der Oberfläche",
+   "material": "optisch",
    "model": ""
   },
   "condition": {
    "grade": "good",
    "flaws": [
-    "leichte Gebrauchsspuren an der Oberfläche"
+    "leichte Gebrauchsspuren an den Kanten",
+    "sichtbare Lochungen",
+    "unterschiedliche Schnallen/Teile"
    ],
-   "summary": "Gebrauchter Zustand mit sichtbaren, aber leichten Tragespuren."
+   "summary": "Gebrauchtzustand mit normalen Tragespuren; keine Marke erkennbar."
   },
   "price": {
    "low": 2,
@@ -56,15 +58,15 @@
     "typical": 3,
     "high": 4,
     "sell_days": 14,
-    "note": "Passt gut zu Modeartikeln und lässt sich dort schnell verkaufen."
+    "note": "Passt gut zu Modekäufern, wenn der Gürtel sauber und gut fotografiert ist."
    },
    {
     "marketplace": "kleinanzeigen",
     "low": 2,
     "typical": 3,
     "high": 3,
-    "sell_days": 18,
-    "note": "Vor Ort oft etwas günstiger, besonders ohne Markenhinweis."
+    "sell_days": 10,
+    "note": "Lokal gut für günstige Accessoires, oft mit Verhandlung."
    },
    {
     "marketplace": "ebay",
@@ -72,13 +74,13 @@
     "typical": 3,
     "high": 4,
     "sell_days": 21,
-    "note": "Funktioniert, aber bei No-Name-Gürteln ist die Nachfrage meist geringer."
+    "note": "Geht auch, aber ohne Marke ist die Nachfrage meist geringer."
    }
   ],
   "best_market": "vinted",
   "listing": {
    "title": "Gürtel schwarz",
-   "description": "Schlichter schwarzer Gürtel in gebrauchtem Zustand. Die Oberfläche zeigt leichte Tragespuren. Privatverkauf.",
+   "description": "Schwarzer Gürtel in gebrauchtem Zustand. Die Oberfläche zeigt normale Tragespuren und die Lochungen sind sichtbar. Privatverkauf.",
    "hashtags": [
     "Gürtel",
     "schwarz",
@@ -87,9 +89,9 @@
    ]
   },
   "tips": [
-   "Die Schnalle und die gesamte Länge gut ausleuchten.",
-   "Den Gürtel glatt auslegen und die Lochung zeigen.",
-   "Falls vorhanden, Marke oder Material am Etikett fotografieren."
+   "Den Gürtel flach und mit kompletter Länge fotografieren.",
+   "Schnalle und Lochung nah zeigen, damit der Zustand klar ist.",
+   "Sauber abwischen und die genaue Länge angeben."
   ],
   "search_query": "schwarzer Gürtel",
   "note": "",

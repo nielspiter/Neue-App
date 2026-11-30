@@ -1,5 +1,5 @@
 {
- "stand": "2026-11-30 13:29 UTC",
+ "stand": "2026-11-30 13:42 UTC",
  "apps": {
   "Bauchgefuehl": {
    "gemessen": 7,
@@ -840,21 +840,19 @@
    "gemessen": 15,
    "gesamt": 18,
    "befunde": [
-    "Sperrfehler im verdeckten Freigabesatz",
     "Erkennungsrate Testfotos",
     "Wiederholbarkeit (gleiches Foto 5×)",
-    "Ablehnung von Fehlfotos",
     "Startzeit im Simulator",
     "Kontrast-Verstöße"
    ],
    "werte": {
-    "freigabe_sperrfehler": 1,
-    "freigabe_quote": 0.929,
-    "erkennungsrate": 0.762,
+    "freigabe_sperrfehler": 0,
+    "freigabe_quote": 1.0,
+    "erkennungsrate": 0.636,
     "wiederholbarkeit": {
      "same": 3,
      "of": 3,
-     "max_spread": 0.673,
+     "max_spread": 0.522,
      "preis_streuung": 0.0,
      "preis_werte": {
       "price.low": [
@@ -862,25 +860,25 @@
        26.0,
        26.0
       ],
-      "price.high": [
-       45.0,
-       45.0,
-       45.0
-      ],
       "price.typical": [
        35.0,
        35.0,
        35.0
+      ],
+      "price.high": [
+       45.0,
+       45.0,
+       45.0
       ]
      },
      "problems": [
-      "Wiederholung: Zahlen streuen bis 67%"
+      "Wiederholung: Zahlen streuen bis 52%"
      ]
     },
-    "fehlfoto_ablehnung": 0.5,
-    "dauer_mittel_s": 4.3,
-    "dauer_max_s": 5.6,
-    "kosten_cent_mittel": 0.56,
+    "fehlfoto_ablehnung": 1.0,
+    "dauer_mittel_s": 4.4,
+    "dauer_max_s": 7.3,
+    "kosten_cent_mittel": 0.57,
     "startzeit_s": 48.85,
     "tipps_bis_hauptbereich": null,
     "zeit_bis_hauptbereich_s": null,

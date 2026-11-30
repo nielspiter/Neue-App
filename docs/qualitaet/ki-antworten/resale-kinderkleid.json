@@ -8,16 +8,16 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "Pferde-Pullover",
+   "title": "Pferde-Motiv Oberteil",
    "brand": "",
-   "category": "Pullover",
+   "category": "Oberteil",
    "size": "",
    "color": "Rot",
    "material": "",
    "audience": "unknown"
   },
   "brand_confidence": "low",
-  "item_group": "knitwear",
+  "item_group": "tshirt_top",
   "price_class": "no_name",
   "brand_clues": [],
   "material_basis": "unknown",
@@ -28,9 +28,9 @@
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Ein no-name Pullover mit Pferde-Motiv hat gebraucht nur einen kleinen Sammler- oder Deko-Wert; das Motiv ist nett, aber ohne Marke kaum gefragt.",
+  "price_reason": "Ein schlichtes Oberteil mit Pferde-Motiv ohne erkennbare Marke erzielt gebraucht meist nur einen kleinen Betrag; der Zustand wirkt okay, aber ohne Label bleibt die Nachfrage begrenzt.",
   "evidence": {
-   "kind": "Motiv und Stoffausschnitt sichtbar",
+   "kind": "Motiv und Stoffausschnitt",
    "brand": "",
    "size": "",
    "material": "",
@@ -38,63 +38,60 @@
   },
   "condition": {
    "grade": "good",
-   "flaws": [
-    "Falten",
-    "leichte Gebrauchsspuren am Stoff nicht sicher beurteilbar"
-   ],
-   "summary": "Nur ein Detailfoto; der Zustand des ganzen Pullovers ist nicht vollständig prüfbar."
+   "flaws": [],
+   "summary": "Kein Etikett sichtbar; nur ein Detailfoto des Motivs, der Gesamtzustand ist daher nur eingeschränkt beurteilbar."
   },
   "price": {
-   "low": 8,
-   "typical": 11,
-   "high": 14,
+   "low": 2,
+   "typical": 3,
+   "high": 4,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 8,
-    "typical": 11,
-    "high": 14,
-    "sell_days": 21,
-    "note": "Passt am ehesten zu Modekäufern, wenn das Motiv gesucht ist."
+    "low": 2,
+    "typical": 3,
+    "high": 4,
+    "sell_days": 18,
+    "note": "Passt gut zu Vinted, wenn es ein modisches Oberteil mit Motiv ist."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 7,
-    "typical": 9,
-    "high": 12,
-    "sell_days": 30,
-    "note": "Eher für Abholung oder günstige Einzelstücke geeignet."
+    "low": 2,
+    "typical": 3,
+    "high": 3,
+    "sell_days": 25,
+    "note": "Eher lokal und günstig, besonders ohne Marke oder Größenangabe."
    },
    {
     "marketplace": "ebay",
-    "low": 8,
-    "typical": 10,
-    "high": 14,
-    "sell_days": 35,
-    "note": "Kann für Motiv- oder Vintage-Sucher funktionieren, aber ohne Marke eher langsamer."
+    "low": 2,
+    "typical": 3,
+    "high": 4,
+    "sell_days": 30,
+    "note": "Nur sinnvoll, wenn das Motiv oder die Marke später noch besser erkennbar wird."
    }
   ],
   "best_market": "vinted",
   "listing": {
-   "title": "Pferde-Pullover Rot",
-   "description": "Pullover mit Pferde-Motiv in Rot. Der genaue Zustand des gesamten Artikels ist auf dem Foto nicht vollständig erkennbar. Keine Marke oder Größe sichtbar. Privatverkauf.",
+   "title": "Pferde-Motiv Oberteil Rot",
+   "description": "Oberteil mit Pferde-Motiv in Rot. Der genaue Schnitt und die Größe sind auf dem Foto nicht erkennbar. Zustand insgesamt gut, keine sichtbaren Schäden auf dem Bild. Privatverkauf.",
    "hashtags": [
-    "Pferde",
-    "Motivpullover",
-    "Pullover",
+    "Pferdemotiv",
+    "Oberteil",
     "Rot",
-    "Vintage"
+    "Vintage",
+    "Motivshirt"
    ]
   },
   "tips": [
-   "Ein Foto vom ganzen Pullover und vom Etikett ergänzt die Anzeige deutlich.",
-   "Vor dem Einstellen waschen und glatt fotografieren.",
-   "Das Motiv gezielt in den Titel schreiben, das erhöht die Auffindbarkeit."
+   "Ein Foto vom ganzen Teil und vom Etikett ergänzt die Anzeige deutlich.",
+   "Vor dem Einstellen waschen und glatt bügeln.",
+   "Mit genauer Größenangabe verkauft es sich schneller."
   ],
-  "search_query": "Pferde Pullover",
-  "note": "Nur ein Detailfoto, daher sind Marke, Größe und Material nicht erkennbar.",
+  "search_query": "Pferde Motiv Oberteil",
+  "note": "Nur ein Detailfoto vorhanden, daher ist die Einordnung des genauen Kleidungsstücks unsicher.",
   "price_source": "table"
  }
 }
