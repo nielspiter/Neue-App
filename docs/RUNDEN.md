@@ -347,3 +347,6 @@ Astra kann kein Video lesen (nur Text und Bild). Ersatz: zehn Übergänge aus de
 
 ### 30.11. 17:35 UTC · Kaskaden-Prinzip (Vorgabe des Inhabers 17:25 UTC)
 Neu: Messlatte Nr. 41 und Leitfaden 3a. Funktionen werden nicht wegen Aufwand gestrichen, sondern in drei Ebenen geordnet (Vorbild iOS). Vorschlag an den Inhaber in `docs/qualitaet/gegenlesen/streich-kandidaten-gainplate.md`: 8 Zeilen weglassen oder in anderer Form, 8 lokal ersetzen, 13 bauen und einordnen. Entscheidung offen. CI-Pause (36d1e46b vom Kern) übernommen.
+
+### 30.11. 17:45 UTC · Ganzes BULKR-Video an das zweite Modell (73 Bilder, 1,63 $)
+Übernommen: G-38 Mahlzeit fest einplanen, G-39 kein passendes Gericht, G-40 Erfassen kennt den Zusammenhang, G-41 Gewicht berichtigen am Zähler, G-42 Kalender mit vier Zuständen, G-43 Rezepte nach Auswahlqualität, G-44 widerspruchsfreie Bauanweisung, G-45 Randzustände. Leitfaden berichtigt (Leerzustände, falsche BULKR-Begründung der mittleren Kamera). Nach dem Kaskaden-Prinzip neu im Umfang: Wasser, Schritte, vier Widgets, Siri-Eintrag. Nicht übernommen: Wort und Wertung „Cheat“. Beim Inhaber: Liga/Freunde/Challenges (Vorschlag: vorgemerkt für später).

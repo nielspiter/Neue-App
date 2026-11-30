@@ -160,8 +160,48 @@ aufgebaut. Die mittlere Taste öffnet direkt die Teller-Kamera; Suche und Strich
 einzelne Mahlzeit wird ohne Umweg gebucht, aber immer mit Bestätigung der Menge; Sammeln ist freiwillig. Die Auswertung
 des Fotos bleibt über das Netz. Neue Health-Daten erst nach dem Konflikt-Test.
 
+## 5a. Nachtrag: das ganze BULKR-Video (30.11.2026, 17:23 UTC)
+
+Quelle: `video-bulkr-1.md` (73 Bilder lückenlos, Kosten 1,63 $). Seit dem Video gilt außerdem das Kaskaden-Prinzip des Inhabers (Messlatte Nr. 41): Funktionen werden nicht wegen Aufwand gestrichen, sondern in Ebenen geordnet.
+
+**Was BULKR wirklich gut macht.** BULKR macht aus einer Zahl eine Entscheidung für die Woche: Was koche ich morgen, was ändert eine fest eingeplante Mahlzeit, warum wird mein Ziel noch nicht angepasst. Das Plus sitzt an der Mahlzeit und kennt sie schon. Der Strichcode ist von jeder Hauptseite erreichbar. Fehlende Grundlagen werden benannt („noch so viele Tage, noch so viele Wiegungen“). MacroFactor bleibt das bessere Vorbild für Portion, Eintrag und Berichtigung; BULKR ist das bessere Vorbild für das Essen als Wochenplan.
+
+**Warum BULKR trotzdem klein wirkt.** Nicht wegen zu wenig Funktionen, sondern weil die Regeln an den Übergängen nicht halten: gleichnamige Rezepte ohne Portionsnamen, „Kein passendes Rezept“ mit Nährwerten und Knopf „Hinzufügen“, ein zusätzliches OK ohne Änderung, Aktionen vor ihrer Voraussetzung, Auswertung über zwei Bereiche verstreut, feste Leisten, die Inhalt verdecken. Das bestätigt die Leitlinie: Tiefe ist nicht das Problem, eine Funktion am falschen Ort ist es.
+
+**Berichtigungen an früheren Aussagen.** Eine allgemeine Kontopflicht bei BULKR ist nicht belegt (nur für Liga und Freunde ein Benutzername). „Drei bis vier Schritte vom Foto bis zum Tagebuch“ ist nicht belegt und wird nicht mehr als Vergleichswert benutzt. Der Leitfaden begründete die Kamera in der Mitte falsch mit BULKR; BULKR hat keine mittlere Kamerataste. Die mittlere Kamera bleibt als eigene Entscheidung von GainPlate.
+
+### Neue Pflichtpunkte aus dem BULKR-Video
+
+| Nr. | Pflichtpunkt | Abnahme |
+|---|---|---|
+| G-38 | **Mahlzeit fest einplanen.** Einmalig oder wiederkehrend, mit Tag und Mahlzeitenplatz, änderbar und löschbar; darunter steht neutral, was das für die übrigen Mahlzeiten bedeutet. Kein Wort „Cheat“, keine Wertung, im Schutzfall keine automatische Kürzung. Geplantes zählt bis zur Bestätigung nicht als gegessen. | Restaurantbesuch am Samstag einplanen, Folge lesen, ändern, löschen. |
+| G-39 | **Kein passendes Gericht.** Die App nennt den Grund und bietet Filter ändern oder eigenes Gericht an. Nie ein leerer Platz mit Nährwerten und Knopf „Hinzufügen“. | Alle Ausschlüsse setzen, bis nichts mehr passt. |
+| G-40 | **Erfassen kennt den Zusammenhang.** Das Plus an einer Mahlzeit übernimmt Tag und Platz. Strichcode und „Anders eintragen“ sind sichtbar und brauchen keine Kamera-Erlaubnis für eine Textsuche. „Oft gegessen“ öffnet die letzte bestätigte Portion; erst „Ins Tagebuch eintragen“ bucht (gehört zu G-24 und G-28). Mahlzeiten und Snacks lassen sich ergänzen und umbenennen. | Kamera verweigern: Suche und Schnellwert gehen sofort. |
+| G-41 | **Gewicht dort berichtigen, wo die App es verlangt.** Heute wiegen, frühere Wiegung nachtragen, ändern, löschen, direkt an der Kurve. Der Zähler zum Abgleich nennt brauchbare Tage, Wiegungen, frühesten Termin und den Grund für ein unverändertes Ziel. Ein einzelner Messwert wird ohne Linie und ohne großes leeres Diagramm gezeigt. | Wiegung von vorgestern nachtragen, Zähler ändert sich sichtbar. |
+| G-42 | **Kalender mit vier Zuständen:** vollständig, teilweise, nicht erfasst, geplant. Nicht nur über Farbe unterscheidbar. | Monat mit allen vier Zuständen, größte Schrift. |
+| G-43 | **Rezepte nach Auswahlqualität abnehmen, nicht nach Anzahl.** Typische Wochen mit Zeit, Budget und Ausschlüssen durchplanen; bleiben genug unterscheidbare Gerichte? Varianten tragen den Portionsnamen. Zwölf Gerichte werden nicht als gleichwertig zu einem Katalog verkauft; der Bestand wächst gezielt dort, wo Wochen nicht aufgehen. | Fünf Musterwochen je Vorliebe. |
+| G-44 | **Eine widerspruchsfreie Bauanweisung.** Alte Wege aus Merkmalsliste und Navigationskarte ersetzen, nicht nur im Nachtrag berichtigen. Dazu gehören: auf „Heute“ nur ein farbiger Foto-Zugang; „Ziel und Tempo ändern“ ohne Neustart des Fragebogens; „Plan“ trennt mein Ziel, was ich esse, App und Daten; je leerem Zustand eine passende Haupthandlung (nicht alle zur Kamera); erste Wochenrückschau und erste Zielanpassung nach 14 Tagen sind zwei verschiedene Dinge; Schutz gilt auch für Widgets, Mitteilungen und Serien. | Karte Fassung 3 ohne Altwege, von OpenAI gegengelesen. |
+| G-45 | **Randzustände gehören zur Design-Abnahme.** Je Kernseite: leer, ein Wert, lückenhaft, lädt, verweigert, ohne Netz; dunkel, größte Schrift, keine verdeckte letzte Zeile. | Bildsatz je Kernseite. |
+
+### Was nach dem Kaskaden-Prinzip dazukommt (bisher ausgeschlossen)
+
+Wasser mit einem Tipp, Schritte (Anzeige und Ziel, von Hand oder aus Health, ohne Gutschrift auf die Kalorien), vier Widgets mit Vorschau für Start- und Sperrbildschirm, Siri „Essen eintragen“, Einstellungen für Vibration und Mahlzeitenanteil, Zielrichtungen „Halten“ und „Pause“. Alles lokal möglich, Ebene 2 oder 3.
+
+### Wo ich OpenAI nicht folge oder der Inhaber entscheidet
+
+- „Heute“ soll nach OpenAI nur Tagesfrage und nächste Handlung ohne Blättern zeigen. Dem folge ich; das ist genau Ebene 1 des Kaskaden-Prinzips. Der Rest steht darunter, nichts entfällt.
+- **Liga, Freunde, Challenges, Einladungsprämie:** Sie brauchen Server, Benutzernamen und fremde Teilnehmer und sind nicht lokal gleichwertig lösbar. Für Menschen mit wenig Appetit kann Vergleichsdruck schaden. Vorschlag: wie die Trainings-App als „vorgemerkt für später“ führen und offen als Unterschied ausweisen. Das ist eine Entscheidung des Inhabers (neue Frage 6).
+- **Rezeptkatalog:** OpenAI will erst tragfähige Wochen, dann Breite. Ich folge für die Reihenfolge; die Breite bleibt geschuldet (G-43).
+
+### Zusätzliche Fragen an den Inhaber
+
+| Nr. | Frage | Möglichkeit A | Möglichkeit B | Empfehlung |
+|---|---|---|---|---|
+| 6 | **Liga, Freunde, Challenges** | Als freiwilligen Online-Dienst bauen. Braucht Server, Benutzernamen und eigene Datenregeln; „nur auf dem iPhone“ gilt dort nicht. | Jetzt nicht; vorgemerkt für später wie die Trainings-App. Stattdessen private Verlaufshilfen und bewusstes Teilen eines Ergebnisses. | **B** |
+| 7 | **Besondere Mahlzeit** | BULKRs „Cheat Meal“ mit Ausgleich übernehmen. | Neutral „Mahlzeit fest einplanen“ mit Folgenvorschau (G-38). | **B** |
+
 ## 6. Noch offen
 
-- Runde 3 (Bewegung und Übergänge) läuft; das Ergebnis geht in den Design-Leitfaden.
-- BULKR-Video lückenlos: wartet auf die Freigabe der Datei.
+- Erledigt: Bewegung und Übergänge (Leitfaden 5a, Regeln B-1 bis B-10) und das BULKR-Video (Abschnitt 5a oben).
+- Vorschlag zu den 29 Zeilen, die OpenAI nicht bauen wollte: `streich-kandidaten-gainplate.md`, wartet auf den Inhaber.
 - Neue Bilder von GainPlate nach dem Umbau: dann urteilt OpenAI über die App selbst, nicht über die Unterlagen.

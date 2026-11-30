@@ -89,7 +89,7 @@ Ausgleich). Geprüft wird Lesbarkeit und Gruppierung, nicht Regeltreue als Selbs
 | Haptik | Bedeutung statt Stärke: Auswahl-Rückmeldung nur bei Wertwechsel eigener Regler, einmal „Erfolg“ beim bestätigten Eintrag, einmal „Fehler“ nur mit Text. Nichts bei Reiterwechsel, Laden oder erreichten Körperwerten. |
 | Ton | Sachlich, ruhig, nicht wertend, Du-Form, gleiche Wörter für gleiche Dinge (Wörterliste je App), keine Ausrufezeichen. „Ins Tagebuch eingetragen“ statt „Geschafft“. Bei jeder Schätzung: Was sehe ich, was wird gespeichert, was ist unsicher. |
 | Erster Start | Erst der Nutzen, dann die Fragen: Ein erstes Ergebnis ist ohne vollständigen Plan möglich. Berechtigungen erst beim Auslöser. Vor dem Kauf ist der Gegenwert gezeigt und der Preis danach genannt. |
-| Leer, Laden, Fehler | Jeder Zustand ist gestaltet und nennt den einen passenden Schritt. Alle leeren Bildschirme führen zum selben nächsten Schritt, nicht jeder zu einem anderen. |
+| Leer, Laden, Fehler | Jeder Zustand ist gestaltet und nennt den einen passenden Schritt. Jeder leere Bildschirm hat genau eine Haupthandlung, die zur Aufgabe passt („kein Gewicht“ führt zum Wiegen oder Nachtragen, „kein Rezept“ zu Filter ändern oder eigenem Gericht), nicht alle zur Kamera (berichtigt nach dem BULKR-Video, 30.11.). |
 | Zeit | Tag 1 endet mit einem gültigen Abschluss. Woche 1 hat einen Moment, in dem die App mehr weiß (erster Abgleich); bis dahin sagt sie, was fehlt. Monat 3: Die Historie beantwortet Fragen (von der Woche zu ihren Einträgen und zurück). Pausen sind neutral. |
 | Außerhalb der App | Widget, Kurzbefehl und Mitteilung in derselben Handschrift, wenn ein wiederkehrender Nutzen da ist; frei wählbar, nie mahnend. |
 | Store | Die ersten drei Bilder zeigen den echten Kernablauf mit den Worten der App, lesbar in Vorschaugröße, ohne Genauigkeitsversprechen. App-Symbol schlicht, aus dem Leitmotiv. |
@@ -197,8 +197,8 @@ Bestanden ist der Leitfaden für eine App mit 30 Ja. Unter 26 Ja gilt Nr. 39 als
 
 ## 10. Wo wir dem zweiten Modell nicht folgen
 
-- **Kamera aus der Menüleiste nehmen:** nein. Das Foto ist der Kern; auch MacroFactor und BULKR haben die Erfassung in
-  der Mitte. Übernommen wird die Kritik am Leuchten und an der doppelten Markierung.
+- **Kamera aus der Menüleiste nehmen:** nein. Das Foto ist der Kern; das ist eine eigene Entscheidung von GainPlate
+  (BULKR hat keine mittlere Kamerataste, sondern eine feste Suchleiste mit Strichcode; berichtigt am 30.11.). Übernommen wird die Kritik am Leuchten und an der doppelten Markierung.
 - **Hochwertige Anmutung sei kein Ziel:** Das zweite Modell prüft lieber, ob ein Neuling den Kernablauf schafft. Beides
   gilt. Die Anmutung ist ausdrücklicher Auftrag des Inhabers und bleibt mit Stufe B und C Pflicht.
 - **Wochenplan, Rezepte, Abzeichen streichen:** bleiben auf Wunsch des Inhabers, in der zweiten Ebene, nie im
