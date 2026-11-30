@@ -17,6 +17,10 @@ on:
         description: "OpenAI-Modell für diesen Lauf (leer = wie proxy/wrangler.toml, Testmodell). Z. B. gpt-6.1-terra"
         required: false
         default: ""
+      wiederholungen:
+        description: "Nur mit „teller“: wie oft jeder Teller geschätzt wird (G-15 Fassung c: 3)"
+        required: false
+        default: "1"
       rezept_stand:
         description: "Nur mit „teller“: Commit, aus dem proxy/src für diesen Lauf genommen wird (z. B. ein Hebel-Commit eines App-Zweigs)"
         required: false
@@ -151,8 +155,11 @@ jobs:
       # Teller mit bekanntem Wert (Messlatte A12): nur von Hand mit Eingabe „teller“, rund 10 Aufrufe.
       - name: Teller mit bekanntem Wert
         if: github.event.inputs.recipes == 'teller' && steps.proxy.outcome == 'success'
+        env:
+          QA_WIEDERHOLUNGEN: ${{ github.event.inputs.wiederholungen || '1' }}
         run: |
           pip install --quiet pillow
+          echo "$QA_WIEDERHOLUNGEN" | grep -Eq '^[1-5]$' || { echo "::error::wiederholungen muss 1 bis 5 sein"; exit 1; }
           for f in qa/testfotos/bekannte_teller_*.json; do python3 scripts/qa_bekannte_teller.py "$f"; done
           cat docs/qualitaet/teller/*.md >> "$GITHUB_STEP_SUMMARY"
       - name: Kennzahlen zusammenführen

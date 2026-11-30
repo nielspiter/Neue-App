@@ -1,5 +1,5 @@
 {
- "_hinweis": "Teller mit bekanntem Wert für GainPlate (Messlatte A12, Gegenprüfung). Quelle: Nutrition5k (Google Research, Thames u. a., CVPR 2021), Lizenz CC BY 4.0; Werte nachgewogen in einer Kantine (Gewicht je Zutat, Nährwerte nach USDA). Bewertung: Treffer, wenn der wahre Wert in der Spanne liegt, die die App anzeigt (MealEstimate.range: hoch ±12 %, mittel ±20 %, niedrig ±30 %, gemischt +8 Punkte). Ziel: mindestens 7 von 10 in der Spanne, mittlere Abweichung des wahrscheinlichsten Werts höchstens 25 %. Hinweis zur Fett-Frage: die Werte enthalten das Öl schon, die App-Schätzung wird ohne Fett-Antwort verglichen. Zwei Teile: „abstimmung“ (10 Teller, deren Ergebnis am 29.11. 05:26 UTC bekannt war und an denen das Rezept nachgeschärft wurde) und „kontrolle“ (10 zufällig gezogene Teller, Startwert 2026, vor der Rezeptänderung festgelegt und nie vorher ausgewertet). Zählt für A12: nur „kontrolle“. fett_kcal = Öl, Butter, Dressing, Mayonnaise laut Waage; daraus die passende Antwort auf die Fett-Frage der App (0, 90 oder 180 kcal).",
+ "_hinweis": "Teller mit bekanntem Wert für GainPlate (Messlatte A12, Gegenprüfung). Quelle: Nutrition5k (Google Research, Thames u. a., CVPR 2021), Lizenz CC BY 4.0; Werte nachgewogen in einer Kantine (Gewicht je Zutat, Nährwerte nach USDA). Bewertung: Treffer, wenn der wahre Wert in der Spanne liegt, die die App anzeigt (MealEstimate.range: hoch ±12 %, mittel ±20 %, niedrig ±30 %, gemischt +8 Punkte). Ziel: mindestens 7 von 10 in der Spanne, mittlere Abweichung des wahrscheinlichsten Werts höchstens 25 %. Hinweis zur Fett-Frage: die Werte enthalten das Öl schon, die App-Schätzung wird ohne Fett-Antwort verglichen. Zwei Teile: „abstimmung“ (10 Teller, deren Ergebnis am 29.11. 05:26 UTC bekannt war und an denen das Rezept nachgeschärft wurde) und „kontrolle“ (10 zufällig gezogene Teller, Startwert 2026, vor der Rezeptänderung festgelegt und nie vorher ausgewertet). Zählt für A12: nur „kontrolle“. fett_kcal = Öl, Butter, Dressing, Mayonnaise laut Waage; daraus die passende Antwort auf die Fett-Frage der App (0, 90 oder 180 kcal). Dritter Teil „neu“ (30.11. 23:50 UTC, G-15 Fassung c): 20 weitere Teller, gezogen mit festem Zufallswert 4012 aus Nutrition5k cafe1 (mind. 200 kcal, mind. 2 Zutaten, ohne öffentliche und verdeckte Teller), vom Test-Strang gesichtet; verworfen wurden 7 von 27, bei denen Foto und Zutatenliste nicht zusammenpassten (sichtbare Speise fehlt in der Liste).",
  "recipe": "gainplate",
  "faelle": [
   {
@@ -436,6 +436,442 @@
     "broccoli"
    ],
    "satz": "kontrolle"
+  },
+  {
+   "id": "n5k-1568060461",
+   "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1568060461/rgb.png",
+   "kcal": 377,
+   "protein_g": 34.9,
+   "gramm": 304,
+   "fett_kcal": 20,
+   "zutaten": [
+    "white rice",
+    "arugula",
+    "parsley",
+    "zucchini",
+    "olive oil",
+    "cherry tomatoes",
+    "lime",
+    "salt",
+    "mangos",
+    "pork",
+    "jalapenos",
+    "rosemary",
+    "cucumbers",
+    "lemon juice",
+    "onions",
+    "mustard greens",
+    "cilantro",
+    "garlic",
+    "tomatoes"
+   ],
+   "satz": "neu"
+  },
+  {
+   "id": "n5k-1558030435",
+   "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1558030435/rgb.png",
+   "kcal": 247,
+   "protein_g": 11.9,
+   "gramm": 221,
+   "fett_kcal": 0,
+   "zutaten": [
+    "honeydew melons",
+    "potatoes",
+    "bacon"
+   ],
+   "satz": "neu"
+  },
+  {
+   "id": "n5k-1563295044",
+   "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1563295044/rgb.png",
+   "kcal": 242,
+   "protein_g": 7.9,
+   "gramm": 158,
+   "fett_kcal": 40,
+   "zutaten": [
+    "yam",
+    "sweet potato",
+    "pineapple",
+    "olive oil",
+    "bacon"
+   ],
+   "satz": "neu"
+  },
+  {
+   "id": "n5k-1565119439",
+   "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1565119439/rgb.png",
+   "kcal": 465,
+   "protein_g": 27.4,
+   "gramm": 189,
+   "fett_kcal": 3,
+   "zutaten": [
+    "vinegar",
+    "millet",
+    "bok choy",
+    "beef",
+    "cheese pizza",
+    "spinach (cooked)",
+    "shallots",
+    "salt",
+    "olive oil",
+    "onions"
+   ],
+   "satz": "neu"
+  },
+  {
+   "id": "n5k-1559842326",
+   "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1559842326/rgb.png",
+   "kcal": 334,
+   "protein_g": 12.3,
+   "gramm": 106,
+   "fett_kcal": 0,
+   "zutaten": [
+    "almonds",
+    "mandarin oranges"
+   ],
+   "satz": "neu"
+  },
+  {
+   "id": "n5k-1562963648",
+   "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1562963648/rgb.png",
+   "kcal": 253,
+   "protein_g": 10.2,
+   "gramm": 247,
+   "fett_kcal": 16,
+   "zutaten": [
+    "mixed greens",
+    "caesar salad",
+    "carrot",
+    "cabbage",
+    "pizza",
+    "rice noodles",
+    "garlic",
+    "soy sauce",
+    "olive oil",
+    "green onions",
+    "vinegar",
+    "radishes"
+   ],
+   "satz": "neu"
+  },
+  {
+   "id": "n5k-1561577731",
+   "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1561577731/rgb.png",
+   "kcal": 274,
+   "protein_g": 26.3,
+   "gramm": 334,
+   "fett_kcal": 5,
+   "zutaten": [
+    "shallots",
+    "mushroom",
+    "salt",
+    "onions",
+    "olive oil",
+    "cauliflower",
+    "vinegar",
+    "beef",
+    "spinach (cooked)",
+    "bok choy",
+    "millet"
+   ],
+   "satz": "neu"
+  },
+  {
+   "id": "n5k-1564685406",
+   "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1564685406/rgb.png",
+   "kcal": 368,
+   "protein_g": 26.8,
+   "gramm": 192,
+   "fett_kcal": 58,
+   "zutaten": [
+    "bell peppers",
+    "steak",
+    "cherry tomatoes",
+    "vinegar",
+    "ketchup",
+    "spinach (raw)",
+    "pepper",
+    "onions",
+    "lime",
+    "lettuce",
+    "mixed greens",
+    "olive oil",
+    "cucumbers",
+    "salt",
+    "millet"
+   ],
+   "satz": "neu"
+  },
+  {
+   "id": "n5k-1562615324",
+   "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1562615324/rgb.png",
+   "kcal": 258,
+   "protein_g": 16.5,
+   "gramm": 136,
+   "fett_kcal": 0,
+   "zutaten": [
+    "pineapple",
+    "garlic",
+    "roasted potatoes",
+    "onions",
+    "salt",
+    "lemon juice",
+    "kale",
+    "vinegar",
+    "jalapenos",
+    "steak",
+    "white rice",
+    "cilantro"
+   ],
+   "satz": "neu"
+  },
+  {
+   "id": "n5k-1565209922",
+   "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1565209922/rgb.png",
+   "kcal": 202,
+   "protein_g": 10.3,
+   "gramm": 169,
+   "fett_kcal": 29,
+   "zutaten": [
+    "kale",
+    "lemon juice",
+    "onions",
+    "salt",
+    "garlic",
+    "white rice",
+    "pineapple",
+    "cilantro",
+    "vinegar",
+    "olive oil",
+    "chicken thighs"
+   ],
+   "satz": "neu"
+  },
+  {
+   "id": "n5k-1565809033",
+   "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1565809033/rgb.png",
+   "kcal": 341,
+   "protein_g": 62.7,
+   "gramm": 433,
+   "fett_kcal": 0,
+   "zutaten": [
+    "bell peppers",
+    "onions",
+    "cherry tomatoes",
+    "tuna"
+   ],
+   "satz": "neu"
+  },
+  {
+   "id": "n5k-1562094931",
+   "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1562094931/rgb.png",
+   "kcal": 377,
+   "protein_g": 47.6,
+   "gramm": 282,
+   "fett_kcal": 33,
+   "zutaten": [
+    "garlic",
+    "shallots",
+    "arugula",
+    "mushroom",
+    "bell peppers",
+    "chicken thighs",
+    "white beans",
+    "squash",
+    "onions",
+    "olive oil",
+    "snow peas",
+    "lemon juice",
+    "parsley",
+    "lime",
+    "pepper",
+    "spinach (cooked)",
+    "wine",
+    "fish",
+    "quinoa",
+    "eggplant",
+    "salt",
+    "artichokes",
+    "chive"
+   ],
+   "satz": "neu"
+  },
+  {
+   "id": "n5k-1561654756",
+   "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1561654756/rgb.png",
+   "kcal": 257,
+   "protein_g": 15.2,
+   "gramm": 225,
+   "fett_kcal": 0,
+   "zutaten": [
+    "scrambled eggs",
+    "sweet potato",
+    "brussels sprouts"
+   ],
+   "satz": "neu"
+  },
+  {
+   "id": "n5k-1568666000",
+   "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1568666000/rgb.png",
+   "kcal": 210,
+   "protein_g": 10.6,
+   "gramm": 197,
+   "fett_kcal": 0,
+   "zutaten": [
+    "cucumbers",
+    "lemon juice",
+    "parsley",
+    "pepper",
+    "salt",
+    "cheese pizza",
+    "caesar salad",
+    "garlic",
+    "tatsoi",
+    "kale"
+   ],
+   "satz": "neu"
+  },
+  {
+   "id": "n5k-1562775373",
+   "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1562775373/rgb.png",
+   "kcal": 329,
+   "protein_g": 22.4,
+   "gramm": 148,
+   "fett_kcal": 0,
+   "zutaten": [
+    "bacon",
+    "scrambled eggs"
+   ],
+   "satz": "neu"
+  },
+  {
+   "id": "n5k-1561576767",
+   "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1561576767/rgb.png",
+   "kcal": 408,
+   "protein_g": 39.6,
+   "gramm": 621,
+   "fett_kcal": 56,
+   "zutaten": [
+    "pepper",
+    "olive oil",
+    "shallots",
+    "garlic",
+    "thyme",
+    "basil",
+    "rosemary",
+    "caesar salad",
+    "squash",
+    "wheat berry",
+    "arugula",
+    "eggplant",
+    "cauliflower",
+    "chicken",
+    "walnuts",
+    "blueberries",
+    "salt",
+    "white wine",
+    "butter",
+    "lemon juice",
+    "vinegar",
+    "mushroom",
+    "oregano",
+    "cream",
+    "pineapple",
+    "mustard",
+    "chard"
+   ],
+   "satz": "neu"
+  },
+  {
+   "id": "n5k-1558635618",
+   "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1558635618/rgb.png",
+   "kcal": 220,
+   "protein_g": 5.6,
+   "gramm": 334,
+   "fett_kcal": 0,
+   "zutaten": [
+    "corn on the cob",
+    "apple",
+    "white rice",
+    "cauliflower"
+   ],
+   "satz": "neu"
+  },
+  {
+   "id": "n5k-1559581356",
+   "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1559581356/rgb.png",
+   "kcal": 437,
+   "protein_g": 29.4,
+   "gramm": 294,
+   "fett_kcal": 49,
+   "zutaten": [
+    "vinegar",
+    "broccoli",
+    "bacon",
+    "salt",
+    "mixed greens",
+    "eggs",
+    "lime",
+    "lettuce",
+    "cherry tomatoes",
+    "pepper",
+    "olive oil",
+    "cucumbers",
+    "onions"
+   ],
+   "satz": "neu"
+  },
+  {
+   "id": "n5k-1561576954",
+   "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1561576954/rgb.png",
+   "kcal": 345,
+   "protein_g": 42.4,
+   "gramm": 262,
+   "fett_kcal": 68,
+   "zutaten": [
+    "shallots",
+    "vinegar",
+    "mushroom",
+    "chard",
+    "blueberries",
+    "mustard",
+    "salt",
+    "basil",
+    "walnuts",
+    "lemon juice",
+    "white wine",
+    "chicken",
+    "pepper",
+    "cream",
+    "thyme",
+    "wheat berry",
+    "arugula",
+    "olive oil",
+    "eggplant",
+    "oregano",
+    "rosemary",
+    "butter",
+    "garlic"
+   ],
+   "satz": "neu"
+  },
+  {
+   "id": "n5k-1565023182",
+   "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1565023182/rgb.png",
+   "kcal": 639,
+   "protein_g": 41.6,
+   "gramm": 308,
+   "fett_kcal": 10,
+   "zutaten": [
+    "granola",
+    "mixed greens",
+    "blackberries",
+    "raspberries",
+    "vinaigrette",
+    "scrambled eggs",
+    "bacon"
+   ],
+   "satz": "neu"
   }
  ]
 }

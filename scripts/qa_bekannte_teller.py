@@ -35,13 +35,130 @@ def fall(case):
             "fett_kcal": case.get("fett_kcal", 0)}
 
 
+def teilname(r):
+    return r["satz"] + (f" W{r['wdh']}" if r.get("wdhn", 1) > 1 else "")
+
+
+def schaetzungen(rows, stand, beantworten):
+    """Je Schätzung (Teller × Wiederholung) die Zeilen für kcal und Eiweiß nach der nachgestellten Rückfrage."""
+    out = []
+    for r in rows:
+        res = r.get("antwort") or {}
+        c = fall(r["case"])
+        if not isinstance(q.field(res, "total.kcal"), (int, float)) or not res.get("is_food"):
+            out.append({"id": r["id"], "satz": r["satz"], "wdh": r.get("wdh", 1), "fehlt": True})
+            continue
+        n = q.teller_nachstellen(c, res, beantworten, stand)
+        k = q._wert_zeile(c["kcal_wahr"], n["lo"], n["hi"], n["kcal"], n["stufe"], q.G15["kcal"])
+        e = q._wert_zeile(c["eiweiss_wahr"], n["plo"], n["phi"], n["eiweiss"], n["stufe"], q.G15["eiweiss"]) if c["eiweiss_wahr"] else None
+        roh = sum((i.get("kcal") or 0) for i in (res.get("items") or []) if isinstance(i, dict)) or q.field(res, "total.kcal")
+        out.append({"id": r["id"], "satz": r["satz"], "wdh": r.get("wdh", 1), "kcal": k, "eiweiss": e, "frage": n["frage"],
+                    "roh_kcal": roh})
+    return out
+
+
+# G-15 Fassung c (Prüfer 2pechx ed40db53, gegenpruefung.md): anteilig über alle Schätzungen, Untergrenze je Wiederholung.
+FC = {"niedrig_max": 0.30, "niedrig_max_w": 0.35, "hm_min": 0.70, "hm_min_w": 0.60, "niedrig_enthalten": 0.85,
+      "abw": {"kcal": 0.25, "eiweiss": 0.30}, "fragen_max": 0.40, "fragen_max_w": 0.45, "neu_hm_min": 0.65,
+      "streuung_anteil": 0.85, "streuung_gut": 1.3, "streuung_max": 1.6}
+NEU = "neu"  # Satz-Name der 20 neu gezogenen Teller
+
+
+def _quoten(sch, teil):
+    rows = [x for x in sch if not x.get("fehlt") and x.get(teil)]
+    n = len([x for x in sch if teil == "kcal" or x.get(teil) or x.get("fehlt")])
+    low = [x[teil] for x in rows if x[teil]["stufe"] == "low"]
+    hm = [x[teil] for x in rows if x[teil]["stufe"] != "low"]
+    fehlt = n - len(rows)  # fehlende Antwort zählt als „niedrig“ ohne Treffer
+    weit = sum(x[teil]["wahr"] < 0.5 * x[teil]["geschaetzt"] or x[teil]["wahr"] > 2 * x[teil]["geschaetzt"] for x in rows)
+    return {"schaetzungen": n, "niedrig": len(low) + fehlt, "niedrig_anteil": round((len(low) + fehlt) / n, 3) if n else None,
+            "niedrig_enthalten": round(sum(x["treffer"] for x in low) / (len(low) + fehlt), 3) if low or fehlt else None,
+            "hoch_mittel": len(hm), "hm_treffer": sum(x["treffer"] for x in hm),
+            "hm_anteil": round(sum(x["treffer"] for x in hm) / len(hm), 3) if hm else None,
+            "abweichung": round(statistics.mean(x[teil]["abweichung"] for x in rows), 3) if rows else None,
+            "breite": round(statistics.mean(x[teil]["breite"] for x in rows), 2) if rows else None,
+            "fragen_anteil": round(sum(x.get("frage") not in (None, "none") for x in sch if not x.get("fehlt")) / len(sch), 3) if sch else None,
+            "weit_daneben": weit + fehlt}
+
+
+def fassung_c(rows, stand):
+    """Bewertung nach G-15 Fassung c für den App-Stand: Fragen beantwortet, dazu „Weiß ich nicht“ (weit daneben = Sperre)."""
+    sch = schaetzungen(rows, stand, True)
+    wn = schaetzungen(rows, stand, False)
+    wdhs = sorted({x["wdh"] for x in sch})
+    res = {"wiederholungen": len(wdhs), "teile": {}}
+    for teil in ("kcal", "eiweiss"):
+        ges = _quoten(sch, teil)
+        je = {w: _quoten([x for x in sch if x["wdh"] == w], teil) for w in wdhs}
+        neu = _quoten([x for x in sch if x["satz"] == NEU], teil)
+        gruende = []
+        if ges["niedrig_anteil"] is None or ges["niedrig_anteil"] > FC["niedrig_max"] + 1e-9: gruende.append("niedrig über 30 %")
+        if (ges["hm_anteil"] or 0) < FC["hm_min"] - 1e-9: gruende.append("hoch/mittel unter 70 %")
+        if ges["niedrig_enthalten"] is not None and ges["niedrig_enthalten"] < FC["niedrig_enthalten"] - 1e-9: gruende.append("niedrig enthält unter 85 %")
+        if (ges["abweichung"] or 9) > FC["abw"][teil] + 1e-9: gruende.append("Abweichung zu hoch")
+        if teil == "kcal" and (ges["fragen_anteil"] or 0) > FC["fragen_max"] + 1e-9: gruende.append("Rückfragen über 40 %")
+        if teil == "kcal" and ges["weit_daneben"]: gruende.append("weit daneben")
+        if neu["schaetzungen"] and (neu["hm_anteil"] or 0) < FC["neu_hm_min"] - 1e-9: gruende.append("neue Teller hoch/mittel unter 65 %")
+        for w, j in je.items():
+            if j["niedrig_anteil"] is None or j["niedrig_anteil"] > FC["niedrig_max_w"] + 1e-9: gruende.append(f"W{w}: niedrig über 35 %")
+            if (j["hm_anteil"] or 0) < FC["hm_min_w"] - 1e-9: gruende.append(f"W{w}: hoch/mittel unter 60 %")
+            if (j["abweichung"] or 9) > FC["abw"][teil] + 1e-9: gruende.append(f"W{w}: Abweichung zu hoch")
+            if teil == "kcal" and (j["fragen_anteil"] or 0) > FC["fragen_max_w"] + 1e-9: gruende.append(f"W{w}: Rückfragen über 45 %")
+        if teil == "kcal":
+            wn_weit = _quoten(wn, "kcal")["weit_daneben"]
+            ges["weiss_nicht_weit_daneben"] = wn_weit
+            if wn_weit: gruende.append("weit daneben bei „Weiß ich nicht“")
+        res["teile"][teil] = {"gesamt": ges, "je_wiederholung": je, "neu": neu, "gruende": gruende, "bestanden": not gruende}
+    # Streuung: größter / kleinster Schätzwert je Teller über die Wiederholungen (Kalorien vor der Rückfrage).
+    st = {}
+    for x in sch:
+        if not x.get("fehlt") and x["roh_kcal"]:
+            st.setdefault(x["id"], []).append(x["roh_kcal"])
+    quot = {i: max(v) / min(v) for i, v in st.items() if len(v) > 1 and min(v) > 0}
+    if quot:
+        gut = sum(v <= FC["streuung_gut"] + 1e-9 for v in quot.values()) / len(quot)
+        schlecht = [i for i, v in quot.items() if v > FC["streuung_max"] + 1e-9]
+        res["streuung"] = {"teller": len(quot), "anteil_bis_1_3": round(gut, 3), "ueber_1_6": len(schlecht),
+                           "groesster": round(max(quot.values()), 2), "median": round(statistics.median(quot.values()), 2),
+                           "bestanden": gut >= FC["streuung_anteil"] - 1e-9 and not schlecht}
+    res["bestanden"] = all(t["bestanden"] for t in res["teile"].values()) and res.get("streuung", {}).get("bestanden", False)
+    return res
+
+
+def fassung_c_md(fc):
+    def pz(v):
+        return "–" if v is None else f"{v * 100:.0f} %"
+    md = ["", f"## G-15 Fassung c (App-Stand, {fc['wiederholungen']} Wiederholungen, anteilig über alle Schätzungen)", "",
+          "| Teil | Bereich | Schätzungen | niedrig (≤ 30 %, je W ≤ 35 %) | hoch/mittel im Band (≥ 70 %, je W ≥ 60 %, neu ≥ 65 %) | "
+          "niedrig enthält (≥ 85 %) | Abweichung | Breite | Rückfragen (≤ 40 %, je W ≤ 45 %) | weit daneben |",
+          "|---|---|---|---|---|---|---|---|---|---|"]
+    for teil, t in fc["teile"].items():
+        bereiche = [("alle", t["gesamt"])] + [(f"W{w}", j) for w, j in t["je_wiederholung"].items()] + [("20 neue", t["neu"])]
+        for b, x in bereiche:
+            md.append(f"| {'Kalorien' if teil == 'kcal' else 'Eiweiß'} | {b} | {x['schaetzungen']} | {x['niedrig']} ({pz(x['niedrig_anteil'])}) | "
+                      f"{x['hm_treffer']} von {x['hoch_mittel']} ({pz(x['hm_anteil'])}) | {pz(x['niedrig_enthalten'])} | {pz(x['abweichung'])} | "
+                      f"{x['breite']} | {pz(x['fragen_anteil']) if teil == 'kcal' else '–'} | {x['weit_daneben']} |")
+    md.append("")
+    for teil, t in fc["teile"].items():
+        md.append(f"- {'Kalorien' if teil == 'kcal' else 'Eiweiß'}: {'bestanden' if t['bestanden'] else '**nicht bestanden** (' + ', '.join(t['gruende']) + ')'}")
+    s = fc.get("streuung")
+    if s:
+        md.append(f"- Streuung (größter / kleinster Schätzwert je Teller): {pz(s['anteil_bis_1_3'])} der {s['teller']} Teller bis 1,3 "
+                  f"(nötig 85 %), {s['ueber_1_6']} über 1,6 (nötig 0), Median {s['median']}, größter {s['groesster']}: "
+                  f"{'bestanden' if s['bestanden'] else '**nicht bestanden**'}")
+    else:
+        md.append("- Streuung: nur eine Wiederholung, nicht bewertbar")
+    md += ["", f"**Gesamt nach Fassung c: {'bestanden' if fc['bestanden'] else 'nicht bestanden'}**"]
+    return md
+
+
 def auswerten(rows, stand, beantworten):
     """G-15 Fassung b je Teil (abstimmung/kontrolle) für einen Rechenstand und eine Antwort-Fassung."""
     teile = {}
-    for name in sorted({r["satz"] for r in rows}):
+    for name in sorted({teilname(r) for r in rows}):
         kc, ew, einzel = [], [], []
         for r in rows:
-            if r["satz"] != name:
+            if teilname(r) != name:
                 continue
             res = r.get("antwort") or {}
             if not isinstance(q.field(res, "total.kcal"), (int, float)) or not res.get("is_food"):
@@ -84,13 +201,18 @@ def main():
     if nach:
         src = next((a for a in sys.argv[2:] if a.endswith(".json")), None)
         alt = json.loads(Path(src).read_text(encoding="utf-8"))
-        old = {r["id"]: r for r in alt["roh"]}
+        old = {}
     rows, eur, secs = [], 0.0, []
-    for case in spec["faelle"]:
+    wdhn = int(os.environ.get("QA_WIEDERHOLUNGEN") or 1)
+    if old is not None:
+        wdhn = max([r.get("wdh", 1) for r in alt["roh"]] or [1])
+        old = {(r["id"], r.get("wdh", 1)): r for r in alt["roh"]}
+    # Wiederholungen nacheinander über den ganzen Satz (nicht dreimal derselbe Teller hintereinander).
+    for wdh, case in [(w, c) for w in range(1, wdhn + 1) for c in spec["faelle"]]:
         if old is not None:
-            o = old.get(case["id"], {})
+            o = old.get((case["id"], wdh), {})
             rows.append({"id": case["id"], "satz": case.get("satz", ""), "case": case, "antwort": o.get("antwort"),
-                         "fassung": o.get("fassung"), "sekunden": o.get("sekunden")})
+                         "fassung": o.get("fassung"), "sekunden": o.get("sekunden"), "wdh": wdh, "wdhn": wdhn})
             continue
         started = time.time()
         reply, usage = q.analyze(recipe, q.jpeg_base64(case["url"]), {})
@@ -100,7 +222,7 @@ def main():
         res = (reply or {}).get("result", reply) or {}
         fassung = ((reply or {}).get("meta") or {}).get("recipe") or res.get("_recipe")
         rows.append({"id": case["id"], "satz": case.get("satz", ""), "case": case, "antwort": res, "fassung": fassung,
-                     "sekunden": round(s, 1)})
+                     "sekunden": round(s, 1), "wdh": wdh, "wdhn": wdhn})
         time.sleep(1)
     fassungen = sorted({r["fassung"] for r in rows if r.get("fassung")})
     fassung = fassungen[0] if len(fassungen) == 1 else ("+".join(fassungen) or "unbekannt")
@@ -112,8 +234,8 @@ def main():
                "stand": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "quelle": "Nutrition5k (CC BY 4.0)",
                "sekunden_je_foto": round(statistics.mean(secs), 1) if secs else None,
                "kosten_eur": round(eur, 4), "kosten_eur_je_1000": round(eur / len(secs) * 1000, 2) if secs else None,
-               "ergebnis": ergebnis,
-               "roh": [{k: r[k] for k in ("id", "satz", "antwort", "fassung", "sekunden")} for r in rows]}
+               "ergebnis": ergebnis, "g15_fassung_c": fassung_c(rows, STAENDE[-1][1]),
+               "roh": [{k: r[k] for k in ("id", "satz", "antwort", "fassung", "sekunden", "wdh")} for r in rows]}
     if nach:  # Zeit und Kosten des ursprünglichen Laufs behalten
         for k in ("sekunden_je_foto", "kosten_eur", "kosten_eur_je_1000", "modell"):
             summary[k] = alt.get(k, summary[k])
@@ -128,14 +250,15 @@ def main():
     base.with_suffix(".json").write_text(json.dumps(summary, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
     md = [f"# {recipe}: Teller mit bekanntem Wert, Rezept {fassung}", "",
-          f"Stand {summary['stand']}, Modell {modell}, Quelle Nutrition5k (nachgewogen, CC BY 4.0). Regel: G-15 Fassung b "
-          "mit Rückfrage-Zusatz des Prüfers (gegenpruefung.md, 2pechx a3a921fe / cfee003d).", ""]
+          f"Stand {summary['stand']}, Modell {modell}, Quelle Nutrition5k (nachgewogen, CC BY 4.0). Regel: G-15 Fassung c "
+          "mit Rückfrage-Zusatz des Prüfers (gegenpruefung.md, 2pechx ed40db53 / cfee003d / 160ff77a).", ""]
     if nach:
         md += ["_Nachgerechnet aus den gespeicherten Antworten, ohne neuen KI-Aufruf._", ""]
     if summary["sekunden_je_foto"]:
         md += [f"{len(rows)} Fotos, {summary['sekunden_je_foto']} s je Foto, geschätzt {summary['kosten_eur']:.2f} € "
                f"({summary['kosten_eur_je_1000']:.2f} € je 1.000 Fotos{', ursprünglicher Lauf' if nach else ''}).", ""]
-    md += ["| Rechenstand | Antworten | Teil | kcal Treffer | hoch/mittel | niedrig (im Band) | Abw. | Breite | "
+    md += fassung_c_md(summary["g15_fassung_c"])
+    md += ["", "## Je Teil (Zählung Fassung b, nur zur Einordnung)", "", "| Rechenstand | Antworten | Teil | kcal Treffer | hoch/mittel | niedrig (im Band) | Abw. | Breite | "
            "mit Frage (Treffer, Breite) | ohne Frage (Treffer, Breite) | weit daneben | Eiweiß Treffer | Eiweiß niedrig | Eiweiß Abw. | G-15 |",
            "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for s_name, fass in ergebnis.items():
