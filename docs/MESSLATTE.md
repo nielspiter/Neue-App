@@ -460,7 +460,7 @@ Nutzer soll merken, dass er eine Premium-App mit vielen Möglichkeiten hat, und 
 (a) Drei Ebenen. Ebene 1: die wenigen Dinge für jeden Tag, ohne Suchen erreichbar. Ebene 2: benannte Bereiche, je mit
 einer Zweck-Zeile. Ebene 3: Feineinstellungen und Sonderfälle, über Ebene 2 oder die Suche erreichbar. (b) Jede
 Funktion hat genau einen Stammplatz in der Navigationskarte; Abkürzungen dorthin sind erlaubt, Doppelungen nicht.
-(c) Tiefe ist sichtbar angekündigt („Mehr dazu“, Zahl der Möglichkeiten, Suche in den Einstellungen), nicht versteckt.
+(c) Tiefe ist sichtbar angekündigt, indem der Bereich seinen Inhalt nennt („Zielberechnung anpassen · Wochenverteilung, Abgleich, Verbrauch“) und die Einstellungen eine Suche haben; bloße Zähler wie „(6)“ genügen nicht (berichtigt 30.11. nach dem Gegenlesen der Navigationskarte).
 (d) Voreinstellungen sind so gewählt, dass niemand Ebene 3 öffnen muss. (e) Weggelassen wird eine Funktion nur aus
 einem von drei Gründen: Sie schadet oder setzt unter Druck (Schutz), sie zeigt Zahlen ohne Grundlage (Nr. 38), oder
 sie braucht ein Konto oder einen Server und wird dann durch eine gleichwertige lokale Lösung ersetzt. Aufwand allein
