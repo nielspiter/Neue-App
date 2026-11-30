@@ -619,3 +619,5 @@ Teilweise gebaut (fertig machen):
 - „Mach aus diesem Teller 200 kcal mehr“: **gebaut 30.11.** Karte „Teller aufwerten“ im Ergebnis mit zwei festen Zugaben passend zum Gericht (Regel-Liste, ohne KI), als eigene Einträge gespeichert, die Spanne des Fotos bleibt; Test `testPlateBoostFitsTheDishAndIgnoresHiddenWords`
 
 **Nächste Runde (Reihenfolge nach Wirkung):** größere Gericht-Liste für Wochenplan und Auffüllen; Apple Watch zuletzt.
+
+**30.11. 14:12 Wien:** Bau für die Runde aus der Soll-Tabelle angestoßen (Gerichte, Trainingstage, Woche/Monat, Etikett, Teller aufwerten).
