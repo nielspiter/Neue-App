@@ -44,6 +44,8 @@ public struct TabShell: View {
     }
 
     @State private var barHeight: CGFloat = 72
+    /// So weit reicht die weiche Ausblendung der schwebenden Leiste nach oben; am Listenende bleibt dieser Platz frei.
+    private static let floatingFade: CGFloat = 20
     @State private var pageState = ShellPageState()
 
     public var body: some View {
@@ -53,7 +55,7 @@ public struct TabShell: View {
                     tab.content
                         // Platz für die Menüleiste in jedem Bereich, damit das Ende jeder Liste erreichbar bleibt.
                         .safeAreaInset(edge: .bottom, spacing: 0) {
-                            Color.clear.frame(height: barHeight).allowsHitTesting(false)
+                            Color.clear.frame(height: barHeight + (theme.layout.shell == .floating ? Self.floatingFade : 0)).allowsHitTesting(false)
                         }
                         .tag(tab.id)
                         .toolbar(.hidden, for: .tabBar)
@@ -239,12 +241,15 @@ public struct TabShell: View {
         .background {
             VStack(spacing: 0) {
                 LinearGradient(
-                    colors: [Color.screenBackground.opacity(0), Color.screenBackground],
+                    colors: [Color.screenBackground.opacity(0), Color.screenBackground.opacity(0.85), Color.screenBackground],
                     startPoint: .top, endPoint: .bottom
                 )
-                .frame(height: 18)
+                .frame(height: 44)
                 Color.screenBackground
             }
+            // Die Ausblendung beginnt schon über der Leiste: Inhalt dahinter läuft weich aus,
+            // statt wie von der Pille abgeschnitten zu wirken.
+            .padding(.top, -Self.floatingFade)
             .ignoresSafeArea(edges: .bottom)
             .allowsHitTesting(false)
         }
