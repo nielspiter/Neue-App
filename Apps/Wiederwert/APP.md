@@ -9,20 +9,20 @@ Kleinanzeigen, eBay).
 |---|---|
 | Bundle-ID | `com.nielspiter.wiederwert` |
 | Proxy-ID | `resale` (`proxy/src/recipes/resale.ts`) |
-| Abos | `wiederwert.premium.yearly` (30,99 €, 7 Tage gratis), `wiederwert.premium.monthly` (4,99 €); so in App Store Connect angelegt (Stand 30.11.2026) |
-| Gratis | 3 erfasste Teile |
+| Abos | `wiederwert.premium.yearly` (30,99 €, 7 Tage gratis), `wiederwert.premium.monthly` (4,99 €). Einzige Preisquelle: `STORE.md`, Abschnitt „Abo-Angaben“ (Annahme bis zur Bestätigung in App Store Connect). Die App zeigt Preis, Testzeit und ersten Abbuchungstag immer aus dem geladenen Apple-Angebot; die Beispielpreise in `Recipe.swift` erscheinen nur auf Bildschirmfotos aus dem Simulator |
+| Gratis | 3 erfasste Teile ohne Abo (kein Ablaufdatum); getrennt davon 7 Testtage beim Jahresabo, nur für neue Abonnenten |
 | Aufbau | Menü klassisch, Fragebogen mit Zähler und mittig, direkt zur Kamera, Bezahlseite „Spotlight“, Analyse mit Ringen, Hochformat-Rahmen, Fahrplan als Stufen |
 | Farben | Violett `#5B3DF5`, Pink `#E0457B` |
 
 ## Eigener Nutzen
 - Bis zu drei Fotos: Teil, Etikett, Mängel.
-- Marke, Zustand und eine grobe Preis-Orientierung (ehrlich gekennzeichnet: im Test lag nur jedes zweite bis zehnte Teil in der Spanne).
+- Marke, Zustand und eine grobe Preis-Orientierung (ehrlich gekennzeichnet: „Nur grobe Orientierung. Vergleichsverkäufe können deutlich abweichen.“; im Profil abschaltbar, eigene Preise und Verkäufe bleiben dabei unverändert).
 - Hauptknopf „Verkaufte Artikel ansehen“: eBay-Suche nach verkauften Artikeln, gefüllt nur mit belegten Angaben. Danach eigener Preis (eintippen, „Orientierung nehmen“ oder „Wie letzter Verkauf“).
 - Geprüftes Inserat: nur belegte Angaben, abhaken, kopieren oder mit einem Knopf an die Plattform übergeben; „Dir bleiben“ nach Gebühren.
 - Versandkosten nach Paketgröße: Die App schlägt aus der Art des Teils eine Größe vor, der Verkäufer wählt. Auf Vinted zahlt der Käufer (Erlös unverändert, die Größe steht im Inserat); bei Kleinanzeigen und eBay zahlt der Käufer das Porto zusätzlich oder, bei „Versand inklusive“, geht es vom Erlös ab. Die Rechnung nennt Paket, Quelle und Stand.
-- Stapel für mehrere Teile nacheinander, Angebotsprüfung mit eigenem Vergleichspreis.
+- Stapel für mehrere Teile nacheinander, Angebotsprüfung mit eigenem Vergleichspreis (ohne Vergleichspreis kein Urteil und kein Vorschlag, nur auf Wunsch ein „Verhandlungsbeispiel“).
 - Verkaufs-Fahrplan je Teil wie eine Paketverfolgung: Preis festlegen, einstellen, verkaufen, verschicken.
-- Einnahmen-Übersicht mit Sparziel; eigene Verkäufe („geschätzt → erzielt“) werden zum eigenen Richtwert.
+- Einnahmen-Übersicht mit Sparziel; eigene Verkäufe („Für 28 € verkauft“, darunter klein die alte Orientierung) werden zum eigenen Richtwert.
 
 ## Besonderheiten
 - Hinweis in der App: unabhängig, nicht mit Vinted, Kleinanzeigen oder eBay verbunden. Preise sind grobe Orientierung, keine Vorhersage.
@@ -51,11 +51,13 @@ Gerechnet wird nur mit den DHL-Werten; Hermes steht als Vergleichszeile darunter
 - Weitere Länder (eigene Marktplätze je Land) folgen über `Marketplaces` im Kern.
 
 ## Wünsche an den Kern
-- Keine.
+- Begrüßung: eigene Beschriftung für den Knopf der ersten Seite (heute fest „Weiter“). Wiederwert möchte dort „Erstes Teil fotografieren“ (Astra 4, Nr. 8); heute steht das erst auf der letzten Fragebogen-Seite (`finishTitle`).
+- Profil: Gratis-Zeile als ein Satz mit Zahl (z. B. „Noch %d Teile gratis erfassen“). Heute stehen Text (`settings.freeLeft`, ohne Platzhalter) und Zahl getrennt; Wiederwert setzt „Teile noch gratis erfassen“ mit der Zahl rechts.
+- Bezahlseite: Satz „was der gewählte Tarif zusätzlich ermöglicht“ je Tarif und eine eigene Zeile für die Gratis-Teile direkt über den Tarifen (heute nur Unterzeile und Hinweis unter den Tarifen).
 
 ## Datenblatt (Messlatte 3.0, Punkt 4)
 
-Gespeichert wird nur auf dem iPhone. Zur Auswertung werden Foto und die folgenden Angaben übertragen. Stand: 2026-11-28, Code-Stand Zweig `claude/project-thread-e4wcma`. Am gebauten Stand geprüft durch den Abfang-Test `Tests/DataSheetTests.swift` (Muster GainPlate): Jede Anfrage wird im Simulator abgefangen und Feld für Feld mit dieser Tabelle verglichen (Teil-Auswertung mit 3 Fotos, Angebot prüfen, Fragebogen-Angaben, Suchbegriff für verkaufte Artikel).
+Der Bestand (Teile, Inserate, eigene Preise, Verkäufe, Prüfungen) wird nur lokal auf dem iPhone gespeichert. Das gilt nicht pauschal für alles: Zur Auswertung gehen Fotos und die folgenden Angaben über den Vermittler an OpenAI; bei „Verkaufte Artikel ansehen“ geht ein Suchbegriff an eBay. Stand: 2026-11-28, Code-Stand Zweig `claude/project-thread-e4wcma`. Am gebauten Stand geprüft durch den Abfang-Test `Tests/DataSheetTests.swift` (Muster GainPlate): Jede Anfrage wird im Simulator abgefangen und Feld für Feld mit dieser Tabelle verglichen (Teil-Auswertung mit 3 Fotos, Angebot prüfen, Fragebogen-Angaben, Suchbegriff für verkaufte Artikel).
 
 | Angabe | Wann | An wen | Wofür |
 | --- | --- | --- | --- |

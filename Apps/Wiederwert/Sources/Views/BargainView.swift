@@ -46,35 +46,37 @@ struct BargainView: View {
                     if !history.isEmpty {
                         Text(T("bargain.history")).font(theme.font(.subheadline, weight: .bold)).foregroundStyle(.secondary)
                         ForEach(history) { check in
-                            Card(padding: 12) {
-                                HStack(spacing: 12) {
-                                    // Urteil nur, wenn ein Vergleichspreis aus verkauften Artikeln eingetragen war.
-                                    // Ruhig und einfarbig (Design-Prüfung Punkt 7): das Urteil steht als Wort in der Zeile.
-                                    Image(systemName: historyVerdict(check) == nil ? "tag" : "scalemass")
-                                        .font(.body).foregroundStyle(theme.accent).frame(width: 26)
-                                        .accessibilityHidden(true)
-                                    VStack(alignment: .leading, spacing: 3) {
-                                        // Nichts mit „…“ abschneiden (Punkt 8): kurze Zeile, notfalls zweizeilig.
-                                        Text(check.title).font(theme.font(.headline, weight: .semibold)).lineLimit(2)
-                                        Text(historyLine(check))
-                                            .font(theme.font(.caption)).foregroundStyle(.secondary)
-                                            .fixedSize(horizontal: false, vertical: true)
-                                    }
-                                    Spacer(minLength: 0)
-                                    if check.offer > 0 {
-                                        // Ohne Vergleichspreis ist es nur eine Faustregel (Punkt 10): grau statt schwarz.
-                                        let hasVerdict = historyVerdict(check) != nil
-                                        VStack(alignment: .trailing, spacing: 2) {
-                                            Text(Money.format(check.offer, currency: check.estimate.currency))
-                                                .font(theme.font(.subheadline, weight: .semibold)).monospacedDigit()
-                                                .foregroundStyle(hasVerdict ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
-                                            Text(T(hasVerdict ? "bargain.offer.short" : "bargain.rule.short"))
-                                                .font(theme.font(.caption2)).foregroundStyle(.secondary)
+                            // Zwei feste Zeilen je Eintrag (Astra 4, Nr. 7): oben Teil und verlangter Preis, darunter der Abstand
+                            // zum eigenen Vergleich oder „Kein Vergleich hinterlegt“. Ein Verhandlungsvorschlag steht nur im Detail.
+                            NavigationLink {
+                                BargainCheckDetail(check: check)
+                            } label: {
+                                Card(padding: 12) {
+                                    VStack(alignment: .leading, spacing: 4) {
+                                        HStack(alignment: .firstTextBaseline, spacing: 12) {
+                                            Text(check.title).font(theme.font(.headline, weight: .semibold)).lineLimit(2)
+                                                .multilineTextAlignment(.leading)
+                                            Spacer(minLength: 8)
+                                            Text(Money.format(check.asking, currency: check.estimate.currency))
+                                                .font(theme.font(.headline, weight: .semibold)).monospacedDigit()
+                                                .fixedSize(horizontal: true, vertical: false)
                                         }
-                                        .fixedSize(horizontal: true, vertical: false)
+                                        HStack(alignment: .firstTextBaseline, spacing: 12) {
+                                            Text(BargainHistory.line(check))
+                                                .font(theme.font(.subheadline))
+                                                .foregroundStyle(check.comparison == nil ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
+                                                .fixedSize(horizontal: false, vertical: true)
+                                            Spacer(minLength: 8)
+                                            Text(check.date.formatted(.dateTime.day().month(.abbreviated)))
+                                                .font(theme.font(.caption)).foregroundStyle(.secondary)
+                                                .fixedSize(horizontal: true, vertical: false)
+                                        }
                                     }
+                                    .frame(maxWidth: .infinity, alignment: .leading)
                                 }
+                                .accessibilityElement(children: .combine)
                             }
+                            .buttonStyle(.plain)
                         }
                     }
                 }
@@ -86,20 +88,59 @@ struct BargainView: View {
             .onAppear { history = Selling.loadBargains() }
         }
     }
+}
 
-    /// Ältere Prüfungen ohne Vergleichspreis zeigen kein Urteil mehr (auch wenn damals eins gespeichert wurde).
-    private func historyVerdict(_ check: BargainCheck) -> BargainVerdict? {
-        check.comparison == nil ? nil : check.verdict
+/// Verlaufstexte für „Angebot prüfen“ (außerhalb der Ansicht, damit Tests sie ohne Hauptthread prüfen können).
+enum BargainHistory {
+    /// Zweite Zeile im Verlauf: Abstand zum eigenen Vergleich („7 € über deinem Vergleich“) oder „Kein Vergleich hinterlegt“.
+    /// Ältere Prüfungen ohne Vergleichspreis zeigen kein Urteil, auch wenn damals eins gespeichert wurde.
+    static func line(_ check: BargainCheck) -> String {
+        guard let comparison = check.comparison, comparison > 0 else { return T("bargain.history.noCompare") }
+        let diff = check.asking - comparison
+        if abs(diff) < 0.5 { return T("bargain.history.same") }
+        return T(diff > 0 ? "bargain.history.above" : "bargain.history.below",
+                 Money.format(abs(diff), currency: check.estimate.currency))
+    }
+}
+
+/// Detail einer gemerkten Prüfung: verlangter Preis, eigener Vergleich und erst hier die Rechnung fürs Gegenangebot.
+struct BargainCheckDetail: View {
+    @Environment(\.theme) private var theme
+    let check: BargainCheck
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                Text(check.title).font(theme.heading(.title3)).fixedSize(horizontal: false, vertical: true)
+                Card {
+                    VStack(alignment: .leading, spacing: 10) {
+                        row(T("bargain.asking"), Money.format(check.asking, currency: check.estimate.currency))
+                        Divider()
+                        if let comparison = check.comparison, comparison > 0 {
+                            row(T("bargain.compare.own"), Money.format(comparison, currency: check.estimate.currency))
+                        } else {
+                            Text(T("bargain.history.noCompare")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                        }
+                    }
+                }
+                BargainCard(asking: check.asking, comparison: check.comparison, currency: check.estimate.currency)
+                Text(check.date.formatted(date: .long, time: .omitted))
+                    .font(theme.font(.caption)).foregroundStyle(.secondary)
+            }
+            .padding(.horizontal, 20)
+            .padding(.bottom, 24)
+        }
+        .screenBackground()
+        .navigationTitle(T("bargain.result.title"))
+        .navigationBarTitleDisplayMode(.inline)
     }
 
-    private func historyLine(_ check: BargainCheck) -> String {
-        // Kurz: Urteil als Wort, verlangter Preis, Tag (ohne Jahr). Der Vergleichspreis steckt schon im Urteil.
-        let date = check.date.formatted(.dateTime.day().month(.abbreviated))
-        let asking = Money.format(check.asking, currency: check.estimate.currency)
-        if let verdict = historyVerdict(check) {
-            return "\(verdict.title) · \(asking) · \(date)"
+    private func row(_ label: String, _ value: String) -> some View {
+        HStack {
+            Text(label).font(theme.font(.subheadline)).fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 8)
+            Text(value).font(theme.font(.headline, weight: .semibold)).monospacedDigit()
         }
-        return "\(asking) · \(T("bargain.history.noCompare")) · \(date)"
     }
 }
 
@@ -116,6 +157,7 @@ struct BargainResultView: View {
     @State private var comparisonText = ""
     @State private var saved = false
     @State private var copiedQuestion: String?
+    @AppStorage(Selling.showPriceKey) private var showPrice = true
     @FocusState private var focused: Bool
 
     private var estimate: PriceEstimate { analysis.price.normalized }
@@ -133,8 +175,12 @@ struct BargainResultView: View {
                         VStack(alignment: .leading, spacing: 6) {
                             Text(analysis.item.title).font(theme.heading(.title3)).fixedSize(horizontal: false, vertical: true)
                             Text(analysis.condition.title).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                            Text(T("bargain.value", EstimateRange.text(low: estimate.low, high: estimate.high, format: { Money.format($0, currency: estimate.currency) })))
-                                .font(theme.font(.subheadline, weight: .semibold))
+                            // Grobe Orientierung nur klein und nur mit eingeschaltetem Schalter (Astra 4, Nr. 7): sie ist kein Vergleich.
+                            if showPrice {
+                                Text(T("bargain.value", EstimateRange.text(low: estimate.low, high: estimate.high, format: { Money.format($0, currency: estimate.currency) })))
+                                    .font(theme.font(.caption)).foregroundStyle(.secondary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
                         }
                     }
                     if analysis.needsAuthenticityCheck || Selling.isOftenFaked(brand: analysis.item.brand, title: analysis.item.title) {
@@ -282,11 +328,14 @@ struct BargainCard: View {
         }
     }
 
+    /// Ohne Vergleichspreis gibt es keinen Vorschlag, nur auf Wunsch ein Verhandlungsbeispiel (Astra 4, Nr. 7).
+    @State private var showExample = false
+
     var body: some View {
         let offer = Selling.counterOffer(asking: asking, comparison: comparison)
         Card {
-            VStack(alignment: .leading, spacing: 12) {
-                if let comparison, let verdict = Selling.bargainVerdict(asking: asking, comparison: comparison) {
+            if let comparison, let verdict = Selling.bargainVerdict(asking: asking, comparison: comparison) {
+                VStack(alignment: .leading, spacing: 12) {
                     Label(Selling.bargainDelta(asking: asking, comparison: comparison, currency: currency), systemImage: verdict.systemImage)
                         .font(theme.heading(.title3))
                         .foregroundStyle(Self.tint(verdict, accent: theme.accent))
@@ -299,27 +348,34 @@ struct BargainCard: View {
                             .font(theme.font(.footnote)).foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                } else {
+                }
+                .accessibilityElement(children: .combine)
+            } else {
+                VStack(alignment: .leading, spacing: 12) {
                     Label(T("bargain.noVerdict"), systemImage: "scalemass")
                         .font(theme.font(.subheadline, weight: .semibold))
                         .fixedSize(horizontal: false, vertical: true)
                     Divider()
-                    // Ohne Vergleichspreis kein Urteil, also auch keine Zahl in Schwarz: nur eine graue Faustregel (Punkt 10).
-                    HStack(alignment: .firstTextBaseline) {
-                        Text(T("bargain.rule")).font(theme.font(.subheadline))
+                    // Kein „Vorschlag“ und keine Zahl, die wie ein Urteil wirkt: die Rechnung steht nur aufgeklappt da.
+                    DisclosureGroup(isExpanded: $showExample) {
+                        Text(T("bargain.example.calc", Money.format(asking, currency: currency), Money.format(offer, currency: currency)))
+                            .font(theme.font(.footnote)).foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
-                        Spacer(minLength: 8)
-                        Text(T("result.orientation.range", Money.format(offer, currency: currency)))
-                            .font(theme.font(.subheadline, weight: .semibold)).monospacedDigit()
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.top, 6)
+                    } label: {
+                        Text(T("bargain.example")).font(theme.font(.subheadline))
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
-                    .foregroundStyle(.secondary)
-                    Text(T("bargain.offer.calc", Money.format(asking, currency: currency)))
-                        .font(theme.font(.footnote)).foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
+                    .tint(theme.accent)
                 }
             }
         }
-        .accessibilityElement(children: .combine)
+        .onAppear {
+            // Nur für Belegbilder (`-shotBargainExample YES`): Verhandlungsbeispiel aufgeklappt zeigen.
+            if UserDefaults.standard.bool(forKey: "shotBargainExample") { showExample = true }
+        }
     }
 
     private func row(_ label: String, _ value: String) -> some View {

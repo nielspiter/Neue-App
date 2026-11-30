@@ -41,7 +41,8 @@ enum AppRecipe {
             yearlyID: "wiederwert.premium.yearly",
             monthlyID: "wiederwert.premium.monthly",
             trialDays: 7,
-            // Preise wie in App Store Connect angelegt (30.11.2026), damit Bildschirmfotos keinen anderen Preis zeigen.
+            // Nur Beispielpreise für Bildschirmfotos aus dem Simulator (eine Preisquelle: STORE.md „Abo-Angaben“, Annahme bis
+            // App Store Connect). Käufer sehen immer Preis, Testzeit und Abbuchung aus dem geladenen Apple-Angebot.
             sampleYearlyPrice: 30.99,
             sampleMonthlyPrice: 4.99
         ),
@@ -52,7 +53,19 @@ enum AppRecipe {
         ),
         minimumAge: nil,
         showsEatingDisorderHelp: false,
-        showsMedicalDisclaimer: false
+        showsMedicalDisclaimer: false,
+        // Eigene Wortlaute für Kern-Texte (Astra 4, Nr. 8 und 9): Wiederwert zählt Teile, nicht „Analysen“, und trennt
+        // die drei Gratis-Teile ohne Abo klar von den Testtagen mit Abo. Platzhalter wie im Kern.
+        texts: [
+            "settings.freeLeft": T("core.settings.freeLeft"),
+            "settings.freeLeft.banner": T("core.settings.freeLeft.banner"),
+            "capture.freeLeft": T("core.capture.freeLeft"),
+            "paywall.calm.charge": T("core.paywall.calm.charge"),
+            "paywall.calm.free": T("core.paywall.calm.free"),
+            "onboarding.price": T("core.onboarding.price"),
+            "onboarding.price.trial": T("core.onboarding.price.trial"),
+            "onboarding.price.free": T("core.onboarding.price.free")
+        ]
     )
 
     static let paywall = PaywallContent(
@@ -116,11 +129,11 @@ enum AppRecipe {
         [
             OnboardingQuestion(
                 id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                // Echtes Beispiel statt Symbol und Häkchenliste (Astra-Urteil 2): ein Teil, was die App daraus macht.
+                // Echter Mustertext statt erklärender Zeilen (Astra 4, Nr. 8): Titel und erster Satz des Inserats, das die App
+                // aus dem Beispielfoto macht (Resources/DemoItem.json), darunter „Für Vinted vorbereitet“.
                 kind: .showcase(imageName: "demo-photo", lines: [
-                    ShowcaseLine(T("q.welcome.ex1"), detail: T("q.welcome.ex1.d"), systemImage: "tag.fill"),
-                    ShowcaseLine(T("q.welcome.ex2"), detail: T("q.welcome.ex2.d"), systemImage: "eurosign.circle.fill"),
-                    ShowcaseLine(T("q.welcome.ex3"), detail: T("q.welcome.ex3.d"), systemImage: "square.and.arrow.up.fill")
+                    ShowcaseLine(T("q.welcome.ex1"), detail: T("q.welcome.ex1.d"), systemImage: "text.alignleft"),
+                    ShowcaseLine(T("q.welcome.ex2"), detail: T("q.welcome.ex2.d"), systemImage: "square.and.arrow.up.fill")
                 ], footnote: T("q.welcome.b3"))
             ),
             OnboardingQuestion(

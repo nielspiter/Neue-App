@@ -13,7 +13,7 @@ Gegenprüfung Runde 5 und 6, App-Stand im Sammelzweig `ee3b6f7c`. Regeln für di
 - Keine fremden Marken, Plattform- oder App-Namen in den Stichwörtern (Richtlinie 2.3.7).
 - Übergabe so beschreiben, wie sie technisch läuft: Text kopieren und Teilen-Menü. Kein „stellt für dich ein“,
   solange der Gerätetest das nicht belegt.
-- Datenschutz nur mit dem A17-Satz (`q.welcome.b3`).
+- Datenschutz mit dem A17-Satz (`q.welcome.b3`) und nie pauschal „alles bleibt auf dem iPhone“: Der Bestand bleibt lokal; zur Auswertung gehen Fotos und bestimmte Angaben über den Vermittler an OpenAI; bei der Suche geht ein Suchbegriff an eBay (Astra 4, Fertig-Liste).
 - Abo-Angaben genau wie in App Store Connect angelegt (siehe „Abo-Angaben“).
 
 Den Store-Namen legt der Inhaber in App Store Connect fest. Längen sind am 30.11.2026 nachgezählt (Untertitel höchstens 30,
@@ -44,13 +44,14 @@ ANGEBOT PRÜFEN
 Vor dem Kauf eines gebrauchten Teils: verlangten Preis eintragen, verkaufte Artikel ansehen, Vergleichspreis eintragen. Erst dann sagt Wiederwert, ob das Angebot darüber oder darunter liegt, und schlägt ein Gegenangebot vor.
 
 GUT ZU WISSEN
-• Kein Konto. Das Foto wird zur Auswertung übertragen, von uns nicht gespeichert und nicht zum Training verwendet. Der KI-Dienst kann Anfragen kurz vorhalten. Deine Teile, Inserate und Einnahmen liegen auf deinem iPhone.
+• Kein Konto. Deine Teile, Inserate, Preise und Einnahmen liegen nur auf deinem iPhone. Zur Auswertung gehen die Fotos und wenige Angaben (Sprache, Land, deine Antworten zu Marktplätzen und Ziel, ein freiwillig eingetippter Text) über unseren Vermittler an OpenAI; von uns nicht gespeichert und nicht zum Training verwendet, der KI-Dienst kann Anfragen kurz vorhalten. Bei „Verkaufte Artikel ansehen“ geht ein Suchbegriff an eBay.
 • Die Auswertung macht eine KI. Sie kann sich irren, darum hakst du jede Angabe selbst ab.
 • Echtheit lässt sich per Foto nicht prüfen. Bei oft gefälschten Marken zeigt die App eine Prüfliste.
 • Wiederwert ist unabhängig und nicht mit Vinted, Kleinanzeigen oder eBay verbunden.
 
 PREMIUM
-• 3 Teile erfasst du gratis. Erfasste Teile, Inserate und Fahrplan bleiben auch ohne Abo erhalten.
+• Ohne Abo: 3 Teile erfasst du gratis, ohne Testzeit und ohne Ablaufdatum. Erfasste Teile, Inserate und Fahrplan bleiben auch ohne Abo erhalten.
+• Mit Abo: Das Jahresabo kannst du als neuer Abonnent 7 Tage gratis testen. Das ist getrennt von den 3 Gratis-Teilen.
 • Für weitere Teile gibt es Wiederwert Premium als Abo: jährlich (in Deutschland 30,99 €, für neue Abonnenten mit 7 Tagen gratis) oder monatlich (in Deutschland 4,99 €, ohne Gratiszeit). Den Preis in deinem Land siehst du vor dem Kauf in der App.
 • Das Abo verlängert sich automatisch, wenn du es nicht mindestens 24 Stunden vor Ablauf kündigst. Nach den 7 Gratistagen wird der Jahrespreis abgebucht, wenn du nicht vorher kündigst. Kündigen und verwalten: iPhone-Einstellungen, dein Name, Abonnements. Die Zahlung läuft über dein Apple-Konto.
 • Nutzungsbedingungen: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
@@ -83,13 +84,14 @@ CHECK AN OFFER
 Before buying a used item: enter the asking price, look at sold items, enter a comparison price. Only then does Wiederwert tell you whether the offer is above or below it and suggest a counter-offer.
 
 GOOD TO KNOW
-• No account. The photo is sent for analysis. We do not store it or use it for training. The AI service may keep requests for a short time. Your items, listings and earnings stay on your iPhone.
+• No account. Your items, listings, prices and earnings are kept only on your iPhone. For the analysis, the photos and a few details (language, country, your answers on marketplaces and goal, optional typed text) go through our relay to OpenAI; we do not store them or use them for training, the AI service may keep requests for a short time. When you tap "Sold items", a search term goes to eBay.
 • The analysis is done by an AI. It can be wrong, which is why you tick every fact yourself.
 • A photo cannot prove authenticity. For often-faked brands the app shows a checklist.
 • Wiederwert is independent and not affiliated with Vinted, Kleinanzeigen or eBay.
 
 PREMIUM
-• You can add 3 items for free. Added items, listings and plans stay available without a subscription.
+• Without a subscription: you can add 3 items for free, with no trial period and no expiry. Added items, listings and plans stay available without a subscription.
+• With a subscription: new subscribers can try the yearly plan free for 7 days. This is separate from the 3 free items.
 • For more items there is Wiederwert Premium as a subscription: yearly (EUR 30.99 in Germany, with a 7-day free trial for new subscribers) or monthly (EUR 4.99 in Germany, no free trial). The app shows the price for your country before you buy.
 • The subscription renews automatically unless you cancel at least 24 hours before the end of the period. After the 7 free days the yearly price is charged unless you cancel before. Cancel and manage: iPhone Settings, your name, Subscriptions. Payment is charged to your Apple account.
 • Terms of use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
@@ -99,7 +101,9 @@ PREMIUM
 
 ## Abo-Angaben (abgeglichen am 30.11.2026)
 
-So in App Store Connect angelegt (Angabe des Inhaber-Strangs vom 30.11.2026, beide in 175 Ländern):
+**Einzige Preisquelle für Wiederwert** (APP.md, Store-Text und die Beispielpreise in `Recipe.swift` richten sich nach dieser Tabelle).
+So in App Store Connect angelegt laut Angabe des Inhaber-Strangs vom 30.11.2026 (beide in 175 Ländern). Gilt als **Annahme, bis
+der Inhaber sie in App Store Connect bestätigt**; weicht dort etwas ab, zuerst hier ändern, dann APP.md, Store-Text und Rezept:
 
 | Produkt | Kennung | Preis Deutschland | Gratiszeit |
 | --- | --- | --- | --- |
@@ -114,6 +118,16 @@ Abgleich mit der App:
   29,99 € (Vorgabe des Kerns). Seit 30.11. sind in `Recipe.swift` 30,99 € und 4,99 € als Beispielpreise eingetragen; die
   Bildschirmfotos zeigen das nach dem nächsten Lauf.
 - `APP.md` nannte 29,99 € und 6,99 €: auf 30,99 € und 4,99 € berichtigt.
+- In der App selbst steht nirgends ein fester Preis (geprüft im Kern, nur gelesen, 30.11.): `PaywallView` baut die Tarife aus den
+  von StoreKit geladenen Produkten (`product.displayPrice`, Zeitraum aus dem Abo, Testtage aus `introductoryOffer` und nur bei
+  Anspruch auf einen Test, `Purchases.trialDays`), ebenso Kaufknopf, Kleingedrucktes und ersten Abbuchungstag. Das Schild
+  „Günstiger pro Monat“ wird aus den geladenen Preisen gerechnet. **Ohne geladenes Produkt** zeigt die Seite keinen Tarif und keinen
+  Preis, sondern „Die Abos konnten gerade nicht geladen werden …“ mit „Erneut versuchen“; der Kaufknopf ist dann gesperrt. Die
+  Beispielpreise erscheinen nur in Entwicklungs-Bauten mit dem Schalter `-showPaywall YES` (Bildschirmfotos), nie in der App aus
+  dem App Store. Der Preis-Satz am Ende der Begrüßung nennt ebenfalls den geladenen Preis, sonst nur die Gratis-Teile.
+- Gratis-Teile und Testtage stehen getrennt (Astra 4, Nr. 8): Unterzeile „Ohne Abo erfasst du 3 Teile gratis, ohne Testzeit und
+  ohne Ablaufdatum. Mit Abo erfasst du beliebig viele Teile.“; Zeile mit Kalender „Mit Abo: 7 Testtage gratis. Erste Abbuchung am …“
+  (Testtage aus dem Apple-Angebot); Zeile mit Geschenk „… auch nach den 3 Gratis-Teilen“. Gleiches im Preis-Satz der Begrüßung.
 - Gerechnet: 30,99 € im Jahr sind 2,58 € im Monat, also günstiger als 4,99 €. Das Schild „Günstiger pro Monat“ ist damit wahr.
 - Nicht in der App und nicht im Store-Text: Wochenabo, Rabatt, Zeitdruck.
 

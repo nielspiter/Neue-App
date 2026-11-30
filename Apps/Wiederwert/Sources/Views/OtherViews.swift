@@ -128,13 +128,18 @@ struct EarningsView: View {
                                     HStack(spacing: 12) {
                                         ItemThumb(data: item.photo, size: 40)
                                         VStack(alignment: .leading, spacing: 2) {
-                                            // Titel darf zweizeilig sein, nichts endet auf „…“ (Design-Prüfung Punkt 8).
-                                            Text(item.title).font(theme.font(.subheadline, weight: .semibold)).lineLimit(2)
-                                            Text(T("recent.line",
-                                                   item.analysis.map { Money.range($0.price) } ?? "–",
-                                                   Money.format(item.soldPrice)))
-                                                .font(theme.font(.caption)).foregroundStyle(.secondary)
+                                            // Titel darf zweizeilig sein, nichts endet auf „…“ (Design-Prüfung Punkt 8, Astra 4).
+                                            Text(item.title).font(theme.font(.subheadline)).lineLimit(2)
                                                 .fixedSize(horizontal: false, vertical: true)
+                                            // Der echte Erlös zuerst und stärker, die alte Orientierung klein darunter (Astra 4).
+                                            Text(T("recent.sold", Money.format(item.soldPrice)))
+                                                .font(theme.font(.headline, weight: .semibold)).monospacedDigit()
+                                                .fixedSize(horizontal: false, vertical: true)
+                                            if showPrice, let analysis = item.analysis {
+                                                Text(T("recent.orientation", Money.range(analysis.price)))
+                                                    .font(theme.font(.caption)).foregroundStyle(.secondary)
+                                                    .fixedSize(horizontal: false, vertical: true)
+                                            }
                                         }
                                         Spacer(minLength: 0)
                                         if let date = item.soldAt {
@@ -227,7 +232,14 @@ struct ProfileScreen: View {
         NavigationStack {
             CoreSettingsView(appSectionFirst: true, onDeleteAllData: deleteAll) {
                 Section {
-                    Toggle(T("profile.showPrice"), isOn: $showPrice)
+                    // Der Schalter betrifft nur die grobe Orientierung, nie eigene Preise oder Verkäufe (Astra 4, Nr. 9).
+                    Toggle(isOn: $showPrice) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(T("profile.showPrice"))
+                            Text(T("profile.showPrice.note")).font(.footnote).foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
                     Picker(T("profile.shipping"), selection: $shippingRaw) {
                         ForEach(ShippingChoice.allCases) { Text($0.title).tag($0.rawValue) }
                     }

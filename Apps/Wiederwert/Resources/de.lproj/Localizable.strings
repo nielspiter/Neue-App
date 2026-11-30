@@ -143,9 +143,9 @@
 "profile.selling" = "Verkaufen";
 "profile.goal" = "Sparziel";
 "profile.redo" = "Begrüßung neu starten";
-"profile.independent" = "Wiederwert ist unabhängig und nicht mit Vinted, Kleinanzeigen oder eBay verbunden. Alle Preise sind grobe Orientierung, keine Vorhersage.";
+"profile.independent" = "Wiederwert ist unabhängig und nicht mit Vinted, Kleinanzeigen oder eBay verbunden. Die grobe Preisorientierung ist keine Vorhersage.";
 "paywall.headline" = "Schneller zum fertigen Inserat";
-"paywall.sub" = "3 Teile gratis erfassen. Erfasste Teile, Inserate und Fahrplan bleiben auch ohne Abo erhalten.";
+"paywall.sub" = "Ohne Abo erfasst du 3 Teile gratis, ohne Testzeit und ohne Ablaufdatum. Mit Abo erfasst du beliebig viele Teile.";
 "paywall.b.scans" = "Teile erfassen";
 "paywall.b.markets" = "Weg zu echten Verkaufspreisen";
 "paywall.b.listing" = "Fertiger Inseratstext";
@@ -217,7 +217,7 @@
 "listing.f.condition" = "Zustand: %@";
 "listing.f.flaws" = "Mängel: %@";
 "listing.f.price" = "Preis: %@";
-"profile.showPrice" = "Preis-Orientierung zeigen";
+"profile.showPrice" = "Grobe Preisorientierung anzeigen";
 "home.hero.count" = "Teile in deinem Stapel";
 
 /* Stapel */
@@ -295,11 +295,11 @@
 "common.done" = "Fertig";
 "tab.bargain" = "Angebot prüfen";
 "stack.total" = "Wert im Stapel (Inseratspreise)";
-"paywall.free" = "Ohne Abo bleiben Stapel, Inserate und Verkaufsplan für deine gespeicherten Teile gratis.";
+"paywall.free" = "Ohne Abo bleiben Stapel, Inserate und Verkaufsplan für deine gespeicherten Teile erhalten, auch nach den 3 Gratis-Teilen.";
 "bargain.scan.title" = "Angebot fotografieren";
 "bargain.scan" = "Foto oder Screenshot wählen";
 "bargain.hero.title" = "Angebot prüfen";
-"bargain.hero.body" = "Foto oder Screenshot einer Anzeige wählen. Preis eingeben. Gegenangebot erhalten.";
+"bargain.hero.body" = "Foto oder Screenshot einer Anzeige wählen, verlangten Preis eingeben und mit verkauften Artikeln vergleichen.";
 "bargain.history" = "Zuletzt geprüft";
 "bargain.result.title" = "Angebot prüfen";
 "bargain.value" = "Grobe Orientierung: etwa %@";
@@ -327,8 +327,7 @@
 "bargain.how" = "So geht's";
 "bargain.how.1" = "Teil fotografieren oder ein Bildschirmfoto der Anzeige wählen.";
 "bargain.how.2" = "Verlangten Preis eintippen (steht er im Bildschirmfoto, ist er schon da).";
-"bargain.how.3" = "Verkaufte Artikel ansehen und einen Vergleichspreis eintragen. Dann siehst du Abstand, Gegenangebot und Spielraum.";
-"bargain.offer.short" = "Gegenangebot";
+"bargain.how.3" = "Verkaufte Artikel ansehen und einen Vergleichspreis eintragen. Erst dann siehst du den Abstand und einen Vorschlag fürs Gegenangebot.";
 "result.soldProof" = "Verkaufte Artikel ansehen";
 "correct.kind.ph" = "z. B. Strickpullover";
 "result.labelHint.title" = "Marke oder Größe fehlt";
@@ -347,7 +346,6 @@
 "online.yes" = "Ja, ist online";
 "online.no" = "Noch nicht";
 "recent.title" = "Deine Verkäufe als Richtwert";
-"recent.line" = "Orientierung %@ → erzielt %@";
 "result.labelHint.brand" = "Marke fehlt";
 "result.labelHint.size" = "Größe fehlt";
 "result.source.table" = "Aus einer festen Tabelle nach Warengruppe, Preisklasse und Zustand (Mediane verkaufter eBay-Artikel vom 29.11.2026). Die Abschläge für Kleinanzeigen und eBay sind geschätzt und nicht nachgeprüft.";
@@ -359,12 +357,10 @@
 "bargain.ask.copy" = "Frage kopieren";
 "result.closeUp.title" = "Nur ein Ausschnitt zu sehen";
 "result.closeUp.body" = "Für Preis und Inserat zählt das ganze Teil. Übersichtsfoto aufnehmen und die Nahaufnahme als zweites Foto dazunehmen.";
-"q.welcome.ex1" = "Aran-Pullover von Lindholm Strick";
-"q.welcome.ex1.d" = "Marke vom Nackenetikett, Zustand sehr gut";
-"q.welcome.ex2" = "Grobe Orientierung: etwa 22–40 €";
-"q.welcome.ex2.d" = "Dazu ein Knopf zu echten verkauften Artikeln";
-"q.welcome.ex3" = "Inserat für Vinted vorbereitet";
-"q.welcome.ex3.d" = "Titel, Text und Foto, nur mit belegten Angaben";
+"q.welcome.ex1" = "Lindholm Strick Aran-Pullover Zopfmuster grün";
+"q.welcome.ex1.d" = "Zustand sehr gut, gepflegt, nur leichte Knötchen an den Ärmeln.";
+"q.welcome.ex2" = "Für Vinted vorbereitet";
+"q.welcome.ex2.d" = "Titel und Text zum Kopieren, Foto zum Sichern. Den Preis legst du selbst fest.";
 "price.approx" = "ca. %@";
 "result.orientation" = "Grobe Orientierung";
 "result.orientation.range" = "etwa %@";
@@ -381,10 +377,9 @@
 "bargain.compare.placeholder" = "Preis verkaufter Artikel";
 "bargain.compare.hint" = "Sieh dir verkaufte Artikel an und trag einen typischen Preis ein. Ohne Vergleichspreis gibt es kein Urteil, ob das Angebot teuer oder günstig ist.";
 "bargain.noVerdict" = "Kein Urteil ohne Vergleichspreis. Trag oben den Preis verkaufter Artikel ein.";
-"bargain.offer.calc" = "Rechnung: etwa 15 %% unter %@, glatt gerundet.";
 "bargain.delta.same" = "Genau beim Vergleichspreis";
 "bargain.history.compared" = "Vergleich %@";
-"bargain.history.noCompare" = "ohne Vergleich";
+"bargain.history.noCompare" = "Kein Vergleich hinterlegt";
 "result.ownPrice.origin.own" = "Von dir festgelegt";
 "result.ownPrice.origin.orientation" = "Aus grober Orientierung übernommen";
 "result.ownPrice.origin.lastSale" = "Wie dein letzter ähnlicher Verkauf";
@@ -480,5 +475,22 @@
 "result.studio.a11y" = "Foto freistellen: Hintergrund entfernen";
 "stack.free" = "Gratis-Teile übrig: %d";
 "stack.more" = "Mehr";
-"bargain.rule" = "Faustregel fürs Gegenangebot";
-"bargain.rule.short" = "Faustregel";
+
+/* Agent I: Angebot prüfen, Einnahmen, Profil, erster Start, Bezahlseite (Astra 4, Nr. 7–9) */
+"bargain.history.above" = "%@ über deinem Vergleich";
+"bargain.history.below" = "%@ unter deinem Vergleich";
+"bargain.history.same" = "Genau bei deinem Vergleich";
+"bargain.compare.own" = "Dein Vergleich";
+"bargain.example" = "Verhandlungsbeispiel: rund 15 % weniger";
+"bargain.example.calc" = "Nur ein Rechenbeispiel, kein Urteil über das Angebot: etwa 15 %% unter %1$@, glatt gerundet etwa %2$@. Ob das Angebot teuer oder günstig ist, zeigt erst ein Vergleichspreis.";
+"recent.sold" = "Für %@ verkauft";
+"recent.orientation" = "Orientierung etwa %@";
+"profile.showPrice.note" = "Deine eigenen Preise und Verkäufe bleiben unverändert.";
+"core.settings.freeLeft" = "Teile noch gratis erfassen";
+"core.settings.freeLeft.banner" = "Noch %d Teile gratis erfassen";
+"core.capture.freeLeft" = "Noch %d Teile gratis";
+"core.paywall.calm.charge" = "Mit Abo: %d Testtage gratis. Erste Abbuchung am %@, vorher kostet es nichts.";
+"core.paywall.calm.free" = "Ohne Abo: %d Teile gratis erfassen.";
+"core.onboarding.price" = "Ohne Abo: %1$d Teile gratis erfassen. Mit Abo: %2$@ pro %3$@, jederzeit kündbar.";
+"core.onboarding.price.trial" = "Ohne Abo: %1$d Teile gratis erfassen. Mit Abo: %4$d Testtage gratis, danach %2$@ pro %3$@, jederzeit kündbar.";
+"core.onboarding.price.free" = "Ohne Abo: %d Teile gratis erfassen. Den Preis fürs Abo siehst du, bevor etwas abgebucht wird.";

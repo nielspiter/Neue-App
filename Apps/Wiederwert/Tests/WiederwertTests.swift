@@ -219,6 +219,21 @@ final class WiederwertTests: XCTestCase {
         XCTAssertEqual(Selling.loadBargains(defaults).map(\.title), ["B", "A"])
     }
 
+    func testBargainHistoryLineNamesOwnComparisonOrItsAbsence() {
+        // Astra 4, Nr. 7: zweite Zeile je Eintrag ist „7 € über deinem Vergleich“ oder „Kein Vergleich hinterlegt“, nie ein Vorschlag.
+        let estimate = PriceEstimate(low: 20, typical: 30, high: 40, currency: "EUR")
+        let above = BargainCheck(title: "A", asking: 45, estimate: estimate, verdict: .pricey, offer: 38, date: .now, comparison: 38)
+        XCTAssertEqual(BargainHistory.line(above), T("bargain.history.above", Money.format(7, currency: "EUR")))
+        let below = BargainCheck(title: "B", asking: 30, estimate: estimate, verdict: .fair, offer: 25, date: .now, comparison: 35)
+        XCTAssertEqual(BargainHistory.line(below), T("bargain.history.below", Money.format(5, currency: "EUR")))
+        let same = BargainCheck(title: "C", asking: 30, estimate: estimate, verdict: .fair, offer: 25, date: .now, comparison: 30)
+        XCTAssertEqual(BargainHistory.line(same), T("bargain.history.same"))
+        // Ohne Vergleich: kein Urteil, auch wenn ein altes gespeichert ist, und keine Zahl.
+        let none = BargainCheck(title: "D", asking: 50, estimate: estimate, verdict: .tooHigh, offer: 42, date: .now)
+        XCTAssertEqual(BargainHistory.line(none), T("bargain.history.noCompare"))
+        XCTAssertFalse(BargainHistory.line(none).contains("42"))
+    }
+
     func testPlatformSellLinksAreHttps() {
         for platform in ListingPlatform.allCases { XCTAssertEqual(platform.sellURL.scheme, "https") }
     }
