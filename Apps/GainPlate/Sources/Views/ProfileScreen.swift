@@ -17,6 +17,8 @@ struct ProfileScreen: View {
     @State private var showHelp = false
     /// Nur für Bildschirmfotos (`-showSources YES`): „Quellen und Methoden“ gleich offen.
     @State private var showSources = false
+    /// Nur für Bildschirmfotos (`-showProgram YES`): „Programm“ gleich offen.
+    @State private var showProgram = false
 
     var body: some View {
         NavigationStack {
@@ -30,8 +32,10 @@ struct ProfileScreen: View {
             }
             .navigationTitle(T("tab.profile"))
             .navigationDestination(isPresented: $showSources) { SourcesMethodsView() }
+            .navigationDestination(isPresented: $showProgram) { ProgramScreen() }
             .onAppear {
                 if ScreenshotSupport.showsSources { showSources = true }
+                if ScreenshotSupport.showsProgram { showProgram = true }
             }
             .sheet(isPresented: $showHelp) {
                 NavigationStack { HelpResourcesView() }
@@ -56,17 +60,30 @@ struct ProfileScreen: View {
                     }
                     .padding(.vertical, 4)
                 }
-                Stepper(value: Binding(
-                    get: { plan.kcalTarget },
-                    set: { planStore.plan?.kcalTarget = $0 }
-                ), in: 1500...6000, step: 50) {
-                    LabeledContent(T("macro.kcal"), value: "\(plan.kcalTarget.whole) kcal")
+                // Programm (Geführt, Kooperativ, Manuell) mit Zielen je Wochentag.
+                NavigationLink {
+                    ProgramScreen()
+                } label: {
+                    LabeledContent {
+                        Text(plan.style.title)
+                    } label: {
+                        Label(T("program.title"), systemImage: "chart.bar.xaxis")
+                    }
                 }
-                Stepper(value: Binding(
-                    get: { plan.proteinTarget },
-                    set: { planStore.plan?.proteinTarget = $0 }
-                ), in: 40...300, step: 5) {
-                    LabeledContent(T("macro.protein"), value: "\(plan.proteinTarget.whole) g")
+                // Im kooperativen und manuellen Programm stehen die Ziele im Programm.
+                if plan.style == .guided {
+                    Stepper(value: Binding(
+                        get: { plan.kcalTarget },
+                        set: { planStore.plan?.kcalTarget = $0 }
+                    ), in: 1500...6000, step: 50) {
+                        LabeledContent(T("macro.kcal"), value: "\(plan.kcalTarget.whole) kcal")
+                    }
+                    Stepper(value: Binding(
+                        get: { plan.proteinTarget },
+                        set: { planStore.plan?.proteinTarget = $0 }
+                    ), in: 40...300, step: 5) {
+                        LabeledContent(T("macro.protein"), value: "\(plan.proteinTarget.whole) g")
+                    }
                 }
                 LabeledContent(T("profile.targetWeight"), value: "\(plan.targetWeight.oneDecimal) kg")
                 LabeledContent(T("profile.pace"), value: T("profile.paceValue", plan.weeklyGainKg.formatted(.number.precision(.fractionLength(0...2)))))
@@ -80,7 +97,8 @@ struct ProfileScreen: View {
                     Text(T("protect.profile.footer"))
                 }
             }
-            trainingSection(plan)
+            // Im manuellen Programm gibt es keinen Trainingstag-Zuschlag: die Ziele stehen je Tag fest.
+            if plan.style != .manual { trainingSection(plan) }
         }
     }
 

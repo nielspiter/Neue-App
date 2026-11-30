@@ -34,13 +34,26 @@ struct GainPlan: Codable, Equatable {
     /// Ab wann die Trainingstage gelten. Frühere Tage bleiben beim Grundziel, damit eine spätere Änderung
     /// den Verlauf (Ziel erreicht, Woche und Monat) nicht rückwirkend umschreibt.
     var trainingSince: Date? = nil
+    /// Programmstil (`ProgramStyle`, Vorbild MacroFactor „Strategie“) als Text, damit ein unbekannter Wert den Plan
+    /// nicht unlesbar macht. `nil` bei alten Plänen: geführt wie bisher.
+    var programStyle: String? = nil
+    /// `nil` oder `true`: jeden Tag dieselben Ziele; `false`: je Wochentag eigene Ziele.
+    var sameTargetsEveryDay: Bool? = nil
+    /// Ziele je Wochentag für Kooperativ und Manuell (Index = Kalender-Wochentag − 1, also 0 = Sonntag).
+    var dayTargets: [DayTarget]? = nil
+    /// Körpergewicht, auf das sich „g Eiweiß je kg“ und die Fett-Untergrenze beziehen (beim Bearbeiten gesetzt).
+    var programWeightKg: Double? = nil
+    /// Ab wann der gewählte Stil gilt. Frühere Tage bleiben bei den geführten Zielen (Verlauf nicht umschreiben).
+    var programSince: Date? = nil
 
-    /// Tagesziel für ein Datum: Grundziel, an Trainingstagen plus Zuschlag.
+    /// Tagesziel für ein Datum: je nach Programmstil, im geführten Stil Grundziel plus Trainingstag-Zuschlag.
     func kcalTarget(on date: Date, calendar: Calendar = .current) -> Double {
-        isTrainingDay(date, calendar: calendar) ? kcalTarget + max(trainingExtraKcal ?? 0, 0) : kcalTarget
+        targets(on: date, calendar: calendar).kcal
     }
 
+    /// Trainingstag mit Zuschlag. Im manuellen Programm gibt es keinen Zuschlag: dort stehen die Ziele je Tag selbst fest.
     func isTrainingDay(_ date: Date, calendar: Calendar = .current) -> Bool {
+        guard activeStyle(on: date, calendar: calendar) != .manual else { return false }
         guard let days = trainingWeekdays, !days.isEmpty, (trainingExtraKcal ?? 0) > 0 else { return false }
         if let since = trainingSince, date < calendar.startOfDay(for: since) { return false }
         return days.contains(calendar.component(.weekday, from: date))

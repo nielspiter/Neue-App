@@ -35,7 +35,7 @@ struct PeriodCard: View {
                         tile(T("period.avgKcal"), "≈" + s.roundedAvgKcal.whole,
                              detail: averagedDetail(s))
                         tile(T("period.avgProtein"), (s.hasEstimates ? "≈" : "") + s.avgProtein.whole + " g",
-                             detail: planStore.plan.map { T("period.ofProtein", $0.proteinTarget.whole) } ?? "")
+                             detail: planStore.plan.map { T("period.ofProtein", $0.proteinTarget(on: .now).whole) } ?? "")
                         tile(T("period.reached"), "\(s.reachedDays) / \(s.loggedDays)",
                              detail: s.likelyDays > 0 ? T("period.likely", "\(s.likelyDays)") : T("period.loggedDays"))
                     }

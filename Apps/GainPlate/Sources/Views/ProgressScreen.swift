@@ -205,6 +205,10 @@ struct ProgressScreen: View {
         switch check.kind {
         case .protected:
             EmptyView()
+        case .manualProgram:
+            // Manuelles Programm: kein Vorschlag, die Ziele bleiben beim Nutzer.
+            Text(T("weekly.manual")).font(.system(.subheadline))
+                .fixedSize(horizontal: false, vertical: true)
         case .keep:
             Text(T("weekly.keep", check.newTarget.whole)).font(.system(.subheadline, weight: .semibold))
                 .fixedSize(horizontal: false, vertical: true)

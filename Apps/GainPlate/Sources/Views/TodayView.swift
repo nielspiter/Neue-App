@@ -23,11 +23,12 @@ struct TodayView: View {
     private var todayMeals: [Meal] { meals.on(day) }
     private var totals: Nutrients { todayMeals.totals }
     private var kcalTarget: Double { planStore.plan?.kcalTarget(on: day) ?? 2500 }
-    private var proteinTarget: Double { planStore.plan?.proteinTarget ?? 120 }
+    private var proteinTarget: Double { planStore.plan?.proteinTarget(on: day) ?? 120 }
     private var streak: Int { Streaks.compute(dates: meals.map(\.date)).current }
     /// Für das Startbildschirm-Widget: immer der heutige Tag, egal welcher Tag gerade gezeigt wird.
     private var widgetValues: GainWidgetValues {
-        GainWidgetValues(todayMeals: meals.on(.now), kcalTarget: planStore.plan?.kcalTarget(on: .now) ?? 2500, proteinTarget: proteinTarget)
+        GainWidgetValues(todayMeals: meals.on(.now), kcalTarget: planStore.plan?.kcalTarget(on: .now) ?? 2500,
+                          proteinTarget: planStore.plan?.proteinTarget(on: .now) ?? 120)
     }
 
     /// Ziele der nächsten sieben Tage nach Wochentag, fürs Widget nach Mitternacht.
@@ -39,6 +40,19 @@ struct TodayView: View {
         for offset in 0..<7 {
             guard let day = calendar.date(byAdding: .day, value: offset, to: today) else { continue }
             targets[calendar.component(.weekday, from: day)] = plan.kcalTarget(on: day, calendar: calendar)
+        }
+        return targets
+    }
+
+    /// Eiweiß-Ziele der nächsten sieben Tage nach Wochentag (Programm mit eigenen Zielen je Tag).
+    private var weekdayProteinTargets: [Int: Double] {
+        guard let plan = planStore.plan else { return [:] }
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: .now)
+        var targets: [Int: Double] = [:]
+        for offset in 0..<7 {
+            guard let day = calendar.date(byAdding: .day, value: offset, to: today) else { continue }
+            targets[calendar.component(.weekday, from: day)] = plan.proteinTarget(on: day, calendar: calendar)
         }
         return targets
     }
@@ -85,6 +99,9 @@ struct TodayView: View {
             }
             .onChange(of: widgetValues, initial: true) { _, values in values.write(to: GainWidget.store) }
             .onChange(of: weekdayTargets, initial: true) { _, targets in GainWidget.writeWeekdayTargets(targets, to: GainWidget.store) }
+            .onChange(of: weekdayProteinTargets, initial: true) { _, targets in
+                GainWidget.writeWeekdayProteinTargets(targets, to: GainWidget.store)
+            }
             .onAppear {
                 // Nur für Bildschirmfotos (`-showWeekPlan YES`, `-scrollTo meals`).
                 // Kurz warten, bis die Navigation steht; sofortiges Öffnen ließ den Wochenplan auf Bildschirmfotos leer.
@@ -240,9 +257,9 @@ struct TodayView: View {
                     if let plan = planStore.plan {
                         // Kohlenhydrate und Fett der Schätzungen sind genauso unsicher (Prüfung 30.11.):
                         // dann mit „≈“ und auf 5 g gerundet statt einer festen Grammzahl.
-                        macroRow(T("macro.carbs"), value: totals.carbs, target: plan.carbsTarget, unit: "g", color: .blue.opacity(0.7),
+                        macroRow(T("macro.carbs"), value: totals.carbs, target: plan.carbsTarget(on: day), unit: "g", color: .blue.opacity(0.7),
                                  approx: todayMeals.hasEstimates, approxStep: 5)
-                        macroRow(T("macro.fat"), value: totals.fat, target: plan.fatTarget, unit: "g", color: .purple.opacity(0.7),
+                        macroRow(T("macro.fat"), value: totals.fat, target: plan.fatTarget(on: day), unit: "g", color: .purple.opacity(0.7),
                                  approx: todayMeals.hasEstimates, approxStep: 5)
                     }
                 }
