@@ -25,6 +25,29 @@ Erste Prüfung nach Fassung 3.0 (Kurzprüfung nach 2.0 am Stand `fcac965`: 49,7;
 2. Nutzungsrecht der Preisquellen ungeklärt: `APP.md` sagt selbst „vor dem Start prüfen“ für Scryfall, TCGdex und YGOPRODeck. Die Bezahlseite führt „Marktpreise aus Karten-Datenbanken“ als Vorteil auf; manche freien Datenbanken verbieten, ihre Daten hinter einer Bezahlung anzubieten. Das muss vor dem Einreichen gelesen und im Soll mit Stand und Ablaufdatum eingetragen werden (3.0, Punkt 7). Dazu die Markennamen Pokémon, Magic, Yu-Gi-Oh! im Text: Rechtsfrage für den Inhaber.
 3. Anzeige: Die schwebende Leiste verdeckt im Profil den Abschnitt „Herkunft der Preise“ fast ganz, im Reiter „Wert“ die Liste; „Gesamtwert (gesc…“ ist abgeschnitten (A19 teilweise). Die Überschrift der Bezahlseite „Jede Karte, jeder Wert“ verspricht mehr, als die App kann (Marktpreise nur für drei Spiele). Begrüßung sagt „sieh sofort, was sie bringt“; Bezahlfoto „3 Tage“ ist ein Kern-Fehler und nicht gezählt.
 
+### Zweite Prüfung (2026-11-30, Sammelzweig `3aa46a06`, Fassung 3.2 mit Nr. 36 bis 38)
+
+Anlass: Urteil 1 (`docs/qualitaet/gegenlesen/app-kartenwert-1.md`, „Claude statt Astra“), Punkte 1 bis 9. Lauf 713 grün, 23 Tests, 10 Bilder. Nur aus Code, Tests und Bildern, kein KI-Lauf.
+
+**Geprüfte Punktzahl (F3.2): 76,1 von 100** (vorher 65,8 nach 3.0) · Teil A 30,5 (32 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 30,6 (26 von 34). Getrennt: Produkt 29 von 34, Genauigkeit 3 von 8. Diese Zahl gilt. Nicht einreichbar.
+
+**Behoben und belegt**
+- Herkunft je Preis: Der Ordner trennt „193 € aus Marktpreisen und eigenen Angaben“, „geschätzt“ und „2 Karten ohne Preis, nicht mitgerechnet“ (Bild `3-ordner`, Test `testPriceOriginStaysSeparateEverywhere`).
+- „Kein belegter Preis“ bei wertvollen Karten, mit dem Weg zu verkauften Artikeln, nicht in der Summe (Bild `4-ergebnis`).
+- Unsichere Erkennung bleibt offen: „Offene Karten: 1, bestätige die Karte, dann bekommt sie einen Wert“ (Nr. 37, Test `testChoosingAnotherPrintDropsOldEstimate`).
+- Wertverlauf nur aus Marktpreisen gleicher Quelle, mit dem Satz, dass neue Karten die Summe erhöhen, ohne dass etwas teurer wurde (Bild `5-wert`, Test `testValueHistoryNeedsTwoMonthsOfSameSource`).
+- Eigene Beispielbilder statt echter Karten. Bezahlseite ehrlich: „Ordner, Marktpreise und Preis nachsehen bleiben gratis“, 7 Tage, Preis, Abbuchungstag; bei größter Schrift ist der Kaufknopf zu sehen. Das passt auch zur Auflage von Scryfall (keine Bezahlschranke vor den Daten).
+
+**Mängel**
+1. Genauigkeit: weiter kein Lauf. Ob echte Karten, Ausgabe und Sprache erkannt werden und nie eine teure Karte als Kleinkram gilt, ist nicht gemessen. A10 und A16 offen, A9 und A12 teilweise.
+2. Nr. 38, zwei Stellen: Unter „Kein belegter Preis“ steht die Kachel „Wertvoll, einzeln verkaufen“ wie eine Tatsache, obwohl es nur die Vermutung der KI ist („Vermutlich wertvoll“ wäre richtig). Und „etwa 1,02–1,43 € geschätzt“ ist eine Schätzung auf den Cent, das wirkt genauer, als es ist („etwa 1 €“ genügt). Im selben Kasten nennt der Text trotz „kein Preis“ die Spanne „grob etwa 78–110 €“; die Breite ist eine Annahme, nicht gemessen.
+3. A17 nur teilweise: Es gibt keinen Abfang-Test (`Tests/DataSheetTests.swift`), der jede Anfrage Feld für Feld mit dem Datenblatt vergleicht, auch nicht für die Abfragen bei den drei Karten-Datenbanken.
+4. Der Satz in der Begrüßung nennt nur das Foto an den KI-Dienst. Dass Kartenname, Set und Nummer an Karten-Datenbanken gehen, steht dort nicht.
+5. Anzeige: Die Leiste hat Zeichen ohne Wörter und liegt im Profil über „Herkunft der Preise“. Die Begrüßung verspricht noch „sieh sofort, was sie bringt“.
+6. Einzel-Inserat und Sammel-Inserat: nur durch Tests belegt, kein Bild.
+
+**Für den Inhaber, gesammelt:** Markennamen (Pokémon, Magic, Yu-Gi-Oh!) im Text, Nutzungsrecht der Preisdaten bei TCGdex und YGOPRODeck (kein ausdrückliches Recht), Verkleinern auf ein Kartenspiel zum Start.
+
 ## Funktionsvergleich (Stand 2026-11-28)
 
 Tabelle von vierzehn Konkurrenz-Apps mit jeder Funktion, Note und Urteil: `docs/branche/funktionen/Kartenwert.md`.
