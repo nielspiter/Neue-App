@@ -49,6 +49,20 @@ Stand: Sammelzweig `f0132b76`, Lauf 701 grün, 28 Tests, 18 Bilder. Anlass: Urte
 
 Rechtlich offen wie bisher: Hinweis „ohne Gewähr“ und Haftung bei falscher Regel.
 
+**Nachtrag 30.11.2026 (Sammelzweig `23525b65`, nur Code, Tests und Bilder): 85,7**
+
+Teil A 37 von 42, Teil B 7 von 8, eigenes Soll 28 von 34. Getrennt: Produkt 34 von 34, Genauigkeit 3 von 8.
+
+- Der Begrüßungssatz stimmt jetzt mit dem Datenblatt überein („nur Foto, Bundesland und Zielfische, fürs Wetter nur der ungefähre Ort“), deutsch und englisch.
+- Das Listenende im Fangbuch ist frei, der Knopf verdeckt nichts (Bild `5-fangbuch-ende`).
+- Das Bild `10-vereinsregel` zeigt jetzt die eigene Regel mit dem Satz „die strengere zählt“. „1 Fänge“ ist weg.
+- Gegengeprüft: „Darf mit“ bei geschätzter Länge (Flussbarsch, Brachse) ist richtig, weil es für diese Arten in Bayern kein Schonmaß gibt.
+
+**Offen**
+1. Aal im Schonzeiten-Kalender steht weiter als „offen“ (F1 teilweise, vom Strang für die nächste Runde angekündigt).
+2. Genauigkeit: kein Freigabe-Lauf. Die Zahl liegt über 85, einreichbar ist Fangbuch trotzdem nicht. Dafür fehlen der Lauf mit dem Modell der Veröffentlichung, der iPhone-Test, die rechtliche Prüfung (Hinweis ohne Gewähr, Haftung) und das Ja des Inhabers.
+3. Nur im Code, ohne Bild: die Bestätigung, bevor Plus oder Minus eine Schätzung zum Messwert macht.
+
 Quelle der Marktdaten: `docs/branche/06-alltag-natur-schrift.md`, Abschnitt „Fangbuch“ und „Gruppenübergreifende Lehren“.
 Steckbrief: `docs/WELLE2.md`, Zeile 24. Gruppe der Messlatte: B6.
 
