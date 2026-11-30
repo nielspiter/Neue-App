@@ -26,7 +26,8 @@ struct FrequentMealsRow: View {
                 header
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 10) {
-                        ForEach(favorites) { favorite in
+                        // Reihenfolge wie in der Bibliothek („Ordnen“).
+                        ForEach(FavoriteOrder.sorted(favorites)) { favorite in
                             chip(name: favorite.name,
                                  detail: "\(favorite.kcalText) · \(favorite.proteinCompact) \(T("macro.proteinShort"))",
                                  starred: true) {

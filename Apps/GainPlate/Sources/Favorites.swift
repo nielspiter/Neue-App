@@ -26,6 +26,8 @@ final class FavoriteMeal {
     var itemsData: Data?
     /// Weitere Nährwerte wie bei `Meal.microsData`.
     var microsData: Data? = nil
+    /// Eigene Reihenfolge in der Bibliothek (0 zuerst); gleiche Zahl: neuester zuerst (`FavoriteOrder`).
+    var sortOrder: Int = 0
 
     init(from meal: Meal, created: Date = .now) {
         self.key = Favorites.key(meal.name)

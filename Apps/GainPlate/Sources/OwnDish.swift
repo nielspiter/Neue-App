@@ -10,6 +10,12 @@ final class OwnDish {
     var created: Date = Date()
     /// Zutaten als JSON (`[MealItem]`), damit das Modell schlicht bleibt.
     var itemsData: Data = Data()
+    /// Gewicht des fertigen Gerichts nach dem Kochen in g (0 = nicht gewogen, dann zählt das Rohgewicht der Zutaten).
+    var cookedGrams: Double = 0
+    /// Symbol des Gerichts (SF Symbol, leer = Besteck).
+    var symbol: String = ""
+    /// Quelle, z. B. Link zum Rezept (frei, optional).
+    var link: String = ""
 
     init(name: String, portions: Int, items: [MealItem], created: Date = .now) {
         self.name = name
@@ -58,8 +64,9 @@ enum OwnDishMath {
     }
 
     /// Zutat mit eigenen Werten je 100 g.
-    static func item(name: String, grams: Double, kcal100: Double, protein100: Double) -> MealItem {
+    static func item(name: String, grams: Double, kcal100: Double, protein100: Double,
+                     carbs100: Double = 0, fat100: Double = 0) -> MealItem {
         let f = grams / 100
-        return MealItem(name: name, grams: grams, kcal: kcal100 * f, protein: protein100 * f, carbs: 0, fat: 0)
+        return MealItem(name: name, grams: grams, kcal: kcal100 * f, protein: protein100 * f, carbs: carbs100 * f, fat: fat100 * f)
     }
 }

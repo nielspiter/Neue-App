@@ -141,6 +141,7 @@ enum ScreenshotSupport {
             MealItem(name: T("shot.dish.mince"), grams: 500, kcal: 1250, protein: 100, carbs: 0, fat: 95),
             OwnDishMath.item(name: T("shot.dish.beans"), grams: 400, kcal100: 90, protein100: 6)
         ]))
+        seedOwnFoods(context: context)
         // Fortschrittsfotos für den Vergleich: neutrale Beispielbilder ohne Person (Gegenprüfung 29.11.), deutlich beschriftet.
         for (offset, shade) in [(-28, 0.55), (-1, 0.75)] {
             if let jpeg = neutralSample(shade: shade, label: T("photos.sample")), let name = ProgressPhotoFiles.standard.save(jpeg) {

@@ -59,6 +59,10 @@ struct QuickAddView: View {
     @State private var tab: LogTab
     @State private var date = Date.now
     @State private var toast: String?
+    /// Teller: an = „+“ legt auf den Teller statt sofort einzutragen; eingetragen wird erst nach dem Prüfen.
+    @State private var collecting = false
+    @State private var plate: [PlateItem] = []
+    @State private var showPlate = false
 
     init(start: Start = .all, rescueDate: Date? = nil) {
         self.start = start
@@ -79,6 +83,23 @@ struct QuickAddView: View {
                 tabBar
                 Divider()
                 content
+            }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                PlateBar(collecting: $collecting, items: plate) { showPlate = true }
+            }
+            .sheet(isPresented: $showPlate) {
+                PlateSheet(items: $plate, onLogSeparately: logPlateSeparately, onLogTogether: logPlateTogether) {
+                    collecting = false
+                }
+            }
+            .task {
+                // Nur Bildschirmfotos: `-shotPlate YES` legt die letzten drei verschiedenen Einträge auf den Teller.
+                guard ScreenshotSupport.showsPlate, plate.isEmpty else { return }
+                let logged = meals.filter { !$0.isDaySummary }
+                let picks = LogHistory.recent(names: logged.map(\.name), dates: logged.map(\.date), limit: 3).map { logged[$0] }
+                plate = picks.map { PlateItem(meal: $0) }
+                collecting = true
+                showPlate = !plate.isEmpty
             }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -111,7 +132,8 @@ struct QuickAddView: View {
                         .padding(.vertical, 10)
                         .background(.regularMaterial, in: Capsule())
                         .padding(.horizontal, 20)
-                        .padding(.bottom, 16)
+                        // Über der Teller-Leiste.
+                        .padding(.bottom, 76)
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
             }
@@ -212,6 +234,13 @@ struct QuickAddView: View {
 
     /// Einträgt und schließt; „+“ in Listen lässt das Blatt offen (mehrere Dinge nacheinander) und zeigt kurz eine Bestätigung.
     private func insert(_ meal: Meal, close: Bool) {
+        if collecting {
+            // Teller: erst sammeln, eingetragen wird nach dem Prüfen.
+            plate.append(PlateItem(meal: meal))
+            Haptics.tick()
+            showToast(T("lib7.plate.added", meal.name))
+            return
+        }
         context.insert(meal)
         try? context.save()
         Haptics.success()
@@ -221,12 +250,38 @@ struct QuickAddView: View {
             MealUndo.shared.registerSaved([meal])
             dismiss()
         } else {
-            let text = T("log.added", meal.name)
-            withAnimation { toast = text }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
-                if toast == text { withAnimation { toast = nil } }
-            }
+            showToast(T("log.added", meal.name))
         }
+    }
+
+    private func showToast(_ text: String) {
+        withAnimation { toast = text }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+            if toast == text { withAnimation { toast = nil } }
+        }
+    }
+
+    /// Teller: jedes Teil als eigener Eintrag, dann Blatt zu.
+    private func logPlateSeparately() {
+        for meal in Plate.separate(plate, date: date) { context.insert(meal) }
+        finishPlate()
+    }
+
+    /// Teller: alles als eine Mahlzeit mit Zutaten, dann Blatt zu.
+    private func logPlateTogether(_ name: String) {
+        context.insert(Plate.combined(plate, name: name, date: date))
+        finishPlate()
+    }
+
+    private func finishPlate() {
+        try? context.save()
+        Haptics.success()
+        Achievements.evaluate(context: context, badges: badges, plan: planStore.plan)
+        plate = []
+        collecting = false
+        showPlate = false
+        // Erst das Teller-Blatt schließen, dann das Blatt „Eintragen“.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { dismiss() }
     }
 }
 
@@ -298,12 +353,19 @@ struct LogSearchTab: View {
     let focusOnStart: Bool
     let onAdd: (Meal, Bool) -> Void
 
+    @Environment(PlanStore.self) private var planStore
     @Query(sort: \Meal.date, order: .reverse) private var meals: [Meal]
+    @Query(sort: \FavoriteMeal.created, order: .reverse) private var favorites: [FavoriteMeal]
+    @Query(sort: \OwnFood.name) private var ownFoods: [OwnFood]
+    @Query(sort: \OwnDish.created, order: .reverse) private var dishes: [OwnDish]
     @State private var query = ScreenshotSupport.foodSearch ?? ""
     @State private var results: [FoodProduct] = []
     @State private var state: FoodLookupSection.LookupState = .idle
     @State private var selected: FoodProduct?
     @State private var didStart = false
+    @State private var hiddenSuggestions = TimeSuggestions.hidden()
+    @State private var amountFood: OwnFood?
+    @State private var amountDish: OwnDish?
     @FocusState private var searchFocused: Bool
 
     private var language: String { Locale.current.language.languageCode?.identifier ?? "de" }
@@ -314,8 +376,103 @@ struct LogSearchTab: View {
         return LogHistory.recent(names: logged.map(\.name), dates: logged.map(\.date), query: query).map { logged[$0] }
     }
 
+    /// „Passt zu dieser Uhrzeit“: aus dem eigenen Verlauf zur gewählten Uhrzeit (nicht im Schutzfall).
+    private var suggestions: [Meal] {
+        guard query.isEmpty, Protection.showsTimeSuggestions(plan: planStore.plan) else { return [] }
+        let logged = meals.filter { !$0.isDaySummary }
+        return TimeSuggestions.pick(names: logged.map(\.name), dates: logged.map(\.date), at: date, hidden: hiddenSuggestions)
+            .map { logged[$0] }
+    }
+
+    private var matchingFoods: [OwnFood] {
+        query.isEmpty ? [] : ownFoods.filter { LibrarySearch.matches($0.displayName, query: query) }
+    }
+
+    private var matchingDishes: [OwnDish] {
+        query.isEmpty ? [] : dishes.filter { LibrarySearch.matches($0.name, query: query) }
+    }
+
     var body: some View {
         Form {
+            searchField
+            if query.isEmpty && !favorites.isEmpty {
+                Section {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 8) {
+                            ForEach(FavoriteOrder.sorted(favorites)) { favorite in
+                                FavoriteChip(favorite: favorite) { onAdd(favorite.booking(date: date), false) }
+                            }
+                        }
+                        .padding(.vertical, 2)
+                    }
+                    .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+                } header: {
+                    Text(T("log.lib.favorites"))
+                } footer: {
+                    Text(T("lib7.search.favorites.footer"))
+                }
+            }
+            if !suggestions.isEmpty {
+                Section {
+                    ForEach(suggestions) { meal in
+                        LoggedMealRow(meal: meal) { onAdd(meal.repeated(at: date), false) }
+                            .swipeActions {
+                                Button(T("lib7.suggest.hide")) {
+                                    TimeSuggestions.hide(meal.name)
+                                    hiddenSuggestions = TimeSuggestions.hidden()
+                                }
+                                .tint(.gray)
+                            }
+                    }
+                } header: {
+                    Text(T("lib7.suggest.title", date.formatted(date: .omitted, time: .shortened)))
+                } footer: {
+                    Text(T("lib7.suggest.footer"))
+                }
+            }
+            if !matchingFoods.isEmpty || !matchingDishes.isEmpty {
+                Section(T("lib7.search.mine")) {
+                    ForEach(matchingFoods) { food in
+                        LibraryRow(symbol: "carrot", title: food.displayName, detail: food.per100Text,
+                                   onOpen: { amountFood = food },
+                                   onAdd: { onAdd(food.meal(grams: food.defaultGrams, date: date), false) })
+                    }
+                    ForEach(matchingDishes) { dish in
+                        LibraryRow(symbol: dish.displaySymbol, title: dish.name, detail: dish.libraryDetail, note: dish.libraryNote,
+                                   onOpen: { amountDish = dish },
+                                   onAdd: { onAdd(dish.portionMeal(date: date), false) })
+                    }
+                }
+            }
+            searchResults
+        }
+        .sheet(item: $amountFood) { food in
+            AmountSheet.food(food) { grams in onAdd(food.meal(grams: grams, date: date), true) }
+        }
+        .sheet(item: $amountDish) { dish in
+            AmountSheet.dish(dish) { grams in onAdd(dish.meal(grams: grams, date: date), true) }
+        }
+        .sheet(item: $selected) { product in
+            PortionSheet(product: product) { grams in onAdd(product.diaryMeal(amount: grams, date: date), true) }
+        }
+        .onAppear {
+            guard !didStart else { return }
+            didStart = true
+            if focusOnStart {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { searchFocused = true }
+            }
+        }
+        .task {
+            // Nur Bildschirmfotos: `-foodSearch Skyr` sucht gleich los (echte Daten von Open Food Facts),
+            // `-logDetail YES` öffnet danach den ersten Treffer mit allen Nährwerten.
+            if !query.isEmpty, results.isEmpty {
+                await search()
+                if UserDefaults.standard.bool(forKey: "logDetail") { selected = results.first }
+            }
+        }
+    }
+
+    private var searchField: some View {
             Section {
                 HStack {
                     Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
@@ -335,6 +492,10 @@ struct LogSearchTab: View {
             } footer: {
                 if results.isEmpty { Text(T("log.search.footer")) }
             }
+    }
+
+    @ViewBuilder
+    private var searchResults: some View {
             if !history.isEmpty {
                 Section(query.isEmpty ? T("log.recent") : T("log.recentMatches")) {
                     ForEach(history) { meal in
@@ -355,25 +516,6 @@ struct LogSearchTab: View {
                     Text(T("food.footer"))
                 }
             }
-        }
-        .sheet(item: $selected) { product in
-            PortionSheet(product: product) { grams in onAdd(product.diaryMeal(amount: grams, date: date), true) }
-        }
-        .onAppear {
-            guard !didStart else { return }
-            didStart = true
-            if focusOnStart {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { searchFocused = true }
-            }
-        }
-        .task {
-            // Nur Bildschirmfotos: `-foodSearch Skyr` sucht gleich los (echte Daten von Open Food Facts),
-            // `-logDetail YES` öffnet danach den ersten Treffer mit allen Nährwerten.
-            if !query.isEmpty, results.isEmpty {
-                await search()
-                if UserDefaults.standard.bool(forKey: "logDetail") { selected = results.first }
-            }
-        }
     }
 
     private func hint(_ text: String) -> some View {
@@ -700,17 +842,58 @@ struct LogQuickTab: View {
 
 // MARK: - Bibliothek
 
-/// Bibliothek: Meine Gerichte, Lebensmittel (schon einmal von Packung oder Etikett eingetragen) und Favoriten.
+/// Favorit als Knopf in der Suche: Name und Werte, ein Tipp trägt die gemerkte Portion ein.
+struct FavoriteChip: View {
+    let favorite: FavoriteMeal
+    let onAdd: () -> Void
+
+    var body: some View {
+        Button(action: onAdd) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(favorite.name).font(.subheadline.weight(.semibold)).lineLimit(1)
+                Text("\(favorite.kcalText) · \(favorite.proteinCompact) \(T("macro.proteinShort"))")
+                    .font(.caption.monospacedDigit()).foregroundStyle(.secondary).lineLimit(1)
+            }
+            .frame(maxWidth: 200, alignment: .leading)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .background(Color(uiColor: .tertiarySystemFill), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(T("log.plus.a11y", favorite.name))
+    }
+}
+
+/// Bibliothek: alles, was du dir gemerkt oder angelegt hast, an einem Ort und durchsuchbar.
+/// Favoriten (feste Portionen, eigene Reihenfolge), eigene Lebensmittel (mit Menge eintragen, als Zutat nehmen) und
+/// Meine Gerichte (Portion oder Gramm nach dem Kochen). Jeder Teil sagt in einer Zeile, wozu er da ist.
 struct LogLibraryTab: View {
     enum Part: String, CaseIterable, Identifiable {
-        case dishes, foods, favorites
+        case favorites, foods, dishes
         var id: String { rawValue }
         var title: String {
             switch self {
-            case .dishes: return T("dish.title")
-            case .foods: return T("log.lib.foods")
             case .favorites: return T("log.lib.favorites")
+            case .foods: return T("lib7.part.foods")
+            case .dishes: return T("dish.title")
             }
+        }
+
+        /// Wozu der Teil da ist (eine Zeile unter der Auswahl).
+        var purpose: String {
+            switch self {
+            case .favorites: return T("lib7.part.favorites.purpose")
+            case .foods: return T("lib7.part.foods.purpose")
+            case .dishes: return T("lib7.part.dishes.purpose")
+            }
+        }
+
+        /// Erster Teil: Favoriten. Nur für Bildschirmfotos: `-scrollTo dishes` öffnet Meine Gerichte,
+        /// `-libPart foods` einen bestimmten Teil.
+        static var initial: Part {
+            if let raw = UserDefaults.standard.string(forKey: "libPart"), let part = Part(rawValue: raw) { return part }
+            if UserDefaults.standard.string(forKey: "scrollTo") == "dishes" { return .dishes }
+            return .favorites
         }
     }
 
@@ -720,63 +903,320 @@ struct LogLibraryTab: View {
 
     @Query(sort: \Meal.date, order: .reverse) private var meals: [Meal]
     @Query(sort: \FavoriteMeal.created, order: .reverse) private var favorites: [FavoriteMeal]
-    @State private var part: Part = .dishes
+    @Query(sort: \OwnFood.name) private var foods: [OwnFood]
+    @Query(sort: \OwnDish.created, order: .reverse) private var dishes: [OwnDish]
+    @State private var part: Part = Part.initial
+    @State private var query = ""
+    @State private var editMode: EditMode = .inactive
+    @State private var editingFood: OwnFood?
+    @State private var editingDish: OwnDish?
+    @State private var creatingFood = false
+    @State private var creatingDish = false
+    @State private var foodDraft: OwnFoodDraft?
+    @State private var amountFood: OwnFood?
+    @State private var amountDish: OwnDish?
+
+    private var ordered: [FavoriteMeal] { FavoriteOrder.sorted(favorites) }
+    private var favoriteKeys: Set<String> { Set(favorites.map(\.key)) }
 
     /// Packungs- und Etikett-Einträge, je Name der jüngste.
-    private var foods: [Meal] {
+    private var loggedFoods: [Meal] {
         let packaged = meals.filter { !$0.isDaySummary && ($0.origin == .package || $0.origin == .label) }
-        return LogHistory.recent(names: packaged.map(\.name), dates: packaged.map(\.date), limit: 50).map { packaged[$0] }
+        return LogHistory.recent(names: packaged.map(\.name), dates: packaged.map(\.date), query: query, limit: 50)
+            .map { packaged[$0] }
     }
+
+    private var searching: Bool { !query.trimmingCharacters(in: .whitespaces).isEmpty }
 
     var body: some View {
         Form {
             Section {
-                Picker(T("log.lib.part"), selection: $part) {
-                    ForEach(Part.allCases) { Text($0.title).tag($0) }
-                }
-                .pickerStyle(.segmented)
-                .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets())
-            }
-            switch part {
-            case .dishes:
-                OwnDishSection(date: date) { meal in onAdd(meal, true) }.id("dishes")
-            case .foods:
-                Section {
-                    if foods.isEmpty {
-                        Text(T("log.lib.foods.empty")).font(.footnote).foregroundStyle(.secondary)
-                    }
-                    ForEach(foods) { meal in
-                        LoggedMealRow(meal: meal) { onAdd(meal.repeated(at: date), false) }
-                    }
-                } footer: {
-                    Text(T("log.lib.foods.footer"))
-                }
-            case .favorites:
-                Section {
-                    if favorites.isEmpty {
-                        Text(T("log.lib.favorites.empty")).font(.footnote).foregroundStyle(.secondary)
-                    }
-                    ForEach(favorites) { favorite in
-                        HStack(spacing: 8) {
-                            VStack(alignment: .leading, spacing: 3) {
-                                Text(favorite.name).lineLimit(2)
-                                Text("\(favorite.kcalText) · \(favorite.proteinCompact) \(T("macro.proteinShort"))")
-                                    .font(.caption.monospacedDigit())
-                                    .foregroundStyle(.secondary)
-                            }
-                            Spacer(minLength: 4)
-                            QuickPlusButton(label: favorite.name) { onAdd(favorite.booking(date: date), false) }
+                HStack {
+                    Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                    TextField(T("lib7.search.placeholder"), text: $query).autocorrectionDisabled()
+                    if searching {
+                        Button {
+                            query = ""
+                        } label: {
+                            Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
                         }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(T("common.close"))
                     }
-                    .onDelete { offsets in
-                        for index in offsets { context.delete(favorites[index]) }
-                        try? context.save()
+                }
+                if !searching {
+                    Picker(T("log.lib.part"), selection: $part) {
+                        ForEach(Part.allCases) { Text($0.title).tag($0) }
                     }
-                } footer: {
-                    Text(T("fav.footer"))
+                    .pickerStyle(.segmented)
+                }
+            } footer: {
+                Text(searching ? T("lib7.search.footer") : part.purpose)
+            }
+            if searching {
+                searchSections
+            } else {
+                switch part {
+                case .favorites: favoritesSection
+                case .foods: foodsSections
+                case .dishes: dishesSection
                 }
             }
         }
+        .environment(\.editMode, $editMode)
+        .onChange(of: part) { _, _ in editMode = .inactive }
+        .navigationDestination(item: $editingFood) { food in OwnFoodEditor(food: food) }
+        .navigationDestination(item: $editingDish) { dish in OwnDishEditor(dish: dish) }
+        .navigationDestination(isPresented: $creatingFood) { OwnFoodEditor(food: nil, draft: foodDraft) }
+        .navigationDestination(isPresented: $creatingDish) { OwnDishEditor() }
+        .sheet(item: $amountFood) { food in
+            AmountSheet.food(food) { grams in onAdd(food.meal(grams: grams, date: date), true) }
+        }
+        .sheet(item: $amountDish) { dish in
+            AmountSheet.dish(dish) { grams in onAdd(dish.meal(grams: grams, date: date), true) }
+        }
+        .task {
+            // Nur Bildschirmfotos: `-editDish YES` öffnet das erste Gericht zum Bearbeiten.
+            if ScreenshotSupport.editsDish, editingDish == nil { editingDish = dishes.first }
+        }
+    }
+
+    // MARK: Favoriten
+
+    private var favoritesSection: some View {
+        Section {
+            if favorites.isEmpty {
+                Text(T("log.lib.favorites.empty")).font(.footnote).foregroundStyle(.secondary)
+            }
+            ForEach(ordered) { favorite in
+                favoriteRow(favorite)
+            }
+            .onMove { from, to in
+                FavoriteOrder.move(favorites, from: from, to: to)
+                try? context.save()
+            }
+            .onDelete { offsets in
+                let list = ordered
+                for index in offsets where index < list.count { context.delete(list[index]) }
+                try? context.save()
+            }
+        } header: {
+            HStack {
+                Text(T("log.lib.favorites"))
+                Spacer()
+                if favorites.count > 1 { ReorderButton(editMode: $editMode) }
+            }
+        } footer: {
+            Text(T("lib7.favorites.footer"))
+        }
+    }
+
+    private func favoriteRow(_ favorite: FavoriteMeal) -> some View {
+        HStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(favorite.name).lineLimit(2)
+                Text("\(favorite.kcalText) · \(favorite.proteinCompact) \(T("macro.proteinShort"))")
+                    .font(.caption.monospacedDigit())
+                    .foregroundStyle(.secondary)
+            }
+            Spacer(minLength: 4)
+            if !editMode.isEditing {
+                QuickPlusButton(label: favorite.name) { onAdd(favorite.booking(date: date), false) }
+            }
+        }
+    }
+
+    // MARK: Eigene Lebensmittel
+
+    @ViewBuilder
+    private var foodsSections: some View {
+        Section {
+            if foods.isEmpty {
+                Text(T("lib7.foods.empty")).font(.footnote).foregroundStyle(.secondary)
+            }
+            ForEach(foods) { food in foodRow(food) }
+            Button {
+                foodDraft = nil
+                creatingFood = true
+            } label: {
+                Label(T("lib7.food.new"), systemImage: "plus")
+            }
+        } header: {
+            Text(T("lib7.foods.mine"))
+        } footer: {
+            Text(T("lib7.foods.footer"))
+        }
+        Section {
+            if loggedFoods.isEmpty {
+                Text(T("log.lib.foods.empty")).font(.footnote).foregroundStyle(.secondary)
+            }
+            ForEach(loggedFoods) { meal in loggedRow(meal) }
+        } header: {
+            Text(T("lib7.foods.logged"))
+        } footer: {
+            Text(T("lib7.foods.logged.footer"))
+        }
+    }
+
+    private func foodRow(_ food: OwnFood) -> some View {
+        let starred = favoriteKeys.contains(Favorites.key(food.defaultMealName))
+        return LibraryRow(symbol: "carrot", title: food.displayName, detail: food.per100Text, note: food.sourceNote,
+                          starred: starred,
+                          onOpen: { amountFood = food },
+                          onAdd: { onAdd(food.meal(grams: food.defaultGrams, date: date), false) })
+            .contextMenu {
+                Button { editingFood = food } label: { Label(T("lib7.edit"), systemImage: "pencil") }
+                Button { duplicate(food) } label: { Label(T("lib7.duplicate"), systemImage: "plus.square.on.square") }
+                Button { toggleFavorite(food.meal(grams: food.defaultGrams, date: date)) } label: {
+                    Label(starred ? T("fav.remove") : T("fav.add"), systemImage: starred ? "star.slash" : "star")
+                }
+                Button(role: .destructive) { delete(food) } label: { Label(T("common.delete"), systemImage: "trash") }
+            }
+            .swipeActions(edge: .trailing) {
+                Button(role: .destructive) { delete(food) } label: { Label(T("common.delete"), systemImage: "trash") }
+                Button { editingFood = food } label: { Label(T("lib7.edit"), systemImage: "pencil") }
+            }
+            .swipeActions(edge: .leading) {
+                Button { toggleFavorite(food.meal(grams: food.defaultGrams, date: date)) } label: {
+                    Label(starred ? T("fav.remove") : T("fav.add"), systemImage: starred ? "star.slash" : "star")
+                }
+                .tint(.yellow)
+            }
+    }
+
+    private func loggedRow(_ meal: Meal) -> some View {
+        LoggedMealRow(meal: meal) { onAdd(meal.repeated(at: date), false) }
+            .contextMenu {
+                if let draft = OwnFoodDraft.from(meal: meal) {
+                    Button {
+                        foodDraft = draft
+                        creatingFood = true
+                    } label: {
+                        Label(T("lib7.foods.saveAsOwn"), systemImage: "square.and.pencil")
+                    }
+                }
+            }
+    }
+
+    // MARK: Meine Gerichte
+
+    private var dishesSection: some View {
+        Section {
+            if dishes.isEmpty {
+                Text(T("dish.empty")).font(.footnote).foregroundStyle(.secondary)
+            }
+            ForEach(dishes) { dish in dishRow(dish) }
+            Button {
+                creatingDish = true
+            } label: {
+                Label(T("dish.new"), systemImage: "plus")
+            }
+        } header: {
+            Text(T("dish.title"))
+        } footer: {
+            Text(T("lib7.dishes.footer"))
+        }
+        .id("dishes")
+    }
+
+    private func dishRow(_ dish: OwnDish) -> some View {
+        let starred = favoriteKeys.contains(Favorites.key(dish.name))
+        return LibraryRow(symbol: dish.displaySymbol, title: dish.name, detail: dish.libraryDetail, note: dish.libraryNote,
+                          starred: starred,
+                          onOpen: { open(dish) },
+                          onAdd: { onAdd(dish.portionMeal(date: date), false) })
+            .contextMenu {
+                Button { editingDish = dish } label: { Label(T("lib7.edit"), systemImage: "pencil") }
+                Button { duplicate(dish) } label: { Label(T("lib7.duplicate"), systemImage: "plus.square.on.square") }
+                Button { toggleFavorite(dish.portionMeal(date: date)) } label: {
+                    Label(starred ? T("fav.remove") : T("fav.add"), systemImage: starred ? "star.slash" : "star")
+                }
+                Button(role: .destructive) { delete(dish) } label: { Label(T("common.delete"), systemImage: "trash") }
+            }
+            .swipeActions(edge: .trailing) {
+                Button(role: .destructive) { delete(dish) } label: { Label(T("common.delete"), systemImage: "trash") }
+                Button { editingDish = dish } label: { Label(T("lib7.edit"), systemImage: "pencil") }
+            }
+            .swipeActions(edge: .leading) {
+                Button { toggleFavorite(dish.portionMeal(date: date)) } label: {
+                    Label(starred ? T("fav.remove") : T("fav.add"), systemImage: starred ? "star.slash" : "star")
+                }
+                .tint(.yellow)
+            }
+    }
+
+    // MARK: Suche über alles
+
+    @ViewBuilder
+    private var searchSections: some View {
+        let favs = ordered.filter { LibrarySearch.matches($0.name, query: query) }
+        let ownFoods = foods.filter { LibrarySearch.matches($0.displayName, query: query) }
+        let ownDishes = dishes.filter { LibrarySearch.matches($0.name, query: query) }
+        let logged = loggedFoods
+        if favs.isEmpty && ownFoods.isEmpty && ownDishes.isEmpty && logged.isEmpty {
+            Section {
+                Text(T("lib7.search.none")).font(.footnote).foregroundStyle(.secondary)
+            }
+        }
+        if !favs.isEmpty {
+            Section(T("log.lib.favorites")) {
+                ForEach(favs) { favorite in favoriteRow(favorite) }
+            }
+        }
+        if !ownFoods.isEmpty {
+            Section(T("lib7.foods.mine")) {
+                ForEach(ownFoods) { food in foodRow(food) }
+            }
+        }
+        if !ownDishes.isEmpty {
+            Section(T("dish.title")) {
+                ForEach(ownDishes) { dish in dishRow(dish) }
+            }
+        }
+        if !logged.isEmpty {
+            Section(T("lib7.foods.logged")) {
+                ForEach(logged) { meal in loggedRow(meal) }
+            }
+        }
+    }
+
+    // MARK: Aktionen
+
+    /// Gericht antippen: mit Gramm eintragen, wenn das Gewicht bekannt ist, sonst gleich eine Portion.
+    private func open(_ dish: OwnDish) {
+        if dish.totalGrams > 0 {
+            amountDish = dish
+        } else {
+            onAdd(dish.portionMeal(date: date), true)
+        }
+    }
+
+    private func toggleFavorite(_ meal: Meal) {
+        Favorites.toggle(meal, favorites: favorites, in: context)
+        Haptics.tick()
+    }
+
+    private func duplicate(_ food: OwnFood) {
+        let d = food.draft
+        context.insert(OwnFood(name: T("lib7.copyName", food.name), brand: d.brand, per100: d.per100,
+                               servingGrams: d.servingGrams, servingName: d.servingName, isLiquid: d.isLiquid, source: d.source))
+        try? context.save()
+        Haptics.success()
+    }
+
+    private func duplicate(_ dish: OwnDish) {
+        context.insert(dish.duplicate(name: T("lib7.copyName", dish.name)))
+        try? context.save()
+        Haptics.success()
+    }
+
+    private func delete(_ food: OwnFood) {
+        context.delete(food)
+        try? context.save()
+    }
+
+    private func delete(_ dish: OwnDish) {
+        context.delete(dish)
+        try? context.save()
     }
 }

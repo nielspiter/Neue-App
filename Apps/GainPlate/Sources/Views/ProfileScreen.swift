@@ -243,6 +243,8 @@ struct ProfileScreen: View {
         try? context.delete(model: FavoriteMeal.self)
         try? context.delete(model: BodyFatEntry.self)
         try? context.delete(model: CycleDay.self)
+        try? context.delete(model: OwnFood.self)
+        TimeSuggestions.resetHidden()
         ProgressPhotoFiles.standard.removeAll()
         try? context.save()
         GainWidgetValues.clear(GainWidget.store)
