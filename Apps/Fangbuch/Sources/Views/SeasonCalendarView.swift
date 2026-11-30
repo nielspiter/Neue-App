@@ -20,7 +20,13 @@ struct SeasonCalendarView: View {
         guard let table else { return [] }
         return table.rules.keys.sorted { $0.title < $1.title }.compactMap { species in
             guard let rule = table.rule(for: species) else { return nil }
-            let verdict = RuleCheck.evaluate(species: species, region: region, date: now, length: .unknown).verdict
+            var verdict = RuleCheck.evaluate(species: species, region: region, date: now, length: .unknown).verdict
+            // Schonzeit, die nur in bestimmten Gewässern gilt und heute läuft: nicht „offen“, sondern „je nach Gewässer“.
+            let today = MonthDay(date: now, calendar: .current)
+            if verdict.strictness > Verdict.checkArea.strictness,
+               rule.seasons.contains(where: { $0.area != nil && $0.contains(today) }) {
+                verdict = .checkArea
+            }
             return Row(species: species, rule: rule, verdict: verdict)
         }
     }
