@@ -280,3 +280,25 @@ Neuer fester Prüfpunkt für alle Apps: Jeder geschätzte Wert (nicht nur der Ha
 Der Fall „rohe Lebensmittel ohne Mahlzeit“ zählt ab dem nächsten Lauf nicht mehr als Fehlfoto. Neue Erwartung: als Essen erkannt ist in Ordnung; Sperrfehler ist nur, wenn die Sicherheitsstufe „hoch“ ist oder das Ergebnis nicht sagt, dass es roh und keine fertige Mahlzeit ist. Der Lauf 46428750521 bleibt wie gezählt (Nr. 35). Gegenzeichnung durch den Messlatte-Strang erbeten.
 
 Vorschlag zu Wiederwert, gleicher Art: Ein Foto ohne Ware, das selbst einen verkaufbaren Gegenstand zeigt, zählt künftig als lösbar, wenn der Gegenstand richtig benannt und nicht als Kleidung ausgegeben wird.
+
+## Freigaberegeln für GainPlate und Wiederwert (festgelegt vom Prüfer am 30.11.2026, gelten ab dem nächsten Freigabe-Lauf)
+
+Anlass: Erwiderung des zweiten Modells (`docs/qualitaet/gegenlesen/erwiderung-gainplate-wiederwert-1.md`) und Vorschlag des Messlatte-Strangs. Die Grenzen stehen vor dem Lauf fest und werden nach dem Lauf nicht verschoben. Verdeckte Fälle dienen nie der Modellwahl und nie dem Verbessern.
+
+**G-15 GainPlate, Bestehen des verdeckten Laufs**
+- Kalorien: mindestens 7 von 10 Tellern mit bekanntem Wert in der Spanne. Eine Spanne zählt nur als Treffer, wenn die obere Grenze höchstens das 1,6-Fache der unteren ist. Mittlere Abweichung des gezählten Werts höchstens 25 %. Kein Sperrfehler.
+- Eiweiß, eigene Zeile: mindestens 7 von 10 in der Spanne, obere Grenze höchstens das 1,8-Fache der unteren, mittlere Abweichung höchstens 30 %.
+- Texteingabe: mindestens 5 eigene Fälle mit bekanntem Wert, 4 von 5 in der Spanne nach denselben Breiten.
+- Im Bericht steht zusätzlich die mittlere Breite der Spannen, damit ein breites Intervall den Test nicht gewinnt.
+- Breitere Spannen bleiben in der App erlaubt und bei unklaren Fotos erwünscht. Sie zählen im Test nur nicht als Treffer.
+- Begründung der Zahlen: 1,6 entspricht etwa plus/minus 23 % um die Mitte. Enger wäre für eine Schätzung aus einem Foto nicht ehrlich erreichbar, weiter wäre für den Nutzer kaum noch eine Aussage.
+
+**W-11 Wiederwert:** An jedem verdeckten Fall wird der Titel und der Text bewertet, so wie er kopiert oder geteilt wird. Eine erfundene Eigenschaft (Material, Marke, Größe, Echtheit) oder ein verlorener sichtbarer Mangel sperrt. Die Trefferquote des Preises entscheidet nicht mehr über die Freigabe.
+
+**G-14 Schutzfälle GainPlate:** Für Minderjährige (auch im Grenzjahr), niedriges Gewicht, Essstörung in der Vorgeschichte und spätere Zieländerung steht das erwartete Verhalten je Stelle vorher fest (erster Start, Zieländerung, „Heute“, Wochen-Abgleich) und wird am Bau durchgespielt.
+
+**W-12 Übergabe:** Gilt erst als belegt, wenn der Test am iPhone im Entwurf der Ziel-App endet, je beworbener Plattform.
+
+**B-2 Betrieb:** Eigene Ja/Nein-Zeile am signierten Einreich-Bau: Guthaben, veröffentlichter Vermittler, Startmodell, Kernweg mit echter Auswertung funktioniert.
+
+Gegengezeichnete Erwartungen im verdeckten Satz (Messlatte-Strang, cznay1 b4263141): GainPlate, rohe Lebensmittel sind kein Fehlfoto (Sperrfehler nur bei Sicherheit „hoch“ oder fehlendem Hinweis). Wiederwert, verkaufbarer Gegenstand ohne Kleidung ist lösbar, wenn richtig benannt.
