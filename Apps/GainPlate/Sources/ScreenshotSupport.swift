@@ -11,7 +11,8 @@ enum ScreenshotSupport {
     static var scrollTarget: String? { UserDefaults.standard.string(forKey: "scrollTo") }
     /// `-showWeekPlan YES`: Wochenplan gleich offen.
     static var showsWeekPlan: Bool { UserDefaults.standard.bool(forKey: "showWeekPlan") }
-    /// `-showQuickAdd YES`: Blatt „Ohne Foto eintragen“ (Text, Extras, eigene Zahlen) gleich offen.
+    /// `-showQuickAdd YES`: Blatt „Eintragen“ gleich offen; `-logTab scan|search|ai|quick|library` wählt den Reiter
+    /// (gelesen in `LogTab.initial`), `-logDetail YES` öffnet den ersten Suchtreffer mit allen Nährwerten.
     static var showsQuickAdd: Bool { UserDefaults.standard.bool(forKey: "showQuickAdd") }
     /// `-foodSearch Skyr`: Lebensmittel-Suche gleich mit diesem Begriff (echte Antwort von Open Food Facts).
     nonisolated static var foodSearch: String? { UserDefaults.standard.string(forKey: "foodSearch") }

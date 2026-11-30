@@ -130,10 +130,7 @@ struct ProfileScreen: View {
     /// Daten nie einsperren: Export ist immer frei.
     private var exportSection: some View {
         Section {
-            ShareLink(item: DiaryExport.make(meals: meals, weights: weights), preview: SharePreview("GainPlate.csv")) {
-                Label(T("export.button"), systemImage: "square.and.arrow.up")
-            }
-            .disabled(meals.isEmpty && weights.isEmpty)
+            ExportOptions(meals: meals, weights: weights)
         } footer: {
             Text(T("export.footer"))
         }

@@ -6,6 +6,12 @@
 4c-erinnerung -shotStage 2 -seedDemo YES -shotScan YES -shotReminderAsk YES
 3c-ohne-foto -shotStage 2 -seedDemo YES -showQuickAdd YES
 3h-meine-gerichte -shotStage 2 -seedDemo YES -showQuickAdd YES -scrollTo dishes
+3n-blatt-scannen -shotStage 2 -seedDemo YES -showQuickAdd YES -logTab scan
+3o-blatt-suchen -shotStage 2 -seedDemo YES -showQuickAdd YES -logTab search -foodSearch Skyr
+3p-blatt-ki -shotStage 2 -seedDemo YES -showQuickAdd YES -logTab ai
+3q-blatt-schnell -shotStage 2 -seedDemo YES -showQuickAdd YES -logTab quick
+3r-blatt-bibliothek -shotStage 2 -seedDemo YES -showQuickAdd YES -logTab library
+3s-naehrwerte -shotStage 2 -seedDemo YES -showQuickAdd YES -logTab search -foodSearch Haferflocken -logDetail YES
 3d-mahlzeiten -shotStage 2 -seedDemo YES -scrollTo meals
 5-fortschritt -shotStage 2 -seedDemo YES -startTab progress
 6-profil -shotStage 2 -seedDemo YES -startTab profile

@@ -1,0 +1,730 @@
+import SwiftUI
+import SwiftData
+import PhotoCore
+
+/// Reiter im Blatt „Eintragen“ (Vorlage MacroFactor, eigene Gestaltung): ein Blatt für alle Wege ohne Umweg.
+enum LogTab: String, CaseIterable, Identifiable {
+    case scan, search, ai, quick, library
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .scan: return T("log.tab.scan")
+        case .search: return T("log.tab.search")
+        case .ai: return T("log.tab.ai")
+        case .quick: return T("log.tab.quick")
+        case .library: return T("log.tab.library")
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .scan: return "barcode.viewfinder"
+        case .search: return "magnifyingglass"
+        case .ai: return "sparkles"
+        case .quick: return "bolt.fill"
+        case .library: return "books.vertical"
+        }
+    }
+
+    /// Erster Reiter: vom Strichcode-Knopf „Scannen“, sonst „Suchen“. Nur für Bildschirmfotos: `-logTab quick`,
+    /// und `-scrollTo dishes` öffnet „Bibliothek“ (Meine Gerichte). Liest UserDefaults direkt (ohne Hauptthread-Bindung).
+    static func initial(for start: QuickAddView.Start) -> LogTab {
+        if let raw = UserDefaults.standard.string(forKey: "logTab"), let tab = LogTab(rawValue: raw) { return tab }
+        if UserDefaults.standard.string(forKey: "scrollTo") == "dishes" { return .library }
+        return start == .barcode ? .scan : .search
+    }
+}
+
+/// Ein Blatt zum Eintragen: oben Uhrzeit, „x / Ziel kcal“ und Schließen, darunter die Reiter Scannen, Suchen,
+/// Foto/KI, Schnell und Bibliothek. Alle bisherigen Wege (Strichcode, Etikett, Suche, Beschreiben, eigene Zahlen,
+/// Extras, Meine Gerichte, Favoriten) sind hier, dazu der Foto-Ablauf über `LogSheetRouter`.
+struct QuickAddView: View {
+    /// Womit das Blatt startet: alles, Suche mit Tastatur oder gleich die Strichcode-Kamera (Eingabefeld auf „Heute“).
+    enum Start: String, Identifiable {
+        case all, search, barcode
+        var id: String { rawValue }
+    }
+
+    @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.theme) private var theme
+    @Environment(PlanStore.self) private var planStore
+    @Environment(BadgeStore.self) private var badges
+    @Query(sort: \Meal.date, order: .reverse) private var meals: [Meal]
+
+    private let start: Start
+    @State private var tab: LogTab
+    @State private var date = Date.now
+    @State private var toast: String?
+
+    init(start: Start = .all) {
+        self.start = start
+        _tab = State(initialValue: LogTab.initial(for: start))
+    }
+
+    private var dayMeals: [Meal] { meals.on(date) }
+    private var target: Double { planStore.plan?.kcalTarget(on: date) ?? 2500 }
+    private var remainingKcal: Double { target - dayMeals.totals.kcal }
+    private var remainingProtein: Double { (planStore.plan?.proteinTarget ?? 120) - dayMeals.totals.protein }
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 0) {
+                tabBar
+                Divider()
+                content
+            }
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button {
+                        dismiss()
+                    } label: {
+                        Image(systemName: "xmark")
+                            .font(.subheadline.weight(.bold))
+                            .frame(width: 32, height: 32)
+                            .background(Color(uiColor: .secondarySystemBackground), in: Circle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(T("common.close"))
+                }
+                ToolbarItem(placement: .principal) { counter }
+                ToolbarItem(placement: .topBarTrailing) {
+                    // Zeit-Knopf: Uhrzeit des Eintrags (heute), z. B. nachträglich das Frühstück.
+                    DatePicker(T("log.time"), selection: $date, displayedComponents: .hourAndMinute)
+                        .labelsHidden()
+                        .accessibilityLabel(T("log.time"))
+                }
+            }
+            .overlay(alignment: .bottom) {
+                if let toast {
+                    Label(toast, systemImage: "checkmark.circle.fill")
+                        .font(.subheadline.weight(.semibold))
+                        .lineLimit(2)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 10)
+                        .background(.regularMaterial, in: Capsule())
+                        .padding(.horizontal, 20)
+                        .padding(.bottom, 16)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
+            }
+        }
+        // Ganz deckend: ohne halbe Höhe scheint „Heute“ nicht mehr durch (Urteil Runde 1, Punkt 8).
+        .presentationDetents([.large])
+        // Ruhiger, deckender Hintergrund statt durchscheinendem Glas (Gegenprüfung 3).
+        .presentationBackground(Color(uiColor: .systemGroupedBackground))
+    }
+
+    /// „640 / 2.870 kcal“ für den Tag des Eintrags; zählt nach jedem „+“ sofort mit.
+    private var counter: some View {
+        Text(T("log.counter", dayMeals.totals.kcal.whole, target.whole))
+            .font(.subheadline.weight(.semibold).monospacedDigit())
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
+            .background(Color(uiColor: .secondarySystemBackground), in: Capsule())
+            .overlay { Capsule().strokeBorder(theme.accent.opacity(0.35), lineWidth: 1) }
+            .accessibilityLabel(T("log.counter.a11y", dayMeals.totals.kcal.whole, target.whole))
+    }
+
+    private var tabBar: some View {
+        ScrollViewReader { reader in
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(LogTab.allCases) { item in
+                        Button {
+                            withAnimation(.easeInOut(duration: 0.2)) { tab = item }
+                            Haptics.tick()
+                        } label: {
+                            Label(item.title, systemImage: item.symbol)
+                                .font(.subheadline.weight(.semibold))
+                                .padding(.horizontal, 14)
+                                .padding(.vertical, 9)
+                                .foregroundStyle(tab == item ? theme.onAccent : Color.primary)
+                                .background(tab == item ? theme.accent : Color(uiColor: .secondarySystemBackground), in: Capsule())
+                        }
+                        .buttonStyle(.plain)
+                        .id(item)
+                        .accessibilityAddTraits(tab == item ? .isSelected : [])
+                    }
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 10)
+            }
+            .onAppear { reader.scrollTo(tab, anchor: .center) }
+        }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        switch tab {
+        case .scan:
+            LogScanTab(date: date) { meal in insert(meal, close: true) }
+        case .search:
+            LogSearchTab(date: date, focusOnStart: start == .search) { meal, close in insert(meal, close: close) }
+        case .ai:
+            LogAITab(date: date, remainingKcal: remainingKcal, remainingProtein: remainingProtein,
+                     onPhoto: startPhoto) { meal in insert(meal, close: true) }
+        case .quick:
+            LogQuickTab(date: date) { meal in insert(meal, close: true) }
+        case .library:
+            LogLibraryTab(date: date) { meal, close in insert(meal, close: close) }
+        }
+    }
+
+    /// Foto-Ablauf des Kerns: Blatt schließen, `RootView` öffnet danach die Kamera.
+    private func startPhoto() {
+        LogSheetRouter.shared.wantsPhoto = true
+        dismiss()
+    }
+
+    /// Einträgt und schließt; „+“ in Listen lässt das Blatt offen (mehrere Dinge nacheinander) und zeigt kurz eine Bestätigung.
+    private func insert(_ meal: Meal, close: Bool) {
+        context.insert(meal)
+        try? context.save()
+        Haptics.success()
+        Achievements.evaluate(context: context, badges: badges, plan: planStore.plan)
+        if close {
+            dismiss()
+        } else {
+            let text = T("log.added", meal.name)
+            withAnimation { toast = text }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+                if toast == text { withAnimation { toast = nil } }
+            }
+        }
+    }
+}
+
+/// Eine Zeile Nährwerte wie bei MacroFactor: „250 kcal · E 20 · F 8 · K 25“ (Gramm). Nur feste Zahlen.
+struct MacroLine: View {
+    let kcal: Double
+    let protein: Double
+    let fat: Double
+    let carbs: Double
+
+    var body: some View {
+        Text(T("log.macros", kcal.whole, protein.whole, fat.whole, carbs.whole))
+            .font(.caption.monospacedDigit())
+            .foregroundStyle(.secondary)
+    }
+}
+
+/// „+“ rechts in einer Zeile: trägt mit einem Tipp ein.
+struct QuickPlusButton: View {
+    @Environment(\.theme) private var theme
+    let label: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "plus")
+                .font(.subheadline.weight(.bold))
+                .foregroundStyle(theme.onAccent)
+                .frame(width: 32, height: 32)
+                .background(theme.accent, in: Circle())
+                .frame(width: 44, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.borderless)
+        .accessibilityLabel(T("log.plus.a11y", label))
+    }
+}
+
+/// Zeile für eine schon gegessene Mahlzeit (Verlauf, Lebensmittel): Name, Werte wie im Tagebuch, „+“.
+struct LoggedMealRow: View {
+    let meal: Meal
+    let onAdd: () -> Void
+
+    var body: some View {
+        HStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(meal.name).lineLimit(2)
+                if meal.isEstimate {
+                    // Eine Schätzung bleibt eine Spanne, auch im Verlauf.
+                    Text("\(meal.kcalText) · \(meal.proteinCompact) \(T("macro.proteinShort"))")
+                        .font(.caption.monospacedDigit())
+                        .foregroundStyle(.secondary)
+                } else {
+                    MacroLine(kcal: meal.kcal, protein: meal.protein, fat: meal.fat, carbs: meal.carbs)
+                }
+                OriginLabel(meal: meal)
+            }
+            Spacer(minLength: 4)
+            QuickPlusButton(label: meal.name, action: onAdd)
+        }
+    }
+}
+
+// MARK: - Suchen
+
+/// Suche: zuerst der eigene Verlauf (zuletzt Eingetragenes), dann Open Food Facts mit vier Werten je Portion und „+“.
+struct LogSearchTab: View {
+    let date: Date
+    let focusOnStart: Bool
+    let onAdd: (Meal, Bool) -> Void
+
+    @Query(sort: \Meal.date, order: .reverse) private var meals: [Meal]
+    @State private var query = ScreenshotSupport.foodSearch ?? ""
+    @State private var results: [FoodProduct] = []
+    @State private var state: FoodLookupSection.LookupState = .idle
+    @State private var selected: FoodProduct?
+    @State private var didStart = false
+    @FocusState private var searchFocused: Bool
+
+    private var language: String { Locale.current.language.languageCode?.identifier ?? "de" }
+
+    private var history: [Meal] {
+        LogHistory.recent(names: meals.map(\.name), dates: meals.map(\.date), query: query).map { meals[$0] }
+    }
+
+    var body: some View {
+        Form {
+            Section {
+                HStack {
+                    Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                    TextField(T("food.placeholder"), text: $query)
+                        .focused($searchFocused)
+                        .submitLabel(.search)
+                        .autocorrectionDisabled()
+                        .onSubmit { Task { await search() } }
+                    if state == .loading { ProgressView() }
+                }
+                switch state {
+                case .empty: hint(T("food.empty"))
+                case .notFound: hint(T("food.notFound"))
+                case .offline: hint(T("food.offline"))
+                case .idle, .loading: EmptyView()
+                }
+            } footer: {
+                if results.isEmpty { Text(T("log.search.footer")) }
+            }
+            if !history.isEmpty {
+                Section(query.isEmpty ? T("log.recent") : T("log.recentMatches")) {
+                    ForEach(history) { meal in
+                        LoggedMealRow(meal: meal) { onAdd(meal.repeated(at: date), false) }
+                    }
+                }
+            }
+            if !results.isEmpty {
+                Section {
+                    ForEach(results.prefix(20)) { product in
+                        ProductRow(product: product,
+                                   onOpen: { selected = product },
+                                   onAdd: { onAdd(product.diaryMeal(amount: product.defaultGrams, date: date), false) })
+                    }
+                } header: {
+                    Text(T("log.database"))
+                } footer: {
+                    Text(T("food.footer"))
+                }
+            }
+        }
+        .sheet(item: $selected) { product in
+            PortionSheet(product: product) { grams in onAdd(product.diaryMeal(amount: grams, date: date), true) }
+        }
+        .onAppear {
+            guard !didStart else { return }
+            didStart = true
+            if focusOnStart {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { searchFocused = true }
+            }
+        }
+        .task {
+            // Nur Bildschirmfotos: `-foodSearch Skyr` sucht gleich los (echte Daten von Open Food Facts),
+            // `-logDetail YES` öffnet danach den ersten Treffer mit allen Nährwerten.
+            if !query.isEmpty, results.isEmpty {
+                await search()
+                if UserDefaults.standard.bool(forKey: "logDetail") { selected = results.first }
+            }
+        }
+    }
+
+    private func hint(_ text: String) -> some View {
+        Text(text).font(.footnote).foregroundStyle(.secondary)
+    }
+
+    private func search() async {
+        let q = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard q.count >= 2 else { return }
+        state = .loading
+        do {
+            // Eine Strichcode-Nummer im Suchfeld wird direkt nachgeschlagen.
+            if OpenFoodFacts.isValidBarcode(q) {
+                let product = try await OpenFoodFacts.product(code: q, language: language)
+                results = [product]
+                selected = product
+            } else {
+                results = try await OpenFoodFacts.search(q, language: language, region: Locale.current.region?.identifier)
+            }
+            state = results.isEmpty ? .empty : .idle
+        } catch OpenFoodFacts.LookupError.notFound {
+            results = []
+            state = .notFound
+        } catch {
+            results = []
+            state = .offline
+        }
+    }
+}
+
+/// Treffer aus Open Food Facts: Name, Marke, vier Werte für eine Portion (laut Packung, sonst 100 g) und „+“.
+struct ProductRow: View {
+    let product: FoodProduct
+    let onOpen: () -> Void
+    let onAdd: () -> Void
+
+    var body: some View {
+        let grams = product.defaultGrams
+        let a = product.amount(grams: grams)
+        HStack(spacing: 8) {
+            Button(action: onOpen) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(product.name).foregroundStyle(.primary).lineLimit(2)
+                    MacroLine(kcal: a.kcal, protein: a.protein, fat: a.fat, carbs: a.carbs)
+                    Text(product.brand.isEmpty ? product.amountText(grams) : "\(product.brand) · \(product.amountText(grams))")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(T("log.product.hint"))
+            QuickPlusButton(label: product.name, action: onAdd)
+        }
+    }
+}
+
+// MARK: - Scannen
+
+/// Scannen: Strichcode oder Nährwert-Etikett direkt im Blatt, darunter die Nummer zum Eintippen.
+struct LogScanTab: View {
+    enum Mode: String, CaseIterable, Identifiable {
+        case barcode, label
+        var id: String { rawValue }
+        var title: String { self == .barcode ? T("log.scan.barcode") : T("log.scan.label") }
+    }
+
+    @Environment(\.theme) private var theme
+    let date: Date
+    let onAdd: (Meal) -> Void
+
+    @State private var mode: Mode = .barcode
+    @State private var code = ""
+    @State private var state: FoodLookupSection.LookupState = .idle
+    @State private var selected: FoodProduct?
+    /// Neuer Wert = Kamera neu starten (nach „nicht gefunden“ oder wenn die Mengen-Auswahl ohne Eintrag zugeht).
+    @State private var scannerToken = UUID()
+
+    private var language: String { Locale.current.language.languageCode?.identifier ?? "de" }
+
+    var body: some View {
+        Form {
+            Section {
+                Picker(T("log.scan.mode"), selection: $mode) {
+                    ForEach(Mode.allCases) { Text($0.title).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                camera
+                Text(mode == .barcode ? T("log.scan.barcodeHint") : T("label.hint"))
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Section {
+                HStack {
+                    Image(systemName: "keyboard").foregroundStyle(.secondary)
+                    TextField(T("log.code.placeholder"), text: $code)
+                        .keyboardType(.numberPad)
+                        .onSubmit { Task { await lookup(code) } }
+                    if state == .loading { ProgressView() }
+                }
+                Button(T("log.code.lookup")) { Task { await lookup(code) } }
+                    .disabled(!OpenFoodFacts.isValidBarcode(code.trimmingCharacters(in: .whitespaces)) || state == .loading)
+                switch state {
+                case .notFound: hint(T("food.notFound"))
+                case .offline: hint(T("food.offline"))
+                case .idle, .loading, .empty: EmptyView()
+                }
+                if state == .notFound || state == .offline {
+                    Button(T("log.scan.again")) {
+                        state = .idle
+                        scannerToken = UUID()
+                    }
+                }
+            } header: {
+                Text(T("log.code.title"))
+            } footer: {
+                Text(T("food.footer"))
+            }
+        }
+        .sheet(item: $selected, onDismiss: { scannerToken = UUID() }) { product in
+            PortionSheet(product: product) { grams in onAdd(product.diaryMeal(amount: grams, date: date)) }
+        }
+        .onChange(of: mode) { _, _ in
+            state = .idle
+            scannerToken = UUID()
+        }
+    }
+
+    @ViewBuilder
+    private var camera: some View {
+        if BarcodeScanner.isAvailable {
+            Group {
+                if mode == .barcode {
+                    BarcodeScanner { found in
+                        code = found
+                        Task { await lookup(found) }
+                    }
+                } else {
+                    LabelScanner { values in selected = .fromLabel(values) }
+                }
+            }
+            .id(scannerToken)
+            .frame(height: 300)
+            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .listRowInsets(EdgeInsets(top: 8, leading: 8, bottom: 8, trailing: 8))
+        } else {
+            // Simulator oder ältere Geräte: keine Live-Kamera, die Nummer lässt sich unten eintippen.
+            VStack(spacing: 10) {
+                Image(systemName: mode == .barcode ? "barcode.viewfinder" : "text.viewfinder")
+                    .font(.system(size: 44))
+                    .foregroundStyle(theme.accent)
+                Text(T("log.scan.unavailable"))
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+            }
+            .frame(maxWidth: .infinity, minHeight: 180)
+        }
+    }
+
+    private func hint(_ text: String) -> some View {
+        Text(text).font(.footnote).foregroundStyle(.secondary)
+    }
+
+    private func lookup(_ raw: String) async {
+        let value = raw.trimmingCharacters(in: .whitespaces)
+        guard OpenFoodFacts.isValidBarcode(value) else { return }
+        state = .loading
+        do {
+            let product = try await OpenFoodFacts.product(code: value, language: language)
+            state = .idle
+            selected = product
+            Haptics.success()
+        } catch OpenFoodFacts.LookupError.notFound {
+            state = .notFound
+            Haptics.warning()
+        } catch {
+            state = .offline
+        }
+    }
+}
+
+// MARK: - Foto/KI
+
+/// Foto/KI: der Foto-Ablauf (Kamera, bis zu vier Fotos, ehrliche Spanne) und „Beschreiben“ per Text.
+struct LogAITab: View {
+    @Environment(\.theme) private var theme
+    let date: Date
+    let remainingKcal: Double
+    let remainingProtein: Double
+    let onPhoto: () -> Void
+    let onAdd: (Meal) -> Void
+
+    var body: some View {
+        Form {
+            Section {
+                Button(action: onPhoto) {
+                    Label(T("log.ai.photo"), systemImage: "camera.fill")
+                        .font(.body.weight(.semibold))
+                        .frame(maxWidth: .infinity, minHeight: 48)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(theme.accent)
+                .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+                VStack(alignment: .leading, spacing: 6) {
+                    tip("viewfinder", T("log.ai.tip1"))
+                    tip("hand.raised", T("log.ai.tip2"))
+                    tip("questionmark.bubble", T("log.ai.tip3"))
+                }
+                .padding(.vertical, 4)
+            } header: {
+                Text(T("log.ai.photoTitle"))
+            }
+            TextEntrySection(remainingKcal: remainingKcal, remainingProtein: remainingProtein) { analysis, text in
+                let t = analysis.total
+                let span = MealEstimate.span(for: analysis)
+                let protein = MealEstimate.proteinSpan(for: analysis)
+                onAdd(Meal(date: date, name: analysis.mealName.isEmpty ? text : analysis.mealName, kcal: MealEstimate.rounded(t.kcal),
+                           protein: t.protein, carbs: t.carbs, fat: t.fat, confidence: span.shown.rawValue, items: analysis.items,
+                           origin: .text, kcalLow: span.low, kcalHigh: span.high, proteinLow: protein.low, proteinHigh: protein.high))
+            }
+        }
+    }
+
+    private func tip(_ symbol: String, _ text: String) -> some View {
+        Label {
+            Text(text).font(.footnote).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        } icon: {
+            Image(systemName: symbol).font(.footnote).foregroundStyle(theme.accent)
+        }
+    }
+}
+
+// MARK: - Schnell
+
+/// Schnell: eigene Zahlen (kcal, Eiweiß, Fett, Kohlenhydrate) und die festen Extras.
+struct LogQuickTab: View {
+    let date: Date
+    let onAdd: (Meal) -> Void
+
+    @State private var name = ""
+    @State private var kcal: Double?
+    @State private var protein: Double?
+    @State private var fat: Double?
+    @State private var carbs: Double?
+
+    private let presets: [(String, Double, Double)] = [
+        (T("quick.preset.shake"), 600, 35),
+        (T("quick.preset.milk"), 130, 7),
+        (T("quick.preset.nuts"), 180, 6),
+        (T("quick.preset.pbtoast"), 290, 11)
+    ]
+
+    var body: some View {
+        Form {
+            Section {
+                TextField(T("result.name"), text: $name)
+                numberField(T("macro.kcal"), value: $kcal, unit: "kcal")
+                numberField(T("macro.protein"), value: $protein, unit: "g")
+                numberField(T("macro.fat"), value: $fat, unit: "g")
+                numberField(T("macro.carbs"), value: $carbs, unit: "g")
+                Button(T("quick.add")) {
+                    let title = name.trimmingCharacters(in: .whitespacesAndNewlines)
+                    onAdd(Meal(date: date, name: title.isEmpty ? T("quick.defaultName") : title, kcal: kcal ?? 0,
+                               protein: protein ?? 0, carbs: carbs ?? 0, fat: fat ?? 0, origin: .own))
+                }
+                .fontWeight(.semibold)
+                .disabled((kcal ?? 0) <= 0)
+            } header: {
+                Text(T("quick.custom"))
+            } footer: {
+                Text(T("log.quick.footer"))
+            }
+            Section(T("quick.presets")) {
+                ForEach(presets, id: \.0) { preset in
+                    Button {
+                        onAdd(Meal(date: date, name: preset.0, kcal: preset.1, protein: preset.2, origin: .list))
+                    } label: {
+                        HStack {
+                            Text(preset.0)
+                            Spacer()
+                            Text("\(preset.1.whole) kcal · \(preset.2.whole) g").foregroundStyle(.secondary).font(.subheadline)
+                        }
+                    }
+                    .foregroundStyle(.primary)
+                }
+            }
+        }
+    }
+
+    private func numberField(_ title: String, value: Binding<Double?>, unit: String) -> some View {
+        HStack {
+            Text(title)
+            Spacer()
+            TextField("0", value: value, format: .number)
+                .keyboardType(.decimalPad)
+                .multilineTextAlignment(.trailing)
+                .frame(width: 90)
+            Text(unit).foregroundStyle(.secondary)
+        }
+    }
+}
+
+// MARK: - Bibliothek
+
+/// Bibliothek: Meine Gerichte, Lebensmittel (schon einmal von Packung oder Etikett eingetragen) und Favoriten.
+struct LogLibraryTab: View {
+    enum Part: String, CaseIterable, Identifiable {
+        case dishes, foods, favorites
+        var id: String { rawValue }
+        var title: String {
+            switch self {
+            case .dishes: return T("dish.title")
+            case .foods: return T("log.lib.foods")
+            case .favorites: return T("log.lib.favorites")
+            }
+        }
+    }
+
+    @Environment(\.modelContext) private var context
+    let date: Date
+    let onAdd: (Meal, Bool) -> Void
+
+    @Query(sort: \Meal.date, order: .reverse) private var meals: [Meal]
+    @Query(sort: \FavoriteMeal.created, order: .reverse) private var favorites: [FavoriteMeal]
+    @State private var part: Part = .dishes
+
+    /// Packungs- und Etikett-Einträge, je Name der jüngste.
+    private var foods: [Meal] {
+        let packaged = meals.filter { $0.origin == .package || $0.origin == .label }
+        return LogHistory.recent(names: packaged.map(\.name), dates: packaged.map(\.date), limit: 50).map { packaged[$0] }
+    }
+
+    var body: some View {
+        Form {
+            Section {
+                Picker(T("log.lib.part"), selection: $part) {
+                    ForEach(Part.allCases) { Text($0.title).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets())
+            }
+            switch part {
+            case .dishes:
+                OwnDishSection(date: date) { meal in onAdd(meal, true) }.id("dishes")
+            case .foods:
+                Section {
+                    if foods.isEmpty {
+                        Text(T("log.lib.foods.empty")).font(.footnote).foregroundStyle(.secondary)
+                    }
+                    ForEach(foods) { meal in
+                        LoggedMealRow(meal: meal) { onAdd(meal.repeated(at: date), false) }
+                    }
+                } footer: {
+                    Text(T("log.lib.foods.footer"))
+                }
+            case .favorites:
+                Section {
+                    if favorites.isEmpty {
+                        Text(T("log.lib.favorites.empty")).font(.footnote).foregroundStyle(.secondary)
+                    }
+                    ForEach(favorites) { favorite in
+                        HStack(spacing: 8) {
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(favorite.name).lineLimit(2)
+                                Text("\(favorite.kcalText) · \(favorite.proteinCompact) \(T("macro.proteinShort"))")
+                                    .font(.caption.monospacedDigit())
+                                    .foregroundStyle(.secondary)
+                            }
+                            Spacer(minLength: 4)
+                            QuickPlusButton(label: favorite.name) { onAdd(favorite.booking(date: date), false) }
+                        }
+                    }
+                    .onDelete { offsets in
+                        for index in offsets { context.delete(favorites[index]) }
+                        try? context.save()
+                    }
+                } footer: {
+                    Text(T("fav.footer"))
+                }
+            }
+        }
+    }
+}

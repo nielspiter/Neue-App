@@ -238,6 +238,12 @@ struct PortionSheet: View {
                     }
                     .listRowBackground(Color.clear)
                 }
+                nutrientSection
+                if !product.nutrients(in: .micro).isEmpty {
+                    Section(T("nutr.micro")) {
+                        ForEach(product.nutrients(in: .micro)) { n in row(n.label, n.text(amount: grams ?? 0), sub: false) }
+                    }
+                }
             }
             .navigationTitle(T("food.portion"))
             .navigationBarTitleDisplayMode(.inline)
@@ -253,6 +259,44 @@ struct PortionSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
+    }
+
+    /// Alle Nährwerte für die gewählte Menge (Vorlage MacroFactor „Lebensmittel-Detail“). Nur Werte aus der Datenbank
+    /// bzw. vom Etikett; was dort fehlt, steht hier nicht, statt geschätzt zu werden.
+    private var nutrientSection: some View {
+        let g = grams ?? 0
+        let fromLabel = product.isFromLabel
+        return Section {
+            row(T("macro.kcal"), "\(Int(amount.kcal)) kcal", sub: false)
+            row(T("macro.protein"), "\(Int(amount.protein)) g", sub: false)
+            if !fromLabel || product.carbs100 > 0 {
+                row(T("macro.carbs"), "\(Int(amount.carbs)) g", sub: false)
+            }
+            ForEach(product.nutrients(in: .carbs)) { n in row(n.label, n.text(amount: g), sub: true) }
+            if !fromLabel || product.fat100 > 0 {
+                row(T("macro.fat"), "\(Int(amount.fat)) g", sub: false)
+            }
+            ForEach(product.nutrients(in: .fat)) { n in row(n.label, n.text(amount: g), sub: true) }
+            ForEach(product.nutrients(in: .other)) { n in row(n.label, n.text(amount: g), sub: false) }
+        } header: {
+            Text(T("nutr.title", product.amountText(g)))
+        } footer: {
+            Text(fromLabel ? T("nutr.sourceLabel") : (product.extras.isEmpty ? T("nutr.sourceNone") : T("nutr.source")))
+        }
+    }
+
+    private func row(_ title: String, _ value: String, sub: Bool) -> some View {
+        HStack {
+            Text(title)
+                .font(sub ? Font.subheadline : Font.body)
+                .foregroundStyle(sub ? .secondary : .primary)
+                .padding(.leading, sub ? 14 : 0)
+            Spacer()
+            Text(value)
+                .font(sub ? Font.subheadline.monospacedDigit() : Font.body.monospacedDigit())
+                .foregroundStyle(sub ? .secondary : .primary)
+        }
+        .accessibilityElement(children: .combine)
     }
 
     private func chip(_ title: String, _ value: Double) -> some View {
@@ -368,6 +412,9 @@ struct LabelScanner: UIViewControllerRepresentable {
 }
 
 extension FoodProduct {
+    /// Weitere Nährwerte einer Gruppe, in der Reihenfolge der Liste.
+    func nutrients(in group: NutrientGroup) -> [FoodNutrient] { extras.filter { $0.spec.group == group } }
+
     /// Werte vom Etikett als Produkt, damit dieselbe Mengen-Auswahl wie bei Strichcode und Suche folgt.
     /// Vom Etikett gelesen statt aus Open Food Facts (eigene Herkunft im Tagebuch).
     var isFromLabel: Bool { id.hasPrefix("label-") }

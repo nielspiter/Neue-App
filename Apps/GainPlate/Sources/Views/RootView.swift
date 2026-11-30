@@ -80,8 +80,13 @@ struct RootView: View {
                 showScan = true
             }
         }
-        .sheet(isPresented: $showQuickAdd) {
+        .sheet(isPresented: $showQuickAdd, onDismiss: { openPhotoFromLogSheet() }) {
             QuickAddView()
+        }
+        // „Foto/KI“ im Blatt „Eintragen“: erst Blatt zu, dann Kamera (auch wenn das Blatt von „Heute“ geöffnet wurde).
+        .onChange(of: LogSheetRouter.shared.wantsPhoto) { _, wants in
+            guard wants else { return }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) { openPhotoFromLogSheet() }
         }
         // Geplante Erinnerungen mit dem passenden Text: in Schutzfällen ruhig (G-A18), auch nach einem neuen Fragebogen.
         .task(id: Protection(plan: planStore.plan).isActive) {
@@ -92,5 +97,11 @@ struct RootView: View {
             if let start = ScreenshotSupport.startTab { tab = start }
             if ScreenshotSupport.showsQuickAdd { showQuickAdd = true }
         }
+    }
+
+    private func openPhotoFromLogSheet() {
+        guard LogSheetRouter.shared.wantsPhoto else { return }
+        LogSheetRouter.shared.wantsPhoto = false
+        showScan = true
     }
 }

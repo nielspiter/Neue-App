@@ -21,6 +21,9 @@ struct FoodProduct: Identifiable, Equatable, Hashable {
     let servingGrams: Double?
     /// Gramm oder Milliliter (Getränke). Die Nährwerte gelten je 100 dieser Einheit.
     var unit: FoodUnit = .grams
+    /// Weitere Nährwerte, die Open Food Facts für genau dieses Produkt hat (Ballaststoffe, Zucker, Salz, Vitamine …),
+    /// je 100 g. Nur Werte aus der Datenbank; was fehlt, fehlt und wird nie geschätzt.
+    var extras: [FoodNutrient] = []
 
     struct Amount: Equatable {
         let kcal: Double
@@ -185,7 +188,8 @@ enum OpenFoodFacts {
             kcal100: kcal.rounded(), protein100: num("proteins_100g") ?? 0,
             carbs100: num("carbohydrates_100g") ?? 0, fat100: num("fat_100g") ?? 0,
             servingGrams: servingGrams(p["serving_size"] as? String, quantity: quantity),
-            unit: unit(servingSize: p["serving_size"] as? String, quantity: p["quantity"] as? String)
+            unit: unit(servingSize: p["serving_size"] as? String, quantity: p["quantity"] as? String),
+            extras: extraNutrients(n)
         )
     }
 

@@ -6,13 +6,15 @@ import PhotoCore
 struct OwnDishSection: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \OwnDish.created, order: .reverse) private var dishes: [OwnDish]
+    /// Uhrzeit des Eintrags (Zeit-Knopf im Blatt „Eintragen“).
+    var date: Date = .now
     let onAdd: (Meal) -> Void
 
     var body: some View {
         Section {
             ForEach(dishes) { dish in
                 Button {
-                    onAdd(dish.portionMeal())
+                    onAdd(dish.portionMeal(date: date))
                 } label: {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
