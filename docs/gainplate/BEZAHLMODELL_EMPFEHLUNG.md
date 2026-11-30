@@ -50,7 +50,7 @@ Ein Abo bringt dir nach Apple und Umsatzsteuer etwa 22 € im Jahr (Jahresabo) o
 
 **Premium.** Nur zwei Versprechen, damit es kein Wald aus Schlössern wird:
 
-1. **Bequemer erfassen:** Foto und Text so oft du willst (bis zu 10 Schätzungen am Tag), Speisekarte, Rezept aus Foto.
+1. **Bequemer erfassen:** Foto und Text so oft du willst (faire Obergrenze etwa 15 Schätzungen am Tag), Speisekarte, Rezept aus Foto.
 2. **Besser planen:** Wochenplan mit Einkaufsliste und fest eingeplanten Mahlzeiten, Abgleich mit der Waage, der das Ziel anpasst, tiefe Auswertungen, alle Widgets.
 
 **Erinnerung an Premium, hochwertig statt nervig.** Premium-Funktionen stehen sichtbar an ihrem Platz mit einem kleinen Zeichen und zeigen mit einem Beispiel, was sie tun. Kein Fenster, das von selbst aufgeht, kein Zähler, kein „nur noch heute“. Sind die Gratis-Fotos aufgebraucht, steht dort neutral: „Deine Gratis-Fotos für diese Woche sind genutzt. Du kannst weiter von Hand eintragen.“ Niemals ein Kaufhinweis nach Gewichtsverlust, verfehltem Ziel oder ausgelassener Mahlzeit; im Schutzfall gar keine Kaufhinweise.
@@ -80,6 +80,7 @@ Was Apple nicht erlaubt: jemanden zum Posten oder Bewerten zu zwingen, um etwas 
 ## 6. Sicherungen
 
 - **Kostengrenze:** höchstens 100 € im Monat für Gratis-Fotos. Der Vermittler zählt Gratis-Aufrufe insgesamt, ohne Fotos zu speichern. Ist die Grenze erreicht, sagt die App das offen, und Eintragen von Hand geht weiter. Zahlende sind davon nie betroffen.
+- **Faire Obergrenze für Premium** (von Niels bestätigt am 30.11.2026, 22:25 UTC): etwa 15 Foto- oder Text-Schätzungen am Tag. Damit kostet ein zahlender Nutzer im ungünstigsten Fall rund 2,70 € im Monat bei rund 6 € Einnahme. Die 100 € sind der Gesamttopf für alle Gratis-Nutzer zusammen, nicht je Nutzer; ein Gratis-Nutzer kann höchstens 3 Fotos je Woche auslösen. Ist die Tagesgrenze erreicht, steht dort neutral, dass es morgen weitergeht und Eintragen von Hand jederzeit geht; kein Kaufhinweis.
 - **Drei Kennzahlen:** neue Downloads im Monat, erste bezahlte Abos je 100 Downloads, und was nach KI-Kosten übrig bleibt.
 - **Umstellregel:** Nach 30 Tagen nur klare Fehler beheben. Bleibt nach 90 Tagen weniger übrig als mit dem alten Modell und holt es nicht auf, wird genau eine Sache geändert: bei zu hohen Kosten weniger Gratis-Fotos für neue Nutzer, bei zu wenigen Käufen ein besseres Premium.
 
