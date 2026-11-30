@@ -318,3 +318,5 @@ Kalorien, je 10 Teller mit bekanntem Wert:
 Eiweiß und Texteingabe sinngemäß (Breite 1,8 beim Eiweiß; bei Texteingabe mit genannten Mengen höchstens 1 von 5 „niedrig“).
 
 Die Regel ist nicht leichter zu bestehen als der heutige Stand: Mit 11 von 20 „niedrig“ fällt er an Punkt 1 durch. Der Weg führt über eine schärfere Anweisung für klar sichtbare Teller oder ein stärkeres Modell (Kosten, Entscheidung des Inhabers).
+
+Ergänzung und Schluss zu G-15 Fassung b (30.11.2026, 14:02 UTC, mit dem Messlatte-Strang gegengezeichnet): Auch „niedrig“ hat eine Obergrenze. Kalorien: höchstens das 2,2-Fache, breiter zählt als Fehltreffer. Eiweiß bekommt dieselbe Logik: „hoch“ und „mittel“ höchstens 1,8-fach, „niedrig“ höchstens 2,5-fach, höchstens 3 von 10 „niedrig“, mindestens 70 % der übrigen in der Spanne und mindestens 5 Treffer, mittlere Abweichung höchstens 30 %. Die Regel wurde am öffentlichen Satz abgeleitet und wird bis zum Freigabe-Lauf nicht mehr geändert.
