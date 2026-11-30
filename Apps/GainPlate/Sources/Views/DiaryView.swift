@@ -2,7 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Tagebuch: alle Tage mit Summen, darunter die Mahlzeiten.
+/// Tagebuch: oben die Tagesleiste Mo–So mit den vier Tageswerten, darunter wahlweise alle Tage mit Summen
+/// (Standard) oder die Zeitleiste des gewählten Tags nach Stunden. Einstellungen über das Zahnrad.
 struct DiaryView: View {
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
@@ -10,7 +11,20 @@ struct DiaryView: View {
     @Query(sort: \Meal.date, order: .reverse) private var meals: [Meal]
     @Query private var favorites: [FavoriteMeal]
     @Environment(\.dynamicTypeSize) private var typeSize
+    @AppStorage(DiaryPrefs.viewKey) private var viewMode = DiaryPrefs.meals
     let onScan: () -> Void
+
+    @State private var selectedDay = Calendar.current.startOfDay(for: .now)
+    @State private var showCalendar = false
+    @State private var showSettings = false
+    @State private var showSummary = false
+    @State private var moving: Meal?
+    @State private var editing: Meal?
+    /// „+“ einer Stunde: Eintragen-Blatt öffnen, danach bekommen die neuen Einträge diese Stunde.
+    @State private var showQuickAdd = false
+    @State private var pendingHour: Int?
+    @State private var pendingDay = Date()
+    @State private var knownIDs: Set<UUID> = []
 
     private var days: [(day: Date, meals: [Meal])] {
         let grouped = Dictionary(grouping: meals) { Calendar.current.startOfDay(for: $0.date) }
@@ -19,63 +33,193 @@ struct DiaryView: View {
 
     var body: some View {
         NavigationStack {
-            Group {
-                if meals.isEmpty {
-                    EmptyStateView(systemImage: "book.closed.fill", title: T("diary.empty.title"), message: T("diary.empty.body"), actionTitle: T("next.scan"), action: onScan)
-                        .frame(maxHeight: .infinity)
-                } else {
-                    List {
-                        ForEach(days, id: \.day) { entry in
-                            Section {
-                                ForEach(entry.meals) { meal in
-                                    NavigationLink {
-                                        MealDetailView(meal: meal)
-                                    } label: {
-                                        // Große Schrift: Werte unter den Namen, damit nichts Silbe für Silbe umbricht.
-                                        let layout = typeSize >= .xxLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(spacing: 12))
-                                        layout {
-                                            HStack(spacing: 12) {
-                                                MealThumb(data: meal.photo, size: 44)
-                                                VStack(alignment: .leading, spacing: 2) {
-                                                    Text(meal.name).fixedSize(horizontal: false, vertical: true)
-                                                    Text(meal.date.formatted(date: .omitted, time: .shortened)).font(.caption).foregroundStyle(.secondary)
-                                                    OriginLabel(meal: meal)
-                                                }
-                                                .frame(maxWidth: .infinity, alignment: .leading)
-                                            }
-                                            VStack(alignment: typeSize >= .xxLarge ? .leading : .trailing, spacing: 2) {
-                                                KcalValue(meal: meal)
-                                                ProteinValue(meal: meal)
-                                            }
-                                        }
-                                    }
-                                    .swipeActions(edge: .leading) {
-                                        Button {
-                                            repeatMeal(meal, in: context)
-                                        } label: {
-                                            Label(T("meal.again"), systemImage: "arrow.counterclockwise")
-                                        }
-                                        .tint(theme.accent)
-                                        // Portion merken: erscheint dann mit Stern unter „Oft gegessen“ auf „Heute“.
-                                        favoriteButton(for: meal, favorites: favorites, in: context)
-                                            .tint(.yellow)
-                                    }
-                                }
-                                .onDelete { offsets in
-                                    for index in offsets { context.delete(entry.meals[index]) }
-                                }
-                            } header: {
-                                dayHeader(entry.day, meals: entry.meals)
-                            } footer: {
-                                dayFooter(entry.meals)
-                            }
-                        }
-                    }
-                }
+            VStack(spacing: 0) {
+                DiaryDayStrip(selectedDay: $selectedDay, meals: meals, plan: planStore.plan)
+                Divider()
+                content
+                    .frame(maxHeight: .infinity)
             }
             .screenBackground()
             .navigationTitle(T("tab.diary"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    Button { showCalendar = true } label: {
+                        Image(systemName: "calendar")
+                    }
+                    .accessibilityLabel(T("diary.calendar.title"))
+                    Button { showSettings = true } label: {
+                        Image(systemName: "slider.horizontal.3")
+                    }
+                    .accessibilityLabel(T("diary.settings.title"))
+                    Menu {
+                        Button { showSummary = true } label: {
+                            Label(T("diary.summary.title"), systemImage: "sum")
+                        }
+                        Picker(T("diary.settings.view"), selection: $viewMode) {
+                            Label(T("diary.view.meals"), systemImage: "list.bullet").tag(DiaryPrefs.meals)
+                            Label(T("diary.view.timeline"), systemImage: "clock").tag(DiaryPrefs.timeline)
+                        }
+                    } label: {
+                        Image(systemName: "ellipsis.circle")
+                    }
+                    .accessibilityLabel(T("diary.more"))
+                }
+            }
+            .sheet(isPresented: $showCalendar) {
+                DiaryDayPickerSheet(day: $selectedDay)
+                    .presentationDetents([.medium, .large])
+                    .presentationDragIndicator(.visible)
+            }
+            .sheet(isPresented: $showSettings) {
+                DiarySettingsSheet()
+            }
+            .sheet(isPresented: $showSummary) {
+                DaySummarySheet(day: selectedDay)
+            }
+            .sheet(item: $moving) { meal in
+                DiaryMoveSheet(meal: meal)
+            }
+            .sheet(item: $editing) { meal in
+                DiaryEditSheet(meal: meal)
+            }
+            .sheet(isPresented: $showQuickAdd, onDismiss: applyPendingHour) {
+                QuickAddView()
+            }
         }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        if viewMode == DiaryPrefs.timeline {
+            DiaryTimelineView(
+                day: selectedDay,
+                meals: meals,
+                onAdd: { hour in add(at: hour) },
+                onEdit: { editing = $0 },
+                onMove: { moving = $0 },
+                onYesterday: { moveToYesterday($0) },
+                onDelete: { context.delete($0) }
+            )
+        } else if meals.isEmpty {
+            EmptyStateView(systemImage: "book.closed.fill", title: T("diary.empty.title"), message: T("diary.empty.body"), actionTitle: T("next.scan"), action: onScan)
+        } else {
+            mealList
+        }
+    }
+
+    private var mealList: some View {
+        ScrollViewReader { proxy in
+            List {
+                ForEach(days, id: \.day) { entry in
+                    Section {
+                        ForEach(entry.meals) { meal in
+                            row(meal)
+                        }
+                        .onDelete { offsets in
+                            for index in offsets { context.delete(entry.meals[index]) }
+                        }
+                    } header: {
+                        dayHeader(entry.day, meals: entry.meals)
+                    } footer: {
+                        dayFooter(entry.meals)
+                    }
+                    .id(entry.day)
+                }
+            }
+            .onChange(of: selectedDay) { _, day in
+                withAnimation { proxy.scrollTo(Calendar.current.startOfDay(for: day), anchor: .top) }
+            }
+        }
+    }
+
+    private func row(_ meal: Meal) -> some View {
+        NavigationLink {
+            MealDetailView(meal: meal)
+        } label: {
+            // Große Schrift: Werte unter den Namen, damit nichts Silbe für Silbe umbricht.
+            let layout = typeSize >= .xxLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(spacing: 12))
+            layout {
+                HStack(spacing: 12) {
+                    if meal.isDaySummary {
+                        Image(systemName: meal.isFastingDay ? "moon" : "sum")
+                            .font(.title3)
+                            .foregroundStyle(.secondary)
+                            .frame(width: 44, height: 44)
+                    } else {
+                        MealThumb(data: meal.photo, size: 44)
+                    }
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(meal.name).fixedSize(horizontal: false, vertical: true)
+                        if !meal.isDaySummary {
+                            Text(meal.date.formatted(date: .omitted, time: .shortened)).font(.caption).foregroundStyle(.secondary)
+                        }
+                        OriginLabel(meal: meal)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                VStack(alignment: typeSize >= .xxLarge ? .leading : .trailing, spacing: 2) {
+                    KcalValue(meal: meal)
+                    ProteinValue(meal: meal)
+                }
+            }
+        }
+        .swipeActions(edge: .leading) {
+            if !meal.isDaySummary {
+                if DiaryMove.suggestsYesterday(meal.date) {
+                    Button {
+                        moveToYesterday(meal)
+                    } label: {
+                        Label(T("diary.move.yesterdayShort"), systemImage: "arrow.uturn.backward")
+                    }
+                    .tint(.indigo)
+                }
+                Button {
+                    repeatMeal(meal, in: context)
+                } label: {
+                    Label(T("meal.again"), systemImage: "arrow.counterclockwise")
+                }
+                .tint(theme.accent)
+                // Portion merken: erscheint dann mit Stern unter „Oft gegessen“ auf „Heute“.
+                favoriteButton(for: meal, favorites: favorites, in: context)
+                    .tint(.yellow)
+            }
+        }
+        .contextMenu {
+            if !meal.isDaySummary {
+                Button { moving = meal } label: { Label(T("diary.move"), systemImage: "clock.arrow.circlepath") }
+                if DiaryMove.suggestsYesterday(meal.date) {
+                    Button { moveToYesterday(meal) } label: { Label(T("diary.move.yesterday"), systemImage: "arrow.uturn.backward") }
+                }
+            }
+            Button(role: .destructive) { context.delete(meal) } label: { Label(T("common.delete"), systemImage: "trash") }
+        }
+    }
+
+    /// „+“ einer Stunde: das gewohnte Eintragen-Blatt; was dort neu dazukommt, landet danach in dieser Stunde.
+    private func add(at hour: Int) {
+        knownIDs = Set(meals.map(\.id))
+        pendingDay = selectedDay
+        pendingHour = hour
+        showQuickAdd = true
+    }
+
+    private func applyPendingHour() {
+        guard let hour = pendingHour else { return }
+        pendingHour = nil
+        let all = (try? context.fetch(FetchDescriptor<Meal>())) ?? []
+        let target = DiaryTimeline.date(on: pendingDay, hour: hour)
+        for meal in all where !knownIDs.contains(meal.id) {
+            meal.date = target
+        }
+        knownIDs = []
+        try? context.save()
+    }
+
+    private func moveToYesterday(_ meal: Meal) {
+        withAnimation(.snappy) { meal.date = DiaryMove.toYesterday(meal.date) }
+        try? context.save()
+        Haptics.success()
     }
 
     /// Tag als Werkzeug: geplant (Ziel) gegen erreicht, mit Spanne, solange Schätzungen drin sind (Lehre 6 und 1).
@@ -105,7 +249,12 @@ struct DiaryView: View {
     @ViewBuilder
     private func dayFooter(_ meals: [Meal]) -> some View {
         let totals = meals.totals
-        if let plan = planStore.plan {
+        if meals.contains(where: \.isFastingDay) {
+            // Fastentag: bekannt und vollständig, ohne „unter Ziel“ (neutral, kein Urteil).
+            Label(T("diary.summary.fastingDay"), systemImage: "moon")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+        } else if let plan = planStore.plan {
             let verdict = DayVerdict(meals: meals, kcalTarget: plan.kcalTarget(on: meals.first?.date ?? .now))
             VStack(alignment: .leading, spacing: 4) {
                 Label(verdict.text, systemImage: verdict.symbol)

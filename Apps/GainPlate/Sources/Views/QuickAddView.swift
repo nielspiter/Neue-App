@@ -277,8 +277,10 @@ struct LogSearchTab: View {
 
     private var language: String { Locale.current.language.languageCode?.identifier ?? "de" }
 
+    /// Ohne nachträgliche Tagessummen aus dem Tagebuch: die sind kein Lebensmittel.
     private var history: [Meal] {
-        LogHistory.recent(names: meals.map(\.name), dates: meals.map(\.date), query: query).map { meals[$0] }
+        let logged = meals.filter { !$0.isDaySummary }
+        return LogHistory.recent(names: logged.map(\.name), dates: logged.map(\.date), query: query).map { logged[$0] }
     }
 
     var body: some View {
@@ -672,7 +674,7 @@ struct LogLibraryTab: View {
 
     /// Packungs- und Etikett-Einträge, je Name der jüngste.
     private var foods: [Meal] {
-        let packaged = meals.filter { $0.origin == .package || $0.origin == .label }
+        let packaged = meals.filter { !$0.isDaySummary && ($0.origin == .package || $0.origin == .label) }
         return LogHistory.recent(names: packaged.map(\.name), dates: packaged.map(\.date), limit: 50).map { packaged[$0] }
     }
 

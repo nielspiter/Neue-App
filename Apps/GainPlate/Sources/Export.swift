@@ -69,7 +69,7 @@ struct DiaryExport: Transferable {
             let weight = weights.filter { calendar.isDate($0.date, inSameDayAs: day) }.max { $0.date < $1.date }
             lines.append([formatter.string(from: day), num(total.kcal), num(kcal.low), num(kcal.high),
                           num(total.protein), num(protein.low), num(protein.high), num(total.carbs), num(total.fat),
-                          String(dayMeals.count), weight.map { String(format: "%.1f", $0.kg) } ?? ""].joined(separator: ";"))
+                          String(dayMeals.filter { !$0.isDaySummary }.count), weight.map { String(format: "%.1f", $0.kg) } ?? ""].joined(separator: ";"))
         }
         return DiaryExport(csv: lines.joined(separator: "\n") + "\n")
     }

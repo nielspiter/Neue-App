@@ -27,6 +27,12 @@ final class Meal {
     var proteinHigh: Double = 0
     /// Der Nutzer hat die Kalorien selbst eingetragen oder geändert: dann gilt sein Wert, ohne Spanne.
     var confirmed: Bool = false
+    /// Tag nachträglich als Summe eingetragen (Tagebuch, „Tag als Summe eintragen“): eine Zeile statt einzelner Mahlzeiten.
+    /// Herkunft immer „eigener Wert“. Zählt im Wochen-Abgleich als eingetragener Tag; ob er vollständig ist, steht in
+    /// `DayCompleteness` (wie bei der Frage „War gestern vollständig eingetragen?“).
+    var isDaySummary: Bool = false
+    /// Summe eines bewusst niedrigen Tags (Fastentag): bekannt und vollständig, im Tagebuch neutral ohne „unter Ziel“.
+    var isFastingDay: Bool = false
 
     init(date: Date = .now, name: String, kcal: Double, protein: Double, carbs: Double = 0, fat: Double = 0, confidence: String = "manual", photo: Data? = nil, items: [MealItem] = [],
          origin: Origin? = nil, kcalLow: Double = 0, kcalHigh: Double = 0, proteinLow: Double = 0, proteinHigh: Double = 0) {
@@ -359,7 +365,9 @@ enum FrequentMeals {
 
 extension Array where Element == Meal {
     var frequent: [Meal] {
-        FrequentMeals.pick(names: map(\.name), dates: map(\.date)).map { self[$0] }
+        // Nachgetragene Tagessummen sind keine Gerichte zum Wiederholen.
+        let dishes = filter { !$0.isDaySummary }
+        return FrequentMeals.pick(names: dishes.map(\.name), dates: dishes.map(\.date)).map { dishes[$0] }
     }
 }
 

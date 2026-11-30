@@ -19,11 +19,14 @@ struct TodayView: View {
     @State private var showWeekPlan = false
     /// Kalender zum Springen auf einen früheren Tag (Vorlage BULKR): Tipp auf das Datum oben.
     @State private var showCalendar = false
+    /// „Übersicht anpassen“: Teile und Seiten im Kopf an oder aus, Reihenfolge (nur auf dem iPhone).
+    @State private var showCustomize = false
+    @AppStorage(TodayLayout.storageKey) private var layoutRaw = ""
+    private var layout: TodayLayout { TodayLayout.decode(layoutRaw) }
     private var isToday: Bool { Calendar.current.isDateInToday(day) }
     private var todayMeals: [Meal] { meals.on(day) }
-    private var totals: Nutrients { todayMeals.totals }
-    private var kcalTarget: Double { planStore.plan?.kcalTarget(on: day) ?? 2500 }
-    private var proteinTarget: Double { planStore.plan?.proteinTarget ?? 120 }
+    private var kcalTarget: Double { DayTargets.make(plan: planStore.plan, on: day).kcal }
+    private var proteinTarget: Double { DayTargets.make(plan: planStore.plan, on: day).protein }
     private var streak: Int { Streaks.compute(dates: meals.map(\.date)).current }
     /// Für das Startbildschirm-Widget: immer der heutige Tag, egal welcher Tag gerade gezeigt wird.
     private var widgetValues: GainWidgetValues {
@@ -49,23 +52,14 @@ struct TodayView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     header
+                    // Teile in der Reihenfolge aus „Übersicht anpassen“ (Standard: Kopf zum Wischen, Tageskarte,
+                    // Oft gegessen, Wochenplan, Gewohnheiten).
+                    ForEach(shownSections) { section in
+                        sectionView(section).id(section.rawValue)
+                    }
                     if isToday {
-                        // Wiederkehr: zuerst die eine Hauptaktion, dann wiederkehrendes Essen mit einem Tipp,
-                        // erst danach die Zahlen (Lehre 4 aus den Prüfungen von Wiederwert und Rotstift).
-                        TodayNextStepCard(meals: todayMeals, kcalTarget: kcalTarget, proteinTarget: proteinTarget,
-                                          appetite: planStore.plan?.appetite,
-                                          // Schutzfall: keine Serie (Protection.showsStreak).
-                                          streak: Protection.showsStreak(plan: planStore.plan) ? streak : 0,
-                                          onScan: onScan,
-                                          protection: Protection(plan: planStore.plan))
-                        FrequentMealsRow(meals: meals, showsNumbers: Protection.showsQuickPickNumbers(plan: planStore.plan))
                         // G-A3: einmal ruhig fragen, ob gestern vollständig eingetragen ist (sonst unsichtbar).
                         YesterdayCheckCard(meals: meals)
-                    }
-                    goalCard
-                    // Wochenplan ist ein Essens-Vorschlag: in Schutzfällen nicht auf „Heute“ (G-14).
-                    if isToday && Protection.allowsFoodSuggestions(plan: planStore.plan) {
-                        weekPlanCard
                     }
                     mealsSection.id("meals")
                     MedicalDisclaimer().padding(.top, 8)
@@ -78,6 +72,10 @@ struct TodayView: View {
                 if isToday { TodayQuickEntryBar() }
             }
             .navigationDestination(isPresented: $showWeekPlan) { WeekPlanView() }
+            .sheet(isPresented: $showCustomize) {
+                TodayCustomizeSheet()
+                    .presentationDetents([.large])
+            }
             .sheet(isPresented: $showCalendar) {
                 DayPickerSheet(day: $day)
                     .presentationDetents([.medium, .large])
@@ -97,6 +95,10 @@ struct TodayView: View {
                     day = cal.date(byAdding: .day, value: -2, to: cal.startOfDay(for: .now)) ?? day
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { showCalendar = true }
                 }
+                // Nur für Bildschirmfotos (`-openCustomize YES`): „Übersicht anpassen“ gleich offen.
+                if ScreenshotSupport.opensCustomize {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { showCustomize = true }
+                }
                 if let target = ScreenshotSupport.scrollTarget {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { reader.scrollTo(target, anchor: .top) }
                 }
@@ -105,6 +107,16 @@ struct TodayView: View {
             .screenBackground()
             .navigationTitle(T("tab.today"))
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button {
+                        showCustomize = true
+                    } label: {
+                        Image(systemName: "slider.horizontal.3")
+                            .font(.subheadline.weight(.semibold))
+                            .frame(minWidth: 44, minHeight: 44)
+                    }
+                    .accessibilityLabel(T("layout.title"))
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     // Mit Wort statt nur Plus: Eintragen ohne Foto (Text, Extras, eigene Zahlen).
                     Button(action: onQuickAdd) {
@@ -210,87 +222,37 @@ struct TodayView: View {
         Haptics.tap()
     }
 
-    private var goalCard: some View {
-        Card(padding: 20) {
-            VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 22) {
-                ZStack {
-                    ProgressRing(progress: totals.kcal / kcalTarget, lineWidth: 16)
-                    ProgressRing(progress: totals.protein / proteinTarget, lineWidth: 9, color: theme.accentSecondary.opacity(0.9))
-                        .padding(24)
-                    VStack(spacing: 0) {
-                        // Ring zeigt, was gegessen ist; was fehlt, steht oben im nächsten Schritt (Urteil Runde 1, Punkt 4).
-                        Text((todayMeals.hasEstimates ? "≈" : "") + totals.kcal.whole)
-                            .font(theme.font(.title2, weight: .bold))
-                            .monospacedDigit()
-                            .contentTransition(.numericText())
-                        Text(T("today.kcalOf", kcalTarget.whole)).font(.caption).foregroundStyle(.secondary)
-                            .multilineTextAlignment(.center)
-                    }
-                    .padding(.horizontal, 20)
-                    .minimumScaleFactor(0.7)
-                }
-                .frame(width: 138, height: 138)
-
-                VStack(alignment: .leading, spacing: 12) {
-                    macroRow(T("macro.kcal"), value: totals.kcal, target: kcalTarget, unit: "", color: theme.accent,
-                             approx: todayMeals.hasEstimates)
-                    macroRow(T("macro.protein"), value: totals.protein, target: proteinTarget, unit: "g", color: theme.accentSecondary,
-                             approx: todayMeals.hasProteinEstimates)
-                    if let plan = planStore.plan {
-                        // Kohlenhydrate und Fett der Schätzungen sind genauso unsicher (Prüfung 30.11.):
-                        // dann mit „≈“ und auf 5 g gerundet statt einer festen Grammzahl.
-                        macroRow(T("macro.carbs"), value: totals.carbs, target: plan.carbsTarget, unit: "g", color: .blue.opacity(0.7),
-                                 approx: todayMeals.hasEstimates, approxStep: 5)
-                        macroRow(T("macro.fat"), value: totals.fat, target: plan.fatTarget, unit: "g", color: .purple.opacity(0.7),
-                                 approx: todayMeals.hasEstimates, approxStep: 5)
-                    }
-                }
-            }
-            // Solange Schätzungen drin sind, sagt der Tag, wie weit er danebenliegen kann (gleiche Zahl wie im Tagebuch).
-            if todayMeals.hasEstimates {
-                let span = todayMeals.kcalSpan
-                Label(T("today.span", span.low.whole, span.high.whole), systemImage: "plusminus.circle")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 12)
-            }
-            // Eiweiß genauso: geschätzt heißt Spanne, nicht eine feste Zahl (Messlatte Nr. 37).
-            if todayMeals.hasProteinEstimates {
-                let protein = todayMeals.proteinSpan
-                Label(T("today.proteinSpan", protein.low.whole, protein.high.whole), systemImage: "plusminus.circle")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, todayMeals.hasEstimates ? 4 : 12)
-            }
+    /// Teile, die heute wirklich erscheinen: an in „Übersicht anpassen“ und hier erlaubt. Frühere Tage zeigen nur den Kopf.
+    /// Der Wochenplan ist ein Essens-Vorschlag: in Schutzfällen nicht auf „Heute“ (G-14).
+    private var shownSections: [TodayLayout.Section] {
+        let plan = planStore.plan
+        return layout.entries.filter(\.visible).map(\.section).filter { section in
+            switch section {
+            case .header: return !layout.pages(plan: plan).isEmpty
+            case .nextStep, .frequent, .habits: return isToday
+            case .weekPlan: return isToday && Protection.allowsFoodSuggestions(plan: plan)
             }
         }
-        .accessibilityElement(children: .combine)
     }
 
-    /// `approxStep`: Bei einer Schätzung auf so viele Einheiten gerundet (1 = nicht runden).
-    private func macroRow(_ title: String, value: Double, target: Double, unit: String, color: Color, approx: Bool = false,
-                          approxStep: Double = 1) -> some View {
-        let shown = approx && approxStep > 1 ? (value / approxStep).rounded() * approxStep : value
-        return VStack(alignment: .leading, spacing: 4) {
-            ViewThatFits(in: .horizontal) {
-                HStack {
-                    Text(title).font(.caption.weight(.semibold))
-                    Spacer()
-                    Text("\(approx ? "≈" : "")\(shown.whole)/\(target.whole)\(unit)")
-                        .font(.caption.monospacedDigit())
-                        .foregroundStyle(.secondary)
-                }
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(title).font(.caption.weight(.semibold))
-                    Text("\(approx ? "≈" : "")\(shown.whole)/\(target.whole)\(unit)")
-                        .font(.caption.monospacedDigit())
-                        .foregroundStyle(.secondary)
-                }
-            }
-            ProgressView(value: min(value / max(target, 1), 1)).tint(color)
+    @ViewBuilder
+    private func sectionView(_ section: TodayLayout.Section) -> some View {
+        switch section {
+        case .header:
+            TodayHeaderCard(meals: meals, plan: planStore.plan, day: day, pages: layout.pages(plan: planStore.plan))
+        case .nextStep:
+            TodayNextStepCard(meals: todayMeals, kcalTarget: kcalTarget, proteinTarget: proteinTarget,
+                              appetite: planStore.plan?.appetite,
+                              // Schutzfall: keine Serie (Protection.showsStreak).
+                              streak: Protection.showsStreak(plan: planStore.plan) ? streak : 0,
+                              onScan: onScan,
+                              protection: Protection(plan: planStore.plan))
+        case .frequent:
+            FrequentMealsRow(meals: meals, showsNumbers: Protection.showsQuickPickNumbers(plan: planStore.plan))
+        case .weekPlan:
+            weekPlanCard
+        case .habits:
+            HabitsCard(meals: meals, plan: planStore.plan)
         }
     }
 
