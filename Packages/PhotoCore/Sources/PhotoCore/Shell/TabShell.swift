@@ -231,7 +231,8 @@ public struct TabShell: View {
             }
         }
         .padding(.horizontal, 16)
-        .padding(.top, 14)
+        // Mit Wörtern unter den Zeichen ist die Pille höher: mehr Luft darüber, damit Inhalt nicht an ihr klebt.
+        .padding(.top, labelsAllTabs ? 22 : 14)
         .padding(.bottom, 6)
         // Unter der Leiste liegt eine ruhige Fläche: Inhalt läuft nicht halb verdeckt hinter Knopf oder Pille weiter,
         // sondern endet sauber darüber (oben ein kurzer weicher Übergang).
