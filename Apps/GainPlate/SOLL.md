@@ -605,7 +605,7 @@ nicht einmal geplant waren, gehören ins Soll. Diese Zeilen sind damit Teil des 
 
 | Herkunft | Merkmal | Soll | Stand |
 |---|---|---|---|
-| schon geplant | Nährwert-Etikett fotografieren | Etikett fotografieren, Werte übernehmen | nicht gebaut; Geplant, noch nicht gebaut |
+| schon geplant | Nährwert-Etikett fotografieren | Etikett fotografieren, Werte übernehmen | **gebaut 30.11.** (Knopf „Nährwert-Etikett lesen“ unter dem Strichcode: Texterkennung auf dem iPhone, ohne KI-Dienst, nichts gesendet oder gespeichert; dann dieselbe Mengen-Auswahl wie beim Strichcode; Tests `testNutritionLabel…` mit deutschem und englischem Etikett; am iPhone ungeprüft) |
 | neu aufgenommen | Eigene Rezepte aus Zutaten anlegen | Eigenes Gericht aus Zutaten speichern und wieder eintragen | **gebaut 30.11.** („Meine Gerichte“ im Blatt Schnell eintragen: Zutaten per Strichcode, Suche oder eigenen Werten, Portionen, eine Portion mit einem Tipp; Test `testOwnDishSplitsIntoPortionsWithoutAI`, Bild 3h) |
 | neu aufgenommen | Wochentage mit eigenen Zielwerten | Trainingstag und Ruhetag mit eigenem Ziel | **gebaut 30.11.** (Profil: Wochentage antippen, Zuschlag 0–600 kcal; Ruhetage bleiben beim Grundziel, nie darunter; gilt für Ring, Tagebuch, Widget, Wochenplan; Tests `testTrainingDaysRaiseTheGoalAndRestDaysNeverDrop`, `testWeekPlanFollowsTheTrainingDayGoal`) |
 | neu aufgenommen | Auswertung über Woche und Monat (Durchschnitt, erreichte Tage) | Wochen- und Monatsblick: Durchschnitt, Tage im Ziel | **gebaut 30.11.** (Fortschritt, Karte „Woche und Monat“: Schnitt kcal und Eiweiß je eingetragenem Tag, Tage im Ziel nach der Regel des Tagebuchs, „wahrscheinlich“ getrennt; Test `testPeriodSummaryCountsOnlyLoggedDaysAndUsesTheLowEnd`, Bild 5d) |
@@ -616,6 +616,6 @@ Teilweise gebaut (fertig machen):
 - Foto-Erkennung trifft: Testphase mit günstigem KI-Modell; Modellwahl vor dem Einreichen
 - Gleiche Mahlzeit, gleiches Ergebnis: Feste Rechenregel, Wiederholung gemessen
 - Rezepte „viel Energie, kleine Portion“: Bisher feste kleine Liste
-- „Mach aus diesem Teller 200 kcal mehr“: Fett-Zusatz gebaut, fester Vorschlag je Teller noch nicht
+- „Mach aus diesem Teller 200 kcal mehr“: **gebaut 30.11.** Karte „Teller aufwerten“ im Ergebnis mit zwei festen Zugaben passend zum Gericht (Regel-Liste, ohne KI), als eigene Einträge gespeichert, die Spanne des Fotos bleibt; Test `testPlateBoostFitsTheDishAndIgnoresHiddenWords`
 
-**Nächste Runde (Reihenfolge nach Wirkung):** Nährwert-Etikett fotografieren mit Texterkennung auf dem iPhone (Apple Vision, ohne KI-Dienst und ohne Guthaben); fester Aufwert-Vorschlag je Ergebnis („so wird der Teller 200 kcal mehr“) aus einer Regel-Liste; größere Gericht-Liste. Apple Watch zuletzt.
+**Nächste Runde (Reihenfolge nach Wirkung):** größere Gericht-Liste für Wochenplan und Auffüllen; Apple Watch zuletzt.

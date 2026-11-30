@@ -134,3 +134,50 @@ struct FillUpFood: Identifiable, Equatable {
         return picked
     }
 }
+
+/// „Mach aus diesem Teller mehr“: zwei feste Zugaben, die zum erkannten Gericht passen (eigene Stärke, Soll-Tabelle 30.11.).
+/// Ohne KI und gleich für gleiche Gerichte. Gespeichert wird jede Zugabe als eigener Eintrag aus der festen Liste,
+/// damit die Schätzung des Fotos unverändert bleibt.
+struct PlateBoost: Identifiable, Equatable {
+    let id: String
+    let name: String
+    let kcal: Double
+    let protein: Double
+
+    static let all: [String: PlateBoost] = Dictionary(uniqueKeysWithValues: [
+        PlateBoost(id: "oil", name: T("boost.oil"), kcal: 90, protein: 0),
+        PlateBoost(id: "parmesan", name: T("boost.parmesan"), kcal: 80, protein: 7),
+        PlateBoost(id: "butter", name: T("boost.butter"), kcal: 75, protein: 0),
+        PlateBoost(id: "cheese", name: T("boost.cheese"), kcal: 110, protein: 7),
+        PlateBoost(id: "pb", name: T("boost.pb"), kcal: 95, protein: 4),
+        PlateBoost(id: "milk", name: T("boost.milk"), kcal: 130, protein: 7),
+        PlateBoost(id: "nuts", name: T("boost.nuts"), kcal: 180, protein: 6),
+        PlateBoost(id: "avocado", name: T("boost.avocado"), kcal: 160, protein: 2),
+        PlateBoost(id: "egg", name: T("boost.egg"), kcal: 90, protein: 7),
+        PlateBoost(id: "sauce", name: T("boost.sauce"), kcal: 100, protein: 1),
+        PlateBoost(id: "honey", name: T("boost.honey"), kcal: 65, protein: 0)
+    ].map { ($0.id, $0) })
+
+    /// Stichwörter im Gericht (Deutsch und Englisch) → passende Zugaben, die erste passende Regel gilt.
+    private static let rules: [(words: [String], boosts: [String])] = [
+        (["haferflocken", "porridge", "oat", "müsli", "muesli", "granola", "hafer"], ["pb", "milk"]),
+        (["nudel", "pasta", "spaghetti", "penne", "lasagne", "bolognese"], ["oil", "parmesan"]),
+        (["reis", "rice", "curry", "risotto"], ["oil", "egg"]),
+        (["salat", "salad", "bowl"], ["avocado", "nuts"]),
+        (["brot", "bread", "toast", "brötchen", "sandwich", "bagel"], ["butter", "cheese"]),
+        (["kartoffel", "potato", "pommes", "fries"], ["butter", "sauce"]),
+        (["joghurt", "yogurt", "skyr", "quark"], ["nuts", "honey"]),
+        (["ei", "egg", "omelett", "omelette", "rührei"], ["cheese", "butter"]),
+        (["gemüse", "vegetable", "brokkoli", "broccoli"], ["oil", "cheese"]),
+        (["fleisch", "chicken", "hähnchen", "steak", "fish", "fisch", "lachs", "salmon"], ["sauce", "oil"])
+    ]
+
+    static func suggestions(for words: [String]) -> [PlateBoost] {
+        let text = " " + words.joined(separator: " ").lowercased() + " "
+        let ids = rules.first { rule in rule.words.contains { word in
+            // „ei“ nur als ganzes Wort, sonst steckt es in „Eiweiß“ oder „Reis“.
+            word.count <= 2 ? text.contains(" \(word) ") : text.contains(word)
+        } }?.boosts ?? ["milk", "nuts"]
+        return ids.compactMap { all[$0] }
+    }
+}

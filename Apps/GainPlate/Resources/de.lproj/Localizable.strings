@@ -484,3 +484,21 @@
 "shot.dish.rice" = "Reis (roh)";
 "shot.dish.mince" = "Rinderhack";
 "shot.dish.beans" = "Kidneybohnen";
+/* Etikett */
+"label.scan" = "Nährwert-Etikett lesen";
+"label.product" = "Vom Etikett gelesen";
+"label.hint" = "Halte die Kamera auf die Nährwert-Tabelle (je 100 g). Gelesen wird auf dem iPhone, es wird nichts gesendet oder gespeichert.";
+/* Teller aufwerten */
+"boost.title" = "Teller aufwerten";
+"boost.note" = "Feste Werte, kommen als eigene Einträge dazu. Die Schätzung des Fotos bleibt, wie sie ist.";
+"boost.oil" = "1 EL Olivenöl darüber";
+"boost.parmesan" = "20 g Parmesan";
+"boost.butter" = "10 g Butter";
+"boost.cheese" = "1 Scheibe Käse (30 g)";
+"boost.pb" = "1 EL Erdnussbutter";
+"boost.milk" = "1 Glas Vollmilch (200 ml)";
+"boost.nuts" = "Handvoll Nüsse (30 g)";
+"boost.avocado" = "Halbe Avocado";
+"boost.egg" = "1 Spiegelei";
+"boost.sauce" = "2 EL Soße oder Dip";
+"boost.honey" = "1 TL Honig";

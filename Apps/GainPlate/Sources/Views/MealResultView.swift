@@ -21,6 +21,8 @@ struct MealResultView: View {
     @State private var fat: HiddenFat?
     @State private var excluded: Set<Int> = []
     @State private var saved = false
+    /// Gewählte Zugaben („Teller aufwerten“), werden beim Speichern als eigene Einträge angelegt.
+    @State private var boosts: Set<String> = []
     @State private var celebrate = false
     @State private var showCorrection = false
     @State private var shareImage: Image?
@@ -132,6 +134,7 @@ struct MealResultView: View {
                 fatCard
                 macroChips
                 if !analysis.gainTip.isEmpty { tipCard }
+                if analysis.isFood && !saved { boostCard }
                 itemsCard
                 // Bildschirmfotos (`-shotScan`) zeigen die App wie im echten Gebrauch; sonst ehrlich als Beispiel markiert.
                 if scan.isDemo && !UserDefaults.standard.bool(forKey: "shotScan") { DemoPill() }
@@ -265,6 +268,41 @@ struct MealResultView: View {
         }
     }
 
+    private var boostOptions: [PlateBoost] {
+        PlateBoost.suggestions(for: [analysis.mealName] + analysis.items.map(\.name))
+    }
+
+    /// Feste Zugaben zum Teller, mit einem Tipp dazu; die Schätzung des Fotos bleibt unverändert.
+    private var boostCard: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 10) {
+                Label(T("boost.title"), systemImage: "plus.circle.fill")
+                    .font(.system(.subheadline, weight: .semibold))
+                    .foregroundStyle(theme.accent)
+                ForEach(boostOptions) { boost in
+                    let on = boosts.contains(boost.id)
+                    Button {
+                        if on { boosts.remove(boost.id) } else { boosts.insert(boost.id) }
+                        Haptics.tick()
+                    } label: {
+                        HStack {
+                            Image(systemName: on ? "checkmark.circle.fill" : "circle")
+                                .foregroundStyle(on ? AnyShapeStyle(theme.accent) : AnyShapeStyle(.secondary))
+                            Text(boost.name).foregroundStyle(.primary)
+                            Spacer()
+                            Text("+\(boost.kcal.whole) kcal").font(.subheadline.monospacedDigit()).foregroundStyle(.secondary)
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(on ? .isSelected : [])
+                }
+                Text(T("boost.note")).font(.caption).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
     /// Erkannte Posten: abwählen, was nicht gegessen wurde; Rest ergänzen und neu auswerten lassen.
     private var itemsCard: some View {
         Card {
@@ -386,12 +424,18 @@ struct MealResultView: View {
             origin: .photo, kcalLow: range.low, kcalHigh: range.high
         )
         context.insert(meal)
+        // Zugaben als eigene Einträge aus der festen Liste: genaue Zahlen, die Spanne des Fotos bleibt, wie sie ist.
+        let extras = boostOptions.filter { boosts.contains($0.id) }
+        for boost in extras {
+            context.insert(Meal(name: boost.name, kcal: boost.kcal, protein: boost.protein, origin: .list))
+        }
         try? context.save()
         Haptics.success()
         withAnimation(.spring) { saved = true }
 
         // Feiern nur, wenn auch das untere Ende der Spannen das Ziel erreicht (gleiche Regel wie im Tagebuch).
-        if let target = planStore.plan?.kcalTarget(on: .now), beforeLow < target, beforeLow + range.low >= target {
+        let extraKcal = extras.reduce(0) { $0 + $1.kcal }
+        if let target = planStore.plan?.kcalTarget(on: .now), beforeLow < target, beforeLow + range.low + extraKcal >= target {
             celebrate = true
         }
         Achievements.evaluate(context: context, badges: badges, plan: planStore.plan)

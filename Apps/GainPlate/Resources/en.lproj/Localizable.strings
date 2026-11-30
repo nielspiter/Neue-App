@@ -484,3 +484,21 @@
 "shot.dish.rice" = "Rice (raw)";
 "shot.dish.mince" = "Ground beef";
 "shot.dish.beans" = "Kidney beans";
+/* Etikett */
+"label.scan" = "Read nutrition label";
+"label.product" = "Read from label";
+"label.hint" = "Point the camera at the nutrition table (per 100 g). It is read on your iPhone; nothing is sent or saved.";
+/* Teller aufwerten */
+"boost.title" = "Upgrade this plate";
+"boost.note" = "Fixed values, added as separate entries. The photo estimate stays as it is.";
+"boost.oil" = "1 tbsp olive oil on top";
+"boost.parmesan" = "20 g parmesan";
+"boost.butter" = "10 g butter";
+"boost.cheese" = "1 slice of cheese (30 g)";
+"boost.pb" = "1 tbsp peanut butter";
+"boost.milk" = "1 glass of whole milk (200 ml)";
+"boost.nuts" = "Handful of nuts (30 g)";
+"boost.avocado" = "Half an avocado";
+"boost.egg" = "1 fried egg";
+"boost.sauce" = "2 tbsp sauce or dip";
+"boost.honey" = "1 tsp honey";

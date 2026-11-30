@@ -585,4 +585,40 @@ final class GainPlanTests: XCTestCase {
         XCTAssertEqual(meal.items.first?.grams, 75)
         XCTAssertEqual(OwnDish(name: "x", portions: 0, items: []).portions, 1)
     }
+
+    func testNutritionLabelGermanTableSkipsSubRows() {
+        let lines = ["Nährwerte", "pro 100 g", "Brennwert 1554 kJ / 368 kcal", "Fett 6,1 g",
+                     "davon gesättigte Fettsäuren 1,2 g", "Kohlenhydrate 60 g", "davon Zucker 1,1 g",
+                     "Ballaststoffe 9 g", "Eiweiß 13,5 g", "Salz 0,02 g"]
+        let v = NutritionLabel.parse(lines)
+        XCTAssertEqual(v?.kcal, 368)
+        XCTAssertEqual(v?.fat, 6.1)
+        XCTAssertEqual(v?.carbs, 60)
+        XCTAssertEqual(v?.protein, 13.5)
+    }
+
+    func testNutritionLabelEnglishWithValuesOnNextLine() {
+        let lines = ["Energy", "1680kJ/402kcal", "Fat", "21g", "of which saturates", "9.5g",
+                     "Carbohydrate", "38 g", "of which sugars", "30 g", "Protein", "14 g"]
+        let v = NutritionLabel.parse(lines)
+        XCTAssertEqual(v?.kcal, 402)
+        XCTAssertEqual(v?.fat, 21)
+        XCTAssertEqual(v?.carbs, 38)
+        XCTAssertEqual(v?.protein, 14)
+    }
+
+    func testNutritionLabelWithoutCaloriesGivesNothing() {
+        XCTAssertNil(NutritionLabel.parse(["Zutaten: Haferflocken, Salz", "Eiweiß 13 g"]))
+        XCTAssertNil(NutritionLabel.parse(["Brennwert 5000 kcal"]), "unplausibel je 100 g")
+    }
+
+    func testPlateBoostFitsTheDishAndIgnoresHiddenWords() {
+        XCTAssertEqual(PlateBoost.suggestions(for: ["Spaghetti Bolognese"]).map(\.id), ["oil", "parmesan"])
+        XCTAssertEqual(PlateBoost.suggestions(for: ["Haferflocken mit Banane"]).map(\.id), ["pb", "milk"])
+        // „Reis“ und „Eiweißshake“ enthalten „ei“, sind aber kein Ei-Gericht.
+        XCTAssertEqual(PlateBoost.suggestions(for: ["Hähnchen mit Reis"]).map(\.id), ["oil", "egg"])
+        XCTAssertEqual(PlateBoost.suggestions(for: ["Eiweißshake"]).map(\.id), ["milk", "nuts"])
+        XCTAssertEqual(PlateBoost.suggestions(for: ["2 Ei", "Toast"]).map(\.id), ["butter", "cheese"], "erste passende Regel: Brot")
+        XCTAssertEqual(PlateBoost.suggestions(for: ["Unbekannt"]).count, 2)
+    }
 }
