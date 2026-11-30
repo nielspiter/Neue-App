@@ -101,6 +101,10 @@ struct CatchDetailView: View {
         .screenBackground()
         .navigationTitle(item.displaySpecies)
         .onChange(of: clubRaw) { _, _ in item.refreshVerdict() }
+        .onAppear {
+            // Bildschirmfoto der Bestätigung (`-shotOpen confirm`).
+            if ScreenshotSupport.shotOpen == "confirm", !item.measured, item.lengthCm > 0 { pendingLength = item.lengthCm + 1 }
+        }
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -130,11 +134,7 @@ struct CatchDetailView: View {
         .confirmationDialog(T("detail.measure.confirm"), isPresented: Binding(get: { pendingLength != nil }, set: { if !$0 { pendingLength = nil } }),
                             titleVisibility: .visible) {
             Button(T("detail.measure.confirm.yes", CatchInsights.cm(pendingLength ?? 0))) {
-                if let value = pendingLength {
-                    item.lengthCm = value
-                    item.measured = true
-                    item.refreshVerdict()
-                }
+                if let value = pendingLength { item.confirmMeasured(value) }
                 pendingLength = nil
             }
             Button(T("common.cancel"), role: .cancel) { pendingLength = nil }
@@ -203,9 +203,7 @@ struct CatchDetailView: View {
             get: { item.lengthCm > 0 ? item.lengthCm : 30 },
             set: { value in
                 // Aus einer Schätzung wird erst nach kurzer Bestätigung ein Messwert (zählt dann für Rekorde).
-                guard item.measured else { pendingLength = value; return }
-                item.lengthCm = value
-                item.refreshVerdict()
+                if !item.changeLength(to: value) { pendingLength = value }
             }
         )
     }

@@ -41,6 +41,7 @@ struct RootView: View {
             switch ScreenshotSupport.shotOpen {
             case "calendar": shotCalendar = true
             case "detail": shotCatch = ScreenshotSupport.newestCatch(of: .perch, context: context)
+            case "confirm": shotCatch = ScreenshotSupport.estimatedCatch(context: context)
             case "club":
                 ClubRules.set(ClubRule(minSizeCm: 60), for: .pike)
                 shotClub = true
@@ -94,6 +95,10 @@ enum ScreenshotSupport {
     static func profile(for answers: OnboardingAnswers) -> AnglerProfile {
         if UserDefaults.standard.bool(forKey: "seedDemo"), answers["state"] == nil { return demoProfile }
         return AnglerProfile(answers: answers)
+    }
+
+    static func estimatedCatch(context: ModelContext) -> Catch? {
+        ((try? context.fetch(FetchDescriptor<Catch>())) ?? []).first { !$0.measured && $0.lengthCm > 0 }
     }
 
     static func newestCatch(of species: FishSpecies, context: ModelContext) -> Catch? {
