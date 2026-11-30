@@ -53,6 +53,28 @@ Die Zahl bewegt sich kaum: A4 ist jetzt erfüllt (Bezahlseite mit 7 Tagen, Euro-
 2. Belege: Zeitreise-Foto leer; Nachfragen, das halbdurchsichtige Vorher-Foto in der Kamera und die Nahaufnahme sind auf keinem Foto; Vorlage und Ergebnis zeigen keine stimmigen Beispielbilder.
 3. Rechtsfrage Gesundheitsangaben an einen KI-Dienst in den USA bleibt beim Inhaber; die schwebende Leiste verdeckt weiter Text.
 
+### Vierte Prüfung (2026-11-30, Sammelzweig `98fb969c`, Fassung 3.2 mit Nr. 36 bis 38)
+
+Anlass: Runde 5 nach Urteil 1 (`docs/qualitaet/gegenlesen/app-haarbild-1.md`, „Claude statt Astra“). 13 Bilder, 19 Tests. Nur aus Code, Tests und Bildern, kein KI-Lauf.
+
+**Geprüfte Punktzahl (F3.2): 82,6 von 100** (vorher 80,3) · Teil A 30,5 (32 von 42) · Teil B 17,5 (7 von 8) · Eigenes Soll 34,7 (26 von 30). Getrennt: Produkt 28 von 34, Genauigkeit 4 von 8. Diese Zahl gilt. Nicht einreichbar.
+
+**Behoben und belegt**
+- Der Bogen im Fahrplan ist weg. Es stehen Stufen je Check, ein Wechsel nur bei deutlichem Unterschied, nicht vergleichbare Checks grau (Bild `6-fahrplan`, Test `testChartNeverContradictsResult`).
+- Die Zeitreise zeigt wieder ein Bild, mit der Marke „Vergleichbar“. Nachfragen ist im Bild belegt (`4b-nachfragen`).
+- „Letzter Check“ mit Vorschaubild und Weg zur Zeitreise steht auf Heute. „1 Monat“ stimmt.
+- Im Ergebnis steht die Begründung unter jedem Zonen-Foto. Die Stufe heißt überall „Schätzung aus Fotos“.
+- Bezahlseite bei größter Schrift: Kaufknopf zu sehen.
+
+**Mängel**
+1. Neuer Widerspruch zwischen Fahrplan und Ergebnis (Nr. 37): Im Bild `6-fahrplan` liegt die Linie „Ansatz“ auf „licht“, im Ergebnis desselben Checks steht unter „Ansatz“ das Wort „mittel“. Der Grund steht im Test: Der Fahrplan hält die alte Stufe fest, solange der Unterschied nicht deutlich ist, das Ergebnis zeigt die neue rohe Stufe. Beides ist für sich vertretbar, zusammen sieht der Nutzer zwei verschiedene Wörter für denselben Check. Vorschlag: im Ergebnis dieselbe gehaltene Stufe zeigen.
+2. Genauigkeit: weiter kein einziger Lauf für Haarbild. A10 und A16 offen, A9 und A12 teilweise.
+3. A17 nur teilweise: Es gibt keinen Abfang-Test, der jede Anfrage Feld für Feld mit dem Datenblatt vergleicht (nur `testContextHasNoPersonalNames` und `testTreatmentsAndOldValuesStayOnDevice`). Mit `Tests/DataSheetTests.swift` wie bei Fangbuch oder Stilfaden gibt es den Punkt.
+4. Leiste: Zeichen ohne Wörter, und sie liegt weiter über Text (Heute „täglich“, Ergebnis-Texte unter den Zonen sind am Knopf abgeschnitten). Vom Strang als offen genannt (Kern).
+5. Widget „Nächster Haar-Check“: nur im Code, kein Bild. Titel „Nachfr…“ im Nachfragen-Blatt ist abgeschnitten.
+
+**Zur Frage Champion der Familie 6:** Vom Aufbau her geeignet. Vorher sollten Mangel 1 und der Abfang-Test erledigt sein, weil die Geschwister beides erben. Rechtlich offen für den Inhaber wie bisher: Fotos der Kopfhaut und Angaben zu Behandlungen an einen KI-Dienst in den USA, Einstufung nach ärztlicher Skala.
+
 ## Funktionsvergleich (Stand 2026-11-28)
 
 Ganze Tabelle: `docs/branche/funktionen/Haarbild.md` (14 Apps, 20 Funktionen). N5: 8 von 10 Muss-Funktionen ganz.
