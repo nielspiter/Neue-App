@@ -75,7 +75,7 @@ Stand: Sammelzweig `65e15551`, App-Code `65f6d18b` (22:09 UTC), 13 Fotos von 22:
 
 **A12 ist wieder erfüllt:** Die günstige Stufe heißt überall „nichts Fragliches“ (`verdict.fits`), ein Test stellt sicher, dass „passt“ oder „fits“ allein nicht mehr hinausgeht. Meine zweite Bedingung (verdeckter Freigabe-Satz) nehme ich als Bedingung für die Punktzahl zurück: Nach Messlatte Nr. 36 gibt es dafür in der Testphase keinen Abzug, und der Entwicklungs-Satz (10 von 11, kein Sperrfehler) liegt vor. Für die Freigabe bleibt sie bestehen.
 
-**Kleiner Rest:** Die englische Begrüßung sagt noch „fits, unclear or does not fit“.
+**Kleiner Rest:** Die Begrüßung sagt in beiden Sprachen noch „Jede Zutat mit Grund: passt, fraglich oder passt nicht“ (`q.welcome.b1`). Der Test prüft nur die ausgegebenen Stufen, nicht diesen Satz.
 
 Quelle der Marktdaten: `docs/branche/02-etiketten-familie.md`, Abschnitt „Zutatenklar“, dazu die gruppenübergreifenden
 Lehren dort. Gruppe der Messlatte: B2 (Etiketten, Vorsicht und Familie). Steckbrief: `docs/WELLE2.md`, Zeile 27
