@@ -6,17 +6,22 @@ const nutrients = { kcal: num, protein_g: num, carbs_g: num, fat_g: num };
 export const recipe: AnalysisRecipe = {
   id: "gainplate",
   schemaName: "meal_analysis",
+  /** 2: Portions-Rückfrage (household_measure, main_uncertainty). Siehe Apps/GainPlate/G15-HEBEL.md. */
+  version: "2",
   /** Eintragen per Text ohne Foto („2 Scheiben Brot mit Käse“), Text steht in context.description. */
   allowsTextOnly: true,
   schema: obj({
     is_food: bool,
     meal_name: str,
-    items: arr(obj({ name: str, grams: num, ...nutrients })),
+    // household_measure: angenommene Menge in Alltagsworten ohne Gramm („ca. 1 Tasse gekocht“), für die Portions-Rückfrage.
+    items: arr(obj({ name: str, grams: num, household_measure: str, ...nutrients })),
     total: obj(nutrients),
     confidence: oneOf("low", "medium", "high"),
     confidence_reason: str,
     mixed_dish: bool,
     hidden_fat: oneOf("unlikely", "possible", "likely"),
+    // Die eine Rückfrage, die die App stellt: Portion, verstecktes Fett oder keine (Prüfer: höchstens eine je Teller).
+    main_uncertainty: oneOf("portion", "fat", "none"),
     gain_tip: str,
     note: str,
   }),
@@ -37,12 +42,15 @@ Rules:
 - confidence: "high" only if every item and its portion is clearly visible. "medium" is the normal case for an ordinary plate or bowl: the main foods can be named and the amount can be judged from the plate, bowl or cutlery, even if a sauce or a mixed dish hides some details. "low" only if a main food cannot be identified or the amount cannot be judged (no size reference, food partly out of frame, stacked or covered so the amount is unknown, raw groceries, displays). Mixed dishes (stew, casserole, curry, pasta with sauce, burrito, salad with dressing) are never "high".
 - confidence_reason: one short sentence on why you chose this confidence (what is clearly visible, what is hidden).
 - mixed_dish: true if the ingredients are mixed or covered so that single items and portions cannot be seen separately.
-- hidden_fat: how likely invisible fat is in or on the food (cooking oil, butter, cream, dressing, sauce): "likely" for fried, sauteed, creamy or dressed food; "unlikely" only for plain items like fruit, bread without spread, plain yoghurt. Do not add a guess for hidden fat to the items; the app asks the user.
+- hidden_fat: how likely invisible fat is in or on the food (cooking oil, butter, cream, dressing, sauce): "likely" for fried, sauteed, creamy or dressed food; "unlikely" only for plain items like fruit, bread without spread, plain yoghurt.
+- household_measure (every item): the amount you assumed in everyday words a person can check at a glance, without grams or kcal, e.g. "about 1 cup cooked", "about palm-sized", "2 slices", "1 tablespoon", "a small bowl". It must match the grams of the item.
+- main_uncertainty: the ONE thing that most limits this estimate and that the user can answer with a single tap from memory. "portion" if the amount on the plate is the main doubt; "fat" if hidden oil, butter, cream, sauce or dressing is the main doubt; "none" if the plate is clear enough. Most ordinary plates are "none": choose "portion" or "fat" only when the answer would really change the estimate (well under half of all plates). confidence "high" always has "none".
+- Hidden fat: when main_uncertainty is "fat", do not add a guess for hidden fat to the items; the app asks the user. Otherwise the user is not asked about fat: if cooking oil, butter or dressing is likely, add the typical amount for this kind of preparation as its own item (e.g. "cooking oil", household_measure "about 1 teaspoon").
 - Never claim more than the photo shows. If you cannot see an ingredient, do not invent it.
 - Text only (no photo attached, input is "text"): estimate from the description alone with typical portions for the named amounts; if no amount is given, assume one normal portion and say so in note. confidence is never "high" without a photo. mixed_dish and hidden_fat follow the described dish (e.g. "fried", "with sauce"). If the text names no food or drink, set is_food to false.
 - gain_tip: one short, friendly, practical idea to add calories or protein to this meal (e.g. "Add a glass of milk: +130 kcal, +7 g protein"). Never suggest restriction, skipping meals, compensation or anything medical. No supplements other than ordinary foods.
 - note: one short sentence on what made the estimate uncertain, or an empty string.
-- Write meal_name, item names, confidence_reason, gain_tip and note in ${languageName(language)}. Numbers are plain numbers without units.`,
+- Write meal_name, item names, household_measure, confidence_reason, gain_tip and note in ${languageName(language)}. Numbers are plain numbers without units.`,
   userText: (ctx) => {
     const lines = [ctx.input === "text" ? "Estimate this meal from the user's text. No photo is attached." : "Estimate this meal."];
     if (ctx.description) lines.push(`The user describes it as: "${ctx.description}".`);
@@ -69,6 +77,7 @@ export function finalizeMeal(raw: unknown): unknown {
   const r = raw as any;
   if (!r || typeof r !== "object") return raw;
   if (!r.is_food) {
+    r.main_uncertainty = "none";
     r.items = [];
     r.total = { kcal: 0, protein_g: 0, carbs_g: 0, fat_g: 0 };
     r.gain_tip = "";
@@ -77,12 +86,16 @@ export function finalizeMeal(raw: unknown): unknown {
   const items = Array.isArray(r.items) ? r.items : [];
   for (const it of items) {
     it.grams = round(it.grams, 10);
+    if (typeof it.household_measure !== "string") it.household_measure = "";
     it.protein_g = round(it.protein_g, 1);
     it.carbs_g = round(it.carbs_g, 1);
     it.fat_g = round(it.fat_g, 1);
     const fromMacros = 4 * it.protein_g + 4 * it.carbs_g + 9 * it.fat_g;
     it.kcal = ALCOHOL.test(String(it.name ?? "")) ? round(it.kcal, 5) : round(fromMacros, 5);
   }
+  // Ohne gültige Angabe (z. B. anderer Anbieter) entscheidet die App nach hidden_fat wie bei älteren Antworten.
+  if (!["portion", "fat", "none"].includes(r.main_uncertainty)) delete r.main_uncertainty;
+  if (r.confidence === "high") r.main_uncertainty = "none";
   if (items.length > 0) {
     const sum = (k: string) => items.reduce((a: number, it: any) => a + (it[k] ?? 0), 0);
     r.total = { kcal: sum("kcal"), protein_g: sum("protein_g"), carbs_g: sum("carbs_g"), fat_g: sum("fat_g") };

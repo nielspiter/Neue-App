@@ -1062,4 +1062,82 @@ final class GainPlanTests: XCTestCase {
         XCTAssertEqual(PlanSetup(effort: 0, cheapOnly: false, sameEveryDay: false, seed: 0).maxMinutes, nil)
         XCTAssertEqual(PlanSetup(effort: 15, cheapOnly: false, sameEveryDay: false, seed: 0).maxMinutes, 15)
     }
+
+    // MARK: G-15-Hebel 1: die eine Rückfrage je Teller
+
+    private func plate(_ confidence: String, uncertainty: String?, hiddenFat: String = "possible", mixed: Bool = false,
+                       kcal: Double = 700, protein: Double = 40) -> MealAnalysis {
+        MealAnalysis(isFood: true, mealName: "Teller",
+                     items: [MealItem(name: "Reis", grams: 180, kcal: kcal, protein: protein, carbs: 0, fat: 0,
+                                      household: "ca. 1 Tasse gekocht")],
+                     total: Nutrients(kcal: kcal, protein: protein, carbs: 0, fat: 0), confidence: confidence,
+                     gainTip: "", note: "", mixedDish: mixed, hiddenFat: hiddenFat, mainUncertainty: uncertainty)
+    }
+
+    func testNewAnswerFieldsDecode() throws {
+        let json = #"{"is_food":true,"meal_name":"Reis","items":[{"name":"Reis","grams":180,"household_measure":"ca. 1 Tasse gekocht","kcal":230,"protein_g":4,"carbs_g":50,"fat_g":0}],"total":{"kcal":230,"protein_g":4,"carbs_g":50,"fat_g":0},"confidence":"medium","gain_tip":"","note":"","main_uncertainty":"portion"}"#
+        let a = try JSONDecoder().decode(MealAnalysis.self, from: Data(json.utf8))
+        XCTAssertEqual(a.mainUncertainty, "portion")
+        XCTAssertEqual(a.items.first?.household, "ca. 1 Tasse gekocht")
+        // Ältere Antworten und gespeicherte Posten ohne die Felder bleiben lesbar.
+        let old = #"[{"name":"Brot","grams":40,"kcal":100,"protein_g":3,"carbs_g":20,"fat_g":1}]"#
+        let items = try JSONDecoder().decode([MealItem].self, from: Data(old.utf8))
+        XCTAssertNil(items.first?.household)
+    }
+
+    func testOnlyOneQuestionPerPlate() {
+        XCTAssertEqual(PlateQuestion.pick(for: plate("medium", uncertainty: "portion")), .portion)
+        XCTAssertEqual(PlateQuestion.pick(for: plate("medium", uncertainty: "fat")), .fat)
+        XCTAssertEqual(PlateQuestion.pick(for: plate("medium", uncertainty: "none")), .none)
+        // „hoch“ fragt nie, „niedrig“ fragt immer (sonst nach der Portion).
+        XCTAssertEqual(PlateQuestion.pick(for: plate("high", uncertainty: "portion")), .none)
+        XCTAssertEqual(PlateQuestion.pick(for: plate("low", uncertainty: "none")), .portion)
+        XCTAssertEqual(PlateQuestion.pick(for: plate("low", uncertainty: "fat")), .fat)
+        // Ältere Antwort ohne Feld: Fett-Frage wie bisher, außer Fett ist unwahrscheinlich.
+        XCTAssertEqual(PlateQuestion.pick(for: plate("medium", uncertainty: nil, hiddenFat: "likely")), .fat)
+        XCTAssertEqual(PlateQuestion.pick(for: plate("medium", uncertainty: nil, hiddenFat: "unlikely")), .none)
+        var notFood = plate("medium", uncertainty: "portion")
+        notFood.isFood = false
+        XCTAssertEqual(PlateQuestion.pick(for: notFood), .none)
+    }
+
+    func testMediumOnlyAfterAnswer() {
+        let open = MealEstimate.plateSpan(kcal: 700, protein: 40, confidence: .medium, mixedDish: false,
+                                          question: .portion, state: .open)
+        let skipped = MealEstimate.plateSpan(kcal: 700, protein: 40, confidence: .medium, mixedDish: false,
+                                             question: .portion, state: .skipped)
+        let answered = MealEstimate.plateSpan(kcal: 700, protein: 40, confidence: .medium, mixedDish: false,
+                                              question: .portion, state: .answered)
+        let noQuestion = MealEstimate.plateSpan(kcal: 700, protein: 40, confidence: .medium, mixedDish: false)
+        XCTAssertEqual(open.shown, .low)
+        XCTAssertEqual(skipped, open)
+        XCTAssertEqual(answered.shown, .medium)
+        XCTAssertEqual(noQuestion.shown, .medium)
+        // Ohne Antwort gilt die Spanne „niedrig“ (Formel unverändert), mit Antwort „mittel“.
+        let low = MealEstimate.range(kcal: 700, confidence: .low, mixedDish: false)
+        let medium = MealEstimate.range(kcal: 700, confidence: .medium, mixedDish: false)
+        XCTAssertEqual(skipped.low, low.low); XCTAssertEqual(skipped.high, low.high)
+        XCTAssertEqual(answered.low, medium.low); XCTAssertEqual(answered.high, medium.high)
+        // „niedrig“ der KI bleibt „niedrig“, auch nach der Antwort; Breite höchstens 2,2-fach.
+        let lowAnswered = MealEstimate.plateSpan(kcal: 700, protein: 40, confidence: .low, mixedDish: false,
+                                                 question: .portion, state: .answered)
+        XCTAssertEqual(lowAnswered.shown, .low)
+        XCTAssertLessThanOrEqual(skipped.high / skipped.low, 2.2)
+        // Gemischtes „hoch“ wird „mittel“ und braucht dann ebenso die Antwort.
+        let mixed = MealEstimate.plateSpan(kcal: 700, protein: 40, confidence: .high, mixedDish: true,
+                                           question: .fat, state: .open)
+        XCTAssertEqual(mixed.shown, .low)
+    }
+
+    func testPortionAnswerSetsTheScale() {
+        XCTAssertEqual(PortionAnswer.small.scale, 0.75)
+        XCTAssertEqual(PortionAnswer.medium.scale, 1)
+        XCTAssertEqual(PortionAnswer.large.scale, 1.25)
+        // Die Werte liegen auf dem Viertel-Raster des Reglers und rasten nicht auf ½ oder 1½ um.
+        for answer in PortionAnswer.allCases {
+            XCTAssertEqual(PortionScale.snapped(answer.scale), answer.scale)
+            XCTAssertFalse(answer.title.isEmpty)
+        }
+        XCTAssertEqual(PortionScale.label(1.25), "1¼ ×")
+    }
 }

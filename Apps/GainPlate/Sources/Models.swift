@@ -217,14 +217,20 @@ struct MealAnalysis: Codable, Equatable {
     var hiddenFat: String
     /// Ein kurzer Grund für die Sicherheitsstufe ("Portion gut erkennbar, Soße verdeckt den Reis").
     var confidenceReason: String
+    /// Die eine Rückfrage laut KI: "portion", "fat" oder "none"; fehlt bei älteren Antworten (dann `nil`).
+    var mainUncertainty: String?
+    /// Größenbezug, an dem die KI die Menge gemessen hat (Gabel, Hand, Tellerrand, Verpackung); leer, wenn keiner.
+    var sizeAnchor: String?
 
     enum CodingKeys: String, CodingKey {
         case isFood = "is_food", mealName = "meal_name", items, total, confidence, gainTip = "gain_tip", note
         case mixedDish = "mixed_dish", hiddenFat = "hidden_fat", confidenceReason = "confidence_reason"
+        case mainUncertainty = "main_uncertainty", sizeAnchor = "size_anchor"
     }
 
     init(isFood: Bool, mealName: String, items: [MealItem], total: Nutrients, confidence: String,
-         gainTip: String, note: String, mixedDish: Bool = false, hiddenFat: String = "possible", confidenceReason: String = "") {
+         gainTip: String, note: String, mixedDish: Bool = false, hiddenFat: String = "possible", confidenceReason: String = "",
+         mainUncertainty: String? = nil, sizeAnchor: String? = nil) {
         self.isFood = isFood
         self.mealName = mealName
         self.items = items
@@ -235,6 +241,8 @@ struct MealAnalysis: Codable, Equatable {
         self.mixedDish = mixedDish
         self.hiddenFat = hiddenFat
         self.confidenceReason = confidenceReason
+        self.mainUncertainty = mainUncertainty
+        self.sizeAnchor = sizeAnchor
     }
 
     /// Neue Felder sind optional, damit ältere gespeicherte Antworten und das Demo-Ergebnis weiter lesbar sind.
@@ -250,6 +258,8 @@ struct MealAnalysis: Codable, Equatable {
         mixedDish = try c.decodeIfPresent(Bool.self, forKey: .mixedDish) ?? false
         hiddenFat = try c.decodeIfPresent(String.self, forKey: .hiddenFat) ?? "possible"
         confidenceReason = try c.decodeIfPresent(String.self, forKey: .confidenceReason) ?? ""
+        mainUncertainty = try c.decodeIfPresent(String.self, forKey: .mainUncertainty)
+        sizeAnchor = try c.decodeIfPresent(String.self, forKey: .sizeAnchor)
     }
 }
 
@@ -261,9 +271,11 @@ struct MealItem: Codable, Equatable, Identifiable {
     var protein: Double
     var carbs: Double
     var fat: Double
+    /// Angenommene Menge in Alltagsworten („ca. 1 Tasse gekocht“); fehlt bei älteren Antworten und eigenen Einträgen.
+    var household: String? = nil
 
     enum CodingKeys: String, CodingKey {
-        case name, grams, kcal, protein = "protein_g", carbs = "carbs_g", fat = "fat_g"
+        case name, grams, kcal, protein = "protein_g", carbs = "carbs_g", fat = "fat_g", household = "household_measure"
     }
 }
 

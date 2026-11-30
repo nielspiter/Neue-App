@@ -1003,3 +1003,18 @@
 "step.eggwrap.2" = "Heat the oil in a pan and stir the eggs until set.";
 "step.eggwrap.3" = "Warm the wrap briefly in the pan.";
 "step.eggwrap.4" = "Put the scrambled eggs and cheese on it and roll it up.";
+
+/* The one follow-up question per plate (G-15 lever 1) */
+"q.portion.assumed" = "This is what we assumed:";
+"q.portion.line" = "%1$@: %2$@ (≈ %3$@ g)";
+"q.portion.line.grams" = "%1$@: ≈ %2$@ g";
+"q.portion.title" = "How big was the portion?";
+"q.portion.small" = "Small";
+"q.portion.medium" = "Medium";
+"q.portion.large" = "Large";
+"q.portion.small.sub" = "less";
+"q.portion.medium.sub" = "as assumed";
+"q.portion.large.sub" = "more";
+"q.open.hint" = "Answering the question below narrows the range.";
+"q.skipped.portion" = "Without a portion answer, the range stays wider.";
+"q.skipped.fat" = "Without an answer about oil, butter or sauce, the range stays wider.";

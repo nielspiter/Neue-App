@@ -41,3 +41,33 @@ test("gainplate: Anweisung zählt kleine Portionen nach Stücken und kennzeichne
   assert.match(text, /Food displays, shop windows/);
   assert.match(text, /"medium" is the normal case/);
 });
+
+test("gainplate: Schema hat Alltagsmenge je Posten und die eine Rückfrage", () => {
+  const schema = recipe.schema as any;
+  assert.deepEqual(schema.properties.main_uncertainty.enum, ["portion", "fat", "none"]);
+  assert.ok(schema.required.includes("main_uncertainty"));
+  assert.equal(schema.properties.items.items.properties.household_measure.type, "string");
+  assert.ok(schema.properties.items.items.required.includes("household_measure"));
+  // Bestehende Felder bleiben, ältere App-Fassungen lesen die Antwort weiter.
+  for (const key of ["is_food", "meal_name", "items", "total", "confidence", "hidden_fat", "mixed_dish"]) {
+    assert.ok(schema.required.includes(key), key);
+  }
+  const text = recipe.system("de");
+  assert.match(text, /main_uncertainty: the ONE thing/);
+  assert.match(text, /Most ordinary plates are "none"/);
+  assert.match(text, /household_measure \(every item\)/);
+  assert.match(text, /when main_uncertainty is "fat", do not add a guess for hidden fat/);
+});
+
+test("gainplate: finalize ordnet die Rückfrage ein", () => {
+  const high = finalizeMeal({ is_food: true, confidence: "high", main_uncertainty: "portion", items: [{ name: "Apfel", grams: 150, protein_g: 0, carbs_g: 20, fat_g: 0 }], total: {} }) as any;
+  assert.equal(high.main_uncertainty, "none");
+  assert.equal(high.items[0].household_measure, "");
+  const odd = finalizeMeal({ is_food: true, confidence: "medium", main_uncertainty: "sauce", items: [], total: {} }) as any;
+  assert.equal("main_uncertainty" in odd, false);
+  const kept = finalizeMeal({ is_food: true, confidence: "medium", main_uncertainty: "portion", items: [{ name: "Reis", grams: 180, household_measure: "ca. 1 Tasse gekocht", protein_g: 4, carbs_g: 50, fat_g: 0 }], total: {} }) as any;
+  assert.equal(kept.main_uncertainty, "portion");
+  assert.equal(kept.items[0].household_measure, "ca. 1 Tasse gekocht");
+  const none = finalizeMeal({ is_food: false, main_uncertainty: "fat", items: [], total: {} }) as any;
+  assert.equal(none.main_uncertainty, "none");
+});

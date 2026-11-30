@@ -20,6 +20,9 @@ struct MealResultView: View {
     @State private var portion: Double = ScreenshotSupport.portion ?? 1
     @State private var name: String = ""
     @State private var fat: HiddenFat?
+    /// Die eine Rückfrage je Teller (Portion oder Fett): offen, beantwortet oder übersprungen.
+    @State private var questionState: QuestionState = .open
+    @State private var portionAnswer: PortionAnswer?
     @State private var excluded: Set<Int> = []
     @State private var saved = false
     /// Gewählte Zugaben („Teller aufwerten“), werden beim Speichern als eigene Einträge angelegt.
@@ -35,8 +38,10 @@ struct MealResultView: View {
     @AppStorage(FoodExclusion.storageKey) private var exclusionsRaw = ""
 
     private var confidence: Confidence { Confidence(analysis.confidence) }
-    /// Angezeigte Stufe, passend zur Breite der Spanne (gemischte Gerichte eine Stufe tiefer).
-    private var shownConfidence: Confidence { MealEstimate.shown(confidence, mixedDish: analysis.mixedDish) }
+    /// Welche eine Frage dieser Teller bekommt (oder keine).
+    private var question: PlateQuestion { PlateQuestion.pick(for: analysis) }
+    /// Angezeigte Stufe, passend zur Breite der Spanne: ohne Antwort auf die Frage „niedrig“ statt „mittel“.
+    private var shownConfidence: Confidence { span.shown }
 
     /// Posten, die der Nutzer nicht abgewählt hat.
     private var includedItems: [MealItem] {
@@ -62,19 +67,17 @@ struct MealResultView: View {
         )
     }
 
-    private var range: (low: Double, high: Double) {
-        MealEstimate.range(kcal: scaled.kcal, confidence: confidence, mixedDish: analysis.mixedDish)
+    private var span: PlateSpan {
+        MealEstimate.plateSpan(kcal: scaled.kcal, protein: scaled.protein, confidence: confidence,
+                               mixedDish: analysis.mixedDish, question: question, state: questionState)
     }
 
-    private var proteinRange: (low: Double, high: Double) {
-        MealEstimate.proteinRange(protein: scaled.protein, confidence: confidence, mixedDish: analysis.mixedDish)
-    }
+    private var range: (low: Double, high: Double) { (span.low, span.high) }
 
-    /// Große Unsicherheit (Mischgericht oder obere Grenze mindestens doppelt so hoch wie die untere): Dann steht die
-    /// Fett-Frage direkt unter der Schätzung, noch vor dem Portionsregler (Urteil Astra 2, Punkt 4).
-    private var isVeryUnsure: Bool {
-        MealEstimate.isVeryUnsure(low: range.low, high: range.high, mixedDish: analysis.mixedDish)
-    }
+    private var proteinRange: (low: Double, high: Double) { (span.proteinLow, span.proteinHigh) }
+
+    /// Frage noch offen: Spanne blasser zeigen, bis die Antwort (oder „Weiß ich nicht“) kommt.
+    private var questionOpen: Bool { question != .none && questionState == .open }
 
     var body: some View {
         ZStack {
@@ -84,12 +87,15 @@ struct MealResultView: View {
         .screenBackground()
         .onAppear {
             name = analysis.mealName
-            if analysis.hiddenFat == "unlikely" { fat = HiddenFat.none }
         }
         .onChange(of: analysis) { _, new in
-            // Nach „Ergänzen und neu auswerten“: neue Posten, Auswahl zurücksetzen.
+            // Nach „Ergänzen und neu auswerten“: neue Posten, Auswahl und Rückfrage zurücksetzen (die Frage kann eine andere sein).
             name = new.mealName
             excluded = []
+            questionState = .open
+            fat = nil
+            if portionAnswer != nil { portion = 1 }
+            portionAnswer = nil
         }
         .sheet(isPresented: $showCorrection) {
             CorrectionSheet(
@@ -115,14 +121,27 @@ struct MealResultView: View {
                         .multilineTextAlignment(.center)
                     // Kalorien und Eiweiß gleich gebaut, ohne Punkt (der sah wie ein Regler aus); der echte Regler
                     // für die Portion steht direkt darunter (Urteil Runde 1, Punkte 1 und 2).
-                    EstimateRange(
-                        low: range.low, high: range.high, typical: MealEstimate.rounded(scaled.kcal),
-                        caption: T("result.range.caption"), style: .text, format: { "\($0.whole) kcal" }
-                    )
-                    EstimateRange(
-                        low: proteinRange.low, high: proteinRange.high, typical: scaled.protein.rounded(),
-                        caption: T("result.protein.caption"), style: .text, format: { "\($0.whole) g" }
-                    )
+                    Group {
+                        EstimateRange(
+                            low: range.low, high: range.high, typical: MealEstimate.rounded(scaled.kcal),
+                            caption: T("result.range.caption"), style: .text, format: { "\($0.whole) kcal" }
+                        )
+                        EstimateRange(
+                            low: proteinRange.low, high: proteinRange.high, typical: scaled.protein.rounded(),
+                            caption: T("result.protein.caption"), style: .text, format: { "\($0.whole) g" }
+                        )
+                    }
+                    // Bis zur Antwort blasser: die breite Spanne gilt, solange die Frage offen ist (Prüfer-Bedingung).
+                    .opacity(questionOpen ? 0.5 : 1)
+                    if questionOpen {
+                        Label(T("q.open.hint"), systemImage: "arrow.down.circle")
+                            .font(.footnote).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    // Die eine Frage steht direkt unter der Spanne, vor der Zahl fürs Tagebuch: Bei „niedrig“ zuerst
+                    // die Frage, nicht eine geratene Zahl (früher nur bei großer Unsicherheit die Fett-Frage hier).
+                    questionCard
                     // Ohne Haken und in normaler Textfarbe: eine unbestätigte Zahl ist kein Messwert (Urteil Astra 2, Punkt 4).
                     Text(T("result.counted", MealEstimate.rounded(scaled.kcal).whole, scaled.protein.whole))
                         .font(.subheadline.weight(.semibold))
@@ -131,7 +150,6 @@ struct MealResultView: View {
                     // Grund der Unsicherheit direkt unter den Zahlen, damit er bei großer Schrift nicht unter den Knopf rutscht.
                     ConfidenceBadge(shownConfidence, reason: confidenceReason)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                    if isVeryUnsure { fatCard }
                     portionCard
                     if MealEstimate.isWide(low: range.low, high: range.high) {
                         Label(T("result.wide", Int(MealEstimate.rounded(scaled.kcal))), systemImage: "info.circle")
@@ -142,7 +160,6 @@ struct MealResultView: View {
                     SourceNote(.estimated)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                if !isVeryUnsure { fatCard }
                 macroChips
                 // Bei Essstörung kein „iss mehr“: weder Zunehm-Tipp noch „Teller aufwerten“ (G-14).
                 if !analysis.gainTip.isEmpty && Protection.allowsEatMoreNudges(plan: planStore.plan) { tipCard }
@@ -163,6 +180,10 @@ struct MealResultView: View {
         if !analysis.confidenceReason.isEmpty { parts.append(analysis.confidenceReason) }
         if analysis.mixedDish { parts.append(T("result.mixed")) }
         if !analysis.note.isEmpty, analysis.note != analysis.confidenceReason { parts.append(analysis.note) }
+        // Übersprungen: sagen, warum die Spanne breiter ist.
+        if questionState == .skipped {
+            parts.append(question == .fat ? T("q.skipped.fat") : T("q.skipped.portion"))
+        }
         return parts.isEmpty ? nil : parts.joined(separator: " ")
     }
 
@@ -202,6 +223,98 @@ struct MealResultView: View {
             .padding(.top, 8)
     }
 
+    /// Die eine Frage des Tellers, oder nichts.
+    @ViewBuilder
+    private var questionCard: some View {
+        switch question {
+        case .portion: portionQuestionCard
+        case .fat: fatCard
+        case .none: EmptyView()
+        }
+    }
+
+    /// Eine Zeile „Reis: ca. 1 Tasse gekocht (≈ 180 g)“; ohne Alltagsmenge nur die Gramm.
+    private func assumedLine(_ item: MealItem) -> String {
+        let measure = (item.household ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        return measure.isEmpty
+            ? T("q.portion.line.grams", item.name, item.grams.whole)
+            : T("q.portion.line", item.name, measure, item.grams.whole)
+    }
+
+    /// „So viel haben wir angenommen“ und „Wie groß war die Portion?“: klein, mittel (wie angenommen), groß, weiß nicht.
+    /// Nur Alltagswissen als Antwort, nie Gramm oder kcal (Prüfer-Bedingung). Die Antwort setzt den Portionsregler.
+    private var portionQuestionCard: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 10) {
+                if !includedItems.isEmpty {
+                    Text(T("q.portion.assumed")).font(.system(.subheadline, weight: .semibold))
+                    ForEach(Array(includedItems.enumerated()), id: \.offset) { _, item in
+                        Text(assumedLine(item))
+                            .font(.subheadline)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                }
+                HStack(spacing: 8) {
+                    Image(systemName: "fork.knife").foregroundStyle(theme.accent)
+                    Text(T("q.portion.title")).font(.system(.subheadline, weight: .semibold))
+                }
+                HStack(spacing: 8) {
+                    ForEach(PortionAnswer.allCases) { option in
+                        let on = questionState == .answered && portionAnswer == option
+                        Button {
+                            Haptics.tick()
+                            withAnimation(.snappy) {
+                                portionAnswer = option
+                                portion = option.scale
+                                questionState = .answered
+                            }
+                        } label: {
+                            VStack(spacing: 2) {
+                                Text(option.title).font(.system(.subheadline, weight: .semibold))
+                                    .lineLimit(1).minimumScaleFactor(0.7)
+                                Text(option.subtitle)
+                                    .font(.caption2)
+                                    .lineLimit(1).minimumScaleFactor(0.7)
+                                    .opacity(0.8)
+                            }
+                            .frame(maxWidth: .infinity, minHeight: 48)
+                            .foregroundStyle(on ? theme.onAccent : Color.primary)
+                            .background(
+                                on ? AnyShapeStyle(theme.gradient) : AnyShapeStyle(Color.secondary.opacity(0.12)),
+                                in: Capsule()
+                            )
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(on ? .isSelected : [])
+                    }
+                }
+                unknownButton
+            }
+        }
+    }
+
+    /// „Weiß ich nicht“: überspringt die Frage; dann gilt die breitere Spanne „niedrig“ mit Grund.
+    private var unknownButton: some View {
+        let on = questionState == .skipped
+        return Button {
+            Haptics.tick()
+            withAnimation(.snappy) {
+                if question == .fat { fat = nil }
+                if question == .portion, portionAnswer != nil { portion = 1; portionAnswer = nil }
+                questionState = .skipped
+            }
+        } label: {
+            Label(T("fat.unknown"), systemImage: on ? "checkmark.circle.fill" : "circle")
+                .font(.subheadline)
+                .foregroundStyle(on ? AnyShapeStyle(theme.accent) : AnyShapeStyle(.secondary))
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+
     /// „War Öl, Butter oder Soße dabei?“ – das größte Loch jeder Foto-Schätzung (Messlatte B1.1).
     private var fatCard: some View {
         Card {
@@ -215,9 +328,13 @@ struct MealResultView: View {
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 8) {
                     ForEach(HiddenFat.allCases) { option in
+                        let on = questionState == .answered && fat == option
                         Button {
                             Haptics.tick()
-                            withAnimation(.snappy) { fat = option }
+                            withAnimation(.snappy) {
+                                fat = option
+                                questionState = .answered
+                            }
                         } label: {
                             VStack(spacing: 2) {
                                 Text(option.title).font(.system(.subheadline, weight: .semibold))
@@ -226,29 +343,18 @@ struct MealResultView: View {
                                     .opacity(0.8)
                             }
                             .frame(maxWidth: .infinity, minHeight: 48)
-                            .foregroundStyle(fat == option ? theme.onAccent : Color.primary)
+                            .foregroundStyle(on ? theme.onAccent : Color.primary)
                             .background(
-                                fat == option ? AnyShapeStyle(theme.gradient) : AnyShapeStyle(Color.secondary.opacity(0.12)),
+                                on ? AnyShapeStyle(theme.gradient) : AnyShapeStyle(Color.secondary.opacity(0.12)),
                                 in: Capsule()
                             )
                         }
                         .buttonStyle(.plain)
-                        .accessibilityAddTraits(fat == option ? .isSelected : [])
+                        .accessibilityAddTraits(on ? .isSelected : [])
                     }
                 }
-                // „Weiß ich nicht“ lässt die Spanne, wie sie ist (nichts wird dazugerechnet).
-                Button {
-                    Haptics.tick()
-                    withAnimation(.snappy) { fat = nil }
-                } label: {
-                    Label(T("fat.unknown"), systemImage: fat == nil ? "checkmark.circle.fill" : "circle")
-                        .font(.subheadline)
-                        .foregroundStyle(fat == nil ? AnyShapeStyle(theme.accent) : AnyShapeStyle(.secondary))
-                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(fat == nil ? .isSelected : [])
+                // „Weiß ich nicht“ rechnet nichts dazu; die Spanne bleibt dann „niedrig“ (breiter).
+                unknownButton
             }
         }
     }
@@ -465,7 +571,7 @@ struct MealResultView: View {
         // Fester Fuß wächst bei großer Schrift nur begrenzt mit, damit er den Inhalt nicht verdeckt.
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .background(.bar)
-        .task(id: "\(portion)-\(fat?.rawValue ?? "")-\(excluded.count)") { renderShare() }
+        .task(id: "\(portion)-\(fat?.rawValue ?? "")-\(excluded.count)-\(String(describing: questionState))") { renderShare() }
     }
 
     private func renderShare() {

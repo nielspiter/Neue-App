@@ -66,20 +66,110 @@ enum MealEstimate {
         mixedDish || (low > 0 && high >= 2 * low)
     }
 
+    /// Angezeigte Stufe mit Rückfrage (Prüfer-Bedingung): Steht eine Frage aus oder wurde sie mit „Weiß ich nicht“
+    /// übersprungen, zeigt die App statt „mittel“ die breitere Spanne „niedrig“. Erst die Antwort gibt „mittel“ frei.
+    /// „niedrig“ der KI bleibt auch nach einer Antwort „niedrig“; „hoch“ hat nie eine Frage.
+    static func tier(_ confidence: Confidence, mixedDish: Bool, question: PlateQuestion, state: QuestionState) -> Confidence {
+        let c = shown(confidence, mixedDish: mixedDish)
+        guard question != .none, state != .answered, c == .medium else { return c }
+        return .low
+    }
+
+    /// Kalorien- und Eiweiß-Spanne eines Tellers samt angezeigter Stufe; dieselbe Regel für Foto und Text.
+    static func plateSpan(kcal: Double, protein: Double, confidence: Confidence, mixedDish: Bool,
+                          question: PlateQuestion = .none, state: QuestionState = .open) -> PlateSpan {
+        let t = tier(confidence, mixedDish: mixedDish, question: question, state: state)
+        // `t` enthält das gemischte Gericht schon, darum hier ohne `mixedDish`.
+        let k = range(kcal: kcal, confidence: t, mixedDish: false)
+        let p = proteinRange(protein: protein, confidence: t, mixedDish: false)
+        return PlateSpan(low: k.low, high: k.high, proteinLow: p.low, proteinHigh: p.high, shown: t)
+    }
+
     /// Spanne und angezeigte Stufe für eine Antwort der KI (Foto oder Text), gleiche Regel wie im Foto-Ergebnis.
+    /// Ohne Rückfrage (Text-Eintrag): Stufe der KI.
     static func span(for analysis: MealAnalysis) -> (low: Double, high: Double, shown: Confidence) {
-        let c = Confidence(analysis.confidence)
-        let r = range(kcal: analysis.total.kcal, confidence: c, mixedDish: analysis.mixedDish)
-        return (r.low, r.high, shown(c, mixedDish: analysis.mixedDish))
+        let s = plateSpan(kcal: analysis.total.kcal, protein: analysis.total.protein,
+                          confidence: Confidence(analysis.confidence), mixedDish: analysis.mixedDish)
+        return (s.low, s.high, s.shown)
     }
 
     /// Eiweiß-Spanne für eine Antwort der KI (Foto oder Text), gleiche Regel wie im Foto-Ergebnis.
     static func proteinSpan(for analysis: MealAnalysis) -> (low: Double, high: Double) {
-        proteinRange(protein: analysis.total.protein, confidence: Confidence(analysis.confidence), mixedDish: analysis.mixedDish)
+        let s = plateSpan(kcal: analysis.total.kcal, protein: analysis.total.protein,
+                          confidence: Confidence(analysis.confidence), mixedDish: analysis.mixedDish)
+        return (s.proteinLow, s.proteinHigh)
     }
 
     /// Gespeichert und angezeigt wird der wahrscheinlichste Wert, auf 10 kcal gerundet (keine Scheingenauigkeit).
     static func rounded(_ kcal: Double) -> Double { (kcal / 10).rounded() * 10 }
+}
+
+/// Spanne eines Tellers: Kalorien, Eiweiß und die Stufe, die dazu angezeigt und gespeichert wird.
+struct PlateSpan: Equatable {
+    let low: Double
+    let high: Double
+    let proteinLow: Double
+    let proteinHigh: Double
+    let shown: Confidence
+}
+
+/// Die eine Rückfrage je Teller (Prüfer: höchstens eine, mit einem Tippen, immer mit „Weiß ich nicht“).
+enum PlateQuestion: String, Equatable {
+    case portion, fat, none
+
+    /// Welche Frage die App stellt. Die KI nennt die größte Unsicherheit (`main_uncertainty`). „hoch“ bekommt keine Frage.
+    /// „niedrig“ bekommt immer eine (sonst die Portion), damit statt einer geratenen Zahl die Frage dasteht.
+    /// Ältere Antworten ohne das Feld: wie früher die Fett-Frage, außer Fett ist unwahrscheinlich.
+    static func pick(for analysis: MealAnalysis) -> PlateQuestion {
+        guard analysis.isFood else { return .none }
+        let c = MealEstimate.shown(Confidence(analysis.confidence), mixedDish: analysis.mixedDish)
+        if c == .high { return .none }
+        let picked: PlateQuestion
+        switch analysis.mainUncertainty {
+        case "portion"?: picked = .portion
+        case "fat"?: picked = .fat
+        case "none"?: picked = .none
+        default: picked = analysis.hiddenFat == "unlikely" ? .none : .fat
+        }
+        if picked == .none && c == .low { return .portion }
+        return picked
+    }
+}
+
+/// Stand der Rückfrage: offen, beantwortet oder mit „Weiß ich nicht“ übersprungen. Offen und übersprungen zählen gleich.
+enum QuestionState: Equatable {
+    case open, answered, skipped
+}
+
+/// Antwort auf „Wie groß war die Portion?“. „Mittel“ heißt: so, wie die KI es angenommen hat.
+/// Die Antwort setzt den Portionsregler: klein ¾ ×, mittel 1 ×, groß 1¼ × (Viertel-Schritte des Reglers).
+enum PortionAnswer: String, CaseIterable, Identifiable {
+    case small, medium, large
+    var id: String { rawValue }
+
+    var scale: Double {
+        switch self {
+        case .small: return 0.75
+        case .medium: return 1
+        case .large: return 1.25
+        }
+    }
+
+    var title: String {
+        switch self {
+        case .small: return T("q.portion.small")
+        case .medium: return T("q.portion.medium")
+        case .large: return T("q.portion.large")
+        }
+    }
+
+    var subtitle: String {
+        switch self {
+        case .small: return T("q.portion.small.sub")
+        case .medium: return T("q.portion.medium.sub")
+        case .large: return T("q.portion.large.sub")
+        }
+    }
 }
 
 /// Portion als Vielfaches der fotografierten Menge: „1½ ×“ statt „150 %“ (Urteil Astra 2, Punkt 4).

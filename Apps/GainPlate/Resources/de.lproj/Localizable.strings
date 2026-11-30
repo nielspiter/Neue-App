@@ -1003,3 +1003,18 @@
 "step.eggwrap.2" = "Öl in einer Pfanne erhitzen und die Eier unter Rühren stocken lassen.";
 "step.eggwrap.3" = "Den Wrap kurz in der Pfanne erwärmen.";
 "step.eggwrap.4" = "Rührei und Käse daraufgeben und einrollen.";
+
+/* Die eine Rückfrage je Teller (G-15-Hebel 1) */
+"q.portion.assumed" = "So viel haben wir angenommen:";
+"q.portion.line" = "%1$@: %2$@ (≈ %3$@ g)";
+"q.portion.line.grams" = "%1$@: ≈ %2$@ g";
+"q.portion.title" = "Wie groß war die Portion?";
+"q.portion.small" = "Klein";
+"q.portion.medium" = "Mittel";
+"q.portion.large" = "Groß";
+"q.portion.small.sub" = "weniger";
+"q.portion.medium.sub" = "wie angenommen";
+"q.portion.large.sub" = "mehr";
+"q.open.hint" = "Eine Antwort auf die Frage unten macht die Spanne enger.";
+"q.skipped.portion" = "Ohne Angabe zur Portion bleibt die Spanne breiter.";
+"q.skipped.fat" = "Ohne Angabe zu Öl, Butter oder Soße bleibt die Spanne breiter.";
