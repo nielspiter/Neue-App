@@ -333,3 +333,7 @@ Auftrag des Inhabers (16:17 und 16:20 UTC). Eigene Analyse `docs/design/VORBILDE
 `strategie-ux-1.md` (0,29 $). Zusammengeführt in `docs/design/PREMIUM_LEITFADEN.md` Fassung 2: Kernablauf lückenlos (A1 bis A12),
 System mit Startwerten, Feinschliff, Signatur-Moment „Teller-Etikett“, Verbotsliste, 30 Abnahme-Fragen. Nicht gefolgt: Kamera aus der
 Menüleiste, Streichen von Plan/Rezepten/Abzeichen, Fragebogen ganz nach hinten, Spanne klein. OpenAI heute gesamt etwa 3,05 $.
+
+## 30.11.2026 17:10 UTC: ganzes MacroFactor-Video an das zweite Modell
+
+Auf Wunsch des Inhabers das ganze Video lückenlos (1.075 Bilder gezogen, 313 nach Entfernen der Dubletten, Rechtstexte und privaten Inhalte) in acht Paketen ausgewertet, dann Gesamturteil gegen das GainPlate-Soll (video-macrofactor-1.md, 4,67 $). Stellungnahme: stellungnahme-vollvideo-1.md, neue Pflichtpunkte G-24 bis G-33, fünf Entscheidungen für den Inhaber. Neu: qa/video/bilder.py und Workflow video-bilder.yml (Bilder nur verschlüsselt), Video-Modus in qa/gegenlesen.py.
