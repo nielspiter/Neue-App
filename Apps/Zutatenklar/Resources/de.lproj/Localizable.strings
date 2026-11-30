@@ -165,7 +165,7 @@
 "note.partial" = "Die Liste war nicht vollständig lesbar. Deshalb höchstens „fraglich“.";
 "note.meat_dairy" = "Fleisch und Milch zusammen in einem Produkt.";
 "note.kosher" = "Koscher hängt auch von Herstellung und Aufsicht ab. Das belegt nur ein Siegel (Hechscher).";
-"verdict.fits" = "passt";
+"verdict.fits" = "nichts Fragliches";
 "verdict.unclear" = "fraglich";
 "verdict.conflicts" = "passt nicht";
 "rule.disputed" = "wird unterschiedlich gesehen";

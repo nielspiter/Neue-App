@@ -12,7 +12,7 @@ extension Verdict {
     }
 }
 
-/// Stufe als Zeichen + Wort.
+/// Stufe als Zeichen + Wort; der günstige Fall heißt „nichts Fragliches“, nie pauschal „passt“ (A12).
 struct VerdictMark: View {
     @Environment(\.theme) private var theme
     let verdict: Verdict
