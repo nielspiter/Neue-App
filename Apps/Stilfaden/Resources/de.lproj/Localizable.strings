@@ -263,12 +263,8 @@
 "today.empty.title" = "Noch zu wenig im Schrank";
 "today.empty.body" = "Für Vorschläge brauche ich mindestens ein Oberteil und eine Hose oder einen Rock, oder ein Kleid, das zum Wetter passt.";
 "today.empty.closet" = "Zum Schrank";
-"today.check.title" = "Outfit checken";
-"today.check.sub" = "Foto machen, Rückmeldung und Tipps bekommen";
 "today.check.free" = "Noch %d Gratis-Checks";
 "today.looks" = "Deine Looks";
-"piece.meta" = "%@ · %d× getragen";
-"piece.meta.cost" = "%@ · %@ pro Tragen";
 "reason.colors" = "Farben harmonieren";
 "reason.occasion" = "Passt zum Anlass";
 "reason.sleeper" = "Weckt einen Schläfer";
@@ -284,8 +280,6 @@
 "closet.sort.most" = "Am meisten getragen";
 "closet.sort.least" = "Am wenigsten getragen";
 "closet.sort.cost" = "Teuerste pro Tragen";
-"closet.empty.title" = "Dein Schrank ist noch leer";
-"closet.empty.body" = "Fotografiere ein Teil oder checke ein Outfit: erkannte Teile landen hier.";
 "detail.wear" = "Heute getragen";
 "detail.worn.today" = "Heute eingetragen";
 "detail.section.piece" = "Teil";
@@ -382,9 +376,6 @@
 "item.conf.sure" = "Sicher erkannt";
 "item.conf.medium" = "Mittel sicher";
 "item.conf.unsure" = "Unsicher, bitte prüfen";
-"today.match.strong" = "Sehr stimmig";
-"today.match.good" = "Stimmig";
-"today.match.ok" = "Geht gut zusammen";
 "today.gap.shoes" = "Lücke: keine passenden Schuhe im Schrank";
 "today.gap.coat" = "Lücke: keine Jacke im Schrank";
 "scan.privacy" = "Das Foto, die Namen deiner Teile, Anlass, Wetter und deine Antworten zu Stil, Farben und Ziel werden zur Auswertung kurz übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Dein Schrank, dein Verlauf und deine Ergebnisse bleiben auf dem iPhone.";

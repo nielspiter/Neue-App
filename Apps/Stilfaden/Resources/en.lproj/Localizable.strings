@@ -263,12 +263,8 @@
 "today.empty.title" = "Not enough in your closet yet";
 "today.empty.body" = "For suggestions I need at least a top and bottoms, or a dress, that suit the weather.";
 "today.empty.closet" = "Go to closet";
-"today.check.title" = "Check outfit";
-"today.check.sub" = "Take a photo, get feedback and tips";
 "today.check.free" = "%d free checks left";
 "today.looks" = "Your looks";
-"piece.meta" = "%@ · worn %d×";
-"piece.meta.cost" = "%@ · %@ per wear";
 "reason.colors" = "Colours match";
 "reason.occasion" = "Fits the occasion";
 "reason.sleeper" = "Wakes a sleeper";
@@ -284,8 +280,6 @@
 "closet.sort.most" = "Most worn";
 "closet.sort.least" = "Least worn";
 "closet.sort.cost" = "Highest cost per wear";
-"closet.empty.title" = "Your closet is empty";
-"closet.empty.body" = "Photograph a piece or check an outfit: spotted pieces land here.";
 "detail.wear" = "Worn today";
 "detail.worn.today" = "Logged today";
 "detail.section.piece" = "Piece";
@@ -382,9 +376,6 @@
 "item.conf.sure" = "Clearly recognised";
 "item.conf.medium" = "Fairly sure";
 "item.conf.unsure" = "Unsure, please check";
-"today.match.strong" = "Spot on";
-"today.match.good" = "Works well";
-"today.match.ok" = "Goes together";
 "today.gap.shoes" = "Gap: no matching shoes in your closet";
 "today.gap.coat" = "Gap: no coat in your closet";
 "scan.privacy" = "The photo, the names of your pieces, occasion, weather and your answers on style, colours and goal are sent briefly for the analysis, not stored by us and not used for training; the AI service may keep requests briefly. Your closet, history and results stay on the iPhone.";
