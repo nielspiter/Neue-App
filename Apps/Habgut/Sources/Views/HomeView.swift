@@ -147,7 +147,7 @@ struct RoomRow: View {
                 Text(subtitle(totals)).font(theme.font(.caption)).foregroundStyle(.secondary)
             }
             Spacer()
-            Text(totals.itemCount == 0 ? "–" : totals.all.text)
+            Text(totals.itemCount == 0 ? "–" : totals.allText)
                 .font(theme.font(.subheadline, weight: .semibold))
                 .multilineTextAlignment(.trailing)
             Image(systemName: "chevron.right").font(.caption).foregroundStyle(.tertiary).accessibilityHidden(true)

@@ -11,7 +11,7 @@ struct ClaimView: View {
 
     @State private var date = Date.now
     @State private var selected: Set<UUID> = []
-    @State private var shared: SharedFile?
+    @State private var previewed: SharedFile?
 
     private var chosenItems: [Item] { rooms.flatMap(\.items).filter { selected.contains($0.id) } }
     private var totals: Totals { Totals(items: chosenItems) }
@@ -57,13 +57,16 @@ struct ClaimView: View {
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 6) {
                 if !chosenItems.isEmpty {
-                    Text(T("claim.summary", "\(totals.itemCount)", totals.all.text))
+                    Text(T("claim.summary", "\(totals.itemCount)", totals.allText))
                         .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                    if let open = totals.openNote {
+                        Text(open).font(theme.font(.footnote)).foregroundStyle(.orange)
+                    }
                 }
                 Button(T("claim.create")) {
                     let sections = Export.sections(rooms: rooms, only: selected)
                     if let url = Export.writePDF(kind: .claim(date: date), sections: sections, check: nil) {
-                        shared = SharedFile(url: url)
+                        previewed = SharedFile(url: url)
                         badges.evaluate("exported", when: true)
                     }
                 }
@@ -74,7 +77,14 @@ struct ClaimView: View {
             .padding(.vertical, 8)
             .background(.bar)
         }
-        .shareSheet($shared)
+        .pdfPreview($previewed)
+        .onAppear {
+            // Nur für automatische Bildschirmfotos (`-openClaim YES`): drei Stücke aus dem Wohnzimmer als betroffen zeigen.
+            if UserDefaults.standard.bool(forKey: "openClaim"), selected.isEmpty,
+               let room = rooms.max(by: { $0.items.count < $1.items.count }) {
+                selected = Set(room.sortedItems.prefix(3).map(\.id))
+            }
+        }
     }
 
     private func toggle(_ id: UUID) {

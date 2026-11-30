@@ -171,6 +171,8 @@ final class Item {
     var serial: String = ""
     var serialHint: String = ""
     var quantity: Int = 1
+    /// false, solange die Anzahl nur aus dem Foto gezählt ist („etwa 60 Bücher“); jede Änderung durch den Nutzer bestätigt sie.
+    var quantityConfirmed: Bool = true
     var conditionRaw: String = "good"
     /// KI-Schätzung des Neuwerts je Stück.
     var aiLow: Double = 0
@@ -203,6 +205,7 @@ final class Item {
         self.init(name: detected.name, category: detected.kind)
         brandModel = detected.brandModel
         quantity = detected.count
+        quantityConfirmed = detected.count <= 1
         conditionRaw = ItemCondition(rawValue: detected.condition)?.rawValue ?? ItemCondition.good.rawValue
         aiLow = max(0, min(detected.newValueLow, detected.newValueHigh))
         aiHigh = max(0, max(detected.newValueLow, detected.newValueHigh))

@@ -22,9 +22,17 @@ struct RoomResultView: View {
     @State private var roomID: UUID?
     @State private var expanded: Int?
     @State private var prepared = false
+    /// Vom Nutzer berichtigte oder bestätigte Anzahl je Vorschlag.
+    @State private var counts: [Int: Int] = [:]
 
+    /// Vorschlag mit der Anzahl, die der Nutzer gesehen und ggf. berichtigt hat.
+    private func item(_ index: Int) -> DetectedItem {
+        var item = analysis.items[index]
+        if let count = counts[index] { item.quantity = count }
+        return item
+    }
     private var chosen: [DetectedItem] {
-        analysis.items.enumerated().filter { selected.contains($0.offset) }.map(\.element)
+        analysis.items.indices.filter { selected.contains($0) }.map(item)
     }
     private var chosenRange: ValueRange { chosen.reduce(ValueRange.zero) { $0 + $1.range } }
     private var room: Room? { rooms.first { $0.id == roomID } }
@@ -69,8 +77,8 @@ struct RoomResultView: View {
                 header
                 roomPicker
                 VStack(spacing: 0) {
-                    ForEach(Array(analysis.items.enumerated()), id: \.offset) { index, item in
-                        row(index: index, item: item)
+                    ForEach(analysis.items.indices, id: \.self) { index in
+                        row(index: index, item: item(index))
                         if index < analysis.items.count - 1 { Divider().padding(.leading, 52) }
                     }
                 }
@@ -95,7 +103,6 @@ struct RoomResultView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(20)
-            .padding(.bottom, 120)
         }
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 8) {
@@ -106,7 +113,10 @@ struct RoomResultView: View {
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 8)
-            .background(Color(uiColor: .systemBackground).opacity(0.95))
+            .frame(maxWidth: .infinity)
+            // Eigene Leiste mit Trennlinie: der Knopf liegt nicht über einer Zeile.
+            .background(.bar)
+            .overlay(alignment: .top) { Divider() }
         }
     }
 
@@ -121,12 +131,13 @@ struct RoomResultView: View {
             VStack(alignment: .leading, spacing: 6) {
                 if isDemo { DemoPill() }
                 Text(T("result.title", "\(analysis.items.count)")).font(theme.heading(.title2))
-                Text(T("result.selected", chosenRange.text)).font(theme.font(.subheadline, weight: .semibold))
+                Text(T("result.selected", chosenRange.isZero ? Euro.euro(0) : chosenRange.text(approximate: true))).font(theme.font(.subheadline, weight: .semibold))
                 HStack(spacing: 8) {
                     SourceTag(source: .estimated)
                     ConfidenceTag(level: analysis.level)
                 }
-                Text(T("result.tap")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                Text(T("result.tap.sure")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
@@ -169,9 +180,22 @@ struct RoomResultView: View {
                 .accessibilityLabel(isOn ? T("result.a11y.on", item.name) : T("result.a11y.off", item.name))
 
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(item.count > 1 ? "\(item.count) × \(item.name)" : item.name)
+                    Text(item.name)
                         .font(theme.font(.body, weight: .semibold))
                         .foregroundStyle(isOn ? .primary : .secondary)
+                    if item.count > 1 {
+                        // Aus dem Foto gezählt: „etwa 60“, antippen zum Berichtigen.
+                        Button {
+                            withAnimation(.snappy) { expanded = index }
+                        } label: {
+                            Label(counts[index] == nil ? T("qty.about.short", "\(item.count)") : T("qty.exact", "\(item.count)"),
+                                  systemImage: counts[index] == nil ? "number.circle" : "checkmark.circle")
+                                .font(theme.font(.caption, weight: .semibold))
+                        }
+                        .buttonStyle(.plain)
+                        .foregroundStyle(theme.accent)
+                        .accessibilityHint(T("qty.a11y"))
+                    }
                     Text(item.brandModel.isEmpty ? T("result.nobrand") : item.brandModel)
                         .font(theme.font(.caption)).foregroundStyle(.secondary)
                     HStack(spacing: 8) {
@@ -185,7 +209,7 @@ struct RoomResultView: View {
                 }
                 Spacer(minLength: 8)
                 VStack(alignment: .trailing, spacing: 2) {
-                    Text(item.range.isZero ? "–" : item.range.text)
+                    Text(item.range.isZero ? "–" : item.range.text(approximate: true))
                         .font(theme.font(.subheadline, weight: .semibold))
                         .multilineTextAlignment(.trailing)
                     Button {
@@ -200,6 +224,16 @@ struct RoomResultView: View {
             }
             if expanded == index {
                 VStack(alignment: .leading, spacing: 4) {
+                    if item.count > 1 || counts[index] != nil {
+                        Stepper(T("qty.correct", "\(item.count)"), value: Binding(
+                            get: { counts[index] ?? analysis.items[index].count },
+                            set: { counts[index] = max(1, $0) }
+                        ), in: 1...999)
+                        .font(theme.font(.subheadline))
+                        Button(T("qty.confirm")) { counts[index] = item.count }
+                            .font(theme.font(.caption, weight: .semibold))
+                            .disabled(counts[index] != nil)
+                    }
                     Text(item.reason).font(theme.font(.footnote))
                     if item.isValuable { Text(T("result.valuable.hint")).font(theme.font(.footnote)).foregroundStyle(.secondary) }
                     if !item.serialHint.isEmpty {
@@ -222,7 +256,8 @@ struct RoomResultView: View {
     private func prepare() {
         guard !prepared else { return }
         prepared = true
-        selected = Set(analysis.items.indices)
+        // Nur „sicher erkannt“ ist vorab angehakt; „recht sicher“ und „unsicher“ hakt der Nutzer einzeln ab (Messlatte Nr. 37).
+        selected = ResultSelection.initial(analysis.items)
         if let target {
             roomID = target.id
         } else if let match = rooms.first(where: { $0.kind == analysis.room }) {
@@ -241,8 +276,10 @@ struct RoomResultView: View {
             context.insert(destination)
         }
         let photo = images.first.flatMap { Photo.small($0) }
-        for detected in chosen {
-            let item = Item(detected: detected, photo: photo)
+        for index in analysis.items.indices where selected.contains(index) {
+            let item = Item(detected: self.item(index), photo: photo)
+            // Angesehene oder berichtigte Anzahl gilt als bestätigt.
+            if counts[index] != nil { item.quantityConfirmed = true }
             context.insert(item)
             item.room = destination
         }
@@ -271,5 +308,14 @@ enum Photo {
             image.draw(in: CGRect(origin: .zero, size: size))
         }
         return resized.jpegData(compressionQuality: 0.75)
+    }
+}
+
+/// Was nach dem Foto vorab angehakt ist.
+enum ResultSelection {
+    /// Nur sicher erkannte Vorschläge; alles andere bleibt offen, bis der Nutzer es einzeln bestätigt,
+    /// und zählt bis dahin in keine Summe.
+    static func initial(_ items: [DetectedItem]) -> Set<Int> {
+        Set(items.indices.filter { items[$0].level == .high })
     }
 }
