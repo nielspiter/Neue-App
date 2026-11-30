@@ -66,8 +66,8 @@ Wochen-Begleiter, Bauchfotos, Tritte | ? | 2 | ? | 2 | ? | Bewusst nicht: dafür
 ## Verlauf und Weitergeben
 Verlauf aller Prüfungen | 3 „Meine Checks“ | 2 | 2 | ? | ? | Verlauf mit Filter, ohne Netz lesbar | u |
 Merkliste für Restaurant und Einkauf | 0 | ? | 0 | ? | ? | „Für später merken“ aus Ergebnis und Liste | o | In funktionen/Bauchgefuehl.md als eigenes Obendrauf geplant, nicht gebaut
-Ergebnis teilen | 0 | ? | 0 | ? | ? | Text an Partner oder Hebamme | u |
-Verlauf als Text weitergeben | ? | ? | ? | ? | ? | Ganzer Verlauf als Text, ohne Fotos | u |
+Ergebnis teilen | 0 | ? | 0 | ? | ? | Text an Partner oder Hebamme | g | Teilen-Knopf gebaut; Übergabe an andere Apps nur am iPhone prüfbar
+Verlauf als Text weitergeben | ? | ? | ? | ? | ? | Ganzer Verlauf als Text, ohne Fotos | g | Gebaut; Übergabe an andere Apps nur am iPhone prüfbar
 
 # Preis und Bezahlmodell
 ## Preis

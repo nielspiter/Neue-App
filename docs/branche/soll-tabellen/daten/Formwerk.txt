@@ -73,7 +73,7 @@ Rangliste, Vergleich mit anderen | ? | ? | ? | ? | 1 unerwünscht | Bewusst nich
 Verlauf als Zeitleiste | 2 | 2 | 2 | 3 | 2 | Alle Check-ins mit Stufen je Muskelgruppe | u |
 Wochen- und Monats-Rückblick | 2 | ? | ? | 2 Ziel-Übersicht | ? | Rückblick „wie weit gekommen, wie weit noch“ | o | Im Vorlagen-Blatt übernommen, nicht gebaut
 Vergleich als Bild teilen | 2 | ? | 2 | ? | ? | Teilen nur auf Wunsch, als Bild | u |
-Export | ? | ? | ? | ? | ? | Check-ins als Tabelle (CSV), Fotos bleiben auf dem iPhone | u |
+Export | ? | ? | ? | ? | ? | Check-ins als Tabelle für Excel oder Numbers, Fotos bleiben auf dem iPhone | u |
 Apple Health (Gewicht, Training) | 2 | ? | ? | ? | ? | Gewicht aus Health lesen | r | Bisher nicht geplant, neu aufgenommen
 
 # Preis und Bezahlmodell

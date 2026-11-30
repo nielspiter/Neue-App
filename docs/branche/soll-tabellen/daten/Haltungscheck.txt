@@ -13,11 +13,11 @@
 
 # Design und Optik
 ## Erscheinungsbild
-Ergebnis ruhig: ein Hauptfehler oben, Rest dahinter | 3 ein Kasten mit Korrektur | 2 | 3 eine Sache | 2 | 1 | Oben genau ein „Das zuerst ändern“ mit Merksatz | u | Bild „4-ergebnis“
+Ergebnis ruhig: ein Hauptfehler oben, Rest dahinter | 3 ein Kasten mit Korrektur | ? | 3 eine Sache | ? | 1 | Oben genau ein „Das zuerst ändern“ mit Merksatz | u | Bild „4-ergebnis“
 Eigenes Foto mit Skelett und Winkeln | 3 grünes Skelett | ? | ? | 3 live | 1 erkennt Gelenke nicht | Skelett und Winkel auf dem eigenen Foto, Umschalter „Mit Foto / Nur Figur“ | u | Bild „4c-nur-figur“
 Eigenes Gesicht (Farbe, Aufbau) | 1 Oberfläche englisch | ? | ? | ? | ? | Eigene Farbe, Aufbau, Skizze je Übung | g | Urteil von Niels am iPhone steht aus
 ## Tonfall
-Einfache Sprache statt Kraftsport-Sprache | 1 | 2 | 1 | 1 | 1 | Deutsch, einfach, ohne Fachwörter | u |
+Einfache Sprache statt Kraftsport-Sprache | ? | ? | ? | ? | ? | Deutsch, einfach, ohne Fachwörter | u |
 
 # Usability
 ## Einstieg
@@ -28,7 +28,7 @@ Deutsch | 2 Store-Seite, Oberfläche englisch | 2 | 0 | 0 | 0 | Deutsch und Engl
 ## Ablauf
 Wenige Tipper bis zur Korrektur | 2 etwa 3–4 | ? | ? | ? | 1 Einstieg hängt | Übung, Foto oder Video, Ergebnis | y | Tipper nicht gemessen
 Aufnahme-Anleitung je Übung | ? | ? | ? | 2 | ? | Eigene Skizze je Übung, welcher Moment, welche Seite | u |
-Aufstellung prüfen vor der Auswertung | ? | ? | ? | 3 „Setup Checker“ | 0 | Vor dem Senden prüfen, ob die ganze Person von der Seite zu sehen ist | y | Video-Weg ja; Foto-Weg prüft erst die KI, Haken im Kern fehlt
+Aufstellung prüfen vor der Auswertung | ? | ? | ? | 3 „Setup Checker“ | ? | Vor dem Senden prüfen, ob die ganze Person von der Seite zu sehen ist | y | Video-Weg ja; Foto-Weg prüft erst die KI, Haken im Kern fehlt
 Selbstauslöser mit Umriss und Ton | ? | ? | ? | ? | ? | Umriss im Bild, Countdown mit Ton | u | Bild „4e-selbstausloeser“
 Letztes Foto durchscheinend in der Kamera | ? | ? | ? | ? | ? | Gleiche Position wie beim letzten Mal | u | Im Code (Vorlage-Bild im Kern)
 
@@ -36,34 +36,35 @@ Letztes Foto durchscheinend in der Kamera | ? | ? | ? | ? | ? | Gleiche Position
 ## Erkennung
 Erkennung sitzt oder sagt ehrlich ab | ? | 2 „nur was sichtbar ist“ | ? | ? | 1 „funktioniert nicht einmal“ | „Nicht beurteilbar“ als eigenes Ergebnis, zählt nicht | y | Am Code und mit Test; Testreihe mit 20 Fotos je Übung fehlt
 Fehlerbilder stimmen | ? | ? | ? | ? | 1 | Gefundene Fehlerbilder stimmen mit einem Trainer überein | y | Nie gemessen; günstiges Testmodell, Modellwahl vor dem Einreichen
-Winkel ohne Scheingenauigkeit | 1 Zahl auf den Punkt | ? | ? | 2 | 1 | Gerundete Spanne „etwa 75–85°“, Herkunft genannt, nur vom iPhone gerechnet | u | Tests
+Winkel ohne Scheingenauigkeit | 1 Zahl auf den Punkt | ? | ? | ? | ? | Gerundete Spanne „etwa 75–85°“, Herkunft genannt, nur vom iPhone gerechnet | u | Tests
 Sicherheit je Fehlerbild | ? | 2 | ? | ? | ? | „Sicher gesehen“ oder „bitte neu prüfen“ | u | Test
 ## Daten
 Video bleibt auf dem iPhone | 3 | ? | ? | ? | ? | Video wird nur auf dem iPhone ausgewertet; nur ein Standbild geht hinaus | u | Abfang-Test gegen das Datenblatt
-Messung ohne Netz | 3 | ? | ? | 2 live | ? | Winkel und Wiederholungen im Video ohne Netz | u |
+Messung ohne Netz | 3 | ? | ? | ? | ? | Winkel und Wiederholungen im Video ohne Netz | u |
 Alle Daten löschen mit einem Knopf | ? | ? | ? | ? | ? | Löscht Aufnahmen, Tagebuch, Plan | u |
 
 # Funktionsumfang
 ## Aufnehmen
-Video auswerten (aus der Mediathek) | 2 | 2 | 2 | 2 | 2 | iPhone sucht den wichtigen Moment selbst | u |
-Video in der App aufnehmen | 2 | ? | 2 | 2 | ? | Aufnahme bis 20 Sekunden | u |
-Foto reicht (Liegestütz, Plank) | 0 | 0 | 0 | 0 | 0 | Halteübungen per Foto, voll ausgebaut | u | Eigenes
-Standbild aus dem Video an die KI | ? | 2 | 2 | ? | ? | KI-Fehlerliste für genau dieses Standbild | y | Im Code seit Kern-Stand 2954c9a; vom Prüfer nicht eigens belegt
+Video auswerten (aus der Mediathek) | 2 | 2 | 2 | 2 | ? | iPhone sucht den wichtigen Moment selbst | u |
+Video in der App aufnehmen | ? | ? | ? | 2 | ? | Aufnahme bis 20 Sekunden | u |
+Foto reicht (Liegestütz, Plank) | ? | ? | ? | ? | ? | Halteübungen per Foto, voll ausgebaut | u | Eigenes
+Standbild aus dem Video an die KI | ? | ? | ? | ? | ? | KI-Fehlerliste für genau dieses Standbild | y | Im Code seit Kern-Stand 2954c9a; vom Prüfer nicht eigens belegt
 Start und tiefster Punkt getrennt | ? | ? | ? | ? | ? | Zwei Momente bei Kniebeuge und Kreuzheben | u |
-Übungen | 2 | 2 | 2 | 3 13 Übungen | 2 | Kniebeuge, Kreuzheben, Liegestütz, Plank, Ausfallschritt, Schulterdrücken | u |
+Übungen | ? | ? | ? | 3 13 Übungen | ? | Kniebeuge, Kreuzheben, Liegestütz, Plank, Ausfallschritt, Schulterdrücken | u |
 ## Rückmeldung
-Fehler benennen und Moment zeigen | 2 | 2 Hinweise mit Zeitmarke | 3 markiert den Moment | 2 | 1 | Höchstens drei Fehlerbilder, „Beurteilt: tiefster Punkt“, Zeitmarke im Video | u |
+Fehler benennen und Moment zeigen | 2 | 2 Hinweise mit Zeitmarke | 3 markiert den Moment | ? | 1 | Höchstens drei Fehlerbilder, „Beurteilt: tiefster Punkt“, Zeitmarke im Video | u |
 Eine Sache für den nächsten Satz | 3 | ? | 3 | ? | ? | Merksatz-Karte, groß | u |
 Merksatz vorlesen | ? | ? | ? | ? | ? | Vorlesen ohne Netz | u | Im Code
 Kniebeuge: „Tiefe erreicht: ja, knapp, nein“ | ? | ? | ? | ? | ? | Erste Zeile bei der Kniebeuge, neutral in Grau | u | Test; Vorbild SquatEye
-Messwerte je Wiederholung | 3 Balken je Wiederholung | ? | ? | 3 | 2 | Wiederholungen zählen, Winkel je Wiederholung als Balken | y | Wiederholungen werden gezählt; Werte je Wiederholung fehlen (Übernahme-Liste Nr. 4)
+Messwerte je Wiederholung | 3 Balken je Wiederholung | ? | ? | 3 | 1 zählt fehlerhaft | Wiederholungen zählen, Winkel je Wiederholung als Balken | y | Wiederholungen werden gezählt; Werte je Wiederholung fehlen (Übernahme-Liste Nr. 4)
 Im Video an die beurteilte Stelle springen | ? | 2 | 3 Notiz an der Sekunde | ? | ? | Antippen der Zeitmarke spielt das Video an dieser Stelle ab | o | Übernahme-Liste Nr. 4; heute nur die Zeitmarke als Zahl
 Rückfrage zum Ergebnis | ? | ? | ? | ? | ? | „Frag nach“, Antwort oben im Ergebnis | u |
 Übung nachträglich ändern | ? | ? | ? | ? | ? | „Andere Übung“ im Ergebnis, neue Auswertung | u |
 „Mit dieser Korrektur erneut filmen“ | 3 | ? | 2 | ? | ? | Knopf im Ergebnis, danach Vergleich vorher und nachher | u |
-Punktzahl oder Rang | 2 0 bis 100 | 2 Formscore | 0 | ? | 1 Rang in Prozent | Bewusst nicht: keine Note für den Menschen | x |
+Punktzahl oder Rang | 2 0 bis 100 | 2 Formscore | ? | ? | 1 Rang in Prozent | Bewusst nicht: keine Note für den Menschen | x |
 Live-Auswertung beim Training | ? | ? | ? | 2 Skelett live | 1 | Bewusst nicht: fehleranfällig, anderes Produkt | x |
 Aussagen zu Verletzungen | ? | ? | ? | 1 | ? | Bewusst nicht: Apple-Regel 1.4.1; nur „bei Schmerz abbrechen“ | x |
+Andere Sportarten (Laufen, Golf, Tennis) | 2 Laufen | ? | ? | ? | ? | Bewusst nicht: anderes Produkt, wir bleiben bei sechs Kraftübungen | x |
 ## Üben
 Korrektur-Plan mit Übungen | 2 Korrektur-Pläne | ? | ? | ? | ? | Reiter „Üben“, Wochenziel, Fahrplan 4 Wochen | u |
 Trainings-Tagebuch (Gewicht, Wiederholungen, Notiz) | 3 Trainingsbuch, Bestwerte | ? | 2 | ? | ? | Notiz, Gewicht und Wiederholungen je Aufnahme | u |
@@ -72,10 +73,10 @@ Gewichts-Vorschlag, Bestwerte, Muskel-Balance | 3 | ? | ? | ? | ? | Bewusst nich
 # Drumherum
 ## Verlauf und Weitergeben
 Verlauf je Übung | 2 Kurve | ? | 2 Tagebuch | ? | 2 | Liste mit Datum, behobene Fehlerbilder, Säulen | u | Bild „6-verlauf“
-Zwei Aufnahmen nebeneinander | ? | ? | 2 | ? | 0 | Erste und neueste Aufnahme mit Skelett nebeneinander | u |
+Zwei Aufnahmen nebeneinander | ? | ? | ? | ? | ? | Erste und neueste Aufnahme mit Skelett nebeneinander | u |
 Erinnerungen | ? | ? | ? | ? | ? | Täglich üben, samstags neu prüfen, einmalig in 7 Tagen | g | Mitteilungen nur am iPhone prüfbar
-Export | ? | ? | ? | ? | ? | Verlauf als Tabelle (CSV) | u | Test
-Ergebnis teilen | 2 | ? | ? | ? | ? | Ergebnis als Text teilen | u |
+Export | ? | ? | ? | ? | ? | Verlauf als Tabelle zum Weitergeben | u | Test
+Ergebnis teilen | 2 | ? | ? | ? | ? | Ergebnis als Text teilen | g | Teilen-Knopf gebaut; Übergabe an andere Apps nur am iPhone prüfbar
 Ergebnis als Bild-Karte teilen | 2 „Share your score card“ | ? | ? | ? | ? | Bild mit Skelett, Hauptfehler und Merksatz, ohne Note | r | Bisher nicht geplant, neu aufgenommen; niedrige Priorität
 Abzeichen | ? | ? | ? | ? | ? | Abzeichen für behobene Fehlerbilder | u |
 
@@ -84,12 +85,12 @@ Abzeichen | ? | ? | ? | ? | ? | Abzeichen für behobene Fehlerbilder | u |
 Preis im Monat | 7,99 € | 8,99 € | 8,99 € | 6,99 € | 14,99 € | 7,99 € (Vorschlag) | o | Fehlt in PREISE.md; Code-Steckbrief nennt 8,99 €; bei Apple noch nicht angelegt
 Preis im Jahr | 49,99 € | 44,99 € | 89,99 € | 49,99 € | 44,99 € | 39,99 € (Vorschlag) | o | Fehlt in PREISE.md; Steckbrief nennt 32,99 €
 ## Fairness
-Kostenlos testen | ? | 2 | ? | ? | ? | 7 Tage kostenlos, Abbuchungstag sichtbar | u |
+Kostenlos testen | ? | ? | ? | ? | ? | 7 Tage kostenlos, Abbuchungstag sichtbar | u |
 Kein Wochenabo, keine Zusatzkäufe | 1 Wochenabo | 2 | 2 | 1 Einmalkauf 129,99 € | 1 Wochenabo | Nur Monat und Jahr, keine Pakete | u |
 
 # Schutz
 ## Verantwortung
-„Ersetzt keinen Trainer“, bei Schmerz abbrechen | ? | 2 | ? | 1 | ? | Schmerz-Frage, Hinweis statt Tipp, keine medizinische Beratung | u | Bild „4d-schmerz-hinweis“
+„Ersetzt keinen Trainer“, bei Schmerz abbrechen | ? | ? | ? | 1 | ? | Schmerz-Frage, Hinweis statt Tipp, keine medizinische Beratung | u | Bild „4d-schmerz-hinweis“
 
 # Nischen-Zusatznutzen (das rechtfertigt die Spezialisierung)
 ## Ehrliche Technik-Hilfe

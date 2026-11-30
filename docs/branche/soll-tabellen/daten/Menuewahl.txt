@@ -5,7 +5,7 @@
 @text Die Nische ist jung und winzig: Kein Konkurrent hat in Deutschland mehr als 20 Bewertungen, Sterne beweisen hier wenig. Der direkte Gegner ist Menu Order AI (USA, Karte fotografieren, drei Empfehlungen, Bestell-Kniffe, nur Englisch). In Deutschland gibt es MenuWizard (Restaurants in der Nähe mit Passung) und eine Gruppe von Karten-Übersetzern, die erklären, aber nichts empfehlen. Verglichen wird mit dem direkten Gegner (Menu Order AI), der deutschen Restaurant-App (MenuWizard), der deutschen App mit den besten Allergie-Ideen (VikSchewa), dem bestbewerteten deutschen Karten-Übersetzer (Speisekarten Übersetzer App) und der App mit den meisten Einschränkungen (Nellie). Der eigentliche Gegner im Alltag ist ChatGPT mit einem Foto der Karte.
 @punkte 44,6 von 100 (unabhängiger Prüfer, 28.11., damals ohne Bildschirmfotos); seitdem viel gebaut, neue Prüfung steht aus, nicht zum Einreichen freigegeben
 @spalte Menu Order AI | international | 4,6 Sterne (80 USA), geschrieben 4,5 | Woche 2,99–7,99 €, Monat 4,99–9,99 €, Jahr 17,99–34,99 € | Direkter Gegner: drei Empfehlungen, Bestell-Kniffe
-@spalte MenuWizard | Deutschland | 4,9 Sterne (9 DE) | keine Käufe gemeldet | Deutsch, Restaurants in der Nähe mit Passung
+@spalte MenuWizard | Deutschland | 4,9 Sterne (9 DE), geschrieben 4,8 | keine Käufe gemeldet | Deutsch, Restaurants in der Nähe mit Passung
 @spalte VikSchewa | Deutschland | 5,0 Sterne (2 DE) | Reise-Pass 2,99–6,99 €, Monat 7,99 €, Jahr 44,99 € | Versteckte Allergene, Allergie-Pass, Reise-Pass
 @spalte Speisekarten Übersetzer App | Deutschland / international | 4,7 Sterne (20 DE) | 3,99 / 6,99 / 29,99 € | Bester Karten-Übersetzer, mehrere Seiten
 @spalte Nellie | international | 5,0 Sterne (12 USA) | einmalig 9,99 €, Abo 22,99 € | 18 Einschränkungen, Rangliste
@@ -14,8 +14,8 @@
 # Design und Optik
 ## Erscheinungsbild
 Klar, ein Versprechen je Bildschirm | 3 hell, grün, sehr klar | ? | 3 dunkel mit Gold, edel | ? | ? | Ein großer Knopf „Karte fotografieren“, Ergebnis als kurze Liste | g | Bildschirmfotos vorhanden; Urteil von Niels am iPhone steht aus
-Passung als Wort statt Zahl | 2 Stufe „Optimal“ | 1 Prozent | ? | 0 | 1 Punkte | „Passt sehr gut“ mit kleinem Balken | u | Test vorhanden
-Keine erfundenen Bilder der Gerichte | 2 | ? | 1 KI-Bild | ? | ? | Bewusst kein Bild, das anders auf den Tisch kommt | u |
+Passung als Wort statt Zahl | 2 Stufe „Optimal“ | 1 Prozent | ? | ? | 1 Punkte | „Passt sehr gut“ mit kleinem Balken | u | Test vorhanden
+Keine erfundenen Bilder der Gerichte | ? | ? | 1 KI-Bild | ? | ? | Bewusst kein Bild, das anders auf den Tisch kommt | u |
 ## Tonfall
 Nie „sicher“ bei Allergien | ? | ? | 2 | ? | 1 „Safety Score“ | „Ich sortiere vor. Bei Allergien immer das Personal fragen“ | u |
 
@@ -23,7 +23,7 @@ Nie „sicher“ bei Allergien | ? | ? | 2 | ? | 1 „Safety Score“ | „Ich s
 ## Einstieg
 Erste Karte gratis, vor jeder Bezahlseite | 2 gratis ohne Konto | ? | ? | ? | ? | Drei ganze Karten gratis | u |
 Ohne Konto | 2 | ? | ? | ? | ? | Kein Konto | u |
-Kurzer Fragebogen | 3 eine Frage | 2 Ziel einmal sagen | ? | ? | 2 | Begrüßung und zwei Fragen | u |
+Kurzer Fragebogen | 3 eine Frage | 2 Ziel einmal sagen | ? | ? | ? | Begrüßung und zwei Fragen | u |
 Deutsch | 0 | 3 | 3 | 3 | 0 | Deutsch und Englisch | u |
 ## Am Tisch
 Wenige Tipper bis zur Empfehlung | 3 etwa 2–3 | ? | ? | ? | ? | Kamera-Knopf, Foto, Ergebnis | y | Tipper und Zeit noch nicht gemessen
@@ -51,7 +51,7 @@ Ziel aus GainPlate, Ketoblick oder Grünteller übernehmen | 0 | 0 | 0 | 0 | 0 |
 ## Profil und Allergien
 Ziel, Allergien, Abneigungen einmal einstellen | 2 Ziele | 2 vegetarisch, vegan, pescetarisch | 3 29 Zutaten | ? | 3 18 Einschränkungen | Drei Ziele, 15 Einschränkungen mit allen 14 EU-Allergenen, freie „mag ich nicht“-Wörter | u |
 Versteckte Zutat aus dem üblichen Rezept | 0 | 0 | 3 eigener Satz | 0 | ? | „Steht nicht auf der Karte, ist aber oft drin: …“ | u |
-Satz für die Bedienung in der Landessprache, mit Vorlesen | 0 | 0 | 3 Allergie-Pass | 2 Gerichtsnummer | ? | Bestell-Karte mit Übersetzung, Vorlesen, Allergie immer drin | u |
+Satz für die Bedienung in der Landessprache, mit Vorlesen | 0 | 0 | 3 Allergie-Pass | ? | ? | Bestell-Karte mit Übersetzung, Vorlesen, Allergie immer drin | u |
 Bestell-Karte auch ohne Netz | ? | ? | 3 ohne Netz | ? | ? | Gespeicherte Karte zeigt sich ohne Netz | y | Gespeichert im Verlauf; ohne Netz nicht geprüft
 Gericht erklären und übersetzen | ? | ? | 3 | 2 80 Sprachen | ? | Originalname und Übersetzung | u |
 ## Vor dem Hingehen
@@ -59,9 +59,9 @@ Restaurants in der Nähe vorab prüfen | 2 | 3 mit Passung | ? | ? | ? | Später
 Online-Karte vorab auswerten (Link) | 2 | 2 | ? | 2 | ? | Link oder Bildschirmfoto der Webseite auswerten | o | Im Soll als Pflicht neu, nicht gebaut
 Restaurant-Angaben im Ergebnis (Sterne, Entfernung) | 2 | 2 | ? | ? | ? | Name des Lokals mit Entfernung und Öffnungszeit | r | Bisher nicht geplant, neu aufgenommen; niedrige Priorität
 ## Weggelassen
-Kalorien-Tagebuch, Schritte | 2 „Track it“ | 2 Tagebuch | ? | 0 | 0 | Bewusst nicht: das ist GainPlate | x |
-Punkte für Abnehm-Spritzen | 2 | 0 | 0 | 0 | 0 | Bewusst nicht: medizinische Nähe | x |
-Sammelkarten, Spiel-Elemente | 0 | 0 | 2 | 0 | 0 | Bewusst nicht: lenkt am Tisch ab | x |
+Kalorien-Tagebuch, Schritte | 2 „Track it“ | 2 Tagebuch | ? | ? | ? | Bewusst nicht: das ist GainPlate | x |
+Punkte für Abnehm-Spritzen | 2 | ? | ? | ? | ? | Bewusst nicht: medizinische Nähe | x |
+Sammelkarten, Spiel-Elemente | ? | ? | 2 | ? | ? | Bewusst nicht: lenkt am Tisch ab | x |
 
 # Drumherum
 ## Verlauf und Merken
@@ -69,12 +69,12 @@ Verlauf aller Karten | 3 eigener Menüpunkt | 2 | ? | ? | ? | Verlauf der Besuch
 Lieblings-Orte | 2 | 2 | ? | ? | ? | Orte mit Besuchen und mittlerer Passung | u |
 „Hat es geschmeckt?“ fließt in die nächste Empfehlung | 2 Gerichte merken | 2 Favoriten | 2 Sammelkarten | ? | ? | Frage nach dem Essen, gemerkt für die nächste Karte | u |
 Abzeichen | ? | ? | 2 | ? | ? | Erste Karte, zehn gute Wahlen, im Ausland | u |
-Export | ? | ? | ? | ? | ? | Verlauf als Tabelle (CSV) | o | Messlatte A17 „Export frei“ offen; kein Export gebaut
+Export | ? | ? | ? | ? | ? | Verlauf als Tabelle für Excel oder Numbers | o | Messlatte A17 „Export frei“ offen; kein Export gebaut
 
 # Preis und Bezahlmodell
 ## Preis
-Preis im Monat | 4,99–9,99 € | keine Käufe | 7,99 € | 3,99–6,99 € | Abo 22,99 € | 5,99 € (Vorschlag) | o | Nur im Steckbrief; fehlt in der Preisliste, Niels legt ihn fest
-Preis im Jahr | 17,99–34,99 € | keine Käufe | 44,99 € | 29,99 € | einmalig 9,99 € | 29,99 € (Vorschlag) | o |
+Preis im Monat | 4,99–9,99 € | keine Käufe | 7,99 € | Abo 3,99 oder 6,99 €, Laufzeit unklar | Abo 22,99 €, Laufzeit unklar | 5,99 € (Vorschlag) | o | Nur im Steckbrief; fehlt in der Preisliste, Niels legt ihn fest
+Preis im Jahr | 17,99–34,99 € | keine Käufe | 44,99 € | Abo 29,99 €, Laufzeit unklar | einmalig 9,99 € | 29,99 € (Vorschlag) | o |
 ## Fairness
 Bezahlen passend zu seltener Nutzung (Urlaubs-Pass) | 1 neun Preise | ? | 3 Reise-Pass 3, 7, 14 Tage | ? | 3 einmalig | Urlaubs-Pass 14 Tage zusätzlich zum Jahr | o | Entscheidung von Niels offen; Empfehlung ja
 Kein Wochenabo, wenige Stufen | 1 Wochenabo, „Geburtstags-Angebot“ | 2 | 2 | 2 | 2 | Monat und Jahr, 7 Tage kostenlos | u |

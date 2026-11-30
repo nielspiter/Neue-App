@@ -35,7 +35,7 @@ Zeichen: ●●● vorbildlich · ●● vorhanden · ● schwach oder beklagt �
 | Einstieg | Erstes Ergebnis ohne Bezahlen | ●● 3 gratis im Monat | ●●● alles gratis | k. A. | ● | k. A. | Gratis-Auswertungen, Bezahlseite erst nach dem ersten Ergebnis | **Umgesetzt** |  |
 | Einstieg | Kurzer Einstieg | k. A. | k. A. | k. A. | ● langer Fragebogen, dann Bezahlseite | k. A. | Drei Seiten, dann Kamera | **Umgesetzt** |  |
 | Einstieg | Ohne Konto | – Konto fürs Inventar | k. A. | k. A. | k. A. | k. A. | Kein Konto | **Umgesetzt** |  |
-| Ablauf | Wenige Tipper vom Foto zum fertigen Inserat | ●●● etwa 3–5 | – kein Inserat | ●● | ●● | ●● | Drei Tipper: Mittelknopf, Auslöser, „Bei Vinted einstellen“ | **Gebaut, Test offen** | Laut Code; am iPhone noch nicht nachgezählt |
+| Ablauf | Wenige Tipper vom Foto zum fertigen Inserat | ●●● etwa 3–5 | – kein Inserat | ●● | ●● | ●● | Schnell 4 Tipper plus Übergabe, gründlich 6 plus Übergabe (Preis und Angaben werden bestätigt) | **Gebaut, Test offen** | Laut Code; am iPhone noch nicht nachgezählt |
 | Ablauf | Angaben prüfen und ändern, Preis rechnet neu | ●● Stift je Feld | k. A. | k. A. | ● | ●●● | Jede Angabe bestätigen oder ändern; Unsicheres kommt nie ungeprüft ins Inserat | **Umgesetzt** |  |
 | Ablauf | Deutsch, Euro, heimische Plattformen | ●●● | – | ●●● | ● | – | Vinted, Kleinanzeigen, eBay.de, Euro | **Umgesetzt** |  |
 

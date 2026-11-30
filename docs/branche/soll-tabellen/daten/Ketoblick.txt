@@ -13,12 +13,12 @@
 
 # Design und Optik
 ## Erscheinungsbild
-Einfach, wenige Werte auf dem Hauptbildschirm | 1 „alt und überladen“ | 2 | 3 | 1 winzige Schrift | ? | Ein Hauptwert mit Rest, Kamera als größter Knopf | u |
+Einfach, wenige Werte auf dem Hauptbildschirm | 1 „alt und überladen“ | ? | 3 | 1 winzige Schrift | ? | Ein Hauptwert mit Rest, Kamera als größter Knopf | u |
 Kohlenhydrate des Tages als Bild | 2 Ringe | ? | 3 als Bild statt Zahlen | ? | ? | Kästchen-Raster, je Kästchen 5 g, in Ampelfarbe | u |
-Ohne Werbung | 2 | ? | ? | ? | 0 lässt sich nicht schließen | Nie Werbung | u |
+Ohne Werbung | ? | ? | ? | ? | 0 lässt sich nicht schließen | Nie Werbung | u |
 Große Schrift lesbar | ? | ? | ? | 1 winzige Schrift | ? | Mit großer Schrift geprüft (zwei Bildschirmfotos) | g | Urteil von Niels am iPhone steht aus
 ## Tonfall
-Ehrliche Spanne statt Scheinzahl | 0 eine Zahl | 0 | 0 | 0 | 0 Winkel ändert das Urteil | „49–73 g, geschätzt“; Etikett genau | u | Hat sonst niemand
+Ehrliche Spanne statt Scheinzahl | 0 eine Zahl | 0 | 0 | 0 | 0 eine Zahl | „49–73 g, geschätzt“; Etikett genau | u | Hat sonst niemand
 Sachlich bei „zu viel“, keine Körper-Aussagen | ? | ? | ? | ? | 1 „Ist das Keto?“ | „Sprengt dein Budget“, „Morgen ist ein neuer Tag“; nie „Ketose“ | u |
 
 # Usability
@@ -26,16 +26,16 @@ Sachlich bei „zu viel“, keine Körper-Aussagen | ? | ? | ? | ? | 1 „Ist da
 Erstes Ergebnis ohne Bezahlen | 1 „fing gut an, wurde schlecht“ | 1 | ? | ? | 1 Werbung | Gratis-Auswertungen, Bezahlseite erst danach | u |
 Ohne Konto | ? | ? | ? | ? | ? | Kein Konto | u |
 Deutsch | 0 nur Englisch | 3 | 0 | 0 | 2 | Deutsch und Englisch | u |
-Führung in den ersten Tagen | ? | 2 | ? | 3 | ? | Plan „Deine ersten Tage“ mit Etappen | u |
+Führung in den ersten Tagen | ? | ? | ? | 3 | ? | Plan „Deine ersten Tage“ mit Etappen | u |
 ## Alltag
-Wenige Tipper je Mahlzeit | 2 Strichcode 2–3 | 2 | 3 Kacheln | 2 | 2 | Mittelknopf, Auslöser, „Zum Tag“ = 3 Tipper | u |
-Gleiche Mahlzeit mit einem Tipp noch einmal | 3 Favoriten | 2 | 2 | ? | ? | Leiste „Schnell wieder eintragen“, häufigste zuerst | u |
-Eintrag bearbeiten, vergessene Mahlzeit nachtragen | 3 | 2 | ? | ? | ? | Bearbeiten, Datum bis 14 Tage zurück | u |
+Wenige Tipper je Mahlzeit | 2 Strichcode 2–3 | ? | 3 Kacheln | ? | ? | Mittelknopf, Auslöser, „Zum Tag“ = 3 Tipper | u |
+Gleiche Mahlzeit mit einem Tipp noch einmal | 3 Favoriten | ? | ? | ? | ? | Leiste „Schnell wieder eintragen“, häufigste zuerst | u |
+Eintrag bearbeiten, vergessene Mahlzeit nachtragen | 3 | ? | ? | ? | ? | Bearbeiten, Datum bis 14 Tage zurück | u |
 
 # Technik, Tempo, Verlässlichkeit
 ## Auswertung
-Foto-Erkennung trifft | 2 | 2 KI-Suche | 0 kein Foto | 0 kein Foto | 1 | So verlässlich wie ChatGPT; im Zweifel breite Spanne | y | Genauigkeit 4 von 8; Testfotos und Modellwahl vor dem Einreichen
-Gleiches Foto, gleiches Ergebnis | ? | ? | ? | ? | 1 Winkel ändert das Urteil | Ergebnis beim Speichern festgehalten | y | Gleiches Foto zweimal nicht abgesichert
+Foto-Erkennung trifft | 2 | ? | ? | ? | 2 | So verlässlich wie ChatGPT; im Zweifel breite Spanne | y | Genauigkeit 4 von 8; Testfotos und Modellwahl vor dem Einreichen
+Gleiches Foto, gleiches Ergebnis | ? | ? | ? | ? | ? | Ergebnis beim Speichern festgehalten | y | Gleiches Foto zweimal nicht abgesichert
 Schätzung bleibt überall Schätzung | 0 | 0 | 0 | 0 | 0 | „≈“ und Spanne in Tagebuch, Woche, Export | u | Test vorhanden
 ## Daten
 Einträge gehen nicht verloren | ? | ? | ? | ? | 1 Einträge verschwinden | Alles lokal | u |
@@ -44,44 +44,46 @@ Nur übertragen, was im Datenblatt steht | ? | ? | ? | ? | ? | Test prüft jede 
 # Funktionsumfang
 ## Eintragen
 Netto-Kohlenhydrate als Hauptwert | 3 | 2 | 3 | 2 | 2 | Netto-Spanne groß, Fett und Eiweiß darunter, Rechnung erklärt | u |
-Mahlzeit per Foto | 2 nur mit Abo | 0 | 0 | 0 | 2 | Foto, auch aus der Mediathek | u |
-Mahlzeit in einem Satz beschreiben | 2 sprechen | 2 KI-Suche | 0 | 0 | 0 | „Beschreiben statt fotografieren“, Sicherheit höchstens mittel | u |
+Mahlzeit per Foto | 2 nur mit Abo | ? | ? | ? | 2 | Foto, auch aus der Mediathek | u |
+Mahlzeit in einem Satz beschreiben | 2 sprechen | 2 KI-Suche | ? | ? | ? | „Beschreiben statt fotografieren“, Sicherheit höchstens mittel | u |
 Etikett oder Nährwerttabelle fotografieren | 2 | ? | ? | ? | 2 | Werte vom Etikett, gekennzeichnet „vom Etikett“ | y | Gelesene Werte je 100 g nicht als eigene Tabelle; ohne Testfoto
-Strichcode scannen | 3 | 2 | ? | ? | ? | Bewusst nicht: Datenbank nicht einholbar, Etikett-Foto deckt Verpacktes | x |
+Strichcode scannen | 3 | ? | ? | ? | ? | Bewusst nicht: Datenbank nicht einholbar, Etikett-Foto deckt Verpacktes | x |
 Lebensmittel-Datenbank zum Suchen | 3 | 3 | 2 | 3 geprüfte Einträge | ? | Bewusst nicht: Foto und Satz statt Suche | x |
 Portion und Zutaten mit einem Tipp berichtigen | 2 | ? | 3 Raster für Portionen | ? | ? | Bestandteil antippen = weglassen, Portion als drei Knöpfe | u |
 Nachfrage nach versteckten Kohlenhydraten (Soße, Panade) | 0 | 0 | 0 | 0 | 0 | Genau eine Frage, Antwort verschiebt die Spanne | u | Eigenes
 Zuckeralkohole richtig rechnen | ? | ? | ? | 3 je Eintrag geprüft | ? | Erythrit und Ähnliches zählen 0 g | u | In der KI-Anweisung; ohne Testfoto
+Wasser trinken eintragen | 2 Knopf „Wasser“ | ? | ? | ? | ? | Ein Tipp „ein Glas Wasser“, wichtig in den ersten Tagen | r | Bisher nicht geplant, neu aufgenommen; niedrige Priorität
+Restaurant-Gerichte mit geprüften Werten | ? | ? | ? | 2 Restaurant-Karten | ? | Bewusst nicht: das Foto vom Teller deckt Essen im Restaurant ab | x |
 ## Budget und Urteil
 Tagesbudget mit Rest | 3 „5 g übrig“ | 3 | 3 | 3 | 2 | Budget frei einstellbar, „noch X g übrig“ | u |
 Rest schon am Ergebnis, vor dem Speichern | 3 „17 g übrig“ | ? | ? | ? | 2 | „Danach noch … übrig“ auf der Ergebnis-Karte | u |
 Urteil vor dem Essen: passt, knapp, sprengt | 1 erst nach dem Eintragen | 1 | 2 Warnung vor dem Limit | ? | 3 | Budget-Ampel nach dieser Mahlzeit, vom iPhone gerechnet | u |
-Tausch mit Zahl („Reis weglassen spart 36 bis 54 g“) | 0 | 0 | 0 | 0 | 2 „clevere Alternativen“ | Tausch je Zutat mit Spanne, antippen rechnet ein | u |
-Warnung beim Näherkommen ans Limit | 2 | ? | 3 „over-limit“ | 2 | ? | Hinweis, wenn der Tag knapp wird | y | Ampel „knapp“ am Ergebnis; kein Hinweis außerhalb des Ergebnisses
-Besondere Tage ansparen („Food bank“) | 0 | 0 | 3 | 0 | 0 | Etwas vom Budget für einen Festtag aufheben | r | Bisher nicht geplant, neu aufgenommen; niedrige Priorität
+Tausch mit Zahl („Reis weglassen spart 36 bis 54 g“) | 0 | 0 | 0 | 0 | ? | Tausch je Zutat mit Spanne, antippen rechnet ein | u |
+Warnung beim Näherkommen ans Limit | 2 | ? | 3 „over-limit“ | ? | ? | Hinweis, wenn der Tag knapp wird | y | Ampel „knapp“ am Ergebnis; kein Hinweis außerhalb des Ergebnisses
+Besondere Tage ansparen („Food bank“) | ? | ? | 3 | ? | ? | Etwas vom Budget für einen Festtag aufheben | r | Bisher nicht geplant, neu aufgenommen; niedrige Priorität
 Fett, Eiweiß, Kalorien als Richtwert | 3 | 3 | 2 | 3 | ? | Gerundete Richtwerte mit Herkunft im Plan | u |
 ## Weggelassen
-Rezepte, Essenspläne, Einkaufsliste | 3 | 3 | ? | 3 5.000 Rezepte | 0 | Bewusst nicht: überlädt die App | x |
-Fasten-Uhr | 2 | 2 | 2 | 2 | 0 | Bewusst nicht: anderes Produkt | x |
-Gewicht, Körperfett, Ketone | 2 Kurve mit Foto | 2 | 2 | 2 | 0 | Bewusst nicht: Ampel sagt nichts über den Körper | x |
+Rezepte, Essenspläne, Einkaufsliste | 3 | ? | ? | 3 5.000 Rezepte | ? | Bewusst nicht: überlädt die App | x |
+Fasten-Uhr | 2 | ? | 2 | 2 | ? | Bewusst nicht: anderes Produkt | x |
+Gewicht, Körperfett, Ketone | 2 Kurve mit Foto | ? | 2 | 2 | ? | Bewusst nicht: Ampel sagt nichts über den Körper | x |
 Blutzucker, glykämischer Index | ? | ? | ? | ? | ? | Bewusst nicht: Diabetes ist Sache der Arztpraxis | x |
 
 # Drumherum
 ## Verlauf und Weitergeben
-Wochenverlauf zum Budget | 3 | 2 | 2 | 2 | ? | Balken je Tag in Ampelfarbe, Budget-Linie, Tagebuch 14 Tage | u |
+Wochenverlauf zum Budget | 3 | ? | ? | ? | ? | Balken je Tag in Ampelfarbe, Budget-Linie, Tagebuch 14 Tage | u |
 Monatsübersicht | 2 | ? | ? | ? | ? | Ampel-Kalender über fünf Wochen | u |
 Größte Verursacher der Woche | 3 „am meisten beigetragen“ | ? | ? | ? | ? | Liste: diese Mahlzeiten brachten die meisten Kohlenhydrate | o | Im Vorlagen-Blatt übernommen, nicht gebaut
 Serie und Etappen | 2 | ? | ? | 2 | ? | Grüne Tage in Folge, Etappen 1 bis 30 Tage, ohne Strafe | u |
 Erinnerungen (Mittag, Abend, Wochenrückblick) | 2 | ? | ? | ? | ? | Abschaltbar im Profil | g | Am iPhone ungeprüft
-Export und Teilen | 2 | ? | ? | ? | ? | Tabelle (CSV), Schätzungen bleiben als Spanne | u |
-Apple Health | 2 | ? | ? | 2 | ? | Kohlenhydrate des Tages an Health geben | r | Bisher nicht geplant; niedrige Priorität
+Export und Teilen | 2 | ? | ? | ? | ? | Tabelle für Excel oder Numbers, Schätzungen bleiben als Spanne | u |
+Apple Health | ? | ? | ? | ? | ? | Kohlenhydrate des Tages an Health geben | r | Bisher nicht geplant; niedrige Priorität
 
 # Preis und Bezahlmodell
 ## Preis
-Preis im Monat | 9,49–22,99 € | 7,90 € | ? | ? | ? | 6,99 € (Vorschlag) | o | Preis fehlt in der Preisliste; Niels legt ihn fest
-Preis im Jahr | 31,99–69,99 € | 29,99 € | ? | ? | 44,99 € | 26,99 € (Vorschlag) | o |
+Preis im Monat | 9,49–22,99 € | 7,90 € | ? | ? | 14,99 oder 44,99 €, Laufzeit unklar | 6,99 € (Vorschlag) | o | Preis fehlt in der Preisliste; Niels legt ihn fest
+Preis im Jahr | 31,99–69,99 € | 29,99 € | ? | ? | 14,99 oder 44,99 €, Laufzeit unklar | 26,99 € (Vorschlag) | o |
 ## Fairness
-Was gratis ist, bleibt gratis | 1 nachträglich gesperrt | 1 | 1 Umbau verärgert | ? | 1 | Gratis-Umfang im Steckbrief festgeschrieben | u |
+Was gratis ist, bleibt gratis | 1 nachträglich gesperrt | 1 | ? | ? | ? | Gratis-Umfang im Steckbrief festgeschrieben | u |
 Wenige, klare Stufen, kein Wochenabo | 1 viele Stufen | 1 vier Stufen | ? | ? | 2 | Monat und Jahr, 7 Tage kostenlos | u |
 
 # Schutz
@@ -92,7 +94,7 @@ Keine Ketose-Versprechen | 1 | 1 | ? | ? | 1 | Wort „Ketose“ kommt nicht vor
 
 # Nischen-Zusatznutzen (das rechtfertigt die Spezialisierung)
 ## Vor dem Essen wissen
-Ein Hauptschritt: „Tausche …, dann passt es“ | 0 | 0 | 0 | 0 | 1 | Ein Satz mit dem einen Schritt, der die Mahlzeit ins Budget bringt | u |
+Ein Hauptschritt: „Tausche …, dann passt es“ | 0 | 0 | 0 | 0 | ? | Ein Satz mit dem einen Schritt, der die Mahlzeit ins Budget bringt | u |
 Ampel rechnet mit dem echten Tagesrest | 1 | 0 | 2 | 0 | 1 | Gleiche Mahlzeit, anderer Rest, andere Stufe | u |
 Ehrlich, wenn die Spanne über eine Grenze reicht | 0 | 0 | 0 | 0 | 0 | Hinweis „kann knapp oder passend sein“ | u |
 

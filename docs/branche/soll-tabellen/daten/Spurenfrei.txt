@@ -68,7 +68,7 @@ Merkliste „passt für mich“ | ? | 2 Favoriten | 2 | ? | ? | Je Person getren
 Erneut prüfen nach Rezepturwechsel | 0 | 0 | 0 | 0 | 0 | Liste „Erneut prüfen“ nach 90 Tagen, Vergleich beim neuen Foto | u | Mitteilung am iPhone ungeprüft
 Erinnerung | ? | ? | ? | ? | ? | Sammel-Mitteilung für fällige Produkte | g | Gebaut, am iPhone ungeprüft
 ## Weitergeben
-Prüfungen teilen | ? | ? | ? | ? | ? | Als Text, gratis | u |
+Prüfungen teilen | ? | ? | ? | ? | ? | Als Text, gratis | g | Teilen-Knopf gebaut; Übergabe an andere Apps nur am iPhone prüfbar
 
 # Preis und Bezahlmodell
 ## Preis

@@ -13,18 +13,18 @@
 
 # Design und Optik
 ## Erscheinungsbild
-Ruhige Palette als Farbwand mit Namen | 2 Farbwand mit Nummern | 1 | 2 | 3 fünf Paletten je Typ | 2 | Feste Palette je Typ mit Namen, Farben zum Meiden getrennt | u | Bild „5-palette“
-Eigenes Gesicht (Farbe, Aufbau), auch dunkel lesbar | 2 | 1 | 2 | 3 | ? | Pflaume als Akzent, Karten mit Rand, dunkle Ansicht lesbar | g | Dunkle Ansicht nach Prüfer-Mangel verbessert; Urteil von Niels am iPhone steht aus
+Ruhige Palette als Farbwand mit Namen | ? | ? | ? | 3 fünf Paletten je Typ | ? | Feste Palette je Typ mit Namen, Farben zum Meiden getrennt | u | Bild „5-palette“
+Eigenes Gesicht (Farbe, Aufbau), auch dunkel lesbar | ? | ? | ? | ? | ? | Pflaume als Akzent, Karten mit Rand, dunkle Ansicht lesbar | g | Dunkle Ansicht nach Prüfer-Mangel verbessert; Urteil von Niels am iPhone steht aus
 ## Tonfall
-Nur Farben, kein Urteil über das Aussehen | 1 bearbeitete Gesichter | 1 | ? | 2 | 2 | „Diese Farbe liegt nah an deiner Palette“, nie „steht dir nicht“ | u |
-Kein Genauigkeits-Versprechen in Prozent | 1 „Treffer 85 %“ | 1 | ? | 2 | ? | Keine Prozentwerte, „Stil-Methode, keine Wissenschaft“ | u |
+Nur Farben, kein Urteil über das Aussehen | 1 bearbeitete Gesichter | ? | ? | ? | ? | „Diese Farbe liegt nah an deiner Palette“, nie „steht dir nicht“ | u |
+Kein Genauigkeits-Versprechen in Prozent | 1 „Treffer 85 %“ | ? | ? | ? | ? | Keine Prozentwerte, „Stil-Methode, keine Wissenschaft“ | u |
 
 # Usability
 ## Einstieg
-Typ und Palette gratis im ersten Ergebnis | 1 harte Bezahlschranke | 1 Palette extra | 3 jetzt gratis | 2 | 1 Bezahlseite nach dem Selfie | Typ, Palette und Tücher-Probe immer frei; drei Gratis-Auswertungen | u |
+Typ und Palette gratis im ersten Ergebnis | 1 harte Bezahlschranke | 1 Palette extra | 2 jetzt gratis | 2 | 1 Bezahlseite nach dem Selfie | Typ, Palette und Tücher-Probe immer frei; drei Gratis-Auswertungen | u |
 Ohne Konto, keine Anmeldung per Mail | ? | ? | ? | ? | ? | Kein Konto | u |
 Deutsch | 3 | 3 | 0 | 2 | 2 | Deutsch und Englisch | u |
-Kurzer Fragebogen | 2 | 1 | ? | 1 Fragebogen statt Foto | 1 erst Fragen, dann Bezahlseite | Sechs kurze Fragen (Haar, gefärbt, Sonne, Adern, Augen) | u | Bilder „1-fragebogen“
+Kurzer Fragebogen | ? | ? | ? | ? | 1 erst Fragen, dann Bezahlseite | Sechs kurze Fragen (Haar, gefärbt, Sonne, Adern, Augen) | u | Bilder „1-fragebogen“
 ## Ablauf
 Lichtprüfung vor dem Selfie | ? | ? | ? | ? | 2 „bei Tageslicht“ | Licht-Check-Karte vor jeder Kamera, schlechtes Licht wird mit Tipp abgelehnt | y | Test mit Fallen-Fotos fehlt
 Zuschnitt des Gesichts prüfen | ? | 1 schneidet ab | ? | ? | ? | Gesicht, Haaransatz und Hals bleiben im Bild, Zuschnitt verschiebbar | o | Wartet auf den Kern
@@ -32,9 +32,9 @@ Wenige Tipper bis zum Urteil über ein Teil | 2 etwa 2–3 | ? | ? | 0 kein Prü
 
 # Technik, Tempo, Verlässlichkeit
 ## Auswertung
-Gleiches Foto, gleicher Typ | 1 „nicht als Evangelium nehmen“ | 1 | ? | ? | 1 falscher Typ trotz mehrerer Fotos | Fingerabdruck des Fotos: gleiches Foto zeigt das gespeicherte Ergebnis, zählt nicht doppelt | u | Test und Bild
-Typ bleibt, wird bestätigt | 0 | 0 | 0 | 0 | 0 | „Bestätigt: n Selfies“, abweichendes Selfie führt zur Rückfrage statt zum Wechsel | u | Test
-Typ stimmt (richtige Jahreszeit) | 1 | 1 | 1 | 2 | 1 | In 7 von 10 Fällen die richtige Jahreszeit, sonst der Nachbartyp | y | Nie gemessen; günstiges Testmodell, Modellwahl vor dem Einreichen
+Gleiches Foto, gleicher Typ | 1 „nicht als Evangelium nehmen“ | ? | ? | ? | 1 falscher Typ trotz mehrerer Fotos | Fingerabdruck des Fotos: gleiches Foto zeigt das gespeicherte Ergebnis, zählt nicht doppelt | u | Test und Bild
+Typ bleibt, wird bestätigt | ? | ? | ? | ? | ? | „Bestätigt: n Selfies“, abweichendes Selfie führt zur Rückfrage statt zum Wechsel | u | Test
+Typ stimmt (richtige Jahreszeit) | 1 | ? | ? | ? | 1 | In 7 von 10 Fällen die richtige Jahreszeit, sonst der Nachbartyp | y | Nie gemessen; günstiges Testmodell, Modellwahl vor dem Einreichen
 Foto lädt nicht: klare Meldung, kein Abzug | ? | ? | ? | ? | ? | Abgelehnte und fehlgeschlagene Fotos zählen nicht | u | Test für Ablehnung
 Ergebnis in Sekunden | 2 „in 25 Sekunden“ | ? | ? | ? | ? | Ergebnis in wenigen Sekunden | g | Am echten iPhone nicht gemessen
 ## Daten
@@ -46,21 +46,21 @@ Alle Daten löschen mit einem Knopf | ? | ? | ? | ? | ? | Löscht Selfies, Typ, 
 ## Farbtyp
 Selfie ergibt einen von 12 Typen mit Palette | 2 | 2 | 2 | 1 per Fragebogen | 2 | Selfie, Typ, feste Palette | u |
 Begründung: Unterton, Kontrast, Haar, Augen | 1 drei Punkte ohne Grund | ? | ? | 2 | 2 | Unterton, Kontrast, Tiefe, Leuchtkraft, je mit „weil“ | u | Bild „4-ergebnis“
-Erkannte Haar- und Augenfarbe ändern | 3 Regler | ? | ? | ? | ? | „Haar oder Augen stimmen nicht?“ berichtigt und wertet neu aus | u |
-Typ selbst wählen | 2 Test von Hand | ? | ? | 2 | ? | Typ von Hand festlegen | u |
+Erkannte Haar- und Augenfarbe ändern | 3 Regler | ? | ? | ? | ? | „Haar oder Augen stimmen nicht?“ berichtigt und wertet neu aus | y | Angaben werden gespeichert, danach öffnet sich die Kamera; das Foto muss neu gewählt werden, kein direktes Neu-Auswerten
+Typ selbst wählen | 2 Test von Hand | ? | ? | ? | ? | Typ von Hand festlegen | u |
 Haupttyp und Nachbartyp, beide Paletten | ? | ? | ? | 1 nur eine Palette | ? | Nachbartyp mit Sicherheit und Satz zum Unterschied, Paletten nebeneinander | u |
 Sicherheit überall gleich | ? | ? | ? | ? | ? | Unbestätigt heißt überall „Sicherheit mittel“ | u | Test
 ## Tücher-Probe
 Farbtücher am eigenen Gesicht | 3 in Echtzeit | ? | 3 als Filter, gratis | ? | ? | Eigener Reiter: eigenes Foto, darunter Farbfläche; Meine, Nachbartyp, Meiden zum Durchtippen | u | Bild „5-tuecher-probe“
 ## Teil prüfen
-Kleidungsstück gegen die Palette prüfen | 2 „Treffer 85 %“ | 1 | 2 „colors shopping“ | 0 | 3 auch aus Pinterest | „Farbe prüfen“: Foto, Stelle antippen, Abstand nah, mittel, weit vom iPhone gerechnet | u | Test
-Im Laden direkt mit der Kamera prüfen | 2 | ? | 2 | 0 | 2 | Kamera öffnen, Teil antippen, Urteil | y | Heute nur Foto aus der Mediathek
+Kleidungsstück gegen die Palette prüfen | 2 „Treffer 85 %“ | ? | 2 „colors shopping“ | ? | 3 auch aus Pinterest | „Farbe prüfen“: Foto, Stelle antippen, Abstand nah, mittel, weit vom iPhone gerechnet | u | Test
+Im Laden direkt mit der Kamera prüfen | ? | ? | ? | ? | ? | Kamera öffnen, Teil antippen, Urteil | y | Heute nur Foto aus der Mediathek
 Verlauf der geprüften Teile und Favoriten | 2 Herz | ? | ? | 2 Favoriten | ? | Geprüfte Teile mit Urteil merken, Lieblingsfarben markieren | o | Übernahme-Liste Nr. 5; nicht gebaut
-Farbe bildschirmfüllend zeigen | ? | ? | 2 | ? | ? | Eine Farbe groß, zum Vergleichen im Laden | u |
+Farbe bildschirmfüllend zeigen | ? | ? | ? | ? | ? | Eine Farbe groß, zum Vergleichen im Laden | u |
 ## Mehr als Kleidung
 Make-up-, Haar- und Schmuck-Hinweise | 2 | ? | ? | 2 Make-up-Paletten | ? | Feste Kurztexte je Jahreszeit, keine Produkte | u |
 Make-up und Haarfarbe am eigenen Bild anprobieren | 2 180 Haartöne | 2 | ? | ? | ? | Bewusst nicht: bearbeitete Gesichter, „Betrug“-Klagen | x |
-Kleiderschrank, Outfit-Planer | 1 | 1 | ? | ? | ? | Bewusst nicht: das ist Stilfaden; Palette dorthin übergeben | x |
+Kleiderschrank, Outfit-Planer | 2 | 1 | ? | ? | ? | Bewusst nicht: das ist Stilfaden; Palette dorthin übergeben | x |
 Netzwerk, Feed | ? | ? | ? | ? | ? | Bewusst nicht: lenkt ab | x |
 
 # Drumherum
@@ -68,7 +68,7 @@ Netzwerk, Feed | ? | ? | ? | ? | ? | Bewusst nicht: lenkt ab | x |
 Verlauf der Selfies mit Licht und Bestätigung | ? | ? | ? | ? | ? | Liste mit Datum, Licht, „anderer Typ“ markiert | u | Bild „5-verlauf“
 Erinnerung an ein Bestätigungs-Selfie | ? | ? | ? | ? | ? | Erinnerung „noch ein Selfie bei anderem Licht“ | g | Mitteilungen nur am iPhone prüfbar
 Farbpass als Bild teilen | 2 | ? | ? | 2 | ? | Farbpass mit Palette und Meide-Farben als Bild, ohne Abo | g | Teilen an andere Apps nur am iPhone prüfbar
-Palette als Hintergrundbild fürs Handy | 0 | 0 | 0 | 0 | 0 | Farbpass im Format des Sperrbildschirms speichern | r | Bisher nicht geplant, neu aufgenommen; im Funktionsvergleich als Lücke aller Apps genannt
+Palette als Hintergrundbild fürs Handy | 0 | ? | ? | 0 | ? | Farbpass im Format des Sperrbildschirms speichern | r | Bisher nicht geplant, neu aufgenommen; im Funktionsvergleich als Lücke aller Apps genannt
 Export | ? | ? | ? | ? | ? | Verlauf als Tabelle teilen | u | Test
 Palette an Stilfaden übergeben | ? | 2 Kleiderschrank | ? | ? | ? | Farbtyp und Palette mit einem Tipp nach Stilfaden | o | Kommt mit dem Familien-Baustein
 Abzeichen | ? | ? | ? | ? | ? | Abzeichen für Teilen, Tücher-Probe, Nachbartyp | u |
@@ -81,7 +81,7 @@ Preis im Jahr | 12,49 € | 29,99–39,99 € | einmalig 39,90 € | einmalig 4,
 Kostenlos testen | ? | ? | ? | ? | ? | 7 Tage kostenlos, Abbuchungstag als Datum | u |
 Keine Einzelkäufe neben dem Abo, kein Wochenabo | 1 Wochenabo und Einzelkäufe | 1 Palette extra | 3 einmal zahlen | 3 | 1 Wochenabo | Nur Monat und Jahr, nichts extra | u |
 Einmal zahlen statt Abo | 0 | 0 | 3 | 3 | 0 | Bewusst nicht: Vorgabe des Inhabers, Abo mit 7 Tagen gratis | x |
-Keine Werbung, keine erzwungene Bewertung | 1 | ? | ? | ? | ? | Nie Werbung, nie um Sterne bitten vor dem Ergebnis | u |
+Keine Werbung, keine erzwungene Bewertung | ? | ? | ? | ? | ? | Nie Werbung, nie um Sterne bitten vor dem Ergebnis | u |
 
 # Schutz
 ## Verantwortung

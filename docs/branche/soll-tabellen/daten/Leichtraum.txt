@@ -62,7 +62,7 @@ Abzeichen und Ausmist-Reise | ? | ? | 2 | ? | 2 | Ziele, Abzeichen, „Dinge weg
 Erinnerung | ? | ? | 3 erst nach dem Erfolg gefragt | ? | ? | Tägliche Erinnerung mit eigenem Warum, abschaltbar | y | Gebaut; wird nicht erst nach dem ersten Erfolg angeboten
 Bedarfs-Balken je Raum | ? | ? | ? | 3 grün bis rot | 2 | Je Raum: wann zuletzt ausgemistet | o | Im Vorlagen-Blatt als „später“ vermerkt
 Freiwillige Challenge („30 Tage“) | ? | ? | ? | 0 | ? | Freiwillige Runde, ohne Druck | o | Im Soll als „später“ vermerkt
-Kleines Fenster auf dem Startbildschirm (Widget) | ? | ? | ? | ? | ? | Widget „Heutige Aufgabe“ | r | Bisher nicht geplant, neu aufgenommen
+Kleines Fenster auf dem Startbildschirm (Widget) | ? | ? | ? | ? | ? | Kleines Fenster „Heutige Aufgabe“ auf dem Startbildschirm | r | Bisher nicht geplant, neu aufgenommen
 Wiederkehrender Putzplan | 2 | ? | ? | 3 | 3 | Bewusst nicht: anderes Produkt | x |
 
 # Drumherum
@@ -70,7 +70,7 @@ Wiederkehrender Putzplan | 2 | ? | ? | 3 | 3 | Bewusst nicht: anderes Produkt | 
 Räume mit früheren Einsätzen | ? | ? | 3 „frühere Einsätze“ | 2 | ? | Reiter „Räume“ mit Aufgaben, Stapeln, Häkchen | u |
 Echtes Vorher und Nachher | 2 größere Fotos | ? | 1 gemalte Vorschau | 0 | 0 | Eigene Fotos nebeneinander, mit Schieberegler | y | Gebaut; Prüfer fand kein Bild davon
 Abschluss-Seite mit Zeit und Schritten | ? | ? | 3 | ? | ? | „Geschafft“ mit Minuten, Dingen, Vorher und Nachher | y | Teile da, als eigene Seite nicht belegt
-Liste der Stapel teilen | ? | ? | 2 Teilen | ? | ? | Stapel-Liste für Spende oder Familie, frei | u |
+Liste der Stapel teilen | ? | ? | 2 Teilen | ? | ? | Stapel-Liste für Spende oder Familie, frei | g | Teilen-Knopf gebaut; Übergabe an andere Apps nur am iPhone prüfbar
 Gemeinsames Zuhause, Aufgaben verteilen | 2 | ? | ? | 3 Personen, Filter | 2 | Aufgaben an Familienmitglieder | o | Im Soll als „später prüfen“; Abgleich zwischen Geräten widerspricht „nur lokal“
 
 # Preis und Bezahlmodell

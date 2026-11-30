@@ -21,17 +21,17 @@ Raster-Ansicht | ? | 2 Raster oder Liste | ? | ? | ? | Wahlweise Raster mit gro�
 ## Einstieg
 Grenzen von Anfang an sichtbar | 2 25 Gegenstände frei | ? | ? | 1 „50 frei, früher mehr“ | ? | Plan-Seite „Was gratis ist“ vor dem ersten Foto | u |
 Erstes Raum-Ergebnis vor der Bezahlseite | ? | ? | ? | ? | ? | Kamera sofort nach dem Plan, 5 Gratis-Raumfotos | u |
-Ohne Konto | 2 | 3 | ? | ? | 1 Konto | Kein Konto | u |
+Ohne Konto | ? | 2 auf dem Gerät | ? | ? | 1 Konto | Kein Konto | u |
 Deutsch | 0 | 3 | 0 | 0 | 0 | Deutsch und Englisch | u |
 ## Ablauf
 Erst aufnehmen, später ordnen | 3 „Capture First“ | 3 | ? | ? | ? | „Nur Fotos ablegen“, kein Pflichtfeld | u |
 Serienaufnahme: Kamera bleibt offen | 3 jeder Auslöser ein Gegenstand | ? | ? | ? | ? | Serienaufnahme im Raum | u |
-Wenige Tipper je neuem Gegenstand | 3 etwa 22 für 20 Stücke | ? | 1 unausgereift | ? | 1 | Höchstens 6 Tipper mit Beleg | y | Nicht am Gerät gezählt
-Einfache Bedienung | 2 | ? | 1 | ? | 1 | Vier Reiter: Übersicht, Räume, Versicherung, Profil | y | Prüfer: Knopf „Raum erfassen“ schwebt über Inhalt; „Abo kündigen“ im Profil nicht zu sehen
+Wenige Tipper je neuem Gegenstand | 3 etwa 22 für 20 Stücke | ? | ? | ? | ? | Höchstens 6 Tipper mit Beleg | y | Nicht am Gerät gezählt
+Einfache Bedienung | 2 | ? | 1 überladen | ? | ? | Vier Reiter: Übersicht, Räume, Versicherung, Profil | y | Prüfer: Knopf „Raum erfassen“ schwebt über Inhalt; „Abo kündigen“ im Profil nicht zu sehen
 
 # Technik, Tempo, Verlässlichkeit
 ## Auswertung
-Mehrere Gegenstände aus einem Raumfoto | 0 | 0 | 2 Gegenstände aus Fotos | 0 | 0 | Raumfoto ergibt Vorschlagsliste zum Abhaken | y | Kein Lauf mit echten Raumfotos; Modellwahl vor dem Einreichen
+Mehrere Gegenstände aus einem Raumfoto | 0 | 0 | ? „Gegenstände aus Fotos“, Zahl unbelegt | 0 | 0 | Raumfoto ergibt Vorschlagsliste zum Abhaken | y | Kein Lauf mit echten Raumfotos; Modellwahl vor dem Einreichen
 KI füllt Bezeichnung, Marke nur wenn lesbar | 0 alles von Hand | ? | 2 | ? | ? | Bezeichnung, Warengruppe, Wert; Marke nur, wenn lesbar | y | Erfundene Marken nicht gemessen
 Unsicheres bleibt offen | ? | ? | ? | ? | ? | Nur sicher Erkanntes vorab angehakt; „Noch offen: … unsicher geschätzt“ überall | u |
 ## Daten
@@ -42,10 +42,10 @@ Nur Raumfoto verlässt das iPhone | ? | 2 ohne Netz | 2 auf dem Gerät | ? | 1 C
 
 # Funktionsumfang
 ## Erfassen
-Felder: Seriennummer, Kaufdatum, Kaufpreis, Beleg, Raum | 3 | 2 | 3 | 2 | 2 | Alle Felder plus Anzahl, Zustand, Notiz | u |
+Felder: Seriennummer, Kaufdatum, Kaufpreis, Beleg, Raum | 3 | 2 | 3 | ? | 2 | Alle Felder plus Anzahl, Zustand, Notiz | u |
 Garantie mit Ablauf und Erinnerung | 3 rotes „Expired“ | ? | ? | ? | ? | Garantie bis, Mitteilung 30 Tage vorher | u |
 Beleg fotografieren, Kaufdaten auslesen | ? | ? | 3 | ? | ? | Datum, Betrag, Händler vorschlagen, nur auf dem iPhone | u |
-Mehrere Fotos je Gegenstand | 3 | 2 | ? | ? | ? | „Weitere Fotos“, auch in Sicherung und PDF | u |
+Mehrere Fotos je Gegenstand | 3 | ? | ? | ? | ? | „Weitere Fotos“, auch in Sicherung und PDF | u |
 Duplizieren | 2 | ? | ? | ? | ? | Gegenstand duplizieren | u |
 Eigene Felder | ? | 2 mit Sortieren und Filtern | ? | ? | 2 | Eigene Felder anlegen | o | Im Soll als fehlend geführt
 Strichcode scannen | 1 fehlt laut Nutzern | ? | ? | ? | 2 | Bewusst nicht: die KI liest das Foto | x |
@@ -63,6 +63,7 @@ Kluge Listen und Filter | 3 „ohne Wert“, Garantien | ? | ? | ? | ? | Ohne Be
 Suche in normaler Sprache | ? | ? | ? | ? | ? | „Wo ist meine Kamera?“ | o | Nur als „später“ notiert
 Mehrere Wohnungen | 3 drei Ebenen | ? | ? | ? | 2 | Bewusst nicht: ein Haushalt | x |
 Kisten mit QR-Code | ? | ? | ? | ? | 2 | Bewusst nicht: anderes Produkt (Ordnung, nicht Versicherung) | x |
+Mehrere Einträge auf einmal ändern | ? | 2 Stapel-Aktionen | ? | ? | ? | Mehrere Einträge markieren und gemeinsam verschieben, Raum oder Warengruppe ändern | r | Bisher nicht geplant, neu aufgenommen; heute jeder Eintrag einzeln
 Verbleib: verkauft, verschenkt, entsorgt | ? | ? | 2 | ? | ? | Eintrag als „nicht mehr da“ markieren, bleibt im Verlauf, fällt aus der Summe | r | Bisher nicht geplant, neu aufgenommen; heute nur Löschen
 Verleih und Wartung | ? | 2 Verleih | 1 Wartung unausgereift | ? | ? | Bewusst nicht: lenkt vom Versicherungsfall ab | x |
 
@@ -81,11 +82,11 @@ Erste Schritte und nächster Schritt | ? | 2 Tipps zum ersten PDF | ? | ? | ? | 
 # Preis und Bezahlmodell
 ## Preis
 Preis im Monat | – | 5,69 € | 5,99 € | 6,49–9,99 € | 5,49 oder 54,99 € | 4,99 € | g | Im Code hinterlegt; Preise bei Apple noch nachsehen
-Preis im Jahr | einmalig 6,99 € | 39,90 € | 39,99 € | 47,99–59,99 € | 49,99 oder 499,99 € | 35,99 € | g |
+Preis im Jahr | einmalig 6,99 € | 39,90 € | 39,99 € | 47,99–59,99 € | 49,99 oder 499,99 € | 35,99 € | g | Im Code hinterlegt; Preise bei Apple noch nachsehen
 ## Fairness
-Export nie hinter der Bezahlschranke | 2 | ? | ? | 1 Grenze nach der Arbeit | 1 Export nur bezahlt | PDF, Tabelle, Sicherung immer frei, auch nach Abo-Ende | u |
+Export nie hinter der Bezahlschranke | ? | ? | ? | 1 Grenze nach der Arbeit | ? | PDF, Tabelle, Sicherung immer frei, auch nach Abo-Ende | u |
 Preis passend zu seltener Nutzung | 3 einmalig | 1 Abo | 1 Monatsabo | 1 „Monatlich? Wirklich?“ | 1 | Einmalkauf (Vorschlag 9,99 €) neben dem Abo | o | Als Test-Vorschlag notiert, braucht das Ja des Inhabers
-Kostenlos testen, kein Wochenabo | 2 25 frei | ? | ? | 2 50 frei | 1 kein Geld zurück | 7 Tage kostenlos, Abbuchungstag sichtbar | u |
+Kostenlos testen, kein Wochenabo | 2 25 frei | ? | ? | 2 50 frei | ? | 7 Tage kostenlos, Abbuchungstag sichtbar | u |
 
 # Schutz
 ## Ehrlichkeit
@@ -94,8 +95,8 @@ Kein Urteil über den Versicherungsschutz | ? | ? | 2 sagt „richtig versichert
 
 # Nischen-Zusatznutzen (das rechtfertigt die Spezialisierung)
 ## Für den deutschen Versicherungsfall
-Ein Raumfoto ergibt viele Einträge | 0 | 0 | 1 | 0 | 0 | Vorschläge abhaken statt jeden Gegenstand einzeln | y | Wie oben: echte Raumfotos nicht gemessen
-Blatt für den deutschen Versicherer | 0 | 1 englisch | 1 US-Bezug | 0 | 0 | Beschreibung, Neuwert, Kaufpreis, Datum, Foto, Beleg; geschätzt und belegt getrennt | u |
+Ein Raumfoto ergibt viele Einträge | 0 | 0 | ? | 0 | 0 | Vorschläge abhaken statt jeden Gegenstand einzeln | y | Wie oben: echte Raumfotos nicht gemessen
+Blatt für den deutschen Versicherer | 0 | ? | 1 US-Bezug | 0 | 0 | Beschreibung, Neuwert, Kaufpreis, Datum, Foto, Beleg; geschätzt und belegt getrennt | u |
 Schadensliste in Minuten | 0 | 0 | 2 | 0 | 0 | Mit Hinweis auf sofortige Meldung | u |
 
 @widerspruch Einmalkauf (Home Contents) gegen Abo (Retinelle, Under My Roof): Niels hat am 28.11. das Abo 10 % unter Retinelle gewählt; dafür bleiben Eintragen von Hand, Export und Sicherung immer frei. Ein Einmalkauf wird als Test vorgeschlagen.

@@ -37,21 +37,23 @@ Nur Nötiges verlässt das iPhone | ? | ? | ? | ? | ? | Stand-Preis, Kaufpreis, 
 
 # Funktionsumfang
 ## Aufnahme
-Geführte Zusatzfotos (Marke, Unterseite, Schäden) | ? | ? | ? | ? | ? | Hauptfoto plus drei Zusatzfotos mit Ansage | y | Gebaut; in keinem Prüfer-Bild zu sehen
+Geführte Zusatzfotos (Marke, Unterseite, Schäden) | ? | ? | ? | ? | ? | Hauptfoto plus drei Zusatzfotos mit Ansage | u | Im Code gesehen: Marke aus der Nähe, Unterseite, Schaden; bei Möbeln Etikett, Verbindungen, Schaden
 ## Bestimmen
 Art, Zeit, Stil, Material mit Begründung | 2 | 2 | 3 | ? | ? | Jede Angabe mit „Erkannt an“ | u |
 Sicherheit in Worten mit Grund | ? | ? | 3 | ? | ? | Zwei Stufen: „Was ist es“ und „Was ist es wert“ | u |
 „Könnte auch sein“ | ? | ? | 3 | ? | ? | Höchstens zwei andere Deutungen mit Grund | u |
 Original, Nachbau oder „im Stil von“ | ? | ? | 2 „was stimmig wirkt“ | ? | ? | Ehrlich bis „am Foto nicht zu klären“, Nachbau-Risiko | u |
 Merkmal-Checkliste mit Belegfotos | ? | ? | ? | ? | ? | Darauf achten Kenner: abhaken, Belegfoto je Merkmal | u |
+Gegenprobe mit der Bildersuche | ? | ? | ? | ? | ? | Knopf „Ähnliche Bilder suchen“ öffnet auf Wunsch die Bildersuche mit dem eigenen Foto | r | Bisher nicht geplant, neu aufgenommen; Nutzer vergleichen mit Google Lens, wir bieten den Weg nicht an
 Holzart erkennen (Möbel) | ? | ? | ? | ? | 3 | Holzart als eigene Zeile mit Sicherheit | u |
+Vintage-Kleidung und Taschen am Etikett bestimmen | ? | ? | ? | ? | ? | Etikett fotografieren: Marke, Jahrzehnt, Wert als Spanne; Vorbild Vintage Snap | r | Bisher nicht geplant, neu aufgenommen; Textilien heute nur als Art ohne Etikett-Hilfe
 Geschichte zum Stück | ? | 2 Hersteller, Epoche, Stil | ? | ? | ? | Kurzer eigener Block, drei Sätze | y | Nur auf Nachfrage im Chat, kein eigener Block
 ## Wert
 Spanne statt einer Zahl | 1 | 1 feste Zahl | 3 | 2 Spanne und Schnitt | ? | Nur Spannen auf festen Stufen | u |
 Wert nach Zustand in Stufen | ? | ? | 3 gut, mäßig, abgenutzt | ? | ? | Stufen mit eigenem Stück markiert | u |
-Preise je Verkaufsweg | ? | ? | 3 Schnell, Auktion, Versicherung | 2 | ? | Flohmarkt und privat gegen Händler und Auktion | u |
+Preise je Verkaufsweg | ? | ? | 3 Schnell, Auktion, Versicherung | ? | ? | Flohmarkt und privat gegen Händler und Auktion | u |
 Versicherungswert | ? | ? | 2 | ? | ? | Bewusst nicht: braucht ein Gutachten, rechtlich heikel | x |
-Ähnliche Angebote zum Selbst-Prüfen | ? | 2 Angebote mit Fotos | ? | 2 | ? | Knopf „Verkaufte Stücke ansehen“, eigener Preis eintragbar | y | Nur Link nach außen; Treffer mit Fotos in der App fehlen
+Ähnliche Angebote zum Selbst-Prüfen | ? | 2 Angebote mit Fotos | ? | ? | ? | Knopf „Verkaufte Stücke ansehen“, eigener Preis eintragbar | y | Nur Link nach außen; Treffer mit Fotos in der App fehlen
 Ansage „ab hier lohnt ein Gutachter“ | ? | ? | ? | ? | ? | Ab 500 € oder bei „unklar“, mit passender Stelle | u |
 ## Flohmarkt
 Lohnt sich der Kauf am Stand? | ? | 1 | ? | ? | ? | Preis am Stand eingeben, Urteil auf dem iPhone gerechnet, grün nur mit Beleg | u |
@@ -69,10 +71,11 @@ Anfrage ans Auktionshaus | ? | ? | ? | ? | ? | Sachliche Anfrage mit offenen Pun
 ## Verwalten
 Sammlung mit Foto, Datum, Wert | 2 | 2 | ? | ? | ? | Sammlung nach Art, Zeit, Möbel getrennt | u |
 Eigene benannte Sammlungen | ? | 3 „Meine Sammlungen“ | ? | ? | ? | Sammlung selbst benennen („Omas Porzellan“) | o | In der Übernahme-Liste, nicht gebaut
+Möbel nach Raum ordnen | ? | ? | ? | ? | ? | Möbel einem Raum zuordnen (Wohnzimmer, Keller), Summe je Raum | o | In der Übernahme-Liste („bei Möbeln nach Raum“), nicht gebaut
 Sortieren nach Wert und Datum | ? | ? | ? | ? | ? | Neueste, Wert, Name, älteste | u |
-Fragen zum Stück | 2 „Ask AI“ | 2 | ? | ? | ? | „Frage zum Stück“ mit Verlauf und Vorschlägen | u |
-Erinnerungen | ? | 2 Sammel-Ziele | ? | ? | ? | Erinnerung an offene Prüfungen | o | Soll wartet auf den Familien-Baustein aus Wiederwert
-Wert-Verlauf der Sammlung | 2 | ? | ? | ? | ? | Kurve aus eigenen Einschätzungen | o | Soll wartet auf den Familien-Baustein aus Wiederwert
+Fragen zum Stück | ? | ? | ? | ? | ? | „Frage zum Stück“ mit Verlauf und Vorschlägen | u |
+Erinnerungen | ? | ? | ? | ? | ? | Erinnerung an offene Prüfungen | o | Soll wartet auf den Familien-Baustein aus Wiederwert; gebaut ist nur bei Möbeln „Noch nicht verkauft?“ nach zehn Tagen
+Wert-Verlauf der Sammlung | ? | ? | ? | ? | ? | Kurve aus eigenen Einschätzungen | o | Soll wartet auf den Familien-Baustein aus Wiederwert
 ## Weitergeben
 Bestandsliste und Sicherung als Datei, gratis | ? | ? | ? | ? | ? | Liste teilen, Sicherung speichern und laden, auch Möbel | u |
 Mappe für den Gutachter | ? | ? | ? | ? | ? | Mappe mit Angaben, Prüfungen, Hinweis „keine Echtheitsprüfung“ als PDF | y | Als Text gebaut; PDF fehlt (Kern)
@@ -81,7 +84,7 @@ Ergebnis teilen | ? | 2 | ? | ? | ? | Teilen aus dem Stück | u |
 # Preis und Bezahlmodell
 ## Preis
 Preis im Monat | 3,99–44,99 € (vier Stufen) | 3,99–35,99 € (sieben Stufen) | Woche 3,99 € | 4,99 € | 3,99–44,99 € | Vorschlag 4,49 € | y | Fehlt in PREISE.md; Entscheidung des Inhabers offen
-Preis im Jahr | ? | ? | 34,99 € | 44,99 € | ? | Vorschlag 31,99 € | y |
+Preis im Jahr | ? | ? | 34,99 € | 44,99 € | ? | Vorschlag 31,99 € | y | Fehlt in PREISE.md; Entscheidung des Inhabers offen
 ## Fairness
 Ehrliche Testphase, Kündigen leicht | ? | 1 Abo-Ärger | ? | ? | ? | 7 Tage kostenlos, Abbuchungstag sichtbar, Kündigen im Profil | u |
 Wenige Stufen, kein Wochenabo | 1 vier Stufen | 1 sieben Stufen | 1 Wochenabo | 2 | ? | Monat und Jahr; Sammlung, Liste, Sicherung immer gratis | u |
@@ -89,7 +92,7 @@ Einmalkauf für Erben | ? | ? | ? | ? | ? | Paket „Haushaltsauflösung“ oder
 
 # Schutz
 ## Ehrlichkeit
-Kein Echtheits-Urteil | 1 | ? | 2 | ? | ? | Nie „echt“ oder „Original“; kein Künstler ohne lesbare Signatur | u |
+Kein Echtheits-Urteil | ? | ? | 2 | ? | ? | Nie „echt“ oder „Original“; kein Künstler ohne lesbare Signatur | u |
 Kein Kaufrat bei unklarem Wert | ? | ? | ? | ? | ? | Bei „unklar“ kein „Schnäppchen“, nur der nächste Prüfschritt | u |
 
 # Nischen-Zusatznutzen (das rechtfertigt die Spezialisierung)

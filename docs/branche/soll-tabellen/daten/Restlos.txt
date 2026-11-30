@@ -75,7 +75,7 @@ Einkaufsliste nach Abteilung sortiert, Erinnerung am Einkaufstag | 3 | ? | ? | ?
 ## Verlauf und Weitergeben
 Bilanz: verbraucht gegen weggeworfen | ? | 0 | 0 | 2 Abfall-Wert und Erfolge | 0 | Rettungsquote, Wochen-Bilanz in Euro als Schätzung | u |
 Serie, Abzeichen, Wochenziel | ? | 0 | 0 | 2 | ? | Wochenziel, Serie ohne Strafe, Abzeichen | u |
-Export | ? | ? | ? | 2 Sicherung | ? | Vorrat und gekochte Rezepte als Tabelle (CSV) | u |
+Export | ? | ? | ? | 2 Sicherung | ? | Vorrat und gekochte Rezepte als Tabelle für Excel oder Numbers | u |
 Mit dem Haushalt teilen | 3 gleichzeitig aktuell | 1 Daten weg | ? | 2 über iCloud | ? | Später, nur über die iCloud des Nutzers; bis dahin Liste als Text | o | Im Vergleich als „später“
 Kleines Fenster auf dem Startbildschirm | ? | ? | ? | ? | ? | „Heute verbrauchen: 3 Sachen“ | o | Im Vergleich als „später“
 App sperren (Face ID) | ? | ? | ? | 2 | ? | Sperre mit Face ID im Profil | r | Bisher nicht geplant; niedrige Priorität

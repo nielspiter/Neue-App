@@ -6,57 +6,57 @@
 @punkte 69,2 von 100 (unabhängiger Prüfer, 28.11., vor den Runden 4 und 5), nicht einreichbar; Rechtsfrage zu Kinderfotos offen
 @spalte Seek | international / Deutschland | 4,8 Sterne (30.920 USA), DE 4,7 (1.053) | gratis | Maßstab für Familien, ohne Anmeldung
 @spalte Naturblick | Deutschland | 4,5 Sterne (20 DE), geschrieben 4,2 | gratis | Deutsches Naturwissen, Merkmale, Vogelstimmen
-@spalte BioSnap | international | 4,7 Sterne (760 USA) | Edelsteine 1,99–29,99 €, Pass 9,99 € | Funde als Sammelkarten, zieht nach draußen
+@spalte BioSnap | international | 4,7 Sterne (760 USA), geschrieben 4,0 | Edelsteine 1,99–29,99 €, Pass 9,99 € | Funde als Sammelkarten, zieht nach draußen
 @spalte ChatKids | international / Deutschland | 4,6 Sterne (681 USA), geschrieben 2,4 | 7,99 / 14,99 / 39,99 € | KI für Kinder, deutsch
-@spalte Lens Scan | international / Deutschland | 4,6 Sterne (20.890 USA), DE 4,5 (2.366) | Woche 5,99–9,99 €, Jahr 44,99–99,99 € | Erkennt alles, für Erwachsene
+@spalte Lens Scan | international / Deutschland | 4,6 Sterne (20.890 USA), DE 4,5 (2.366), geschrieben DE 1,5 | Woche 5,99–9,99 €, Jahr 44,99–99,99 € | Erkennt alles, für Erwachsene
 @unserpreis Vorschlag: Monat 3,99 €, Jahr 24,99 €, 7 Tage kostenlos (aus dem Datenblatt der App; fehlt in PREISE.md; nächster Bezahl-Konkurrent Scout mit 6,99 € und 34,99 €, Maßstab Seek gratis)
 
 # Design und Optik
 ## Erscheinungsbild
-Freundlich und kindgerecht, trotzdem ruhig | 2 | 1 nüchtern | 3 Sammelkarten | 2 | 1 für Erwachsene | Gezeichneter Fuchs, Orange und Tannengrün, runde Schrift, wenig Text | g | Urteil von Niels am iPhone steht aus
-Kamera als großer Mittelknopf, nichts verdeckt | 3 | ? | ? | 0 Plauder-App | 2 | Ein runder Knopf „Entdecken“ in der Leiste | y | Prüfer fand verdeckte Inhalte; Behebung aus Runde 4 noch nicht nachgeprüft
+Freundlich und kindgerecht, trotzdem ruhig | 2 | 1 nüchtern | 3 Sammelkarten | ? | 1 für Erwachsene | Gezeichneter Fuchs, Orange und Tannengrün, runde Schrift, wenig Text | g | Urteil von Niels am iPhone steht aus
+Kamera als großer Mittelknopf, nichts verdeckt | 3 | ? | ? | 0 Plauder-App | ? | Ein runder Knopf „Entdecken“ in der Leiste | y | Prüfer fand verdeckte Inhalte; Behebung aus Runde 4 noch nicht nachgeprüft
 ## Tonfall
-Kindersprache, Duzen | 1 „Beobachten Sie“, hölzern | 2 | 2 | 2 | 0 | Kurze Sätze nach Alter, der Fuchs spricht das Kind an | u |
+Kindersprache, Duzen | 1 „Beobachten Sie“, hölzern | ? | ? | 2 | 0 | Kurze Sätze nach Alter, der Fuchs spricht das Kind an | u |
 
 # Usability
 ## Einstieg
 Erste Entdeckung kostet nie etwas | 3 gratis | 3 gratis | 2 | 1 Grenze nach 5 Nachrichten | 1 Testphase sofort abgebucht | 3 Entdeckungen am Tag frei, für immer | u |
 Ohne Konto, ohne Anmeldung | 3 | 3 | ? | ? | ? | Kein Konto | u |
 Deutsch | 2 teils hölzern | 3 | 0 | 2 | 2 | Deutsch und Englisch | u |
-Eltern richten ein (Alter, Themen, Vorlesen) | ? | ? | ? | ? | 0 | Kurzer Fragebogen, Freigabe hinter der Elternsperre | u |
+Eltern richten ein (Alter, Themen, Vorlesen) | ? | ? | ? | ? | ? | Kurzer Fragebogen, Freigabe hinter der Elternsperre | u |
 ## Ablauf
 Wenige Tipper bis zur Erklärung | 3 etwa 1 | ? | ? | ? | ? | Höchstens 5 Tipper bis zum Sticker im Album | y | Tipper nicht am Gerät gemessen
-Erkennen schon im Kamerabild mit Näherkommen | 3 Punkte-Reihe | 0 | ? | 0 | ? | Live-Bild zeigt, wie nah der Fuchs an der Antwort ist | o | Im Vorlagen-Blatt geplant; wartet auf den Familien-Baustein
+Erkennen schon im Kamerabild mit Näherkommen | 3 Punkte-Reihe | ? | ? | 0 | ? | Live-Bild zeigt, wie nah der Fuchs an der Antwort ist | o | Im Vorlagen-Blatt geplant; wartet auf den Familien-Baustein
 „Das stimmt nicht“: neu fragen | ? | ? | ? | ? | ? | Mit kurzem Hinweis neu auswerten, zählt nicht als Entdeckung | u |
 
 # Technik, Tempo, Verlässlichkeit
 ## Auswertung
-Ergebnis in Sekunden | 3 | 2 | 2 | 2 | 2 | Erklärung in wenigen Sekunden, dazu Denk-Moment mit Ringen | g | Am echten iPhone noch nicht gemessen
+Ergebnis in Sekunden | 3 im Kamerabild | ? | ? | ? | ? | Erklärung in wenigen Sekunden, dazu Denk-Moment mit Ringen | g | Am echten iPhone noch nicht gemessen
 Erkennung trifft | 2 Pflanzen zuletzt schlechter | 1 „schlechte Bestimmung“ | ? | ? | 2 | So gut wie ChatGPT, bei Unsicherheit nur die Gruppe | y | Kein Freigabe-Lauf mit den zehn Testfotos; Modellwahl vor dem Einreichen
 Unsicherheit ehrlich: Gruppe statt Art | 3 | ? | ? | ? | ? | „Ich glaube …“, Gegenfrage „Hat es …?“, sonst „ein Käfer“ | u |
-Funktioniert ohne Internet | 2 | ? | ? | 0 | 0 | Album, Quiz, Nachfragen, Vorlesen ohne Netz; Erkennen braucht Netz | y | Erkennen ohne Netz geht nicht
+Funktioniert ohne Internet | ? | ? | ? | ? | ? | Album, Quiz, Nachfragen, Vorlesen ohne Netz; Erkennen braucht Netz | y | Erkennen ohne Netz geht nicht
 ## Daten und Sicherheit
 Keine Werbung, keine Analyse-Werkzeuge | 3 | 3 | ? | ? | ? | Nichts davon, auch keine Links nach draußen im Kinder-Teil | u |
-Fotos von Menschen werden nicht gesendet | ? | ? | ? | ? | 0 | Das iPhone prüft vor dem Senden auf Gesichter und Körper | u | Mit Tests belegt; Lauf mit echtem Fotosatz offen
+Fotos von Menschen werden nicht gesendet | ? | ? | ? | ? | ? | Das iPhone prüft vor dem Senden auf Gesichter und Körper | u | Mit Tests belegt; Lauf mit echtem Fotosatz offen
 Daten nur auf dem iPhone, Ort bleibt weg | 2 Ort unscharf | 2 | ? | ? | ? | Nur Altersstufe und Themen gehen mit, nie Name oder Ort | u |
-Eltern-Zustimmung vor dem ersten Foto | ? | ? | ? | ? | 0 | Hinter der Elternsperre, mit Namen der Dienste, zurücknehmbar | u |
+Eltern-Zustimmung vor dem ersten Foto | ? | ? | ? | ? | ? | Hinter der Elternsperre, mit Namen der Dienste, zurücknehmbar | u |
 
 # Funktionsumfang
 ## Erkennen und Erklären
 Foto ergibt Namen und Erklärung | 2 nur Lebewesen | 1 nur Natur | 2 nur Lebewesen | 0 kein Foto-Erkennen | 2 | Für alles: Tier, Pflanze, Bagger, Wolke, Werkzeug | u |
-Erklärung in Kindersprache nach Alter | 0 | 0 | 1 | 2 | 0 | Drei Altersstufen, höchstens fünf kurze Sätze | u |
-Vorlesen | 0 | 0 | ? | ? | 0 | Sprachausgabe des iPhones, automatisch oder per Knopf | u |
-Erkennungsmerkmale | 1 | 3 je Art | ? | 0 | ? | „So erkennst du es“: zwei bis drei Merkmale | u |
+Erklärung in Kindersprache nach Alter | 0 | 0 | ? | 2 | 0 | Drei Altersstufen, höchstens fünf kurze Sätze | u |
+Vorlesen | 0 | 0 | ? | ? | ? | Sprachausgabe des iPhones, automatisch oder per Knopf | u |
+Erkennungsmerkmale | ? | 3 je Art | ? | 0 | ? | „So erkennst du es“: zwei bis drei Merkmale | u |
 Verwechslungsart | ? | 3 | ? | 0 | ? | „Oder vielleicht …“ mit Unterschied | y | Nur bei Unsicherheit, nicht bei jedem Fund
 Deutscher und lateinischer Name, Verbreitungskarte | 3 | 2 | ? | 0 | ? | Bewusst nicht: Kinder brauchen den Namen und eine Erklärung, keine Fachangaben | x |
 Nachfragen zum Thema | 0 | 0 | 0 | 3 freies Gespräch | ? | „Frag den Fuchs“: drei feste Fragen je Fund, Antworten vorlesbar | u |
-Freies Gespräch mit KI-Figuren | 0 | 0 | 0 | 2 | 0 | Bewusst nicht: nicht prüfbar, Hauptquelle der Sorgen | x |
-Vogelstimmen und Tierstimmen erkennen | 0 | 2 „eher falsch“ | 0 | 0 | 0 | Bewusst nicht: kein Mikrofon in einer Kinder-App | x |
+Freies Gespräch mit KI-Figuren, Bilder erzeugen | 0 | 0 | 0 | 2 | 0 | Bewusst nicht: nicht prüfbar, Hauptquelle der Sorgen | x |
+Vogelstimmen und Tierstimmen erkennen | ? | 1 „eher falsch“ | ? | 0 | ? | Bewusst nicht: kein Mikrofon in einer Kinder-App | x |
 ## Sammeln und Spielen
-Sammelalbum mit Stickern | 2 Beobachtungen | 0 | 3 Sammelkarten | 0 | 1 Verlauf | Neun Album-Seiten, Sticker statt Foto | u |
+Sammelalbum mit Stickern | 2 Beobachtungen | 0 | 3 Sammelkarten | 0 | ? | Neun Album-Seiten, Sticker statt Foto | u |
 Abzeichen je Gruppe | 3 Waben je Gruppe | 0 | 2 | ? | 0 | Abzeichen je Seite, ohne Zeitdruck | u |
 Rang, der mit den Funden wächst | 3 benannte Stufen | 0 | 2 Erfahrungspunkte | ? | 0 | Sechs Ränge vom „Fuchsjungen“ zum „Meister-Fuchs“, fällt nie zurück | u |
-Aufgaben für draußen | 3 monatlich | 0 | 2 | ? | 0 | Aufgabe des Tages, die sich selbst abhakt, dazu Monats-Aufgabe | u |
+Aufgaben für draußen | 3 monatlich | 0 | ? | ? | 0 | Aufgabe des Tages, die sich selbst abhakt, dazu Monats-Aufgabe | u |
 Quiz aus den eigenen Funden | 0 | 0 | ? | ? | 0 | Mini-Quiz aus dem Album, ohne Netz | u |
 Arten in der Nähe | 3 nach Ort und Jahreszeit | ? | ? | 0 | 0 | Bewusst nicht: bräuchte den Standort, Datenblatt bleibt schmal | x |
 Seltenheit, Kartenpäckchen, Edelsteine | 0 | 0 | 2 nah am Glücksspiel | 0 | 0 | Bewusst nicht: keine Spiel-Käufe für Kinder | x |
@@ -64,18 +64,18 @@ Funde an die Forschung melden | 2 über iNaturalist | ? | 0 | 0 | 0 | Bewusst ni
 
 # Drumherum
 ## Verlauf und Verwalten
-Verlauf nach Datum (Entdecker-Tagebuch) | 2 | ? | ? | ? | 2 | Album als Seiten oder als Verlauf nach Tagen | u |
-Mehrere Kinder mit eigenem Album | 0 | 0 | ? | ? | 0 | Je Kind ein eigenes Album, eigene Altersstufe | o | Im Vorlagen-Blatt als „eigenes obendrauf“ geplant, nicht gebaut
+Verlauf nach Datum (Entdecker-Tagebuch) | 0 kein Ausflugs-Tagebuch | ? | ? | ? | ? | Album als Seiten oder als Verlauf nach Tagen | u |
+Mehrere Kinder mit eigenem Album | 0 | 0 | 0 | ? | ? | Je Kind ein eigenes Album, eigene Altersstufe | o | Im Vorlagen-Blatt als „eigenes obendrauf“ geplant, nicht gebaut
 Fotos behalten an oder aus | ? | ? | ? | ? | ? | Standard aus: Sticker statt Foto, Eltern können einschalten | u |
 ## Eltern und Weitergeben
 Eltern-Bereich mit Wochenbericht | 0 | 0 | 0 | 2 | 0 | Wochenbericht mit Gesprächsideen, hinter der Elternsperre | y | Prüfer fand dreimal dieselbe Gesprächsidee; Behebung mit Test, Bild steht aus
-Erinnerung an eine Entdeckertour | 2 Glocke | ? | ? | ? | ? | Samstags, nur für Eltern, abschaltbar | u |
+Erinnerung an eine Entdeckertour | 2 Glocke | ? | ? | ? | ? | Samstags, nur für Eltern, abschaltbar | g | Gebaut; Mitteilung am iPhone ungeprüft
 Entdecker-Buch als PDF für Oma oder Kita | 0 | 0 | 0 | 0 | 0 | Eine Seite je Fund, teilen oder drucken | u |
-Einzelnen Fund teilen | ? | ? | 2 | ? | 2 | Fund-Seite als Bild teilen, nur über die Eltern | r | Bisher nicht geplant, neu aufgenommen
+Einzelnen Fund teilen | ? | ? | ? | ? | ? | Fund-Seite als Bild teilen, nur über die Eltern | r | Bisher nicht geplant, neu aufgenommen
 
 # Preis und Bezahlmodell
 ## Preis
-Preis im Monat | 0 € | 0 € | Pass 9,99 € | ? | ? | Vorschlag 3,99 € | g | Nicht in PREISE.md; bei Apple noch anlegen und prüfen
+Preis im Monat | 0 € | 0 € | Pass 9,99 € (Laufzeit unklar) | ? | Woche 5,99–9,99 € | Vorschlag 3,99 € | g | Nicht in PREISE.md; bei Apple noch anlegen und prüfen
 Preis im Jahr | 0 € | 0 € | ? | 39,99 € (Laufzeit nicht belegt) | 44,99–99,99 € | Vorschlag 24,99 € | g | Seek ist gratis; ob Familien zahlen, ist offen
 ## Fairness
 Kein Kauf-Knopf für das Kind | 3 keine Käufe | 3 | 1 Edelsteine | 1 Kinder stoßen an die Grenze | 1 | Preis nur hinter der Elternsperre; ohne Guthaben „schläft der Fuchs“ | u |
@@ -87,7 +87,7 @@ Familienfreigabe für das Abo | ? | ? | ? | 2 | ? | Ein Abo für die ganze Famil
 ## Kinder schützen
 Hinweis auf Gefahr bei Pilz, Beere, Wildtier | 1 „gibt keinen Hinweis auf Gefahr“ | ? | ? | ? | ? | Feste Sätze von der App: „Nicht anfassen, nicht essen, frag einen Erwachsenen“; nie „essbar“ | u | Mit Tests belegt
 Schutz vor ungeeigneten Antworten | ? | ? | ? | 2 „sichere KI“, „sorta“ | ? | Enges Antwortformat, Wortprüfung auf dem iPhone, Ersatz-Antwort | u |
-Elternsperre vor Kauf, Zustimmung und Links | ? | ? | 0 | ? | 0 | Rechenaufgabe mit Zahlwörtern | u |
+Elternsperre vor Kauf, Zustimmung und Links | ? | ? | ? | ? | ? | Rechenaufgabe mit Zahlwörtern | u |
 
 # Nischen-Zusatznutzen (das rechtfertigt die Spezialisierung auf Kinder)
 ## Was ChatGPT oder eine Erwachsenen-App nicht bietet

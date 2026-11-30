@@ -33,7 +33,7 @@ Erkennt die richtige Karte | 2 teils falsche Karte | 3 „98 % beim ersten Scan�
 Deutsche Karten erkennen | 1 als englisch einsortiert | ? | 1 | 2 Sprache je Karte | 3 sechs Sprachen | Sprache erkannt, sichtbar und korrigierbar | y | Gebaut; Trefferquote bei deutschen Karten nie gemessen
 Ehrlich, wenn der Preis von der englischen Ausgabe stammt | 1 englischer Preis | ? | 1 | ? | ? | Hinweis „Preis der englischen Ausgabe“ am Marktpreis | u |
 Auflage und Variante (Holo, Reverse, 1. Edition) | ? | 2 teils falsche Varianten | ? | ? | ? | Bei Unsicherheit bis drei Ausgaben zum Antippen, unsichere Karte bleibt ohne Preis | u |
-Karte in Hülle oder Toploader | ? | ? | ? | ? | ? | Spiegelnde Hülle erkennen, Tipp geben | o | Als Testfall geplant, nicht geprüft
+Karte in Hülle oder Toploader | ? | ? | ? | ? | ? | Spiegelnde Hülle erkennen, Tipp geben | y | Tipp „Ohne Hülle fotografieren“ steht vor jeder Aufnahme; eine Hülle wird nicht erkannt, Testfall fehlt
 ## Daten
 Nur Nötiges verlässt das iPhone | ? | ? | ? | ? | ? | Foto an die KI; an Karten-Datenbanken nur Name, Set, Nummer | u |
 
@@ -44,13 +44,14 @@ Viele Karten nacheinander | ? | 2 | 2 | ? | 2 nur im Abo | Stapel ohne Aufpreis 
 Ganze Album-Seite in einem Foto | ? | ? | ? | ? | ? | Album-Seite fotografieren: Summe und drei Stapel | u |
 Suche ohne Foto | 2 | ? | ? | ? | 3 | Name, Set, Nummer eintippen, gratis, ohne KI | y | Gebaut, aber nur mit englischem Kartennamen
 Suche mit deutschem Kartennamen | ? | ? | ? | ? | 3 deutsch und englisch gemischt | Deutschen Namen eintippen, App findet die Karte | r | Bisher nicht geplant, neu aufgenommen
+Fremdsprachige Karte übersetzen | ? | ? | 2 jede Sprache, übersetzt | ? | ? | Bei japanischer oder anderer fremder Karte den Kartentext auf Deutsch zeigen | r | Bisher nicht geplant, neu aufgenommen; heute nur die Sprache als Angabe
 ## Preis
 Marktpreis in Euro vom europäischen Markt | 1 US-Preise „viel zu hoch“ | ? | 3 Cardmarket täglich | 3 Cardmarket | 2 Euro, Live-Preis extra | Euro-Marktpreis für Magic, Pokémon, Yu-Gi-Oh!; sonst nur Spanne | y | Nur drei Spiele; Nutzungsrecht der Preisdaten beim Inhaber offen
 Preis mit Beleg: Quelle, Stand, Link | ? | 3 Links zu eBay-Verkäufen | ? | ? | 3 Beleg-Link | Quelle, Stand und Link an jedem Marktpreis | u |
 Ohne Beleg kein Preis | ? | ? | ? | ? | 3 „zeigen wir keinen“ | Ab 20 € ohne Beleg: kein Preis, Knopf „Verkaufte Artikel ansehen“ | u |
 Preis je Zustand | ? | ? | ? | ? | ? | Wert sinkt sichtbar mit schlechterem Zustand | u |
-Bewertete Karten getrennt | 2 | ? | ? | ? | ? | Wert mit Note nur in der Grading-Rechnung, nie als Kartenwert | u |
-Preisverlauf einer einzelnen Karte | 3 Kurve je Karte | ? | 2 30 Tage | 2 | ? | Kurve je Karte aus gespeicherten Marktpreisen | o | Nur als „später“ notiert
+Bewertete Karten getrennt | 2 | ? | ? | ? | ? | Wert mit Note nur in der Rechnung „Lohnt das Einschicken?“, nie als Kartenwert | u |
+Preisverlauf einer einzelnen Karte | 3 Kurve je Karte | ? | 2 30 Tage | 2 | ? | Kurve je Karte aus gespeicherten Marktpreisen | y | Preise je Karte werden schon Monat für Monat gespeichert, aber nicht als Kurve gezeigt
 Preis-Alarm, Wunschliste mit Schnäppchen | 2 Zielpreis | ? | ? | ? | ? | Bewusst nicht: Sammler-Funktion, braucht Server | x |
 ## Zustand und Grading
 Zustand aus dem Foto mit Teilnoten | ? | ? | ? | ? | ? | Vier Teilnoten, Satz in einfachen Worten, „nach Foto beurteilt“ | u |
@@ -83,16 +84,16 @@ Liste als Datei, gratis | 1 nur im Abo | ? | 3 Tabelle, gratis | ? | ? | Tabelle
 # Preis und Bezahlmodell
 ## Preis
 Preis im Monat | 7,99 € | 3,99–29,99 € | 1,99–3,99 € | 4,99 € (Woche 2,49 €) | 5,49 oder 10,99 € | 5,99 € | g | Im Code hinterlegt; Preise bei Apple noch nachsehen
-Preis im Jahr | 59,99 € | 44,99–249,99 € | 29,99–39,99 € | 49,99 € | 44,99–99,99 € | 53,99 € | g |
+Preis im Jahr | 59,99 € | 44,99–249,99 € | 29,99–39,99 € | 49,99 € | 44,99–99,99 € | 53,99 € | g | Im Code hinterlegt; Preise bei Apple noch nachsehen
 ## Fairness
-Kostenlos testen | 2 Grundfunktionen gratis | 1 Jahr nach Testphase abgebucht | 3 | 2 30 Scans | 1 | 5 Gratis-Auswertungen, 7 Tage kostenlos, Abbuchungstag sichtbar | u |
+Kostenlos testen | 2 Grundfunktionen gratis | 1 Jahr nach Testphase abgebucht | 3 | 2 30 Scans | ? | 5 Gratis-Auswertungen, 7 Tage kostenlos, Abbuchungstag sichtbar | u |
 Ein klarer Preis, kein Wochenabo | 2 | 1 viele Stufen | 2 | 1 Wochenabo | 1 „11 € und nicht unbegrenzt“ | Monat und Jahr, keine Pakete | u |
 Einmal-Paket „Album durchsehen“ | ? | ? | ? | ? | 2 Scan-Pakete | Einmalkauf für den einen Anlass | o | Zum Prüfen notiert, nicht gebaut
 
 # Nischen-Zusatznutzen (das rechtfertigt die Spezialisierung)
 ## Für Laien mit einem alten Album
 Album-Durchsicht mit drei Stapeln | 0 | 0 | 0 | 0 | 0 | „3 Karten einzeln, der Rest als Paket“ mit Summe | u |
-Wertvolle Karte schützen | ? | ? | ? | ? | ? | „Noch ohne Schutz: Hülle und Toploader“ als nächster Schritt | u |
+Wertvolle Karte schützen | ? | ? | ? | ? | ? | Hinweis „Noch ohne Schutz“: Hülle und feste Schutzhülle als nächster Schritt | u |
 Geld-Antworten statt Zahlen | 0 | 0 | 0 | 0 | 0 | Lohnt Bewerten, lohnt Einzelverkauf, wo verkaufen | u |
 Ehrlich bei unsicherer Erkennung | ? | ? | ? | ? | 2 | Offene Karte ohne Preis, nicht in Summe und Verlauf | u |
 

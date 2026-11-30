@@ -14,11 +14,11 @@
 # Design und Optik
 ## Erscheinungsbild
 Ergebnis: eine große Stufe, ein Satz in Worten | 3 „9 / 16“, Satz | 2 1 bis 16 | 2 | 2 | ? | Grobe Gruppe groß (sehr hell bis dunkler), Stufe als Spanne auf eigener Leiste | u | Bild „3-ergebnis“
-Eigenes Gesicht (Farbe, Aufbau), auch dunkel gut | 2 | 1 Werbung | ? | ? | 2 | Eigene Farbe und Aufbau, dunkle Ansicht gut lesbar | g | Vom Prüfer gelobt; Urteil von Niels am iPhone steht aus
+Eigenes Gesicht (Farbe, Aufbau), auch dunkel gut | ? | 1 Werbung | ? | ? | ? | Eigene Farbe und Aufbau, dunkle Ansicht gut lesbar | g | Vom Prüfer gelobt; Urteil von Niels am iPhone steht aus
 Nichts verdeckt Inhalte | ? | ? | ? | ? | ? | Kamera-Knopf verdeckt keine Zeile | y | Prüfer fand verdeckte Zeilen; Neubau seitdem nicht geprüft
 ## Tonfall
 Ehrliche Wortwahl („wie die Farbe auf dem Foto erscheint“) | 1 wirbt mit „gemessen“ | ? | 3 | 1 „in 3 Monaten weißer“ | 2 ärztlich | „So erscheint die Farbe auf dem Foto“, „Handyfoto, kein Messgerät“ | u | Vom Prüfer belegt
-Kein Versprechen in Tagen | 1 Aufhellungs-Plan | ? | 2 | 0 „weißer in 90 Tagen“ | 3 | Nie „weißer in x Tagen“ | u |
+Kein Versprechen in Tagen | 1 Aufhellungs-Plan | ? | ? | 0 „weißer in 90 Tagen“ | ? | Nie „weißer in x Tagen“ | u |
 
 # Usability
 ## Einstieg
@@ -27,10 +27,10 @@ Ohne Konto nutzbar | 3 | ? | ? | ? | 0 Zugangscode der Praxis | Kein Konto | u |
 Deutsch | 3 | 3 | 0 | 0 | 3 | Deutsch und Englisch | u |
 Kurzer Fragebogen zu Ziel und Methode | 3 Quiz, Plan mit Begründung | ? | ? | ? | ? | Ziel, Gewohnheiten, Aufhellung, letzter Zahnarzt-Besuch | u | Bild „1-fragebogen“
 ## Ablauf
-Einweisung vor dem ersten Foto | 2 | ? | ? | ? | 3 eigene Schulung | Vier Schritte: Fenster, weißes Blatt, Blitz aus, breit lächeln | u | Im Code
+Einweisung vor dem ersten Foto | ? | ? | ? | ? | 3 eigene Schulung | Vier Schritte: Fenster, weißes Blatt, Blitz aus, breit lächeln | u | Im Code
 Wenige Tipper beim nächsten Foto | 2 etwa 2–3, dazu abdunkeln | ? | ? | ? | 1 Hochladen dauert | Kamera, Auslöser, Nahaufnahme, Auswerten, Speichern: 5 | y | Am Code gezählt, nicht gemessen
 Mund-Schablone in der Kamera | ? | ? | ? | ? | 2 | Rahmen für den Mund | o | Wartet auf den Kern; heute nur Ecken-Rahmen
-Vorher-Foto durchscheinend in der Kamera | ? | ? | ? | ? | ? | Letztes Foto halb durchsichtig als Vorlage | o | Wartet auf den Kern (Kern-Runde 2)
+Vorher-Foto durchscheinend in der Kamera | ? | ? | ? | ? | ? | Letztes Foto halb durchsichtig als Vorlage | o | Der Kern kann das schon (Haarbild nutzt es); Lächelcheck gibt das letzte Foto noch nicht an die Kamera
 
 # Technik, Tempo, Verlässlichkeit
 ## Auswertung
@@ -50,32 +50,32 @@ Zahnfarbe als Stufe auf einer Leiste | 3 | 2 1 bis 16 | 2 | 2 | ? | Eigene Leist
 Sicherheit der Einschätzung | ? | ? | ? | ? | ? | Höchstens „mittel“, bis Testfotos das Licht messen | u | Test
 Ehrlich „unverändert“ | 3 „keine klare Veränderung“ | 0 | ? | ? | ? | Veränderung erst über der Schwankung (2 oder 3 Stufen) | u | Test
 Vergleichbarkeit je Foto | 2 | ? | 1 | ? | ? | Karte „Wie vergleichbar ist dieses Foto?“ | u | Vom Prüfer belegt
-Nachfragen zum Ergebnis | ? | ? | ? | ? | ? | Frage zum Ergebnis, direkte Antwort | o | Geplant (Nr. 32), wartet auf den Kern
-Note für das Lächeln | ? | ? | ? | 1 | ? | Bewusst nicht: keine Note für den Menschen | x |
+Nachfragen zum Ergebnis | ? | ? | ? | ? | ? | Frage zum Ergebnis, direkte Antwort | o | Der Kern bietet Nachfragen schon (Haarbild, Haltungscheck nutzen es); in Lächelcheck nicht eingebaut
+Note für das Lächeln | ? | ? | ? | ? | ? | Bewusst nicht: keine Note für den Menschen | x |
 Aussagen zu Karies, Zahnfleisch, Stellung | ? | ? | ? | ? | 3 ärztlich | Bewusst nicht: Apple-Regel 1.4.1; nur „mit dem Zahnarzt ansehen“ | x |
 Weiß gemalte Vorschau | ? | ? | ? | ? | ? | Bewusst nicht: täuscht | x |
 ## Vergleichen und Verlauf
-Vorher und nachher nebeneinander | 2 | 2 | 2 | ? | 2 | Erstes oder letztes Foto gegen heute | u | Bild „5-verlauf“
-Vorher-Nachher mit Schieberegler | ? | 2 | ? | ? | ? | Schieber über beide Fotos | u | Im Code
-Verlauf Woche für Woche | 3 | 2 | ? | 2 | 2 | Kurve mit Spanne je Foto, Vergleichbarkeit als Punktgröße | u |
+Vorher und nachher nebeneinander | 2 | 2 | 2 | ? | ? | Erstes oder letztes Foto gegen heute | u | Bild „5-verlauf“
+Vorher-Nachher mit Schieberegler | ? | ? | ? | ? | ? | Schieber über beide Fotos | u | Im Code
+Verlauf Woche für Woche | 3 | 2 | ? | ? | ? | Kurve mit Spanne je Foto, Vergleichbarkeit als Punktgröße | u |
 Verlauf nach Aufhellungs-Methode | 3 je Zyklus | ? | ? | ? | ? | Bilanz-Karte seit Beginn der Aufhellung | y | Abgleich „im üblichen Rahmen / weniger als üblich“ fehlt
 Ursachen-Spur: Tagebuch neben der Farbkurve | 0 | 0 | 0 | 0 | 0 | „In den 2 Wochen davor: 14 × Kaffee“, nur als Zusammenhang | o | Geplant (V4), erst nach der Entscheidung über den Familien-Verlauf
 ## Pflege-Begleiter
 Färbe-Tagebuch (Kaffee, Tee, Rotwein, Rauchen) | 2 Getränke heute | 2 | ? | ? | ? | Ein Tipp je Getränk, Wochen-Summe | u | Bild „6-tagebuch“
-Tipps passend zum eigenen Tagebuch | ? | 2 | ? | 1 allgemein | ? | „Weil du Kaffee trinkst: …“ zuerst | u | Test
+Tipps passend zum eigenen Tagebuch | ? | ? | ? | ? | ? | „Weil du Kaffee trinkst: …“ zuerst | u | Test
 Putzen morgens und abends abhaken, Serie | 3 fünf Zeichen, Serie | 2 | ? | 2 Routine | ? | Putz-Protokoll mit Serie, Erinnerung morgens und abends | u |
-Aufhellungs-Programm mit Timer und Anwendungen | 3 Zyklus mit Timer | ? | 0 | 2 tägliche Aufgaben | ? | Bewusst nicht: Nähe zum Heilversprechen; nur Start und Methode festhalten | x |
-Fragen-Seite (Kronen, Zahnpasta, Daten) | 2 | ? | ? | ? | 2 | Kurze Antworten zu Skala, Kronen, Zahnpasta, Daten | o | Übernahme-Liste Nr. 5; nicht gebaut
+Aufhellungs-Programm mit Timer und Anwendungen | 3 Zyklus mit Timer | ? | ? | 1 tägliche Aufgaben, für Kinder ungeeignet | ? | Bewusst nicht: Nähe zum Heilversprechen; nur Start und Methode festhalten | x |
+Fragen-Seite (Kronen, Zahnpasta, Daten) | 2 | ? | ? | ? | ? | Kurze Antworten zu Skala, Kronen, Zahnpasta, Daten | o | Übernahme-Liste Nr. 5; nicht gebaut
 Kasten „Wann in die Zahnarztpraxis?“ | 3 | ? | ? | ? | 3 | Hinweis bei Schmerz oder Schwellung, Kontrolltermin | u |
 
 # Drumherum
 ## Erinnern und Weitergeben
 Erinnerung zum nächsten Foto | 2 Wochen-Scan | ? | ? | ? | 2 Zwang zu Mitteilungen | Takt 7, 14 oder 28 Tage, freiwillig | g | Mitteilungen nur am iPhone prüfbar
-Zahnarzt-Erinnerung | ? | ? | ? | ? | 2 | Letzter Besuch, alle 6 oder 12 Monate erinnern | g | Test für das Datum; Mitteilung nur am iPhone prüfbar
-Kleines Fenster auf dem Startbildschirm (Widget) | 3 Farbe und Tag | ? | ? | ? | ? | Widget mit letzter Stufe und nächstem Foto | o | Übernahme-Liste Nr. 3; nicht gebaut, kein Widget im Ordner
+Zahnarzt-Erinnerung | ? | ? | ? | ? | ? | Letzter Besuch, alle 6 oder 12 Monate erinnern | g | Test für das Datum; Mitteilung nur am iPhone prüfbar
+Kleines Fenster auf dem Startbildschirm (Widget) | 3 Farbe und Tag | ? | ? | ? | ? | Kleines Fenster mit letzter Stufe und nächstem Foto | o | Übernahme-Liste Nr. 3; nicht gebaut, kein Widget im Ordner
 Export | ? | ? | ? | ? | ? | Tabelle ohne Farbcode | u |
-Verlauf als Blatt für die Zahnarztpraxis | ? | ? | ? | ? | 3 Fotos gehen an die Praxis | PDF mit Fotos, Stufen, Methode und Tagebuch zum Mitnehmen | r | Bisher nicht geplant, neu aufgenommen
-Vorher-Nachher als Bild teilen | ? | 2 | ? | ? | ? | Bild mit Hinweis „Handyfoto, keine zahnärztliche Aussage“ | g | Teilen an andere Apps nur am iPhone prüfbar
+Verlauf als Blatt für die Zahnarztpraxis | ? | ? | ? | ? | 3 Fotos gehen an die Praxis | Blatt als Datei mit Fotos, Stufen, Methode und Tagebuch zum Mitnehmen | r | Bisher nicht geplant, neu aufgenommen
+Vorher-Nachher als Bild teilen | ? | ? | ? | ? | ? | Bild mit Hinweis „Handyfoto, keine zahnärztliche Aussage“ | g | Teilen an andere Apps nur am iPhone prüfbar
 Abzeichen | ? | ? | ? | ? | ? | Abzeichen für Tagebuch und Fotos | u |
 
 # Preis und Bezahlmodell
@@ -89,7 +89,7 @@ Kein Wochenabo, keine Werbung | 1 Wochenabo | 1 Werbung | 1 Wochenabo | 1 Wochen
 # Schutz
 ## Verantwortung
 „Ersetzt keinen Zahnarzt“, nicht für Kinder | ? | ? | ? | 1 Kinder nutzen die Routine | 3 | Hinweis an jedem Ergebnis, Mindestalter 16 | u |
-Keine Produkte, keine Marken | 2 | ? | ? | 1 | 3 | Keine Produktnamen, keine Links | u |
+Keine Produkte, keine Marken | ? | ? | ? | ? | 3 | Keine Produktnamen, keine Links | u |
 
 # Nischen-Zusatznutzen (das rechtfertigt die Spezialisierung)
 ## Ehrlicher Farbverlauf

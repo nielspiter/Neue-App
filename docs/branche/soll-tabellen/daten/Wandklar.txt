@@ -25,6 +25,7 @@ Tägliche Gratis-Befunde | 3 gelobt | ? | ? | ? | ? | Jeden Tag ein Befund grati
 Deutsch | 2 | 3 | 3 | 3 | 3 | Deutsch und Englisch | u |
 ## Ablauf
 Wenige Tipper bis zum Befund | 3 etwa 2 | ? | ? | ? | ? | Kamera-Knopf, Auslöser, Befund | y | Nicht gemessen
+Bild aus den Fotos wählen | 2 „Select from Album“ | ? | ? | ? | ? | Foto aus der Mediathek statt Kamera | u | Knopf „Foto aus Mediathek wählen“ in der gemeinsamen Kamera
 Notiz vor dem Foto | ? | 3 wo, was ist passiert | ? | ? | ? | Beschreibung vor dem Foto | u |
 Fehlendes Foto gezielt erbitten | ? | ? | 3 „was als Nächstes fotografieren“ | ? | ? | „Bitte noch eins aus zwei Metern Abstand“ statt raten | u |
 Messgerät fotografieren statt abtippen | ? | ? | ? | 3 gelobt | ? | Hygrometer fotografieren, Werte werden gelesen | o | Im Soll als Lücke; eigenes Rezept nötig
@@ -32,7 +33,7 @@ Messgerät fotografieren statt abtippen | ? | ? | ? | 3 gelobt | ? | Hygrometer 
 # Technik, Tempo, Verlässlichkeit
 ## Auswertung
 Erkennt Schimmel und Verwechslungen richtig | 2 | 2 | ? | ? | ? | Verdacht richtig, Salz, Stockfleck, Ruß unterschieden | y | Letzter Lauf 3 von 8 mit Sperrfehler; seither nichts gemessen; Modellwahl vor dem Einreichen
-Grenze zum Fachbetrieb unabhängig von der KI | 1 ohne Maß | ? | ? | ? | ? | Ab 0,5 m², empfindliche Personen, Leck: entscheidet die App | u |
+Grenze zum Fachbetrieb unabhängig von der KI | ? | ? | ? | ? | ? | Ab 0,5 m², empfindliche Personen, Leck: entscheidet die App | u |
 Dringlichkeit nie gesenkt | ? | ? | ? | ? | ? | Nachkontrolle senkt die Dringlichkeit nie unter die Regel | u |
 Keine falsche Genauigkeit | 1 Trefferquote in Prozent | 2 | ? | ? | ? | Größe als Klasse in Worten, Ursachen als grobe Stufen | u |
 ## Daten
@@ -41,14 +42,14 @@ Nur Nötiges verlässt das iPhone | ? | ? | ? | ? | ? | Foto, Beschreibung, Wohn
 # Funktionsumfang
 ## Befund
 Einschätzung mit Dringlichkeit | 2 | 2 | 2 | ? | ? | Ampel mit Begründung in einer Zeile | u |
-„Das könnte es auch sein“ | 0 | 0 | ? | ? | ? | Immer mindestens eine andere Erklärung | u |
+„Das könnte es auch sein“ | ? | ? | ? | ? | ? | Immer mindestens eine andere Erklärung | u |
 Sicherheit in Worten | 1 Prozent | 2 | ? | ? | ? | Gut erkennbar, wahrscheinlich, unsicher | u |
 Schimmelart und Giftigkeit | 2 Artname, „toxic“ | 2 nur Gruppe | ? | ? | ? | Bewusst nicht: am Foto nicht zu klären, macht Angst | x |
-Rückfrage zum Befund | ? | 2 KI-Helfer | ? | ? | ? | „Frag nach“ zum Befund | y | Gebaut; vom Prüfer noch nicht gesehen
+Rückfrage zum Befund | ? | 2 KI-Helfer | ? | ? | ? | „Frag nach“ zum Befund | y | Im Code gesehen mit drei Vorschlägen, aber nur direkt nach dem Befund; an der gespeicherten Stelle fehlt „Frag nach“
 Tiefe wählen (schnell, genau, Experte) | ? | 2 | ? | ? | ? | Bewusst nicht: eine gute Antwort reicht | x |
 ## Ursache und Handeln
-Ursache finden statt Art benennen | 0 | 0 | ? | ? | 2 erklärt die kalte Fläche | Neun Fragen, Rechnung auf dem iPhone | u |
-Sofort-Schritte mit Schutz | 2 | 2 | 2 | ? | ? | „Heute tun“, Schutz, „Bitte nicht“ | u |
+Ursache finden statt Art benennen | ? | ? | ? | ? | 2 erklärt die kalte Fläche | Neun Fragen, Rechnung auf dem iPhone | u |
+Sofort-Schritte mit Schutz | 2 | 2 | ? | ? | ? | „Heute tun“, Schutz, „Bitte nicht“ | u |
 Größe selbst nachmessen | ? | ? | ? | ? | ? | Gemessene Größe ersetzt die Schätzung | u |
 Kosten: selbst gegen Fachbetrieb | ? | ? | 2 nur Dollar | ? | ? | Grobe Spanne für beide Wege | o | Nur als „später, zusammen mit Handfest“ notiert
 ## Lüften und Feuchte
@@ -60,7 +61,7 @@ Lüftungsplan mit Erinnerungen | ? | ? | ? | ? | ? | Plan nach Haushalt und Jahr
 ## Verlauf
 Verlauf je Stelle | 2 | 2 ohne Vergleich | 2 Fotos ergänzen | ? | ? | Stellen je Raum mit Fotos und Datum | u |
 Wachstum nur bei gleicher Messart | ? | ? | ? | ? | ? | Sonst „Nicht vergleichbar“ | u |
-Erinnerung zur Nachkontrolle | 0 | 0 | 0 | 0 | 0 | Mitteilung zum Wieder-Fotografieren | g | Am iPhone nicht geprüft
+Erinnerung zur Nachkontrolle | ? | ? | ? | ? | ? | Mitteilung zum Wieder-Fotografieren | g | Am iPhone nicht geprüft
 ## Weitergeben
 Mängelanzeige als PDF mit Fotos | 2 PDF im Abo | ? | ? | ? | ? | Absender, Datum, Frist, alle Fotos mit Größe; frei ohne Abo | u |
 Bericht für Versicherung (Eigentümer) | 2 „für Versicherung oder Vermieter“ | ? | ? | ? | ? | Bericht mit Fotos und Verlauf ohne Mieter-Brief | r | Bisher nicht geplant; heute nur Mängelanzeige für Mieter
@@ -69,7 +70,7 @@ Werbung, Produkt-Tipps | 1 Werbe-Zustimmung | ? | ? | ? | ? | Bewusst nicht: her
 # Preis und Bezahlmodell
 ## Preis
 Preis im Monat | Woche 5,99 € | 8,99 € (Woche 2,99 €) | 6,99 € | 0 € | 0 € | Vorschlag 5,99 € | y | Fehlt in PREISE.md; Entscheidung des Inhabers offen
-Preis im Jahr | 69,99 € | 29,99 oder 44,99 € | 44,99 € | 0 € | 0 € | Vorschlag 26,99 € | y |
+Preis im Jahr | 69,99 € | 29,99 oder 44,99 € | 44,99 € | 0 € | 0 € | Vorschlag 26,99 € | y | Fehlt in PREISE.md; Entscheidung des Inhabers offen
 ## Fairness
 Kein Wochenabo | 0 | 1 | 2 | 3 | 3 | Monat und Jahr | u |
 Ehrliche Testphase | ? | ? | ? | ? | ? | 7 Tage kostenlos, Abbuchungstag sichtbar | u |
@@ -84,7 +85,7 @@ Empfindliche Personen im Haushalt | ? | ? | ? | ? | ? | Leben empfindliche Mensc
 ## Was ein Schimmel-Erkenner oder ChatGPT nicht bietet
 Erkennen, Ursache und Lüften in einer App | 1 | 1 | 1 | 1 | 1 | Heute braucht man dafür drei Apps | u |
 Stelle über Wochen beobachten | 1 | 1 | 1 | 0 | 0 | Fotoverlauf, Größenklasse, Erinnerung | u |
-Hilfe für Mieter | 0 | 0 | 0 | 0 | 0 | Mängelanzeige mit Fotos und Frist, Hinweis Mieterverein | u |
+Hilfe für Mieter | ? | ? | ? | ? | ? | Mängelanzeige mit Fotos und Frist, Hinweis Mieterverein | u |
 
 @widerspruch Schimmelart mit Prozent (Mold Finder AI und fast alle Erkenner) gegen Ehrlichkeit: Die Art ist am Foto nicht zu klären. Wir sagen „Verdacht auf Schimmel“, nennen andere mögliche Erklärungen und suchen die Ursache.
 @widerspruch KI-Gespräch und drei Tiefen (MoldIQ) gegen Verlässlichkeit: Die Ursache kommt aus neun festen Fragen mit gleicher Rechnung; eine Rückfrage zum Befund gibt es zusätzlich, eine Tiefenwahl nicht.

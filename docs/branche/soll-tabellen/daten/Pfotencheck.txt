@@ -14,15 +14,15 @@
 # Design und Optik
 ## Erscheinungsbild
 Ruhiges, sofort lesbares Ergebnis | 1 dunkel, bunt, sehr dicht | ? | 3 warm, klare Karten | 3 ruhigster Auftritt | ? | Leiste mit vier Stufen, ein fetter Satz, drei Beobachtungen | u | Mit Bildschirmfoto belegt
-Eigenes Gesicht (Farbe, Aufbau) | 2 | ? | 3 | 2 | ? | Blau mit Ampel-Farben für die Dringlichkeit, eigener Aufbau | g | Urteil von Niels am iPhone steht aus
+Eigenes Gesicht (Farbe, Aufbau) | 2 | ? | 3 | ? | ? | Blau mit Ampel-Farben für die Dringlichkeit, eigener Aufbau | g | Urteil von Niels am iPhone steht aus
 Start mit Tier-Kachel und nächstem Schritt | 2 viele Kacheln | ? | 3 Tiere als Kacheln, „Diese Woche“ | ? | ? | Tier oben, darunter „Das steht als Nächstes an“ und Vorsorge-Zeile | u | Bildschirmfoto Start
 ## Tonfall
-Vorsichtig, ohne Angst zu machen | 2 | 1 nennt Krankheiten beim Namen | 2 | 3 | 1 drängt mit Nachfragen | „Auf dem Foto kein Warnzeichen erkennbar“, nie „alles in Ordnung“ | y | Unterste Stufe noch mit Text des Prüfers abgleichen
+Vorsichtig, ohne Angst zu machen | ? | 1 nennt Krankheiten beim Namen | 2 | ? | 1 drängt mit Nachfragen | „Auf dem Foto kein Warnzeichen erkennbar“, nie „alles in Ordnung“ | y | Unterste Stufe noch mit Text des Prüfers abgleichen
 
 # Usability
 ## Einstieg
 Erste Einschätzung ohne Bezahlen | ? | ? | ? | ? | 0 nur Mitglieder | Drei Gratis-Checks, Bezahlseite erst danach | u | Laut Code
-Ohne Konto nutzbar | ? | ? | 0 Konto, Daten auf EU-Rechnern | ? | 0 | Kein Konto, sofort los | u |
+Ohne Konto nutzbar | ? | ? | 0 Konto, Daten auf EU-Rechnern | ? | ? | Kein Konto, sofort los | u |
 Deutsch | 0 nur Englisch | 0 | 3 | 3 | 0 | Deutsch und Englisch | u |
 ## Ablauf
 Zwei Rückfragen vor dem Foto (seit wann, wie wirkt das Tier) | ? | 2 | 2 fragt Dauer und Stärke | ? | ? | Kurz-Abfrage: Tier, Bereich, Warnzeichen, Zustand, seit wann | u | Bildschirmfotos Fragebogen
@@ -31,9 +31,9 @@ Kleintiere, Vögel, Exoten | 3 64 Arten | ? | ? | ? | 0 nur Hund und Katze | Hun
 
 # Technik, Tempo, Verlässlichkeit
 ## Auswertung
-Ergebnis in Sekunden | 2 | 2 | 2 | 2 | 1 Antwort dauert | Einschätzung in wenigen Sekunden | g | Am echten iPhone noch nicht gemessen
+Ergebnis in Sekunden | ? | ? | ? | ? | ? | Einschätzung in wenigen Sekunden | g | Am echten iPhone noch nicht gemessen
 Urteil stimmt (nie falsche Entwarnung) | ? | 2 gelobt bei Haut | ? | ? | 3 echte Tierärzte | Stufe gleich oder dringender als die einer Tierärztin, in 9 von 10 Testfotos | y | Nie mit Fallen-Fotos geprüft; günstiges Testmodell, Modellwahl vor dem Einreichen
-Schlechtes Foto: um ein neues bitten, ohne zu zählen | 0 | 0 | 0 | 0 | ? | Hinweis „Foto zu unscharf“, neues Foto, Check zählt nicht | u | Test „schlechte Fotos zählen nicht“
+Schlechtes Foto: um ein neues bitten, ohne zu zählen | ? | ? | ? | ? | ? | Hinweis „Foto zu unscharf“, neues Foto, Check zählt nicht | u | Test „schlechte Fotos zählen nicht“
 Sicherheit der Einschätzung in Worten | ? | 2 zeigt seine Gründe | ? | ? | ? | Marke „sicher / eher sicher / unsicher“ mit Grund | u | Im Code; Prüfer hatte das als größten Mangel
 ## Daten
 Daten nur auf dem iPhone | ? | ? | 1 auf Rechnern in der EU | ? | 0 | Akte nur auf dem iPhone; Name des Tiers geht nicht an die KI | u | Datenblatt in APP.md
@@ -42,18 +42,18 @@ Alle Daten löschen mit einem Knopf | ? | ? | ? | ? | ? | Löscht Tiere, Checks,
 # Funktionsumfang
 ## Einschätzung
 Foto und kurze Angaben ergeben eine Einschätzung | 2 | 2 | 2 | ? | 2 per Chat | Bis drei Fotos (Nah, Vergleich), Angaben aus der Kurz-Abfrage | u |
-Zuerst das Urteil: wie dringend, mit Grund | 3 Urteil zuerst | 2 „Notfall oder warten?“ | 2 | ? | 2 | Vier Stufen „Beobachten, Bald, Heute, Sofort“ mit einem Satz warum | u | Bildschirmfoto Ergebnis
+Zuerst das Urteil: wie dringend, mit Grund | 3 Urteil zuerst | 2 „Notfall oder warten?“ | ? | ? | ? | Vier Stufen „Beobachten, Bald, Heute, Sofort“ mit einem Satz warum | u | Bildschirmfoto Ergebnis
 Darunter „Achte auf …“ und „Das tust du jetzt“ | 3 | ? | ? | ? | ? | Zwei feste Zeilen direkt unter dem Urteil | u | Im Code; Bildschirmfoto vom Prüfer noch nicht gesehen
-Zeigen, worauf sich das Urteil stützt | 2 | 3 „shows its work“ | ? | ? | ? | Drei Beobachtungen am Foto, mögliche Ursachen als Möglichkeiten | u |
-Feste Notfall-Liste, die ohne KI sofort warnt | 0 | 0 | ? | 0 | 0 | Warnzeichen ankreuzen führt sofort zur Notfall-Seite | u | Eigenes; Liste hat noch keine Tierärztin gesehen
+Zeigen, worauf sich das Urteil stützt | ? | 2 „shows its work“ | ? | ? | ? | Drei Beobachtungen am Foto, mögliche Ursachen als Möglichkeiten | u |
+Feste Notfall-Liste, die ohne KI sofort warnt | ? | ? | ? | ? | ? | Warnzeichen ankreuzen führt sofort zur Notfall-Seite | u | Eigenes; Liste hat noch keine Tierärztin gesehen
 „Im Zweifel eine Stufe dringender“, offen erklärt | 0 | 0 | 0 | 0 | ? | Hinweis „wegen deiner Angaben dringender eingestuft“ | u | Eigenes, mit Tests
-Tierprofil mit Gewicht und Vorerkrankungen | 2 | 3 kennt die Allergie | 2 Rasse, Gewicht | 2 | ? | Art, Alter, Gewicht, Vorerkrankungen gehen in die Einschätzung | u | Im Code; vom Prüfer noch nicht gesehen
+Tierprofil mit Gewicht und Vorerkrankungen | 2 | 3 kennt die Allergie | ? | 2 | ? | Art, Alter, Gewicht, Vorerkrankungen gehen in die Einschätzung | u | Im Code; vom Prüfer noch nicht gesehen
 Frühere Checks fließen ein | ? | 3 „der dritte Husten“ | 2 | 2 | ? | Letzter Check derselben Stelle wird mitgeschickt | u | Im Code
 Figur-Wert 1 bis 9 mit Verlauf | ? | ? | ? | ? | ? | Figur von der Seite ergibt Wert 1 bis 9, Verlauf in der Akte | u |
-Gesundheits- oder Schmerz-Zahl | 2 „Health Score 88“ | ? | 2 Wert im Ring | ? | 0 | Bewusst nicht: eine Zahl beruhigt falsch | x |
-Krankheitsnamen als Befund, Medikamente, Mengen | 1 | 1 | ? | ? | 2 echte Tierärzte | Bewusst nicht: Diagnose gehört in die Praxis | x |
-Echte Tierärztin per Chat oder Video | 0 | 0 | 2 Weg zur Video-Sprechstunde | 0 | 3 aber nicht im Notfall | Bewusst nicht: teuer, langsam, rechtlich heikel; statt dessen Notdienst-Knopf | x |
-Freies Gespräch mit der KI zu allem | 2 | 2 | 2 Feli | 3 | 0 | Bewusst nicht: verwässert die eine klare Frage | x |
+Gesundheits- oder Schmerz-Zahl | 2 „Health Score 88“ | ? | 2 Wert im Ring | ? | ? | Bewusst nicht: eine Zahl beruhigt falsch | x |
+Krankheitsnamen als Befund, Medikamente, Mengen | ? | 1 | ? | ? | 2 echte Tierärzte | Bewusst nicht: Diagnose gehört in die Praxis | x |
+Echte Tierärztin per Chat oder Video | ? | ? | ? | ? | 2 nicht im Notfall, drängt | Bewusst nicht: teuer, langsam, rechtlich heikel; statt dessen Notdienst-Knopf | x |
+Freies Gespräch mit der KI zu allem | ? | ? | 2 Feli | 2 | ? | Bewusst nicht: verwässert die eine klare Frage | x |
 ## Notfall und Futter
 Notfall-Bereich immer frei | ? | ? | 2 Notfall-Knopf, Notfallpass | ? | 1 kein Notfall-Dienst | Eigene Praxis anrufen, Notdienst in der Nähe, Warnzeichen je Art, auch ohne Abo | u | Bildschirmfoto Notfall
 Futter und Lebensmittel prüfen („Darf mein Tier das?“) | ? | 2 | 2 Etikett, Allergie-Warnung | ? | ? | Eintippen oder Etikett fotografieren, feste Gift-Liste schlägt an, „schon gefressen“ zeigt Anrufen | u | Tests für die Gift-Liste
@@ -62,21 +62,21 @@ Kurze Anleitungen für Alltagslagen | ? | ? | ? | 2 kurze Pläne | ? | Bis zum T
 
 # Drumherum
 ## Akte und Wiederkommen
-Akte je Tier mit früheren Checks und Fotos | 2 | 3 | 3 | 2 | 2 | Verlauf aller Checks mit Foto, Stufe und Notiz „Was hat die Praxis gesagt?“ | u | Bildschirmfoto Akte
+Akte je Tier mit früheren Checks und Fotos | 2 | 3 | 3 | 2 | ? | Verlauf aller Checks mit Foto, Stufe und Notiz „Was hat die Praxis gesagt?“ | u | Bildschirmfoto Akte
 Mehrere Tiere ohne Aufpreis | ? | 1 Familie kostet doppelt | 2 | ? | ? | Alle Tiere im Abo, auf der Bezahlseite genannt | u |
-Kontrollfoto mit Vergleich vorher und nachher | 0 | 0 | 0 | 0 | 0 | „Ist es besser geworden?“, Kontrollfoto kostet keinen Check | u | Eigenes, mit Test
+Kontrollfoto mit Vergleich vorher und nachher | ? | ? | ? | ? | ? | „Ist es besser geworden?“, Kontrollfoto kostet keinen Check | u | Eigenes, mit Test
 Erinnerung ans Kontrollfoto | 0 | 0 | 0 | 0 | 0 | „In drei Tagen noch einmal fotografieren“ | g | Mitteilungen nur am iPhone prüfbar
-Veränderungen früh bemerken (Monatsblick) | ? | 2 | 3 | 2 | ? | Einmal im Monat Appetit, Trinken, Energie, Gewicht gegen die eigenen Werte | u | Test und Bildschirmfoto
-Erinnerung an den Monatsblick | ? | ? | 2 | 2 | ? | Einmal im Monat „Wie geht es Bello?“ | o | Geplant (Lücke 2 im Vorlagen-Blatt), noch nicht gebaut
+Veränderungen früh bemerken (Monatsblick) | ? | ? | 3 | 2 | ? | Einmal im Monat Appetit, Trinken, Energie, Gewicht gegen die eigenen Werte | u | Test und Bildschirmfoto
+Erinnerung an den Monatsblick | ? | ? | 2 | 2 | ? | Einmal im Monat „Wie geht es Bello?“ | y | Es gibt nur die wöchentliche Sonntags-Erinnerung zum Rundum-Check; eine eigene Erinnerung zum Monatsblick fehlt
 Impfung und Vorsorge mit Fälligkeit | 2 | ? | 3 Impfpass, fällig-Warnung | 2 | ? | Vorsorge-Zeile auf dem Start, nächster Termin nach Alter | y | Nur eine Zeile, kein Impfpass; mehr ist bewusst nicht geplant
 Medikamente vom Tierarzt mit Erinnerung | 2 | ? | 3 mehrere Uhrzeiten | 2 | ? | Mittel und Uhrzeit wie von der Praxis verordnet, nur Erinnerung, nie ein Vorschlag | r | Bisher nicht geplant, neu aufgenommen
 Termine im eigenen Kalender | ? | ? | 2 | ? | ? | Tierarzt-Termin und Kontrolle in den Kalender | r | Bisher nicht geplant, neu aufgenommen; niedrige Priorität
 Einsprechen statt tippen | ? | ? | 2 „Feli macht Einträge“ | ? | ? | Beschreibung zum Foto diktieren | r | Bisher nicht geplant, neu aufgenommen; niedrige Priorität
 Dokumente und Rechnungen einlesen, Kosten | 2 Rezept-Etikett | ? | 3 | ? | ? | Bewusst nicht: volle Akte ist ein anderes Produkt | x |
 ## Weitergeben
-Blatt für die Praxis mit Foto und Antworten | ? | ? | 3 Akte per Code zeigen | ? | 2 | PDF mit Foto, Datum, Stufe, Beobachtungen, Antworten der Kurz-Abfrage | g | Gebaut; Teilen an andere Apps nur am iPhone prüfbar
+Blatt für die Praxis mit Foto und Antworten | ? | ? | 3 Akte per Code zeigen | ? | ? | Blatt als Datei mit Foto, Datum, Stufe, Beobachtungen, Antworten der Kurz-Abfrage | g | Gebaut; Teilen an andere Apps nur am iPhone prüfbar
 Monatsblick und Gift-Funde im Praxis-Blatt | ? | ? | 2 | ? | ? | Praxis-Blatt zeigt auch Monatsblick und „Darf es das?“-Funde | o | Geplant (Lücke 1 im Vorlagen-Blatt), noch nicht gebaut
-Ergebnis teilen | ? | ? | 2 | 2 | ? | Teilen-Knopf am Ergebnis | u |
+Ergebnis teilen | ? | ? | 2 | 2 | ? | Teilen-Knopf am Ergebnis | g | Teilen-Knopf gebaut; Übergabe an andere Apps nur am iPhone prüfbar
 Mit Partner oder Tiersitter gemeinsam eintragen | ? | ? | 2 | 2 Familie | ? | Akte mit der Familie teilen | o | „Später“ im Funktionsvergleich; bis dahin Bericht als Text
 
 # Preis und Bezahlmodell
@@ -89,8 +89,8 @@ Wenige, klare Stufen, kein Wochenabo | 2 | 1 Aufpreis je Familie | 1 zwei Stufen
 
 # Schutz
 ## Verantwortung
-„Ersetzt keinen Tierarzt“ an jedem Ergebnis | ? | 1 | 2 | ? | 3 echte Tierärzte | Satz am Ergebnis, im Plan und im Praxis-Blatt | u |
-Notfall- und Gift-Liste tierärztlich geprüft | ? | ? | ? | ? | 3 | Eine Tierärztin sieht beide Listen durch, Quelle und Stand in der App | o | Kostet Geld; Frage an Niels offen
+„Ersetzt keinen Tierarzt“ an jedem Ergebnis | ? | 1 | 2 | ? | ? | Satz am Ergebnis, im Plan und im Praxis-Blatt | u |
+Notfall- und Gift-Liste tierärztlich geprüft | ? | ? | ? | ? | ? | Eine Tierärztin sieht beide Listen durch, Quelle und Stand in der App | o | Kostet Geld; Frage an Niels offen
 
 # Nischen-Zusatznutzen (das rechtfertigt die Spezialisierung)
 ## Die eine Frage: muss das zum Tierarzt?

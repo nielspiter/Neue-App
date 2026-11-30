@@ -21,36 +21,37 @@ Sicherheitsstufe in Farbe | ? | 3 „Rot heißt Fachbetrieb“ | ? | ? | ? | Dre
 ## Einstieg
 Erste Einschätzung gratis, ohne Konto und Telefonnummer | ? | ? | ? | 2 gratis, aber viele Anrufe | 1 Telefonnummer Pflicht | 2 Gratis-Einschätzungen, kein Konto, keine Nummer | u |
 Deutsch | 3 | 0 | 3 | 3 | 0 | Deutsch und Englisch | u |
-Überall nutzbar | 2 | 0 nur USA | 2 | 2 | 1 | Ganz Deutschland und Österreich | u |
+Überall nutzbar | 2 | 0 nur USA | 2 | 2 | 0 nicht im deutschen Store | Ganz Deutschland und Österreich | u |
 ## Ablauf
-Zwei Rückfragen zum Antippen | 3 „Die KI fragt nach“ | ? | ? | ? | ? | Umfang und Eile vor dem Foto, überspringbar | y | Gebaut; vom Prüfer noch nicht gesehen
+Mehrere Fotos je Schaden | 2 bis 12 Fotos | ? | ? | ? | ? | Schadensfoto plus Nahaufnahme und Überblick | u | Im Code gesehen: zwei freiwillige Zusatzfotos mit Ansage
+Zwei Rückfragen zum Antippen | 3 „Die KI fragt nach“ | ? | ? | ? | ? | Umfang und Eile vor dem Foto, überspringbar | u | Im Code gesehen: „Zwei kurze Fragen“ vor der Kamera, „Weiter zum Foto“ überspringt
 Beschreibung sprechen statt tippen | 2 diktieren | 3 filmen und sprechen | ? | ? | ? | Eigener Mikrofon-Knopf | y | Nur Diktat der Tastatur; eigener Knopf fehlt
 Video statt Foto | ? | 3 „Film it“ | ? | ? | ? | Kurzes Video (tropft es, wie klingt es) | o | Nur als „später“ notiert
 Wenige Tipper bis zur Schätzung | 1 etwa 10–14 | ? | ? | ? | 1 Telefonnummer nach vier Seiten | Kamera-Knopf, zwei Antworten, Foto | y | Nicht gemessen
 
 # Technik, Tempo, Verlässlichkeit
 ## Auswertung
-Erkennt den Schaden richtig | ? | 3 „in 5 Minuten selbst behoben“ | ? | ? | 1 „mistake after mistake“ | Richtige Art und Dringlichkeit; „Gut erkennbar“ statt „sicher“ | y | Keine Testfotos gegen die KI; Modellwahl vor dem Einreichen
-Kosten treffen ungefähr | 2 genaue Summe auf den Cent | 2 | 2 | ? | 1 gleicher Preis für andere Mengen | Spanne, aufgeteilt in Anfahrt, Arbeit, Material | y | Spanne gebaut; Treffer nie mit echten Fällen verglichen
+Erkennt den Schaden richtig | ? | 3 „in 5 Minuten selbst behoben“ | ? | ? | ? | Richtige Art und Dringlichkeit; „Gut erkennbar“ statt „sicher“ | y | Keine Testfotos gegen die KI; Modellwahl vor dem Einreichen
+Kosten treffen ungefähr | 2 genaue Summe auf den Cent | 2 | ? | ? | 1 „mistake after mistake“ | Spanne, aufgeteilt in Anfahrt, Arbeit, Material | y | Spanne gebaut; Treffer nie mit echten Fällen verglichen
 Sicherheitsgrenze unabhängig von der KI | ? | 3 | ? | ? | ? | Strom, Gas, Statik, Asbest sperrt die App selbst | u |
 Wasser läuft heißt dringend | ? | ? | ? | ? | ? | Mindestens „dringend“, auch wenn die KI es anders sieht | u |
 ## Daten
-Nur Nötiges verlässt das iPhone | ? | ? | ? | 1 Sorge um Daten | 1 Daten weg nach Anmeldung | Foto und Lage, keine persönlichen Angaben; Fälle nur lokal | u |
+Nur Nötiges verlässt das iPhone | ? | ? | ? | 1 Sorge um Daten | ? | Foto und Lage, keine persönlichen Angaben; Fälle nur lokal | u |
 
 # Funktionsumfang
 ## Schaden verstehen
-Was ist es, wie dringend | 2 | 3 | ? | ? | ? | Karte mit Ursache, Dringlichkeit, Stufe | u |
+Was ist es, wie dringend | ? | 3 | ? | ? | ? | Karte mit Ursache, Dringlichkeit, Stufe | u |
 Was jetzt sofort zu tun ist | ? | 2 | ? | ? | ? | Karte „Jetzt sofort“ | u |
-Wie sicher ist die Einschätzung | ? | 2 Sicherheitsstufe | ? | ? | ? | Sicherheit in Worten statt Prozent | u |
+Wie sicher ist die Einschätzung | ? | ? | ? | ? | ? | Sicherheit in Worten statt Prozent | u |
 ## Kosten
-Kosten als Spanne nach Arbeit, Material, Anfahrt | 2 jede Position, eine Summe | 2 | 2 | ? | 2 | Zwei bis vier Teilposten, jeder als Spanne | u |
-Lage und Preisstand am Ergebnis | 2 Ort oben | ? | ? | ? | ? | „Preise für Großstadt, Stand 2026“ | y | Gebaut; vom Prüfer noch nicht gesehen
+Kosten als Spanne nach Arbeit, Material, Anfahrt | 2 jede Position, eine Summe | 2 | ? | ? | 2 | Zwei bis vier Teilposten, jeder als Spanne | u |
+Lage und Preisstand am Ergebnis | 2 Ort oben | ? | ? | ? | ? | „Preise für Großstadt, Stand 2026“ | u | Im Code gesehen: Zeile mit Preisstand, Lage und Land unter der Schätzung
 Annahmen offenlegen | 2 Umfang je Position | ? | 2 | ? | ? | Karte „Davon gehe ich aus“ | y | Karte gebaut; Ändern per Antippen und neu schätzen fehlt
 Ergebnis per Satz anpassen | 2 „Anpassen per Chat“ | ? | ? | ? | 1 Ändern mühsam | „Nimm bessere Fliesen“, Spanne rechnet neu | o | Nur als „später“ notiert
 Reparieren oder ersetzen | ? | ? | ? | ? | ? | Eine Zeile bei Geräten und Armaturen | o | Nur als „später“ notiert
 ## Angebot
 Angebot Posten für Posten prüfen | ? | ? | 2 Foto oder PDF | ? | ? | Angebot als Foto, Bildschirmfoto oder PDF; jede Zeile erklärt, Auffälliges markiert, Fehlendes genannt | y | Gebaut; Testfall mit echtem Angebotsfoto fehlt
-Sachliches Urteil statt „Abzocke“ | ? | ? | ? | ? | ? | „Über der üblichen Spanne“ mit möglichen Gründen | y | Prüfer (28.11.): Urteil hieß „Deutlich zu teuer“; Änderung unbelegt
+Sachliches Urteil statt „Abzocke“ | ? | ? | ? | ? | ? | „Über der üblichen Spanne“ mit möglichen Gründen | u | Im Code geändert: „Deutlich über der üblichen Spanne“ mit Gründen wie Notdienst oder versteckter Schaden
 Mehrere Angebote vergleichen | ? | ? | ? | 2 viele Angebote | ? | Angebote nebeneinander, bestes markiert | u |
 Fragen an den Handwerker | ? | 2 Diagnose geht mit | 2 offene Rückfragen | ? | ? | Fragen aus Schaden und Angebot als fertiger Text | u |
 ## Selbst machen
@@ -74,12 +75,12 @@ Firmen merken | ? | ? | 2 Lieferanten einmal anlegen | ? | ? | Betrieb einmal an
 ## Wiederkommen
 Erinnerung an offene Projekte | 2 Mitteilungen | ? | ? | ? | ? | Samstags an offene Projekte erinnern, schaltbar | u |
 Saison-Check gegen teure Schäden | ? | ? | ? | ? | ? | Drei kleine Dinge je Jahreszeit | u |
-Gespart durch Selbermachen | ? | ? | ? | ? | ? | „Etwa … gespart“ als Spanne, nur bei fertiger Reparatur | u |
+Gespart durch Selbermachen | ? | ? | ? | ? | ? | „Etwa … gespart“ als Spanne, nur bei fertiger Reparatur | y | Nur bei fertiger Reparatur, aber als eine gerundete Zahl mit „etwa“, nicht als Spanne
 
 # Preis und Bezahlmodell
 ## Preis
 Preis im Monat | 7,99 oder 17,99 € | 0 € | – | 0 € | 4,99–299,99 $ | 6,99 € | g | Im Code hinterlegt; Preise bei Apple noch nachsehen
-Preis im Jahr | 44,99 € | 0 € | 29,99 € für 6 Monate | 0 € | ? | 39,99 € | g |
+Preis im Jahr | 44,99 € | 0 € | 29,99 € für 6 Monate | 0 € | ? | 39,99 € | g | Im Code hinterlegt; Preise bei Apple noch nachsehen
 ## Fairness
 Kostenlos testen | ? | 3 | ? | 3 | 1 | 2 Gratis-Einschätzungen, 7 Tage kostenlos, Abbuchungstag sichtbar | u |
 Kein Wochenabo, keine Guthaben-Pakete | 1 Zusatz-Pakete | 3 | 2 | 3 | 1 viele Stufen | Monat und Jahr | u |
@@ -93,7 +94,7 @@ Keine Rechtsberatung bei „Wer zahlt?“ | ? | ? | ? | ? | ? | Allgemeiner Hinw
 ## Für Bewohner statt Betriebe
 Neutral, und das offen gesagt | 1 für Betriebe | 1 vermittelt | ? | 0 lebt von Vermittlung | 1 für Betriebe | „Handfest vermittelt nicht und verdient nichts an Handwerkern“ | u |
 Schadensmeldung an den Vermieter | 0 | 0 | 0 | 0 | 0 | Fertiger Text mit Foto und „wer zahlt meist“ | u |
-Spanne statt Summe auf den Cent | 1 „22.937,15 €“ | ? | ? | ? | 1 | Überall Spannen, auch bei „gespart“ | u |
+Spanne statt Summe auf den Cent | 1 „22.937,15 €“ | ? | ? | ? | 1 | Überall Spannen, auch bei „gespart“ | y | Schätzung und Teilposten als Spannen; „gespart“ ist eine gerundete Einzelzahl
 
 @widerspruch Genaue Summe mit Positionen (BauSmart, SimplyWise) gegen Ehrlichkeit: Aus einem Foto ist keine Summe auf den Cent ableitbar. Wir zeigen Teilposten als Spannen und legen die Annahmen offen.
 @widerspruch Handwerker vermitteln (Toolbox, MyHammer) gegen Neutralität: Vermittlung bringt Anrufe und Interessenkonflikt. Wir vermitteln nicht und sagen das an jedem Angebotsvergleich.

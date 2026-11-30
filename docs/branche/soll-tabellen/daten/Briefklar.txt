@@ -13,7 +13,7 @@
 
 # Design und Optik
 ## Erscheinungsbild
-Das Wichtigste in einem Satz ganz oben | 3 „Du musst bis Mittwoch …“ | 3 farbige Marke mit Betrag, Datum | ? | ? | ? | Ein Satz mit Datum ganz oben, darunter „Wenn du nichts tust“ | y | Gebaut; vom Prüfer noch nicht gesehen (Prüfung vom 28.11. war davor)
+Das Wichtigste in einem Satz ganz oben | 3 „Du musst bis Mittwoch …“ | 3 farbige Marke mit Betrag, Datum | ? | ? | ? | Ein Satz mit Datum ganz oben, darunter „Wenn du nichts tust“ | u | Im Code gesehen: Satz oben und „Wenn du nichts tust“ in Ergebnis und abgelegtem Brief
 Ruhig und klar, Signalfarbe nur bei Gefahr | 3 sehr ruhig, Design-Note 5 | 2 dunkelblau, Design-Note 4 | ? | ? | ? | Ruhig, Farbe nur für Dringlichkeit und Warnung | y | Prüfer: Titel abgeschnitten, Text läuft unter den Knopf
 Start zeigt, was zu erledigen ist | ? | 3 „Zu erledigen: 3 Briefe“ | ? | ? | 2 „Heute durchgehen“ | Dringendster Brief oben, darunter offene Briefe nach Frist | u |
 
@@ -25,7 +25,7 @@ Beispielbrief zum Ausprobieren | ? | 2 | ? | ? | ? | Knopf „Beispiel ansehen�
 Erlaubnis vor dem ersten Senden | ? | 3 mit „Nur auf dem Gerät“ | ? | ? | ? | Zustimmung vor der ersten Auswertung, sagt klar, wohin das Foto geht | u |
 ## Ablauf
 Wenige Tipper bis zur Erklärung | ? | 3 etwa 2–3 | ? | ? | ? | Kamera-Knopf, Foto, Erklärung | y | Tipper und Zeit noch nicht gemessen
-Kurz oder genau lesen | 3 Schalter „Kurz / Genau“ | ? | ? | ? | ? | Schalter „Kurz / Genau“ | y | Gebaut; vom Prüfer noch nicht gesehen
+Kurz oder genau lesen | 3 Schalter „Kurz / Genau“ | ? | ? | ? | ? | Schalter „Kurz / Genau“ | u | Im Code gesehen: „Kurz“ blendet die Einzelpunkte aus, Wahl bleibt gespeichert
 Vorlesen | ? | ? | ? | ? | ? | Knopf „Vorlesen“ in der Sprache der Erklärung | g | Gebaut; am iPhone nicht angehört; Vorbild Letterbe
 Erklärung in der eigenen Sprache | ? | 2 acht Sprachen | ? | ? | ? | 10 Sprachen und einfaches Deutsch, Antwort an den Absender bleibt deutsch | u |
 
@@ -42,14 +42,14 @@ Nichts auf fremden Rechnern | ? | 1 Text geht an US-Dienst | ? | ? | 1 Ablage au
 # Funktionsumfang
 ## Aufnahme
 Foto genügt | 2 | 2 | 2 | 2 | 2 | Ein Foto genügt | u |
-Bildschirmfoto statt Kamera | 2 | 2 | ? | ? | ? | Bild aus den Fotos wählen | y | Knopf für Fotos in der Kamera vorhanden; für Briefe nicht eigens geprüft
+Bildschirmfoto statt Kamera | 2 | 2 | ? | ? | ? | Bild aus den Fotos wählen | u | Knopf „Foto aus Mediathek wählen“ in der gemeinsamen Kamera
 PDF statt Foto | 2 Foto, PDF, Text | 2 | ? | ? | 2 per E-Mail | PDF aus Dateien öffnen | o | Wartet auf den gemeinsamen Kern
 Brieftext einfügen statt Foto | 2 | ? | ? | ? | ? | Text aus einer E-Mail einfügen und erklären lassen | r | Bisher nicht geplant, neu aufgenommen
 Post per E-Mail weiterleiten | ? | ? | ? | ? | 2 eigene Adresse | Bewusst nicht: Post läge auf fremden Rechnern | x |
 ## Verstehen
 Feste Erklärung: wer, was, was tun, bis wann, was sonst | 3 | 2 | ? | ? | ? | Fünf Punkte immer in gleicher Reihenfolge | u |
 Fachwörter erklärt | ? | ? | ? | ? | ? | Schwierige Wörter aus dem Brief einfach erklärt | u |
-Rückfragen zum Brief | ? | 2 „Frag einfach nach“ | ? | ? | 2 | „Frag nach“ mit drei Vorschlägen und freiem Feld | y | Gebaut; vom Prüfer noch nicht gesehen
+Rückfragen zum Brief | ? | 2 „Frag einfach nach“ | ? | ? | 2 | „Frag nach“ mit drei Vorschlägen und freiem Feld | y | Im Code gesehen, aber nur direkt nach der Auswertung; im abgelegten Brief fehlt „Frag nach“
 Fragen über alle Briefe | ? | ? | ? | ? | 2 „Frag deine Dokumente“ | Frage über die ganze Ablage | r | Bisher nicht geplant, neu aufgenommen
 Stelle im Brief zu jeder Aussage | 2 „Wo steht das?“ | ? | ? | 3 bei Fristen | ? | Zu Frist, Betrag und Forderung die wörtliche Stelle zeigen | r | Bisher nur für die Frist gebaut; für andere Aussagen nicht geplant
 ## Frist
@@ -59,12 +59,13 @@ Frist in den Kalender | ? | 2 ein Tipper | ? | ? | 2 Termine | Knopf „In den K
 Erinnerung vor der Frist | ? | 2 | ? | ? | 2 | Erinnerungen vor dem Fristende, abschaltbar | u |
 ## Erledigen
 Was zu tun ist, Schritt für Schritt | ? | 3 nummerierte Schritte | ? | ? | 2 Aufgaben | Schritte zum Abhaken mit Fortschritt | u |
-Betrag, IBAN, Aktenzeichen zum Kopieren | ? | 3 Block „Angaben“ | ? | ? | ? | Antippen kopiert | y | Gebaut; vom Prüfer noch nicht gesehen
+Betrag, IBAN, Aktenzeichen zum Kopieren | ? | 3 Block „Angaben“ | ? | ? | ? | Antippen kopiert | y | Nummern wie IBAN und Zeichen kopierbar; Beträge lassen sich nicht antippen und kopieren
 Angaben von Hand ändern | ? | 2 „Bearbeiten“ | ? | ? | ? | Falsch gelesene Angaben korrigieren | r | Bisher nur Frist und Ankunftstag änderbar; Betrag und Zeichen nicht geplant
 Betrugs-Hinweis | 3 Ampel, gratis | ? | ? | 2 Warnzeichen | ? | Warnzeichen-Liste mit IBAN-Prüfung, nie als Urteil | u |
 Betrugs-Check für SMS, Links, QR-Codes | 3 | ? | ? | ? | ? | Auch verdächtige SMS und Links prüfen | r | Bisher nicht geplant; erst entscheiden, ob es zur App passt
 Antwort als druckbarer Brief (PDF) | 2 | 2 | ? | 2 bearbeiten, PDF | 2 | Absender, Empfänger, Betreff mit Zeichen, Text änderbar, PDF teilen oder drucken | u |
 Geprüfte Textbausteine | ? | 0 | ? | ? | ? | Widerspruch, Fristverlängerung, Ratenzahlung, Unterlagen nachreichen; KI füllt nur Lücken | u |
+Antwort im gewünschten Ton, Entwürfe aufheben | 2 vier Briefstile, Entwürfe, Vorher-Check | ? | ? | ? | ? | Ton wählen (sachlich, freundlich, bestimmt) und angefangene Antwort am Brief aufheben | r | Bisher nicht geplant, neu aufgenommen; heute ein Entwurf ohne Wahl des Tons
 Unterschrift im Antwortbrief | 2 | ? | ? | ? | ? | Mit dem Finger unterschreiben | r | Bisher nicht geplant; heute steht „Unterschreiben nicht vergessen“
 Brief per Post verschicken | 2 | ? | ? | ? | ? | Bewusst nicht: Kosten und Verträge | x |
 Anträge und Formulare ausfüllen | 2 mit Unterlagen-Liste | ? | ? | 2 | ? | Bewusst nicht: eigenes Thema, App bleibt schmal | x |
@@ -85,7 +86,7 @@ Familien-Zugang | 2 eigene Preisstufe | 2 bis sechs Personen | ? | ? | ? | Famil
 # Preis und Bezahlmodell
 ## Preis
 Preis im Monat | 3,99 € | 3,99 € | – | – | – | 3,49 € | g | Im Code hinterlegt; Preise bei Apple noch nachsehen
-Preis im Jahr | 19,99 € | 24,99 € | – | – | – | 21,99 € | g |
+Preis im Jahr | 19,99 € | 24,99 € | – | – | – | 21,99 € | g | Im Code hinterlegt; Preise bei Apple noch nachsehen
 ## Fairness
 Kostenlos testen | ? | 2 | ? | ? | ? | 3 Gratis-Briefe, dann 7 Tage kostenlos, Abbuchungstag sichtbar | u |
 Einzelkauf neben dem Abo | 3 0,99 € je Erklärung | 2 5 Scans 2,99 € | ? | ? | 2 Guthaben | Kleines Paket für wenige Briefe im Jahr | o | Im Vergleich zum Prüfen notiert, nicht gebaut
