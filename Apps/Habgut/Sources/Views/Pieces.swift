@@ -71,10 +71,12 @@ struct SourceTag: View {
     let source: ValueSource
 
     var body: some View {
-        Label(source.title, systemImage: source.symbol)
+        // Eigene Zeile statt Label: In Listen zeigte das Label sonst nur das Zeichen oder brach mitten im Wort um.
+        HStack(spacing: 3) {
+            Image(systemName: source.symbol)
+            Text(source.title).lineLimit(1).fixedSize(horizontal: true, vertical: false)
+        }
             .font(theme.font(.caption2, weight: .semibold))
-            .lineLimit(1)
-            .fixedSize()
             .padding(.horizontal, 7)
             .padding(.vertical, 3)
             .foregroundStyle(color)
