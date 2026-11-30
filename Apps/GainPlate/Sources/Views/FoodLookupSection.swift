@@ -244,6 +244,16 @@ struct PortionSheet: View {
                         ForEach(product.nutrients(in: .micro)) { n in row(n.label, n.text(amount: grams ?? 0), sub: false) }
                     }
                 }
+                // Eigene Kopie (Datenbank) oder Etikett als eigenes Lebensmittel merken, zum Ändern und Wiederfinden.
+                Section {
+                    NavigationLink {
+                        OwnFoodEditor(food: nil, draft: OwnFoodDraft.from(product: product))
+                    } label: {
+                        Label(T("lib7.food.saveCopy"), systemImage: "square.and.arrow.down")
+                    }
+                } footer: {
+                    Text(product.isFromLabel ? T("lib7.food.saveCopy.label") : T("lib7.food.saveCopy.footer"))
+                }
             }
             .navigationTitle(T("food.portion"))
             .navigationBarTitleDisplayMode(.inline)

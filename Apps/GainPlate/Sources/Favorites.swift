@@ -24,6 +24,8 @@ final class FavoriteMeal {
     var confirmed: Bool = false
     @Attribute(.externalStorage) var photo: Data?
     var itemsData: Data?
+    /// Eigene Reihenfolge in der Bibliothek (0 zuerst); gleiche Zahl: neuester zuerst (`FavoriteOrder`).
+    var sortOrder: Int = 0
 
     init(from meal: Meal, created: Date = .now) {
         self.key = Favorites.key(meal.name)

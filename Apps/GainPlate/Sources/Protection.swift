@@ -58,6 +58,10 @@ enum Protection: Equatable {
     /// Tipp geht weiter, aber ohne Zahlen auf dem ersten Bildschirm (Prüfung 30.11.).
     static func showsQuickPickNumbers(plan: GainPlan?) -> Bool { !Protection(plan: plan).isActive }
 
+    /// Suche im Blatt „Eintragen“: „Passt zu dieser Uhrzeit“ (Vorschläge aus dem eigenen Verlauf). In jedem Schutzfall
+    /// nicht: das wäre eine Essens-Idee zur Uhrzeit. Suchen, Verlauf und Favoriten bleiben.
+    static func showsTimeSuggestions(plan: GainPlan?) -> Bool { !Protection(plan: plan).isActive }
+
     /// Kopf von „Heute“: Umschalter „Gegessen / Noch offen“. In jedem Schutzfall nicht, dort steht nur, was gegessen ist
     /// (keine Restzahlen, kein „Ziel erreicht“).
     static func showsRemainingToggle(plan: GainPlan?) -> Bool { !Protection(plan: plan).isActive }
