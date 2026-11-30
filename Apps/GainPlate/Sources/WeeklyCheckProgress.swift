@@ -20,9 +20,13 @@ struct WeeklyCheckProgress: Equatable {
     let loggedDays: Int
     /// So viele Tage mit Einträgen braucht ein Vorschlag am frühesten Abgleich-Tag (oder heute, wenn das später ist).
     let neededLoggedDays: Int
+    /// Erste und letzte Wiegung liegen weit genug auseinander (mindestens `WeeklyCheck.minSpanDays`).
+    var weighInSpanMet: Bool = false
 
     var hasWeighIn: Bool { weighIns > 0 }
     /// Anteil für den Balken (0…1).
+    /// Wiegungen reichen für den Abgleich: genug Wiegungen und weit genug auseinander. Erst dann ein Haken.
+    var weighInsMet: Bool { weighIns >= neededWeighIns && weighInSpanMet }
     var fraction: Double { totalDays > 0 ? min(Double(day) / Double(totalDays), 1) : 0 }
 
     static let neededWeighInsCount = 2
@@ -41,6 +45,9 @@ struct WeeklyCheckProgress: Equatable {
         let firstDay = calendar.startOfDay(for: first.date)
         let elapsed = max(calendar.dateComponents([.day], from: firstDay, to: calendar.startOfDay(for: now)).day ?? 0, 0)
         let period = elapsed + 1
+        let lastDay = calendar.startOfDay(for: recent.last?.date ?? first.date)
+        let spanDays = calendar.dateComponents([.day], from: firstDay, to: lastDay).day ?? 0
+        let spanMet = recent.count >= neededWeighInsCount && spanDays >= span
         return WeeklyCheckProgress(
             day: min(period, total),
             totalDays: total,
@@ -48,7 +55,8 @@ struct WeeklyCheckProgress: Equatable {
             weighIns: recent.count,
             neededWeighIns: neededWeighInsCount,
             loggedDays: WeeklyCheck.loggedDays(mealDates, from: firstDay, to: now, calendar: calendar),
-            neededLoggedDays: WeeklyCheck.neededLoggedDays(periodDays: max(period, total))
+            neededLoggedDays: WeeklyCheck.neededLoggedDays(periodDays: max(period, total)),
+            weighInSpanMet: spanMet
         )
     }
 }

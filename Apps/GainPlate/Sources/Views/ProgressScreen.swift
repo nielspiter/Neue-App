@@ -195,7 +195,7 @@ struct ProgressScreen: View {
                     .font(.system(.subheadline))
                     .fixedSize(horizontal: false, vertical: true)
             } icon: {
-                Image(systemName: progress.weighIns >= progress.neededWeighIns ? "checkmark.circle.fill" : "scalemass")
+                Image(systemName: progress.weighInsMet ? "checkmark.circle.fill" : "scalemass")
                     .foregroundStyle(theme.accent)
             }
             Label {

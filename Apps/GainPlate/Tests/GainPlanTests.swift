@@ -238,6 +238,10 @@ final class GainPlanTests: XCTestCase {
         XCTAssertEqual(p.loggedDays, 3)
         XCTAssertEqual(p.neededLoggedDays, 6)
         XCTAssertEqual(p.fraction, 5.0 / 11.0, accuracy: 0.0001)
+        // Zwei Wiegungen, aber nur 3 Tage auseinander: noch kein Haken.
+        XCTAssertFalse(p.weighInsMet)
+        let spaced: [(date: Date, kg: Double)] = [(daysAgo(10), 65), (noon, 65.4)]
+        XCTAssertTrue(WeeklyCheckProgress.make(weights: spaced, mealDates: [], now: noon, calendar: utc).weighInsMet)
     }
 
     func testWeeklyProgressMatchesWeeklyCheckRules() {
