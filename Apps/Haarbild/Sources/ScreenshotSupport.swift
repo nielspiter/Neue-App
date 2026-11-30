@@ -8,6 +8,8 @@ import PhotoCore
 enum ScreenshotSupport {
     static var startTab: String? { UserDefaults.standard.string(forKey: "startTab") }
     static var showGuide: Bool { UserDefaults.standard.bool(forKey: "showGuide") }
+    /// Nur zusammen mit `-shotScan YES -shotConsent YES`: Kamera statt Zustimmung oder Ergebnis zeigen.
+    static var showCamera: Bool { UserDefaults.standard.bool(forKey: "shotCamera") }
 
     static func seedIfRequested(context: ModelContext, planStore: PlanStore, badges: BadgeStore) {
         guard UserDefaults.standard.bool(forKey: "seedDemo") else { return }

@@ -285,7 +285,7 @@ Liste der Fehler). Keine fremden Texte, Bilder, Namen oder Abläufe 1:1.
 | --- | --- | --- |
 | Feste Aufnahmepunkte (Ansatz, Oberkopf, Hinterkopf) mit Vorlage „wie beim letzten Mal“ | HairKit | gebaut |
 | Halbdurchsichtiges Vorher-Foto in der Kamera | HairKit | gebaut Runde 3 (Kern `referenceImages`, Fotos des letzten verlässlichen Checks) |
-| Neigungsanzeige in der Kamera | HairKit | **fehlt** (Kern; Wunsch an den Kern-Strang 28.11.) |
+| Neigungsanzeige in der Kamera | HairKit | gebaut Runde 7 (Kern-Schalter `showsLevel`, Wasserwaage über dem durchscheinenden Vorher-Foto; Bild `Haarbild-3b-kamera.jpg`) |
 | Zwei Termine nebeneinander und übereinander, mit Originalfotos | Plume | gebaut (Zeitreise, Überblenden) |
 | Routine täglich abhaken, Serie, Wochenfortschritt | Plume, Regrowl | gebaut (Heute, Fahrplan) |
 | Widget auf dem Home-Bildschirm (nächster Check, Routine) | Plume | gebaut Runde 5 (`Widget/`, App-Gruppe `group.com.nielspiter.haarbild` über PhotoCoreShared wie GainPlate; nur Termin und Zähler, keine Fotos) |
@@ -400,3 +400,4 @@ nicht als eigener Umbau.
 | 3 | 2026-11-28 | nicht selbst bewertet | Messlatte 3.2: Nachfragen zum Ergebnis, Nahaufnahmen von Kopfhaut und Längen, Zustand der Haare, Teilen, Bezahlseite nennt was gratis bleibt, 3 Gratis-Checks, Direktvergleich und Tipper im Soll, Vorlagen-Blatt, Routine-Erinnerung nur wenn nichts abgehakt |
 | Geprüft | 2026-11-30 | **82,6 (Prüfer, F3.2)** | Widerspruch Nr. 37 offen: Diagramm hielt „licht“, Ergebnis zeigte „mittel“ |
 | 6 | 2026-11-30 | nicht selbst bewertet | Eine Quelle für die gezeigte Stufe (`HairMath.heldLevels`): Ergebnis, Kopfkarte, Zonen-Fotos, Liste, Zeitreise, Detail, Diagramm, Arzt-Blatt und Teilen zeigen dieselbe gehaltene Stufe; weicht die rohe Schätzung ab, nur als Zusatz („wirkt auf diesem Foto etwas dichter, noch kein deutlicher Unterschied“). `testChartNeverContradictsResult` vergleicht jetzt das Wort im Ergebnis mit dem Wort im Diagramm. Abfang-Test `DataSheetTests` (A17): echte Anfrage mit 3 Fotos, Frage, früherem Check und Behandlung wird abgefangen; nur Datenblatt-Felder, keine Behandlung, keine frühere Einschätzung. Widget-Bild: das Bildschirmfoto-Werkzeug kann den Startbildschirm nicht zeigen, Nachweis bleibt der Test am iPhone (TestFlight) |
+| 7 | 2026-11-30 | nicht selbst bewertet | Kern-Schalter eingeschaltet: Wasserwaage in der Kamera (`showsLevel`, Vorlagen-Zeile Neigung jetzt gebaut, Belegfoto `3b-kamera`) und Wort unter jedem Zeichen der Leiste (`labelsAllTabs`). Vorlagen-Blatt damit 11 von 11 im Code; Widget zählt erst nach dem Test am iPhone |

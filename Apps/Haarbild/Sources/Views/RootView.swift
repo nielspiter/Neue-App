@@ -34,6 +34,7 @@ struct RootView: View {
             ],
             selection: $tab,
             scanLabel: T("scan.button"),
+            labelsAllTabs: true,
             onScan: requestScan
         )
         .badgeCelebration(store: badges)
@@ -72,6 +73,8 @@ struct RootView: View {
             ScreenshotSupport.seedIfRequested(context: context, planStore: planStore, badges: badges)
             if let start = ScreenshotSupport.startTab { tab = start }
             if ScreenshotSupport.showGuide { showGuide = true }
+            // Bildschirmfoto der Kamera (`-shotCamera YES`): Zustimmungs-Seite überspringen, Kamera mit Wasserwaage zeigen.
+            if ScreenshotSupport.showCamera { core.giveAIConsent() }
             // Abend-Erinnerungen für die nächsten 7 Tage nachplanen (heute nur, wenn noch nichts abgehakt ist).
             if CareReminder.isEnabled {
                 let doneToday = logs.contains { Calendar.current.isDateInToday($0.date) }
