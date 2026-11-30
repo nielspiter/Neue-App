@@ -14,6 +14,9 @@
 3-start -shotStage 2 -seedDemo YES
 4-verlauf -shotStage 2 -seedDemo YES -startTab diary
 3j-kalender -shotStage 2 -seedDemo YES -openCalendar YES
+3n-woche-kopf -shotStage 2 -seedDemo YES -todayPage 1
+3o-uebersicht-anpassen -shotStage 2 -seedDemo YES -openCustomize YES
+3p-gewohnheiten -shotStage 2 -seedDemo YES -scrollTo habits
 3e-wochenplan -shotStage 2 -seedDemo YES -showWeekPlan YES -weekOpenDish YES
 5b-koerpermasse -shotStage 2 -seedDemo YES -startTab progress -scrollTo measures
 5c-fortschrittsfotos -shotStage 2 -seedDemo YES -startTab progress -scrollTo photos

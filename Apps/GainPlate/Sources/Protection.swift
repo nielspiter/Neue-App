@@ -41,6 +41,18 @@ enum Protection: Equatable {
     /// Tipp geht weiter, aber ohne Zahlen auf dem ersten Bildschirm (Prüfung 30.11.).
     static func showsQuickPickNumbers(plan: GainPlan?) -> Bool { !Protection(plan: plan).isActive }
 
+    /// Kopf von „Heute“: Umschalter „Gegessen / Noch offen“. In jedem Schutzfall nicht, dort steht nur, was gegessen ist
+    /// (keine Restzahlen, kein „Ziel erreicht“).
+    static func showsRemainingToggle(plan: GainPlan?) -> Bool { !Protection(plan: plan).isActive }
+
+    /// Kopf von „Heute“: Seite „Bilanz“ (Schnitt gegen Ziel über 7 oder 30 Tage). In jedem Schutzfall nicht: kein Abgleich
+    /// mit dem Ziel auf dem ersten Bildschirm.
+    static func showsBalancePage(plan: GainPlan?) -> Bool { !Protection(plan: plan).isActive }
+
+    /// Gewohnheiten: Raster „Wiegen“. Bei Essstörung nicht (kein Blick aufs Wiegen als Gewohnheit); das Raster
+    /// „Tagebuch“ bleibt, ohne Serie und ohne Druck.
+    static func showsWeighHabit(plan: GainPlan?) -> Bool { !Protection(plan: plan).hasEDCaution }
+
     /// Erinnerungen (G-A18): welche Mitteilung zu welcher Zeit.
     enum Reminder: CaseIterable { case lunch, dinner, weight }
 
