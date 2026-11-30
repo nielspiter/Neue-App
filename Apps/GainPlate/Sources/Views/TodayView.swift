@@ -20,12 +20,12 @@ struct TodayView: View {
     private var isToday: Bool { Calendar.current.isDateInToday(day) }
     private var todayMeals: [Meal] { meals.on(day) }
     private var totals: Nutrients { todayMeals.totals }
-    private var kcalTarget: Double { planStore.plan?.kcalTarget ?? 2500 }
+    private var kcalTarget: Double { planStore.plan?.kcalTarget(on: day) ?? 2500 }
     private var proteinTarget: Double { planStore.plan?.proteinTarget ?? 120 }
     private var streak: Int { Streaks.compute(dates: meals.map(\.date)).current }
     /// Für das Startbildschirm-Widget: immer der heutige Tag, egal welcher Tag gerade gezeigt wird.
     private var widgetValues: GainWidgetValues {
-        GainWidgetValues(todayMeals: meals.on(.now), kcalTarget: kcalTarget, proteinTarget: proteinTarget)
+        GainWidgetValues(todayMeals: meals.on(.now), kcalTarget: planStore.plan?.kcalTarget(on: .now) ?? 2500, proteinTarget: proteinTarget)
     }
 
     var body: some View {
@@ -114,6 +114,10 @@ struct TodayView: View {
 
     @ViewBuilder
     private var pills: some View {
+        if planStore.plan?.isTrainingDay(day) == true {
+            InfoPill(T("today.trainingDay"), systemImage: "dumbbell.fill", tint: theme.accent)
+                .fixedSize()
+        }
         if streak > 0 {
             InfoPill(streak == 1 ? T("today.streak.one") : T("today.streak", streak), systemImage: "flame.fill", tint: theme.accent)
                 .fixedSize()

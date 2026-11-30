@@ -13,6 +13,7 @@ struct FoodLookupSection: View {
     @State private var state: LookupState = .idle
     @State private var selected: FoodProduct?
     @State private var showScanner = false
+    @State private var showLabelScanner = false
 
     enum LookupState: Equatable { case idle, loading, empty, notFound, offline }
 
@@ -32,6 +33,15 @@ struct FoodLookupSection: View {
                 .buttonStyle(.borderedProminent)
                 .tint(theme.accent)
                 .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+                // Ohne Strichcode in der Datenbank: Etikett lesen, auf dem iPhone.
+                Button {
+                    showLabelScanner = true
+                } label: {
+                    Label(T("label.scan"), systemImage: "text.viewfinder")
+                        .frame(maxWidth: .infinity, minHeight: 36)
+                }
+                .buttonStyle(.bordered)
+                .tint(theme.accent)
             }
             HStack {
                 Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
@@ -74,6 +84,26 @@ struct FoodLookupSection: View {
         }
         .sheet(item: $selected) { product in
             PortionSheet(product: product) { grams in onAdd(product, grams) }
+        }
+        .sheet(isPresented: $showLabelScanner) {
+            NavigationStack {
+                LabelScanner { values in
+                    showLabelScanner = false
+                    // Kurz warten, bis das Kamerablatt zu ist, dann die Mengen-Auswahl.
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { selected = .fromLabel(values) }
+                }
+                .ignoresSafeArea()
+                .navigationTitle(T("label.scan"))
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { showLabelScanner = false } }
+                }
+                .safeAreaInset(edge: .bottom) {
+                    Text(T("label.hint")).font(.footnote).padding(12)
+                        .frame(maxWidth: .infinity)
+                        .background(.regularMaterial)
+                }
+            }
         }
         .sheet(isPresented: $showScanner) {
             BarcodeScanner { code in
@@ -243,5 +273,69 @@ struct BarcodeScanner: UIViewControllerRepresentable {
                 }
             }
         }
+    }
+}
+
+/// Nährwert-Etikett mit der Kamera lesen (Texterkennung auf dem iPhone, Vorbild MacroFactor). Kein Foto wird gesendet
+/// oder gespeichert; sobald Kalorien und Eiweiß je 100 g erkannt sind, geht es mit der Menge weiter.
+struct LabelScanner: UIViewControllerRepresentable {
+    let onValues: (NutritionLabel.Values) -> Void
+
+    func makeUIViewController(context: Context) -> DataScannerViewController {
+        let controller = DataScannerViewController(
+            recognizedDataTypes: [.text()],
+            qualityLevel: .accurate,
+            recognizesMultipleItems: true,
+            isHighFrameRateTrackingEnabled: false,
+            isHighlightingEnabled: true
+        )
+        controller.delegate = context.coordinator
+        return controller
+    }
+
+    func updateUIViewController(_ controller: DataScannerViewController, context: Context) {
+        if !controller.isScanning { try? controller.startScanning() }
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator(onValues: onValues) }
+
+    @MainActor
+    final class Coordinator: NSObject, DataScannerViewControllerDelegate {
+        let onValues: (NutritionLabel.Values) -> Void
+        private var done = false
+
+        init(onValues: @escaping (NutritionLabel.Values) -> Void) { self.onValues = onValues }
+
+        func dataScanner(_ dataScanner: DataScannerViewController, didAdd addedItems: [RecognizedItem], allItems: [RecognizedItem]) {
+            check(dataScanner, allItems)
+        }
+
+        func dataScanner(_ dataScanner: DataScannerViewController, didUpdate updatedItems: [RecognizedItem], allItems: [RecognizedItem]) {
+            check(dataScanner, allItems)
+        }
+
+        private func check(_ dataScanner: DataScannerViewController, _ items: [RecognizedItem]) {
+            guard !done else { return }
+            // Von oben nach unten lesen, damit „Eiweiß“ und sein Wert in der richtigen Reihenfolge stehen.
+            let lines = items.compactMap { item -> (Double, Double, String)? in
+                guard case .text(let text) = item else { return nil }
+                return (Double(text.bounds.topLeft.y), Double(text.bounds.topLeft.x), text.transcript)
+            }
+            .sorted { abs($0.0 - $1.0) < 8 ? $0.1 < $1.1 : $0.0 < $1.0 }
+            .flatMap { $0.2.components(separatedBy: .newlines) }
+            guard let values = NutritionLabel.parse(lines), values.protein != nil else { return }
+            done = true
+            dataScanner.stopScanning()
+            Haptics.success()
+            onValues(values)
+        }
+    }
+}
+
+extension FoodProduct {
+    /// Werte vom Etikett als Produkt, damit dieselbe Mengen-Auswahl wie bei Strichcode und Suche folgt.
+    static func fromLabel(_ v: NutritionLabel.Values) -> FoodProduct {
+        FoodProduct(id: "label-\(UUID().uuidString)", name: T("label.product"), brand: "", kcal100: v.kcal,
+                    protein100: v.protein ?? 0, carbs100: v.carbs ?? 0, fat100: v.fat ?? 0, servingGrams: nil)
     }
 }

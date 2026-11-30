@@ -36,6 +36,7 @@ struct ProgressScreen: View {
                 VStack(alignment: .leading, spacing: 16) {
                     chartCard
                     weeklyCard
+                    PeriodCard().id("period")
                     MeasuresCard().id("measures")
                     ProgressPhotosCard().id("photos")
                     stats
