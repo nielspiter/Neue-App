@@ -75,6 +75,21 @@ Anlass: Runde 5 nach Urteil 1 (`docs/qualitaet/gegenlesen/app-haarbild-1.md`, �
 
 **Zur Frage Champion der Familie 6:** Vom Aufbau her geeignet. Vorher sollten Mangel 1 und der Abfang-Test erledigt sein, weil die Geschwister beides erben. Rechtlich offen für den Inhaber wie bisher: Fotos der Kopfhaut und Angaben zu Behandlungen an einen KI-Dienst in den USA, Einstufung nach ärztlicher Skala.
 
+**Nachtrag 30.11.2026 (Sammelzweig `d7dd3954`, nur Code, Tests und Bilder): 84,9**
+
+Teil A 33 von 42, Teil B 7 von 8, eigenes Soll 27 von 30. Getrennt: Produkt 29 von 34, Genauigkeit 4 von 8.
+
+- Nr. 37 hält jetzt: Fahrplan und Ergebnis zeigen für denselben Check dieselben Wörter (Ansatz „licht“, Oberkopf und Wirbel „mittel“). Belegt durch die Bilder `6-fahrplan` und `4-ergebnis` und den erweiterten Test.
+- **A17 erfüllt:** `Tests/DataSheetTests.swift` fängt die Anfrage ab und vergleicht Adresse, Kopfzeilen und Felder mit dem Datenblatt. Behandlungen und frühere Einschätzungen bleiben nachweislich auf dem iPhone. Vorbehalt ohne Abzug: Mitschnitt am echten iPhone vor dem Einreichen.
+
+**Offen**
+1. Genauigkeit: kein Lauf für Haarbild. Das ist der Abstand zu 85 und darüber.
+2. Leiste ohne Wörter und über Text (Kern, vom Strang als offen genannt).
+3. Widget: kein Bild möglich, zählt erst nach dem Test am iPhone.
+4. Rechtliche Prüfung beim Inhaber wie bisher.
+
+Als Champion der Familie 6 spricht aus meiner Sicht nichts mehr dagegen. Nicht einreichbar.
+
 ## Funktionsvergleich (Stand 2026-11-28)
 
 Ganze Tabelle: `docs/branche/funktionen/Haarbild.md` (14 Apps, 20 Funktionen). N5: 8 von 10 Muss-Funktionen ganz.
