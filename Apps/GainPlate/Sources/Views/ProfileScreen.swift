@@ -288,6 +288,8 @@ struct ProfileScreen: View {
         ProgressPhotoFiles.standard.removeAll()
         try? context.save()
         GainWidgetValues.clear(GainWidget.store)
+        GainWidget.clearExtras(GainWidget.store)
+        WatchLink.clear()
         // Auch Wochenplan-Tausch, Einkaufs-Häkchen, Wochen-Abgleich und die einmalige Erinnerungsfrage.
         // Dazu die Ausschlüsse und die Antworten „War gestern vollständig eingetragen?“.
         let storedKeys = ["gain.week.swaps", "gain.shopping.checked", "gain.reminders.asked", WeeklyCheck.storageKey,

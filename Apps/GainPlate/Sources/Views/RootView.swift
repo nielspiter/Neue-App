@@ -44,6 +44,8 @@ struct RootView: View {
             onScan: { showScan = true }
         )
         .badgeCelebration(store: badges)
+        // Widgets (Woche, Schutz-Merker, Tipp-Adressen) und Apple Watch (Tageswerte hin, Einträge zurück).
+        .deviceSync()
         .fullScreenCover(isPresented: $showScan, onDismiss: {
             // Erst wenn die Kamera ganz zu ist, das Blatt öffnen (sonst geht das zweite Blatt verloren).
             if quickAddAfterScan {

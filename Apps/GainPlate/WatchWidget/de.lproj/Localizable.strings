@@ -1,0 +1,5 @@
+/* Komplikationen GainPlate (Zeile 192) */
+"complication.name" = "Dein Tag";
+"complication.description" = "Heute gegessen und Eiweiß, Schätzungen als Spanne.";
+"complication.inline" = "%1$@ %2$@ gegessen";
+"complication.protein" = "Eiweiß %@ g";

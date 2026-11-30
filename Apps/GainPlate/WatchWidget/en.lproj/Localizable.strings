@@ -1,0 +1,5 @@
+/* GainPlate complications (row 192) */
+"complication.name" = "Your day";
+"complication.description" = "Eaten today and protein, estimates as a range.";
+"complication.inline" = "%1$@ %2$@ eaten";
+"complication.protein" = "Protein %@ g";
