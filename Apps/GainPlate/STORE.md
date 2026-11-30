@@ -45,7 +45,7 @@ GUT ZU WISSEN
 • Kein Konto. Das Foto (oder deine Beschreibung) wird zur Auswertung übertragen, von uns nicht gespeichert und nicht zum Training verwendet. Der KI-Dienst kann Anfragen kurz vorhalten. Ergebnisse und Verlauf bleiben auf deinem iPhone, auch Gewicht, Maße und Fortschrittsfotos.
 • Kalorien aus einem Foto sind immer eine Schätzung. Packungswerte und eigene Gerichte rechnet GainPlate genau.
 • Nur für Erwachsene. GainPlate ersetzt keine ärztliche Beratung. Bei Untergewicht oder einer Essstörung bitte mit Ärztin oder Arzt planen.
-• 3 Fotos gratis. Danach Abo mit 7 Tagen gratis, jederzeit kündbar. Export als Tabelle ist immer frei.
+• 3 Fotos gratis. Danach Monats- oder Jahresabo, das Jahresabo mit 7 Tagen gratis, jederzeit kündbar. Export als Tabelle ist immer frei.
 
 **Stichwörter (97):** zunehmen,kalorien,eiweiß,muskelaufbau,bulk,kalorienzähler,ernährung,makros,essensplan,gewicht
 
@@ -84,7 +84,7 @@ GOOD TO KNOW
 • No account. The photo (or your description) is sent for analysis. We do not store it or use it for training. The AI service may keep requests for a short time. Results and history stay on your iPhone, including weight, measurements and progress photos.
 • Calories from a photo are always an estimate. Package values and your own dishes are calculated exactly.
 • Adults only. GainPlate is not medical advice. If you are underweight or have an eating disorder, please plan with a doctor.
-• 3 photos for free. Then a subscription with a 7-day free trial, cancel any time. Export as a table is always free.
+• 3 photos for free. Then a monthly or yearly subscription, the yearly one with a 7-day free trial, cancel any time. Export as a table is always free.
 
 **Keywords (95):** gain weight,calories,protein,muscle,bulk,calorie counter,nutrition,macros,meal plan,weight
 
@@ -127,6 +127,18 @@ Englisch, weil die Prüfer meist Englisch lesen:
 > Widget: "kcal to go" for home and lock screen, reads only local app-group data.
 > Age: the app asks for the birth year and is intended for adults (18+). It shows medical help resources if the user
 > reports an eating disorder history and never suggests eating less in that case.
+
+## Prüfliste Abo am iPhone (TestFlight, ohne echtes Geld)
+
+Abos: `gainplate.premium.yearly` 30,99 € mit 7 Tagen gratis, `gainplate.premium.monthly` 5,99 € (in App Store Connect angelegt,
+Lauf 46198174444). In TestFlight verlängert Apple stark beschleunigt, das Ende der Gratiszeit ist nach Minuten zu sehen.
+
+1. Drei Fotos auswerten, beim vierten erscheint die Bezahlseite. Prüfen: beide Preise, „7 Tage gratis“ beim Jahresabo, Abbuchungstag, Schließen und Wiederherstellen sichtbar.
+2. Jahresabo wählen und mit der TestFlight-Kaufbestätigung kaufen. Danach: Fotos ohne Grenze, keine Bezahlseite mehr.
+3. App löschen, aus TestFlight neu laden, Fragebogen kurz durchgehen, im Profil „Käufe wiederherstellen“ tippen. Erwartet: wieder voller Zugang ohne neuen Kauf.
+4. Im Profil „Abo verwalten“ öffnen und kündigen. Erwartet: Zugang bleibt bis zum Ende des Zeitraums.
+5. Einige Minuten warten (beschleunigter Ablauf), App neu öffnen. Erwartet: Bezahlseite erscheint wieder beim nächsten Foto; Tagebuch, Gewicht, Fotos und Export bleiben vollständig nutzbar.
+6. Ergebnis kurz melden: was an welcher Stelle anders war als erwartet.
 
 ## Offen vor dem Einreichen (nicht in diesem Text lösbar)
 
