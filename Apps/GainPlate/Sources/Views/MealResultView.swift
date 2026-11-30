@@ -391,7 +391,7 @@ struct MealResultView: View {
         withAnimation(.spring) { saved = true }
 
         // Feiern nur, wenn auch das untere Ende der Spannen das Ziel erreicht (gleiche Regel wie im Tagebuch).
-        if let plan = planStore.plan, beforeLow < plan.kcalTarget, beforeLow + range.low >= plan.kcalTarget {
+        if let target = planStore.plan?.kcalTarget(on: .now), beforeLow < target, beforeLow + range.low >= target {
             celebrate = true
         }
         Achievements.evaluate(context: context, badges: badges, plan: planStore.plan)

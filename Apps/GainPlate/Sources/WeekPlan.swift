@@ -52,6 +52,8 @@ struct WeekPlan: Equatable {
         let dishes: [PlanDish]
         /// Portionsfaktor für den Tag (0,75 bis 1,5 in Zehntel-Schritten), damit der Tag zum Ziel passt.
         let factor: Double
+        /// Tagesziel (an Trainingstagen höher).
+        var target: Double = 0
         var kcal: Double { dishes.reduce(0) { $0 + $1.kcal } * factor }
         var protein: Double { dishes.reduce(0) { $0 + $1.protein } * factor }
     }
@@ -95,6 +97,7 @@ struct WeekPlan: Equatable {
 
     /// `swaps`: vom Nutzer getauschte Gerichte (Schlüssel `swapKey`, Wert Gericht-Kennung); der Faktor rechnet neu.
     static func make(kcalTarget: Double, appetite: String?, start: Date = .now, swaps: [String: String] = [:],
+                     targetOn: ((Date) -> Double)? = nil,
                      calendar: Calendar = Calendar(identifier: .iso8601)) -> WeekPlan {
         let monday = calendar.dateInterval(of: .weekOfYear, for: start)?.start ?? calendar.startOfDay(for: start)
         let week = calendar.component(.weekOfYear, from: monday)
@@ -109,7 +112,8 @@ struct WeekPlan: Equatable {
                 return options[(i + week + slot.rawValue) % options.count]
             }
             let base = dishes.reduce(0) { $0 + $1.kcal }
-            return Day(date: date, dishes: dishes, factor: factor(target: kcalTarget, base: base))
+            let target = targetOn?(date) ?? kcalTarget
+            return Day(date: date, dishes: dishes, factor: factor(target: target, base: base), target: target)
         }
         return WeekPlan(weekStart: monday, days: days)
     }

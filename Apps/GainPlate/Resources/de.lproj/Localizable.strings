@@ -440,3 +440,47 @@
 "photos.delete" = "Foto löschen";
 "photos.delete.ask" = "Dieses Foto löschen?";
 "photos.sample" = "Beispielbild";
+/* Trainingstage */
+"today.trainingDay" = "Trainingstag";
+"training.title" = "Trainingstage";
+"training.extra" = "Mehr an Trainingstagen";
+"training.footer.on" = "An Trainingstagen gilt %1$@ kcal, an den anderen Tagen %2$@ kcal. Ruhetage bleiben beim Grundziel, es wird an keinem Tag etwas abgezogen.";
+"training.footer.off" = "Tippe die Tage an, an denen du trainierst, und lege fest, wie viel du dann mehr essen willst. Viele planen 200 bis 300 kcal mehr.";
+/* Woche und Monat */
+"period.title" = "Woche und Monat";
+"period.week" = "7 Tage";
+"period.month" = "30 Tage";
+"period.empty" = "Sobald du ein paar Tage eingetragen hast, siehst du hier deinen Durchschnitt und wie oft du dein Ziel erreicht hast.";
+"period.avgKcal" = "Schnitt pro Tag (kcal)";
+"period.ofTarget" = "Ziel im Schnitt %@";
+"period.avgProtein" = "Eiweiß pro Tag";
+"period.ofProtein" = "Ziel %@ g";
+"period.reached" = "Tage im Ziel";
+"period.likely" = "dazu %@ wahrscheinlich";
+"period.loggedDays" = "von den eingetragenen Tagen";
+"period.note" = "Gezählt werden nur Tage mit Einträgen. Heute zählt erst mit, wenn das Ziel erreicht ist. Mit Schätzungen gilt ein Tag erst als erreicht, wenn auch das untere Ende der Spanne reicht.";
+/* Eigene Gerichte */
+"origin.recipe" = "Eigenes Gericht, aus Zutaten gerechnet";
+"dish.title" = "Meine Gerichte";
+"dish.new" = "Gericht anlegen";
+"dish.empty" = "Koch etwas öfter? Lege es einmal aus Zutaten an, dann trägst du eine Portion mit einem Tipp ein.";
+"dish.portionOf" = "1 von %@ Portionen";
+"dish.name" = "Name, z. B. Chili con Carne";
+"dish.defaultName" = "Mein Gericht";
+"dish.portions" = "Portionen";
+"dish.items" = "Zutaten";
+"dish.noItems" = "Noch keine Zutaten. Scanne eine Packung, suche oder trag eigene Werte ein.";
+"dish.manual" = "Zutat mit eigenen Werten";
+"dish.manual.name" = "Zutat";
+"dish.manual.defaultName" = "Zutat";
+"dish.manual.grams" = "Menge in g";
+"dish.manual.kcal100" = "kcal je 100 g";
+"dish.manual.protein100" = "Eiweiß je 100 g";
+"dish.manual.add" = "Zutat hinzufügen";
+"dish.total" = "Ganzes Gericht";
+"dish.perPortion" = "Eine Portion";
+"dish.footer" = "Gerechnet auf dem iPhone aus Packungswerten und deinen Zahlen, ohne KI und ohne Auswertung.";
+"shot.dish" = "Chili con Carne mit Reis";
+"shot.dish.rice" = "Reis (roh)";
+"shot.dish.mince" = "Rinderhack";
+"shot.dish.beans" = "Kidneybohnen";

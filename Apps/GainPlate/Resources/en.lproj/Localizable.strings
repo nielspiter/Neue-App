@@ -440,3 +440,47 @@
 "photos.delete" = "Delete photo";
 "photos.delete.ask" = "Delete this photo?";
 "photos.sample" = "Sample image";
+/* Trainingstage */
+"today.trainingDay" = "Training day";
+"training.title" = "Training days";
+"training.extra" = "Extra on training days";
+"training.footer.on" = "Training days use %1$@ kcal, the other days %2$@ kcal. Rest days stay at your base goal; nothing is taken away on any day.";
+"training.footer.off" = "Tap the days you train and set how much more you want to eat then. Many plan 200 to 300 kcal more.";
+/* Woche und Monat */
+"period.title" = "Week and month";
+"period.week" = "7 days";
+"period.month" = "30 days";
+"period.empty" = "Once you have logged a few days, you will see your average here and how often you reached your goal.";
+"period.avgKcal" = "Average per day (kcal)";
+"period.ofTarget" = "Average goal %@";
+"period.avgProtein" = "Protein per day";
+"period.ofProtein" = "Goal %@ g";
+"period.reached" = "Days on goal";
+"period.likely" = "plus %@ likely";
+"period.loggedDays" = "of the days you logged";
+"period.note" = "Only days with entries count. Today counts once the goal is reached. With estimates, a day only counts as reached when the low end of the range gets there.";
+/* Eigene Gerichte */
+"origin.recipe" = "Your own dish, calculated from ingredients";
+"dish.title" = "My dishes";
+"dish.new" = "Create dish";
+"dish.empty" = "Cook something often? Create it once from ingredients, then log a portion with one tap.";
+"dish.portionOf" = "1 of %@ portions";
+"dish.name" = "Name, e.g. chili con carne";
+"dish.defaultName" = "My dish";
+"dish.portions" = "Portions";
+"dish.items" = "Ingredients";
+"dish.noItems" = "No ingredients yet. Scan a package, search, or enter your own values.";
+"dish.manual" = "Ingredient with your own values";
+"dish.manual.name" = "Ingredient";
+"dish.manual.defaultName" = "Ingredient";
+"dish.manual.grams" = "Amount in g";
+"dish.manual.kcal100" = "kcal per 100 g";
+"dish.manual.protein100" = "Protein per 100 g";
+"dish.manual.add" = "Add ingredient";
+"dish.total" = "Whole dish";
+"dish.perPortion" = "One portion";
+"dish.footer" = "Calculated on your iPhone from package values and your numbers, no AI and no analysis.";
+"shot.dish" = "Chili con carne with rice";
+"shot.dish.rice" = "Rice (raw)";
+"shot.dish.mince" = "Ground beef";
+"shot.dish.beans" = "Kidney beans";

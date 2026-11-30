@@ -506,4 +506,83 @@ final class GainPlanTests: XCTestCase {
         GainWidgetValues.clear(store)
         XCTAssertNil(GainWidgetValues.read(from: store))
     }
+
+    func testTrainingDaysRaiseTheGoalAndRestDaysNeverDrop() throws {
+        var plan = GainPlan.make(from: answers(["weight": "66", "height": "182"]))
+        let base = plan.kcalTarget
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(identifier: "Europe/Berlin")!
+        let monday = try XCTUnwrap(cal.date(from: DateComponents(year: 2026, month: 11, day: 30, hour: 12)))
+        let tuesday = try XCTUnwrap(cal.date(byAdding: .day, value: 1, to: monday))
+        XCTAssertEqual(plan.kcalTarget(on: monday, calendar: cal), base, "ohne Trainingstage gilt überall das Grundziel")
+        plan.trainingWeekdays = [2]
+        plan.trainingExtraKcal = 250
+        XCTAssertTrue(plan.isTrainingDay(monday, calendar: cal))
+        XCTAssertEqual(plan.kcalTarget(on: monday, calendar: cal), base + 250)
+        XCTAssertEqual(plan.kcalTarget(on: tuesday, calendar: cal), base, "Ruhetag nie unter dem Grundziel")
+        plan.trainingExtraKcal = 0
+        XCTAssertFalse(plan.isTrainingDay(monday, calendar: cal))
+        // Alte gespeicherte Pläne ohne die neuen Felder lassen sich weiter lesen.
+        var old = try JSONSerialization.jsonObject(with: JSONEncoder().encode(GainPlan.make(from: answers([:])))) as! [String: Any]
+        old.removeValue(forKey: "trainingWeekdays"); old.removeValue(forKey: "trainingExtraKcal")
+        XCTAssertNoThrow(try JSONDecoder().decode(GainPlan.self, from: JSONSerialization.data(withJSONObject: old)))
+    }
+
+    func testWeekPlanFollowsTheTrainingDayGoal() {
+        let start = Date(timeIntervalSince1970: 1_796_000_000)
+        let plan = WeekPlan.make(kcalTarget: 3000, appetite: nil, start: start,
+                                 targetOn: { Calendar(identifier: .iso8601).component(.weekday, from: $0) == 2 ? 3300 : 3000 })
+        XCTAssertEqual(plan.days[0].target, 3300, "Montag ist Trainingstag")
+        XCTAssertEqual(plan.days[1].target, 3000)
+    }
+
+    @MainActor
+    func testPeriodSummaryCountsOnlyLoggedDaysAndUsesTheLowEnd() throws {
+        let ctx = try context()
+        var plan = GainPlan.make(from: answers(["weight": "66", "height": "182"]))
+        plan.kcalTarget = 2500
+        let cal = Calendar.current
+        let now = cal.date(bySettingHour: 20, minute: 0, second: 0, of: Date(timeIntervalSince1970: 1_796_000_000))!
+        func day(_ offset: Int) -> Date { cal.date(byAdding: .day, value: -offset, to: now)! }
+        var meals: [Meal] = []
+        // Gestern sicher erreicht (feste Zahlen), vorgestern nur wahrscheinlich (Spanne), vor drei Tagen darunter.
+        meals.append(Meal(date: day(1), name: "Liste", kcal: 2600, protein: 120, origin: .list))
+        meals.append(Meal(date: day(2), name: "Foto", kcal: 2600, protein: 100, confidence: "medium", origin: .photo, kcalLow: 2000, kcalHigh: 3200))
+        meals.append(Meal(date: day(3), name: "Liste", kcal: 1800, protein: 80, origin: .list))
+        // Heute noch unter Ziel: zählt nicht mit.
+        meals.append(Meal(date: day(0), name: "Liste", kcal: 500, protein: 20, origin: .list))
+        // Vor 20 Tagen: nur im Monat.
+        meals.append(Meal(date: day(20), name: "Liste", kcal: 3000, protein: 150, origin: .list))
+        meals.forEach { ctx.insert($0) }
+        let week = PeriodSummary.make(meals: meals, plan: plan, days: 7, now: now)
+        XCTAssertEqual(week.loggedDays, 3)
+        XCTAssertEqual(week.reachedDays, 1)
+        XCTAssertEqual(week.likelyDays, 1)
+        XCTAssertEqual(week.avgKcal, (2600 + 2600 + 1800) / 3, accuracy: 0.01)
+        XCTAssertTrue(week.hasEstimates)
+        let month = PeriodSummary.make(meals: meals, plan: plan, days: 30, now: now)
+        XCTAssertEqual(month.loggedDays, 4)
+        XCTAssertEqual(month.reachedDays, 2)
+    }
+
+    @MainActor
+    func testOwnDishSplitsIntoPortionsWithoutAI() throws {
+        let made = try ModelContainer(for: OwnDish.self, Meal.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        container = made
+        let ctx = made.mainContext
+        let rice = OwnDishMath.item(name: "Reis", grams: 300, kcal100: 350, protein100: 7)
+        let mince = MealItem(name: "Hackfleisch", grams: 500, kcal: 1250, protein: 100, carbs: 0, fat: 95)
+        let dish = OwnDish(name: "Chili", portions: 4, items: [rice, mince])
+        ctx.insert(dish)
+        XCTAssertEqual(dish.items.count, 2, "Zutaten bleiben gespeichert")
+        XCTAssertEqual(dish.total.kcal, 1050 + 1250, accuracy: 0.01)
+        XCTAssertEqual(dish.perPortion.kcal, 575, accuracy: 0.01)
+        let meal = dish.portionMeal()
+        XCTAssertEqual(meal.kcal, 575)
+        XCTAssertEqual(meal.protein, 30)
+        XCTAssertEqual(meal.origin, .recipe)
+        XCTAssertFalse(meal.isEstimate, "aus Zutaten gerechnet, keine KI-Schätzung")
+        XCTAssertEqual(meal.items.first?.grams, 75)
+        XCTAssertEqual(OwnDish(name: "x", portions: 0, items: []).portions, 1)
+    }
 }

@@ -597,3 +597,25 @@ KI-Chat-Wegs am iPhone steht auf Niels' gebündelter Liste.
 **29.11. 23:16 Wien:** Bau für Beispielbilder angestoßen.
 
 **29.11. 23:45 Wien (nach 91,5):** Wochen im Fotovergleich gerundet („Etwa 4 Wochen“ bei 27 Tagen statt „3“), Test ergänzt. Kommt mit dem nächsten Bau.
+
+## Aus der Soll-Tabelle gegen die Branchenführer (30.11.2026)
+
+Quelle: `docs/branche/soll-tabellen/GainPlate.md`. Auftrag des Inhabers vom 30.11.: Stärken der Branchenführer, die bisher
+nicht einmal geplant waren, gehören ins Soll. Diese Zeilen sind damit Teil des Solls; Reihenfolge nach Wirkung legt der App-Strang fest.
+
+| Herkunft | Merkmal | Soll | Stand |
+|---|---|---|---|
+| schon geplant | Nährwert-Etikett fotografieren | Etikett fotografieren, Werte übernehmen | nicht gebaut; Geplant, noch nicht gebaut |
+| neu aufgenommen | Eigene Rezepte aus Zutaten anlegen | Eigenes Gericht aus Zutaten speichern und wieder eintragen | **gebaut 30.11.** („Meine Gerichte“ im Blatt Schnell eintragen: Zutaten per Strichcode, Suche oder eigenen Werten, Portionen, eine Portion mit einem Tipp; Test `testOwnDishSplitsIntoPortionsWithoutAI`, Bild 3h) |
+| neu aufgenommen | Wochentage mit eigenen Zielwerten | Trainingstag und Ruhetag mit eigenem Ziel | **gebaut 30.11.** (Profil: Wochentage antippen, Zuschlag 0–600 kcal; Ruhetage bleiben beim Grundziel, nie darunter; gilt für Ring, Tagebuch, Widget, Wochenplan; Tests `testTrainingDaysRaiseTheGoalAndRestDaysNeverDrop`, `testWeekPlanFollowsTheTrainingDayGoal`) |
+| neu aufgenommen | Auswertung über Woche und Monat (Durchschnitt, erreichte Tage) | Wochen- und Monatsblick: Durchschnitt, Tage im Ziel | **gebaut 30.11.** (Fortschritt, Karte „Woche und Monat“: Schnitt kcal und Eiweiß je eingetragenem Tag, Tage im Ziel nach der Regel des Tagebuchs, „wahrscheinlich“ getrennt; Test `testPeriodSummaryCountsOnlyLoggedDaysAndUsesTheLowEnd`, Bild 5d) |
+| neu aufgenommen | Apple Watch | Tagesstand und Schnell-Eintrag am Handgelenk | nicht gebaut; Bisher nicht geplant; niedrige Priorität |
+
+Teilweise gebaut (fertig machen):
+
+- Foto-Erkennung trifft: Testphase mit günstigem KI-Modell; Modellwahl vor dem Einreichen
+- Gleiche Mahlzeit, gleiches Ergebnis: Feste Rechenregel, Wiederholung gemessen
+- Rezepte „viel Energie, kleine Portion“: Bisher feste kleine Liste
+- „Mach aus diesem Teller 200 kcal mehr“: Fett-Zusatz gebaut, fester Vorschlag je Teller noch nicht
+
+**Nächste Runde (Reihenfolge nach Wirkung):** Nährwert-Etikett fotografieren mit Texterkennung auf dem iPhone (Apple Vision, ohne KI-Dienst und ohne Guthaben); fester Aufwert-Vorschlag je Ergebnis („so wird der Teller 200 kcal mehr“) aus einer Regel-Liste; größere Gericht-Liste. Apple Watch zuletzt.
