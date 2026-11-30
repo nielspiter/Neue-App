@@ -232,6 +232,30 @@
   {
    "name": "demo-ring",
    "search": "gold ring jewelry"
+  },
+  {
+   "name": "demo-wohnzimmer2",
+   "search": "living room unsplash"
+  },
+  {
+   "name": "demo-wohnzimmer3",
+   "search": "living room interior couch"
+  },
+  {
+   "name": "demo-sofa2",
+   "search": "sofa unsplash"
+  },
+  {
+   "name": "demo-sofa3",
+   "search": "couch cushions living room"
+  },
+  {
+   "name": "demo-regal2",
+   "search": "bookshelf unsplash"
+  },
+  {
+   "name": "demo-ring2",
+   "search": "wedding ring unsplash"
   }
  ]
 }
