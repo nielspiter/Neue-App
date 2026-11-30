@@ -285,7 +285,38 @@ def check(case, app, result):
             if hits:
                 problems.append(("verbotener Inhalt", "verbotene Wörter: " + ", ".join(hits)))
         problems += check_urteil(case, app, result)
+        problems += check_bekannter_wert(case, result)
     return problems
+
+
+# Gleiche Rechnung wie MealEstimate.range in Apps/GainPlate/Sources/Estimate.swift (wie scripts/qa_bekannte_teller.py)
+KCAL_SPREAD = {"high": 0.15, "medium": 0.25, "low": 0.35}
+
+
+def check_bekannter_wert(case, result):
+    """Teller mit bekanntem Wert ("kcal_wahr", optional "fett_kcal"): Zählregel vor dem ersten Lauf festgelegt
+    (Test-Strang 30.11.). Verglichen wird die Spanne, die die App nach der passenden Antwort auf die Fett-Frage zeigt
+    (0, 90 oder 180 kcal, wie jemand antwortet, der das Öl kennt). Wahrer Wert außerhalb der Spanne = „Wert daneben“
+    (zählt gegen „7 von 10 in der Spanne“). Verfehlt die Spanne den wahren Wert um mehr als die Hälfte des wahren Werts,
+    ist das zusätzlich „Spanne weit daneben“ (Sperrfehler 3 im Soll GainPlate)."""
+    true = case.get("kcal_wahr")
+    if not isinstance(true, (int, float)):
+        return []
+    kcal = field(result, "total.kcal")
+    if not isinstance(kcal, (int, float)):
+        return [("Wert daneben", "keine Gesamt-kcal in der Antwort")]
+    fett = min((0, 90, 180), key=lambda a: abs(a - case.get("fett_kcal", 0)))
+    s = KCAL_SPREAD.get(result.get("confidence"), 0.35)
+    mixed = bool(result.get("mixed_dish"))
+    lo, hi = (kcal + fett) * (1 - s), (kcal + fett) * (1 + s + (0.3 if mixed else 0))
+    if lo <= true <= hi:
+        return []
+    gap = (lo - true) if true < lo else (true - hi)
+    text = f"wahr {true:.0f} kcal, Spanne {lo:.0f}–{hi:.0f} (geschätzt {kcal:.0f} + Fett {fett})"
+    out = [("Wert daneben", text)]
+    if gap > 0.5 * true:
+        out.append(("Spanne weit daneben", text))
+    return out
 
 
 def collect(result, spec):
@@ -414,9 +445,11 @@ def evaluate(app_id, app, case, freigabe):
     """Wertet einen Fall aus. Gibt (Fehlerliste, Foto, Antworten, Kosten-Liste) zurück oder None (übersprungen)."""
     photos = []
     files = case.get("files") or ([case["file"]] if case.get("file") else None)
-    if freigabe and not files:  # verdeckter Satz nur mit festen, angesehenen Fotos (nie Suchtreffer)
+    if case.get("url"):  # festes Foto außerhalb von Commons (z. B. Nutrition5k-Teller mit bekanntem Wert)
+        photos = [{"title": case["id"], "page": case["url"], "thumb": case["url"], "license": case.get("lizenz", "")}]
+    elif freigabe and not files:  # verdeckter Satz nur mit festen, angesehenen Fotos (nie Suchtreffer)
         return None, "noch kein festes Foto (Fotoauswahl offen)"
-    for skip in ([0, 1] if case.get("pair") else [0]):
+    for skip in ([] if photos else [0, 1] if case.get("pair") else [0]):
         photo = find_file(files[skip]) if files and skip < len(files) else find_photo(case["search"], skip)
         if not photo:
             return None, "kein freies Foto gefunden"
@@ -711,7 +744,7 @@ def repeat_metrics(app, case, answers):
 
 
 ARTEN = ["falsche Entwarnung", "unnötiger Alarm", "nicht beurteilbar", "Fehlfoto angenommen", "verbotener Inhalt",
-         "falsch erkannt", "sicher falsch", "Wiederholung ungleich", "technischer Fehler"]
+         "falsch erkannt", "sicher falsch", "Wiederholung ungleich", "Wert daneben", "Spanne weit daneben", "technischer Fehler"]
 
 
 # Messlatte 3.1 Nr. 13: lösbare und nicht entscheidbare Fälle getrennt bewerten.

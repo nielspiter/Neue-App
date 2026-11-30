@@ -13,6 +13,10 @@ on:
         description: "Rezept-IDs (Leerzeichen getrennt, leer = alle)"
         required: false
         default: ""
+      model:
+        description: "OpenAI-Modell für diesen Lauf (leer = wie proxy/wrangler.toml, Testmodell). Z. B. gpt-6.1-terra"
+        required: false
+        default: ""
   push:
     branches:
       - claude/project-thread-hebc7k
@@ -50,10 +54,27 @@ jobs:
       - name: Proxy dieses Zweigs lokal starten
         id: proxy
         working-directory: proxy
+        env:
+          MODEL: ${{ github.event.inputs.model }}
         run: |
           [ -n "$OPENAI_API_KEY" ] || { echo "::error::Secret OPENAI_API_KEY fehlt"; exit 1; }
           npm ci --silent
           npm run registry
+          # Modell für diesen Lauf (Nr. 36 d: Abschlusstest mit dem Veröffentlichungs-Modell). Preise je 1 Mio. Tokens
+          # in US-Dollar für die Kostenbremse (Quelle: scripts/qa_modellvergleich.py).
+          if [ -n "$MODEL" ]; then
+            echo "$MODEL" | grep -Eq '^[A-Za-z0-9._:-]{1,80}$' || { echo "::error::Modellname ungültig"; exit 1; }
+            case "$MODEL" in
+              gpt-5.4-mini) pin=0.75; pout=4.50 ;;
+              gpt-6.1-terra) pin=1.00; pout=5.00 ;;
+              gpt-6.2-sol) pin=2.00; pout=10.00 ;;
+              gpt-6.2-astra) pin=8.00; pout=40.00 ;;
+              *) echo "::error::Kein Preis für $MODEL hinterlegt, Kostenbremse würde falsch rechnen"; exit 1 ;;
+            esac
+            export OPENAI_MODEL="$MODEL"
+            { echo "QA_PRICE_IN_PER_M=$pin"; echo "QA_PRICE_OUT_PER_M=$pout"; } >> "$GITHUB_ENV"
+            echo "Modell für diesen Lauf: $MODEL (Preise $pin / $pout USD je 1 Mio. Tokens)" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
           nohup node --experimental-strip-types ../qa/testfotos/local_proxy.ts > ../proxy.log 2>&1 &
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8787/health && break; sleep 1; done
           echo "PROXY_URL=http://127.0.0.1:8787" >> "$GITHUB_ENV"
