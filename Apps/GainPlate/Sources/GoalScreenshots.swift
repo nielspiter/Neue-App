@@ -14,6 +14,10 @@ extension ScreenshotSupport {
     nonisolated static var budgetPreset: WeekBudget.Preset? {
         WeekBudget.Preset(rawValue: UserDefaults.standard.string(forKey: "budgetPreset") ?? "")
     }
+    /// `-showGoalMode YES`: im Profil ist „Halten und Sperre“ gleich offen (G-29).
+    nonisolated static var showsGoalMode: Bool { UserDefaults.standard.bool(forKey: "showGoalMode") }
+    /// `-diaryMove YES` (mit `-diarySelect YES`): im Tagebuch ist „Verschieben“ für die Auswahl gleich offen (G-27).
+    nonisolated static var diaryMoves: Bool { UserDefaults.standard.bool(forKey: "diaryMove") }
     /// `-showCheckSettings YES`: im Profil ist „Wochen-Abgleich einstellen“ gleich offen.
     nonisolated static var showsCheckSettings: Bool { UserDefaults.standard.bool(forKey: "showCheckSettings") }
     /// `-openReview YES`: auf „Fortschritt“ ist der Rückblick gleich offen (mit Beispiel-Monaten).
@@ -30,8 +34,10 @@ extension ScreenshotSupport {
         let calendar = Calendar.current
         if let preset = budgetPreset, var plan = planStore.plan {
             let limits = WeekBudget.limits(dayBase: WeekBudget.dayBase(plan: plan))
-            plan.weekShift = WeekBudget.preset(preset, amount: 300, trainingWeekdays: plan.trainingWeekdays ?? [], limits: limits)
-            plan.weekShiftSince = calendar.date(byAdding: .day, value: -30, to: .now)
+            let shift = WeekBudget.preset(preset, amount: 300, trainingWeekdays: plan.trainingWeekdays ?? [], limits: limits)
+            // Zuschlag und Umverteilung nie zugleich (G-29): wie in der App schaltet das Umverteilen den Zuschlag aus.
+            let thirtyDaysAgo = calendar.date(byAdding: .day, value: -30, to: .now) ?? .now
+            plan = TrainingBudget.settingShift(shift, on: plan, now: thirtyDaysAgo, calendar: calendar).plan
             planStore.plan = plan
         }
         if showsGoalHistory, let plan = planStore.plan {

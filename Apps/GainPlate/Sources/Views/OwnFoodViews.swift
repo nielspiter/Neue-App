@@ -217,6 +217,8 @@ struct OwnFoodEditor: View {
     @State private var servingName: String
     @State private var isLiquid: Bool
     @State private var source: String
+    /// Strichcode der Packung (G-26): Scannt man ihn später, findet GainPlate dieses Lebensmittel zuerst.
+    @State private var barcode: String
     @State private var showLabel = false
     @State private var confirmDelete = false
 
@@ -234,6 +236,7 @@ struct OwnFoodEditor: View {
         _servingName = State(initialValue: d.servingName)
         _isLiquid = State(initialValue: d.isLiquid)
         _source = State(initialValue: d.source)
+        _barcode = State(initialValue: d.barcode)
     }
 
     private var unit: String { isLiquid ? "ml" : "g" }
@@ -254,8 +257,15 @@ struct OwnFoodEditor: View {
                 TextField(T("lib7.food.name"), text: $name)
                 TextField(T("lib7.food.brand"), text: $brand)
                 Toggle(T("lib7.food.liquid"), isOn: $isLiquid)
+                HStack {
+                    Image(systemName: "barcode").foregroundStyle(.secondary)
+                        .accessibilityHidden(true)
+                    TextField(T("g25.food.barcode"), text: $barcode)
+                        .keyboardType(.numberPad)
+                        .accessibilityLabel(T("g25.food.barcode"))
+                }
             } footer: {
-                Text(T("lib7.food.purpose"))
+                Text(barcode.isEmpty ? T("lib7.food.purpose") : T("g25.food.barcode.d"))
             }
             if BarcodeScanner.isAvailable {
                 Section {
@@ -383,7 +393,7 @@ struct OwnFoodEditor: View {
                             brand: brand.trimmingCharacters(in: .whitespacesAndNewlines), per100: per100,
                             servingGrams: servingGrams ?? 0,
                             servingName: servingName.trimmingCharacters(in: .whitespacesAndNewlines),
-                            isLiquid: isLiquid, source: source)
+                            isLiquid: isLiquid, source: source, barcode: OwnFoodBarcode.normalized(barcode))
     }
 
     private func save() {
@@ -394,7 +404,7 @@ struct OwnFoodEditor: View {
             saved = food
         } else {
             saved = OwnFood(name: d.name, brand: d.brand, per100: d.per100, servingGrams: d.servingGrams,
-                            servingName: d.servingName, isLiquid: d.isLiquid, source: d.source)
+                            servingName: d.servingName, isLiquid: d.isLiquid, source: d.source, barcode: d.barcode)
             context.insert(saved)
         }
         try? context.save()

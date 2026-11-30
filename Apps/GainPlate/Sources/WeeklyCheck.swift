@@ -11,7 +11,8 @@ struct WeeklyCheck: Equatable {
     /// `manualProgram`: Der Nutzer hat ein manuelles Programm gewählt. Nie ein Vorschlag, nur was die Waage zeigt.
     /// `paused`: Der Nutzer hat den Abgleich pausiert (Einstellungen). `adjustmentOff`: Anpassung nach Gewicht ist aus.
     /// In beiden Fällen kein Vorschlag, nur was Waage und Tagebuch zeigen.
-    enum Kind: Equatable { case raise, lower, keep, tooFewLoggedDays, protected, manualProgram, paused, adjustmentOff }
+    /// `locked`: „Ziel sperren“ ist an (G-29). Nie ein Vorschlag, bis die Sperre gelöst ist.
+    enum Kind: Equatable { case raise, lower, keep, tooFewLoggedDays, protected, manualProgram, locked, paused, adjustmentOff }
 
     let kind: Kind
     /// Tatsächliche Zunahme in kg pro Woche (Trend aus den Einträgen).
@@ -77,7 +78,8 @@ struct WeeklyCheck: Equatable {
         guard sxx > 0 else { return nil }
         let perWeek = (sxy / sxx * 7 * 100).rounded() / 100
 
-        let planned = plan.weeklyGainKg
+        // Beim Halten (G-29) misst der Abgleich gegen 0 kg je Woche: Er hält das Gewicht stabil.
+        let planned = plan.checkedPacePerWeek
         let diff = planned - perWeek
         var delta = 0.0
         if abs(diff) >= tolerance {
@@ -108,6 +110,10 @@ struct WeeklyCheck: Equatable {
             // Manuelles Programm: Die Ziele legt allein der Nutzer fest, der Abgleich zeigt nur die Fakten.
             kind = .manualProgram
             delta = 0
+        } else if plan.isGoalLocked {
+            // Ziel gesperrt (G-29): Tatsachen ja, Änderung nie.
+            kind = .locked
+            delta = 0
         } else if settings.isPaused(now: now, calendar: calendar) {
             kind = .paused
             delta = 0
@@ -137,7 +143,8 @@ struct WeeklyCheck: Equatable {
     /// Kooperativ ändert sich nur das kcal-Grundziel (Eiweiß je kg und Verhältnis bleiben beim Nutzer),
     /// manuell und im Schutzfall nie etwas.
     func applied(to plan: GainPlan) -> GainPlan {
-        guard suggestsChange, plan.style != .manual, Protection.allowsGoalSuggestion(plan: plan) else { return plan }
+        guard suggestsChange, plan.style != .manual, !plan.isGoalLocked,
+              Protection.allowsGoalSuggestion(plan: plan) else { return plan }
         var p = plan
         p.kcalTarget = newTarget
         let protein: Double = p.proteinTarget

@@ -149,6 +149,7 @@ struct ProgressScreen: View {
                         .tint(theme.accent)
                         .accessibilityLabel(T("gx.check.title"))
                     }
+                    GoalModeBadge(plan: planStore.plan)
                     if let facts = weeklyFacts {
                         weeklyFactsView(facts)
                     }
@@ -273,6 +274,10 @@ struct ProgressScreen: View {
         case .manualProgram:
             // Manuelles Programm: kein Vorschlag, die Ziele bleiben beim Nutzer.
             Text(T("weekly.manual")).font(.system(.subheadline))
+                .fixedSize(horizontal: false, vertical: true)
+        case .locked:
+            // Ziel gesperrt (G-29): klar sagen, dass nichts geändert wird, und wo man es löst.
+            Text(T("g29.weekly.locked")).font(.system(.subheadline))
                 .fixedSize(horizontal: false, vertical: true)
         case .paused:
             Text(T("gx.weekly.paused", (checkSettings.pausedUntil ?? .now).formatted(.dateTime.day().month(.wide))))

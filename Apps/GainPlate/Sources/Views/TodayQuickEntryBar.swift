@@ -1,11 +1,13 @@
 import SwiftUI
 import PhotoCore
 
-/// Feste Eingabezeile unten auf „Heute“, über der Menüleiste (Vorlage BULKR): sieht aus wie ein Suchfeld.
-/// Ein Tipp öffnet die Lebensmittel-Suche mit Tastatur, der Knopf rechts gleich die Strichcode-Kamera.
-/// Der eine starke Foto-Einstieg bleibt der Knopf in der Menüleiste.
+/// Feste Eingabezeile über der Menüleiste, auf „Heute“ und im Tagebuch (G-25): zwei sichtbare Wege neben dem Foto in
+/// der Mitte der Menüleiste. „Suchen“ öffnet das Blatt „Eintragen“ gleich bei der Suche mit Tastatur, „Strichcode“ gleich
+/// bei der Kamera. Kein Umweg über das Tellerfoto. Der eine starke Foto-Einstieg bleibt der Knopf in der Menüleiste.
 struct TodayQuickEntryBar: View {
     @Environment(\.theme) private var theme
+    /// Tag, für den eingetragen wird (Tagebuch, früherer Tag); `nil` = jetzt.
+    var day: Date? = nil
     @State private var start: QuickAddView.Start?
 
     var body: some View {
@@ -16,27 +18,33 @@ struct TodayQuickEntryBar: View {
                 HStack(spacing: 8) {
                     Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
                         .accessibilityHidden(true)
-                    Text(T("entry.placeholder")).foregroundStyle(.secondary)
+                    Text(day == nil ? T("entry.placeholder") : T("g25.search.placeholder")).foregroundStyle(.secondary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                     Spacer(minLength: 0)
                 }
-                .padding(.horizontal, 14)
+                .padding(.leading, 14)
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(T("entry.placeholder"))
+            .accessibilityLabel(T("g25.search"))
             .accessibilityHint(T("entry.search.hint"))
             Divider().frame(height: 24)
             Button {
                 start = .barcode
             } label: {
-                Image(systemName: "barcode.viewfinder")
-                    .font(.title3)
+                // Mit Wort, nicht nur Symbol: sichtbar, wofür der Knopf da ist.
+                Label(T("g25.barcode"), systemImage: "barcode.viewfinder")
+                    .font(.subheadline.weight(.semibold))
                     .foregroundStyle(theme.accent)
-                    .frame(width: 44, height: 44)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .padding(.horizontal, 10)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
             .accessibilityLabel(T("entry.barcode"))
             .padding(.trailing, 4)
         }
@@ -45,7 +53,7 @@ struct TodayQuickEntryBar: View {
         .padding(.horizontal, 20)
         .padding(.vertical, 8)
         .sheet(item: $start) { start in
-            QuickAddView(start: start)
+            QuickAddView(start: start, day: day)
         }
     }
 }

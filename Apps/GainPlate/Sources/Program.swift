@@ -144,6 +144,8 @@ extension GainPlan {
     func budgetShift(on date: Date, calendar: Calendar = .current) -> Double {
         guard let shifts = weekShift, shifts.count == 7 else { return 0 }
         guard activeStyle(on: date, calendar: calendar) != .manual, Protection.allowsBudgetShift(plan: self) else { return 0 }
+        // Nie beides zugleich (G-29): Ist der Trainingstag-Zuschlag an (ältere Pläne), gilt nur er.
+        guard !TrainingBudget.extraActive(self) else { return 0 }
         if let since = weekShiftSince, date < calendar.startOfDay(for: since) { return 0 }
         let index = calendar.component(.weekday, from: date) - 1
         return shifts.indices.contains(index) ? shifts[index] : 0

@@ -13,6 +13,8 @@ struct WeekBudgetView: View {
     @Query(sort: \Meal.date) private var meals: [Meal]
     /// Betrag der Vorlagen (kcal mehr an den gewählten Tagen).
     @State private var amount: Double = 300
+    /// Hinweis, wenn das Einschalten den Trainingstag-Zuschlag ausgeschaltet hat (G-29).
+    @State private var note: String?
 
     var body: some View {
         ScrollView {
@@ -131,22 +133,43 @@ struct WeekBudgetView: View {
                     }
                 }
                 .tint(theme.accent)
+                if !on && TrainingBudget.extraActive(plan) {
+                    Text(T("g29.exclusive.extraOn")).font(.footnote).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 if on {
                     Divider()
                     Stepper(value: $amount, in: 100...WeekBudget.maxShift, step: WeekBudget.step) {
                         LabeledContent(T("gx.budget.amount"), value: "+\(amount.whole) kcal")
                     }
                     HStack(spacing: 8) {
-                        presetButton(T("gx.budget.preset.weekend"), .weekend, plan)
-                        if !training.isEmpty, training.count < 7 {
-                            presetButton(T("gx.budget.preset.training"), .training, plan)
+                        ForEach(WeekBudget.availablePresets(plan: plan)) { preset in
+                            presetButton(presetTitle(preset), preset, plan)
                         }
-                        presetButton(T("gx.budget.preset.even"), .even, plan)
                     }
                     Text(T("gx.budget.presets.d")).font(.footnote).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
+                    // Zwei getrennte Regler (G-29): der Trainingstag-Zuschlag kommt oben drauf, hier wird nur umverteilt.
+                    if let note {
+                        Label(note, systemImage: "info.circle")
+                            .font(.footnote)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    if !training.isEmpty {
+                        Text(plan.isMaintaining ? T("g29.budget.training.maintain") : T("g29.budget.training.gain"))
+                            .font(.footnote).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
             }
+        }
+    }
+
+    private func presetTitle(_ preset: WeekBudget.Preset) -> String {
+        switch preset {
+        case .weekend: return T("gx.budget.preset.weekend")
+        case .training: return T("gx.budget.preset.training")
+        case .even: return T("gx.budget.preset.even")
         }
     }
 
@@ -201,10 +224,11 @@ struct WeekBudgetView: View {
     }
 
     private func setShift(_ shifts: [Double]?) {
-        guard var plan = planStore.plan else { return }
-        plan.weekShift = shifts
-        plan.weekShiftSince = Calendar.current.startOfDay(for: .now)
-        planStore.plan = plan
+        guard let plan = planStore.plan else { return }
+        // Zuschlag und Umverteilung nie zugleich (G-29): Einschalten nimmt den Zuschlag zurück und sagt es.
+        let result = TrainingBudget.settingShift(shifts, on: plan)
+        planStore.plan = result.plan
+        if result.turnedOffExtra { note = T("g29.exclusive.extraOff") }
     }
 }
 
@@ -288,6 +312,12 @@ struct WeeklyCheckSettingsView: View {
                 Text(T("gx.check.pause.title"))
             }
             Section {
+                NavigationLink {
+                    GoalModeView()
+                } label: {
+                    PurposeRow(title: T("g29.title"), purpose: T("g29.row"), systemImage: "lock",
+                               value: GoalModeText.short(plan))
+                }
                 NavigationLink {
                     ExpenditureSettingsView()
                 } label: {

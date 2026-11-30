@@ -122,20 +122,35 @@ struct DiarySelectionBar: View {
     @Environment(\.theme) private var theme
     let count: Int
     let onCopy: () -> Void
+    /// Verschieben auf einen anderen Tag oder eine andere Uhrzeit (G-27).
+    var onMove: (() -> Void)? = nil
     let onDelete: () -> Void
     let onDone: () -> Void
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: 10) {
             Text(T("plan3.selected", count))
                 .font(.subheadline.weight(.semibold))
                 .monospacedDigit()
-            Spacer()
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            Spacer(minLength: 4)
             Button(action: onDelete) {
                 Image(systemName: "trash").frame(width: 44, height: 44)
             }
             .disabled(count == 0)
             .accessibilityLabel(T("common.delete"))
+            if let onMove {
+                Button(action: onMove) {
+                    Label(T("g27.move.short"), systemImage: "calendar.badge.clock")
+                        .font(.subheadline.weight(.semibold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                }
+                .buttonStyle(.bordered)
+                .disabled(count == 0)
+                .accessibilityLabel(T("g27.move.many"))
+            }
             Button(action: onCopy) {
                 Label(T("plan3.copy"), systemImage: "doc.on.doc")
                     .font(.subheadline.weight(.semibold))

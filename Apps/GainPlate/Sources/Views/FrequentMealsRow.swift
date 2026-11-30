@@ -3,8 +3,8 @@ import SwiftData
 import PhotoCore
 
 /// „Oft gegessen“ auf „Heute“: zuerst die Favoriten (mit Stern), dann was in 30 Tagen mindestens zweimal
-/// eingetragen wurde (Vorlage MacroFactor, Yazio). Ein Tipp trägt die gespeicherte Portion ein, ohne KI,
-/// danach lässt sich der Eintrag einige Sekunden lang rückgängig machen.
+/// eingetragen wurde (Vorlage MacroFactor, Yazio). Ein Tipp öffnet die Portion zum Bestätigen („Alles“ vorausgewählt),
+/// erst dann wird ohne KI gebucht; danach lässt sich der Eintrag einige Sekunden lang rückgängig machen.
 struct FrequentMealsRow: View {
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
@@ -17,6 +17,8 @@ struct FrequentMealsRow: View {
 
     @State private var showInfo = false
     @State private var booked: BookedEntry?
+    /// Tipp auf eine Karte: erst die Portion bestätigen, dann buchen (Fassung 2, G-24: nie blind buchen).
+    @State private var draft: PortionDraft?
 
     var body: some View {
         let keys = Set(favorites.map(\.key))
@@ -31,7 +33,7 @@ struct FrequentMealsRow: View {
                             chip(name: favorite.name,
                                  detail: "\(favorite.kcalText) · \(favorite.proteinCompact) \(T("macro.proteinShort"))",
                                  starred: true) {
-                                book(favorite.booking())
+                                draft = PortionDraft(meal: favorite.booking())
                             }
                             .contextMenu {
                                 Button(role: .destructive) {
@@ -46,7 +48,7 @@ struct FrequentMealsRow: View {
                             chip(name: meal.name,
                                  detail: "\(meal.kcalText) · \(meal.proteinCompact) \(T("macro.proteinShort"))",
                                  starred: false) {
-                                book(meal.repeated())
+                                draft = PortionDraft(meal: meal.repeated())
                             }
                         }
                     }
@@ -58,6 +60,9 @@ struct FrequentMealsRow: View {
                         withAnimation(.snappy) { self.booked = nil }
                     }
                 }
+            }
+            .sheet(item: $draft) { item in
+                PortionConfirmSheet(draft: item) { meal in book(meal) }
             }
             .task(id: booked?.token) {
                 guard booked != nil else { return }

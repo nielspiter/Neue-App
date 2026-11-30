@@ -78,7 +78,8 @@ enum GoalChange {
         let steppedPace = (pace / GoalLimits.paceStep).rounded() * GoalLimits.paceStep
         let newPace = GoalLimits.clamp((steppedPace * 100).rounded() / 100, to: GoalLimits.paceRange(plan: plan))
         var delta = 0.0
-        if Protection.goalChangeAdjustsKcal(plan: plan), plan.style != .manual {
+        // Beim Halten (G-29) bleibt das kcal-Ziel beim Erhalt; das neue Tempo gilt ab „Weiter zunehmen“.
+        if Protection.goalChangeAdjustsKcal(plan: plan), plan.style != .manual, !plan.isMaintaining {
             delta = kcalDelta(fromPace: plan.weeklyGainKg, toPace: newPace)
             // Untergrenze wie im Wochen-Abgleich: nie unter den 1,2-fachen Grundumsatz beim aktuellen Gewicht.
             let floor = (GainPlan.bmr(sex: plan.sex, weight: currentKg, heightCm: plan.heightCm, age: plan.age) * 1.2 / 10).rounded() * 10

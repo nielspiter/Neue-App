@@ -23,9 +23,12 @@ final class OwnFood {
     /// Woher die Werte kommen: "own" (eigene Zahlen), "label" (vom Etikett gelesen), "copy" (Kopie aus der Datenbank).
     var source: String = "own"
     var created: Date = Date()
+    /// Strichcode der Packung (G-26), nur Ziffern; leer = keiner. Ein Scan findet zuerst eigene Lebensmittel mit diesem
+    /// Code, erst dann Open Food Facts: Unbekannte Produkte legt man so einmal an und scannt sie danach wie jedes andere.
+    var barcode: String = ""
 
     init(name: String, brand: String = "", per100: Nutrients, servingGrams: Double = 0, servingName: String = "",
-         isLiquid: Bool = false, source: String = "own", created: Date = .now) {
+         isLiquid: Bool = false, source: String = "own", created: Date = .now, barcode: String = "") {
         self.name = name
         self.brand = brand
         self.kcal100 = per100.kcal
@@ -37,6 +40,7 @@ final class OwnFood {
         self.isLiquid = isLiquid
         self.source = source
         self.created = created
+        self.barcode = OwnFoodBarcode.normalized(barcode)
     }
 
     var per100: Nutrients { Nutrients(kcal: kcal100, protein: protein100, carbs: carbs100, fat: fat100) }
@@ -69,7 +73,7 @@ final class OwnFood {
 
     var draft: OwnFoodDraft {
         OwnFoodDraft(name: name, brand: brand, per100: per100, servingGrams: servingGrams, servingName: servingName,
-                     isLiquid: isLiquid, source: source)
+                     isLiquid: isLiquid, source: source, barcode: barcode)
     }
 
     func apply(_ d: OwnFoodDraft) {
@@ -83,6 +87,7 @@ final class OwnFood {
         servingName = d.servingName
         isLiquid = d.isLiquid
         source = d.source
+        barcode = OwnFoodBarcode.normalized(d.barcode)
     }
 }
 
@@ -95,13 +100,16 @@ struct OwnFoodDraft: Equatable {
     var servingName: String = ""
     var isLiquid: Bool = false
     var source: String = "own"
+    /// Strichcode (G-26); leer = keiner.
+    var barcode: String = ""
 
     /// Kopie eines Datenbank-Eintrags (Open Food Facts) oder Werte vom Etikett, zum Ändern und Speichern.
     static func from(product: FoodProduct) -> OwnFoodDraft {
         OwnFoodDraft(name: product.isFromLabel ? "" : product.name, brand: product.brand,
                      per100: Nutrients(kcal: product.kcal100, protein: product.protein100, carbs: product.carbs100, fat: product.fat100),
                      servingGrams: product.servingGrams ?? 0, servingName: "", isLiquid: product.unit == .milliliters,
-                     source: product.isFromLabel ? "label" : "copy")
+                     source: product.isFromLabel ? "label" : "copy",
+                     barcode: !product.isFromLabel && OpenFoodFacts.isValidBarcode(product.id) ? product.id : "")
     }
 
     /// Werte vom Etikett (je 100 g, auf dem iPhone gelesen).
@@ -160,8 +168,9 @@ extension MealItem {
     /// Dieselbe Zutat mit einem Anteil (z. B. halbe Menge = 0,5).
     func scaled(by factor: Double) -> MealItem {
         let f = max(factor, 0)
+        // Weitere Nährwerte gehen anteilig mit (G-30): sonst verlöre eine halbe Portion ihre Vitamine.
         return MealItem(name: name, grams: grams * f, kcal: kcal * f, protein: protein * f, carbs: carbs * f, fat: fat * f,
-                        household: nil)
+                        household: nil, micros: micros.map { NutrientStorage.scale($0, f) })
     }
 
     /// Dieselbe Zutat mit neuer Grammzahl; Werte gehen anteilig mit. Ohne alte Grammzahl unverändert.
@@ -234,6 +243,8 @@ struct PlateItem: Identifiable, Equatable {
     var proteinHigh: Double
     var photo: Data?
     var factor: Double = 1
+    /// Weitere Nährwerte der Grundmenge (G-30); leer = nicht bekannt.
+    var micros: [String: Double] = [:]
 
     init(meal: Meal) {
         id = UUID()
@@ -251,6 +262,7 @@ struct PlateItem: Identifiable, Equatable {
         proteinLow = p.low
         proteinHigh = p.high
         photo = meal.photo
+        micros = meal.micros
     }
 
     /// Ein Teil aus einer Zutat (beim Aufteilen eines Gerichts). Spanne anteilig zur Zutat.
@@ -272,6 +284,7 @@ struct PlateItem: Identifiable, Equatable {
         proteinHigh = estimate ? parent.proteinHigh * pShare : part.protein
         photo = nil
         factor = parent.factor
+        micros = part.micros ?? [:]
     }
 
     var nutrients: Nutrients {
@@ -307,8 +320,12 @@ struct PlateItem: Identifiable, Equatable {
                      kcalLow: isEstimate ? kcalSpan.low : 0, kcalHigh: isEstimate ? kcalSpan.high : 0,
                      proteinLow: isEstimate ? proteinSpan.low : 0, proteinHigh: isEstimate ? proteinSpan.high : 0)
         m.confirmed = confirmed
+        m.micros = NutrientStorage.scale(micros, factor)
         return m
     }
+
+    /// Weitere Nährwerte für die gewählte Menge; `nil` = nicht bekannt (für `NutrientStorage.combine`).
+    var scaledMicros: [String: Double]? { micros.isEmpty ? nil : NutrientStorage.scale(micros, factor) }
 }
 
 /// Der Teller (Sammeln, prüfen, dann eintragen): Summen und die beiden Arten, ihn einzutragen.
@@ -379,11 +396,14 @@ enum Plate {
             }
             return scaled
         }
-        return Meal(date: date, name: name, kcal: t.kcal.rounded(), protein: t.protein.rounded(), carbs: t.carbs, fat: t.fat,
-                    confidence: combinedConfidence(items), photo: items.first(where: { $0.photo != nil })?.photo, items: parts,
-                    origin: combinedOrigin(items),
-                    kcalLow: estimate ? k.low : 0, kcalHigh: estimate ? k.high : 0,
-                    proteinLow: estimate ? p.low : 0, proteinHigh: estimate ? p.high : 0)
+        let meal = Meal(date: date, name: name, kcal: t.kcal.rounded(), protein: t.protein.rounded(), carbs: t.carbs, fat: t.fat,
+                        confidence: combinedConfidence(items), photo: items.first(where: { $0.photo != nil })?.photo, items: parts,
+                        origin: combinedOrigin(items),
+                        kcalLow: estimate ? k.low : 0, kcalHigh: estimate ? k.high : 0,
+                        proteinLow: estimate ? p.low : 0, proteinHigh: estimate ? p.high : 0)
+        // Weitere Nährwerte nur, wenn jedes Teil sie kennt (sonst wäre die Summe zu niedrig und sähe fertig aus, G-30).
+        meal.micros = NutrientStorage.combine(items.map(\.scaledMicros))
+        return meal
     }
 
     /// Der Teller als eigenes Gericht (eine Portion). Nur ohne Schätzungen: ein Gericht rechnet mit festen Werten.

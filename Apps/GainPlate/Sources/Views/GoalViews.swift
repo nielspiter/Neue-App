@@ -319,6 +319,8 @@ struct GoalHistoryView: View {
         case .program: return "chart.bar.xaxis"
         case .budget: return "calendar"
         case .training: return "figure.strengthtraining.traditional"
+        case .phase: return "equal.circle"
+        case .lock: return "lock"
         }
     }
 
@@ -333,6 +335,8 @@ struct GoalHistoryView: View {
         case .program: return T("gx.history.k.program")
         case .budget: return T("gx.history.k.budget")
         case .training: return T("gx.history.k.training")
+        case .phase: return T("g29.history.k.phase")
+        case .lock: return T("g29.history.k.lock")
         }
     }
 
@@ -359,6 +363,10 @@ struct GoalHistoryView: View {
             return T("gx.history.budgetLine")
         case .training:
             return T("gx.history.trainingLine")
+        case .phase:
+            return GoalPhase(rawValue: r.phase ?? "") == .maintain ? T("g29.history.maintainLine") : T("g29.history.gainLine")
+        case .lock:
+            return r.locked == true ? T("g29.history.lockedLine") : T("g29.history.unlockedLine")
         case .newPlan, .restart:
             return goalLine
         }

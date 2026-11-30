@@ -328,16 +328,20 @@ struct NutrientOverviewView: View {
                                     .accessibilityLabel(T("nutrx.pinned"))
                             }
                         }
-                        Text(NutrientText.coverage(known: total.knownEntries, total: total.totalEntries))
-                            .font(.caption2).foregroundStyle(.secondary)
+                        if total.isKnown {
+                            Text(NutrientText.coverage(known: total.knownEntries, total: total.totalEntries))
+                                .font(.caption2).foregroundStyle(.secondary)
+                        }
                     }
                     Spacer(minLength: 8)
                     VStack(alignment: .trailing, spacing: 2) {
-                        Text(total.isKnown ? NutrientCatalog.format(total.value, spec.unit) : InsightFormat.dash())
+                        // „nicht bekannt“, „0 g“ und „kein Richtwert“ sind drei verschiedene Aussagen (G-30).
+                        Text(NutrientDisplay.valueText(total, unit: spec.unit))
                             .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(total.isKnown ? .primary : .secondary)
                             .monospacedDigit()
-                        if let target {
-                            Text(NutrientTargets.text(target, unit: spec.unit))
+                        if let line = NutrientDisplay.targetText(target, unit: spec.unit, showsTargets: showsTargets) {
+                            Text(line)
                                 .font(.caption2).foregroundStyle(.secondary)
                         }
                     }
@@ -986,7 +990,10 @@ struct MealNutrientsSection: View {
         } header: {
             Text(T("nutrx.meal.title"))
         } footer: {
-            if !micros.isEmpty { Text(T("nutrx.meal.footer")) }
+            if !micros.isEmpty {
+                // Was hier fehlt, ist für diesen Eintrag nicht bekannt, nicht 0 (G-30).
+                Text(T("nutrx.meal.footer") + " " + T("g30.meal.missing", NutrientDisplay.unknownCount(micros)))
+            }
         }
     }
 }

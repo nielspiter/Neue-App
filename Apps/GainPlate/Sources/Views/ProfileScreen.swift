@@ -17,6 +17,8 @@ struct ProfileScreen: View {
     /// Ideen auf „Heute“ pausiert (G-19); hier wieder einschalten.
     @AppStorage(TodayIdeas.pausedKey) private var ideasPaused = false
     @State private var showHelp = false
+    /// Hinweis, wenn der Trainingstag-Zuschlag die Umverteilung ausgeschaltet hat (G-29).
+    @State private var trainingNote: String?
     /// Nur für Bildschirmfotos (`-showSources YES`): „Quellen und Methoden“ gleich offen.
     @State private var showSources = false
     /// Nur für Bildschirmfotos (`-showProgram YES`): „Programm“ gleich offen.
@@ -35,6 +37,8 @@ struct ProfileScreen: View {
             GoalHistoryView()
         } else if ScreenshotSupport.showsWeekBudget {
             WeekBudgetView()
+        } else if ScreenshotSupport.showsGoalMode {
+            GoalModeView()
         } else {
             WeeklyCheckSettingsView()
         }
@@ -66,7 +70,8 @@ struct ProfileScreen: View {
                 if ScreenshotSupport.showsHealth { showHealth = true }
                 if ScreenshotSupport.showsHelpCenter { showHelpCenter = true }
                 if ScreenshotSupport.showsGoalEditor || ScreenshotSupport.showsGoalHistory
-                    || ScreenshotSupport.showsWeekBudget || ScreenshotSupport.showsCheckSettings { showGoalScreen = true }
+                    || ScreenshotSupport.showsWeekBudget || ScreenshotSupport.showsCheckSettings
+                    || ScreenshotSupport.showsGoalMode { showGoalScreen = true }
             }
             .sheet(isPresented: $showHelp) {
                 NavigationStack { HelpResourcesView() }
@@ -125,6 +130,12 @@ struct ProfileScreen: View {
                                         plan.weeklyGainKg.formatted(.number.precision(.fractionLength(0...2)))))
                 }
                 NavigationLink {
+                    GoalModeView()
+                } label: {
+                    PurposeRow(title: T("g29.title"), purpose: T("g29.row"), systemImage: "lock",
+                               value: GoalModeText.short(plan))
+                }
+                NavigationLink {
                     WeekBudgetView()
                 } label: {
                     PurposeRow(title: T("gx.budget.title"), purpose: T("gx.budget.row"), systemImage: "calendar",
@@ -161,13 +172,35 @@ struct ProfileScreen: View {
         Section {
             WeekdayPicker(selected: Binding(
                 get: { Set(plan.trainingWeekdays ?? []) },
-                set: { planStore.plan?.trainingWeekdays = $0.sorted(); planStore.plan?.trainingSince = .now }
+                set: { days in
+                    guard let current = planStore.plan else { return }
+                    let result = TrainingBudget.settingWeekdays(Array(days), on: current)
+                    planStore.plan = result.plan
+                    if result.turnedOffShift { trainingNote = T("g29.exclusive.shiftOff") }
+                }
             ))
             Stepper(value: Binding(
                 get: { plan.trainingExtraKcal ?? 0 },
-                set: { planStore.plan?.trainingExtraKcal = $0; planStore.plan?.trainingSince = .now }
+                set: { kcal in
+                    guard let current = planStore.plan else { return }
+                    let result = TrainingBudget.settingExtra(kcal, on: current)
+                    planStore.plan = result.plan
+                    if result.turnedOffShift { trainingNote = T("g29.exclusive.shiftOff") }
+                }
             ), in: 0...600, step: 50) {
                 LabeledContent(T("training.extra"), value: "+" + Units.energyText(plan.trainingExtraKcal ?? 0))
+            }
+            // Zuschlag und Umverteilung nie zugleich (G-29): sagen, was eben ausgeschaltet wurde oder gerade gilt.
+            if let trainingNote {
+                Label(trainingNote, systemImage: "info.circle")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else if TrainingBudget.shiftActive(plan) && !(plan.trainingWeekdays ?? []).isEmpty {
+                Label(T("g29.exclusive.shiftOn"), systemImage: "info.circle")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         } header: {
             Text(T("training.title"))
@@ -175,7 +208,9 @@ struct ProfileScreen: View {
             let extra: Double = plan.trainingExtraKcal ?? 0
             let base: Double = plan.kcalTarget
             let active: Bool = !(plan.trainingWeekdays ?? []).isEmpty && extra > 0
-            Text(active ? T("training.footer.on", (base + extra).whole, base.whole) : T("training.footer.off"))
+            // Zuschlag oben drauf (G-29): kein anderer Tag bekommt deshalb weniger; Umverteilen ist ein eigener Regler.
+            Text((active ? T("training.footer.on", (base + extra).whole, base.whole) : T("training.footer.off"))
+                 + " " + T("g29.training.onTop"))
         }
     }
 

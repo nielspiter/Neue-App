@@ -50,6 +50,19 @@ struct GainPlan: Codable, Equatable {
     var weekShift: [Double]? = nil
     /// Ab wann die Verschiebung gilt (frühere Tage bleiben, wie sie waren: Verlauf nicht umschreiben).
     var weekShiftSince: Date? = nil
+    /// „Ziel sperren“ (G-29): Der Wochen-Abgleich ändert die Ziele nie, solange gesperrt; er zeigt nur Tatsachen.
+    /// Eigene Änderungen bleiben möglich. Siehe `GoalModes`.
+    var goalLocked: Bool? = nil
+    var goalLockedSince: Date? = nil
+    /// Phase (`GoalPhase`): `nil` oder „gain“ = zunehmen, „maintain“ = halten (Ziele beim geschätzten Verbrauch).
+    var phase: String? = nil
+    var phaseSince: Date? = nil
+    /// Grundziel und Kohlenhydrate vor dem Halten, damit „Weiter zunehmen“ dorthin zurückkehrt.
+    var gainKcalTarget: Double? = nil
+    var gainCarbsTarget: Double? = nil
+    /// Grundziel zu Beginn des Haltens: Hat der Wochen-Abgleich es beim Halten verschoben, geht der Überschuss danach
+    /// vom neuen Erhalt aus.
+    var maintainStartKcal: Double? = nil
 
     /// Tagesziel für ein Datum: je nach Programmstil, im geführten Stil Grundziel plus Trainingstag-Zuschlag.
     func kcalTarget(on date: Date, calendar: Calendar = .current) -> Double {

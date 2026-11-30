@@ -4,7 +4,7 @@ import Foundation
 struct GoalRecord: Codable, Equatable, Identifiable {
     /// Was sich geändert hat. Als Text gespeichert, damit ein unbekannter Wert späterer Fassungen nichts kaputt macht.
     enum Kind: String, Codable, CaseIterable {
-        case newPlan, restart, goal, pace, kcal, weeklyCheck, program, budget, training
+        case newPlan, restart, goal, pace, kcal, weeklyCheck, program, budget, training, phase, lock
     }
 
     var id: UUID
@@ -18,6 +18,9 @@ struct GoalRecord: Codable, Equatable, Identifiable {
     var fromTargetWeight: Double?
     var fromWeeklyGainKg: Double?
     var fromKcalTarget: Double?
+    /// Phase und Sperre danach (G-29); fehlt bei älteren Einträgen.
+    var phase: String?
+    var locked: Bool?
 
     var kind: Kind { Kind(rawValue: kindRaw) ?? .goal }
 
@@ -32,6 +35,8 @@ struct GoalRecord: Codable, Equatable, Identifiable {
         fromTargetWeight = before?.targetWeight
         fromWeeklyGainKg = before?.weeklyGainKg
         fromKcalTarget = before?.kcalTarget
+        phase = plan.phase
+        locked = plan.goalLocked
     }
 }
 
@@ -50,6 +55,9 @@ enum GoalHistory {
         guard old != new else { return nil }
         if let reason { return reason }
         if old.startDate != new.startDate || old.startWeight != new.startWeight { return .restart }
+        // Halten / weiter zunehmen und Ziel sperren (G-29) stehen mit eigenem Namen im Verlauf.
+        if old.phase != new.phase { return .phase }
+        if (old.goalLocked ?? false) != (new.goalLocked ?? false) { return .lock }
         if old.targetWeight != new.targetWeight { return .goal }
         if old.weeklyGainKg != new.weeklyGainKg { return .pace }
         if old.programStyle != new.programStyle || old.dayTargets != new.dayTargets

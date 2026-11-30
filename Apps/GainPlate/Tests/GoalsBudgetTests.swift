@@ -42,11 +42,10 @@ final class GoalsBudgetTests: XCTestCase {
 
     // MARK: Wochenbudget
 
-    /// Verschieben ändert die Tage, aber nie die Summe der Woche, auch mit Trainingstag-Zuschlag.
+    /// Verschieben ändert die Tage, aber nie die Summe der Woche. (Zuschlag und Umverteilung schließen sich aus, G-29.)
     func testShiftKeepsTheWeeklySum() throws {
         var p = plan()
         p.trainingWeekdays = [2, 4, 6]
-        p.trainingExtraKcal = 250
         let before = try weekTotal(p)
         p.weekShift = WeekBudget.preset(.weekend, amount: 300, trainingWeekdays: [], limits: flatLimits())
         p.weekShiftSince = longAgo

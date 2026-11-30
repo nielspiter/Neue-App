@@ -77,3 +77,6 @@ light
 8f-tagebuch-auswahl -shotStage 2 -seedDemo YES -startTab diary -diarySelect YES
 8f-tagebuch-einfuegen -shotStage 2 -seedDemo YES -startTab diary -diaryPaste YES
 8g-hilfe -shotStage 2 -seedDemo YES -startTab profile -showHelpCenter YES
+9h-tagebuch-suchen-strichcode -shotStage 2 -seedDemo YES -startTab diary
+9i-tagebuch-verschieben -shotStage 2 -seedDemo YES -startTab diary -diarySelect YES -diaryMove YES
+9j-halten-sperre -shotStage 2 -seedDemo YES -startTab profile -showGoalMode YES

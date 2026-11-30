@@ -67,11 +67,13 @@ struct QuickAddView: View {
     @State private var plate: [PlateItem] = []
     @State private var showPlate = false
 
-    init(start: Start = .all, rescueDate: Date? = nil, planDate: Date? = nil) {
+    /// `day`: früherer Tag aus dem Tagebuch (G-25): Einträge landen an diesem Tag, zur jetzigen Uhrzeit.
+    init(start: Start = .all, rescueDate: Date? = nil, planDate: Date? = nil, day: Date? = nil) {
         self.start = start
         self.rescueDate = rescueDate
         self.planDate = planDate
         _tab = State(initialValue: rescueDate == nil ? LogTab.initial(for: start) : .search)
+        if let day, !Calendar.current.isDateInToday(day) { _date = State(initialValue: LogEntryDay.date(on: day)) }
         if let rescueDate { _date = State(initialValue: rescueDate) }
         if let planDate { _date = State(initialValue: planDate) }
     }
@@ -401,6 +403,8 @@ struct LogSearchTab: View {
     @State private var hiddenSuggestions = TimeSuggestions.hidden()
     @State private var amountFood: OwnFood?
     @State private var amountDish: OwnDish?
+    /// „+“ an Favorit, Verlauf oder Vorschlag: erst die Portion bestätigen (Fassung 2, G-24).
+    @State private var portion: PortionDraft?
     @FocusState private var searchFocused: Bool
 
     private var language: String { Locale.current.language.languageCode?.identifier ?? "de" }
@@ -435,7 +439,7 @@ struct LogSearchTab: View {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 8) {
                             ForEach(FavoriteOrder.sorted(favorites)) { favorite in
-                                FavoriteChip(favorite: favorite) { onAdd(favorite.booking(date: date), false) }
+                                FavoriteChip(favorite: favorite) { portion = PortionDraft(meal: favorite.booking(date: date)) }
                             }
                         }
                         .padding(.vertical, 2)
@@ -450,7 +454,7 @@ struct LogSearchTab: View {
             if !suggestions.isEmpty {
                 Section {
                     ForEach(suggestions) { meal in
-                        LoggedMealRow(meal: meal) { onAdd(meal.repeated(at: date), false) }
+                        LoggedMealRow(meal: meal) { portion = PortionDraft(meal: meal.repeated(at: date)) }
                             .swipeActions {
                                 Button(T("lib7.suggest.hide")) {
                                     TimeSuggestions.hide(meal.name)
@@ -470,12 +474,12 @@ struct LogSearchTab: View {
                     ForEach(matchingFoods) { food in
                         LibraryRow(symbol: "carrot", title: food.displayName, detail: food.per100Text,
                                    onOpen: { amountFood = food },
-                                   onAdd: { onAdd(food.meal(grams: food.defaultGrams, date: date), false) })
+                                   onAdd: { amountFood = food })
                     }
                     ForEach(matchingDishes) { dish in
                         LibraryRow(symbol: dish.displaySymbol, title: dish.name, detail: dish.libraryDetail, note: dish.libraryNote,
                                    onOpen: { amountDish = dish },
-                                   onAdd: { onAdd(dish.portionMeal(date: date), false) })
+                                   onAdd: { amountDish = dish })
                     }
                 }
             }
@@ -489,6 +493,9 @@ struct LogSearchTab: View {
         }
         .sheet(item: $selected) { product in
             PortionSheet(product: product) { grams in onAdd(product.diaryMeal(amount: grams, date: date), true) }
+        }
+        .sheet(item: $portion) { item in
+            PortionConfirmSheet(draft: item) { meal in onAdd(meal, false) }
         }
         .onAppear {
             guard !didStart else { return }
@@ -534,7 +541,7 @@ struct LogSearchTab: View {
             if !history.isEmpty {
                 Section(query.isEmpty ? T("log.recent") : T("log.recentMatches")) {
                     ForEach(history) { meal in
-                        LoggedMealRow(meal: meal) { onAdd(meal.repeated(at: date), false) }
+                        LoggedMealRow(meal: meal) { portion = PortionDraft(meal: meal.repeated(at: date)) }
                     }
                 }
             }
@@ -543,7 +550,8 @@ struct LogSearchTab: View {
                     ForEach(results.prefix(20)) { product in
                         ProductRow(product: product,
                                    onOpen: { selected = product },
-                                   onAdd: { onAdd(product.diaryMeal(amount: product.defaultGrams, date: date), false) })
+                                   // „+“ öffnet die Portion zum Bestätigen, nie blind buchen (Fassung 2, G-24).
+                                   onAdd: { selected = product })
                     }
                 } header: {
                     Text(T("log.database"))
@@ -620,13 +628,26 @@ struct LogScanTab: View {
     }
 
     @Environment(\.theme) private var theme
+    @Query(sort: \OwnFood.name) private var ownFoods: [OwnFood]
     let date: Date
     let onAdd: (Meal) -> Void
+
+    /// Neues eigenes Lebensmittel aus einem unbekannten Strichcode (G-26).
+    struct NewFood: Identifiable {
+        let id = UUID()
+        let draft: OwnFoodDraft
+    }
 
     @State private var mode: Mode = .barcode
     @State private var code = ""
     @State private var state: FoodLookupSection.LookupState = .idle
     @State private var selected: FoodProduct?
+    /// Eigenes Lebensmittel zum Code gefunden oder eben angelegt: Menge wählen.
+    @State private var ownFood: OwnFood?
+    /// Strichcode, den weder die eigenen Lebensmittel noch Open Food Facts kennen.
+    @State private var unknownCode: String?
+    @State private var newFood: NewFood?
+    @State private var savedFood: OwnFood?
     /// Neuer Wert = Kamera neu starten (nach „nicht gefunden“ oder wenn die Mengen-Auswahl ohne Eintrag zugeht).
     @State private var scannerToken = UUID()
 
@@ -663,6 +684,7 @@ struct LogScanTab: View {
                 if state == .notFound || state == .offline {
                     Button(T("log.scan.again")) {
                         state = .idle
+                        unknownCode = nil
                         scannerToken = UUID()
                     }
                 }
@@ -671,13 +693,59 @@ struct LogScanTab: View {
             } footer: {
                 Text(T("food.footer"))
             }
+            if let unknownCode { createSection(unknownCode) }
         }
         .sheet(item: $selected, onDismiss: { scannerToken = UUID() }) { product in
             PortionSheet(product: product) { grams in onAdd(product.diaryMeal(amount: grams, date: date)) }
         }
-        .onChange(of: mode) { _, _ in
+        .sheet(item: $ownFood, onDismiss: { scannerToken = UUID() }) { food in
+            AmountSheet.food(food) { grams in onAdd(food.meal(grams: grams, date: date)) }
+        }
+        .sheet(item: $newFood, onDismiss: {
+            // Gespeichert: gleich die Menge wählen; die gemerkte Portion („1 Riegel = 45 g“) steht als Knopf bereit.
+            if let food = savedFood {
+                savedFood = nil
+                unknownCode = nil
+                state = .idle
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { ownFood = food }
+            }
+        }) { request in
+            NavigationStack {
+                OwnFoodEditor(food: nil, draft: request.draft) { saved in savedFood = saved }
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button(T("common.cancel")) { newFood = nil }
+                        }
+                    }
+            }
+        }
+        .onChange(of: mode) { _, new in
             state = .idle
+            if new == .barcode { unknownCode = nil }
             scannerToken = UUID()
+        }
+    }
+
+    /// Unbekannter Strichcode (G-26): selbst anlegen, mit Code, oder die Werte gleich vom Etikett lesen.
+    private func createSection(_ code: String) -> some View {
+        Section {
+            Button {
+                newFood = NewFood(draft: BarcodeOutcome.newFoodDraft(code: code))
+            } label: {
+                Label(T("g25.unknown.create"), systemImage: "square.and.pencil")
+            }
+            if BarcodeScanner.isAvailable && mode == .barcode {
+                Button {
+                    mode = .label
+                    unknownCode = code
+                } label: {
+                    Label(T("g25.unknown.label"), systemImage: "text.viewfinder")
+                }
+            }
+        } header: {
+            Text(T("g25.unknown.title", code))
+        } footer: {
+            Text(T("g25.unknown.d"))
         }
     }
 
@@ -691,7 +759,14 @@ struct LogScanTab: View {
                         Task { await lookup(found) }
                     }
                 } else {
-                    LabelScanner { values in selected = .fromLabel(values) }
+                    LabelScanner { values in
+                        // Etikett zu einem unbekannten Strichcode: als eigenes Lebensmittel mit Code anlegen (G-26).
+                        if let unknownCode {
+                            newFood = NewFood(draft: BarcodeOutcome.newFoodDraft(code: unknownCode, label: values))
+                        } else {
+                            selected = .fromLabel(values)
+                        }
+                    }
                 }
             }
             .id(scannerToken)
@@ -718,19 +793,35 @@ struct LogScanTab: View {
     }
 
     private func lookup(_ raw: String) async {
-        let value = raw.trimmingCharacters(in: .whitespaces)
-        guard OpenFoodFacts.isValidBarcode(value) else { return }
+        let value = OwnFoodBarcode.normalized(raw)
+        // Zuerst die eigenen Lebensmittel (G-26): einmal angelegt, wird der Code danach sofort erkannt, auch ohne Netz.
+        switch BarcodeOutcome.first(code: value, ownBarcodes: ownFoods.map(\.barcode)) {
+        case .invalid:
+            return
+        case .ownFood(let index):
+            guard ownFoods.indices.contains(index) else { return }
+            state = .idle
+            unknownCode = nil
+            ownFood = ownFoods[index]
+            Haptics.success()
+            return
+        case .lookUp:
+            break
+        }
         state = .loading
         do {
             let product = try await OpenFoodFacts.product(code: value, language: language)
             state = .idle
+            unknownCode = nil
             selected = product
             Haptics.success()
         } catch OpenFoodFacts.LookupError.notFound {
             state = .notFound
+            unknownCode = value
             Haptics.warning()
         } catch {
             state = .offline
+            unknownCode = value
         }
     }
 }

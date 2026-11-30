@@ -32,8 +32,10 @@ enum EatenShare: String, CaseIterable, Identifiable {
     /// Posten mal Anteil (Gramm und alle Werte).
     static func scale(_ items: [MealItem], by factor: Double) -> [MealItem] {
         items.map { item in
+            // Weitere Nährwerte der Zutat gehen anteilig mit (G-30).
             MealItem(name: item.name, grams: item.grams * factor, kcal: item.kcal * factor,
-                     protein: item.protein * factor, carbs: item.carbs * factor, fat: item.fat * factor)
+                     protein: item.protein * factor, carbs: item.carbs * factor, fat: item.fat * factor,
+                     micros: item.micros.map { NutrientStorage.scale($0, factor) })
         }
     }
 }
@@ -53,6 +55,8 @@ extension Meal {
         proteinHigh *= factor
         let scaled = EatenShare.scale(items, by: factor)
         itemsData = try? JSONEncoder().encode(scaled)
+        // Weitere Nährwerte (Ballaststoffe, Vitamine …) rechnen mit (G-26, G-30); unbekannt bleibt unbekannt.
+        if microsData != nil { micros = NutrientStorage.scale(micros, factor) }
     }
 
     /// Feste Stufen zum Berichtigen in der Einzelansicht, bezogen auf den gespeicherten Eintrag.
@@ -80,6 +84,8 @@ struct MealSnapshot: Equatable {
     let confirmed: Bool
     let isDaySummary: Bool
     let isFastingDay: Bool
+    /// Weitere Nährwerte (G-30): „Rückgängig“ nach dem Löschen bringt sie mit zurück.
+    let microsData: Data?
 
     init(_ meal: Meal) {
         id = meal.id
@@ -100,6 +106,7 @@ struct MealSnapshot: Equatable {
         confirmed = meal.confirmed
         isDaySummary = meal.isDaySummary
         isFastingDay = meal.isFastingDay
+        microsData = meal.microsData
     }
 
     /// Derselbe Eintrag als neues Objekt.
@@ -113,6 +120,7 @@ struct MealSnapshot: Equatable {
         meal.confirmed = confirmed
         meal.isDaySummary = isDaySummary
         meal.isFastingDay = isFastingDay
+        meal.microsData = microsData
         return meal
     }
 }

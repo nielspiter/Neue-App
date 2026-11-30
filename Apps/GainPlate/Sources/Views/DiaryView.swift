@@ -40,6 +40,8 @@ struct DiaryView: View {
     /// Vorplanen: Blatt „Eintragen“ für einen späteren Zeitpunkt.
     @State private var planAt: PlanAt?
     @State private var screenshotApplied = false
+    /// Mehrere ausgewählte Einträge auf einen anderen Tag oder eine andere Uhrzeit legen (G-27).
+    @State private var showMoveMany = false
 
     /// Tag für das Notiz-Blatt (eigener Typ, damit `.sheet(item:)` ihn nimmt).
     struct NoteDay: Identifiable {
@@ -116,6 +118,11 @@ struct DiaryView: View {
             .sheet(isPresented: $showPaste) {
                 DiaryPasteSheet(initialDay: selectedDay)
             }
+            .sheet(isPresented: $showMoveMany) {
+                DiaryMoveManySheet(meals: meals.filter { (selection ?? []).contains($0.id) }, initialDay: selectedDay) {
+                    withAnimation { selection = nil }
+                }
+            }
             .sheet(isPresented: $showQuickAdd, onDismiss: applyPendingHour) {
                 QuickAddView()
             }
@@ -181,12 +188,22 @@ struct DiaryView: View {
         if let selection {
             DiarySelectionBar(count: selection.count,
                               onCopy: { copySelection() },
+                              onMove: { showMoveMany = true },
                               onDelete: { deleteSelection() },
                               onDone: { withAnimation { self.selection = nil } })
-        } else if !DiaryClipboard.shared.isEmpty {
-            DiaryClipboardBar(label: DiaryClipboard.shared.label,
-                              onPaste: { showPaste = true },
-                              onClear: { withAnimation { DiaryClipboard.shared.clear() } })
+        } else {
+            VStack(spacing: 0) {
+                if !DiaryClipboard.shared.isEmpty {
+                    DiaryClipboardBar(label: DiaryClipboard.shared.label,
+                                      onPaste: { showPaste = true },
+                                      onClear: { withAnimation { DiaryClipboard.shared.clear() } })
+                }
+                // Suchen und Strichcode direkt im Tagebuch (G-25), für den gewählten Tag. Spätere Tage plant man vor.
+                if !isFutureDay {
+                    TodayQuickEntryBar(day: selectedDay)
+                        .background(.bar)
+                }
+            }
         }
     }
 
@@ -456,6 +473,9 @@ struct DiaryView: View {
         if ScreenshotSupport.diarySelects {
             let today = DiaryCopy.day(.now, in: meals)
             selection = Set(today.prefix(2).map(\.id))
+            if ScreenshotSupport.diaryMoves {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { showMoveMany = true }
+            }
         }
         if ScreenshotSupport.diaryPastes {
             DiaryClipboard.shared.copy(DiaryCopy.day(.now, in: meals),
@@ -585,8 +605,9 @@ struct MealDetailView: View {
                 ), unit: "g")
                 numberRow(T("macro.carbs"), value: $meal.carbs, unit: "g")
                 numberRow(T("macro.fat"), value: $meal.fat, unit: "g")
-                DatePicker(T("detail.time"), selection: $meal.date)
             }
+            // Tag, Uhrzeit und Menge in Gramm getrennt (G-26, G-27).
+            MealWhenAmountSection(meal: meal)
             if !meal.isDaySummary {
                 // Menge berichtigen (G-18): alle Werte, Spanne und Posten auf einmal, z. B. doch nur die Hälfte gegessen.
                 Section {
