@@ -250,6 +250,77 @@ Keine Höflichkeitsformeln, kein Lob. Sei konkret; nenne die Zeile der Tabelle w
 """
 
 
+MARKT = """Du bist ein unabhängiger Marktanalyst für iPhone-Apps. Scanne selbst den Markt für die unten beschriebene
+App: App Store Deutschland, Europa und USA, dazu Bewertungen, Reddit, Foren, Testberichte. Nutze die Websuche, wenn du
+sie hast, und nenne zu jeder wichtigen Aussage die Quelle (Adresse) und das Datum. Hast du keine Websuche, sage das im
+ersten Satz und arbeite aus deinem Wissen; kennzeichne dann jede Aussage mit sicher / wahrscheinlich / unsicher.
+Erfinde nichts: keine erfundenen Apps, Preise, Sterne oder Funktionen. Du bekommst absichtlich KEINE Vorarbeit des
+Teams, damit dein Bild unabhängig ist.
+
+Aufgabe: Bestimme das Soll-Konzept der idealen App dieser Nische. Die ideale App ist die Summe aller Stärken der besten
+Apps der Nische (ohne deren Schwächen) plus ein eigener Nischen-Nutzen.
+
+Antworte auf Deutsch, in einfacher Sprache, als Markdown, mit genau dieser Gliederung:
+## 1. Die fünf besten Apps der Nische
+Nur wirklich starke Apps, Mischung aus Deutschland, Europa, international. Gibt es keine direkten Konkurrenten, nimm
+die nächstähnlichen Top-Apps und sage das. Tabelle: App, Markt, Sterne und Zahl der Bewertungen (welcher Store),
+Preise (Monat, Jahr, Testphase, Gratis-Teil), warum sie zu den besten gehört, Quelle. Darunter: weitere starke Apps,
+die knapp nicht in den fünf sind.
+## 2. Merkmale im Vergleich
+Eine große Tabelle. Zeilen = Merkmale, geordnet nach Kategorie und Unterkategorie: Design und Optik · Usability ·
+Technik, Tempo, Verlässlichkeit · Funktionsumfang (am ausführlichsten, mehrere Unterkategorien) · Drumherum (Verlauf,
+Verwalten, Ziele, Erinnern, Teilen, Export, Widget, Health und Ähnliches) · Preis und Bezahlmodell · Schutz.
+Spalten = die fünf Apps (je Zelle: 3 vorbildlich, 2 vorhanden, 1 schwach oder von Nutzern beklagt, 0 fehlt, ? nicht
+belegt, dazu höchstens sechs Wörter) und zuletzt „Soll der idealen App“ (kurz und konkret). Mindestens 50 Zeilen.
+Jede Funktion, die eine der fünf Apps hat, bekommt eine Zeile.
+## 3. Was Nutzer an den Führenden ärgert (mit Beleg) und was die ideale App deshalb anders macht
+## 4. Wo sich Stärken widersprechen und welche Wahl du empfiehlst
+## 5. Nischen-Zusatznutzen: Funktionen, die keine der fünf hat und die die Spezialisierung rechtfertigen
+## 6. Die zehn wichtigsten Anforderungen, nach Wirkung geordnet
+"""
+
+
+def frage_web(text):
+    """Wie frage(), aber über die Responses-Schnittstelle mit Websuche. Gibt None zurück, wenn das nicht geht;
+    dann fragt der Aufrufer ohne Websuche."""
+    modell = MODELLE[0]
+    for werkzeug in ("web_search", "web_search_preview"):
+        daten = {"model": modell, "input": text, "tools": [{"type": werkzeug}], "max_output_tokens": 40000,
+                 "reasoning": {"effort": STUFE}, "stream": True}
+        req = urllib.request.Request("https://api.openai.com/v1/responses", data=json.dumps(daten).encode(),
+                                     headers={"Authorization": "Bearer " + os.environ["OPENAI_API_KEY"],
+                                              "Content-Type": "application/json"})
+        try:
+            teile, usage, suchen = [], {}, 0
+            with urllib.request.urlopen(req, timeout=1800) as r:
+                for roh in r:
+                    zeile = roh.decode("utf-8", errors="replace").strip()
+                    if not zeile.startswith("data:"):
+                        continue
+                    nutz = zeile[5:].strip()
+                    if nutz == "[DONE]":
+                        break
+                    d = json.loads(nutz)
+                    art = d.get("type", "")
+                    if art == "response.output_text.delta":
+                        teile.append(d.get("delta", ""))
+                    elif art.startswith("response.web_search_call") and art.endswith("completed"):
+                        suchen += 1
+                    elif art == "response.completed":
+                        u = (d.get("response") or {}).get("usage") or {}
+                        usage = {"prompt_tokens": u.get("input_tokens", 0), "completion_tokens": u.get("output_tokens", 0)}
+            antwort = "".join(teile)
+            if antwort.strip():
+                print(f"Websuche ({werkzeug}): {suchen} Suchen", file=sys.stderr)
+                return modell + f" (Denkstufe {STUFE}, Websuche: {suchen} Suchen)", antwort, usage
+            print("Websuche: leere Antwort", werkzeug, file=sys.stderr)
+        except urllib.error.HTTPError as e:
+            print("Websuche gescheitert", werkzeug, e.code, e.read()[:300].decode(errors="replace"), file=sys.stderr)
+        except (OSError, ValueError) as e:
+            print("Websuche gescheitert", werkzeug, e, file=sys.stderr)
+    return None
+
+
 def main():
     heute = datetime.datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC")
     zeilen = [z.strip() for z in open("docs/qualitaet/gegenlesen/anfrage.txt", encoding="utf-8")
@@ -262,6 +333,8 @@ def main():
         bilder = []
         if name.startswith("app-"):
             text = APPURTEIL
+        elif name.startswith("markt"):
+            text = MARKT
         elif name.startswith("tabelle") and "qualitaet/gegenlesen/" not in rest:
             text = TABELLE
         elif name.startswith("dialog"):
@@ -285,7 +358,8 @@ def main():
             text += f"\n\n# Datei {pfad}\n\n" + open(pfad, encoding="utf-8").read()
         text = sauber(text)[:MAX_ZEICHEN]
         try:
-            modell, antwort, usage = frage(text, bilder)
+            web = frage_web(text) if name.startswith("markt") else None
+            modell, antwort, usage = web or frage(text, bilder)
         except RuntimeError as e:
             print(f"{name}: gescheitert ({e})", file=sys.stderr)
             fehler += 1

@@ -1,3 +1,3 @@
-# Je Zeile: <Name>: <Datei> <Datei> ...   (Lauf 13, 2026-11-30: Astra bewertet die Soll-Tabellen gegen die Branchenführer, Auftrag Niels 13:23 UTC)
-tabelle-gainplate-1: docs/branche/soll-tabellen/GainPlate.md docs/branche/funktionen/GainPlate.md
-tabelle-wiederwert-1: docs/branche/soll-tabellen/Wiederwert.md docs/branche/funktionen/Wiederwert.md docs/branche/funktionen/Wiederwert_Konkurrenten.md
+# Je Zeile: <Name>: <Datei> <Datei> ...   (Lauf 14, 2026-11-30: Astra scannt den Markt selbst und unabhängig, ohne unsere Vorarbeit; Auftrag Niels 13:24 UTC)
+markt-gainplate-1: docs/qualitaet/gegenlesen/eingabe/markt/GainPlate-auftrag.md
+markt-wiederwert-1: docs/qualitaet/gegenlesen/eingabe/markt/Wiederwert-auftrag.md
