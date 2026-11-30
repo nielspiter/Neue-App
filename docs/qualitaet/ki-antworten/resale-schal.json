@@ -12,12 +12,12 @@
    "brand": "",
    "category": "Oberteil",
    "size": "",
-   "color": "Beige, Braun",
+   "color": "beige/schwarz",
    "material": "vermutlich Textil",
    "audience": "unknown"
   },
   "brand_confidence": "low",
-  "item_group": "other",
+  "item_group": "tshirt_top",
   "price_class": "no_name",
   "brand_clues": [],
   "material_basis": "visual",
@@ -28,75 +28,74 @@
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Das ist ein kleines, stark beschädigtes Textilfragment ohne erkennbare Marke oder nutzbaren Kleidungswert; als Sammler- oder Dekoobjekt nur sehr begrenzt verkäuflich.",
+  "price_reason": "Das Fragment ist stark beschädigt und ohne erkennbare Marke oder vollständige Form; als Sammlungs- oder Dekostück hat es nur einen sehr kleinen Marktwert.",
   "evidence": {
-   "kind": "Textilfragment im Foto",
+   "kind": "Textilfragment im Bild",
    "brand": "",
    "size": "",
-   "material": "nur visuell erkennbar",
+   "material": "Faserstruktur sichtbar",
    "model": ""
   },
   "condition": {
    "grade": "poor",
    "flaws": [
     "stark beschädigt",
-    "mehrere Löcher",
+    "große Fehlstellen",
     "ausgefranste Kanten",
-    "abgenutzt/fragmentarisch"
+    "nur Fragment erhalten"
    ],
-   "summary": "Nur ein stark beschädigtes Stofffragment auf Trägerfolie; der Zustand ist deutlich schlecht."
+   "summary": "Nur ein stark beschädigtes Textilfragment ist sichtbar; der Zustand ist deutlich schlecht."
   },
   "price": {
    "low": 1,
-   "typical": 3,
-   "high": 8,
+   "typical": 2,
+   "high": 2,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
     "low": 1,
-    "typical": 3,
-    "high": 5,
-    "sell_days": 60,
-    "note": "Für Modekäufer kaum relevant, höchstens als Bastel- oder Sammlerrest."
+    "typical": 2,
+    "high": 2,
+    "sell_days": 90,
+    "note": "Eher ungeeignet, da es kein normales Kleidungsstück ist."
    },
    {
     "marketplace": "kleinanzeigen",
     "low": 1,
-    "typical": 3,
-    "high": 8,
-    "sell_days": 45,
-    "note": "Lokale Abholung kann bei Deko-, Bastel- oder Sammlerinteresse am ehesten funktionieren."
+    "typical": 1,
+    "high": 2,
+    "sell_days": 60,
+    "note": "Am ehesten lokal als Sammler- oder Bastelstück."
    },
    {
     "marketplace": "ebay",
-    "low": 2,
-    "typical": 5,
-    "high": 10,
-    "sell_days": 90,
-    "note": "Für Sammler historischer Textilien etwas besser geeignet als reine Modeplattformen."
+    "low": 1,
+    "typical": 1,
+    "high": 2,
+    "sell_days": 120,
+    "note": "Für Sammler möglich, aber die Nachfrage ist sehr klein."
    }
   ],
   "best_market": "kleinanzeigen",
   "listing": {
-   "title": "Textilfragment / Oberteil, beschädigt",
-   "description": "Stark beschädigtes Textilfragment wie auf den Fotos zu sehen. Mehrere Löcher und ausgefranste Kanten sind vorhanden. Verkauf als Sammler-, Bastel- oder Dekoobjekt. Privatverkauf.",
+   "title": "Textilfragment Oberteil beige/schwarz",
+   "description": "Stark beschädigtes Textilfragment, vermutlich aus einem Oberteil oder Stoffstück. Nur das abgebildete Fragment ist vorhanden. Deutliche Fehlstellen und ausgefranste Kanten, Zustand siehe Fotos. Privatverkauf.",
    "hashtags": [
     "Textilfragment",
-    "Sammlerobjekt",
-    "Bastelmaterial",
-    "Vintage",
-    "Deko"
+    "Stoffrest",
+    "Sammler",
+    "Bastelmaterial"
    ]
   },
   "tips": [
-   "Den Fundkontext oder die Herkunft dazuschreiben, falls bekannt.",
-   "Gute Nahaufnahmen der Struktur und der Schäden ergänzen.",
-   "Als Sammlerfragment statt als Kleidung anbieten."
+   "Das Fragment sauber und flach fotografieren, damit Struktur und Farben besser erkennbar sind.",
+   "Falls bekannt, Herkunft oder Alter in die Anzeige schreiben.",
+   "Eher als Sammler- oder Bastelstück anbieten statt als Kleidung."
   ],
-  "search_query": "Textilfragment Sammler",
-  "note": "Der genaue Gegenstand ist nicht sicher bestimmbar; bewertet wurde nur das sichtbare Fragment.",
-  "price_source": "model"
+  "search_query": "Textilfragment Stoffrest",
+  "note": "Der genaue Gegenstand ist nicht sicher bestimmbar; daher nur ein sehr kleiner Sammlerwert.",
+  "price_source": "table"
  }
 }

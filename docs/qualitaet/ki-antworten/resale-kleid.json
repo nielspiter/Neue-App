@@ -28,7 +28,7 @@
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Ein schlichtes, markenloses Kleid ohne erkennbare Besonderheiten erzielt gebraucht meist nur einen niedrigen Preis; die Farbe und der gute Gesamteindruck helfen etwas.",
+  "price_reason": "Ein schlichtes, markenloses Kleid ohne erkennbare Besonderheiten erzielt gebraucht meist nur einen kleinen Betrag; die Farbe und der lockere Schnitt helfen etwas.",
   "evidence": {
    "kind": "Form und Schnitt",
    "brand": "",
@@ -39,7 +39,7 @@
   "condition": {
    "grade": "good",
    "flaws": [],
-   "summary": "Guter gebrauchter Zustand, keine klaren Mängel auf dem Foto erkennbar."
+   "summary": "Gebrauchter, ordentlicher Zustand ohne klar erkennbare Mängel auf dem Foto."
   },
   "price": {
    "low": 8,
@@ -54,7 +54,7 @@
     "typical": 11,
     "high": 14,
     "sell_days": 18,
-    "note": "Passt gut zu Modekäufern, aber ohne Marke eher niedriger Preis."
+    "note": "Passt gut zu Vinted, weil einfache Damenkleidung dort oft direkt verkauft wird."
    },
    {
     "marketplace": "kleinanzeigen",
@@ -62,7 +62,7 @@
     "typical": 9,
     "high": 12,
     "sell_days": 25,
-    "note": "Eher für Abholung oder günstige Einzelstücke geeignet."
+    "note": "Vor Ort und für Abholung geeignet, aber bei No-Name-Kleidung meist etwas günstiger."
    },
    {
     "marketplace": "ebay",
@@ -70,26 +70,26 @@
     "typical": 10,
     "high": 14,
     "sell_days": 30,
-    "note": "Ohne Marke meist langsamer, aber bundesweit sichtbar."
+    "note": "Möglich, aber ohne Marke und Besonderheit oft langsamer als auf Vinted."
    }
   ],
   "best_market": "vinted",
   "listing": {
-   "title": "Gelbes Kleid ohne Ärmel",
-   "description": "Schlichtes gelbes Kleid in angenehmer A-Linie. Der Zustand ist gebraucht, auf dem Foto sind keine klaren Mängel erkennbar. Privatverkauf.",
+   "title": "Kleid gelb, locker fallend",
+   "description": "Schlichtes Kleid in gelber Farbe mit lockerem Fall. Der Zustand wirkt gebraucht, aber ordentlich. Keine erkennbaren Mängel auf dem Foto. Privatverkauf.",
    "hashtags": [
     "Kleid",
     "gelb",
-    "A-Linie",
-    "Sommerkleid"
+    "Sommerkleid",
+    "Damenmode"
    ]
   },
   "tips": [
-   "Ein Foto vom Etikett würde Größe und Material klären.",
-   "Gute Tageslichtfotos von Vorder- und Rückseite erhöhen die Chancen.",
+   "Ein Foto von Etikett und Materialangabe ergänzt die Anzeige sinnvoll.",
+   "Das Kleid glatt aufhängen und bei Tageslicht fotografieren.",
    "Im Frühling und Sommer einstellen, dann verkauft es sich meist besser."
   ],
-  "search_query": "gelbes Kleid ärmellos",
+  "search_query": "gelbes Kleid locker",
   "note": "Marke, Größe und Material sind auf dem Foto nicht erkennbar.",
   "price_source": "table"
  }

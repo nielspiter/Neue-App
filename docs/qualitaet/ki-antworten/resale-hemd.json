@@ -8,7 +8,7 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "Hemd",
+   "title": "Vintage Hemd",
    "brand": "",
    "category": "Hemd",
    "size": "",
@@ -28,9 +28,9 @@
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Ein schlichtes, ungebadetes Hemd ohne erkennbare Marke hat gebraucht nur einen geringen Wert; die sichtbaren Knitter und leichten Gebrauchsspuren drücken den Preis zusätzlich.",
+  "price_reason": "Ein schlichtes, ungebadetes Vintage-Hemd ohne erkennbare Marke hat nur einen kleinen Second-Hand-Wert; die sichtbaren Knitter und Flecken drücken den Preis zusätzlich.",
   "evidence": {
-   "kind": "Form und Kragen",
+   "kind": "Form und Kragen eines Hemds",
    "brand": "",
    "size": "",
    "material": "Optik des Stoffes",
@@ -39,10 +39,11 @@
   "condition": {
    "grade": "good",
    "flaws": [
-    "stark zerknittert",
-    "leichte Verschmutzungen/Verfärbungen sichtbar"
+    "starke Knitterfalten",
+    "sichtbare Flecken/Verfärbungen",
+    "leichte Gebrauchsspuren an den Ärmeln und am Saum"
    ],
-   "summary": "Gebrauchter Zustand mit sichtbaren Knitterfalten und leichten Verschmutzungen; keine Marke oder Größe erkennbar."
+   "summary": "Gebrauchter Zustand mit deutlichen Knitterfalten und sichtbaren Flecken; keine Marke oder Größe erkennbar."
   },
   "price": {
    "low": 6,
@@ -53,47 +54,47 @@
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 6,
-    "typical": 8,
-    "high": 10,
-    "sell_days": 21,
-    "note": "Für einfache Kleidung gut geeignet, aber ohne Marke nur niedriger Preis."
+    "low": 5,
+    "typical": 6,
+    "high": 8,
+    "sell_days": 30,
+    "note": "Für Vintage-Kleidung geeignet, aber ohne Marke und mit Flecken eher langsamer Verkauf."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 5,
-    "typical": 7,
-    "high": 9,
-    "sell_days": 14,
-    "note": "Lokal oft nur als günstiges Einzelteil oder im Bundle interessant."
+    "low": 4,
+    "typical": 5,
+    "high": 7,
+    "sell_days": 20,
+    "note": "Lokale Abholung und niedriger Preis passen gut für ein einfaches Hemd."
    },
    {
     "marketplace": "ebay",
-    "low": 6,
-    "typical": 8,
-    "high": 10,
-    "sell_days": 30,
-    "note": "Weniger stark als Vinted für ein markenloses Hemd, aber möglich."
+    "low": 4,
+    "typical": 6,
+    "high": 7,
+    "sell_days": 35,
+    "note": "Reichweite ist da, aber ohne Marke und mit Zustandsschwächen nur begrenzt attraktiv."
    }
   ],
   "best_market": "kleinanzeigen",
   "listing": {
-   "title": "Hemd creme, langarm",
-   "description": "Langärmeliges Hemd in Creme. Der Zustand ist gebraucht mit sichtbaren Knitterfalten und leichten Verschmutzungen. Keine Marke und keine Größe erkennbar. Privatverkauf.",
+   "title": "Vintage Hemd creme, langarm",
+   "description": "Schlichtes langärmeliges Hemd in Creme mit klassischem Kragen. Der Zustand ist gebraucht mit deutlichen Knitterfalten und sichtbaren Flecken/Verfärbungen. Keine Marke und keine Größe erkennbar. Privatverkauf.",
    "hashtags": [
+    "Vintage",
     "Hemd",
     "langarm",
     "creme",
-    "oberteil",
-    "vintage"
+    "gebraucht"
    ]
   },
   "tips": [
-   "Vor dem Einstellen waschen und bügeln, das verbessert den Eindruck deutlich.",
-   "Ein Foto vom Etikett oder der Innenseite nachreichen, falls doch eine Größe/Marke sichtbar ist.",
-   "Als günstiges Bundle mit weiteren Hemden anbieten."
+   "Vor dem Einstellen waschen und gut bügeln, das verbessert den Eindruck deutlich.",
+   "Flecken ehrlich in Nahaufnahme zeigen, damit es keine Rückfragen gibt.",
+   "Als günstiges Vintage-Teil oder im Bundle mit anderer Kleidung anbieten."
   ],
-  "search_query": "Hemd creme langarm",
+  "search_query": "Vintage Hemd creme",
   "note": "Marke und Größe sind auf dem Foto nicht erkennbar.",
   "price_source": "table"
  }

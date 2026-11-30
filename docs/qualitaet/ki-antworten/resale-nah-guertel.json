@@ -28,22 +28,21 @@
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Ein schlichter schwarzer Gürtel ohne erkennbare Marke erzielt gebraucht meist nur einen kleinen Betrag; die sichtbaren Gebrauchsspuren und die unterschiedlichen Schnallen drücken den Preis etwas.",
+  "price_reason": "Ein schlichter schwarzer Gürtel ohne erkennbare Marke erzielt gebraucht meist nur einen kleinen Betrag; die sichtbaren Gebrauchsspuren und die fehlende Markenangabe drücken den Preis.",
   "evidence": {
    "kind": "Form und Schnallen",
    "brand": "",
    "size": "",
-   "material": "optisch",
+   "material": "optisch glattes Lederimitat/Leder",
    "model": ""
   },
   "condition": {
    "grade": "good",
    "flaws": [
     "leichte Gebrauchsspuren an den Kanten",
-    "sichtbare Lochungen",
-    "unterschiedliche Schnallen/Teile"
+    "Lochung sichtbar genutzt"
    ],
-   "summary": "Gebrauchtzustand mit normalen Tragespuren; keine Marke erkennbar."
+   "summary": "Gebraucht mit leichten Tragespuren, keine weiteren Mängel erkennbar."
   },
   "price": {
    "low": 2,
@@ -66,7 +65,7 @@
     "typical": 3,
     "high": 3,
     "sell_days": 10,
-    "note": "Lokal gut für günstige Accessoires, oft mit Verhandlung."
+    "note": "Lokale Abholung und Bündelangebote machen Gürtel hier oft etwas günstiger."
    },
    {
     "marketplace": "ebay",
@@ -74,13 +73,13 @@
     "typical": 3,
     "high": 4,
     "sell_days": 21,
-    "note": "Geht auch, aber ohne Marke ist die Nachfrage meist geringer."
+    "note": "Für einen einfachen Gürtel möglich, aber ohne Marke meist weniger stark nachgefragt."
    }
   ],
   "best_market": "vinted",
   "listing": {
-   "title": "Gürtel schwarz",
-   "description": "Schwarzer Gürtel in gebrauchtem Zustand. Die Oberfläche zeigt normale Tragespuren und die Lochungen sind sichtbar. Privatverkauf.",
+   "title": "Gürtel schwarz, klassische Schnalle",
+   "description": "Schwarzer Gürtel in gebrauchtem Zustand mit leichten Tragespuren an den Kanten. Die Lochung ist sichtbar genutzt. Privatverkauf.",
    "hashtags": [
     "Gürtel",
     "schwarz",
@@ -89,9 +88,9 @@
    ]
   },
   "tips": [
-   "Den Gürtel flach und mit kompletter Länge fotografieren.",
-   "Schnalle und Lochung nah zeigen, damit der Zustand klar ist.",
-   "Sauber abwischen und die genaue Länge angeben."
+   "Die Schnalle und die gesamte Länge gut fotografieren.",
+   "Den Gürtel vor dem Einstellen reinigen und glatt legen.",
+   "Falls Marke oder Länge bekannt sind, in die Anzeige schreiben."
   ],
   "search_query": "schwarzer Gürtel",
   "note": "",

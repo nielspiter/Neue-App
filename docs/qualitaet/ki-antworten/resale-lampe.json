@@ -8,7 +8,7 @@
  "antwort": {
   "is_fashion_item": false,
   "item": {
-   "title": "Deckenlampe",
+   "title": "Lampe Deckenleuchte",
    "brand": "",
    "category": "Lampe",
    "size": "",
@@ -28,12 +28,12 @@
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Die Deckenlampe ist stark beschädigt; der Schirm ist zerbrochen und nur noch als Ersatzteil oder Bastlerware interessant.",
+  "price_reason": "Die Deckenleuchte ist stark beschädigt; der Schirm ist zerbrochen, daher nur noch als Bastel- oder Ersatzteilobjekt verkäuflich.",
   "evidence": {
    "kind": "Form und Lampenfassung",
    "brand": "",
    "size": "",
-   "material": "sichtbare Scherben und Metallfassung",
+   "material": "sichtbare Glas-/Metallteile",
    "model": ""
   },
   "condition": {
@@ -41,9 +41,9 @@
    "flaws": [
     "Glasschirm zerbrochen",
     "viele Scherben",
-    "deutlich beschädigt"
+    "gebrauchter Zustand der Fassung"
    ],
-   "summary": "Stark beschädigt; die Funktion wurde vom Foto nicht getestet."
+   "summary": "Stark beschädigte Deckenleuchte; die Funktion wurde vom Foto nicht getestet."
   },
   "price": {
    "low": 0,
@@ -55,46 +55,47 @@
    {
     "marketplace": "vinted",
     "low": 0,
-    "typical": 0,
-    "high": 5,
-    "sell_days": 999,
-    "note": "Für Kleidung gedacht; als defekte Lampe kaum passend."
+    "typical": 5,
+    "high": 10,
+    "sell_days": 60,
+    "note": "Eher ungeeignet, da es sich um eine beschädigte Lampe handelt."
    },
    {
     "marketplace": "kleinanzeigen",
     "low": 0,
     "typical": 5,
     "high": 10,
-    "sell_days": 30,
-    "note": "Als defekte Lampe oder Ersatzteil lokal am ehesten verkäuflich."
+    "sell_days": 14,
+    "note": "Am ehesten lokal als Defekt- oder Ersatzteilartikel verkäuflich."
    },
    {
     "marketplace": "ebay",
     "low": 0,
     "typical": 5,
-    "high": 12,
-    "sell_days": 45,
-    "note": "Eher für Bastler oder Ersatzteile geeignet."
+    "high": 10,
+    "sell_days": 30,
+    "note": "Nur sinnvoll für Bastler oder Ersatzteile."
    }
   ],
   "best_market": "kleinanzeigen",
   "listing": {
-   "title": "Deckenlampe defekt, Glas zerbrochen",
-   "description": "Deckenlampe mit stark beschädigtem Glasschirm. Der Zustand ist defekt, viele Scherben sind vorhanden. Die Funktion wurde vom Foto nicht getestet. Privatverkauf.",
+   "title": "Deckenleuchte Lampe defekt für Ersatzteile",
+   "description": "Deckenleuchte mit zerbrochenem Schirm und vielen Scherben. Die Fassung ist sichtbar vorhanden, die Funktion wurde nicht getestet. Verkauf als defekt bzw. für Ersatzteile. Privatverkauf.",
    "hashtags": [
-    "Deckenlampe",
+    "Deckenleuchte",
     "Lampe",
     "defekt",
-    "Ersatzteil"
+    "Ersatzteile",
+    "Bastler"
    ]
   },
   "tips": [
-   "Scherben sicher entfernen und nur die verwertbaren Teile anbieten.",
-   "Ein Foto der kompletten Fassung und der Aufhängung hilft Käufern.",
-   "Als Ersatzteil oder Bastlerware klar im Titel nennen."
+   "Scherben sicher entfernen und den Rest sauber fotografieren.",
+   "Die Fassung und Anschlüsse separat nah fotografieren.",
+   "Als Defektartikel oder Ersatzteilspender einstellen."
   ],
-  "search_query": "defekte Deckenlampe",
-  "note": "Der Wert ist wegen des Bruchs sehr niedrig und nur als Ersatzteil/Bastlerware realistisch.",
-  "price_source": "unclear"
+  "search_query": "defekte Deckenleuchte",
+  "note": "Der Zustand ist klar beschädigt; deshalb nur ein sehr niedriger Restwert.",
+  "price_source": "model"
  }
 }

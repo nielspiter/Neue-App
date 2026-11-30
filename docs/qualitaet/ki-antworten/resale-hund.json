@@ -8,7 +8,7 @@
  "antwort": {
   "is_fashion_item": false,
   "item": {
-   "title": "Steinskulptur Tierfigur",
+   "title": "Steinskulptur Hund",
    "brand": "",
    "category": "Skulptur",
    "size": "",
@@ -30,23 +30,23 @@
   "asking_price_seen": 0,
   "price_reason": "Eine schwere Steinskulptur ohne erkennbare Signatur oder Künstlerangabe erzielt privat meist nur einen lokalen Abholpreis; der Zustand wirkt ordentlich, aber der Transport drückt den Wert.",
   "evidence": {
-   "kind": "Form und Material des Objekts",
+   "kind": "Form und Sockel",
    "brand": "",
    "size": "",
-   "material": "optisch Stein",
+   "material": "Optik und Oberfläche",
    "model": ""
   },
   "condition": {
    "grade": "good",
    "flaws": [
-    "leichte Verschmutzung/Verwitterung sichtbar"
+    "leichte Verschmutzung bzw. Verfärbung am Sockel unten"
    ],
-   "summary": "Gebrauchter Zustand mit sichtbarer Witterung und Verschmutzung; Funktion nicht relevant."
+   "summary": "Gebraucht mit leichter Verschmutzung am Sockel; keine weiteren Schäden erkennbar."
   },
   "price": {
    "low": 80,
-   "typical": 180,
-   "high": 350,
+   "typical": 150,
+   "high": 250,
    "currency": "EUR"
   },
   "markets": [
@@ -55,45 +55,45 @@
     "low": 0,
     "typical": 0,
     "high": 0,
-    "sell_days": 0,
-    "note": "Für schwere Skulpturen ungeeignet."
+    "sell_days": 999,
+    "note": "Für schwere Deko/Skulpturen kaum geeignet."
    },
    {
     "marketplace": "kleinanzeigen",
     "low": 80,
-    "typical": 180,
-    "high": 350,
+    "typical": 150,
+    "high": 250,
     "sell_days": 45,
-    "note": "Am besten für Abholung und lokale Käufer geeignet."
+    "note": "Lokale Abholung passt wegen Gewicht und Transport am besten."
    },
    {
     "marketplace": "ebay",
-    "low": 70,
-    "typical": 150,
-    "high": 300,
+    "low": 60,
+    "typical": 120,
+    "high": 220,
     "sell_days": 60,
     "note": "Möglich, aber Versand und Sperrigkeit machen es schwieriger."
    }
   ],
   "best_market": "kleinanzeigen",
   "listing": {
-   "title": "Skulptur Tierfigur aus Stein",
-   "description": "Dekorative Skulptur aus Stein in gebrauchtem Zustand. Sichtbar sind leichte Verschmutzungen und Witterungsspuren. Privatverkauf, Abholung empfohlen. Weitere Details bitte den Fotos entnehmen.",
+   "title": "Steinskulptur Hund",
+   "description": "Dekorative Steinskulptur in grauer Optik. Gebraucht mit leichter Verschmutzung bzw. Verfärbung am Sockel unten. Privatverkauf.",
    "hashtags": [
     "Skulptur",
-    "Stein",
-    "Tierfigur",
+    "Steinfigur",
+    "Gartenfigur",
     "Deko",
-    "Abholung"
+    "Hund"
    ]
   },
   "tips": [
-   "Mit genauer Maßangabe und Gewicht inserieren, damit Käufer den Transport einschätzen können.",
-   "Die Skulptur vor dem Fotografieren reinigen, damit die Oberfläche besser wirkt.",
-   "Nur mit Abholung anbieten, das erhöht die Chance auf einen Verkauf."
+   "Mit Maßangaben und Gewicht einstellen, damit Käufer den Transport einschätzen können.",
+   "Mehrere Fotos aus allen Seiten und vom Sockel machen.",
+   "Am besten als Abholung anbieten, das erhöht die Verkaufschance."
   ],
-  "search_query": "Steinskulptur Tierfigur",
-  "note": "Ohne Künstler- oder Herkunftsnachweis ist der Wert nur als Dekorationsobjekt schätzbar.",
+  "search_query": "Steinskulptur Hund",
+  "note": "Ohne Künstler- oder Signaturhinweis ist der Sammlerwert schwer einzuschätzen.",
   "price_source": "unclear"
  }
 }

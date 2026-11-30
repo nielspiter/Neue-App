@@ -12,7 +12,7 @@
    "brand": "",
    "category": "Mütze",
    "size": "",
-   "color": "Schwarz / Weiß",
+   "color": "Schwarz/Weiß",
    "material": "",
    "audience": "unisex"
   },
@@ -31,10 +31,10 @@
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Eine einfache Strickmütze ohne klar erkennbare Marke; der Zustand wirkt gut, aber der sichtbare No-Name-/Sport-Aufnäher begrenzt den Wiederverkaufswert deutlich.",
+  "price_reason": "Eine einfache Strickmütze ohne erkennbare Marke erzielt gebraucht nur einen kleinen Betrag; der Zustand wirkt gut, der Preis bleibt daher niedrig.",
   "evidence": {
    "kind": "Form und Aufschlag einer Mütze",
-   "brand": "Aufnäher vorne",
+   "brand": "Aufnäher mit 'SPORT' vorne",
    "size": "",
    "material": "",
    "model": ""
@@ -42,7 +42,7 @@
   "condition": {
    "grade": "new_with_tags",
    "flaws": [],
-   "summary": "Mit noch befestigtem Preisschild; keine klaren Schäden erkennbar."
+   "summary": "Mit anhängendem Preisschild; keine klaren Gebrauchsspuren erkennbar."
   },
   "price": {
    "low": 3,
@@ -65,36 +65,35 @@
     "typical": 3,
     "high": 4,
     "sell_days": 21,
-    "note": "Lokal eher günstiger, aber als günstiges Accessoire gut verkäuflich."
+    "note": "Eher lokal und mit etwas Verhandlung, daher meist etwas niedriger."
    },
    {
     "marketplace": "ebay",
     "low": 3,
     "typical": 4,
     "high": 5,
-    "sell_days": 28,
-    "note": "Eher nur interessant, wenn jemand gezielt nach einer Mütze sucht."
+    "sell_days": 18,
+    "note": "Okay für Accessoires, aber ohne Marke meist weniger Nachfrage."
    }
   ],
   "best_market": "vinted",
   "listing": {
-   "title": "Mütze schwarz/weiß mit Aufnäher",
-   "description": "Strickmütze in Schwarz mit weißem Umschlag und Bommel. Mit noch befestigtem Preisschild. Keine sichtbaren Schäden erkennbar. Privatverkauf.",
+   "title": "SPORT Mütze schwarz/weiß",
+   "description": "Strickmütze mit Umschlag und Bommel in Schwarz/Weiß. Das Preisschild ist noch dran. Keine sichtbaren Gebrauchsspuren auf dem Foto. Privatverkauf.",
    "hashtags": [
     "Mütze",
     "Strickmütze",
-    "Wintermütze",
-    "unisex",
-    "schwarz"
+    "Winteraccessoire",
+    "unisex"
    ]
   },
   "tips": [
-   "Das Preisschild dranlassen und im Foto gut zeigen.",
-   "Ein Foto der Rückseite und des Etiketts ergänzt die Anzeige.",
-   "Im Herbst/Winter einstellen, dann verkauft sie sich meist schneller."
+   "Das Preisschild und das Innenetikett mitfotografieren.",
+   "Vor dem Einstellen kurz entflusen und sauber drapieren.",
+   "Im Herbst/Winter anbieten, dann verkauft sie sich schneller."
   ],
-  "search_query": "Mütze SPORT",
-  "note": "Die Marke ist nicht sicher lesbar; der Aufnäher wirkt eher generisch.",
+  "search_query": "SPORT Mütze",
+  "note": "Die Marke ist auf dem Foto nicht eindeutig erkennbar, daher nur als Aufnäher beschrieben.",
   "price_source": "table"
  }
 }

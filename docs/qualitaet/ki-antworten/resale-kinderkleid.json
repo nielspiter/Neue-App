@@ -28,9 +28,9 @@
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Ein schlichtes Oberteil mit Pferde-Motiv ohne erkennbare Marke erzielt gebraucht meist nur einen kleinen Betrag; der Zustand wirkt okay, aber ohne Label bleibt die Nachfrage begrenzt.",
+  "price_reason": "Ein schlichtes Oberteil mit Pferde-Motiv ohne erkennbare Marke erzielt gebraucht meist nur einen kleinen Betrag; der Zustand ist auf dem Foto nicht vollständig beurteilbar.",
   "evidence": {
-   "kind": "Motiv und Stoffausschnitt",
+   "kind": "Motiv auf Stoff, kein kompletter Schnitt sichtbar",
    "brand": "",
    "size": "",
    "material": "",
@@ -39,7 +39,7 @@
   "condition": {
    "grade": "good",
    "flaws": [],
-   "summary": "Kein Etikett sichtbar; nur ein Detailfoto des Motivs, der Gesamtzustand ist daher nur eingeschränkt beurteilbar."
+   "summary": "Der Zustand ist auf dem Foto nur eingeschränkt beurteilbar; keine klaren Schäden erkennbar."
   },
   "price": {
    "low": 2,
@@ -53,16 +53,16 @@
     "low": 2,
     "typical": 3,
     "high": 4,
-    "sell_days": 18,
-    "note": "Passt gut zu Vinted, wenn es ein modisches Oberteil mit Motiv ist."
+    "sell_days": 14,
+    "note": "Passt gut für günstige Kleidung mit Motiv."
    },
    {
     "marketplace": "kleinanzeigen",
     "low": 2,
     "typical": 3,
     "high": 3,
-    "sell_days": 25,
-    "note": "Eher lokal und günstig, besonders ohne Marke oder Größenangabe."
+    "sell_days": 21,
+    "note": "Eher für Abholung oder Bundle, meist etwas niedriger."
    },
    {
     "marketplace": "ebay",
@@ -70,28 +70,27 @@
     "typical": 3,
     "high": 4,
     "sell_days": 30,
-    "note": "Nur sinnvoll, wenn das Motiv oder die Marke später noch besser erkennbar wird."
+    "note": "Nur sinnvoll, wenn das Motiv gesucht ist."
    }
   ],
   "best_market": "vinted",
   "listing": {
    "title": "Pferde-Motiv Oberteil Rot",
-   "description": "Oberteil mit Pferde-Motiv in Rot. Der genaue Schnitt und die Größe sind auf dem Foto nicht erkennbar. Zustand insgesamt gut, keine sichtbaren Schäden auf dem Bild. Privatverkauf.",
+   "description": "Oberteil mit Pferde-Motiv in Rot. Der genaue Schnitt ist auf dem Foto nicht vollständig erkennbar. Zustand siehe Foto, keine klaren Schäden erkennbar. Privatverkauf.",
    "hashtags": [
-    "Pferdemotiv",
-    "Oberteil",
+    "Pferde",
+    "Motiv",
     "Rot",
-    "Vintage",
-    "Motivshirt"
+    "Oberteil"
    ]
   },
   "tips": [
-   "Ein Foto vom ganzen Teil und vom Etikett ergänzt die Anzeige deutlich.",
-   "Vor dem Einstellen waschen und glatt bügeln.",
-   "Mit genauer Größenangabe verkauft es sich schneller."
+   "Ein Foto vom ganzen Teil erhöht die Chance auf einen Verkauf.",
+   "Das Motiv und eventuelle Etiketten separat fotografieren.",
+   "Sauber und glatt fotografiert wirkt es deutlich attraktiver."
   ],
   "search_query": "Pferde Motiv Oberteil",
-  "note": "Nur ein Detailfoto vorhanden, daher ist die Einordnung des genauen Kleidungsstücks unsicher.",
+  "note": "Nur ein Detailfoto, daher sind Schnitt, Größe und Material nicht sicher erkennbar.",
   "price_source": "table"
  }
 }
