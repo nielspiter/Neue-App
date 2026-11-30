@@ -48,7 +48,9 @@ jobs:
           echo "Zu bauen: $apps"
           echo "apps=$apps" >> "$GITHUB_OUTPUT"
           all=$(ls Apps/*/project.yml | wc -l | tr -d ' ')
-          [ "$(echo "$apps" | jq length)" = "$all" ] && echo "core=true" >> "$GITHUB_OUTPUT" || echo "core=false" >> "$GITHUB_OUTPUT"
+          # Ob der Kern betroffen ist, zeigt die ungefilterte Liste (scripts/aktive_apps.txt kürzt nur den App-Bau).
+          full=$(ALLE_APPS=1 scripts/changed_apps.sh "$BEFORE")
+          [ "$(echo "$full" | jq length)" = "$all" ] && echo "core=true" >> "$GITHUB_OUTPUT" || echo "core=false" >> "$GITHUB_OUTPUT"
 
   core:
     name: Kern-Tests
