@@ -147,12 +147,14 @@ struct RecipeListSection: View {
 }
 
 enum RecipeText {
-    /// „25 Min. · Leicht zu essen · Laktose · Gluten“.
+    /// „25 Min. · Leicht zu essen · Vegetarisch · enthält Laktose, Gluten“.
     static func infoLine(_ dish: PlanDish) -> String {
         var parts = [T("week.minutes", dish.minutes)]
         if dish.easy { parts.append(T("recipes.filter.easy")) }
         if dish.cheap { parts.append(T("recipes.filter.cheap")) }
-        parts += dish.tags.map(\.title)
+        if dish.tags.contains(.vegetarian) { parts.append(DishTag.vegetarian.title) }
+        let contains = dish.tags.filter { $0 != .vegetarian }.map(\.title)
+        if !contains.isEmpty { parts.append(T("recipes.contains", contains.joined(separator: ", "))) }
         return parts.joined(separator: " · ")
     }
 }

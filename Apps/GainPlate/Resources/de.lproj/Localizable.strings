@@ -1017,3 +1017,4 @@
 "q.skipped.portion" = "Ohne Angabe zur Portion bleibt die Spanne breiter.";
 "q.skipped.fat" = "Ohne Angabe zu Öl, Butter oder Soße bleibt die Spanne breiter.";
 "result.anchor" = "Größe gemessen an: %@.";
+"recipes.contains" = "enthält %@";

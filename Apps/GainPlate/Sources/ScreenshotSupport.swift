@@ -41,7 +41,7 @@ enum ScreenshotSupport {
         guard UserDefaults.standard.bool(forKey: "seedDemo") else { return }
         let existing = (try? context.fetchCount(FetchDescriptor<Meal>())) ?? 0
         let withED = UserDefaults.standard.bool(forKey: "seedED")
-        guard existing == 0 || withED else { return }
+        guard existing == 0 || withED || freshWeights else { return }
         let year = Calendar.current.component(.year, from: .now) - 27
         let plan = GainPlan.make(
             from: OnboardingAnswers(values: [
@@ -57,9 +57,17 @@ enum ScreenshotSupport {
         withTraining.trainingWeekdays = [2, 4, 6]
         withTraining.trainingExtraKcal = 250
         planStore.plan = withTraining
+        let calendar = Calendar.current
+        // Zähler-Bild: Wiegungen früherer Bildschirmfotos auf demselben Simulator ersetzen, sonst ist schon ein Abgleich möglich.
+        if freshWeights, existing > 0 {
+            try? context.delete(model: WeightEntry.self)
+            for (offset, kg) in [(-4, 66.0), (-1, 66.3)] {
+                context.insert(WeightEntry(date: calendar.date(byAdding: .day, value: offset, to: .now) ?? .now, kg: kg))
+            }
+            return
+        }
         // Hilfe-Karte: nur der Plan wird ersetzt, Mahlzeiten aus früheren Bildschirmfotos bleiben.
         guard existing == 0 else { return }
-        let calendar = Calendar.current
         // Mittags eine Foto-Schätzung mit mittlerer Sicherheit: zeigt auf allen Bildern, dass sie als Spanne mitläuft.
         let samples: [(Int, Int, String, Double, Double, String, String, Meal.Origin)] = [
             (0, 8, "Haferflocken mit Banane und Erdnussbutter", 640, 22, "demo-oats", "high", .photo),

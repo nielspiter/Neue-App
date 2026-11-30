@@ -1017,3 +1017,4 @@
 "q.skipped.portion" = "Without a portion answer, the range stays wider.";
 "q.skipped.fat" = "Without an answer about oil, butter or sauce, the range stays wider.";
 "result.anchor" = "Size judged against: %@.";
+"recipes.contains" = "contains %@";
