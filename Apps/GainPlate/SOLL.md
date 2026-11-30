@@ -657,6 +657,29 @@ sind damit Teil des Solls. Der Stand wurde am Code des App-Zweigs geprüft.
 - **Ausschlüsse gelten überall (ohne Fleisch, Milch, Nüsse)**: Einmal wählen, gilt im Wochenplan, bei Auffüll-Ideen und Teller-Zugaben; Abneigungen werden nie vorgeschlagen (G-A19. Gebaut 30.11., Bau-Lauf offen: im Profil „Das esse ich nicht“ (kein Fleisch, kein Fisch, keine Milchprodukte, kein Gluten, keine Nüsse, keine Eier); gilt im Wochenplan (auch für getauschte Gerichte; ohne passendes Gericht fällt der Platz weg), bei der Idee auf „Heute“ und bei „Teller aufwerten“ (neutraler Ersatz Öl oder Avocado). Bleibt bei „Plan neu erstellen“. Abneigungen gegen einzelne Lebensmittel fehlen noch. Test `testExclusionsApplyToWeekPlanFillUpIdeasAndPlateBoosts`)
 - **Herkunft je Wert, kurz an jedem Eintrag**: Im Tagebuch und auf „Heute“ steht je Eintrag kurz, woher die Zahl kommt: „Foto-Schätzung · mittel“, „Etikett“, „Liste“, „Packung“, „eigener Wert“; kommen Kalorien und Eiweiß verschieden her, stehen beide da („kcal: eigener Wert · Eiweiß: Foto-Schätzung“). Die lange Fassung bleibt in der Einzelansicht (G-A7. Gebaut 30.11., Bau-Lauf offen. Test `testOriginIsShownPerValue`)
 
+## G-15 mit Terra gemessen (30.11.2026, 15:30 UTC): nicht bestanden, Sperrpunkt bleibt offen
+
+Öffentliche Tellerläufe des Test-Strangs (Berichte `docs/qualitaet/teller/gainplate-gainplate-{2,3,4}.md` auf `3eas0q`),
+Fragen beantwortet. Grundlage ist der beste ehrliche Stand **gainplate@2** (Hebel 1).
+
+| Stand | Abstimmung: Treffer / hoch+mittel im Band / niedrig / Fragen / mittl. Abw. | Kontrolle: dasselbe |
+|---|---|---|
+| @2 | 6/10 · 4 von 8 · 2 · 2 · 20 % | 10/10 · 5 von 5 · 5 · 5 · 16 % |
+| @3 | 4/10 · 3 von 9 · 1 · 2 · 23 % | 8/10 · 4 von 5 · 5 · 5 · 22 % |
+| @4 | 3/10 · 3 von 9 · 1 · 3 · 22 % | 9/10 · 4 von 5 · 5 · 5 · 17 % |
+
+Kein Teller weit daneben. Nicht bestanden, weil hoch/mittel in der Abstimmung weit unter 70 % liegt (mittel-Teller 20–35 %
+daneben, Streuung je Teller, keine Schiefe) und die Kontrolle 5 „niedrig“ (erlaubt 3) und 5 Fragen (erlaubt 4) braucht.
+Faktoren werden nicht verstellt. Terra kostet etwa 6,40–6,60 € je 1.000 Fotos, 17 s (@2) bis 27 s je Foto.
+
+**Wege für die Vorlage an den Inhaber (ohne neue bezahlte Läufe):**
+
+| Weg | Kosten je 1.000 Fotos | Was der Nutzer merkt | Stand |
+|---|---|---|---|
+| a) Terra wie @2, ehrlich breiter: mehr „niedrig“ und Rückfragen | etwa 6,50 € | öfter eine grobe Spanne und öfter eine Tipp-Frage; Zahlen bleiben ehrlich, sind aber weniger hilfreich. G-15 bleibt nicht bestanden. | gemessen |
+| b) stärkeres Modell (Astra) | etwa 30–60 € (Messung Wiederwert, 9–11 von 11 gegen Terra 8–9) | engere Spannen, seltener Fragen; vermutlich längere Wartezeit. Für GainPlate nicht gemessen. | ungemessen für Teller |
+| c) zwei Terra-Schätzungen je Foto mitteln | etwa 13 € | doppelte Wartezeit oder paralleler Aufruf; hilft nur, wenn die Streuung vom Modell kommt und nicht vom Foto | ungemessen, nur Möglichkeit |
+
 ## Schutzfälle (G-14)
 
 Stand 30.11. (Gegenlesen Wiederwert 1, G-12 bis G-14). Grundregel: **Schutz geht vor Tageskarte.** Die Regeln stehen an einer
