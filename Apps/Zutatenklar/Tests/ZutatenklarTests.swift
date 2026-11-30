@@ -263,6 +263,20 @@ final class ZutatenklarTests: XCTestCase {
         XCTAssertTrue(text.contains("E471"))
     }
 
+    /// A12: Kein Text der App nennt den günstigen Fall pauschal „passt“ / „fits“ (nur „passt nicht“ / „does not fit“ ist erlaubt).
+    func testNoBareFitsWordInAnyText() throws {
+        for lang in ["de", "en"] {
+            let url = try XCTUnwrap(Bundle.main.url(forResource: "Localizable", withExtension: "strings", subdirectory: nil, localization: lang))
+            let plist = try PropertyListSerialization.propertyList(from: Data(contentsOf: url), format: nil)
+            let table = try XCTUnwrap(plist as? [String: String])
+            let pattern = try NSRegularExpression(pattern: #"\bpasst\b(?! nicht)|(?<!not )\bfits\b"#, options: [.caseInsensitive])
+            for (key, value) in table {
+                let range = NSRange(value.startIndex..., in: value)
+                XCTAssertNil(pattern.firstMatch(in: value, range: range), "\(lang) \(key): \(value)")
+            }
+        }
+    }
+
     func testNoReligiousRulingInTexts() throws {
         for lang in ["de", "en"] {
             let url = try XCTUnwrap(Bundle.main.url(forResource: "Localizable", withExtension: "strings", subdirectory: nil, localization: lang))

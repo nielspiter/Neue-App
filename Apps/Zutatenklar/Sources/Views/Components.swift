@@ -53,7 +53,7 @@ struct StatusMark: View {
     }
 }
 
-/// Einstufung je Ernährungsweise (Lexikon-Liste): Zeichen + ausgeschriebenes Wort + Farbe, nie nur ein Buchstabe.
+/// Einstufung je Ernährungsweise (Lexikon-Liste): Zeichen + ausgeschriebenes Wort + Farbe, nie nur ein Buchstabe, nie pauschal „passt“.
 struct DietDot: View {
     @Environment(\.theme) private var theme
     let diet: Diet
