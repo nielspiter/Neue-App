@@ -227,6 +227,31 @@ G. Wo widersprichst du dem Entwurf ausdrücklich, und warum?
 """
 
 
+STRATEGIE = """Du bist ein sehr erfahrener Produkt- und Design-Leiter mit Stationen bei großen App-Anbietern und ein strenger,
+ehrlicher Berater. Unten steht der Rahmen. Es geht diesmal NICHT nur um das Aussehen, sondern gleichrangig um Bedienung
+(Usability), Erlebnis (User Experience) und Funktionslogik. Stütze jede Aussage auf eine konkrete, benannte Beobachtung
+aus einer bekannten App; kennzeichne, was du nur aus dem Gedächtnis weißt, und was sich seither geändert haben kann.
+Antworte auf Deutsch, dicht und konkret, in Tabellen wo es passt.
+
+A. Stimmt die Annahme, dass die erfolgreichsten Apps auch die beste Gestaltung und Bedienung haben? Wo stimmt sie, wo
+   trügt sie (Erfolg durch Werbung, Netzwerk, Alter)? Von welchen der genannten Apps lernt man was, und von welchen besser nicht?
+B. Je App aus der Liste (Nische und außerhalb): die ein bis drei Prinzipien, die sie besonders gut löst, als übertragbare
+   Regel formuliert, mit dem konkreten Beispiel-Bildschirm oder -Ablauf.
+C. Daraus die 20 wichtigsten Prinzipien für uns, in vier Gruppen: Aussehen, Bedienung, Erlebnis über die Zeit (Tag 1,
+   Woche 1, Monat 3), Funktionslogik. Je Prinzip: Regel, Vorbild, wie man es ohne Nutzertest prüft (Ja oder Nein).
+D. Was macht ein Design "atemberaubend" und nicht nur ordentlich? Nenne die fünf Mittel, die große Anbieter dafür
+   einsetzen (zum Beispiel ein einzelner unverwechselbarer Moment, Daten als Bild, Bewegung mit Bedeutung), jeweils mit
+   Vorbild, Aufwand in SwiftUI und dem Risiko, dass es kitschig wird.
+E. Die typischen Fehler kleiner Teams, an denen Nutzer sie in Bedienung und Erlebnis erkennen (nicht nur optisch).
+F. Ersatz für fehlende Nutzertests: welche günstigen Prüfverfahren liefern die meiste Sicherheit (zum Beispiel
+   Aufgaben-Durchlauf nach Schritten, Fünf-Sekunden-Prüfung, Vergleich nebeneinander, Prüfung mit größter Schrift,
+   Erststart ohne Vorwissen)? Rangfolge mit Begründung.
+G. Für GainPlate: der eine "Signatur-Moment", der die App unverwechselbar und wertig machen kann, drei Vorschläge mit
+   Begründung, und welcher davon dein Favorit ist.
+H. Wo würdest du dem Inhaber widersprechen?
+"""
+
+
 def bilder_aus_enc(pfad):
     """Verschlüsseltes Bildpaket (tar, mit dem CI-Schlüssel verschlüsselt) nur im Lauf auspacken. Das Repo ist
     öffentlich; fremde Bildschirmfotos liegen deshalb nie offen im Repo."""
@@ -335,6 +360,8 @@ def main():
             text = FUNKTION
         elif name.startswith("leitfaden"):
             text = LEITFADEN
+        elif name.startswith("strategie"):
+            text = STRATEGIE
         else:
             text = ERWIDERUNG if "qualitaet/gegenlesen/" in rest else AUFTRAG
         for pfad in rest.split():
