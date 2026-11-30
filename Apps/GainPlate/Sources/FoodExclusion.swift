@@ -15,7 +15,7 @@ enum FoodExclusion: String, CaseIterable, Identifiable, Hashable {
     /// Zutaten-Kennungen der festen Listen (Wochenplan), die zu diesem Ausschluss gehören.
     var ingredients: Set<String> {
         switch self {
-        case .meat: return ["chicken", "beef"]
+        case .meat: return DishTag.meat
         case .fish: return DishTag.ingredients[.fish] ?? []
         case .dairy: return DishTag.ingredients[.lactose] ?? []
         case .gluten: return DishTag.ingredients[.gluten] ?? []

@@ -24,6 +24,12 @@ enum ScreenshotSupport {
     nonisolated static var asksReminder: Bool { UserDefaults.standard.bool(forKey: "shotReminderAsk") }
     /// `-weekOpenDish YES`: im Wochenplan ist das erste Gericht von heute aufgeklappt (Zutaten mit Mengen).
     static var opensFirstDish: Bool { UserDefaults.standard.bool(forKey: "weekOpenDish") }
+    /// `-weekDay 2`: im Plan ist dieser Tag gewählt (0 = Montag), statt heute.
+    nonisolated static var weekDay: Int? {
+        UserDefaults.standard.object(forKey: "weekDay") == nil ? nil : UserDefaults.standard.integer(forKey: "weekDay")
+    }
+    /// `-weekRecipe chickenrice`: dieses Rezept ist gleich offen (Zutaten, Nährwerte, Zubereitung).
+    nonisolated static var weekRecipe: String? { UserDefaults.standard.string(forKey: "weekRecipe") }
     /// `-openCalendar YES`: auf „Heute“ ist der Kalender zum Springen auf einen früheren Tag gleich offen.
     static var opensCalendar: Bool { UserDefaults.standard.bool(forKey: "openCalendar") }
     /// `-showSources YES`: im Profil ist „Quellen und Methoden“ gleich offen.

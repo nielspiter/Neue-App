@@ -938,4 +938,128 @@ final class GainPlanTests: XCTestCase {
         plan.startDate = day(10)
         XCTAssertEqual(plan.week(on: day(14), calendar: cal), 1)
     }
+
+    // MARK: Ernährung: Rezepte, Makros je Gericht, Plan anpassen
+
+    func testEveryDishHasConsistentMacrosAndRecipeData() {
+        XCTAssertGreaterThanOrEqual(PlanDish.all.count, 48)
+        XCTAssertEqual(Set(PlanDish.all.map(\.id)).count, PlanDish.all.count, "Kennungen eindeutig")
+        for slot in PlanDish.Slot.allCases {
+            XCTAssertGreaterThanOrEqual(PlanDish.all.filter { $0.slot == slot }.count, 12, "12 je Mahlzeit")
+        }
+        for dish in PlanDish.all {
+            // 4 kcal je g Eiweiß und Kohlenhydrate, 9 kcal je g Fett: höchstens 10 % neben den kcal.
+            let atwater = 4 * dish.protein + 4 * dish.carbs + 9 * dish.fat
+            XCTAssertEqual(atwater, dish.kcal, accuracy: dish.kcal * 0.1, dish.id)
+            XCTAssertGreaterThan(dish.carbs, 0, dish.id)
+            XCTAssertGreaterThan(dish.fat, 0, dish.id)
+            XCTAssertNotNil(PlanDish.minutesByID[dish.id], dish.id)
+            XCTAssertTrue((3...6).contains(dish.stepKeys.count), dish.id)
+            XCTAssertFalse(dish.ingredients.isEmpty, dish.id)
+        }
+        XCTAssertTrue(PlanDish.cheapIDs.isSubset(of: Set(PlanDish.all.map(\.id))), "nur bekannte Gerichte günstig")
+        XCTAssertEqual(Set(PlanDish.stepCounts.keys), Set(PlanDish.all.map(\.id)))
+        // Neue Zutaten mit richtigen Hinweisen: Schinken ist Fleisch, Pesto hat Käse und Nüsse.
+        let hamroll = PlanDish.all.first { $0.id == "hamroll" }!
+        XCTAssertFalse(hamroll.tags.contains(.vegetarian))
+        XCTAssertTrue(hamroll.isExcluded(by: [.meat]))
+        let pesto = PlanDish.all.first { $0.id == "pestochicken" }!
+        XCTAssertTrue(pesto.isExcluded(by: [.nuts]))
+        XCTAssertTrue(pesto.isExcluded(by: [.dairy]))
+        XCTAssertTrue(PlanDish.all.first { $0.id == "gnocchitomato" }!.tags.contains(.gluten))
+    }
+
+    func testStepsAndNamesExistInGermanAndEnglish() throws {
+        let bundle = Bundle(for: PlanStore.self)
+        for lang in ["de", "en"] {
+            let path = try XCTUnwrap(bundle.path(forResource: lang, ofType: "lproj"), lang)
+            let table = try XCTUnwrap(Bundle(path: path), lang)
+            func has(_ key: String) -> Bool {
+                let value = table.localizedString(forKey: key, value: "__fehlt__", table: nil)
+                return value != "__fehlt__" && !value.isEmpty
+            }
+            for dish in PlanDish.all {
+                XCTAssertTrue(has("dish.\(dish.id)"), "\(lang): dish.\(dish.id)")
+                for key in dish.stepKeys { XCTAssertTrue(has(key), "\(lang): \(key)") }
+                XCTAssertFalse(has("step.\(dish.id).\(dish.stepKeys.count + 1)"), "\(lang): zu viele Schritte bei \(dish.id)")
+                for ing in dish.ingredients { XCTAssertTrue(has("ing.\(ing.id)"), "\(lang): ing.\(ing.id)") }
+            }
+        }
+    }
+
+    func testDayTotalsAddUpAllFourMacros() {
+        let plan = WeekPlan.make(kcalTarget: 3000, appetite: nil, start: Date(timeIntervalSince1970: 1_800_000_000), excluding: [])
+        for day in plan.days {
+            XCTAssertEqual(day.carbs, day.dishes.reduce(0) { $0 + $1.carbs } * day.factor, accuracy: 0.001)
+            XCTAssertEqual(day.fat, day.dishes.reduce(0) { $0 + $1.fat } * day.factor, accuracy: 0.001)
+            XCTAssertEqual(day.protein, day.dishes.reduce(0) { $0 + $1.protein } * day.factor, accuracy: 0.001)
+            let atwater = 4 * day.protein + 4 * day.carbs + 9 * day.fat
+            XCTAssertEqual(atwater, day.kcal, accuracy: day.kcal * 0.1)
+        }
+        XCTAssertEqual(plan.dayIndex(of: plan.days[3].date), 3)
+        XCTAssertNil(plan.dayIndex(of: plan.days[0].date.addingTimeInterval(-86_400 * 3)))
+    }
+
+    func testRecipeFilters() {
+        XCTAssertEqual(RecipeFilter().apply().count, PlanDish.all.count, "ohne Filter alles")
+        XCTAssertFalse(RecipeFilter().isActive)
+        var f = RecipeFilter()
+        f.slot = .breakfast
+        XCTAssertTrue(f.apply().allSatisfy { $0.slot == .breakfast })
+        XCTAssertTrue(f.isActive)
+        f = RecipeFilter(easyOnly: true)
+        XCTAssertTrue(f.apply().allSatisfy(\.easy))
+        f = RecipeFilter(vegetarianOnly: true)
+        XCTAssertFalse(f.apply().isEmpty)
+        XCTAssertTrue(f.apply().allSatisfy { Set($0.ingredients.map(\.id)).isDisjoint(with: DishTag.meatAndFish) })
+        f = RecipeFilter(maxMinutes: 15)
+        XCTAssertTrue(f.apply().allSatisfy { $0.minutes <= 15 })
+        XCTAssertFalse(f.apply().contains { $0.id == "lentilstew" }, "30 Minuten fallen bei „bis 15“ weg")
+        f = RecipeFilter(excluded: [.lactose, .gluten])
+        XCTAssertTrue(f.apply().allSatisfy { !$0.tags.contains(.lactose) && !$0.tags.contains(.gluten) })
+        f = RecipeFilter(cheapOnly: true)
+        XCTAssertTrue(f.apply().allSatisfy(\.cheap))
+        XCTAssertFalse(f.apply().contains { $0.id == "salmonpotato" })
+        // Kombination und Reihenfolge: Frühstück vor Mittag vor Abend vor Zwischendurch.
+        f = RecipeFilter(easyOnly: true, vegetarianOnly: true, maxMinutes: 30)
+        let list = f.apply()
+        XCTAssertEqual(list.map(\.slot.rawValue), list.map(\.slot.rawValue).sorted())
+        XCTAssertTrue(list.allSatisfy { $0.easy && $0.tags.contains(.vegetarian) && $0.minutes <= 30 })
+        // „Das esse ich nicht“ aus dem Profil gilt auch in der Liste.
+        XCTAssertTrue(RecipeFilter().apply(excluding: [.meat]).allSatisfy { !$0.isExcluded(by: [.meat]) })
+        // „Passt zu mir“ filtert nicht, rechnet nur die Portion um.
+        XCTAssertEqual(RecipeFilter(fitsMe: true).apply().count, PlanDish.all.count)
+        let chicken = PlanDish.all.first { $0.id == "chickenrice" }!  // 735 kcal, Mittag 30 %
+        XCTAssertEqual(RecipeFilter.goalFactor(for: chicken, kcalTarget: 2450), 1.0)
+        XCTAssertEqual(RecipeFilter.goalFactor(for: chicken, kcalTarget: 5000), 1.5)
+        XCTAssertEqual(RecipeFilter.goalFactor(for: chicken, kcalTarget: 1000), 0.8)
+    }
+
+    func testPlanSetupShapesTheWeekButNeverEmptiesIt() {
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        func week(_ setup: PlanSetup, excluding: Set<FoodExclusion> = []) -> WeekPlan {
+            WeekPlan.make(kcalTarget: 3000, appetite: nil, start: start, setup: setup, excluding: excluding)
+        }
+        let plain = week(PlanSetup())
+        XCTAssertEqual(plain.days.map { $0.dishes.map(\.id) }, WeekPlan.make(kcalTarget: 3000, appetite: nil, start: start, excluding: []).days.map { $0.dishes.map(\.id) },
+                       "ohne Einstellungen wie bisher")
+        // Vorkochen: jeden Tag dieselben Gerichte.
+        let same = week(PlanSetup(sameEveryDay: true))
+        XCTAssertTrue(same.days.allSatisfy { $0.dishes.map(\.id) == same.days[0].dishes.map(\.id) })
+        XCTAssertNotEqual(Set(plain.days.map { $0.dishes.map(\.id) }).count, 1)
+        // Wenig Kochaufwand und günstig.
+        XCTAssertTrue(week(PlanSetup(maxMinutes: 15)).days.flatMap(\.dishes).allSatisfy { $0.minutes <= 15 })
+        XCTAssertTrue(week(PlanSetup(cheapOnly: true)).days.flatMap(\.dishes).allSatisfy(\.cheap))
+        // Unerfüllbar (1 Minute): nie leer, dann eben das nächstbeste Gericht.
+        XCTAssertTrue(week(PlanSetup(maxMinutes: 1)).days.allSatisfy { $0.dishes.count == 4 })
+        // „Anderer Plan“: neue Reihenfolge, Einstellungen bleiben.
+        let other = week(PlanSetup(cheapOnly: true, seed: 1))
+        XCTAssertNotEqual(other.days.map { $0.dishes.map(\.id) }, week(PlanSetup(cheapOnly: true)).days.map { $0.dishes.map(\.id) })
+        XCTAssertTrue(other.days.flatMap(\.dishes).allSatisfy(\.cheap))
+        // Ausschlüsse gehen immer vor.
+        let noMeat = week(PlanSetup(maxMinutes: 15, cheapOnly: true, seed: 3), excluding: [.meat, .fish])
+        XCTAssertTrue(noMeat.days.flatMap(\.dishes).allSatisfy { !$0.isExcluded(by: [.meat, .fish]) })
+        XCTAssertEqual(PlanSetup(effort: 0, cheapOnly: false, sameEveryDay: false, seed: 0).maxMinutes, nil)
+        XCTAssertEqual(PlanSetup(effort: 15, cheapOnly: false, sameEveryDay: false, seed: 0).maxMinutes, 15)
+    }
 }

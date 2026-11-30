@@ -2,21 +2,36 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Wochenplan und Einkaufsliste: sieben Tage mit festen Gerichten passend zum Tagesziel, Einkauf zum Abhaken und Teilen.
+/// Ernährung: Rezepte, Wochenplan mit Tageswahl und Einkaufsliste (Vorlage BULKR „Meal Plan“ und „Recipes“).
+/// Drei Teile oben zum Umschalten statt eines eigenen Menüpunkts (die Menüleiste hat höchstens vier).
 struct WeekPlanView: View {
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
     @Environment(PlanStore.self) private var planStore
-    /// `-weekTab 1` (nur Bildschirmfotos) öffnet gleich den Einkauf.
+    /// `-weekTab` (nur Bildschirmfotos): 0 Mein Plan, 1 Einkauf, 2 Rezepte.
     @State private var tab = UserDefaults.standard.integer(forKey: "weekTab")
     @State private var logged: String?
     @AppStorage("gain.shopping.checked") private var checkedRaw = ""
     /// Getauschte Gerichte der laufenden Woche: „Wochen-Kennung|2-1=bolognese;…“ (nur auf dem iPhone).
     @AppStorage("gain.week.swaps") private var swapsRaw = ""
+    /// Einstellungen des Plans (nur auf dem iPhone), siehe `PlanSetupSheet`.
+    @AppStorage(PlanSetup.Keys.effort) private var effort = 0
+    @AppStorage(PlanSetup.Keys.cheap) private var cheapOnly = false
+    @AppStorage(PlanSetup.Keys.same) private var sameEveryDay = false
+    @AppStorage(PlanSetup.Keys.seed) private var seed = 0
     @State private var openDish: String?
+    /// Gewählter Tag im Plan (0 = Montag); nil = heute. `-weekDay 2` (nur Bildschirmfotos) wählt Mittwoch.
+    @State private var selectedDay: Int? = ScreenshotSupport.weekDay
+    @State private var filter = RecipeFilter()
+    @State private var openRecipe: RecipeRoute?
+    @State private var showSetup = false
+
+    private var setup: PlanSetup {
+        PlanSetup(effort: effort, cheapOnly: cheapOnly, sameEveryDay: sameEveryDay, seed: seed)
+    }
 
     private var basePlan: WeekPlan {
-        WeekPlan.make(kcalTarget: planStore.plan?.kcalTarget ?? 2500, appetite: planStore.plan?.appetite)
+        WeekPlan.make(kcalTarget: planStore.plan?.kcalTarget ?? 2500, appetite: planStore.plan?.appetite, setup: setup)
     }
 
     private var swaps: [String: String] {
@@ -30,15 +45,32 @@ struct WeekPlanView: View {
 
     private var plan: WeekPlan {
         WeekPlan.make(kcalTarget: planStore.plan?.kcalTarget ?? 2500, appetite: planStore.plan?.appetite, swaps: swaps,
-                      targetOn: planStore.plan.map { p in { (date: Date) -> Double in p.kcalTarget(on: date) } })
+                      targetOn: planStore.plan.map { p in { (date: Date) -> Double in p.kcalTarget(on: date) } },
+                      setup: setup)
     }
 
+    /// Eintragen ist ein Essens-Vorschlag: in Schutzfällen nie (G-14).
+    private var canLog: Bool { Protection.allowsFoodSuggestions(plan: planStore.plan) }
+
     private func swap(_ dish: PlanDish, dayIndex: Int, plan: WeekPlan) {
-        guard let next = WeekPlan.alternative(to: dish.id, slot: dish.slot, appetite: planStore.plan?.appetite) else { return }
+        guard let next = WeekPlan.alternative(to: dish.id, slot: dish.slot, appetite: planStore.plan?.appetite, setup: setup) else { return }
         var s = swaps
         s[WeekPlan.swapKey(day: dayIndex, slot: dish.slot)] = next.id
         swapsRaw = plan.key + "|" + s.map { "\($0.key)=\($0.value)" }.sorted().joined(separator: ";")
         Haptics.tick()
+    }
+
+    /// „Anderer Plan“: neue Reihenfolge der Gerichte, Einstellungen bleiben, getauschte Gerichte fallen weg.
+    private func regenerate() {
+        seed = (seed + 1) % 1000
+        swapsRaw = ""
+        openDish = nil
+        logged = nil
+        Haptics.tick()
+    }
+
+    private var recipeShown: Binding<Bool> {
+        Binding(get: { openRecipe != nil }, set: { if !$0 { openRecipe = nil } })
     }
 
     var body: some View {
@@ -46,11 +78,21 @@ struct WeekPlanView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Picker("", selection: $tab) {
+                    Text(T("week.tab.recipes")).tag(2)
                     Text(T("week.tab.plan")).tag(0)
                     Text(T("week.tab.shopping")).tag(1)
                 }
                 .pickerStyle(.segmented)
-                if tab == 0 { planList(plan) } else { shoppingList(plan) }
+                switch tab {
+                case 1:
+                    shoppingList(plan)
+                case 2:
+                    RecipeListSection(filter: $filter, kcalTarget: planStore.plan?.kcalTarget) { dish, factor in
+                        openRecipe = RecipeRoute(dish: dish, factor: factor, logsToday: canLog, forGoal: filter.fitsMe && planStore.plan != nil)
+                    }
+                default:
+                    planDay(plan)
+                }
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
@@ -58,10 +100,24 @@ struct WeekPlanView: View {
         .screenBackground()
         .onAppear {
             if ScreenshotSupport.opensFirstDish,
-               let i = plan.days.firstIndex(where: { Calendar.current.isDateInToday($0.date) }),
+               let i = plan.dayIndex(of: .now),
                let first = plan.days[i].dishes.first {
                 openDish = "\(i)-\(first.id)"
             }
+            // Nur für Bildschirmfotos: Rezept gleich offen, kurz nach dem Öffnen dieser Seite.
+            if let id = ScreenshotSupport.weekRecipe, let dish = PlanDish.all.first(where: { $0.id == id }) {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+                    openRecipe = RecipeRoute(dish: dish, factor: 1, logsToday: canLog, forGoal: false)
+                }
+            }
+        }
+        .navigationDestination(isPresented: recipeShown) {
+            if let route = openRecipe {
+                RecipeDetailView(route: route)
+            }
+        }
+        .sheet(isPresented: $showSetup) {
+            PlanSetupSheet()
         }
         .navigationTitle(T("week.title"))
         .navigationBarTitleDisplayMode(.inline)
@@ -75,41 +131,128 @@ struct WeekPlanView: View {
         }
     }
 
-    // MARK: Plan
+    // MARK: Mein Plan
 
     @ViewBuilder
-    private func planList(_ plan: WeekPlan) -> some View {
-        Text(T("week.intro")).font(.system(.subheadline)).foregroundStyle(.secondary)
-        // Vergangene Tage der Woche ausblenden; der Einkauf zählt weiter die ganze Woche.
-        ForEach(Array(plan.days.enumerated()).filter { $0.element.date >= Calendar.current.startOfDay(for: .now) }, id: \.element.date) { index, day in
-            Card {
-                VStack(alignment: .leading, spacing: 10) {
-                    HStack(alignment: .firstTextBaseline) {
-                        Text(day.date.formatted(.dateTime.weekday(.wide).day().month()))
-                            .font(theme.font(.headline, weight: .semibold))
-                        Spacer()
-                        Text(T("week.dayTotal", day.kcal.whole, day.protein.whole))
-                            .font(.footnote.monospacedDigit()).foregroundStyle(.secondary)
+    private func planDay(_ plan: WeekPlan) -> some View {
+        let todayIndex = plan.dayIndex(of: .now)
+        let index = min(max(selectedDay ?? todayIndex ?? 0, 0), plan.days.count - 1)
+        let day = plan.days[index]
+        let isToday = index == todayIndex
+        daySelector(plan, selected: index, today: todayIndex)
+        Card {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(day.date.formatted(.dateTime.weekday(.wide).day().month()))
+                        .font(theme.font(.headline, weight: .semibold))
+                    Spacer()
+                    if planStore.plan?.isTrainingDay(day.date) ?? false {
+                        Label(T("week.trainingDay"), systemImage: "figure.strengthtraining.traditional")
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(theme.accent)
                     }
-                    // Alltagssprache in ruhigem Grau statt „×0,9“ in Warnfarbe (Urteil Runde 1, Punkt 3).
-                    if day.factor < 1 {
-                        Text(T("week.factor.smaller", day.target.whole)).font(.caption).foregroundStyle(.secondary)
-                    } else if day.factor > 1 {
-                        Text(T("week.factor.bigger", day.target.whole)).font(.caption).foregroundStyle(.secondary)
-                    }
-                    ForEach(day.dishes) { dish in
-                        dishRow(dish, day: day, dayIndex: index, plan: plan)
-                        if dish.id != day.dishes.last?.id { Divider() }
-                    }
+                }
+                PlanMacroRow(kcal: day.kcal, protein: day.protein, carbs: day.carbs, fat: day.fat)
+                // Alltagssprache in ruhigem Grau statt „×0,9“ in Warnfarbe (Urteil Runde 1, Punkt 3).
+                if day.factor < 1 {
+                    Text(T("week.factor.smaller", day.target.whole)).font(.caption).foregroundStyle(.secondary)
+                } else if day.factor > 1 {
+                    Text(T("week.factor.bigger", day.target.whole)).font(.caption).foregroundStyle(.secondary)
+                } else {
+                    Text(T("week.dayTarget", day.target.whole)).font(.caption).foregroundStyle(.secondary)
                 }
             }
         }
+        Card {
+            VStack(alignment: .leading, spacing: 10) {
+                ForEach(day.dishes) { dish in
+                    dishRow(dish, day: day, dayIndex: index, isToday: isToday, plan: plan)
+                    if dish.id != day.dishes.last?.id { Divider() }
+                }
+            }
+        }
+        HStack(spacing: 10) {
+            Button {
+                showSetup = true
+            } label: {
+                Label(T("setup.open"), systemImage: "slider.horizontal.3").frame(maxWidth: .infinity)
+            }
+            Button {
+                withAnimation(.snappy) { regenerate() }
+            } label: {
+                Label(T("setup.other"), systemImage: "shuffle").frame(maxWidth: .infinity)
+            }
+            .accessibilityHint(T("setup.other.hint"))
+        }
+        .font(.subheadline.weight(.semibold))
+        .buttonStyle(.bordered)
+        .tint(theme.accent)
+        Text(setupSummary).font(.caption).foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+        Text(T("week.intro")).font(.footnote).foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
         SourceNote(.calculated, source: T("week.source"))
     }
 
-    /// Gericht mit Werten; Tipp zeigt Zutaten mit Mengen; ein Tipper tauscht das Gericht.
+    /// Kurz, was der Plan gerade beachtet, z. B. „Bis 15 Min. · Günstig · Ohne Laktose“.
+    private var setupSummary: String {
+        var parts: [String] = []
+        let s = setup
+        if let m = s.maxMinutes { parts.append(T("recipes.filter.minutes", m)) }
+        if s.cheapOnly { parts.append(T("recipes.filter.cheap")) }
+        parts.append(s.sameEveryDay ? T("setup.variety.same") : T("setup.variety.mixed"))
+        parts += FoodExclusion.allCases.filter { FoodExclusion.saved.contains($0) }.map(\.title)
+        return parts.joined(separator: " · ")
+    }
+
+    /// Sieben Tage Mo bis So nebeneinander: heute mit Rahmen und Punkt, gewählter Tag gefüllt.
+    private func daySelector(_ plan: WeekPlan, selected: Int, today: Int?) -> some View {
+        let startOfToday = Calendar.current.startOfDay(for: .now)
+        return HStack(spacing: 6) {
+            ForEach(Array(plan.days.enumerated()), id: \.offset) { index, day in
+                let isSelected = index == selected
+                let isToday = index == today
+                let isPast = day.date < startOfToday
+                Button {
+                    withAnimation(.snappy) {
+                        selectedDay = index
+                        openDish = nil
+                    }
+                    Haptics.tick()
+                } label: {
+                    VStack(spacing: 3) {
+                        Text(day.date.formatted(.dateTime.weekday(.short)))
+                            .font(.caption2.weight(.semibold))
+                        Text(day.date.formatted(.dateTime.day()))
+                            .font(.callout.weight(.semibold).monospacedDigit())
+                        Circle()
+                            .fill(isToday ? (isSelected ? theme.onAccent : theme.accent) : Color.clear)
+                            .frame(width: 5, height: 5)
+                    }
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .foregroundStyle(isSelected ? theme.onAccent : (isPast ? Color.secondary : Color.primary))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 8)
+                    .background(isSelected ? AnyShapeStyle(theme.accent) : AnyShapeStyle(Color.secondary.opacity(0.08)),
+                                in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .overlay {
+                        if isToday && !isSelected {
+                            RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(theme.accent, lineWidth: 1.5)
+                        }
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(day.date.formatted(.dateTime.weekday(.wide).day().month()) + (isToday ? ", " + T("week.today") : ""))
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
+            }
+        }
+    }
+
+    /// Gericht mit Werten; Tipp zeigt Zutaten mit Mengen und den Weg zum Rezept; ein Tipper tauscht das Gericht.
     @ViewBuilder
-    private func dishRow(_ dish: PlanDish, day: WeekPlan.Day, dayIndex: Int, plan: WeekPlan) -> some View {
+    private func dishRow(_ dish: PlanDish, day: WeekPlan.Day, dayIndex: Int, isToday: Bool, plan: WeekPlan) -> some View {
         let key = "\(dayIndex)-\(dish.id)"
         let open = openDish == key
         VStack(alignment: .leading, spacing: 6) {
@@ -118,13 +261,16 @@ struct WeekPlanView: View {
                     withAnimation(.snappy) { openDish = open ? nil : key }
                 } label: {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(slotTitle(dish.slot)).font(.caption).foregroundStyle(.secondary)
-                        Text(dishName(dish.id)).font(.subheadline.weight(.semibold))
+                        Text(PlanText.slotTitle(dish.slot)).font(.caption).foregroundStyle(.secondary)
+                        Text(PlanText.dishName(dish.id)).font(.subheadline.weight(.semibold))
+                            .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
-                        Text(T("week.dishValues", (dish.kcal * day.factor).whole, (dish.protein * day.factor).whole))
+                        Text(PlanText.macroLine(kcal: dish.kcal * day.factor, protein: dish.protein * day.factor,
+                                                carbs: dish.carbs * day.factor, fat: dish.fat * day.factor))
                             .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
-                        Text(([T("week.minutes", dish.minutes)] + dish.tags.map(\.title)).joined(separator: " · "))
+                        Text(RecipeText.infoLine(dish))
                             .font(.caption).foregroundStyle(.secondary)
+                            .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -140,9 +286,10 @@ struct WeekPlanView: View {
                 }
                 .foregroundStyle(.secondary)
                 .accessibilityLabel(T("week.swap"))
-                if Calendar.current.isDateInToday(day.date) {
+                if isToday && canLog {
                     Button {
-                        log(dish, factor: day.factor)
+                        PlanText.log(dish, factor: day.factor, context: context)
+                        logged = dish.id
                     } label: {
                         Image(systemName: logged == dish.id ? "checkmark.circle.fill" : "plus.circle.fill")
                             .font(.title3).foregroundStyle(theme.accent)
@@ -155,11 +302,19 @@ struct WeekPlanView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     ForEach(dish.ingredients, id: \.id) { ing in
                         HStack {
-                            Text(ingredientName(ing.id)).font(.footnote)
+                            Text(PlanText.ingredientName(ing.id)).font(.footnote)
                             Spacer()
-                            Text(amountText(ing.id, ing.grams * day.factor, exact: true)).font(.footnote.monospacedDigit()).foregroundStyle(.secondary)
+                            Text(PlanText.amountText(ing.id, ing.grams * day.factor, exact: true))
+                                .font(.footnote.monospacedDigit()).foregroundStyle(.secondary)
                         }
                     }
+                    Button {
+                        openRecipe = RecipeRoute(dish: dish, factor: day.factor, logsToday: isToday && canLog, forGoal: false)
+                    } label: {
+                        Label(T("recipe.show"), systemImage: "list.number").font(.footnote.weight(.semibold))
+                    }
+                    .foregroundStyle(theme.accent)
+                    .padding(.top, 4)
                 }
                 .padding(10)
                 .background(Color.secondary.opacity(0.08), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
@@ -200,11 +355,11 @@ struct WeekPlanView: View {
                         HStack(spacing: 12) {
                             Image(systemName: checked.contains(item.id) ? "checkmark.circle.fill" : "circle")
                                 .foregroundStyle(checked.contains(item.id) ? theme.accent : .secondary)
-                            Text(ingredientName(item.id))
+                            Text(PlanText.ingredientName(item.id))
                                 .strikethrough(checked.contains(item.id))
                                 .foregroundStyle(checked.contains(item.id) ? .secondary : .primary)
                             Spacer()
-                            Text(amountText(item.id, item.grams)).font(.subheadline.monospacedDigit()).foregroundStyle(.secondary)
+                            Text(PlanText.amountText(item.id, item.grams)).font(.subheadline.monospacedDigit()).foregroundStyle(.secondary)
                         }
                         .padding(.vertical, 10)
                         .contentShape(Rectangle())
@@ -218,110 +373,6 @@ struct WeekPlanView: View {
     }
 
     // MARK: Hilfen
-
-    private func slotTitle(_ slot: PlanDish.Slot) -> String {
-        switch slot {
-        case .breakfast: return T("slot.breakfast")
-        case .lunch: return T("slot.lunch")
-        case .dinner: return T("slot.dinner")
-        case .snack: return T("week.slot.snack")
-        }
-    }
-
-    /// Einkaufsübliche Einheiten: Milch in Litern, Eier in Stück (55 g), sonst g/kg.
-    private func amountText(_ id: String, _ grams: Double, exact: Bool = false) -> String {
-        switch id {
-        case "milk": return exact ? "\(((grams / 10).rounded() * 10).whole) ml" : "\((grams / 1000).formatted(.number.precision(.fractionLength(0...1)))) l"
-        case "eggs": return T("week.eggs", max(Int((grams / 55).rounded(exact ? .toNearestOrAwayFromZero : .up)), 1))
-        default: return exact ? "\(((grams / 5).rounded() * 5).whole) g" : amountText(grams)
-        }
-    }
-
-    private func amountText(_ grams: Double) -> String {
-        grams >= 1000
-            ? "\((grams / 1000).formatted(.number.precision(.fractionLength(0...2)))) kg"
-            : "\(grams.whole) g"
-    }
-
-    private func dishName(_ id: String) -> String {
-        switch id {
-        case "oatbowl": return T("dish.oatbowl")
-        case "eggtoast": return T("dish.eggtoast")
-        case "skyrbowl": return T("dish.skyrbowl")
-        case "chickenrice": return T("dish.chickenrice")
-        case "bolognese": return T("dish.bolognese")
-        case "beanwrap": return T("dish.beanwrap")
-        case "salmonpotato": return T("dish.salmonpotato")
-        case "chickenpasta": return T("dish.chickenpasta")
-        case "potatoeggpan": return T("dish.potatoeggpan")
-        case "shake": return T("dish.shake")
-        case "yoghurtnuts": return T("dish.yoghurtnuts")
-        case "cheesebread": return T("dish.cheesebread")
-        case "semolinapudding": return T("dish.semolinapudding")
-        case "pancakes": return T("dish.pancakes")
-        case "quarkbowl": return T("dish.quarkbowl")
-        case "avocadotoast": return T("dish.avocadotoast")
-        case "lentilstew": return T("dish.lentilstew")
-        case "cheesespaetzle": return T("dish.cheesespaetzle")
-        case "chiliconcarne": return T("dish.chiliconcarne")
-        case "tunapasta": return T("dish.tunapasta")
-        case "fishmash": return T("dish.fishmash")
-        case "spinachpotato": return T("dish.spinachpotato")
-        case "chickpeacurry": return T("dish.chickpeacurry")
-        case "creamchicken": return T("dish.creamchicken")
-        case "ricepudding": return T("dish.ricepudding")
-        case "cocoashake": return T("dish.cocoashake")
-        case "smoothie": return T("dish.smoothie")
-        case "tunabread": return T("dish.tunabread")
-        default: return id
-        }
-    }
-
-    private func ingredientName(_ id: String) -> String {
-        switch id {
-        case "oats": return T("ing.oats")
-        case "milk": return T("ing.milk")
-        case "banana": return T("ing.banana")
-        case "peanutbutter": return T("ing.peanutbutter")
-        case "eggs": return T("ing.eggs")
-        case "bread": return T("ing.bread")
-        case "cheese": return T("ing.cheese")
-        case "oil": return T("ing.oil")
-        case "skyr": return T("ing.skyr")
-        case "berries": return T("ing.berries")
-        case "honey": return T("ing.honey")
-        case "nuts": return T("ing.nuts")
-        case "chicken": return T("ing.chicken")
-        case "rice": return T("ing.rice")
-        case "broccoli": return T("ing.broccoli")
-        case "pasta": return T("ing.pasta")
-        case "beef": return T("ing.beef")
-        case "tomatosauce": return T("ing.tomatosauce")
-        case "wraps": return T("ing.wraps")
-        case "beans": return T("ing.beans")
-        case "salmon": return T("ing.salmon")
-        case "potatoes": return T("ing.potatoes")
-        case "yoghurt": return T("ing.yoghurt")
-        case "semolina": return T("ing.semolina")
-        case "butter": return T("ing.butter")
-        case "flour": return T("ing.flour")
-        case "quark": return T("ing.quark")
-        case "avocado": return T("ing.avocado")
-        case "lentils": return T("ing.lentils")
-        case "carrots": return T("ing.carrots")
-        case "spaetzle": return T("ing.spaetzle")
-        case "tuna": return T("ing.tuna")
-        case "fishfingers": return T("ing.fishfingers")
-        case "spinach": return T("ing.spinach")
-        case "cream": return T("ing.cream")
-        case "chickpeas": return T("ing.chickpeas")
-        case "coconutmilk": return T("ing.coconutmilk")
-        case "puddingrice": return T("ing.puddingrice")
-        case "cocoa": return T("ing.cocoa")
-        case "creamcheese": return T("ing.creamcheese")
-        default: return id
-        }
-    }
 
     /// Häkchen gelten nur für die laufende Woche.
     private func checkedSet(_ plan: WeekPlan) -> Set<String> {
@@ -342,15 +393,72 @@ struct WeekPlanView: View {
         for group in plan.shoppingByArea {
             lines.append("")
             lines.append(group.area.title)
-            lines += group.items.map { "• \(ingredientName($0.id)): \(amountText($0.id, $0.grams))" }
+            lines += group.items.map { "• \(PlanText.ingredientName($0.id)): \(PlanText.amountText($0.id, $0.grams))" }
         }
         return lines.joined(separator: "\n")
     }
+}
 
-    private func log(_ dish: PlanDish, factor: Double) {
-        context.insert(Meal(name: dishName(dish.id), kcal: (dish.kcal * factor).rounded(), protein: (dish.protein * factor).rounded(), origin: .list))
-        try? context.save()
-        Haptics.success()
-        logged = dish.id
+/// „Plan anpassen“: Kochaufwand, Budget, Abwechslung und Zutaten, die nicht in den Plan sollen. Nur auf diesem iPhone gespeichert.
+struct PlanSetupSheet: View {
+    @Environment(\.theme) private var theme
+    @Environment(\.dismiss) private var dismiss
+    @AppStorage(PlanSetup.Keys.effort) private var effort = 0
+    @AppStorage(PlanSetup.Keys.cheap) private var cheapOnly = false
+    @AppStorage(PlanSetup.Keys.same) private var sameEveryDay = false
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    Picker(T("setup.effort"), selection: $effort) {
+                        Text(T("setup.effort.quick")).tag(15)
+                        Text(T("setup.effort.normal")).tag(30)
+                        Text(T("setup.effort.any")).tag(0)
+                    }
+                    .pickerStyle(.segmented)
+                } header: {
+                    Text(T("setup.effort"))
+                } footer: {
+                    Text(T("setup.effort.footer"))
+                }
+                Section {
+                    Picker(T("setup.budget"), selection: $cheapOnly) {
+                        Text(T("setup.budget.cheap")).tag(true)
+                        Text(T("setup.budget.any")).tag(false)
+                    }
+                    .pickerStyle(.segmented)
+                } header: {
+                    Text(T("setup.budget"))
+                }
+                Section {
+                    Picker(T("setup.variety"), selection: $sameEveryDay) {
+                        Text(T("setup.variety.mixed")).tag(false)
+                        Text(T("setup.variety.same")).tag(true)
+                    }
+                    .pickerStyle(.segmented)
+                } header: {
+                    Text(T("setup.variety"))
+                } footer: {
+                    Text(T("setup.variety.footer"))
+                }
+                Section {
+                    Text(T("setup.exclude.body")).font(.footnote).foregroundStyle(.secondary)
+                } header: {
+                    Text(T("setup.exclude"))
+                } footer: {
+                    Text(T("setup.footer"))
+                }
+            }
+            .tint(theme.accent)
+            .navigationTitle(T("setup.title"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(T("setup.done")) { dismiss() }
+                }
+            }
+        }
+        .presentationDetents([.large])
     }
 }

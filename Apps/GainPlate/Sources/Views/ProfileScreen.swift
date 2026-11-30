@@ -209,9 +209,9 @@ struct ProfileScreen: View {
         GainWidgetValues.clear(GainWidget.store)
         // Auch Wochenplan-Tausch, Einkaufs-Häkchen, Wochen-Abgleich und die einmalige Erinnerungsfrage.
         // Dazu die Ausschlüsse und die Antworten „War gestern vollständig eingetragen?“.
-        ["gain.week.swaps", "gain.shopping.checked", "gain.reminders.asked", WeeklyCheck.storageKey,
-         FoodExclusion.storageKey, DayCompleteness.storageKey]
-            .forEach { UserDefaults.standard.removeObject(forKey: $0) }
+        let storedKeys = ["gain.week.swaps", "gain.shopping.checked", "gain.reminders.asked", WeeklyCheck.storageKey,
+         FoodExclusion.storageKey, DayCompleteness.storageKey] + PlanSetup.Keys.all
+        storedKeys.forEach { UserDefaults.standard.removeObject(forKey: $0) }
         planStore.plan = nil
         badges.reset()
         mealReminders = false

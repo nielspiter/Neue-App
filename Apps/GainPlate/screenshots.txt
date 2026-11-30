@@ -20,6 +20,9 @@
 5d-woche-monat -shotStage 2 -seedDemo YES -startTab progress -scrollTo period
 5f-abgleich-zaehler -shotStage 2 -seedDemo YES -freshWeights YES -startTab progress -scrollTo weekly
 3f-einkauf -shotStage 2 -seedDemo YES -showWeekPlan YES -weekTab 1
+3k-rezepte -shotStage 2 -seedDemo YES -showWeekPlan YES -weekTab 2
+3l-rezept -shotStage 2 -seedDemo YES -showWeekPlan YES -weekTab 2 -weekRecipe chickenrice
+3m-plan-tag -shotStage 2 -seedDemo YES -showWeekPlan YES -weekTab 0 -weekDay 2
 1b-alter -shotStage 0 -shotQuestion 3
 7-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 9a-start-gross -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXXXL
