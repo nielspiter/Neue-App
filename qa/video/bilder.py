@@ -1,0 +1,42 @@
+#!/usr/bin/env python3
+"""Zerlegt ein Bildschirmvideo lückenlos in Einzelbilder (nur in der CI).
+
+Der Auftrag (qa/video/auftrag.enc) ist mit dem CI-Schlüssel verschlüsselt und nennt die Quelle; sie steht
+nie offen im Repo. Die Bilder werden mit dem Leser-Schlüssel (qa/video/leser.pub) verschlüsselt abgelegt,
+weil fremde App-Oberflächen nicht offen im öffentlichen Repo liegen dürfen.
+"""
+import io, json, os, subprocess, sys, tarfile, tempfile
+from pathlib import Path
+
+sys.path.insert(0, "scripts")
+import qa_geheim
+
+auftrag = json.loads(qa_geheim.decrypt(qa_geheim.ci_private(), Path("qa/video/auftrag.enc").read_bytes()))
+pub = Path("qa/video/leser.pub").read_text()
+for v in auftrag["videos"]:
+    tmp = Path(tempfile.mkdtemp())
+    mp4 = tmp / "v.mp4"
+    url = f"https://drive.usercontent.google.com/download?id={v['id']}&export=download&confirm=t"
+    subprocess.run(["curl", "-sS", "-L", "--fail", "-o", str(mp4), url], check=True)
+    groesse = mp4.stat().st_size
+    kopf = mp4.read_bytes()[:12]
+    print(v["name"], "Größe", groesse, "Kopf", kopf[4:8])
+    if groesse < 5_000_000 or kopf[4:8] != b"ftyp":
+        print("Download ist kein Video"); sys.exit(1)
+    out = tmp / "b"; out.mkdir()
+    vf = f"fps={v.get('fps', 2)},scale={v.get('breite', 500)}:-2,mpdecimate=hi=64*{v.get('hi', 24)}:lo=64*{v.get('lo', 10)}:frac={v.get('frac', 0.12)},showinfo"
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(mp4), "-vf", vf, "-vsync", "vfr", "-q:v", str(v.get("q", 6)),
+                        str(out / "%04d.jpg")], capture_output=True, text=True)
+    zeiten = [z.split("pts_time:")[1].split()[0] for z in r.stderr.splitlines() if "pts_time:" in z]
+    bilder = sorted(out.glob("*.jpg"))
+    print("Bilder", len(bilder), "Zeiten", len(zeiten))
+    if not bilder:
+        print(r.stderr[-2000:]); sys.exit(1)
+    (out / "zeiten.txt").write_text("\n".join(zeiten))
+    buf = io.BytesIO()
+    with tarfile.open(fileobj=buf, mode="w") as t:
+        for b in sorted(out.iterdir()):
+            t.add(b, arcname=b.name)
+    roh = buf.getvalue()
+    print("Paket MB", round(len(roh) / 1e6, 1))
+    Path(f"qa/video/{v['name']}-bilder.enc").write_bytes(qa_geheim.encrypt(pub, roh))

@@ -1,0 +1,34 @@
+# Zerlegt ein Bildschirmvideo des Inhabers in Einzelbilder, damit das zweite Modell es lückenlos beurteilen kann.
+# Quelle und Bilder liegen nur verschlüsselt im Repo. Start: qa/video/auftrag.enc hochladen.
+name: Video in Einzelbilder
+
+on:
+  push:
+    branches:
+      - "claude/project-thread-cznay1"
+    paths:
+      - "qa/video/auftrag.enc"
+
+permissions:
+  contents: write
+
+jobs:
+  bilder:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bilder ziehen
+        env:
+          QA_FREIGABE_SEED: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          pip install --quiet cryptography
+          which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          python3 qa/video/bilder.py
+      - name: Verschlüsselte Bilder ablegen
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add qa/video
+          git diff --cached --quiet && exit 0
+          git commit -m "Video-Bilder (verschlüsselt) [skip ci]"
+          for i in 1 2 3; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break; sleep 5; done
