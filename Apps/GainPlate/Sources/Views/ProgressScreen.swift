@@ -20,7 +20,8 @@ struct ProgressScreen: View {
 
     private var weeklyCheck: WeeklyCheck? {
         guard let plan = planStore.plan else { return nil }
-        return WeeklyCheck.evaluate(plan: plan, weights: weights.map { (date: $0.date, kg: $0.kg) }, mealDates: meals.map(\.date))
+        return WeeklyCheck.evaluate(plan: plan, weights: weights.map { (date: $0.date, kg: $0.kg) }, mealDates: meals.map(\.date),
+                                    incompleteDays: DayCompleteness.incompleteDays(DayCompleteness.load()))
     }
 
     private var trend: [(date: Date, kg: Double)] { WeightTrend.smooth(weights.map { (date: $0.date, kg: $0.kg) }) }
@@ -84,7 +85,8 @@ struct ProgressScreen: View {
 
     /// Waage und Essen getrennt (G-12), unabhängig davon, ob es einen Vorschlag gibt.
     private var weeklyFacts: WeeklyFacts? {
-        WeeklyFacts.make(weights: weights.map { (date: $0.date, kg: $0.kg) }, mealDates: meals.map(\.date))
+        WeeklyFacts.make(weights: weights.map { (date: $0.date, kg: $0.kg) }, mealDates: meals.map(\.date),
+                         incompleteDays: DayCompleteness.incompleteDays(DayCompleteness.load()))
     }
 
     /// Wochen-Abgleich: Ziel an das echte Gewicht anpassen (nur Vorschlag, der Nutzer entscheidet).
@@ -200,6 +202,13 @@ struct ProgressScreen: View {
                 .fixedSize(horizontal: false, vertical: true)
         } icon: {
             Image(systemName: "fork.knife")
+        }
+        // Als „nicht alles eingetragen“ markierte Tage zählen im Abgleich nicht (G-A3).
+        if facts.markedIncomplete > 0 {
+            Text(T("weekly.food.incomplete", facts.markedIncomplete))
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 

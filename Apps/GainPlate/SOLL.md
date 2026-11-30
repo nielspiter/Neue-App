@@ -606,7 +606,7 @@ unsere Tabelle beurteilt und den Markt zusätzlich selbst gescannt; beide Fassun
 Auftrag des Inhabers: Stärken der Branchenführer, die bisher nicht geplant waren, gehören ins Soll. Die folgenden Zeilen
 sind damit Teil des Solls. Der Stand wurde am Code des App-Zweigs geprüft.
 
-### Neu aufgenommen (war nie geplant) (10)
+### Neu aufgenommen (war nie geplant) (9)
 
 - **Sicherung für ein neues iPhone, ohne Konto**: Verschlüsselte Sicherungsdatei; Einträge, Gerichte, Gewichte und Einstellungen kommen auf dem neuen iPhone wieder an (G-A12. Bisher nur Tabelle (CSV), kein Wiedereinlesen)
 - **Amtliche deutsche Nährwert-Liste in der App**: Deutsche Grundwerte mit Herkunft auf dem iPhone, damit Suche und Werte auch ohne Netz gehen (Vorbild Fddb. Braucht Prüfung von Nutzungsrecht und Größe; bis dahin offene Liste übers Netz)
@@ -614,7 +614,6 @@ sind damit Teil des Solls. Der Stand wurde am Code des App-Zweigs geprüft.
 - **Echten Tagesbedarf aus Essen und Gewicht errechnen**: Aus Eingetragenem und Gewichtsverlauf den Bedarf schätzen, als ruhige Kurve zeigen und im Abgleich nutzen; bei dünner Datenlage: geschätzter Bedarf und keine Änderung (Vorbild MacroFactor. Heute rechnet der Abgleich nur mit dem Gewichtstrend gegen den Plan)
 - **Ziel sperren (mit Arzt oder Beratung vereinbart)**: Ein vereinbartes Ziel lässt sich sperren; der Abgleich überschreibt es nie (G-A4. Bisher nicht gebaut)
 - **Nach dem Zunehmen: Halten oder Pause**: „Gewicht halten“ oder „Ziel pausieren“ ohne neuen Fragebogen; die App drängt dann nicht weiter zum Auffüllen (G-A6. Bisher nicht gebaut)
-- **Ausschlüsse gelten überall (ohne Fleisch, Milch, Nüsse)**: Einmal wählen, gilt im Wochenplan, bei Auffüll-Ideen und Teller-Zugaben; Abneigungen werden nie vorgeschlagen (G-A19. Bisher gibt es gar keine Auswahl)
 - **Persönliche Appetit-Zeiten**: Nach einer Mahlzeit freiwillig „ging leicht“ oder „ging schwer“; nach einigen Tagen schlägt die App eine eigene Erinnerungszeit vor (G-A21. Später, nach G-A20)
 - **Bericht fürs Arztgespräch**: Eine Seite für den gewählten Zeitraum: Gewichtstrend, „wenig gegessen“ getrennt von „nicht notiert“; Fotos nur nach Auswahl (G-A11. Bisher nur Tabelle (CSV))
 - **Zahlenarme Ansicht**: Wahlweise „Mahlzeit notiert“ statt Zahlen, für alle, die das Zählen belastet (G-A13. Bisher nicht gebaut)
@@ -623,7 +622,7 @@ sind damit Teil des Solls. Der Stand wurde am Code des App-Zweigs geprüft.
 
 - **Portion mit dem Tiefensensor messen**: Später prüfen. Enger wird die Spanne zuerst über Rückfragen („Milch oder Wasser?“) und „gegessen statt serviert“ (Vorbild SnapCalorie. Keine Pflicht, ganz hinten in der Reihenfolge)
 
-### Teilweise gebaut (14)
+### Teilweise gebaut (12)
 
 - **Zwei Wege: Muskeln aufbauen oder wenig Appetit**: Gleich am Anfang wählen: „Muskeln aufbauen“ oder „wenig Appetit, Gewicht zurückgewinnen“; beim zweiten Weg und bei Warnzeichen steigt das Ziel nie von selbst (G-A5. Fragen nach Ziel und Appetit gebaut; eigener Weg „Gewicht zurückgewinnen“ fehlt)
 - **Eintrag auf anderen Tag legen, mehrere verschieben**: Datum und Uhrzeit am Eintrag ändern; nach Mitternacht fragt die App „zu gestern?“; mehrere Einträge kopieren oder verschieben, mit Rückgängig (G-A10. Datum und Uhrzeit je Eintrag änderbar; „zu gestern?“, mehrere auf einmal und Rückgängig fehlen)
@@ -632,15 +631,13 @@ sind damit Teil des Solls. Der Stand wurde am Code des App-Zweigs geprüft.
 - **Gleiche Mahlzeit, gleiches Ergebnis**: Feste Rechenregel, Wiederholung gemessen (Mit dem Testmodell gemessen (575 bis 580 kcal); mit dem endgültigen Modell offen)
 - **Gegessen statt serviert**: Nach dem Foto: „alles“, „etwa die Hälfte“ oder „Rest fotografieren“; nur das Gegessene zählt (G-A1. Portions-Regler („mehr oder weniger gegessen?“) deckt einen Teil; Frage und Rest-Foto fehlen)
 - **Eigenes Produkt bei unbekanntem Strichcode**: Etikett fotografieren oder Werte tippen, privat speichern; beim nächsten Scan kommt genau dieses Produkt (G-A8. Etikett lesen gebaut, gilt aber nur für den einen Eintrag; Speichern zum Strichcode fehlt)
-- **Fehlender Tag ist nie null**: Vor dem Abgleich: „War der Tag vollständig eingetragen?“; nicht Eingetragenes zählt nie als „nichts gegessen“; zu wenige brauchbare Tage: Ziel bleibt (G-A3. Abgleich nutzt nur Gewichte und schweigt bei zu wenigen; Durchschnitt zählt nur eingetragene Tage (Test). Frage nach vollständigen Tagen fehlt)
 - **Kalorien und Eiweiß zuerst, Fett und Kohlenhydrate dahinter**: Ring mit Kalorien und Eiweiß vorn, Fett und Kohlenhydrate in den Details (Kalorien und Eiweiß stehen zuerst; Fett und Kohlenhydrate noch auf derselben Karte statt in den Details)
 - **Rezepte „viel Energie, kleine Portion“**: Gerichte und Auffüll-Ideen mit vielen Kalorien (Bisher 12 feste Gerichte und 10 Auffüll-Ideen)
 - **Serie und Abzeichen**: Serie abschaltbar, zeigt nie einen Verlust, wird nie verkauft (Serie ohne Strafe gebaut; Ausschalten fehlt)
 - **Erinnerung zur Essenszeit und zum Wiegen**: Uhrzeit frei wählbar, leise, pausierbar, nie mehrere Mahnungen; der Text nennt die fehlende Menge („15 Uhr: 400 kcal fehlen noch“); Wiegen wöchentlich (G-A20. Gebaut: aus, bis man sie einschaltet; dann feste Zeiten 13 und 19:30 Uhr mit festem Text, Wiegen montags. Fehlt: eigene Uhrzeit, Pause, fehlende Menge)
-- **Schutz greift überall**: Bei Hinweis auf Essstörung pausieren Erinnerungen, Auffüll-Vorschläge und jede Zielsteigerung (G-A18. Heute: nie „weniger“ im Abgleich, Hilfe-Karte; Erinnerungen, Vorschläge und Steigerung laufen weiter)
 - **„Heute geht nur wenig“**: Höchstens zwei kleine Vorschläge nach klein, kalt, weich, trinkbar oder ohne Kochen, aus eigenen gut vertragenen Speisen; „heute nichts vorschlagen“ gleichwertig (G-A2. Vorbild BulkMate, Klyo. Bei kleinem Appetit kommt Trinkbares zuerst (feste Liste); eigene Speisen und „heute nichts vorschlagen“ fehlen)
 
-### Gebaut, Prüfung am iPhone oder Bau-Lauf offen (13)
+### Gebaut, Prüfung am iPhone oder Bau-Lauf offen (17)
 
 - **Eigenes Gesicht (Farbe, Aufbau)**: Eigene Akzentfarbe, eigener Aufbau, Apple-Niveau (Urteil von Niels am iPhone steht aus)
 - **Foto-Ergebnis in Sekunden**: Ergebnis in wenigen Sekunden, gemessen am ältesten unterstützten iPhone (G-A15. Im Simulator 20 bis 29 Sekunden bis ins Tagebuch; Messung am ältesten iPhone fehlt)
@@ -655,6 +652,10 @@ sind damit Teil des Solls. Der Stand wurde am Code des App-Zweigs geprüft.
 - **Preis im Jahr**: 30,99 € (Wie im Monat)
 - **Nach Testende ohne Abo bleibt alles lesbar**: Ohne Abo bleiben Tagebuch, Export und Löschen offen; das Abo schaltet nur neue Auswertungen frei (G-A17. Im Code sperrt nur die Auswertung; Test für die Zeit nach dem Testende fehlt, Kauf nur am iPhone prüfbar)
 - **„Mach aus diesem Teller 200 kcal mehr“**: Unter jedem Ergebnis Zugaben mit Zahl (Öl, Käse, Nüsse), passend zum Gericht, mit einem Tipp dazu eingetragen (Gebaut auf der Ergebnis-Seite, mit Test; CI-Lauf steht aus. In dieser Verbindung bei keinem belegt)
+- **Fehlender Tag ist nie null**: Vor dem Abgleich: „War der Tag vollständig eingetragen?“; nicht Eingetragenes zählt nie als „nichts gegessen“; zu wenige brauchbare Tage: Ziel bleibt (G-A3. Gebaut 30.11., Bau-Lauf offen: Tage ohne Eintrag sind unbekannt, nie 0 kcal. Hat gestern Einträge, aber weniger als die Hälfte des Ziels, fragt „Heute“ einmal ruhig „War gestern vollständig eingetragen?“ (Ja / Nein, nicht alles); in Schutzfällen nie. „Nicht alles“ zählt im Wochen-Abgleich nicht als brauchbarer Tag, mit zu wenigen brauchbaren Tagen bleibt das Ziel; im Tagebuch steht der Tag als „nicht alles eingetragen“. Antworten nur auf dem iPhone. Tests `testDaysMarkedIncompleteDoNotCountAndTheGoalStays`, `testAskOnceWhetherYesterdayWasCompletelyLogged`)
+- **Schutz greift überall**: Bei Hinweis auf Essstörung pausieren Erinnerungen, Auffüll-Vorschläge und jede Zielsteigerung (G-A18. Gebaut 30.11., Bau-Lauf offen: In jedem Schutzfall fragt die App nach der ersten Mahlzeit nicht von sich aus nach Erinnerungen; selbst eingeschaltete Erinnerungen haben einen ruhigen Text ohne Zahl und ohne „was dir noch fehlt“, auch nachträglich, wenn ein neuer Fragebogen den Schutzfall ändert; keine Auffüll-Ideen und kein neues Ziel (wie G-14). Regel in `Protection.reminderKey` und `Protection.offersReminders`. Test `testRemindersStayCalmAndAreNotOfferedInProtectionCases`)
+- **Ausschlüsse gelten überall (ohne Fleisch, Milch, Nüsse)**: Einmal wählen, gilt im Wochenplan, bei Auffüll-Ideen und Teller-Zugaben; Abneigungen werden nie vorgeschlagen (G-A19. Gebaut 30.11., Bau-Lauf offen: im Profil „Das esse ich nicht“ (kein Fleisch, kein Fisch, keine Milchprodukte, kein Gluten, keine Nüsse, keine Eier); gilt im Wochenplan (auch für getauschte Gerichte; ohne passendes Gericht fällt der Platz weg), bei der Idee auf „Heute“ und bei „Teller aufwerten“ (neutraler Ersatz Öl oder Avocado). Bleibt bei „Plan neu erstellen“. Abneigungen gegen einzelne Lebensmittel fehlen noch. Test `testExclusionsApplyToWeekPlanFillUpIdeasAndPlateBoosts`)
+- **Herkunft je Wert, kurz an jedem Eintrag**: Im Tagebuch und auf „Heute“ steht je Eintrag kurz, woher die Zahl kommt: „Foto-Schätzung · mittel“, „Etikett“, „Liste“, „Packung“, „eigener Wert“; kommen Kalorien und Eiweiß verschieden her, stehen beide da („kcal: eigener Wert · Eiweiß: Foto-Schätzung“). Die lange Fassung bleibt in der Einzelansicht (G-A7. Gebaut 30.11., Bau-Lauf offen. Test `testOriginIsShownPerValue`)
 
 ## Schutzfälle (G-14)
 

@@ -23,6 +23,8 @@ struct TodayNextStepCard: View {
     /// Schutzfall aus dem Plan; `.none` zeigt die normale Karte.
     var protection: Protection = .none
 
+    /// „Das esse ich nicht“ aus dem Profil: nie als Idee vorschlagen (G-A19).
+    @AppStorage(FoodExclusion.storageKey) private var exclusionsRaw = ""
     @State private var ideaIndex = 0
     @State private var showHelp = false
     @State private var booked: BookedEntry?
@@ -83,7 +85,8 @@ struct TodayNextStepCard: View {
         }
         let ideas = FillUpFood.ranked(remainingKcal: kcalTarget - totals.kcal,
                                       remainingProtein: proteinTarget - totals.protein,
-                                      appetite: appetite)
+                                      appetite: appetite,
+                                      excluding: FoodExclusion.decode(exclusionsRaw))
         if let food = NextStepState.idea(ideas, index: ideaIndex) {
             Divider()
             Text(T("nextcard.idea")).font(.caption.weight(.semibold)).foregroundStyle(.secondary)

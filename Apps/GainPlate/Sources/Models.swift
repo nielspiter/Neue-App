@@ -135,6 +135,48 @@ extension Meal {
         }
     }
 
+    /// Herkunft eines einzelnen Werts (G-A7): Kalorien und Eiweiß können verschieden herkommen, z. B. Kalorien
+    /// selbst eingetragen, Eiweiß noch vom Foto geschätzt.
+    enum ValueOrigin: String {
+        case photoEstimate, textEstimate, package, label, list, own, confirmed, recipe
+
+        /// Kurz für Zeilen: „Foto-Schätzung“, „Etikett“, „Liste“, „eigener Wert“ …
+        var short: String { T("origin.short.\(rawValue)") }
+    }
+
+    private var baseValueOrigin: ValueOrigin {
+        switch origin {
+        case .photo: return .photoEstimate
+        case .text: return .textEstimate
+        case .package: return .package
+        case .label: return .label
+        case .list: return .list
+        case .own: return .own
+        case .recipe: return .recipe
+        }
+    }
+
+    /// Woher die Kalorienzahl kommt. Selbst geändert: bestätigt.
+    var kcalOrigin: ValueOrigin { confirmed ? .confirmed : baseValueOrigin }
+
+    /// Woher die Eiweißzahl kommt. Bestätigte Kalorien machen die ganze Mahlzeit fest (bestätigt); bei einer Schätzung
+    /// mit gleichen Enden der gespeicherten Spanne hat der Nutzer das Eiweiß selbst eingetragen (eigener Wert).
+    var proteinOrigin: ValueOrigin {
+        if confirmed { return .confirmed }
+        if (origin == .photo || origin == .text) && proteinHigh > 0 && proteinLow == proteinHigh { return .own }
+        return baseValueOrigin
+    }
+
+    /// Kurze Herkunft je Wert für Zeilen im Tagebuch und auf „Heute“: „Foto-Schätzung · mittel“, „Etikett“,
+    /// oder bei verschiedener Herkunft „kcal: eigener Wert · Eiweiß: Foto-Schätzung“.
+    var originShort: String {
+        let kcal = kcalOrigin
+        let protein = proteinOrigin
+        guard kcal == protein else { return T("origin.short.split", kcal.short, protein.short) }
+        if isEstimate { return T("origin.short.withLevel", kcal.short, Confidence(confidence).title) }
+        return kcal.short
+    }
+
     var originSymbol: String {
         if confirmed { return "person.fill.checkmark" }
         switch origin {

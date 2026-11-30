@@ -31,6 +31,8 @@ struct MealResultView: View {
     @State private var askReminder = ScreenshotSupport.asksReminder
     @AppStorage("gain.reminders.asked") private var remindersAsked = false
     @AppStorage("gain.reminders.meals") private var mealReminders = false
+    /// „Das esse ich nicht“ aus dem Profil: nie als Zugabe vorschlagen (G-A19).
+    @AppStorage(FoodExclusion.storageKey) private var exclusionsRaw = ""
 
     private var confidence: Confidence { Confidence(analysis.confidence) }
     /// Angezeigte Stufe, passend zur Breite der Spanne (gemischte Gerichte eine Stufe tiefer).
@@ -338,7 +340,8 @@ struct MealResultView: View {
     }
 
     private var boostOptions: [PlateBoost] {
-        PlateBoost.suggestions(for: [analysis.mealName] + analysis.items.map(\.name))
+        PlateBoost.suggestions(for: [analysis.mealName] + analysis.items.map(\.name),
+                               excluding: FoodExclusion.decode(exclusionsRaw))
     }
 
     /// Feste Zugaben zum Teller, mit einem Tipp dazu; die Schätzung des Fotos bleibt unverändert.
@@ -436,7 +439,7 @@ struct MealResultView: View {
                         Button(T("rem.ask.yes")) {
                             remindersAsked = true
                             Task {
-                                mealReminders = await MealReminders.set(true)
+                                mealReminders = await MealReminders.set(true, plan: planStore.plan)
                                 scan.close()
                             }
                         }
@@ -513,7 +516,8 @@ struct MealResultView: View {
             celebrate = true
         }
         Achievements.evaluate(context: context, badges: badges, plan: planStore.plan)
-        if isFirstMeal && !remindersAsked {
+        // In einem Schutzfall fragt GainPlate nicht von sich aus nach Erinnerungen (G-A18).
+        if isFirstMeal && !remindersAsked && Protection.offersReminders(plan: planStore.plan) {
             withAnimation(.snappy) { askReminder = true }
             return
         }

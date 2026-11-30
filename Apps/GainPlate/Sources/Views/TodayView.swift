@@ -56,6 +56,8 @@ struct TodayView: View {
                                           appetite: planStore.plan?.appetite, streak: streak, onScan: onScan,
                                           protection: Protection(plan: planStore.plan))
                         FrequentMealsRow(meals: meals)
+                        // G-A3: einmal ruhig fragen, ob gestern vollständig eingetragen ist (sonst unsichtbar).
+                        YesterdayCheckCard(meals: meals)
                     }
                     goalCard
                     // Wochenplan ist ein Essens-Vorschlag: in Schutzfällen nicht auf „Heute“ (G-14).
