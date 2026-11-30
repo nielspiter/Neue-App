@@ -56,10 +56,14 @@ Gespeichert wird nur auf dem iPhone. Zur Auswertung werden Foto und die hier gen
 | App-Sprache (z. B. `de`) | mit dem Foto | wie oben | Antwort in der richtigen Sprache |
 | Region (z. B. `DE`) | mit dem Foto | wie oben | übliche Bezeichnungen auf Etiketten |
 | Geräte-Kennung (zufällig, nur für diese App) | mit dem Foto | nur der Vermittler | Missbrauchsschutz (Anfragen je Gerät begrenzen), wird nicht gespeichert |
+| Rückfrage zu einer Zutat: deine Frage und eine Zusammenfassung der Zutat (gedruckter Text, Name, E-Nummer, ob die Herkunft angegeben ist, Produktname, Ausschnitt der gelesenen Liste; zusammen höchstens 2.000 Zeichen), **kein Foto** | nur wenn du bei einer Zutat auf „Nachfragen“ tippst und fragst | eigener Vermittler, Rezept `halal-frage`, dann der KI-Dienst | Antwort zur Zutat; ändert die Einstufung nicht |
+| App-Sprache, Region, Geräte-Kennung | mit jeder Rückfrage | wie oben | wie oben |
 
-**Nie übertragen:** das Prüfprofil (Religion bzw. Ernährungsweise, Strenge), Regal, Herstellerfragen, eigene
+**Nie übertragen:** das Prüfprofil (Religion bzw. Ernährungsweise, Strenge, eigene Wahl bei strittigen Punkten), die Einstufung (sie verriete das Profil), Regal, Herstellerfragen, eigene
 Korrekturen. Das Urteil entsteht auf dem Gerät aus Tabelle und Profil. Der Vermittler speichert nichts und schreibt
 keine Fotos in Fehlerprotokolle; der KI-Dienst nutzt die Daten nicht zum Training und kann Anfragen kurz vorhalten.
+
+**Beleg (A17):** `Tests/DataSheetTests.swift` fängt jede Anfrage im Test ab und vergleicht sie Feld für Feld mit dieser Tabelle (Foto-Prüfung ohne Zusammenhang; Nachfragen ohne Foto, ohne Profil, ohne Einstufung).
 Am gebauten Stand noch zu prüfen (Messlatte 3.0 Punkt 4): kein Aufruf vor der Zustimmung, keiner nach Ablehnung,
 keine Ortsangaben im übertragenen Foto. Bis dahin gilt A17 als „teilweise“.
 
@@ -93,11 +97,13 @@ dass Spurenfrei oder Bauchgefühl Zutatenklar-Inhalte übernehmen:
   `Sources/Models.swift`; dafür als Baustein ein allgemeiner Typ mit App-eigener Liste der Punkte.
 - **Abgleich auf dem Gerät:** Tabelle mit Stand und Ablaufdatum, Regeln mit drei Stufen, „nicht ganz lesbar heißt
   höchstens fraglich“, abgelaufene Tabelle gibt keine Entwarnung. Heute: `Lexicon.swift`, `Rules.swift`.
-- **Verlauf / Regal:** Liste aller Prüfungen nach Stufe, Merken, Suche, Kennzahlen, Export als Text, einzelnes
-  Ergebnis teilen. Heute: `ShelfView.swift` mit `ShelfExport`.
+- **Verlauf / Regal:** Liste aller Prüfungen nach Zustand (passt, fraglich, nicht vollständig gelesen, passt nicht;
+  `CheckStatus` in `Rules.swift`), Packungsbild, Merken, Suche, Kennzahlen, Export als Text, einzelnes Ergebnis als
+  Bildkarte oder Text teilen (`ShareCard`), Einkaufsliste aus gemerkten Produkten (`ShoppingListView`), schon
+  geprüftes Produkt am Namen wiedererkennen (`ScanResultScreen.earlier`). Heute: `ShelfView.swift` mit `ShelfExport`.
 - **Herstellerfrage:** fertige Frage aus den offenen Punkten, Erinnerung nach 7 Tagen, Antwort eintragen und neu
   abgleichen. Heute: `MakerQuestion` in `Rules.swift`, `AskMakerSheet`.
-- **Nachfragen zum Ergebnis** (noch nicht gebaut): Frage zu einer Zutat, nur Zutatentext und Frage werden gesendet,
+- **Nachfragen zum Ergebnis** (gebaut, Rezept `halal-frage`, echte Antworten noch ungetestet): Frage zu einer Zutat, nur Zutatentext und Frage werden gesendet,
   nie das Profil, ändert die Stufe nicht.
 Vorgehen: Erst nach Wiederwert, Rotstift und GainPlate; dann die Teile ohne App-Texte und ohne App-Tabelle schneiden
 und als Vorschlag an den Kern-Strang geben (Kern ändern nur dort).

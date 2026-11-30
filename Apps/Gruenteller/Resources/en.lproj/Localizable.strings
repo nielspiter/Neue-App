@@ -149,7 +149,7 @@
 "supp.today" = "Supplements today";
 "supp.weekly.done" = "Weekly dose taken this week";
 "supp.weekly.open" = "Weekly dose still open";
-"detail.avg" = "On average %@ per day, target %@";
+"detail.avg" = "On average %@ a day, estimated from photos and entries. Target %@";
 "detail.why" = "Why it matters";
 "detail.sources" = "Good vegan sources";
 "detail.blood" = "Only blood tests show whether you are really low. Have them checked regularly by your doctor.";
@@ -175,6 +175,11 @@
 "result.strong.none" = "A light plate";
 "result.weak" = "Barely any: %@";
 "vegan.ok" = "Looks vegan";
+"row.uncertain" = "rough estimate";
+"plan.free" = "Your first %d photos are free, no subscription needed";
+"amount.span" = "about %@ %@";
+"export.source.photo" = "estimated from photo";
+"export.source.table" = "calculated from table";
 "vegan.unsure" = "Please check if everything is vegan";
 "vegan.not" = "Probably contains animal products";
 "vegan.check" = "Only an estimate from the photo. The ingredient list or asking brings certainty.";
@@ -433,3 +438,4 @@
 "quick.when" = "When";
 "journey.share.text" = "Share as text";
 "journey.share.csv" = "Export as spreadsheet (CSV)";
+"week.uncertain" = "%d of %d plates only roughly estimated, so the lights are rough too";

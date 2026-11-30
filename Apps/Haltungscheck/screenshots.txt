@@ -9,6 +9,13 @@
 7-uebung-waehlen -shotStage 2 -seedDemo YES -showPicker YES
 8-profil -shotStage 2 -seedDemo YES -startTab profile
 9-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+4b-nicht-beurteilbar -shotStage 2 -seedDemo YES -shotView notjudge
+4c-nur-figur -shotStage 2 -seedDemo YES -shotView figure
+4d-schmerz-hinweis -shotStage 2 -seedDemo YES -shotView pain
+4e-selbstausloeser -shotStage 2 -seedDemo YES -shotView timer
+3c-training-groesste-schrift -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+4f-ergebnis-groesste-schrift -shotStage 2 -seedDemo YES -shotView result -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+6b-verlauf-groesste-schrift -shotStage 2 -seedDemo YES -startTab progress -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
 10-training-dunkel -shotStage 2 -seedDemo YES -startTab train
 light

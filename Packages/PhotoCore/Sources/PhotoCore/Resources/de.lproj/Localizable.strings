@@ -91,7 +91,7 @@
 "settings.getPremium" = "Premium freischalten";
 "settings.privacy" = "Datenschutz";
 "settings.privacy.title" = "Fotos nur zur Auswertung, Ergebnisse nur hier";
-"settings.privacy.body" = "Kein Konto, keine Cloud. Ein Foto wird nur zur Auswertung an den KI-Dienst %@ übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der Dienst kann Anfragen kurz vorhalten. Ergebnisse und Verlauf liegen nur auf diesem iPhone.";
+"settings.privacy.body" = "Kein Konto, keine Cloud. Ein Foto wird nur zur Auswertung an den KI-Dienst %@ übertragen und von uns nicht gespeichert. Der Dienst nutzt solche Anfragen nach seinen Bedingungen nicht zum Training und kann sie kurz vorhalten. Ergebnisse und Verlauf liegen nur auf diesem iPhone.";
 "settings.delete" = "Alle Daten löschen";
 "settings.delete.confirmTitle" = "Wirklich alles löschen?";
 "settings.delete.confirm" = "Alles löschen";
@@ -113,6 +113,8 @@
 "discovery.cancel" = "Abbrechen";
 "paywall.col.free" = "Gratis";
 "paywall.col.premium" = "Premium";
+"paywall.trialNote.ask" = "Wenn du Mitteilungen erlaubst, erinnern wir dich an Tag %d, bevor der Gratis-Test endet.";
+"trial.reminder.detail.ask" = "Wenn du Mitteilungen erlaubst, erinnern wir dich, dass der Test bald endet.";
 "paywall.trialNote" = "Wir erinnern dich an Tag %d per Mitteilung, bevor der Gratis-Test endet.";
 "paywall.pending.title" = "Kauf wartet auf Freigabe";
 "paywall.pending.message" = "Sobald der Kauf freigegeben ist, wird Premium automatisch aktiv.";
@@ -178,8 +180,9 @@
 "settings.cancel.helpFree" = "Du hast gerade kein Abo, dir wird nichts abgebucht. Abos schließt und kündigst du immer direkt bei Apple: iPhone-Einstellungen, dein Name, Abonnements.";
 "settings.consent.withdraw" = "Zustimmung zur Auswertung durch %@ zurücknehmen";
 "settings.consent.none" = "Keine Zustimmung zur Auswertung durch %@. Vor dem nächsten Foto wirst du gefragt.";
-"capture.private" = "Foto wird nur zur Auswertung übertragen, von uns nicht gespeichert und nicht zum Training verwendet. Ergebnisse bleiben auf deinem iPhone.";
+"capture.private" = "Foto wird nur zur Auswertung übertragen und von uns nicht gespeichert. Der KI-Dienst nutzt es nach seinen Bedingungen nicht zum Training und kann es kurz vorhalten.";
 "onboarding.price" = "Gratis-Auswertungen zum Start: %1$d. Premium danach %2$@ pro %3$@, jederzeit kündbar. Vorher wird nichts abgebucht.";
+"onboarding.price.trial" = "Gratis-Auswertungen zum Start: %1$d. Premium: %4$d Tage gratis testen, danach %2$@ pro %3$@, jederzeit kündbar. Vorher wird nichts abgebucht.";
 "onboarding.price.free" = "Gratis-Auswertungen zum Start: %d. Den Preis für Premium siehst du, bevor irgendetwas abgebucht wird.";
 "capture.switch" = "Kamera wechseln";
 "paywall.fine.sample" = "Beispielpreise, nur für Bildschirmfotos.";
@@ -203,8 +206,8 @@
 "paywall.fine.pack" = "Einmalige Zahlung von %1$@ für %2$d Auswertungen. Kein Abo, kein Ablaufdatum. Das Paket gilt auf diesem iPhone und lässt sich nicht auf ein anderes Gerät übertragen.";
 "settings.paidLeft" = "Gekaufte Auswertungen übrig";
 "settings.passUntil" = "Zugang bis %@. Er endet von selbst.";
-"consent.keep.title" = "Nicht gespeichert, nicht zum Training";
-"consent.keep.detail" = "Wir speichern dein Foto nicht. Der KI-Dienst kann Anfragen kurz vorhalten, um Missbrauch zu erkennen.";
+"consent.keep.title" = "Von uns nicht gespeichert";
+"consent.keep.detail" = "Wir speichern dein Foto nicht. Der KI-Dienst nutzt Anfragen nach seinen Bedingungen nicht zum Training und kann sie kurz vorhalten, um Missbrauch zu erkennen.";
 "capture.reference.hide" = "Vorlage ausblenden";
 "capture.reference.show" = "Vorlage einblenden";
 "capture.moreShots" = "Weitere Fotos";
@@ -233,7 +236,7 @@
 "consent.stays.title" = "Auf deinem iPhone bleiben Ergebnisse und Verlauf";
 "consent.stays.lead" = "Ohne Konto. Deine Zustimmung nimmst du jederzeit im Profil zurück.";
 "consent.details" = "Mehr dazu";
-"consent.details.text" = "Mitgeschickt wird nur, was die Auswertung braucht, zum Beispiel deine Angaben zum Foto. Die Übertragung dient allein der Auswertung, nicht dem Training der KI. Wie lange der Dienst Anfragen vorhält, steht in seinem Datenschutz.";
+"consent.details.text" = "Mitgeschickt wird nur, was die Auswertung braucht, zum Beispiel deine Angaben zum Foto. Die Übertragung dient allein der Auswertung; nach den Bedingungen des Dienstes werden Anfragen nicht zum Training der KI genutzt. Wie lange der Dienst Anfragen vorhält, steht in seinem Datenschutz.";
 "price.proceeds" = "Dir bleiben %@";
 "price.proceeds.open" = "Dir bleiben %@, Porto noch offen";
 "redact.title" = "Vor dem Senden schwärzen";
@@ -242,9 +245,32 @@
 "redact.next" = "Nächstes Foto";
 "redact.send" = "So senden";
 "redact.private" = "Geschwärzt wird auf deinem iPhone. Gesendet und gespeichert wird nur das geschwärzte Foto.";
+"redact.outgoing.show" = "So geht es hinaus";
+"redact.outgoing.title" = "So geht es hinaus";
+"redact.outgoing.hint" = "Genau dieses Bild verlässt dein iPhone: geschwärzt, verkleinert und ohne Ortsangaben oder Kameradaten.";
+"redact.outgoing.facts" = "%1$@ Pixel · %2$@ · ohne Ortsangaben";
+"redact.outgoing.photo" = "Foto %d, so wie es gesendet wird";
 "redact.bar" = "Schwarzer Balken";
 "redact.bar.hint" = "Doppeltippen entfernt den Balken";
 "onboarding.skip" = "Überspringen";
 "onboarding.multiple" = "Mehrere möglich";
 "settings.help" = "Hilfe";
 "settings.restartIntro" = "Begrüßung neu starten";
+
+/* Zustand eines Ergebnisses (offen, bestätigt, ungeklärt) */
+"state.open" = "Noch offen";
+"state.confirmed" = "Bestätigt";
+"state.unclear" = "Ungeklärt";
+"state.tally.none" = "Noch keine Einträge";
+"state.tally.settled" = "%d Einträge, alle bestätigt";
+"state.tally.mixed" = "%1$d Einträge, %2$d bestätigt, %3$d noch offen";
+"state.tally.sumNote" = "enthält %d noch offene";
+
+/* Familien-Baustein Verkaufen */
+"stack.status.toCheck" = "Angaben prüfen";
+"stack.status.ready" = "Inserat fertig";
+"stack.status.online" = "Online";
+"stack.status.sold" = "Verkauft";
+"price.approx" = "ca. %@";
+"capture.level.ok" = "Gerade";
+"capture.level.tilt" = "%d° schief";

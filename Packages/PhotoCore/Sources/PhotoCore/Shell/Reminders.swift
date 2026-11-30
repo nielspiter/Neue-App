@@ -12,6 +12,24 @@ public enum Reminders {
         return settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional
     }
 
+    /// Wie sicher eine Erinnerung zugesagt werden kann.
+    public enum Promise: Sendable {
+        /// Mitteilungen sind erlaubt: Die Erinnerung kommt.
+        case sure
+        /// Noch nicht gefragt: Die Erinnerung kommt nur, wenn der Nutzer Mitteilungen erlaubt.
+        case ifAllowed
+        /// Mitteilungen sind abgelehnt: nichts zusagen.
+        case none
+    }
+
+    public static func promise() async -> Promise {
+        switch await UNUserNotificationCenter.current().notificationSettings().authorizationStatus {
+        case .authorized, .provisional, .ephemeral: return .sure
+        case .notDetermined: return .ifAllowed
+        default: return .none
+        }
+    }
+
     /// Täglich zur gleichen Uhrzeit.
     public static func scheduleDaily(id: String, hour: Int, minute: Int, title: String, body: String) async {
         let content = UNMutableNotificationContent()

@@ -11,6 +11,7 @@ struct DiscoverView: View {
     let onFlea: () -> Void
     let onCollection: () -> Void
     var onFurniture: () -> Void = {}
+    var onMark: () -> Void = {}
 
     private var totals: Valuation.Totals { Valuation.totals(of: finds) }
 
@@ -22,20 +23,26 @@ struct DiscoverView: View {
                         .font(theme.font(.title3))
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
+                    // Genau ein Aufnahme-Knopf, fest im Inhalt (kein schwebender Knopf über Kacheln).
+                    Button(action: onScan) {
+                        Label(T("scan.button"), systemImage: "camera.fill")
+                    }
+                    .buttonStyle(.primary)
                     cabinet
                     nextCheck
                     HStack(spacing: 12) {
-                        ModeTile(title: T("home.mode.scan"), detail: T("home.mode.scan.d"), symbol: "magnifyingglass", action: onScan)
                         ModeTile(title: T("home.mode.flea"), detail: T("home.mode.flea.d"), symbol: "cart.fill", action: onFlea)
+                        ModeTile(title: T("collection.furniture"), detail: T("home.mode.furniture.short"), symbol: "chair.lounge.fill", action: onFurniture)
                     }
-                    furnitureTile
+                    ModeTile(title: T("home.mode.mark"), detail: T("home.mode.mark.d"), symbol: "seal.fill", action: onMark)
                     if !finds.isEmpty { recent }
                 }
                 .padding(.horizontal, 20)
-                .padding(.bottom, 96)
+                .padding(.bottom, 24)
             }
             .screenBackground()
             .navigationTitle("Fundwert")
+            .solidHeader()
             .toolbar {
                 if !core.purchases.hasAccess {
                     ToolbarItem(placement: .topBarTrailing) {
@@ -44,28 +51,6 @@ struct DiscoverView: View {
                 }
             }
         }
-    }
-
-    /// Bereich Möbel als breite Kachel: eigene Frage „behalten, herrichten oder verkaufen?“.
-    private var furnitureTile: some View {
-        Button(action: onFurniture) {
-            HStack(spacing: 14) {
-                Image(systemName: "chair.lounge.fill")
-                    .font(.title2).foregroundStyle(theme.onAccent)
-                    .frame(width: 48, height: 48)
-                    .background(AppRecipe.brass, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(T("home.mode.furniture")).font(theme.heading(.headline)).foregroundStyle(.primary)
-                    Text(T("home.mode.furniture.d")).font(theme.font(.footnote)).foregroundStyle(.secondary)
-                        .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-                }
-                Spacer(minLength: 0)
-                Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(.tertiary)
-            }
-            .padding(16)
-            .cardSurface()
-        }
-        .buttonStyle(.plain)
     }
 
     /// Vitrine: Gesamtwert als Spanne, in Messing auf Ochsenblut.
@@ -133,8 +118,6 @@ struct DiscoverView: View {
                     Text(T("next.label")).font(theme.font(.caption, weight: .bold)).foregroundStyle(AppRecipe.brass)
                     Text(T("next.first.title")).font(theme.heading(.headline))
                     Text(T("next.first.body")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                    Button(action: onScan) { Label(T("scan.button"), systemImage: "magnifyingglass") }
-                        .buttonStyle(.primary)
                 }
             }
         }

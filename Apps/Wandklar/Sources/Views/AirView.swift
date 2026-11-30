@@ -24,6 +24,8 @@ struct AirView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
+                    // Die Frage des Augenblicks zuerst, der feste Plan darunter.
+                    airNowCard
                     planCard
                     if active { todayCard }
                     climateCard
@@ -108,6 +110,23 @@ struct AirView: View {
         }
     }
 
+    /// „Bringt Lüften jetzt etwas?“ aus dem letzten Innenwert und den Außenwerten.
+    private var airNowCard: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 12) {
+                if let latest = readings.first {
+                    OutsideCheck(insideTemperature: latest.temperature, insideHumidity: latest.humidity)
+                } else {
+                    Text(T("air.outside.title")).font(theme.font(.subheadline, weight: .bold))
+                    Text(T("air.now.empty")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Button { showReading = true } label: { Label(T("air.add"), systemImage: "plus") }
+                        .buttonStyle(.secondary)
+                }
+            }
+        }
+    }
+
     private var climateCard: some View {
         ReportCard(title: T("air.climate")) {
             if let latest = readings.first {
@@ -134,8 +153,6 @@ struct AirView: View {
                       systemImage: "target")
                     .font(theme.font(.subheadline, weight: .semibold))
                     .fixedSize(horizontal: false, vertical: true)
-                Divider()
-                OutsideCheck(insideTemperature: latest.temperature, insideHumidity: latest.humidity)
             } else {
                 Text(T("air.climate.empty")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -264,7 +281,9 @@ private struct OutsideCheck: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(T("air.outside.title")).font(theme.font(.subheadline, weight: .bold))
+            Text(T("air.outside.title")).font(theme.heading(.title3))
+            Text(T("air.now.inside", insideHumidity.whole, insideTemperature.oneDecimal))
+                .font(theme.font(.footnote)).foregroundStyle(.secondary)
             Stepper(value: $outsideTemperature, in: -20...40) {
                 KeyValueRow(T("air.outside.temp"), value: "\(outsideTemperature) °C", systemImage: "thermometer.medium")
             }

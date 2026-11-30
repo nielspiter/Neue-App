@@ -4,9 +4,9 @@
 "tab.items" = "Teile";
 "tab.earnings" = "Einnahmen";
 "tab.profile" = "Profil";
-"q.welcome.title" = "Ein Foto. Preis und Inserat.";
+"q.welcome.title" = "Ein Foto. Fertiges Inserat.";
 "q.welcome.sub" = "Für Vinted, Kleinanzeigen und eBay. Du entscheidest, wo du einstellst.";
-"q.welcome.b1" = "Marke, Zustand und geschätzte Preisspanne";
+"q.welcome.b1" = "Marke, Zustand und eine grobe Preis-Orientierung";
 "q.welcome.b2" = "Fertiger Text für dein Inserat";
 "q.welcome.b3" = "Kein Konto. Das Foto wird zur Auswertung übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Mit dem Foto gehen nur Sprache, Land und deine Antworten zu Marktplätzen und Ziel mit";
 "q.markets.title" = "Wo verkaufst du schon?";
@@ -90,7 +90,7 @@
 "plan.broken.body" = "Lösche dieses Teil und fotografiere es neu.";
 "plan.header.sold" = "Verkauft für %@";
 "plan.header.asking" = "Inseriert für %1$@ bei %2$@";
-"plan.header.estimate" = "Geschätzt %@";
+"plan.header.estimate" = "Grobe Orientierung: etwa %@";
 "plan.s1.title" = "Preis festlegen";
 "plan.s1.detail" = "Wähle Plattform und Tempo, wir schlagen den Inseratspreis vor.";
 "plan.s1.action" = "Für %@ inserieren";
@@ -144,10 +144,10 @@
 "profile.goal" = "Sparziel";
 "profile.redo" = "Begrüßung neu starten";
 "profile.independent" = "Wiederwert ist unabhängig und nicht mit Vinted, Kleinanzeigen oder eBay verbunden. Alle Preise sind Schätzungen.";
-"paywall.headline" = "Mach deinen Schrank zu Geld";
-"paywall.sub" = "3 Teile gratis bewerten. Bewertete Teile, Inserate und Fahrplan bleiben auch ohne Abo erhalten.";
-"paywall.b.scans" = "Teile bewerten";
-"paywall.b.markets" = "Einschätzung je Marktplatz";
+"paywall.headline" = "Schneller zum fertigen Inserat";
+"paywall.sub" = "3 Teile gratis erfassen. Erfasste Teile, Inserate und Fahrplan bleiben auch ohne Abo erhalten.";
+"paywall.b.scans" = "Teile erfassen";
+"paywall.b.markets" = "Weg zu echten Verkaufspreisen";
 "paywall.b.listing" = "Fertiger Inseratstext";
 "paywall.b.plan" = "Verkaufs-Fahrplan für jedes Teil";
 "badge.first_scan" = "Erste Bewertung";
@@ -168,13 +168,13 @@
 "badge.goal.d" = "Du hast dein Sparziel geschafft.";
 
 /* Runde 1 nach Soll-Konzept */
-"verdict.question" = "Lohnt sich das Einstellen?";
-"verdict.worthIt" = "Ja, einzeln einstellen";
-"verdict.worthIt.d" = "Der Betrag lohnt die paar Minuten für Fotos und Inserat.";
-"verdict.bundle" = "Lieber im Paket verkaufen";
-"verdict.bundle.d" = "Einzeln bringt das Teil nur wenige Euro. Zusammen mit ähnlichen Teilen (gleiche Größe oder Marke) verkauft es sich besser.";
-"verdict.donate" = "Lohnt kaum: spenden oder verschenken";
-"verdict.donate.d" = "Der Erlös liegt unter etwa 5 €. Spende es, verschenke es oder pack es in ein großes Paket.";
+"verdict.question" = "Grobe Einschätzung: lohnt sich das Einstellen?";
+"verdict.worthIt" = "Eher einzeln einstellen";
+"verdict.worthIt.d" = "Nach grober Orientierung lohnt es die paar Minuten. Prüf den Preis an verkauften Artikeln.";
+"verdict.bundle" = "Eher im Paket verkaufen";
+"verdict.bundle.d" = "Nach grober Orientierung bringt das Teil einzeln wohl nur wenige Euro. Zusammen mit ähnlichen Teilen (gleiche Größe oder Marke) verkauft es sich meist besser.";
+"verdict.donate" = "Lohnt vermutlich kaum";
+"verdict.donate.d" = "Nach grober Orientierung bringt es wohl unter etwa 5 €. Spenden, verschenken oder in ein großes Paket packen. Prüf es an verkauften Artikeln, wenn du unsicher bist.";
 "result.fakes" = "Diese Marke wird oft gefälscht. Echtheit kann Wiederwert per Foto nicht prüfen; der Preis gilt nur für ein echtes Teil.";
 "result.keep" = "Bei Vinted, Kleinanzeigen und eBay zahlen private Verkäufer meist keine Gebühr, das Porto zahlt der Käufer. Dir bleibt also fast der ganze Preis, abzüglich etwas Verpackung.";
 "correct.title" = "Angaben ändern";
@@ -199,7 +199,7 @@
 
 /* Geprüftes Inserat */
 "check.title" = "Inserat prüfen und kopieren";
-"check.body" = "Tippe jede Angabe an, die stimmt. Erst dann lässt sich das Inserat kopieren. So steht nichts drin, was nicht stimmt.";
+"check.body" = "Tipp an, was stimmt. Mit dem Knopf unten bestätigst du alle sicheren Angaben auf einmal. Unsichere Angaben kommen nur ins Inserat, wenn du sie selbst antippst.";
 "check.brand" = "Marke";
 "check.noBrand" = "Keine Marke erkennbar";
 "check.size" = "Größe";
@@ -283,7 +283,7 @@
 
 /* Teilen-Karte */
 "sharecard.button" = "Als Karte teilen";
-"sharecard.price" = "Geschätzt: %@";
+"sharecard.price" = "Grobe Orientierung: etwa %@";
 
 /* Wochen-Rückblick */
 "week.title" = "Deine letzten 7 Tage";
@@ -302,7 +302,7 @@
 "bargain.hero.body" = "Foto oder Screenshot einer Anzeige wählen. Preis eingeben. Gegenangebot erhalten.";
 "bargain.history" = "Zuletzt geprüft";
 "bargain.result.title" = "Angebot prüfen";
-"bargain.value" = "Gebraucht geschätzt: %@";
+"bargain.value" = "Grobe Orientierung: etwa %@";
 "bargain.asking" = "Verlangter Preis";
 "bargain.asking.placeholder" = "z. B. 40";
 "bargain.offer" = "Vorschlag fürs Gegenangebot";
@@ -312,10 +312,10 @@
 "bargain.next" = "Nächstes Angebot prüfen";
 "bargain.none.body" = "Auf dem Foto ist kein Teil zu erkennen, das sich schätzen lässt. Fotografiere das Teil oder die Anzeige ganz.";
 "bargain.disclaimer" = "KI-Schätzung aus dem Foto, kein Gutachten. Echtheit lässt sich per Foto nicht prüfen. Nur auf diesem iPhone gespeichert.";
-"bargain.verdict.great" = "Unter unserer Schätzung";
-"bargain.verdict.fair" = "Im unteren Teil unserer Schätzung";
-"bargain.verdict.pricey" = "Im oberen Teil unserer Schätzung";
-"bargain.verdict.tooHigh" = "Über unserer Schätzung";
+"bargain.verdict.great" = "Deutlich unter dem Vergleich";
+"bargain.verdict.fair" = "Bis zum Vergleichspreis";
+"bargain.verdict.pricey" = "Etwas über dem Vergleich";
+"bargain.verdict.tooHigh" = "Deutlich über dem Vergleich";
 "bargain.verdict.great.body" = "Der Preis liegt unter der KI-Schätzung für einen schnellen Verkauf.";
 "bargain.verdict.fair.body" = "Der Preis liegt im unteren Teil der geschätzten Spanne. Ein kleines Gegenangebot ist meist trotzdem drin.";
 "bargain.verdict.pricey.body" = "Der Preis liegt im oberen Teil der geschätzten Spanne. Handeln lohnt sich.";
@@ -327,17 +327,17 @@
 "bargain.how" = "So geht's";
 "bargain.how.1" = "Teil fotografieren oder ein Bildschirmfoto der Anzeige wählen.";
 "bargain.how.2" = "Verlangten Preis eintippen (steht er im Bildschirmfoto, ist er schon da).";
-"bargain.how.3" = "Abstand zu unserer Schätzung, Vorschlag fürs Gegenangebot und Spielraum beim Weiterverkauf ansehen.";
+"bargain.how.3" = "Verkaufte Artikel ansehen und einen Vergleichspreis eintragen. Dann siehst du Abstand, Gegenangebot und Spielraum.";
 "bargain.offer.short" = "Vorschlag";
-"result.soldProof" = "Verkaufte Preise bei eBay nachsehen";
+"result.soldProof" = "Verkaufte Artikel ansehen";
 "correct.kind.ph" = "z. B. Strickpullover";
 "result.labelHint.title" = "Marke oder Größe fehlt";
-"result.labelHint.body" = "Steht auf dem Etikett? Kurz eintippen, dann wird der Preis genauer. Kostet keine Auswertung.";
+"result.labelHint.body" = "Steht auf dem Etikett? Kurz eintippen, dann passen Inserat und Suche nach verkauften Artikeln besser. Kostet keine Auswertung.";
 "months.title" = "Einnahmen je Monat";
-"bargain.margin.explain" = "%@ geschätzter Wiederverkauf minus %@ Kaufpreis";
-"bargain.delta.below" = "%@ unter unserer Schätzung";
+"bargain.margin.explain" = "%@ Vergleichspreis minus %@ Kaufpreis";
+"bargain.delta.below" = "%@ unter dem Vergleichspreis";
 "bargain.delta.inside" = "Innerhalb unserer Schätzung";
-"bargain.delta.above" = "%@ über unserer Schätzung";
+"bargain.delta.above" = "%@ über dem Vergleichspreis";
 "bargain.ask.prefix" = "Kannst du „%@“ aus der Nähe fotografieren?";
 "result.noProof" = "Preis nach fester Tabelle (Erfahrungswerte, noch nicht an echten Verkäufen geprüft). Die KI erkennt Art, Marke und Zustand.";
 "reason.flaw.one" = "Mangel: %@";
@@ -346,12 +346,12 @@
 "online.title" = "Ist das Inserat online?";
 "online.yes" = "Ja, ist online";
 "online.no" = "Noch nicht";
-"recent.title" = "Letzte Verkäufe";
-"recent.line" = "geschätzt %@ · erzielt %@";
+"recent.title" = "Deine Verkäufe als Richtwert";
+"recent.line" = "geschätzt %@ → erzielt %@";
 "result.labelHint.brand" = "Marke fehlt";
 "result.labelHint.size" = "Größe fehlt";
-"result.source.table" = "Aus einer festen Preistabelle nach Warengruppe, Preisklasse und Zustand. Erfahrungswerte, noch nicht an echten Verkäufen geprüft.";
-"result.source.model" = "Schätzung der KI. Für diese Art von Gegenstand gibt es noch keine feste Preistabelle; nicht an echten Verkäufen geprüft.";
+"result.source.table" = "Aus einer festen Tabelle nach Warengruppe, Preisklasse und Zustand (Mediane verkaufter eBay-Artikel vom 29.11.2026). Die Abschläge für Kleinanzeigen und eBay sind geschätzt und nicht nachgeprüft.";
+"result.source.model" = "Schätzung der KI mit Richtwerten aus verkauften eBay-Artikeln vom 29.11.2026. Für diese Art von Gegenstand gibt es noch keine feste Preistabelle.";
 "proceeds.calc" = "%1$@ − %2$@ Gebühr − Porto: %3$@ = %4$@ (Gebühren bei %5$@, Stand %6$@)";
 "proceeds.shipping.buyer" = "zahlt der Käufer";
 "proceeds.shipping.own" = "%@ trägst du";
@@ -361,7 +361,52 @@
 "result.closeUp.body" = "Für Preis und Inserat zählt das ganze Teil. Übersichtsfoto aufnehmen und die Nahaufnahme als zweites Foto dazunehmen.";
 "q.welcome.ex1" = "Aran-Pullover von Carraig Donn";
 "q.welcome.ex1.d" = "Marke vom Nackenetikett, Zustand sehr gut";
-"q.welcome.ex2" = "Geschätzt 22–40 €";
-"q.welcome.ex2.d" = "Mit Satz, woher die Zahl kommt";
+"q.welcome.ex2" = "Grobe Orientierung: etwa 22–40 €";
+"q.welcome.ex2.d" = "Dazu ein Knopf zu echten verkauften Artikeln";
 "q.welcome.ex3" = "Inserat für Vinted vorbereitet";
 "q.welcome.ex3.d" = "Titel, Text und Foto, nur mit belegten Angaben";
+"price.approx" = "ca. %@";
+"result.orientation" = "Grobe Orientierung";
+"result.orientation.range" = "etwa %@";
+"result.orientation.honest" = "Im Test lag etwa jedes dritte Teil in dieser Spanne. Prüf verkaufte Artikel oder nimm die Orientierung.";
+"result.soldProof.query" = "Suche bei eBay, nur verkaufte: „%@“";
+"result.own" = "Deine eigenen Verkäufe ähnlicher Teile: %@";
+"result.ownPrice.title" = "Dein Preis";
+"result.ownPrice.placeholder" = "Eigener Preis";
+"result.ownPrice.take" = "Übernehmen";
+"result.ownPrice.hint" = "Nur dieser Preis kommt ins Inserat. Danach siehst du, was dir nach Gebühren bleibt.";
+"result.ownPrice.change" = "Ändern";
+"check.priceHint" = "Leg deinen Preis fest, dann steht hier, was dir nach Gebühren bleibt.";
+"bargain.compare" = "Vergleichspreis";
+"bargain.compare.placeholder" = "Preis verkaufter Artikel";
+"bargain.compare.hint" = "Sieh dir verkaufte Artikel an und trag einen typischen Preis ein. Ohne Vergleichspreis gibt es kein Urteil, ob das Angebot teuer oder günstig ist.";
+"bargain.noVerdict" = "Kein Urteil ohne Vergleichspreis. Trag oben den Preis verkaufter Artikel ein.";
+"bargain.offer.calc" = "Rechnung: etwa 15 %% unter %@, glatt gerundet.";
+"bargain.delta.same" = "Genau beim Vergleichspreis";
+"bargain.history.compared" = "Vergleich %@";
+"bargain.history.noCompare" = "ohne Vergleich";
+"result.ownPrice.origin.own" = "Von dir festgelegt";
+"result.ownPrice.origin.orientation" = "Aus grober Orientierung übernommen";
+"result.ownPrice.origin.lastSale" = "Wie dein letzter ähnlicher Verkauf";
+"result.ownPrice.useOrientation" = "Orientierung nehmen: %@";
+"result.ownPrice.useLastSale" = "Wie letzter Verkauf: %@";
+"check.unsure" = "Unsicher: kommt nur ins Inserat, wenn du es antippst";
+"result.handover.confirm" = "Angaben stimmen, an %@ übergeben";
+"result.handover.summary" = "Du bestätigst: %@";
+"verdict.line.worthIt" = "Grobe Einschätzung: eher einzeln einstellen";
+"verdict.line.bundle" = "Grobe Einschätzung: eher im Paket verkaufen";
+"verdict.line.donate" = "Grobe Einschätzung: lohnt vermutlich kaum, eher spenden";
+"stack.next.check" = "Als Nächstes: Angaben prüfen und übergeben (%d)";
+"stack.next.list" = "Als Nächstes: fertige Inserate einstellen (%d)";
+"stack.next.sold" = "Als Nächstes: Verkäufe eintragen";
+"stack.next.scan" = "Als Nächstes: neues Teil fotografieren";
+"check.price.orientation" = "Preis offen: grobe Orientierung %@, noch nicht von dir bestätigt";
+"check.price.confirm" = "Preis bestätigen";
+"handover.price.title" = "Preis offen: grobe Orientierung %@";
+"handover.price.body" = "Im Test lag nur etwa jedes dritte Teil in der Spanne. Bestätige den Preis oder ändere ihn, bevor er ins Inserat geht.";
+"handover.price.confirm" = "%@ bestätigen und übergeben";
+"handover.price.change" = "Preis ändern";
+"stack.status.ready.priceOpen" = "Preis bestätigen";
+"check.proceeds.afterConfirm" = "Was dir nach Gebühren bleibt, siehst du nach dem Bestätigen.";
+"stack.total.open" = "Teile mit offenem Preis zählen nicht mit: %d";
+"check.price.confirmAmount" = "%@ bestätigen";

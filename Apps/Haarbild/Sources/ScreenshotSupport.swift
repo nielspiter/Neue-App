@@ -8,6 +8,18 @@ import PhotoCore
 enum ScreenshotSupport {
     static var startTab: String? { UserDefaults.standard.string(forKey: "startTab") }
     static var showGuide: Bool { UserDefaults.standard.bool(forKey: "showGuide") }
+    /// Nur für das Bildschirmfoto-Werkzeug: Kamera statt Zustimmung oder Ergebnis zeigen. Greift nur in Test-Builds
+    /// und nur, wenn alle drei Startargumente gesetzt sind (`-shotScan YES -shotConsent YES -shotCamera YES`).
+    /// In der App aus dem App Store oder TestFlight (Release) ist es immer aus.
+    static var showCamera: Bool { showCamera(defaults: .standard) }
+
+    static func showCamera(defaults: UserDefaults) -> Bool {
+        #if DEBUG
+        return defaults.bool(forKey: "shotCamera") && defaults.bool(forKey: "shotScan") && defaults.bool(forKey: "shotConsent")
+        #else
+        return false
+        #endif
+    }
 
     static func seedIfRequested(context: ModelContext, planStore: PlanStore, badges: BadgeStore) {
         guard UserDefaults.standard.bool(forKey: "seedDemo") else { return }
@@ -23,7 +35,7 @@ enum ScreenshotSupport {
             ]),
             now: start
         )
-        // Drei Checks mit ruhiger, realistischer Entwicklung (Ansatz stabil, Oberkopf leicht besser).
+        // Drei Checks, eine stimmige Geschichte: kleine Schwankungen unter der Schwelle, also überall „kein deutlicher Unterschied“.
         let steps: [(days: Int, hairline: Double, top: Double, crown: Double)] = [
             (-58, 5, 5.5, 6.5),
             (-30, 5, 6, 6.5),
@@ -47,7 +59,7 @@ enum ScreenshotSupport {
                     CareSuggestion(title: T("demo.care.2"), detail: T("demo.care.2.d"), reason: T("demo.care.2.r"), frequency: "per_wash"),
                     CareSuggestion(title: T("demo.care.3"), detail: T("demo.care.3.d"), reason: T("demo.care.3.r"), frequency: "weekly")
                 ],
-                changeVsPrevious: index > 0 ? T("demo.change") : "",
+                changeVsPrevious: "",
                 comparable: index > 0 ? "yes" : "first", comparableNote: "",
                 seeDoctor: false, doctorReason: "",
                 summary: T("demo.summary"), note: ""
@@ -56,8 +68,6 @@ enum ScreenshotSupport {
             let date = calendar.date(byAdding: .day, value: step.days, to: .now) ?? .now
             let photos = HairZone.allCases.map { zone -> Data? in
                 let density: Double = zone == .hairline ? step.hairline : zone == .top ? step.top : step.crown
-                // Hinterkopf: echtes, gemeinfreies Foto (kein Gesicht), immer derselbe Kopf, damit die Zeitreise stimmig ist.
-                if zone == .crown, let real = demoPhoto("demo-haar-lang") { return real }
                 return DemoArt.hair(zone: zone, density: density, seed: index).jpegData(compressionQuality: 0.8)
             }
             context.insert(HairCheck(date: date, photo: photos[0], extraPhotos: photos.dropFirst().compactMap { $0 }, analysis: analysis))
@@ -78,13 +88,6 @@ enum ScreenshotSupport {
         try? context.save()
         Achievements.evaluate(context: context, badges: badges, plan: planStore.plan)
         badges.justUnlocked = nil
-    }
-
-    /// Echte Beispielfotos (CC0, Quelle in `Resources/DemoPhotos/QUELLEN.md`), verkleinert wie ein gespeicherter Check.
-    private static func demoPhoto(_ name: String) -> Data? {
-        guard let url = Bundle.main.url(forResource: name, withExtension: "jpg"),
-              let data = try? Data(contentsOf: url), let image = UIImage(data: data) else { return nil }
-        return ImagePrep.resized(image, maxSide: 1024).jpegData(compressionQuality: 0.75)
     }
 }
 

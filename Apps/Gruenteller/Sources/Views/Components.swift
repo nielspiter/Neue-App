@@ -90,7 +90,7 @@ struct NutrientLight: View {
 
     private var missingText: String? {
         guard target > 0, coverage.nutrient.photoEstimable, coverage.light == .yellow || coverage.light == .red else { return nil }
-        return T("week.missing", coverage.nutrient.estimate(target - coverage.averagePerDay))
+        return T("week.missing", coverage.nutrient.span(target - coverage.averagePerDay))
     }
 
     var body: some View {
@@ -182,6 +182,11 @@ struct PlateRow: View {
                                 .accessibilityLabel(T("vegan.unsure"))
                         }
                     }
+                    if plate.confidence == "low" {
+                        Label(T("row.uncertain"), systemImage: "questionmark.circle")
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(.orange)
+                    }
                     HStack(spacing: 5) {
                         ForEach(Nutrient.allCases) { nutrient in
                             let ratio = plate.amounts[nutrient] / max(targetsStore.current.daily[nutrient], 0.0001)
@@ -196,7 +201,8 @@ struct PlateRow: View {
                 }
                 Spacer(minLength: 4)
                 VStack(alignment: .trailing, spacing: 1) {
-                    Text("\(plate.protein.formatted(.number.precision(.fractionLength(0)))) g")
+                    Text(Nutrient.protein.shown(plate.protein, source: plate.source, confidence: plate.confidence))
+                        .lineLimit(1).minimumScaleFactor(0.8)
                         .font(theme.font(.subheadline, weight: .bold)).monospacedDigit()
                     Text(T("nut.protein")).font(.caption2).foregroundStyle(.secondary)
                 }

@@ -7,7 +7,7 @@ import PhotoCore
 enum HairReport {
     static func makePDF(checks: [HairCheck], treatments: [Treatment]) -> URL? {
         guard !checks.isEmpty else { return nil }
-        let page = HairReportPage(checks: Array(checks.suffix(8)), treatments: treatments)
+        let page = HairReportPage(checks: Array(checks.suffix(8)), allChecks: checks, treatments: treatments)
             .frame(width: 595)
             .environment(\.theme, AppRecipe.theme)
             .environment(\.colorScheme, .light)
@@ -27,9 +27,20 @@ enum HairReport {
     }
 }
 
+/// Sicherheit der Schätzung in Worten, gleiche Texte wie im Ergebnis.
+func conf(_ value: String) -> String {
+    switch value {
+    case "high": return T("conf.high")
+    case "low": return T("conf.low")
+    default: return T("conf.medium")
+    }
+}
+
 /// Inhalt des Berichts: Checks mit Fotos je Zone, Stufen in Worten, Muster, Behandlungen.
 struct HairReportPage: View {
     let checks: [HairCheck]
+    /// Alle Checks: die gezeigte Stufe hängt vom ganzen Verlauf ab (gleiches Wort wie in der App).
+    let allChecks: [HairCheck]
     let treatments: [Treatment]
 
     var body: some View {
@@ -64,7 +75,7 @@ struct HairReportPage: View {
                                     Rectangle().fill(Color.gray.opacity(0.15)).frame(width: 120, height: 150)
                                 }
                                 Text(zone.title).font(.system(size: 10, weight: .semibold))
-                                Text(check.level(zone)?.title ?? T("zone.notVisible")).font(.system(size: 10))
+                                Text(HairMath.heldLevels(of: check, in: allChecks)[zone]?.title ?? T("zone.notVisible")).font(.system(size: 10))
                             }
                         }
                         VStack(alignment: .leading, spacing: 4) {
@@ -73,6 +84,10 @@ struct HairReportPage: View {
                                     .font(.system(size: 10, weight: .semibold))
                                 if !analysis.pattern.isEmpty { Text(analysis.pattern).font(.system(size: 9)) }
                                 if analysis.weakComparison { Text(T("result.compare.partly")).font(.system(size: 9)).foregroundStyle(.orange) }
+                                Text(conf(analysis.confidence)).font(.system(size: 9)).foregroundStyle(.gray)
+                            }
+                            if let reason = check.trendExclusion {
+                                Text(T("report.notCounted", reason)).font(.system(size: 9, weight: .semibold)).foregroundStyle(.orange)
                             }
                         }
                     }

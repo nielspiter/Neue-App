@@ -47,7 +47,9 @@ enum ScreenshotSupport {
             for (index, sample) in samples.enumerated() {
                 guard dayOffset > 0 || index < 2 else { continue }
                 let date = calendar.date(bySettingHour: sample.hour, minute: 10, second: 0, of: day) ?? day
-                context.insert(Plate(date: date, name: de ? sample.name : sample.en, amounts: sample.amounts, confidence: "high",
+                context.insert(Plate(date: date, name: de ? sample.name : sample.en, amounts: sample.amounts,
+                                     // Das heutige Mittagessen ist unsicher erkannt: zeigt Nr. 37 in Woche und Verlauf.
+                                     confidence: dayOffset == 0 && index == 1 ? "low" : "high",
                                      photo: photo(sample.photo), plantNames: sample.plants.map { T("quick.\($0)") }))
             }
             context.insert(SupplementLog(date: calendar.date(bySettingHour: 8, minute: 0, second: 0, of: day) ?? day, supplement: .b12))

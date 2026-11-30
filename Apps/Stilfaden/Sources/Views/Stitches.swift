@@ -85,7 +85,8 @@ struct GarmentArt: View {
     var body: some View {
         ZStack {
             if let data = garment.photo, let image = UIImage(data: data) {
-                Image(uiImage: image).resizable().scaledToFill()
+                // Füllt die Kachel, ohne sie breiter zu machen (sonst ragt ein Querformat-Foto über den Rand).
+                Color.clear.overlay { Image(uiImage: image).resizable().scaledToFill() }
             } else {
                 LinearGradient(colors: [Color(hexString: garment.colorHex).opacity(0.28), Color(hexString: garment.colorHex).opacity(0.08)],
                                startPoint: .top, endPoint: .bottom)

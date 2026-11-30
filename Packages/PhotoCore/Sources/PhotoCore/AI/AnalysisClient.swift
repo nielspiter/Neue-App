@@ -70,6 +70,23 @@ public struct AnalysisClient: Sendable {
         return try await analyzeDetailed(type, imagesJPEG: [], context: context, recipeID: recipeID).output
     }
 
+    /// Rückfrage zum letzten Ergebnis, ohne das Foto noch einmal zu senden. `previousResult` ist eine kurze
+    /// Zusammenfassung dessen, was die App gezeigt hat (höchstens 2.000 Zeichen, z. B. „Produkt: …; Urteil: …; Gründe: …").
+    /// Das Rezept muss `allowsTextOnly` erlauben und sollte im Schema ein Textfeld `answer` haben.
+    /// Übertragen werden nur die Frage und diese Zusammenfassung; das gehört ins Datenblatt der App.
+    public func followUp<Output: Decodable>(
+        _ type: Output.Type,
+        question: String,
+        previousResult: String,
+        context: [String: String] = [:],
+        recipeID: String? = nil
+    ) async throws -> Output {
+        var context = context
+        context["user_question"] = question
+        context["previous_result"] = String(previousResult.prefix(2000))
+        return try await analyzeDetailed(type, imagesJPEG: [], context: context, recipeID: recipeID).output
+    }
+
     /// Bis zu vier Fotos zusammen auswerten (z. B. Vorderseite, Etikett, Mängel).
     public func analyze<Output: Decodable>(
         _ type: Output.Type,
@@ -92,7 +109,10 @@ public struct AnalysisClient: Sendable {
         let appID = recipeID ?? self.appID
         guard let baseURL = proxy.baseURL else {
             guard let demoResult else { throw AnalysisError.notConfigured }
-            try await Task.sleep(nanoseconds: 2_600_000_000)
+            // Automatische Bildschirmfotos (`-shotScan`) warten nicht künstlich: Das Foto soll das Ergebnis zeigen,
+            // nicht den Analyse-Moment.
+            let isShot = UserDefaults.standard.bool(forKey: "shotScan")
+            try await Task.sleep(nanoseconds: isShot ? 300_000_000 : 2_600_000_000)
             return (try Self.decode(Output.self, from: demoResult), false)
         }
 

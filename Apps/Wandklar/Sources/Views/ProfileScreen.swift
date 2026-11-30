@@ -21,6 +21,24 @@ struct ProfileScreen: View {
                 } footer: {
                     Text(T("profile.home.footer"))
                 }
+                // Was gespeichert ist, auf einen Blick (alles nur auf diesem iPhone).
+                Section {
+                    KeyValueRow(T("profile.data.open"), value: "\(spots.filter { $0.resolvedAt == nil }.count)", systemImage: "mappin.and.ellipse")
+                    KeyValueRow(T("profile.data.resolved"), value: "\(spots.filter { $0.resolvedAt != nil }.count)", systemImage: "checkmark.seal")
+                    KeyValueRow(T("profile.data.photos"), value: "\(spots.reduce(0) { $0 + $1.checks.count })", systemImage: "photo.stack")
+                } header: {
+                    Text(T("profile.data"))
+                } footer: {
+                    Text(T("profile.data.footer"))
+                }
+                // Ehrliche Grenzen der App, damit niemand eine Einschätzung für ein Gutachten hält.
+                Section {
+                    Label(T("profile.limits.1"), systemImage: "camera.viewfinder")
+                    Label(T("profile.limits.2"), systemImage: "ruler")
+                    Label(T("profile.limits.3"), systemImage: "stethoscope")
+                } header: {
+                    Text(T("profile.limits"))
+                }
                 Section {
                     BadgeGrid(store: badges)
                         .padding(.vertical, 6)

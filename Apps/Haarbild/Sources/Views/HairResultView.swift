@@ -24,8 +24,37 @@ struct HairResultView: View {
     @State private var saved = false
     @State private var celebrate = false
     @State private var showAsk = false
+    /// Nach dem Speichern steht dieser Check selbst in `checks`; für die Stufen-Rechnung nicht doppelt zählen.
+    @State private var savedCheck: HairCheck?
+    /// Zeitpunkt dieses Ergebnisses (fest, damit sich die Rechnung beim Neuzeichnen nicht verschiebt).
+    @State private var resultDate = Date()
+
+    /// Die eine Quelle für das Stufen-Wort je Zone (Messlatte Nr. 37): gleich wie Fahrplan, Liste und Arzt-Blatt.
+    private var held: [HairZone: DensityLevel] {
+        HairMath.heldLevels(new: analysis, date: resultDate, history: checks.filter { $0 !== savedCheck })
+    }
+
+    private var previousHeld: [HairZone: DensityLevel] {
+        guard let previous else { return [:] }
+        return HairMath.heldLevels(of: previous, in: checks.filter { $0 !== savedCheck })
+    }
+
+    /// Weicht die rohe Schätzung dieses Fotos von der gehaltenen Stufe ab, als Zusatz statt als neues Wort.
+    private func rawHint(_ zone: HairZone) -> String? {
+        guard let density = analysis.density(zone), let shown = held[zone] else { return nil }
+        let raw = DensityLevel(density)
+        if raw > shown { return T("level.raw.denser") }
+        if raw < shown { return T("level.raw.thinner") }
+        return nil
+    }
 
     private var previous: HairCheck? { checks.latestReliable }
+
+    /// Im Beispiel-Modus kommt vom Kern nur eine Farbfläche: dann die gezeichneten Zonen-Ansichten zeigen, passend zur Auswertung.
+    private var shownImages: [UIImage] {
+        guard isDemo, images.count == 1 else { return images }
+        return HairZone.allCases.map { DemoArt.hair(zone: $0, density: analysis.density($0) ?? 6, seed: 3) }
+    }
 
     var body: some View {
         ZStack {
@@ -37,6 +66,10 @@ struct HairResultView: View {
             if celebrate { ConfettiView() }
         }
         .screenBackground()
+        .onAppear {
+            // Bildschirmfoto „Nachfragen“ (`-showAsk YES`), nur im Beispiel-Modus.
+            if isDemo, UserDefaults.standard.bool(forKey: "showAsk") { showAsk = true }
+        }
         .sheet(isPresented: $showAsk) {
             CorrectionSheet(title: T("ask.title"), fields: [
                 CorrectionField(label: T("ask.question"), placeholder: T("ask.question.p")),
@@ -52,7 +85,7 @@ struct HairResultView: View {
     private var unusable: some View {
         VStack(spacing: 18) {
             Spacer()
-            Image(uiImage: images[0]).resizable().scaledToFill()
+            Image(uiImage: shownImages[0]).resizable().scaledToFill()
                 .frame(width: 150, height: 200)
                 .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
             Text(issueTitle).font(theme.heading(.title2)).multilineTextAlignment(.center)
@@ -157,8 +190,11 @@ struct HairResultView: View {
                         confidence
                     }
                     Spacer(minLength: 0)
-                    ScalpMap(density: { analysis.density($0) })
-                        .frame(width: 118)
+                    // Kopf-Figur nur, wenn sich die Zonen unterscheiden; dreimal dieselbe Stufe sagt nichts.
+                    if zonesDiffer {
+                        ScalpMap(density: { held[$0]?.representative })
+                            .frame(width: 118)
+                    }
                 }
                 if verdict == .unchanged {
                     Text(T("result.unchanged.note")).font(theme.font(.footnote)).foregroundStyle(.secondary)
@@ -169,6 +205,10 @@ struct HairResultView: View {
                 }
             }
         }
+    }
+
+    private var zonesDiffer: Bool {
+        Set(held.values).count > 1
     }
 
     private var confidence: some View {
@@ -183,8 +223,8 @@ struct HairResultView: View {
     }
 
     private var photoStrip: some View {
-        HStack(spacing: 10) {
-            ForEach(Array(images.prefix(3).enumerated()), id: \.offset) { index, image in
+        HStack(alignment: .top, spacing: 10) {
+            ForEach(Array(shownImages.prefix(3).enumerated()), id: \.offset) { index, image in
                 VStack(spacing: 6) {
                     Image(uiImage: image)
                         .resizable()
@@ -193,9 +233,22 @@ struct HairResultView: View {
                         .frame(maxWidth: .infinity)
                         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                     Text(HairZone.allCases[index].title).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                    // Begründung der KI direkt unter dem eigenen Foto.
+                    if let level = held[HairZone.allCases[index]] {
+                        Text(level.title).font(theme.font(.caption, weight: .semibold))
+                    }
+                    if let hint = rawHint(HairZone.allCases[index]) {
+                        Text(hint).font(.caption2).foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                    }
+                    if let comment = analysis.zones.first(where: { $0.zone == HairZone.allCases[index].rawValue })?.comment, !comment.isEmpty {
+                        Text(comment).font(.caption2).foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                    }
                 }
+                .frame(maxWidth: .infinity, alignment: .top)
             }
-            ForEach(min(images.count, 3)..<3, id: \.self) { index in
+            ForEach(min(shownImages.count, 3)..<3, id: \.self) { index in
                 VStack(spacing: 6) {
                     RoundedRectangle(cornerRadius: 16, style: .continuous)
                         .strokeBorder(style: StrokeStyle(lineWidth: 1.5, dash: [5, 5]))
@@ -270,8 +323,8 @@ struct HairResultView: View {
             VStack(alignment: .leading, spacing: 14) {
                 Text(T("result.zones")).font(theme.heading(.headline))
                 ForEach(HairZone.allCases) { zone in
-                    ZoneDots(zone: zone, value: analysis.density(zone), previous: previous?.density(zone),
-                             comment: analysis.zones.first { $0.zone == zone.rawValue }?.comment,
+                    ZoneDots(zone: zone, value: held[zone]?.representative, previous: previousHeld[zone]?.representative,
+                             comment: nil,
                              notComparable: analysis.comparable == "no")
                 }
                 Text(T("result.zones.d")).font(.caption).foregroundStyle(.secondary)
@@ -327,7 +380,10 @@ struct HairResultView: View {
     private var shareText: String {
         var lines = ["Haarbild · \(Date.now.shortDay)"]
         if !analysis.summary.isEmpty { lines.append(analysis.summary) }
-        if analysis.hasStage { lines.append(T("result.hero.stage", analysis.hairScale.title, analysis.stageText)) }
+        if analysis.hasStage { lines.append(T("result.hero.stage", analysis.hairScale.title, analysis.stageText) + " (" + conf(analysis.confidence) + ")") }
+        if previous != nil, analysis.weakComparison {
+            lines.append(analysis.comparable == "no" ? T("result.compare.no") : T("result.compare.partly"))
+        }
         lines.append(T("result.scalp") + ": " + scalpTitle)
         if let condition = analysis.hairCondition, !condition.isEmpty { lines.append(condition) }
         if let answer = analysis.answer, !answer.isEmpty { lines.append(answer) }
@@ -408,7 +464,9 @@ struct HairResultView: View {
         let main = ImagePrep.resized(images[0], maxSide: 1280).jpegData(compressionQuality: 0.75)
         // Alle Zonen in guter Größe: sie werden später übereinander verglichen.
         let extras = images.dropFirst().prefix(2).compactMap { ImagePrep.resized($0, maxSide: 1024).jpegData(compressionQuality: 0.7) }
-        context.insert(HairCheck(photo: main, extraPhotos: Array(extras), analysis: analysis))
+        let check = HairCheck(date: resultDate, photo: main, extraPhotos: Array(extras), analysis: analysis)
+        savedCheck = check
+        context.insert(check)
         if adoptCare, !analysis.carePlan.isEmpty, var plan = planStore.plan {
             plan.adopt(analysis.carePlan)
             planStore.plan = plan

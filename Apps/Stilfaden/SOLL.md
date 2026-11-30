@@ -32,6 +32,56 @@ Zweite Prüfung. Die erste (Fassung 2.0, Stand `319e6f0`) ergab 60,9; die Zahlen
 
 Berichtigung 28.11., 20:45 UTC: A21 (Zustimmung mit Namen des KI-Dienstes) ist durch das Foto der Zustimmung belegt und zählt jetzt wie bei den anderen Apps als erfüllt. Die Zahl steigt dadurch um zwei Punkte in Teil A. (vorher als offen gezählt)
 
+### Zweite Prüfung (2026-11-30, 03:35 UTC, Fassung 3.2 mit Nr. 36 bis 38)
+
+Stand: Sammelzweig `69ad13a6`, App-Code `a144a19f` (00:33 UTC), 10 Fotos von 00:23 und 00:44 UTC; zwei Fragebogen-Bilder vom 28.11. zählen nicht. Anlass: Urteil 1 (`docs/qualitaet/gegenlesen/app-stilfaden-1.md`, Abschnitt E). Nur aus Code, Tests und Bildern.
+
+**Geprüfte Punktzahl (F3.2): 74,7 von 100** (vorher 69,2 nach 3.0) · Teil A 31,4 (33 von 42) · Teil B 10,0 (wie bisher nur ein passender Punkt) · Eigenes Soll 33,3 (25 von 30). Getrennt: Produkt 30 von 34, Genauigkeit 3 von 8. Diese Zahl gilt. Nicht einreichbar.
+
+**Behoben und belegt:** Bezahlseite mit Preis, Gratis-Tagen und dem Satz, was frei bleibt; bei größter Schrift ist der Kaufknopf zu sehen (A19 erfüllt). Kündigen im Profil. Bilanz erklärt „genutzt“ und rechnet Kosten pro Tragen nur aus eingetragenen Preisen (Nr. 38 hält, Test `testShareTextHasNoEstimatedNumbers`). Nr. 37: unsicher erkanntes Teil trägt „Prüfen“, die Bilanz sagt „1 von 14 Teilen noch nicht bestätigt“ (Test `testUnsureStaysOpenEverywhere`). „Lange nicht getragen“ als Filter, „Deine Kombi“ auf Heute. **A17 ist erfüllt** (Abfang-Test; beim Kauf-Check gehen Namen, aber keine Preise und Tragezahlen hinaus).
+
+**Mängel**
+1. Genauigkeit: Der Freigabe-Lauf vom 28.11. (12 von 14, ein Sperrfehler) gilt nach der Rezept-Änderung von 22:10 UTC nicht mehr; der Entwicklungs-Satz hatte 12 von 22 mit vier Sperrfehlern und einem angenommenen Fehlfoto. Seither nichts gemessen. A10 offen, A9 und A12 teilweise. Das ist der größte Abstand zu 85.
+2. Bild `4-ergebnis` ist weiter ein „Beispiel-Ergebnis (Demo)“ und passt nicht zum Foto: Zu sehen ist nur eine Jeans, der Text lobt „Weißes Hemd und helle Jeans“. Die Überschrift „Frisch, hell und unkompliziert“ ist ein Urteil.
+3. „Kombi als Bild“ ist nur halb belegt: In „Deine Kombi“ haben zwei von drei Teilen kein Foto, nur Platzhalter.
+4. Ohne Bild, nur Tests: eigene Kombi bauen, ein Teil tauschen, Serien-Aufnahme.
+5. Der schwebende Mittelknopf liegt in Schrank und Bilanz weiter über dem Inhalt. „Genauer“ fehlt im Bild der Stilfaden-Seite (gemeldet).
+
+### Dritte Prüfung (2026-11-30, Sammelzweig `f29d8181`, nur Code, Tests und Bilder)
+
+Stand: App-Code `6eab5af6` (01:04 UTC), neue Bilder von 01:17 UTC (Heute, Kombi bauen, Tauschen, Ergebnis, Serie, Heute dunkel).
+
+**Geprüfte Punktzahl (F3.2): 78,8 von 100** (vorher 74,7) · Teil A 31,4 (33 von 42) · Teil B 10,0 · Eigenes Soll 37,3 (28 von 30). Getrennt: Produkt 30 von 34, Genauigkeit 3 von 8. Diese Zahl gilt. Nicht einreichbar.
+
+**Behoben und belegt**
+- „Deine Kombi“ zeigt drei echte Fotos (Bild `3-heute`, auch dunkel).
+- Eigene Kombi bauen, ein Teil tauschen und die Serien-Aufnahme sind jetzt im Bild belegt (`3b`, `3c`, `5b`). Dafür drei Punkte mehr im eigenen Soll.
+- Bild `4-ergebnis` passt jetzt zum Foto (Bluse und helle Jeans), die Überschrift ist sachlich, „Rückmeldung zur Kleidung“ steht am Foto.
+
+**Offen**
+1. Genauigkeit, unverändert der größte Abstand zu 85: Es gibt keinen gültigen Lauf. Die KI-Anweisung wurde erneut geändert (neutrale Überschrift), damit gilt auch kein älterer Lauf (Nr. 35). A10 offen, A9 und A12 teilweise.
+2. Das erste Ergebnis ist weiter ein „Beispiel-Ergebnis (Demo)“. Das ist ehrlich beschriftet, aber kein Beleg für ein echtes Ergebnis.
+3. Mittelknopf: Die Bilder von Schrank und Bilanz (00:44 UTC) sind älter als die Korrektur (01:04 UTC). Auf „Heute“ verdeckt der Knopf nichts. Für Schrank und Bilanz fehlt das neue Bild, deshalb noch kein Punkt.
+4. Die zwei Fragebogen-Bilder sind vom 28.11. und zählen nicht.
+5. Rechtlich und am Gerät offen wie bisher (iPhone-Test, echte Preise).
+
+Ohne neue Messung der Erkennung bringen weitere kleine Runden kaum noch Punkte.
+
+**Berichtigung zur dritten Prüfung (30.11.2026): 79,7 statt 78,8**
+
+Ich habe das Alter der Bilder am Datum der letzten Änderung im Repo gemessen. Das war hier falsch: Die CI löscht bei jedem Lauf alle Bilder der App und macht sie neu (`.github/workflows/ci.yml`, Schritt „Verkleinert ins Repo legen“). Ein Bild mit altem Datum ist also nicht alt, sondern seither gleich geblieben. Die zwei Fragebogen-Bilder und die Bilder von Schrank und Bilanz gelten damit für den Stand `6eab5af6`.
+
+- Die Fragebogen-Bilder zählen wieder. Teil A 34 von 42, neue Zahl **79,7** (Teil B 10,0, eigenes Soll 28 von 30; Produkt 31 von 34, Genauigkeit 3 von 8).
+- Mittelknopf: Die Korrektur ändert nur den Abstand am Listenende. Das obere Bild kann sie nicht zeigen. Dafür braucht es ein Bild vom Ende der Liste oder einen Test. Bis dahin bleibt es bei „nur im Code“.
+
+**Nachtrag 30.11.2026 (Sammelzweig `647e15b8`): 80,7**
+
+Bild `5c-schrank-ende` zeigt das Ende der Schrankliste: Die letzten Teile sind ganz zu sehen, darunter bleibt Abstand, der Mittelknopf verdeckt nichts. Der Punkt zählt. Teil A 35 von 42, Teil B 10,0, eigenes Soll 28 von 30. Getrennt: Produkt 32 von 34, Genauigkeit 3 von 8.
+
+Kleine Reste ohne Abzug: Für die Bilanz gibt es kein Bild vom Seitenende. Beim Scrollen liegen Uhrzeit und Kopfknöpfe ohne Hintergrund über den Fotos der Teile, das wirkt unruhig.
+
+Offen bleibt die Genauigkeit (kein gültiger Lauf, Ergebnis nur Demo). Nicht einreichbar.
+
 ## Funktionsvergleich (Stand 2026-11-28)
 
 Ganze Tabelle: `docs/branche/funktionen/Stilfaden.md` (14 Apps, 21 Funktionen). N5: 10 von 12 Muss-Funktionen ganz.
@@ -309,7 +359,7 @@ Fits und Stylebook (Kalender, Freistellen).
 | Export und Sicherung | Stylebook | gebaut (Tabelle, Datei mit Fotos) |
 | Outfit für morgen vormerken, morgens mit einem Tipper tragen | Whering | gebaut (`PlanStore`, Test) |
 | Collage einer Kombi als Bild teilen | Fits, GetWardrobe | gebaut (`CollageExport`, auf dem Gerät) |
-| Wochenplan über mehrere Tage | Whering | fehlt (Vormerken nur für morgen) |
+| Wochenplan über mehrere Tage | Whering | gebaut: „Woche planen“ auf Heute, Anlass je Tag, 7 Tage Kombis aus dem Schrank ohne gleiches Oberteil an Folgetagen, nur auf dem iPhone (Bau steht aus) |
 | Nachfragen zum Ergebnis („Was würdest du tauschen?“, eigene Frage) | allgemeine KI | gebaut (`FollowUpSection`, 3 je Foto, kostet keinen Check, Proxy-Test) |
 
 **Weggelassene Nachteile:** Obergrenze nach der Eingabearbeit, KI-Guthaben, Wochenabo, Körpertyp und Noten, Anprobe
@@ -317,3 +367,38 @@ im Bild, Postfach durchsuchen, Gemeinschaft und Läden, Konto-Pflicht, Bezahlsei
 
 **Eigenes obendrauf:** Rückmeldung aufs erste Foto ohne angelegten Schrank; Wiedererkennen bekannter Teile; Lücken statt
 Kauf-Tipps; korrigieren und neu auswerten; ein ehrlicher Datenschutz-Satz mit Datenblatt.
+
+## Messlatte Nr. 37: ein offener Zustand bleibt überall offen
+
+Grundzustand ist das Feld `Garment.needsCheck` (gesetzt, wenn die KI ein Teil mit „unsure“ erkennt). Alle Folgeansichten
+lesen dieses eine Feld: Schrank-Kachel („Prüfen“), Kombi-Vorschlag auf Heute („Prüfen“ statt Details), Bilanz („x von y
+Teilen noch nicht bestätigt“, gleiche Grundmenge wie die Teilezahl), Tabellen-Export (Spalte „Erkennung“), Sicherung
+(Feld bleibt erhalten). Der Teilen-Text eines Ergebnisses nennt unsichere Teile oder eine schwer zu beurteilende
+Aufnahme. Bestätigt wird in der Teil-Ansicht („Stimmt so“) oder durch Korrigieren im Ergebnis (wird „sure“).
+Fester Testfall: `testUnsureStaysOpenEverywhere` (offen, bestätigt, Rückweg bei unsicherer Gesamtbewertung). Bau steht aus.
+
+## Runde 5: Urteil Runde 1 (Claude, 30.11.2026), Abschnitt E umgesetzt
+
+1. Kombi als Bild: `OutfitPhotoStrip` (Fotos der eigenen Teile, sonst Farbtupfer) oben in jeder Karte auf Heute, bei der
+   vorgemerkten Kombi, im Wochenplan und unter einem angetippten Kalender-Tag in der Bilanz.
+2. Eigene Kombi: „Kombi bauen“ (Heute und Schrank), je Art ein Teil, Kleid ersetzt Oberteil und Hose; erscheint als
+   „Deine Kombi“ vor den Vorschlägen; in der Sicherung enthalten (`OwnOutfits`, Test).
+3. Schrank schneller füllen: „Serie fotografieren“, Kamera bleibt offen (eigener Auslöser), Art vorwählen, Freistellen und
+   Farbe im Hintergrund auf dem iPhone, nichts wird übertragen, jedes Teil mit „Prüfen“ (Nr. 37). Ohne Kamera: mehrere Fotos.
+4. Ein Teil tauschen: Zeile in der Karte antippen, andere Teile derselben Art, beste zuerst (`swapOptions`, Test).
+5. Überschrift „Vorschlag 1 von 3“ bzw. „Deine Kombi“, Gründe bleiben, kein Preis je Tragen auf Heute.
+6. Kacheln ohne Foto: „Foto hinzufügen“; in der Teil-Ansicht Kamera oder Fotos, freigestellt. Filter „Lange nicht getragen“.
+7. „Nicht schon wieder“: Hauptteile aus den letzten zwei Tagen rutschen deutlich nach hinten, ab drei Wochen Ruhe kommt ein
+   Teil nach vorn („seit x Wochen nicht getragen“, Grund „Lange nicht getragen“, Test). Nach „Trage ich heute“ bleibt die Liste stehen.
+8. Bilanz: Satz, was „genutzt“ zählt (90 Tage, gleiche Regel wie Schläfer, x von y); Platz für den Mittelknopf.
+9. Stilfaden-Seite: ein Satz plus „Genauer“. Alle Datenschutz-Sätze ohne „alles bleibt auf dem iPhone“ (Prüfskript ohne Warnung).
+10. Ergebnis-Foto: freies Foto `Resources/DemoPhotos/demo-scan.jpg`, Beispiel-Ergebnis passt dazu; unsicher Erkanntes ist im
+    Ergebnis nicht vorausgewählt und erklärt („erst prüfen“). Beispiel-Schrank: sieben Teile mit freien Fotos.
+
+Dazu: Messlatte Nr. 38 (Teilen-Text ohne geschätzte Zahlen, Test), A17 Abfang-Test `DataSheetTests`. Bau steht aus.
+
+## Runde 6 (30.11.)
+- Demo-Ergebnis passt zum Foto (Bluse und helle Jeans sichtbar), Überschrift benennt den Look statt ihn zu bewerten.
+- „Deine Kombi“ zeigt die eigenen Fotos; Belege für Kombi bauen (3b), Tauschen (3c) und Serienaufnahme (5b) als Bildschirmfotos.
+- Tauschen öffnet ein eigenes Blatt, nichts liegt mehr unter dem mittleren Knopf.
+- Beleg Mittelknopf: Bildschirmfoto 5c-schrank-ende zeigt das Ende der Schrankliste, das letzte Teil liegt frei über der Leiste.

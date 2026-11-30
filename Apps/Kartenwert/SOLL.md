@@ -25,6 +25,64 @@ Erste Prüfung nach Fassung 3.0 (Kurzprüfung nach 2.0 am Stand `fcac965`: 49,7;
 2. Nutzungsrecht der Preisquellen ungeklärt: `APP.md` sagt selbst „vor dem Start prüfen“ für Scryfall, TCGdex und YGOPRODeck. Die Bezahlseite führt „Marktpreise aus Karten-Datenbanken“ als Vorteil auf; manche freien Datenbanken verbieten, ihre Daten hinter einer Bezahlung anzubieten. Das muss vor dem Einreichen gelesen und im Soll mit Stand und Ablaufdatum eingetragen werden (3.0, Punkt 7). Dazu die Markennamen Pokémon, Magic, Yu-Gi-Oh! im Text: Rechtsfrage für den Inhaber.
 3. Anzeige: Die schwebende Leiste verdeckt im Profil den Abschnitt „Herkunft der Preise“ fast ganz, im Reiter „Wert“ die Liste; „Gesamtwert (gesc…“ ist abgeschnitten (A19 teilweise). Die Überschrift der Bezahlseite „Jede Karte, jeder Wert“ verspricht mehr, als die App kann (Marktpreise nur für drei Spiele). Begrüßung sagt „sieh sofort, was sie bringt“; Bezahlfoto „3 Tage“ ist ein Kern-Fehler und nicht gezählt.
 
+### Zweite Prüfung (2026-11-30, Sammelzweig `3aa46a06`, Fassung 3.2 mit Nr. 36 bis 38)
+
+Anlass: Urteil 1 (`docs/qualitaet/gegenlesen/app-kartenwert-1.md`, „Claude statt Astra“), Punkte 1 bis 9. Lauf 713 grün, 23 Tests, 10 Bilder. Nur aus Code, Tests und Bildern, kein KI-Lauf.
+
+**Geprüfte Punktzahl (F3.2): 76,1 von 100** (vorher 65,8 nach 3.0) · Teil A 30,5 (32 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 30,6 (26 von 34). Getrennt: Produkt 29 von 34, Genauigkeit 3 von 8. Diese Zahl gilt. Nicht einreichbar.
+
+**Behoben und belegt**
+- Herkunft je Preis: Der Ordner trennt „193 € aus Marktpreisen und eigenen Angaben“, „geschätzt“ und „2 Karten ohne Preis, nicht mitgerechnet“ (Bild `3-ordner`, Test `testPriceOriginStaysSeparateEverywhere`).
+- „Kein belegter Preis“ bei wertvollen Karten, mit dem Weg zu verkauften Artikeln, nicht in der Summe (Bild `4-ergebnis`).
+- Unsichere Erkennung bleibt offen: „Offene Karten: 1, bestätige die Karte, dann bekommt sie einen Wert“ (Nr. 37, Test `testChoosingAnotherPrintDropsOldEstimate`).
+- Wertverlauf nur aus Marktpreisen gleicher Quelle, mit dem Satz, dass neue Karten die Summe erhöhen, ohne dass etwas teurer wurde (Bild `5-wert`, Test `testValueHistoryNeedsTwoMonthsOfSameSource`).
+- Eigene Beispielbilder statt echter Karten. Bezahlseite ehrlich: „Ordner, Marktpreise und Preis nachsehen bleiben gratis“, 7 Tage, Preis, Abbuchungstag; bei größter Schrift ist der Kaufknopf zu sehen. Das passt auch zur Auflage von Scryfall (keine Bezahlschranke vor den Daten).
+
+**Mängel**
+1. Genauigkeit: weiter kein Lauf. Ob echte Karten, Ausgabe und Sprache erkannt werden und nie eine teure Karte als Kleinkram gilt, ist nicht gemessen. A10 und A16 offen, A9 und A12 teilweise.
+2. Nr. 38, zwei Stellen: Unter „Kein belegter Preis“ steht die Kachel „Wertvoll, einzeln verkaufen“ wie eine Tatsache, obwohl es nur die Vermutung der KI ist („Vermutlich wertvoll“ wäre richtig). Und „etwa 1,02–1,43 € geschätzt“ ist eine Schätzung auf den Cent, das wirkt genauer, als es ist („etwa 1 €“ genügt). Im selben Kasten nennt der Text trotz „kein Preis“ die Spanne „grob etwa 78–110 €“; die Breite ist eine Annahme, nicht gemessen.
+3. A17 nur teilweise: Es gibt keinen Abfang-Test (`Tests/DataSheetTests.swift`), der jede Anfrage Feld für Feld mit dem Datenblatt vergleicht, auch nicht für die Abfragen bei den drei Karten-Datenbanken.
+4. Der Satz in der Begrüßung nennt nur das Foto an den KI-Dienst. Dass Kartenname, Set und Nummer an Karten-Datenbanken gehen, steht dort nicht.
+5. Anzeige: Die Leiste hat Zeichen ohne Wörter und liegt im Profil über „Herkunft der Preise“. Die Begrüßung verspricht noch „sieh sofort, was sie bringt“.
+6. Einzel-Inserat und Sammel-Inserat: nur durch Tests belegt, kein Bild.
+
+**Für den Inhaber, gesammelt:** Markennamen (Pokémon, Magic, Yu-Gi-Oh!) im Text, Nutzungsrecht der Preisdaten bei TCGdex und YGOPRODeck (kein ausdrückliches Recht), Verkleinern auf ein Kartenspiel zum Start.
+
+**Nachtrag 30.11.2026 (Sammelzweig `c5f78eee`, nur Code, Tests und Bilder): 79,1**
+
+Teil A 34 von 42, Teil B 6 von 8, eigenes Soll 27 von 34. Getrennt: Produkt 31 von 34, Genauigkeit 3 von 8.
+
+- „Vermutlich wertvoll“ statt „Wertvoll“ (Bild `4-ergebnis`).
+- **A17 erfüllt:** `Tests/DataSheetTests.swift` mit sechs Tests, auch für die Abfragen bei den drei Karten-Datenbanken (Magic: Name, Set, Nummer; Pokémon und Yu-Gi-Oh!: nur der Name; sonst keine Abfrage). Vorbehalt ohne Abzug: Mitschnitt am echten iPhone vor dem Einreichen.
+- Die Begrüßung nennt jetzt die Abfrage bei den Karten-Datenbanken („nie dein Foto“).
+- Die Leiste hat Wörter und verdeckt im Profil nichts mehr.
+
+**Offen**
+1. Genauigkeit: kein Lauf.
+2. Im Ordnerkopf steht noch „etwa 1,00 € geschätzt“ (Korrektur laut Strang unterwegs). Im Ergebnis bleibt die Spanne „grob etwa 78–110 €“ eine Annahme.
+3. Einzel-Inserat und Sammel-Inserat: weiter kein Bild.
+4. Begrüßung verspricht noch „sieh sofort, was sie bringt“, obwohl es bei wertvollen Karten bewusst keinen Preis gibt.
+5. Für den Inhaber wie bisher: Markennamen, Nutzungsrecht der Preisdaten, Verkleinern auf ein Spiel.
+
+**Nachtrag 30.11.2026 (Sammelzweig `7d32cfd2`, nur Code, Tests und Bilder): 80,3**
+
+Teil A 34 von 42, Teil B 6 von 8, eigenes Soll 28 von 34. Getrennt: Produkt 31 von 34, Genauigkeit 3 von 8.
+
+- Einzel-Inserat und Paket-Inserat sind jetzt im Bild belegt: Plattform-Wahl, Text mit „nach Foto eingeschätzt“, „Den Preis legst du fest“, Paket ohne Preis mit eigenen Fotos.
+- Ordnerkopf: „etwa 1 € geschätzt“, ohne Cent. Die Begrüßung verspricht nur noch einen Preis mit Herkunft.
+
+**Neuer Mangel (Nr. 37):** Die Beispielkarte „Funkendrache“ hat im Ergebnis „Kein belegter Preis“ (nur grob 78 bis 110 €), im Einzel-Inserat steht für dieselbe Karte „96 €, Vorschlag aus dem Marktpreis (Beispiel-Datenbank)“ und im Text „Preis: 96 €“. Entweder gibt es einen Marktpreis oder nicht. So wie die Bilder sind, wird aus einer Karte ohne Beleg im Inserat ein Preis mit Quelle. Bitte prüfen, ob das nur an den Beispieldaten liegt, und einen Test ergänzen: Ohne belegten Preis schlägt das Inserat keinen Preis vor.
+
+Offen sonst wie bisher: kein Lauf, Spanne im Ergebnis ist eine Annahme, Rechtsfragen beim Inhaber.
+
+**Nachtrag 30.11.2026 (Sammelzweig `fa081489`, nur Code, Tests und Bilder): 81,5**
+
+Teil A 34 von 42, Teil B 6 von 8, eigenes Soll 29 von 34. Getrennt: Produkt 31 von 34, Genauigkeit 3 von 8.
+
+Der Widerspruch bei „Funkendrache“ ist behoben: Das Inserat zeigt „95 €, Vorschlag aus deiner eigenen Angabe“. Der Test `testListingSuggestsNoPriceWithoutProof` sichert ab, dass es ohne Beleg keinen Vorschlag und kein „€“ im Text gibt, dass eine Schätzung kein Beleg ist und dass eine offene Karte keinen Vorschlag bekommt.
+
+Offen bleibt, was Guthaben, Gerät oder den Inhaber braucht: Lauf zur Erkennung, iPhone-Test, Markennamen, Nutzungsrecht der Preisdaten, Verkleinern auf ein Spiel. Nicht einreichbar. Weitere kleine Runden bringen bis dahin kaum Punkte.
+
 ## Funktionsvergleich (Stand 2026-11-28)
 
 Tabelle von vierzehn Konkurrenz-Apps mit jeder Funktion, Note und Urteil: `docs/branche/funktionen/Kartenwert.md`.
@@ -242,6 +300,35 @@ Gelesen: scryfall.com/docs/api, ygoprodeck.com/api-guide, tcgdex.dev/markets-pri
 | Scryfall (Magic) | **Nur ohne Bezahlschranke vor den Daten.** Wörtlich: „You may not 'paywall' access to Scryfall data“, keine Zahlung oder kein Abo „in exchange for access“; Nutzer müssen die Kartendaten ohne Konto oder mit Gratis-Konto sehen können; die App muss eigenen Mehrwert bieten, kein reines Weiterreichen. | 50–100 ms Abstand zwischen Abfragen, Preise mindestens 24 Stunden zwischenspeichern (ändern sich nur täglich); Name Scryfall nicht so nutzen, als sei man empfohlen; Kartenbilder nicht beschneiden oder verändern. | Marktpreis-Abfrage ist heute für alle frei (Bezahlseite: „✓“ auch ohne Abo), aber eine neue Karte kommt nur über einen Scan in die App, und Scans sind nach der Probe bezahlt. **Offen, Freigabe nötig:** entweder (a) Magic-Karte gratis von Hand nach Name/Set/Nummer nachsehen (ohne KI, ohne Abo) oder (b) Scryfall-Preise weglassen und für Magic nur die Schätzung zeigen. Entschieden vom Prüf-Strang am 28.11.: (a), an Niels als Info mit Einspruchsmöglichkeit. Gebaut: „Preis nachsehen“ im Ordner, gratis, ohne Scan, ohne KI. |
 | YGOPRODeck (Yu-Gi-Oh!) | Kein Verbot für bezahlte Apps, aber auch kein ausdrückliches Recht. „Completely free to use“. | Höchstens 20 Abfragen pro Sekunde (sonst 1 Stunde gesperrt); Daten lokal speichern, Abfragen sparsam; Bilder nicht direkt verlinken. Preis ist „the lowest price found across multiple versions“ (Hinweis-Text am 28.11. auf „niedrigster Preis über alle Ausgaben“ geändert). | Nutzbar. |
 | TCGdex (Pokémon) | Kein Verbot, kein ausdrückliches Recht; Datenbank „open source“, Lizenz nicht auf den gelesenen Seiten genannt; ob sie die Preisdaten (von Cardmarket/TCGplayer) abdeckt, steht nirgends. | Keine festen Grenzen, „be considerate“, lokal zwischenspeichern. Preise bei gleichnamigen Karten verschiedener Seltenheit „with some caution“. | Nutzbar mit Vorsicht; Repo github.com/tcgdex/cards-database steht unter MIT-Lizenz (erlaubt auch Verkauf); die README bindet die Datenbank an MIT, Preise werden dort nicht erwähnt, also gilt die Lizenz nicht nachweislich für Preise (geprüft 28.11.). |
+
+## 7d. Umgesetzt nach Gutachten „Kartenwert 1“ (Claude statt Astra, 2026-11-30)
+
+Grundlage: `docs/qualitaet/gegenlesen/app-kartenwert-1.md`. Keine Selbstbewertung; die Punktzahl vergibt der Prüfer.
+
+1. **Herkunft je Preis** (`Valuation.PriceBasis`): Marktpreis (Quelle, Stand, Beleg-Link), eigene Angabe (Datum), Schätzung nur als
+   Spanne mit „etwa“, „kein belegter Preis“, „offen“. Gleiche Regel in Ergebnis, Ordner-Fach, Ordnerseite, Wert-Reiter, Grading-Rechnung,
+   Album-Seite, Tabelle (Spalten Wert von/bis, Herkunft, Quelle, Stand, Beleg) und Inserat. Summe = belegte Preise + Spanne der Schätzungen;
+   Karten ohne Preis werden daneben gezählt, nicht hineingerechnet. Fester Prüffall: `testPriceOriginStaysSeparateEverywhere`.
+2. **Ohne Beleg kein Preis** ab 20 € geschätzt: „Kein belegter Preis“, grobe Orientierung der KI in Worten mit „etwa“, Knopf „Verkaufte
+   Artikel ansehen“ (eBay, abgeschlossene Verkäufe), eigener Preis eintragbar. Grading rechnet erst mit belegtem Preis.
+3. **Ergebnis**: Foto klein neben Name und Set, darunter sofort Preis mit Herkunft und Laien-Urteil; „Erkennung der Karte“ steht beim
+   Namen, nicht beim Preis. Beispielkarte ohne „Demo:“.
+4. **Kartenbild überall**: eigenes Foto in Fach, Listen, Inserat; Beispiel-Ordner mit selbst erstellten, erfundenen Kartenbildern
+   (`Resources/DemoPhotos`, Herkunft in `LIZENZEN.md`, Skript `demo_cards.py`).
+6. **Unsichere Erkennung bleibt offen**: kein Preis, „Ja, es ist …“ oder Alternative antippen (neu auswerten bzw. im Ordner Angaben
+   übernehmen, alte Schätzung verworfen); offene Karten nicht in Summe, Verlauf, Bestenliste; „Als Nächstes“ zeigt sie zuerst.
+7. **Wertverlauf** je Monat aus gespeicherten Marktpreisen derselben Quelle; Diagramm erst ab zwei Monaten; „Gleiche Karten: +x € seit …“.
+8. **Einzel-Inserat**: Plattform wählen, Text aus bestätigten Angaben, Preis nur als Vorschlag aus belegtem Preis, Foto und Text teilen,
+   Plattform öffnen (Text kopiert).
+9. **Ein Aufnahme-Knopf** (unten); oben nur Teilen und Suche; „Preis ohne Foto nachsehen“ unter den Ordnerseiten. Begrüßung als Beispiel
+   mit Kartenfoto, ohne Silbentrennung. „seit Kauf“ und Gewinn immer mit „etwa“.
+
+Nachgezogen nach Prüfung 76,1 (Fassung 3.2): Einstufung ohne Beleg als „Vermutlich …“, geschätzte Summen auf ganze Euro,
+Abfang-Test `Tests/DataSheetTests.swift` (Vermittler und drei Karten-Datenbanken), Begrüßung nennt die Datenbank-Abfrage,
+Leiste mit Wörtern, Sammel-Inserat mit eigenen Kartenfotos.
+
+Offen für den Inhaber (nicht von der App-Arbeit entschieden): Verkleinern auf ein Kartenspiel zum Start (Gutachten Nr. 5) und Nutzungsrecht
+der Preisquellen (Abschnitt 7c, Gutachten Nr. 10).
 
 ## 8. Verlauf der Runden
 

@@ -7,14 +7,17 @@ struct DiaryExport: Transferable {
     let csv: String
 
     static func make(meals: [Meal], weights: [WeightEntry]) -> DiaryExport {
-        var lines = ["\(T("export.col.type"));\(T("export.col.date"));\(T("export.col.name"));kcal;\(T("macro.protein")) g;\(T("macro.carbs")) g;\(T("macro.fat")) g;kg"]
+        var lines = ["\(T("export.col.type"));\(T("export.col.date"));\(T("export.col.name"));kcal;\(T("export.col.low"));\(T("export.col.high"));\(T("export.col.origin"));\(T("macro.protein")) g;\(T("macro.carbs")) g;\(T("macro.fat")) g;kg"]
         let iso = ISO8601DateFormatter()
         iso.formatOptions = [.withFullDate, .withTime, .withColonSeparatorInTime]
         for meal in meals.sorted(by: { $0.date < $1.date }) {
-            lines.append([T("export.meal"), iso.string(from: meal.date), clean(meal.name), num(meal.kcal), num(meal.protein), num(meal.carbs), num(meal.fat), ""].joined(separator: ";"))
+            // Gleiche Spanne und Herkunft wie in der App: eine Schätzung wird in der Tabelle nicht zur festen Zahl.
+            let span = meal.kcalSpan
+            lines.append([T("export.meal"), iso.string(from: meal.date), clean(meal.name), num(meal.kcal), num(span.low), num(span.high),
+                          clean(meal.originText), num(meal.protein), num(meal.carbs), num(meal.fat), ""].joined(separator: ";"))
         }
         for entry in weights.sorted(by: { $0.date < $1.date }) {
-            lines.append([T("export.weight"), iso.string(from: entry.date), "", "", "", "", "", String(format: "%.1f", entry.kg)].joined(separator: ";"))
+            lines.append([T("export.weight"), iso.string(from: entry.date), "", "", "", "", "", "", "", "", String(format: "%.1f", entry.kg)].joined(separator: ";"))
         }
         return DiaryExport(csv: lines.joined(separator: "\n") + "\n")
     }

@@ -58,7 +58,7 @@ Wert der Sammlung ihrer Kinder wissen wollen, und Leute, die Karten tauschen ode
 
 ## Datenblatt (Messlatte 3.0, Punkt 4)
 
-Gespeichert wird nur auf dem iPhone. Zur Auswertung werden Foto und die folgenden Angaben übertragen. Stand: 2026-11-28, Code-Stand Zweig `claude/project-thread-e4wcma`. Noch nicht am gebauten Stand geprüft (kein Aufruf vor der Zustimmung, keiner nach Ablehnung, keine Ortsangaben), deshalb A17 höchstens „teilweise“.
+Gespeichert wird nur auf dem iPhone. Zur Auswertung werden Foto und die folgenden Angaben übertragen. Stand: 2026-11-28, Code-Stand Zweig `claude/project-thread-e4wcma`. Am gebauten Stand geprüft (2026-11-30, CI-Lauf 46375143678, Commit 06948faa): `Tests/DataSheetTests.swift` fängt die Anfrage an den Vermittler und die Abfragen bei Scryfall, TCGdex und YGOPRODeck ab und vergleicht sie Feld für Feld mit dieser Tabelle (6 von 6 grün). Nicht abgedeckt: Aufruf vor der Zustimmung und nach Ablehnung (prüft der Kern).
 
 | Angabe | Wann | An wen | Wofür |
 | --- | --- | --- | --- |

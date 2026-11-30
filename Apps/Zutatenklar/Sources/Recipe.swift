@@ -108,7 +108,13 @@ enum AppRecipe {
         [
             OnboardingQuestion(
                 id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .info(systemImage: "text.viewfinder", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
+                // Echtes Beispiel statt Symbol: die Beispiel-Packung (selbst gezeichnet) mit dem, was die App bei
+                // "Halal, übliche Auslegung" daraus macht (siehe Test testDemoHalalNormalIsUnclearAndStrictConflicts).
+                kind: .showcase(imageName: "demo-scan.jpg", lines: [
+                    ShowcaseLine(T("q.welcome.l1"), detail: T("q.welcome.l1.detail"), systemImage: "questionmark.circle.fill"),
+                    ShowcaseLine(T("q.welcome.l2"), detail: T("q.welcome.l2.detail"), systemImage: "questionmark.circle.fill"),
+                    ShowcaseLine(T("q.welcome.l3"), detail: T("q.welcome.l3.detail"), systemImage: "envelope.fill")
+                ], footnote: T("q.welcome.foot"))
             ),
             OnboardingQuestion(
                 id: "diets", title: T("q.diets.title"), subtitle: T("q.diets.sub"),

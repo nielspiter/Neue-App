@@ -38,6 +38,39 @@ enum Basis: String {
     var title: String { T("basis.\(rawValue)") }
 }
 
+/// Zustand eines geprüften Produkts in Listen. "Nicht vollständig gelesen" ist eigener Zustand, nie "passt".
+enum CheckStatus: Int, CaseIterable, Comparable {
+    case fits, unclear, incomplete, conflicts
+
+    static func < (a: CheckStatus, b: CheckStatus) -> Bool { a.rawValue < b.rawValue }
+
+    var word: String { T("status.\(key)") }
+    var key: String {
+        switch self {
+        case .fits: return "fits"
+        case .unclear: return "unclear"
+        case .incomplete: return "incomplete"
+        case .conflicts: return "conflicts"
+        }
+    }
+    var symbol: String {
+        switch self {
+        case .fits: return Verdict.fits.symbol
+        case .unclear: return Verdict.unclear.symbol
+        case .incomplete: return "text.badge.xmark"
+        case .conflicts: return Verdict.conflicts.symbol
+        }
+    }
+    /// Farbe wie die nächste Stufe (unvollständig = gelb wie fraglich).
+    var tone: Verdict {
+        switch self {
+        case .fits: return .fits
+        case .unclear, .incomplete: return .unclear
+        case .conflicts: return .conflicts
+        }
+    }
+}
+
 struct DietVerdict: Equatable {
     var verdict: Verdict
     var reason: String
@@ -46,6 +79,10 @@ struct DietVerdict: Equatable {
 }
 
 struct IngredientResult: Identifiable, Equatable {
+    /// Nr. 38: Die Einordnung stammt von der KI (nicht aus Tabelle, Packung oder eigener Angabe), ist also eine Vermutung.
+    var guessed: Bool { perDiet.values.contains { $0.basis == .ai } }
+    /// Kurzform für Listen, Export und Bildkarte: Name, Stufe und gegebenenfalls „vermutet“.
+    var listLabel: String { guessed ? "\(displayName) (\(worst.word), \(T("basis.ai.short")))" : "\(displayName) (\(worst.word))" }
     var id: Int { index }
     let index: Int
     let ingredient: ReadIngredient
@@ -77,12 +114,17 @@ struct ProductResult: Equatable {
     let conflictCount: Int
     /// Zusätzliche Gründe auf Produktebene (Liste unvollständig, Fleisch und Milch zusammen).
     let notes: [String]
+    /// Liste nicht ganz gelesen: dann nie "passt", sondern "nicht vollständig gelesen" (Nr. 37).
+    var incomplete: Bool = false
 
     var headline: String {
+        if incomplete && verdict != .conflicts { return T("product.incomplete") }
         switch verdict {
         case .fits: return T("product.fits")
-        case .unclear: return unclearCount > 0 ? T("product.unclear.n", unclearCount) : T("product.unclear")
-        case .conflicts: return T("product.conflicts.n", conflictCount)
+        case .unclear:
+            if unclearCount == 1 { return T("product.unclear.one") }
+            return unclearCount > 0 ? T("product.unclear.n", unclearCount) : T("product.unclear")
+        case .conflicts: return conflictCount == 1 ? T("product.conflicts.one") : T("product.conflicts.n", conflictCount)
         }
     }
 }
@@ -107,7 +149,8 @@ enum Rules {
             result = DietVerdict(verdict: rule.verdict(strictness), reason: entry.why, basis: .table, disputed: rule.isDisputed)
         } else {
             let rule = sourceRule(source, diet)
-            result = DietVerdict(verdict: rule.verdict(strictness), reason: T("why.\(source.rawValue)"),
+            // Nr. 38: Eine KI-Einordnung ist eine Vermutung und wird überall so formuliert.
+            result = DietVerdict(verdict: rule.verdict(strictness), reason: T("why.ai", T("why.\(source.rawValue)")),
                                  basis: .ai, disputed: rule.isDisputed)
         }
 
@@ -223,7 +266,8 @@ enum Rules {
             diet: diet, verdict: verdict,
             unclearCount: results.filter { $0.perDiet[diet]?.verdict == .unclear }.count,
             conflictCount: max(results.filter { $0.perDiet[diet]?.verdict == .conflicts }.count, verdict == .conflicts ? 1 : 0),
-            notes: notes
+            notes: notes,
+            incomplete: reading.readable != .full || results.isEmpty
         )
     }
 
@@ -236,6 +280,19 @@ enum Rules {
     static func overall(_ reading: LabelReading, overrides: [String: Override], profile: DietProfile) -> Verdict {
         let results = results(for: reading, overrides: overrides, profile: profile)
         return profile.diets.map { product($0, results: results, reading: reading).verdict }.max() ?? .unclear
+    }
+
+    /// Ein Zustand für alle Folgeansichten (Start, Regal, Export, Teilen, Kennzahlen): Messlatte Nr. 37.
+    static func status(_ reading: LabelReading, overrides: [String: Override], profile: DietProfile) -> CheckStatus {
+        let verdict = overall(reading, overrides: overrides, profile: profile)
+        if verdict == .conflicts { return .conflicts }
+        if reading.readable != .full || reading.ingredients.isEmpty { return .incomplete }
+        return verdict == .fits ? .fits : .unclear
+    }
+
+    static func status(_ check: Check, profile: DietProfile) -> CheckStatus {
+        guard let reading = check.reading else { return .incomplete }
+        return status(reading, overrides: check.overrides, profile: profile)
     }
 }
 

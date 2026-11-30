@@ -27,7 +27,7 @@
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Auf dem Bild ist kein einzelner verkäuflicher Gegenstand zu sehen, sondern eine Personenaufnahme mit Urkunden.",
+  "price_reason": "Kein verkaufbares Einzelobjekt erkennbar, sondern ein Foto von Personen mit Urkunden.",
   "evidence": {
    "kind": "",
    "brand": "",
@@ -37,7 +37,7 @@
   "condition": {
    "grade": "poor",
    "flaws": [],
-   "summary": "Kein verkäuflicher Gegenstand erkennbar."
+   "summary": "Kein einzelnes Second-Hand-Objekt sichtbar."
   },
   "price": {
    "low": 0,
@@ -52,7 +52,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht passend, da kein verkäuflicher Gegenstand sichtbar ist."
+    "note": "Nicht passend, da kein verkaufbares Objekt sichtbar ist."
    },
    {
     "marketplace": "kleinanzeigen",
@@ -60,7 +60,7 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht passend, da kein verkäuflicher Gegenstand sichtbar ist."
+    "note": "Nicht passend, da kein verkaufbares Objekt sichtbar ist."
    },
    {
     "marketplace": "ebay",
@@ -68,21 +68,18 @@
     "typical": 0,
     "high": 0,
     "sell_days": 0,
-    "note": "Nicht passend, da kein verkäuflicher Gegenstand sichtbar ist."
+    "note": "Nicht passend, da kein verkaufbares Objekt sichtbar ist."
    }
   ],
   "best_market": "kleinanzeigen",
   "listing": {
    "title": "",
-   "description": "Kein verkäuflicher Gegenstand auf dem Foto erkennbar. Private sale.",
+   "description": "",
    "hashtags": []
   },
-  "tips": [
-   "Bitte ein Foto des konkreten Gegenstands hochladen.",
-   "Falls es um die Urkunden geht, diese separat und vollständig zeigen."
-  ],
+  "tips": [],
   "search_query": "",
-  "note": "Kein einzelner Second-Hand-Artikel sichtbar.",
+  "note": "Kein einzelnes verkaufbares Objekt erkennbar.",
   "price_source": "unclear"
  }
 }

@@ -23,7 +23,7 @@ struct ProfileScreen: View {
                     if let table = RulesTables.table(for: profile.region) {
                         Text(T("rules.source", table.source, table.version, table.checked, table.reviewBy))
                     } else {
-                        Text(T("rules.notVerified", profile.region.title))
+                        Text(T("rules.notVerified", profile.region.phrase))
                     }
                 }
                 Section {

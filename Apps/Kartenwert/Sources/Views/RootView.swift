@@ -8,6 +8,9 @@ struct RootView: View {
     @Environment(\.modelContext) private var context
     @State private var tab = "binder"
     @State private var showScan = false
+    /// Nur für Bildschirmfotos: Inserat-Blätter direkt zeigen (`-shotSheet listing` oder `bundle`).
+    @State private var shotSheet: String?
+    @State private var shotCards: [CollectedCard] = []
 
     var body: some View {
         TabShell(
@@ -24,12 +27,24 @@ struct RootView: View {
             ],
             selection: $tab,
             scanLabel: T("scan.button"),
+            labelsAllTabs: true,
             onScan: { showScan = true }
         )
         .badgeCelebration(store: badges)
         .onAppear {
             if let start = ScreenshotSupport.startTab { tab = start }
             ScreenshotSupport.seedIfRequested(context: context, badges: badges)
+            if let sheet = ScreenshotSupport.sheet {
+                shotCards = (try? context.fetch(FetchDescriptor<CollectedCard>(sortBy: [SortDescriptor(\.createdAt, order: .reverse)]))) ?? []
+                if !shotCards.isEmpty { shotSheet = sheet }
+            }
+        }
+        .sheet(isPresented: Binding(get: { shotSheet != nil }, set: { if !$0 { shotSheet = nil } })) {
+            if shotSheet == "bundle" {
+                BundleListingSheet(cards: shotCards)
+            } else if let first = shotCards.first {
+                SingleListingSheet(card: first)
+            }
         }
         .fullScreenCover(isPresented: $showScan) {
             ScanFlowView<CardAnalysis, CardResultView>(
@@ -65,6 +80,7 @@ struct RootView: View {
 @MainActor
 enum ScreenshotSupport {
     static var startTab: String? { UserDefaults.standard.string(forKey: "startTab") }
+    static var sheet: String? { UserDefaults.standard.string(forKey: "shotSheet") }
 
     static var demoAnalysis: CardAnalysis? {
         guard let url = Bundle.main.url(forResource: "DemoCard", withExtension: "json"),
@@ -72,24 +88,31 @@ enum ScreenshotSupport {
         return try? JSONDecoder().decode(CardAnalysis.self, from: data)
     }
 
+    /// Selbst erstelltes Beispielbild (Resources/DemoPhotos/sample-N.jpg).
+    static func samplePhoto(_ number: Int) -> Data? {
+        guard let url = Bundle.main.url(forResource: "sample-\(number)", withExtension: "jpg") else { return nil }
+        return try? Data(contentsOf: url)
+    }
+
     static func seedIfRequested(context: ModelContext, badges: BadgeStore) {
         let defaults = UserDefaults.standard
         guard defaults.bool(forKey: "seedDemo"),
               ((try? context.fetchCount(FetchDescriptor<CollectedCard>())) ?? 0) == 0,
               let demo = demoAnalysis else { return }
-        // Erfundene Beispielkarten (keine echten Marken in Bildschirmfotos).
-        // Name, Art, Set, Nummer, Wert, Zustand, Anzahl, Kaufpreis, Aufbewahrung, Live-Preis
+        // Erfundene Beispielkarten mit selbst erstellten Bildern (Resources/DemoPhotos, keine echten Karten, keine Marken).
+        // Name, Art, Set, Nummer, Schätzung, Zustand, Anzahl, Kaufpreis, Aufbewahrung, Marktpreis (0 = keiner)
         let samples: [(String, String, String, String, Double, String, Int, Double, String, Double)] = [
-            ("Funkendrache, Holo", "other", "Glutküste", "112/180", 92, "near_mint", 1, 60, "toploader", 96),
+            ("Funkendrache", "other", "Glutküste", "112/180", 92, "near_mint", 1, 60, "toploader", 0),
             ("Sternenhüterin", "other", "Nachtschimmer", "NS-007", 38, "excellent", 1, 0, "sleeve", 0),
             ("Torjäger 1996, Rookie", "sports", "Saison 96/97", "45", 41, "near_mint", 1, 35, "sleeve", 43),
-            ("Blitzmaus", "other", "Grundset", "025/165", 1.5, "near_mint", 3, 0, "binder", 1.4),
+            ("Wiesenmaus", "other", "Grundset", "025/165", 1.5, "near_mint", 3, 0, "binder", 1.4),
             ("Kristallgolem", "other", "Grundset", "150/165", 6, "excellent", 1, 4, "binder", 6.5),
             ("Weißer Himmelsdrache", "other", "Legenden", "LG-001", 24, "good", 1, 0, "binder", 0),
             ("Feuerstoß", "other", "Meisterwerke", "117", 2.5, "near_mint", 4, 0, "binder", 2.2),
-            ("Flämmchen", "other", "Grundset", "004/165", 0.6, "near_mint", 2, 0, "binder", 0.5),
+            ("Flämmchen", "other", "Grundset", "004/165", 0.6, "near_mint", 2, 0, "binder", 0),
             ("Torwart-Legende", "sports", "Saison 98/99", "12", 4, "good", 1, 0, "binder", 0)
         ]
+        let calendar = Calendar(identifier: .gregorian)
         for (index, sample) in samples.enumerated() {
             var analysis = demo
             analysis.card.name = sample.0
@@ -104,14 +127,35 @@ enum ScreenshotSupport {
                 MarketQuote(marketplace: $0.marketplace, low: $0.low * factor, typical: $0.typical * factor, high: $0.high * factor, sellDays: $0.sellDays, note: $0.note)
             }
             analysis.grading.gradedValue = demo.grading.gradedValue * factor
-            let card = CollectedCard(analysis: analysis, photo: nil)
+            let card = CollectedCard(analysis: analysis, photo: samplePhoto(index + 1))
             card.createdAt = Calendar.current.date(byAdding: .day, value: -index * 3, to: .now) ?? .now
             card.quantity = sample.6
             card.purchasePrice = sample.7
             card.storage = sample.8
             card.isFavorite = index == 0
             if sample.9 > 0 {
-                card.apply(LiveQuote(trend: sample.9, currency: "EUR", source: "Demo", fetchedAt: Date(timeIntervalSinceNow: -3_600)))
+                // Verlauf der letzten Monate aus derselben (Beispiel-)Quelle, damit der Wertverlauf etwas zeigt.
+                for monthsAgo in stride(from: 4, through: 1, by: -1) {
+                    let date = calendar.date(byAdding: .month, value: -monthsAgo, to: .now) ?? .now
+                    let drift = 1 - Double(monthsAgo) * (index % 2 == 0 ? 0.05 : 0.02)
+                    card.apply(LiveQuote(trend: sample.9 * drift, currency: "EUR", source: T("demo.source"), fetchedAt: date))
+                }
+                card.apply(LiveQuote(trend: sample.9, currency: "EUR", source: T("demo.source"), fetchedAt: Date(timeIntervalSinceNow: -3_600)))
+            }
+            if index == 0 {
+                // Dieselbe Karte wie im Beispiel-Ergebnis („Kein belegter Preis“): danach verkaufte Artikel angesehen
+                // und den Preis selbst eingetragen. Nur damit ist sie belegt und das Inserat schlägt einen Preis vor.
+                card.ownPrice = 95
+                card.ownPriceAt = Date(timeIntervalSinceNow: -86_400)
+            }
+            if index == 1 {
+                // Eigene Angabe aus verkauften Artikeln.
+                card.ownPrice = 35
+                card.ownPriceAt = Date(timeIntervalSinceNow: -2 * 86_400)
+            }
+            if index == samples.count - 1 {
+                // Unsicher erkannt und noch nicht bestätigt: bleibt offen.
+                card.identityConfirmed = false
             }
             context.insert(card)
         }

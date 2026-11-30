@@ -25,11 +25,13 @@ struct CardResultView: View {
     @State private var saved: CollectedCard?
     @State private var showDetail = false
     @State private var showCorrection = false
+    /// Unsichere Erkennung bleibt offen, bis der Nutzer bestätigt oder eine andere Ausgabe wählt (Gutachten Nr. 6).
+    @State private var confirmed: Bool?
 
     private var currency: String { analysis.price.normalized.currency }
-    private var supportsLive: Bool { !isDemo && LivePrices.isSupported(analysis.card, currency: currency) }
-    private var unitValue: Double { Valuation.unitValue(analysis: analysis, live: live) }
-    private var unitRange: (low: Double, high: Double) { Valuation.unitRange(analysis: analysis, live: live) }
+    private var supportsLive: Bool { !isDemo && isConfirmed && LivePrices.isSupported(analysis.card, currency: currency) }
+    private var isConfirmed: Bool { confirmed ?? (Confidence(analysis.identificationConfidence) != .low) }
+    private var basis: Valuation.PriceBasis { Valuation.basis(analysis: analysis, live: live, confirmed: isConfirmed) }
 
     var body: some View {
         NavigationStack {
@@ -63,6 +65,9 @@ struct CardResultView: View {
             }
         }
         .task { await loadLive() }
+        .onChange(of: confirmed) { _, _ in
+            Task { await loadLive() }
+        }
     }
 
     private var notRecognised: some View {
@@ -81,28 +86,43 @@ struct CardResultView: View {
 
     private var content: some View {
         ScrollView {
-            VStack(spacing: 20) {
-                HoloCard(image: image, width: 210)
-                    .padding(.top, 8)
-                identity
-                if canReanalyze { alternativesAndFix }
-                TierCard(tier: Valuation.tier(unitValue))
-                valueCard
+            VStack(spacing: 16) {
+                header
+                if !isConfirmed {
+                    IdentityConfirmCard(
+                        analysis: analysis,
+                        onConfirm: { withAnimation(.spring) { confirmed = true } },
+                        onChoose: chooseAction,
+                        onFix: fixAction
+                    )
+                }
+                // Antwort auf die Frage der App gleich oben: Preis mit Herkunft, dann das Urteil für Laien.
+                PriceBlock(basis: basis, analysis: analysis, quantity: quantity, isLoading: loadingLive, supportsLive: supportsLive) {
+                    Task { await loadLive() }
+                }
+                if let tier = Valuation.tier(of: basis, analysis: analysis) { TierCard(tier: tier, presumed: !basis.isProven) }
+                if isConfirmed && canReanalyze { alternativesAndFix }
                 let others = Valuation.otherCards(analysis)
                 if !others.isEmpty {
-                    OtherCardsCard(others: others, mainValue: unitValue, currency: currency)
+                    OtherCardsCard(others: others, mainBasis: basis, currency: currency)
                 }
                 ConditionCard(condition: analysis.condition)
-                GradingCard(analysis: analysis, live: live)
+                if isConfirmed { GradingCard(analysis: analysis, live: live, basis: basis) }
                 if analysis.authenticity.concerns { AuthenticityCard(authenticity: analysis.authenticity) }
-                VStack(alignment: .leading, spacing: 10) {
-                    SectionHeader(T("result.markets"))
-                    MarketComparison(
-                        quotes: orderedMarkets,
-                        currency: currency,
-                        searchQuery: analysis.bestSearchQuery,
-                        recommended: analysis.bestMarket
-                    )
+                if isConfirmed {
+                    VStack(alignment: .leading, spacing: 10) {
+                        SectionHeader(T("result.markets"))
+                        if basis.isEstimate {
+                            MarketComparison(
+                                quotes: orderedMarkets,
+                                currency: currency,
+                                searchQuery: analysis.bestSearchQuery,
+                                recommended: analysis.bestMarket
+                            )
+                        } else {
+                            MarketLinks(analysis: analysis)
+                        }
+                    }
                 }
                 if !analysis.careTips.isEmpty { CareTipsCard(tips: analysis.careTips) }
                 VStack(alignment: .leading, spacing: 8) {
@@ -121,27 +141,48 @@ struct CardResultView: View {
         .safeAreaInset(edge: .bottom) { actionBar }
     }
 
-    private var identity: some View {
-        VStack(spacing: 8) {
-            Text(analysis.card.name)
-                .font(theme.heading(.title))
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-            Text(setLine)
-                .font(theme.font(.subheadline, weight: .medium))
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-            FlowLayout(spacing: 6) {
-                ForEach(chips, id: \.self) { Chip($0) }
+    /// Kartenfoto klein neben Name und Set; die Sicherheit bezieht sich sichtbar auf die Erkennung, nicht auf den Preis.
+    private var header: some View {
+        HStack(alignment: .top, spacing: 14) {
+            Image(uiImage: image)
+                .resizable()
+                .scaledToFill()
+                .frame(width: 92, height: 92 / cardAspect)
+                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .overlay { RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(.white.opacity(0.4), lineWidth: 1) }
+                .shadow(color: .black.opacity(0.2), radius: 8, y: 4)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 5) {
+                Text(analysis.card.gameKind.title.uppercased())
+                    .font(theme.font(.caption, weight: .bold)).tracking(1.1).foregroundStyle(theme.accent)
+                Text(analysis.card.name)
+                    .font(theme.heading(.title2))
+                    .fixedSize(horizontal: false, vertical: true)
+                if !setLine.isEmpty {
+                    Text(setLine)
+                        .font(theme.font(.subheadline, weight: .medium))
+                        .foregroundStyle(.secondary)
+                }
+                FlowLayout(spacing: 6) {
+                    ForEach(chips, id: \.self) { Chip($0) }
+                }
+                ConfidenceBadge(Confidence(analysis.identificationConfidence), reason: T("result.idConfidence"), style: .dots)
             }
-            ConfidenceBadge(Confidence(analysis.identificationConfidence), reason: T("result.idConfidence"), style: .dots)
-            if analysis.identificationConfidence == "low" {
-                Label(T("result.unsure"), systemImage: "questionmark.circle")
-                    .font(theme.font(.footnote)).foregroundStyle(.orange)
-                    .multilineTextAlignment(.center)
-            }
+            Spacer(minLength: 0)
         }
-        .frame(maxWidth: .infinity)
+        .padding(.top, 8)
+    }
+
+    /// Andere Ausgabe antippen: mit dieser Angabe neu auswerten (nur wenn das möglich ist).
+    private var chooseAction: ((CardCandidate) -> Void)? {
+        guard canReanalyze else { return nil }
+        let correct = onCorrect
+        return { candidate in correct([T("fix.card"): candidate.label]) }
+    }
+
+    private var fixAction: (() -> Void)? {
+        guard canReanalyze else { return nil }
+        return { showCorrection = true }
     }
 
     private var setLine: String {
@@ -150,7 +191,7 @@ struct CardResultView: View {
     }
 
     private var chips: [String] {
-        [analysis.card.gameKind.title, analysis.card.rarity, analysis.card.variant, analysis.card.language].filter { !$0.isEmpty }
+        [analysis.card.rarity, analysis.card.variant, analysis.card.language].filter { !$0.isEmpty }
     }
 
     private var orderedMarkets: [MarketQuote] {
@@ -161,40 +202,7 @@ struct CardResultView: View {
         }
     }
 
-    private var valueCard: some View {
-        Card(padding: 20) {
-            VStack(alignment: .leading, spacing: 16) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(T("result.value")).font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.secondary)
-                    // Die Spanne ist die Hauptaussage, nicht eine scheingenaue Einzelzahl.
-                    Text(EstimateRange.text(low: unitRange.low, high: unitRange.high) { Money.format($0, currency: currency, cents: $0 < 10) })
-                        .font(.system(size: 40, weight: .heavy, design: theme.fontDesign))
-                        .foregroundStyle(theme.gradient)
-                        .minimumScaleFactor(0.6)
-                        .lineLimit(1)
-                    Text(T("result.value.likely", valueText(unitValue, currency: currency)))
-                        .font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.secondary)
-                }
-                PriceRangeBar(estimate: analysis.price, selected: min(max(unitValue, analysis.price.normalized.low), analysis.price.normalized.high))
-                Divider()
-                LivePriceRow(quote: live, isLoading: loadingLive, isSupported: supportsLive) {
-                    Task { await loadLive() }
-                }
-                if live != nil, let caveat = Valuation.liveCaveat(for: analysis.card) {
-                    Label(caveat, systemImage: "info.circle")
-                        .font(theme.font(.caption)).foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                if let live {
-                    SourceNote(.verified, source: live.source, asOf: live.fetchedAt)
-                } else {
-                    SourceNote(.estimated)
-                }
-            }
-        }
-    }
-
-    /// Bei unsicherer Erkennung: andere mögliche Ausgaben zum Antippen, sonst Angaben selbst korrigieren (Soll P1, P6).
+    /// Bei mittlerer Sicherheit: andere mögliche Ausgaben zum Antippen, sonst Angaben selbst korrigieren (Soll P1, P6).
     private var alternativesAndFix: some View {
         VStack(alignment: .leading, spacing: 8) {
             let candidates = (analysis.alternatives ?? []).filter { !$0.label.isEmpty }.prefix(3)
@@ -275,7 +283,7 @@ struct CardResultView: View {
             if let quote { live = quote }
             loadingLive = false
         }
-        if let quote, let saved {
+        if let quote, let saved, saved.identityConfirmed {
             saved.apply(quote)
             try? context.save()
         }
@@ -286,7 +294,8 @@ struct CardResultView: View {
         Haptics.success()
         let card = CollectedCard(analysis: analysis, photo: ImagePrep.thumbnailJPEG(image))
         card.quantity = quantity
-        if let live { card.apply(live) }
+        card.identityConfirmed = isConfirmed
+        if let live, isConfirmed { card.apply(live) }
         context.insert(card)
         try? context.save()
         withAnimation { saved = card }

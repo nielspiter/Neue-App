@@ -199,3 +199,45 @@ test("a recipe can recompute numbers by fixed rules after the model answered", a
     recipes.resale.finalize = original;
   }
 });
+
+test("follow-up question without photo needs question, earlier result and a recipe that allows text", async () => {
+  const original = recipes.gainplate.allowsTextOnly;
+  recipes.gainplate.allowsTextOnly = true;
+  try {
+    const onlyQuestion = await handleAnalyze(req({ app: "gainplate", context: { user_question: "Passt das abends?" } }), env, new FakeProvider("{}"));
+    assert.equal(onlyQuestion.status, 400);
+    const fake = new FakeProvider("{}");
+    const long = "Teller Nudeln; " + "x".repeat(3000);
+    const ok = await handleAnalyze(req({ app: "gainplate", context: { user_question: "Passt das abends?", previous_result: long } }), env, fake);
+    assert.equal(ok.status, 200);
+    assert.equal(fake.last!.imagesBase64.length, 0);
+    assert.match(fake.last!.userText, /No photo is sent this time/);
+    assert.match(fake.last!.userText, /Teller Nudeln/);
+    assert.match(fake.last!.userText, /Passt das abends\?/);
+    // Die Zusammenfassung wird gekürzt, andere Angaben bleiben bei der kurzen Grenze.
+    assert.equal(cleanContext({ previous_result: long }).previous_result.length, 2000);
+    assert.equal(cleanContext({ description: long }).description.length, 300);
+    recipes.gainplate.allowsTextOnly = false;
+    const blocked = await handleAnalyze(req({ app: "gainplate", context: { user_question: "Passt das abends?", previous_result: "Nudeln" } }), env, new FakeProvider("{}"));
+    assert.equal(blocked.status, 400);
+  } finally {
+    recipes.gainplate.allowsTextOnly = original;
+  }
+});
+
+test("OpenAI errors carry the short error code, and an empty balance is not retried", async () => {
+  const { openAIError } = await import("../src/providers/openai.ts");
+  const quota = openAIError(429, "insufficient_quota");
+  assert.equal(quota.message, "openai_429_insufficient_quota");
+  assert.equal(quota.retryable, false);
+  assert.equal(quota.paused, true);
+  assert.equal(openAIError(429, "credit_balance_exhausted").retryable, false);
+  const rate = openAIError(429, "rate_limit_exceeded");
+  assert.equal(rate.message, "openai_429_rate_limit_exceeded");
+  assert.equal(rate.retryable, true);
+  assert.equal(rate.paused, false);
+  assert.equal(openAIError(429, null).message, "openai_429");
+  // Nur kurze Codes, nie freier Text.
+  assert.equal(openAIError(400, "You exceeded your quota, sk-abc").message, "openai_400");
+  assert.equal(openAIError(500, undefined).retryable, true);
+});

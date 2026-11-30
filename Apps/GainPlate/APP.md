@@ -4,18 +4,44 @@ Steckbrief: Ziel, Zielgruppe, Varianten und Stand stehen in `SOLL.md` und `docs/
 
 ## Datenblatt (Messlatte 3.0): was das iPhone verlässt
 
-Stand 2026-11-28.
+Stand 2026-11-29, am gebauten Stand 2ab76a46 (hebc7k) gegen den Code geprüft, siehe unten.
 
 | Feld | Warum | Wann | An wen |
 | --- | --- | --- | --- |
 | Foto (1 bis 1) | als JPEG neu gerechnet, höchstens 1280 Pixel, ohne Ort und Kameradaten (`ImagePrep.swift` im Kern) | bei jeder Auswertung | Vermittler (Cloudflare Worker, speichert nichts) → KI-Dienst (OpenAI) |
 | App-Kennung, Sprache, Region (z. B. „de“, „DE“) | für Sprache und Währung der Antwort | bei jeder Auswertung | wie oben |
+| App-Schlüssel (X-App-Secret) | fester Schlüssel der App, für alle Nutzer gleich, ohne Personenbezug; hält fremde Aufrufe vom Vermittler fern | bei jeder Auswertung | nur Vermittler |
 | Geräte-Kennung (X-Device-Id) | zufällige Kennung aus dem Schlüsselbund ohne Personenbezug, nur für die Begrenzung auf 30 Anfragen pro Minute; der Vermittler speichert und protokolliert sie nicht, Cloudflare hält nur etwa eine Minute einen Zähler | bei jeder Auswertung | nur Vermittler |
 | Beschreibung als Text (statt Foto, „Beschreiben statt fotografieren“, höchstens 200 Zeichen) und die Kennung `input = text` | Schätzung ohne Foto | nur wenn der Nutzer im Blatt „Schnell eintragen“ auf Schätzen tippt; dann geht kein Foto hinaus | wie oben |
+| Beschreibung zum Foto (freiwilliges Feld beim Fotografieren, z. B. „mit Butter gebraten“) als `description` | damit die KI Unsichtbares berücksichtigt | nur wenn der Nutzer vor dem Auswerten etwas einträgt | wie oben |
 | Ergänzung des Nutzers (Freitext aus „Stimmt was nicht?“) | damit die KI korrigiert | nur wenn der Nutzer etwas einträgt | wie oben |
 | Heute noch offene kcal und Eiweiß (gerundet) | nur für den Tipp, nicht für die Schätzung | bei jeder Auswertung | wie oben |
+| Suchbegriff (z. B. „Skyr“) oder Strichcode-Nummer, das Land als Filter (z. B. „en:germany“), dazu die App-Kennung „GainPlate/1.0 (iOS)“ | Nährwerte von der Packung nachschlagen | nur wenn der Nutzer im Blatt „Schnell eintragen“ sucht oder einen Strichcode scannt; kein Foto, keine Kennung des Geräts | direkt an Open Food Facts (gemeinnützige offene Datenbank, Frankreich); die Kamera liest den Strichcode auf dem iPhone |
 
-Nicht gesendet: Gewicht, Körpermaße, Größe, Alter, Ziel, Tagebuch, Wochenplan, Einkaufsliste. Bewusst: die offenen kcal färben die Schätzung nicht, sie stehen nur im Tipp-Teil der Anweisung.
+Nicht gesendet: Gewicht, Körpermaße, Größe, Alter, Ziel, Tagebuch, Wochenplan, Einkaufsliste.
+
+Bleibt auf dem Gerät (neu 29.11.):
+- **Gewicht aus Apple Health** (`PhotoCoreHealth`, `HealthReader.latestBodyMass`): nur lesen, nur Körpergewicht, nur wenn der Nutzer im Blatt „Gewicht eintragen“ auf „Aus Apple Health übernehmen“ tippt. Der Wert landet als normaler `WeightEntry` im Verlauf auf dem iPhone und geht nie an Vermittler oder KI (die Auswertung sendet kein Gewicht, siehe oben). Nichts wird in Health geschrieben. Text `NSHealthShareUsageDescription` in `project.yml` und `InfoPlist.strings`.
+- **Fortschrittsfotos** (`ProgressPhotos.swift`, Karte im Fortschritt): aus der Mediathek gewählt, ohne Ort und Kameradaten neu gerechnet (1280 px), als Datei im App-Ordner mit Dateischutz gespeichert; nie gesendet, nie ausgewertet. „Alle Daten löschen“ entfernt Einträge und Dateien (seit 29.11. auch Körpermaße und Widget-Zahlen; vorher blieben Körpermaße stehen).
+- **Widget „Noch x kcal“** (`Shared/WidgetValues.swift`, Ziel `GainPlateWidget`): Die App legt gerundet kcal-Ziel, heute gegessen (mit Spanne) und Eiweiß in der App-Gruppe `group.com.nielspiter.gainplate` ab (`PhotoCoreShared`); nur App und Widget lesen sie. Das Widget hat keinen Netzzugriff. Bewusst: die offenen kcal färben die Schätzung nicht, sie stehen nur im Tipp-Teil der Anweisung.
+
+### Prüfung am gebauten Stand (29.11., Code hebc7k 2ab76a46, ohne KI-Lauf)
+
+Jede Stelle, an der Daten das iPhone verlassen, mit Fundstelle:
+
+| Weg | Fundstelle | Was genau | Im Datenblatt |
+| --- | --- | --- | --- |
+| Foto-Auswertung | `PhotoCore/AI/AnalysisClient.swift` `analyzeDetailed` (Körper `RequestBody`: app, locale, region, context, images) | Kopfzeilen Content-Type, X-App-Secret, X-Device-Id; höchstens 4 Bilder, GainPlate nutzt 1 (`extraShots` leer, `sendsFineDetail` aus → 1280 px, JPEG 0,72, `ImagePrep.uploadJPEG` ohne Metadaten) | ja |
+| Zusammenhang Foto | `Recipe.scanConfig` → `remaining_kcal`, `remaining_protein`; `ScanFlow.swift` → `description` (Feld zum Foto), `user_correction` („Stimmt was nicht?“), `user_question` (nur wenn die App Fragen anbietet; GainPlate ruft `ask` nicht auf) | genau diese Schlüssel | ja (Beschreibung zum Foto und App-Schlüssel heute ergänzt) |
+| Text-Schätzung | `TextEntrySection.estimate` → `analyze(text:)`: `input = text`, `description`, `remaining_kcal`, `remaining_protein`, kein Bild | höchstens 200 Zeichen | ja |
+| Zustimmung | `AnalysisClient`: ohne Zustimmung wirft `consentMissing`, nichts geht hinaus; Text-Knopf „Einverstanden, schätzen“ erteilt sie ausdrücklich | — | ja |
+| Zwischenspeicher | `ResultCache`: gleiches Foto und gleiche Angaben → Ergebnis vom iPhone, nichts wird gesendet | bleibt auf dem Gerät | — |
+| Open Food Facts | `FoodDatabase.swift` `fetch`: GET mit User-Agent „GainPlate/1.0 (iOS)“, Suchbegriff bzw. Strichcode, Land als Filter (`tag_0`, z. B. „en:germany“), Sprache nur für die Namensauswahl auf dem iPhone | kein Foto, keine Geräte-Kennung | ja (Land als Filter heute ergänzt) |
+| Sonst | keine weiteren Netzaufrufe in `Apps/GainPlate/Sources` (Suche nach `URLSession`, `URLRequest`); Teilen und Export nur über das Teilen-Menü des iPhones, auf Wunsch des Nutzers | — | — |
+
+**Abfang-Test am gebauten Stand (29.11. abends):** `Tests/DataSheetTests.swift` fängt jede Anfrage im Simulator ab, bevor sie hinausgeht, und vergleicht sie Feld für Feld mit dieser Liste: Foto-Auswertung (1 Bild, nur `remaining_kcal`, `remaining_protein`, `description`, `user_correction`; Kopfzeilen nur Content-Type, X-App-Secret, X-Device-Id), Text-Schätzung (kein Bild, `input = text`), Suche und Strichcode (nur Open Food Facts, nur Suchbegriff/Nummer, Land, Felder, Kennung „GainPlate/1.0 (iOS)“, keine Geräte-Kennung, kein Inhalt). Beide Wege nutzen dieselbe Funktion `Recipe.analysisContext`, die kein Gewicht, Alter oder Ziel kennt. Ein Mitschnitt am echten iPhone bleibt für die Freigabe.
+
+Ergebnis: Zwei Lücken im Datenblatt geschlossen (Beschreibung zum Foto, App-Schlüssel); dazu das Land als Suchfilter. Kein Weg sendet Gewicht, Körpermaße, Alter, Ziel oder Tagebuch. Offen bis zur Freigabe: Mitschnitt am echten iPhone (Netzwerk-Protokoll) bestätigt die Liste.
 
 Wann: nur nach der Zustimmungs-Seite (beim Text: nach „Einverstanden, schätzen“, gleiche Zustimmung) (Kern-Runde 1) und nur beim Tippen auf Auslösen oder „neu auswerten“. Kein Aufruf
 nach Ablehnung, kein Konto, keine Werbe- oder Analyse-Dienste. Alles andere (Verlauf, Fragebogen-Antworten außer den
@@ -43,3 +69,12 @@ Ansichten lesen nur daraus. So lassen sie sich ohne Umbau herauslösen. Ernähru
 `ScreenshotSupport` hängt an die Beispiel-Mahlzeiten Fotos aus dem Paket (`demo-oats.jpg`, `demo-chicken.jpg`, `demo-skyr.jpg`), sobald sie
 in `Resources/DemoPhotos/` liegen. Stand 29.11.: demo-oats.jpg und demo-chicken.jpg liegen da (gemeinfrei, Quellen in `Resources/DemoPhotos/LIZENZEN.md`, geholt vom Test-Strang nach
 `qa/beispielfotos/GainPlate/`); Skyr wird noch gesucht und bleibt bis dahin ohne Foto.
+
+## Strichcode und Lebensmittel-Suche (29.11.)
+
+Familien-Baustein „Essen“: `Sources/FoodDatabase.swift` (reine Daten und Rechnung: Open-Food-Facts-Antwort lesen,
+Prüfziffer, Portion aus „30 g“, Werte für eine Menge) und `Views/FoodLookupSection.swift` (Suche, Strichcode-Leser mit
+VisionKit, Mengen-Blatt). Kostet keine KI-Auswertung und zählt nicht gegen das Gratis-Kontingent. Daten: Open Food Facts,
+Lizenz ODbL (Quelle steht unter der Suche und im Mengen-Blatt). Für den Inhaber vor dem Einreichen: In den App-Datenschutz-Angaben
+bei Apple ist „Suchverlauf“ nicht betroffen (nichts wird gespeichert oder verknüpft), Open Food Facts ist ein Drittanbieter, den
+die Datenschutzseite nennen sollte.

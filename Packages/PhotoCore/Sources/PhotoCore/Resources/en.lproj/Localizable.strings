@@ -91,7 +91,7 @@
 "settings.getPremium" = "Unlock Premium";
 "settings.privacy" = "Privacy";
 "settings.privacy.title" = "Photos only for analysis, results only here";
-"settings.privacy.body" = "No account, no cloud. A photo is only sent to the AI service %@ for analysis, not stored by us and not used for training; the service may keep requests briefly. Results and history are kept on this iPhone only.";
+"settings.privacy.body" = "No account, no cloud. A photo is only sent to the AI service %@ for analysis and not stored by us. Under its terms the service does not use such requests for training and may keep them briefly. Results and history are kept on this iPhone only.";
 "settings.delete" = "Delete all data";
 "settings.delete.confirmTitle" = "Really delete everything?";
 "settings.delete.confirm" = "Delete everything";
@@ -113,6 +113,8 @@
 "discovery.cancel" = "Cancel";
 "paywall.col.free" = "Free";
 "paywall.col.premium" = "Premium";
+"paywall.trialNote.ask" = "If you allow notifications, we will remind you on day %d before the free trial ends.";
+"trial.reminder.detail.ask" = "If you allow notifications, we will remind you that the trial ends soon.";
 "paywall.trialNote" = "We will remind you on day %d with a notification before the free trial ends.";
 "paywall.pending.title" = "Purchase awaiting approval";
 "paywall.pending.message" = "As soon as the purchase is approved, Premium becomes active automatically.";
@@ -178,8 +180,9 @@
 "settings.cancel.helpFree" = "You have no subscription right now and nothing is charged. Subscriptions are always started and cancelled directly with Apple: iPhone Settings, your name, Subscriptions.";
 "settings.consent.withdraw" = "Withdraw consent to analysis by %@";
 "settings.consent.none" = "No consent to analysis by %@. You will be asked before the next photo.";
-"capture.private" = "Your photo is only sent for analysis, not stored by us and not used for training. Results stay on your iPhone.";
+"capture.private" = "Your photo is only sent for analysis and not stored by us. Under its terms the AI service does not use it for training and may keep it briefly.";
 "onboarding.price" = "Free analyses to start: %1$d. Premium afterwards %2$@ per %3$@, cancel anytime. Nothing is charged before that.";
+"onboarding.price.trial" = "Free analyses to start: %1$d. Premium: %4$d days free, then %2$@ per %3$@, cancel anytime. Nothing is charged before that.";
 "onboarding.price.free" = "Free analyses to start: %d. You will see the Premium price before anything is charged.";
 "capture.switch" = "Switch camera";
 "paywall.fine.sample" = "Sample prices, for screenshots only.";
@@ -203,8 +206,8 @@
 "paywall.fine.pack" = "One-time payment of %1$@ for %2$d analyses. No subscription, no expiry. The pack is valid on this iPhone and cannot be moved to another device.";
 "settings.paidLeft" = "Purchased analyses left";
 "settings.passUntil" = "Access until %@. It ends by itself.";
-"consent.keep.title" = "Not stored, not used for training";
-"consent.keep.detail" = "We do not store your photo. The AI service may keep requests briefly to detect abuse.";
+"consent.keep.title" = "Not stored by us";
+"consent.keep.detail" = "We do not store your photo. Under its terms the AI service does not use requests for training and may keep them briefly to detect abuse.";
 "capture.reference.hide" = "Hide reference";
 "capture.reference.show" = "Show reference";
 "capture.moreShots" = "More photos";
@@ -233,7 +236,7 @@
 "consent.stays.title" = "Results and history stay on your iPhone";
 "consent.stays.lead" = "No account. You can withdraw your consent anytime in the profile.";
 "consent.details" = "More details";
-"consent.details.text" = "Only what the analysis needs is sent along, for example your notes about the photo. The transfer is for the analysis only, not for training the AI. How long the service keeps requests is described in its privacy policy.";
+"consent.details.text" = "Only what the analysis needs is sent along, for example your notes about the photo. The transfer is for the analysis only; under the service's terms, requests are not used for training the AI. How long the service keeps requests is described in its privacy policy.";
 "price.proceeds" = "You keep %@";
 "price.proceeds.open" = "You keep %@, shipping still open";
 "redact.title" = "Black out before sending";
@@ -242,9 +245,32 @@
 "redact.next" = "Next photo";
 "redact.send" = "Send like this";
 "redact.private" = "Blacking out happens on your iPhone. Only the blacked-out photo is sent and stored.";
+"redact.outgoing.show" = "See what is sent";
+"redact.outgoing.title" = "What is sent";
+"redact.outgoing.hint" = "Exactly this image leaves your iPhone: redacted, reduced in size and without location or camera data.";
+"redact.outgoing.facts" = "%1$@ pixels · %2$@ · no location data";
+"redact.outgoing.photo" = "Photo %d as it will be sent";
 "redact.bar" = "Black bar";
 "redact.bar.hint" = "Double tap removes the bar";
 "onboarding.skip" = "Skip";
 "onboarding.multiple" = "Choose several";
 "settings.help" = "Help";
 "settings.restartIntro" = "Restart the introduction";
+
+/* Zustand eines Ergebnisses (offen, bestätigt, ungeklärt) */
+"state.open" = "Still open";
+"state.confirmed" = "Confirmed";
+"state.unclear" = "Unclear";
+"state.tally.none" = "No entries yet";
+"state.tally.settled" = "%d entries, all confirmed";
+"state.tally.mixed" = "%1$d entries, %2$d confirmed, %3$d still open";
+"state.tally.sumNote" = "includes %d still open";
+
+/* Familien-Baustein Verkaufen */
+"stack.status.toCheck" = "Check details";
+"stack.status.ready" = "Listing ready";
+"stack.status.online" = "Online";
+"stack.status.sold" = "Sold";
+"price.approx" = "approx. %@";
+"capture.level.ok" = "Level";
+"capture.level.tilt" = "%d° off";

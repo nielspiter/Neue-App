@@ -13,7 +13,8 @@ struct LogView: View {
 
     private var filtered: [Catch] {
         guard let speciesFilter else { return catches }
-        return catches.filter { CatchInsights.speciesKey($0.species) == speciesFilter }
+        // Gleiche Gruppen wie in den Rekorden (unbestätigte Arten bilden eine eigene Gruppe).
+        return catches.filter { CatchInsights.groupKey($0) == speciesFilter }
     }
 
     private struct Day: Identifiable {
@@ -58,6 +59,7 @@ struct LogView: View {
     }
 
     private var list: some View {
+        ScrollViewReader { proxy in
         List {
             Section {
                 HStack(spacing: 10) {
@@ -86,9 +88,16 @@ struct LogView: View {
             Section {
                 Text(T("log.export.hint")).font(theme.font(.footnote)).foregroundStyle(.secondary)
                     .listRowBackground(Color.clear)
+                    .id("logEnd")
             }
+            // Platz für den schwebenden Foto-Knopf: die letzte Zeile lässt sich immer darüber schieben.
+            Color.clear.frame(height: 72).listRowBackground(Color.clear)
         }
         .scrollContentBackground(.hidden)
+        .onAppear {
+            if ScreenshotSupport.shotFocus == "logEnd" { proxy.scrollTo("logEnd", anchor: .bottom) }
+        }
+        }
     }
 
     private var filterMenu: some View {
@@ -136,24 +145,52 @@ struct LogRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: item.verdict.symbol)
-                .foregroundStyle(VerdictBanner.tint(item.verdict, theme: theme))
-                .frame(width: 24)
-                .accessibilityLabel(item.verdict.title)
+            CatchThumbnail(item: item, size: 48)
             VStack(alignment: .leading, spacing: 2) {
-                Text(item.species).font(theme.font(.body, weight: .semibold))
-                Text("\(item.bait.title) · \(item.date.formatted(date: .omitted, time: .shortened))")
+                Text(item.displaySpecies).font(theme.font(.body, weight: .semibold))
+                Text("\(item.verdict.decision) · \(item.bait.title) · \(item.date.formatted(date: .omitted, time: .shortened))")
                     .font(theme.font(.caption))
                     .foregroundStyle(.secondary)
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 2) {
-                Text(CatchInsights.cm(item.lengthCm)).font(theme.font(.body, weight: .bold)).monospacedDigit()
+                Text(item.displayLength).font(theme.font(.body, weight: .bold)).monospacedDigit()
                 Text(item.released ? T("result.log.released") : T("result.log.kept"))
                     .font(theme.font(.caption2))
                     .foregroundStyle(.secondary)
             }
         }
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// Vorschaubild eines Fangs (Foto oder Fisch-Zeichen) mit kleiner Ampel-Marke unten rechts.
+struct CatchThumbnail: View {
+    @Environment(\.theme) private var theme
+    let item: Catch
+    var size: CGFloat = 48
+
+    var body: some View {
+        ZStack(alignment: .bottomTrailing) {
+            Group {
+                if let data = item.photo, let image = UIImage(data: data) {
+                    Image(uiImage: image).resizable().scaledToFill()
+                } else {
+                    ZStack {
+                        theme.accent.opacity(0.12)
+                        Image(systemName: "fish.fill").foregroundStyle(theme.accent)
+                    }
+                }
+            }
+            .frame(width: size, height: size)
+            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            Image(systemName: item.verdict.symbol)
+                .font(.system(size: 12, weight: .bold))
+                .foregroundStyle(.white)
+                .padding(3)
+                .background(VerdictBanner.tint(item.verdict, theme: theme), in: Circle())
+                .offset(x: 4, y: 4)
+        }
+        .accessibilityLabel(item.verdict.decision)
     }
 }

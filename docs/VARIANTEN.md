@@ -63,7 +63,7 @@ andere App hat, und trägt die Änderung hier ein.
 | Haarbild (Haaranalyse) | floating | bar | rows | mittig | planThenMain | timeline | rings | portrait | cards | elevated | rounded, gradient | grouped | serif, semibold |
 | Bauchgefühl (Schwangerschaft & Essen) | dock | bar | tiles | mittig | straightToScan | timeline | checklist | rounded | timeline | outlined | rounded, gradient | tinted | rounded, semibold |
 | Leichtraum (Ausmisten-Coach) | floating | segments | rows | mittig | planThenMain | spotlight | checklist | none | stepper | filled | block, solid | plain | rounded, bold |
-| Haltungscheck (Übungs-Technik) | floating | segments | tiles | links | planThenMain | spotlight | rings | corners | timeline | elevated | capsule, solid | grouped | default, bold |
+| Haltungscheck (Übungs-Technik) | classic (seit 29.11., Urteil Runde 1: Leiste mit Wörtern, kein schwebender Knopf) | segments | tiles | links | planThenMain | spotlight | rings | corners | timeline | elevated | capsule, solid | grouped | default, bold |
 | Ketoblick (Keto & Low-Carb) | dock | segments | rows | mittig | planThenMain | timeline | checklist | corners | stepper | filled | capsule, gradient | tinted | default, heavy |
 | Spurenfrei (Allergie-Check) | floating | counter | rows | links | planThenPaywall | spotlight | checklist | none | timeline | filled | capsule, gradient | grouped | default, semibold |
 | ~~Kaufradar (Schnäppchen-Käufer)~~ (seit 28.11. Bereich in Wiederwert, Zeile nicht mehr vergeben) | floating | bar | rows | mittig | straightToScan | spotlight | rings | corners | cards | outlined | rounded, solid | tinted | rounded, bold |

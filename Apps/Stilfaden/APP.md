@@ -49,6 +49,7 @@ Fehlkäufe machen wollen.
 - Name „Stilfaden“ auf Marken und App-Store-Verfügbarkeit prüfen (Niels).
 - Name und Anschrift in `docs/stilfaden/privacy.html` und Support-Adresse in `support.html` eintragen (Niels).
 - Das Beispiel-Ergebnis (Demo-Modus) ist auf Deutsch.
+- Beispiel-Schrank für Bildschirmfotos: vier Teile mit freien Fotos (CC0, ohne Gesicht und Marke) in `Resources/Demo/`, zugeschnitten; Herkunft in `qa/beispielfotos/Stilfaden/LIZENZEN.md`.
 - Später möglich: Wetter automatisch über WeatherKit, Teile aus einem Outfit-Foto einzeln ausschneiden.
 
 ## Wünsche an den Kern
@@ -75,7 +76,8 @@ Empfänger: Vermittler (Cloudflare Worker, speichert nichts) und von dort der KI
 | question, previous | eigene Nachfrage (höchstens 280 Zeichen) und Kurzfassung des ersten Ergebnisses | nur bei „Nachfragen“ | Nachfragen zum Ergebnis |
 | mode = buy | Kauf-Check statt Outfit-Rückmeldung | nur beim Kauf-Check | Abgleich mit dem Schrank |
 
-Nicht gesendet: Preise, Trage-Zählungen, Verlauf, Fotos aus dem Schrank, Alter, Körperangaben. Urteilsfärbend wäre am
+Nicht gesendet: Preise, Trage-Zählungen, Verlauf, Fotos aus dem Schrank, eigene Kombis, Wochenplan, Alter, Körperangaben.
+„Serie fotografieren“ sendet nichts: Freistellen und Farbe laufen auf dem iPhone. Abfang-Test: `Tests/DataSheetTests.swift`. Urteilsfärbend wäre am
 ehesten `goal` („wohler fühlen“, „schicker wirken“); es steuert nur die Tipps, das Rezept bewertet Stufen nach Kleidung,
 Anlass und Wetter. Am gebauten Stand noch zu prüfen (Test-Strang): kein Aufruf vor oder nach abgelehnter Zustimmung.
 

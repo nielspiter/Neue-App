@@ -12,6 +12,8 @@ struct CatchDetailView: View {
     @Bindable var item: Catch
     @State private var confirmDelete = false
     @State private var pickingSpecies = false
+    /// Neue Länge, die erst nach Bestätigung als „selbst gemessen“ gilt.
+    @State private var pendingLength: Double?
     @AppStorage(ClubRules.storageKey) private var clubRaw = ""
 
     private var profile: AnglerProfile { AnglerProfile(answers: OnboardingStore.load()) }
@@ -23,7 +25,7 @@ struct CatchDetailView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                VerdictBanner(verdict: item.verdict, areaNote: item.outcome.areaNote)
+                VerdictBanner(verdict: item.verdict, areaNote: item.outcome.areaNote, lookalike: item.outcome.lookalike)
                 header
                 Card {
                     VStack(alignment: .leading, spacing: 12) {
@@ -97,15 +99,19 @@ struct CatchDetailView: View {
             .padding(.bottom, 24)
         }
         .screenBackground()
-        .navigationTitle(item.species)
+        .navigationTitle(item.displaySpecies)
         .onChange(of: clubRaw) { _, _ in item.refreshVerdict() }
+        .onAppear {
+            // Bildschirmfoto der Bestätigung (`-shotOpen confirm`).
+            if ScreenshotSupport.shotOpen == "confirm", !item.measured, item.lengthCm > 0 { pendingLength = item.lengthCm + 1 }
+        }
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 if let data = item.photo, let image = UIImage(data: data) {
                     let picture = Image(uiImage: image)
-                    ShareLink(item: picture, subject: Text(item.species), message: Text(item.shareText),
-                              preview: SharePreview(item.species, image: picture)) {
+                    ShareLink(item: picture, subject: Text(item.displaySpecies), message: Text(item.shareText),
+                              preview: SharePreview(item.displaySpecies, image: picture)) {
                         Label(T("detail.share"), systemImage: "square.and.arrow.up")
                     }
                 } else {
@@ -124,6 +130,16 @@ struct CatchDetailView: View {
         .onDisappear {
             try? context.save()
             Achievements.evaluate(context: context, badges: badges)
+        }
+        .confirmationDialog(T("detail.measure.confirm"), isPresented: Binding(get: { pendingLength != nil }, set: { if !$0 { pendingLength = nil } }),
+                            titleVisibility: .visible) {
+            Button(T("detail.measure.confirm.yes", CatchInsights.cm(pendingLength ?? 0))) {
+                if let value = pendingLength { item.confirmMeasured(value) }
+                pendingLength = nil
+            }
+            Button(T("common.cancel"), role: .cancel) { pendingLength = nil }
+        } message: {
+            Text(T("detail.measure.confirm.body"))
         }
         .confirmationDialog(T("detail.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(T("detail.delete"), role: .destructive) {
@@ -186,9 +202,8 @@ struct CatchDetailView: View {
         Binding(
             get: { item.lengthCm > 0 ? item.lengthCm : 30 },
             set: { value in
-                item.lengthCm = value
-                item.measured = true
-                item.refreshVerdict()
+                // Aus einer Schätzung wird erst nach kurzer Bestätigung ein Messwert (zählt dann für Rekorde).
+                if !item.changeLength(to: value) { pendingLength = value }
             }
         )
     }
@@ -206,7 +221,7 @@ struct CatchDetailView: View {
             .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
             .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
-                Text(item.species).font(theme.heading(.title2))
+                Text(item.displaySpecies).font(theme.heading(.title2))
                 if !item.latinName.isEmpty {
                     Text(item.latinName).font(theme.font(.subheadline)).italic().foregroundStyle(.secondary)
                 }

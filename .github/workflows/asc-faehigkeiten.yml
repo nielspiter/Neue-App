@@ -1,0 +1,30 @@
+# Legt zusätzliche App-IDs an und schaltet Fähigkeiten ein (scripts/asc_faehigkeiten.json).
+name: App-IDs und Fähigkeiten
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-u2jka9, claude/project-thread-hebc7k]
+    paths:
+      - scripts/asc_faehigkeiten.json
+      - scripts/asc_faehigkeiten.py
+      - .github/workflows/asc-faehigkeiten.yml
+
+concurrency:
+  group: asc-faehigkeiten
+  cancel-in-progress: false
+
+jobs:
+  ids:
+    name: Fähigkeiten setzen
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet "pyjwt[crypto]"
+      - run: python3 -u scripts/asc_faehigkeiten.py
+        env:
+          PYTHONPATH: scripts
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}

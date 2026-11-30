@@ -44,7 +44,8 @@ struct TodayView: View {
                     MedicalDisclaimer(text: T("disclaimer"))
                 }
                 .padding(.horizontal, 20)
-                .padding(.bottom, 24)
+                // Platz für den großen Mittelknopf der Menüleiste, damit kein Knopf darunter liegt.
+                .padding(.bottom, 64)
             }
             .screenBackground()
             .navigationTitle(Date.now.formatted(.dateTime.weekday(.wide).day().month(.wide)))
@@ -67,6 +68,12 @@ struct TodayView: View {
                     Text(remaining >= 0 ? T("today.left", budget.whole) : T("today.over", budget.whole))
                         .font(theme.font(.subheadline, weight: .semibold))
                         .foregroundStyle(.secondary)
+                }
+                if today.containsEstimate {
+                    // Geschätzte Mahlzeiten bleiben auch in der Tagessumme geschätzt.
+                    Text(T("today.estimate", today.netRange.low.whole, today.netRange.high.whole))
+                        .font(theme.font(.caption)).foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
                 }
                 CarbBlocks(used: totals.netCarbs, budget: budget)
                 HStack(spacing: 8) {
@@ -94,7 +101,8 @@ struct TodayView: View {
 
     @ViewBuilder
     private var mealsSection: some View {
-        SectionHeader(T("today.meals"), trailing: today.isEmpty ? nil : T("unit.net", totals.netCarbs.whole))
+        SectionHeader(T("today.meals"), trailing: today.isEmpty ? nil
+                      : (today.containsEstimate ? T("unit.net.approx", totals.netCarbs.whole) : T("unit.net", totals.netCarbs.whole)))
         if today.isEmpty {
             Card {
                 EmptyStateView(systemImage: "fork.knife.circle", title: T("today.empty.title"), message: T("today.empty.body"),

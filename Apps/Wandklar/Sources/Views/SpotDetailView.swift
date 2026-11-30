@@ -43,11 +43,17 @@ struct SpotDetailView: View {
     }
 
     var body: some View {
+        ScrollViewReader { reader in
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 header
                 timeline
-                if spot.checks.count >= 2 { chart }
+                if spot.checks.count >= 2, let first = spot.first, let last = spot.latest {
+                    // Tippen auf ein älteres Foto vergleicht dieses mit dem neuesten, sonst das erste mit dem neuesten.
+                    CompareCard(before: compareBase(first: first, last: last), after: last).id("compare")
+                    // Eine Kurve in cm² nur aus selbst gemessenen Werten; Schätzungen aus Fotos wären Scheinzahlen.
+                    if spot.checks.allSatisfy(\.isMeasured) { chart }
+                }
                 causes
                 ReportLabel(text: T("spot.plan"))
                 RoadmapView(steps: roadmap)
@@ -60,9 +66,19 @@ struct SpotDetailView: View {
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
         }
+        .task {
+            // Nur für Bildschirmfotos (`-shotFocus compare`): zum Vergleich der Fotos rollen.
+            guard ScreenshotSupport.focus == "compare" else { return }
+            try? await Task.sleep(for: .milliseconds(400))
+            reader.scrollTo("compare", anchor: .top)
+        }
+        }
         .screenBackground()
         .navigationTitle(spot.room.title)
         .navigationBarTitleDisplayMode(.inline)
+        // Fester Hintergrund der Kopfleiste: beim Rollen schimmert sonst Inhalt unter dem Titel durch.
+        .toolbarBackground(Color(.systemBackground), for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Menu {
@@ -81,7 +97,30 @@ struct SpotDetailView: View {
         }
         .sheet(isPresented: $showAir) { AirView() }
         .sheet(isPresented: $showGuide) { RemovalGuideView(analysis: spot.latestAnalysis) }
-        .onAppear { selected = spot.latest }
+        .onAppear {
+            selected = spot.latest
+            // Nur für Bildschirmfotos (`-openSheet cause|guide|letter|pdf`).
+            if let sheet = ScreenshotSupport.openSheet {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
+                    switch sheet {
+                    case "cause": showCause = true
+                    case "guide": showGuide = true
+                    case "letter", "pdf": showLetter = true
+                    default: break
+                    }
+                }
+            }
+        }
+    }
+
+    private var trendNote: String? {
+        guard let analysis = spot.latestAnalysis else { return nil }
+        return Rules.urgencyTrendNote(Rules.urgency(analysis, sensitive: AppRecipe.isSensitive), trend: spot.trend)
+    }
+
+    private func compareBase(first: SpotCheck, last: SpotCheck) -> SpotCheck {
+        if let selected, selected.id != last.id { return selected }
+        return first
     }
 
     private var header: some View {
@@ -92,17 +131,20 @@ struct SpotDetailView: View {
                     .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
                     .accessibilityHidden(true)
             }
-            ReportLabel(text: spot.kind.title)
+            ReportLabel(text: spot.kind.suspectedTitle)
             Text(spot.latestAnalysis?.finding.title ?? spot.title)
                 .font(theme.heading(.title2)).fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 12) {
                 Label(spot.title, systemImage: spot.room.symbol)
                     .font(theme.font(.subheadline)).foregroundStyle(.secondary).lineLimit(1)
                 Spacer()
-                TrendTag(trend: spot.trend)
+                // Steht die Entwicklung schon im Satz zur Dringlichkeit, nicht noch einmal daneben.
+                if trendNote == nil { TrendTag(trend: spot.trend) }
             }
             if let analysis = spot.latestAnalysis {
-                UrgencyScale(level: Rules.urgency(analysis, sensitive: AppRecipe.isSensitive))
+                let level = Rules.urgency(analysis, sensitive: AppRecipe.isSensitive)
+                UrgencyLine(level: level, reason: Rules.urgencyReason(analysis, sensitive: AppRecipe.isSensitive),
+                            trendNote: Rules.urgencyTrendNote(level, trend: spot.trend))
             }
         }
     }
@@ -123,11 +165,13 @@ struct SpotDetailView: View {
                                     }
                                 Text(check.date.formatted(.dateTime.day().month(.abbreviated)))
                                     .font(theme.font(.caption, weight: .semibold))
-                                Text(AreaText.value(check.areaCm2)).font(theme.font(.caption2)).foregroundStyle(.secondary)
+                                Text(check.areaText).font(theme.font(.caption2)).foregroundStyle(.secondary)
+                                Text(check.areaSource).font(theme.font(.caption2)).foregroundStyle(.secondary)
+                                    .frame(width: 76, alignment: .leading).fixedSize(horizontal: false, vertical: true)
                             }
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel(T("a11y.check", check.date.formatted(date: .abbreviated, time: .omitted), AreaText.value(check.areaCm2)))
+                        .accessibilityLabel(T("a11y.check", check.date.formatted(date: .abbreviated, time: .omitted), check.areaText + ", " + check.areaSource))
                     }
                     if !spot.isResolved {
                         Button(action: onRecheck) {
@@ -164,7 +208,8 @@ struct SpotDetailView: View {
             .chartYAxisLabel("cm²")
             .frame(height: 150)
             if let first = spot.first, let last = spot.latest,
-               let change = Growth.percentChange(previous: first.areaCm2, latest: last.areaCm2) {
+               let change = Growth.percentChange(previous: first.areaCm2, latest: last.areaCm2,
+                                                 previousMeasured: first.isMeasured, latestMeasured: last.isMeasured) {
                 Text(T("spot.chart.since", change > 0 ? "+\(change)" : "\(change)", first.date.formatted(date: .abbreviated, time: .omitted)))
                     .font(theme.font(.footnote)).foregroundStyle(.secondary)
             }
