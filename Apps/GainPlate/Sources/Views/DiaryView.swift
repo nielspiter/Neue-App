@@ -482,6 +482,10 @@ struct DiaryView: View {
                                        label: T("plan3.clip.day", Date.now.formatted(.dateTime.weekday(.abbreviated).day().month())))
             showPaste = true
         }
+        // `-openCalendar YES`: Kalender offen; seit Navigationskarte Fassung 3 nur noch im Tagebuch (D-24).
+        if ScreenshotSupport.opensCalendar {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { showCalendar = true }
+        }
     }
 
     /// Kopf eines Tags nur mit Geplantem: Datum und „geplant“, keine Summe gegen das Ziel.

@@ -55,6 +55,12 @@ struct RootView: View {
         .badgeCelebration(store: badges)
         // Widgets (Woche, Schutz-Merker, Tipp-Adressen) und Apple Watch (Tageswerte hin, Einträge zurück).
         .deviceSync()
+        // Reiterwechsel aus einer Seite heraus, z. B. „Alle im Tagebuch“ auf „Heute“ (Navigationskarte Fassung 3, B1).
+        .onChange(of: TabRouter.shared.requestedTab) { _, requested in
+            guard let requested else { return }
+            TabRouter.shared.requestedTab = nil
+            tab = requested
+        }
         .fullScreenCover(isPresented: $showScan, onDismiss: {
             // Erst wenn die Kamera ganz zu ist, das Blatt öffnen (sonst geht das zweite Blatt verloren).
             if quickAddAfterScan {

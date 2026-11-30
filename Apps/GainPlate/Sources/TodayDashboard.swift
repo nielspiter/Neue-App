@@ -133,31 +133,69 @@ enum HabitGrid {
     }
 }
 
-/// „Übersicht anpassen“: welche Teile von „Heute“ in welcher Reihenfolge erscheinen und welche Seiten der Kopf hat.
-/// Liegt nur auf dem iPhone (`@AppStorage`, als JSON-Text).
+/// „Übersicht anpassen“: welche zuschaltbaren Teile unter dem festen Kern von „Heute“ in welcher Reihenfolge erscheinen
+/// und welche Seiten „Meine Woche“ hat. Liegt nur auf dem iPhone (`@AppStorage`, als JSON-Text).
+/// Der Kern (Tageskarte, Eintrag-Zeile, letzte Mahlzeiten und höchstens ein situativer nächster Schritt) lässt sich nicht
+/// abschalten (Navigationskarte Fassung 3, B1, mit dem Urteil zur Karte). Werkseinstellung: „Dein Tag“ und „Oft gegessen“
+/// an; Wochenplan, Gewohnheiten und Bilanz aus (Stammplätze Plan › Mein Essen, Fortschritt › Bewegung und Gewohnheiten,
+/// Meine Woche). Schutz geht vor: Wochenplan und Bilanz erscheinen im Schutzfall nie, auch wenn sie an sind.
+/// Der frühere „Kopf zum Wischen“ ist die feste Tageskarte geworden; gespeicherte Angaben dazu werden übersprungen.
 struct TodayLayout: Codable, Equatable {
     static let storageKey = "gain.todayLayout"
 
     enum Section: String, Codable, CaseIterable, Identifiable {
-        case header, nextStep, frequent, weekPlan, habits
+        case nextStep, frequent, weekPlan, habits, balance
         var id: String { rawValue }
 
-        var title: String { T("layout.section.\(rawValue)") }
+        var title: String {
+            switch self {
+            case .nextStep: return T("layout.section.nextStep")
+            case .frequent: return T("layout.section.frequent")
+            case .weekPlan: return T("layout.section.weekPlan")
+            case .habits: return T("layout.section.habits")
+            case .balance: return T("casc3.layout.balance")
+            }
+        }
+
         var symbol: String {
             switch self {
-            case .header: return "rectangle.stack"
             case .nextStep: return "fork.knife"
             case .frequent: return "clock.arrow.circlepath"
             case .weekPlan: return "cart"
             case .habits: return "square.grid.3x3"
+            case .balance: return "scalemass.fill"
+            }
+        }
+
+        /// Werkseinstellung (Urteil zur Karte: Bilanz-Teil ab Werk aus; Wochenplan und Gewohnheiten haben eigene Stammplätze).
+        var defaultVisible: Bool {
+            switch self {
+            case .nextStep, .frequent: return true
+            case .weekPlan, .habits, .balance: return false
+            }
+        }
+
+        /// Schutz geht vor jeder Einstellung: Essens-Vorschläge und Bilanz nie im Schutzfall.
+        func isAllowed(plan: GainPlan?) -> Bool {
+            switch self {
+            case .weekPlan: return Protection.allowsFoodSuggestions(plan: plan)
+            case .balance: return Protection.showsBalancePage(plan: plan)
+            case .nextStep, .frequent, .habits: return true
             }
         }
     }
 
+    /// Seiten von „Meine Woche“.
     enum Page: String, Codable, CaseIterable, Identifiable {
-        case today, week, balance
+        case week, balance
         var id: String { rawValue }
-        var title: String { T("layout.page.\(rawValue)") }
+
+        var title: String {
+            switch self {
+            case .week: return T("layout.page.week")
+            case .balance: return T("layout.page.balance")
+            }
+        }
     }
 
     struct Entry: Codable, Equatable {
@@ -168,17 +206,55 @@ struct TodayLayout: Codable, Equatable {
     var entries: [Entry]
     var hiddenPages: [Page]
 
-    static let standard = TodayLayout(entries: Section.allCases.map { Entry(section: $0, visible: true) }, hiddenPages: [])
+    init(entries: [Entry], hiddenPages: [Page]) {
+        self.entries = entries
+        self.hiddenPages = hiddenPages
+    }
 
-    /// Ältere oder kaputte Angaben: fehlende Teile hinten anhängen (sichtbar), doppelte entfernen.
+    private enum CodingKeys: String, CodingKey { case entries, hiddenPages }
+
+    /// Gespeicherter Teil als Text, damit unbekannte (frühere) Teile übersprungen statt als Fehler gelesen werden.
+    private struct StoredEntry: Decodable {
+        let section: String
+        let visible: Bool?
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        let stored = try c.decodeIfPresent([StoredEntry].self, forKey: .entries) ?? []
+        var known: [Entry] = []
+        for item in stored {
+            guard let section = Section(rawValue: item.section) else { continue }
+            known.append(Entry(section: section, visible: item.visible ?? section.defaultVisible))
+        }
+        entries = known
+        let pages = try c.decodeIfPresent([String].self, forKey: .hiddenPages) ?? []
+        var hidden: [Page] = []
+        for raw in pages {
+            if let page = Page(rawValue: raw) { hidden.append(page) }
+        }
+        hiddenPages = hidden
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(entries, forKey: .entries)
+        try c.encode(hiddenPages, forKey: .hiddenPages)
+    }
+
+    static let standard = TodayLayout(entries: Section.allCases.map { Entry(section: $0, visible: $0.defaultVisible) },
+                                      hiddenPages: [])
+
+    /// Ältere oder kaputte Angaben: fehlende Teile hinten anhängen (mit Werkseinstellung), doppelte entfernen.
     func normalized() -> TodayLayout {
         var seen = Set<Section>()
         var result = entries.filter { seen.insert($0.section).inserted }
         for section in Section.allCases where !seen.contains(section) {
-            result.append(Entry(section: section, visible: true))
+            result.append(Entry(section: section, visible: section.defaultVisible))
         }
         var pages = Set<Page>()
-        return TodayLayout(entries: result, hiddenPages: hiddenPages.filter { pages.insert($0).inserted })
+        let uniquePages = hiddenPages.filter { pages.insert($0).inserted }
+        return TodayLayout(entries: result, hiddenPages: uniquePages)
     }
 
     /// Aus dem gespeicherten Text; leer oder unlesbar ergibt die Standard-Übersicht.
@@ -193,7 +269,12 @@ struct TodayLayout: Codable, Equatable {
         return String(decoding: data, as: UTF8.self)
     }
 
-    func isVisible(_ section: Section) -> Bool { entries.first { $0.section == section }?.visible ?? true }
+    func isVisible(_ section: Section) -> Bool { entries.first { $0.section == section }?.visible ?? section.defaultVisible }
+
+    /// Teile, die wirklich erscheinen: an und vom Schutz erlaubt, in gewählter Reihenfolge.
+    func shownSections(plan: GainPlan?) -> [Section] {
+        entries.filter(\.visible).map(\.section).filter { $0.isAllowed(plan: plan) }
+    }
 
     mutating func setVisible(_ section: Section, _ visible: Bool) {
         guard let index = entries.firstIndex(where: { $0.section == section }) else { return }
@@ -213,16 +294,23 @@ struct TodayLayout: Codable, Equatable {
 
     func isPageShown(_ page: Page) -> Bool { !hiddenPages.contains(page) }
 
+    /// Die letzte sichtbare Seite bleibt an: „Meine Woche“ ist nie leer.
     mutating func setPage(_ page: Page, shown: Bool) {
+        if !shown {
+            let others = Page.allCases.filter { $0 != page && isPageShown($0) }
+            guard !others.isEmpty else { return }
+        }
         hiddenPages.removeAll { $0 == page }
         if !shown { hiddenPages.append(page) }
     }
 
-    /// Seiten im Kopf in fester Reihenfolge; die Bilanz nur, wenn der Schutz sie erlaubt.
+    /// Seiten von „Meine Woche“ in fester Reihenfolge; die Bilanz nur, wenn der Schutz sie erlaubt. Nie leer: bleibt
+    /// nach dem Schutz nichts übrig, zeigt „Meine Woche“ die Woche.
     func pages(plan: GainPlan?) -> [Page] {
-        Page.allCases.filter { page in
+        let shown = Page.allCases.filter { page in
             guard isPageShown(page) else { return false }
             return page != .balance || Protection.showsBalancePage(plan: plan)
         }
+        return shown.isEmpty ? [.week] : shown
     }
 }

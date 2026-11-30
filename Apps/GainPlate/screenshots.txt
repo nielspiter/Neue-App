@@ -24,17 +24,17 @@
 3-start -shotStage 2 -seedDemo YES
 4-verlauf -shotStage 2 -seedDemo YES -startTab diary
 4e-zeitleiste -shotStage 2 -seedDemo YES -startTab diary -gain.diary.view timeline
-3j-kalender -shotStage 2 -seedDemo YES -openCalendar YES
-3t-woche-kopf -shotStage 2 -seedDemo YES -todayPage 1
+3j-kalender -shotStage 2 -seedDemo YES -startTab diary -openCalendar YES
+3t-woche-kopf -shotStage 2 -seedDemo YES -openMyWeek YES
 3u-uebersicht-anpassen -shotStage 2 -seedDemo YES -openCustomize YES
-3v-gewohnheiten -shotStage 2 -seedDemo YES -scrollTo habits
+3v-gewohnheiten -shotStage 2 -seedDemo YES -startTab progress -progressArea everyday -scrollTo habits
 3w-ideen-heute-nicht -shotStage 2 -seedDemo YES -shotIdeasSkipped YES
 3e-wochenplan -shotStage 2 -seedDemo YES -showWeekPlan YES -weekOpenDish YES
-5b-koerpermasse -shotStage 2 -seedDemo YES -startTab progress -scrollTo measures
-5c-fortschrittsfotos -shotStage 2 -seedDemo YES -startTab progress -scrollTo photos
-5d-woche-monat -shotStage 2 -seedDemo YES -startTab progress -scrollTo period
+5b-koerpermasse -shotStage 2 -seedDemo YES -startTab progress -progressArea body -scrollTo measures
+5c-fortschrittsfotos -shotStage 2 -seedDemo YES -startTab progress -progressArea body -scrollTo photos
+5d-woche-monat -shotStage 2 -seedDemo YES -startTab progress -progressArea review
 5f-abgleich-zaehler -shotStage 2 -seedDemo YES -freshWeights YES -startTab progress -scrollTo weekly
-5g-einblicke -shotStage 2 -seedDemo YES -startTab progress -scrollTo insights
+5g-einblicke -shotStage 2 -seedDemo YES -startTab progress -scrollTo food
 5h-gewichtstrend -shotStage 2 -seedDemo YES -startTab progress -openInsight weightTrend
 5i-energiebilanz -shotStage 2 -seedDemo YES -startTab progress -openInsight energyBalance
 5k-wiegungen -shotStage 2 -seedDemo YES -startTab progress -showWeighIns YES
@@ -44,6 +44,16 @@
 3k-rezepte -shotStage 2 -seedDemo YES -showWeekPlan YES -weekTab 2
 3l-rezept -shotStage 2 -seedDemo YES -showWeekPlan YES -weekTab 2 -weekRecipe chickenrice
 3m-plan-tag -shotStage 2 -seedDemo YES -showWeekPlan YES -weekTab 0 -weekDay 2
+11a-heute -shotStage 2 -seedDemo YES
+11b-meine-woche -shotStage 2 -seedDemo YES -openMyWeek YES
+11c-meine-woche-bilanz -shotStage 2 -seedDemo YES -openMyWeek YES -myWeekPage balance
+11d-heute-wiegen -shotStage 2 -seedDemo YES -todaySituation weighIn -scrollTo situation
+11e-fortschritt-gruppen -shotStage 2 -seedDemo YES -startTab progress -scrollTo groups
+11f-gewicht-detail -shotStage 2 -seedDemo YES -startTab progress -progressArea weight
+11g-abgleich-grundlage -shotStage 2 -seedDemo YES -startTab progress -scrollTo weekly -openWeighBasis YES
+11h-verbrauch-bilanz -shotStage 2 -seedDemo YES -startTab progress -progressArea energy
+11i-bewegung-gewohnheiten -shotStage 2 -seedDemo YES -startTab progress -progressArea everyday
+11j-weg-abzeichen -shotStage 2 -seedDemo YES -startTab progress -progressArea journey
 1b-alter -shotStage 0 -shotQuestion 3
 7-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 9a-start-gross -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXXXL
@@ -60,12 +70,13 @@ dark
 light
 2b-hilfe -shotStage 1 -seedDemo YES -seedED YES -scrollTo safety
 3i-heute-schutz -shotStage 2 -seedDemo YES -seedED YES
+11k-heute-schutz -shotStage 2 -seedDemo YES -seedED YES -todaySituation weighIn
 5e-abgleich-schutz -shotStage 2 -seedDemo YES -seedED YES -startTab progress
-5j-einblicke-schutz -shotStage 2 -seedDemo YES -seedED YES -startTab progress -scrollTo insights
+5j-einblicke-schutz -shotStage 2 -seedDemo YES -seedED YES -startTab progress -scrollTo food
 6c-programm -shotStage 2 -seedDemo YES -startTab profile -showProgram YES -programStyle guided
 6d-programm-manuell -shotStage 2 -seedDemo YES -startTab profile -showProgram YES -programStyle manual
-7f-koerperfett-masse -shotStage 2 -seedDemo YES -startTab progress -scrollTo bodyfat
-7g-zyklus -shotStage 2 -seedDemo YES -startTab progress -scrollTo cycle -gain.cycle.enabled YES
+7f-koerperfett-masse -shotStage 2 -seedDemo YES -startTab progress -progressArea body -scrollTo bodyfat
+7g-zyklus -shotStage 2 -seedDemo YES -startTab progress -progressArea body -scrollTo cycle -gain.cycle.enabled YES
 7h-apple-health -shotStage 2 -seedDemo YES -startTab profile -showHealth YES
 7i-ziel-tempo -shotStage 2 -seedDemo YES -startTab profile -showGoal YES
 7i-zielverlauf -shotStage 2 -seedDemo YES -startTab profile -showGoalHistory YES

@@ -133,64 +133,69 @@ extension ScreenshotSupport {
 }
 
 /// Abschnitt „Einblicke“ auf Fortschritt: Kacheln in zwei Spalten, jede öffnet ihre Detailseite.
+/// Seit Navigationskarte Fassung 3 zeigt jede Stelle nur ihre Kacheln (`metrics`): Essverlauf auf dem Reiter
+/// (kcal, Eiweiß, Kohlenhydrate, Fett und die eine Nährstoff-Übersicht), Gewicht im Detail, Verbrauch und Bilanz.
+/// Der Schutz entscheidet zuerst (`Protection.insightMetrics`).
 struct InsightsSection: View {
     @Environment(\.theme) private var theme
     @Environment(PlanStore.self) private var planStore
     @Query(sort: \Meal.date) private var meals: [Meal]
     @Query(sort: \WeightEntry.date) private var weights: [WeightEntry]
-    /// Nährstoff-Übersicht offen (Karte unter den Kacheln).
-    @State private var showNutrients = false
-    @State private var didAutoOpenNutrients = false
 
     @AppStorage(ExpenditureSettings.storageKey) private var expSettingsData = Data()
-    /// Nur für Bildschirmfotos (`-openReview YES`): Rückblick gleich offen.
-    @State private var showReview = false
+
+    /// Gezeigte Kacheln; `nil` = alle erlaubten.
+    var metrics: [InsightMetric]? = nil
+    /// Überschrift; `nil` = keine (die Seite hat schon eine).
+    var title: String? = nil
+    /// Karte zur Nährstoff-Übersicht (Ballaststoffe, Vitamine, Mineralstoffe, Alkohol).
+    var showsNutrientCard: Bool = true
+    /// Zeile „Rückblick“.
+    var showsReviewLink: Bool = true
+
+    private var shownMetrics: [InsightMetric] {
+        let allowed = Protection.insightMetrics(plan: planStore.plan)
+        guard let metrics else { return allowed }
+        return allowed.filter { metrics.contains($0) }
+    }
 
     var body: some View {
         let data = InsightContext(meals: meals, weights: weights, plan: planStore.plan,
                                   settings: ExpenditureSettings.decode(expSettingsData))
         VStack(alignment: .leading, spacing: 10) {
-            SectionHeader(T("insight.title"))
+            if let title {
+                SectionHeader(title)
+            }
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
-                ForEach(Protection.insightMetrics(plan: planStore.plan)) { metric in
+                ForEach(shownMetrics) { metric in
                     NavigationLink(value: metric) {
                         tile(metric, data)
                     }
                     .buttonStyle(.plain)
                 }
             }
-            // Alles jenseits der vier Hauptwerte: Ballaststoffe, Vitamine, Mineralstoffe, Alkohol.
-            Button { showNutrients = true } label: {
-                NutrientInsightCard(meals: meals)
+            if showsNutrientCard {
+                // Alles jenseits der vier Hauptwerte: Ballaststoffe, Vitamine, Mineralstoffe, Alkohol.
+                NavigationLink(value: ProgressPage.nutrients) {
+                    NutrientInsightCard(meals: meals)
+                }
+                .buttonStyle(.plain)
             }
-            .buttonStyle(.plain)
-            // Rückblick (Nr. 146, 150, 151): Monate und Wochen im Ganzen, mit Zweck-Zeile.
-            NavigationLink {
-                YearReviewView()
-            } label: {
-                Card(padding: 14) {
-                    HStack {
-                        PurposeRow(title: T("gx.review.title"), purpose: T("gx.review.row"), systemImage: "calendar.badge.clock")
-                        Image(systemName: "chevron.right")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(.tertiary)
+            if showsReviewLink {
+                // Rückblick (Nr. 146, 150, 151): Monate und Wochen im Ganzen, mit Zweck-Zeile.
+                NavigationLink(value: ProgressPage.yearReview) {
+                    Card(padding: 14) {
+                        HStack {
+                            PurposeRow(title: T("gx.review.title"), purpose: T("gx.review.row"), systemImage: "calendar.badge.clock")
+                            Image(systemName: "chevron.right")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(.tertiary)
+                        }
                     }
                 }
-            }
-            .buttonStyle(.plain)
-        }
-        .navigationDestination(isPresented: $showNutrients) {
-            NutrientOverviewView()
-        }
-        .onAppear {
-            // Nur für Bildschirmfotos (`-openNutrients YES`).
-            if !didAutoOpenNutrients, ScreenshotSupport.opensNutrients {
-                didAutoOpenNutrients = true
-                showNutrients = true
+                .buttonStyle(.plain)
             }
         }
-        .navigationDestination(isPresented: $showReview) { YearReviewView() }
-        .onAppear { if ScreenshotSupport.opensReview { showReview = true } }
     }
 
     @ViewBuilder private func tile(_ metric: InsightMetric, _ data: InsightContext) -> some View {

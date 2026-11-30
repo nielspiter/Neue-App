@@ -37,12 +37,8 @@ enum ScreenshotSupport {
     }
     /// `-weekRecipe chickenrice`: dieses Rezept ist gleich offen (Zutaten, Nährwerte, Zubereitung).
     nonisolated static var weekRecipe: String? { UserDefaults.standard.string(forKey: "weekRecipe") }
-    /// `-openCalendar YES`: auf „Heute“ ist der Kalender zum Springen auf einen früheren Tag gleich offen.
+    /// `-openCalendar YES`: im Tagebuch ist der Kalender zum Springen auf einen früheren Tag gleich offen (mit `-startTab diary`).
     static var opensCalendar: Bool { UserDefaults.standard.bool(forKey: "openCalendar") }
-    /// `-todayPage 1`: Kopf von „Heute“ gleich auf dieser Seite (0 = Heute, 1 = Woche, 2 = Bilanz).
-    nonisolated static var todayPage: Int? {
-        UserDefaults.standard.object(forKey: "todayPage") == nil ? nil : UserDefaults.standard.integer(forKey: "todayPage")
-    }
     /// `-openCustomize YES`: auf „Heute“ ist „Übersicht anpassen“ gleich offen.
     static var opensCustomize: Bool { UserDefaults.standard.bool(forKey: "openCustomize") }
     /// `-showSources YES`: im Profil ist „Quellen und Methoden“ gleich offen.

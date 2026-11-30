@@ -2,33 +2,45 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Start: Tagesziel, nächster Schritt, heutige Mahlzeiten.
+/// „Heute“ (Navigationskarte Fassung 3, B1, mit dem Urteil zur Karte): wie steht mein Tag?
+/// Fester Kern: Tageskarte, die eine neutrale Eintrag-Zeile, höchstens EIN situativer nächster Schritt (Abgleich bereit,
+/// heute wiegen oder die Frage nach gestern) und die letzten Mahlzeiten mit „Alle im Tagebuch“. Darunter nur, was in
+/// „Übersicht anpassen“ an ist („Dein Tag“, „Oft gegessen“; Wochenplan, Gewohnheiten und Bilanz ab Werk aus).
+/// Heute zeigt nur heute: frühere Tage und der Kalender liegen im Tagebuch (D-24), Woche und Bilanz auf „Meine Woche“
+/// (D-4). Einziger farbiger Foto-Zugang ist der Mittelknopf der Menüleiste (Grundsatz 6); alles hier ist neutral.
 struct TodayView: View {
-    @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
     @Environment(PlanStore.self) private var planStore
-    @Environment(CoreServices.self) private var core
     @Query(sort: \Meal.date, order: .reverse) private var meals: [Meal]
     @Query private var favorites: [FavoriteMeal]
+    @Query(sort: \WeightEntry.date, order: .reverse) private var weights: [WeightEntry]
 
+    /// Bleibt für `RootView`; auf „Heute“ gibt es keine zweite Foto-Taste mehr (der Mittelknopf öffnet die Kamera).
     let onScan: () -> Void
+    /// Bleibt für `RootView`; „Anders eintragen“ steht jetzt in der Eintrag-Zeile (D-25).
     let onQuickAdd: () -> Void
 
-    /// Gezeigter Tag; vor und zurück wie im Tagebuch der Vorlagen (BULKR, Yazio). Nie in die Zukunft.
-    @State private var day = Calendar.current.startOfDay(for: .now)
+    @State private var showMyWeek = false
+    @State private var showWeight = false
+    /// Teil „Wochenplan“ (zuschaltbar) und Bildschirmfotos (`-showWeekPlan YES`). Stammplatz ist Plan › Mein Essen.
     @State private var showWeekPlan = false
-    /// Kalender zum Springen auf einen früheren Tag (Vorlage BULKR): Tipp auf das Datum oben.
-    @State private var showCalendar = false
-    /// „Übersicht anpassen“: Teile und Seiten im Kopf an oder aus, Reihenfolge (nur auf dem iPhone).
+    /// Nur für Bildschirmfotos (`-openCustomize YES`); Stammplatz ist App und Daten › Darstellung (`TodayCustomizeEntry`).
     @State private var showCustomize = false
     @AppStorage(TodayLayout.storageKey) private var layoutRaw = ""
+    @AppStorage(WeeklyCheckSettings.storageKey) private var checkSettingsData = Data()
+    @AppStorage(WeeklyCheck.storageKey) private var weeklyHandled: Double = 0
+    @AppStorage(ExpenditureSettings.storageKey) private var expSettingsData = Data()
+    @AppStorage(ProgressDefaults.streaksKey) private var streaksShown = false
+
     private var layout: TodayLayout { TodayLayout.decode(layoutRaw) }
-    private var isToday: Bool { Calendar.current.isDateInToday(day) }
+    /// Heute zeigt immer heute (kein Blättern mehr, D-24).
+    private var day: Date { Calendar.current.startOfDay(for: .now) }
     private var todayMeals: [Meal] { meals.on(day) }
     private var kcalTarget: Double { DayTargets.make(plan: planStore.plan, on: day).kcal }
     private var proteinTarget: Double { DayTargets.make(plan: planStore.plan, on: day).protein }
     private var streak: Int { Streaks.compute(dates: meals.map(\.date)).current }
-    /// Für das Startbildschirm-Widget: immer der heutige Tag, egal welcher Tag gerade gezeigt wird.
+
+    /// Für das Startbildschirm-Widget: immer der heutige Tag.
     private var widgetValues: GainWidgetValues {
         GainWidgetValues(todayMeals: meals.on(.now), kcalTarget: planStore.plan?.kcalTarget(on: .now) ?? 2500,
                           proteinTarget: planStore.plan?.proteinTarget(on: .now) ?? 120)
@@ -65,35 +77,32 @@ struct TodayView: View {
             ScrollViewReader { reader in
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    header
-                    // Teile in der Reihenfolge aus „Übersicht anpassen“ (Standard: Kopf zum Wischen, Tageskarte,
-                    // Oft gegessen, Wochenplan, Gewohnheiten).
-                    ForEach(shownSections) { section in
-                        sectionView(section).id(section.rawValue)
-                    }
-                    if isToday {
-                        // G-A3: einmal ruhig fragen, ob gestern vollständig eingetragen ist (sonst unsichtbar).
-                        YesterdayCheckCard(meals: meals)
+                    PurposeHeader(text: T("casc3.today.purpose"))
+                    // Fester Kern: lässt sich nicht abschalten.
+                    TodayDayCard(dayMeals: todayMeals, plan: planStore.plan, day: day,
+                                 onOpenWeek: { showMyWeek = true })
+                    TodayQuickEntryBar(showsOther: true, inline: true)
+                    if let situation {
+                        situationView(situation).id("situation")
                     }
                     mealsSection.id("meals")
+                    // Zuschaltbare Teile in der Reihenfolge aus „Übersicht anpassen“.
+                    ForEach(layout.shownSections(plan: planStore.plan)) { section in
+                        sectionView(section).id(section.rawValue)
+                    }
                     MedicalDisclaimer().padding(.top, 8)
                 }
                 .padding(.horizontal, 20)
                 .padding(.bottom, 24)
             }
-            // Schnelle Eingabe wie ein Suchfeld, fest über der Menüleiste (Vorlage BULKR).
-            .safeAreaInset(edge: .bottom) {
-                if isToday { TodayQuickEntryBar() }
-            }
+            .navigationDestination(isPresented: $showMyWeek) { MyWeekView() }
             .navigationDestination(isPresented: $showWeekPlan) { WeekPlanView() }
             .sheet(isPresented: $showCustomize) {
                 TodayCustomizeSheet()
                     .presentationDetents([.large])
             }
-            .sheet(isPresented: $showCalendar) {
-                DayPickerSheet(day: $day)
-                    .presentationDetents([.medium, .large])
-                    .presentationDragIndicator(.visible)
+            .sheet(isPresented: $showWeight) {
+                WeightEntrySheet(initial: weights.first?.kg ?? planStore.plan?.startWeight ?? 70)
             }
             .onChange(of: widgetValues, initial: true) { _, values in values.write(to: GainWidget.store) }
             .onChange(of: weekdayTargets, initial: true) { _, targets in GainWidget.writeWeekdayTargets(targets, to: GainWidget.store) }
@@ -101,21 +110,7 @@ struct TodayView: View {
                 GainWidget.writeWeekdayProteinTargets(targets, to: GainWidget.store)
             }
             .onAppear {
-                // Nur für Bildschirmfotos (`-showWeekPlan YES`, `-scrollTo meals`).
-                // Kurz warten, bis die Navigation steht; sofortiges Öffnen ließ den Wochenplan auf Bildschirmfotos leer.
-                if ScreenshotSupport.showsWeekPlan {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { showWeekPlan = true }
-                }
-                // Nur für Bildschirmfotos (`-openCalendar YES`): vorgestern gewählt, Kalender offen.
-                if ScreenshotSupport.opensCalendar {
-                    let cal = Calendar.current
-                    day = cal.date(byAdding: .day, value: -2, to: cal.startOfDay(for: .now)) ?? day
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { showCalendar = true }
-                }
-                // Nur für Bildschirmfotos (`-openCustomize YES`): „Übersicht anpassen“ gleich offen.
-                if ScreenshotSupport.opensCustomize {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { showCustomize = true }
-                }
+                applyScreenshotState()
                 if let target = ScreenshotSupport.scrollTarget {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { reader.scrollTo(target, anchor: .top) }
                 }
@@ -123,146 +118,131 @@ struct TodayView: View {
             }
             .screenBackground()
             .navigationTitle(T("tab.today"))
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button {
-                        showCustomize = true
-                    } label: {
-                        Image(systemName: "slider.horizontal.3")
-                            .font(.subheadline.weight(.semibold))
-                            .frame(minWidth: 44, minHeight: 44)
-                    }
-                    .accessibilityLabel(T("layout.title"))
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    // Mit Wort statt nur Plus: Eintragen ohne Foto (Text, Extras, eigene Zahlen).
-                    Button(action: onQuickAdd) {
-                        Label(T("today.addNoPhoto"), systemImage: "square.and.pencil")
-                            .labelStyle(.titleAndIcon)
-                            .font(.system(.subheadline, weight: .semibold))
-                    }
-                }
-            }
         }
     }
 
-    /// Bei großer Schrift rutschen die Pillen in eine eigene Zeile, bei sehr großer Schrift untereinander,
-    /// damit der Tag lesbar bleibt.
-    private var header: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 6) {
-                dayNav
-                Spacer()
-                pills
-            }
-            VStack(alignment: .leading, spacing: 6) {
-                dayNav
-                HStack(spacing: 6) { pills }
-            }
-            VStack(alignment: .leading, spacing: 6) {
-                dayNav
-                VStack(alignment: .leading, spacing: 6) { pills }
-            }
+    /// Nur Bildschirmfotos. Kurz warten, bis die Navigation steht; sofortiges Öffnen ließ Seiten leer.
+    private func applyScreenshotState() {
+        if ScreenshotSupport.showsWeekPlan {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { showWeekPlan = true }
+        }
+        if ScreenshotSupport.opensCustomize {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { showCustomize = true }
+        }
+        if ScreenshotSupport.opensMyWeek {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { showMyWeek = true }
         }
     }
 
-    private var dayTitle: String {
-        isToday ? T("today.today") : day.formatted(.dateTime.weekday(.wide).day().month(.wide))
+    // MARK: Der eine situative nächste Schritt
+
+    private var checkSettings: WeeklyCheckSettings { WeeklyCheckSettings.decode(checkSettingsData) }
+
+    /// Abgleich bereit: fällig und mit Ergebnis (gleiche Rechnung wie auf „Fortschritt“). Nie im Schutzfall.
+    private var checkReady: Bool {
+        guard let plan = planStore.plan, Protection.allowsGoalSuggestion(plan: plan) else { return false }
+        let settings = checkSettings
+        let list: [(date: Date, kg: Double)] = weights.map { (date: $0.date, kg: $0.kg) }
+        let basis = ExpenditureSettings.decode(expSettingsData).weights(list)
+        let incomplete = DayCompleteness.incompleteDays(DayCompleteness.load())
+        let mealDates: [Date] = meals.map(\.date)
+        let check = WeeklyCheck.evaluate(plan: plan, weights: basis, mealDates: mealDates,
+                                         incompleteDays: incomplete, settings: settings)
+        let due = settings.isDue(lastHandled: weeklyHandled)
+        return TodaySituation.checkReady(kind: check?.kind, isDue: due, plan: plan)
     }
 
-    private var dayNav: some View {
-        HStack(spacing: 6) {
-            Button { shiftDay(-1) } label: {
-                Image(systemName: "chevron.left").font(.subheadline.weight(.semibold)).frame(width: 44, height: 44)
-            }
-            .accessibilityLabel(T("today.prevDay"))
-            // Tipp auf das Datum: Kalender, um auf einen beliebigen früheren Tag zu springen.
-            Button {
-                showCalendar = true
-            } label: {
-                HStack(spacing: 4) {
-                    Text(dayTitle)
-                        .font(.system(.subheadline, weight: .semibold))
-                        .foregroundStyle(isToday ? .primary : .secondary)
-                    Image(systemName: "calendar")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(theme.accent)
-                }
-                .fixedSize()
-                .frame(minHeight: 44)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(T("today.calendar.label", dayTitle))
-            Button { shiftDay(1) } label: {
-                Image(systemName: "chevron.right").font(.subheadline.weight(.semibold)).frame(width: 44, height: 44)
-            }
-            .disabled(isToday)
-            .accessibilityLabel(T("today.nextDay"))
+    private var weighDue: Bool {
+        let dates: [Date] = weights.map(\.date)
+        return WeighDay.isDue(now: .now, weighIns: dates, settings: checkSettings, plan: planStore.plan)
+    }
+
+    /// Gestern-Frage: gleiche Regel wie `YesterdayCheckCard` (nie im Schutzfall, nur einmal).
+    private var asksYesterday: Bool {
+        guard let plan = planStore.plan else { return false }
+        let list: [(date: Date, kcal: Double)] = meals.map { (date: $0.date, kcal: $0.kcal) }
+        let day = DayCompleteness.dayToAsk(meals: list, target: { plan.kcalTarget(on: $0) },
+                                           marks: DayCompleteness.load(),
+                                           protected: Protection(plan: plan).isActive)
+        return day != nil
+    }
+
+    private var situation: TodaySituation? {
+        if let forced = ScreenshotSupport.todaySituation {
+            return isAllowed(forced) ? forced : nil
+        }
+        return TodaySituation.pick(checkReady: checkReady, weighDue: weighDue, askYesterday: asksYesterday)
+    }
+
+    /// Schutz geht auch beim Bildschirmfoto vor.
+    private func isAllowed(_ situation: TodaySituation) -> Bool {
+        switch situation {
+        case .weeklyCheck: return Protection.allowsGoalSuggestion(plan: planStore.plan)
+        case .weighIn: return Protection.showsWeighHabit(plan: planStore.plan)
+        case .yesterday: return !Protection(plan: planStore.plan).isActive
         }
     }
 
     @ViewBuilder
-    private var pills: some View {
-        // Zurück zu heute in einem Tipp, wenn ein früherer Tag gezeigt wird.
-        if !isToday {
-            Button {
-                withAnimation(.snappy) { day = Calendar.current.startOfDay(for: .now) }
-                Haptics.tap()
-            } label: {
-                InfoPill(T("today.today"), systemImage: "arrow.uturn.forward", tint: theme.accent)
-                    .fixedSize()
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
+    private func situationView(_ situation: TodaySituation) -> some View {
+        switch situation {
+        case .weeklyCheck:
+            situationRow(icon: "arrow.triangle.2.circlepath", title: T("casc3.situation.check"),
+                         detail: T("casc3.situation.check.d")) {
+                TabRouter.shared.requestedTab = TabRouter.progressTab
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel(T("today.backToToday"))
+        case .weighIn:
+            situationRow(icon: "scalemass", title: T("casc3.weigh.title"), detail: T("casc3.weigh.d")) {
+                showWeight = true
+            }
+        case .yesterday:
+            // G-A3: einmal ruhig fragen, ob gestern vollständig eingetragen ist.
+            YesterdayCheckCard(meals: meals)
         }
-        // Phase mit Woche seit Planstart (Vorlage BULKR); in Schutzfällen neutral „Dein Plan“ (Protection.phaseLabel).
-        if let phase = Protection.phaseLabel(plan: planStore.plan, on: day) {
-            InfoPill(phase, systemImage: "calendar.badge.clock",
-                     tint: Protection.phaseWording(plan: planStore.plan) == .bulk ? theme.accent : .secondary)
-                .fixedSize()
-        }
-        if planStore.plan?.isTrainingDay(day) == true {
-            InfoPill(T("today.trainingDay"), systemImage: "dumbbell.fill", tint: theme.accent)
-                .fixedSize()
-        }
-        // Serie und Gratis-Fotos stehen leise unter der ersten Karte (TodayNextStepCard).
     }
 
-    private func shiftDay(_ delta: Int) {
-        let cal = Calendar.current
-        guard let next = cal.date(byAdding: .day, value: delta, to: day) else { return }
-        let today = cal.startOfDay(for: .now)
-        withAnimation(.snappy) { day = min(cal.startOfDay(for: next), today) }
-        Haptics.tap()
-    }
-
-    /// Teile, die heute wirklich erscheinen: an in „Übersicht anpassen“ und hier erlaubt. Frühere Tage zeigen nur den Kopf.
-    /// Der Wochenplan ist ein Essens-Vorschlag: in Schutzfällen nicht auf „Heute“ (G-14).
-    private var shownSections: [TodayLayout.Section] {
-        let plan = planStore.plan
-        return layout.entries.filter(\.visible).map(\.section).filter { section in
-            switch section {
-            case .header: return !layout.pages(plan: plan).isEmpty
-            case .nextStep, .frequent, .habits: return isToday
-            case .weekPlan: return isToday && Protection.allowsFoodSuggestions(plan: plan)
+    /// Ruhige Zeile ohne Zahl und ohne Farbe; ein Tipp führt zum Stammplatz.
+    private func situationRow(icon: String, title: String, detail: String, action: @escaping () -> Void) -> some View {
+        Button {
+            action()
+            Haptics.tap()
+        } label: {
+            Card(padding: 14) {
+                HStack(spacing: 12) {
+                    Image(systemName: icon)
+                        .font(.body.weight(.medium))
+                        .foregroundStyle(.secondary)
+                        .frame(width: 26)
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(title).font(.subheadline.weight(.semibold))
+                        Text(detail).font(.caption).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 8)
+                    Image(systemName: "chevron.right")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.tertiary)
+                        .accessibilityHidden(true)
+                }
             }
         }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
     }
+
+    // MARK: Zuschaltbare Teile
 
     @ViewBuilder
     private func sectionView(_ section: TodayLayout.Section) -> some View {
         switch section {
-        case .header:
-            TodayHeaderCard(meals: meals, plan: planStore.plan, day: day, pages: layout.pages(plan: planStore.plan))
         case .nextStep:
             TodayNextStepCard(meals: todayMeals, kcalTarget: kcalTarget, proteinTarget: proteinTarget,
                               appetite: planStore.plan?.appetite,
-                              // Schutzfall: keine Serie (Protection.showsStreak).
-                              streak: Protection.showsStreak(plan: planStore.plan) ? streak : 0,
-                              onScan: onScan,
+                              // Serie nur, wenn eingeschaltet und der Schutz sie erlaubt (ab Werk aus).
+                              streak: ProgressDefaults.showsStreak(enabled: streaksShown, plan: planStore.plan) ? streak : 0,
+                              onScan: nil,
                               protection: Protection(plan: planStore.plan))
         case .frequent:
             FrequentMealsRow(meals: meals, showsNumbers: Protection.showsQuickPickNumbers(plan: planStore.plan))
@@ -270,87 +250,103 @@ struct TodayView: View {
             weekPlanCard
         case .habits:
             HabitsCard(meals: meals, plan: planStore.plan)
+        case .balance:
+            VStack(alignment: .leading, spacing: 10) {
+                SectionHeader(T("layout.page.balance"))
+                Card(padding: 16) {
+                    BalanceSummaryView(meals: meals, plan: planStore.plan)
+                }
+            }
         }
     }
 
-    /// Einstieg in Wochenplan und Einkaufsliste (Vorlage BULKR, Yazio).
+    /// Zuschaltbarer Einstieg in den Wochenplan (Stammplatz Plan › Mein Essen). Neutral, ohne Farbe.
     private var weekPlanCard: some View {
         Button {
             showWeekPlan = true
         } label: {
-            Card {
-                HStack(spacing: 14) {
-                    Image(systemName: "cart.fill")
-                        .font(.title3.weight(.semibold))
-                        .foregroundStyle(theme.accent)
-                        .frame(width: 44, height: 44)
-                        .background(theme.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            Card(padding: 14) {
+                HStack(spacing: 12) {
+                    Image(systemName: "cart")
+                        .font(.body.weight(.medium))
+                        .foregroundStyle(.secondary)
+                        .frame(width: 26)
+                        .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(T("week.card.title")).font(theme.font(.headline, weight: .semibold))
-                        Text(T("week.card.body")).font(.footnote).foregroundStyle(.secondary)
+                        Text(T("week.card.title")).font(.subheadline.weight(.semibold))
+                        Text(T("week.card.body")).font(.caption).foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    Spacer()
-                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+                    Spacer(minLength: 8)
+                    Image(systemName: "chevron.right")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.tertiary)
+                        .accessibilityHidden(true)
                 }
             }
         }
         .buttonStyle(.plain)
     }
 
+    // MARK: Letzte Mahlzeiten (Kern)
+
+    /// Die letzten drei Mahlzeiten von heute; alles Weitere im Tagebuch (Stammplatz zum Prüfen und Berichtigen).
     private var mealsSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            SectionHeader(isToday ? T("today.meals") : T("today.mealsDay"), trailing: todayMeals.isEmpty ? nil : T("today.mealsCount", todayMeals.count))
+        let shown = TodayMealsPreview.latest(todayMeals, date: { $0.date })
+        let trailing: String? = todayMeals.isEmpty ? nil : T("today.mealsCount", todayMeals.count)
+        return VStack(alignment: .leading, spacing: 10) {
+            SectionHeader(T("today.meals"), trailing: trailing)
             if todayMeals.isEmpty {
                 Card {
-                    EmptyStateView(systemImage: "camera.viewfinder", title: T("today.empty.title"), message: T("today.empty.body"))
+                    EmptyStateView(systemImage: "fork.knife", title: T("today.empty.title"), message: T("casc3.today.empty"))
                 }
             } else {
-                // Mahlzeiten nach Tageszeit getrennt (Vorlage BULKR, Yazio).
-                ForEach(MealSlot.allCases, id: \.self) { slot in
-                    let slotMeals = todayMeals.filter { MealSlot(date: $0.date) == slot }
-                    if !slotMeals.isEmpty {
-                        HStack {
-                            Text(slot.title).font(.system(.footnote, weight: .semibold)).foregroundStyle(.secondary)
-                            Spacer()
-                            Text("\(slotMeals.hasEstimates ? "≈" : "")\(slotMeals.reduce(0) { $0 + $1.kcal }.whole) kcal")
-                                .font(.footnote.monospacedDigit()).foregroundStyle(.secondary)
-                            // Je Tageszeit ein kleines Plus zum Nachtragen ohne Foto (Vorlage BULKR).
-                            if isToday {
-                                Button(action: onQuickAdd) {
-                                    Image(systemName: "plus.circle").font(.subheadline.weight(.semibold))
-                                        .frame(width: 44, height: 44)
-                                }
-                                .foregroundStyle(theme.accent)
-                                .accessibilityLabel(T("slot.add", slot.title))
-                            }
+                ForEach(shown) { meal in
+                    NavigationLink {
+                        MealDetailView(meal: meal)
+                    } label: {
+                        MealRow(meal: meal)
+                    }
+                    .buttonStyle(.plain)
+                    .contextMenu {
+                        Button {
+                            repeatMeal(meal, in: context)
+                        } label: {
+                            Label(T("meal.again"), systemImage: "arrow.counterclockwise")
                         }
-                        .padding(.top, 4)
-                        ForEach(slotMeals) { meal in
-                            NavigationLink {
-                                MealDetailView(meal: meal)
-                            } label: {
-                                MealRow(meal: meal)
-                            }
-                            .buttonStyle(.plain)
-                            .contextMenu {
-                                Button {
-                                    repeatMeal(meal, in: context)
-                                } label: {
-                                    Label(T("meal.again"), systemImage: "arrow.counterclockwise")
-                                }
-                                favoriteButton(for: meal, favorites: favorites, in: context)
-                                Button(role: .destructive) {
-                                    context.delete(meal)
-                                } label: {
-                                    Label(T("common.delete"), systemImage: "trash")
-                                }
-                            }
+                        favoriteButton(for: meal, favorites: favorites, in: context)
+                        Button(role: .destructive) {
+                            context.delete(meal)
+                        } label: {
+                            Label(T("common.delete"), systemImage: "trash")
                         }
                     }
                 }
+                allInDiaryButton(hidden: TodayMealsPreview.hiddenCount(total: todayMeals.count))
             }
         }
+    }
+
+    /// Weiter: „Alle im Tagebuch“ wechselt auf den Reiter Tagebuch (heutiger Tag).
+    private func allInDiaryButton(hidden: Int) -> some View {
+        Button {
+            TabRouter.shared.requestedTab = TabRouter.diaryTab
+            Haptics.tap()
+        } label: {
+            HStack(spacing: 8) {
+                Text(hidden > 0 ? T("casc3.meals.allMore", hidden) : T("casc3.meals.all"))
+                    .font(.subheadline.weight(.semibold))
+                Spacer(minLength: 8)
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+            }
+            .foregroundStyle(.primary)
+            .padding(.horizontal, 4)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 }
 
@@ -444,47 +440,3 @@ struct MealThumb: View {
     }
 }
 
-/// Kompakter Kalender: Tag wählen und dorthin springen, nie in die Zukunft.
-private struct DayPickerSheet: View {
-    @Environment(\.dismiss) private var dismiss
-    @Binding var day: Date
-    @State private var picked: Date
-
-    init(day: Binding<Date>) {
-        _day = day
-        _picked = State(initialValue: day.wrappedValue)
-    }
-
-    private var showsToday: Bool { Calendar.current.isDateInToday(day) }
-
-    var body: some View {
-        NavigationStack {
-            ScrollView {
-                DatePicker(T("today.calendar.pick"), selection: $picked, in: ...Date.now, displayedComponents: .date)
-                    .datePickerStyle(.graphical)
-                    .padding(.horizontal, 16)
-            }
-            .navigationTitle(T("today.calendar.title"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(T("common.close")) { dismiss() }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(T("today.today")) { choose(.now) }
-                        .disabled(showsToday)
-                        .accessibilityLabel(T("today.backToToday"))
-                }
-            }
-            .onChange(of: picked) { _, newValue in choose(newValue) }
-        }
-    }
-
-    private func choose(_ date: Date) {
-        let cal = Calendar.current
-        let today = cal.startOfDay(for: .now)
-        withAnimation(.snappy) { day = min(cal.startOfDay(for: date), today) }
-        Haptics.tap()
-        dismiss()
-    }
-}

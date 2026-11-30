@@ -20,7 +20,9 @@ struct TodayNextStepCard: View {
     let proteinTarget: Double
     let appetite: String?
     let streak: Int
-    let onScan: () -> Void
+    /// Kleiner Zweitweg zum Foto. Auf „Heute“ `nil`: dort ist der Mittelknopf der einzige Foto-Zugang
+    /// (Navigationskarte Fassung 3, Grundsatz 6).
+    var onScan: (() -> Void)? = nil
     /// Schutzfall aus dem Plan; `.none` zeigt die normale Karte.
     var protection: Protection = .none
 
@@ -159,7 +161,7 @@ struct TodayNextStepCard: View {
                             .frame(minHeight: 44)
                     }
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(theme.accent)
+                    .foregroundStyle(.primary)
                 }
                 Spacer(minLength: 8)
                 photoLink
@@ -175,7 +177,7 @@ struct TodayNextStepCard: View {
                 if !ideasPaused {
                     Button(T("ideas.showAgain")) { ideasSkippedDay = "" }
                         .font(.footnote.weight(.semibold))
-                        .foregroundStyle(theme.accent)
+                        .foregroundStyle(.primary)
                         .frame(minHeight: 44)
                 }
             }
@@ -288,13 +290,16 @@ struct TodayNextStepCard: View {
     }
 
     /// Kleiner Zweitweg zum Foto; der starke Foto-Einstieg ist der Knopf in der Menüleiste.
+    @ViewBuilder
     private var photoLink: some View {
-        Button(action: onScan) {
-            Label(T("nextcard.photo"), systemImage: "camera")
-                .frame(minHeight: 44)
+        if let onScan {
+            Button(action: onScan) {
+                Label(T("nextcard.photo"), systemImage: "camera")
+                    .frame(minHeight: 44)
+            }
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
         }
-        .font(.subheadline)
-        .foregroundStyle(.secondary)
     }
 
     /// Serie und Gratis-Fotos: weiter da, aber leise unter der Karte statt in der ersten Zeile.
