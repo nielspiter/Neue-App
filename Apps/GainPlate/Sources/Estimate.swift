@@ -178,11 +178,18 @@ struct PlateBoost: Identifiable, Equatable {
         (["fleisch", "chicken", "hähnchen", "steak", "fish", "fisch", "lachs", "salmon"], ["sauce", "oil"])
     ]
 
+    /// Wörter, in denen ein Stichwort nur zufällig steckt („goat“ → „oat“, „eggplant“ → „egg“, „Preiselbeeren“ → „reis“).
+    private static let falseFriends: Set<String> = ["goat", "coat", "boat", "eggplant", "eggplants", "licorice",
+                                                    "preiselbeere", "preiselbeeren", "preis"]
+
     static func suggestions(for words: [String]) -> [PlateBoost] {
-        let text = " " + words.joined(separator: " ").lowercased() + " "
+        let tokens = words.joined(separator: " ").lowercased()
+            .split(whereSeparator: { !$0.isLetter }).map(String.init)
+            .filter { !falseFriends.contains($0) }
         let ids = rules.first { rule in rule.words.contains { word in
-            // „ei“ nur als ganzes Wort, sonst steckt es in „Eiweiß“ oder „Reis“.
-            word.count <= 2 ? text.contains(" \(word) ") : text.contains(word)
+            // „ei“ nur als ganzes Wort, sonst steckt es in „Eiweiß“ oder „Reis“. Längere Stichwörter auch in
+            // zusammengesetzten Wörtern („Vollkornbrot“, „Nudelsalat“).
+            tokens.contains { word.count <= 2 ? $0 == word : $0.contains(word) }
         } }?.boosts ?? ["milk", "nuts"]
         return ids.compactMap { all[$0] }
     }

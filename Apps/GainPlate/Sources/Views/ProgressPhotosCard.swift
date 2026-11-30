@@ -103,7 +103,7 @@ struct ProgressPhotosCard: View {
         } label: {
             ZStack {
                 Rectangle().fill(theme.accent.opacity(0.08))
-                if let data = files.load(photo.fileName), let image = UIImage(data: data) {
+                if let image = ThumbnailCache.image(photo.fileName, files: files) {
                     Image(uiImage: image).resizable().scaledToFill()
                 } else {
                     Image(systemName: "photo").foregroundStyle(.secondary)
@@ -169,5 +169,26 @@ private struct PhotoDetail: View {
                 }
             }
         }
+    }
+}
+
+/// Kleine Vorschaubilder im Speicher, damit die Leiste nicht bei jedem Neuzeichnen volle 1280-px-Fotos dekodiert.
+@MainActor
+enum ThumbnailCache {
+    private static let cache: NSCache<NSString, UIImage> = {
+        let cache = NSCache<NSString, UIImage>()
+        cache.countLimit = 120
+        return cache
+    }()
+
+    static func image(_ name: String, files: ProgressPhotoFiles) -> UIImage? {
+        if let hit = cache.object(forKey: name as NSString) { return hit }
+        guard let data = files.load(name), let full = UIImage(data: data) else { return nil }
+        let scale = 480 / max(full.size.width, full.size.height, 1)
+        let small = scale < 1
+            ? full.preparingThumbnail(of: CGSize(width: full.size.width * scale, height: full.size.height * scale)) ?? full
+            : full
+        cache.setObject(small, forKey: name as NSString)
+        return small
     }
 }

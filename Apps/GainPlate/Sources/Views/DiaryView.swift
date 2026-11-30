@@ -230,7 +230,7 @@ struct QuickAddView: View {
                     let item = MealItem(name: product.displayName, grams: grams, kcal: a.kcal, protein: a.protein, carbs: a.carbs, fat: a.fat)
                     // Werte von der Packung: „high“, nicht geschätzt.
                     insert(Meal(name: "\(product.name) (\(Int(grams)) g)", kcal: a.kcal, protein: a.protein,
-                                carbs: a.carbs, fat: a.fat, confidence: "high", items: [item], origin: .package))
+                                carbs: a.carbs, fat: a.fat, confidence: "high", items: [item], origin: product.isFromLabel ? .label : .package))
                 }
                 TextEntrySection(
                     remainingKcal: (planStore.plan?.kcalTarget(on: .now) ?? 2500) - meals.on(.now).totals.kcal,

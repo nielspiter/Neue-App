@@ -28,6 +28,19 @@ struct TodayView: View {
         GainWidgetValues(todayMeals: meals.on(.now), kcalTarget: planStore.plan?.kcalTarget(on: .now) ?? 2500, proteinTarget: proteinTarget)
     }
 
+    /// Ziele der nächsten sieben Tage nach Wochentag, fürs Widget nach Mitternacht.
+    private var weekdayTargets: [Int: Double] {
+        guard let plan = planStore.plan else { return [:] }
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: .now)
+        var targets: [Int: Double] = [:]
+        for offset in 0..<7 {
+            guard let day = calendar.date(byAdding: .day, value: offset, to: today) else { continue }
+            targets[calendar.component(.weekday, from: day)] = plan.kcalTarget(on: day, calendar: calendar)
+        }
+        return targets
+    }
+
     var body: some View {
         NavigationStack {
             ScrollViewReader { reader in
@@ -53,6 +66,7 @@ struct TodayView: View {
             }
             .navigationDestination(isPresented: $showWeekPlan) { WeekPlanView() }
             .onChange(of: widgetValues, initial: true) { _, values in values.write(to: GainWidget.store) }
+            .onChange(of: weekdayTargets, initial: true) { _, targets in GainWidget.writeWeekdayTargets(targets, to: GainWidget.store) }
             .onAppear {
                 // Nur für Bildschirmfotos (`-showWeekPlan YES`, `-scrollTo meals`).
                 // Kurz warten, bis die Navigation steht; sofortiges Öffnen ließ den Wochenplan auf Bildschirmfotos leer.

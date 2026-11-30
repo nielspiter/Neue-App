@@ -31,6 +31,9 @@ struct GainPlan: Codable, Equatable {
     /// Zusätzliche kcal an Trainingstagen (Vorbild MacroFactor: eigenes Ziel je Wochentag). Ruhetage bleiben beim Grundziel,
     /// nie darunter: GainPlate nimmt an keinem Tag etwas weg.
     var trainingExtraKcal: Double? = nil
+    /// Ab wann die Trainingstage gelten. Frühere Tage bleiben beim Grundziel, damit eine spätere Änderung
+    /// den Verlauf (Ziel erreicht, Woche und Monat) nicht rückwirkend umschreibt.
+    var trainingSince: Date? = nil
 
     /// Tagesziel für ein Datum: Grundziel, an Trainingstagen plus Zuschlag.
     func kcalTarget(on date: Date, calendar: Calendar = .current) -> Double {
@@ -39,6 +42,7 @@ struct GainPlan: Codable, Equatable {
 
     func isTrainingDay(_ date: Date, calendar: Calendar = .current) -> Bool {
         guard let days = trainingWeekdays, !days.isEmpty, (trainingExtraKcal ?? 0) > 0 else { return false }
+        if let since = trainingSince, date < calendar.startOfDay(for: since) { return false }
         return days.contains(calendar.component(.weekday, from: date))
     }
 

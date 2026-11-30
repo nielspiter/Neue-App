@@ -470,6 +470,10 @@ final class GainPlanTests: XCTestCase {
         XCTAssertEqual(GainWidgetValues.read(from: store), values)
         let tomorrow = Date().addingTimeInterval(36 * 3600)
         XCTAssertEqual(GainWidgetValues.read(from: store, now: tomorrow)?.eaten, 0)
+        // Nach Mitternacht gilt das Ziel des neuen Wochentags (Trainingstag oder Ruhetag).
+        let weekday = Calendar.current.component(.weekday, from: tomorrow)
+        GainWidget.writeWeekdayTargets([weekday: 3250], to: store)
+        XCTAssertEqual(GainWidgetValues.read(from: store, now: tomorrow)?.target, 3250)
         UserDefaults().removePersistentDomain(forName: group)
     }
 
@@ -520,6 +524,11 @@ final class GainPlanTests: XCTestCase {
         XCTAssertTrue(plan.isTrainingDay(monday, calendar: cal))
         XCTAssertEqual(plan.kcalTarget(on: monday, calendar: cal), base + 250)
         XCTAssertEqual(plan.kcalTarget(on: tuesday, calendar: cal), base, "Ruhetag nie unter dem Grundziel")
+        // Erst ab dem Einschalten: der Montag davor bleibt beim Grundziel.
+        plan.trainingSince = tuesday
+        XCTAssertEqual(plan.kcalTarget(on: monday, calendar: cal), base, "Verlauf wird nicht rückwirkend umgeschrieben")
+        XCTAssertEqual(plan.kcalTarget(on: cal.date(byAdding: .day, value: 7, to: monday)!, calendar: cal), base + 250)
+        plan.trainingSince = nil
         plan.trainingExtraKcal = 0
         XCTAssertFalse(plan.isTrainingDay(monday, calendar: cal))
         // Alte gespeicherte Pläne ohne die neuen Felder lassen sich weiter lesen.
@@ -607,6 +616,15 @@ final class GainPlanTests: XCTestCase {
         XCTAssertEqual(v?.protein, 14)
     }
 
+    func testNutritionLabelOtherLayoutsAndMisreads() {
+        // kJ/kcal in der Kopfzeile, Werbetext darüber, „ß“ als „B“ gelesen.
+        let v = NutritionLabel.parse(["Jetzt nur 99 kcal pro Riegel!", "Brennwert kJ/kcal 1554/368", "Fett 6,1 g", "Eiweib 12 g"])
+        XCTAssertEqual(v?.kcal, 368)
+        XCTAssertEqual(v?.protein, 12)
+        XCTAssertEqual(NutritionLabel.parse(["Energie (kcal) 250", "Eiweiß 3 g"])?.kcal, 250)
+        XCTAssertEqual(NutritionLabel.parse(["Brennwert", "4 kJ / 0 kcal", "Eiweiß 0 g"])?.kcal, 0, "Tee, Light-Getränke")
+    }
+
     func testNutritionLabelWithoutCaloriesGivesNothing() {
         XCTAssertNil(NutritionLabel.parse(["Zutaten: Haferflocken, Salz", "Eiweiß 13 g"]))
         XCTAssertNil(NutritionLabel.parse(["Brennwert 5000 kcal"]), "unplausibel je 100 g")
@@ -620,5 +638,8 @@ final class GainPlanTests: XCTestCase {
         XCTAssertEqual(PlateBoost.suggestions(for: ["Eiweißshake"]).map(\.id), ["milk", "nuts"])
         XCTAssertEqual(PlateBoost.suggestions(for: ["2 Ei", "Toast"]).map(\.id), ["butter", "cheese"], "erste passende Regel: Brot")
         XCTAssertEqual(PlateBoost.suggestions(for: ["Unbekannt"]).count, 2)
+        XCTAssertEqual(PlateBoost.suggestions(for: ["Goat cheese salad"]).map(\.id), ["avocado", "nuts"], "goat ist kein oat")
+        XCTAssertEqual(PlateBoost.suggestions(for: ["Grilled eggplant"]).map(\.id), ["milk", "nuts"])
+        XCTAssertEqual(PlateBoost.suggestions(for: ["Vollkornbrot"]).map(\.id), ["butter", "cheese"])
     }
 }

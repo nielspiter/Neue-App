@@ -63,6 +63,8 @@ extension Meal {
         case own
         /// Eigenes Gericht aus Zutaten (Packungswerte oder eigene Zahlen), auf dem iPhone gerechnet.
         case recipe
+        /// Vom Nährwert-Etikett per Texterkennung gelesen (auf dem iPhone); Lesefehler möglich, daher eigene Herkunft.
+        case label
     }
 
     var origin: Origin {
@@ -98,6 +100,7 @@ extension Meal {
         case .list: return T("origin.list")
         case .own: return T("origin.own")
         case .recipe: return T("origin.recipe")
+        case .label: return T("origin.label")
         }
     }
 
@@ -109,6 +112,7 @@ extension Meal {
         case .list: return "function"
         case .own: return "person.fill"
         case .recipe: return "frying.pan"
+        case .label: return "text.viewfinder"
         }
     }
 }

@@ -14,6 +14,7 @@ struct FoodLookupSection: View {
     @State private var selected: FoodProduct?
     @State private var showScanner = false
     @State private var showLabelScanner = false
+    @State private var pendingLabel: NutritionLabel.Values?
 
     enum LookupState: Equatable { case idle, loading, empty, notFound, offline }
 
@@ -85,12 +86,14 @@ struct FoodLookupSection: View {
         .sheet(item: $selected) { product in
             PortionSheet(product: product) { grams in onAdd(product, grams) }
         }
-        .sheet(isPresented: $showLabelScanner) {
+        .sheet(isPresented: $showLabelScanner, onDismiss: {
+            // Erst wenn das Kamerablatt ganz zu ist, die Mengen-Auswahl öffnen (sonst geht das zweite Blatt verloren).
+            if let values = pendingLabel { pendingLabel = nil; selected = .fromLabel(values) }
+        }) {
             NavigationStack {
                 LabelScanner { values in
+                    pendingLabel = values
                     showLabelScanner = false
-                    // Kurz warten, bis das Kamerablatt zu ist, dann die Mengen-Auswahl.
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { selected = .fromLabel(values) }
                 }
                 .ignoresSafeArea()
                 .navigationTitle(T("label.scan"))
@@ -334,6 +337,9 @@ struct LabelScanner: UIViewControllerRepresentable {
 
 extension FoodProduct {
     /// Werte vom Etikett als Produkt, damit dieselbe Mengen-Auswahl wie bei Strichcode und Suche folgt.
+    /// Vom Etikett gelesen statt aus Open Food Facts (eigene Herkunft im Tagebuch).
+    var isFromLabel: Bool { id.hasPrefix("label-") }
+
     static func fromLabel(_ v: NutritionLabel.Values) -> FoodProduct {
         FoodProduct(id: "label-\(UUID().uuidString)", name: T("label.product"), brand: "", kcal100: v.kcal,
                     protein100: v.protein ?? 0, carbs100: v.carbs ?? 0, fat100: v.fat ?? 0, servingGrams: nil)

@@ -55,20 +55,21 @@ struct ProfileScreen: View {
         Section {
             WeekdayPicker(selected: Binding(
                 get: { Set(plan.trainingWeekdays ?? []) },
-                set: { planStore.plan?.trainingWeekdays = $0.sorted() }
+                set: { planStore.plan?.trainingWeekdays = $0.sorted(); planStore.plan?.trainingSince = .now }
             ))
             Stepper(value: Binding(
                 get: { plan.trainingExtraKcal ?? 0 },
-                set: { planStore.plan?.trainingExtraKcal = $0 }
+                set: { planStore.plan?.trainingExtraKcal = $0; planStore.plan?.trainingSince = .now }
             ), in: 0...600, step: 50) {
                 LabeledContent(T("training.extra"), value: "+\((plan.trainingExtraKcal ?? 0).whole) kcal")
             }
         } header: {
             Text(T("training.title"))
         } footer: {
-            Text(plan.trainingWeekdays?.isEmpty == false && (plan.trainingExtraKcal ?? 0) > 0
-                 ? T("training.footer.on", (plan.kcalTarget + (plan.trainingExtraKcal ?? 0)).whole, plan.kcalTarget.whole)
-                 : T("training.footer.off"))
+            let extra: Double = plan.trainingExtraKcal ?? 0
+            let base: Double = plan.kcalTarget
+            let active: Bool = !(plan.trainingWeekdays ?? []).isEmpty && extra > 0
+            Text(active ? T("training.footer.on", (base + extra).whole, base.whole) : T("training.footer.off"))
         }
     }
 
@@ -124,6 +125,9 @@ struct ProfileScreen: View {
         ProgressPhotoFiles.standard.removeAll()
         try? context.save()
         GainWidgetValues.clear(GainWidget.store)
+        // Auch Wochenplan-Tausch, Einkaufs-Häkchen, Wochen-Abgleich und die einmalige Erinnerungsfrage.
+        ["gain.week.swaps", "gain.shopping.checked", "gain.reminders.asked", WeeklyCheck.storageKey]
+            .forEach { UserDefaults.standard.removeObject(forKey: $0) }
         planStore.plan = nil
         badges.reset()
         mealReminders = false
