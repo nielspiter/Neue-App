@@ -1,2 +1,5 @@
 # Je Zeile: <Name>: <Datei> <Datei> ...   (Lauf 14, 2026-11-30: Erwiderung von Astra auf die Stellungnahme zu GainPlate und Wiederwert)
-erwiderung-gainplate-wiederwert-1: docs/qualitaet/gegenlesen/app-gainplate-2-astra.md docs/qualitaet/gegenlesen/app-wiederwert-4-astra.md docs/qualitaet/gegenlesen/stellungnahme-gainplate-wiederwert-1.md
+# erledigt: erwiderung-gainplate-wiederwert-1: docs/qualitaet/gegenlesen/app-gainplate-2-astra.md docs/qualitaet/gegenlesen/app-wiederwert-4-astra.md docs/qualitaet/gegenlesen/stellungnahme-gainplate-wiederwert-1.md
+# Lauf 15: Vorlage MacroFactor gegen GainPlate (Bilder verschlüsselt, nur im Lauf ausgepackt)
+
+vorlage-macrofactor-1: docs/qualitaet/gegenlesen/eingabe/vorlage-macrofactor-auftrag.md docs/qualitaet/gegenlesen/eingabe/macrofactor-bilder.enc docs/qualitaet/gegenlesen/eingabe/gainplate/gainplate-3-start.jpg docs/qualitaet/gegenlesen/eingabe/gainplate/gainplate-3d-mahlzeiten.jpg docs/qualitaet/gegenlesen/eingabe/gainplate/gainplate-3k-rezepte.jpg docs/qualitaet/gegenlesen/eingabe/gainplate/gainplate-4-ergebnis.jpg docs/qualitaet/gegenlesen/eingabe/gainplate/gainplate-5-fortschritt.jpg docs/qualitaet/gegenlesen/eingabe/gainplate/gainplate-6-profil.jpg

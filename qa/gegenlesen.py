@@ -16,6 +16,7 @@ import datetime, json, os, re, sys, urllib.error, urllib.request
 MAX_AUFTRAEGE = 8
 MAX_ZEICHEN = 170000
 MAX_BILDER = 16
+MAX_BILDER_VORLAGE = 44
 # Vorgabe des Inhabers (28.11.2026): nur das stärkste Modell, kein Rückfall auf ein schwächeres.
 MODELLE = [os.environ.get("GEGENLESE_MODELL", "gpt-6.2-astra")]
 STUFE = os.environ.get("GEGENLESE_STUFE", "high")
@@ -162,6 +163,44 @@ G. Wo widersprichst du dem internen Prüfer, und warum?
 """
 
 
+VORLAGE = """Du bist ein unabhängiger, sehr kritischer Produkt- und Designgutachter für iPhone-Apps. Du bekommst
+Bildschirmfotos einer führenden App der Branche (Dateinamen beginnen mit "macrofactor-", Einzelbilder aus einer
+Bildschirmaufnahme, in zeitlicher Reihenfolge) und Bildschirmfotos unserer eigenen App (Dateinamen beginnen mit
+"gainplate-"). Darunter steht eine kurze Beschreibung unserer App. Urteile nur nach dem, was du siehst. Antworte auf
+Deutsch, knapp, in Tabellen wo es passt.
+
+A. Was die Vorlage kann: Funktionen und Abläufe, die du in den Bildern erkennst, geordnet nach Bereich. Kennzeichne
+   Vermutungen als Vermutung.
+B. Stärken und Schwächen der Vorlage, auch für Menschen, die zunehmen wollen und wenig Appetit haben.
+C. Warum wirkt die Vorlage aufgeräumt? Urteile getrennt über Schrift (Größen, Gewichte, Anzahl der Stufen), Abstände
+   und Raster, Farben (wie viele, wofür), Grafiken und Diagramme, Symbole, Menüleiste, Dichte der Information.
+   Nenne zu jedem Punkt konkret, was unsere App im Vergleich anders macht und was sie ändern soll.
+D. Was unsere App übernehmen soll, als eigene Umsetzung und nicht als Kopie: Liste nach Wirkung sortiert, je Punkt
+   Aufwand (klein, mittel, groß) und ob es vor der ersten Veröffentlichung nötig ist oder später kommen kann.
+E. Was unsere App bewusst NICHT übernehmen soll, mit Grund.
+F. Die zehn konkretesten Design-Änderungen für unsere App im Wortlaut (zum Beispiel "Akzentfarbe nur noch für ...").
+"""
+
+
+def bilder_aus_enc(pfad):
+    """Verschlüsseltes Bildpaket (tar, mit dem CI-Schlüssel verschlüsselt) nur im Lauf auspacken. Das Repo ist
+    öffentlich; fremde Bildschirmfotos liegen deshalb nie offen im Repo."""
+    import io, tarfile, tempfile
+    sys.path.insert(0, "scripts")
+    import qa_geheim
+    roh = qa_geheim.decrypt(qa_geheim.ci_private(), open(pfad, "rb").read())
+    ziel = tempfile.mkdtemp(prefix="gegenlesen-")
+    aus = []
+    with tarfile.open(fileobj=io.BytesIO(roh)) as t:
+        for m in t.getmembers():
+            name = os.path.basename(m.name)
+            if m.isfile() and name.lower().endswith((".png", ".jpg", ".jpeg")):
+                with open(os.path.join(ziel, name), "wb") as f:
+                    f.write(t.extractfile(m).read())
+                aus.append(os.path.join(ziel, name))
+    return sorted(aus)
+
+
 def sauber(t):
     """Keine persönlichen Angaben an den Dienst schicken."""
     t = re.sub(r"[\w.+-]+@[\w-]+\.[\w.]+", "[E-Mail entfernt]", t)
@@ -245,14 +284,20 @@ def main():
             text = APPS
         elif name.startswith("gesamt"):
             text = BEWERTUNG
+        elif name.startswith("vorlage"):
+            text = VORLAGE
         else:
             text = ERWIDERUNG if "qualitaet/gegenlesen/" in rest else AUFTRAG
         for pfad in rest.split():
             if not os.path.exists(pfad):
                 print("fehlt:", pfad, file=sys.stderr)
                 continue
+            grenze = MAX_BILDER_VORLAGE if name.startswith("vorlage") else MAX_BILDER
+            if pfad.lower().endswith(".enc"):
+                bilder += bilder_aus_enc(pfad)[:max(0, grenze - len(bilder))]
+                continue
             if pfad.lower().endswith((".jpg", ".jpeg", ".png")):
-                if len(bilder) < MAX_BILDER:
+                if len(bilder) < grenze:
                     bilder.append(pfad)
                 continue
             text += f"\n\n# Datei {pfad}\n\n" + open(pfad, encoding="utf-8").read()

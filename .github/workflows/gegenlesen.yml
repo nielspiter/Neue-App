@@ -26,7 +26,10 @@ jobs:
       - name: Kritik einholen
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-        run: python3 qa/gegenlesen.py
+          QA_FREIGABE_SEED: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          pip install --quiet cryptography
+          python3 qa/gegenlesen.py
       - name: Berichte ins Repo legen
         if: always()
         run: |
