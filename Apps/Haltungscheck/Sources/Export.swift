@@ -11,7 +11,8 @@ enum ExportFile {
         let formatter = ISO8601DateFormatter()
         formatter.formatOptions = [.withFullDate]
         for check in checks.sorted(by: { $0.date < $1.date }) {
-            let faults = (check.analysis?.sortedFaults ?? []).map(\.title).joined(separator: " | ")
+            // Unsichere Fehlerbilder bleiben auch im Export als unsicher gekennzeichnet (Messlatte Nr. 37).
+            let faults = (check.analysis?.sortedFaults ?? []).map(label).joined(separator: " | ")
             let angles = check.anglesTotal > 0 ? "\(check.anglesInside)/\(check.anglesTotal)" : ""
             lines.append([formatter.string(from: check.date), Exercise.title(for: check.exercise),
                           check.source == "video" ? T("export.video") : T("export.photo"), faults, angles, check.load, check.note]
@@ -33,15 +34,29 @@ enum ExportFile {
     }
 
     /// Kurzer Text eines Ergebnisses zum Teilen (z. B. mit der Trainerin). Ohne Foto.
-    static func summary(exercise: Exercise, analysis: TechniqueAnalysis, date: Date = .now) -> String {
+    /// `hits`: Winkel im Ziel, nur wenn das iPhone sie aus Gelenkpunkten gerechnet hat; die Herkunft steht dabei.
+    static func summary(exercise: Exercise, analysis: TechniqueAnalysis, hits: (inside: Int, total: Int) = (0, 0),
+                        date: Date = .now) -> String {
         var parts = ["\(exercise.title), \(date.formatted(date: .abbreviated, time: .omitted))"]
+        if let reason = analysis.notJudgeableReason {
+            parts.append(T("notjudge.title") + ": " + localized("notjudge.\(reason)"))
+            parts.append(T("share.footer"))
+            return parts.joined(separator: "\n")
+        }
         if !analysis.mainCue.isEmpty { parts.append(T("share.cue", analysis.mainCue)) }
         for (index, fault) in analysis.sortedFaults.enumerated() {
-            parts.append("\(index + 1). \(fault.title): \(fault.cue)")
+            parts.append("\(index + 1). \(label(fault)): \(fault.cue)")
         }
         if analysis.sortedFaults.isEmpty { parts.append(T("result.noFaults")) }
+        if hits.total > 0 { parts.append(T("share.angles", hits.inside, hits.total)) }
+        if !analysis.sortedFaults.isEmpty && analysis.confidence != "high" { parts.append(T("share.lowView")) }
         parts.append(T("share.footer"))
         return parts.joined(separator: "\n")
+    }
+
+    /// Titel eines Fehlerbilds, wenn nicht sicher gesehen mit Zusatz „bitte neu prüfen“.
+    static func label(_ fault: TechniqueFault) -> String {
+        fault.isSure ? fault.title : T("fault.uncertain", fault.title)
     }
 
     private static func escape(_ value: String) -> String {

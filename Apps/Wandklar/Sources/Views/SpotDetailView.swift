@@ -51,7 +51,8 @@ struct SpotDetailView: View {
                 if spot.checks.count >= 2, let first = spot.first, let last = spot.latest {
                     // Tippen auf ein älteres Foto vergleicht dieses mit dem neuesten, sonst das erste mit dem neuesten.
                     CompareCard(before: compareBase(first: first, last: last), after: last).id("compare")
-                    chart
+                    // Eine Kurve in cm² nur aus selbst gemessenen Werten; Schätzungen aus Fotos wären Scheinzahlen.
+                    if spot.checks.allSatisfy(\.isMeasured) { chart }
                 }
                 causes
                 ReportLabel(text: T("spot.plan"))
@@ -75,6 +76,9 @@ struct SpotDetailView: View {
         .screenBackground()
         .navigationTitle(spot.room.title)
         .navigationBarTitleDisplayMode(.inline)
+        // Fester Hintergrund der Kopfleiste: beim Rollen schimmert sonst Inhalt unter dem Titel durch.
+        .toolbarBackground(Color(.systemBackground), for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
                 Menu {
@@ -109,6 +113,11 @@ struct SpotDetailView: View {
         }
     }
 
+    private var trendNote: String? {
+        guard let analysis = spot.latestAnalysis else { return nil }
+        return Rules.urgencyTrendNote(Rules.urgency(analysis, sensitive: AppRecipe.isSensitive), trend: spot.trend)
+    }
+
     private func compareBase(first: SpotCheck, last: SpotCheck) -> SpotCheck {
         if let selected, selected.id != last.id { return selected }
         return first
@@ -122,14 +131,15 @@ struct SpotDetailView: View {
                     .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
                     .accessibilityHidden(true)
             }
-            ReportLabel(text: spot.kind.title)
+            ReportLabel(text: spot.kind.suspectedTitle)
             Text(spot.latestAnalysis?.finding.title ?? spot.title)
                 .font(theme.heading(.title2)).fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 12) {
                 Label(spot.title, systemImage: spot.room.symbol)
                     .font(theme.font(.subheadline)).foregroundStyle(.secondary).lineLimit(1)
                 Spacer()
-                TrendTag(trend: spot.trend)
+                // Steht die Entwicklung schon im Satz zur Dringlichkeit, nicht noch einmal daneben.
+                if trendNote == nil { TrendTag(trend: spot.trend) }
             }
             if let analysis = spot.latestAnalysis {
                 let level = Rules.urgency(analysis, sensitive: AppRecipe.isSensitive)

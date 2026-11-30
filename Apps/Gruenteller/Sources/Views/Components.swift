@@ -90,7 +90,7 @@ struct NutrientLight: View {
 
     private var missingText: String? {
         guard target > 0, coverage.nutrient.photoEstimable, coverage.light == .yellow || coverage.light == .red else { return nil }
-        return T("week.missing", coverage.nutrient.estimate(target - coverage.averagePerDay))
+        return T("week.missing", coverage.nutrient.span(target - coverage.averagePerDay))
     }
 
     var body: some View {
@@ -201,8 +201,8 @@ struct PlateRow: View {
                 }
                 Spacer(minLength: 4)
                 VStack(alignment: .trailing, spacing: 1) {
-                    Text(T(plate.confidence == "low" ? "row.protein.approx" : "row.protein",
-                           plate.protein.formatted(.number.precision(.fractionLength(0)))))
+                    Text(Nutrient.protein.shown(plate.protein, source: plate.source, confidence: plate.confidence))
+                        .lineLimit(1).minimumScaleFactor(0.8)
                         .font(theme.font(.subheadline, weight: .bold)).monospacedDigit()
                     Text(T("nut.protein")).font(.caption2).foregroundStyle(.secondary)
                 }

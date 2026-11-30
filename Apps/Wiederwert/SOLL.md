@@ -185,6 +185,26 @@ Anlass: Umsetzung von Urteil 3 (`docs/qualitaet/gegenlesen/app-wiederwert-3.md`,
 
 **Nachtrag 21:00 UTC (Sammelzweig `8fb60f3e`, Fotos von 20:33 UTC):** Rest 1 und 2 sind behoben und belegt: Im Stapel steht „ca. 45 €“ und im Teil der orange Hinweis mit „Preis bestätigen“; vor der Übergabe kommt bei unbestätigtem Preis die Rückfrage „30 € ist nur grobe Orientierung“ mit „Preis bestätigen und übergeben“ oder „Preis ändern“. Rest 3 ist im Bild `4-ergebnis-inserat` (20:33 UTC) nicht behoben: Über „Schließen“ schimmern weiter „Grobe Einschätzung“, die Zahl und „Ändern“ durch. Klein: Das Teil heißt „Inserat fertig“, obwohl der Preis noch unbestätigt ist, und „Dir bleiben 45 €“ steht ohne „ca.“. Punktzahl bleibt 84,3.
 
+### Zweites Nachsehen zur sechsten Runde (2026-11-29, 23:35 UTC, Sammelzweig `30255628`, Fotos von 21:27 UTC)
+
+**Geprüfte Punktzahl (F3.2): 85,2 von 100** (vorher 84,3) · Teil A 35,2 (37 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 35,0 (28 von 32). Produkt 30 von 34, Genauigkeit 7 von 8. Diese Zahl gilt.
+
+**85 Punkte heißt nicht einreichbar.** Es fehlen weiter: ein gültiger Freigabe-Lauf ohne Sperrfehler mit dem Veröffentlichungs-Modell, die Übergabe an Vinted am iPhone (Inhaber), die gemessene Zeit des gründlichen Wegs (A16) und das Ja des Inhabers.
+
+**Behoben und belegt:** Unter „Schließen“ schimmert nichts mehr durch. Das Teil trägt „Preis bestätigen“ im Kopf und in der Stapel-Zeile, es heißt „Dir bleiben ca. 45 €“. **A17 ist erfüllt** (`Tests/DataSheetTests.swift`: Erfassen und Angebotsprüfung senden nur die Felder des Datenblatts, die Suche nach verkauften Artikeln nutzt nur belegte Angaben).
+
+**Antwort auf die Frage zur Stapel-Übersicht:** Nein, so sollte es nicht bleiben. Ein Teil mit unbestätigtem Preis steht unter „Inserat fertig · 1“ und zählt oben als fertig, die Zeile selbst sagt „Preis bestätigen“. Nach Nr. 37 bleibt ein offener Zustand überall offen. Das Teil gehört in die Gruppe „Angaben prüfen“ (dann besser „Noch zu prüfen“) und in deren Zähler, bis der Preis bestätigt ist.
+
+### Drittes Nachsehen zur sechsten Runde (2026-11-30, 00:25 UTC, Sammelzweig `6712461a`, Fotos von 22:50 UTC)
+
+**Geprüfte Punktzahl (F3.2): 86,5 von 100** (vorher 85,2) · Teil A 35,2 (37 von 42) · Teil B 15,0 (6 von 8) · Eigenes Soll 36,3 (29 von 32). Produkt 30 von 34, Genauigkeit 7 von 8. Diese Zahl gilt. Weiter nicht einreichbar (Freigabe-Lauf, Übergabe am iPhone, A16, Ja des Inhabers).
+
+**Behoben und mit Bild belegt (Nr. 37 und Nr. 38):** Das Teil mit unbestätigtem Preis steht unter „Angaben prüfen · 2“ und zählt dort, „Inserat fertig“ steht auf 0. Die Zeile zeigt „Preis bestätigen · etwa 29–53 €“ statt einer einzelnen Zahl. „Wert im Stapel 30 €“ zählt nur bestätigte Preise, darunter „Teile mit offenem Preis zählen nicht mit: 2“. „Dir bleiben“ erscheint erst nach dem Bestätigen.
+
+**Kleiner Rest:** In der Zeile steht die Spanne „etwa 29–53 €“, im Teil selbst „45 € ist nur grobe Orientierung“. Beides ist als offen erkennbar, einheitlicher wäre überall die Spanne.
+
+**Nachtrag 01:40 UTC (Sammelzweig `0e795703`, Fotos von 23:25 UTC):** Der kleine Rest ist behoben und belegt. Ein unbestätigter Preis steht in Hinweis, Rückfrage und Preis-Karte als Spanne („Preis offen: grobe Orientierung etwa 22–40 €“), eine einzelne Zahl nur auf dem Knopf, mit dem der Nutzer sie selbst bestätigt. Punktzahl bleibt 86,5. Schönheitsfehler: Die Spanne bricht in der Preis-Karte um, und in der Rückfrage ist ein Buchstabe vom Fenster angeschnitten („dritte .eil“).
+
 ## Funktionsvergleich (Stand 2026-11-28)
 
 Tabelle aller zwölf Konkurrenz-Apps mit jeder Funktion, Note und Urteil: `docs/branche/funktionen/Wiederwert.md`.

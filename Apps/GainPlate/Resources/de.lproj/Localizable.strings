@@ -425,3 +425,18 @@
 "rem.ask.no" = "Nein, danke";
 "text.consent.short" = "Nur dieser Text geht zur Schätzung an den KI-Dienst OpenAI; wir speichern ihn nicht.";
 "text.consent.more" = "Genauer";
+/* Fortschrittsfotos */
+"photos.title" = "Fortschrittsfotos";
+"photos.empty" = "Ein Foto alle zwei bis vier Wochen, gleiches Licht, gleiche Haltung. Die Waage schwankt, Fotos zeigen, wo das Zunehmen ankommt.";
+"photos.one" = "Mach in zwei bis vier Wochen das nächste Foto, dann siehst du beide nebeneinander.";
+"photos.private" = "Deine Fotos werden nie gesendet und nicht ausgewertet. Sie liegen nur in GainPlate; „Alle Daten löschen“ im Profil entfernt sie.";
+"photos.failed" = "Das Foto konnte nicht gespeichert werden. Versuch es noch einmal.";
+"photos.add" = "Foto hinzufügen";
+"photos.first" = "Erstes Foto";
+"photos.last" = "Neuestes Foto";
+"photos.between" = "%@ Wochen dazwischen.";
+"photos.between.kg" = "%1$@ Wochen dazwischen, laut Waage %2$@ kg.";
+"photos.a11y" = "Fortschrittsfoto vom %@";
+"photos.delete" = "Foto löschen";
+"photos.delete.ask" = "Dieses Foto löschen?";
+"photos.sample" = "Beispielbild";

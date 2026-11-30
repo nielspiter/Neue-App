@@ -425,3 +425,18 @@
 "rem.ask.no" = "No, thanks";
 "text.consent.short" = "Only this text goes to the AI service OpenAI for the estimate; we don't store it.";
 "text.consent.more" = "More details";
+/* Fortschrittsfotos */
+"photos.title" = "Progress photos";
+"photos.empty" = "One photo every two to four weeks, same light, same pose. The scale goes up and down; photos show where the gain lands.";
+"photos.one" = "Take the next photo in two to four weeks, then you will see both side by side.";
+"photos.private" = "Your photos are never sent and never analysed. They are kept only in GainPlate; “Delete all data” in Profile removes them.";
+"photos.failed" = "The photo could not be saved. Please try again.";
+"photos.add" = "Add photo";
+"photos.first" = "First photo";
+"photos.last" = "Latest photo";
+"photos.between" = "%@ weeks apart.";
+"photos.between.kg" = "%1$@ weeks apart, %2$@ kg on the scale.";
+"photos.a11y" = "Progress photo from %@";
+"photos.delete" = "Delete photo";
+"photos.delete.ask" = "Delete this photo?";
+"photos.sample" = "Sample image";

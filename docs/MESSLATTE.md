@@ -391,6 +391,15 @@ Das gilt für jede App (Preis unklar, Lesung offen, Portion geschätzt, Befund u
 je App, der nach Bestätigung in beide Richtungen und bei „unklar“ in allen Ansichten geprüft wird. Sonst ist A12
 höchstens „teilweise“.
 
+**38. Keine Scheinzahlen (aus der Prüfung von Wandklar und dem Urteil über Haltungscheck, 29.11.2026).** Eine Zahl,
+die gemessen wirkt (Fläche in cm², Winkel in Grad, Gewicht, Länge, Menge, Prozent, Preis), darf nur stehen, wenn sie
+gerechnet, nachgeschlagen oder vom Nutzer selbst gemessen ist. Was die KI aus einem Foto nur schätzt, steht in Worten
+oder als grobe Klasse („etwa handgroß“, „tief genug gebeugt“) oder als ehrlich breite Spanne mit dem Wort „etwa“ und
+der Herkunft daneben. Vergleiche über die Zeit („größer“, „kleiner“, „besser“) gibt es nur zwischen Werten gleicher
+Herkunft, sonst heißt es „nicht vergleichbar“. Eine Vermutung steht nie als Tatsache in Titeln, Briefen, PDF oder
+Teilen-Texten („Verdacht auf …“). Abnahme: ein Test je App, der prüft, dass kein Text ohne Vorbehalt und keine
+geschätzte Zahl ohne Herkunft hinausgeht. Sonst ist A12 höchstens „teilweise“.
+
 ## Erlebnis-Kennzahlen (ab Fassung 2.2, in 3.0 eingeschränkt)
 
 **Geändert in 3.0:** Die Erlebnis-Gesamtzahl ist kein Freigabe-Kriterium mehr und nur noch eine Übersicht. Freigaben

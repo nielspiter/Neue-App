@@ -73,6 +73,8 @@ Ergebnis wird auf dem Gerät wiederverwendet, ohne neuen Versand.
 | `room` | Raum der gespeicherten Stelle (z. B. Bad) | typische Ursachen |
 | `previous_area` | nur bei Nachkontrolle: vorher geschätzte Fläche in cm² | Vergleich mit dem letzten Befund |
 
+Belegt am gebauten Stand: `Tests/DataSheetTests.swift` fängt jede Anfrage ab und vergleicht sie Feld für Feld mit dieser Liste.
+
 Nicht gesendet: Name, Adresse, Absender-Angaben für Briefe und PDFs, frühere Ergebnisse, Fotos aus dem Verlauf,
 Kaufdaten. Noch offen (gilt bis dahin höchstens als „teilweise“): Prüfung am gebauten Stand, dass vor der Zustimmung
 und nach Ablehnung kein Aufruf erfolgt, dass die Fotos keine Ortsangaben tragen und dass der Vermittler keine Fotos
