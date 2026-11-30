@@ -31,8 +31,25 @@ struct TodayView: View {
     @AppStorage(WeeklyCheck.storageKey) private var weeklyHandled: Double = 0
     @AppStorage(ExpenditureSettings.storageKey) private var expSettingsData = Data()
     @AppStorage(ProgressDefaults.streaksKey) private var streaksShown = false
+    // F5: zentrale Schutzprüfung und Werkseinstellungen V4.
+    @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
+    @AppStorage(ProtectionDefaults.weightReminderKey) private var weightReminder = ProtectionDefaults.weightReminder
+    @AppStorage(ProtectionDefaults.balanceKey) private var balanceStored = ProtectionDefaults.balance
+    @AppStorage(TodayIdeas.pausedKey) private var ideasPaused = false
+    @AppStorage(TodayIdeas.skipDayKey) private var ideasSkippedDay = ""
+    /// Geplante Mahlzeiten (nur lesen): Schritt 2 „Gegessen eintragen“; gebucht wird im Tagebuch.
+    @Query(sort: \PlannedMeal.date) private var planned: [PlannedMeal]
+    @State private var showHelp = false
+    @State private var router = TabRouter.shared
 
     private var layout: TodayLayout { TodayLayout.decode(layoutRaw) }
+
+    /// Zentrale Schutzprüfung (Schritt 0): Schutzfall, wenig Appetit, zahlenarm, Pause, Sperre.
+    private var gate: GateState {
+        GateState(status: CareStatus(plan: planStore.plan, paused: checkSettings.isPaused(now: .now),
+                                     goalLocked: !checkSettings.adjustsTarget),
+                  fewNumbersChosen: fewNumbers, planLocked: planStore.plan?.isGoalLocked ?? false)
+    }
     /// Heute zeigt immer heute (kein Blättern mehr, D-24).
     private var day: Date { Calendar.current.startOfDay(for: .now) }
     private var todayMeals: [Meal] { meals.on(day) }
@@ -78,16 +95,20 @@ struct TodayView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     PurposeHeader(text: T("casc3.today.purpose"))
-                    // Fester Kern: lässt sich nicht abschalten.
+                    if router.showsNeutralNotice {
+                        DeepLinkNoticeRow { router.showsNeutralNotice = false }
+                    }
+                    // Fester Kern: lässt sich nicht abschalten. Tageskarte nach der Schutzprüfung (V3).
                     TodayDayCard(dayMeals: todayMeals, plan: planStore.plan, day: day,
-                                 onOpenWeek: { showMyWeek = true })
+                                 onOpenWeek: { showMyWeek = true },
+                                 display: ProtectionGate.display(.todayDayCard, gate))
                     TodayQuickEntryBar(showsOther: true, inline: true)
+                    lastEntryRow.id("lastEntry")
                     if let situation {
                         situationView(situation).id("situation")
                     }
-                    mealsSection.id("meals")
-                    // Zuschaltbare Teile in der Reihenfolge aus „Übersicht anpassen“.
-                    ForEach(layout.shownSections(plan: planStore.plan)) { section in
+                    // Zuschaltbare Teile (ab Werk aus) in der Reihenfolge aus „Heute anpassen“.
+                    ForEach(shownSections) { section in
                         sectionView(section).id(section.rawValue)
                     }
                     MedicalDisclaimer().padding(.top, 8)
@@ -103,6 +124,11 @@ struct TodayView: View {
             }
             .sheet(isPresented: $showWeight) {
                 WeightEntrySheet(initial: weights.first?.kg ?? planStore.plan?.startWeight ?? 70)
+            }
+            .sheet(isPresented: $showHelp) {
+                NavigationStack { EDHelpPage().toolbar {
+                    ToolbarItem(placement: .confirmationAction) { Button(T("common.close")) { showHelp = false } }
+                } }
             }
             .onChange(of: widgetValues, initial: true) { _, values in values.write(to: GainWidget.store) }
             .onChange(of: weekdayTargets, initial: true) { _, targets in GainWidget.writeWeekdayTargets(targets, to: GainWidget.store) }
@@ -167,30 +193,86 @@ struct TodayView: View {
         return day != nil
     }
 
-    private var situation: TodaySituation? {
-        if let forced = ScreenshotSupport.todaySituation {
-            return isAllowed(forced) ? forced : nil
+    /// Heute geplante Mahlzeit, deren Uhrzeit gekommen ist (B1 Schritt 2).
+    private var duePlanned: PlannedMeal? {
+        planned.first { item in
+            DiaryPlanning.state(of: item.date) == .due && item.date <= Date.now.addingTimeInterval(3600)
         }
-        return TodaySituation.pick(checkReady: checkReady, weighDue: weighDue, askYesterday: asksYesterday)
     }
 
-    /// Schutz geht auch beim Bildschirmfoto vor.
-    private func isAllowed(_ situation: TodaySituation) -> Bool {
-        switch situation {
-        case .weeklyCheck: return Protection.allowsGoalSuggestion(plan: planStore.plan)
-        case .weighIn: return Protection.showsWeighHabit(plan: planStore.plan)
-        case .yesterday: return !Protection(plan: planStore.plan).isActive
+    /// Ideen heute an (nicht pausiert, nicht „Heute nichts vorschlagen“, nicht im Schutzfall).
+    private var ideasAvailable: Bool {
+        TodayIdeas.shows(paused: ideasPaused, skippedDay: ideasSkippedDay, protection: Protection(plan: planStore.plan))
+    }
+
+    /// Wiegetag nur, wenn die Wiegeerinnerung eingeschaltet ist (B1 Schritt 4) und der Schutz es erlaubt.
+    private var weighStepDue: Bool {
+        weightReminder && weighDue && ProtectionGate.shows(.weighStep, gate)
+    }
+
+    private var situationInputs: TodaySituation.Inputs {
+        let state: GateState = gate
+        var inputs = TodaySituation.Inputs()
+        inputs.protection = state.protection
+        inputs.plannedDue = duePlanned != nil
+        inputs.askYesterday = asksYesterday && ProtectionGate.shows(.yesterdayQuestion, state)
+        inputs.weighDue = weighStepDue
+        inputs.nothingLogged = todayMeals.isEmpty
+        inputs.ideasAvailable = ideasAvailable && ProtectionGate.shows(.ideas, state)
+        inputs.ideaCardShown = shownSections.contains(.nextStep)
+        inputs.numberFree = state.numberFree
+        return inputs
+    }
+
+    private var situation: TodaySituation? {
+        if let forced = ScreenshotSupport.todaySituation {
+            return isAllowed(forced) ? forced : TodaySituation.pick(situationInputs)
         }
+        return TodaySituation.pick(situationInputs)
+    }
+
+    /// Schutz geht auch beim Bildschirmfoto vor: im Schutzfall nur die Hilfe.
+    private func isAllowed(_ situation: TodaySituation) -> Bool {
+        let state: GateState = gate
+        if state.protection { return situation == .help }
+        switch situation {
+        case .weeklyCheck: return false
+        case .weighIn: return ProtectionGate.shows(.weighStep, state)
+        case .yesterday: return ProtectionGate.shows(.yesterdayQuestion, state)
+        case .idea: return ProtectionGate.shows(.ideas, state) && !state.numberFree
+        case .help, .plannedMeal, .firstMeal: return true
+        }
+    }
+
+    /// Zuschaltbare Teile, die erscheinen: an, vom Schutz erlaubt; die Bilanz nur mit eingeschaltetem Bilanz-Modul.
+    private var shownSections: [TodayLayout.Section] {
+        let balanceOn: Bool = ProtectionGate.balanceOn(stored: balanceStored, gate)
+        return layout.shownSections(plan: planStore.plan).filter { $0 != .balance || balanceOn }
     }
 
     @ViewBuilder
     private func situationView(_ situation: TodaySituation) -> some View {
         switch situation {
-        case .weeklyCheck:
-            situationRow(icon: "arrow.triangle.2.circlepath", title: T("casc3.situation.check"),
-                         detail: T("casc3.situation.check.d")) {
-                TabRouter.shared.requestedTab = TabRouter.progressTab
+        case .help:
+            situationRow(icon: "heart.text.square", title: T("prot4.step.help"), detail: T("prot4.step.help.d")) {
+                showHelp = true
             }
+        case .plannedMeal:
+            // Gebucht wird an der Planzeile im Tagebuch („Gegessen eintragen“ / „Entfällt“, V2).
+            situationRow(icon: "calendar.badge.clock",
+                         title: T("prot4.step.planned", duePlanned?.name ?? ""),
+                         detail: T("prot4.step.planned.d")) {
+                TabRouter.shared.requestedTab = TabRouter.diaryTab
+            }
+        case .firstMeal:
+            situationRow(icon: "plus.circle", title: T("prot4.step.first"), detail: T("prot4.step.first.d")) {
+                ShortcutRouter.shared.request = .quickAdd
+            }
+        case .idea:
+            // Die Ideenkarte als Schritt (mit „Heute nichts vorschlagen“ gleich gewichtet, E-07).
+            ideaCard
+        case .weeklyCheck:
+            EmptyView()
         case .weighIn:
             situationRow(icon: "scalemass", title: T("casc3.weigh.title"), detail: T("casc3.weigh.d")) {
                 showWeight = true
@@ -234,23 +316,35 @@ struct TodayView: View {
 
     // MARK: Zuschaltbare Teile
 
+    /// „Dein Tag“ (Ideen): als zuschaltbarer Teil oder als situativer Schritt 6, nie beides.
+    private var ideaCard: some View {
+        TodayNextStepCard(meals: todayMeals, kcalTarget: kcalTarget, proteinTarget: proteinTarget,
+                          appetite: planStore.plan?.appetite,
+                          // Serien sind offen (A 3) und erscheinen nicht.
+                          streak: ProgressDefaults.showsStreak(enabled: streaksShown, plan: planStore.plan) ? streak : 0,
+                          onScan: nil,
+                          protection: Protection(plan: planStore.plan))
+    }
+
     @ViewBuilder
     private func sectionView(_ section: TodayLayout.Section) -> some View {
         switch section {
+        case .meals:
+            mealsSection
         case .nextStep:
-            TodayNextStepCard(meals: todayMeals, kcalTarget: kcalTarget, proteinTarget: proteinTarget,
-                              appetite: planStore.plan?.appetite,
-                              // Serie nur, wenn eingeschaltet und der Schutz sie erlaubt (ab Werk aus).
-                              streak: ProgressDefaults.showsStreak(enabled: streaksShown, plan: planStore.plan) ? streak : 0,
-                              onScan: nil,
-                              protection: Protection(plan: planStore.plan))
+            // Zahlenarm: die Karte nennt Restzahlen, darum nur ohne zahlenarme Ansicht (V3).
+            if ProtectionGate.showsNumbers(.ideas, gate) {
+                ideaCard
+            }
         case .frequent:
-            FrequentMealsRow(meals: meals, showsNumbers: Protection.showsQuickPickNumbers(plan: planStore.plan))
+            FrequentMealsRow(meals: meals, showsNumbers: Protection.showsQuickPickNumbers(plan: planStore.plan)
+                             && ProtectionGate.showsNumbers(.entryHits, gate))
         case .weekPlan:
             weekPlanCard
         case .habits:
             HabitsCard(meals: meals, plan: planStore.plan)
         case .balance:
+            // Nur mit eingeschaltetem Bilanz-Modul (`shownSections`), nie im Schutzfall.
             VStack(alignment: .leading, spacing: 10) {
                 SectionHeader(T("layout.page.balance"))
                 Card(padding: 16) {
@@ -288,14 +382,50 @@ struct TodayView: View {
         .buttonStyle(.plain)
     }
 
-    // MARK: Letzte Mahlzeiten (Kern)
+    // MARK: Letzter Eintrag (Kern)
+
+    /// „Mittag · Nudeln mit Hähnchen · Im Tagebuch prüfen“ → der Eintrag (`TB-EIN`). Ohne Eintrag heute keine Zeile;
+    /// dann ist „Erste Mahlzeit eintragen“ der situative Schritt.
+    @ViewBuilder private var lastEntryRow: some View {
+        if let last = todayMeals.max(by: { $0.date < $1.date }) {
+            NavigationLink {
+                MealDetailView(meal: last)
+            } label: {
+                HStack(spacing: 12) {
+                    Image(systemName: "checkmark.circle")
+                        .foregroundStyle(.secondary)
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(MealSlot(date: last.date).title + " · " + last.name)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.primary)
+                            .lineLimit(2)
+                        Text(T("prot4.last.check")).font(.caption).foregroundStyle(.secondary)
+                    }
+                    Spacer(minLength: 8)
+                    Image(systemName: "chevron.right")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.tertiary)
+                        .accessibilityHidden(true)
+                }
+                .padding(.horizontal, 14)
+                .frame(minHeight: 52)
+                .background(Color.secondary.opacity(0.08), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .combine)
+        }
+    }
+
+    // MARK: Mahlzeiten heute (zuschaltbar)
 
     /// Die letzten drei Mahlzeiten von heute; alles Weitere im Tagebuch (Stammplatz zum Prüfen und Berichtigen).
     private var mealsSection: some View {
         let shown = TodayMealsPreview.latest(todayMeals, date: { $0.date })
-        let trailing: String? = todayMeals.isEmpty ? nil : T("today.mealsCount", todayMeals.count)
+        // Kein Zähler im Titel (D-30).
         return VStack(alignment: .leading, spacing: 10) {
-            SectionHeader(T("today.meals"), trailing: trailing)
+            SectionHeader(T("today.meals"))
             if todayMeals.isEmpty {
                 Card {
                     EmptyStateView(systemImage: "fork.knife", title: T("today.empty.title"), message: T("casc3.today.empty"))

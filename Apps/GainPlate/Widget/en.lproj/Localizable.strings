@@ -38,3 +38,7 @@
 "widget.photo.description" = "One tap opens the camera.";
 "widget.photo.button" = "Photo";
 "widget.photo.hint" = "Snap a meal";
+
+/* Protection and defaults (navigation map 4.1, F5): widget without numbers */
+"prot4.widget.neutral" = "Log food";
+"prot4.widget.neutral.short" = "GainPlate · Log food";

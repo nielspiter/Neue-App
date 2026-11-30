@@ -178,6 +178,7 @@ struct AppDataScreen: View {
         storedKeys += [DayNotes.storageKey]
         storedKeys += HelpTips.resettableKeys
         storedKeys += DiaryPrefs.allLayoutKeys
+        storedKeys += ProtectionDefaults.allKeys
         storedKeys.forEach { UserDefaults.standard.removeObject(forKey: $0) }
         planStore.plan = nil
         badges.reset()
@@ -208,12 +209,16 @@ struct SettingsDestination: View {
         switch page {
         case .appData: AppDataScreen()
         case .helpCenter: HelpCenterView()
-        case .edHelp: HelpResourcesView()
+        case .edHelp: EDHelpPage()
         case .sources: SourcesMethodsView()
         case .reminders: RemindersSettingsView()
         case .health: HealthSettingsView()
         case .watch: WatchInfoView()
-        case .widgets: SimpleSettingsPage(page: .widgets) { Section { WidgetShowcase() } }
+        case .widgets:
+            SimpleSettingsPage(page: .widgets) {
+                Section { WidgetShowcase() }
+                WidgetNumbersSection()
+            }
         case .siri: SimpleSettingsPage(page: .siri) { Section { ShortcutsInfo() } }
         // Fertige Seite aus TodayCustomizeSheet.swift (Umbau „Heute“), hier als Unterseite.
         case .todayLayout: TodayCustomizeSheet(asSheet: false)
@@ -244,6 +249,9 @@ struct SettingsDestination: View {
         // Stammplatz Fortschritt › Körper (ProgressAreas.swift); von hier nur verknüpft.
         case .bodySettings: BodySettingsPage()
         case .diaryDisplay: DiarySettingsSheet()
+        case .fewNumbers: FewNumbersView()
+        // Der eine Gewichtseditor (FS-WIEG) als Blatt, z. B. aus der Suche („früher wiegen“).
+        case .weighIn: WeightEntrySheet(initial: weights.last?.kg ?? 70)
         }
     }
 }
@@ -282,12 +290,15 @@ struct RemindersSettingsView: View {
                     .onChange(of: mealReminders) { _, on in
                         Task { await updateMealReminders(on) }
                     }
-                Toggle(T("profile.rem.weight"), isOn: $weightReminder)
-                    .onChange(of: weightReminder) { _, on in
-                        Task { await updateWeightReminder(on) }
-                    }
+                // Schutzfall: keine Wiege-Mitteilungen (V3); die Wahl bleibt gespeichert.
+                if ProtectionGate.shows(.notifyWeigh, GateState.current(plan: planStore.plan)) {
+                    Toggle(T("profile.rem.weight"), isOn: $weightReminder)
+                        .onChange(of: weightReminder) { _, on in
+                            Task { await updateWeightReminder(on) }
+                        }
+                }
             } footer: {
-                Text(T("profile.reminders.footer"))
+                Text(T("profile.reminders.footer") + " " + T("prot4.rem.defaults"))
             }
         }
     }

@@ -3,3 +3,6 @@
 "complication.description" = "Eaten today and protein, estimates as a range.";
 "complication.inline" = "%1$@ %2$@ eaten";
 "complication.protein" = "Protein %@ g";
+
+/* Protection and defaults (navigation map 4.1, F5) */
+"prot4.complication.neutral" = "Log food";

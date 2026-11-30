@@ -186,3 +186,26 @@ enum TrainingBudget {
         return (out, true)
     }
 }
+
+/// Zustand des Kopfs „Mein Ziel“ auf Plan (Navigationskarte 4.1, B5) mit seiner einen Hauptaktion.
+/// Vorrang: Schutzfall vor Pause vor Sperre vor Halten (die strengere Einschränkung gilt, V3).
+enum PlanHeadState: Equatable {
+    case gaining, maintaining, paused, locked, protection
+
+    static func make(protection: Bool, paused: Bool, locked: Bool, maintaining: Bool) -> PlanHeadState {
+        if protection { return .protection }
+        if paused { return .paused }
+        if locked { return .locked }
+        return maintaining ? .maintaining : .gaining
+    }
+
+    /// Text der Hauptaktion.
+    var actionKey: String {
+        switch self {
+        case .gaining, .maintaining: return "plan3.head.change"
+        case .paused: return "prot4.plan.endPause"
+        case .locked: return "prot4.plan.viewLock"
+        case .protection: return "prot4.plan.help"
+        }
+    }
+}

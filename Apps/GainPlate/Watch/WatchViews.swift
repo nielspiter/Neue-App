@@ -74,6 +74,21 @@ struct WatchDayCard: View {
     private var energyUnit: String { day.energyUnit }
 
     var body: some View {
+        if day.numberFree {
+            // Zahlenarm oder Schutzfall (Schutzprüfung der App): Mahlzeiten statt Zahlen.
+            VStack(alignment: .leading, spacing: 3) {
+                Text(WT("prot4.watch.meals", day.meals.count))
+                    .font(.headline)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(WT("prot4.watch.calm")).font(.caption2).foregroundStyle(.secondary)
+            }
+            .accessibilityElement(children: .combine)
+        } else {
+            numbers
+        }
+    }
+
+    private var numbers: some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(WatchFormat.eaten(day))
                 .font(.system(.title2, design: .rounded).weight(.bold))
@@ -198,7 +213,7 @@ struct WatchFavoritesView: View {
                 } label: {
                     VStack(alignment: .leading, spacing: 1) {
                         Text(favorite.name).lineLimit(2)
-                        if !(store.today?.calm ?? true) {
+                        if !(store.today?.calm ?? true) && !(store.today?.numberFree ?? false) {
                             Text(WatchFormat.favorite(favorite, factor: 1, unit: store.today?.energyUnit ?? "kcal") + " "
                                  + (store.today?.energyUnit ?? "kcal"))
                                 .font(.caption2).foregroundStyle(.secondary)
@@ -227,14 +242,21 @@ struct WatchDayListView: View {
                 } label: {
                     VStack(alignment: .leading, spacing: 1) {
                         Text(meal.name).lineLimit(2)
-                        Text(meal.date.formatted(date: .omitted, time: .shortened) + " · "
-                             + WatchFormat.meal(meal, unit: store.today?.energyUnit ?? "kcal") + " " + (store.today?.energyUnit ?? "kcal"))
+                        Text(mealLine(meal))
                             .font(.caption2).foregroundStyle(.secondary)
                     }
                 }
             }
         }
         .navigationTitle(WT("watch.day.title"))
+    }
+
+    /// Uhrzeit, ohne Schutz-Einschränkung dazu die kcal.
+    private func mealLine(_ meal: WatchMeal) -> String {
+        let time: String = meal.date.formatted(date: .omitted, time: .shortened)
+        if store.today?.numberFree ?? false { return time }
+        let unit: String = store.today?.energyUnit ?? "kcal"
+        return time + " · " + WatchFormat.meal(meal, unit: unit) + " " + unit
     }
 }
 
@@ -266,7 +288,7 @@ struct WatchPortionView: View {
                             }
                         }
                         .frame(height: 50)
-                        if let favorite, !(store.today?.calm ?? true) {
+                        if let favorite, !(store.today?.calm ?? true) && !(store.today?.numberFree ?? false) {
                             let unit = store.today?.energyUnit ?? "kcal"
                             Text(WatchFormat.favorite(favorite, factor: factor, unit: unit) + " " + unit)
                                 .font(.footnote).foregroundStyle(.secondary)

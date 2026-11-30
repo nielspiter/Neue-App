@@ -56,6 +56,10 @@ struct DayEntry: TimelineEntry {
     let calm: Bool
     let focus: DayWidgetFocus
     let photoButton: Bool
+    /// Zahlenarm oder Schutzfall (Merker der App, V3): ohne Kalorien und Gewicht, nur „Eintragen“.
+    var numberFree: Bool = false
+    /// Sperrbildschirm mit Zahlen, nur nach Wahl (V4). Ab Werk ohne Zahlen.
+    var lockNumbers: Bool = false
 
     /// Im Schutzfall wird „Noch offen“ zu „Gegessen“ (keine Restzahl).
     var shownFocus: DayWidgetFocus { calm && focus == .remaining ? .eaten : focus }
@@ -99,7 +103,9 @@ struct DayProvider: AppIntentTimelineProvider {
         let store = GainWidget.store
         return DayEntry(date: now, values: GainWidgetValues.read(from: store, now: now),
                         week: GainWidget.readWeek(from: store, now: now), calm: GainWidget.readCalm(from: store),
-                        focus: configuration.focus, photoButton: configuration.photoButton)
+                        focus: configuration.focus, photoButton: configuration.photoButton,
+                        numberFree: GainWidget.readNumberFree(from: store),
+                        lockNumbers: GainWidget.readLockNumbers(from: store))
     }
 }
 
@@ -150,8 +156,20 @@ struct DayWidgetView: View {
         family == .systemSmall && entry.photoButton ? GainWidget.Link.scan : GainWidget.Link.today
     }
 
+    private var isLockScreen: Bool {
+        family == .accessoryInline || family == .accessoryCircular || family == .accessoryRectangular
+    }
+
+    /// Schutzprüfung der App (F5): zahlenarm und Schutzfall überall ohne Zahlen; Sperrbildschirm nur nach Wahl.
+    private var hidesNumbers: Bool {
+        if entry.numberFree { return true }
+        return isLockScreen && !entry.lockNumbers
+    }
+
     @ViewBuilder private var content: some View {
-        if let values = entry.values {
+        if entry.values != nil && hidesNumbers {
+            neutral
+        } else if let values = entry.values {
             switch family {
             case .accessoryInline: Text(inlineText(values))
             case .accessoryCircular: circular(values)
@@ -169,6 +187,34 @@ struct DayWidgetView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
+        }
+    }
+
+    /// Ohne Zahlen: nur der Weg zum Eintragen (V3, Widget im Schutzfall und zahlenarm; Sperrbildschirm ab Werk).
+    @ViewBuilder private var neutral: some View {
+        switch family {
+        case .accessoryInline:
+            Text(W("prot4.widget.neutral.short"))
+        case .accessoryCircular:
+            ZStack {
+                AccessoryWidgetBackground()
+                Image(systemName: "fork.knife").font(.title3.weight(.semibold))
+            }
+            .accessibilityLabel(W("prot4.widget.neutral.short"))
+        case .accessoryRectangular:
+            VStack(alignment: .leading, spacing: 2) {
+                Label("GainPlate", systemImage: "fork.knife").font(.caption.weight(.semibold))
+                Text(W("prot4.widget.neutral")).font(.footnote)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        default:
+            VStack(alignment: .leading, spacing: 4) {
+                header
+                Spacer(minLength: 0)
+                Text(W("prot4.widget.neutral")).font(.headline)
+                Spacer(minLength: 0)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         }
     }
 

@@ -8,7 +8,9 @@ import Observation
 @Observable
 final class ShortcutRouter {
     /// `quickAdd` und `weight` kommen von den Schnellaktionen auf dem App-Symbol (`QuickActions.swift`).
-    enum Request: Equatable { case scan, today, quickAdd, weight }
+    /// `screen`: Direktlink auf eine Bildschirm-ID aus C0, schon von der Schutzprüfung freigegeben (`DeepLink`).
+    /// `neutral`: Ziel gesperrt oder unbekannt → Heute mit neutraler Zeile.
+    enum Request: Equatable { case scan, today, quickAdd, weight, screen(ScreenID), neutral }
 
     static let shared = ShortcutRouter()
     var request: Request?
@@ -51,8 +53,12 @@ struct TodayStatusIntent: AppIntent {
     func perform() async throws -> some IntentResult & ProvidesDialog {
         // Gleiche Ablage wie `PlanStore` („gain.plan“), gelesen ohne die App zu starten.
         let plan = UserDefaults.standard.data(forKey: "gain.plan").flatMap { try? JSONDecoder().decode(GainPlan.self, from: $0) }
+        // Zentrale Schutzprüfung (F5): zahlenarm und Schutzfall antworten ohne Zahlen.
+        let gate: GateState = GateState.current(plan: plan)
         let answer = CareRules.siriAnswer(values: GainWidgetValues.read(from: GainWidget.store),
-                                          state: CareState.current(plan: plan))
+                                          state: CareState.current(plan: plan),
+                                          display: ProtectionGate.display(.siri, gate),
+                                          mealCount: GainWidget.readTodayMealCount(from: GainWidget.store))
         return .result(dialog: "\(answer)")
     }
 }

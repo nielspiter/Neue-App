@@ -86,6 +86,9 @@ struct GoalEditorView: View {
     @State private var pace: Double = 0
     @State private var restart = false
     @State private var loaded = false
+    @AppStorage(WeeklyCheckSettings.storageKey) private var checkSettingsData = Data()
+    /// Pause (B5): `PL-ZIEL` fragt zuerst „Pause beenden?“.
+    @State private var askEndPause = false
 
     /// Aktuelles Gewicht: letzter Trendwert, sonst das Startgewicht.
     private func currentKg(_ plan: GainPlan) -> Double {
@@ -97,20 +100,28 @@ struct GoalEditorView: View {
             if let plan = planStore.plan {
                 let current = currentKg(plan)
                 let preview = GoalChange.preview(plan: plan, targetWeight: target, pace: pace, currentKg: current)
+                let locked: Bool = !ProtectionGate.mayTrigger(.changeGoal, GateState(goalLocked: plan.isGoalLocked))
                 VStack(alignment: .leading, spacing: 16) {
                     PurposeHeader(text: T("gx.goal.purpose"))
+                    // Sperre (B5): nur lesen, mit Grund und „Sperre ansehen“.
+                    if locked { Card { GoalLockNotice() } }
                     if Protection.showsSafetyNote(plan: plan) { GoalSafetyCard(plan: plan) }
-                    targetCard(plan, current: current, preview: preview)
-                    paceCard(plan, preview: preview)
-                    resultCard(plan, preview: preview)
-                    restartCard(current: current)
-                    Button(T("gx.goal.save")) {
-                        planStore.plan = GoalChange.apply(preview, to: plan, currentKg: current, restart: restart)
-                        Haptics.success()
-                        dismiss()
+                    Group {
+                        targetCard(plan, current: current, preview: preview)
+                        paceCard(plan, preview: preview)
+                        resultCard(plan, preview: preview)
+                        restartCard(current: current)
                     }
-                    .buttonStyle(.primary)
-                    .disabled(!changed(plan, preview))
+                    .disabled(locked)
+                    if !locked {
+                        Button(T("gx.goal.save")) {
+                            planStore.plan = GoalChange.apply(preview, to: plan, currentKg: current, restart: restart)
+                            Haptics.success()
+                            dismiss()
+                        }
+                        .buttonStyle(.primary)
+                        .disabled(!changed(plan, preview))
+                    }
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 12)
@@ -119,10 +130,21 @@ struct GoalEditorView: View {
                     target = plan.targetWeight
                     pace = plan.weeklyGainKg
                     loaded = true
+                    if WeeklyCheckSettings.decode(checkSettingsData).isPaused(now: .now) { askEndPause = true }
                 }
             }
         }
         .background(Color(uiColor: .systemGroupedBackground))
+        .alert(T("prot4.pause.ask"), isPresented: $askEndPause) {
+            Button(T("prot4.plan.endPause")) {
+                var settings = WeeklyCheckSettings.decode(checkSettingsData)
+                settings.pausedUntil = nil
+                checkSettingsData = settings.encoded
+            }
+            Button(T("prot4.pause.keep"), role: .cancel) {}
+        } message: {
+            Text(T("prot4.pause.ask.d"))
+        }
         .navigationTitle(T("gx.goal.title"))
         .navigationBarTitleDisplayMode(.inline)
     }

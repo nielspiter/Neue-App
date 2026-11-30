@@ -17,6 +17,8 @@ struct PlanScreen: View {
     @AppStorage(PlanSetup.Keys.same) private var sameEveryDay = false
     @AppStorage(PlanSetup.Keys.seed) private var seed = 0
     @AppStorage("gain.week.swaps") private var swapsRaw = ""
+    @AppStorage(WeeklyCheckSettings.storageKey) private var checkSettingsData = Data()
+    @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
     @State private var showHelp = false
     @State private var showAppData = false
     /// Unterseite aus dem Kopf oder einer Zeile (ein Ziel je Seite, `SettingsDestination`).
@@ -66,6 +68,13 @@ struct PlanScreen: View {
                 NavigationStack { HelpResourcesView(onClose: { showHelp = false }) }
             }
             .onAppear(perform: openForScreenshot)
+            // Direktlink auf eine Seite unter Plan (F5), schon von der Schutzprüfung freigegeben.
+            // (`TabRouter` ist beobachtbar; der Wechsel kommt auch nach einem Kaltstart an.)
+            .onChange(of: TabRouter.shared.requestedSettings, initial: true) { _, route in
+                guard let route else { return }
+                TabRouter.shared.requestedSettings = nil
+                target = route
+            }
         }
     }
 
@@ -104,11 +113,51 @@ struct PlanScreen: View {
 
     // MARK: Kopf „Mein Ziel“
 
+    private var checkSettings: WeeklyCheckSettings { WeeklyCheckSettings.decode(checkSettingsData) }
+
+    /// Zentrale Schutzprüfung (F5) für den Kopf.
+    private var gate: GateState {
+        GateState(status: CareStatus.current(plan: planStore.plan), fewNumbersChosen: fewNumbers,
+                  planLocked: planStore.plan?.isGoalLocked ?? false)
+    }
+
+    /// Zustand des Kopfs (B5): je Zustand eine Hauptaktion.
+    private func headState(_ plan: GainPlan) -> PlanHeadState {
+        PlanHeadState.make(protection: Protection(plan: plan).isActive, paused: checkSettings.isPaused(now: .now),
+                           locked: plan.isGoalLocked, maintaining: plan.isMaintaining)
+    }
+
+    /// Hauptaktion des Kopfs je Zustand: zunehmen/halten „Ziel ändern“, Pause „Pause beenden“, gesperrt
+    /// „Sperre ansehen“, Schutzfall „Hilfe und Unterstützung“.
+    private func mainAction(_ plan: GainPlan) -> some View {
+        let head: PlanHeadState = headState(plan)
+        return Button {
+            switch head {
+            case .protection: showHelp = true
+            case .paused: endPause()
+            case .locked: open(.goalMode)
+            case .gaining, .maintaining: open(.goalEditor)
+            }
+        } label: {
+            Text(T(head.actionKey)).frame(maxWidth: .infinity)
+        }
+        .buttonStyle(.primary)
+    }
+
+    /// „Pause beenden“: der Wochen-Abgleich prüft wieder; sonst ändert sich nichts.
+    private func endPause() {
+        var settings = checkSettings
+        settings.pausedUntil = nil
+        checkSettingsData = settings.encoded
+        Haptics.success()
+    }
+
     private func headSection(_ plan: GainPlan) -> some View {
         let state: String = GoalModeText.short(plan) ?? T("plan3.head.state.gain")
         let pace: String = plan.weeklyGainKg.formatted(.number.precision(.fractionLength(0...2)))
-        // Kein Fälligkeitsgefühl im Schutzfall: dort ohne Datum.
-        let showsDate: Bool = !Protection(plan: plan).isActive && !plan.isMaintaining && plan.weeksToGoal > 0
+        // Kein Fälligkeitsgefühl im Schutzfall: dort ohne Datum; zahlenarm ohne Datum (V3, Prognose).
+        let showsDate: Bool = ProtectionGate.showsNumbers(.forecast, gate) && !plan.isMaintaining && plan.weeksToGoal > 0
+        let numbers: Bool = ProtectionGate.showsNumbers(.planHeader, gate)
         let date: String = plan.goalDate.formatted(.dateTime.month(.wide).year())
         return Section {
             VStack(alignment: .leading, spacing: 14) {
@@ -122,20 +171,22 @@ struct PlanScreen: View {
                         .padding(.vertical, 4)
                         .background(Color.secondary.opacity(0.12), in: Capsule())
                 }
-                HStack(alignment: .top, spacing: 12) {
-                    headValue(T("plan3.head.target"), Units.massText(plan.targetWeight))
-                    headValue(T("plan3.head.pace"), T("plan3.head.paceValue", pace))
-                    if showsDate { headValue(T("plan3.head.date"), date) }
+                if numbers {
+                    HStack(alignment: .top, spacing: 12) {
+                        headValue(T("plan3.head.target"), Units.massText(plan.targetWeight))
+                        headValue(T("plan3.head.pace"), T("plan3.head.paceValue", pace))
+                        if showsDate { headValue(T("plan3.head.date"), date) }
+                    }
+                } else {
+                    // Zahlenarm (V3): Ziel in Worten.
+                    Text(T(plan.isMaintaining ? "prot4.plan.words.hold" : "prot4.plan.words.gain"))
+                        .font(.subheadline)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                Button {
-                    open(.goalEditor)
-                } label: {
-                    Text(T("plan3.head.change")).frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.primary)
+                mainAction(plan)
             }
             .padding(.vertical, 6)
-            weekBars(plan)
+            if numbers { weekBars(plan) }
         }
     }
 
@@ -278,7 +329,8 @@ struct PlanScreen: View {
             row(.weekPlan)
             row(.recipes)
             row(.shopping)
-            row(.exclusions, value: excluded > 0 ? T("plan3.food.excluded", excluded) : nil)
+            // Inhalt nennen statt zählen (D-30): kein „3 ausgeschlossen“ in der Zeile.
+            row(.exclusions, value: excluded > 0 ? T("prot4.food.excludedOn") : nil)
             row(.myFoods)
             row(.foodFine)
         } header: {
@@ -364,12 +416,17 @@ enum MealReminders {
 
     /// Schon geplante Erinnerungen mit dem passenden Text neu planen (beim Start und wenn sich der Schutzfall ändert,
     /// z. B. nach einem neuen Fragebogen). Fragt nie neu nach Erlaubnis.
+    /// Seit F5 über die zentrale Schutzprüfung: Wiege-Erinnerungen wirken im Schutzfall nicht (die Wahl bleibt
+    /// gespeichert und gilt nach dem Schutzende wieder); Essens-Erinnerungen nur, wenn ausdrücklich gewählt, dann neutral.
     static func refresh(plan: GainPlan?) async {
         guard await Reminders.isAuthorized() else { return }
         let defaults = UserDefaults.standard
-        if defaults.bool(forKey: "gain.reminders.meals") { await set(true, plan: plan) }
-        if defaults.bool(forKey: "gain.reminders.weight") {
-            Reminders.cancel([weightID])
+        let gate: GateState = GateState.current(plan: plan, defaults: defaults)
+        let meals: Bool = defaults.bool(forKey: ProtectionDefaults.mealRemindersKey)
+        if ProtectionGate.mealReminderActive(stored: meals, gate) { await set(true, plan: plan) }
+        Reminders.cancel([weightID])
+        let weight: Bool = defaults.bool(forKey: ProtectionDefaults.weightReminderKey)
+        if ProtectionGate.weighReminderActive(stored: weight, gate) {
             await scheduleWeight(plan: plan)
         }
     }

@@ -50,6 +50,17 @@
 11h-verbrauch-bilanz -shotStage 2 -seedDemo YES -startTab progress -progressArea energy
 11i-bewegung-gewohnheiten -shotStage 2 -seedDemo YES -startTab progress -progressArea everyday
 11j-weg-abzeichen -shotStage 2 -seedDemo YES -startTab progress -progressArea journey
+12a-heute-fuenf-sekunden -shotStage 2 -seedDemo YES
+12b-heute-schutz -shotStage 2 -seedDemo YES -seedED YES -todaySituation weighIn
+12c-heute-zahlenarm -shotStage 2 -seedDemo YES -gain.fewNumbers YES
+12d-fortschritt-fuenf-sekunden -shotStage 2 -seedDemo YES -startTab progress
+12e-fortschritt-schutz -shotStage 2 -seedDemo YES -seedED YES -startTab progress
+12f-fortschritt-zahlenarm -shotStage 2 -seedDemo YES -gain.fewNumbers YES -startTab progress
+12g-plan-schutz -shotStage 2 -seedDemo YES -seedED YES -startTab profile
+12h-plan-zahlenarm -shotStage 2 -seedDemo YES -gain.fewNumbers YES -startTab profile
+12i-zahlenarme-ansicht -shotStage 2 -seedDemo YES -openLink AD-ZAHL
+12j-gewicht-gespeichert -shotStage 2 -seedDemo YES -openLink FS-WIEG -weighSaved YES
+12k-abgleich-grundlage-nachweis -shotStage 2 -seedDemo YES -openLink FS-WIEG -weighSaved YES -weighBasis YES
 3f-einkauf -shotStage 2 -seedDemo YES -startTab profile -showWeekPlan YES -weekTab 1
 3k-rezepte -shotStage 2 -seedDemo YES -startTab profile -showWeekPlan YES -weekTab 2
 3l-rezept -shotStage 2 -seedDemo YES -startTab profile -showWeekPlan YES -weekTab 2 -weekRecipe chickenrice

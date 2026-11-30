@@ -14,6 +14,8 @@ struct TodayDayCard: View {
     let day: Date
     /// Öffnet „Meine Woche“.
     let onOpenWeek: () -> Void
+    /// Antwort der zentralen Schutzprüfung für die Tageskarte (F5, V3): zahlenarm und Schutzfall ohne Zahlen.
+    var display: GateDisplay = .full
 
     /// „Gegessen / Noch offen“: umgeschaltet in „Meine Woche“, gilt auch hier.
     @AppStorage("gain.today.showRemaining") private var showRemaining = false
@@ -27,7 +29,11 @@ struct TodayDayCard: View {
         Card(padding: 16) {
             VStack(alignment: .leading, spacing: 12) {
                 headerRow
-                dayContent
+                if display.showsNumbers {
+                    dayContent
+                } else {
+                    calmContent
+                }
                 Divider()
                 weekLink
             }
@@ -79,6 +85,25 @@ struct TodayDayCard: View {
             InfoPill(T("today.trainingDay"), systemImage: "dumbbell.fill", tint: .secondary)
                 .fixedSize()
         }
+    }
+
+    // MARK: Ohne Zahlen (zahlenarm, Schutzfall)
+
+    /// „3 Mahlzeiten eingetragen“ statt Ring und Balken: keine Kalorien, keine Nährstoffe, kein Rest (V3).
+    private var calmContent: some View {
+        let count: Int = dayMeals.count
+        let title: String = count == 0 ? T("prot4.today.none") : (count == 1 ? T("prot4.today.one") : T("prot4.today.meals", count))
+        return VStack(alignment: .leading, spacing: 6) {
+            Text(title)
+                .font(theme.font(.title3, weight: .semibold))
+                .fixedSize(horizontal: false, vertical: true)
+            Text(T("prot4.today.calm.d"))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: Inhalt des Tages

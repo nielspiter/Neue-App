@@ -153,10 +153,10 @@ final class TodayDashboardTests: XCTestCase {
 
     func testLayoutDefaultsFollowTheMap() {
         let standard = TodayLayout.standard
-        XCTAssertEqual(standard.entries.map(\.section), [.nextStep, .frequent, .weekPlan, .habits, .balance])
-        // Ab Werk: „Dein Tag“ und „Oft gegessen“ an; Wochenplan, Gewohnheiten und Bilanz aus.
-        XCTAssertEqual(standard.shownSections(plan: plan()), [.nextStep, .frequent])
-        XCTAssertEqual(standard.pages(plan: plan()), [.week, .balance])
+        XCTAssertEqual(standard.entries.map(\.section), [.nextStep, .frequent, .weekPlan, .habits, .balance, .meals])
+        // Navigationskarte 4.1 (F-A 3): alle zuschaltbaren Teile ab Werk aus; „Meine Woche“ ohne eigene Bilanz-Seite.
+        XCTAssertEqual(standard.shownSections(plan: plan()), [])
+        XCTAssertEqual(standard.pages(plan: plan()), [.week])
     }
 
     func testLayoutEncodesDecodesAndRepairs() {
@@ -183,7 +183,7 @@ final class TodayDashboardTests: XCTestCase {
         // Ältere Fassung mit dem früheren Kopf, Doppelten und der Seite „Heute“: übersprungen, ergänzt, bereinigt.
         let old = #"{"entries":[{"section":"header","visible":true},{"section":"frequent","visible":false},{"section":"frequent","visible":true},{"section":"habits","visible":true}],"hiddenPages":["today","week","week"]}"#
         let repaired = TodayLayout.decode(old)
-        XCTAssertEqual(repaired.entries.map(\.section), [.frequent, .habits, .nextStep, .weekPlan, .balance])
+        XCTAssertEqual(repaired.entries.map(\.section), [.frequent, .habits, .nextStep, .weekPlan, .balance, .meals])
         XCTAssertFalse(repaired.isVisible(.frequent))
         XCTAssertTrue(repaired.isVisible(.habits), "eigene Wahl bleibt")
         XCTAssertFalse(repaired.isVisible(.weekPlan), "neu ergänzt mit Werkseinstellung")
@@ -193,18 +193,18 @@ final class TodayDashboardTests: XCTestCase {
     func testLayoutMoveMatchesArrayMove() {
         var layout = TodayLayout.standard
         layout.move(fromOffsets: IndexSet(integer: 0), toOffset: 3)
-        XCTAssertEqual(layout.entries.map(\.section), [.frequent, .weekPlan, .nextStep, .habits, .balance])
+        XCTAssertEqual(layout.entries.map(\.section), [.frequent, .weekPlan, .nextStep, .habits, .balance, .meals])
         layout.move(fromOffsets: IndexSet([3, 4]), toOffset: 0)
-        XCTAssertEqual(layout.entries.map(\.section), [.habits, .balance, .frequent, .weekPlan, .nextStep])
+        XCTAssertEqual(layout.entries.map(\.section), [.habits, .balance, .frequent, .weekPlan, .nextStep, .meals])
     }
 
     func testProtectionBeatsLayout() {
         var layout = TodayLayout.standard
         for section in TodayLayout.Section.allCases { layout.setVisible(section, true) }
-        XCTAssertEqual(layout.shownSections(plan: plan()), [.nextStep, .frequent, .weekPlan, .habits, .balance])
+        XCTAssertEqual(layout.shownSections(plan: plan()), [.nextStep, .frequent, .weekPlan, .habits, .balance, .meals])
         for p in [plan(weight: "50"), plan(ed: "yes")] {
             // Wochenplan (Essens-Vorschlag) und Bilanz nie im Schutzfall, auch wenn sie an sind.
-            XCTAssertEqual(layout.shownSections(plan: p), [.nextStep, .frequent, .habits])
+            XCTAssertEqual(layout.shownSections(plan: p), [.nextStep, .frequent, .habits, .meals])
         }
     }
 
@@ -218,7 +218,8 @@ final class TodayDashboardTests: XCTestCase {
         XCTAssertTrue(Protection.showsRemainingToggle(plan: none))
         XCTAssertTrue(Protection.showsBalancePage(plan: none))
         XCTAssertTrue(Protection.showsWeighHabit(plan: none))
-        XCTAssertEqual(TodayLayout.standard.pages(plan: none), [.week, .balance])
+        // D-32: „Meine Woche“ hat keine eigene Bilanz-Seite mehr (Bilanz nur in Fortschritt › Verbrauch).
+        XCTAssertEqual(TodayLayout.standard.pages(plan: none), [.week])
         for p in [low, ed, both] {
             // Nur „gegessen“, keine Restzahl, keine Bilanz gegen das Ziel.
             XCTAssertFalse(Protection.showsRemainingToggle(plan: p))

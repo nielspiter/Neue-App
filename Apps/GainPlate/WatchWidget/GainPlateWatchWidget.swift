@@ -62,7 +62,23 @@ struct WatchComplicationView: View {
     let entry: WatchDayEntry
 
     var body: some View {
-        if let day = entry.day {
+        if let day = entry.day, day.numberFree {
+            // Zahlenarm oder Schutzfall: ohne Zahlen, nur der Weg zum Eintragen.
+            switch family {
+            case .accessoryInline: Text(WW("prot4.complication.neutral"))
+            case .accessoryRectangular:
+                VStack(alignment: .leading, spacing: 1) {
+                    Label("GainPlate", systemImage: "fork.knife").font(.caption2.weight(.semibold))
+                    Text(WW("prot4.complication.neutral")).font(.footnote)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            default:
+                ZStack {
+                    AccessoryWidgetBackground()
+                    Image(systemName: "fork.knife")
+                }
+            }
+        } else if let day = entry.day {
             switch family {
             case .accessoryInline:
                 Text(WW("complication.inline", WatchFormat.eatenShort(day), day.energyUnit))

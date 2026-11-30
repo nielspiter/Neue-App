@@ -145,6 +145,8 @@ struct TodayLayout: Codable, Equatable {
 
     enum Section: String, Codable, CaseIterable, Identifiable {
         case nextStep, frequent, weekPlan, habits, balance
+        /// „Mahlzeiten heute“ als Liste (B1, zuschaltbar); im Kern steht nur der letzte Eintrag.
+        case meals
         var id: String { rawValue }
 
         var title: String {
@@ -154,6 +156,7 @@ struct TodayLayout: Codable, Equatable {
             case .weekPlan: return T("layout.section.weekPlan")
             case .habits: return T("layout.section.habits")
             case .balance: return T("casc3.layout.balance")
+            case .meals: return T("prot4.layout.meals")
             }
         }
 
@@ -164,23 +167,20 @@ struct TodayLayout: Codable, Equatable {
             case .weekPlan: return "cart"
             case .habits: return "square.grid.3x3"
             case .balance: return "scalemass.fill"
+            case .meals: return "list.bullet"
             }
         }
 
-        /// Werkseinstellung (Urteil zur Karte: Bilanz-Teil ab Werk aus; Wochenplan und Gewohnheiten haben eigene Stammplätze).
-        var defaultVisible: Bool {
-            switch self {
-            case .nextStep, .frequent: return true
-            case .weekPlan, .habits, .balance: return false
-            }
-        }
+        /// Werkseinstellung (Fassung 4.1, B1 und V4): alle zuschaltbaren Teile ab Werk aus. Wer schon eine Übersicht
+        /// gespeichert hat, behält seine Wahl (Migration in `init(from:)`); nur neue Teile kommen mit dieser Einstellung.
+        var defaultVisible: Bool { false }
 
         /// Schutz geht vor jeder Einstellung: Essens-Vorschläge und Bilanz nie im Schutzfall.
         func isAllowed(plan: GainPlan?) -> Bool {
             switch self {
             case .weekPlan: return Protection.allowsFoodSuggestions(plan: plan)
             case .balance: return Protection.showsBalancePage(plan: plan)
-            case .nextStep, .frequent, .habits: return true
+            case .nextStep, .frequent, .habits, .meals: return true
             }
         }
     }
@@ -304,13 +304,7 @@ struct TodayLayout: Codable, Equatable {
         if !shown { hiddenPages.append(page) }
     }
 
-    /// Seiten von „Meine Woche“ in fester Reihenfolge; die Bilanz nur, wenn der Schutz sie erlaubt. Nie leer: bleibt
-    /// nach dem Schutz nichts übrig, zeigt „Meine Woche“ die Woche.
-    func pages(plan: GainPlan?) -> [Page] {
-        let shown = Page.allCases.filter { page in
-            guard isPageShown(page) else { return false }
-            return page != .balance || Protection.showsBalancePage(plan: plan)
-        }
-        return shown.isEmpty ? [.week] : shown
-    }
+    /// Seiten von „Meine Woche“. Seit Fassung 4.1 (D-32) hat „Meine Woche“ keine eigene Bilanz-Seite mehr: die eine
+    /// Bilanz liegt in Fortschritt › Verbrauch und Bilanz (`FS-VB`, ab Werk aus). Die gespeicherte Wahl bleibt lesbar.
+    func pages(plan: GainPlan?) -> [Page] { [.week] }
 }

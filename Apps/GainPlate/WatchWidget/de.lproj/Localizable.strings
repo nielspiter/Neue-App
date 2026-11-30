@@ -3,3 +3,6 @@
 "complication.description" = "Heute gegessen und Eiweiß, Schätzungen als Spanne.";
 "complication.inline" = "%1$@ %2$@ gegessen";
 "complication.protein" = "Eiweiß %@ g";
+
+/* Schutz und Voreinstellungen (Navigationskarte 4.1, F5) */
+"prot4.complication.neutral" = "Eintragen";

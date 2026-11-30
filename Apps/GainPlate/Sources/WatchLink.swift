@@ -188,15 +188,18 @@ extension WatchDaySnapshot {
     /// Tageswerte für die Uhr aus denselben Quellen wie Widget und „Heute“. Im Schutzfall ohne Ziel und ohne Restzahl;
     /// bei Essstörung ohne letzte Wiegung als Zahl.
     static func make(todayMeals: [Meal], favorites: [FavoriteMeal], weights: [WeightEntry], plan: GainPlan?,
-                     now: Date = .now, calendar: Calendar = .current) -> WatchDaySnapshot {
+                     gate: GateState? = nil, now: Date = .now, calendar: Calendar = .current) -> WatchDaySnapshot {
         let protection = Protection(plan: plan)
+        // Zentrale Schutzprüfung (F5): zahlenarm oder Schutzfall → die Uhr zeigt keine Zahlen, kein Gewicht.
+        let gateState: GateState = gate ?? GateState.current(plan: plan)
+        let numberFree: Bool = !ProtectionGate.showsNumbers(.watch, gateState)
         // Gleiche Regel wie Widget, Siri und Mitteilungen (G-31).
         let calm = CareRules.widgetCalm(state: CareState(plan: plan))
         let targets = DayTargets.make(plan: plan, on: now, calendar: calendar)
         let span = todayMeals.kcalSpan
         let protein = todayMeals.proteinSpan
         let totals = todayMeals.totals
-        let lastWeight = protection.hasEDCaution ? nil : weights.max(by: { $0.date < $1.date })?.kg
+        let lastWeight = protection.hasEDCaution || numberFree ? nil : weights.max(by: { $0.date < $1.date })?.kg
         let meals = todayMeals.sorted { $0.date < $1.date }.suffix(30).map { meal -> WatchMeal in
             let s = meal.kcalSpan
             return WatchMeal(id: meal.id.uuidString, name: meal.name, date: meal.date, kcal: meal.kcal.rounded(),
@@ -216,7 +219,7 @@ extension WatchDaySnapshot {
             protein: totals.protein.rounded(), proteinLow: protein.low.rounded(), proteinHigh: protein.high.rounded(),
             kcalTarget: calm ? 0 : targets.kcal.rounded(), proteinTarget: calm ? 0 : targets.protein.rounded(),
             calm: calm, massUnit: Units.symbol(Units.mass), energyUnit: Units.symbol(Units.energy),
-            lastWeightKg: lastWeight, meals: Array(meals), favorites: Array(favs)
+            lastWeightKg: lastWeight, meals: Array(meals), favorites: Array(favs), numberFree: numberFree
         )
     }
 }

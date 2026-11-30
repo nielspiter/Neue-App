@@ -54,10 +54,41 @@ final class TodayStructureTests: XCTestCase {
     // MARK: Ein situativer Schritt
 
     func testOnlyOneSituationInFixedOrder() {
-        XCTAssertEqual(TodaySituation.pick(checkReady: true, weighDue: true, askYesterday: true), .weeklyCheck)
-        XCTAssertEqual(TodaySituation.pick(checkReady: false, weighDue: true, askYesterday: true), .weighIn)
-        XCTAssertEqual(TodaySituation.pick(checkReady: false, weighDue: false, askYesterday: true), .yesterday)
-        XCTAssertNil(TodaySituation.pick(checkReady: false, weighDue: false, askYesterday: false))
+        // B1: Hilfe (Schutzfall) > geplante Mahlzeit > gestern ergänzen > Wiegen > erste Mahlzeit > Idee.
+        var all = TodaySituation.Inputs()
+        all.protection = true
+        all.plannedDue = true
+        all.askYesterday = true
+        all.weighDue = true
+        all.nothingLogged = true
+        all.ideasAvailable = true
+        XCTAssertEqual(TodaySituation.pick(all), .help)
+        all.protection = false
+        XCTAssertEqual(TodaySituation.pick(all), .plannedMeal)
+        all.plannedDue = false
+        XCTAssertEqual(TodaySituation.pick(all), .yesterday)
+        all.askYesterday = false
+        XCTAssertEqual(TodaySituation.pick(all), .weighIn)
+        all.weighDue = false
+        XCTAssertEqual(TodaySituation.pick(all), .firstMeal)
+        all.nothingLogged = false
+        XCTAssertEqual(TodaySituation.pick(all), .idea)
+        all.ideaCardShown = true
+        XCTAssertNil(TodaySituation.pick(all), "Idee nicht doppelt, wenn der Wochenplan-Teil sie schon zeigt")
+        XCTAssertNil(TodaySituation.pick(TodaySituation.Inputs()))
+    }
+
+    func testSituationNeverWeeklyCheckAndNoIdeaWithoutNumbers() {
+        var inputs = TodaySituation.Inputs()
+        inputs.ideasAvailable = true
+        inputs.numberFree = true
+        XCTAssertNotEqual(TodaySituation.pick(inputs), .weeklyCheck)
+        // Schutzfall: nur Hilfe, nie Wiegen oder gestern ergänzen.
+        var protected = TodaySituation.Inputs()
+        protected.protection = true
+        protected.weighDue = true
+        protected.askYesterday = true
+        XCTAssertEqual(TodaySituation.pick(protected), .help)
     }
 
     func testCheckReadyOnlyWithDecisionAndNeverProtected() {
@@ -104,6 +135,10 @@ final class TodayStructureTests: XCTestCase {
         let rows = WeighInBasis.rows(weights: weights, basisSince: day(-15, from: monday),
                                      period: (start: day(-7, from: monday), end: monday), calendar: cal)
         XCTAssertEqual(rows.map(\.status), [.counted, .counted, .outsidePeriod, .beforeBasis], "neueste zuerst")
+        // Nach dem Zeitraum: zählt im nächsten Abgleich (FS-ABG-GR, auch außerhalb der Abgleich-Woche).
+        let later = WeighInBasis.rows(weights: [(day(3, from: monday), 70.4)], basisSince: nil,
+                                      period: (start: day(-7, from: monday), end: monday), calendar: cal)
+        XCTAssertEqual(later.map(\.status), [.laterCheck])
         XCTAssertEqual(rows.first?.kg, 70.2)
         // Ohne Abgleich und ohne Basis zählt jede Wiegung für den Trend.
         let plain = WeighInBasis.rows(weights: weights, basisSince: nil, period: nil, calendar: cal)
@@ -114,7 +149,7 @@ final class TodayStructureTests: XCTestCase {
 
     func testStreaksAndBodyPhotosOffByDefault() {
         XCTAssertFalse(ProgressDefaults.showsStreak(enabled: false, plan: plan()))
-        XCTAssertTrue(ProgressDefaults.showsStreak(enabled: true, plan: plan()))
+        XCTAssertFalse(ProgressDefaults.showsStreak(enabled: true, plan: plan()), "Serien offen (A 3): nie sichtbar")
         XCTAssertFalse(ProgressDefaults.showsStreak(enabled: true, plan: plan(ed: "yes")), "Schutz geht vor")
         XCTAssertFalse(ProgressDefaults.showsBodyPhotos(enabled: false, photoCount: 0))
         XCTAssertTrue(ProgressDefaults.showsBodyPhotos(enabled: false, photoCount: 2), "vorhandene Fotos bleiben sichtbar")

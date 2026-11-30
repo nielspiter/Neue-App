@@ -19,7 +19,8 @@ extension View {
             }
             .navigationDestination(for: ProgressPage.self) { page in
                 switch page {
-                case .nutrients: NutrientOverviewView()
+                // Schutzprüfung (V3): im Schutzfall ausgeblendet, zahlenarm ohne Zahlen.
+                case .nutrients: GatedNutrientsPage()
                 case .yearReview: YearReviewView()
                 }
             }
@@ -35,7 +36,9 @@ struct WeightHeaderCard: View {
     @Environment(PlanStore.self) private var planStore
     @Query(sort: \WeightEntry.date) private var weights: [WeightEntry]
     @AppStorage(ExpenditureSettings.storageKey) private var expSettingsData = Data()
+    @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
     @State private var showWeight = false
+    @State private var showHelp = false
 
     private var basisWeights: [(date: Date, kg: Double)] {
         let list: [(date: Date, kg: Double)] = weights.map { (date: $0.date, kg: $0.kg) }
@@ -44,7 +47,83 @@ struct WeightHeaderCard: View {
 
     private var recentStart: Date { Calendar.current.date(byAdding: .day, value: -28, to: .now) ?? .now }
 
+    /// Zentrale Schutzprüfung (F5): Schutzfall ohne Trend und ohne Ergebniszahl; zahlenarm die Richtung in Worten.
+    private var gate: GateState {
+        GateState(status: CareStatus.current(plan: planStore.plan), fewNumbersChosen: fewNumbers)
+    }
+
     var body: some View {
+        let state: GateState = gate
+        if state.protection {
+            protectedCard
+        } else if state.numberFree {
+            wordsCard
+        } else {
+            numbersCard
+        }
+    }
+
+    /// Schutzfall (E 1: „Wo trägst du ein Gewicht ein, und wo findest du Hilfe?“): kein Trend, keine Zahl.
+    private var protectedCard: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 12) {
+                Text(T("casc3.prog.weight")).font(.caption).foregroundStyle(.secondary)
+                Text(T("prot4.prog.protected"))
+                    .font(.subheadline)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button { showWeight = true } label: {
+                    Label(T("weight.add"), systemImage: "scalemass.fill")
+                }
+                .buttonStyle(.secondary)
+                Button(T("prot4.help.link")) { showHelp = true }
+                    .font(.subheadline.weight(.semibold))
+                    .buttonStyle(.borderless)
+                    .frame(minHeight: 44)
+            }
+        }
+        .sheet(isPresented: $showWeight) {
+            WeightEntrySheet(initial: weights.last?.kg ?? planStore.plan?.startWeight ?? 70)
+        }
+        .sheet(isPresented: $showHelp) {
+            NavigationStack { HelpResourcesView(onClose: { showHelp = false }) }
+        }
+    }
+
+    /// Zahlenarm: Richtung in Worten, kein Datum, keine Zahl; das Gewicht selbst nur auf der Seite Gewicht.
+    private var wordsCard: some View {
+        let trend = WeightTrend.smooth(basisWeights)
+        let reliable: Bool = basisWeights.count >= ProgressHeadline.minWeighIns
+        let change: Double? = ProgressHeadline.weeklyChange(trend: trend)
+        let words: String = reliable ? ProgressHeadline.directionWords(change) : T("casc3.prog.noTrend")
+        return Card {
+            VStack(alignment: .leading, spacing: 12) {
+                Text(T("casc3.prog.weight")).font(.caption).foregroundStyle(.secondary)
+                Text(words).font(theme.font(.headline, weight: .semibold))
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(T("prot4.prog.words.d")).font(.caption).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button { showWeight = true } label: {
+                    Label(T("weight.add"), systemImage: "scalemass.fill")
+                }
+                .buttonStyle(.secondary)
+                NavigationLink(value: ProgressArea.weight) {
+                    HStack {
+                        Text(T("casc3.prog.weightDetail")).font(.subheadline.weight(.semibold))
+                        Spacer(minLength: 8)
+                        Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(.tertiary)
+                    }
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .sheet(isPresented: $showWeight) {
+            WeightEntrySheet(initial: trend.last?.kg ?? planStore.plan?.startWeight ?? 70)
+        }
+    }
+
+    @ViewBuilder private var numbersCard: some View {
         let trend = WeightTrend.smooth(basisWeights)
         let recentTrend = trend.filter { $0.date >= recentStart }
         let recentCount = weights.filter { $0.date >= recentStart }.count
@@ -175,7 +254,7 @@ struct WeightChartCard: View {
                         .font(.subheadline).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                if planStore.plan != nil {
+                if planStore.plan != nil, !Protection(plan: planStore.plan).isActive {
                     Button {
                         withAnimation(.snappy) { showsPlan.toggle() }
                     } label: {
@@ -257,56 +336,115 @@ struct WeightChartCard: View {
 
 // MARK: - Grundlage des Abgleichs
 
-/// „Grundlage ansehen“: jede Wiegung mit Datum und „zählt“ oder dem Grund, warum nicht. Bei Essstörung ohne kg-Werte.
+/// „Grundlage ansehen“ (`FS-ABG-GR`): jede Wiegung und jeder Tag mit „berücksichtigt“ oder „nicht berücksichtigt,
+/// weil …“, auch außerhalb des Prüfzeitraums (F-A 4). Bei Essstörung und zahlenarm ohne kg-Werte. Mit `highlight`
+/// ist eine eben gespeicherte Wiegung markiert (aus `FS-WIEG` „Im Wochen-Abgleich ansehen“).
 struct WeighInBasisView: View {
     @Environment(\.dismiss) private var dismiss
     let rows: [WeighInBasis.Row]
     let showsKg: Bool
+    var days: [WeighInBasis.DayRow] = []
+    var periodText: String? = nil
+    var nextCheck: Date? = nil
+    var highlight: Date? = nil
+    /// In einem Blatt mit eigener Navigation (aus `FS-WIEG`) keine zweite.
+    var embedded: Bool = false
 
     var body: some View {
-        NavigationStack {
-            List {
-                Section {
-                    Text(T("casc3.basis.intro"))
+        if embedded {
+            list
+        } else {
+            NavigationStack { list }
+                .presentationDetents([.medium, .large])
+        }
+    }
+
+    private var list: some View {
+        List {
+            Section {
+                Text(T("casc3.basis.intro"))
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let periodText {
+                    LabeledContent(T("prot4.basis.periodTitle"), value: periodText)
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                if rows.isEmpty {
-                    Text(T("weight.list.empty")).foregroundStyle(.secondary)
-                } else {
-                    Section {
-                        ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
-                            rowView(row)
-                        }
-                    }
                 }
             }
-            .navigationTitle(T("casc3.basis.title"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
+            if rows.isEmpty {
+                Text(T("weight.list.empty")).foregroundStyle(.secondary)
+            } else {
+                Section {
+                    ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
+                        rowView(row)
+                    }
+                } header: {
+                    Text(T("prot4.basis.weighIns"))
+                }
+            }
+            if !days.isEmpty {
+                Section {
+                    ForEach(Array(days.enumerated()), id: \.offset) { _, day in
+                        dayView(day)
+                    }
+                } header: {
+                    Text(T("prot4.basis.days"))
+                } footer: {
+                    Text(T("prot4.basis.days.d"))
+                }
+            }
+        }
+        .navigationTitle(T("casc3.basis.title"))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if !embedded {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("common.close")) { dismiss() }
                 }
             }
         }
-        .presentationDetents([.medium, .large])
+    }
+
+    private func isHighlighted(_ row: WeighInBasis.Row) -> Bool {
+        guard let highlight else { return false }
+        return abs(row.date.timeIntervalSince(highlight)) < 1
     }
 
     private func rowView(_ row: WeighInBasis.Row) -> some View {
-        let counted = row.status == .counted
+        let counted: Bool = row.status == .counted
+        let marked: Bool = isHighlighted(row)
         return HStack(alignment: .firstTextBaseline, spacing: 10) {
             Image(systemName: counted ? "checkmark.circle.fill" : "minus.circle")
                 .foregroundStyle(.secondary)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(row.date.formatted(date: .abbreviated, time: .omitted))
+                    .fontWeight(marked ? .semibold : .regular)
                 Text(reason(row.status)).font(.caption).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
+                if marked {
+                    Text(T("prot4.basis.thisOne")).font(.caption.weight(.semibold))
+                }
             }
             Spacer(minLength: 8)
             if showsKg {
                 Text(Units.massText(row.kg)).monospacedDigit().foregroundStyle(.secondary)
+            }
+        }
+        .listRowBackground(marked ? Color.secondary.opacity(0.12) : Color(uiColor: .secondarySystemGroupedBackground))
+        .accessibilityElement(children: .combine)
+    }
+
+    private func dayView(_ row: WeighInBasis.DayRow) -> some View {
+        let counted: Bool = row.status == .counted
+        return HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Image(systemName: counted ? "checkmark.circle.fill" : "minus.circle")
+                .foregroundStyle(.secondary)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(row.day.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)))
+                Text(dayReason(row.status)).font(.caption).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .accessibilityElement(children: .combine)
@@ -314,10 +452,59 @@ struct WeighInBasisView: View {
 
     private func reason(_ status: WeighInBasis.Status) -> String {
         switch status {
-        case .counted: return T("casc3.basis.counted")
-        case .beforeBasis: return T("casc3.basis.beforeBasis")
-        case .outsidePeriod: return T("casc3.basis.outside")
+        case .counted: return T("prot4.basis.counted")
+        case .beforeBasis: return T("prot4.basis.beforeBasis")
+        case .outsidePeriod:
+            guard let periodText else { return T("casc3.basis.outside") }
+            return T("prot4.basis.outside", periodText)
+        case .laterCheck:
+            guard let nextCheck else { return T("prot4.basis.laterNoDate") }
+            return T("prot4.basis.later", nextCheck.formatted(.dateTime.day().month(.abbreviated)))
         }
+    }
+
+    private func dayReason(_ status: WeighInBasis.DayStatus) -> String {
+        switch status {
+        case .counted: return T("prot4.basis.counted")
+        case .notLogged: return T("prot4.basis.day.notLogged")
+        case .incomplete: return T("prot4.basis.day.incomplete")
+        }
+    }
+}
+
+/// `FS-ABG-GR` mit eigenem Laden aus Waage, Tagebuch und Einstellungen. Geöffnet aus `FS-WIEG` nach dem Speichern
+/// („Im Wochen-Abgleich ansehen“) mit der eben gespeicherten Wiegung markiert, auch außerhalb der Prüfwoche.
+struct WeeklyBasisScreen: View {
+    @Environment(PlanStore.self) private var planStore
+    @Query(sort: \WeightEntry.date) private var weights: [WeightEntry]
+    @Query(sort: \Meal.date) private var meals: [Meal]
+    @AppStorage(WeeklyCheck.storageKey) private var weeklyHandled: Double = 0
+    @AppStorage(WeeklyCheckSettings.storageKey) private var checkSettingsData = Data()
+    @AppStorage(ExpenditureSettings.storageKey) private var expSettingsData = Data()
+    @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
+    let highlight: Date?
+
+    private var settings: WeeklyCheckSettings { WeeklyCheckSettings.decode(checkSettingsData) }
+    private var exp: ExpenditureSettings { ExpenditureSettings.decode(expSettingsData) }
+    private var allWeights: [(date: Date, kg: Double)] { weights.map { (date: $0.date, kg: $0.kg) } }
+    private var mealDates: [Date] { meals.map(\.date) }
+    private var incomplete: Set<String> { DayCompleteness.incompleteDays(DayCompleteness.load()) }
+
+    private var check: WeeklyCheck? {
+        guard let plan = planStore.plan else { return nil }
+        return WeeklyCheck.evaluate(plan: plan, weights: exp.weights(allWeights), mealDates: mealDates,
+                                    incompleteDays: incomplete, settings: settings)
+    }
+
+    var body: some View {
+        let period: (start: Date, end: Date) = WeighInBasis.period(check: check)
+        let rows: [WeighInBasis.Row] = WeighInBasis.rows(weights: allWeights, basisSince: exp.dataSince, period: period)
+        let days: [WeighInBasis.DayRow] = WeighInBasis.days(mealDates: mealDates, incompleteDays: incomplete,
+                                                            period: period)
+        let gate: GateState = GateState(status: CareStatus.current(plan: planStore.plan), fewNumbersChosen: fewNumbers)
+        let showsKg: Bool = Protection.showsWeighHabit(plan: planStore.plan) && !gate.numberFree
+        WeighInBasisView(rows: rows, showsKg: showsKg, days: days, periodText: WeighInBasis.periodText(period),
+                         nextCheck: settings.nextDue(lastHandled: weeklyHandled), highlight: highlight, embedded: true)
     }
 }
 
@@ -368,12 +555,74 @@ struct WeeklyCheckCard: View {
         return WeeklyCheckProgress.make(weights: allWeights, mealDates: mealDates)
     }
 
+    /// Prüfzeitraum: der des Abgleichs, sonst das Fenster, das er betrachtet (auch vor dem ersten Abgleich ein Nachweis).
+    private var basisPeriod: (start: Date, end: Date) { WeighInBasis.period(check: weeklyCheck) }
+
     private var basisRows: [WeighInBasis.Row] {
-        let period: (start: Date, end: Date)? = weeklyCheck.map { (start: $0.periodStart, end: $0.periodEnd) }
-        return WeighInBasis.rows(weights: allWeights, basisSince: expSettings.dataSince, period: period)
+        WeighInBasis.rows(weights: allWeights, basisSince: expSettings.dataSince, period: basisPeriod)
+    }
+
+    /// Waage und Tagebuch je Tag (154): berücksichtigt oder Grund.
+    private var basisDays: [WeighInBasis.DayRow] {
+        let mealDates: [Date] = meals.map(\.date)
+        return WeighInBasis.days(mealDates: mealDates,
+                                 incompleteDays: DayCompleteness.incompleteDays(DayCompleteness.load()),
+                                 period: basisPeriod)
+    }
+
+    private var periodText: String { WeighInBasis.periodText(basisPeriod) }
+
+    @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
+    @State private var showHelp = false
+
+    /// Zentrale Schutzprüfung (F5): Schutzfall ausgesetzt mit Hilfe, zahlenarm ohne Zahlen.
+    private var gate: GateState {
+        GateState(status: CareStatus.current(plan: planStore.plan), fewNumbersChosen: fewNumbers)
     }
 
     var body: some View {
+        if planStore.plan != nil {
+            if gate.numberFree {
+                calmCard
+            } else {
+                fullCard
+            }
+        }
+    }
+
+    /// Zahlenarm und Schutzfall: kein Vorschlag mit Zahlen, keine Ergebniszahl; Grundlage ohne kg.
+    private var calmCard: some View {
+        let protection: Bool = gate.protection
+        return Card {
+            VStack(alignment: .leading, spacing: 10) {
+                Label(T("weekly.title"), systemImage: "arrow.triangle.2.circlepath")
+                    .font(theme.font(.headline, weight: .bold))
+                Text(T("casc3.check.purpose")).font(.footnote).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                GoalModeBadge(plan: planStore.plan)
+                Text(protection ? T("prot4.check.protected") : T("prot4.check.calm"))
+                    .font(.subheadline)
+                    .fixedSize(horizontal: false, vertical: true)
+                if protection {
+                    Button(T("prot4.help.link")) { showHelp = true }
+                        .font(.footnote.weight(.semibold))
+                        .buttonStyle(.borderless)
+                } else {
+                    footerLinks
+                }
+            }
+        }
+        .id("weekly")
+        .sheet(isPresented: $showBasis) {
+            WeighInBasisView(rows: basisRows, showsKg: false, days: basisDays, periodText: periodText,
+                             nextCheck: checkSettings.nextDue(lastHandled: weeklyHandled))
+        }
+        .sheet(isPresented: $showHelp) {
+            NavigationStack { HelpResourcesView(onClose: { showHelp = false }) }
+        }
+    }
+
+    @ViewBuilder private var fullCard: some View {
         if planStore.plan != nil {
             Card {
                 VStack(alignment: .leading, spacing: 10) {
@@ -404,7 +653,9 @@ struct WeeklyCheckCard: View {
                 WeightEntrySheet(initial: weights.last?.kg ?? planStore.plan?.startWeight ?? 70)
             }
             .sheet(isPresented: $showBasis) {
-                WeighInBasisView(rows: basisRows, showsKg: Protection.showsWeighHabit(plan: planStore.plan))
+                WeighInBasisView(rows: basisRows, showsKg: Protection.showsWeighHabit(plan: planStore.plan),
+                                 days: basisDays, periodText: periodText,
+                                 nextCheck: checkSettings.nextDue(lastHandled: weeklyHandled))
             }
             .onAppear {
                 // Nur für Bildschirmfotos (`-openWeighBasis YES`).
@@ -666,7 +917,11 @@ struct JourneySection: View {
     @Query(sort: \Meal.date) private var meals: [Meal]
     @AppStorage(ExpenditureSettings.storageKey) private var expSettingsData = Data()
     @AppStorage(ProgressDefaults.streaksKey) private var streaksShown = false
+    @AppStorage(ProtectionDefaults.badgesKey) private var badgesStored = ProtectionDefaults.badges
+    @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
     @State private var showWeight = false
+
+    private var gate: GateState { GateState(status: CareStatus.current(plan: planStore.plan), fewNumbersChosen: fewNumbers) }
 
     private var current: Double? {
         let list: [(date: Date, kg: Double)] = weights.map { (date: $0.date, kg: $0.kg) }
@@ -676,35 +931,59 @@ struct JourneySection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            if planStore.plan != nil {
+            // Etappen sind eine Prognose: im Schutzfall keine Prozent-Etappen (V3).
+            if planStore.plan != nil, ProtectionGate.shows(.forecast, gate) {
                 SectionHeader(T("progress.roadmap"))
                 RoadmapView(steps: roadmapSteps)
             }
-            SectionHeader(T("progress.badges"), trailing: "\(badges.unlocked.count)/\(badges.all.count)")
-            Card { BadgeGrid(store: badges) }
+            // Abzeichen (FS-ABZ): Inhalt nennen statt zählen (D-30); im Schutzfall überall aus, gesammelte bleiben.
+            if ProtectionGate.badgesOn(stored: badgesStored, gate) {
+                SectionHeader(T("progress.badges"), trailing: T("prot4.badges.contents"))
+                Card { BadgeGrid(store: badges) }
+            } else if gate.protection {
+                ProtectedPlaceholder(text: T("prot4.badges.protected"))
+            }
             stats
-            // Serie: freiwillig, ab Werk aus; im Schutzfall gar nicht angeboten.
-            if Protection.showsStreak(plan: planStore.plan) {
+            // Einstellungen der Seite: Abzeichen an/aus (ab Werk an). Im Schutzfall nicht einschaltbar.
+            if ProtectionGate.mayTrigger(.enableBadges, gate) {
                 Card(padding: 14) {
-                    Toggle(isOn: $streaksShown) {
+                    Toggle(isOn: $badgesStored) {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(T("casc3.streak.toggle"))
-                            Text(T("casc3.streak.toggle.d")).font(.caption).foregroundStyle(.secondary)
+                            Text(T("prot4.badges.toggle"))
+                            Text(T("prot4.badges.toggle.d")).font(.caption).foregroundStyle(.secondary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
                 }
             }
+            // Serien (153) sind offen (A 3): kein Schalter und keine Anzeige bis zur Entscheidung. Der Code bleibt
+            // (`streakToggle`), wird aber nicht gezeigt.
+            if ProtectionGate.shows(.streaks, gate) { streakToggle }
         }
         .sheet(isPresented: $showWeight) {
             WeightEntrySheet(initial: current ?? 70)
         }
     }
 
+    /// Früherer Serien-Schalter; offen (153), nur noch hinter der Schutzprüfung, die ihn nie zeigt.
+    private var streakToggle: some View {
+        Card(padding: 14) {
+            Toggle(isOn: $streaksShown) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(T("casc3.streak.toggle"))
+                    Text(T("casc3.streak.toggle.d")).font(.caption).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+    }
+
     private var stats: some View {
         let streak = Streaks.compute(dates: meals.map(\.date))
         let daysLogged = Set(meals.map { Calendar.current.startOfDay(for: $0.date) }).count
+        // Serien sind offen (153): nie sichtbar, auch wenn der Schalter früher an war.
         let showsStreak = ProgressDefaults.showsStreak(enabled: streaksShown, plan: planStore.plan)
+            && ProtectionGate.shows(.streaks, gate)
         return HStack(spacing: 10) {
             if showsStreak {
                 StatTile(value: "\(streak.current)", label: T("progress.streak"), systemImage: "flame.fill")
@@ -760,6 +1039,7 @@ struct JourneySection: View {
 /// „Was verfolgt wird“ (Fortschritt › Körper › Einstellungen): Apple Health, Maße, Zyklus, Fortschrittsfotos.
 /// Stammplatz der Körper-Einstellungen (D-28); App und Daten darf hierher verknüpfen.
 struct BodySettingsPage: View {
+    @Environment(PlanStore.self) private var planStore
     @AppStorage(ProgressDefaults.bodyPhotosKey) private var photosShown = false
 
     var body: some View {
@@ -771,12 +1051,15 @@ struct BodySettingsPage: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             BodySettingsSection()
-            Section {
-                Toggle(isOn: $photosShown) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(T("casc3.photos.toggle"))
-                        Text(T("casc3.photos.toggle.d")).font(.caption).foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
+            // Körperfotos einschalten: im Schutzfall nicht möglich (V3 Nr. 3); gespeicherte Fotos bleiben.
+            if ProtectionGate.mayTrigger(.enableBodyPhotos, GateState.current(plan: planStore.plan)) {
+                Section {
+                    Toggle(isOn: $photosShown) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(T("casc3.photos.toggle"))
+                            Text(T("casc3.photos.toggle.d")).font(.caption).foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                     }
                 }
             }
@@ -796,8 +1079,14 @@ struct ProgressAreaView: View {
     @AppStorage(BodyMath.cycleEnabledKey) private var cycleEnabled = false
     @AppStorage(ProgressDefaults.bodyPhotosKey) private var photosShown = false
     @AppStorage(HealthSettings.readSteps) private var readSteps = false
+    @AppStorage(ProtectionDefaults.balanceKey) private var balanceStored = ProtectionDefaults.balance
+    @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
 
     let area: ProgressArea
+
+    private var gate: GateState {
+        GateState(status: CareStatus.current(plan: planStore.plan), fewNumbersChosen: fewNumbers)
+    }
 
     var body: some View {
         ScrollViewReader { reader in
@@ -825,11 +1114,14 @@ struct ProgressAreaView: View {
         switch area {
         case .weight:
             WeightChartCard()
-            InsightsSection(metrics: [.weightTrend, .goalProgress], showsNutrientCard: false, showsReviewLink: false)
+            // Schutzfall: kein Trend, keine Prognose (V3); eine gewünschte Wiegung bleibt sachlich möglich.
+            if ProtectionGate.shows(.progressTrend, gate) {
+                InsightsSection(metrics: [.weightTrend, .goalProgress], showsNutrientCard: false, showsReviewLink: false)
+            }
         case .body:
             bodyContent
         case .energy:
-            InsightsSection(metrics: [.expenditure, .energyBalance], showsNutrientCard: false, showsReviewLink: false)
+            energyContent
             linkCard(title: T("casc3.energy.how"), purpose: T("casc3.energy.how.d"), systemImage: "function") {
                 SourcesMethodsView()
             }
@@ -860,12 +1152,48 @@ struct ProgressAreaView: View {
         }
     }
 
+    /// `FS-VB` Verbrauch und Bilanz: Bilanz ab Werk aus (V4); „Bilanz einschalten“ mit Erklärung, im Schutzfall nicht
+    /// möglich und die ganze Seite ausgeblendet; zahlenarm nur die Erklärung.
+    @ViewBuilder private var energyContent: some View {
+        let state: GateState = gate
+        if !ProtectionGate.shows(.expenditure, state) {
+            ProtectedPlaceholder(text: T("prot4.energy.protected"))
+        } else if !ProtectionGate.showsNumbers(.expenditure, state) {
+            ProtectedPlaceholder(text: T("prot4.energy.calm"))
+        } else {
+            let balanceOn: Bool = ProtectionGate.balanceOn(stored: balanceStored, state)
+            let metrics: [InsightMetric] = balanceOn ? [InsightMetric.expenditure, InsightMetric.energyBalance]
+                : [InsightMetric.expenditure]
+            InsightsSection(metrics: metrics, showsNutrientCard: false, showsReviewLink: false)
+            if balanceOn {
+                Card(padding: 16) { BalanceSummaryView(meals: meals, plan: planStore.plan) }
+                Button(T("prot4.balance.off")) { balanceStored = false }
+                    .font(.footnote.weight(.semibold))
+                    .buttonStyle(.borderless)
+            } else if ProtectionGate.mayTrigger(.enableBalance, state) {
+                Card(padding: 14) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(T("prot4.balance.title")).font(.subheadline.weight(.semibold))
+                        Text(T("prot4.balance.d")).font(.caption).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Button(T("prot4.balance.on")) { balanceStored = true }
+                            .font(.subheadline.weight(.semibold))
+                            .buttonStyle(.bordered)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+        }
+    }
+
     @ViewBuilder private var bodyContent: some View {
         HealthOfferCard().id("healthOffer")
         BodyFatCard().id("bodyfat")
         MeasuresCard().id("measures")
         // Fortschrittsfotos ab Werk aus; wer schon Fotos hat, sieht sie weiter.
-        if ProgressDefaults.showsBodyPhotos(enabled: photosShown, photoCount: photos.count) {
+        // Schutzfall: Fotos und Vergleiche ausgeblendet, Daten bleiben gespeichert (V3).
+        if ProgressDefaults.showsBodyPhotos(enabled: photosShown, photoCount: photos.count),
+           ProtectionGate.shows(.bodyPhotos, gate) {
             ProgressPhotosCard().id("photos")
         }
         if cycleEnabled { CycleCard().id("cycle") }

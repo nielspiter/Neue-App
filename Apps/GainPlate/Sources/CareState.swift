@@ -152,12 +152,20 @@ enum CareRules {
 
     /// Antwort für Siri („Wie steht mein Tag?“) aus den Tageswerten, die auch das Widget zeigt. Im Schutzfall nur, was
     /// gegessen ist, ohne Ziel und ohne „noch offen“; Schätzungen immer als Spanne („etwa … bis …“).
-    static func siriAnswer(values: GainWidgetValues?, state: CareState) -> String {
+    /// Seit F5 mit der Antwort der zentralen Schutzprüfung (`ProtectionGate.display(.siri, …)`): zahlenarm und Schutzfall
+    /// nennen nur, wie viele Mahlzeiten eingetragen sind; wenig Appetit sanfter, ohne „noch offen“.
+    static func siriAnswer(values: GainWidgetValues?, state: CareState, display: GateDisplay = .full,
+                           mealCount: Int = 0) -> String {
+        if !display.showsNumbers {
+            if mealCount == 0 { return T("prot4.siri.none") }
+            return mealCount == 1 ? T("prot4.siri.one") : T("prot4.siri.meals", mealCount)
+        }
         guard let values else { return T("care9.siri.empty") }
         let eaten = values.hasEstimates && values.high > values.low
             ? T("care9.siri.span", values.low.whole, values.high.whole)
             : T("care9.siri.exact", values.eaten.whole)
         guard showsTargets(on: .siri, state: state) else { return T("care9.siri.calm", eaten) }
+        if display == .gentle { return T("prot4.siri.gentle", eaten) }
         if values.reached { return T("care9.siri.reached", eaten) }
         return T("care9.siri.open", eaten, values.target.whole)
     }

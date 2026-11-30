@@ -125,14 +125,16 @@ struct RootView: View {
                 // Schnellaktion „Gewicht eintragen“: Fortschritt, darüber das gewohnte Blatt.
                 tab = "progress"
                 showWeightFromAction = true
+            case .screen(let screen):
+                openScreen(screen)
+            case .neutral:
+                // Gesperrtes oder unbekanntes Ziel: Heute mit neutraler Zeile, keine gesperrte Ausgabe (C4).
+                tab = "today"
+                TabRouter.shared.showsNeutralNotice = true
             }
         }
         .sheet(isPresented: $showWeightFromAction) {
             WeightEntrySheet(initial: latestWeight)
-        }
-        // Schnellaktionen aufs App-Symbol, passend zum Schutzfall (ohne „Gewicht eintragen“ bei Essstörung).
-        .task(id: Protection(plan: planStore.plan).hasEDCaution) {
-            QuickActions.install(plan: planStore.plan)
         }
         .sheet(isPresented: $showQuickAdd, onDismiss: { openPhotoFromLogSheet() }) {
             QuickAddView()
@@ -142,10 +144,10 @@ struct RootView: View {
             guard wants else { return }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) { openPhotoFromLogSheet() }
         }
-        // Geplante Erinnerungen mit dem passenden Text: in Schutzfällen ruhig (G-A18), auch nach einem neuen Fragebogen.
-        .task(id: Protection(plan: planStore.plan).isActive) {
-            await MealReminders.refresh(plan: planStore.plan)
-        }
+        // F5: Jeder Wechsel von Schutzfall, zahlenarm, Pause oder Sperre lädt Widgets neu, plant Mitteilungen neu oder
+        // löscht sie und setzt die Schnellaktionen (ohne „Gewicht eintragen“ bei Essstörung). Ersetzt die zwei
+        // früheren Aufgaben für Schnellaktionen und Erinnerungen.
+        .protectionRefresh()
         // Apple Health (nur was im Profil eingeschaltet ist): beim Öffnen und beim Verlassen der App abgleichen,
         // damit Nachträge im Tagebuch und neue Wiegungen ankommen. Ohne Einschalten passiert nichts.
         .onChange(of: scenePhase, initial: true) { _, phase in
@@ -172,6 +174,33 @@ struct RootView: View {
             return base()
         }
         return config
+    }
+
+    /// Direktlink auf eine Bildschirm-ID aus C0, schon von der Schutzprüfung freigegeben (`DeepLink.resolve`).
+    private func openScreen(_ screen: ScreenID) {
+        switch screen {
+        case .weighIn:
+            tab = "progress"
+            showWeightFromAction = true
+        case .log, .logPortion, .logProduct, .logLabel, .logPlate:
+            tab = "today"
+            if !showScan { showQuickAdd = true }
+        case .camera, .photoResult, .photoFix, .photoParts:
+            tab = "today"
+            showScan = true
+        default:
+            if let page = SettingsPage.page(for: screen), !page.opensAsSheet {
+                tab = "profile"
+                TabRouter.shared.requestedSettings = SettingsRoute(page: page)
+                return
+            }
+            switch screen.tab {
+            case .diary: tab = "diary"
+            case .progress: tab = "progress"
+            case .plan: tab = "profile"
+            default: tab = "today"
+            }
+        }
     }
 
     private func openPhotoFromLogSheet() {

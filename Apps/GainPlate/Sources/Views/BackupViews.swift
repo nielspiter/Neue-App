@@ -166,6 +166,12 @@ struct BackupRestoreSheet: View {
                         Text(summary(payload))
                     } header: {
                         Text(T("bk9.summary.title", payload.created.formatted(date: .abbreviated, time: .shortened)))
+                    } footer: {
+                        // Schutz gilt vor der ersten Anzeige (V3 Nr. 4): Vorschau nennt nur Mengen, eingelesene
+                        // Einstellungen wie Bilanz und Abzeichen bleiben im Schutzfall aus.
+                        if Protection(plan: planStore.plan).isActive {
+                            Text(T("prot4.import.protected"))
+                        }
                     }
                     Section {
                         Button(T("bk9.replace"), role: .destructive) { confirm = true }

@@ -6,6 +6,10 @@ import PhotoCore
 @MainActor
 enum Achievements {
     static func evaluate(context: ModelContext, badges: BadgeStore, plan: GainPlan?) {
+        // F5: Abzeichen ab Werk an, selbst abschaltbar, im Schutzfall überall aus (keine neuen, keine Feier);
+        // gesammelte bleiben gespeichert.
+        let stored: Bool = ProtectionDefaults.bool(ProtectionDefaults.badgesKey, default: ProtectionDefaults.badges)
+        guard ProtectionGate.badgesOn(stored: stored, GateState.current(plan: plan)) else { return }
         let meals = (try? context.fetch(FetchDescriptor<Meal>())) ?? []
         let weights = (try? context.fetch(FetchDescriptor<WeightEntry>(sortBy: [SortDescriptor(\.date)]))) ?? []
         let streak = Streaks.compute(dates: meals.map(\.date))

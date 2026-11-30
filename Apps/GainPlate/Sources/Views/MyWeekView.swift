@@ -13,6 +13,7 @@ struct MyWeekView: View {
     @Query(sort: \Meal.date, order: .reverse) private var meals: [Meal]
     @AppStorage(TodayLayout.storageKey) private var layoutRaw = ""
     @AppStorage("gain.today.showRemaining") private var showRemaining = false
+    @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
 
     @State private var page: TodayLayout.Page
     @State private var selected: Date = Calendar.current.startOfDay(for: .now)
@@ -25,7 +26,12 @@ struct MyWeekView: View {
     private var pages: [TodayLayout.Page] { TodayLayout.decode(layoutRaw).pages(plan: plan) }
     /// Gezeigte Seite; ist die gewählte ausgeschaltet oder im Schutzfall nicht erlaubt, die erste erlaubte.
     private var shownPage: TodayLayout.Page { pages.contains(page) ? page : (pages.first ?? .week) }
-    private var allowsRemaining: Bool { Protection.showsRemainingToggle(plan: plan) }
+    /// Zentrale Schutzprüfung (F5): Woche zahlenarm als Tage, kein „noch offen“, keine Ziel-Linie (V3).
+    private var showsNumbers: Bool {
+        let gate = GateState(status: CareStatus.current(plan: plan), fewNumbersChosen: fewNumbers)
+        return ProtectionGate.showsNumbers(.foodHistory, gate)
+    }
+    private var allowsRemaining: Bool { Protection.showsRemainingToggle(plan: plan) && showsNumbers }
     private var remainingMode: Bool { allowsRemaining && showRemaining }
     private var dayMeals: [Meal] { meals.on(selected) }
     private var targets: DayTargets { DayTargets.make(plan: plan, on: selected) }
@@ -50,11 +56,15 @@ struct MyWeekView: View {
                     }
                     .pickerStyle(.segmented)
                 }
-                Card(padding: 16) {
-                    switch shownPage {
-                    case .week: weekPage
-                    case .balance: BalanceSummaryView(meals: meals, plan: plan)
+                if showsNumbers {
+                    Card(padding: 16) {
+                        switch shownPage {
+                        case .week: weekPage
+                        case .balance: BalanceSummaryView(meals: meals, plan: plan)
+                        }
                     }
+                } else {
+                    FoodDaysCalmCard()
                 }
                 // Weiter: der ganze Verlauf liegt in Fortschritt (Stammplatz), hier nur eine Verknüpfung zum Reiter.
                 Button {

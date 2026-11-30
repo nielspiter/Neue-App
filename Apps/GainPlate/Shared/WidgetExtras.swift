@@ -13,6 +13,13 @@ extension GainWidget {
         static let calm = "gain.widget.calm"
         /// Letzte sieben Tage als JSON (`[GainWidgetDay]`).
         static let week = "gain.widget.week"
+        /// 1 = zahlenarm oder Schutzfall (V3): Startbildschirm ohne Kalorien und Gewicht, nur „Eintragen“.
+        static let numberFree = "gain.widget.numberFree"
+        /// 1 = Sperrbildschirm mit Zahlen (nur nach Wahl, V4). Fehlt der Merker: ohne Zahlen.
+        static let lockNumbers = "gain.widget.lockNumbers"
+        /// Zahl der heutigen Mahlzeiten und ihr Tag, für Antworten ohne Zahlen („drei Mahlzeiten eingetragen“).
+        static let mealCount = "gain.widget.mealCount"
+        static let mealCountDay = "gain.widget.mealCountDay"
     }
 
     /// Adressen, die ein Tipp aufs Widget öffnet. Die App fängt sie in `RootView` ab.
@@ -31,6 +38,37 @@ extension GainWidget {
     /// Fehlt der Merker (ältere Ablage), gilt: kein Schutzfall. Die App schreibt ihn bei jedem Start neu.
     static func readCalm(from store: SharedSnapshot) -> Bool {
         (store.int(ExtraKey.calm) ?? 0) == 1
+    }
+
+    /// Schutzprüfung für Widgets (F5): zahlenarm und Sperrbildschirm-Zahlen. Die App schreibt beides bei jedem Wechsel.
+    static func writeNumbers(numberFree: Bool, lockNumbers: Bool, to store: SharedSnapshot) {
+        store.update { s in
+            s.set(Int(numberFree ? 1 : 0), for: ExtraKey.numberFree)
+            s.set(Int(lockNumbers ? 1 : 0), for: ExtraKey.lockNumbers)
+        }
+    }
+
+    /// Fehlt der Merker (ältere Ablage), gilt: Zahlen auf dem Startbildschirm wie bisher.
+    static func readNumberFree(from store: SharedSnapshot) -> Bool {
+        (store.int(ExtraKey.numberFree) ?? 0) == 1
+    }
+
+    /// Fehlt der Merker, gilt die Werkseinstellung: Sperrbildschirm ohne Zahlen.
+    static func readLockNumbers(from store: SharedSnapshot) -> Bool {
+        (store.int(ExtraKey.lockNumbers) ?? 0) == 1
+    }
+
+    static func writeTodayMealCount(_ count: Int, to store: SharedSnapshot, now: Date = Date()) {
+        store.update { s in
+            s.set(Int(count), for: ExtraKey.mealCount)
+            s.set(Optional(now), for: ExtraKey.mealCountDay)
+        }
+    }
+
+    /// Heutige Mahlzeiten; eine Ablage von gestern zählt als 0.
+    static func readTodayMealCount(from store: SharedSnapshot, now: Date = Date(), calendar: Calendar = .current) -> Int {
+        guard let day = store.date(ExtraKey.mealCountDay), calendar.isDate(day, inSameDayAs: now) else { return 0 }
+        return store.int(ExtraKey.mealCount) ?? 0
     }
 
     static func writeWeek(_ days: [GainWidgetDay], to store: SharedSnapshot) {
@@ -52,6 +90,10 @@ extension GainWidget {
         store.update { s in
             s.set(Int?.none, for: ExtraKey.calm)
             s.set(String?.none, for: ExtraKey.week)
+            s.set(Int?.none, for: ExtraKey.numberFree)
+            s.set(Int?.none, for: ExtraKey.lockNumbers)
+            s.set(Int?.none, for: ExtraKey.mealCount)
+            s.set(Date?.none, for: ExtraKey.mealCountDay)
         }
     }
 }

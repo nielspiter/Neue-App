@@ -38,3 +38,7 @@
 "widget.photo.description" = "Ein Tipp öffnet gleich die Kamera.";
 "widget.photo.button" = "Foto";
 "widget.photo.hint" = "Mahlzeit fotografieren";
+
+/* Schutz und Voreinstellungen (Navigationskarte 4.1, F5): Widget ohne Zahlen */
+"prot4.widget.neutral" = "Eintragen";
+"prot4.widget.neutral.short" = "GainPlate · Eintragen";

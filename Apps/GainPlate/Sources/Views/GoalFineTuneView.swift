@@ -13,6 +13,8 @@ struct GoalFineTuneView: View {
     /// Fester Anker eines Abschnitts (`FunctionRoute.anchor`).
     enum Focus: String { case budget, check, expenditure, redo }
 
+    private var locked: Bool { planStore.plan?.isGoalLocked ?? false }
+
     var body: some View {
         ScrollViewReader { reader in
             List {
@@ -21,8 +23,13 @@ struct GoalFineTuneView: View {
                         .listRowBackground(Color.clear)
                         .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4))
                 }
+                // Sperre (B5): Zielberechnung nur lesen, mit Grund und „Sperre ansehen“.
+                if locked {
+                    Section { GoalLockNotice() }
+                }
                 Section {
                     WeekBudgetContent(showsPurpose: false)
+                        .disabled(locked)
                         .listRowBackground(Color.clear)
                         .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
                         .id(Focus.budget.rawValue)
@@ -36,6 +43,7 @@ struct GoalFineTuneView: View {
                         .id(Focus.check.rawValue)
                 }
                 WeeklyCheckSections()
+                    .disabled(locked)
                 Section {
                     EmptyView()
                 } header: {
@@ -43,6 +51,7 @@ struct GoalFineTuneView: View {
                         .id(Focus.expenditure.rawValue)
                 }
                 ExpenditureSections()
+                    .disabled(locked)
                 Section {
                     Button(T("profile.redo")) {
                         OnboardingStore.reset()
@@ -126,6 +135,8 @@ struct TrainingDaysView: View {
                     if result.turnedOffShift { trainingNote = T("g29.exclusive.shiftOff") }
                 }
             ))
+            // Ist „Wochensumme umverteilen“ aktiv, ist der Zuschlag gesperrt, mit Grund und Weg (C0 `PL-TRAIN`).
+            let shiftLocked: Bool = TrainingBudget.shiftActive(plan)
             Stepper(value: Binding(
                 get: { plan.trainingExtraKcal ?? 0 },
                 set: { kcal in
@@ -137,13 +148,27 @@ struct TrainingDaysView: View {
             ), in: 0...600, step: 50) {
                 LabeledContent(T("training.extra"), value: "+" + Units.energyText(plan.trainingExtraKcal ?? 0))
             }
+            .disabled(shiftLocked)
+            if shiftLocked {
+                VStack(alignment: .leading, spacing: 6) {
+                    Label(T("prot4.train.locked"), systemImage: "lock")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    NavigationLink {
+                        GoalFineTuneView(focus: .budget)
+                    } label: {
+                        Text(T("prot4.train.toWeek")).font(.footnote.weight(.semibold))
+                    }
+                }
+            }
             // Zuschlag und Umverteilung nie zugleich (G-29): sagen, was eben ausgeschaltet wurde oder gerade gilt.
             if let trainingNote {
                 Label(trainingNote, systemImage: "info.circle")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
-            } else if TrainingBudget.shiftActive(plan) && !(plan.trainingWeekdays ?? []).isEmpty {
+            } else if shiftLocked && !(plan.trainingWeekdays ?? []).isEmpty {
                 Label(T("g29.exclusive.shiftOn"), systemImage: "info.circle")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
@@ -176,6 +201,9 @@ struct DailyTargetsView: View {
                     .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4))
             }
             if let plan = planStore.plan {
+                if plan.isGoalLocked {
+                    Section { GoalLockNotice() }
+                }
                 if plan.style == .guided {
                     Section {
                         Stepper(value: Binding(
@@ -184,12 +212,14 @@ struct DailyTargetsView: View {
                         ), in: 1500...6000, step: 50) {
                             LabeledContent(T("macro.kcal"), value: Units.energyText(plan.kcalTarget))
                         }
+                        .disabled(plan.isGoalLocked)
                         Stepper(value: Binding(
                             get: { plan.proteinTarget },
                             set: { planStore.plan?.proteinTarget = $0 }
                         ), in: 40...300, step: 5) {
                             LabeledContent(T("macro.protein"), value: "\(plan.proteinTarget.whole) g")
                         }
+                        .disabled(plan.isGoalLocked)
                     } header: {
                         Text(T("plan3.goal.targets.base"))
                     } footer: {

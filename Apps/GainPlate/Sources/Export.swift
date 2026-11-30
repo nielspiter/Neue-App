@@ -107,10 +107,35 @@ struct DiaryExport: Transferable {
 struct ExportOptions: View {
     let meals: [Meal]
     let weights: [WeightEntry]
+    @Environment(PlanStore.self) private var planStore
+    @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
     @State private var period: DiaryExport.Period = .all
     @State private var style: DiaryExport.Style = .detailed
+    /// Zahlenarm und Schutzfall (V3): Zahlen erst nach ausdrücklichem „Werte einschließen“. Wechselt der Zustand bei
+    /// offener Seite, zeichnet sie neu und teilt nichts, bevor die Person es bestätigt.
+    @State private var includeValues = false
+
+    private var needsConsent: Bool {
+        let gate = GateState(status: CareStatus.current(plan: planStore.plan), fewNumbersChosen: fewNumbers)
+        return !ProtectionGate.showsNumbers(.shareExport, gate)
+    }
 
     var body: some View {
+        Group {
+            if needsConsent {
+                Toggle(T("prot4.export.include"), isOn: $includeValues)
+                Text(T("prot4.export.include.d"))
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if !needsConsent || includeValues {
+                shareControls
+            }
+        }
+    }
+
+    @ViewBuilder private var shareControls: some View {
         Group {
             Picker(T("export.period"), selection: $period) {
                 ForEach(DiaryExport.Period.allCases) { Text($0.title).tag($0) }

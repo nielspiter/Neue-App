@@ -54,19 +54,7 @@ struct TodayCustomizeSheet: View {
                 Text(T("casc3.layout.sections.footer") + (Protection(plan: planStore.plan).isActive ? " " + T("layout.sections.footer.protect") : ""))
             }
 
-            Section {
-                ForEach(TodayLayout.Page.allCases) { page in
-                    if page != .balance || Protection.showsBalancePage(plan: planStore.plan) {
-                        Toggle(page.title, isOn: pageBinding(page))
-                            .disabled(isLastShownPage(page))
-                    }
-                }
-            } header: {
-                Text(T("casc3.layout.pages"))
-            } footer: {
-                Text(T("casc3.layout.pages.footer"))
-            }
-
+            // Seiten von „Meine Woche“: seit Fassung 4.1 nur die Woche (D-32); die eine Bilanz liegt in Fortschritt.
             Section {
                 Button(T("layout.reset")) {
                     layoutRaw = ""

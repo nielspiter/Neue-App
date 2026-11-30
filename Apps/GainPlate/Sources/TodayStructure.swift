@@ -28,22 +28,47 @@ enum WeighDay {
     }
 }
 
-/// Der eine situative nächste Schritt unter dem Kern von „Heute“ (Urteil: Wiegen, Gestern-Frage und Abgleich dürfen
-/// nicht um denselben Platz kämpfen). Höchstens einer, in fester Reihenfolge.
+/// Der eine situative nächste Schritt unter dem Kern von „Heute“ (Navigationskarte Fassung 4.1, B1). Höchstens einer,
+/// nach einer festen Vorrangliste; der erste zutreffende wird gezeigt, nie zwei.
 enum TodaySituation: String, Equatable {
-    /// Der Wochen-Abgleich hat einen Vorschlag oder ein Ergebnis (nie im Schutzfall).
-    case weeklyCheck
-    /// Wiegetag, heute noch nicht gewogen (nie bei Essstörung).
-    case weighIn
-    /// Gestern einmal ruhig fragen, ob vollständig eingetragen (nie im Schutzfall).
+    /// 1. Schutzfall: „Hilfe und Unterstützung“ → `AD-ES`. Im Schutzfall immer dieser Schritt.
+    case help
+    /// 2. Heute geplante Mahlzeit fällig: „Gegessen eintragen“.
+    case plannedMeal
+    /// 3. Morgens, einmal je Tag: „War gestern vollständig eingetragen?“ (nie im Schutzfall).
     case yesterday
+    /// 4. Wiegetag und Wiegeerinnerung eingeschaltet, heute noch nicht gewogen (nie im Schutzfall).
+    case weighIn
+    /// 5. Noch nichts eingetragen: „Erste Mahlzeit eintragen“ → `EI`.
+    case firstMeal
+    /// 6. Ideen an und die Ideenkarte nicht zugeschaltet: eine Idee mit „Heute nichts vorschlagen“ (nie zweimal Ideen).
+    case idea
+    /// Früherer Schritt „Abgleich bereit“ (Fassung 3). Fassung 4.1 führt ihn nicht mehr auf Heute: der Wochen-Abgleich
+    /// steht direkt auf Fortschritt. Bleibt nur, damit alte Startargumente lesbar bleiben; `pick` wählt ihn nie.
+    case weeklyCheck
 
-    /// Reihenfolge: zuerst, was eine Entscheidung braucht (Abgleich), dann die Wiegung, die er braucht, dann die Frage
-    /// nach gestern. `nil`: heute gibt es keinen besonderen Schritt.
-    static func pick(checkReady: Bool, weighDue: Bool, askYesterday: Bool) -> TodaySituation? {
-        if checkReady { return .weeklyCheck }
-        if weighDue { return .weighIn }
-        if askYesterday { return .yesterday }
+    /// Was heute zutrifft (alle Angaben schon ohne Schutz-Rücksicht; der Schutz wird in `pick` angewendet).
+    struct Inputs: Equatable {
+        var protection = false
+        var plannedDue = false
+        var askYesterday = false
+        var weighDue = false
+        var nothingLogged = false
+        var ideasAvailable = false
+        var ideaCardShown = false
+        /// Zahlenarm: die Ideenkarte zeigt Zahlen, darum als Schritt nicht (V3: Ideen ohne Zahlen).
+        var numberFree = false
+    }
+
+    /// Vorrangliste B1. `nil`: heute gibt es keinen besonderen Schritt (keine Füllzeile).
+    static func pick(_ inputs: Inputs) -> TodaySituation? {
+        // Vorrangvertrag V3: im Schutzfall nur die Hilfe; eine fällige Mahlzeit bleibt im Tagebuch.
+        if inputs.protection { return .help }
+        if inputs.plannedDue { return .plannedMeal }
+        if inputs.askYesterday { return .yesterday }
+        if inputs.weighDue { return .weighIn }
+        if inputs.nothingLogged { return .firstMeal }
+        if inputs.ideasAvailable && !inputs.ideaCardShown && !inputs.numberFree { return .idea }
         return nil
     }
 
@@ -80,6 +105,14 @@ enum ProgressArea: String, CaseIterable, Identifiable, Hashable {
 
     /// Gruppen in der Liste „Weitere Auswertungen“ (Gewicht im Detail hat einen eigenen Einstieg im Kopf).
     static let groups: [ProgressArea] = [.body, .energy, .everyday, .review, .journey]
+
+    /// Gruppen nach der Schutzprüfung (V3): im Schutzfall kein Verbrauch und keine Bilanz (`FS-VB` ausgeblendet).
+    /// „Weg und Abzeichen“ bleibt (Tage eingetragen); Abzeichen und Etappen blendet die Seite selbst aus.
+    static func groups(for gate: GateState) -> [ProgressArea] {
+        groups.filter { area in
+            area != .energy || ProtectionGate.shows(.expenditure, gate)
+        }
+    }
 
     var title: String {
         switch self {
@@ -138,6 +171,14 @@ enum ProgressHeadline {
     /// Ab so vielen Wiegungen gilt der Trend als belastbar; vorher „Noch kein belastbarer Trend“ statt einer großen Zahl.
     static let minWeighIns = 2
 
+    /// Zahlenarm (V3): die Richtung in Worten statt einer Zahl. Unter 0,05 kg je Woche gilt „bleibt etwa gleich“.
+    static func directionWords(_ change: Double?) -> String {
+        guard let change else { return T("prot4.prog.dir.unknown") }
+        if change >= 0.05 { return T("prot4.prog.dir.up") }
+        if change <= -0.05 { return T("prot4.prog.dir.down") }
+        return T("prot4.prog.dir.flat")
+    }
+
     /// Trendwert zuletzt gegen den ältesten Trendwert der letzten 28 Tage, auf sieben Tage umgerechnet.
     /// `nil`, solange weniger als sieben Tage dazwischen liegen (eine Zahl aus wenigen Tagen wäre nur Schwankung).
     static func weeklyChange(trend: [(date: Date, kg: Double)], calendar: Calendar = .current) -> Double? {
@@ -159,8 +200,25 @@ enum WeighInBasis {
         case counted
         /// Vor der gewählten neuen Basis (Verbrauch › neue Basis): zählt nicht.
         case beforeBasis
-        /// Außerhalb des Zeitraums dieses Abgleichs.
+        /// Vor dem Zeitraum dieses Abgleichs.
         case outsidePeriod
+        /// Nach dem Ende dieses Zeitraums: zählt in der nächsten Prüfung (F-A 4, „zählt in der Prüfung am …“).
+        case laterCheck
+    }
+
+    /// Ein Tag im Prüfzeitraum: zählt fürs Essen oder nicht, mit Grund.
+    enum DayStatus: Equatable {
+        /// Eingetragen und nicht als unvollständig markiert.
+        case counted
+        /// Kein Eintrag: unbekannt, nie 0 kcal (Regel 126).
+        case notLogged
+        /// Als „nicht alles eingetragen“ markiert (Erfassungsstand).
+        case incomplete
+    }
+
+    struct DayRow: Equatable {
+        let day: Date
+        let status: DayStatus
     }
 
     struct Row: Equatable {
@@ -182,11 +240,53 @@ enum WeighInBasis {
             if let basisStart, weight.date < basisStart {
                 return Row(date: weight.date, kg: weight.kg, status: .beforeBasis)
             }
-            if let periodStart, let periodEnd, weight.date < periodStart || weight.date >= periodEnd {
+            if let periodStart, weight.date < periodStart {
                 return Row(date: weight.date, kg: weight.kg, status: .outsidePeriod)
+            }
+            if let periodEnd, weight.date >= periodEnd {
+                return Row(date: weight.date, kg: weight.kg, status: .laterCheck)
             }
             return Row(date: weight.date, kg: weight.kg, status: .counted)
         }
+    }
+
+    /// Jeder Tag des Prüfzeitraums, neueste zuerst, mit „berücksichtigt“ oder Grund (F-A 4, Funktion 154).
+    static func days(mealDates: [Date], incompleteDays: Set<String>, period: (start: Date, end: Date),
+                     calendar: Calendar = .current) -> [DayRow] {
+        let first: Date = calendar.startOfDay(for: period.start)
+        let last: Date = calendar.startOfDay(for: period.end)
+        guard first <= last else { return [] }
+        let logged: Set<Date> = Set(mealDates.map { calendar.startOfDay(for: $0) })
+        var rows: [DayRow] = []
+        var day: Date = last
+        while day >= first {
+            let status: DayStatus
+            if !logged.contains(day) {
+                status = .notLogged
+            } else if incompleteDays.contains(DayCompleteness.dayKey(day, calendar: calendar)) {
+                status = .incomplete
+            } else {
+                status = .counted
+            }
+            rows.append(DayRow(day: day, status: status))
+            guard let previous = calendar.date(byAdding: .day, value: -1, to: day) else { break }
+            day = previous
+        }
+        return rows
+    }
+
+    /// Prüfzeitraum für „Grundlage ansehen“: der des Abgleichs, sonst das Fenster, das der Abgleich betrachtet
+    /// (`WeeklyCheck.window` Tage bis heute). So hat auch eine Wiegung vor dem ersten Abgleich einen Nachweis.
+    static func period(check: WeeklyCheck?, now: Date = .now, calendar: Calendar = .current) -> (start: Date, end: Date) {
+        if let check { return (start: check.periodStart, end: check.periodEnd) }
+        let start: Date = calendar.date(byAdding: .day, value: -WeeklyCheck.window, to: now) ?? now
+        return (start: start, end: now)
+    }
+
+    /// „21.11. bis 27.11.“
+    static func periodText(_ period: (start: Date, end: Date)) -> String {
+        let style = Date.FormatStyle.dateTime.day().month(.abbreviated)
+        return T("prot4.basis.period", period.start.formatted(style), period.end.formatted(style))
     }
 }
 
@@ -197,8 +297,10 @@ enum ProgressDefaults {
     /// Fortschrittsfotos zeigen. Ab Werk aus; wer schon Fotos hat, sieht sie weiter.
     static let bodyPhotosKey = "gain.bodyPhotos.shown"
 
+    /// Seit Fassung 4.1 (A 3): Serien (153) sind offen und nirgends sichtbar, auch wenn der Schalter früher an war.
+    /// Der gespeicherte Wert bleibt; nach einer Entscheidung des Inhabers entscheidet wieder `enabled` mit dem Schutz.
     static func showsStreak(enabled: Bool, plan: GainPlan?) -> Bool {
-        enabled && Protection.showsStreak(plan: plan)
+        enabled && Protection.showsStreak(plan: plan) && ProtectionGate.shows(.streaks, GateState.normal)
     }
 
     static func showsBodyPhotos(enabled: Bool, photoCount: Int) -> Bool {
@@ -213,6 +315,10 @@ final class TabRouter {
     static let shared = TabRouter()
     /// Gewünschter Reiter (`ShellTab.id`), wird nach dem Wechsel gelöscht.
     var requestedTab: String?
+    /// Direktlink auf eine Seite unter „Plan“ (F5): „Plan“ öffnet sie und löscht den Wunsch.
+    var requestedSettings: SettingsRoute?
+    /// Direktlink auf ein gesperrtes oder unbekanntes Ziel: Heute zeigt eine neutrale Zeile (C4).
+    var showsNeutralNotice = false
 
     static let diaryTab = "diary"
     static let progressTab = "progress"

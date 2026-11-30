@@ -32,10 +32,13 @@ struct WatchDaySnapshot: Codable, Equatable {
     var lastWeightKg: Double?
     var meals: [WatchMeal]
     var favorites: [WatchFavorite]
+    /// Zahlenarm oder Schutzfall (Schutzprüfung der App, V3): die Uhr zeigt keine Kalorien und kein Gewicht.
+    var numberFree: Bool = false
 
     init(day: Date, kcal: Double, kcalLow: Double, kcalHigh: Double, estimated: Bool, protein: Double, proteinLow: Double,
          proteinHigh: Double, kcalTarget: Double, proteinTarget: Double, calm: Bool, massUnit: String = "kg",
-         energyUnit: String = "kcal", lastWeightKg: Double? = nil, meals: [WatchMeal] = [], favorites: [WatchFavorite] = []) {
+         energyUnit: String = "kcal", lastWeightKg: Double? = nil, meals: [WatchMeal] = [], favorites: [WatchFavorite] = [],
+         numberFree: Bool = false) {
         self.day = day
         self.kcal = kcal
         self.kcalLow = kcalLow
@@ -52,11 +55,12 @@ struct WatchDaySnapshot: Codable, Equatable {
         self.lastWeightKg = lastWeightKg
         self.meals = meals
         self.favorites = favorites
+        self.numberFree = numberFree
     }
 
     private enum CodingKeys: String, CodingKey {
         case day, kcal, kcalLow, kcalHigh, estimated, protein, proteinLow, proteinHigh, kcalTarget, proteinTarget, calm,
-             massUnit, energyUnit, lastWeightKg, meals, favorites
+             massUnit, energyUnit, lastWeightKg, meals, favorites, numberFree
     }
 
     /// Fehlende Felder (andere App-Version auf iPhone oder Uhr) mit sicheren Werten füllen; im Zweifel Schutzfall.
@@ -80,6 +84,7 @@ struct WatchDaySnapshot: Codable, Equatable {
         lastWeightKg = try c.decodeIfPresent(Double.self, forKey: .lastWeightKg)
         meals = (try? c.decodeIfPresent([WatchMeal].self, forKey: .meals)) ?? []
         favorites = (try? c.decodeIfPresent([WatchFavorite].self, forKey: .favorites)) ?? []
+        numberFree = try c.decodeIfPresent(Bool.self, forKey: .numberFree) ?? false
     }
 
     var hasRange: Bool { estimated && kcalHigh > kcalLow }

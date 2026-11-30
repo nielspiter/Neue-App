@@ -23,3 +23,7 @@
 "watch.portion.factor" = "%@ ×";
 "watch.portion.repeat" = "Noch einmal eintragen, mit jetziger Uhrzeit";
 "watch.portion.favorite" = "Gemerkte Portion, Menge wählbar";
+
+/* Schutz und Voreinstellungen (Navigationskarte 4.1, F5): Uhr ohne Zahlen */
+"prot4.watch.meals" = "Heute %d Mahlzeiten eingetragen";
+"prot4.watch.calm" = "Ohne Zahlen, wie auf dem iPhone eingestellt.";

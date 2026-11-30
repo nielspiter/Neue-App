@@ -11,7 +11,13 @@ import PhotoCoreHealth
 /// Zeiträume und Berichte, Weg und Abzeichen. Jede frühere Karte ist dort erreichbar; nichts ist entfallen.
 struct ProgressScreen: View {
     @Environment(PlanStore.self) private var planStore
+    @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
     @State private var path = NavigationPath()
+
+    /// Zentrale Schutzprüfung (F5) für den Reiter: Essverlauf zahlenarm, Gruppen ohne gesperrte Ausgaben.
+    private var gate: GateState {
+        GateState(status: CareStatus.current(plan: planStore.plan), fewNumbersChosen: fewNumbers)
+    }
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -21,9 +27,14 @@ struct ProgressScreen: View {
                         PurposeHeader(text: T("casc3.prog.purpose"))
                         WeightHeaderCard()
                         WeeklyCheckCard()
-                        InsightsSection(metrics: [.kcal, .protein, .carbs, .fat], title: T("casc3.prog.food"),
-                                        showsNutrientCard: true, showsReviewLink: false)
-                            .id("food")
+                        if ProtectionGate.showsNumbers(.foodHistory, gate) {
+                            InsightsSection(metrics: [.kcal, .protein, .carbs, .fat], title: T("casc3.prog.food"),
+                                            showsNutrientCard: true, showsReviewLink: false)
+                                .id("food")
+                        } else {
+                            // Zahlenarm und Schutzfall (V3): Tage als eingetragen / teilweise, keine Zahlen, keine Ziel-Linie.
+                            FoodDaysCalmCard().id("food")
+                        }
                         groups.id("groups")
                     }
                     .padding(.horizontal, 20)
@@ -47,7 +58,7 @@ struct ProgressScreen: View {
     private var groups: some View {
         VStack(alignment: .leading, spacing: 10) {
             SectionHeader(T("casc3.prog.more"))
-            ForEach(ProgressArea.groups) { area in
+            ForEach(ProgressArea.groups(for: gate)) { area in
                 NavigationLink(value: area) {
                     Card(padding: 14) {
                         HStack(spacing: 12) {
@@ -109,6 +120,9 @@ struct WeightEntrySheet: View {
     /// Ergebnis des Health-Abrufs: Stand des übernommenen Werts oder ein Hinweis, dass nichts kam.
     @State private var healthNote: String?
     @State private var readingHealth = false
+    /// Nach dem Speichern (F-A 4): Datum der gespeicherten Wiegung; dann immer „Im Wochen-Abgleich ansehen“.
+    @State private var savedDate: Date?
+    @State private var showBasis = false
 
     init(initial: Double, entry: WeightEntry? = nil) {
         self.entry = entry
@@ -122,6 +136,65 @@ struct WeightEntrySheet: View {
 
     var body: some View {
         NavigationStack {
+            Group {
+                if let savedDate {
+                    savedView(savedDate)
+                } else {
+                    editor
+                }
+            }
+            .navigationTitle(entry == nil ? T("weight.add") : T("weight.edit"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    if savedDate == nil { Button(T("common.cancel")) { dismiss() } }
+                }
+            }
+            .navigationDestination(isPresented: $showBasis) {
+                WeeklyBasisScreen(highlight: savedDate)
+            }
+        }
+        .presentationDetents([.medium, .large])
+        .onAppear {
+            // Nur für Bildschirmfotos (`-weighSaved YES`, `-weighBasis YES`): Zustand nach dem Speichern.
+            guard ScreenshotSupport.showsWeighSaved, savedDate == nil else { return }
+            savedDate = Date()
+            if ScreenshotSupport.opensWeighSavedBasis { showBasis = true }
+        }
+    }
+
+    /// Ausgang von `FS-WIEG`: gespeichert, Trend und Abgleich neu gerechnet. Weiter immer „Im Wochen-Abgleich ansehen“
+    /// (`FS-ABG-GR` mit dieser Wiegung markiert, auch außerhalb der Prüfwoche); „Fertig“ führt zurück.
+    private func savedView(_ date: Date) -> some View {
+        VStack(spacing: 18) {
+            Image(systemName: "checkmark.circle.fill")
+                .font(.system(size: 44))
+                .foregroundStyle(.secondary)
+                .accessibilityHidden(true)
+            Text(T("prot4.weigh.saved", date.formatted(date: .abbreviated, time: .omitted)))
+                .font(.headline)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(T("prot4.weigh.saved.d"))
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+            Button {
+                showBasis = true
+            } label: {
+                Text(T("prot4.weigh.toBasis")).frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.primary)
+            Button(T("prot4.weigh.done")) { dismiss() }
+                .font(.subheadline.weight(.semibold))
+                .frame(minHeight: 44)
+            Spacer()
+        }
+        .padding(24)
+    }
+
+    private var editor: some View {
             VStack(spacing: 24) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text(Units.massNumber(kg))
@@ -141,16 +214,17 @@ struct WeightEntrySheet: View {
                 Spacer()
                 Button(T("common.save")) {
                     let value = (kg * 10).rounded() / 10
+                    let stored: Date = date
                     if let entry {
                         entry.kg = value
-                        entry.date = date
+                        entry.date = stored
                     } else {
-                        context.insert(WeightEntry(date: date, kg: value))
+                        context.insert(WeightEntry(date: stored, kg: value))
                     }
                     try? context.save()
                     Haptics.success()
                     Achievements.evaluate(context: context, badges: badges, plan: planStore.plan)
-                    dismiss()
+                    withAnimation(.snappy) { savedDate = stored }
                 }
                 .buttonStyle(.primary)
                 if let entry {
@@ -165,13 +239,6 @@ struct WeightEntrySheet: View {
                 }
             }
             .padding(24)
-            .navigationTitle(entry == nil ? T("weight.add") : T("weight.edit"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
-            }
-        }
-        .presentationDetents([.medium, .large])
     }
 
     /// Letztes Gewicht aus Apple Health übernehmen (nur lesen, nur auf Tippen). Der Wert landet wie ein

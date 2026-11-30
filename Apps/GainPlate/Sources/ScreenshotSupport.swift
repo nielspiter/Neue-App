@@ -223,3 +223,14 @@ enum ScreenshotSupport {
         return try? Data(contentsOf: url)
     }
 }
+
+// MARK: - Schutz und Voreinstellungen (Navigationskarte 4.1, F5; Bilder 12a–12k)
+
+extension ScreenshotSupport {
+    /// `-openLink AD-ZAHL`: beim Start diesen Direktlink öffnen (geprüft wie `gainplate://open/<ID>`).
+    nonisolated static var openLink: ScreenID? { ScreenID(rawValue: UserDefaults.standard.string(forKey: "openLink") ?? "") }
+    /// `-weighSaved YES`: „Gewicht eintragen“ zeigt den Zustand nach dem Speichern (Bild 12j).
+    nonisolated static var showsWeighSaved: Bool { UserDefaults.standard.bool(forKey: "weighSaved") }
+    /// `-weighBasis YES`: danach gleich „Im Wochen-Abgleich ansehen“ (Bild 12k).
+    nonisolated static var opensWeighSavedBasis: Bool { UserDefaults.standard.bool(forKey: "weighBasis") }
+}

@@ -1,0 +1,366 @@
+import Foundation
+
+// Navigationskarte Fassung 4.1, Teil F „Schritt 0“: EINE Datei mit
+//  1. den Bildschirm-IDs aus dem Register C0 (`ScreenID`),
+//  2. je Funktions-ID dem einen Editor und seinem Anker (`FunctionRoute.all`, nur gebaute und sichtbare Funktionen),
+//  3. den offenen Funktionen, die bis zur Entscheidung des Inhabers NICHT sichtbar sind (`FunctionRoute.openFunctions`,
+//     Grundsatz A 3: keine Zeile, kein Schalter, kein Suchtreffer; vorhandener Code bleibt),
+//  4. den Direktlinks (`DeepLink`), die nur auf IDs aus C0 zeigen.
+// Die Einstellungssuche (`SettingsIndex.search`), die Zeilen von „App und Daten“, die App-Karte im Hilfe-Center und
+// die Direktlinks lesen nur von hier. Vor jedem Anzeigen und Auslösen fragen sie die Schutzprüfung (`ProtectionGate`).
+// Neue Funktion = eine Zeile in `FunctionRoute.all`, Titel und Suchwörter in den Übersetzungen
+// (`plan3.idx.<key>` und `plan3.idx.<key>.k`, neue Zeilen `prot4.idx.<key>`).
+
+// MARK: - Bildschirm-Register C0
+
+/// Jede Seite der App genau einmal (Teil C0). Der Rohwert ist die ID aus der Karte.
+enum ScreenID: String, CaseIterable, Identifiable {
+    // Erster Start
+    case start = "S-START", questionnaire = "S-FRAGE", consent = "S-ZUST"
+    // Heute und Tagebuch
+    case today = "H"
+    case diary = "TB", diaryEntry = "TB-EIN", diaryCalendar = "TB-KAL", diaryDay = "TB-TAG", diaryState = "TB-STAND"
+    case diarySum = "TB-SUM", diaryDisplay = "TB-DAR"
+    // Foto und Eintragen
+    case camera = "FO-KAM", photoResult = "FO-ERG", photoFix = "FO-KORR", photoParts = "FO-TEILE"
+    case log = "EI", logPortion = "EI-POR", logProduct = "EI-PROD", logLabel = "EI-ETI", logPlate = "EI-TEL"
+    // Fortschritt
+    case progress = "FS", weight = "FS-GEW", weighIn = "FS-WIEG", weeklyCheck = "FS-ABG", weeklyBasis = "FS-ABG-GR"
+    case foodHistory = "FS-ESS", nutrients = "FS-NAE", nutrient = "FS-NAE-D", body = "FS-KOE", measurement = "FS-MESS"
+    case energy = "FS-VB", everyday = "FS-ALL", reports = "FS-BER", badges = "FS-ABZ"
+    // Plan
+    case plan = "PL", goal = "PL-ZIEL", dailyTargets = "PL-TZ", training = "PL-TRAIN", goalState = "PL-ZUST"
+    case goalHistory = "PL-ZV", goalCalc = "PL-ZB", weekPlan = "PL-WO", recipes = "PL-REZ", recipe = "PL-REZ-D"
+    case shopping = "PL-EINK", fixedMeals = "PL-FEST", planMeal = "PL-PLAN", ownFoods = "PL-EIG", ownFood = "PL-LM"
+    case ownDish = "PL-GER", exclusions = "PL-NICHT", ideaPrefs = "PL-VORL"
+    // App und Daten
+    case appData = "AD", help = "AD-HILFE", edHelp = "AD-ES", report = "AD-MELD", sources = "AD-QUEL"
+    case subscription = "AD-ABO", reminders = "AD-ERI", health = "AD-HEALTH", watch = "AD-WATCH", widgets = "AD-WIDG"
+    case siri = "AD-SIRI", layout = "AD-UEB", entryBar = "AD-LEISTE", fewNumbers = "AD-ZAHL", units = "AD-EINH"
+    case profileName = "AD-NAME", logSettings = "AD-EIN", dataSheet = "AD-DATEN", backup = "AD-SICH"
+    case restore = "AD-SICH-EIN", export = "AD-EXP", deleteAll = "AD-DEL"
+
+    var id: String { rawValue }
+
+    /// Ebene laut C0 (S = erster Start, 1, 2, 3).
+    enum Level: String { case start = "S", one = "1", two = "2", three = "3" }
+
+    var level: Level {
+        switch self {
+        case .start, .questionnaire, .consent: return .start
+        case .today, .diary, .camera, .photoResult, .progress, .plan: return .one
+        case .logPortion, .logProduct, .logLabel, .weeklyBasis, .nutrient, .measurement, .recipe, .planMeal, .ownFood,
+             .ownDish, .help, .edHelp, .report, .sources, .subscription, .reminders, .health, .watch, .widgets, .siri,
+             .layout, .entryBar, .fewNumbers, .units, .profileName, .logSettings, .dataSheet, .backup, .restore,
+             .export, .deleteAll:
+            return .three
+        default: return .two
+        }
+    }
+
+    /// Reiter, auf dem die Seite liegt (`nil`: erster Start oder Blatt über allen Reitern).
+    var tab: SettingsIndex.Tab? {
+        switch self {
+        case .start, .questionnaire, .consent: return nil
+        case .camera, .photoResult, .photoFix, .photoParts, .log, .logPortion, .logProduct, .logLabel, .logPlate:
+            return .photo
+        default: break
+        }
+        if rawValue == "H" { return .today }
+        if rawValue.hasPrefix("TB") { return .diary }
+        if rawValue.hasPrefix("FS") { return .progress }
+        return .plan
+    }
+
+    /// Offen und registriert, aber nicht sichtbar (C0: `AD-NAME`). Kein Direktlink, keine Zeile.
+    var isVisible: Bool { self != .profileName }
+
+    /// Welche Ausgabe der Schutzmatrix (V3) die ganze Seite trägt. `nil`: die Seite ist in jedem Zustand erlaubt
+    /// (sie zeigt dann selbst die passende Form, z. B. zahlenarm).
+    var gatedOutput: GatedOutput? {
+        switch self {
+        case .energy: return .expenditure
+        case .nutrients, .nutrient: return .nutrients
+        case .badges: return .badges
+        case .profileName: return .openFunction
+        default: return nil
+        }
+    }
+}
+
+// MARK: - Funktionen: je Funktions-ID ein Editor und ein Anker
+
+/// Eine Funktion und ihr verantwortlicher Ort.
+struct FunctionRoute: Identifiable, Equatable {
+    /// Woher die Eingabe ihren Zusammenhang bekommt (Tag, Mahlzeitenplatz). Einstellungen brauchen keinen.
+    enum InputContext: String, Equatable {
+        case none, day, daySlot
+    }
+
+    /// Wer den Eintrag sehen darf (Schutzmatrix: Normalfall, wenig Appetit, zahlenarm, Schutzfall).
+    /// Der Schutz wirkt vor dem Anzeigen: was hier verborgen ist, findet auch die Suche nicht.
+    enum Visibility: String, Equatable {
+        case always
+        /// Nicht im Schutzfall (z. B. Essens-Ideen, Wochenbudget).
+        case notInProtection
+        /// Nicht im Schutzfall und nicht bei wenig Appetit (Druck durch Optimierung vermeiden).
+        case notInProtectionOrLittleAppetite
+        /// Nicht in der zahlenarmen Ansicht und nicht im Schutzfall.
+        case notWithFewNumbers
+
+        func allows(_ audience: SettingsAudience) -> Bool {
+            switch self {
+            case .always: return true
+            case .notInProtection: return !audience.protection
+            case .notInProtectionOrLittleAppetite: return !audience.protection && !audience.littleAppetite
+            case .notWithFewNumbers: return !audience.protection && !audience.fewNumbers
+            }
+        }
+    }
+
+    /// Stand der Zeile in Teil C. Nur `built` und `partial` (mit vorhandenem Anker) werden Treffer.
+    enum Status: String, Equatable {
+        case built, partial, open
+    }
+
+    /// Stelle außerhalb des Stammplatzes, die nur verknüpft (kein zweiter Bearbeitungsort).
+    enum LinkPlace: String, CaseIterable, Equatable {
+        case progressWeekly, progressBody, progressEnergy, logSheet, today, weekPlan
+
+        var title: String { T("plan3.link.\(rawValue)") }
+    }
+
+    /// Funktionsnummer aus der Karte (MacroFactor 1–211, E- für eigene Funktionen), damit Karte und Code zusammenpassen.
+    let id: String
+    /// Schlüssel der Texte.
+    let key: String
+    /// Bereich, in dem der Bearbeitungsort liegt.
+    let area: SettingsIndex.Area
+    /// Der eine Bearbeitungsort.
+    let editor: SettingsPage
+    /// Fester Anker im Bearbeitungsort (Abschnitt), zu dem ein Treffer springt; `nil` = Seitenanfang.
+    var anchor: String? = nil
+    var links: [LinkPlace] = []
+    var context: InputContext = .none
+    var visibility: Visibility = .always
+    var status: Status = .built
+    /// Ausgabe der Schutzmatrix, die dieser Treffer zeigt (V3); `nil` = in jedem Zustand erlaubt.
+    var output: GatedOutput? = nil
+
+    var title: String { T("plan3.idx.\(key)") }
+    var keywords: String { T("plan3.idx.\(key).k") }
+    var path: String { area.path }
+    /// Bildschirm-ID des Editors aus C0.
+    var screen: ScreenID { editor.screen }
+
+    static func == (lhs: FunctionRoute, rhs: FunctionRoute) -> Bool { lhs.id == rhs.id && lhs.key == rhs.key }
+
+    /// Darf diese Funktion als Zeile oder Treffer erscheinen? Offen nie; sonst Sichtbarkeit und Schutzprüfung.
+    func isShown(for audience: SettingsAudience) -> Bool {
+        guard status != .open, screen.isVisible, visibility.allows(audience) else { return false }
+        guard let output else { return true }
+        return ProtectionGate.display(output, audience.gate) != .hidden
+    }
+
+    /// Alle sichtbaren Funktionen mit Bearbeitungsort in Plan, App und Daten, Fortschritt › Körper und Gewicht und
+    /// Tagebuch › Darstellung, in der Reihenfolge der Karte (Teil B5, B4, B2). Noch nicht gebaute Funktionen stehen hier
+    /// nicht (keine Treffer auf Fehlendes); offene stehen in `openFunctions`.
+    static let all: [FunctionRoute] = [
+        // App und Daten › Hilfe
+        FunctionRoute(id: "E-39", key: "helpCenter", area: .help, editor: .helpCenter),
+        FunctionRoute(id: "E-08", key: "edHelp", area: .help, editor: .edHelp),
+        FunctionRoute(id: "199", key: "contact", area: .help, editor: .helpCenter, anchor: "contact", status: .partial),
+        FunctionRoute(id: "E-25", key: "sources", area: .help, editor: .sources),
+        // Abo (Kern-Abschnitt auf „App und Daten“)
+        FunctionRoute(id: "196", key: "subscription", area: .subscription, editor: .appData, output: .purchaseHints),
+        // Erinnerungen
+        FunctionRoute(id: "E-16", key: "remMeals", area: .reminders, editor: .reminders, status: .partial),
+        FunctionRoute(id: "E-16b", key: "remWeight", area: .reminders, editor: .reminders, status: .partial,
+                      output: .notifyWeigh),
+        // Verbindungen
+        FunctionRoute(id: "168", key: "health", area: .connections, editor: .health),
+        FunctionRoute(id: "169", key: "healthBodyFat", area: .connections, editor: .health, links: [.progressBody]),
+        FunctionRoute(id: "169b", key: "healthWeight", area: .connections, editor: .health),
+        FunctionRoute(id: "169c", key: "healthSteps", area: .connections, editor: .health),
+        FunctionRoute(id: "168b", key: "healthWrite", area: .connections, editor: .health),
+        FunctionRoute(id: "188", key: "watch", area: .connections, editor: .watch, status: .partial),
+        FunctionRoute(id: "E-35", key: "widgets", area: .connections, editor: .widgets, status: .partial),
+        FunctionRoute(id: "E-18", key: "siri", area: .connections, editor: .siri),
+        // Darstellung
+        FunctionRoute(id: "24", key: "todayLayout", area: .display, editor: .todayLayout, links: [.today],
+                      status: .partial),
+        FunctionRoute(id: "E-31", key: "fewNumbers", area: .display, editor: .fewNumbers),
+        FunctionRoute(id: "174", key: "units", area: .display, editor: .units),
+        FunctionRoute(id: "175", key: "language", area: .display, editor: .appData, status: .partial),
+        // Deine Daten
+        FunctionRoute(id: "E-42", key: "dataSheet", area: .data, editor: .appData),
+        FunctionRoute(id: "G-26", key: "consent", area: .data, editor: .appData),
+        FunctionRoute(id: "181", key: "backup", area: .data, editor: .backup, status: .partial),
+        FunctionRoute(id: "178", key: "export", area: .data, editor: .export, status: .partial),
+        FunctionRoute(id: "180", key: "deleteAll", area: .data, editor: .appData),
+        // Plan › Mein Ziel
+        FunctionRoute(id: "10", key: "goal", area: .myGoal, editor: .goalEditor),
+        FunctionRoute(id: "133", key: "targets", area: .myGoal, editor: .dailyTargets),
+        FunctionRoute(id: "127", key: "program", area: .myGoal, editor: .program),
+        FunctionRoute(id: "E-41", key: "training", area: .myGoal, editor: .training),
+        FunctionRoute(id: "E-28", key: "goalMode", area: .myGoal, editor: .goalMode),
+        FunctionRoute(id: "131", key: "goalHistory", area: .myGoal, editor: .goalHistory, status: .partial),
+        // Plan › Mein Ziel › Zielberechnung anpassen
+        FunctionRoute(id: "129", key: "budget", area: .goalFine, editor: .goalFine, anchor: "budget",
+                      visibility: .notInProtection),
+        FunctionRoute(id: "138", key: "checkDay", area: .goalFine, editor: .goalFine, anchor: "check",
+                      links: [.progressWeekly]),
+        FunctionRoute(id: "144", key: "checkParts", area: .goalFine, editor: .goalFine, anchor: "check",
+                      links: [.progressWeekly], status: .partial),
+        FunctionRoute(id: "142", key: "checkPause", area: .goalFine, editor: .goalFine, anchor: "check"),
+        FunctionRoute(id: "123", key: "expStart", area: .goalFine, editor: .goalFine, anchor: "expenditure",
+                      links: [.progressEnergy]),
+        FunctionRoute(id: "124", key: "expFixed", area: .goalFine, editor: .goalFine, anchor: "expenditure",
+                      links: [.progressEnergy]),
+        // „Neue Basis ab einem Tag“ gehört zum Abschnitt Verbrauch (wie 123); früher hier als 119 geführt. 119
+        // („Trend mit wählbarer Grundlage“) ist offen und steht in `openFunctions`.
+        FunctionRoute(id: "123b", key: "expSince", area: .goalFine, editor: .goalFine, anchor: "expenditure"),
+        FunctionRoute(id: "3", key: "redo", area: .goalFine, editor: .goalFine, anchor: "redo"),
+        // Plan › Mein Essen
+        FunctionRoute(id: "E-09", key: "weekPlan", area: .myFood, editor: .weekPlan),
+        FunctionRoute(id: "E-10", key: "recipes", area: .myFood, editor: .recipes),
+        FunctionRoute(id: "E-11", key: "shopping", area: .myFood, editor: .shopping),
+        FunctionRoute(id: "E-12", key: "exclusions", area: .myFood, editor: .exclusions, links: [.weekPlan]),
+        FunctionRoute(id: "77", key: "myFoods", area: .myFood, editor: .myFoods, links: [.logSheet]),
+        // Plan › Mein Essen › Ideen und Plan-Vorlieben
+        FunctionRoute(id: "E-07", key: "ideas", area: .foodFine, editor: .foodFine, links: [.today],
+                      visibility: .notInProtection, output: .ideas),
+        FunctionRoute(id: "E-09b", key: "planPrefs", area: .foodFine, editor: .foodFine, links: [.weekPlan]),
+        // Fortschritt › Gewicht: der eine Gewichtseditor (Suchprobe E 4 „früher wiegen“)
+        FunctionRoute(id: "G-41", key: "weighIn", area: .weight, editor: .weighIn, context: .day, status: .partial),
+        // Fortschritt › Körper
+        FunctionRoute(id: "158", key: "measures", area: .body, editor: .bodySettings, status: .partial),
+        // Zyklus (166) ist offen, bleibt aber „so wie gebaut“ (A 3): Schalter in den Körper-Einstellungen, ab Werk aus.
+        FunctionRoute(id: "166", key: "cycle", area: .body, editor: .bodySettings),
+        // Tagebuch › Darstellung
+        FunctionRoute(id: "99", key: "diaryView", area: .diaryDisplay, editor: .diaryDisplay),
+        FunctionRoute(id: "100", key: "diaryHours", area: .diaryDisplay, editor: .diaryDisplay),
+        FunctionRoute(id: "101", key: "diaryHand", area: .diaryDisplay, editor: .diaryDisplay),
+        FunctionRoute(id: "104", key: "diaryStrip", area: .diaryDisplay, editor: .diaryDisplay),
+        FunctionRoute(id: "106", key: "diarySums", area: .diaryDisplay, editor: .diaryDisplay)
+    ]
+
+    /// Offene Funktionen (Grundsatz A 3): registriert mit ihrem künftigen Editor, aber bis zur Entscheidung des
+    /// Inhabers ohne Zeile, ohne Schalter und ohne Suchtreffer. Wo schon Code existiert, bleibt er (nur nicht sichtbar).
+    struct OpenFunction: Equatable {
+        let id: String
+        /// Künftiger Editor laut C (`nil`: kein Editor).
+        let screen: ScreenID?
+        /// Code existiert schon und ist nur ausgeblendet.
+        let hasHiddenCode: Bool
+    }
+
+    static let openFunctions: [OpenFunction] = [
+        OpenFunction(id: "153", screen: .badges, hasHiddenCode: true),        // Serien
+        OpenFunction(id: "121", screen: .goalCalc, hasHiddenCode: false),     // Schritte in der Verbrauchsrechnung
+        OpenFunction(id: "122", screen: .goalCalc, hasHiddenCode: false),     // Ziel vorausdenken
+        OpenFunction(id: "34", screen: .profileName, hasHiddenCode: false),   // Profilname
+        OpenFunction(id: "12", screen: .goalCalc, hasHiddenCode: false),      // Untergrenze
+        OpenFunction(id: "11", screen: .goalCalc, hasHiddenCode: false),      // Ernährungsform-Vorlagen
+        OpenFunction(id: "155", screen: nil, hasHiddenCode: false),           // Spiel
+        OpenFunction(id: "164", screen: .body, hasHiddenCode: false),         // Vorher-nachher als Bild zum Teilen
+        OpenFunction(id: "7", screen: .questionnaire, hasHiddenCode: false),  // Trainingserfahrung
+        OpenFunction(id: "48", screen: nil, hasHiddenCode: false),            // Speisekarte
+        OpenFunction(id: "49", screen: nil, hasHiddenCode: false),            // Mehrere Packungen
+        OpenFunction(id: "80", screen: nil, hasHiddenCode: false),            // Gericht aus Foto oder Text
+        OpenFunction(id: "79i", screen: .ownDish, hasHiddenCode: false),      // echter Rezeptlink-Import
+        OpenFunction(id: "74", screen: nil, hasHiddenCode: false),            // Etiketten an Open Food Facts
+        OpenFunction(id: "75", screen: nil, hasHiddenCode: false),            // Produktfehler melden
+        OpenFunction(id: "200", screen: nil, hasHiddenCode: false),           // Gemeinschaft
+        OpenFunction(id: "201", screen: nil, hasHiddenCode: false),           // Newsletter
+        OpenFunction(id: "119", screen: nil, hasHiddenCode: false),           // Trend mit wählbarer Grundlage
+        OpenFunction(id: "125", screen: nil, hasHiddenCode: false),           // Rechenverfahren wählen
+        OpenFunction(id: "4", screen: nil, hasHiddenCode: false)              // Körperfett aus Bildern
+    ]
+
+    static func isOpen(_ id: String) -> Bool { openFunctions.contains { $0.id == id } }
+}
+
+// MARK: - Editor → Bildschirm-ID
+
+extension SettingsPage {
+    /// Bildschirm-ID aus C0, die dieser Bearbeitungsort ist.
+    var screen: ScreenID {
+        switch self {
+        case .appData: return .appData
+        case .helpCenter: return .help
+        case .edHelp: return .edHelp
+        case .sources: return .sources
+        case .reminders: return .reminders
+        case .health: return .health
+        case .watch: return .watch
+        case .widgets: return .widgets
+        case .siri: return .siri
+        case .todayLayout: return .layout
+        case .units: return .units
+        case .export: return .export
+        case .backup: return .backup
+        case .goalEditor: return .goal
+        case .dailyTargets, .program: return .dailyTargets
+        case .training: return .training
+        case .goalMode: return .goalState
+        case .goalHistory: return .goalHistory
+        case .goalFine: return .goalCalc
+        case .weekPlan: return .weekPlan
+        case .recipes: return .recipes
+        case .shopping: return .shopping
+        case .exclusions: return .exclusions
+        case .myFoods: return .ownFoods
+        case .foodFine: return .ideaPrefs
+        case .trackedMeasures, .bodySettings: return .body
+        case .diaryDisplay: return .diaryDisplay
+        case .fewNumbers: return .fewNumbers
+        case .weighIn: return .weighIn
+        }
+    }
+
+    /// Bearbeitungsort zu einer Bildschirm-ID, wenn es einen in „App und Daten“ bzw. Plan gibt (für Direktlinks).
+    static func page(for screen: ScreenID) -> SettingsPage? {
+        // `program` und `trackedMeasures` teilen sich die Bildschirm-ID mit einer Hauptseite; die Hauptseite gewinnt.
+        let preferred: [SettingsPage] = allCases.filter { $0 != .program && $0 != .trackedMeasures }
+        return preferred.first { $0.screen == screen }
+    }
+}
+
+// MARK: - Direktlinks (nur auf IDs aus C0)
+
+/// `gainplate://open/<ID>`, z. B. `gainplate://open/FS-ABG`. Die Widgets nutzen weiter `gainplate://scan` und
+/// `gainplate://today`. Ein gesperrtes oder unbekanntes Ziel öffnet Heute mit einer neutralen Zeile (C4).
+enum DeepLink {
+    static let openHost = "open"
+
+    enum Resolution: Equatable {
+        case open(ScreenID)
+        /// Ziel unbekannt, nicht sichtbar oder im aktuellen Zustand gesperrt: Heute mit neutraler Zeile.
+        case todayNeutral
+    }
+
+    static func url(for screen: ScreenID) -> URL? {
+        URL(string: "\(GainWidget.Link.scheme)://\(openHost)/\(screen.rawValue)")
+    }
+
+    /// Ziel aus der Adresse, geprüft gegen die Schutzprüfung des aktuellen Zustands.
+    static func resolve(_ url: URL, gate: GateState) -> Resolution {
+        guard url.scheme == GainWidget.Link.scheme else { return .todayNeutral }
+        switch url.host {
+        case "scan": return resolve(screen: .camera, gate: gate)
+        case "today": return .open(.today)
+        case openHost:
+            let raw: String = url.path.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+            guard let screen = ScreenID(rawValue: raw) else { return .todayNeutral }
+            return resolve(screen: screen, gate: gate)
+        default: return .todayNeutral
+        }
+    }
+
+    static func resolve(screen: ScreenID, gate: GateState) -> Resolution {
+        guard screen.isVisible else { return .todayNeutral }
+        if let output = screen.gatedOutput, ProtectionGate.display(output, gate) == .hidden { return .todayNeutral }
+        return .open(screen)
+    }
+}
