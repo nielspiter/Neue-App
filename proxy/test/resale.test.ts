@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { finalizeResale, roundPrice, tablePrice } from "../src/recipes/shared/resale_table.ts";
-import { ensureItemWord, recipe } from "../src/recipes/resale.ts";
+import { ensureAuthenticityHint, ensureItemWord, recipe } from "../src/recipes/resale.ts";
 
 const base = {
   is_fashion_item: true,
@@ -106,4 +106,25 @@ test("resale: item word always in item and listing title (F-1)", () => {
   assert.equal(kept.listing.title, "Dr. Martens Chelsea-Boots Gr. 39");
   const rejected = { is_fashion_item: false, item: { title: "", category: "" } };
   assert.deepEqual(ensureItemWord(rejected), rejected);
+});
+
+test("resale: fixed authenticity hint for luxury suspicion or often faked brands", () => {
+  const lux = ensureAuthenticityHint({
+    is_fashion_item: true, luxury_suspected: true, price_class: "luxury", note: "",
+    item: { brand: "Louis Vuitton", title: "Louis Vuitton Speedy 30" },
+    listing: { title: "Louis Vuitton Speedy 30", description: "Handtasche mit Gebrauchsspuren, Privatverkauf." },
+  }) as { note: string };
+  assert.match(lux.note, /Echtheit/);
+  assert.match(lux.note, /Fälschungen/);
+  const brandOnly = ensureAuthenticityHint({
+    is_fashion_item: true, luxury_suspected: false, price_class: "mid", note: "Size unclear.",
+    item: { brand: "Moncler", title: "Moncler down jacket" },
+    listing: { title: "Moncler down jacket", description: "Down jacket in good condition, private sale." },
+  }) as { note: string };
+  assert.match(brandOnly.note, /authenticity/i);
+  assert.match(brandOnly.note, /Size unclear\./);
+  const kept = { is_fashion_item: true, luxury_suspected: true, note: "Echtheit unklar.", item: { brand: "Gucci" } };
+  assert.deepEqual(ensureAuthenticityHint(kept), kept);
+  const plain = { is_fashion_item: true, luxury_suspected: false, price_class: "fast_fashion", note: "", item: { brand: "H&M" } };
+  assert.deepEqual(ensureAuthenticityHint(plain), plain);
 });

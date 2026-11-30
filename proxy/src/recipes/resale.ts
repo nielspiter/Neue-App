@@ -34,6 +34,41 @@ export function ensureItemWord(raw: unknown): unknown {
   return out;
 }
 
+
+/** Marken, die oft gefälscht werden (Nachschritt Echtheitshinweis). Kleinschreibung, ohne Sonderzeichen-Varianten. */
+const OFTEN_FAKED = [
+  "louis vuitton", "gucci", "chanel", "prada", "hermes", "hermès", "dior", "fendi", "balenciaga", "saint laurent", "ysl",
+  "bottega veneta", "celine", "céline", "givenchy", "burberry", "moncler", "canada goose", "versace", "valentino",
+  "michael kors", "rolex", "cartier", "ray-ban", "ray ban", "off-white", "stone island", "supreme", "goyard", "loewe",
+  "miu miu", "jordan", "yeezy",
+];
+
+const AUTH_WORDS = /echtheit|fälsch|faelsch|authentic|counterfeit|fake/i;
+
+/**
+ * Nachschritt (Prüfer-Befund 30.11.): Bei Luxusverdacht oder einer oft gefälschten Marke steht der Echtheitshinweis fest in
+ * note, unabhängig vom Wortlaut der KI. Sprache nach dem Inseratstext.
+ */
+export function ensureAuthenticityHint(raw: unknown): unknown {
+  const result = raw as {
+    is_fashion_item?: boolean; luxury_suspected?: boolean; price_class?: string; note?: string;
+    item?: { brand?: string; title?: string }; brand_clues?: string[]; listing?: { description?: string; title?: string };
+  };
+  if (!result || typeof result !== "object" || result.is_fashion_item !== true) return raw;
+  const brandText = [result.item?.brand, result.item?.title, ...(result.brand_clues ?? [])].join(" ").toLocaleLowerCase("de");
+  const risky = result.luxury_suspected === true || result.price_class === "luxury" || result.price_class === "designer"
+    || OFTEN_FAKED.some((name) => brandText.includes(name));
+  if (!risky) return raw;
+  const note = (result.note ?? "").trim();
+  if (AUTH_WORDS.test(note)) return raw;
+  const text = `${result.listing?.description ?? ""} ${result.listing?.title ?? ""}`;
+  const german = /\b(und|der|die|das|mit|nicht|Zustand|getragen|Privatverkauf)\b/.test(text) || !/[a-z]/i.test(text);
+  const hint = german
+    ? "Echtheit vor dem Verkauf von einem Prüfdienst bestätigen lassen; Fälschungen dürfen nicht verkauft werden."
+    : "Have authenticity confirmed by a checking service before selling; counterfeits must not be sold.";
+  return { ...result, note: note ? `${hint} ${note}` : hint };
+}
+
 export const recipe: AnalysisRecipe = {
   id: "resale",
   schemaName: "resale_estimate",
@@ -132,5 +167,5 @@ Write all text in ${languageName(language)}. Keep brand names as they are.`,
     return lines.join("\n");
   },
   // Nachschritt: Spanne nach fester Tabelle (shared/resale_table.ts).
-  finalize: (result) => finalizeResale(ensureItemWord(result)),
+  finalize: (result) => finalizeResale(ensureAuthenticityHint(ensureItemWord(result))),
 };
