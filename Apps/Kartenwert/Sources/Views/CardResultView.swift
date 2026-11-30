@@ -100,7 +100,7 @@ struct CardResultView: View {
                 PriceBlock(basis: basis, analysis: analysis, quantity: quantity, isLoading: loadingLive, supportsLive: supportsLive) {
                     Task { await loadLive() }
                 }
-                if let tier = Valuation.tier(of: basis, analysis: analysis) { TierCard(tier: tier) }
+                if let tier = Valuation.tier(of: basis, analysis: analysis) { TierCard(tier: tier, presumed: !basis.isProven) }
                 if isConfirmed && canReanalyze { alternativesAndFix }
                 let others = Valuation.otherCards(analysis)
                 if !others.isEmpty {

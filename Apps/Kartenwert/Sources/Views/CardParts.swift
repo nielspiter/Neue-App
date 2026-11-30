@@ -358,7 +358,7 @@ struct OtherCardsCard: View {
                 Text(T("pile.total")).font(theme.font(.subheadline, weight: .bold))
                 Spacer()
                 let total = Valuation.pageTotal(main: mainBasis.range, others: others)
-                Text(T("approx.range", Valuation.rangeText(total.low, total.high, currency: currency)))
+                Text(T("approx.range", Valuation.coarseRangeText(total.low, total.high, currency: currency)))
                     .font(theme.font(.headline)).monospacedDigit()
             }
             if !Valuation.pageIsComplete(main: mainBasis, others: others) {
@@ -475,6 +475,8 @@ struct GradeScale: View {
 struct TierCard: View {
     @Environment(\.theme) private var theme
     let tier: Valuation.Tier
+    /// Ohne belegten Preis ist die Einstufung eine Vermutung und wird so benannt (Messlatte Nr. 38).
+    var presumed = false
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
@@ -483,7 +485,7 @@ struct TierCard: View {
                 .foregroundStyle(theme.gradient)
                 .frame(width: 32)
             VStack(alignment: .leading, spacing: 3) {
-                Text(tier.title).font(theme.heading(.headline))
+                Text(presumed ? T("tier.\(tier.rawValue).presumed") : tier.title).font(theme.heading(.headline))
                 Text(tier.tip).font(theme.font(.subheadline)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }

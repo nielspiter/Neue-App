@@ -145,6 +145,13 @@ enum Valuation {
         }
     }
 
+    /// Geschätzte Summen ohne Scheingenauigkeit (Messlatte Nr. 38): auf ganze Euro gerundet, unter 50 Cent „unter 1 €“.
+    static func coarseRangeText(_ low: Double, _ high: Double, currency: String = "EUR") -> String {
+        if high < 0.5 { return T("approx.belowOne", Money.format(1, currency: currency)) }
+        let lower = max(low.rounded(), 1), upper = max(high.rounded(), lower)
+        return rangeText(lower, upper, currency: currency)
+    }
+
     /// Spanne als Text; sehen beide Enden gerundet gleich aus, nur ein Wert (kein „194–194 €“).
     static func rangeText(_ low: Double, _ high: Double, currency: String = "EUR") -> String {
         let lower = valueText(low, currency: currency), upper = valueText(high, currency: currency)
@@ -233,7 +240,7 @@ enum Valuation {
     /// Text einer Summe: „186 €“ (nur belegt) oder „etwa 180–196 €“.
     static func sumText(low: Double, high: Double, currency: String = "EUR") -> String {
         if abs(high - low) < 0.005 { return valueText(low, currency: currency) }
-        return T("approx.range", rangeText(low, high, currency: currency))
+        return T("approx.range", coarseRangeText(low, high, currency: currency))
     }
 
     /// Wert je Karten-Art als Spanne, größter zuerst (nur Karten, die in der Summe stehen).
@@ -531,10 +538,15 @@ enum Valuation {
 
     // MARK: Paket-Inserat (Vorlagen-Blatt Nr. 28: Kleinkram als Sammlung verkaufen)
 
+    /// Karten fürs Paket: die im Cent-Bereich, sonst alle.
+    static func bundleCards(_ cards: [CollectedCard]) -> [CollectedCard] {
+        let bulk = cards.filter { basis(of: $0) != .open && tier(rankValue(of: $0)) == .bulk }
+        return bulk.isEmpty ? cards : bulk
+    }
+
     /// Kurzer, ehrlicher Text für ein Paket aus den Karten im Cent-Bereich (sonst aus allen), ohne Preisversprechen.
     static func bundleListing(_ cards: [CollectedCard]) -> String {
-        let bulk = cards.filter { basis(of: $0) != .open && tier(rankValue(of: $0)) == .bulk }
-        let chosen = bulk.isEmpty ? cards : bulk
+        let chosen = bundleCards(cards)
         let count = chosen.reduce(0) { $0 + max(1, $1.quantity) }
         let games = Array(Set(chosen.map { $0.gameKind.title })).sorted().joined(separator: ", ")
         let names = chosen.sorted { rankValue(of: $0) > rankValue(of: $1) }.prefix(5).map(\.name).filter { !$0.isEmpty }

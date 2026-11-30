@@ -21,6 +21,7 @@ struct BinderView: View {
     @State private var refreshing = false
     @State private var refreshMessage: String?
     @State private var showLookup = false
+    @State private var showBundle = false
 
     private var sort: Sort { Sort(rawValue: sortRaw) ?? .newest }
     private var summary: Valuation.Summary { Valuation.summary(of: cards) }
@@ -73,6 +74,7 @@ struct BinderView: View {
             .searchable(text: $search, prompt: T("binder.search"))
             .refreshable { await refreshPrices(all: true) }
             .sheet(isPresented: $showLookup) { PriceLookupView() }
+            .sheet(isPresented: $showBundle) { BundleListingSheet(cards: cards) }
             .toolbar {
                 if !cards.isEmpty {
                     ToolbarItem(placement: .topBarTrailing) {
@@ -80,7 +82,7 @@ struct BinderView: View {
                             ShareLink(item: Valuation.csv(cards), preview: SharePreview(T("csv.share"))) {
                                 Label(T("csv.export"), systemImage: "tablecells")
                             }
-                            ShareLink(item: Valuation.bundleListing(cards), preview: SharePreview(T("bundle.share"))) {
+                            Button { showBundle = true } label: {
                                 Label(T("bundle.export"), systemImage: "square.stack.3d.down.right")
                             }
                         } label: {
@@ -120,7 +122,7 @@ struct BinderView: View {
             } else {
                 VStack(spacing: 0) {
                     Text(T("approx")).font(.system(size: 20, weight: .bold, design: theme.fontDesign))
-                    Text(Valuation.rangeText(summary.low, summary.high))
+                    Text(Valuation.coarseRangeText(summary.low, summary.high))
                         .font(.system(size: 46, weight: .heavy, design: theme.fontDesign))
                         .monospacedDigit()
                         .minimumScaleFactor(0.5)
@@ -134,7 +136,7 @@ struct BinderView: View {
                         Text(T("binder.hero.proven", Money.format(summary.provenValue)))
                     }
                     if summary.estimateCount > 0 {
-                        Text(T("binder.hero.estimated", Valuation.rangeText(summary.estimateLow, summary.estimateHigh)))
+                        Text(T("binder.hero.estimated", Valuation.coarseRangeText(summary.estimateLow, summary.estimateHigh)))
                     }
                     if summary.missingCount > 0 {
                         Text(T("binder.hero.missing", summary.missingCount))
