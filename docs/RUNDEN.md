@@ -261,3 +261,10 @@ Kern: Wörter unter allen Zeichen der schwebenden Leiste und Neigungsanzeige geb
 Habgut (Geschwister Familie 1): Funktionen ja knapp, Bedienung fast, Aussehen fast. Größte Punkte: Summen auf den Euro trotz Schätzanteil
 und „60 × Bücher“ (Nr. 38), unsichere Vorschläge vorab angehakt (Nr. 37), keine echten Fotos. Datei
 `docs/qualitaet/gegenlesen/app-habgut-1.md`. Fundwert: Urteil 1 umgesetzt (cyklnn 10d9d8a3, Bau steht aus). Nächstes Urteil: Briefklar.
+
+### 30.11.2026, 12:40 UTC: Urteil Briefklar 1 (Claude statt Astra)
+
+Briefklar (Geschwister Familie 2): Funktionen, Bedienung, Aussehen jeweils fast. Wichtigster Punkt: Frist steht fest und grün, bevor der
+Ankunftstag bestätigt ist (Nr. 37), und derselbe Beispielbrief hat zwei Fristen. Dazu Schwärzen und Rückfragen mit den Kern-Bausteinen.
+Datei `docs/qualitaet/gegenlesen/app-briefklar-1.md`. Zahlen des Prüfers: Fundwert 85,4; Habgut 79,1 (Urteil 1 umgesetzt, 929fa142).
+Nächstes Urteil: Grünteller.
