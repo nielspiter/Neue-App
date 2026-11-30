@@ -1,6 +1,7 @@
 import XCTest
 import ImageIO
 import UIKit
+import SwiftUI
 @testable import PhotoCore
 import PhotoCoreShared
 
