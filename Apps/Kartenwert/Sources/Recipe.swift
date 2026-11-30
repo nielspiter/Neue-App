@@ -105,7 +105,11 @@ enum AppRecipe {
         [
             OnboardingQuestion(
                 id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .info(systemImage: "sparkles.rectangle.stack.fill", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
+                kind: .showcase(imageName: "demo-scan.jpg", lines: [
+                    ShowcaseLine(T("q.welcome.l1"), detail: T("q.welcome.l1.detail"), systemImage: "checkmark.seal.fill"),
+                    ShowcaseLine(T("q.welcome.l2"), detail: T("q.welcome.l2.detail"), systemImage: "link"),
+                    ShowcaseLine(T("q.welcome.l3"), detail: T("q.welcome.l3.detail"), systemImage: "square.grid.3x3.fill")
+                ], footnote: T("q.welcome.privacy"))
             ),
             OnboardingQuestion(
                 id: "collects", title: T("q.collects.title"), subtitle: T("q.collects.sub"),
@@ -137,9 +141,9 @@ enum Achievements {
         badges.evaluate("binder_page", when: summary.uniqueCount >= 9)
         badges.evaluate("cards_50", when: summary.uniqueCount >= 50)
         badges.evaluate("protected", when: cards.contains { $0.storage != "binder" })
-        badges.evaluate("gem", when: cards.contains { Valuation.unitValue(of: $0) >= 50 })
-        badges.evaluate("value_100", when: summary.totalValue >= 100)
-        badges.evaluate("value_500", when: summary.totalValue >= 500)
+        badges.evaluate("gem", when: cards.contains { Valuation.basis(of: $0).isProven && Valuation.rankValue(of: $0) >= 50 })
+        badges.evaluate("value_100", when: summary.low >= 100)
+        badges.evaluate("value_500", when: summary.low >= 500)
         badges.evaluate("two_games", when: Set(cards.map(\.game)).count >= 2)
     }
 }
