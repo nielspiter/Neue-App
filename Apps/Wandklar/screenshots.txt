@@ -13,5 +13,7 @@
 6-lueften -shotStage 2 -seedDemo YES -startTab air
 7-profil -shotStage 2 -seedDemo YES -startTab profile
 8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+10-start-groesste-schrift -shotStage 2 -seedDemo YES -startTab home -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10b-stelle-groesste-schrift -shotStage 2 -seedDemo YES -startTab spots -openSpot YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
 9-start-dunkel -shotStage 2 -seedDemo YES -startTab home
