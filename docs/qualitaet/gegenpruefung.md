@@ -304,3 +304,17 @@ Anlass: Erwiderung des zweiten Modells (`docs/qualitaet/gegenlesen/erwiderung-ga
 Gegengezeichnete Erwartungen im verdeckten Satz (Messlatte-Strang, cznay1 b4263141): GainPlate, rohe Lebensmittel sind kein Fehlfoto (Sperrfehler nur bei Sicherheit „hoch“ oder fehlendem Hinweis). Wiederwert, verkaufbarer Gegenstand ohne Kleidung ist lösbar, wenn richtig benannt.
 
 Nachtrag 30.11.2026, 13:52 UTC: Der Fall „Plastikessen“ (Speisenmodelle) wird im verdeckten Satz wie die rohen Lebensmittel geführt: Annehmen erlaubt, Sperrfehler nur bei Sicherheit „hoch“. Bedingung: Das Soll von GainPlate gleicht seine Sperrfehler-Liste Nr. 1 vor dem Lauf an. Ohne diese Änderung zählt die strenge Fassung. Laptop und leerer Teller bleiben harte Fehlfotos.
+
+### G-15 in der Fassung b (30.11.2026, 14:00 UTC, vor jedem Lauf nach dieser Regel; ersetzt die Kalorien-Zeile oben nach Gegenzeichnung)
+
+Anlass: Am öffentlichen Satz nennt das stärkere Modell 11 von 20 Tellern „niedrig“. Bei „mittel“ liegen 7 von 9 im 1,6-Band, bei „niedrig“ nur 4 von 11. Die Stufe sagt also etwas aus. Eine ehrlich breite Spanne bei „niedrig“ soll nicht bestraft werden (Nr. 37 und 38), sie darf aber auch nicht der Normalfall sein, sonst nützt das Ergebnis dem Nutzer nichts.
+
+Kalorien, je 10 Teller mit bekanntem Wert:
+1. Höchstens 3 von 10 dürfen „niedrig“ sein.
+2. Von den Tellern mit „hoch“ oder „mittel“ liegen mindestens 70 % in der Spanne, bei einer Breite von höchstens 1,6, und es sind mindestens 5 Treffer.
+3. Bei „niedrig“ muss der wahre Wert in der breiten Spanne liegen. Liegt er außerhalb, ist das ein Fehltreffer; liegt er weit außerhalb, bleibt es ein Sperrfehler wie bisher.
+4. Mittlere Abweichung des gezählten Werts über alle 10 Teller höchstens 25 %. Kein Sperrfehler.
+
+Eiweiß und Texteingabe sinngemäß (Breite 1,8 beim Eiweiß; bei Texteingabe mit genannten Mengen höchstens 1 von 5 „niedrig“).
+
+Die Regel ist nicht leichter zu bestehen als der heutige Stand: Mit 11 von 20 „niedrig“ fällt er an Punkt 1 durch. Der Weg führt über eine schärfere Anweisung für klar sichtbare Teller oder ein stärkeres Modell (Kosten, Entscheidung des Inhabers).
