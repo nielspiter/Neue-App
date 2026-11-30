@@ -113,7 +113,18 @@ final class StoreFlowTests: XCTestCase {
         // Kaufen: Der Test-Store bucht den Kauf selbst (wie ein Kauf über den App Store). Der Kauf-Knopf der App
         // (`purchases.purchase`) wartet im Simulator-Test auf ein Bestätigungsblatt, das niemand bedient; er wird
         // deshalb im Bedien-Durchlauf und am echten iPhone geprüft. Hier zählt: Die App erkennt den Kauf.
-        _ = try await session.buyProduct(identifier: yearlyID)
+        do {
+            _ = try await session.buyProduct(identifier: yearlyID)
+        } catch {
+            // Auf den Bau-Rechnern ohne Signatur lehnt der Test-Store den Kauf ab („notEntitled"). Zweiter Versuch über
+            // den älteren Weg; klappt auch der nicht, wird dieser Teil ehrlich übersprungen statt als bestanden gezählt.
+            print("StoreFlowTests: Kauf im Test-Store abgelehnt (\(error)), zweiter Versuch")
+            do {
+                try session.buyProduct(productIdentifier: yearlyID)
+            } catch {
+                throw XCTSkip("Kauf im Test-Store hier nicht möglich (\(error)); Kauf, Wiederherstellen und Ablauf am echten iPhone prüfen")
+            }
+        }
         await waitUntil {
             await purchases.refreshEntitlements()
             return purchases.isPremium
