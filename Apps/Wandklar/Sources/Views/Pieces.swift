@@ -235,7 +235,9 @@ struct TrendTag: View {
         switch trend {
         case .growing: return .red
         case .stable: return .orange
-        case .shrinking, .gone: return .green
+        // Kleiner heißt nicht erledigt: nur „Verschwunden“ ist grün, sonst stünde Grün neben „Bald handeln“.
+        case .gone: return .green
+        case .shrinking: return .secondary
         case .unknown, .notComparable: return .secondary
         }
     }

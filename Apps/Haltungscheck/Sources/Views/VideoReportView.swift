@@ -160,9 +160,10 @@ struct VideoReportView: View {
 
                 if findings.isEmpty {
                     Card {
-                        Label(T("video.allGood"), systemImage: "checkmark.seal.fill")
-                            .font(theme.font(.subheadline, weight: .semibold))
-                            .foregroundStyle(.green)
+                        // Kein grünes Gesamturteil (Urteil Runde 1, Nr. 3), nur die Aussage zu den Winkeln.
+                        Label(T("video.allGood"), systemImage: "eye")
+                            .font(theme.font(.subheadline))
+                            .foregroundStyle(.secondary)
                     }
                 } else {
                     SectionHeader(T("video.findings"), trailing: "\(findings.count)")

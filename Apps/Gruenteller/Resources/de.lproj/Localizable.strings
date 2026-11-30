@@ -149,7 +149,7 @@
 "supp.today" = "Ergänzungen heute";
 "supp.weekly.done" = "Wochen-Dosis diese Woche genommen";
 "supp.weekly.open" = "Wochen-Dosis noch offen";
-"detail.avg" = "Im Schnitt %@ pro Tag, Ziel %@";
+"detail.avg" = "Im Schnitt %@ pro Tag, aus Fotos und Einträgen geschätzt. Ziel %@";
 "detail.why" = "Warum wichtig";
 "detail.sources" = "Gute vegane Quellen";
 "detail.blood" = "Ob dir wirklich etwas fehlt, zeigen nur Blutwerte. Lass sie regelmäßig in deiner Arztpraxis prüfen.";
@@ -176,9 +176,10 @@
 "result.weak" = "Kaum dabei: %@";
 "vegan.ok" = "Sieht vegan aus";
 "row.uncertain" = "unsicher geschätzt";
-"row.protein" = "%@ g";
-"row.protein.approx" = "ca. %@ g";
 "plan.free" = "Die ersten %d Fotos sind gratis, ganz ohne Abo";
+"amount.span" = "etwa %@ %@";
+"export.source.photo" = "aus Foto geschätzt";
+"export.source.table" = "aus Tabelle gerechnet";
 "vegan.unsure" = "Bitte prüfen, ob alles vegan ist";
 "vegan.not" = "Enthält vermutlich Tierisches";
 "vegan.check" = "Nur eine Einschätzung vom Foto. Zutatenliste oder Nachfragen bringt Gewissheit.";

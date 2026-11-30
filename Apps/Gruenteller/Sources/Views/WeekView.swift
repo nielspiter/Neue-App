@@ -295,7 +295,7 @@ struct NutrientDetailSheet: View {
                         VStack(alignment: .leading, spacing: 4) {
                             Text((coverage?.light ?? .empty).label).font(theme.font(.headline, weight: .bold))
                             Text(nutrient.photoEstimable
-                                 ? T("detail.avg", nutrient.estimate(coverage?.averagePerDay ?? 0), nutrient.format(targetsStore.current.daily[nutrient]))
+                                 ? T("detail.avg", nutrient.span(coverage?.averagePerDay ?? 0), nutrient.format(targetsStore.current.daily[nutrient]))
                                  : T("detail.avg.words"))
                                 .font(theme.font(.subheadline)).foregroundStyle(.secondary)
                         }

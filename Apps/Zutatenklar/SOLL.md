@@ -28,6 +28,45 @@ Test; nur Code zählt als „teilweise“. A17 höchstens „teilweise“, bis d
 
 Berichtigung 28.11., 20:45 UTC: A21 (Zustimmung mit Namen des KI-Dienstes) ist durch das Foto der Zustimmung belegt und zählt jetzt wie bei den anderen Apps als erfüllt. Die Zahl steigt dadurch um einen Punkt in Teil A.
 
+### Zweite Prüfung (2026-11-29, 23:55 UTC, Fassung 3.2 mit Nr. 36 bis 38)
+
+Stand: Sammelzweig `65e15551`, App-Code `65f6d18b` (22:09 UTC), 13 Fotos von 22:06 und 22:32 UTC; „Profil“, „Zustimmung“ und ein Fragebogen-Bild sind älter und zählen nicht. Anlass: Urteil 1 (`docs/qualitaet/gegenlesen/app-zutatenklar-1.md`, Abschnitt E). Nur aus Code, Tests und Bildern.
+
+**Geprüfte Punktzahl (F3.2): 83,2 von 100** (vorher 76,8 nach 3.0) · Teil A 32,4 (34 von 42) · Teil B 16,7 (5 von 6) · Eigenes Soll 34,1 (29 von 34). Getrennt: Produkt 28 von 34, Genauigkeit 6 von 8. Diese Zahl gilt. Nicht einreichbar.
+
+| Punkt aus Abschnitt E | Stand |
+| --- | --- |
+| 1 Ergebnis-Fotos (hell, dunkel, drei Fälle) | belegt; große Schrift nur für die Bezahlseite |
+| 2 Unvollständige Liste bleibt offen (Nr. 37) | belegt: „Nicht vollständig gelesen. Deshalb höchstens fraglich“, Test `testPartialListIsNeverFits`; im Regal nur per Test |
+| 3 Begrüßung mit echtem Beispiel | belegt |
+| 4 Tempo: „Nächstes Produkt prüfen“, Wiedererkennen | belegt („Schon am 29. Nov. geprüft: damals fraglich“) |
+| 5 Regal mit Packungsfoto | belegt; im Lexikon schwebt weiter ein Knopf über der Liste |
+| 6 Prüfprofil kürzer | belegt |
+| 7 Lexikon mit Einstufung, „Für mich“ | belegt |
+| 8 Zweites Foto anbieten | belegt („Der Rest der Liste fehlt. Noch ein Foto?“) |
+| 9 Teilen als Karte mit Stand | ohne Bild |
+| 10 Einkaufsliste | Zeichen im Regal sichtbar, Liste selbst ohne Bild |
+
+**A17 ist erfüllt** (`Tests/DataSheetTests.swift`: nur Fotos, Sprache und Region; die Nachfrage schickt weder Foto noch Profil noch Urteil). **A12 ist erfüllt:** Die KI liest nur den Text, das Urteil entsteht auf dem iPhone aus der eigenen Tabelle; „passt“ steht nie da, es heißt „Keine fragliche Zutat“, mit dem Satz, dass das kein religiöses Urteil ist. **Nr. 38:** keine geschätzten Zahlen gefunden.
+
+**Mängel**
+1. Messung: Es gibt nur den Entwicklungs-Satz (29.11. 04:13 UTC, 10 von 11, kein Sperrfehler), keinen verdeckten Freigabe-Satz. Der Sperrfehler dieser App (übersehene Zutat bei „Ganze Liste gelesen“) hängt allein am Lesen der KI. „Ganze Liste gelesen“ ist deshalb die heikelste Aussage; elf Fälle reichen dafür nicht.
+2. „Nachfragen“ mit echter KI-Antwort ist ungetestet (kein Guthaben).
+3. Bezahlseite sagt „10 Prüfungen waren gratis“, auch wenn noch welche übrig sind. „Passt nicht: 1 Zutaten“ ist falsches Deutsch.
+4. Rechtlich für den Inhaber vor dem Einreichen: Aussagen zu Halal und Allergenen brauchen den sichtbaren Vorbehalt (vorhanden) und eine kurze Prüfung, ob die Store-Texte nichts versprechen.
+
+### Nachsehen zur zweiten Prüfung (2026-11-30, 01:10 UTC, Sammelzweig `a0954ab9`, Fotos von 23:03 UTC)
+
+**Geprüfte Punktzahl (F3.2): 84,6 von 100** (vorher 83,2) · Teil A 31,4 (33 von 42) · Teil B 16,7 (5 von 6) · Eigenes Soll 36,5 (31 von 34). Produkt 28 von 34, Genauigkeit 5 von 8. Diese Zahl gilt. Nicht einreichbar.
+
+**Behoben und mit Bild belegt:** Einkaufsliste zum Abhaken mit „Rezepturen ändern sich: im Laden kurz auf die Packung schauen“. Teilen-Karte mit „Geprüft am 29. Nov. 2026 · Zutatentabelle Stand 2026-11“ und „Kein religiöses Urteil“. Bezahlseite „Die ersten 10 Prüfungen sind gratis“. „Passt nicht: 1 Zutat“. Nachfragen mit fester Antwort im Abfang-Test. Nr. 38: KI-Einordnung als „laut KI vermutet“, mit Test.
+
+**Berichtigung meiner zweiten Prüfung:** Ich schrieb dort, „passt“ stehe nie da. Das war falsch. Im Regal und in der Einkaufsliste trägt jedes Produkt ohne Befund ein grünes Schild „passt“, während die Gruppe darüber vorsichtig „Keine fragliche Zutat“ heißt. Für Halal und Allergene ist ein grünes „passt“ die stärkste Aussage der App und hängt daran, dass die KI die Liste vollständig gelesen hat. Deshalb setze ich **A12 zurück auf „teilweise“**, bis das Schild überall dasselbe sagt wie die Überschrift (zum Beispiel „nichts Fragliches gefunden“) und ein verdeckter Freigabe-Satz gelaufen ist. Die höhere Gesamtzahl kommt aus den neu belegten Punkten des eigenen Solls.
+
+**Offen:** verdeckter Freigabe-Satz und Nachfragen mit echter KI (beides braucht Guthaben), größte Schrift im Ergebnis, alte Bilder von Profil und Zustimmung.
+
+**Nachtrag 02:15 UTC (Sammelzweig `3a6ad2b3`, Fotos `6-regal` und `6-einkaufsliste` von 23:44 UTC):** Das Schild heißt in Regal und Einkaufsliste jetzt „nichts Fragliches gefunden“, gleich wie die Überschrift. Rest: `verdict.fits` heißt in den Texten weiter „passt“ und wird über `Rules.swift` noch ausgegeben (zum Beispiel im Satz „Schon am … geprüft: damals passt“ und möglicherweise im Text-Export). Bitte auch dort angleichen und mit einem Test absichern, dass das Wort „passt“ allein nirgends mehr hinausgeht. Punktzahl bleibt 84,6; A12 bleibt „teilweise“, bis das erledigt ist und ein verdeckter Freigabe-Satz gelaufen ist.
+
 Quelle der Marktdaten: `docs/branche/02-etiketten-familie.md`, Abschnitt „Zutatenklar“, dazu die gruppenübergreifenden
 Lehren dort. Gruppe der Messlatte: B2 (Etiketten, Vorsicht und Familie). Steckbrief: `docs/WELLE2.md`, Zeile 27
 (Ordner `Zutatenklar`, Proxy-ID `halal`).
@@ -291,6 +330,10 @@ keine Testfotos gegen die KI. Was nur am Bild zu prüfen ist, zählt höchstens 
 und wird neu berechnet, sobald die Belegfotos aus der CI vorliegen. Erwartung ehrlich: deutlich niedriger.
 
 ## 11. Nächste Runde (in dieser Reihenfolge; nachrangig, höchstens ein Mac-Lauf je Runde, erst nach Wiederwert)
+- **Nr. 38 (keine Scheinzahlen) — erledigt in Runde 6:** Zutatenklar schätzt keine Größen aus dem Foto; die Zahl der Zutaten ist gezählt,
+  nicht geschätzt. Offen ist nur die Herkunft einer Zutat, die nicht in der Tabelle steht und die die KI einordnet: Sie muss
+  in Ergebnis, Bildkarte, Text-Export und Herstellerfrage als Vermutung erscheinen („laut KI vermutlich …“), nie als
+  Tatsache. Dazu ein Test. Kein eigener Lauf, in der nächsten Runde mitnehmen.
 
 1. **Nachfragen zum Ergebnis (Nr. 32):** gebaut mit Kern-Aufruf `followUp` und Rezept `halal-frage` (Proxy-Tests grün, Swift wartet auf den Mac-Lauf). Mit echtem Guthaben einmal an 5 Zutaten prüfen (Gelatine, E471, Aroma mit Alkohol, Karmin, Lab): kein religiöses Urteil, Antwort passt zur Zutat.
 2. Freigabetest und Direktvergleich mit ChatGPT (Nr. 24): ruht nach Nr. 36 bis vor dem Einreichen (keine bezahlten Vergleiche in der Testphase). Foto-Tests nur nach Änderungen an Rezept oder Antwort-Verarbeitung, kleiner Satz, günstiges Modell.
@@ -312,3 +355,6 @@ Karte „Zutaten prüfen“, dort den schwebenden Knopf ausblenden oder die Kart
 | 1 | 2026-11-28 | 86 nach 1.2 (nur Code, überholt) | App gebaut: Tabelle auf dem Gerät, Hersteller-Frage, Lexikon, Regal, Text berichtigen, kein Wochenabo |
 | 3 | 2026-11-28 | 76,8 nach 3.0 (Gegenprüfung) | Mängel der Gegenprüfung behoben: Tintenblau in dunkler Ansicht heller (Knöpfe und Links lesbar), Inhalte unter dem schwebenden Knopf frei, Bezahlseite nennt Freies nicht mehr als Abo-Vorteil, Ergebnis zeigt Stand und Ablauf der Tabelle. Offen: Freigabetest mit Fotos, neue Belegfotos |
 | 4 | 2026-11-29 | (wartet auf Gegenprüfung nach 3.2) | Vorlagen-Blatt vollständig: Nachfragen zu einer Zutat ohne Foto und ohne Profil, Regal-Suche, Ergebnis teilen, Nr. 37 mit Testfall, kein doppelter Prüfen-Knopf, Beispielpreise 19,99/2,99 |
+| 5 | 2026-11-29 | (wartet auf Gegenprüfung, Urteil 1 Abschnitt E) | Urteil Runde 1 umgesetzt: eigener Zustand „nicht vollständig gelesen“ in Ergebnis, Regal, Start, Teilen, Einkaufsliste (Test); Begrüßung mit echtem Beispiel; „Nächstes Produkt“ mit offener Kamera; schon geprüftes Produkt am Namen erkannt (mit Datum, Test); Regal mit Packungsbild, ohne schwebenden Knopf; Prüfprofil-Seite kurz mit „Genauer“; Lexikon schreibt Einstufung aus, „Für mich“ vorgewählt; zweites Foto bei abgeschnittener Liste; Teilen als Bildkarte mit Datum und Tabellenstand; Einkaufsliste aus gemerkten Produkten; Ergebnis-Fotos für passt nicht, fraglich, unvollständig |
+| 6 | 2026-11-29 | 83,2 nach Urteil 1 (Gegenprüfung hebc7k 65e15551) | Restpunkte 3–5 des Prüfers und Nr. 38: Nachfragen mit fester Antwort und an den fünf Testzutaten getestet (ohne Guthaben); Fotos von Einkaufsliste und Teilen-Karte; „Die ersten 10 Prüfungen sind gratis“, „1 Zutat“; KI-Einordnung überall als „laut KI vermutet“ (Ergebnis, Export, Karte, Test) |
+| 7 | 2026-11-29 | 84,6 nach Gegenprüfung a0954ab9 | A12: Schild in Regal, Start und Einkaufsliste heißt jetzt „nichts Fragliches gefunden“ statt „passt“, wie die Gruppen-Überschrift (Test). Offen: verdeckter Freigabe-Satz (braucht Guthaben) |

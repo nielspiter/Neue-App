@@ -150,6 +150,15 @@ Erste Prüfung nach Fassung 3.0. Alle fünf Apps haben frische Fotos. Freigabete
 | GainPlate (zehntes Nachsehen, `aa15c1e1`, **Fassung 3.2**) | keine | **90,2** (vorher 89,0); Produkt 30 von 34, Genauigkeit 7 von 8 | ja | ja | Foto-Vergleich ohne Bild; Widget und Health erst am Gerät; nicht einreichbar |
 | Wandklar (Nachsehen, `90a77a06`, **Fassung 3.2**) | keine | **74,5** (vorher 70,1); Produkt 28 von 34, Genauigkeit 3 von 8 | ja (2 alt) | ja | letzter Lauf 3 von 8 mit Sperrfehler; Beispielbilder widersprechen dem Urteil „Wird kleiner“; Rechtsprüfung Mängelanzeige |
 | Rotstift (zweites Nachsehen, `90a77a06`, **Fassung 3.2**) | keine | **89,3** (vorher 88,3); Produkt 29 von 34, Genauigkeit 7 von 8 | ja | ja | A17 erfüllt; Gerätetest Schwärzen, Rechtsfrage Kinderdaten, Freigabetest offen |
+| Grünteller (drittes Nachsehen, `81dfa889`, **Fassung 3.2**) | keine | **81,2** (vorher 80,2); Produkt 30 von 34, Genauigkeit 4 von 8 | ja | ja | A17 erfüllt; kein gültiger Lauf; größte Schrift |
+| Wiederwert (zweites Nachsehen, `30255628`, **Fassung 3.2**) | keine | **85,2** (vorher 84,3); Produkt 30 von 34, Genauigkeit 7 von 8 | ja | ja | A17 erfüllt; Teil mit unbestätigtem Preis zählt als „Inserat fertig“ (Nr. 37); Freigabe-Lauf und iPhone-Test offen; nicht einreichbar |
+| Zutatenklar (zweite Prüfung, `65e15551`, **Fassung 3.2**) | keine | **83,2** (vorher 76,8 nach 3.0); Produkt 28 von 34, Genauigkeit 6 von 8 | ja (3 alt) | ja | nur Entwicklungs-Satz mit 11 Fällen, „Ganze Liste gelesen“ hängt am Lesen der KI; Nachfragen ungetestet; Teilen und Einkaufsliste ohne Bild |
+| GainPlate (Nachtrag, `7a93e96f`, **Fassung 3.2**) | keine | **91,5** (vorher 90,2); Produkt 30 von 34, Genauigkeit 7 von 8 | ja | ja | Widget und Health erst am Gerät; Freigabetest, iPhone-Test, Rechtsfrage 18+; nicht einreichbar |
+| Wiederwert (drittes Nachsehen, `6712461a`, **Fassung 3.2**) | keine | **86,5** (vorher 85,2); Produkt 30 von 34, Genauigkeit 7 von 8 | ja | ja | Freigabe-Lauf, Übergabe am iPhone, A16 offen; nicht einreichbar |
+| Haltungscheck (zweite Prüfung, `46e78ba2`, **Fassung 3.2**) | keine | **75,0** (vorher 67,5 nach 3.0); Produkt 27 von 34, Genauigkeit 4 von 8 | ja (3 alt) | ja | grüne Haken an Winkeln und „Tiefe erreicht: ja“ aus einem Foto; Säulen im Verlauf fehlen; keine Messung, kein A17-Test; Rechtsfrage Körperfotos |
+| Zutatenklar (Nachsehen, `a0954ab9`, **Fassung 3.2**) | keine | **84,6** (vorher 83,2); Produkt 28 von 34, Genauigkeit 5 von 8 | ja | ja | grünes Schild „passt“ in Regal und Einkaufsliste (eigener Fehler in der zweiten Prüfung berichtigt, A12 wieder teilweise); kein verdeckter Freigabe-Satz |
+| Wandklar (Nachtrag, `e2ba09fe`, **Fassung 3.2**) | keine | **75,8** (vorher 74,5); Produkt 28 von 34, Genauigkeit 3 von 8 | ja | ja | Bad-Vergleich: rechtes Foto sichtbar schlimmer, Urteil „Etwa gleich groß“; Genauigkeit 3 von 8 unverändert |
+| Wandklar (Nachtrag, `44319349`, **Fassung 3.2**) | keine | **77,0** (vorher 75,8); Produkt 28 von 34, Genauigkeit 3 von 8 | ja | ja | Genauigkeit 3 von 8 mit Sperrfehler, nichts neu gemessen; größte Schrift; Rechtsprüfung Mängelanzeige |
 
 Die Zahlen aus Teil eins und zwei sind **nicht nach Fassung 3.0 bewertet** (Fassung 2.0, Stände `319e6f0` und `fcac965`) und geben nichts frei.
 
@@ -226,3 +235,7 @@ Der Güte-Teil des Direktvergleichs Nr. 24 ruht und ist kein Abzug. A16 bleibt t
 ## Neue Prüfregel aus dem Astra-Urteil zu Rotstift (2026-11-29)
 
 Ein offener Zustand (unsicher gelesen, nicht entscheidbar) muss in allen Ansichten offen bleiben: Ergebnis, Liste, Kinder- oder Teilen-Ansicht, PDF, Sammlung, Verlauf. Erscheint er irgendwo schon als Urteil, ist A12 höchstens „teilweise“. Der Prüfer hat das bei Rotstift in der fünften Prüfung übersehen und prüft es ab jetzt bei jeder App.
+
+## Messlatte Nr. 38 „Keine Scheinzahlen“ (29.11.2026): Anwendung durch den Prüfer
+
+Die Regel stammt aus der Prüfung von Wandklar. Ab jetzt prüfe ich in jeder App: Steht eine nur geschätzte Zahl als genaue Zahl da (Fläche, Winkel, Gewicht, Menge, Prozent, Preis)? Erlaubt sind Worte, grobe Klassen oder eine ehrlich breite Spanne mit „etwa“ und Herkunft. Vergleiche über die Zeit nur bei gleicher Herkunft. Eine Vermutung steht nie als Tatsache in Titel, Brief, PDF oder Teilen-Text. Ohne Test dazu ist A12 höchstens „teilweise“. Eine Spanne zählt nur als ehrlich, wenn ihre Breite gemessen oder als Annahme ausgewiesen ist.

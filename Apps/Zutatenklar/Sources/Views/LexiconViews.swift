@@ -5,7 +5,7 @@ import PhotoCore
 struct LexiconView: View {
     @Environment(\.theme) private var theme
     @Binding var query: String
-    @State private var filter: Filter = .all
+    @State private var filter: Filter = .mine
 
     enum Filter: String, CaseIterable, Identifiable {
         case all, mine, additives, ingredients
@@ -24,6 +24,9 @@ struct LexiconView: View {
         case .all: filtered = found
         case .additives: filtered = found.filter(\.isAdditive)
         case .ingredients: filtered = found.filter { !$0.isAdditive }
+        case .mine where !query.trimmingCharacters(in: .whitespaces).isEmpty:
+            // Wer gezielt sucht, soll auch Unbedenkliches finden.
+            filtered = found
         case .mine:
             let p = profile
             filtered = found.filter { entry in p.diets.contains { Rules.verdict(entry, diet: $0, profile: p) != .fits } }
@@ -90,8 +93,10 @@ struct LexiconRow: View {
                 .accessibilityHidden(!entry.isAdditive)
             VStack(alignment: .leading, spacing: 4) {
                 Text(entry.name).font(theme.font(.subheadline, weight: .semibold)).lineLimit(2)
-                HStack(spacing: 10) {
-                    ForEach(profile.diets) { diet in DietDot(diet: diet, verdict: Rules.verdict(entry, diet: diet, profile: profile)) }
+                FlowLayout(spacing: 6) {
+                    ForEach(profile.diets) { diet in
+                        DietDot(diet: diet, verdict: Rules.verdict(entry, diet: diet, profile: profile), showsDiet: profile.diets.count > 1)
+                    }
                 }
             }
         }
