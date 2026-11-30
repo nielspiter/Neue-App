@@ -438,6 +438,13 @@ final class FangbuchTests: XCTestCase {
         XCTAssertEqual(estimated.lengthCm, 53)
     }
 
+    func testCalendarShowsAreaSeasonForEel() {
+        // Aal in Bayern: Schonzeit 1.10.–31.12. nur in bestimmten Gewässern, also „je nach Gewässer“, nicht „offen“.
+        XCTAssertEqual(SeasonCalendarView.status(species: .eel, region: .by, now: day(30, 11), calendar: calendar), .checkArea)
+        XCTAssertEqual(SeasonCalendarView.status(species: .pike, region: .by, now: day(1, 3), calendar: calendar), .closedSeason)
+        XCTAssertNotEqual(SeasonCalendarView.status(species: .eel, region: .by, now: day(1, 7), calendar: calendar), .checkArea)
+    }
+
     func testLengthText() {
         XCTAssertTrue(CatchInsights.cm(64).hasPrefix("64"))
         XCTAssertNil(CatchInsights.weight(0))
