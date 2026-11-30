@@ -241,3 +241,10 @@ Haarbild (vorgeschlagener Champion Familie 6): Funktionen fast, Bedienung fast, 
 zeichnet eine steigende Linie, während das Ergebnis „Kein Unterschied erkennbar“ sagt (Nr. 38). Es fehlen Widget und Neigungsanzeige. Datei
 `docs/qualitaet/gegenlesen/app-haarbild-1.md`. Zehn Punkte an den Haarbild-Strang, Prüfer informiert. Neue Zahlen des Prüfers: Haltungscheck
 83,2; Stilfaden 80,7; Wandklar 79,2. Nächstes Urteil: Kartenwert.
+
+### 30.11.2026, 06:40 UTC: Urteil Kartenwert 1 (Claude statt Astra)
+
+Kartenwert (Geschwister Familie 1): Funktionen fast, Bedienung und Aussehen noch nicht. Größte Punkte: Herkunft je Preis fehlt (Marktpreis
+gegen Schätzung, Nr. 38), Wert liegt im Ergebnis unter dem sichtbaren Bereich, kein Kartenbild, Nutzungsrecht der Preisquellen offen. Datei
+`docs/qualitaet/gegenlesen/app-kartenwert-1.md`. Zahlen des Prüfers: Fangbuch 86,9; Haarbild 82,6 (Urteil in Runde 5 und 6 umgesetzt, eine
+Quelle für die Stufe). Nächstes Urteil: Fundwert.
