@@ -216,7 +216,7 @@ final class Catch {
         let corrected = species != nil
         self.date = date
         self.speciesID = (species ?? analysis.fishSpecies).rawValue
-        self.species = (name ?? analysis.species.commonName).trimmingCharacters(in: .whitespacesAndNewlines)
+        self.species = (name ?? species?.title ?? analysis.species.commonName).trimmingCharacters(in: .whitespacesAndNewlines)
         self.latinName = corrected ? "" : analysis.species.latinName
         self.confidence = corrected ? "confirmed" : analysis.species.confidence
         self.alternativesRaw = corrected ? "" : analysis.alternativeSpecies.map(\.rawValue).joined(separator: ",")
