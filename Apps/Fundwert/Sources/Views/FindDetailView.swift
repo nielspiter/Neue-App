@@ -17,6 +17,7 @@ struct FindDetailView: View {
     @State private var showCatalog = false
     @State private var confirmDelete = false
     @State private var showRefine = false
+    @State private var showAsk = false
     @State private var showPaid = false
     @State private var paidText = ""
 
@@ -28,17 +29,20 @@ struct FindDetailView: View {
                     RoadmapView(steps: steps(proxy: proxy))
                     if let analysis = find.analysis {
                         checklist(analysis).id("checklist")
+                        Card {
+                            VStack(alignment: .leading, spacing: 8) {
+                                CatalogHeading(T("sold.heading"))
+                                SoldItemsBox(analysis: analysis, checkedValue: $find.checkedValue, onChange: save)
+                            }
+                        }
+                        askCard.id("cards")
                         refineCard
                         if Valuation.appraisalAdvised(analysis) { AppraisalCard(appraisal: analysis.appraisal) }
                     }
                     if find.isFleaFind { fleaInfo } else { acquisition }
                     notes
-                    if let analysis = find.analysis {
-                        ShareLink(item: Valuation.listingText(for: analysis, ownerFacts: find.ownerFacts),
-                                  subject: Text(analysis.object.title)) {
-                            Label(T("listing.button"), systemImage: "text.badge.plus")
-                        }
-                        .buttonStyle(.secondary)
+                    if let analysis = find.analysis, !Valuation.isUndetermined(analysis) {
+                        NextStepShare(analysis: analysis, ownerFacts: find.ownerFacts)
                     }
                     ShareLink(item: Valuation.dossier(for: find), subject: Text(find.title)) {
                         Label(T("detail.share"), systemImage: "square.and.arrow.up")
@@ -49,8 +53,20 @@ struct FindDetailView: View {
                 .padding(.horizontal, 20)
                 .padding(.bottom, 28)
             }
+            .onAppear {
+                // Nur für automatische Bildschirmfotos: `-shotScroll cards` bzw. `-shotAsk YES`.
+                if UserDefaults.standard.string(forKey: "shotScroll") == "cards" {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { proxy.scrollTo("cards", anchor: .top) }
+                }
+                if UserDefaults.standard.bool(forKey: "shotAsk") {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { showAsk = true }
+                }
+            }
         }
         .screenBackground()
+        .solidHeader()
+        // Im Stück gibt es eigene Schritte; der schwebende Aufnahme-Knopf würde Karten verdecken.
+        .hidesShellScanButton()
         .navigationTitle(T("detail.title"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -77,6 +93,9 @@ struct FindDetailView: View {
         }
         .sheet(isPresented: $showRefine) {
             RefineSheet(find: find) { save() }
+        }
+        .sheet(isPresented: $showAsk, onDismiss: save) {
+            AskSheet(find: find)
         }
         .alert(T("acq.enter.title"), isPresented: $showPaid) {
             TextField(T("acq.enter.field"), text: $paidText).keyboardType(.decimalPad)
@@ -117,6 +136,28 @@ struct FindDetailView: View {
         }
     }
 
+    /// Frage zum Stück stellen (Pflege, Verkauf, Marke, Nachbau …), mit Verlauf.
+    private var askCard: some View {
+        Button { showAsk = true } label: {
+            HStack(alignment: .top, spacing: 14) {
+                Image(systemName: "bubble.left.and.text.bubble.right.fill")
+                    .font(.title2).foregroundStyle(theme.accent).frame(width: 30)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(T("ask.card.title")).font(theme.font(.headline, weight: .semibold)).foregroundStyle(.primary)
+                    Text(find.questions.last.map { T("ask.card.last", $0.question) } ?? T("ask.card.body"))
+                        .font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                        .multilineTextAlignment(.leading).lineLimit(2)
+                }
+                Spacer(minLength: 4)
+                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+            }
+            .padding(16)
+            .cardSurface()
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(T("ask.card.body"))
+    }
+
     /// Eigenes Wissen eintragen und neu einschätzen (z. B. Marke auf dem Boden gelesen, Maße gemessen).
     private var refineCard: some View {
         Button { showRefine = true } label: {
@@ -150,6 +191,12 @@ struct FindDetailView: View {
                     if find.appraisedValue > 0 {
                         Text(T("detail.appraised", Money.format(find.appraisedValue, currency: analysis.value.normalized.currency)))
                             .font(theme.font(.headline, weight: .bold)).foregroundStyle(theme.accent)
+                    } else if find.checkedValue > 0 {
+                        Text(T("detail.checked", Money.format(find.checkedValue, currency: analysis.value.normalized.currency)))
+                            .font(theme.font(.headline, weight: .bold)).foregroundStyle(theme.accent)
+                    } else if Valuation.isUndetermined(analysis) {
+                        Label(T("row.undetermined"), systemImage: "questionmark.circle.fill")
+                            .font(theme.font(.headline, weight: .semibold)).foregroundStyle(.orange)
                     } else {
                         ValueRange(estimate: analysis.value, large: false)
                     }
