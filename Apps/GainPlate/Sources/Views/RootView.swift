@@ -40,7 +40,7 @@ struct RootView: View {
         .fullScreenCover(isPresented: $showScan) {
             ScanFlowView<MealAnalysis, MealResultView>(
                 config: Recipe.scanConfig(
-                    remainingKcal: (planStore.plan?.kcalTarget ?? 2500) - todayTotals.kcal,
+                    remainingKcal: (planStore.plan?.kcalTarget(on: .now) ?? 2500) - todayTotals.kcal,
                     remainingProtein: (planStore.plan?.proteinTarget ?? 120) - todayTotals.protein
                 ),
                 countsAsScan: { $0.isFood },

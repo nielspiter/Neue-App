@@ -74,7 +74,7 @@ struct DiaryView: View {
     /// Tag als Werkzeug: geplant (Ziel) gegen erreicht, mit Spanne, solange Schätzungen drin sind (Lehre 6 und 1).
     private func dayHeader(_ day: Date, meals: [Meal]) -> some View {
         let totals = meals.totals
-        let target = planStore.plan?.kcalTarget ?? 0
+        let target = planStore.plan?.kcalTarget(on: day) ?? 0
         let approx = meals.hasEstimates ? "≈" : ""
         return ViewThatFits(in: .horizontal) {
             HStack {
@@ -99,7 +99,7 @@ struct DiaryView: View {
     private func dayFooter(_ meals: [Meal]) -> some View {
         let totals = meals.totals
         if let plan = planStore.plan {
-            let verdict = DayVerdict(meals: meals, kcalTarget: plan.kcalTarget)
+            let verdict = DayVerdict(meals: meals, kcalTarget: plan.kcalTarget(on: meals.first?.date ?? .now))
             VStack(alignment: .leading, spacing: 4) {
                 Label(verdict.text, systemImage: verdict.symbol)
                     .foregroundStyle(verdict.reached ? AnyShapeStyle(theme.accent) : AnyShapeStyle(.secondary))
@@ -223,6 +223,7 @@ struct QuickAddView: View {
 
     var body: some View {
         NavigationStack {
+            ScrollViewReader { reader in
             Form {
                 FoodLookupSection { product, grams in
                     let a = product.amount(grams: grams)
@@ -232,7 +233,7 @@ struct QuickAddView: View {
                                 carbs: a.carbs, fat: a.fat, confidence: "high", items: [item], origin: .package))
                 }
                 TextEntrySection(
-                    remainingKcal: (planStore.plan?.kcalTarget ?? 2500) - meals.on(.now).totals.kcal,
+                    remainingKcal: (planStore.plan?.kcalTarget(on: .now) ?? 2500) - meals.on(.now).totals.kcal,
                     remainingProtein: (planStore.plan?.proteinTarget ?? 120) - meals.on(.now).totals.protein
                 ) { analysis, text in
                     let t = analysis.total
@@ -241,6 +242,7 @@ struct QuickAddView: View {
                                 carbs: t.carbs, fat: t.fat, confidence: span.shown.rawValue, items: analysis.items,
                                 origin: .text, kcalLow: span.low, kcalHigh: span.high))
                 }
+                OwnDishSection { meal in insert(meal) }.id("dishes")
                 Section(T("quick.presets")) {
                     ForEach(presets, id: \.0) { preset in
                         Button {
@@ -264,6 +266,13 @@ struct QuickAddView: View {
                     }
                     .disabled((kcal ?? 0) <= 0)
                 }
+            }
+            .onAppear {
+                // Nur für Bildschirmfotos (`-scrollTo dishes`).
+                if ScreenshotSupport.scrollTarget == "dishes" {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { reader.scrollTo("dishes", anchor: .top) }
+                }
+            }
             }
             .navigationTitle(T("quick.title"))
             .navigationBarTitleDisplayMode(.inline)

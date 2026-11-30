@@ -46,6 +46,29 @@ struct ProfileScreen: View {
                     OnboardingStore.reset()
                 }
             }
+            trainingSection(plan)
+        }
+    }
+
+    /// Trainingstage mit eigenem Ziel (Vorbild MacroFactor). Ruhetage bleiben beim Grundziel.
+    private func trainingSection(_ plan: GainPlan) -> some View {
+        Section {
+            WeekdayPicker(selected: Binding(
+                get: { Set(plan.trainingWeekdays ?? []) },
+                set: { planStore.plan?.trainingWeekdays = $0.sorted() }
+            ))
+            Stepper(value: Binding(
+                get: { plan.trainingExtraKcal ?? 0 },
+                set: { planStore.plan?.trainingExtraKcal = $0 }
+            ), in: 0...600, step: 50) {
+                LabeledContent(T("training.extra"), value: "+\((plan.trainingExtraKcal ?? 0).whole) kcal")
+            }
+        } header: {
+            Text(T("training.title"))
+        } footer: {
+            Text(plan.trainingWeekdays?.isEmpty == false && (plan.trainingExtraKcal ?? 0) > 0
+                 ? T("training.footer.on", (plan.kcalTarget + (plan.trainingExtraKcal ?? 0)).whole, plan.kcalTarget.whole)
+                 : T("training.footer.off"))
         }
     }
 
@@ -97,6 +120,7 @@ struct ProfileScreen: View {
         try? context.delete(model: WeightEntry.self)
         try? context.delete(model: BodyMeasure.self)
         try? context.delete(model: ProgressPhoto.self)
+        try? context.delete(model: OwnDish.self)
         ProgressPhotoFiles.standard.removeAll()
         try? context.save()
         GainWidgetValues.clear(GainWidget.store)
@@ -121,5 +145,36 @@ enum MealReminders {
         await Reminders.scheduleDaily(id: ids[0], hour: 13, minute: 0, title: "GainPlate", body: T("rem.lunch"))
         await Reminders.scheduleDaily(id: ids[1], hour: 19, minute: 30, title: "GainPlate", body: T("rem.dinner"))
         return true
+    }
+}
+
+/// Sieben Wochentage zum Antippen, Montag zuerst.
+struct WeekdayPicker: View {
+    @Environment(\.theme) private var theme
+    @Binding var selected: Set<Int>
+
+    /// Kalender-Wochentage (1 = Sonntag), in der Reihenfolge Montag bis Sonntag.
+    private let order = [2, 3, 4, 5, 6, 7, 1]
+
+    var body: some View {
+        HStack(spacing: 6) {
+            ForEach(order, id: \.self) { day in
+                let on = selected.contains(day)
+                Button {
+                    if on { selected.remove(day) } else { selected.insert(day) }
+                    Haptics.tick()
+                } label: {
+                    Text(Calendar.current.veryShortWeekdaySymbols[day - 1])
+                        .font(.subheadline.weight(.semibold))
+                        .frame(maxWidth: .infinity, minHeight: 36)
+                        .background(on ? AnyShapeStyle(theme.accent) : AnyShapeStyle(theme.accent.opacity(0.1)), in: Circle())
+                        .foregroundStyle(on ? AnyShapeStyle(Color.white) : AnyShapeStyle(theme.accent))
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Calendar.current.weekdaySymbols[day - 1])
+                .accessibilityAddTraits(on ? .isSelected : [])
+            }
+        }
+        .padding(.vertical, 4)
     }
 }

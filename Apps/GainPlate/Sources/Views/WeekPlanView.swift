@@ -29,7 +29,8 @@ struct WeekPlanView: View {
     }
 
     private var plan: WeekPlan {
-        WeekPlan.make(kcalTarget: planStore.plan?.kcalTarget ?? 2500, appetite: planStore.plan?.appetite, swaps: swaps)
+        WeekPlan.make(kcalTarget: planStore.plan?.kcalTarget ?? 2500, appetite: planStore.plan?.appetite, swaps: swaps,
+                      targetOn: planStore.plan.map { p in { (date: Date) -> Double in p.kcalTarget(on: date) } })
     }
 
     private func swap(_ dish: PlanDish, dayIndex: Int, plan: WeekPlan) {
@@ -92,9 +93,9 @@ struct WeekPlanView: View {
                     }
                     // Alltagssprache in ruhigem Grau statt „×0,9“ in Warnfarbe (Urteil Runde 1, Punkt 3).
                     if day.factor < 1 {
-                        Text(T("week.factor.smaller", (planStore.plan?.kcalTarget ?? 2500).whole)).font(.caption).foregroundStyle(.secondary)
+                        Text(T("week.factor.smaller", day.target.whole)).font(.caption).foregroundStyle(.secondary)
                     } else if day.factor > 1 {
-                        Text(T("week.factor.bigger", (planStore.plan?.kcalTarget ?? 2500).whole)).font(.caption).foregroundStyle(.secondary)
+                        Text(T("week.factor.bigger", day.target.whole)).font(.caption).foregroundStyle(.secondary)
                     }
                     ForEach(day.dishes) { dish in
                         dishRow(dish, day: day, dayIndex: index, plan: plan)

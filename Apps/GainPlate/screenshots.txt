@@ -5,6 +5,7 @@
 4b-portion -shotStage 2 -seedDemo YES -shotScan YES -shotPortion 1.5
 4c-erinnerung -shotStage 2 -seedDemo YES -shotScan YES -shotReminderAsk YES
 3c-ohne-foto -shotStage 2 -seedDemo YES -showQuickAdd YES
+3h-meine-gerichte -shotStage 2 -seedDemo YES -showQuickAdd YES -scrollTo dishes
 3d-mahlzeiten -shotStage 2 -seedDemo YES -scrollTo meals
 5-fortschritt -shotStage 2 -seedDemo YES -startTab progress
 6-profil -shotStage 2 -seedDemo YES -startTab profile
@@ -14,6 +15,7 @@
 3e-wochenplan -shotStage 2 -seedDemo YES -showWeekPlan YES -weekOpenDish YES
 5b-koerpermasse -shotStage 2 -seedDemo YES -startTab progress -scrollTo measures
 5c-fortschrittsfotos -shotStage 2 -seedDemo YES -startTab progress -scrollTo photos
+5d-woche-monat -shotStage 2 -seedDemo YES -startTab progress -scrollTo period
 3f-einkauf -shotStage 2 -seedDemo YES -showWeekPlan YES -weekTab 1
 1b-alter -shotStage 0 -shotQuestion 3
 7-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES

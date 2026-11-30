@@ -489,6 +489,8 @@ final class GainPlanTests: XCTestCase {
         let start = Date(timeIntervalSince1970: 1_796_000_000)
         let later = start.addingTimeInterval(29 * 86_400)
         XCTAssertEqual(ProgressPhotoCompare.weeks(from: start, to: later), 4)
+        XCTAssertEqual(ProgressPhotoCompare.weeks(from: start, to: start.addingTimeInterval(27 * 86_400)), 4, "27 Tage sind etwa 4 Wochen")
+        XCTAssertEqual(ProgressPhotoCompare.weeks(from: start, to: start.addingTimeInterval(2 * 86_400)), 0)
         let weights = [(date: start.addingTimeInterval(-2 * 86_400), kg: 70.0),
                        (date: start.addingTimeInterval(14 * 86_400), kg: 71.0),
                        (date: later.addingTimeInterval(86_400), kg: 72.4)]
@@ -503,5 +505,120 @@ final class GainPlanTests: XCTestCase {
         XCTAssertNotNil(GainWidgetValues.read(from: store))
         GainWidgetValues.clear(store)
         XCTAssertNil(GainWidgetValues.read(from: store))
+    }
+
+    func testTrainingDaysRaiseTheGoalAndRestDaysNeverDrop() throws {
+        var plan = GainPlan.make(from: answers(["weight": "66", "height": "182"]))
+        let base = plan.kcalTarget
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = TimeZone(identifier: "Europe/Berlin")!
+        let monday = try XCTUnwrap(cal.date(from: DateComponents(year: 2026, month: 11, day: 30, hour: 12)))
+        let tuesday = try XCTUnwrap(cal.date(byAdding: .day, value: 1, to: monday))
+        XCTAssertEqual(plan.kcalTarget(on: monday, calendar: cal), base, "ohne Trainingstage gilt überall das Grundziel")
+        plan.trainingWeekdays = [2]
+        plan.trainingExtraKcal = 250
+        XCTAssertTrue(plan.isTrainingDay(monday, calendar: cal))
+        XCTAssertEqual(plan.kcalTarget(on: monday, calendar: cal), base + 250)
+        XCTAssertEqual(plan.kcalTarget(on: tuesday, calendar: cal), base, "Ruhetag nie unter dem Grundziel")
+        plan.trainingExtraKcal = 0
+        XCTAssertFalse(plan.isTrainingDay(monday, calendar: cal))
+        // Alte gespeicherte Pläne ohne die neuen Felder lassen sich weiter lesen.
+        var old = try JSONSerialization.jsonObject(with: JSONEncoder().encode(GainPlan.make(from: answers([:])))) as! [String: Any]
+        old.removeValue(forKey: "trainingWeekdays"); old.removeValue(forKey: "trainingExtraKcal")
+        XCTAssertNoThrow(try JSONDecoder().decode(GainPlan.self, from: JSONSerialization.data(withJSONObject: old)))
+    }
+
+    func testWeekPlanFollowsTheTrainingDayGoal() {
+        let start = Date(timeIntervalSince1970: 1_796_000_000)
+        let plan = WeekPlan.make(kcalTarget: 3000, appetite: nil, start: start,
+                                 targetOn: { Calendar(identifier: .iso8601).component(.weekday, from: $0) == 2 ? 3300 : 3000 })
+        XCTAssertEqual(plan.days[0].target, 3300, "Montag ist Trainingstag")
+        XCTAssertEqual(plan.days[1].target, 3000)
+    }
+
+    @MainActor
+    func testPeriodSummaryCountsOnlyLoggedDaysAndUsesTheLowEnd() throws {
+        let ctx = try context()
+        var plan = GainPlan.make(from: answers(["weight": "66", "height": "182"]))
+        plan.kcalTarget = 2500
+        let cal = Calendar.current
+        let now = cal.date(bySettingHour: 20, minute: 0, second: 0, of: Date(timeIntervalSince1970: 1_796_000_000))!
+        func day(_ offset: Int) -> Date { cal.date(byAdding: .day, value: -offset, to: now)! }
+        var meals: [Meal] = []
+        // Gestern sicher erreicht (feste Zahlen), vorgestern nur wahrscheinlich (Spanne), vor drei Tagen darunter.
+        meals.append(Meal(date: day(1), name: "Liste", kcal: 2600, protein: 120, origin: .list))
+        meals.append(Meal(date: day(2), name: "Foto", kcal: 2600, protein: 100, confidence: "medium", origin: .photo, kcalLow: 2000, kcalHigh: 3200))
+        meals.append(Meal(date: day(3), name: "Liste", kcal: 1800, protein: 80, origin: .list))
+        // Heute noch unter Ziel: zählt nicht mit.
+        meals.append(Meal(date: day(0), name: "Liste", kcal: 500, protein: 20, origin: .list))
+        // Vor 20 Tagen: nur im Monat.
+        meals.append(Meal(date: day(20), name: "Liste", kcal: 3000, protein: 150, origin: .list))
+        meals.forEach { ctx.insert($0) }
+        let week = PeriodSummary.make(meals: meals, plan: plan, days: 7, now: now)
+        XCTAssertEqual(week.loggedDays, 3)
+        XCTAssertEqual(week.reachedDays, 1)
+        XCTAssertEqual(week.likelyDays, 1)
+        XCTAssertEqual(week.avgKcal, (2600 + 2600 + 1800) / 3, accuracy: 0.01)
+        XCTAssertTrue(week.hasEstimates)
+        let month = PeriodSummary.make(meals: meals, plan: plan, days: 30, now: now)
+        XCTAssertEqual(month.loggedDays, 4)
+        XCTAssertEqual(month.reachedDays, 2)
+    }
+
+    @MainActor
+    func testOwnDishSplitsIntoPortionsWithoutAI() throws {
+        let made = try ModelContainer(for: OwnDish.self, Meal.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        container = made
+        let ctx = made.mainContext
+        let rice = OwnDishMath.item(name: "Reis", grams: 300, kcal100: 350, protein100: 7)
+        let mince = MealItem(name: "Hackfleisch", grams: 500, kcal: 1250, protein: 100, carbs: 0, fat: 95)
+        let dish = OwnDish(name: "Chili", portions: 4, items: [rice, mince])
+        ctx.insert(dish)
+        XCTAssertEqual(dish.items.count, 2, "Zutaten bleiben gespeichert")
+        XCTAssertEqual(dish.total.kcal, 1050 + 1250, accuracy: 0.01)
+        XCTAssertEqual(dish.perPortion.kcal, 575, accuracy: 0.01)
+        let meal = dish.portionMeal()
+        XCTAssertEqual(meal.kcal, 575)
+        XCTAssertEqual(meal.protein, 30)
+        XCTAssertEqual(meal.origin, .recipe)
+        XCTAssertFalse(meal.isEstimate, "aus Zutaten gerechnet, keine KI-Schätzung")
+        XCTAssertEqual(meal.items.first?.grams, 75)
+        XCTAssertEqual(OwnDish(name: "x", portions: 0, items: []).portions, 1)
+    }
+
+    func testNutritionLabelGermanTableSkipsSubRows() {
+        let lines = ["Nährwerte", "pro 100 g", "Brennwert 1554 kJ / 368 kcal", "Fett 6,1 g",
+                     "davon gesättigte Fettsäuren 1,2 g", "Kohlenhydrate 60 g", "davon Zucker 1,1 g",
+                     "Ballaststoffe 9 g", "Eiweiß 13,5 g", "Salz 0,02 g"]
+        let v = NutritionLabel.parse(lines)
+        XCTAssertEqual(v?.kcal, 368)
+        XCTAssertEqual(v?.fat, 6.1)
+        XCTAssertEqual(v?.carbs, 60)
+        XCTAssertEqual(v?.protein, 13.5)
+    }
+
+    func testNutritionLabelEnglishWithValuesOnNextLine() {
+        let lines = ["Energy", "1680kJ/402kcal", "Fat", "21g", "of which saturates", "9.5g",
+                     "Carbohydrate", "38 g", "of which sugars", "30 g", "Protein", "14 g"]
+        let v = NutritionLabel.parse(lines)
+        XCTAssertEqual(v?.kcal, 402)
+        XCTAssertEqual(v?.fat, 21)
+        XCTAssertEqual(v?.carbs, 38)
+        XCTAssertEqual(v?.protein, 14)
+    }
+
+    func testNutritionLabelWithoutCaloriesGivesNothing() {
+        XCTAssertNil(NutritionLabel.parse(["Zutaten: Haferflocken, Salz", "Eiweiß 13 g"]))
+        XCTAssertNil(NutritionLabel.parse(["Brennwert 5000 kcal"]), "unplausibel je 100 g")
+    }
+
+    func testPlateBoostFitsTheDishAndIgnoresHiddenWords() {
+        XCTAssertEqual(PlateBoost.suggestions(for: ["Spaghetti Bolognese"]).map(\.id), ["oil", "parmesan"])
+        XCTAssertEqual(PlateBoost.suggestions(for: ["Haferflocken mit Banane"]).map(\.id), ["pb", "milk"])
+        // „Reis“ und „Eiweißshake“ enthalten „ei“, sind aber kein Ei-Gericht.
+        XCTAssertEqual(PlateBoost.suggestions(for: ["Hähnchen mit Reis"]).map(\.id), ["oil", "egg"])
+        XCTAssertEqual(PlateBoost.suggestions(for: ["Eiweißshake"]).map(\.id), ["milk", "nuts"])
+        XCTAssertEqual(PlateBoost.suggestions(for: ["2 Ei", "Toast"]).map(\.id), ["butter", "cheese"], "erste passende Regel: Brot")
+        XCTAssertEqual(PlateBoost.suggestions(for: ["Unbekannt"]).count, 2)
     }
 }
