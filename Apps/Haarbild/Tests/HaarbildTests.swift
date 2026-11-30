@@ -164,6 +164,21 @@ final class HaarbildTests: XCTestCase {
         XCTAssertEqual(context["has_previous"], "yes")
     }
 
+    /// Die Zustimmung zur KI-Auswertung wird nur im Bildschirmfoto-Werkzeug übersprungen, nie in der echten App.
+    func testCameraShotNeedsAllScreenshotArguments() throws {
+        let name = "haarbild.test.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        XCTAssertFalse(ScreenshotSupport.showCamera(defaults: defaults))
+        defaults.set(true, forKey: "shotCamera")
+        XCTAssertFalse(ScreenshotSupport.showCamera(defaults: defaults), "ohne Bildschirmfoto-Lauf nie")
+        defaults.set(true, forKey: "shotScan")
+        XCTAssertFalse(ScreenshotSupport.showCamera(defaults: defaults))
+        defaults.set(true, forKey: "shotConsent")
+        XCTAssertTrue(ScreenshotSupport.showCamera(defaults: defaults))
+        XCTAssertFalse(UserDefaults.standard.bool(forKey: "shotCamera"), "Testlauf startet ohne Bildschirmfoto-Argumente")
+    }
+
     func testDensityLevelsInWords() {
         XCTAssertEqual(DensityLevel(8), .dense)
         XCTAssertEqual(DensityLevel(6.5), .medium)
