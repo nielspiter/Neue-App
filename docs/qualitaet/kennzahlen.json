@@ -1,5 +1,5 @@
 {
- "stand": "2026-11-29 20:44 UTC",
+ "stand": "2026-11-30 11:31 UTC",
  "apps": {
   "Bauchgefuehl": {
    "gemessen": 7,
@@ -208,7 +208,7 @@
     "abgeschnitten_grosse_schrift": null,
     "ohne_beschriftung": null,
     "app_groesse_mb": null,
-    "aehnlichkeit_bild": 0.645,
+    "aehnlichkeit_bild": 0.652,
     "aehnlichkeit_text": 0.003
    }
   },
@@ -257,7 +257,7 @@
     "ohne_beschriftung": null,
     "app_groesse_mb": null,
     "aehnlichkeit_bild": 0.719,
-    "aehnlichkeit_text": 0.014
+    "aehnlichkeit_text": 0.013
    }
   },
   "Gruenteller": {
@@ -349,7 +349,7 @@
     "ohne_beschriftung": null,
     "app_groesse_mb": null,
     "aehnlichkeit_bild": 0.746,
-    "aehnlichkeit_text": 0.009
+    "aehnlichkeit_text": 0.008
    }
   },
   "Haltungscheck": {
@@ -374,7 +374,7 @@
     "ohne_beschriftung": null,
     "app_groesse_mb": null,
     "aehnlichkeit_bild": 0.746,
-    "aehnlichkeit_text": 0.012
+    "aehnlichkeit_text": 0.01
    }
   },
   "Handfest": {
@@ -410,8 +410,8 @@
     "abgeschnitten_grosse_schrift": null,
     "ohne_beschriftung": null,
     "app_groesse_mb": null,
-    "aehnlichkeit_bild": 0.703,
-    "aehnlichkeit_text": 0.0
+    "aehnlichkeit_bild": 0.758,
+    "aehnlichkeit_text": 0.008
    }
   },
   "Kartenwert": {
@@ -448,7 +448,7 @@
     "ohne_beschriftung": null,
     "app_groesse_mb": null,
     "aehnlichkeit_bild": null,
-    "aehnlichkeit_text": 0.011
+    "aehnlichkeit_text": 0.008
    }
   },
   "Ketoblick": {
@@ -760,7 +760,7 @@
     "ohne_beschriftung": null,
     "app_groesse_mb": null,
     "aehnlichkeit_bild": 0.758,
-    "aehnlichkeit_text": 0.008
+    "aehnlichkeit_text": 0.007
    }
   },
   "Verkaufsklar": {
@@ -832,8 +832,8 @@
     "abgeschnitten_grosse_schrift": null,
     "ohne_beschriftung": null,
     "app_groesse_mb": null,
-    "aehnlichkeit_bild": 0.734,
-    "aehnlichkeit_text": 0.006
+    "aehnlichkeit_bild": 0.758,
+    "aehnlichkeit_text": 0.005
    }
   },
   "Wiederwert": {
