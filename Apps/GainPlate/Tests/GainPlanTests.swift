@@ -434,6 +434,60 @@ final class GainPlanTests: XCTestCase {
         XCTAssertEqual(swapped.days[2].factor, WeekPlan.factor(target: 3000, base: base))
     }
 
+    /// Eiweiß wie Kalorien: zwei Foto-Schätzungen und ein Packungswert ergeben die richtige Tages-Spanne,
+    /// der Packungswert bleibt fest (Messlatte Nr. 37).
+    @MainActor
+    func testProteinRangeSumsLikeCaloriesAndPackageStaysExact() throws {
+        let ctx = try context()
+        let photo = Meal(name: "Hähnchen", kcal: 720, protein: 52, confidence: "medium", origin: .photo,
+                         kcalLow: 540, kcalHigh: 900, proteinLow: 39, proteinHigh: 65)
+        // Älterer Eintrag ohne gespeicherte Eiweiß-Spanne: aus der Stufe berechnet, wie bei den kcal.
+        let older = Meal(name: "Haferflocken", kcal: 640, protein: 40, confidence: "medium", origin: .photo, kcalLow: 480, kcalHigh: 800)
+        let package = Meal(name: "Skyr", kcal: 260, protein: 24, confidence: "high", origin: .package)
+        ctx.insert(photo); ctx.insert(older); ctx.insert(package)
+
+        XCTAssertTrue(photo.proteinIsEstimate)
+        XCTAssertEqual(photo.proteinSpan.low, 39)
+        XCTAssertEqual(photo.proteinSpan.high, 65)
+        XCTAssertTrue(photo.proteinText.contains("39"))
+        XCTAssertTrue(photo.proteinText.contains("65"))
+        let fallback = MealEstimate.proteinRange(protein: 40, confidence: .medium, mixedDish: false)
+        XCTAssertEqual(older.proteinSpan.low, fallback.low)
+        XCTAssertEqual(older.proteinSpan.high, fallback.high)
+
+        XCTAssertFalse(package.isEstimate)
+        XCTAssertFalse(package.proteinIsEstimate)
+        XCTAssertEqual(package.proteinSpan.low, 24)
+        XCTAssertEqual(package.proteinSpan.high, 24)
+        XCTAssertFalse([package].hasProteinEstimates)
+
+        let day = [photo, older, package]
+        XCTAssertTrue(day.hasProteinEstimates)
+        XCTAssertEqual(day.totals.protein, 116)
+        XCTAssertEqual(day.proteinSpan.low, 39 + fallback.low + 24)
+        XCTAssertEqual(day.proteinSpan.high, 65 + fallback.high + 24)
+
+        // Widget: gleiche Spanne, „geschafft“ erst, wenn auch das untere Ende reicht.
+        let values = GainWidgetValues(todayMeals: day, kcalTarget: 3000, proteinTarget: 120)
+        XCTAssertTrue(values.proteinEstimated)
+        XCTAssertEqual(values.proteinLow, day.proteinSpan.low)
+        XCTAssertEqual(values.proteinHigh, day.proteinSpan.high)
+        XCTAssertFalse(values.proteinReached)
+
+        // Tabelle: Eiweiß von/bis neben dem gezählten Wert.
+        let csv = DiaryExport.make(meals: [photo], weights: []).csv
+        let row = csv.split(separator: "\n")[1].split(separator: ";", omittingEmptySubsequences: false).map(String.init)
+        XCTAssertEqual(Array(row[7...9]), ["52", "39", "65"])
+
+        // Eigene Eiweißzahl gilt ohne Spanne; bestätigte Kalorien machen die ganze Mahlzeit fest.
+        photo.protein = 60; photo.proteinLow = 60; photo.proteinHigh = 60
+        XCTAssertFalse(photo.proteinIsEstimate)
+        XCTAssertEqual(photo.proteinSpan.low, 60)
+        older.confirmed = true
+        XCTAssertFalse(older.proteinIsEstimate)
+        XCTAssertFalse(day.hasProteinEstimates)
+    }
+
     func testProteinRangeUsesSameWidthAsCalories() {
         let r = MealEstimate.proteinRange(protein: 40, confidence: .medium, mixedDish: false)
         XCTAssertEqual(r.low, 30)

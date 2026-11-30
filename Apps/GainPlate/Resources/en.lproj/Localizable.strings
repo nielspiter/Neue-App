@@ -544,3 +544,14 @@
 "fill.cheesecubes" = "Cheese cubes";
 "fill.cream" = "Splash of cream in sauce, soup or coffee";
 "origin.label" = "Read from the label, please check the values";
+
+/* Eiweiß-Spanne (30.11.) */
+"protein.span" = "%1$@–%2$@ g";
+"protein.approx" = "about %@ g";
+"protein.a11y.span" = "Protein estimated, %1$@ to %2$@ g";
+"diary.proteinSpan" = "Protein about %1$@ to %2$@ of %3$@ g";
+"detail.proteinSpan" = "Protein range";
+"today.proteinSpan" = "Protein today is between %1$@ and %2$@ g.";
+"export.col.proteinLow" = "protein from";
+"export.col.proteinHigh" = "protein to";
+"share.proteinEstimated" = "protein, estimated";

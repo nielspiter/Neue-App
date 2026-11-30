@@ -396,7 +396,8 @@ struct MealResultView: View {
 
     private func renderShare() {
         let card = ShareCardView(image: image, title: name.isEmpty ? analysis.mealName : name,
-                                 kcalText: "\(range.low.whole)–\(range.high.whole)", protein: scaled.protein, theme: theme)
+                                 kcalText: "\(range.low.whole)–\(range.high.whole)",
+                                 proteinText: T("protein.span", proteinRange.low.whole, proteinRange.high.whole), theme: theme)
         if let uiImage = ShareImage.render(card) {
             shareImage = Image(uiImage: uiImage)
         }
@@ -421,7 +422,8 @@ struct MealResultView: View {
             confidence: shownConfidence.rawValue,
             photo: ImagePrep.thumbnailJPEG(image),
             items: items,
-            origin: .photo, kcalLow: range.low, kcalHigh: range.high
+            origin: .photo, kcalLow: range.low, kcalHigh: range.high,
+            proteinLow: proteinRange.low, proteinHigh: proteinRange.high
         )
         context.insert(meal)
         // Zugaben als eigene Einträge aus der festen Liste: genaue Zahlen, die Spanne des Fotos bleibt, wie sie ist.
@@ -456,7 +458,8 @@ struct ShareCardView: View {
     let title: String
     /// Spanne wie im Ergebnis: auch geteilt wird eine Schätzung nicht zur festen Zahl (Messlatte Nr. 37).
     let kcalText: String
-    let protein: Double
+    /// Eiweiß ebenso als Spanne („38–66 g“).
+    let proteinText: String
     let theme: Theme
 
     var body: some View {
@@ -477,8 +480,9 @@ struct ShareCardView: View {
                     Text(T("share.kcalEstimated")).font(.caption.weight(.semibold))
                 }
                 VStack {
-                    Text("\(protein.whole) g").font(.system(size: 40, weight: .heavy, design: theme.fontDesign))
-                    Text(T("macro.protein")).font(.caption.weight(.semibold))
+                    Text(proteinText).font(.system(size: 34, weight: .heavy, design: theme.fontDesign))
+                        .minimumScaleFactor(0.6).lineLimit(1)
+                    Text(T("share.proteinEstimated")).font(.caption.weight(.semibold))
                 }
             }
             Text("GainPlate").font(.system(.footnote, design: theme.fontDesign, weight: .bold)).opacity(0.8)

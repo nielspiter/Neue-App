@@ -53,6 +53,11 @@ enum MealEstimate {
         return (r.low, r.high, shown(c, mixedDish: analysis.mixedDish))
     }
 
+    /// Eiweiß-Spanne für eine Antwort der KI (Foto oder Text), gleiche Regel wie im Foto-Ergebnis.
+    static func proteinSpan(for analysis: MealAnalysis) -> (low: Double, high: Double) {
+        proteinRange(protein: analysis.total.protein, confidence: Confidence(analysis.confidence), mixedDish: analysis.mixedDish)
+    }
+
     /// Gespeichert und angezeigt wird der wahrscheinlichste Wert, auf 10 kcal gerundet (keine Scheingenauigkeit).
     static func rounded(_ kcal: Double) -> Double { (kcal / 10).rounded() * 10 }
 }

@@ -9,3 +9,7 @@
 "widget.reached" = "Daily goal reached";
 "widget.protein" = "Protein: %@ g to go";
 "widget.protein.done" = "Protein done";
+
+/* Eiweiß-Spanne (30.11.) */
+"widget.protein.span" = "Protein: %1$@–%2$@ g to go";
+"widget.protein.approx" = "Protein: about %@ g to go";

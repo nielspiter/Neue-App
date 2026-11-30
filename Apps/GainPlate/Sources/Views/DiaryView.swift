@@ -42,7 +42,10 @@ struct DiaryView: View {
                                                 }
                                                 .frame(maxWidth: .infinity, alignment: .leading)
                                             }
-                                            KcalValue(meal: meal)
+                                            VStack(alignment: typeSize >= .xxLarge ? .leading : .trailing, spacing: 2) {
+                                                KcalValue(meal: meal)
+                                                ProteinValue(meal: meal)
+                                            }
                                         }
                                     }
                                     .swipeActions(edge: .leading) {
@@ -108,7 +111,12 @@ struct DiaryView: View {
                     let span = meals.kcalSpan
                     Text(T("diary.eaten", span.low.whole, span.high.whole, totals.kcal.whole))
                 }
-                Text(T("diary.protein", totals.protein.whole, plan.proteinTarget.whole))
+                if meals.hasProteinEstimates {
+                    let protein = meals.proteinSpan
+                    Text(T("diary.proteinSpan", protein.low.whole, protein.high.whole, plan.proteinTarget.whole))
+                } else {
+                    Text(T("diary.protein", totals.protein.whole, plan.proteinTarget.whole))
+                }
             }
             .font(.footnote)
             .foregroundStyle(.secondary)
@@ -140,6 +148,10 @@ struct MealDetailView: View {
                     LabeledContent(T("detail.span"), value: T("kcal.span", span.low.whole, span.high.whole))
                         .monospacedDigit()
                 }
+                if meal.proteinIsEstimate {
+                    LabeledContent(T("detail.proteinSpan"), value: meal.proteinText)
+                        .monospacedDigit()
+                }
             } header: {
                 Text(T("detail.origin"))
             } footer: {
@@ -152,7 +164,11 @@ struct MealDetailView: View {
                     get: { meal.kcal },
                     set: { meal.kcal = $0; meal.confirmed = true }
                 ), unit: "kcal")
-                numberRow(T("macro.protein"), value: $meal.protein, unit: "g")
+                // Eigene Eiweißzahl gilt ohne Spanne: beide Enden auf den neuen Wert.
+                numberRow(T("macro.protein"), value: Binding(
+                    get: { meal.protein },
+                    set: { meal.protein = $0; meal.proteinLow = $0; meal.proteinHigh = $0 }
+                ), unit: "g")
                 numberRow(T("macro.carbs"), value: $meal.carbs, unit: "g")
                 numberRow(T("macro.fat"), value: $meal.fat, unit: "g")
                 DatePicker(T("detail.time"), selection: $meal.date)
@@ -238,9 +254,10 @@ struct QuickAddView: View {
                 ) { analysis, text in
                     let t = analysis.total
                     let span = MealEstimate.span(for: analysis)
+                    let protein = MealEstimate.proteinSpan(for: analysis)
                     insert(Meal(name: analysis.mealName.isEmpty ? text : analysis.mealName, kcal: MealEstimate.rounded(t.kcal), protein: t.protein,
                                 carbs: t.carbs, fat: t.fat, confidence: span.shown.rawValue, items: analysis.items,
-                                origin: .text, kcalLow: span.low, kcalHigh: span.high))
+                                origin: .text, kcalLow: span.low, kcalHigh: span.high, proteinLow: protein.low, proteinHigh: protein.high))
                 }
                 OwnDishSection { meal in insert(meal) }.id("dishes")
                 Section(T("quick.presets")) {
@@ -330,6 +347,20 @@ struct KcalValue: View {
             }
         }
         .fixedSize()
+    }
+}
+
+/// Eiweiß einer Mahlzeit kurz: „ca. 52 g Eiweiß“ bei einer Schätzung, sonst die feste Zahl (Messlatte Nr. 37).
+struct ProteinValue: View {
+    @Environment(\.theme) private var theme
+    let meal: Meal
+
+    var body: some View {
+        Text("\(meal.proteinCompact) \(T("macro.proteinShort"))")
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(theme.accent)
+            .monospacedDigit()
+            .accessibilityLabel(meal.proteinIsEstimate ? T("protein.a11y.span", meal.proteinSpan.low.whole, meal.proteinSpan.high.whole) : "\(meal.protein.whole) g \(T("macro.proteinShort"))")
     }
 }
 

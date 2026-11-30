@@ -21,14 +21,20 @@ final class Meal {
     /// Spanne der KI-Schätzung, wie im Ergebnis gezeigt (0/0 = keine gespeichert, dann aus der Stufe berechnet).
     var kcalLow: Double = 0
     var kcalHigh: Double = 0
+    /// Spanne des Eiweißes, gleich gebaut wie bei den Kalorien (0/0 = keine gespeichert, dann aus der Stufe berechnet).
+    /// Hat der Nutzer das Eiweiß selbst eingetragen, sind beide Enden gleich: dann gilt seine Zahl ohne Spanne.
+    var proteinLow: Double = 0
+    var proteinHigh: Double = 0
     /// Der Nutzer hat die Kalorien selbst eingetragen oder geändert: dann gilt sein Wert, ohne Spanne.
     var confirmed: Bool = false
 
     init(date: Date = .now, name: String, kcal: Double, protein: Double, carbs: Double = 0, fat: Double = 0, confidence: String = "manual", photo: Data? = nil, items: [MealItem] = [],
-         origin: Origin? = nil, kcalLow: Double = 0, kcalHigh: Double = 0) {
+         origin: Origin? = nil, kcalLow: Double = 0, kcalHigh: Double = 0, proteinLow: Double = 0, proteinHigh: Double = 0) {
         self.source = origin?.rawValue ?? ""
         self.kcalLow = kcalLow
         self.kcalHigh = kcalHigh
+        self.proteinLow = proteinLow
+        self.proteinHigh = proteinHigh
         self.date = date
         self.name = name
         self.kcal = kcal
@@ -88,6 +94,31 @@ extension Meal {
     var kcalText: String {
         let span = kcalSpan
         return isEstimate ? T("kcal.span", span.low.whole, span.high.whole) : "\(kcal.whole) kcal"
+    }
+
+    /// Spanne des Eiweißes in g, gleiche Regel wie bei den Kalorien; bei sicheren Werten beide Enden gleich.
+    /// Ältere Einträge ohne gespeicherte Spanne: aus der Stufe berechnet, wie `kcalSpan`.
+    var proteinSpan: (low: Double, high: Double) {
+        guard isEstimate else { return (protein, protein) }
+        if proteinHigh > 0, proteinHigh >= proteinLow { return (proteinLow, proteinHigh) }
+        return MealEstimate.proteinRange(protein: protein, confidence: Confidence(confidence), mixedDish: false)
+    }
+
+    /// Eiweiß ist geschätzt (Spanne hat zwei verschiedene Enden). Eigene Zahl des Nutzers: nein.
+    var proteinIsEstimate: Bool {
+        let span = proteinSpan
+        return span.high > span.low
+    }
+
+    /// „38–66 g“ bei einer Schätzung, sonst „52 g“ (für Einzelansicht und Teilen).
+    var proteinText: String {
+        let span = proteinSpan
+        return proteinIsEstimate ? T("protein.span", span.low.whole, span.high.whole) : "\(protein.whole) g"
+    }
+
+    /// Kurz für Zeilen: „ca. 52 g“ bei einer Schätzung, sonst „52 g“.
+    var proteinCompact: String {
+        proteinIsEstimate ? T("protein.approx", protein.whole) : "\(protein.whole) g"
     }
 
     /// Kurze Herkunft für Zeilen und Tabelle, z. B. „KI-Schätzung vom Foto · mittel“.
@@ -225,6 +256,18 @@ extension Array where Element == Meal {
             sum.high += s.high
         }
     }
+
+    /// Summe der Eiweiß-Spannen, gleiche Rechnung wie bei den Kalorien.
+    var proteinSpan: (low: Double, high: Double) {
+        reduce(into: (low: 0.0, high: 0.0)) { sum, meal in
+            let s = meal.proteinSpan
+            sum.low += s.low
+            sum.high += s.high
+        }
+    }
+
+    /// Mindestens ein geschätzter Eiweißwert dabei: Eiweiß-Summen mit „≈“ und Spanne zeigen.
+    var hasProteinEstimates: Bool { contains(where: \.proteinIsEstimate) }
 
     /// Mindestens eine unbestätigte KI-Schätzung dabei: Summen werden mit „≈“ und Spanne gezeigt.
     var hasEstimates: Bool { contains(where: \.isEstimate) }

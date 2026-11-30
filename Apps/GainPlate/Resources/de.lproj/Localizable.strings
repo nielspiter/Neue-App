@@ -544,3 +544,14 @@
 "fill.cheesecubes" = "Käsewürfel";
 "fill.cream" = "Schuss Sahne in Soße, Suppe oder Kaffee";
 "origin.label" = "Vom Etikett gelesen, bitte Werte prüfen";
+
+/* Eiweiß-Spanne (30.11.) */
+"protein.span" = "%1$@–%2$@ g";
+"protein.approx" = "ca. %@ g";
+"protein.a11y.span" = "Eiweiß geschätzt, %1$@ bis %2$@ g";
+"diary.proteinSpan" = "Eiweiß etwa %1$@ bis %2$@ von %3$@ g";
+"detail.proteinSpan" = "Spanne Eiweiß";
+"today.proteinSpan" = "Eiweiß liegt heute zwischen %1$@ und %2$@ g.";
+"export.col.proteinLow" = "Eiweiß von";
+"export.col.proteinHigh" = "Eiweiß bis";
+"share.proteinEstimated" = "Eiweiß, geschätzt";

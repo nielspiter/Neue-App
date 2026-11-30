@@ -78,7 +78,8 @@ struct TextEntrySection: View {
             Text(r.mealName).font(theme.font(.headline, weight: .semibold))
             // Gleiche Spanne und Stufe wie nach einem Foto; ins Tagebuch geht sie mit (Lehre 1 der Prüfungen).
             let span = MealEstimate.span(for: r)
-            Text("\(T("kcal.span", span.low.whole, span.high.whole)) · \(r.total.protein.whole) g \(T("macro.proteinShort"))")
+            let protein = MealEstimate.proteinSpan(for: r)
+            Text("\(T("kcal.span", span.low.whole, span.high.whole)) · \(T("protein.span", protein.low.whole, protein.high.whole)) \(T("macro.proteinShort"))")
                 .font(.subheadline.weight(.semibold).monospacedDigit())
             ConfidenceBadge(span.shown, reason: r.confidenceReason.isEmpty ? nil : r.confidenceReason)
             Label(T("origin.text", span.shown.title), systemImage: "sparkles")

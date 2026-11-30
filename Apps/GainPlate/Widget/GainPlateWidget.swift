@@ -51,7 +51,7 @@ struct RemainingProvider: TimelineProvider {
 
 extension GainWidgetValues {
     static let sample = GainWidgetValues(target: 3100, eaten: 2100, low: 1800, high: 2400, hasEstimates: true,
-                                         protein: 110, proteinTarget: 150)
+                                         protein: 110, proteinTarget: 150, proteinLow: 85, proteinHigh: 135)
 }
 
 struct RemainingView: View {
@@ -94,6 +94,21 @@ struct RemainingView: View {
         v.reached ? W("widget.reached") : W("widget.inline", remainingNumber(v))
     }
 
+    /// Eiweiß mit Spanne, solange Schätzungen drin sind („Eiweiß: noch 15–65 g“), sonst die feste Zahl.
+    private func proteinSpanText(_ v: GainWidgetValues) -> String {
+        if v.proteinReached { return W("widget.protein.done") }
+        guard v.proteinEstimated else { return W("widget.protein", number(v.proteinRemaining)) }
+        let span = v.proteinRemainingSpan
+        return W("widget.protein.span", number(span.low), number(span.high))
+    }
+
+    /// Kurz für die Sperrbildschirm-Zeile: „Eiweiß: noch ca. 40 g“ bei Schätzungen.
+    private func proteinShortText(_ v: GainWidgetValues) -> String {
+        guard v.proteinEstimated else { return W("widget.protein", number(v.proteinRemaining)) }
+        if v.proteinRemaining > 0 { return W("widget.protein.approx", number(v.proteinRemaining)) }
+        return proteinSpanText(v)
+    }
+
     private func small(_ v: GainWidgetValues) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Label("GainPlate", systemImage: "fork.knife")
@@ -117,7 +132,7 @@ struct RemainingView: View {
             }
             Spacer(minLength: 0)
             if v.proteinTarget > 0 {
-                Text(v.proteinRemaining > 0 ? W("widget.protein", number(v.proteinRemaining)) : W("widget.protein.done"))
+                Text(proteinSpanText(v))
                     .font(.caption2.weight(.medium))
                     .lineLimit(2)
             }
@@ -130,7 +145,7 @@ struct RemainingView: View {
             Label("GainPlate", systemImage: "fork.knife").font(.caption2.weight(.semibold))
             Text(inlineText(v)).font(.headline).lineLimit(1).minimumScaleFactor(0.7)
             if v.proteinTarget > 0 && !v.reached {
-                Text(W("widget.protein", number(v.proteinRemaining))).font(.caption2).lineLimit(1)
+                Text(proteinShortText(v)).font(.caption2).lineLimit(1).minimumScaleFactor(0.8)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

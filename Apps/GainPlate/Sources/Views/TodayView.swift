@@ -175,7 +175,8 @@ struct TodayView: View {
                 VStack(alignment: .leading, spacing: 12) {
                     macroRow(T("macro.kcal"), value: totals.kcal, target: kcalTarget, unit: "", color: theme.accent,
                              approx: todayMeals.hasEstimates)
-                    macroRow(T("macro.protein"), value: totals.protein, target: proteinTarget, unit: "g", color: theme.accentSecondary)
+                    macroRow(T("macro.protein"), value: totals.protein, target: proteinTarget, unit: "g", color: theme.accentSecondary,
+                             approx: todayMeals.hasProteinEstimates)
                     if let plan = planStore.plan {
                         macroRow(T("macro.carbs"), value: totals.carbs, target: plan.carbsTarget, unit: "g", color: .blue.opacity(0.7))
                         macroRow(T("macro.fat"), value: totals.fat, target: plan.fatTarget, unit: "g", color: .purple.opacity(0.7))
@@ -190,6 +191,15 @@ struct TodayView: View {
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 12)
+            }
+            // Eiweiß genauso: geschätzt heißt Spanne, nicht eine feste Zahl (Messlatte Nr. 37).
+            if todayMeals.hasProteinEstimates {
+                let protein = todayMeals.proteinSpan
+                Label(T("today.proteinSpan", protein.low.whole, protein.high.whole), systemImage: "plusminus.circle")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, todayMeals.hasEstimates ? 4 : 12)
             }
             }
         }
@@ -359,7 +369,7 @@ struct TodayView: View {
                                 VStack(alignment: .leading, spacing: 4) {
                                     Text(meal.name).font(.subheadline.weight(.semibold))
                                         .lineLimit(3).fixedSize(horizontal: false, vertical: true)
-                                    Text("\(meal.kcalText) · \(meal.protein.whole) g \(T("macro.proteinShort"))")
+                                    Text("\(meal.kcalText) · \(meal.proteinCompact) \(T("macro.proteinShort"))")
                                         .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
                                 }
                                 .frame(width: 200, alignment: .topLeading)
@@ -454,7 +464,8 @@ extension View {
         // Herkunft, Spanne und Bestätigung wandern mit: eine wiederholte Schätzung bleibt eine Schätzung.
         let copy = Meal(name: meal.name, kcal: meal.kcal, protein: meal.protein, carbs: meal.carbs, fat: meal.fat,
                         confidence: meal.confidence, photo: meal.photo, items: meal.items,
-                        origin: meal.origin, kcalLow: meal.kcalLow, kcalHigh: meal.kcalHigh)
+                        origin: meal.origin, kcalLow: meal.kcalLow, kcalHigh: meal.kcalHigh,
+                        proteinLow: meal.proteinLow, proteinHigh: meal.proteinHigh)
         copy.confirmed = meal.confirmed
         context.insert(copy)
         try? context.save()
@@ -486,7 +497,7 @@ struct MealRow: View {
                 }
                 VStack(alignment: typeSize >= .xxLarge ? .leading : .trailing, spacing: 2) {
                     KcalValue(meal: meal, emphasized: true)
-                    Text("\(meal.protein.whole) g \(T("macro.proteinShort"))").font(.caption.weight(.semibold)).foregroundStyle(theme.accent).monospacedDigit()
+                    ProteinValue(meal: meal)
                 }
             }
         }

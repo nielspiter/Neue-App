@@ -9,3 +9,7 @@
 "widget.reached" = "Tagesziel erreicht";
 "widget.protein" = "Eiweiß: noch %@ g";
 "widget.protein.done" = "Eiweiß geschafft";
+
+/* Eiweiß-Spanne (30.11.) */
+"widget.protein.span" = "Eiweiß: noch %1$@–%2$@ g";
+"widget.protein.approx" = "Eiweiß: noch ca. %@ g";
