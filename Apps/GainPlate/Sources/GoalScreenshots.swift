@@ -10,7 +10,8 @@ extension ScreenshotSupport {
     nonisolated static var showsGoalHistory: Bool { UserDefaults.standard.bool(forKey: "showGoalHistory") }
     /// `-showBudget YES`: im Profil ist „Wochenbudget“ gleich offen.
     nonisolated static var showsWeekBudget: Bool { UserDefaults.standard.bool(forKey: "showBudget") }
-    /// `-budgetPreset weekend|training`: der Beispielplan verschiebt kcal mit dieser Vorlage.
+    /// `-budgetPreset weekend`: der Beispielplan verschiebt kcal mit dieser Vorlage (eine Vorlage „Trainingstage“ gibt es
+    /// nicht mehr, Entscheidung 30.11.2026, Punkt 4; ein alter Wert „training“ bleibt ohne Wirkung).
     nonisolated static var budgetPreset: WeekBudget.Preset? {
         WeekBudget.Preset(rawValue: UserDefaults.standard.string(forKey: "budgetPreset") ?? "")
     }
@@ -34,10 +35,10 @@ extension ScreenshotSupport {
         let calendar = Calendar.current
         if let preset = budgetPreset, var plan = planStore.plan {
             let limits = WeekBudget.limits(dayBase: WeekBudget.dayBase(plan: plan))
-            let shift = WeekBudget.preset(preset, amount: 300, trainingWeekdays: plan.trainingWeekdays ?? [], limits: limits)
-            // Zuschlag und Umverteilung nie zugleich (G-29): wie in der App schaltet das Umverteilen den Zuschlag aus.
+            let shift = WeekBudget.preset(preset, amount: 300, limits: limits)
+            // Eigene Verteilung; der Trainingstag-Zuschlag bleibt oben drauf (Entscheidung 30.11.2026, Punkt 4).
             let thirtyDaysAgo = calendar.date(byAdding: .day, value: -30, to: .now) ?? .now
-            plan = TrainingBudget.settingShift(shift, on: plan, now: thirtyDaysAgo, calendar: calendar).plan
+            plan = TrainingBudget.settingShift(shift, on: plan, now: thirtyDaysAgo, calendar: calendar)
             planStore.plan = plan
         }
         if showsGoalHistory, let plan = planStore.plan {

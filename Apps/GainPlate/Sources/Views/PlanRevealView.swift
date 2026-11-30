@@ -77,6 +77,14 @@ struct PlanRevealView: View {
                         }
                         SourceNote(.calculated, source: T("plan.source"))
                             .padding(.top, 4)
+                        // Trainingserfahrung (Nr. 7): sagen, was die Antwort am Plan geändert hat.
+                        if let noteKey = TrainingExperience.planNoteKey(plan.trainingExperience, goal: plan.goal) {
+                            Label(T(noteKey), systemImage: "dumbbell")
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .padding(.top, 2)
+                        }
                     }
                 }
 

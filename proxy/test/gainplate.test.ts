@@ -95,5 +95,37 @@ test("gainplate: kleine Mengen werden ausdrücklich gezählt", () => {
   assert.match(text, /Small amounts \(snacks, single pieces, a small bowl/);
   assert.match(text, /write that count in household_measure/);
   assert.match(text, /Do not round a small amount up to a standard serving/);
-  assert.equal(recipe.version, "4");
+  assert.equal(recipe.version, "5");
+});
+
+test("gainplate: weitere Foto-Arten (Speisekarte, Packungen, Rezept) über scan_kind", () => {
+  const menu = recipe.userText({ scan_kind: "menu" }, "de");
+  assert.match(menu, /Scan kind: menu/);
+  assert.match(menu, /only suggestions/);
+  const products = recipe.userText({ scan_kind: "products" }, "de");
+  assert.match(products, /each distinct product as its own item/);
+  const text = recipe.userText({ scan_kind: "recipe", input: "text", description: "Chili für 4" }, "de");
+  assert.match(text, /WHOLE recipe/);
+  assert.match(text, /No photo is attached/);
+  assert.match(text, /Chili für 4/);
+  // Ohne Art bleibt der Teller wie bisher.
+  assert.match(recipe.userText({}, "de"), /^Estimate this meal\./);
+  assert.match(recipe.userText({ scan_kind: "unbekannt" }, "de"), /^Estimate this meal\./);
+  assert.match(recipe.system("de"), /follow the rules for that scan kind/);
+  const schema = recipe.schema as any;
+  assert.ok(schema.required.includes("servings"));
+});
+
+test("gainplate: Portionen nur beim Rezept, begrenzt auf 1 bis 20", () => {
+  const item = { name: "Reis", grams: 300, kcal: 0, protein_g: 7, carbs_g: 80, fat_g: 1 };
+  const plate = finalizeMeal({ is_food: true, items: [{ ...item }], total: {}, servings: 4 }, {}) as any;
+  assert.equal(plate.servings, 1);
+  const recipeOut = finalizeMeal({ is_food: true, items: [{ ...item }], total: {}, servings: 4.4 }, { scan_kind: "recipe" }) as any;
+  assert.equal(recipeOut.servings, 4);
+  const big = finalizeMeal({ is_food: true, items: [{ ...item }], total: {}, servings: 80 }, { scan_kind: "recipe" }) as any;
+  assert.equal(big.servings, 20);
+  const none = finalizeMeal({ is_food: true, items: [{ ...item }], total: {} }, { scan_kind: "recipe" }) as any;
+  assert.equal(none.servings, 1);
+  const menu = finalizeMeal({ is_food: true, items: [{ ...item }], total: {}, confidence: "high", size_anchor: "Teller" }, { scan_kind: "menu" }) as any;
+  assert.equal(menu.confidence, "medium");
 });

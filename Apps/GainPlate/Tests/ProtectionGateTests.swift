@@ -78,7 +78,7 @@ final class ProtectionGateTests: XCTestCase {
         }
         XCTAssertTrue(ProtectionGate.tolerableFirst(state))
         XCTAssertFalse(ProtectionGate.allowsDrinkPrompts(state))
-        for action in GateAction.allCases where action != .stepsInExpenditure {
+        for action in GateAction.allCases {
             XCTAssertTrue(ProtectionGate.mayTrigger(action, state), action.rawValue)
         }
     }
@@ -131,11 +131,13 @@ final class ProtectionGateTests: XCTestCase {
                        .enableBeforeAfter, .enableWaterGoal, .enableStepGoal, .upgradePlate, .highFilter, .endFewNumbers] {
             XCTAssertFalse(ProtectionGate.mayTrigger(action, state), action.rawValue)
         }
-        // Schritte in der Verbrauchsrechnung sind offen (121): nie.
+        // Schritte in der Verbrauchsrechnung (121) und Definieren (Punkt 9): entschieden, im Schutzfall nie.
         for state in GateState.allCombinations {
-            XCTAssertFalse(ProtectionGate.mayTrigger(.stepsInExpenditure, state))
+            XCTAssertEqual(ProtectionGate.mayTrigger(.stepsInExpenditure, state), !state.protection)
+            XCTAssertEqual(ProtectionGate.mayTrigger(.startDefine, state), !state.protection)
+            XCTAssertEqual(ProtectionGate.shows(.defineMode, state), !state.protection)
         }
-        for action in GateAction.allCases where action != .stepsInExpenditure {
+        for action in GateAction.allCases {
             XCTAssertTrue(ProtectionGate.mayTrigger(action, .normal), action.rawValue)
         }
     }
@@ -214,9 +216,18 @@ final class ProtectionGateTests: XCTestCase {
             XCTAssertNotEqual(route.status, .open, route.id)
             XCTAssertTrue(route.screen.isVisible, route.key)
         }
-        XCTAssertTrue(FunctionRoute.isOpen("153"), "Serien sind offen")
-        XCTAssertTrue(FunctionRoute.isOpen("119"))
-        XCTAssertFalse(ScreenID.profileName.isVisible)
+        // Entscheidung 30.11.2026: keine Funktion mehr „Entscheidung offen“ außer den Wegen d und dem Rezeptlink.
+        XCTAssertFalse(FunctionRoute.isOpen("153"))
+        XCTAssertTrue(FunctionRoute.isDecidedWithoutControl("153"), "Serien: im Kalender, ohne eigenen Schalter")
+        XCTAssertTrue(FunctionRoute.isDecidedWithoutControl("119"))
+        XCTAssertTrue(FunctionRoute.isLater("155"))
+        XCTAssertFalse(FunctionRoute.all.contains { $0.id == "155" }, "später: keine Zeile")
+        for id in ["121", "122"] {
+            XCTAssertFalse(FunctionRoute.isOpen(id), id)
+            XCTAssertTrue(FunctionRoute.all.contains { $0.id == id }, "sichtbarer Schalter: \(id)")
+        }
+        XCTAssertTrue(ScreenID.profileName.isVisible)
+        XCTAssertTrue(ScreenID.logSettings.isVisible)
         // Jede Seite hat eine Bildschirm-ID, und eine ID führt zurück zur Seite.
         for page in SettingsPage.allCases where page != .program && page != .trackedMeasures {
             XCTAssertEqual(SettingsPage.page(for: page.screen), page, page.rawValue)

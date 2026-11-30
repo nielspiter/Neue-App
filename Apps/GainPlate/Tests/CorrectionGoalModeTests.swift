@@ -223,27 +223,27 @@ final class CorrectionGoalModeTests: XCTestCase {
         XCTAssertEqual(preview.deltaKcal, 0)
     }
 
-    func testTrainingExtraAndRedistributionAreExclusive() throws {
+    /// Entscheidung 30.11.2026 (4): Der Trainingstag ist nur ein Zuschlag oben drauf. Eine selbst gewählte
+    /// Wochenverteilung bleibt daneben bestehen; keins schaltet das andere aus.
+    func testTrainingExtraIsOnTopAndIndependentOfWeekShift() throws {
         var p = plan()
         p.trainingWeekdays = [2, 4]
         p.trainingExtraKcal = 250
         XCTAssertTrue(TrainingBudget.extraActive(p))
-        // Umverteilen an: Zuschlag geht auf 0, mit Hinweis.
-        let shifted = TrainingBudget.settingShift(WeekBudget.zero(), on: p)
-        XCTAssertTrue(shifted.turnedOffExtra)
-        XCTAssertFalse(TrainingBudget.extraActive(shifted.plan))
-        XCTAssertTrue(TrainingBudget.shiftActive(shifted.plan))
-        // Zuschlag wieder an: Umverteilen geht aus, mit Hinweis.
-        let extra = TrainingBudget.settingExtra(200, on: shifted.plan)
-        XCTAssertTrue(extra.turnedOffShift)
-        XCTAssertNil(extra.plan.weekShift)
-        XCTAssertTrue(TrainingBudget.extraActive(extra.plan))
-        // Ohne Konflikt kein Hinweis.
-        XCTAssertFalse(TrainingBudget.settingExtra(300, on: p).turnedOffShift)
-        // Ältere Pläne mit beidem: es gilt nur der Zuschlag.
-        var both = p
-        both.weekShift = [0, -100, 100, 0, 0, 0, 0]
-        XCTAssertEqual(both.budgetShift(on: .now), 0)
+        // Wochenverteilung an: Zuschlag bleibt.
+        let shifted: GainPlan = TrainingBudget.settingShift(WeekBudget.zero(), on: p)
+        XCTAssertTrue(TrainingBudget.extraActive(shifted))
+        XCTAssertTrue(TrainingBudget.shiftActive(shifted))
+        // Zuschlag ändern: Wochenverteilung bleibt.
+        let extra: GainPlan = TrainingBudget.settingExtra(200, on: shifted)
+        XCTAssertNotNil(extra.weekShift)
+        XCTAssertEqual(extra.trainingExtraKcal, 200)
+        // Trainingstage ändern: Wochenverteilung bleibt.
+        let days: GainPlan = TrainingBudget.settingWeekdays([6, 2], on: extra)
+        XCTAssertEqual(days.trainingWeekdays, [2, 6])
+        XCTAssertNotNil(days.weekShift)
+        // Keine Vorlage „Training“ mehr: Vorlagen sind nur Wochenende und gleichmäßig.
+        XCTAssertEqual(Set(WeekBudget.presets), [.weekend, .even])
     }
 
     func testTrainingDayNeverReducesOtherDaysWhenGaining() throws {
@@ -254,9 +254,10 @@ final class CorrectionGoalModeTests: XCTestCase {
             let date = try XCTUnwrap(Calendar.current.date(byAdding: .day, value: offset, to: .now))
             XCTAssertGreaterThanOrEqual(p.kcalTarget(on: date), p.kcalTarget)
         }
-        XCTAssertFalse(WeekBudget.availablePresets(plan: p).contains(.training))
+        // Training verteilt die Woche nie um: ohne eigene Wochenverteilung keine Verschiebung.
+        XCTAssertNil(p.weekShift)
         let held = GoalModes.startMaintaining(p, maintenanceKcal: 2700)
-        XCTAssertTrue(WeekBudget.availablePresets(plan: held).contains(.training))
+        XCTAssertNil(held.weekShift)
     }
 
     // MARK: G-30 Nährwerte sichern und summieren

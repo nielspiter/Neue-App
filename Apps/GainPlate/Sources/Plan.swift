@@ -63,6 +63,14 @@ struct GainPlan: Codable, Equatable {
     /// Grundziel zu Beginn des Haltens: Hat der Wochen-Abgleich es beim Halten verschoben, geht der Überschuss danach
     /// vom neuen Erhalt aus.
     var maintainStartKcal: Double? = nil
+    /// Definieren (Entscheidung 30.11.2026, Punkt 9): Ende der begrenzten Zeit und Abstand unter dem Erhalt in kcal
+    /// (höchstens `DefineRules.maxDeficit`). Beide `nil` außerhalb des Definierens.
+    var defineUntil: Date? = nil
+    var defineDeficit: Double? = nil
+    /// Untergrenze (MacroFactor Nr. 12): Stufe (`KcalFloor`) als Text; `nil` = Standard (1,2 × Grundumsatz).
+    var kcalFloorLevel: String? = nil
+    /// Trainingserfahrung aus dem Fragebogen (Nr. 7, `TrainingExperience`); `nil` bei älteren Plänen.
+    var trainingExperience: String? = nil
 
     /// Tagesziel für ein Datum: je nach Programmstil, im geführten Stil Grundziel plus Trainingstag-Zuschlag.
     func kcalTarget(on date: Date, calendar: Calendar = .current) -> Double {
@@ -134,27 +142,34 @@ struct GainPlan: Codable, Equatable {
         let training = answers.int("trainingDays") ?? 3
         let factor = activity + (training >= 4 ? 0.05 : 0)
 
-        let surplus: Double
-        let weekly: Double
+        let baseSurplus: Double
+        let baseWeekly: Double
         switch goal {
-        case .muscle: surplus = 300; weekly = 0.25
-        case .gain: surplus = 450; weekly = 0.4
-        case .both: surplus = 375; weekly = 0.3
+        case .muscle: baseSurplus = 300; baseWeekly = 0.25
+        case .gain: baseSurplus = 450; baseWeekly = 0.4
+        case .both: baseSurplus = 375; baseWeekly = 0.3
         }
+        // Trainingserfahrung (Nr. 7): ändert sichtbar Eiweiß je kg und, beim Muskelaufbau, Überschuss und Tempo.
+        let experience: TrainingExperience? = TrainingExperience(rawValue: answers["trainingExperience"] ?? "")
+        let effect: TrainingExperience.Effect = TrainingExperience.effect(experience, goal: goal)
+        let surplus: Double = baseSurplus + effect.surplusDelta
+        let weekly: Double = ((baseWeekly + effect.paceDelta) * 100).rounded() / 100
         let maintenance = bmr(sex: sex, weight: weight, heightCm: height, age: age) * factor
         let kcal = ((maintenance + surplus) / 10).rounded() * 10
-        let protein = (weight * 1.8).rounded()
+        let protein = (weight * effect.proteinPerKg).rounded()
         let fat = (kcal * 0.28 / 9).rounded()
         let carbs = max(((kcal - protein * 4 - fat * 9) / 4).rounded(), 0)
         let bmi = GainPlan.bmi(weight: weight, heightCm: height)
         let ed = answers["edHistory"] == "yes" || answers["edHistory"] == "skip"
 
-        return GainPlan(
+        var plan = GainPlan(
             goal: goal, sex: sex, age: age, heightCm: height, startWeight: weight, targetWeight: target,
             activityFactor: factor, kcalTarget: kcal, proteinTarget: protein, carbsTarget: carbs, fatTarget: fat,
             weeklyGainKg: weekly, startDate: now, lowBMI: bmi < 17.5, edCaution: ed,
             appetite: answers["appetite"]
         )
+        plan.trainingExperience = experience?.rawValue
+        return plan
     }
 }
 
@@ -181,7 +196,8 @@ final class PlanStore {
 
     init() {
         if let data = UserDefaults.standard.data(forKey: Self.key) {
-            plan = try? JSONDecoder().decode(GainPlan.self, from: data)
+            // Schutz schlägt frühere Einstellungen (V3): im Schutzfall endet ein Definieren schon beim Laden.
+            plan = GoalModes.leavingDefineIfProtected(try? JSONDecoder().decode(GainPlan.self, from: data))
         }
         previous = plan
         ready = true
@@ -191,7 +207,9 @@ final class PlanStore {
     /// Verlauf kommt mit der Sicherung.
     func reloadFromStorage() {
         ready = false
-        plan = UserDefaults.standard.data(forKey: Self.key).flatMap { try? JSONDecoder().decode(GainPlan.self, from: $0) }
+        let loaded: GainPlan? = UserDefaults.standard.data(forKey: Self.key).flatMap { try? JSONDecoder().decode(GainPlan.self, from: $0) }
+        // Auch eingelesene Einstellungen: im Schutzfall kein Definieren (V3).
+        plan = GoalModes.leavingDefineIfProtected(loaded)
         previous = plan
         ready = true
     }

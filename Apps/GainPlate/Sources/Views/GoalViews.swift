@@ -497,7 +497,11 @@ struct GoalHistoryView: View {
         case .training:
             return T("gx.history.trainingLine")
         case .phase:
-            return GoalPhase(rawValue: r.phase ?? "") == .maintain ? T("g29.history.maintainLine") : T("g29.history.gainLine")
+            switch GoalPhase(rawValue: r.phase ?? "") ?? .gain {
+            case .maintain: return T("g29.history.maintainLine")
+            case .define: return T("dec5.history.defineLine")
+            case .gain: return T("g29.history.gainLine")
+            }
         case .lock:
             return r.locked == true ? T("g29.history.lockedLine") : T("g29.history.unlockedLine")
         case .newPlan, .restart:

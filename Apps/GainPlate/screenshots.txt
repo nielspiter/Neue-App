@@ -137,3 +137,14 @@ light
 14j-sicherung-vorschau -shotStage 0 -shotWelcome YES -shotRestore preview
 14k-sicherung-eingelesen -shotStage 2 -seedDemo YES -startTab profile -shotRestore done
 14k-suche-fastentag -shotStage 2 -seedDemo YES -startTab profile -settingsSearch Fastentag
+15a-definieren -shotStage 2 -seedDemo YES -startTab profile -showGoalMode YES
+15b-untergrenze -shotStage 2 -seedDemo YES -startTab profile -planPage goalFine -planAnchor floor
+15c-schritte-vorausdenken -shotStage 2 -seedDemo YES -startTab profile -planPage goalFine -planAnchor expenditure
+15d-training-oben-drauf -shotStage 2 -seedDemo YES -startTab profile -planPage training
+15e-eintragen-alkohol -shotStage 2 -seedDemo YES -startTab profile -adPage logSettings
+15f-dein-name -shotStage 2 -seedDemo YES -startTab profile -adPage profileName -gain.profile.name Alex
+15g-heute-anrede -shotStage 2 -seedDemo YES -gain.profile.name Alex
+15h-speisekarte-bestaetigen -shotStage 2 -seedDemo YES -showQuickAdd YES -logTab ai -shotPhotoMode menu
+15i-packungen-bestaetigen -shotStage 2 -seedDemo YES -showQuickAdd YES -logTab ai -shotPhotoMode products
+15j-rezept-pruefen -shotStage 2 -seedDemo YES -startTab profile -showMyFoods YES -ownFilter dishes -shotRecipe YES
+15k-vorher-nachher -shotStage 2 -seedDemo YES -startTab progress -progressArea body -scrollTo photos -shotBeforeAfter YES

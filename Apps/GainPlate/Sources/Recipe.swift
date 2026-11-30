@@ -190,6 +190,18 @@ enum Recipe {
                     OnboardingOption("6", title: T("q.training.6"))
                 ])
             ),
+            // Trainingserfahrung (Nr. 7, entschieden 30.11.2026): gefragt, weil die Antwort den Plan sichtbar ändert
+            // (Eiweiß je kg, beim Muskelaufbau Überschuss und Tempo; `TrainingExperience`). Der Plan nennt die Wirkung.
+            OnboardingQuestion(
+                id: "trainingExperience", title: T("dec5.q.exp.title"), subtitle: T("dec5.q.exp.sub"),
+                kind: .choice([
+                    OnboardingOption("none", title: T("dec5.q.exp.none"), subtitle: T("dec5.q.exp.none.sub")),
+                    OnboardingOption("new", title: T("dec5.q.exp.new"), subtitle: T("dec5.q.exp.new.sub")),
+                    OnboardingOption("some", title: T("dec5.q.exp.some"), subtitle: T("dec5.q.exp.some.sub")),
+                    OnboardingOption("experienced", title: T("dec5.q.exp.experienced"),
+                                     subtitle: T("dec5.q.exp.experienced.sub"))
+                ])
+            ),
             OnboardingQuestion(
                 id: "appetite", title: T("q.appetite.title"),
                 kind: .choice([

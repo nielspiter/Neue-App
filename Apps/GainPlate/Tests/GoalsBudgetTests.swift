@@ -47,7 +47,7 @@ final class GoalsBudgetTests: XCTestCase {
         var p = plan()
         p.trainingWeekdays = [2, 4, 6]
         let before = try weekTotal(p)
-        p.weekShift = WeekBudget.preset(.weekend, amount: 300, trainingWeekdays: [], limits: flatLimits())
+        p.weekShift = WeekBudget.preset(.weekend, amount: 300, limits: flatLimits())
         p.weekShiftSince = longAgo
         XCTAssertEqual(try weekTotal(p), before, accuracy: 0.5)
         // Samstag (Tag 5) bekommt 300 mehr, Dienstag (Tag 1) 120 weniger.
@@ -67,10 +67,11 @@ final class GoalsBudgetTests: XCTestCase {
         var p = plan()
         p.setStyle(.cooperative, now: longAgo)
         let before = try weekTotal(p)
-        p.weekShift = WeekBudget.preset(.training, amount: 200, trainingWeekdays: [2, 4], limits: flatLimits())
+        // Seit 30.11.2026 gibt es keine Trainings-Vorlage mehr (Training verteilt die Woche nie um).
+        p.weekShift = WeekBudget.preset(.weekend, amount: 200, limits: flatLimits())
         p.weekShiftSince = longAgo
         XCTAssertEqual(try weekTotal(p), before, accuracy: 0.5)
-        XCTAssertEqual(p.kcalTarget(on: try monday(), calendar: cal), p.kcalTarget + 200)
+        XCTAssertEqual(p.kcalTarget(on: try day(5), calendar: cal), p.kcalTarget + 200)
     }
 
     /// Ohne Verschiebung (alte Pläne) bleibt alles wie bisher.
@@ -84,7 +85,7 @@ final class GoalsBudgetTests: XCTestCase {
 
     /// Manuelles Programm, Schutzfall und Tage vor `weekShiftSince`: keine Verschiebung.
     func testShiftIgnoredInManualProtectionAndBeforeStart() throws {
-        let shift = WeekBudget.preset(.weekend, amount: 300, trainingWeekdays: [], limits: flatLimits())
+        let shift = WeekBudget.preset(.weekend, amount: 300, limits: flatLimits())
         var manual = plan()
         manual.setStyle(.manual, now: longAgo)
         manual.weekShift = shift
@@ -124,7 +125,7 @@ final class GoalsBudgetTests: XCTestCase {
         var base = Array(repeating: 3000.0, count: 7)
         base[1] = 1700 // Montag
         let limits = WeekBudget.limits(dayBase: base)
-        let shifts = WeekBudget.preset(.weekend, amount: 600, trainingWeekdays: [], limits: limits)
+        let shifts = WeekBudget.preset(.weekend, amount: 600, limits: limits)
         XCTAssertEqual(shifts.reduce(0, +), 0)
         XCTAssertGreaterThanOrEqual(base[1] + shifts[1], WeekBudget.minDayKcal)
         XCTAssertEqual(shifts[6], 600)
@@ -138,7 +139,7 @@ final class GoalsBudgetTests: XCTestCase {
         let back = try JSONDecoder().decode(GainPlan.self, from: Data(json.utf8))
         XCTAssertNil(back.weekShift)
         var shifted = plan()
-        shifted.weekShift = WeekBudget.preset(.weekend, amount: 300, trainingWeekdays: [], limits: flatLimits())
+        shifted.weekShift = WeekBudget.preset(.weekend, amount: 300, limits: flatLimits())
         let again = try JSONDecoder().decode(GainPlan.self, from: JSONEncoder().encode(shifted))
         XCTAssertEqual(again.weekShift, shifted.weekShift)
     }

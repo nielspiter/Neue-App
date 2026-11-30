@@ -22,7 +22,7 @@ struct AppDataScreen: View {
     @State private var sheetPage: SettingsPage?
 
     /// Gruppen von „App und Daten“, die GainPlate selbst füllt (das Abo kommt aus dem Kern).
-    private let groups: [SettingsIndex.Area] = [.help, .reminders, .connections, .display, .data]
+    private let groups: [SettingsIndex.Area] = [.help, .reminders, .connections, .display, .logging, .data]
 
     private var audience: SettingsAudience { SettingsAudience.current(plan: planStore.plan) }
 
@@ -175,6 +175,9 @@ struct AppDataScreen: View {
         // F7–F9: Mahlzeitenplätze, Nährstoffziele mit Verlauf, angeheftete Nährstoffe, Wahl im Willkommen.
         storedKeys += [MealSlots.storageKey, NutrientTargets.storageKey, NutrientTargets.historyKey, NutrientPins.storageKey,
                        FirstStart.chosenKey]
+        // Entscheidung 30.11.2026: Profilname, gemerkter Schritte-Schnitt und die Alkohol-Schalter.
+        storedKeys += [ProfileName.storageKey, StepsActivity.averageKey, StepsActivity.averageDateKey,
+                       NutrientPrefs.alcoholFieldKey, NutrientPrefs.alcoholShownKey]
         RestoreNotice.clear()
         storedKeys.forEach { UserDefaults.standard.removeObject(forKey: $0) }
         planStore.plan = nil
@@ -267,6 +270,9 @@ struct SettingsDestination: View {
         case .diarySum: DaySummarySheet(day: Calendar.current.startOfDay(for: .now))
         case .dataSheet: DataSheetView()
         case .restore: BackupImportFlow(mode: .running)
+        // Entschieden 30.11.2026: Profilname (34) und Eintrage-Einstellungen mit dem Alkohol-Schalter (33).
+        case .profileName: ProfileNameView()
+        case .logSettings: LogSettingsView()
         }
     }
 }

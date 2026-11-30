@@ -57,7 +57,8 @@ final class DataSheetTests: XCTestCase {
 
     /// Erlaubte Felder laut Datenblatt.
     private let allowedTopLevel: Set<String> = ["app", "locale", "region", "context", "images"]
-    private let allowedContext: Set<String> = ["remaining_kcal", "remaining_protein", "description", "input", "user_correction"]
+    private let allowedContext: Set<String> = ["remaining_kcal", "remaining_protein", "description", "input", "user_correction",
+                                               "scan_kind"]
     private let allowedHeaders: Set<String> = ["Content-Type", "X-App-Secret", "X-Device-Id"]
 
     private func checkAnalysisRequest(expectImages: Int, file: StaticString = #filePath, line: UInt = #line) throws -> [String: String] {
@@ -102,6 +103,20 @@ final class DataSheetTests: XCTestCase {
             let keys = Set(Recipe.analysisContext(remainingKcal: 500, remainingProtein: 20, isText: isText).keys)
             XCTAssertTrue(keys.isSubset(of: ["remaining_kcal", "remaining_protein", "input"]))
         }
+    }
+
+    func testPhotoModesSendOnlyTheirKind() async throws {
+        // Speisekarte, Packungen, Rezept (Entscheidung 30.11.2026): nur die Art, beim Text dazu `input = text`.
+        for mode in PhotoMode.allCases {
+            XCTAssertEqual(Recipe.analysisContext(mode: mode), ["scan_kind": mode.rawValue])
+            XCTAssertEqual(Recipe.analysisContext(mode: mode, isText: true), ["scan_kind": mode.rawValue, "input": "text"])
+            XCTAssertEqual(Recipe.scanConfig(mode: mode).context(), ["scan_kind": mode.rawValue])
+        }
+        let context = Recipe.analysisContext(mode: .recipe, isText: true)
+        _ = try? await client().analyze(MealAnalysis.self, text: "Chili für 4 \(UUID().uuidString)", context: context)
+        let sent = try checkAnalysisRequest(expectImages: 0)
+        XCTAssertEqual(sent["scan_kind"], "recipe")
+        XCTAssertNil(sent["remaining_kcal"])
     }
 
     func testFoodSearchSendsOnlyTermCountryAndAppName() async throws {

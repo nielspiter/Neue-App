@@ -124,7 +124,8 @@ struct PlanScreen: View {
     /// Zustand des Kopfs (B5): je Zustand eine Hauptaktion.
     private func headState(_ plan: GainPlan) -> PlanHeadState {
         PlanHeadState.make(protection: Protection(plan: plan).isActive, paused: checkSettings.isPaused(now: .now),
-                           locked: plan.isGoalLocked, maintaining: plan.isMaintaining)
+                           locked: plan.isGoalLocked, maintaining: plan.isMaintaining,
+                           defining: plan.isDefining && ProtectionGate.shows(.defineMode, gate))
     }
 
     /// Hauptaktion des Kopfs je Zustand: zunehmen/halten „Ziel ändern“, Pause „Pause beenden“, gesperrt
@@ -135,7 +136,7 @@ struct PlanScreen: View {
             switch head {
             case .protection: showHelp = true
             case .paused: endPause()
-            case .locked: open(.goalMode)
+            case .locked, .defining: open(.goalMode)
             case .gaining, .maintaining: open(.goalEditor)
             }
         } label: {
@@ -156,7 +157,7 @@ struct PlanScreen: View {
         let state: String = GoalModeText.short(plan) ?? T("plan3.head.state.gain")
         let pace: String = plan.weeklyGainKg.formatted(.number.precision(.fractionLength(0...2)))
         // Kein Fälligkeitsgefühl im Schutzfall: dort ohne Datum; zahlenarm ohne Datum (V3, Prognose).
-        let showsDate: Bool = ProtectionGate.showsNumbers(.forecast, gate) && !plan.isMaintaining && plan.weeksToGoal > 0
+        let showsDate: Bool = ProtectionGate.showsNumbers(.forecast, gate) && plan.currentPhase == .gain && plan.weeksToGoal > 0
         let numbers: Bool = ProtectionGate.showsNumbers(.planHeader, gate)
         let date: String = plan.goalDate.formatted(.dateTime.month(.wide).year())
         return Section {
@@ -179,7 +180,8 @@ struct PlanScreen: View {
                     }
                 } else {
                     // Zahlenarm (V3): Ziel in Worten.
-                    Text(T(plan.isMaintaining ? "prot4.plan.words.hold" : "prot4.plan.words.gain"))
+                    Text(T(plan.isDefining ? "dec5.plan.words.define"
+                           : (plan.isMaintaining ? "prot4.plan.words.hold" : "prot4.plan.words.gain")))
                         .font(.subheadline)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -359,6 +361,8 @@ extension ScreenshotSupport {
         if d.bool(forKey: "showHealth") { return .health }
         if d.bool(forKey: "showSources") { return .sources }
         if d.bool(forKey: "showHelpCenter") { return .helpCenter }
+        // Bilder 15e, 15f: `-adPage profileName|logSettings`.
+        if let page = appDataPageArgument { return page }
         return nil
     }
     nonisolated static var opensAppData: Bool {
@@ -392,6 +396,8 @@ extension ScreenshotSupport {
         if d.bool(forKey: "showGoalHistoryFilter") {
             return SettingsRoute(page: .goalHistory, anchor: d.string(forKey: "historyFilter"))
         }
+        // Bilder 15b–15d: `-planPage <Seite> -planAnchor <Abschnitt>`.
+        if let route = planPageRoute { return route }
         return nil
     }
 }
