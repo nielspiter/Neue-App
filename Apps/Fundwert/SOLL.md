@@ -43,6 +43,28 @@ Die Zahl sagt: Ehrlichkeit und Aufbau sind an der Oberfläche gut belegt. Sie sa
 2. Die Kernaussage ist nicht gemessen: Ob gleiche Fotos jetzt gleiche Spannen ergeben, ob ein Nachbau oder Alltagsware richtig behandelt wird, und ob die App besser ist als ChatGPT mit demselben Foto. Am Flohmarkt steht weiter groß „Schnäppchen“ bei „Wert: mittel“; das bleibt der heikelste Bildschirm.
 3. Der schwebende Knopf verdeckt in vier Fotos Inhalte. Die Bezahlseite führt Merkmal-Checkliste, Flohmarkt-Modus und Sammlung als Vorteile auf, obwohl nur die Zahl der Einschätzungen begrenzt ist, und wirbt mit „Gesamtwert“. Das Foto des Haupt-Ergebnisses ist leer.
 
+### Dritte Prüfung (2026-11-30, Sammelzweig `817c7f44`, Fassung 3.2 mit Nr. 36 bis 38)
+
+Anlass: Runde 5 nach Urteil 1 (`docs/qualitaet/gegenlesen/app-fundwert-1.md`, „Claude statt Astra“). Lauf grün, 45 Tests, 20 Bilder. Nur aus Code, Tests und Bildern, kein KI-Lauf.
+
+**Geprüfte Punktzahl (F3.2): 82,4 von 100** (vorher 74,7) · Teil A 30,5 (32 von 42) · Teil B 17,5 (7 von 8) · Eigenes Soll 34,4 (31 von 36). Getrennt: Produkt 28 von 34, Genauigkeit 4 von 8. Diese Zahl gilt. Nicht einreichbar.
+
+**Behoben und belegt**
+- Flohmarkt-Urteil: nicht mehr grün „Schnäppchen“, sondern gelb „Lohnt sich, wenn echt“ mit dem nächsten Schritt „Marke auf dem Boden fotografieren“ (Bild `4-flohmarkt-urteil`, Tests `testFleaVerdictIsGreenOnlyWithProvenAuthenticity`, `testSavedPurchaseKeepsSameVerdictAndBadge`). Das war der heikelste Bildschirm, er hält jetzt Nr. 38.
+- Nr. 37: unklarer Wert bleibt überall offen und fehlt in der Summe (`testUnclearValueNeverLooksCertainAnywhere`, `testUndeterminedStaysOpenEverywhere`).
+- Das Ergebnis-Bild ist nicht mehr leer und stimmig: „im Stil des 18. Jahrhunderts“, „Bestimmung: wahrscheinlich“, Spanne mit „geschätzte Spanne, kein fester Preis“, „Verkaufte Stücke ansehen“, Demo-Marke.
+- „Angaben ergänzen“ und „Frage zum Stück“ sind im Bild belegt. Möbel-Ergebnis mit „Im Stil von“, das Wort „Gutachten“ steht nur noch für echte Gutachten.
+- Bezahlseite ehrlich: „Begrenzt ist nur die Zahl der Einschätzungen. Sammlung, Merkmal-Checkliste, Bestandsliste und Sicherung bleiben immer gratis.“ Bei größter Schrift ist der Kaufknopf zu sehen.
+
+**Mängel**
+1. Genauigkeit: kein gültiger Lauf seit den Änderungen, Möbel nie gegen Testfotos. A10 offen, A9, A12 und A16 teilweise.
+2. Der Knopf „Stück einschätzen“ liegt in den Bildern weiter über Inhalt: auf dem Start über den Kacheln „Flohmarkt-Modus“ und „Möbel“, in der Sammlung über der Zeile „20. Jahrhundert“. Die Meldung „liegt nicht mehr über Karten“ kann ich an den Bildern nicht bestätigen. Ein Bild vom Listenende würde zeigen, ob dort nichts verdeckt bleibt (A19 teilweise).
+3. Die Begrüßung verspricht „Epoche, Stil und Hersteller erkennen, mit Marken und Signaturen“. Die App selbst sagt richtigerweise nur „im Stil von“ und „ähnelt“. Das Versprechen sollte genauso vorsichtig sein. Ein Preis steht in der Begrüßung weiter nicht (A2 teilweise).
+4. A17 nur teilweise: kein Abfang-Test `Tests/DataSheetTests.swift`.
+5. Frage: Im Reiter „Möbel“ steht oben dieselbe Summe „225–590 €, 3 Stücke“, darunter ein Bistrostuhl mit „180–340 €“. Aus den Bildern ist nicht zu sehen, ob Möbel in der Summe stecken. Nach Nr. 37 sollte dort stehen, was mitzählt.
+6. Die fertige Anfrage ans Auktionshaus ist nur durch einen Test belegt (`testAuctionInquiryIsNeutral`), kein Bild.
+
+Rechtlich offen wie bisher: Namen von Manufakturen und Herstellern im Text, Hinweis „kein Gutachten“.
 
 Quelle der Marktdaten: `docs/branche/05-besitz-zuhause.md`, Abschnitt „Fundwert“ und „Gruppenübergreifende Lehren“.
 Steckbrief: `docs/WELLE2.md`, Zeile 15. Gruppe der Messlatte: B5. Übernommen aus der Bauvorgabe `docs/soll/Fundwert.md`
