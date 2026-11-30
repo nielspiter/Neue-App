@@ -63,8 +63,11 @@ enum ScreenshotSupport {
                 let factor = [1.0, 1.2, 0.85, 1.1, 0.9, 1.25][dayOffset]
                 let kcal = (sample.3 * (dayOffset == 0 ? 1 : factor) / 10).rounded() * 10
                 let range = sample.7 == .photo ? MealEstimate.range(kcal: kcal, confidence: Confidence(sample.6), mixedDish: false) : (low: 0.0, high: 0.0)
-                context.insert(Meal(date: date, name: sample.2, kcal: kcal, protein: (sample.4 * kcal / sample.3).rounded(), carbs: kcal * 0.12, fat: kcal * 0.03,
-                                    confidence: sample.6, photo: demoPhoto(sample.5), origin: sample.7, kcalLow: range.low, kcalHigh: range.high))
+                let meal = Meal(date: date, name: sample.2, kcal: kcal, protein: (sample.4 * kcal / sample.3).rounded(), carbs: kcal * 0.12, fat: kcal * 0.03,
+                                confidence: sample.6, photo: demoPhoto(sample.5), origin: sample.7, kcalLow: range.low, kcalHigh: range.high)
+                context.insert(meal)
+                // Ein Favorit (Skyr von heute): zeigt den Stern vorn unter „Oft gegessen“.
+                if dayOffset == 0, sample.5 == "demo-skyr" { context.insert(FavoriteMeal(from: meal)) }
             }
         }
         for week in 0..<5 {

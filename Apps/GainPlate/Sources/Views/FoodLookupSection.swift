@@ -6,7 +6,17 @@ import PhotoCore
 /// Gesendet wird nur die Strichcode-Nummer bzw. der Suchbegriff (Datenblatt in APP.md).
 struct FoodLookupSection: View {
     @Environment(\.theme) private var theme
+    /// Vom Eingabefeld auf „Heute“: Suchfeld gleich mit Tastatur.
+    let focusSearch: Bool
+    /// Vom Strichcode-Knopf auf „Heute“: Strichcode-Kamera gleich offen.
+    let startScanner: Bool
     let onAdd: (FoodProduct, Double) -> Void
+
+    init(focusSearch: Bool = false, startScanner: Bool = false, onAdd: @escaping (FoodProduct, Double) -> Void) {
+        self.focusSearch = focusSearch
+        self.startScanner = startScanner
+        self.onAdd = onAdd
+    }
 
     @State private var query = ScreenshotSupport.foodSearch ?? ""
     @State private var results: [FoodProduct] = []
@@ -15,6 +25,8 @@ struct FoodLookupSection: View {
     @State private var showScanner = false
     @State private var showLabelScanner = false
     @State private var pendingLabel: NutritionLabel.Values?
+    @State private var didStart = false
+    @FocusState private var searchFocused: Bool
 
     enum LookupState: Equatable { case idle, loading, empty, notFound, offline }
 
@@ -47,6 +59,7 @@ struct FoodLookupSection: View {
             HStack {
                 Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
                 TextField(T("food.placeholder"), text: $query)
+                    .focused($searchFocused)
                     .submitLabel(.search)
                     .autocorrectionDisabled()
                     .onSubmit { Task { await search() } }
@@ -114,6 +127,16 @@ struct FoodLookupSection: View {
                 Task { await lookup(code) }
             }
             .ignoresSafeArea()
+        }
+        .onAppear {
+            // Einmal je Öffnen: gewünschten Einstieg erst zeigen, wenn das Blatt steht (sonst gehen Tastatur oder Kamera verloren).
+            guard !didStart else { return }
+            didStart = true
+            if startScanner, BarcodeScanner.isAvailable {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { showScanner = true }
+            } else if focusSearch || startScanner {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { searchFocused = true }
+            }
         }
         .task {
             // Nur Bildschirmfotos: `-foodSearch Skyr` sucht gleich los (echte Daten von Open Food Facts).

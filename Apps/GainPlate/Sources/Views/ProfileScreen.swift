@@ -122,6 +122,7 @@ struct ProfileScreen: View {
         try? context.delete(model: BodyMeasure.self)
         try? context.delete(model: ProgressPhoto.self)
         try? context.delete(model: OwnDish.self)
+        try? context.delete(model: FavoriteMeal.self)
         ProgressPhotoFiles.standard.removeAll()
         try? context.save()
         GainWidgetValues.clear(GainWidget.store)

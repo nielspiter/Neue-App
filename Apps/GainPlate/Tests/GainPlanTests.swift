@@ -642,4 +642,81 @@ final class GainPlanTests: XCTestCase {
         XCTAssertEqual(PlateBoost.suggestions(for: ["Grilled eggplant"]).map(\.id), ["milk", "nuts"])
         XCTAssertEqual(PlateBoost.suggestions(for: ["Vollkornbrot"]).map(\.id), ["butter", "cheese"])
     }
+
+    // MARK: Heute-Karte und Favoriten (30.11.)
+
+    func testSmallAppetiteSuggestsSomethingToDrinkFirst() {
+        for remaining in [150.0, 400, 900, 1600] {
+            let ideas = FillUpFood.ranked(remainingKcal: remaining, remainingProtein: 30, appetite: "hard")
+            XCTAssertEqual(ideas.first?.drinkable, true, "Lücke \(remaining)")
+            // Erst alles zum Trinken, dann der Rest.
+            let firstSolid = ideas.firstIndex { !$0.drinkable } ?? ideas.count
+            XCTAssertTrue(ideas[firstSolid...].allSatisfy { !$0.drinkable })
+            XCTAssertEqual(FillUpFood.suggestions(remainingKcal: remaining, remainingProtein: 30, appetite: "hard").first?.drinkable, true)
+        }
+        XCTAssertTrue(FillUpFood.all.filter(\.drinkable).allSatisfy(\.easy))
+        XCTAssertTrue(FillUpFood.ranked(remainingKcal: 50, remainingProtein: 0, appetite: "hard").isEmpty)
+    }
+
+    func testOtherIdeaCyclesWithoutGaps() {
+        let ideas = FillUpFood.ranked(remainingKcal: 800, remainingProtein: 20, appetite: nil)
+        XCTAssertGreaterThan(ideas.count, 1)
+        XCTAssertEqual(NextStepState.idea(ideas, index: 0), ideas[0])
+        XCTAssertEqual(NextStepState.idea(ideas, index: 1), ideas[1])
+        XCTAssertEqual(NextStepState.idea(ideas, index: ideas.count), ideas[0], "am Ende wieder vorn")
+        XCTAssertNil(NextStepState.idea([], index: 3))
+    }
+
+    func testNextStepCardStopsPushingFoodWhenReached() {
+        // Unteres Ende der Spanne reicht: erreicht.
+        XCTAssertEqual(NextStepState.make(total: 2900, low: 2800, target: 2800), .reached)
+        // Nur die Mitte reicht: wahrscheinlich erreicht.
+        XCTAssertEqual(NextStepState.make(total: 2850, low: 2500, target: 2800), .likely)
+        // Offen: Rest aus der Mitte, auf 10 kcal gerundet.
+        XCTAssertEqual(NextStepState.make(total: 1214, low: 1000, target: 2800), .open(remaining: 1590))
+        XCTAssertEqual(NextStepState.make(total: 0, low: 0, target: 2500), .open(remaining: 2500))
+    }
+
+    @MainActor
+    func testFavoriteBooksTheSavedPortionAndKeepsTheRange() throws {
+        let made = try ModelContainer(for: Meal.self, FavoriteMeal.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        container = made
+        let ctx = made.mainContext
+        let original = Meal(name: "Hähnchen mit Reis ", kcal: 750, protein: 52, carbs: 80, fat: 20, confidence: "medium",
+                            items: [MealItem(name: "Reis", grams: 200, kcal: 260, protein: 5, carbs: 56, fat: 1)],
+                            origin: .photo, kcalLow: 560, kcalHigh: 940)
+        ctx.insert(original)
+        Favorites.toggle(original, favorites: [], in: ctx)
+        let favorites = try ctx.fetch(FetchDescriptor<FavoriteMeal>())
+        XCTAssertEqual(favorites.count, 1)
+        XCTAssertTrue(Favorites.isFavorite(original, in: favorites))
+        XCTAssertEqual(favorites[0].key, "hähnchen mit reis")
+        XCTAssertTrue(favorites[0].kcalText.contains("560"))
+
+        let later = Date(timeIntervalSinceNow: 3600)
+        let copy = favorites[0].booking(date: later)
+        ctx.insert(copy)
+        XCTAssertEqual(copy.name, original.name)
+        XCTAssertEqual(copy.date, later)
+        XCTAssertEqual(copy.kcal, 750)
+        XCTAssertEqual(copy.protein, 52)
+        XCTAssertEqual(copy.carbs, 80)
+        XCTAssertEqual(copy.fat, 20)
+        XCTAssertEqual(copy.items, original.items)
+        XCTAssertEqual(copy.origin, .photo)
+        XCTAssertTrue(copy.isEstimate, "eine gemerkte Schätzung bleibt eine Schätzung")
+        XCTAssertEqual(copy.kcalSpan.low, 560)
+        XCTAssertEqual(copy.kcalSpan.high, 940)
+        XCTAssertNotEqual(copy.id, original.id)
+
+        // Rückgängig löscht nur den neuen Eintrag.
+        try ctx.save()
+        BookedEntry(copy).undo(in: ctx)
+        let left = try ctx.fetch(FetchDescriptor<Meal>())
+        XCTAssertEqual(left.map(\.id), [original.id])
+
+        // Zweites Tippen auf den Stern nimmt den Favoriten heraus.
+        Favorites.toggle(original, favorites: favorites, in: ctx)
+        XCTAssertTrue(try ctx.fetch(FetchDescriptor<FavoriteMeal>()).isEmpty)
+    }
 }

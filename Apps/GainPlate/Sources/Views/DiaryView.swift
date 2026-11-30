@@ -8,6 +8,7 @@ struct DiaryView: View {
     @Environment(\.modelContext) private var context
     @Environment(PlanStore.self) private var planStore
     @Query(sort: \Meal.date, order: .reverse) private var meals: [Meal]
+    @Query private var favorites: [FavoriteMeal]
     @Environment(\.dynamicTypeSize) private var typeSize
     let onScan: () -> Void
 
@@ -52,6 +53,9 @@ struct DiaryView: View {
                                             Label(T("meal.again"), systemImage: "arrow.counterclockwise")
                                         }
                                         .tint(theme.accent)
+                                        // Portion merken: erscheint dann mit Stern unter „Oft gegessen“ auf „Heute“.
+                                        favoriteButton(for: meal, favorites: favorites, in: context)
+                                            .tint(.yellow)
                                     }
                                 }
                                 .onDelete { offsets in
@@ -204,6 +208,12 @@ struct MealDetailView: View {
 
 /// Schnell ohne Foto eintragen (z. B. Shake oder bekanntes Produkt).
 struct QuickAddView: View {
+    /// Womit das Blatt startet: alles, Suche mit Tastatur oder gleich die Strichcode-Kamera (Eingabefeld auf „Heute“).
+    enum Start: String, Identifiable {
+        case all, search, barcode
+        var id: String { rawValue }
+    }
+
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @Environment(PlanStore.self) private var planStore
@@ -220,12 +230,17 @@ struct QuickAddView: View {
         (T("quick.preset.nuts"), 180, 6),
         (T("quick.preset.pbtoast"), 290, 11)
     ]
+    private let start: Start
+
+    init(start: Start = .all) {
+        self.start = start
+    }
 
     var body: some View {
         NavigationStack {
             ScrollViewReader { reader in
             Form {
-                FoodLookupSection { product, grams in
+                FoodLookupSection(focusSearch: start == .search, startScanner: start == .barcode) { product, grams in
                     let a = product.amount(grams: grams)
                     let item = MealItem(name: product.displayName, grams: grams, kcal: a.kcal, protein: a.protein, carbs: a.carbs, fat: a.fat)
                     // Werte von der Packung: „high“, nicht geschätzt.
