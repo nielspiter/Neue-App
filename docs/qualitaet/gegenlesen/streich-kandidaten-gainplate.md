@@ -6,7 +6,7 @@ Stand 30.11.2026 · Grundlage: `vertiefung-vollvideo-1.md`, Abschnitt „Priorit
 
 Es wollte 29 von 202 Funktionen nicht bauen. Der Grund war fast nie, dass die Bedienung unter der Menge leidet. Es waren vier andere Gründe: Die Funktion gehört zu einer Abnehm-App und nicht zu einer Zunehm-App. Sie setzt unter Druck oder zeigt Zahlen ohne Grundlage. Sie braucht ein Konto oder einen Server, den GainPlate bewusst nicht hat. Oder sie bringt aus seiner Sicht wenig und kostet Zeit vor dem Start. Den letzten Grund lassen wir nach der Vorgabe des Inhabers nicht gelten: Aufwand bestimmt die Reihenfolge, nicht den Umfang.
 
-## A. Vorschlag: wirklich weglassen oder nur in anderer Form (7)
+## A. Vorschlag: wirklich weglassen oder nur in anderer Form (8 Zeilen)
 
 | Nr. | Funktion bei MacroFactor | Begründung | Was GainPlate stattdessen bekommt |
 |---|---|---|---|
@@ -28,7 +28,7 @@ Es wollte 29 von 202 Funktionen nicht bauen. Der Grund war fast nie, dass die Be
 | 74, 75 | Etiketten und Korrekturen an eine öffentliche Datenbank melden | Bleiben lokal. Freiwilliges Melden wäre eine spätere Entscheidung des Inhabers, weil dabei Daten das Gerät verlassen. |
 | 200, 201 | Gemeinschaft, Newsletter | Hilfe in der App. Gemeinschaft und Newsletter sind Betrieb im Namen des Inhabers und seine spätere Entscheidung. |
 
-## C. Bauen und nach dem Kaskaden-Prinzip einordnen (14)
+## C. Bauen und nach dem Kaskaden-Prinzip einordnen (13)
 
 | Nr. | Funktion | Ebene | Bedingung |
 |---|---|---|---|
