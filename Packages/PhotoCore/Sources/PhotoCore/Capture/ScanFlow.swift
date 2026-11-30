@@ -48,6 +48,10 @@ public struct ScanFlowConfig {
     /// Wasserwaage in der Kamera: eine Linie zeigt die Neigung des iPhones und wird grün, wenn es gerade ist
     /// (flach gehalten: ein Ring). Für Apps, die dasselbe Motiv in Abständen fotografieren. Braucht keine Erlaubnis.
     public var showsLevel: Bool
+    /// Anderer Weg ohne Foto, als sichtbare Zeile unten auf dem Kamera-Bildschirm (z. B. „Anders eintragen") und als
+    /// Taste, wenn die Kamera verweigert oder nicht vorhanden ist. Die App schließt den Ablauf im Rückruf selbst
+    /// und öffnet ihr eigenes Blatt. `nil` = keine Zeile.
+    public var alternateEntry: AlternateEntry?
     /// Schwärzen vor dem Senden: Nach der Aufnahme zeigt der Ablauf eine Vorschau, in der Namensfelder schon
     /// überdeckt sind und der Nutzer weitere Stellen schwärzen kann. Nur das geschwärzte Foto wird gesendet
     /// und an die Ergebnisansicht gegeben. `nil` = kein Schwärzen.
@@ -70,6 +74,7 @@ public struct ScanFlowConfig {
         referenceImages: [UIImage] = [],
         autoAnalyzeAfterFirstShot: Bool = false,
         showsLevel: Bool = false,
+        alternateEntry: AlternateEntry? = nil,
         redaction: RedactionConfig? = nil,
         context: @escaping () -> [String: String] = { [:] }
     ) {
@@ -87,6 +92,7 @@ public struct ScanFlowConfig {
         self.referenceImages = Array(referenceImages.prefix(4))
         self.autoAnalyzeAfterFirstShot = autoAnalyzeAfterFirstShot
         self.showsLevel = showsLevel
+        self.alternateEntry = alternateEntry
         self.redaction = redaction
         self.context = context
     }
@@ -122,6 +128,17 @@ public struct ScanResult<Output> {
 
     public var image: UIImage { images[0] }
     public var canReanalyze: Bool { reanalysesLeft > 0 }
+}
+
+/// Anderer Weg ohne Foto auf dem Kamera-Bildschirm, z. B. „Anders eintragen".
+public struct AlternateEntry {
+    public let title: String
+    public let action: () -> Void
+
+    public init(title: String, action: @escaping () -> Void) {
+        self.title = title
+        self.action = action
+    }
 }
 
 /// Eine Auswertung ist gescheitert oder das Foto wurde abgelehnt. Die App bekommt die Fotos und den Grund,
@@ -314,6 +331,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
                         referenceImages: config.referenceImages,
                         analyzesAfterFirstShot: config.autoAnalyzeAfterFirstShot,
                         showsLevel: config.showsLevel,
+                        alternateEntry: config.alternateEntry,
                         userDescription: $userDescription,
                         onImages: { images in begin(images) },
                         onClose: close
