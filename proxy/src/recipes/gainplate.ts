@@ -7,8 +7,10 @@ export const recipe: AnalysisRecipe = {
   id: "gainplate",
   schemaName: "meal_analysis",
   /** 2: Portions-Rückfrage (household_measure, main_uncertainty). 3: Größenbezug (size_anchor). 4: kleine Mengen zählen. Siehe Apps/GainPlate/G15-HEBEL.md.
-   *  5: weitere Foto-Arten über `scan_kind` (menu, products, recipe) und Portionen eines Rezepts (servings). */
-  version: "5",
+   *  5: weitere Foto-Arten über `scan_kind` (menu, products, recipe) und Portionen eines Rezepts (servings).
+   *  6: Menge nicht sichtbar (`amount_visible` false) → „low“ mit genau einer Rückfrage, neue Rückfrage Tellergröße
+   *     (`main_uncertainty` "plate"), eigene Sicherheit fürs Eiweiß (`protein_confidence`). Nicht an Testtellern abgestimmt. */
+  version: "6",
   /** Eintragen per Text ohne Foto („2 Scheiben Brot mit Käse“), Text steht in context.description. */
   allowsTextOnly: true,
   schema: obj({
@@ -18,11 +20,16 @@ export const recipe: AnalysisRecipe = {
     items: arr(obj({ name: str, grams: num, household_measure: str, ...nutrients })),
     total: obj(nutrients),
     confidence: oneOf("low", "medium", "high"),
+    // Eigene Sicherheit fürs Eiweiß (nie höher als confidence): Eiweiß ist auf Fotos schwerer zu sehen als die Menge.
+    protein_confidence: oneOf("low", "medium", "high"),
     confidence_reason: str,
+    // false = die Menge ist auf dem Foto nicht zu sehen (verdeckt, tiefe Schüssel, Soße, Tellergröße unklar): dann "low"
+    // und genau eine Rückfrage statt einer vorgetäuschten Zahl.
+    amount_visible: bool,
     mixed_dish: bool,
     hidden_fat: oneOf("unlikely", "possible", "likely"),
-    // Die eine Rückfrage, die die App stellt: Portion, verstecktes Fett oder keine (Prüfer: höchstens eine je Teller).
-    main_uncertainty: oneOf("portion", "fat", "none"),
+    // Die eine Rückfrage, die die App stellt: Portion, Tellergröße, verstecktes Fett oder keine (höchstens eine je Teller).
+    main_uncertainty: oneOf("portion", "plate", "fat", "none"),
     // Woran die Größe gemessen wurde (Gabel, Hand, Tellerrand, Verpackung); leer = kein Bezug, dann nie "high".
     size_anchor: str,
     // Portionen eines Rezepts (scan_kind "recipe"); sonst 1.
@@ -52,12 +59,15 @@ Rules:
 - mixed_dish: true if the ingredients are mixed or covered so that single items and portions cannot be seen separately.
 - hidden_fat: how likely invisible fat is in or on the food (cooking oil, butter, cream, dressing, sauce): "likely" for fried, sauteed, creamy or dressed food; "unlikely" only for plain items like fruit, bread without spread, plain yoghurt.
 - household_measure (every item): the amount you assumed in everyday words a person can check at a glance, without grams or kcal, e.g. "about 1 cup cooked", "about palm-sized", "2 slices", "1 tablespoon", "a small bowl". It must match the grams of the item.
-- main_uncertainty: the ONE thing that most limits this estimate and that the user can answer with a single tap from memory. "portion" if the amount on the plate is the main doubt; "fat" if hidden oil, butter, cream, sauce or dressing is the main doubt; "none" if the plate is clear enough. Most ordinary plates are "none": choose "portion" or "fat" only when the answer would really change the estimate (well under half of all plates). confidence "high" always has "none".
+- main_uncertainty: the ONE thing that most limits this estimate and that the user can answer with a single tap from memory. "portion" if the amount on the plate is the main doubt (how much was served, how deep the bowl is, what is under the top layer); "plate" if the size of the plate or bowl is the main doubt (no cutlery, hand or other reference, unusual plate or bowl); "fat" if hidden oil, butter, cream, sauce or dressing is the main doubt; "none" if the plate is clear enough. Most ordinary plates are "none": choose "portion", "plate" or "fat" only when the answer would really change the estimate (well under half of all plates). confidence "high" always has "none".
+- amount_visible: false when the amount of food cannot really be seen on the photo: food hidden under other food or under a sauce, a deep bowl, pot, cup or container whose depth or filling height is unknown, stacked, wrapped or filled food (burrito, sandwich, pie), or no way to judge how big the plate or bowl is. Otherwise true: an ordinary plate or bowl where a sauce or mixed dish hides only details, but the amount can still be judged from the plate, bowl or cutlery, is amount_visible true (usually "medium"). When amount_visible is false, do not pretend: confidence is "low", confidence_reason says what cannot be seen, and main_uncertainty is exactly the one question that would help most ("portion", "plate" or "fat", never "none"). Keep the typical amount for what is visible; do not guess higher or lower to make up for what is hidden.
+- protein_confidence: how sure the protein estimate is, on its own. Protein is harder to judge on a photo than the amount: it is never higher than confidence. "low" when the protein source cannot be identified or seen (meat, fish, egg, tofu, cheese or legumes mixed into a sauce, stew, filling, minced or covered), when the dish could be made with or without a protein source, or when confidence is "low". "medium" when the protein source is visible but its amount is only roughly judged. "high" only when the protein source and its size are clearly visible.
 - Hidden fat: when main_uncertainty is "fat", do not add a guess for hidden fat to the items; the app asks the user. Otherwise the user is not asked about fat: if cooking oil, butter or dressing is likely, add the typical amount for this kind of preparation as its own item (e.g. "cooking oil", household_measure "about 1 teaspoon").
 - Never claim more than the photo shows. If you cannot see an ingredient, do not invent it.
 - Text only (no photo attached, input is "text"): estimate from the description alone with typical portions for the named amounts; if no amount is given, assume one normal portion and say so in note. confidence is never "high" without a photo and size_anchor is an empty string. mixed_dish and hidden_fat follow the described dish (e.g. "fried", "with sauce"). If the text names no food or drink, set is_food to false.
 - gain_tip: one short, friendly, practical idea to add calories or protein to this meal (e.g. "Add a glass of milk: +130 kcal, +7 g protein"). Never suggest restriction, skipping meals, compensation or anything medical. No supplements other than ordinary foods.
 - note: one short sentence on what made the estimate uncertain, or an empty string.
+- Text only: amount_visible is true when the text names amounts, otherwise false (but no question is asked for text, so main_uncertainty may stay "none").
 - Write meal_name, item names, household_measure, size_anchor, confidence_reason, gain_tip and note in ${languageName(language)}. Numbers are plain numbers without units.`,
   userText: (ctx) => {
     const kind = SCAN_KINDS[ctx.scan_kind ?? ""];
@@ -97,6 +107,15 @@ export const SCAN_KINDS: Record<string, string> = {
   ].join("\n"),
 };
 
+const LEVELS = ["low", "medium", "high"];
+
+/** Eiweiß-Stufe: gültige Angabe der KI, aber nie höher als die Stufe der Kalorien; ohne Angabe die Stufe der Kalorien. */
+export function proteinLevel(protein: unknown, confidence: unknown): string {
+  const c = LEVELS.includes(confidence as string) ? (confidence as string) : "low";
+  if (!LEVELS.includes(protein as string)) return c;
+  return LEVELS.indexOf(protein as string) <= LEVELS.indexOf(c) ? (protein as string) : c;
+}
+
 /** Getränke mit Alkohol: dort stimmt 4/4/9 nicht (Alkohol hat 7 kcal/g), die kcal der KI bleiben. */
 const ALCOHOL = /\b(beer|bier|wine|wein|sekt|prosecco|champagne|cocktail|vodka|wodka|whisk(e)?y|rum|gin|likör|liqueur|schnaps|aperol|spritz|cider|radler)\b/i;
 
@@ -119,6 +138,7 @@ export function finalizeMeal(raw: unknown, ctx: Record<string, string> = {}): un
   r.servings = ctx.scan_kind === "recipe" ? Math.min(Math.max(servings, 1), 20) : 1;
   if (!r.is_food) {
     r.main_uncertainty = "none";
+    r.protein_confidence = proteinLevel(r.protein_confidence, r.confidence);
     r.items = [];
     r.total = { kcal: 0, protein_g: 0, carbs_g: 0, fat_g: 0 };
     r.gain_tip = "";
@@ -135,11 +155,20 @@ export function finalizeMeal(raw: unknown, ctx: Record<string, string> = {}): un
     it.kcal = ALCOHOL.test(String(it.name ?? "")) ? round(it.kcal, 5) : round(fromMacros, 5);
   }
   // Ohne gültige Angabe (z. B. anderer Anbieter) entscheidet die App nach hidden_fat wie bei älteren Antworten.
-  if (!["portion", "fat", "none"].includes(r.main_uncertainty)) delete r.main_uncertainty;
+  if (!["portion", "plate", "fat", "none"].includes(r.main_uncertainty)) delete r.main_uncertainty;
+  // Teller-Foto (keine weitere Foto-Art, kein Text): Menge nicht sichtbar → „low“ (nichts vortäuschen).
+  const platePhoto = !ctx.scan_kind && ctx.input !== "text";
+  if (platePhoto && r.amount_visible === false) r.confidence = "low";
   // Ohne Größenbezug nie "high" (G-15-Hebel 2). Speisekarte und Rezept zeigen keinen Teller: nie "high".
   if (r.confidence === "high" && r.size_anchor === "") r.confidence = "medium";
   if (r.confidence === "high" && (ctx.scan_kind === "menu" || ctx.scan_kind === "recipe")) r.confidence = "medium";
   if (r.confidence === "high") r.main_uncertainty = "none";
+  // Genau eine Rückfrage bei „low“ auf dem Teller-Foto: ohne eigene Wahl die Portion (wie die App seit Fassung 2).
+  if (platePhoto && r.confidence === "low" && (r.main_uncertainty === "none" || r.main_uncertainty === undefined)) {
+    r.main_uncertainty = "portion";
+  }
+  // Eiweiß-Sicherheit: fehlt sie, gilt die Stufe der Kalorien; höher als die Kalorien geht nie.
+  r.protein_confidence = proteinLevel(r.protein_confidence, r.confidence);
   if (items.length > 0) {
     const sum = (k: string) => items.reduce((a: number, it: any) => a + (it[k] ?? 0), 0);
     r.total = { kcal: sum("kcal"), protein_g: sum("protein_g"), carbs_g: sum("carbs_g"), fat_g: sum("fat_g") };

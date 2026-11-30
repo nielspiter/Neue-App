@@ -156,3 +156,9 @@ light
 15i-packungen-bestaetigen -shotStage 2 -seedDemo YES -showQuickAdd YES -logTab ai -shotPhotoMode products
 15j-rezept-pruefen -shotStage 2 -seedDemo YES -startTab profile -showMyFoods YES -ownFilter dishes -shotRecipe YES
 15k-vorher-nachher -shotStage 2 -seedDemo YES -startTab progress -progressArea body -scrollTo photos -shotBeforeAfter YES
+17a-teller-groesse-rueckfrage -shotStage 2 -seedDemo YES -shotScan YES -shotEstimate plate
+17b-eiweiss-eigene-stufe -shotStage 2 -seedDemo YES -shotScan YES -shotEstimate protein
+17c-eintrag-eiweiss-stufe -shotStage 2 -seedDemo YES -startTab diary -shotDiary editPhoto
+17d-speisekarte-premium -shotStage 2 -seedDemo YES -shotFree YES -shotPremiumInfo menuPhoto
+17e-rezept-premium -shotStage 2 -seedDemo YES -shotFree YES -shotPremiumInfo recipeFromPhoto
+17f-vorher-nachher-zahlenarm -shotStage 2 -seedDemo YES -gain.fewNumbers YES -startTab progress -progressArea body -scrollTo photos -shotBeforeAfter YES

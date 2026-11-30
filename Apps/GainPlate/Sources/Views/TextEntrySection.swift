@@ -104,6 +104,10 @@ struct TextEntrySection: View {
             Text("\(T("kcal.span", span.low.whole, span.high.whole)) · \(T("protein.span", protein.low.whole, protein.high.whole)) \(T("macro.proteinShort"))")
                 .font(.subheadline.weight(.semibold).monospacedDigit())
             ConfidenceBadge(span.shown, reason: r.confidenceReason.isEmpty ? nil : r.confidenceReason)
+            // Eiweiß mit eigener Stufe, gleiche Regel wie nach einem Foto.
+            let proteinLevel: Confidence = MealEstimate.plateSpan(for: r).proteinShown
+            Label(T("est6.protein.level", proteinLevel.title), systemImage: proteinLevel.systemImage)
+                .font(.caption).foregroundStyle(.secondary)
             Label(T("origin.text", span.shown.title), systemImage: "sparkles")
                 .font(.caption).foregroundStyle(.secondary)
             if !r.items.isEmpty {

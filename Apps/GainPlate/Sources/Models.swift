@@ -25,6 +25,9 @@ final class Meal {
     /// Hat der Nutzer das Eiweiß selbst eingetragen, sind beide Enden gleich: dann gilt seine Zahl ohne Spanne.
     var proteinLow: Double = 0
     var proteinHigh: Double = 0
+    /// Eigene Sicherheitsstufe des Eiweißes ("low", "medium", "high"), wie im Ergebnis gezeigt. Leer = nicht gespeichert
+    /// (ältere Einträge): dann gilt die Stufe der Kalorien (`proteinLevel`).
+    var proteinConfidence: String = ""
     /// Der Nutzer hat die Kalorien selbst eingetragen oder geändert: dann gilt sein Wert, ohne Spanne.
     var confirmed: Bool = false
     /// Tag nachträglich als Summe eingetragen (Tagebuch, „Tag als Summe eintragen“): eine Zeile statt einzelner Mahlzeiten.
@@ -137,6 +140,15 @@ extension Meal {
         return proteinIsEstimate ? T("protein.span", span.low.whole, span.high.whole) : "\(protein.whole) g"
     }
 
+    /// Sicherheit des geschätzten Eiweißes: die gespeicherte eigene Stufe, nie höher als die der Kalorien; ohne
+    /// gespeicherte Stufe die der Kalorien (wie vor Rezept-Fassung 6).
+    var proteinLevel: Confidence {
+        let kcalLevel = Confidence(confidence)
+        guard !proteinConfidence.isEmpty else { return kcalLevel }
+        let own = Confidence(proteinConfidence)
+        return own.level <= kcalLevel.level ? own : kcalLevel
+    }
+
     /// Für Zeilen: gleiche Form wie die Kalorien daneben (Prüfung 30.11.), also „38–66 g“ bei einer Schätzung,
     /// sonst „52 g“. Früher „ca. 52 g“ neben einer kcal-Spanne: das sah genauer aus, als es ist.
     var proteinCompact: String { proteinText }
@@ -240,22 +252,28 @@ struct MealAnalysis: Codable, Equatable {
     var hiddenFat: String
     /// Ein kurzer Grund für die Sicherheitsstufe ("Portion gut erkennbar, Soße verdeckt den Reis").
     var confidenceReason: String
-    /// Die eine Rückfrage laut KI: "portion", "fat" oder "none"; fehlt bei älteren Antworten (dann `nil`).
+    /// Die eine Rückfrage laut KI: "portion", "plate", "fat" oder "none"; fehlt bei älteren Antworten (dann `nil`).
     var mainUncertainty: String?
     /// Größenbezug, an dem die KI die Menge gemessen hat (Gabel, Hand, Tellerrand, Verpackung); leer, wenn keiner.
     var sizeAnchor: String?
     /// Portionen eines Rezepts (80, Art „recipe“); beim Teller 1. Fehlt bei älteren Antworten (dann `nil`).
     var servings: Double?
+    /// Eigene Sicherheit fürs Eiweiß (Rezept-Fassung 6), nie höher als `confidence`. Fehlt bei älteren Antworten.
+    var proteinConfidence: String?
+    /// Ist die Menge auf dem Foto zu sehen (Rezept-Fassung 6)? `false`: verdeckt, tiefe Schüssel, Tellergröße unklar.
+    var amountVisible: Bool?
 
     enum CodingKeys: String, CodingKey {
         case isFood = "is_food", mealName = "meal_name", items, total, confidence, gainTip = "gain_tip", note
         case mixedDish = "mixed_dish", hiddenFat = "hidden_fat", confidenceReason = "confidence_reason"
         case mainUncertainty = "main_uncertainty", sizeAnchor = "size_anchor", servings
+        case proteinConfidence = "protein_confidence", amountVisible = "amount_visible"
     }
 
     init(isFood: Bool, mealName: String, items: [MealItem], total: Nutrients, confidence: String,
          gainTip: String, note: String, mixedDish: Bool = false, hiddenFat: String = "possible", confidenceReason: String = "",
-         mainUncertainty: String? = nil, sizeAnchor: String? = nil, servings: Double? = nil) {
+         mainUncertainty: String? = nil, sizeAnchor: String? = nil, servings: Double? = nil,
+         proteinConfidence: String? = nil, amountVisible: Bool? = nil) {
         self.isFood = isFood
         self.mealName = mealName
         self.items = items
@@ -269,6 +287,8 @@ struct MealAnalysis: Codable, Equatable {
         self.mainUncertainty = mainUncertainty
         self.sizeAnchor = sizeAnchor
         self.servings = servings
+        self.proteinConfidence = proteinConfidence
+        self.amountVisible = amountVisible
     }
 
     /// Neue Felder sind optional, damit ältere gespeicherte Antworten und das Demo-Ergebnis weiter lesbar sind.
@@ -287,6 +307,8 @@ struct MealAnalysis: Codable, Equatable {
         mainUncertainty = try c.decodeIfPresent(String.self, forKey: .mainUncertainty)
         sizeAnchor = try c.decodeIfPresent(String.self, forKey: .sizeAnchor)
         servings = try c.decodeIfPresent(Double.self, forKey: .servings)
+        proteinConfidence = try c.decodeIfPresent(String.self, forKey: .proteinConfidence)
+        amountVisible = try c.decodeIfPresent(Bool.self, forKey: .amountVisible)
     }
 }
 

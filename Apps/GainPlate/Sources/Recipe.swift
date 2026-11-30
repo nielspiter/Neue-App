@@ -81,9 +81,11 @@ enum Recipe {
         PaywallContent(
             headline: T("pay5.headline"),
             subheadline: T("pay5.sub"),
-            // Speisekarte und Rezept aus dem Foto (`pay5.b.menu`) erst eintragen, wenn sie gebaut sind.
+            // Speisekarte, Packungen und Rezept per Foto sind gebaut (`PhotoModes`, Entscheidung 30.11.2026) und gehen über
+            // dieselbe Prüfung `PremiumGate.estimateStart`.
             benefits: [
                 PaywallBenefit(systemImage: "camera.viewfinder", text: T("pay5.b.estimates", PremiumGate.dailyCap)),
+                PaywallBenefit(systemImage: "menucard", text: T("pay5.b.menu")),
                 PaywallBenefit(systemImage: "slider.horizontal.3", text: T("paywall.b.range")),
                 PaywallBenefit(systemImage: "calendar", text: T("pay5.b.weekplan")),
                 PaywallBenefit(systemImage: "arrow.triangle.2.circlepath", text: T("pay5.b.weekly")),

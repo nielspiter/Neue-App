@@ -407,6 +407,8 @@ final class ReplacedMeal {
     /// Tagessumme, die diesen Eintrag ersetzt.
     var summaryID: UUID? = nil
     var replacedAt: Date = Date()
+    /// Eigene Eiweiß-Stufe wie bei `Meal.proteinConfidence`.
+    var proteinConfidence: String = ""
 
     init(meal: Meal, summaryID: UUID?, at now: Date = .now) {
         self.id = meal.id
@@ -433,6 +435,7 @@ final class ReplacedMeal {
         self.plateID = meal.plateID
         self.summaryID = summaryID
         self.replacedAt = now
+        self.proteinConfidence = meal.proteinConfidence
     }
 
     /// Derselbe Eintrag wieder als Mahlzeit (gleiche Kennung).
@@ -450,6 +453,7 @@ final class ReplacedMeal {
         meal.servedShare = servedShare
         meal.slotID = slotID
         meal.plateID = plateID
+        meal.proteinConfidence = proteinConfidence
         return meal
     }
 }

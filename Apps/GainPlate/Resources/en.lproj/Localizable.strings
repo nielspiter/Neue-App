@@ -294,10 +294,10 @@
 "text.agreeEstimate" = "Agree and estimate";
 "text.error" = "That didn't work just now. Check your connection and try again.";
 "text.notFood" = "We couldn't find any food or drink in that. Try e.g. \"bowl of pasta with pesto\".";
-"text.check" = "Estimated from your text only, less precise without a photo. Naming amounts helps.";
+"text.check" = "Estimated from your text only, with more uncertainty than a photo. Naming amounts helps.";
 "text.footer" = "For the estimate your text and rounded open day values are sent, no photo. Counts like a photo analysis.";
 "paywall.b.text" = "Unlimited text descriptions instead of photos";
-"paywall.b.range" = "Range, fat question and correction with every estimate";
+"paywall.b.range" = "Range, one follow-up question and correction with every estimate";
 "paywall.free" = "Without a subscription: %d estimates by photo or text for free, in total and not per month. Unlimited during the trial and with a subscription; the first charge is shown with its date below the button. After the trial or when the subscription ends, everything you logged stays readable, and these stay free: search, barcode, label, your own numbers, diary, goals, progress, weekly check, reminders, export, backup and deleting.";
 "today.addNoPhoto" = "No photo";
 "week.title" = "Nutrition";
@@ -373,7 +373,7 @@
 "food.servings2" = "2 servings";
 "food.portion" = "Choose amount";
 "food.source" = "Nutrition per the label, source Open Food Facts (ODbL). Converted to your amount on the iPhone.";
-"result.wide" = "Wide range: your diary counts the estimate, approx. %d kcal; the range stays visible. It gets more precise with the question above, with “Something's off?” or when you add ingredients via search.";
+"result.wide" = "Wide range: your diary counts the estimate, approx. %d kcal; the range stays visible. It gets narrower with the question above, with “Something's off?” or when you add ingredients via search.";
 
 /* Herkunft und Spanne überall gleich (29.11.) */
 "kcal.span" = "%1$@–%2$@ kcal";
@@ -1954,7 +1954,7 @@
 "help3.range.body" = "A photo can’t show how much oil is in the food or how densely the rice is packed. So for estimates from a photo or description GainPlate gives a range, e.g. 560–940 kcal, and a confidence level. The estimate is what counts; totals with estimates carry “≈”. If you enter a number yourself or it comes from a package, it counts without a range.";
 "help3.range.where" = "Result after the photo, diary, day values on “Today”";
 "help3.question.title" = "The one follow-up question after a photo";
-"help3.question.body" = "Often one thing is especially uncertain: the portion or hidden fat such as oil and sauce. Then GainPlate asks exactly that one thing instead of holding you up with many questions. Your answer makes the estimate more precise. You can also skip it; the range then stays wider.";
+"help3.question.body" = "Often one thing is especially uncertain: the portion, the size of the plate or bowl, or hidden fat such as oil and sauce. Then GainPlate asks only that one thing instead of holding you up with many questions. If the amount cannot be seen on the photo at all, the estimate says “Unsure” and the question sits right below it. Your answer makes the range narrower. You can also skip it; the range then stays wider. It is always an estimate.";
 "help3.question.where" = "Result after the photo";
 "help3.logging.title" = "Ways to log";
 "help3.logging.body" = "Photo, description in words, barcode, nutrition label, search in the food database, your own numbers, your own dishes and favourites. With the plate you collect several things and log them together after checking. Only photo and description go to the AI service for an estimate.";
@@ -2860,7 +2860,7 @@
 "pay5.b.weekplan" = "Week plan with shopping list and fixed meals";
 "pay5.b.weekly" = "Weekly check that adjusts your goal to the scale";
 "pay5.b.insights" = "In-depth analyses of your nutrients";
-"pay5.b.menu" = "Menu and recipe from a photo";
+"pay5.b.menu" = "Menu, packages and recipe by photo";
 "pay5.overview" = "What Premium includes";
 "pay5.overview.d" = "Two promises: log with less effort and plan better.";
 "pay5.section" = "Premium and codes";
@@ -2876,11 +2876,11 @@
 "pay5.f.textEstimate.d" = "Describe it briefly instead of taking a photo.";
 "pay5.f.textEstimate.ex" = "“2 slices of bread with cheese and a glass of milk”: 480–560 kcal and 27–32 g protein.";
 "pay5.f.menuPhoto" = "Menu by photo";
-"pay5.f.menuPhoto.d" = "Take a photo of a menu and find dishes that fit.";
-"pay5.f.menuPhoto.ex" = "The menu lists 12 dishes; GainPlate shows the three that fit your day best.";
+"pay5.f.menuPhoto.d" = "Take a photo of a menu: the dishes appear with an estimated range and you tick what you ate.";
+"pay5.f.menuPhoto.ex" = "The menu lists Bolognese, Caesar salad and risotto. You tick the Bolognese; only that is logged, as an estimate with a range.";
 "pay5.f.recipeFromPhoto" = "Recipe from a photo";
 "pay5.f.recipeFromPhoto.d" = "Take a photo of a recipe and save it as your own dish.";
-"pay5.f.recipeFromPhoto.ex" = "Photograph a cookbook page: ingredients with amounts and nutrients per serving.";
+"pay5.f.recipeFromPhoto.ex" = "Photograph a cookbook page: ingredients with amounts to check, then estimated nutrients per serving.";
 "pay5.f.weekPlan" = "Week plan";
 "pay5.f.weekPlan.d" = "Seven days of dishes, a shopping list and fixed meals.";
 "pay5.f.weekPlan.ex" = "Monday oats with skyr, Tuesday rice with salmon. The shopping list adds up all amounts for the week.";
@@ -3035,3 +3035,27 @@
 "dec5.ba.weight" = "Show weight in the picture";
 "dec5.ba.private" = "The picture is made only on this iPhone. It is shared only if you tap “Share”.";
 "dec5.ba.share" = "Share";
+
+/* est6: honest estimate (amount not visible, plate size, protein with its own level), recipe version 6 */
+"est6.plate.title" = "How big was the plate or bowl?";
+"est6.plate.hint" = "The size cannot be seen on the photo. A normal dinner plate is assumed.";
+"est6.plate.small" = "Small";
+"est6.plate.small.sub" = "side plate";
+"est6.plate.normal" = "Normal";
+"est6.plate.normal.sub" = "as assumed";
+"est6.plate.large" = "Large";
+"est6.plate.large.sub" = "large plate";
+"est6.q.skipped.plate" = "Without the plate size, the range stays wider.";
+"est6.protein.level" = "Protein: %@";
+"est6.protein.weaker" = "Protein is harder to see on photos than the amount, so it has its own level.";
+"est6.kcal.level" = "Calories";
+"est6.detail.proteinLevel" = "Protein, certainty";
+"est6.ba.blocked" = "This picture is not available right now. Your photos stay saved.";
+"est6.shot.name" = "Grilled chicken thighs";
+"est6.shot.item1" = "Chicken thighs with skin, grilled";
+"est6.shot.item1.measure" = "3 thighs";
+"est6.shot.item2" = "Marinade";
+"est6.shot.item2.measure" = "2 tablespoons";
+"est6.shot.reason.plate" = "No cutlery or hand in the picture: the size of the plate cannot be seen.";
+"est6.shot.reason.protein" = "The pieces and the plate are clearly visible.";
+"est6.shot.anchor" = "plate rim";

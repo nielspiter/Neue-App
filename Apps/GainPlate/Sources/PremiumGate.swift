@@ -462,7 +462,9 @@ struct PremiumOverviewView: View {
     @Environment(PlanStore.self) private var planStore
     @State private var showPaywall = false
 
-    private let shown: [PremiumFeature] = [.photoEstimate, .textEstimate, .weekPlan, .weeklyAdjust, .deepInsights]
+    // Speisekarte und Rezept per Foto sind gebaut (`PhotoModes`) und stehen darum mit in der Übersicht.
+    private let shown: [PremiumFeature] = [.photoEstimate, .textEstimate, .menuPhoto, .recipeFromPhoto,
+                                           .weekPlan, .weeklyAdjust, .deepInsights]
 
     var body: some View {
         let access: Bool = PremiumGate.hasAccess(core)

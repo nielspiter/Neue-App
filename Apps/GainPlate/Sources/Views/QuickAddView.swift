@@ -997,11 +997,13 @@ struct LogAITab: View {
             }
             TextEntrySection(remainingKcal: remainingKcal, remainingProtein: remainingProtein) { analysis, text in
                 let t = analysis.total
-                let span = MealEstimate.span(for: analysis)
-                let protein = MealEstimate.proteinSpan(for: analysis)
-                onAdd(Meal(date: date, name: analysis.mealName.isEmpty ? text : analysis.mealName, kcal: MealEstimate.rounded(t.kcal),
-                           protein: t.protein, carbs: t.carbs, fat: t.fat, confidence: span.shown.rawValue, items: analysis.items,
-                           origin: .text, kcalLow: span.low, kcalHigh: span.high, proteinLow: protein.low, proteinHigh: protein.high))
+                let span: PlateSpan = MealEstimate.plateSpan(for: analysis)
+                let meal = Meal(date: date, name: analysis.mealName.isEmpty ? text : analysis.mealName, kcal: MealEstimate.rounded(t.kcal),
+                                protein: t.protein, carbs: t.carbs, fat: t.fat, confidence: span.shown.rawValue, items: analysis.items,
+                                origin: .text, kcalLow: span.low, kcalHigh: span.high, proteinLow: span.proteinLow, proteinHigh: span.proteinHigh)
+                // Eigene Eiweiß-Stufe wie in der Anzeige (Tagebuch-Einzelansicht).
+                meal.proteinConfidence = span.proteinShown.rawValue
+                onAdd(meal)
             }
         }
     }

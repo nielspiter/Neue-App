@@ -114,3 +114,18 @@ frühestens ab 270 kcal, durchgehend ab 332 kcal, darunter „niedrig“; „hoc
   Dazu Anzahl „niedrig“ (G-15: höchstens 3 von 10) – Hebel 3 macht kleine Teller bewusst „niedrig“, das kann die Grenze
   reißen und muss sichtbar sein.
 - Je Hebel einzeln messen (`meta.recipe` zeigt die Fassung).
+
+## Rezept-Fassung 6 (gainplate@6, nach dem Modell-Vergleich vom 30.11.2026)
+
+Kein Modell besteht G-15; statt einer teureren KI eine ehrlichere Anzeige. Spannen-Faktoren unverändert, nichts an den
+Testtellern abgestimmt.
+
+- `amount_visible` (neu): Ist die Menge auf dem Foto nicht zu sehen (verdeckt, tiefe Schüssel, Soße über allem,
+  Tellergröße unklar), setzt der Vermittler beim Teller-Foto „low“, und es gibt genau eine Rückfrage (ohne Wahl der KI
+  die Portion). Text und weitere Foto-Arten: keine erzwungene Frage.
+- `main_uncertainty` kennt zusätzlich `plate` (Tellergröße). Die Antwort klein/normal/groß setzt den Portionsregler mit
+  denselben Schritten wie die Portionsfrage (¾ ×, 1 ×, 1¼ ×).
+- `protein_confidence` (neu): eigene Eiweiß-Stufe, nie höher als die der Kalorien. Die Eiweiß-Spanne nimmt die
+  unveränderten Eiweiß-Faktoren dieser Stufe; ohne das Feld bleibt alles wie in Fassung 5.
+- Für die Messung zusätzlich melden: Anzahl Teller mit `amount_visible` false, Art `plate` getrennt, Eiweiß-Treffer je
+  Eiweiß-Stufe. Mehr „niedrig“ kann die G-15-Grenze (höchstens 3 von 10) reißen; das muss sichtbar sein.

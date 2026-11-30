@@ -155,6 +155,12 @@ enum BeforeAfter {
     static func allowed(_ gate: GateState) -> Bool {
         ProtectionGate.shows(.bodyCompare, gate) && ProtectionGate.mayTrigger(.enableBeforeAfter, gate)
     }
+
+    /// Darf das Gewicht ins Bild? Nur wenn das Bild erlaubt ist und der Zustand Zahlen zeigt (nicht zahlenarm, V3
+    /// `bodyCompare`). Sonst gibt es den Schalter gar nicht.
+    static func showsWeight(_ gate: GateState) -> Bool {
+        allowed(gate) && ProtectionGate.showsNumbers(.bodyCompare, gate)
+    }
 }
 
 /// Entschieden, aber bewusst später (Streich-Kandidaten C): ohne Zeile, ohne Schalter, ohne Suchtreffer.

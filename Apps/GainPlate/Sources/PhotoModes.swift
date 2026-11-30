@@ -27,6 +27,16 @@ enum PhotoMode: String, CaseIterable, Identifiable {
     }
 
     var title: String { T("dec5.mode.\(rawValue)") }
+
+    /// Premium-Funktion dieser Foto-Art (zentrale Prüfung `PremiumGate.estimateStart`): Speisekarte und Rezept haben
+    /// eine eigene Erklärung, Packungen sind eine Foto-Schätzung.
+    var premiumFeature: PremiumFeature {
+        switch self {
+        case .menu: return .menuPhoto
+        case .products: return .photoEstimate
+        case .recipe: return .recipeFromPhoto
+        }
+    }
     var purpose: String { T("dec5.mode.\(rawValue).d") }
 }
 
@@ -75,19 +85,21 @@ enum PhotoPicks {
         return MealAnalysis(isFood: true, mealName: item.name, items: [item], total: total,
                             confidence: analysis.confidence, gainTip: "", note: analysis.note,
                             mixedDish: analysis.mixedDish, hiddenFat: analysis.hiddenFat,
-                            confidenceReason: analysis.confidenceReason)
+                            confidenceReason: analysis.confidenceReason,
+                            proteinConfidence: analysis.proteinConfidence)
     }
 
     /// Einträge nur für die bestätigten Treffer, je Treffer einer, mit ehrlicher Spanne. Leer, wenn nichts bestätigt ist.
     static func meals(_ picks: [PhotoPick], from analysis: MealAnalysis, date: Date) -> [Meal] {
         confirmed(picks).map { (item: MealItem) -> Meal in
             let one: MealAnalysis = single(item, from: analysis)
-            let span = MealEstimate.span(for: one)
-            let protein = MealEstimate.proteinSpan(for: one)
-            return Meal(date: date, name: item.name, kcal: MealEstimate.rounded(item.kcal), protein: item.protein,
-                        carbs: item.carbs, fat: item.fat, confidence: span.shown.rawValue, items: [item],
-                        origin: .photo, kcalLow: span.low, kcalHigh: span.high,
-                        proteinLow: protein.low, proteinHigh: protein.high)
+            let span: PlateSpan = MealEstimate.plateSpan(for: one)
+            let meal = Meal(date: date, name: item.name, kcal: MealEstimate.rounded(item.kcal), protein: item.protein,
+                            carbs: item.carbs, fat: item.fat, confidence: span.shown.rawValue, items: [item],
+                            origin: .photo, kcalLow: span.low, kcalHigh: span.high,
+                            proteinLow: span.proteinLow, proteinHigh: span.proteinHigh)
+            meal.proteinConfidence = span.proteinShown.rawValue
+            return meal
         }
     }
 }

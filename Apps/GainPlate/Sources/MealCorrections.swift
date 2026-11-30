@@ -93,6 +93,8 @@ struct MealSnapshot: Equatable {
     let servedShare: Double
     let slotID: String
     let plateID: String
+    /// Eigene Eiweiß-Stufe (Rezept-Fassung 6) kommt mit zurück.
+    let proteinConfidence: String
 
     init(_ meal: Meal) {
         id = meal.id
@@ -119,6 +121,7 @@ struct MealSnapshot: Equatable {
         servedShare = meal.servedShare
         slotID = meal.slotID
         plateID = meal.plateID
+        proteinConfidence = meal.proteinConfidence
     }
 
     /// Derselbe Eintrag als neues Objekt.
@@ -138,6 +141,7 @@ struct MealSnapshot: Equatable {
         meal.servedShare = servedShare
         meal.slotID = slotID
         meal.plateID = plateID
+        meal.proteinConfidence = proteinConfidence
         return meal
     }
 }
