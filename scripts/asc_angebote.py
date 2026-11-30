@@ -88,6 +88,10 @@ def ensure_code(sid, terrs, c):
         "type": "subscriptionOfferCodeCustomCodes",
         "attributes": {"customCode": c["code"], "numberOfCodes": c["anzahl"], "expirationDate": c["bis"]},
         "relationships": {"offerCode": rel("subscriptionOfferCodes", oc["id"])}}})
+    if s == 409 and "APP_STATE_INVALID" in err(d):
+        # Apple gibt einlösbare Codes erst frei, wenn die App im App Store ist; dann läuft dieses Skript erneut.
+        print(f"  … Code {c['code']} noch nicht möglich: Apple erlaubt Codes erst, wenn die App im App Store ist")
+        return
     if s != 201:
         raise RuntimeError(f"Code {c['code']} nicht angelegt (HTTP {s}): {err(d)}")
     print(f"  ✓ Code {c['code']} angelegt ({c['anzahl']} Einlösungen, gültig bis {c['bis']})")
