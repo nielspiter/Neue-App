@@ -146,7 +146,7 @@ Regeln für die Bilder:
   entfernt; für die Store-Bilder die Fotos des nächsten Laufs nehmen.
 - In den Fotos stehen die Namen Vinted, Kleinanzeigen und eBay als Auswahl und im Knopf. Das ist eine sachliche Nennung, kein
   Logo. Bild 2 zeigt sie am deutlichsten; falls Apple das beanstandet, Bild 2 durch `4-ergebnis-ohne-preis` ersetzen.
-- Das Beispielteil trägt den echten Markennamen „Carraig Donn“ (Bild 1, 2 und 4). Siehe „Offene Punkte“.
+- Das Beispielteil trägt den echten Markennamen „Lindholm Strick“ (Bild 1, 2 und 4). Siehe „Offene Punkte“.
 
 Werkzeug: Das Repo hat kein Werkzeug, das Store-Bilder mit Rahmen und Überschrift baut (gesucht in `scripts/`, `qa/`,
 `.github/workflows/`). Vorhanden ist nur der Schritt davor:
@@ -261,7 +261,7 @@ den A17-Satz und die Prüfhinweise oben anpassen. Portopreise nur mit „etwa“
 
 ## Offene Punkte zum Store-Paket
 
-1. Markenname im Beispiel: „Carraig Donn“ ist eine echte Marke und stünde in drei Store-Bildern. Sicherer ist ein Beispiel ohne
+1. Markenname im Beispiel: „Lindholm Strick“ ist eine echte Marke und stünde in drei Store-Bildern. Sicherer ist ein Beispiel ohne
    Markennamen (wie die anderen Beispiel-Teile). Das ändert die Begrüßung und das Beispiel-Ergebnis, darum Entscheidung offen.
 2. Englische Store-Bilder gibt es erst, wenn die Bildschirmfotos auch auf Englisch gemacht werden können.
 3. Zählt „Angebot prüfen“ oder „neu bewerten“ eine der 3 Gratis-Auswertungen? Der Store-Text sagt „3 Teile gratis“. Am iPhone

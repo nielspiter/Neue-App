@@ -153,7 +153,7 @@ Anlass: Umsetzung von Urteil 3 (`docs/qualitaet/gegenlesen/app-wiederwert-3.md`,
 
 | Punkt aus Abschnitt E | Stand |
 | --- | --- |
-| 1 Eine Regel fürs Bestätigen | belegt (Bild, Test `testBulkConfirmNeverTakesUnsureFactsIntoListing`); der Knopf nennt „Du bestätigst: Strickpullover · Carraig Donn · Sehr gut“ |
+| 1 Eine Regel fürs Bestätigen | belegt (Bild, Test `testBulkConfirmNeverTakesUnsureFactsIntoListing`); der Knopf nennt „Du bestätigst: Strickpullover · Lindholm Strick · Sehr gut“ |
 | 2 Preis nach oben, „Größe fehlt“ in den Angaben | belegt (`4-ergebnis`, `4-ergebnis-inserat`) |
 | 3 Satz zur Trefferquote | belegt: „Im Test lag etwa jedes dritte Teil in dieser Spanne“ |
 | 4 „Lohnt sich“ als eine Zeile | belegt |

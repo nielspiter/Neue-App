@@ -286,7 +286,7 @@ extension Selling {
         factsToConfirm(analysis).filter { !$0.isUnsure && !$0.isInfo }
     }
 
-    /// Kurzzeile über dem Sammel-Knopf: was mit einem Tipp bestätigt wird („Strickpullover · Carraig Donn · Sehr gut“).
+    /// Kurzzeile über dem Sammel-Knopf: was mit einem Tipp bestätigt wird („Strickpullover · Lindholm Strick · Sehr gut“).
     static func bulkSummary(_ analysis: ResaleAnalysis) -> String {
         requiredFacts(analysis).map { $0.id == "condition" ? analysis.condition.title : $0.value }.joined(separator: " · ")
     }

@@ -297,7 +297,7 @@ final class WiederwertTests: XCTestCase {
         analysis.item.material = "Wolle"
         analysis.evidence = FactEvidence(kind: "Form", brand: "Etikett im Nacken", size: "", material: "")
         let text = Selling.listing(analysis, for: .vinted, price: nil).text
-        XCTAssertTrue(text.contains(T("listing.f.brand", "Carraig Donn")))
+        XCTAssertTrue(text.contains(T("listing.f.brand", "Lindholm Strick")))
         XCTAssertFalse(text.contains(T("listing.f.size", "M")))
         XCTAssertFalse(text.contains(T("listing.f.material", "Wolle")))
         analysis.evidence = nil
@@ -390,12 +390,12 @@ final class WiederwertTests: XCTestCase {
         XCTAssertTrue(bulk.contains("kind"))
         XCTAssertTrue(bulk.contains("condition"))
         let text = Selling.listing(analysis, for: .vinted, price: nil, confirmed: bulk).text
-        XCTAssertFalse(text.contains(T("listing.f.brand", "Carraig Donn")), "unsichere Marke nicht über den Sammel-Knopf")
+        XCTAssertFalse(text.contains(T("listing.f.brand", "Lindholm Strick")), "unsichere Marke nicht über den Sammel-Knopf")
         XCTAssertFalse(text.contains(T("listing.f.size", "M")))
         // Einzeln angetippt: dann ja.
         let single = Selling.bulkConfirm(analysis, alreadyConfirmed: ["brand"])
-        XCTAssertTrue(Selling.listing(analysis, for: .vinted, price: nil, confirmed: single).text.contains(T("listing.f.brand", "Carraig Donn")))
-        XCTAssertFalse(Selling.bulkSummary(analysis).contains("Carraig Donn"))
+        XCTAssertTrue(Selling.listing(analysis, for: .vinted, price: nil, confirmed: single).text.contains(T("listing.f.brand", "Lindholm Strick")))
+        XCTAssertFalse(Selling.bulkSummary(analysis).contains("Lindholm Strick"))
     }
 
     // MARK: Agent B: Verkaufen und Drumherum
