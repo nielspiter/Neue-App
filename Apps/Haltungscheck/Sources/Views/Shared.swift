@@ -66,6 +66,8 @@ struct PoseOverlayImage: View {
             Text(result.rangeText)
         }
         .font(.caption.weight(.bold).monospacedDigit())
+        // Beschriftungen im Bild wachsen nur begrenzt mit, sonst überdecken sie sich und die Figur.
+        .dynamicTypeSize(...DynamicTypeSize.large)
         .foregroundStyle(.white)
         .padding(.horizontal, 7)
         .padding(.vertical, 4)
@@ -376,6 +378,21 @@ struct DepthLine: View {
         case .yes: return .gray
         case .almost: return .orange
         case .no: return .red
+        }
+    }
+}
+
+/// Nebeneinander bei normaler Schrift, untereinander bei sehr großer Schrift (nichts bricht mitten im Wort um).
+struct AdaptiveStack<Content: View>: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    var spacing: CGFloat = 10
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: spacing, content: content)
+        } else {
+            HStack(alignment: .center, spacing: spacing, content: content)
         }
     }
 }

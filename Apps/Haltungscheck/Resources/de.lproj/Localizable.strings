@@ -438,3 +438,4 @@
 "plan.first.week" = "Danach übst du die wichtigste Korrektur, %d× pro Woche.";
 "setup.timer" = "Allein? Selbstauslöser mit 10 Sekunden, Ton und Umriss.";
 "result.hits" = "%d von %d im Ziel";
+"result.view.a11y" = "Ansicht des Fotos";
