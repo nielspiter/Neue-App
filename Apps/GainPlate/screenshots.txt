@@ -80,3 +80,5 @@ light
 9h-tagebuch-suchen-strichcode -shotStage 2 -seedDemo YES -startTab diary
 9i-tagebuch-verschieben -shotStage 2 -seedDemo YES -startTab diary -diarySelect YES -diaryMove YES
 9j-halten-sperre -shotStage 2 -seedDemo YES -startTab profile -showGoalMode YES
+9f-sicherung -shotStage 2 -seedDemo YES -startTab profile -showBackup YES
+9g-datenwege-vor-dem-foto -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES

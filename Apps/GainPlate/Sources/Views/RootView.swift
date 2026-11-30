@@ -73,15 +73,22 @@ struct RootView: View {
                     if !core.hasAIConsent && !UserDefaults.standard.bool(forKey: "shotScan") { quickAddAfterScan = true }
                     // Auswertung begonnen, aber ohne Ergebnis geschlossen (Netzfehler, Zeitüberschreitung, Abbruch,
                     // unbrauchbares Foto): gleich „Ohne Foto eintragen“ mit der Uhrzeit des Versuchs anbieten (G-16).
-                    let rescue = ScanRescue.shared.draft.closed()
-                    if !quickAddAfterScan, !UserDefaults.standard.bool(forKey: "shotScan") { rescueDate = rescue }
+                    // Der Ersatzweg gehört zum selben Entwurf und bucht unter seinem Schlüssel (G-24).
+                    let rescue = ScanRescue.shared.draft.closedRescue()
+                    if !quickAddAfterScan, !UserDefaults.standard.bool(forKey: "shotScan") {
+                        rescueDate = rescue?.date
+                        ScanRescue.shared.rescueKey = rescue?.key
+                    }
                     showScan = false
                 }
             ) { scan in
                 MealResultView(scan: scan)
             }
         }
-        .sheet(isPresented: $showRescue, onDismiss: { rescueDate = nil }) {
+        .sheet(isPresented: $showRescue, onDismiss: {
+            rescueDate = nil
+            ScanRescue.shared.rescueKey = nil
+        }) {
             QuickAddView(rescueDate: rescueDate ?? .now)
         }
         // „Eingetragen · Rückgängig“ und „Gelöscht · Rückgängig“ über allen Reitern (G-18).

@@ -35,6 +35,19 @@ struct ProgressPhotoFiles {
         }
     }
 
+    /// Schreibt ein Bild unter festem Namen (Einlesen einer Sicherung, G-28). Nur einfache Dateinamen, keine Pfade.
+    @discardableResult
+    func write(_ jpeg: Data, named name: String) -> Bool {
+        guard !name.isEmpty, !name.contains("/"), !name.hasPrefix(".") else { return false }
+        do {
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            try jpeg.write(to: folder.appendingPathComponent(name), options: [.atomic, .completeFileProtection])
+            return true
+        } catch {
+            return false
+        }
+    }
+
     func load(_ name: String) -> Data? {
         guard !name.isEmpty else { return nil }
         return try? Data(contentsOf: folder.appendingPathComponent(name))

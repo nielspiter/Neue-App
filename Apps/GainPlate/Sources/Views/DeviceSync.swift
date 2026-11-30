@@ -12,7 +12,8 @@ struct DeviceSync: ViewModifier {
     @Query private var favorites: [FavoriteMeal]
     @Query(sort: \WeightEntry.date, order: .reverse) private var weights: [WeightEntry]
 
-    private var calm: Bool { Protection(plan: planStore.plan).isActive }
+    /// Ein Schutz-Zustand für alle Flächen (G-31, `CareRules`).
+    private var calm: Bool { CareRules.widgetCalm(state: CareState(plan: planStore.plan)) }
     private var week: [GainWidgetDay] { GainWidgetDay.week(meals: meals, plan: planStore.plan) }
     private var watchSnapshot: WatchDaySnapshot {
         WatchDaySnapshot.make(todayMeals: meals.on(.now), favorites: favorites, weights: Array(weights.prefix(1)),

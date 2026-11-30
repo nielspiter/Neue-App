@@ -40,7 +40,7 @@ struct GainPlateApp: App {
             .environment(badges)
             .environment(\.theme, Recipe.theme)
         }
-        .modelContainer(for: [Meal.self, WeightEntry.self, BodyMeasure.self, ProgressPhoto.self, OwnDish.self, FavoriteMeal.self,
-                                BodyFatEntry.self, CycleDay.self, OwnFood.self, PlannedMeal.self])
+        // Eine Liste für Speicher und Sicherung (`GainPlateStore.modelTypes` in Backup.swift, G-28).
+        .modelContainer(for: GainPlateStore.modelTypes)
     }
 }

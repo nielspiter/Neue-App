@@ -189,6 +189,9 @@ final class MealUndo {
 /// Zeitüberschreitung, Abbruch, unbrauchbares Foto), bietet GainPlate sofort „Ohne Foto eintragen“ mit dieser Uhrzeit an.
 /// Wurde schon gespeichert, nie (kein Doppeleintrag).
 struct ScanDraft: Equatable {
+    /// Eine Kennung je Entwurf (G-24): bleibt bei „Erneut versuchen“ und beim späten Ergebnis gleich, damit Foto,
+    /// Wiederholung und Ersatzweg zusammen genau einmal gebucht werden (`BookingGuard`).
+    private(set) var id = UUID()
     private(set) var startedAt: Date?
     private(set) var hadResult = false
     private(set) var saved = false
@@ -203,11 +206,18 @@ struct ScanDraft: Equatable {
 
     mutating func mealSaved() { saved = true }
 
+    var bookingKey: String { "draft:" + id.uuidString }
+
     /// Ablauf geschlossen: Uhrzeit für den Rettungsweg oder `nil`. Danach ist der Entwurf leer.
     mutating func closed() -> Date? {
+        closedRescue()?.date
+    }
+
+    /// Wie `closed()`, dazu der Buchungsschlüssel des Entwurfs: Der Ersatzweg bucht unter demselben Schlüssel.
+    mutating func closedRescue() -> (date: Date, key: String)? {
         defer { self = ScanDraft() }
         guard let startedAt, !hadResult, !saved else { return nil }
-        return startedAt
+        return (startedAt, bookingKey)
     }
 }
 
@@ -216,4 +226,6 @@ struct ScanDraft: Equatable {
 final class ScanRescue {
     static let shared = ScanRescue()
     var draft = ScanDraft()
+    /// Schlüssel des geschlossenen Entwurfs, solange „Ohne Foto eintragen“ offen ist (G-24, ein Entwurf).
+    var rescueKey: String?
 }

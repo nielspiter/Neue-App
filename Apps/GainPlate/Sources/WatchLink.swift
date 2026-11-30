@@ -190,7 +190,8 @@ extension WatchDaySnapshot {
     static func make(todayMeals: [Meal], favorites: [FavoriteMeal], weights: [WeightEntry], plan: GainPlan?,
                      now: Date = .now, calendar: Calendar = .current) -> WatchDaySnapshot {
         let protection = Protection(plan: plan)
-        let calm = protection.isActive
+        // Gleiche Regel wie Widget, Siri und Mitteilungen (G-31).
+        let calm = CareRules.widgetCalm(state: CareState(plan: plan))
         let targets = DayTargets.make(plan: plan, on: now, calendar: calendar)
         let span = todayMeals.kcalSpan
         let protein = todayMeals.proteinSpan

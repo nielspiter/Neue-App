@@ -275,6 +275,13 @@ struct QuickAddView: View {
             if close { dismiss() } else { showToast(T("plan3.added", meal.name)) }
             return
         }
+        // Buchungsregel (G-24): Doppeltipp bucht einmal; der Ersatzweg nach einem Foto ohne Ergebnis bucht unter dem
+        // Schlüssel desselben Entwurfs, damit ein spätes Ergebnis keine zweite Buchung erzeugt.
+        guard BookingGuard.shared.claimTap(meal.bookingTapKey) else { return }
+        if let key = ScanRescue.shared.rescueKey {
+            guard BookingGuard.shared.claimDraft(key) else { return }
+            ScanRescue.shared.rescueKey = nil
+        }
         context.insert(meal)
         try? context.save()
         Haptics.success()
@@ -297,6 +304,8 @@ struct QuickAddView: View {
 
     /// Teller: jedes Teil als eigener Eintrag, dann Blatt zu.
     private func logPlateSeparately() {
+        // Doppeltipp auf „Ins Tagebuch eintragen“: Der Teller ist nach dem ersten Tipp leer, es bucht nichts zweimal.
+        guard !plate.isEmpty else { return }
         for meal in Plate.separate(plate, date: date) {
             if isPlanning { context.insert(PlannedMeal(values: MealValues(meal), date: meal.date)) } else { context.insert(meal) }
         }
@@ -305,6 +314,7 @@ struct QuickAddView: View {
 
     /// Teller: alles als eine Mahlzeit mit Zutaten, dann Blatt zu.
     private func logPlateTogether(_ name: String) {
+        guard !plate.isEmpty else { return }
         let meal = Plate.combined(plate, name: name, date: date)
         if isPlanning { context.insert(PlannedMeal(values: MealValues(meal), date: meal.date)) } else { context.insert(meal) }
         finishPlate()

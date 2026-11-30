@@ -636,6 +636,8 @@ struct MealResultView: View {
     }
 
     private func save() {
+        // Genau eine Buchung je Entwurf (G-24): Doppeltipp, Wiederholung und spätes Ergebnis buchen nie ein zweites Mal.
+        guard !saved, BookingGuard.shared.claimDraft(ScanRescue.shared.draft.bookingKey) else { return }
         let beforeLow = meals.on(.now).kcalSpan.low
         let isFirstMeal = meals.isEmpty
         let total = scaled
