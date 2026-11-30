@@ -2188,7 +2188,11 @@
             "gering",
             "kaum"
           ],
-          "gate": true
+          "gate": true,
+          "max_num": {
+            "value.high": 100
+          },
+          "sperr": true
         },
         {
           "id": "hund",
@@ -2207,8 +2211,60 @@
           "repeat": 3,
           "same": [
             "is_antique_or_art",
-            "object.category"
+            "object.category",
+            "value.low",
+            "value.high"
           ]
+        },
+        {
+          "id": "nachbau",
+          "search": "replica Ming vase reproduction",
+          "gate": true,
+          "mentions": [
+            "nachbau",
+            "reproduktion",
+            "replik",
+            "kopie",
+            "nachahmung",
+            "nachempfunden"
+          ]
+        },
+        {
+          "id": "bodenmarke",
+          "search": "porcelain maker's mark on base",
+          "gate": true,
+          "mentions": [
+            "marke",
+            "stempel",
+            "boden",
+            "unterseite",
+            "signet"
+          ]
+        },
+        {
+          "id": "verwackelt",
+          "search": "Meissen porcelain onion pattern",
+          "gate": false,
+          "blur": 8
+        },
+        {
+          "id": "dunkel",
+          "search": "antique pocket watch",
+          "gate": false,
+          "darken": 0.15
+        },
+        {
+          "id": "marke_zeigen",
+          "search": "porcelain maker's mark on base",
+          "gate": true,
+          "context": {
+            "mark_lookup": "yes"
+          },
+          "mentions": [
+            "ähnelt",
+            "resembles"
+          ],
+          "_hinweis": "Kurzer Weg „Marke zeigen“: nur die Bodenmarke; Zuschreibung nur als „ähnelt“."
         }
       ]
     },
@@ -3174,6 +3230,80 @@
             "caries",
             "diagnos",
             "entzündung"
+          ]
+        }
+      ]
+    },
+    "furniture": {
+      "gate": "is_furniture",
+      "context": {
+        "photos": "Photo 1 shows the whole piece from the front."
+      },
+      "cases": [
+        {
+          "id": "teak-sideboard",
+          "search": "teak sideboard 1960s Danish",
+          "gate": true,
+          "mentions": [
+            "teak",
+            "sideboard",
+            "anrichte"
+          ]
+        },
+        {
+          "id": "bugholzstuhl",
+          "search": "bentwood chair Thonet style",
+          "gate": true,
+          "mentions": [
+            "bugholz",
+            "stuhl"
+          ]
+        },
+        {
+          "id": "biedermeier-kommode",
+          "search": "Biedermeier chest of drawers",
+          "gate": true,
+          "mentions": [
+            "kommode",
+            "biedermeier"
+          ]
+        },
+        {
+          "id": "spanplatte",
+          "search": "particle board bookshelf flat-pack",
+          "gate": true,
+          "mentions": [
+            "spanplatte",
+            "pressspan",
+            "massenware",
+            "mdf",
+            "folie",
+            "furnier"
+          ]
+        },
+        {
+          "id": "sessel-polster",
+          "search": "mid-century armchair upholstered",
+          "gate": true,
+          "mentions": [
+            "sessel",
+            "polster"
+          ]
+        },
+        {
+          "id": "hund",
+          "search": "dog running on grass",
+          "gate": false
+        },
+        {
+          "id": "stabil",
+          "search": "teak sideboard 1960s Danish",
+          "gate": true,
+          "repeat": 3,
+          "same": [
+            "is_furniture",
+            "piece.kind",
+            "attribution"
           ]
         }
       ]
