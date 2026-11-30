@@ -61,6 +61,9 @@ struct ClosetView: View {
                         .padding(.horizontal, 20)
                         .padding(.bottom, 110)
                     }
+                    // Nur für automatische Bildschirmfotos (`-shotScrollEnd YES`): Ende der Liste zeigen, damit belegt ist,
+                    // dass der mittlere Knopf das letzte Teil nicht verdeckt.
+                    .defaultScrollAnchor(UserDefaults.standard.bool(forKey: "shotScrollEnd") ? .bottom : nil)
                 }
             }
             .screenBackground()
