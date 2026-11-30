@@ -18,7 +18,7 @@
 "scan.extra.corners" = "Nahaufnahme";
 "scan.extra.corners.hint" = "Ecke, Kratzer oder Knick von nahem: so wird der Zustand genauer.";
 "q.welcome.title" = "Was ist deine Karte wert?";
-"q.welcome.sub" = "Fotografiere eine Sammelkarte und sieh sofort, was sie ist und was sie bringt.";
+"q.welcome.sub" = "Fotografiere eine Sammelkarte: Du siehst, was sie ist, und einen Preis nur mit Herkunft. Ohne Beleg zeigen wir dir echte Verkäufe.";
 "q.collects.title" = "Was sammelst du?";
 "q.collects.sub" = "Mehrere Antworten möglich.";
 "q.collects.game" = "Spielkarten";
