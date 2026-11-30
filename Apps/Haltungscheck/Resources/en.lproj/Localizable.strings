@@ -36,7 +36,7 @@
 "joint.shoulder.d" = "Angle between upper body and upper arm, 180° = arm straight overhead.";
 "joint.trunk.d" = "How far the upper body leans forward from vertical.";
 "joint.line.d" = "Line shoulder – hip – ankle, 180° = perfectly straight.";
-"status.ok" = "In target range";
+"status.ok" = "In target range in this photo";
 "status.watch" = "Slightly off";
 "status.fix" = "Fix this";
 "angle.measured" = "Calculated by the iPhone from joint points";
@@ -284,7 +284,7 @@
 "demo.f.hips_sag.drill" = "Forearm plank, 3 × 30 seconds looking at the floor.";
 "demo.f.elbows_flare.title" = "Elbows flare out";
 "demo.f.elbows_flare.why" = "More stress on the shoulders, less power from the chest.";
-"demo.f.elbows_flare.cue" = "Elbows angled back, about 45° to your body.";
+"demo.f.elbows_flare.cue" = "Elbows angled back, not out to the side.";
 "demo.f.elbows_flare.drill" = "Wall or bench push-ups, 3 × 10 slowly.";
 "demo.f.head_drops.title" = "Head drops";
 "demo.f.head_drops.why" = "The neck bends and the body line breaks.";
@@ -359,10 +359,10 @@
 "result.faults.kind" = "Assessment";
 "profile.experience" = "Experience";
 "result.forLevel" = "Explained for: %@";
-"depth.title" = "Depth reached";
-"depth.yes" = "yes";
+"depth.title" = "Depth in this photo";
+"depth.yes" = "reached";
 "depth.almost" = "almost";
-"depth.no" = "no";
+"depth.no" = "not reached";
 "picker.record" = "Video with self-timer (12 s)";
 "export.date" = "Date";
 "export.exercise" = "Exercise";

@@ -56,8 +56,8 @@ Gespeichert wird nur auf dem iPhone. Zur Auswertung wird nur übertragen, was hi
 | Sprache, zufällige Geräte-Kennung für die Anfragen-Grenze | dito | Vermittler | Sprache der Antwort, Missbrauchsschutz |
 
 Nie übertragen: Videos (außer dem einen Standbild oben, auch nicht vom Selbstauslöser), das durchscheinende Vergleichsfoto oder der Umriss in der Kamera, Gelenkpunkte und Winkel vom iPhone, Geburtsjahr, Schmerz-Antwort, Verlauf, frühere Fehler
-(sie würden das neue Urteil färben; der Vergleich mit früher passiert auf dem iPhone). Prüfung am gebauten Stand
-(kein Aufruf vor oder nach abgelehnter Zustimmung) steht aus.
+(sie würden das neue Urteil färben; der Vergleich mit früher passiert auf dem iPhone). Abfang-Test am gebauten Stand:
+`Tests/DataSheetTests.swift` fängt jede Anfrage ab und vergleicht Kopfzeilen und Felder mit dieser Liste.
 
 ## Bedarfsblatt (Messlatte 3.0)
 

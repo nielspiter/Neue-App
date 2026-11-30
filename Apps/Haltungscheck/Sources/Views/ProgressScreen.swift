@@ -103,7 +103,7 @@ struct FaultBars: View {
 
     var body: some View {
         Chart(Array(checks.enumerated()), id: \.offset) { index, check in
-            BarMark(x: .value(T("chart.date"), index), y: .value(T("chart.faults"), check.faultCount), width: .ratio(0.6))
+            BarMark(x: .value(T("chart.date"), String(index)), y: .value(T("chart.faults"), check.faultCount), width: .ratio(0.6))
                 .foregroundStyle(check.faultCount == 0 ? Color.secondary.opacity(0.35) : theme.accent)
                 .cornerRadius(6)
                 .annotation(position: .top, spacing: 2) {
@@ -112,9 +112,9 @@ struct FaultBars: View {
         }
         .chartYScale(domain: 0...4)
         .chartXAxis {
-            AxisMarks(values: Array(checks.indices)) { value in
+            AxisMarks(values: checks.indices.map { String($0) }) { value in
                 AxisValueLabel {
-                    if let index = value.as(Int.self), checks.indices.contains(index) {
+                    if let index = value.as(String.self).flatMap(Int.init), checks.indices.contains(index) {
                         Text(checks[index].date.formatted(.dateTime.day().month(.abbreviated)))
                     }
                 }

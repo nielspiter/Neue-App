@@ -22,6 +22,8 @@ struct TechniqueResultView: View {
     var onAsk: ((String) -> Void)?
     /// Falsche Übung erkannt oder gewählt: Ablauf schließen und Übung neu wählen.
     var onOtherExercise: (() -> Void)?
+    /// Nur für Bildschirmfotos: gleich mit „Nur Figur“ öffnen.
+    var startsWithFigureOnly = false
 
     @State private var shownImage: UIImage?
     @State private var detection: PoseDetector.Detection?
@@ -57,6 +59,7 @@ struct TechniqueResultView: View {
         }
         .screenBackground()
         .task {
+            if startsWithFigureOnly { showsPhoto = false }
             previousFaults = previousPhoto?.faultCount
             if isDemo {
                 let pose = DemoArt.pose(for: exercise)
