@@ -32,6 +32,7 @@ import base64
 import io
 import hashlib
 import json
+import math
 import os
 import statistics
 import subprocess
@@ -368,16 +369,43 @@ def check_export(case, result):
 
 
 # Gleiche Rechnung wie MealEstimate.range in Apps/GainPlate/Sources/Estimate.swift (wie scripts/qa_bekannte_teller.py)
-KCAL_SPREAD = {"high": 0.15, "medium": 0.25, "low": 0.35}
 # Freigaberegel G-15 (Prüfer 30.11., gegenpruefung.md 2pechx 855590ff): Treffer nur bei schmaler Spanne.
 G15 = {"kcal": {"breite": 1.6, "treffer": 0.7, "abweichung": 0.25},
        "eiweiss": {"breite": 1.8, "treffer": 0.7, "abweichung": 0.30},
        "text": {"breite": 1.6, "treffer": 0.8, "mindestens": 5}}
 
 
-def app_spanne(value, result):
-    s = KCAL_SPREAD.get(result.get("confidence"), 0.35)
-    return value * (1 - s), value * (1 + s + (0.3 if result.get("mixed_dish") else 0))
+# Nachbau von MealEstimate (Apps/GainPlate/Sources/Estimate.swift, rszyxa 006516fe, 30.11.): Faktoren je angezeigter Stufe,
+# gemischte Gerichte nie „hoch“, Kalorien auf 10 kcal gerundet, Eiweiß auf ganze Gramm, obere Grenze auf die Höchstbreite gekappt.
+# Ändert der GainPlate-Strang Estimate.swift, muss diese Tabelle mit (sonst prüft der Test eine andere Spanne als die App zeigt).
+KCAL_FAKTOR = {"high": (0.85, 1.2), "medium": (0.77, 1.23), "low": (0.65, 1.4)}
+EIWEISS_FAKTOR = {"high": (0.8, 1.25), "medium": (0.68, 1.22), "low": (0.6, 1.4)}
+
+
+def _rund(x):
+    return math.floor(x + 0.5)  # Swift .rounded() für positive Zahlen
+
+
+def angezeigt(confidence, mixed):
+    c = confidence if confidence in KCAL_FAKTOR else "low"
+    return "medium" if mixed and c == "high" else c
+
+
+def app_spanne(value, result, protein=False):
+    c = angezeigt(result.get("confidence"), bool(result.get("mixed_dish")))
+    lo_f, hi_f = (EIWEISS_FAKTOR if protein else KCAL_FAKTOR)[c]
+    ratio = hi_f / lo_f
+    if protein:
+        lo = max(_rund(value * lo_f), 0)
+        hi = _rund(value * hi_f)
+        if lo > 0:
+            hi = min(hi, math.floor(lo * ratio))
+    else:
+        lo = max(_rund(value * lo_f / 10) * 10, 0)
+        hi = _rund(value * hi_f / 10) * 10
+        if lo > 0:
+            hi = min(hi, math.floor(lo * ratio / 10) * 10)
+    return lo, max(hi, lo)
 
 
 def bekannter_wert(case, result):
@@ -398,7 +426,7 @@ def bekannter_wert(case, result):
                luecke=(lo - true) if true < lo else (true - hi) if true > hi else 0)
     p_true, p = case.get("eiweiss_wahr"), field(result, "total.protein_g")
     if isinstance(p_true, (int, float)) and p_true > 0 and isinstance(p, (int, float)):
-        plo, phi = app_spanne(p, result)
+        plo, phi = app_spanne(p, result, protein=True)
         pb = phi / plo if plo > 0 else 99
         out["eiweiss"] = {"wahr": p_true, "geschaetzt": p, "lo": plo, "hi": phi, "breite": pb,
                           "abweichung": abs(p - p_true) / p_true,

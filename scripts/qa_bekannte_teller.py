@@ -13,23 +13,15 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from qa_ki_eval import analyze, jpeg_base64  # noqa: E402
+from qa_ki_eval import analyze, angezeigt, app_spanne, jpeg_base64  # noqa: E402
 
-# Gleiche Rechnung wie MealEstimate in Apps/GainPlate/Sources/Estimate.swift (seit 29.11. 06:10 UTC)
-SPREAD = {"high": 0.15, "medium": 0.25, "low": 0.35}
-MIXED_EXTRA_HIGH = 0.3
-
-
+# Gleiche Rechnung wie MealEstimate in Apps/GainPlate/Sources/Estimate.swift: liegt in qa_ki_eval.app_spanne (eine Stelle).
 def app_range(kcal, confidence, mixed):
-    s = SPREAD.get(confidence, 0.35)
-    return kcal * (1 - s), kcal * (1 + s + (MIXED_EXTRA_HIGH if mixed else 0))
+    return app_spanne(kcal, {"confidence": confidence, "mixed_dish": mixed})
 
 
 def shown(confidence, mixed):
-    """Angezeigte Stufe wie MealEstimate.shown: gemischte Gerichte eine Stufe tiefer."""
-    if not mixed:
-        return confidence
-    return "medium" if confidence == "high" else "low"
+    return angezeigt(confidence, mixed)
 
 
 def stored_answers(path):
