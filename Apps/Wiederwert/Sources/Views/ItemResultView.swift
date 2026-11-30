@@ -3,7 +3,7 @@ import SwiftData
 import SafariServices
 import PhotoCore
 
-/// Ergebnis nach dem Foto: Was ist es, was ist es wert, wo verkauft es sich am besten.
+/// Ergebnis nach dem Foto: zuerst das Inserat, wie es eingestellt wird, dann die eine offene Frage, dann der Preis.
 struct ItemResultView: View {
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
@@ -27,7 +27,7 @@ struct ItemResultView: View {
     @State private var savedItem: ClosetItem?
     @State private var showPlan = false
     @State private var showCorrection = false
-    /// Preis-Schätzung zeigen (abschaltbar für den Pilot „geprüftes Inserat ohne Euro-Schätzung“).
+    /// Grobe Preis-Orientierung zeigen (abschaltbar: dann nur das geprüfte Inserat, Übergabe ohne Preis).
     @AppStorage(Selling.showPriceKey) private var showPrice = true
     @AppStorage(Selling.lastPlatformKey) private var lastPlatform = ""
     @State private var confirmed: Set<String> = []
@@ -39,21 +39,25 @@ struct ItemResultView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var edits: [String: String] = [:]
     @State private var shareItems: [Any]?
-    /// Preis, den der Verkäufer nach dem Blick auf verkaufte Artikel selbst festlegt. Nur dieser Preis kommt ins Inserat.
-    @State private var ownPrice: Double?
-    @State private var ownPriceOrigin: PriceOrigin = .own
+    /// Die eine bewusste Preiswahl (Astra 4, E5). `nil` = noch nicht gewählt: kein Einzelpreis, kein „Dir bleiben“.
+    @State private var decision: PriceDecision?
     @State private var ownPriceText = ""
     /// eBay-Seite „verkaufte Artikel“ in der App (SFSafariViewController); beim Schließen Preisfeld öffnen.
     @State private var soldURL: URL?
     @State private var lastSearch: String?
-    /// Übergabe mit unbestätigtem Orientierungspreis: erst fragen (Nr. 37).
-    @State private var askPrice = false
-    /// Antwort im Blatt „Preis offen“; ausgeführt wird sie erst, wenn das Blatt zu ist (sonst stoßen zwei Blätter zusammen).
-    @State private var priceAnswer: PriceOpenAnswer?
     @FocusState private var priceFocused: Bool
+    /// Vom Verkäufer getippte Größe: geht lokal in alle Entwürfe, ohne neue Auswertung (Astra 4, E6).
+    @State private var typedSize = ""
+    @State private var sizeText = ""
+    @State private var sizeSkipped = false
+    @FocusState private var sizeFocused: Bool
+    @State private var showReliability = false
     /// Paketgröße und „Versand inklusive“ für dieses Teil (wird mit dem Teil gespeichert).
     @State private var shipping = ShippingSelection()
     @Query private var allItems: [ClosetItem]
+
+    /// Auswertung mit der vom Verkäufer ergänzten Größe: Grundlage für Entwürfe, Angaben, Suche und das abgelegte Teil.
+    private var current: ResaleAnalysis { PriceStep.withSize(analysis, size: typedSize) }
 
     var body: some View {
         NavigationStack {
@@ -72,11 +76,16 @@ struct ItemResultView: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(T("common.close")) { onDone(savedItem != nil) }
                 }
-                ToolbarItem(placement: .keyboard) { Button(T("common.done")) { priceFocused = false } }
+                ToolbarItem(placement: .keyboard) {
+                    Button(T("common.done")) {
+                        priceFocused = false
+                        sizeFocused = false
+                    }
+                }
                 if analysis.isUsable {
                     ToolbarItem(placement: .topBarTrailing) {
                         Button {
-                            if let card = ShareCard.render(image: listingImage, analysis: analysis, showPrice: showPrice, theme: theme) {
+                            if let card = ShareCard.render(image: listingImage, analysis: current, showPrice: showPrice, theme: theme) {
                                 shareItems = [card]
                             }
                         } label: {
@@ -116,8 +125,38 @@ struct ItemResultView: View {
         ScrollViewReader { reader in
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
+                // Astra 4, E4: Foto und Name → Plattformreiter → Titel und erste Zeilen → offene Pflichtfrage → Preis → Rest.
                 header
                 if handedOver { openPlatformCard }
+                Card(padding: 18) {
+                    ListingDraftSection(
+                        analysis: current,
+                        price: listingPrice,
+                        confirmed: confirmed,
+                        platform: $platform,
+                        edits: $edits,
+                        selection: shipping,
+                        onCopied: markCopied
+                    )
+                }
+                .id("listing")
+                if sizeQuestionOpen { sizeQuestion.id("question") }
+                if showPrice { priceStep.id("price") }
+                Card(padding: 18) {
+                    FactsCheckSection(
+                        analysis: current,
+                        canCorrect: canReanalyze,
+                        confirmed: $confirmed,
+                        onChange: { showCorrection = true },
+                        missingTitle: missingTitle
+                    )
+                }
+                .id("facts")
+                if !shippingInPriceStep {
+                    Card(padding: 18) {
+                        ShippingSection(selection: $shipping, suggestion: parcelSuggestion, platform: platform)
+                    }
+                }
                 if analysis.needsAuthenticityCheck || Selling.isOftenFaked(brand: analysis.item.brand, title: analysis.item.title) {
                     FakeChecklist()
                 }
@@ -140,26 +179,7 @@ struct ItemResultView: View {
                     }
                     .buttonStyle(.plain)
                 }
-                // Urteil 3, Punkt 2: Preis direkt unter dem Kopf, dann Angaben, dann Inserat.
-                if showPrice { priceCard }
-                ListingCheckCard(
-                    analysis: analysis,
-                    price: listingPrice,
-                    priceHint: showPrice,
-                    canCorrect: canReanalyze,
-                    confirmed: $confirmed,
-                    platform: $platform,
-                    edits: $edits,
-                    onChange: { showCorrection = true },
-                    missingTitle: missingTitle,
-                    priceIsOrientation: ownPrice != nil && ownPriceOrigin == .orientation,
-                    onConfirmPrice: confirmOrientationPrice,
-                    shipping: $shipping,
-                    parcelSuggestion: Selling.suggestedParcel(for: analysis, profile: Selling.shipping),
-                    onCopied: markCopied
-                )
-                .id("listing")
-                if showPrice { priceSourceSection }
+                if showPrice { reliabilitySection }
                 if !analysis.tips.isEmpty { TipsCard(tips: analysis.tips) }
                 if !analysis.note.isEmpty {
                     Label(analysis.note, systemImage: "info.circle")
@@ -186,42 +206,51 @@ struct ItemResultView: View {
             .padding(.bottom, 32)
         }
         .onAppear {
+            let defaults = UserDefaults.standard
             // Nur für Belegbilder (`-shotOwnPrice 30`): eigener Preis gesetzt, damit „Dir bleiben“ zu sehen ist.
-            let shotPrice = UserDefaults.standard.double(forKey: "shotOwnPrice")
-            if shotPrice > 0, ownPrice == nil { setPrice(shotPrice, origin: .own) }
-            // Nur für Belegbilder (`-shotOrientation YES`): Orientierung übernommen, noch nicht bestätigt (Nr. 37).
-            if UserDefaults.standard.bool(forKey: "shotOrientation"), ownPrice == nil, let mid = Selling.orientationPrice(analysis) {
-                setPrice(mid, origin: .orientation)
+            let shotPrice = defaults.double(forKey: "shotOwnPrice")
+            if shotPrice > 0, decision == nil { setDecision(PriceDecision(askingPrice: shotPrice, origin: .own)) }
+            // Nur für Belegbilder (`-shotOrientation YES`): Altbestand mit ungeprüft übernommener Orientierung.
+            // Der Preis-Schritt bleibt offen (Nr. 37) und zeigt dieselbe Wahl, ohne zweites Fenster.
+            if defaults.bool(forKey: "shotOrientation"), decision == nil, let mid = Selling.orientationPrice(analysis) {
+                decision = PriceDecision(askingPrice: mid, origin: .orientation)
             }
-            // Nur für Belegbilder (`-shotHandoverAsk YES`): Frage vor der Übergabe mit unbestätigtem Orientierungspreis.
-            if UserDefaults.standard.bool(forKey: "shotHandoverAsk") {
-                if ownPrice == nil, let mid = Selling.orientationPrice(analysis) { setPrice(mid, origin: .orientation) }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { askPrice = true }
-            }
+            // Nur für Belegbilder (`-shotNoPrice YES`): bewusst ohne Preis gewählt.
+            if defaults.bool(forKey: "shotNoPrice"), decision == nil { setDecision(PriceStep.withoutPrice()) }
+            // Nur für Belegbilder (`-shotSize M`): Größe vom Verkäufer ergänzt.
+            if let shotSize = defaults.string(forKey: "shotSize"), typedSize.isEmpty { typedSize = shotSize }
             // Nur für Belegbilder (`-shotSoldReturn YES`): Zustand nach der Rückkehr von eBay (letzte Suche, Preisfeld offen).
-            if UserDefaults.standard.bool(forKey: "shotSoldReturn") {
-                lastSearch = Selling.soldSearchQuery(analysis)
+            if defaults.bool(forKey: "shotSoldReturn") {
+                lastSearch = Selling.soldSearchQuery(current)
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { priceFocused = true }
             }
             // Nur für Belegbilder (`-shotParcel medium`, `-shotShipIncluded YES`): Paketgröße gewählt, Porto in der Rechnung.
-            if let shotParcel = UserDefaults.standard.string(forKey: "shotParcel").flatMap(ParcelSize.init(rawValue:)), shipping.size == .unset {
-                shipping = ShippingSelection(size: shotParcel, included: UserDefaults.standard.bool(forKey: "shotShipIncluded"))
+            if let shotParcel = defaults.string(forKey: "shotParcel").flatMap(ParcelSize.init(rawValue:)), shipping.size == .unset {
+                shipping = ShippingSelection(size: shotParcel, included: defaults.bool(forKey: "shotShipIncluded"))
             }
-            // Nur für Belegbilder (`-shotScrollTo listing`): direkt zur Inseratskarte mit „Dir bleiben“-Rechnung.
-            // `listingEnd` stellt das Ende der Karte genau über die feste Leiste: Preis, Titel und Text, unten nichts angeschnitten.
-            switch UserDefaults.standard.string(forKey: "shotScrollTo") {
+            // Nur für Belegbilder (`-shotScrollTo listing | price | facts`): direkt zu einer Karte.
+            // `-shotHandoverAsk YES` hieß früher „Rückfrage vor der Übergabe“; das Fenster gibt es nicht mehr,
+            // der Schalter zeigt jetzt den offenen Preis-Schritt mit den vier Möglichkeiten.
+            var target = defaults.string(forKey: "shotScrollTo")
+            if defaults.bool(forKey: "shotHandoverAsk") { target = "price" }
+            switch target {
             case "listing":
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { reader.scrollTo("listing", anchor: .top) }
+            case "price":
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { reader.scrollTo("price", anchor: .top) }
+            case "facts":
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { reader.scrollTo("facts", anchor: .top) }
             case "listingEnd":
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { reader.scrollTo("listing", anchor: .bottom) }
+                // Alter Name: Ende des Preis-Schritts genau über der festen Leiste.
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { reader.scrollTo(showPrice ? "price" : "facts", anchor: .bottom) }
             default:
                 break
             }
         }
         }
         .safeAreaInset(edge: .bottom) {
-            // Beim Tippen des Preises verdeckt der feste Knopf nichts (Urteil 3, Punkt 7).
-            if !priceFocused {
+            // Beim Tippen von Preis oder Größe verdeckt der feste Knopf nichts (Urteil 3, Punkt 7).
+            if !priceFocused && !sizeFocused {
             VStack(spacing: 6) {
                 if handedOver {
                     // Übergeben: sofort das nächste Teil (Stapel).
@@ -232,16 +261,16 @@ struct ItemResultView: View {
                     }
                     .buttonStyle(.primary)
                 } else {
-                    // Ein Knopf (Urteil 3, Punkt 1): bestätigt alle sicheren Angaben, die darüber genannt sind; unsichere nur einzeln.
+                    // Ein Knopf: bestätigt alle sicheren Angaben, die darüber genannt sind (mit Mangel), und nennt, was folgt.
                     if !requiredConfirmed {
-                        Text(T("result.handover.summary", Selling.bulkSummary(analysis)))
+                        Text(T("result.handover.summary", handoverSummary))
                             .font(theme.font(.caption)).foregroundStyle(.secondary)
-                            .lineLimit(2).multilineTextAlignment(.center)
+                            .lineLimit(3).multilineTextAlignment(.center)
                     }
                     Button {
-                        if ownPrice != nil && ownPriceOrigin == .orientation { askPrice = true } else { handOver() }
+                        handOver()
                     } label: {
-                        Label(T(requiredConfirmed ? "result.handover" : "result.handover.confirm", platform.name), systemImage: "square.and.arrow.up")
+                        Label(PriceStep.handoverTitle(hasPrice: listingPrice != nil, needsConfirm: !requiredConfirmed), systemImage: "square.and.arrow.up")
                             .lineLimit(1).minimumScaleFactor(0.8)
                     }
                     .buttonStyle(.primary)
@@ -272,37 +301,12 @@ struct ItemResultView: View {
             }
         }
         .sheet(isPresented: Binding(get: { soldURL != nil }, set: { if !$0 { soldURL = nil } }), onDismiss: {
-            // Zurück von eBay: Preisfeld mit Tastatur öffnen (Urteil 3, Punkt 5).
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { priceFocused = true }
-        }) {
-            if let soldURL { SafariView(url: soldURL).ignoresSafeArea() }
-        }
-        // Rückfrage als Blatt von unten mit violettem Hauptknopf (Design-Prüfung Punkt 17), statt System-Dialog.
-        .sheet(isPresented: $askPrice, onDismiss: {
-            let answer = priceAnswer
-            priceAnswer = nil
-            switch answer {
-            case .some(.confirm):
-                confirmOrientationPrice()
-                handOver()
-            case .some(.change):
-                ownPriceText = ownPrice.map { $0.formatted(.number.precision(.fractionLength(0...2))) } ?? ""
-                ownPrice = nil
+            // Zurück von eBay: Preisfeld mit Tastatur öffnen (Urteil 3, Punkt 5), sofern der Preis noch offen ist.
+            if PriceStep.isOpen(decision) {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { priceFocused = true }
-            case .none:
-                break
             }
         }) {
-            PriceOpenSheet(
-                range: Selling.orientationRangeText(analysis) ?? "",
-                confirmTitle: T("handover.price.confirm", ownPrice.map { Money.format($0, currency: analysis.price.normalized.currency) } ?? ""),
-                onAnswer: { answer in
-                    priceAnswer = answer
-                    askPrice = false
-                }
-            )
-            .presentationDetents([.medium, .large])
-            .presentationDragIndicator(.visible)
+            if let soldURL { SafariView(url: soldURL).ignoresSafeArea() }
         }
         .confirmationDialog(T("online.title"), isPresented: $askOnline, titleVisibility: .visible) {
             Button(T("online.yes")) { if let savedItem { markOnline(savedItem, context: context) } }
@@ -317,14 +321,24 @@ struct ItemResultView: View {
     }
 
     private var requiredConfirmed: Bool {
-        Selling.requiredFacts(analysis).allSatisfy { confirmed.contains($0.id) }
+        Selling.requiredFacts(current).allSatisfy { confirmed.contains($0.id) }
     }
 
-    /// „Größe fehlt“ und Co. als Zeile in der Angaben-Karte (Urteil 3, Punkt 2).
+    /// „Du bestätigst: …“ über dem festen Knopf: alle sicheren Angaben, der Zustand mit seinen Mängeln, dazu der gewählte Preis.
+    private var handoverSummary: String {
+        let facts = PriceStep.confirmSummary(current)
+        guard let price = listingPrice else { return facts }
+        return T("result.handover.summary.price", facts, Money.format(price, currency: current.price.normalized.currency))
+    }
+
+    /// „Marke fehlt“ als Zeile in der Angaben-Karte. Die fehlende Größe hat ihre eigene Frage direkt unter dem Inserat.
     private var missingTitle: String? {
-        guard canReanalyze, analysis.item.brand.isEmpty || analysis.item.size.isEmpty else { return nil }
-        return T(analysis.item.brand.isEmpty && analysis.item.size.isEmpty ? "result.labelHint.title"
-                 : analysis.item.brand.isEmpty ? "result.labelHint.brand" : "result.labelHint.size")
+        guard canReanalyze, analysis.item.brand.isEmpty else { return nil }
+        return T("result.labelHint.brand")
+    }
+
+    private var parcelSuggestion: ParcelSize {
+        Selling.suggestedParcel(for: current, profile: Selling.shipping)
     }
 
     /// Nach der Übergabe: Plattform direkt öffnen, falls das Teilen-Menü das Foto nicht übernimmt.
@@ -347,31 +361,27 @@ struct ItemResultView: View {
         }
     }
 
-    /// Ins Inserat kommt nur ein Preis, den der Verkäufer selbst festgelegt hat (die Tabelle ist nur grobe Orientierung).
+    /// Ins Inserat kommt nur ein Preis, den der Verkäufer bewusst gewählt hat. Vor der Wahl und „ohne Preis“: keiner.
     private var listingPrice: Double? {
-        showPrice ? ownPrice : nil
+        PriceStep.listingPrice(decision, showPrice: showPrice)
     }
 
-    /// Orientierungspreis bewusst als eigenen Preis bestätigen (danach ohne „ca.“).
-    private func confirmOrientationPrice() {
-        guard let ownPrice else { return }
-        setPrice(ownPrice, origin: .own)
+    /// Mit gewähltem Preis steht der Versand direkt bei „Dir bleiben“; sonst als eigene Karte weiter unten.
+    private var shippingInPriceStep: Bool {
+        showPrice && listingPrice != nil
     }
 
-    private func setPrice(_ value: Double, origin: PriceOrigin) {
+    private func setDecision(_ value: PriceDecision) {
         Haptics.tick()
-        ownPrice = value
-        ownPriceOrigin = origin
+        decision = value
         priceFocused = false
-        applyOwnPrice()
+        applyDecision()
     }
 
-    /// Eigenen Preis am gespeicherten Teil merken: zählt dann als „von dir festgelegt“ (Stapel, Einnahmen, „Dir bleiben“).
-    private func applyOwnPrice() {
-        guard let savedItem, let ownPrice, ownPrice > 0 else { return }
-        savedItem.askingPrice = ownPrice
-        savedItem.priceOrigin = ownPriceOrigin.rawValue
-        if savedItem.stage < .priced { savedItem.stage = .priced }
+    /// Preiswahl am gespeicherten Teil merken (Betrag und Herkunft; „ohne Preis“ = 0 und „none“).
+    private func applyDecision() {
+        guard let savedItem, let decision else { return }
+        PriceStep.apply(decision, to: savedItem)
         try? context.save()
     }
 
@@ -382,18 +392,34 @@ struct ItemResultView: View {
         try? context.save()
     }
 
-    /// „Stimmt, an … übergeben“: zählt als Bestätigung aller Angaben durch den Verkäufer (Tipp auf den Knopf, der sie nennt).
+    /// Getippte Größe übernehmen: lokal, ohne neue Auswertung. Ein schon abgelegtes Teil bekommt sie mit.
+    private func applySize() {
+        let value = sizeText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !value.isEmpty else { return }
+        Haptics.tick()
+        typedSize = value
+        sizeFocused = false
+        if let savedItem {
+            savedItem.analysisData = try? JSONEncoder().encode(PriceStep.withSize(analysis, size: value))
+            try? context.save()
+        }
+    }
+
+    /// Fester Knopf: zählt als Bestätigung aller sicheren Angaben (der Knopf und die Zeile darüber nennen sie) und öffnet das Teilen-Menü.
     private func handOver() {
         Haptics.success()
-        confirmed = Selling.bulkConfirm(analysis, alreadyConfirmed: confirmed)
+        // Ohne gewählten Preis sagt der Knopf „Ohne Preis übergeben“: Das ist dann die bewusste Wahl (Herkunft „none“),
+        // das Teil hängt nicht in „zu prüfen“. Ein zweites Fenster gibt es nicht.
+        if listingPrice == nil { decision = PriceStep.withoutPrice() }
+        confirmed = Selling.bulkConfirm(current, alreadyConfirmed: confirmed)
         lastPlatform = platform.rawValue
         markCopied()
         if let savedItem {
             savedItem.marketplace = platform.rawValue
             try? context.save()
-            applyOwnPrice()
+            applyDecision()
         }
-        let text = Selling.applying(edits, to: Selling.listing(analysis, for: platform, price: listingPrice, shipping: Selling.shipping, confirmed: confirmed,
+        let text = Selling.applying(edits, to: Selling.listing(current, for: platform, price: listingPrice, shipping: Selling.shipping, confirmed: confirmed,
             parcelLine: Selling.parcelListingLine(Selling.shippingPlan(shipping, platform: platform), choice: Selling.shipping)), platform: platform)
         shareItems = ListingHandover.items(title: text.title, text: text.text, photo: listingImage)
         handedOver = true
@@ -454,145 +480,196 @@ struct ItemResultView: View {
     }
 
     private var facts: [String] {
-        [analysis.item.size.isEmpty ? "" : T("result.size", analysis.item.size), analysis.item.color, analysis.item.material]
+        [current.item.size.isEmpty ? "" : T("result.size", current.item.size), analysis.item.color, analysis.item.material]
             .filter { !$0.isEmpty }
     }
 
-    /// Preis-Karte (Urteil 3, Punkte 2 bis 5): Orientierung und die beiden schnellen Wege ohne Wischen sichtbar, direkt unter dem Kopf.
-    /// „Verkaufte Artikel ansehen“ öffnet eBay in der App; beim Zurückkommen ist das Preisfeld mit Tastatur offen.
-    private var priceCard: some View {
-        let estimate = analysis.price.normalized
-        let currency = estimate.currency
-        let own = Selling.ownComparables(for: analysis, in: allItems)
+    // MARK: Eine Rückfrage: Größe
+
+    private var sizeQuestionOpen: Bool {
+        !handedOver && !sizeSkipped && PriceStep.needsSizeQuestion(current)
+    }
+
+    /// Fehlende Größe direkt unter dem Inserat (Astra 4, E6): eintippen oder bewusst ohne weiter. Keine neue Auswertung.
+    /// „Etikett fotografieren“ gibt es hier nicht: Ein weiteres Foto würde eine neue Auswertung auslösen.
+    private var sizeQuestion: some View {
+        Card(padding: 18) {
+            VStack(alignment: .leading, spacing: 10) {
+                Label(T("result.labelHint.size"), systemImage: "ruler")
+                    .font(theme.heading(.headline))
+                Text(T("check.missing.hint")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: 10) {
+                    TextField("M, 38, W32/L34", text: $sizeText)
+                        .font(theme.font(.body, weight: .semibold))
+                        .autocorrectionDisabled()
+                        .focused($sizeFocused)
+                        .submitLabel(.done)
+                        .onSubmit(applySize)
+                        .padding(.horizontal, 12).padding(.vertical, 9)
+                        .background(Color.secondary.opacity(0.08), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .accessibilityLabel(T("check.size"))
+                    Button(T("size.question.add"), action: applySize)
+                        .buttonStyle(.bordered)
+                        .tint(theme.accent)
+                        .disabled(sizeText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                }
+                Button {
+                    Haptics.tick()
+                    sizeFocused = false
+                    sizeSkipped = true
+                } label: {
+                    Text(T("size.question.skip"))
+                        .font(theme.font(.subheadline, weight: .semibold))
+                }
+                .tint(theme.accent)
+            }
+        }
+    }
+
+    // MARK: Preis-Schritt
+
+    /// Preis mit einer bewussten Wahl (Astra 4, E5), direkt unter dem Inserat und ohne zweites Fenster.
+    /// Vor der Wahl steht nur die grobe Spanne als graue Hilfszeile; kein Einzelpreis, kein „Dir bleiben“, keine Summe.
+    private var priceStep: some View {
+        let currency = current.price.normalized.currency
         return Card(padding: 18) {
             VStack(alignment: .leading, spacing: 12) {
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack(alignment: .firstTextBaseline) {
-                        Text(T("result.orientation")).font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.secondary)
-                        Spacer()
-                        Text(T("result.orientation.range", EstimateRange.text(low: estimate.low, high: estimate.high) { Money.format($0, currency: currency) }))
-                            .font(theme.font(.title3, weight: .semibold))
-                    }
-                    // Graue Zeilen eine Stufe größer, das Urteil ohne zweites „grob“ (Design-Prüfung Punkt 6).
-                    Text(T("result.orientation.honest")).font(theme.font(.footnote)).foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text(SellVerdict.judge(analysis).line).font(theme.font(.footnote, weight: .semibold))
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .accessibilityElement(children: .combine)
-                if let ownPrice {
-                    // Preis und „Ändern“ in einer Zeile, „bestätigen“ darunter über die volle Breite: passt auch mit großer Schrift.
-                    VStack(alignment: .leading, spacing: 10) {
-                    HStack(alignment: .firstTextBaseline) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(ownPriceOrigin.label).font(theme.font(.footnote)).foregroundStyle(.secondary)
-                                .fixedSize(horizontal: false, vertical: true)
-                            // Nr. 38: unbestätigt nur die Spanne; die Zahl steht allein auf dem Knopf, mit dem der Nutzer sie bestätigt.
-                            Text(ownPriceOrigin.isConfirmed ? Money.format(ownPrice, currency: currency) : (Selling.orientationRangeText(analysis) ?? ""))
-                                .font(.system(size: ownPriceOrigin.isConfirmed ? 26 : 20, weight: .bold, design: theme.fontDesign))
-                                .foregroundStyle(theme.accent).monospacedDigit()
-                                .lineLimit(1).minimumScaleFactor(0.7)
-                        }
-                        Spacer(minLength: 8)
-                        Button(T("result.ownPrice.change")) {
-                            ownPriceText = ownPrice.formatted(.number.precision(.fractionLength(0...2)))
-                            self.ownPrice = nil
-                            priceFocused = true
-                        }
-                        .font(theme.font(.subheadline, weight: .semibold))
-                        .tint(theme.accent)
-                    }
-                    if ownPriceOrigin == .orientation {
-                        Button(action: confirmOrientationPrice) {
-                            Text(T("check.price.confirmAmount", Money.format(ownPrice, currency: currency)))
-                                .font(theme.font(.subheadline, weight: .semibold))
-                                .frame(maxWidth: .infinity)
-                        }
-                        .buttonStyle(.bordered)
-                        .tint(theme.accent)
-                    }
-                    }
+                if let decision, !PriceStep.isOpen(decision) {
+                    chosenPrice(decision, currency: currency)
                 } else {
-                    // Die zwei schnellen Wege nebeneinander (bei großer Schrift untereinander).
-                    ViewThatFits(in: .horizontal) {
-                        HStack(spacing: 10) { quickPriceButtons(currency: currency) }
-                        VStack(alignment: .leading, spacing: 10) { quickPriceButtons(currency: currency) }
-                    }
-                    HStack(spacing: 10) {
-                        TextField(T("result.ownPrice.placeholder"), text: $ownPriceText)
-                            .keyboardType(.decimalPad)
-                            .font(theme.font(.body, weight: .semibold))
-                            .focused($priceFocused)
-                            .padding(.horizontal, 12).padding(.vertical, 9)
-                            .background(Color.secondary.opacity(0.08), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                        Button(T("result.ownPrice.take")) {
-                            guard let value = Selling.parsePrice(ownPriceText) else { return }
-                            setPrice(value, origin: .own)
-                        }
-                        .buttonStyle(.bordered)
-                        .tint(theme.accent)
-                        .disabled(Selling.parsePrice(ownPriceText) == nil)
-                    }
-                    if let last = own.first {
-                        Button {
-                            setPrice(last, origin: .lastSale)
-                        } label: {
-                            Label(T("result.ownPrice.useLastSale", Money.format(last, currency: currency)), systemImage: "clock.arrow.circlepath")
-                                .font(theme.font(.footnote, weight: .semibold))
-                        }
-                        .tint(theme.accent)
-                    }
-                    if let lastSearch {
-                        Text(T("result.soldProof.query", lastSearch)).font(theme.font(.footnote)).foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-                if !own.isEmpty {
-                    Label(T("result.own", own.map { Money.format($0, currency: currency) }.joined(separator: ", ")), systemImage: "person.crop.circle.badge.checkmark")
-                        .font(theme.font(.caption, weight: .medium))
-                        .fixedSize(horizontal: false, vertical: true)
+                    openPrice(currency: currency)
                 }
             }
         }
     }
 
-    /// „Orientierung nehmen: x €“ und „Verkaufte Artikel ansehen“.
+    /// Die vier Möglichkeiten, alle gleich leise: keine davon ist ein zweiter kräftiger Knopf neben dem festen Knopf unten.
     @ViewBuilder
-    private func quickPriceButtons(currency: String) -> some View {
-        if let mid = Selling.orientationPrice(analysis) {
+    private func openPrice(currency: String) -> some View {
+        // Altbestand mit ungeprüft übernommener Orientierung: bleibt als offen markiert (Nr. 37), gleiche Wahl.
+        let legacy = decision != nil
+        let own = Selling.ownComparables(for: current, in: allItems)
+        Label(T(legacy ? "price.step.open" : "price.step.title"), systemImage: legacy ? "exclamationmark.circle" : "tag")
+            .font(theme.heading(.headline))
+            .foregroundStyle(legacy ? Color.openText : Color.primary)
+        Text(PriceStep.helperLine(current)).font(theme.font(.footnote)).foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+        if let choice = PriceStep.chooseOrientation(current) {
             Button {
-                setPrice(mid, origin: .orientation)
+                setDecision(choice)
             } label: {
-                Text(T("result.ownPrice.useOrientation", Money.format(mid, currency: currency)))
-                    .font(theme.font(.subheadline, weight: .semibold))
-                    .lineLimit(1).minimumScaleFactor(0.8)
-                    .frame(maxWidth: .infinity)
+                choiceLabel(T("price.step.useMid", Money.format(choice.askingPrice, currency: currency)))
             }
             .buttonStyle(.bordered)
             .tint(theme.accent)
         }
-        if let url = Marketplaces.ebay.searchURL(for: Selling.soldSearchQuery(analysis)) {
+        HStack(spacing: 10) {
+            TextField(T("result.ownPrice.placeholder"), text: $ownPriceText)
+                .keyboardType(.decimalPad)
+                .font(theme.font(.body, weight: .semibold))
+                .focused($priceFocused)
+                .padding(.horizontal, 12).padding(.vertical, 9)
+                .background(Color.secondary.opacity(0.08), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            Button(T("result.ownPrice.take")) {
+                if let choice = PriceStep.ownPrice(ownPriceText) { setDecision(choice) }
+            }
+            .buttonStyle(.bordered)
+            .tint(theme.accent)
+            .disabled(PriceStep.ownPrice(ownPriceText) == nil)
+        }
+        if let last = own.first, let choice = PriceStep.lastSale(last) {
             Button {
-                lastSearch = Selling.soldSearchQuery(analysis)
+                setDecision(choice)
+            } label: {
+                choiceLabel(T("result.ownPrice.useLastSale", Money.format(last, currency: currency)))
+            }
+            .buttonStyle(.bordered)
+            .tint(theme.accent)
+        }
+        if let url = Marketplaces.ebay.searchURL(for: Selling.soldSearchQuery(current)) {
+            Button {
+                lastSearch = Selling.soldSearchQuery(current)
                 soldURL = url
             } label: {
-                Label(T("result.soldProof"), systemImage: "checkmark.seal")
-                    .font(theme.font(.subheadline, weight: .semibold))
-                    .lineLimit(1).minimumScaleFactor(0.8)
-                    .frame(maxWidth: .infinity)
+                choiceLabel(T("price.step.sold"))
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.bordered)
             .tint(theme.accent)
+        }
+        if let lastSearch {
+            Text(T("result.soldProof.query", lastSearch)).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        Button {
+            setDecision(PriceStep.withoutPrice())
+        } label: {
+            choiceLabel(T("price.step.none"))
+        }
+        .buttonStyle(.bordered)
+        .tint(theme.accent)
+        if !own.isEmpty {
+            Text(T("result.own", own.map { Money.format($0, currency: currency) }.joined(separator: ", ")))
+                .font(theme.font(.caption)).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
-    /// Woher die Zahl kommt: unten auf der Seite, damit die Preis-Karte kurz bleibt.
-    private var priceSourceSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            ReasonRow(T("reason.price"), because: Selling.priceReason(of: analysis), systemImage: "text.magnifyingglass")
-            Text(Selling.priceSourceNote(of: analysis)).font(theme.font(.caption2)).foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
+    private func choiceLabel(_ title: String) -> some View {
+        Text(title)
+            .font(theme.font(.subheadline, weight: .semibold))
+            .lineLimit(2).multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity)
+    }
+
+    /// Nach der Wahl: der eigene Preis mit Herkunft, „Dir bleiben“ für alle Plattformen mit demselben Preis und der Versand.
+    /// Bei „ohne Preis“ nur die Wahl selbst, kein Betrag und kein Erlös.
+    @ViewBuilder
+    private func chosenPrice(_ decision: PriceDecision, currency: String) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(decision.origin.label).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                if decision.hasPrice {
+                    Text(Money.format(decision.askingPrice, currency: currency))
+                        .font(.system(size: 26, weight: .bold, design: theme.fontDesign))
+                        .foregroundStyle(theme.accent).monospacedDigit()
+                        .lineLimit(1).minimumScaleFactor(0.7)
+                } else {
+                    Text(T("price.step.none.set")).font(theme.font(.body, weight: .semibold))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            Spacer(minLength: 8)
+            Button(T("result.ownPrice.change")) {
+                ownPriceText = decision.hasPrice ? decision.askingPrice.formatted(.number.precision(.fractionLength(0...2))) : ""
+                self.decision = nil
+            }
+            .font(theme.font(.subheadline, weight: .semibold))
+            .tint(theme.accent)
         }
+        if decision.hasPrice {
+            KeepLinesView(decision: decision, platform: platform, selection: shipping, currency: currency)
+            Divider()
+            ShippingSection(selection: $shipping, suggestion: parcelSuggestion, platform: platform)
+        }
+    }
+
+    /// „Wie verlässlich ist das?“: Die beiden Testergebnisse stehen nur hier, mit Stand, dazu Begründung und Herkunft der Spanne.
+    private var reliabilitySection: some View {
+        DisclosureGroup(isExpanded: $showReliability) {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(T("result.reliable.body")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                ReasonRow(T("reason.price"), because: Selling.priceReason(of: analysis), systemImage: "text.magnifyingglass")
+                Text(Selling.priceSourceNote(of: analysis)).font(theme.font(.caption2)).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.top, 8)
+        } label: {
+            Text(T("result.reliable.title")).font(theme.font(.footnote, weight: .semibold))
+        }
+        .tint(theme.accent)
     }
 
     /// Was der Nutzer am Ergebnis ändern kann (Soll P3, P6).
@@ -600,7 +677,7 @@ struct ItemResultView: View {
         [
             CorrectionField(label: T("check.kind"), placeholder: T("correct.kind.ph"), value: analysis.item.category),
             CorrectionField(label: T("correct.brand"), placeholder: T("correct.brand.ph"), value: analysis.item.brand),
-            CorrectionField(label: T("correct.size"), placeholder: "M, 38, W32/L34", value: analysis.item.size),
+            CorrectionField(label: T("correct.size"), placeholder: "M, 38, W32/L34", value: current.item.size),
             CorrectionField(label: T("correct.material"), placeholder: T("correct.material.ph"), value: analysis.item.material),
             CorrectionField(label: T("correct.condition"), placeholder: T("correct.condition.ph"), value: analysis.condition.title)
         ]
@@ -619,85 +696,14 @@ struct ItemResultView: View {
     private func saveOnly() {
         Haptics.tap()
         guard savedItem == nil else { return }
-        let item = ClosetItem(analysis: analysis, photo: ImagePrep.thumbnailJPEG(listingImage), strategy: strategy)
+        let item = ClosetItem(analysis: current, photo: ImagePrep.thumbnailJPEG(listingImage), strategy: strategy)
         context.insert(item)
         try? context.save()
         savedItem = item
-        applyOwnPrice()
+        applyDecision()
         applyShipping()
         let all = (try? context.fetch(FetchDescriptor<ClosetItem>())) ?? []
         Achievements.evaluate(items: all, badges: badges)
-    }
-
-    /// Speichert das Teil und öffnet den Verkaufs-Fahrplan.
-    private func startSelling() {
-        Haptics.tap()
-        if savedItem == nil {
-            let item = ClosetItem(analysis: analysis, photo: ImagePrep.thumbnailJPEG(listingImage), strategy: strategy)
-            context.insert(item)
-            try? context.save()
-            savedItem = item
-            applyOwnPrice()
-            applyShipping()
-            let all = (try? context.fetch(FetchDescriptor<ClosetItem>())) ?? []
-            Achievements.evaluate(items: all, badges: badges)
-        }
-        savedItem?.strategy = strategy
-        showPlan = true
-    }
-}
-
-/// Antwort auf die Rückfrage „Preis offen“ vor der Übergabe.
-enum PriceOpenAnswer {
-    case confirm, change
-}
-
-/// Rückfrage vor der Übergabe mit unbestätigtem Orientierungspreis (Nr. 37): Blatt von unten, ein violetter Hauptknopf.
-struct PriceOpenSheet: View {
-    @Environment(\.theme) private var theme
-    @Environment(\.dismiss) private var dismiss
-    /// Spanne der groben Orientierung, z. B. „etwa 22–40 €“.
-    let range: String
-    /// Beschriftung des Hauptknopfs, z. B. „30 € bestätigen und übergeben“.
-    let confirmTitle: String
-    let onAnswer: (PriceOpenAnswer) -> Void
-
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
-                Label(T("handover.price.title", range), systemImage: "exclamationmark.circle")
-                    .font(theme.heading(.title3))
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(T("handover.price.body"))
-                    .font(theme.font(.body)).foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                Button {
-                    onAnswer(.confirm)
-                } label: {
-                    Text(confirmTitle).lineLimit(2).multilineTextAlignment(.center)
-                }
-                .buttonStyle(.primary)
-                .padding(.top, 6)
-                Button {
-                    onAnswer(.change)
-                } label: {
-                    Text(T("handover.price.change"))
-                }
-                .buttonStyle(.secondary)
-                Button {
-                    dismiss()
-                } label: {
-                    Text(T("common.cancel"))
-                        .font(theme.font(.subheadline, weight: .semibold))
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 6)
-                }
-                .tint(theme.accent)
-            }
-            .padding(.horizontal, 24)
-            .padding(.top, 28)
-            .padding(.bottom, 16)
-        }
     }
 }
 

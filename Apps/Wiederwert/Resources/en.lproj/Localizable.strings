@@ -204,7 +204,7 @@
 "check.noBrand" = "No brand visible";
 "check.size" = "Size";
 "check.material" = "Material";
-"check.noMaterial" = "No label read, material is left out";
+"check.noMaterial" = "No material info readable, material is left out";
 "check.condition" = "Condition and flaws";
 "check.ok" = "Correct";
 "check.tap" = "Tap";
@@ -364,7 +364,7 @@
 "price.approx" = "approx. %@";
 "result.orientation" = "Rough guide";
 "result.orientation.range" = "about %@";
-"result.orientation.honest" = "In our test, about one in three items fell inside this range. Check sold items or take the guide.";
+"result.orientation.honest" = "Only a rough guide. Comparable sales can differ a lot.";
 "result.soldProof.query" = "eBay search, sold only: “%@”";
 "result.own" = "Your own sales of similar items: %@";
 "result.ownPrice.title" = "Your price";
@@ -400,7 +400,7 @@
 "check.price.orientation" = "Price open: %@";
 "check.price.confirm" = "Confirm price";
 "handover.price.title" = "Price open: rough guide %@";
-"handover.price.body" = "In our test only about one in three items fell inside the range. Confirm or change the price before it goes into the listing.";
+"handover.price.body" = "Only a rough guide. Comparable sales can differ a lot.";
 "handover.price.confirm" = "Confirm %@ and hand over";
 "handover.price.change" = "Change price";
 "stack.status.ready.priceOpen" = "Confirm price";
@@ -494,3 +494,29 @@
 "core.onboarding.price" = "Without a subscription: add %1$d items for free. With a subscription: %2$@ per %3$@, cancel anytime.";
 "core.onboarding.price.trial" = "Without a subscription: add %1$d items for free. With a subscription: %4$d trial days free, then %2$@ per %3$@, cancel anytime.";
 "core.onboarding.price.free" = "Without a subscription: add %d items for free. You will see the subscription price before anything is charged.";
+
+"bargain.rule" = "Rule of thumb for a counter-offer";
+"bargain.rule.short" = "Rule of thumb";
+
+/* Agent G: Ergebnis nach Astra 4 (Inserat zuerst, eine Preiswahl, eine Rückfrage) */
+"price.step.title" = "Set your price";
+"price.step.open" = "Price open";
+"price.step.useMid" = "Set %@ as my price";
+"price.step.sold" = "View sold items";
+"price.step.none" = "Continue without a price";
+"price.step.none.set" = "No price in the listing";
+"proceeds.keep.beforeShipping" = "You keep %@ before shipping costs";
+"result.cta.confirmShare" = "Confirm details and share";
+"result.cta.share" = "Share listing";
+"result.cta.noPrice" = "Hand over without a price";
+"result.handover.summary.price" = "%1$@ · price %2$@";
+"size.question.add" = "Add size";
+"size.question.skip" = "Continue without size";
+"evidence.user" = "entered by you";
+"draft.more" = "Show full text";
+"draft.less" = "Show less";
+"check.title.short" = "Check the details";
+"check.proofs" = "Backed by the photo";
+"check.body.short" = "The button below confirms all sure details at once. Unsure ones only go into the listing if you tap them.";
+"result.reliable.title" = "How reliable is this?";
+"result.reliable.body" = "As of 29 Nov 2026: in two small checks with 10 new items each, the sale price fell inside the range for 5 of 10 and for 1 of 10 items. Those were two earlier versions of the price table. The current version has not been re-measured yet.";

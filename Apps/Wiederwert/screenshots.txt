@@ -4,13 +4,16 @@
 3-start -shotStage 2 -seedDemo YES
 3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
-4-ergebnis-angaben -shotStage 2 -seedDemo YES -shotScan YES -shotScrollTo listing
-4-ergebnis-inserat -shotStage 2 -seedDemo YES -shotScan YES -shotScrollTo listingEnd -shotOwnPrice 30
-4-ergebnis-versand -shotStage 2 -seedDemo YES -shotScan YES -shotScrollTo listingEnd -shotOwnPrice 30 -shotParcel medium -shotShipIncluded YES -shotPlatform kleinanzeigen
-4-ergebnis-versand-vorschlag -shotStage 2 -seedDemo YES -shotScan YES -shotScrollTo listingEnd -shotOwnPrice 30
-4-ergebnis-orientierung -shotStage 2 -seedDemo YES -shotScan YES -shotOrientation YES -shotScrollTo listingEnd
+4-ergebnis-angaben -shotStage 2 -seedDemo YES -shotScan YES -shotScrollTo facts -shotFactsOpen YES
+4-ergebnis-inserat -shotStage 2 -seedDemo YES -shotScan YES -shotScrollTo listing -shotOwnPrice 30
+4-ergebnis-versand -shotStage 2 -seedDemo YES -shotScan YES -shotScrollTo price -shotOwnPrice 30 -shotParcel medium -shotShipIncluded YES -shotPlatform kleinanzeigen
+4-ergebnis-versand-vorschlag -shotStage 2 -seedDemo YES -shotScan YES -shotScrollTo price -shotOwnPrice 30
+4-ergebnis-orientierung -shotStage 2 -seedDemo YES -shotScan YES -shotOrientation YES -shotScrollTo price
 4-ergebnis-nach-ebay -shotStage 2 -seedDemo YES -shotScan YES -shotSoldReturn YES
+# Die Rückfrage vor der Übergabe gibt es nicht mehr: -shotHandoverAsk zeigt den offenen Preis-Schritt mit den vier Möglichkeiten.
 4-ergebnis-frage-preis -shotStage 2 -seedDemo YES -shotScan YES -shotHandoverAsk YES
+4-ergebnis-preis-ohne -shotStage 2 -seedDemo YES -shotScan YES -shotNoPrice YES -shotScrollTo price
+4-ergebnis-groesse-ergaenzt -shotStage 2 -seedDemo YES -shotScan YES -shotSize M -shotScrollTo facts -shotFactsOpen YES
 3-stapel-teil-orientierung -shotStage 2 -seedDemo YES -shotStackItem YES
 4-ergebnis-ohne-preis -shotStage 2 -seedDemo YES -shotScan YES -wiederwert.showPrice NO
 3-stapel-ohne-preis -shotStage 2 -seedDemo YES -wiederwert.showPrice NO
@@ -26,14 +29,14 @@
 # Große Schrift (Checkliste Punkt 3): Ergebnis, Inseratskarte und Stapel.
 3-start-grosse-schrift -shotStage 2 -seedDemo YES -startTab home -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityM
 4-ergebnis-grosse-schrift -shotStage 2 -seedDemo YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityM
-4-ergebnis-orientierung-grosse-schrift -shotStage 2 -seedDemo YES -shotScan YES -shotOrientation YES -shotScrollTo listingEnd -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityM
+4-ergebnis-orientierung-grosse-schrift -shotStage 2 -seedDemo YES -shotScan YES -shotOrientation YES -shotScrollTo price -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityM
 # Englisch (Checkliste Punkt 7): die späteren Sprach-Argumente sollen die deutschen des Skripts überstimmen.
 9-start-englisch -shotStage 2 -seedDemo YES -startTab home -AppleLanguages (en) -AppleLocale en_US
-9-ergebnis-orientierung-englisch -shotStage 2 -seedDemo YES -shotScan YES -shotOrientation YES -shotScrollTo listingEnd -AppleLanguages (en) -AppleLocale en_US
+9-ergebnis-orientierung-englisch -shotStage 2 -seedDemo YES -shotScan YES -shotOrientation YES -shotScrollTo price -AppleLanguages (en) -AppleLocale en_US
 dark
 8-start-dunkel -shotStage 2 -seedDemo YES -startTab home
 8-ergebnis-dunkel -shotStage 2 -seedDemo YES -shotScan YES
-8-ergebnis-inserat-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotScrollTo listingEnd -shotOwnPrice 30
+8-ergebnis-inserat-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotScrollTo listing -shotOwnPrice 30
 8-ergebnis-frage-preis-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotHandoverAsk YES
 8-angebot-vergleich-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotBargain YES -shotAsking 45 -shotCompare 38
 8-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES

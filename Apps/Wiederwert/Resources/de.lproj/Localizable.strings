@@ -204,7 +204,7 @@
 "check.noBrand" = "Keine Marke erkennbar";
 "check.size" = "Größe";
 "check.material" = "Material";
-"check.noMaterial" = "Kein Etikett gelesen, Material wird nicht genannt";
+"check.noMaterial" = "Keine Materialangabe lesbar, Material wird nicht genannt";
 "check.condition" = "Zustand und Mängel";
 "check.ok" = "Stimmt";
 "check.tap" = "Antippen";
@@ -364,7 +364,7 @@
 "price.approx" = "ca. %@";
 "result.orientation" = "Grobe Orientierung";
 "result.orientation.range" = "etwa %@";
-"result.orientation.honest" = "Im Test lag etwa jedes dritte Teil in dieser Spanne. Prüf verkaufte Artikel oder nimm die Orientierung.";
+"result.orientation.honest" = "Nur grobe Orientierung. Vergleichsverkäufe können deutlich abweichen.";
 "result.soldProof.query" = "Suche bei eBay, nur verkaufte: „%@“";
 "result.own" = "Deine eigenen Verkäufe ähnlicher Teile: %@";
 "result.ownPrice.title" = "Dein Preis";
@@ -400,7 +400,7 @@
 "check.price.orientation" = "Preis offen: %@";
 "check.price.confirm" = "Preis bestätigen";
 "handover.price.title" = "Preis offen: grobe Orientierung %@";
-"handover.price.body" = "Im Test lag nur etwa jedes dritte Teil in der Spanne. Bestätige den Preis oder ändere ihn, bevor er ins Inserat geht.";
+"handover.price.body" = "Nur grobe Orientierung. Vergleichsverkäufe können deutlich abweichen.";
 "handover.price.confirm" = "%@ bestätigen und übergeben";
 "handover.price.change" = "Preis ändern";
 "stack.status.ready.priceOpen" = "Preis bestätigen";
@@ -494,3 +494,29 @@
 "core.onboarding.price" = "Ohne Abo: %1$d Teile gratis erfassen. Mit Abo: %2$@ pro %3$@, jederzeit kündbar.";
 "core.onboarding.price.trial" = "Ohne Abo: %1$d Teile gratis erfassen. Mit Abo: %4$d Testtage gratis, danach %2$@ pro %3$@, jederzeit kündbar.";
 "core.onboarding.price.free" = "Ohne Abo: %d Teile gratis erfassen. Den Preis fürs Abo siehst du, bevor etwas abgebucht wird.";
+
+"bargain.rule" = "Faustregel fürs Gegenangebot";
+"bargain.rule.short" = "Faustregel";
+
+/* Agent G: Ergebnis nach Astra 4 (Inserat zuerst, eine Preiswahl, eine Rückfrage) */
+"price.step.title" = "Preis festlegen";
+"price.step.open" = "Preis offen";
+"price.step.useMid" = "%@ als meinen Preis setzen";
+"price.step.sold" = "Verkäufe ansehen";
+"price.step.none" = "Ohne Preis weiter";
+"price.step.none.set" = "Kein Preis im Inserat";
+"proceeds.keep.beforeShipping" = "Dir bleiben %@ vor Versandkosten";
+"result.cta.confirmShare" = "Angaben bestätigen und teilen";
+"result.cta.share" = "Inserat teilen";
+"result.cta.noPrice" = "Ohne Preis übergeben";
+"result.handover.summary.price" = "%1$@ · Preis %2$@";
+"size.question.add" = "Größe ergänzen";
+"size.question.skip" = "Ohne Größe weiter";
+"evidence.user" = "von dir eingetragen";
+"draft.more" = "Ganzen Text zeigen";
+"draft.less" = "Weniger zeigen";
+"check.title.short" = "Angaben prüfen";
+"check.proofs" = "Belegt im Foto";
+"check.body.short" = "Der Knopf unten bestätigt alle sicheren Angaben auf einmal. Unsichere kommen nur ins Inserat, wenn du sie antippst.";
+"result.reliable.title" = "Wie verlässlich ist das?";
+"result.reliable.body" = "Stand 29.11.2026: In zwei kleinen Prüfungen mit je 10 neuen Teilen lag der Verkaufspreis bei 5 von 10 und bei 1 von 10 Teilen in der Spanne. Das waren zwei frühere Fassungen der Preistabelle. Die heutige Fassung ist noch nicht nachgemessen.";

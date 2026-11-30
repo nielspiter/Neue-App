@@ -1,12 +1,12 @@
 import SwiftUI
 import PhotoCore
 
-/// Geprüftes Inserat: Angaben bestätigen, Plattform wählen (die zuletzt genutzte ist vorausgewählt),
-/// Titel und Text je Plattform. Zustand liegt beim Aufrufer, damit ein einziger Knopf „Stimmt, übergeben“ reicht.
+/// Geprüftes Inserat in einer Karte (Stapel): zuerst der Entwurf je Plattform, dann die Angaben, dann Preis und Versand.
+/// Zustand liegt beim Aufrufer, damit ein einziger Knopf darunter alles Sichere bestätigt und übergibt.
 struct ListingCheckCard: View {
     @Environment(\.theme) private var theme
     let analysis: ResaleAnalysis
-    /// Preis im Inserat, oder `nil`, wenn die Preis-Schätzung ausgeschaltet ist.
+    /// Preis im Inserat, oder `nil`, wenn kein Preis feststeht oder die Preis-Orientierung ausgeschaltet ist.
     let price: Double?
     /// Ohne eigenen Preis: Hinweis, dass „Dir bleiben“ nach dem Festlegen erscheint.
     var priceHint: Bool = false
@@ -16,7 +16,7 @@ struct ListingCheckCard: View {
     /// Eigene Änderungen am Entwurf, Schlüssel "<plattform>.title" / "<plattform>.text".
     @Binding var edits: [String: String]
     let onChange: () -> Void
-    /// Fehlende Angabe („Größe fehlt“) als Zeile in dieser Karte; Tippen öffnet das Ergänzen.
+    /// Fehlende Angabe („Marke fehlt“) als Zeile in dieser Karte; Tippen öffnet das Ergänzen.
     var missingTitle: String? = nil
     /// Preis kommt aus der groben Orientierung und ist noch nicht bestätigt (Nr. 37): sichtbar markieren, Bestätigen anbieten.
     var priceIsOrientation: Bool = false
@@ -28,91 +28,50 @@ struct ListingCheckCard: View {
     /// Wird beim Kopieren aufgerufen (Teil ablegen, Zeitpunkt merken).
     let onCopied: () -> Void
 
-    @State private var copied: String?
-    @State private var editing: String?
-
-    private var facts: [CheckedFact] { Selling.factsToConfirm(analysis) }
     private var selection: ShippingSelection { shipping?.wrappedValue ?? ShippingSelection() }
-    private var allConfirmed: Bool { Selling.requiredFacts(analysis).allSatisfy { confirmed.contains($0.id) } }
 
     var body: some View {
         Card(padding: 18) {
             VStack(alignment: .leading, spacing: 14) {
-                Label(T("check.title"), systemImage: "checklist")
-                    .font(theme.heading(.headline))
-                Text(T("check.body")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                ForEach(facts) { fact in
-                    factRow(fact)
-                }
-                if let missingTitle {
-                    // Gleiches Raster wie die Angaben darüber (Design-Prüfung Punkt 16): Kreis, Beschriftung, Wert.
-                    Button(action: onChange) {
-                        HStack(alignment: .top, spacing: 10) {
-                            Image(systemName: "plus.circle").font(.title3).foregroundStyle(theme.accent)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(missingTitle).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
-                                Text(T("check.missing.tap")).font(theme.font(.body)).foregroundStyle(theme.accent)
-                                    .multilineTextAlignment(.leading)
-                                    .fixedSize(horizontal: false, vertical: true)
-                                Text(T("check.missing.hint")).font(theme.font(.caption)).foregroundStyle(.secondary)
-                                    .multilineTextAlignment(.leading)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                            Spacer(minLength: 0)
-                        }
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityHint(T("result.labelHint.body"))
-                }
-                if canCorrect {
-                    Button {
-                        onChange()
-                    } label: {
-                        Label(T("check.change"), systemImage: "pencil")
-                            .font(theme.font(.subheadline, weight: .semibold))
-                    }
-                    .tint(theme.accent)
-                }
+                // Astra 4, E4: zuerst der Text, den man einstellt; die Prüfung der Angaben folgt darunter.
+                ListingDraftSection(
+                    analysis: analysis,
+                    // Nr. 38: Ein unbestätigter Orientierungspreis steht nicht als Einzelpreis im Entwurf.
+                    price: priceIsOrientation ? nil : price,
+                    confirmed: confirmed,
+                    platform: $platform,
+                    edits: $edits,
+                    selection: selection,
+                    onCopied: onCopied
+                )
                 Divider()
-                Picker(T("check.platform"), selection: $platform) {
-                    ForEach(ListingPlatform.allCases) { Text($0.name).tag($0) }
-                }
-                .pickerStyle(.segmented)
+                FactsCheckSection(analysis: analysis, canCorrect: canCorrect, confirmed: $confirmed, onChange: onChange, missingTitle: missingTitle)
+                Divider()
                 if let price, price > 0 {
-                    // Gebühren und Porto je Plattform aus dem Kern (Stand Marketplaces.feesAsOf).
-                    let proceeds = Selling.proceeds(price: price, platform: platform, selection: selection)
                     if priceIsOrientation {
-                        // Design-Prüfung Punkt 1: eine kurze Aussage, der Knopf in eigener Zeile darunter. So bricht nichts um.
+                        // Offen bleibt offen (Nr. 37): nur die Spanne, die Zahl steht allein auf dem Knopf, der sie bestätigt.
                         VStack(alignment: .leading, spacing: 8) {
                             Label(T("check.price.orientation", Selling.orientationRangeText(analysis) ?? ""), systemImage: "exclamationmark.circle")
                                 .font(theme.font(.footnote, weight: .semibold)).foregroundStyle(Color.openText)
                                 .fixedSize(horizontal: false, vertical: true)
                             if let onConfirmPrice {
                                 Button(action: onConfirmPrice) {
-                                    Text(T("check.price.confirmAmount", Money.format(price)))
+                                    Text(T("price.step.useMid", Money.format(price, currency: analysis.price.normalized.currency)))
                                         .font(theme.font(.subheadline, weight: .semibold))
+                                        .lineLimit(2).multilineTextAlignment(.center)
                                         .frame(maxWidth: .infinity)
                                 }
                                 .buttonStyle(.bordered)
                                 .tint(theme.accent)
                             }
                         }
-                    }
-                    if priceIsOrientation {
-                        // Nr. 38: aus unbestätigter Orientierung keine einzelne Zahl für „Dir bleiben“.
-                        Label(T("check.proceeds.afterConfirm"), systemImage: "eurosign.circle")
-                            .font(theme.font(.caption)).foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
                     } else {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Label(Selling.proceedsText(proceeds), systemImage: "eurosign.circle")
-                                .font(theme.font(.footnote, weight: .semibold))
-                            Text(Selling.proceedsCalculation(proceeds, platform: platform.name))
-                                .font(theme.font(.caption)).foregroundStyle(.secondary)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
+                        KeepLinesView(
+                            decision: PriceDecision(askingPrice: price, origin: .own),
+                            platform: platform,
+                            selection: selection,
+                            currency: analysis.price.normalized.currency
+                        )
                     }
                 } else if priceHint {
                     Label(T("check.priceHint"), systemImage: "eurosign.circle")
@@ -122,70 +81,79 @@ struct ListingCheckCard: View {
                 if let shipping {
                     ShippingSection(selection: shipping, suggestion: parcelSuggestion, platform: platform)
                 }
-                let draft = Selling.listing(analysis, for: platform, price: price, shipping: Selling.shipping, confirmed: confirmed,
-                                            parcelLine: Selling.parcelListingLine(Selling.shippingPlan(selection, platform: platform), choice: Selling.shipping))
-                copyBlock(label: T("plan.listing.title"), key: "\(platform.rawValue).title", draft: draft.title)
-                copyBlock(label: T("plan.listing.text"), key: "\(platform.rawValue).text", draft: draft.text)
-                if let copied {
-                    Text(copied).font(theme.font(.footnote, weight: .semibold)).foregroundStyle(theme.accent)
-                }
             }
         }
     }
+}
 
-    @ViewBuilder
-    private func factRow(_ fact: CheckedFact) -> some View {
-        if fact.isInfo {
-            // Nur Hinweis (z. B. „Material wird nicht genannt“): kein Kreis, nichts zu bestätigen.
-            HStack(alignment: .top, spacing: 10) {
-                Image(systemName: "minus.circle").font(.title3).foregroundStyle(.tertiary)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(fact.label).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
-                    Text(fact.value).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+/// „Dir bleiben“ für alle Plattformen mit demselben eigenen Preis (Astra 4, E8). Ohne gewählte Paketgröße steht
+/// „vor Versandkosten“ statt einer scheinbar fertigen Summe; die Rechnung erscheint erst, wenn das Porto feststeht.
+struct KeepLinesView: View {
+    @Environment(\.theme) private var theme
+    let decision: PriceDecision?
+    let platform: ListingPlatform
+    let selection: ShippingSelection
+    var currency: String = "EUR"
+
+    var body: some View {
+        let lines = PriceStep.keepLines(decision, selection: selection, currency: currency)
+        if !lines.isEmpty {
+            VStack(alignment: .leading, spacing: 4) {
+                ForEach(lines) { line in
+                    Text(line.platform.name + ": " + line.text)
+                        .font(theme.font(.footnote, weight: line.platform == platform ? .semibold : .regular))
+                        .foregroundStyle(line.platform == platform ? Color.primary : Color.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if let calculation = PriceStep.calculation(decision, platform: platform, selection: selection, currency: currency) {
+                    Text(calculation)
+                        .font(theme.font(.caption)).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            .accessibilityElement(children: .combine)
-        } else {
-            toggleRow(fact)
         }
     }
+}
 
-    private func toggleRow(_ fact: CheckedFact) -> some View {
-        let isOn = confirmed.contains(fact.id)
-        return Button {
-            Haptics.tick()
-            if isOn { confirmed.remove(fact.id) } else { confirmed.insert(fact.id) }
-        } label: {
-            HStack(alignment: .top, spacing: 10) {
-                Image(systemName: isOn ? "checkmark.circle.fill" : "circle")
-                    .font(.title3)
-                    .foregroundStyle(isOn ? Color.green : Color.secondary)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(fact.label).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
-                    Text(fact.value).font(theme.font(.body)).multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
-                    if let hint = fact.hint {
-                        Text(hint).font(theme.font(.caption)).foregroundStyle(.secondary)
-                            .multilineTextAlignment(.leading)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    if fact.isUnsure && !isOn {
-                        Text(T("check.unsure")).font(theme.font(.caption, weight: .semibold)).foregroundStyle(Color.openText)
-                            .multilineTextAlignment(.leading)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-                Spacer(minLength: 0)
+/// Der Entwurf, wie er eingestellt wird: Plattformreiter, Titel und die ersten Zeilen der Beschreibung, jeweils mit „Ändern“.
+struct ListingDraftSection: View {
+    @Environment(\.theme) private var theme
+    let analysis: ResaleAnalysis
+    /// Einzelpreis im Entwurf; `nil` = kein Preis im Text.
+    let price: Double?
+    let confirmed: Set<String>
+    @Binding var platform: ListingPlatform
+    /// Eigene Änderungen am Entwurf, Schlüssel "<plattform>.title" / "<plattform>.text".
+    @Binding var edits: [String: String]
+    var selection: ShippingSelection = ShippingSelection()
+    /// Wird beim Kopieren aufgerufen (Teil ablegen, Zeitpunkt merken).
+    let onCopied: () -> Void
+
+    @State private var copied: String?
+    @State private var editing: String?
+    @State private var showAll = false
+
+    private var allConfirmed: Bool { Selling.requiredFacts(analysis).allSatisfy { confirmed.contains($0.id) } }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Label(T("plan.listing"), systemImage: "doc.text")
+                .font(theme.heading(.headline))
+            Picker(T("check.platform"), selection: $platform) {
+                ForEach(ListingPlatform.allCases) { Text($0.name).tag($0) }
             }
-            .contentShape(Rectangle())
+            .pickerStyle(.segmented)
+            let draft = Selling.listing(analysis, for: platform, price: price, shipping: Selling.shipping, confirmed: confirmed,
+                                        parcelLine: Selling.parcelListingLine(Selling.shippingPlan(selection, platform: platform), choice: Selling.shipping))
+            copyBlock(label: T("plan.listing.title"), key: platform.rawValue + ".title", draft: draft.title, isTitle: true)
+            copyBlock(label: T("plan.listing.text"), key: platform.rawValue + ".text", draft: draft.text, isTitle: false)
+            if let copied {
+                Text(copied).font(theme.font(.footnote, weight: .semibold)).foregroundStyle(theme.accent)
+            }
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel("\(fact.label): \(fact.value)")
-        .accessibilityValue(isOn ? T("check.ok") : T("check.tap"))
     }
 
-    private func copyBlock(label: String, key: String, draft: String) -> some View {
+    private func copyBlock(label: String, key: String, draft: String, isTitle: Bool) -> some View {
         let text = edits[key] ?? draft
         let isEditing = editing == key
         return VStack(alignment: .leading, spacing: 6) {
@@ -220,17 +188,152 @@ struct ListingCheckCard: View {
             if isEditing {
                 TextEditor(text: Binding(get: { edits[key] ?? draft }, set: { edits[key] = $0 }))
                     .font(theme.font(.subheadline))
-                    .frame(minHeight: key.hasSuffix(".title") ? 60 : 160)
+                    .frame(minHeight: isTitle ? 60 : 160)
                     .scrollContentBackground(.hidden)
                     .padding(8)
                     .background(Color.secondary.opacity(0.08), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            } else if isTitle {
+                Text(text)
+                    .font(theme.font(.body, weight: .semibold))
+                    .fixedSize(horizontal: false, vertical: true)
             } else {
+                // Die ersten drei Zeilen reichen als Blick aufs Inserat; der ganze Text auf Wunsch.
                 Text(text)
                     .font(theme.font(.subheadline))
-                    .foregroundStyle(allConfirmed ? .primary : .secondary)
+                    .lineLimit(showAll ? nil : 3)
                     .fixedSize(horizontal: false, vertical: true)
+                Button {
+                    showAll.toggle()
+                } label: {
+                    Text(T(showAll ? "draft.less" : "draft.more"))
+                        .font(theme.font(.caption, weight: .semibold))
+                }
+                .tint(theme.accent)
             }
         }
+    }
+}
+
+/// Angaben prüfen: Zustand mit Mängeln und unsichere Angaben stehen immer da, sichere Einzelbelege sind aufklappbar.
+struct FactsCheckSection: View {
+    @Environment(\.theme) private var theme
+    let analysis: ResaleAnalysis
+    let canCorrect: Bool
+    @Binding var confirmed: Set<String>
+    let onChange: () -> Void
+    /// Fehlende Angabe („Marke fehlt“) als Zeile; Tippen öffnet das Ergänzen.
+    var missingTitle: String? = nil
+
+    /// Belege aufgeklappt; für Belegbilder mit `-shotFactsOpen YES` von Anfang an.
+    @State private var proofsOpen = UserDefaults.standard.bool(forKey: "shotFactsOpen")
+
+    private var facts: [CheckedFact] { Selling.factsToConfirm(analysis) }
+    /// Immer sichtbar: Zustand mit Mängeln und alles Unsichere.
+    private var visible: [CheckedFact] { facts.filter { !$0.isInfo && ($0.id == "condition" || $0.isUnsure) } }
+    /// Aufklappbar: sichere Angaben mit Fundstelle im Foto.
+    private var proofs: [CheckedFact] { facts.filter { !$0.isInfo && !$0.isUnsure && $0.id != "condition" } }
+    private var infos: [CheckedFact] { facts.filter(\.isInfo) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Label(T("check.title.short"), systemImage: "checklist")
+                .font(theme.heading(.headline))
+            ForEach(visible) { fact in
+                toggleRow(fact)
+            }
+            if !proofs.isEmpty {
+                DisclosureGroup(isExpanded: $proofsOpen) {
+                    VStack(alignment: .leading, spacing: 14) {
+                        ForEach(proofs) { fact in
+                            toggleRow(fact)
+                        }
+                    }
+                    .padding(.top, 10)
+                } label: {
+                    HStack(alignment: .top, spacing: 10) {
+                        Image(systemName: proofs.allSatisfy { confirmed.contains($0.id) } ? "checkmark.circle.fill" : "circle")
+                            .font(.title3)
+                            .foregroundStyle(proofs.allSatisfy { confirmed.contains($0.id) } ? Color.green : Color.secondary)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(T("check.proofs")).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
+                            Text(proofs.map(\.value).joined(separator: " · "))
+                                .font(theme.font(.body)).foregroundStyle(Color.primary)
+                                .multilineTextAlignment(.leading)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                }
+                .tint(theme.accent)
+            }
+            if !infos.isEmpty {
+                // Fehlendes (z. B. Material) als kurze Nebenzeile: nichts zu bestätigen, kommt nicht ins Inserat.
+                Text(infos.map(\.value).joined(separator: " · "))
+                    .font(theme.font(.caption)).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if let missingTitle {
+                Button(action: onChange) {
+                    HStack(alignment: .top, spacing: 10) {
+                        Image(systemName: "plus.circle").font(.title3).foregroundStyle(theme.accent)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(missingTitle).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
+                            Text(T("check.missing.tap")).font(theme.font(.body)).foregroundStyle(theme.accent)
+                                .multilineTextAlignment(.leading)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        Spacer(minLength: 0)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint(T("result.labelHint.body"))
+            }
+            if canCorrect {
+                Button {
+                    onChange()
+                } label: {
+                    Label(T("check.change"), systemImage: "pencil")
+                        .font(theme.font(.subheadline, weight: .semibold))
+                }
+                .tint(theme.accent)
+            }
+            Text(T("check.body.short")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func toggleRow(_ fact: CheckedFact) -> some View {
+        let isOn = confirmed.contains(fact.id)
+        return Button {
+            Haptics.tick()
+            if isOn { confirmed.remove(fact.id) } else { confirmed.insert(fact.id) }
+        } label: {
+            HStack(alignment: .top, spacing: 10) {
+                Image(systemName: isOn ? "checkmark.circle.fill" : "circle")
+                    .font(.title3)
+                    .foregroundStyle(isOn ? Color.green : Color.secondary)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(fact.label).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
+                    Text(fact.value).font(theme.font(.body)).multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if let hint = fact.hint {
+                        Text(hint).font(theme.font(.caption)).foregroundStyle(.secondary)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    if fact.isUnsure && !isOn {
+                        Text(T("check.unsure")).font(theme.font(.caption, weight: .semibold)).foregroundStyle(Color.openText)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                Spacer(minLength: 0)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(fact.label + ": " + fact.value)
+        .accessibilityValue(isOn ? T("check.ok") : T("check.tap"))
     }
 }
 
