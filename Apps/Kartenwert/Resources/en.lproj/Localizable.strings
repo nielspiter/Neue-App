@@ -341,4 +341,9 @@
 "q.welcome.l2.detail" = "No proof, no price: you get the way to sold listings instead.";
 "q.welcome.l3" = "Your binder with value history";
 "q.welcome.l3.detail" = "Every card with your photo, month by month.";
-"q.welcome.privacy" = "Your binder is saved only on your iPhone. For the analysis, the photo goes to the AI service.";
+"q.welcome.privacy" = "Your binder is saved only on your iPhone. For the analysis, the photo goes to the AI service. For market prices, only card name, set and number go to free card databases, never your photo.";
+"tier.valuable.presumed" = "Probably valuable";
+"tier.medium.presumed" = "Probably worth a few euros";
+"tier.bulk.presumed" = "Probably bulk (cents)";
+"approx.belowOne" = "under %@";
+"bundle.photos" = "%ld photos from your binder go with the listing.";

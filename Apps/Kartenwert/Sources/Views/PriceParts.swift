@@ -448,3 +448,47 @@ struct MarketLinks: View {
         }
     }
 }
+
+/// Sammel-Inserat für den Kleinkram: Text plus die eigenen Fotos der Karten (höchstens zehn), zum Teilen oder Sichern.
+struct BundleListingSheet: View {
+    @Environment(\.theme) private var theme
+    @Environment(\.dismiss) private var dismiss
+    let cards: [CollectedCard]
+
+    private var chosen: [CollectedCard] { Valuation.bundleCards(cards) }
+    private var text: String { Valuation.bundleListing(cards) }
+    private var images: [UIImage] { chosen.compactMap { $0.photo.flatMap(UIImage.init(data:)) }.prefix(10).map { $0 } }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    if !images.isEmpty {
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 8) {
+                                ForEach(Array(chosen.filter { $0.photo != nil }.prefix(10))) { card in
+                                    CardThumb(data: card.photo, game: card.gameKind, name: card.name, width: 64)
+                                }
+                            }
+                        }
+                        Text(T("bundle.photos", images.count)).font(theme.font(.caption)).foregroundStyle(.secondary)
+                    }
+                    Text(text)
+                        .font(theme.font(.subheadline))
+                        .textSelection(.enabled)
+                        .padding(14)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .cardSurface()
+                    HandoverBar(text: text, images: images, shareTitle: T("listing.share"))
+                }
+                .padding(20)
+            }
+            .screenBackground()
+            .navigationTitle(T("bundle.share"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { dismiss() } }
+            }
+        }
+    }
+}

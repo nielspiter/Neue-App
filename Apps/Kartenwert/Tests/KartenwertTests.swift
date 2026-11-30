@@ -23,6 +23,14 @@ final class KartenwertTests: XCTestCase {
         XCTAssertTrue(Valuation.rangeText(1, 3).contains("–"))
     }
 
+    func testEstimatedSumsHaveNoCents() {
+        XCTAssertFalse(Valuation.coarseRangeText(1.02, 1.43).contains(","), "keine Scheingenauigkeit")
+        XCTAssertFalse(Valuation.coarseRangeText(1.02, 1.43).contains("–"))
+        let sum = Valuation.sumText(low: 101.02, high: 103.4)
+        XCTAssertFalse(sum.contains(",") || sum.contains("."), sum)
+        XCTAssertEqual(Valuation.coarseRangeText(0.1, 0.3), T("approx.belowOne", Money.format(1, currency: "EUR")))
+    }
+
     func testDemoCardHasNoDemoPrefix() throws {
         XCTAssertFalse(try demo().card.name.hasPrefix("Demo"))
     }

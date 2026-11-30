@@ -341,4 +341,9 @@
 "q.welcome.l2.detail" = "Ohne Beleg kein Preis, dafür der Weg zu verkauften Artikeln.";
 "q.welcome.l3" = "Dein Ordner mit Wertverlauf";
 "q.welcome.l3.detail" = "Jede Karte mit deinem Foto, Monat für Monat.";
-"q.welcome.privacy" = "Dein Ordner wird nur auf deinem iPhone gespeichert. Zur Auswertung geht das Foto an den KI-Dienst.";
+"q.welcome.privacy" = "Dein Ordner wird nur auf deinem iPhone gespeichert. Zur Auswertung geht das Foto an den KI-Dienst. Für Marktpreise gehen nur Kartenname, Set und Nummer an frei zugängliche Karten-Datenbanken, nie dein Foto.";
+"tier.valuable.presumed" = "Vermutlich wertvoll";
+"tier.medium.presumed" = "Vermutlich ein paar Euro wert";
+"tier.bulk.presumed" = "Vermutlich Kleinkram (Cent-Bereich)";
+"approx.belowOne" = "unter %@";
+"bundle.photos" = "%ld Fotos aus deinem Ordner kommen mit ins Inserat.";
