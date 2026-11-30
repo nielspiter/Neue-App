@@ -2,6 +2,12 @@
 
 Steckbrief: Ziel, Zielgruppe, Varianten und Stand stehen in `SOLL.md` und `docs/VARIANTEN.md`.
 
+## Abos (in App Store Connect angelegt, Lauf 46198174444)
+
+- `gainplate.premium.yearly` (30,99 €), 7 Tage gratis
+- `gainplate.premium.monthly` (5,99 €), ohne Gratiszeit
+- kein Wochenabo. Die StoreKit-Testdatei (`scripts/qa_storekit.py`) liest die Preise aus diesen Zeilen.
+
 ## Datenblatt (Messlatte 3.0): was das iPhone verlässt
 
 Stand 2026-11-29, am gebauten Stand 2ab76a46 (hebc7k) gegen den Code geprüft, siehe unten.
