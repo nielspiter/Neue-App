@@ -98,8 +98,8 @@ final class GainPlanTests: XCTestCase {
 
     func testHiddenFatAddsOilCalories() {
         XCTAssertEqual(HiddenFat.none.extraKcal, 0)
-        XCTAssertEqual(HiddenFat.little.extraKcal, 90)
-        XCTAssertEqual(HiddenFat.lot.extraFat, 20)
+        XCTAssertEqual(HiddenFat.little.extraKcal, 45)
+        XCTAssertEqual(HiddenFat.lot.extraFat, 10)
     }
 
     func testFillUpSuggestionsFitTheGap() {

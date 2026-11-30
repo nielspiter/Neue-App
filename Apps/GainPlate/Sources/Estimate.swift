@@ -111,11 +111,13 @@ enum HiddenFat: String, CaseIterable, Identifiable {
     case none, little, lot
     var id: String { rawValue }
 
+    /// Zugerechnete Esslöffel Öl. Gemessen am Teller-Satz (30.11., Veröffentlichungs-Modell): Die Schätzung enthält
+    /// sichtbares Bratfett schon teilweise; ein voller Löffel je Antwort schob die Mitte zu hoch. Darum ½ und 1 Löffel.
     var tablespoons: Double {
         switch self {
         case .none: return 0
-        case .little: return 1
-        case .lot: return 2
+        case .little: return 0.5
+        case .lot: return 1
         }
     }
 
