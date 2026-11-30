@@ -13,6 +13,7 @@
 2-plan -shotStage 1 -seedDemo YES
 3-start -shotStage 2 -seedDemo YES
 4-verlauf -shotStage 2 -seedDemo YES -startTab diary
+4e-zeitleiste -shotStage 2 -seedDemo YES -startTab diary -gain.diary.view timeline
 3j-kalender -shotStage 2 -seedDemo YES -openCalendar YES
 3n-woche-kopf -shotStage 2 -seedDemo YES -todayPage 1
 3o-uebersicht-anpassen -shotStage 2 -seedDemo YES -openCustomize YES
