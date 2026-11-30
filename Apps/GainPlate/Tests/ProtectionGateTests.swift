@@ -255,7 +255,8 @@ final class ProtectionGateTests: XCTestCase {
         XCTAssertEqual(DeepLink.resolve(link("FS-ABZ"), gate: .protectionCase), .todayNeutral)
         XCTAssertEqual(DeepLink.resolve(link("FS-NAE"), gate: .protectionCase), .todayNeutral)
         XCTAssertEqual(DeepLink.resolve(link("FS-NAE"), gate: .fewNumbersOnly), .open(.nutrients))
-        XCTAssertEqual(DeepLink.resolve(link("AD-NAME"), gate: .normal), .todayNeutral, "offene Funktion")
+        // Profilname (Nr. 34) ist seit der Entscheidung vom 30.11.2026 gebaut und damit erreichbar.
+        XCTAssertEqual(DeepLink.resolve(link("AD-NAME"), gate: .normal), .open(.profileName))
         XCTAssertEqual(DeepLink.resolve(link("GIBT-ES-NICHT"), gate: .normal), .todayNeutral)
         XCTAssertEqual(DeepLink.resolve(link("AD-ES"), gate: .protectionCase), .open(.edHelp), "Hilfe immer")
         for screen in ScreenID.allCases where screen.isVisible {
