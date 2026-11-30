@@ -1,10 +1,27 @@
 import SwiftUI
+import PDFKit
 import PhotoCore
 
 /// Datei, die über das Teilen-Menü weitergegeben wird.
 struct SharedFile: Identifiable {
     let id = UUID()
     let url: URL
+}
+
+/// PDF-Ansicht des Systems.
+struct PDFPreview: UIViewRepresentable {
+    let url: URL
+
+    func makeUIView(context: Context) -> PDFView {
+        let view = PDFView()
+        view.autoScales = true
+        view.displayMode = .singlePageContinuous
+        view.backgroundColor = .secondarySystemBackground
+        view.document = PDFDocument(url: url)
+        return view
+    }
+
+    func updateUIView(_ view: PDFView, context: Context) {}
 }
 
 /// Teilen-Menü des Systems (Dateien sichern, Mail, AirDrop ...).
@@ -20,6 +37,26 @@ struct ActivitySheet: UIViewControllerRepresentable {
 
 extension View {
     /// Öffnet das Teilen-Menü, sobald `file` gesetzt ist.
+    /// PDF erst ansehen, dann teilen: zeigt, was der Versicherer bekommt.
+    func pdfPreview(_ file: Binding<SharedFile?>) -> some View {
+        sheet(item: file) { shared in
+            NavigationStack {
+                PDFPreview(url: shared.url)
+                    .ignoresSafeArea(edges: .bottom)
+                    .navigationTitle(shared.url.deletingPathExtension().lastPathComponent)
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button(T("common.close")) { file.wrappedValue = nil }
+                        }
+                        ToolbarItem(placement: .primaryAction) {
+                            ShareLink(item: shared.url) { Label(T("preview.share"), systemImage: "square.and.arrow.up") }
+                        }
+                    }
+            }
+        }
+    }
+
     func shareSheet(_ file: Binding<SharedFile?>) -> some View {
         sheet(item: file) { shared in
             ActivitySheet(items: [shared.url])
@@ -34,7 +71,11 @@ struct SourceTag: View {
     let source: ValueSource
 
     var body: some View {
-        Label(source.title, systemImage: source.symbol)
+        // Eigene Zeile statt Label: In Listen zeigte das Label sonst nur das Zeichen oder brach mitten im Wort um.
+        HStack(spacing: 3) {
+            Image(systemName: source.symbol)
+            Text(source.title).lineLimit(1).fixedSize(horizontal: true, vertical: false)
+        }
             .font(theme.font(.caption2, weight: .semibold))
             .padding(.horizontal, 7)
             .padding(.vertical, 3)
@@ -94,11 +135,17 @@ struct ItemThumb: View {
 struct TotalsBlock: View {
     @Environment(\.theme) private var theme
     let totals: Totals
+    /// Überschrift, z. B. „Wohnzimmer, heutiger Neuwert“; sonst „Dein Hausrat, heutiger Neuwert“.
+    var title: String = T("totals.title")
 
     var body: some View {
         VStack(alignment: .center, spacing: 6) {
-            Text(T("totals.title")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-            Text(totals.all.text)
+            Text(title).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+            // Mit Schätzanteil gerundet und mit „etwa“ (Messlatte Nr. 38); genau nur bei eigenen Angaben und Kaufpreisen.
+            if totals.isApproximate, !totals.all.isZero {
+                Text(T("approx.label")).font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.secondary)
+            }
+            Text(totals.all.isZero ? Euro.euro(0) : totals.all.short(approximate: totals.isApproximate))
                 .font(theme.heading(.largeTitle))
                 .minimumScaleFactor(0.6)
                 .lineLimit(1)
@@ -106,7 +153,7 @@ struct TotalsBlock: View {
                 .font(theme.font(.footnote)).foregroundStyle(.secondary)
             HStack(spacing: 10) {
                 part(T("totals.own"), Euro.euro(totals.own), .own)
-                part(T("totals.estimated"), totals.estimated.isZero ? Euro.euro(0) : totals.estimated.text, .estimated)
+                part(T("totals.estimated"), totals.estimated.isZero ? Euro.euro(0) : totals.estimated.short(approximate: true), .estimated)
                 if totals.purchaseOnly > 0 {
                     part(T("totals.purchaseonly"), Euro.euro(totals.purchaseOnly), .purchase)
                 }
@@ -118,6 +165,12 @@ struct TotalsBlock: View {
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 2)
+            if let open = totals.openNote {
+                Text(open)
+                    .font(theme.font(.caption, weight: .semibold)).foregroundStyle(.orange)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)

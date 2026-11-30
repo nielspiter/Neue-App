@@ -48,6 +48,8 @@ struct BackupFile: Codable, Equatable {
         var morePhotos: [Data]?
         var receipt: Data?
         var createdAt: Date
+        /// false, wenn die Anzahl nur aus dem Foto gezählt ist; fehlt (nil) bei bestätigter Anzahl und in älteren Sicherungen.
+        var quantityConfirmed: Bool? = nil
     }
 
     enum Failure: Error { case unreadable, newerVersion }
@@ -149,7 +151,8 @@ extension BackupFile.ItemRecord {
             aiConfidence: item.aiConfidence, aiReason: item.aiReason, aiValuable: item.aiValuable,
             ownNewValue: item.ownNewValue, purchasePrice: item.purchasePrice, purchaseDate: item.purchaseDate,
             warrantyUntil: item.warrantyUntil, note: item.note, photo: item.photo,
-            morePhotos: item.morePhotos.isEmpty ? nil : item.morePhotos, receipt: item.receipt, createdAt: item.createdAt
+            morePhotos: item.morePhotos.isEmpty ? nil : item.morePhotos, receipt: item.receipt, createdAt: item.createdAt,
+            quantityConfirmed: item.quantityConfirmed ? nil : false
         )
     }
 
@@ -161,6 +164,7 @@ extension BackupFile.ItemRecord {
         item.serial = serial
         item.serialHint = serialHint
         item.quantity = max(quantity, 1)
+        item.quantityConfirmed = quantityConfirmed ?? true
         item.conditionRaw = condition
         item.aiLow = aiLow
         item.aiHigh = aiHigh
