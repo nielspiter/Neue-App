@@ -47,8 +47,9 @@ Vermittler (Cloudflare Worker, speichert nichts) an den KI-Dienst (derzeit OpenA
 | Sprache, App-Kennung | App | Antwortsprache, Rezept |
 
 Nicht gesendet: frühere Werte und Stufen, Behandlungen, Pflege-Protokoll, Korrekturen, Name, Kontaktdaten. Behandlungen
-würden das Urteil färben (Messlatte 3.0). Prüfung am gebauten Stand (kein Aufruf vor Zustimmung, keine Fotos in Protokollen
-des Vermittlers) steht aus.
+würden das Urteil färben (Messlatte 3.0). Prüfung am gebauten Stand: `Tests/DataSheetTests.swift` fängt eine echte Anfrage ab
+und vergleicht Felder und Kopfzeilen mit dieser Liste (A17). Offen: kein Aufruf vor Zustimmung, keine Fotos in Protokollen
+des Vermittlers (Kern und Vermittler).
 
 ## Schutz
 - Ab 18 über das Geburtsjahr; die KI wertet keine Fotos aus, auf denen jemand minderjährig wirken könnte.

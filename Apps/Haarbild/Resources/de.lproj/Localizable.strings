@@ -413,3 +413,5 @@
 "today.last.open" = "In der Zeitreise vergleichen";
 "timeline.mark.ok" = "Vergleichbar";
 "plan.stat.month" = "Monat";
+"level.raw.denser" = "Wirkt auf diesem Foto etwas dichter, noch kein deutlicher Unterschied.";
+"level.raw.thinner" = "Wirkt auf diesem Foto etwas lichter, noch kein deutlicher Unterschied.";

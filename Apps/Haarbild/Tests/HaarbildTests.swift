@@ -254,5 +254,19 @@ final class HaarbildTests: XCTestCase {
         XCTAssertEqual(hairline.map(\.level), [.thin, .thin, .thin, .dense])
         XCTAssertEqual(hairline.map(\.counts), [true, true, false, true], "Nicht vergleichbar: grau, ändert keine Stufe")
         XCTAssertEqual(HairMath.verdict(from: small.analysis, to: clear.analysis!), .denser)
+
+        // Dasselbe Wort im Ergebnis (noch nicht gespeichert), in Liste/Arzt-Blatt (gespeichert) und im Fahrplan.
+        let all = [first, small, wet, clear]
+        for item in all {
+            let history = all.filter { $0 !== item }
+            let inResult = HairMath.heldLevels(new: item.analysis!, date: item.date, history: history)[.hairline]
+            let inList = HairMath.heldLevels(of: item, in: all)[.hairline]
+            let inChart = hairline.first { $0.date == item.date }?.level
+            XCTAssertEqual(inResult, inChart, "Ergebnis und Fahrplan zeigen dasselbe Wort")
+            XCTAssertEqual(inList, inChart, "Liste, Arzt-Blatt und Fahrplan zeigen dasselbe Wort")
+        }
+        // Der rohe Wert von „small“ wäre „mittel“, gezeigt wird die gehaltene Stufe „licht“.
+        XCTAssertEqual(DensityLevel(6.0), .medium)
+        XCTAssertEqual(HairMath.heldLevels(new: small.analysis!, date: small.date, history: [first])[.hairline], .thin)
     }
 }
