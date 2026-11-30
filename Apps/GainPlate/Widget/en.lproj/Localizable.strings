@@ -1,6 +1,6 @@
 /* GainPlate widget */
-"widget.name" = "Left to your goal";
-"widget.description" = "Shows how many kcal you still need today.";
+"widget.name" = "Your day";
+"widget.description" = "Left to go, eaten today, protein or the week: long-press and choose “Edit Widget”.";
 "widget.setup" = "Open GainPlate and set your daily goal.";
 "widget.setup.short" = "Set up GainPlate";
 "widget.inline" = "%@ kcal to go";
@@ -13,3 +13,28 @@
 /* Eiweiß-Spanne (30.11.) */
 "widget.protein.span" = "Protein: %1$@–%2$@ g to go";
 "widget.protein.approx" = "Protein: about %@ g to go";
+
+/* Configurable widgets and photo widget (row 186, 30.11.) */
+"widget.focus.type" = "Display";
+"widget.focus.remaining" = "Left to go";
+"widget.focus.eaten" = "Eaten today";
+"widget.focus.protein" = "Protein";
+"widget.focus.week" = "Week";
+"widget.config.title" = "Your day";
+"widget.config.description" = "Choose what the widget shows.";
+"widget.config.focus" = "Display";
+"widget.config.photo" = "Photo button";
+"widget.inline.eaten" = "%@ kcal eaten";
+"widget.inline.protein.eaten" = "Protein: %@ g eaten";
+"widget.kcalEaten" = "kcal eaten today";
+"widget.ofTarget" = "Daily goal %@ kcal";
+"widget.proteinEaten" = "Protein today";
+"widget.protein.eaten" = "Protein: %@ g eaten";
+"widget.week.title" = "Last 7 days";
+"widget.week.average" = "Average %@ kcal";
+"widget.week.empty" = "No entries this week yet";
+"widget.week.a11y" = "Calories eaten over the last seven days";
+"widget.photo.name" = "Photo";
+"widget.photo.description" = "One tap opens the camera.";
+"widget.photo.button" = "Photo";
+"widget.photo.hint" = "Snap a meal";

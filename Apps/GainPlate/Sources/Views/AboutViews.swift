@@ -72,7 +72,7 @@ struct WidgetShowcase: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(T("widgets.text"))
+            Text(T("widgets.text") + " " + T("devsync.choice"))
                 .font(.subheadline)
                 .fixedSize(horizontal: false, vertical: true)
             HStack(alignment: .top, spacing: 14) {
@@ -104,7 +104,7 @@ struct WidgetShowcase: View {
 
     private func number(_ value: Double) -> String { value.whole }
 
-    /// Wie `RemainingView.small`: Rest in groß, Spanne, Eiweiß.
+    /// Wie `DayWidgetView.small`: Rest in groß, Spanne, Eiweiß.
     private var smallPreview: some View {
         let span = sample.remainingSpan
         let protein = sample.proteinRemainingSpan
@@ -132,7 +132,7 @@ struct WidgetShowcase: View {
         .shadow(color: .black.opacity(0.08), radius: 6, y: 2)
     }
 
-    /// Wie `RemainingView.rectangular` auf dem Sperrbildschirm.
+    /// Wie `DayWidgetView.rectangular` auf dem Sperrbildschirm.
     private var rectangularPreview: some View {
         VStack(alignment: .leading, spacing: 1) {
             Label("GainPlate", systemImage: "fork.knife").font(.caption2.weight(.semibold))
@@ -152,7 +152,7 @@ struct WidgetShowcase: View {
         .background(Color.black.opacity(0.75), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 
-    /// Wie `RemainingView.circular`: Ring mit dem Anteil des Gegessenen, Rest in der Mitte.
+    /// Wie `DayWidgetView.circular`: Ring mit dem Anteil des Gegessenen, Rest in der Mitte.
     private var circularPreview: some View {
         let share = min(sample.eaten / max(sample.target, 1), 1)
         return ZStack {
@@ -180,7 +180,7 @@ struct WidgetShowcase: View {
 struct WidgetSetupSteps: View {
     @Environment(\.dismiss) private var dismiss
 
-    private var steps: [String] { [T("widgets.step.1"), T("widgets.step.2"), T("widgets.step.3")] }
+    private var steps: [String] { [T("widgets.step.1"), T("widgets.step.2"), T("widgets.step.3"), T("devsync.step.edit")] }
 
     var body: some View {
         NavigationStack {
@@ -195,7 +195,7 @@ struct WidgetSetupSteps: View {
                         }
                     }
                 } footer: {
-                    Text(T("widgets.lock"))
+                    Text(T("widgets.lock") + "\n\n" + T("devsync.watch"))
                 }
             }
             .navigationTitle(T("widgets.how"))

@@ -1838,3 +1838,9 @@
 "gx.review.meals" = "Eaten most often";
 "gx.review.meal" = "%1$@ (%2$d×)";
 "gx.review.honest" = "Honestly calculated: days without entries are unknown and do not count as 0. Values with “≈” are estimates. Today counts from tomorrow.";
+
+/* Configurable widgets, photo widget, Apple Watch (rows 186–193) */
+"devsync.watchQuickName" = "Quick value (Watch)";
+"devsync.step.edit" = "You choose what it shows: long-press the widget, tap “Edit Widget” and pick Left to go, Eaten today, Protein or Week under “Display”. The “Photo” widget opens the camera with one tap.";
+"devsync.choice" = "Instead of what is left, it can also show what you ate today, your protein or the last seven days.";
+"devsync.watch" = "Apple Watch: the GainPlate app on your watch shows your day and logs quick values, favorites and weight. The values only travel between your iPhone and your paired watch, and are saved on the iPhone.";

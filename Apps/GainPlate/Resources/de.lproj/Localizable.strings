@@ -1838,3 +1838,9 @@
 "gx.review.meals" = "Am häufigsten gegessen";
 "gx.review.meal" = "%1$@ (%2$d×)";
 "gx.review.honest" = "Ehrlich gerechnet: Tage ohne Eintrag sind unbekannt und zählen nicht als 0. Werte mit „≈“ sind Schätzungen. Heute zählt erst ab morgen.";
+
+/* Widgets einstellbar, Foto-Widget, Apple Watch (Zeilen 186–193) */
+"devsync.watchQuickName" = "Schnellwert (Uhr)";
+"devsync.step.edit" = "Was es zeigt, wählst du selbst: Widget lange drücken, „Widget bearbeiten“ und unter „Anzeige“ Noch offen, Heute gegessen, Eiweiß oder Woche wählen. Das Widget „Foto“ öffnet mit einem Tipp gleich die Kamera.";
+"devsync.choice" = "Statt des Rests kann es auch zeigen, was du heute gegessen hast, dein Eiweiß oder die letzten sieben Tage.";
+"devsync.watch" = "Apple Watch: Die GainPlate-App auf der Uhr zeigt deinen Tag und trägt Schnellwerte, Favoriten und Gewicht ein. Die Werte gehen nur zwischen deinem iPhone und deiner gekoppelten Uhr hin und her, gespeichert wird auf dem iPhone.";

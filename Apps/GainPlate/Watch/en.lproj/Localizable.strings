@@ -1,0 +1,25 @@
+/* GainPlate on Apple Watch (rows 188–193) */
+"watch.setup" = "Open GainPlate on your iPhone. Your day will then appear here.";
+"watch.eaten" = "%@ eaten today";
+"watch.remaining" = "%1$@ %2$@ left to your goal";
+"watch.reached" = "Daily goal reached";
+"watch.protein" = "Protein: %@ g";
+"watch.protein.target" = "Goal %@ g";
+"watch.quick.title" = "Quick value";
+"watch.quick.why" = "Log your own number when you are in a hurry";
+"watch.favorites.title" = "Favorites";
+"watch.favorites.why" = "Log a saved portion with one tap";
+"watch.favorites.empty" = "No favorites yet. Star a meal on your iPhone to save it.";
+"watch.day.title" = "Today";
+"watch.day.why" = "What you logged today, log it again";
+"watch.day.empty" = "Nothing logged today yet.";
+"watch.weight.title" = "Weight";
+"watch.weight.why" = "Weigh-in for the diary on your iPhone";
+"watch.add" = "Log";
+"watch.sent" = "Sent";
+"watch.sent.hint" = "Your iPhone saves the entry as soon as it is nearby.";
+"watch.waiting" = "%d entries waiting for your iPhone";
+"watch.portion" = "Portion";
+"watch.portion.factor" = "%@ ×";
+"watch.portion.repeat" = "Log it again with the current time";
+"watch.portion.favorite" = "Saved portion, amount adjustable";
