@@ -62,13 +62,9 @@ struct RootView: View {
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
             guard wants else { return }
             core.wantsImmediateScan = false
-            startScan(firstEmptyRoom())
+            // Kein Raum vorgegeben: Das Ergebnis ordnet den Raum nach dem Foto zu (sonst stand „Küche“ über einem Sofa).
+            startScan(nil)
         }
-    }
-
-    private func firstEmptyRoom() -> Room? {
-        let all = (try? context.fetch(FetchDescriptor<Room>(sortBy: [SortDescriptor(\.createdAt)]))) ?? []
-        return all.first { $0.items.isEmpty }
     }
 
     private func startScan(_ room: Room?) {

@@ -9,5 +9,7 @@
 6-versicherung -shotStage 2 -seedDemo YES -startTab check
 7-profil -shotStage 2 -seedDemo YES -startTab profile
 8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+10-schadensliste -shotStage 2 -seedDemo YES -startTab check -openClaim YES
+11-bericht-pdf -shotStage 2 -seedDemo YES -startTab check -showReport YES
 dark
 9-uebersicht-dunkel -shotStage 2 -seedDemo YES -startTab home
