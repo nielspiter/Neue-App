@@ -112,7 +112,7 @@ light
 10f-das-esse-ich-nicht -shotStage 2 -seedDemo YES -startTab profile -showExclusions YES
 10g-meine-gerichte -shotStage 2 -seedDemo YES -startTab profile -showMyFoods YES
 10h-wochenplan-kein-gericht -shotStage 2 -seedDemo YES -startTab profile -showWeekPlan YES -weekTab 0 -gain.exclusions meat,fish,dairy,gluten,nuts,eggs
-10k-start-sicherung -shotStage 1 -seedDemo YES -scrollTo restore
+10k-start-sicherung -shotStage 0 -shotWelcome YES
 13a-eintragen-fuer-platz -shotStage 2 -seedDemo YES -startTab diary -shotDiary addSlot
 13b-portion-fuer-mittag -shotStage 2 -seedDemo YES -showQuickAdd YES -logTab search -foodSearch Skyr -logDetail YES
 13c-ergebnis-fuer-heute -shotStage 2 -seedDemo YES -shotScan YES -shotEaten half
@@ -125,3 +125,15 @@ light
 13j-mahlzeitenplaetze -shotStage 2 -seedDemo YES -startTab diary -shotDiary layout
 13k-kamera-aus -shotStage 2 -seedDemo YES -shotCamOff YES
 13k-foto-kontingent -shotStage 2 -seedDemo YES -shotLimit YES
+14a-plan-mein-essen -shotStage 2 -seedDemo YES -startTab profile -scrollTo food
+14b-feste-mahlzeiten -shotStage 2 -seedDemo YES -startTab profile -showFixedMeals YES
+14c-heute-geplant-gegessen -shotStage 2 -seedDemo YES -diaryPlanned YES -todaySituation plannedMeal
+14d-weitere-naehrstoffziele -shotStage 2 -seedDemo YES -startTab profile -showTargets YES -targetsFocus more
+14e-zielverlauf-naehrstoff -shotStage 2 -seedDemo YES -startTab profile -showGoalHistoryFilter YES -historyFilter nutrients
+14f-eigene-gerichte -shotStage 2 -seedDemo YES -startTab profile -showMyFoods YES -ownFilter dishes
+14g-gericht-gesamtgewicht-quelle -shotStage 2 -seedDemo YES -startTab profile -showMyFoods YES -ownFilter dishes -editDish YES
+14h-gericht-als-datei-teilen -shotStage 2 -seedDemo YES -startTab profile -showMyFoods YES -ownFilter dishes -editDish YES -shotShare YES
+14i-willkommen -shotStage 0 -shotWelcome YES
+14j-sicherung-vorschau -shotStage 0 -shotWelcome YES -shotRestore preview
+14k-sicherung-eingelesen -shotStage 2 -seedDemo YES -startTab profile -shotRestore done
+14k-suche-fastentag -shotStage 2 -seedDemo YES -startTab profile -settingsSearch Fastentag

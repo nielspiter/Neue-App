@@ -44,8 +44,11 @@ struct OwnDishEditor: View {
     @State private var manualProtein: Double?
     @State private var manualCarbs: Double?
     @State private var manualFat: Double?
-    @State private var itemsEditMode: EditMode = .inactive
     @State private var confirmDelete = false
+    /// F8: „Verträglich“ (E-08), „Quelle hinzufügen (Link)“ (79) und „Als Datei teilen“ (76b).
+    @State private var tolerable: Bool
+    @State private var showsLinkField: Bool
+    @State private var sharing = false
 
     init(dish: OwnDish? = nil, prefill: [MealItem] = [], prefillName: String = "") {
         self.dish = dish
@@ -55,6 +58,8 @@ struct OwnDishEditor: View {
         _cookedGrams = State(initialValue: (dish?.cookedGrams ?? 0) > 0 ? dish?.cookedGrams : nil)
         _symbol = State(initialValue: dish?.symbol ?? "")
         _link = State(initialValue: dish?.link ?? "")
+        _tolerable = State(initialValue: dish?.tolerable ?? false)
+        _showsLinkField = State(initialValue: !(dish?.link ?? "").isEmpty)
     }
 
     private var total: Nutrients { OwnDishMath.total(items) }
@@ -66,9 +71,6 @@ struct OwnDishEditor: View {
         Form {
             Section {
                 TextField(T("dish.name"), text: $name)
-                Stepper(value: $portions, in: 1...24) {
-                    LabeledContent(T("dish.portions"), value: "\(portions)")
-                }
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
                         ForEach(DishSymbols.all, id: \.self) { s in
@@ -115,17 +117,17 @@ struct OwnDishEditor: View {
                     }
                 }
                 .onDelete { items.remove(atOffsets: $0) }
+                // Reihenfolge direkt in der Liste: gedrückt halten und ziehen (83, kein eigener „Ordnen“-Weg).
                 .onMove { items = FavoriteOrder.reordered(items, from: $0, to: $1) }
             } header: {
-                HStack {
-                    Text(T("dish.items"))
-                    Spacer()
-                    if items.count > 1 { ReorderButton(editMode: $itemsEditMode) }
-                }
+                Text(T("dish.items"))
             } footer: {
-                if !items.isEmpty { Text(T("lib7.dish.items.footer")) }
+                if items.count > 1 {
+                    Text(T("own4.ger.reorder"))
+                } else if !items.isEmpty {
+                    Text(T("lib7.dish.items.footer"))
+                }
             }
-            .environment(\.editMode, $itemsEditMode)
             Section {
                 NavigationLink {
                     IngredientPicker(excluding: dish) { item in
@@ -160,9 +162,13 @@ struct OwnDishEditor: View {
             } header: {
                 Text(T("dish.manual"))
             }
+            // `PL-GER#Portionen`: Portionen und „Fertiges Gesamtgewicht“ direkt bei der Portionsausbeute (78).
             Section {
+                Stepper(value: $portions, in: 1...24) {
+                    LabeledContent(T("dish.portions"), value: "\(portions)")
+                }
                 HStack {
-                    Text(T("lib7.dish.cooked"))
+                    Text(T("own4.ger.cooked"))
                     Spacer()
                     TextField(T("lib7.dish.cooked.placeholder"), value: $cookedGrams, format: .number.precision(.fractionLength(0)))
                         .keyboardType(.numberPad)
@@ -177,10 +183,11 @@ struct OwnDishEditor: View {
                     LabeledContent(T("lib7.dish.portionWeight"), value: "\((finalGrams / Double(portions)).whole) g")
                 }
             } header: {
-                Text(T("lib7.dish.cooked.title"))
+                Text(T("own4.ger.portions"))
             } footer: {
                 Text(T("lib7.dish.cooked.footer"))
             }
+            .id("portions")
             if !items.isEmpty {
                 Section {
                     LabeledContent(T("dish.total"), value: "\(total.kcal.whole) kcal · \(total.protein.whole) g")
@@ -194,16 +201,32 @@ struct OwnDishEditor: View {
                 }
                 .monospacedDigit()
             }
+            // `PL-GER#Quelle`: „Quelle hinzufügen (Link)“ merkt nur den Link (79); Zutaten liest GainPlate nicht daraus.
             Section {
-                TextField(T("lib7.dish.link"), text: $link)
-                    .keyboardType(.URL)
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-                if let url = URL(string: link.trimmingCharacters(in: .whitespaces)), url.scheme?.hasPrefix("http") == true {
-                    Link(destination: url) { Label(T("lib7.dish.link.open"), systemImage: "safari") }
+                if showsLinkField {
+                    TextField(T("lib7.dish.link"), text: $link)
+                        .keyboardType(.URL)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                    if let url = URL(string: link.trimmingCharacters(in: .whitespaces)), url.scheme?.hasPrefix("http") == true {
+                        Link(destination: url) { Label(T("lib7.dish.link.open"), systemImage: "safari") }
+                    }
+                } else {
+                    Button {
+                        showsLinkField = true
+                    } label: {
+                        Label(T("own4.ger.addLink"), systemImage: "link")
+                    }
                 }
+            } header: {
+                Text(T("own4.ger.source"))
             } footer: {
-                Text(T("lib7.dish.link.footer"))
+                Text(T("own4.ger.addLink.d"))
+            }
+            Section {
+                Toggle(T("own4.eig.tolerable"), isOn: $tolerable)
+            } footer: {
+                Text(T("own4.eig.tolerable.d"))
             }
             if let dish {
                 Section {
@@ -228,6 +251,22 @@ struct OwnDishEditor: View {
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 Button(T("common.save")) { save() }.disabled(items.isEmpty)
+            }
+            if dish != nil {
+                ToolbarItem(placement: .secondaryAction) {
+                    // Menü „Als Datei teilen“ (76b) mit Vorschau; geteilt wird der gespeicherte Stand.
+                    Button { sharing = true } label: {
+                        Label(T("own4.share.menu"), systemImage: "square.and.arrow.up")
+                    }
+                }
+            }
+        }
+        .sheet(isPresented: $sharing) {
+            if let dish { OwnShareSheet(object: .dish(dish)) }
+        }
+        .onAppear {
+            if ScreenshotSupport.opensShare, dish != nil, !sharing {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { sharing = true }
             }
         }
         .confirmationDialog(T("lib7.dish.deleteAsk"), isPresented: $confirmDelete, titleVisibility: .visible) {
@@ -266,6 +305,7 @@ struct OwnDishEditor: View {
         target.cookedGrams = max(cookedGrams ?? 0, 0)
         target.symbol = symbol
         target.link = link.trimmingCharacters(in: .whitespacesAndNewlines)
+        target.tolerable = tolerable
         try? context.save()
         Haptics.success()
         dismiss()

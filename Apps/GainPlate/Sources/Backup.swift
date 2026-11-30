@@ -16,6 +16,16 @@ enum GainPlateStore {
         Meal.self, WeightEntry.self, BodyMeasure.self, ProgressPhoto.self, OwnDish.self, FavoriteMeal.self,
         BodyFatEntry.self, CycleDay.self, OwnFood.self, PlannedMeal.self, ReplacedMeal.self
     ]
+
+    /// „Alle Daten löschen“: jede gespeicherte Art aus `modelTypes`, damit keine neue Art vergessen wird.
+    static func deleteAll(in context: ModelContext) {
+        for type in modelTypes { delete(type, in: context) }
+        try? context.save()
+    }
+
+    private static func delete<M: PersistentModel>(_ type: M.Type, in context: ModelContext) {
+        try? context.delete(model: type)
+    }
 }
 
 extension UTType {
@@ -313,12 +323,13 @@ struct OwnDishRecord: Codable {
     var cookedGrams: Double?
     var symbol: String?
     var link: String?
+    var tolerable: Bool?
 
     init() {}
 
     init(_ d: OwnDish) {
         name = d.name; portions = d.portions; created = d.created; itemsData = d.itemsData; cookedGrams = d.cookedGrams
-        symbol = d.symbol; link = d.link
+        symbol = d.symbol; link = d.link; tolerable = d.tolerable
     }
 
     func model() -> OwnDish {
@@ -327,6 +338,7 @@ struct OwnDishRecord: Codable {
         d.cookedGrams = cookedGrams ?? 0
         d.symbol = symbol ?? ""
         d.link = link ?? ""
+        d.tolerable = tolerable ?? false
         return d
     }
 }
@@ -350,6 +362,7 @@ struct FavoriteRecord: Codable {
     var itemsData: Data?
     var microsData: Data?
     var sortOrder: Int?
+    var tolerable: Bool?
 
     init() {}
 
@@ -357,7 +370,7 @@ struct FavoriteRecord: Codable {
         key = f.key; name = f.name; created = f.created; kcal = f.kcal; protein = f.protein; carbs = f.carbs; fat = f.fat
         confidence = f.confidence; source = f.source; kcalLow = f.kcalLow; kcalHigh = f.kcalHigh
         proteinLow = f.proteinLow; proteinHigh = f.proteinHigh; confirmed = f.confirmed; photo = f.photo
-        itemsData = f.itemsData; microsData = f.microsData; sortOrder = f.sortOrder
+        itemsData = f.itemsData; microsData = f.microsData; sortOrder = f.sortOrder; tolerable = f.tolerable
     }
 
     func model() -> FavoriteMeal {
@@ -377,6 +390,7 @@ struct FavoriteRecord: Codable {
         f.itemsData = itemsData
         f.microsData = microsData
         f.sortOrder = sortOrder ?? 0
+        f.tolerable = tolerable ?? false
         return f
     }
 }
@@ -419,13 +433,14 @@ struct OwnFoodRecord: Codable {
     var source: String?
     var created: Date?
     var barcode: String?
+    var tolerable: Bool?
 
     init() {}
 
     init(_ f: OwnFood) {
         name = f.name; brand = f.brand; kcal100 = f.kcal100; protein100 = f.protein100; carbs100 = f.carbs100
         fat100 = f.fat100; servingGrams = f.servingGrams; servingName = f.servingName; isLiquid = f.isLiquid
-        source = f.source; created = f.created; barcode = f.barcode
+        source = f.source; created = f.created; barcode = f.barcode; tolerable = f.tolerable
     }
 
     func model() -> OwnFood {
@@ -434,6 +449,7 @@ struct OwnFoodRecord: Codable {
                            servingGrams: servingGrams ?? 0, servingName: servingName ?? "", isLiquid: isLiquid ?? false,
                            source: source ?? "own", created: created ?? Date())
         food.barcode = barcode ?? ""
+        food.tolerable = tolerable ?? false
         return food
     }
 }

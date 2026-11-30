@@ -667,6 +667,14 @@ struct NutrientDetailView: View {
                     Text(T("nutrx.target.since", last.date.formatted(date: .abbreviated, time: .omitted)))
                         .font(.caption).foregroundStyle(.secondary)
                 }
+                // „Frühere Ziele“ → Zielverlauf, vorgefiltert auf diesen Nährstoff (93; D-41).
+                NavigationLink {
+                    GoalHistoryView(filter: .nutrients, nutrientKey: key)
+                } label: {
+                    Label(T("own4.nae.history"), systemImage: "clock.arrow.circlepath")
+                        .font(.subheadline.weight(.semibold))
+                }
+                .buttonStyle(.borderless)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -804,21 +812,8 @@ struct NutrientTargetEditor: View {
                         dismiss()
                     }
                 } footer: {
-                    Text(T("nutrx.edit.reset.footer"))
-                }
-                let history = NutrientTargets.history(for: key)
-                if !history.isEmpty {
-                    Section(T("nutrx.edit.history")) {
-                        ForEach(Array(history.prefix(10).enumerated()), id: \.offset) { _, change in
-                            HStack {
-                                Text(change.date.formatted(date: .abbreviated, time: .omitted))
-                                Spacer()
-                                Text(NutrientTargets.text(NutrientTarget(low: change.low, high: change.high), unit: spec.unit))
-                                    .foregroundStyle(.secondary)
-                            }
-                            .font(.subheadline)
-                        }
-                    }
+                    // Ziele ab Datum (92); frühere Fassungen stehen im Zielverlauf (`PL-ZV`, Filter „Nährstoff“).
+                    Text(T("nutrx.edit.reset.footer") + " " + ValidFrom.today() + " " + T("own4.nae.historyWhere"))
                 }
             }
             .navigationTitle(T("nutrx.edit.title"))

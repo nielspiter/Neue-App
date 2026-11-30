@@ -228,6 +228,9 @@ struct OwnFoodEditor: View {
     @State private var barcode: String
     @State private var showLabel = false
     @State private var confirmDelete = false
+    /// „Verträglich“ (E-08) und „Als Datei teilen“ (76a).
+    @State private var tolerable: Bool
+    @State private var sharing = false
 
     init(food: OwnFood?, draft: OwnFoodDraft? = nil, onSaved: ((OwnFood) -> Void)? = nil) {
         self.food = food
@@ -244,6 +247,7 @@ struct OwnFoodEditor: View {
         _isLiquid = State(initialValue: d.isLiquid)
         _source = State(initialValue: d.source)
         _barcode = State(initialValue: d.barcode)
+        _tolerable = State(initialValue: food?.tolerable ?? false)
     }
 
     private var unit: String { isLiquid ? "ml" : "g" }
@@ -322,6 +326,11 @@ struct OwnFoodEditor: View {
                 }
                 .monospacedDigit()
             }
+            Section {
+                Toggle(T("own4.eig.tolerable"), isOn: $tolerable)
+            } footer: {
+                Text(T("own4.eig.tolerable.d"))
+            }
             if let food {
                 Section {
                     Button {
@@ -343,6 +352,17 @@ struct OwnFoodEditor: View {
             ToolbarItem(placement: .confirmationAction) {
                 Button(T("common.save")) { save() }.disabled(!canSave)
             }
+            if food != nil {
+                ToolbarItem(placement: .secondaryAction) {
+                    // Menü „Als Datei teilen“ (76a) mit Vorschau; geteilt wird der gespeicherte Stand.
+                    Button { sharing = true } label: {
+                        Label(T("own4.share.menu"), systemImage: "square.and.arrow.up")
+                    }
+                }
+            }
+        }
+        .sheet(isPresented: $sharing) {
+            if let food { OwnShareSheet(object: .food(food)) }
         }
         .confirmationDialog(T("lib7.food.deleteAsk"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(T("common.delete"), role: .destructive) {
@@ -414,6 +434,7 @@ struct OwnFoodEditor: View {
                             servingName: d.servingName, isLiquid: d.isLiquid, source: d.source, barcode: d.barcode)
             context.insert(saved)
         }
+        saved.tolerable = tolerable
         try? context.save()
         Haptics.success()
         onSaved?(saved)

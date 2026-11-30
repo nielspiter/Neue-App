@@ -9,7 +9,7 @@ import Foundation
 // Die Einstellungssuche (`SettingsIndex.search`), die Zeilen von „App und Daten“, die App-Karte im Hilfe-Center und
 // die Direktlinks lesen nur von hier. Vor jedem Anzeigen und Auslösen fragen sie die Schutzprüfung (`ProtectionGate`).
 // Neue Funktion = eine Zeile in `FunctionRoute.all`, Titel und Suchwörter in den Übersetzungen
-// (`plan3.idx.<key>` und `plan3.idx.<key>.k`, neue Zeilen `prot4.idx.<key>`).
+// (`plan3.idx.<key>` und `plan3.idx.<key>.k`; Zeilen ab F8/F9 unter `own4.idx.<key>`, siehe `own4Keys`).
 
 // MARK: - Bildschirm-Register C0
 
@@ -147,8 +147,16 @@ struct FunctionRoute: Identifiable, Equatable {
     /// Ausgabe der Schutzmatrix, die dieser Treffer zeigt (V3); `nil` = in jedem Zustand erlaubt.
     var output: GatedOutput? = nil
 
-    var title: String { T("plan3.idx.\(key)") }
-    var keywords: String { T("plan3.idx.\(key).k") }
+    /// Zeilen ab F8/F9 tragen ihre Texte unter `own4.idx.`.
+    static let own4Keys: Set<String> = [
+        "tolerable", "ownFood", "ownDish", "shareFood", "shareDish", "cookedWeight", "dishLink", "fixedMeals",
+        "planAhead", "nutrientTargets", "nutrientHistory", "nothingEaten", "dayState", "daySum", "mealSlots",
+        "restore", "backupCreate"
+    ]
+
+    private var textPrefix: String { FunctionRoute.own4Keys.contains(key) ? "own4.idx." : "plan3.idx." }
+    var title: String { T(textPrefix + key) }
+    var keywords: String { T(textPrefix + key + ".k") }
     var path: String { area.path }
     /// Bildschirm-ID des Editors aus C0.
     var screen: ScreenID { editor.screen }
@@ -168,7 +176,8 @@ struct FunctionRoute: Identifiable, Equatable {
     static let all: [FunctionRoute] = [
         // App und Daten › Hilfe
         FunctionRoute(id: "E-39", key: "helpCenter", area: .help, editor: .helpCenter),
-        FunctionRoute(id: "E-08", key: "edHelp", area: .help, editor: .edHelp),
+        // Unterstützung bei Essstörung (`AD-ES`), verknüpft von der Regel E-14 (E-08 ist „verträgliche Speisen“).
+        FunctionRoute(id: "E-14", key: "edHelp", area: .help, editor: .edHelp),
         FunctionRoute(id: "199", key: "contact", area: .help, editor: .helpCenter, anchor: "contact", status: .partial),
         FunctionRoute(id: "E-25", key: "sources", area: .help, editor: .sources),
         // Abo (Kern-Abschnitt auf „App und Daten“)
@@ -193,18 +202,27 @@ struct FunctionRoute: Identifiable, Equatable {
         FunctionRoute(id: "174", key: "units", area: .display, editor: .units),
         FunctionRoute(id: "175", key: "language", area: .display, editor: .appData, status: .partial),
         // Deine Daten
-        FunctionRoute(id: "E-42", key: "dataSheet", area: .data, editor: .appData),
+        // F9: eigenes Datenblatt nach A 9 (`AD-DATEN`).
+        FunctionRoute(id: "E-42", key: "dataSheet", area: .data, editor: .dataSheet),
         FunctionRoute(id: "G-26", key: "consent", area: .data, editor: .appData),
-        FunctionRoute(id: "181", key: "backup", area: .data, editor: .backup, status: .partial),
+        // Sicherung (`AD-SICH`) mit „Sicherung erstellen“; „Sicherung einlesen“ ist der eine Import (`AD-SICH-EIN`).
+        // „Sicherung einlesen“ zuerst: Suchprobe „Backup“ / „umziehen“ führt zum einen Import.
+        FunctionRoute(id: "181", key: "restore", area: .data, editor: .restore, status: .partial),
+        FunctionRoute(id: "181b", key: "backupCreate", area: .data, editor: .backup),
         FunctionRoute(id: "178", key: "export", area: .data, editor: .export, status: .partial),
         FunctionRoute(id: "180", key: "deleteAll", area: .data, editor: .appData),
         // Plan › Mein Ziel
         FunctionRoute(id: "10", key: "goal", area: .myGoal, editor: .goalEditor),
         FunctionRoute(id: "133", key: "targets", area: .myGoal, editor: .dailyTargets),
+        // F8: „Weitere Nährstoffziele“ in den Tageszielen; frühere Nährstoffziele im Zielverlauf (Filter „Nährstoff“).
+        FunctionRoute(id: "92", key: "nutrientTargets", area: .myGoal, editor: .dailyTargets, anchor: "more",
+                      output: .nutrients),
+        FunctionRoute(id: "93", key: "nutrientHistory", area: .myGoal, editor: .goalHistory, anchor: "nutrients",
+                      output: .nutrients),
         FunctionRoute(id: "127", key: "program", area: .myGoal, editor: .program),
         FunctionRoute(id: "E-41", key: "training", area: .myGoal, editor: .training),
         FunctionRoute(id: "E-28", key: "goalMode", area: .myGoal, editor: .goalMode),
-        FunctionRoute(id: "131", key: "goalHistory", area: .myGoal, editor: .goalHistory, status: .partial),
+        FunctionRoute(id: "131", key: "goalHistory", area: .myGoal, editor: .goalHistory),
         // Plan › Mein Ziel › Zielberechnung anpassen
         FunctionRoute(id: "129", key: "budget", area: .goalFine, editor: .goalFine, anchor: "budget",
                       visibility: .notInProtection),
@@ -226,7 +244,19 @@ struct FunctionRoute: Identifiable, Equatable {
         FunctionRoute(id: "E-10", key: "recipes", area: .myFood, editor: .recipes),
         FunctionRoute(id: "E-11", key: "shopping", area: .myFood, editor: .shopping),
         FunctionRoute(id: "E-12", key: "exclusions", area: .myFood, editor: .exclusions, links: [.weekPlan]),
-        FunctionRoute(id: "77", key: "myFoods", area: .myFood, editor: .myFoods, links: [.logSheet]),
+        // F7: Feste Mahlzeiten (`PL-FEST`) und der eine Planungs-Editor (`PL-PLAN`, Suchprobe „Restaurant“).
+        FunctionRoute(id: "E-13", key: "fixedMeals", area: .myFood, editor: .fixedMeals),
+        FunctionRoute(id: "112", key: "planAhead", area: .myFood, editor: .planMeal, context: .daySlot,
+                      status: .partial),
+        // F8: Pflege unter Plan (`PL-EIG`), Auswahl über Eintragen (`EI#Meine`). Neu und Ändern in `PL-LM` / `PL-GER`.
+        FunctionRoute(id: "68", key: "myFoods", area: .myFood, editor: .myFoods, links: [.logSheet]),
+        FunctionRoute(id: "71", key: "ownFood", area: .myFood, editor: .myFoods, anchor: "foods", links: [.logSheet]),
+        FunctionRoute(id: "77", key: "ownDish", area: .myFood, editor: .myFoods, anchor: "dishes", links: [.logSheet]),
+        FunctionRoute(id: "78", key: "cookedWeight", area: .myFood, editor: .myFoods, anchor: "dishes"),
+        FunctionRoute(id: "79", key: "dishLink", area: .myFood, editor: .myFoods, anchor: "dishes", status: .partial),
+        FunctionRoute(id: "76a", key: "shareFood", area: .myFood, editor: .myFoods, anchor: "foods"),
+        FunctionRoute(id: "76b", key: "shareDish", area: .myFood, editor: .myFoods, anchor: "dishes"),
+        FunctionRoute(id: "E-08", key: "tolerable", area: .myFood, editor: .myFoods, status: .partial),
         // Plan › Mein Essen › Ideen und Plan-Vorlieben
         FunctionRoute(id: "E-07", key: "ideas", area: .foodFine, editor: .foodFine, links: [.today],
                       visibility: .notInProtection, output: .ideas),
@@ -242,7 +272,15 @@ struct FunctionRoute: Identifiable, Equatable {
         FunctionRoute(id: "100", key: "diaryHours", area: .diaryDisplay, editor: .diaryDisplay),
         FunctionRoute(id: "101", key: "diaryHand", area: .diaryDisplay, editor: .diaryDisplay),
         FunctionRoute(id: "104", key: "diaryStrip", area: .diaryDisplay, editor: .diaryDisplay),
-        FunctionRoute(id: "106", key: "diarySums", area: .diaryDisplay, editor: .diaryDisplay)
+        FunctionRoute(id: "106", key: "diarySums", area: .diaryDisplay, editor: .diaryDisplay),
+        FunctionRoute(id: "E-38", key: "mealSlots", area: .diaryDisplay, editor: .diaryDisplay, status: .partial),
+        // Tagebuch › Tag und Erfassungsstand (F7). „Fastentag“ findet „Nichts gegessen“ (nur rückblickend, V2);
+        // im Schutzfall kein Treffer darauf.
+        FunctionRoute(id: "114", key: "nothingEaten", area: .diaryDay, editor: .diaryState, context: .day,
+                      visibility: .notInProtection, status: .partial),
+        FunctionRoute(id: "E-45", key: "dayState", area: .diaryDay, editor: .diaryState, context: .day,
+                      status: .partial),
+        FunctionRoute(id: "55", key: "daySum", area: .diaryDay, editor: .diarySum, context: .day)
     ]
 
     /// Offene Funktionen (Grundsatz A 3): registriert mit ihrem künftigen Editor, aber bis zur Entscheidung des
@@ -316,6 +354,12 @@ extension SettingsPage {
         case .diaryDisplay: return .diaryDisplay
         case .fewNumbers: return .fewNumbers
         case .weighIn: return .weighIn
+        case .fixedMeals: return .fixedMeals
+        case .planMeal: return .planMeal
+        case .diaryState: return .diaryState
+        case .diarySum: return .diarySum
+        case .dataSheet: return .dataSheet
+        case .restore: return .restore
         }
     }
 

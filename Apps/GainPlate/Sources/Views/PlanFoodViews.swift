@@ -78,55 +78,5 @@ struct FoodFineTuneView: View {
     }
 }
 
-/// Plan › Mein Essen › „Meine Lebensmittel und Gerichte“: Favoriten, eigene Lebensmittel und eigene Gerichte pflegen
-/// (Urteil zur Karte, Punkt 8: Pflege über Plan, Auswahl über Eintragen, dieselben Objekte und Editoren).
-/// Ein „+“ öffnet wie im Blatt „Eintragen“ zuerst die Menge; gebucht wird nach derselben Regel (G-24).
-struct MyFoodsView: View {
-    @Environment(\.modelContext) private var context
-    @Environment(PlanStore.self) private var planStore
-    @Environment(BadgeStore.self) private var badges
-    @State private var toast: String?
-
-    var body: some View {
-        VStack(spacing: 0) {
-            Text(T("plan3.page.myFoods.d"))
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 20)
-                .padding(.vertical, 8)
-            LogLibraryTab(date: .now) { meal, _ in book(meal) }
-        }
-        .overlay(alignment: .bottom) {
-            if let toast {
-                Text(toast)
-                    .font(.subheadline.weight(.semibold))
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 10)
-                    .background(.regularMaterial, in: Capsule())
-                    .padding(.bottom, 16)
-                    .transition(.opacity)
-            }
-        }
-        .task(id: toast) {
-            guard toast != nil else { return }
-            try? await Task.sleep(for: .seconds(3))
-            guard !Task.isCancelled else { return }
-            withAnimation { toast = nil }
-        }
-        .navigationTitle(T("plan3.page.myFoods"))
-        .navigationBarTitleDisplayMode(.inline)
-    }
-
-    /// Gleiche Buchungsregel wie im Blatt „Eintragen“: ein Tipp bucht genau einmal, danach „Rückgängig“.
-    private func book(_ meal: Meal) {
-        guard BookingGuard.shared.claimTap(meal.bookingTapKey) else { return }
-        context.insert(meal)
-        try? context.save()
-        Haptics.success()
-        Achievements.evaluate(context: context, badges: badges, plan: planStore.plan)
-        MealUndo.shared.registerSaved([meal])
-        withAnimation { toast = T("plan3.food.booked", meal.name) }
-    }
-}
+// Plan › Mein Essen › „Eigene Lebensmittel und Gerichte“ (`PL-EIG`) steht seit F8 in `OwnFoodsScreen.swift`:
+// dort wird gepflegt, beim Eintragen (`EI#Meine`) nur ausgewählt.

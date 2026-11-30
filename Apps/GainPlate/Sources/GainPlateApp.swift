@@ -19,6 +19,8 @@ struct GainPlateApp: App {
 
     var body: some Scene {
         WindowGroup {
+            // F9: „Willkommen“ (`S-START`) mit „Vorhandene Sicherung einlesen“ vor dem Fragebogen des Kerns.
+            FirstStartGate {
             CoreRoot(
                 questions: Recipe.questions,
                 onAnswers: { answers in
@@ -35,6 +37,7 @@ struct GainPlateApp: App {
                     RootView()
                 }
             )
+            }
             .environment(core)
             .environment(planStore)
             .environment(badges)

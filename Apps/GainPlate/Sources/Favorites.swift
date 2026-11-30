@@ -28,6 +28,8 @@ final class FavoriteMeal {
     var microsData: Data? = nil
     /// Eigene Reihenfolge in der Bibliothek (0 zuerst); gleiche Zahl: neuester zuerst (`FavoriteOrder`).
     var sortOrder: Int = 0
+    /// „Verträglich“ (E-08): bei wenig Appetit zeigen Ideen diesen Favoriten zuerst. Gepflegt in `PL-EIG`.
+    var tolerable: Bool = false
 
     init(from meal: Meal, created: Date = .now) {
         self.key = Favorites.key(meal.name)

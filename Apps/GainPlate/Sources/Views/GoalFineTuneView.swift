@@ -192,8 +192,23 @@ struct TrainingDaysView: View {
 struct DailyTargetsView: View {
     @Environment(\.theme) private var theme
     @Environment(PlanStore.self) private var planStore
+    @AppStorage(NutrientTargets.storageKey) private var targetsRaw = ""
+    @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
+    /// Anker `more` (Suche „Nährstoffziel“, 92): gleich zu „Weitere Nährstoffziele“.
+    let focus: String?
+    @State private var editing: NutrientKeyItem?
+
+    init(focus: String? = nil) {
+        self.focus = focus
+    }
+
+    private var gate: GateState {
+        GateState(status: CareStatus.current(plan: planStore.plan), fewNumbersChosen: fewNumbers,
+                  planLocked: planStore.plan?.isGoalLocked ?? false)
+    }
 
     var body: some View {
+        ScrollViewReader { reader in
         List {
             Section {
                 PurposeHeader(text: T("plan3.goal.targets.row"))
@@ -239,11 +254,85 @@ struct DailyTargetsView: View {
                         PurposeRow(title: T("plan3.goal.who"), purpose: T("plan3.goal.who.d"),
                                    systemImage: "chart.bar.xaxis", value: plan.style.title)
                     }
+                } footer: {
+                    // „Speichern“ wirkt ab heute (C0 `PL-TZ`: Ziele ab Datum).
+                    Text(ValidFrom.today())
                 }
             }
+            moreSection
+            Section {
+                // Weiter: „Zielverlauf“ (C0 `PL-TZ`), gefiltert auf die Tagesziele.
+                NavigationLink {
+                    GoalHistoryView(filter: .dailyTargets)
+                } label: {
+                    PurposeRow(title: T("plan3.page.goalHistory"), purpose: T("own4.tz.history.d"),
+                               systemImage: "clock.arrow.circlepath")
+                }
+            }
+        }
+        .onAppear {
+            guard focus == "more" else { return }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { reader.scrollTo("more", anchor: .top) }
+        }
         }
         .tint(theme.accent)
         .navigationTitle(T("plan3.goal.targets"))
         .navigationBarTitleDisplayMode(.inline)
+        .sheet(item: $editing) { item in
+            NutrientTargetEditor(key: item.id)
+        }
+    }
+
+    /// `PL-TZ#Weitere` „Weitere Nährstoffziele“ (92): der eine Ort für eigene Nährstoff-Ziele. `FS-NAE-D`
+    /// „Ziel ändern“ öffnet denselben Editor mit dem Nährstoff. Im Schutzfall ausgeblendet; zahlenarm ein ruhiger Satz.
+    @ViewBuilder
+    private var moreSection: some View {
+        let state: GateState = gate
+        if ProtectionGate.shows(.nutrients, state) {
+            Section {
+                if ProtectionGate.showsNumbers(.nutrients, state) {
+                    let overrides: [String: NutrientTarget] = NutrientTargets.overrides(targetsRaw)
+                    ForEach(NutrientCatalog.all, id: \.key) { spec in
+                        moreRow(spec, overrides: overrides)
+                    }
+                } else {
+                    Text(T("own4.tz.more.calm"))
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            } header: {
+                Text(T("own4.tz.more"))
+            } footer: {
+                Text(T("own4.tz.more.d"))
+            }
+            .id("more")
+        }
+    }
+
+    private func moreRow(_ spec: NutrientSpec, overrides: [String: NutrientTarget]) -> some View {
+        let target: NutrientTarget? = NutrientTargets.effective(spec.key, overrides: overrides, plan: planStore.plan)
+        let own: Bool = overrides[spec.key] != nil
+        let value: String = target.map { NutrientTargets.text($0, unit: spec.unit) } ?? T("nutrx.target.none")
+        return Button {
+            editing = NutrientKeyItem(id: spec.key)
+        } label: {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(NutrientCatalog.title(spec)).foregroundStyle(.primary)
+                    if own {
+                        Text(T("own4.tz.more.own")).font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+                Spacer(minLength: 8)
+                Text(value).font(.subheadline).foregroundStyle(.secondary).monospacedDigit()
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(planStore.plan?.isGoalLocked ?? false)
     }
 }

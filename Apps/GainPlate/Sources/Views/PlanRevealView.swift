@@ -111,8 +111,7 @@ struct PlanRevealView: View {
 
                 MedicalDisclaimer()
 
-                // Neues iPhone: vorhandene Sicherung gleich hier einlesen (ersetzt diesen Plan).
-                BackupImportButton().id("restore")
+                // „Vorhandene Sicherung einlesen“ steht seit F9 auf „Willkommen“ (`S-START`), vor dem Fragebogen.
             }
             .padding(.horizontal, 22)
             .padding(.bottom, 32)

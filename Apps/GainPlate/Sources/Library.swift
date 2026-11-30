@@ -26,6 +26,8 @@ final class OwnFood {
     /// Strichcode der Packung (G-26), nur Ziffern; leer = keiner. Ein Scan findet zuerst eigene Lebensmittel mit diesem
     /// Code, erst dann Open Food Facts: Unbekannte Produkte legt man so einmal an und scannt sie danach wie jedes andere.
     var barcode: String = ""
+    /// „Verträglich“ (E-08): bei wenig Appetit zeigen Ideen dieses Lebensmittel zuerst. Gepflegt in `PL-EIG`.
+    var tolerable: Bool = false
 
     init(name: String, brand: String = "", per100: Nutrients, servingGrams: Double = 0, servingName: String = "",
          isLiquid: Bool = false, source: String = "own", created: Date = .now, barcode: String = "") {
@@ -221,6 +223,7 @@ extension OwnDish {
         copy.cookedGrams = cookedGrams
         copy.symbol = symbol
         copy.link = link
+        copy.tolerable = tolerable
         return copy
     }
 }

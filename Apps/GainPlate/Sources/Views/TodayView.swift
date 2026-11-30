@@ -41,6 +41,10 @@ struct TodayView: View {
     @Query(sort: \PlannedMeal.date) private var planned: [PlannedMeal]
     @State private var showHelp = false
     @State private var router = TabRouter.shared
+    @AppStorage(MealSlots.storageKey) private var slotsRaw = ""
+    /// „Gegessen eintragen“ für eine fällige Planposition: dasselbe Blatt wie im Tagebuch (`DiaryView.eat`), mit
+    /// Tag, Platz, Planpositions-ID und vorbelegter Portion (V1/V2). Gebucht wird erst dort.
+    @State private var eatTarget: DiaryView.AddTarget?
 
     private var layout: TodayLayout { TodayLayout.decode(layoutRaw) }
 
@@ -98,6 +102,8 @@ struct TodayView: View {
                     if router.showsNeutralNotice {
                         DeepLinkNoticeRow { router.showsNeutralNotice = false }
                     }
+                    // F9: nach dem Einlesen einer Sicherung „Eingelesen: Tagebuch bis …“.
+                    RestoreNoticeRow()
                     // Fester Kern: lässt sich nicht abschalten. Tageskarte nach der Schutzprüfung (V3).
                     TodayDayCard(dayMeals: todayMeals, plan: planStore.plan, day: day,
                                  onOpenWeek: { showMyWeek = true },
@@ -121,6 +127,10 @@ struct TodayView: View {
             .sheet(isPresented: $showCustomize) {
                 TodayCustomizeSheet()
                     .presentationDetents([.large])
+            }
+            .sheet(item: $eatTarget) { target in
+                QuickAddView(day: target.day, slotID: target.slotID, planItemID: target.planItemID,
+                             planDay: target.planDay, initialPortion: target.portion)
             }
             .sheet(isPresented: $showWeight) {
                 WeightEntrySheet(initial: weights.first?.kg ?? planStore.plan?.startWeight ?? 70)
@@ -193,11 +203,29 @@ struct TodayView: View {
         return day != nil
     }
 
-    /// Heute geplante Mahlzeit, deren Uhrzeit gekommen ist (B1 Schritt 2).
-    private var duePlanned: PlannedMeal? {
-        planned.first { item in
-            DiaryPlanning.state(of: item.date) == .due && item.date <= Date.now.addingTimeInterval(3600)
+    /// Heute geplante Mahlzeit, deren Uhrzeit gekommen ist (B1 Schritt 2), auch ein Vorkommen einer wöchentlichen Reihe.
+    /// Erledigte und entfallene Vorkommen zählen nicht.
+    private var dueOccurrence: PlanOccurrence? {
+        let mealIDs: Set<UUID> = Set(meals.map(\.id))
+        let list: [PlanOccurrence] = DiaryPlanning.occurrences(on: day, items: planned, mealIDs: mealIDs)
+        // Nur Bildschirmfotos (`-todaySituation plannedMeal`): die Uhrzeit spielt keine Rolle.
+        let forced: Bool = ScreenshotSupport.todaySituation == .plannedMeal
+        let soon: Date = forced ? Date.distantFuture : Date.now.addingTimeInterval(3600)
+        return list.first { $0.state == .due && $0.time <= soon }
+    }
+
+    private var duePlanned: PlannedMeal? { dueOccurrence?.item }
+
+    /// „Gegessen eintragen“ wie im Tagebuch (`DiaryView.eat`): Platz aus der Planung, Portion vorbelegt, wenn Werte da sind.
+    private func eat(_ occurrence: PlanOccurrence) {
+        let item: PlannedMeal = occurrence.item
+        let slots: [MealSlotDef] = MealSlots.decode(slotsRaw)
+        let slotID: String = MealSlots.resolvedID(slotID: item.slotID, date: item.date, in: slots)
+        var target = DiaryView.AddTarget(day: occurrence.day, slotID: slotID, planItemID: item.id, planDay: occurrence.day)
+        if item.hasValues {
+            target.portion = PortionDraft(meal: item.values.makeMeal(at: occurrence.time))
         }
+        eatTarget = target
     }
 
     /// Ideen heute an (nicht pausiert, nicht „Heute nichts vorschlagen“, nicht im Schutzfall).
@@ -258,11 +286,15 @@ struct TodayView: View {
                 showHelp = true
             }
         case .plannedMeal:
-            // Gebucht wird an der Planzeile im Tagebuch („Gegessen eintragen“ / „Entfällt“, V2).
+            // „Gegessen eintragen“ öffnet dasselbe Blatt wie die Planzeile im Tagebuch (V2); „Entfällt“ bleibt dort.
             situationRow(icon: "calendar.badge.clock",
                          title: T("prot4.step.planned", duePlanned?.name ?? ""),
-                         detail: T("prot4.step.planned.d")) {
-                TabRouter.shared.requestedTab = TabRouter.diaryTab
+                         detail: T("own4.step.planned.d")) {
+                if let occurrence = dueOccurrence {
+                    eat(occurrence)
+                } else {
+                    TabRouter.shared.requestedTab = TabRouter.diaryTab
+                }
             }
         case .firstMeal:
             situationRow(icon: "plus.circle", title: T("prot4.step.first"), detail: T("prot4.step.first.d")) {

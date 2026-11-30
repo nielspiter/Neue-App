@@ -1108,9 +1108,10 @@ struct FavoriteChip: View {
     }
 }
 
-/// Bibliothek: alles, was du dir gemerkt oder angelegt hast, an einem Ort und durchsuchbar.
-/// Favoriten (feste Portionen, eigene Reihenfolge), eigene Lebensmittel (mit Menge eintragen, als Zutat nehmen) und
-/// Meine Gerichte (Portion oder Gramm nach dem Kochen). Jeder Teil sagt in einer Zeile, wozu er da ist.
+/// Bibliothek beim Eintragen (`EI#Meine`): alles, was du dir gemerkt oder angelegt hast, zum AUSWÄHLEN.
+/// Favoriten (feste Portionen), eigene Lebensmittel (mit Menge eintragen) und Meine Gerichte (Portion oder Gramm nach
+/// dem Kochen). Gepflegt wird unter Plan › Eigene Lebensmittel und Gerichte (`PL-EIG`, F8): „Verwalten“ führt dorthin,
+/// „Bearbeiten“ öffnet denselben Editor (`PL-LM`, `PL-GER`). Anlegen, Kopieren, Löschen und Ordnen liegen nur dort.
 struct LogLibraryTab: View {
     enum Part: String, CaseIterable, Identifiable {
         case favorites, foods, dishes
@@ -1151,11 +1152,11 @@ struct LogLibraryTab: View {
     @Query(sort: \OwnDish.created, order: .reverse) private var dishes: [OwnDish]
     @State private var part: Part = Part.initial
     @State private var query = ""
-    @State private var editMode: EditMode = .inactive
     @State private var editingFood: OwnFood?
     @State private var editingDish: OwnDish?
     @State private var creatingFood = false
-    @State private var creatingDish = false
+    /// „Verwalten“ → `PL-EIG` mit dem passenden Filter.
+    @State private var managing = false
     @State private var foodDraft: OwnFoodDraft?
     @State private var amountFood: OwnFood?
     @State private var amountDish: OwnDish?
@@ -1199,6 +1200,14 @@ struct LogLibraryTab: View {
             } footer: {
                 Text(searching ? T("lib7.search.footer") : part.purpose)
             }
+            Section {
+                Button {
+                    managing = true
+                } label: {
+                    PurposeRow(title: T("own4.ei.manage"), purpose: T("own4.ei.manage.d"), systemImage: "books.vertical")
+                }
+                .buttonStyle(.plain)
+            }
             if searching {
                 searchSections
             } else {
@@ -1209,12 +1218,10 @@ struct LogLibraryTab: View {
                 }
             }
         }
-        .environment(\.editMode, $editMode)
-        .onChange(of: part) { _, _ in editMode = .inactive }
         .navigationDestination(item: $editingFood) { food in OwnFoodEditor(food: food) }
         .navigationDestination(item: $editingDish) { dish in OwnDishEditor(dish: dish) }
         .navigationDestination(isPresented: $creatingFood) { OwnFoodEditor(food: nil, draft: foodDraft) }
-        .navigationDestination(isPresented: $creatingDish) { OwnDishEditor() }
+        .navigationDestination(isPresented: $managing) { OwnFoodsScreen(filter: manageFilter) }
         .sheet(item: $amountFood) { food in
             AmountSheet.food(food) { grams in onAdd(food.meal(grams: grams, date: date), true) }
         }
@@ -1240,21 +1247,8 @@ struct LogLibraryTab: View {
             ForEach(ordered) { favorite in
                 favoriteRow(favorite)
             }
-            .onMove { from, to in
-                FavoriteOrder.move(favorites, from: from, to: to)
-                try? context.save()
-            }
-            .onDelete { offsets in
-                let list = ordered
-                for index in offsets where index < list.count { context.delete(list[index]) }
-                try? context.save()
-            }
         } header: {
-            HStack {
-                Text(T("log.lib.favorites"))
-                Spacer()
-                if favorites.count > 1 { ReorderButton(editMode: $editMode) }
-            }
+            Text(T("log.lib.favorites"))
         } footer: {
             Text(T("lib7.favorites.footer"))
         }
@@ -1269,9 +1263,7 @@ struct LogLibraryTab: View {
                     .foregroundStyle(.secondary)
             }
             Spacer(minLength: 4)
-            if !editMode.isEditing {
-                QuickPlusButton(label: favorite.name) { portion = PortionDraft(meal: favorite.booking(date: date)) }
-            }
+            QuickPlusButton(label: favorite.name) { portion = PortionDraft(meal: favorite.booking(date: date)) }
         }
     }
 
@@ -1284,12 +1276,6 @@ struct LogLibraryTab: View {
                 Text(T("lib7.foods.empty")).font(.footnote).foregroundStyle(.secondary)
             }
             ForEach(foods) { food in foodRow(food) }
-            Button {
-                foodDraft = nil
-                creatingFood = true
-            } label: {
-                Label(T("lib7.food.new"), systemImage: "plus")
-            }
         } header: {
             Text(T("lib7.foods.mine"))
         } footer: {
@@ -1314,15 +1300,13 @@ struct LogLibraryTab: View {
                           onOpen: { amountFood = food },
                           onAdd: { amountFood = food })
             .contextMenu {
+                // „Bearbeiten“ öffnet denselben Editor wie unter Plan (`PL-LM`).
                 Button { editingFood = food } label: { Label(T("lib7.edit"), systemImage: "pencil") }
-                Button { duplicate(food) } label: { Label(T("lib7.duplicate"), systemImage: "plus.square.on.square") }
                 Button { toggleFavorite(food.meal(grams: food.defaultGrams, date: date)) } label: {
                     Label(starred ? T("fav.remove") : T("fav.add"), systemImage: starred ? "star.slash" : "star")
                 }
-                Button(role: .destructive) { delete(food) } label: { Label(T("common.delete"), systemImage: "trash") }
             }
             .swipeActions(edge: .trailing) {
-                Button(role: .destructive) { delete(food) } label: { Label(T("common.delete"), systemImage: "trash") }
                 Button { editingFood = food } label: { Label(T("lib7.edit"), systemImage: "pencil") }
             }
             .swipeActions(edge: .leading) {
@@ -1355,11 +1339,6 @@ struct LogLibraryTab: View {
                 Text(T("dish.empty")).font(.footnote).foregroundStyle(.secondary)
             }
             ForEach(dishes) { dish in dishRow(dish) }
-            Button {
-                creatingDish = true
-            } label: {
-                Label(T("dish.new"), systemImage: "plus")
-            }
         } header: {
             Text(T("dish.title"))
         } footer: {
@@ -1375,15 +1354,13 @@ struct LogLibraryTab: View {
                           onOpen: { open(dish) },
                           onAdd: { open(dish) })
             .contextMenu {
+                // „Bearbeiten“ öffnet denselben Editor wie unter Plan (`PL-GER`).
                 Button { editingDish = dish } label: { Label(T("lib7.edit"), systemImage: "pencil") }
-                Button { duplicate(dish) } label: { Label(T("lib7.duplicate"), systemImage: "plus.square.on.square") }
                 Button { toggleFavorite(dish.portionMeal(date: date)) } label: {
                     Label(starred ? T("fav.remove") : T("fav.add"), systemImage: starred ? "star.slash" : "star")
                 }
-                Button(role: .destructive) { delete(dish) } label: { Label(T("common.delete"), systemImage: "trash") }
             }
             .swipeActions(edge: .trailing) {
-                Button(role: .destructive) { delete(dish) } label: { Label(T("common.delete"), systemImage: "trash") }
                 Button { editingDish = dish } label: { Label(T("lib7.edit"), systemImage: "pencil") }
             }
             .swipeActions(edge: .leading) {
@@ -1445,27 +1422,12 @@ struct LogLibraryTab: View {
         Haptics.tick()
     }
 
-    private func duplicate(_ food: OwnFood) {
-        let d = food.draft
-        context.insert(OwnFood(name: T("lib7.copyName", food.name), brand: d.brand, per100: d.per100,
-                               servingGrams: d.servingGrams, servingName: d.servingName, isLiquid: d.isLiquid, source: d.source))
-        try? context.save()
-        Haptics.success()
-    }
-
-    private func duplicate(_ dish: OwnDish) {
-        context.insert(dish.duplicate(name: T("lib7.copyName", dish.name)))
-        try? context.save()
-        Haptics.success()
-    }
-
-    private func delete(_ food: OwnFood) {
-        context.delete(food)
-        try? context.save()
-    }
-
-    private func delete(_ dish: OwnDish) {
-        context.delete(dish)
-        try? context.save()
+    /// Filter in `PL-EIG` passend zum offenen Teil.
+    private var manageFilter: OwnLibrary.Filter {
+        switch part {
+        case .favorites: return .favorites
+        case .foods: return .foods
+        case .dishes: return .dishes
+        }
     }
 }

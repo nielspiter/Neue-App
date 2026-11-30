@@ -20,14 +20,16 @@ final class PlanNavigationTests: XCTestCase {
         let ids = FunctionRoute.all.map(\.id)
         XCTAssertEqual(Set(ids).count, ids.count, "Funktionsnummer doppelt")
         for route in FunctionRoute.all {
-            XCTAssertFalse(route.title.hasPrefix("plan3."), "Titel fehlt: \(route.key)")
-            XCTAssertFalse(route.keywords.hasPrefix("plan3."), "Suchwörter fehlen: \(route.key)")
+            XCTAssertFalse(route.title.hasPrefix("plan3.") || route.title.hasPrefix("own4."), "Titel fehlt: \(route.key)")
+            XCTAssertFalse(route.keywords.hasPrefix("plan3.") || route.keywords.hasPrefix("own4."),
+                           "Suchwörter fehlen: \(route.key)")
             XCTAssertFalse(route.path.isEmpty)
             for link in route.links { XCTAssertFalse(link.title.hasPrefix("plan3."), link.rawValue) }
         }
         for page in SettingsPage.allCases {
-            XCTAssertFalse(page.title.hasPrefix("plan3."), "Seitentitel fehlt: \(page.rawValue)")
-            XCTAssertFalse(page.purpose.hasPrefix("plan3."), "Zweck-Zeile fehlt: \(page.rawValue)")
+            XCTAssertFalse(page.title.hasPrefix("plan3.") || page.title.hasPrefix("own4."), "Seitentitel fehlt: \(page.rawValue)")
+            XCTAssertFalse(page.purpose.hasPrefix("plan3.") || page.purpose.hasPrefix("own4."),
+                           "Zweck-Zeile fehlt: \(page.rawValue)")
         }
     }
 
@@ -51,8 +53,10 @@ final class PlanNavigationTests: XCTestCase {
         XCTAssertTrue(SettingsIndex.search("").isEmpty)
         XCTAssertEqual(SettingsIndex.search("Hand").first?.key, "diaryHand")
         XCTAssertEqual(SettingsIndex.search("diaryHand").count, 0, "Schlüssel sind keine Suchwörter")
-        XCTAssertEqual(SettingsIndex.search("backup").first?.key, "backup")
-        XCTAssertEqual(SettingsIndex.search("backup").first?.editor, .backup)
+        // F9: „Backup“ führt zuerst zum einen Import, „Sicherung erstellen“ bleibt auffindbar.
+        XCTAssertEqual(SettingsIndex.search("backup").first?.key, "restore")
+        XCTAssertEqual(SettingsIndex.search("backup").first?.editor, .restore)
+        XCTAssertTrue(SettingsIndex.search("backup").contains { $0.key == "backupCreate" })
         XCTAssertEqual(SettingsIndex.search("TDEE").map(\.editor).first, .goalFine)
         XCTAssertEqual(SettingsIndex.search("TDEE").first?.anchor, "expenditure")
     }

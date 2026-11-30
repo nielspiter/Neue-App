@@ -78,6 +78,8 @@ enum SettingsIndex {
         case help, subscription, reminders, connections, display, data
         case myGoal, goalFine, myFood, foodFine
         case body, diaryDisplay
+        /// Tagebuch › Tag und Erfassungsstand (`TB-STAND`, `TB-SUM`; F7, Suchprobe „Fastentag“).
+        case diaryDay
         /// Fortschritt › Gewicht (`FS-GEW`), Stammplatz des einen Gewichtseditors `FS-WIEG`.
         case weight
 
@@ -86,7 +88,7 @@ enum SettingsIndex {
         var tab: Tab {
             switch self {
             case .body, .weight: return .progress
-            case .diaryDisplay: return .diary
+            case .diaryDisplay, .diaryDay: return .diary
             default: return .plan
             }
         }
@@ -113,6 +115,7 @@ enum SettingsIndex {
             case .foodFine: return T("plan3.foodFine.title")
             case .body: return T("plan3.body.area")
             case .diaryDisplay: return T("plan3.diary.area")
+            case .diaryDay: return T("own4.area.diaryDay")
             case .weight: return T("casc3.area.weight")
             }
         }
@@ -174,6 +177,18 @@ enum SettingsPage: String, CaseIterable, Identifiable, Hashable {
     case trackedMeasures, bodySettings, diaryDisplay
     /// `AD-ZAHL` Zahlenarme Ansicht (E-31) und `FS-WIEG` Wiegung, der eine Gewichtseditor (F5, Suchprobe „früher wiegen“).
     case fewNumbers, weighIn
+    /// F7–F9: `PL-FEST` Feste Mahlzeiten, `PL-PLAN` Mahlzeit einplanen (Suchprobe „Restaurant“), `TB-STAND`
+    /// Erfassungsstand (Suchprobe „Fastentag“ → „Nichts gegessen“), `TB-SUM` Tagessumme, `AD-DATEN` Datenblatt und
+    /// `AD-SICH-EIN` der eine Import (Suchprobe „umziehen“, „Backup“).
+    case fixedMeals, planMeal, diaryState, diarySum, dataSheet, restore
+
+    /// Seiten mit Texten unter `own4.page.` (F8/F9).
+    private var isOwn4: Bool {
+        switch self {
+        case .fixedMeals, .planMeal, .diaryState, .diarySum, .dataSheet, .restore, .myFoods: return true
+        default: return false
+        }
+    }
 
     var id: String { rawValue }
 
@@ -182,7 +197,7 @@ enum SettingsPage: String, CaseIterable, Identifiable, Hashable {
         switch self {
         case .fewNumbers: return T("prot4.page.fewNumbers")
         case .weighIn: return T("prot4.page.weighIn")
-        default: return T("plan3.page.\(rawValue)")
+        default: return isOwn4 ? T("own4.page.\(rawValue)") : T("plan3.page.\(rawValue)")
         }
     }
 
@@ -190,7 +205,7 @@ enum SettingsPage: String, CaseIterable, Identifiable, Hashable {
         switch self {
         case .fewNumbers: return T("prot4.page.fewNumbers.d")
         case .weighIn: return T("prot4.page.weighIn.d")
-        default: return T("plan3.page.\(rawValue).d")
+        default: return isOwn4 ? T("own4.page.\(rawValue).d") : T("plan3.page.\(rawValue).d")
         }
     }
 
@@ -227,13 +242,19 @@ enum SettingsPage: String, CaseIterable, Identifiable, Hashable {
         case .diaryDisplay: return "list.bullet.rectangle"
         case .fewNumbers: return "textformat.123"
         case .weighIn: return "scalemass"
+        case .fixedMeals: return "calendar.badge.clock"
+        case .planMeal: return "calendar.badge.plus"
+        case .diaryState: return "checklist"
+        case .diarySum: return "sum"
+        case .dataSheet: return "hand.raised"
+        case .restore: return "arrow.down.doc"
         }
     }
 
     /// Diese Seiten bringen eine eigene Navigation mit und öffnen sich deshalb als Blatt statt als Unterseite.
     var opensAsSheet: Bool {
         switch self {
-        case .diaryDisplay, .weighIn: return true
+        case .diaryDisplay, .weighIn, .planMeal, .diaryState, .diarySum, .restore: return true
         default: return false
         }
     }

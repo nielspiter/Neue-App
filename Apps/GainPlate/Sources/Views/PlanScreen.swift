@@ -326,12 +326,16 @@ struct PlanScreen: View {
     private var foodGroup: some View {
         let excluded: Int = FoodExclusion.decode(exclusionsRaw).count
         return Section {
+            // Reihenfolge laut B5 „Mein Essen“.
             row(.weekPlan)
             row(.recipes)
             row(.shopping)
+            // F7/F8: „Feste Mahlzeiten · einmal oder jede Woche“ (`PL-FEST`, Aufgabe d erster Weg).
+            row(.fixedMeals)
+            // Pflege eigener Speisen unter Plan (`PL-EIG`); beim Eintragen nur Auswahl.
+            row(.myFoods)
             // Inhalt nennen statt zählen (D-30): kein „3 ausgeschlossen“ in der Zeile.
             row(.exclusions, value: excluded > 0 ? T("prot4.food.excludedOn") : nil)
-            row(.myFoods)
             row(.foodFine)
         } header: {
             Text(T("plan3.food.group"))
@@ -351,7 +355,7 @@ extension ScreenshotSupport {
     /// `-showHelpCenter` (8g).
     nonisolated static var appDataPage: SettingsPage? {
         let d = UserDefaults.standard
-        if d.bool(forKey: "showBackup") { return .backup }
+        if d.bool(forKey: "showBackup") || d.string(forKey: "shotRestore") != nil { return .backup }
         if d.bool(forKey: "showHealth") { return .health }
         if d.bool(forKey: "showSources") { return .sources }
         if d.bool(forKey: "showHelpCenter") { return .helpCenter }
@@ -379,7 +383,15 @@ extension ScreenshotSupport {
             return SettingsRoute(page: page)
         }
         if d.bool(forKey: "showExclusions") { return SettingsRoute(page: .exclusions) }
-        if d.bool(forKey: "showMyFoods") { return SettingsRoute(page: .myFoods) }
+        if d.bool(forKey: "showMyFoods") {
+            // `-ownFilter dishes|favorites` (Bilder 14f, 14g): Filter in `PL-EIG`.
+            return SettingsRoute(page: .myFoods, anchor: d.string(forKey: "ownFilter"))
+        }
+        if d.bool(forKey: "showFixedMeals") { return SettingsRoute(page: .fixedMeals) }
+        if d.bool(forKey: "showTargets") { return SettingsRoute(page: .dailyTargets, anchor: d.string(forKey: "targetsFocus")) }
+        if d.bool(forKey: "showGoalHistoryFilter") {
+            return SettingsRoute(page: .goalHistory, anchor: d.string(forKey: "historyFilter"))
+        }
         return nil
     }
 }

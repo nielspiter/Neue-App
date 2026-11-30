@@ -16,6 +16,8 @@ final class OwnDish {
     var symbol: String = ""
     /// Quelle, z. B. Link zum Rezept (frei, optional).
     var link: String = ""
+    /// „Verträglich“ (E-08): bei wenig Appetit zeigen Ideen dieses Gericht zuerst. Gepflegt in `PL-EIG`.
+    var tolerable: Bool = false
 
     init(name: String, portions: Int, items: [MealItem], created: Date = .now) {
         self.name = name

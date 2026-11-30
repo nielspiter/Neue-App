@@ -89,6 +89,8 @@ struct GoalEditorView: View {
     @AppStorage(WeeklyCheckSettings.storageKey) private var checkSettingsData = Data()
     /// Pause (B5): `PL-ZIEL` fragt zuerst „Pause beenden?“.
     @State private var askEndPause = false
+    /// Ausgang (131, G-33): nach „Übernehmen“ „So sehen deine Tagesziele jetzt aus“ (`PL-TZ`).
+    @State private var saved = false
 
     /// Aktuelles Gewicht: letzter Trendwert, sonst das Startgewicht.
     private func currentKg(_ plan: GainPlan) -> Double {
@@ -113,11 +115,13 @@ struct GoalEditorView: View {
                         restartCard(current: current)
                     }
                     .disabled(locked)
-                    if !locked {
+                    if saved {
+                        savedCard
+                    } else if !locked {
                         Button(T("gx.goal.save")) {
                             planStore.plan = GoalChange.apply(preview, to: plan, currentKg: current, restart: restart)
                             Haptics.success()
-                            dismiss()
+                            withAnimation { saved = true }
                         }
                         .buttonStyle(.primary)
                         .disabled(!changed(plan, preview))
@@ -147,6 +151,28 @@ struct GoalEditorView: View {
         }
         .navigationTitle(T("gx.goal.title"))
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    /// Nach dem Speichern: was jetzt gilt und der benannte nächste Schritt zu den Tageszielen.
+    private var savedCard: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 10) {
+                Label(T("own4.goal.saved"), systemImage: "checkmark.circle")
+                    .font(.headline)
+                Text(GoalText.validFrom(restart: false))
+                    .font(.footnote).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                NavigationLink {
+                    DailyTargetsView()
+                } label: {
+                    Label(T("own4.goal.toTargets"), systemImage: "arrow.right")
+                        .font(.subheadline.weight(.semibold))
+                }
+                Button(T("bk9.close")) { dismiss() }
+                    .font(.subheadline)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
     }
 
     private func changed(_ plan: GainPlan, _ preview: GoalChange.Preview) -> Bool {
@@ -286,14 +312,35 @@ struct PaceTrack: View {
 // MARK: Zielverlauf
 
 /// Frühere Ziele und Planänderungen mit Datum (Abgleich MacroFactor Nr. 131). Nur auf dem iPhone.
+/// `PL-ZV` mit Filter (F8, 93): alle / Tagesziel / Nährstoff. Aus `FS-NAE-D` „Frühere Ziele“ vorgefiltert auf einen
+/// Nährstoff. Schutzmatrix V3: zahlenarm Fassungen mit Datum ohne Zahlen, Schutzfall nur Datum und Art (ohne Nährstoffe).
 struct GoalHistoryView: View {
     @Environment(\.theme) private var theme
     @Environment(PlanStore.self) private var planStore
+    @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
     @State private var records: [GoalRecord] = []
+    @State private var nutrientChanges: [NutrientTargetChange] = []
+    @State private var filter: GoalTimeline.Filter
+    /// Vorgefiltert auf einen Nährstoff (aus `FS-NAE-D`); „Alle Nährstoffe“ hebt es auf.
+    @State private var nutrientKey: String?
+
+    init(filter: GoalTimeline.Filter = .all, nutrientKey: String? = nil) {
+        _filter = State(initialValue: nutrientKey == nil ? filter : .nutrients)
+        _nutrientKey = State(initialValue: nutrientKey)
+    }
+
+    private var gate: GateState {
+        GateState(status: CareStatus.current(plan: planStore.plan), fewNumbersChosen: fewNumbers)
+    }
 
     var body: some View {
-        let list = GoalHistory.display(records, plan: planStore.plan)
-        let calm = Protection(plan: planStore.plan).isActive
+        let state: GateState = gate
+        let goals: [GoalRecord] = GoalHistory.display(records, plan: planStore.plan)
+        let filters: [GoalTimeline.Filter] = GoalTimeline.filters(state)
+        let active: GoalTimeline.Filter = filters.contains(filter) ? filter : .all
+        let items: [GoalTimeline.Item] = GoalTimeline.items(records: goals, nutrientChanges: nutrientChanges,
+                                                            filter: active, nutrientKey: nutrientKey, state: state)
+        let values: Bool = GoalTimeline.showsValues(state)
         List {
             Section {
                 PurposeHeader(text: T("gx.history.purpose"))
@@ -301,8 +348,29 @@ struct GoalHistoryView: View {
                     .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4))
             }
             Section {
-                ForEach(list) { record in
-                    row(record, calm: calm)
+                Picker(T("own4.zv.filter"), selection: $filter) {
+                    ForEach(filters) { item in Text(item.title).tag(item) }
+                }
+                .pickerStyle(.segmented)
+                if active == .nutrients, let nutrientKey, let spec = NutrientCatalog.spec(nutrientKey) {
+                    HStack {
+                        Text(T("own4.zv.only", NutrientCatalog.title(spec))).font(.subheadline)
+                        Spacer()
+                        Button(T("own4.zv.allNutrients")) { self.nutrientKey = nil }
+                            .font(.subheadline.weight(.semibold))
+                            .buttonStyle(.borderless)
+                    }
+                }
+            }
+            Section {
+                if items.isEmpty {
+                    Text(T("own4.zv.empty")).foregroundStyle(.secondary)
+                }
+                ForEach(items) { item in
+                    switch item.kind {
+                    case .goal(let record): row(record, calm: !values)
+                    case .nutrient(let change): nutrientRow(change, values: values)
+                    }
                 }
             } footer: {
                 Text(T("gx.history.footer"))
@@ -310,7 +378,43 @@ struct GoalHistoryView: View {
         }
         .navigationTitle(T("gx.history.title"))
         .navigationBarTitleDisplayMode(.inline)
-        .onAppear { records = GoalHistory.load() }
+        .onAppear {
+            records = GoalHistory.load()
+            nutrientChanges = NutrientTargets.history()
+        }
+    }
+
+    /// Geändertes Nährstoffziel; ohne Zahlen nur Datum und Art.
+    private func nutrientRow(_ change: NutrientTargetChange, values: Bool) -> some View {
+        let spec: NutrientSpec = NutrientCatalog.spec(change.key) ?? NutrientCatalog.alcohol
+        let target = NutrientTarget(low: change.low, high: change.high)
+        let detail: String
+        if target.isEmpty {
+            detail = T("own4.zv.nutrient.off")
+        } else if values {
+            detail = NutrientTargets.text(target, unit: spec.unit)
+        } else {
+            detail = T("own4.zv.nutrient.changed")
+        }
+        return HStack(alignment: .top, spacing: 12) {
+            Image(systemName: "leaf")
+                .foregroundStyle(theme.accent)
+                .frame(width: 24)
+                .padding(.top, 2)
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(T("own4.zv.nutrient.title", NutrientCatalog.title(spec))).font(.body.weight(.semibold))
+                    Spacer(minLength: 8)
+                    Text(change.date.formatted(.dateTime.day().month(.abbreviated).year()))
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
+                Text(detail)
+                    .font(.subheadline).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(.vertical, 2)
+        .accessibilityElement(children: .combine)
     }
 
     private func row(_ record: GoalRecord, calm: Bool) -> some View {
@@ -371,6 +475,8 @@ struct GoalHistoryView: View {
 
     /// Was sich geändert hat (davor → danach). In einem Schutzfall ohne kcal-Zahlen.
     private func detail(_ r: GoalRecord, calm: Bool) -> String {
+        // Zahlenarm und Schutzfall (V3 `PL-ZV`): nur Datum und Art der Änderung, keine Zahlen.
+        if calm { return T("own4.zv.calm") }
         let goalLine = T("gx.history.goalLine", r.targetWeight.oneDecimal, pace(r.weeklyGainKg))
         switch r.kind {
         case .goal:

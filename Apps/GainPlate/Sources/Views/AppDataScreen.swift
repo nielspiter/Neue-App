@@ -59,7 +59,8 @@ struct AppDataScreen: View {
 
     @ViewBuilder
     private func groupSection(_ area: SettingsIndex.Area) -> some View {
-        let pages: [SettingsPage] = SettingsIndex.pages(in: area, for: audience).filter { $0 != .appData }
+        // „Sicherung einlesen“ (`AD-SICH-EIN`) hat keine eigene Zeile: es öffnet sich aus „Sicherung“ (B5 Gruppe 7).
+        let pages: [SettingsPage] = SettingsIndex.pages(in: area, for: audience).filter { $0 != .appData && $0 != .restore }
         if !pages.isEmpty {
             Section {
                 ForEach(pages) { page in
@@ -150,20 +151,12 @@ struct AppDataScreen: View {
     // MARK: Alle Daten löschen
 
     private func deleteAll() {
-        try? context.delete(model: Meal.self)
-        try? context.delete(model: WeightEntry.self)
-        try? context.delete(model: BodyMeasure.self)
-        try? context.delete(model: ProgressPhoto.self)
-        try? context.delete(model: OwnDish.self)
-        try? context.delete(model: FavoriteMeal.self)
-        try? context.delete(model: BodyFatEntry.self)
-        try? context.delete(model: CycleDay.self)
-        try? context.delete(model: OwnFood.self)
-        try? context.delete(model: PlannedMeal.self)
+        // Jede gespeicherte Art aus `GainPlateStore.modelTypes`, auch die von einer Tagessumme ersetzten Einträge
+        // (`ReplacedMeal`) und jede künftige Art (F9: nichts bleibt zurück).
+        GainPlateStore.deleteAll(in: context)
         DiaryClipboard.shared.clear()
         TimeSuggestions.resetHidden()
         ProgressPhotoFiles.standard.removeAll()
-        try? context.save()
         GainWidgetValues.clear(GainWidget.store)
         GainWidget.clearExtras(GainWidget.store)
         WatchLink.clear()
@@ -179,6 +172,10 @@ struct AppDataScreen: View {
         storedKeys += HelpTips.resettableKeys
         storedKeys += DiaryPrefs.allLayoutKeys
         storedKeys += ProtectionDefaults.allKeys
+        // F7–F9: Mahlzeitenplätze, Nährstoffziele mit Verlauf, angeheftete Nährstoffe, Wahl im Willkommen.
+        storedKeys += [MealSlots.storageKey, NutrientTargets.storageKey, NutrientTargets.historyKey, NutrientPins.storageKey,
+                       FirstStart.chosenKey]
+        RestoreNotice.clear()
         storedKeys.forEach { UserDefaults.standard.removeObject(forKey: $0) }
         planStore.plan = nil
         badges.reset()
@@ -204,6 +201,16 @@ struct SettingsDestination: View {
     @Query(sort: \WeightEntry.date) private var weights: [WeightEntry]
     let page: SettingsPage
     let anchor: String?
+
+    static var tomorrow: Date {
+        let today: Date = Calendar.current.startOfDay(for: .now)
+        return Calendar.current.date(byAdding: .day, value: 1, to: today) ?? today
+    }
+
+    static var yesterday: Date {
+        let today: Date = Calendar.current.startOfDay(for: .now)
+        return Calendar.current.date(byAdding: .day, value: -1, to: today) ?? today
+    }
 
     var body: some View {
         switch page {
@@ -233,17 +240,17 @@ struct SettingsDestination: View {
             }
         case .backup: SimpleSettingsPage(page: .backup) { BackupSection() }
         case .goalEditor: GoalEditorView()
-        case .dailyTargets: DailyTargetsView()
+        case .dailyTargets: DailyTargetsView(focus: anchor)
         case .program: ProgramScreen()
         case .training: TrainingDaysView()
         case .goalMode: GoalModeView()
-        case .goalHistory: GoalHistoryView()
+        case .goalHistory: GoalHistoryView(filter: GoalTimeline.Filter.from(anchor: anchor))
         case .goalFine: GoalFineTuneView(focus: anchor.flatMap(GoalFineTuneView.Focus.init(rawValue:)))
         case .weekPlan: WeekPlanView(initialTab: 0)
         case .recipes: WeekPlanView(initialTab: 2)
         case .shopping: WeekPlanView(initialTab: 1)
         case .exclusions: FoodExclusionView()
-        case .myFoods: MyFoodsView()
+        case .myFoods: OwnFoodsScreen(filter: OwnLibrary.Filter.from(anchor: anchor))
         case .foodFine: FoodFineTuneView()
         case .trackedMeasures: TrackedMeasuresView()
         // Stammplatz Fortschritt › Körper (ProgressAreas.swift); von hier nur verknüpft.
@@ -252,6 +259,14 @@ struct SettingsDestination: View {
         case .fewNumbers: FewNumbersView()
         // Der eine Gewichtseditor (FS-WIEG) als Blatt, z. B. aus der Suche („früher wiegen“).
         case .weighIn: WeightEntrySheet(initial: weights.last?.kg ?? 70)
+        // F7/F8/F9: Seiten aus Tag und Planung, Datenblatt und der eine Import.
+        case .fixedMeals: FixedMealsView()
+        case .planMeal: PlanMealEditor(day: SettingsDestination.tomorrow)
+        // „Nichts gegessen“ gibt es nur rückblickend: der Stand öffnet für gestern (V2).
+        case .diaryState: DayStatusSheet(day: SettingsDestination.yesterday)
+        case .diarySum: DaySummarySheet(day: Calendar.current.startOfDay(for: .now))
+        case .dataSheet: DataSheetView()
+        case .restore: BackupImportFlow(mode: .running)
         }
     }
 }
@@ -328,44 +343,6 @@ struct WatchInfoView: View {
                     .fixedSize(horizontal: false, vertical: true)
             } footer: {
                 Text(T("plan3.data.watch.footer"))
-            }
-        }
-    }
-}
-
-/// „Vorhandene Sicherung einlesen“ beim ersten Start (Urteil zur Karte, Aufgabe e): derselbe Import wie unter
-/// App und Daten › Sicherung, ohne erst in die App zu gehen. Die Sicherung ersetzt den eben erstellten Plan.
-struct BackupImportButton: View {
-    @Environment(\.theme) private var theme
-    @State private var showImporter = false
-    @State private var importFile: BackupSection.ImportedBackup?
-    @State private var importError: String?
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Button {
-                showImporter = true
-            } label: {
-                Label(T("plan3.start.restore"), systemImage: "arrow.down.doc")
-                    .font(.subheadline.weight(.semibold))
-            }
-            .tint(theme.accent)
-            Text(importError ?? T("plan3.start.restore.d"))
-                .font(.footnote)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .sheet(item: $importFile) { file in BackupRestoreSheet(file: file.data) }
-        .fileImporter(isPresented: $showImporter, allowedContentTypes: [.gainplateBackup, .data]) { result in
-            importError = nil
-            guard case .success(let url) = result else { return }
-            let scoped: Bool = url.startAccessingSecurityScopedResource()
-            defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-            if let data = try? Data(contentsOf: url) {
-                importFile = BackupSection.ImportedBackup(data: data)
-            } else {
-                importError = T("bk9.error.read")
             }
         }
     }
