@@ -48,6 +48,7 @@ struct FindResultView: View {
                 if analysis.isUsable { content } else { notRecognised }
             }
             .screenBackground()
+            .solidHeader()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(T("common.close")) { onDone(savedFind == nil ? nil : (isFlea ? "flea" : "collection")) }

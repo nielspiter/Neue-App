@@ -147,9 +147,7 @@ enum ScreenshotSupport {
               let url = Bundle.main.url(forResource: "DemoPiece", withExtension: "json"),
               let data = try? Data(contentsOf: url),
               let demo = try? JSONDecoder().decode(FurnitureAppraisal.self, from: data) else { return }
-        let first = Piece(analysis: demo, photo: nil, photoCount: 3)
-        first.width = 160; first.height = 78; first.depth = 45
-        context.insert(first)
+        // Nur Stücke mit echtem freiem Foto (keine leeren Flächen in Bildschirmfotos).
         var chair = demo
         chair.piece.title = T("mw.seed.chair")
         let second = Piece(analysis: chair, photo: demoPhoto("demo-stuhl"), photoCount: 1)
@@ -216,7 +214,7 @@ private struct Sample {
     /// Nur Stücke mit echtem freiem Foto (keine Farbflächen in Bildschirmfotos).
     static let all: [Sample] = [
         Sample(title: T("sample.1"), category: "porcelain_ceramics", period: T("sample.1.p"), from: 1870, to: 1900, low: 150, typical: 250, high: 400, checked: 3, photo: "demo-vase"),
-        Sample(title: T("sample.2"), category: "furniture", period: T("sample.2.p"), from: 1825, to: 1840, low: 220, typical: 320, high: 450, checked: 1, photo: "demo-stuhl"),
+        Sample(title: T("sample.2"), category: "furniture", period: T("sample.2.p"), from: 1900, to: 1920, low: 60, typical: 90, high: 150, checked: 1, photo: "demo-stuhl"),
         Sample(title: T("sample.4"), category: "clock_watch", period: T("sample.4.p"), from: 1970, to: 1990, low: 15, typical: 25, high: 40, asking: 15, paid: 15, photo: "demo-uhr")
     ]
 }

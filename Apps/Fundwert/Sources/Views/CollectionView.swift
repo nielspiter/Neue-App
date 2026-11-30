@@ -58,7 +58,9 @@ struct CollectionView: View {
             }
             .screenBackground()
             .navigationTitle(T("tab.collection"))
-            .toolbarBackground(.visible, for: .navigationBar)
+            .solidHeader()
+            // Bereich Möbel hat einen eigenen großen Knopf: dann kein zweiter schwebender Aufnahme-Knopf.
+            .hidesShellScanButton(mode == "furniture")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
@@ -302,7 +304,7 @@ struct FleaMarketView: View {
             .scrollDismissesKeyboard(.interactively)
             .screenBackground()
             .navigationTitle(T("tab.flea"))
-            .toolbarBackground(.visible, for: .navigationBar)
+            .solidHeader()
         }
     }
 
@@ -401,7 +403,7 @@ struct ProfileScreen: View {
                 }
             }
             .navigationTitle(T("tab.profile"))
-            .toolbarBackground(.visible, for: .navigationBar)
+            .solidHeader()
         }
     }
 

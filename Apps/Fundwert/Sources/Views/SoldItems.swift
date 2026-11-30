@@ -149,3 +149,24 @@ struct MainButton: ViewModifier {
         if isMain { content.buttonStyle(.primary) } else { content.buttonStyle(.secondary) }
     }
 }
+
+/// Fester Kopfbereich: Unter der oberen Leiste schimmert kein Inhalt durch. Ab iOS 26 blendet die Leiste
+/// Inhalte nur weich aus; die harte Kante deckt sie ganz ab. Davor reicht `toolbarBackground(.visible)`.
+struct SolidHeader: ViewModifier {
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *) {
+            content.toolbarBackground(.visible, for: .navigationBar).scrollEdgeEffectStyle(.hard, for: .top)
+        } else {
+            content.toolbarBackground(.visible, for: .navigationBar)
+        }
+        #else
+        content.toolbarBackground(.visible, for: .navigationBar)
+        #endif
+    }
+}
+
+extension View {
+    func solidHeader() -> some View { modifier(SolidHeader()) }
+}

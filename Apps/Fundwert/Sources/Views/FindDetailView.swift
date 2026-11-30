@@ -64,6 +64,9 @@ struct FindDetailView: View {
             }
         }
         .screenBackground()
+        .solidHeader()
+        // Im Stück gibt es eigene Schritte; der schwebende Aufnahme-Knopf würde Karten verdecken.
+        .hidesShellScanButton()
         .navigationTitle(T("detail.title"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

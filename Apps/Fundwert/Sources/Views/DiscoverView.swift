@@ -38,7 +38,7 @@ struct DiscoverView: View {
             }
             .screenBackground()
             .navigationTitle("Fundwert")
-            .toolbarBackground(.visible, for: .navigationBar)
+            .solidHeader()
             .toolbar {
                 if !core.purchases.hasAccess {
                     ToolbarItem(placement: .topBarTrailing) {
