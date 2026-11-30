@@ -165,6 +165,7 @@ G. Wo widersprichst du dem internen Prüfer, und warum?
 def sauber(t):
     """Keine persönlichen Angaben an den Dienst schicken."""
     t = re.sub(r"[\w.+-]+@[\w-]+\.[\w.]+", "[E-Mail entfernt]", t)
+    t = re.sub(r"(?i)nielspiter", "inhaber", t)
     return re.sub(r"\bNiels\b", "der Inhaber", t)
 
 
