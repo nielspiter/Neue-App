@@ -494,6 +494,20 @@ final class LevelReadingTests: XCTestCase {
     }
 }
 
+final class ScanFailureTests: XCTestCase {
+    func testRetryOnlyMakesSenseForTechnicalFailures() {
+        let photo = ImagePrep.placeholder(color: .gray)
+        let id = UUID()
+        let offline = ScanFailure(captureID: id, images: [photo], reason: .analysis(.offline), userDescription: "")
+        XCTAssertTrue(offline.canRetrySamePhotos)
+        XCTAssertEqual(offline.captureID, id)
+        let rejected = ScanFailure(captureID: id, images: [photo], reason: .rejected(ScanRejection(tip: "Näher ran")), userDescription: "")
+        XCTAssertFalse(rejected.canRetrySamePhotos)
+        let unconfigured = ScanFailure(captureID: id, images: [photo], reason: .analysis(.notConfigured), userDescription: "")
+        XCTAssertFalse(unconfigured.canRetrySamePhotos)
+    }
+}
+
 final class ResultStateTests: XCTestCase {
     func testOnlyCertainAnalysisCountsWithoutConfirmation() {
         XCTAssertEqual(ResultState.afterAnalysis(.high), .confirmed)
