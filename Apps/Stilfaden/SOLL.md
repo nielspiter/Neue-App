@@ -67,6 +67,13 @@ Stand: App-Code `6eab5af6` (01:04 UTC), neue Bilder von 01:17 UTC (Heute, Kombi 
 
 Ohne neue Messung der Erkennung bringen weitere kleine Runden kaum noch Punkte.
 
+**Berichtigung zur dritten Prüfung (30.11.2026): 79,7 statt 78,8**
+
+Ich habe das Alter der Bilder am Datum der letzten Änderung im Repo gemessen. Das war hier falsch: Die CI löscht bei jedem Lauf alle Bilder der App und macht sie neu (`.github/workflows/ci.yml`, Schritt „Verkleinert ins Repo legen“). Ein Bild mit altem Datum ist also nicht alt, sondern seither gleich geblieben. Die zwei Fragebogen-Bilder und die Bilder von Schrank und Bilanz gelten damit für den Stand `6eab5af6`.
+
+- Die Fragebogen-Bilder zählen wieder. Teil A 34 von 42, neue Zahl **79,7** (Teil B 10,0, eigenes Soll 28 von 30; Produkt 31 von 34, Genauigkeit 3 von 8).
+- Mittelknopf: Die Korrektur ändert nur den Abstand am Listenende. Das obere Bild kann sie nicht zeigen. Dafür braucht es ein Bild vom Ende der Liste oder einen Test. Bis dahin bleibt es bei „nur im Code“.
+
 ## Funktionsvergleich (Stand 2026-11-28)
 
 Ganze Tabelle: `docs/branche/funktionen/Stilfaden.md` (14 Apps, 21 Funktionen). N5: 10 von 12 Muss-Funktionen ganz.
