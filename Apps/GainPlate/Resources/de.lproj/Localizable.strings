@@ -298,7 +298,7 @@
 "text.footer" = "Zur Schätzung gehen dein Text und gerundete offene Tageswerte hinaus, kein Foto. Zählt wie eine Foto-Auswertung.";
 "paywall.b.text" = "Unbegrenzt per Text beschreiben statt fotografieren";
 "paywall.b.range" = "Bei jeder Schätzung Spanne, Fett-Frage und Korrektur";
-"paywall.free" = "Immer gratis, auch ohne Abo: Tagebuch, Ziele, Fortschritt, Wochen-Abgleich, Erinnerungen und Export.";
+"paywall.free" = "Ohne Abo: %d Schätzungen per Foto oder Text gratis, insgesamt und nicht pro Monat. Im Test und mit Abo unbegrenzt. Ohne Abo und nach dem Test bleiben frei: Suche, Strichcode, Etikett, eigene Zahlen, Tagebuch, Ziele, Fortschritt, Wochen-Abgleich, Erinnerungen, Export und Löschen.";
 "today.addNoPhoto" = "Ohne Foto";
 "week.title" = "Ernährung";
 "week.tab.plan" = "Mein Plan";
@@ -645,7 +645,7 @@
 "kern.consent.details" = "Pro Schätzung gehen hinaus: das Essensfoto (höchstens 1280 Pixel, ohne Ort und Kameradaten) oder dein Text (höchstens 200 Zeichen), gerundete offene kcal und Eiweiß, deine freiwillige Beschreibung oder Ergänzung, Sprache und Region, ein fester App-Schlüssel und eine zufällige Geräte-Kennung ohne Bezug zu deiner Person (nur gegen zu viele Anfragen). Empfänger: unser Vermittler (Cloudflare, speichert nichts), dann der KI-Dienst. Zweck: nur diese Schätzung. Die Suche nach Produkten und Strichcodes fragt getrennt Open Food Facts, ohne Foto und ohne Geräte-Kennung.";
 "kern.consent.decline" = "Nein, ohne Foto eintragen";
 "kern.consent.fine" = "Ohne Zustimmung geht nichts hinaus. Eintragen kannst du trotzdem: mit Suche, Strichcode oder eigenen Zahlen.";
-"kern.failure.notCounted" = "Dieser Versuch zählt nicht als Schätzung. Ohne KI trägst du die Mahlzeit nach dem Schließen unter „Ohne Foto“ ein.";
+"kern.failure.notCounted" = "Dieser Versuch zählt nicht als Schätzung. Nach dem Schließen trägst du die Mahlzeit direkt per Suche oder kcal-Zahl ein, die Uhrzeit bleibt.";
 "fat.unknown" = "Weiß ich nicht";
 "result.portion.of" = "%@ die fotografierte Portion";
 "result.portion.reset" = "Zurück auf 1 Portion";
@@ -1325,3 +1325,32 @@
 "habits.last30" = "Letzte 30 Tage";
 "habits.thisWeek" = "%d/7 diese Woche";
 "habits.ax" = "%1$@: an %2$d von 30 Tagen, %3$d von 7 diese Woche";
+
+/* Pflichtpunkte G-16 bis G-23 */
+"eaten.title" = "Wie viel hast du gegessen?";
+"eaten.all" = "Alles";
+"eaten.half" = "Etwa die Hälfte";
+"eaten.custom" = "Menge ändern";
+"undo.saved" = "%@ eingetragen";
+"undo.deleted" = "%@ gelöscht";
+"undo.deletedMany" = "%d Einträge gelöscht";
+"ideas.own" = "Eine Idee aus deinen Speisen";
+"ideas.pause" = "Ideen pausieren";
+"ideas.more" = "Mehr zu den Ideen";
+"ideas.skipToday" = "Heute nichts vorschlagen";
+"ideas.paused" = "Ideen sind pausiert. Im Profil schaltest du sie wieder ein.";
+"ideas.skipped" = "Heute keine Ideen.";
+"ideas.showAgain" = "Doch zeigen";
+"ideas.profile.toggle" = "Essens-Ideen auf „Heute“";
+"ideas.profile.footer" = "Höchstens zwei kleine Ideen, zuerst aus deinen Favoriten und oft gegessenen Speisen. Aus heißt Pause, bis du sie hier wieder einschaltest.";
+"rescue.title" = "Die Schätzung hat nicht geklappt";
+"rescue.body" = "Trag die Mahlzeit von %@ hier ein: suchen oder einfach eine kcal-Zahl. Die Uhrzeit bleibt, nichts wird doppelt gezählt.";
+"rescue.quick" = "Nur eine kcal-Zahl eintragen";
+"detail.amount" = "Menge berichtigen";
+"detail.amount.footer" = "Rechnet Kalorien, Eiweiß, Spanne und Posten auf einmal um, bezogen auf den jetzigen Eintrag.";
+"detail.amount.a11y" = "Menge mal %@";
+"weight.edit" = "Wiegung berichtigen";
+"weight.list.open" = "Alle Wiegungen";
+"weight.list.title" = "Wiegungen";
+"weight.list.empty" = "Noch keine Wiegung.";
+"weight.list.footer" = "Antippen zum Berichtigen von Wert und Datum, nach links wischen zum Löschen. Trend und Wochen-Abgleich rechnen sofort neu.";

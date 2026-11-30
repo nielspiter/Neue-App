@@ -3,8 +3,9 @@ import SwiftData
 import PhotoCore
 
 /// Erste Karte auf „Heute“: eine Ess-Entscheidung statt eines zweiten Foto-Knopfs (Prüfung 30.11.).
-/// Oben in einer Zeile, was noch fehlt (gerundet, mit „etwa“; als Spanne, solange Schätzungen drin sind), darunter genau eine kleine Idee
-/// aus der festen Liste. „Andere Idee“ blättert weiter und trägt nichts ein, „Als gegessen eintragen“ trägt sie ein.
+/// Oben in einer Zeile, was noch fehlt (gerundet, mit „etwa“; als Spanne, solange Schätzungen drin sind), darunter eine kleine Idee
+/// aus höchstens zweien (G-19): eigene Speisen (Favoriten, „Oft gegessen“) zuerst, dann die feste Liste. „Andere Idee“ wechselt,
+/// „Als gegessen eintragen“ und gleich gewichtet „Heute nichts vorschlagen“ stehen nebeneinander; „Pause“ jederzeit über „…“.
 /// Ist das Ziel erreicht oder wahrscheinlich erreicht, drängt die Karte nicht zu mehr Essen.
 /// Schutz geht vor Tageskarte (G-14): In einem Schutzfall gibt es weder Rest-kcal noch Idee noch „Als gegessen eintragen“,
 /// nur eine ruhige Karte mit Hinweis und Hilfe. Eintragen geht weiter über Foto, Suche und Text.
@@ -25,6 +26,13 @@ struct TodayNextStepCard: View {
 
     /// „Das esse ich nicht“ aus dem Profil: nie als Idee vorschlagen (G-A19).
     @AppStorage(FoodExclusion.storageKey) private var exclusionsRaw = ""
+    /// Ideen pausiert (G-19): bleibt, bis sie im Profil wieder eingeschaltet werden.
+    @AppStorage(TodayIdeas.pausedKey) private var ideasPaused = false
+    /// „Heute nichts vorschlagen“: Tag, an dem es gewählt wurde.
+    @AppStorage(TodayIdeas.skipDayKey) private var ideasSkippedDay = ""
+    /// Eigene Speisen zuerst (G-19): Favoriten und „Oft gegessen“.
+    @Query(sort: \FavoriteMeal.created, order: .reverse) private var favorites: [FavoriteMeal]
+    @Query(sort: \Meal.date, order: .reverse) private var allMeals: [Meal]
     @State private var ideaIndex = 0
     @State private var showHelp = false
     @State private var booked: BookedEntry?
@@ -62,6 +70,7 @@ struct TodayNextStepCard: View {
         .sheet(isPresented: $showHelp) {
             NavigationStack { HelpResourcesView() }
         }
+
         .task(id: booked?.token) {
             guard booked != nil else { return }
             try? await Task.sleep(for: .seconds(6))
@@ -76,15 +85,33 @@ struct TodayNextStepCard: View {
     private func openContent(totals: Nutrients, span: (low: Double, high: Double)) -> some View {
         // Eine Zeile statt Zahl plus Spanne darunter (Prüfung 30.11.): gerundet, nie genauer als die Schätzung.
         heading(icon: "fork.knife", title: remainingTitle(totals: totals, span: span))
-        let ideas = FillUpFood.ranked(remainingKcal: kcalTarget - totals.kcal,
-                                      remainingProtein: proteinTarget - totals.protein,
-                                      appetite: appetite,
-                                      excluding: FoodExclusion.decode(exclusionsRaw))
-        if let food = NextStepState.idea(ideas, index: ideaIndex) {
+        let list = FillUpFood.ranked(remainingKcal: kcalTarget - totals.kcal,
+                                     remainingProtein: proteinTarget - totals.protein,
+                                     appetite: appetite,
+                                     excluding: FoodExclusion.decode(exclusionsRaw))
+        let ideas = TodayIdeas.shows(paused: ideasPaused, skippedDay: skippedDay, protection: protection)
+            ? TodayIdeas.pick(own: ownCandidates, list: list, remainingKcal: kcalTarget - totals.kcal)
+            : []
+        if let food = TodayIdeas.current(ideas, index: ideaIndex) {
             Divider()
-            Text(T("nextcard.idea")).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+            HStack {
+                Text(food.isOwn ? T("ideas.own") : T("nextcard.idea"))
+                    .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                Spacer(minLength: 8)
+                // Pause jederzeit erreichbar, ohne Umweg ins Profil (G-19).
+                Menu {
+                    Button { pauseIdeas() } label: { Label(T("ideas.pause"), systemImage: "pause.circle") }
+                } label: {
+                    Image(systemName: "ellipsis")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                        .frame(width: 44, height: 32)
+                        .contentShape(Rectangle())
+                }
+                .accessibilityLabel(T("ideas.more"))
+            }
             HStack(spacing: 12) {
-                Image(systemName: food.drinkable ? "cup.and.saucer.fill" : "fork.knife")
+                Image(systemName: food.drinkable ? "cup.and.saucer.fill" : (food.isOwn ? "star" : "fork.knife"))
                     .font(.headline)
                     .foregroundStyle(theme.accent)
                     .frame(width: 40, height: 40)
@@ -103,12 +130,25 @@ struct TodayNextStepCard: View {
                 Text(T("nextcard.drinkHint")).font(.caption).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Button {
-                eat(food)
-            } label: {
-                Label(T("nextcard.eat"), systemImage: "checkmark")
+            // Gleich gewichtet nebeneinander: eintragen oder heute nichts vorschlagen (G-19, Gegenlesen Rang 3).
+            HStack(spacing: 10) {
+                Button {
+                    eat(food)
+                } label: {
+                    Label(T("nextcard.eat"), systemImage: "checkmark")
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.8)
+                }
+                .buttonStyle(.secondary)
+                Button {
+                    skipToday()
+                } label: {
+                    Text(T("ideas.skipToday"))
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.8)
+                }
+                .buttonStyle(.secondary)
             }
-            .buttonStyle(.primary)
             HStack(spacing: 8) {
                 if ideas.count > 1 {
                     Button {
@@ -124,9 +164,70 @@ struct TodayNextStepCard: View {
                 Spacer(minLength: 8)
                 photoLink
             }
-            SourceNote(.calculated, source: T("fill.source"))
+            if !food.isOwn { SourceNote(.calculated, source: T("fill.source")) }
+        } else if ideasPaused || skippedDay == TodayIdeas.dayKey(.now) {
+            // Ruhig sagen, warum keine Idee kommt, und wie sie zurückkommt.
+            HStack(spacing: 8) {
+                Text(ideasPaused ? T("ideas.paused") : T("ideas.skipped"))
+                    .font(.footnote).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 8)
+                if !ideasPaused {
+                    Button(T("ideas.showAgain")) { ideasSkippedDay = "" }
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(theme.accent)
+                        .frame(minHeight: 44)
+                }
+            }
+            photoLink
         } else {
             photoLink
+        }
+    }
+
+    /// Tag von „Heute nichts vorschlagen“; für Bildschirmfotos (`-shotIdeasSkipped YES`) heute, ohne etwas zu speichern.
+    private var skippedDay: String {
+        ScreenshotSupport.ideasSkipped ? TodayIdeas.dayKey(.now) : ideasSkippedDay
+    }
+
+    /// Favoriten zuerst, dann „Oft gegessen“ (ohne doppelte Namen); Zahlen wie gespeichert.
+    private var ownCandidates: [TodayIdeas.Own] {
+        let favs = favorites.map { TodayIdeas.Own(id: "fav:" + $0.key, name: $0.name, kcal: $0.kcal, protein: $0.protein) }
+        let frequent = allMeals.frequent.map {
+            TodayIdeas.Own(id: "meal:" + $0.id.uuidString, name: $0.name, kcal: $0.kcal, protein: $0.protein)
+        }
+        return favs + frequent
+    }
+
+    /// Der Eintrag zu einer Idee: eigene Speise wie gespeichert (Herkunft und Spanne wandern mit), sonst aus der Liste.
+    private func booking(for idea: TodayIdeas.Idea) -> Meal? {
+        switch idea.source {
+        case .own(let id):
+            if id.hasPrefix("fav:") {
+                let key = String(id.dropFirst(4))
+                return favorites.first { $0.key == key }?.booking()
+            }
+            let uuid = String(id.dropFirst(5))
+            return allMeals.first { $0.id.uuidString == uuid }?.repeated()
+        case .list(let id):
+            guard let food = FillUpFood.all.first(where: { $0.id == id }) else { return nil }
+            return Meal(name: food.name, kcal: food.kcal, protein: food.protein, origin: .list)
+        }
+    }
+
+    private func skipToday() {
+        Haptics.tick()
+        withAnimation(.snappy) {
+            ideasSkippedDay = TodayIdeas.dayKey(.now)
+            ideaIndex = 0
+        }
+    }
+
+    private func pauseIdeas() {
+        Haptics.tick()
+        withAnimation(.snappy) {
+            ideasPaused = true
+            ideaIndex = 0
         }
     }
 
@@ -215,8 +316,8 @@ struct TodayNextStepCard: View {
         }
     }
 
-    private func eat(_ food: FillUpFood) {
-        let meal = Meal(name: food.name, kcal: food.kcal, protein: food.protein, origin: .list)
+    private func eat(_ idea: TodayIdeas.Idea) {
+        guard let meal = booking(for: idea) else { return }
         context.insert(meal)
         try? context.save()
         Haptics.success()

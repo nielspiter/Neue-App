@@ -21,6 +21,12 @@ enum ScreenshotSupport {
         let v = UserDefaults.standard.double(forKey: "shotPortion")
         return v > 0 ? v : nil
     }
+    /// `-shotEaten half`: Ergebnis mit „Etwa die Hälfte“ gegessen (G-17).
+    nonisolated static var eatenShare: EatenShare? { EatenShare(rawValue: UserDefaults.standard.string(forKey: "shotEaten") ?? "") }
+    /// `-shotIdeasSkipped YES`: auf „Heute“ ist „Heute nichts vorschlagen“ gewählt (G-19).
+    nonisolated static var ideasSkipped: Bool { UserDefaults.standard.bool(forKey: "shotIdeasSkipped") }
+    /// `-showWeighIns YES`: im Fortschritt ist „Alle Wiegungen“ gleich offen (G-21).
+    nonisolated static var showsWeighIns: Bool { UserDefaults.standard.bool(forKey: "showWeighIns") }
     /// `-shotReminderAsk YES`: Ergebnis zeigt die einmalige Erinnerungsfrage nach der ersten Mahlzeit.
     nonisolated static var asksReminder: Bool { UserDefaults.standard.bool(forKey: "shotReminderAsk") }
     /// `-weekOpenDish YES`: im Wochenplan ist das erste Gericht von heute aufgeklappt (Zutaten mit Mengen).

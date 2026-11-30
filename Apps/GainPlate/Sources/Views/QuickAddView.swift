@@ -54,13 +54,17 @@ struct QuickAddView: View {
     @Query(sort: \Meal.date, order: .reverse) private var meals: [Meal]
 
     private let start: Start
+    /// Rettungsweg nach missglückter Foto-Auswertung (G-16): Uhrzeit des Versuchs; das Blatt startet bei „Suchen“.
+    private let rescueDate: Date?
     @State private var tab: LogTab
     @State private var date = Date.now
     @State private var toast: String?
 
-    init(start: Start = .all) {
+    init(start: Start = .all, rescueDate: Date? = nil) {
         self.start = start
-        _tab = State(initialValue: LogTab.initial(for: start))
+        self.rescueDate = rescueDate
+        _tab = State(initialValue: rescueDate == nil ? LogTab.initial(for: start) : .search)
+        if let rescueDate { _date = State(initialValue: rescueDate) }
     }
 
     private var dayMeals: [Meal] { meals.on(date) }
@@ -71,6 +75,7 @@ struct QuickAddView: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
+                if rescueDate != nil { rescueNote }
                 tabBar
                 Divider()
                 content
@@ -115,6 +120,30 @@ struct QuickAddView: View {
         .presentationDetents([.large])
         // Ruhiger, deckender Hintergrund statt durchscheinendem Glas (Gegenprüfung 3).
         .presentationBackground(Color(uiColor: .systemGroupedBackground))
+    }
+
+    /// Nach einem Fehler beim Foto: ruhig sagen, was passiert ist und dass die Uhrzeit bleibt (G-16).
+    private var rescueNote: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label(T("rescue.title"), systemImage: "wifi.exclamationmark")
+                .font(.subheadline.weight(.semibold))
+            Text(T("rescue.body", date.formatted(date: .omitted, time: .shortened)))
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Button {
+                withAnimation(.easeInOut(duration: 0.2)) { tab = .quick }
+                Haptics.tick()
+            } label: {
+                Label(T("rescue.quick"), systemImage: "bolt.fill")
+                    .font(.subheadline.weight(.semibold))
+                    .frame(minHeight: 44)
+            }
+            .foregroundStyle(theme.accent)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 16)
+        .padding(.top, 8)
     }
 
     /// „640 / 2.870 kcal“ für den Tag des Eintrags; zählt nach jedem „+“ sofort mit.
@@ -188,6 +217,8 @@ struct QuickAddView: View {
         Haptics.success()
         Achievements.evaluate(context: context, badges: badges, plan: planStore.plan)
         if close {
+            // Einige Sekunden „Rückgängig“ über „Heute“ (G-18).
+            MealUndo.shared.registerSaved([meal])
             dismiss()
         } else {
             let text = T("log.added", meal.name)
