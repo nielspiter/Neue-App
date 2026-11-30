@@ -29,7 +29,7 @@
 3u-uebersicht-anpassen -shotStage 2 -seedDemo YES -openCustomize YES
 3v-gewohnheiten -shotStage 2 -seedDemo YES -scrollTo habits
 3w-ideen-heute-nicht -shotStage 2 -seedDemo YES -shotIdeasSkipped YES
-3e-wochenplan -shotStage 2 -seedDemo YES -showWeekPlan YES -weekOpenDish YES
+3e-wochenplan -shotStage 2 -seedDemo YES -startTab profile -showWeekPlan YES -weekOpenDish YES
 5b-koerpermasse -shotStage 2 -seedDemo YES -startTab progress -scrollTo measures
 5c-fortschrittsfotos -shotStage 2 -seedDemo YES -startTab progress -scrollTo photos
 5d-woche-monat -shotStage 2 -seedDemo YES -startTab progress -scrollTo period
@@ -40,10 +40,10 @@
 5k-wiegungen -shotStage 2 -seedDemo YES -startTab progress -showWeighIns YES
 7a-naehrstoffe -shotStage 2 -seedDemo YES -startTab progress -openNutrients YES
 7b-naehrstoff-verlauf -shotStage 2 -seedDemo YES -startTab progress -openNutrients YES -openNutrient calcium
-3f-einkauf -shotStage 2 -seedDemo YES -showWeekPlan YES -weekTab 1
-3k-rezepte -shotStage 2 -seedDemo YES -showWeekPlan YES -weekTab 2
-3l-rezept -shotStage 2 -seedDemo YES -showWeekPlan YES -weekTab 2 -weekRecipe chickenrice
-3m-plan-tag -shotStage 2 -seedDemo YES -showWeekPlan YES -weekTab 0 -weekDay 2
+3f-einkauf -shotStage 2 -seedDemo YES -startTab profile -showWeekPlan YES -weekTab 1
+3k-rezepte -shotStage 2 -seedDemo YES -startTab profile -showWeekPlan YES -weekTab 2
+3l-rezept -shotStage 2 -seedDemo YES -startTab profile -showWeekPlan YES -weekTab 2 -weekRecipe chickenrice
+3m-plan-tag -shotStage 2 -seedDemo YES -startTab profile -showWeekPlan YES -weekTab 0 -weekDay 2
 1b-alter -shotStage 0 -shotQuestion 3
 7-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 9a-start-gross -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXXXL
@@ -82,3 +82,13 @@ light
 9j-halten-sperre -shotStage 2 -seedDemo YES -startTab profile -showGoalMode YES
 9f-sicherung -shotStage 2 -seedDemo YES -startTab profile -showBackup YES
 9g-datenwege-vor-dem-foto -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
+10a-plan -shotStage 2 -seedDemo YES -startTab profile
+10b-app-und-daten -shotStage 2 -seedDemo YES -startTab profile -showAppData YES
+10c-einstellungen-suchen -shotStage 2 -seedDemo YES -startTab profile -settingsSearch Hand
+10d-feineinstellungen-ziel -shotStage 2 -seedDemo YES -startTab profile -showGoalFine YES
+10e-mein-essen -shotStage 2 -seedDemo YES -startTab profile -scrollTo food
+10f-das-esse-ich-nicht -shotStage 2 -seedDemo YES -startTab profile -showExclusions YES
+10g-meine-gerichte -shotStage 2 -seedDemo YES -startTab profile -showMyFoods YES
+10h-wochenplan-kein-gericht -shotStage 2 -seedDemo YES -startTab profile -showWeekPlan YES -weekTab 0 -gain.exclusions meat,fish,dairy,gluten,nuts,eggs
+10j-koerper-einstellungen -shotStage 2 -seedDemo YES -startTab progress -scrollTo bodySettings
+10k-start-sicherung -shotStage 1 -seedDemo YES -scrollTo restore

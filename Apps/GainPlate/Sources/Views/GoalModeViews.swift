@@ -65,7 +65,7 @@ struct GoalModeView: View {
                             Text(T("g29.pause.title")).font(theme.font(.headline, weight: .semibold))
                             Text(T("g29.pause.d")).font(.footnote).foregroundStyle(.secondary)
                                 .fixedSize(horizontal: false, vertical: true)
-                            NavigationLink(T("gx.check.title")) { WeeklyCheckSettingsView() }
+                            NavigationLink(T("gx.check.title")) { GoalFineTuneView(focus: .check) }
                                 .font(.subheadline.weight(.semibold))
                                 .tint(theme.accent)
                         }

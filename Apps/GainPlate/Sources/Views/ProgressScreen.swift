@@ -81,6 +81,8 @@ struct ProgressScreen: View {
                     ProgressPhotosCard().id("photos")
                     StepsCard().id("steps")
                     if cycleEnabled { CycleCard().id("cycle") }
+                    // Körper › Einstellungen (Maße, Zyklus), vorher im Profil (Navigationskarte Fassung 3, D-28).
+                    BodySettingsLink().id("bodySettings")
                     stats
                     if planStore.plan != nil {
                         SectionHeader(T("progress.roadmap"))

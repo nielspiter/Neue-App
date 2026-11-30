@@ -451,3 +451,29 @@ struct PlanSetup: Equatable {
         self.init(maxMinutes: effort > 0 ? effort : nil, cheapOnly: cheapOnly, sameEveryDay: sameEveryDay, seed: seed)
     }
 }
+
+// MARK: Kein passendes Gericht (G-39) und gespeicherter Tausch
+
+extension WeekPlan {
+    /// Plätze (Frühstück, Mittag, Abend, Zwischendurch), für die nach den Ausschlüssen kein Gericht bleibt. Dort fällt der
+    /// Platz im Plan weg; die Seite nennt dann den Grund und zwei Auswege (Filter ändern, eigenes Gericht).
+    /// Kochaufwand und Budget leeren nie einen Platz (`options` lässt sie dann fallen), also ist der Grund ein Ausschluss.
+    static func missingSlots(appetite: String?, setup: PlanSetup = PlanSetup(),
+                             excluding: Set<FoodExclusion> = FoodExclusion.saved) -> [PlanDish.Slot] {
+        PlanDish.Slot.allCases.filter { slot in
+            options(slot: slot, appetite: appetite, setup: setup, excluding: excluding).isEmpty
+        }
+    }
+
+    /// Gespeicherter Tausch der laufenden Woche („Wochen-Kennung|2-1=bolognese;…“). Gehört er zu einer anderen Woche: leer.
+    static func swaps(from raw: String, weekKey: String) -> [String: String] {
+        let parts: [String] = raw.split(separator: "|", maxSplits: 1).map(String.init)
+        guard parts.count == 2, parts[0] == weekKey else { return [:] }
+        var out: [String: String] = [:]
+        for pair in parts[1].split(separator: ";") {
+            let kv: [String] = pair.split(separator: "=").map(String.init)
+            if kv.count == 2 { out[kv[0]] = kv[1] }
+        }
+        return out
+    }
+}

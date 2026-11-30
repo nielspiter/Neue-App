@@ -123,39 +123,50 @@ struct HelpArticleView: View {
     }
 }
 
-/// Karte der App: die vier Reiter von links nach rechts, je eine Zeile wozu, mit Verbindung dazwischen.
+/// Karte der App: die fünf Reiter von links nach rechts, je eine Zeile wozu, darunter die Bereiche mit Einstellungen.
+/// Liest denselben Routenvertrag wie die Einstellungssuche (`SettingsIndex`, `FunctionRoute`); was der Schutz verbirgt,
+/// steht auch hier nicht.
 struct AppMapView: View {
     @Environment(\.theme) private var theme
+    @Environment(PlanStore.self) private var planStore
 
-    private let stops: [(symbol: String, title: String, purpose: String)] = [
-        ("house", T("tab.today"), T("help3.map.today")),
-        ("book.closed", T("tab.diary"), T("help3.map.diary")),
-        ("chart.line.uptrend.xyaxis", T("tab.progress"), T("help3.map.progress")),
-        ("person.crop.circle", T("tab.profile"), T("help3.map.profile"))
-    ]
+    private func areaLine(_ tab: SettingsIndex.Tab, _ audience: SettingsAudience) -> String? {
+        let names: [String] = SettingsIndex.areas(of: tab)
+            .filter { !SettingsIndex.routes(in: $0, for: audience).isEmpty }
+            .map(\.title)
+        return names.isEmpty ? nil : T("plan3.map.areas", names.joined(separator: ", "))
+    }
 
     var body: some View {
+        let audience: SettingsAudience = SettingsAudience.current(plan: planStore.plan)
+        let tabs: [SettingsIndex.Tab] = SettingsIndex.Tab.allCases
         VStack(alignment: .leading, spacing: 0) {
-            ForEach(Array(stops.enumerated()), id: \.offset) { index, stop in
+            ForEach(Array(tabs.enumerated()), id: \.offset) { index, tab in
                 HStack(alignment: .top, spacing: 12) {
                     VStack(spacing: 0) {
-                        Image(systemName: stop.symbol)
+                        Image(systemName: tab.symbol)
                             .font(.body.weight(.medium))
-                            .foregroundStyle(index == 0 ? AnyShapeStyle(theme.accent) : AnyShapeStyle(Color.primary))
+                            .foregroundStyle(tab == .photo ? AnyShapeStyle(theme.accent) : AnyShapeStyle(Color.primary))
                             .frame(width: 32, height: 32)
                             .background(Circle().fill(Color.secondary.opacity(0.12)))
-                        if index < stops.count - 1 {
+                        if index < tabs.count - 1 {
                             Rectangle()
                                 .fill(Color.secondary.opacity(0.3))
                                 .frame(width: 1.5, height: 22)
                         }
                     }
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(stop.title).font(.subheadline.weight(.semibold))
-                        Text(stop.purpose)
+                        Text(tab.title).font(.subheadline.weight(.semibold))
+                        Text(tab.purpose)
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
+                        if let line = areaLine(tab, audience) {
+                            Text(line)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                     }
                     .padding(.top, 5)
                 }

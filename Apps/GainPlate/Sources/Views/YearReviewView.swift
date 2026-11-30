@@ -73,8 +73,9 @@ struct YearReviewView: View {
     private func summary(_ r: PeriodReview) -> some View {
         let plan = planStore.plan
         let change = r.changeKg
-        let progress: Double? = Protection.reviewShowsGoal(plan: plan)
-            ? plan.flatMap { InsightMath.goalProgress(plan: $0, trendKg: r.trendEndKg) } : nil
+        // Zielweg mit Bezug (Startgewicht, Planstart), damit er nicht der Gewichtsänderung des Zeitraums widerspricht.
+        let goalLine: ReviewGoal.Line? = Protection.reviewShowsGoal(plan: plan)
+            ? plan.flatMap { ReviewGoal.line(plan: $0, trendKg: r.trendEndKg, periodStart: r.interval.start) } : nil
         return Card {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(alignment: .top, spacing: 12) {
@@ -92,12 +93,19 @@ struct YearReviewView: View {
                          r.loggedDays > 0 ? "≈ " + r.avgProtein.insightStep(5).whole + " g" : InsightFormat.dash(),
                          T("gx.review.perDay"))
                 }
-                if let progress {
+                if let goalLine {
                     Divider()
                     VStack(alignment: .leading, spacing: 6) {
-                        Text(T("gx.review.goal", "≈ " + (progress * 100).insightStep(5).whole))
+                        Text(ReviewGoal.text(goalLine, percent: "≈ " + (goalLine.progress * 100).insightStep(5).whole))
                             .font(.subheadline)
-                        ProgressView(value: progress).tint(theme.accent)
+                            .fixedSize(horizontal: false, vertical: true)
+                        ProgressView(value: goalLine.progress).tint(theme.accent)
+                        if goalLine.periodStartsEarlier {
+                            Text(T("plan3.fix.review.goal.d"))
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                     }
                 }
             }

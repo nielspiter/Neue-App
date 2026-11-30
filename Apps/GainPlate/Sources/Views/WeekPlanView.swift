@@ -8,8 +8,8 @@ struct WeekPlanView: View {
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
     @Environment(PlanStore.self) private var planStore
-    /// `-weekTab` (nur Bildschirmfotos): 0 Mein Plan, 1 Einkauf, 2 Rezepte.
-    @State private var tab = UserDefaults.standard.integer(forKey: "weekTab")
+    /// 0 Mein Plan, 1 Einkauf, 2 Rezepte. `-weekTab` (nur Bildschirmfotos) oder `initialTab` (Plan › Mein Essen).
+    @State private var tab: Int
     @State private var logged: String?
     @AppStorage("gain.shopping.checked") private var checkedRaw = ""
     /// Getauschte Gerichte der laufenden Woche: „Wochen-Kennung|2-1=bolognese;…“ (nur auf dem iPhone).
@@ -25,6 +25,14 @@ struct WeekPlanView: View {
     @State private var filter = RecipeFilter()
     @State private var openRecipe: RecipeRoute?
     @State private var showSetup = false
+    /// Kein passendes Gericht (G-39): die zwei Auswege „Filter ändern“ und „Eigenes Gericht“.
+    @State private var showExclusions = false
+    @State private var showOwnDish = false
+
+    /// `initialTab`: welcher Teil sich öffnet (Plan › Mein Essen hat je eine Zeile für Plan, Rezepte und Einkauf).
+    init(initialTab: Int? = nil) {
+        _tab = State(initialValue: initialTab ?? UserDefaults.standard.integer(forKey: "weekTab"))
+    }
 
     private var setup: PlanSetup {
         PlanSetup(effort: effort, cheapOnly: cheapOnly, sameEveryDay: sameEveryDay, seed: seed)
@@ -35,12 +43,7 @@ struct WeekPlanView: View {
     }
 
     private var swaps: [String: String] {
-        let parts = swapsRaw.split(separator: "|", maxSplits: 1).map(String.init)
-        guard parts.count == 2, parts[0] == basePlan.key else { return [:] }
-        return Dictionary(parts[1].split(separator: ";").compactMap { pair -> (String, String)? in
-            let kv = pair.split(separator: "=").map(String.init)
-            return kv.count == 2 ? (kv[0], kv[1]) : nil
-        }, uniquingKeysWith: { $1 })
+        WeekPlan.swaps(from: swapsRaw, weekKey: basePlan.key)
     }
 
     private var plan: WeekPlan {
@@ -119,6 +122,17 @@ struct WeekPlanView: View {
         .sheet(isPresented: $showSetup) {
             PlanSetupSheet()
         }
+        .sheet(isPresented: $showExclusions) {
+            NavigationStack {
+                FoodExclusionView()
+                    .toolbar {
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button(T("setup.done")) { showExclusions = false }
+                        }
+                    }
+            }
+        }
+        .navigationDestination(isPresented: $showOwnDish) { OwnDishEditor() }
         .navigationTitle(T("week.title"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -163,6 +177,7 @@ struct WeekPlanView: View {
                 }
             }
         }
+        missingSlotsCard
         Card {
             VStack(alignment: .leading, spacing: 10) {
                 ForEach(day.dishes) { dish in
@@ -192,6 +207,45 @@ struct WeekPlanView: View {
         Text(T("week.intro")).font(.footnote).foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
         SourceNote(.calculated, source: T("week.source"))
+    }
+
+    /// Kein passendes Gericht für einen Platz (G-39): Grund nennen statt still weglassen, dazu zwei Auswege.
+    @ViewBuilder
+    private var missingSlotsCard: some View {
+        let missing: [PlanDish.Slot] = WeekPlan.missingSlots(appetite: planStore.plan?.appetite, setup: setup)
+        if !missing.isEmpty {
+            let slots: String = missing.map { PlanText.slotTitle($0) }.joined(separator: ", ")
+            let saved: Set<FoodExclusion> = FoodExclusion.saved
+            let reasons: String = FoodExclusion.allCases.filter { saved.contains($0) }.map(\.title).joined(separator: ", ")
+            Card {
+                VStack(alignment: .leading, spacing: 10) {
+                    Label(T("plan3.fix.noDish.title", slots), systemImage: "info.circle")
+                        .font(.subheadline.weight(.semibold))
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(T("plan3.fix.noDish.reason", reasons))
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    HStack(spacing: 10) {
+                        Button {
+                            showExclusions = true
+                        } label: {
+                            Label(T("plan3.fix.noDish.filter"), systemImage: "line.3.horizontal.decrease.circle")
+                                .frame(maxWidth: .infinity)
+                        }
+                        Button {
+                            showOwnDish = true
+                        } label: {
+                            Label(T("plan3.fix.noDish.own"), systemImage: "fork.knife")
+                                .frame(maxWidth: .infinity)
+                        }
+                    }
+                    .font(.subheadline.weight(.semibold))
+                    .buttonStyle(.bordered)
+                    .tint(theme.accent)
+                }
+            }
+        }
     }
 
     /// Kurz, was der Plan gerade beachtet, z. B. „Bis 15 Min. · Günstig · Ohne Laktose“.
