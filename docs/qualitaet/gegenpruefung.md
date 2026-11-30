@@ -320,3 +320,12 @@ Eiweiß und Texteingabe sinngemäß (Breite 1,8 beim Eiweiß; bei Texteingabe mi
 Die Regel ist nicht leichter zu bestehen als der heutige Stand: Mit 11 von 20 „niedrig“ fällt er an Punkt 1 durch. Der Weg führt über eine schärfere Anweisung für klar sichtbare Teller oder ein stärkeres Modell (Kosten, Entscheidung des Inhabers).
 
 Ergänzung und Schluss zu G-15 Fassung b (30.11.2026, 14:02 UTC, mit dem Messlatte-Strang gegengezeichnet): Auch „niedrig“ hat eine Obergrenze. Kalorien: höchstens das 2,2-Fache, breiter zählt als Fehltreffer. Eiweiß bekommt dieselbe Logik: „hoch“ und „mittel“ höchstens 1,8-fach, „niedrig“ höchstens 2,5-fach, höchstens 3 von 10 „niedrig“, mindestens 70 % der übrigen in der Spanne und mindestens 5 Treffer, mittlere Abweichung höchstens 30 %. Die Regel wurde am öffentlichen Satz abgeleitet und wird bis zum Freigabe-Lauf nicht mehr geändert.
+
+Zusatz zu G-15: Rückfragen vor der Spanne (30.11.2026, 14:30 UTC, vorab festgelegt, Grenzen von G-15 unverändert). Stellt die App vor der Spanne eine Rückfrage, gilt:
+1. Höchstens eine Rückfrage je Teller, als Auswahl zum Antippen mit der Möglichkeit „weiß nicht“. Eine zweite Rückfrage zählt als Fehltreffer.
+2. Der Test antwortet mit der wahren Angabe aus dem Prüffall, aber nur mit dem, was ein Mensch am Tisch wissen kann (Öl ja oder nein, Soße, Portion klein, mittel oder groß, Art der Zubereitung). Gramm, Kalorien oder Eiweiß gibt der Test nie ein. Steht die Antwort nicht im Prüffall, antwortet der Test „weiß nicht“. Die Antworten werden je Fall vor dem Lauf festgeschrieben.
+3. Gezählt wird die Spanne nach der Antwort, mit den Grenzen der angezeigten Stufe.
+4. Höchstens 4 von 10 Tellern je Teil mit Rückfrage. Mehr gilt als nicht bestanden.
+5. Auch der Weg „weiß nicht“ muss ehrlich sein: An mindestens zwei Tellern mit Rückfrage wird zusätzlich „weiß nicht“ geprüft, die Spanne muss dann den wahren Wert enthalten und in der Grenze ihrer Stufe liegen. Diese Probe zählt nicht in die Trefferquote, ein Wert weit daneben ist aber ein Sperrfehler.
+6. Der Bericht weist Teller mit und ohne Rückfrage getrennt aus (Anzahl, Treffer, mittlere Breite).
+Gilt gleich für den öffentlichen Satz und den verdeckten Lauf und wird bis zum Freigabe-Lauf nicht mehr geändert.
