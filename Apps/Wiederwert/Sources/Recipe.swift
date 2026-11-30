@@ -40,7 +40,10 @@ enum AppRecipe {
         subscriptions: SubscriptionConfig(
             yearlyID: "wiederwert.premium.yearly",
             monthlyID: "wiederwert.premium.monthly",
-            trialDays: 7
+            trialDays: 7,
+            // Preise wie in App Store Connect angelegt (30.11.2026), damit Bildschirmfotos keinen anderen Preis zeigen.
+            sampleYearlyPrice: 30.99,
+            sampleMonthlyPrice: 4.99
         ),
         legal: LegalLinks(
             privacy: URL(string: "https://nielspiter.github.io/Neue-App/wiederwert/privacy.html")!,

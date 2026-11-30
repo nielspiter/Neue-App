@@ -9,7 +9,7 @@ Kleinanzeigen, eBay).
 |---|---|
 | Bundle-ID | `com.nielspiter.wiederwert` |
 | Proxy-ID | `resale` (`proxy/src/recipes/resale.ts`) |
-| Abos | `wiederwert.premium.yearly` (Vorschlag 29,99 €, 7 Tage gratis), `wiederwert.premium.monthly` (6,99 €) |
+| Abos | `wiederwert.premium.yearly` (30,99 €, 7 Tage gratis), `wiederwert.premium.monthly` (4,99 €); so in App Store Connect angelegt (Stand 30.11.2026) |
 | Gratis | 3 erfasste Teile |
 | Aufbau | Menü klassisch, Fragebogen mit Zähler und mittig, direkt zur Kamera, Bezahlseite „Spotlight“, Analyse mit Ringen, Hochformat-Rahmen, Fahrplan als Stufen |
 | Farben | Violett `#5B3DF5`, Pink `#E0457B` |
@@ -30,7 +30,7 @@ Kleinanzeigen, eBay).
 
 ## Offene Punkte
 - Keine Live-Daten der Marktplätze (Entscheidung des Inhabers 29.11.: Orientierung plus Weg zu echten Verkäufen, kein eBay-Datenzugang).
-- Store-Text (Untertitel, Beschreibung) liegt nicht im Repo; beim Einreichen auf dieselbe Aussage stellen: Inserat, Stapel, Übergabe, Einnahmen, Weg zu echten Verkaufspreisen, kein „Preis aus dem Foto“.
+- Store-Text, Store-Bilder, Hinweise für die Apple-Prüfung und die Abo-Prüfliste liegen in `STORE.md` (Entwurf, Stand 30.11.2026).
 - Weitere Länder (eigene Marktplätze je Land) folgen über `Marketplaces` im Kern.
 
 ## Wünsche an den Kern
