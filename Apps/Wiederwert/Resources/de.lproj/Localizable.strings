@@ -388,6 +388,8 @@
 "result.ownPrice.origin.own" = "Von dir festgelegt";
 "result.ownPrice.origin.orientation" = "Aus grober Orientierung übernommen";
 "result.ownPrice.origin.lastSale" = "Wie dein letzter ähnlicher Verkauf";
+"result.ownPrice.origin.chosen" = "Aus grober Orientierung von dir gewählt";
+"result.ownPrice.origin.none" = "Bewusst ohne Preis";
 "result.ownPrice.useOrientation" = "Orientierung nehmen: %@";
 "result.ownPrice.useLastSale" = "Wie letzter Verkauf: %@";
 "check.unsure" = "Unsicher: kommt nur ins Inserat, wenn du es antippst";

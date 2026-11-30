@@ -119,7 +119,10 @@ enum SaleStage: Int, CaseIterable, Comparable {
 
 /// Herkunft des Inseratspreises.
 enum PriceOrigin: String {
-    case own, orientation, lastSale
+    /// own: eingetippt; orientation: alt, ungeprüft übernommen (nur Altbestand/Belegbild, bleibt offen);
+    /// chosen: Mitte der Orientierung bewusst mit einem Tipp als eigenen Preis gesetzt (Astra 4, E5);
+    /// lastSale: wie ein eigener Verkauf; none: bewusst ohne Preis weiter (Teil hängt nicht in „zu prüfen“).
+    case own, orientation, chosen, lastSale, none
 
     /// Ein aus der Orientierung übernommener Preis ist nicht bestätigt.
     var isConfirmed: Bool { self != .orientation }

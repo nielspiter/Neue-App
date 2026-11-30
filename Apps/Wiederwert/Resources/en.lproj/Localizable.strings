@@ -388,6 +388,8 @@
 "result.ownPrice.origin.own" = "Set by you";
 "result.ownPrice.origin.orientation" = "Taken from the rough guide";
 "result.ownPrice.origin.lastSale" = "Same as your last similar sale";
+"result.ownPrice.origin.chosen" = "Chosen by you from the rough guide";
+"result.ownPrice.origin.none" = "Deliberately without a price";
 "result.ownPrice.useOrientation" = "Use guide: %@";
 "result.ownPrice.useLastSale" = "Like last sale: %@";
 "check.unsure" = "Unsure: only goes into the listing if you tap it";
