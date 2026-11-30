@@ -602,13 +602,14 @@ struct LogQuickTab: View {
         Form {
             Section {
                 TextField(T("result.name"), text: $name)
-                numberField(T("macro.kcal"), value: $kcal, unit: "kcal")
+                numberField(T("macro.kcal"), value: $kcal, unit: Units.energySymbol)
                 numberField(T("macro.protein"), value: $protein, unit: "g")
                 numberField(T("macro.fat"), value: $fat, unit: "g")
                 numberField(T("macro.carbs"), value: $carbs, unit: "g")
                 Button(T("quick.add")) {
                     let title = name.trimmingCharacters(in: .whitespacesAndNewlines)
-                    onAdd(Meal(date: date, name: title.isEmpty ? T("quick.defaultName") : title, kcal: kcal ?? 0,
+                    // Eingabe in der gewählten Einheit (kcal oder kJ), gespeichert in kcal.
+                    onAdd(Meal(date: date, name: title.isEmpty ? T("quick.defaultName") : title, kcal: Units.kcal(fromDisplay: kcal ?? 0).rounded(),
                                protein: protein ?? 0, carbs: carbs ?? 0, fat: fat ?? 0, origin: .own))
                 }
                 .fontWeight(.semibold)
@@ -626,7 +627,7 @@ struct LogQuickTab: View {
                         HStack {
                             Text(preset.0)
                             Spacer()
-                            Text("\(preset.1.whole) kcal · \(preset.2.whole) g").foregroundStyle(.secondary).font(.subheadline)
+                            Text(Units.energyText(preset.1) + " · \(preset.2.whole) g").foregroundStyle(.secondary).font(.subheadline)
                         }
                     }
                     .foregroundStyle(.primary)

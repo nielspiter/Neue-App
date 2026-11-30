@@ -20,6 +20,8 @@ struct ProgressScreen: View {
     @State private var showWeeklyHelp = false
     /// Geöffnete Detailseite der Einblicke.
     @State private var insightPath: [InsightMetric] = []
+    /// Zyklus-Karte nur, wenn im Profil eingeschaltet (ab Werk aus).
+    @AppStorage(BodyMath.cycleEnabledKey) private var cycleEnabled = false
 
     private var weeklyCheck: WeeklyCheck? {
         guard let plan = planStore.plan else { return nil }
@@ -59,8 +61,13 @@ struct ProgressScreen: View {
                     InsightsSection().id("insights")
                     weeklyCard
                     PeriodCard().id("period")
+                    // Körper (Zeilen 2, 121, 157–167 des Abgleichs): Health-Angebot, Körperfett, Maße, Fotos, Schritte, Zyklus.
+                    HealthOfferCard().id("healthOffer")
+                    BodyFatCard().id("bodyfat")
                     MeasuresCard().id("measures")
                     ProgressPhotosCard().id("photos")
+                    StepsCard().id("steps")
+                    if cycleEnabled { CycleCard().id("cycle") }
                     stats
                     if planStore.plan != nil {
                         SectionHeader(T("progress.roadmap"))
@@ -312,11 +319,11 @@ struct ProgressScreen: View {
                 HStack(alignment: .firstTextBaseline) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(T("progress.current")).font(.caption).foregroundStyle(.secondary)
-                        Text("\((current ?? 0).oneDecimal) kg").font(theme.font(.title, weight: .bold)).monospacedDigit()
+                        Text(Units.massText(current ?? 0)).font(theme.font(.title, weight: .bold)).monospacedDigit()
                     }
                     Spacer()
                     if planStore.plan != nil {
-                        Text((gained >= 0 ? "+" : "") + "\(gained.oneDecimal) kg")
+                        Text(Units.massText(gained, signed: true))
                             .font(theme.font(.headline, weight: .bold))
                             .foregroundStyle(gained >= 0 ? theme.accent : .secondary)
                     }
@@ -325,28 +332,28 @@ struct ProgressScreen: View {
                     Chart {
                         // Wie bei MacroFactor: Tageswerte als kleine Punkte, der ruhige Trend als Linie.
                         ForEach(chartWeights) { entry in
-                            PointMark(x: .value("Datum", entry.date), y: .value("kg", entry.kg))
+                            PointMark(x: .value("Datum", entry.date), y: .value("kg", Units.displayMass(entry.kg)))
                                 .foregroundStyle(theme.accent.opacity(0.45))
                                 .symbolSize(28)
                         }
                         ForEach(Array(chartTrend.enumerated()), id: \.offset) { _, point in
-                            LineMark(x: .value("Datum", point.date), y: .value("kg", point.kg), series: .value("s", "trend"))
+                            LineMark(x: .value("Datum", point.date), y: .value("kg", Units.displayMass(point.kg)), series: .value("s", "trend"))
                                 .foregroundStyle(theme.accent)
                                 .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round))
                                 .interpolationMethod(.catmullRom)
                         }
                         if showsPlan, let plan = planStore.plan {
-                            RuleMark(y: .value(T("progress.target"), plan.targetWeight))
+                            RuleMark(y: .value(T("progress.target"), Units.displayMass(plan.targetWeight)))
                                 .foregroundStyle(theme.accentSecondary)
                                 .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
                                 .annotation(position: .top, alignment: .leading) {
                                     Text(T("progress.targetValue", plan.targetWeight.oneDecimal)).font(.caption2).foregroundStyle(.secondary)
                                 }
                             // Gerade Rechenlinie, kein erwarteter Körperverlauf: darum beschriftet als „Plan“.
-                            LineMark(x: .value("Datum", plan.startDate), y: .value("Plan", plan.startWeight), series: .value("s", "plan"))
+                            LineMark(x: .value("Datum", plan.startDate), y: .value("Plan", Units.displayMass(plan.startWeight)), series: .value("s", "plan"))
                                 .foregroundStyle(Color.secondary.opacity(0.5))
                                 .lineStyle(StrokeStyle(lineWidth: 1, dash: [2, 3]))
-                            LineMark(x: .value("Datum", plan.goalDate), y: .value("Plan", plan.targetWeight), series: .value("s", "plan"))
+                            LineMark(x: .value("Datum", plan.goalDate), y: .value("Plan", Units.displayMass(plan.targetWeight)), series: .value("s", "plan"))
                                 .foregroundStyle(Color.secondary.opacity(0.5))
                                 .lineStyle(StrokeStyle(lineWidth: 1, dash: [2, 3]))
                                 .annotation(position: .bottom, alignment: .trailing) {
@@ -454,11 +461,11 @@ struct WeightEntrySheet: View {
         NavigationStack {
             VStack(spacing: 24) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(kg.oneDecimal)
+                    Text(Units.massNumber(kg))
                         .font(.system(size: 60, weight: .bold, design: theme.fontDesign))
                         .monospacedDigit()
                         .contentTransition(.numericText(value: kg))
-                    Text("kg").font(theme.font(.title2, weight: .semibold)).foregroundStyle(.secondary)
+                    Text(Units.massSymbol).font(theme.font(.title2, weight: .semibold)).foregroundStyle(.secondary)
                 }
                 HStack(spacing: 18) {
                     stepper("minus", -0.1)

@@ -19,6 +19,8 @@ struct ProfileScreen: View {
     @State private var showSources = false
     /// Nur für Bildschirmfotos (`-showProgram YES`): „Programm“ gleich offen.
     @State private var showProgram = false
+    /// Nur für Bildschirmfotos (`-showHealth YES`): „Apple Health“ gleich offen.
+    @State private var showHealth = false
 
     var body: some View {
         NavigationStack {
@@ -27,15 +29,20 @@ struct ProfileScreen: View {
                 goalsSection
                 exclusionsSection
                 remindersSection
+                // Körper, Apple Health und Einheiten (Zeilen 159, 166, 168–171, 174 des Abgleichs).
+                BodySettingsSection()
+                UnitsSettingsSection()
                 exportSection
                 moreSection
             }
             .navigationTitle(T("tab.profile"))
             .navigationDestination(isPresented: $showSources) { SourcesMethodsView() }
             .navigationDestination(isPresented: $showProgram) { ProgramScreen() }
+            .navigationDestination(isPresented: $showHealth) { HealthSettingsView() }
             .onAppear {
                 if ScreenshotSupport.showsSources { showSources = true }
                 if ScreenshotSupport.showsProgram { showProgram = true }
+                if ScreenshotSupport.showsHealth { showHealth = true }
             }
             .sheet(isPresented: $showHelp) {
                 NavigationStack { HelpResourcesView() }
@@ -76,7 +83,7 @@ struct ProfileScreen: View {
                         get: { plan.kcalTarget },
                         set: { planStore.plan?.kcalTarget = $0 }
                     ), in: 1500...6000, step: 50) {
-                        LabeledContent(T("macro.kcal"), value: "\(plan.kcalTarget.whole) kcal")
+                        LabeledContent(T("macro.kcal"), value: Units.energyText(plan.kcalTarget))
                     }
                     Stepper(value: Binding(
                         get: { plan.proteinTarget },
@@ -85,7 +92,7 @@ struct ProfileScreen: View {
                         LabeledContent(T("macro.protein"), value: "\(plan.proteinTarget.whole) g")
                     }
                 }
-                LabeledContent(T("profile.targetWeight"), value: "\(plan.targetWeight.oneDecimal) kg")
+                LabeledContent(T("profile.targetWeight"), value: Units.massText(plan.targetWeight))
                 LabeledContent(T("profile.pace"), value: T("profile.paceValue", plan.weeklyGainKg.formatted(.number.precision(.fractionLength(0...2)))))
                 Button(T("profile.redo")) {
                     OnboardingStore.reset()
@@ -113,7 +120,7 @@ struct ProfileScreen: View {
                 get: { plan.trainingExtraKcal ?? 0 },
                 set: { planStore.plan?.trainingExtraKcal = $0; planStore.plan?.trainingSince = .now }
             ), in: 0...600, step: 50) {
-                LabeledContent(T("training.extra"), value: "+\((plan.trainingExtraKcal ?? 0).whole) kcal")
+                LabeledContent(T("training.extra"), value: "+" + Units.energyText(plan.trainingExtraKcal ?? 0))
             }
         } header: {
             Text(T("training.title"))
@@ -219,13 +226,16 @@ struct ProfileScreen: View {
         try? context.delete(model: ProgressPhoto.self)
         try? context.delete(model: OwnDish.self)
         try? context.delete(model: FavoriteMeal.self)
+        try? context.delete(model: BodyFatEntry.self)
+        try? context.delete(model: CycleDay.self)
         ProgressPhotoFiles.standard.removeAll()
         try? context.save()
         GainWidgetValues.clear(GainWidget.store)
         // Auch Wochenplan-Tausch, Einkaufs-Häkchen, Wochen-Abgleich und die einmalige Erinnerungsfrage.
         // Dazu die Ausschlüsse und die Antworten „War gestern vollständig eingetragen?“.
         let storedKeys = ["gain.week.swaps", "gain.shopping.checked", "gain.reminders.asked", WeeklyCheck.storageKey,
-         FoodExclusion.storageKey, DayCompleteness.storageKey] + PlanSetup.Keys.all
+         FoodExclusion.storageKey, DayCompleteness.storageKey, BodyMath.trackedKey, BodyMath.cycleEnabledKey,
+         HealthOfferCard.dismissedKey] + PlanSetup.Keys.all + HealthSettings.allKeys + Units.allKeys
         storedKeys.forEach { UserDefaults.standard.removeObject(forKey: $0) }
         planStore.plan = nil
         badges.reset()

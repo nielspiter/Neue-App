@@ -338,7 +338,7 @@ struct MealDetailView: View {
                         HStack {
                             Text(item.name)
                             Spacer()
-                            Text("\(item.grams.whole) g · \(item.kcal.whole) kcal").foregroundStyle(.secondary).font(.subheadline)
+                            Text("\(item.grams.whole) g · " + Units.energyText(item.kcal)).foregroundStyle(.secondary).font(.subheadline)
                         }
                     }
                 }

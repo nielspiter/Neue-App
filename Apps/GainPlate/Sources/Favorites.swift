@@ -75,7 +75,7 @@ final class FavoriteMeal {
     var kcalText: String {
         let origin = Meal.Origin(rawValue: source)
         let isEstimate = (origin == .photo || origin == .text) && !confirmed
-        guard isEstimate else { return "\(kcal.whole) kcal" }
+        guard isEstimate else { return Units.energyText(kcal) }
         let span = kcalHigh > kcalLow && kcalLow > 0
             ? (low: kcalLow, high: kcalHigh)
             : MealEstimate.range(kcal: kcal, confidence: Confidence(confidence), mixedDish: false)

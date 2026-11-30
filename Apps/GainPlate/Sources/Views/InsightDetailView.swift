@@ -62,8 +62,10 @@ struct InsightDetailView: View {
     // MARK: Bausteine
 
     /// Kopf: kleine Überschrift, großer Wert mit Einheit, darunter Zeilen (Zeitraum, Grundlage).
-    private func header(_ label: String, _ value: String, unit: String, lines: [String]) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+    private func header(_ label: String, _ rawValue: String, unit rawUnit: String, lines: [String]) -> some View {
+        // Gewählte Einheit (kg/lb, kcal/kJ), gerechnet bleibt metrisch.
+        let (value, unit) = Units.split(value: rawValue, unit: rawUnit)
+        return VStack(alignment: .leading, spacing: 4) {
             Text(label).font(.caption).foregroundStyle(.secondary)
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text(value)
