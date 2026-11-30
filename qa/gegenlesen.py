@@ -182,6 +182,29 @@ F. Die zehn konkretesten Design-Änderungen für unsere App im Wortlaut (zum Bei
 """
 
 
+FUNKTION = """Du bist ein unabhängiger, sehr kritischer Produktgutachter für iPhone-Apps. Es geht NICHT um das Aussehen
+(Farben, Schrift, Abstände sind schon beurteilt), sondern nur um Funktionsumfang und Nutzerführung. Du bekommst:
+1) Bildschirmfotos der App MacroFactor (Dateinamen "macrofactor-", Einzelbilder einer Bildschirmaufnahme, zeitlich
+geordnet), 2) eine Beschreibung einer Bildschirmaufnahme der App BULKR, 3) die Soll-Liste unserer App GainPlate mit Stand.
+Zu Cal AI liegen keine Unterlagen bei: nutze dein eigenes Wissen und kennzeichne es als "aus dem Gedächtnis".
+Antworte auf Deutsch, knapp, in Tabellen wo es passt. Kennzeichne Vermutungen.
+
+A. Funktionsumfang im Vergleich: je Bereich (Einstieg, Eintragen, Tagesübersicht, Ziel und Anpassung, Auswertung,
+   Planung und Rezepte, Daten und Export, Bezahlen) was MacroFactor, BULKR und Cal AI können und was unser Soll vorsieht.
+B. Nutzerführung: Wie viele Schritte braucht jede App für die drei häufigsten Aufgaben (Mahlzeit eintragen, sehen was
+   heute noch fehlt, Wochenfortschritt prüfen)? Wo führt welche App besser, und warum? Was heißt das für unser Soll?
+C. Was fehlt in unserem Soll, das ein zahlender Nutzer einer Zunehm-App erwartet? Nach Wirkung sortiert, mit Aufwand
+   (klein, mittel, groß) und "vor der ersten Veröffentlichung" oder "später".
+D. Was ist in unserem Soll überflüssig oder zu viel für die erste Veröffentlichung? Nenne die Merkmale wörtlich und
+   sage, ob streichen, verstecken oder verschieben. Sei streng: Eine schmale App, die ihre Aufgabe sehr gut löst, ist
+   das Ziel, nicht die längste Liste.
+E. Echte Alleinstellung: Welche Merkmale unseres Solls hat keine der drei Apps, und sind sie ein Kaufgrund oder nur
+   nett? Welche behauptete Alleinstellung hält nicht?
+F. Die sieben wichtigsten Änderungen an unserem Soll im Wortlaut, als Liste.
+G. Was du aus den Unterlagen nicht beurteilen kannst.
+"""
+
+
 def bilder_aus_enc(pfad):
     """Verschlüsseltes Bildpaket (tar, mit dem CI-Schlüssel verschlüsselt) nur im Lauf auspacken. Das Repo ist
     öffentlich; fremde Bildschirmfotos liegen deshalb nie offen im Repo."""
@@ -286,13 +309,15 @@ def main():
             text = BEWERTUNG
         elif name.startswith("vorlage"):
             text = VORLAGE
+        elif name.startswith("funktion"):
+            text = FUNKTION
         else:
             text = ERWIDERUNG if "qualitaet/gegenlesen/" in rest else AUFTRAG
         for pfad in rest.split():
             if not os.path.exists(pfad):
                 print("fehlt:", pfad, file=sys.stderr)
                 continue
-            grenze = MAX_BILDER_VORLAGE if name.startswith("vorlage") else MAX_BILDER
+            grenze = MAX_BILDER_VORLAGE if name.startswith(("vorlage", "funktion")) else MAX_BILDER
             if pfad.lower().endswith(".enc"):
                 bilder += bilder_aus_enc(pfad)[:max(0, grenze - len(bilder))]
                 continue
