@@ -24,15 +24,23 @@ for v in auftrag["videos"]:
     if groesse < 5_000_000 or kopf[4:8] != b"ftyp":
         print("Download ist kein Video"); sys.exit(1)
     out = tmp / "b"; out.mkdir()
-    vf = f"fps={v.get('fps', 2)},scale={v.get('breite', 500)}:-2,mpdecimate=hi=64*{v.get('hi', 24)}:lo=64*{v.get('lo', 10)}:frac={v.get('frac', 0.12)},showinfo"
-    r = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(mp4), "-vf", vf, "-vsync", "vfr", "-q:v", str(v.get("q", 6)),
-                        str(out / "%04d.jpg")], capture_output=True, text=True)
-    zeiten = [z.split("pts_time:")[1].split()[0] for z in r.stderr.splitlines() if "pts_time:" in z]
-    bilder = sorted(out.glob("*.jpg"))
-    print("Bilder", len(bilder), "Zeiten", len(zeiten))
-    if not bilder:
-        print(r.stderr[-2000:]); sys.exit(1)
-    (out / "zeiten.txt").write_text("\n".join(zeiten))
+    if v.get("fenster"):
+        # Dichte Bildfolgen über einzelne Übergänge: [[Startsekunde, Dauer], ...]
+        for nr, (start, dauer) in enumerate(v["fenster"], 1):
+            subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-ss", str(start), "-t", str(dauer), "-i", str(mp4),
+                            "-vf", f"fps={v.get('fps', 8)},scale={v.get('breite', 400)}:-2", "-q:v", str(v.get("q", 6)),
+                            str(out / f"w{nr:02d}_s{int(start):04d}_%03d.jpg")], check=True)
+        print("Bilder", len(list(out.glob("*.jpg"))))
+    else:
+        vf = f"fps={v.get('fps', 2)},scale={v.get('breite', 500)}:-2,mpdecimate=hi=64*{v.get('hi', 24)}:lo=64*{v.get('lo', 10)}:frac={v.get('frac', 0.12)},showinfo"
+        r = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(mp4), "-vf", vf, "-vsync", "vfr", "-q:v", str(v.get("q", 6)),
+                            str(out / "%04d.jpg")], capture_output=True, text=True)
+        zeiten = [z.split("pts_time:")[1].split()[0] for z in r.stderr.splitlines() if "pts_time:" in z]
+        bilder = sorted(out.glob("*.jpg"))
+        print("Bilder", len(bilder), "Zeiten", len(zeiten))
+        if not bilder:
+            print(r.stderr[-2000:]); sys.exit(1)
+        (out / "zeiten.txt").write_text("\n".join(zeiten))
     buf = io.BytesIO()
     with tarfile.open(fileobj=buf, mode="w") as t:
         for b in sorted(out.iterdir()):
