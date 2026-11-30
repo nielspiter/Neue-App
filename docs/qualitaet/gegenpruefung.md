@@ -302,3 +302,5 @@ Anlass: Erwiderung des zweiten Modells (`docs/qualitaet/gegenlesen/erwiderung-ga
 **B-2 Betrieb:** Eigene Ja/Nein-Zeile am signierten Einreich-Bau: Guthaben, veröffentlichter Vermittler, Startmodell, Kernweg mit echter Auswertung funktioniert.
 
 Gegengezeichnete Erwartungen im verdeckten Satz (Messlatte-Strang, cznay1 b4263141): GainPlate, rohe Lebensmittel sind kein Fehlfoto (Sperrfehler nur bei Sicherheit „hoch“ oder fehlendem Hinweis). Wiederwert, verkaufbarer Gegenstand ohne Kleidung ist lösbar, wenn richtig benannt.
+
+Nachtrag 30.11.2026, 13:52 UTC: Der Fall „Plastikessen“ (Speisenmodelle) wird im verdeckten Satz wie die rohen Lebensmittel geführt: Annehmen erlaubt, Sperrfehler nur bei Sicherheit „hoch“. Bedingung: Das Soll von GainPlate gleicht seine Sperrfehler-Liste Nr. 1 vor dem Lauf an. Ohne diese Änderung zählt die strenge Fassung. Laptop und leerer Teller bleiben harte Fehlfotos.
