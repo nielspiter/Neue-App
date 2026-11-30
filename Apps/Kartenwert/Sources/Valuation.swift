@@ -149,7 +149,9 @@ enum Valuation {
     static func coarseRangeText(_ low: Double, _ high: Double, currency: String = "EUR") -> String {
         if high < 0.5 { return T("approx.belowOne", Money.format(1, currency: currency)) }
         let lower = max(low.rounded(), 1), upper = max(high.rounded(), lower)
-        return rangeText(lower, upper, currency: currency)
+        let whole = { (value: Double) in Money.format(value, currency: currency, cents: false) }
+        if whole(lower) == whole(upper) { return whole(upper) }
+        return EstimateRange.text(low: lower, high: upper, format: whole)
     }
 
     /// Spanne als Text; sehen beide Enden gerundet gleich aus, nur ein Wert (kein „194–194 €“).

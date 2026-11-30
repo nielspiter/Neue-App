@@ -8,6 +8,9 @@ struct RootView: View {
     @Environment(\.modelContext) private var context
     @State private var tab = "binder"
     @State private var showScan = false
+    /// Nur für Bildschirmfotos: Inserat-Blätter direkt zeigen (`-shotSheet listing` oder `bundle`).
+    @State private var shotSheet: String?
+    @State private var shotCards: [CollectedCard] = []
 
     var body: some View {
         TabShell(
@@ -31,6 +34,17 @@ struct RootView: View {
         .onAppear {
             if let start = ScreenshotSupport.startTab { tab = start }
             ScreenshotSupport.seedIfRequested(context: context, badges: badges)
+            if let sheet = ScreenshotSupport.sheet {
+                shotCards = (try? context.fetch(FetchDescriptor<CollectedCard>(sortBy: [SortDescriptor(\.createdAt, order: .reverse)]))) ?? []
+                if !shotCards.isEmpty { shotSheet = sheet }
+            }
+        }
+        .sheet(isPresented: Binding(get: { shotSheet != nil }, set: { if !$0 { shotSheet = nil } })) {
+            if shotSheet == "bundle" {
+                BundleListingSheet(cards: shotCards)
+            } else if let first = shotCards.first {
+                SingleListingSheet(card: first)
+            }
         }
         .fullScreenCover(isPresented: $showScan) {
             ScanFlowView<CardAnalysis, CardResultView>(
@@ -66,6 +80,7 @@ struct RootView: View {
 @MainActor
 enum ScreenshotSupport {
     static var startTab: String? { UserDefaults.standard.string(forKey: "startTab") }
+    static var sheet: String? { UserDefaults.standard.string(forKey: "shotSheet") }
 
     static var demoAnalysis: CardAnalysis? {
         guard let url = Bundle.main.url(forResource: "DemoCard", withExtension: "json"),

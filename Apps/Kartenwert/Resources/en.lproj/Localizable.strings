@@ -18,7 +18,7 @@
 "scan.extra.corners" = "Close-up";
 "scan.extra.corners.hint" = "A corner, scratch or crease up close makes the condition more accurate.";
 "q.welcome.title" = "What is your card worth?";
-"q.welcome.sub" = "Photograph a trading card and instantly see what it is and what it's worth.";
+"q.welcome.sub" = "Photograph a trading card: see what it is, and a price only with its source. Without proof we show you real sales.";
 "q.collects.title" = "What do you collect?";
 "q.collects.sub" = "Choose as many as you like.";
 "q.collects.game" = "Game cards";
