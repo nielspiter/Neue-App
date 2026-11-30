@@ -205,6 +205,28 @@ G. Was du aus den Unterlagen nicht beurteilen kannst.
 """
 
 
+LEITFADEN = """Du bist ein sehr erfahrener Design-Leiter, der für große App-Anbieter gearbeitet hat, und ein strenger
+Kritiker. Ein kleines Team will, dass seine iPhone-Apps aussehen und sich anfühlen wie das Ergebnis jahrelanger Arbeit
+eines großen, finanzstarken Anbieters. Erlaubt ist nur Gestaltung und Sorgfalt, nie erfundene Nutzerzahlen, Bewertungen
+oder Logos. Unten steht der Entwurf eines Design-Leitfadens. Dazu bekommst du Bildschirmfotos einer führenden App
+(Dateinamen "macrofactor-") und der eigenen App GainPlate (Dateinamen "gainplate-"). Antworte auf Deutsch, knapp und konkret.
+
+A. Deine eigene Antwort zuerst, unabhängig vom Entwurf: Woran erkennt ein Nutzer in den ersten 30 Sekunden, ob eine App
+   von einem großen Anbieter oder von ein bis zwei Leuten stammt? Die zehn stärksten Signale, nach Gewicht sortiert, mit
+   je einem Beispiel aus einer bekannten App.
+B. Kritik am Entwurf: Was stimmt, was ist falsch oder zu allgemein, was fehlt? Besonders zu Bewegung, Reaktionszeit,
+   Haptik, Typografie, Texten und Ton, erstem Start, Rand-Zuständen und Store-Auftritt.
+C. Was davon lässt sich mit SwiftUI in wenigen Tagen erreichen, was braucht Wochen, und was lohnt sich nicht? Tabelle
+   mit Wirkung (hoch, mittel, gering) und Aufwand.
+D. Konkrete Werte, wo der Entwurf vage ist: Dauer und Kurven für Übergänge, Schriftgrößen und Gewichte der vier Rollen,
+   Radien, Abstände, Haptik-Zuordnung. Nenne Zahlen, die sich bewährt haben.
+E. Anwendung auf GainPlate: die zwölf Änderungen an den gezeigten GainPlate-Bildschirmen, die den Eindruck am stärksten
+   heben, im Wortlaut, nach Wirkung sortiert.
+F. Prüfbare Checkliste (höchstens 25 Punkte, jeder mit Ja oder Nein prüfbar), die den Entwurf ersetzt oder ergänzt.
+G. Wo widersprichst du dem Entwurf ausdrücklich, und warum?
+"""
+
+
 def bilder_aus_enc(pfad):
     """Verschlüsseltes Bildpaket (tar, mit dem CI-Schlüssel verschlüsselt) nur im Lauf auspacken. Das Repo ist
     öffentlich; fremde Bildschirmfotos liegen deshalb nie offen im Repo."""
@@ -311,13 +333,15 @@ def main():
             text = VORLAGE
         elif name.startswith("funktion"):
             text = FUNKTION
+        elif name.startswith("leitfaden"):
+            text = LEITFADEN
         else:
             text = ERWIDERUNG if "qualitaet/gegenlesen/" in rest else AUFTRAG
         for pfad in rest.split():
             if not os.path.exists(pfad):
                 print("fehlt:", pfad, file=sys.stderr)
                 continue
-            grenze = MAX_BILDER_VORLAGE if name.startswith(("vorlage", "funktion")) else MAX_BILDER
+            grenze = MAX_BILDER_VORLAGE if name.startswith(("vorlage", "funktion", "leitfaden")) else MAX_BILDER
             if pfad.lower().endswith(".enc"):
                 bilder += bilder_aus_enc(pfad)[:max(0, grenze - len(bilder))]
                 continue
