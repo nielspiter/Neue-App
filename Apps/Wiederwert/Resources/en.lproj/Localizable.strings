@@ -443,3 +443,31 @@
 "season.hint.one" = "1 item in your stack fits the season now. Tap to see it.";
 "season.hint.many" = "%d items in your stack fit the season now. Tap to see them.";
 "season.showAll" = "You only see the matching items. Tap for all.";
+
+/* Agent C: Versand und Rückfrage */
+"parcel.title" = "Parcel size";
+"parcel.unset" = "Not chosen";
+"parcel.small" = "Päckchen S";
+"parcel.medium" = "Päckchen M";
+"parcel.parcel" = "Parcel up to 5 kg";
+"parcel.pickup" = "Pickup";
+"parcel.choose" = "Choose";
+"parcel.suggestion" = "Suggested from the item type: %@. Check size and weight.";
+"parcel.suggestion.take" = "Use";
+"parcel.unset.hint" = "Choose a size to see postage in the sum.";
+"parcel.included" = "Shipping included";
+"proceeds.keep" = "You keep %@";
+"ship.note.pickup" = "Pickup: no postage.";
+"ship.note.platform" = "On %1$@ the buyer pays postage. The listing says: %2$@.";
+"ship.note.included" = "You pay %@ postage. It is deducted above.";
+"ship.note.buyer" = "The buyer pays %@ postage on top.";
+"ship.note.rate" = "%1$@, bought online: up to %2$d kg, %3$@ cm.";
+"ship.note.tracked" = "With tracking.";
+"ship.note.untracked" = "No tracking.";
+"ship.note.source" = "Source: %1$@, as of %2$@.";
+"ship.note.next" = "From %1$@: %2$@.";
+"ship.note.hermes" = "For comparison: Hermes %1$@ %2$@ (per %3$@).";
+"listing.f.parcel.platform" = "Shipping: %@";
+"listing.f.parcel.included" = "Shipping included (%@)";
+"listing.f.parcel.buyer" = "Shipping: %1$@ (%2$@), paid by the buyer";
+"listing.f.parcel.pickupToo" = " · pickup possible";

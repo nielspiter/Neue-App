@@ -443,3 +443,31 @@
 "season.hint.one" = "1 Teil in deinem Stapel passt jetzt zur Saison. Tippe, um es zu sehen.";
 "season.hint.many" = "%d Teile in deinem Stapel passen jetzt zur Saison. Tippe, um sie zu sehen.";
 "season.showAll" = "Du siehst nur die passenden Teile. Tippe für alle.";
+
+/* Agent C: Versand und Rückfrage */
+"parcel.title" = "Paketgröße";
+"parcel.unset" = "Nicht gewählt";
+"parcel.small" = "Päckchen S";
+"parcel.medium" = "Päckchen M";
+"parcel.parcel" = "Paket bis 5 kg";
+"parcel.pickup" = "Abholung";
+"parcel.choose" = "Wählen";
+"parcel.suggestion" = "Vorschlag nach Art des Teils: %@. Prüfe Maße und Gewicht.";
+"parcel.suggestion.take" = "Übernehmen";
+"parcel.unset.hint" = "Wähle die Größe, dann steht das Porto in der Rechnung.";
+"parcel.included" = "Versand inklusive";
+"proceeds.keep" = "Dir bleiben %@";
+"ship.note.pickup" = "Abholung: kein Porto.";
+"ship.note.platform" = "Auf %1$@ zahlt der Käufer das Porto. Im Inserat steht: %2$@.";
+"ship.note.included" = "Du trägst %@ Porto. Es ist oben abgezogen.";
+"ship.note.buyer" = "Der Käufer zahlt zusätzlich %@ Porto.";
+"ship.note.rate" = "%1$@, online frankiert: bis %2$d kg, %3$@ cm.";
+"ship.note.tracked" = "Mit Sendungsverfolgung.";
+"ship.note.untracked" = "Ohne Sendungsverfolgung.";
+"ship.note.source" = "Quelle: %1$@, Stand %2$@.";
+"ship.note.next" = "Ab %1$@: %2$@.";
+"ship.note.hermes" = "Zum Vergleich: Hermes %1$@ %2$@ (laut %3$@).";
+"listing.f.parcel.platform" = "Versand: %@";
+"listing.f.parcel.included" = "Versand inklusive (%@)";
+"listing.f.parcel.buyer" = "Versand: %1$@ (%2$@), zahlt der Käufer";
+"listing.f.parcel.pickupToo" = " · Abholung möglich";

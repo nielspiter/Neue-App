@@ -19,6 +19,7 @@ Kleinanzeigen, eBay).
 - Marke, Zustand und eine grobe Preis-Orientierung (ehrlich gekennzeichnet: im Test lag nur jedes zweite bis zehnte Teil in der Spanne).
 - Hauptknopf „Verkaufte Artikel ansehen“: eBay-Suche nach verkauften Artikeln, gefüllt nur mit belegten Angaben. Danach eigener Preis (eintippen, „Orientierung nehmen“ oder „Wie letzter Verkauf“).
 - Geprüftes Inserat: nur belegte Angaben, abhaken, kopieren oder mit einem Knopf an die Plattform übergeben; „Dir bleiben“ nach Gebühren.
+- Versandkosten nach Paketgröße: Die App schlägt aus der Art des Teils eine Größe vor, der Verkäufer wählt. Auf Vinted zahlt der Käufer (Erlös unverändert, die Größe steht im Inserat); bei Kleinanzeigen und eBay zahlt der Käufer das Porto zusätzlich oder, bei „Versand inklusive“, geht es vom Erlös ab. Die Rechnung nennt Paket, Quelle und Stand.
 - Stapel für mehrere Teile nacheinander, Angebotsprüfung mit eigenem Vergleichspreis.
 - Verkaufs-Fahrplan je Teil wie eine Paketverfolgung: Preis festlegen, einstellen, verkaufen, verschicken.
 - Einnahmen-Übersicht mit Sparziel; eigene Verkäufe („geschätzt → erzielt“) werden zum eigenen Richtwert.
@@ -27,6 +28,22 @@ Kleinanzeigen, eBay).
 - Hinweis in der App: unabhängig, nicht mit Vinted, Kleinanzeigen oder eBay verbunden. Preise sind grobe Orientierung, keine Vorhersage.
 - Gebühren der Marktplätze stehen im Kern (`Marketplaces`, Stand 11/2026) und müssen vor dem Start geprüft werden.
 - Kein Mindestalter über die App-Store-Einstufung hinaus.
+
+## Porto-Tabelle (Stand 11/2026, vor dem Start prüfen)
+
+Hinterlegt in `Sources/Shipping.swift` (`Postage`). Privatkunden, online frankiert, Versand innerhalb Deutschlands. Nachgeschlagen am 30.11.2026. In der App steht neben jedem Porto „Quelle: dhl.de, Stand 11/2026“.
+
+| Wahl in der App | Paket | Grenzen | Preis | Quelle |
+| --- | --- | --- | --- | --- |
+| Päckchen S | DHL Päckchen S | bis 2 kg, 35 × 25 × 10 cm, ohne Sendungsverfolgung | 4,19 € (ab 1.1.2027: 4,49 €, in der App nach Datum umgestellt) | dhl.de, Seite „Paket und Päckchen deutschlandweit versenden“; Änderung laut Pressemitteilung DHL Group vom 13.11.2026 |
+| Päckchen M | DHL Päckchen M | bis 2 kg, 60 × 30 × 15 cm, ohne Sendungsverfolgung | 5,19 € | dhl.de |
+| Paket bis 5 kg | DHL Paket 5 kg | bis 5 kg, 120 × 60 × 60 cm, mit Sendungsverfolgung | 7,69 € | dhl.de |
+| (nicht wählbar, nur in der Tabelle) | DHL Paket 2 kg | bis 2 kg, 60 × 30 × 15 cm, mit Sendungsverfolgung | 6,19 € | dhl.de |
+| Vergleich zu Päckchen S | Hermes S-Paket, Haustür | längste plus kürzeste Seite bis 50 cm | 5,79 € | onlinemarktplatz.de (Bericht über die Preisliste seit 2.3.2026); nicht auf myhermes.de gegengelesen, bitte prüfen |
+| Vergleich zu Päckchen M | Hermes M-Paket, Haustür | längste plus kürzeste Seite bis 80 cm | 6,99 € | wie oben, bitte prüfen |
+| Abholung | – | – | kein Porto | – |
+
+Gerechnet wird nur mit den DHL-Werten; Hermes steht als Vergleichszeile darunter. Ohne gewählte Größe rechnet die App mit keinem Porto. Die Paketgröße ist ein Vorschlag nach Art des Teils (Schuhe, Strick, Hosen: Päckchen M; Jacken, Stiefel: Paket; Oberteile, Kleines: Päckchen S) und gilt erst, wenn der Verkäufer sie übernimmt. Gespeichert je Teil (`ClosetItem.parcelSize`, `shippingIncluded`), nur auf dem iPhone.
 
 ## Offene Punkte
 - Keine Live-Daten der Marktplätze (Entscheidung des Inhabers 29.11.: Orientierung plus Weg zu echten Verkäufen, kein eBay-Datenzugang).

@@ -301,7 +301,7 @@ extension Selling {
     /// Titel und Text für eine Plattform. Die Angaben-Liste stammt nur aus bestätigten, nicht leeren Feldern.
     /// `price` ist `nil`, wenn die Preis-Schätzung ausgeschaltet ist; dann steht kein Preis im Inserat.
     static func listing(_ analysis: ResaleAnalysis, for platform: ListingPlatform, price: Double?, shipping: ShippingChoice = .unset,
-                        confirmed: Set<String> = []) -> (title: String, text: String) {
+                        confirmed: Set<String> = [], parcelLine: String? = nil) -> (title: String, text: String) {
         let unsure = Set(factsToConfirm(analysis).filter(\.isUnsure).map(\.id))
         /// Unsichere Angabe nur, wenn der Verkäufer sie einzeln bestätigt hat; sonst wie bisher nur mit Fundstelle.
         func include(_ id: String, _ value: String, _ evidence: String?) -> Bool {
@@ -318,7 +318,8 @@ extension Selling {
         lines.append(T("listing.f.condition", analysis.condition.title))
         let flaws = analysis.condition.flaws.map(clean).filter { !$0.isEmpty }
         if !flaws.isEmpty { lines.append(T("listing.f.flaws", flaws.joined(separator: ", "))) }
-        if shipping != .unset { lines.append(shipping.listingLine) }
+        // Gewählte Paketgröße (Shipping.swift) geht vor der allgemeinen Versandart aus dem Profil.
+        if let parcelLine, !parcelLine.isEmpty { lines.append(parcelLine) } else if shipping != .unset { lines.append(shipping.listingLine) }
         if let price, price > 0 {
             lines.append(T("listing.f.price", Money.format(price, currency: analysis.price.normalized.currency)))
         }
@@ -338,14 +339,16 @@ extension Selling {
 
     /// Nachrechenbar: „30 € − 0 € Gebühr − Porto zahlt der Käufer = 30 €“; unbekanntes Porto heißt „noch offen“, nie 0.
     static func proceedsCalculation(_ proceeds: Proceeds, platform: String, currency: String = "EUR") -> String {
+        // Mit Cent, sobald ein Betrag welche hat (Porto 4,19 €): sonst ginge die Rechnung nicht auf.
+        let cents = [proceeds.price, proceeds.fee, proceeds.sellerShipping ?? 0, proceeds.net].contains { abs($0 - $0.rounded()) > 0.004 }
+        func money(_ value: Double) -> String { Money.format(value, currency: currency, cents: cents) }
         let shipping: String
         if let own = proceeds.sellerShipping {
-            shipping = own == 0 ? T("proceeds.shipping.buyer") : T("proceeds.shipping.own", Money.format(own, currency: currency))
+            shipping = own == 0 ? T("proceeds.shipping.buyer") : T("proceeds.shipping.own", money(own))
         } else {
             shipping = T("proceeds.shipping.open")
         }
-        return T("proceeds.calc", Money.format(proceeds.price, currency: currency), Money.format(proceeds.fee, currency: currency),
-                 shipping, Money.format(proceeds.net, currency: currency), platform, Marketplaces.feesAsOf)
+        return T("proceeds.calc", money(proceeds.price), money(proceeds.fee), shipping, money(proceeds.net), platform, Marketplaces.feesAsOf)
     }
 
     /// Messlatte Nr. 37: Ein nicht bestätigter Preis erscheint in keiner Folgeansicht als sicher.

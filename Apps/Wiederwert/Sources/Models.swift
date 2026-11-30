@@ -31,12 +31,15 @@ struct ResaleAnalysis: Codable, Equatable {
     var priceSource: String? = nil
     /// Bekannte Modellreihe, nur mit Fundstelle im Foto (evidence.model). Hebt den Preis nicht, dient der Suche nach Vergleichsverkäufen.
     var knownModel: String? = nil
+    /// Gruppe des Teils aus der Preistabelle (z. B. "jacket_coat"); dient nur dem Vorschlag der Paketgröße. `nil` = ältere Antwort.
+    var itemGroup: String? = nil
 
     enum CodingKeys: String, CodingKey {
         case isFashionItem = "is_fashion_item", item, brandConfidence = "brand_confidence", condition, price, markets
         case bestMarket = "best_market", listing, tips, searchQuery = "search_query", note
         case brandClues = "brand_clues", materialBasis = "material_basis", tagsAttached = "tags_attached", closeUp = "close_up"
         case luxurySuspected = "luxury_suspected", newPrice = "new_price", notable, askingPriceSeen = "asking_price_seen", priceReason = "price_reason", evidence, priceSource = "price_source", knownModel = "known_model"
+        case itemGroup = "item_group"
     }
 
     /// Echtheit prüfen lassen, bevor verkauft wird.
@@ -147,6 +150,10 @@ final class ClosetItem {
     var shippedAt: Date?
     /// Zeitpunkt, an dem das vom Verkäufer bestätigte Inserat zum ersten Mal kopiert wurde (Pilot-Messung, nur lokal).
     var listingReadyAt: Date?
+    /// Paketgröße, die der Verkäufer gewählt hat (`ParcelSize`); leer = noch nicht gewählt.
+    var parcelSize: String = ""
+    /// „Versand inklusive“: Der Verkäufer trägt das Porto (nur Kleinanzeigen und eBay).
+    var shippingIncluded: Bool = false
 
     init(analysis: ResaleAnalysis, photo: Data?, strategy: PriceStrategy) {
         self.title = analysis.item.title

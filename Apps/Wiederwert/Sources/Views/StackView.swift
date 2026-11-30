@@ -272,6 +272,8 @@ struct StackItemView: View {
                             Haptics.tick()
                             item.priceOrigin = PriceOrigin.own.rawValue
                         },
+                        shipping: $item.shippingSelection,
+                        parcelSuggestion: Selling.suggestedParcel(for: analysis, profile: Selling.shipping),
                         onCopied: markReady
                     )
                     Button {
@@ -280,7 +282,8 @@ struct StackItemView: View {
                         lastPlatform = platform.rawValue
                         item.marketplace = platform.rawValue
                         markReady()
-                        let text = Selling.applying(edits, to: Selling.listing(analysis, for: platform, price: price, shipping: Selling.shipping, confirmed: confirmed), platform: platform)
+                        let text = Selling.applying(edits, to: Selling.listing(analysis, for: platform, price: price, shipping: Selling.shipping, confirmed: confirmed,
+                            parcelLine: Selling.parcelListingLine(Selling.shippingPlan(item.shippingSelection, platform: platform), choice: Selling.shipping)), platform: platform)
                         shareItems = ListingHandover.items(title: text.title, text: text.text, photo: item.photo.flatMap(UIImage.init(data:)))
                     } label: {
                         Label(T("result.handover", platform.name), systemImage: "square.and.arrow.up")

@@ -319,7 +319,7 @@ final class WiederwertTests: XCTestCase {
         XCTAssertTrue(line.contains(T("proceeds.shipping.buyer")))
         XCTAssertTrue(line.contains(Marketplaces.feesAsOf))
         let own = Selling.proceedsCalculation(Marketplaces.vinted.proceeds(price: 30, sellerShipping: 4.5), platform: "Vinted")
-        XCTAssertTrue(own.contains(Money.format(25.5, currency: "EUR")))
+        XCTAssertTrue(own.contains(Money.format(25.5, currency: "EUR", cents: true)), "mit Cent, sonst geht die Rechnung nicht auf")
     }
 
     /// Messlatte Nr. 37, fester Fall „Preis unklar / nicht bestätigt“: nichts Unsicheres erscheint als sicher.

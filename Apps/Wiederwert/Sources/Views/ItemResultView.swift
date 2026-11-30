@@ -49,6 +49,8 @@ struct ItemResultView: View {
     /// Übergabe mit unbestätigtem Orientierungspreis: erst fragen (Nr. 37).
     @State private var askPrice = false
     @FocusState private var priceFocused: Bool
+    /// Paketgröße und „Versand inklusive“ für dieses Teil (wird mit dem Teil gespeichert).
+    @State private var shipping = ShippingSelection()
     @Query private var allItems: [ClosetItem]
 
     var body: some View {
@@ -150,6 +152,8 @@ struct ItemResultView: View {
                     missingTitle: missingTitle,
                     priceIsOrientation: ownPrice != nil && ownPriceOrigin == .orientation,
                     onConfirmPrice: confirmOrientationPrice,
+                    shipping: $shipping,
+                    parcelSuggestion: Selling.suggestedParcel(for: analysis, profile: Selling.shipping),
                     onCopied: markCopied
                 )
                 .id("listing")
@@ -196,6 +200,10 @@ struct ItemResultView: View {
                 lastSearch = Selling.soldSearchQuery(analysis)
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { priceFocused = true }
             }
+            // Nur für Belegbilder (`-shotParcel medium`, `-shotShipIncluded YES`): Paketgröße gewählt, Porto in der Rechnung.
+            if let shotParcel = UserDefaults.standard.string(forKey: "shotParcel").flatMap(ParcelSize.init(rawValue:)), shipping.size == .unset {
+                shipping = ShippingSelection(size: shotParcel, included: UserDefaults.standard.bool(forKey: "shotShipIncluded"))
+            }
             // Nur für Belegbilder (`-shotScrollTo listing`): direkt zur Inseratskarte mit „Dir bleiben“-Rechnung.
             if UserDefaults.standard.string(forKey: "shotScrollTo") == "listing" {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { reader.scrollTo("listing", anchor: .top) }
@@ -237,8 +245,13 @@ struct ItemResultView: View {
         }
         .onAppear {
             platform = Selling.preselectedPlatform(lastUsed: lastPlatform, recommended: analysis.bestMarket)
+            // Nur für Belegbilder (`-shotPlatform kleinanzeigen`): Plattform zeigen, ohne die zuletzt genutzte zu überschreiben.
+            if let shot = UserDefaults.standard.string(forKey: "shotPlatform").flatMap(ListingPlatform.init(rawValue:)) { platform = shot }
         }
-        .onChange(of: platform) { _, new in lastPlatform = new.rawValue }
+        .onChange(of: platform) { _, new in
+            if UserDefaults.standard.string(forKey: "shotPlatform") == nil { lastPlatform = new.rawValue }
+        }
+        .onChange(of: shipping) { _, _ in applyShipping() }
         .onChange(of: scenePhase) { _, phase in
             if phase == .background, handedOver { leftAfterHandover = true }
             if phase == .active, leftAfterHandover, let savedItem, savedItem.stage < .listed {
@@ -338,6 +351,13 @@ struct ItemResultView: View {
         try? context.save()
     }
 
+    /// Versand-Angaben am gespeicherten Teil merken.
+    private func applyShipping() {
+        guard let savedItem, savedItem.shippingSelection != shipping else { return }
+        savedItem.shippingSelection = shipping
+        try? context.save()
+    }
+
     /// „Stimmt, an … übergeben“: zählt als Bestätigung aller Angaben durch den Verkäufer (Tipp auf den Knopf, der sie nennt).
     private func handOver() {
         Haptics.success()
@@ -349,7 +369,8 @@ struct ItemResultView: View {
             try? context.save()
             applyOwnPrice()
         }
-        let text = Selling.applying(edits, to: Selling.listing(analysis, for: platform, price: listingPrice, shipping: Selling.shipping, confirmed: confirmed), platform: platform)
+        let text = Selling.applying(edits, to: Selling.listing(analysis, for: platform, price: listingPrice, shipping: Selling.shipping, confirmed: confirmed,
+            parcelLine: Selling.parcelListingLine(Selling.shippingPlan(shipping, platform: platform), choice: Selling.shipping)), platform: platform)
         shareItems = ListingHandover.items(title: text.title, text: text.text, photo: listingImage)
         handedOver = true
     }
@@ -566,6 +587,7 @@ struct ItemResultView: View {
         try? context.save()
         savedItem = item
         applyOwnPrice()
+        applyShipping()
         let all = (try? context.fetch(FetchDescriptor<ClosetItem>())) ?? []
         Achievements.evaluate(items: all, badges: badges)
     }
@@ -579,6 +601,7 @@ struct ItemResultView: View {
             try? context.save()
             savedItem = item
             applyOwnPrice()
+            applyShipping()
             let all = (try? context.fetch(FetchDescriptor<ClosetItem>())) ?? []
             Achievements.evaluate(items: all, badges: badges)
         }

@@ -21,6 +21,10 @@ struct ListingCheckCard: View {
     /// Preis kommt aus der groben Orientierung und ist noch nicht bestätigt (Nr. 37): sichtbar markieren, Bestätigen anbieten.
     var priceIsOrientation: Bool = false
     var onConfirmPrice: (() -> Void)? = nil
+    /// Paketgröße und „Versand inklusive“ des Teils; `nil` = kein Versand-Abschnitt.
+    var shipping: Binding<ShippingSelection>? = nil
+    /// Vorschlag für die Paketgröße aus der Art des Teils.
+    var parcelSuggestion: ParcelSize = .unset
     /// Wird beim Kopieren aufgerufen (Teil ablegen, Zeitpunkt merken).
     let onCopied: () -> Void
 
@@ -28,6 +32,7 @@ struct ListingCheckCard: View {
     @State private var editing: String?
 
     private var facts: [CheckedFact] { Selling.factsToConfirm(analysis) }
+    private var selection: ShippingSelection { shipping?.wrappedValue ?? ShippingSelection() }
     private var allConfirmed: Bool { Selling.requiredFacts(analysis).allSatisfy { confirmed.contains($0.id) } }
 
     var body: some View {
@@ -72,7 +77,7 @@ struct ListingCheckCard: View {
                 .pickerStyle(.segmented)
                 if let price, price > 0 {
                     // Gebühren und Porto je Plattform aus dem Kern (Stand Marketplaces.feesAsOf).
-                    let proceeds = platform.marketplace.proceeds(price: price)
+                    let proceeds = Selling.proceeds(price: price, platform: platform, selection: selection)
                     if priceIsOrientation {
                         HStack(alignment: .firstTextBaseline, spacing: 8) {
                             Label(T("check.price.orientation", Selling.orientationRangeText(analysis) ?? ""), systemImage: "exclamationmark.circle")
@@ -93,7 +98,7 @@ struct ListingCheckCard: View {
                             .fixedSize(horizontal: false, vertical: true)
                     } else {
                         VStack(alignment: .leading, spacing: 2) {
-                            Label(proceeds.text(), systemImage: "eurosign.circle")
+                            Label(Selling.proceedsText(proceeds), systemImage: "eurosign.circle")
                                 .font(theme.font(.footnote, weight: .semibold))
                             Text(Selling.proceedsCalculation(proceeds, platform: platform.name))
                                 .font(theme.font(.caption)).foregroundStyle(.secondary)
@@ -105,7 +110,11 @@ struct ListingCheckCard: View {
                         .font(theme.font(.caption)).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                let draft = Selling.listing(analysis, for: platform, price: price, shipping: Selling.shipping, confirmed: confirmed)
+                if let shipping {
+                    ShippingSection(selection: shipping, suggestion: parcelSuggestion, platform: platform)
+                }
+                let draft = Selling.listing(analysis, for: platform, price: price, shipping: Selling.shipping, confirmed: confirmed,
+                                            parcelLine: Selling.parcelListingLine(Selling.shippingPlan(selection, platform: platform), choice: Selling.shipping))
                 copyBlock(label: T("plan.listing.title"), key: "\(platform.rawValue).title", draft: draft.title)
                 copyBlock(label: T("plan.listing.text"), key: "\(platform.rawValue).text", draft: draft.text)
                 if let copied {
