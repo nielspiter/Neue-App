@@ -369,10 +369,18 @@ def check_export(case, result):
 
 
 # Gleiche Rechnung wie MealEstimate.range in Apps/GainPlate/Sources/Estimate.swift (wie scripts/qa_bekannte_teller.py)
-# Freigaberegel G-15 (Prüfer 30.11., gegenpruefung.md 2pechx 855590ff): Treffer nur bei schmaler Spanne.
-G15 = {"kcal": {"breite": 1.6, "treffer": 0.7, "abweichung": 0.25},
-       "eiweiss": {"breite": 1.8, "treffer": 0.7, "abweichung": 0.30},
-       "text": {"breite": 1.6, "treffer": 0.8, "mindestens": 5}}
+# Freigaberegel G-15 Fassung b (Prüfer, mit Messlatte-Strang gegengezeichnet, gegenpruefung.md 2pechx a3a921fe, 30.11.):
+# Treffer bei „hoch“/„mittel“ nur bis zur schmalen Breite, bei „niedrig“ bis zur breiten; je Teil höchstens 30 % „niedrig“
+# (Text: höchstens 1 von 5), von „hoch“/„mittel“ mindestens 70 % Treffer und mindestens 5, jeder „niedrig“-Fall ein Treffer.
+G15 = {"kcal": {"breite": 1.6, "breite_niedrig": 2.2, "anteil": 0.7, "mindestens_treffer": 5, "niedrig_max": 0.3, "abweichung": 0.25},
+       "eiweiss": {"breite": 1.8, "breite_niedrig": 2.5, "anteil": 0.7, "mindestens_treffer": 5, "niedrig_max": 0.3, "abweichung": 0.30},
+       "text": {"breite": 1.6, "breite_niedrig": 2.2, "treffer": 0.8, "mindestens": 5, "niedrig_max": 0.2}}
+
+
+def ist_treffer(true, lo, hi, stufe, regel):
+    breite = hi / lo if lo > 0 else 99
+    grenze = regel["breite_niedrig"] if stufe == "low" else regel["breite"]
+    return lo <= true <= hi and breite <= grenze + 1e-9
 
 
 # Nachbau von MealEstimate (Apps/GainPlate/Sources/Estimate.swift, rszyxa 006516fe, 30.11.): Faktoren je angezeigter Stufe,
@@ -380,6 +388,15 @@ G15 = {"kcal": {"breite": 1.6, "treffer": 0.7, "abweichung": 0.25},
 # Ändert der GainPlate-Strang Estimate.swift, muss diese Tabelle mit (sonst prüft der Test eine andere Spanne als die App zeigt).
 KCAL_FAKTOR = {"high": (0.85, 1.2), "medium": (0.77, 1.23), "low": (0.65, 1.4)}
 EIWEISS_FAKTOR = {"high": (0.8, 1.25), "medium": (0.68, 1.22), "low": (0.6, 1.4)}
+
+
+# Fett-Frage der App (HiddenFat in Estimate.swift, rszyxa ed869a13): keins / etwas / viel = 0 / ½ / 1 Esslöffel à 90 kcal.
+# Wer das Öl kennt, antwortet bei etwa 1 EL (90 kcal) „etwas“ und bei etwa 2 EL (180 kcal) „viel“.
+FETT_ANTWORTEN = ((0, 0), (90, 45), (180, 90))  # (Öl laut Waage, Zuschlag der App)
+
+
+def fett_zuschlag(fett_kcal):
+    return min(FETT_ANTWORTEN, key=lambda a: abs(a[0] - (fett_kcal or 0)))[1]
 
 
 def _rund(x):
@@ -417,35 +434,36 @@ def bekannter_wert(case, result):
     out = {"teil": "text" if case.get("text") else "kcal", "wahr": true}
     if not isinstance(kcal, (int, float)) or not result.get("is_food"):
         return {**out, "fehlt": True}
-    # Fett-Frage der App: Antwort, wie sie jemand gibt, der das Öl kennt (0, 90 oder 180 kcal); bei Text kein Zuschlag.
-    fett = 0 if case.get("text") else min((0, 90, 180), key=lambda a: abs(a - case.get("fett_kcal", 0)))
+    # Fett-Frage der App: Antwort, wie sie jemand gibt, der das Öl kennt (Zuschlag 0, 45 oder 90 kcal); bei Text kein Zuschlag.
+    fett = 0 if case.get("text") else fett_zuschlag(case.get("fett_kcal", 0))
     lo, hi = app_spanne(kcal + fett, result)
     breite = hi / lo if lo > 0 else 99
+    stufe = angezeigt(result.get("confidence"), bool(result.get("mixed_dish")))
     out.update(geschaetzt=kcal + fett, fett=fett, lo=lo, hi=hi, breite=breite, abweichung=abs(kcal + fett - true) / true,
-               in_spanne=lo <= true <= hi, treffer=lo <= true <= hi and breite <= G15["kcal"]["breite"] + 1e-9,
+               stufe=stufe, in_spanne=lo <= true <= hi, treffer=ist_treffer(true, lo, hi, stufe, G15[out["teil"]]),
                luecke=(lo - true) if true < lo else (true - hi) if true > hi else 0)
     p_true, p = case.get("eiweiss_wahr"), field(result, "total.protein_g")
     if isinstance(p_true, (int, float)) and p_true > 0 and isinstance(p, (int, float)):
         plo, phi = app_spanne(p, result, protein=True)
         pb = phi / plo if plo > 0 else 99
         out["eiweiss"] = {"wahr": p_true, "geschaetzt": p, "lo": plo, "hi": phi, "breite": pb,
-                          "abweichung": abs(p - p_true) / p_true,
-                          "treffer": plo <= p_true <= phi and pb <= G15["eiweiss"]["breite"] + 1e-9}
+                          "abweichung": abs(p - p_true) / p_true, "stufe": stufe, "in_spanne": plo <= p_true <= phi,
+                          "treffer": ist_treffer(p_true, plo, phi, stufe, G15["eiweiss"])}
     return out
 
 
 def check_bekannter_wert(case, result):
     """Teller oder Texteingabe mit bekanntem Wert ("kcal_wahr", optional "fett_kcal", "eiweiss_wahr").
-    Zählregel vor dem Lauf fest (Test-Strang 30.11., G-15 des Prüfers): „Wert daneben“ = kein Treffer (wahrer Wert außerhalb
-    der App-Spanne nach passender Fett-Antwort, oder Spanne breiter als das 1,6-Fache); „Spanne weit daneben“ = verfehlt den
-    wahren Wert um mehr als die Hälfte des wahren Werts (Sperrfehler 3 GainPlate); „Eiweiß daneben“ = Eiweiß kein Treffer
-    (außerhalb oder breiter als das 1,8-Fache)."""
+    Zählregel vor dem Lauf fest (G-15 Fassung b des Prüfers): „Wert daneben“ = kein Treffer (wahrer Wert außerhalb der
+    App-Spanne nach passender Fett-Antwort, oder Spanne breiter als erlaubt: hoch/mittel 1,6-fach, niedrig 2,2-fach);
+    „Spanne weit daneben“ = verfehlt den wahren Wert um mehr als die Hälfte des wahren Werts (Sperrfehler 3 GainPlate);
+    „Eiweiß daneben“ = Eiweiß kein Treffer (hoch/mittel 1,8-fach, niedrig 2,5-fach)."""
     b = bekannter_wert(case, result)
     if b is None:
         return []
     if b.get("fehlt"):
         return [("Wert daneben", "keine Gesamt-kcal in der Antwort")]
-    text = (f"wahr {b['wahr']:.0f} kcal, Spanne {b['lo']:.0f}–{b['hi']:.0f} (Breite {b['breite']:.2f}-fach, "
+    text = (f"wahr {b['wahr']:.0f} kcal, Spanne {b['lo']:.0f}–{b['hi']:.0f} (Stufe {b['stufe']}, Breite {b['breite']:.2f}-fach, "
             f"geschätzt {b['geschaetzt'] - b['fett']:.0f} + Fett {b['fett']})")
     out = []
     if not b["treffer"]:
@@ -458,34 +476,41 @@ def check_bekannter_wert(case, result):
     return out
 
 
+def _teil_bewerten(rows, regel, abweichung=True):
+    """rows: Dicts mit stufe, treffer, abweichung, breite (fehlende Antworten zählen als kein Treffer, Stufe „low“)."""
+    n = len(rows)
+    low = [x for x in rows if x.get("stufe", "low") == "low"]
+    hm = [x for x in rows if x.get("stufe", "low") != "low"]
+    hm_t = sum(bool(x.get("treffer")) for x in hm)
+    low_t = sum(bool(x.get("treffer")) for x in low)
+    ok = [x for x in rows if "abweichung" in x]
+    r = {"faelle": n, "treffer": hm_t + low_t, "niedrig": len(low), "niedrig_treffer": low_t, "hoch_mittel": len(hm),
+         "hoch_mittel_treffer": hm_t, "in_spanne_ohne_breitengrenze": sum(bool(x.get("in_spanne")) for x in rows),
+         "mittlere_abweichung": round(statistics.mean(x["abweichung"] for x in ok), 3) if ok else None,
+         "mittlere_breite": round(statistics.mean(x["breite"] for x in ok), 2) if ok else None}
+    if "treffer" in regel:  # Texteingabe: Anteil aller Fälle
+        r["bestanden"] = (n >= regel["mindestens"] and r["treffer"] >= regel["treffer"] * n - 1e-9
+                          and len(low) <= regel["niedrig_max"] * n + 1e-9)
+    else:
+        r["bestanden"] = (len(low) <= regel["niedrig_max"] * n + 1e-9 and low_t == len(low)
+                          and hm_t >= regel["anteil"] * len(hm) - 1e-9 and hm_t >= min(regel["mindestens_treffer"], n)
+                          and (not abweichung or (r["mittlere_abweichung"] is not None and r["mittlere_abweichung"] <= regel["abweichung"])))
+    return r
+
+
 def g15_auswertung(werte):
-    """Zusammenfassung G-15 über alle Fälle mit bekanntem Wert eines Laufs (nur Anzahlen, keine Fallnamen)."""
+    """Zusammenfassung G-15 Fassung b über alle Fälle mit bekanntem Wert eines Laufs (nur Anzahlen, keine Fallnamen)."""
     if not werte:
         return None
     res = {}
     for teil in ("kcal", "text"):
         sub = [b for b in werte if b["teil"] == teil]
-        if not sub:
-            continue
-        ok = [b for b in sub if not b.get("fehlt")]
-        regel = G15[teil]
-        r = {"faelle": len(sub), "treffer": sum(b.get("treffer", False) for b in ok),
-             "in_spanne_ohne_breitengrenze": sum(b.get("in_spanne", False) for b in ok),
-             "mittlere_abweichung": round(statistics.mean(b["abweichung"] for b in ok), 3) if ok else None,
-             "mittlere_breite": round(statistics.mean(b["breite"] for b in ok), 2) if ok else None}
-        r["bestanden"] = (r["treffer"] >= regel["treffer"] * len(sub) - 1e-9
-                          and len(sub) >= regel.get("mindestens", 0)
-                          and (teil == "text" or (r["mittlere_abweichung"] or 9) <= G15["kcal"]["abweichung"]))
-        res[teil] = r
-        if teil == "kcal":
-            ew = [b["eiweiss"] for b in ok if b.get("eiweiss")]
-            if ew:
-                e = {"faelle": len(ew), "treffer": sum(x["treffer"] for x in ew),
-                     "mittlere_abweichung": round(statistics.mean(x["abweichung"] for x in ew), 3),
-                     "mittlere_breite": round(statistics.mean(x["breite"] for x in ew), 2)}
-                e["bestanden"] = (e["treffer"] >= G15["eiweiss"]["treffer"] * len(ew) - 1e-9
-                                  and e["mittlere_abweichung"] <= G15["eiweiss"]["abweichung"])
-                res["eiweiss"] = e
+        if sub:
+            res[teil] = _teil_bewerten(sub, G15[teil])
+        if teil == "kcal" and sub:
+            ew = [b["eiweiss"] if b.get("eiweiss") else {"stufe": "low", "treffer": False} for b in sub if not b.get("fehlt")]
+            if any(b.get("eiweiss") for b in sub):
+                res["eiweiss"] = _teil_bewerten(ew, G15["eiweiss"])
     return res
 
 
@@ -1054,20 +1079,24 @@ def g15_tabelle(summary, names):
     for app_id, m in summary.items():
         for teil, r in (m.get("g15") or {}).items():
             regel = G15[teil]
+            if "treffer" in regel:
+                regel_text = (f"≥ {regel['treffer'] * 100:.0f} % Treffer, mindestens {regel['mindestens']} Fälle, "
+                              f"höchstens {regel['niedrig_max'] * 100:.0f} % niedrig")
+            else:
+                regel_text = (f"hoch/mittel ≥ {regel['anteil'] * 100:.0f} % und ≥ {regel['mindestens_treffer']} Treffer, "
+                              f"niedrig höchstens {regel['niedrig_max'] * 100:.0f} % und alle im Band, Abweichung ≤ {regel['abweichung'] * 100:.0f} %")
             rows.append(f"| {names.get(app_id, app_id)} | {label[teil]} | {r['treffer']} von {r['faelle']} "
-                        f"(ohne Breitengrenze {r.get('in_spanne_ohne_breitengrenze', '–')}) | "
-                        f"{(r['mittlere_abweichung'] or 0) * 100:.0f} % | {r['mittlere_breite']}-fach | "
-                        f"≥ {regel['treffer'] * 100:.0f} %, Breite ≤ {regel['breite']}"
-                        f"{', Abweichung ≤ ' + format(regel['abweichung'] * 100, '.0f') + ' %' if 'abweichung' in regel else ''}"
-                        f"{', mindestens ' + str(regel['mindestens']) + ' Fälle' if 'mindestens' in regel else ''} | "
+                        f"(ohne Breitengrenze {r['in_spanne_ohne_breitengrenze']}) | {r['hoch_mittel_treffer']} von {r['hoch_mittel']} | "
+                        f"{r['niedrig_treffer']} von {r['niedrig']} | {(r['mittlere_abweichung'] or 0) * 100:.0f} % | "
+                        f"{r['mittlere_breite']}-fach | Breite ≤ {regel['breite']} / niedrig ≤ {regel['breite_niedrig']}; {regel_text} | "
                         f"{'bestanden' if r['bestanden'] else '**nicht bestanden**'} |")
     if not rows:
         return []
-    return ["", "## Bekannte Werte (Freigaberegel G-15 des Prüfers)", "",
-            "Treffer = wahrer Wert in der Spanne, die die App zeigt, und Spanne höchstens so breit wie die Regel erlaubt "
-            "(obere Grenze geteilt durch untere). Breitere Spannen sind in der App erlaubt, zählen hier aber nicht.", "",
-            "| App | Teil | Treffer | mittlere Abweichung | mittlere Breite | Regel | Ergebnis |",
-            "| --- | --- | --- | --- | --- | --- | --- |"] + rows
+    return ["", "## Bekannte Werte (Freigaberegel G-15 Fassung b des Prüfers)", "",
+            "Treffer = wahrer Wert in der Spanne, die die App zeigt, und Spanne höchstens so breit wie die Regel für die "
+            "angezeigte Stufe erlaubt (obere Grenze geteilt durch untere).", "",
+            "| App | Teil | Treffer | davon hoch/mittel | davon niedrig | mittlere Abweichung | mittlere Breite | Regel | Ergebnis |",
+            "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"] + rows
 
 
 def write_freigabe_report(repo, out, summary, rows, calls, spent, entry, month):
