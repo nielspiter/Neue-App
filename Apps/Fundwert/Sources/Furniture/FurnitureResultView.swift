@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Ergebnis nach den Fotos, aufgebaut wie ein Gutachten-Blatt:
+/// Ergebnis nach den Fotos, aufgebaut wie ein Einschätzungs-Blatt:
 /// Stempel (Original / Nachbau / im Stil von), Bestimmung mit Gründen, die Entscheidung mit Rechnung,
 /// Spurensuche, Zustand, Verkaufswege.
 struct AppraisalResultView: View {
@@ -75,7 +75,7 @@ struct AppraisalResultView: View {
         .padding(28)
     }
 
-    // MARK: Gutachten
+    // MARK: Einschätzung
 
     private var content: some View {
         ScrollView {

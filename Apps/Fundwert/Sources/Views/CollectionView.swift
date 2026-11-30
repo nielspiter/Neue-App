@@ -58,6 +58,7 @@ struct CollectionView: View {
             }
             .screenBackground()
             .navigationTitle(T("tab.collection"))
+            .toolbarBackground(.visible, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
@@ -107,7 +108,14 @@ struct CollectionView: View {
                     .minimumScaleFactor(0.7).lineLimit(1)
                 HStack(spacing: 10) {
                     StatTile(value: "\(totals.count)", label: T("collection.pieces"), systemImage: "square.grid.2x2.fill")
-                    StatTile(value: "\(Valuation.eras(of: finds).filter { $0.century > 0 }.count)", label: T("collection.centuries"), systemImage: "hourglass")
+                    // Antippen öffnet das erste Stück mit offener Prüfung.
+                    let open = Valuation.openChecks(sortedFinds)
+                    Button { shotFind = open.first } label: {
+                        StatTile(value: "\(open.count)", label: T("collection.openChecks"), systemImage: "checklist")
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(open.isEmpty)
+                    .accessibilityHint(T("collection.openChecks.hint"))
                     StatTile(value: "\(totals.appraisedCount)", label: T("collection.appraised"), systemImage: "building.columns.fill")
                 }
                 Text(T("collection.total.hint")).font(theme.font(.footnote)).foregroundStyle(.secondary)
@@ -294,6 +302,7 @@ struct FleaMarketView: View {
             .scrollDismissesKeyboard(.interactively)
             .screenBackground()
             .navigationTitle(T("tab.flea"))
+            .toolbarBackground(.visible, for: .navigationBar)
         }
     }
 
@@ -351,11 +360,12 @@ private struct FleaRow: View {
             FindThumb(data: find.photo, symbol: find.analysis?.object.categorySymbol ?? "shippingbox.fill", size: 50)
             VStack(alignment: .leading, spacing: 4) {
                 Text(find.title).font(theme.font(.headline, weight: .semibold)).lineLimit(1)
-                if let analysis = find.analysis {
-                    let call = Valuation.priceCall(for: analysis, price: find.paidPrice > 0 ? find.paidPrice : find.askingPrice)
+                if let call = Valuation.priceCall(for: find) {
                     Label(call.title, systemImage: call.symbol)
                         .font(theme.font(.caption, weight: .semibold))
-                        .foregroundStyle(call.isGood ? Color.green : .orange)
+                        .foregroundStyle(call == .worthIfGenuine ? Color.primary : VerdictBanner.tint(call))
+                        .padding(.horizontal, 8).padding(.vertical, 3)
+                        .background(VerdictBanner.tint(call).opacity(0.18), in: Capsule())
                 }
             }
             Spacer(minLength: 4)
@@ -391,6 +401,7 @@ struct ProfileScreen: View {
                 }
             }
             .navigationTitle(T("tab.profile"))
+            .toolbarBackground(.visible, for: .navigationBar)
         }
     }
 

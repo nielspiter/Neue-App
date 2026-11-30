@@ -29,18 +29,20 @@ struct FindDetailView: View {
                     RoadmapView(steps: steps(proxy: proxy))
                     if let analysis = find.analysis {
                         checklist(analysis).id("checklist")
+                        Card {
+                            VStack(alignment: .leading, spacing: 8) {
+                                CatalogHeading(T("sold.heading"))
+                                SoldItemsBox(analysis: analysis, checkedValue: $find.checkedValue, onChange: save)
+                            }
+                        }
                         askCard.id("cards")
                         refineCard
                         if Valuation.appraisalAdvised(analysis) { AppraisalCard(appraisal: analysis.appraisal) }
                     }
                     if find.isFleaFind { fleaInfo } else { acquisition }
                     notes
-                    if let analysis = find.analysis {
-                        ShareLink(item: Valuation.listingText(for: analysis, ownerFacts: find.ownerFacts),
-                                  subject: Text(analysis.object.title)) {
-                            Label(T("listing.button"), systemImage: "text.badge.plus")
-                        }
-                        .buttonStyle(.secondary)
+                    if let analysis = find.analysis, !Valuation.isUndetermined(analysis) {
+                        NextStepShare(analysis: analysis, ownerFacts: find.ownerFacts)
                     }
                     ShareLink(item: Valuation.dossier(for: find), subject: Text(find.title)) {
                         Label(T("detail.share"), systemImage: "square.and.arrow.up")
@@ -186,6 +188,12 @@ struct FindDetailView: View {
                     if find.appraisedValue > 0 {
                         Text(T("detail.appraised", Money.format(find.appraisedValue, currency: analysis.value.normalized.currency)))
                             .font(theme.font(.headline, weight: .bold)).foregroundStyle(theme.accent)
+                    } else if find.checkedValue > 0 {
+                        Text(T("detail.checked", Money.format(find.checkedValue, currency: analysis.value.normalized.currency)))
+                            .font(theme.font(.headline, weight: .bold)).foregroundStyle(theme.accent)
+                    } else if Valuation.isUndetermined(analysis) {
+                        Label(T("row.undetermined"), systemImage: "questionmark.circle.fill")
+                            .font(theme.font(.headline, weight: .semibold)).foregroundStyle(.orange)
                     } else {
                         ValueRange(estimate: analysis.value, large: false)
                     }

@@ -11,6 +11,7 @@ struct DiscoverView: View {
     let onFlea: () -> Void
     let onCollection: () -> Void
     var onFurniture: () -> Void = {}
+    var onMark: () -> Void = {}
 
     private var totals: Valuation.Totals { Valuation.totals(of: finds) }
 
@@ -24,11 +25,12 @@ struct DiscoverView: View {
                         .fixedSize(horizontal: false, vertical: true)
                     cabinet
                     nextCheck
-                    // Einschätzen startet der Knopf unten rechts; hier nur die beiden anderen Wege (kein doppelter Hauptknopf).
+                    // Einschätzen startet der Knopf unten rechts; hier nur die anderen Wege (kein doppelter Hauptknopf).
                     HStack(spacing: 12) {
                         ModeTile(title: T("home.mode.flea"), detail: T("home.mode.flea.d"), symbol: "cart.fill", action: onFlea)
                         ModeTile(title: T("collection.furniture"), detail: T("home.mode.furniture.short"), symbol: "chair.lounge.fill", action: onFurniture)
                     }
+                    ModeTile(title: T("home.mode.mark"), detail: T("home.mode.mark.d"), symbol: "seal.fill", action: onMark)
                     if !finds.isEmpty { recent }
                 }
                 .padding(.horizontal, 20)
@@ -36,6 +38,7 @@ struct DiscoverView: View {
             }
             .screenBackground()
             .navigationTitle("Fundwert")
+            .toolbarBackground(.visible, for: .navigationBar)
             .toolbar {
                 if !core.purchases.hasAccess {
                     ToolbarItem(placement: .topBarTrailing) {

@@ -10,6 +10,8 @@ struct RootView: View {
     @State private var showScan = false
     /// Verlangter Preis am Flohmarkt-Stand für die nächste Einschätzung (0 = normale Einschätzung).
     @State private var askingPrice: Double = 0
+    /// Kurzer Weg „Marke zeigen“: nur die Unterseite oder Marke fotografieren.
+    @State private var markLookup = false
     /// Bereich „Möbel“: eigener Dienst mit Rezept `furniture` (gleiche Abos, gleiche Gratis-Einschätzungen).
     @State private var furnitureCore: CoreServices?
     @State private var showFurniture = false
@@ -19,7 +21,7 @@ struct RootView: View {
         TabShell(
             tabs: [
                 ShellTab(id: "discover", title: T("tab.discover"), systemImage: "sparkle.magnifyingglass") {
-                    DiscoverView(onScan: startScan, onFlea: { tab = "flea" }, onCollection: { tab = "collection" }, onFurniture: { startFurniture() })
+                    DiscoverView(onScan: startScan, onFlea: { tab = "flea" }, onCollection: { tab = "collection" }, onFurniture: { startFurniture() }, onMark: startMark)
                 },
                 ShellTab(id: "collection", title: T("tab.collection"), systemImage: "building.columns") {
                     CollectionView(onScan: startScan, onFurniture: { startFurniture() })
@@ -36,6 +38,8 @@ struct RootView: View {
             ],
             selection: $tab,
             scanLabel: T("scan.button"),
+            // Flohmarkt hat einen eigenen großen Prüf-Knopf, Profil braucht keinen: genau ein Aufnahme-Knopf je Seite.
+            hidesScanButtonOn: ["flea", "profile"],
             onScan: startScan
         )
         .badgeCelebration(store: badges)
@@ -44,15 +48,16 @@ struct RootView: View {
             ScreenshotSupport.seedIfRequested(context: context, badges: badges)
             ScreenshotSupport.seedPieces(context: context)
         }
-        .fullScreenCover(isPresented: $showScan, onDismiss: { askingPrice = 0 }) {
+        .fullScreenCover(isPresented: $showScan, onDismiss: { askingPrice = 0; markLookup = false }) {
             ScanFlowView<AntiqueAnalysis, FindResultView>(
-                config: AppRecipe.scanConfig(answers: OnboardingStore.load(), askingPrice: askingPrice),
+                config: AppRecipe.scanConfig(answers: OnboardingStore.load(), askingPrice: askingPrice, markLookup: markLookup),
                 countsAsScan: { $0.isUsable },
                 onClose: { showScan = false }
             ) { scan in
                 FindResultView(
                     image: scan.image, analysis: Valuation.stabilized(scan.output), isDemo: scan.isDemo,
                     askingPrice: askingPrice,
+                    markLookup: markLookup,
                     onRetake: scan.retake,
                     onDone: { destination in
                         if let destination { tab = destination }
@@ -108,6 +113,13 @@ struct RootView: View {
 
     private func startScan() {
         askingPrice = 0
+        markLookup = false
+        showScan = true
+    }
+
+    private func startMark() {
+        askingPrice = 0
+        markLookup = true
         showScan = true
     }
 }
@@ -201,13 +213,10 @@ private struct Sample {
     /// Freies Beispielfoto aus Resources/DemoPhotos (nur Demo und Bildschirmfotos), siehe LIZENZEN.md dort.
     var photo: String? = nil
 
+    /// Nur Stücke mit echtem freiem Foto (keine Farbflächen in Bildschirmfotos).
     static let all: [Sample] = [
         Sample(title: T("sample.1"), category: "porcelain_ceramics", period: T("sample.1.p"), from: 1870, to: 1900, low: 150, typical: 250, high: 400, checked: 3, photo: "demo-vase"),
-        Sample(title: T("sample.2"), category: "furniture", period: T("sample.2.p"), from: 1825, to: 1840, low: 220, typical: 320, high: 450, checked: 1),
-        Sample(title: T("sample.3"), category: "silver_metal", period: T("sample.3.p"), from: 1900, to: 1910, low: 300, typical: 420, high: 600, checked: 4, decision: .insure),
-        Sample(title: T("sample.4"), category: "clock_watch", period: T("sample.4.p"), from: 1970, to: 1990, low: 15, typical: 25, high: 40, asking: 15, paid: 15, photo: "demo-uhr"),
-        Sample(title: T("sample.5"), category: "print_graphic", period: T("sample.5.p"), from: 1915, to: 1925, low: 60, typical: 110, high: 180, checked: 2),
-        Sample(title: T("sample.6"), category: "toy", period: T("sample.6.p"), from: 1950, to: 1959, low: 90, typical: 150, high: 240, asking: 25, paid: 25, checked: 1),
-        Sample(title: T("sample.7"), category: "glass", period: T("sample.7.p"), from: 1890, to: 1910, low: 50, typical: 80, high: 140, asking: 60)
+        Sample(title: T("sample.2"), category: "furniture", period: T("sample.2.p"), from: 1825, to: 1840, low: 220, typical: 320, high: 450, checked: 1, photo: "demo-stuhl"),
+        Sample(title: T("sample.4"), category: "clock_watch", period: T("sample.4.p"), from: 1970, to: 1990, low: 15, typical: 25, high: 40, asking: 15, paid: 15, photo: "demo-uhr")
     ]
 }

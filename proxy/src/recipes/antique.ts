@@ -71,7 +71,7 @@ What to return:
 - condition: grade from what is visible; list every visible damage (chips, cracks, repairs, missing parts, retouching, worm holes). If you cannot judge, choose "good" and say so in summary.
 - value: realistic price range a private owner can get today (auction hammer price or private sale), not the insurance or retail value.
 - value_confidence: how reliable the price range is. "high" only with a readable mark AND a common, well-traded type; "low" for unclear maker, age or originality, unique pieces or art by unknown artists.
-- value_basis: one sentence on what the range is based on (type, maker, condition, typical German auction and private-sale results). Say plainly that it is an estimate from photos, not real sales data.
+- value_basis: one sentence on what the range is based on (type, maker, condition, typical German auction and private-sale results). Do not add that it is no real sales data: the app says that once itself.
 - dealer_price: the range a dealer, antique shop or auction house would typically ASK or estimate for a comparable piece (asking prices, usually clearly above value.high). Zero if not meaningful. This helps owners understand that asking prices are not selling prices.
 - value_by_condition: the same type of object in three states: very_good (complete, hardly worn), used (normal signs of age), damaged (chips, cracks, missing parts or heavy repairs). The state that matches this object must equal value.low to value.high. All zero if value is zero.
 - Rounding for all prices: use only these steps so that the same object gets the same numbers on every try: 5, 10, 15, 20, 25, 30, 40, 50, 60, 80, 100, 120, 150, 200, 250, 300, 400, 500, 600, 800, 1000, 1200, 1500, 2000, 2500, 3000, 4000, 5000, then thousands. Round low down and high up to the nearest step.
@@ -99,6 +99,9 @@ Write all text in ${languageName(language)}. Keep names of makers, marks and sty
       lines.push(`The owner's situation: ${ctx.situation}. Use this only for the selling advice and next steps, never for identification, dating or value.`);
     }
     if (ctx.flea_market) lines.push("The owner is standing at a flea market stand and needs a quick, conservative assessment.");
+    if (ctx.mark_lookup) {
+      lines.push("The photo shows a mark, stamp, signature or hallmark (often the underside). Focus on that mark: describe it exactly in marks, and name only makers or workshops it resembles. Phrase every attribution as a resemblance (\"ähnelt der Marke von …\" / \"resembles the mark of …\"), never as proof; marks are often copied. identification.confidence is at most medium unless the mark is fully legible and matches a known form. Without the object itself, keep value.low and value.high wide and value_confidence low, and put the photo of the whole object first in checklist.");
+    }
     return lines.join("\n");
   },
 };

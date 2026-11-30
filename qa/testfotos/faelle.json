@@ -2252,6 +2252,19 @@
      "search": "antique pocket watch",
      "gate": false,
      "darken": 0.15
+    },
+    {
+     "id": "marke_zeigen",
+     "search": "porcelain maker's mark on base",
+     "gate": true,
+     "context": {
+      "mark_lookup": "yes"
+     },
+     "mentions": [
+      "ähnelt",
+      "resembles"
+     ],
+     "_hinweis": "Kurzer Weg „Marke zeigen“: nur die Bodenmarke; Zuschreibung nur als „ähnelt“."
     }
    ]
   },

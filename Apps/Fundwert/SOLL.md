@@ -254,9 +254,13 @@ Was sich seit der Prüfung geändert hat (Runde 4, eigener Zweig, Belegfotos fol
 Ein Wert mit Sicherheit „unklar“ (ohne Gutachten) zählt nirgends mit und sieht nirgends sicher aus. Eine gemeinsame
 Quelle (`Valuation.priceCall`, `Valuation.isValueUnclear`, `Valuation.totals`) speist Urteil, Flohmarkt-Liste, Statistik
 „unter Schätzung gekauft“, Abzeichen „Schnäppchen“ und „Schatz“, Summe, Bestandsliste und Listenzeile („Wert unklar“).
-„Schnäppchen“ nur bei Wert-Sicherheit „hoch“, sonst „Unter der Schätzung“. Möbel: Listenzeile, Summe und CSV-Export
+Flohmarkt-Urteil seit 30.11. in drei Stufen: „Lohnt sich“ (grün, nur bei belegter Echtheit: Nachbau-Risiko gering,
+gut erkennbar, Wert sicher), „Lohnt sich, wenn echt“ (gelb, mit der einen Prüfung jetzt), „Lieber liegen lassen“; dazu
+„Wert unklar“. Unsichere Bestimmung („noch nicht bestimmt“) zeigt keine Spanne, Hauptknopf „Noch dieses Foto machen“,
+zählt nicht zur Summe. Ein selbst nachgesehener Wert (verkaufte Stücke bei eBay) ersetzt die Schätzung überall. Möbel: Listenzeile, Summe und CSV-Export
 tragen dieselbe Stufe wie das Ergebnis (inklusive Abwertung bei nur einem Foto). Fester Testfall:
-`testUnclearValueNeverLooksCertainAnywhere`.
+`testUnclearValueNeverLooksCertainAnywhere`, `testFleaVerdictIsGreenOnlyWithProvenAuthenticity`,
+`testSavedPurchaseKeepsSameVerdictAndBadge`, `testUndeterminedStaysOpenEverywhere`, `testCheckedValueReplacesEstimate`.
 
 ## Vorlagen-Blatt (Messlatte 3.2 Nr. 27, 29, 33)
 
@@ -310,3 +314,4 @@ Zielwerte wie bei Antiquitäten; geprüft mit den Möbel-Fällen in `qa/testfoto
 | 2 | 2026-11-28 | (Gegenprüfung steht aus) | Befunde der Gegenprüfung: höchste Bestimmungs-Stufe heißt „gut erkennbar“, Demo-Meissen nur „wahrscheinlich“ wegen häufiger Nachahmung; Flohmarkt-Urteil zeigt Wert-Sicherheit und Nachbau-Risiko direkt, „Schnäppchen“ nur „falls kein Nachbau“; Wertvorsprung als Anzahl statt Geldsumme; Vitrine zeigt Stückzahl statt Gesamtwert als Blickfang; „Versichern“ heißt „Für Versicherung Fachmann fragen“; Wert-Hinweis nennt die Grundlage; Ochsenblut im dunklen Modus heller; Platz unter Listen für den schwebenden Knopf; Fotos vom Wert- und Rat-Teil des Ergebnisses, Zustimmung, dunkles Ergebnis; Zustimmung, Datenschutz-Satz und Preis-Hinweis in eigenem Wortlaut; Angaben ergänzen direkt im Ergebnis; Kaufpreis für jedes Stück |
 | 3 | 2026-11-28 | 74,7 gegengeprüft (Fassung 3.2) | Bereich Möbel aus Möbelwert, feste Preisstufen, Wert nach Zustand, „Könnte auch sein“, Sicherung, Sortieren, Verkaufstext, Holzart, 7 Tage gratis |
 | 4 | 2026-11-28 | (Gegenprüfung steht aus) | Frage zum Stück, Möbel in der Sicherung, „Einschätzung“ statt „Gutachten“ bei Möbeln, Datenblatt vollständig, vorsichtiges Flohmarkt-Urteil, ehrliche Bezahlseite, Möbel- und Fallen-Testfälle, Vorlagen-Blatt, Tipper-Zählung |
+| 5 | 2026-11-30 | (Gegenprüfung steht aus) | Urteil „Fundwert 1“ umgesetzt: ehrliches Flohmarkt-Urteil in drei Stufen, „Verkaufte Stücke ansehen“ mit eigenem Wert, „noch nicht bestimmt“ ohne Spanne, echte freie Fotos statt Farbflächen und ohne „Demo:“, Verkaufsdaten-Hinweis nur einmal, ein Aufnahme-Knopf je Seite und fester Kopfbereich, „Meine Möbel“ statt „Werkbank“, kurzer Weg „Marke zeigen“ (Ergebnis als „ähnelt“), nächster Schritt als fertige Anfrage ans Auktionshaus oder Anzeigentext, Kachel „offene Prüfungen“ statt „Jahrhunderte“ |

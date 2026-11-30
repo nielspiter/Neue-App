@@ -273,6 +273,8 @@ final class Find {
     var paidPrice: Double = 0
     /// Ergebnis eines Gutachtens, falls eingetragen (0 = keins).
     var appraisedValue: Double = 0
+    /// Selbst nachgesehener Wert (z. B. bei verkauften Stücken auf eBay), ersetzt die Schätzung (0 = keiner).
+    var checkedValue: Double = 0
     var notes: String = ""
     /// Eigene Angaben des Besitzers (Marke, Material, Maße …), mit denen neu eingeschätzt wurde.
     var ownerFacts: String = ""

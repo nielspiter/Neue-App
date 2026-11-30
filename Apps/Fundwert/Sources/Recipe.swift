@@ -86,14 +86,17 @@ enum AppRecipe {
     )
 
     /// Normale Einschätzung mit Zusatzfotos; am Flohmarkt (`askingPrice` > 0) nur ein schnelles Foto.
-    static func scanConfig(answers: OnboardingAnswers, askingPrice: Double = 0) -> ScanFlowConfig {
+    static func scanConfig(answers: OnboardingAnswers, askingPrice: Double = 0, markLookup: Bool = false) -> ScanFlowConfig {
         let flea = askingPrice > 0
         return ScanFlowConfig(
-            title: flea ? T("flea.scan.title") : T("scan.title"),
-            tips: flea ? [T("flea.scan.tip.1"), T("flea.scan.tip.2")] : [T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3")],
+            title: markLookup ? T("mark.scan.title") : flea ? T("flea.scan.title") : T("scan.title"),
+            tips: markLookup ? [T("mark.scan.tip.1"), T("mark.scan.tip.2")]
+                : flea ? [T("flea.scan.tip.1"), T("flea.scan.tip.2")] : [T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3")],
             analyzingSteps: [T("scan.step.1"), T("scan.step.2"), T("scan.step.3"), T("scan.step.4")],
-            descriptionPrompt: flea ? nil : T("scan.describe"),
-            extraShots: flea ? [
+            descriptionPrompt: flea || markLookup ? nil : T("scan.describe"),
+            extraShots: markLookup ? [
+                ExtraShot(title: T("mark.scan.extra"), hint: T("mark.scan.extra.hint"))
+            ] : flea ? [
                 ExtraShot(title: T("scan.extra.marks"), hint: T("flea.scan.extra.hint"))
             ] : [
                 ExtraShot(title: T("scan.extra.signature"), hint: T("scan.extra.signature.hint")),
@@ -111,6 +114,7 @@ enum AppRecipe {
                 }
                 // Der Stand-Preis bleibt auf dem Gerät (Urteil wird hier gerechnet), damit er die Schätzung nicht färbt.
                 if flea { context["flea_market"] = "yes" }
+                if markLookup { context["mark_lookup"] = "yes" }
                 return context
             }
         )
@@ -170,13 +174,14 @@ enum Achievements {
         badges.evaluate("checked", when: finds.contains { Valuation.checkProgress($0) >= 1 && !($0.analysis?.checklist.isEmpty ?? true) })
         badges.evaluate("dossier", when: finds.contains { Valuation.stage(of: $0) >= .documented })
         badges.evaluate("bargain", when: finds.contains { find in
-            guard find.paidPrice > 0, let analysis = find.analysis else { return false }
-            return Valuation.priceCall(for: analysis, price: find.paidPrice) == .bargain
+            // Nur bei belegter Echtheit und unter dem unteren Wert (oder dem selbst nachgesehenen).
+            guard find.paidPrice > 0, Valuation.priceCall(for: find) == .worth else { return false }
+            return Valuation.boughtBelowEstimate(find)
         })
         badges.evaluate("collection_10", when: collection.count >= 10)
         badges.evaluate("centuries_3", when: Valuation.eras(of: collection).filter { $0.century > 0 }.count >= 3)
         badges.evaluate("treasure", when: collection.contains { find in
-            find.appraisedValue >= 500
+            Valuation.ownValue(find) >= 500
                 || (find.analysis.map { !Valuation.isValueUnclear($0) && $0.value.normalized.typical >= 500 } ?? false)
         })
     }
