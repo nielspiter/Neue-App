@@ -135,11 +135,21 @@ enum PeriodReviewMath {
     static func averages(_ days: [IntakeDay]) -> (kcal: Double, low: Double, high: Double, protein: Double) {
         guard !days.isEmpty else { return (0, 0, 0, 0) }
         let n = Double(days.count)
-        let kcal = days.reduce(0) { $0 + $1.kcal } / n
-        // Tage mit festen Zahlen haben keine Spanne: dann zählt die Zahl selbst als untere und obere Grenze.
-        let low = days.reduce(0) { $0 + ($1.kcalLow > 0 ? min($1.kcalLow, $1.kcal) : $1.kcal) } / n
-        let high = days.reduce(0) { $0 + ($1.kcalHigh > 0 ? max($1.kcalHigh, $1.kcal) : $1.kcal) } / n
-        return (kcal, low, high, days.reduce(0) { $0 + $1.protein } / n)
+        var kcalSum: Double = 0
+        var lowSum: Double = 0
+        var highSum: Double = 0
+        var proteinSum: Double = 0
+        for day in days {
+            let mid: Double = day.kcal
+            kcalSum += mid
+            // Tage mit festen Zahlen haben keine Spanne: dann zählt die Zahl selbst als untere und obere Grenze.
+            let lowValue: Double = day.kcalLow > 0 ? min(day.kcalLow, mid) : mid
+            let highValue: Double = day.kcalHigh > 0 ? max(day.kcalHigh, mid) : mid
+            lowSum += lowValue
+            highSum += highValue
+            proteinSum += day.protein
+        }
+        return (kcalSum / n, lowSum / n, highSum / n, proteinSum / n)
     }
 
     static func longestRun(_ days: [Date], calendar: Calendar = .current) -> Int {
