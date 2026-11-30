@@ -1,0 +1,249 @@
+@app GainPlate: alle Funktionen von MacroFactor
+@stand 2026-11-30
+@nische Vollständiger Abgleich: jede einzelne Funktion von MacroFactor (202 der Ernährungs-App, dazu 9 der getrennten Trainings-App) gegen den Stand von GainPlate
+@lage direkt
+@text Auftrag Niels vom 30.11.: GainPlate soll absolut alle Funktionen von MacroFactor haben, anders dargestellt und verknüpft, ohne bewusste Kürzung. Die Liste stammt aus MacroFactors öffentlichen Seiten (Produktseite, Hilfe, Versionshinweise, Wunschliste) und Niels' Bildschirmvideo; der GainPlate-Strang hat jede Zeile am Code geprüft und streng gezählt. „Gebaut“ heißt hier: im Code vorhanden, Bau und Tests grün, am iPhone noch ungeprüft. Rot heißt: fehlt noch und ist jetzt Soll. Die Soll-Spalte nennt die Lösung ohne Konto und ohne Server; wo das nicht geht, steht „braucht Server: Entscheidung Niels“. Was GainPlate zusätzlich kann, steht in der Haupttabelle GainPlate.
+@punkte siehe Haupttabelle GainPlate
+@spalte MacroFactor | international | 4,8 Sterne (24.336 USA), 4,7 (722 DE) | Monat 9,99–12,49 €, Jahr 73,99 €, kein Gratis-Teil | Vorlage für den vollen Funktionsumfang
+@unserpreis Monat 5,99 €, Jahr 30,99 €, 7 Tage kostenlos
+
+# Alle Funktionen von MacroFactor
+## Einrichtung
+1. Anmeldung (Apple/Google/E-Mail) | 3 | Bewusst nicht: bewusst kein Konto (Vorteil); nur mit Server, nicht geplant | x | 
+2. Apple Health beim Start verbinden, 30 Tage übernehmen | 3 | HealthKit-Lesen im Fragebogen, Gewichte der letzten 30 Tage übernehmen | r | 
+3. Grunddaten (Geschlecht, Geburt, Größe, Gewicht) | 2 | Vorhanden, eigene Darstellung | g | 
+4. Körperfett mit Vergleichsbildern schätzen | 3 | Eigene Zeichnungen je Körperfett-Stufe, Wert lokal speichern | r | 
+5. Trainingshäufigkeit pro Woche | 2 | Vorhanden, eigene Darstellung | g | 
+6. Alltagsaktivität nach Schritten | 3 | Stufen beschrieben, nicht nach Schrittzahl Lösung: Schrittbereiche in die Antworten schreiben | y | 
+7. Erfahrung Ausdauer/Kraft abfragen | 3 | Eine Frage mehr im Fragebogen | r | 
+8. Start-Verbrauch per Formel, eigener Wert möglich | 2 | Vorhanden, eigene Darstellung | g | 
+9. Ernährungsgrundlagen als Lernschritte | 3 | Nicht im Fragebogen Lösung: 2–3 kurze Lernseiten | y | 
+10. Ziel + Zielgewicht + Tempo-Schieberegler | 3 | Nur Zunehmen (gewollt); Tempo wird berechnet, kein Regler Lösung: Tempo-Regler mit empfohlenem Bereich | y | 
+11. Ernährungsform (ausgewogen, low carb, keto …) | 3 | Nur als Schieberegler im Programm, keine Vorlagen Lösung: Vorlagen-Knöpfe | y | 
+12. Kalorien-Untergrenze wählen | 3 | Für Zunehmen kaum nötig Lösung: Untergrenze im Programm | r | 
+13. Trainingsart (Kraft/Ausdauer) für Makros | 3 | Frage + Eiweiß-Vorschlag danach | r | 
+14. Kalorien über die Woche verschieben | 3 | Zuschlag ja, aber kein Verschieben bei gleicher Wochensumme | y | 
+15. Eiweiß-Vorliebe (niedrig bis sehr hoch) | 3 | Nur im kooperativen/manuellen Programm, nicht im Fragebogen | y | 
+16. Frühere Gewichte/Ernährung nachtragen | 2 | Vorhanden, eigene Darstellung | g | 
+17. Kostenlose Probezeit 7 Tage | 2 | Vorhanden, eigene Darstellung | g | 
+## Übersicht
+18. Startseite mit Bereichen (Auswertungen, Gewohnheiten …) | 3 | Heute hat Kopf, Tag, Oft gegessen, Wochenplan, Gewohnheiten; Auswertungen liegen getrennt unter Fortschritt | y | 
+19. Kopf-Karte Woche (Tag/Woche wählbar) | 2 | Vorhanden, eigene Darstellung | g | 
+20. Kopf-Karte Energiebilanz (Ziel oder Verbrauch) | 2 | Vorhanden, eigene Darstellung | g | 
+21. Kopf-Karte Heute (groß, kcal + Makros) | 2 | Vorhanden, eigene Darstellung | g | 
+22. Umschalten gegessen ↔ verbleibend | 2 | Vorhanden, eigene Darstellung | g | 
+23. Kopf-Karten sortieren/ausblenden/abschalten | 3 | Ausblenden und ganzen Kopf abschalten ja; Seiten umsortieren nein | y | 
+24. Kacheln ein-/ausblenden und sortieren | 3 | Teile von Heute ja; Einblick-Kacheln unter Fortschritt fest | y | 
+25. Bereiche untereinander sortieren | 2 | Vorhanden, eigene Darstellung | g | 
+26. Details je Kachel, Kachel wegwischen | 3 | Ja | r | 
+27. Startseite zurücksetzen | 2 | Vorhanden, eigene Darstellung | g | 
+28. „Alle anzeigen“-Unterseite je Bereich | 3 | Ja (erst sinnvoll mit mehr Kacheln) | r | 
+29. Beliebige Nährstoffe/Maße anheften | 3 | Mikronährstoffe werden nicht gespeichert (siehe 89); ja, danach | r | 
+30. Je Nährstoff-Kachel % / gegessen / verbleibend | 3 | Nur ein Schalter für alle, kein %-Modus | y | 
+31. Wochen-Durchschnitte | 2 | Vorhanden, eigene Darstellung | g | 
+32. Überschreitungen sichtbar machen | 2 | Vorhanden, eigene Darstellung | g | 
+33. Alkohol erfassen, abschaltbar | 3 | Feld Alkohol (7 kcal/g) im Schnell-Eintrag | r | 
+34. Profilname/Monogramm | 3 | Ja (unwichtig) | r | 
+## Erfassen – Suche
+35. Suche über Verlauf, eigene, allgemeine, Marken | 3 | Verlauf + Open Food Facts; keine geprüften allgemeinen Lebensmittel, eigene Gerichte nicht in der Suche | y | 
+36. Eigene Treffer oben | 2 | Vorhanden, eigene Darstellung | g | 
+37. „Zuletzt“ vor dem Tippen | 2 | Vorhanden, eigene Darstellung | g | 
+38. Vorschläge nach Uhrzeit, löschbar | 3 | Verlauf nach Stunde gewichten (FrequentMeals erweitern) | r | 
+39. Mehrfach-„+“ aus Trefferliste | 2 | Vorhanden, eigene Darstellung | g | 
+## Erfassen – Barcode
+40. Strichcode scannen, Menge/Einheit anpassen | 2 | Vorhanden, eigene Darstellung | g | 
+## Erfassen – Etikett
+41. Nährwerttabelle auslesen, Wechsel bei unbekanntem Code | 3 | Liest nur je 100 g, Wechsel von Hand Lösung: automatisch auf Etikett springen | y | 
+42. Etikett-Leser viele Länder/Formate | 3 | Nur einfache Tabelle je 100 g Lösung: Apple-Texterkennung erweitern (je Portion, EN/FR) | y | 
+43. Taschenlampe im Scanner | 3 | Licht-Knopf (AVCaptureDevice torch) | r | 
+## Erfassen – KI
+44. Foto vom Essen, KI erkennt Bestandteile | 2 | Vorhanden, eigene Darstellung | g | 
+45. Mehrere Fotos + Text kombinieren | 3 | Ein Foto + Text; Kern kann 4 Fotos, GainPlate nutzt 1; nur mit Server | y | 
+46. Foto aus Mediathek | 2 | Vorhanden, eigene Darstellung | g | 
+47. Anweisungen an die KI | 3 | Kein Hervorheben/Ausschließen im Bild; nur mit Server | y | 
+48. Speisekarte fotografieren | 3 | Nur mit Server (neuer Prompt) | r | Braucht von der Sache her einen Server: Entscheidung Niels
+49. Mehrere Markenprodukte auf einem Foto | 3 | Nur mit Server | r | Braucht von der Sache her einen Server: Entscheidung Niels
+50. Ergebnis als bearbeitbare Einzelzutaten | 3 | Zutaten abwählbar, Mengen nicht änderbar, gespeichert als ein Eintrag; ja (Teil lokal) | y | 
+## Erfassen – Text/Sprache
+51. Mahlzeit in Worten/Diktat | 2 | Vorhanden, eigene Darstellung | g | 
+52. Nur Kalorien bekannt → passender Eintrag | 3 | Makros werden nicht ergänzt; nur mit Server (oder lokal: Durchschnitts-Verteilung) | y | 
+## Erfassen – Schnell
+53. Schnell-Eintrag kcal/E/F/KH/Alkohol | 3 | Ohne Alkohol | y | 
+54. Nach Makros erfassen (App rechnet Menge) | 3 | Im Mengen-Blatt Ziel-Eiweiß eingeben → Gramm rechnen | r | 
+55. Ganzen Tag pauschal setzen | 2 | Vorhanden, eigene Darstellung | g | 
+## Erfassen – Teller
+56. Teller: sammeln, prüfen, dann eintragen | 3 | Sammel-Liste im Eintragen-Blatt | r | 
+57. Teller-/Tagesansicht, alle Nährstoffe des Tellers | 3 | Ja (mit 56) | r | 
+58. Rezept auf Teller aufklappen, Zutaten ändern | 3 | Ja | r | 
+59. Rezept in Zutaten zerlegen | 3 | Ja | r | 
+60. Eintrag auf anderen Tag/Uhrzeit legen | 2 | Vorhanden, eigene Darstellung | g | 
+61. Kopfleiste beim Erfassen passt sich an | 3 | Nur kcal des Tages, nicht wählbar | y | 
+## Erfassen – Einstellungen
+62. Zwei Lieblings-Einheiten anheften | 3 | Ja | r | 
+63. Kachel-Dichte und Inhalte wählbar | 3 | Ja | r | 
+64. Hervorgehobenes Element je Kachel | 3 | Ja | r | 
+65. Erfass-Stil schnell / mit Überblick | 3 | Nur ein fester Stil | y | 
+66. Mehrere Einheiten je Produkt | 3 | Keine Haushaltsmaße (EL, Tasse) | y | 
+## Erfassen – Einstiege
+67. Erfassen aus Widget, App-Symbol, Leiste, „+“, Stunde | 3 | Kein Langdruck aufs App-Symbol, Widget ohne Eintrag-Knopf | y | 
+## Bibliothek
+68. Bibliothek durchsuch- und sortierbar | 3 | Nicht durchsuchbar/sortierbar, kein Teilen | y | 
+69. Favorit mit Portion, mehrfach mit anderen Mengen | 3 | Gemerkte Portion ja; je Name nur ein Favorit | y | 
+70. Favoriten-Leiste in der Suche, sortierbar | 3 | Leiste auf Heute, nicht in der Suche, nicht sortierbar | y | 
+## Eigene Lebensmittel
+71. Eigenes Lebensmittel anlegen/ändern/duplizieren/löschen | 3 | Kein gespeichertes eigenes Lebensmittel | y | 
+72. Datenbank-Eintrag als eigene Kopie ändern | 3 | Ja | r | 
+73. Eigenes Lebensmittel per KI aus 2 Fotos | 3 | Lokale Ersatzlösung: Etikett lesen (schon da) + Name von Hand → als eigenes Lebensmittel speichern | r | Braucht von der Sache her einen Server: Entscheidung Niels
+74. Etiketten an offene Datenbank geben | 3 | Nur mit Server (Open-Food-Facts-Konto) | r | Braucht von der Sache her einen Server: Entscheidung Niels
+75. Produkte/Korrekturen an Datenbank melden | 3 | Nur mit Server; lokal: Link zur Open-Food-Facts-Seite des Produkts | r | Braucht von der Sache her einen Server: Entscheidung Niels
+76. Lebensmittel/Rezepte mit anderen teilen | 3 | Lokale Ersatzlösung: als Datei über das Teilen-Menü senden und importieren | r | Braucht von der Sache her einen Server: Entscheidung Niels
+## Rezepte
+77. Rezept anlegen, ändern, duplizieren, verschachteln | 3 | Anlegen und löschen ja; ändern, duplizieren, Rezept im Rezept nein | y | 
+78. Gekochtes Gesamtgewicht, Portion danach | 3 | Ja | r | 
+79. Rezept aus Internet-Link | 3 | Teilweise lokal (Standardformat schema.org ohne KI), sonst Server | r | Braucht von der Sache her einen Server: Entscheidung Niels
+80. Rezept per KI aus Foto/Text | 3 | Nur mit Server | r | Braucht von der Sache her einen Server: Entscheidung Niels
+81. Rezept aus eingetragenen Lebensmitteln | 3 | Ja | r | 
+82. Symbol und Quell-Link je Rezept | 3 | Ja | r | 
+83. Schritte und Zutaten umsortieren | 3 | Ja (eigene Gerichte haben keine Schritte) | r | 
+84. Werte je ganzes Rezept / je Portion | 2 | Vorhanden, eigene Darstellung | g | 
+## Datenbank
+85. Geprüfte Datenbank 1,36 Mio. | 3 | Offene, ungeprüfte Datenbank, nur online | y | 
+86. Allgemeine Lebensmittel mit vollen Mikros | 3 | Lokale Ersatzlösung: Grundlebensmittel aus BLS/USDA als Liste in die App packen | r | Braucht von der Sache her einen Server: Entscheidung Niels
+87. Regionale Abdeckung | 3 | Hängt an Open Food Facts | y | 
+88. Food-Icons | 3 | Ja | r | 
+## Nährstoffe
+89. Rund 60 Nährstoffe erfasst | 3 | Rund 35 Werte werden beim Produkt gezeigt, aber nicht gespeichert und nicht aufsummiert (Meal kennt nur kcal/E/KH/F) | y | 
+90. Netto-KH, Alkohol/Zuckeralkohole getrennt | 3 | Nur Anzeige beim Produkt | y | 
+91. Unter-/Ziel-/Obergrenze je Nährstoff | 3 | Ja (DGE-Referenzwerte) | r | 
+92. Eigene Zielwerte je Nährstoff | 3 | Nur kcal, Eiweiß, KH, Fett | y | 
+93. Verlauf früherer Ziele | 3 | Ja (Program kennt schon „seit“) | r | 
+## Nährstoff-Entdecker
+94. Verlauf je Nährstoff gegen Ziel, zoombar | 3 | Nur 4 Hauptwerte, nicht zoom-/verschiebbar | y | 
+95. Top-Quellen eines Nährstoffs | 3 | Ja | r | 
+96. Zeitpunkte im Tag (Verteilung) | 3 | Nur kcal + Eiweiß je Stunde im Tagebuch, keine eigene Auswertung | y | 
+97. Vollständigkeits-Wert | 3 | Ja | r | 
+98. Mikro-/Makro-Details eines Tages aus Protokoll | 3 | Makros ja, Mikros nein | y | 
+## Tagesverlauf
+99. Zeitleiste nach Stunden | 2 | Vorhanden, eigene Darstellung | g | 
+100. Stundenbereich, leere Stunden | 2 | Vorhanden, eigene Darstellung | g | 
+101. Links-/Rechtshänder | 3 | Ja | r | 
+102. „+“ neben der Stunde | 2 | Vorhanden, eigene Darstellung | g | 
+103. Genaue Uhrzeit oder nur Stunde | 2 | Vorhanden, eigene Darstellung | g | 
+104. Wochen-Leiste oben, einstellbar | 3 | Immer sichtbar, nicht einstellbar | y | 
+105. Einträge in andere Stunde verschieben | 2 | Vorhanden, eigene Darstellung | g | 
+106. Kachel-Gestaltung mit Live-Vorschau | 3 | Ja | r | 
+107. Details je Lebensmittel ein-/ausblenden | 3 | Ja | r | 
+108. Menge ändern, Werte ansehen, löschen | 3 | Zahlen änderbar, aber keine Menge/Portion, die alles mitrechnet | y | 
+109. Kopieren (Eintrag, Stunde, Tag, Mehrfach) | 3 | Nur ein Eintrag, nur auf „jetzt“ | y | 
+110. Einfügen auf Datum/mehrere Tage | 3 | Ja | r | 
+111. Vergangene Tage ansehen/nachtragen, wischen | 2 | Vorhanden, eigene Darstellung | g | 
+112. Künftige Tage vorab eintragen | 3 | Ja (Wochenplan zeigt schon Gerichte vorab) | r | 
+113. Tagesnotiz | 3 | Ja | r | 
+114. Fastentag markieren | 2 | Vorhanden, eigene Darstellung | g | 
+115. Tag als unvollständig markieren | 2 | Vorhanden, eigene Darstellung | g | 
+## Verbrauch & Trend
+116. Mitlaufende Verbrauchs-Schätzung | 2 | Vorhanden, eigene Darstellung | g | 
+117. Verbrauchs-Diagramm | 2 | Vorhanden, eigene Darstellung | g | 
+118. Geglätteter Gewichtstrend | 2 | Vorhanden, eigene Darstellung | g | 
+119. Neuer Trend mit wählbarer Basis | 3 | Ja | r | 
+120. Veränderung kg/Woche | 2 | Vorhanden, eigene Darstellung | g | 
+121. Schritte berücksichtigen | 3 | Ja (HealthKit-Schritte) | r | 
+122. Ziel vorausdenken | 3 | Ja | r | 
+123. Start-Schätzung/Startdatum von Hand | 3 | Ja | r | 
+124. Verbrauch fest statt mitlaufend | 3 | Nur über Programmstil | y | 
+125. Version des Rechenverfahrens | 3 | Ja (unwichtig) | r | 
+126. Keine Strafe für Lücken/Überschreiten | 2 | Vorhanden, eigene Darstellung | g | 
+## Ziele & Programm
+127. Drei Programm-Arten | 2 | Vorhanden, eigene Darstellung | g | 
+128. Programm-Art wechseln ohne Datenverlust | 2 | Vorhanden, eigene Darstellung | g | 
+129. Wochen-Kalorienbudget | 3 | Ja | r | 
+130. Makro-Ziele je Wochentag | 2 | Vorhanden, eigene Darstellung | g | 
+131. Ziel ändern, Tempo fein, frühere Ziele | 3 | Zielgewicht/Tempo nur über neuen Fragebogen, keine Ziel-Historie | y | 
+132. Tempo-Empfehlung überstimmbar | 3 | Kcal frei, Tempo selbst nicht | y | 
+133. Makro-Programm erstellen/bearbeiten | 2 | Vorhanden, eigene Darstellung | g | 
+134. Voraussichtliches Zieldatum | 2 | Vorhanden, eigene Darstellung | g | 
+135. Zielfortschritt (Wasserfall je Woche) | 3 | Prozent + Etappen, kein Wochen-Diagramm | y | 
+136. Refeeds/Carb-Cycling über Ziele | 2 | Vorhanden, eigene Darstellung | g | 
+## Wochen-Check-in
+137. Wöchentlicher Vorschlag, annehmen/ablehnen | 2 | Vorhanden, eigene Darstellung | g | 
+138. Countdown, früher, Wochentag ändern | 3 | Countdown ja; Wochentag/früher nein | y | 
+139. Baustein Lücken | 2 | Vorhanden, eigene Darstellung | g | 
+140. Baustein Wiegen | 3 | Zeigt Waage, kein direktes Eintragen im Abgleich | y | 
+141. Baustein Fasten (leere Tage klären) | 3 | Nur für gestern bzw. von Hand, nicht im Abgleich | y | 
+142. Baustein Pause | 3 | Ja | r | 
+143. Baustein Programm-Update | 2 | Vorhanden, eigene Darstellung | g | 
+144. Bausteine abschalten, Schnell-Check-in | 3 | Ja | r | 
+## Auswertungen
+145. Zeiträume 3/7/14/30/90+ Tage | 2 | Vorhanden, eigene Darstellung | g | 
+146. Zusammenfassung Tag/Woche/Monat | 3 | Keine Gruppierung nach Woche/Monat | y | 
+147. Vollbild, Zoom, Werte per Tippen | 3 | Kein Zoom, kein Antippen einzelner Werte | y | 
+148. Energiebilanz beliebige Zeiträume | 2 | Vorhanden, eigene Darstellung | g | 
+149. Wochen-/Monats-/Langzeit-Schnitte | 2 | Vorhanden, eigene Darstellung | g | 
+150. Ernährungsdaten-Verwaltung (Tabelle) | 3 | Keine Tabelle aller Tage | y | 
+151. Jahresrückblick | 3 | Lokal aus Tagebuch rechnen | r | Braucht von der Sache her einen Server: Entscheidung Niels
+## Gewohnheiten
+152. Gewohnheits-Kalender, Tag antippen | 3 | Antippen zum Nachtragen fehlt | y | 
+153. Serien je Bereich, Jahresansicht | 3 | Nur Tagebuch-Serie, keine Jahresansicht | y | 
+154. Kacheln Waage/Ernährung mit Woche | 2 | Vorhanden, eigene Darstellung | g | 
+155. Mini-Spiel als Belohnung | 3 | Abzeichen statt Spiel | y | 
+## Körper
+156. Gewicht eintragen, ändern, löschen | 3 | Nur eintragen; ändern/löschen fehlt; ja (wichtig) | y | 
+157. Körperfett eintragen, Vergleichsbild | 3 | Ja | r | 
+158. 24 Umfangsmaße | 3 | 4 Maße (Arm, Brust, Taille, Oberschenkel) | y | 
+159. Verfolgte Maße/Fotos wählen | 3 | Ja | r | 
+160. Verlauf je Maß | 3 | Nur Differenz, kein Diagramm | y | 
+161. Ganzkörper-Seite je Tag | 3 | Ja | r | 
+162. Maße zweier Tage vergleichen | 3 | Tage nicht wählbar | y | 
+163. Fortschrittsfotos aus drei Winkeln, Galerie | 3 | Ein Winkel, aus Mediathek | y | 
+164. Vorher-nachher-Bild erstellen und teilen | 3 | Kein Bild erzeugen/teilen | y | 
+165. Tipps für Fotos/Messungen | 2 | Vorhanden, eigene Darstellung | g | 
+166. Periode tageweise eintragen | 3 | Ja (lokal; heikle Gesundheitsdaten, nur auf dem iPhone) | r | 
+167. Schrittzahl anzeigen | 3 | Ja (HealthKit) | r | 
+## Verbindungen
+168. Apple Health beidseitig, Ernährung einlesen | 3 | Nur Gewicht lesen auf Tipp; nichts schreiben | y | 
+169. Datenquelle je Datenart wählen | 3 | Ja | r | 
+170. Vorrang eigene Eingabe vor Import | 3 | Ja (erst mit Import nötig) | r | 
+171. Abgleich von Hand anstoßen | 3 | Nur Gewicht | y | 
+172. Uhr-Verbrauch bewusst nicht nutzen | 2 | Vorhanden, eigene Darstellung | g | 
+173. Austausch mit Trainings-App | 3 | Setzt eigene Trainings-App voraus; über Apple Health lokal möglich | r | Braucht von der Sache her einen Server: Entscheidung Niels
+## Einheiten & Sprache
+174. Metrisch oder imperial | 3 | Ja | r | 
+175. Mehrere Sprachen | 3 | Deutsch + Englisch | y | 
+176. Hell/Dunkel | 2 | Vorhanden, eigene Darstellung | g | 
+177. iPad/Mac, Querformat | 3 | Ja | r | 
+## Daten
+178. Export schnell (eine Tabelle, Zeitraum) | 3 | Ohne Trend, Verbrauch, Ziele | y | 
+179. Export genau (Tabellen je Datenart) | 3 | Keine eigenen Tabellen für Maße, Fotos, Ziele | y | 
+180. Konto und alle Daten löschen | 2 | Vorhanden, eigene Darstellung | g | 
+181. Synchronisieren über Geräte | 3 | Bewusst kein Server; lokale Ersatzlösung: Sicherung als Datei oder privates iCloud des Nutzers | r | Braucht von der Sache her einen Server: Entscheidung Niels
+## Bedienung
+182. Werkzeugleiste mit Stilen | 3 | Ein fester Stil | y | 
+183. Kürzel-Blatt 1–14 Aktionen | 3 | Ja | r | 
+184. Leiste blendet beim Scrollen aus | 3 | Ja | r | 
+185. Langdruck aufs App-Symbol | 3 | Ja (UIApplicationShortcutItems) | r | 
+## Widgets
+186. Home-Widgets, einstellbar | 3 | Ein kleines Widget, nicht einstellbar | y | 
+187. Sperrbildschirm-Widgets | 2 | Vorhanden, eigene Darstellung | g | 
+## Apple Watch
+188. Essen auf der Uhr erfassen | 3 | Ja ohne KI (Favoriten, Zahlen); KI per Sprache nur mit Server | r | Braucht von der Sache her einen Server: Entscheidung Niels
+189. Favoriten/Rezepte auf der Uhr | 3 | Ja | r | 
+190. Portion ändern, kopieren auf der Uhr | 3 | Ja | r | 
+191. Tagesverlauf auf der Uhr | 3 | Ja | r | 
+192. Komplikationen | 3 | Ja (aus Widget ableitbar) | r | 
+193. Gewicht auf der Uhr | 3 | Ja | r | 
+## Hinweise
+194. Check-in-Hinweis in der App | 2 | Vorhanden, eigene Darstellung | g | 
+## Konto & Abo
+195. Abo monatlich/halbjährlich/jährlich, Paket | 3 | Kein Halbjahr, kein Paket | y | 
+196. Abo verwalten, Erstattung | 3 | Über die Abo-Seite von Apple, kein Knopf in der App; ja (manageSubscriptionsSheet) | y | 
+197. E-Mail/Passwort ändern, abmelden | 3 | Entfällt ohne Konto | r | Braucht von der Sache her einen Server: Entscheidung Niels
+## Hilfe
+198. Wissensdatenbank | 3 | Kurz, keine Artikel-Sammlung | y | 
+199. E-Mail-Hilfe, Fehler, Wünsche, Roadmap | 3 | Nur Support-Link | y | 
+200. Gemeinschaft | 3 | Nur mit Server / externe Gruppe | r | Braucht von der Sache her einen Server: Entscheidung Niels
+201. Newsletter, Fachartikel | 3 | Nur mit Server / Webseite | r | Braucht von der Sache her einen Server: Entscheidung Niels
+## Datenschutz
+202. Werbefrei, keine Datenweitergabe | 2 | Vorhanden, eigene Darstellung | g | 
+
+@widerspruch Alle Funktionen von MacroFactor gegen „kein Konto, nichts auf Servern“: Fast alles lässt sich auf dem iPhone bauen. Wenige Punkte (gemeinsame Lebensmittel-Liste füllen, Abgleich zwischen Geräten, Hilfe-Bot) brauchen einen Server; dafür gibt es Ersatz ohne Konto, oder Niels entscheidet eine Ausnahme.
+@widerspruch Voller Umfang gegen Übersicht: Nichts wird gestrichen. Vorne bleibt es bei Foto, Ergebnis, fertig; die Tiefe liegt eine Ebene dahinter, und der Wegweiser zeigt den roten Faden.

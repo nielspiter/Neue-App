@@ -6,6 +6,7 @@ unserer App und der Stand der Umsetzung. Daten in `daten/<App>.txt`, erzeugt mit
 | App | Verglichen mit | Umgesetzt | Gebaut, Test offen | Teilweise | Geplant | Neu aufgenommen | Bewusst nicht |
 |---|---|---|---|---|---|---|---|
 | [GainPlate](GainPlate.md) | BULKR, BulkMate, MacroFactor, Yazio, Cal AI | 45 | 22 | 16 | 7 | 14 | 5 |
+| [GainPlate: alle Funktionen von MacroFactor](GainPlate-MacroFactor.md) | MacroFactor | 0 | 56 | 68 | 0 | 77 | 1 |
 | [Wiederwert](Wiederwert.md) | Postfast, Vendly, VintSnap, Underpriced, ThriftAI | 24 | 9 | 30 | 2 | 9 | 15 |
 | [Rotstift](Rotstift.md) | GradeUp, ZipGrade, teachify, Korektly, Rotfeder | 31 | 5 | 3 | 2 | 3 | 3 |
 | [Bauchgefühl](Bauchgefuehl.md) | MamaCheck, Pregnancy Safe Food, SafeMom, PregnancyPlate, Prenascan | 30 | 6 | 7 | 4 | 2 | 4 |

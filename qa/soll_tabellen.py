@@ -35,7 +35,7 @@ STATUS = {
 }
 ORDER = "ugyorx"
 DOTS = {"3": "●●●", "2": "●●", "1": "●", "0": "–", "?": "k. A."}
-FIRST = ["GainPlate", "Wiederwert", "Rotstift"]
+FIRST = ["GainPlate", "GainPlate-MacroFactor", "Wiederwert", "Rotstift"]
 
 
 def parse(path):
@@ -186,7 +186,7 @@ def render_html(apps):
     h.append(f'<header class="stack"><h1>Soll-Tabellen: unsere Apps gegen die Branchenführer</h1>'
              f'<p>Je App eine Tabelle. Links stehen die Merkmale, geordnet nach Kategorie und Unterkategorie. '
              f'Daneben die besten Apps der Nische, dann das Soll-Konzept unserer App und rechts in Farbe, wie weit wir sind. '
-             f'Stand {e(stand)}, {len(apps)} von 27 Apps.</p>'
+             f'Stand {e(stand)}, {len(apps)} Tabellen für 27 Apps.</p>'
              '<p class="muted">Grenze der Prüfung: Keine fremde App wurde installiert. Die Urteile stammen aus Store-Texten, '
              'Store-Bildern, Versionshinweisen und Nutzer-Bewertungen. „k. A.“ heißt: dazu gibt es keinen Beleg. '
              'Unser Status ist am Code und an den Berichten des unabhängigen Prüfers abgelesen.</p>'
