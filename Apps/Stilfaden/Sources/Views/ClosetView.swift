@@ -68,6 +68,10 @@ struct ClosetView: View {
             .sheet(isPresented: $showManual) { ManualGarmentView() }
             .sheet(isPresented: $showBuild) { BuildOutfitView() }
             .fullScreenCover(isPresented: $showSeries) { SeriesCaptureView() }
+            .onAppear {
+                // Nur für automatische Bildschirmfotos (`-shotSeries YES`).
+                if UserDefaults.standard.bool(forKey: "shotSeries") { showSeries = true }
+            }
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Menu {

@@ -105,7 +105,7 @@ enum Wardrobe {
         let striped = add(de ? "Gestreiftes Langarmshirt" : "Striped long-sleeve tee", .top, de ? "Schwarz/Weiß" : "Black/white", "#2B2B2B", 2, .light, [.casual, .outdoor], price: 25, wears: 31, lastDays: 1.5, addedDays: 300, photo: "demo-shirt-streifen")
         add(de ? "Bordeaux-Seidentop" : "Burgundy silk top", .top, "Bordeaux", "#6E1F33", 4, .light, [.date, .festive], price: 79, wears: 2, lastDays: 120, addedDays: 160)
         let darkJeans = add(de ? "Dunkle Straight-Jeans" : "Dark straight jeans", .bottom, de ? "Dunkelblau" : "Dark blue", "#1F2A44", 2, .medium, [.casual, .date, .outdoor], price: 89, wears: 46, lastDays: 1.5, addedDays: 400)
-        add(de ? "Dunkelgrüne Bundfaltenhose" : "Dark green pleated trousers", .bottom, de ? "Dunkelgrün" : "Dark green", "#1F3A2E", 4, .medium, [.work, .date], price: 69, wears: 11, lastDays: 6, addedDays: 150, photo: "demo-hose-dunkelgruen")
+        let greenTrousers = add(de ? "Dunkelgrüne Bundfaltenhose" : "Dark green pleated trousers", .bottom, de ? "Dunkelgrün" : "Dark green", "#1F3A2E", 4, .medium, [.work, .date], price: 69, wears: 11, lastDays: 6, addedDays: 150, photo: "demo-hose-dunkelgruen")
         add(de ? "Schwarzes Midikleid" : "Black midi dress", .dress, de ? "Schwarz" : "Black", "#1B1B1D", 4, .light, [.festive, .date, .work], price: 95, wears: 5, lastDays: 95, addedDays: 220, photo: "demo-kleid-schwarz")
         let sneakers = add(de ? "Weiße Sneaker" : "White sneakers", .shoes, de ? "Weiß" : "White", "#F2F2F0", 2, .medium, [.casual, .work, .date], price: 110, wears: 58, lastDays: 1.5, addedDays: 380, photo: "demo-sneaker-weiss")
         let loafers = add(de ? "Braune Loafer" : "Brown loafers", .shoes, de ? "Braun" : "Brown", "#5A3A25", 4, .medium, [.work, .date, .festive], price: 129, wears: 14, lastDays: 6, addedDays: 210)
@@ -116,7 +116,7 @@ enum Wardrobe {
         add(de ? "Senfgelber Schal" : "Mustard scarf", .accessory, de ? "Senf" : "Mustard", "#D1A23A", 2, .warm, [.casual, .outdoor], price: nil, wears: 0, lastDays: nil, addedDays: 60, check: true)
 
         // Eine selbst gebaute Kombi („Deine Kombi“).
-        OwnOutfits.add([blouse.uid, trousers.uid, loafers.uid])
+        OwnOutfits.add([striped.uid, greenTrousers.uid, sneakers.uid])
 
         // Eine Woche "getragen" für Serie und Verlauf.
         for offset in 1...4 {

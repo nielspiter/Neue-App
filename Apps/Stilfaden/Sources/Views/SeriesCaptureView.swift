@@ -17,6 +17,8 @@ struct SeriesCaptureView: View {
     @State private var working = 0
     @State private var picks: [PhotosPickerItem] = []
     @State private var shutter = 0
+    /// Die letzten Aufnahmen als kleine Vorschau (freigestellt, sobald fertig).
+    @State private var recent: [UIImage] = []
 
     private var hasCamera: Bool { UIImagePickerController.isSourceTypeAvailable(.camera) }
 
@@ -48,6 +50,14 @@ struct SeriesCaptureView: View {
                 picks = []
             }
         }
+        .onAppear {
+            // Nur für automatische Bildschirmfotos (`-shotSeries YES`): zwei freie Beispielfotos wie aufgenommen.
+            guard UserDefaults.standard.bool(forKey: "shotSeries"), added == 0, working == 0 else { return }
+            for name in ["demo-shirt-streifen", "demo-sneaker-weiss"] {
+                if let url = Bundle.main.url(forResource: name, withExtension: "jpg"),
+                   let data = try? Data(contentsOf: url), let image = UIImage(data: data) { handle(image) }
+            }
+        }
         .onDisappear {
             if added > 0 { Wardrobe.evaluate(context: context, badges: badges) }
         }
@@ -75,6 +85,20 @@ struct SeriesCaptureView: View {
 
     private var controls: some View {
         VStack(spacing: 14) {
+            if !recent.isEmpty {
+                HStack(spacing: 8) {
+                    ForEach(Array(recent.enumerated()), id: \.offset) { _, image in
+                        Image(uiImage: image).resizable().scaledToFill()
+                            .frame(width: 58, height: 72)
+                            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                            .overlay(alignment: .bottomTrailing) {
+                                Image(systemName: "checkmark.circle.fill").font(.caption).foregroundStyle(theme.accent)
+                                    .background(Circle().fill(.white)).padding(3)
+                            }
+                    }
+                }
+                .transition(.opacity)
+            }
             Text(T("series.hint")).font(theme.font(.footnote)).foregroundStyle(.white.opacity(0.85))
                 .multilineTextAlignment(.center).padding(.horizontal, 24)
             ScrollView(.horizontal, showsIndicators: false) {
@@ -143,6 +167,9 @@ struct SeriesCaptureView: View {
             garment.needsCheck = true
             context.insert(garment)
             try? context.save()
+            if let data = result.0, let thumb = UIImage(data: data) {
+                withAnimation(.snappy) { recent = Array(([thumb] + recent).prefix(4)) }
+            }
             working -= 1
             added += 1
         }
