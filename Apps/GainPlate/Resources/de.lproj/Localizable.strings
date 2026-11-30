@@ -19,7 +19,7 @@
 
 /* Fragebogen */
 "q.welcome.title" = "Essen fotografieren. Sehen, was heute noch fehlt.";
-"q.welcome.sub" = "So sieht ein Ergebnis in GainPlate aus:";
+"q.welcome.sub" = "Ein Beispiel-Ergebnis aus GainPlate:";
 "q.goal.title" = "Was ist dein Ziel?";
 "q.goal.muscle" = "Muskeln aufbauen";
 "q.goal.muscle.sub" = "Langsam zunehmen, möglichst viel davon Muskeln";
@@ -71,7 +71,7 @@
 "plan.title" = "Dein Plan ist fertig";
 "plan.subtitle" = "Wenn dein Gewicht so steigt wie geplant, wärst du etwa im %2$@ bei %1$@ kg. Das ist eine Rechnung, keine Zusage: Körper halten sich nicht an Pläne.";
 "plan.daily" = "Dein Tagesziel";
-"plan.path" = "Etwa %@ kg pro Woche: langsam genug für Muskeln statt nur Fett";
+"plan.path" = "Dein gewähltes Tempo: etwa %@ kg pro Woche";
 "plan.weeks" = "Rund %d Wochen bis zum Ziel. Wir passen den Weg an, wenn du dein Gewicht einträgst.";
 "plan.cta" = "Los geht's";
 "safety.title" = "Wir möchten, dass es dir gut geht";
@@ -80,9 +80,8 @@
 "safety.help" = "Hilfe-Adressen ansehen";
 
 /* Bezahlseite */
-"paywall.headline" = "Jede Mahlzeit schätzen, ohne zu rechnen";
-"paywall.headline.plan" = "Jede Mahlzeit schätzen, für dein Ziel %1$@ kg";
-"paywall.sub" = "Mit dem Abo schätzt du so oft du willst.";
+"paywall.headline" = "Mahlzeiten per Foto oder Text schätzen";
+"paywall.sub" = "Tagebuch, Plan, Einkauf und Export bleiben kostenlos";
 "paywall.b.scans" = "Unbegrenzt Essen fotografieren und schätzen";
 "paywall.b.tips" = "Zu jeder Mahlzeit ein Tipp, wie du leicht mehr isst";
 
@@ -99,8 +98,8 @@
 
 /* Ergebnis */
 "result.name" = "Name der Mahlzeit";
-"result.portion" = "Portion anpassen";
-"result.portion.hint" = "Hast du mehr oder weniger gegessen? Verschiebe den Regler.";
+"result.portion" = "Portion";
+"result.portion.hint" = "Mehr oder weniger gegessen? Verschiebe den Regler. Die Werte bleiben eine Schätzung.";
 "result.tip" = "Tipp für mehr";
 "result.items" = "Erkannt";
 "result.save" = "Zum Tagebuch hinzufügen";
@@ -178,7 +177,7 @@
 "profile.pace" = "Tempo";
 "profile.paceValue" = "%@ kg pro Woche";
 "profile.redo" = "Plan neu erstellen";
-"profile.reminders" = "Erinnerungen";
+"profile.reminders" = "Erinnerungen und Daten";
 "profile.rem.meals" = "Mittag- und Abendessen";
 "profile.rem.weight" = "Wöchentlich wiegen (Montag)";
 "profile.reminders.footer" = "Nur kurze, hilfreiche Erinnerungen. Du kannst sie jederzeit ausschalten.";
@@ -245,12 +244,10 @@
 
 /* Eigene Wortlaute für Kern-Texte (Zustimmung, Datenschutz-Satz an der Kamera) */
 "kern.consent.title" = "Bevor du deinen ersten Teller fotografierst";
-"kern.consent.send.title" = "Das Essensfoto schätzt %@ für dich";
-"kern.consent.send.detail" = "Es geht verschlüsselt nur für diese Schätzung hinaus. Wir speichern es nicht, es wird nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Ort und Kameradaten bleiben weg.";
-"kern.consent.local.title" = "Plan, Tagebuch und Gewicht bleiben bei dir";
-"kern.consent.local.detail" = "Alles liegt nur auf diesem iPhone, ohne Konto.";
-"kern.consent.control.title" = "Jederzeit änderbar";
-"kern.consent.control.detail" = "Im Profil kannst du die Zustimmung zurücknehmen.";
+"kern.consent.send.title" = "Zur Schätzung senden wir das Essensfoto oder deinen Text und gerundete offene Tageswerte";
+"kern.consent.send.detail" = "Offene Tageswerte heißt: wie viele kcal und Gramm Eiweiß dir heute noch fehlen, auf ganze Zahlen gerundet. Verschlüsselt, ohne Ort und Kameradaten. Gewicht, Alter und Ziel gehen nicht mit.";
+"kern.consent.local.title" = "Tagebuch, Gewicht und Körperfotos bleiben auf dem iPhone";
+"kern.consent.local.detail" = "Ohne Konto. Die Zustimmung nimmst du jederzeit im Profil zurück.";
 "kern.consent.agree" = "Passt, Teller fotografieren";
 "kern.capture.private" = "Essensfoto nur für die Schätzung: von uns nicht gespeichert, nicht zum Training. Tagebuch bleibt auf dem iPhone.";
 "export.button" = "Tagebuch als Tabelle exportieren";
@@ -294,7 +291,7 @@
 "text.error" = "Das hat gerade nicht geklappt. Prüf die Verbindung und versuch es noch einmal.";
 "text.notFood" = "Darin konnten wir kein Essen oder Getränk erkennen. Schreib zum Beispiel „Schüssel Nudeln mit Pesto“.";
 "text.check" = "Nur aus deinem Text geschätzt, ohne Foto ungenauer. Mengen nennen hilft.";
-"text.footer" = "Zur Schätzung geht nur dieser Text hinaus, kein Foto. Zählt wie eine Foto-Auswertung.";
+"text.footer" = "Zur Schätzung gehen dein Text und gerundete offene Tageswerte hinaus, kein Foto. Zählt wie eine Foto-Auswertung.";
 "paywall.b.text" = "Unbegrenzt per Text beschreiben statt fotografieren";
 "paywall.b.range" = "Bei jeder Schätzung Spanne, Fett-Frage und Korrektur";
 "paywall.free" = "Immer gratis, auch ohne Abo: Tagebuch, Ziele, Fortschritt, Wochen-Abgleich, Erinnerungen und Export.";
@@ -372,7 +369,7 @@
 "food.servings2" = "2 Portionen";
 "food.portion" = "Menge wählen";
 "food.source" = "Nährwerte laut Packung, Quelle Open Food Facts (ODbL). Auf dem iPhone auf die Menge umgerechnet.";
-"result.wide" = "Breite Spanne: Gezählt wird der wahrscheinlichste Wert, %d kcal; im Tagebuch bleibt die Spanne sichtbar. Genauer wird es mit der Fett-Frage, mit „Etwas stimmt nicht?“ oder wenn du Zutaten über die Suche einträgst.";
+"result.wide" = "Breite Spanne: Fürs Tagebuch zählt der Schätzwert, ca. %d kcal; die Spanne bleibt sichtbar. Genauer wird es mit der Fett-Frage, mit „Etwas stimmt nicht?“ oder wenn du Zutaten über die Suche einträgst.";
 
 /* Herkunft und Spanne überall gleich (29.11.) */
 "kcal.span" = "%1$@–%2$@ kcal";
@@ -390,7 +387,7 @@
 "diary.missing" = "%1$@ kcal unter Ziel (%2$d %% geschafft)";
 "detail.origin" = "Herkunft";
 "detail.span" = "Spanne";
-"detail.origin.estimate" = "Gezählt wird der wahrscheinlichste Wert. Trägst du unten eine eigene Kalorienzahl ein, gilt sie als von dir bestätigt und erscheint überall ohne Spanne.";
+"detail.origin.estimate" = "Fürs Tagebuch zählt der Schätzwert. Trägst du unten eine eigene Kalorienzahl ein, gilt sie als von dir bestätigt und erscheint überall ohne Spanne.";
 "detail.origin.fixed" = "Feste Zahl: von der Packung, aus der festen GainPlate-Liste oder von dir.";
 "today.span" = "Darin sind Schätzungen: Der Tag liegt zwischen %1$@ und %2$@ kcal.";
 "today.scanMeal" = "Mahlzeit fotografieren";
@@ -399,9 +396,9 @@
 "export.col.high" = "kcal bis";
 "export.col.origin" = "Herkunft";
 "q.welcome.l1" = "Gegrillte Hähnchenschenkel: 560–940 kcal";
-"q.welcome.l1.d" = "72 g Eiweiß · Mittel sicher, weil man das Fett in Haut und Marinade auf dem Foto schlecht sieht.";
+"q.welcome.l1.d" = "ca. 72 g Eiweiß · Mittel sicher, weil man das Fett in Haut und Marinade auf dem Foto schlecht sieht.";
 "q.welcome.l2" = "Ins Tagebuch mit Spanne";
-"q.welcome.l2.d" = "Gezählt wird der wahrscheinlichste Wert, 750 kcal. Die Spanne bleibt sichtbar, bis du die Zahl bestätigst.";
+"q.welcome.l2.d" = "Fürs Tagebuch zählt der Schätzwert, ca. 750 kcal. Die Spanne bleibt sichtbar, bis du die Zahl bestätigst.";
 "q.welcome.l3" = "Packung? Strichcode scannen";
 "q.welcome.l3.d" = "Dann gelten die Werte von der Packung, ganz ohne Schätzung.";
 "q.welcome.foot" = "3 Fotos gratis · kein Konto · Plan, Tagebuch und Gewicht speichert nur dein iPhone; Fotos gehen nur zur Schätzung kurz hinaus";
@@ -409,7 +406,7 @@
 
 /* Urteil Runde 1 (29.11.) */
 "result.protein.caption" = "Eiweiß, geschätzt";
-"result.counted" = "Gezählt werden %1$@ kcal und %2$@ g Eiweiß";
+"result.counted" = "Fürs Tagebuch: ca. %1$@ kcal · ca. %2$@ g Eiweiß";
 "today.kcalOf" = "von %@ kcal gegessen";
 "frequent.info" = "Wie „Oft gegessen“ entsteht";
 "diary.missingSpan" = "Bis zum Ziel fehlen noch %1$@ bis %2$@ kcal.";
@@ -423,7 +420,7 @@
 "rem.ask" = "Soll GainPlate dich mittags und abends ans Eintragen erinnern?";
 "rem.ask.yes" = "Ja, erinnern";
 "rem.ask.no" = "Nein, danke";
-"text.consent.short" = "Nur dieser Text geht zur Schätzung an den KI-Dienst OpenAI; wir speichern ihn nicht.";
+"text.consent.short" = "Tagebuch, Gewicht und Körperfotos bleiben auf dem iPhone. Zur Schätzung senden wir das Essensfoto oder deinen Text und gerundete offene Tageswerte über unseren Vermittler an OpenAI.";
 "text.consent.more" = "Genauer";
 /* Fortschrittsfotos */
 "photos.title" = "Fortschrittsfotos";
@@ -544,3 +541,24 @@
 "fill.cheesecubes" = "Käsewürfel";
 "fill.cream" = "Schuss Sahne in Soße, Suppe oder Kaffee";
 "origin.label" = "Vom Etikett gelesen, bitte Werte prüfen";
+
+/* Ergebnis, Zustimmung, Abgleich (30.11.) */
+"kern.consent.who.title" = "Über unseren Vermittler an %@";
+"kern.consent.who.detail" = "Wir und der Vermittler speichern nichts davon. Nach seinen Bedingungen nutzt %@ Anfragen nicht zum Training und kann sie kurz vorhalten, um Missbrauch zu erkennen.";
+"kern.consent.details" = "Pro Schätzung gehen hinaus: das Essensfoto (höchstens 1280 Pixel, ohne Ort und Kameradaten) oder dein Text (höchstens 200 Zeichen), gerundete offene kcal und Eiweiß, deine freiwillige Beschreibung oder Ergänzung, Sprache und Region, ein fester App-Schlüssel und eine zufällige Geräte-Kennung ohne Bezug zu deiner Person (nur gegen zu viele Anfragen). Empfänger: unser Vermittler (Cloudflare, speichert nichts), dann der KI-Dienst. Zweck: nur diese Schätzung. Die Suche nach Produkten und Strichcodes fragt getrennt Open Food Facts, ohne Foto und ohne Geräte-Kennung.";
+"kern.consent.decline" = "Nein, ohne Foto eintragen";
+"kern.consent.fine" = "Ohne Zustimmung geht nichts hinaus. Eintragen kannst du trotzdem: mit Suche, Strichcode oder eigenen Zahlen.";
+"kern.failure.notCounted" = "Dieser Versuch zählt nicht als Schätzung. Ohne KI trägst du die Mahlzeit nach dem Schließen unter „Ohne Foto“ ein.";
+"fat.unknown" = "Weiß ich nicht";
+"result.portion.of" = "%@ die fotografierte Portion";
+"result.portion.reset" = "Zurück auf 1 Portion";
+"weekly.compare" = "Bisheriges Ziel %1$@ kcal → vorgeschlagenes Ziel %2$@ kcal";
+"weekly.basis" = "Zeitraum %1$@ bis %2$@: %3$@ Wiegungen, an %4$@ von %5$@ Tagen Essen eingetragen.";
+"weekly.gaps" = "Zu wenige Tage eingetragen, um das Ziel sicher anzupassen.";
+"weekly.gaps.d" = "Eingetragen an %1$@ von %2$@ Tagen, nötig sind mindestens %3$@. Sonst wüsste GainPlate nicht, ob du dein bisheriges Ziel gegessen hast. Dein Ziel bleibt, wie es ist.";
+"chart.plan" = "Plan";
+"progress.chart.recent" = "Letzte 4 Wochen: Punkte sind deine Wiegungen, die Linie ist der geglättete Trend.";
+"progress.chart.plan.d" = "Gestrichelt: der Plan als gerade Linie vom Start zum Ziel. Das ist eine Rechnung, keine Vorhersage.";
+"progress.chart.empty" = "Trag dein Gewicht mindestens zweimal ein, dann siehst du hier die letzten 4 Wochen.";
+"progress.plan.show" = "Plan ansehen";
+"progress.plan.hide" = "Plan ausblenden";

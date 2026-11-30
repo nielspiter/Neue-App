@@ -15,7 +15,8 @@ struct ProfileScreen: View {
 
     var body: some View {
         NavigationStack {
-            CoreSettingsView(onDeleteAllData: deleteAll) {
+            // Eigene Abschnitte zuerst (Ziele, Erinnerungen und Daten), das Abo danach (Urteil Astra 2, Punkt 9).
+            CoreSettingsView(appSectionFirst: true, onDeleteAllData: deleteAll) {
                 goalsSection
                 remindersSection
                 exportSection

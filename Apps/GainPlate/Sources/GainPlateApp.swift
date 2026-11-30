@@ -12,7 +12,7 @@ struct GainPlateApp: App {
         let demo = Bundle.main.url(forResource: "DemoMeal", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
         let store = PlanStore()
         _planStore = State(initialValue: store)
-        _core = State(initialValue: CoreServices(config: Recipe.config, paywall: Recipe.paywall(plan: store.plan), demoResult: demo))
+        _core = State(initialValue: CoreServices(config: Recipe.config, paywall: Recipe.paywall(), demoResult: demo))
     }
 
     var body: some Scene {
@@ -20,9 +20,7 @@ struct GainPlateApp: App {
             CoreRoot(
                 questions: Recipe.questions,
                 onAnswers: { answers in
-                    let plan = GainPlan.make(from: answers)
-                    planStore.plan = plan
-                    core.paywall = Recipe.paywall(plan: plan)
+                    planStore.plan = GainPlan.make(from: answers)
                 },
                 plan: { _, next in
                     // Nach dem Plan sofort das erste Foto: Ergebnis zuerst, Bezahlseite erst nach den Gratis-Fotos.

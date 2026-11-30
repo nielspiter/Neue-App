@@ -50,27 +50,29 @@ enum Recipe {
         showsEatingDisorderHelp: true,
         showsMedicalDisclaimer: true,
         texts: [
+            // Zustimmung: genau sagen, was hinausgeht (Urteil Astra 2, Punkt 5). Schlüssel wie im Kern (`AIConsentView`).
             "consent.title": T("kern.consent.title"),
-            "consent.send.title": T("kern.consent.send.title"),
-            "consent.send.detail": T("kern.consent.send.detail"),
-            "consent.local.title": T("kern.consent.local.title"),
-            "consent.local.detail": T("kern.consent.local.detail"),
-            "consent.control.title": T("kern.consent.control.title"),
-            "consent.control.detail": T("kern.consent.control.detail"),
+            "consent.what.title": T("kern.consent.send.title"),
+            "consent.what.lead": T("kern.consent.send.detail"),
+            "consent.who.title": T("kern.consent.who.title"),
+            "consent.who.lead": T("kern.consent.who.detail"),
+            "consent.stays.title": T("kern.consent.local.title"),
+            "consent.stays.lead": T("kern.consent.local.detail"),
+            "consent.details.text": T("kern.consent.details"),
             "consent.agree": T("kern.consent.agree"),
+            // Ablehnen führt in GainPlate zu „Schnell eintragen“ (Suche, Strichcode, eigene Zahlen), siehe `RootView`.
+            "consent.decline": T("kern.consent.decline"),
+            "consent.fine": T("kern.consent.fine"),
+            // Nach einem Fehler: Hinweis auf den Weg ohne KI (der Kern zeigt Erneut versuchen, Neues Foto, Schließen).
+            "failure.notCounted": T("kern.failure.notCounted"),
             "capture.private": T("kern.capture.private")
         ]
     )
 
-    static func paywall(plan: GainPlan?) -> PaywallContent {
-        let headline: String
-        if let plan {
-            headline = T("paywall.headline.plan", plan.targetWeight.whole)
-        } else {
-            headline = T("paywall.headline")
-        }
-        return PaywallContent(
-            headline: headline,
+    /// Immer dieselbe sachliche Überschrift: kein Körperziel als Verkaufsargument (Urteil Astra 2, Punkt 10).
+    static func paywall() -> PaywallContent {
+        PaywallContent(
+            headline: T("paywall.headline"),
             subheadline: T("paywall.sub"),
             // Nur, was das Abo wirklich freischaltet (Gegenprüfung 29.11.): unbegrenzte Schätzungen. Freies steht im Hinweis.
             benefits: [

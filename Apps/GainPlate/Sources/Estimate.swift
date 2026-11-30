@@ -46,6 +46,12 @@ enum MealEstimate {
     /// Breite Spanne (oben fast doppelt so hoch wie unten): Dann sagt die App ausdrücklich, welcher Wert ins Tagebuch geht.
     static func isWide(low: Double, high: Double) -> Bool { low > 0 && high / low >= 1.9 }
 
+    /// Große Unsicherheit: gemischtes Gericht oder obere Grenze mindestens doppelt so hoch wie die untere.
+    /// Dann kommt die Rückfrage zum Fett vor dem Portionsregler (Urteil Astra 2, Punkt 4).
+    static func isVeryUnsure(low: Double, high: Double, mixedDish: Bool) -> Bool {
+        mixedDish || (low > 0 && high >= 2 * low)
+    }
+
     /// Spanne und angezeigte Stufe für eine Antwort der KI (Foto oder Text), gleiche Regel wie im Foto-Ergebnis.
     static func span(for analysis: MealAnalysis) -> (low: Double, high: Double, shown: Confidence) {
         let c = Confidence(analysis.confidence)
@@ -55,6 +61,30 @@ enum MealEstimate {
 
     /// Gespeichert und angezeigt wird der wahrscheinlichste Wert, auf 10 kcal gerundet (keine Scheingenauigkeit).
     static func rounded(_ kcal: Double) -> Double { (kcal / 10).rounded() * 10 }
+}
+
+/// Portion als Vielfaches der fotografierten Menge: „1½ ×“ statt „150 %“ (Urteil Astra 2, Punkt 4).
+enum PortionScale {
+    static let range: ClosedRange<Double> = 0.25...2.5
+    static let step = 0.25
+    /// Rastpunkte: halbe, ganze, anderthalbfache und doppelte Portion.
+    static let detents: [Double] = [0.5, 1, 1.5, 2]
+
+    /// Auf Viertel gerundet; liegt der Wert nahe an einem Rastpunkt, genau auf diesen.
+    static func snapped(_ value: Double) -> Double {
+        let clamped = min(max(value, range.lowerBound), range.upperBound)
+        if let near = detents.first(where: { abs($0 - clamped) <= 0.1 }) { return near }
+        return (clamped * 4).rounded() / 4
+    }
+
+    /// „½ ×“, „1 ×“, „1¼ ×“, „2½ ×“.
+    static func label(_ value: Double) -> String {
+        let quarters = max(Int((value * 4).rounded()), 0)
+        let whole = quarters / 4
+        let fraction = ["", "¼", "½", "¾"][quarters % 4]
+        let number = whole == 0 ? (fraction.isEmpty ? "0" : fraction) : "\(whole)\(fraction)"
+        return "\(number) ×"
+    }
 }
 
 /// Antwort auf „War Öl, Butter oder Soße dabei?“. Ein Esslöffel Öl hat rund 90 kcal und 10 g Fett.

@@ -37,7 +37,7 @@ struct TextEntrySection: View {
                 Text(T("text.consent.short")).font(.footnote).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 DisclosureGroup(T("text.consent.more")) {
-                    Text(T("kern.consent.send.detail")).font(.footnote).foregroundStyle(.secondary)
+                    Text(T("kern.consent.details")).font(.footnote).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .font(.footnote)

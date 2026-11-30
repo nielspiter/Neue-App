@@ -12,6 +12,9 @@ struct RootView: View {
     @State private var tab = "today"
     @State private var showScan = false
     @State private var showQuickAdd = false
+    /// Zustimmung zur KI abgelehnt: Nach dem Schließen gleich „Schnell eintragen“ öffnen (Suche, Strichcode,
+    /// eigene Zahlen), damit Ablehnen direkt zu den Wegen ohne KI führt (Urteil Astra 2, Punkt 5).
+    @State private var quickAddAfterScan = false
 
     private var todayTotals: Nutrients { meals.on(.now).totals }
 
@@ -37,7 +40,13 @@ struct RootView: View {
             onScan: { showScan = true }
         )
         .badgeCelebration(store: badges)
-        .fullScreenCover(isPresented: $showScan) {
+        .fullScreenCover(isPresented: $showScan, onDismiss: {
+            // Erst wenn die Kamera ganz zu ist, das Blatt öffnen (sonst geht das zweite Blatt verloren).
+            if quickAddAfterScan {
+                quickAddAfterScan = false
+                showQuickAdd = true
+            }
+        }) {
             ScanFlowView<MealAnalysis, MealResultView>(
                 config: Recipe.scanConfig(
                     remainingKcal: (planStore.plan?.kcalTarget(on: .now) ?? 2500) - todayTotals.kcal,
@@ -45,7 +54,11 @@ struct RootView: View {
                 ),
                 countsAsScan: { $0.isFood },
                 rejection: { $0.isFood ? nil : ScanRejection(title: T("result.notFood.title"), tip: T("result.notFood.body")) },
-                onClose: { showScan = false }
+                onClose: {
+                    // Ohne Zustimmung geschlossen heißt: abgelehnt (der Kern schließt den Ablauf beim Ablehnen).
+                    if !core.hasAIConsent && !UserDefaults.standard.bool(forKey: "shotScan") { quickAddAfterScan = true }
+                    showScan = false
+                }
             ) { scan in
                 MealResultView(scan: scan)
             }
