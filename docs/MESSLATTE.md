@@ -453,6 +453,21 @@ Aufgaben-Durchlauf auf frischer Installation, Zustands- und Unterbrechungsliste,
 größte Schrift und VoiceOver, dieselbe Aufgabe im Vergleich mit zwei Marktführern, Fünf-Sekunden-Prüfung, Urteil des
 Inhabers am iPhone.
 
+**41. Kaskaden-Prinzip: viele Funktionen, geordnet wie auf dem iPhone (Vorgabe des Inhabers, 30.11.2026).** Sinn der
+Vorgabe: Wer Branchenführer werden will und mit Funktionen überzeugen kann, lässt Funktionen nicht weg, nur weil sie
+Aufwand sind. Vorbild ist iOS: Das Wichtigste findet man sofort, darunter liegt sehr viel Tiefe zum Einstellen. Der
+Nutzer soll merken, dass er eine Premium-App mit vielen Möglichkeiten hat, und trotzdem nie verwirrt sein. Regeln:
+(a) Drei Ebenen. Ebene 1: die wenigen Dinge für jeden Tag, ohne Suchen erreichbar. Ebene 2: benannte Bereiche, je mit
+einer Zweck-Zeile. Ebene 3: Feineinstellungen und Sonderfälle, über Ebene 2 oder die Suche erreichbar. (b) Jede
+Funktion hat genau einen Stammplatz in der Navigationskarte; Abkürzungen dorthin sind erlaubt, Doppelungen nicht.
+(c) Tiefe ist sichtbar angekündigt („Mehr dazu“, Zahl der Möglichkeiten, Suche in den Einstellungen), nicht versteckt.
+(d) Voreinstellungen sind so gewählt, dass niemand Ebene 3 öffnen muss. (e) Weggelassen wird eine Funktion nur aus
+einem von drei Gründen: Sie schadet oder setzt unter Druck (Schutz), sie zeigt Zahlen ohne Grundlage (Nr. 38), oder
+sie braucht ein Konto oder einen Server und wird dann durch eine gleichwertige lokale Lösung ersetzt. Aufwand allein
+ist kein Grund, bestimmt aber die Reihenfolge. Abnahme: Navigationskarte mit Ebene und Stammplatz je Funktion;
+Fünf-Sekunden-Prüfung der Ebene 1; drei zufällige Funktionen der Ebene 3 werden in höchstens drei Schritten oder über
+die Suche gefunden.
+
 ## Erlebnis-Kennzahlen (ab Fassung 2.2, in 3.0 eingeschränkt)
 
 **Geändert in 3.0:** Die Erlebnis-Gesamtzahl ist kein Freigabe-Kriterium mehr und nur noch eine Übersicht. Freigaben

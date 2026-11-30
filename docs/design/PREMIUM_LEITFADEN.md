@@ -56,6 +56,10 @@ zum Stand.** Er muss auch bei falscher Erkennung, Unterbrechung, größter Schri
 | A11 | Tiefe in Schichten: erste Ebene für alle, zweite mit einem Tipp und einer Zweck-Zeile, dritte für Kenner. Jede Detailseite ist gleich gebaut. | Apple Health, MacroFactor | Hat jede Detailseite denselben Aufbau, und liegt nichts Wichtiges nur in der Tiefe? |
 | A12 | Kaufzustand und eigene Daten sind getrennt. Nach Testende bleibt Lesen, Exportieren, Löschen. Bezahlseite und Systemdialog sagen dasselbe. | Apple, Revolut | Stimmen Preis, Zeitraum und Testzusage in App und Systemdialog überein? |
 
+### 3a. Kaskaden-Prinzip (Vorgabe des Inhabers, 30.11.2026, Messlatte Nr. 41)
+
+Viele Funktionen sind ein Verkaufsargument und werden nicht gestrichen, sondern geordnet wie in iOS: Ebene 1 für jeden Tag und sofort sichtbar, Ebene 2 benannte Bereiche mit Zweck-Zeile, Ebene 3 Feineinstellungen. Jede Funktion hat genau einen Stammplatz. Tiefe wird angekündigt, nicht versteckt, und die Einstellungen haben eine Suche. Voreinstellungen machen Ebene 3 für niemanden nötig. Weggelassen wird nur, was schadet, was Zahlen ohne Grundlage zeigt oder was ein Konto braucht (dann lokaler Ersatz).
+
 ## 4. Stufe B: Das System ist streng (Aussehen)
 
 Startwerte, bewährt und für alle Apps gleich; Abweichung nur mit Grund (native Komponente, größte Schrift, optischer

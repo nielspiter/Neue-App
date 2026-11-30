@@ -344,3 +344,6 @@ Der Inhaber fragte, ob die erste Auswertung abgebrochen wurde: nein (Lauf 16:43 
 
 ### 30.11. 17:50 UTC · Bewegungs-Auswertung (dichte Bildfolgen)
 Astra kann kein Video lesen (nur Text und Bild). Ersatz: zehn Übergänge aus dem MacroFactor-Video mit 8 Bildern je Sekunde (272 Bilder, 1,41 $). Übernommen: Grundsatz und zehn Regeln B-1 bis B-10 im Leitfaden (Abschnitt 5a). Nicht übernommen: feste Millisekunden für Systemübergänge. Offen: Messung am Gerät.
+
+### 30.11. 17:35 UTC · Kaskaden-Prinzip (Vorgabe des Inhabers 17:25 UTC)
+Neu: Messlatte Nr. 41 und Leitfaden 3a. Funktionen werden nicht wegen Aufwand gestrichen, sondern in drei Ebenen geordnet (Vorbild iOS). Vorschlag an den Inhaber in `docs/qualitaet/gegenlesen/streich-kandidaten-gainplate.md`: 7 Zeilen weglassen oder in anderer Form, 8 lokal ersetzen, 14 bauen und einordnen. Entscheidung offen. CI-Pause (36d1e46b vom Kern) übernommen.
