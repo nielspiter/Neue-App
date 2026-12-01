@@ -363,3 +363,32 @@ Messung: 40 öffentliche Teller (die 20 bisherigen und 20 neu gezogene, vom Test
 Fassung c ersetzt die Zählung „je 10 Teller“ aus Fassung b und bleibt bis zum Freigabe-Lauf unverändert. Den Lauf startet der Test-Strang erst mit dem Ja des Inhabers.
 
 Auslegungen zu Fassung c (30.11.2026, 23:50 UTC, vor dem ersten Lauf, mit dem Test-Strang abgestimmt): Bewertet wird der App-Stand mit beantworteten Fragen; „Weiß ich nicht“ wird zusätzlich gerechnet und darf keine Schätzung weit daneben ergeben. Weit daneben zählt nach der Antwort und sperrt nur bei Kalorien; bei Eiweiß wird es berichtet. Alle übrigen Grenzen gelten für Kalorien und Eiweiß. Eine fehlende Antwort der KI zählt als Fehltreffer, aber nicht als weit daneben, weil der Nutzer dann keine falsche Zahl sieht; mehr als 3 fehlende von 120 gilt als nicht bestanden. Rückfragen-Anteil je Schätzung. „niedrig“ zu 85 % nur gesamt. Die 20 neuen Teller über ihre 60 Schätzungen. Streuung aus dem Schätzwert der KI vor jeder Rückfrage. Neue Teller: Zufallswert 4012, 7 von 27 vor jedem Lauf verworfen (Speise im Foto fehlt in der Zutatenliste); die Liste der verworfenen gehört in den Bericht.
+
+## GainPlate: Urteil nach G-15 Fassung c, Lauf 1 (1.12.2026, 00:45 UTC)
+
+Lauf 46539962192, Terra, Rezept gainplate@5 (rszyxa c32b52ee), 40 Teller mal 3. Bericht `/mnt/project-files/gainplate/g15-fassung-c-lauf1.md`, Rohdaten `docs/qualitaet/teller/gainplate-gainplate-5-gpt-6-1-terra-20261201-0021.json` (Zweig 3eas0q). Ergebnis: nicht bestanden, in allen drei Wiederholungen gleich. Die Grenzen bleiben. Eigene Nachrechnung aus den Rohdaten:
+
+- Die Schätzung liegt im Mittel richtig (wahrer Wert geteilt durch Schätzwert im Median 0,94), aber sie streut. Eine Spanne vom 0,75- bis 1,25-Fachen des Schätzwerts enthält den wahren Wert nur in 61 % der Fälle, 0,70 bis 1,40 in 81 %, 0,65 bis 1,50 in 88 %.
+- Teller ab 300 kcal: 0,65 bis 1,50 enthält 97 %. Teller unter 300 kcal (9 Teller, 27 Schätzungen): nur 52 %, die App schätzt sie im Median um rund 40 % zu hoch.
+- Alle 9 kleinen Teller liegen unter den 20 neuen, unter den 20 alten ist keiner. Das erklärt den Unterschied zwischen alt und neu. Auch ohne kleine Teller besteht der Lauf nicht („hoch/mittel“ 40 von 60 in der Spanne, 67 %).
+- Weit daneben: 4 Schätzungen, 3 davon derselbe Teller (n5k-1562963648).
+
+### 1. Was GainPlate ehrlich sagen darf
+
+Erlaubt: „Schätzung aus dem Foto“, „grobe Orientierung“, „kann je nach Teller um etwa ein Drittel abweichen“, „genauer wird es, wenn du Menge und Fett bestätigst“. Nicht erlaubt: „genau“, „präzise“, „zählt deine Kalorien“, jede Prozentzahl zur Genauigkeit, eine Sicherheitsstufe „hoch“ oder „mittel“ für eine reine Foto-Schätzung, Tagessummen aus Foto-Schätzungen als feste Zahl. Das gilt für Etikett, Kauftext, Store-Text und Bilder.
+
+### 2. Der Entwurf-Weg (G-15-E), vorab festgelegt
+
+G-15 Fassung c schützt die Aussage „mittlere oder hohe Sicherheit mit enger Spanne“. Diese Aussage ist mit einem Foto nicht haltbar. Kein Schönrechnen ist es, die Aussage zurückzunehmen und die schwächere Aussage streng zu prüfen. Das entspricht Messlatte Nr. 38 (breite Spanne mit Herkunft oder nur Worte).
+
+a) Jede reine Foto-Schätzung heißt sichtbar „Entwurf aus dem Foto“ und zeigt eine einzige Spanne ohne Stufe „hoch“ oder „mittel“. Die Breite legt der GainPlate-Strang aus den öffentlichen 40 Tellern fest, sie darf unsymmetrisch sein und höchstens das 2,5-Fache betragen. Reicht das nicht, zeigt die App für Fotos nur Worte (zum Beispiel leicht, mittel, üppig) und keine Zahl.
+b) Prüfung an Tellern, die für die Breite nicht benutzt wurden: erst 20 frisch gezogene öffentliche Teller mal 3, dann einmal der verdeckte Satz mal 3. Jeweils: mindestens 80 % der Schätzungen enthalten den wahren Wert, höchstens 3 % weit daneben und kein Teller in allen drei Wiederholungen weit daneben, Streuung wie Fassung c, Rückfragen höchstens 40 %, höchstens 3 fehlende Antworten. Eiweiß mit eigener Breite, gleiche 80 %.
+c) Die berichtigte Buchung ersetzt die Prüfung nicht. Mit Alltagsantworten ist sie schon gemessen (das ist der App-Stand dieses Laufs). Mit eingegebenen Gramm prüft man nur das Rechnen. Erlaubt ist sie als zusätzlicher Nutzen: bestätigte und gespeicherte Mahlzeiten dürfen als feste Zahl gelten und so gekennzeichnet sein.
+d) Belege in der App: Kennzeichnung „Entwurf“ im Ergebnis, im Tagebuch und im Export; Tagessumme mit „ca.“ und Spanne, solange Entwürfe darin sind; Menge in höchstens zwei Schritten berichtigen; Kauftext ohne Genauigkeitsversprechen.
+e) Folge für die Punktzahl: Der Sperrpunkt fällt weg, wenn a bis d belegt sind. Punkte für Genauigkeit gibt es dafür nicht.
+
+Ob GainPlate mit dieser schwächeren Aussage erscheinen soll, entscheidet der Inhaber. Der echte Hebel aus den Daten ist die Überschätzung kleiner Portionen.
+
+### 3. Sind die 20 neuen Teller ein fairer Maßstab
+
+Teilweise. Sie sind nicht unfair, sondern die 20 alten waren zu leicht, weil kein kleiner Teller dabei war. Zweifel an der Wahrheit bleiben: 7 von 27 wurden sichtbar verworfen, also hat der Datensatz Fehler, und drei Teller liegen in allen drei Wiederholungen gleich daneben (n5k-1562963648, n5k-1561654756, n5k-1568666000). Regel: Kein Teller fällt heraus, nachdem KI-Zahlen bekannt sind. Lauf 1 zählt mit allen 40. Für künftig gezogene Teller prüft jemand Foto gegen Zutatenliste, der die KI-Zahlen nicht kennt; der Bericht darf zweifelhafte Teller getrennt ausweisen, gewertet wird mit ihnen.
