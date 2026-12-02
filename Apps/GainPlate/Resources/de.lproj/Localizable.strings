@@ -3194,3 +3194,12 @@
 "depth6.footer" = "Auf iPhones mit LiDAR (Pro-Modelle ab iPhone 12 Pro) misst das Foto auch Entfernung und Bildgröße, damit die Portion genauer geschätzt wird. Auf anderen iPhones ändert der Schalter nichts. Mit der Auswertung geht nur ein kurzer Text zu Größe und Entfernung mit; die Tiefendaten bleiben auf dem iPhone. Ab Werk aus, noch im Test.";
 "depth6.idx.depthSensor" = "Tiefensensor (Test)";
 "depth6.idx.depthSensor.k" = "Tiefensensor LiDAR Entfernung Größe Portion Test Pro";
+
+/* Robustheit: kleine Portionen per Tipp, Wege ohne KI bei Fehler, Tagesgrenze und ohne Zugang (Robustness.swift) */
+"rob.small.title" = "Weniger als gedacht?";
+"rob.small.hint" = "Kleine Teller sind auf Fotos schwer zu schätzen. Ein Tipp passt die Menge an.";
+"rob.small.plate" = "Kleiner Teller (%@)";
+"rob.way.barcode" = "Strichcode scannen";
+"rob.way.search" = "Lebensmittel suchen";
+"rob.error.notCounted" = "Nichts wurde eingetragen, und der Versuch zählt nicht zur Tagesgrenze.";
+"rob.diary.share" = "Wie viel gegessen?";

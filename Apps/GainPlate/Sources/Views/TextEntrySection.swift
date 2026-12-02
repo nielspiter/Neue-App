@@ -14,6 +14,8 @@ struct TextEntrySection: View {
     /// Gericht aus Link (Entscheidung des Inhabers 2.12.2026): statt einer Beschreibung ein Link zu einem Rezept oder
     /// Gericht. Hinaus geht nur die bereinigte Adresse (`RecipeLink`), keine Tageswerte; der Vermittler öffnet sie nicht.
     var link: Bool = false
+    /// Wege ohne KI (von Hand, Strichcode, Suche): nach einem Fehler, bei der Tagesgrenze und ohne Zugang.
+    var onWay: ((NoEstimateWay) -> Void)? = nil
     let onAdd: (MealAnalysis, String) -> Void
 
     @State private var text = ""
@@ -77,7 +79,18 @@ struct TextEntrySection: View {
             .disabled(!canEstimate || isLoading)
 
             if failed {
+                // Kein Netz oder Zeitüberschreitung: nichts gezählt, nichts eingetragen; „Schätzen“ geht erneut.
                 Text(T("text.error")).font(.footnote).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(T("rob.error.notCounted")).font(.footnote).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let onWay {
+                    Button {
+                        onWay(.manual)
+                    } label: {
+                        Label(T("pay5.manual"), systemImage: NoEstimateWay.manual.symbol)
+                    }
+                }
             }
             if let result {
                 if result.isFood {
@@ -101,14 +114,20 @@ struct TextEntrySection: View {
         }
         .sheet(isPresented: $showLimit) {
             PhotoLimitSheet(showsPurchase: CameraGate.showsPurchaseHint(plan: planStore.plan),
-                            onManual: {}, onPurchase: { showPaywall = true })
+                            onManual: { onWay?(.manual) }, onPurchase: { showPaywall = true })
         }
         .sheet(isPresented: $showPremium) {
-            PremiumExplainSheet(feature: .textEstimate)
+            PremiumExplainSheet(feature: .textEstimate, onManual: manualAction, onWay: onWay)
         }
         .sheet(isPresented: $showCap) {
-            DailyCapSheet()
+            DailyCapSheet(onWay: onWay)
         }
+    }
+
+    /// „Von Hand eintragen“ als eigener Weg; `nil`, wenn das Blatt keine Wege ohne KI kennt.
+    private var manualAction: (() -> Void)? {
+        guard let onWay else { return nil }
+        return { onWay(.manual) }
     }
 
     @ViewBuilder
@@ -163,6 +182,9 @@ struct TextEntrySection: View {
         }
         if !core.hasAIConsent { core.giveAIConsent() }
         guard core.gate.canScan else { showLimit = true; return }
+        // Neuer Versuch: alter Fehler und altes Ergebnis weg, damit nie zwei Ergebnisse zum Eintragen dastehen.
+        failed = false
+        result = nil
         isLoading = true
         defer { isLoading = false }
         let message: String

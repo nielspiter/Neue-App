@@ -832,11 +832,69 @@ struct MealResultView: View {
 
     /// „Gegessen statt serviert“ (G-17) direkt über „Eintragen“: Alles ist vorausgewählt (kein zusätzlicher Tipp nötig),
     /// „Etwa die Hälfte“ halbiert Kalorien, Eiweiß und Spanne, „Menge ändern“ rollt zum Portionsregler.
+    /// Kleine Schätzung (unter etwa 350 kcal für den ganzen Teller): dieselbe Zeile hervorgehoben als „Weniger als
+    /// gedacht?“ mit „Kleiner Teller“ dazu. Jede Mengenänderung bleibt ein Tipp, die KI wird nicht neu gefragt.
     private var eatenRow: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(T("astra1.result.eatenTitle")).font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
+        let small: Bool = isSmallEstimate
+        let title: String = small ? T("rob.small.title") : T("astra1.result.eatenTitle")
+        let titleFont: Font = small ? Font.subheadline.weight(.semibold) : Font.footnote.weight(.semibold)
+        let fill: Color = small ? theme.accent.opacity(0.08) : Color.clear
+        return VStack(alignment: .leading, spacing: 6) {
+            Text(title).font(titleFont)
+                .foregroundStyle(small ? AnyShapeStyle(Color.primary) : AnyShapeStyle(.secondary))
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
+            if small {
+                Text(T("rob.small.hint"))
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            eatenChips
+            if small && SmallPortionRow.offersSmallPlate(question: question) {
+                smallPlateButton
+            }
+        }
+        .padding(small ? 12 : 0)
+        .background(fill, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+    }
+
+    /// Ganzer servierter Teller laut Foto (Portion 1 ×, alles gegessen, ohne Fett-Antwort): Bezug für „klein“.
+    private var servedBaseKcal: Double {
+        if analysis.items.isEmpty { return analysis.total.kcal }
+        return analysis.items.reduce(0.0) { sum, item in sum + item.kcal }
+    }
+
+    private var isSmallEstimate: Bool {
+        SmallPortionRow.isSmall(servedKcal: servedBaseKcal, isFood: analysis.isFood)
+    }
+
+    /// „Kleiner Teller (¾ ×)“: setzt die Portion wie die Antwort „Klein“ auf die Tellerfrage; noch ein Tipp nimmt es zurück.
+    private var smallPlateButton: some View {
+        let on: Bool = SmallPortionRow.isSmallPlate(portion)
+        let label: String = T("rob.small.plate", PortionScale.label(SmallPortionRow.smallPlatePortion))
+        return Button {
+            Haptics.tick()
+            withAnimation(.snappy) { portion = SmallPortionRow.toggledPortion(portion) }
+        } label: {
+            Label(label, systemImage: on ? "checkmark.circle.fill" : "circle.circle")
+                .font(.subheadline.weight(.semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .foregroundStyle(on ? Color(uiColor: .systemBackground) : Color.primary)
+                .background(
+                    on ? AnyShapeStyle(Color.primary) : AnyShapeStyle(Color.secondary.opacity(0.12)),
+                    in: Capsule()
+                )
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+
+    /// Alles · Etwa die Hälfte · Menge ändern, je ein Tipp.
+    private var eatenChips: some View {
             HStack(spacing: 8) {
                 ForEach(EatenShare.allCases) { option in
                     let on = eaten == option
@@ -860,7 +918,6 @@ struct MealResultView: View {
                     .accessibilityAddTraits(on ? .isSelected : [])
                 }
             }
-        }
     }
 
     private func renderShare() {

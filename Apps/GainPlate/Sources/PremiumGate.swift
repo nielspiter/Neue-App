@@ -272,6 +272,8 @@ struct PremiumExplainView: View {
     let feature: PremiumFeature
     /// „Von Hand eintragen“ (bei Foto und Text).
     var onManual: (() -> Void)? = nil
+    /// Weitere Wege ohne KI (Strichcode, Suche), gleich unter „Von Hand eintragen“.
+    var onWay: ((NoEstimateWay) -> Void)? = nil
 
     @State private var showPaywall = false
 
@@ -325,6 +327,9 @@ struct PremiumExplainView: View {
                     }
                     .buttonStyle(.bordered)
                 }
+                if let onWay {
+                    NoEstimateWaysView(ways: [.barcode, .search], onWay: onWay)
+                }
                 GiftCodeButton()
                     .font(.footnote.weight(.semibold))
                 Text(T("pay5.free.short"))
@@ -345,6 +350,9 @@ struct PremiumExplainView: View {
                     }
                     .buttonStyle(.borderedProminent)
                     .tint(theme.accent)
+                }
+                if let onWay {
+                    NoEstimateWaysView(ways: [.barcode, .search], onWay: onWay)
                 }
             }
         }
@@ -384,11 +392,13 @@ struct PremiumExplainSheet: View {
     @Environment(\.dismiss) private var dismiss
     let feature: PremiumFeature
     var onManual: (() -> Void)? = nil
+    /// Strichcode und Suche als weitere Wege ohne KI (`NoEstimateWay`).
+    var onWay: ((NoEstimateWay) -> Void)? = nil
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                PremiumExplainView(feature: feature, onManual: manual)
+                PremiumExplainView(feature: feature, onManual: manual, onWay: way)
                     .padding(20)
             }
             .toolbar {
@@ -407,6 +417,15 @@ struct PremiumExplainSheet: View {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { onManual() }
         }
     }
+
+    /// Erst das Blatt schließen, dann den Weg öffnen (sonst geht das zweite Blatt verloren).
+    private var way: ((NoEstimateWay) -> Void)? {
+        guard let onWay else { return nil }
+        return { (chosen: NoEstimateWay) in
+            dismiss()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { onWay(chosen) }
+        }
+    }
 }
 
 /// Faire Tagesgrenze erreicht: neutral, kein Zähler, kein Kaufhinweis.
@@ -414,6 +433,8 @@ struct DailyCapSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.theme) private var theme
     var onManual: (() -> Void)? = nil
+    /// Alle Wege ohne KI (von Hand, Strichcode, Suche) direkt auf dem Blatt; ersetzt dann die einzelne Taste.
+    var onWay: ((NoEstimateWay) -> Void)? = nil
 
     var body: some View {
         NavigationStack {
@@ -425,7 +446,12 @@ struct DailyCapSheet: View {
                 Text(T("pay5.cap"))
                     .font(.body)
                     .fixedSize(horizontal: false, vertical: true)
-                if let onManual {
+                if let onWay {
+                    NoEstimateWaysView { (chosen: NoEstimateWay) in
+                        dismiss()
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { onWay(chosen) }
+                    }
+                } else if let onManual {
                     Button {
                         dismiss()
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { onManual() }
@@ -446,7 +472,13 @@ struct DailyCapSheet: View {
                 }
             }
         }
-        .presentationDetents([.medium])
+        // Mit drei Wegen braucht das Blatt etwas mehr Höhe.
+        .presentationDetents(detents)
+    }
+
+    private var detents: Set<PresentationDetent> {
+        if onWay == nil { return [.medium] }
+        return [.medium, .large]
     }
 }
 

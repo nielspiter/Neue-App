@@ -3194,3 +3194,12 @@
 "depth6.footer" = "On iPhones with LiDAR (Pro models from iPhone 12 Pro), the photo also measures distance and picture size so the portion is estimated more precisely. On other iPhones the switch changes nothing. Only a short text about size and distance is sent with the estimate; the depth map itself is never sent. Off by default, still in testing.";
 "depth6.idx.depthSensor" = "Depth sensor (test)";
 "depth6.idx.depthSensor.k" = "depth sensor LiDAR distance size portion test Pro";
+
+/* Robustness: small portions by tap, ways without AI on errors, daily limit and without access (Robustness.swift) */
+"rob.small.title" = "Less than it looks?";
+"rob.small.hint" = "Small plates are hard to judge from a photo. One tap adjusts the amount.";
+"rob.small.plate" = "Small plate (%@)";
+"rob.way.barcode" = "Scan barcode";
+"rob.way.search" = "Search foods";
+"rob.error.notCounted" = "Nothing was logged, and this attempt doesn't count toward the daily limit.";
+"rob.diary.share" = "How much did you eat?";
