@@ -193,7 +193,7 @@ struct AppDataScreen: View {
         // Tiefensensor (Test) zurück auf den Wert ab Werk, Testprotokoll leer.
         storedKeys += [DepthSetting.storageKey, DepthTestLog.modeKey, EstimateFeedback.storageKey]
         // Eigene Uhrzeiten und Pause der Erinnerungen.
-        storedKeys += ReminderTimes.allKeys + [AppetiteTimes.storageKey]
+        storedKeys += ReminderTimes.allKeys + [AppetiteTimes.storageKey, FoodDislikes.storageKey]
         DepthTestLog.clear()
         RestoreNotice.clear()
         storedKeys.forEach { UserDefaults.standard.removeObject(forKey: $0) }

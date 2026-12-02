@@ -146,3 +146,7 @@ Gerichte-Vielfalt (2.12.2026, G-43): 16 neue Gerichte ohne Fleisch, Fisch, Milch
 Hirseflocken, Reiswaffeln, Hummus), Nährwerte aus üblichen Werten je 100 g gerechnet. Jetzt 64 Gerichte; nach jedem
 üblichen Ausschluss (vegetarisch, laktosefrei, glutenfrei, nussfrei, ohne Ei, pflanzlich) mindestens 4 je Mahlzeit
 (`Tests/DishVarietyTests.swift`). Vorher: laktosefrei 1 Frühstück, glutenfrei kein Frühstück.
+
+Abneigungen (2.12.2026, G-A19 Rest, `FoodDislikes` in `Sources/FoodExclusion.swift`): unter „Das esse ich nicht“ einzelne
+Zutaten abwählbar (z. B. Linsen). Der Wochenplan meidet sie, solange für den Platz noch ein Gericht bleibt; keine Mahlzeit
+fällt deswegen weg.
