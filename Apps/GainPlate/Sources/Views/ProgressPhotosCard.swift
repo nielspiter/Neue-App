@@ -10,6 +10,9 @@ struct ProgressPhotosCard: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \ProgressPhoto.date) private var photos: [ProgressPhoto]
     @Query(sort: \WeightEntry.date) private var weights: [WeightEntry]
+    @Environment(PlanStore.self) private var planStore
+    /// Vorher-Nachher-Bild (164): entsteht nur auf Tipp, geteilt wird nur über „Teilen“.
+    @State private var showsBeforeAfter = false
 
     @State private var pickerItem: PhotosPickerItem?
     @State private var opened: ProgressPhoto?
@@ -18,13 +21,24 @@ struct ProgressPhotosCard: View {
     private let files = ProgressPhotoFiles.standard
 
     var body: some View {
-        Card {
+        Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 12) {
                 Label(T("photos.title"), systemImage: "person.crop.rectangle.stack")
                     .font(theme.font(.headline, weight: .semibold))
                 if let first = photos.first, let last = photos.last, photos.count > 1 {
                     compare(first, last)
                     strip
+                    if BeforeAfter.allowed(GateState.current(plan: planStore.plan)),
+                       BeforeAfter.pair(photos, date: { $0.date }) != nil {
+                        Button {
+                            showsBeforeAfter = true
+                        } label: {
+                            Label(T("dec5.ba.make"), systemImage: "rectangle.split.2x1")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.bordered)
+                        .tint(theme.accent)
+                    }
                 } else if let only = photos.first {
                     thumbnail(only, height: 220)
                     Text(T("photos.one")).font(.subheadline).foregroundStyle(.secondary)
@@ -52,6 +66,24 @@ struct ProgressPhotosCard: View {
         }
         .sheet(item: $opened) { photo in
             PhotoDetail(photo: photo, files: files)
+        }
+        .task {
+            // Nur Bildschirmfotos (`-shotBeforeAfter YES`, Bild 15k): gleiche Prüfung wie der Knopf.
+            guard ScreenshotSupport.showsBeforeAfter else { return }
+            try? await Task.sleep(nanoseconds: 800_000_000)
+            if BeforeAfter.allowed(GateState.current(plan: planStore.plan)),
+               BeforeAfter.pair(photos, date: { $0.date }) != nil {
+                showsBeforeAfter = true
+            }
+        }
+        .sheet(isPresented: $showsBeforeAfter) {
+            if let pair = BeforeAfter.pair(photos, date: { $0.date }) {
+                let samples: [(date: Date, kg: Double)] = weights.map { (date: $0.date, kg: $0.kg) }
+                BeforeAfterSheet(before: pair.before, after: pair.after,
+                                 beforeKg: ProgressPhotoCompare.weight(near: pair.before.date, in: samples),
+                                 afterKg: ProgressPhotoCompare.weight(near: pair.after.date, in: samples),
+                                 files: files)
+            }
         }
     }
 
@@ -81,7 +113,7 @@ struct ProgressPhotosCard: View {
         VStack(alignment: .leading, spacing: 4) {
             thumbnail(photo, height: 200)
             Text(title).font(.caption.weight(.semibold))
-            Text(photo.date.formatted(date: .abbreviated, time: .omitted) + (kg.map { " · \($0.oneDecimal) kg" } ?? ""))
+            Text(photo.date.formatted(date: .abbreviated, time: .omitted) + (kg.map { " · " + Units.massText($0) } ?? ""))
                 .font(.caption).foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -103,7 +135,7 @@ struct ProgressPhotosCard: View {
         } label: {
             ZStack {
                 Rectangle().fill(theme.accent.opacity(0.08))
-                if let data = files.load(photo.fileName), let image = UIImage(data: data) {
+                if let image = ThumbnailCache.image(photo.fileName, files: files) {
                     Image(uiImage: image).resizable().scaledToFill()
                 } else {
                     Image(systemName: "photo").foregroundStyle(.secondary)
@@ -169,5 +201,26 @@ private struct PhotoDetail: View {
                 }
             }
         }
+    }
+}
+
+/// Kleine Vorschaubilder im Speicher, damit die Leiste nicht bei jedem Neuzeichnen volle 1280-px-Fotos dekodiert.
+@MainActor
+enum ThumbnailCache {
+    private static let cache: NSCache<NSString, UIImage> = {
+        let cache = NSCache<NSString, UIImage>()
+        cache.countLimit = 120
+        return cache
+    }()
+
+    static func image(_ name: String, files: ProgressPhotoFiles) -> UIImage? {
+        if let hit = cache.object(forKey: name as NSString) { return hit }
+        guard let data = files.load(name), let full = UIImage(data: data) else { return nil }
+        let scale = 480 / max(full.size.width, full.size.height, 1)
+        let small = scale < 1
+            ? full.preparingThumbnail(of: CGSize(width: full.size.width * scale, height: full.size.height * scale)) ?? full
+            : full
+        cache.setObject(small, forKey: name as NSString)
+        return small
     }
 }

@@ -6,27 +6,45 @@ import PhotoCore
 @MainActor
 enum Achievements {
     static func evaluate(context: ModelContext, badges: BadgeStore, plan: GainPlan?) {
+        // F5: Abzeichen ab Werk an, selbst abschaltbar, im Schutzfall überall aus (keine neuen, keine Feier);
+        // gesammelte bleiben gespeichert.
+        let stored: Bool = ProtectionDefaults.bool(ProtectionDefaults.badgesKey, default: ProtectionDefaults.badges)
+        guard ProtectionGate.badgesOn(stored: stored, GateState.current(plan: plan)) else { return }
         let meals = (try? context.fetch(FetchDescriptor<Meal>())) ?? []
         let weights = (try? context.fetch(FetchDescriptor<WeightEntry>(sortBy: [SortDescriptor(\.date)]))) ?? []
         let streak = Streaks.compute(dates: meals.map(\.date))
         let scanned = meals.contains { $0.confidence != "manual" }
+        // Ein Schutz-Zustand für alle Flächen (G-31): im Schutzfall und in der Pause keine Abzeichen für Folgen und Ziele.
+        let state = CareState.current(plan: plan)
+        let gate = CareBadges(store: badges, state: state)
 
-        badges.evaluate("first_scan", when: scanned)
-        badges.evaluate("meals_10", when: meals.count >= 10)
-        badges.evaluate("meals_50", when: meals.count >= 50)
-        badges.evaluate("streak_3", when: streak.current >= 3)
-        badges.evaluate("streak_7", when: streak.current >= 7)
-        badges.evaluate("streak_30", when: streak.current >= 30)
-        badges.evaluate("weight_logged", when: !weights.isEmpty)
+        gate.evaluate("first_scan", when: scanned)
+        gate.evaluate("meals_10", when: meals.count >= 10)
+        gate.evaluate("meals_50", when: meals.count >= 50)
+        gate.evaluate("streak_3", when: streak.current >= 3)
+        gate.evaluate("streak_7", when: streak.current >= 7)
+        gate.evaluate("streak_30", when: streak.current >= 30)
+        gate.evaluate("weight_logged", when: !weights.isEmpty)
 
         if let plan {
             let today = meals.on(.now).totals
-            badges.evaluate("kcal_goal", when: today.kcal >= plan.kcalTarget)
-            badges.evaluate("protein_goal", when: today.protein >= plan.proteinTarget)
+            gate.evaluate("kcal_goal", when: today.kcal >= plan.kcalTarget(on: .now))
+            gate.evaluate("protein_goal", when: today.protein >= plan.proteinTarget(on: .now))
             if let latest = weights.last?.kg {
-                badges.evaluate("gained_1", when: latest - plan.startWeight >= 1)
-                badges.evaluate("goal_reached", when: latest >= plan.targetWeight)
+                gate.evaluate("gained_1", when: latest - plan.startWeight >= 1)
+                gate.evaluate("goal_reached", when: latest >= plan.targetWeight)
             }
         }
+    }
+}
+
+/// Vergibt nur, was `CareRules.allowsBadge` im aktuellen Zustand erlaubt.
+@MainActor
+struct CareBadges {
+    let store: BadgeStore
+    let state: CareState
+
+    func evaluate(_ id: String, when condition: Bool) {
+        store.evaluate(id, when: condition && CareRules.allowsBadge(id, state: state))
     }
 }

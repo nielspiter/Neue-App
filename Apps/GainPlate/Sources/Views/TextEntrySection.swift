@@ -7,8 +7,15 @@ import PhotoCore
 struct TextEntrySection: View {
     @Environment(\.theme) private var theme
     @Environment(CoreServices.self) private var core
+    @Environment(PlanStore.self) private var planStore
+    @Environment(BookingDraft.self) private var booking: BookingDraft?
     let remainingKcal: Double
     let remainingProtein: Double
+    /// Gericht aus Link (Entscheidung des Inhabers 2.12.2026): statt einer Beschreibung ein Link zu einem Rezept oder
+    /// Gericht. Hinaus geht nur die bereinigte Adresse (`RecipeLink`), keine Tageswerte; der Vermittler öffnet sie nicht.
+    var link: Bool = false
+    /// Wege ohne KI (von Hand, Strichcode, Suche): nach einem Fehler, bei der Tagesgrenze und ohne Zugang.
+    var onWay: ((NoEstimateWay) -> Void)? = nil
     let onAdd: (MealAnalysis, String) -> Void
 
     @State private var text = ""
@@ -16,31 +23,50 @@ struct TextEntrySection: View {
     @State private var result: MealAnalysis?
     @State private var failed = false
     @State private var showPaywall = false
+    /// Zustand K (V1): Schätzungen für diesen Zeitraum genutzt; neutral, kein Zähler.
+    @State private var showLimit = false
+    /// Bezahlmodell 30.11.2026: Text-Schätzung nur im Test und mit Premium; faire Tagesgrenze (`PremiumGate`).
+    @State private var showPremium = false
+    @State private var showCap = false
     @FocusState private var focused: Bool
 
     static let maxLength = 200
+    /// Eingefügte Links dürfen länger sein; gesendet wird nur die gekürzte, bereinigte Adresse.
+    static let maxLinkLength = 1000
 
     private var trimmed: String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
 
+    private var fieldLimit: Int { link ? Self.maxLinkLength : Self.maxLength }
+
+    /// Darf „Schätzen“ gedrückt werden? Beim Link nur mit erkennbarer Web-Adresse.
+    private var canEstimate: Bool {
+        if link { return RecipeLink.url(in: trimmed) != nil }
+        return trimmed.count >= 3
+    }
+
     var body: some View {
         Section {
-            TextField(T("text.placeholder"), text: $text, axis: .vertical)
+            TextField((link ? T("rlink.placeholder") : T("text.placeholder")), text: $text, axis: .vertical)
                 .lineLimit(2...4)
                 .focused($focused)
+                .keyboardType(link ? UIKeyboardType.URL : UIKeyboardType.default)
+                .textInputAutocapitalization(link ? TextInputAutocapitalization.never : TextInputAutocapitalization.sentences)
+                .autocorrectionDisabled(link)
                 .onChange(of: text) { _, new in
-                    if new.count > Self.maxLength { text = String(new.prefix(Self.maxLength)) }
+                    let limit: Int = fieldLimit
+                    if new.count > limit { text = String(new.prefix(limit)) }
                     result = nil
                     failed = false
                 }
             if !core.hasAIConsent {
                 // Ein Satz vor dem Knopf, der Rest auf Wunsch (Urteil Runde 1, Punkt 8); nichts geht ohne Tipp hinaus.
-                Text(T("text.consent.short")).font(.footnote).foregroundStyle(.secondary)
+                Text(T("text.consent.short")).font(GPText.caption.font).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 DisclosureGroup(T("text.consent.more")) {
-                    Text(T("kern.consent.send.detail")).font(.footnote).foregroundStyle(.secondary)
+                    Text(T("kern.consent.details")).font(GPText.caption.font).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                .font(.footnote)
+                .font(GPText.caption.font)
             }
             Button {
                 Task { await estimate() }
@@ -50,65 +76,143 @@ struct TextEntrySection: View {
                     if isLoading { Spacer(); ProgressView() }
                 }
             }
-            .disabled(trimmed.count < 3 || isLoading)
+            .disabled(!canEstimate || isLoading)
 
             if failed {
-                Text(T("text.error")).font(.footnote).foregroundStyle(.secondary)
+                // Kein Netz oder Zeitüberschreitung: nichts gezählt, nichts eingetragen; „Schätzen“ geht erneut.
+                Text(T("text.error")).font(GPText.caption.font).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(T("rob.error.notCounted")).font(GPText.caption.font).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let onWay {
+                    Button {
+                        onWay(.manual)
+                    } label: {
+                        Label(T("pay5.manual"), systemImage: NoEstimateWay.manual.symbol)
+                    }
+                }
             }
             if let result {
                 if result.isFood {
                     resultRow(result)
                 } else {
-                    Text(T("text.notFood")).font(.footnote).foregroundStyle(.secondary)
+                    Text((link ? T("rlink.notFood") : T("text.notFood"))).font(GPText.caption.font).foregroundStyle(.secondary)
                 }
             }
         } header: {
-            Text(T("text.title"))
+            HStack(spacing: 6) {
+                Text((link ? T("rlink.title") : T("text.title")))
+                if PremiumGate.showsMark(hasAccess: PremiumGate.hasAccess(core), gate: GateState.current(plan: planStore.plan)) {
+                    PremiumMark()
+                }
+            }
         } footer: {
-            Text(T("text.footer"))
+            Text((link ? T("rlink.footer") : T("text.footer")))
         }
         .sheet(isPresented: $showPaywall) {
             PaywallView(content: core.paywall) { showPaywall = false }
         }
+        .sheet(isPresented: $showLimit) {
+            PhotoLimitSheet(showsPurchase: CameraGate.showsPurchaseHint(plan: planStore.plan),
+                            onManual: { onWay?(.manual) }, onPurchase: { showPaywall = true })
+        }
+        .sheet(isPresented: $showPremium) {
+            PremiumExplainSheet(feature: .textEstimate, onManual: manualAction, onWay: onWay)
+        }
+        .sheet(isPresented: $showCap) {
+            DailyCapSheet(onWay: onWay)
+        }
+    }
+
+    /// „Von Hand eintragen“ als eigener Weg; `nil`, wenn das Blatt keine Wege ohne KI kennt.
+    private var manualAction: (() -> Void)? {
+        guard let onWay else { return nil }
+        return { onWay(.manual) }
     }
 
     @ViewBuilder
     private func resultRow(_ r: MealAnalysis) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(r.mealName).font(theme.font(.headline, weight: .semibold))
-            // Gleiche Spanne und Stufe wie nach einem Foto; ins Tagebuch geht sie mit (Lehre 1 der Prüfungen).
-            let span = MealEstimate.span(for: r)
-            Text("\(T("kcal.span", span.low.whole, span.high.whole)) · \(r.total.protein.whole) g \(T("macro.proteinShort"))")
-                .font(.subheadline.weight(.semibold).monospacedDigit())
-            ConfidenceBadge(span.shown, reason: r.confidenceReason.isEmpty ? nil : r.confidenceReason)
-            Label(T("origin.text", span.shown.title), systemImage: "sparkles")
-                .font(.caption).foregroundStyle(.secondary)
+            Text(r.mealName).font(GPText.section.font)
+            // Eine Zahl mit „ca.“ wie nach einem Foto (Entscheidung Niels 2.12.2026); die Spanne geht intern mit ins
+            // Tagebuch. Keine Stufe, bei „niedrig“ der Hinweis „Sehr grobe Schätzung“.
+            let plate: PlateSpan = MealEstimate.plateSpan(for: r)
+            let kcalPart: String = ApproxDisplay.kcalText(MealEstimate.rounded(r.total.kcal))
+            let proteinPart: String = ApproxDisplay.gramsText(r.total.protein)
+            Text("\(kcalPart) · \(proteinPart) \(T("macro.proteinShort"))")
+                .font(GPText.section.font.monospacedDigit())
+            // Absicherung K: unter 300 angezeigten kcal immer „Sehr grobe Schätzung“ und der Hinweis ohne „ein Viertel bis
+            // ein Drittel“; „Von Hand eintragen“ steht als Weg darunter, keine Pflichtfrage.
+            let shownKcal: Double = MealEstimate.rounded(r.total.kcal)
+            if ApproxDisplay.showsVeryRough(shown: plate.shown, kcal: shownKcal) {
+                Label(T("one.rough"), systemImage: "exclamationmark.circle")
+                    .font(GPText.caption.font).foregroundStyle(.secondary)
+            }
+            if !r.confidenceReason.isEmpty {
+                Text(r.confidenceReason).font(GPText.caption.font).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Text(ApproxDisplay.textHint(kcal: shownKcal)).font(GPText.caption.font).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Label(T("origin.short.textEstimate"), systemImage: "sparkles")
+                .font(GPText.caption.font).foregroundStyle(.secondary)
             if !r.items.isEmpty {
                 Text(r.items.map { "\($0.name) (\($0.grams.whole) g)" }.joined(separator: ", "))
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(GPText.caption.font).foregroundStyle(.secondary)
             }
             if !r.note.isEmpty {
-                Text(r.note).font(.caption).foregroundStyle(.secondary)
+                Text(r.note).font(GPText.caption.font).foregroundStyle(.secondary)
             }
-            Text(T("text.check")).font(.caption).foregroundStyle(.secondary)
+            Text((link ? T("rlink.check") : T("text.check"))).font(GPText.caption.font).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        Button(T("quick.add")) { onAdd(r, trimmed) }
+        Button(BookingLabel.confirm(booking, fallback: T("quick.add"))) { onAdd(r, trimmed) }
             .fontWeight(.semibold)
+        if r.isFood && ApproxDisplay.isSmallShown(MealEstimate.rounded(r.total.kcal)), let onWay {
+            Button {
+                onWay(.manual)
+            } label: {
+                Label(T("one.rough.amount"), systemImage: NoEstimateWay.manual.symbol)
+            }
+        }
     }
 
     private func estimate() async {
         focused = false
+        // Der Kern prüft den Text-Weg nicht: Premium und Tagesgrenze hier, vor Zustimmung und Senden.
+        switch PremiumGate.estimateStart(core) {
+        case .premiumNeeded:
+            showPremium = true
+            return
+        case .dailyCapReached:
+            showCap = true
+            return
+        case .allowed:
+            break
+        }
         if !core.hasAIConsent { core.giveAIConsent() }
-        guard core.gate.canScan else { showPaywall = true; return }
+        guard core.gate.canScan else { showLimit = true; return }
+        // Neuer Versuch: alter Fehler und altes Ergebnis weg, damit nie zwei Ergebnisse zum Eintragen dastehen.
+        failed = false
+        result = nil
         isLoading = true
         defer { isLoading = false }
+        let message: String
+        let context: [String: String]
+        if link {
+            // Nur die bereinigte Adresse und ein kurzer Titel; ohne erkennbare Adresse geht nichts hinaus.
+            guard let linkText = RecipeLink.message(from: trimmed) else { failed = true; return }
+            message = linkText
+            context = RecipeLink.analysisContext()
+        } else {
+            message = trimmed
+            context = Recipe.analysisContext(remainingKcal: remainingKcal, remainingProtein: remainingProtein, isText: true)
+        }
         do {
-            let r = try await core.analysis.analyze(
-                MealAnalysis.self,
-                text: trimmed,
-                context: Recipe.analysisContext(remainingKcal: remainingKcal, remainingProtein: remainingProtein, isText: true)
-            )
+            let r = try await core.analysis.analyze(MealAnalysis.self, text: message, context: context)
             result = r
+            // Jede beantwortete Anfrage zählt zur Tagesgrenze (sie hat die KI aufgerufen).
+            EstimateQuota.standard.record()
             if r.isFood { core.gate.recordSuccessfulScan(); Haptics.success() } else { Haptics.warning() }
         } catch {
             failed = true

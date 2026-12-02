@@ -10,6 +10,11 @@ export interface VisionRequest {
   detail?: "auto" | "high";
   /** Zufall herausnehmen (temperature 0), damit dasselbe Foto dasselbe Ergebnis gibt. */
   deterministic?: boolean;
+  /**
+   * Kennung für den Zwischenspeicher des Anbieters: gleich für alle Anfragen mit derselben festen Anweisung
+   * (Rezept und Sprache, z. B. "gainplate-de"). Enthält nie Nutzerdaten.
+   */
+  cacheKey?: string;
 }
 
 /** Modelle, die `temperature` ablehnen (manche Denk-Modelle). Gemerkt, damit nicht jede Anfrage erst scheitert. */

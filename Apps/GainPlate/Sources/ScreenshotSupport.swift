@@ -11,7 +11,8 @@ enum ScreenshotSupport {
     static var scrollTarget: String? { UserDefaults.standard.string(forKey: "scrollTo") }
     /// `-showWeekPlan YES`: Wochenplan gleich offen.
     static var showsWeekPlan: Bool { UserDefaults.standard.bool(forKey: "showWeekPlan") }
-    /// `-showQuickAdd YES`: Blatt „Ohne Foto eintragen“ (Text, Extras, eigene Zahlen) gleich offen.
+    /// `-showQuickAdd YES`: Blatt „Eintragen“ gleich offen; `-logTab scan|search|ai|quick|library` wählt den Reiter
+    /// (gelesen in `LogTab.initial`), `-logDetail YES` öffnet den ersten Suchtreffer mit allen Nährwerten.
     static var showsQuickAdd: Bool { UserDefaults.standard.bool(forKey: "showQuickAdd") }
     /// `-foodSearch Skyr`: Lebensmittel-Suche gleich mit diesem Begriff (echte Antwort von Open Food Facts).
     nonisolated static var foodSearch: String? { UserDefaults.standard.string(forKey: "foodSearch") }
@@ -20,16 +21,52 @@ enum ScreenshotSupport {
         let v = UserDefaults.standard.double(forKey: "shotPortion")
         return v > 0 ? v : nil
     }
+    /// `-shotEaten half`: Ergebnis mit „Etwa die Hälfte“ gegessen (G-17).
+    nonisolated static var eatenShare: EatenShare? { EatenShare(rawValue: UserDefaults.standard.string(forKey: "shotEaten") ?? "") }
+    /// `-shotIdeasSkipped YES`: auf „Heute“ ist „Heute nichts vorschlagen“ gewählt (G-19).
+    nonisolated static var ideasSkipped: Bool { UserDefaults.standard.bool(forKey: "shotIdeasSkipped") }
+    /// `-showWeighIns YES`: im Fortschritt ist „Alle Wiegungen“ gleich offen (G-21).
+    nonisolated static var showsWeighIns: Bool { UserDefaults.standard.bool(forKey: "showWeighIns") }
     /// `-shotReminderAsk YES`: Ergebnis zeigt die einmalige Erinnerungsfrage nach der ersten Mahlzeit.
     nonisolated static var asksReminder: Bool { UserDefaults.standard.bool(forKey: "shotReminderAsk") }
     /// `-weekOpenDish YES`: im Wochenplan ist das erste Gericht von heute aufgeklappt (Zutaten mit Mengen).
     static var opensFirstDish: Bool { UserDefaults.standard.bool(forKey: "weekOpenDish") }
+    /// `-weekDay 2`: im Plan ist dieser Tag gewählt (0 = Montag), statt heute.
+    nonisolated static var weekDay: Int? {
+        UserDefaults.standard.object(forKey: "weekDay") == nil ? nil : UserDefaults.standard.integer(forKey: "weekDay")
+    }
+    /// `-weekRecipe chickenrice`: dieses Rezept ist gleich offen (Zutaten, Nährwerte, Zubereitung).
+    nonisolated static var weekRecipe: String? { UserDefaults.standard.string(forKey: "weekRecipe") }
+    /// `-openCalendar YES`: im Tagebuch ist der Kalender zum Springen auf einen früheren Tag gleich offen (mit `-startTab diary`).
+    static var opensCalendar: Bool { UserDefaults.standard.bool(forKey: "openCalendar") }
+    /// `-openCustomize YES`: auf „Heute“ ist „Übersicht anpassen“ gleich offen.
+    static var opensCustomize: Bool { UserDefaults.standard.bool(forKey: "openCustomize") }
+    /// `-showSources YES`: im Profil ist „Quellen und Methoden“ gleich offen.
+    static var showsSources: Bool { UserDefaults.standard.bool(forKey: "showSources") }
+    /// `-freshWeights YES`: nur zwei Wiegungen in den letzten Tagen, damit der Zähler bis zum ersten Abgleich zu sehen ist.
+    static var freshWeights: Bool { UserDefaults.standard.bool(forKey: "freshWeights") }
+    /// `-showHealth YES`: im Profil ist „Apple Health“ gleich offen.
+    static var showsHealth: Bool { UserDefaults.standard.bool(forKey: "showHealth") }
+    /// `-showProgram YES`: im Profil ist „Programm“ gleich offen.
+    static var showsProgram: Bool { UserDefaults.standard.bool(forKey: "showProgram") }
+    /// `-programStyle manual`: der Beispielplan bekommt diesen Programmstil.
+    static var programStyle: ProgramStyle? { ProgramStyle(rawValue: UserDefaults.standard.string(forKey: "programStyle") ?? "") }
 
     static func seedIfRequested(context: ModelContext, planStore: PlanStore, badges: BadgeStore) {
         guard UserDefaults.standard.bool(forKey: "seedDemo") else { return }
+        seedBody(context: context)
+        seedDiaryPlanning(context: context)
+        // Bilder 7i–7k: Wochenbudget, Zielverlauf, Rückblick (läuft auch, wenn unten früh zurückgegeben wird).
+        defer { seedGoalExtras(context: context, planStore: planStore) }
         let existing = (try? context.fetchCount(FetchDescriptor<Meal>())) ?? 0
         let withED = UserDefaults.standard.bool(forKey: "seedED")
-        guard existing == 0 || withED else { return }
+        // Läuft die Aufnahme über Mitternacht, liegen die Beispiel-Mahlzeiten von „heute“ schon gestern: Heute wieder
+        // füllen, damit Bilder mit Schutz und zahlenarm einen gefüllten Tag zeigen (Urteil Aufgaben-1, Abschnitt 5).
+        if existing > 0 { seedTodayIfEmpty(context: context) }
+        // Schutz-Plan eines früheren Bilds (`-seedED YES`) nicht in Bilder ohne Schutzfall mitnehmen: sonst zeigten
+        // 12c, 12f und 12h („zahlenarm“) den Schutzfall, und die Bildpaare waren gleich (Urteil Aufgaben-1).
+        let staleProtection: Bool = !withED && Protection(plan: planStore.plan).isActive
+        guard existing == 0 || withED || freshWeights || programStyle != nil || staleProtection else { return }
         let year = Calendar.current.component(.year, from: .now) - 27
         let plan = GainPlan.make(
             from: OnboardingAnswers(values: [
@@ -40,10 +77,27 @@ enum ScreenshotSupport {
             ]),
             now: Calendar.current.date(byAdding: .day, value: -30, to: .now) ?? .now
         )
-        planStore.plan = plan
+        var withTraining = plan
+        // Trainingstage Mo, Mi, Fr mit 250 kcal mehr: zeigt Wochentage mit eigenem Ziel auf Profil und Wochenplan.
+        withTraining.trainingWeekdays = [2, 4, 6]
+        withTraining.trainingExtraKcal = 250
+        if let style = programStyle {
+            // Programm-Bild: Stil mit eigenen Zielen je Wochentag, Startwerte aus dem Plan.
+            withTraining.setStyle(style, now: calendar30DaysAgo())
+            withTraining.setSameTargetsEveryDay(false, from: 2)
+        }
+        planStore.plan = withTraining
+        let calendar = Calendar.current
+        // Zähler-Bild: Wiegungen früherer Bildschirmfotos auf demselben Simulator ersetzen, sonst ist schon ein Abgleich möglich.
+        if freshWeights, existing > 0 {
+            try? context.delete(model: WeightEntry.self)
+            for (offset, kg) in [(-4, 66.0), (-1, 66.3)] {
+                context.insert(WeightEntry(date: calendar.date(byAdding: .day, value: offset, to: .now) ?? .now, kg: kg))
+            }
+            return
+        }
         // Hilfe-Karte: nur der Plan wird ersetzt, Mahlzeiten aus früheren Bildschirmfotos bleiben.
         guard existing == 0 else { return }
-        let calendar = Calendar.current
         // Mittags eine Foto-Schätzung mit mittlerer Sicherheit: zeigt auf allen Bildern, dass sie als Spanne mitläuft.
         let samples: [(Int, Int, String, Double, Double, String, String, Meal.Origin)] = [
             (0, 8, "Haferflocken mit Banane und Erdnussbutter", 640, 22, "demo-oats", "high", .photo),
@@ -59,25 +113,126 @@ enum ScreenshotSupport {
                 let factor = [1.0, 1.2, 0.85, 1.1, 0.9, 1.25][dayOffset]
                 let kcal = (sample.3 * (dayOffset == 0 ? 1 : factor) / 10).rounded() * 10
                 let range = sample.7 == .photo ? MealEstimate.range(kcal: kcal, confidence: Confidence(sample.6), mixedDish: false) : (low: 0.0, high: 0.0)
-                context.insert(Meal(date: date, name: sample.2, kcal: kcal, protein: (sample.4 * kcal / sample.3).rounded(), carbs: kcal * 0.12, fat: kcal * 0.03,
-                                    confidence: sample.6, photo: demoPhoto(sample.5), origin: sample.7, kcalLow: range.low, kcalHigh: range.high))
+                let protein = (sample.4 * kcal / sample.3).rounded()
+                // Eiweiß der Foto-Schätzungen ebenfalls als Spanne, gleiche Regel wie im Ergebnis.
+                let proteinRange = sample.7 == .photo ? MealEstimate.proteinRange(protein: protein, confidence: Confidence(sample.6), mixedDish: false) : (low: 0.0, high: 0.0)
+                let meal = Meal(date: date, name: sample.2, kcal: kcal, protein: protein, carbs: kcal * 0.12, fat: kcal * 0.03,
+                                confidence: sample.6, photo: demoPhoto(sample.5), origin: sample.7, kcalLow: range.low, kcalHigh: range.high,
+                                proteinLow: proteinRange.low, proteinHigh: proteinRange.high)
+                // Packungs-Eintrag mit weiteren Nährwerten aus der Datenbank (Nährstoff-Übersicht, Bilder 7a/7b);
+                // die Foto-Schätzungen bleiben ehrlich ohne.
+                if sample.7 == .package { meal.micros = demoMicros(factor: kcal / sample.3) }
+                context.insert(meal)
+                // Ein Favorit (Skyr von heute): zeigt den Stern vorn unter „Oft gegessen“.
+                if dayOffset == 0, sample.5 == "demo-skyr" { context.insert(FavoriteMeal(from: meal)) }
             }
         }
-        for week in 0..<5 {
-            let date = calendar.date(byAdding: .day, value: -30 + week * 7, to: .now) ?? .now
-            context.insert(WeightEntry(date: date, kg: 66 + Double(week) * 0.45))
+        if freshWeights {
+            // Zähler „Erster Abgleich in … Tagen“: erste Wiegung vor 4 Tagen, die zweite gestern.
+            for (offset, kg) in [(-4, 66.0), (-1, 66.3)] {
+                context.insert(WeightEntry(date: calendar.date(byAdding: .day, value: offset, to: .now) ?? .now, kg: kg))
+            }
+        } else {
+            for week in 0..<5 {
+                let date = calendar.date(byAdding: .day, value: -30 + week * 7, to: .now) ?? .now
+                context.insert(WeightEntry(date: date, kg: 66 + Double(week) * 0.45))
+            }
         }
         context.insert(BodyMeasure(date: calendar.date(byAdding: .day, value: -28, to: .now) ?? .now, arm: 31.5, chest: 92, waist: 76, thigh: 51))
         context.insert(BodyMeasure(date: calendar.date(byAdding: .day, value: -1, to: .now) ?? .now, arm: 33, chest: 95, waist: 77, thigh: 53.5))
+        // Ein eigenes Gericht für „Meine Gerichte“ im Blatt „Schnell eintragen“.
+        context.insert(OwnDish(name: T("shot.dish"), portions: 4, items: [
+            OwnDishMath.item(name: T("shot.dish.rice"), grams: 300, kcal100: 350, protein100: 7),
+            MealItem(name: T("shot.dish.mince"), grams: 500, kcal: 1250, protein: 100, carbs: 0, fat: 95),
+            OwnDishMath.item(name: T("shot.dish.beans"), grams: 400, kcal100: 90, protein100: 6)
+        ]))
+        seedOwnFoods(context: context)
         // Fortschrittsfotos für den Vergleich: neutrale Beispielbilder ohne Person (Gegenprüfung 29.11.), deutlich beschriftet.
         for (offset, shade) in [(-28, 0.55), (-1, 0.75)] {
             if let jpeg = neutralSample(shade: shade, label: T("photos.sample")), let name = ProgressPhotoFiles.standard.save(jpeg) {
                 context.insert(ProgressPhoto(date: calendar.date(byAdding: .day, value: offset, to: .now) ?? .now, fileName: name))
             }
         }
+        seedBody(context: context)
         try? context.save()
-        Achievements.evaluate(context: context, badges: badges, plan: plan)
+        Achievements.evaluate(context: context, badges: badges, plan: withTraining)
         badges.justUnlocked = nil
+    }
+
+    /// Die drei Beispiel-Mahlzeiten von heute, falls heute noch nichts eingetragen ist (gleiche Werte wie beim ersten
+    /// Füllen, Tag 0).
+    static func seedTodayIfEmpty(context: ModelContext) {
+        let calendar = Calendar.current
+        let start: Date = calendar.startOfDay(for: .now)
+        let end: Date = calendar.date(byAdding: .day, value: 1, to: start) ?? .now
+        var descriptor = FetchDescriptor<Meal>(predicate: #Predicate<Meal> { $0.date >= start && $0.date < end })
+        descriptor.fetchLimit = 1
+        let today: Int = (try? context.fetchCount(descriptor)) ?? 0
+        guard today == 0 else { return }
+        let samples: [(Int, String, Double, Double, String, String, Meal.Origin)] = [
+            (8, "Haferflocken mit Banane und Erdnussbutter", 640, 22, "demo-oats", "high", .photo),
+            (13, "Hähnchen mit Reis und Brokkoli", 720, 52, "demo-chicken", "medium", .photo),
+            (16, "Skyr mit Beeren", 260, 24, "demo-skyr", "high", .package)
+        ]
+        for sample in samples {
+            let date: Date = calendar.date(bySettingHour: sample.0, minute: 15, second: 0, of: start) ?? start
+            let isPhoto: Bool = sample.6 == .photo
+            let level = Confidence(sample.5)
+            let range: (low: Double, high: Double) = isPhoto
+                ? MealEstimate.range(kcal: sample.2, confidence: level, mixedDish: false) : (low: 0.0, high: 0.0)
+            let proteinRange: (low: Double, high: Double) = isPhoto
+                ? MealEstimate.proteinRange(protein: sample.3, confidence: level, mixedDish: false) : (low: 0.0, high: 0.0)
+            let meal = Meal(date: date, name: sample.1, kcal: sample.2, protein: sample.3, carbs: sample.2 * 0.12,
+                            fat: sample.2 * 0.03, confidence: sample.5, photo: demoPhoto(sample.4), origin: sample.6,
+                            kcalLow: range.low, kcalHigh: range.high, proteinLow: proteinRange.low,
+                            proteinHigh: proteinRange.high)
+            if sample.6 == .package { meal.micros = demoMicros(factor: 1) }
+            context.insert(meal)
+        }
+        try? context.save()
+    }
+
+    /// Beispielwerte für 250 g Skyr mit Beeren (Größenordnung laut Packung), mal Portionsfaktor.
+    private static func demoMicros(factor: Double) -> [String: Double] {
+        let base: [String: Double] = [
+            "sugars": 14, "saturated-fat": 0.4, "fiber": 2.5, "salt": 0.2, "sodium": 80,
+            "potassium": 380, "calcium": 290, "magnesium": 30, "phosphorus": 400, "iodine": 40,
+            "vitamin-b2": 0.4, "vitamin-b12": 1.2, "vitamin-c": 12
+        ]
+        return NutrientStorage.scale(base, factor)
+    }
+
+    /// Körper-Beispiele (Körperfett, weitere Maße, Zyklus), unabhängig von früheren Bildschirmfotos auf demselben Simulator.
+    private static func seedBody(context: ModelContext) {
+        let calendar = Calendar.current
+        func daysAgo(_ n: Int) -> Date { calendar.date(byAdding: .day, value: -n, to: .now) ?? .now }
+        if ((try? context.fetchCount(FetchDescriptor<BodyFatEntry>())) ?? 0) == 0 {
+            for (offset, percent) in [(28, 14.2), (14, 14.6), (1, 15.1)] {
+                context.insert(BodyFatEntry(date: daysAgo(offset), percent: percent, method: .scale))
+            }
+        }
+        // Weitere Stellen an den beiden Beispiel-Messungen (ältere Bildschirmfotos haben nur vier).
+        let measures = (try? context.fetch(FetchDescriptor<BodyMeasure>(sortBy: [SortDescriptor(\.date)]))) ?? []
+        if measures.count >= 2, measures.allSatisfy({ $0.neck == 0 }) {
+            let extra: [(MeasureChange.Part, Double, Double)] = [(.neck, 37, 38), (.shoulders, 112, 115.5), (.hips, 94, 95.5),
+                                                                 (.calfLeft, 36, 36.5), (.calfRight, 36.5, 37)]
+            for (part, first, last) in extra {
+                measures[0].set(part, first)
+                measures[measures.count - 1].set(part, last)
+            }
+        }
+        // Zyklus nur, wenn er für das Bildschirmfoto eingeschaltet ist (`-gain.cycle.enabled YES`).
+        if UserDefaults.standard.bool(forKey: BodyMath.cycleEnabledKey),
+           ((try? context.fetchCount(FetchDescriptor<CycleDay>())) ?? 0) == 0 {
+            for offset in [33, 32, 31, 30, 5, 4, 3, 2] {
+                context.insert(CycleDay(day: calendar.startOfDay(for: daysAgo(offset))))
+            }
+        }
+        try? context.save()
+    }
+
+    private static func calendar30DaysAgo() -> Date {
+        Calendar.current.date(byAdding: .day, value: -30, to: .now) ?? .now
     }
 
     /// Schlichtes Beispielbild ohne Person: Farbverlauf, Rahmen wie ein Spiegel und die Aufschrift „Beispielbild“.
@@ -106,4 +261,15 @@ enum ScreenshotSupport {
         guard let url = Bundle.main.url(forResource: name, withExtension: "jpg") else { return nil }
         return try? Data(contentsOf: url)
     }
+}
+
+// MARK: - Schutz und Voreinstellungen (Navigationskarte 4.1, F5; Bilder 12a–12k)
+
+extension ScreenshotSupport {
+    /// `-openLink AD-ZAHL`: beim Start diesen Direktlink öffnen (geprüft wie `gainplate://open/<ID>`).
+    nonisolated static var openLink: ScreenID? { ScreenID(rawValue: UserDefaults.standard.string(forKey: "openLink") ?? "") }
+    /// `-weighSaved YES`: „Gewicht eintragen“ zeigt den Zustand nach dem Speichern (Bild 12j).
+    nonisolated static var showsWeighSaved: Bool { UserDefaults.standard.bool(forKey: "weighSaved") }
+    /// `-weighBasis YES`: danach gleich „Im Wochen-Abgleich ansehen“ (Bild 12k).
+    nonisolated static var opensWeighSavedBasis: Bool { UserDefaults.standard.bool(forKey: "weighBasis") }
 }

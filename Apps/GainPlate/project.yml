@@ -5,6 +5,7 @@ options:
   bundleIdPrefix: com.nielspiter
   deploymentTarget:
     iOS: "17.0"
+    watchOS: "10.0"
   developmentLanguage: de
 configFiles:
   Debug: Config/Base.xcconfig
@@ -25,9 +26,12 @@ targets:
       - Sources
       - Resources
       - Shared
+      # Austausch mit der Apple Watch (WatchConnectivity, kein Server).
+      - WatchShared
     dependencies:
       - package: PhotoCore
-      # Kleine Ablage für das Widget (App-Gruppe) und Gewicht aus Apple Health (nur lesen).
+      # Kleine Ablage für das Widget (App-Gruppe) und Apple Health (HealthSync.swift: Schritte, Gewicht, Körperfett lesen;
+      # Ernährung und eigene Wiegungen schreiben, jede Art einzeln im Profil eingeschaltet).
       - package: PhotoCore
         product: PhotoCoreShared
       - package: PhotoCore
@@ -48,10 +52,21 @@ targets:
         CFBundleDevelopmentRegion: de
         CFBundleLocalizations: [de, en]
         UILaunchScreen: {}
+        # Tipp aufs Widget: gainplate://scan öffnet die Kamera, gainplate://today die Seite „Heute“.
+        CFBundleURLTypes:
+          - CFBundleURLName: com.nielspiter.gainplate
+            CFBundleURLSchemes: [gainplate]
+        # Verschlüsselte Sicherung (G-28, Sources/Backup.swift): eigene Dateiart, damit „Sicherung einlesen“ sie erkennt.
+        UTExportedTypeDeclarations:
+          - UTTypeIdentifier: com.nielspiter.gainplate.backup
+            UTTypeDescription: GainPlate-Sicherung
+            UTTypeConformsTo: [public.data]
+            UTTypeTagSpecification:
+              public.filename-extension: [gainplate-backup]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSCameraUsageDescription: "GainPlate fotografiert dein Essen, um Kalorien und Eiweiß zu schätzen, und liest Strichcodes von Verpackungen."
-        NSHealthShareUsageDescription: "GainPlate liest auf deinen Wunsch dein letztes Gewicht aus Apple Health, damit du es nicht abtippen musst. Der Wert bleibt auf diesem iPhone."
-        NSHealthUpdateUsageDescription: "GainPlate schreibt nichts in Apple Health. Die App liest nur auf deinen Wunsch dein letztes Gewicht."
+        NSHealthShareUsageDescription: "GainPlate liest nur die Arten, die du im Profil unter Apple Health einschaltest: Schritte, Gewicht und Körperfett. Die Werte landen im Verlauf auf diesem iPhone und gehen nie an die KI."
+        NSHealthUpdateUsageDescription: "GainPlate schreibt nur, was du im Profil unter Apple Health einschaltest: Tagessummen von Kalorien, Eiweiß, Kohlenhydraten und Fett sowie deine eigenen Wiegungen."
         ITSAppUsesNonExemptEncryption: false
         ProxyBaseURL: $(PROXY_BASE_URL)
         AppSharedSecret: $(APP_SHARED_SECRET)
@@ -96,11 +111,81 @@ targets:
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: $(APPLE_TEAM_ID)
         SKIP_INSTALL: YES
+  # Apple Watch (Zeilen 188–193 des Abgleichs): Tageswerte vom iPhone, Schnellwert, Favoriten, Nochmal, Gewicht.
+  # Eigenes Schema „GainPlateWatch“, NICHT im Schema „GainPlate“: Die CI baut und testet nur das iPhone im Simulator,
+  # ein eingebettetes Uhr-Ziel würde dort zusätzlich watchOS brauchen. Zum Ausliefern mit der iPhone-App wird die Uhr-App
+  # später als Abhängigkeit (`- target: GainPlateWatch`) bei GainPlate eingetragen, sobald ein Bau des Schemas
+  # „GainPlateWatch“ in der CI grün war.
+  GainPlateWatch:
+    type: application
+    platform: watchOS
+    sources:
+      - Watch
+      - WatchShared
+    dependencies:
+      - target: GainPlateWatchWidget
+      - sdk: WatchConnectivity.framework
+    entitlements:
+      path: Config/GainPlateWatch.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.nielspiter.gainplate]
+    info:
+      path: Generated/Watch-Info.plist
+      properties:
+        CFBundleDisplayName: GainPlate
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: de
+        CFBundleLocalizations: [de, en]
+        WKApplication: true
+        WKCompanionAppBundleIdentifier: com.nielspiter.gainplate
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.nielspiter.gainplate.watchkitapp
+        TARGETED_DEVICE_FAMILY: "4"
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: $(APPLE_TEAM_ID)
+        SKIP_INSTALL: YES
+  # Komplikationen der Uhr. Liest nur die Ablage der Uhr-App (App-Gruppe auf der Uhr), kein Netz.
+  GainPlateWatchWidget:
+    type: app-extension
+    platform: watchOS
+    sources:
+      - WatchWidget
+      - WatchShared
+    dependencies:
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+    entitlements:
+      path: Config/GainPlateWatchWidget.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.nielspiter.gainplate]
+    info:
+      path: Generated/WatchWidget-Info.plist
+      properties:
+        CFBundleDisplayName: GainPlate
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: de
+        CFBundleLocalizations: [de, en]
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.nielspiter.gainplate.watchkitapp.widget
+        TARGETED_DEVICE_FAMILY: "4"
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: $(APPLE_TEAM_ID)
+        SKIP_INSTALL: YES
   GainPlateTests:
     type: bundle.unit-test
     platform: iOS
     sources:
       - Tests
+      # Gemeinsame Kauf-Prüfung (Preise, Gratis-Test laut Rezept, Kaufen, Wiederherstellen, Ablauf) im simulierten App Store.
+      - path: ../../qa/StoreTests
+      - path: Config/Store.storekit
+        buildPhase: resources
     dependencies:
       - target: GainPlate
     settings:
@@ -116,3 +201,8 @@ schemes:
     test:
       targets:
         - GainPlateTests
+  # Nur die Uhr (Uhr-App mit Komplikationen); nicht Teil des iPhone-Baus und der Tests.
+  GainPlateWatch:
+    build:
+      targets:
+        GainPlateWatch: all

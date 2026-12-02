@@ -11,6 +11,13 @@ KERN_BRANCH="claude/project-thread-vw10q6"
 PRIORITY="Wiederwert Rotstift GainPlate"
 ordered() {  # liest App-Namen zeilenweise, gibt sie als JSON-Liste aus, Vorrang-Apps zuerst
   local list; list=$(cat)
+  # Pause des Inhabers: steht in scripts/aktive_apps.txt mindestens ein App-Name, werden nur diese Apps gebaut,
+  # auch bei Kern-Änderungen. Datei leeren oder löschen hebt die Pause auf. ALLE_APPS=1 übergeht den Filter
+  # (damit die CI weiter erkennt, ob der Kern betroffen ist).
+  local active="scripts/aktive_apps.txt"
+  if [ -z "${ALLE_APPS:-}" ] && [ -f "$active" ] && grep -qvE '^\s*(#|$)' "$active"; then
+    list=$(echo "$list" | { grep -xFf <(grep -vE '^\s*(#|$)' "$active") || true; })
+  fi
   { for p in $PRIORITY; do echo "$list" | grep -x "$p" || true; done
     echo "$list" | grep -vxE "$(echo "$PRIORITY" | tr ' ' '|')" || true; } | { grep -v '^$' || true; } | jq -R . | jq -cs .
 }

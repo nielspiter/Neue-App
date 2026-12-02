@@ -1,18 +1,34 @@
 import SwiftUI
+import SwiftData
 import VisionKit
+import AVFoundation
 import PhotoCore
 
 /// Strichcode und Lebensmittel-Suche über Open Food Facts (Vorlage MacroFactor/Yazio/MyFitnessPal), ohne KI und ohne Abo.
 /// Gesendet wird nur die Strichcode-Nummer bzw. der Suchbegriff (Datenblatt in APP.md).
 struct FoodLookupSection: View {
     @Environment(\.theme) private var theme
+    /// Vom Eingabefeld auf „Heute“: Suchfeld gleich mit Tastatur.
+    let focusSearch: Bool
+    /// Vom Strichcode-Knopf auf „Heute“: Strichcode-Kamera gleich offen.
+    let startScanner: Bool
     let onAdd: (FoodProduct, Double) -> Void
+
+    init(focusSearch: Bool = false, startScanner: Bool = false, onAdd: @escaping (FoodProduct, Double) -> Void) {
+        self.focusSearch = focusSearch
+        self.startScanner = startScanner
+        self.onAdd = onAdd
+    }
 
     @State private var query = ScreenshotSupport.foodSearch ?? ""
     @State private var results: [FoodProduct] = []
     @State private var state: LookupState = .idle
     @State private var selected: FoodProduct?
     @State private var showScanner = false
+    @State private var showLabelScanner = false
+    @State private var pendingLabel: NutritionLabel.Values?
+    @State private var didStart = false
+    @FocusState private var searchFocused: Bool
 
     enum LookupState: Equatable { case idle, loading, empty, notFound, offline }
 
@@ -26,16 +42,26 @@ struct FoodLookupSection: View {
                     showScanner = true
                 } label: {
                     Label(T("food.scan"), systemImage: "barcode.viewfinder")
-                        .font(.body.weight(.semibold))
+                        .font(GPText.section.font)
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(theme.accent)
                 .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+                // Ohne Strichcode in der Datenbank: Etikett lesen, auf dem iPhone.
+                Button {
+                    showLabelScanner = true
+                } label: {
+                    Label(T("label.scan"), systemImage: "text.viewfinder")
+                        .frame(maxWidth: .infinity, minHeight: 36)
+                }
+                .buttonStyle(.bordered)
+                .tint(theme.accent)
             }
             HStack {
                 Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
                 TextField(T("food.placeholder"), text: $query)
+                    .focused($searchFocused)
                     .submitLabel(.search)
                     .autocorrectionDisabled()
                     .onSubmit { Task { await search() } }
@@ -55,12 +81,14 @@ struct FoodLookupSection: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(product.name).foregroundStyle(.primary).lineLimit(2)
                             if !product.brand.isEmpty {
-                                Text(product.brand).font(.caption).foregroundStyle(.secondary)
+                                Text(product.brand).font(GPText.caption.font).foregroundStyle(.secondary)
                             }
                         }
                         Spacer()
-                        Text(T("food.per100", Int(product.kcal100), Int(product.protein100.rounded())))
-                            .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                        Text(product.unit == .milliliters
+                             ? T("food.per100ml", Int(product.kcal100), Int(product.protein100.rounded()))
+                             : T("food.per100", Int(product.kcal100), Int(product.protein100.rounded())))
+                            .font(GPText.caption.font.monospacedDigit()).foregroundStyle(.secondary)
                             .multilineTextAlignment(.trailing)
                     }
                     .contentShape(Rectangle())
@@ -75,12 +103,45 @@ struct FoodLookupSection: View {
         .sheet(item: $selected) { product in
             PortionSheet(product: product) { grams in onAdd(product, grams) }
         }
+        .sheet(isPresented: $showLabelScanner, onDismiss: {
+            // Erst wenn das Kamerablatt ganz zu ist, die Mengen-Auswahl öffnen (sonst geht das zweite Blatt verloren).
+            if let values = pendingLabel { pendingLabel = nil; selected = .fromLabel(values) }
+        }) {
+            NavigationStack {
+                LabelScanner { values in
+                    pendingLabel = values
+                    showLabelScanner = false
+                }
+                .ignoresSafeArea()
+                .navigationTitle(T("label.scan"))
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { showLabelScanner = false } }
+                }
+                .safeAreaInset(edge: .bottom) {
+                    Text(T("label.hint")).font(GPText.caption.font).padding(12)
+                        .frame(maxWidth: .infinity)
+                        .background(.regularMaterial)
+                }
+            }
+        }
         .sheet(isPresented: $showScanner) {
             BarcodeScanner { code in
                 showScanner = false
                 Task { await lookup(code) }
             }
             .ignoresSafeArea()
+            .overlay(alignment: .topTrailing) { TorchButton() }
+        }
+        .onAppear {
+            // Einmal je Öffnen: gewünschten Einstieg erst zeigen, wenn das Blatt steht (sonst gehen Tastatur oder Kamera verloren).
+            guard !didStart else { return }
+            didStart = true
+            if startScanner, BarcodeScanner.isAvailable {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { showScanner = true }
+            } else if focusSearch || startScanner {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { searchFocused = true }
+            }
         }
         .task {
             // Nur Bildschirmfotos: `-foodSearch Skyr` sucht gleich los (echte Daten von Open Food Facts).
@@ -89,7 +150,7 @@ struct FoodLookupSection: View {
     }
 
     private func hint(_ text: String) -> some View {
-        Text(text).font(.footnote).foregroundStyle(.secondary)
+        Text(text).font(GPText.caption.font).foregroundStyle(.secondary)
     }
 
     private func search() async {
@@ -130,23 +191,43 @@ struct FoodLookupSection: View {
 struct PortionSheet: View {
     @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
-    let product: FoodProduct
+    @Environment(BookingDraft.self) private var booking: BookingDraft?
+    @Environment(\.modelContext) private var context
+    /// Angezeigtes Produkt; nach „Werte berichtigen“ mit den eigenen Werten.
+    @State private var product: FoodProduct
     let onAdd: (Double) -> Void
+    /// Nur nach einem Scan: Eintragen mit dem angezeigten (ggf. berichtigten) Produkt; zeigt „Werte berichtigen“.
+    private let onAddScanned: ((FoodProduct, Double) -> Void)?
     @State private var grams: Double?
+    @State private var editingValues = false
 
     init(product: FoodProduct, onAdd: @escaping (Double) -> Void) {
-        self.product = product
+        _product = State(initialValue: product)
         self.onAdd = onAdd
+        self.onAddScanned = nil
         _grams = State(initialValue: product.defaultGrams)
     }
+
+    /// Nach einem Strichcode-Scan: Werte lassen sich auf diesem iPhone berichtigen (Entscheidung 2.12.2026).
+    init(scanned product: FoodProduct, onAdd: @escaping (FoodProduct, Double) -> Void) {
+        _product = State(initialValue: product)
+        self.onAdd = { _ in }
+        self.onAddScanned = onAdd
+        _grams = State(initialValue: product.defaultGrams)
+    }
+
+    private var showsCorrection: Bool { onAddScanned != nil && ProductCorrections.canCorrect(product) }
 
     private var amount: FoodProduct.Amount { product.amount(grams: grams ?? 0) }
 
     var body: some View {
         NavigationStack {
             Form {
+                if booking != nil {
+                    Section { BookingHeader() }
+                }
                 Section {
-                    Text(product.displayName).font(theme.font(.headline, weight: .semibold))
+                    Text(product.displayName).font(GPText.section.font)
                     HStack {
                         Text(T("food.amount"))
                         Spacer()
@@ -154,24 +235,48 @@ struct PortionSheet: View {
                             .keyboardType(.numberPad)
                             .multilineTextAlignment(.trailing)
                             .frame(width: 80)
-                        Text("g").foregroundStyle(.secondary)
+                        Text(product.unit.symbol).foregroundStyle(.secondary)
                     }
+                    // Knöpfe aus `presetAmounts`: Portion laut Packung, 2 Portionen, 100 (G-13, getestet).
                     HStack(spacing: 8) {
                         if let serving = product.servingGrams {
-                            chip(T("food.serving", Int(serving)), serving)
+                            chip(T("food.serving", product.amountText(serving)), serving)
                             chip(T("food.servings2"), serving * 2)
                         }
-                        chip("100 g", 100)
+                        chip(product.amountText(100), 100)
+                    }
+                    // Was gebucht wird, in einer Zeile: Menge und Werte stimmen mit dem Tagebuch überein.
+                    if let grams, grams > 0 {
+                        Text(T("food.books", product.amountText(grams), Int(amount.kcal), Int(amount.protein)))
+                            .font(GPText.caption.font).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 } footer: {
                     Text(T("food.source"))
                 }
                 Section {
                     HStack(spacing: 10) {
-                        StatTile(value: "\(Int(amount.kcal))", label: "kcal", systemImage: "flame.fill")
-                        StatTile(value: "\(Int(amount.protein)) g", label: T("macro.protein"), systemImage: "bolt.fill")
+                        GPMacroTile(nutrient: .kcal, value: "\(Int(amount.kcal)) kcal")
+                        GPMacroTile(nutrient: .protein, value: "\(Int(amount.protein)) g")
                     }
                     .listRowBackground(Color.clear)
+                }
+                nutrientSection
+                if showsCorrection { correctionSection }
+                if !product.nutrients(in: .micro).isEmpty {
+                    Section(T("nutr.micro")) {
+                        ForEach(product.nutrients(in: .micro)) { n in row(n.label, n.text(amount: grams ?? 0), sub: false) }
+                    }
+                }
+                // Eigene Kopie (Datenbank) oder Etikett als eigenes Lebensmittel merken, zum Ändern und Wiederfinden.
+                Section {
+                    NavigationLink {
+                        OwnFoodEditor(food: nil, draft: OwnFoodDraft.from(product: product))
+                    } label: {
+                        Label(T("lib7.food.saveCopy"), systemImage: "square.and.arrow.down")
+                    }
+                } footer: {
+                    Text(product.isFromLabel ? T("lib7.food.saveCopy.label") : T("lib7.food.saveCopy.footer"))
                 }
             }
             .navigationTitle(T("food.portion"))
@@ -179,8 +284,13 @@ struct PortionSheet: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(T("quick.add")) {
-                        onAdd(grams ?? 0)
+                    Button(BookingLabel.confirm(booking, fallback: T("quick.add"))) {
+                        let amount: Double = grams ?? 0
+                        if let onAddScanned {
+                            onAddScanned(product, amount)
+                        } else {
+                            onAdd(amount)
+                        }
                         dismiss()
                     }
                     .disabled((grams ?? 0) <= 0)
@@ -188,13 +298,128 @@ struct PortionSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
+        // Deckend: Menge und Buchung auf ruhiger Fläche, nichts scheint durch (Urteil Aufgaben-1, Bild 13b).
+        .presentationBackground(Color(uiColor: .systemGroupedBackground))
+        .sheet(isPresented: $editingValues) {
+            ProductCorrectionEditor(product: product) { values in
+                ProductCorrections.save(values, code: product.id, context: context)
+                product = ProductCorrections.apply(values, to: product)
+                Haptics.success()
+            }
+        }
+    }
+
+    /// Falsche Werte der Datenbank berichtigen, nur auf diesem iPhone (nichts wird gesendet).
+    private var correctionSection: some View {
+        Section {
+            if product.isUserCorrected {
+                Label(T("pcorr.mark"), systemImage: "pencil.circle")
+                    .font(GPText.body.font)
+                    .foregroundStyle(.secondary)
+            }
+            Button {
+                editingValues = true
+            } label: {
+                Label(T("pcorr.edit"), systemImage: "square.and.pencil")
+            }
+            if product.isUserCorrected {
+                Button(T("pcorr.reset")) {
+                    ProductCorrections.reset(code: product.id, context: context)
+                    product = ProductCorrections.restored(product)
+                }
+            }
+        } footer: {
+            Text(T("pcorr.footer"))
+        }
+    }
+
+    /// Alle Nährwerte für die gewählte Menge (Vorlage MacroFactor „Lebensmittel-Detail“). Nur Werte aus der Datenbank
+    /// bzw. vom Etikett; was dort fehlt, steht hier nicht, statt geschätzt zu werden.
+    private var nutrientSection: some View {
+        let g = grams ?? 0
+        let fromLabel = product.isFromLabel
+        return Section {
+            row(T("macro.kcal"), "\(Int(amount.kcal)) kcal", sub: false)
+            row(T("macro.protein"), "\(Int(amount.protein)) g", sub: false)
+            if !fromLabel || product.carbs100 > 0 {
+                row(T("macro.carbs"), "\(Int(amount.carbs)) g", sub: false)
+            }
+            ForEach(product.nutrients(in: .carbs)) { n in row(n.label, n.text(amount: g), sub: true) }
+            if !fromLabel || product.fat100 > 0 {
+                row(T("macro.fat"), "\(Int(amount.fat)) g", sub: false)
+            }
+            ForEach(product.nutrients(in: .fat)) { n in row(n.label, n.text(amount: g), sub: true) }
+            ForEach(product.nutrients(in: .other)) { n in row(n.label, n.text(amount: g), sub: false) }
+        } header: {
+            Text(T("nutr.title", product.amountText(g)))
+        } footer: {
+            Text(fromLabel ? T("nutr.sourceLabel") : (product.extras.isEmpty ? T("nutr.sourceNone") : T("nutr.source")))
+        }
+    }
+
+    private func row(_ title: String, _ value: String, sub: Bool) -> some View {
+        HStack {
+            Text(title)
+                .font(sub ? Font.subheadline : Font.body)
+                .foregroundStyle(sub ? .secondary : .primary)
+                .padding(.leading, sub ? 14 : 0)
+            Spacer()
+            Text(value)
+                .font(sub ? Font.subheadline.monospacedDigit() : Font.body.monospacedDigit())
+                .foregroundStyle(sub ? .secondary : .primary)
+        }
+        .accessibilityElement(children: .combine)
     }
 
     private func chip(_ title: String, _ value: Double) -> some View {
         Button(title) { grams = value }
             .buttonStyle(.bordered)
             .tint(grams == value ? theme.accent : .secondary)
-            .font(.subheadline)
+            .font(GPText.body.font)
+    }
+}
+
+/// Licht beim Scannen (Abgleich MacroFactor Nr. 43): schaltet die Taschenlampe der Kamera an oder aus.
+/// Ohne Licht am Gerät (Simulator, manche iPads) bleibt der Knopf weg.
+enum ScannerTorch {
+    static var isAvailable: Bool { AVCaptureDevice.default(for: .video)?.hasTorch ?? false }
+
+    /// Gibt zurück, ob das Schalten geklappt hat.
+    @discardableResult
+    static func set(_ on: Bool) -> Bool {
+        guard let device = AVCaptureDevice.default(for: .video), device.hasTorch else { return false }
+        do {
+            try device.lockForConfiguration()
+            device.torchMode = on ? .on : .off
+            device.unlockForConfiguration()
+            return true
+        } catch {
+            return false
+        }
+    }
+}
+
+/// Knopf „Licht“ über dem Strichcode-Leser; beim Schließen geht das Licht aus.
+struct TorchButton: View {
+    @State private var on = false
+
+    var body: some View {
+        if ScannerTorch.isAvailable {
+            Button {
+                let next: Bool = !on
+                on = ScannerTorch.set(next) ? next : false
+            } label: {
+                Label(on ? T("plan3.fix.torch.off") : T("plan3.fix.torch.on"),
+                      systemImage: on ? "flashlight.on.fill" : "flashlight.off.fill")
+                    .font(GPText.section.font)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 8)
+                    .background(.regularMaterial, in: Capsule())
+            }
+            .buttonStyle(.plain)
+            .padding(12)
+            .onDisappear { ScannerTorch.set(false) }
+        }
     }
 }
 
@@ -243,5 +468,75 @@ struct BarcodeScanner: UIViewControllerRepresentable {
                 }
             }
         }
+    }
+}
+
+/// Nährwert-Etikett mit der Kamera lesen (Texterkennung auf dem iPhone, Vorbild MacroFactor). Kein Foto wird gesendet
+/// oder gespeichert; sobald Kalorien und Eiweiß je 100 g erkannt sind, geht es mit der Menge weiter.
+struct LabelScanner: UIViewControllerRepresentable {
+    let onValues: (NutritionLabel.Values) -> Void
+
+    func makeUIViewController(context: Context) -> DataScannerViewController {
+        let controller = DataScannerViewController(
+            recognizedDataTypes: [.text()],
+            qualityLevel: .accurate,
+            recognizesMultipleItems: true,
+            isHighFrameRateTrackingEnabled: false,
+            isHighlightingEnabled: true
+        )
+        controller.delegate = context.coordinator
+        return controller
+    }
+
+    func updateUIViewController(_ controller: DataScannerViewController, context: Context) {
+        if !controller.isScanning { try? controller.startScanning() }
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator(onValues: onValues) }
+
+    @MainActor
+    final class Coordinator: NSObject, DataScannerViewControllerDelegate {
+        let onValues: (NutritionLabel.Values) -> Void
+        private var done = false
+
+        init(onValues: @escaping (NutritionLabel.Values) -> Void) { self.onValues = onValues }
+
+        func dataScanner(_ dataScanner: DataScannerViewController, didAdd addedItems: [RecognizedItem], allItems: [RecognizedItem]) {
+            check(dataScanner, allItems)
+        }
+
+        func dataScanner(_ dataScanner: DataScannerViewController, didUpdate updatedItems: [RecognizedItem], allItems: [RecognizedItem]) {
+            check(dataScanner, allItems)
+        }
+
+        private func check(_ dataScanner: DataScannerViewController, _ items: [RecognizedItem]) {
+            guard !done else { return }
+            // Von oben nach unten lesen, damit „Eiweiß“ und sein Wert in der richtigen Reihenfolge stehen.
+            let lines = items.compactMap { item -> (Double, Double, String)? in
+                guard case .text(let text) = item else { return nil }
+                return (Double(text.bounds.topLeft.y), Double(text.bounds.topLeft.x), text.transcript)
+            }
+            .sorted { abs($0.0 - $1.0) < 8 ? $0.1 < $1.1 : $0.0 < $1.0 }
+            .flatMap { $0.2.components(separatedBy: .newlines) }
+            guard let values = NutritionLabel.parse(lines), values.protein != nil else { return }
+            done = true
+            dataScanner.stopScanning()
+            Haptics.success()
+            onValues(values)
+        }
+    }
+}
+
+extension FoodProduct {
+    /// Weitere Nährwerte einer Gruppe, in der Reihenfolge der Liste.
+    func nutrients(in group: NutrientGroup) -> [FoodNutrient] { extras.filter { $0.spec.group == group } }
+
+    /// Werte vom Etikett als Produkt, damit dieselbe Mengen-Auswahl wie bei Strichcode und Suche folgt.
+    /// Vom Etikett gelesen statt aus Open Food Facts (eigene Herkunft im Tagebuch).
+    var isFromLabel: Bool { id.hasPrefix("label-") }
+
+    static func fromLabel(_ v: NutritionLabel.Values) -> FoodProduct {
+        FoodProduct(id: "label-\(UUID().uuidString)", name: T("label.product"), brand: "", kcal100: v.kcal,
+                    protein100: v.protein ?? 0, carbs100: v.carbs ?? 0, fat100: v.fat ?? 0, servingGrams: nil)
     }
 }

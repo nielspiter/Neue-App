@@ -9,7 +9,17 @@ struct BriefklarApp: App {
 
     init() {
         let demo = BriefklarApp.demoData()
-        _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: demo))
+        // Nur für das Bildschirmfoto der Schwärz-Vorschau (`-shotRedact YES -qaPhoto demo-scan.jpg`):
+        // Zustimmung als gegeben setzen und den Foto-Ablauf sofort öffnen, damit die Vorschau erscheint.
+        #if DEBUG
+        let redactShot = UserDefaults.standard.bool(forKey: "shotRedact")
+        #else
+        let redactShot = false
+        #endif
+        if redactShot { AIConsent.give(for: AppRecipe.config.aiService) }
+        let services = CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: demo)
+        if redactShot { services.wantsImmediateScan = true }
+        _core = State(initialValue: services)
     }
 
     /// Beispiel-Ergebnis für den Demo-Modus. Die Frist liegt immer drei Wochen in der Zukunft,

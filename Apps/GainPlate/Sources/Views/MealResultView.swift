@@ -2,25 +2,60 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Ergebnis-Karte nach dem Foto: Bild oben, ehrliche Spanne, Frage nach verstecktem Fett,
-/// änderbare Posten, Ergänzen und neu auswerten, Tipp für mehr.
+/// Ergebnis-Karte nach dem Foto: Bild oben, eine Zahl mit „ca.“ und Circa-Hinweis (Entscheidung Niels 2.12.2026:
+/// eine Zahl mit Circa-Hinweis; früher eine Spanne), die eine Rückfrage, änderbare Posten, Ergänzen und neu auswerten,
+/// Tipp für mehr. Die Spanne wird weiter gerechnet und gespeichert, aber nicht gezeigt.
 struct MealResultView: View {
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(PlanStore.self) private var planStore
     @Environment(BadgeStore.self) private var badges
+    @Environment(CoreServices.self) private var core
     @Query(sort: \Meal.date, order: .reverse) private var meals: [Meal]
 
     let scan: ScanResult<MealAnalysis>
 
+    /// Buchungs-Entwurf (V1): Mittel-Knopf = heute, Platz nach der Uhrzeit; aus „Eintragen“ oder einem Platz mit
+    /// dessen Tag und Platz. Ein anderer Tag wird nur im Kopf gewählt, nie still gesetzt.
+    @State private var draft: BookingDraft
+    /// „Teller aufwerten“ erst nach der Wahl im Menü „…“ (Zugaben sind kein Muss).
+    @State private var showBoost = ScreenshotSupport.showsBoost
+    @State private var conflict: BookingConflict?
+    @State private var adjustSum: SheetDay?
+    /// Gebuchte Einträge (für „Heute ansehen“).
+    @State private var savedIDs: [UUID] = []
+
+    init(scan: ScanResult<MealAnalysis>) {
+        self.scan = scan
+        _draft = State(initialValue: BookingDraft(day: PhotoTarget.day, slotID: PhotoTarget.slotID))
+    }
+
     private var image: UIImage { scan.image }
-    private var analysis: MealAnalysis { scan.output }
+    /// Bildschirmfotos `-shotEstimate plate|protein` (17a, 17b) zeigen ein Beispiel; sonst die Antwort der KI.
+    private var analysis: MealAnalysis { EstimateShots.sample ?? scan.output }
 
     @State private var portion: Double = ScreenshotSupport.portion ?? 1
+    /// „Gegessen statt serviert“ (G-17): Alles (vorausgewählt), etwa die Hälfte oder Menge ändern (Portionsregler).
+    @State private var eaten: EatenShare = ScreenshotSupport.eatenShare ?? .all
+    /// Zählt jedes „Menge ändern“, damit die Ansicht auch beim zweiten Tippen zum Portionsregler rollt.
+    @State private var portionFocus = 0
+    /// Testprotokoll Tiefensensor: dieses Ergebnis ist schon festgehalten (Kennung des Motivs).
+    @State private var testLogged = false
+    @State private var testMotifID: UUID?
     @State private var name: String = ""
-    @State private var fat: HiddenFat?
+    /// Bildschirmfotos: `-shotFat little` zeigt die Fettfrage schon beantwortet (Urteil Aufgaben-1, Aufgabe b).
+    @State private var fat: HiddenFat? = ScreenshotSupport.fatShot
+    /// Die eine Rückfrage je Teller (Portion oder Fett): offen, beantwortet oder übersprungen.
+    @State private var questionState: QuestionState = ScreenshotSupport.fatShot != nil ? .answered
+        : (ScreenshotSupport.fatUnknownShot ? .skipped : .open)
+    @State private var portionAnswer: PortionAnswer?
+    /// Antwort auf die Frage nach der Teller- oder Schüsselgröße (Rezept-Fassung 6).
+    @State private var plateAnswer: PlateSizeAnswer?
     @State private var excluded: Set<Int> = []
     @State private var saved = false
+    /// Gewählte Zugaben („Teller aufwerten“), werden beim Speichern als eigene Einträge angelegt.
+    @State private var boosts: Set<String> = []
     @State private var celebrate = false
     @State private var showCorrection = false
     @State private var shareImage: Image?
@@ -28,17 +63,36 @@ struct MealResultView: View {
     @State private var askReminder = ScreenshotSupport.asksReminder
     @AppStorage("gain.reminders.asked") private var remindersAsked = false
     @AppStorage("gain.reminders.meals") private var mealReminders = false
+    /// „Das esse ich nicht“ aus dem Profil: nie als Zugabe vorschlagen (G-A19).
+    @AppStorage(FoodExclusion.storageKey) private var exclusionsRaw = ""
+    @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
+    /// Platz, in den gebucht wurde („Eingetragen in Mittag“).
+    @State private var savedSlotName: String = ""
+    /// Beleg: „Heute · Mittag“ und der gebuchte Wert, festgehalten beim Buchen.
+    @State private var savedTargetText: String = ""
+    @State private var savedKcalText: String = ""
+
+    /// Zentrale Schutzprüfung (V3, `photoResult`): zahlenarm und Schutzfall ohne Energiewerte; Name, Teile und Menge bleiben.
+    private var showsNumbers: Bool {
+        let state = GateState(status: CareStatus.current(plan: planStore.plan), fewNumbersChosen: fewNumbers)
+        return ProtectionGate.showsNumbers(.photoResult, state)
+    }
 
     private var confidence: Confidence { Confidence(analysis.confidence) }
-    /// Angezeigte Stufe, passend zur Breite der Spanne (gemischte Gerichte eine Stufe tiefer).
-    private var shownConfidence: Confidence { MealEstimate.shown(confidence, mixedDish: analysis.mixedDish) }
+    /// Welche eine Frage dieser Teller bekommt (oder keine).
+    private var question: PlateQuestion { PlateQuestion.pick(for: analysis, includingSmallPortions: true) }
+    /// Angezeigte Stufe, passend zur Breite der Spanne: ohne Antwort auf die Frage „niedrig“ statt „mittel“.
+    private var shownConfidence: Confidence { span.shown }
 
     /// Posten, die der Nutzer nicht abgewählt hat.
     private var includedItems: [MealItem] {
         analysis.items.enumerated().filter { !excluded.contains($0.offset) }.map(\.element)
     }
 
-    /// Summe der gewählten Posten mal Portion, plus Öl/Butter laut Antwort.
+    /// Gezählte Menge je fotografierter Menge: Portion mal gegessener Anteil.
+    private var amount: Double { portion * eaten.factor }
+
+    /// Summe der gewählten Posten mal Portion, plus Öl/Butter laut Antwort, mal gegessener Anteil (G-17).
     private var scaled: Nutrients {
         let base: Nutrients
         if analysis.items.isEmpty {
@@ -49,21 +103,27 @@ struct MealResultView: View {
             }
         }
         let extra = fat ?? HiddenFat.none
-        return Nutrients(
+        let served = Nutrients(
             kcal: base.kcal * portion + extra.extraKcal,
             protein: base.protein * portion,
             carbs: base.carbs * portion,
             fat: base.fat * portion + extra.extraFat
         )
+        return EatenShare.scale(served, by: eaten.factor)
     }
 
-    private var range: (low: Double, high: Double) {
-        MealEstimate.range(kcal: scaled.kcal, confidence: confidence, mixedDish: analysis.mixedDish)
+    private var span: PlateSpan {
+        MealEstimate.plateSpan(kcal: scaled.kcal, protein: scaled.protein, confidence: confidence,
+                               mixedDish: analysis.mixedDish, question: question, state: questionState,
+                               proteinConfidence: MealEstimate.proteinConfidence(of: analysis))
     }
 
-    private var proteinRange: (low: Double, high: Double) {
-        MealEstimate.proteinRange(protein: scaled.protein, confidence: confidence, mixedDish: analysis.mixedDish)
-    }
+    private var range: (low: Double, high: Double) { (span.low, span.high) }
+
+    private var proteinRange: (low: Double, high: Double) { (span.proteinLow, span.proteinHigh) }
+
+    /// Frage noch offen: Spanne blasser zeigen, bis die Antwort (oder „Weiß ich nicht“) kommt.
+    private var questionOpen: Bool { question != .none && questionState == .open }
 
     var body: some View {
         ZStack {
@@ -71,14 +131,28 @@ struct MealResultView: View {
             if celebrate { ConfettiView() }
         }
         .screenBackground()
+        .environment(draft)
         .onAppear {
+            // Ziel aus „Eintragen“ ist übernommen; der nächste Mittel-Knopf startet wieder bei heute.
+            _ = PhotoTarget.take()
             name = analysis.mealName
-            if analysis.hiddenFat == "unlikely" { fat = HiddenFat.none }
+            // Ein Ergebnis ist da: kein Rettungsweg beim Schließen (G-16).
+            ScanRescue.shared.draft.resultShown()
+            // Nur Bildschirmfotos (`-shotBook YES`): wie ein Tipp auf „Ins Tagebuch eintragen“, echte Buchung.
+            if ScreenshotSupport.booksResult {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { save() }
+            }
         }
         .onChange(of: analysis) { _, new in
-            // Nach „Ergänzen und neu auswerten“: neue Posten, Auswahl zurücksetzen.
+            ScanRescue.shared.draft.resultShown()
+            // Nach „Ergänzen und neu auswerten“: neue Posten, Auswahl und Rückfrage zurücksetzen (die Frage kann eine andere sein).
             name = new.mealName
             excluded = []
+            questionState = .open
+            fat = nil
+            if portionAnswer != nil || plateAnswer != nil { portion = 1 }
+            portionAnswer = nil
+            plateAnswer = nil
         }
         .sheet(isPresented: $showCorrection) {
             CorrectionSheet(
@@ -92,187 +166,592 @@ struct MealResultView: View {
                 scan.reanalyze(changes)
             }
         }
+        .sheet(item: $adjustSum) { target in
+            DaySummarySheet(day: target.day)
+        }
+        .bookingConflictDialog($conflict, onBook: { resolution in
+            book(resolution: resolution)
+        }, onAdjustSum: { day in
+            adjustSum = SheetDay(day: day)
+        })
     }
 
     private var content: some View {
+        ScrollViewReader { proxy in
         ScrollView {
-            VStack(spacing: 18) {
-                photoHeader
+            // Reihenfolge (Urteil Aufgaben-1, Abschnitt 6): Status und Ziel, was erkannt wurde, die eine Zahl mit „ca.“,
+            // Menge, Fett, dann die eine Aktion unten. Das Foto ist klein, damit Menge und Fettfrage ohne Rollen sichtbar sind.
+            VStack(spacing: GPSpace.outer) {
+                topBar
+                draftHeader
+                if saved {
+                    // Nach der Buchung ein kurzer Beleg statt des verblassten Formulars (Gegenlesen Aufgaben-2, 4).
+                    receiptCard
+                    MedicalDisclaimer()
+                } else {
+                    draftBody
+                }
+            }
+            .padding(.horizontal, GPSpace.outer)
+            .padding(.bottom, GPSpace.section)
+        }
+        .safeAreaInset(edge: .bottom) { actions }
+        .onChange(of: portionFocus) { _, _ in
+            withAnimation(.snappy) { proxy.scrollTo("portion", anchor: .center) }
+        }
+        }
+    }
+
+    /// Der Entwurf vor der Buchung: Ziel, die eine Zahl für den gewählten Anteil, Menge, Fettfrage, Posten.
+    @ViewBuilder
+    private var draftBody: some View {
+                BookingHeader()
                 VStack(spacing: 10) {
-                    TextField(T("result.name"), text: $name)
-                        .font(theme.font(.title3, weight: .bold))
-                        .multilineTextAlignment(.center)
-                    // Kalorien und Eiweiß gleich gebaut, ohne Punkt (der sah wie ein Regler aus); der echte Regler
-                    // für die Portion steht direkt darunter (Urteil Runde 1, Punkte 1 und 2).
-                    EstimateRange(
-                        low: range.low, high: range.high, typical: MealEstimate.rounded(scaled.kcal),
-                        caption: T("result.range.caption"), style: .text, format: { "\($0.whole) kcal" }
-                    )
-                    EstimateRange(
-                        low: proteinRange.low, high: proteinRange.high, typical: scaled.protein.rounded(),
-                        caption: T("result.protein.caption"), style: .text, format: { "\($0.whole) g" }
-                    )
-                    Label(T("result.counted", MealEstimate.rounded(scaled.kcal).whole, scaled.protein.whole), systemImage: "checkmark.circle")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(theme.accent)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    portionCard
-                    ConfidenceBadge(shownConfidence, reason: confidenceReason)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    if MealEstimate.isWide(low: range.low, high: range.high) {
-                        Label(T("result.wide", Int(MealEstimate.rounded(scaled.kcal))), systemImage: "info.circle")
-                            .font(.footnote).foregroundStyle(.secondary)
+                    // Eine Zahl mit „ca.“ statt einer Spanne, ohne Stufe hoch/mittel/niedrig (Entscheidung Niels
+                    // 2.12.2026: eine Zahl mit Circa-Hinweis). Die Spanne bleibt intern gespeichert. Zahlenarm und im
+                    // Schutzfall ohne Energiewerte (V3).
+                    if showsNumbers {
+                        approxNumbers
+                            // Bis zur Antwort blasser: die Zahl ist noch grob, solange die Frage offen ist (Prüfer-Bedingung).
+                            .opacity(questionOpen ? 0.5 : 1)
+                    }
+                    if questionOpen {
+                        Label(T("q.open.hint"), systemImage: "arrow.down.circle")
+                            .font(GPText.caption.font).foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
+                    // Menge vor der Fettfrage, beides vor der einen Aktion (nicht hinter der festen Leiste).
+                    if analysis.isFood { eatenRow }
+                    // Die eine Frage steht direkt darunter: Bei „niedrig“ zuerst die Frage, nicht eine geratene Zahl.
+                    questionCard
+                    // Grund der Unsicherheit (ohne Stufe), damit man ihn auf dem Foto nachprüfen kann.
+                    if let reason = confidenceReason {
+                        Text(reason)
+                            .font(GPText.caption.font)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    // Der Regler erst nach „Menge ändern“: bei „Hälfte“ stünde sonst „Portion 1 ×“ daneben.
+                    if eaten == .custom { portionCard.id("portion") }
                     SourceNote(.estimated)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                fatCard
-                macroChips
-                if !analysis.gainTip.isEmpty { tipCard }
+                if showsNumbers { macroChips }
+                // Bei Essstörung kein „iss mehr“: weder Zunehm-Tipp noch „Teller aufwerten“ (G-14).
+                if !analysis.gainTip.isEmpty && Protection.allowsEatMoreNudges(plan: planStore.plan) { tipCard }
+                if showBoost && analysis.isFood && Protection.allowsEatMoreNudges(plan: planStore.plan) { boostCard }
                 itemsCard
                 // Bildschirmfotos (`-shotScan`) zeigen die App wie im echten Gebrauch; sonst ehrlich als Beispiel markiert.
                 if scan.isDemo && !UserDefaults.standard.bool(forKey: "shotScan") { DemoPill() }
                 MedicalDisclaimer()
+    }
+
+    /// Buchungsbeleg: Platz, Anteil und Wert (mit „ca.“, Messlatte 38a), Herkunft „Foto-Schätzung, eingetragen“.
+    /// Änderungen nur über „Eintrag berichtigen“ (öffnet den Eintrag im Tagebuch), keine aktiven Entwurfsregler mehr.
+    private var receiptCard: some View {
+        Card(padding: GPSpace.outer) {
+            VStack(alignment: .leading, spacing: 10) {
+                Label(savedSlotName.isEmpty ? T("astra1.result.logged") : T("astra2.res.receipt.title", savedSlotName),
+                      systemImage: "checkmark.circle.fill")
+                    .font(GPText.section.font)
+                    .foregroundStyle(.primary)
+                    .fixedSize(horizontal: false, vertical: true)
+                LabeledContent(T("astra2.res.receipt.slot"), value: savedTargetText)
+                LabeledContent(T("astra2.res.receipt.share"), value: ResultWording.shareText(eaten: eaten, portion: portion))
+                if showsNumbers {
+                    LabeledContent(T("astra2.res.receipt.value"), value: savedKcalText)
+                        .monospacedDigit()
+                }
+                Text(ResultWording.bookedOrigin)
+                    .font(GPText.caption.font)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let id = savedIDs.first {
+                    Button {
+                        DiaryFocus.shared.open(entry: id, day: draft.day)
+                        scan.close()
+                    } label: {
+                        Label(T("astra2.res.receipt.fix"), systemImage: "pencil")
+                            .frame(minHeight: 44)
+                    }
+                    .font(GPText.section.font)
+                    .foregroundStyle(.primary)
+                }
             }
-            .padding(.horizontal, 20)
-            .padding(.bottom, 24)
+            .font(GPText.body.font)
         }
-        .safeAreaInset(edge: .bottom) { actions }
     }
 
     private var confidenceReason: String? {
         var parts: [String] = []
         if !analysis.confidenceReason.isEmpty { parts.append(analysis.confidenceReason) }
         if analysis.mixedDish { parts.append(T("result.mixed")) }
+        // Woran die KI die Größe gemessen hat (Gabel, Hand, Tellerrand), damit man es auf dem Foto nachprüfen kann.
+        if let anchor = analysis.sizeAnchor?.trimmingCharacters(in: .whitespacesAndNewlines), !anchor.isEmpty {
+            parts.append(T("result.anchor", anchor))
+        }
         if !analysis.note.isEmpty, analysis.note != analysis.confidenceReason { parts.append(analysis.note) }
+        // Übersprungen: sagen, warum die Spanne breiter ist.
+        if questionState == .skipped {
+            switch question {
+            case .fat: parts.append(T("q.skipped.fat"))
+            case .plate: parts.append(T("est6.q.skipped.plate"))
+            case .portion, .none: parts.append(T("q.skipped.portion"))
+            }
+        }
         return parts.isEmpty ? nil : parts.joined(separator: " ")
     }
 
-    private var photoHeader: some View {
-        Image(uiImage: image)
-            .resizable()
-            .scaledToFill()
-            .frame(height: 220)
-            .frame(maxWidth: .infinity)
-            .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius + 6, style: .continuous))
-            .overlay(alignment: .topLeading) {
-                Button(action: scan.close) {
-                    Image(systemName: "xmark")
-                        .font(.body.weight(.bold))
-                        .foregroundStyle(.white)
-                        .frame(width: 38, height: 38)
-                        .background(.black.opacity(0.35), in: Circle())
-                }
-                .padding(12)
-                .accessibilityLabel(T("common.close"))
+    /// Oben: Schließen und „…“ (Teilen, zum Teller, berichtigen, Teller aufwerten).
+    private var topBar: some View {
+        HStack {
+            Button(action: scan.close) {
+                Image(systemName: "xmark")
+                    .font(.body.weight(.bold))
+                    .foregroundStyle(.primary)
+                    .frame(width: 38, height: 38)
+                    .background(Color.secondary.opacity(0.15), in: Circle())
             }
-            // Teilen als Zeichen oben rechts; unten bleibt nur ein fester Knopf (Urteil Runde 1, Punkt 6).
-            .overlay(alignment: .topTrailing) {
-                if let shareImage {
-                    ShareLink(item: shareImage, preview: SharePreview(name, image: shareImage)) {
-                        Image(systemName: "square.and.arrow.up")
-                            .font(.body.weight(.bold))
-                            .foregroundStyle(.white)
-                            .frame(width: 38, height: 38)
-                            .background(.black.opacity(0.35), in: Circle())
+            .accessibilityLabel(T("common.close"))
+            Spacer(minLength: 8)
+            moreMenu
+        }
+        .padding(.top, 8)
+    }
+
+    /// Status und erkannter Teller: „Foto-Entwurf · noch nicht eingetragen“, nach der Buchung „Eingetragen in Mittag“.
+    /// Das kleine Foto hilft beim Wiedererkennen, ohne die Mengenwahl vom Bildschirm zu schieben.
+    private var draftHeader: some View {
+        let side: CGFloat = typeSize.isAccessibilitySize ? 64 : 84
+        return HStack(alignment: .center, spacing: 14) {
+            Image(uiImage: image)
+                .resizable()
+                .scaledToFill()
+                .frame(width: side, height: side)
+                .clipShape(RoundedRectangle(cornerRadius: GPRadius.control, style: .continuous))
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 6) {
+                statusLabel
+                if saved {
+                    Text(name.isEmpty ? analysis.mealName : name)
+                        .font(GPText.title.font)
+                        .lineLimit(3)
+                } else {
+                    TextField(T("result.name"), text: $name, axis: .vertical)
+                        .font(GPText.title.font)
+                        .lineLimit(1...3)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    /// Die sichtbare Grenze zwischen Entwurf und Tagebuch steht im Wortlaut, nicht nur in der Farbe.
+    private var statusLabel: some View {
+        let text: String = saved ? savedStatusText : T("astra1.result.draft")
+        let symbol: String = saved ? "checkmark.circle.fill" : "square.dashed"
+        return Label(text, systemImage: symbol)
+            .font(.footnote.weight(.semibold))
+            .foregroundStyle(saved ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityElement(children: .combine)
+    }
+
+    /// „Eingetragen in Mittag · ca. 360 kcal“; zahlenarm und im Schutzfall ohne Zahl.
+    private var savedStatusText: String {
+        if savedSlotName.isEmpty { return T("astra1.result.logged") }
+        guard showsNumbers else { return T("astra1.result.loggedIn", savedSlotName) }
+        return T("astra1.result.loggedInKcal", savedSlotName, resultKcalText)
+    }
+
+    /// Die eine Frage des Tellers, oder nichts.
+    @ViewBuilder
+    private var questionCard: some View {
+        switch question {
+        case .portion: portionQuestionCard
+        case .plate: plateQuestionCard
+        case .fat: fatCard
+        case .none: EmptyView()
+        }
+    }
+
+    /// Eine Zeile „Reis: ca. 1 Tasse gekocht (≈ 180 g)“; ohne Alltagsmenge nur die Gramm.
+    private func assumedLine(_ item: MealItem) -> String {
+        let measure = (item.household ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        return measure.isEmpty
+            ? T("q.portion.line.grams", item.name, item.grams.whole)
+            : T("q.portion.line", item.name, measure, item.grams.whole)
+    }
+
+    /// „So viel haben wir angenommen“ und „Wie groß war die Portion?“: klein, mittel (wie angenommen), groß, weiß nicht.
+    /// Nur Alltagswissen als Antwort, nie Gramm oder kcal (Prüfer-Bedingung). Die Antwort setzt den Portionsregler.
+    private var portionQuestionCard: some View {
+        Card(padding: GPSpace.outer) {
+            VStack(alignment: .leading, spacing: 10) {
+                if !includedItems.isEmpty {
+                    Text(T("q.portion.assumed")).font(GPText.section.font)
+                    ForEach(Array(includedItems.enumerated()), id: \.offset) { _, item in
+                        Text(assumedLine(item))
+                            .font(GPText.body.font)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, alignment: .leading)
                     }
-                    .padding(12)
-                    .accessibilityLabel(T("result.share"))
                 }
+                HStack(spacing: 8) {
+                    Image(systemName: "fork.knife").foregroundStyle(.secondary)
+                    Text(T("q.portion.title")).font(GPText.section.font)
+                }
+                HStack(spacing: 8) {
+                    ForEach(PortionAnswer.allCases) { option in
+                        let on = questionState == .answered && portionAnswer == option
+                        Button {
+                            Haptics.tick()
+                            withAnimation(.snappy) {
+                                portionAnswer = option
+                                portion = option.scale
+                                questionState = .answered
+                            }
+                        } label: {
+                            VStack(spacing: 2) {
+                                Text(option.title).font(GPText.section.font)
+                                    .lineLimit(1).minimumScaleFactor(0.7)
+                                Text(option.subtitle)
+                                    .font(GPText.caption.font)
+                                    .lineLimit(1).minimumScaleFactor(0.7)
+                                    .opacity(0.8)
+                            }
+                            .frame(maxWidth: .infinity, minHeight: 48)
+                            .gpChoice(on)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(on ? .isSelected : [])
+                    }
+                }
+                unknownButton
             }
-            .padding(.top, 8)
+        }
+    }
+
+    /// „Weiß ich nicht“ und darunter, sobald gewählt, die gerechnete Annahme in Worten.
+    private var unknownButton: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            unknownToggle
+            if questionState == .skipped, let text = ResultWording.assumption(for: question) {
+                Text(text)
+                    .font(GPText.caption.font)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+    }
+
+    /// „Weiß ich nicht“: überspringt die Frage; dann gilt die breitere Spanne „niedrig“ mit Grund.
+    private var unknownToggle: some View {
+        let on = questionState == .skipped
+        return Button {
+            Haptics.tick()
+            withAnimation(.snappy) {
+                if question == .fat { fat = nil }
+                if question == .portion, portionAnswer != nil { portion = 1; portionAnswer = nil }
+                if question == .plate, plateAnswer != nil { portion = 1; plateAnswer = nil }
+                questionState = .skipped
+            }
+        } label: {
+            Label(T("fat.unknown"), systemImage: on ? "checkmark.circle.fill" : "circle")
+                .font(GPText.body.font)
+                .foregroundStyle(on ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+
+    /// „Wie groß war der Teller oder die Schüssel?“ (Rezept-Fassung 6): wenn die Größe auf dem Foto nicht zu sehen ist.
+    /// Antwort nur aus Alltagswissen (klein, normal, groß), nie Gramm oder kcal. Sie setzt den Portionsregler.
+    private var plateQuestionCard: some View {
+        Card(padding: GPSpace.outer) {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 8) {
+                    Image(systemName: "circle.circle").foregroundStyle(.secondary)
+                    Text(T("est6.plate.title")).font(GPText.section.font)
+                }
+                Text(T("est6.plate.hint"))
+                    .font(GPText.caption.font).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: 8) {
+                    ForEach(PlateSizeAnswer.allCases) { option in
+                        plateOptionButton(option)
+                    }
+                }
+                unknownButton
+            }
+        }
+    }
+
+    private func plateOptionButton(_ option: PlateSizeAnswer) -> some View {
+        let on: Bool = questionState == .answered && plateAnswer == option
+        return Button {
+            Haptics.tick()
+            withAnimation(.snappy) {
+                plateAnswer = option
+                portion = option.scale
+                questionState = .answered
+            }
+        } label: {
+            VStack(spacing: 2) {
+                Text(option.title).font(GPText.section.font)
+                    .lineLimit(1).minimumScaleFactor(0.7)
+                Text(option.subtitle)
+                    .font(GPText.caption.font)
+                    .lineLimit(1).minimumScaleFactor(0.7)
+                    .opacity(0.8)
+            }
+            .frame(maxWidth: .infinity, minHeight: 48)
+            .gpChoice(on)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+
+    /// Angezeigte Zahlen des Ergebnisses: „ca. 650 kcal“ und „ca. 40 g Eiweiß“, gerundet nach `ApproxDisplay`.
+    var resultKcalText: String { ApproxDisplay.kcalText(scaled.kcal) }
+    var resultProteinText: String { ApproxDisplay.proteinText(scaled.protein) }
+
+    /// Sehr grobe Schätzung (Stufe „niedrig“): ein Wort neben der Zahl statt einer Stufe; steht die Frage noch offen,
+    /// übernimmt sie diese Aufgabe. Unter 300 angezeigten kcal immer (Absicherung K), dazu ein Tipp „Menge selbst eingeben“, keine Pflichtfrage.
+    private var showsVeryRough: Bool {
+        ApproxDisplay.showsVeryRough(shown: span.shown, kcal: scaled.kcal, questionOpen: questionOpen)
+    }
+
+    private var smallShown: Bool { analysis.isFood && ApproxDisplay.isSmallShown(scaled.kcal) }
+
+    private var resultHint: String { ApproxDisplay.photoHint(kcal: scaled.kcal) }
+
+    /// Eine Zahl je Wert mit „ca.“ und darunter die ruhige Circa-Zeile (geschätzt, nicht gewogen, ein Viertel bis
+    /// ein Drittel). Keine Spanne, keine Stufe.
+    private var approxNumbers: some View {
+        VStack(spacing: 6) {
+            approxFigure
+            // Eigener Knopf außerhalb der zusammengefassten Zahl, damit VoiceOver ihn erreicht.
+            if smallShown && eaten != .custom { amountYourselfButton }
+        }
+    }
+
+    private var approxFigure: some View {
+        VStack(spacing: 6) {
+            // Hauptzeile bezogen auf den gewählten Anteil (Gegenlesen Aufgaben-2, 4): „Für deine gewählte Hälfte:“.
+            Text(ResultWording.prefix(eaten: eaten, portion: portion) + ":")
+                .font(GPText.section.font)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+            // Die eine große Kennzahl des Bildschirms (Leitfaden: Kennzahl 32 halbfett, wächst mit der Schrift).
+            Text(resultKcalText)
+                .textRole(.figure)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .contentTransition(.numericText())
+            if showsVeryRough {
+                Label(T("one.rough"), systemImage: "exclamationmark.circle")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.secondary)
+            }
+            Text(resultHint)
+                .font(GPText.caption.font)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(ResultWording.mainLine(eaten: eaten, portion: portion, kcal: scaled.kcal))
+        .accessibilityValue(showsVeryRough ? T("one.rough") : "")
+        .accessibilityHint(resultHint)
+    }
+
+    /// „Menge selbst eingeben“ bei kleinen Zahlen: ein Tipp öffnet den Mengenregler (wie „Menge ändern“).
+    private var amountYourselfButton: some View {
+        Button {
+            Haptics.tick()
+            withAnimation(.snappy) { eaten = .custom }
+            portionFocus += 1
+        } label: {
+            Label(T("one.rough.amount"), systemImage: "slider.horizontal.3")
+                .font(GPText.caption.font.weight(.semibold))
+        }
+        .buttonStyle(.borderless)
+        .frame(maxWidth: .infinity)
     }
 
     /// „War Öl, Butter oder Soße dabei?“ – das größte Loch jeder Foto-Schätzung (Messlatte B1.1).
     private var fatCard: some View {
-        Card {
+        Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 8) {
-                    Image(systemName: "drop.fill").foregroundStyle(theme.accent)
-                    Text(T("fat.question")).font(.system(.subheadline, weight: .semibold))
+                    Image(systemName: "drop.fill").foregroundStyle(.secondary)
+                    Text(T("fat.question")).font(GPText.section.font)
                 }
                 Text(analysis.hiddenFat == "likely" ? T("fat.hint.likely") : T("fat.hint"))
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(GPText.caption.font).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 8) {
                     ForEach(HiddenFat.allCases) { option in
+                        let on = questionState == .answered && fat == option
                         Button {
                             Haptics.tick()
-                            withAnimation(.snappy) { fat = option }
-                        } label: {
-                            VStack(spacing: 2) {
-                                Text(option.title).font(.system(.subheadline, weight: .semibold))
-                                Text(option == .none ? "±0" : "+\(option.extraKcal.whole)")
-                                    .font(.caption2.monospacedDigit())
-                                    .opacity(0.8)
+                            withAnimation(.snappy) {
+                                fat = option
+                                questionState = .answered
                             }
+                        } label: {
+                            // Ohne Zuschlag an der Taste (Gegenlesen Aufgaben-2, 4): nur die eine Hauptzahl ändert sich.
+                            Text(option.title).font(GPText.section.font)
                             .frame(maxWidth: .infinity, minHeight: 48)
-                            .foregroundStyle(fat == option ? theme.onAccent : Color.primary)
-                            .background(
-                                fat == option ? AnyShapeStyle(theme.gradient) : AnyShapeStyle(Color.secondary.opacity(0.12)),
-                                in: Capsule()
-                            )
+                            .gpChoice(on)
                         }
                         .buttonStyle(.plain)
-                        .accessibilityAddTraits(fat == option ? .isSelected : [])
+                        .accessibilityAddTraits(on ? .isSelected : [])
                     }
                 }
+                // „Weiß ich nicht“ rechnet nichts dazu; die Spanne bleibt dann „niedrig“ (breiter).
+                unknownButton
             }
         }
     }
 
     private var macroChips: some View {
-        HStack(spacing: 10) {
-            StatTile(value: "\(scaled.carbs.whole) g", label: T("macro.carbs"), systemImage: "leaf.fill")
-            StatTile(value: "\(scaled.fat.whole) g", label: T("macro.fat"), systemImage: "drop.fill")
+        HStack(spacing: GPSpace.tight) {
+            // Eiweiß in der Nährwertzeile statt als zweite große Zahl (Gegenlesen Aufgaben-2, 4); alle mit „ca.“.
+            // Feste Nährwert-Farben als Punkt (GPNutrient), Wert neutral.
+            GPMacroTile(nutrient: .protein, value: ApproxDisplay.gramsText(scaled.protein))
+            GPMacroTile(nutrient: .carbs, value: ApproxDisplay.gramsText(scaled.carbs))
+            GPMacroTile(nutrient: .fat, value: ApproxDisplay.gramsText(scaled.fat))
         }
     }
 
+    /// Portion als Vielfaches der fotografierten Menge („1½ ×“) statt Prozent, mit Rastpunkten bei ½, 1, 1½ und 2
+    /// (Urteil Astra 2, Punkt 4). Eine geänderte Menge bleibt eine Schätzung: Gespeichert wird sie wie jede Foto-Schätzung.
     private var portionCard: some View {
-        Card {
+        Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
-                    Text(T("result.portion")).font(.system(.subheadline, weight: .semibold))
+                    Text(T("result.portion")).font(GPText.section.font)
                     Spacer()
-                    Text(portion.formatted(.percent.precision(.fractionLength(0))))
-                        .font(.subheadline.monospacedDigit())
-                        .foregroundStyle(theme.accent)
+                    Text(PortionScale.label(portion))
+                        .font(GPText.section.font.monospacedDigit())
+                        .foregroundStyle(.primary)
                 }
-                Slider(value: $portion, in: 0.25...2.5, step: 0.25, onEditingChanged: { _ in Haptics.tick() })
-                    .tint(theme.accent)
-                    .accessibilityLabel(T("result.portion"))
-                Text(T("result.portion.hint")).font(.caption).foregroundStyle(.secondary)
+                Slider(value: $portion, in: PortionScale.range, step: PortionScale.step, onEditingChanged: { editing in
+                    // Beim Loslassen in der Nähe eines Rastpunkts genau darauf einrasten.
+                    if !editing { portion = PortionScale.snapped(portion) }
+                    Haptics.tick()
+                })
+                .tint(Color.primary)
+                .accessibilityLabel(T("result.portion"))
+                .accessibilityValue(T("result.portion.of", PortionScale.label(portion)))
+                HStack(spacing: 8) {
+                    ForEach(PortionScale.detents, id: \.self) { detent in
+                        let on = abs(portion - detent) < 0.01
+                        Button {
+                            Haptics.tick()
+                            withAnimation(.snappy) { portion = detent }
+                        } label: {
+                            Text(PortionScale.label(detent))
+                                .font(GPText.section.font.monospacedDigit())
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.6)
+                                .frame(maxWidth: .infinity, minHeight: 44)
+                                .gpChoice(on)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(T("result.portion.of", PortionScale.label(detent)))
+                        .accessibilityAddTraits(on ? .isSelected : [])
+                    }
+                }
+                Text(T("result.portion.of", PortionScale.label(portion)))
+                    .font(GPText.body.font)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(T("result.portion.hint")).font(GPText.caption.font).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                if abs(portion - 1) >= 0.01 {
+                    Button {
+                        Haptics.tick()
+                        withAnimation(.snappy) { portion = 1 }
+                    } label: {
+                        Label(T("result.portion.reset"), systemImage: "arrow.uturn.backward")
+                            .frame(minHeight: 44)
+                    }
+                    .font(GPText.section.font)
+                    .foregroundStyle(.primary)
+                }
             }
         }
     }
 
     private var tipCard: some View {
-        Card {
+        Card(padding: GPSpace.outer) {
             HStack(alignment: .top, spacing: 12) {
-                Image(systemName: "lightbulb.fill")
-                    .foregroundStyle(theme.onAccent)
+                Image(systemName: "lightbulb")
+                    .foregroundStyle(.secondary)
                     .frame(width: 36, height: 36)
-                    .background(theme.gradient, in: Circle())
+                    .background(Color(uiColor: .tertiarySystemFill), in: Circle())
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(T("result.tip")).font(.caption.weight(.semibold)).foregroundStyle(theme.accent)
-                    Text(analysis.gainTip).font(.system(.subheadline))
+                    Text(T("result.tip")).font(GPText.caption.font).foregroundStyle(.secondary)
+                    Text(analysis.gainTip).font(GPText.body.font)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
         }
     }
 
+    private var boostOptions: [PlateBoost] {
+        PlateBoost.suggestions(for: [analysis.mealName] + analysis.items.map(\.name),
+                               excluding: FoodExclusion.decode(exclusionsRaw))
+    }
+
+    /// Feste Zugaben zum Teller, mit einem Tipp dazu; die Schätzung des Fotos bleibt unverändert.
+    private var boostCard: some View {
+        Card(padding: GPSpace.outer) {
+            VStack(alignment: .leading, spacing: 10) {
+                Label(T("boost.title"), systemImage: "plus.circle")
+                    .font(GPText.section.font)
+                    .foregroundStyle(.primary)
+                ForEach(boostOptions) { boost in
+                    let on = boosts.contains(boost.id)
+                    Button {
+                        if on { boosts.remove(boost.id) } else { boosts.insert(boost.id) }
+                        Haptics.tick()
+                    } label: {
+                        HStack {
+                            Image(systemName: on ? "checkmark.circle.fill" : "circle")
+                                .foregroundStyle(on ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
+                            Text(boost.name).foregroundStyle(.primary)
+                            Spacer()
+                            Text("+\(boost.kcal.whole) kcal").font(GPText.body.font.monospacedDigit()).foregroundStyle(.secondary)
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(on ? .isSelected : [])
+                }
+                Text(T("boost.note")).font(GPText.caption.font).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
     /// Erkannte Posten: abwählen, was nicht gegessen wurde; Rest ergänzen und neu auswerten lassen.
     private var itemsCard: some View {
-        Card {
+        Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
-                    Text(T("result.items")).font(.system(.subheadline, weight: .semibold))
+                    Text(T("result.items")).font(GPText.section.font)
                     Spacer()
-                    Text(T("result.items.hint")).font(.caption).foregroundStyle(.secondary)
+                    Text(T("result.items.hint")).font(GPText.caption.font).foregroundStyle(.secondary)
                 }
                 ForEach(Array(analysis.items.enumerated()), id: \.offset) { index, item in
                     let on = !excluded.contains(index)
@@ -282,17 +761,19 @@ struct MealResultView: View {
                     } label: {
                         HStack(alignment: .top, spacing: 10) {
                             Image(systemName: on ? "checkmark.circle.fill" : "circle")
-                                .foregroundStyle(on ? theme.accent : .secondary)
+                                .foregroundStyle(on ? Color.primary : Color.secondary)
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(item.name).font(.subheadline)
+                                Text(item.name).font(GPText.body.font)
                                     .strikethrough(!on)
                                     .fixedSize(horizontal: false, vertical: true)
-                                Text("\((item.grams * portion).whole) g").font(.caption).foregroundStyle(.secondary)
+                                Text("\((item.grams * amount).whole) g").font(GPText.caption.font).foregroundStyle(.secondary)
                             }
                             Spacer()
-                            Text("\((item.kcal * portion).whole) kcal")
-                                .font(.subheadline.monospacedDigit())
-                                .foregroundStyle(on ? .primary : .secondary)
+                            if showsNumbers {
+                                Text("\((item.kcal * amount).whole) kcal")
+                                    .font(GPText.body.font.monospacedDigit())
+                                    .foregroundStyle(on ? .primary : .secondary)
+                            }
                         }
                         .contentShape(Rectangle())
                     }
@@ -306,8 +787,8 @@ struct MealResultView: View {
                     } label: {
                         Label(T("correct.open"), systemImage: "pencil.and.list.clipboard")
                     }
-                    .font(.system(.subheadline, weight: .semibold))
-                    .foregroundStyle(theme.accent)
+                    .font(GPText.section.font)
+                    .foregroundStyle(.primary)
                 }
             }
         }
@@ -318,7 +799,7 @@ struct MealResultView: View {
             if askReminder {
                 VStack(alignment: .leading, spacing: 10) {
                     Label(T("rem.ask"), systemImage: "bell.badge")
-                        .font(.subheadline.weight(.semibold))
+                        .font(GPText.section.font)
                         .fixedSize(horizontal: false, vertical: true)
                     HStack(spacing: 10) {
                         Button(T("rem.ask.no")) {
@@ -329,7 +810,7 @@ struct MealResultView: View {
                         Button(T("rem.ask.yes")) {
                             remindersAsked = true
                             Task {
-                                mealReminders = await MealReminders.set(true)
+                                mealReminders = await MealReminders.set(true, plan: planStore.plan)
                                 scan.close()
                             }
                         }
@@ -337,45 +818,211 @@ struct MealResultView: View {
                     }
                 }
             } else {
-            Button {
-                save()
-            } label: {
-                Label(saved ? T("result.saved") : T("result.save"), systemImage: saved ? "checkmark" : "plus")
-            }
-            .buttonStyle(.primary)
-            .disabled(saved)
-
             if saved {
-                Button(T("result.done"), action: scan.close).buttonStyle(.secondary)
+                // Nach der Buchung: „Im Tagebuch ansehen“ und „Fertig“; berichtigt wird über den Beleg.
+                HStack(spacing: 10) {
+                    Button(T("book4.result.showDay")) {
+                        DiaryFocus.shared.show(day: draft.day, highlight: savedIDs)
+                        TabRouter.shared.requestedTab = TabRouter.diaryTab
+                        scan.close()
+                    }
+                    .buttonStyle(.secondary)
+                    Button(T("result.done"), action: scan.close).buttonStyle(.primary)
+                }
+            } else {
+                // Genau eine Aktion bucht. Menge und Fettantwort ändern nur den Entwurf (Urteil Aufgaben-1, Abschnitt 6).
+                Button {
+                    save()
+                } label: {
+                    Label(T("book4.log"), systemImage: "plus")
+                }
+                .buttonStyle(.primary)
             }
             }
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 10)
+        .padding(.horizontal, GPSpace.outer)
+        .padding(.vertical, GPSpace.row)
+        // Fester Fuß wächst bei großer Schrift nur begrenzt mit, damit er den Inhalt nicht verdeckt.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .background(.bar)
-        .task(id: "\(portion)-\(fat?.rawValue ?? "")-\(excluded.count)") { renderShare() }
+        .task(id: "\(portion)-\(eaten.rawValue)-\(fat?.rawValue ?? "")-\(excluded.count)-\(String(describing: questionState))") { renderShare() }
+        .onAppear(perform: recordTestLog)
+    }
+
+    /// Testprotokoll Tiefensensor (nur Test-Fassung mit „Testmodus Tiefe“): einmal je Ergebnis, nie für Beispiele oder
+    /// Bildschirmfotos. Die übrigen Schätzungen des Motivs laufen im Hintergrund.
+    private func recordTestLog() {
+        let reading = DepthTestLog.takeReading()
+        guard !testLogged, DepthTestLog.isRecording(), !scan.isDemo, EstimateShots.sample == nil,
+              analysis.isFood else { return }
+        testLogged = true
+        testMotifID = DepthTestLog.record(shown: analysis, image: image, depthText: reading?.sent, core: core)
+    }
+
+    /// Antwort auf die eine Rückfrage fürs Testprotokoll (an der gezeigten Schätzung).
+    private func recordTestAnswer() {
+        guard let id = testMotifID else { return }
+        let answer: String
+        switch questionState {
+        case .answered:
+            switch question {
+            case .fat: answer = fat?.rawValue ?? ""
+            case .portion: answer = portionAnswer?.rawValue ?? ""
+            case .plate: answer = plateAnswer?.rawValue ?? ""
+            case .none: answer = ""
+            }
+        case .skipped: answer = "skipped"
+        case .open: answer = ""
+        }
+        DepthTestLog.update(id) { motif in
+            if let index = motif.runs.firstIndex(where: \.shown) { motif.runs[index].answer = answer }
+        }
+    }
+
+    /// „Gegessen statt serviert“ (G-17) direkt über „Eintragen“: Alles ist vorausgewählt (kein zusätzlicher Tipp nötig),
+    /// „Etwa die Hälfte“ halbiert Kalorien, Eiweiß und Spanne, „Menge ändern“ rollt zum Portionsregler.
+    /// Kleine Schätzung (unter etwa 350 kcal für den ganzen Teller): dieselbe Zeile hervorgehoben als „Weniger als
+    /// gedacht?“ mit „Kleiner Teller“ dazu. Jede Mengenänderung bleibt ein Tipp, die KI wird nicht neu gefragt.
+    private var eatenRow: some View {
+        let small: Bool = isSmallEstimate
+        let title: String = small ? T("rob.small.title") : T("astra1.result.eatenTitle")
+        let titleFont: Font = small ? GPText.section.font : GPText.caption.font
+        let fill: Color = small ? Color.cardBackground : Color.clear
+        return VStack(alignment: .leading, spacing: 6) {
+            Text(title).font(titleFont)
+                .foregroundStyle(small ? AnyShapeStyle(Color.primary) : AnyShapeStyle(.secondary))
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            if small {
+                Text(T("rob.small.hint"))
+                    .font(GPText.caption.font)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            eatenChips
+            if small && SmallPortionRow.offersSmallPlate(question: question) {
+                smallPlateButton
+            }
+        }
+        .padding(small ? GPSpace.row : 0)
+        .background(fill, in: RoundedRectangle(cornerRadius: GPRadius.card, style: .continuous))
+    }
+
+    /// Ganzer servierter Teller laut Foto (Portion 1 ×, alles gegessen, ohne Fett-Antwort): Bezug für „klein“.
+    private var servedBaseKcal: Double {
+        if analysis.items.isEmpty { return analysis.total.kcal }
+        return analysis.items.reduce(0.0) { sum, item in sum + item.kcal }
+    }
+
+    private var isSmallEstimate: Bool {
+        SmallPortionRow.isSmall(servedKcal: servedBaseKcal, isFood: analysis.isFood)
+    }
+
+    /// „Kleiner Teller (¾ ×)“: setzt die Portion wie die Antwort „Klein“ auf die Tellerfrage; noch ein Tipp nimmt es zurück.
+    private var smallPlateButton: some View {
+        let on: Bool = SmallPortionRow.isSmallPlate(portion)
+        let label: String = T("rob.small.plate", PortionScale.label(SmallPortionRow.smallPlatePortion))
+        return Button {
+            Haptics.tick()
+            withAnimation(.snappy) { portion = SmallPortionRow.toggledPortion(portion) }
+        } label: {
+            Label(label, systemImage: on ? "checkmark.circle.fill" : "circle.circle")
+                .font(GPText.section.font)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .gpChoice(on)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+
+    /// Alles · Etwa die Hälfte · Menge ändern, je ein Tipp.
+    private var eatenChips: some View {
+            HStack(spacing: 8) {
+                ForEach(EatenShare.allCases) { option in
+                    let on = eaten == option
+                    Button {
+                        Haptics.tick()
+                        withAnimation(.snappy) { eaten = option }
+                        if option == .custom { portionFocus += 1 }
+                    } label: {
+                        Text(option.title)
+                            .font(GPText.section.font)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                            .gpChoice(on)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(on ? .isSelected : [])
+                }
+            }
     }
 
     private func renderShare() {
         let card = ShareCardView(image: image, title: name.isEmpty ? analysis.mealName : name,
-                                 kcalText: "\(range.low.whole)–\(range.high.whole)", protein: scaled.protein, theme: theme)
+                                 kcalText: ApproxDisplay.kcalNumber(scaled.kcal),
+                                 proteinText: ApproxDisplay.gramsText(scaled.protein), theme: theme)
         if let uiImage = ShareImage.render(card) {
             shareImage = Image(uiImage: uiImage)
         }
     }
 
-    private func save() {
-        let beforeLow = meals.on(.now).kcalSpan.low
-        let isFirstMeal = meals.isEmpty
+    /// „…“ oben rechts: „Zum Teller“, „Etwas stimmt nicht?“, Teilen und „Teller aufwerten“ (nur ohne
+    /// Essstörungs-Schutz, G-14). Unten bleibt nur die eine Aktion, die bucht.
+    private var moreMenu: some View {
+        Menu {
+            if analysis.isFood && !saved {
+                // Zum Teller: sammeln statt buchen; das Blatt „Eintragen“ öffnet sich mit dem Teller.
+                Button {
+                    addToPlate()
+                } label: {
+                    Label(T("book4.result.toPlate"), systemImage: "square.stack.3d.up")
+                }
+                if scan.canReanalyze {
+                    Button {
+                        showCorrection = true
+                    } label: {
+                        Label(T("book4.result.wrong"), systemImage: "questionmark.bubble")
+                    }
+                }
+            }
+            if let shareImage {
+                ShareLink(item: shareImage, preview: SharePreview(name, image: shareImage)) {
+                    Label(T("result.share"), systemImage: "square.and.arrow.up")
+                }
+            }
+            if analysis.isFood && !saved && Protection.allowsEatMoreNudges(plan: planStore.plan) {
+                Button {
+                    withAnimation(.snappy) { showBoost = true }
+                } label: {
+                    Label(T("boost.title"), systemImage: "plus.circle")
+                }
+            }
+        } label: {
+            Image(systemName: "ellipsis")
+                .font(.body.weight(.bold))
+                .foregroundStyle(.primary)
+                .frame(width: 38, height: 38)
+                .background(Color.secondary.opacity(0.15), in: Circle())
+        }
+        .accessibilityLabel(T("book4.result.more"))
+    }
+
+    /// Die Mahlzeit aus dem Foto (mit Anteil von serviert) und die gewählten Zugaben, noch nicht gespeichert.
+    private func makeMeals() -> [Meal] {
         let total = scaled
         let kcal = MealEstimate.rounded(total.kcal)
+        let share = eaten.factor
         var items = includedItems.map { item in
-            MealItem(name: item.name, grams: item.grams * portion, kcal: item.kcal * portion,
-                     protein: item.protein * portion, carbs: item.carbs * portion, fat: item.fat * portion)
+            MealItem(name: item.name, grams: item.grams * amount, kcal: item.kcal * amount,
+                     protein: item.protein * amount, carbs: item.carbs * amount, fat: item.fat * amount)
         }
         if let fat, fat != .none {
-            items.append(MealItem(name: T("fat.item"), grams: fat.tablespoons * 10, kcal: fat.extraKcal,
-                                  protein: 0, carbs: 0, fat: fat.extraFat))
+            items.append(MealItem(name: T("fat.item"), grams: fat.tablespoons * 10 * share, kcal: fat.extraKcal * share,
+                                  protein: 0, carbs: 0, fat: fat.extraFat * share))
         }
         let meal = Meal(
             name: name.isEmpty ? analysis.mealName : name,
@@ -383,26 +1030,84 @@ struct MealResultView: View {
             confidence: shownConfidence.rawValue,
             photo: ImagePrep.thumbnailJPEG(image),
             items: items,
-            origin: .photo, kcalLow: range.low, kcalHigh: range.high
+            origin: .photo, kcalLow: range.low, kcalHigh: range.high,
+            proteinLow: proteinRange.low, proteinHigh: proteinRange.high
         )
-        context.insert(meal)
-        try? context.save()
+        // Anteil von serviert (V1, G-25): „Etwa die Hälfte“ = 0,5.
+        meal.servedShare = share
+        // Eigene Eiweiß-Stufe wie im Ergebnis (Tagebuch-Einzelansicht zeigt sie).
+        meal.proteinConfidence = span.proteinShown.rawValue
+        // Zugaben als eigene Einträge aus der festen Liste: genaue Zahlen, die Spanne des Fotos bleibt, wie sie ist.
+        var list: [Meal] = [meal]
+        for boost in boostOptions where boosts.contains(boost.id) {
+            list.append(Meal(name: boost.name, kcal: boost.kcal, protein: boost.protein, origin: .list))
+        }
+        return list
+    }
+
+    /// „Ins Tagebuch eintragen“: Konfliktfall am Zieltag zuerst klären (V2), sonst gleich buchen.
+    private func save() {
+        guard !saved else { return }
+        let kind = DayConflict.check(dayMeals: meals.on(draft.day))
+        if kind != .none {
+            conflict = BookingConflict(kind: kind, day: draft.day)
+            return
+        }
+        book(resolution: .none)
+    }
+
+    private func book(resolution: Booking.Resolution) {
+        // Genau eine Buchung je Entwurf (G-24): Doppeltipp, Wiederholung und spätes Ergebnis buchen nie ein zweites Mal.
+        guard !saved, BookingGuard.shared.claimDraft(ScanRescue.shared.draft.bookingKey) else { return }
+        recordTestAnswer()
+        let beforeLow = meals.on(draft.day).kcalSpan.low
+        let isFirstMeal = meals.isEmpty
+        let list = makeMeals()
+        let extraKcal = list.dropFirst().reduce(0.0) { $0 + $1.kcal }
+        // Teller mit Zugaben = eine Gruppe: „Rückgängig“ nimmt alles zurück.
+        let booked = Booking.commit(list, day: draft.day, slotID: draft.slotID, date: draft.date,
+                                    asPlate: list.count > 1, resolution: resolution, context: context)
+        savedIDs = booked.map(\.id)
+        savedSlotName = MealSlots.title(forID: draft.slotID, in: MealSlots.load())
+        savedTargetText = T("astra2.res.receipt.target", BookingDraft.dayText(draft.day), savedSlotName)
+        savedKcalText = ResultWording.receiptValue(kcal: scaled.kcal)
+        // Kein Rettungsweg mehr nach dem Speichern (kein Doppeleintrag, G-16).
+        ScanRescue.shared.draft.mealSaved()
         Haptics.success()
         withAnimation(.spring) { saved = true }
 
         // Feiern nur, wenn auch das untere Ende der Spannen das Ziel erreicht (gleiche Regel wie im Tagebuch).
-        if let plan = planStore.plan, beforeLow < plan.kcalTarget, beforeLow + range.low >= plan.kcalTarget {
+        if let target = planStore.plan?.kcalTarget(on: draft.day), Protection.allowsGoalCelebration(plan: planStore.plan),
+           beforeLow < target, beforeLow + range.low + extraKcal >= target {
             celebrate = true
         }
         Achievements.evaluate(context: context, badges: badges, plan: planStore.plan)
-        if isFirstMeal && !remindersAsked {
+        // In einem Schutzfall fragt GainPlate nicht von sich aus nach Erinnerungen (G-A18).
+        if isFirstMeal && !remindersAsked && Protection.offersReminders(plan: planStore.plan) {
             withAnimation(.snappy) { askReminder = true }
             return
         }
+        // Nur Bildschirmfotos (`-holdBars YES`): den Zustand „Eingetragen in …“ stehen lassen.
+        if ScreenshotSupport.holdsBars { return }
+        // Kurz stehen lassen, damit der Wechsel zu „Eingetragen in …“ zu sehen ist.
         Task {
-            try? await Task.sleep(nanoseconds: celebrate ? 2_200_000_000 : 900_000_000)
+            try? await Task.sleep(nanoseconds: celebrate ? 2_200_000_000 : 1_400_000_000)
             scan.close()
         }
+    }
+
+    /// „Zum Teller“: Ergebnis auf den gemeinsamen Teller legen (bucht nicht) und das Blatt „Eintragen“ mit dem
+    /// offenen Teller zeigen. Der Entwurf gilt als verbraucht, damit kein Rettungsweg eine zweite Buchung macht.
+    private func addToPlate() {
+        guard !saved, BookingGuard.shared.claimDraft(ScanRescue.shared.draft.bookingKey) else { return }
+        let plate = PlateDraft.shared
+        for meal in makeMeals() {
+            plate.add(meal, day: draft.day, slotID: draft.slotID)
+        }
+        plate.openRequested = true
+        ScanRescue.shared.draft.mealSaved()
+        Haptics.tick()
+        scan.close()
     }
 }
 
@@ -410,9 +1115,10 @@ struct MealResultView: View {
 struct ShareCardView: View {
     let image: UIImage
     let title: String
-    /// Spanne wie im Ergebnis: auch geteilt wird eine Schätzung nicht zur festen Zahl (Messlatte Nr. 37).
+    /// Eine Zahl mit „ca.“ wie im Ergebnis: auch geteilt wird eine Schätzung nicht zur festen Zahl (Messlatte Nr. 37).
     let kcalText: String
-    let protein: Double
+    /// Eiweiß ebenso mit „ca.“ („ca. 40 g“).
+    let proteinText: String
     let theme: Theme
 
     var body: some View {
@@ -430,19 +1136,20 @@ struct ShareCardView: View {
                 VStack {
                     Text(kcalText).font(.system(size: 34, weight: .heavy, design: theme.fontDesign))
                         .minimumScaleFactor(0.6).lineLimit(1)
-                    Text(T("share.kcalEstimated")).font(.caption.weight(.semibold))
+                    Text(T("share.kcalEstimated")).font(GPText.caption.font)
                 }
                 VStack {
-                    Text("\(protein.whole) g").font(.system(size: 40, weight: .heavy, design: theme.fontDesign))
-                    Text(T("macro.protein")).font(.caption.weight(.semibold))
+                    Text(proteinText).font(.system(size: 34, weight: .heavy, design: theme.fontDesign))
+                        .minimumScaleFactor(0.6).lineLimit(1)
+                    Text(T("share.proteinEstimated")).font(GPText.caption.font)
                 }
             }
-            Text("GainPlate").font(.system(.footnote, design: theme.fontDesign, weight: .bold)).opacity(0.8)
+            Text(AppName.display).font(.system(.footnote, design: theme.fontDesign, weight: .bold)).opacity(0.8)
         }
         .foregroundStyle(.white)
         .padding(24)
         .frame(width: 360, height: 640)
-        .background(theme.gradient)
+        .background(theme.accent)
         .environment(\.colorScheme, .light)
     }
 }

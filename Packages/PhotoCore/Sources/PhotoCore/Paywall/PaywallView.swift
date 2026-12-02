@@ -834,18 +834,26 @@ struct PlanRow: View {
                     if stacksPrice {
                         Text(offer.title).font(theme.font(.headline, weight: .semibold))
                             .fixedSize(horizontal: false, vertical: true)
-                        badge
+                        badge.padding(.vertical, 3)
                         // Preis und Zeitraum dürfen umbrechen, aber nie abgeschnitten werden („29,99 € pro Jahr").
                         (Text(offer.price).font(theme.font(.headline, weight: .bold)).monospacedDigit()
                             + Text(" ")
                             + Text(offer.priceNote).font(.subheadline).foregroundColor(.secondary))
                             .fixedSize(horizontal: false, vertical: true)
                     } else {
-                        HStack(spacing: 8) {
-                            Text(offer.title).font(theme.font(.headline, weight: .semibold))
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.8)
-                            badge
+                        // Passt das Abzeichen nicht ungekürzt neben den Titel (größere Schrift), rutscht es darunter.
+                        ViewThatFits(in: .horizontal) {
+                            HStack(spacing: 8) {
+                                Text(offer.title).font(theme.font(.headline, weight: .semibold))
+                                    .lineLimit(1)
+                                badge.fixedSize()
+                            }
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(offer.title).font(theme.font(.headline, weight: .semibold))
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.8)
+                                badge
+                            }
                         }
                     }
                     if trialDays > 0 {

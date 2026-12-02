@@ -1,0 +1,371 @@
+import SwiftUI
+import SwiftData
+import UniformTypeIdentifiers
+import PhotoCore
+
+/// Plan › „App und Daten“ (Navigationskarte Fassung 3, Teil B5 und F Schritt 1–2): eigene Seite hinter der beschrifteten
+/// Taste oben rechts auf „Plan“. Oben die Suche über alle Einstellungen, darunter die Gruppen Hilfe, Erinnerungen,
+/// Verbindungen, Darstellung und Deine Daten; danach die Abschnitte des Kerns (Abo, Datenschutz und Zustimmung,
+/// Alle Daten löschen, Sprache, Rechtliches). Die Zeilen kommen aus dem Routenvertrag (`FunctionRoute`), ebenso die Suche.
+struct AppDataScreen: View {
+    @Environment(\.theme) private var theme
+    @Environment(\.modelContext) private var context
+    @Environment(PlanStore.self) private var planStore
+    @Environment(BadgeStore.self) private var badges
+    @AppStorage("gain.reminders.meals") private var mealReminders = false
+    @AppStorage("gain.reminders.weight") private var weightReminder = false
+    @AppStorage(FoodExclusion.storageKey) private var exclusionsRaw = ""
+    @AppStorage(TodayIdeas.pausedKey) private var ideasPaused = false
+
+    @State private var query = ScreenshotSupport.settingsSearch ?? ""
+    @State private var target: SettingsRoute?
+    @State private var sheetPage: SettingsPage?
+    /// Nur Bildschirmfotos (`-shotPremiumOverview YES`, Bild 16e): „Was Premium enthält“ gleich öffnen.
+    @State private var showPremiumOverview = false
+
+    /// Gruppen von „App und Daten“, die GainPlate selbst füllt (das Abo kommt aus dem Kern).
+    private let groups: [SettingsIndex.Area] = [.help, .reminders, .connections, .display, .logging, .data]
+
+    private var audience: SettingsAudience { SettingsAudience.current(plan: planStore.plan) }
+
+    var body: some View {
+        Group {
+            if query.trimmingCharacters(in: .whitespaces).isEmpty {
+                CoreSettingsView(appSectionFirst: true, onDeleteAllData: deleteAll) {
+                    Section {
+                        PurposeHeader(text: T("plan3.data.purpose"))
+                            .listRowBackground(Color.clear)
+                            .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4))
+                    }
+                    ForEach(groups) { area in
+                        groupSection(area)
+                    }
+                    // Abo (Bezahlmodell 30.11.2026): was Premium enthält und „Gutschein einlösen“, direkt über dem
+                    // Abo-Block des Kerns (Kaufen, Wiederherstellen, Kündigen).
+                    PremiumSubscriptionSection()
+                }
+            } else {
+                results
+            }
+        }
+        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: T("plan3.search.prompt"))
+        .navigationTitle(T("plan3.data.title"))
+        .navigationBarTitleDisplayMode(.inline)
+        .navigationDestination(item: $target) { route in
+            SettingsDestination(page: route.page, anchor: route.anchor)
+        }
+        .sheet(item: $sheetPage) { page in
+            SettingsDestination(page: page, anchor: nil)
+        }
+        .navigationDestination(isPresented: $showPremiumOverview) { PremiumOverviewView() }
+        .onAppear(perform: openForScreenshot)
+    }
+
+    // MARK: Gruppen
+
+    @ViewBuilder
+    private func groupSection(_ area: SettingsIndex.Area) -> some View {
+        // „Sicherung einlesen“ (`AD-SICH-EIN`) hat keine eigene Zeile: es öffnet sich aus „Sicherung“ (B5 Gruppe 7).
+        let pages: [SettingsPage] = SettingsIndex.pages(in: area, for: audience).filter { $0 != .appData && $0 != .restore }
+        if !pages.isEmpty {
+            Section {
+                ForEach(pages) { page in
+                    if page == .todayLayout {
+                        // Fertige Zeile aus dem Umbau „Heute“ (TodayCustomizeSheet.swift).
+                        TodayCustomizeEntry()
+                    } else {
+                        pageRow(page)
+                    }
+                }
+            } header: {
+                Text(area.title)
+            }
+        }
+    }
+
+    private func pageRow(_ page: SettingsPage) -> some View {
+            Button {
+                open(page, anchor: nil)
+            } label: {
+                HStack {
+                    PurposeRow(title: page.title, purpose: page.purpose, systemImage: page.symbol)
+                    Image(systemName: page.opensAsSheet ? "rectangle.portrait.on.rectangle.portrait" : "chevron.right")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.tertiary)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+    }
+
+    // MARK: Suche
+
+    private var results: some View {
+        let hits: [FunctionRoute] = SettingsIndex.search(query, for: audience)
+        return List {
+            if hits.isEmpty {
+                Text(T("plan3.search.none"))
+                    .foregroundStyle(.secondary)
+            } else {
+                Section {
+                    ForEach(hits) { route in
+                        Button {
+                            jump(to: route)
+                        } label: {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(route.title).foregroundStyle(.primary)
+                                Text(route.path)
+                                    .font(.footnote)
+                                    .foregroundStyle(.secondary)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                    }
+                } footer: {
+                    Text(T("plan3.search.footer"))
+                }
+            }
+        }
+    }
+
+    private func jump(to route: FunctionRoute) {
+        if route.editor == .appData {
+            // Steht auf dieser Seite (Abschnitte des Kerns): Suche schließen, Seite zeigen.
+            query = ""
+            return
+        }
+        open(route.editor, anchor: route.anchor)
+    }
+
+    private func open(_ page: SettingsPage, anchor: String?) {
+        if page.opensAsSheet {
+            sheetPage = page
+        } else {
+            target = SettingsRoute(page: page, anchor: anchor)
+        }
+    }
+
+    /// Nur Bildschirmfotos: gleich in eine Unterseite (`-showBackup`, `-showHealth`, `-showSources`, `-showHelpCenter`).
+    private func openForScreenshot() {
+        if UserDefaults.standard.bool(forKey: "shotPremiumOverview") {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { showPremiumOverview = true }
+            return
+        }
+        guard target == nil, let page = ScreenshotSupport.appDataPage else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { open(page, anchor: nil) }
+    }
+
+    // MARK: Alle Daten löschen
+
+    private func deleteAll() {
+        // Jede gespeicherte Art aus `GainPlateStore.modelTypes`, auch die von einer Tagessumme ersetzten Einträge
+        // (`ReplacedMeal`) und jede künftige Art (F9: nichts bleibt zurück).
+        GainPlateStore.deleteAll(in: context)
+        DiaryClipboard.shared.clear()
+        TimeSuggestions.resetHidden()
+        ProgressPhotoFiles.standard.removeAll()
+        GainWidgetValues.clear(GainWidget.store)
+        GainWidget.clearExtras(GainWidget.store)
+        WatchLink.clear()
+        // Auch Wochenplan-Tausch, Einkaufs-Häkchen, Wochen-Abgleich und die einmalige Erinnerungsfrage.
+        // Dazu die Ausschlüsse und die Antworten „War gestern vollständig eingetragen?“.
+        var storedKeys: [String] = ["gain.week.swaps", "gain.shopping.checked", "gain.reminders.asked", WeeklyCheck.storageKey,
+         FoodExclusion.storageKey, DayCompleteness.storageKey, TodayIdeas.pausedKey, TodayIdeas.skipDayKey,
+         BodyMath.trackedKey, BodyMath.cycleEnabledKey,
+         HealthOfferCard.dismissedKey, GoalHistory.storageKey, WeeklyCheckSettings.storageKey,
+         ExpenditureSettings.storageKey] + PlanSetup.Keys.all + HealthSettings.allKeys + Units.allKeys
+        // Tagesnotizen, Hinweise und Darstellung des Tagebuchs (Welle 3).
+        storedKeys += [DayNotes.storageKey]
+        storedKeys += HelpTips.resettableKeys
+        storedKeys += DiaryPrefs.allLayoutKeys
+        storedKeys += ProtectionDefaults.allKeys
+        // F7–F9: Mahlzeitenplätze, Nährstoffziele mit Verlauf, angeheftete Nährstoffe, Wahl im Willkommen.
+        storedKeys += [MealSlots.storageKey, NutrientTargets.storageKey, NutrientTargets.historyKey, NutrientPins.storageKey,
+                       FirstStart.chosenKey]
+        // Entscheidung 30.11.2026: Profilname, gemerkter Schritte-Schnitt und die Alkohol-Schalter.
+        storedKeys += [ProfileName.storageKey, StepsActivity.averageKey, StepsActivity.averageDateKey,
+                       NutrientPrefs.alcoholFieldKey, NutrientPrefs.alcoholShownKey]
+        // F10 (2.12.2026): Wasser, Schritte von Hand und die beiden Ziele.
+        storedKeys += EverydaySettings.allKeys
+        // Tiefensensor (Test) zurück auf den Wert ab Werk, Testprotokoll leer.
+        storedKeys += [DepthSetting.storageKey, DepthTestLog.modeKey]
+        DepthTestLog.clear()
+        RestoreNotice.clear()
+        storedKeys.forEach { UserDefaults.standard.removeObject(forKey: $0) }
+        planStore.plan = nil
+        badges.reset()
+        mealReminders = false
+        weightReminder = false
+        exclusionsRaw = ""
+        ideasPaused = false
+        Reminders.cancel(["gain.lunch", "gain.dinner", "gain.weight"])
+    }
+}
+
+/// Ziel eines Sprungs: Seite und fester Anker darin.
+struct SettingsRoute: Hashable, Identifiable {
+    let page: SettingsPage
+    var anchor: String? = nil
+    var id: String { page.rawValue + "#" + (anchor ?? "") }
+}
+
+/// Der eine Bearbeitungsort je Seite (`FunctionRoute.editor`). Seiten mit eigener Navigation bekommen hier keine zweite.
+struct SettingsDestination: View {
+    @Environment(\.dismiss) private var dismiss
+    @Query(sort: \Meal.date) private var meals: [Meal]
+    @Query(sort: \WeightEntry.date) private var weights: [WeightEntry]
+    let page: SettingsPage
+    let anchor: String?
+
+    static var tomorrow: Date {
+        let today: Date = Calendar.current.startOfDay(for: .now)
+        return Calendar.current.date(byAdding: .day, value: 1, to: today) ?? today
+    }
+
+    static var yesterday: Date {
+        let today: Date = Calendar.current.startOfDay(for: .now)
+        return Calendar.current.date(byAdding: .day, value: -1, to: today) ?? today
+    }
+
+    var body: some View {
+        switch page {
+        case .appData: AppDataScreen()
+        case .helpCenter: HelpCenterView()
+        case .edHelp: EDHelpPage()
+        case .sources: SourcesMethodsView()
+        case .reminders: RemindersSettingsView()
+        case .health: HealthSettingsView()
+        case .watch: WatchInfoView()
+        case .widgets:
+            SimpleSettingsPage(page: .widgets) {
+                Section { WidgetShowcase() }
+                WidgetNumbersSection()
+            }
+        case .siri: SimpleSettingsPage(page: .siri) { Section { ShortcutsInfo() } }
+        // Fertige Seite aus TodayCustomizeSheet.swift (Umbau „Heute“), hier als Unterseite.
+        case .todayLayout: TodayCustomizeSheet(asSheet: false)
+        case .units: SimpleSettingsPage(page: .units) { UnitsSettingsSection() }
+        case .export:
+            SimpleSettingsPage(page: .export) {
+                Section {
+                    ExportOptions(meals: meals, weights: weights)
+                } footer: {
+                    Text(T("export.footer"))
+                }
+            }
+        case .backup: SimpleSettingsPage(page: .backup) { BackupSection() }
+        case .goalEditor: GoalEditorView()
+        case .dailyTargets: DailyTargetsView(focus: anchor)
+        case .program: ProgramScreen()
+        case .training: TrainingDaysView()
+        case .goalMode: GoalModeView()
+        case .goalHistory: GoalHistoryView(filter: GoalTimeline.Filter.from(anchor: anchor))
+        case .goalFine: GoalFineTuneView(focus: anchor.flatMap(GoalFineTuneView.Focus.init(rawValue:)))
+        // Premium „Besser planen“: Wochenplan mit Einkaufsliste und festen Mahlzeiten (`PremiumGate`).
+        case .weekPlan: PremiumLocked(feature: .weekPlan) { WeekPlanView(initialTab: 0) }
+        case .recipes: PremiumLocked(feature: .weekPlan) { WeekPlanView(initialTab: 2) }
+        case .shopping: PremiumLocked(feature: .weekPlan) { WeekPlanView(initialTab: 1) }
+        case .exclusions: FoodExclusionView()
+        case .myFoods: OwnFoodsScreen(filter: OwnLibrary.Filter.from(anchor: anchor))
+        case .foodFine: FoodFineTuneView()
+        case .trackedMeasures: TrackedMeasuresView()
+        // Stammplatz Fortschritt › Körper (ProgressAreas.swift); von hier nur verknüpft.
+        case .bodySettings: BodySettingsPage()
+        case .diaryDisplay: DiarySettingsSheet()
+        case .fewNumbers: FewNumbersView()
+        // Der eine Gewichtseditor (FS-WIEG) als Blatt, z. B. aus der Suche („früher wiegen“).
+        case .weighIn: WeightEntrySheet(initial: weights.last?.kg ?? 70)
+        // F7/F8/F9: Seiten aus Tag und Planung, Datenblatt und der eine Import.
+        case .fixedMeals: PremiumLocked(feature: .weekPlan) { FixedMealsView() }
+        case .planMeal: PlanMealEditor(route: .new(from: .settings, day: SettingsDestination.tomorrow, slotID: nil))
+        // „Nichts gegessen“ gibt es nur rückblickend: der Stand öffnet für gestern (V2).
+        case .diaryState: DayStatusSheet(day: SettingsDestination.yesterday)
+        case .diarySum: DaySummarySheet(day: Calendar.current.startOfDay(for: .now))
+        case .dataSheet: DataSheetView()
+        case .restore: BackupImportFlow(mode: .running)
+        // Entschieden 30.11.2026: Profilname (34) und Eintrage-Einstellungen mit dem Alkohol-Schalter (33).
+        case .profileName: ProfileNameView()
+        case .logSettings: LogSettingsView()
+        }
+    }
+}
+
+/// Einfache Seite der Ebene 3: Zweck-Zeile oben, darunter die Abschnitte.
+struct SimpleSettingsPage<Content: View>: View {
+    @Environment(\.theme) private var theme
+    let page: SettingsPage
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        List {
+            Section {
+                PurposeHeader(text: page.purpose)
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4))
+            }
+            content()
+        }
+        .tint(theme.accent)
+        .navigationTitle(page.title)
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// App und Daten › Erinnerungen und Mitteilungen: Mittag und Abend, Wiegen (vorher ein Abschnitt im Profil).
+struct RemindersSettingsView: View {
+    @Environment(PlanStore.self) private var planStore
+    @AppStorage("gain.reminders.meals") private var mealReminders = false
+    @AppStorage("gain.reminders.weight") private var weightReminder = false
+
+    var body: some View {
+        SimpleSettingsPage(page: .reminders) {
+            Section {
+                Toggle(T("profile.rem.meals"), isOn: $mealReminders)
+                    .onChange(of: mealReminders) { _, on in
+                        Task { await updateMealReminders(on) }
+                    }
+                // Schutzfall: keine Wiege-Mitteilungen (V3); die Wahl bleibt gespeichert.
+                if ProtectionGate.shows(.notifyWeigh, GateState.current(plan: planStore.plan)) {
+                    Toggle(T("profile.rem.weight"), isOn: $weightReminder)
+                        .onChange(of: weightReminder) { _, on in
+                            Task { await updateWeightReminder(on) }
+                        }
+                }
+            } footer: {
+                Text(T("profile.reminders.footer") + " " + T("prot4.rem.defaults"))
+            }
+        }
+    }
+
+    private func updateMealReminders(_ on: Bool) async {
+        if !(await MealReminders.set(on, plan: planStore.plan)) { mealReminders = false }
+    }
+
+    private func updateWeightReminder(_ on: Bool) async {
+        Reminders.cancel([MealReminders.weightID])
+        guard on else { return }
+        guard await Reminders.requestPermission() else {
+            weightReminder = false
+            return
+        }
+        await MealReminders.scheduleWeight(plan: planStore.plan)
+    }
+}
+
+/// App und Daten › Verbindungen › Apple Watch: was die Uhr kann und welche Werte zwischen iPhone und Uhr gehen.
+struct WatchInfoView: View {
+    var body: some View {
+        SimpleSettingsPage(page: .watch) {
+            Section {
+                Text(T("devsync.watch"))
+                    .font(.subheadline)
+                    .fixedSize(horizontal: false, vertical: true)
+            } footer: {
+                Text(T("plan3.data.watch.footer"))
+            }
+        }
+    }
+}

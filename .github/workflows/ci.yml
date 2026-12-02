@@ -48,7 +48,9 @@ jobs:
           echo "Zu bauen: $apps"
           echo "apps=$apps" >> "$GITHUB_OUTPUT"
           all=$(ls Apps/*/project.yml | wc -l | tr -d ' ')
-          [ "$(echo "$apps" | jq length)" = "$all" ] && echo "core=true" >> "$GITHUB_OUTPUT" || echo "core=false" >> "$GITHUB_OUTPUT"
+          # Ob der Kern betroffen ist, zeigt die ungefilterte Liste (scripts/aktive_apps.txt kürzt nur den App-Bau).
+          full=$(ALLE_APPS=1 scripts/changed_apps.sh "$BEFORE")
+          [ "$(echo "$full" | jq length)" = "$all" ] && echo "core=true" >> "$GITHUB_OUTPUT" || echo "core=false" >> "$GITHUB_OUTPUT"
 
   core:
     name: Kern-Tests
@@ -95,20 +97,22 @@ jobs:
           xcodebuild test -project ${{ matrix.app }}.xcodeproj -scheme ${{ matrix.app }} \
             -destination "id=$SIM" -derivedDataPath "$RUNNER_TEMP/dd-${{ matrix.app }}" \
             CODE_SIGNING_ALLOWED=NO | tail -n 120
-      # Bildschirmfotos im selben Lauf: nutzt den fertigen Bau (kein zweiter Mac-Server, keine zweite Wartezeit).
+      # Bildschirmfotos dauern 30–45 Minuten, der Bau nur 4–9. Darum macht der normale Prüf-Lauf keine Fotos mehr.
+      # Fotos entstehen, wenn die Commit-Nachricht „[fotos]“ enthält, bei „Run workflow“ dieser CI
+      # oder auf Abruf über screenshots.yml (Bildfolgen für Prüfer und Gegenlesen).
       - name: Bildschirmfotos
-        if: github.event_name != 'pull_request'
+        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[fotos]'))
         continue-on-error: true
         run: scripts/screenshots.sh "${{ matrix.app }}" shots
       - uses: actions/upload-artifact@v4
-        if: github.event_name != 'pull_request'
+        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[fotos]'))
         continue-on-error: true
         with:
           if-no-files-found: ignore
           name: screenshots-${{ matrix.app }}
           path: shots/
       - name: Verkleinert ins Repo legen (zum Ansehen im Browser)
-        if: github.event_name != 'pull_request'
+        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[fotos]'))
         env:
           APP: ${{ matrix.app }}
         run: |
@@ -129,7 +133,7 @@ jobs:
           done
           echo "::warning::Bildschirmfotos konnten nicht hochgeladen werden (sie liegen als Download am Lauf)."
       - name: Wächter Ergebnis-Fotos
-        if: github.event_name != 'pull_request'
+        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[fotos]'))
         run: |
           # Ein Foto namens „ergebnis" zeigte noch den Analyse-Moment (siehe scripts/screenshots.sh).
           if [ -s shots/ergebnis-fehlt.txt ]; then

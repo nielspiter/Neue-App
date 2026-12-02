@@ -1,4 +1,4 @@
 "NSCameraUsageDescription" = "GainPlate fotografiert dein Essen, um Kalorien und Eiweiß zu schätzen, und liest Strichcodes von Verpackungen.";
-"NSHealthShareUsageDescription" = "GainPlate liest auf deinen Wunsch dein letztes Gewicht aus Apple Health, damit du es nicht abtippen musst. Der Wert bleibt auf diesem iPhone.";
+"NSHealthShareUsageDescription" = "GainPlate liest nur die Arten, die du im Profil unter Apple Health einschaltest: Schritte, Gewicht und Körperfett. Die Werte landen im Verlauf auf diesem iPhone und gehen nie an die KI.";
 
-"NSHealthUpdateUsageDescription" = "GainPlate schreibt nichts in Apple Health. Die App liest nur auf deinen Wunsch dein letztes Gewicht.";
+"NSHealthUpdateUsageDescription" = "GainPlate schreibt nur, was du im Profil unter Apple Health einschaltest: Tagessummen von Kalorien, Eiweiß, Kohlenhydraten und Fett sowie deine eigenen Wiegungen.";

@@ -57,7 +57,8 @@ final class DataSheetTests: XCTestCase {
 
     /// Erlaubte Felder laut Datenblatt.
     private let allowedTopLevel: Set<String> = ["app", "locale", "region", "context", "images"]
-    private let allowedContext: Set<String> = ["remaining_kcal", "remaining_protein", "description", "input", "user_correction"]
+    private let allowedContext: Set<String> = ["remaining_kcal", "remaining_protein", "description", "input", "user_correction",
+                                               "scan_kind"]
     private let allowedHeaders: Set<String> = ["Content-Type", "X-App-Secret", "X-Device-Id"]
 
     private func checkAnalysisRequest(expectImages: Int, file: StaticString = #filePath, line: UInt = #line) throws -> [String: String] {
@@ -102,6 +103,34 @@ final class DataSheetTests: XCTestCase {
             let keys = Set(Recipe.analysisContext(remainingKcal: 500, remainingProtein: 20, isText: isText).keys)
             XCTAssertTrue(keys.isSubset(of: ["remaining_kcal", "remaining_protein", "input"]))
         }
+    }
+
+    func testPhotoModesSendOnlyTheirKind() async throws {
+        // Speisekarte, Packungen, Rezept (Entscheidung 30.11.2026): nur die Art, beim Text dazu `input = text`.
+        for mode in PhotoMode.allCases {
+            XCTAssertEqual(Recipe.analysisContext(mode: mode), ["scan_kind": mode.rawValue])
+            XCTAssertEqual(Recipe.analysisContext(mode: mode, isText: true), ["scan_kind": mode.rawValue, "input": "text"])
+            XCTAssertEqual(Recipe.scanConfig(mode: mode).context(), ["scan_kind": mode.rawValue])
+        }
+        let context = Recipe.analysisContext(mode: .recipe, isText: true)
+        _ = try? await client().analyze(MealAnalysis.self, text: "Chili für 4 \(UUID().uuidString)", context: context)
+        let sent = try checkAnalysisRequest(expectImages: 0)
+        XCTAssertEqual(sent["scan_kind"], "recipe")
+        XCTAssertNil(sent["remaining_kcal"])
+    }
+
+    func testRecipeLinkSendsOnlyTheCleanedAddress() async throws {
+        // Gericht aus Link (Entscheidung 2.12.2026): nur die Adresse ohne Anfrage-Teil, kein Bild, keine Tageswerte.
+        let id: String = UUID().uuidString
+        let pasted = "https://www.example.org/rezepte/linsen-curry-\(id)?uid=42#oben"
+        let message = try XCTUnwrap(RecipeLink.message(from: pasted))
+        _ = try? await client().analyze(MealAnalysis.self, text: message, context: RecipeLink.analysisContext())
+        let sent = try checkAnalysisRequest(expectImages: 0)
+        XCTAssertEqual(sent["scan_kind"], "recipe_link")
+        XCTAssertEqual(sent["input"], "text")
+        XCTAssertEqual(sent["description"], "https://www.example.org/rezepte/linsen-curry-\(id)")
+        XCTAssertNil(sent["remaining_kcal"])
+        XCTAssertNil(sent["remaining_protein"])
     }
 
     func testFoodSearchSendsOnlyTermCountryAndAppName() async throws {

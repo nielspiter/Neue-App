@@ -4,224 +4,118 @@ import Charts
 import PhotoCore
 import PhotoCoreHealth
 
-/// Fortschritt: Gewichtskurve, Fahrplan zum Zielgewicht, Kennzahlen, Abzeichen.
+/// Fortschritt (Navigationskarte Fassung 3, B4, mit dem Urteil zur Karte): wirkt es?
+/// Direkt auf dem Reiter: Gewicht als Trend mit Grundlage (Hauptaktion „Gewicht eintragen“), der Wochen-Abgleich mit
+/// „Grundlage ansehen“ und der Essverlauf (kcal, Eiweiß, Kohlenhydrate, Fett, Nährstoff-Übersicht). Darunter ruhig
+/// gruppiert, mit Zweck-Zeile und Inhaltsangabe statt Zählern: Körper, Verbrauch und Bilanz, Bewegung und Gewohnheiten,
+/// Zeiträume und Berichte, Weg und Abzeichen. Jede frühere Karte ist dort erreichbar; nichts ist entfallen.
 struct ProgressScreen: View {
-    @Environment(\.theme) private var theme
-    @Environment(\.modelContext) private var context
     @Environment(PlanStore.self) private var planStore
-    @Environment(BadgeStore.self) private var badges
-    @Query(sort: \WeightEntry.date) private var weights: [WeightEntry]
-    @Query(sort: \Meal.date) private var meals: [Meal]
+    @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
+    @State private var path = NavigationPath()
 
-    @State private var showWeight = false
-    @AppStorage(WeeklyCheck.storageKey) private var weeklyHandled: Double = 0
-
-    private var weeklyCheck: WeeklyCheck? {
-        guard let plan = planStore.plan else { return nil }
-        return WeeklyCheck.evaluate(plan: plan, weights: weights.map { (date: $0.date, kg: $0.kg) })
-    }
-
-    private var trend: [(date: Date, kg: Double)] { WeightTrend.smooth(weights.map { (date: $0.date, kg: $0.kg) }) }
-    /// Aktuelles Gewicht = letzter Trendwert (ruhiger als die letzte Tageszahl).
-    private var current: Double? { trend.last?.kg ?? planStore.plan?.startWeight }
-    private var gained: Double {
-        guard let plan = planStore.plan, let current else { return 0 }
-        return current - plan.startWeight
+    /// Zentrale Schutzprüfung (F5) für den Reiter: Essverlauf zahlenarm, Gruppen ohne gesperrte Ausgaben.
+    private var gate: GateState {
+        GateState(status: CareStatus.current(plan: planStore.plan), fewNumbersChosen: fewNumbers)
     }
 
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             ScrollViewReader { reader in
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    chartCard
-                    weeklyCard
-                    MeasuresCard().id("measures")
-                    ProgressPhotosCard().id("photos")
-                    stats
-                    if planStore.plan != nil {
-                        SectionHeader(T("progress.roadmap"))
-                        RoadmapView(steps: roadmapSteps)
+                ScrollView {
+                    VStack(alignment: .leading, spacing: GPSpace.section) {
+                        PurposeHeader(text: T("casc3.prog.purpose"))
+                        WeightHeaderCard()
+                        WeeklyCheckCard()
+                        if ProtectionGate.showsNumbers(.foodHistory, gate) {
+                            InsightsSection(metrics: [.kcal, .protein, .carbs, .fat], title: T("casc3.prog.food"),
+                                            showsNutrientCard: true, showsReviewLink: false)
+                                .id("food")
+                        } else {
+                            // Zahlenarm und Schutzfall (V3): Tage als eingetragen / teilweise, keine Zahlen, keine Ziel-Linie.
+                            FoodDaysCalmCard().id("food")
+                        }
+                        groups.id("groups")
                     }
-                    SectionHeader(T("progress.badges"), trailing: "\(badges.unlocked.count)/\(badges.all.count)")
-                    Card { BadgeGrid(store: badges) }
+                    .padding(.horizontal, GPSpace.outer)
+                    .padding(.top, GPSpace.tight)
+                    .padding(.bottom, GPSpace.section)
                 }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 24)
-            }
-            .onAppear {
-                // Nur für Bildschirmfotos (`-scrollTo measures`).
-                if let target = ScreenshotSupport.scrollTarget {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { reader.scrollTo(target, anchor: .top) }
+                .onAppear {
+                    applyScreenshotState()
+                    // Nur für Bildschirmfotos (`-scrollTo weekly`), wenn keine Unterseite geöffnet wird.
+                    if path.isEmpty, let target = ScreenshotSupport.scrollTarget {
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { reader.scrollTo(target, anchor: .top) }
+                    }
                 }
-            }
             }
             .screenBackground()
             .navigationTitle(T("tab.progress"))
-            // Kein Plus oben: „Gewicht eintragen“ steht schon in der Karte (kein doppelter Knopf).
-            .sheet(isPresented: $showWeight) {
-                WeightEntrySheet(initial: current ?? 70)
-            }
+            .progressDestinations()
         }
     }
 
-    /// Wochen-Abgleich: Ziel an das echte Gewicht anpassen (nur Vorschlag, der Nutzer entscheidet).
-    @ViewBuilder private var weeklyCard: some View {
-        if planStore.plan != nil {
-            Card {
-                VStack(alignment: .leading, spacing: 10) {
-                    Label(T("weekly.title"), systemImage: "arrow.triangle.2.circlepath")
-                        .font(theme.font(.headline, weight: .bold))
-                    if let check = weeklyCheck {
-                        Text(T("weekly.actual", signed(check.actualPerWeek), signed(check.plannedPerWeek)))
-                            .font(.system(.subheadline))
-                            .fixedSize(horizontal: false, vertical: true)
-                        if WeeklyCheck.isDue(lastHandled: weeklyHandled) {
-                            switch check.kind {
-                            case .keep:
-                                Text(T("weekly.keep", check.newTarget.whole)).font(.system(.subheadline, weight: .semibold))
+    /// Weitere Auswertungen: wenige Gruppen, jede mit Zweck-Zeile und was drin ist.
+    private var groups: some View {
+        let areas: [ProgressArea] = ProgressArea.groups(for: gate)
+        return VStack(alignment: .leading, spacing: GPSpace.tight) {
+            GPSectionTitle(T("casc3.prog.more"))
+            // Gruppierte Liste (Etappe 2): eine Fläche, Zeilen mit Trennlinien.
+            VStack(spacing: 0) {
+            ForEach(Array(areas.enumerated()), id: \.offset) { index, area in
+                if index > 0 { GroupedDivider() }
+                NavigationLink(value: area) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        HStack(spacing: GPSpace.row) {
+                            VStack(alignment: .leading, spacing: 4) {
+                                PurposeRow(title: area.title, purpose: area.purpose, systemImage: area.systemImage)
+                                Text(area.contents)
+                                    .font(GPText.caption.font)
+                                    .foregroundStyle(.secondary)
                                     .fixedSize(horizontal: false, vertical: true)
-                            case .raise, .lower:
-                                Text(check.kind == .raise
-                                     ? T("weekly.raise", abs(check.deltaKcal).whole, check.newTarget.whole)
-                                     : T("weekly.lower", abs(check.deltaKcal).whole, check.newTarget.whole))
-                                    .font(.system(.subheadline, weight: .semibold))
-                                    .fixedSize(horizontal: false, vertical: true)
-                                HStack {
-                                    Button(T("weekly.apply")) {
-                                        if let plan = planStore.plan { planStore.plan = check.applied(to: plan) }
-                                        weeklyHandled = Date().timeIntervalSince1970
-                                    }
-                                    .buttonStyle(.borderedProminent)
-                                    .tint(theme.accent)
-                                    Button(T("weekly.later")) { weeklyHandled = Date().timeIntervalSince1970 }
-                                        .buttonStyle(.bordered)
-                                }
+                                    .padding(.leading, 38)
                             }
-                        } else {
-                            Text(T("weekly.done")).font(.system(.subheadline)).foregroundStyle(.secondary)
+                            Image(systemName: "chevron.right")
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(.tertiary)
                         }
-                        // Eigene Zeile mit festem Umbruch: die Quelle war abgeschnitten (Urteil Runde 1, Punkt 10).
-                        Label(SourceNote(.calculated, source: T("weekly.source")).text, systemImage: "function")
-                            .font(.caption).foregroundStyle(.secondary)
-                            .lineLimit(nil)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    } else {
-                        Text(T("weekly.need")).font(.system(.subheadline)).foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
                     }
+                    .padding(.horizontal, GPSpace.outer)
+                    .padding(.vertical, GPSpace.row)
+                    .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
             }
+            }
+            .background(Color.cardBackground, in: RoundedRectangle(cornerRadius: GPRadius.card, style: .continuous))
         }
     }
 
-    private func signed(_ value: Double) -> String { (value >= 0 ? "+" : "") + value.formatted(.number.precision(.fractionLength(0...2))) }
-
-    private var chartCard: some View {
-        Card {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(alignment: .firstTextBaseline) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(T("progress.current")).font(.caption).foregroundStyle(.secondary)
-                        Text("\((current ?? 0).oneDecimal) kg").font(theme.font(.title, weight: .bold)).monospacedDigit()
-                    }
-                    Spacer()
-                    if planStore.plan != nil {
-                        Text((gained >= 0 ? "+" : "") + "\(gained.oneDecimal) kg")
-                            .font(theme.font(.headline, weight: .bold))
-                            .foregroundStyle(gained >= 0 ? theme.accent : .secondary)
-                    }
-                }
-                if weights.count >= 2 || planStore.plan != nil {
-                    Chart {
-                        // Wie bei MacroFactor: Tageswerte als kleine Punkte, der ruhige Trend als Linie.
-                        ForEach(weights) { entry in
-                            PointMark(x: .value("Datum", entry.date), y: .value("kg", entry.kg))
-                                .foregroundStyle(theme.accent.opacity(0.45))
-                                .symbolSize(28)
-                        }
-                        ForEach(Array(trend.enumerated()), id: \.offset) { _, point in
-                            LineMark(x: .value("Datum", point.date), y: .value("kg", point.kg), series: .value("s", "trend"))
-                                .foregroundStyle(theme.accent)
-                                .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round))
-                                .interpolationMethod(.catmullRom)
-                        }
-                        if let plan = planStore.plan {
-                            RuleMark(y: .value(T("progress.target"), plan.targetWeight))
-                                .foregroundStyle(theme.accentSecondary)
-                                .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
-                                .annotation(position: .top, alignment: .leading) {
-                                    Text(T("progress.targetValue", plan.targetWeight.oneDecimal)).font(.caption2).foregroundStyle(.secondary)
-                                }
-                            LineMark(x: .value("Datum", plan.startDate), y: .value("Plan", plan.startWeight), series: .value("s", "plan"))
-                                .foregroundStyle(Color.secondary.opacity(0.5))
-                                .lineStyle(StrokeStyle(lineWidth: 1, dash: [2, 3]))
-                            LineMark(x: .value("Datum", plan.goalDate), y: .value("Plan", plan.targetWeight), series: .value("s", "plan"))
-                                .foregroundStyle(Color.secondary.opacity(0.5))
-                                .lineStyle(StrokeStyle(lineWidth: 1, dash: [2, 3]))
-                        }
-                    }
-                    .chartYScale(domain: .automatic(includesZero: false))
-                    .frame(height: 190)
-                }
-                Button { showWeight = true } label: {
-                    Label(T("weight.add"), systemImage: "scalemass.fill")
-                }
-                .buttonStyle(.secondary)
-            }
+    /// Nur Bildschirmfotos: gleich die passende Unterseite öffnen (`-progressArea`, `-openInsight`, `-openNutrients`,
+    /// `-openReview`, `-showWeighIns`). Im Schutzfall nur erlaubte Einblicke.
+    private func applyScreenshotState() {
+        guard path.isEmpty else { return }
+        var next = NavigationPath()
+        if let area = ScreenshotSupport.progressArea {
+            next.append(area)
+        } else if ScreenshotSupport.showsWeighIns {
+            next.append(ProgressArea.weight)
+        } else if ScreenshotSupport.opensReview {
+            next.append(ProgressArea.review)
         }
-    }
-
-    private var stats: some View {
-        let streak = Streaks.compute(dates: meals.map(\.date))
-        let daysLogged = Set(meals.map { Calendar.current.startOfDay(for: $0.date) }).count
-        return HStack(spacing: 10) {
-            StatTile(value: "\(streak.current)", label: T("progress.streak"), systemImage: "flame.fill")
-            StatTile(value: "\(streak.best)", label: T("progress.bestStreak"), systemImage: "medal.fill")
-            StatTile(value: "\(daysLogged)", label: T("progress.days"), systemImage: "calendar")
+        if let metric = ScreenshotSupport.openInsight,
+           Protection.insightMetrics(plan: planStore.plan).contains(metric) {
+            next.append(metric)
+        } else if ScreenshotSupport.opensNutrients {
+            next.append(ProgressPage.nutrients)
+        } else if ScreenshotSupport.opensReview {
+            next.append(ProgressPage.yearReview)
         }
-    }
-
-    private var roadmapSteps: [RoadmapStep] {
-        guard let plan = planStore.plan else { return [] }
-        let currentWeight = current ?? plan.startWeight
-        let milestones = planStore.milestones(currentWeight: currentWeight)
-        var steps: [RoadmapStep] = [
-            RoadmapStep(id: "start", title: T("road.start", plan.startWeight.oneDecimal),
-                        detail: T("road.start.d", plan.startDate.formatted(date: .abbreviated, time: .omitted)), state: .done)
-        ]
-        var currentAssigned = false
-        for (index, milestone) in milestones.enumerated() {
-            let isGoal = index == milestones.count - 1
-            let state: RoadmapStep.Status
-            if milestone.reached {
-                state = .done
-            } else if !currentAssigned {
-                state = .current
-                currentAssigned = true
-            } else {
-                state = .upcoming
-            }
-            let weeks = Int(((milestone.weight - plan.startWeight) / plan.weeklyGainKg).rounded(.up))
-            let eta = Calendar.current.date(byAdding: .weekOfYear, value: weeks, to: plan.startDate) ?? plan.startDate
-            let toGo = max(milestone.weight - currentWeight, 0)
-            steps.append(RoadmapStep(
-                id: "m\(index)",
-                title: isGoal ? T("road.goal", milestone.weight.oneDecimal) : T("road.stage", index + 1, milestone.weight.oneDecimal),
-                detail: state == .done ? T("road.reached") : state == .current
-                    ? T("road.current.d", toGo.oneDecimal, eta.formatted(.dateTime.day().month(.wide)))
-                    : T("road.eta", eta.formatted(.dateTime.day().month(.wide))),
-                state: state,
-                actionTitle: state == .current ? T("weight.add") : nil,
-                action: state == .current ? { showWeight = true } : nil
-            ))
-        }
-        return steps
+        if !next.isEmpty { path = next }
     }
 }
 
-/// Gewicht eintragen.
+/// Gewicht eintragen, auch für einen früheren Tag; mit `entry` eine vorhandene Wiegung berichtigen oder löschen (G-21).
 struct WeightEntrySheet: View {
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
@@ -231,50 +125,158 @@ struct WeightEntrySheet: View {
 
     @State private var kg: Double
     @State private var date = Date()
+    /// Vorhandene Wiegung, die berichtigt wird; `nil` = neue Wiegung.
+    private let entry: WeightEntry?
     /// Ergebnis des Health-Abrufs: Stand des übernommenen Werts oder ein Hinweis, dass nichts kam.
     @State private var healthNote: String?
     @State private var readingHealth = false
+    /// Nach dem Speichern (F-A 4): Datum der gespeicherten Wiegung; dann immer „Im Wochen-Abgleich ansehen“.
+    @State private var savedDate: Date?
+    @State private var showBasis = false
 
-    init(initial: Double) {
-        _kg = State(initialValue: (initial * 2).rounded() / 2)
+    init(initial: Double, entry: WeightEntry? = nil) {
+        self.entry = entry
+        if let entry {
+            _kg = State(initialValue: (entry.kg * 10).rounded() / 10)
+            _date = State(initialValue: entry.date)
+        } else {
+            _kg = State(initialValue: (initial * 2).rounded() / 2)
+        }
     }
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 24) {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(kg.oneDecimal)
-                        .font(.system(size: 60, weight: .bold, design: theme.fontDesign))
-                        .monospacedDigit()
-                        .contentTransition(.numericText(value: kg))
-                    Text("kg").font(theme.font(.title2, weight: .semibold)).foregroundStyle(.secondary)
+            Group {
+                if let savedDate {
+                    savedView(savedDate)
+                } else {
+                    editor
                 }
-                HStack(spacing: 18) {
-                    stepper("minus", -0.1)
-                    Slider(value: $kg, in: 35...200, step: 0.1).tint(theme.accent)
-                    stepper("plus", 0.1)
-                }
-                DatePicker(T("weight.date"), selection: $date, in: ...Date(), displayedComponents: .date)
-                if HealthReader.isAvailable { healthButton }
-                Text(T("weight.hint")).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
-                Spacer()
-                Button(T("common.save")) {
-                    context.insert(WeightEntry(date: date, kg: (kg * 10).rounded() / 10))
-                    try? context.save()
-                    Haptics.success()
-                    Achievements.evaluate(context: context, badges: badges, plan: planStore.plan)
-                    dismiss()
-                }
-                .buttonStyle(.primary)
             }
-            .padding(24)
-            .navigationTitle(T("weight.add"))
+            .navigationTitle(entry == nil ? T("weight.add") : T("weight.edit"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) {
+                    if savedDate == nil { Button(T("common.cancel")) { dismiss() } }
+                }
+            }
+            .navigationDestination(isPresented: $showBasis) {
+                WeeklyBasisScreen(highlight: savedDate)
             }
         }
         .presentationDetents([.medium, .large])
+        // Deckende, ruhige Lesefläche (Gegenlesen Aufgaben-2, Bilder 20a/20c): nichts scheint durch.
+        .presentationBackground(Color(uiColor: .systemGroupedBackground))
+        .onAppear {
+            applyTaskScreenshot()
+            // Nur für Bildschirmfotos (`-weighSaved YES`, `-weighBasis YES`): Zustand nach dem Speichern.
+            guard ScreenshotSupport.showsWeighSaved, savedDate == nil else { return }
+            savedDate = Date()
+            if ScreenshotSupport.opensWeighSavedBasis { showBasis = true }
+        }
+    }
+
+    /// Nur Bildschirmfotos (Aufgabe c, `-taskShot c-edit|c-saved|c-basis`): vorgestern gewählt, danach dieselbe Wiegung
+    /// wirklich gespeichert und in der Grundlage markiert.
+    private func applyTaskScreenshot() {
+        guard entry == nil, savedDate == nil, let shot = ScreenshotSupport.taskShot, shot.hasPrefix("c-") else { return }
+        // `c-outside` (Bild 24i): eine Wiegung außerhalb des Prüfzeitraums, mit Datum und Grund in der Grundlage.
+        let target: Date = shot == "c-outside" ? TaskDays.outsideWeighDay(now: .now) : TaskShots.weighDate
+        date = target
+        kg = TaskShots.weighKg
+        guard shot != "c-edit" else { return }
+        let all: [WeightEntry] = (try? context.fetch(FetchDescriptor<WeightEntry>())) ?? []
+        if !all.contains(where: { abs($0.date.timeIntervalSince(target)) < 1 }) {
+            context.insert(WeightEntry(date: target, kg: TaskShots.weighKg))
+            try? context.save()
+        }
+        savedDate = target
+        if shot == "c-basis" || shot == "c-outside" { showBasis = true }
+    }
+
+    /// Ausgang von `FS-WIEG`: gespeichert, Trend und Abgleich neu gerechnet. Weiter immer „Im Wochen-Abgleich ansehen“
+    /// (`FS-ABG-GR` mit dieser Wiegung markiert, auch außerhalb der Prüfwoche); „Fertig“ führt zurück.
+    private func savedView(_ date: Date) -> some View {
+        VStack(spacing: 18) {
+            Image(systemName: "checkmark.circle.fill")
+                .font(.system(size: 44))
+                .foregroundStyle(.secondary)
+                .accessibilityHidden(true)
+            Text(T("prot4.weigh.saved", date.formatted(date: .abbreviated, time: .omitted)))
+                .font(GPText.section.font)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(T("prot4.weigh.saved.d"))
+                .font(GPText.caption.font)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+            Button {
+                showBasis = true
+            } label: {
+                Text(T("prot4.weigh.toBasis")).frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.primary)
+            Button(T("prot4.weigh.done")) { dismiss() }
+                .font(GPText.section.font)
+                .frame(minHeight: 44)
+            Spacer()
+        }
+        .padding(24)
+    }
+
+    private var editor: some View {
+            VStack(spacing: 24) {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text(Units.massNumber(kg))
+                        .font(.system(size: 60, weight: .bold, design: theme.fontDesign))
+                        .monospacedDigit()
+                        .contentTransition(.numericText(value: kg))
+                    Text(Units.massSymbol).font(theme.font(.title2, weight: .semibold)).foregroundStyle(.secondary)
+                }
+                HStack(spacing: 18) {
+                    stepper("minus", -0.1)
+                    Slider(value: $kg, in: 35...200, step: 0.1).tint(Color.primary)
+                    stepper("plus", 0.1)
+                }
+                VStack(alignment: .leading, spacing: 4) {
+                    DatePicker(T("weight.date"), selection: $date, in: ...Date(), displayedComponents: .date)
+                    // Wochentag und „vorgestern“ direkt am Datum (Urteil Aufgaben-1, Aufgabe c).
+                    Text(TaskDays.chosenText(date))
+                        .font(GPText.caption.font)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if HealthReader.isAvailable { healthButton }
+                Text(T("weight.hint")).font(GPText.caption.font).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                Spacer()
+                Button(T("common.save")) {
+                    let value = (kg * 10).rounded() / 10
+                    let stored: Date = date
+                    if let entry {
+                        entry.kg = value
+                        entry.date = stored
+                    } else {
+                        context.insert(WeightEntry(date: stored, kg: value))
+                    }
+                    try? context.save()
+                    Haptics.success()
+                    Achievements.evaluate(context: context, badges: badges, plan: planStore.plan)
+                    withAnimation(.snappy) { savedDate = stored }
+                }
+                .buttonStyle(.primary)
+                if let entry {
+                    Button(T("common.delete"), role: .destructive) {
+                        context.delete(entry)
+                        try? context.save()
+                        Haptics.success()
+                        dismiss()
+                    }
+                    .font(GPText.section.font)
+                    .frame(minHeight: 44)
+                }
+            }
+            .padding(24)
     }
 
     /// Letztes Gewicht aus Apple Health übernehmen (nur lesen, nur auf Tippen). Der Wert landet wie ein
@@ -290,7 +292,7 @@ struct WeightEntrySheet: View {
             .buttonStyle(.bordered)
             .disabled(readingHealth)
             if let healthNote {
-                Text(healthNote).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                Text(healthNote).font(GPText.caption.font).foregroundStyle(.secondary).multilineTextAlignment(.center)
             }
         }
     }
@@ -316,9 +318,41 @@ struct WeightEntrySheet: View {
             Image(systemName: symbol)
                 .font(.title3.weight(.bold))
                 .frame(width: 46, height: 46)
-                .background(theme.accent.opacity(0.12), in: Circle())
-                .foregroundStyle(theme.accent)
+                .background(Color(uiColor: .tertiarySystemFill), in: Circle())
+                .foregroundStyle(.primary)
         }
         .buttonRepeatBehavior(.enabled)
+    }
+}
+
+/// „Wie funktioniert der Abgleich?“: vier einfache Sätze, nur ohne Schutzfall erreichbar.
+struct WeeklyCheckExplainer: View {
+    @Environment(\.dismiss) private var dismiss
+
+    private var steps: [String] { [T("weekly.how.1"), T("weekly.how.2"), T("weekly.how.3"), T("weekly.how.4")] }
+
+    var body: some View {
+        NavigationStack {
+            List {
+                ForEach(Array(steps.enumerated()), id: \.offset) { item in
+                    Label {
+                        Text(item.element)
+                            .fixedSize(horizontal: false, vertical: true)
+                    } icon: {
+                        Image(systemName: "\(item.offset + 1).circle.fill")
+                    }
+                }
+            }
+            .navigationTitle(T("weekly.how"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(T("weekly.how.close")) { dismiss() }
+                }
+            }
+        }
+        .presentationDetents([.medium, .large])
+        // Deckende, ruhige Lesefläche (Gegenlesen Aufgaben-2, Bilder 20a/20c): nichts scheint durch.
+        .presentationBackground(Color(uiColor: .systemGroupedBackground))
     }
 }

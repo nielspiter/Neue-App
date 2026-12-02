@@ -22,12 +22,19 @@ struct CaptureView: View {
     var analyzesAfterFirstShot = false
     /// Wasserwaage über dem Kamerabild (Lagesensor), für Fotos aus immer gleichem Winkel.
     var showsLevel = false
+    /// Sichtbarer anderer Weg ohne Kamera (z. B. „Anders eintragen"). `nil` = keine Zeile.
+    var alternateEntry: AlternateEntry?
+    /// Entfernung zum Motiv mitmessen (nur Geräte mit Sensor). Die Messung des Hauptfotos geht an `onDepth`.
+    var measuresDepth = false
+    var onDepth: (DepthReading?) -> Void = { _ in }
     @Binding var userDescription: String
     /// Alle Fotos sind da (das erste ist das Hauptfoto).
     let onImages: ([UIImage]) -> Void
     let onClose: () -> Void
 
     @State private var shots: [UIImage] = []
+    /// Entfernungs-Messung je Foto, gleiche Reihenfolge wie `shots` (`nil` = keine, z. B. Foto aus der Mediathek).
+    @State private var depths: [DepthReading?] = []
     @State private var pickerItem: PhotosPickerItem?
     @State private var tipIndex = 0
     @State private var flashScreen = false
@@ -99,6 +106,7 @@ struct CaptureView: View {
         .statusBarHidden()
         .onAppear {
             camera.wantsFront = startsWithFrontCamera
+            camera.wantsDepth = measuresDepth
             camera.start()
         }
         .onDisappear { camera.stop() }
@@ -146,12 +154,23 @@ struct CaptureView: View {
                 }
                 .buttonStyle(.secondary)
                 .frame(maxWidth: 260)
+                // Ohne Kamera bleibt ein anderer Weg erreichbar (Leitfaden A6).
+                if let alternateEntry {
+                    Button(alternateEntry.title) { alternateEntry.action() }
+                        .buttonStyle(.primary)
+                        .frame(maxWidth: 260)
+                }
             }
             .padding(32)
         case .unavailable:
             VStack(spacing: 12) {
                 Image(systemName: "photo.on.rectangle").font(.system(size: 40))
                 Text(L("capture.unavailable")).multilineTextAlignment(.center)
+                if let alternateEntry {
+                    Button(alternateEntry.title) { alternateEntry.action() }
+                        .buttonStyle(.primary)
+                        .frame(maxWidth: 260)
+                }
             }
             .padding(32)
         case .unknown:
@@ -292,7 +311,7 @@ struct CaptureView: View {
                 } else {
                     Button {
                         Haptics.tap()
-                        onImages(shots)
+                        finish(shots, depth: depths.first ?? nil)
                     } label: {
                         Image(systemName: "arrow.right")
                             .font(.title2.weight(.bold))
@@ -304,6 +323,18 @@ struct CaptureView: View {
                 }
             }
             .padding(.horizontal, 32)
+            // Anderer Weg ohne Foto, als gut sichtbare Zeile unter dem Auslöser.
+            if shots.isEmpty, let alternateEntry {
+                Button {
+                    alternateEntry.action()
+                } label: {
+                    Text(alternateEntry.title)
+                        .font(.body.weight(.semibold))
+                        .padding(.horizontal, 18)
+                        .frame(minHeight: 44)
+                        .background(.ultraThinMaterial, in: Capsule())
+                }
+            }
             // Datenschutz-Satz direkt an der Kamera (Messlatte A17); Platz je nach Aufbau der App.
             if theme.layout.privacyLine == .belowShutter { privacyLine }
         }
@@ -338,7 +369,10 @@ struct CaptureView: View {
             ForEach(Array(shots.enumerated()), id: \.offset) { index, image in
                 Button {
                     Haptics.tick()
-                    withAnimation(.spring) { _ = shots.remove(at: index) }
+                    withAnimation(.spring) {
+                        _ = shots.remove(at: index)
+                        if depths.indices.contains(index) { depths.remove(at: index) }
+                    }
                 } label: {
                     Image(uiImage: image)
                         .resizable()
@@ -356,7 +390,7 @@ struct CaptureView: View {
             }
             Button {
                 Haptics.tap()
-                onImages(shots)
+                finish(shots, depth: depths.first ?? nil)
             } label: {
                 Text(L("capture.analyzeNow"))
                     .font(theme.font(.subheadline, weight: .semibold))
@@ -386,22 +420,30 @@ struct CaptureView: View {
         descriptionFocused = false
         Haptics.tap()
         withAnimation(.spring(response: 0.2)) { isCapturing = true }
-        camera.capture { image in
+        camera.capture { image, depth in
             withAnimation(.easeOut(duration: 0.08)) { flashScreen = true }
             withAnimation(.easeIn(duration: 0.25).delay(0.08)) { flashScreen = false }
             isCapturing = false
-            if let image { add(image) }
+            if let image { add(image, depth: depth) }
         }
     }
 
-    private func add(_ image: UIImage) {
+    private func add(_ image: UIImage, depth: DepthReading? = nil) {
         var next = shots
         next.append(image)
+        let measured = depths + [depth]
+        depths = measured
         if next.count >= maxShots || (analyzesAfterFirstShot && !wantsMoreShots) {
-            onImages(next)
+            finish(next, depth: measured.first ?? nil)
         } else {
             withAnimation(.spring) { shots = next }
         }
+    }
+
+    /// Alle Fotos sind da: erst die Messung des Hauptfotos melden, dann die Fotos.
+    private func finish(_ images: [UIImage], depth: DepthReading?) {
+        onDepth(measuresDepth ? depth : nil)
+        onImages(images)
     }
 }
 
