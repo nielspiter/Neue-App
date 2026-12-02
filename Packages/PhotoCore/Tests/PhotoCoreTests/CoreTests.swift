@@ -1,6 +1,7 @@
 import XCTest
 import ImageIO
 import UIKit
+import SwiftUI
 @testable import PhotoCore
 import PhotoCoreShared
 
@@ -233,15 +234,23 @@ final class ConsentAndConfigTests: XCTestCase {
         XCTAssertFalse(AIConsent.isGiven(for: .openAI, defaults: defaults))
     }
 
-    func testAlwaysOneFreeScan() {
+    /// 0 Gratis-Auswertungen sind erlaubt (Auswertung nur im Test oder mit Premium), negative Werte nicht.
+    func testFreeScansMayBeZero() {
         let config = AppConfig(
             id: "x", displayName: "X", theme: .default, freeScans: 0,
             subscriptions: SubscriptionConfig(yearlyID: "y"),
             legal: LegalLinks(privacy: URL(string: "https://example.com")!, terms: LegalLinks.appleStandardTerms),
             proxy: ProxyConfig(baseURL: nil, sharedSecret: "")
         )
-        XCTAssertEqual(config.freeScans, 1)
+        XCTAssertEqual(config.freeScans, 0)
         XCTAssertEqual(config.aiService, .openAI)
+        let negative = AppConfig(
+            id: "x", displayName: "X", theme: .default, freeScans: -2,
+            subscriptions: SubscriptionConfig(yearlyID: "y"),
+            legal: LegalLinks(privacy: URL(string: "https://example.com")!, terms: LegalLinks.appleStandardTerms),
+            proxy: ProxyConfig(baseURL: nil, sharedSecret: "")
+        )
+        XCTAssertEqual(negative.freeScans, 0)
     }
 }
 
@@ -494,6 +503,55 @@ final class LevelReadingTests: XCTestCase {
     }
 }
 
+final class PremiumDesignTests: XCTestCase {
+    func testPremiumThemeFollowsTheGuide() {
+        let theme = Theme.premium(accent: .black)
+        XCTAssertEqual(theme.system, .premium)
+        XCTAssertEqual(theme.cornerRadius, 16)
+        XCTAssertEqual(theme.layout.shell, .quiet)
+        XCTAssertEqual(theme.layout.discovery, .calm)
+        XCTAssertEqual(theme.layout.paywall, .calm)
+        // Bestehende Apps bleiben beim bisherigen System.
+        XCTAssertEqual(Theme.default.system, .classic)
+    }
+
+    func testContrast() {
+        XCTAssertEqual(Theme.contrast(.black, .white), 21, accuracy: 0.1)
+        XCTAssertEqual(Theme.contrast(.white, .white), 1, accuracy: 0.01)
+        XCTAssertLessThan(Theme.contrast(Color(red: 1, green: 0.8, blue: 0), .white), 4.5)
+    }
+
+    func testTrendKeepsGapsAndSinglePoints() {
+        let day: TimeInterval = 86_400
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        func point(_ offset: Double, _ value: Double?) -> TrendPoint { TrendPoint(date: start.addingTimeInterval(offset * day), value: value) }
+        // Zwei Messungen, Lücke, eine Messung: zwei Stücke, das zweite ist ein einzelner Punkt.
+        let points = [point(0, 70), point(1, 70.4), point(2, nil), point(3, 71)]
+        XCTAssertEqual(TrendMath.segments(points), [[0, 1], [3]])
+        XCTAssertEqual(TrendMath.segments([point(0, nil)]), [])
+        XCTAssertNil(TrendMath.range([point(0, nil)]))
+        // Eine einzelne Messung bekommt einen kleinen Bereich um sich herum und liegt in der Mitte.
+        let single = try? XCTUnwrap(TrendMath.range([point(0, 72)]))
+        XCTAssertEqual(TrendMath.position(72, in: single ?? 0...1), 0.5, accuracy: 0.01)
+        let range = TrendMath.range(points) ?? 0...1
+        XCTAssertLessThan(TrendMath.position(70, in: range), TrendMath.position(71, in: range))
+    }
+}
+
+final class ScanFailureTests: XCTestCase {
+    func testRetryOnlyMakesSenseForTechnicalFailures() {
+        let photo = ImagePrep.placeholder(color: .gray)
+        let id = UUID()
+        let offline = ScanFailure(captureID: id, images: [photo], reason: .analysis(.offline), userDescription: "")
+        XCTAssertTrue(offline.canRetrySamePhotos)
+        XCTAssertEqual(offline.captureID, id)
+        let rejected = ScanFailure(captureID: id, images: [photo], reason: .rejected(ScanRejection(tip: "Näher ran")), userDescription: "")
+        XCTAssertFalse(rejected.canRetrySamePhotos)
+        let unconfigured = ScanFailure(captureID: id, images: [photo], reason: .analysis(.notConfigured), userDescription: "")
+        XCTAssertFalse(unconfigured.canRetrySamePhotos)
+    }
+}
+
 final class ResultStateTests: XCTestCase {
     func testOnlyCertainAnalysisCountsWithoutConfirmation() {
         XCTAssertEqual(ResultState.afterAnalysis(.high), .confirmed)
@@ -629,3 +687,47 @@ final class SharedSnapshotTests: XCTestCase {
     }
 }
 
+
+final class DepthReadingTests: XCTestCase {
+    private func flat(_ meters: Float, width: Int = 8, height: Int = 6, fieldOfView: Double = 60) -> DepthReading {
+        DepthReading(source: .lidar, width: width, height: height,
+                     meters: [Float](repeating: meters, count: width * height), fieldOfView: fieldOfView)
+    }
+
+    func testCenterDistanceAndSceneSize() throws {
+        let reading = flat(0.5)
+        XCTAssertEqual(try XCTUnwrap(reading.centerDistance), 0.5, accuracy: 0.001)
+        // 60 Grad Bildwinkel in 50 cm Entfernung: lange Seite 2 · 0,5 · tan(30°) ≈ 0,577 m, kurze Seite im Verhältnis 6:8.
+        let size = try XCTUnwrap(reading.sceneSize)
+        XCTAssertEqual(size.long, 0.577, accuracy: 0.002)
+        XCTAssertEqual(size.short, 0.433, accuracy: 0.002)
+        XCTAssertTrue(reading.isReliable)
+    }
+
+    func testOutliersDoNotMoveTheMedian() throws {
+        var meters = [Float](repeating: 0.4, count: 100)
+        meters[44] = 3   // ein Loch im Teller-Bild (z. B. Blick am Rand vorbei auf den Boden)
+        meters[55] = 0   // kein Messwert
+        let reading = DepthReading(source: .lidar, width: 10, height: 10, meters: meters, fieldOfView: 60)
+        XCTAssertEqual(try XCTUnwrap(reading.distance(centerShare: 0.4)), 0.4, accuracy: 0.001)
+    }
+
+    func testNoValuesGiveNoAnswer() {
+        let empty = flat(0)
+        XCTAssertNil(empty.centerDistance)
+        XCTAssertNil(empty.sceneSize)
+        XCTAssertFalse(empty.isReliable)
+        XCTAssertEqual(empty.coverage, 0)
+        // Falsche Länge der Werte: lieber leer als falsch gelesen.
+        let broken = DepthReading(source: .trueDepth, width: 4, height: 4, meters: [1, 2, 3], fieldOfView: 60)
+        XCTAssertNil(broken.centerDistance)
+        // Zu weit weg für eine Größen-Angabe.
+        XCTAssertFalse(flat(3).isReliable)
+    }
+
+    func testZoomNarrowsTheFieldOfView() {
+        XCTAssertEqual(DepthReading.fieldOfView(base: 60, zoom: 1), 60, accuracy: 0.001)
+        XCTAssertEqual(DepthReading.fieldOfView(base: 60, zoom: 2), 32.2, accuracy: 0.1)
+        XCTAssertEqual(DepthReading.fieldOfView(base: 60, zoom: 0), 60)
+    }
+}

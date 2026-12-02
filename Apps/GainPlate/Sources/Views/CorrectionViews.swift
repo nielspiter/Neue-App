@@ -1,0 +1,211 @@
+import SwiftUI
+import SwiftData
+import PhotoCore
+
+/// Mehrere ausgewählte Einträge verschieben (G-27): auf einen Tag bis heute, Uhrzeiten wie im Original oder ab einer
+/// gewählten Uhrzeit. Werte, Herkunft und Spannen bleiben; gezählt wird danach am neuen Tag.
+struct DiaryMoveManySheet: View {
+    @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
+    let meals: [Meal]
+    let onDone: () -> Void
+    @State private var day: Date
+    @State private var mode: DiaryCopy.TimeMode = .keep
+    @State private var start: Date
+
+    init(meals: [Meal], initialDay: Date, onDone: @escaping () -> Void) {
+        self.meals = meals
+        self.onDone = onDone
+        let today = Calendar.current.startOfDay(for: .now)
+        _day = State(initialValue: min(Calendar.current.startOfDay(for: initialDay), today))
+        _start = State(initialValue: DiaryMoveMany.movable(meals).first?.date ?? .now)
+    }
+
+    private var movable: [Meal] { DiaryMoveMany.movable(meals) }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    Label(T("g27.move.count", movable.count), systemImage: "checkmark.circle")
+                } footer: {
+                    Text(T("g27.move.purpose"))
+                }
+                Section(T("g27.move.day")) {
+                    DatePicker(T("g27.move.day"), selection: $day, in: ...Date.now, displayedComponents: .date)
+                        .datePickerStyle(.graphical)
+                }
+                Section {
+                    Picker(T("plan3.paste.time"), selection: $mode) {
+                        Text(T("plan3.paste.keep")).tag(DiaryCopy.TimeMode.keep)
+                        Text(T("plan3.paste.start")).tag(DiaryCopy.TimeMode.start)
+                    }
+                    .pickerStyle(.segmented)
+                    if mode == .start {
+                        DatePicker(T("plan3.paste.startAt"), selection: $start, displayedComponents: .hourAndMinute)
+                    }
+                } header: {
+                    Text(T("plan3.paste.time"))
+                } footer: {
+                    Text(T("g27.move.timeHint"))
+                }
+            }
+            .navigationTitle(T("g27.move.title"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(T("common.cancel")) { dismiss() }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(T("g27.move.short")) {
+                        withAnimation(.snappy) {
+                            DiaryMoveMany.move(meals, onto: day, mode: mode, start: start, in: context)
+                        }
+                        Haptics.success()
+                        onDone()
+                        dismiss()
+                    }
+                    .disabled(movable.isEmpty)
+                }
+            }
+        }
+    }
+}
+
+/// Einzelansicht (G-26, G-27): Tag, Uhrzeit und Menge eines gegessenen Eintrags getrennt ändern. Die Menge in Gramm
+/// rechnet alles neu (kcal, Makros, Spannen, Posten, weitere Nährwerte).
+struct MealWhenAmountSection: View {
+    @Environment(\.modelContext) private var context
+    @Bindable var meal: Meal
+    @State private var grams: Double?
+
+    var body: some View {
+        Section {
+            DatePicker(T("g27.detail.day"), selection: Binding(
+                get: { meal.date },
+                set: { meal.date = MealTimeEdit.setting(day: $0, keepingTimeOf: meal.date); try? context.save() }
+            ), in: ...Date.now, displayedComponents: .date)
+            DatePicker(T("detail.time"), selection: Binding(
+                get: { meal.date },
+                set: { meal.date = MealTimeEdit.setting(time: $0, keepingDayOf: meal.date); try? context.save() }
+            ), displayedComponents: .hourAndMinute)
+            if !meal.isDaySummary, let current = meal.amountGrams {
+                HStack {
+                    Text(T("g26.amount"))
+                    Spacer()
+                    TextField(current.oneDecimal, value: $grams, format: .number.precision(.fractionLength(0...1)))
+                        .keyboardType(.decimalPad)
+                        .multilineTextAlignment(.trailing)
+                        .frame(width: 90)
+                        .onSubmit(applyGrams)
+                    Text(meal.name.contains(" ml)") ? "ml" : "g").foregroundStyle(.secondary)
+                }
+                Button(T("g26.amount.apply"), action: applyGrams)
+                    .disabled(AmountChange.factor(from: current, to: grams ?? 0) == nil)
+            }
+        } header: {
+            Text(T("g27.detail.when"))
+        } footer: {
+            Text(meal.amountGrams == nil || meal.isDaySummary ? T("g27.detail.when.d") : T("g26.amount.d"))
+        }
+        .onAppear { if grams == nil { grams = meal.amountGrams.map { ($0 * 10).rounded() / 10 } } }
+    }
+
+    private func applyGrams() {
+        guard let grams, grams > 0 else { return }
+        withAnimation(.snappy) { meal.setAmount(grams: grams) }
+        try? context.save()
+        Haptics.success()
+    }
+}
+
+/// Was nach einem Tipp auf „Oft gegessen“, einen Favoriten, den Verlauf oder das „+“ gebucht werden soll, noch ohne Buchung.
+struct PortionDraft: Identifiable {
+    let id = UUID()
+    let values: MealValues
+    let date: Date
+
+    init(meal: Meal, date: Date? = nil) {
+        values = MealValues(meal)
+        self.date = date ?? meal.date
+    }
+}
+
+/// Portion bestätigen (Fassung 2, G-24): „Alles“ ist vorausgewählt, „Etwa die Hälfte“ oder „Menge ändern“; erst
+/// „Eintragen“ bucht, genau einmal.
+struct PortionConfirmSheet: View {
+    @Environment(\.theme) private var theme
+    @Environment(\.dismiss) private var dismiss
+    @Environment(PlanStore.self) private var planStore
+    @Environment(BookingDraft.self) private var booking: BookingDraft?
+    let draft: PortionDraft
+    let onConfirm: (Meal) -> Void
+    @State private var share: EatenShare = .all
+    @State private var factor: Double = 1
+    @State private var booked = false
+
+    private var chosen: Double { share == .half ? 0.5 : (share == .custom ? factor : 1) }
+    private var preview: Meal { PortionConfirm.meal(draft.values, factor: chosen, at: draft.date) }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                if booking != nil {
+                    Section { BookingHeader() }
+                }
+                Section {
+                    Text(draft.values.name).font(theme.font(.headline, weight: .semibold))
+                    Picker(T("g24.portion.eaten"), selection: $share) {
+                        ForEach(EatenShare.allCases) { Text($0.title).tag($0) }
+                    }
+                    .pickerStyle(.segmented)
+                    if share == .custom {
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 8) {
+                                ForEach(PortionConfirm.factors, id: \.self) { f in
+                                    Button(PortionScale.label(f)) {
+                                        factor = f
+                                        Haptics.tick()
+                                    }
+                                    .buttonStyle(.bordered)
+                                    .tint(abs(factor - f) < 0.001 ? theme.accent : .secondary)
+                                    .font(.subheadline.monospacedDigit())
+                                }
+                            }
+                        }
+                    }
+                } footer: {
+                    Text(T("g24.portion.d"))
+                }
+                if Protection.showsQuickPickNumbers(plan: planStore.plan) {
+                    Section {
+                        LabeledContent(T("macro.kcal"), value: preview.kcalText)
+                        LabeledContent(T("macro.protein"), value: preview.proteinText)
+                    }
+                    .monospacedDigit()
+                }
+            }
+            .navigationTitle(T("g24.portion.title"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(BookingLabel.confirm(booking, fallback: T("quick.add"))) {
+                        // Doppeltipp bucht nicht zweimal.
+                        guard !booked else { return }
+                        booked = true
+                        let meal = preview
+                        // Anteil von serviert (V1): „Etwa die Hälfte“ = 0,5; eine geänderte Menge bleibt ganz gegessen.
+                        meal.servedShare = share == .half ? 0.5 : 1
+                        onConfirm(meal)
+                        dismiss()
+                    }
+                    .disabled(booked)
+                }
+            }
+        }
+        .presentationDetents([.medium, .large])
+        // Deckend: Menge und Buchung auf ruhiger Fläche, nichts scheint durch (Urteil Aufgaben-1, Bild 13b).
+        .presentationBackground(Color(uiColor: .systemGroupedBackground))
+    }
+}

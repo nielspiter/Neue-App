@@ -16,6 +16,14 @@ struct PeriodSummary: Equatable {
     /// Mindestens ein Tag mit unbestätigten Schätzungen: Durchschnitt mit „≈“ zeigen.
     let hasEstimates: Bool
 
+    /// Schnitt in kcal auf 50 gerundet (Prüfung 30.11.): Ein Schnitt aus Schätzungen und Tagen mit Lücken ist nie
+    /// auf die kcal genau, die Karte zeigt ihn deshalb immer mit „≈“.
+    var roundedAvgKcal: Double { (avgKcal / 50).rounded() * 50 }
+
+    /// Vergleich mit dem Ziel („Ziel im Schnitt …“) erst, wenn mindestens die Hälfte der Tage im Zeitraum Einträge hat.
+    /// Bei weniger Tagen sagt der Schnitt zu wenig über den Zeitraum, dann steht nur, woraus er gerechnet ist.
+    var comparesWithTarget: Bool { loggedDays > 0 && loggedDays * 2 >= days }
+
     /// Heute zählt erst, wenn das Ziel schon erreicht ist; ein halber Tag würde den Durchschnitt sonst nach unten ziehen.
     static func make(meals: [Meal], plan: GainPlan?, days: Int, now: Date = .now, calendar: Calendar = .current) -> PeriodSummary {
         let today = calendar.startOfDay(for: now)

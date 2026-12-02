@@ -1,0 +1,29 @@
+import Foundation
+
+/// Ein Wortlaut für Datenwege (G-26/G-34, Fassung 2 der Stellungnahme): Wo GainPlate über Daten spricht, steht derselbe
+/// Satz. Nicht „alles bleibt auf dem iPhone“ (stimmt nicht: Foto und Beschreibung gehen zur Auswertung, die Suche fragt
+/// einen Dienst, eine Sicherung geht dorthin, wohin man sie teilt).
+enum GainPrivacy {
+    /// Kurzer Satz, vor dem ersten Foto (Zustimmung, Kamera) und überall, wo es um Daten geht.
+    static var sentence: String { T("priv9.sentence") }
+    /// Lange Fassung für Hilfe und Datenblatt.
+    static var full: String { T("priv9.full") }
+    /// Sicherung, Export, Fehlerbericht als eigene Vorgänge.
+    static var steps: String { T("priv9.steps") }
+
+    /// Texte, die den kurzen Satz wörtlich enthalten müssen (`PrivacyStateTests` prüft das in beiden Sprachen).
+    static let keysWithSentence = ["kern.capture.private", "q.welcome.foot", "text.consent.short", "priv9.full"]
+    /// Texte, die die lange Fassung und die eigenen Vorgänge wörtlich enthalten müssen.
+    static let keysWithFull = ["help3.data.body"]
+}
+
+extension NutrientTotal {
+    /// Datengrundlage einer Summe (Fassung 2, G-31): „mindestens 6 g bekannt, Angaben bei 2 von 4 Einträgen“.
+    /// Eine Summe aus Lücken wird nie als Tageswert ausgegeben; „unbekannt“ ist nicht „0“.
+    func basisText(_ format: (Double) -> String) -> String {
+        guard totalEntries > 0 else { return T("basis9.empty") }
+        guard isKnown else { return T("basis9.none", totalEntries) }
+        if isComplete { return T("basis9.complete", format(value), totalEntries) }
+        return T("basis9.partial", format(value), knownEntries, totalEntries)
+    }
+}

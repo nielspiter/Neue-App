@@ -77,6 +77,14 @@ struct PlanRevealView: View {
                         }
                         SourceNote(.calculated, source: T("plan.source"))
                             .padding(.top, 4)
+                        // Trainingserfahrung (Nr. 7): sagen, was die Antwort am Plan geändert hat.
+                        if let noteKey = TrainingExperience.planNoteKey(plan.trainingExperience, goal: plan.goal) {
+                            Label(T(noteKey), systemImage: "dumbbell")
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .padding(.top, 2)
+                        }
                     }
                 }
 
@@ -85,7 +93,11 @@ struct PlanRevealView: View {
                         Text(T("plan.path", plan.weeklyGainKg.formatted(.number.precision(.fractionLength(0...2)))))
                             .font(.system(.subheadline, weight: .semibold))
                         Chart {
+                            // Gerade Rechenlinie, kein erwarteter Körperverlauf: beschriftet als „Plan“ (Urteil Astra 2).
                             LineMark(x: .value("t", plan.startDate), y: .value("kg", plan.startWeight))
+                                .annotation(position: .top, alignment: .leading) {
+                                    Text(T("chart.plan")).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                                }
                             LineMark(x: .value("t", plan.goalDate), y: .value("kg", plan.targetWeight))
                             PointMark(x: .value("t", plan.goalDate), y: .value("kg", plan.targetWeight))
                                 .symbolSize(120)
@@ -100,14 +112,17 @@ struct PlanRevealView: View {
                     }
                 }
 
-                if plan.lowBMI || plan.edCaution {
-                    SafetyCard(lowBMI: plan.lowBMI).id("safety")
+                // Erster Start und jeder neue Plan („Plan neu erstellen“): Hinweis in jedem Schutzfall (G-14).
+                if Protection.showsSafetyNote(plan: plan) {
+                    SafetyCard(protection: Protection(plan: plan)).id("safety")
                 }
 
                 MedicalDisclaimer()
+
+                // „Vorhandene Sicherung einlesen“ steht seit F9 auf „Willkommen“ (`S-START`), vor dem Fragebogen.
             }
             .padding(.horizontal, 22)
-            .padding(.bottom, 24)
+            .padding(.bottom, 32)
             .opacity(appeared ? 1 : 0)
         }
         .onAppear {
@@ -122,15 +137,18 @@ struct PlanRevealView: View {
                 .buttonStyle(.primary)
                 .padding(.horizontal, 22)
                 .padding(.vertical, 10)
+                // Fester Fuß wächst bei großer Schrift nur begrenzt mit, damit er den Inhalt nicht verdeckt.
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 .background(.bar)
         }
     }
 }
 
 /// Behutsamer Hinweis bei niedrigem BMI oder Essstörung: ärztliche Begleitung und Hilfe-Adressen.
+/// Bei beiden Fällen stehen beide Sätze da.
 struct SafetyCard: View {
     @Environment(\.theme) private var theme
-    let lowBMI: Bool
+    let protection: Protection
     @State private var showHelp = false
 
     var body: some View {
@@ -139,8 +157,11 @@ struct SafetyCard: View {
                 Label(T("safety.title"), systemImage: "heart.fill")
                     .font(theme.font(.headline, weight: .bold))
                     .foregroundStyle(theme.accent)
-                Text(lowBMI ? T("safety.lowBMI") : T("safety.ed"))
-                    .font(.system(.subheadline))
+                ForEach(protection.safetyTexts, id: \.self) { text in
+                    Text(text)
+                        .font(.system(.subheadline))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 Button(T("safety.help")) { showHelp = true }
                     .buttonStyle(.secondary)
             }

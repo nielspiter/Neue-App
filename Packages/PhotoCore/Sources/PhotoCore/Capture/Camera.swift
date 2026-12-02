@@ -16,11 +16,31 @@ final class CameraModel: NSObject, ObservableObject, AVCapturePhotoCaptureDelega
     private let output = AVCapturePhotoOutput()
     private let queue = DispatchQueue(label: "photocore.camera")
     private var configured = false
-    private var completion: ((UIImage?) -> Void)?
+    private var completion: ((UIImage?, DepthReading?) -> Void)?
+    /// Bildwinkel und Sensor der Aufnahme, die gerade läuft (für die Entfernungs-Messung).
+    private var captureFieldOfView: Double = 0
+    private var captureDepthSource: DepthReading.Source?
     private var device: AVCaptureDevice?
     private var zoomAtGestureStart: CGFloat = 1
     /// Nur vor dem ersten `start()` von außen setzen.
     var wantsFront = false
+    /// Entfernung mitmessen (LiDAR hinten, TrueDepth vorn), wenn das Gerät es kann. Nur vor dem ersten `start()` setzen.
+    var wantsDepth = false
+
+    /// Die passende Kamera: mit Entfernungs-Sensor, wenn gewünscht und vorhanden, sonst die normale.
+    private func camera(at position: AVCaptureDevice.Position) -> AVCaptureDevice? {
+        if wantsDepth {
+            let type: AVCaptureDevice.DeviceType = position == .front ? .builtInTrueDepthCamera : .builtInLiDARDepthCamera
+            if let device = AVCaptureDevice.default(type, for: .video, position: position) { return device }
+        }
+        return AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: position)
+    }
+
+    /// Nach jedem Kamerawechsel neu setzen: Nicht jede Kamera liefert Entfernungen.
+    private func updateDepthDelivery() {
+        let wanted = wantsDepth && output.isDepthDataDeliverySupported
+        if output.isDepthDataDeliveryEnabled != wanted { output.isDepthDataDeliveryEnabled = wanted }
+    }
 
     func start() {
         // Bei automatischen Bildschirmfotos keine Kamera-Abfrage auslösen (sie bliebe über allen Fotos stehen).
@@ -57,8 +77,7 @@ final class CameraModel: NSObject, ObservableObject, AVCapturePhotoCaptureDelega
             if !self.configured {
                 // Gewünschte Kamera; wenn es sie nicht gibt (z. B. Simulator), die andere.
                 let wanted: AVCaptureDevice.Position = self.wantsFront ? .front : .back
-                let found = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: wanted)
-                    ?? AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: wanted == .front ? .back : .front)
+                let found = self.camera(at: wanted) ?? self.camera(at: wanted == .front ? .back : .front)
                 guard let device = found,
                       let input = try? AVCaptureDeviceInput(device: device) else {
                     DispatchQueue.main.async { self.status = .unavailable }
@@ -68,6 +87,7 @@ final class CameraModel: NSObject, ObservableObject, AVCapturePhotoCaptureDelega
                 self.session.sessionPreset = .photo
                 if self.session.canAddInput(input) { self.session.addInput(input) }
                 if self.session.canAddOutput(self.output) { self.session.addOutput(self.output) }
+                self.updateDepthDelivery()
                 self.session.commitConfiguration()
                 self.device = device
                 self.configured = true
@@ -84,10 +104,12 @@ final class CameraModel: NSObject, ObservableObject, AVCapturePhotoCaptureDelega
         queue.async { [weak self] in
             guard let self, self.configured, let current = self.device else { return }
             let target: AVCaptureDevice.Position = current.position == .front ? .back : .front
-            guard let device = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: target),
+            guard let device = self.camera(at: target),
                   let input = try? AVCaptureDeviceInput(device: device) else { return }
             self.session.beginConfiguration()
             let oldInputs = self.session.inputs
+            // Vor dem Wechsel abschalten: Eine Kamera ohne Sensor darf nicht mit eingeschalteter Messung laufen.
+            if self.output.isDepthDataDeliveryEnabled { self.output.isDepthDataDeliveryEnabled = false }
             oldInputs.forEach { self.session.removeInput($0) }
             if self.session.canAddInput(input) {
                 self.session.addInput(input)
@@ -95,6 +117,7 @@ final class CameraModel: NSObject, ObservableObject, AVCapturePhotoCaptureDelega
             } else {
                 oldInputs.forEach { if self.session.canAddInput($0) { self.session.addInput($0) } }
             }
+            self.updateDepthDelivery()
             self.session.commitConfiguration()
             self.zoomAtGestureStart = 1
             self.wantsFront = self.device?.position == .front
@@ -136,11 +159,12 @@ final class CameraModel: NSObject, ObservableObject, AVCapturePhotoCaptureDelega
         }
     }
 
-    func capture(_ completion: @escaping (UIImage?) -> Void) {
+    /// Foto aufnehmen. Die Entfernungs-Messung ist `nil`, wenn sie nicht gewünscht ist oder das Gerät keine liefert.
+    func capture(_ completion: @escaping (UIImage?, DepthReading?) -> Void) {
         let flash = flashOn
         queue.async { [weak self] in
             guard let self, self.session.isRunning else {
-                DispatchQueue.main.async { completion(nil) }
+                DispatchQueue.main.async { completion(nil, nil) }
                 return
             }
             self.completion = completion
@@ -148,15 +172,29 @@ final class CameraModel: NSObject, ObservableObject, AVCapturePhotoCaptureDelega
             if self.output.supportedFlashModes.contains(.on) {
                 settings.flashMode = flash ? .on : .off
             }
+            if self.output.isDepthDataDeliveryEnabled, let device = self.device {
+                settings.isDepthDataDeliveryEnabled = true
+                // Die Messung kommt getrennt und wird nicht in die Foto-Datei geschrieben.
+                settings.embedsDepthDataInPhoto = false
+                self.captureDepthSource = device.position == .front ? .trueDepth : .lidar
+                self.captureFieldOfView = DepthReading.fieldOfView(
+                    base: Double(device.activeFormat.videoFieldOfView), zoom: Double(device.videoZoomFactor))
+            } else {
+                self.captureDepthSource = nil
+            }
             self.output.capturePhoto(with: settings, delegate: self)
         }
     }
 
     func photoOutput(_ output: AVCapturePhotoOutput, didFinishProcessingPhoto photo: AVCapturePhoto, error: Error?) {
         let image = photo.fileDataRepresentation().flatMap(UIImage.init(data:))
+        var depth: DepthReading?
+        if let source = captureDepthSource, let data = photo.depthData {
+            depth = DepthReading.make(from: data, source: source, fieldOfView: captureFieldOfView)
+        }
         let completion = self.completion
         self.completion = nil
-        DispatchQueue.main.async { completion?(image) }
+        DispatchQueue.main.async { completion?(image, depth) }
     }
 }
 

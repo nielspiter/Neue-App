@@ -89,7 +89,7 @@ def main():
             continue
         listing, rows, sheets = {}, [], []
         for case in app["cases"]:
-            if case.get("file") or case.get("files"):
+            if case.get("file") or case.get("files") or case.get("url") or case.get("text"):
                 continue
             try:
                 cands = candidates(case["search"])

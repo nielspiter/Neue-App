@@ -13,6 +13,22 @@ on:
         description: "Rezept-IDs (Leerzeichen getrennt, leer = alle)"
         required: false
         default: ""
+      model:
+        description: "OpenAI-Modell für diesen Lauf (leer = wie proxy/wrangler.toml, Testmodell). Z. B. gpt-6.1-terra"
+        required: false
+        default: ""
+      wiederholungen:
+        description: "Nur mit „teller“: wie oft jeder Teller geschätzt wird (G-15 Fassung c: 3)"
+        required: false
+        default: "1"
+      rezept_stand:
+        description: "Nur mit „teller“: Commit, aus dem proxy/src für diesen Lauf genommen wird (z. B. ein Hebel-Commit eines App-Zweigs)"
+        required: false
+        default: ""
+      teller_satz:
+        description: "Nur mit „teller“: einstellen (40 öffentliche Teller) oder wertung (20 frische Teller, G-15 Fassung d)"
+        required: false
+        default: "einstellen"
   push:
     branches:
       - claude/project-thread-hebc7k
@@ -44,16 +60,44 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          # Von Hand gestartete Läufe warten in der Schlange (concurrency) und starten dann vom neuesten Stand des Zweigs,
+          # nicht vom Stand beim Anstoßen; sonst überschreibt ihr Bericht den des Laufs davor (30.11.: Budget ohne Sol-Lauf).
+          ref: ${{ github.event_name == 'workflow_dispatch' && github.ref_name || github.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Proxy dieses Zweigs lokal starten
         id: proxy
         working-directory: proxy
+        env:
+          MODEL: ${{ github.event.inputs.model }}
+          STAND: ${{ github.event.inputs.rezept_stand }}
         run: |
           [ -n "$OPENAI_API_KEY" ] || { echo "::error::Secret OPENAI_API_KEY fehlt"; exit 1; }
+          # Rezept-Stand eines anderen Commits (G-15-Hebel einzeln messen); wird nicht eingecheckt.
+          if [ -n "$STAND" ]; then
+            echo "$STAND" | grep -Eq '^[0-9a-f]{7,40}$' || { echo "::error::rezept_stand ist kein Commit"; exit 1; }
+            git checkout "$STAND" -- src
+            echo "Proxy-Quellen aus $STAND" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
           npm ci --silent
           npm run registry
+          # Modell für diesen Lauf (Nr. 36 d: Abschlusstest mit dem Veröffentlichungs-Modell). Preise je 1 Mio. Tokens
+          # in US-Dollar für die Kostenbremse (Quelle: scripts/qa_modellvergleich.py).
+          if [ -n "$MODEL" ]; then
+            echo "$MODEL" | grep -Eq '^[A-Za-z0-9._:-]{1,80}$' || { echo "::error::Modellname ungültig"; exit 1; }
+            case "$MODEL" in
+              gpt-5.4-mini) pin=0.75; pout=4.50 ;;
+              gpt-6.1-terra) pin=1.00; pout=5.00 ;;
+              gpt-6.2-sol) pin=2.00; pout=10.00 ;;
+              gpt-6.2-astra) pin=8.00; pout=40.00 ;;
+              *) echo "::error::Kein Preis für $MODEL hinterlegt, Kostenbremse würde falsch rechnen"; exit 1 ;;
+            esac
+            export OPENAI_MODEL="$MODEL"
+            echo "QA_MODELL=$MODEL" >> "$GITHUB_ENV"
+            { echo "QA_PRICE_IN_PER_M=$pin"; echo "QA_PRICE_OUT_PER_M=$pout"; } >> "$GITHUB_ENV"
+            echo "Modell für diesen Lauf: $MODEL (Preise $pin / $pout USD je 1 Mio. Tokens)" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
           nohup node --experimental-strip-types ../qa/testfotos/local_proxy.ts > ../proxy.log 2>&1 &
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8787/health && break; sleep 1; done
           echo "PROXY_URL=http://127.0.0.1:8787" >> "$GITHUB_ENV"
@@ -115,9 +159,18 @@ jobs:
       # Teller mit bekanntem Wert (Messlatte A12): nur von Hand mit Eingabe „teller“, rund 10 Aufrufe.
       - name: Teller mit bekanntem Wert
         if: github.event.inputs.recipes == 'teller' && steps.proxy.outcome == 'success'
+        env:
+          QA_WIEDERHOLUNGEN: ${{ github.event.inputs.wiederholungen || '1' }}
+          TELLER_SATZ: ${{ github.event.inputs.teller_satz || 'einstellen' }}
         run: |
           pip install --quiet pillow
-          for f in qa/testfotos/bekannte_teller_*.json; do python3 scripts/qa_bekannte_teller.py "$f"; done
+          echo "$QA_WIEDERHOLUNGEN" | grep -Eq '^[1-5]$' || { echo "::error::wiederholungen muss 1 bis 5 sein"; exit 1; }
+          case "$TELLER_SATZ" in
+            einstellen) muster='qa/testfotos/bekannte_teller_*.json' ;;
+            wertung) muster='qa/testfotos/wertung_teller_*.json' ;;
+            *) echo "::error::teller_satz muss einstellen oder wertung sein"; exit 1 ;;
+          esac
+          for f in $muster; do python3 scripts/qa_bekannte_teller.py "$f"; done
           cat docs/qualitaet/teller/*.md >> "$GITHUB_STEP_SUMMARY"
       - name: Kennzahlen zusammenführen
         if: always()
@@ -145,6 +198,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout HEAD -- proxy/src 2>/dev/null || true
           git add docs/qualitaet
           [ -f qa/testfotos/freigabe.ci.pub ] && git add qa/testfotos/freigabe.ci.pub
           git diff --cached --quiet && exit 0
