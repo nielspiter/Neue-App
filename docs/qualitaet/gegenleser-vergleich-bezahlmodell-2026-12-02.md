@@ -35,3 +35,17 @@ Behoben in 3eas0q 38c8694b: Der letzte Versuch läuft jetzt ohne Denk-Angabe. Ei
 - **Kimi als Mitleser:** Für etwa 11 Cent je Aufgabe bringt Kimi einige brauchbare Zusatzpunkte, aber nichts, was Astras Urteil umwirft. Als zweite Meinung an wichtigen Stellen ist das vertretbar, als Ersatz für Astra nicht.
 - **Ergo:** noch offen. Ein Wiederholungslauf mit derselben Aufgabe nur für Ergo kostet unter 0,05 €.
 - **Kostengrenze:** Kimi kam auf 0,11 $ statt der geplanten 0,10 $, weil die Grenze über eine geschätzte Token-Zahl gesteuert wird. Für eine harte Obergrenze sollte man 0,08 $ einstellen.
+
+## Nachtrag 22:40 UTC: Ergo-Wiederholung (Lauf 46983784451)
+
+Ergo gab wieder dreimal eine leere Antwort, auch beim Versuch ganz ohne Denk-Angabe. Verdacht: Ergo nimmt keine Ausgabegrenze über 30.000 Token an. Am Nachmittag lief Ergo mit 30.000 Token und Denkstufe „high“ normal. Bei dieser Aufgabe war die Grenze aber auf 32.000 Token gesetzt.
+
+Geändert in 3eas0q f8d6a4eb:
+- Ausgabe höchstens 30.000 Token.
+- Denkstufe wieder über `reasoning.effort`.
+- Fehler, die mitten in der Antwort ankommen, stehen jetzt im Protokoll.
+- Harte Grenze jetzt 8 Cent je Aufruf (GEGENLESE_MAX_USD=0.08).
+
+Kosten der Wiederholung: vermutlich nahe 0. Leere Antworten liefern keine Abrechnungszahl, nachgeprüft ist das nicht.
+
+**Ergo ist an dieser Aufgabe also weiter nicht beurteilt.** Ein dritter Versuch kostet unter 0,05 €. Er ist nicht gestartet.
