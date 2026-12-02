@@ -392,3 +392,28 @@ Ob GainPlate mit dieser schwächeren Aussage erscheinen soll, entscheidet der In
 ### 3. Sind die 20 neuen Teller ein fairer Maßstab
 
 Teilweise. Sie sind nicht unfair, sondern die 20 alten waren zu leicht, weil kein kleiner Teller dabei war. Zweifel an der Wahrheit bleiben: 7 von 27 wurden sichtbar verworfen, also hat der Datensatz Fehler, und drei Teller liegen in allen drei Wiederholungen gleich daneben (n5k-1562963648, n5k-1561654756, n5k-1568666000). Regel: Kein Teller fällt heraus, nachdem KI-Zahlen bekannt sind. Lauf 1 zählt mit allen 40. Für künftig gezogene Teller prüft jemand Foto gegen Zutatenliste, der die KI-Zahlen nicht kennt; der Bericht darf zweifelhafte Teller getrennt ausweisen, gewertet wird mit ihnen.
+
+## G-15 Fassung d: Circa-Zahl (2.12.2026, 10:20 UTC, vorab festgelegt)
+
+Entscheidung des Inhabers vom 2.12.2026, 10:04 UTC: Die App zeigt für Foto-Schätzungen eine Zahl mit „ca.“ und einen Hinweis, dass es Circa-Angaben sind, keine Spanne (Messlatte Nr. 38a). Das ersetzt den Entwurf-Weg G-15-E und Fassung c. Die Darstellung entscheidet der Inhaber. Was die Zahl leisten muss, damit „ca.“ ehrlich ist, lege ich hier fest, bevor es neue Zahlen gibt. Zur Einordnung: Im Lauf 1 lag die mittlere Abweichung bei 25 %, ab 300 kcal bei 17 %, unter 300 kcal bei 53 %. Der Stand von Lauf 1 würde also an den kleinen Portionen scheitern.
+
+Messung wie bisher: Terra, jeder Teller dreimal, Rückfragen nach dem Zusatz. Die 40 öffentlichen Teller dienen zum Einstellen. Gewertet werden 20 frisch gezogene öffentliche Teller (wie gezogen, kleine Portionen bleiben drin, Prüfung Foto gegen Zutatenliste durch jemanden ohne Kenntnis der KI-Zahlen) und danach einmal der verdeckte Satz. Verglichen wird die Zahl, die die App anzeigt, also nach dem Runden.
+
+Leistung, Kalorien (Eiweiß in Klammern):
+1. Mittlere Abweichung höchstens 25 % (30 %).
+2. Mindestens 75 % der Schätzungen höchstens ein Drittel neben dem wahren Wert, mindestens 90 % höchstens die Hälfte daneben (Eiweiß 70 % und 85 %).
+3. Weit daneben (wahrer Wert unter der Hälfte oder über dem Doppelten der Zahl): höchstens 3 % der Schätzungen und kein Teller in allen drei Wiederholungen. Sperrt bei Kalorien, bei Eiweiß berichtet.
+4. Keine Schlagseite: Der Median von Zahl geteilt durch wahren Wert liegt zwischen 0,90 und 1,10. Zu hoch schätzen ist bei einer App zum Zunehmen der schädliche Fehler, weil der Nutzer glaubt, genug gegessen zu haben.
+5. Kleine Portionen (wahrer Wert unter 300 kcal) getrennt: mittlere Abweichung höchstens 35 %, Median von Zahl geteilt durch wahren Wert höchstens 1,25. Sie zählen außerdem in 1 bis 4 mit.
+6. Streuung wie Fassung c (bei 85 % der Teller größter durch kleinsten Wert höchstens 1,3, nie über 1,6). Rückfragen bei höchstens 40 % der Schätzungen. Höchstens 3 fehlende Antworten je 120.
+
+Darstellung (Pflicht, Beleg durch Bild oder Test):
+a) Gerundet: Kalorien ab 300 auf 50, darunter auf 25, Eiweiß auf 5 g. Eine Zahl wie 505 wirkt gemessen.
+b) „ca.“ steht direkt vor jeder Zahl aus einem Foto: Ergebnis, „Heute gegessen“, Tagebuch, Tagessumme (sobald eine Foto-Schätzung darin ist), Woche, Export, Widget.
+c) Der Hinweis steht auf der Ergebnis-Seite selbst, nicht nur in den Einstellungen, und sagt drei Dinge: aus dem Foto geschätzt, nicht gewogen, kann um etwa ein Viertel bis ein Drittel abweichen. Beispiel: „Aus dem Foto geschätzt, nicht gewogen. Kann um etwa ein Viertel bis ein Drittel abweichen.“ Die Größenordnung ist Pflicht, weil „ca.“ allein wie plus/minus 10 % gelesen wird.
+d) Meldet die KI geringe Sicherheit, steht zusätzlich „sehr grobe Schätzung“ an der Zahl, oder die App fragt nach (Messlatte Nr. 37).
+e) Kauftext, Store-Text und Bilder ohne „genau“, „präzise“, „zählt deine Kalorien“ und ohne Prozentzahl. Bestätigte oder gespeicherte Mahlzeiten und gelesene Etiketten dürfen ohne „ca.“ stehen.
+
+Ist die Leistung nicht erreicht, bleibt der Sperrpunkt offen. Fassung d gilt bis zum Freigabe-Lauf unverändert.
+
+Urteil des Prüfers zur Ehrlichkeit: Eine Circa-Zahl ist ehrlich, wenn a bis e erfüllt sind. Ohne den Hinweis mit Größenordnung auf der Ergebnis-Seite wäre sie es nicht.
