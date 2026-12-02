@@ -1,6 +1,6 @@
 # Kennzahlen Handfest
 
-Stand: 2026-12-02 13:52 UTC. 10 von 18 gemessen, 4 unter der Schwelle.
+Stand: 2026-12-02 13:57 UTC. 10 von 18 gemessen, 4 unter der Schwelle.
 Quellen: Rundgang-Roboter (`qualitaet.yml`), KI-Testfotos (`ki-testfotos.yml`), Bildvergleich der Rundgang-Fotos.
 
 | Kennzahl | Wert | Schwelle | Stand | Hinweis |
