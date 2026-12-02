@@ -10,6 +10,7 @@ Steckbrief: Ziel, Zielgruppe, Varianten und Stand stehen in `SOLL.md` und `docs/
 
 - `gainplate.premium.yearly` (30,99 €), 14 Tage gratis testen
 - `gainplate.premium.monthly` (5,99 €), 14 Tage gratis testen
+- Gratis-Test: alle Abos
 - Angebot „Gratis-Monat“ (1 Monat gratis) für beide Abos, nur für neue oder frühere Abonnenten, ersetzt den Test. Einlösbare Codes gibt es erst nach dem Start im App Store.
 - Bezahlmodell (Entscheidung 30.11.2026): ohne Abo für immer gratis, was keine KI braucht; Foto- und Text-Schätzung nur im Test und mit Premium (faire Grenze etwa 15 am Tag, nur auf dem iPhone gezählt). Umsetzung: `Sources/PremiumGate.swift`.
 - kein Wochenabo. Die StoreKit-Testdatei (`scripts/qa_storekit.py`) liest die Preise aus diesen Zeilen.
