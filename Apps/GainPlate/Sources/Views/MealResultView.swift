@@ -243,6 +243,10 @@ struct MealResultView: View {
                 if !analysis.gainTip.isEmpty && Protection.allowsEatMoreNudges(plan: planStore.plan) { tipCard }
                 if showBoost && analysis.isFood && Protection.allowsEatMoreNudges(plan: planStore.plan) { boostCard }
                 itemsCard
+                // Rückmeldung (Entscheidung 2.12.2026): ein Tipp, bleibt auf dem iPhone.
+                if analysis.isFood && !scan.isDemo {
+                    EstimateFeedbackRow(kcalShown: scaled.kcal, question: question.rawValue)
+                }
                 // Bildschirmfotos (`-shotScan`) zeigen die App wie im echten Gebrauch; sonst ehrlich als Beispiel markiert.
                 if scan.isDemo && !UserDefaults.standard.bool(forKey: "shotScan") { DemoPill() }
                 MedicalDisclaimer()

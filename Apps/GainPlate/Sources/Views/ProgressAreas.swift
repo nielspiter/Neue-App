@@ -857,6 +857,19 @@ struct WeeklyCheckCard: View {
             Text(T("weekly.keep", check.newTarget.whole)).font(GPText.section.font)
                 .fixedSize(horizontal: false, vertical: true)
             weeklyBasis(check)
+        case .unclearLoss:
+            // Ungeklärter Gewichtsverlust (Entscheidung 2.12.2026): kein höheres Ziel, ein ruhiger Hinweis.
+            Text(T("weekly.loss")).font(GPText.section.font)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(T("weekly.loss.d", abs(check.actualPerWeek).formatted(.number.precision(.fractionLength(1)))))
+                .font(GPText.body.font).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        case .tooFewWeighIns:
+            Text(T("weekly.weighIns")).font(GPText.section.font)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(T("weekly.weighIns.d", String(check.weighIns), String(WeeklyCheck.minWeighIns)))
+                .font(GPText.body.font).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
         case .tooFewLoggedDays:
             // Lückenhaftes Tagebuch: kein Vorschlag, nur der Grund.
             Text(T("weekly.gaps")).font(GPText.section.font)
