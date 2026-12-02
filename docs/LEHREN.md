@@ -67,6 +67,9 @@ Kennzeichnung: **fest** (entschieden und erprobt), **vorläufig** (entschieden, 
 - **Bezahlte Tests nur nach Gesamtplan.** Zweck, Anzahl, Summe bis zur Marktreife und ein festes Ende, dazu Kosten je Test-Nutzer und je Abonnent gegen den erwarteten Umsatz (etwa 5 $ je Nutzer und Monat). Für GainPlate: 15 € fest. Jede weitere App: etwa 3 bis 5 €.
 - **Fragen an den Inhaber als Fragebogen zum Ankreuzen** mit vorausgewählter Empfehlung und eigenem Textfeld, höchstens ein Durchlauf am Tag, keine langen Listen.
 
+- **Modellwahl einmal messen, dann Schluss.** Sieben Modelle auf denselben 20 Tellern kosteten zusammen etwa 0,20 €, der Bestätigungslauf 0,40 €. Ergebnis: Kein Modell schafft kleine Portionen sauber; ein günstiges Google-Modell ist bei Kalorien gleich gut, bei Eiweiß schlechter. Erst klein vergleichen, dann nur den Besten bestätigen, und eine Anpassung vorab an gespeicherten Antworten prüfen, bevor ein Lauf bezahlt wird.
+- **Grenzen des Fotos ehrlich kennzeichnen statt wegrechnen.** Was kein Modell kann (kleine Portionen), bekommt in der App einen klaren Hinweis und einen schnellen Weg zur eigenen Eingabe. Rechen-Korrekturen, die nur an den Einstell-Fotos bestehen, sind auswendig gelernt.
+
 ## Noch offen (wird nachgetragen)
 Ergebnis der Wertung nach Fassung d, Abnahme G-44 an Bildfolgen, Modell-Vergleich günstiger Anbieter, Erfahrungen aus
 Apples Prüfung und aus den ersten echten Nutzern.

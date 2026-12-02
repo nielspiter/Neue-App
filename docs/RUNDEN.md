@@ -492,3 +492,10 @@ Eigene Antworten: Aufwand späterer Änderungen an Symbol, Name, Store-Bildern; 
 - Nächster Schritt: genau ein Versuch mit einer an Gemini angepassten Rezept-Fassung (Eiweiß, kleine Portionen), dann ein Lauf 40×3 aus der Reserve. Scheitert er, geht die Grenze für kleine Portionen und die Modellfrage mit Zahlen an Niels.
 - Offen bei einem Wechsel: Modell ist bei Google noch „Preview“; feste Modelle sind teurer oder schlechter. Bezahltes Google-Konto nötig (dort keine Nutzung der Fotos zum Training).
 - Kostenliste: rund 5,30 € von 15 €. Fragebogen: Abo-Frage an Support-Auskunft angepasst (zweites Konto oder Zusatznutzung).
+
+## 2.12. 15:55 UTC · Kleine Portionen: Urteil des Prüfers
+
+- GainPlate-Strang hat ein Gemini-Rezept geprüft und verworfen (Belege schwach). Kein weiterer Einstell-Lauf, 0,45 € gespart. Terra mit @8 bleibt vorerst.
+- Prüfer (2pechx 535e58cb): kleine Portionen sind keine Sperre, wenn die App „Absicherung K“ hat: Zusatz im Hinweis („Bei kleinen Portionen schätzt das Foto oft zu hoch.“), unter 300 kcal „Sehr grobe Schätzung“ an der Zahl und Menge mit einem Tipp selbst eingeben, keine Aussage „ein Viertel bis ein Drittel“ für kleine Portionen. Gesonderte Grenzen klein: Abweichung höchstens 50 %, Median höchstens 1,5, mittlerer Fehler höchstens 125 kcal, kein Teller dreimal weit daneben. Im Prüfbericht als Schwäche, ohne Genauigkeits-Punkte.
+- Wertung läuft einmal, mit dem Modell, das erscheinen soll, und mit eingebauter Absicherung K, also nach Niels' Modellwahl (Frage im Fragebogen, Durchlauf 3).
+- Absicherung K beim GainPlate-Strang beauftragt.
