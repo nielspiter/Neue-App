@@ -53,7 +53,7 @@ public struct DepthReading: Equatable, Sendable {
             }
         }
         // Zu wenige Messpunkte: lieber keine Angabe als eine zufällige.
-        guard values.count >= max(3, spanX * spanY / 4) else { return nil }
+        guard values.count >= max(min(3, spanX * spanY), spanX * spanY / 4) else { return nil }
         values.sort()
         return Double(values[values.count / 2])
     }
