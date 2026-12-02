@@ -484,3 +484,11 @@ Eigene Antworten: Aufwand späterer Änderungen an Symbol, Name, Store-Bildern; 
 - Bestätigungslauf gestartet: 46909699348, Gemini 3 Flash Preview mit @8 an 40×3, etwa 0,45 €. Besteht er, läuft die Wertung mit Gemini. Für die echte App bräuchte es ein bezahltes Google-Konto und eine Kern-Änderung am Proxy: Frage an Niels.
 - Zusatz (Niels 15:01 UTC): Versuch mit weiteren Gutachter-Modellen (Ergo, Kimi K3.1 Pro) beim Test-Strang, zusammen unter 1 €.
 - Kostenliste: etwa 4,67 € plus 0,20 € plus 0,45 € angemeldet, rund 5,30 € von 15 €.
+
+## 2.12. 15:45 UTC · Bestätigungslauf Gemini 3 Flash Preview (@8, 40×3)
+
+- Lauf 46909699348, etwa 0,40 € nach Skript. Kalorien 24 % / 80 % / 94 %, Median 0,98, Rückfragen 19 %: wie Terra. Kleine Portionen 38 % / 1,25 (Terra 47 % / 1,43), knapp an der Grenze. Nicht bestanden: Eiweiß (im Drittel 68 %, Median 0,84) und Streuung (ein Teller 1,63-fach). 0,33 statt 0,89 Cent je Foto, 4,9 statt 19 Sekunden.
+- Urteil: Keines der beiden Modelle besteht Fassung d. Nach Niels' Regel keine Umstellung, weil Gemini nicht klar gleich genau ist.
+- Nächster Schritt: genau ein Versuch mit einer an Gemini angepassten Rezept-Fassung (Eiweiß, kleine Portionen), dann ein Lauf 40×3 aus der Reserve. Scheitert er, geht die Grenze für kleine Portionen und die Modellfrage mit Zahlen an Niels.
+- Offen bei einem Wechsel: Modell ist bei Google noch „Preview“; feste Modelle sind teurer oder schlechter. Bezahltes Google-Konto nötig (dort keine Nutzung der Fotos zum Training).
+- Kostenliste: rund 5,30 € von 15 €. Fragebogen: Abo-Frage an Support-Auskunft angepasst (zweites Konto oder Zusatznutzung).
