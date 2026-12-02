@@ -405,6 +405,22 @@ def sauber(t):
     return re.sub(r"\bNiels\b", "der Inhaber", t)
 
 
+def probe_openrouter(modell):
+    """Winziger Probe-Aufruf (wenige Token, unter 0,1 Cent): Ist das Modell erreichbar und rechnet ab?"""
+    daten = {"model": modell, "messages": [{"role": "user", "content": "Antworte nur mit OK."}], "max_tokens": 16,
+             "usage": {"include": True}}
+    req = urllib.request.Request("https://openrouter.ai/api/v1/chat/completions", data=json.dumps(daten).encode(),
+                                 headers={"Authorization": "Bearer " + os.environ["OPENROUTER_API_KEY"],
+                                          "Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            d = json.loads(r.read())
+        return bool(d.get("choices")), d.get("usage") or {}
+    except (OSError, ValueError, urllib.error.HTTPError) as e:
+        print("Probe gescheitert:", modell, e, file=sys.stderr)
+        return False, {}
+
+
 def frage(text, bilder=()):
     """Fragt das Modell im Strom-Modus (hält die Verbindung bei langem Nachdenken offen), mit Wiederholung bei
     Netzfehlern. Erst mit Denkstufe, dann ohne (falls die Schnittstelle die Angabe ablehnt)."""
@@ -429,6 +445,22 @@ def frage(text, bilder=()):
             if stufe:
                 daten["reasoning"] = {"effort": stufe}
             daten["usage"] = {"include": True}
+            # Kostengrenze je Aufruf (Niels 2.12. 21:53, Vorschlag Anforderungs-Strang: 10 Cent): Die Ausgabe wird so
+            # begrenzt, dass Eingabe + Ausgabe + Nachdenken höchstens GEGENLESE_MAX_USD kosten können.
+            grenze_usd = float(os.environ.get("GEGENLESE_MAX_USD") or 0.10)
+            pin = float(os.environ.get("GEGENLESE_PREIS_IN") or 0)
+            pout = float(os.environ.get("GEGENLESE_PREIS_OUT") or 0)
+            if pin <= 0 or pout <= 0:
+                raise RuntimeError("Preis fehlt (GEGENLESE_PREIS_IN/OUT), ohne Preis keine Kostengrenze")
+            ein_token = len(json.dumps(inhalt)) // 3  # vorsichtig geschätzt (eher zu viel)
+            rest_usd = grenze_usd - ein_token * pin / 1e6
+            if rest_usd < grenze_usd * 0.4:
+                raise RuntimeError(f"Eingabe allein kostet schon ca. {ein_token * pin / 1e6:.3f} $, Grenze {grenze_usd} $")
+            max_aus = int(rest_usd / pout * 1e6)
+            daten.pop("max_completion_tokens", None)
+            daten["max_tokens"] = max_aus
+            # Nachdenken höchstens 60 % der erlaubten Ausgabe, damit Platz für die Antwort bleibt.
+            daten["reasoning"] = {"max_tokens": int(max_aus * 0.6)}
             url, schluessel = "https://openrouter.ai/api/v1/chat/completions", os.environ["OPENROUTER_API_KEY"]
         else:
             url, schluessel = "https://api.openai.com/v1/chat/completions", os.environ["OPENAI_API_KEY"]
@@ -477,6 +509,20 @@ def main():
         zeilen = [z.strip() for z in open("docs/qualitaet/gegenlesen/anfrage.txt", encoding="utf-8")
                   if z.strip() and not z.startswith("#")][:MAX_AUFTRAEGE]
     summe, n, fehler = 0.0, 0, 0
+    # Mitleser (ab Werk aus): GEGENLESE_MITLESER=1 nur mit GEGENLESE_ANBIETER=openrouter. Dann nur reine Textaufgaben
+    # (keine Bilder, keine Videos, keine fremden App-Unterlagen) und vorher ein Probe-Aufruf.
+    mitleser = OPENROUTER and os.environ.get("GEGENLESE_MITLESER") == "1"
+    if mitleser:
+        zeilen = [z for z in zeilen if not z.partition(":")[0].strip().startswith("video")
+                  and not re.search(r"(?i)\.(jpe?g|png|enc)\b|macrofactor|bulkr|cal-?ai", z.partition(":")[2])]
+        if not zeilen:
+            print("Mitleser: keine reine Textaufgabe in diesem Lauf, nichts gesendet.")
+            return
+        ok, pu = probe_openrouter(MODELLE[0])
+        if not ok:
+            raise SystemExit(f"Mitleser {MODELLE[0]}: Probe-Aufruf gescheitert, nichts weiter gesendet")
+        if isinstance(pu.get("cost"), (int, float)):
+            summe += pu["cost"]
     for z in zeilen:
         name, _, rest = z.partition(":")
         # Liegt eine frühere Kritik oder Stellungnahme bei, ist es eine Erwiderungs-Runde.

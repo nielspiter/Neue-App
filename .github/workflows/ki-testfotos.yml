@@ -78,7 +78,7 @@ jobs:
           node-version: 22
       - name: Proxy dieses Zweigs lokal starten
         id: proxy
-        if: github.event.inputs.recipes != 'gutachter'
+        if: github.event.inputs.recipes != 'gutachter' && github.event.inputs.recipes != 'beobachten'
         working-directory: proxy
         env:
           MODEL: ${{ github.event.inputs.model }}
@@ -158,7 +158,7 @@ jobs:
           key: qa-fotos-${{ github.run_id }}
           restore-keys: qa-fotos-
       - name: Testfotos auswerten
-        if: github.event.inputs.recipes != 'teller' && github.event.inputs.recipes != 'gutachter'
+        if: github.event.inputs.recipes != 'teller' && github.event.inputs.recipes != 'gutachter' && github.event.inputs.recipes != 'beobachten'
         run: |
           pip install --quiet pillow
           python3 scripts/qa_ki_eval.py . --before "$BEFORE" $INPUT
@@ -263,9 +263,31 @@ jobs:
             read -r art pin pout <<< "$info"
             echo "Gutachter $m: $art, Listenpreis $pin / $pout USD je 1 Mio. Token" | tee -a "$GITHUB_STEP_SUMMARY"
             ohne=1  # Niels 2.12. 19:38: Gutachter-Versuch nur mit Text und öffentlichen Unterlagen, ohne Bildschirmfotos
-            GEGENLESE_ANBIETER=openrouter GEGENLESE_MODELL="$m" GEGENLESE_ZEILE="$zeile" GEGENLESE_OHNE_BILDER="$ohne" \
+            GEGENLESE_MITLESER=1 GEGENLESE_MAX_USD=0.10 GEGENLESE_ANBIETER=openrouter GEGENLESE_MODELL="$m" GEGENLESE_ZEILE="$zeile" GEGENLESE_OHNE_BILDER="$ohne" \
               GEGENLESE_PREIS_IN="$pin" GEGENLESE_PREIS_OUT="$pout" python3 qa/gegenlesen.py || echo "::warning::$m gescheitert"
           done
+      # Modell-Beobachtung (kostenlos, Modell-Prüfung am 1. und 15.): recipes=beobachten, model = Kennungen. Liest nur
+      # die öffentliche Modellliste von OpenRouter, kein KI-Aufruf. Zeigt je Modell: vorhanden, Bilder, festes JSON, Preis.
+      - name: Modell-Beobachtung (kostenlos)
+        if: github.event.inputs.recipes == 'beobachten'
+        env:
+          MODEL: ${{ github.event.inputs.model }}
+        run: |
+          curl -fsS https://openrouter.ai/api/v1/models -o "$RUNNER_TEMP/modelle.json"
+          python3 - "$RUNNER_TEMP/modelle.json" $MODEL <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import json, sys
+          d = {x["id"]: x for x in json.load(open(sys.argv[1]))["data"]}
+          print("| Modell | vorhanden | Bilder | festes JSON | Preis Eingabe / Ausgabe ($ je 1 Mio.) |")
+          print("| --- | --- | --- | --- | --- |")
+          for m in sys.argv[2:] or ["amazon/ergo-1.0"]:
+              x = d.get(m)
+              if not x:
+                  print(f"| {m} | nein | – | – | – |"); continue
+              bild = "image" in (x.get("architecture") or {}).get("input_modalities", [])
+              js = "structured_outputs" in (x.get("supported_parameters") or [])
+              p = x.get("pricing") or {}
+              print(f"| {m} | ja | {'ja' if bild else 'nein'} | {'ja' if js else 'nein'} | {float(p.get('prompt', 0))*1e6:.3f} / {float(p.get('completion', 0))*1e6:.3f} |")
+          PY
       - name: Kennzahlen zusammenführen
         if: always()
         run: |
