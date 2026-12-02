@@ -262,7 +262,7 @@ jobs:
             if [ "$info" = fehlt ]; then echo "::warning::$m gibt es bei OpenRouter nicht"; echo "Nicht gefunden: $m" >> "$GITHUB_STEP_SUMMARY"; continue; fi
             read -r art pin pout <<< "$info"
             echo "Gutachter $m: $art, Listenpreis $pin / $pout USD je 1 Mio. Token" | tee -a "$GITHUB_STEP_SUMMARY"
-            ohne=""; [ "$art" = text ] && ohne=1
+            ohne=1  # Niels 2.12. 19:38: Gutachter-Versuch nur mit Text und öffentlichen Unterlagen, ohne Bildschirmfotos
             GEGENLESE_ANBIETER=openrouter GEGENLESE_MODELL="$m" GEGENLESE_ZEILE="$zeile" GEGENLESE_OHNE_BILDER="$ohne" \
               GEGENLESE_PREIS_IN="$pin" GEGENLESE_PREIS_OUT="$pout" python3 qa/gegenlesen.py || echo "::warning::$m gescheitert"
           done
