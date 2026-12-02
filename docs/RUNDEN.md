@@ -425,3 +425,12 @@ Nicht per Bild lösbar und für den Gerätetest von Niels vorgemerkt: echter Str
 - Umgesetzt: Seite „Entscheidungen GainPlate“ neu gebaut (gleicher Link). Durchlauf 1 mit 16 Fragen (GainPlate jetzt, Nur du kannst das, Nächste Apps, iPhone, Zusammenarbeit). Abgabe landet in `abgaben/runde-1`. Beantwortete Punkte werden nicht noch einmal gefragt.
 - Niels (12:45 UTC, Karte): „Ja, die drei Läufe starten“ (Foto-Messung, zusammen etwa 1,10 €, höchstens 5 €).
 - Einstell-Lauf gestartet: ki-testfotos.yml Lauf 46884382447 (40 Teller mal 1, Terra, gainplate@7 Stand 4a5b7fab). Auswertung durch den Test-Strang, erst danach Wertung (20 frische Teller mal 3) und verdeckter Lauf.
+
+## 2.12. 13:02 UTC · Einstell-Lauf @7 ausgewertet
+
+- Lauf 46884382447 (40×1, 0,33 €), Bericht: /mnt/project-files/gainplate/g15-fassung-d-lauf-at7.md.
+- Kalorien bestehen: Abweichung 22 %, im Drittel 85 %, in der Hälfte 92,5 %, weit daneben 0, Median 0,99.
+- Noch gerissen: kleine Portionen 38 % (Grenze 35), Median 1,25; Rückfragen 50 % (Grenze 40); Eiweiß knapp (33 % / 68 % / 0,895).
+- Kosten gemessen: 89 % der Eingabe aus dem Zwischenspeicher, etwa 0,53 Cent je Foto mit Rabatt, 0,84 ohne.
+- Entscheidung: Wertung jetzt nicht starten, frische Teller schonen. GainPlate baut @8. Zweiter freigegebener Lauf geht an @8 (40×3, etwa 1,00 €), dritter an die Wertung. Verdeckter Lauf braucht danach das Ja von Niels (Frage steht im Fragebogen).
+- Fragebogen: bis 12:58 UTC keine Abgabe eingegangen, Niels gebeten, „Durchlauf absenden“ zu tippen. OpenRouter-Schlüssel stand versehentlich im Chat: nicht verwenden, Vergleich erst nach neuem Schlüssel bei GitHub.
