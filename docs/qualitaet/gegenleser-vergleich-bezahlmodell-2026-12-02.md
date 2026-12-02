@@ -49,3 +49,13 @@ Geändert in 3eas0q f8d6a4eb:
 Kosten der Wiederholung: vermutlich nahe 0. Leere Antworten liefern keine Abrechnungszahl, nachgeprüft ist das nicht.
 
 **Ergo ist an dieser Aufgabe also weiter nicht beurteilt.** Ein dritter Versuch kostet unter 0,05 €. Er ist nicht gestartet.
+
+## Nachtrag 22:55 UTC: dritter und letzter Ergo-Versuch (Lauf 46986186490)
+
+Ergo antwortete wieder leer, alle drei Male. Der Probe-Aufruf davor klappte, und mitten in der Antwort kam keine Fehlermeldung. Die Ausgabegrenze von 30.000 Token war also nicht die Ursache.
+
+Noch ungeprüfte Vermutungen:
+- Am Nachmittag ging die Ausgabegrenze als `max_completion_tokens` mit, heute als `max_tokens`. Vielleicht wertet Ergo nur die erste Angabe richtig.
+- Oder Ergo schreibt bei dieser Aufgabe alles ins Nachdenken und gibt keinen Text aus.
+
+**Nach der Regel des Anforderungs-Strangs bleibt Ergo bis zur Modell-Prüfung am 15.12. unbeurteilt. Es gibt keine weiteren Versuche.** Die Kosten aller drei Ergo-Läufe liegen vermutlich nahe 0, weil leere Antworten keine Abrechnungszahl liefern. Nachgeprüft ist das nicht.
