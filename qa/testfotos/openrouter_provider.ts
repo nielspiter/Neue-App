@@ -30,7 +30,7 @@ export class OpenRouterProvider implements VisionProvider {
       ],
       response_format: { type: "json_schema", json_schema: { name: req.schemaName, strict: true, schema: req.schema } },
       // Nur Anbieter nehmen, die das feste JSON-Format wirklich können (sonst kämen freie Texte zurück).
-      provider: { require_parameters: true, data_collection: process.env.QA_OR_DATENSAMMLUNG === "allow" ? "allow" : "deny" },
+      provider: { require_parameters: true, data_collection: process.env.QA_OR_DATENSAMMLUNG === "allow" || this.model.endsWith(":free") ? "allow" : "deny" },
       ...(req.deterministic ? { temperature: 0 } : {}),
       usage: { include: true },
     };
