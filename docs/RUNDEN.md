@@ -475,3 +475,12 @@ Eigene Antworten: Aufwand späterer Änderungen an Symbol, Name, Store-Bildern; 
 - 14:30 UTC: Zeitplan-Seite gebaut (https://claude.ai/artifact/BXffZGtGD6DfkXHNfY26Vi, Pflege über plan/aktuell). Niels gab 14:18 UTC TestFlight-Upload und Proxy-Veröffentlichung frei. Auf seine Frage nach drei- bis fünffachem Tempo: Fragebogen Durchlauf 3 mit Start-Strategie (früh und schmal, Mittelweg, alles fertig), Vorgehen für die nächsten Apps, Bau-Tempo, Name, Symbol, Plan-Automatik. Schleifen-Takt auf alle 6 Stunden, sonst bei Ereignis.
 - 14:34 UTC, Kostenliste: Strang „Namen und Umfragen für GainPlate vorbereiten“ meldet einen Astra-Aufruf an (Namensvorschläge, Auftrag Niels 14:32 UTC), geschätzt 0,10 bis 0,30 €, höchstens 0,50 €. Posten „Zweitmeinung“. Stand etwa 4,46 € plus dieser Aufruf von 15 €.
 - 14:40 UTC: Namens-Aufruf Astra 0,22 $ (Lauf 46904178588). Fund: Im App Store gibt es schon eine App „Gainplate“ eines anderen Anbieters in derselben Nische. Namens-Frage im Fragebogen (Durchlauf 3) ersetzt: Freunde abstimmen lassen (Empfehlung), SpoonLift, Nachschlag oder GainPlate mit Zusatz. GainPlate bleibt bis dahin Arbeitsname. Kostenliste: etwa 4,67 € von 15 €.
+
+## 2.12. 15:05 UTC · Modellvergleich ausgewertet
+
+- Sieben Modelle auf denselben 20 Einstell-Tellern, zusammen etwa 0,20 € (OpenRouter-Guthaben). Tabelle: /mnt/project-files/gainplate/modellvergleich-ergebnis.md.
+- Gemini 3 Flash Preview: Kalorien 21 % (Terra 22), im Drittel 90 % (80), kleine Teller 31 % / 1,14 (Terra 36 % / 1,25), Eiweiß 31 % (41), 0,35 Cent je Foto (Terra 0,84 nach Liste), 4 statt 18 Sekunden. Vorbehalte: nur 20 Teller einmal, 70 % Rückfragen mit @7, „Preview“.
+- Zweitbester Gemini 3.1 Flash-Lite (0,21 Cent, kleine Teller schlechter). Klar schlechter: Gemini 2.5 Flash-Lite, Haiku 5.5, Llama 4 Maverick, Qwen3-VL. Gemma gratis unbrauchbar.
+- Bestätigungslauf gestartet: 46909699348, Gemini 3 Flash Preview mit @8 an 40×3, etwa 0,45 €. Besteht er, läuft die Wertung mit Gemini. Für die echte App bräuchte es ein bezahltes Google-Konto und eine Kern-Änderung am Proxy: Frage an Niels.
+- Zusatz (Niels 15:01 UTC): Versuch mit weiteren Gutachter-Modellen (Ergo, Kimi K3.1 Pro) beim Test-Strang, zusammen unter 1 €.
+- Kostenliste: etwa 4,67 € plus 0,20 € plus 0,45 € angemeldet, rund 5,30 € von 15 €.
