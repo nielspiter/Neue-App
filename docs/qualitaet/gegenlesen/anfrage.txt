@@ -1,0 +1,2 @@
+# Lauf 28 (Zweig fgjdtx): Namensvorschläge GainPlate, nur Text
+frage-namen-gainplate-1: docs/qualitaet/gegenlesen/eingabe/frage-namen-gainplate-auftrag.md
