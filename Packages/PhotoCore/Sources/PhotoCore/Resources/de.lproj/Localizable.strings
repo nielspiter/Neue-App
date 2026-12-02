@@ -274,3 +274,7 @@
 "price.approx" = "ca. %@";
 "capture.level.ok" = "Gerade";
 "capture.level.tilt" = "%d° schief";
+"onboarding.price.nofree" = "Auswertungen gehören zu Premium: %1$@ pro %2$@, jederzeit kündbar. Den Preis siehst du, bevor etwas abgebucht wird.";
+"onboarding.price.nofree.trial" = "Auswertungen gehören zu Premium: %3$d Tage gratis testen, danach %1$@ pro %2$@, jederzeit kündbar. Vorher wird nichts abgebucht.";
+"onboarding.price.nofree.unknown" = "Auswertungen gehören zu Premium. Den Preis siehst du, bevor irgendetwas abgebucht wird.";
+"settings.noFree" = "Auswertungen gehören zu Premium";

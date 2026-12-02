@@ -1,6 +1,7 @@
 import XCTest
 import ImageIO
 import UIKit
+import SwiftUI
 @testable import PhotoCore
 import PhotoCoreShared
 
@@ -233,15 +234,23 @@ final class ConsentAndConfigTests: XCTestCase {
         XCTAssertFalse(AIConsent.isGiven(for: .openAI, defaults: defaults))
     }
 
-    func testAlwaysOneFreeScan() {
+    /// 0 Gratis-Auswertungen sind erlaubt (Auswertung nur im Test oder mit Premium), negative Werte nicht.
+    func testFreeScansMayBeZero() {
         let config = AppConfig(
             id: "x", displayName: "X", theme: .default, freeScans: 0,
             subscriptions: SubscriptionConfig(yearlyID: "y"),
             legal: LegalLinks(privacy: URL(string: "https://example.com")!, terms: LegalLinks.appleStandardTerms),
             proxy: ProxyConfig(baseURL: nil, sharedSecret: "")
         )
-        XCTAssertEqual(config.freeScans, 1)
+        XCTAssertEqual(config.freeScans, 0)
         XCTAssertEqual(config.aiService, .openAI)
+        let negative = AppConfig(
+            id: "x", displayName: "X", theme: .default, freeScans: -2,
+            subscriptions: SubscriptionConfig(yearlyID: "y"),
+            legal: LegalLinks(privacy: URL(string: "https://example.com")!, terms: LegalLinks.appleStandardTerms),
+            proxy: ProxyConfig(baseURL: nil, sharedSecret: "")
+        )
+        XCTAssertEqual(negative.freeScans, 0)
     }
 }
 
@@ -491,6 +500,55 @@ final class LevelReadingTests: XCTestCase {
         XCTAssertNotNil(model.reading)
         XCTAssertFalse(model.reading?.isLevel ?? true)
         model.stop()
+    }
+}
+
+final class PremiumDesignTests: XCTestCase {
+    func testPremiumThemeFollowsTheGuide() {
+        let theme = Theme.premium(accent: .black)
+        XCTAssertEqual(theme.system, .premium)
+        XCTAssertEqual(theme.cornerRadius, 16)
+        XCTAssertEqual(theme.layout.shell, .quiet)
+        XCTAssertEqual(theme.layout.discovery, .calm)
+        XCTAssertEqual(theme.layout.paywall, .calm)
+        // Bestehende Apps bleiben beim bisherigen System.
+        XCTAssertEqual(Theme.default.system, .classic)
+    }
+
+    func testContrast() {
+        XCTAssertEqual(Theme.contrast(.black, .white), 21, accuracy: 0.1)
+        XCTAssertEqual(Theme.contrast(.white, .white), 1, accuracy: 0.01)
+        XCTAssertLessThan(Theme.contrast(Color(red: 1, green: 0.8, blue: 0), .white), 4.5)
+    }
+
+    func testTrendKeepsGapsAndSinglePoints() {
+        let day: TimeInterval = 86_400
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        func point(_ offset: Double, _ value: Double?) -> TrendPoint { TrendPoint(date: start.addingTimeInterval(offset * day), value: value) }
+        // Zwei Messungen, Lücke, eine Messung: zwei Stücke, das zweite ist ein einzelner Punkt.
+        let points = [point(0, 70), point(1, 70.4), point(2, nil), point(3, 71)]
+        XCTAssertEqual(TrendMath.segments(points), [[0, 1], [3]])
+        XCTAssertEqual(TrendMath.segments([point(0, nil)]), [])
+        XCTAssertNil(TrendMath.range([point(0, nil)]))
+        // Eine einzelne Messung bekommt einen kleinen Bereich um sich herum und liegt in der Mitte.
+        let single = try? XCTUnwrap(TrendMath.range([point(0, 72)]))
+        XCTAssertEqual(TrendMath.position(72, in: single ?? 0...1), 0.5, accuracy: 0.01)
+        let range = TrendMath.range(points) ?? 0...1
+        XCTAssertLessThan(TrendMath.position(70, in: range), TrendMath.position(71, in: range))
+    }
+}
+
+final class ScanFailureTests: XCTestCase {
+    func testRetryOnlyMakesSenseForTechnicalFailures() {
+        let photo = ImagePrep.placeholder(color: .gray)
+        let id = UUID()
+        let offline = ScanFailure(captureID: id, images: [photo], reason: .analysis(.offline), userDescription: "")
+        XCTAssertTrue(offline.canRetrySamePhotos)
+        XCTAssertEqual(offline.captureID, id)
+        let rejected = ScanFailure(captureID: id, images: [photo], reason: .rejected(ScanRejection(tip: "Näher ran")), userDescription: "")
+        XCTAssertFalse(rejected.canRetrySamePhotos)
+        let unconfigured = ScanFailure(captureID: id, images: [photo], reason: .analysis(.notConfigured), userDescription: "")
+        XCTAssertFalse(unconfigured.canRetrySamePhotos)
     }
 }
 

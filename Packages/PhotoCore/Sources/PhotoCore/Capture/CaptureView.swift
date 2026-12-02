@@ -22,6 +22,8 @@ struct CaptureView: View {
     var analyzesAfterFirstShot = false
     /// Wasserwaage über dem Kamerabild (Lagesensor), für Fotos aus immer gleichem Winkel.
     var showsLevel = false
+    /// Sichtbarer anderer Weg ohne Kamera (z. B. „Anders eintragen"). `nil` = keine Zeile.
+    var alternateEntry: AlternateEntry?
     @Binding var userDescription: String
     /// Alle Fotos sind da (das erste ist das Hauptfoto).
     let onImages: ([UIImage]) -> Void
@@ -146,12 +148,23 @@ struct CaptureView: View {
                 }
                 .buttonStyle(.secondary)
                 .frame(maxWidth: 260)
+                // Ohne Kamera bleibt ein anderer Weg erreichbar (Leitfaden A6).
+                if let alternateEntry {
+                    Button(alternateEntry.title) { alternateEntry.action() }
+                        .buttonStyle(.primary)
+                        .frame(maxWidth: 260)
+                }
             }
             .padding(32)
         case .unavailable:
             VStack(spacing: 12) {
                 Image(systemName: "photo.on.rectangle").font(.system(size: 40))
                 Text(L("capture.unavailable")).multilineTextAlignment(.center)
+                if let alternateEntry {
+                    Button(alternateEntry.title) { alternateEntry.action() }
+                        .buttonStyle(.primary)
+                        .frame(maxWidth: 260)
+                }
             }
             .padding(32)
         case .unknown:
@@ -304,6 +317,18 @@ struct CaptureView: View {
                 }
             }
             .padding(.horizontal, 32)
+            // Anderer Weg ohne Foto, als gut sichtbare Zeile unter dem Auslöser.
+            if shots.isEmpty, let alternateEntry {
+                Button {
+                    alternateEntry.action()
+                } label: {
+                    Text(alternateEntry.title)
+                        .font(.body.weight(.semibold))
+                        .padding(.horizontal, 18)
+                        .frame(minHeight: 44)
+                        .background(.ultraThinMaterial, in: Capsule())
+                }
+            }
             // Datenschutz-Satz direkt an der Kamera (Messlatte A17); Platz je nach Aufbau der App.
             if theme.layout.privacyLine == .belowShutter { privacyLine }
         }

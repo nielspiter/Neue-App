@@ -27,12 +27,18 @@ struct LetterAnalysis: Codable, Equatable {
     /// Das Wichtigste in einem Satz, und was passiert, wenn man nichts tut (fehlen bei älteren Briefen).
     var inOneSentenceRaw: String?
     var ifIgnoredRaw: String?
+    /// Weitere Fristen im selben Brief (z. B. Einspruch neben der Zahlung), je mit eigener Stelle und Rechnung.
+    var otherDeadlinesRaw: [Deadline]?
+    var otherDeadlines: [Deadline] { (otherDeadlinesRaw ?? []).filter { $0.kind != "none" } }
+    /// Alle Fristen, die wichtigste zuerst.
+    var allDeadlines: [Deadline] { [deadline] + otherDeadlines }
 
     var inOneSentence: String { inOneSentenceRaw?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "" }
     var ifIgnored: String { ifIgnoredRaw?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "" }
 
     enum CodingKeys: String, CodingKey {
         case scamSignsRaw = "scam_signs", inOneSentenceRaw = "in_one_sentence", ifIgnoredRaw = "if_ignored", answerRaw = "answer"
+        case otherDeadlinesRaw = "other_deadlines"
         case isLetter = "is_letter", sender, subject, letterDate = "letter_date", letterType = "letter_type"
         case summary, keyPoints = "key_points", deadline, urgency, amounts, references, steps, reply, terms, help, note
     }
@@ -75,17 +81,25 @@ struct LetterAnalysis: Codable, Equatable {
 
         /// Der Zeitraum ist brauchbar, um auf dem Gerät zu rechnen.
         var hasPeriod: Bool { periodAmount >= 1 && ["days", "weeks", "months"].contains(periodUnit) }
+        /// Die Stelle im Brief fehlt: dann rechnet die App keine Zahl (Messlatte Nr. 38).
+        var hasQuote: Bool { !quote.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
     }
 
     struct Amount: Codable, Equatable, Hashable {
         var label: String
         var value: Double
         var currency: String
+        /// Unsicher gelesen: erst am Brief prüfen (fehlt bei älteren Briefen).
+        var uncertain: Bool? = nil
+        var isUncertain: Bool { uncertain == true }
     }
 
     struct Reference: Codable, Equatable, Hashable {
         var label: String
         var value: String
+        /// Unsicher gelesen: nicht zum Kopieren anbieten, bis am Brief bestätigt.
+        var uncertain: Bool? = nil
+        var isUncertain: Bool { uncertain == true }
     }
 
     struct Step: Codable, Equatable, Hashable {
@@ -184,6 +198,9 @@ final class LetterCase {
     var steps: [LetterAnalysis.Step] { analysis?.steps ?? [] }
 
     var isClosed: Bool { closedAt != nil }
+
+    /// Frist ist nur vorgeschlagen (Ankunftstag nicht bestätigt): überall „voraussichtlich“ und neutral zeigen.
+    var deadlineIsOpen: Bool { deadline != nil && !deadlineConfirmed }
 
     var urgency: Urgency { analysis?.urgencyLevel ?? .medium }
 
