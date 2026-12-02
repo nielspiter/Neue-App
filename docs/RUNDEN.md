@@ -379,3 +379,7 @@ Folgerung dieses Strangs: Das ist keine Zufallsfrage mehr und keine Modellfrage.
 ## 1.12. 00:30 UTC · Prüfer-Urteil zu G-15 Lauf 1
 
 Nicht bestanden, Grenzen bleiben. Neuer vorab festgelegter Weg G-15-E (Foto als Entwurf mit einer Spanne ohne Stufe, höchstens 2,5-fach; Prüfung an 20 frischen Tellern mal 3 und verdeckt mal 3, je mindestens 80 % enthalten, höchstens 3 % weit daneben). Erlaubte und verbotene Worte festgelegt (2pechx e116ba87). Kleine Portionen unter 300 kcal sind die Schwachstelle (nur 52 % in 0,65 bis 1,50). An GainPlate-Strang gegeben. Neue bezahlte Läufe erst mit Ja von Niels. Entscheidung von Niels offen: Erscheinen mit der schwächeren Aussage.
+
+## 2.12. 10:02 UTC · Pause vorbei, G-15-E entschieden
+
+Niels hat per Karte entschieden: Foto als Entwurf mit ehrlicher Spanne (Weg G-15-E des Prüfers). An GainPlate-Strang und Prüfer gegeben. Prüf-Läufe brauchen ein eigenes Ja für die Kosten. Schleife läuft wieder alle zwei Stunden.
