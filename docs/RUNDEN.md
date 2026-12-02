@@ -399,3 +399,7 @@ Urteil: docs/qualitaet/gegenlesen/frage-aufgaben-1.md (Kopie /mnt/project-files/
 Verworfen: Spanne statt Zahl in der Entwurfs-Ansicht (Inhaber-Entscheidung 2.12.: eine Zahl mit „ca.“, Messlatte 38a, G-15 Fassung d).
 Selbst entschieden nach Empfehlung des GainPlate-Strangs (keine Frage an Niels): alle Widgets gratis, Health-Schreiben ab Werk aus, Wasser und Schritte nur Anzeige, Tagesgrenze erst ab 12 einblenden.
 Entscheidungs-Liste für Niels veröffentlicht: https://claude.ai/artifact/BffxDx4sMr9bX7HM8BgENY (13 offene Fragen, 4 eigene Schritte, 7 angekündigt).
+
+## 2.12. 10:35 UTC · Antworten von Niels aus der Entscheidungs-Liste (10:28–10:32 UTC)
+
+Tiefensensor: einbauen, erst einschalten, wenn Testfotos da sind (er hat ein iPhone Pro). Gericht aus Link: bauen. Strichcode-Fehler: nur lokal berichtigen. Länder: DE/AT/CH zuerst. Rechtsprüfung: Start mit sorgfältigen Hinweisen, Anwalt nach ersten Einnahmen. Alter: ab 18. Eigener Test: ja, 20 Minuten. Quelltext: privat bei Einreichung. Kleine Portionen (Rückfall): trotzdem eine Zahl zeigen; Grenzen des Prüfers bleiben, Konflikt wird bei Durchfallen mit Zahlen neu vorgelegt. EU-Händlerstatus: erledigt. Kostenfreigabe: nicht erteilt, er will die Gesamtkosten bis zur Fertigstellung sehen; neu gefasst als f14 (Schätzung 10 bis 15 €, Rahmen 15 €). Kontakt-Adresse und Anschrift: als Auswahlfragen f15, f16 neu gestellt. Noch unbeantwortet: Kostengrenze nach Start (f05), Reihenfolge danach (f11), Small Business Program (s02).
