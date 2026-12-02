@@ -492,7 +492,7 @@ def main():
             if not os.path.exists(pfad):
                 print("fehlt:", pfad, file=sys.stderr)
                 continue
-            grenze = MAX_BILDER_VORLAGE if name.startswith(("vorlage", "funktion", "leitfaden")) else MAX_BILDER
+            grenze = MAX_BILDER_VORLAGE if name.startswith(("vorlage", "funktion", "leitfaden", "frage")) else MAX_BILDER
             if pfad.lower().endswith(".enc"):
                 bilder += bilder_aus_enc(pfad)[:max(0, grenze - len(bilder))]
                 continue
