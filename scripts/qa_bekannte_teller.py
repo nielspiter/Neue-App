@@ -309,13 +309,30 @@ def main():
         with ThreadPoolExecutor(max_workers=parallel) as pool:
             # Frühabbruch: Scheitern die ersten Aufrufe alle mit demselben nicht wiederholbaren Fehler (z. B. Modell
             # beim Anbieter nicht erreichbar), wird der Rest nicht mehr geschickt.
-            erste = list(pool.map(einer, auftraege[:parallel]))
+            # Kostenregel (Anforderungs-Strang 2.12. 20:18 UTC): erst EIN Aufruf, Kosten hochrechnen; über
+            # QA_MAX_CENT_FOTO (Standard 1 Cent) je Foto bricht das Modell sofort ab, statt den ganzen Satz zu laufen.
+            grenze = float(os.environ.get("QA_MAX_CENT_FOTO") or 1.0)
+            probe = einer(auftraege[0])
+            ergebnisse.append(probe)
+            cent = 100 * q.cost_eur(probe[3]) if probe[3] else 0.0
+            print(f"Probe-Aufruf: {cent:.2f} Cent, hochgerechnet auf {len(auftraege)} Fotos: {cent * len(auftraege) / 100:.2f} €")
+            if (probe[2] or {}).get("error") and not probe[3] and '"retryable":false' in str(probe[2].get("error")):
+                print(f"::error::Abbruch nach dem Probe-Aufruf: {str(probe[2].get('error'))[:120]}")
+                auftraege = auftraege[:1]
+            elif cent > 1.5 * grenze:  # ein einzelner Aufruf schwankt; deutlich drüber = sofort Schluss
+                print(f"::error::Abbruch: {cent:.2f} Cent je Foto liegt deutlich über der Grenze von {grenze} Cent")
+                auftraege = auftraege[:1]
+            erste = list(pool.map(einer, auftraege[1:1 + parallel]))
+            mit = [100 * q.cost_eur(u) for _, _, _, u, _ in erste if u]
+            if mit and sum(mit) / len(mit) > grenze:
+                print(f"::error::Abbruch: im Mittel {sum(mit) / len(mit):.2f} Cent je Foto, über {grenze} Cent")
+                auftraege = auftraege[:1 + len(erste)]
             fehler = {str((r or {}).get("error"))[:120] for _, _, r, u, _ in erste if (r or {}).get("error") and not u}
             ergebnisse += erste
             if len(fehler) == 1 and all((r or {}).get("error") for _, _, r, _, _ in erste) and '"retryable":false' in next(iter(fehler)):
                 print(f"::error::Abbruch nach {len(erste)} Aufrufen, alle mit Fehler: {next(iter(fehler))}")
             else:
-                ergebnisse += list(pool.map(einer, auftraege[parallel:]))
+                ergebnisse += list(pool.map(einer, auftraege[1 + parallel:]))
         for wdh, case, reply, usage, s in ergebnisse:
             fehlgeschlagen = bool((reply or {}).get("error")) and not usage
             eur += 0.0 if fehlgeschlagen else q.cost_eur(usage)  # gescheiterte Aufrufe ohne Token kosten nichts

@@ -51,6 +51,8 @@ export class OpenRouterProvider implements VisionProvider {
       provider: { require_parameters: zwang, data_collection: process.env.QA_OR_DATENSAMMLUNG === "allow" || this.model.endsWith(":free") ? "allow" : "deny" },
       ...(req.deterministic ? { temperature: 0 } : {}),
       usage: { include: true },
+      // Nachdenken begrenzen (Kostenregel 2.12.): höchstens QA_DENK_MAX Token (Standard 2000), 0 = ohne Grenze.
+      ...(Number(process.env.QA_DENK_MAX ?? 2000) > 0 ? { reasoning: { max_tokens: Number(process.env.QA_DENK_MAX ?? 2000) } } : {}),
     };
     let res: Response;
     try {
