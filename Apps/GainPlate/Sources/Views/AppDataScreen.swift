@@ -193,7 +193,7 @@ struct AppDataScreen: View {
         // Tiefensensor (Test) zurück auf den Wert ab Werk, Testprotokoll leer.
         storedKeys += [DepthSetting.storageKey, DepthTestLog.modeKey, EstimateFeedback.storageKey]
         // Eigene Uhrzeiten und Pause der Erinnerungen.
-        storedKeys += ReminderTimes.allKeys
+        storedKeys += ReminderTimes.allKeys + [AppetiteTimes.storageKey]
         DepthTestLog.clear()
         RestoreNotice.clear()
         storedKeys.forEach { UserDefaults.standard.removeObject(forKey: $0) }
@@ -327,6 +327,7 @@ struct RemindersSettingsView: View {
     @AppStorage(ReminderTimes.weighDayKey) private var weighDay = ReminderTimes.defaultWeighDay
     @AppStorage(ReminderTimes.weighHourKey) private var weighHour = ReminderTimes.defaultWeighHour
     @State private var pausedUntil: Date? = ReminderTimes.pausedUntil()
+    @State private var suggestions: [AppetiteTimes.Suggestion] = AppetiteTimes.suggestions()
 
     private var paused: Bool { (pausedUntil ?? .distantPast) > .now }
 
@@ -368,6 +369,28 @@ struct RemindersSettingsView: View {
             .onChange(of: dinnerMinutes) { _, _ in rescheduleMeals() }
             .onChange(of: weighDay) { _, _ in rescheduleWeight() }
             .onChange(of: weighHour) { _, _ in rescheduleWeight() }
+            // Persönliche Appetit-Zeiten (G-A21): Vorschlag aus „ging leicht“, übernommen nur auf Tipp.
+            if mealReminders, AppetiteTimes.applies(CareStatus.current(plan: planStore.plan)), !suggestions.isEmpty {
+                Section {
+                    ForEach(suggestions) { suggestion in
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(T(suggestion.slot == .lunch ? "app6.suggest.lunch" : "app6.suggest.dinner",
+                                   ReminderTimes.date(fromMinutes: suggestion.minutes).formatted(date: .omitted, time: .shortened),
+                                   String(suggestion.count)))
+                                .fixedSize(horizontal: false, vertical: true)
+                            Button(T("app6.apply")) {
+                                if suggestion.slot == .lunch { lunchMinutes = suggestion.minutes } else { dinnerMinutes = suggestion.minutes }
+                                Haptics.success()
+                                suggestions = AppetiteTimes.suggestions()
+                            }
+                        }
+                    }
+                } header: {
+                    Text(T("app6.suggest.header"))
+                } footer: {
+                    Text(T("app6.suggest.footer"))
+                }
+            }
             if mealReminders || weightReminder {
                 Section {
                     if paused, let pausedUntil {

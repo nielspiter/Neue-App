@@ -3251,3 +3251,13 @@
 "rem6.resume" = "Wieder erinnern";
 "rem6.paused" = "Erinnerungen pausiert bis %@.";
 "rem6.pause.footer" = "In der Pause kommt keine Erinnerung. Deine Uhrzeiten bleiben gespeichert und gelten danach wieder, sobald du die App öffnest.";
+"app6.question" = "Wie ging diese Mahlzeit?";
+"app6.none" = "Keine Angabe";
+"app6.easy" = "Ging leicht";
+"app6.hard" = "Ging schwer";
+"app6.footer" = "Freiwillig und nur auf diesem iPhone. Nach einigen leichten Mahlzeiten um ähnliche Uhrzeiten schlägt GainPlate unter Erinnerungen eine passende Zeit vor.";
+"app6.suggest.header" = "Deine leichten Zeiten";
+"app6.suggest.lunch" = "Mittags ging es bei dir oft gegen %@ leicht (%@ Mahlzeiten). Erinnerung auf diese Zeit legen?";
+"app6.suggest.dinner" = "Abends ging es bei dir oft gegen %@ leicht (%@ Mahlzeiten). Erinnerung auf diese Zeit legen?";
+"app6.apply" = "Diese Zeit übernehmen";
+"app6.suggest.footer" = "Aus deinen Antworten „Ging leicht“ der letzten vier Wochen. Es ändert sich nichts, solange du nicht tippst.";
