@@ -851,6 +851,34 @@ struct DiaryView: View {
 }
 
 /// Einzelne Mahlzeit ansehen und Werte korrigieren.
+/// „Wie ging diese Mahlzeit?“ in der Einzelansicht (G-A21). Ohne Antwort bleibt alles wie es ist.
+struct AppetiteAnswerSection: View {
+    let mealDate: Date
+    @State private var answer: Int = 0
+
+    var body: some View {
+        Section {
+            Picker(T("app6.question"), selection: $answer) {
+                Text(T("app6.none")).tag(0)
+                Text(T("app6.easy")).tag(1)
+                Text(T("app6.hard")).tag(2)
+            }
+            .pickerStyle(.segmented)
+            .onChange(of: answer) { _, value in
+                AppetiteTimes.set(value == 0 ? nil : value == 1, for: mealDate)
+                Haptics.tick()
+            }
+        } header: {
+            Text(T("app6.question"))
+        } footer: {
+            Text(T("app6.footer"))
+        }
+        .onAppear {
+            if let easy = AppetiteTimes.answer(for: mealDate) { answer = easy ? 1 : 2 }
+        }
+    }
+}
+
 struct MealDetailView: View {
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
@@ -936,6 +964,10 @@ struct MealDetailView: View {
             }
             // Tag und Uhrzeit (G-26, G-27); die Menge in Gramm steht unter „Andere Menge“.
             MealWhenAmountSection(meal: meal, showsAmount: false)
+            // Persönliche Appetit-Zeiten (G-A21): freiwillig, nur auf dem Weg „wenig Appetit“, nie im Schutzfall.
+            if !meal.isDaySummary, AppetiteTimes.applies(CareStatus.current(plan: planStore.plan)) {
+                AppetiteAnswerSection(mealDate: meal.date)
+            }
             if !meal.isDaySummary {
                 OtherAmountSection(meal: meal)
             }

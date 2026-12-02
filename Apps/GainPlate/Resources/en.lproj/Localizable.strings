@@ -3251,3 +3251,13 @@
 "rem6.resume" = "Remind me again";
 "rem6.paused" = "Reminders paused until %@.";
 "rem6.pause.footer" = "No reminders arrive during the pause. Your times stay saved and apply again once you open the app.";
+"app6.question" = "How did this meal go?";
+"app6.none" = "No answer";
+"app6.easy" = "Went easily";
+"app6.hard" = "Was hard";
+"app6.footer" = "Optional and only on this iPhone. After a few easy meals at similar times, GainPlate suggests a matching time under Reminders.";
+"app6.suggest.header" = "Your easy times";
+"app6.suggest.lunch" = "At midday, eating often went easily around %@ (%@ meals). Move the reminder to this time?";
+"app6.suggest.dinner" = "In the evening, eating often went easily around %@ (%@ meals). Move the reminder to this time?";
+"app6.apply" = "Use this time";
+"app6.suggest.footer" = "Based on your “Went easily” answers from the last four weeks. Nothing changes unless you tap.";

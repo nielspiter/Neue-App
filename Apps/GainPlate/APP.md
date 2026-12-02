@@ -130,3 +130,8 @@ VisionKit, Mengen-Blatt). Kostet keine KI-Auswertung und zählt nicht gegen das 
 Lizenz ODbL (Quelle steht unter der Suche und im Mengen-Blatt). Für den Inhaber vor dem Einreichen: In den App-Datenschutz-Angaben
 bei Apple ist „Suchverlauf“ nicht betroffen (nichts wird gespeichert oder verknüpft), Open Food Facts ist ein Drittanbieter, den
 die Datenschutzseite nennen sollte.
+
+Erinnerungen (2.12.2026, G-A20/G-A21, `Sources/ReminderTimes.swift`, `Sources/AppetiteTimes.swift`): Mittag, Abend und
+Wiege-Tag mit eigener Uhrzeit, Pause „bis morgen“ oder „eine Woche“. Auf dem Weg „wenig Appetit“ (nie im Schutzfall) fragt
+die Einzelansicht einer Mahlzeit freiwillig „Ging leicht / Ging schwer“; nach mindestens drei leichten Mahlzeiten im
+selben Zeitfenster (letzte vier Wochen) schlägt „Erinnerungen“ diese Zeit vor, übernommen nur auf Tipp. Alles nur lokal.
