@@ -292,10 +292,10 @@ def main():
             rows.append({"id": case["id"], "satz": case.get("satz", ""), "case": case, "antwort": o.get("antwort"),
                          "fassung": o.get("fassung"), "sekunden": o.get("sekunden"), "wdh": wdh, "wdhn": wdhn})
     else:
-        # Mehrere Aufrufe gleichzeitig (QA_PARALLEL, Standard 4): 120 Aufrufe in ca. 10 statt 40 Minuten.
+        # Mehrere Aufrufe gleichzeitig (QA_PARALLEL, Standard 6): 120 Aufrufe in ca. 7 statt 40 Minuten; 429 wird in q.analyze mit Wartezeit wiederholt.
         # Reihenfolge der Ergebnisse bleibt wie in `auftraege`; Kosten und Token werden je Aufruf gezählt.
         from concurrent.futures import ThreadPoolExecutor
-        parallel = max(1, min(int(os.environ.get("QA_PARALLEL") or 4), 8))
+        parallel = max(1, min(int(os.environ.get("QA_PARALLEL") or 6), 8))
         for c in spec["faelle"]:
             q.jpeg_base64(c["url"])  # Fotos vorher laden (Zwischenspeicher), nicht in den Threads
 
