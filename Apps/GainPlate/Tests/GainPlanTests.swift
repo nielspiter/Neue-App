@@ -621,7 +621,7 @@ final class GainPlanTests: XCTestCase {
         // Tabelle: Eiweiß von/bis neben dem gezählten Wert.
         let csv = DiaryExport.make(meals: [photo], weights: []).csv
         let row = csv.split(separator: "\n")[1].split(separator: ";", omittingEmptySubsequences: false).map(String.init)
-        XCTAssertEqual(Array(row[7...9]), [T("one.ca", "52"), "39", "65"])
+        XCTAssertEqual(Array(row[7...9]), [T("one.ca", "50"), "39", "65"], "Eiweiß gerundet wie in der App (52 → ca. 50)")
 
         // Eigene Eiweißzahl gilt ohne Spanne; bestätigte Kalorien machen die ganze Mahlzeit fest.
         photo.protein = 60; photo.proteinLow = 60; photo.proteinHigh = 60

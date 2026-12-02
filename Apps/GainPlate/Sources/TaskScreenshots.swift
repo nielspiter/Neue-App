@@ -30,6 +30,8 @@ extension ScreenshotSupport {
     }
     /// Aufgabe e: zweites, leeres iPhone.
     nonisolated static var emptiesDevice: Bool { taskShot == "e-empty" }
+    /// `-myWeekDaysBack 5`: „Meine Woche“ mit einem früheren Tag gewählt (Bild 23a, Woche mit Schätzungen).
+    nonisolated static var myWeekDaysBack: Int { max(UserDefaults.standard.integer(forKey: "myWeekDaysBack"), 0) }
 }
 
 // MARK: - Tage (reine Regeln, getestet)
@@ -59,6 +61,13 @@ enum TaskDays {
         return today
     }
 
+    /// Tag der Restaurant-Folge (Aufgabe d): EIN Tag für alle Bilder, vom Einplanen bis „Gegessen eintragen“
+    /// (Prüfer 2.12.2026: vorher 5.12. und 28.11.). Das ist heute: Der Planungs-Editor erlaubt keinen früheren Tag, und
+    /// an einem künftigen Tag lässt sich noch nichts als gegessen eintragen. Mittags einplanen, abends abhaken.
+    static func restaurantDay(now: Date, calendar: Calendar = .current) -> Date {
+        calendar.startOfDay(for: now)
+    }
+
     /// Ganze Tage zwischen `date` und heute (0 = heute, 2 = vorgestern; künftige Tage negativ).
     static func daysAgo(_ date: Date, now: Date, calendar: Calendar = .current) -> Int {
         let from: Date = calendar.startOfDay(for: date)
@@ -82,6 +91,22 @@ enum TaskDays {
         let day: String = date.formatted(.dateTime.weekday(.wide).day().month(.wide))
         let words: String = relativeWords(date, now: now, calendar: calendar)
         return words.isEmpty ? day : T("astra1.day.chosen", day, words)
+    }
+}
+
+/// Welche Reste einer früheren Aufnahme stehen bleiben dürfen (reine Regeln, getestet).
+enum TaskLeftovers {
+    /// Das Band „Eingelesen: …“ gehört nur zu Aufgabe e (`e-…`) und zu den Bildern der Sicherung (`-shotRestore`).
+    static func keepsRestoreNotice(taskShot: String?, restoreShot: String?) -> Bool {
+        if restoreShot != nil { return true }
+        guard let taskShot else { return false }
+        return taskShot.hasPrefix("e-")
+    }
+
+    /// Das eingeplante „Restaurant“ von heute gehört nur zu Aufgabe d (`d-…`).
+    static func keepsRestaurant(taskShot: String?) -> Bool {
+        guard let taskShot else { return false }
+        return taskShot.hasPrefix("d-")
     }
 }
 
@@ -157,6 +182,25 @@ enum TaskShots {
         return item
     }
 
+    /// Reste früherer Aufnahmen auf demselben Simulator entfernen (nur Bildschirmfotos): das Band „Eingelesen: …“ aus
+    /// Aufgabe e (stand in 19c, Prüfer 2.12.2026) und das heute eingeplante „Restaurant“ aus Aufgabe d.
+    static func clearLeftovers(context: ModelContext) {
+        let shot: String? = ScreenshotSupport.taskShot
+        let defaults = UserDefaults.standard
+        let isShotRun: Bool = shot != nil || defaults.bool(forKey: "seedDemo")
+        guard isShotRun else { return }
+        if !TaskLeftovers.keepsRestoreNotice(taskShot: shot, restoreShot: ScreenshotSupport.restoreShot) {
+            RestoreNotice.clear()
+        }
+        if !TaskLeftovers.keepsRestaurant(taskShot: shot) {
+            let day: Date = TaskDays.restaurantDay(now: .now)
+            if let item = restaurant(on: day, in: context) {
+                context.delete(item)
+                try? context.save()
+            }
+        }
+    }
+
     /// Daten der Szene vorbereiten (nach dem Füllen mit Beispieldaten, vor der Anzeige).
     static func prepare(context: ModelContext, planStore: PlanStore) {
         guard let shot = ScreenshotSupport.taskShot else { return }
@@ -184,23 +228,23 @@ enum TaskShots {
             // Wie „Speichern“ in der Einzelansicht: zum Tag, Eintrag hervorgehoben.
             if let meal = entryB(in: all(context)) { DiaryFocus.shared.show(day: meal.date, highlight: [meal.id]) }
         case "d-editor":
-            let next: Date = TaskDays.nextSaturday(after: .now, calendar: calendar)
-            if let item = restaurant(on: next, in: context) {
+            // Vor dem Einplanen: an diesem Tag noch kein „Restaurant“.
+            let day: Date = TaskDays.restaurantDay(now: .now, calendar: calendar)
+            if let item = restaurant(on: day, in: context) {
                 context.delete(item)
                 try? context.save()
             }
-        case "d-planned":
-            ensureRestaurant(on: TaskDays.nextSaturday(after: .now, calendar: calendar), in: context)
-        case "d-day", "d-eat":
-            let last: Date = TaskDays.lastSaturday(before: .now, calendar: calendar)
-            let item: PlannedMeal = ensureRestaurant(on: last, in: context)
-            DiaryPlanning.reopen(item, day: last, context: context)
+        case "d-planned", "d-day", "d-eat":
+            // Nach „Einplanen“: dieselbe Abendzeile am selben Tag, offen (weder gegessen noch entfallen).
+            let day: Date = TaskDays.restaurantDay(now: .now, calendar: calendar)
+            let item: PlannedMeal = ensureRestaurant(on: day, in: context)
+            DiaryPlanning.reopen(item, day: day, context: context)
         case "d-skip":
             // „Entfällt“ wie getippt, mit „Rückgängig“ (aus demselben offenen Ausgangszustand).
-            let last: Date = TaskDays.lastSaturday(before: .now, calendar: calendar)
-            let item: PlannedMeal = ensureRestaurant(on: last, in: context)
-            DiaryPlanning.reopen(item, day: last, context: context)
-            let reopen: MealUndo.PlanReopen = DiaryPlanning.skip(item, day: last, context: context)
+            let day: Date = TaskDays.restaurantDay(now: .now, calendar: calendar)
+            let item: PlannedMeal = ensureRestaurant(on: day, in: context)
+            DiaryPlanning.reopen(item, day: day, context: context)
+            let reopen: MealUndo.PlanReopen = DiaryPlanning.skip(item, day: day, context: context)
             MealUndo.shared.registerSkipped(item.name, reopen: reopen)
         case "e-today", "e-diary":
             restoreSample(context: context, planStore: planStore)

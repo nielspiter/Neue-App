@@ -204,6 +204,8 @@ struct RootView: View {
         }
         .onAppear {
             ScreenshotSupport.seedIfRequested(context: context, planStore: planStore, badges: badges)
+            // Reste früherer Aufnahmen (Band „Eingelesen“, Restaurant von heute) nur dort, wo sie hingehören.
+            TaskShots.clearLeftovers(context: context)
             // Folgen zu den fünf Aufgaben (`-taskShot`, TaskScreenshots.swift): Daten in den Zustand der Szene bringen.
             TaskShots.prepare(context: context, planStore: planStore)
             // `-shotSlot lunch`: der Foto-Ablauf trägt heute in diesen Platz ein (wie aus „+“ an Mittag).

@@ -20,6 +20,13 @@ struct MyWeekView: View {
     init() {
         // Nur für Bildschirmfotos (`-myWeekPage balance`).
         _page = State(initialValue: ScreenshotSupport.myWeekPage ?? .week)
+        // Nur für Bildschirmfotos (`-myWeekDaysBack 5`): ein früherer Tag gewählt, also auch die Woche davor.
+        let back: Int = ScreenshotSupport.myWeekDaysBack
+        if back > 0 {
+            let today: Date = Calendar.current.startOfDay(for: .now)
+            let day: Date = Calendar.current.date(byAdding: .day, value: -back, to: today) ?? today
+            _selected = State(initialValue: day)
+        }
     }
 
     private var plan: GainPlan? { planStore.plan }

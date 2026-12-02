@@ -509,7 +509,8 @@ struct MealResultView: View {
                             VStack(spacing: 2) {
                                 Text(option.title).font(.system(.subheadline, weight: .semibold))
                                 if showsNumbers {
-                                    Text(option == .none ? "±0" : "+\(option.extraKcal.whole)")
+                                    // Mit Einheit und „ca.“ (Prüfer 2.12.2026, Punkt 5): „ca. +45 kcal“.
+                                    Text(ApproxDisplay.fatExtraText(option == .none ? 0 : option.extraKcal))
                                         .font(.caption2.monospacedDigit())
                                         .opacity(0.8)
                                 }
@@ -533,8 +534,9 @@ struct MealResultView: View {
 
     private var macroChips: some View {
         HStack(spacing: 10) {
-            StatTile(value: "\(scaled.carbs.whole) g", label: T("macro.carbs"), systemImage: "leaf.fill")
-            StatTile(value: "\(scaled.fat.whole) g", label: T("macro.fat"), systemImage: "drop.fill")
+            // Auch Kohlenhydrate und Fett einer Schätzung mit „ca.“, auf 5 g gerundet.
+            StatTile(value: ApproxDisplay.gramsText(scaled.carbs), label: T("macro.carbs"), systemImage: "leaf.fill")
+            StatTile(value: ApproxDisplay.gramsText(scaled.fat), label: T("macro.fat"), systemImage: "drop.fill")
         }
     }
 
