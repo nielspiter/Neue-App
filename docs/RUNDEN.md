@@ -460,3 +460,12 @@ Antworten von Niels (13:20 UTC): Gesamtgrenze Tests 15 € fest, einmalig. Samme
 Eigene Antworten: Aufwand späterer Änderungen an Symbol, Name, Store-Bildern; ob GainPlate schneller wird, wenn nichts anderes läuft (er braucht 20 % des Wochen-Kontingents selbst). Beides beantwortet und als Durchlauf 2 eingestellt.
 
 - 13:50 UTC: Niels enttäuscht über den langen Bau-Lauf (40 bis 55 Min, davon 30 bis 45 nur Bildschirmfotos). Fester Punkt neu in docs/SCHLEIFE.md („Zeit und Kosten messen“) und docs/LEHREN.md: jede Runde zuerst Laufzeiten ansehen, größten Zeitfresser zuerst beseitigen. Abtrennen der Fotos läuft im Strang „Schnellste Bau-Variante“.
+
+## 2.12. 13:52 UTC · Lauf 2 (@8, 40×3) ausgewertet
+
+- Lauf 46888206284, 1,06 € nach Skript. Bestanden: Kalorien 23 % / im Drittel 80 % / in der Hälfte 91 %, weit daneben 0, Median 0,97; Rückfragen 22,5 % (vorher 50); Streuung höchstens 1,25-fach; Eiweiß 30 % / 77 % / 91 %, Median 0,93.
+- Nicht bestanden: kleine Portionen unter 300 kcal, 47 % Abweichung, Median 1,43 (Grenze 35 % / 1,25). Terra schätzt kleine Teller schon roh 1,6-fach zu hoch. Laut Nachrechnung des Test-Strangs über Rezept oder App nicht mehr lösbar.
+- Kosten je Foto real etwa 0,5 Cent (96 % der Eingabe aus dem Zwischenspeicher).
+- Entscheidung: Wertung wartet. Erst der Modellvergleich (20 Teller, darunter 4 kleine). Schafft kein Modell kleine Teller, geht die Grenze mit Zahlen an Prüfer und Niels.
+- Kostenliste: Summe Foto-Tests GainPlate bisher 1,98 + 0,76 + 0,33 + 1,06 = 4,13 € von 15 €. Modellvergleich-Probelauf 46891156437 läuft (OpenRouter-Guthaben).
+- Längster Schritt dieser Runde: Mess-Lauf 40×3 mit 41 Minuten; der Vergleichslauf musste dahinter warten. Abhilfe: Test-Strang prüfen lassen, ob Aufrufe gleichzeitig laufen können.
