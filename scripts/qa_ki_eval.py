@@ -1094,7 +1094,7 @@ def main():
                     print(f"{app_id} G-15 d {teil}: {g['schaetzungen']} Schätzungen, mittlere Abweichung {g['abweichung']}, "
                           f"≤⅓ {g['drittel']}, ≤½ {g['haelfte']}, weit {g['weit']}, Median {g['median_ratio']}, "
                           f"{'bestanden' if r['bestanden'] else 'NICHT bestanden: ' + ', '.join(r['gruende'])}")
-                if freigabe and not g15d["kcal"]["bestanden"]:  # Eiweiß wird berichtet, sperrt nicht
+                if freigabe and not all(r["bestanden"] for r in g15d.values()):  # Eiweiß-Grenzen zählen mit; „weit daneben“ nur bei kcal
                     g15_fail.append(app_id)
             if g15:
                 metrics["g15"] = g15
