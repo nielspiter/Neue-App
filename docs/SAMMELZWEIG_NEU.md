@@ -233,6 +233,11 @@ fehlenden Punkte ab. **An keiner App wird angehalten**; die Listen in `docs/KOMP
   nach dem ersten Ergebnis. Neue Standard-Fotozeile `3-zustimmung (-shotScan YES -shotConsent YES)` in
   `scripts/screenshots.default.txt`; bei eigener `screenshots.txt` übernehmen.
 
+## 02.12.2026 (Bau-Tempo)
+- **Bildschirmfotos nicht mehr in jedem CI-Lauf.** Gemessen: Bauen+Testen 4–9 Min, Fotos 28–45 Min im selben Job.
+  Fotos jetzt nur mit „[fotos]“ in der Commit-Nachricht, bei „Run workflow“ der CI oder über `screenshots.yml`
+  (dort jetzt auch der Wächter Ergebnis-Fotos). Bildfolgen für Prüfer/Gegenlesen also auf Abruf.
+
 ## 28.11.2026, 18:55 Wien (6d1df28)
 - **Bildschirmfotos** entstehen im CI-Job „App bauen“ direkt nach dem Bau (nur bei push). Der Ablauf
   „Bildschirmfotos“ läuft nur noch per Hand. Pushes bündeln: es gibt nur 5 Mac-Server.
