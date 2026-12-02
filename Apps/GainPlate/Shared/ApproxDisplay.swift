@@ -31,3 +31,30 @@ enum ApproxDisplay {
         value.formatted(.number.precision(.fractionLength(0)))
     }
 }
+
+/// Eine Zahl, wie das Widget sie zeigt: gerundeter Wert und ob „ca.“ davor steht. Das Widget setzt nur noch seinen Text
+/// darum; so ist die Regel ohne Widget prüfbar (Prüfer 2.12.2026, Punkt 8).
+struct ApproxShown: Equatable {
+    var value: Double
+    var approx: Bool
+}
+
+extension GainWidgetValues {
+    /// Gegessen: mit Schätzungen gerundet und mit „ca.“, sonst die gezählte Zahl.
+    var eatenShown: ApproxShown {
+        guard hasEstimates, high > low else { return ApproxShown(value: eaten, approx: false) }
+        return ApproxShown(value: ApproxDisplay.kcal(eaten), approx: true)
+    }
+
+    /// Noch offen: mit Schätzungen gerundet und mit „ca.“, sonst die feste Zahl.
+    var remainingShown: ApproxShown {
+        guard hasEstimates else { return ApproxShown(value: remaining, approx: false) }
+        return ApproxShown(value: ApproxDisplay.kcal(remaining), approx: true)
+    }
+
+    /// Eiweiß gegessen: mit geschätztem Eiweiß auf 5 g gerundet und mit „ca.“, sonst die gezählte Zahl.
+    var proteinEatenShown: ApproxShown {
+        guard proteinEstimated else { return ApproxShown(value: protein, approx: false) }
+        return ApproxShown(value: ApproxDisplay.protein(protein), approx: true)
+    }
+}

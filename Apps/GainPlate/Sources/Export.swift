@@ -67,10 +67,14 @@ struct DiaryExport: Transferable {
             let kcal = dayMeals.kcalSpan
             let protein = dayMeals.proteinSpan
             let weight = weights.filter { calendar.isDate($0.date, inSameDayAs: day) }.max { $0.date < $1.date }
-            let kcalCell: String = approx(num(total.kcal), dayMeals.hasEstimates)
-            let proteinCell: String = approx(num(total.protein), dayMeals.hasProteinEstimates)
+            // Gerundet wie in der App, mit „ca.“ (Prüfer 2.12.2026, Punkt 6); von/bis bleiben als Daten.
+            let estimate: Bool = dayMeals.hasEstimates
+            let kcalCell: String = ApproxDisplay.exportCell(total.kcal, estimate: estimate, isKcal: true)
+            let proteinCell: String = ApproxDisplay.exportCell(total.protein, estimate: dayMeals.hasProteinEstimates, isKcal: false)
+            let carbsCell: String = ApproxDisplay.exportCell(total.carbs, estimate: estimate, isKcal: false)
+            let fatCell: String = ApproxDisplay.exportCell(total.fat, estimate: estimate, isKcal: false)
             lines.append([formatter.string(from: day), kcalCell, num(kcal.low), num(kcal.high),
-                          proteinCell, num(protein.low), num(protein.high), num(total.carbs), num(total.fat),
+                          proteinCell, num(protein.low), num(protein.high), carbsCell, fatCell,
                           String(dayMeals.filter { !$0.isDaySummary }.count), weight.map { String(format: "%.1f", $0.kg) } ?? ""].joined(separator: ";"))
         }
         return DiaryExport(csv: lines.joined(separator: "\n") + "\n")
@@ -84,10 +88,14 @@ struct DiaryExport: Transferable {
             // Gleiche Spanne und Herkunft wie in der App: eine Schätzung wird in der Tabelle nicht zur festen Zahl.
             let span = meal.kcalSpan
             let protein = meal.proteinSpan
-            let kcalCell: String = approx(num(meal.kcal), meal.isEstimate)
-            let proteinCell: String = approx(num(meal.protein), meal.proteinIsEstimate)
+            // Gerundet wie in der App, mit „ca.“, auch Kohlenhydrate und Fett einer Schätzung (Prüfer 2.12.2026, Punkt 6).
+            let estimate: Bool = meal.isEstimate
+            let kcalCell: String = ApproxDisplay.exportCell(meal.kcal, estimate: estimate, isKcal: true)
+            let proteinCell: String = ApproxDisplay.exportCell(meal.protein, estimate: meal.proteinIsEstimate, isKcal: false)
+            let carbsCell: String = ApproxDisplay.exportCell(meal.carbs, estimate: estimate, isKcal: false)
+            let fatCell: String = ApproxDisplay.exportCell(meal.fat, estimate: estimate, isKcal: false)
             lines.append([T("export.meal"), iso.string(from: meal.date), clean(meal.name), kcalCell, num(span.low), num(span.high),
-                          clean(meal.originText), proteinCell, num(protein.low), num(protein.high), num(meal.carbs), num(meal.fat), ""].joined(separator: ";"))
+                          clean(meal.originText), proteinCell, num(protein.low), num(protein.high), carbsCell, fatCell, ""].joined(separator: ";"))
         }
         for entry in weights.sorted(by: { $0.date < $1.date }) {
             lines.append([T("export.weight"), iso.string(from: entry.date), "", "", "", "", "", "", "", "", "", "", String(format: "%.1f", entry.kg)].joined(separator: ";"))

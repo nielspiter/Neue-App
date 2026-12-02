@@ -60,6 +60,7 @@ struct QuickAddView: View {
     @Environment(\.theme) private var theme
     @Environment(PlanStore.self) private var planStore
     @Environment(BadgeStore.self) private var badges
+    @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
     @Query(sort: \Meal.date, order: .reverse) private var meals: [Meal]
 
     private let start: Start
@@ -189,7 +190,12 @@ struct QuickAddView: View {
                     .accessibilityLabel(T("common.close"))
                 }
                 ToolbarItem(placement: .principal) {
-                    if isPicking { planningBadge } else { counter }
+                    // Zahlenarm und Schutzfall: kein Zähler (keine Summe, kein Ziel; Schutzmatrix V3).
+                    if isPicking {
+                        planningBadge
+                    } else if EntryNumbers.inRows(plan: planStore.plan, fewNumbers: fewNumbers) {
+                        counter
+                    }
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     // Zeit-Knopf: Uhrzeit des Eintrags am gewählten Tag (heute nie später als jetzt).
@@ -258,9 +264,12 @@ struct QuickAddView: View {
             .background(Color(uiColor: .secondarySystemBackground), in: Capsule())
     }
 
-    /// „640 / 2.870 kcal“ für den Tag des Eintrags; zählt nach jedem „+“ sofort mit.
+    /// „640 / 2.870 kcal“ für den Tag des Eintrags; zählt nach jedem „+“ sofort mit. Mit Schätzungen im Tag
+    /// „ca. 1.600 / 3.210 kcal“, gerundet wie im Tagebuch (Prüfer 2.12.2026, Punkt 2).
     private var counter: some View {
-        Text(T("log.counter", dayMeals.totals.kcal.whole, target.whole))
+        let eaten: Double = dayMeals.totals.kcal
+        let estimate: Bool = dayMeals.hasEstimates
+        return Text(ApproxDisplay.counterText(eaten: eaten, target: target, estimate: estimate))
             .font(.subheadline.weight(.semibold).monospacedDigit())
             .lineLimit(1)
             .minimumScaleFactor(0.7)
@@ -268,7 +277,7 @@ struct QuickAddView: View {
             .padding(.vertical, 6)
             .background(Color(uiColor: .secondarySystemBackground), in: Capsule())
             .overlay { Capsule().strokeBorder(theme.accent.opacity(0.35), lineWidth: 1) }
-            .accessibilityLabel(T("log.counter.a11y", dayMeals.totals.kcal.whole, target.whole))
+            .accessibilityLabel(ApproxDisplay.counterA11y(eaten: eaten, target: target, estimate: estimate))
     }
 
     private var tabBar: some View {

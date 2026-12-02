@@ -229,15 +229,19 @@ struct DayWidgetView: View {
         W("widget.ca", number(ApproxDisplay.kcal(value)))
     }
 
+    /// Zahl mit „ca.“ nach der gemeinsamen Regel (`ApproxShown`, getestet in der App).
+    private func shownText(_ shown: ApproxShown) -> String {
+        shown.approx ? W("widget.ca", number(shown.value)) : number(shown.value)
+    }
+
     /// „ca. 420“ bei Schätzungen, sonst „420“.
     private func remainingNumber(_ v: GainWidgetValues) -> String {
-        v.hasEstimates ? approxKcal(v.remaining) : number(v.remaining)
+        shownText(v.remainingShown)
     }
 
     /// Gegessen: „ca. 2.100“ bei Schätzungen, sonst die gezählte Zahl.
     private func eatenText(_ v: GainWidgetValues) -> String {
-        guard v.hasEstimates, v.high > v.low else { return number(v.eaten) }
-        return approxKcal(v.eaten)
+        shownText(v.eatenShown)
     }
 
     private func eatenShort(_ v: GainWidgetValues) -> String {
@@ -245,8 +249,7 @@ struct DayWidgetView: View {
     }
 
     private func proteinEatenText(_ v: GainWidgetValues) -> String {
-        guard v.proteinEstimated else { return number(v.protein) }
-        return W("widget.ca", number(ApproxDisplay.protein(v.protein)))
+        shownText(v.proteinEatenShown)
     }
 
     private func inlineText(_ v: GainWidgetValues) -> String {

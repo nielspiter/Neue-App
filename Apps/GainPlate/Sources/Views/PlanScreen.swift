@@ -42,7 +42,8 @@ struct PlanScreen: View {
                     }
                 }
                 .onAppear {
-                    guard let id = ScreenshotSupport.scrollTarget, id == "food" else { return }
+                    // `-scrollTo food|goals` (Bild 23d: Gruppe „Mein Ziel“ mit „Tagesziele“ im Schutzfall).
+                    guard let id = ScreenshotSupport.scrollTarget, id == "food" || id == "goals" else { return }
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { reader.scrollTo(id, anchor: .top) }
                 }
             }
@@ -318,6 +319,7 @@ struct PlanScreen: View {
             row(.goalFine)
         } header: {
             Text(T("plan3.goal.group"))
+                .id("goals")
         } footer: {
             Text(T("plan3.goal.group.d"))
         }

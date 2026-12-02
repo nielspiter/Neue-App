@@ -59,4 +59,106 @@ extension ApproxDisplay {
 
     /// Sehr grobe Schätzung: Die angezeigte Stufe ist „niedrig“ (Spanne breit). Gezeigt statt einer Stufe.
     static func isVeryRough(_ shown: Confidence) -> Bool { shown == .low }
+
+    // MARK: Nachsehen 2.12.2026 (Prüfer, Abschnitt 1, Punkte 1 bis 7)
+
+    /// Zusatz zur Herkunft einer Schätzung: nur „Sehr grobe Schätzung“ bei niedriger Stufe, sonst keiner. Stufen wie
+    /// „Recht sicher“ oder „Mittel sicher“ stehen an reinen Schätzungen nicht mehr (Lauf 1: sie halten nicht).
+    static func levelNote(_ shown: Confidence) -> String? {
+        isVeryRough(shown) ? T("one.rough") : nil
+    }
+
+    /// Zähler der Erfassungsleiste: „ca. 1.600 / 3.210 kcal“, sobald der Tag Schätzungen enthält, sonst die feste Zahl.
+    static func counterText(eaten: Double, target: Double, estimate: Bool) -> String {
+        let eatenPart: String = kcalNumber(eaten, estimate: estimate)
+        return T("log.counter", eatenPart, target.whole)
+    }
+
+    /// Vorlesetext zum Zähler, gleiche Zahl wie sichtbar.
+    static func counterA11y(eaten: Double, target: Double, estimate: Bool) -> String {
+        let eatenPart: String = kcalNumber(eaten, estimate: estimate)
+        return T("log.counter.a11y", eatenPart, target.whole)
+    }
+
+    /// Menge einer Schätzung wird auf 10 g gerundet gezeigt (statt „167,5 g“).
+    static let amountStep = 10.0
+
+    /// Angezeigte Menge einer Schätzung: auf 10 g gerundet, nie unter null.
+    static func amount(_ grams: Double) -> Double {
+        let g: Double = max(grams, 0)
+        let steps: Double = (g / amountStep).rounded()
+        return steps * amountStep
+    }
+
+    /// Startwert im Mengenfeld: Schätzung auf 10 g gerundet, feste Werte mit einer Nachkommastelle.
+    static func amountField(_ grams: Double, estimate: Bool) -> Double {
+        if estimate { return amount(grams) }
+        let tenths: Double = (grams * 10).rounded()
+        return tenths / 10
+    }
+
+    /// Erst eine echte Änderung rechnet um: Der gerundete Startwert einer Schätzung zählt nicht als neue Menge.
+    static func amountChanged(entered: Double, current: Double, estimate: Bool) -> Bool {
+        guard entered > 0 else { return false }
+        let shown: Double = amountField(current, estimate: estimate)
+        return abs(entered - shown) > 0.01
+    }
+
+    /// Fett-Antwort im Foto-Ergebnis mit Einheit: „ca. +45 kcal“, ohne Fett „±0 kcal“.
+    static func fatExtraText(_ extraKcal: Double) -> String {
+        guard extraKcal > 0 else { return T("gp2.fat.zero") }
+        return T("gp2.fat.extra", extraKcal.whole)
+    }
+
+    /// Zahl im Feld „Werte“ der Einzelansicht: Schätzung gerundet (kcal wie überall, Gramm auf 5 g), sonst die Zahl.
+    static func fieldValue(_ value: Double, estimate: Bool, isKcal: Bool) -> Double {
+        guard estimate else { return value }
+        return isKcal ? kcal(value) : protein(value)
+    }
+
+    /// Eine Eingabe im Feld zählt nur, wenn sie vom gezeigten Wert abweicht: Antippen allein bestätigt nichts.
+    static func fieldChanged(_ entered: Double, shown: Double) -> Bool {
+        abs(entered - shown) > 0.01
+    }
+
+    /// „ca. 50“ als Tabellenzelle: gerundet wie in der App, ohne Tausenderpunkt (Export).
+    static func exportCell(_ value: Double, estimate: Bool, isKcal: Bool) -> String {
+        let shown: Double = fieldValue(value, estimate: estimate, isKcal: isKcal)
+        let cell: String = String(Int(shown.rounded()))
+        return estimate ? T("one.ca", cell) : cell
+    }
+}
+
+/// Beispiel auf der Begrüßungsseite: der gegrillte Teller aus dem Beispielfoto, gerundet wie jede Schätzung in der App
+/// („ca. 750 kcal“, „ca. 70 g Eiweiß“), ohne Spanne und ohne Sicherheitsstufe.
+enum WelcomeExample {
+    static let kcal = 750.0
+    static let protein = 72.0
+
+    /// „Gegrillte Hähnchenschenkel: ca. 750 kcal“.
+    static var line: String { T("gp2.welcome.l1", ApproxDisplay.kcalText(kcal)) }
+
+    /// „ca. 70 g Eiweiß. Geschätzt, nicht gewogen: …“.
+    static var detail: String { T("gp2.welcome.l1.d", ApproxDisplay.gramsText(protein)) }
+}
+
+/// Zahlen an Einträgen nach der Schutzmatrix V3 (Zeilen „Tagebuch: Summen“ und „Eintrag“; Prüfer 2.12.2026,
+/// Abschnitt 2): Zeilen, Tagessumme und Zähler der Erfassungsleiste zahlenarm und im Schutzfall ohne Zahlen; der
+/// geöffnete Eintrag zahlenarm mit Werten („auf Tippen“), im Schutzfall nur Name und Menge.
+enum EntryNumbers {
+    /// Zahlen in Zeilen, Tagessumme und Zähler (Summen gibt es zahlenarm und im Schutzfall nicht).
+    static func inRows(_ gate: GateState) -> Bool { !gate.numberFree }
+
+    /// Werte im geöffneten Eintrag: nur im Schutzfall nicht.
+    static func inDetail(_ gate: GateState) -> Bool { !gate.protection }
+
+    static func inRows(plan: GainPlan?, fewNumbers: Bool) -> Bool {
+        let gate = GateState(status: CareStatus.current(plan: plan), fewNumbersChosen: fewNumbers)
+        return inRows(gate)
+    }
+
+    static func inDetail(plan: GainPlan?, fewNumbers: Bool) -> Bool {
+        let gate = GateState(status: CareStatus.current(plan: plan), fewNumbersChosen: fewNumbers)
+        return inDetail(gate)
+    }
 }

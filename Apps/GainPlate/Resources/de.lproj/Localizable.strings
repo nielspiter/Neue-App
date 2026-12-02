@@ -399,8 +399,6 @@
 "export.col.low" = "kcal von";
 "export.col.high" = "kcal bis";
 "export.col.origin" = "Herkunft";
-"q.welcome.l1" = "Gegrillte Hähnchenschenkel: 580–920 kcal";
-"q.welcome.l1.d" = "ca. 72 g Eiweiß · Mittel sicher, weil man das Fett in Haut und Marinade auf dem Foto schlecht sieht.";
 "q.welcome.l2" = "Ins Tagebuch als Circa-Wert";
 "q.welcome.l2.d" = "Fürs Tagebuch zählt der Schätzwert, z. B. ca. 750 kcal. Das „ca.“ bleibt, bis du die Zahl bestätigst.";
 "q.welcome.l3" = "Packung? Strichcode scannen";
@@ -3044,9 +3042,7 @@
 "est6.plate.large.sub" = "großer Teller";
 "est6.q.skipped.plate" = "Ohne Angabe zur Tellergröße bleibt die Schätzung grober.";
 "est6.protein.level" = "Eiweiß: %@";
-"est6.protein.weaker" = "Eiweiß ist auf Fotos schwerer zu erkennen als die Menge, darum hat es eine eigene Stufe.";
 "est6.kcal.level" = "Kalorien";
-"est6.detail.proteinLevel" = "Eiweiß, Sicherheit";
 "est6.ba.blocked" = "Dieses Bild ist gerade nicht verfügbar. Deine Fotos bleiben gespeichert.";
 "est6.shot.name" = "Gegrillte Hähnchenschenkel";
 "est6.shot.item1" = "Hähnchenschenkel mit Haut, gegrillt";
@@ -3065,6 +3061,16 @@
 "one.hint" = "Circa-Angaben: aus dem Foto geschätzt, nicht gewogen. Kann um etwa ein Viertel bis ein Drittel abweichen. Lebensmittel und Gramm kannst du anpassen.";
 "one.text.hint" = "Circa-Angaben: aus deiner Beschreibung geschätzt, nicht gewogen. Kann um etwa ein Viertel bis ein Drittel abweichen.";
 "one.rough" = "Sehr grobe Schätzung";
+/* gp2: Nachsehen 2.12.2026 (Circa-Anzeige ohne Sicherheitsstufe, Schutzfall an Einträgen) */
+"gp2.origin.photo" = "KI-Schätzung vom Foto";
+"gp2.origin.text" = "KI-Schätzung aus deiner Beschreibung";
+"gp2.protein.rough" = "Eiweiß: sehr grobe Schätzung. Eiweiß ist auf Fotos schwerer zu erkennen als die Menge.";
+"gp2.ca" = "ca.";
+"gp2.fat.extra" = "ca. +%@ kcal";
+"gp2.fat.zero" = "±0 kcal";
+"gp2.detail.calm" = "Hier stehen keine Zahlen. Name, Tag und Menge kannst du ändern.";
+"gp2.welcome.l1" = "Gegrillte Hähnchenschenkel: %@";
+"gp2.welcome.l1.d" = "%@ Eiweiß. Geschätzt, nicht gewogen: Fett in Haut und Marinade sieht man auf dem Foto schlecht.";
 "one.diary.eaten" = "Gegessen: ca. %@ kcal.";
 "one.diary.protein" = "Eiweiß ca. %1$@ von %2$@ g";
 "one.diary.missing" = "Bis zum Ziel fehlen noch ca. %@ kcal.";

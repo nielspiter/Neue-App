@@ -181,13 +181,21 @@ light
 20b-wiegen-gespeichert -shotStage 2 -seedDemo YES -taskShot c-saved
 20c-grundlage-diese-wiegung -shotStage 2 -seedDemo YES -taskShot c-basis
 20d-wochenabgleich -shotStage 2 -seedDemo YES -startTab progress -scrollTo weekly
-# d) Samstagabend Restaurant: einplanen (kommender Samstag), dann Zeile mit „Gegessen“/„Entfällt“.
-# 21c–21e nutzen den letzten Samstag, weil sich die Uhr der CI nicht verstellen lässt.
-21a-samstag-abend-einplanen -shotStage 2 -seedDemo YES -startTab diary -taskShot d-editor
-21b-samstag-abendzeile-geplant -shotStage 2 -seedDemo YES -startTab diary -taskShot d-planned
-21c-samstag-gegessen-entfaellt -shotStage 2 -seedDemo YES -startTab diary -taskShot d-day
-21d-entfaellt-rueckgaengig -shotStage 2 -seedDemo YES -startTab diary -holdBars YES -taskShot d-skip
-21e-gegessen-eintragen -shotStage 2 -seedDemo YES -startTab diary -taskShot d-eat
+# d) Restaurant am Abend: alle Bilder am selben Tag (Prüfer 2.12.2026). Das ist heute, weil der Planungs-Editor keinen
+# früheren Tag erlaubt und sich ein künftiger Tag noch nicht abhaken lässt: mittags einplanen, abends abhaken.
+21a-abend-einplanen -shotStage 2 -seedDemo YES -startTab diary -taskShot d-editor
+21b-abendzeile-gegessen-entfaellt -shotStage 2 -seedDemo YES -startTab diary -taskShot d-planned
+21c-entfaellt-rueckgaengig -shotStage 2 -seedDemo YES -startTab diary -holdBars YES -taskShot d-skip
+21d-gegessen-eintragen -shotStage 2 -seedDemo YES -startTab diary -taskShot d-eat
+# Nachsehen 2.12.2026: Woche mit Schätzungen und der Schutzfall dort, wo Bilder fehlten (vor e, weil e alles ersetzt).
+23a-woche-schaetzungen-vorwoche -shotStage 2 -seedDemo YES -openMyWeek YES -myWeekDaysBack 5
+23b-woche-noch-offen-schaetzungen -shotStage 2 -seedDemo YES -openMyWeek YES -gain.today.showRemaining YES
+23c-tagebuch-schutz -shotStage 2 -seedDemo YES -seedED YES -startTab diary
+23d-plan-schutz-tagesziele -shotStage 2 -seedDemo YES -seedED YES -startTab profile -scrollTo goals
+23e-ziel-und-tempo-schutz -shotStage 2 -seedDemo YES -seedED YES -startTab profile -showGoal YES
+23f-eintrag-schutz -shotStage 2 -seedDemo YES -seedED YES -startTab diary -shotDiary editPhoto
+23g-export-schutz -shotStage 2 -seedDemo YES -seedED YES -openLink AD-EXP
+23h-erfassung-zaehler-schutz -shotStage 2 -seedDemo YES -seedED YES -showQuickAdd YES -logTab search
 # e) Leeres iPhone: Sicherung einlesen, danach Heute und ein früherer Eintrag (am Ende, weil es alles ersetzt).
 22a-leeres-iphone-willkommen -shotStage 0 -shotWelcome YES -taskShot e-empty
 22b-vorschau-ohne-ersetzen -shotStage 0 -shotWelcome YES -shotRestore preview -taskShot e-empty

@@ -20,6 +20,7 @@ struct DiaryView: View {
     @AppStorage(DiaryPrefs.showOriginKey) private var showOrigin = true
     @AppStorage(DiaryPrefs.showProteinKey) private var showProtein = true
     @AppStorage(MealSlots.storageKey) private var slotsRaw = ""
+    @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
     let onScan: () -> Void
 
     @State private var selectedDay = Calendar.current.startOfDay(for: .now)
@@ -683,8 +684,8 @@ struct DiaryView: View {
     private func applyTaskScreenshot(_ shot: String) {
         let calendar = Calendar.current
         let today: Date = calendar.startOfDay(for: .now)
-        let nextSaturday: Date = TaskDays.nextSaturday(after: .now, calendar: calendar)
-        let lastSaturday: Date = TaskDays.lastSaturday(before: .now, calendar: calendar)
+        // Aufgabe d: alle Bilder am selben Tag (Prüfer 2.12.2026).
+        let restaurantDay: Date = TaskDays.restaurantDay(now: .now, calendar: calendar)
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
             switch shot {
             case "a-plus", "a-portion":
@@ -695,18 +696,15 @@ struct DiaryView: View {
             case "b-edit", "b-detail":
                 editing = TaskShots.entryB(in: meals)
             case "d-editor":
-                // „+“ am Abend des kommenden Samstags: der Planungs-Editor mit „Restaurant“.
-                selectedDay = nextSaturday
-                planTarget = PlanTarget(day: nextSaturday, slotID: "dinner", name: TaskShots.restaurantName)
-            case "d-planned":
-                selectedDay = nextSaturday
-                scrollLater("planrow-dinner")
-            case "d-day", "d-skip":
-                selectedDay = lastSaturday
+                // „Mahlzeit einplanen“ für den Abend: der Planungs-Editor mit „Restaurant“, am Tag der Folge.
+                selectedDay = restaurantDay
+                planTarget = PlanTarget(day: restaurantDay, slotID: "dinner", name: TaskShots.restaurantName)
+            case "d-planned", "d-day", "d-skip":
+                selectedDay = restaurantDay
                 scrollLater("planrow-dinner")
             case "d-eat":
-                selectedDay = lastSaturday
-                let found: [PlanOccurrence] = DiaryPlanning.occurrences(on: lastSaturday, items: planned, mealIDs: mealIDs)
+                selectedDay = restaurantDay
+                let found: [PlanOccurrence] = DiaryPlanning.occurrences(on: restaurantDay, items: planned, mealIDs: mealIDs)
                 if let occurrence = found.first(where: { $0.item.name == TaskShots.restaurantName }) { eat(occurrence) }
             case "e-diary":
                 let day: Date = TaskShots.historicalDay
@@ -764,7 +762,8 @@ struct DiaryView: View {
     @ViewBuilder
     private func dayFooter(_ meals: [Meal]) -> some View {
         let totals = meals.totals
-        if let plan = planStore.plan {
+        // Zahlenarm und Schutzfall: keine Summen, kein Rest (Schutzmatrix V3, „Tagebuch: Summen“).
+        if let plan = planStore.plan, EntryNumbers.inRows(plan: plan, fewNumbers: fewNumbers) {
             let verdict = DayVerdict(meals: meals, kcalTarget: plan.kcalTarget(on: meals.first?.date ?? .now))
             VStack(alignment: .leading, spacing: 4) {
                 Label(verdict.text, systemImage: verdict.symbol)
@@ -793,9 +792,17 @@ struct MealDetailView: View {
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @Environment(PlanStore.self) private var planStore
+    @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
     @Bindable var meal: Meal
     /// Anteil beim Öffnen: „Bisher: Hälfte vom servierten Teller“, damit eine Berichtigung ihren Bezug zeigt.
     @State private var shareAtOpen: Double = 0
+
+    /// Schutzmatrix V3, Zeile „Eintrag“: im Schutzfall Name und Menge, keine Werte; zahlenarm „Werte auf Tippen“,
+    /// also hier in der geöffneten Ansicht sichtbar.
+    private var showsNumbers: Bool {
+        EntryNumbers.inDetail(plan: planStore.plan, fewNumbers: fewNumbers)
+    }
 
     /// Geschätzte Energie für den ganzen servierten Teller (Foto-Schätzung mit Anteil). Bleibt bei jeder Berichtigung
     /// des Anteils gleich, weil Werte und Anteil zusammen umgerechnet werden (`ServedShare.apply`).
@@ -826,46 +833,19 @@ struct MealDetailView: View {
             }
             Section {
                 Label(meal.originText, systemImage: meal.originSymbol)
-                if meal.isEstimate {
-                    LabeledContent(T("detail.span"), value: meal.kcalText)
-                        .monospacedDigit()
-                }
-                // Ursprüngliche Schätzung für den ganzen Teller bleibt sichtbar (Urteil Aufgaben-1, Aufgabe b).
-                if let servedPlateText {
-                    LabeledContent(T("astra1.detail.servedPlate"), value: servedPlateText)
-                        .monospacedDigit()
-                }
-                if meal.proteinIsEstimate {
-                    LabeledContent(T("detail.proteinSpan"), value: meal.proteinText)
-                        .monospacedDigit()
-                    // Eiweiß mit eigener Sicherheit (Rezept-Fassung 6), sachlich wie im Ergebnis.
-                    LabeledContent(T("est6.detail.proteinLevel"), value: meal.proteinLevel.title)
-                    if meal.isEstimate, meal.proteinLevel.level < Confidence(meal.confidence).level {
-                        Text(T("est6.protein.weaker"))
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
+                if showsNumbers {
+                    originNumbers
                 }
             } header: {
                 Text(T("detail.origin"))
             } footer: {
-                Text(meal.isEstimate ? T("detail.origin.estimate") : T("detail.origin.fixed"))
+                Text(originFooter)
             }
             Section(T("detail.values")) {
                 TextField(T("result.name"), text: $meal.name)
-                // Eigene Kalorienzahl = vom Nutzer bestätigt: dann gilt sie ohne Spanne, überall.
-                numberRow(T("macro.kcal"), value: Binding(
-                    get: { meal.kcal },
-                    set: { meal.kcal = $0; meal.confirmed = true }
-                ), unit: "kcal")
-                // Eigene Eiweißzahl gilt ohne Spanne: beide Enden auf den neuen Wert.
-                numberRow(T("macro.protein"), value: Binding(
-                    get: { meal.protein },
-                    set: { meal.protein = $0; meal.proteinLow = $0; meal.proteinHigh = $0 }
-                ), unit: "g")
-                numberRow(T("macro.carbs"), value: $meal.carbs, unit: "g")
-                numberRow(T("macro.fat"), value: $meal.fat, unit: "g")
+                if showsNumbers {
+                    valueRows
+                }
             }
             // Tag, Uhrzeit und Menge in Gramm getrennt (G-26, G-27).
             MealWhenAmountSection(meal: meal)
@@ -918,14 +898,18 @@ struct MealDetailView: View {
                     Text(T("detail.amount.footer"))
                 }
             }
-            MealNutrientsSection(meal: meal)
+            if showsNumbers {
+                MealNutrientsSection(meal: meal)
+            }
             if !meal.items.isEmpty {
                 Section(T("result.items")) {
                     ForEach(meal.items) { item in
                         HStack {
                             Text(item.name)
                             Spacer()
-                            Text("\(item.grams.whole) g · " + Units.energyText(item.kcal)).foregroundStyle(.secondary).font(.subheadline)
+                            if showsNumbers {
+                                Text(itemText(item)).foregroundStyle(.secondary).font(.subheadline)
+                            }
                         }
                     }
                 }
@@ -968,10 +952,116 @@ struct MealDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
     }
 
-    private func numberRow(_ title: String, value: Binding<Double>, unit: String) -> some View {
+    /// Fußzeile der Herkunft: im Schutzfall und zahlenarm ohne Hinweis auf eine eigene Kalorienzahl.
+    private var originFooter: String {
+        if !showsNumbers { return T("gp2.detail.calm") }
+        return meal.isEstimate ? T("detail.origin.estimate") : T("detail.origin.fixed")
+    }
+
+    /// Schätzwerte der Herkunft: eine Zahl mit „ca.“, ohne Sicherheitsstufe (Prüfer 2.12.2026, Punkt 1).
+    @ViewBuilder
+    private var originNumbers: some View {
+        if meal.isEstimate {
+            LabeledContent(T("detail.span"), value: meal.kcalText)
+                .monospacedDigit()
+        }
+        // Ursprüngliche Schätzung für den ganzen Teller bleibt sichtbar (Urteil Aufgaben-1, Aufgabe b).
+        if let servedPlateText {
+            LabeledContent(T("astra1.detail.servedPlate"), value: servedPlateText)
+                .monospacedDigit()
+        }
+        if meal.proteinIsEstimate {
+            LabeledContent(T("detail.proteinSpan"), value: meal.proteinText)
+                .monospacedDigit()
+            // Nur „sehr grob“ wird benannt, wenn das Eiweiß gröber ist als die Kalorien.
+            if meal.proteinVeryRoughAlone {
+                Text(T("gp2.protein.rough"))
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    /// Felder unter „Werte“: bei einer Schätzung gerundet und mit „ca.“ (Prüfer 2.12.2026, Punkt 3). Erst eine
+    /// geänderte Zahl gilt als von dir bestätigt; Antippen allein ändert nichts.
+    @ViewBuilder
+    private var valueRows: some View {
+        // Eigene Kalorienzahl = vom Nutzer bestätigt: dann gilt sie ohne Spanne, überall.
+        numberRow(T("macro.kcal"), value: kcalBinding, unit: "kcal", approx: meal.isEstimate)
+        // Eigene Eiweißzahl gilt ohne Spanne: beide Enden auf den neuen Wert.
+        numberRow(T("macro.protein"), value: proteinBinding, unit: "g", approx: meal.proteinIsEstimate)
+        numberRow(T("macro.carbs"), value: carbsBinding, unit: "g", approx: meal.isEstimate)
+        numberRow(T("macro.fat"), value: fatBinding, unit: "g", approx: meal.isEstimate)
+    }
+
+    private var kcalBinding: Binding<Double> {
+        let meal: Meal = self.meal
+        return Binding<Double>(
+            get: { ApproxDisplay.fieldValue(meal.kcal, estimate: meal.isEstimate, isKcal: true) },
+            set: { (entered: Double) in
+                let shown: Double = ApproxDisplay.fieldValue(meal.kcal, estimate: meal.isEstimate, isKcal: true)
+                guard ApproxDisplay.fieldChanged(entered, shown: shown) else { return }
+                meal.kcal = entered
+                meal.confirmed = true
+            }
+        )
+    }
+
+    private var proteinBinding: Binding<Double> {
+        let meal: Meal = self.meal
+        return Binding<Double>(
+            get: { ApproxDisplay.fieldValue(meal.protein, estimate: meal.proteinIsEstimate, isKcal: false) },
+            set: { (entered: Double) in
+                let shown: Double = ApproxDisplay.fieldValue(meal.protein, estimate: meal.proteinIsEstimate, isKcal: false)
+                guard ApproxDisplay.fieldChanged(entered, shown: shown) else { return }
+                meal.protein = entered
+                meal.proteinLow = entered
+                meal.proteinHigh = entered
+            }
+        )
+    }
+
+    private var carbsBinding: Binding<Double> {
+        let meal: Meal = self.meal
+        return Binding<Double>(
+            get: { ApproxDisplay.fieldValue(meal.carbs, estimate: meal.isEstimate, isKcal: false) },
+            set: { (entered: Double) in
+                let shown: Double = ApproxDisplay.fieldValue(meal.carbs, estimate: meal.isEstimate, isKcal: false)
+                guard ApproxDisplay.fieldChanged(entered, shown: shown) else { return }
+                meal.carbs = entered
+            }
+        )
+    }
+
+    private var fatBinding: Binding<Double> {
+        let meal: Meal = self.meal
+        return Binding<Double>(
+            get: { ApproxDisplay.fieldValue(meal.fat, estimate: meal.isEstimate, isKcal: false) },
+            set: { (entered: Double) in
+                let shown: Double = ApproxDisplay.fieldValue(meal.fat, estimate: meal.isEstimate, isKcal: false)
+                guard ApproxDisplay.fieldChanged(entered, shown: shown) else { return }
+                meal.fat = entered
+            }
+        )
+    }
+
+    /// Posten: „ca. 120 g · ca. 300 kcal“ bei einer Schätzung, sonst die festen Zahlen.
+    private func itemText(_ item: MealItem) -> String {
+        if meal.isEstimate {
+            let grams: String = T("one.g", ApproxDisplay.amount(item.grams).whole)
+            return grams + " · " + ApproxDisplay.kcalText(item.kcal)
+        }
+        return "\(item.grams.whole) g · " + Units.energyText(item.kcal)
+    }
+
+    private func numberRow(_ title: String, value: Binding<Double>, unit: String, approx: Bool = false) -> some View {
         HStack {
             Text(title)
             Spacer()
+            if approx {
+                Text(T("gp2.ca")).foregroundStyle(.secondary)
+            }
             TextField("0", value: value, format: .number.precision(.fractionLength(0)))
                 .keyboardType(.numberPad)
                 .multilineTextAlignment(.trailing)
@@ -996,33 +1086,42 @@ struct OriginLabel: View {
 }
 
 /// Kalorien einer Mahlzeit: „ca. 750 kcal“ bei einer Schätzung, sonst die feste Zahl.
+/// Zahlenarm und im Schutzfall ohne Zahl (Schutzmatrix V3, „Tagebuch“ und „Eintrag“: Name und Menge).
 struct KcalValue: View {
+    @Environment(PlanStore.self) private var planStore
+    @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
     let meal: Meal
     var emphasized = false
 
     var body: some View {
-        VStack(alignment: .trailing, spacing: 2) {
-            Text(meal.kcalText)
-                .font(emphasized ? .subheadline.weight(.bold) : .subheadline)
-                .monospacedDigit()
-                .foregroundStyle(emphasized ? .primary : .secondary)
-                .multilineTextAlignment(.trailing)
+        if EntryNumbers.inRows(plan: planStore.plan, fewNumbers: fewNumbers) {
+            VStack(alignment: .trailing, spacing: 2) {
+                Text(meal.kcalText)
+                    .font(emphasized ? .subheadline.weight(.bold) : .subheadline)
+                    .monospacedDigit()
+                    .foregroundStyle(emphasized ? .primary : .secondary)
+                    .multilineTextAlignment(.trailing)
+            }
+            .fixedSize()
         }
-        .fixedSize()
     }
 }
 
 /// Eiweiß einer Mahlzeit kurz: „ca. 50 g Eiweiß“ bei einer Schätzung, sonst die feste Zahl (Messlatte Nr. 37).
 /// Ruhig grau statt in der Akzentfarbe: eine unsichere Zahl soll nicht stärker leuchten als die Kalorien (Prüfung 30.11.).
 struct ProteinValue: View {
+    @Environment(PlanStore.self) private var planStore
+    @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
     let meal: Meal
 
     var body: some View {
-        Text("\(meal.proteinCompact) \(T("macro.proteinShort"))")
-            .font(.caption.weight(.semibold))
-            .foregroundStyle(.secondary)
-            .monospacedDigit()
-            .accessibilityLabel(meal.proteinIsEstimate ? T("one.a11y.protein", ApproxDisplay.protein(meal.protein).whole) : "\(meal.protein.whole) g \(T("macro.proteinShort"))")
+        if EntryNumbers.inRows(plan: planStore.plan, fewNumbers: fewNumbers) {
+            Text("\(meal.proteinCompact) \(T("macro.proteinShort"))")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .monospacedDigit()
+                .accessibilityLabel(meal.proteinIsEstimate ? T("one.a11y.protein", ApproxDisplay.protein(meal.protein).whole) : "\(meal.protein.whole) g \(T("macro.proteinShort"))")
+        }
     }
 }
 

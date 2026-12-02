@@ -190,7 +190,8 @@ final class SollPriorityTests: XCTestCase {
         XCTAssertEqual(own.proteinOrigin, .own)
         XCTAssertEqual(label.originShort, Meal.ValueOrigin.label.short)
         XCTAssertEqual(list.originShort, Meal.ValueOrigin.list.short)
-        XCTAssertEqual(photo.originShort, T("origin.short.withLevel", Meal.ValueOrigin.photoEstimate.short, Confidence.medium.title))
+        // Ohne Sicherheitsstufe (Prüfer 2.12.2026): „Foto-Schätzung“ ohne „Mittel sicher“.
+        XCTAssertEqual(photo.originShort, Meal.ValueOrigin.photoEstimate.short)
 
         // Eiweiß selbst eingetragen, Kalorien noch geschätzt: zwei Herkünfte in einer Zeile.
         photo.protein = 60; photo.proteinLow = 60; photo.proteinHigh = 60

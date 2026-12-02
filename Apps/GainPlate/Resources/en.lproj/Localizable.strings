@@ -399,8 +399,6 @@
 "export.col.low" = "kcal from";
 "export.col.high" = "kcal to";
 "export.col.origin" = "Source";
-"q.welcome.l1" = "Grilled chicken thighs: 580–920 kcal";
-"q.welcome.l1.d" = "approx. 72 g protein · Medium confidence, because the fat in skin and marinade is hard to see in a photo.";
 "q.welcome.l2" = "Into your diary as an approximate value";
 "q.welcome.l2.d" = "Your diary counts the estimate, e.g. approx. 750 kcal. The “approx.” stays until you confirm the number.";
 "q.welcome.l3" = "Packaged food? Scan the barcode";
@@ -3044,9 +3042,7 @@
 "est6.plate.large.sub" = "large plate";
 "est6.q.skipped.plate" = "Without the plate size, the estimate stays rougher.";
 "est6.protein.level" = "Protein: %@";
-"est6.protein.weaker" = "Protein is harder to see on photos than the amount, so it has its own level.";
 "est6.kcal.level" = "Calories";
-"est6.detail.proteinLevel" = "Protein, certainty";
 "est6.ba.blocked" = "This picture is not available right now. Your photos stay saved.";
 "est6.shot.name" = "Grilled chicken thighs";
 "est6.shot.item1" = "Chicken thighs with skin, grilled";
@@ -3065,6 +3061,16 @@
 "one.hint" = "Approximate values: estimated from the photo, not weighed. Can be off by about a quarter to a third. You can adjust foods and grams.";
 "one.text.hint" = "Approximate values: estimated from your description, not weighed. Can be off by about a quarter to a third.";
 "one.rough" = "Very rough estimate";
+/* gp2: review 2 Dec 2026 (approx. numbers without confidence level, protection case on entries) */
+"gp2.origin.photo" = "AI estimate from photo";
+"gp2.origin.text" = "AI estimate from your description";
+"gp2.protein.rough" = "Protein: very rough estimate. Protein is harder to see on photos than the amount.";
+"gp2.ca" = "approx.";
+"gp2.fat.extra" = "approx. +%@ kcal";
+"gp2.fat.zero" = "±0 kcal";
+"gp2.detail.calm" = "No numbers are shown here. You can change the name, day and amount.";
+"gp2.welcome.l1" = "Grilled chicken thighs: %@";
+"gp2.welcome.l1.d" = "%@ protein. Estimated, not weighed: fat in skin and marinade is hard to see in a photo.";
 "one.diary.eaten" = "Eaten: approx. %@ kcal.";
 "one.diary.protein" = "Protein approx. %1$@ of %2$@ g";
 "one.diary.missing" = "Still approx. %@ kcal to your goal.";

@@ -90,10 +90,16 @@ struct MealWhenAmountSection: View {
                 set: { meal.date = MealTimeEdit.setting(time: $0, keepingDayOf: meal.date); try? context.save() }
             ), displayedComponents: .hourAndMinute)
             if !meal.isDaySummary, let current = meal.amountGrams {
+                // Foto- oder Text-Schätzung: Menge auf 10 g gerundet und mit „ca.“ (Prüfer 2.12.2026, Punkt 4).
+                let estimate: Bool = meal.isEstimate
                 HStack {
                     Text(T("g26.amount"))
                     Spacer()
-                    TextField(current.oneDecimal, value: $grams, format: .number.precision(.fractionLength(0...1)))
+                    if estimate {
+                        Text(T("gp2.ca")).foregroundStyle(.secondary)
+                    }
+                    TextField(ApproxDisplay.amountField(current, estimate: estimate).oneDecimal, value: $grams,
+                              format: .number.precision(.fractionLength(0...1)))
                         .keyboardType(.decimalPad)
                         .multilineTextAlignment(.trailing)
                         .frame(width: 90)
@@ -101,18 +107,34 @@ struct MealWhenAmountSection: View {
                     Text(meal.name.contains(" ml)") ? "ml" : "g").foregroundStyle(.secondary)
                 }
                 Button(T("g26.amount.apply"), action: applyGrams)
-                    .disabled(AmountChange.factor(from: current, to: grams ?? 0) == nil)
+                    .disabled(!canApply(current: current))
             }
         } header: {
             Text(T("g27.detail.when"))
         } footer: {
             Text(meal.amountGrams == nil || meal.isDaySummary ? T("g27.detail.when.d") : T("g26.amount.d"))
         }
-        .onAppear { if grams == nil { grams = meal.amountGrams.map { ($0 * 10).rounded() / 10 } } }
+        .onAppear { if grams == nil { grams = shownAmount } }
+        // Anteil oder Menge woanders berichtigt: das Feld folgt (sonst stünde dort noch die alte Menge).
+        .onChange(of: meal.amountGrams) { _, _ in grams = shownAmount }
+    }
+
+    /// Menge im Feld: Schätzung auf 10 g gerundet, sonst mit einer Nachkommastelle.
+    private var shownAmount: Double? {
+        guard let current = meal.amountGrams else { return nil }
+        return ApproxDisplay.amountField(current, estimate: meal.isEstimate)
+    }
+
+    /// „Menge übernehmen“ erst nach einer echten Änderung (der gerundete Startwert rechnet nichts um).
+    private func canApply(current: Double) -> Bool {
+        let entered: Double = grams ?? 0
+        guard ApproxDisplay.amountChanged(entered: entered, current: current, estimate: meal.isEstimate) else { return false }
+        return AmountChange.factor(from: current, to: entered) != nil
     }
 
     private func applyGrams() {
         guard let grams, grams > 0 else { return }
+        guard let current = meal.amountGrams, canApply(current: current) else { return }
         withAnimation(.snappy) { meal.setAmount(grams: grams) }
         try? context.save()
         Haptics.success()
