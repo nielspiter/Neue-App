@@ -2088,7 +2088,7 @@
 "intent.status.description" = "Tells you what is logged today without opening the app.";
 "intent.status.short" = "My day";
 "help3.subscription.title" = "Subscription";
-"help3.subscription.body" = "Diary, logging by hand, search, barcode, weight and history are always free. Estimates by photo or text, the week plan, goal adjustment in the weekly check and in-depth analyses are part of Premium; you can try Premium free for 14 days, and Premium has a fair limit of about 15 estimates a day. Redeem a code under Plan › App and data › Premium and codes. before you buy, the line below the button shows when and how much you will first be charged. Cancelling before that costs nothing (in your iPhone settings under Subscriptions). If a purchase is cancelled, nothing changes; if it is waiting for approval, Premium turns on by itself afterwards. When the subscription ends, everything you logged stays readable, and search, barcode, label, your own numbers, export, backup and deleting stay free. “Restore purchases” only brings back the subscription, not the diary; that is what the backup is for.";
+"help3.subscription.body" = "Diary, logging by hand, search, barcode, weight and history are always free. Estimates by photo or text, the week plan, goal adjustment in the weekly check and in-depth analyses are part of Premium; you can try Premium free for 14 days, and there is a fair limit of about 5 estimates a day in the trial and about 8 with Premium. Redeem a code under Plan › App and data › Premium and codes. before you buy, the line below the button shows when and how much you will first be charged. Cancelling before that costs nothing (in your iPhone settings under Subscriptions). If a purchase is cancelled, nothing changes; if it is waiting for approval, Premium turns on by itself afterwards. When the subscription ends, everything you logged stays readable, and search, barcode, label, your own numbers, export, backup and deleting stay free. “Restore purchases” only brings back the subscription, not the diary; that is what the backup is for.";
 "help3.subscription.where" = "Plan › App and data: subscription; Plan › App and data › Backup";
 "basis9.partial" = "at least %1$@ known, given for %2$d of %3$d entries";
 "basis9.complete" = "%1$@, given for all %2$d entries";
@@ -2849,7 +2849,7 @@
 "pay5.example" = "Example";
 "pay5.calm" = "Photo estimates are not available right now. Logging by hand, the diary and the plan work any time.";
 "pay5.cap" = "That's all the estimates for today, more tomorrow. Logging by hand works any time.";
-"pay5.cap.note" = "Premium has a fair limit of about %d estimates a day. Logging by hand always works.";
+"pay5.cap.note" = "Fair limit: about %1$d estimates a day in the trial, about %2$d with Premium. Logging by hand, barcode and search always work.";
 "pay5.free.title" = "Free forever";
 "pay5.free.short" = "Always free: diary, logging by hand, search, barcode, weight and history.";
 "pay5.free.long" = "Diary, logging by hand, search, barcode, label, your own numbers and dishes, weight, history, goals, reminders, export, backup and deleting. Estimates by photo or text come with the trial and with Premium.";
@@ -3106,3 +3106,4 @@
 "astra1.shot.e.dish2" = "Salmon with potatoes";
 "astra1.shot.e.dish3" = "Scrambled eggs with bread";
 "astra1.shot.e.dish4" = "Peanut smoothie";
+"nextcard.cap" = "%d estimates left today. Barcode, search and “Log again” always work.";

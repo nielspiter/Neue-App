@@ -353,6 +353,18 @@ struct TodayNextStepCard: View {
         // Ohne Gratis-Fotos (freeScans 0 oder aufgebraucht) keine Zeile „0 Gratis-Fotos“.
         let hasFree: Bool = core.gate.freeScans > 0 && core.gate.freeScansLeft > 0
         let showsFree: Bool = PremiumGate.freeEstimates > 0 && hasFree && !core.purchases.hasAccess
+        // Faire Tagesgrenze (2.12.2026): erst kurz vorher ein freundlicher Satz mit den kostenlosen Wegen daneben.
+        let inTrial: Bool = TrialStatus.isInTrial
+        let used: Int = EstimateQuota.standard.usedToday()
+        let showsCap: Bool = PremiumGate.hasAccess(core) && PremiumGate.showsCapHint(usedToday: used, inTrial: inTrial)
+        let left: Int = max(0, PremiumGate.cap(inTrial: inTrial) - used)
+        if showsCap {
+            Label(left > 0 ? T("nextcard.cap", left) : T("pay5.cap"), systemImage: "camera")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 4)
+        }
         if streak > 0 || showsFree {
             HStack(spacing: 16) {
                 if streak > 0 {

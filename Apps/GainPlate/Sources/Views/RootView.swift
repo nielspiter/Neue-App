@@ -25,7 +25,7 @@ struct RootView: View {
     @State private var showCameraOff = false
     @State private var showPhotoLimit = false
     /// Bezahlmodell 30.11.2026 (`PremiumGate`): ohne Test und Premium die Erklärung statt der Kamera; mit Premium
-    /// nach etwa 15 Schätzungen am Tag ein neutraler Satz.
+    /// nach 5 (Test) oder 8 (Abo) Schätzungen am Tag ein neutraler Satz.
     @State private var premiumInfo: PremiumFeature?
     @State private var showDailyCap = false
     /// „Zum Teller“ im Foto-Ergebnis: danach das Blatt „Eintragen“ mit dem offenen Teller.
@@ -196,6 +196,11 @@ struct RootView: View {
         .onChange(of: scenePhase, initial: true) { _, phase in
             guard phase != .inactive, HealthSettings.anyOn else { return }
             Task { await HealthSync.run(context: context) }
+        }
+        .onChange(of: scenePhase, initial: true) { _, phase in
+            // Faire Tagesgrenze: Test (5) oder Abo (8), aus StoreKit auf diesem iPhone.
+            guard phase == .active else { return }
+            Task { await TrialStatus.refresh() }
         }
         .onAppear {
             ScreenshotSupport.seedIfRequested(context: context, planStore: planStore, badges: badges)

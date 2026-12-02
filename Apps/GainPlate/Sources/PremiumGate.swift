@@ -6,7 +6,9 @@ import PhotoCore
 // - Für immer gratis ist nur, was nichts kostet: Tagebuch, Eintragen von Hand, Suche, Strichcode, Gewicht, Verlauf
 //   und alles andere ohne KI-Aufruf (außer den unten genannten Planungs-Teilen von Premium).
 // - Schätzungen per Foto und per Text nur im 14-Tage-Test und mit Premium. Keine Gratis-Fotos außerhalb des Tests.
-// - Premium: faire Obergrenze von etwa 15 Schätzungen am Tag, nur auf diesem iPhone gezählt. Der Vermittler (proxy)
+// - Faire Tagesgrenze (Festlegung 2.12.2026, Auftrag des Inhabers „sinnvolle Annahmen zur Begrenzung der Kosten“):
+//   im 14-Tage-Test höchstens 5, im Abo höchstens 8 Schätzungen am Tag, nur auf diesem iPhone gezählt.
+//   Hinweis erst kurz vorher (Test ab der 4., Abo ab der 6.), freundlich, mit den kostenlosen Wegen daneben. Der Vermittler (proxy)
 //   kennt keine Nutzer und speichert nichts.
 // - Premium-Funktionen stehen sichtbar an ihrem Platz mit einem kleinen Zeichen. Keine Fenster, die von selbst
 //   aufgehen, kein Zähler, kein „nur noch heute“. Im Schutzfall gar keine Kaufhinweise (`ProtectionGate.purchaseHints`),
@@ -98,8 +100,20 @@ enum EstimateStart: Equatable {
 
 /// Die eine Stelle, die über Premium entscheidet. Liest den Zugang aus dem Kern (`Purchases`), ändert ihn nie.
 enum PremiumGate {
-    /// Faire Obergrenze für Premium: Schätzungen per Foto oder Text je Kalendertag.
-    static let dailyCap = 15
+    /// Faire Obergrenze im Abo: Schätzungen per Foto oder Text je Kalendertag.
+    static let dailyCap = 8
+    /// Faire Obergrenze im 14-Tage-Test.
+    static let trialDailyCap = 5
+    /// Ab so vielen schon gemachten Schätzungen erscheint der Hinweis auf die Grenze.
+    static let capHintFrom = 6
+    static let trialCapHintFrom = 4
+
+    static func cap(inTrial: Bool) -> Int { inTrial ? trialDailyCap : dailyCap }
+
+    /// Hinweis auf die Tagesgrenze nur kurz vorher, nie vorher.
+    static func showsCapHint(usedToday: Int, inTrial: Bool) -> Bool {
+        usedToday >= (inTrial ? trialCapHintFrom : capHintFrom)
+    }
     /// Gratis-Schätzungen außerhalb des Tests. Der Kern braucht dafür `AppConfig(freeScans: 0)`.
     static let freeEstimates = 0
 
@@ -107,9 +121,9 @@ enum PremiumGate {
         hasAccess
     }
 
-    static func estimateStart(hasAccess: Bool, usedToday: Int) -> EstimateStart {
+    static func estimateStart(hasAccess: Bool, usedToday: Int, inTrial: Bool = false) -> EstimateStart {
         guard hasAccess else { return .premiumNeeded }
-        return usedToday >= dailyCap ? .dailyCapReached : .allowed
+        return usedToday >= cap(inTrial: inTrial) ? .dailyCapReached : .allowed
     }
 
     /// Kaufhinweise (Zeichen, „Premium ansehen“, Gutschein) nur ohne Schutzfall.
@@ -138,8 +152,11 @@ enum PremiumGate {
     /// Start einer Schätzung mit dem Zähler dieses iPhones.
     @MainActor
     static func estimateStart(_ core: CoreServices, quota: EstimateQuota = .standard, now: Date = .now) -> EstimateStart {
-        estimateStart(hasAccess: hasAccess(core), usedToday: quota.usedToday(now: now))
+        estimateStart(hasAccess: hasAccess(core), usedToday: quota.usedToday(now: now), inTrial: TrialStatus.isInTrial)
     }
+
+    /// Grenze, die heute für dieses iPhone gilt.
+    static var currentCap: Int { cap(inTrial: TrialStatus.isInTrial) }
 
     // MARK: Nur für Bildschirmfotos
 
@@ -155,6 +172,32 @@ enum PremiumGate {
 
     /// `-shotDailyCap YES`: Satz zur Tagesgrenze zeigen.
     static var shotDailyCap: Bool { UserDefaults.standard.bool(forKey: "shotDailyCap") }
+}
+
+/// Ob das laufende Abo gerade im kostenlosen Test ist (Einführungsangebot von Apple). Liest nur StoreKit auf diesem
+/// iPhone und merkt sich das Ergebnis; ohne Antwort gilt „kein Test“ (die höhere Grenze, nie strenger als nötig).
+enum TrialStatus {
+    static let key = "gain.premium.inTrial"
+
+    static var isInTrial: Bool { UserDefaults.standard.bool(forKey: key) }
+
+    @MainActor
+    static func refresh() async {
+        var trial = false
+        for await result in Transaction.currentEntitlements {
+            guard case .verified(let transaction) = result else { continue }
+            guard transaction.productID.hasPrefix("gainplate.premium") else { continue }
+            if isIntroductory(transaction) { trial = true }
+        }
+        UserDefaults.standard.set(trial, forKey: key)
+    }
+
+    private static func isIntroductory(_ transaction: Transaction) -> Bool {
+        if #available(iOS 17.2, *) {
+            return transaction.offer?.type == .introductory
+        }
+        return transaction.offerType == .introductory
+    }
 }
 
 /// Zählt Schätzungen per Foto und Text je Kalendertag, nur auf diesem iPhone. Kein Server, keine Kennung.
@@ -451,7 +494,7 @@ struct PremiumSubscriptionSection: View {
         } header: {
             Text(T("pay5.section"))
         } footer: {
-            Text(access ? T("pay5.section.footer.access", PremiumGate.dailyCap) : T("pay5.free.short"))
+            Text(access ? T("pay5.section.footer.access", PremiumGate.currentCap) : T("pay5.free.short"))
         }
     }
 }
@@ -487,7 +530,7 @@ struct PremiumOverviewView: View {
             } header: {
                 Text(T("pay5.free.title"))
             } footer: {
-                Text(T("pay5.cap.note", PremiumGate.dailyCap))
+                Text(T("pay5.cap.note", PremiumGate.trialDailyCap, PremiumGate.dailyCap))
             }
             if !access && hints {
                 Section {
