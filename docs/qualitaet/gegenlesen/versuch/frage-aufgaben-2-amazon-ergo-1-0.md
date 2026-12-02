@@ -1,0 +1,31 @@
+# Gegenlesen: frage-aufgaben-2
+
+Stand: 2026-12-02 19:40 UTC · Modell: amazon/ergo-1.0 (Denkstufe high) · Dateien: docs/qualitaet/gegenlesen/eingabe/frage-aufgaben-2-auftrag.md docs/qualitaet/gegenlesen/frage-aufgaben-1.md docs/qualitaet/gegenlesen/eingabe/aufgaben-2/GainPlate-12b-heute-schutz.jpg docs/qualitaet/gegenlesen/eingabe/aufgaben-2/GainPlate-12c-heute-zahlenarm.jpg docs/qualitaet/gegenlesen/eingabe/aufgaben-2/GainPlate-12e-fortschritt-schutz.jpg docs/qualitaet/gegenlesen/eingabe/aufgaben-2/GainPlate-12f-fortschritt-zahlenarm.jpg docs/qualitaet/gegenlesen/eingabe/aufgaben-2/GainPlate-12g-plan-schutz.jpg docs/qualitaet/gegenlesen/eingabe/aufgaben-2/GainPlate-12h-plan-zahlenarm.jpg docs/qualitaet/gegenlesen/eingabe/aufgaben-2/GainPlate-13a-eintragen-fuer-platz.jpg docs/qualitaet/gegenlesen/eingabe/aufgaben-2/GainPlate-13b-portion-fuer-mittag.jpg docs/qualitaet/gegenlesen/eingabe/aufgaben-2/GainPlate-13c-ergebnis-fuer-heute.jpg docs/qualitaet/gegenlesen/eingabe/aufgaben-2/GainPlate-13g-restaurant-einplanen.jpg docs/qualitaet/gegenlesen/eingabe/aufgaben-2/GainPlate-14j-sicherung-vorschau.jpg docs/qualitaet/gegenlesen/eingabe/aufgaben-2/GainPlate-18a-mittag-plus-scannen.jpg docs/qualitaet/gegenlesen/eingabe/aufgaben-2/GainPlate-18b-strichcode-portion-mittag.jpg docs/qualitaet/gegenlesen/eingabe/aufgaben-2/GainPlate-18c-eingetragen-markiert.jpg docs/qualitaet/gegenlesen/eingabe/aufgaben-2/GainPlate-18d-eintrag-herkunft.jpg docs/qualitaet/gegenlesen/eingabe/aufgaben-2/GainPlate-19a-ergebnis-entwurf-haelfte.jpg docs/qualitaet/gegenlesen/eingabe/aufgaben-2/GainPlate-19b-ergebnis-eingetragen.jpg docs/qualitaet/gegenlesen/eingabe/aufgaben-2/GainPlate-19c-heute-buchungsleiste.jpg docs/qualitaet/gegenlesen/eingabe/aufgaben-2/GainPlate-19d-abends-berichtigen.jpg docs/qualitaet/gegenlesen/eingabe/aufgaben-2/GainPlate-19e-anteil-dreiviertel.jpg docs/qualitaet/gegenlesen/eingabe/aufgaben-2/GainPlate-19f-gespeichert-markiert.jpg docs/qualitaet/gegenlesen/eingabe/aufgaben-2/GainPlate-19g-detail-foto-schaetzung.jpg docs/qualitaet/gegenlesen/eingabe/aufgaben-2/GainPlate-20a-wiegen-vorgestern.jpg docs/qualitaet/gegenlesen/eingabe/aufgaben-2/GainPlate-20b-wiegen-gespeichert.jpg docs/qualitaet/gegenlesen/eingabe/aufgaben-2/GainPlate-20c-grundlage-diese-wiegung.jpg docs/qualitaet/gegenlesen/eingabe/aufgaben-2/GainPlate-20d-wochenabgleich.jpg docs/qualitaet/gegenlesen/eingabe/aufgaben-2/GainPlate-21a-samstag-abend-einplanen.jpg docs/qualitaet/gegenlesen/eingabe/aufgaben-2/GainPlate-21b-samstag-abendzeile-geplant.jpg docs/qualitaet/gegenlesen/eingabe/aufgaben-2/GainPlate-21c-samstag-gegessen-entfaellt.jpg docs/qualitaet/gegenlesen/eingabe/aufgaben-2/GainPlate-21d-entfaellt-rueckgaengig.jpg docs/qualitaet/gegenlesen/eingabe/aufgaben-2/GainPlate-21e-gegessen-eintragen.jpg docs/qualitaet/gegenlesen/eingabe/aufgaben-2/GainPlate-22a-leeres-iphone-willkommen.jpg docs/qualitaet/gegenlesen/eingabe/aufgaben-2/GainPlate-22b-vorschau-ohne-ersetzen.jpg docs/qualitaet/gegenlesen/eingabe/aufgaben-2/GainPlate-22c-heute-eingelesen.jpg docs/qualitaet/gegenlesen/eingabe/aufgaben-2/GainPlate-22d-frueherer-eintrag.jpg · geschätzte Kosten: 0.03 $
+
+Kritik eines zweiten KI-Modells, noch nicht geprüft. Was übernommen und was verworfen wurde, steht in docs/RUNDEN.md.
+
+Hinweis: Dieses Modell liest keine Bilder; es bekam nur den Textteil.
+
+**Prüfstopp: Die Screenshots selbst sind hier nicht angekommen.** Sichtbar sind nur ihre Dateinamen und der Runde‑1‑Text, nicht der Bildinhalt der 35 neuen JPGs. Ich kann daher keine einzige neue Bildschirmstelle bezeugen; konkrete Bildbelege wären erfunden.
+
+1. **Aufgaben a–e**
+
+   | Aufgabe | Prüfstand |
+   |---|---|
+   | **a) Strichcode** | **Nicht beurteilbar:** 18a–18d liegen nicht als Bildinhalt vor. |
+   | **b) Halber Teller** | **Nicht beurteilbar:** 19a–19g fehlen als Bildinhalt. |
+   | **c) Vorgestern wiegen** | **Nicht beurteilbar:** 20a–20d fehlen als Bildinhalt. |
+   | **d) Restaurant am Samstag** | **Nicht beurteilbar:** 21a–21e fehlen als Bildinhalt; insbesondere Datum, Wochentag und Abendzeile sind nicht prüfbar. |
+   | **e) Sicherung wiederherstellen** | **Nicht beurteilbar:** 22a–22d fehlen als Bildinhalt. |
+
+   Welche Auflagen erledigt oder offen sind und welche neuen Auflagen Gewicht hätten, lässt sich daraus nicht ableiten. Der gemeldete grüne Build ersetzt keinen Bediennachweis.
+
+2. **G‑44: Keine Freigabe auf dieser Prüfgrundlage.** Das ist ein Nachweisstopp, kein behaupteter Fehler im Build. Aus Runde 1 bleibt unabhängig davon bestehen: Gemeinsame Stammplätze und korrekte Übergänge benötigen einen **Routen-/Übergangstest mit Start, Ziel und Rücksprung**; Einmalbuchung und vollständige Wiederherstellung benötigen einen **Vorher-nachher-Datenvergleich**. Welche weiteren Punkte nach den neuen Bildern offenbleiben, kann ich erst nach deren Sichtung bestimmen.
+
+3. **Schutz und zahlenarm:** Die Behebung der Freigabesperre kann ich nicht bestätigen. Gerade das frühere Leck **„74 kg · 0,3 kg/Woche“ samt Trendaussage in 12g/12h** ist ohne die neuen Bilder nicht prüfbar. Ebenso wenig kann ich bestätigen, dass Schutz und Zahlenarmut mit befülltem Tagebuch sichtbar verschiedene, vollständig benutzbare Zustände sind.
+
+4. **Foto-Ergebnis 19a/19b:** Der verbindliche Maßstab ist klar: **eine gerundete Zahl mit „ca.“, Größenordnungshinweis unmittelbar am Ergebnis, keine Spanne; fester Tagebuchwert erst nach Bestätigung.** Die frühere Spanne-Empfehlung aus Runde 1 ist damit überholt. Ob die Umsetzung ehrlich, verständlich und hochwertig ist und ob die Zahlen an den Fett-Antworten konsistent sind, kann ich ohne die beiden Bilder nicht beurteilen.
+
+5. **Anmutung:** Kein belastbares Ranking der fünf wichtigsten Stellen und keine Bestätigung von Verbesserungen gegenüber Runde 1 möglich. Dafür müsste ich die Bilder tatsächlich sehen.
+
+6. **Vor einer Einreichung zwingend nachzureichen:** die 35 JPGs als tatsächliche Bildanhänge oder beschriftete Kontaktbögen in Auftragsreihenfolge, mit lesbaren Dateinamen und ausreichender Auflösung. Bei 21a–21e müssen Datum und Wochentag erkennbar sein; bei 19a/19b müssen Ergebnis, Fett-Antworten und Aktionsleiste vollständig sichtbar sein. Erst danach kann ich die verlangte Restliste und eine Einreichungsempfehlung ohne Rätselraten erstellen.

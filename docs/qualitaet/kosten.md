@@ -80,3 +80,6 @@
 | 2026-12-02 14:00 | Teller gainplate gainplate@7, meta-llama/llama-4-maverick (claude/project-thread-3eas0q) | 20 | 0.03 € |
 | 2026-12-02 14:05 | Teller gainplate gainplate@7, google/gemma-4-31b-it:free (claude/project-thread-3eas0q) | 20 | 0.00 € |
 | 2026-12-02 15:04 | Teller gainplate gainplate@8, google/gemini-3-flash-preview (claude/project-thread-3eas0q) | 120 | 0.39 € |
+| 2026-12-02 19:40 UTC | Konzept-Gegenlesen | 1 | 0.03 $ |
+| 2026-12-02 19:40 UTC | Konzept-Gegenlesen | 1 | 0.08 $ |
+| 2026-12-02 19:42 UTC | Konzept-Gegenlesen | 1 | 0.03 $ |
