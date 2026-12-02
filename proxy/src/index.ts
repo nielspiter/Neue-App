@@ -96,6 +96,16 @@ export function cleanContext(raw: unknown): Record<string, string> {
 }
 
 /** Gilt für jedes Rezept: gleiche Fotos und Angaben sollen dasselbe Ergebnis geben, und es wird nie geraten. */
+/**
+ * Kennung für den Zwischenspeicher des Anbieters: Rezept und Sprache, sonst nichts (keine Nutzerdaten).
+ * Die feste Anweisung hängt nur von diesen beiden ab; alles Wechselnde steht im Nutzertext nach dem Bild.
+ */
+export function cacheKey(app: string, language: string): string {
+  const id = String(app).toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 40);
+  const lang = /^[A-Za-z]{2}/.test(language) ? language.slice(0, 2).toLowerCase() : "en";
+  return `${id}-${lang}`;
+}
+
 export const COMMON_RULES = `General rules for every answer:
 - Be consistent: the same photo and details must lead to the same result. Decide by fixed, visible criteria, not by chance; prefer the most typical value and round numbers the same way every time.
 - Never claim more than the photo shows. If something is not clearly visible, say so instead of guessing.`;
@@ -178,6 +188,7 @@ export async function handleAnalyze(request: Request, env: Env, provider?: Visio
       imagesBase64: images,
       schemaName: recipe.schemaName,
       schema: recipe.schema,
+      cacheKey: cacheKey(body.app, language),
       // Rezepte mit viel kleiner Schrift (Briefe, Schularbeiten, Zutatenlisten) können `detail: "high"` angeben.
       detail: env.DETAIL === "high" || env.DETAIL === "auto" ? env.DETAIL : recipe.detail === "high" ? "high" : "auto",
       // Ohne Zufall: dasselbe Foto soll dasselbe Ergebnis geben. Abschaltbar je Rezept oder mit RANDOMNESS = "on".

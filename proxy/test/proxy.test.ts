@@ -241,3 +241,21 @@ test("OpenAI errors carry the short error code, and an empty balance is not retr
   assert.equal(openAIError(400, "You exceeded your quota, sk-abc").message, "openai_400");
   assert.equal(openAIError(500, undefined).retryable, true);
 });
+
+test("Zwischenspeicher-Kennung: nur Rezept und Sprache, fester Teil ohne Wechselndes", async () => {
+  const { cacheKey } = await import("../src/index.ts");
+  assert.equal(cacheKey("gainplate", "de-DE"), "gainplate-de");
+  assert.equal(cacheKey("gainplate", "de-AT"), "gainplate-de");
+  assert.equal(cacheKey("resale_multi", "EN"), "resale_multi-en");
+  assert.equal(cacheKey("gainplate", "<script>"), "gainplate-en");
+  // Zwei Anfragen mit verschiedenen Angaben des Nutzers: dieselbe Kennung und dieselbe feste Anweisung.
+  const first = new FakeProvider('{"is_food":true}');
+  const second = new FakeProvider('{"is_food":true}');
+  await handleAnalyze(req({ app: "gainplate", locale: "de-DE", image, context: { description: "Nudeln mit Pesto" } }), env, first);
+  await handleAnalyze(req({ app: "gainplate", locale: "de-AT", image, context: { description: "Schnitzel", user_correction: "Menge: doppelt" } }), env, second);
+  assert.equal(first.last!.cacheKey, "gainplate-de");
+  assert.equal(second.last!.cacheKey, "gainplate-de");
+  assert.equal(first.last!.system, second.last!.system);
+  assert.doesNotMatch(first.last!.system, /Nudeln|Pesto/);
+  assert.doesNotMatch(first.last!.cacheKey!, /Nudeln/);
+});
