@@ -451,3 +451,5 @@ Nicht per Bild lösbar und für den Gerätetest von Niels vorgemerkt: echter Str
 | 1.12. | Messung 40×3, Fassung c | 0,76 € |
 | 2.12. | Einstell-Lauf @7, 40×1 | 0,33 € |
 | 2.12. | Einstell-Lauf @8, 40×3 (läuft) | etwa 0,65 bis 1,00 € |
+
+Anteil des Prüfers am Plan (gemeldet 13:15 UTC, höchstens rund 2 €, liegt in „Foto-Messung“ und „Reserve“): ein Wertungslauf 20×3 (0,40 €), höchstens eine Wiederholung nach benannter Änderung (0,40 €, danach kein dritter Lauf, Entscheidung mit Zahlen an Niels), ein verdeckter Freigabe-Lauf am Einreich-Stand (0,50 bis 0,80 €), eine Zweitprüfung mit OpenAI (wenige Cent). Jeder Lauf wird vorher beim Anforderungs-Strang angemeldet.
