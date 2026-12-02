@@ -402,6 +402,8 @@ geschätzte Zahl ohne Herkunft hinausgeht. Sonst ist A12 höchstens „teilweise
 zählt nur als ehrlich, wenn ihre Breite gemessen ist oder ausdrücklich als Annahme dasteht (Fall GainPlate: die
 Eiweiß-Spanne hat die Breite der Kalorien-Spanne und wurde nie gemessen).
 
+**38a. Entscheidung des Inhabers für die Kalorienschätzung in GainPlate (2.12.2026, 10:04 UTC).** Die Foto-Schätzung zeigt eine einzige Zahl mit „ca.“ direkt davor, keine Spanne. Ein kurzer, gut sichtbarer Hinweis sagt, dass Angaben aus dem Foto Circa-Angaben sind (am Ergebnis selbst, nicht nur in den Einstellungen). Das ersetzt die Wahl „Entwurf mit Spanne“ vom selben Tag, 10:02 UTC. Unverändert gilt: keine Worte wie „genau“ oder „präzise“, keine Sicherheitsstufe hoch/mittel für eine reine Foto-Schätzung, keine Prozentzahlen; Summen, in denen unbestätigte Foto-Schätzungen stecken, tragen ebenfalls „ca.“; bestätigte Mahlzeiten stehen ohne „ca.“. Der Prüfer legt das Prüfkriterium G-15 für diese Darstellung vorab neu fest.
+
 **39. Anmutung eines Marktführers (Vorgabe des Inhabers, 30.11.2026; ergänzt Nr. 31).** Wortlaut des Inhabers: „Es muss
 nicht 1:1 Apple-Design sein. Es kann ein Design sein zwischen Apple, dem aktuellen Design von MacroFactor oder anderen
 hochwertigen Apps in diesem Marktsegment. Es soll durch Hochwertigkeit auffallen.“ und „Es sollte den Anschein erwecken,
