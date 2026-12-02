@@ -1,6 +1,6 @@
 # Kennzahlen GainPlate
 
-Stand: 2026-12-02 15:04 UTC. 10 von 18 gemessen, 4 unter der Schwelle.
+Stand: 2026-12-02 20:16 UTC. 10 von 18 gemessen, 4 unter der Schwelle.
 Quellen: Rundgang-Roboter (`qualitaet.yml`), KI-Testfotos (`ki-testfotos.yml`), Bildvergleich der Rundgang-Fotos.
 
 | Kennzahl | Wert | Schwelle | Stand | Hinweis |
@@ -21,5 +21,5 @@ Quellen: Rundgang-Roboter (`qualitaet.yml`), KI-Testfotos (`ki-testfotos.yml`), 
 | Abgeschnitten bei größter Schrift | noch nicht gemessen | 0 | offen |  |
 | Knöpfe ohne Vorlese-Beschriftung | noch nicht gemessen | 0 | offen |  |
 | App-Größe | noch nicht gemessen | < 30 MB | offen | Simulator-Debug-Bau, Trendwert |
-| Bild-Ähnlichkeit zur ähnlichsten Schwester-App | 72 % (mit Briefklar) | < 90 % (vorläufig) | erfüllt | Grenzwert nach erster Messung festlegen |
-| Gleiche Sätze wie die ähnlichste Schwester-App | 1 % (mit Ketoblick) | < 15 % (vorläufig) | erfüllt |  |
+| Bild-Ähnlichkeit zur ähnlichsten Schwester-App | 70 % (mit Pfotencheck) | < 90 % (vorläufig) | erfüllt | Grenzwert nach erster Messung festlegen |
+| Gleiche Sätze wie die ähnlichste Schwester-App | 0 % (mit Ketoblick) | < 15 % (vorläufig) | erfüllt |  |

@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-02 15:04 UTC",
+ "stand": "2026-12-02 20:16 UTC",
  "apps": {
   "Bauchgefuehl": {
    "gemessen": 7,
@@ -62,8 +62,8 @@
     "abgeschnitten_grosse_schrift": null,
     "ohne_beschriftung": null,
     "app_groesse_mb": null,
-    "aehnlichkeit_bild": 0.719,
-    "aehnlichkeit_text": 0.009
+    "aehnlichkeit_bild": 0.68,
+    "aehnlichkeit_text": 0.008
    }
   },
   "Entdeckerfuchs": {
@@ -263,8 +263,8 @@
     "abgeschnitten_grosse_schrift": null,
     "ohne_beschriftung": null,
     "app_groesse_mb": null,
-    "aehnlichkeit_bild": 0.719,
-    "aehnlichkeit_text": 0.013
+    "aehnlichkeit_bild": 0.695,
+    "aehnlichkeit_text": 0.002
    }
   },
   "Gruenteller": {

@@ -1,6 +1,6 @@
 # Kennzahlen Haltungscheck
 
-Stand: 2026-12-02 15:04 UTC. 2 von 18 gemessen, 0 unter der Schwelle.
+Stand: 2026-12-02 20:16 UTC. 2 von 18 gemessen, 0 unter der Schwelle.
 Quellen: Rundgang-Roboter (`qualitaet.yml`), KI-Testfotos (`ki-testfotos.yml`), Bildvergleich der Rundgang-Fotos.
 
 | Kennzahl | Wert | Schwelle | Stand | Hinweis |
