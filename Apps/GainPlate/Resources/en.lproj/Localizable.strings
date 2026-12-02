@@ -3191,7 +3191,7 @@
 /* Tiefensensor (Test), Entscheidung 2.12.2026: ab Werk aus (DepthSensor.swift) */
 "depth6.header" = "Depth sensor (test)";
 "depth6.toggle" = "Use depth sensor for plate photos";
-"depth6.footer" = "On iPhones with LiDAR (Pro models from iPhone 12 Pro), the photo also measures distance and picture size so the portion is estimated more precisely. On other iPhones the switch changes nothing. Only a short text about size and distance is sent with the estimate; the depth map itself is never sent. Off by default, still in testing.";
+"depth6.footer" = "With the depth sensor on iPhones with LiDAR (Pro models from iPhone 12 Pro), the photo also measures distance and picture size to help estimate the portion. On other iPhones the switch changes nothing. Only a short text about size and distance is sent with the estimate; the depth map itself is never sent. Off by default, still in testing.";
 "depth6.idx.depthSensor" = "Depth sensor (test)";
 "depth6.idx.depthSensor.k" = "depth sensor LiDAR distance size portion test Pro";
 

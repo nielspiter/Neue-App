@@ -3191,7 +3191,7 @@
 /* Tiefensensor (Test), Entscheidung 2.12.2026: ab Werk aus (DepthSensor.swift) */
 "depth6.header" = "Tiefensensor (Test)";
 "depth6.toggle" = "Tiefensensor beim Teller-Foto nutzen";
-"depth6.footer" = "Auf iPhones mit LiDAR (Pro-Modelle ab iPhone 12 Pro) misst das Foto auch Entfernung und Bildgröße, damit die Portion genauer geschätzt wird. Auf anderen iPhones ändert der Schalter nichts. Mit der Auswertung geht nur ein kurzer Text zu Größe und Entfernung mit; die Tiefendaten bleiben auf dem iPhone. Ab Werk aus, noch im Test.";
+"depth6.footer" = "Mit dem Tiefensensor misst auf iPhones mit LiDAR (Pro-Modelle ab iPhone 12 Pro) das Foto auch Entfernung und Bildgröße, als Hilfe für die Schätzung der Portion. Auf anderen iPhones ändert der Schalter nichts. Mit der Auswertung geht nur ein kurzer Text zu Größe und Entfernung mit; die Tiefendaten bleiben auf dem iPhone. Ab Werk aus, noch im Test.";
 "depth6.idx.depthSensor" = "Tiefensensor (Test)";
 "depth6.idx.depthSensor.k" = "Tiefensensor LiDAR Entfernung Größe Portion Test Pro";
 
