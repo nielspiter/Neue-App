@@ -391,3 +391,11 @@ Niels hat neu entschieden: lieber eine Zahl schätzen und erwähnen, dass es Cir
 ## 2.12. 10:06 UTC · G-15 Fassung d (Circa-Zahl) eingefroren
 
 Prüfer, 2pechx 50068333: ersetzt c und G-15-E. Gerundete Zahl mit „ca.“ überall, Hinweis mit Größenordnung auf der Ergebnis-Seite, Leistungsgrenzen (Abweichung 25 %, 75 % höchstens ein Drittel daneben, keine Schlagseite, kleine Portionen getrennt). Wertung an 20 frischen Tellern mal 3, dann verdeckt. An GainPlate-Strang gegeben.
+
+## 2.12. 10:25 UTC · Lauf 26: fünf Aufgaben an Bildschirmfotos (Astra, 0,64 $)
+
+Urteil: docs/qualitaet/gegenlesen/frage-aufgaben-1.md (Kopie /mnt/project-files/gainplate/aufgaben-urteil-openai-1.md). Keine Aufgabe ist vom Einstieg bis zum Rücksprung belegt, G-44 nicht freigegeben.
+Übernommen: (1) Freigabesperre Schutz: auf Plan steht im Schutzfall „74 kg · 0,3 kg/Woche“ und „Du nimmst langsam zu, wie geplant“ (12g/12h), wird gefiltert. (2) Schutz und Zahlenarm müssen sichtbar verschiedene Zustände sein (12b/c, 12e/f, 12g/h waren gleich). (3) Je Aufgabe eine lückenlose Bildfolge mit demselben Datenbestand nach Abschnitt 5. (4) 13a: Favoritentext „Ein Tipp trägt ein“ berichtigen; 13b Portionsblatt deckend; 13g voller Titel und Wochentag am Datum; 13c Fettfrage vollständig sichtbar vor der Buchungstaste; 12k springt zur eben gespeicherten Wiegung; 14j Warnung vor „Ersetzen“, ein Abbruchweg; „App und Daten“ beschriftet; „Nicht freigeschaltet“ neutral formulieren; Schutz-Texte ohne Wertung („im Lot“). (5) Widerspruch in der Karte (C1 Nr. 121 gegen V4/F-A.1, Schalter Schritte) bereinigen. (6) Entwurfs-Ansicht: Status „Foto-Entwurf · noch nicht eingetragen“, Menge, Fett, eine Buchungsaktion, sichtbarer Wechsel zu „eingetragen“.
+Verworfen: Spanne statt Zahl in der Entwurfs-Ansicht (Inhaber-Entscheidung 2.12.: eine Zahl mit „ca.“, Messlatte 38a, G-15 Fassung d).
+Selbst entschieden nach Empfehlung des GainPlate-Strangs (keine Frage an Niels): alle Widgets gratis, Health-Schreiben ab Werk aus, Wasser und Schritte nur Anzeige, Tagesgrenze erst ab 12 einblenden.
+Entscheidungs-Liste für Niels veröffentlicht: https://claude.ai/artifact/BffxDx4sMr9bX7HM8BgENY (13 offene Fragen, 4 eigene Schritte, 7 angekündigt).
