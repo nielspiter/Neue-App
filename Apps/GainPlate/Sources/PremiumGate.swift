@@ -181,7 +181,7 @@ enum TrialStatus {
     @MainActor
     static func refresh() async {
         var trial = false
-        for await result in Transaction.currentEntitlements {
+        for await result in StoreKit.Transaction.currentEntitlements {
             guard case .verified(let transaction) = result else { continue }
             guard transaction.productID.hasPrefix("gainplate.premium") else { continue }
             if isIntroductory(transaction) { trial = true }
@@ -189,7 +189,7 @@ enum TrialStatus {
         UserDefaults.standard.set(trial, forKey: key)
     }
 
-    private static func isIntroductory(_ transaction: Transaction) -> Bool {
+    private static func isIntroductory(_ transaction: StoreKit.Transaction) -> Bool {
         if #available(iOS 17.2, *) {
             return transaction.offer?.type == .introductory
         }
