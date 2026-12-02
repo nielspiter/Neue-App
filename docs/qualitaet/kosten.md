@@ -68,3 +68,4 @@
 | 2026-12-01 00:21 | Teller gainplate gainplate@5, gpt-6.1-terra (claude/project-thread-3eas0q) | 120 | 0.76 € |
 | 2026-12-02 12:59 | Teller gainplate gainplate@7, gpt-6.1-terra (claude/project-thread-3eas0q) | 40 | 0.33 € |
 | 2026-12-02 13:48 | Teller gainplate gainplate@8, gpt-6.1-terra (claude/project-thread-3eas0q) | 120 | 1.06 € |
+| 2026-12-02 13:50 | Teller gainplate gainplate@7, google/gemini-2.5-flash-lite (claude/project-thread-3eas0q) | 20 | 0.01 € |

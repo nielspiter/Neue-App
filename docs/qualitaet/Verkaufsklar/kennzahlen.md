@@ -1,6 +1,6 @@
 # Kennzahlen Verkaufsklar
 
-Stand: 2026-12-02 13:48 UTC. 15 von 18 gemessen, 5 unter der Schwelle.
+Stand: 2026-12-02 13:50 UTC. 15 von 18 gemessen, 5 unter der Schwelle.
 Quellen: Rundgang-Roboter (`qualitaet.yml`), KI-Testfotos (`ki-testfotos.yml`), Bildvergleich der Rundgang-Fotos.
 
 | Kennzahl | Wert | Schwelle | Stand | Hinweis |

@@ -1,6 +1,6 @@
 # Kennzahlen Kartenwert
 
-Stand: 2026-12-02 13:48 UTC. 9 von 18 gemessen, 4 unter der Schwelle.
+Stand: 2026-12-02 13:50 UTC. 9 von 18 gemessen, 4 unter der Schwelle.
 Quellen: Rundgang-Roboter (`qualitaet.yml`), KI-Testfotos (`ki-testfotos.yml`), Bildvergleich der Rundgang-Fotos.
 
 | Kennzahl | Wert | Schwelle | Stand | Hinweis |
