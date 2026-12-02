@@ -642,7 +642,7 @@
 /* Ergebnis, Zustimmung, Abgleich (30.11.) */
 "kern.consent.who.title" = "Through our relay server to %@";
 "kern.consent.who.detail" = "Neither we nor the relay server store any of it. Under its terms, %@ does not use requests for training and may keep them briefly to detect abuse.";
-"kern.consent.details" = "Each estimate sends: the meal photo (at most 1280 pixels, without location or camera data) or your text (at most 200 characters), rounded open kcal and protein, your optional description or correction, language and region, a fixed app key and a random device ID not linked to you (only to limit too many requests). Recipients: our relay server (Cloudflare, stores nothing), then the AI service. Purpose: this estimate only. Product and barcode search asks Open Food Facts separately, without photo and without device ID.";
+"kern.consent.details" = "Each estimate sends: the meal photo (at most 1280 pixels, without location or camera data) or your text (at most 200 characters) or, for a dish from a link, only the link address, rounded open kcal and protein, your optional description or correction, language and region, a fixed app key and a random device ID not linked to you (only to limit too many requests). Recipients: our relay server (Cloudflare, stores nothing), then the AI service. Purpose: this estimate only. Product and barcode search asks Open Food Facts separately, without photo and without device ID.";
 "kern.consent.decline" = "No, log without photo";
 "kern.consent.fine" = "Without consent nothing is sent. You can still log: with search, barcode or your own numbers.";
 "kern.failure.notCounted" = "This attempt does not count as an estimate. After closing, log the meal right away by search or a kcal number; the time stays.";
@@ -2828,9 +2828,9 @@
 "own4.restore.notice.empty" = "Read in: backup without diary entries";
 "own4.data.intro" = "Your diary, your goals, weigh-ins and own dishes are kept on this iPhone. There are four ways out, each only when you act:";
 "own4.data.photo" = "Food photo or description for analysis";
-"own4.data.photo.d" = "Plate, menu, packages or recipe. Only after your consent, which is asked before the first send, whether you start with a photo or with describing.";
+"own4.data.photo.d" = "Plate, menu, packages, recipe or a link to a dish (address only). Only after your consent, which is asked before the first send, whether you start with a photo or with describing.";
 "own4.data.search" = "Product search and barcode";
-"own4.data.search.d" = "The search term or code goes to the product database (Open Food Facts), not your diary.";
+"own4.data.search.d" = "The search term or code goes to the product database (Open Food Facts), not your diary. If you correct a product's values, that is saved only here and not sent.";
 "own4.data.health" = "Apple Health";
 "own4.data.health.d" = "Only the data types you allow.";
 "own4.data.share" = "Sharing, export, backup, reporting";
@@ -2890,9 +2890,6 @@
 "pay5.f.deepInsights" = "In-depth analyses";
 "pay5.f.deepInsights.d" = "Trends of single nutrients over weeks and months.";
 "pay5.f.deepInsights.ex" = "Average protein over the last 30 days, with the days above and below your goal.";
-"pay5.f.extraWidgets" = "All widgets";
-"pay5.f.extraWidgets.d" = "More than one widget on the Home Screen and the Lock Screen.";
-"pay5.f.extraWidgets.ex" = "Week, what's left today and protein side by side.";
 
 /* Entscheidungen des Inhabers 30.11.2026 (dec5): Definieren, Training oben drauf, Untergrenze, Schritte, vorausdenken, Trainingserfahrung, Alkohol, Name, weitere Foto-Arten, Gericht aus Foto oder Text, Vorher-Nachher */
 "dec5.head.define" = "View definition phase";
@@ -3107,3 +3104,50 @@
 "astra1.shot.e.dish3" = "Scrambled eggs with bread";
 "astra1.shot.e.dish4" = "Peanut smoothie";
 "nextcard.cap" = "%d estimates left today. Barcode, search and “Log again” always work.";
+
+/* F10 (2.12.2026): Gericht aus Link, Strichcode-Werte berichtigen, Wasser und Schritte, Siri */
+"rlink.title" = "Dish from a link";
+"rlink.placeholder" = "Paste a link to a recipe or dish, e.g. https://…/spaghetti-carbonara";
+"rlink.footer" = "Only the link address (without the part after “?” or “#”) and a short title, if you paste one, are sent for the estimate. The page is not opened and none of it is stored on our servers. One serving is estimated from the name in the link only, so values are approximate. Counts like a photo analysis.";
+"rlink.notFood" = "No dish could be recognised from this link. Try a link that contains the dish name, or describe it above.";
+"rlink.check" = "One serving, estimated only from the name in the link (the page itself was not read). All values are approximate; check the amount and correct it if needed.";
+"pcorr.title" = "Correct values";
+"pcorr.edit" = "Correct values";
+"pcorr.mark" = "Corrected by you";
+"pcorr.reset" = "Use database values";
+"pcorr.per100" = "Per 100 %@";
+"pcorr.invalid" = "These values are not possible: at most 900 kcal and at most 100 g protein, carbs and fat together per 100.";
+"pcorr.save" = "Save";
+"pcorr.footer" = "Your correction is saved only here and is not sent, not even to Open Food Facts. The next time you scan this code, your values apply.";
+"alltag.water.title" = "Water";
+"alltag.water.purpose" = "How much you drank today, logged with one tap.";
+"alltag.water.today" = "Today";
+"alltag.water.glasses" = "%d glasses";
+"alltag.water.ml" = "about %d ml";
+"alltag.water.goal" = "Goal: %d glasses";
+"alltag.water.ofGoal" = "%d of %d glasses";
+"alltag.water.add" = "+1 glass";
+"alltag.water.remove" = "One glass less";
+"alltag.steps.purpose" = "Your steps entered by hand, just to look at. With Apple Health they come in by themselves.";
+"alltag.steps.goal" = "Step goal: %d";
+"alltag.steps.placeholder" = "Steps today";
+"alltag.steps.save" = "Log";
+"alltag.steps.note" = "Steps never change your calorie goal and never add calories.";
+"alltag.settings.title" = "Settings";
+"alltag.settings.purpose" = "Track water and set your own goals. Goals are off by default.";
+"alltag.settings.water" = "Track water";
+"alltag.settings.glass" = "One glass: %d ml";
+"alltag.settings.waterGoal" = "Show water goal";
+"alltag.settings.stepGoal" = "Show step goal";
+"alltag.settings.note" = "Goals are only shown, without reminders. Water and steps are saved on this iPhone and are not sent.";
+"intent.log.title" = "Log food";
+"intent.log.description" = "Opens GainPlate with the logging sheet.";
+"intent.log.short" = "Log food";
+"intent.weight.title" = "Log weight";
+"intent.weight.description" = "Opens GainPlate to log your weight.";
+"intent.weight.short" = "Log weight";
+"intent.water.title" = "Log a glass of water";
+"intent.water.description" = "Logs one glass of water for today in GainPlate.";
+"intent.water.short" = "Log water";
+"intent.water.off" = "Water is off in GainPlate. You can turn it on under Progress, Everyday.";
+"intent.water.done" = "Logged. %d glasses today.";

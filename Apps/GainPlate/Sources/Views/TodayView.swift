@@ -370,7 +370,11 @@ struct TodayView: View {
     private func sectionView(_ section: TodayLayout.Section) -> some View {
         switch section {
         case .meals:
-            mealsSection
+            VStack(alignment: .leading, spacing: 16) {
+                mealsSection
+                // Wasser mit einem Tipp (E-33): nur eingeschaltet, nie im Schutzfall, nie eine Aufforderung.
+                WaterTodayRow()
+            }
         case .nextStep:
             // Zahlenarm: die Karte nennt Restzahlen, darum nur ohne zahlenarme Ansicht (V3).
             if ProtectionGate.showsNumbers(.ideas, gate) {

@@ -24,6 +24,12 @@ struct FoodProduct: Identifiable, Equatable, Hashable {
     /// Weitere Nährwerte, die Open Food Facts für genau dieses Produkt hat (Ballaststoffe, Zucker, Salz, Vitamine …),
     /// je 100 g. Nur Werte aus der Datenbank; was fehlt, fehlt und wird nie geschätzt.
     var extras: [FoodNutrient] = []
+    /// Werte der Datenbank [kcal, Eiweiß, Kohlenhydrate, Fett] je 100, wenn der Nutzer sie auf diesem iPhone berichtigt
+    /// hat (`ProductCorrections`); sonst nil.
+    var databaseValues: [Double]? = nil
+
+    /// Werte „von dir berichtigt“ (nur auf diesem iPhone gespeichert).
+    var isUserCorrected: Bool { databaseValues != nil }
 
     struct Amount: Equatable {
         let kcal: Double

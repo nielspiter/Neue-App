@@ -733,6 +733,8 @@ struct LogScanTab: View {
     @Environment(\.theme) private var theme
     @Environment(\.openURL) private var openURL
     @Query(sort: \OwnFood.name) private var ownFoods: [OwnFood]
+    /// Eigene Berichtigungen von Strichcode-Werten (nur auf diesem iPhone, Entscheidung 2.12.2026).
+    @Query private var corrections: [ProductCorrection]
     let date: Date
     let onAdd: (Meal) -> Void
     /// Kamera abgelehnt (V1): eigener Zustand, Nummer eintippen bleibt.
@@ -803,7 +805,7 @@ struct LogScanTab: View {
             if let unknownCode { createSection(unknownCode) }
         }
         .sheet(item: $selected, onDismiss: { scannerToken = UUID() }) { product in
-            PortionSheet(product: product) { grams in onAdd(product.diaryMeal(amount: grams, date: date)) }
+            PortionSheet(scanned: product) { shown, grams in onAdd(shown.diaryMeal(amount: grams, date: date)) }
         }
         .sheet(item: $ownFood, onDismiss: { scannerToken = UUID() }) { food in
             AmountSheet.food(food) { grams in onAdd(food.meal(grams: grams, date: date)) }
@@ -947,10 +949,11 @@ struct LogScanTab: View {
         }
         state = .loading
         do {
-            let product = try await OpenFoodFacts.product(code: value, language: language)
+            let found = try await OpenFoodFacts.product(code: value, language: language)
             state = .idle
             unknownCode = nil
-            selected = product
+            // Eigene Berichtigung zu diesem Code gilt vor den Werten der Datenbank („von dir berichtigt“).
+            selected = ProductCorrections.apply(stored: corrections, to: found)
             Haptics.success()
         } catch OpenFoodFacts.LookupError.notFound {
             state = .notFound
@@ -1002,16 +1005,26 @@ struct LogAITab: View {
                 PhotoModeSection(date: date, onBook: onBook)
             }
             TextEntrySection(remainingKcal: remainingKcal, remainingProtein: remainingProtein) { analysis, text in
-                let t = analysis.total
-                let span: PlateSpan = MealEstimate.plateSpan(for: analysis)
-                let meal = Meal(date: date, name: analysis.mealName.isEmpty ? text : analysis.mealName, kcal: MealEstimate.rounded(t.kcal),
-                                protein: t.protein, carbs: t.carbs, fat: t.fat, confidence: span.shown.rawValue, items: analysis.items,
-                                origin: .text, kcalLow: span.low, kcalHigh: span.high, proteinLow: span.proteinLow, proteinHigh: span.proteinHigh)
-                // Eigene Eiweiß-Stufe wie in der Anzeige (Tagebuch-Einzelansicht).
-                meal.proteinConfidence = span.proteinShown.rawValue
-                onAdd(meal)
+                addEstimate(analysis, text: text)
+            }
+            // Gericht aus Link (Entscheidung 2.12.2026): eine Portion, geschätzt aus dem Namen des Links, mit „ca.“.
+            TextEntrySection(remainingKcal: remainingKcal, remainingProtein: remainingProtein, link: true) { analysis, text in
+                addEstimate(analysis, text: text)
             }
         }
+    }
+
+    /// Text- oder Link-Schätzung als Eintrag mit Spanne (angezeigt eine Zahl mit „ca.“).
+    private func addEstimate(_ analysis: MealAnalysis, text: String) {
+        let t = analysis.total
+        let span: PlateSpan = MealEstimate.plateSpan(for: analysis)
+        let name: String = analysis.mealName.isEmpty ? text : analysis.mealName
+        let meal = Meal(date: date, name: name, kcal: MealEstimate.rounded(t.kcal),
+                        protein: t.protein, carbs: t.carbs, fat: t.fat, confidence: span.shown.rawValue, items: analysis.items,
+                        origin: .text, kcalLow: span.low, kcalHigh: span.high, proteinLow: span.proteinLow, proteinHigh: span.proteinHigh)
+        // Eigene Eiweiß-Stufe wie in der Anzeige (Tagebuch-Einzelansicht).
+        meal.proteinConfidence = span.proteinShown.rawValue
+        onAdd(meal)
     }
 
     private func tip(_ symbol: String, _ text: String) -> some View {

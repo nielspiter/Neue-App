@@ -188,6 +188,8 @@ struct AppDataScreen: View {
         // Entscheidung 30.11.2026: Profilname, gemerkter Schritte-Schnitt und die Alkohol-Schalter.
         storedKeys += [ProfileName.storageKey, StepsActivity.averageKey, StepsActivity.averageDateKey,
                        NutrientPrefs.alcoholFieldKey, NutrientPrefs.alcoholShownKey]
+        // F10 (2.12.2026): Wasser, Schritte von Hand und die beiden Ziele.
+        storedKeys += EverydaySettings.allKeys
         RestoreNotice.clear()
         storedKeys.forEach { UserDefaults.standard.removeObject(forKey: $0) }
         planStore.plan = nil

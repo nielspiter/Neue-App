@@ -18,7 +18,8 @@ import PhotoCore
 /// Alles, was Premium freischaltet: die zwei Versprechen „Bequemer erfassen“ und „Besser planen“.
 enum PremiumFeature: String, CaseIterable, Identifiable {
     case photoEstimate, textEstimate, menuPhoto, recipeFromPhoto
-    case weekPlan, weeklyAdjust, deepInsights, extraWidgets
+    // Widgets sind gratis (Entscheidung des Inhabers 2.12.2026): kein Premium-Fall „Alle Widgets“ mehr.
+    case weekPlan, weeklyAdjust, deepInsights
 
     var id: String { rawValue }
 
@@ -27,7 +28,7 @@ enum PremiumFeature: String, CaseIterable, Identifiable {
     var promise: Promise {
         switch self {
         case .photoEstimate, .textEstimate, .menuPhoto, .recipeFromPhoto: return .capture
-        case .weekPlan, .weeklyAdjust, .deepInsights, .extraWidgets: return .plan
+        case .weekPlan, .weeklyAdjust, .deepInsights: return .plan
         }
     }
 
@@ -43,7 +44,6 @@ enum PremiumFeature: String, CaseIterable, Identifiable {
         case .weekPlan: return T("pay5.f.weekPlan")
         case .weeklyAdjust: return T("pay5.f.weeklyAdjust")
         case .deepInsights: return T("pay5.f.deepInsights")
-        case .extraWidgets: return T("pay5.f.extraWidgets")
         }
     }
 
@@ -57,7 +57,6 @@ enum PremiumFeature: String, CaseIterable, Identifiable {
         case .weekPlan: return T("pay5.f.weekPlan.d")
         case .weeklyAdjust: return T("pay5.f.weeklyAdjust.d")
         case .deepInsights: return T("pay5.f.deepInsights.d")
-        case .extraWidgets: return T("pay5.f.extraWidgets.d")
         }
     }
 
@@ -71,7 +70,6 @@ enum PremiumFeature: String, CaseIterable, Identifiable {
         case .weekPlan: return T("pay5.f.weekPlan.ex")
         case .weeklyAdjust: return T("pay5.f.weeklyAdjust.ex")
         case .deepInsights: return T("pay5.f.deepInsights.ex")
-        case .extraWidgets: return T("pay5.f.extraWidgets.ex")
         }
     }
 
@@ -84,7 +82,6 @@ enum PremiumFeature: String, CaseIterable, Identifiable {
         case .weekPlan: return "calendar"
         case .weeklyAdjust: return "arrow.triangle.2.circlepath"
         case .deepInsights: return "chart.xyaxis.line"
-        case .extraWidgets: return "square.grid.2x2"
         }
     }
 }

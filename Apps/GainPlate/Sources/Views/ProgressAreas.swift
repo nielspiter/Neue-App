@@ -1184,14 +1184,18 @@ struct ProgressAreaView: View {
                 SourcesMethodsView()
             }
         case .everyday:
+            // F10 (E-33, E-34): Wasser nur eingeschaltet; Schritte aus Apple Health, sonst von Hand. Ziele ab Werk aus.
+            WaterCard().id("water")
             if readSteps {
                 StepsCard().id("steps")
             } else {
+                ManualStepsCard().id("steps")
                 linkCard(title: T("casc3.steps.connect"), purpose: T("casc3.steps.connect.d"), systemImage: "figure.walk") {
                     HealthSettingsView()
                 }
             }
             HabitsCard(meals: meals, plan: planStore.plan).id("habits")
+            EverydaySettingsCard().id("everydaySettings")
         case .review:
             PeriodCard().id("period")
             NavigationLink(value: ProgressPage.yearReview) {
