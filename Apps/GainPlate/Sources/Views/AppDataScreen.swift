@@ -257,6 +257,8 @@ struct SettingsDestination: View {
                 } footer: {
                     Text(T("export.footer"))
                 }
+                // Bericht fürs Arztgespräch (G-A11): eine Seite als PDF, nur auf Tipp.
+                DoctorReportSection(meals: meals, weights: weights)
             }
         case .backup: SimpleSettingsPage(page: .backup) { BackupSection() }
         case .goalEditor: GoalEditorView()

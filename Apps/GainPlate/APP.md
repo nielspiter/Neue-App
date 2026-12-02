@@ -135,3 +135,9 @@ Erinnerungen (2.12.2026, G-A20/G-A21, `Sources/ReminderTimes.swift`, `Sources/Ap
 Wiege-Tag mit eigener Uhrzeit, Pause „bis morgen“ oder „eine Woche“. Auf dem Weg „wenig Appetit“ (nie im Schutzfall) fragt
 die Einzelansicht einer Mahlzeit freiwillig „Ging leicht / Ging schwer“; nach mindestens drei leichten Mahlzeiten im
 selben Zeitfenster (letzte vier Wochen) schlägt „Erinnerungen“ diese Zeit vor, übernommen nur auf Tipp. Alles nur lokal.
+
+Bericht fürs Arztgespräch (2.12.2026, G-A11, `Sources/DoctorReport.swift`): App und Daten › Export › „Bericht als PDF
+teilen“, Zeitraum 2 Wochen, 4 Wochen oder 3 Monate. Eine Seite: Gewicht (von–bis, Wiegungen, Veränderung je Woche ab
+7 Tagen Abstand), Essen getrennt nach „wenig gegessen“ (unter 75 % des Tagesziels), „selbst als unvollständig markiert“
+und „nichts eingetragen“; Schnitt kcal/Eiweiß nur mit Einwilligung im Schutzfall und zahlenarm. Keine Fotos, keine
+Gerichte; wird nur erstellt und geteilt, wenn die Person es antippt.
