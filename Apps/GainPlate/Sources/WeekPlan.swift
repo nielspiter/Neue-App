@@ -122,7 +122,41 @@ struct PlanDish: Identifiable, Hashable {
         PlanDish(id: "berryquark", slot: .snack, kcal: 410, protein: 23, carbs: 26, fat: 23, ingredients: [
             .init(id: "quark", grams: 200), .init(id: "berries", grams: 100), .init(id: "honey", grams: 15)], easy: true),
         PlanDish(id: "eggwrap", slot: .snack, kcal: 455, protein: 24, carbs: 32, fat: 26, ingredients: [
-            .init(id: "wraps", grams: 60), .init(id: "eggs", grams: 110), .init(id: "cheese", grams: 20), .init(id: "oil", grams: 5)], easy: false)
+            .init(id: "wraps", grams: 60), .init(id: "eggs", grams: 110), .init(id: "cheese", grams: 20), .init(id: "oil", grams: 5)], easy: false),
+        // G-43 (2.12.2026): ohne Fleisch, Fisch, Milch und Ei; viele auch ohne Gluten und Nüsse.
+        PlanDish(id: "milletbowl", slot: .breakfast, kcal: 770, protein: 29, carbs: 106, fat: 25, ingredients: [
+            .init(id: "milletflakes", grams: 100), .init(id: "soydrink", grams: 300), .init(id: "banana", grams: 120), .init(id: "peanutbutter", grams: 30)], easy: true),
+        PlanDish(id: "tofuscramble", slot: .breakfast, kcal: 610, protein: 33, carbs: 48, fat: 31, ingredients: [
+            .init(id: "tofu", grams: 200), .init(id: "potatoes", grams: 250), .init(id: "peppers", grams: 100), .init(id: "spinach", grams: 50), .init(id: "oil", grams: 15)], easy: false),
+        PlanDish(id: "soyyoghurtbowl", slot: .breakfast, kcal: 675, protein: 23, carbs: 83, fat: 26, ingredients: [
+            .init(id: "soyyoghurt", grams: 250), .init(id: "milletflakes", grams: 60), .init(id: "berries", grams: 100), .init(id: "nuts", grams: 30), .init(id: "raisins", grams: 30)], easy: true),
+        PlanDish(id: "ricepuddingsoy", slot: .breakfast, kcal: 595, protein: 21, carbs: 107, fat: 8, ingredients: [
+            .init(id: "puddingrice", grams: 90), .init(id: "soydrink", grams: 400), .init(id: "berries", grams: 100), .init(id: "jam", grams: 30)], easy: true),
+        PlanDish(id: "lentilcurry", slot: .lunch, kcal: 980, protein: 35, carbs: 132, fat: 30, ingredients: [
+            .init(id: "lentils", grams: 100), .init(id: "coconutmilk", grams: 100), .init(id: "rice", grams: 100), .init(id: "spinach", grams: 100), .init(id: "oil", grams: 10)], easy: true),
+        PlanDish(id: "tofuricebowl", slot: .lunch, kcal: 880, protein: 40, carbs: 105, fat: 31, ingredients: [
+            .init(id: "tofu", grams: 200), .init(id: "rice", grams: 110), .init(id: "peas", grams: 100), .init(id: "carrots", grams: 80), .init(id: "oil", grams: 15)], easy: false),
+        PlanDish(id: "beanchili", slot: .lunch, kcal: 935, protein: 29, carbs: 131, fat: 28, ingredients: [
+            .init(id: "beans", grams: 250), .init(id: "rice", grams: 100), .init(id: "peppers", grams: 100), .init(id: "tomatosauce", grams: 150), .init(id: "oil", grams: 15), .init(id: "avocado", grams: 60)], easy: true),
+        PlanDish(id: "peanutrice", slot: .lunch, kcal: 870, protein: 36, carbs: 97, fat: 37, ingredients: [
+            .init(id: "rice", grams: 110), .init(id: "tofu", grams: 150), .init(id: "peanutbutter", grams: 30), .init(id: "peppers", grams: 100), .init(id: "oil", grams: 10)], easy: false),
+        PlanDish(id: "chickpeapotato", slot: .dinner, kcal: 775, protein: 28, carbs: 97, fat: 28, ingredients: [
+            .init(id: "chickpeas", grams: 250), .init(id: "potatoes", grams: 300), .init(id: "spinach", grams: 100), .init(id: "tomatosauce", grams: 100), .init(id: "oil", grams: 20)], easy: true),
+        PlanDish(id: "tofucurry", slot: .dinner, kcal: 810, protein: 36, carbs: 89, fat: 34, ingredients: [
+            .init(id: "tofu", grams: 200), .init(id: "coconutmilk", grams: 100), .init(id: "rice", grams: 100), .init(id: "peppers", grams: 100)], easy: true),
+        PlanDish(id: "lentilshepherd", slot: .dinner, kcal: 850, protein: 34, carbs: 117, fat: 22, ingredients: [
+            .init(id: "lentils", grams: 90), .init(id: "potatoes", grams: 350), .init(id: "carrots", grams: 100), .init(id: "peas", grams: 80), .init(id: "oil", grams: 20)], easy: true),
+        PlanDish(id: "beanavocadorice", slot: .dinner, kcal: 825, protein: 24, carbs: 112, fat: 27, ingredients: [
+            .init(id: "beans", grams: 200), .init(id: "rice", grams: 100), .init(id: "avocado", grams: 100), .init(id: "peppers", grams: 80), .init(id: "oil", grams: 10)], easy: false),
+        PlanDish(id: "soyshake", slot: .snack, kcal: 485, protein: 24, carbs: 39, fat: 25, ingredients: [
+            .init(id: "soydrink", grams: 400), .init(id: "banana", grams: 120), .init(id: "peanutbutter", grams: 30), .init(id: "cocoa", grams: 10)], easy: true),
+        PlanDish(id: "hummusveg", slot: .snack, kcal: 575, protein: 17, carbs: 60, fat: 27, ingredients: [
+            .init(id: "hummus", grams: 150), .init(id: "carrots", grams: 150), .init(id: "peppers", grams: 100), .init(id: "ricecakes", grams: 30)], easy: false),
+        PlanDish(id: "berrysoyyoghurt", slot: .snack, kcal: 425, protein: 18, carbs: 62, fat: 10, ingredients: [
+            .init(id: "soyyoghurt", grams: 300), .init(id: "berries", grams: 150), .init(id: "milletflakes", grams: 40), .init(id: "jam", grams: 20)], easy: true),
+        PlanDish(id: "bananaricecakes", slot: .snack, kcal: 500, protein: 14, carbs: 62, fat: 21, ingredients: [
+            .init(id: "ricecakes", grams: 40), .init(id: "peanutbutter", grams: 40), .init(id: "banana", grams: 120)], easy: false),
+
     ]
 }
 
@@ -263,7 +297,8 @@ extension PlanDish {
         "cheesespaetzle", "chiliconcarne", "tunapasta", "potatoeggpan", "fishmash", "spinachpotato", "chickpeacurry",
         "shake", "cheesebread", "ricepudding", "cocoashake", "tunabread",
         "muesli", "rolljam", "hamegg", "frenchtoast", "pbtoast", "potatosoup", "friedrice", "meatballs", "pastabake",
-        "omelette", "pizzabread", "gnocchitomato", "ricepan", "bananabutter", "hamroll", "berryquark", "eggwrap"
+        "omelette", "pizzabread", "gnocchitomato", "ricepan", "bananabutter", "hamroll", "berryquark", "eggwrap",
+        "milletbowl", "ricepuddingsoy", "lentilcurry", "beanchili", "chickpeapotato", "lentilshepherd", "beanavocadorice", "soyshake", "berrysoyyoghurt", "bananaricecakes"
     ]
 
     /// Ungefähre Zubereitungszeit in Minuten.
@@ -287,7 +322,8 @@ extension PlanDish {
         "ricepudding": 30, "cocoashake": 3, "smoothie": 5, "tunabread": 5,
         "muesli": 3, "rolljam": 3, "hamegg": 10, "frenchtoast": 15, "pbtoast": 3, "potatosoup": 30, "friedrice": 20,
         "pestochicken": 15, "meatballs": 30, "pastabake": 30, "omelette": 10, "pizzabread": 15, "chickenwrap": 20,
-        "gnocchitomato": 15, "ricepan": 25, "bananabutter": 2, "trailmix": 1, "hamroll": 3, "berryquark": 3, "eggwrap": 8
+        "gnocchitomato": 15, "ricepan": 25, "bananabutter": 2, "trailmix": 1, "hamroll": 3, "berryquark": 3, "eggwrap": 8,
+        "milletbowl": 5, "tofuscramble": 20, "soyyoghurtbowl": 3, "ricepuddingsoy": 30, "lentilcurry": 25, "tofuricebowl": 20, "beanchili": 20, "peanutrice": 20, "chickpeapotato": 25, "tofucurry": 20, "lentilshepherd": 45, "beanavocadorice": 20, "soyshake": 3, "hummusveg": 5, "berrysoyyoghurt": 3, "bananaricecakes": 2
     ]
 }
 
@@ -310,7 +346,8 @@ enum ShopArea: Int, CaseIterable {
         switch ingredient {
         case "banana", "berries", "broccoli", "potatoes", "avocado", "carrots", "apple", "peppers": return .produce
         case "bread", "wraps", "rolls": return .bakery
-        case "milk", "cheese", "skyr", "yoghurt", "quark", "butter", "cream", "creamcheese", "eggs", "mozzarella", "gnocchi": return .dairy
+        case "milk", "cheese", "skyr", "yoghurt", "quark", "butter", "cream", "creamcheese", "eggs", "mozzarella", "gnocchi",
+             "soydrink", "tofu", "soyyoghurt", "hummus": return .dairy
         case "chicken", "beef", "salmon", "ham", "sausages": return .meatFish
         case "fishfingers", "spinach", "peas": return .frozen
         default: return .pantry
@@ -357,7 +394,8 @@ extension PlanDish {
         "ricepudding": 4, "cocoashake": 3, "smoothie": 3, "tunabread": 3,
         "muesli": 3, "rolljam": 3, "hamegg": 4, "frenchtoast": 4, "pbtoast": 3, "potatosoup": 5, "friedrice": 4,
         "pestochicken": 4, "meatballs": 5, "pastabake": 4, "omelette": 4, "pizzabread": 4, "chickenwrap": 4,
-        "gnocchitomato": 4, "ricepan": 4, "bananabutter": 3, "trailmix": 3, "hamroll": 3, "berryquark": 3, "eggwrap": 4
+        "gnocchitomato": 4, "ricepan": 4, "bananabutter": 3, "trailmix": 3, "hamroll": 3, "berryquark": 3, "eggwrap": 4,
+        "milletbowl": 4, "tofuscramble": 4, "soyyoghurtbowl": 3, "ricepuddingsoy": 3, "lentilcurry": 4, "tofuricebowl": 4, "beanchili": 4, "peanutrice": 4, "chickpeapotato": 4, "tofucurry": 4, "lentilshepherd": 4, "beanavocadorice": 3, "soyshake": 3, "hummusveg": 3, "berrysoyyoghurt": 3, "bananaricecakes": 3
     ]
 }
 

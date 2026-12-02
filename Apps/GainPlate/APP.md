@@ -141,3 +141,8 @@ teilen“, Zeitraum 2 Wochen, 4 Wochen oder 3 Monate. Eine Seite: Gewicht (von�
 7 Tagen Abstand), Essen getrennt nach „wenig gegessen“ (unter 75 % des Tagesziels), „selbst als unvollständig markiert“
 und „nichts eingetragen“; Schnitt kcal/Eiweiß nur mit Einwilligung im Schutzfall und zahlenarm. Keine Fotos, keine
 Gerichte; wird nur erstellt und geteilt, wenn die Person es antippt.
+
+Gerichte-Vielfalt (2.12.2026, G-43): 16 neue Gerichte ohne Fleisch, Fisch, Milch und Ei (Sojadrink, Tofu, Soja-Joghurt,
+Hirseflocken, Reiswaffeln, Hummus), Nährwerte aus üblichen Werten je 100 g gerechnet. Jetzt 64 Gerichte; nach jedem
+üblichen Ausschluss (vegetarisch, laktosefrei, glutenfrei, nussfrei, ohne Ei, pflanzlich) mindestens 4 je Mahlzeit
+(`Tests/DishVarietyTests.swift`). Vorher: laktosefrei 1 Frühstück, glutenfrei kein Frühstück.
