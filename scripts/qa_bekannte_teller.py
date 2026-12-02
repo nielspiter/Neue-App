@@ -281,6 +281,10 @@ def main():
         wdhn = max([r.get("wdh", 1) for r in alt["roh"]] or [1])
         old = {(r["id"], r.get("wdh", 1)): r for r in alt["roh"]}
     # Wiederholungen nacheinander über den ganzen Satz (nicht dreimal derselbe Teller hintereinander).
+    # Modellvergleich (2.12.2026): nur jeder n-te Einstell-Teller (QA_TELLER_JEDER=2 → 20 von 40, alle drei Teile gemischt).
+    jeder = int(os.environ.get("QA_TELLER_JEDER") or 1)
+    if jeder > 1 and not nach:
+        spec["faelle"] = spec["faelle"][::jeder]
     for wdh, case in [(w, c) for w in range(1, wdhn + 1) for c in spec["faelle"]]:
         if old is not None:
             o = old.get((case["id"], wdh), {})

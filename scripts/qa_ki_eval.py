@@ -208,6 +208,8 @@ def analyze(app_id, image_b64, context):
 def cost_eur(usage):
     if not usage:
         return FALLBACK_CENT / 100
+    if isinstance(usage.get("cost_usd"), (int, float)):  # OpenRouter meldet den abgerechneten Betrag selbst
+        return usage["cost_usd"] * USD_TO_EUR
     return (usage.get("input", 0) * PRICE_IN + usage.get("output", 0) * PRICE_OUT) / 1_000_000 * USD_TO_EUR
 
 

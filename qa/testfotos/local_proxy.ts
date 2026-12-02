@@ -3,7 +3,8 @@
 // Aufruf: node --experimental-strip-types qa/testfotos/local_proxy.ts   (braucht OPENAI_API_KEY)
 import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
-import worker, { type Env } from "../../proxy/src/index.ts";
+import worker, { handleAnalyze, type Env } from "../../proxy/src/index.ts";
+import { OpenRouterProvider } from "./openrouter_provider.ts";
 
 const toml = readFileSync(new URL("../../proxy/wrangler.toml", import.meta.url), "utf8");
 const setting = (name: string) => toml.match(new RegExp(`^${name}\\s*=\\s*"([^"]+)"`, "m"))?.[1] ?? "";
@@ -17,11 +18,29 @@ const env: Env = {
 };
 
 // Token-Zählung für die Kennzahl „Kosten je Auswertung“: Antworten des KI-Dienstes mitlesen (nur Zahlen, keine Inhalte).
-let lastUsage: { input: number; output: number; cached: number; reasoning: number; model: string } | null = null;
+let lastUsage: { input: number; output: number; cached: number; reasoning: number; model: string; cost_usd?: number } | null = null;
 const originalFetch = globalThis.fetch;
 globalThis.fetch = async (input: any, init?: any) => {
   const response = await originalFetch(input, init);
   const url = typeof input === "string" ? input : input?.url ?? String(input);
+  if (url.includes("openrouter.ai/api/v1/chat") && response.ok) {
+    try {
+      const u = (await response.clone().json())?.usage;
+      if (u) {
+        lastUsage = {
+          input: u.prompt_tokens ?? 0,
+          output: u.completion_tokens ?? 0,
+          cached: u.prompt_tokens_details?.cached_tokens ?? 0,
+          reasoning: u.completion_tokens_details?.reasoning_tokens ?? 0,
+          model: process.env.OPENAI_MODEL ?? "",
+          // Abgerechneter Betrag in US-Dollar, falls OpenRouter ihn mitschickt (dann zählt er statt der Preisliste).
+          ...(typeof u.cost === "number" ? { cost_usd: u.cost } : {}),
+        };
+      }
+    } catch {
+      // keine JSON-Antwort, nichts zu zählen
+    }
+  }
   if (url.includes("api.openai.com") && response.ok) {
     try {
       const data = await response.clone().json();
@@ -53,7 +72,11 @@ createServer(async (req, res) => {
     body: req.method === "GET" || req.method === "HEAD" ? undefined : body,
   });
   lastUsage = null;
-  const response = await worker.fetch(request, env);
+  // Modellvergleich über OpenRouter (QA_ANBIETER=openrouter): gleiche Rezepte und Prüfungen, nur anderer Anbieter.
+  const response =
+    process.env.QA_ANBIETER === "openrouter" && req.url?.startsWith("/v1/analyze")
+      ? await handleAnalyze(request, env, new OpenRouterProvider(process.env.OPENROUTER_API_KEY ?? "", env.OPENAI_MODEL))
+      : await worker.fetch(request, env);
   const headers = Object.fromEntries(response.headers);
   if (lastUsage) headers["x-qa-usage"] = JSON.stringify(lastUsage);
   res.writeHead(response.status, headers);

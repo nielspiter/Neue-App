@@ -26,9 +26,13 @@ on:
         required: false
         default: ""
       teller_satz:
-        description: "Nur mit „teller“: einstellen (40 öffentliche Teller) oder wertung (20 frische Teller, G-15 Fassung d)"
+        description: "Nur mit „teller“: einstellen (40 öffentliche Teller), wertung (20 frische Teller, G-15 Fassung d) oder vergleich (jeder 2. Einstell-Teller, für Modellvergleiche)"
         required: false
         default: "einstellen"
+      anbieter:
+        description: "openai (Standard) oder openrouter (Modellvergleich günstiger Modelle; braucht Secret OPENROUTER_API_KEY, Modell z. B. google/gemini-2.5-flash-lite)"
+        required: false
+        default: "openai"
   push:
     branches:
       - claude/project-thread-hebc7k
@@ -54,6 +58,7 @@ jobs:
     timeout-minutes: 100
     env:
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
       QA_FOTO_CACHE: /home/runner/.qa-fotos
       QA_MAX_MIN: "80"
     steps:
@@ -72,8 +77,11 @@ jobs:
         env:
           MODEL: ${{ github.event.inputs.model }}
           STAND: ${{ github.event.inputs.rezept_stand }}
+          ANBIETER: ${{ github.event.inputs.anbieter || 'openai' }}
+          INPUT: ${{ github.event.inputs.recipes }}
         run: |
-          [ -n "$OPENAI_API_KEY" ] || { echo "::error::Secret OPENAI_API_KEY fehlt"; exit 1; }
+          [ "$ANBIETER" = openrouter ] || [ -n "$OPENAI_API_KEY" ] || { echo "::error::Secret OPENAI_API_KEY fehlt"; exit 1; }
+          case "$ANBIETER" in openai|openrouter) ;; *) echo "::error::anbieter muss openai oder openrouter sein"; exit 1 ;; esac
           # Rezept-Stand eines anderen Commits (G-15-Hebel einzeln messen); wird nicht eingecheckt.
           if [ -n "$STAND" ]; then
             echo "$STAND" | grep -Eq '^[0-9a-f]{7,40}$' || { echo "::error::rezept_stand ist kein Commit"; exit 1; }
@@ -84,7 +92,18 @@ jobs:
           npm run registry
           # Modell für diesen Lauf (Nr. 36 d: Abschlusstest mit dem Veröffentlichungs-Modell). Preise je 1 Mio. Tokens
           # in US-Dollar für die Kostenbremse (Quelle: scripts/qa_modellvergleich.py).
-          if [ -n "$MODEL" ]; then
+          if [ "$ANBIETER" = openrouter ]; then
+            # Modellvergleich (Niels 2.12.2026): nur von Hand, nur Teller, Modell muss bei OpenRouter Bilder und festes JSON können.
+            [ "$INPUT" = teller ] || { echo "::error::openrouter nur mit recipes=teller"; exit 1; }
+            [ -n "$OPENROUTER_API_KEY" ] || { echo "::error::Secret OPENROUTER_API_KEY fehlt"; exit 1; }
+            echo "$MODEL" | grep -Eq '^[A-Za-z0-9._:/-]{3,100}$' || { echo "::error::Modellname ungültig"; exit 1; }
+            preis=$(node --experimental-strip-types ../qa/testfotos/openrouter_provider.ts pruefen "$MODEL") || { echo "::error::$MODEL nicht nutzbar: $preis"; exit 1; }
+            pin=$(echo "$preis" | python3 -c "import json,sys;print(json.load(sys.stdin)['preis']['in'])")
+            pout=$(echo "$preis" | python3 -c "import json,sys;print(json.load(sys.stdin)['preis']['out'])")
+            export OPENAI_MODEL="$MODEL" QA_ANBIETER=openrouter
+            { echo "QA_MODELL=$MODEL"; echo "QA_PRICE_IN_PER_M=$pin"; echo "QA_PRICE_OUT_PER_M=$pout"; } >> "$GITHUB_ENV"
+            echo "Modell für diesen Lauf: $MODEL über OpenRouter (Listenpreis $pin / $pout USD je 1 Mio. Tokens)" | tee -a "$GITHUB_STEP_SUMMARY"
+          elif [ -n "$MODEL" ]; then
             echo "$MODEL" | grep -Eq '^[A-Za-z0-9._:-]{1,80}$' || { echo "::error::Modellname ungültig"; exit 1; }
             case "$MODEL" in
               gpt-5.4-mini) pin=0.75; pout=4.50 ;;
@@ -168,6 +187,7 @@ jobs:
           case "$TELLER_SATZ" in
             einstellen) muster='qa/testfotos/bekannte_teller_*.json' ;;
             wertung) muster='qa/testfotos/wertung_teller_*.json' ;;
+            vergleich) muster='qa/testfotos/bekannte_teller_*.json'; export QA_TELLER_JEDER=2 ;;
             *) echo "::error::teller_satz muss einstellen oder wertung sein"; exit 1 ;;
           esac
           for f in $muster; do python3 scripts/qa_bekannte_teller.py "$f"; done
