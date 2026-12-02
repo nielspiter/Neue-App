@@ -5,25 +5,22 @@ import PhotoCore
 enum Recipe {
     static let appID = "gainplate"
 
-    static let theme = Theme(
-        accent: Color(hex: 0xFF5A1F),
-        accentSecondary: Color(hex: 0xFFA41B),
+    /// Strenge Gestaltung (Etappe 2, `docs/design/PREMIUM_LEITFADEN.md`): Systemschrift, eine Akzentfarbe ohne Verlauf
+    /// und ohne Leuchten, Karten 16 ohne Schatten, Tasten 12, ruhige Menüleiste (aktiver Reiter dunkel, Foto-Knopf als
+    /// ruhige Taste in der Mitte), ruhiger Analyse-Moment und ruhige Bezahlseite (Preis, Abbuchungstag, was gratis bleibt).
+    /// Das Orange ist dunkler als früher (0xFF5A1F), damit weiße Schrift darauf 4,5:1 Kontrast hat. Weitere Regeln der
+    /// App (Nährwert-Farben, vier Textrollen, Raster): `Sources/Design/GPStyle.swift`.
+    static let theme = Theme.premium(
+        accent: Color(hex: GPColor.accentHex),
         onAccent: .white,
-        fontDesign: .rounded,
-        cornerRadius: 24,
         scanSymbol: "camera.fill",
-        surface: .filled,
-        buttonShape: .capsule,
-        buttonFill: .gradient,
-        backdrop: .grouped,
-        headingWeight: .bold,
         layout: LayoutVariants(
-            shell: .dock,
+            shell: .quiet,
             onboardingProgress: .bar,
             onboardingOptions: .rows,
             entry: .planThenMain,
-            paywall: .timeline,
-            discovery: .beam,
+            paywall: .calm,
+            discovery: .calm,
             captureFrame: .corners,
             roadmap: .timeline,
             consent: .cards,

@@ -60,13 +60,13 @@ struct TextEntrySection: View {
                 }
             if !core.hasAIConsent {
                 // Ein Satz vor dem Knopf, der Rest auf Wunsch (Urteil Runde 1, Punkt 8); nichts geht ohne Tipp hinaus.
-                Text(T("text.consent.short")).font(.footnote).foregroundStyle(.secondary)
+                Text(T("text.consent.short")).font(GPText.caption.font).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 DisclosureGroup(T("text.consent.more")) {
-                    Text(T("kern.consent.details")).font(.footnote).foregroundStyle(.secondary)
+                    Text(T("kern.consent.details")).font(GPText.caption.font).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                .font(.footnote)
+                .font(GPText.caption.font)
             }
             Button {
                 Task { await estimate() }
@@ -80,9 +80,9 @@ struct TextEntrySection: View {
 
             if failed {
                 // Kein Netz oder Zeitüberschreitung: nichts gezählt, nichts eingetragen; „Schätzen“ geht erneut.
-                Text(T("text.error")).font(.footnote).foregroundStyle(.secondary)
+                Text(T("text.error")).font(GPText.caption.font).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
-                Text(T("rob.error.notCounted")).font(.footnote).foregroundStyle(.secondary)
+                Text(T("rob.error.notCounted")).font(GPText.caption.font).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 if let onWay {
                     Button {
@@ -96,7 +96,7 @@ struct TextEntrySection: View {
                 if result.isFood {
                     resultRow(result)
                 } else {
-                    Text((link ? T("rlink.notFood") : T("text.notFood"))).font(.footnote).foregroundStyle(.secondary)
+                    Text((link ? T("rlink.notFood") : T("text.notFood"))).font(GPText.caption.font).foregroundStyle(.secondary)
                 }
             }
         } header: {
@@ -133,34 +133,34 @@ struct TextEntrySection: View {
     @ViewBuilder
     private func resultRow(_ r: MealAnalysis) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(r.mealName).font(theme.font(.headline, weight: .semibold))
+            Text(r.mealName).font(GPText.section.font)
             // Eine Zahl mit „ca.“ wie nach einem Foto (Entscheidung Niels 2.12.2026); die Spanne geht intern mit ins
             // Tagebuch. Keine Stufe, bei „niedrig“ der Hinweis „Sehr grobe Schätzung“.
             let plate: PlateSpan = MealEstimate.plateSpan(for: r)
             let kcalPart: String = ApproxDisplay.kcalText(MealEstimate.rounded(r.total.kcal))
             let proteinPart: String = ApproxDisplay.gramsText(r.total.protein)
             Text("\(kcalPart) · \(proteinPart) \(T("macro.proteinShort"))")
-                .font(.subheadline.weight(.semibold).monospacedDigit())
+                .font(GPText.section.font.monospacedDigit())
             if ApproxDisplay.isVeryRough(plate.shown) {
                 Label(T("one.rough"), systemImage: "exclamationmark.circle")
-                    .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                    .font(GPText.caption.font).foregroundStyle(.secondary)
             }
             if !r.confidenceReason.isEmpty {
-                Text(r.confidenceReason).font(.caption).foregroundStyle(.secondary)
+                Text(r.confidenceReason).font(GPText.caption.font).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Text(ApproxDisplay.textHint).font(.caption).foregroundStyle(.secondary)
+            Text(ApproxDisplay.textHint).font(GPText.caption.font).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             Label(T("origin.short.textEstimate"), systemImage: "sparkles")
-                .font(.caption).foregroundStyle(.secondary)
+                .font(GPText.caption.font).foregroundStyle(.secondary)
             if !r.items.isEmpty {
                 Text(r.items.map { "\($0.name) (\($0.grams.whole) g)" }.joined(separator: ", "))
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(GPText.caption.font).foregroundStyle(.secondary)
             }
             if !r.note.isEmpty {
-                Text(r.note).font(.caption).foregroundStyle(.secondary)
+                Text(r.note).font(GPText.caption.font).foregroundStyle(.secondary)
             }
-            Text((link ? T("rlink.check") : T("text.check"))).font(.caption).foregroundStyle(.secondary)
+            Text((link ? T("rlink.check") : T("text.check"))).font(GPText.caption.font).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
         Button(BookingLabel.confirm(booking, fallback: T("quick.add"))) { onAdd(r, trimmed) }

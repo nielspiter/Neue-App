@@ -62,18 +62,18 @@ struct PlanRevealView: View {
                     .font(theme.font(.title3))
                     .foregroundStyle(.secondary)
 
-                Card(padding: 20) {
+                Card(padding: GPSpace.outer) {
                     VStack(alignment: .leading, spacing: 6) {
                         Text(T("plan.daily")).font(.system(.subheadline, weight: .semibold)).foregroundStyle(.secondary)
                         HStack(alignment: .firstTextBaseline, spacing: 6) {
-                            CountUp(plan.kcalTarget, font: .system(size: 56, weight: .heavy, design: theme.fontDesign))
-                                .foregroundStyle(theme.gradient)
+                            CountUp(plan.kcalTarget, font: .system(size: 56, weight: .bold))
+                                .foregroundStyle(.primary)
                             Text("kcal").font(theme.font(.title3, weight: .semibold)).foregroundStyle(.secondary)
                         }
                         HStack(spacing: 10) {
-                            StatTile(value: "\(plan.proteinTarget.whole) g", label: T("macro.protein"), systemImage: "bolt.fill")
-                            StatTile(value: "\(plan.carbsTarget.whole) g", label: T("macro.carbs"), systemImage: "leaf.fill")
-                            StatTile(value: "\(plan.fatTarget.whole) g", label: T("macro.fat"), systemImage: "drop.fill")
+                            GPMacroTile(nutrient: .protein, value: "\(plan.proteinTarget.whole) g")
+                            GPMacroTile(nutrient: .carbs, value: "\(plan.carbsTarget.whole) g")
+                            GPMacroTile(nutrient: .fat, value: "\(plan.fatTarget.whole) g")
                         }
                         SourceNote(.calculated, source: T("plan.source"))
                             .padding(.top, 4)
@@ -88,7 +88,7 @@ struct PlanRevealView: View {
                     }
                 }
 
-                Card {
+                Card(padding: GPSpace.outer) {
                     VStack(alignment: .leading, spacing: 10) {
                         Text(T("plan.path", plan.weeklyGainKg.formatted(.number.precision(.fractionLength(0...2)))))
                             .font(.system(.subheadline, weight: .semibold))
@@ -105,7 +105,7 @@ struct PlanRevealView: View {
                                     Text("\(plan.targetWeight.oneDecimal) kg").font(.caption.weight(.bold))
                                 }
                         }
-                        .foregroundStyle(theme.gradient)
+                        .foregroundStyle(GPData.weight)
                         .chartYScale(domain: .automatic(includesZero: false))
                         .frame(height: 140)
                         Text(T("plan.weeks", plan.weeksToGoal)).font(.footnote).foregroundStyle(.secondary)
@@ -152,7 +152,7 @@ struct SafetyCard: View {
     @State private var showHelp = false
 
     var body: some View {
-        Card {
+        Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 10) {
                 Label(T("safety.title"), systemImage: "heart.fill")
                     .font(theme.font(.headline, weight: .bold))

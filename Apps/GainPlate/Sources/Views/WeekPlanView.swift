@@ -154,7 +154,7 @@ struct WeekPlanView: View {
         let day = plan.days[index]
         let isToday = index == todayIndex
         daySelector(plan, selected: index, today: todayIndex)
-        Card {
+        Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .firstTextBaseline) {
                     Text(day.date.formatted(.dateTime.weekday(.wide).day().month()))
@@ -178,7 +178,7 @@ struct WeekPlanView: View {
             }
         }
         missingSlotsCard
-        Card {
+        Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 10) {
                 ForEach(day.dishes) { dish in
                     dishRow(dish, day: day, dayIndex: index, isToday: isToday, plan: plan)
@@ -217,7 +217,7 @@ struct WeekPlanView: View {
             let slots: String = missing.map { PlanText.slotTitle($0) }.joined(separator: ", ")
             let saved: Set<FoodExclusion> = FoodExclusion.saved
             let reasons: String = FoodExclusion.allCases.filter { saved.contains($0) }.map(\.title).joined(separator: ", ")
-            Card {
+            Card(padding: GPSpace.outer) {
                 VStack(alignment: .leading, spacing: 10) {
                     Label(T("plan3.fix.noDish.title", slots), systemImage: "info.circle")
                         .font(.subheadline.weight(.semibold))
@@ -400,7 +400,7 @@ struct WeekPlanView: View {
     }
 
     private func shoppingCard(_ items: [WeekPlan.ShoppingItem], checked: Set<String>, plan: WeekPlan) -> some View {
-        Card {
+        Card(padding: GPSpace.outer) {
             VStack(spacing: 0) {
                 ForEach(items) { item in
                     Button {

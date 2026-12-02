@@ -70,7 +70,7 @@ struct RecipeListSection: View {
                 }
             }
             if list.isEmpty {
-                Card {
+                Card(padding: GPSpace.outer) {
                     EmptyStateView(systemImage: "magnifyingglass", title: T("recipes.empty.title"), message: T("recipes.empty.body"))
                 }
             }
@@ -175,7 +175,7 @@ struct RecipeDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 header
-                Card {
+                Card(padding: GPSpace.outer) {
                     VStack(alignment: .leading, spacing: 10) {
                         Text(route.forGoal ? T("recipe.portionGoal") : (route.factor == 1 ? T("dish.perPortion") : T("recipe.portionPlan")))
                             .font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
@@ -183,7 +183,7 @@ struct RecipeDetailView: View {
                                      carbs: dish.carbs * route.factor, fat: dish.fat * route.factor)
                     }
                 }
-                Card {
+                Card(padding: GPSpace.outer) {
                     VStack(alignment: .leading, spacing: 8) {
                         Text(T("dish.items")).font(theme.font(.headline, weight: .semibold))
                             .accessibilityAddTraits(.isHeader)
@@ -199,7 +199,7 @@ struct RecipeDetailView: View {
                         Text(T("recipe.spices")).font(.caption).foregroundStyle(.secondary)
                     }
                 }
-                Card {
+                Card(padding: GPSpace.outer) {
                     VStack(alignment: .leading, spacing: 12) {
                         Text(T("recipe.steps")).font(theme.font(.headline, weight: .semibold))
                             .accessibilityAddTraits(.isHeader)

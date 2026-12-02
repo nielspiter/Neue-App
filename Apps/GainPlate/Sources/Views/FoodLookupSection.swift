@@ -42,7 +42,7 @@ struct FoodLookupSection: View {
                     showScanner = true
                 } label: {
                     Label(T("food.scan"), systemImage: "barcode.viewfinder")
-                        .font(.body.weight(.semibold))
+                        .font(GPText.section.font)
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
                 .buttonStyle(.borderedProminent)
@@ -81,14 +81,14 @@ struct FoodLookupSection: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(product.name).foregroundStyle(.primary).lineLimit(2)
                             if !product.brand.isEmpty {
-                                Text(product.brand).font(.caption).foregroundStyle(.secondary)
+                                Text(product.brand).font(GPText.caption.font).foregroundStyle(.secondary)
                             }
                         }
                         Spacer()
                         Text(product.unit == .milliliters
                              ? T("food.per100ml", Int(product.kcal100), Int(product.protein100.rounded()))
                              : T("food.per100", Int(product.kcal100), Int(product.protein100.rounded())))
-                            .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
+                            .font(GPText.caption.font.monospacedDigit()).foregroundStyle(.secondary)
                             .multilineTextAlignment(.trailing)
                     }
                     .contentShape(Rectangle())
@@ -119,7 +119,7 @@ struct FoodLookupSection: View {
                     ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { showLabelScanner = false } }
                 }
                 .safeAreaInset(edge: .bottom) {
-                    Text(T("label.hint")).font(.footnote).padding(12)
+                    Text(T("label.hint")).font(GPText.caption.font).padding(12)
                         .frame(maxWidth: .infinity)
                         .background(.regularMaterial)
                 }
@@ -150,7 +150,7 @@ struct FoodLookupSection: View {
     }
 
     private func hint(_ text: String) -> some View {
-        Text(text).font(.footnote).foregroundStyle(.secondary)
+        Text(text).font(GPText.caption.font).foregroundStyle(.secondary)
     }
 
     private func search() async {
@@ -227,7 +227,7 @@ struct PortionSheet: View {
                     Section { BookingHeader() }
                 }
                 Section {
-                    Text(product.displayName).font(theme.font(.headline, weight: .semibold))
+                    Text(product.displayName).font(GPText.section.font)
                     HStack {
                         Text(T("food.amount"))
                         Spacer()
@@ -248,7 +248,7 @@ struct PortionSheet: View {
                     // Was gebucht wird, in einer Zeile: Menge und Werte stimmen mit dem Tagebuch überein.
                     if let grams, grams > 0 {
                         Text(T("food.books", product.amountText(grams), Int(amount.kcal), Int(amount.protein)))
-                            .font(.footnote).foregroundStyle(.secondary)
+                            .font(GPText.caption.font).foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 } footer: {
@@ -256,8 +256,8 @@ struct PortionSheet: View {
                 }
                 Section {
                     HStack(spacing: 10) {
-                        StatTile(value: "\(Int(amount.kcal))", label: "kcal", systemImage: "flame.fill")
-                        StatTile(value: "\(Int(amount.protein)) g", label: T("macro.protein"), systemImage: "bolt.fill")
+                        GPMacroTile(nutrient: .kcal, value: "\(Int(amount.kcal)) kcal")
+                        GPMacroTile(nutrient: .protein, value: "\(Int(amount.protein)) g")
                     }
                     .listRowBackground(Color.clear)
                 }
@@ -314,7 +314,7 @@ struct PortionSheet: View {
         Section {
             if product.isUserCorrected {
                 Label(T("pcorr.mark"), systemImage: "pencil.circle")
-                    .font(.subheadline)
+                    .font(GPText.body.font)
                     .foregroundStyle(.secondary)
             }
             Button {
@@ -375,7 +375,7 @@ struct PortionSheet: View {
         Button(title) { grams = value }
             .buttonStyle(.bordered)
             .tint(grams == value ? theme.accent : .secondary)
-            .font(.subheadline)
+            .font(GPText.body.font)
     }
 }
 
@@ -411,7 +411,7 @@ struct TorchButton: View {
             } label: {
                 Label(on ? T("plan3.fix.torch.off") : T("plan3.fix.torch.on"),
                       systemImage: on ? "flashlight.on.fill" : "flashlight.off.fill")
-                    .font(.subheadline.weight(.semibold))
+                    .font(GPText.section.font)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 8)
                     .background(.regularMaterial, in: Capsule())

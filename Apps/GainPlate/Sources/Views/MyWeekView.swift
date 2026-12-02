@@ -64,7 +64,7 @@ struct MyWeekView: View {
                     .pickerStyle(.segmented)
                 }
                 if showsNumbers {
-                    Card(padding: 16) {
+                    Card(padding: GPSpace.outer) {
                         switch shownPage {
                         case .week: weekPage
                         case .balance: BalanceSummaryView(meals: meals, plan: plan)
@@ -78,7 +78,7 @@ struct MyWeekView: View {
                     TabRouter.shared.requestedTab = TabRouter.progressTab
                     Haptics.tap()
                 } label: {
-                    Card(padding: 14) {
+                    Card(padding: GPSpace.outer) {
                         HStack {
                             PurposeRow(title: T("casc3.week.history"), purpose: T("casc3.week.history.d"),
                                        systemImage: "chart.xyaxis.line")
@@ -107,12 +107,7 @@ struct MyWeekView: View {
     }
 
     private func color(_ nutrient: WeekBars.Nutrient) -> Color {
-        switch nutrient {
-        case .kcal: return theme.accent
-        case .protein: return theme.accentSecondary
-        case .carbs: return .blue.opacity(0.7)
-        case .fat: return .purple.opacity(0.7)
-        }
+        GPNutrient(nutrient).color
     }
 
     private var weekPage: some View {
@@ -137,11 +132,11 @@ struct MyWeekView: View {
                 .fixedSize(horizontal: true, vertical: false)
             }
             Text(T("casc3.week.tapHint"))
-                .font(.caption)
+                .font(GPText.caption.font)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             if let day = bars.days.first(where: \.isSelected), day.hasEstimates {
-                Text(T("dash.week.approxNote")).font(.caption2).foregroundStyle(.secondary)
+                Text(T("dash.week.approxNote")).font(GPText.caption.font).foregroundStyle(.secondary)
             }
         }
     }
@@ -159,7 +154,7 @@ struct MyWeekView: View {
             Spacer(minLength: 4)
             Text(T("insight.dates", first.formatted(.dateTime.day().month(.abbreviated)),
                    last.formatted(.dateTime.day().month(.abbreviated))))
-                .font(.subheadline.weight(.semibold))
+                .font(GPText.section.font)
                 .monospacedDigit()
             Spacer(minLength: 4)
             Button { shiftWeek(1) } label: {
@@ -194,7 +189,7 @@ struct MyWeekView: View {
                     .font(.caption2.weight(d.isSelected ? .bold : .regular))
                     .foregroundStyle(d.isFuture ? .tertiary : .secondary)
                 // Tag mit Schätzungen: „ca.“ unter dem Buchstaben.
-                Text(d.hasEstimates ? T("one.short") : " ").font(.caption2).foregroundStyle(.secondary)
+                Text(d.hasEstimates ? T("one.short") : " ").font(GPText.caption.font).foregroundStyle(.secondary)
             }
             .padding(.vertical, 6)
             .frame(maxWidth: .infinity)
@@ -256,8 +251,8 @@ struct MyWeekView: View {
             of = sideDetail(value: totals.fat, target: targets.fat ?? 0, unit: " g", approx: estimates, step: estimates ? 5 : 1)
         }
         return VStack(alignment: .leading, spacing: 0) {
-            Text(value).font(.caption.weight(.semibold).monospacedDigit()).lineLimit(1)
-            Text(of).font(.caption2.monospacedDigit()).foregroundStyle(.secondary).lineLimit(1)
+            Text(value).font(GPText.caption.font.monospacedDigit()).lineLimit(1)
+            Text(of).font(GPText.caption.font.monospacedDigit()).foregroundStyle(.secondary).lineLimit(1)
         }
         .minimumScaleFactor(0.7)
     }
@@ -304,27 +299,27 @@ struct BalanceSummaryView: View {
             }
             .pickerStyle(.segmented)
             if s.loggedDays == 0 {
-                Text(T("period.empty")).font(.subheadline).foregroundStyle(.secondary)
+                Text(T("period.empty")).font(GPText.body.font).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(T("dash.balance.avg")).font(.caption).foregroundStyle(.secondary)
+                    Text(T("dash.balance.avg")).font(GPText.caption.font).foregroundStyle(.secondary)
                     // Schnitt immer mit „ca.“ und auf 50 kcal gerundet (PeriodSummary.roundedAvgKcal).
                     Text(T("one.kcal", s.roundedAvgKcal.whole))
-                        .font(theme.font(.title2, weight: .bold)).monospacedDigit()
+                        .font(GPText.title.font).monospacedDigit()
                     Text(s.loggedDays == 1 ? T("period.basis.one") : T("period.basis", s.loggedDays))
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(GPText.caption.font).foregroundStyle(.secondary)
                 }
                 if s.comparesWithTarget, s.avgTarget > 0 {
                     balanceBar(avg: s.roundedAvgKcal, target: s.avgTarget)
                     Text(T("period.ofTarget", s.avgTarget.whole) + " · " + T("dash.balance.reached", s.reachedDays, s.loggedDays))
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(GPText.caption.font).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 } else {
-                    Text(T("dash.balance.few")).font(.caption).foregroundStyle(.secondary)
+                    Text(T("dash.balance.few")).font(GPText.caption.font).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                Text(T("dash.balance.note")).font(.caption2).foregroundStyle(.secondary)
+                Text(T("dash.balance.note")).font(GPText.caption.font).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -339,7 +334,7 @@ struct BalanceSummaryView: View {
             let lineX = min(w * target / max(scale, 1), w - 2)
             ZStack(alignment: .leading) {
                 Capsule().fill(Color.secondary.opacity(0.14))
-                Capsule().fill(theme.accent).frame(width: fillWidth)
+                Capsule().fill(GPNutrient.kcal.color).frame(width: fillWidth)
                 Rectangle().fill(Color.primary).frame(width: 2, height: 18)
                     .offset(x: lineX)
             }

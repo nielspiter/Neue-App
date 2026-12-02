@@ -16,7 +16,7 @@ struct MeasuresCard: View {
     private var showsChanges: Bool { Protection.showsBodyChanges(plan: planStore.plan) }
 
     var body: some View {
-        Card {
+        Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 12) {
                 BodyCardHeader(title: T("measure.title"), systemImage: "ruler", purpose: T("bodyx.measure.purpose"),
                                trailing: measures.last?.date.formatted(date: .abbreviated, time: .omitted))

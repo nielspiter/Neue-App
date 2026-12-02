@@ -23,7 +23,7 @@ struct ProgressScreen: View {
         NavigationStack(path: $path) {
             ScrollViewReader { reader in
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 16) {
+                    VStack(alignment: .leading, spacing: GPSpace.section) {
                         PurposeHeader(text: T("casc3.prog.purpose"))
                         WeightHeaderCard()
                         WeeklyCheckCard()
@@ -37,8 +37,9 @@ struct ProgressScreen: View {
                         }
                         groups.id("groups")
                     }
-                    .padding(.horizontal, 20)
-                    .padding(.bottom, 24)
+                    .padding(.horizontal, GPSpace.outer)
+                    .padding(.top, GPSpace.tight)
+                    .padding(.bottom, GPSpace.section)
                 }
                 .onAppear {
                     applyScreenshotState()
@@ -56,16 +57,20 @@ struct ProgressScreen: View {
 
     /// Weitere Auswertungen: wenige Gruppen, jede mit Zweck-Zeile und was drin ist.
     private var groups: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            SectionHeader(T("casc3.prog.more"))
-            ForEach(ProgressArea.groups(for: gate)) { area in
+        let areas: [ProgressArea] = ProgressArea.groups(for: gate)
+        return VStack(alignment: .leading, spacing: GPSpace.tight) {
+            GPSectionTitle(T("casc3.prog.more"))
+            // Gruppierte Liste (Etappe 2): eine Fläche, Zeilen mit Trennlinien.
+            VStack(spacing: 0) {
+            ForEach(Array(areas.enumerated()), id: \.offset) { index, area in
+                if index > 0 { GroupedDivider() }
                 NavigationLink(value: area) {
-                    Card(padding: 14) {
-                        HStack(spacing: 12) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        HStack(spacing: GPSpace.row) {
                             VStack(alignment: .leading, spacing: 4) {
                                 PurposeRow(title: area.title, purpose: area.purpose, systemImage: area.systemImage)
                                 Text(area.contents)
-                                    .font(.caption)
+                                    .font(GPText.caption.font)
                                     .foregroundStyle(.secondary)
                                     .fixedSize(horizontal: false, vertical: true)
                                     .padding(.leading, 38)
@@ -75,9 +80,14 @@ struct ProgressScreen: View {
                                 .foregroundStyle(.tertiary)
                         }
                     }
+                    .padding(.horizontal, GPSpace.outer)
+                    .padding(.vertical, GPSpace.row)
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
             }
+            }
+            .background(Color.cardBackground, in: RoundedRectangle(cornerRadius: GPRadius.card, style: .continuous))
         }
     }
 
@@ -193,11 +203,11 @@ struct WeightEntrySheet: View {
                 .foregroundStyle(.secondary)
                 .accessibilityHidden(true)
             Text(T("prot4.weigh.saved", date.formatted(date: .abbreviated, time: .omitted)))
-                .font(.headline)
+                .font(GPText.section.font)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
             Text(T("prot4.weigh.saved.d"))
-                .font(.footnote)
+                .font(GPText.caption.font)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
@@ -208,7 +218,7 @@ struct WeightEntrySheet: View {
             }
             .buttonStyle(.primary)
             Button(T("prot4.weigh.done")) { dismiss() }
-                .font(.subheadline.weight(.semibold))
+                .font(GPText.section.font)
                 .frame(minHeight: 44)
             Spacer()
         }
@@ -226,19 +236,19 @@ struct WeightEntrySheet: View {
                 }
                 HStack(spacing: 18) {
                     stepper("minus", -0.1)
-                    Slider(value: $kg, in: 35...200, step: 0.1).tint(theme.accent)
+                    Slider(value: $kg, in: 35...200, step: 0.1).tint(Color.primary)
                     stepper("plus", 0.1)
                 }
                 VStack(alignment: .leading, spacing: 4) {
                     DatePicker(T("weight.date"), selection: $date, in: ...Date(), displayedComponents: .date)
                     // Wochentag und „vorgestern“ direkt am Datum (Urteil Aufgaben-1, Aufgabe c).
                     Text(TaskDays.chosenText(date))
-                        .font(.footnote)
+                        .font(GPText.caption.font)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if HealthReader.isAvailable { healthButton }
-                Text(T("weight.hint")).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                Text(T("weight.hint")).font(GPText.caption.font).foregroundStyle(.secondary).multilineTextAlignment(.center)
                 Spacer()
                 Button(T("common.save")) {
                     let value = (kg * 10).rounded() / 10
@@ -262,7 +272,7 @@ struct WeightEntrySheet: View {
                         Haptics.success()
                         dismiss()
                     }
-                    .font(.subheadline.weight(.semibold))
+                    .font(GPText.section.font)
                     .frame(minHeight: 44)
                 }
             }
@@ -282,7 +292,7 @@ struct WeightEntrySheet: View {
             .buttonStyle(.bordered)
             .disabled(readingHealth)
             if let healthNote {
-                Text(healthNote).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                Text(healthNote).font(GPText.caption.font).foregroundStyle(.secondary).multilineTextAlignment(.center)
             }
         }
     }
@@ -308,8 +318,8 @@ struct WeightEntrySheet: View {
             Image(systemName: symbol)
                 .font(.title3.weight(.bold))
                 .frame(width: 46, height: 46)
-                .background(theme.accent.opacity(0.12), in: Circle())
-                .foregroundStyle(theme.accent)
+                .background(Color(uiColor: .tertiarySystemFill), in: Circle())
+                .foregroundStyle(.primary)
         }
         .buttonRepeatBehavior(.enabled)
     }
