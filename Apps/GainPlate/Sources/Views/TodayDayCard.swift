@@ -125,9 +125,10 @@ struct TodayDayCard: View {
                     ProgressRing(progress: totals.protein / max(targets.protein, 1), lineWidth: 8,
                                  color: GPNutrient.protein.color)
                         .padding(22)
+                    // Nur der freie Innenraum des Eiweiß-Rings (132 − 2 × (22 + 8) = 72 pt): nichts läuft über die Ringe.
                     ringCenter(totals: totals, estimates: estimates)
-                        .padding(.horizontal, 20)
-                        .minimumScaleFactor(0.6)
+                        .frame(width: 66, height: 66)
+                        .minimumScaleFactor(0.5)
                 }
                 .frame(width: 132, height: 132)
 
@@ -164,29 +165,34 @@ struct TodayDayCard: View {
                                            step: estimates ? 100 : 50)
             switch rest {
             case .open(let value):
-                VStack(spacing: 0) {
-                    Text(estimates ? ApproxDisplay.kcalNumber(value) : value.whole)
-                        .font(GPText.title.font)
-                        .monospacedDigit()
-                        .contentTransition(.numericText())
-                    Text(T("dash.kcalOpen")).font(GPText.caption.font).foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
-                }
+                ringNumber(value, estimates: estimates, caption: T("dash.kcalOpen"))
             case .likely:
                 doneCenter(icon: "checkmark.seal", text: T("dash.likely"))
             case .reached:
                 doneCenter(icon: "checkmark.seal.fill", text: T("dash.reached"))
             }
         } else {
-            VStack(spacing: 0) {
-                // Ring zeigt, was gegessen ist; Schätzungen mit „ca.“, gerundet.
-                Text(estimates ? ApproxDisplay.kcalNumber(totals.kcal) : totals.kcal.whole)
-                    .font(GPText.title.font)
-                    .monospacedDigit()
-                    .contentTransition(.numericText())
-                Text(T("today.kcalOf", targets.kcal.whole)).font(GPText.caption.font).foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
+            // Ring zeigt, was gegessen ist; Schätzungen mit „ca.“, gerundet. Das Ziel steht in der Zeile daneben.
+            ringNumber(totals.kcal, estimates: estimates, caption: T("today.kcalEaten"))
+                .accessibilityLabel(T("today.kcalOf", targets.kcal.whole))
+        }
+    }
+
+    /// Zahl im Ring: „ca.“ klein darüber, die Zahl einzeilig, darunter ein kurzes Wort. Passt in den Innenraum.
+    private func ringNumber(_ value: Double, estimates: Bool, caption: String) -> some View {
+        let number: String = estimates ? ApproxDisplay.kcal(value).whole : value.whole
+        return VStack(spacing: 0) {
+            if estimates {
+                Text(T("one.ca.word")).font(GPText.caption.font).foregroundStyle(.secondary)
             }
+            Text(number)
+                .font(GPText.title.font)
+                .monospacedDigit()
+                .lineLimit(1)
+                .contentTransition(.numericText())
+            Text(caption).font(GPText.caption.font).foregroundStyle(.secondary)
+                .lineLimit(2)
+                .multilineTextAlignment(.center)
         }
     }
 
