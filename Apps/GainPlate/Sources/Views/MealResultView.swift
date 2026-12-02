@@ -518,12 +518,26 @@ struct MealResultView: View {
     var resultProteinText: String { ApproxDisplay.proteinText(scaled.protein) }
 
     /// Sehr grobe Schätzung (Stufe „niedrig“): ein Wort neben der Zahl statt einer Stufe; steht die Frage noch offen,
-    /// übernimmt sie diese Aufgabe.
-    private var showsVeryRough: Bool { ApproxDisplay.isVeryRough(span.shown) && !questionOpen }
+    /// übernimmt sie diese Aufgabe. Unter 300 angezeigten kcal immer (Absicherung K), dazu ein Tipp „Menge selbst eingeben“, keine Pflichtfrage.
+    private var showsVeryRough: Bool {
+        ApproxDisplay.showsVeryRough(shown: span.shown, kcal: scaled.kcal, questionOpen: questionOpen)
+    }
+
+    private var smallShown: Bool { analysis.isFood && ApproxDisplay.isSmallShown(scaled.kcal) }
+
+    private var resultHint: String { ApproxDisplay.photoHint(kcal: scaled.kcal) }
 
     /// Eine Zahl je Wert mit „ca.“ und darunter die ruhige Circa-Zeile (geschätzt, nicht gewogen, ein Viertel bis
     /// ein Drittel). Keine Spanne, keine Stufe.
     private var approxNumbers: some View {
+        VStack(spacing: 6) {
+            approxFigure
+            // Eigener Knopf außerhalb der zusammengefassten Zahl, damit VoiceOver ihn erreicht.
+            if smallShown && eaten != .custom { amountYourselfButton }
+        }
+    }
+
+    private var approxFigure: some View {
         VStack(spacing: 6) {
             // Hauptzeile bezogen auf den gewählten Anteil (Gegenlesen Aufgaben-2, 4): „Für deine gewählte Hälfte:“.
             Text(ResultWording.prefix(eaten: eaten, portion: portion) + ":")
@@ -542,7 +556,7 @@ struct MealResultView: View {
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(.secondary)
             }
-            Text(ApproxDisplay.photoHint)
+            Text(resultHint)
                 .font(GPText.caption.font)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -551,7 +565,22 @@ struct MealResultView: View {
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(ResultWording.mainLine(eaten: eaten, portion: portion, kcal: scaled.kcal))
-        .accessibilityHint(ApproxDisplay.photoHint)
+        .accessibilityValue(showsVeryRough ? T("one.rough") : "")
+        .accessibilityHint(resultHint)
+    }
+
+    /// „Menge selbst eingeben“ bei kleinen Zahlen: ein Tipp öffnet den Mengenregler (wie „Menge ändern“).
+    private var amountYourselfButton: some View {
+        Button {
+            Haptics.tick()
+            withAnimation(.snappy) { eaten = .custom }
+            portionFocus += 1
+        } label: {
+            Label(T("one.rough.amount"), systemImage: "slider.horizontal.3")
+                .font(GPText.caption.font.weight(.semibold))
+        }
+        .buttonStyle(.borderless)
+        .frame(maxWidth: .infinity)
     }
 
     /// „War Öl, Butter oder Soße dabei?“ – das größte Loch jeder Foto-Schätzung (Messlatte B1.1).

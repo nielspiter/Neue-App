@@ -141,7 +141,10 @@ struct TextEntrySection: View {
             let proteinPart: String = ApproxDisplay.gramsText(r.total.protein)
             Text("\(kcalPart) · \(proteinPart) \(T("macro.proteinShort"))")
                 .font(GPText.section.font.monospacedDigit())
-            if ApproxDisplay.isVeryRough(plate.shown) {
+            // Absicherung K: unter 300 angezeigten kcal immer „Sehr grobe Schätzung“ und der Hinweis ohne „ein Viertel bis
+            // ein Drittel“; „Von Hand eintragen“ steht als Weg darunter, keine Pflichtfrage.
+            let shownKcal: Double = MealEstimate.rounded(r.total.kcal)
+            if ApproxDisplay.showsVeryRough(shown: plate.shown, kcal: shownKcal) {
                 Label(T("one.rough"), systemImage: "exclamationmark.circle")
                     .font(GPText.caption.font).foregroundStyle(.secondary)
             }
@@ -149,7 +152,7 @@ struct TextEntrySection: View {
                 Text(r.confidenceReason).font(GPText.caption.font).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Text(ApproxDisplay.textHint).font(GPText.caption.font).foregroundStyle(.secondary)
+            Text(ApproxDisplay.textHint(kcal: shownKcal)).font(GPText.caption.font).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             Label(T("origin.short.textEstimate"), systemImage: "sparkles")
                 .font(GPText.caption.font).foregroundStyle(.secondary)
@@ -165,6 +168,13 @@ struct TextEntrySection: View {
         }
         Button(BookingLabel.confirm(booking, fallback: T("quick.add"))) { onAdd(r, trimmed) }
             .fontWeight(.semibold)
+        if r.isFood && ApproxDisplay.isSmallShown(MealEstimate.rounded(r.total.kcal)), let onWay {
+            Button {
+                onWay(.manual)
+            } label: {
+                Label(T("one.rough.amount"), systemImage: NoEstimateWay.manual.symbol)
+            }
+        }
     }
 
     private func estimate() async {

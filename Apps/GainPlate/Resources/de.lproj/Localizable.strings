@@ -3058,9 +3058,12 @@
 "one.kcal" = "ca. %@ kcal";
 "one.g" = "ca. %@ g";
 "one.protein" = "ca. %@ g Eiweiß";
-"one.hint" = "Circa-Angaben: aus dem Foto geschätzt, nicht gewogen. Kann um etwa ein Viertel bis ein Drittel abweichen. Lebensmittel und Gramm kannst du anpassen.";
-"one.text.hint" = "Circa-Angaben: aus deiner Beschreibung geschätzt, nicht gewogen. Kann um etwa ein Viertel bis ein Drittel abweichen.";
+"one.hint" = "Circa-Angaben: aus dem Foto geschätzt, nicht gewogen. Kann um etwa ein Viertel bis ein Drittel abweichen. Bei kleinen Portionen schätzt das Foto oft zu hoch. Lebensmittel und Gramm kannst du anpassen.";
+"one.text.hint" = "Circa-Angaben: aus deiner Beschreibung geschätzt, nicht gewogen. Kann um etwa ein Viertel bis ein Drittel abweichen. Bei kleinen Portionen ist die Schätzung oft zu hoch.";
 "one.rough" = "Sehr grobe Schätzung";
+"one.hint.small" = "Circa-Angaben: aus dem Foto geschätzt, nicht gewogen. Bei kleinen Portionen schätzt das Foto oft zu hoch. Lebensmittel und Gramm kannst du anpassen.";
+"one.text.hint.small" = "Circa-Angaben: aus deiner Beschreibung geschätzt, nicht gewogen. Bei kleinen Portionen ist die Schätzung oft zu hoch. Wenn du die Menge kennst, trag sie lieber von Hand ein.";
+"one.rough.amount" = "Menge selbst eingeben";
 /* gp2: Nachsehen 2.12.2026 (Circa-Anzeige ohne Sicherheitsstufe, Schutzfall an Einträgen) */
 "gp2.origin.photo" = "Foto-Schätzung, eingetragen";
 "gp2.origin.text" = "KI-Schätzung aus deiner Beschreibung";
