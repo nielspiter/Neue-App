@@ -73,3 +73,6 @@ Kennzeichnung: **fest** (entschieden und erprobt), **vorläufig** (entschieden, 
 ## Noch offen (wird nachgetragen)
 Ergebnis der Wertung nach Fassung d, Abnahme G-44 an Bildfolgen, Modell-Vergleich günstiger Anbieter, Erfahrungen aus
 Apples Prüfung und aus den ersten echten Nutzern.
+
+- (2.12.) Fragen, die nach einer Abgabe entstehen, nie in den abgegebenen Durchlauf nachschieben. Sie kommen in einen neuen, kurzen Durchlauf, sonst sieht der Inhaber sie nicht.
+- (2.12.) Eine Messung zählt nur über den Weg, den die App später nimmt. Ein Modell über einen Vermittler zu messen und dann direkt beim Anbieter zu nutzen, braucht einen eigenen Lauf.
