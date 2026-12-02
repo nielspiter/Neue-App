@@ -56,7 +56,7 @@ struct FoodLookupSection: View {
                         .frame(maxWidth: .infinity, minHeight: 36)
                 }
                 .buttonStyle(.bordered)
-                .tint(theme.accent)
+                .tint(Color.primary)
             }
             HStack {
                 Image(systemName: "magnifyingglass").foregroundStyle(.secondary)

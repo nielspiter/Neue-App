@@ -201,7 +201,7 @@ struct WeekPlanView: View {
         }
         .font(.subheadline.weight(.semibold))
         .buttonStyle(.bordered)
-        .tint(theme.accent)
+        .tint(Color.primary)
         Text(setupSummary).font(.caption).foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
         Text(T("week.intro")).font(.footnote).foregroundStyle(.secondary)
@@ -242,7 +242,7 @@ struct WeekPlanView: View {
                     }
                     .font(.subheadline.weight(.semibold))
                     .buttonStyle(.bordered)
-                    .tint(theme.accent)
+                    .tint(Color.primary)
                 }
             }
         }

@@ -88,7 +88,7 @@ struct PlannedEntryRow: View {
                         .font(GPText.caption.font)
                 }
                 .buttonStyle(.bordered)
-                .tint(theme.accent)
+                .tint(Color.primary)
                 .controlSize(.small)
                 .accessibilityLabel(T("plan3.confirm.a11y", item.name))
             }
@@ -449,7 +449,7 @@ struct FutureDayBar: View {
                         .font(GPText.section.font)
                 }
                 .buttonStyle(.bordered)
-                .tint(theme.accent)
+                .tint(Color.primary)
             }
             if !tipSeen {
                 HStack(alignment: .top, spacing: 8) {

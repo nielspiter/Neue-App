@@ -141,7 +141,7 @@ struct GoalModeView: View {
                         Haptics.success()
                     }
                     .buttonStyle(.bordered)
-                    .tint(theme.accent)
+                    .tint(Color.primary)
                 } else {
                     if GoalModes.adjustsKcal(plan) && !calm {
                         LabeledContent(T("g29.phase.preview"),
@@ -156,7 +156,7 @@ struct GoalModeView: View {
                         Haptics.success()
                     }
                     .buttonStyle(.bordered)
-                    .tint(theme.accent)
+                    .tint(Color.primary)
                 }
             }
         }
@@ -210,7 +210,7 @@ struct GoalModeView: View {
                     Haptics.success()
                 }
                 .buttonStyle(.bordered)
-                .tint(theme.accent)
+                .tint(Color.primary)
                 .disabled(!allowed)
             }
         }

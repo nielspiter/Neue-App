@@ -56,7 +56,7 @@ struct MeasuresCard: View {
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered)
-                .tint(theme.accent)
+                .tint(Color.primary)
             }
         }
         .sheet(isPresented: $showSheet) {

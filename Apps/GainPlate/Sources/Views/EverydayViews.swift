@@ -99,7 +99,7 @@ struct WaterTodayRow: View {
                         Label(T("alltag.water.add"), systemImage: "plus")
                     }
                     .buttonStyle(.bordered)
-                    .tint(theme.accent)
+                    .tint(Color.primary)
                 }
             }
             .onAppear { glasses = EverydayLog.standard.glasses(on: .now) }

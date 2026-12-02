@@ -75,7 +75,7 @@ struct BodyFatCard: View {
                     Label(T("bodyx.fat.add"), systemImage: "plus").frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered)
-                .tint(theme.accent)
+                .tint(Color.primary)
             }
         }
         .sheet(isPresented: $showSheet) {
