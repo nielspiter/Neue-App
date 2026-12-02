@@ -233,6 +233,13 @@ fehlenden Punkte ab. **An keiner App wird angehalten**; die Listen in `docs/KOMP
   nach dem ersten Ergebnis. Neue Standard-Fotozeile `3-zustimmung (-shotScan YES -shotConsent YES)` in
   `scripts/screenshots.default.txt`; bei eigener `screenshots.txt` übernehmen.
 
+## 02.12.2026 abends (Fotos schneller)
+- Fotos laufen nur noch in `screenshots.yml`, verteilt auf bis zu 5 Macs (Eingabe „teile“, Standard 4).
+  „[fotos]“ in der Commit-Nachricht stößt das über den CI-Job „Fotos anstoßen“ an; „[fotos:3s,4-]“ macht nur
+  Fotos, deren Name so beginnt (dann 1 Mac). Neuer Foto-Lauf bricht den alten desselben Zweigs ab.
+- `scripts/screenshots.sh`: wartet je Foto, bis das Bild ruhig steht (höchstens 8 s statt fest 7 s; Analyse-Fotos fest 11 s),
+  `SHOT_FILTER` (Namensanfänge) und `SHOT_PART` („k/n“) wählen aus.
+
 ## 02.12.2026 (Bau-Tempo)
 - **Bildschirmfotos nicht mehr in jedem CI-Lauf.** Gemessen: Bauen+Testen 4–9 Min, Fotos 28–45 Min im selben Job.
   Fotos jetzt nur mit „[fotos]“ in der Commit-Nachricht, bei „Run workflow“ der CI oder über `screenshots.yml`
