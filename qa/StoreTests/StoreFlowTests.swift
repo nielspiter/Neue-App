@@ -26,6 +26,7 @@ final class StoreFlowTests: XCTestCase {
     private var yearlyID = ""
     private var monthlyID: String?
     private var trialDays = 0
+    private var monthlyTrialDays = 0
 
     override func setUp() async throws {
         let bundle = Bundle(for: StoreFlowTests.self)
@@ -37,6 +38,9 @@ final class StoreFlowTests: XCTestCase {
         monthlyID = subscriptions.first { $0.recurringSubscriptionPeriod == "P1M" }?.productID
         if let offer = yearly.introductoryOffer, offer.paymentMode == "free" {
             trialDays = ["P3D": 3, "P1W": 7, "P2W": 14, "P1M": 30][offer.subscriptionPeriod] ?? 0
+        }
+        if let offer = subscriptions.first(where: { $0.recurringSubscriptionPeriod == "P1M" })?.introductoryOffer, offer.paymentMode == "free" {
+            monthlyTrialDays = ["P3D": 3, "P1W": 7, "P2W": 14, "P1M": 30][offer.subscriptionPeriod] ?? 0
         }
         session = try SKTestSession(configurationFileNamed: "Store")
         session.disableDialogs = true
@@ -100,6 +104,7 @@ final class StoreFlowTests: XCTestCase {
             XCTAssertTrue(monthly.displayPrice.contains { $0.isNumber })
             XCTAssertGreaterThan(yearly.price, monthly.price, "Das Jahresabo sollte insgesamt mehr kosten als ein Monat")
             XCTAssertLessThan(yearly.price, monthly.price * 12, "Das Jahresabo sollte günstiger sein als zwölf Monate")
+            XCTAssertEqual(purchases.trialDays(for: monthly), monthlyTrialDays, "Gratis-Tage des Monatsabos stimmen nicht mit der Testdatei")
         }
         // Gratis-Tage kommen aus dem Store, nicht aus dem Rezept: Beide müssen übereinstimmen.
         XCTAssertEqual(purchases.trialDays(for: yearly), trialDays)

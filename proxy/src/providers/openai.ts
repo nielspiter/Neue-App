@@ -59,6 +59,8 @@ export class OpenAIProvider implements VisionProvider {
       ],
       text: { format: { type: "json_schema", name: req.schemaName, schema: req.schema, strict: true } },
       store: false, // nichts beim Anbieter speichern
+      // Gleiche feste Anweisung, gleicher Zwischenspeicher: Der Anbieter rechnet den wiederholten Anfang günstiger ab.
+      ...(req.cacheKey ? { prompt_cache_key: req.cacheKey } : {}),
       ...(fixed ? { temperature: 0 } : {}),
     });
     const text = response.output_text;

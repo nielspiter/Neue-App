@@ -52,6 +52,12 @@ public struct ScanFlowConfig {
     /// Taste, wenn die Kamera verweigert oder nicht vorhanden ist. Die App schließt den Ablauf im Rückruf selbst
     /// und öffnet ihr eigenes Blatt. `nil` = keine Zeile.
     public var alternateEntry: AlternateEntry?
+    /// Entfernung zum Motiv mitmessen (LiDAR hinten, TrueDepth vorn), z. B. für die Portionsgröße. Ohne Sensor, im
+    /// Simulator und bei Fotos aus der Mediathek gibt es keine Messung. Die Messung bleibt auf dem iPhone.
+    public var measuresDepth: Bool
+    /// Macht aus der Messung des Hauptfotos Angaben für die Auswertung (z. B. `["scene_size_cm": "38 x 29"]`).
+    /// Nur was hier zurückkommt, wird übertragen; die App nennt es in ihrem Datenblatt.
+    public var depthContext: (DepthReading) -> [String: String]
     /// Schwärzen vor dem Senden: Nach der Aufnahme zeigt der Ablauf eine Vorschau, in der Namensfelder schon
     /// überdeckt sind und der Nutzer weitere Stellen schwärzen kann. Nur das geschwärzte Foto wird gesendet
     /// und an die Ergebnisansicht gegeben. `nil` = kein Schwärzen.
@@ -75,6 +81,8 @@ public struct ScanFlowConfig {
         autoAnalyzeAfterFirstShot: Bool = false,
         showsLevel: Bool = false,
         alternateEntry: AlternateEntry? = nil,
+        measuresDepth: Bool = false,
+        depthContext: @escaping (DepthReading) -> [String: String] = { _ in [:] },
         redaction: RedactionConfig? = nil,
         context: @escaping () -> [String: String] = { [:] }
     ) {
@@ -93,6 +101,8 @@ public struct ScanFlowConfig {
         self.autoAnalyzeAfterFirstShot = autoAnalyzeAfterFirstShot
         self.showsLevel = showsLevel
         self.alternateEntry = alternateEntry
+        self.measuresDepth = measuresDepth
+        self.depthContext = depthContext
         self.redaction = redaction
         self.context = context
     }
@@ -125,6 +135,8 @@ public struct ScanResult<Output> {
     /// Kennung dieser Aufnahme. Dieselbe wie in `ScanFailure.captureID`, wenn dieselben Fotos vorher gescheitert
     /// sind und ein neuer Versuch nun geklappt hat: So kann die App einen behaltenen Entwurf durch das Ergebnis ersetzen.
     public let captureID: UUID
+    /// Entfernungs-Messung des Hauptfotos, wenn `ScanFlowConfig.measuresDepth` an ist und das Gerät sie liefert.
+    public let depth: DepthReading?
 
     public var image: UIImage { images[0] }
     public var canReanalyze: Bool { reanalysesLeft > 0 }
@@ -244,6 +256,8 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
     @State private var presetUsed = false
     @State private var question: String?
     @State private var captureID = UUID()
+    /// Entfernungs-Messung des Hauptfotos (`nil` = keine).
+    @State private var depth: DepthReading?
 
     /// - Parameters:
     ///   - presetImages: schon vorhandene Fotos (z. B. Standbild aus einem Video, altes Foto aus dem Verlauf).
@@ -332,6 +346,8 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
                         analyzesAfterFirstShot: config.autoAnalyzeAfterFirstShot,
                         showsLevel: config.showsLevel,
                         alternateEntry: config.alternateEntry,
+                        measuresDepth: config.measuresDepth,
+                        onDepth: { depth = $0 },
                         userDescription: $userDescription,
                         onImages: { images in begin(images) },
                         onClose: close
@@ -370,7 +386,8 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
                         reanalyze: { additions in reanalyze(images, additions: additions) },
                         question: question,
                         ask: { text in ask(images, question: text) },
-                        captureID: captureID
+                        captureID: captureID,
+                        depth: depth
                     ))
                     .transition(.move(edge: .bottom).combined(with: .opacity))
                 case .rejected(let images, let rejection):
@@ -505,6 +522,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
                 return
             }
             var context = config.context()
+            if let depth { context.merge(config.depthContext(depth)) { current, _ in current } }
             let trimmed = userDescription.trimmingCharacters(in: .whitespacesAndNewlines)
             if !trimmed.isEmpty { context["description"] = trimmed }
             if let correction = Corrections.text(corrections) { context[Corrections.contextKey] = correction }
