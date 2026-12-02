@@ -20,9 +20,10 @@ Kennzeichnung: **fest** (entschieden und erprobt), **vorläufig** (entschieden, 
 ## 2. Foto-Schätzung
 - **fest** Ein Foto allein trägt bei Mengen etwa ±30 %. Ein teureres Modell ändert das nicht (gemessen). Deshalb kein
   Genauigkeitsversprechen, in keiner App.
-- **vorläufig** Darstellung: eine gerundete Zahl mit „ca.“, Hinweis mit Größenordnung direkt am Ergebnis, bestätigte
-  Werte ohne „ca.“ (Messlatte 38a, G-15 Fassung d). Für andere Apps (Preis, Maße) dieselbe Logik: Schätzung sichtbar als
-  Schätzung, feste Zahl erst nach Bestätigung durch den Nutzer.
+- **vorläufig** Darstellung: eine gerundete Zahl mit „ca.“, Hinweis mit Größenordnung direkt am Ergebnis; „ca.“ bleibt auch
+  nach dem Eintragen überall (Tagebuch, Summen, Export, Widget), fest sind nur selbst eingegebene Werte, Packung und
+  Listen-Einträge (Messlatte 38a, G-15 Fassung d). Für andere Apps (Preis, Maße) dieselbe Logik: Schätzung sichtbar als
+  Schätzung; das Eintragen macht sie nicht zur Messung.
 - **fest** Messen nur an Fällen mit bekannter Wahrheit. Drei Sätze: Einstellen, Wertung (frisch), verdeckt. An Wertung
   und verdeckt wird nie nachgestellt. Mindestens dreifach wiederholen, weil dasselbe Foto streut.
 - **fest** Schwachstellen liegen an den Rändern (bei GainPlate kleine Portionen). Jede App braucht eine eigene Prüfung
