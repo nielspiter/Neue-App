@@ -447,7 +447,7 @@ def frage(text, bilder=()):
             daten["usage"] = {"include": True}
             # Kostengrenze je Aufruf (Niels 2.12. 21:53, Vorschlag Anforderungs-Strang: 10 Cent): Die Ausgabe wird so
             # begrenzt, dass Eingabe + Ausgabe + Nachdenken höchstens GEGENLESE_MAX_USD kosten können.
-            grenze_usd = float(os.environ.get("GEGENLESE_MAX_USD") or 0.10)
+            grenze_usd = float(os.environ.get("GEGENLESE_MAX_USD") or 0.08)
             pin = float(os.environ.get("GEGENLESE_PREIS_IN") or 0)
             pout = float(os.environ.get("GEGENLESE_PREIS_OUT") or 0)
             if pin <= 0 or pout <= 0:
@@ -460,7 +460,10 @@ def frage(text, bilder=()):
             daten.pop("max_completion_tokens", None)
             daten["max_tokens"] = max_aus
             # Nachdenken höchstens 60 % der erlaubten Ausgabe, damit Platz für die Antwort bleibt.
-            daten["reasoning"] = {"max_tokens": int(max_aus * 0.6)}
+            # Nachdenken zählt bei OpenRouter in max_tokens mit, die Kostengrenze hält also auch so. Denkstufe wie
+            # früher über reasoning.effort (Amazon Ergo lieferte am 2.12. mit reasoning.max_tokens und mit max_tokens
+            # über 30.000 leere Antworten); höchstens 30.000 Token wie beim Astra-Weg.
+            daten["max_tokens"] = min(max_aus, 30000)
             url, schluessel = "https://openrouter.ai/api/v1/chat/completions", os.environ["OPENROUTER_API_KEY"]
         else:
             url, schluessel = "https://api.openai.com/v1/chat/completions", os.environ["OPENAI_API_KEY"]
@@ -478,6 +481,8 @@ def frage(text, bilder=()):
                     if nutz == "[DONE]":
                         break
                     d = json.loads(nutz)
+                    if d.get("error"):  # Fehler mitten im Strom (OpenRouter), sonst sähe man nur „leere Antwort“
+                        print("Fehler im Strom:", str(d["error"])[:300], file=sys.stderr)
                     if d.get("usage"):
                         usage = d["usage"]
                     for c in d.get("choices") or []:

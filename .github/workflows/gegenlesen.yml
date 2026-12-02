@@ -32,7 +32,7 @@ jobs:
           python3 qa/gegenlesen.py
       # Mitleser neben Astra (Niels 2.12.2026 21:53 UTC): ab Werk AUS. Einschalten mit der Repo-Variable
       # GEGENLESE_MITLESER, z. B. "amazon/ergo-1.0 moonshotai/kimi-k3.1-pro". Nur reine Textaufgaben (keine Bilder,
-      # Videos, fremden App-Unterlagen), vorher ein Probe-Aufruf, höchstens 10 Cent je Aufruf (Ausgabe und Nachdenken
+      # Videos, fremden App-Unterlagen), vorher ein Probe-Aufruf, höchstens 8 Cent je Aufruf (harte Grenze 10 Cent) (Ausgabe und Nachdenken
       # werden passend begrenzt). Ergebnis in docs/qualitaet/gegenlesen/versuch/<name>-<modell>.md.
       - name: Mitleser über OpenRouter (wahlweise)
         if: always() && vars.GEGENLESE_MITLESER != ''
@@ -51,7 +51,7 @@ jobs:
           print('fehlt' if not m else f\"{float(m['pricing']['prompt'])*1e6} {float(m['pricing']['completion'])*1e6}\")" "$RUNNER_TEMP/modelle.json" "$m")
             [ "$preis" = fehlt ] && { echo "::warning::$m gibt es bei OpenRouter nicht"; continue; }
             read -r pin pout <<< "$preis"
-            GEGENLESE_MITLESER=1 GEGENLESE_MAX_USD=0.10 GEGENLESE_ANBIETER=openrouter GEGENLESE_MODELL="$m" GEGENLESE_OHNE_BILDER=1 \
+            GEGENLESE_MITLESER=1 GEGENLESE_MAX_USD=0.08 GEGENLESE_ANBIETER=openrouter GEGENLESE_MODELL="$m" GEGENLESE_OHNE_BILDER=1 \
               GEGENLESE_PREIS_IN="$pin" GEGENLESE_PREIS_OUT="$pout" python3 qa/gegenlesen.py || echo "::warning::Mitleser $m gescheitert"
           done
       - name: Berichte ins Repo legen
