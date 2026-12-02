@@ -182,7 +182,7 @@ targets:
     platform: iOS
     sources:
       - Tests
-      # Gemeinsame Kauf-Prüfung (Preise, 7 Tage gratis, Kaufen, Wiederherstellen, Ablauf) im simulierten App Store.
+      # Gemeinsame Kauf-Prüfung (Preise, Gratis-Test laut Rezept, Kaufen, Wiederherstellen, Ablauf) im simulierten App Store.
       - path: ../../qa/StoreTests
       - path: Config/Store.storekit
         buildPhase: resources
