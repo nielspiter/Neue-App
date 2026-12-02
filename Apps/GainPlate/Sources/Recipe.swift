@@ -96,13 +96,21 @@ enum Recipe {
         )
     }
 
-    static func scanConfig(remainingKcal: Double, remainingProtein: Double) -> ScanFlowConfig {
-        ScanFlowConfig(
+    /// Teller-Foto. `measuresDepth` folgt dem Schalter „Tiefensensor (Test)“ (`DepthSetting`, ab Werk aus); dann geht
+    /// zusätzlich nur der kurze Größen-Text `scene_size` mit, die Tiefenkarte bleibt auf dem iPhone.
+    static func scanConfig(remainingKcal: Double, remainingProtein: Double,
+                           measuresDepth: Bool = DepthSetting.isEnabled()) -> ScanFlowConfig {
+        let depthContext: (DepthReading) -> [String: String] = { (reading: DepthReading) -> [String: String] in
+            measuresDepth ? DepthSetting.context(for: reading) : [:]
+        }
+        return ScanFlowConfig(
             title: T("scan.title"),
             // Ein fester Hinweis statt drei wechselnder: Größenbezug im Bild (G-15-Hebel 2), die KI nennt ihn als `size_anchor`.
             tips: [T("scan.tip.anchor")],
             analyzingSteps: [T("scan.step.1"), T("scan.step.2"), T("scan.step.3"), T("scan.step.4")],
             descriptionPrompt: T("scan.describe"),
+            measuresDepth: measuresDepth,
+            depthContext: depthContext,
             context: { analysisContext(remainingKcal: remainingKcal, remainingProtein: remainingProtein) }
         )
     }

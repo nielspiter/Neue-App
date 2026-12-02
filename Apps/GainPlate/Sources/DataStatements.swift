@@ -19,6 +19,9 @@ enum GainPrivacy {
     static let keysNamingLink = ["own4.data.photo.d", "kern.consent.details", "rlink.footer"]
     /// Berichtigte Strichcode-Werte (2.12.2026): Diese Texte sagen, dass die Berichtigung nur lokal gespeichert wird.
     static let keysLocalCorrection = ["own4.data.search.d", "pcorr.footer"]
+    /// Tiefensensor (Test, 2.12.2026): Diese Texte sagen, dass nur ein kurzer Text zu Größe und Entfernung mitgeht und
+    /// die Tiefendaten auf dem iPhone bleiben.
+    static let keysNamingDepth = ["own4.data.photo.d", "kern.consent.details", "depth6.footer"]
 }
 
 extension NutrientTotal {

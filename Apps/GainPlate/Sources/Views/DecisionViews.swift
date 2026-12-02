@@ -37,6 +37,7 @@ struct ProfileNameView: View {
 struct LogSettingsView: View {
     @AppStorage(NutrientPrefs.alcoholFieldKey) private var tracksAlcohol = false
     @AppStorage(NutrientPrefs.alcoholShownKey) private var showsAlcohol = true
+    @AppStorage(DepthSetting.storageKey) private var depthEnabled = false
 
     var body: some View {
         SimpleSettingsPage(page: .logSettings) {
@@ -49,6 +50,15 @@ struct LogSettingsView: View {
                 Text(T("dec5.log.alcohol.d"))
             }
             .id("alcohol")
+            // Tiefensensor (Test), Entscheidung 2.12.2026: ab Werk aus, nur Teller-Fotos (`DepthSetting`).
+            Section {
+                Toggle(T("depth6.toggle"), isOn: $depthEnabled)
+            } header: {
+                Text(T("depth6.header"))
+            } footer: {
+                Text(T("depth6.footer"))
+            }
+            .id(DepthSetting.routeKey)
         }
     }
 }
