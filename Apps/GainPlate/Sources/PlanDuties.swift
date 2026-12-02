@@ -121,7 +121,7 @@ struct OwnShareFile: Codable, Equatable {
     }
 
     var format: Int = OwnShareFile.format
-    var app: String = "GainPlate"
+    var app: String = AppName.display
     /// "food" oder "dish".
     var kind: String
     var name: String
@@ -184,7 +184,7 @@ struct OwnShareFile: Codable, Equatable {
         let bad = CharacterSet(charactersIn: "/\\:?%*|\"<>")
         let cleaned: String = name.components(separatedBy: bad).joined(separator: "-")
             .trimmingCharacters(in: .whitespacesAndNewlines)
-        let base: String = cleaned.isEmpty ? "GainPlate" : String(cleaned.prefix(60))
+        let base: String = cleaned.isEmpty ? AppName.display : String(cleaned.prefix(60))
         return base + ".gainplate.json"
     }
 

@@ -1102,7 +1102,7 @@ struct ShareCardView: View {
                     Text(T("share.proteinEstimated")).font(.caption.weight(.semibold))
                 }
             }
-            Text("GainPlate").font(.system(.footnote, design: theme.fontDesign, weight: .bold)).opacity(0.8)
+            Text(AppName.display).font(.system(.footnote, design: theme.fontDesign, weight: .bold)).opacity(0.8)
         }
         .foregroundStyle(.white)
         .padding(24)

@@ -33,7 +33,7 @@ enum Recipe {
 
     static let config = AppConfig(
         id: appID,
-        displayName: "GainPlate",
+        displayName: AppName.display,
         theme: theme,
         // Bezahlmodell 30.11.2026: keine Gratis-Schätzungen außerhalb des Tests (`PremiumGate.freeEstimates`). Ältere
         // Kern-Stände heben 0 auf 1; GainPlate prüft Foto und Text deshalb selbst über `PremiumGate`.
