@@ -87,3 +87,4 @@
 | 2026-12-02 19:54 | Teller gainplate gainplate@7, deepseek/deepseek-v4.1-flash (claude/project-thread-3eas0q) | 20 | 0.04 € |
 | 2026-12-02 20:16 | Teller gainplate gainplate@7, deepseek/deepseek-v4-flash-vision-exp (claude/project-thread-3eas0q) | 20 | 0.03 € |
 | 2026-12-02 20:16 | Teller gainplate gainplate@7, google/gemini-3.5-flash-lite (claude/project-thread-3eas0q) | 20 | 0.05 € |
+| 2026-12-02 22:16 UTC | Konzept-Gegenlesen | 1 | 0.11 $ |
