@@ -512,3 +512,10 @@ Eigene Antworten: Aufwand späterer Änderungen an Symbol, Name, Store-Bildern; 
 - Durchlauf 3 (Inhaber, 16:17 UTC): Weihnachts-Test über die Feiertage, Start im Store Anfang Januar. Gratis-Phase wie entschieden, dazu Rückmelde-Knopf unter jedem Ergebnis. Kalorien-Plan passt sich nur für Erwachsene an, die freiwillig zunehmen wollen. Kein eigener Nutzungs-Zähler. Name per Abstimmung unter Freunden. MacBook baut mit, sobald das Repo privat ist. Zweites Konto für Folge-Apps ab Januar. Keine feste Uhrzeit für den Inhaber. Nächste Apps: nach Originalität einteilen, neuartige dürfen schmal starten, Apps in vollen Märkten erst auf Branchenführer-Niveau.
 - Foto-Modell: Kombination zweier Modelle verworfen (kostenlose Nachrechnung). Gemini-Rezept 8h steht (rszyxa 9b5f6492), Anbieter „google“ im Proxy vorbereitet (vw10q6 b2331b72), Lauf startbereit (3eas0q 88865ec6). Er wartet auf das Ja des Inhabers und den Schlüssel; Chance auf Bestehen etwa eins zu drei.
 - Durchlauf 4 mit drei Fragen: Test-Fassungen von selbst zu TestFlight, Google-Konto, Symbol. Zeitplan auf Weihnachts-Test und Januar-Start umgestellt.
+
+### 2.12. 20:20 UTC · Zusatz-Modelle (Amazon, Kimi, DeepSeek)
+
+- Auftrag des Inhabers (15:01 und 19:38 UTC). Bericht: /mnt/project-files/modelle/zusatz-modelle-2026-12-02.md.
+- Fotos (20 Teller): Keines schlägt Gemini 3 Flash Preview. DeepSeek V4.1 Flash knapp dahinter, aber 60 % Rückfragen. Kimi K3.1 Pro (6 Cent je Foto, 77 s) und DeepSeek Vision (11 von 20 ohne Antwort) durchgefallen. Amazon Ergo kann nur Text, Amazon Nova liefert kein festes JSON.
+- Gegenleser (Ergo, DeepSeek Pro, Kimi, nur Text): nichts Stichhaltiges; die Aufgabe war ohne Bilder nicht beurteilbar. Fairer Test braucht eine reine Textaufgabe.
+- Kosten: ca. 1,48 € statt zugesagter „unter 1 €“ (Kimi dachte etwa 5.600 Token je Foto, allein 1,22 €). Kostenliste neu: etwa 6,80 € von 15 €. Vom OpenRouter-Guthaben (5 $) sind etwa 2,10 € verbraucht.
