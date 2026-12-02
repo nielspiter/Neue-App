@@ -244,6 +244,10 @@ final class ConsentAndConfigTests: XCTestCase {
         )
         XCTAssertEqual(config.freeScans, 0)
         XCTAssertEqual(config.aiService, .openAI)
+        // Kennungen, an denen der Proxy die zugestimmten Dienste erkennt.
+        XCTAssertEqual(AIService.openAI.id, "openai")
+        XCTAssertEqual(AIService.anthropic.id, "anthropic")
+        XCTAssertEqual(AIService.google.id, "google")
         let negative = AppConfig(
             id: "x", displayName: "X", theme: .default, freeScans: -2,
             subscriptions: SubscriptionConfig(yearlyID: "y"),

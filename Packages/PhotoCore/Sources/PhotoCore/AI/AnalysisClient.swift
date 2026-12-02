@@ -136,7 +136,8 @@ public struct AnalysisClient: Sendable {
         request.setValue(DeviceID.value, forHTTPHeaderField: "X-Device-Id")
         let body = RequestBody(
             app: appID, locale: AppLanguage.current, region: AppLanguage.region, context: context,
-            images: images.map { $0.base64EncodedString() }
+            images: images.map { $0.base64EncodedString() },
+            services: consentService.map { [$0.id] }
         )
         request.httpBody = try JSONEncoder().encode(body)
 
@@ -194,6 +195,8 @@ public struct AnalysisClient: Sendable {
         let region: String
         let context: [String: String]
         let images: [String]
+        /// Dienste, denen der Nutzer zugestimmt hat. Der Proxy sendet nur an diese.
+        let services: [String]?
     }
 
     private struct Envelope<T: Decodable>: Decodable {

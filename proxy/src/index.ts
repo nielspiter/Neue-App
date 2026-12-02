@@ -6,19 +6,30 @@
 import { recipes } from "./recipes/registry.generated.ts";
 import { OpenAIProvider } from "./providers/openai.ts";
 import { AnthropicProvider } from "./providers/anthropic.ts";
+import { GoogleProvider } from "./providers/google.ts";
 import { ProviderError, type VisionProvider } from "./providers/types.ts";
+import type { ModelTarget } from "./recipes/types.ts";
 
 export interface Env {
   PROVIDER: string;
   OPENAI_MODEL: string;
   ANTHROPIC_MODEL: string;
+  /** Standard-Modell bei Google (Gemini). Nur nötig, wenn ein Rezept dorthin geleitet wird. */
+  GOOGLE_MODEL?: string;
+  GOOGLE_MODEL_STRONG?: string;
   OPENAI_API_KEY?: string;
   ANTHROPIC_API_KEY?: string;
+  GOOGLE_API_KEY?: string;
   APP_SHARED_SECRET?: string;
   /** Not-Schalter: Rezepte (App-Kennungen), die gerade nichts auswerten, mit Komma getrennt; "*" = alle. */
   DISABLED_APPS?: string;
-  /** Modell je Rezept, als JSON: {"correction":"gpt-5.4"}. Fehlt ein Rezept, gilt das Standard-Modell. */
+  /**
+   * Modell je Rezept, als JSON: {"correction":"gpt-5.4"} oder mit Anbieter {"gainplate":"google:gemini-…"}.
+   * Fehlt ein Rezept, gilt das Standard-Modell.
+   */
   MODELS?: string;
+  /** Zweites Modell je Rezept für die zweite Meinung, als JSON wie `MODELS`. Leer = keine zweite Meinung. */
+  SECOND_OPINION?: string;
   /** Stärkeres Modell für Rezepte mit `model: "strong"`. Leer = diese Rezepte nutzen das Standard-Modell. */
   /** Bildgenauigkeit für alle Rezepte erzwingen ("high" oder "auto"), z. B. für Vergleichsmessungen. Leer = wie im Rezept. */
   DETAIL?: string;
@@ -34,6 +45,8 @@ interface AnalyzeBody {
   locale?: string;
   region?: string;
   context?: Record<string, unknown>;
+  /** Empfänger, denen der Nutzer in der App zugestimmt hat (z. B. ["openai"]). Fehlt bei älteren App-Fassungen. */
+  services?: unknown;
   /** Ein bis vier Fotos (JPEG, Base64). Das erste ist das Hauptfoto. */
   images?: string[];
   /** Ältere Schreibweise mit genau einem Foto. */
@@ -53,31 +66,101 @@ export function json(status: number, body: unknown): Response {
   });
 }
 
-/**
- * Welches Modell wertet dieses Rezept aus? Reihenfolge: Einstellung `MODELS` (ohne neue App-Version änderbar),
- * dann für Rezepte mit `model: "strong"` das stärkere Modell (falls eingetragen), sonst das Standard-Modell.
- */
-export function modelFor(env: Env, app: string, recipeModel?: string): string {
-  const fallback = env.PROVIDER === "anthropic" ? env.ANTHROPIC_MODEL : env.OPENAI_MODEL;
-  if (env.MODELS) {
-    try {
-      const chosen = (JSON.parse(env.MODELS) as Record<string, unknown>)[app];
-      if (typeof chosen === "string" && /^[A-Za-z0-9._:-]{1,80}$/.test(chosen)) return chosen;
-    } catch {
-      // Kaputte Einstellung: lieber mit dem Standard weiterarbeiten als gar nicht.
-    }
-  }
-  if (recipeModel === "strong") {
-    const strong = (env.PROVIDER === "anthropic" ? env.ANTHROPIC_MODEL_STRONG : env.OPENAI_MODEL_STRONG)?.trim();
-    if (strong && /^[A-Za-z0-9._:-]{1,80}$/.test(strong)) return strong;
-  }
-  return fallback;
+const PROVIDERS = ["openai", "anthropic", "google"] as const;
+type ProviderName = (typeof PROVIDERS)[number];
+const MODEL_NAME = /^[A-Za-z0-9._-]{1,80}$/;
+
+function providerName(raw: unknown): ProviderName | undefined {
+  const name = typeof raw === "string" ? raw.trim().toLowerCase() : "";
+  return (PROVIDERS as readonly string[]).includes(name) ? (name as ProviderName) : undefined;
 }
 
-export function makeProvider(env: Env, model?: string): VisionProvider {
-  if (env.PROVIDER === "anthropic") {
+/** Standard-Anbieter des Proxys (Einstellung `PROVIDER`); unbekannte Werte gelten als "openai". */
+function defaultProvider(env: Env): ProviderName {
+  return providerName(env.PROVIDER) ?? "openai";
+}
+
+function defaultModel(env: Env, provider: ProviderName, strong: boolean): string {
+  const [normal, better] =
+    provider === "anthropic" ? [env.ANTHROPIC_MODEL, env.ANTHROPIC_MODEL_STRONG]
+    : provider === "google" ? [env.GOOGLE_MODEL, env.GOOGLE_MODEL_STRONG]
+    : [env.OPENAI_MODEL, env.OPENAI_MODEL_STRONG];
+  const chosen = strong ? better?.trim() : "";
+  return chosen && MODEL_NAME.test(chosen) ? chosen : (normal ?? "");
+}
+
+/**
+ * Liest einen Eintrag wie "gpt-5.4" (Modell beim Standard-Anbieter) oder "google:gemini-…" (Anbieter und Modell).
+ * So ist ein Wechsel von Modell oder Anbieter für eine App eine Zeile in den Einstellungen.
+ */
+export function parseTarget(raw: unknown, env: Env): ModelTarget | undefined {
+  if (typeof raw !== "string") return undefined;
+  const text = raw.trim();
+  const cut = text.indexOf(":");
+  const named = cut > 0 ? providerName(text.slice(0, cut)) : undefined;
+  const provider = named ?? defaultProvider(env);
+  const model = named ? text.slice(cut + 1) : text;
+  if (!model && named) {
+    const fallback = defaultModel(env, provider, false);
+    return fallback ? { provider, model: fallback } : undefined;
+  }
+  // Ein Doppelpunkt im Modellnamen ist nur ohne Anbieter-Vorsatz erlaubt (ältere Schreibweise).
+  return /^[A-Za-z0-9._:-]{1,80}$/.test(model) && (named ? MODEL_NAME.test(model) : true) ? { provider, model } : undefined;
+}
+
+function settingFor(raw: string | undefined, app: string): unknown {
+  if (!raw) return undefined;
+  try {
+    return (JSON.parse(raw) as Record<string, unknown>)[app];
+  } catch {
+    // Kaputte Einstellung: lieber mit dem Standard weiterarbeiten als gar nicht.
+    return undefined;
+  }
+}
+
+/** Standard-Weg für ein Rezept: Standard-Anbieter, für `model: "strong"` das stärkere Modell (falls eingetragen). */
+export function defaultTarget(env: Env, recipeModel?: string): ModelTarget {
+  const provider = defaultProvider(env);
+  return { provider, model: defaultModel(env, provider, recipeModel === "strong") };
+}
+
+/**
+ * Wer wertet dieses Rezept aus? Reihenfolge: Einstellung `MODELS` (ohne neue App-Version änderbar, auch mit
+ * anderem Anbieter: "google:gemini-…"), sonst der Standard-Weg.
+ */
+export function targetFor(env: Env, app: string, recipeModel?: string): ModelTarget {
+  return parseTarget(settingFor(env.MODELS, app), env) ?? defaultTarget(env, recipeModel);
+}
+
+/** Nur das Modell (ältere Aufrufer). */
+export function modelFor(env: Env, app: string, recipeModel?: string): string {
+  return targetFor(env, app, recipeModel).model;
+}
+
+/** Zweites Modell für die zweite Meinung dieses Rezepts (Einstellung `SECOND_OPINION`), sonst keins. */
+export function secondTargetFor(env: Env, app: string): ModelTarget | undefined {
+  return parseTarget(settingFor(env.SECOND_OPINION, app), env);
+}
+
+/**
+ * Empfänger, denen der Nutzer in der App zugestimmt hat (die App nennt sie in Zustimmung und Datenblatt und schickt
+ * sie als `services` mit). Ältere App-Fassungen schicken nichts: Dann gilt nur der Standard-Anbieter, den sie nennen.
+ * So geht nie ein Foto an einen Dienst, der in der App nicht genannt ist, auch wenn die Einstellung umgestellt wird.
+ */
+export function consentedProviders(raw: unknown, env: Env): Set<string> {
+  const named = Array.isArray(raw) ? raw.map(providerName).filter((name): name is ProviderName => name !== undefined) : [];
+  return new Set<string>(named.length > 0 ? named : [defaultProvider(env)]);
+}
+
+export function makeProvider(env: Env, model?: string, provider?: string): VisionProvider {
+  const name = providerName(provider) ?? defaultProvider(env);
+  if (name === "anthropic") {
     if (!env.ANTHROPIC_API_KEY) throw new ProviderError("missing_anthropic_key", false);
     return new AnthropicProvider(env.ANTHROPIC_API_KEY, model ?? env.ANTHROPIC_MODEL);
+  }
+  if (name === "google") {
+    if (!env.GOOGLE_API_KEY) throw new ProviderError("missing_google_key", false);
+    return new GoogleProvider(env.GOOGLE_API_KEY, model ?? env.GOOGLE_MODEL ?? "");
   }
   if (!env.OPENAI_API_KEY) throw new ProviderError("missing_openai_key", false);
   return new OpenAIProvider(env.OPENAI_API_KEY, model ?? env.OPENAI_MODEL);
@@ -140,7 +223,10 @@ export function isDisabled(list: string | undefined, app: string): boolean {
   return names.includes("*") || names.includes(app);
 }
 
-export async function handleAnalyze(request: Request, env: Env, provider?: VisionProvider): Promise<Response> {
+/**
+ * `provider` und `secondProvider` ersetzen in Tests die echten Anbieter (erster Aufruf bzw. zweite Meinung).
+ */
+export async function handleAnalyze(request: Request, env: Env, provider?: VisionProvider, secondProvider?: VisionProvider): Promise<Response> {
   if (env.APP_SHARED_SECRET && request.headers.get("x-app-secret") !== env.APP_SHARED_SECRET) {
     return json(401, { error: "unauthorized" });
   }
@@ -179,12 +265,20 @@ export async function handleAnalyze(request: Request, env: Env, provider?: Visio
   // Land des Nutzers (z. B. "DE") für Preise und Marktplätze; nur zwei Buchstaben erlaubt.
   if (typeof body.region === "string" && /^[A-Za-z]{2}$/.test(body.region)) context.region = body.region.toUpperCase();
 
-  try {
-    const model = modelFor(env, body.app, recipe.model);
-    const p = provider ?? makeProvider(env, model);
+  // Nur an Dienste, denen der Nutzer in dieser App-Fassung zugestimmt hat.
+  const consented = consentedProviders(body.services, env);
+  let target = targetFor(env, body.app, recipe.model);
+  if (!consented.has(target.provider)) {
+    const fallback = defaultTarget(env, recipe.model);
+    if (!consented.has(fallback.provider)) return json(409, { error: "recipient_not_consented", retryable: false });
+    target = fallback;
+  }
+
+  /** Ein Aufruf bei einem Modell, samt Nachschritt des Rezepts. */
+  const run = async (to: ModelTarget, p: VisionProvider): Promise<unknown> => {
     const text = await p.analyze({
-      system: `${recipe.system(language)}\n\n${COMMON_RULES}`,
-      userText: recipe.userText(context, language) + previousText(context) + correctionText(context) + questionText(context),
+      system: `${recipe.system(language, to)}\n\n${COMMON_RULES}`,
+      userText: recipe.userText(context, language, to) + previousText(context) + correctionText(context) + questionText(context),
       imagesBase64: images,
       schemaName: recipe.schemaName,
       schema: recipe.schema,
@@ -197,27 +291,63 @@ export async function handleAnalyze(request: Request, env: Env, provider?: Visio
     let result: unknown;
     try {
       result = JSON.parse(text);
+      // Nachschritt des Rezepts: feste Rechenregeln (z. B. Preisspanne aus Merkmalen), damit Zahlen nicht vom Modell abhängen.
+      if (recipe.finalize) result = recipe.finalize(result, context);
     } catch {
-      return json(502, { error: "bad_model_output", retryable: true });
+      throw new BadOutput();
     }
-    // Nachschritt des Rezepts: feste Rechenregeln (z. B. Preisspanne aus Merkmalen), damit Zahlen nicht vom Modell abhängen.
-    if (recipe.finalize) {
+    return result;
+  };
+
+  try {
+    const p = provider ?? makeProvider(env, target.model, target.provider);
+    let result = await run(target, p);
+    let used = target;
+    let usedName = p.name;
+    // Zweite Meinung: nur wenn der Inhaber ein zweites Modell eingetragen hat, das Rezept sie für dieses Ergebnis
+    // verlangt und der Nutzer auch diesem Dienst zugestimmt hat. Scheitert sie, bleibt das erste Ergebnis.
+    const other = recipe.secondOpinion ? secondTargetFor(env, body.app) : undefined;
+    let secondUsed = false;
+    if (recipe.secondOpinion && other && consented.has(other.provider)
+      && !(other.provider === target.provider && other.model === target.model)
+      && safely(() => recipe.secondOpinion!.wanted(result, context))) {
       try {
-        result = recipe.finalize(result, context);
+        const p2 = secondProvider ?? makeProvider(env, other.model, other.provider);
+        const second = await run(other, p2);
+        result = recipe.secondOpinion.choose ? recipe.secondOpinion.choose(result, second, context) : second;
+        if (!recipe.secondOpinion.choose) {
+          used = other;
+          usedName = p2.name;
+        }
+        secondUsed = true;
       } catch {
-        return json(502, { error: "bad_model_output", retryable: true });
+        // Erstes Ergebnis behalten.
       }
     }
     // Herkunft des Ergebnisses: Die App speichert sie mit dem Ergebnis auf dem Gerät.
-    const recipeVersion = recipe.version ?? "1";
-    return json(200, { result, provider: p.name, meta: { provider: p.name, model, recipe: `${body.app}@${recipeVersion}` } });
+    const recipeVersion = recipe.versionFor?.(used) ?? recipe.version ?? "1";
+    const meta: Record<string, unknown> = { provider: usedName, model: used.model, recipe: `${body.app}@${recipeVersion}` };
+    if (secondUsed && other) meta.second_opinion = { first: `${target.provider}:${target.model}`, second: `${other.provider}:${other.model}` };
+    return json(200, { result, provider: usedName, meta });
   } catch (err) {
+    if (err instanceof BadOutput) return json(502, { error: "bad_model_output", retryable: true });
     if (err instanceof ProviderError) {
       // Guthaben beim Anbieter leer: wie eine Pause melden, damit die App freundlich erklärt und nichts abzieht.
       if (err.paused) return json(423, { error: "paused", detail: err.message, retryable: false });
       return json(err.retryable ? 503 : 502, { error: err.message, retryable: err.retryable });
     }
     return json(500, { error: "internal", retryable: true });
+  }
+}
+
+/** Antwort des Modells passt nicht (kein JSON oder der Nachschritt des Rezepts scheitert). */
+class BadOutput extends Error {}
+
+function safely(check: () => boolean): boolean {
+  try {
+    return check() === true;
+  } catch {
+    return false;
   }
 }
 
