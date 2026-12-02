@@ -177,7 +177,7 @@
 "profile.redo" = "Plan neu erstellen";
 "profile.reminders" = "Erinnerungen und Daten";
 "profile.rem.meals" = "Mittag- und Abendessen";
-"profile.rem.weight" = "Wöchentlich wiegen (Montag)";
+"profile.rem.weight" = "Wöchentlich wiegen";
 "profile.reminders.footer" = "Nur kurze, hilfreiche Erinnerungen. Du kannst sie jederzeit ausschalten.";
 "rem.lunch" = "Mittagessen schon fotografiert? Ein Foto genügt.";
 "rem.dinner" = "Wie war dein Abendessen? Schau, was dir heute noch fehlt.";
@@ -2259,7 +2259,7 @@
 "plan3.page.sources" = "Quellen und Methoden";
 "plan3.page.sources.d" = "Woher die Zahlen kommen und wie GainPlate rechnet.";
 "plan3.page.reminders" = "Erinnerungen";
-"plan3.page.reminders.d" = "Essen am Mittag und Abend, Wiegen einmal pro Woche. Aus, bis du sie einschaltest.";
+"plan3.page.reminders.d" = "Essen am Mittag und Abend, Wiegen einmal pro Woche, zu deinen Uhrzeiten und pausierbar. Aus, bis du sie einschaltest.";
 "plan3.page.health" = "Apple Health";
 "plan3.page.health.d" = "Gewicht, Körperfett und Schritte lesen, Essen und Gewicht schreiben.";
 "plan3.page.watch" = "Apple Watch";
@@ -3241,3 +3241,13 @@
 "fb.summary.large" = "Ab 300 kcal";
 "fb.share" = "Rückmeldungen zu Fotos teilen";
 "fb.share.footer" = "%@ Rückmeldungen. Geteilt wird nur eine kurze Zusammenfassung ohne Gerichte und Fotos, und nur, wenn du sie selbst verschickst.";
+"rem6.lunch" = "Mittag";
+"rem6.dinner" = "Abend";
+"rem6.weighDay" = "Wiegen am";
+"rem6.weighHour" = "Uhrzeit zum Wiegen";
+"rem6.pause" = "Pause";
+"rem6.pause.day" = "Bis morgen pausieren";
+"rem6.pause.week" = "Eine Woche pausieren";
+"rem6.resume" = "Wieder erinnern";
+"rem6.paused" = "Erinnerungen pausiert bis %@.";
+"rem6.pause.footer" = "In der Pause kommt keine Erinnerung. Deine Uhrzeiten bleiben gespeichert und gelten danach wieder, sobald du die App öffnest.";

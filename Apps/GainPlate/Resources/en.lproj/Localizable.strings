@@ -177,7 +177,7 @@
 "profile.redo" = "Create a new plan";
 "profile.reminders" = "Reminders and data";
 "profile.rem.meals" = "Lunch and dinner";
-"profile.rem.weight" = "Weekly weigh-in (Monday)";
+"profile.rem.weight" = "Weekly weigh-in";
 "profile.reminders.footer" = "Only short, helpful reminders. You can turn them off anytime.";
 "rem.lunch" = "Snapped your lunch yet? One photo is enough.";
 "rem.dinner" = "How was dinner? See what you still need today.";
@@ -2259,7 +2259,7 @@
 "plan3.page.sources" = "Sources and methods";
 "plan3.page.sources.d" = "Where the numbers come from and how GainPlate calculates.";
 "plan3.page.reminders" = "Reminders";
-"plan3.page.reminders.d" = "Meals at lunch and dinner, weighing once a week. Off until you turn them on.";
+"plan3.page.reminders.d" = "Meals at lunch and dinner, weighing once a week, at your times and pausable. Off until you turn them on.";
 "plan3.page.health" = "Apple Health";
 "plan3.page.health.d" = "Read weight, body fat and steps, write food and weight.";
 "plan3.page.watch" = "Apple Watch";
@@ -3241,3 +3241,13 @@
 "fb.summary.large" = "From 300 kcal";
 "fb.share" = "Share photo feedback";
 "fb.share.footer" = "%@ ratings. Only a short summary without dishes or photos is shared, and only if you send it yourself.";
+"rem6.lunch" = "Lunch";
+"rem6.dinner" = "Dinner";
+"rem6.weighDay" = "Weigh-in day";
+"rem6.weighHour" = "Weigh-in time";
+"rem6.pause" = "Pause";
+"rem6.pause.day" = "Pause until tomorrow";
+"rem6.pause.week" = "Pause for a week";
+"rem6.resume" = "Remind me again";
+"rem6.paused" = "Reminders paused until %@.";
+"rem6.pause.footer" = "No reminders arrive during the pause. Your times stay saved and apply again once you open the app.";

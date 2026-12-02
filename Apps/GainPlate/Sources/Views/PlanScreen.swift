@@ -427,16 +427,22 @@ enum MealReminders {
         Reminders.cancel(ids)
         guard on else { return false }
         guard await Reminders.requestPermission() else { return false }
-        await Reminders.scheduleDaily(id: ids[0], hour: 13, minute: 0, title: AppName.display,
+        // Pause (G-A20): die Wahl bleibt an, bis zum Ende der Pause wird nichts eingeplant.
+        guard !ReminderTimes.isPaused() else { return true }
+        let lunch = ReminderTimes.parts(ReminderTimes.lunch())
+        let dinner = ReminderTimes.parts(ReminderTimes.dinner())
+        await Reminders.scheduleDaily(id: ids[0], hour: lunch.hour, minute: lunch.minute, title: AppName.display,
                                       body: text(.lunch, plan: plan))
-        await Reminders.scheduleDaily(id: ids[1], hour: 19, minute: 30, title: AppName.display,
+        await Reminders.scheduleDaily(id: ids[1], hour: dinner.hour, minute: dinner.minute, title: AppName.display,
                                       body: text(.dinner, plan: plan))
         return true
     }
 
     static func scheduleWeight(plan: GainPlan?) async {
-        await Reminders.scheduleWeekly(id: weightID, weekday: 2, hour: 8, title: AppName.display,
-                                       body: text(.weight, plan: plan))
+        Reminders.cancel([weightID])
+        guard !ReminderTimes.isPaused() else { return }
+        await Reminders.scheduleWeekly(id: weightID, weekday: ReminderTimes.weighDay(), hour: ReminderTimes.weighHour(),
+                                       title: AppName.display, body: text(.weight, plan: plan))
     }
 
     /// Text je Zustand (G-31): Schutzfall und Pause ruhig, wenig Appetit sanft, sonst gewohnt. Gleiche Regel wie
