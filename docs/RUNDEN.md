@@ -387,3 +387,7 @@ Niels hat per Karte entschieden: Foto als Entwurf mit ehrlicher Spanne (Weg G-15
 ## 2.12. 10:04 UTC · Niels: eine Zahl mit „ca.“ statt Spanne
 
 Niels hat neu entschieden: lieber eine Zahl schätzen und erwähnen, dass es Circa-Angaben sind. Ersetzt die Karte von 10:02 UTC. Messlatte Nr. 38a ergänzt. GainPlate-Strang und Prüfer informiert; Prüfer legt G-15 für diese Darstellung neu fest. Lauf 26 an Astra läuft mit dem alten Hinweis zur Spanne, Frage 6 wird beim Auswerten entsprechend gelesen.
+
+## 2.12. 10:06 UTC · G-15 Fassung d (Circa-Zahl) eingefroren
+
+Prüfer, 2pechx 50068333: ersetzt c und G-15-E. Gerundete Zahl mit „ca.“ überall, Hinweis mit Größenordnung auf der Ergebnis-Seite, Leistungsgrenzen (Abweichung 25 %, 75 % höchstens ein Drittel daneben, keine Schlagseite, kleine Portionen getrennt). Wertung an 20 frischen Tellern mal 3, dann verdeckt. An GainPlate-Strang gegeben.
