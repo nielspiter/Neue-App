@@ -82,7 +82,11 @@ final class PlanNavigationTests: XCTestCase {
         XCTAssertTrue(WeekPlan.missingSlots(appetite: nil, excluding: []).isEmpty)
         let all = Set(FoodExclusion.allCases)
         let missing = WeekPlan.missingSlots(appetite: nil, excluding: all)
-        XCTAssertFalse(missing.isEmpty)
+        for slot in PlanDish.Slot.allCases {
+            XCTAssertEqual(missing.contains(slot), WeekPlan.options(slot: slot, appetite: nil, excluding: all).isEmpty)
+        }
+        // Seit G-43 (pflanzliche Gerichte ohne Gluten und Nüsse) bleibt selbst bei allen Ausschlüssen jeder Platz belegt.
+        XCTAssertTrue(missing.isEmpty)
         // Der Plan lässt genau diese Plätze weg.
         let week = WeekPlan.make(kcalTarget: 2800, appetite: nil, excluding: all)
         for slot in missing {
