@@ -275,6 +275,7 @@ def main():
         alt = json.loads(Path(src).read_text(encoding="utf-8"))
         old = {}
     rows, eur, secs = [], 0.0, []
+    tok = {"eingabe": 0, "davon_zwischengespeichert": 0, "ausgabe": 0, "davon_denken": 0, "aufrufe_mit_zahlen": 0}
     wdhn = int(os.environ.get("QA_WIEDERHOLUNGEN") or 1)
     if old is not None:
         wdhn = max([r.get("wdh", 1) for r in alt["roh"]] or [1])
@@ -290,6 +291,12 @@ def main():
         reply, usage = q.analyze(recipe, q.jpeg_base64(case["url"]), {})
         s = time.time() - started
         eur += q.cost_eur(usage)
+        if usage:  # Token je Aufruf für die Kostenaufteilung (Bild/Anweisung/Antwort, Zwischenspeicher)
+            tok["aufrufe_mit_zahlen"] += 1
+            tok["eingabe"] += usage.get("input", 0)
+            tok["davon_zwischengespeichert"] += usage.get("cached", 0)
+            tok["ausgabe"] += usage.get("output", 0)
+            tok["davon_denken"] += usage.get("reasoning", 0)
         secs.append(s)
         res = (reply or {}).get("result", reply) or {}
         fassung = ((reply or {}).get("meta") or {}).get("recipe") or res.get("_recipe")
@@ -305,6 +312,7 @@ def main():
     summary = {"recipe": recipe, "fassung": fassung, "modell": modell, "nachgerechnet": nach,
                "stand": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "quelle": "Nutrition5k (CC BY 4.0)",
                "sekunden_je_foto": round(statistics.mean(secs), 1) if secs else None,
+               "token_summe": tok if old is None else (alt.get("token_summe") if nach else None),
                "kosten_eur": round(eur, 4), "kosten_eur_je_1000": round(eur / len(secs) * 1000, 2) if secs else None,
                "ergebnis": ergebnis, "g15_fassung_c": {**fassung_c(rows, STAENDE[-1][1]), "verworfen": spec.get("verworfen_neu", [])},
                "g15_fassung_d": fassung_d(rows, STAENDE[-1][1], spec.get("wertung")),

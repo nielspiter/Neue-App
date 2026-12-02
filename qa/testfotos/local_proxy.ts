@@ -17,7 +17,7 @@ const env: Env = {
 };
 
 // Token-Zählung für die Kennzahl „Kosten je Auswertung“: Antworten des KI-Dienstes mitlesen (nur Zahlen, keine Inhalte).
-let lastUsage: { input: number; output: number; model: string } | null = null;
+let lastUsage: { input: number; output: number; cached: number; reasoning: number; model: string } | null = null;
 const originalFetch = globalThis.fetch;
 globalThis.fetch = async (input: any, init?: any) => {
   const response = await originalFetch(input, init);
@@ -26,7 +26,14 @@ globalThis.fetch = async (input: any, init?: any) => {
     try {
       const data = await response.clone().json();
       if (data?.usage) {
-        lastUsage = { input: data.usage.input_tokens ?? 0, output: data.usage.output_tokens ?? 0, model: data.model ?? "" };
+        lastUsage = {
+          input: data.usage.input_tokens ?? 0,
+          output: data.usage.output_tokens ?? 0,
+          // Zwischenspeicher-Rabatt und verdeckte Denk-Tokens, nur zum Ausweisen (Kosten je Foto)
+          cached: data.usage.input_tokens_details?.cached_tokens ?? 0,
+          reasoning: data.usage.output_tokens_details?.reasoning_tokens ?? 0,
+          model: data.model ?? "",
+        };
       }
     } catch {
       // keine JSON-Antwort, nichts zu zählen
