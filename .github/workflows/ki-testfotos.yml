@@ -263,7 +263,7 @@ jobs:
             read -r art pin pout <<< "$info"
             echo "Gutachter $m: $art, Listenpreis $pin / $pout USD je 1 Mio. Token" | tee -a "$GITHUB_STEP_SUMMARY"
             ohne=1  # Niels 2.12. 19:38: Gutachter-Versuch nur mit Text und öffentlichen Unterlagen, ohne Bildschirmfotos
-            GEGENLESE_MITLESER=1 GEGENLESE_MAX_USD=0.10 GEGENLESE_ANBIETER=openrouter GEGENLESE_MODELL="$m" GEGENLESE_ZEILE="$zeile" GEGENLESE_OHNE_BILDER="$ohne" \
+            GEGENLESE_MITLESER=1 GEGENLESE_MAX_USD=0.08 GEGENLESE_ANBIETER=openrouter GEGENLESE_MODELL="$m" GEGENLESE_ZEILE="$zeile" GEGENLESE_OHNE_BILDER="$ohne" \
               GEGENLESE_PREIS_IN="$pin" GEGENLESE_PREIS_OUT="$pout" python3 qa/gegenlesen.py || echo "::warning::$m gescheitert"
           done
       # Modell-Beobachtung (kostenlos, Modell-Prüfung am 1. und 15.): recipes=beobachten, model = Kennungen. Liest nur
