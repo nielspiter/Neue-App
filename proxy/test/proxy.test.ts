@@ -259,3 +259,131 @@ test("Zwischenspeicher-Kennung: nur Rezept und Sprache, fester Teil ohne Wechsel
   assert.doesNotMatch(first.last!.system, /Nudeln|Pesto/);
   assert.doesNotMatch(first.last!.cacheKey!, /Nudeln/);
 });
+
+// ---------- Anbieter je App, zweite Meinung, Text je Modell ----------
+
+test("Anbieter und Modell je App: eine Zeile in MODELS", async () => {
+  const { targetFor, parseTarget, secondTargetFor } = await import("../src/index.ts");
+  const base: Env = { ...env, GOOGLE_MODEL: "gemini-x" };
+  assert.deepEqual(targetFor(base, "gainplate"), { provider: "openai", model: "x" });
+  assert.deepEqual(targetFor({ ...base, MODELS: '{"gainplate":"google:gemini-y"}' }, "gainplate"), { provider: "google", model: "gemini-y" });
+  // Nur der Anbieter genannt: dessen Standard-Modell.
+  assert.deepEqual(targetFor({ ...base, MODELS: '{"gainplate":"google:"}' }, "gainplate"), { provider: "google", model: "gemini-x" });
+  // Ohne Vorsatz bleibt es beim Standard-Anbieter (bisherige Schreibweise).
+  assert.deepEqual(targetFor({ ...base, MODELS: '{"gainplate":"gpt-9"}' }, "gainplate"), { provider: "openai", model: "gpt-9" });
+  // Andere Apps und kaputte Einstellungen: Standard.
+  assert.deepEqual(targetFor({ ...base, MODELS: '{"gainplate":"google:gemini-y"}' }, "resale"), { provider: "openai", model: "x" });
+  assert.deepEqual(targetFor({ ...base, MODELS: "{kaputt" }, "gainplate"), { provider: "openai", model: "x" });
+  assert.equal(parseTarget("google:böse name", base), undefined);
+  assert.equal(secondTargetFor(base, "gainplate"), undefined);
+  assert.deepEqual(secondTargetFor({ ...base, SECOND_OPINION: '{"gainplate":"google:gemini-y"}' }, "gainplate"), { provider: "google", model: "gemini-y" });
+});
+
+test("Foto geht nur an Dienste, denen der Nutzer in der App zugestimmt hat", async () => {
+  const google: Env = { ...env, MODELS: '{"gainplate":"google:gemini-y"}', GOOGLE_API_KEY: "k", OPENAI_API_KEY: "k" };
+  // Ältere App-Fassung (nennt keinen Dienst): bleibt beim Standard-Anbieter, obwohl die Einstellung auf Google zeigt.
+  const old = new FakeProvider('{"is_food":true}');
+  const first = await handleAnalyze(req({ app: "gainplate", image }), google, old);
+  assert.equal(first.status, 200);
+  assert.equal(((await first.json()) as { meta: { model: string } }).meta.model, "x");
+  // Neue Fassung mit Zustimmung zu Google: Einstellung greift.
+  const fresh = new FakeProvider('{"is_food":true}');
+  const second = await handleAnalyze(req({ app: "gainplate", image, services: ["google"] }), google, fresh);
+  assert.equal(((await second.json()) as { meta: { model: string } }).meta.model, "gemini-y");
+  // App stimmt nur einem Dienst zu, den der Proxy für sie gar nicht nutzt: nichts wird gesendet.
+  const none = new FakeProvider("{}");
+  const third = await handleAnalyze(req({ app: "gainplate", image, services: ["anthropic"] }), google, none);
+  assert.equal(third.status, 409);
+  assert.equal(none.last, undefined);
+});
+
+test("Zweite Meinung: ab Werk aus, nur bei Bedingung, nur mit Zustimmung, Fehler behält das erste Ergebnis", async () => {
+  const id = "zz_second_opinion";
+  const seen: string[] = [];
+  (recipes as Record<string, unknown>)[id] = {
+    id, schemaName: "t", schema: { type: "object" }, version: "8",
+    system: (_language: string, target?: { provider: string }) => { seen.push(target?.provider ?? "-"); return target?.provider === "google" ? "REGELN G" : "REGELN"; },
+    userText: () => "u",
+    versionFor: (target: { provider: string }) => (target.provider === "google" ? "8g" : undefined),
+    secondOpinion: { wanted: (first: unknown) => (first as { kcal: number }).kcal < 300 },
+  };
+  try {
+    const small = () => new FakeProvider('{"kcal":200}');
+    const other = () => new FakeProvider('{"kcal":260}');
+    const on: Env = { ...env, SECOND_OPINION: `{"${id}":"google:gemini-y"}`, GOOGLE_API_KEY: "k" };
+    const body = { app: id, image, services: ["openai", "google"] };
+    type Out = { result: { kcal: number }; meta: { model: string; recipe: string; second_opinion?: unknown } };
+
+    // Ab Werk aus: ohne Einstellung kein zweiter Aufruf.
+    let second = other();
+    let out = (await (await handleAnalyze(req(body), env, small(), second)).json()) as Out;
+    assert.equal(out.result.kcal, 200);
+    assert.equal(second.last, undefined);
+
+    // Eingeschaltet und Bedingung erfüllt: Zahl des zweiten Modells, eigener Text und eigene Fassung je Modell.
+    second = other();
+    out = (await (await handleAnalyze(req(body), on, small(), second)).json()) as Out;
+    assert.equal(out.result.kcal, 260);
+    assert.equal(out.meta.model, "gemini-y");
+    assert.equal(out.meta.recipe, `${id}@8g`);
+    assert.ok(out.meta.second_opinion);
+    assert.match(second.last!.system, /REGELN G/);
+
+    // Bedingung nicht erfüllt: kein zweiter Aufruf.
+    second = other();
+    out = (await (await handleAnalyze(req(body), on, new FakeProvider('{"kcal":800}'), second)).json()) as Out;
+    assert.equal(out.result.kcal, 800);
+    assert.equal(second.last, undefined);
+    assert.equal(out.meta.recipe, `${id}@8`);
+
+    // Nutzer hat dem zweiten Dienst nicht zugestimmt: kein zweiter Aufruf.
+    second = other();
+    out = (await (await handleAnalyze(req({ app: id, image }), on, small(), second)).json()) as Out;
+    assert.equal(out.result.kcal, 200);
+    assert.equal(second.last, undefined);
+
+    // Zweites Modell antwortet unbrauchbar: erstes Ergebnis bleibt.
+    out = (await (await handleAnalyze(req(body), on, small(), new FakeProvider("kein json"))).json()) as Out;
+    assert.equal(out.result.kcal, 200);
+    assert.equal(out.meta.second_opinion, undefined);
+  } finally {
+    delete (recipes as Record<string, unknown>)[id];
+  }
+});
+
+test("Google: Anfrage-Körper, Antwort lesen, Fehler ohne Text und Schlüssel", async () => {
+  const { GoogleProvider, googleError } = await import("../src/providers/google.ts");
+  const request: VisionRequest = { system: "S", userText: "U", imagesBase64: ["AAAA", "BBBB"], schemaName: "n", schema: { type: "object" }, deterministic: true };
+  const body = GoogleProvider.body(request, true) as { systemInstruction: { parts: { text: string }[] }; contents: { parts: Record<string, unknown>[] }[]; generationConfig: Record<string, unknown> };
+  assert.equal(body.systemInstruction.parts[0].text, "S");
+  assert.equal(body.contents[0].parts.length, 3);
+  assert.deepEqual(body.contents[0].parts[0], { inlineData: { mimeType: "image/jpeg", data: "AAAA" } });
+  assert.deepEqual(body.contents[0].parts[2], { text: "U" });
+  assert.equal(body.generationConfig.responseMimeType, "application/json");
+  assert.deepEqual(body.generationConfig.responseJsonSchema, { type: "object" });
+  assert.equal(body.generationConfig.temperature, 0);
+  assert.equal("temperature" in (GoogleProvider.body(request, false) as { generationConfig: object }).generationConfig, false);
+
+  assert.equal(GoogleProvider.text({ candidates: [{ content: { parts: [{ text: '{"a":' }, { text: "1}" }] } }] }), '{"a":1}');
+  assert.throws(() => GoogleProvider.text({ promptFeedback: { blockReason: "SAFETY" } }), /refused/);
+  assert.throws(() => GoogleProvider.text({ candidates: [{ finishReason: "SAFETY" }] }), /refused/);
+  assert.throws(() => GoogleProvider.text({}), /empty_response/);
+
+  // Der Schlüssel steht im Kopf, nicht in der Adresse; nichts als Status und Kurzcode kommt als Fehler zurück.
+  let url = "";
+  let headers: Record<string, string> = {};
+  const fake = (async (input: string, init: { headers: Record<string, string> }) => {
+    url = input;
+    headers = init.headers;
+    return new Response(JSON.stringify({ error: { status: "RESOURCE_EXHAUSTED", message: "geheim k-123" } }), { status: 429 });
+  }) as unknown as typeof fetch;
+  await assert.rejects(new GoogleProvider("k-123", "gemini-y", fake).analyze(request), (err: Error & { retryable: boolean }) => {
+    assert.equal(err.message, "google_429_resource_exhausted");
+    assert.equal(err.retryable, true);
+    return true;
+  });
+  assert.match(url, /models\/gemini-y:generateContent$/);
+  assert.doesNotMatch(url, /k-123/);
+  assert.equal(headers["x-goog-api-key"], "k-123");
+  assert.equal(googleError(400, "böse <text>").message, "google_400");
+});
