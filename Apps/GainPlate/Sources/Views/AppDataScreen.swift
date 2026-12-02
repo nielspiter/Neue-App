@@ -277,7 +277,7 @@ struct SettingsDestination: View {
         case .weighIn: WeightEntrySheet(initial: weights.last?.kg ?? 70)
         // F7/F8/F9: Seiten aus Tag und Planung, Datenblatt und der eine Import.
         case .fixedMeals: PremiumLocked(feature: .weekPlan) { FixedMealsView() }
-        case .planMeal: PlanMealEditor(day: SettingsDestination.tomorrow)
+        case .planMeal: PlanMealEditor(route: .new(from: .settings, day: SettingsDestination.tomorrow, slotID: nil))
         // „Nichts gegessen“ gibt es nur rückblickend: der Stand öffnet für gestern (V2).
         case .diaryState: DayStatusSheet(day: SettingsDestination.yesterday)
         case .diarySum: DaySummarySheet(day: Calendar.current.startOfDay(for: .now))

@@ -22,8 +22,19 @@ enum LogTab: String, CaseIterable, Identifiable {
         case .scan: return "barcode.viewfinder"
         case .search: return "magnifyingglass"
         case .ai: return "sparkles"
-        case .quick: return "bolt.fill"
+        case .quick: return "number"
         case .library: return "books.vertical"
+        }
+    }
+
+    /// Eine Zeile „wozu“ unter der Methodenleiste.
+    var purpose: String {
+        switch self {
+        case .scan: return T("astra2.tab.scan.d")
+        case .search: return T("astra2.tab.search.d")
+        case .ai: return T("astra2.tab.ai.d")
+        case .quick: return T("astra2.tab.quick.d")
+        case .library: return T("astra2.tab.library.d")
         }
     }
 
@@ -146,8 +157,8 @@ struct QuickAddView: View {
                 DaySummarySheet(day: target.day)
             }
             .sheet(isPresented: $planningFuture) {
-                PlanMealEditor(day: Calendar.current.date(byAdding: .day, value: 1, to: Calendar.current.startOfDay(for: .now)) ?? .now,
-                               slotID: draft.slotID)
+                // Derselbe Planungs-Editor wie im Tagebuch und unter „Feste Mahlzeiten“ (G-44).
+                PlanMealEditor(route: .new(from: .logSheet, day: PlanEditorRoute.tomorrow(), slotID: draft.slotID))
             }
             .bookingConflictDialog($conflict, onBook: { resolution in
                 guard let waiting = pending else { return }
@@ -280,32 +291,49 @@ struct QuickAddView: View {
             .accessibilityLabel(ApproxDisplay.counterA11y(eaten: eaten, target: target, estimate: estimate))
     }
 
+    /// Methodenleiste (G-44, Gegenlesen Aufgaben-2): alle fünf Wege auf einen Blick, ohne seitliches Rollen, jeder mit
+    /// Namen statt nur Symbol; darunter in einer Zeile, wozu der gewählte Weg da ist („Foto · Text“ = KI-Schätzung aus
+    /// Foto, Beschreibung oder Link; „Zahlen“ = eigene Zahlen und feste Extras, früher nur ein Blitz).
     private var tabBar: some View {
-        ScrollViewReader { reader in
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    ForEach(LogTab.allCases) { item in
-                        Button {
-                            withAnimation(.easeInOut(duration: 0.2)) { tab = item }
-                            Haptics.tick()
-                        } label: {
-                            Label(item.title, systemImage: item.symbol)
-                                .font(.subheadline.weight(.semibold))
-                                .padding(.horizontal, 14)
-                                .padding(.vertical, 9)
-                                .foregroundStyle(tab == item ? theme.onAccent : Color.primary)
-                                .background(tab == item ? theme.accent : Color(uiColor: .secondarySystemBackground), in: Capsule())
-                        }
-                        .buttonStyle(.plain)
-                        .id(item)
-                        .accessibilityAddTraits(tab == item ? .isSelected : [])
-                    }
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 6) {
+                ForEach(LogTab.allCases) { item in
+                    tabButton(item)
                 }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 10)
             }
-            .onAppear { reader.scrollTo(tab, anchor: .center) }
+            Text(tab.purpose)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+    }
+
+    private func tabButton(_ item: LogTab) -> some View {
+        let on: Bool = tab == item
+        return Button {
+            withAnimation(.easeInOut(duration: 0.2)) { tab = item }
+            Haptics.tick()
+        } label: {
+            VStack(spacing: 3) {
+                Image(systemName: item.symbol)
+                    .font(.body.weight(.semibold))
+                Text(item.title)
+                    .font(.caption2.weight(.semibold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
+            .frame(maxWidth: .infinity, minHeight: 52)
+            .foregroundStyle(on ? theme.onAccent : Color.primary)
+            .background(on ? theme.accent : Color(uiColor: .secondarySystemBackground),
+                        in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(item.title)
+        .accessibilityHint(item.purpose)
+        .accessibilityAddTraits(on ? .isSelected : [])
     }
 
     @ViewBuilder
@@ -551,7 +579,7 @@ struct LogSearchTab: View {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 8) {
                             ForEach(FavoriteOrder.sorted(favorites)) { favorite in
-                                FavoriteChip(favorite: favorite) { portion = PortionDraft(meal: favorite.booking(date: date)) }
+                                FavoriteChip(favorite: favorite) { portion = FavoriteTap.portion(for: favorite, date: date) }
                             }
                         }
                         .padding(.vertical, 2)
@@ -1314,7 +1342,7 @@ struct LogLibraryTab: View {
                     .foregroundStyle(.secondary)
             }
             Spacer(minLength: 4)
-            QuickPlusButton(label: favorite.name) { portion = PortionDraft(meal: favorite.booking(date: date)) }
+            QuickPlusButton(label: favorite.name) { portion = FavoriteTap.portion(for: favorite, date: date) }
         }
     }
 

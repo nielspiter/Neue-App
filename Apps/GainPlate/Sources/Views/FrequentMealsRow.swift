@@ -33,7 +33,7 @@ struct FrequentMealsRow: View {
                             chip(name: favorite.name,
                                  detail: "\(favorite.kcalText) · \(favorite.proteinCompact) \(T("macro.proteinShort"))",
                                  starred: true) {
-                                draft = PortionDraft(meal: favorite.booking())
+                                draft = FavoriteTap.portion(for: favorite, date: .now)
                             }
                             .contextMenu {
                                 Button(role: .destructive) {

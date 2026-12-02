@@ -585,6 +585,10 @@ struct PlanMealEditor: View {
     let existing: PlannedMeal?
     /// Vorkommen, von dem aus geändert wird (für „Nur dieses Mal“).
     let occurrenceDay: Date?
+    /// Einstieg (G-44): bestimmt nur den Rückweg nach dem Speichern, nie, was der Editor zeigt.
+    let route: PlanEditorRoute?
+    /// Nach dem Speichern: Rückweg des Einstiegs (Tagebuch, Feste Mahlzeiten, Blatt „Eintragen“).
+    let onSaved: ((PlanEditorReturn) -> Void)?
     @State private var day: Date
     @State private var slotID: String
     @State private var weekly: Bool
@@ -592,19 +596,26 @@ struct PlanMealEditor: View {
     @State private var content: MealValues?
     @State private var picking = false
     @State private var confirmDelete = false
+    /// Genau eine Schreibung je geöffnetem Editor (G-44).
+    @State private var write = PlanEditorWrite()
+
+    /// Der eine Weg (G-44): jeder Einstieg baut eine `PlanEditorRoute`; die vorhandene Position kommt per ID.
+    init(route: PlanEditorRoute, existing: PlannedMeal? = nil, prefill: Meal? = nil,
+         onSaved: ((PlanEditorReturn) -> Void)? = nil) {
+        self.init(day: route.day, slotID: route.slotID, existing: existing, occurrenceDay: route.occurrenceDay,
+                  prefill: prefill, prefillName: route.name, route: route, onSaved: onSaved)
+    }
 
     init(day: Date, slotID: String? = nil, existing: PlannedMeal? = nil, occurrenceDay: Date? = nil, prefill: Meal? = nil,
-         prefillName: String = "") {
+         prefillName: String = "", route: PlanEditorRoute? = nil, onSaved: ((PlanEditorReturn) -> Void)? = nil) {
         self.existing = existing
         self.occurrenceDay = occurrenceDay
-        let calendar = Calendar.current
-        let today = calendar.startOfDay(for: .now)
-        let start = max(calendar.startOfDay(for: existing?.date ?? day), today)
-        _day = State(initialValue: start)
-        let slots = MealSlots.load()
-        let fallback = MealSlots.slot(for: existing?.date ?? Date.now, in: slots).id
-        let chosen = existing.map { MealSlots.resolvedID(slotID: $0.slotID, date: $0.date, in: slots) } ?? slotID ?? fallback
-        _slotID = State(initialValue: chosen)
+        self.route = route
+        self.onSaved = onSaved
+        let start: (day: Date, slotID: String) = PlanEditorRoute.start(day: day, slotID: slotID, existing: existing,
+                                                                       slots: MealSlots.load())
+        _day = State(initialValue: start.day)
+        _slotID = State(initialValue: start.slotID)
         _weekly = State(initialValue: existing?.repeatsWeekly ?? false)
         let startName: String = existing?.name ?? prefill?.name ?? prefillName
         _name = State(initialValue: startName)
@@ -733,19 +744,14 @@ struct PlanMealEditor: View {
 
     private func save(slots: [MealSlotDef]) {
         guard canSave else { return }
-        let slot = MealSlots.slot(id: slotID, in: slots) ?? MealSlots.slot(for: Date.now, in: slots)
-        let label = trimmedName.isEmpty ? (content?.name ?? "") : trimmedName
-        let fresh = DiaryPlanning.makeItem(name: label, values: content, day: day, slot: slot, weekly: weekly)
-        if let existing {
-            existing.date = fresh.date
-            existing.slotID = fresh.slotID
-            existing.repeatsWeekly = weekly
-            existing.apply(values: content, name: label)
-        } else {
-            context.insert(fresh)
-        }
-        try? context.save()
+        let slot: MealSlotDef = MealSlots.slot(id: slotID, in: slots) ?? MealSlots.slot(for: Date.now, in: slots)
+        guard let item = write.save(existing: existing, name: name, values: content, day: day, slot: slot,
+                                    weekly: weekly, context: context) else { return }
         Haptics.success()
+        if let route {
+            let back: PlanEditorReturn = route.returnPath(savedDay: item.date, savedSlotID: item.slotID, itemID: item.id)
+            onSaved?(back)
+        }
         dismiss()
     }
 
@@ -806,12 +812,15 @@ extension PlannedMeal {
 /// jede Woche“); öffnet denselben Editor wie das „+“ an einem künftigen Tag im Tagebuch.
 struct FixedMealsView: View {
     @Environment(\.modelContext) private var context
+    @Environment(\.theme) private var theme
     @Environment(PlanStore.self) private var planStore
     @Query(sort: \PlannedMeal.date) private var planned: [PlannedMeal]
     @Query(sort: \Meal.date, order: .reverse) private var meals: [Meal]
     @AppStorage(MealSlots.storageKey) private var slotsRaw = ""
-    @State private var creating = false
-    @State private var editing: PlanOccurrence?
+    /// Planungs-Editor über dieselbe Route wie im Tagebuch (G-44): neu oder eine Zeile ändern.
+    @State private var route: PlanEditorRoute?
+    /// Rückweg nach „Speichern“: die gespeicherte Position bleibt kurz hervorgehoben.
+    @State private var highlighted: UUID?
 
     var body: some View {
         let slots = MealSlots.decode(slotsRaw)
@@ -819,7 +828,7 @@ struct FixedMealsView: View {
         List {
             Section {
                 Button {
-                    creating = true
+                    route = .new(from: .fixedMeals, day: PlanEditorRoute.tomorrow(), slotID: nil)
                 } label: {
                     Label(T("book4.fest.add"), systemImage: "calendar.badge.plus")
                         .font(.body.weight(.semibold))
@@ -832,30 +841,63 @@ struct FixedMealsView: View {
                     Text(T("book4.fest.empty")).foregroundStyle(.secondary)
                 }
                 ForEach(upcoming) { occurrence in
-                    Button {
-                        editing = occurrence
-                    } label: {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(occurrence.item.name).foregroundStyle(.primary)
-                            Text(occurrenceLine(occurrence, slots: slots))
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
+                    occurrenceButton(occurrence, slots: slots)
                 }
             } header: {
                 Text(T("book4.fest.upcoming"))
             }
         }
         .navigationTitle(T("book4.fest.title"))
-        .sheet(isPresented: $creating) {
-            PlanMealEditor(day: Calendar.current.date(byAdding: .day, value: 1, to: Calendar.current.startOfDay(for: .now)) ?? .now)
+        .sheet(item: $route) { target in
+            PlanMealEditor(route: target, existing: planned.first { $0.id == target.existingID }) { back in
+                returnFromEditor(back)
+            }
         }
-        .sheet(item: $editing) { occurrence in
-            PlanMealEditor(day: occurrence.day, existing: occurrence.item, occurrenceDay: occurrence.day)
+        .onAppear(perform: applyScreenshotState)
+    }
+
+    private func occurrenceButton(_ occurrence: PlanOccurrence, slots: [MealSlotDef]) -> some View {
+        let marked: Bool = highlighted == occurrence.item.id
+        return Button {
+            route = .edit(from: .fixedMeals, occurrence: occurrence)
+        } label: {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(occurrence.item.name).foregroundStyle(.primary)
+                Text(occurrenceLine(occurrence, slots: slots))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                if marked {
+                    Text(T("astra2.fest.saved")).font(.caption.weight(.semibold))
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .listRowBackground(marked ? theme.accent.opacity(0.15) : nil)
+    }
+
+    /// Rückweg (G-44): nach dem Speichern bleibt man in der Liste, die gespeicherte Zeile ist markiert.
+    private func returnFromEditor(_ back: PlanEditorReturn) {
+        guard case .fixedMeals(let itemID) = back else { return }
+        withAnimation(.snappy) { highlighted = itemID }
+        if ScreenshotSupport.holdsBars { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
+            withAnimation { if highlighted == itemID { highlighted = nil } }
+        }
+    }
+
+    /// Nur Bildschirmfotos: `-taskShot g-fest-editor` öffnet dieselbe Planposition im Editor (Einstieg Feste
+    /// Mahlzeiten), `g-fest-saved` zeigt die Zeile wie nach „Speichern“ markiert (G-44, Bilder 24e, 24f).
+    private func applyScreenshotState() {
+        guard let shot = ScreenshotSupport.taskShot, route == nil, highlighted == nil else { return }
+        let name: String = TaskShots.restaurantName
+        let upcoming = DiaryPlanning.upcoming(items: planned, mealIDs: Set(meals.map(\.id)))
+        guard let occurrence = upcoming.first(where: { $0.item.name == name }) else { return }
+        if shot == "g-fest-editor" {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { route = .edit(from: .fixedMeals, occurrence: occurrence) }
+        } else if shot == "g-fest-saved" {
+            highlighted = occurrence.item.id
         }
     }
 

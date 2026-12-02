@@ -275,6 +275,21 @@ enum WeighInBasis {
         return rows
     }
 
+    /// „Berücksichtigt“ oder „Nicht berücksichtigt, weil …“ mit Zeitraum bzw. nächstem Abgleich (getestet: eine
+    /// Wiegung außerhalb des Prüfzeitraums nennt Grund und Zeitraum, Gegenlesen Aufgaben-2, Aufgabe c).
+    static func reasonText(_ status: Status, periodText: String?, nextCheck: Date?) -> String {
+        switch status {
+        case .counted: return T("prot4.basis.counted")
+        case .beforeBasis: return T("prot4.basis.beforeBasis")
+        case .outsidePeriod:
+            guard let periodText else { return T("casc3.basis.outside") }
+            return T("prot4.basis.outside", periodText)
+        case .laterCheck:
+            guard let nextCheck else { return T("prot4.basis.laterNoDate") }
+            return T("prot4.basis.later", nextCheck.formatted(.dateTime.day().month(.abbreviated)))
+        }
+    }
+
     /// Prüfzeitraum für „Grundlage ansehen“: der des Abgleichs, sonst das Fenster, das der Abgleich betrachtet
     /// (`WeeklyCheck.window` Tage bis heute). So hat auch eine Wiegung vor dem ersten Abgleich einen Nachweis.
     static func period(check: WeeklyCheck?, now: Date = .now, calendar: Calendar = .current) -> (start: Date, end: Date) {

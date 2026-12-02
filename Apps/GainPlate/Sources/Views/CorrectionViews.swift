@@ -77,6 +77,8 @@ struct DiaryMoveManySheet: View {
 struct MealWhenAmountSection: View {
     @Environment(\.modelContext) private var context
     @Bindable var meal: Meal
+    /// `false`: nur Tag und Uhrzeit (die Menge steht dann unter „Andere Menge“, `OtherAmountSection`).
+    var showsAmount: Bool = true
     @State private var grams: Double?
 
     var body: some View {
@@ -89,7 +91,7 @@ struct MealWhenAmountSection: View {
                 get: { meal.date },
                 set: { meal.date = MealTimeEdit.setting(time: $0, keepingDayOf: meal.date); try? context.save() }
             ), displayedComponents: .hourAndMinute)
-            if !meal.isDaySummary, let current = meal.amountGrams {
+            if showsAmount, !meal.isDaySummary, let current = meal.amountGrams {
                 // Foto- oder Text-Schätzung: Menge auf 10 g gerundet und mit „ca.“ (Prüfer 2.12.2026, Punkt 4).
                 let estimate: Bool = meal.isEstimate
                 HStack {
@@ -112,7 +114,7 @@ struct MealWhenAmountSection: View {
         } header: {
             Text(T("g27.detail.when"))
         } footer: {
-            Text(meal.amountGrams == nil || meal.isDaySummary ? T("g27.detail.when.d") : T("g26.amount.d"))
+            Text(!showsAmount || meal.amountGrams == nil || meal.isDaySummary ? T("g27.detail.when.d") : T("g26.amount.d"))
         }
         .onAppear { if grams == nil { grams = shownAmount } }
         // Anteil oder Menge woanders berichtigt: das Feld folgt (sonst stünde dort noch die alte Menge).
@@ -138,6 +140,99 @@ struct MealWhenAmountSection: View {
         withAnimation(.snappy) { meal.setAmount(grams: grams) }
         try? context.save()
         Haptics.success()
+    }
+}
+
+/// „Andere Menge“ (Gegenlesen Aufgaben-2, Bild 19e): eingeklappt unter dem Anteil vom servierten Teller. Darin die
+/// Menge in Gramm und die Umrechnung relativ zum jetzigen Eintrag (½ × … 2 ×). Kein eigener Übernehmen-Knopf: Die
+/// Gramm gelten, sobald das Feld verlassen wird; gespeichert wird mit dem einen „Speichern“ oben.
+struct OtherAmountSection: View {
+    @Environment(\.modelContext) private var context
+    @Bindable var meal: Meal
+    @State private var expanded = false
+    @State private var grams: Double?
+    @FocusState private var gramsFocused: Bool
+
+    var body: some View {
+        Section {
+            DisclosureGroup(isExpanded: $expanded) {
+                if let current = meal.amountGrams {
+                    gramsRow(current)
+                }
+                factorRow
+                Text(T("detail.amount.footer"))
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            } label: {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(T("astra2.amount.other"))
+                    Text(T("astra2.amount.other.d"))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+        .onAppear { if grams == nil { grams = shownAmount } }
+        .onChange(of: meal.amountGrams) { _, _ in grams = shownAmount }
+        .onChange(of: gramsFocused) { _, focused in
+            if !focused { applyGrams() }
+        }
+        .onDisappear(perform: applyGrams)
+    }
+
+    private func gramsRow(_ current: Double) -> some View {
+        let estimate: Bool = meal.isEstimate
+        return HStack {
+            Text(T("g26.amount"))
+            Spacer()
+            if estimate {
+                Text(T("gp2.ca")).foregroundStyle(.secondary)
+            }
+            TextField(ApproxDisplay.amountField(current, estimate: estimate).oneDecimal, value: $grams,
+                      format: .number.precision(.fractionLength(0...1)))
+                .keyboardType(.decimalPad)
+                .multilineTextAlignment(.trailing)
+                .frame(width: 90)
+                .focused($gramsFocused)
+            Text(meal.name.contains(" ml)") ? "ml" : "g").foregroundStyle(.secondary)
+        }
+    }
+
+    private var factorRow: some View {
+        HStack(spacing: 8) {
+            ForEach(Meal.correctionFactors, id: \.self) { factor in
+                Button {
+                    Haptics.tick()
+                    withAnimation(.snappy) { meal.scaleAmount(by: factor) }
+                    try? context.save()
+                } label: {
+                    Text(PortionScale.label(factor))
+                        .font(.subheadline.weight(.semibold).monospacedDigit())
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .background(Color.secondary.opacity(0.12), in: Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(T("detail.amount.a11y", PortionScale.label(factor)))
+            }
+        }
+    }
+
+    private var shownAmount: Double? {
+        guard let current = meal.amountGrams else { return nil }
+        return ApproxDisplay.amountField(current, estimate: meal.isEstimate)
+    }
+
+    /// Erst eine echte Änderung rechnet um (der gerundete Startwert ändert nichts).
+    private func applyGrams() {
+        guard let grams, grams > 0, let current = meal.amountGrams else { return }
+        guard ApproxDisplay.amountChanged(entered: grams, current: current, estimate: meal.isEstimate) else { return }
+        guard AmountChange.factor(from: current, to: grams) != nil else { return }
+        withAnimation(.snappy) { meal.setAmount(grams: grams) }
+        try? context.save()
     }
 }
 

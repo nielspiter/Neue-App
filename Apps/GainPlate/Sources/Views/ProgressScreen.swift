@@ -155,6 +155,8 @@ struct WeightEntrySheet: View {
             }
         }
         .presentationDetents([.medium, .large])
+        // Deckende, ruhige Lesefläche (Gegenlesen Aufgaben-2, Bilder 20a/20c): nichts scheint durch.
+        .presentationBackground(Color(uiColor: .systemGroupedBackground))
         .onAppear {
             applyTaskScreenshot()
             // Nur für Bildschirmfotos (`-weighSaved YES`, `-weighBasis YES`): Zustand nach dem Speichern.
@@ -168,7 +170,8 @@ struct WeightEntrySheet: View {
     /// wirklich gespeichert und in der Grundlage markiert.
     private func applyTaskScreenshot() {
         guard entry == nil, savedDate == nil, let shot = ScreenshotSupport.taskShot, shot.hasPrefix("c-") else { return }
-        let target: Date = TaskShots.weighDate
+        // `c-outside` (Bild 24i): eine Wiegung außerhalb des Prüfzeitraums, mit Datum und Grund in der Grundlage.
+        let target: Date = shot == "c-outside" ? TaskDays.outsideWeighDay(now: .now) : TaskShots.weighDate
         date = target
         kg = TaskShots.weighKg
         guard shot != "c-edit" else { return }
@@ -178,7 +181,7 @@ struct WeightEntrySheet: View {
             try? context.save()
         }
         savedDate = target
-        if shot == "c-basis" { showBasis = true }
+        if shot == "c-basis" || shot == "c-outside" { showBasis = true }
     }
 
     /// Ausgang von `FS-WIEG`: gespeichert, Trend und Abgleich neu gerechnet. Weiter immer „Im Wochen-Abgleich ansehen“
@@ -339,5 +342,7 @@ struct WeeklyCheckExplainer: View {
             }
         }
         .presentationDetents([.medium, .large])
+        // Deckende, ruhige Lesefläche (Gegenlesen Aufgaben-2, Bilder 20a/20c): nichts scheint durch.
+        .presentationBackground(Color(uiColor: .systemGroupedBackground))
     }
 }

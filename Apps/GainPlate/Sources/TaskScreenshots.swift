@@ -28,6 +28,8 @@ extension ScreenshotSupport {
         let value: Double = UserDefaults.standard.double(forKey: "shotShare")
         return value > 0 ? value : nil
     }
+    /// `-shotFat unknown`: im Foto-Ergebnis „Weiß ich nicht“ gewählt (Annahme in Worten, Bild 24g).
+    nonisolated static var fatUnknownShot: Bool { UserDefaults.standard.string(forKey: "shotFat") == "unknown" }
     /// Aufgabe e: zweites, leeres iPhone.
     nonisolated static var emptiesDevice: Bool { taskShot == "e-empty" }
     /// `-myWeekDaysBack 5`: „Meine Woche“ mit einem früheren Tag gewählt (Bild 23a, Woche mit Schätzungen).
@@ -66,6 +68,20 @@ enum TaskDays {
     /// an einem künftigen Tag lässt sich noch nichts als gegessen eintragen. Mittags einplanen, abends abhaken.
     static func restaurantDay(now: Date, calendar: Calendar = .current) -> Date {
         calendar.startOfDay(for: now)
+    }
+
+    /// Tag der Planungs-Folge (G-44, Bilder 24c–24f): morgen, damit „+“ den Planungs-Editor öffnet.
+    static func planDay(now: Date, calendar: Calendar = .current) -> Date {
+        let today: Date = calendar.startOfDay(for: now)
+        return calendar.date(byAdding: .day, value: 1, to: today) ?? today
+    }
+
+    /// Wiegung außerhalb des Prüfzeitraums (Bild 24i): einige Tage vor dem Fenster des Abgleichs.
+    static func outsideWeighDay(now: Date, calendar: Calendar = .current) -> Date {
+        let today: Date = calendar.startOfDay(for: now)
+        let back: Int = WeeklyCheck.window + 5
+        let day: Date = calendar.date(byAdding: .day, value: -back, to: today) ?? today
+        return calendar.date(bySettingHour: 7, minute: 30, second: 0, of: day) ?? day
     }
 
     /// Ganze Tage zwischen `date` und heute (0 = heute, 2 = vorgestern; künftige Tage negativ).
@@ -108,6 +124,15 @@ enum TaskLeftovers {
         guard let taskShot else { return false }
         return taskShot.hasPrefix("d-")
     }
+
+    /// Das „Restaurant“ von morgen gehört nur zur Planungs-Folge G-44 (`g-…`).
+    static func keepsPlannedTomorrow(taskShot: String?) -> Bool {
+        guard let taskShot else { return false }
+        return taskShot.hasPrefix("g-")
+    }
+
+    /// Der gegessene Restaurant-Eintrag gehört nur zu Bild 24j (`d-booked`).
+    static func keepsRestaurantMeal(taskShot: String?) -> Bool { taskShot == "d-booked" }
 }
 
 // MARK: - Daten je Folge
@@ -162,6 +187,14 @@ enum TaskShots {
     // Aufgabe d: „Restaurant“ am Samstagabend, einmal geplant, nur ein Name.
     nonisolated static var restaurantName: String { T("book4.shot.restaurant") }
 
+    /// Was im Restaurant gegessen wurde (Bild 24j): eigener Eintrag mit eigener Zahl.
+    nonisolated static var restaurantMealName: String { T("astra2.shot.d.meal") }
+
+    static func restaurantMeals(in context: ModelContext) -> [Meal] {
+        let name: String = restaurantMealName
+        return all(context).filter { $0.name == name }
+    }
+
     static var dinnerSlot: MealSlotDef {
         MealSlots.slot(id: "dinner", in: MealSlots.load()) ?? MealSlots.standard[3]
     }
@@ -198,6 +231,24 @@ enum TaskShots {
                 context.delete(item)
                 try? context.save()
             }
+        }
+        if !TaskLeftovers.keepsPlannedTomorrow(taskShot: shot) {
+            let day: Date = TaskDays.planDay(now: .now)
+            if let item = restaurant(on: day, in: context) {
+                context.delete(item)
+                try? context.save()
+            }
+        }
+        if !TaskLeftovers.keepsRestaurantMeal(taskShot: shot) {
+            for meal in restaurantMeals(in: context) { context.delete(meal) }
+            try? context.save()
+        }
+        if shot != "c-outside" {
+            // Die Wiegung außerhalb des Zeitraums gehört nur zu Bild 24i.
+            let outside: Date = TaskDays.outsideWeighDay(now: .now)
+            let weights: [WeightEntry] = (try? context.fetch(FetchDescriptor<WeightEntry>())) ?? []
+            for entry in weights where abs(entry.date.timeIntervalSince(outside)) < 1 { context.delete(entry) }
+            try? context.save()
         }
     }
 
@@ -246,6 +297,35 @@ enum TaskShots {
             DiaryPlanning.reopen(item, day: day, context: context)
             let reopen: MealUndo.PlanReopen = DiaryPlanning.skip(item, day: day, context: context)
             MealUndo.shared.registerSkipped(item.name, reopen: reopen)
+        case "d-booked":
+            // Bild 24j: „Gegessen eintragen“ an derselben Abendzeile bis zu EINEM gebuchten Eintrag, Planzeile erledigt.
+            let day: Date = TaskDays.restaurantDay(now: .now, calendar: calendar)
+            let item: PlannedMeal = ensureRestaurant(on: day, in: context)
+            for meal in restaurantMeals(in: context) { context.delete(meal) }
+            DiaryPlanning.reopen(item, day: day, context: context)
+            let when: Date = MealSlots.time(on: day, slot: dinnerSlot, in: MealSlots.load())
+            let meal = Meal(date: when, name: restaurantMealName, kcal: 950, protein: 38, origin: .own)
+            let booked: [Meal] = Booking.commit([meal], day: day, slotID: dinnerSlot.id, date: when, planItemID: item.id,
+                                                planDay: day, context: context)
+            DiaryFocus.shared.show(day: day, highlight: booked.map(\.id))
+        case "d-undone":
+            // Bild 24k: „Entfällt“ getippt und „Rückgängig“ ausgeführt: dieselbe Abendzeile ist wieder offen.
+            let day: Date = TaskDays.restaurantDay(now: .now, calendar: calendar)
+            let item: PlannedMeal = ensureRestaurant(on: day, in: context)
+            DiaryPlanning.reopen(item, day: day, context: context)
+            let reopen: MealUndo.PlanReopen = DiaryPlanning.skip(item, day: day, context: context)
+            MealUndo.shared.registerSkipped(item.name, reopen: reopen)
+            MealUndo.shared.undo(in: context)
+        case "g-diary-editor":
+            // G-44 vor dem Einplanen: morgen noch kein „Restaurant“.
+            let day: Date = TaskDays.planDay(now: .now, calendar: calendar)
+            if let item = restaurant(on: day, in: context) {
+                context.delete(item)
+                try? context.save()
+            }
+        case "g-diary-saved", "g-fest-editor", "g-fest-saved":
+            // G-44 nach „Einplanen“: dieselbe Planposition morgen Abend.
+            ensureRestaurant(on: TaskDays.planDay(now: .now, calendar: calendar), in: context)
         case "e-today", "e-diary":
             restoreSample(context: context, planStore: planStore)
         default:

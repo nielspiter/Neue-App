@@ -29,8 +29,13 @@ struct PlanScreen: View {
             ScrollViewReader { reader in
                 List {
                     if let plan = planStore.plan {
-                        if Protection.showsSafetyNote(plan: plan) { safetySection(plan) }
-                        headSection(plan)
+                        if Protection.showsSafetyNote(plan: plan) {
+                            // Schutzfall (Gegenlesen Aufgaben-2, Abschnitt 3 und Rang 5): ein Kopf mit einer Begründung
+                            // und einer Hilfeaktion, ohne Abzeichen („Zunehmen“) und ohne zweite Hilfetaste.
+                            protectedHeadSection(plan)
+                        } else {
+                            headSection(plan)
+                        }
                         if Protection.allowsFoodSuggestions(plan: plan) { todayFoodSection(plan) }
                         goalGroup(plan)
                         foodGroup
@@ -99,21 +104,23 @@ struct PlanScreen: View {
 
     // MARK: Schutzfall
 
-    /// Im Schutzfall die Hilfe als erste Karte (Grundsatz 7 der Karte).
-    private func safetySection(_ plan: GainPlan) -> some View {
+    /// Im Schutzfall der Kopf als erste Karte (Grundsatz 7 der Karte): „Mein Ziel“ ohne Zielrichtung, eine Begründung
+    /// in Worten und die eine Hilfeaktion. Danach direkt die Gruppen mit den verfügbaren Planfunktionen.
+    private func protectedHeadSection(_ plan: GainPlan) -> some View {
         Section {
-            VStack(alignment: .leading, spacing: 8) {
-                ForEach(Protection(plan: plan).safetyTexts, id: \.self) { text in
-                    Text(text).font(.footnote)
-                        .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 12) {
+                Text(T("plan3.goal.group")).font(theme.font(.headline, weight: .semibold))
+                Text(PlanProtectionText.reason(Protection(plan: plan)))
+                    .font(.subheadline)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button {
+                    showHelp = true
+                } label: {
+                    Text(T("prot4.plan.help")).frame(maxWidth: .infinity)
                 }
-                Button(T("safety.help")) { showHelp = true }
-                    .font(.footnote.weight(.semibold))
-                    .buttonStyle(.borderless)
+                .buttonStyle(.primary)
             }
-            .padding(.vertical, 4)
-        } footer: {
-            Text(T("protect.profile.footer"))
+            .padding(.vertical, 6)
         }
     }
 

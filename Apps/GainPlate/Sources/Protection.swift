@@ -121,11 +121,13 @@ enum Protection: Equatable {
         guard let plan, let week = plan.week(on: date, calendar: calendar) else { return nil }
         switch phaseWording(plan: plan) {
         case .bulk: return T("phase.bulk", week)
-        case .neutral: return T("phase.plan", week)
+        // Schutzfall ohne Programmzähler (Gegenlesen Aufgaben-2, Abschnitt 3): nur „Dein Plan“.
+        case .neutral: return T("astra2.phase.plan")
         }
     }
 
     /// Text des Hinweises; bei beiden Fällen beide Sätze.
+    /// (Der Kopf unter Plan nutzt `PlanProtectionText.reason`: eine Begründung statt mehrerer Absätze.)
     var safetyTexts: [String] {
         switch self {
         case .none: return []
@@ -157,4 +159,16 @@ extension Protection {
 
     /// Rückblick: längste Folge eingetragener Tage. In jedem Schutzfall nicht (kein Zähl-Druck, wie die Serie).
     static func reviewShowsRun(plan: GainPlan?) -> Bool { showsStreak(plan: plan) }
+}
+
+/// Eine Begründung für den Kopf unter Plan im Schutzfall (Gegenlesen Aufgaben-2, Rang 5): warum hier nichts bewertet
+/// wird, und mit wem man Änderungen bespricht. Reine Texte, getestet.
+enum PlanProtectionText {
+    static func reason(_ protection: Protection) -> String {
+        switch protection {
+        case .none: return ""
+        case .lowBMI, .both: return T("astra2.plan.protected.lowBMI")
+        case .edCaution: return T("astra2.plan.protected.ed")
+        }
+    }
 }

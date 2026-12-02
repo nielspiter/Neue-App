@@ -196,6 +196,21 @@ light
 23f-eintrag-schutz -shotStage 2 -seedDemo YES -seedED YES -startTab diary -shotDiary editPhoto
 23g-export-schutz -shotStage 2 -seedDemo YES -seedED YES -openLink AD-EXP
 23h-erfassung-zaehler-schutz -shotStage 2 -seedDemo YES -seedED YES -showQuickAdd YES -logTab search
+# Gegenlesen Aufgaben-2 (astra2): ganze Methodenleiste mit Namen („Foto · Text“ statt „Foto/KI“, „Zahlen“ statt Blitz),
+# EIN Planungs-Editor mit Rückweg je Einstieg (Tagebuch und Plan › Feste Mahlzeiten, G-44), „Weiß ich nicht“ mit
+# Annahme, Wiegung außerhalb des Zeitraums, Restaurant bis zum einen gebuchten Eintrag und ausgeführtes Rückgängig,
+# Schutz-Kopf unter Plan mit einer Begründung und einer Hilfeaktion. 19a/19b zeigen jetzt Hauptzeile und Beleg.
+24a-methodenleiste-foto-text -shotStage 2 -seedDemo YES -startTab diary -showQuickAdd YES -logTab ai
+24b-methode-zahlen -shotStage 2 -seedDemo YES -startTab diary -showQuickAdd YES -logTab quick
+24c-planeditor-aus-tagebuch -shotStage 2 -seedDemo YES -startTab diary -taskShot g-diary-editor
+24d-tagebuch-nach-einplanen -shotStage 2 -seedDemo YES -startTab diary -holdBars YES -taskShot g-diary-saved
+24e-planeditor-aus-festen-mahlzeiten -shotStage 2 -seedDemo YES -startTab profile -showFixedMeals YES -taskShot g-fest-editor
+24f-feste-mahlzeiten-nach-speichern -shotStage 2 -seedDemo YES -startTab profile -showFixedMeals YES -holdBars YES -taskShot g-fest-saved
+24g-ergebnis-weiss-nicht-annahme -shotStage 2 -seedDemo YES -shotScan YES -shotEaten half -shotFat unknown -shotSlot lunch -taskShot b-draft
+24h-wiegung-ausserhalb-zeitraum -shotStage 2 -seedDemo YES -taskShot c-outside
+24i-restaurant-gegessen-gebucht -shotStage 2 -seedDemo YES -startTab diary -holdBars YES -taskShot d-booked
+24j-restaurant-rueckgaengig-ausgefuehrt -shotStage 2 -seedDemo YES -startTab diary -taskShot d-undone
+24k-plan-schutz-kopf -shotStage 2 -seedDemo YES -seedED YES -startTab profile
 # e) Leeres iPhone: Sicherung einlesen, danach Heute und ein früherer Eintrag (am Ende, weil es alles ersetzt).
 22a-leeres-iphone-willkommen -shotStage 0 -shotWelcome YES -taskShot e-empty
 22b-vorschau-ohne-ersetzen -shotStage 0 -shotWelcome YES -shotRestore preview -taskShot e-empty

@@ -364,7 +364,20 @@ struct WeighInBasisView: View {
         }
     }
 
+    /// Die markierte Wiegung ins Bild rollen, auch wenn sie weit unten steht (z. B. außerhalb des Zeitraums, Bild 24i).
     private var list: some View {
+        ScrollViewReader { reader in
+            listContent
+                .onAppear {
+                    guard let target = rows.first(where: isHighlighted) else { return }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                        withAnimation { reader.scrollTo(target.date, anchor: .center) }
+                    }
+                }
+        }
+    }
+
+    private var listContent: some View {
         List {
             Section {
                 Text(T("casc3.basis.intro"))
@@ -381,7 +394,7 @@ struct WeighInBasisView: View {
             } else {
                 Section {
                     ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
-                        rowView(row)
+                        rowView(row).id(row.date)
                     }
                 } header: {
                     Text(T("prot4.basis.weighIns"))
@@ -456,16 +469,7 @@ struct WeighInBasisView: View {
     }
 
     private func reason(_ status: WeighInBasis.Status) -> String {
-        switch status {
-        case .counted: return T("prot4.basis.counted")
-        case .beforeBasis: return T("prot4.basis.beforeBasis")
-        case .outsidePeriod:
-            guard let periodText else { return T("casc3.basis.outside") }
-            return T("prot4.basis.outside", periodText)
-        case .laterCheck:
-            guard let nextCheck else { return T("prot4.basis.laterNoDate") }
-            return T("prot4.basis.later", nextCheck.formatted(.dateTime.day().month(.abbreviated)))
-        }
+        WeighInBasis.reasonText(status, periodText: periodText, nextCheck: nextCheck)
     }
 
     private func dayReason(_ status: WeighInBasis.DayStatus) -> String {

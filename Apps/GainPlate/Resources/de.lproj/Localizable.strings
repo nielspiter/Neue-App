@@ -378,7 +378,7 @@
 /* Herkunft und Spanne überall gleich (29.11.) */
 "kcal.span" = "%1$@–%2$@ kcal";
 "kcal.counted" = "gezählt %@";
-"origin.photo" = "KI-Schätzung vom Foto · %@";
+"origin.photo" = "Foto-Schätzung, eingetragen · %@";
 "origin.text" = "KI-Schätzung aus deiner Beschreibung · %@";
 "origin.package" = "Packungswert (Open Food Facts)";
 "origin.list" = "Feste GainPlate-Liste";
@@ -1196,8 +1196,8 @@
 /* Blatt „Eintragen“ mit Reitern, Nährwert-Detail, Export mit Zeitraum (Etappe 1D) */
 "log.tab.scan" = "Scannen";
 "log.tab.search" = "Suchen";
-"log.tab.ai" = "Foto/KI";
-"log.tab.quick" = "Schnell";
+"log.tab.ai" = "Foto · Text";
+"log.tab.quick" = "Zahlen";
 "log.tab.library" = "Bibliothek";
 "log.time" = "Uhrzeit des Eintrags";
 "log.counter" = "%1$@ / %2$@ kcal";
@@ -1885,7 +1885,7 @@
 "plan3.layout.sampleTime" = "16:15";
 "plan3.layout.previewA11y" = "Vorschau einer Zeile im Tagebuch";
 "plan3.more" = "Mehr zu %@";
-"plan3.noPhoto" = "Fotos erst beim Essen. Zum Planen: Suchen, Beschreiben, Schnell oder Bibliothek.";
+"plan3.noPhoto" = "Fotos erst beim Essen. Zum Planen: Suchen, Foto · Text (Beschreiben), Zahlen oder Bibliothek.";
 "plan3.note.a11y" = "Notiz zum Tag: %@. Zum Bearbeiten tippen.";
 "plan3.note.delete" = "Notiz löschen";
 "plan3.note.placeholder" = "z. B. Geburtstag, krank, unterwegs";
@@ -3062,7 +3062,7 @@
 "one.text.hint" = "Circa-Angaben: aus deiner Beschreibung geschätzt, nicht gewogen. Kann um etwa ein Viertel bis ein Drittel abweichen.";
 "one.rough" = "Sehr grobe Schätzung";
 /* gp2: Nachsehen 2.12.2026 (Circa-Anzeige ohne Sicherheitsstufe, Schutzfall an Einträgen) */
-"gp2.origin.photo" = "KI-Schätzung vom Foto";
+"gp2.origin.photo" = "Foto-Schätzung, eingetragen";
 "gp2.origin.text" = "KI-Schätzung aus deiner Beschreibung";
 "gp2.protein.rough" = "Eiweiß: sehr grobe Schätzung. Eiweiß ist auf Fotos schwerer zu erkennen als die Menge.";
 "gp2.ca" = "ca.";
@@ -3157,3 +3157,33 @@
 "intent.water.short" = "Wasser eintragen";
 "intent.water.off" = "Wasser ist in GainPlate aus. Du kannst es unter Fortschritt, Alltag einschalten.";
 "intent.water.done" = "Eingetragen. Heute %d Gläser.";
+
+/* Gegenlesen Aufgaben-2 (astra2): G-44, Foto-Beleg, Andere Menge, Schutz-Kopf */
+"astra2.tab.scan.d" = "Strichcode oder Nährwert-Etikett einer Packung lesen.";
+"astra2.tab.search.d" = "Lebensmittel in der Datenbank suchen.";
+"astra2.tab.ai.d" = "KI-Schätzung aus einem Foto, einer Beschreibung oder einem Link. Werte mit „ca.“.";
+"astra2.tab.quick.d" = "Eigene Zahlen eintippen (kcal, Eiweiß, Fett, Kohlenhydrate) oder ein festes Extra wählen.";
+"astra2.tab.library.d" = "Favoriten, eigene Lebensmittel und Meine Gerichte.";
+"astra2.fest.saved" = "Gespeichert";
+"astra2.res.forAll" = "Für den ganzen Teller";
+"astra2.res.forHalf" = "Für deine gewählte Hälfte";
+"astra2.res.forAmount" = "Für deine gewählte Menge (%@)";
+"astra2.res.line" = "%1$@: %2$@";
+"astra2.res.assume.fat" = "Gerechnet ohne zusätzliches Öl, Butter oder Soße. War doch Fett dabei, liegt der Wert eher höher.";
+"astra2.res.assume.portion" = "Gerechnet mit der Portion, wie sie auf dem Foto aussieht.";
+"astra2.res.assume.plate" = "Gerechnet mit einem normal großen Teller.";
+"astra2.res.share.all" = "Ganzer servierter Teller";
+"astra2.res.share.half" = "Hälfte des servierten Tellers";
+"astra2.res.receipt.title" = "In %@ eingetragen";
+"astra2.res.receipt.slot" = "Wo";
+"astra2.res.receipt.target" = "%1$@ · %2$@";
+"astra2.res.receipt.share" = "Gegessen";
+"astra2.res.receipt.value" = "Im Tagebuch";
+"astra2.res.receipt.fix" = "Eintrag berichtigen";
+"astra2.share.header" = "Davon gegessen · vom servierten Teller";
+"astra2.amount.other" = "Andere Menge";
+"astra2.amount.other.d" = "Gramm eingeben oder den jetzigen Eintrag umrechnen (½ × bis 2 ×).";
+"astra2.phase.plan" = "Dein Plan";
+"astra2.plan.protected.lowBMI" = "Dein Gewicht liegt gerade deutlich unter dem Normalbereich. Darum bewertet GainPlate hier weder Gewicht noch Tempo und schlägt kein neues Ziel vor. Bitte besprich dein Ziel mit einer Ärztin oder einem Arzt.";
+"astra2.plan.protected.ed" = "Wegen deiner Angaben beim Start bewertet GainPlate hier weder Gewicht noch Tempo und schlägt kein neues Ziel vor. Änderungen am Ziel sprich bitte vorher mit deinem Behandlungsteam ab.";
+"astra2.shot.d.meal" = "Pizza Margherita";

@@ -43,7 +43,8 @@ struct MealResultView: View {
     /// Bildschirmfotos: `-shotFat little` zeigt die Fettfrage schon beantwortet (Urteil Aufgaben-1, Aufgabe b).
     @State private var fat: HiddenFat? = ScreenshotSupport.fatShot
     /// Die eine Rückfrage je Teller (Portion oder Fett): offen, beantwortet oder übersprungen.
-    @State private var questionState: QuestionState = ScreenshotSupport.fatShot == nil ? .open : .answered
+    @State private var questionState: QuestionState = ScreenshotSupport.fatShot != nil ? .answered
+        : (ScreenshotSupport.fatUnknownShot ? .skipped : .open)
     @State private var portionAnswer: PortionAnswer?
     /// Antwort auf die Frage nach der Teller- oder Schüsselgröße (Rezept-Fassung 6).
     @State private var plateAnswer: PlateSizeAnswer?
@@ -63,6 +64,9 @@ struct MealResultView: View {
     @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
     /// Platz, in den gebucht wurde („Eingetragen in Mittag“).
     @State private var savedSlotName: String = ""
+    /// Beleg: „Heute · Mittag“ und der gebuchte Wert, festgehalten beim Buchen.
+    @State private var savedTargetText: String = ""
+    @State private var savedKcalText: String = ""
 
     /// Zentrale Schutzprüfung (V3, `photoResult`): zahlenarm und Schutzfall ohne Energiewerte; Name, Teile und Menge bleiben.
     private var showsNumbers: Bool {
@@ -176,7 +180,28 @@ struct MealResultView: View {
             VStack(spacing: 16) {
                 topBar
                 draftHeader
-                if !saved { BookingHeader() }
+                if saved {
+                    // Nach der Buchung ein kurzer Beleg statt des verblassten Formulars (Gegenlesen Aufgaben-2, 4).
+                    receiptCard
+                    MedicalDisclaimer()
+                } else {
+                    draftBody
+                }
+            }
+            .padding(.horizontal, 20)
+            .padding(.bottom, 32)
+        }
+        .safeAreaInset(edge: .bottom) { actions }
+        .onChange(of: portionFocus) { _, _ in
+            withAnimation(.snappy) { proxy.scrollTo("portion", anchor: .center) }
+        }
+        }
+    }
+
+    /// Der Entwurf vor der Buchung: Ziel, die eine Zahl für den gewählten Anteil, Menge, Fettfrage, Posten.
+    @ViewBuilder
+    private var draftBody: some View {
+                BookingHeader()
                 VStack(spacing: 10) {
                     // Eine Zahl mit „ca.“ statt einer Spanne, ohne Stufe hoch/mittel/niedrig (Entscheidung Niels
                     // 2.12.2026: eine Zahl mit Circa-Hinweis). Die Spanne bleibt intern gespeichert. Zahlenarm und im
@@ -193,7 +218,7 @@ struct MealResultView: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     // Menge vor der Fettfrage, beides vor der einen Aktion (nicht hinter der festen Leiste).
-                    if !saved && analysis.isFood { eatenRow }
+                    if analysis.isFood { eatenRow }
                     // Die eine Frage steht direkt darunter: Bei „niedrig“ zuerst die Frage, nicht eine geratene Zahl.
                     questionCard
                     // Grund der Unsicherheit (ohne Stufe), damit man ihn auf dem Foto nachprüfen kann.
@@ -204,26 +229,54 @@ struct MealResultView: View {
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
-                    portionCard.id("portion")
+                    // Der Regler erst nach „Menge ändern“: bei „Hälfte“ stünde sonst „Portion 1 ×“ daneben.
+                    if eaten == .custom { portionCard.id("portion") }
                     SourceNote(.estimated)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 if showsNumbers { macroChips }
                 // Bei Essstörung kein „iss mehr“: weder Zunehm-Tipp noch „Teller aufwerten“ (G-14).
                 if !analysis.gainTip.isEmpty && Protection.allowsEatMoreNudges(plan: planStore.plan) { tipCard }
-                if showBoost && analysis.isFood && !saved && Protection.allowsEatMoreNudges(plan: planStore.plan) { boostCard }
+                if showBoost && analysis.isFood && Protection.allowsEatMoreNudges(plan: planStore.plan) { boostCard }
                 itemsCard
                 // Bildschirmfotos (`-shotScan`) zeigen die App wie im echten Gebrauch; sonst ehrlich als Beispiel markiert.
                 if scan.isDemo && !UserDefaults.standard.bool(forKey: "shotScan") { DemoPill() }
                 MedicalDisclaimer()
+    }
+
+    /// Buchungsbeleg: Platz, Anteil und Wert (mit „ca.“, Messlatte 38a), Herkunft „Foto-Schätzung, eingetragen“.
+    /// Änderungen nur über „Eintrag berichtigen“ (öffnet den Eintrag im Tagebuch), keine aktiven Entwurfsregler mehr.
+    private var receiptCard: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 10) {
+                Label(savedSlotName.isEmpty ? T("astra1.result.logged") : T("astra2.res.receipt.title", savedSlotName),
+                      systemImage: "checkmark.circle.fill")
+                    .font(.headline)
+                    .foregroundStyle(theme.accent)
+                    .fixedSize(horizontal: false, vertical: true)
+                LabeledContent(T("astra2.res.receipt.slot"), value: savedTargetText)
+                LabeledContent(T("astra2.res.receipt.share"), value: ResultWording.shareText(eaten: eaten, portion: portion))
+                if showsNumbers {
+                    LabeledContent(T("astra2.res.receipt.value"), value: savedKcalText)
+                        .monospacedDigit()
+                }
+                Text(ResultWording.bookedOrigin)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let id = savedIDs.first {
+                    Button {
+                        DiaryFocus.shared.open(entry: id, day: draft.day)
+                        scan.close()
+                    } label: {
+                        Label(T("astra2.res.receipt.fix"), systemImage: "pencil")
+                            .frame(minHeight: 44)
+                    }
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(theme.accent)
+                }
             }
-            .padding(.horizontal, 20)
-            .padding(.bottom, 32)
-        }
-        .safeAreaInset(edge: .bottom) { actions }
-        .onChange(of: portionFocus) { _, _ in
-            withAnimation(.snappy) { proxy.scrollTo("portion", anchor: .center) }
-        }
+            .font(.subheadline)
         }
     }
 
@@ -277,9 +330,15 @@ struct MealResultView: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 6) {
                 statusLabel
-                TextField(T("result.name"), text: $name, axis: .vertical)
-                    .font(theme.font(.title3, weight: .bold))
-                    .lineLimit(1...3)
+                if saved {
+                    Text(name.isEmpty ? analysis.mealName : name)
+                        .font(theme.font(.title3, weight: .bold))
+                        .lineLimit(3)
+                } else {
+                    TextField(T("result.name"), text: $name, axis: .vertical)
+                        .font(theme.font(.title3, weight: .bold))
+                        .lineLimit(1...3)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -375,8 +434,22 @@ struct MealResultView: View {
         }
     }
 
-    /// „Weiß ich nicht“: überspringt die Frage; dann gilt die breitere Spanne „niedrig“ mit Grund.
+    /// „Weiß ich nicht“ und darunter, sobald gewählt, die gerechnete Annahme in Worten.
     private var unknownButton: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            unknownToggle
+            if questionState == .skipped, let text = ResultWording.assumption(for: question) {
+                Text(text)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+    }
+
+    /// „Weiß ich nicht“: überspringt die Frage; dann gilt die breitere Spanne „niedrig“ mit Grund.
+    private var unknownToggle: some View {
         let on = questionState == .skipped
         return Button {
             Haptics.tick()
@@ -460,29 +533,33 @@ struct MealResultView: View {
     /// ein Drittel). Keine Spanne, keine Stufe.
     private var approxNumbers: some View {
         VStack(spacing: 6) {
+            // Hauptzeile bezogen auf den gewählten Anteil (Gegenlesen Aufgaben-2, 4): „Für deine gewählte Hälfte:“.
+            Text(ResultWording.prefix(eaten: eaten, portion: portion) + ":")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
             Text(resultKcalText)
                 .font(theme.font(.largeTitle, weight: .bold))
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
                 .contentTransition(.numericText())
-            Text(resultProteinText)
-                .font(theme.font(.title3, weight: .semibold))
-                .monospacedDigit()
-                .foregroundStyle(.secondary)
             if showsVeryRough {
                 Label(T("one.rough"), systemImage: "exclamationmark.circle")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(.secondary)
             }
             Text(ApproxDisplay.photoHint)
-                .font(.caption)
+                .font(.footnote)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity)
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(ResultWording.mainLine(eaten: eaten, portion: portion, kcal: scaled.kcal))
+        .accessibilityHint(ApproxDisplay.photoHint)
     }
 
     /// „War Öl, Butter oder Soße dabei?“ – das größte Loch jeder Foto-Schätzung (Messlatte B1.1).
@@ -506,15 +583,8 @@ struct MealResultView: View {
                                 questionState = .answered
                             }
                         } label: {
-                            VStack(spacing: 2) {
-                                Text(option.title).font(.system(.subheadline, weight: .semibold))
-                                if showsNumbers {
-                                    // Mit Einheit und „ca.“ (Prüfer 2.12.2026, Punkt 5): „ca. +45 kcal“.
-                                    Text(ApproxDisplay.fatExtraText(option == .none ? 0 : option.extraKcal))
-                                        .font(.caption2.monospacedDigit())
-                                        .opacity(0.8)
-                                }
-                            }
+                            // Ohne Zuschlag an der Taste (Gegenlesen Aufgaben-2, 4): nur die eine Hauptzahl ändert sich.
+                            Text(option.title).font(.system(.subheadline, weight: .semibold))
                             .frame(maxWidth: .infinity, minHeight: 48)
                             .foregroundStyle(on ? theme.onAccent : Color.primary)
                             .background(
@@ -534,7 +604,8 @@ struct MealResultView: View {
 
     private var macroChips: some View {
         HStack(spacing: 10) {
-            // Auch Kohlenhydrate und Fett einer Schätzung mit „ca.“, auf 5 g gerundet.
+            // Eiweiß in der Nährwertzeile statt als zweite große Zahl (Gegenlesen Aufgaben-2, 4); alle mit „ca.“.
+            StatTile(value: ApproxDisplay.gramsText(scaled.protein), label: T("macro.protein"), systemImage: "bolt.heart.fill")
             StatTile(value: ApproxDisplay.gramsText(scaled.carbs), label: T("macro.carbs"), systemImage: "leaf.fill")
             StatTile(value: ApproxDisplay.gramsText(scaled.fat), label: T("macro.fat"), systemImage: "drop.fill")
         }
@@ -729,26 +800,25 @@ struct MealResultView: View {
                     }
                 }
             } else {
-            // Genau eine Aktion bucht. Menge und Fettantwort ändern nur den Entwurf (Urteil Aufgaben-1, Abschnitt 6).
-            Button {
-                save()
-            } label: {
-                Label(saved ? T("astra1.result.loggedShort") : T("book4.log"), systemImage: saved ? "checkmark" : "plus")
-            }
-            .buttonStyle(.primary)
-            .disabled(saved)
-
             if saved {
+                // Nach der Buchung: „Im Tagebuch ansehen“ und „Fertig“; berichtigt wird über den Beleg.
                 HStack(spacing: 10) {
-                    // „Ansehen“: Tagebuch am gebuchten Tag, Eintrag hervorgehoben.
                     Button(T("book4.result.showDay")) {
                         DiaryFocus.shared.show(day: draft.day, highlight: savedIDs)
                         TabRouter.shared.requestedTab = TabRouter.diaryTab
                         scan.close()
                     }
                     .buttonStyle(.secondary)
-                    Button(T("result.done"), action: scan.close).buttonStyle(.secondary)
+                    Button(T("result.done"), action: scan.close).buttonStyle(.primary)
                 }
+            } else {
+                // Genau eine Aktion bucht. Menge und Fettantwort ändern nur den Entwurf (Urteil Aufgaben-1, Abschnitt 6).
+                Button {
+                    save()
+                } label: {
+                    Label(T("book4.log"), systemImage: "plus")
+                }
+                .buttonStyle(.primary)
             }
             }
         }
@@ -900,6 +970,8 @@ struct MealResultView: View {
                                     asPlate: list.count > 1, resolution: resolution, context: context)
         savedIDs = booked.map(\.id)
         savedSlotName = MealSlots.title(forID: draft.slotID, in: MealSlots.load())
+        savedTargetText = T("astra2.res.receipt.target", BookingDraft.dayText(draft.day), savedSlotName)
+        savedKcalText = ResultWording.receiptValue(kcal: scaled.kcal)
         // Kein Rettungsweg mehr nach dem Speichern (kein Doppeleintrag, G-16).
         ScanRescue.shared.draft.mealSaved()
         Haptics.success()

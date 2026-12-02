@@ -378,7 +378,7 @@
 /* Herkunft und Spanne überall gleich (29.11.) */
 "kcal.span" = "%1$@–%2$@ kcal";
 "kcal.counted" = "counted %@";
-"origin.photo" = "AI estimate from photo · %@";
+"origin.photo" = "Photo estimate, logged · %@";
 "origin.text" = "AI estimate from your description · %@";
 "origin.package" = "Package value (Open Food Facts)";
 "origin.list" = "Fixed GainPlate list";
@@ -1196,8 +1196,8 @@
 /* Blatt „Eintragen“ mit Reitern, Nährwert-Detail, Export mit Zeitraum (Etappe 1D) */
 "log.tab.scan" = "Scan";
 "log.tab.search" = "Search";
-"log.tab.ai" = "Photo/AI";
-"log.tab.quick" = "Quick";
+"log.tab.ai" = "Photo · text";
+"log.tab.quick" = "Numbers";
 "log.tab.library" = "Library";
 "log.time" = "Time of entry";
 "log.counter" = "%1$@ / %2$@ kcal";
@@ -1885,7 +1885,7 @@
 "plan3.layout.sampleTime" = "4:15 PM";
 "plan3.layout.previewA11y" = "Preview of a diary row";
 "plan3.more" = "More for %@";
-"plan3.noPhoto" = "Photos only when you eat. To plan: search, describe, quick or library.";
+"plan3.noPhoto" = "Photos only when you eat. To plan: search, photo · text (describe), numbers or library.";
 "plan3.note.a11y" = "Day note: %@. Tap to edit.";
 "plan3.note.delete" = "Delete note";
 "plan3.note.placeholder" = "e.g. birthday, sick, travelling";
@@ -3062,7 +3062,7 @@
 "one.text.hint" = "Approximate values: estimated from your description, not weighed. Can be off by about a quarter to a third.";
 "one.rough" = "Very rough estimate";
 /* gp2: review 2 Dec 2026 (approx. numbers without confidence level, protection case on entries) */
-"gp2.origin.photo" = "AI estimate from photo";
+"gp2.origin.photo" = "Photo estimate, logged";
 "gp2.origin.text" = "AI estimate from your description";
 "gp2.protein.rough" = "Protein: very rough estimate. Protein is harder to see on photos than the amount.";
 "gp2.ca" = "approx.";
@@ -3157,3 +3157,33 @@
 "intent.water.short" = "Log water";
 "intent.water.off" = "Water is off in GainPlate. You can turn it on under Progress, Everyday.";
 "intent.water.done" = "Logged. %d glasses today.";
+
+/* Gegenlesen Aufgaben-2 (astra2): G-44, Foto-Beleg, Andere Menge, Schutz-Kopf */
+"astra2.tab.scan.d" = "Read the barcode or nutrition label of a package.";
+"astra2.tab.search.d" = "Search foods in the database.";
+"astra2.tab.ai.d" = "AI estimate from a photo, a description or a link. Values with “approx.”.";
+"astra2.tab.quick.d" = "Type your own numbers (kcal, protein, fat, carbs) or pick a fixed extra.";
+"astra2.tab.library.d" = "Favorites, your own foods and My dishes.";
+"astra2.fest.saved" = "Saved";
+"astra2.res.forAll" = "For the whole plate";
+"astra2.res.forHalf" = "For your chosen half";
+"astra2.res.forAmount" = "For your chosen amount (%@)";
+"astra2.res.line" = "%1$@: %2$@";
+"astra2.res.assume.fat" = "Counted without extra oil, butter or sauce. If there was some, the value is likely higher.";
+"astra2.res.assume.portion" = "Counted with the portion as it looks in the photo.";
+"astra2.res.assume.plate" = "Counted with a normal-sized plate.";
+"astra2.res.share.all" = "Whole served plate";
+"astra2.res.share.half" = "Half of the served plate";
+"astra2.res.receipt.title" = "Logged to %@";
+"astra2.res.receipt.slot" = "Where";
+"astra2.res.receipt.target" = "%1$@ · %2$@";
+"astra2.res.receipt.share" = "Eaten";
+"astra2.res.receipt.value" = "In your diary";
+"astra2.res.receipt.fix" = "Correct entry";
+"astra2.share.header" = "Eaten · of the served plate";
+"astra2.amount.other" = "Other amount";
+"astra2.amount.other.d" = "Enter grams or scale the current entry (½ × to 2 ×).";
+"astra2.phase.plan" = "Your plan";
+"astra2.plan.protected.lowBMI" = "Your weight is clearly below the normal range right now. So GainPlate does not rate weight or pace here and does not suggest a new goal. Please talk about your goal with a doctor.";
+"astra2.plan.protected.ed" = "Because of what you said at the start, GainPlate does not rate weight or pace here and does not suggest a new goal. Please talk to your care team before changing your goal.";
+"astra2.shot.d.meal" = "Margherita pizza";
