@@ -21,7 +21,7 @@ struct ProgressPhotosCard: View {
     private let files = ProgressPhotoFiles.standard
 
     var body: some View {
-        Card {
+        Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 12) {
                 Label(T("photos.title"), systemImage: "person.crop.rectangle.stack")
                     .font(theme.font(.headline, weight: .semibold))

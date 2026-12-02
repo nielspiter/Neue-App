@@ -18,7 +18,7 @@ struct StepsCard: View {
 
     var body: some View {
         if readSteps {
-            Card {
+            Card(padding: GPSpace.outer) {
                 VStack(alignment: .leading, spacing: 12) {
                     BodyCardHeader(title: T("bodyx.steps.title"), systemImage: "figure.walk", purpose: T("bodyx.steps.purpose"))
                     let shown = Array(days.suffix(range))
@@ -82,7 +82,7 @@ struct HealthOfferCard: View {
 
     var body: some View {
         if HealthBridge.isAvailable, !dismissed, !HealthSettings.anyOn, Protection.offersHealthImport(plan: planStore.plan) {
-            Card {
+            Card(padding: GPSpace.outer) {
                 VStack(alignment: .leading, spacing: 10) {
                     BodyCardHeader(title: T("bodyx.offer.title"), systemImage: "heart.text.square", purpose: T("bodyx.offer.purpose"))
                     HStack {

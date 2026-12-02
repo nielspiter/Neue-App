@@ -224,7 +224,7 @@ struct QuickAddView: View {
             .overlay(alignment: .bottom) {
                 if let toast {
                     Label(toast, systemImage: "checkmark.circle.fill")
-                        .font(.subheadline.weight(.semibold))
+                        .font(GPText.section.font)
                         .lineLimit(2)
                         .padding(.horizontal, 16)
                         .padding(.vertical, 10)
@@ -247,20 +247,20 @@ struct QuickAddView: View {
     private var rescueNote: some View {
         VStack(alignment: .leading, spacing: 8) {
             Label(T("rescue.title"), systemImage: "wifi.exclamationmark")
-                .font(.subheadline.weight(.semibold))
+                .font(GPText.section.font)
             Text(T("rescue.body", date.formatted(date: .omitted, time: .shortened)))
-                .font(.footnote)
+                .font(GPText.caption.font)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             Button {
                 withAnimation(.easeInOut(duration: 0.2)) { tab = .quick }
                 Haptics.tick()
             } label: {
-                Label(T("rescue.quick"), systemImage: "bolt.fill")
-                    .font(.subheadline.weight(.semibold))
+                Label(T("rescue.quick"), systemImage: "bolt")
+                    .font(GPText.section.font)
                     .frame(minHeight: 44)
             }
-            .foregroundStyle(theme.accent)
+            .foregroundStyle(.primary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 16)
@@ -270,7 +270,7 @@ struct QuickAddView: View {
     /// Für Planung auswählen: statt Zähler nur ein Hinweis. Geplantes zählt nicht, also auch kein „x / Ziel“.
     private var planningBadge: some View {
         Label(T("book4.pick.badge"), systemImage: "calendar.badge.clock")
-            .font(.subheadline.weight(.semibold))
+            .font(GPText.section.font)
             .lineLimit(1)
             .minimumScaleFactor(0.7)
             .padding(.horizontal, 12)
@@ -284,13 +284,13 @@ struct QuickAddView: View {
         let eaten: Double = dayMeals.totals.kcal
         let estimate: Bool = dayMeals.hasEstimates
         return Text(ApproxDisplay.counterText(eaten: eaten, target: target, estimate: estimate))
-            .font(.subheadline.weight(.semibold).monospacedDigit())
+            .font(GPText.section.font.monospacedDigit())
             .lineLimit(1)
             .minimumScaleFactor(0.7)
             .padding(.horizontal, 12)
             .padding(.vertical, 6)
             .background(Color(uiColor: .secondarySystemBackground), in: Capsule())
-            .overlay { Capsule().strokeBorder(theme.accent.opacity(0.35), lineWidth: 1) }
+            .overlay { Capsule().strokeBorder(GPNutrient.kcal.color.opacity(0.35), lineWidth: 1) }
             .accessibilityLabel(ApproxDisplay.counterA11y(eaten: eaten, target: target, estimate: estimate))
     }
 
@@ -305,7 +305,7 @@ struct QuickAddView: View {
                 }
             }
             Text(tab.purpose)
-                .font(.caption)
+                .font(GPText.caption.font)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -324,14 +324,12 @@ struct QuickAddView: View {
                 Image(systemName: item.symbol)
                     .font(.body.weight(.semibold))
                 Text(item.title)
-                    .font(.caption2.weight(.semibold))
+                    .font(GPText.caption.font)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
             }
             .frame(maxWidth: .infinity, minHeight: 52)
-            .foregroundStyle(on ? theme.onAccent : Color.primary)
-            .background(on ? theme.accent : Color(uiColor: .secondarySystemBackground),
-                        in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .gpChoice(on)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(item.title)
@@ -481,7 +479,7 @@ struct MacroLine: View {
 
     var body: some View {
         Text(T("log.macros", kcal.whole, protein.whole, fat.whole, carbs.whole))
-            .font(.caption.monospacedDigit())
+            .font(GPText.caption.font.monospacedDigit())
             .foregroundStyle(.secondary)
     }
 }
@@ -496,9 +494,9 @@ struct QuickPlusButton: View {
         Button(action: action) {
             Image(systemName: "plus")
                 .font(.subheadline.weight(.bold))
-                .foregroundStyle(theme.onAccent)
+                .foregroundStyle(.primary)
                 .frame(width: 32, height: 32)
-                .background(theme.accent, in: Circle())
+                .background(Color(uiColor: .tertiarySystemFill), in: Circle())
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
         }
@@ -519,7 +517,7 @@ struct LoggedMealRow: View {
                 if meal.isEstimate {
                     // Eine Schätzung bleibt eine Spanne, auch im Verlauf.
                     Text("\(meal.kcalText) · \(meal.proteinCompact) \(T("macro.proteinShort"))")
-                        .font(.caption.monospacedDigit())
+                        .font(GPText.caption.font.monospacedDigit())
                         .foregroundStyle(.secondary)
                 } else {
                     MacroLine(kcal: meal.kcal, protein: meal.protein, fat: meal.fat, carbs: meal.carbs)
@@ -712,7 +710,7 @@ struct LogSearchTab: View {
     }
 
     private func hint(_ text: String) -> some View {
-        Text(text).font(.footnote).foregroundStyle(.secondary)
+        Text(text).font(GPText.caption.font).foregroundStyle(.secondary)
     }
 
     private func search() async {
@@ -754,7 +752,7 @@ struct ProductRow: View {
                     Text(product.name).foregroundStyle(.primary).lineLimit(2)
                     MacroLine(kcal: a.kcal, protein: a.protein, fat: a.fat, carbs: a.carbs)
                     Text(product.brand.isEmpty ? product.amountText(grams) : "\(product.brand) · \(product.amountText(grams))")
-                        .font(.caption)
+                        .font(GPText.caption.font)
                         .foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -817,7 +815,7 @@ struct LogScanTab: View {
                 .pickerStyle(.segmented)
                 camera
                 Text(mode == .barcode ? T("log.scan.barcodeHint") : T("label.hint"))
-                    .font(.footnote)
+                    .font(GPText.caption.font)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -917,9 +915,9 @@ struct LogScanTab: View {
             // Kamera ist aus (V1, auch für den Scanner): erlauben oder die Nummer eintippen.
             VStack(alignment: .leading, spacing: 10) {
                 Label(T("book4.cam.title"), systemImage: "camera.badge.ellipsis")
-                    .font(.subheadline.weight(.semibold))
+                    .font(GPText.section.font)
                 Text(T("book4.cam.scanner.body"))
-                    .font(.footnote)
+                    .font(GPText.caption.font)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 8) {
@@ -931,7 +929,7 @@ struct LogScanTab: View {
                     }
                     .buttonStyle(.bordered)
                 }
-                .font(.subheadline)
+                .font(GPText.body.font)
             }
             .padding(.vertical, 6)
         } else if BarcodeScanner.isAvailable {
@@ -963,10 +961,10 @@ struct LogScanTab: View {
             // Simulator oder ältere Geräte: keine Live-Kamera, die Nummer lässt sich unten eintippen.
             VStack(spacing: 10) {
                 Image(systemName: mode == .barcode ? "barcode.viewfinder" : "text.viewfinder")
-                    .font(.system(size: 44))
-                    .foregroundStyle(theme.accent)
+                    .font(.largeTitle)
+                    .foregroundStyle(.secondary)
                 Text(T("log.scan.unavailable"))
-                    .font(.footnote)
+                    .font(GPText.caption.font)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
             }
@@ -975,7 +973,7 @@ struct LogScanTab: View {
     }
 
     private func hint(_ text: String) -> some View {
-        Text(text).font(.footnote).foregroundStyle(.secondary)
+        Text(text).font(GPText.caption.font).foregroundStyle(.secondary)
     }
 
     private func lookup(_ raw: String) async {
@@ -1035,7 +1033,7 @@ struct LogAITab: View {
             Section {
                 Button(action: onPhoto) {
                     Label(T("log.ai.photo"), systemImage: "camera.fill")
-                        .font(.body.weight(.semibold))
+                        .font(GPText.section.font)
                         .frame(maxWidth: .infinity, minHeight: 48)
                 }
                 .buttonStyle(.borderedProminent)
@@ -1079,9 +1077,9 @@ struct LogAITab: View {
 
     private func tip(_ symbol: String, _ text: String) -> some View {
         Label {
-            Text(text).font(.footnote).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            Text(text).font(GPText.caption.font).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         } icon: {
-            Image(systemName: symbol).font(.footnote).foregroundStyle(theme.accent)
+            Image(systemName: symbol).font(.footnote).foregroundStyle(.secondary)
         }
     }
 }
@@ -1129,7 +1127,7 @@ struct LogQuickTab: View {
                 }
                 if kcal == nil, computedKcal > 0 {
                     Button(T("nutrx.quick.fromMacros", computedKcal.whole)) { kcal = computedKcal }
-                        .font(.subheadline)
+                        .font(GPText.body.font)
                 }
                 Button(BookingLabel.confirm(booking, fallback: T("quick.add"))) {
                     let title = name.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -1154,7 +1152,7 @@ struct LogQuickTab: View {
                         HStack {
                             Text(preset.0)
                             Spacer()
-                            Text(Units.energyText(preset.1) + " · \(preset.2.whole) g").foregroundStyle(.secondary).font(.subheadline)
+                            Text(Units.energyText(preset.1) + " · \(preset.2.whole) g").foregroundStyle(.secondary).font(GPText.body.font)
                         }
                     }
                     .foregroundStyle(.primary)
@@ -1186,9 +1184,9 @@ struct FavoriteChip: View {
     var body: some View {
         Button(action: onAdd) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(favorite.name).font(.subheadline.weight(.semibold)).lineLimit(1)
+                Text(favorite.name).font(GPText.section.font).lineLimit(1)
                 Text("\(favorite.kcalText) · \(favorite.proteinCompact) \(T("macro.proteinShort"))")
-                    .font(.caption.monospacedDigit()).foregroundStyle(.secondary).lineLimit(1)
+                    .font(GPText.caption.font.monospacedDigit()).foregroundStyle(.secondary).lineLimit(1)
             }
             .frame(maxWidth: 200, alignment: .leading)
             .padding(.horizontal, 12)
@@ -1334,7 +1332,7 @@ struct LogLibraryTab: View {
     private var favoritesSection: some View {
         Section {
             if favorites.isEmpty {
-                Text(T("log.lib.favorites.empty")).font(.footnote).foregroundStyle(.secondary)
+                Text(T("log.lib.favorites.empty")).font(GPText.caption.font).foregroundStyle(.secondary)
             }
             ForEach(ordered) { favorite in
                 favoriteRow(favorite)
@@ -1351,7 +1349,7 @@ struct LogLibraryTab: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(favorite.name).lineLimit(2)
                 Text("\(favorite.kcalText) · \(favorite.proteinCompact) \(T("macro.proteinShort"))")
-                    .font(.caption.monospacedDigit())
+                    .font(GPText.caption.font.monospacedDigit())
                     .foregroundStyle(.secondary)
             }
             Spacer(minLength: 4)
@@ -1365,7 +1363,7 @@ struct LogLibraryTab: View {
     private var foodsSections: some View {
         Section {
             if foods.isEmpty {
-                Text(T("lib7.foods.empty")).font(.footnote).foregroundStyle(.secondary)
+                Text(T("lib7.foods.empty")).font(GPText.caption.font).foregroundStyle(.secondary)
             }
             ForEach(foods) { food in foodRow(food) }
         } header: {
@@ -1375,7 +1373,7 @@ struct LogLibraryTab: View {
         }
         Section {
             if loggedFoods.isEmpty {
-                Text(T("log.lib.foods.empty")).font(.footnote).foregroundStyle(.secondary)
+                Text(T("log.lib.foods.empty")).font(GPText.caption.font).foregroundStyle(.secondary)
             }
             ForEach(loggedFoods) { meal in loggedRow(meal) }
         } header: {
@@ -1428,7 +1426,7 @@ struct LogLibraryTab: View {
     private var dishesSection: some View {
         Section {
             if dishes.isEmpty {
-                Text(T("dish.empty")).font(.footnote).foregroundStyle(.secondary)
+                Text(T("dish.empty")).font(GPText.caption.font).foregroundStyle(.secondary)
             }
             ForEach(dishes) { dish in dishRow(dish) }
         } header: {
@@ -1473,7 +1471,7 @@ struct LogLibraryTab: View {
         let logged = loggedFoods
         if favs.isEmpty && ownFoods.isEmpty && ownDishes.isEmpty && logged.isEmpty {
             Section {
-                Text(T("lib7.search.none")).font(.footnote).foregroundStyle(.secondary)
+                Text(T("lib7.search.none")).font(GPText.caption.font).foregroundStyle(.secondary)
             }
         }
         if !favs.isEmpty {

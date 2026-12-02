@@ -163,12 +163,12 @@ struct PlanMacroTile: View {
     var body: some View {
         VStack(spacing: 2) {
             Text(value)
-                .font(.headline.monospacedDigit())
+                .font(GPText.section.font.monospacedDigit())
                 .foregroundStyle(highlighted ? theme.accent : Color.primary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
             Text(label)
-                .font(.caption2)
+                .font(GPText.caption.font)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
@@ -208,10 +208,9 @@ struct PlanChip: View {
         Button(action: action) {
             Text(title)
                 .font(.subheadline.weight(selected ? .semibold : .regular))
-                .foregroundStyle(selected ? theme.onAccent : Color.primary)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 8)
-                .background(selected ? AnyShapeStyle(theme.accent) : AnyShapeStyle(Color.secondary.opacity(0.12)), in: Capsule())
+                .gpChoice(selected)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])

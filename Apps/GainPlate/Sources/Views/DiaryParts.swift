@@ -59,14 +59,14 @@ struct DiaryDayStrip: View {
             .accessibilityLabel(T("plan3.day.prev"))
             VStack(spacing: 2) {
                 Text(selectedDay.formatted(.dateTime.weekday(.wide).day().month(.wide)))
-                    .font(.subheadline.weight(.semibold))
+                    .font(GPText.section.font)
                 if DiaryPlanning.isFutureDay(selectedDay) {
                     Text(T("plan3.futureDay"))
-                        .font(.caption2)
+                        .font(GPText.caption.font)
                         .foregroundStyle(.secondary)
                 } else if calendar.isDate(selectedDay, inSameDayAs: today) {
                     Text(T("diary.today"))
-                        .font(.caption2)
+                        .font(GPText.caption.font)
                         .foregroundStyle(.secondary)
                 }
             }
@@ -120,7 +120,7 @@ struct DiaryDayStrip: View {
         } label: {
             VStack(spacing: 3) {
                 Text(day.formatted(.dateTime.weekday(.abbreviated)))
-                    .font(.caption2)
+                    .font(GPText.caption.font)
                     .foregroundStyle(.secondary)
                 Text(day.formatted(.dateTime.day()))
                     .font(.subheadline.weight(isToday ? .bold : .semibold))
@@ -140,11 +140,11 @@ struct DiaryDayStrip: View {
             .padding(.vertical, 6)
             .background(
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(isSelected ? theme.accent.opacity(0.18) : Color.clear)
+                    .fill(isSelected ? Color(uiColor: .tertiarySystemFill) : Color.clear)
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .strokeBorder(isToday ? theme.accent.opacity(0.6) : Color.secondary.opacity(0.2), lineWidth: 1)
+                    .strokeBorder(isToday ? Color.primary.opacity(0.6) : Color.secondary.opacity(0.2), lineWidth: 1)
             )
         }
         .buttonStyle(.plain)
@@ -159,7 +159,7 @@ struct DiaryDayStrip: View {
     private func fill(eaten: [Meal], target: Double) -> some View {
         if protected || target <= 0 {
             Circle()
-                .fill(eaten.isEmpty ? Color.clear : theme.accent)
+                .fill(eaten.isEmpty ? Color.clear : Color.secondary)
                 .overlay(Circle().strokeBorder(Color.secondary.opacity(0.4), lineWidth: eaten.isEmpty ? 1 : 0))
                 .frame(width: 5, height: 5)
         } else {
@@ -168,7 +168,7 @@ struct DiaryDayStrip: View {
                 .fill(Color.secondary.opacity(0.2))
                 .frame(width: 22, height: 4)
                 .overlay(alignment: .leading) {
-                    Capsule().fill(theme.accent).frame(width: 22 * share, height: 4)
+                    Capsule().fill(GPNutrient.kcal.color).frame(width: 22 * share, height: 4)
                 }
         }
     }
@@ -198,7 +198,7 @@ struct DiaryDayStrip: View {
             }
             if let line = restLine(eaten: eaten) {
                 Text(line)
-                    .font(.caption)
+                    .font(GPText.caption.font)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -225,7 +225,7 @@ struct DiaryDayStrip: View {
                          ApproxDisplay.kcalNumber(previews.totals.kcal, estimate: previews.hasEstimates))
             }()
             Label(text, systemImage: "calendar.badge.clock")
-                .font(.caption)
+                .font(GPText.caption.font)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -234,11 +234,11 @@ struct DiaryDayStrip: View {
     private func value(_ title: String, eaten: String, target: Double?, total: Double) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title)
-                .font(.caption2)
+                .font(GPText.caption.font)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
             Text(target.map { "\(eaten) / \($0.whole)" } ?? eaten)
-                .font(.caption.weight(.semibold))
+                .font(GPText.caption.font)
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
@@ -248,7 +248,7 @@ struct DiaryDayStrip: View {
                     .frame(height: 3)
                     .overlay(alignment: .leading) {
                         GeometryReader { geo in
-                            Capsule().fill(theme.accent.opacity(0.8))
+                            Capsule().fill(GPNutrient.kcal.color)
                                 .frame(width: geo.size.width * DiaryWeek.fillShare(total: total, target: target), height: 3)
                         }
                     }
@@ -369,7 +369,7 @@ struct DiaryTimelineView: View {
                     Image(systemName: "chevron.down")
                         .font(.caption2.weight(.bold))
                 }
-                .font(.caption.weight(.semibold))
+                .font(GPText.caption.font)
                 .foregroundStyle(.primary)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 5)
@@ -379,7 +379,7 @@ struct DiaryTimelineView: View {
             // Beschriftet statt nur „+“: sagt, was der Knopf tut.
             Button { onAdd(hour) } label: {
                 Label(T("plan3.fix.addHere"), systemImage: "plus")
-                    .font(.caption.weight(.semibold))
+                    .font(GPText.caption.font)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 5)
                     .background(Capsule().fill(Color.secondary.opacity(0.15)))
@@ -392,7 +392,7 @@ struct DiaryTimelineView: View {
                 let kcalShown: String = ApproxDisplay.kcalNumber(totals.kcal, estimate: items.hasEstimates)
                 let proteinShown: String = ApproxDisplay.gramsNumber(totals.protein, estimate: items.hasProteinEstimates)
                 Text(T("diary.hourSum", kcalShown, proteinShown))
-                    .font(.caption.weight(.semibold))
+                    .font(GPText.caption.font)
                     .monospacedDigit()
                     .foregroundStyle(.secondary)
             }
@@ -418,17 +418,17 @@ struct DiaryTimelineView: View {
             }
             VStack(alignment: .leading, spacing: 2) {
                 Text(meal.name)
-                    .font(.subheadline.weight(.semibold))
+                    .font(GPText.section.font)
                     .fixedSize(horizontal: false, vertical: true)
                 if showTimestamps && !meal.isDaySummary {
                     Text(meal.date.formatted(date: .omitted, time: .shortened))
-                        .font(.caption)
+                        .font(GPText.caption.font)
                         .foregroundStyle(.secondary)
                 }
                 if showOrigin { OriginLabel(meal: meal) }
                 if !selecting && !meal.isDaySummary && DiaryMove.suggestsYesterday(meal.date) {
                     Button(T("diary.move.yesterdayShort")) { onYesterday(meal) }
-                        .font(.caption.weight(.semibold))
+                        .font(GPText.caption.font)
                         .buttonStyle(.bordered)
                         .controlSize(.mini)
                         .padding(.top, 2)

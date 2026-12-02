@@ -90,7 +90,7 @@ struct GoalModeView: View {
                         defineCard(plan)
                     }
                     lockCard(plan)
-                    Card {
+                    Card(padding: GPSpace.outer) {
                         VStack(alignment: .leading, spacing: 8) {
                             Text(T("g29.pause.title")).font(theme.font(.headline, weight: .semibold))
                             Text(T("g29.pause.d")).font(.footnote).foregroundStyle(.secondary)
@@ -113,7 +113,7 @@ struct GoalModeView: View {
     private func phaseCard(_ plan: GainPlan) -> some View {
         let calm = Protection(plan: plan).isActive
         let maintenance = GoalModes.maintenanceKcal(plan: plan, currentKg: currentKg(plan), expenditureMid: expenditureMid(plan))
-        return Card {
+        return Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 10) {
                 Text(T("g29.phase.title")).font(theme.font(.headline, weight: .semibold))
                 Text(phaseNowText(plan))
@@ -180,7 +180,7 @@ struct GoalModeView: View {
                                                     deficit: DefineRules.defaultDeficit, currentKg: kg)
         let allowed: Bool = ProtectionGate.mayTrigger(.startDefine, gate) && !plan.isGoalLocked
         let numbers: Bool = ProtectionGate.showsNumbers(.planHeader, gate)
-        return Card {
+        return Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 10) {
                 Text(T("dec5.define.title")).font(theme.font(.headline, weight: .semibold))
                 Text(T("dec5.define.d")).font(.footnote).foregroundStyle(.secondary)
@@ -217,7 +217,7 @@ struct GoalModeView: View {
     }
 
     private func lockCard(_ plan: GainPlan) -> some View {
-        Card {
+        Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 8) {
                 Toggle(isOn: Binding(
                     get: { plan.isGoalLocked },
