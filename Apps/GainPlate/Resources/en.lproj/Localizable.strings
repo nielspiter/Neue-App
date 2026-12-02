@@ -651,6 +651,10 @@
 "weekly.basis" = "Period %1$@ to %2$@, %3$@ weigh-ins. The suggestion is based on the scale only. GainPlate does not know whether you ate your goal on those days.";
 "weekly.gaps" = "Too few days with entries for a suggestion.";
 "weekly.gaps.d" = "Usable days (meals logged, not marked as “not everything logged”): %1$@ of %2$@; GainPlate needs at least %3$@ for a suggestion. What was eaten on the other days is unknown. Your goal stays as it is.";
+"weekly.loss" = "No higher target this week";
+"weekly.loss.d" = "For several weeks the scale has shown about %@ kg less per week, although you want to gain or hold. So GainPlate will not raise your target on its own now. If you cannot explain the loss, please have it checked by a doctor.";
+"weekly.weighIns" = "Not enough weigh-ins yet";
+"weekly.weighIns.d" = "%@ weigh-ins are logged in the last four weeks. GainPlate needs at least %@ for a suggestion. Ideally weigh yourself once a week at the same time.";
 "chart.plan" = "Plan";
 "progress.chart.recent" = "Last 4 weeks: dots are your weigh-ins, the line is the smoothed trend.";
 "progress.chart.plan.d" = "Dashed: the plan as a straight line from start to goal. It is a calculation, not a forecast.";
@@ -3224,3 +3228,14 @@
 "rob.way.search" = "Search foods";
 "rob.error.notCounted" = "Nothing was logged, and this attempt doesn't count toward the daily limit.";
 "rob.diary.share" = "How much did you eat?";
+"fb.question" = "Did the estimate fit?";
+"fb.good" = "It fit";
+"fb.bad" = "It did not fit";
+"fb.thanks.good" = "Thanks! Saved on this iPhone.";
+"fb.thanks.bad" = "Thanks! Saved on this iPhone. You can adjust foods and grams above.";
+"fb.summary.none" = "No feedback yet.";
+"fb.summary.title" = "%@: feedback on photo estimates (without dishes and photos)";
+"fb.summary.line" = "%@: %@ of %@ fit";
+"fb.summary.all" = "All";
+"fb.summary.small" = "Under 300 kcal";
+"fb.summary.large" = "From 300 kcal";

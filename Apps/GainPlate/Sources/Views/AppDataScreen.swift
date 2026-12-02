@@ -191,7 +191,7 @@ struct AppDataScreen: View {
         // F10 (2.12.2026): Wasser, Schritte von Hand und die beiden Ziele.
         storedKeys += EverydaySettings.allKeys
         // Tiefensensor (Test) zurück auf den Wert ab Werk, Testprotokoll leer.
-        storedKeys += [DepthSetting.storageKey, DepthTestLog.modeKey]
+        storedKeys += [DepthSetting.storageKey, DepthTestLog.modeKey, EstimateFeedback.storageKey]
         DepthTestLog.clear()
         RestoreNotice.clear()
         storedKeys.forEach { UserDefaults.standard.removeObject(forKey: $0) }

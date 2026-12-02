@@ -76,7 +76,7 @@ enum TodaySituation: String, Equatable {
     static func checkReady(kind: WeeklyCheck.Kind?, isDue: Bool, plan: GainPlan?) -> Bool {
         guard isDue, Protection.allowsGoalSuggestion(plan: plan), let kind else { return false }
         switch kind {
-        case .raise, .lower, .keep: return true
+        case .raise, .lower, .keep, .unclearLoss: return true
         default: return false
         }
     }

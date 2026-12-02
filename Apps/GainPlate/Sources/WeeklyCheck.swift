@@ -15,6 +15,11 @@ struct WeeklyCheck: Equatable {
     /// `defineEnded`: Die begrenzte Zeit „Definieren“ ist um. Kein Vorschlag, nur „Zurück zum Aufbau“ (Punkt 9).
     enum Kind: Equatable {
         case raise, lower, keep, tooFewLoggedDays, protected, manualProgram, locked, paused, adjustmentOff, defineEnded
+        /// Entscheidung des Inhabers 2.12.2026 (Fragebogen 3): Erhöhen nur mit genug Wiegungen …
+        case tooFewWeighIns
+        /// … und nie bei ungeklärtem Gewichtsverlust (Ziel zunehmen oder halten, Waage zeigt deutlich weniger):
+        /// dann kein höheres Ziel, sondern ein Hinweis, das abklären zu lassen.
+        case unclearLoss
     }
 
     let kind: Kind
@@ -54,6 +59,10 @@ struct WeeklyCheck: Equatable {
     static let minSpanDays = 10.0
     /// Mindestens jeder zweite Tag im Zeitraum und mindestens 5 Tage müssen im Tagebuch stehen.
     static let minLoggedDays = 5
+    /// So viele Wiegungen im Fenster braucht ein Vorschlag (zwei geben nur eine Linie, keinen Trend).
+    static let minWeighIns = 3
+    /// Ab so viel Abnahme je Woche gilt sie als ungeklärt, wenn der Plan zunehmen oder halten will.
+    static let unclearLossPerWeek = 0.3
     static let minLoggedShare = 0.5
 
     static func neededLoggedDays(periodDays: Int) -> Int {
@@ -138,6 +147,14 @@ struct WeeklyCheck: Equatable {
             delta = 0
         } else if !settings.adjustsTarget {
             kind = .adjustmentOff
+            delta = 0
+        } else if kind == .raise && planned >= 0 && perWeek <= -unclearLossPerWeek {
+            // Ungeklärter Gewichtsverlust: nicht einfach mehr Kalorien, sondern ein Hinweis (vor den anderen Gründen,
+            // weil er auch bei Lücken im Tagebuch gilt).
+            kind = .unclearLoss
+            delta = 0
+        } else if recent.count < minWeighIns {
+            kind = .tooFewWeighIns
             delta = 0
         } else if loggedDays < needed {
             kind = .tooFewLoggedDays

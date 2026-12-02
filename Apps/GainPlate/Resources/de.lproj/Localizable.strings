@@ -651,6 +651,10 @@
 "weekly.basis" = "Zeitraum %1$@ bis %2$@, %3$@ Wiegungen. Der Vorschlag beruht nur auf der Waage. Ob du an den Tagen dein Ziel gegessen hast, weiß GainPlate nicht.";
 "weekly.gaps" = "Zu wenige Tage mit Einträgen für einen Vorschlag.";
 "weekly.gaps.d" = "Brauchbare Tage (Mahlzeiten erfasst, nicht als „nicht alles eingetragen“ markiert): %1$@ von %2$@, für einen Vorschlag braucht GainPlate mindestens %3$@. Was an den übrigen Tagen gegessen wurde, ist unbekannt. Dein Ziel bleibt, wie es ist.";
+"weekly.loss" = "Kein höheres Ziel diese Woche";
+"weekly.loss.d" = "Die Waage zeigt seit einigen Wochen etwa %@ kg weniger pro Woche, obwohl du zunehmen oder halten willst. Darum erhöht GainPlate dein Ziel jetzt nicht von selbst. Wenn du dir den Verlust nicht erklären kannst, lass ihn bitte ärztlich abklären.";
+"weekly.weighIns" = "Noch zu wenige Wiegungen";
+"weekly.weighIns.d" = "In den letzten vier Wochen sind %@ Wiegungen eingetragen. Für einen Vorschlag braucht GainPlate mindestens %@. Wiege dich am besten einmal pro Woche zur gleichen Zeit.";
 "chart.plan" = "Plan";
 "progress.chart.recent" = "Letzte 4 Wochen: Punkte sind deine Wiegungen, die Linie ist der geglättete Trend.";
 "progress.chart.plan.d" = "Gestrichelt: der Plan als gerade Linie vom Start zum Ziel. Das ist eine Rechnung, keine Vorhersage.";
@@ -3224,3 +3228,14 @@
 "rob.way.search" = "Lebensmittel suchen";
 "rob.error.notCounted" = "Nichts wurde eingetragen, und der Versuch zählt nicht zur Tagesgrenze.";
 "rob.diary.share" = "Wie viel gegessen?";
+"fb.question" = "Hat die Schätzung gepasst?";
+"fb.good" = "Hat gepasst";
+"fb.bad" = "Hat nicht gepasst";
+"fb.thanks.good" = "Danke! Gespeichert auf diesem iPhone.";
+"fb.thanks.bad" = "Danke! Gespeichert auf diesem iPhone. Lebensmittel und Gramm kannst du oben anpassen.";
+"fb.summary.none" = "Noch keine Rückmeldungen.";
+"fb.summary.title" = "%@: Rückmeldungen zu Foto-Schätzungen (ohne Gerichte und Fotos)";
+"fb.summary.line" = "%@: %@ von %@ haben gepasst";
+"fb.summary.all" = "Alle";
+"fb.summary.small" = "Unter 300 kcal";
+"fb.summary.large" = "Ab 300 kcal";
