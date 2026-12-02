@@ -13,9 +13,9 @@ on:
         required: false
         default: ""
       teile:
-        description: "Auf wie viele Macs gleichzeitig verteilen (1–5)"
+        description: "Auf wie viele Macs gleichzeitig verteilen (1–5). 2 = guter Mittelweg aus Zeit und Mac-Minuten"
         required: false
-        default: "4"
+        default: "2"
       apps:
         description: "Welche Apps (Name oder JSON-Liste). Leer = aktive Apps"
         required: false
@@ -48,7 +48,7 @@ jobs:
           if [ -z "$APPS_IN" ]; then apps=$(scripts/changed_apps.sh "")
           elif [[ "$APPS_IN" == \[* ]]; then apps=$(echo "$APPS_IN" | jq -c .)
           else apps=$(echo "$APPS_IN" | tr ', ' '\n\n' | grep -v '^$' | jq -R . | jq -cs .); fi
-          n=${TEILE_IN:-4}; [[ "$n" =~ ^[1-5]$ ]] || n=4
+          n=${TEILE_IN:-2}; [[ "$n" =~ ^[1-5]$ ]] || n=2
           # Wenige ausgewählte Fotos lohnen keinen zweiten Mac (jeder Mac startet erst den Simulator).
           [ -n "$AUSWAHL" ] && [ "$AUSWAHL" != "alle" ] && n=1
           echo "Apps: $apps, Teile: $n, Auswahl: ${AUSWAHL:-alle}"
