@@ -70,11 +70,20 @@ public struct AIService: Sendable, Equatable {
 
     public static let openAI = AIService(name: "OpenAI", privacy: URL(string: "https://openai.com/policies/privacy-policy/")!)
     public static let anthropic = AIService(name: "Anthropic", privacy: URL(string: "https://www.anthropic.com/legal/privacy")!)
+    public static let google = AIService(name: "Google", privacy: URL(string: "https://policies.google.com/privacy")!)
 
-    /// Liest `AIProvider` aus der Info.plist ("openai" oder "anthropic"). Ohne Angabe: OpenAI, wie im Proxy eingestellt.
+    /// Kennung für den Proxy ("openai", "anthropic", "google"). Der Proxy schickt Fotos nur an Dienste, die die App
+    /// hier nennt, also nur an den Dienst aus Zustimmung und Datenblatt.
+    public var id: String { name.lowercased() }
+
+    /// Liest `AIProvider` aus der Info.plist ("openai", "anthropic" oder "google"). Ohne Angabe: OpenAI, wie im Proxy eingestellt.
     public static func fromInfoPlist(_ bundle: Bundle = .main) -> AIService {
         let raw = (bundle.object(forInfoDictionaryKey: "AIProvider") as? String)?.lowercased() ?? ""
-        return raw == "anthropic" ? .anthropic : .openAI
+        switch raw {
+        case "anthropic": return .anthropic
+        case "google": return .google
+        default: return .openAI
+        }
     }
 }
 

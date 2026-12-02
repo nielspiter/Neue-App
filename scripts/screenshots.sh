@@ -40,13 +40,31 @@ leer() {
 BANNER_CHECK="$RUNNER_TEMP/banner_check"
 [ -x "$BANNER_CHECK" ] || swiftc -O "$ROOT/scripts/banner_check.swift" -o "$BANNER_CHECK" 2>/dev/null || BANNER_CHECK=""
 
+# Wartet, bis die Ansicht ruhig steht: mindestens 2 s, dann drei gleiche, nicht leere Bilder in Folge
+# (alle ~0,4 s geprüft), höchstens $1 Sekunden. Spart je Foto meist 3–6 s gegenüber festen Wartezeiten.
+RUHIG_TMP=$(mktemp -t ruhig).png
+ruhig() {
+  local max=$1 prev="" same=0 start=$SECONDS h
+  sleep 2
+  while [ $((SECONDS - start)) -lt "$max" ]; do
+    if xcrun simctl io "$SIM" screenshot "$RUHIG_TMP" >/dev/null 2>&1 && [ "$(wc -c < "$RUHIG_TMP")" -ge 60000 ]; then
+      h=$(md5 -q "$RUHIG_TMP" 2>/dev/null || md5sum "$RUHIG_TMP" | cut -d' ' -f1)
+      if [ "$h" = "$prev" ]; then same=$((same + 1)); [ "$same" -ge 2 ] && return 0; else same=0; fi
+      prev=$h
+    fi
+    sleep 0.4
+  done
+}
+
 shot() {
   local name=$1; shift
   xcrun simctl terminate "$SIM" "$BUNDLE" 2>/dev/null || true
   local alt; alt=$(xcrun simctl get_app_container "$SIM" "$BUNDLE" data 2>/dev/null || true)
   [ -n "$alt" ] && rm -f "$alt/tmp/shot-result-ready"
   xcrun simctl launch "$SIM" "$BUNDLE" -AppleLanguages "(de)" -AppleLocale de_DE "$@" >/dev/null
-  sleep 7
+  # Warten, bis die Ansicht steht (statt fest 7 s, höchstens 8 s). Analyse-Fotos behalten die feste Zeit (11 s),
+  # weil der Analyse-Moment selbst kurz stillstehen kann.
+  case " $* " in *" -shotScan "*) sleep 11 ;; *) ruhig 8 ;; esac
   # Fotos mit Analyse (-shotScan): nicht auf Zeit vertrauen, sondern auf das Kennzeichen der App warten
   # (Datei `shot-result-ready`, legt der Kern an, sobald das Ergebnis zu sehen ist). Fotos, die absichtlich
   # vor dem Ergebnis anhalten (Zustimmung, Bestätigen, Schwärzen), warten nur die übliche Zeit.
@@ -55,7 +73,6 @@ shot() {
     *" -shotConsent "*|*" -shotConfirm "*) ;;
     *" -shotScan "*) case "$name" in *ergebnis*) wartet_auf_ergebnis=1 ;; esac ;;
   esac
-  case " $* " in *" -shotScan "*) sleep 4 ;; esac
   local fertig=""
   if [ -n "$wartet_auf_ergebnis" ]; then
     local box; box=$(xcrun simctl get_app_container "$SIM" "$BUNDLE" data 2>/dev/null || true)
@@ -107,17 +124,35 @@ shot() {
 # (je Zeile: Name und Startargumente; "dark"/"light" schaltet das Aussehen um).
 LIST="$ROOT/Apps/$APP/screenshots.txt"
 [ -f "$LIST" ] || LIST="$ROOT/scripts/screenshots.default.txt"
+# Auswahl (F1): SHOT_FILTER = Namensanfänge, durch Komma getrennt (z. B. "3s,4-"); leer oder "alle" = alle Fotos.
+# Aufteilen (F3): SHOT_PART = "k/n" macht nur jedes n-te Foto ab Nummer k (für mehrere Macs gleichzeitig).
+FILTER="${SHOT_FILTER:-}"; [ "$FILTER" = "alle" ] && FILTER=""
+PART_K=1; PART_N=1
+if [[ "${SHOT_PART:-}" =~ ^([0-9]+)/([0-9]+)$ ]]; then PART_K=${BASH_REMATCH[1]}; PART_N=${BASH_REMATCH[2]}; fi
+NR=0
+gewaehlt() {  # $1 = Fotoname; zählt mit und sagt, ob dieses Foto in diesem Lauf dran ist
+  if [ -n "$FILTER" ]; then
+    local hit="" p
+    IFS=',' read -ra pats <<< "$FILTER"
+    for p in "${pats[@]}"; do p=$(echo "$p" | xargs); [ -n "$p" ] && [[ "$1" == "$p"* ]] && hit=1; done
+    [ -n "$hit" ] || return 1
+  fi
+  NR=$((NR + 1))
+  [ $(( (NR - 1) % PART_N + 1 )) -eq "$PART_K" ]
+}
+
 while read -r name args; do
   case "$name" in
     ""|\#*) continue ;;
     dark|light) xcrun simctl ui "$SIM" appearance "$name"; continue ;;
   esac
+  gewaehlt "$name" || continue
   # shellcheck disable=SC2086
   shot "$name" $args
 done < "$LIST"
 # Belegbild der Bezahlseite mit größter Schrift für jede App, auch wenn ihre eigene Liste keines hat
 # (Messlatte: beide Tarife und der Kaufknopf müssen erreichbar sein, nichts bricht mitten im Wort um).
-if ! grep -q "showPaywall.*ContentSizeCategory" "$LIST"; then
+if ! grep -q "showPaywall.*ContentSizeCategory" "$LIST" && gewaehlt "bezahlseite-groesste-schrift"; then
   xcrun simctl ui "$SIM" appearance light
   shot "bezahlseite-groesste-schrift" -shotStage 2 -seedDemo YES -showPaywall YES \
     -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
