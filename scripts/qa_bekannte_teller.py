@@ -171,6 +171,112 @@ def fassung_c_md(fc):
     return md
 
 
+# G-15 Fassung d (Prüfer 2pechx 50068333, Entscheidung des Inhabers 2.12.: Circa-Zahl statt Spanne). Verglichen wird die
+# angezeigte, gerundete Zahl nach der Rückfrage: Kalorien ab 300 auf 50, darunter auf 25, Eiweiß auf 5 g.
+FD = {"abw": {"kcal": 0.25, "eiweiss": 0.30}, "drittel": {"kcal": 0.75, "eiweiss": 0.70}, "haelfte": {"kcal": 0.90, "eiweiss": 0.85},
+      "weit_max": 0.03, "median": (0.90, 1.10), "klein_grenze": 300, "klein_abw": 0.35, "klein_median_max": 1.25,
+      "fragen_max": 0.40, "fehlend_max": 3}
+
+
+def circa(wert, teil):
+    if wert is None or wert <= 0:
+        return 0
+    schritt = 5 if teil == "eiweiss" else (50 if wert >= 300 else 25)
+    return q._rund(wert / schritt) * schritt
+
+
+def _d_quoten(sch, teil):
+    alle = [x for x in sch if teil == "kcal" or x.get("eiweiss") or x.get("fehlt")]
+    ok = [x for x in alle if not x.get("fehlt")]
+    z = [(circa(x[teil]["geschaetzt"], teil), x[teil]["wahr"], x) for x in ok]
+    n = len(alle)
+    abw = [abs(c - w) / w for c, w, _ in z]
+    ratio = sorted(c / w for c, w, _ in z)
+    weit = [x for c, w, x in z if w < 0.5 * c or w > 2 * c]
+    return {"schaetzungen": n, "fehlend": n - len(ok),
+            "abweichung": round(statistics.mean(abw), 3) if abw else None,
+            "drittel": round(sum(a <= 1 / 3 + 1e-9 for a in abw) / n, 3) if n else None,  # fehlende zählen als Fehltreffer
+            "haelfte": round(sum(a <= 0.5 + 1e-9 for a in abw) / n, 3) if n else None,
+            "weit": len(weit), "weit_anteil": round(len(weit) / n, 3) if n else None,
+            "weit_ids": sorted({x["id"] for x in weit}),
+            "median_ratio": round(statistics.median(ratio), 3) if ratio else None}
+
+
+def fassung_d(rows, stand, wertung=None):
+    """Bewertung nach G-15 Fassung d. `wertung`: Satz-Name, der gewertet wird (frische Teller); sonst alle (Einstellen)."""
+    sch_all = schaetzungen(rows, stand, True)
+    sch = [x for x in sch_all if wertung is None or x["satz"] == wertung]
+    wdhn = len({x["wdh"] for x in sch}) or 1
+    res = {"gewertet": wertung or "alle (Einstellen)", "wiederholungen": wdhn, "teile": {}}
+    for teil in ("kcal", "eiweiss"):
+        g = _d_quoten(sch, teil)
+        klein = _d_quoten([x for x in sch if not x.get("fehlt") and x["kcal"]["wahr"] < FD["klein_grenze"]], teil)
+        gross = _d_quoten([x for x in sch if not x.get("fehlt") and x["kcal"]["wahr"] >= FD["klein_grenze"]], teil)
+        gr = []
+        if (g["abweichung"] or 9) > FD["abw"][teil] + 1e-9: gr.append("mittlere Abweichung zu hoch")
+        if (g["drittel"] or 0) < FD["drittel"][teil] - 1e-9: gr.append("zu wenige höchstens ein Drittel daneben")
+        if (g["haelfte"] or 0) < FD["haelfte"][teil] - 1e-9: gr.append("zu wenige höchstens die Hälfte daneben")
+        lo, hi = FD["median"]
+        if g["median_ratio"] is None or not lo - 1e-9 <= g["median_ratio"] <= hi + 1e-9: gr.append("Schlagseite (Median Zahl/wahr)")
+        if teil == "kcal":
+            if (g["weit_anteil"] or 0) > FD["weit_max"] + 1e-9: gr.append("weit daneben über 3 %")
+            if wdhn > 1:
+                dreimal = [i for i in g["weit_ids"] if sum(1 for x in sch if x["id"] == i and not x.get("fehlt")
+                                                           and (x["kcal"]["wahr"] < 0.5 * circa(x["kcal"]["geschaetzt"], "kcal")
+                                                                or x["kcal"]["wahr"] > 2 * circa(x["kcal"]["geschaetzt"], "kcal"))) >= wdhn]
+                g["weit_jedes_mal"] = dreimal
+                if dreimal: gr.append("ein Teller in allen Wiederholungen weit daneben")
+            if klein["schaetzungen"]:
+                if (klein["abweichung"] or 9) > FD["klein_abw"] + 1e-9: gr.append("kleine Portionen: Abweichung über 35 %")
+                if (klein["median_ratio"] or 9) > FD["klein_median_max"] + 1e-9: gr.append("kleine Portionen: Median über 1,25")
+            fr = sum(x.get("frage") not in (None, "none") for x in sch if not x.get("fehlt")) / len(sch) if sch else 0
+            g["fragen_anteil"] = round(fr, 3)
+            if fr > FD["fragen_max"] + 1e-9: gr.append("Rückfragen über 40 %")
+            if g["fehlend"] > FD["fehlend_max"] * len(sch) / 120 + 1e-9: gr.append("mehr als 3 von 120 Antworten fehlen")
+        res["teile"][teil] = {"gesamt": g, "klein": klein, "ab_300": gross, "je_wiederholung":
+                              {w: _d_quoten([x for x in sch if x["wdh"] == w], teil) for w in sorted({x["wdh"] for x in sch})},
+                              "gruende": gr, "bestanden": not gr}
+    st = {}
+    for x in sch:
+        if not x.get("fehlt") and x["roh_kcal"]:
+            st.setdefault(x["id"], []).append(x["roh_kcal"])
+    quot = {i: max(v) / min(v) for i, v in st.items() if len(v) > 1 and min(v) > 0}
+    if quot:
+        gut = sum(v <= FC["streuung_gut"] + 1e-9 for v in quot.values()) / len(quot)
+        res["streuung"] = {"teller": len(quot), "anteil_bis_1_3": round(gut, 3),
+                           "ueber_1_6": sum(v > FC["streuung_max"] + 1e-9 for v in quot.values()),
+                           "groesster": round(max(quot.values()), 2), "median": round(statistics.median(quot.values()), 2)}
+        res["streuung"]["bestanden"] = gut >= FC["streuung_anteil"] - 1e-9 and res["streuung"]["ueber_1_6"] == 0
+    res["bestanden"] = all(t["bestanden"] for t in res["teile"].values()) and res.get("streuung", {}).get("bestanden", False)
+    return res
+
+
+def fassung_d_md(fd):
+    def pz(v):
+        return "–" if v is None else f"{v * 100:.0f} %"
+    md = ["", f"## G-15 Fassung d: Circa-Zahl (gewertet: {fd['gewertet']}, {fd['wiederholungen']} Wiederholungen)", "",
+          "Verglichen wird die angezeigte Zahl (Kalorien ab 300 auf 50, darunter auf 25 gerundet, Eiweiß auf 5 g) nach der Rückfrage.", "",
+          "| Teil | Bereich | Schätzungen | mittl. Abweichung (≤ 25 % / Eiweiß 30 %) | ≤ ⅓ daneben (≥ 75 % / 70 %) | "
+          "≤ ½ daneben (≥ 90 % / 85 %) | weit daneben (≤ 3 %) | Median Zahl/wahr (0,90–1,10) | fehlend |",
+          "|---|---|---|---|---|---|---|---|---|"]
+    for teil, t in fd["teile"].items():
+        name = "Kalorien" if teil == "kcal" else "Eiweiß"
+        for b, x in [("alle", t["gesamt"]), ("unter 300 kcal", t["klein"]), ("ab 300 kcal", t["ab_300"])] + \
+                    [(f"W{w}", j) for w, j in t["je_wiederholung"].items()]:
+            md.append(f"| {name} | {b} | {x['schaetzungen']} | {pz(x['abweichung'])} | {pz(x['drittel'])} | {pz(x['haelfte'])} | "
+                      f"{x['weit']} ({pz(x['weit_anteil'])}){'' if teil == 'kcal' else ', nur berichtet'} | {x['median_ratio']} | {x['fehlend']} |")
+    md.append("")
+    k = fd["teile"]["kcal"]["gesamt"]
+    md.append(f"- Rückfragen: {pz(k.get('fragen_anteil'))} der Schätzungen (≤ 40 %); kleine Portionen: Abweichung ≤ 35 %, Median ≤ 1,25")
+    for teil, t in fd["teile"].items():
+        md.append(f"- {'Kalorien' if teil == 'kcal' else 'Eiweiß'}: {'bestanden' if t['bestanden'] else '**nicht bestanden** (' + ', '.join(t['gruende']) + ')'}")
+    s = fd.get("streuung")
+    md.append(f"- Streuung: {pz(s['anteil_bis_1_3'])} der {s['teller']} Teller bis 1,3 (≥ 85 %), {s['ueber_1_6']} über 1,6, größter {s['groesster']}: "
+              f"{'bestanden' if s['bestanden'] else '**nicht bestanden**'}" if s else "- Streuung: nur eine Wiederholung, nicht bewertbar")
+    md += ["", f"**Gesamt nach Fassung d: {'bestanden' if fd['bestanden'] else 'nicht bestanden'}**"]
+    return md
+
+
 def auswerten(rows, stand, beantworten):
     """G-15 Fassung b je Teil (abstimmung/kontrolle) für einen Rechenstand und eine Antwort-Fassung."""
     teile = {}
@@ -254,6 +360,7 @@ def main():
                "sekunden_je_foto": round(statistics.mean(secs), 1) if secs else None,
                "kosten_eur": round(eur, 4), "kosten_eur_je_1000": round(eur / len(secs) * 1000, 2) if secs else None,
                "ergebnis": ergebnis, "g15_fassung_c": {**fassung_c(rows, STAENDE[-1][1]), "verworfen": spec.get("verworfen_neu", [])},
+               "g15_fassung_d": fassung_d(rows, STAENDE[-1][1], spec.get("wertung")),
                "roh": [{k: r[k] for k in ("id", "satz", "antwort", "fassung", "sekunden", "wdh")} for r in rows]}
     if nach:  # Zeit und Kosten des ursprünglichen Laufs behalten
         for k in ("sekunden_je_foto", "kosten_eur", "kosten_eur_je_1000", "modell"):
@@ -265,7 +372,7 @@ def main():
         base = Path(src).with_suffix("")
     else:
         mtag = re.sub(r"[^A-Za-z0-9]+", "-", modell).strip("-")
-        base = out / f"{recipe}-{tag}-{mtag}-{datetime.now(timezone.utc).strftime('%Y%m%d-%H%M')}"
+        base = out / f"{recipe}{'-wertung' if spec.get('wertung') else ''}-{tag}-{mtag}-{datetime.now(timezone.utc).strftime('%Y%m%d-%H%M')}"
     base.with_suffix(".json").write_text(json.dumps(summary, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
     md = [f"# {recipe}: Teller mit bekanntem Wert, Rezept {fassung}", "",
@@ -276,6 +383,8 @@ def main():
     if summary["sekunden_je_foto"]:
         md += [f"{len(rows)} Fotos, {summary['sekunden_je_foto']} s je Foto, geschätzt {summary['kosten_eur']:.2f} € "
                f"({summary['kosten_eur_je_1000']:.2f} € je 1.000 Fotos{', ursprünglicher Lauf' if nach else ''}).", ""]
+    md += fassung_d_md(summary["g15_fassung_d"])
+    md += ["", "_Ab 2.12. gilt Fassung d (Circa-Zahl); Fassung c steht nur noch zur Einordnung darunter._"]
     md += fassung_c_md(summary["g15_fassung_c"])
     md += ["", "## Je Teil (Zählung Fassung b, nur zur Einordnung)", "", "| Rechenstand | Antworten | Teil | kcal Treffer | hoch/mittel | niedrig (im Band) | Abw. | Breite | "
            "mit Frage (Treffer, Breite) | ohne Frage (Treffer, Breite) | weit daneben | Eiweiß Treffer | Eiweiß niedrig | Eiweiß Abw. | G-15 |",

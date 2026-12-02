@@ -25,6 +25,10 @@ on:
         description: "Nur mit „teller“: Commit, aus dem proxy/src für diesen Lauf genommen wird (z. B. ein Hebel-Commit eines App-Zweigs)"
         required: false
         default: ""
+      teller_satz:
+        description: "Nur mit „teller“: einstellen (40 öffentliche Teller) oder wertung (20 frische Teller, G-15 Fassung d)"
+        required: false
+        default: "einstellen"
   push:
     branches:
       - claude/project-thread-hebc7k
@@ -157,10 +161,16 @@ jobs:
         if: github.event.inputs.recipes == 'teller' && steps.proxy.outcome == 'success'
         env:
           QA_WIEDERHOLUNGEN: ${{ github.event.inputs.wiederholungen || '1' }}
+          TELLER_SATZ: ${{ github.event.inputs.teller_satz || 'einstellen' }}
         run: |
           pip install --quiet pillow
           echo "$QA_WIEDERHOLUNGEN" | grep -Eq '^[1-5]$' || { echo "::error::wiederholungen muss 1 bis 5 sein"; exit 1; }
-          for f in qa/testfotos/bekannte_teller_*.json; do python3 scripts/qa_bekannte_teller.py "$f"; done
+          case "$TELLER_SATZ" in
+            einstellen) muster='qa/testfotos/bekannte_teller_*.json' ;;
+            wertung) muster='qa/testfotos/wertung_teller_*.json' ;;
+            *) echo "::error::teller_satz muss einstellen oder wertung sein"; exit 1 ;;
+          esac
+          for f in $muster; do python3 scripts/qa_bekannte_teller.py "$f"; done
           cat docs/qualitaet/teller/*.md >> "$GITHUB_STEP_SUMMARY"
       - name: Kennzahlen zusammenführen
         if: always()
