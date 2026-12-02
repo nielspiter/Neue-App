@@ -29,6 +29,10 @@ on:
         description: "Nur mit „teller“: einstellen (40 öffentliche Teller), wertung (20 frische Teller, G-15 Fassung d) oder vergleich (jeder 2. Einstell-Teller, für Modellvergleiche)"
         required: false
         default: "einstellen"
+      gutachter_anfrage:
+        description: "Nur mit recipes=gutachter: Name einer erledigten Gegenlese-Anfrage (z. B. frage-aufgaben-2)"
+        required: false
+        default: ""
       anbieter:
         description: "openai (Standard) oder openrouter (Modellvergleich; Secret OPENROUTER_API_KEY; model = eine oder mehrere Kennungen mit Leerzeichen, z. B. google/gemini-2.5-flash-lite qwen/qwen3-vl-30b-a3b-instruct)"
         required: false
@@ -73,6 +77,7 @@ jobs:
           node-version: 22
       - name: Proxy dieses Zweigs lokal starten
         id: proxy
+        if: github.event.inputs.recipes != 'gutachter'
         working-directory: proxy
         env:
           MODEL: ${{ github.event.inputs.model }}
@@ -138,7 +143,7 @@ jobs:
           key: qa-fotos-${{ github.run_id }}
           restore-keys: qa-fotos-
       - name: Testfotos auswerten
-        if: github.event.inputs.recipes != 'teller'
+        if: github.event.inputs.recipes != 'teller' && github.event.inputs.recipes != 'gutachter'
         run: |
           pip install --quiet pillow
           python3 scripts/qa_ki_eval.py . --before "$BEFORE" $INPUT
@@ -214,6 +219,38 @@ jobs:
             for f in $muster; do python3 scripts/qa_bekannte_teller.py "$f"; done
           fi
           cat docs/qualitaet/teller/*.md >> "$GITHUB_STEP_SUMMARY"
+      # Gutachter-Versuch (Niels 2.12.2026, einmalig): eine Gegenlese-Anfrage an weitere Modelle über OpenRouter.
+      # recipes=gutachter, model = Kennungen mit Leerzeichen (höchstens 3), gutachter_anfrage = Name der erledigten
+      # Zeile aus docs/qualitaet/gegenlesen/anfrage.txt (z. B. frage-aufgaben-2). Nur eigene Bildschirmfotos.
+      - name: Gutachter-Versuch
+        if: github.event.inputs.recipes == 'gutachter'
+        env:
+          MODEL: ${{ github.event.inputs.model }}
+          ANFRAGE: ${{ github.event.inputs.gutachter_anfrage }}
+        run: |
+          [ -n "$OPENROUTER_API_KEY" ] || { echo "::error::Secret OPENROUTER_API_KEY fehlt"; exit 1; }
+          echo "$ANFRAGE" | grep -Eq '^[a-z0-9-]{3,60}$' || { echo "::error::gutachter_anfrage ungültig"; exit 1; }
+          [ "$(echo $MODEL | wc -w)" -ge 1 ] && [ "$(echo $MODEL | wc -w)" -le 3 ] || { echo "::error::1 bis 3 Modelle"; exit 1; }
+          zeile=$(grep -E "^# erledigt: $ANFRAGE:" docs/qualitaet/gegenlesen/anfrage.txt | tail -1 | sed 's/^# erledigt: //')
+          [ -n "$zeile" ] || { echo "::error::Anfrage $ANFRAGE nicht in anfrage.txt"; exit 1; }
+          curl -fsS https://openrouter.ai/api/v1/models -o "$RUNNER_TEMP/modelle.json"
+          for m in $MODEL; do
+            echo "$m" | grep -Eq '^[A-Za-z0-9._:/-]{3,100}$' || { echo "::error::Modellname ungültig: $m"; exit 1; }
+            info=$(python3 -c "
+          import json,sys
+          d={x['id']:x for x in json.load(open(sys.argv[1]))['data']}
+          m=d.get(sys.argv[2])
+          if not m: print('fehlt'); sys.exit()
+          bild='image' in (m.get('architecture') or {}).get('input_modalities',[])
+          p=m.get('pricing') or {}
+          print(('bild' if bild else 'text'), float(p.get('prompt',0))*1e6, float(p.get('completion',0))*1e6)" "$RUNNER_TEMP/modelle.json" "$m")
+            if [ "$info" = fehlt ]; then echo "::warning::$m gibt es bei OpenRouter nicht"; echo "Nicht gefunden: $m" >> "$GITHUB_STEP_SUMMARY"; continue; fi
+            read -r art pin pout <<< "$info"
+            echo "Gutachter $m: $art, Listenpreis $pin / $pout USD je 1 Mio. Token" | tee -a "$GITHUB_STEP_SUMMARY"
+            ohne=""; [ "$art" = text ] && ohne=1
+            GEGENLESE_ANBIETER=openrouter GEGENLESE_MODELL="$m" GEGENLESE_ZEILE="$zeile" GEGENLESE_OHNE_BILDER="$ohne" \
+              GEGENLESE_PREIS_IN="$pin" GEGENLESE_PREIS_OUT="$pout" python3 qa/gegenlesen.py || echo "::warning::$m gescheitert"
+          done
       - name: Kennzahlen zusammenführen
         if: always()
         run: |
