@@ -357,8 +357,9 @@ test("Google: Anfrage-Körper, Antwort lesen, Fehler ohne Text und Schlüssel", 
   const body = GoogleProvider.body(request, true) as { systemInstruction: { parts: { text: string }[] }; contents: { parts: Record<string, unknown>[] }[]; generationConfig: Record<string, unknown> };
   assert.equal(body.systemInstruction.parts[0].text, "S");
   assert.equal(body.contents[0].parts.length, 3);
-  assert.deepEqual(body.contents[0].parts[0], { inlineData: { mimeType: "image/jpeg", data: "AAAA" } });
-  assert.deepEqual(body.contents[0].parts[2], { text: "U" });
+  // Wie in der Messung: erst der Text, dann die Fotos.
+  assert.deepEqual(body.contents[0].parts[0], { text: "U" });
+  assert.deepEqual(body.contents[0].parts[1], { inlineData: { mimeType: "image/jpeg", data: "AAAA" } });
   assert.equal(body.generationConfig.responseMimeType, "application/json");
   assert.deepEqual(body.generationConfig.responseJsonSchema, { type: "object" });
   assert.equal(body.generationConfig.temperature, 0);
@@ -386,4 +387,36 @@ test("Google: Anfrage-Körper, Antwort lesen, Fehler ohne Text und Schlüssel", 
   assert.doesNotMatch(url, /k-123/);
   assert.equal(headers["x-goog-api-key"], "k-123");
   assert.equal(googleError(400, "böse <text>").message, "google_400");
+});
+
+test("Google: jedes Rezept-Schema lässt sich ohne Verlust in die ältere Schreibweise übersetzen", async () => {
+  const { GoogleProvider, plainSchema, needsPlainSchema } = await import("../src/providers/google.ts");
+  const strict = { type: "object", properties: { b: { type: "number" }, a: { type: "array", items: { type: "object", properties: { k: { type: "string", enum: ["x", "y"] } }, required: ["k"], additionalProperties: false } } }, required: ["b", "a"], additionalProperties: false };
+  assert.deepEqual(plainSchema(strict), {
+    type: "object",
+    properties: { b: { type: "number" }, a: { type: "array", items: { type: "object", properties: { k: { type: "string", enum: ["x", "y"] } }, propertyOrdering: ["k"], required: ["k"] } } },
+    propertyOrdering: ["b", "a"],
+    required: ["b", "a"],
+  });
+  // Kein Rezept nutzt ein Schlüsselwort, das dabei verloren ginge (sonst würfe plainSchema).
+  for (const recipe of Object.values(recipes)) assert.doesNotThrow(() => plainSchema(recipe.schema), recipe.id);
+  assert.throws(() => plainSchema({ type: "object", anyOf: [] }), /google_schema_unsupported/);
+
+  // Lehnt Google die neue Schreibweise mit 400 ab, folgt ein Versuch in der älteren, und das wird gemerkt.
+  const bodies: { generationConfig: Record<string, unknown> }[] = [];
+  const fake = (async (_url: string, init: { body: string }) => {
+    const sent = JSON.parse(init.body);
+    bodies.push(sent);
+    if ("responseJsonSchema" in sent.generationConfig) return new Response(JSON.stringify({ error: { status: "INVALID_ARGUMENT" } }), { status: 400 });
+    return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: "{}" }] } }] }), { status: 200 });
+  }) as unknown as typeof fetch;
+  const request: VisionRequest = { system: "S", userText: "U", imagesBase64: ["AAAA"], schemaName: "n", schema: strict, deterministic: true };
+  const provider = new GoogleProvider("k", "gemini-plain-test", fake);
+  assert.equal(await provider.analyze(request), "{}");
+  assert.equal(bodies.length, 2);
+  assert.equal(bodies[1].generationConfig.temperature, 0);
+  assert.ok(needsPlainSchema.has("google:gemini-plain-test"));
+  await provider.analyze(request);
+  assert.equal(bodies.length, 3);
+  assert.ok("responseSchema" in bodies[2].generationConfig);
 });

@@ -26,48 +26,62 @@ export class GoogleProvider implements VisionProvider {
   async analyze(req: VisionRequest): Promise<string> {
     if (!/^[A-Za-z0-9._-]{1,80}$/.test(this.model)) throw new ProviderError("missing_google_model", false);
     const key = `google:${this.model}`;
+    // Bei Antwort 400 schrittweise einfacher werden und für später merken, was das Modell annimmt:
+    // erst das Schema in Googles älterer Schreibweise, dann zusätzlich ohne `temperature`.
+    const attempts: [boolean, boolean][] = [];
     const fixed = req.deterministic === true && !rejectsTemperature.has(key);
-    try {
-      return await this.call(req, fixed);
-    } catch (err) {
-      // Nimmt ein Modell `temperature` nicht an (Antwort 400): einmal ohne, und für später merken.
-      if (fixed && err instanceof ProviderError && err.message.startsWith("google_400")) {
-        rejectsTemperature.add(key);
-        console.warn("temperature abgelehnt: " + key);
-        return await this.call(req, false);
+    if (!needsPlainSchema.has(key)) attempts.push([fixed, false]);
+    attempts.push([fixed, true]);
+    if (fixed) attempts.push([false, true]);
+    let last: unknown;
+    for (const [withTemperature, plain] of attempts) {
+      try {
+        const text = await this.call(req, withTemperature, plain);
+        if (plain) needsPlainSchema.add(key);
+        if (fixed && !withTemperature) {
+          rejectsTemperature.add(key);
+          console.warn("temperature abgelehnt: " + key);
+        }
+        return text;
+      } catch (err) {
+        last = err;
+        if (!(err instanceof ProviderError && err.message.startsWith("google_400"))) throw err;
       }
-      throw err;
     }
+    throw last;
   }
 
-  /** Der Anfrage-Körper, getrennt, damit Tests ihn ohne Netz prüfen können. */
-  static body(req: VisionRequest, fixed: boolean): Record<string, unknown> {
+  /**
+   * Der Anfrage-Körper, getrennt, damit Tests ihn ohne Netz prüfen können. Reihenfolge wie in der Messung des
+   * Test-Strangs: erst der Text, dann die Fotos. `plain` = Schema in Googles älterer Schreibweise (`responseSchema`).
+   */
+  static body(req: VisionRequest, fixed: boolean, plain = false): Record<string, unknown> {
     return {
       systemInstruction: { parts: [{ text: req.system }] },
       contents: [
         {
           role: "user",
           parts: [
-            ...req.imagesBase64.map((data) => ({ inlineData: { mimeType: "image/jpeg", data } })),
             { text: req.userText },
+            ...req.imagesBase64.map((data) => ({ inlineData: { mimeType: "image/jpeg", data } })),
           ],
         },
       ],
       generationConfig: {
         responseMimeType: "application/json",
-        responseJsonSchema: req.schema,
+        ...(plain ? { responseSchema: plainSchema(req.schema) } : { responseJsonSchema: req.schema }),
         ...(fixed ? { temperature: 0 } : {}),
       },
     };
   }
 
-  private async call(req: VisionRequest, fixed: boolean): Promise<string> {
+  private async call(req: VisionRequest, fixed: boolean, plain: boolean): Promise<string> {
     let response: Response;
     try {
       response = await this.fetcher(`${BASE}${this.model}:generateContent`, {
         method: "POST",
         headers: { "content-type": "application/json", "x-goog-api-key": this.apiKey },
-        body: JSON.stringify(GoogleProvider.body(req, fixed)),
+        body: JSON.stringify(GoogleProvider.body(req, fixed, plain)),
         signal: AbortSignal.timeout(45_000),
       });
     } catch {
@@ -97,6 +111,36 @@ export class GoogleProvider implements VisionProvider {
     if (/SAFETY|BLOCKLIST|PROHIBITED_CONTENT|SPII|RECITATION/.test(reason)) throw new ProviderError("refused", false);
     throw new ProviderError("empty_response", true);
   }
+}
+
+/** Modelle, die das Schema nur in Googles älterer Schreibweise annehmen. Gemerkt, damit nicht jede Anfrage erst scheitert. */
+export const needsPlainSchema = new Set<string>();
+
+/**
+ * Unser Schema in Googles älterer Schreibweise (`responseSchema`), die nur einen Teil von JSON Schema versteht.
+ * Unsere Rezepte nutzen nur type, properties, required, enum, items und additionalProperties: Nur das Letzte kennt
+ * die ältere Schreibweise nicht. Es fällt weg (alle Felder bleiben Pflicht), dafür hält `propertyOrdering` die
+ * Reihenfolge der Felder fest. Ein unbekanntes Schlüsselwort wird nicht stillschweigend verschluckt, sondern gemeldet.
+ */
+export function plainSchema(schema: unknown): unknown {
+  if (Array.isArray(schema)) return schema.map(plainSchema);
+  if (!schema || typeof schema !== "object") return schema;
+  const node = schema as Record<string, unknown>;
+  const out: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(node)) {
+    if (key === "additionalProperties") continue;
+    if (key === "properties" && value && typeof value === "object") {
+      out.properties = Object.fromEntries(Object.entries(value as Record<string, unknown>).map(([name, sub]) => [name, plainSchema(sub)]));
+      out.propertyOrdering = Object.keys(value as Record<string, unknown>);
+    } else if (key === "items") {
+      out.items = plainSchema(value);
+    } else if (key === "type" || key === "required" || key === "enum" || key === "description") {
+      out[key] = value;
+    } else {
+      throw new ProviderError("google_schema_unsupported", false);
+    }
+  }
+  return out;
 }
 
 /**
