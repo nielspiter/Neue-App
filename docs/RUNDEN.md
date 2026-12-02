@@ -418,3 +418,10 @@ Astra (docs/qualitaet/gegenlesen/frage-aufgaben-2.md, Kopie /mnt/project-files/g
 Übernommen: alle Pflichtpunkte des Prüfers; von Astra: Zuschläge „+45/+90“ von den Fett-Tasten nehmen, Eiweiß aus der Hauptzeile in die Nährwerte, Hauptzeile auf die gewählte Menge beziehen, nach der Buchung ein Beleg statt des verblassten Formulars, 19e eine Bezugsgröße und eine Speicheraktion, Zielzeile nach Buchung in den Sichtbereich, Blätter 20a/20c deckend, Schutz-Plan straffen und Abzeichen „Zunehmen“ im Schutz entfernen, „Woche 5“ im Schutz streichen; Tests: Routen-Test PL-PLAN aus beiden Einstiegen, Einmalbuchung, Restaurant mit festem Testdatum samt Rückgängig, Wiegung außerhalb des Prüfzeitraums, Sicherung (Abbruch, falscher Schlüssel, defekte Datei), Schutz bis in Detail, Export, Widget.
 Offen zwischen Astra und Prüfer: ob ein gebuchter, vom Nutzer bestätigter Foto-Wert ohne „ca.“ steht. Frage an den Prüfer gestellt.
 Nicht per Bild lösbar und für den Gerätetest von Niels vorgemerkt: echter Strichcode-Scan, Kamera verweigert, Bedienprobe mit großer Schrift.
+
+## 2.12. 12:55 UTC · Fragebogen statt Liste, Mess-Läufe freigegeben
+
+- Niels (12:39 und 12:44 UTC): keine lange Liste mehr, sondern ein Fragebogen zum Ankreuzen mit Empfehlung und immer einem Feld für die eigene Antwort; nach eigenen Antworten ein neuer Durchlauf.
+- Umgesetzt: Seite „Entscheidungen GainPlate“ neu gebaut (gleicher Link). Durchlauf 1 mit 16 Fragen (GainPlate jetzt, Nur du kannst das, Nächste Apps, iPhone, Zusammenarbeit). Abgabe landet in `abgaben/runde-1`. Beantwortete Punkte werden nicht noch einmal gefragt.
+- Niels (12:45 UTC, Karte): „Ja, die drei Läufe starten“ (Foto-Messung, zusammen etwa 1,10 €, höchstens 5 €).
+- Einstell-Lauf gestartet: ki-testfotos.yml Lauf 46884382447 (40 Teller mal 1, Terra, gainplate@7 Stand 4a5b7fab). Auswertung durch den Test-Strang, erst danach Wertung (20 frische Teller mal 3) und verdeckter Lauf.
