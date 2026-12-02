@@ -499,3 +499,9 @@ Eigene Antworten: Aufwand späterer Änderungen an Symbol, Name, Store-Bildern; 
 - Prüfer (2pechx 535e58cb): kleine Portionen sind keine Sperre, wenn die App „Absicherung K“ hat: Zusatz im Hinweis („Bei kleinen Portionen schätzt das Foto oft zu hoch.“), unter 300 kcal „Sehr grobe Schätzung“ an der Zahl und Menge mit einem Tipp selbst eingeben, keine Aussage „ein Viertel bis ein Drittel“ für kleine Portionen. Gesonderte Grenzen klein: Abweichung höchstens 50 %, Median höchstens 1,5, mittlerer Fehler höchstens 125 kcal, kein Teller dreimal weit daneben. Im Prüfbericht als Schwäche, ohne Genauigkeits-Punkte.
 - Wertung läuft einmal, mit dem Modell, das erscheinen soll, und mit eingebauter Absicherung K, also nach Niels' Modellwahl (Frage im Fragebogen, Durchlauf 3).
 - Absicherung K beim GainPlate-Strang beauftragt.
+
+### 2.12. 16:30 UTC · Inhaber: Modelle regelmäßig prüfen, Google-Modell, Tiefensensor
+
+- Inhaber (16:16 UTC): Tiefensensor-Fotos prüfen; ist die Schätzung besser, wird er für alle iPhone Pro ab Werk genutzt. Für kleine Portionen spricht er sich für das Google-Modell aus. Neue Modelle (Google, DeepSeek, Amazon u. a., je gut/mittel/einfach, bevorzugt kostenlose) sollen regelmäßig recherchiert und getestet werden. Er arbeitet in Blöcken: abends Fragebogen, zwei bis drei Blöcke je Woche.
+- Umsetzung: monatliche Modell-Prüfung als geplante Aufgabe (1. des Monats, höchstens 1 € aus dem OpenRouter-Guthaben, nur öffentliche Testfotos). Test-Strang rechnet ohne Kosten nach, ob Gemini allein, eine Kombination mit dem heutigen Modell oder das heutige Modell mit Absicherung K am besten ist. Kern bereitet Anbieter „google“ vor, nichts veröffentlicht. Frage „kleine Portionen“ aus dem Fragebogen gestrichen.
+- Kosten: keine.
