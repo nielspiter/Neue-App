@@ -1,0 +1,67 @@
+# Lehren aus GainPlate für alle weiteren Apps
+
+Stand 2.12.2026. Diese Datei sammelt laufend, was sich bei GainPlate bewährt hat oder schiefging, damit jede weitere
+App es von Anfang an übernimmt. Sie wird in jeder Schleifen-Runde fortgeschrieben. Verbindlich bleibt die Messlatte
+(`docs/MESSLATTE.md`); hier steht die Kurzfassung mit dem Warum und dem Ort, an dem die Lehre umgesetzt ist.
+Kennzeichnung: **fest** (entschieden und erprobt), **vorläufig** (entschieden, aber noch nicht an GainPlate bestanden).
+
+## 1. Vorgehen
+- **fest** Erst eine App bis zur Marktreife, dann zwei, dann die übrigen. Bauen weiterer Apps erst, wenn Foto-Messung,
+  Menü-Aufbau und Design an der ersten App bestanden sind. Vorarbeit (Markt, Soll, Videos) läuft vorher.
+- **fest** Ein vollständiges Video der führenden Konkurrenz-App bringt mehr als jede Textrecherche. Vor dem Soll-Konzept
+  einer App: Video des Marktführers und eines kleinen Mitbewerbers lückenlos auswerten (Funktionen, Wege, Bewegung).
+- **fest** Maßstab ist der volle Funktionsumfang des Marktführers plus die besten Einzelideen der Nische plus eine eigene
+  Alleinstellung. Nichts wegen Aufwand kürzen. Darstellung, Namen und Abläufe eigenständig.
+- **fest** Entscheidungen des Inhabers laufen über eine Liste mit Empfehlung, Alternativen, Folgen und Frist, nie als
+  Zwischenfrage. Laufende Kosten werden je Nutzer und Monat gegen den Abopreis gezeigt.
+- **fest** Unabhängiger Prüfer legt Kriterien vor der Messung fest und friert sie ein. Nur sein Urteil zählt für die
+  Freigabe. Ein zweites KI-Modell liest Konzepte und Bildschirmfotos gegen.
+
+## 2. Foto-Schätzung
+- **fest** Ein Foto allein trägt bei Mengen etwa ±30 %. Ein teureres Modell ändert das nicht (gemessen). Deshalb kein
+  Genauigkeitsversprechen, in keiner App.
+- **vorläufig** Darstellung: eine gerundete Zahl mit „ca.“, Hinweis mit Größenordnung direkt am Ergebnis, bestätigte
+  Werte ohne „ca.“ (Messlatte 38a, G-15 Fassung d). Für andere Apps (Preis, Maße) dieselbe Logik: Schätzung sichtbar als
+  Schätzung, feste Zahl erst nach Bestätigung durch den Nutzer.
+- **fest** Messen nur an Fällen mit bekannter Wahrheit. Drei Sätze: Einstellen, Wertung (frisch), verdeckt. An Wertung
+  und verdeckt wird nie nachgestellt. Mindestens dreifach wiederholen, weil dasselbe Foto streut.
+- **fest** Schwachstellen liegen an den Rändern (bei GainPlate kleine Portionen). Jede App braucht eine eigene Prüfung
+  ihrer Randfälle und eine gezielte Rückfrage dafür.
+- **fest** Messen kostet wenig, aber nur nach einer Änderung. Kostenaufteilung je Aufruf mitschreiben.
+
+## 3. Kosten und Bezahlmodell
+- **fest** Wer nicht zahlt, darf nach dem Test keine KI-Kosten verursachen. Gratis bleibt nur, was nichts kostet.
+- **fest** Tagesgrenze so, dass auch ein Vielnutzer im Jahresabo kein Minus macht (GainPlate: Test 5, Abo 8 Fotos).
+  Rechnung: Kosten je Foto mal Grenze mal 30 gegen den Netto-Erlös des Jahresabos je Monat.
+- **fest** Gleichbleibenden Teil der KI-Anweisung wortgleich nach vorne, alles Wechselnde hinter das Bild; Kennung für
+  den Zwischenspeicher je Rezept und Sprache (Kern, vw10q6 b671b7c8).
+- **vorläufig** Günstigere Anbieter werden an denselben Fällen verglichen; Wechsel nur bei gleicher Güte.
+- **fest** Wege ohne KI (Strichcode, Suche, Verlauf, „noch einmal dasselbe“) sind der größte Kostenhebel und zugleich
+  der schnellste Weg für den Nutzer. Jede App braucht ihre Entsprechung.
+
+## 4. Aufbau und Bedienung
+- **fest** Kaskaden-Prinzip (Messlatte 41): drei Ebenen, jede Funktion genau ein Stammplatz, Tiefe wird mit Inhalt
+  angekündigt, Voreinstellungen machen Ebene 3 unnötig.
+- **fest** Eine Navigationskarte auf Papier reicht nicht als Nachweis. Abgenommen wird an lückenlosen Bildfolgen echter
+  Aufgaben mit demselben Datenbestand, vom Einstieg bis zum Rücksprung (Urteil frage-aufgaben-1).
+- **fest** Jede Aktion nennt ihr Ziel, bestätigt mit dem konkreten Ergebnis und bietet den nächsten Schritt an
+  (Muster: „Gespeichert für …“, „Im Wochen-Abgleich ansehen“).
+- **fest** Texte dürfen nichts versprechen, was der Tipp nicht tut („trägt ein“ gegen „öffnet“).
+- **fest** Schutz-Ansichten müssen auch Vorschauzeilen, Widgets, Export und Sicherung filtern, nicht nur die Zielseite.
+  Schutz und zahlenarm sind zwei sichtbar verschiedene Zustände.
+
+## 5. Design
+- **fest** Premium-Leitfaden (`docs/design/PREMIUM_LEITFADEN.md`): ruhig, Systemschrift, Farbe nur mit Bedeutung, ein
+  Signatur-Moment je App, Bewegungsregeln B-1 bis B-10. Wirkt wie ein großer Anbieter, ohne erfundene Zahlen.
+- **fest** Blätter über Inhalt deckend, Titel nie abgeschnitten, Entscheidendes vor der Haupttaste sichtbar.
+
+## 6. Technik und Ablauf
+- **fest** Nutzerdaten nur lokal; übertragen wird nur, was im Datenblatt steht. Konto-Funktionen des Marktführers als
+  gleichwertige lokale Lösung (Sicherung mit Schlüssel statt Cloud-Konto).
+- **fest** Während eine App im Mittelpunkt steht, baut die CI nur Kern und diese App. Danach einmal alle Apps gegen den
+  neuen Kern bauen und Brüche beheben, bevor weitergebaut wird.
+- **fest** Was nur am echten Gerät prüfbar ist (Kauf, Widget, Tiefensensor), früh als Schritt für den Inhaber einplanen.
+
+## Noch offen (wird nachgetragen)
+Ergebnis der Wertung nach Fassung d, Abnahme G-44 an Bildfolgen, Modell-Vergleich günstiger Anbieter, Erfahrungen aus
+Apples Prüfung und aus den ersten echten Nutzern.
