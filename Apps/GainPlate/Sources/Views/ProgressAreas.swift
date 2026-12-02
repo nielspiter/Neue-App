@@ -700,7 +700,7 @@ struct WeeklyCheckCard: View {
                     weeklyNextLine
                     // Früher prüfen (Nr. 138): zeigt den Abgleich schon vor dem gewählten Tag.
                     Button(T("gx.weekly.now")) { withAnimation(.snappy) { checkEarly = true } }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.bordered).tint(Color.primary)
                         .controlSize(.small)
                         .tint(Color.primary)
                 }
@@ -909,7 +909,7 @@ struct WeeklyCheckCard: View {
                     weeklyHandled = Date().timeIntervalSince1970
                     checkEarly = false
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.bordered).tint(Color.primary)
             }
         }
     }
@@ -1257,7 +1257,7 @@ struct ProgressAreaView: View {
                             .fixedSize(horizontal: false, vertical: true)
                         Button(T("prot4.balance.on")) { balanceStored = true }
                             .font(GPText.section.font)
-                            .buttonStyle(.bordered)
+                            .buttonStyle(.bordered).tint(Color.primary)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }

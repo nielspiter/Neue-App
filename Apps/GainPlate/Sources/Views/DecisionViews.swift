@@ -666,7 +666,7 @@ struct BeforeAfterSheet: View {
                     Label(T("dec5.ba.share"), systemImage: "square.and.arrow.up")
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.bordered).tint(Color.primary)
             }
         }
         .padding()

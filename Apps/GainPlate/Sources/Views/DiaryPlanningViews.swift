@@ -147,7 +147,7 @@ struct DiarySelectionBar: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.bordered).tint(Color.primary)
                 .disabled(count == 0)
                 .accessibilityLabel(T("g27.move.many"))
             }
@@ -187,7 +187,7 @@ struct DiaryClipboardBar: View {
             }
             Spacer()
             Button(T("plan3.paste"), action: onPaste)
-                .buttonStyle(.bordered)
+                .buttonStyle(.bordered).tint(Color.primary)
                 .font(GPText.section.font)
             Button(action: onClear) {
                 Image(systemName: "xmark").frame(width: 36, height: 36)

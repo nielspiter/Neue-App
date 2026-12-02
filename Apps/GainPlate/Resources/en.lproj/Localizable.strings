@@ -3239,3 +3239,5 @@
 "fb.summary.all" = "All";
 "fb.summary.small" = "Under 300 kcal";
 "fb.summary.large" = "From 300 kcal";
+"fb.share" = "Share photo feedback";
+"fb.share.footer" = "%@ ratings. Only a short summary without dishes or photos is shared, and only if you send it yourself.";

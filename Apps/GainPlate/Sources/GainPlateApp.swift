@@ -43,6 +43,8 @@ struct GainPlateApp: App {
             .environment(planStore)
             .environment(badges)
             .environment(\.theme, Recipe.theme)
+            // Design Etappe 2 „Orange nur für das Wichtigste“: Schalter in der ruhigen Systemfarbe statt im Orange.
+            .toggleStyle(SwitchToggleStyle(tint: Color(.systemGreen)))
         }
         // Eine Liste für Speicher und Sicherung (`GainPlateStore.modelTypes` in Backup.swift, G-28).
         .modelContainer(for: GainPlateStore.modelTypes)

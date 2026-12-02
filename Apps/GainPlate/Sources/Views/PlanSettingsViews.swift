@@ -177,7 +177,7 @@ struct WeekBudgetContent: View {
             setShift(WeekBudget.preset(preset, amount: amount, limits: limits))
             Haptics.tick()
         }
-        .buttonStyle(.bordered)
+        .buttonStyle(.bordered).tint(Color.primary)
         .controlSize(.small)
         .lineLimit(1)
         .minimumScaleFactor(0.75)

@@ -288,7 +288,7 @@ struct ProgramScreen: View {
                         edit { plan in plan.resetAllDays() }
                         Haptics.tick()
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.bordered).tint(Color.primary)
                     .controlSize(.small)
                     if !same {
                         Button {
@@ -297,7 +297,7 @@ struct ProgramScreen: View {
                         } label: {
                             Image(systemName: day.locked ? "lock.fill" : "lock.open")
                         }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.bordered).tint(Color.primary)
                         .controlSize(.small)
                         .accessibilityLabel(day.locked ? T("program.unlock") : T("program.lock"))
                     }

@@ -3239,3 +3239,5 @@
 "fb.summary.all" = "Alle";
 "fb.summary.small" = "Unter 300 kcal";
 "fb.summary.large" = "Ab 300 kcal";
+"fb.share" = "Rückmeldungen zu Fotos teilen";
+"fb.share.footer" = "%@ Rückmeldungen. Geteilt wird nur eine kurze Zusammenfassung ohne Gerichte und Fotos, und nur, wenn du sie selbst verschickst.";

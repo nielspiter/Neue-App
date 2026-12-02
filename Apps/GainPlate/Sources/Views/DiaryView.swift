@@ -279,7 +279,7 @@ struct DiaryView: View {
                     Button(T("book4.gap.add")) {
                         addTarget = AddTarget(day: selectedDay, slotID: nil)
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.bordered).tint(Color.primary)
                     Button(T("book4.gap.leave")) {
                         DayStatusRules.apply(.incomplete, day: selectedDay, dayMeals: rawDayMeals, context: context)
                         Haptics.tick()

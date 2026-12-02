@@ -52,8 +52,9 @@ geschätzte Gramm und kcal, Rückfrage und Antwort, gewogene Gramm, Teller-cm, B
 iPhone, geht nur hinaus, wenn der Tester das CSV teilt; „Alle Daten löschen“ löscht es.
 
 Rückmeldung „Hat gepasst / Hat nicht gepasst“ (Entscheidung 2.12.2026, `Sources/EstimateFeedback.swift`): je Foto-Ergebnis
-ein Tipp, gespeichert nur auf dem iPhone (Datum, angezeigte ca.-Zahl, Rückfrage, Antwort; kein Gericht, kein Foto). Geht
-nirgends hin, solange nicht entschieden ist, wie (Vorschlag: Zusammenfassung, die der Nutzer selbst teilt).
+ein Tipp, gespeichert nur auf dem iPhone (Datum, angezeigte ca.-Zahl, Rückfrage, Antwort; kein Gericht, kein Foto). Unter
+Hilfe › „Rückmeldungen zu Fotos teilen“ kann der Nutzer eine kurze Zusammenfassung (Anzahl gepasst, getrennt unter und
+ab 300 kcal) selbst teilen; von selbst geht nichts weg (Weg A, Empfehlung bis zur Entscheidung des Inhabers).
 
 Nicht gesendet: Gewicht, Körpermaße, Körperfett, Zyklus-Tage, Schritte, Wasser, berichtigte Strichcode-Werte, die Tiefenkarte des Tiefensensors, Größe, Alter, Ziel, Tagebuch, Wochenplan, Einkaufsliste. Bewusst: die offenen kcal färben die Schätzung nicht, sie stehen nur im Tipp-Teil der Anweisung.
 
