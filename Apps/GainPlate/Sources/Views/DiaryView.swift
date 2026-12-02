@@ -420,8 +420,7 @@ struct DiaryView: View {
         return HStack(spacing: 8) {
             Text(title)
             if !slotMeals.isEmpty {
-                let approx = slotMeals.hasEstimates ? "≈" : ""
-                Text(approx + Units.energyText(slotMeals.totals.kcal))
+                Text(slotMeals.kcalTotalText)
                     .monospacedDigit()
                     .foregroundStyle(.secondary)
             }
@@ -717,12 +716,11 @@ struct DiaryView: View {
                     .foregroundStyle(verdict.reached ? AnyShapeStyle(theme.accent) : AnyShapeStyle(.secondary))
                     .fontWeight(verdict.reached ? .semibold : .regular)
                 if meals.hasEstimates {
-                    let span = meals.kcalSpan
-                    Text(T("diary.eaten", span.low.whole, span.high.whole, totals.kcal.whole))
+                    // Tagessumme mit Schätzungen: eine Zahl mit „ca.“ (Entscheidung Niels 2.12.2026).
+                    Text(T("one.diary.eaten", ApproxDisplay.kcal(totals.kcal).whole))
                 }
                 if meals.hasProteinEstimates {
-                    let protein = meals.proteinSpan
-                    Text(T("diary.proteinSpan", protein.low.whole, protein.high.whole,
+                    Text(T("one.diary.protein", ApproxDisplay.protein(totals.protein).whole,
                            plan.proteinTarget(on: meals.first?.date ?? .now).whole))
                 } else {
                     Text(T("diary.protein", totals.protein.whole, plan.proteinTarget(on: meals.first?.date ?? .now).whole))
@@ -754,8 +752,7 @@ struct MealDetailView: View {
             Section {
                 Label(meal.originText, systemImage: meal.originSymbol)
                 if meal.isEstimate {
-                    let span = meal.kcalSpan
-                    LabeledContent(T("detail.span"), value: T("kcal.span", span.low.whole, span.high.whole))
+                    LabeledContent(T("detail.span"), value: meal.kcalText)
                         .monospacedDigit()
                 }
                 if meal.proteinIsEstimate {
@@ -902,7 +899,7 @@ struct OriginLabel: View {
     }
 }
 
-/// Kalorien einer Mahlzeit: Spanne bei einer Schätzung, sonst die feste Zahl.
+/// Kalorien einer Mahlzeit: „ca. 750 kcal“ bei einer Schätzung, sonst die feste Zahl.
 struct KcalValue: View {
     let meal: Meal
     var emphasized = false
@@ -914,17 +911,12 @@ struct KcalValue: View {
                 .monospacedDigit()
                 .foregroundStyle(emphasized ? .primary : .secondary)
                 .multilineTextAlignment(.trailing)
-            if meal.isEstimate {
-                Text(T("kcal.counted", meal.kcal.whole))
-                    .font(.caption2.monospacedDigit())
-                    .foregroundStyle(.secondary)
-            }
         }
         .fixedSize()
     }
 }
 
-/// Eiweiß einer Mahlzeit kurz: „38–66 g Eiweiß“ bei einer Schätzung, sonst die feste Zahl (Messlatte Nr. 37).
+/// Eiweiß einer Mahlzeit kurz: „ca. 50 g Eiweiß“ bei einer Schätzung, sonst die feste Zahl (Messlatte Nr. 37).
 /// Ruhig grau statt in der Akzentfarbe: eine unsichere Zahl soll nicht stärker leuchten als die Kalorien (Prüfung 30.11.).
 struct ProteinValue: View {
     let meal: Meal
@@ -934,7 +926,7 @@ struct ProteinValue: View {
             .font(.caption.weight(.semibold))
             .foregroundStyle(.secondary)
             .monospacedDigit()
-            .accessibilityLabel(meal.proteinIsEstimate ? T("protein.a11y.span", meal.proteinSpan.low.whole, meal.proteinSpan.high.whole) : "\(meal.protein.whole) g \(T("macro.proteinShort"))")
+            .accessibilityLabel(meal.proteinIsEstimate ? T("one.a11y.protein", ApproxDisplay.protein(meal.protein).whole) : "\(meal.protein.whole) g \(T("macro.proteinShort"))")
     }
 }
 
@@ -955,9 +947,9 @@ struct DayVerdict {
         } else if total >= kcalTarget {
             reached = false; text = T("diary.reachedLikely"); symbol = "checkmark.seal"
         } else if meals.hasEstimates {
-            // Eine Spanne, kein zweites „1.340“ mit anderer Bedeutung (Urteil Runde 1, Punkt 5).
-            let high = meals.kcalSpan.high
-            reached = false; text = T("diary.missingSpan", max(kcalTarget - high, 0).whole, (kcalTarget - low).whole); symbol = "circle.dashed"
+            // Eine Zahl mit „ca.“ statt einer Spanne (Entscheidung Niels 2.12.2026).
+            let open: Double = max(ApproxDisplay.kcal(kcalTarget - total), ApproxDisplay.kcalFineStep)
+            reached = false; text = T("one.diary.missing", open.whole); symbol = "circle.dashed"
         } else {
             reached = false; text = T("diary.missing", (kcalTarget - total).whole, Int((total / kcalTarget * 100).rounded())); symbol = "circle.dashed"
         }

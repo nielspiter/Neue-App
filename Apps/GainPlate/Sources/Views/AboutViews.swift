@@ -104,24 +104,24 @@ struct WidgetShowcase: View {
 
     private func number(_ value: Double) -> String { value.whole }
 
-    /// Wie `DayWidgetView.small`: Rest in groß, Spanne, Eiweiß.
+    /// Wie `DayWidgetView.small`: Rest in groß mit „ca.“, Hinweis auf Schätzungen, Eiweiß.
     private var smallPreview: some View {
-        let span = sample.remainingSpan
-        let protein = sample.proteinRemainingSpan
+        let restShown: String = ApproxDisplay.kcalNumber(sample.remaining)
+        let proteinShown: Double = ApproxDisplay.protein(sample.proteinRemaining)
         return VStack(alignment: .leading, spacing: 4) {
             Label("GainPlate", systemImage: "fork.knife")
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(theme.accent)
             Spacer(minLength: 0)
-            Text("≈" + number(sample.remaining))
+            Text(restShown)
                 .font(.system(size: 30, weight: .bold, design: .rounded))
                 .minimumScaleFactor(0.6)
                 .lineLimit(1)
             Text(T("widgets.preview.kcalLeft")).font(.caption2).foregroundStyle(.secondary)
-            Text(T("widgets.preview.span", number(span.low), number(span.high)))
+            Text(T("one.widgets.estimates"))
                 .font(.caption2).foregroundStyle(.secondary)
             Spacer(minLength: 0)
-            Text(T("widgets.preview.protein", number(protein.low), number(protein.high)))
+            Text(T("widgets.preview.approx", number(proteinShown)))
                 .font(.caption2.weight(.medium))
                 .lineLimit(2)
         }
@@ -136,7 +136,7 @@ struct WidgetShowcase: View {
     private var rectangularPreview: some View {
         VStack(alignment: .leading, spacing: 1) {
             Label("GainPlate", systemImage: "fork.knife").font(.caption2.weight(.semibold))
-            Text(T("widgets.preview.inline", "≈" + number(sample.remaining)))
+            Text(T("widgets.preview.inline", ApproxDisplay.kcalNumber(sample.remaining)))
                 .font(.subheadline.weight(.semibold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)

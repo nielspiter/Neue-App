@@ -224,24 +224,29 @@ struct DayWidgetView: View {
         value.formatted(.number.precision(.fractionLength(0)))
     }
 
-    /// „≈420“ bei Schätzungen, sonst „420“.
-    private func remainingNumber(_ v: GainWidgetValues) -> String {
-        (v.hasEstimates ? "≈" : "") + number(v.remaining)
+    /// „ca. 1.850“: eine Zahl mit „ca.“ statt einer Spanne (Entscheidung Niels 2.12.2026), gerundet wie in der App.
+    private func approxKcal(_ value: Double) -> String {
+        W("widget.ca", number(ApproxDisplay.kcal(value)))
     }
 
-    /// Gegessen: „≈1.800–2.400“ bei Schätzungen, sonst die gezählte Zahl.
+    /// „ca. 420“ bei Schätzungen, sonst „420“.
+    private func remainingNumber(_ v: GainWidgetValues) -> String {
+        v.hasEstimates ? approxKcal(v.remaining) : number(v.remaining)
+    }
+
+    /// Gegessen: „ca. 2.100“ bei Schätzungen, sonst die gezählte Zahl.
     private func eatenText(_ v: GainWidgetValues) -> String {
         guard v.hasEstimates, v.high > v.low else { return number(v.eaten) }
-        return "≈" + number(v.low) + "–" + number(v.high)
+        return approxKcal(v.eaten)
     }
 
     private func eatenShort(_ v: GainWidgetValues) -> String {
-        (v.hasEstimates && v.high > v.low ? "≈" : "") + number(v.eaten)
+        eatenText(v)
     }
 
     private func proteinEatenText(_ v: GainWidgetValues) -> String {
         guard v.proteinEstimated else { return number(v.protein) }
-        return "≈" + number(v.proteinLow) + "–" + number(v.proteinHigh)
+        return W("widget.ca", number(ApproxDisplay.protein(v.protein)))
     }
 
     private func inlineText(_ v: GainWidgetValues) -> String {
@@ -256,19 +261,17 @@ struct DayWidgetView: View {
         }
     }
 
-    /// Eiweiß mit Spanne, solange Schätzungen drin sind („Eiweiß: noch 15–65 g“), sonst die feste Zahl.
+    /// Eiweiß mit „ca.“, solange Schätzungen drin sind („Eiweiß: noch ca. 40 g“), sonst die feste Zahl.
     private func proteinSpanText(_ v: GainWidgetValues) -> String {
         if v.proteinReached { return W("widget.protein.done") }
         guard v.proteinEstimated else { return W("widget.protein", number(v.proteinRemaining)) }
-        let span = v.proteinRemainingSpan
-        return W("widget.protein.span", number(span.low), number(span.high))
+        let open: Double = max(ApproxDisplay.protein(v.proteinRemaining), ApproxDisplay.proteinStep)
+        return W("widget.protein.approx", number(open))
     }
 
     /// Kurz für die Sperrbildschirm-Zeile: „Eiweiß: noch ca. 40 g“ bei Schätzungen.
     private func proteinShortText(_ v: GainWidgetValues) -> String {
-        guard v.proteinEstimated else { return W("widget.protein", number(v.proteinRemaining)) }
-        if v.proteinRemaining > 0 { return W("widget.protein.approx", number(v.proteinRemaining)) }
-        return proteinSpanText(v)
+        proteinSpanText(v)
     }
 
     /// Zeile unter der großen Zahl: Eiweiß. Im Schutzfall nur, was gegessen ist.
@@ -316,8 +319,7 @@ struct DayWidgetView: View {
                     .lineLimit(1)
                 Text(W("widget.kcalLeft")).font(.caption).foregroundStyle(.secondary)
                 if v.hasEstimates {
-                    let span = v.remainingSpan
-                    Text(W("widget.span", number(span.low), number(span.high)))
+                    Text(W("widget.estimates"))
                         .font(.caption2).foregroundStyle(.secondary)
                 }
             }
@@ -358,7 +360,7 @@ struct DayWidgetView: View {
                 .frame(height: compact ? 62 : 74)
             if let average = GainWidgetDay.average(days) {
                 let estimated = days.contains(where: \.hasRange)
-                Text(W("widget.week.average", (estimated ? "≈" : "") + number(average)))
+                Text(W("widget.week.average", estimated ? approxKcal(average) : number(average)))
                     .font(.caption2).foregroundStyle(.secondary).lineLimit(1)
             } else {
                 Text(W("widget.week.empty")).font(.caption2).foregroundStyle(.secondary).lineLimit(2)
@@ -434,8 +436,9 @@ struct DayWidgetView: View {
             Gauge(value: min(v.eaten / max(v.target, 1), 1)) {
                 Image(systemName: "fork.knife")
             } currentValueLabel: {
-                Text(entry.shownFocus == .remaining ? (v.reached ? "✓" : number(v.remaining)) : eatenShort(v))
-                    .minimumScaleFactor(0.5)
+                Text(entry.shownFocus == .remaining ? (v.reached ? "✓" : remainingNumber(v)) : eatenShort(v))
+                    .minimumScaleFactor(0.4)
+                    .lineLimit(1)
             }
             .gaugeStyle(.accessoryCircularCapacity)
         }

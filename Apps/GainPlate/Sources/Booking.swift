@@ -690,8 +690,10 @@ extension DiaryPlanning {
 
 /// Vorschau beim Einplanen („Was das für den Rest bedeutet“). Kein rechnerischer Ausgleich, vorher oder danach.
 enum PlanPreview {
+    /// `plannedValue`: Schätzwert des Geplanten (ohne Angabe die Mitte der Spanne). Mit Schätzung steht eine Zahl mit
+    /// „ca.“ da statt einer Spanne (Entscheidung Niels 2.12.2026).
     static func text(hasValues: Bool, planned: (low: Double, high: Double), target: Double, counted: Double,
-                     otherPlanned: Double, showsNumbers: Bool) -> String {
+                     otherPlanned: Double, showsNumbers: Bool, plannedValue: Double? = nil) -> String {
         guard hasValues else { return T("book4.preview.noValues") }
         guard showsNumbers, target > 0 else { return T("book4.preview.calm") }
         let base = target - counted - otherPlanned
@@ -699,7 +701,10 @@ enum PlanPreview {
         let high = max(base - planned.low, 0)
         guard high > 0 else { return T("book4.preview.full") }
         if abs(high - low) < 1 { return T("book4.preview.restOne", high.whole) }
-        return T("book4.preview.rest", low.whole, high.whole)
+        let middle: Double = (planned.low + planned.high) / 2
+        let value: Double = plannedValue ?? middle
+        let rest: Double = max(ApproxDisplay.kcal(base - value), ApproxDisplay.kcalFineStep)
+        return T("one.preview.rest", rest.whole)
     }
 }
 

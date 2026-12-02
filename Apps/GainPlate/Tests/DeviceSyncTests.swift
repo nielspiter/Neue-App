@@ -103,7 +103,10 @@ final class DeviceSyncTests: XCTestCase {
                                         protein: 110, proteinLow: 85, proteinHigh: 135, kcalTarget: 3100, proteinTarget: 150,
                                         calm: false, meals: [WatchMeal(id: "a", name: "Pasta", date: Date(), kcal: 800, low: 700, high: 900)])
         XCTAssertEqual(WatchDaySnapshot.from(context: snapshot.context), snapshot)
-        XCTAssertEqual(WatchFormat.eaten(snapshot), "≈" + WatchFormat.whole(1800) + "–" + WatchFormat.whole(2400))
+        // Eine Zahl mit „ca.“ statt einer Spanne (Entscheidung Niels 2.12.2026).
+        XCTAssertEqual(WatchFormat.eaten(snapshot), "ca. " + WatchFormat.whole(2100))
+        XCTAssertEqual(WatchFormat.roundedKcal(2112), ApproxDisplay.kcal(2112))
+        XCTAssertEqual(WatchFormat.roundedKcal(140), ApproxDisplay.kcal(140))
         // Andere App-Version ohne Schutz-Angabe: im Zweifel Schutzfall, also ohne Ziel.
         let old = #"{"day": 0, "kcal": 1200, "kcalTarget": 3000}"#
         let decoded = try JSONDecoder().decode(WatchDaySnapshot.self, from: Data(old.utf8))

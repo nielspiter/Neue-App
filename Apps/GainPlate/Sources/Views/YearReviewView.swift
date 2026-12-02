@@ -129,11 +129,11 @@ struct YearReviewView: View {
 
     private func signedKg(_ value: Double) -> String { (value >= 0 ? "+" : "−") + abs(value).oneDecimal + " kg" }
 
-    /// „≈ 2.550–2.800 kcal“ oder „≈ 2.650 kcal“, wenn die Spanne auf 50 gerundet zusammenfällt.
+    /// „ca. 2.650 kcal“: eine Zahl statt einer Spanne (Entscheidung Niels 2.12.2026), Mitte der Spanne auf 50 gerundet.
     private func kcalText(_ low: Double, _ high: Double, _ days: Int) -> String {
         guard days > 0 else { return InsightFormat.dash() }
-        let l = low.insightStep(50), h = high.insightStep(50)
-        return l == h ? "≈ \(l.whole) kcal" : "≈ " + T("insight.range.value", l.whole, h.whole) + " kcal"
+        let middle: Double = ((low + high) / 2).insightStep(50)
+        return T("one.kcal", middle.whole)
     }
 
     // MARK: Diagramme

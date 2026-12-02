@@ -176,23 +176,25 @@ struct DiaryDayStrip: View {
     private func chipLabel(_ day: Date, eaten: [Meal]) -> String {
         let date = day.formatted(date: .complete, time: .omitted)
         guard !eaten.isEmpty else { return T("diary.chip.empty", date) }
-        let approx = eaten.hasEstimates ? "≈" : ""
-        return T("diary.chip.a11y", date, approx + eaten.totals.kcal.whole)
+        return T("diary.chip.a11y", date, ApproxDisplay.kcalNumber(eaten.totals.kcal, estimate: eaten.hasEstimates))
     }
 
-    /// Vier Tageswerte „gegessen / Ziel“, „≈“ solange Schätzungen drin sind. Bei großer Schrift zwei Spalten.
+    /// Vier Tageswerte „gegessen / Ziel“, „ca.“ solange Schätzungen drin sind. Bei großer Schrift zwei Spalten.
     private var dayValues: some View {
         let eaten = meals.on(selectedDay, calendar: calendar)
         let totals = eaten.totals
-        let approx = eaten.hasEstimates ? "≈" : ""
-        let proteinApprox = eaten.hasProteinEstimates ? "≈" : ""
+        let estimates: Bool = eaten.hasEstimates
+        let kcalShown: String = ApproxDisplay.kcalNumber(totals.kcal, estimate: estimates)
+        let proteinShown: String = ApproxDisplay.gramsNumber(totals.protein, estimate: eaten.hasProteinEstimates)
+        let fatShown: String = ApproxDisplay.gramsNumber(totals.fat, estimate: estimates)
+        let carbsShown: String = ApproxDisplay.gramsNumber(totals.carbs, estimate: estimates)
         let columns = typeSize >= .xLarge ? 2 : 4
         return VStack(alignment: .leading, spacing: 6) {
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), alignment: .leading), count: columns), alignment: .leading, spacing: 6) {
-                value(T("macro.kcal"), eaten: approx + totals.kcal.whole, target: plan?.kcalTarget(on: selectedDay), total: totals.kcal)
-                value(T("macro.protein"), eaten: proteinApprox + totals.protein.whole, target: plan?.proteinTarget(on: selectedDay), total: totals.protein)
-                value(T("macro.fat"), eaten: approx + totals.fat.whole, target: plan?.fatTarget(on: selectedDay), total: totals.fat)
-                value(T("macro.carbsShort"), eaten: approx + totals.carbs.whole, target: plan?.carbsTarget(on: selectedDay), total: totals.carbs)
+                value(T("macro.kcal"), eaten: kcalShown, target: plan?.kcalTarget(on: selectedDay), total: totals.kcal)
+                value(T("macro.protein"), eaten: proteinShown, target: plan?.proteinTarget(on: selectedDay), total: totals.protein)
+                value(T("macro.fat"), eaten: fatShown, target: plan?.fatTarget(on: selectedDay), total: totals.fat)
+                value(T("macro.carbsShort"), eaten: carbsShown, target: plan?.carbsTarget(on: selectedDay), total: totals.carbs)
             }
             if let line = restLine(eaten: eaten) {
                 Text(line)
@@ -219,8 +221,8 @@ struct DiaryDayStrip: View {
             let previews = dayPlanned.filter { $0.item.hasValues }.map { $0.item.preview() }
             let text: String = {
                 guard Protection.showsPlannedSums(plan: plan), !previews.isEmpty else { return T("plan3.strip.count", dayPlanned.count) }
-                let approx = previews.hasEstimates ? "≈" : ""
-                return T("plan3.strip.sum", dayPlanned.count, approx + previews.totals.kcal.whole)
+                return T("plan3.strip.sum", dayPlanned.count,
+                         ApproxDisplay.kcalNumber(previews.totals.kcal, estimate: previews.hasEstimates))
             }()
             Label(text, systemImage: "calendar.badge.clock")
                 .font(.caption)
@@ -267,7 +269,7 @@ struct DiaryDayStrip: View {
             case .open:
                 switch NextStepState.remaining(target: target, total: totals.kcal, low: span.low, high: span.high, hasEstimates: true) {
                 case .about(let kcal): return T("diary.rest.about", kcal.whole)
-                case .range(low: let low, high: let high): return T("diary.rest.range", low.whole, high.whole)
+                case .range: return T("diary.rest.about", max(ApproxDisplay.kcal(target - totals.kcal), ApproxDisplay.kcalFineStep).whole)
                 }
             case .likely: return T("diary.reachedLikely")
             case .reached:
@@ -387,9 +389,9 @@ struct DiaryTimelineView: View {
             Spacer(minLength: 8)
             if showHourSums && !items.isEmpty {
                 let totals = items.totals
-                let approx = items.hasEstimates ? "≈" : ""
-                let proteinApprox = items.hasProteinEstimates ? "≈" : ""
-                Text(T("diary.hourSum", approx + totals.kcal.whole, proteinApprox + totals.protein.whole))
+                let kcalShown: String = ApproxDisplay.kcalNumber(totals.kcal, estimate: items.hasEstimates)
+                let proteinShown: String = ApproxDisplay.gramsNumber(totals.protein, estimate: items.hasProteinEstimates)
+                Text(T("diary.hourSum", kcalShown, proteinShown))
                     .font(.caption.weight(.semibold))
                     .monospacedDigit()
                     .foregroundStyle(.secondary)

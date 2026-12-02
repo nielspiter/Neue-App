@@ -42,3 +42,7 @@
 /* Schutz und Voreinstellungen (Navigationskarte 4.1, F5): Widget ohne Zahlen */
 "prot4.widget.neutral" = "Eintragen";
 "prot4.widget.neutral.short" = "GainPlate · Eintragen";
+
+/* Eine Zahl mit Circa-Hinweis (Entscheidung Niels 2.12.2026) */
+"widget.ca" = "ca. %@";
+"widget.estimates" = "Schätzungen dabei, Circa-Werte";

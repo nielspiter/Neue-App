@@ -98,17 +98,24 @@ struct TextEntrySection: View {
     private func resultRow(_ r: MealAnalysis) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(r.mealName).font(theme.font(.headline, weight: .semibold))
-            // Gleiche Spanne und Stufe wie nach einem Foto; ins Tagebuch geht sie mit (Lehre 1 der Prüfungen).
-            let span = MealEstimate.span(for: r)
-            let protein = MealEstimate.proteinSpan(for: r)
-            Text("\(T("kcal.span", span.low.whole, span.high.whole)) · \(T("protein.span", protein.low.whole, protein.high.whole)) \(T("macro.proteinShort"))")
+            // Eine Zahl mit „ca.“ wie nach einem Foto (Entscheidung Niels 2.12.2026); die Spanne geht intern mit ins
+            // Tagebuch. Keine Stufe, bei „niedrig“ der Hinweis „Sehr grobe Schätzung“.
+            let plate: PlateSpan = MealEstimate.plateSpan(for: r)
+            let kcalPart: String = ApproxDisplay.kcalText(MealEstimate.rounded(r.total.kcal))
+            let proteinPart: String = ApproxDisplay.gramsText(r.total.protein)
+            Text("\(kcalPart) · \(proteinPart) \(T("macro.proteinShort"))")
                 .font(.subheadline.weight(.semibold).monospacedDigit())
-            ConfidenceBadge(span.shown, reason: r.confidenceReason.isEmpty ? nil : r.confidenceReason)
-            // Eiweiß mit eigener Stufe, gleiche Regel wie nach einem Foto.
-            let proteinLevel: Confidence = MealEstimate.plateSpan(for: r).proteinShown
-            Label(T("est6.protein.level", proteinLevel.title), systemImage: proteinLevel.systemImage)
-                .font(.caption).foregroundStyle(.secondary)
-            Label(T("origin.text", span.shown.title), systemImage: "sparkles")
+            if ApproxDisplay.isVeryRough(plate.shown) {
+                Label(T("one.rough"), systemImage: "exclamationmark.circle")
+                    .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+            }
+            if !r.confidenceReason.isEmpty {
+                Text(r.confidenceReason).font(.caption).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Text(ApproxDisplay.textHint).font(.caption).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Label(T("origin.short.textEstimate"), systemImage: "sparkles")
                 .font(.caption).foregroundStyle(.secondary)
             if !r.items.isEmpty {
                 Text(r.items.map { "\($0.name) (\($0.grams.whole) g)" }.joined(separator: ", "))

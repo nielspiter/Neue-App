@@ -3,12 +3,13 @@ import SwiftData
 import PhotoCore
 
 extension PlateItem {
-    /// „≈ 560–940 kcal · 38–66 g E“ bei einer Schätzung, sonst „250 kcal · E 20 · F 8 · K 25“.
+    /// „ca. 750 kcal · ca. 50 g E“ bei einer Schätzung, sonst „250 kcal · E 20 · F 8 · K 25“.
     var valuesText: String {
         if isEstimate {
-            let k = kcalSpan
-            let p = proteinSpan
-            return T("lib7.approx", "\(T("kcal.span", k.low.whole, k.high.whole)) · \(T("protein.span", p.low.whole, p.high.whole)) \(T("macro.proteinShort"))")
+            let n = nutrients
+            let kcalPart: String = ApproxDisplay.kcalText(n.kcal)
+            let proteinPart: String = ApproxDisplay.gramsText(n.protein)
+            return "\(kcalPart) · \(proteinPart) \(T("macro.proteinShort"))"
         }
         let n = nutrients
         return T("log.macros", n.kcal.whole, n.protein.whole, n.fat.whole, n.carbs.whole)
@@ -25,8 +26,8 @@ struct PlateBar: View {
     private var summary: String {
         let t = Plate.totals(items)
         if Plate.hasEstimates(items) {
-            let k = Plate.kcalSpan(items)
-            return T("lib7.plate.summary.span", "\(items.count)", k.low.whole, k.high.whole)
+            let shown: Double = ApproxDisplay.kcal(t.kcal)
+            return T("one.plate.summary", "\(items.count)", shown.whole)
         }
         return T("lib7.plate.summary", "\(items.count)", t.kcal.whole)
     }
@@ -123,12 +124,10 @@ struct PlateSheet: View {
                 if !items.isEmpty {
                     Section {
                         if estimate {
-                            let k = Plate.kcalSpan(items)
-                            let p = Plate.proteinSpan(items)
-                            LabeledContent(T("macro.kcal"), value: T("lib7.approx", T("kcal.span", k.low.whole, k.high.whole)))
-                            LabeledContent(T("macro.protein"), value: T("lib7.approx", T("protein.span", p.low.whole, p.high.whole)))
-                            LabeledContent(T("macro.carbs"), value: T("lib7.approx", "\(totals.carbs.whole) g"))
-                            LabeledContent(T("macro.fat"), value: T("lib7.approx", "\(totals.fat.whole) g"))
+                            LabeledContent(T("macro.kcal"), value: ApproxDisplay.kcalText(totals.kcal))
+                            LabeledContent(T("macro.protein"), value: ApproxDisplay.gramsText(totals.protein))
+                            LabeledContent(T("macro.carbs"), value: ApproxDisplay.gramsText(totals.carbs))
+                            LabeledContent(T("macro.fat"), value: ApproxDisplay.gramsText(totals.fat))
                         } else {
                             LabeledContent(T("macro.kcal"), value: "\(totals.kcal.whole) kcal")
                             LabeledContent(T("macro.protein"), value: "\(totals.protein.whole) g")

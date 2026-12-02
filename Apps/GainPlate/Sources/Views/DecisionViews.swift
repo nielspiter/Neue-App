@@ -246,12 +246,13 @@ struct PhotoPickList: View {
 
     private func row(_ item: MealItem) -> some View {
         let one: MealAnalysis = PhotoPicks.single(item, from: analysis)
-        let span = MealEstimate.span(for: one)
+        // Eine Zahl mit „ca.“ statt einer Spanne (Entscheidung Niels 2.12.2026).
+        let kcalPart: String = ApproxDisplay.kcalText(one.total.kcal)
         let grams: String = item.grams > 0 ? " · \(item.grams.whole) g" : ""
         return VStack(alignment: .leading, spacing: 2) {
             Text(item.name).fixedSize(horizontal: false, vertical: true)
             if showsValues {
-                Text(T("kcal.span", span.low.whole, span.high.whole) + grams)
+                Text(kcalPart + grams)
                     .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
             }
         }

@@ -271,7 +271,10 @@ struct TodayNextStepCard: View {
         switch NextStepState.remaining(target: kcalTarget, total: totals.kcal, low: span.low, high: span.high,
                                        hasEstimates: meals.hasEstimates) {
         case .about(let kcal): return T("nextcard.remaining.approx", kcal.whole)
-        case .range(let low, let high): return T("nextcard.remaining.range", low.whole, high.whole)
+        case .range:
+            // Eine Zahl mit „ca.“ statt einer Spanne (Entscheidung Niels 2.12.2026).
+            let open: Double = max(ApproxDisplay.kcal(kcalTarget - totals.kcal), ApproxDisplay.kcalFineStep)
+            return T("nextcard.remaining.approx", open.whole)
         }
     }
 
@@ -347,7 +350,9 @@ struct TodayNextStepCard: View {
     /// vom 30.11.2026 gibt es keine Gratis-Fotos außerhalb des Tests (`PremiumGate.freeEstimates == 0`): dann kein Zähler.
     @ViewBuilder
     private var statusRow: some View {
-        let showsFree: Bool = PremiumGate.freeEstimates > 0 && !core.purchases.hasAccess
+        // Ohne Gratis-Fotos (freeScans 0 oder aufgebraucht) keine Zeile „0 Gratis-Fotos“.
+        let hasFree: Bool = core.gate.freeScans > 0 && core.gate.freeScansLeft > 0
+        let showsFree: Bool = PremiumGate.freeEstimates > 0 && hasFree && !core.purchases.hasAccess
         if streak > 0 || showsFree {
             HStack(spacing: 16) {
                 if streak > 0 {

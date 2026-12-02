@@ -451,8 +451,9 @@ final class GainPlanTests: XCTestCase {
         XCTAssertTrue(meal.isEstimate)
         XCTAssertEqual(meal.kcalSpan.low, 560)
         XCTAssertEqual(meal.kcalSpan.high, 940)
-        XCTAssertTrue(meal.kcalText.contains("560"))
-        XCTAssertTrue(meal.kcalText.contains("940"))
+        // Eine Zahl mit „ca.“ statt einer Spanne (Entscheidung Niels 2.12.2026); die Spanne bleibt gespeichert.
+        XCTAssertEqual(meal.kcalText, T("one.kcal", 750.0.whole))
+        XCTAssertFalse(meal.kcalText.contains("560"))
         XCTAssertTrue([meal].hasEstimates)
         // Eigene Zahl = bestätigt: keine Spanne mehr, nirgends.
         meal.confirmed = true
@@ -504,7 +505,7 @@ final class GainPlanTests: XCTestCase {
         ctx.insert(guess)
         let csv = DiaryExport.make(meals: [guess], weights: []).csv
         let row = csv.split(separator: "\n")[1].split(separator: ";", omittingEmptySubsequences: false).map(String.init)
-        XCTAssertEqual(Array(row[3...5]), ["750", "560", "940"])
+        XCTAssertEqual(Array(row[3...5]), [T("one.ca", "750"), "560", "940"], "Schätzwert mit „ca.“, von/bis als Daten")
         XCTAssertEqual(row.count, csv.split(separator: "\n")[0].split(separator: ";").count)
     }
 
@@ -593,8 +594,7 @@ final class GainPlanTests: XCTestCase {
         XCTAssertTrue(photo.proteinIsEstimate)
         XCTAssertEqual(photo.proteinSpan.low, 39)
         XCTAssertEqual(photo.proteinSpan.high, 65)
-        XCTAssertTrue(photo.proteinText.contains("39"))
-        XCTAssertTrue(photo.proteinText.contains("65"))
+        XCTAssertEqual(photo.proteinText, T("one.g", 50.0.whole), "52 g auf 5 g gerundet, mit „ca.“")
         let fallback = MealEstimate.proteinRange(protein: 40, confidence: .medium, mixedDish: false)
         XCTAssertEqual(older.proteinSpan.low, fallback.low)
         XCTAssertEqual(older.proteinSpan.high, fallback.high)
@@ -621,7 +621,7 @@ final class GainPlanTests: XCTestCase {
         // Tabelle: Eiweiß von/bis neben dem gezählten Wert.
         let csv = DiaryExport.make(meals: [photo], weights: []).csv
         let row = csv.split(separator: "\n")[1].split(separator: ";", omittingEmptySubsequences: false).map(String.init)
-        XCTAssertEqual(Array(row[7...9]), ["52", "39", "65"])
+        XCTAssertEqual(Array(row[7...9]), [T("one.ca", "52"), "39", "65"])
 
         // Eigene Eiweißzahl gilt ohne Spanne; bestätigte Kalorien machen die ganze Mahlzeit fest.
         photo.protein = 60; photo.proteinLow = 60; photo.proteinHigh = 60
@@ -932,7 +932,7 @@ final class GainPlanTests: XCTestCase {
         XCTAssertEqual(favorites.count, 1)
         XCTAssertTrue(Favorites.isFavorite(original, in: favorites))
         XCTAssertEqual(favorites[0].key, "hähnchen mit reis")
-        XCTAssertTrue(favorites[0].kcalText.contains("560"))
+        XCTAssertEqual(favorites[0].kcalText, T("one.kcal", 750.0.whole))
 
         let later = Date(timeIntervalSinceNow: 3600)
         let copy = favorites[0].booking(date: later)

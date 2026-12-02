@@ -100,7 +100,7 @@ final class LogSheetTests: XCTestCase {
         XCTAssertEqual(rows.count, 3)
         XCTAssertTrue(rows.allSatisfy { $0.count == rows[0].count })
         XCTAssertEqual(rows[1][0], "2026-11-29")
-        XCTAssertEqual(Array(rows[1][1...3]), ["750", "560", "940"])   // Schätzung bleibt Spanne
+        XCTAssertEqual(Array(rows[1][1...3]), [T("one.ca", "750"), "560", "940"])   // Schätzwert mit „ca.“
         XCTAssertEqual(rows[1].last, "66.2")
         XCTAssertEqual(rows[2][0], "2026-11-30")
         XCTAssertEqual(Array(rows[2][1...3]), ["800", "800", "800"])

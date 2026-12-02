@@ -209,7 +209,7 @@
 
 /* Runde 1 nach Messlatte: Spanne, Fett-Frage, Ergänzen, Auffüllen */
 "result.range.caption" = "Kalorien, geschätzt";
-"result.mixed" = "Gemischtes Gericht: Zutaten sind schwer zu trennen, deshalb ist die Spanne breiter.";
+"result.mixed" = "Gemischtes Gericht: Zutaten sind schwer zu trennen, deshalb ist die Schätzung grober.";
 "result.items.hint" = "Antippen zum Abwählen";
 "fat.question" = "War Öl, Butter oder Soße dabei?";
 "fat.hint" = "Fett sieht man auf Fotos kaum. Ein Esslöffel Öl sind rund 90 kcal.";
@@ -297,7 +297,7 @@
 "text.check" = "Nur aus deinem Text geschätzt, ohne Foto ungenauer. Mengen nennen hilft.";
 "text.footer" = "Zur Schätzung gehen dein Text und gerundete offene Tageswerte hinaus, kein Foto. Zählt wie eine Foto-Auswertung.";
 "paywall.b.text" = "Unbegrenzt per Text beschreiben statt fotografieren";
-"paywall.b.range" = "Bei jeder Schätzung Spanne, eine Rückfrage und Korrektur";
+"paywall.b.range" = "Bei jeder Schätzung eine Circa-Zahl, eine Rückfrage und Korrektur";
 "paywall.free" = "Ohne Abo: %d Schätzungen per Foto oder Text gratis, insgesamt und nicht pro Monat. Im Test und mit Abo unbegrenzt; die erste Abbuchung steht mit Datum unter dem Knopf. Nach dem Test oder Abo-Ende bleibt alles Eingetragene lesbar, und frei bleiben: Suche, Strichcode, Etikett, eigene Zahlen, Tagebuch, Ziele, Fortschritt, Wochen-Abgleich, Erinnerungen, Export, Sicherung und Löschen.";
 "today.addNoPhoto" = "Ohne Foto";
 "week.title" = "Ernährung";
@@ -390,8 +390,8 @@
 "diary.reachedLikely" = "Ziel wahrscheinlich erreicht (Schätzungen dabei)";
 "diary.missing" = "%1$@ kcal unter Ziel (%2$d %% geschafft)";
 "detail.origin" = "Herkunft";
-"detail.span" = "Spanne";
-"detail.origin.estimate" = "Fürs Tagebuch zählt der Schätzwert. Trägst du unten eine eigene Kalorienzahl ein, gilt sie als von dir bestätigt und erscheint überall ohne Spanne.";
+"detail.span" = "Schätzwert";
+"detail.origin.estimate" = "Fürs Tagebuch zählt der Schätzwert. Trägst du unten eine eigene Kalorienzahl ein, gilt sie als von dir bestätigt und erscheint überall ohne „ca.“.";
 "detail.origin.fixed" = "Feste Zahl: von der Packung, aus der festen GainPlate-Liste oder von dir.";
 "today.span" = "Darin sind Schätzungen: Der Tag liegt zwischen %1$@ und %2$@ kcal.";
 "today.scanMeal" = "Mahlzeit fotografieren";
@@ -401,8 +401,8 @@
 "export.col.origin" = "Herkunft";
 "q.welcome.l1" = "Gegrillte Hähnchenschenkel: 580–920 kcal";
 "q.welcome.l1.d" = "ca. 72 g Eiweiß · Mittel sicher, weil man das Fett in Haut und Marinade auf dem Foto schlecht sieht.";
-"q.welcome.l2" = "Ins Tagebuch mit Spanne";
-"q.welcome.l2.d" = "Fürs Tagebuch zählt der Schätzwert, ca. 750 kcal. Die Spanne bleibt sichtbar, bis du die Zahl bestätigst.";
+"q.welcome.l2" = "Ins Tagebuch als Circa-Wert";
+"q.welcome.l2.d" = "Fürs Tagebuch zählt der Schätzwert, z. B. ca. 750 kcal. Das „ca.“ bleibt, bis du die Zahl bestätigst.";
 "q.welcome.l3" = "Packung? Strichcode scannen";
 "q.welcome.l3.d" = "Dann gelten die Werte von der Packung, ganz ohne Schätzung.";
 "q.welcome.foot" = "Dein Tagebuch wird auf diesem iPhone geführt. Fotos und Beschreibungen deines Essens (Teller, Speisekarte, Packung, Rezept) werden nur zur Auswertung gesendet, wenn du das wählst und zugestimmt hast. Kein Konto nötig.";
@@ -591,7 +591,7 @@
 "protein.span" = "%1$@–%2$@ g";
 "protein.a11y.span" = "Eiweiß geschätzt, %1$@ bis %2$@ g";
 "diary.proteinSpan" = "Eiweiß etwa %1$@ bis %2$@ von %3$@ g";
-"detail.proteinSpan" = "Spanne Eiweiß";
+"detail.proteinSpan" = "Eiweiß, geschätzt";
 "today.proteinSpan" = "Eiweiß liegt heute zwischen %1$@ und %2$@ g.";
 "export.col.proteinLow" = "Eiweiß von";
 "export.col.proteinHigh" = "Eiweiß bis";
@@ -614,7 +614,7 @@
 "area.pantry" = "Vorrat";
 /* Heute-Karte und Favoriten (30.11.) */
 "nextcard.label" = "Dein Tag";
-"nextcard.remaining.approx" = "Noch etwa %@ kcal bis zum Ziel";
+"nextcard.remaining.approx" = "Noch ca. %@ kcal bis zum Ziel";
 "nextcard.remaining.range" = "Noch etwa %1$@ bis %2$@ kcal bis zum Ziel";
 "nextcard.idea" = "Eine kleine Idee für jetzt";
 "nextcard.drinkHint" = "Zum Trinken: Das fällt bei wenig Appetit oft leichter.";
@@ -695,7 +695,7 @@
 "diary.chip.empty" = "%@, nichts eingetragen";
 "diary.chip.a11y" = "%1$@, %2$@ kcal eingetragen";
 "diary.rest.open" = "Noch %@ kcal bis zum Ziel";
-"diary.rest.about" = "Noch etwa %@ kcal bis zum Ziel";
+"diary.rest.about" = "Noch ca. %@ kcal bis zum Ziel";
 "diary.rest.range" = "Noch etwa %1$@ bis %2$@ kcal bis zum Ziel";
 "diary.rest.over" = "Rest: −%@ kcal (über dem Ziel)";
 "diary.more" = "Mehr";
@@ -774,14 +774,14 @@
 "sources.row.footer" = "Woher jede Zahl in GainPlate kommt und wie sie gerechnet wird.";
 "sources.intro" = "So entstehen die Zahlen in GainPlate. Es sind Richtwerte für Erwachsene, keine ärztliche Beratung.";
 "sources.photo.title" = "Foto-Schätzung";
-"sources.photo.body" = "Ein KI-Dienst schätzt Kalorien und Eiweiß aus deinem Foto oder deiner Beschreibung. Du siehst immer eine Spanne und eine Sicherheitsstufe (hoch, mittel, niedrig); bei gemischten Gerichten ist die Spanne breiter. Fürs Tagebuch zählt der Schätzwert. Das Foto geht über unseren Vermittler, der nichts speichert, an den KI-Dienst: nur für diese eine Schätzung, nicht zum Training.";
+"sources.photo.body" = "Ein KI-Dienst schätzt Kalorien und Eiweiß aus deinem Foto oder deiner Beschreibung. Du siehst eine Circa-Zahl; bei einer sehr groben Schätzung sagt GainPlate das dazu. Fürs Tagebuch zählt der Schätzwert. Das Foto geht über unseren Vermittler, der nichts speichert, an den KI-Dienst: nur für diese eine Schätzung, nicht zum Training.";
 "sources.barcode.title" = "Strichcode und Produktsuche";
 "sources.barcode.body" = "Die Nährwerte kommen aus Open Food Facts, einer offenen Datenbank, in die Menschen die Angaben von Packungen eintragen. GainPlate fragt dort ohne Foto und ohne Geräte-Kennung und rechnet auf dem iPhone auf deine Menge um. Fehler in der Datenbank sind möglich.";
 "sources.label.title" = "Nährwert-Etikett";
 "sources.label.body" = "Die Texterkennung liest die Tabelle je 100 g direkt auf dem iPhone, ohne KI-Dienst, und sendet nichts. Lesefehler sind möglich, deshalb zeigt GainPlate dir die Werte zum Prüfen.";
 "sources.label.source" = "Nährwert-Etikett der Packung";
 "sources.own.title" = "Eigene Zahlen";
-"sources.own.body" = "Trägst du selbst eine Kalorienzahl ein, gilt sie als von dir bestätigt und erscheint ohne Spanne. Eigene Gerichte rechnet GainPlate aus Packungswerten und deinen Mengen, ohne KI.";
+"sources.own.body" = "Trägst du selbst eine Kalorienzahl ein, gilt sie als von dir bestätigt und erscheint ohne „ca.“. Eigene Gerichte rechnet GainPlate aus Packungswerten und deinen Mengen, ohne KI.";
 "sources.week.title" = "Wochenplan";
 "sources.week.body" = "Die Gerichte stammen aus einer festen GainPlate-Liste. Die Nährwerte sind übliche Durchschnittswerte aus dem Bundeslebensmittelschlüssel (BLS) und der USDA-Datenbank, gerundet. Die Portionen werden auf dein Tagesziel umgerechnet.";
 "sources.goal.title" = "Tagesziel (kcal)";
@@ -1098,9 +1098,9 @@
 "q.portion.small.sub" = "weniger";
 "q.portion.medium.sub" = "wie angenommen";
 "q.portion.large.sub" = "mehr";
-"q.open.hint" = "Eine Antwort auf die Frage unten macht die Spanne enger.";
-"q.skipped.portion" = "Ohne Angabe zur Portion bleibt die Spanne breiter.";
-"q.skipped.fat" = "Ohne Angabe zu Öl, Butter oder Soße bleibt die Spanne breiter.";
+"q.open.hint" = "Eine Antwort auf die Frage unten macht die Zahl verlässlicher.";
+"q.skipped.portion" = "Ohne Angabe zur Portion bleibt die Schätzung grober.";
+"q.skipped.fat" = "Ohne Angabe zu Öl, Butter oder Soße bleibt die Schätzung grober.";
 "result.anchor" = "Größe gemessen an: %@.";
 "recipes.contains" = "enthält %@";
 
@@ -1225,7 +1225,7 @@
 "log.ai.photo" = "Mahlzeit fotografieren";
 "log.ai.tip1" = "Ganzer Teller im Bild, von schräg oben";
 "log.ai.tip2" = "Gabel oder Hand daneben hilft bei der Größe";
-"log.ai.tip3" = "Du bekommst eine ehrliche Spanne und höchstens eine Rückfrage";
+"log.ai.tip3" = "Du bekommst eine ehrliche Circa-Zahl und höchstens eine Rückfrage";
 "log.quick.footer" = "Eigene Zahlen, z. B. von einer Verpackung ohne Strichcode. Nur Kalorien sind Pflicht.";
 "log.lib.part" = "Bereich";
 "log.lib.foods" = "Lebensmittel";
@@ -1294,7 +1294,7 @@
 "dash.short.protein" = "E";
 "dash.short.carbs" = "KH";
 "dash.short.fat" = "F";
-"dash.week.approxNote" = "≈ Tag mit Schätzungen";
+"dash.week.approxNote" = "ca. = Tag mit Schätzungen";
 "dash.week.ax" = "%1$@: %2$@ von %3$@ kcal";
 "dash.week.ax.empty" = "%@: nichts eingetragen";
 "dash.week.ax.future" = "%@: noch nicht da";
@@ -1553,7 +1553,7 @@
 "bodyx.health.writeNutrition.d" = "Tagessummen von Kalorien, Eiweiß, Kohlenhydraten und Fett der letzten 14 Tage.";
 "bodyx.health.writeWeight" = "Gewicht";
 "bodyx.health.writeWeight.d" = "Deine eigenen Wiegungen; gelöschte verschwinden auch aus Health.";
-"bodyx.health.write.footer" = "Health speichert nur eine Zahl je Wert: Bei Foto-Schätzungen geht der Mittelwert der Spanne hinein. Trainings-Apps, die Health nutzen, sehen so deine Ernährung.";
+"bodyx.health.write.footer" = "Health speichert nur eine Zahl je Wert: Bei Foto-Schätzungen geht der Schätzwert hinein. Trainings-Apps, die Health nutzen, sehen so deine Ernährung.";
 "bodyx.health.sync" = "Jetzt abgleichen";
 "bodyx.health.sync.footer" = "GainPlate gleicht auch beim Öffnen der App ab, aber nur die eingeschalteten Arten.";
 "bodyx.health.last" = "Zuletzt abgeglichen: %@";
@@ -1645,7 +1645,7 @@
 "lib7.dish.amountFooter.raw" = "Ohne Gewicht nach dem Kochen rechnet GainPlate mit dem Rohgewicht der Zutaten. Für genaue Gramm: Gericht bearbeiten und fertig wiegen.";
 "lib7.picker.logged" = "Eingetragen";
 "lib7.picker.footer" = "Antippen, Menge wählen, übernehmen. Werte werden beim Hinzufügen übernommen.";
-"lib7.picker.logged.footer" = "Nur Einträge mit festen Werten; KI-Schätzungen bleiben Spannen und werden keine Zutat.";
+"lib7.picker.logged.footer" = "Nur Einträge mit festen Werten; KI-Schätzungen bleiben Schätzungen und werden keine Zutat.";
 "lib7.picker.take" = "Übernehmen";
 "lib7.plate.title" = "Teller";
 "lib7.plate.purpose" = "Erst sammeln, Mengen prüfen, dann alles zusammen eintragen.";
@@ -1659,7 +1659,7 @@
 "lib7.plate.factor" = "Menge × %@";
 "lib7.plate.split" = "In Zutaten aufteilen";
 "lib7.plate.total" = "Zusammen";
-"lib7.plate.total.estimate" = "Mit KI-Schätzung darin: die Summe ist eine Spanne, sichere Werte zählen fest mit.";
+"lib7.plate.total.estimate" = "Mit KI-Schätzung darin: die Summe ist ein Circa-Wert, sichere Werte zählen fest mit.";
 "lib7.plate.howTo" = "Eintragen";
 "lib7.plate.howTo.footer" = "Einzeln: jedes Teil ist ein eigener Eintrag. Als eine Mahlzeit: ein Eintrag mit allen Teilen als Zutaten.";
 "lib7.plate.logSeparately" = "%@ Einträge eintragen";
@@ -1909,7 +1909,7 @@
 "plan3.remove" = "Planung entfernen";
 "plan3.repeat" = "Heute wieder";
 "plan3.repeat.amount" = "Menge";
-"plan3.repeat.estimate" = "Eine Schätzung bleibt eine Schätzung: Die Spanne geht mit der Menge mit.";
+"plan3.repeat.estimate" = "Eine Schätzung bleibt eine Schätzung: Das „ca.“ geht mit der Menge mit.";
 "plan3.repeat.last" = "Zuletzt %@";
 "plan3.repeat.purpose" = "Wozu: dasselbe noch einmal essen, ohne neu zu suchen. Das Original bleibt unverändert.";
 "plan3.repeat.save" = "Eintragen";
@@ -1934,7 +1934,7 @@
 "help3.map.progress" = "Gewicht, Wochen-Abgleich, Verbrauch und Einblicke.";
 "help3.map.profile" = "Ziele, Programm, Erinnerungen, Einheiten und diese Hilfe.";
 "help3.articles" = "Artikel";
-"help3.noResults" = "Nichts gefunden. Versuch ein anderes Wort, z. B. „Spanne“ oder „Wiegen“.";
+"help3.noResults" = "Nichts gefunden. Versuch ein anderes Wort, z. B. „Schätzung“ oder „Wiegen“.";
 "help3.contact" = "Kontakt";
 "help3.wish" = "Wunsch senden";
 "help3.bug" = "Fehler melden";
@@ -1950,8 +1950,8 @@
 "help3.map.title" = "Wo finde ich was?";
 "help3.map.body" = "GainPlate hat fünf Reiter. „Heute“ ist der Start: sehen, wo der Tag steht, und anders eintragen (Suchen, Strichcode). Im „Tagebuch“ liegen alle Tage; dort berichtigst, kopierst und planst du vor. „Foto“ in der Mitte fotografiert deinen Teller. „Fortschritt“ zeigt Gewicht, Wochen-Abgleich, Verbrauch und Körper über längere Zeit. Unter „Plan“ stellst du dein Ziel und dein Essen für die Woche ein; oben rechts liegt „App und Daten“ mit Hilfe, Abo, Erinnerungen, Verbindungen, Einheiten und deinen Daten, dazu eine Suche über alle Einstellungen. Jede Unterseite sagt oben in einem Satz, wozu sie da ist.";
 "help3.map.where" = "Unten in der Leiste: Heute, Tagebuch, Foto, Fortschritt, Plan";
-"help3.range.title" = "Warum steht da eine Spanne?";
-"help3.range.body" = "Ein Foto zeigt nicht, wie viel Öl im Essen steckt oder wie dicht der Reis liegt. Darum nennt GainPlate bei Schätzungen aus Foto oder Beschreibung eine Spanne, z. B. 560–940 kcal, und eine Sicherheitsstufe. Gezählt wird der Schätzwert; Summen mit Schätzungen stehen mit „≈“. Trägst du selbst eine Zahl ein oder kommt sie von einer Packung, gilt sie ohne Spanne.";
+"help3.range.title" = "Warum steht da „ca.“?";
+"help3.range.body" = "Ein Foto zeigt nicht, wie viel Öl im Essen steckt oder wie dicht der Reis liegt. Darum steht bei Schätzungen aus Foto oder Beschreibung „ca.“ vor der Zahl, z. B. ca. 750 kcal: geschätzt, nicht gewogen. Sie kann um etwa ein Viertel bis ein Drittel abweichen. Summen mit Schätzungen stehen ebenfalls mit „ca.“. Trägst du selbst eine Zahl ein oder kommt sie von einer Packung, steht sie ohne „ca.“.";
 "help3.range.where" = "Ergebnis nach dem Foto, Tagebuch, Tageswerte auf „Heute“";
 "help3.question.title" = "Die eine Rückfrage nach dem Foto";
 "help3.question.body" = "Oft ist eine Sache besonders unsicher: die Portion, die Größe von Teller oder Schüssel oder verstecktes Fett wie Öl und Soße. Dann fragt GainPlate nur dieses eine nach, statt dich mit vielen Fragen aufzuhalten. Ist die Menge auf dem Foto gar nicht zu sehen, steht die Schätzung auf „Unsicher“ und die Frage direkt darunter. Deine Antwort macht die Spanne enger. Du kannst sie auch überspringen; dann bleibt die Spanne breiter. Es bleibt immer eine Schätzung.";
@@ -2870,14 +2870,14 @@
 "pay5.weekly.own" = "Dein Tagesziel kannst du jederzeit selbst unter Plan ändern.";
 "pay5.weekly.more" = "Vorschlag zum Ziel";
 "pay5.f.photoEstimate" = "Foto-Schätzung";
-"pay5.f.photoEstimate.d" = "Teller fotografieren, GainPlate schätzt Kalorien und Eiweiß mit Spanne und Begründung.";
+"pay5.f.photoEstimate.d" = "Teller fotografieren, GainPlate schätzt Kalorien und Eiweiß als Circa-Zahl mit Begründung.";
 "pay5.f.photoEstimate.ex" = "Nudeln mit Hähnchen: 610–780 kcal und 38–46 g Eiweiß, mittel sicher, weil die Soße schwer zu sehen ist. Du kannst jede Zutat berichtigen.";
 "pay5.f.textEstimate" = "Text-Schätzung";
 "pay5.f.textEstimate.d" = "Kurz beschreiben statt fotografieren.";
 "pay5.f.textEstimate.ex" = "„2 Scheiben Brot mit Käse und ein Glas Milch“: 480–560 kcal und 27–32 g Eiweiß.";
 "pay5.f.menuPhoto" = "Speisekarte per Foto";
-"pay5.f.menuPhoto.d" = "Speisekarte fotografieren: Die Gerichte stehen mit geschätzter Spanne da, du hakst an, was du gegessen hast.";
-"pay5.f.menuPhoto.ex" = "Auf der Karte stehen Bolognese, Caesar Salad und Risotto. Du hakst die Bolognese an; eingetragen wird nur sie, als Schätzung mit Spanne.";
+"pay5.f.menuPhoto.d" = "Speisekarte fotografieren: Die Gerichte stehen mit einer Circa-Zahl da, du hakst an, was du gegessen hast.";
+"pay5.f.menuPhoto.ex" = "Auf der Karte stehen Bolognese, Caesar Salad und Risotto. Du hakst die Bolognese an; eingetragen wird nur sie, als Schätzung mit „ca.“.";
 "pay5.f.recipeFromPhoto" = "Rezept aus einem Foto";
 "pay5.f.recipeFromPhoto.d" = "Rezept fotografieren und als eigenes Gericht sichern.";
 "pay5.f.recipeFromPhoto.ex" = "Kochbuchseite fotografieren: Zutaten mit Mengen zum Prüfen, danach geschätzte Nährwerte je Portion.";
@@ -2990,7 +2990,7 @@
 "dec5.mode.header" = "Weitere Foto-Arten";
 "dec5.mode.footer" = "Du bestätigst jeden Treffer einzeln. Eingetragen wird nur, was du bestätigst. Gleiche Zustimmung wie beim Teller.";
 "dec5.mode.menu" = "Speisekarte fotografieren";
-"dec5.mode.menu.d" = "Vorschläge mit Spanne für die Gerichte auf der Karte.";
+"dec5.mode.menu.d" = "Vorschläge mit Circa-Zahl für die Gerichte auf der Karte.";
 "dec5.mode.menu.tip" = "Die ganze Seite gerade und hell aufnehmen, damit die Schrift lesbar ist.";
 "dec5.mode.menu.none" = "Auf diesem Foto war keine lesbare Speisekarte. Versuch es näher und heller.";
 "dec5.mode.menu.result" = "Das sind nur Vorschläge für typische Portionen. Hake an, was du wirklich gegessen hast.";
@@ -3045,7 +3045,7 @@
 "est6.plate.normal.sub" = "wie angenommen";
 "est6.plate.large" = "Groß";
 "est6.plate.large.sub" = "großer Teller";
-"est6.q.skipped.plate" = "Ohne Angabe zur Tellergröße bleibt die Spanne breiter.";
+"est6.q.skipped.plate" = "Ohne Angabe zur Tellergröße bleibt die Schätzung grober.";
 "est6.protein.level" = "Eiweiß: %@";
 "est6.protein.weaker" = "Eiweiß ist auf Fotos schwerer zu erkennen als die Menge, darum hat es eine eigene Stufe.";
 "est6.kcal.level" = "Kalorien";
@@ -3059,3 +3059,22 @@
 "est6.shot.reason.plate" = "Kein Besteck und keine Hand im Bild: Wie groß der Teller ist, sieht man nicht.";
 "est6.shot.reason.protein" = "Die Stücke und der Teller sind gut zu sehen.";
 "est6.shot.anchor" = "Tellerrand";
+
+/* Eine Zahl mit Circa-Hinweis (Entscheidung Niels 2.12.2026, Gegenprüfung G-15 Fassung d) */
+"one.ca" = "ca. %@";
+"one.kcal" = "ca. %@ kcal";
+"one.g" = "ca. %@ g";
+"one.protein" = "ca. %@ g Eiweiß";
+"one.hint" = "Circa-Angaben: aus dem Foto geschätzt, nicht gewogen. Kann um etwa ein Viertel bis ein Drittel abweichen. Lebensmittel und Gramm kannst du anpassen.";
+"one.text.hint" = "Circa-Angaben: aus deiner Beschreibung geschätzt, nicht gewogen. Kann um etwa ein Viertel bis ein Drittel abweichen.";
+"one.rough" = "Sehr grobe Schätzung";
+"one.diary.eaten" = "Gegessen: ca. %@ kcal.";
+"one.diary.protein" = "Eiweiß ca. %1$@ von %2$@ g";
+"one.diary.missing" = "Bis zum Ziel fehlen noch ca. %@ kcal.";
+"one.today.note" = "Darin sind Schätzungen: Die Werte sind Circa-Werte.";
+"one.plate.summary" = "%1$@ Teile · ca. %2$@ kcal";
+"one.siri" = "circa %@ kcal";
+"one.a11y.protein" = "Eiweiß geschätzt, circa %@ g";
+"one.widgets.estimates" = "Schätzungen dabei";
+"one.short" = "ca.";
+"one.preview.rest" = "Für die anderen Mahlzeiten bleiben ca. %@ kcal.";

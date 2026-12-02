@@ -42,3 +42,7 @@
 /* Protection and defaults (navigation map 4.1, F5): widget without numbers */
 "prot4.widget.neutral" = "Log food";
 "prot4.widget.neutral.short" = "GainPlate · Log food";
+
+/* Eine Zahl mit Circa-Hinweis (Entscheidung Niels 2.12.2026) */
+"widget.ca" = "approx. %@";
+"widget.estimates" = "Includes estimates, approximate values";

@@ -267,7 +267,8 @@ struct NutrientOverviewView: View {
         if scope == .day {
             let totals = scoped.totals
             let approx = nutrient == .protein ? scoped.hasProteinEstimates : scoped.hasEstimates
-            return (approx ? "≈ " : "") + nutrient.value(of: totals).whole + " " + nutrient.unit
+            let number: String = nutrient.value(of: totals).whole
+            return (approx ? T("one.ca", number) : number) + " " + nutrient.unit
         }
         let intake = IntakeDay.make(meals: scoped)
         let avg = InsightMath.average(intake, nutrient: nutrient, from: bounds.start, now: bounds.end)
@@ -285,7 +286,8 @@ struct NutrientOverviewView: View {
 
     private func netCarbsText(_ scoped: [Meal], entries: [NutrientEntry]) -> String? {
         guard scope == .day, let net = NutrientMath.netCarbs(entries) else { return nil }
-        return (scoped.hasEstimates ? "≈ " : "") + net.whole + " g"
+        let number: String = net.whole
+        return (scoped.hasEstimates ? T("one.ca", number) : number) + " g"
     }
 
     // MARK: Gruppen

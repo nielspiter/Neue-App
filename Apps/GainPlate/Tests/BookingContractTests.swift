@@ -316,7 +316,7 @@ final class BookingContractTests: XCTestCase {
         XCTAssertEqual(PlanPreview.text(hasValues: true, planned: (800, 800), target: 2800, counted: 1000, otherPlanned: 0, showsNumbers: true),
                        T("book4.preview.restOne", 1000.0.whole))
         XCTAssertEqual(PlanPreview.text(hasValues: true, planned: (700, 900), target: 2800, counted: 1000, otherPlanned: 0, showsNumbers: true),
-                       T("book4.preview.rest", 900.0.whole, 1100.0.whole))
+                       T("one.preview.rest", 1000.0.whole), "eine Zahl mit „ca.“ statt einer Spanne")
         XCTAssertEqual(PlanPreview.text(hasValues: true, planned: (2000, 2500), target: 2800, counted: 1000, otherPlanned: 0, showsNumbers: true),
                        T("book4.preview.full"))
     }

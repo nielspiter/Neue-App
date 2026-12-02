@@ -186,8 +186,8 @@ struct MyWeekView: View {
                 Text(letter(d.date))
                     .font(.caption2.weight(d.isSelected ? .bold : .regular))
                     .foregroundStyle(d.isFuture ? .tertiary : .secondary)
-                // Tag mit Schätzungen: „≈“ unter dem Buchstaben.
-                Text(d.hasEstimates ? "≈" : " ").font(.caption2).foregroundStyle(.secondary)
+                // Tag mit Schätzungen: „ca.“ unter dem Buchstaben.
+                Text(d.hasEstimates ? T("one.short") : " ").font(.caption2).foregroundStyle(.secondary)
             }
             .padding(.vertical, 6)
             .frame(maxWidth: .infinity)
@@ -227,7 +227,7 @@ struct MyWeekView: View {
         return symbols.indices.contains(index) ? symbols[index] : ""
     }
 
-    /// Rechte Spalte: Wert des gewählten Tages „von Ziel“ oder, mit „Noch offen“, was offen ist. Schätzungen mit „≈“.
+    /// Rechte Spalte: Wert des gewählten Tages „von Ziel“ oder, mit „Noch offen“, was offen ist. Schätzungen mit „ca.“.
     private func sideValue(_ n: WeekBars.Nutrient) -> some View {
         let totals = dayMeals.totals
         let estimates = dayMeals.hasEstimates
@@ -235,10 +235,10 @@ struct MyWeekView: View {
         let of: String
         switch n {
         case .kcal:
-            value = (estimates ? "≈" : "") + Units.energyText(totals.kcal)
+            value = dayMeals.kcalTotalText
             of = sideDetail(value: totals.kcal, target: targets.kcal, unit: "", approx: estimates, step: estimates ? 100 : 50)
         case .protein:
-            value = (dayMeals.hasProteinEstimates ? "≈" : "") + totals.protein.whole + " g " + T("dash.short.protein")
+            value = dayMeals.proteinTotalText + " " + T("dash.short.protein")
             of = sideDetail(value: totals.protein, target: targets.protein, unit: " g",
                             approx: dayMeals.hasProteinEstimates, step: dayMeals.hasProteinEstimates ? 5 : 1)
         case .carbs:
@@ -260,21 +260,23 @@ struct MyWeekView: View {
         guard remainingMode else { return T("dash.of", target.whole + unit) }
         let rest = RemainingValue.make(value: value, target: target, step: step)
         switch rest {
-        case .open(let open): return T("dash.row.open", (approx ? "≈" : "") + open.whole + unit)
+        case .open(let open):
+            let text: String = open.whole + unit
+            return T("dash.row.open", approx ? T("one.ca", text) : text)
         case .likely: return T("dash.likely")
         case .reached: return T("dash.reached")
         }
     }
 
     private func approxGrams(_ value: Double, _ approx: Bool) -> String {
-        approx ? "≈" + ((value / 5).rounded() * 5).whole + " g" : value.whole + " g"
+        approx ? ApproxDisplay.gramsText(value) : value.whole + " g"
     }
 
     private func accessibilityText(_ d: WeekBars.Day) -> String {
         let name = d.date.formatted(.dateTime.weekday(.wide))
         if d.isFuture { return T("dash.week.ax.future", name) }
         guard d.hasEntries else { return T("dash.week.ax.empty", name) }
-        return T("dash.week.ax", name, (d.hasEstimates ? "≈" : "") + d.totals.kcal.whole, d.targets.kcal.whole)
+        return T("dash.week.ax", name, ApproxDisplay.kcalNumber(d.totals.kcal, estimate: d.hasEstimates), d.targets.kcal.whole)
     }
 }
 
@@ -300,8 +302,8 @@ struct BalanceSummaryView: View {
             } else {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(T("dash.balance.avg")).font(.caption).foregroundStyle(.secondary)
-                    // Schnitt immer mit „≈“ und auf 50 kcal gerundet (PeriodSummary.roundedAvgKcal).
-                    Text("≈" + Units.energyText(s.roundedAvgKcal))
+                    // Schnitt immer mit „ca.“ und auf 50 kcal gerundet (PeriodSummary.roundedAvgKcal).
+                    Text(T("one.kcal", s.roundedAvgKcal.whole))
                         .font(theme.font(.title2, weight: .bold)).monospacedDigit()
                     Text(s.loggedDays == 1 ? T("period.basis.one") : T("period.basis", s.loggedDays))
                         .font(.caption).foregroundStyle(.secondary)

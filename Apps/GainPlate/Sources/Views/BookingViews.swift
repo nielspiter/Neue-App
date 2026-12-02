@@ -715,9 +715,11 @@ struct PlanMealEditor: View {
         let others = DiaryPlanning.occurrences(on: day, items: planned, mealIDs: mealIDs)
             .filter { $0.item.id != existing?.id && $0.item.hasValues && $0.state != .skipped }
         let otherKcal = others.reduce(0.0) { $0 + $1.item.kcal }
-        let span: (low: Double, high: Double) = content.map { $0.makeMeal(at: calendar.startOfDay(for: day)).kcalSpan } ?? (0, 0)
+        let made: Meal? = content.map { $0.makeMeal(at: calendar.startOfDay(for: day)) }
+        let span: (low: Double, high: Double) = made?.kcalSpan ?? (0, 0)
         return PlanPreview.text(hasValues: content != nil, planned: span, target: target, counted: counted,
-                                otherPlanned: otherKcal, showsNumbers: BookingProtection.showsNumbers(plan: planStore.plan))
+                                otherPlanned: otherKcal, showsNumbers: BookingProtection.showsNumbers(plan: planStore.plan),
+                                plannedValue: made?.kcal)
     }
 
     private func save(slots: [MealSlotDef]) {
@@ -1114,8 +1116,7 @@ struct DayInfo {
     func kcalText(for key: String) -> String? {
         let list = DayStatusRules.visible(meals[key] ?? [])
         guard !list.isEmpty else { return nil }
-        let approx = list.hasEstimates ? "≈" : ""
-        return approx + Units.energyText(list.totals.kcal)
+        return list.kcalTotalText
     }
 }
 

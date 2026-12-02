@@ -71,7 +71,7 @@ final class FavoriteMeal {
         return meal
     }
 
-    /// Gleiche Regel wie `Meal.proteinCompact`: geschätztes Eiweiß als Spanne, wie die Kalorien daneben.
+    /// Gleiche Regel wie `Meal.proteinCompact`: geschätztes Eiweiß mit „ca.“, wie die Kalorien daneben.
     var proteinCompact: String {
         let origin = Meal.Origin(rawValue: source)
         let isEstimate = (origin == .photo || origin == .text) && !confirmed
@@ -80,18 +80,14 @@ final class FavoriteMeal {
             ? (low: proteinLow, high: proteinHigh)
             : MealEstimate.proteinRange(protein: protein, confidence: Confidence(confidence), mixedDish: false)
         guard span.high > span.low else { return "\(protein.whole) g" }
-        return T("protein.span", span.low.whole, span.high.whole)
+        return ApproxDisplay.gramsText(protein)
     }
 
-    /// Gleiche Regel wie `Meal.kcalText`: eine unbestätigte KI-Schätzung mit Spanne, sonst eine Zahl.
+    /// Gleiche Regel wie `Meal.kcalText`: eine unbestätigte KI-Schätzung mit „ca.“, sonst eine Zahl.
     var kcalText: String {
         let origin = Meal.Origin(rawValue: source)
         let isEstimate = (origin == .photo || origin == .text) && !confirmed
-        guard isEstimate else { return Units.energyText(kcal) }
-        let span = kcalHigh > kcalLow && kcalLow > 0
-            ? (low: kcalLow, high: kcalHigh)
-            : MealEstimate.range(kcal: kcal, confidence: Confidence(confidence), mixedDish: false)
-        return T("kcal.span", span.low.whole, span.high.whole)
+        return ApproxDisplay.kcalText(kcal, estimate: isEstimate)
     }
 }
 

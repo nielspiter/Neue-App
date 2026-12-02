@@ -129,9 +129,9 @@ struct TodayDayCard: View {
 
                 VStack(alignment: .leading, spacing: 10) {
                     macroRow(T("macro.kcal"), value: totals.kcal, target: targets.kcal, unit: "", color: theme.accent,
-                             approx: estimates, span: kcalSpan, remainingStep: estimates ? 100 : 50)
+                             approx: estimates, approxStep: 50, span: kcalSpan, remainingStep: estimates ? 100 : 50)
                     macroRow(T("macro.protein"), value: totals.protein, target: targets.protein, unit: "g", color: theme.accentSecondary,
-                             approx: proteinEstimates, span: proteinSpan, remainingStep: proteinEstimates ? 5 : 1)
+                             approx: proteinEstimates, approxStep: 5, span: proteinSpan, remainingStep: proteinEstimates ? 5 : 1)
                     if let carbs = targets.carbs, let fat = targets.fat {
                         // Kohlenhydrate und Fett der Schätzungen: mit „≈“ und auf 5 g gerundet.
                         macroRow(T("macro.carbs"), value: totals.carbs, target: carbs, unit: "g", color: .blue.opacity(0.7),
@@ -142,17 +142,9 @@ struct TodayDayCard: View {
                 }
             }
             .accessibilityElement(children: .combine)
-            // Solange Schätzungen drin sind, sagt der Tag, wie weit er danebenliegen kann (gleiche Zahl wie im Tagebuch).
-            if estimates {
-                let span = dayMeals.kcalSpan
-                Label(T("today.span", span.low.whole, span.high.whole), systemImage: "plusminus.circle")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            if proteinEstimates {
-                let protein = dayMeals.proteinSpan
-                Label(T("today.proteinSpan", protein.low.whole, protein.high.whole), systemImage: "plusminus.circle")
+            // Solange Schätzungen drin sind, ein ruhiger Circa-Hinweis statt einer Spanne (Entscheidung Niels 2.12.2026).
+            if estimates || proteinEstimates {
+                Label(T("one.today.note"), systemImage: "info.circle")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -169,7 +161,7 @@ struct TodayDayCard: View {
             switch rest {
             case .open(let value):
                 VStack(spacing: 0) {
-                    Text((estimates ? "≈" : "") + value.whole)
+                    Text(estimates ? ApproxDisplay.kcalNumber(value) : value.whole)
                         .font(theme.font(.title2, weight: .bold))
                         .monospacedDigit()
                         .contentTransition(.numericText())
@@ -183,8 +175,8 @@ struct TodayDayCard: View {
             }
         } else {
             VStack(spacing: 0) {
-                // Ring zeigt, was gegessen ist; Schätzungen mit „≈“.
-                Text((estimates ? "≈" : "") + totals.kcal.whole)
+                // Ring zeigt, was gegessen ist; Schätzungen mit „ca.“, gerundet.
+                Text(estimates ? ApproxDisplay.kcalNumber(totals.kcal) : totals.kcal.whole)
                     .font(theme.font(.title2, weight: .bold))
                     .monospacedDigit()
                     .contentTransition(.numericText())
@@ -201,6 +193,11 @@ struct TodayDayCard: View {
         }
     }
 
+    /// „ca. …“ vor einer Zahl, wenn Schätzungen darin sind.
+    private func approxPrefix(_ text: String, approx: Bool) -> String {
+        approx ? T("one.ca", text) : text
+    }
+
     /// `approxStep`: Bei einer Schätzung auf so viele Einheiten gerundet (1 = nicht runden).
     /// `span`: Spanne der Schätzung; „erreicht“ erst, wenn auch das untere Ende reicht.
     private func macroRow(_ title: String, value: Double, target: Double, unit: String, color: Color, approx: Bool = false,
@@ -210,12 +207,12 @@ struct TodayDayCard: View {
         if remainingMode {
             let rest = RemainingValue.make(value: value, target: target, low: span?.low, high: span?.high, step: remainingStep)
             switch rest {
-            case .open(let open): detail = T("dash.row.open", (approx ? "≈" : "") + open.whole + unit)
+            case .open(let open): detail = T("dash.row.open", approxPrefix(open.whole + unit, approx: approx))
             case .likely: detail = T("dash.likely")
             case .reached: detail = T("dash.reached")
             }
         } else {
-            detail = "\(approx ? "≈" : "")\(shown.whole)/\(target.whole)\(unit)"
+            detail = approxPrefix("\(shown.whole)/\(target.whole)\(unit)", approx: approx)
         }
         let fraction = min(max(value / max(target, 1), 0), 1)
         return VStack(alignment: .leading, spacing: 4) {

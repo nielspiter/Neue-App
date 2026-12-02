@@ -67,8 +67,10 @@ struct DiaryExport: Transferable {
             let kcal = dayMeals.kcalSpan
             let protein = dayMeals.proteinSpan
             let weight = weights.filter { calendar.isDate($0.date, inSameDayAs: day) }.max { $0.date < $1.date }
-            lines.append([formatter.string(from: day), num(total.kcal), num(kcal.low), num(kcal.high),
-                          num(total.protein), num(protein.low), num(protein.high), num(total.carbs), num(total.fat),
+            let kcalCell: String = approx(num(total.kcal), dayMeals.hasEstimates)
+            let proteinCell: String = approx(num(total.protein), dayMeals.hasProteinEstimates)
+            lines.append([formatter.string(from: day), kcalCell, num(kcal.low), num(kcal.high),
+                          proteinCell, num(protein.low), num(protein.high), num(total.carbs), num(total.fat),
                           String(dayMeals.filter { !$0.isDaySummary }.count), weight.map { String(format: "%.1f", $0.kg) } ?? ""].joined(separator: ";"))
         }
         return DiaryExport(csv: lines.joined(separator: "\n") + "\n")
@@ -82,8 +84,10 @@ struct DiaryExport: Transferable {
             // Gleiche Spanne und Herkunft wie in der App: eine Schätzung wird in der Tabelle nicht zur festen Zahl.
             let span = meal.kcalSpan
             let protein = meal.proteinSpan
-            lines.append([T("export.meal"), iso.string(from: meal.date), clean(meal.name), num(meal.kcal), num(span.low), num(span.high),
-                          clean(meal.originText), num(meal.protein), num(protein.low), num(protein.high), num(meal.carbs), num(meal.fat), ""].joined(separator: ";"))
+            let kcalCell: String = approx(num(meal.kcal), meal.isEstimate)
+            let proteinCell: String = approx(num(meal.protein), meal.proteinIsEstimate)
+            lines.append([T("export.meal"), iso.string(from: meal.date), clean(meal.name), kcalCell, num(span.low), num(span.high),
+                          clean(meal.originText), proteinCell, num(protein.low), num(protein.high), num(meal.carbs), num(meal.fat), ""].joined(separator: ";"))
         }
         for entry in weights.sorted(by: { $0.date < $1.date }) {
             lines.append([T("export.weight"), iso.string(from: entry.date), "", "", "", "", "", "", "", "", "", "", String(format: "%.1f", entry.kg)].joined(separator: ";"))
@@ -92,6 +96,9 @@ struct DiaryExport: Transferable {
     }
 
     private static func num(_ value: Double) -> String { String(Int(value.rounded())) }
+
+    /// Schätzwert mit „ca.“ (Gegenprüfung G-15 Fassung d: „ca.“ auch im Export); die Spalten von/bis bleiben als Daten.
+    static func approx(_ cell: String, _ estimate: Bool) -> String { estimate ? T("one.ca", cell) : cell }
     private static func clean(_ text: String) -> String { text.replacingOccurrences(of: ";", with: ",").replacingOccurrences(of: "\n", with: " ") }
 
     static var transferRepresentation: some TransferRepresentation {

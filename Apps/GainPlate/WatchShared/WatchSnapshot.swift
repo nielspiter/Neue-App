@@ -195,43 +195,65 @@ struct WatchEntry: Codable, Equatable, Identifiable {
     }
 }
 
-/// Zahlen für Uhr und Komplikationen: „≈2.100“, „1.800–2.400“. kJ, wenn im Profil gewählt.
+/// Zahlen für Uhr und Komplikationen: „ca. 2.100“ bei Schätzungen, sonst „2.100“ (Entscheidung Niels 2.12.2026: eine
+/// Zahl mit Circa-Hinweis statt einer Spanne). kJ, wenn im Profil gewählt.
 enum WatchFormat {
     static let kJPerKcal = 4.184
     static let poundsPerKg = 2.204_622_621_8
+    /// „ca.“ vor einer geschätzten Zahl (auf der Uhr ohne eigene Übersetzung, in DE und EN verständlich).
+    static let approxPrefix = "ca. "
 
     static func whole(_ value: Double) -> String { value.formatted(.number.precision(.fractionLength(0))) }
 
     static func energy(_ kcal: Double, unit: String) -> Double { unit == "kJ" ? kcal * kJPerKcal : kcal }
 
-    /// Gegessen: Spanne mit „≈“ bei Schätzungen, sonst die gezählte Zahl.
-    static func eaten(_ s: WatchDaySnapshot) -> String {
-        guard s.hasRange else { return whole(energy(s.kcal, unit: s.energyUnit)) }
-        return "≈" + whole(energy(s.kcalLow, unit: s.energyUnit)) + "–" + whole(energy(s.kcalHigh, unit: s.energyUnit))
+    /// Gleiche Rundung wie `ApproxDisplay` in der App (die Uhr hat die Datei nicht): ab 300 kcal auf 50, darunter
+    /// auf 25; Eiweiß auf 5 g.
+    static func roundedKcal(_ kcal: Double) -> Double {
+        let v: Double = max(kcal, 0)
+        let step: Double = v >= 300 ? 50 : 25
+        return (v / step).rounded() * step
     }
 
-    /// Kurz für kleine Flächen: „≈2.100“.
+    static func roundedProtein(_ grams: Double) -> Double {
+        let g: Double = max(grams, 0)
+        return (g / 5).rounded() * 5
+    }
+
+    /// Geschätzte Energie: „ca. 2.100“ (in kJ umgerechnet, wenn gewählt).
+    static func approxEnergy(_ kcal: Double, unit: String) -> String {
+        approxPrefix + whole(energy(roundedKcal(kcal), unit: unit))
+    }
+
+    /// Gegessen: „ca. 2.100“ bei Schätzungen, sonst die gezählte Zahl.
+    static func eaten(_ s: WatchDaySnapshot) -> String {
+        guard s.hasRange else { return whole(energy(s.kcal, unit: s.energyUnit)) }
+        return approxEnergy(s.kcal, unit: s.energyUnit)
+    }
+
+    /// Kurz für kleine Flächen, gleich wie `eaten`.
     static func eatenShort(_ s: WatchDaySnapshot) -> String {
-        (s.hasRange ? "≈" : "") + whole(energy(s.kcal, unit: s.energyUnit))
+        eaten(s)
     }
 
     static func protein(_ s: WatchDaySnapshot) -> String {
         guard s.proteinHasRange else { return whole(s.protein) }
-        return "≈" + whole(s.proteinLow) + "–" + whole(s.proteinHigh)
+        return approxPrefix + whole(roundedProtein(s.protein))
     }
 
     static func remaining(_ s: WatchDaySnapshot) -> String {
-        (s.hasRange ? "≈" : "") + whole(energy(s.remaining, unit: s.energyUnit))
+        guard s.hasRange else { return whole(energy(s.remaining, unit: s.energyUnit)) }
+        return approxEnergy(s.remaining, unit: s.energyUnit)
     }
 
     static func meal(_ m: WatchMeal, unit: String) -> String {
         guard m.hasRange else { return whole(energy(m.kcal, unit: unit)) }
-        return "≈" + whole(energy(m.low, unit: unit)) + "–" + whole(energy(m.high, unit: unit))
+        return approxEnergy(m.kcal, unit: unit)
     }
 
     static func favorite(_ f: WatchFavorite, factor: Double, unit: String) -> String {
         guard f.hasRange else { return whole(energy(f.kcal * factor, unit: unit)) }
-        return "≈" + whole(energy(f.low * factor, unit: unit)) + "–" + whole(energy(f.high * factor, unit: unit))
+        return approxEnergy(f.kcal * factor, unit: unit)
     }
 
     static func mass(_ kg: Double, unit: String) -> String {

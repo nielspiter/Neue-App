@@ -2,8 +2,9 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Ergebnis-Karte nach dem Foto: Bild oben, ehrliche Spanne, Frage nach verstecktem Fett,
-/// änderbare Posten, Ergänzen und neu auswerten, Tipp für mehr.
+/// Ergebnis-Karte nach dem Foto: Bild oben, eine Zahl mit „ca.“ und Circa-Hinweis (Entscheidung Niels 2.12.2026:
+/// eine Zahl mit Circa-Hinweis; früher eine Spanne), die eine Rückfrage, änderbare Posten, Ergänzen und neu auswerten,
+/// Tipp für mehr. Die Spanne wird weiter gerechnet und gespeichert, aber nicht gezeigt.
 struct MealResultView: View {
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
@@ -163,52 +164,28 @@ struct MealResultView: View {
                     TextField(T("result.name"), text: $name)
                         .font(theme.font(.title3, weight: .bold))
                         .multilineTextAlignment(.center)
-                    // Kalorien und Eiweiß gleich gebaut, ohne Punkt (der sah wie ein Regler aus); der echte Regler
-                    // für die Portion steht direkt darunter (Urteil Runde 1, Punkte 1 und 2).
-                    Group {
-                        EstimateRange(
-                            low: range.low, high: range.high, typical: MealEstimate.rounded(scaled.kcal),
-                            caption: T("result.range.caption"), style: .text, format: { "\($0.whole) kcal" }
-                        )
-                        EstimateRange(
-                            low: proteinRange.low, high: proteinRange.high, typical: scaled.protein.rounded(),
-                            caption: T("result.protein.caption"), style: .text, format: { "\($0.whole) g" }
-                        )
-                        // Eiweiß mit eigener Stufe: auf Fotos schwerer zu sehen als die Menge (Modell-Vergleich 30.11.).
-                        proteinLevelRow
-                    }
-                    // Bis zur Antwort blasser: die breite Spanne gilt, solange die Frage offen ist (Prüfer-Bedingung).
-                    .opacity(questionOpen ? 0.5 : 1)
+                    // Eine Zahl mit „ca.“ statt einer Spanne, ohne Stufe hoch/mittel/niedrig (Entscheidung Niels
+                    // 2.12.2026: eine Zahl mit Circa-Hinweis). Die Spanne bleibt intern gespeichert.
+                    approxNumbers
+                        // Bis zur Antwort blasser: die Zahl ist noch grob, solange die Frage offen ist (Prüfer-Bedingung).
+                        .opacity(questionOpen ? 0.5 : 1)
                     if questionOpen {
                         Label(T("q.open.hint"), systemImage: "arrow.down.circle")
                             .font(.footnote).foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
-                    // Die eine Frage steht direkt unter der Spanne, vor der Zahl fürs Tagebuch: Bei „niedrig“ zuerst
-                    // die Frage, nicht eine geratene Zahl (früher nur bei großer Unsicherheit die Fett-Frage hier).
+                    // Die eine Frage steht direkt unter der Zahl: Bei „niedrig“ zuerst die Frage, nicht eine geratene Zahl.
                     questionCard
-                    // Ohne Haken und in normaler Textfarbe: eine unbestätigte Zahl ist kein Messwert (Urteil Astra 2, Punkt 4).
-                    Text(T("result.counted", MealEstimate.rounded(scaled.kcal).whole, scaled.protein.whole))
-                        .font(.subheadline.weight(.semibold))
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    // Grund der Unsicherheit direkt unter den Zahlen, damit er bei großer Schrift nicht unter den Knopf rutscht.
-                    // Die Stufe gilt für die Kalorien; das Eiweiß hat oben seine eigene.
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(T("est6.kcal.level"))
-                            .font(.caption.weight(.semibold))
+                    // Grund der Unsicherheit (ohne Stufe), damit man ihn auf dem Foto nachprüfen kann.
+                    if let reason = confidenceReason {
+                        Text(reason)
+                            .font(.footnote)
                             .foregroundStyle(.secondary)
-                        ConfidenceBadge(shownConfidence, reason: confidenceReason)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    portionCard.id("portion")
-                    if MealEstimate.isWide(low: range.low, high: range.high) {
-                        Label(T("result.wide", Int(MealEstimate.rounded(scaled.kcal))), systemImage: "info.circle")
-                            .font(.footnote).foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
+                    portionCard.id("portion")
                     SourceNote(.estimated)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -422,22 +399,40 @@ struct MealResultView: View {
         .accessibilityAddTraits(on ? .isSelected : [])
     }
 
-    /// Eigene Sicherheit des Eiweißes, sachlich: Stufe und, wenn sie unter der der Kalorien liegt, ein kurzer Grund.
-    private var proteinLevelRow: some View {
-        let level: Confidence = span.proteinShown
-        let weaker: Bool = level.level < span.shown.level
-        return VStack(alignment: .leading, spacing: 2) {
-            Label(T("est6.protein.level", level.title), systemImage: level.systemImage)
-                .font(.footnote.weight(.semibold))
+    /// Angezeigte Zahlen des Ergebnisses: „ca. 650 kcal“ und „ca. 40 g Eiweiß“, gerundet nach `ApproxDisplay`.
+    var resultKcalText: String { ApproxDisplay.kcalText(scaled.kcal) }
+    var resultProteinText: String { ApproxDisplay.proteinText(scaled.protein) }
+
+    /// Sehr grobe Schätzung (Stufe „niedrig“): ein Wort neben der Zahl statt einer Stufe; steht die Frage noch offen,
+    /// übernimmt sie diese Aufgabe.
+    private var showsVeryRough: Bool { ApproxDisplay.isVeryRough(span.shown) && !questionOpen }
+
+    /// Eine Zahl je Wert mit „ca.“ und darunter die ruhige Circa-Zeile (geschätzt, nicht gewogen, ein Viertel bis
+    /// ein Drittel). Keine Spanne, keine Stufe.
+    private var approxNumbers: some View {
+        VStack(spacing: 6) {
+            Text(resultKcalText)
+                .font(theme.font(.largeTitle, weight: .bold))
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .contentTransition(.numericText())
+            Text(resultProteinText)
+                .font(theme.font(.title3, weight: .semibold))
+                .monospacedDigit()
                 .foregroundStyle(.secondary)
-            if weaker {
-                Text(T("est6.protein.weaker"))
-                    .font(.caption)
+            if showsVeryRough {
+                Label(T("one.rough"), systemImage: "exclamationmark.circle")
+                    .font(.footnote.weight(.semibold))
                     .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
             }
+            Text(ApproxDisplay.photoHint)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)
     }
 
@@ -763,8 +758,8 @@ struct MealResultView: View {
 
     private func renderShare() {
         let card = ShareCardView(image: image, title: name.isEmpty ? analysis.mealName : name,
-                                 kcalText: "\(range.low.whole)–\(range.high.whole)",
-                                 proteinText: T("protein.span", proteinRange.low.whole, proteinRange.high.whole), theme: theme)
+                                 kcalText: ApproxDisplay.kcalNumber(scaled.kcal),
+                                 proteinText: ApproxDisplay.gramsText(scaled.protein), theme: theme)
         if let uiImage = ShareImage.render(card) {
             shareImage = Image(uiImage: uiImage)
         }
@@ -893,9 +888,9 @@ struct MealResultView: View {
 struct ShareCardView: View {
     let image: UIImage
     let title: String
-    /// Spanne wie im Ergebnis: auch geteilt wird eine Schätzung nicht zur festen Zahl (Messlatte Nr. 37).
+    /// Eine Zahl mit „ca.“ wie im Ergebnis: auch geteilt wird eine Schätzung nicht zur festen Zahl (Messlatte Nr. 37).
     let kcalText: String
-    /// Eiweiß ebenso als Spanne („38–66 g“).
+    /// Eiweiß ebenso mit „ca.“ („ca. 40 g“).
     let proteinText: String
     let theme: Theme
 

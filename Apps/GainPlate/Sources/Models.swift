@@ -104,7 +104,7 @@ extension Meal {
         return photo != nil ? .photo : .text
     }
 
-    /// Schätzung der KI, die der Nutzer nicht selbst bestätigt hat: wird überall mit Spanne gezeigt.
+    /// Schätzung der KI, die der Nutzer nicht selbst bestätigt hat: wird überall mit „ca.“ gezeigt (Spanne nur intern).
     var isEstimate: Bool { (origin == .photo || origin == .text) && !confirmed }
 
     /// Spanne in kcal; bei sicheren Werten beide Enden gleich.
@@ -114,10 +114,10 @@ extension Meal {
         return MealEstimate.range(kcal: kcal, confidence: Confidence(confidence), mixedDish: false)
     }
 
-    /// „560–940 kcal“ bei einer Schätzung, sonst „750 kcal“.
+    /// „ca. 750 kcal“ bei einer Schätzung, sonst „750 kcal“ (Entscheidung Niels 2.12.2026: eine Zahl mit
+    /// Circa-Hinweis). Die Spanne bleibt gespeichert (`kcalSpan`) und zählt weiter für „erreicht“.
     var kcalText: String {
-        let span = kcalSpan
-        return isEstimate ? T("kcal.span", span.low.whole, span.high.whole) : Units.energyText(kcal)
+        ApproxDisplay.kcalText(kcal, estimate: isEstimate)
     }
 
     /// Spanne des Eiweißes in g, gleiche Regel wie bei den Kalorien; bei sicheren Werten beide Enden gleich.
@@ -134,10 +134,9 @@ extension Meal {
         return span.high > span.low
     }
 
-    /// „38–66 g“ bei einer Schätzung, sonst „52 g“ (für Einzelansicht und Teilen).
+    /// „ca. 50 g“ bei einer Schätzung, sonst „52 g“ (für Einzelansicht und Teilen).
     var proteinText: String {
-        let span = proteinSpan
-        return proteinIsEstimate ? T("protein.span", span.low.whole, span.high.whole) : "\(protein.whole) g"
+        ApproxDisplay.gramsText(protein, estimate: proteinIsEstimate)
     }
 
     /// Sicherheit des geschätzten Eiweißes: die gespeicherte eigene Stufe, nie höher als die der Kalorien; ohne
@@ -149,8 +148,7 @@ extension Meal {
         return own.level <= kcalLevel.level ? own : kcalLevel
     }
 
-    /// Für Zeilen: gleiche Form wie die Kalorien daneben (Prüfung 30.11.), also „38–66 g“ bei einer Schätzung,
-    /// sonst „52 g“. Früher „ca. 52 g“ neben einer kcal-Spanne: das sah genauer aus, als es ist.
+    /// Für Zeilen: gleiche Form wie die Kalorien daneben, also „ca. 50 g“ bei einer Schätzung, sonst „52 g“.
     var proteinCompact: String { proteinText }
 
     /// Kurze Herkunft für Zeilen und Tabelle, z. B. „KI-Schätzung vom Foto · mittel“.
@@ -372,11 +370,21 @@ extension Array where Element == Meal {
         }
     }
 
-    /// Mindestens ein geschätzter Eiweißwert dabei: Eiweiß-Summen mit „≈“ und Spanne zeigen.
+    /// Mindestens ein geschätzter Eiweißwert dabei: Eiweiß-Summen mit „ca.“ zeigen.
     var hasProteinEstimates: Bool { contains(where: \.proteinIsEstimate) }
 
-    /// Mindestens eine unbestätigte KI-Schätzung dabei: Summen werden mit „≈“ und Spanne gezeigt.
+    /// Mindestens eine unbestätigte KI-Schätzung dabei: Summen werden mit „ca.“ gezeigt.
     var hasEstimates: Bool { contains(where: \.isEstimate) }
+
+    /// Summe der Kalorien als Text: mit einer Schätzung darin „ca. 1.850 kcal“ (gerundet), sonst die feste Zahl.
+    var kcalTotalText: String {
+        ApproxDisplay.kcalText(totals.kcal, estimate: hasEstimates)
+    }
+
+    /// Summe des Eiweißes als Text: mit einem geschätzten Eiweißwert darin „ca. 95 g“, sonst die feste Zahl.
+    var proteinTotalText: String {
+        ApproxDisplay.gramsText(totals.protein, estimate: hasProteinEstimates)
+    }
 
     func on(_ day: Date, calendar: Calendar = .current) -> [Meal] {
         filter { calendar.isDate($0.date, inSameDayAs: day) }

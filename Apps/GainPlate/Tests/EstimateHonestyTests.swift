@@ -1,5 +1,6 @@
 import XCTest
 import PhotoCore
+import SwiftData
 @testable import GainPlate
 
 /// Nach dem Modell-Vergleich (G-15 bleibt offen, 30.11.2026): ehrlichere Anzeige statt teurerer KI.
@@ -178,8 +179,24 @@ final class EstimateWordingTests: XCTestCase {
     /// Texte rund um Schätzung, Hilfe und Bezahlseite.
     static let prefixes: [String] = [
         "result.", "q.portion", "q.open", "q.skipped", "q.welcome", "fat.", "scan.", "share.", "detail.", "origin.",
-        "protein.", "kcal.", "help", "pay5.", "paywall.", "est6.", "dec5.mode.", "text.check", "boost.", "kern.consent"
+        "protein.", "kcal.", "help", "pay5.", "paywall.", "est6.", "dec5.mode.", "text.check", "boost.", "kern.consent",
+        "one.", "widgets.", "today.", "diary.", "nextcard."
     ]
+
+    /// Weitere Versprechen, die eine Schätzung nicht halten kann (Messlatte Nr. 38a): „zählt deine Kalorien“ und
+    /// Prozentangaben zur Treffsicherheit (z. B. „90 %“).
+    static let promises: NSRegularExpression = {
+        let pattern = #"(zählt deine kalorien|counts your calories|\d\s?%+|\bprozent\b|\bpercent\b)"#
+        // swiftlint:disable:next force_try
+        return try! NSRegularExpression(pattern: pattern, options: [.caseInsensitive])
+    }()
+
+    static func promiseHits(_ text: String) -> [String] {
+        let range = NSRange(text.startIndex..., in: text)
+        return promises.matches(in: text, range: range).compactMap { match in
+            Range(match.range, in: text).map { String(text[$0]) }
+        }
+    }
 
     static let forbidden: NSRegularExpression = {
         let pattern = #"\b(genau\w*|präzis\w*|exakt\w*|accura\w*|precis\w*|exact\w*)\b"#
@@ -202,6 +219,11 @@ final class EstimateWordingTests: XCTestCase {
         XCTAssertFalse(Self.hits("Precise numbers").isEmpty)
         XCTAssertTrue(Self.hits("ohne Foto ungenauer").isEmpty)
         XCTAssertTrue(Self.hits("Schätzung mit Spanne").isEmpty)
+        XCTAssertFalse(Self.promiseHits("GainPlate zählt deine Kalorien").isEmpty)
+        XCTAssertFalse(Self.promiseHits("90 % treffsicher").isEmpty)
+        XCTAssertFalse(Self.promiseHits("counts your calories").isEmpty)
+        XCTAssertTrue(Self.promiseHits("Kann um etwa ein Viertel bis ein Drittel abweichen.").isEmpty)
+        XCTAssertTrue(Self.promiseHits("%1$@ kcal").isEmpty, "Platzhalter sind keine Prozentangabe")
     }
 
     private func table(_ language: String) throws -> [String: String] {
@@ -217,6 +239,7 @@ final class EstimateWordingTests: XCTestCase {
             XCTAssertFalse(strings.isEmpty, language)
             for (key, value) in strings where Self.prefixes.contains(where: { key.hasPrefix($0) }) {
                 XCTAssertEqual(Self.hits(value), [], "\(language): \(key)")
+                XCTAssertEqual(Self.promiseHits(value), [], "\(language): \(key)")
             }
         }
     }
@@ -230,5 +253,97 @@ final class EstimateWordingTests: XCTestCase {
         let storeTexts = try XCTUnwrap(afterGerman.components(separatedBy: "## Datenschutz-Angaben").first)
         XCTAssertTrue(storeTexts.contains("## English"))
         XCTAssertEqual(Self.hits(storeTexts), [])
+    }
+}
+
+/// Entscheidung Niels 2.12.2026: eine Zahl mit Circa-Hinweis statt einer Spanne. Gegenprüfung G-15 Fassung d:
+/// Rundung ab 300 kcal auf 50, darunter auf 25, Eiweiß auf 5 g; Hinweis „geschätzt, nicht gewogen, ein Viertel bis ein
+/// Drittel“ auf dem Ergebnis; Faktoren bleiben (siehe `testRangeFactorsAreUnchanged`).
+final class ApproxDisplayTests: XCTestCase {
+    func testKcalRoundsTo50From300And25Below() {
+        XCTAssertEqual(ApproxDisplay.kcal(648), 650)
+        XCTAssertEqual(ApproxDisplay.kcal(624), 600)
+        XCTAssertEqual(ApproxDisplay.kcal(626), 650)
+        XCTAssertEqual(ApproxDisplay.kcal(300), 300)
+        XCTAssertEqual(ApproxDisplay.kcal(299), 300)
+        XCTAssertEqual(ApproxDisplay.kcal(280), 275)
+        XCTAssertEqual(ApproxDisplay.kcal(140), 150)
+        XCTAssertEqual(ApproxDisplay.kcal(112), 100)
+        XCTAssertEqual(ApproxDisplay.kcal(0), 0)
+        XCTAssertEqual(ApproxDisplay.kcal(-40), 0)
+    }
+
+    func testProteinRoundsTo5Grams() {
+        XCTAssertEqual(ApproxDisplay.protein(38), 40)
+        XCTAssertEqual(ApproxDisplay.protein(37), 35)
+        XCTAssertEqual(ApproxDisplay.protein(2), 0)
+        XCTAssertEqual(ApproxDisplay.protein(-3), 0)
+    }
+
+    func testResultTextIsOneApproxNumberWithoutRange() {
+        let kcal: String = ApproxDisplay.kcalText(648)
+        let protein: String = ApproxDisplay.proteinText(38)
+        XCTAssertEqual(kcal, T("one.kcal", 650.0.whole))
+        XCTAssertEqual(protein, T("one.protein", 40.0.whole))
+        for text in [kcal, protein] {
+            XCTAssertFalse(text.contains("–"), "keine Spanne: \(text)")
+            XCTAssertFalse(text.contains("≈"), text)
+        }
+        XCTAssertTrue(T("one.kcal", "650").hasPrefix("ca.") || T("one.kcal", "650").hasPrefix("approx."))
+    }
+
+    func testFixedValuesStayWithoutApprox() {
+        XCTAssertEqual(ApproxDisplay.kcalText(643, estimate: false), Units.energyText(643))
+        XCTAssertEqual(ApproxDisplay.gramsText(37, estimate: false), "37 g")
+        XCTAssertEqual(ApproxDisplay.gramsText(37, estimate: true), T("one.g", 35.0.whole))
+    }
+
+    @MainActor
+    func testPhotoMealShowsCaButConfirmedMealDoesNot() throws {
+        let container = try ModelContainer(for: Meal.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let ctx = container.mainContext
+        let photo = Meal(name: "Pasta", kcal: 740, protein: 38, confidence: "medium", origin: .photo,
+                         kcalLow: 570, kcalHigh: 910, proteinLow: 26, proteinHigh: 46)
+        let package = Meal(name: "Skyr", kcal: 260, protein: 24, confidence: "high", origin: .package)
+        ctx.insert(photo); ctx.insert(package)
+        XCTAssertEqual(photo.kcalText, T("one.kcal", 750.0.whole))
+        XCTAssertEqual(photo.proteinText, T("one.g", 40.0.whole))
+        XCTAssertEqual(package.kcalText, Units.energyText(260))
+        // Spanne bleibt gespeichert (keine Datenänderung), nur die Anzeige ist eine Zahl.
+        XCTAssertEqual(photo.kcalSpan.low, 570)
+        XCTAssertEqual(photo.kcalSpan.high, 910)
+        // Tagessumme mit einer Schätzung: „ca.“; ohne: feste Zahl.
+        XCTAssertEqual([photo, package].kcalTotalText, T("one.kcal", 1000.0.whole))
+        XCTAssertEqual([package].kcalTotalText, Units.energyText(260))
+        // Bestätigt: ohne „ca.“.
+        photo.confirmed = true
+        XCTAssertEqual(photo.kcalText, Units.energyText(740))
+        XCTAssertEqual([photo, package].kcalTotalText, Units.energyText(1000))
+    }
+
+    func testResultHintNamesPhotoNotWeighedAndQuarterToThird() {
+        let de: [String: String] = Self.table("de")
+        let en: [String: String] = Self.table("en")
+        let hintDE: String = de["one.hint"] ?? ""
+        let hintEN: String = en["one.hint"] ?? ""
+        XCTAssertTrue(hintDE.contains("Foto") && hintDE.contains("nicht gewogen") && hintDE.contains("Viertel")
+                      && hintDE.contains("Drittel"), hintDE)
+        XCTAssertTrue(hintEN.contains("photo") && hintEN.contains("not weighed") && hintEN.contains("quarter")
+                      && hintEN.contains("third"), hintEN)
+        XCTAssertEqual(de["one.rough"], "Sehr grobe Schätzung")
+        XCTAssertEqual(en["one.rough"], "Very rough estimate")
+    }
+
+    func testVeryRoughOnlyAtLowLevel() {
+        XCTAssertTrue(ApproxDisplay.isVeryRough(.low))
+        XCTAssertFalse(ApproxDisplay.isVeryRough(.medium))
+        XCTAssertFalse(ApproxDisplay.isVeryRough(.high))
+    }
+
+    private static func table(_ language: String) -> [String: String] {
+        guard let url = Bundle.main.url(forResource: "Localizable", withExtension: "strings",
+                                        subdirectory: nil, localization: language),
+              let dict = NSDictionary(contentsOf: url) as? [String: String] else { return [:] }
+        return dict
     }
 }

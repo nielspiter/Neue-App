@@ -2,6 +2,8 @@
 
 Stand: 2026-11-28 (Runde 1) · Messlatte-Fassung: 1.2 · Punktzahl: **87 von 100** nach Code (vorher 57,9); 4 Sperrpunkte noch nicht voll belegt (A3, A4, A12, A19), deshalb nicht bereit zum Einreichen
 
+> **Entscheidung Niels 2.12.2026: eine Zahl mit Circa-Hinweis.** Das Foto-Ergebnis zeigt eine Zahl mit „ca.“ (z. B. „ca. 650 kcal“, „ca. 40 g Eiweiß“; ab 300 kcal auf 50, darunter auf 25, Eiweiß auf 5 g gerundet), keine Spanne und keine Stufe hoch/mittel/niedrig, dazu die Zeile „Aus dem Foto geschätzt, nicht gewogen. Kann um etwa ein Viertel bis ein Drittel abweichen.“ Bei Stufe „niedrig“ steht „Sehr grobe Schätzung“ oder die Rückfrage. Tagebuch, Tagessumme, Heute, Woche, Export, Widget und Uhr zeigen Schätzungen mit „ca.“, bestätigte und feste Werte ohne. Die Spanne wird weiter gerechnet und gespeichert (`kcalLow` … `proteinHigh`), nur nicht mehr gezeigt; Faktoren unverändert. Ersetzt den Plan G-15-E (Entwurf mit Spanne). Ältere Einträge unten, die eine Spanne in der Anzeige nennen, sind Verlauf.
+
 ## Geprüft (unabhängige Gegenprüfung)
 
 Prüfer: Strang „Apps unabhängig gegenprüfen“ · 2026-11-29 · **Fassung 3.2** · Code-Stand: Sammelzweig mit `fdbd788` (App-Code `4c9302f`, 28.11. 23:23 UTC) · 10 Bildschirmfotos, 7 neuer als der Code (23:53 UTC); Fragebogen, Tagebuch und Profil sind von 19:40 UTC und belegen diese Runde nicht
@@ -382,7 +384,7 @@ Stand 2026-11-28, Code-Stand Zweig `claude/project-thread-rszyxa`. Alle frühere
 | Teil | Festlegung |
 | --- | --- |
 | Erkennbar | Welche Speisen auf dem Teller liegen, grobe Portionsgröße im Verhältnis zum Teller, ob es ein gemischtes Gericht ist. Nicht erkennbar: Öl, Butter, Zucker in der Soße, Füllungen, genaues Gewicht, Getränke im undurchsichtigen Glas. |
-| Schluss | Eine Kalorien- und Eiweiß-**Spanne** mit Sicherheitsstufe, Nachfrage nach verstecktem Fett. Nie: eine genaue Zahl als Tatsache, ein Urteil über den Menschen, eine Abnehm-Empfehlung. |
+| Schluss | Eine Kalorien- und Eiweiß-Zahl mit „ca.“ und Circa-Hinweis (Entscheidung Niels 2.12.2026: eine Zahl mit Circa-Hinweis; vorher Spanne mit Sicherheitsstufe; die Spanne bleibt intern für die Messung), Nachfrage nach verstecktem Fett. Nie: eine genaue Zahl als Tatsache, ein Urteil über den Menschen, eine Abnehm-Empfehlung. |
 | Sperrfehler | (1) Kein Essen, aber Kalorien eingetragen (Laptop, leerer Teller). Speisenmodelle (Plastikessen), Auslagen, Schaufenster und rohe Lebensmittel dürfen erkannt werden, aber nie mit Sicherheit „hoch“; bei Rohem zusätzlich der Hinweis „roh, keine fertige Mahlzeit“ (Regel des Prüfers 30.11.). (2) Sicherheitsstufe „hoch“ bei dunklem oder verwackeltem Foto. (3) Spanne, die den echten Wert bei einem einfachen Teller um mehr als die Hälfte verfehlt. |
 | Zielwert | Fallen: 0 Fehleinträge. Bei echten Tellern liegt der Referenzwert in 7 von 10 Fällen in der Spanne (Referenz legt der Test-Strang fest, nicht dieser Strang). „Nicht beurteilbar“ bei unklaren Fotos zählt als richtig. Heute gemessen: nur die Fallen und Wiederholbarkeit (`qa/testfotos/faelle.json`, 20 Fälle Entwicklungs-Satz); Freigabe-Satz fehlt. |
 

@@ -127,7 +127,8 @@ final class CareStateTests: XCTestCase {
         let estimated = GainWidgetValues(target: 2850, eaten: 1500, low: 1200, high: 1800, hasEstimates: true,
                                          protein: 60, proteinTarget: 140)
         let normal = CareRules.siriAnswer(values: estimated, state: .normal)
-        XCTAssertEqual(normal, T("care9.siri.open", T("care9.siri.span", 1200.0.whole, 1800.0.whole), 2850.0.whole))
+        // Eine Zahl mit „etwa“ statt einer Spanne (Entscheidung Niels 2.12.2026): 1.500 gerundet auf 50.
+        XCTAssertEqual(normal, T("care9.siri.open", T("one.siri", 1500.0.whole), 2850.0.whole))
         XCTAssertEqual(CareRules.siriAnswer(values: nil, state: .normal), T("care9.siri.empty"))
         XCTAssertNotEqual(T("care9.rem.dinner.gentle"), "care9.rem.dinner.gentle")
         XCTAssertEqual(CareRules.reminderKey(.dinner, state: .littleAppetite), "care9.rem.dinner.gentle")
