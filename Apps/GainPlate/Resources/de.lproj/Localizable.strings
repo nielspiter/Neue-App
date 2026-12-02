@@ -3055,6 +3055,8 @@
 
 /* Eine Zahl mit Circa-Hinweis (Entscheidung Niels 2.12.2026, Gegenprüfung G-15 Fassung d) */
 "one.ca" = "ca. %@";
+"today.kcalEaten" = "kcal";
+"one.ca.word" = "ca.";
 "one.kcal" = "ca. %@ kcal";
 "one.g" = "ca. %@ g";
 "one.protein" = "ca. %@ g Eiweiß";

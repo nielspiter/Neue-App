@@ -237,7 +237,8 @@ struct PlanScreen: View {
             .chartYAxis(.hidden)
             .frame(height: 90)
             .accessibilityLabel(T("plan3.head.week.a11y", week.total.whole))
-            if !(plan.trainingWeekdays ?? []).isEmpty && (plan.trainingExtraKcal ?? 0) > 0 {
+            // Nur, wenn diese Woche wirklich dunklere Säulen hat (im Programm je Wochentag gibt es keinen Zuschlag).
+            if days.contains(where: { plan.isTrainingDay($0.date) }) {
                 Text(T("plan3.head.week.training")).font(GPText.caption.font).foregroundStyle(.secondary)
             }
             Button {
