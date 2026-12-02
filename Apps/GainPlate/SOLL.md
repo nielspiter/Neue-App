@@ -766,6 +766,12 @@ Einzeländerungen in `docs/qualitaet/gegenlesen/leitfaden-premium-1.md` Teil E. 
 - Stufe C: Druckreaktion ≤ 0,1 s, Dauern 0,12/0,18/0,28 s, Haptik nur Auswahl/Erfolg/Fehler.
 - Signatur-Moment: Teller-Etikett (Foto groß, gezählter Wert, Spanne, Grund, „Portion ändern“; wandert beim Speichern ins Tagebuch).
 - Abnahme: 30 Ja/Nein-Fragen, Sperrpunkte 4, 6, 7, 8, 29. Niels' Vorgabe: kein 1:1 Apple, eigenes Premium-Design, nichts kürzen.
+- Stand 2.12.2026 (Zweig gp-design, Stufe B gebaut, CI ausstehend): `Theme.premium` mit dunklerem Orange 0xD2430C (weiße
+  Schrift 4,6:1), ruhige Menüleiste, ruhige Bezahlseite; Regeln an einer Stelle in `Sources/Design/GPStyle.swift`
+  (Nährwert-Farben kcal Schiefer, Eiweiß Beere, Kohlenhydrate Salbei, Fett Veilchen; vier Textrollen; Raster 16/8/12/24;
+  Radien 16/12/8; Auswahl dunkel statt Orange) mit `DesignSystemTests`. Angewandt auf Heute, Ergebnis, Tagebuch,
+  Eintragen, Fortschritt, Plan, Premium. Offen: Kern-Wunsch „Premium“-Wort unter dem Foto-Knopf der ruhigen Leiste;
+  `docs/VARIANTEN.md` Zeile GainPlate nachtragen (quiet, calm, calm, solid, default).
 
 ## Schutzfälle (G-14)
 

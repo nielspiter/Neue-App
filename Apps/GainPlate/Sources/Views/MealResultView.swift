@@ -177,7 +177,7 @@ struct MealResultView: View {
         ScrollView {
             // Reihenfolge (Urteil Aufgaben-1, Abschnitt 6): Status und Ziel, was erkannt wurde, die eine Zahl mit „ca.“,
             // Menge, Fett, dann die eine Aktion unten. Das Foto ist klein, damit Menge und Fettfrage ohne Rollen sichtbar sind.
-            VStack(spacing: 16) {
+            VStack(spacing: GPSpace.outer) {
                 topBar
                 draftHeader
                 if saved {
@@ -188,8 +188,8 @@ struct MealResultView: View {
                     draftBody
                 }
             }
-            .padding(.horizontal, 20)
-            .padding(.bottom, 32)
+            .padding(.horizontal, GPSpace.outer)
+            .padding(.bottom, GPSpace.section)
         }
         .safeAreaInset(edge: .bottom) { actions }
         .onChange(of: portionFocus) { _, _ in
@@ -213,7 +213,7 @@ struct MealResultView: View {
                     }
                     if questionOpen {
                         Label(T("q.open.hint"), systemImage: "arrow.down.circle")
-                            .font(.footnote).foregroundStyle(.secondary)
+                            .font(GPText.caption.font).foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
@@ -224,7 +224,7 @@ struct MealResultView: View {
                     // Grund der Unsicherheit (ohne Stufe), damit man ihn auf dem Foto nachprüfen kann.
                     if let reason = confidenceReason {
                         Text(reason)
-                            .font(.footnote)
+                            .font(GPText.caption.font)
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -247,12 +247,12 @@ struct MealResultView: View {
     /// Buchungsbeleg: Platz, Anteil und Wert (mit „ca.“, Messlatte 38a), Herkunft „Foto-Schätzung, eingetragen“.
     /// Änderungen nur über „Eintrag berichtigen“ (öffnet den Eintrag im Tagebuch), keine aktiven Entwurfsregler mehr.
     private var receiptCard: some View {
-        Card {
+        Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 10) {
                 Label(savedSlotName.isEmpty ? T("astra1.result.logged") : T("astra2.res.receipt.title", savedSlotName),
                       systemImage: "checkmark.circle.fill")
-                    .font(.headline)
-                    .foregroundStyle(theme.accent)
+                    .font(GPText.section.font)
+                    .foregroundStyle(.primary)
                     .fixedSize(horizontal: false, vertical: true)
                 LabeledContent(T("astra2.res.receipt.slot"), value: savedTargetText)
                 LabeledContent(T("astra2.res.receipt.share"), value: ResultWording.shareText(eaten: eaten, portion: portion))
@@ -261,7 +261,7 @@ struct MealResultView: View {
                         .monospacedDigit()
                 }
                 Text(ResultWording.bookedOrigin)
-                    .font(.footnote)
+                    .font(GPText.caption.font)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 if let id = savedIDs.first {
@@ -272,11 +272,11 @@ struct MealResultView: View {
                         Label(T("astra2.res.receipt.fix"), systemImage: "pencil")
                             .frame(minHeight: 44)
                     }
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(theme.accent)
+                    .font(GPText.section.font)
+                    .foregroundStyle(.primary)
                 }
             }
-            .font(.subheadline)
+            .font(GPText.body.font)
         }
     }
 
@@ -326,17 +326,17 @@ struct MealResultView: View {
                 .resizable()
                 .scaledToFill()
                 .frame(width: side, height: side)
-                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: GPRadius.control, style: .continuous))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 6) {
                 statusLabel
                 if saved {
                     Text(name.isEmpty ? analysis.mealName : name)
-                        .font(theme.font(.title3, weight: .bold))
+                        .font(GPText.title.font)
                         .lineLimit(3)
                 } else {
                     TextField(T("result.name"), text: $name, axis: .vertical)
-                        .font(theme.font(.title3, weight: .bold))
+                        .font(GPText.title.font)
                         .lineLimit(1...3)
                 }
             }
@@ -350,7 +350,7 @@ struct MealResultView: View {
         let symbol: String = saved ? "checkmark.circle.fill" : "square.dashed"
         return Label(text, systemImage: symbol)
             .font(.footnote.weight(.semibold))
-            .foregroundStyle(saved ? AnyShapeStyle(theme.accent) : AnyShapeStyle(.secondary))
+            .foregroundStyle(saved ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityElement(children: .combine)
     }
@@ -384,20 +384,20 @@ struct MealResultView: View {
     /// „So viel haben wir angenommen“ und „Wie groß war die Portion?“: klein, mittel (wie angenommen), groß, weiß nicht.
     /// Nur Alltagswissen als Antwort, nie Gramm oder kcal (Prüfer-Bedingung). Die Antwort setzt den Portionsregler.
     private var portionQuestionCard: some View {
-        Card {
+        Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 10) {
                 if !includedItems.isEmpty {
-                    Text(T("q.portion.assumed")).font(.system(.subheadline, weight: .semibold))
+                    Text(T("q.portion.assumed")).font(GPText.section.font)
                     ForEach(Array(includedItems.enumerated()), id: \.offset) { _, item in
                         Text(assumedLine(item))
-                            .font(.subheadline)
+                            .font(GPText.body.font)
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }
                 HStack(spacing: 8) {
-                    Image(systemName: "fork.knife").foregroundStyle(theme.accent)
-                    Text(T("q.portion.title")).font(.system(.subheadline, weight: .semibold))
+                    Image(systemName: "fork.knife").foregroundStyle(.secondary)
+                    Text(T("q.portion.title")).font(GPText.section.font)
                 }
                 HStack(spacing: 8) {
                     ForEach(PortionAnswer.allCases) { option in
@@ -411,19 +411,15 @@ struct MealResultView: View {
                             }
                         } label: {
                             VStack(spacing: 2) {
-                                Text(option.title).font(.system(.subheadline, weight: .semibold))
+                                Text(option.title).font(GPText.section.font)
                                     .lineLimit(1).minimumScaleFactor(0.7)
                                 Text(option.subtitle)
-                                    .font(.caption2)
+                                    .font(GPText.caption.font)
                                     .lineLimit(1).minimumScaleFactor(0.7)
                                     .opacity(0.8)
                             }
                             .frame(maxWidth: .infinity, minHeight: 48)
-                            .foregroundStyle(on ? theme.onAccent : Color.primary)
-                            .background(
-                                on ? AnyShapeStyle(theme.gradient) : AnyShapeStyle(Color.secondary.opacity(0.12)),
-                                in: Capsule()
-                            )
+                            .gpChoice(on)
                         }
                         .buttonStyle(.plain)
                         .accessibilityAddTraits(on ? .isSelected : [])
@@ -440,7 +436,7 @@ struct MealResultView: View {
             unknownToggle
             if questionState == .skipped, let text = ResultWording.assumption(for: question) {
                 Text(text)
-                    .font(.footnote)
+                    .font(GPText.caption.font)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -461,8 +457,8 @@ struct MealResultView: View {
             }
         } label: {
             Label(T("fat.unknown"), systemImage: on ? "checkmark.circle.fill" : "circle")
-                .font(.subheadline)
-                .foregroundStyle(on ? AnyShapeStyle(theme.accent) : AnyShapeStyle(.secondary))
+                .font(GPText.body.font)
+                .foregroundStyle(on ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 .contentShape(Rectangle())
         }
@@ -473,14 +469,14 @@ struct MealResultView: View {
     /// „Wie groß war der Teller oder die Schüssel?“ (Rezept-Fassung 6): wenn die Größe auf dem Foto nicht zu sehen ist.
     /// Antwort nur aus Alltagswissen (klein, normal, groß), nie Gramm oder kcal. Sie setzt den Portionsregler.
     private var plateQuestionCard: some View {
-        Card {
+        Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 8) {
-                    Image(systemName: "circle.circle").foregroundStyle(theme.accent)
-                    Text(T("est6.plate.title")).font(.system(.subheadline, weight: .semibold))
+                    Image(systemName: "circle.circle").foregroundStyle(.secondary)
+                    Text(T("est6.plate.title")).font(GPText.section.font)
                 }
                 Text(T("est6.plate.hint"))
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(GPText.caption.font).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 8) {
                     ForEach(PlateSizeAnswer.allCases) { option in
@@ -503,19 +499,15 @@ struct MealResultView: View {
             }
         } label: {
             VStack(spacing: 2) {
-                Text(option.title).font(.system(.subheadline, weight: .semibold))
+                Text(option.title).font(GPText.section.font)
                     .lineLimit(1).minimumScaleFactor(0.7)
                 Text(option.subtitle)
-                    .font(.caption2)
+                    .font(GPText.caption.font)
                     .lineLimit(1).minimumScaleFactor(0.7)
                     .opacity(0.8)
             }
             .frame(maxWidth: .infinity, minHeight: 48)
-            .foregroundStyle(on ? theme.onAccent : Color.primary)
-            .background(
-                on ? AnyShapeStyle(theme.gradient) : AnyShapeStyle(Color.secondary.opacity(0.12)),
-                in: Capsule()
-            )
+            .gpChoice(on)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(on ? .isSelected : [])
@@ -535,13 +527,13 @@ struct MealResultView: View {
         VStack(spacing: 6) {
             // Hauptzeile bezogen auf den gewählten Anteil (Gegenlesen Aufgaben-2, 4): „Für deine gewählte Hälfte:“.
             Text(ResultWording.prefix(eaten: eaten, portion: portion) + ":")
-                .font(.subheadline.weight(.semibold))
+                .font(GPText.section.font)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
+            // Die eine große Kennzahl des Bildschirms (Leitfaden: Kennzahl 32 halbfett, wächst mit der Schrift).
             Text(resultKcalText)
-                .font(theme.font(.largeTitle, weight: .bold))
-                .monospacedDigit()
+                .textRole(.figure)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
                 .contentTransition(.numericText())
@@ -551,7 +543,7 @@ struct MealResultView: View {
                     .foregroundStyle(.secondary)
             }
             Text(ApproxDisplay.photoHint)
-                .font(.footnote)
+                .font(GPText.caption.font)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
@@ -564,14 +556,14 @@ struct MealResultView: View {
 
     /// „War Öl, Butter oder Soße dabei?“ – das größte Loch jeder Foto-Schätzung (Messlatte B1.1).
     private var fatCard: some View {
-        Card {
+        Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 8) {
-                    Image(systemName: "drop.fill").foregroundStyle(theme.accent)
-                    Text(T("fat.question")).font(.system(.subheadline, weight: .semibold))
+                    Image(systemName: "drop.fill").foregroundStyle(.secondary)
+                    Text(T("fat.question")).font(GPText.section.font)
                 }
                 Text(analysis.hiddenFat == "likely" ? T("fat.hint.likely") : T("fat.hint"))
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(GPText.caption.font).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 8) {
                     ForEach(HiddenFat.allCases) { option in
@@ -584,13 +576,9 @@ struct MealResultView: View {
                             }
                         } label: {
                             // Ohne Zuschlag an der Taste (Gegenlesen Aufgaben-2, 4): nur die eine Hauptzahl ändert sich.
-                            Text(option.title).font(.system(.subheadline, weight: .semibold))
+                            Text(option.title).font(GPText.section.font)
                             .frame(maxWidth: .infinity, minHeight: 48)
-                            .foregroundStyle(on ? theme.onAccent : Color.primary)
-                            .background(
-                                on ? AnyShapeStyle(theme.gradient) : AnyShapeStyle(Color.secondary.opacity(0.12)),
-                                in: Capsule()
-                            )
+                            .gpChoice(on)
                         }
                         .buttonStyle(.plain)
                         .accessibilityAddTraits(on ? .isSelected : [])
@@ -603,32 +591,33 @@ struct MealResultView: View {
     }
 
     private var macroChips: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: GPSpace.tight) {
             // Eiweiß in der Nährwertzeile statt als zweite große Zahl (Gegenlesen Aufgaben-2, 4); alle mit „ca.“.
-            StatTile(value: ApproxDisplay.gramsText(scaled.protein), label: T("macro.protein"), systemImage: "bolt.heart.fill")
-            StatTile(value: ApproxDisplay.gramsText(scaled.carbs), label: T("macro.carbs"), systemImage: "leaf.fill")
-            StatTile(value: ApproxDisplay.gramsText(scaled.fat), label: T("macro.fat"), systemImage: "drop.fill")
+            // Feste Nährwert-Farben als Punkt (GPNutrient), Wert neutral.
+            GPMacroTile(nutrient: .protein, value: ApproxDisplay.gramsText(scaled.protein))
+            GPMacroTile(nutrient: .carbs, value: ApproxDisplay.gramsText(scaled.carbs))
+            GPMacroTile(nutrient: .fat, value: ApproxDisplay.gramsText(scaled.fat))
         }
     }
 
     /// Portion als Vielfaches der fotografierten Menge („1½ ×“) statt Prozent, mit Rastpunkten bei ½, 1, 1½ und 2
     /// (Urteil Astra 2, Punkt 4). Eine geänderte Menge bleibt eine Schätzung: Gespeichert wird sie wie jede Foto-Schätzung.
     private var portionCard: some View {
-        Card {
+        Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
-                    Text(T("result.portion")).font(.system(.subheadline, weight: .semibold))
+                    Text(T("result.portion")).font(GPText.section.font)
                     Spacer()
                     Text(PortionScale.label(portion))
-                        .font(.headline.monospacedDigit())
-                        .foregroundStyle(theme.accent)
+                        .font(GPText.section.font.monospacedDigit())
+                        .foregroundStyle(.primary)
                 }
                 Slider(value: $portion, in: PortionScale.range, step: PortionScale.step, onEditingChanged: { editing in
                     // Beim Loslassen in der Nähe eines Rastpunkts genau darauf einrasten.
                     if !editing { portion = PortionScale.snapped(portion) }
                     Haptics.tick()
                 })
-                .tint(theme.accent)
+                .tint(Color.primary)
                 .accessibilityLabel(T("result.portion"))
                 .accessibilityValue(T("result.portion.of", PortionScale.label(portion)))
                 HStack(spacing: 8) {
@@ -639,15 +628,11 @@ struct MealResultView: View {
                             withAnimation(.snappy) { portion = detent }
                         } label: {
                             Text(PortionScale.label(detent))
-                                .font(.subheadline.weight(.semibold).monospacedDigit())
+                                .font(GPText.section.font.monospacedDigit())
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.6)
                                 .frame(maxWidth: .infinity, minHeight: 44)
-                                .foregroundStyle(on ? theme.onAccent : Color.primary)
-                                .background(
-                                    on ? AnyShapeStyle(theme.accent) : AnyShapeStyle(Color.secondary.opacity(0.12)),
-                                    in: Capsule()
-                                )
+                                .gpChoice(on)
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel(T("result.portion.of", PortionScale.label(detent)))
@@ -655,9 +640,9 @@ struct MealResultView: View {
                     }
                 }
                 Text(T("result.portion.of", PortionScale.label(portion)))
-                    .font(.subheadline)
+                    .font(GPText.body.font)
                     .fixedSize(horizontal: false, vertical: true)
-                Text(T("result.portion.hint")).font(.caption).foregroundStyle(.secondary)
+                Text(T("result.portion.hint")).font(GPText.caption.font).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 if abs(portion - 1) >= 0.01 {
                     Button {
@@ -667,23 +652,23 @@ struct MealResultView: View {
                         Label(T("result.portion.reset"), systemImage: "arrow.uturn.backward")
                             .frame(minHeight: 44)
                     }
-                    .font(.system(.subheadline, weight: .semibold))
-                    .foregroundStyle(theme.accent)
+                    .font(GPText.section.font)
+                    .foregroundStyle(.primary)
                 }
             }
         }
     }
 
     private var tipCard: some View {
-        Card {
+        Card(padding: GPSpace.outer) {
             HStack(alignment: .top, spacing: 12) {
-                Image(systemName: "lightbulb.fill")
-                    .foregroundStyle(theme.onAccent)
+                Image(systemName: "lightbulb")
+                    .foregroundStyle(.secondary)
                     .frame(width: 36, height: 36)
-                    .background(theme.gradient, in: Circle())
+                    .background(Color(uiColor: .tertiarySystemFill), in: Circle())
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(T("result.tip")).font(.caption.weight(.semibold)).foregroundStyle(theme.accent)
-                    Text(analysis.gainTip).font(.system(.subheadline))
+                    Text(T("result.tip")).font(GPText.caption.font).foregroundStyle(.secondary)
+                    Text(analysis.gainTip).font(GPText.body.font)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -697,11 +682,11 @@ struct MealResultView: View {
 
     /// Feste Zugaben zum Teller, mit einem Tipp dazu; die Schätzung des Fotos bleibt unverändert.
     private var boostCard: some View {
-        Card {
+        Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 10) {
-                Label(T("boost.title"), systemImage: "plus.circle.fill")
-                    .font(.system(.subheadline, weight: .semibold))
-                    .foregroundStyle(theme.accent)
+                Label(T("boost.title"), systemImage: "plus.circle")
+                    .font(GPText.section.font)
+                    .foregroundStyle(.primary)
                 ForEach(boostOptions) { boost in
                     let on = boosts.contains(boost.id)
                     Button {
@@ -710,17 +695,17 @@ struct MealResultView: View {
                     } label: {
                         HStack {
                             Image(systemName: on ? "checkmark.circle.fill" : "circle")
-                                .foregroundStyle(on ? AnyShapeStyle(theme.accent) : AnyShapeStyle(.secondary))
+                                .foregroundStyle(on ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
                             Text(boost.name).foregroundStyle(.primary)
                             Spacer()
-                            Text("+\(boost.kcal.whole) kcal").font(.subheadline.monospacedDigit()).foregroundStyle(.secondary)
+                            Text("+\(boost.kcal.whole) kcal").font(GPText.body.font.monospacedDigit()).foregroundStyle(.secondary)
                         }
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(on ? .isSelected : [])
                 }
-                Text(T("boost.note")).font(.caption).foregroundStyle(.secondary)
+                Text(T("boost.note")).font(GPText.caption.font).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -728,12 +713,12 @@ struct MealResultView: View {
 
     /// Erkannte Posten: abwählen, was nicht gegessen wurde; Rest ergänzen und neu auswerten lassen.
     private var itemsCard: some View {
-        Card {
+        Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
-                    Text(T("result.items")).font(.system(.subheadline, weight: .semibold))
+                    Text(T("result.items")).font(GPText.section.font)
                     Spacer()
-                    Text(T("result.items.hint")).font(.caption).foregroundStyle(.secondary)
+                    Text(T("result.items.hint")).font(GPText.caption.font).foregroundStyle(.secondary)
                 }
                 ForEach(Array(analysis.items.enumerated()), id: \.offset) { index, item in
                     let on = !excluded.contains(index)
@@ -743,17 +728,17 @@ struct MealResultView: View {
                     } label: {
                         HStack(alignment: .top, spacing: 10) {
                             Image(systemName: on ? "checkmark.circle.fill" : "circle")
-                                .foregroundStyle(on ? theme.accent : .secondary)
+                                .foregroundStyle(on ? Color.primary : Color.secondary)
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(item.name).font(.subheadline)
+                                Text(item.name).font(GPText.body.font)
                                     .strikethrough(!on)
                                     .fixedSize(horizontal: false, vertical: true)
-                                Text("\((item.grams * amount).whole) g").font(.caption).foregroundStyle(.secondary)
+                                Text("\((item.grams * amount).whole) g").font(GPText.caption.font).foregroundStyle(.secondary)
                             }
                             Spacer()
                             if showsNumbers {
                                 Text("\((item.kcal * amount).whole) kcal")
-                                    .font(.subheadline.monospacedDigit())
+                                    .font(GPText.body.font.monospacedDigit())
                                     .foregroundStyle(on ? .primary : .secondary)
                             }
                         }
@@ -769,8 +754,8 @@ struct MealResultView: View {
                     } label: {
                         Label(T("correct.open"), systemImage: "pencil.and.list.clipboard")
                     }
-                    .font(.system(.subheadline, weight: .semibold))
-                    .foregroundStyle(theme.accent)
+                    .font(GPText.section.font)
+                    .foregroundStyle(.primary)
                 }
             }
         }
@@ -781,7 +766,7 @@ struct MealResultView: View {
             if askReminder {
                 VStack(alignment: .leading, spacing: 10) {
                     Label(T("rem.ask"), systemImage: "bell.badge")
-                        .font(.subheadline.weight(.semibold))
+                        .font(GPText.section.font)
                         .fixedSize(horizontal: false, vertical: true)
                     HStack(spacing: 10) {
                         Button(T("rem.ask.no")) {
@@ -822,8 +807,8 @@ struct MealResultView: View {
             }
             }
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 10)
+        .padding(.horizontal, GPSpace.outer)
+        .padding(.vertical, GPSpace.row)
         // Fester Fuß wächst bei großer Schrift nur begrenzt mit, damit er den Inhalt nicht verdeckt.
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .background(.bar)
@@ -837,8 +822,8 @@ struct MealResultView: View {
     private var eatenRow: some View {
         let small: Bool = isSmallEstimate
         let title: String = small ? T("rob.small.title") : T("astra1.result.eatenTitle")
-        let titleFont: Font = small ? Font.subheadline.weight(.semibold) : Font.footnote.weight(.semibold)
-        let fill: Color = small ? theme.accent.opacity(0.08) : Color.clear
+        let titleFont: Font = small ? GPText.section.font : GPText.caption.font
+        let fill: Color = small ? Color.cardBackground : Color.clear
         return VStack(alignment: .leading, spacing: 6) {
             Text(title).font(titleFont)
                 .foregroundStyle(small ? AnyShapeStyle(Color.primary) : AnyShapeStyle(.secondary))
@@ -846,7 +831,7 @@ struct MealResultView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             if small {
                 Text(T("rob.small.hint"))
-                    .font(.footnote)
+                    .font(GPText.caption.font)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -856,8 +841,8 @@ struct MealResultView: View {
                 smallPlateButton
             }
         }
-        .padding(small ? 12 : 0)
-        .background(fill, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .padding(small ? GPSpace.row : 0)
+        .background(fill, in: RoundedRectangle(cornerRadius: GPRadius.card, style: .continuous))
     }
 
     /// Ganzer servierter Teller laut Foto (Portion 1 ×, alles gegessen, ohne Fett-Antwort): Bezug für „klein“.
@@ -879,15 +864,11 @@ struct MealResultView: View {
             withAnimation(.snappy) { portion = SmallPortionRow.toggledPortion(portion) }
         } label: {
             Label(label, systemImage: on ? "checkmark.circle.fill" : "circle.circle")
-                .font(.subheadline.weight(.semibold))
+                .font(GPText.section.font)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
                 .frame(maxWidth: .infinity, minHeight: 44)
-                .foregroundStyle(on ? Color(uiColor: .systemBackground) : Color.primary)
-                .background(
-                    on ? AnyShapeStyle(Color.primary) : AnyShapeStyle(Color.secondary.opacity(0.12)),
-                    in: Capsule()
-                )
+                .gpChoice(on)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(on ? .isSelected : [])
@@ -904,15 +885,11 @@ struct MealResultView: View {
                         if option == .custom { portionFocus += 1 }
                     } label: {
                         Text(option.title)
-                            .font(.subheadline.weight(.semibold))
+                            .font(GPText.section.font)
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
                             .frame(maxWidth: .infinity, minHeight: 44)
-                            .foregroundStyle(on ? Color(uiColor: .systemBackground) : Color.primary)
-                            .background(
-                                on ? AnyShapeStyle(Color.primary) : AnyShapeStyle(Color.secondary.opacity(0.12)),
-                                in: Capsule()
-                            )
+                            .gpChoice(on)
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(on ? .isSelected : [])
@@ -1094,12 +1071,12 @@ struct ShareCardView: View {
                 VStack {
                     Text(kcalText).font(.system(size: 34, weight: .heavy, design: theme.fontDesign))
                         .minimumScaleFactor(0.6).lineLimit(1)
-                    Text(T("share.kcalEstimated")).font(.caption.weight(.semibold))
+                    Text(T("share.kcalEstimated")).font(GPText.caption.font)
                 }
                 VStack {
                     Text(proteinText).font(.system(size: 34, weight: .heavy, design: theme.fontDesign))
                         .minimumScaleFactor(0.6).lineLimit(1)
-                    Text(T("share.proteinEstimated")).font(.caption.weight(.semibold))
+                    Text(T("share.proteinEstimated")).font(GPText.caption.font)
                 }
             }
             Text(AppName.display).font(.system(.footnote, design: theme.fontDesign, weight: .bold)).opacity(0.8)
@@ -1107,7 +1084,7 @@ struct ShareCardView: View {
         .foregroundStyle(.white)
         .padding(24)
         .frame(width: 360, height: 640)
-        .background(theme.gradient)
+        .background(theme.accent)
         .environment(\.colorScheme, .light)
     }
 }

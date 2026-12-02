@@ -184,7 +184,7 @@ struct NutrientOverviewView: View {
     private func coverageCard(_ entries: [NutrientEntry]) -> some View {
         let c = NutrientMath.coverage(entries)
         let reached = targetSummary(entries)
-        return Card(padding: 16) {
+        return Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 10) {
                 Label(T("nutrx.coverage.title"), systemImage: "checklist")
                     .font(theme.font(.headline, weight: .semibold))
@@ -198,7 +198,7 @@ struct NutrientOverviewView: View {
                         Text(T("nutrx.coverage.of", c.totalEntries))
                             .font(.subheadline).foregroundStyle(.secondary)
                     }
-                    ShareBar(share: c.kcalShare, tint: theme.accent)
+                    ShareBar(share: c.kcalShare, tint: GPData.neutral)
                     Text(NutrientText.kcalShare(c.kcalShare))
                         .font(.footnote).foregroundStyle(.secondary)
                     if let reached {
@@ -241,7 +241,7 @@ struct NutrientOverviewView: View {
     // MARK: Hauptwerte
 
     private func macroCard(_ scoped: [Meal], entries: [NutrientEntry]) -> some View {
-        Card(padding: 16) {
+        Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 0) {
                 cardTitle(T("nutrx.group.macros"))
                 macroLink(.kcal, scoped)
@@ -296,7 +296,7 @@ struct NutrientOverviewView: View {
     private func group(_ title: String, specs: [NutrientSpec], entries: [NutrientEntry], nested: Bool) -> some View {
         let shown = knownOnly ? specs.filter { NutrientMath.total($0.key, entries: entries).isKnown } : specs
         if !shown.isEmpty {
-            Card(padding: 16) {
+            Card(padding: GPSpace.outer) {
                 VStack(alignment: .leading, spacing: 0) {
                     cardTitle(title)
                     ForEach(Array(shown.enumerated()), id: \.element.key) { index, spec in
@@ -412,10 +412,10 @@ struct NutrientOverviewView: View {
     private func dayPartCard(_ entries: [NutrientEntry]) -> some View {
         let parts = NutrientMath.dayParts(entries) { $0.kcal }
         if !parts.isEmpty {
-            Card(padding: 16) {
+            Card(padding: GPSpace.outer) {
                 VStack(alignment: .leading, spacing: 10) {
                     cardTitle(T("nutrx.parts.kcal"))
-                    DayPartBars(parts: parts, tint: theme.accent)
+                    DayPartBars(parts: parts, tint: GPData.neutral)
                     Text(T("nutrx.parts.note"))
                         .font(.caption).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -446,11 +446,12 @@ extension InsightNutrient {
 }
 
 extension NutrientTargetStatus {
-    /// Farbe nur als Hinweis: erreicht in der Akzentfarbe, über der Obergrenze orange, sonst ruhig grau.
+    /// Farbe nur als Hinweis, nie allein (Zeichen und Text sagen es auch): erreicht dunkel, über der Obergrenze
+    /// gedämpftes Rot, sonst ruhig grau. Kein Orange: das gehört der Hauptaktion (Etappe 2).
     func tint(_ theme: Theme) -> Color {
         switch self {
-        case .within: return theme.accent
-        case .above: return .orange
+        case .within: return Color.primary
+        case .above: return Color(uiColor: .systemRed).opacity(0.8)
         case .below, .open, .none: return Color.secondary.opacity(0.6)
         }
     }
@@ -544,7 +545,7 @@ struct NutrientDetailView: View {
                     .font(.subheadline).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 header(spec, avg: avg, total: total, start: start, today: today)
-                Card(padding: 14) {
+                Card(padding: GPSpace.outer) {
                     Group {
                         if points.isEmpty {
                             Text(T("nutrx.detail.empty"))
@@ -607,11 +608,11 @@ struct NutrientDetailView: View {
             if let low = target?.low, let high = target?.high {
                 RectangleMark(xStart: .value("von", start), xEnd: .value("bis", end),
                               yStart: .value("min", low), yEnd: .value("max", high))
-                    .foregroundStyle(theme.accent.opacity(0.08))
+                    .foregroundStyle(GPData.neutral.opacity(0.08))
             }
             ForEach(points, id: \.date) { p in
                 BarMark(x: .value("Tag", p.date, unit: barUnit), y: .value(unit.symbol, p.value))
-                    .foregroundStyle(theme.accent.opacity(0.8))
+                    .foregroundStyle(GPData.neutral.opacity(0.8))
                     .cornerRadius(3)
             }
             if let low = target?.low {
@@ -621,7 +622,7 @@ struct NutrientDetailView: View {
             }
             if let high = target?.high {
                 RuleMark(y: .value(T("nutrx.legend.max"), high))
-                    .foregroundStyle(Color.orange.opacity(0.8))
+                    .foregroundStyle(Color(uiColor: .systemRed).opacity(0.8))
                     .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [2, 3]))
             }
         }
@@ -632,7 +633,7 @@ struct NutrientDetailView: View {
     private func legend(target: NutrientTarget?) -> some View {
         HStack(spacing: 16) {
             HStack(spacing: 6) {
-                LegendSwatch(kind: .bar, color: theme.accent)
+                LegendSwatch(kind: .bar, color: GPData.neutral)
                 Text(T("nutrx.legend.known")).font(.caption).foregroundStyle(.secondary)
             }
             if target?.low != nil {
@@ -643,7 +644,7 @@ struct NutrientDetailView: View {
             }
             if target?.high != nil {
                 HStack(spacing: 6) {
-                    LegendSwatch(kind: .dashed, color: .orange)
+                    LegendSwatch(kind: .dashed, color: Color(uiColor: .systemRed).opacity(0.8))
                     Text(T("nutrx.legend.max")).font(.caption).foregroundStyle(.secondary)
                 }
             }
@@ -655,7 +656,7 @@ struct NutrientDetailView: View {
 
     private func targetCard(_ spec: NutrientSpec, target: NutrientTarget?) -> some View {
         let history = NutrientTargets.history(for: key)
-        return Card(padding: 16) {
+        return Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
                     Label(T("nutrx.target.title"), systemImage: "scope")
@@ -705,10 +706,10 @@ struct NutrientDetailView: View {
     private func partsCard(_ entries: [NutrientEntry]) -> some View {
         let parts = NutrientMath.dayParts(entries) { $0.value(key) }
         if !parts.isEmpty {
-            Card(padding: 16) {
+            Card(padding: GPSpace.outer) {
                 VStack(alignment: .leading, spacing: 10) {
                     Text(T("nutrx.parts.title")).font(theme.font(.headline, weight: .semibold))
-                    DayPartBars(parts: parts, tint: theme.accent)
+                    DayPartBars(parts: parts, tint: GPData.neutral)
                 }
             }
         }
@@ -717,7 +718,7 @@ struct NutrientDetailView: View {
     @ViewBuilder
     private func sourcesCard(_ entries: [NutrientEntry], spec: NutrientSpec) -> some View {
         let sources = NutrientMath.topSources(entries) { $0.value(key) }
-        Card(padding: 16) {
+        Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 8) {
                 Text(T("nutrx.sources.title")).font(theme.font(.headline, weight: .semibold))
                 if sources.isEmpty {
@@ -734,7 +735,7 @@ struct NutrientDetailView: View {
                                     .font(.subheadline.weight(.semibold)).monospacedDigit()
                             }
                             HStack(spacing: 8) {
-                                ShareBar(share: top > 0 ? source.value / top : 0, tint: theme.accent.opacity(0.6))
+                                ShareBar(share: top > 0 ? source.value / top : 0, tint: GPData.neutral.opacity(0.6))
                                 Text(T("nutrx.sources.count", source.count))
                                     .font(.caption2).foregroundStyle(.secondary)
                                     .fixedSize()
@@ -761,7 +762,7 @@ struct NutrientDetailView: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(theme.accent.opacity(0.08), in: RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
+        .background(Color.cardBackground, in: RoundedRectangle(cornerRadius: GPRadius.card, style: .continuous))
     }
 }
 
@@ -929,7 +930,7 @@ struct NutrientInsightCard: View {
         let entries = meals.filter { $0.date >= start && $0.date < today }.map { NutrientEntry($0) }
         let coverage = NutrientMath.coverage(entries)
         let pins = NutrientPins.decode(pinsRaw).compactMap { NutrientCatalog.spec($0) }.prefix(3)
-        Card(padding: 14) {
+        Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
                     Label(T("nutrx.title"), systemImage: "leaf")

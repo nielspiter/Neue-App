@@ -14,7 +14,7 @@ struct MealUndoOverlay: View {
             if let pending = undo.pending {
                 HStack(spacing: 10) {
                     Image(systemName: pending.kind == .saved ? "checkmark.circle.fill" : "trash")
-                        .foregroundStyle(pending.kind == .saved ? AnyShapeStyle(theme.accent) : AnyShapeStyle(.secondary))
+                        .foregroundStyle(pending.kind == .saved ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
                         .accessibilityHidden(true)
                     Text(pending.text)
                         .font(.footnote.weight(.semibold))
@@ -38,13 +38,13 @@ struct MealUndoOverlay: View {
                         Haptics.tap()
                         withAnimation(.snappy) { undo.undo(in: context) }
                     } label: {
-                        Text(T("nextcard.undo")).font(.footnote.weight(.bold))
+                        Text(T("nextcard.undo")).font(GPText.section.font)
                             .frame(minHeight: 44)
                     }
-                    .foregroundStyle(theme.accent)
+                    .foregroundStyle(.primary)
                 }
-                .padding(.horizontal, 16)
-                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .padding(.horizontal, GPSpace.outer)
+                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: GPRadius.card, style: .continuous))
                 .shadow(color: .black.opacity(0.12), radius: 12, y: 4)
                 .padding(.horizontal, 16)
                 // Über der Menüleiste mit dem Foto-Knopf.

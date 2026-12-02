@@ -22,13 +22,13 @@ struct YesterdayCheckCard: View {
     var body: some View {
         Group {
             if let day {
-                Card {
+                Card(padding: GPSpace.outer) {
                     VStack(alignment: .leading, spacing: 10) {
                         Label(T("yesterday.question"), systemImage: "calendar.badge.clock")
-                            .font(.subheadline.weight(.semibold))
+                            .font(GPText.section.font)
                             .fixedSize(horizontal: false, vertical: true)
                         Text(T("yesterday.hint"))
-                            .font(.caption)
+                            .font(GPText.caption.font)
                             .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                         HStack(spacing: 10) {

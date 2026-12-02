@@ -12,7 +12,7 @@ struct PeriodCard: View {
     private var summary: PeriodSummary { PeriodSummary.make(meals: meals, plan: planStore.plan, days: days) }
 
     var body: some View {
-        Card {
+        Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
                     Label(T("period.title"), systemImage: "calendar")

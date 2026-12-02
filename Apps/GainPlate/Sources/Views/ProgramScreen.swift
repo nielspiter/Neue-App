@@ -2,13 +2,12 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Farben je Nährwert im Programm (Vorbild MacroFactor: kcal blau, Eiweiß rot, Fett gelb, Kohlenhydrate grün).
-/// An einer Stelle, damit das neue Design-System sie später zentral tauschen kann.
+/// Farben je Nährwert im Programm: dieselben wie überall in der App (`GPNutrient`, Etappe 2).
 enum ProgramColors {
-    static let kcal = Color.blue
-    static let protein = Color.red
-    static let fat = Color.orange
-    static let carbs = Color.green
+    static var kcal: Color { GPNutrient.kcal.color }
+    static var protein: Color { GPNutrient.protein.color }
+    static var fat: Color { GPNutrient.fat.color }
+    static var carbs: Color { GPNutrient.carbs.color }
 }
 
 /// Ein Tag der Wochenansicht.
@@ -73,7 +72,7 @@ struct ProgramScreen: View {
 
     /// Im Schutzfall darf der Nutzer seine Ziele ändern, der Hinweis mit Hilfe-Adressen steht aber immer darüber (G-14).
     private func safetyCard(_ plan: GainPlan) -> some View {
-        Card {
+        Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 8) {
                 ForEach(Protection(plan: plan).safetyTexts, id: \.self) { text in
                     Text(text).font(.footnote)
@@ -97,7 +96,7 @@ struct ProgramScreen: View {
         let selectable = plan.style.userSetsMacros && !plan.usesSameTargetsEveryDay
         let since = (plan.style == .guided ? plan.startDate : (plan.programSince ?? plan.startDate))
             .formatted(.dateTime.day().month(.abbreviated))
-        return Card {
+        return Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 14) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(programName(plan.style)).font(theme.font(.headline, weight: .bold))
@@ -195,7 +194,7 @@ struct ProgramScreen: View {
     // MARK: Programmstil
 
     private func styleCard(_ plan: GainPlan) -> some View {
-        Card {
+        Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 10) {
                 Text(T("program.style.title")).font(theme.font(.headline, weight: .bold))
                 ForEach(ProgramStyle.allCases) { style in
@@ -244,7 +243,7 @@ struct ProgramScreen: View {
 
     private func guidedCard(_ plan: GainPlan) -> some View {
         let today = plan.targets(on: .now)
-        return Card {
+        return Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 10) {
                 Text(T("program.guided.title")).font(theme.font(.headline, weight: .bold))
                 LabeledContent(T("macro.kcal"), value: "\(today.kcal.whole) kcal")
@@ -269,7 +268,7 @@ struct ProgramScreen: View {
         let locked = !same && day.locked
         let maxShare = ProgramRules.maxCarbShare(kcal: macros.kcal, proteinPerKg: day.proteinPerKg, weightKg: weight)
         let share = min(day.carbShare, maxShare)
-        return Card {
+        return Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 14) {
                 Picker(T("program.days"), selection: Binding(
                     get: { same },

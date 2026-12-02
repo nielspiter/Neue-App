@@ -14,17 +14,17 @@ struct PurposeRow: View {
     var body: some View {
         HStack(alignment: .center, spacing: 12) {
             Image(systemName: systemImage)
-                .font(.body.weight(.medium))
-                .foregroundStyle(theme.accent)
+                .font(.body)
+                .foregroundStyle(.secondary)
                 .frame(width: 26)
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.body)
-                Text(purpose).font(.footnote).foregroundStyle(.secondary)
+                Text(title).font(GPText.body.font)
+                Text(purpose).font(GPText.caption.font).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 8)
             if let value {
-                Text(value).font(.subheadline).foregroundStyle(.secondary)
+                Text(value).font(GPText.body.font).foregroundStyle(.secondary)
                     .monospacedDigit()
                     .multilineTextAlignment(.trailing)
             }
@@ -40,7 +40,7 @@ struct PurposeHeader: View {
 
     var body: some View {
         Text(text)
-            .font(.subheadline)
+            .font(GPText.body.font)
             .foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -55,15 +55,15 @@ struct GoalSafetyCard: View {
     @State private var showHelp = false
 
     var body: some View {
-        Card {
+        Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 8) {
                 ForEach(Protection(plan: plan).safetyTexts, id: \.self) { text in
-                    Text(text).font(.footnote).fixedSize(horizontal: false, vertical: true)
+                    Text(text).font(GPText.caption.font).fixedSize(horizontal: false, vertical: true)
                 }
                 Button(T("safety.help")) { showHelp = true }
                     .font(.footnote.weight(.semibold))
                     .buttonStyle(.borderless)
-                    .tint(theme.accent)
+                    .tint(Color.primary)
             }
         }
         .sheet(isPresented: $showHelp) {
@@ -106,7 +106,7 @@ struct GoalEditorView: View {
                 VStack(alignment: .leading, spacing: 16) {
                     PurposeHeader(text: T("gx.goal.purpose"))
                     // Sperre (B5): nur lesen, mit Grund und „Sperre ansehen“.
-                    if locked { Card { GoalLockNotice() } }
+                    if locked { Card(padding: GPSpace.outer) { GoalLockNotice() } }
                     if Protection.showsSafetyNote(plan: plan) { GoalSafetyCard(plan: plan) }
                     Group {
                         targetCard(plan, current: current, preview: preview)
@@ -155,21 +155,21 @@ struct GoalEditorView: View {
 
     /// Nach dem Speichern: was jetzt gilt und der benannte nächste Schritt zu den Tageszielen.
     private var savedCard: some View {
-        Card {
+        Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 10) {
                 Label(T("own4.goal.saved"), systemImage: "checkmark.circle")
-                    .font(.headline)
+                    .font(GPText.section.font)
                 Text(GoalText.validFrom(restart: false))
-                    .font(.footnote).foregroundStyle(.secondary)
+                    .font(GPText.caption.font).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 NavigationLink {
                     DailyTargetsView()
                 } label: {
                     Label(T("own4.goal.toTargets"), systemImage: "arrow.right")
-                        .font(.subheadline.weight(.semibold))
+                        .font(GPText.section.font)
                 }
                 Button(T("bk9.close")) { dismiss() }
-                    .font(.subheadline)
+                    .font(GPText.body.font)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -181,9 +181,9 @@ struct GoalEditorView: View {
 
     private func targetCard(_ plan: GainPlan, current: Double, preview: GoalChange.Preview) -> some View {
         let range = GoalLimits.targetRange(plan: plan, currentKg: current)
-        return Card {
+        return Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 10) {
-                Text(T("gx.goal.target")).font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
+                Text(T("gx.goal.target")).font(GPText.section.font).foregroundStyle(.secondary)
                 Stepper(value: Binding(get: { preview.targetWeight }, set: { target = $0 }),
                         in: range, step: GoalLimits.targetStep) {
                     HStack(alignment: .firstTextBaseline, spacing: 4) {
@@ -195,7 +195,7 @@ struct GoalEditorView: View {
                     }
                 }
                 Text(T("gx.goal.target.range", range.lowerBound.oneDecimal, range.upperBound.oneDecimal, current.oneDecimal))
-                    .font(.footnote).foregroundStyle(.secondary)
+                    .font(GPText.caption.font).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -205,9 +205,9 @@ struct GoalEditorView: View {
         let range = GoalLimits.paceRange(plan: plan)
         let recommended = GoalLimits.recommendedPace(plan.goal)
         let value = preview.pace.formatted(.number.precision(.fractionLength(2)))
-        return Card {
+        return Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 10) {
-                Text(T("gx.goal.pace")).font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
+                Text(T("gx.goal.pace")).font(GPText.section.font).foregroundStyle(.secondary)
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Text(value)
                         .font(theme.font(.largeTitle, weight: .bold))
@@ -218,16 +218,16 @@ struct GoalEditorView: View {
                 Text(T("gx.goal.pace.recommended",
                        recommended.lowerBound.formatted(.number.precision(.fractionLength(2))),
                        recommended.upperBound.formatted(.number.precision(.fractionLength(2)))))
-                    .font(.footnote).foregroundStyle(.secondary)
+                    .font(GPText.caption.font).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 if !preview.paceRecommended {
                     Label(preview.pace > recommended.upperBound ? T("gx.goal.pace.fast") : T("gx.goal.pace.slow"),
                           systemImage: "info.circle")
-                        .font(.footnote)
+                        .font(GPText.caption.font)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if Protection(plan: plan).isActive {
-                    Text(T("gx.goal.pace.calm")).font(.footnote).foregroundStyle(.secondary)
+                    Text(T("gx.goal.pace.calm")).font(GPText.caption.font).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -235,44 +235,44 @@ struct GoalEditorView: View {
     }
 
     private func resultCard(_ plan: GainPlan, preview: GoalChange.Preview) -> some View {
-        Card {
+        Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 8) {
-                Text(T("gx.goal.result")).font(theme.font(.headline, weight: .semibold))
+                Text(T("gx.goal.result")).font(GPText.section.font)
                 LabeledContent(T("gx.goal.eta"),
                                value: T("gx.goal.eta.value", preview.weeks,
                                         preview.goalDate.formatted(.dateTime.month(.wide).year())))
                 if !Protection.goalChangeAdjustsKcal(plan: plan) {
-                    Text(T("gx.goal.kcal.protected")).font(.footnote).foregroundStyle(.secondary)
+                    Text(T("gx.goal.kcal.protected")).font(GPText.caption.font).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 } else if plan.style == .manual {
-                    Text(T("gx.goal.kcal.manual")).font(.footnote).foregroundStyle(.secondary)
+                    Text(T("gx.goal.kcal.manual")).font(GPText.caption.font).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 } else {
                     LabeledContent(T("gx.goal.kcal"),
                                    value: T("gx.goal.kcal.value", plan.kcalTarget.whole, preview.kcalTarget.whole))
                         .monospacedDigit()
-                    Text(T("gx.goal.kcal.d")).font(.footnote).foregroundStyle(.secondary)
+                    Text(T("gx.goal.kcal.d")).font(GPText.caption.font).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if preview.targetCapped {
-                    Text(T("gx.goal.capped")).font(.footnote).foregroundStyle(.secondary)
+                    Text(T("gx.goal.capped")).font(GPText.caption.font).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 // „Gilt ab …“ vor dem Speichern (G-33): ab heute, frühere Tage und Einträge bleiben, wie sie waren.
                 Divider()
                 Label(GoalText.validFrom(restart: restart), systemImage: "calendar")
-                    .font(.footnote)
+                    .font(GPText.caption.font)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
 
     private func restartCard(current: Double) -> some View {
-        Card {
+        Card(padding: GPSpace.outer) {
             Toggle(isOn: $restart) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(T("gx.goal.restart"))
-                    Text(T("gx.goal.restart.d", current.oneDecimal)).font(.footnote).foregroundStyle(.secondary)
+                    Text(T("gx.goal.restart.d", current.oneDecimal)).font(GPText.caption.font).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -354,10 +354,10 @@ struct GoalHistoryView: View {
                 .pickerStyle(.segmented)
                 if active == .nutrients, let nutrientKey, let spec = NutrientCatalog.spec(nutrientKey) {
                     HStack {
-                        Text(T("own4.zv.only", NutrientCatalog.title(spec))).font(.subheadline)
+                        Text(T("own4.zv.only", NutrientCatalog.title(spec))).font(GPText.body.font)
                         Spacer()
                         Button(T("own4.zv.allNutrients")) { self.nutrientKey = nil }
-                            .font(.subheadline.weight(.semibold))
+                            .font(GPText.section.font)
                             .buttonStyle(.borderless)
                     }
                 }
@@ -403,13 +403,13 @@ struct GoalHistoryView: View {
                 .padding(.top, 2)
             VStack(alignment: .leading, spacing: 3) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text(T("own4.zv.nutrient.title", NutrientCatalog.title(spec))).font(.body.weight(.semibold))
+                    Text(T("own4.zv.nutrient.title", NutrientCatalog.title(spec))).font(GPText.section.font)
                     Spacer(minLength: 8)
                     Text(change.date.formatted(.dateTime.day().month(.abbreviated).year()))
-                        .font(.footnote).foregroundStyle(.secondary)
+                        .font(GPText.caption.font).foregroundStyle(.secondary)
                 }
                 Text(detail)
-                    .font(.subheadline).foregroundStyle(.secondary)
+                    .font(GPText.body.font).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -425,13 +425,13 @@ struct GoalHistoryView: View {
                 .padding(.top, 2)
             VStack(alignment: .leading, spacing: 3) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text(title(record.kind)).font(.body.weight(.semibold))
+                    Text(title(record.kind)).font(GPText.section.font)
                     Spacer(minLength: 8)
                     Text(record.date.formatted(.dateTime.day().month(.abbreviated).year()))
-                        .font(.footnote).foregroundStyle(.secondary)
+                        .font(GPText.caption.font).foregroundStyle(.secondary)
                 }
                 Text(detail(record, calm: calm))
-                    .font(.subheadline).foregroundStyle(.secondary)
+                    .font(GPText.body.font).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }

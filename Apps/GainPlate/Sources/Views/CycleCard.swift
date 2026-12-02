@@ -14,7 +14,7 @@ struct CycleCard: View {
     private let calendar = Calendar.current
 
     var body: some View {
-        Card {
+        Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 12) {
                 BodyCardHeader(title: T("bodyx.cycle.title"), systemImage: "calendar.circle", purpose: T("bodyx.cycle.purpose"))
                 monthHeader
