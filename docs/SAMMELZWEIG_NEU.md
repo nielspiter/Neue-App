@@ -242,11 +242,7 @@ fehlenden Punkte ab. **An keiner App wird angehalten**; die Listen in `docs/KOMP
 
 ## 02.12.2026 (Bau-Tempo)
 - **Bildschirmfotos nicht mehr in jedem CI-Lauf.** Gemessen: Bauen+Testen 4–9 Min, Fotos 28–45 Min im selben Job.
-<<<<<<< HEAD
   Fotos jetzt nur mit dem Wort fotos in eckigen Klammern in der Commit-Nachricht (Vorsicht: auch im Text der Nachricht zählt es), bei „Run workflow“ der CI oder über `screenshots.yml`
-=======
-  Fotos jetzt nur mit „[fotos]“ in der Commit-Nachricht, bei „Run workflow“ der CI oder über `screenshots.yml`
->>>>>>> 2556532585df67989abfde7a04b914df7b951a4b
   (dort jetzt auch der Wächter Ergebnis-Fotos). Bildfolgen für Prüfer/Gegenlesen also auf Abruf.
 
 ## 28.11.2026, 18:55 Wien (6d1df28)
