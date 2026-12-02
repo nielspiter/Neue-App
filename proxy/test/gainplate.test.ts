@@ -232,3 +232,24 @@ test("gainplate: gemessene Bildgröße (scene_size) als Maßstab, nur beim Telle
   const plain = finalizeMeal({ is_food: true, confidence: "medium", amount_visible: true, main_uncertainty: "plate", items: [{ ...item }], total: {} }, {}) as any;
   assert.equal(plain.main_uncertainty, "plate");
 });
+
+test("gainplate: Gericht aus Link (recipe_link) schätzt eine Portion aus der Adresse, ohne die Seite zu öffnen", () => {
+  const ctx = { scan_kind: "recipe_link", input: "text", description: "https://example.org/rezepte/spaghetti-carbonara" };
+  const text = recipe.userText(ctx, "de");
+  assert.match(text, /Scan kind: recipe link/);
+  assert.match(text, /cannot open the link/);
+  assert.match(text, /ONE typical serving/);
+  assert.match(text, /No photo is attached/);
+  assert.match(text, /spaghetti-carbonara/);
+  // Kein Tiefensensor-Maßstab beim Link.
+  assert.equal(sceneSizeText({ ...ctx, scene_size: "38 x 29 cm" }), "");
+  const item = { name: "Spaghetti", grams: 250, kcal: 0, protein_g: 14, carbs_g: 75, fat_g: 3 };
+  const out = finalizeMeal({ is_food: true, confidence: "high", size_anchor: "Link", main_uncertainty: "portion",
+    items: [{ ...item }], total: {}, servings: 4 }, ctx) as any;
+  assert.equal(out.confidence, "medium");
+  assert.equal(out.main_uncertainty, "none");
+  assert.equal(out.servings, 1);
+  const low = finalizeMeal({ is_food: true, confidence: "low", main_uncertainty: "none", items: [{ ...item }], total: {} }, ctx) as any;
+  assert.equal(low.confidence, "low");
+  assert.equal(low.main_uncertainty, "none");
+});

@@ -138,6 +138,9 @@ final class BackupTests: XCTestCase {
         source.insert(PlannedMeal(values: MealValues(meal), date: day.addingTimeInterval(86_400)))
         // Von einer Tagessumme ersetzter Eintrag (F7): wird mitgesichert, damit „zurückholen“ auch nach Umzug geht.
         source.insert(ReplacedMeal(meal: Meal(date: day, name: "Ersetzt", kcal: 300, protein: 10), summaryID: nil))
+        // Eigene Berichtigung eines Strichcodes (2.12.2026): nur lokal, kommt mit der Sicherung mit.
+        source.insert(ProductCorrection(barcode: "4000000000001", per100: Nutrients(kcal: 70, protein: 12, carbs: 4, fat: 0.5),
+                                        updated: day))
         try source.save()
         sourceDefaults.set(Data("{\"plan\":1}".utf8), forKey: "gain.plan")
         sourceDefaults.set("kJ", forKey: "gain.units.energy")
@@ -175,6 +178,8 @@ final class BackupTests: XCTestCase {
         XCTAssertEqual(try target.fetchCount(FetchDescriptor<OwnFood>()), 1)
         XCTAssertEqual(try target.fetchCount(FetchDescriptor<PlannedMeal>()), 1)
         XCTAssertEqual(try target.fetchCount(FetchDescriptor<ReplacedMeal>()), 1)
+        XCTAssertEqual(try target.fetchCount(FetchDescriptor<ProductCorrection>()), 1)
+        XCTAssertEqual(try target.fetch(FetchDescriptor<ProductCorrection>()).first?.kcal100, 70)
 
         // Derselbe Eintrag mit Menge, Einheit, Quelle, Spanne und allen bekannten Nährwerten.
         let restored = try XCTUnwrap(target.fetch(FetchDescriptor<Meal>()).first)

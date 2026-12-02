@@ -11,6 +11,9 @@ struct TextEntrySection: View {
     @Environment(BookingDraft.self) private var booking: BookingDraft?
     let remainingKcal: Double
     let remainingProtein: Double
+    /// Gericht aus Link (Entscheidung des Inhabers 2.12.2026): statt einer Beschreibung ein Link zu einem Rezept oder
+    /// Gericht. Hinaus geht nur die bereinigte Adresse (`RecipeLink`), keine Tageswerte; der Vermittler öffnet sie nicht.
+    var link: Bool = false
     let onAdd: (MealAnalysis, String) -> Void
 
     @State private var text = ""
@@ -26,16 +29,30 @@ struct TextEntrySection: View {
     @FocusState private var focused: Bool
 
     static let maxLength = 200
+    /// Eingefügte Links dürfen länger sein; gesendet wird nur die gekürzte, bereinigte Adresse.
+    static let maxLinkLength = 1000
 
     private var trimmed: String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
 
+    private var fieldLimit: Int { link ? Self.maxLinkLength : Self.maxLength }
+
+    /// Darf „Schätzen“ gedrückt werden? Beim Link nur mit erkennbarer Web-Adresse.
+    private var canEstimate: Bool {
+        if link { return RecipeLink.url(in: trimmed) != nil }
+        return trimmed.count >= 3
+    }
+
     var body: some View {
         Section {
-            TextField(T("text.placeholder"), text: $text, axis: .vertical)
+            TextField((link ? T("rlink.placeholder") : T("text.placeholder")), text: $text, axis: .vertical)
                 .lineLimit(2...4)
                 .focused($focused)
+                .keyboardType(link ? UIKeyboardType.URL : UIKeyboardType.default)
+                .textInputAutocapitalization(link ? TextInputAutocapitalization.never : TextInputAutocapitalization.sentences)
+                .autocorrectionDisabled(link)
                 .onChange(of: text) { _, new in
-                    if new.count > Self.maxLength { text = String(new.prefix(Self.maxLength)) }
+                    let limit: Int = fieldLimit
+                    if new.count > limit { text = String(new.prefix(limit)) }
                     result = nil
                     failed = false
                 }
@@ -57,7 +74,7 @@ struct TextEntrySection: View {
                     if isLoading { Spacer(); ProgressView() }
                 }
             }
-            .disabled(trimmed.count < 3 || isLoading)
+            .disabled(!canEstimate || isLoading)
 
             if failed {
                 Text(T("text.error")).font(.footnote).foregroundStyle(.secondary)
@@ -66,18 +83,18 @@ struct TextEntrySection: View {
                 if result.isFood {
                     resultRow(result)
                 } else {
-                    Text(T("text.notFood")).font(.footnote).foregroundStyle(.secondary)
+                    Text((link ? T("rlink.notFood") : T("text.notFood"))).font(.footnote).foregroundStyle(.secondary)
                 }
             }
         } header: {
             HStack(spacing: 6) {
-                Text(T("text.title"))
+                Text((link ? T("rlink.title") : T("text.title")))
                 if PremiumGate.showsMark(hasAccess: PremiumGate.hasAccess(core), gate: GateState.current(plan: planStore.plan)) {
                     PremiumMark()
                 }
             }
         } footer: {
-            Text(T("text.footer"))
+            Text((link ? T("rlink.footer") : T("text.footer")))
         }
         .sheet(isPresented: $showPaywall) {
             PaywallView(content: core.paywall) { showPaywall = false }
@@ -124,7 +141,8 @@ struct TextEntrySection: View {
             if !r.note.isEmpty {
                 Text(r.note).font(.caption).foregroundStyle(.secondary)
             }
-            Text(T("text.check")).font(.caption).foregroundStyle(.secondary)
+            Text((link ? T("rlink.check") : T("text.check"))).font(.caption).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
         Button(BookingLabel.confirm(booking, fallback: T("quick.add"))) { onAdd(r, trimmed) }
             .fontWeight(.semibold)
@@ -147,12 +165,19 @@ struct TextEntrySection: View {
         guard core.gate.canScan else { showLimit = true; return }
         isLoading = true
         defer { isLoading = false }
+        let message: String
+        let context: [String: String]
+        if link {
+            // Nur die bereinigte Adresse und ein kurzer Titel; ohne erkennbare Adresse geht nichts hinaus.
+            guard let linkText = RecipeLink.message(from: trimmed) else { failed = true; return }
+            message = linkText
+            context = RecipeLink.analysisContext()
+        } else {
+            message = trimmed
+            context = Recipe.analysisContext(remainingKcal: remainingKcal, remainingProtein: remainingProtein, isText: true)
+        }
         do {
-            let r = try await core.analysis.analyze(
-                MealAnalysis.self,
-                text: trimmed,
-                context: Recipe.analysisContext(remainingKcal: remainingKcal, remainingProtein: remainingProtein, isText: true)
-            )
+            let r = try await core.analysis.analyze(MealAnalysis.self, text: message, context: context)
             result = r
             // Jede beantwortete Anfrage zählt zur Tagesgrenze (sie hat die KI aufgerufen).
             EstimateQuota.standard.record()

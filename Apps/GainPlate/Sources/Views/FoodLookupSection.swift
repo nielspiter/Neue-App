@@ -1,4 +1,5 @@
 import SwiftUI
+import SwiftData
 import VisionKit
 import AVFoundation
 import PhotoCore
@@ -191,15 +192,31 @@ struct PortionSheet: View {
     @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
     @Environment(BookingDraft.self) private var booking: BookingDraft?
-    let product: FoodProduct
+    @Environment(\.modelContext) private var context
+    /// Angezeigtes Produkt; nach „Werte berichtigen“ mit den eigenen Werten.
+    @State private var product: FoodProduct
     let onAdd: (Double) -> Void
+    /// Nur nach einem Scan: Eintragen mit dem angezeigten (ggf. berichtigten) Produkt; zeigt „Werte berichtigen“.
+    private let onAddScanned: ((FoodProduct, Double) -> Void)?
     @State private var grams: Double?
+    @State private var editingValues = false
 
     init(product: FoodProduct, onAdd: @escaping (Double) -> Void) {
-        self.product = product
+        _product = State(initialValue: product)
         self.onAdd = onAdd
+        self.onAddScanned = nil
         _grams = State(initialValue: product.defaultGrams)
     }
+
+    /// Nach einem Strichcode-Scan: Werte lassen sich auf diesem iPhone berichtigen (Entscheidung 2.12.2026).
+    init(scanned product: FoodProduct, onAdd: @escaping (FoodProduct, Double) -> Void) {
+        _product = State(initialValue: product)
+        self.onAdd = { _ in }
+        self.onAddScanned = onAdd
+        _grams = State(initialValue: product.defaultGrams)
+    }
+
+    private var showsCorrection: Bool { onAddScanned != nil && ProductCorrections.canCorrect(product) }
 
     private var amount: FoodProduct.Amount { product.amount(grams: grams ?? 0) }
 
@@ -245,6 +262,7 @@ struct PortionSheet: View {
                     .listRowBackground(Color.clear)
                 }
                 nutrientSection
+                if showsCorrection { correctionSection }
                 if !product.nutrients(in: .micro).isEmpty {
                     Section(T("nutr.micro")) {
                         ForEach(product.nutrients(in: .micro)) { n in row(n.label, n.text(amount: grams ?? 0), sub: false) }
@@ -267,7 +285,12 @@ struct PortionSheet: View {
                 ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button(BookingLabel.confirm(booking, fallback: T("quick.add"))) {
-                        onAdd(grams ?? 0)
+                        let amount: Double = grams ?? 0
+                        if let onAddScanned {
+                            onAddScanned(product, amount)
+                        } else {
+                            onAdd(amount)
+                        }
                         dismiss()
                     }
                     .disabled((grams ?? 0) <= 0)
@@ -277,6 +300,37 @@ struct PortionSheet: View {
         .presentationDetents([.medium, .large])
         // Deckend: Menge und Buchung auf ruhiger Fläche, nichts scheint durch (Urteil Aufgaben-1, Bild 13b).
         .presentationBackground(Color(uiColor: .systemGroupedBackground))
+        .sheet(isPresented: $editingValues) {
+            ProductCorrectionEditor(product: product) { values in
+                ProductCorrections.save(values, code: product.id, context: context)
+                product = ProductCorrections.apply(values, to: product)
+                Haptics.success()
+            }
+        }
+    }
+
+    /// Falsche Werte der Datenbank berichtigen, nur auf diesem iPhone (nichts wird gesendet).
+    private var correctionSection: some View {
+        Section {
+            if product.isUserCorrected {
+                Label(T("pcorr.mark"), systemImage: "pencil.circle")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+            Button {
+                editingValues = true
+            } label: {
+                Label(T("pcorr.edit"), systemImage: "square.and.pencil")
+            }
+            if product.isUserCorrected {
+                Button(T("pcorr.reset")) {
+                    ProductCorrections.reset(code: product.id, context: context)
+                    product = ProductCorrections.restored(product)
+                }
+            }
+        } footer: {
+            Text(T("pcorr.footer"))
+        }
     }
 
     /// Alle Nährwerte für die gewählte Menge (Vorlage MacroFactor „Lebensmittel-Detail“). Nur Werte aus der Datenbank

@@ -7,7 +7,11 @@ import PhotoCore
 /// Nur zum Ansehen: Schritte ändern nie ein Ziel. Der Verbrauch kommt weiter aus Waage und Tagebuch (Zeile 172).
 struct StepsCard: View {
     @Environment(\.theme) private var theme
+    @Environment(PlanStore.self) private var planStore
     @AppStorage(HealthSettings.readSteps) private var readSteps = false
+    /// Schrittziel (E-34): ab Werk aus, im Schutzfall nie (`EverydayRules`).
+    @AppStorage(EverydaySettings.stepGoalOnKey) private var stepGoalOn = EverydaySettings.stepGoalOn
+    @AppStorage(EverydaySettings.stepGoalKey) private var stepGoal = EverydaySettings.stepGoal
     @State private var range = 7
     @State private var days: [HealthMerge.Reading] = []
     @State private var loaded = false
@@ -30,6 +34,9 @@ struct StepsCard: View {
                                 Text(((avg / 10).rounded() * 10).whole).font(theme.font(.headline, weight: .semibold)).monospacedDigit()
                             }
                         }
+                    }
+                    if EverydayRules.showsStepGoal(stored: stepGoalOn, GateState.current(plan: planStore.plan)) {
+                        Text(T("alltag.steps.goal", stepGoal)).font(.subheadline).foregroundStyle(.secondary)
                     }
                     Picker(T("bodyx.steps.title"), selection: $range) {
                         Text(T("period.week")).tag(7)

@@ -125,6 +125,16 @@ export const SCAN_KINDS: Record<string, string> = {
     "List every ingredient of the WHOLE recipe as one item with its amount in grams (convert cups, spoons and pieces to grams) and its nutrients for that amount.",
     "meal_name is the name of the dish. servings is the number of servings the recipe states; if none is stated, estimate a sensible number.",
     "Set is_food to true when ingredients can be read, otherwise false. confidence is never \"high\", size_anchor is an empty string, main_uncertainty is \"none\", gain_tip may be an empty string.",
+  ].join("\n"),  // Gericht aus Link (Entscheidung des Inhabers 2.12.2026): Die App schickt nur die Adresse (ohne „?…“ und „#…“) und
+  // höchstens einen kurzen Titel. Der Vermittler öffnet die Seite NICHT und speichert nichts; geschätzt wird aus den
+  // Wörtern der Adresse. Ergebnis: eine Portion, nie „high“.
+  recipe_link: [
+    "Scan kind: recipe link. The user gives a web link (URL) to a recipe or dish, maybe with a short page title. No photo is attached.",
+    "You cannot open the link. Read the dish only from the words in the URL path and the title (e.g. \"/rezepte/spaghetti-carbonara\" is spaghetti carbonara). Never pretend you have seen the page.",
+    "Estimate ONE typical serving of that dish as it is usually made from such a recipe: list its main ingredients for one serving in grams with their nutrients. servings is 1.",
+    "meal_name is the dish name in the user's language. note says in one short sentence that this is an estimate from the link name only.",
+    "If the URL and title name no dish or drink (e.g. only a domain, a number or a shop page), set is_food to false.",
+    "confidence is \"low\" when the dish is only vaguely named, at most \"medium\" otherwise, never \"high\". size_anchor is an empty string, main_uncertainty is \"none\", amount_visible is false.",
   ].join("\n"),
 };
 
@@ -195,7 +205,11 @@ export function finalizeMeal(raw: unknown, ctx: Record<string, string> = {}): un
   if (platePhoto && sceneSizeText(ctx) !== "" && r.main_uncertainty === "plate") r.main_uncertainty = "none";
   // Ohne Größenbezug nie "high" (G-15-Hebel 2). Speisekarte und Rezept zeigen keinen Teller: nie "high".
   if (r.confidence === "high" && r.size_anchor === "") r.confidence = "medium";
-  if (r.confidence === "high" && (ctx.scan_kind === "menu" || ctx.scan_kind === "recipe")) r.confidence = "medium";
+  if (r.confidence === "high" && (ctx.scan_kind === "menu" || ctx.scan_kind === "recipe" || ctx.scan_kind === "recipe_link")) {
+    r.confidence = "medium";
+  }
+  // Gericht aus Link: nur aus dem Namen geschätzt, keine Rückfrage, eine Portion.
+  if (ctx.scan_kind === "recipe_link") r.main_uncertainty = "none";
   if (r.confidence === "high") r.main_uncertainty = "none";
   // Genau eine Rückfrage bei „low“ auf dem Teller-Foto: ohne eigene Wahl die Portion (wie die App seit Fassung 2).
   if (platePhoto && r.confidence === "low" && (r.main_uncertainty === "none" || r.main_uncertainty === undefined)) {

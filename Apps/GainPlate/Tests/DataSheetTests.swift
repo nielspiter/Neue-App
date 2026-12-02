@@ -119,6 +119,20 @@ final class DataSheetTests: XCTestCase {
         XCTAssertNil(sent["remaining_kcal"])
     }
 
+    func testRecipeLinkSendsOnlyTheCleanedAddress() async throws {
+        // Gericht aus Link (Entscheidung 2.12.2026): nur die Adresse ohne Anfrage-Teil, kein Bild, keine Tageswerte.
+        let id: String = UUID().uuidString
+        let pasted = "https://www.example.org/rezepte/linsen-curry-\(id)?uid=42#oben"
+        let message = try XCTUnwrap(RecipeLink.message(from: pasted))
+        _ = try? await client().analyze(MealAnalysis.self, text: message, context: RecipeLink.analysisContext())
+        let sent = try checkAnalysisRequest(expectImages: 0)
+        XCTAssertEqual(sent["scan_kind"], "recipe_link")
+        XCTAssertEqual(sent["input"], "text")
+        XCTAssertEqual(sent["description"], "https://www.example.org/rezepte/linsen-curry-\(id)")
+        XCTAssertNil(sent["remaining_kcal"])
+        XCTAssertNil(sent["remaining_protein"])
+    }
+
     func testFoodSearchSendsOnlyTermCountryAndAppName() async throws {
         URLProtocol.registerClass(Recorder.self)
         defer { URLProtocol.unregisterClass(Recorder.self) }

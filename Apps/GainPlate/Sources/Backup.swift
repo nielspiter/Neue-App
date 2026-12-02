@@ -14,7 +14,7 @@ import UniformTypeIdentifiers
 enum GainPlateStore {
     static let modelTypes: [any PersistentModel.Type] = [
         Meal.self, WeightEntry.self, BodyMeasure.self, ProgressPhoto.self, OwnDish.self, FavoriteMeal.self,
-        BodyFatEntry.self, CycleDay.self, OwnFood.self, PlannedMeal.self, ReplacedMeal.self
+        BodyFatEntry.self, CycleDay.self, OwnFood.self, PlannedMeal.self, ReplacedMeal.self, ProductCorrection.self
     ]
 
     /// „Alle Daten löschen“: jede gespeicherte Art aus `modelTypes`, damit keine neue Art vergessen wird.
@@ -143,6 +143,8 @@ struct BackupPayload: Codable {
     var plannedMeals: [PlannedMealRecord] = []
     /// Von einer Tagessumme ersetzte Einträge (Navigationskarte 4.1, V2): zählen nicht, bleiben aber erhalten.
     var replacedMeals: [ReplacedMealRecord] = []
+    /// Eigene Berichtigungen von Strichcode-Werten (Entscheidung 2.12.2026): nur lokal, kommen mit der Sicherung mit.
+    var productCorrections: [ProductCorrectionRecord] = []
     /// Einstellungen, Plan, Zielverlauf, Notizen … (Eigenschaftsliste aus `UserDefaults`, siehe `BackupSettings`).
     var settings: Data = Data()
 
@@ -150,7 +152,7 @@ struct BackupPayload: Codable {
 
     private enum CodingKeys: String, CodingKey {
         case format, created, appVersion, meals, weights, measures, progressPhotos, ownDishes, favorites, bodyFat,
-             cycleDays, ownFoods, plannedMeals, replacedMeals, settings
+             cycleDays, ownFoods, plannedMeals, replacedMeals, productCorrections, settings
     }
 
     init(from decoder: Decoder) throws {
@@ -170,6 +172,7 @@ struct BackupPayload: Codable {
         ownFoods = try c.decodeIfPresent([OwnFoodRecord].self, forKey: .ownFoods) ?? []
         plannedMeals = try c.decodeIfPresent([PlannedMealRecord].self, forKey: .plannedMeals) ?? []
         replacedMeals = try c.decodeIfPresent([ReplacedMealRecord].self, forKey: .replacedMeals) ?? []
+        productCorrections = try c.decodeIfPresent([ProductCorrectionRecord].self, forKey: .productCorrections) ?? []
         settings = try c.decodeIfPresent(Data.self, forKey: .settings) ?? Data()
     }
 
@@ -178,7 +181,8 @@ struct BackupPayload: Codable {
         ["Meal": meals.count, "WeightEntry": weights.count, "BodyMeasure": measures.count,
          "ProgressPhoto": progressPhotos.count, "OwnDish": ownDishes.count, "FavoriteMeal": favorites.count,
          "BodyFatEntry": bodyFat.count, "CycleDay": cycleDays.count, "OwnFood": ownFoods.count,
-         "PlannedMeal": plannedMeals.count, "ReplacedMeal": replacedMeals.count]
+         "PlannedMeal": plannedMeals.count, "ReplacedMeal": replacedMeals.count,
+         "ProductCorrection": productCorrections.count]
     }
 }
 
@@ -460,6 +464,27 @@ struct OwnFoodRecord: Codable {
     }
 }
 
+struct ProductCorrectionRecord: Codable {
+    var barcode: String?
+    var kcal100: Double?
+    var protein100: Double?
+    var carbs100: Double?
+    var fat100: Double?
+    var updated: Date?
+
+    init() {}
+
+    init(_ c: ProductCorrection) {
+        barcode = c.barcode; kcal100 = c.kcal100; protein100 = c.protein100; carbs100 = c.carbs100; fat100 = c.fat100
+        updated = c.updated
+    }
+
+    func model() -> ProductCorrection {
+        let values = Nutrients(kcal: kcal100 ?? 0, protein: protein100 ?? 0, carbs: carbs100 ?? 0, fat: fat100 ?? 0)
+        return ProductCorrection(barcode: barcode ?? "", per100: values, updated: updated ?? Date())
+    }
+}
+
 struct PlannedMealRecord: Codable {
     var id: UUID?
     var date: Date?
@@ -642,7 +667,8 @@ enum BackupArchive {
                 "ProgressPhoto": labels(ProgressPhotoRecord()), "OwnDish": labels(OwnDishRecord()),
                 "FavoriteMeal": labels(FavoriteRecord()), "BodyFatEntry": labels(BodyFatRecord()),
                 "CycleDay": labels(CycleDayRecord()), "OwnFood": labels(OwnFoodRecord()),
-                "PlannedMeal": labels(PlannedMealRecord()), "ReplacedMeal": labels(ReplacedMealRecord())]
+                "PlannedMeal": labels(PlannedMealRecord()), "ReplacedMeal": labels(ReplacedMealRecord()),
+                "ProductCorrection": labels(ProductCorrectionRecord())]
     }
 
     static func collect(context: ModelContext, photos: ProgressPhotoFiles = .standard,
@@ -662,6 +688,7 @@ enum BackupArchive {
         p.ownFoods = all(OwnFood.self).map { OwnFoodRecord($0) }
         p.plannedMeals = all(PlannedMeal.self).map { PlannedMealRecord($0) }
         p.replacedMeals = all(ReplacedMeal.self).map { ReplacedMealRecord($0) }
+        p.productCorrections = all(ProductCorrection.self).map { ProductCorrectionRecord($0) }
         p.settings = BackupSettings.collect(defaults)
         return p
     }
@@ -702,6 +729,7 @@ enum BackupArchive {
             try context.delete(model: OwnFood.self)
             try context.delete(model: PlannedMeal.self)
             try context.delete(model: ReplacedMeal.self)
+            try context.delete(model: ProductCorrection.self)
             p.meals.forEach { context.insert($0.model()) }
             p.weights.forEach { context.insert($0.model()) }
             p.measures.forEach { context.insert($0.model()) }
@@ -713,6 +741,7 @@ enum BackupArchive {
             p.ownFoods.forEach { context.insert($0.model()) }
             p.plannedMeals.forEach { context.insert($0.model()) }
             p.replacedMeals.forEach { context.insert($0.model()) }
+            p.productCorrections.filter { !($0.barcode ?? "").isEmpty }.forEach { context.insert($0.model()) }
             try context.save()
         } catch {
             context.rollback()

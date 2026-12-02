@@ -15,6 +15,10 @@ enum GainPrivacy {
     static let keysWithSentence = ["kern.capture.private", "q.welcome.foot", "text.consent.short", "priv9.full"]
     /// Texte, die die lange Fassung und die eigenen Vorgänge wörtlich enthalten müssen.
     static let keysWithFull = ["help3.data.body"]
+    /// Gericht aus Link (Entscheidung 2.12.2026): Diese Texte nennen den Link als Weg nach außen (nur die Adresse).
+    static let keysNamingLink = ["own4.data.photo.d", "kern.consent.details", "rlink.footer"]
+    /// Berichtigte Strichcode-Werte (2.12.2026): Diese Texte sagen, dass die Berichtigung nur lokal gespeichert wird.
+    static let keysLocalCorrection = ["own4.data.search.d", "pcorr.footer"]
 }
 
 extension NutrientTotal {
