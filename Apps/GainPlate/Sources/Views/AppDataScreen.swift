@@ -190,8 +190,9 @@ struct AppDataScreen: View {
                        NutrientPrefs.alcoholFieldKey, NutrientPrefs.alcoholShownKey]
         // F10 (2.12.2026): Wasser, Schritte von Hand und die beiden Ziele.
         storedKeys += EverydaySettings.allKeys
-        // Tiefensensor (Test) wieder aus.
-        storedKeys += [DepthSetting.storageKey]
+        // Tiefensensor (Test) zurück auf den Wert ab Werk, Testprotokoll leer.
+        storedKeys += [DepthSetting.storageKey, DepthTestLog.modeKey]
+        DepthTestLog.clear()
         RestoreNotice.clear()
         storedKeys.forEach { UserDefaults.standard.removeObject(forKey: $0) }
         planStore.plan = nil

@@ -11,6 +11,7 @@ struct MealResultView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(PlanStore.self) private var planStore
     @Environment(BadgeStore.self) private var badges
+    @Environment(CoreServices.self) private var core
     @Query(sort: \Meal.date, order: .reverse) private var meals: [Meal]
 
     let scan: ScanResult<MealAnalysis>
@@ -39,6 +40,9 @@ struct MealResultView: View {
     @State private var eaten: EatenShare = ScreenshotSupport.eatenShare ?? .all
     /// Zählt jedes „Menge ändern“, damit die Ansicht auch beim zweiten Tippen zum Portionsregler rollt.
     @State private var portionFocus = 0
+    /// Testprotokoll Tiefensensor: dieses Ergebnis ist schon festgehalten (Kennung des Motivs).
+    @State private var testLogged = false
+    @State private var testMotifID: UUID?
     @State private var name: String = ""
     /// Bildschirmfotos: `-shotFat little` zeigt die Fettfrage schon beantwortet (Urteil Aufgaben-1, Aufgabe b).
     @State private var fat: HiddenFat? = ScreenshotSupport.fatShot
@@ -518,12 +522,26 @@ struct MealResultView: View {
     var resultProteinText: String { ApproxDisplay.proteinText(scaled.protein) }
 
     /// Sehr grobe Schätzung (Stufe „niedrig“): ein Wort neben der Zahl statt einer Stufe; steht die Frage noch offen,
-    /// übernimmt sie diese Aufgabe.
-    private var showsVeryRough: Bool { ApproxDisplay.isVeryRough(span.shown) && !questionOpen }
+    /// übernimmt sie diese Aufgabe. Unter 300 angezeigten kcal immer (Absicherung K), dazu ein Tipp „Menge selbst eingeben“, keine Pflichtfrage.
+    private var showsVeryRough: Bool {
+        ApproxDisplay.showsVeryRough(shown: span.shown, kcal: scaled.kcal, questionOpen: questionOpen)
+    }
+
+    private var smallShown: Bool { analysis.isFood && ApproxDisplay.isSmallShown(scaled.kcal) }
+
+    private var resultHint: String { ApproxDisplay.photoHint(kcal: scaled.kcal) }
 
     /// Eine Zahl je Wert mit „ca.“ und darunter die ruhige Circa-Zeile (geschätzt, nicht gewogen, ein Viertel bis
     /// ein Drittel). Keine Spanne, keine Stufe.
     private var approxNumbers: some View {
+        VStack(spacing: 6) {
+            approxFigure
+            // Eigener Knopf außerhalb der zusammengefassten Zahl, damit VoiceOver ihn erreicht.
+            if smallShown && eaten != .custom { amountYourselfButton }
+        }
+    }
+
+    private var approxFigure: some View {
         VStack(spacing: 6) {
             // Hauptzeile bezogen auf den gewählten Anteil (Gegenlesen Aufgaben-2, 4): „Für deine gewählte Hälfte:“.
             Text(ResultWording.prefix(eaten: eaten, portion: portion) + ":")
@@ -542,7 +560,7 @@ struct MealResultView: View {
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(.secondary)
             }
-            Text(ApproxDisplay.photoHint)
+            Text(resultHint)
                 .font(GPText.caption.font)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -551,7 +569,22 @@ struct MealResultView: View {
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(ResultWording.mainLine(eaten: eaten, portion: portion, kcal: scaled.kcal))
-        .accessibilityHint(ApproxDisplay.photoHint)
+        .accessibilityValue(showsVeryRough ? T("one.rough") : "")
+        .accessibilityHint(resultHint)
+    }
+
+    /// „Menge selbst eingeben“ bei kleinen Zahlen: ein Tipp öffnet den Mengenregler (wie „Menge ändern“).
+    private var amountYourselfButton: some View {
+        Button {
+            Haptics.tick()
+            withAnimation(.snappy) { eaten = .custom }
+            portionFocus += 1
+        } label: {
+            Label(T("one.rough.amount"), systemImage: "slider.horizontal.3")
+                .font(GPText.caption.font.weight(.semibold))
+        }
+        .buttonStyle(.borderless)
+        .frame(maxWidth: .infinity)
     }
 
     /// „War Öl, Butter oder Soße dabei?“ – das größte Loch jeder Foto-Schätzung (Messlatte B1.1).
@@ -813,6 +846,37 @@ struct MealResultView: View {
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .background(.bar)
         .task(id: "\(portion)-\(eaten.rawValue)-\(fat?.rawValue ?? "")-\(excluded.count)-\(String(describing: questionState))") { renderShare() }
+        .onAppear(perform: recordTestLog)
+    }
+
+    /// Testprotokoll Tiefensensor (nur Test-Fassung mit „Testmodus Tiefe“): einmal je Ergebnis, nie für Beispiele oder
+    /// Bildschirmfotos. Die übrigen Schätzungen des Motivs laufen im Hintergrund.
+    private func recordTestLog() {
+        let reading = DepthTestLog.takeReading()
+        guard !testLogged, DepthTestLog.isRecording(), !scan.isDemo, EstimateShots.sample == nil,
+              analysis.isFood else { return }
+        testLogged = true
+        testMotifID = DepthTestLog.record(shown: analysis, image: image, depthText: reading?.sent, core: core)
+    }
+
+    /// Antwort auf die eine Rückfrage fürs Testprotokoll (an der gezeigten Schätzung).
+    private func recordTestAnswer() {
+        guard let id = testMotifID else { return }
+        let answer: String
+        switch questionState {
+        case .answered:
+            switch question {
+            case .fat: answer = fat?.rawValue ?? ""
+            case .portion: answer = portionAnswer?.rawValue ?? ""
+            case .plate: answer = plateAnswer?.rawValue ?? ""
+            case .none: answer = ""
+            }
+        case .skipped: answer = "skipped"
+        case .open: answer = ""
+        }
+        DepthTestLog.update(id) { motif in
+            if let index = motif.runs.firstIndex(where: \.shown) { motif.runs[index].answer = answer }
+        }
     }
 
     /// „Gegessen statt serviert“ (G-17) direkt über „Eintragen“: Alles ist vorausgewählt (kein zusätzlicher Tipp nötig),
@@ -995,6 +1059,7 @@ struct MealResultView: View {
     private func book(resolution: Booking.Resolution) {
         // Genau eine Buchung je Entwurf (G-24): Doppeltipp, Wiederholung und spätes Ergebnis buchen nie ein zweites Mal.
         guard !saved, BookingGuard.shared.claimDraft(ScanRescue.shared.draft.bookingKey) else { return }
+        recordTestAnswer()
         let beforeLow = meals.on(draft.day).kcalSpan.low
         let isFirstMeal = meals.isEmpty
         let list = makeMeals()

@@ -2,8 +2,43 @@ import { arr, bool, languageName, num, obj, oneOf, str, type AnalysisRecipe } fr
 
 const nutrients = { kcal: num, protein_g: num, carbs_g: num, fat_g: num };
 
+/** Wer wertet aus (wie `ModelTarget` im Kern seit vw10q6 05a6b1b4); hier eigen, damit es auch ohne den Kern baut. */
+export interface GainTarget {
+  provider: string;
+  model: string;
+}
+
+/**
+ * Fassung 8h: Zusatzregeln nur für Gemini (Lauf 46909699348, Gemini 3 Flash Preview mit @8, nur die 40 öffentlichen
+ * Einstell-Teller ×3, keine Wertungs-Teller). Befund: Die Werte je 100 g stimmen, aber Gemini wiegt Eiweiß-Quellen
+ * leichter als Terra (Eiweiß-Median 0,84), steckt sie in Mischposten („Fleischpfanne mit Reis“), zählt Bratfett doppelt
+ * und entscheidet Grenzfälle (Dressing ja/nein, 80 oder 100 g) je Versuch anders (Streuung 1,63 bei einem Teller).
+ * 8h = 8g (/mnt/project-files/gainplate/rezept-8g-gemini.md) plus: bei Eiweiß-Quellen im Zweifel die größere von zwei
+ * Größen, jede Eiweiß-Quelle aus Fläche und Höhe wiegen, Eiweiß-Summe aus den Posten. Terra und alle anderen
+ * Modelle bekommen @8 wortgleich (Test).
+ */
+export const GEMINI_RULES = `Additional rules (they refine the rules above; follow both):
+- Protein sources are always their own items. Every portion of meat, poultry, fish, seafood, egg, cheese, tofu or legumes gets its own item with its own grams, also when it lies in or on another food: "chicken in cream sauce" is chicken plus cream sauce, "meat with rice and vegetables" is meat plus rice plus vegetables, a pizza is crust with tomato sauce plus cheese plus each protein topping (ham, chicken, salami). Do not use a combined item like "meat pan", "creamy mixture" or "pizza with toppings" unless the parts really cannot be told apart.
+- Weigh meat, poultry and fish by the size of the piece or pile, not by a habitual 80, 100 or 120 g. A cooked piece the size of a deck of cards (about 9 x 6 x 2 cm) is about 100 g. Pieces or strips piled about 2 cm high weigh like a heaped layer (rule above): covering a quarter of a 26 cm plate about 180 g, an eighth about 90 g. A large visible portion of meat is often 150 to 200 g.
+- Weigh every protein source from its visible area and height (pieces, slices, eggs, spoonfuls of cottage cheese or beans counted). When two sizes are plausible for a protein source, take the larger one; cooked meat and fish are denser than they look.
+- Use the protein value of the food you named from the list above (e.g. chicken breast 31, parmesan 35, egg 13), not a lower generic value for a whole dish. total.protein_g is the sum of the items' protein_g.
+- Fat counted once: fried or roasted potatoes, hash browns, fries, bacon, sausage and breaded food already include their frying fat in their standard values; add no extra cooking-oil item for them. At most one cooking-oil item per plate, and on a small plate at most 1 teaspoon (5 g).
+- Small plates (food covers less than about half the plate, or a few pieces, a side or a snack): count the pieces of starchy sides (potatoes, rice, pasta, bread) and fruit, and when two sizes are plausible for them take the smaller one. Do not lower protein sources for this reason.
+- Same photo, same answer. Decide borderline choices by fixed defaults, not anew each time: count pieces whenever you can and take the grams from the count; for an item that could be one of two foods, take the one that fits the rest of the plate and keep it; if you are unsure whether a salad has dressing, decide by the salad type: a main salad with meat, fish, cheese, nuts or croutons gets 1 tablespoon (15 g) dressing, a plain side salad of leaves gets none.`;
+
+/** Gemini? Anbieter „google“ oder eine Modell-Kennung wie „google/gemini-3-flash-preview“. */
+export function isGemini(target?: GainTarget): boolean {
+  if (!target) return false;
+  return target.provider.toLowerCase() === "google" || /gemini/i.test(target.model);
+}
+
 /** Muskelaufbau / Zunehmen: Mahlzeit erkennen, Kalorien und Eiweiß schätzen. */
-export const recipe: AnalysisRecipe = {
+export const recipe: AnalysisRecipe & {
+  /** Anweisung je Modell: Gemini bekommt @8 plus GEMINI_RULES, alle anderen @8 wortgleich. */
+  system(language: string, target?: GainTarget): string;
+  /** Fassung je Modell: „8h“ für Gemini, sonst `version`. */
+  versionFor(target: GainTarget): string | undefined;
+} = {
   id: "gainplate",
   schemaName: "meal_analysis",
   /** 2: Portions-Rückfrage (household_measure, main_uncertainty). 3: Größenbezug (size_anchor). 4: kleine Mengen zählen. Siehe Apps/GainPlate/G15-HEBEL.md.
@@ -45,7 +80,7 @@ export const recipe: AnalysisRecipe = {
     gain_tip: str,
     note: str,
   }),
-  system: (language) => `You are the nutrition estimator inside a weight-gain and muscle-building app for adults.
+  system: (language: string, target?: GainTarget) => withModelRules(`You are the nutrition estimator inside a weight-gain and muscle-building app for adults.
 Look at the photo and estimate what is on the plate, the portion size in grams and the nutrients of each item.
 Rules:
 - Be realistic. Use typical restaurant/home portions when unsure and use visible cues (plate size, cutlery, packaging) to judge size.
@@ -93,7 +128,8 @@ Rules:
 - gain_tip: one short, friendly, practical idea to add calories or protein to this meal (e.g. "Add a glass of milk: +130 kcal, +7 g protein"). Never suggest restriction, skipping meals, compensation or anything medical. No supplements other than ordinary foods.
 - note: one short sentence on what made the estimate uncertain, or an empty string.
 - Text only: amount_visible is true when the text names amounts, otherwise false (but no question is asked for text, so main_uncertainty may stay "none").
-- Write meal_name, item names, household_measure, size_anchor, confidence_reason, gain_tip and note in ${languageName(language)}. Numbers are plain numbers without units.`,
+- Write meal_name, item names, household_measure, size_anchor, confidence_reason, gain_tip and note in ${languageName(language)}. Numbers are plain numbers without units.`, target),
+  versionFor: (target: GainTarget) => (isGemini(target) ? "8h" : undefined),
   userText: (ctx) => {
     const kind = SCAN_KINDS[ctx.scan_kind ?? ""];
     const lines = kind
@@ -113,6 +149,10 @@ Rules:
  * Weitere Foto-Arten der App (Entscheidung 30.11.2026, Nr. 48, 49, 80). Die App bucht nichts davon ungefragt:
  * Speisekarte und Packungen werden einzeln bestätigt, ein Rezept wird vor dem Speichern geprüft.
  */
+function withModelRules(base: string, target?: GainTarget): string {
+  return isGemini(target) ? `${base}\n${GEMINI_RULES}` : base;
+}
+
 export const SCAN_KINDS: Record<string, string> = {
   menu: [
     "Scan kind: menu. The photo shows a restaurant menu, not a plate.",

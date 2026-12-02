@@ -3058,9 +3058,12 @@
 "one.kcal" = "approx. %@ kcal";
 "one.g" = "approx. %@ g";
 "one.protein" = "approx. %@ g protein";
-"one.hint" = "Approximate values: estimated from the photo, not weighed. Can be off by about a quarter to a third. You can adjust foods and grams.";
-"one.text.hint" = "Approximate values: estimated from your description, not weighed. Can be off by about a quarter to a third.";
+"one.hint" = "Approximate values: estimated from the photo, not weighed. Can be off by about a quarter to a third. For small portions the photo often estimates too high. You can adjust foods and grams.";
+"one.text.hint" = "Approximate values: estimated from your description, not weighed. Can be off by about a quarter to a third. For small portions the estimate is often too high.";
 "one.rough" = "Very rough estimate";
+"one.hint.small" = "Approximate values: estimated from the photo, not weighed. For small portions the photo often estimates too high. You can adjust foods and grams.";
+"one.text.hint.small" = "Approximate values: estimated from your description, not weighed. For small portions the estimate is often too high. If you know the amount, better enter it by hand.";
+"one.rough.amount" = "Enter amount yourself";
 /* gp2: review 2 Dec 2026 (approx. numbers without confidence level, protection case on entries) */
 "gp2.origin.photo" = "Photo estimate, logged";
 "gp2.origin.text" = "AI estimate from your description";
@@ -3191,7 +3194,23 @@
 /* Tiefensensor (Test), Entscheidung 2.12.2026: ab Werk aus (DepthSensor.swift) */
 "depth6.header" = "Depth sensor (test)";
 "depth6.toggle" = "Use depth sensor for plate photos";
-"depth6.footer" = "With the depth sensor on iPhones with LiDAR (Pro models from iPhone 12 Pro), the photo also measures distance and picture size to help estimate the portion. On other iPhones the switch changes nothing. Only a short text about size and distance is sent with the estimate; the depth map itself is never sent. Off by default, still in testing.";
+"depth6.footer" = "With the depth sensor on iPhones with LiDAR (Pro models from iPhone 12 Pro), the photo also measures distance and picture size to help estimate the portion. On other iPhones the switch changes nothing. Only a short text about size and distance is sent with the estimate; the depth map itself is never sent.";
+"depth6.default.off" = "Off by default, still in testing.";
+"depth6.default.on" = "On by default on iPhones with a depth sensor; you can turn it off here.";
+"dlog.title" = "Depth sensor test log";
+"dlog.footer" = "Test build only. Records for each plate photo the estimates with and without depth, plus the weight you weighed, plate size and iPhone model. No photos. Stays on this iPhone until you share the log yourself.";
+"dlog.empty" = "No plate photos in the log yet.";
+"dlog.weight" = "Weighed (g)";
+"dlog.withDepth" = "With depth";
+"dlog.withoutDepth" = "Without depth";
+"dlog.export" = "Share log (CSV)";
+"dlog.clear" = "Clear log";
+"dlog.components" = "Weighed parts, e.g. rice 180, chicken 140";
+"dlog.plate" = "Plate (cm)";
+"dlog.runs" = "%@ with depth, %@ without";
+"dlog.motif" = "Subject %@";
+"dlog.mode.d" = "Four estimates per plate photo: twice with depth, twice without. Costs four estimates instead of one and does not count toward the daily limit. Measures depth even when the switch above is off. Only for testing weighed plates.";
+"dlog.mode" = "Depth test mode";
 "depth6.idx.depthSensor" = "Depth sensor (test)";
 "depth6.idx.depthSensor.k" = "depth sensor LiDAR distance size portion test Pro";
 

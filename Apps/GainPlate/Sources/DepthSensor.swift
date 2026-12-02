@@ -1,4 +1,5 @@
 import Foundation
+import AVFoundation
 import PhotoCore
 
 /// Tiefensensor (Test), Entscheidung des Inhabers vom 2.12.2026: eingebaut, aber ab Werk aus, bis gewogene Testfotos
@@ -14,9 +15,32 @@ enum DepthSetting {
     /// Zeile in der Einstellungssuche und Anker auf der Seite „Eintragen“.
     static let routeKey = "depthSensor"
 
-    /// Ab Werk aus: ohne gespeicherten Wert `false`.
-    static func isEnabled(_ defaults: UserDefaults = .standard) -> Bool {
-        defaults.bool(forKey: storageKey)
+    /// Einstellung „ab Werk an für Geräte mit Tiefensensor“ (Entscheidung des Inhabers 2.12.2026, 16:16 UTC): Zeigen
+    /// seine gewogenen Testfotos, dass die Schätzung mit Tiefe besser ist, wird dieser Wert auf `true` gesetzt; dann
+    /// nutzen alle iPhones mit LiDAR den Sensor, solange der Nutzer den Schalter nicht selbst umlegt. Bis dahin aus.
+    static let defaultOnForDepthDevices = false
+
+    /// Hat das iPhone einen Tiefensensor an der Rückkamera (LiDAR, Pro-Modelle)?
+    static var deviceHasDepth: Bool {
+        AVCaptureDevice.default(.builtInLiDARDepthCamera, for: .video, position: .back) != nil
+    }
+
+    /// Wert ab Werk für dieses Gerät.
+    static func factoryDefault(defaultOn: Bool = defaultOnForDepthDevices, hasDepth: Bool) -> Bool {
+        defaultOn && hasDepth
+    }
+
+    /// Eigene Wahl des Nutzers zählt immer; ohne gespeicherten Wert gilt der Wert ab Werk (heute: aus).
+    static func isEnabled(_ defaults: UserDefaults = .standard, defaultOn: Bool = defaultOnForDepthDevices,
+                          hasDepth: Bool? = nil) -> Bool {
+        if defaults.object(forKey: storageKey) != nil { return defaults.bool(forKey: storageKey) }
+        guard defaultOn else { return false }
+        return factoryDefault(defaultOn: defaultOn, hasDepth: hasDepth ?? deviceHasDepth)
+    }
+
+    /// Satz unter dem Schalter zum Wert ab Werk.
+    static var factoryNote: String {
+        defaultOnForDepthDevices ? T("depth6.default.on") : T("depth6.default.off")
     }
 
     /// Kurzer Text für die Auswertung, z. B. „Bild zeigt ca. 38 × 29 cm, Kamera 41 cm entfernt“. Ganze Zentimeter,
@@ -31,6 +55,12 @@ enum DepthSetting {
     /// Was aus einer Messung übertragen wird: nur bei verlässlicher Messung der kurze Text, sonst nichts.
     /// Die Tiefenkarte selbst (`meters`) wird nie übertragen.
     static func context(for reading: DepthReading) -> [String: String] {
+        let result: [String: String] = measuredContext(for: reading)
+        DepthTestLog.noteReading(sent: result[contextKey], reliable: reading.isReliable)
+        return result
+    }
+
+    private static func measuredContext(for reading: DepthReading) -> [String: String] {
         guard reading.isReliable else { return [:] }
         guard let distance = reading.centerDistance else { return [:] }
         guard let size = reading.sceneSize else { return [:] }

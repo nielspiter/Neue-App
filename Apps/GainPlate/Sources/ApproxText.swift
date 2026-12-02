@@ -60,6 +60,36 @@ extension ApproxDisplay {
     /// Sehr grobe Schätzung: Die angezeigte Stufe ist „niedrig“ (Spanne breit). Gezeigt statt einer Stufe.
     static func isVeryRough(_ shown: Confidence) -> Bool { shown == .low }
 
+    // MARK: Absicherung K (Prüfer 2.12.2026): kleine Portionen
+
+    /// Unter so viel angezeigten kcal gilt eine Schätzung als klein: Dort schätzt das Foto oft zu hoch (G-15).
+    static let smallShownKcal: Double = 300
+
+    /// Ist die angezeigte (gerundete) Zahl klein? Null zählt nicht (kein Essen, nichts zu schätzen).
+    static func isSmallShown(_ kcalValue: Double) -> Bool {
+        guard kcalValue.isFinite else { return false }
+        let shown: Double = kcal(kcalValue)
+        return shown > 0 && shown < smallShownKcal
+    }
+
+    /// „Sehr grobe Schätzung“ an der Zahl: immer unter 300 angezeigten kcal (auch bei offener Frage), sonst nur bei
+    /// Stufe „niedrig“, wenn keine Frage diese Aufgabe übernimmt.
+    static func showsVeryRough(shown: Confidence, kcal kcalValue: Double, questionOpen: Bool = false) -> Bool {
+        if isSmallShown(kcalValue) { return true }
+        return isVeryRough(shown) && !questionOpen
+    }
+
+    /// Circa-Zeile zum Foto passend zur Zahl: unter 300 kcal ohne „ein Viertel bis ein Drittel“ (die Aussage hält
+    /// bei kleinen Portionen nicht), immer mit dem Satz zu kleinen Portionen.
+    static func photoHint(kcal kcalValue: Double) -> String {
+        isSmallShown(kcalValue) ? T("one.hint.small") : photoHint
+    }
+
+    /// Gleiche Regel für Schätzungen aus einer Beschreibung.
+    static func textHint(kcal kcalValue: Double) -> String {
+        isSmallShown(kcalValue) ? T("one.text.hint.small") : textHint
+    }
+
     // MARK: Nachsehen 2.12.2026 (Prüfer, Abschnitt 1, Punkte 1 bis 7)
 
     /// Zusatz zur Herkunft einer Schätzung: nur „Sehr grobe Schätzung“ bei niedriger Stufe, sonst keiner. Stufen wie
