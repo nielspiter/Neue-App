@@ -687,3 +687,47 @@ final class SharedSnapshotTests: XCTestCase {
     }
 }
 
+
+final class DepthReadingTests: XCTestCase {
+    private func flat(_ meters: Float, width: Int = 8, height: Int = 6, fieldOfView: Double = 60) -> DepthReading {
+        DepthReading(source: .lidar, width: width, height: height,
+                     meters: [Float](repeating: meters, count: width * height), fieldOfView: fieldOfView)
+    }
+
+    func testCenterDistanceAndSceneSize() throws {
+        let reading = flat(0.5)
+        XCTAssertEqual(try XCTUnwrap(reading.centerDistance), 0.5, accuracy: 0.001)
+        // 60 Grad Bildwinkel in 50 cm Entfernung: lange Seite 2 · 0,5 · tan(30°) ≈ 0,577 m, kurze Seite im Verhältnis 6:8.
+        let size = try XCTUnwrap(reading.sceneSize)
+        XCTAssertEqual(size.long, 0.577, accuracy: 0.002)
+        XCTAssertEqual(size.short, 0.433, accuracy: 0.002)
+        XCTAssertTrue(reading.isReliable)
+    }
+
+    func testOutliersDoNotMoveTheMedian() throws {
+        var meters = [Float](repeating: 0.4, count: 100)
+        meters[44] = 3   // ein Loch im Teller-Bild (z. B. Blick am Rand vorbei auf den Boden)
+        meters[55] = 0   // kein Messwert
+        let reading = DepthReading(source: .lidar, width: 10, height: 10, meters: meters, fieldOfView: 60)
+        XCTAssertEqual(try XCTUnwrap(reading.distance(centerShare: 0.4)), 0.4, accuracy: 0.001)
+    }
+
+    func testNoValuesGiveNoAnswer() {
+        let empty = flat(0)
+        XCTAssertNil(empty.centerDistance)
+        XCTAssertNil(empty.sceneSize)
+        XCTAssertFalse(empty.isReliable)
+        XCTAssertEqual(empty.coverage, 0)
+        // Falsche Länge der Werte: lieber leer als falsch gelesen.
+        let broken = DepthReading(source: .trueDepth, width: 4, height: 4, meters: [1, 2, 3], fieldOfView: 60)
+        XCTAssertNil(broken.centerDistance)
+        // Zu weit weg für eine Größen-Angabe.
+        XCTAssertFalse(flat(3).isReliable)
+    }
+
+    func testZoomNarrowsTheFieldOfView() {
+        XCTAssertEqual(DepthReading.fieldOfView(base: 60, zoom: 1), 60, accuracy: 0.001)
+        XCTAssertEqual(DepthReading.fieldOfView(base: 60, zoom: 2), 32.2, accuracy: 0.1)
+        XCTAssertEqual(DepthReading.fieldOfView(base: 60, zoom: 0), 60)
+    }
+}
