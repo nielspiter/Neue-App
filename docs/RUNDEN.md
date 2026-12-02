@@ -453,3 +453,8 @@ Nicht per Bild lösbar und für den Gerätetest von Niels vorgemerkt: echter Str
 | 2.12. | Einstell-Lauf @8, 40×3 (läuft) | etwa 0,65 bis 1,00 € |
 
 Anteil des Prüfers am Plan (gemeldet 13:15 UTC, höchstens rund 2 €, liegt in „Foto-Messung“ und „Reserve“): ein Wertungslauf 20×3 (0,40 €), höchstens eine Wiederholung nach benannter Änderung (0,40 €, danach kein dritter Lauf, Entscheidung mit Zahlen an Niels), ein verdeckter Freigabe-Lauf am Einreich-Stand (0,50 bis 0,80 €), eine Zweitprüfung mit OpenAI (wenige Cent). Jeder Lauf wird vorher beim Anforderungs-Strang angemeldet.
+
+## 2.12. 13:25 UTC · Fragebogen Durchlauf 1 beantwortet
+
+Antworten von Niels (13:20 UTC): Gesamtgrenze Tests 15 € fest, einmalig. Sammel-Zugang heute oder morgen. Günstigeres Modell: von selbst wechseln, wenn mindestens gleich genau und höchstens halb so teuer, danach melden. Stand jetzt aufs iPhone (TestFlight). Start-Codes erst kurz vor dem Start entscheiden. Small Business Program diese Woche mit Anleitung. Neue kostenlose Kontakt-Adresse. Gemietete Geschäftsanschrift. Gewerbe: Schritte zeigen. Zweite App: Zutatenklar. Videos bis etwa 12.12. Tiefensensor-Fotos, sobald die Test-Fassung da ist. Bericht einmal täglich abends, höchstens fünf Zeilen. Fragen höchstens einmal täglich.
+Eigene Antworten: Aufwand späterer Änderungen an Symbol, Name, Store-Bildern; ob GainPlate schneller wird, wenn nichts anderes läuft (er braucht 20 % des Wochen-Kontingents selbst). Beides beantwortet und als Durchlauf 2 eingestellt.
