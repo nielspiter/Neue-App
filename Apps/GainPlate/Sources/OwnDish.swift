@@ -10,6 +10,14 @@ final class OwnDish {
     var created: Date = Date()
     /// Zutaten als JSON (`[MealItem]`), damit das Modell schlicht bleibt.
     var itemsData: Data = Data()
+    /// Gewicht des fertigen Gerichts nach dem Kochen in g (0 = nicht gewogen, dann zählt das Rohgewicht der Zutaten).
+    var cookedGrams: Double = 0
+    /// Symbol des Gerichts (SF Symbol, leer = Besteck).
+    var symbol: String = ""
+    /// Quelle, z. B. Link zum Rezept (frei, optional).
+    var link: String = ""
+    /// „Verträglich“ (E-08): bei wenig Appetit zeigen Ideen dieses Gericht zuerst. Gepflegt in `PL-EIG`.
+    var tolerable: Bool = false
 
     init(name: String, portions: Int, items: [MealItem], created: Date = .now) {
         self.name = name
@@ -31,9 +39,13 @@ final class OwnDish {
         let p = perPortion
         let share = 1 / Double(max(portions, 1))
         let parts = items.map { MealItem(name: $0.name, grams: ($0.grams * share).rounded(), kcal: $0.kcal * share,
-                                          protein: $0.protein * share, carbs: $0.carbs * share, fat: $0.fat * share) }
-        return Meal(date: date, name: name, kcal: p.kcal.rounded(), protein: p.protein.rounded(), carbs: p.carbs, fat: p.fat,
-                    confidence: "high", items: parts, origin: .recipe)
+                                          protein: $0.protein * share, carbs: $0.carbs * share, fat: $0.fat * share,
+                                          micros: $0.micros.map { NutrientStorage.scale($0, share) }) }
+        let meal = Meal(date: date, name: name, kcal: p.kcal.rounded(), protein: p.protein.rounded(), carbs: p.carbs, fat: p.fat,
+                        confidence: "high", items: parts, origin: .recipe)
+        // Weitere Nährwerte nur, wenn jede Zutat sie kennt (sonst wäre die Summe zu niedrig).
+        meal.micros = NutrientStorage.combine(parts.map(\.micros))
+        return meal
     }
 }
 
@@ -54,8 +66,9 @@ enum OwnDishMath {
     }
 
     /// Zutat mit eigenen Werten je 100 g.
-    static func item(name: String, grams: Double, kcal100: Double, protein100: Double) -> MealItem {
+    static func item(name: String, grams: Double, kcal100: Double, protein100: Double,
+                     carbs100: Double = 0, fat100: Double = 0) -> MealItem {
         let f = grams / 100
-        return MealItem(name: name, grams: grams, kcal: kcal100 * f, protein: protein100 * f, carbs: 0, fat: 0)
+        return MealItem(name: name, grams: grams, kcal: kcal100 * f, protein: protein100 * f, carbs: carbs100 * f, fat: fat100 * f)
     }
 }

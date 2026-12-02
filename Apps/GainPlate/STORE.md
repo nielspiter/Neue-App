@@ -3,9 +3,9 @@
 Alles, was App Store Connect beim Einreichen abfragt, fertig zum Einfügen. Den Store-Namen hat der Inhaber in App Store
 Connect schon angelegt. Regeln für diesen Text:
 - keine Gewichts- oder Muskel-Versprechen, keine Vorher-nachher-Bilder, keine Bestwerte
-- Kalorien als Schätzung beschreiben (Spanne), nie „genau“
+- Kalorien und Eiweiß als Schätzung beschreiben (Spanne), nie als genau, präzise oder exakt (Test `EstimateWordingTests` prüft die Abschnitte „Deutsch“ und „English“)
 - Zielgruppe ausdrücklich Erwachsene, mit Hinweis auf ärztlichen Rat bei Untergewicht oder Essstörung
-- Datenschutz nur mit dem A17-Satz (Foto geht zur Auswertung; Ergebnisse und Verlauf bleiben auf dem iPhone)
+- Datenschutz nur mit dem Satz aus A 9 (Tagebuch auf dem iPhone geführt; Fotos und Beschreibungen nur zur Auswertung gesendet, wenn gewählt und zugestimmt)
 - keine fremden Marken in den Stichwörtern (Richtlinie 2.3.7)
 
 Längen nachgezählt: Untertitel höchstens 30, Werbetext höchstens 170, Stichwörter höchstens 100 Zeichen.
@@ -21,7 +21,7 @@ Längen nachgezählt: Untertitel höchstens 30, Werbetext höchstens 170, Stichw
 GainPlate ist für Erwachsene, die zunehmen oder Muskeln aufbauen wollen und oft zu wenig essen. Die meisten Kalorien-Apps sind fürs Abnehmen gebaut. GainPlate zählt in die andere Richtung: Es zeigt dir, wie viel heute noch fehlt, und wie du die Lücke am leichtesten füllst.
 
 SO GEHT'S
-• Teller fotografieren. GainPlate schätzt Kalorien, Eiweiß, Kohlenhydrate und Fett als ehrliche Spanne, zum Beispiel „560 bis 940 kcal“, und sagt, wie sicher die Schätzung ist.
+• Teller fotografieren. GainPlate schätzt Kalorien, Eiweiß, Kohlenhydrate und Fett als ehrliche Spanne, zum Beispiel „580 bis 920 kcal“, und sagt, wie sicher die Schätzung ist, beim Eiweiß mit eigener Stufe. Ist die Menge auf dem Foto nicht zu sehen, fragt GainPlate eine einzige Sache nach, statt eine Zahl vorzutäuschen.
 • Mit einem Tipp berichtigen: Portion größer oder kleiner, Öl oder Butter dazu, einzelne Posten abwählen.
 • „Teller aufwerten“: zwei passende Zugaben mit festen Werten, etwa ein Löffel Olivenöl zur Pasta.
 • Ohne Foto geht es auch: Strichcode scannen, Lebensmittel suchen, Nährwert-Etikett lesen oder in einem Satz beschreiben.
@@ -42,10 +42,10 @@ DRANBLEIBEN
 • Erinnerung zur Essenszeit und ans Wiegen, Serie ohne Strafe.
 
 GUT ZU WISSEN
-• Kein Konto. Das Foto (oder deine Beschreibung) wird zur Auswertung übertragen, von uns nicht gespeichert und nicht zum Training verwendet. Der KI-Dienst kann Anfragen kurz vorhalten. Ergebnisse und Verlauf bleiben auf deinem iPhone, auch Gewicht, Maße und Fortschrittsfotos.
-• Kalorien aus einem Foto sind immer eine Schätzung. Packungswerte und eigene Gerichte rechnet GainPlate genau.
+• Kein Konto. Dein Tagebuch wird auf deinem iPhone geführt. Fotos und Beschreibungen deines Essens werden nur zur Auswertung gesendet, wenn du das wählst und zugestimmt hast, von uns nicht gespeichert und nicht zum Training verwendet. Der KI-Dienst kann Anfragen kurz vorhalten. Gewicht, Maße und Fortschrittsfotos werden nie zur Auswertung gesendet.
+• Kalorien aus einem Foto sind immer eine Schätzung. Packungswerte und eigene Gerichte rechnet GainPlate aus den angegebenen Nährwerten.
 • Nur für Erwachsene. GainPlate ersetzt keine ärztliche Beratung. Bei Untergewicht oder einer Essstörung bitte mit Ärztin oder Arzt planen.
-• 3 Fotos gratis. Danach Monats- oder Jahresabo, das Jahresabo mit 7 Tagen gratis, jederzeit kündbar. Export als Tabelle ist immer frei.
+• Tagebuch, Eintragen von Hand, Strichcode und Gewicht sind immer gratis. Schätzen per Foto oder Text, Wochenplan und tiefe Auswertungen gehören zu Premium: 14 Tage gratis testen, danach Monats- oder Jahresabo, jederzeit kündbar. Export als Tabelle ist immer frei.
 
 **Stichwörter (97):** zunehmen,kalorien,eiweiß,muskelaufbau,bulk,kalorienzähler,ernährung,makros,essensplan,gewicht
 
@@ -60,7 +60,7 @@ GUT ZU WISSEN
 GainPlate is for adults who want to gain weight or build muscle and often eat too little. Most calorie apps are built for losing weight. GainPlate counts the other way: it shows how much is still missing today and the easiest way to fill the gap.
 
 HOW IT WORKS
-• Snap your plate. GainPlate estimates calories, protein, carbs and fat as an honest range, for example "560 to 940 kcal", and tells you how sure the estimate is.
+• Snap your plate. GainPlate estimates calories, protein, carbs and fat as an honest range, for example "580 to 920 kcal", and tells you how sure the estimate is, with its own level for protein. If the amount cannot be seen on the photo, GainPlate asks one thing instead of pretending.
 • Correct it with one tap: bigger or smaller portion, oil or butter added, single items removed.
 • "Upgrade this plate": two fitting add-ons with fixed values, such as a spoon of olive oil on your pasta.
 • No photo needed: scan a barcode, search foods, read a nutrition label or describe your meal in one sentence.
@@ -81,10 +81,10 @@ STAY ON TRACK
 • Reminders at mealtimes and for weighing, a streak without penalties.
 
 GOOD TO KNOW
-• No account. The photo (or your description) is sent for analysis. We do not store it or use it for training. The AI service may keep requests for a short time. Results and history stay on your iPhone, including weight, measurements and progress photos.
-• Calories from a photo are always an estimate. Package values and your own dishes are calculated exactly.
+• No account. Your diary is kept on your iPhone. Photos and descriptions of your food are only sent for analysis if you choose that and have agreed. We do not store them or use them for training. The AI service may keep requests for a short time. Weight, measurements and progress photos are never sent for analysis.
+• Calories from a photo are always an estimate. Package values and your own dishes are calculated from the stated nutrition values.
 • Adults only. GainPlate is not medical advice. If you are underweight or have an eating disorder, please plan with a doctor.
-• 3 photos for free. Then a monthly or yearly subscription, the yearly one with a 7-day free trial, cancel any time. Export as a table is always free.
+• Diary, logging by hand, barcode and weight are always free. Estimating by photo or text, the week plan and in-depth analyses are part of Premium: try it free for 14 days, then a monthly or yearly subscription, cancel any time. Export as a table is always free.
 
 **Keywords (95):** gain weight,calories,protein,muscle,bulk,calorie counter,nutrition,macros,meal plan,weight
 
@@ -117,8 +117,8 @@ Rechtliche Prüfung (18+, Gesundheitsangaben) bleibt beim Inhaber.
 Englisch, weil die Prüfer meist Englisch lesen:
 
 > GainPlate helps adults gain weight. No account or login is needed.
-> To try the main feature: answer the short questionnaire, then tap "Take meal photo" on the Today tab. The first 3 photo
-> analyses are free, no purchase needed. You can also log food without a photo via "Add without photo" (barcode, food
+> To try the main feature: answer the short questionnaire, then tap "Take meal photo" on the Today tab. Photo and text
+> estimates are part of Premium with a 14-day free trial (free in the sandbox). You can also log food without a photo via "Add without photo" (barcode, food
 > search, nutrition label, own dishes, typed description).
 > AI: photos and typed descriptions are sent to our relay (Cloudflare Worker, stores nothing) and analysed by OpenAI,
 > only after the user agrees on the consent screen that names the provider. Results are shown as a calorie range.
@@ -130,10 +130,10 @@ Englisch, weil die Prüfer meist Englisch lesen:
 
 ## Prüfliste Abo am iPhone (TestFlight, ohne echtes Geld)
 
-Abos: `gainplate.premium.yearly` 30,99 € mit 7 Tagen gratis, `gainplate.premium.monthly` 5,99 € (in App Store Connect angelegt,
+Abos: `gainplate.premium.yearly` 30,99 € und `gainplate.premium.monthly` 5,99 €, beide mit 14 Tagen gratis (in App Store Connect angelegt,
 Lauf 46198174444). In TestFlight verlängert Apple stark beschleunigt, das Ende der Gratiszeit ist nach Minuten zu sehen.
 
-1. Drei Fotos auswerten, beim vierten erscheint die Bezahlseite. Prüfen: beide Preise, „7 Tage gratis“ beim Jahresabo, Abbuchungstag, Schließen und Wiederherstellen sichtbar.
+1. Ohne Abo auf den Foto-Knopf tippen: Statt der Kamera erscheint die Erklärung mit Beispiel und „Premium ansehen“. Auf der Bezahlseite prüfen: beide Preise, „14 Tage gratis“, Abbuchungstag, Schließen und Wiederherstellen sichtbar. Unter Plan › App und Daten › „Premium und Gutschein“ öffnet „Gutschein einlösen“ das Apple-Blatt (Codes erst nach dem Start im App Store).
 2. Jahresabo wählen und mit der TestFlight-Kaufbestätigung kaufen. Danach: Fotos ohne Grenze, keine Bezahlseite mehr.
 3. App löschen, aus TestFlight neu laden, Fragebogen kurz durchgehen, im Profil „Käufe wiederherstellen“ tippen. Erwartet: wieder voller Zugang ohne neuen Kauf.
 4. Im Profil „Abo verwalten“ öffnen und kündigen. Erwartet: Zugang bleibt bis zum Ende des Zeitraums.

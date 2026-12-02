@@ -26,7 +26,7 @@
           "introductoryOffer": {
             "internalID": "6500000001",
             "paymentMode": "free",
-            "subscriptionPeriod": "P1W"
+            "subscriptionPeriod": "P2W"
           },
           "localizations": [
             {
@@ -54,7 +54,11 @@
           "familyShareable": false,
           "groupNumber": 2,
           "internalID": "6400000002",
-          "introductoryOffer": null,
+          "introductoryOffer": {
+            "internalID": "6500000002",
+            "paymentMode": "free",
+            "subscriptionPeriod": "P2W"
+          },
           "localizations": [
             {
               "description": "Premium (Monatsabo)",

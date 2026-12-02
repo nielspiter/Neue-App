@@ -5,31 +5,156 @@ import UniformTypeIdentifiers
 /// Tagebuch und Gewicht als Tabelle (CSV) zum Mitnehmen, immer frei, auch ohne Abo (Messlatte A17).
 struct DiaryExport: Transferable {
     let csv: String
+    var fileName = "GainPlate.csv"
+
+    /// Zeitraum der Tabelle (Vorlage MacroFactor „Datenexport“): letzte 7 oder 30 Tage oder alles.
+    enum Period: String, CaseIterable, Identifiable {
+        case week, month, all
+        var id: String { rawValue }
+        /// Anzahl Kalendertage einschließlich heute; nil = alles.
+        var days: Int? {
+            switch self {
+            case .week: return 7
+            case .month: return 30
+            case .all: return nil
+            }
+        }
+        var title: String {
+            switch self {
+            case .week: return T("export.period.week")
+            case .month: return T("export.period.month")
+            case .all: return T("export.period.all")
+            }
+        }
+    }
+
+    /// Schnell = eine Zeile je Tag (Summen), ausführlich = jede Mahlzeit und jede Wiegung.
+    enum Style: String, CaseIterable, Identifiable {
+        case quick, detailed
+        var id: String { rawValue }
+        var title: String { self == .quick ? T("export.style.quick") : T("export.style.detailed") }
+    }
+
+    /// Erster Tag, der im Zeitraum noch mitzählt (Tagesbeginn); nil = alles.
+    static func start(of period: Period, now: Date = .now, calendar: Calendar = .current) -> Date? {
+        guard let days = period.days else { return nil }
+        return calendar.date(byAdding: .day, value: -(days - 1), to: calendar.startOfDay(for: now))
+    }
+
+    static func make(meals: [Meal], weights: [WeightEntry], period: Period, style: Style,
+                     now: Date = .now, calendar: Calendar = .current) -> DiaryExport {
+        let from = start(of: period, now: now, calendar: calendar)
+        let m = from.map { f in meals.filter { $0.date >= f } } ?? meals
+        let w = from.map { f in weights.filter { $0.date >= f } } ?? weights
+        var export = style == .quick ? daily(meals: m, weights: w, calendar: calendar) : make(meals: m, weights: w)
+        export.fileName = "GainPlate-\(style.rawValue)-\(period.rawValue).csv"
+        return export
+    }
+
+    /// Eine Zeile je Tag mit Mahlzeit oder Wiegung: Summen mit Spanne (eine Schätzung bleibt eine Spanne),
+    /// Anzahl der Mahlzeiten und das letzte Gewicht des Tages.
+    static func daily(meals: [Meal], weights: [WeightEntry], calendar: Calendar = .current) -> DiaryExport {
+        var lines = ["\(T("export.col.date"));kcal;\(T("export.col.low"));\(T("export.col.high"));\(T("macro.protein")) g;\(T("export.col.proteinLow"));\(T("export.col.proteinHigh"));\(T("macro.carbs")) g;\(T("macro.fat")) g;\(T("export.col.meals"));kg"]
+        let days = Set(meals.map { calendar.startOfDay(for: $0.date) } + weights.map { calendar.startOfDay(for: $0.date) })
+        let formatter = DateFormatter()
+        formatter.calendar = calendar
+        formatter.timeZone = calendar.timeZone
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyy-MM-dd"
+        for day in days.sorted() {
+            let dayMeals = meals.filter { calendar.isDate($0.date, inSameDayAs: day) }
+            let total = dayMeals.totals
+            let kcal = dayMeals.kcalSpan
+            let protein = dayMeals.proteinSpan
+            let weight = weights.filter { calendar.isDate($0.date, inSameDayAs: day) }.max { $0.date < $1.date }
+            let kcalCell: String = approx(num(total.kcal), dayMeals.hasEstimates)
+            let proteinCell: String = approx(num(total.protein), dayMeals.hasProteinEstimates)
+            lines.append([formatter.string(from: day), kcalCell, num(kcal.low), num(kcal.high),
+                          proteinCell, num(protein.low), num(protein.high), num(total.carbs), num(total.fat),
+                          String(dayMeals.filter { !$0.isDaySummary }.count), weight.map { String(format: "%.1f", $0.kg) } ?? ""].joined(separator: ";"))
+        }
+        return DiaryExport(csv: lines.joined(separator: "\n") + "\n")
+    }
 
     static func make(meals: [Meal], weights: [WeightEntry]) -> DiaryExport {
-        var lines = ["\(T("export.col.type"));\(T("export.col.date"));\(T("export.col.name"));kcal;\(T("export.col.low"));\(T("export.col.high"));\(T("export.col.origin"));\(T("macro.protein")) g;\(T("macro.carbs")) g;\(T("macro.fat")) g;kg"]
+        var lines = ["\(T("export.col.type"));\(T("export.col.date"));\(T("export.col.name"));kcal;\(T("export.col.low"));\(T("export.col.high"));\(T("export.col.origin"));\(T("macro.protein")) g;\(T("export.col.proteinLow"));\(T("export.col.proteinHigh"));\(T("macro.carbs")) g;\(T("macro.fat")) g;kg"]
         let iso = ISO8601DateFormatter()
         iso.formatOptions = [.withFullDate, .withTime, .withColonSeparatorInTime]
         for meal in meals.sorted(by: { $0.date < $1.date }) {
             // Gleiche Spanne und Herkunft wie in der App: eine Schätzung wird in der Tabelle nicht zur festen Zahl.
             let span = meal.kcalSpan
-            lines.append([T("export.meal"), iso.string(from: meal.date), clean(meal.name), num(meal.kcal), num(span.low), num(span.high),
-                          clean(meal.originText), num(meal.protein), num(meal.carbs), num(meal.fat), ""].joined(separator: ";"))
+            let protein = meal.proteinSpan
+            let kcalCell: String = approx(num(meal.kcal), meal.isEstimate)
+            let proteinCell: String = approx(num(meal.protein), meal.proteinIsEstimate)
+            lines.append([T("export.meal"), iso.string(from: meal.date), clean(meal.name), kcalCell, num(span.low), num(span.high),
+                          clean(meal.originText), proteinCell, num(protein.low), num(protein.high), num(meal.carbs), num(meal.fat), ""].joined(separator: ";"))
         }
         for entry in weights.sorted(by: { $0.date < $1.date }) {
-            lines.append([T("export.weight"), iso.string(from: entry.date), "", "", "", "", "", "", "", "", String(format: "%.1f", entry.kg)].joined(separator: ";"))
+            lines.append([T("export.weight"), iso.string(from: entry.date), "", "", "", "", "", "", "", "", "", "", String(format: "%.1f", entry.kg)].joined(separator: ";"))
         }
         return DiaryExport(csv: lines.joined(separator: "\n") + "\n")
     }
 
     private static func num(_ value: Double) -> String { String(Int(value.rounded())) }
+
+    /// Schätzwert mit „ca.“ (Gegenprüfung G-15 Fassung d: „ca.“ auch im Export); die Spalten von/bis bleiben als Daten.
+    static func approx(_ cell: String, _ estimate: Bool) -> String { estimate ? T("one.ca", cell) : cell }
     private static func clean(_ text: String) -> String { text.replacingOccurrences(of: ";", with: ",").replacingOccurrences(of: "\n", with: " ") }
 
     static var transferRepresentation: some TransferRepresentation {
         FileRepresentation(exportedContentType: .commaSeparatedText) { export in
-            let url = FileManager.default.temporaryDirectory.appendingPathComponent("GainPlate.csv")
+            let url = FileManager.default.temporaryDirectory.appendingPathComponent(export.fileName)
             try Data(export.csv.utf8).write(to: url, options: .atomic)
             return SentTransferredFile(url)
+        }
+    }
+}
+
+/// Export im Profil: Zeitraum und Art wählen, dann teilen. Immer frei.
+struct ExportOptions: View {
+    let meals: [Meal]
+    let weights: [WeightEntry]
+    @Environment(PlanStore.self) private var planStore
+    @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
+    @State private var period: DiaryExport.Period = .all
+    @State private var style: DiaryExport.Style = .detailed
+    /// Zahlenarm und Schutzfall (V3): Zahlen erst nach ausdrücklichem „Werte einschließen“. Wechselt der Zustand bei
+    /// offener Seite, zeichnet sie neu und teilt nichts, bevor die Person es bestätigt.
+    @State private var includeValues = false
+
+    private var needsConsent: Bool {
+        let gate = GateState(status: CareStatus.current(plan: planStore.plan), fewNumbersChosen: fewNumbers)
+        return !ProtectionGate.showsNumbers(.shareExport, gate)
+    }
+
+    var body: some View {
+        Group {
+            if needsConsent {
+                Toggle(T("prot4.export.include"), isOn: $includeValues)
+                Text(T("prot4.export.include.d"))
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if !needsConsent || includeValues {
+                shareControls
+            }
+        }
+    }
+
+    @ViewBuilder private var shareControls: some View {
+        Group {
+            Picker(T("export.period"), selection: $period) {
+                ForEach(DiaryExport.Period.allCases) { Text($0.title).tag($0) }
+            }
+            Picker(T("export.style"), selection: $style) {
+                ForEach(DiaryExport.Style.allCases) { Text($0.title).tag($0) }
+            }
+            let file = DiaryExport.make(meals: meals, weights: weights, period: period, style: style)
+            ShareLink(item: file, preview: SharePreview(file.fileName)) {
+                Label(T("export.button"), systemImage: "square.and.arrow.up")
+            }
+            .disabled(meals.isEmpty && weights.isEmpty)
         }
     }
 }

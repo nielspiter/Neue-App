@@ -35,11 +35,17 @@ enum Recipe {
         id: appID,
         displayName: "GainPlate",
         theme: theme,
-        freeScans: 3,
+        // Bezahlmodell 30.11.2026: keine Gratis-Schätzungen außerhalb des Tests (`PremiumGate.freeEstimates`). Ältere
+        // Kern-Stände heben 0 auf 1; GainPlate prüft Foto und Text deshalb selbst über `PremiumGate`.
+        freeScans: 0,
         subscriptions: SubscriptionConfig(
             yearlyID: "gainplate.premium.yearly",
             monthlyID: "gainplate.premium.monthly",
-            trialDays: 7
+            // 14 Tage Test (Entscheidung 30.11.2026); in App Store Connect als Einführungsangebot „2 Wochen gratis“.
+            trialDays: 14,
+            // Beispielpreise nur für Bildschirmfotos, gleich wie in docs/PREISE.md (5,99 € Monat, 30,99 € Jahr).
+            sampleYearlyPrice: 30.99,
+            sampleMonthlyPrice: 5.99
         ),
         legal: LegalLinks(
             privacy: URL(string: "https://nielspiter.github.io/Neue-App/gainplate/privacy.html")!,
@@ -50,43 +56,51 @@ enum Recipe {
         showsEatingDisorderHelp: true,
         showsMedicalDisclaimer: true,
         texts: [
+            // Zustimmung: genau sagen, was hinausgeht (Urteil Astra 2, Punkt 5). Schlüssel wie im Kern (`AIConsentView`).
             "consent.title": T("kern.consent.title"),
-            "consent.send.title": T("kern.consent.send.title"),
-            "consent.send.detail": T("kern.consent.send.detail"),
-            "consent.local.title": T("kern.consent.local.title"),
-            "consent.local.detail": T("kern.consent.local.detail"),
-            "consent.control.title": T("kern.consent.control.title"),
-            "consent.control.detail": T("kern.consent.control.detail"),
+            "consent.what.title": T("kern.consent.send.title"),
+            "consent.what.lead": T("kern.consent.send.detail"),
+            "consent.who.title": T("kern.consent.who.title"),
+            "consent.who.lead": T("kern.consent.who.detail"),
+            "consent.stays.title": T("kern.consent.local.title"),
+            "consent.stays.lead": T("kern.consent.local.detail"),
+            "consent.details.text": T("kern.consent.details"),
             "consent.agree": T("kern.consent.agree"),
+            // Ablehnen führt in GainPlate zu „Schnell eintragen“ (Suche, Strichcode, eigene Zahlen), siehe `RootView`.
+            "consent.decline": T("kern.consent.decline"),
+            "consent.fine": T("kern.consent.fine"),
+            // Nach einem Fehler: Hinweis auf den Weg ohne KI (der Kern zeigt Erneut versuchen, Neues Foto, Schließen).
+            "failure.notCounted": T("kern.failure.notCounted"),
             "capture.private": T("kern.capture.private")
         ]
     )
 
-    static func paywall(plan: GainPlan?) -> PaywallContent {
-        let headline: String
-        if let plan {
-            headline = T("paywall.headline.plan", plan.targetWeight.whole)
-        } else {
-            headline = T("paywall.headline")
-        }
-        return PaywallContent(
-            headline: headline,
-            subheadline: T("paywall.sub"),
-            // Nur, was das Abo wirklich freischaltet (Gegenprüfung 29.11.): unbegrenzte Schätzungen. Freies steht im Hinweis.
+    /// Immer dieselbe sachliche Überschrift: kein Körperziel als Verkaufsargument (Urteil Astra 2, Punkt 10).
+    /// Bezahlmodell 30.11.2026: zwei Versprechen („Bequemer erfassen“, „Besser planen“), nur Gebautes, ehrlich benannt.
+    static func paywall() -> PaywallContent {
+        PaywallContent(
+            headline: T("pay5.headline"),
+            subheadline: T("pay5.sub"),
+            // Speisekarte, Packungen und Rezept per Foto sind gebaut (`PhotoModes`, Entscheidung 30.11.2026) und gehen über
+            // dieselbe Prüfung `PremiumGate.estimateStart`.
             benefits: [
-                PaywallBenefit(systemImage: "camera.viewfinder", text: T("paywall.b.scans")),
-                PaywallBenefit(systemImage: "text.bubble", text: T("paywall.b.text")),
+                PaywallBenefit(systemImage: "camera.viewfinder", text: T("pay5.b.estimates", PremiumGate.dailyCap)),
+                PaywallBenefit(systemImage: "menucard", text: T("pay5.b.menu")),
                 PaywallBenefit(systemImage: "slider.horizontal.3", text: T("paywall.b.range")),
-                PaywallBenefit(systemImage: "lightbulb.fill", text: T("paywall.b.tips"))
+                PaywallBenefit(systemImage: "calendar", text: T("pay5.b.weekplan")),
+                PaywallBenefit(systemImage: "arrow.triangle.2.circlepath", text: T("pay5.b.weekly")),
+                PaywallBenefit(systemImage: "chart.xyaxis.line", text: T("pay5.b.insights"))
             ],
-            freeNote: T("paywall.free")
+            // G-20: was ohne Abo für immer gratis bleibt; keine Gratis-Schätzungen außerhalb des Tests.
+            freeNote: T("pay5.free.note")
         )
     }
 
     static func scanConfig(remainingKcal: Double, remainingProtein: Double) -> ScanFlowConfig {
         ScanFlowConfig(
             title: T("scan.title"),
-            tips: [T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3")],
+            // Ein fester Hinweis statt drei wechselnder: Größenbezug im Bild (G-15-Hebel 2), die KI nennt ihn als `size_anchor`.
+            tips: [T("scan.tip.anchor")],
             analyzingSteps: [T("scan.step.1"), T("scan.step.2"), T("scan.step.3"), T("scan.step.4")],
             descriptionPrompt: T("scan.describe"),
             context: { analysisContext(remainingKcal: remainingKcal, remainingProtein: remainingProtein) }
@@ -180,6 +194,18 @@ enum Recipe {
                     OnboardingOption("2", title: T("q.training.2")),
                     OnboardingOption("4", title: T("q.training.4")),
                     OnboardingOption("6", title: T("q.training.6"))
+                ])
+            ),
+            // Trainingserfahrung (Nr. 7, entschieden 30.11.2026): gefragt, weil die Antwort den Plan sichtbar ändert
+            // (Eiweiß je kg, beim Muskelaufbau Überschuss und Tempo; `TrainingExperience`). Der Plan nennt die Wirkung.
+            OnboardingQuestion(
+                id: "trainingExperience", title: T("dec5.q.exp.title"), subtitle: T("dec5.q.exp.sub"),
+                kind: .choice([
+                    OnboardingOption("none", title: T("dec5.q.exp.none"), subtitle: T("dec5.q.exp.none.sub")),
+                    OnboardingOption("new", title: T("dec5.q.exp.new"), subtitle: T("dec5.q.exp.new.sub")),
+                    OnboardingOption("some", title: T("dec5.q.exp.some"), subtitle: T("dec5.q.exp.some.sub")),
+                    OnboardingOption("experienced", title: T("dec5.q.exp.experienced"),
+                                     subtitle: T("dec5.q.exp.experienced.sub"))
                 ])
             ),
             OnboardingQuestion(

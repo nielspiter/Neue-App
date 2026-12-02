@@ -1,5 +1,12 @@
 import Foundation
 
+/// Einheit der Menge laut Packung. Getränke stehen in Open Food Facts je 100 ml; ohne Angabe der Dichte gilt 1 ml = 1 g,
+/// die Rechnung bleibt also dieselbe, nur die Einheit im Text ist richtig.
+enum FoodUnit: String, Equatable, Hashable {
+    case grams = "g", milliliters = "ml"
+    var symbol: String { rawValue }
+}
+
 /// Verpacktes Lebensmittel aus Open Food Facts (offene Datenbank, Lizenz ODbL), Werte je 100 g.
 /// Reine Daten und Rechnung ohne Ansicht, damit der Baustein später in die Familie „Essen“ wandern kann (APP.md).
 struct FoodProduct: Identifiable, Equatable, Hashable {
@@ -12,6 +19,11 @@ struct FoodProduct: Identifiable, Equatable, Hashable {
     let fat100: Double
     /// Portion laut Packung in Gramm (oder ml), falls angegeben.
     let servingGrams: Double?
+    /// Gramm oder Milliliter (Getränke). Die Nährwerte gelten je 100 dieser Einheit.
+    var unit: FoodUnit = .grams
+    /// Weitere Nährwerte, die Open Food Facts für genau dieses Produkt hat (Ballaststoffe, Zucker, Salz, Vitamine …),
+    /// je 100 g. Nur Werte aus der Datenbank; was fehlt, fehlt und wird nie geschätzt.
+    var extras: [FoodNutrient] = []
 
     struct Amount: Equatable {
         let kcal: Double
@@ -31,10 +43,41 @@ struct FoodProduct: Identifiable, Equatable, Hashable {
     var defaultGrams: Double { servingGrams ?? 100 }
 
     var displayName: String { brand.isEmpty ? name : "\(name) · \(brand)" }
+
+    /// „250 g“ oder „330 ml“.
+    func amountText(_ amount: Double) -> String {
+        "\(amount.formatted(.number.precision(.fractionLength(0...1)))) \(unit.symbol)"
+    }
+
+    /// Knöpfe der Mengen-Auswahl: Portion, 2 Portionen (falls die Packung eine nennt) und 100.
+    var presetAmounts: [Double] {
+        if let serving = servingGrams { return [serving, serving * 2, 100] }
+        return [100]
+    }
+
+    /// Zutat für ein eigenes Gericht oder den Eintrag: gegessene Menge mal Wert je 100 (G-13).
+    func item(amount: Double) -> MealItem {
+        let a = self.amount(grams: amount)
+        let extra = micros(amount: amount)
+        return MealItem(name: displayName, grams: amount, kcal: a.kcal, protein: a.protein, carbs: a.carbs, fat: a.fat,
+                        micros: extra.isEmpty ? nil : extra)
+    }
+
+    /// Tagebuch-Eintrag für die gegessene Menge: Name mit Menge und Einheit, gebuchte Werte = Menge / 100 × Wert je 100.
+    /// Werte von der Packung oder vom Etikett: „high“, nicht geschätzt.
+    func diaryMeal(amount: Double, date: Date = .now) -> Meal {
+        let a = self.amount(grams: amount)
+        let meal = Meal(date: date, name: "\(name) (\(amountText(amount)))", kcal: a.kcal, protein: a.protein,
+                        carbs: a.carbs, fat: a.fat, confidence: "high", items: [item(amount: amount)],
+                        origin: isFromLabel ? .label : .package)
+        // Weitere Nährwerte aus der Datenbank, auf die gegessene Menge umgerechnet (Nährstoff-Übersicht).
+        meal.micros = micros(amount: amount)
+        return meal
+    }
 }
 
 enum OpenFoodFacts {
-    static let fields = "code,product_name,product_name_de,product_name_en,brands,nutriments,serving_size,serving_quantity"
+    static let fields = "code,product_name,product_name_de,product_name_en,brands,nutriments,serving_size,serving_quantity,quantity"
     /// Open Food Facts bittet um eine eigene Kennung je App (ohne persönliche Angaben).
     static let userAgent = "GainPlate/1.0 (iOS)"
 
@@ -98,6 +141,18 @@ enum OpenFoodFacts {
         return v
     }
 
+    /// Getränk oder fest: zuerst die Portion („250 ml“), sonst die Packungsgröße („1 l“, „33 cl“). Ohne Angabe Gramm.
+    static func unit(servingSize: String?, quantity: String?) -> FoodUnit {
+        func find(_ text: String?) -> FoodUnit? {
+            guard let text = text?.lowercased() else { return nil }
+            func has(_ pattern: String) -> Bool { text.range(of: pattern, options: .regularExpression) != nil }
+            if has(#"\d\s*(ml|cl|dl|l)\b"#) { return .milliliters }
+            if has(#"\d\s*(g|kg)\b"#) { return .grams }
+            return nil
+        }
+        return find(servingSize) ?? find(quantity) ?? .grams
+    }
+
     static func parseProductResponse(_ data: Data, language: String = "de") -> FoodProduct? {
         guard let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               (obj["status"] as? Int ?? (obj["status"] as? NSNumber)?.intValue ?? 0) == 1,
@@ -137,7 +192,9 @@ enum OpenFoodFacts {
             id: code, name: name, brand: brand,
             kcal100: kcal.rounded(), protein100: num("proteins_100g") ?? 0,
             carbs100: num("carbohydrates_100g") ?? 0, fat100: num("fat_100g") ?? 0,
-            servingGrams: servingGrams(p["serving_size"] as? String, quantity: quantity)
+            servingGrams: servingGrams(p["serving_size"] as? String, quantity: quantity),
+            unit: unit(servingSize: p["serving_size"] as? String, quantity: p["quantity"] as? String),
+            extras: extraNutrients(n)
         )
     }
 

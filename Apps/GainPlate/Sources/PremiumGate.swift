@@ -1,0 +1,522 @@
+import SwiftUI
+import StoreKit
+import PhotoCore
+
+// Bezahlmodell (Entscheidung des Inhabers 30.11.2026, 23:08 UTC):
+// - Für immer gratis ist nur, was nichts kostet: Tagebuch, Eintragen von Hand, Suche, Strichcode, Gewicht, Verlauf
+//   und alles andere ohne KI-Aufruf (außer den unten genannten Planungs-Teilen von Premium).
+// - Schätzungen per Foto und per Text nur im 14-Tage-Test und mit Premium. Keine Gratis-Fotos außerhalb des Tests.
+// - Premium: faire Obergrenze von etwa 15 Schätzungen am Tag, nur auf diesem iPhone gezählt. Der Vermittler (proxy)
+//   kennt keine Nutzer und speichert nichts.
+// - Premium-Funktionen stehen sichtbar an ihrem Platz mit einem kleinen Zeichen. Keine Fenster, die von selbst
+//   aufgehen, kein Zähler, kein „nur noch heute“. Im Schutzfall gar keine Kaufhinweise (`ProtectionGate.purchaseHints`),
+//   nie ein Kaufhinweis nach Gewichtsverlust, verfehltem Ziel oder ausgelassener Mahlzeit.
+// Der Test ist das Einführungsangebot von Apple: Wer testet, hat ein laufendes Abo, also `purchases.hasAccess`.
+
+/// Alles, was Premium freischaltet: die zwei Versprechen „Bequemer erfassen“ und „Besser planen“.
+enum PremiumFeature: String, CaseIterable, Identifiable {
+    case photoEstimate, textEstimate, menuPhoto, recipeFromPhoto
+    case weekPlan, weeklyAdjust, deepInsights, extraWidgets
+
+    var id: String { rawValue }
+
+    enum Promise: String { case capture, plan }
+
+    var promise: Promise {
+        switch self {
+        case .photoEstimate, .textEstimate, .menuPhoto, .recipeFromPhoto: return .capture
+        case .weekPlan, .weeklyAdjust, .deepInsights, .extraWidgets: return .plan
+        }
+    }
+
+    /// Ruft die KI auf (kostet je Aufruf Geld) und zählt deshalb zur Tagesgrenze.
+    var callsAI: Bool { promise == .capture }
+
+    var title: String {
+        switch self {
+        case .photoEstimate: return T("pay5.f.photoEstimate")
+        case .textEstimate: return T("pay5.f.textEstimate")
+        case .menuPhoto: return T("pay5.f.menuPhoto")
+        case .recipeFromPhoto: return T("pay5.f.recipeFromPhoto")
+        case .weekPlan: return T("pay5.f.weekPlan")
+        case .weeklyAdjust: return T("pay5.f.weeklyAdjust")
+        case .deepInsights: return T("pay5.f.deepInsights")
+        case .extraWidgets: return T("pay5.f.extraWidgets")
+        }
+    }
+
+    /// Ein Satz, was die Funktion tut.
+    var purpose: String {
+        switch self {
+        case .photoEstimate: return T("pay5.f.photoEstimate.d")
+        case .textEstimate: return T("pay5.f.textEstimate.d")
+        case .menuPhoto: return T("pay5.f.menuPhoto.d")
+        case .recipeFromPhoto: return T("pay5.f.recipeFromPhoto.d")
+        case .weekPlan: return T("pay5.f.weekPlan.d")
+        case .weeklyAdjust: return T("pay5.f.weeklyAdjust.d")
+        case .deepInsights: return T("pay5.f.deepInsights.d")
+        case .extraWidgets: return T("pay5.f.extraWidgets.d")
+        }
+    }
+
+    /// Ein greifbares Beispiel, das beim Tippen auf das Zeichen erscheint.
+    var example: String {
+        switch self {
+        case .photoEstimate: return T("pay5.f.photoEstimate.ex")
+        case .textEstimate: return T("pay5.f.textEstimate.ex")
+        case .menuPhoto: return T("pay5.f.menuPhoto.ex")
+        case .recipeFromPhoto: return T("pay5.f.recipeFromPhoto.ex")
+        case .weekPlan: return T("pay5.f.weekPlan.ex")
+        case .weeklyAdjust: return T("pay5.f.weeklyAdjust.ex")
+        case .deepInsights: return T("pay5.f.deepInsights.ex")
+        case .extraWidgets: return T("pay5.f.extraWidgets.ex")
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .photoEstimate: return "camera.fill"
+        case .textEstimate: return "text.bubble"
+        case .menuPhoto: return "menucard"
+        case .recipeFromPhoto: return "book.pages"
+        case .weekPlan: return "calendar"
+        case .weeklyAdjust: return "arrow.triangle.2.circlepath"
+        case .deepInsights: return "chart.xyaxis.line"
+        case .extraWidgets: return "square.grid.2x2"
+        }
+    }
+}
+
+/// Was beim Start einer Schätzung (Foto, Text, Speisekarte, Rezept) passiert.
+enum EstimateStart: Equatable {
+    case allowed
+    /// Ohne Test und ohne Premium: Erklärung mit Beispiel statt Kamera.
+    case premiumNeeded
+    /// Premium, aber die faire Tagesgrenze ist erreicht: neutraler Satz, kein Kaufhinweis.
+    case dailyCapReached
+}
+
+/// Die eine Stelle, die über Premium entscheidet. Liest den Zugang aus dem Kern (`Purchases`), ändert ihn nie.
+enum PremiumGate {
+    /// Faire Obergrenze für Premium: Schätzungen per Foto oder Text je Kalendertag.
+    static let dailyCap = 15
+    /// Gratis-Schätzungen außerhalb des Tests. Der Kern braucht dafür `AppConfig(freeScans: 0)`.
+    static let freeEstimates = 0
+
+    static func isUnlocked(_ feature: PremiumFeature, hasAccess: Bool) -> Bool {
+        hasAccess
+    }
+
+    static func estimateStart(hasAccess: Bool, usedToday: Int) -> EstimateStart {
+        guard hasAccess else { return .premiumNeeded }
+        return usedToday >= dailyCap ? .dailyCapReached : .allowed
+    }
+
+    /// Kaufhinweise (Zeichen, „Premium ansehen“, Gutschein) nur ohne Schutzfall.
+    static func showsPurchaseHints(_ gate: GateState) -> Bool {
+        ProtectionGate.shows(.purchaseHints, gate)
+    }
+
+    /// Kleines „Premium“-Zeichen an einer Funktion: nur ohne Zugang und ohne Schutzfall.
+    static func showsMark(hasAccess: Bool, gate: GateState) -> Bool {
+        !hasAccess && showsPurchaseHints(gate)
+    }
+
+    /// Wochen-Abgleich: ein Hinweis auf Premium nur, wenn die Woche nach Plan oder besser lief. Nie nach
+    /// Gewichtsverlust oder einem verfehlten Ziel.
+    static func allowsHintInWeeklyCheck(actualPerWeek: Double, plannedPerWeek: Double, gate: GateState) -> Bool {
+        guard showsPurchaseHints(gate) else { return false }
+        return actualPerWeek >= 0 && actualPerWeek >= plannedPerWeek
+    }
+
+    /// Zugang jetzt: Test oder Abo (aus dem Kern). Bildschirmfotos zeigen Premium, außer mit `-shotFree YES`.
+    @MainActor
+    static func hasAccess(_ core: CoreServices) -> Bool {
+        core.purchases.hasAccess || premiumForShots
+    }
+
+    /// Start einer Schätzung mit dem Zähler dieses iPhones.
+    @MainActor
+    static func estimateStart(_ core: CoreServices, quota: EstimateQuota = .standard, now: Date = .now) -> EstimateStart {
+        estimateStart(hasAccess: hasAccess(core), usedToday: quota.usedToday(now: now))
+    }
+
+    // MARK: Nur für Bildschirmfotos
+
+    static var premiumForShots: Bool {
+        let defaults = UserDefaults.standard
+        return defaults.object(forKey: "shotStage") != nil && !defaults.bool(forKey: "shotFree")
+    }
+
+    /// `-shotPremiumInfo photoEstimate|weekPlan|…`: Erklärung gleich öffnen.
+    static var shotInfo: PremiumFeature? {
+        PremiumFeature(rawValue: UserDefaults.standard.string(forKey: "shotPremiumInfo") ?? "")
+    }
+
+    /// `-shotDailyCap YES`: Satz zur Tagesgrenze zeigen.
+    static var shotDailyCap: Bool { UserDefaults.standard.bool(forKey: "shotDailyCap") }
+}
+
+/// Zählt Schätzungen per Foto und Text je Kalendertag, nur auf diesem iPhone. Kein Server, keine Kennung.
+struct EstimateQuota {
+    static let dayKey = "gain.premium.estimateDay"
+    static let countKey = "gain.premium.estimateCount"
+    static let standard = EstimateQuota(defaults: .standard)
+
+    let defaults: UserDefaults
+    var calendar: Calendar = .current
+
+    func usedToday(now: Date = .now) -> Int {
+        let today: Double = calendar.startOfDay(for: now).timeIntervalSince1970
+        let stored: Double = defaults.double(forKey: Self.dayKey)
+        guard stored == today else { return 0 }
+        return defaults.integer(forKey: Self.countKey)
+    }
+
+    /// Nach einer gelungenen Schätzung aufrufen. Ein neuer Tag beginnt bei null.
+    func record(now: Date = .now) {
+        let today: Double = calendar.startOfDay(for: now).timeIntervalSince1970
+        let used: Int = usedToday(now: now)
+        defaults.set(today, forKey: Self.dayKey)
+        defaults.set(used + 1, forKey: Self.countKey)
+    }
+}
+
+// MARK: - Ansichten
+
+/// Kleines, ruhiges Zeichen neben einer Premium-Funktion.
+struct PremiumMark: View {
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        Text(T("pay5.mark"))
+            .font(.caption2.weight(.semibold))
+            .foregroundStyle(theme.accent)
+            .padding(.horizontal, 6)
+            .padding(.vertical, 2)
+            .overlay(Capsule().stroke(theme.accent.opacity(0.5), lineWidth: 1))
+            .accessibilityLabel(T("pay5.mark.a11y"))
+    }
+}
+
+/// „Gutschein einlösen“: Apples Blatt für Angebotscodes (z. B. ein Monat Premium gratis). Wirkt erst, wenn in
+/// App Store Connect Angebotscodes angelegt sind.
+struct GiftCodeButton: View {
+    @Environment(CoreServices.self) private var core
+    @State private var redeem = false
+
+    var body: some View {
+        Button {
+            redeem = true
+        } label: {
+            // Ehrlich, ohne festen Codenamen: Der Code kommt von Apple und ersetzt den Test (App Store Connect).
+            VStack(alignment: .leading, spacing: 2) {
+                Label(T("pay5.code"), systemImage: "giftcard")
+                Text(T("pay5.code.d"))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .offerCodeRedemption(isPresented: $redeem) { _ in
+            Task { await core.purchases.refreshEntitlements() }
+        }
+    }
+}
+
+/// Erklärung einer Premium-Funktion mit Beispiel. Kaufknopf und Gutschein nur ohne Schutzfall.
+struct PremiumExplainView: View {
+    @Environment(CoreServices.self) private var core
+    @Environment(PlanStore.self) private var planStore
+    @Environment(\.theme) private var theme
+    let feature: PremiumFeature
+    /// „Von Hand eintragen“ (bei Foto und Text).
+    var onManual: (() -> Void)? = nil
+
+    @State private var showPaywall = false
+
+    private var hints: Bool { PremiumGate.showsPurchaseHints(GateState.current(plan: planStore.plan)) }
+
+    private var trialLine: String? {
+        let days: Int = core.purchases.config.trialDays
+        guard days > 0, core.purchases.eligibleForTrial else { return nil }
+        return T("pay5.trial", days)
+    }
+
+    private var exampleImage: UIImage? {
+        guard feature == .photoEstimate || feature == .menuPhoto || feature == .recipeFromPhoto else { return nil }
+        guard let path = Bundle.main.path(forResource: "demo-scan", ofType: "jpg") else { return nil }
+        return UIImage(contentsOfFile: path)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 8) {
+                Image(systemName: feature.symbol)
+                    .foregroundStyle(theme.accent)
+                    .accessibilityHidden(true)
+                Text(feature.title)
+                    .font(theme.font(.title3, weight: .semibold))
+                if hints { PremiumMark() }
+            }
+            if hints {
+                Text(feature.purpose)
+                    .font(.subheadline)
+                    .fixedSize(horizontal: false, vertical: true)
+                exampleBox
+                if let trialLine {
+                    Text(trialLine)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Button {
+                    showPaywall = true
+                } label: {
+                    Text(T("pay5.open"))
+                        .font(.body.weight(.semibold))
+                        .frame(maxWidth: .infinity, minHeight: 48)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(theme.accent)
+                if let onManual {
+                    Button(action: onManual) {
+                        Text(T("pay5.manual")).frame(maxWidth: .infinity, minHeight: 44)
+                    }
+                    .buttonStyle(.bordered)
+                }
+                GiftCodeButton()
+                    .font(.footnote.weight(.semibold))
+                Text(T("pay5.free.short"))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else {
+                // Schutzfall: kein Kaufhinweis, nur der Weg ohne KI.
+                Text(T("pay5.calm"))
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let onManual {
+                    Button(action: onManual) {
+                        Text(T("pay5.manual"))
+                            .font(.body.weight(.semibold))
+                            .frame(maxWidth: .infinity, minHeight: 48)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(theme.accent)
+                }
+            }
+        }
+        .sheet(isPresented: $showPaywall) {
+            PaywallView(content: core.paywall) { showPaywall = false }
+                .environment(core)
+        }
+    }
+
+    private var exampleBox: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(T("pay5.example"))
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.secondary)
+            HStack(alignment: .top, spacing: 12) {
+                if let image = exampleImage {
+                    Image(uiImage: image)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: 72, height: 72)
+                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .accessibilityHidden(true)
+                }
+                Text(feature.example)
+                    .font(.subheadline)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(theme.accent.opacity(0.08), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+}
+
+/// Blatt mit der Erklärung (z. B. nach dem Tipp auf den Foto-Knopf ohne Test und ohne Premium).
+struct PremiumExplainSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    let feature: PremiumFeature
+    var onManual: (() -> Void)? = nil
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                PremiumExplainView(feature: feature, onManual: manual)
+                    .padding(20)
+            }
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(T("common.close")) { dismiss() }
+                }
+            }
+        }
+        .presentationDetents([.large])
+    }
+
+    private var manual: (() -> Void)? {
+        guard let onManual else { return nil }
+        return {
+            dismiss()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { onManual() }
+        }
+    }
+}
+
+/// Faire Tagesgrenze erreicht: neutral, kein Zähler, kein Kaufhinweis.
+struct DailyCapSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.theme) private var theme
+    var onManual: (() -> Void)? = nil
+
+    var body: some View {
+        NavigationStack {
+            VStack(alignment: .leading, spacing: 16) {
+                Image(systemName: "moon.stars")
+                    .font(.system(size: 40))
+                    .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
+                Text(T("pay5.cap"))
+                    .font(.body)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let onManual {
+                    Button {
+                        dismiss()
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { onManual() }
+                    } label: {
+                        Text(T("pay5.manual"))
+                            .font(.body.weight(.semibold))
+                            .frame(maxWidth: .infinity, minHeight: 48)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(theme.accent)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(20)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(T("common.close")) { dismiss() }
+                }
+            }
+        }
+        .presentationDetents([.medium])
+    }
+}
+
+/// Premium-Bereich an seinem Platz: mit Zugang der Inhalt, sonst die Erklärung mit Beispiel (kein Fenster von selbst).
+struct PremiumLocked<Content: View>: View {
+    @Environment(CoreServices.self) private var core
+    let feature: PremiumFeature
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        if PremiumGate.isUnlocked(feature, hasAccess: PremiumGate.hasAccess(core)) {
+            content()
+        } else {
+            ScrollView {
+                PremiumExplainView(feature: feature)
+                    .padding(20)
+            }
+            .navigationTitle(feature.title)
+            .navigationBarTitleDisplayMode(.inline)
+        }
+    }
+}
+
+/// App und Daten › Abo: was Premium enthält, Stand und „Gutschein einlösen“. Steht direkt über dem Abo-Block des Kerns
+/// (Kaufen, Wiederherstellen, Kündigen). Im Schutzfall ohne Kaufhinweise.
+struct PremiumSubscriptionSection: View {
+    @Environment(CoreServices.self) private var core
+    @Environment(PlanStore.self) private var planStore
+
+    var body: some View {
+        let access: Bool = PremiumGate.hasAccess(core)
+        let hints: Bool = PremiumGate.showsPurchaseHints(GateState.current(plan: planStore.plan))
+        Section {
+            NavigationLink {
+                PremiumOverviewView()
+            } label: {
+                PurposeRow(title: T("pay5.overview"), purpose: T("pay5.overview.d"), systemImage: "sparkles")
+            }
+            if access || hints {
+                GiftCodeButton()
+            }
+        } header: {
+            Text(T("pay5.section"))
+        } footer: {
+            Text(access ? T("pay5.section.footer.access", PremiumGate.dailyCap) : T("pay5.free.short"))
+        }
+    }
+}
+
+/// Übersicht: die zwei Versprechen mit je einem Beispiel und was immer gratis bleibt.
+struct PremiumOverviewView: View {
+    @Environment(CoreServices.self) private var core
+    @Environment(PlanStore.self) private var planStore
+    @State private var showPaywall = false
+
+    // Speisekarte und Rezept per Foto sind gebaut (`PhotoModes`) und stehen darum mit in der Übersicht.
+    private let shown: [PremiumFeature] = [.photoEstimate, .textEstimate, .menuPhoto, .recipeFromPhoto,
+                                           .weekPlan, .weeklyAdjust, .deepInsights]
+
+    var body: some View {
+        let access: Bool = PremiumGate.hasAccess(core)
+        let hints: Bool = PremiumGate.showsPurchaseHints(GateState.current(plan: planStore.plan))
+        List {
+            Section {
+                PurposeHeader(text: T("pay5.overview.d"))
+                    .listRowBackground(Color.clear)
+            }
+            Section(T("pay5.promise.capture")) {
+                ForEach(shown.filter { $0.promise == .capture }) { featureRow($0) }
+            }
+            Section(T("pay5.promise.plan")) {
+                ForEach(shown.filter { $0.promise == .plan }) { featureRow($0) }
+            }
+            Section {
+                Text(T("pay5.free.long"))
+                    .font(.subheadline)
+                    .fixedSize(horizontal: false, vertical: true)
+            } header: {
+                Text(T("pay5.free.title"))
+            } footer: {
+                Text(T("pay5.cap.note", PremiumGate.dailyCap))
+            }
+            if !access && hints {
+                Section {
+                    Button(T("pay5.open")) { showPaywall = true }
+                        .fontWeight(.semibold)
+                    GiftCodeButton()
+                }
+            }
+        }
+        .navigationTitle(T("pay5.overview"))
+        .navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $showPaywall) {
+            PaywallView(content: core.paywall) { showPaywall = false }
+                .environment(core)
+        }
+    }
+
+    private func featureRow(_ feature: PremiumFeature) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Label(feature.title, systemImage: feature.symbol)
+                .font(.body.weight(.semibold))
+            Text(feature.purpose)
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(feature.example)
+                .font(.footnote)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.vertical, 2)
+    }
+}
