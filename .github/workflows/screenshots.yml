@@ -49,15 +49,43 @@ jobs:
           elif [[ "$APPS_IN" == \[* ]]; then apps=$(echo "$APPS_IN" | jq -c .)
           else apps=$(echo "$APPS_IN" | tr ', ' '\n\n' | grep -v '^$' | jq -R . | jq -cs .); fi
           n=${TEILE_IN:-4}; [[ "$n" =~ ^[1-5]$ ]] || n=4
-          # Wenige ausgewählte Fotos lohnen keinen zweiten Mac (jeder Mac baut die App zuerst ca. 5 Minuten).
+          # Wenige ausgewählte Fotos lohnen keinen zweiten Mac (jeder Mac startet erst den Simulator).
           [ -n "$AUSWAHL" ] && [ "$AUSWAHL" != "alle" ] && n=1
           echo "Apps: $apps, Teile: $n, Auswahl: ${AUSWAHL:-alle}"
           echo "apps=$apps" >> "$GITHUB_OUTPUT"
           echo "teile=$(seq 1 "$n" | jq -R "tonumber" | jq -cs .)" >> "$GITHUB_OUTPUT"
 
+  bauen:
+    name: App für Fotos bauen
+    needs: plan
+    if: needs.plan.outputs.apps != '[]'
+    runs-on: macos-26
+    strategy:
+      fail-fast: false
+      matrix:
+        app: ${{ fromJSON(needs.plan.outputs.apps) }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - name: Für den Simulator bauen
+        working-directory: Apps/${{ matrix.app }}
+        run: |
+          xcodegen generate >/dev/null
+          SIM=$(../../scripts/pick_simulator.sh)
+          set -o pipefail
+          xcodebuild build -project ${{ matrix.app }}.xcodeproj -scheme ${{ matrix.app }} \
+            -destination "id=$SIM" -derivedDataPath "$RUNNER_TEMP/dd" \
+            CODE_SIGNING_ALLOWED=NO -quiet
+          tar -C "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator" -czf "$RUNNER_TEMP/app.tgz" "${{ matrix.app }}.app"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-${{ matrix.app }}
+          path: ${{ runner.temp }}/app.tgz
+          retention-days: 1
+
   shots:
     name: Fotos
-    needs: plan
+    needs: [plan, bauen]
     if: needs.plan.outputs.apps != '[]'
     runs-on: macos-26
     strategy:
@@ -67,13 +95,18 @@ jobs:
         teil: ${{ fromJSON(needs.plan.outputs.teile) }}
     steps:
       - uses: actions/checkout@v4
-      - run: brew install xcodegen
+      - uses: actions/download-artifact@v4
+        with:
+          name: app-${{ matrix.app }}
+          path: ${{ runner.temp }}/app
       - name: Bildschirmfotos (Teil ${{ matrix.teil }})
         env:
           SHOT_FILTER: ${{ inputs.auswahl }}
           TEILE: ${{ needs.plan.outputs.teile }}
         run: |
           export SHOT_PART="${{ matrix.teil }}/$(echo "$TEILE" | jq length)"
+          tar -C "$RUNNER_TEMP/app" -xzf "$RUNNER_TEMP/app/app.tgz"
+          export SHOT_APP="$RUNNER_TEMP/app/${{ matrix.app }}.app"
           echo "Teil $SHOT_PART, Auswahl: ${SHOT_FILTER:-alle}"
           scripts/screenshots.sh "${{ matrix.app }}" shots
           # Eigener Dateiname je Teil, damit beim Zusammenlegen keine Liste die andere überschreibt.
@@ -88,7 +121,7 @@ jobs:
   sammeln:
     name: Fotos ins Repo legen
     needs: [plan, shots]
-    if: always() && needs.plan.outputs.apps != '[]'
+    if: always() && needs.plan.outputs.apps != '[]' && needs.shots.result != 'skipped'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

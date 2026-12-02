@@ -7,13 +7,20 @@ ROOT=$(cd "$(dirname "$0")/.." && pwd)
 BUNDLE=$(grep -m1 "PRODUCT_BUNDLE_IDENTIFIER:" "$ROOT/Apps/$APP/project.yml" | awk '{print $2}')
 mkdir -p "$OUT"
 cd "$ROOT/Apps/$APP"
-xcodegen generate >/dev/null
 SIM=$("$ROOT/scripts/pick_simulator.sh")
 xcrun simctl boot "$SIM" 2>/dev/null || true
+# SHOT_APP = Pfad zu einer schon gebauten App (.app für den Simulator): dann nicht selbst bauen.
+# So baut ein Foto-Lauf mit mehreren Macs nur einmal (screenshots.yml, Job „App für Fotos bauen“).
+APP_PATH="${SHOT_APP:-}"
+if [ -z "$APP_PATH" ]; then
+  xcodegen generate >/dev/null
+  xcrun simctl bootstatus "$SIM" -b >/dev/null
+  xcodebuild build -project "$APP.xcodeproj" -scheme "$APP" -destination "id=$SIM" \
+    -derivedDataPath "$RUNNER_TEMP/dd-$APP" CODE_SIGNING_ALLOWED=NO -quiet
+  APP_PATH="$RUNNER_TEMP/dd-$APP/Build/Products/Debug-iphonesimulator/$APP.app"
+fi
 xcrun simctl bootstatus "$SIM" -b >/dev/null
-xcodebuild build -project "$APP.xcodeproj" -scheme "$APP" -destination "id=$SIM" \
-  -derivedDataPath "$RUNNER_TEMP/dd-$APP" CODE_SIGNING_ALLOWED=NO -quiet
-xcrun simctl install "$SIM" "$RUNNER_TEMP/dd-$APP/Build/Products/Debug-iphonesimulator/$APP.app"
+xcrun simctl install "$SIM" "$APP_PATH"
 xcrun simctl status_bar "$SIM" override --time "9:41" --batteryState charged --batteryLevel 100 --wifiBars 3 || true
 
 # Einmal starten und wieder beenden: Sonst zeigt das erste Foto oben links "◀ andere App",
