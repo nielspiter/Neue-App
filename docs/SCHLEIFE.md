@@ -62,6 +62,16 @@ Reihenfolge: Ablage und Stapel-Aufnahme aus Wiederwert, dann Dokument, dann Tage
    Kosten in `docs/qualitaet/kosten.md`). Was Astra bemängelt, wird behoben, bevor die nächste App drankommt.
 7. Der Inhaber testet auf dem iPhone über TestFlight.
 
+## Zeit und Kosten messen (Inhaber, 2.12.2026, gilt für jede Runde)
+
+Anlass: Der Bau-Lauf brauchte wochenlang 40 bis 55 Minuten, obwohl 30 bis 45 davon nur Bildschirmfotos waren. Niemand hatte gemessen, wo die Zeit hingeht.
+
+1. Jede Runde beginnt mit einem Blick auf die Laufzeiten: Dauer je CI-Schritt, Wartezeit in der Schlange, doppelte oder überflüssige Läufe, Verbrauch des Wochen-Kontingents (geschätzt).
+2. Der größte Zeitfresser wird zuerst beseitigt, vor neuer inhaltlicher Arbeit, sofern die Abhilfe kostenlos und umkehrbar ist.
+3. Lange Schritte, die nicht jeder Lauf braucht (Bildschirmfotos, volle Testsätze), laufen getrennt und nur auf Abruf.
+4. Bezahlte Tests nur nach Gesamtplan: Zweck, Anzahl, Summe bis zur Marktreife, festes Ende. Kostenliste in `docs/RUNDEN.md`. Nie „bis X € je Test“.
+5. Jede Runde hält in `docs/RUNDEN.md` eine Zeile fest: längster Schritt, Dauer, was dagegen getan wurde.
+
 ## Die sechs Schritte jeder Runde
 
 1. **Markt lesen.** Berichte in `docs/branche/` lesen und bei Bedarf auffrischen: Konkurrenz-Apps der Nische,

@@ -63,6 +63,10 @@ Kennzeichnung: **fest** (entschieden und erprobt), **vorläufig** (entschieden, 
   neuen Kern bauen und Brüche beheben, bevor weitergebaut wird.
 - **fest** Was nur am echten Gerät prüfbar ist (Kauf, Widget, Tiefensensor), früh als Schritt für den Inhaber einplanen.
 
+- **Zeitfresser messen, bevor man optimiert, und zwar von Anfang an.** Bei GainPlate liefen Bau und Bildschirmfotos wochenlang in einem Lauf (40 bis 55 Minuten, davon 30 bis 45 nur Fotos). Aufgefallen ist es erst, als jemand die Dauer je Schritt angesehen hat. Jede neue App startet mit getrennten Läufen (bauen und testen schnell, Fotos auf Abruf) und jede Runde prüft zuerst die Laufzeiten.
+- **Bezahlte Tests nur nach Gesamtplan.** Zweck, Anzahl, Summe bis zur Marktreife und ein festes Ende, dazu Kosten je Test-Nutzer und je Abonnent gegen den erwarteten Umsatz (etwa 5 $ je Nutzer und Monat). Für GainPlate: 15 € fest. Jede weitere App: etwa 3 bis 5 €.
+- **Fragen an den Inhaber als Fragebogen zum Ankreuzen** mit vorausgewählter Empfehlung und eigenem Textfeld, höchstens ein Durchlauf am Tag, keine langen Listen.
+
 ## Noch offen (wird nachgetragen)
 Ergebnis der Wertung nach Fassung d, Abnahme G-44 an Bildfolgen, Modell-Vergleich günstiger Anbieter, Erfahrungen aus
 Apples Prüfung und aus den ersten echten Nutzern.
