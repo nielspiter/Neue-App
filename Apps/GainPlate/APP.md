@@ -44,9 +44,12 @@ Tiefensensor ab Werk (Entscheidung 2.12.2026, 16:16 UTC): `DepthSetting.defaultO
 `true` gesetzt, nutzen iPhones mit LiDAR den Sensor ohne eigene Wahl; die Zeile `scene_size` oben gilt dann ab Werk auf
 diesen Geräten, und die Zustimmungstexte müssen „ab Werk an“ statt „eingeschaltet“ sagen.
 
-Testprotokoll Tiefensensor (nur TestFlight und Entwicklung, `Sources/DepthTestLog.swift`): je Teller-Foto mit oder ohne
-Tiefe, Tiefen-Text, Schätzung und das selbst gewogene Gewicht. Bleibt auf dem iPhone, geht nur hinaus, wenn der Tester es
-als CSV teilt; „Alle Daten löschen“ löscht es.
+Testprotokoll Tiefensensor (nur TestFlight und Entwicklung, `Sources/DepthTestLog.swift`, Format mit dem Test-Strang
+abgestimmt): Mit dem Schalter „Testmodus Tiefe“ (ab Werk aus) schätzt die App je Teller-Foto viermal, zweimal mit und
+zweimal ohne `scene_size` (gleiches Foto, gleiche Daten wie oben, dazu der Schlüssel `test_run`, den der Vermittler
+nicht an die KI gibt). Gespeichert werden nur Zahlen und Texte (keine Fotos): Motiv-Nummer, Variante, Tiefen-Text,
+geschätzte Gramm und kcal, Rückfrage und Antwort, gewogene Gramm, Teller-cm, Bestandteile, iPhone-Modell. Bleibt auf dem
+iPhone, geht nur hinaus, wenn der Tester das CSV teilt; „Alle Daten löschen“ löscht es.
 
 Nicht gesendet: Gewicht, Körpermaße, Körperfett, Zyklus-Tage, Schritte, Wasser, berichtigte Strichcode-Werte, die Tiefenkarte des Tiefensensors, Größe, Alter, Ziel, Tagebuch, Wochenplan, Einkaufsliste. Bewusst: die offenen kcal färben die Schätzung nicht, sie stehen nur im Tipp-Teil der Anweisung.
 

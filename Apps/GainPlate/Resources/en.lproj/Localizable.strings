@@ -3198,14 +3198,19 @@
 "depth6.default.off" = "Off by default, still in testing.";
 "depth6.default.on" = "On by default on iPhones with a depth sensor; you can turn it off here.";
 "dlog.title" = "Depth sensor test log";
-"dlog.footer" = "Test build only. Records for each plate photo: with or without depth, the depth text, the estimate and the weight you weighed. Stays on this iPhone until you share it yourself.";
+"dlog.footer" = "Test build only. Records for each plate photo the estimates with and without depth, plus the weight you weighed, plate size and iPhone model. No photos. Stays on this iPhone until you share the log yourself.";
 "dlog.empty" = "No plate photos in the log yet.";
 "dlog.weight" = "Weighed (g)";
 "dlog.withDepth" = "With depth";
 "dlog.withoutDepth" = "Without depth";
 "dlog.export" = "Share log (CSV)";
 "dlog.clear" = "Clear log";
-"dlog.estimate" = "%@ · %@ g estimated";
+"dlog.components" = "Weighed parts, e.g. rice 180, chicken 140";
+"dlog.plate" = "Plate (cm)";
+"dlog.runs" = "%@ with depth, %@ without";
+"dlog.motif" = "Subject %@";
+"dlog.mode.d" = "Four estimates per plate photo: twice with depth, twice without. Costs four estimates instead of one and does not count toward the daily limit. Measures depth even when the switch above is off. Only for testing weighed plates.";
+"dlog.mode" = "Depth test mode";
 "depth6.idx.depthSensor" = "Depth sensor (test)";
 "depth6.idx.depthSensor.k" = "depth sensor LiDAR distance size portion test Pro";
 

@@ -42,14 +42,29 @@ final class DepthTestLogTests: XCTestCase {
                      gainTip: "", note: "", mixedDish: false, hiddenFat: "none")
     }
 
-    func testEntryKnowsWithOrWithoutDepth() {
-        let withDepth = DepthTestLog.entry(for: analysis(), reading: (sent: "Bild zeigt ca. 38 × 29 cm, Kamera 41 cm entfernt", reliable: true))
-        XCTAssertTrue(withDepth.withDepth)
-        XCTAssertEqual(withDepth.estimateGrams, 330)
-        XCTAssertEqual(withDepth.items, "Reis 180 g; Hähnchen 150 g")
-        let unreliable = DepthTestLog.entry(for: analysis(), reading: (sent: nil, reliable: false))
-        XCTAssertFalse(unreliable.withDepth)
-        XCTAssertFalse(DepthTestLog.entry(for: analysis(), reading: nil).withDepth)
+    func testRunRowsAndMissingRuns() {
+        let row = DepthTestLog.run(analysis(), withDepth: true, repetition: 1, depthText: "Bild zeigt ca. 38 × 29 cm")
+        XCTAssertEqual(row.grams, 330)
+        XCTAssertEqual(row.kcalRaw, 480)
+        XCTAssertEqual(row.kcalShown, 500)
+        XCTAssertEqual(row.depthText, "Bild zeigt ca. 38 × 29 cm")
+        XCTAssertEqual(DepthTestLog.run(analysis(), withDepth: false, repetition: 2, depthText: "x").depthText, "")
+        // Gezeigt mit Tiefe: noch einmal mit, zweimal ohne. Ohne Tiefe (kein LiDAR): nur einmal ohne.
+        let withDepth = DepthTestLog.missingRuns(shownWithDepth: true).map { "\($0.withDepth)\($0.repetition)" }
+        XCTAssertEqual(withDepth, ["true2", "false1", "false2"])
+        let without = DepthTestLog.missingRuns(shownWithDepth: false).map { "\($0.withDepth)\($0.repetition)" }
+        XCTAssertEqual(without, ["false2"])
+    }
+
+    func testExtraEstimatesAreFreshAndOnlyWithDepthCarrySceneSize() {
+        let base = ["scene_size": "alt", "remaining_kcal": "500"]
+        let d2 = DepthTestLog.context(base: base, withDepth: true, depthText: "neu", repetition: 2)
+        XCTAssertEqual(d2["scene_size"], "neu")
+        XCTAssertEqual(d2["test_run"], "d2")
+        let n1 = DepthTestLog.context(base: base, withDepth: false, depthText: "neu", repetition: 1)
+        XCTAssertNil(n1["scene_size"])
+        XCTAssertEqual(n1["test_run"], "n1")
+        XCTAssertNotEqual(n1, DepthTestLog.context(base: base, withDepth: false, depthText: "neu", repetition: 2))
     }
 
     func testReadingIsTakenOnce() {
@@ -59,24 +74,42 @@ final class DepthTestLogTests: XCTestCase {
     }
 
     func testStoreAndCsvExport() {
-        var entry = DepthTestLog.entry(for: analysis(), reading: (sent: "Bild zeigt ca. 38 × 29 cm", reliable: true),
-                                       date: Date(timeIntervalSince1970: 0))
-        DepthTestLog.append(entry, to: file)
-        entry.weighedGrams = 312
-        DepthTestLog.save([entry], to: file)
+        var motif = DepthTestLog.newMotif(date: Date(timeIntervalSince1970: 0), in: file)
+        XCTAssertEqual(motif.number, 1)
+        var shown = DepthTestLog.run(analysis(), withDepth: true, repetition: 1, depthText: "Bild zeigt ca. 38 × 29 cm")
+        shown.shown = true
+        motif.runs = [shown]
+        DepthTestLog.upsert(motif, in: file)
+        XCTAssertEqual(DepthTestLog.newMotif(in: file).number, 2)
+        DepthTestLog.update(motif.id, in: file) {
+            $0.runs.append(DepthTestLog.run(self.analysis(), withDepth: false, repetition: 1, depthText: ""))
+            $0.weighedGrams = 312
+            $0.plateCm = 26
+            $0.runs[0].answer = "little"
+        }
         let loaded = DepthTestLog.load(from: file)
         XCTAssertEqual(loaded.count, 1)
-        XCTAssertEqual(loaded.first?.weighedGrams, 312)
+        XCTAssertEqual(loaded.first?.runs.count, 2)
         let lines = DepthTestLog.csv(loaded).split(separator: "\n").map(String.init)
         XCTAssertEqual(lines.first, DepthTestLog.csvHeader)
-        XCTAssertEqual(lines.count, 2)
-        XCTAssertTrue(lines[1].contains(";1;"), lines[1])
-        XCTAssertTrue(lines[1].contains(";480;50;330;312;"), lines[1])
-        XCTAssertTrue(lines[1].contains("\"Reis mit \"\"Hähnchen\"\"\""), lines[1])
+        XCTAssertEqual(lines.count, 3)
+        XCTAssertTrue(lines[1].hasPrefix("1;mit;1;1;\"Bild zeigt ca. 38 × 29 cm\";;330;480;500;"), lines[1])
+        XCTAssertTrue(lines[1].contains(";\"little\";312;\"\";26;"), lines[1])
+        XCTAssertTrue(lines[2].hasPrefix("1;ohne;1;0;\"\";"), lines[2])
+        for column in ["motiv", "variante", "tiefen_text", "modell_rezept", "gramm_geschaetzt", "kcal_roh", "kcal_angezeigt",
+                       "rueckfrage", "antwort", "gewogen_g", "bestandteile_gewogen", "teller_cm", "iphone"] {
+            XCTAssertTrue(DepthTestLog.csvColumns.contains(column), column)
+        }
+        DepthTestLog.clear(file)
+        XCTAssertTrue(DepthTestLog.load(from: file).isEmpty)
+    }
+
+    func testModeIsOffByDefault() {
+        XCTAssertFalse(DepthTestLog.isRecording(defaults))
     }
 
     func testLogAndFactoryTextsExist() {
-        for key in ["dlog.title", "dlog.footer", "depth6.default.on", "depth6.default.off"] {
+        for key in ["dlog.title", "dlog.footer", "dlog.mode", "dlog.mode.d", "depth6.default.on", "depth6.default.off"] {
             XCTAssertNotEqual(T(key), key)
         }
     }

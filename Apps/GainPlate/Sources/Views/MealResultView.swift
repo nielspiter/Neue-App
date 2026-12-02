@@ -11,6 +11,7 @@ struct MealResultView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(PlanStore.self) private var planStore
     @Environment(BadgeStore.self) private var badges
+    @Environment(CoreServices.self) private var core
     @Query(sort: \Meal.date, order: .reverse) private var meals: [Meal]
 
     let scan: ScanResult<MealAnalysis>
@@ -39,8 +40,9 @@ struct MealResultView: View {
     @State private var eaten: EatenShare = ScreenshotSupport.eatenShare ?? .all
     /// Zählt jedes „Menge ändern“, damit die Ansicht auch beim zweiten Tippen zum Portionsregler rollt.
     @State private var portionFocus = 0
-    /// Testprotokoll Tiefensensor: dieses Ergebnis ist schon festgehalten.
+    /// Testprotokoll Tiefensensor: dieses Ergebnis ist schon festgehalten (Kennung des Motivs).
     @State private var testLogged = false
+    @State private var testMotifID: UUID?
     @State private var name: String = ""
     /// Bildschirmfotos: `-shotFat little` zeigt die Fettfrage schon beantwortet (Urteil Aufgaben-1, Aufgabe b).
     @State private var fat: HiddenFat? = ScreenshotSupport.fatShot
@@ -847,13 +849,34 @@ struct MealResultView: View {
         .onAppear(perform: recordTestLog)
     }
 
-    /// Testprotokoll Tiefensensor (nur Test-Fassung): einmal je Ergebnis, nie für Beispiele oder Bildschirmfotos.
+    /// Testprotokoll Tiefensensor (nur Test-Fassung mit „Testmodus Tiefe“): einmal je Ergebnis, nie für Beispiele oder
+    /// Bildschirmfotos. Die übrigen Schätzungen des Motivs laufen im Hintergrund.
     private func recordTestLog() {
         let reading = DepthTestLog.takeReading()
-        guard !testLogged, DepthTestLog.isAvailable, !scan.isDemo, EstimateShots.sample == nil,
+        guard !testLogged, DepthTestLog.isRecording(), !scan.isDemo, EstimateShots.sample == nil,
               analysis.isFood else { return }
         testLogged = true
-        DepthTestLog.append(DepthTestLog.entry(for: analysis, reading: reading))
+        testMotifID = DepthTestLog.record(shown: analysis, image: image, depthText: reading?.sent, core: core)
+    }
+
+    /// Antwort auf die eine Rückfrage fürs Testprotokoll (an der gezeigten Schätzung).
+    private func recordTestAnswer() {
+        guard let id = testMotifID else { return }
+        let answer: String
+        switch questionState {
+        case .answered:
+            switch question {
+            case .fat: answer = fat?.rawValue ?? ""
+            case .portion: answer = portionAnswer?.rawValue ?? ""
+            case .plate: answer = plateAnswer?.rawValue ?? ""
+            case .none: answer = ""
+            }
+        case .skipped: answer = "skipped"
+        case .open: answer = ""
+        }
+        DepthTestLog.update(id) { motif in
+            if let index = motif.runs.firstIndex(where: \.shown) { motif.runs[index].answer = answer }
+        }
     }
 
     /// „Gegessen statt serviert“ (G-17) direkt über „Eintragen“: Alles ist vorausgewählt (kein zusätzlicher Tipp nötig),
@@ -1036,6 +1059,7 @@ struct MealResultView: View {
     private func book(resolution: Booking.Resolution) {
         // Genau eine Buchung je Entwurf (G-24): Doppeltipp, Wiederholung und spätes Ergebnis buchen nie ein zweites Mal.
         guard !saved, BookingGuard.shared.claimDraft(ScanRescue.shared.draft.bookingKey) else { return }
+        recordTestAnswer()
         let beforeLow = meals.on(draft.day).kcalSpan.low
         let isFirstMeal = meals.isEmpty
         let list = makeMeals()
