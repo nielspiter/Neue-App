@@ -434,3 +434,4 @@ Nicht per Bild lösbar und für den Gerätetest von Niels vorgemerkt: echter Str
 - Kosten gemessen: 89 % der Eingabe aus dem Zwischenspeicher, etwa 0,53 Cent je Foto mit Rabatt, 0,84 ohne.
 - Entscheidung: Wertung jetzt nicht starten, frische Teller schonen. GainPlate baut @8. Zweiter freigegebener Lauf geht an @8 (40×3, etwa 1,00 €), dritter an die Wertung. Verdeckter Lauf braucht danach das Ja von Niels (Frage steht im Fragebogen).
 - Fragebogen: bis 12:58 UTC keine Abgabe eingegangen, Niels gebeten, „Durchlauf absenden“ zu tippen. OpenRouter-Schlüssel stand versehentlich im Chat: nicht verwenden, Vergleich erst nach neuem Schlüssel bei GitHub.
+- 13:07 UTC: GainPlate liefert @8 (2bee2498, Erklärung /mnt/project-files/gainplate/rezept-8.md). Lauf 2 der Freigabe gestartet: 46888206284 (40×3, Einstell-Teller, etwa 1,00 €).
