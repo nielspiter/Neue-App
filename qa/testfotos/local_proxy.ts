@@ -10,13 +10,16 @@ import { OpenRouterProvider } from "./openrouter_provider.ts";
 const toml = readFileSync(new URL("../../proxy/wrangler.toml", import.meta.url), "utf8");
 const setting = (name: string) => toml.match(new RegExp(`^${name}\\s*=\\s*"([^"]+)"`, "m"))?.[1] ?? "";
 
-const env: Env = {
+const env = {
   PROVIDER: process.env.PROVIDER || setting("PROVIDER") || "openai",
   OPENAI_MODEL: process.env.OPENAI_MODEL || setting("OPENAI_MODEL"),
   ANTHROPIC_MODEL: process.env.ANTHROPIC_MODEL || setting("ANTHROPIC_MODEL"),
   OPENAI_API_KEY: process.env.OPENAI_API_KEY,
   ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY,
-};
+  // Direkter Google-Weg (Kern vw10q6 b2331b72): Modell je Rezept über MODELS, z. B. {"gainplate":"google:gemini-3-flash-preview"}.
+  ...(process.env.GOOGLE_API_KEY ? { GOOGLE_API_KEY: process.env.GOOGLE_API_KEY } : {}),
+  ...(process.env.MODELS ? { MODELS: process.env.MODELS } : {}),
+} as Env;
 
 // Token-Zählung für die Kennzahl „Kosten je Auswertung“: Antworten des KI-Dienstes mitlesen (nur Zahlen, keine Inhalte).
 type Usage = { input: number; output: number; cached: number; reasoning: number; model: string; cost_usd?: number };
@@ -42,6 +45,24 @@ globalThis.fetch = async (input: any, init?: any) => {
           model: process.env.OPENAI_MODEL ?? "",
           // Abgerechneter Betrag in US-Dollar, falls OpenRouter ihn mitschickt (dann zählt er statt der Preisliste).
           ...(typeof u.cost === "number" ? { cost_usd: u.cost } : {}),
+        });
+      }
+    } catch {
+      // keine JSON-Antwort, nichts zu zählen
+    }
+  }
+  if (url.includes("generativelanguage.googleapis.com") && response.ok) {
+    // Direkter Google-Weg: Denk-Token (thoughtsTokenCount) werden wie Ausgabe abgerechnet, darum zur Ausgabe gezählt.
+    try {
+      const m = (await response.clone().json())?.usageMetadata;
+      if (m) {
+        const denken = m.thoughtsTokenCount ?? 0;
+        setUsage({
+          input: m.promptTokenCount ?? 0,
+          output: (m.candidatesTokenCount ?? 0) + denken,
+          cached: m.cachedContentTokenCount ?? 0,
+          reasoning: denken,
+          model: process.env.QA_MODELL ?? "",
         });
       }
     } catch {

@@ -34,7 +34,7 @@ on:
         required: false
         default: ""
       anbieter:
-        description: "openai (Standard) oder openrouter (Modellvergleich; Secret OPENROUTER_API_KEY; model = eine oder mehrere Kennungen mit Leerzeichen, z. B. google/gemini-2.5-flash-lite qwen/qwen3-vl-30b-a3b-instruct)"
+        description: "openai (Standard), google (direkt, Modell z. B. gemini-3-flash-preview) oder openrouter (Modellvergleich; Secret OPENROUTER_API_KEY; model = eine oder mehrere Kennungen mit Leerzeichen, z. B. google/gemini-2.5-flash-lite qwen/qwen3-vl-30b-a3b-instruct)"
         required: false
         default: "openai"
   push:
@@ -63,6 +63,7 @@ jobs:
     env:
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
       OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
       QA_FOTO_CACHE: /home/runner/.qa-fotos
       QA_MAX_MIN: "80"
     steps:
@@ -85,19 +86,33 @@ jobs:
           ANBIETER: ${{ github.event.inputs.anbieter || 'openai' }}
           INPUT: ${{ github.event.inputs.recipes }}
         run: |
-          [ "$ANBIETER" = openrouter ] || [ -n "$OPENAI_API_KEY" ] || { echo "::error::Secret OPENAI_API_KEY fehlt"; exit 1; }
-          case "$ANBIETER" in openai|openrouter) ;; *) echo "::error::anbieter muss openai oder openrouter sein"; exit 1 ;; esac
+          [ "$ANBIETER" != openai ] || [ -n "$OPENAI_API_KEY" ] || { echo "::error::Secret OPENAI_API_KEY fehlt"; exit 1; }
+          case "$ANBIETER" in openai|openrouter|google) ;; *) echo "::error::anbieter muss openai, openrouter oder google sein"; exit 1 ;; esac
           # Rezept-Stand eines anderen Commits (G-15-Hebel einzeln messen); wird nicht eingecheckt.
           if [ -n "$STAND" ]; then
             echo "$STAND" | grep -Eq '^[0-9a-f]{7,40}$' || { echo "::error::rezept_stand ist kein Commit"; exit 1; }
-            git checkout "$STAND" -- src
+            # Beim Google-Weg nur die Rezepte aus dem Stand nehmen, der Anbieter-Code bleibt aus diesem Zweig (Kern).
+            if [ "$ANBIETER" = google ]; then git checkout "$STAND" -- src/recipes && git checkout HEAD -- src/recipes/types.ts; else git checkout "$STAND" -- src; fi
             echo "Proxy-Quellen aus $STAND" | tee -a "$GITHUB_STEP_SUMMARY"
           fi
           npm ci --silent
           npm run registry
           # Modell für diesen Lauf (Nr. 36 d: Abschlusstest mit dem Veröffentlichungs-Modell). Preise je 1 Mio. Tokens
           # in US-Dollar für die Kostenbremse (Quelle: scripts/qa_modellvergleich.py).
-          if [ "$ANBIETER" = openrouter ]; then
+          if [ "$ANBIETER" = google ]; then
+            # Direkter Google-Weg (Niels' Ja und Schlüssel nötig): nur Teller, ein Modell, Preis aus dieser Liste.
+            [ "$INPUT" = teller ] || { echo "::error::google nur mit recipes=teller"; exit 1; }
+            [ -n "$GOOGLE_API_KEY" ] || { echo "::error::Secret GOOGLE_API_KEY fehlt"; exit 1; }
+            [ -f src/providers/google.ts ] || { echo "::error::Google-Anbieter fehlt im Proxy dieses Zweigs (Kern vw10q6 einmischen)"; exit 1; }
+            case "$MODEL" in
+              gemini-3-flash-preview) pin=0.50; pout=3.00 ;;
+              gemini-3.1-flash-lite) pin=0.25; pout=1.50 ;;
+              *) echo "::error::Kein Preis für $MODEL hinterlegt"; exit 1 ;;
+            esac
+            export MODELS="{\"gainplate\":\"google:$MODEL\"}"
+            { echo "QA_MODELL=google-$MODEL"; echo "QA_PRICE_IN_PER_M=$pin"; echo "QA_PRICE_OUT_PER_M=$pout"; echo "QA_SERVICES=google"; } >> "$GITHUB_ENV"
+            echo "Modell für diesen Lauf: $MODEL direkt bei Google (Preise $pin / $pout USD je 1 Mio. Tokens)" | tee -a "$GITHUB_STEP_SUMMARY"
+          elif [ "$ANBIETER" = openrouter ]; then
             # Modellvergleich (Niels 2.12.2026): nur von Hand, nur Teller. `model` darf mehrere Kennungen (Leerzeichen,
             # höchstens 8) enthalten; alle laufen in diesem einen Lauf nacheinander (keine Warteschlange je Modell).
             # Jedes Modell muss bei OpenRouter Bilder und festes JSON können, sonst wird es übersprungen.
