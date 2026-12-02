@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { recipe, finalizeMeal, proteinLevel } from "../src/recipes/gainplate.ts";
+import { recipe, finalizeMeal, proteinLevel, sceneSizeText } from "../src/recipes/gainplate.ts";
 
 test("gainplate: finalize rechnet kcal aus Nährwerten und bildet die Summe", () => {
   const out = finalizeMeal({
@@ -130,7 +130,6 @@ test("gainplate: Portionen nur beim Rezept, begrenzt auf 1 bis 20", () => {
 });
 
 test("gainplate: Fassung 6 (Menge nicht sichtbar, Tellergröße, Eiweiß-Sicherheit)", () => {
-  assert.equal(recipe.version, "6");
   const schema = recipe.schema as any;
   assert.equal(schema.properties.amount_visible.type, "boolean");
   assert.ok(schema.required.includes("amount_visible"));
@@ -190,4 +189,46 @@ test("gainplate: Eiweiß-Sicherheit nie höher als die Kalorien", () => {
   // Wird die Stufe wegen fehlender Menge gesenkt, sinkt das Eiweiß mit.
   const hidden = finalizeMeal({ is_food: true, confidence: "medium", protein_confidence: "medium", amount_visible: false, items: [], total: {} }) as any;
   assert.equal(hidden.protein_confidence, "low");
+});
+
+test("gainplate: Fassung 7 (kleine Portionen: erst Gramm, Stückgewichte, Selbstprüfung, gezielte Rückfrage)", () => {
+  assert.equal(recipe.version, "7");
+  const text = recipe.system("de");
+  assert.match(text, /Grams first, kcal last/);
+  assert.match(text, /Size of the plate or bowl/);
+  assert.match(text, /a side or snack plate .* is about 20 cm/);
+  assert.match(text, /Typical piece weights/);
+  assert.match(text, /1 egg scrambled or fried 50 g/);
+  assert.match(text, /Standard servings only for full servings/);
+  assert.match(text, /Check small plates before you answer/);
+  assert.match(text, /add cooking oil only for food that looks fried/);
+  assert.match(text, /at most about one plate in four/);
+  assert.match(text, /a small plate that is not "high" gets "portion"/);
+  assert.match(text, /Unknown cooking oil on an ordinary plate is not a reason to ask/);
+  assert.match(text, /is not a reason for "low"/);
+  // Keine Korrekturzahl: die Regel für volle Teller bleibt.
+  assert.match(text, /Full plates: when the food covers most of a dinner plate/);
+});
+
+test("gainplate: gemessene Bildgröße (scene_size) als Maßstab, nur beim Teller-Foto", () => {
+  const ctx = { scene_size: 'Bild zeigt ca. 38 × 29 cm, Kamera 41 cm entfernt' };
+  const user = recipe.userText(ctx, "de");
+  assert.match(user, /^Estimate this meal\./);
+  assert.match(user, /depth sensor: "Bild zeigt ca\. 38 × 29 cm, Kamera 41 cm entfernt"/);
+  // Anführungszeichen und Zeilenumbrüche können die Anweisung nicht aufbrechen.
+  assert.equal(sceneSizeText({ scene_size: 'a "b"\n c' }).includes('"a \'b\' c"'), true);
+  // Ohne Angabe, bei Text und bei anderen Foto-Arten kein Hinweis.
+  assert.doesNotMatch(recipe.userText({}, "de"), /depth sensor/);
+  assert.equal(sceneSizeText({ scene_size: "  " }), "");
+  assert.equal(sceneSizeText({ ...ctx, input: "text" }), "");
+  assert.equal(sceneSizeText({ ...ctx, scan_kind: "menu" }), "");
+  assert.match(recipe.system("en"), /Measured scene size: .*"plate" is never the main_uncertainty then/);
+  // Mit Messung keine Frage nach der Tellergröße; ohne Messung bleibt sie.
+  const item = { name: "Reis", grams: 150, protein_g: 4, carbs_g: 40, fat_g: 0 };
+  const measured = finalizeMeal({ is_food: true, confidence: "medium", amount_visible: true, main_uncertainty: "plate", items: [{ ...item }], total: {} }, ctx) as any;
+  assert.equal(measured.main_uncertainty, "none");
+  const lowMeasured = finalizeMeal({ is_food: true, confidence: "low", amount_visible: true, main_uncertainty: "plate", items: [{ ...item }], total: {} }, ctx) as any;
+  assert.equal(lowMeasured.main_uncertainty, "portion");
+  const plain = finalizeMeal({ is_food: true, confidence: "medium", amount_visible: true, main_uncertainty: "plate", items: [{ ...item }], total: {} }, {}) as any;
+  assert.equal(plain.main_uncertainty, "plate");
 });
