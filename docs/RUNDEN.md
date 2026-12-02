@@ -435,3 +435,19 @@ Nicht per Bild lösbar und für den Gerätetest von Niels vorgemerkt: echter Str
 - Entscheidung: Wertung jetzt nicht starten, frische Teller schonen. GainPlate baut @8. Zweiter freigegebener Lauf geht an @8 (40×3, etwa 1,00 €), dritter an die Wertung. Verdeckter Lauf braucht danach das Ja von Niels (Frage steht im Fragebogen).
 - Fragebogen: bis 12:58 UTC keine Abgabe eingegangen, Niels gebeten, „Durchlauf absenden“ zu tippen. OpenRouter-Schlüssel stand versehentlich im Chat: nicht verwenden, Vergleich erst nach neuem Schlüssel bei GitHub.
 - 13:07 UTC: GainPlate liefert @8 (2bee2498, Erklärung /mnt/project-files/gainplate/rezept-8.md). Lauf 2 der Freigabe gestartet: 46888206284 (40×3, Einstell-Teller, etwa 1,00 €).
+
+## 2.12. 13:20 UTC · Kosten-Regel von Niels
+
+- Niels: keine Fragen „bis X € je Vorhaben“. Er will die Gesamtkosten bis zur Marktreife, den Zweck jedes Tests, ein festes Ende, und die Kosten je Test-Nutzer und je Abonnent gegen etwa 5 $ Umsatz.
+- Plan vorgelegt: einmalig 9 bis 13 €, feste Grenze 15 € bis GainPlate fertig ist (Foto-Messung 2 €, Reserve 2 €, Modellvergleich aus 5 $ Guthaben, Abschluss-Messung 0,50 €, Zweitmeinung 4 €). Kostenliste wird geführt, an der Grenze ist Schluss.
+- Je Nutzer (0,5 Cent je Foto): Test-Nutzer üblich 0,10 €, höchstens 0,37 €; Abonnent üblich 0,50 €, höchstens 1,30 € im Monat; Gratis-Nutzer 0 €.
+- Fragebogen: Frage zu Kleinbeträgen ersetzt durch eine Frage zur Gesamtgrenze.
+
+### Kostenliste Tests GainPlate (ab 30.11.)
+
+| Datum | Wofür | Kosten |
+| --- | --- | --- |
+| 30.11. | Modellvergleich klein | 1,98 € |
+| 1.12. | Messung 40×3, Fassung c | 0,76 € |
+| 2.12. | Einstell-Lauf @7, 40×1 | 0,33 € |
+| 2.12. | Einstell-Lauf @8, 40×3 (läuft) | etwa 0,65 bis 1,00 € |
