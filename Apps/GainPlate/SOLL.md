@@ -219,6 +219,45 @@ Genauigkeit in drei Zeilen:
 
 Nicht einreichbar.
 
+### Nachsehen 2.12.2026: Circa-Anzeige, Schutz, fünf Aufgaben (Sammelzweig `bcda4b68`, Bau `aee89123`, Bilder `0c52056f`)
+
+Auftrag war begrenzt auf drei Punkte. Die Punktzahl 88,3 ist damit nicht erneuert: Die App wurde seit dem 30.11. stark umgebaut, eine volle Neubewertung folgt am nächsten gemeldeten Stand. Der Sperrpunkt G-15 bleibt offen, bis der Wertungslauf nach Fassung d bestanden ist.
+
+**1. Darstellung der Circa-Zahl (G-15 Fassung d, a bis e)**
+
+Erfüllt und belegt:
+- Ergebnis zeigt „ca. 400 kcal“ und „ca. 35 g Eiweiß“, gerundet, ohne Spanne (Bilder 19a, 19b; Tests `testKcalRoundsTo50From300And25Below`, `testProteinRoundsTo5Grams`, `testResultTextIsOneApproxNumberWithoutRange`).
+- Hinweis steht auf der Ergebnis-Seite mit allen drei Aussagen (19a, 19b; `testResultHintNamesPhotoNotWeighedAndQuarterToThird`).
+- „ca.“ in Heute, Tagebuch, Tagessumme und Mahlzeit-Summe (19c, 19f), mit Zeile „Darin sind Schätzungen“. Bestätigte Werte und Packungswerte ohne „ca.“ (18d, 22c; `testPhotoMealShowsCaButConfirmedMealDoesNot`).
+- Geringe Sicherheit: Zahl ausgegraut und Rückfrage (17a).
+- Kein Genauigkeitsversprechen in Texten (`testEstimateStringsMakeNoAccuracyPromise`, `testAppStoreTextsMakeNoAccuracyPromise`).
+
+Nicht erfüllt (alle klein, aber Pflicht vor der Freigabe):
+1. Sicherheitsstufe an der Foto-Schätzung: Tagebuch zeigt „Foto-Schätzung · Recht sicher“ (18c, 19f), der Eintrag „KI-Schätzung vom Foto · Mittel sicher“ und „Eiweiß, Sicherheit: Mittel sicher“ (19g), der Begrüßungstext „Mittel sicher“ (`Localizable.strings:403`). Lauf 1 hat gezeigt, dass diese Stufen nicht halten. Bei reinen Foto-Schätzungen weg damit; „Sehr grobe Schätzung“ bleibt erlaubt.
+2. Zähler in der Erfassungsleiste ohne „ca.“: „1.620 / 3.210 kcal“ (18a, 18b) und „1.460 / 2.960 kcal“ (21e), obwohl der Tag Schätzungen enthält und das Tagebuch daneben „ca.“ zeigt.
+3. Eintrag öffnen: unter „Werte“ steht „Kalorien 600 kcal“ ohne „ca.“ (19g, unterer Rand), darüber „Schätzwert ca. 600 kcal“.
+4. Scheingenaue Menge bei einer Foto-Schätzung: „Menge 167,5 g“ und „251,3 g“ (19d, 19e). Gerundet auf 10 g oder mit „ca.“.
+5. Fett-Antworten „+45“ und „+90“ ohne Einheit und ohne „ca.“ (19a, 19b).
+6. Export: „ca.“ steht, aber die Zahl ist ungerundet (`Export.swift:70`, `:87`), also anders als in der App; Kohlenhydrate und Fett einer Schätzung stehen ganz ohne „ca.“.
+7. Begrüßungstext nennt „ca. 72 g Eiweiß“, nicht auf 5 g gerundet.
+8. Widget und Woche: am Bild nicht belegt. Das Widget bekommt weiter eine Spanne (`WidgetSync.swift`), die Anzeige ist erst am Gerät prüfbar.
+
+**2. Schutz-Sperre**
+
+Behoben und belegt: Der Plan zeigt im Schutzfall kein Gewicht und keinen Trend mehr („Gewicht und Tempo werden hier nicht bewertet“, 12g). Heute und Fortschritt ohne Zahlen (12b, 12e), Foto-Schätzung im Schutzfall ohne Kaufhinweis (16h). Tests: `testProtectionHidesOrRemovesNumbersEverywhere`, `testSearchFollowsTheGate`, `testDeepLinksAreCheckedByTheGate`.
+Nicht beurteilbar, Bilder fehlen: Tagebuch im Schutzfall (dort stehen sonst Kalorien je Eintrag und der Zähler), der untere Teil des Plans („Tagesziele“ ist in 12g angeschnitten), was „Ziel und Tempo“ im Schutzfall öffnet, Eintrag öffnen im Schutzfall, Export und Widget im Schutzfall. Bis dahin gilt die Sperre als am Plan behoben, nicht als überall belegt.
+
+**3. Fünf Aufgaben (G-44, nur was die Bilder zeigen)**
+
+- Strichcode zur Mahlzeit (18a bis 18d): Ziel erreicht, Platz „Für: Heute · Mittag“ sichtbar, Bestätigung mit „Ansehen“ und „Rückgängig“, Herkunft „Packungswert“. Belegt.
+- Halber Teller und Berichtigen am Abend (19a bis 19g): belegt, mit den Mängeln aus 1.
+- Rückdatiertes Wiegen (20a bis 20d): belegt, „Diese Wiegung“ ist in der Grundlage markiert.
+- Restaurant einplanen (21a bis 21e): Die Folge ist nicht lückenlos. 21a und 21b zeigen Samstag, 5.12., 21c bis 21e zeigen Samstag, 28.11. Der Übergang vom geplanten Tag zum Abhaken am selben Tag ist nicht gezeigt.
+- Sicherung einlesen (22a bis 22d): belegt, Vorschau vor dem Ersetzen, Hinweis zum Abo.
+- 19c zeigt in der Foto-Aufgabe noch das Band „Eingelesen: Tagebuch bis 1. Dez.“ aus der Sicherungs-Aufgabe. Entweder ein Rest im Bild oder das Band bleibt zu lange stehen.
+
+Urteil zu G-44 aus Prüfer-Sicht: vier von fünf Aufgaben sind vom Einstieg bis zum Rücksprung belegt, eine nicht lückenlos. Ob die Bauanweisung widerspruchsfrei ist, beurteilt das Gegenlesen; ich bestätige nur die Bilder.
+
 Quelle der Marktdaten: `docs/branche/01-essen-ziele.md`, Abschnitt „GainPlate“ und „Gruppenübergreifende Lehren“.
 
 Hinweis zum Ist-Stand: Bewertet wurden Code und die neun Bildschirmfotos `docs/screenshots/GainPlate-*.jpg`.

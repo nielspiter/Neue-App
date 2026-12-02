@@ -417,3 +417,5 @@ e) Kauftext, Store-Text und Bilder ohne „genau“, „präzise“, „zählt d
 Ist die Leistung nicht erreicht, bleibt der Sperrpunkt offen. Fassung d gilt bis zum Freigabe-Lauf unverändert.
 
 Urteil des Prüfers zur Ehrlichkeit: Eine Circa-Zahl ist ehrlich, wenn a bis e erfüllt sind. Ohne den Hinweis mit Größenordnung auf der Ergebnis-Seite wäre sie es nicht.
+
+GainPlate, Nachsehen 2.12.2026 (Sammelzweig `bcda4b68`): Circa-Anzeige im Kern erfüllt (Rundung, „ca.“, Hinweis auf der Ergebnis-Seite), acht kleine Pflichtpunkte offen, vor allem die Stufen „Recht sicher“ und „Mittel sicher“ an Foto-Schätzungen und der Zähler der Erfassungsleiste ohne „ca.“. Schutz am Plan behoben, Tagebuch und weitere Ausgaben im Schutzfall ohne Bild. Vier von fünf Aufgaben lückenlos belegt, Restaurant nicht. Punktzahl 88,3 nicht erneuert, volle Neubewertung am nächsten Stand. Einzelheiten in `Apps/GainPlate/SOLL.md`.
