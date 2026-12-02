@@ -51,6 +51,8 @@ struct MealUndoOverlay: View {
                 .padding(.bottom, 96)
                 .transition(.move(edge: .bottom).combined(with: .opacity))
                 .task(id: pending.token) {
+                    // Nur Bildschirmfotos (`-holdBars YES`): die Leiste bleibt stehen.
+                    if ScreenshotSupport.holdsBars { return }
                     try? await Task.sleep(nanoseconds: UInt64(MealUndo.seconds * 1_000_000_000))
                     guard !Task.isCancelled, undo.pending?.token == pending.token else { return }
                     withAnimation(.snappy) { undo.pending = nil }

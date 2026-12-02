@@ -72,10 +72,14 @@ struct WeightHeaderCard: View {
                 Text(T("prot4.prog.protected"))
                     .font(.subheadline)
                     .fixedSize(horizontal: false, vertical: true)
+                // Im Schutzfall ruhig gewichtet (Urteil Aufgaben-1): freiwillig möglich, aber nicht die auffälligste Taste.
                 Button { showWeight = true } label: {
-                    Label(T("weight.add"), systemImage: "scalemass.fill")
+                    Label(T("weight.add"), systemImage: "scalemass")
+                        .font(.subheadline.weight(.semibold))
+                        .frame(minHeight: 44)
                 }
-                .buttonStyle(.secondary)
+                .buttonStyle(.borderless)
+                .foregroundStyle(.secondary)
                 Button(T("prot4.help.link")) { showHelp = true }
                     .font(.subheadline.weight(.semibold))
                     .buttonStyle(.borderless)

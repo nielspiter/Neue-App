@@ -114,7 +114,8 @@ struct TodayView: View {
                     // Fester Kern: lässt sich nicht abschalten. Tageskarte nach der Schutzprüfung (V3).
                     TodayDayCard(dayMeals: todayMeals, plan: planStore.plan, day: day,
                                  onOpenWeek: { showMyWeek = true },
-                                 display: ProtectionGate.display(.todayDayCard, gate))
+                                 display: ProtectionGate.display(.todayDayCard, gate),
+                                 protection: gate.protection)
                     TodayQuickEntryBar(showsOther: true, inline: true)
                     lastEntryRow.id("lastEntry")
                     if let situation {

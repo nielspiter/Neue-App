@@ -162,3 +162,34 @@ light
 17d-speisekarte-premium -shotStage 2 -seedDemo YES -shotFree YES -shotPremiumInfo menuPhoto
 17e-rezept-premium -shotStage 2 -seedDemo YES -shotFree YES -shotPremiumInfo recipeFromPhoto
 17f-vorher-nachher-zahlenarm -shotStage 2 -seedDemo YES -gain.fewNumbers YES -startTab progress -progressArea body -scrollTo photos -shotBeforeAfter YES
+# Urteil Aufgaben-1: je Aufgabe a–e eine ganze Folge mit denselben Daten (TaskScreenshots.swift, -taskShot).
+# a) Mittag mit „+“ und Strichcode eintragen, danach markiert im Tagebuch und Herkunft des Eintrags.
+18a-mittag-plus-scannen -shotStage 2 -seedDemo YES -startTab diary -logTab scan -taskShot a-plus
+18b-strichcode-portion-mittag -shotStage 2 -seedDemo YES -startTab diary -logTab scan -taskShot a-portion
+18c-eingetragen-markiert -shotStage 2 -seedDemo YES -startTab diary -holdBars YES -taskShot a-booked
+18d-eintrag-herkunft -shotStage 2 -seedDemo YES -startTab diary -taskShot a-detail
+# b) Foto vom halben Teller: Entwurf, eingetragen, abends berichtigt (Bezug: servierter Teller).
+19a-ergebnis-entwurf-haelfte -shotStage 2 -seedDemo YES -shotScan YES -shotEaten half -shotFat little -shotSlot lunch -taskShot b-draft
+19b-ergebnis-eingetragen -shotStage 2 -seedDemo YES -shotScan YES -shotEaten half -shotFat little -shotSlot lunch -shotBook YES -holdBars YES -taskShot b-book
+19c-heute-buchungsleiste -shotStage 2 -seedDemo YES -holdBars YES -taskShot b-bar
+19d-abends-berichtigen -shotStage 2 -seedDemo YES -startTab diary -shotDetail share -taskShot b-edit
+19e-anteil-dreiviertel -shotStage 2 -seedDemo YES -startTab diary -shotDetail share -shotShare 0.75 -taskShot b-edit
+19f-gespeichert-markiert -shotStage 2 -seedDemo YES -startTab diary -holdBars YES -taskShot b-saved
+19g-detail-foto-schaetzung -shotStage 2 -seedDemo YES -startTab diary -taskShot b-detail
+# c) Wiegung von vorgestern nachtragen, danach genau diese Wiegung mit Stand und Grundlage.
+20a-wiegen-vorgestern -shotStage 2 -seedDemo YES -taskShot c-edit
+20b-wiegen-gespeichert -shotStage 2 -seedDemo YES -taskShot c-saved
+20c-grundlage-diese-wiegung -shotStage 2 -seedDemo YES -taskShot c-basis
+20d-wochenabgleich -shotStage 2 -seedDemo YES -startTab progress -scrollTo weekly
+# d) Samstagabend Restaurant: einplanen (kommender Samstag), dann Zeile mit „Gegessen“/„Entfällt“.
+# 21c–21e nutzen den letzten Samstag, weil sich die Uhr der CI nicht verstellen lässt.
+21a-samstag-abend-einplanen -shotStage 2 -seedDemo YES -startTab diary -taskShot d-editor
+21b-samstag-abendzeile-geplant -shotStage 2 -seedDemo YES -startTab diary -taskShot d-planned
+21c-samstag-gegessen-entfaellt -shotStage 2 -seedDemo YES -startTab diary -taskShot d-day
+21d-entfaellt-rueckgaengig -shotStage 2 -seedDemo YES -startTab diary -holdBars YES -taskShot d-skip
+21e-gegessen-eintragen -shotStage 2 -seedDemo YES -startTab diary -taskShot d-eat
+# e) Leeres iPhone: Sicherung einlesen, danach Heute und ein früherer Eintrag (am Ende, weil es alles ersetzt).
+22a-leeres-iphone-willkommen -shotStage 0 -shotWelcome YES -taskShot e-empty
+22b-vorschau-ohne-ersetzen -shotStage 0 -shotWelcome YES -shotRestore preview -taskShot e-empty
+22c-heute-eingelesen -shotStage 2 -taskShot e-today
+22d-frueherer-eintrag -shotStage 2 -startTab diary -taskShot e-diary

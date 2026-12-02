@@ -831,6 +831,12 @@ struct LogScanTab: View {
             if new == .barcode { unknownCode = nil }
             scannerToken = UUID()
         }
+        .onAppear {
+            // Nur Bildschirmfotos (Aufgabe a, `-taskShot a-portion`): Code erkannt, Portion für den Platz offen.
+            guard ScreenshotSupport.taskShot == "a-portion", selected == nil else { return }
+            code = TaskShots.scanCode
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { selected = TaskShots.scanProduct }
+        }
     }
 
     /// Unbekannter Strichcode (G-26): selbst anlegen, mit Code, oder die Werte gleich vom Etikett lesen.

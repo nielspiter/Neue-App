@@ -16,6 +16,8 @@ struct TodayDayCard: View {
     let onOpenWeek: () -> Void
     /// Antwort der zentralen Schutzprüfung für die Tageskarte (F5, V3): zahlenarm und Schutzfall ohne Zahlen.
     var display: GateDisplay = .full
+    /// Schutzfall: eigener ruhiger Satz statt des Hinweises auf die selbst gewählte zahlenarme Ansicht.
+    var protection: Bool = false
 
     /// „Gegessen / Noch offen“: umgeschaltet in „Meine Woche“, gilt auch hier.
     @AppStorage("gain.today.showRemaining") private var showRemaining = false
@@ -97,7 +99,8 @@ struct TodayDayCard: View {
             Text(title)
                 .font(theme.font(.title3, weight: .semibold))
                 .fixedSize(horizontal: false, vertical: true)
-            Text(T("prot4.today.calm.d"))
+            // Schutzfall und „zahlenarm“ sichtbar getrennt (Urteil Aufgaben-1): zahlenarm sagt, wo man es ändert.
+            Text(protection ? T("prot4.today.calm.d") : T("astra1.today.fewNumbers"))
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)

@@ -1579,8 +1579,8 @@
 "lib7.search.footer" = "Searches favourites, your foods, dishes and what you have logged before.";
 "lib7.search.none" = "Nothing found.";
 "lib7.search.mine" = "From your library";
-"lib7.search.favorites.footer" = "One tap logs the saved serving. Change the order in the library.";
-"lib7.favorites.footer" = "To save one: press and hold a meal on Today, swipe right in the diary, or swipe a food or dish right here. Tap + to log the saved serving, without AI.";
+"lib7.search.favorites.footer" = "One tap opens the saved serving to confirm. Change the order under Plan › Own foods and dishes.";
+"lib7.favorites.footer" = "To save one: press and hold a meal on Today, swipe right in the diary, or swipe a food or dish right here. Tap + to open the saved serving to confirm, without AI.";
 "lib7.foods.mine" = "My foods";
 "lib7.foods.empty" = "No foods of your own yet. Create one or save a scanned product as your own copy.";
 "lib7.foods.footer" = "Press and hold or swipe: edit, duplicate, save as favourite, delete.";
@@ -2103,7 +2103,7 @@
 "casc3.meals.all" = "All in the diary";
 "casc3.meals.allMore" = "All in the diary (%d more)";
 "casc3.week.title" = "My week";
-"casc3.week.purpose" = "Whether the week is on track, not just one day.";
+"casc3.week.purpose" = "The whole week at a glance, not just one day.";
 "casc3.week.page" = "View";
 "casc3.week.prev" = "Previous week";
 "casc3.week.next" = "Next week";
@@ -2490,10 +2490,10 @@
 "prot4.balance.off" = "Turn off balance";
 "prot4.balance.title" = "Balance is off";
 "prot4.balance.d" = "Balance compares your food with your estimated spending. Both are estimates with a range; your plan does not need them.";
-"prot4.today.none" = "Nothing logged today yet";
+"prot4.today.none" = "No meals logged for today";
 "prot4.today.one" = "One meal logged today";
 "prot4.today.meals" = "%d meals logged today";
-"prot4.today.calm.d" = "Every meal counts. Numbers are hidden for now.";
+"prot4.today.calm.d" = "Numbers are hidden for now. Your entries stay saved.";
 "prot4.layout.meals" = "Today's meals";
 "prot4.step.help" = "Help and support";
 "prot4.step.help.d" = "Contacts and help when eating is hard right now.";
@@ -2502,8 +2502,8 @@
 "prot4.step.first" = "Log your first meal";
 "prot4.step.first.d" = "By photo, search or your own details.";
 "prot4.last.check" = "Last logged, to check";
-"prot4.plan.words.hold" = "You are keeping your weight.";
-"prot4.plan.words.gain" = "You are gaining slowly, as planned.";
+"prot4.plan.words.hold" = "Your goal: keep your weight.";
+"prot4.plan.words.gain" = "Your goal: gain slowly.";
 "prot4.plan.endPause" = "End pause";
 "prot4.plan.viewLock" = "View lock";
 "prot4.plan.help" = "Help and support";
@@ -2560,7 +2560,7 @@
 "book4.limit.subscription" = "See subscription";
 "book4.result.toPlate" = "To plate";
 "book4.result.wrong" = "Something wrong?";
-"book4.result.more" = "More: share, add to plate";
+"book4.result.more" = "More: to plate, correct, share";
 "book4.result.showDay" = "View today";
 "book4.status.notRecorded" = "Not logged";
 "book4.status.partial" = "Partly logged";
@@ -2813,7 +2813,7 @@
 "own4.restore.p.goalYes" = "Included";
 "own4.restore.p.goalNo" = "None";
 "own4.restore.preview.d" = "Body data, notes and settings come along too.";
-"own4.restore.existing" = "There is already data on this iPhone. “Replace” deletes it and puts in the backup. “Cancel” leaves everything as it is.";
+"own4.restore.existing" = "“Cancel” at the top leaves everything as it is.";
 "own4.restore.replace" = "Replace";
 "own4.restore.apply" = "Restore";
 "own4.restore.apply.d" = "Afterwards you continue on Today.";
@@ -2847,7 +2847,7 @@
 "pay5.open" = "See Premium";
 "pay5.manual" = "Log by hand";
 "pay5.example" = "Example";
-"pay5.calm" = "This part is not unlocked right now. Logging by hand, the diary and the plan work any time.";
+"pay5.calm" = "Photo estimates are not available right now. Logging by hand, the diary and the plan work any time.";
 "pay5.cap" = "That's all the estimates for today, more tomorrow. Logging by hand works any time.";
 "pay5.cap.note" = "Premium has a fair limit of about %d estimates a day. Logging by hand always works.";
 "pay5.free.title" = "Free forever";
@@ -3078,3 +3078,31 @@
 "one.widgets.estimates" = "Includes estimates";
 "one.short" = "ca.";
 "one.preview.rest" = "Approx. %@ kcal remain for the other meals.";
+
+/* astra1: Urteil Aufgaben-1 (Schutz, Abläufe a–e, Foto-Entwurf) */
+"astra1.plan.words.protected" = "Your plan stays saved. Weight and pace are not rated here.";
+"astra1.today.fewNumbers" = "Fewer numbers view is on: no calories and no weight. Change it under Plan › App and data.";
+"astra1.restore.warning" = "“Replace” deletes all entries on this iPhone and puts the backup in their place.";
+"astra1.result.draft" = "Photo draft · not logged yet";
+"astra1.result.logged" = "Logged";
+"astra1.result.loggedIn" = "Logged to %@";
+"astra1.result.loggedInKcal" = "Logged to %1$@ · %2$@";
+"astra1.result.loggedShort" = "Logged";
+"astra1.result.eatenTitle" = "How much of the served plate did you eat?";
+"astra1.detail.servedPlate" = "Whole served plate";
+"astra1.share.before" = "So far: %@ of the served plate. Values are recalculated when you change it.";
+"astra1.share.change" = "Before: %1$@, now: %2$@ – of the served plate.";
+"astra1.day.today" = "today";
+"astra1.day.yesterday" = "yesterday";
+"astra1.day.dayBefore" = "the day before yesterday";
+"astra1.day.ago" = "%d days ago";
+"astra1.day.chosen" = "%1$@ · %2$@";
+"astra1.shot.a.product" = "Chili con carne";
+"astra1.shot.a.brand" = "Sample brand";
+"astra1.shot.e.breakfast" = "Oats with milk and banana";
+"astra1.shot.e.lunch" = "Pasta with chicken";
+"astra1.shot.e.snack" = "Yoghurt with nuts";
+"astra1.shot.e.dish1" = "Lentil curry with rice";
+"astra1.shot.e.dish2" = "Salmon with potatoes";
+"astra1.shot.e.dish3" = "Scrambled eggs with bread";
+"astra1.shot.e.dish4" = "Peanut smoothie";

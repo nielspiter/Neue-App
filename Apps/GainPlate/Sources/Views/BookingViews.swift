@@ -625,9 +625,17 @@ struct PlanMealEditor: View {
         NavigationStack {
             Form {
                 Section {
-                    DatePicker(T("book4.plan.day"), selection: $day,
+                    // Wochentag direkt am Datum (Urteil Aufgaben-1, Aufgabe d): „Samstag“ statt nur „05.12.2026“.
+                    DatePicker(selection: $day,
                                in: Calendar.current.startOfDay(for: .now)...DiaryPlanning.lastMoment(),
-                               displayedComponents: .date)
+                               displayedComponents: .date) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(T("book4.plan.day"))
+                            Text(day.formatted(.dateTime.weekday(.wide)))
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(.secondary)
+                        }
+                    }
                     Picker(T("book4.target.slot"), selection: $slotID) {
                         ForEach(slots) { slot in Text(MealSlots.title(slot)).tag(slot.id) }
                     }
@@ -693,7 +701,8 @@ struct PlanMealEditor: View {
                 }
             }
             .navigationTitle(existing == nil ? T("book4.plan.title") : T("book4.plan.editTitle"))
-            .navigationBarTitleDisplayMode(.inline)
+            // Großer Titel in eigener Zeile: zwischen „Abbrechen“ und „Einplanen“ wurde er sonst abgeschnitten (Bild 13g).
+            .navigationBarTitleDisplayMode(.large)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(T("common.cancel")) { dismiss() }

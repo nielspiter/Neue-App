@@ -199,7 +199,16 @@ struct RootView: View {
         }
         .onAppear {
             ScreenshotSupport.seedIfRequested(context: context, planStore: planStore, badges: badges)
+            // Folgen zu den fünf Aufgaben (`-taskShot`, TaskScreenshots.swift): Daten in den Zustand der Szene bringen.
+            TaskShots.prepare(context: context, planStore: planStore)
+            // `-shotSlot lunch`: der Foto-Ablauf trägt heute in diesen Platz ein (wie aus „+“ an Mittag).
+            if let slot = ScreenshotSupport.slotShot { PhotoTarget.set(day: .now, slotID: slot) }
             if let start = ScreenshotSupport.startTab { tab = start }
+            // Aufgabe c: „Gewicht eintragen“ gleich offen.
+            if let shot = ScreenshotSupport.taskShot, shot.hasPrefix("c-") {
+                tab = "progress"
+                showWeightFromAction = true
+            }
             if ScreenshotSupport.showsQuickAdd { showQuickAdd = true }
             // Bilder 13k: Sonderzustände vor der Kamera (V1).
             if ScreenshotSupport.showsCameraOff { showCameraOff = true }
