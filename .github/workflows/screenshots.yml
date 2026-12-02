@@ -1,6 +1,5 @@
-# Macht Bildschirmfotos im Simulator (zum Ansehen ohne iPhone), nur noch per Hand ("Run workflow").
-# Bei jedem Push macht die CI (ci.yml, Job "App bauen") die Fotos der geänderten Apps gleich mit,
-# damit nicht für jeden Push ein zweiter Mac-Server belegt wird.
+# Macht Bildschirmfotos im Simulator (zum Ansehen ohne iPhone), per Hand ("Run workflow") oder per API.
+# Der normale CI-Lauf macht keine Fotos mehr (spart 30–45 Minuten je Lauf); dort nur mit „[fotos]“ in der Commit-Nachricht.
 # Ergebnis: unter dem Lauf als Download "screenshots" und verkleinert in docs/screenshots/.
 name: Bildschirmfotos
 
@@ -49,3 +48,10 @@ jobs:
           git add docs/screenshots
           git diff --cached --quiet || git commit -m "Bildschirmfotos aktualisiert [skip ci]"
           git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}"
+      - name: Wächter Ergebnis-Fotos
+        run: |
+          # Ein Foto namens „ergebnis" zeigte noch den Analyse-Moment (siehe scripts/screenshots.sh).
+          if [ -s shots/ergebnis-fehlt.txt ]; then
+            echo "::error::Ergebnis-Foto ohne Ergebnis: $(tr '\n' ' ' < shots/ergebnis-fehlt.txt)"
+            exit 1
+          fi
