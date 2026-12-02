@@ -1,6 +1,6 @@
 # Kennzahlen Bauchgefuehl
 
-Stand: 2026-12-02 14:05 UTC. 7 von 18 gemessen, 1 unter der Schwelle.
+Stand: 2026-12-02 15:04 UTC. 7 von 18 gemessen, 1 unter der Schwelle.
 Quellen: Rundgang-Roboter (`qualitaet.yml`), KI-Testfotos (`ki-testfotos.yml`), Bildvergleich der Rundgang-Fotos.
 
 | Kennzahl | Wert | Schwelle | Stand | Hinweis |
