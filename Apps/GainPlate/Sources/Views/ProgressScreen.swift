@@ -156,11 +156,29 @@ struct WeightEntrySheet: View {
         }
         .presentationDetents([.medium, .large])
         .onAppear {
+            applyTaskScreenshot()
             // Nur für Bildschirmfotos (`-weighSaved YES`, `-weighBasis YES`): Zustand nach dem Speichern.
             guard ScreenshotSupport.showsWeighSaved, savedDate == nil else { return }
             savedDate = Date()
             if ScreenshotSupport.opensWeighSavedBasis { showBasis = true }
         }
+    }
+
+    /// Nur Bildschirmfotos (Aufgabe c, `-taskShot c-edit|c-saved|c-basis`): vorgestern gewählt, danach dieselbe Wiegung
+    /// wirklich gespeichert und in der Grundlage markiert.
+    private func applyTaskScreenshot() {
+        guard entry == nil, savedDate == nil, let shot = ScreenshotSupport.taskShot, shot.hasPrefix("c-") else { return }
+        let target: Date = TaskShots.weighDate
+        date = target
+        kg = TaskShots.weighKg
+        guard shot != "c-edit" else { return }
+        let all: [WeightEntry] = (try? context.fetch(FetchDescriptor<WeightEntry>())) ?? []
+        if !all.contains(where: { abs($0.date.timeIntervalSince(target)) < 1 }) {
+            context.insert(WeightEntry(date: target, kg: TaskShots.weighKg))
+            try? context.save()
+        }
+        savedDate = target
+        if shot == "c-basis" { showBasis = true }
     }
 
     /// Ausgang von `FS-WIEG`: gespeichert, Trend und Abgleich neu gerechnet. Weiter immer „Im Wochen-Abgleich ansehen“
@@ -208,7 +226,14 @@ struct WeightEntrySheet: View {
                     Slider(value: $kg, in: 35...200, step: 0.1).tint(theme.accent)
                     stepper("plus", 0.1)
                 }
-                DatePicker(T("weight.date"), selection: $date, in: ...Date(), displayedComponents: .date)
+                VStack(alignment: .leading, spacing: 4) {
+                    DatePicker(T("weight.date"), selection: $date, in: ...Date(), displayedComponents: .date)
+                    // Wochentag und „vorgestern“ direkt am Datum (Urteil Aufgaben-1, Aufgabe c).
+                    Text(TaskDays.chosenText(date))
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 if HealthReader.isAvailable { healthButton }
                 Text(T("weight.hint")).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
                 Spacer()

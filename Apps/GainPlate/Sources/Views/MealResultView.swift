@@ -40,9 +40,10 @@ struct MealResultView: View {
     /// Zählt jedes „Menge ändern“, damit die Ansicht auch beim zweiten Tippen zum Portionsregler rollt.
     @State private var portionFocus = 0
     @State private var name: String = ""
-    @State private var fat: HiddenFat?
+    /// Bildschirmfotos: `-shotFat little` zeigt die Fettfrage schon beantwortet (Urteil Aufgaben-1, Aufgabe b).
+    @State private var fat: HiddenFat? = ScreenshotSupport.fatShot
     /// Die eine Rückfrage je Teller (Portion oder Fett): offen, beantwortet oder übersprungen.
-    @State private var questionState: QuestionState = .open
+    @State private var questionState: QuestionState = ScreenshotSupport.fatShot == nil ? .open : .answered
     @State private var portionAnswer: PortionAnswer?
     /// Antwort auf die Frage nach der Teller- oder Schüsselgröße (Rezept-Fassung 6).
     @State private var plateAnswer: PlateSizeAnswer?
@@ -59,6 +60,15 @@ struct MealResultView: View {
     @AppStorage("gain.reminders.meals") private var mealReminders = false
     /// „Das esse ich nicht“ aus dem Profil: nie als Zugabe vorschlagen (G-A19).
     @AppStorage(FoodExclusion.storageKey) private var exclusionsRaw = ""
+    @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
+    /// Platz, in den gebucht wurde („Eingetragen in Mittag“).
+    @State private var savedSlotName: String = ""
+
+    /// Zentrale Schutzprüfung (V3, `photoResult`): zahlenarm und Schutzfall ohne Energiewerte; Name, Teile und Menge bleiben.
+    private var showsNumbers: Bool {
+        let state = GateState(status: CareStatus.current(plan: planStore.plan), fewNumbersChosen: fewNumbers)
+        return ProtectionGate.showsNumbers(.photoResult, state)
+    }
 
     private var confidence: Confidence { Confidence(analysis.confidence) }
     /// Welche eine Frage dieser Teller bekommt (oder keine).
@@ -120,6 +130,10 @@ struct MealResultView: View {
             name = analysis.mealName
             // Ein Ergebnis ist da: kein Rettungsweg beim Schließen (G-16).
             ScanRescue.shared.draft.resultShown()
+            // Nur Bildschirmfotos (`-shotBook YES`): wie ein Tipp auf „Ins Tagebuch eintragen“, echte Buchung.
+            if ScreenshotSupport.booksResult {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { save() }
+            }
         }
         .onChange(of: analysis) { _, new in
             ScanRescue.shared.draft.resultShown()
@@ -157,25 +171,30 @@ struct MealResultView: View {
     private var content: some View {
         ScrollViewReader { proxy in
         ScrollView {
-            VStack(spacing: 18) {
-                photoHeader
+            // Reihenfolge (Urteil Aufgaben-1, Abschnitt 6): Status und Ziel, was erkannt wurde, die eine Zahl mit „ca.“,
+            // Menge, Fett, dann die eine Aktion unten. Das Foto ist klein, damit Menge und Fettfrage ohne Rollen sichtbar sind.
+            VStack(spacing: 16) {
+                topBar
+                draftHeader
                 if !saved { BookingHeader() }
                 VStack(spacing: 10) {
-                    TextField(T("result.name"), text: $name)
-                        .font(theme.font(.title3, weight: .bold))
-                        .multilineTextAlignment(.center)
                     // Eine Zahl mit „ca.“ statt einer Spanne, ohne Stufe hoch/mittel/niedrig (Entscheidung Niels
-                    // 2.12.2026: eine Zahl mit Circa-Hinweis). Die Spanne bleibt intern gespeichert.
-                    approxNumbers
-                        // Bis zur Antwort blasser: die Zahl ist noch grob, solange die Frage offen ist (Prüfer-Bedingung).
-                        .opacity(questionOpen ? 0.5 : 1)
+                    // 2.12.2026: eine Zahl mit Circa-Hinweis). Die Spanne bleibt intern gespeichert. Zahlenarm und im
+                    // Schutzfall ohne Energiewerte (V3).
+                    if showsNumbers {
+                        approxNumbers
+                            // Bis zur Antwort blasser: die Zahl ist noch grob, solange die Frage offen ist (Prüfer-Bedingung).
+                            .opacity(questionOpen ? 0.5 : 1)
+                    }
                     if questionOpen {
                         Label(T("q.open.hint"), systemImage: "arrow.down.circle")
                             .font(.footnote).foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
-                    // Die eine Frage steht direkt unter der Zahl: Bei „niedrig“ zuerst die Frage, nicht eine geratene Zahl.
+                    // Menge vor der Fettfrage, beides vor der einen Aktion (nicht hinter der festen Leiste).
+                    if !saved && analysis.isFood { eatenRow }
+                    // Die eine Frage steht direkt darunter: Bei „niedrig“ zuerst die Frage, nicht eine geratene Zahl.
                     questionCard
                     // Grund der Unsicherheit (ohne Stufe), damit man ihn auf dem Foto nachprüfen kann.
                     if let reason = confidenceReason {
@@ -189,7 +208,7 @@ struct MealResultView: View {
                     SourceNote(.estimated)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                macroChips
+                if showsNumbers { macroChips }
                 // Bei Essstörung kein „iss mehr“: weder Zunehm-Tipp noch „Teller aufwerten“ (G-14).
                 if !analysis.gainTip.isEmpty && Protection.allowsEatMoreNudges(plan: planStore.plan) { tipCard }
                 if showBoost && analysis.isFood && !saved && Protection.allowsEatMoreNudges(plan: planStore.plan) { boostCard }
@@ -228,30 +247,60 @@ struct MealResultView: View {
         return parts.isEmpty ? nil : parts.joined(separator: " ")
     }
 
-    private var photoHeader: some View {
-        Image(uiImage: image)
-            .resizable()
-            .scaledToFill()
-            // Bei großer Schrift flacher, damit Zahlen und Grund mehr Platz haben.
-            .frame(height: typeSize.isAccessibilitySize ? 130 : 220)
-            .frame(maxWidth: .infinity)
-            .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius + 6, style: .continuous))
-            .overlay(alignment: .topLeading) {
-                Button(action: scan.close) {
-                    Image(systemName: "xmark")
-                        .font(.body.weight(.bold))
-                        .foregroundStyle(.white)
-                        .frame(width: 38, height: 38)
-                        .background(.black.opacity(0.35), in: Circle())
-                }
-                .padding(12)
-                .accessibilityLabel(T("common.close"))
+    /// Oben: Schließen und „…“ (Teilen, zum Teller, berichtigen, Teller aufwerten).
+    private var topBar: some View {
+        HStack {
+            Button(action: scan.close) {
+                Image(systemName: "xmark")
+                    .font(.body.weight(.bold))
+                    .foregroundStyle(.primary)
+                    .frame(width: 38, height: 38)
+                    .background(Color.secondary.opacity(0.15), in: Circle())
             }
-            // Menü „…“ oben rechts (V1): Teilen und „Teller aufwerten“; unten bleibt nur ein fester Knopf.
-            .overlay(alignment: .topTrailing) {
-                moreMenu
+            .accessibilityLabel(T("common.close"))
+            Spacer(minLength: 8)
+            moreMenu
+        }
+        .padding(.top, 8)
+    }
+
+    /// Status und erkannter Teller: „Foto-Entwurf · noch nicht eingetragen“, nach der Buchung „Eingetragen in Mittag“.
+    /// Das kleine Foto hilft beim Wiedererkennen, ohne die Mengenwahl vom Bildschirm zu schieben.
+    private var draftHeader: some View {
+        let side: CGFloat = typeSize.isAccessibilitySize ? 64 : 84
+        return HStack(alignment: .center, spacing: 14) {
+            Image(uiImage: image)
+                .resizable()
+                .scaledToFill()
+                .frame(width: side, height: side)
+                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 6) {
+                statusLabel
+                TextField(T("result.name"), text: $name, axis: .vertical)
+                    .font(theme.font(.title3, weight: .bold))
+                    .lineLimit(1...3)
             }
-            .padding(.top, 8)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    /// Die sichtbare Grenze zwischen Entwurf und Tagebuch steht im Wortlaut, nicht nur in der Farbe.
+    private var statusLabel: some View {
+        let text: String = saved ? savedStatusText : T("astra1.result.draft")
+        let symbol: String = saved ? "checkmark.circle.fill" : "square.dashed"
+        return Label(text, systemImage: symbol)
+            .font(.footnote.weight(.semibold))
+            .foregroundStyle(saved ? AnyShapeStyle(theme.accent) : AnyShapeStyle(.secondary))
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityElement(children: .combine)
+    }
+
+    /// „Eingetragen in Mittag · ca. 360 kcal“; zahlenarm und im Schutzfall ohne Zahl.
+    private var savedStatusText: String {
+        if savedSlotName.isEmpty { return T("astra1.result.logged") }
+        guard showsNumbers else { return T("astra1.result.loggedIn", savedSlotName) }
+        return T("astra1.result.loggedInKcal", savedSlotName, resultKcalText)
     }
 
     /// Die eine Frage des Tellers, oder nichts.
@@ -459,9 +508,11 @@ struct MealResultView: View {
                         } label: {
                             VStack(spacing: 2) {
                                 Text(option.title).font(.system(.subheadline, weight: .semibold))
-                                Text(option == .none ? "±0" : "+\(option.extraKcal.whole)")
-                                    .font(.caption2.monospacedDigit())
-                                    .opacity(0.8)
+                                if showsNumbers {
+                                    Text(option == .none ? "±0" : "+\(option.extraKcal.whole)")
+                                        .font(.caption2.monospacedDigit())
+                                        .opacity(0.8)
+                                }
                             }
                             .frame(maxWidth: .infinity, minHeight: 48)
                             .foregroundStyle(on ? theme.onAccent : Color.primary)
@@ -627,9 +678,11 @@ struct MealResultView: View {
                                 Text("\((item.grams * amount).whole) g").font(.caption).foregroundStyle(.secondary)
                             }
                             Spacer()
-                            Text("\((item.kcal * amount).whole) kcal")
-                                .font(.subheadline.monospacedDigit())
-                                .foregroundStyle(on ? .primary : .secondary)
+                            if showsNumbers {
+                                Text("\((item.kcal * amount).whole) kcal")
+                                    .font(.subheadline.monospacedDigit())
+                                    .foregroundStyle(on ? .primary : .secondary)
+                            }
                         }
                         .contentShape(Rectangle())
                     }
@@ -674,11 +727,11 @@ struct MealResultView: View {
                     }
                 }
             } else {
-            if !saved && analysis.isFood { eatenRow }
+            // Genau eine Aktion bucht. Menge und Fettantwort ändern nur den Entwurf (Urteil Aufgaben-1, Abschnitt 6).
             Button {
                 save()
             } label: {
-                Label(saved ? T("result.saved") : T("book4.log"), systemImage: saved ? "checkmark" : "plus")
+                Label(saved ? T("astra1.result.loggedShort") : T("book4.log"), systemImage: saved ? "checkmark" : "plus")
             }
             .buttonStyle(.primary)
             .disabled(saved)
@@ -694,26 +747,6 @@ struct MealResultView: View {
                     .buttonStyle(.secondary)
                     Button(T("result.done"), action: scan.close).buttonStyle(.secondary)
                 }
-            } else if analysis.isFood {
-                HStack(spacing: 16) {
-                    // Zum Teller: sammeln statt buchen; das Blatt „Eintragen“ öffnet sich mit dem Teller.
-                    Button {
-                        addToPlate()
-                    } label: {
-                        Label(T("book4.result.toPlate"), systemImage: "square.stack.3d.up")
-                            .frame(minHeight: 44)
-                    }
-                    if scan.canReanalyze {
-                        Button {
-                            showCorrection = true
-                        } label: {
-                            Label(T("book4.result.wrong"), systemImage: "questionmark.bubble")
-                                .frame(minHeight: 44)
-                        }
-                    }
-                }
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(theme.accent)
             }
             }
         }
@@ -729,7 +762,9 @@ struct MealResultView: View {
     /// „Etwa die Hälfte“ halbiert Kalorien, Eiweiß und Spanne, „Menge ändern“ rollt zum Portionsregler.
     private var eatenRow: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(T("eaten.title")).font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
+            Text(T("astra1.result.eatenTitle")).font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
             HStack(spacing: 8) {
                 ForEach(EatenShare.allCases) { option in
                     let on = eaten == option
@@ -765,9 +800,25 @@ struct MealResultView: View {
         }
     }
 
-    /// „…“ oben rechts: Teilen und „Teller aufwerten“ (nur ohne Essstörungs-Schutz, G-14).
+    /// „…“ oben rechts: „Zum Teller“, „Etwas stimmt nicht?“, Teilen und „Teller aufwerten“ (nur ohne
+    /// Essstörungs-Schutz, G-14). Unten bleibt nur die eine Aktion, die bucht.
     private var moreMenu: some View {
         Menu {
+            if analysis.isFood && !saved {
+                // Zum Teller: sammeln statt buchen; das Blatt „Eintragen“ öffnet sich mit dem Teller.
+                Button {
+                    addToPlate()
+                } label: {
+                    Label(T("book4.result.toPlate"), systemImage: "square.stack.3d.up")
+                }
+                if scan.canReanalyze {
+                    Button {
+                        showCorrection = true
+                    } label: {
+                        Label(T("book4.result.wrong"), systemImage: "questionmark.bubble")
+                    }
+                }
+            }
             if let shareImage {
                 ShareLink(item: shareImage, preview: SharePreview(name, image: shareImage)) {
                     Label(T("result.share"), systemImage: "square.and.arrow.up")
@@ -783,11 +834,10 @@ struct MealResultView: View {
         } label: {
             Image(systemName: "ellipsis")
                 .font(.body.weight(.bold))
-                .foregroundStyle(.white)
+                .foregroundStyle(.primary)
                 .frame(width: 38, height: 38)
-                .background(.black.opacity(0.35), in: Circle())
+                .background(Color.secondary.opacity(0.15), in: Circle())
         }
-        .padding(12)
         .accessibilityLabel(T("book4.result.more"))
     }
 
@@ -847,6 +897,7 @@ struct MealResultView: View {
         let booked = Booking.commit(list, day: draft.day, slotID: draft.slotID, date: draft.date,
                                     asPlate: list.count > 1, resolution: resolution, context: context)
         savedIDs = booked.map(\.id)
+        savedSlotName = MealSlots.title(forID: draft.slotID, in: MealSlots.load())
         // Kein Rettungsweg mehr nach dem Speichern (kein Doppeleintrag, G-16).
         ScanRescue.shared.draft.mealSaved()
         Haptics.success()
@@ -863,8 +914,11 @@ struct MealResultView: View {
             withAnimation(.snappy) { askReminder = true }
             return
         }
+        // Nur Bildschirmfotos (`-holdBars YES`): den Zustand „Eingetragen in …“ stehen lassen.
+        if ScreenshotSupport.holdsBars { return }
+        // Kurz stehen lassen, damit der Wechsel zu „Eingetragen in …“ zu sehen ist.
         Task {
-            try? await Task.sleep(nanoseconds: celebrate ? 2_200_000_000 : 900_000_000)
+            try? await Task.sleep(nanoseconds: celebrate ? 2_200_000_000 : 1_400_000_000)
             scan.close()
         }
     }

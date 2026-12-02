@@ -35,6 +35,8 @@ struct FirstStartGate<Content: View>: View {
 /// `S-START` Willkommen: „Neu starten“ → Fragebogen; „Vorhandene Sicherung einlesen“ → `AD-SICH-EIN` (Modus erster Start).
 struct WelcomeStartView: View {
     @Environment(\.theme) private var theme
+    @Environment(\.modelContext) private var context
+    @Environment(PlanStore.self) private var planStore
     let onNewStart: () -> Void
     @State private var showRestore = false
     @State private var showDataSheet = false
@@ -110,6 +112,8 @@ struct WelcomeStartView: View {
             }
         }
         .onAppear {
+            // Nur Bildschirmfotos (Aufgabe e, `-taskShot e-empty`): zweites, leeres iPhone.
+            if ScreenshotSupport.emptiesDevice { TaskShots.emptyDevice(context: context, planStore: planStore) }
             // Nur Bildschirmfotos: `-shotRestore pick|preview` öffnet gleich den Import.
             if ScreenshotSupport.restoreShot != nil { showRestore = true }
         }
@@ -239,6 +243,7 @@ struct BackupImportFlow: View {
     @ViewBuilder
     private func previewSections(_ payload: BackupPayload) -> some View {
         let preview: BackupPreview = BackupPreview.make(payload, current: gate)
+        let existingData: Bool = hasExistingData
         Section {
             ForEach(Array(preview.lines.enumerated()), id: \.offset) { _, line in
                 LabeledContent(line.title, value: line.value)
@@ -253,10 +258,15 @@ struct BackupImportFlow: View {
                 Text(T("own4.restore.preview.d"))
             }
         }
-        if hasExistingData {
+        // Ein Abbruchweg: „Abbrechen“ oben. Bei vorhandenen Daten steht die Warnung vor „Ersetzen“, nicht darunter
+        // (Urteil Aufgaben-1, Bild 14j).
+        if existingData {
             Section {
+                Label(T("astra1.restore.warning"), systemImage: "exclamationmark.triangle")
+                    .font(.subheadline)
+                    .fixedSize(horizontal: false, vertical: true)
                 Button(T("own4.restore.replace"), role: .destructive) { confirmReplace = true }
-                Button(T("bk9.cancel")) { dismiss() }
+                    .font(.body.weight(.semibold))
             } footer: {
                 Text(T("own4.restore.existing"))
             }
@@ -264,7 +274,6 @@ struct BackupImportFlow: View {
             Section {
                 Button(T("own4.restore.apply")) { restore() }
                     .font(.body.weight(.semibold))
-                Button(T("bk9.cancel")) { dismiss() }
             } footer: {
                 Text(T("own4.restore.apply.d"))
             }
@@ -404,29 +413,10 @@ struct BackupImportFlow: View {
 }
 
 extension BackupPayload {
-    /// Beispiel für Bildschirmfotos: drei Wochen Tagebuch, einige Wiegungen und eigene Gerichte, ohne echte Daten.
+    /// Beispiel für Bildschirmfotos: drei Wochen Tagebuch, einige Wiegungen, eigene Gerichte und der Plan, ohne echte
+    /// Daten. Dieselbe Sicherung wird in Aufgabe e auch eingelesen (`TaskShots.restoreSample`).
     static func screenshotSample(now: Date = .now) -> BackupPayload {
-        var p = BackupPayload()
-        p.created = now.addingTimeInterval(-3600 * 5)
-        let calendar = Calendar.current
-        for offset in 0..<21 {
-            guard let day = calendar.date(byAdding: .day, value: -offset - 1, to: now) else { continue }
-            for _ in 0..<3 {
-                var meal = MealRecord()
-                meal.date = day
-                meal.name = "–"
-                p.meals.append(meal)
-            }
-            if offset % 3 == 0 {
-                var weight = WeightRecord()
-                weight.date = day
-                weight.kg = 70
-                p.weights.append(weight)
-            }
-        }
-        for _ in 0..<4 { p.ownDishes.append(OwnDishRecord()) }
-        p.settings = BackupSettings.collect(UserDefaults.standard)
-        return p
+        TaskShots.samplePayload(now: now)
     }
 }
 

@@ -1579,8 +1579,8 @@
 "lib7.search.footer" = "Sucht in Favoriten, eigenen Lebensmitteln, Gerichten und schon Eingetragenem.";
 "lib7.search.none" = "Nichts gefunden.";
 "lib7.search.mine" = "Aus deiner Bibliothek";
-"lib7.search.favorites.footer" = "Ein Tipp trägt die gemerkte Portion ein. Reihenfolge änderst du in der Bibliothek.";
-"lib7.favorites.footer" = "Merken: Mahlzeit auf „Heute“ gedrückt halten, im Tagebuch nach rechts wischen oder hier ein Lebensmittel bzw. Gericht nach rechts wischen. Ein Tipp auf + trägt die gemerkte Portion ein, ohne KI.";
+"lib7.search.favorites.footer" = "Ein Tipp öffnet die gemerkte Portion zum Bestätigen. Ordnen kannst du unter Plan › Eigene Lebensmittel und Gerichte.";
+"lib7.favorites.footer" = "Merken: Mahlzeit auf „Heute“ gedrückt halten, im Tagebuch nach rechts wischen oder hier ein Lebensmittel bzw. Gericht nach rechts wischen. Ein Tipp auf + öffnet die gemerkte Portion zum Bestätigen, ohne KI.";
 "lib7.foods.mine" = "Meine Lebensmittel";
 "lib7.foods.empty" = "Noch keine eigenen Lebensmittel. Lege eines an oder speichere ein gescanntes Produkt als eigene Kopie.";
 "lib7.foods.footer" = "Gedrückt halten oder wischen: bearbeiten, duplizieren, als Favorit merken, löschen.";
@@ -2103,7 +2103,7 @@
 "casc3.meals.all" = "Alle im Tagebuch";
 "casc3.meals.allMore" = "Alle im Tagebuch (%d weitere)";
 "casc3.week.title" = "Meine Woche";
-"casc3.week.purpose" = "Ob die Woche im Lot ist, nicht nur ein Tag.";
+"casc3.week.purpose" = "Die ganze Woche auf einen Blick, nicht nur ein Tag.";
 "casc3.week.page" = "Ansicht";
 "casc3.week.prev" = "Vorherige Woche";
 "casc3.week.next" = "Nächste Woche";
@@ -2490,10 +2490,10 @@
 "prot4.balance.off" = "Bilanz ausschalten";
 "prot4.balance.title" = "Bilanz ist aus";
 "prot4.balance.d" = "Die Bilanz vergleicht dein Essen mit dem geschätzten Verbrauch. Beides sind Schätzungen mit Spanne; für den Plan brauchst du sie nicht.";
-"prot4.today.none" = "Heute noch nichts eingetragen";
+"prot4.today.none" = "Für heute sind keine Mahlzeiten eingetragen";
 "prot4.today.one" = "Heute eine Mahlzeit eingetragen";
 "prot4.today.meals" = "Heute %d Mahlzeiten eingetragen";
-"prot4.today.calm.d" = "Jede Mahlzeit zählt. Zahlen sind gerade ausgeblendet.";
+"prot4.today.calm.d" = "Zahlen sind gerade ausgeblendet. Deine Einträge bleiben gespeichert.";
 "prot4.layout.meals" = "Heutige Mahlzeiten";
 "prot4.step.help" = "Hilfe und Unterstützung";
 "prot4.step.help.d" = "Ansprechpartner und Hilfen, wenn Essen gerade schwer ist.";
@@ -2502,8 +2502,8 @@
 "prot4.step.first" = "Erste Mahlzeit eintragen";
 "prot4.step.first.d" = "Per Foto, Suche oder eigenen Angaben.";
 "prot4.last.check" = "Zuletzt eingetragen, zum Prüfen";
-"prot4.plan.words.hold" = "Du hältst dein Gewicht.";
-"prot4.plan.words.gain" = "Du nimmst langsam zu, wie geplant.";
+"prot4.plan.words.hold" = "Dein Ziel: dein Gewicht halten.";
+"prot4.plan.words.gain" = "Dein Ziel: langsam zunehmen.";
 "prot4.plan.endPause" = "Pause beenden";
 "prot4.plan.viewLock" = "Sperre ansehen";
 "prot4.plan.help" = "Hilfe und Unterstützung";
@@ -2560,7 +2560,7 @@
 "book4.limit.subscription" = "Abo ansehen";
 "book4.result.toPlate" = "Zum Teller";
 "book4.result.wrong" = "Etwas stimmt nicht?";
-"book4.result.more" = "Mehr: Teilen, Teller aufwerten";
+"book4.result.more" = "Mehr: zum Teller, berichtigen, teilen";
 "book4.result.showDay" = "Heute ansehen";
 "book4.status.notRecorded" = "Nicht erfasst";
 "book4.status.partial" = "Teilweise erfasst";
@@ -2813,7 +2813,7 @@
 "own4.restore.p.goalYes" = "Vorhanden";
 "own4.restore.p.goalNo" = "Keins";
 "own4.restore.preview.d" = "Dazu kommen Körperdaten, Notizen und Einstellungen.";
-"own4.restore.existing" = "Auf diesem iPhone liegen schon Daten. „Ersetzen“ löscht sie und setzt die Sicherung ein. „Abbrechen“ lässt alles, wie es ist.";
+"own4.restore.existing" = "„Abbrechen“ oben lässt alles, wie es ist.";
 "own4.restore.replace" = "Ersetzen";
 "own4.restore.apply" = "Wiederherstellen";
 "own4.restore.apply.d" = "Danach geht es weiter auf Heute.";
@@ -2847,7 +2847,7 @@
 "pay5.open" = "Premium ansehen";
 "pay5.manual" = "Von Hand eintragen";
 "pay5.example" = "Beispiel";
-"pay5.calm" = "Dieser Teil ist gerade nicht freigeschaltet. Eintragen von Hand, Tagebuch und Plan gehen jederzeit.";
+"pay5.calm" = "Die Foto-Schätzung ist gerade nicht verfügbar. Eintragen von Hand, Tagebuch und Plan gehen jederzeit.";
 "pay5.cap" = "Für heute sind die Schätzungen aufgebraucht, morgen geht es weiter. Eintragen von Hand geht jederzeit.";
 "pay5.cap.note" = "Mit Premium gilt eine faire Grenze von etwa %d Schätzungen am Tag. Eintragen von Hand geht immer.";
 "pay5.free.title" = "Für immer gratis";
@@ -3078,3 +3078,31 @@
 "one.widgets.estimates" = "Schätzungen dabei";
 "one.short" = "ca.";
 "one.preview.rest" = "Für die anderen Mahlzeiten bleiben ca. %@ kcal.";
+
+/* astra1: Urteil Aufgaben-1 (Schutz, Abläufe a–e, Foto-Entwurf) */
+"astra1.plan.words.protected" = "Dein Plan bleibt gespeichert. Gewicht und Tempo werden hier nicht bewertet.";
+"astra1.today.fewNumbers" = "Zahlenarme Ansicht ist an: ohne Kalorien und Gewicht. Ändern unter Plan › App und Daten.";
+"astra1.restore.warning" = "„Ersetzen“ löscht alle Einträge auf diesem iPhone und setzt die Sicherung an ihre Stelle.";
+"astra1.result.draft" = "Foto-Entwurf · noch nicht eingetragen";
+"astra1.result.logged" = "Eingetragen";
+"astra1.result.loggedIn" = "Eingetragen in %@";
+"astra1.result.loggedInKcal" = "Eingetragen in %1$@ · %2$@";
+"astra1.result.loggedShort" = "Eingetragen";
+"astra1.result.eatenTitle" = "Wie viel vom servierten Teller hast du gegessen?";
+"astra1.detail.servedPlate" = "Ganzer servierter Teller";
+"astra1.share.before" = "Bisher: %@ vom servierten Teller. Werte werden beim Ändern mit umgerechnet.";
+"astra1.share.change" = "Vorher: %1$@, jetzt: %2$@ – bezogen auf den servierten Teller.";
+"astra1.day.today" = "heute";
+"astra1.day.yesterday" = "gestern";
+"astra1.day.dayBefore" = "vorgestern";
+"astra1.day.ago" = "vor %d Tagen";
+"astra1.day.chosen" = "%1$@ · %2$@";
+"astra1.shot.a.product" = "Chili con Carne";
+"astra1.shot.a.brand" = "Beispielmarke";
+"astra1.shot.e.breakfast" = "Haferflocken mit Milch und Banane";
+"astra1.shot.e.lunch" = "Nudeln mit Hähnchen";
+"astra1.shot.e.snack" = "Joghurt mit Nüssen";
+"astra1.shot.e.dish1" = "Linsen-Curry mit Reis";
+"astra1.shot.e.dish2" = "Lachs mit Kartoffeln";
+"astra1.shot.e.dish3" = "Rührei mit Brot";
+"astra1.shot.e.dish4" = "Erdnuss-Smoothie";

@@ -275,6 +275,8 @@ struct PortionSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
+        // Deckend: Menge und Buchung auf ruhiger Fläche, nichts scheint durch (Urteil Aufgaben-1, Bild 13b).
+        .presentationBackground(Color(uiColor: .systemGroupedBackground))
     }
 
     /// Alle Nährwerte für die gewählte Menge (Vorlage MacroFactor „Lebensmittel-Detail“). Nur Werte aus der Datenbank

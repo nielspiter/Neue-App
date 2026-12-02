@@ -46,6 +46,8 @@ struct DiaryView: View {
     @State private var showFixedMeals = false
     /// Plätze, die mehr als drei Einträge ganz zeigen („weitere anzeigen“).
     @State private var expandedSlots: Set<String> = []
+    /// Nur Bildschirmfotos: zu dieser Zeile rollen (Aufgabe d, Abendzeile am Samstag).
+    @State private var scrollTarget: String?
 
     /// Tag für das Notiz-Blatt (eigener Typ, damit `.sheet(item:)` ihn nimmt).
     struct NoteDay: Identifiable {
@@ -200,6 +202,8 @@ struct DiaryView: View {
             }
             .task(id: DiaryFocus.shared.highlighted) {
                 guard !DiaryFocus.shared.highlighted.isEmpty else { return }
+                // Nur Bildschirmfotos (`-holdBars YES`): die Hervorhebung bleibt stehen.
+                if ScreenshotSupport.holdsBars { return }
                 try? await Task.sleep(nanoseconds: 3_000_000_000)
                 guard !Task.isCancelled else { return }
                 withAnimation { DiaryFocus.shared.highlighted = [] }
@@ -358,7 +362,8 @@ struct DiaryView: View {
         let summaries = visible.filter(\.isDaySummary)
         let regular = visible.filter { !$0.isDaySummary }.sorted { $0.date < $1.date }
         let plans = occurrences
-        return List {
+        return ScrollViewReader { reader in
+        List {
             if meals.isEmpty && planned.isEmpty {
                 Section {
                     EmptyStateView(systemImage: "book.closed.fill", title: T("diary.empty.title"), message: T("diary.empty.body"),
@@ -387,6 +392,11 @@ struct DiaryView: View {
             }
         }
         .listStyle(.insetGrouped)
+        .onChange(of: scrollTarget) { _, target in
+            guard let target else { return }
+            withAnimation { reader.scrollTo(target, anchor: .center) }
+        }
+        }
     }
 
     private func slotSection(_ slot: MealSlotDef, meals slotMeals: [Meal], plans: [PlanOccurrence]) -> some View {
@@ -409,6 +419,7 @@ struct DiaryView: View {
                 PlannedOccurrenceRow(occurrence: occurrence, showsNumbers: showsPlanNumbers,
                                      onEat: { eat(occurrence) }, onSkip: { skip(occurrence) },
                                      onReopen: { reopen(occurrence) }, onEdit: { editPlan(occurrence) })
+                    .id("planrow-" + slot.id)
             }
         } header: {
             slotHeader(slot, meals: slotMeals)
@@ -668,8 +679,52 @@ struct DiaryView: View {
         applyBookingScreenshot()
     }
 
+    /// Folgen zu den fünf Aufgaben (`-taskShot`, TaskScreenshots.swift): Tag, Blatt oder Eintrag wie nach dem Tipp.
+    private func applyTaskScreenshot(_ shot: String) {
+        let calendar = Calendar.current
+        let today: Date = calendar.startOfDay(for: .now)
+        let nextSaturday: Date = TaskDays.nextSaturday(after: .now, calendar: calendar)
+        let lastSaturday: Date = TaskDays.lastSaturday(before: .now, calendar: calendar)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+            switch shot {
+            case "a-plus", "a-portion":
+                // „+“ an Mittag von heute.
+                addTarget = AddTarget(day: today, slotID: "lunch")
+            case "a-detail":
+                editing = TaskShots.entryA(in: meals)
+            case "b-edit", "b-detail":
+                editing = TaskShots.entryB(in: meals)
+            case "d-editor":
+                // „+“ am Abend des kommenden Samstags: der Planungs-Editor mit „Restaurant“.
+                selectedDay = nextSaturday
+                planTarget = PlanTarget(day: nextSaturday, slotID: "dinner", name: TaskShots.restaurantName)
+            case "d-planned":
+                selectedDay = nextSaturday
+                scrollLater("planrow-dinner")
+            case "d-day", "d-skip":
+                selectedDay = lastSaturday
+                scrollLater("planrow-dinner")
+            case "d-eat":
+                selectedDay = lastSaturday
+                let found: [PlanOccurrence] = DiaryPlanning.occurrences(on: lastSaturday, items: planned, mealIDs: mealIDs)
+                if let occurrence = found.first(where: { $0.item.name == TaskShots.restaurantName }) { eat(occurrence) }
+            case "e-diary":
+                let day: Date = TaskShots.historicalDay
+                selectedDay = day
+                editing = meals.on(day).sorted { $0.date < $1.date }.first
+            default:
+                break
+            }
+        }
+    }
+
+    private func scrollLater(_ id: String) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { scrollTarget = id }
+    }
+
     /// Bilder 13a–13k (Navigationskarte 4.1, F6/F7): welches Blatt gleich offen ist.
     private func applyBookingScreenshot() {
+        if let shot = ScreenshotSupport.taskShot { applyTaskScreenshot(shot) }
         guard let target = ScreenshotSupport.diaryShot else { return }
         let yesterday = Calendar.current.date(byAdding: .day, value: -1, to: Calendar.current.startOfDay(for: .now)) ?? selectedDay
         let tomorrow = nextPlanDay
@@ -739,8 +794,28 @@ struct MealDetailView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @Bindable var meal: Meal
+    /// Anteil beim Öffnen: „Bisher: Hälfte vom servierten Teller“, damit eine Berichtigung ihren Bezug zeigt.
+    @State private var shareAtOpen: Double = 0
+
+    /// Geschätzte Energie für den ganzen servierten Teller (Foto-Schätzung mit Anteil). Bleibt bei jeder Berichtigung
+    /// des Anteils gleich, weil Werte und Anteil zusammen umgerechnet werden (`ServedShare.apply`).
+    private var servedPlateText: String? {
+        guard meal.isEstimate, meal.servedShare > 0, meal.servedShare < 0.99 else { return nil }
+        let whole: Double = meal.kcal / meal.servedShare
+        return ApproxDisplay.kcalText(whole, estimate: true)
+    }
+
+    /// Fußzeile des Anteils: vorher und jetzt, immer bezogen auf das, was serviert war.
+    private var shareFooter: String {
+        let now: Double = ServedShare.nearest(meal.servedShare)
+        guard shareAtOpen > 0 else { return T("book4.share.d") }
+        let before: Double = ServedShare.nearest(shareAtOpen)
+        if abs(before - now) < 0.001 { return T("astra1.share.before", ServedShare.title(before)) }
+        return T("astra1.share.change", ServedShare.title(before), ServedShare.title(now))
+    }
 
     var body: some View {
+        ScrollViewReader { proxy in
         Form {
             if let data = meal.photo, let image = UIImage(data: data) {
                 Section {
@@ -753,6 +828,11 @@ struct MealDetailView: View {
                 Label(meal.originText, systemImage: meal.originSymbol)
                 if meal.isEstimate {
                     LabeledContent(T("detail.span"), value: meal.kcalText)
+                        .monospacedDigit()
+                }
+                // Ursprüngliche Schätzung für den ganzen Teller bleibt sichtbar (Urteil Aufgaben-1, Aufgabe b).
+                if let servedPlateText {
+                    LabeledContent(T("astra1.detail.servedPlate"), value: servedPlateText)
                         .monospacedDigit()
                 }
                 if meal.proteinIsEstimate {
@@ -807,8 +887,9 @@ struct MealDetailView: View {
                 } header: {
                     Text(T("book4.share.title"))
                 } footer: {
-                    Text(T("book4.share.d"))
+                    Text(shareFooter)
                 }
+                .id("share")
             }
             if !meal.isDaySummary {
                 // Menge berichtigen (G-18): alle Werte, Spanne und Posten auf einmal, z. B. doch nur die Hälfte gegessen.
@@ -867,6 +948,21 @@ struct MealDetailView: View {
                     MealUndo.shared.delete(target, in: context)
                 }
             }
+        }
+        .onAppear {
+            if shareAtOpen == 0 { shareAtOpen = meal.servedShare }
+            // Nur Bildschirmfotos (`-shotDetail share`): gleich beim Anteil (Aufgabe b).
+            if ScreenshotSupport.detailAnchor == "share" {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { proxy.scrollTo("share", anchor: .center) }
+            }
+            // `-shotShare 0.75`: Anteil wie nach einem Tipp berichtigt (echte Änderung, Aufgabe b).
+            if let share = ScreenshotSupport.shareShot, abs(meal.servedShare - share) > 0.001 {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                    ServedShare.apply(share, to: meal)
+                    try? context.save()
+                }
+            }
+        }
         }
         .navigationTitle(meal.name)
         .navigationBarTitleDisplayMode(.inline)

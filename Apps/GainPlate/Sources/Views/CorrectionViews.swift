@@ -205,5 +205,7 @@ struct PortionConfirmSheet: View {
             }
         }
         .presentationDetents([.medium, .large])
+        // Deckend: Menge und Buchung auf ruhiger Fläche, nichts scheint durch (Urteil Aufgaben-1, Bild 13b).
+        .presentationBackground(Color(uiColor: .systemGroupedBackground))
     }
 }

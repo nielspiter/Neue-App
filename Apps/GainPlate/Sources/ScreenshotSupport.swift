@@ -60,7 +60,13 @@ enum ScreenshotSupport {
         defer { seedGoalExtras(context: context, planStore: planStore) }
         let existing = (try? context.fetchCount(FetchDescriptor<Meal>())) ?? 0
         let withED = UserDefaults.standard.bool(forKey: "seedED")
-        guard existing == 0 || withED || freshWeights || programStyle != nil else { return }
+        // Läuft die Aufnahme über Mitternacht, liegen die Beispiel-Mahlzeiten von „heute“ schon gestern: Heute wieder
+        // füllen, damit Bilder mit Schutz und zahlenarm einen gefüllten Tag zeigen (Urteil Aufgaben-1, Abschnitt 5).
+        if existing > 0 { seedTodayIfEmpty(context: context) }
+        // Schutz-Plan eines früheren Bilds (`-seedED YES`) nicht in Bilder ohne Schutzfall mitnehmen: sonst zeigten
+        // 12c, 12f und 12h („zahlenarm“) den Schutzfall, und die Bildpaare waren gleich (Urteil Aufgaben-1).
+        let staleProtection: Bool = !withED && Protection(plan: planStore.plan).isActive
+        guard existing == 0 || withED || freshWeights || programStyle != nil || staleProtection else { return }
         let year = Calendar.current.component(.year, from: .now) - 27
         let plan = GainPlan.make(
             from: OnboardingAnswers(values: [
@@ -151,6 +157,39 @@ enum ScreenshotSupport {
         try? context.save()
         Achievements.evaluate(context: context, badges: badges, plan: withTraining)
         badges.justUnlocked = nil
+    }
+
+    /// Die drei Beispiel-Mahlzeiten von heute, falls heute noch nichts eingetragen ist (gleiche Werte wie beim ersten
+    /// Füllen, Tag 0).
+    static func seedTodayIfEmpty(context: ModelContext) {
+        let calendar = Calendar.current
+        let start: Date = calendar.startOfDay(for: .now)
+        let end: Date = calendar.date(byAdding: .day, value: 1, to: start) ?? .now
+        var descriptor = FetchDescriptor<Meal>(predicate: #Predicate<Meal> { $0.date >= start && $0.date < end })
+        descriptor.fetchLimit = 1
+        let today: Int = (try? context.fetchCount(descriptor)) ?? 0
+        guard today == 0 else { return }
+        let samples: [(Int, String, Double, Double, String, String, Meal.Origin)] = [
+            (8, "Haferflocken mit Banane und Erdnussbutter", 640, 22, "demo-oats", "high", .photo),
+            (13, "Hähnchen mit Reis und Brokkoli", 720, 52, "demo-chicken", "medium", .photo),
+            (16, "Skyr mit Beeren", 260, 24, "demo-skyr", "high", .package)
+        ]
+        for sample in samples {
+            let date: Date = calendar.date(bySettingHour: sample.0, minute: 15, second: 0, of: start) ?? start
+            let isPhoto: Bool = sample.6 == .photo
+            let level = Confidence(sample.5)
+            let range: (low: Double, high: Double) = isPhoto
+                ? MealEstimate.range(kcal: sample.2, confidence: level, mixedDish: false) : (low: 0.0, high: 0.0)
+            let proteinRange: (low: Double, high: Double) = isPhoto
+                ? MealEstimate.proteinRange(protein: sample.3, confidence: level, mixedDish: false) : (low: 0.0, high: 0.0)
+            let meal = Meal(date: date, name: sample.1, kcal: sample.2, protein: sample.3, carbs: sample.2 * 0.12,
+                            fat: sample.2 * 0.03, confidence: sample.5, photo: demoPhoto(sample.4), origin: sample.6,
+                            kcalLow: range.low, kcalHigh: range.high, proteinLow: proteinRange.low,
+                            proteinHigh: proteinRange.high)
+            if sample.6 == .package { meal.micros = demoMicros(factor: 1) }
+            context.insert(meal)
+        }
+        try? context.save()
     }
 
     /// Beispielwerte für 250 g Skyr mit Beeren (Größenordnung laut Packung), mal Portionsfaktor.

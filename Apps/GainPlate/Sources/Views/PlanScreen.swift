@@ -51,12 +51,17 @@ struct PlanScreen: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     // Beschriftet statt eines Personen-Symbols (Altweg D-9).
+                    // Sichtbar beschriftet (Urteil Aufgaben-1, B5/D-9): ein `Label` zeigt in der Leiste nur das Symbol.
                     Button {
                         showAppData = true
                     } label: {
-                        Label(T("plan3.data.title"), systemImage: "gearshape")
-                            .labelStyle(.titleAndIcon)
+                        HStack(spacing: 6) {
+                            Image(systemName: "gearshape")
+                            Text(T("plan3.data.title"))
+                        }
+                        .font(.subheadline.weight(.semibold))
                     }
+                    .accessibilityLabel(T("plan3.data.title"))
                     .accessibilityHint(T("plan3.data.purpose"))
                 }
             }
@@ -158,7 +163,9 @@ struct PlanScreen: View {
         let pace: String = plan.weeklyGainKg.formatted(.number.precision(.fractionLength(0...2)))
         // Kein Fälligkeitsgefühl im Schutzfall: dort ohne Datum; zahlenarm ohne Datum (V3, Prognose).
         let showsDate: Bool = ProtectionGate.showsNumbers(.forecast, gate) && plan.currentPhase == .gain && plan.weeksToGoal > 0
-        let numbers: Bool = ProtectionGate.showsNumbers(.planHeader, gate)
+        let numbers: Bool = PlanPreviewRows.headShowsNumbers(gate)
+        let wordsKey: String = PlanPreviewRows.headWordsKey(state: gate, maintaining: plan.isMaintaining,
+                                                            defining: plan.isDefining)
         let date: String = plan.goalDate.formatted(.dateTime.month(.wide).year())
         return Section {
             VStack(alignment: .leading, spacing: 14) {
@@ -179,9 +186,8 @@ struct PlanScreen: View {
                         if showsDate { headValue(T("plan3.head.date"), date) }
                     }
                 } else {
-                    // Zahlenarm (V3): Ziel in Worten.
-                    Text(T(plan.isDefining ? "dec5.plan.words.define"
-                           : (plan.isMaintaining ? "prot4.plan.words.hold" : "prot4.plan.words.gain")))
+                    // Zahlenarm (V3): Ziel in Worten; im Schutzfall ohne Trend und ohne Wertung (`PlanPreviewRows`).
+                    Text(T(wordsKey))
                         .font(.subheadline)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -297,8 +303,9 @@ struct PlanScreen: View {
     }
 
     private func goalGroup(_ plan: GainPlan) -> some View {
-        let goalValue: String = T("gx.goal.rowValue", plan.targetWeight.oneDecimal,
-                                  plan.weeklyGainKg.formatted(.number.precision(.fractionLength(0...2))))
+        // Vorschauzeile wie die Zielseite gefiltert (V3): ohne Zahlen im Schutzfall und zahlenarm.
+        let goalValue: String? = PlanPreviewRows.goalValue(targetKg: plan.targetWeight, weeklyGainKg: plan.weeklyGainKg,
+                                                           state: gate)
         let trainingDays: Int = (plan.trainingWeekdays ?? []).count
         let trainingValue: String? = trainingText(plan, days: trainingDays)
         return Section {
