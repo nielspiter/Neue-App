@@ -5,25 +5,22 @@ import PhotoCore
 enum Recipe {
     static let appID = "gainplate"
 
-    static let theme = Theme(
-        accent: Color(hex: 0xFF5A1F),
-        accentSecondary: Color(hex: 0xFFA41B),
+    /// Strenge Gestaltung (Etappe 2, `docs/design/PREMIUM_LEITFADEN.md`): Systemschrift, eine Akzentfarbe ohne Verlauf
+    /// und ohne Leuchten, Karten 16 ohne Schatten, Tasten 12, ruhige Menüleiste (aktiver Reiter dunkel, Foto-Knopf als
+    /// ruhige Taste in der Mitte), ruhiger Analyse-Moment und ruhige Bezahlseite (Preis, Abbuchungstag, was gratis bleibt).
+    /// Das Orange ist dunkler als früher (0xFF5A1F), damit weiße Schrift darauf 4,5:1 Kontrast hat. Weitere Regeln der
+    /// App (Nährwert-Farben, vier Textrollen, Raster): `Sources/Design/GPStyle.swift`.
+    static let theme = Theme.premium(
+        accent: Color(hex: GPColor.accentHex),
         onAccent: .white,
-        fontDesign: .rounded,
-        cornerRadius: 24,
         scanSymbol: "camera.fill",
-        surface: .filled,
-        buttonShape: .capsule,
-        buttonFill: .gradient,
-        backdrop: .grouped,
-        headingWeight: .bold,
         layout: LayoutVariants(
-            shell: .dock,
+            shell: .quiet,
             onboardingProgress: .bar,
             onboardingOptions: .rows,
             entry: .planThenMain,
-            paywall: .timeline,
-            discovery: .beam,
+            paywall: .calm,
+            discovery: .calm,
             captureFrame: .corners,
             roadmap: .timeline,
             consent: .cards,
@@ -33,7 +30,7 @@ enum Recipe {
 
     static let config = AppConfig(
         id: appID,
-        displayName: "GainPlate",
+        displayName: AppName.display,
         theme: theme,
         // Bezahlmodell 30.11.2026: keine Gratis-Schätzungen außerhalb des Tests (`PremiumGate.freeEstimates`). Ältere
         // Kern-Stände heben 0 auf 1; GainPlate prüft Foto und Text deshalb selbst über `PremiumGate`.
@@ -96,13 +93,21 @@ enum Recipe {
         )
     }
 
-    static func scanConfig(remainingKcal: Double, remainingProtein: Double) -> ScanFlowConfig {
-        ScanFlowConfig(
+    /// Teller-Foto. `measuresDepth` folgt dem Schalter „Tiefensensor (Test)“ (`DepthSetting`, ab Werk aus); dann geht
+    /// zusätzlich nur der kurze Größen-Text `scene_size` mit, die Tiefenkarte bleibt auf dem iPhone.
+    static func scanConfig(remainingKcal: Double, remainingProtein: Double,
+                           measuresDepth: Bool = DepthSetting.isEnabled() || DepthTestLog.isRecording()) -> ScanFlowConfig {
+        let depthContext: (DepthReading) -> [String: String] = { (reading: DepthReading) -> [String: String] in
+            measuresDepth ? DepthSetting.context(for: reading) : [:]
+        }
+        return ScanFlowConfig(
             title: T("scan.title"),
             // Ein fester Hinweis statt drei wechselnder: Größenbezug im Bild (G-15-Hebel 2), die KI nennt ihn als `size_anchor`.
             tips: [T("scan.tip.anchor")],
             analyzingSteps: [T("scan.step.1"), T("scan.step.2"), T("scan.step.3"), T("scan.step.4")],
             descriptionPrompt: T("scan.describe"),
+            measuresDepth: measuresDepth,
+            depthContext: depthContext,
             context: { analysisContext(remainingKcal: remainingKcal, remainingProtein: remainingProtein) }
         )
     }

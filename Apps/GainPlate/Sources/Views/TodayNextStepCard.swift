@@ -47,7 +47,7 @@ struct TodayNextStepCard: View {
         let span = meals.kcalSpan
         let state = NextStepState.make(total: totals.kcal, low: span.low, high: span.high, target: kcalTarget)
         VStack(alignment: .leading, spacing: 8) {
-            Card {
+            Card(padding: GPSpace.outer) {
                 VStack(alignment: .leading, spacing: 12) {
                     if protection.isActive {
                         protectedContent
@@ -101,7 +101,7 @@ struct TodayNextStepCard: View {
             Divider()
             HStack {
                 Text(food.isOwn ? T("ideas.own") : T("nextcard.idea"))
-                    .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                    .font(GPText.caption.font).foregroundStyle(.secondary)
                 Spacer(minLength: 8)
                 // Pause jederzeit erreichbar, ohne Umweg ins Profil (G-19).
                 Menu {
@@ -118,21 +118,21 @@ struct TodayNextStepCard: View {
             HStack(spacing: 12) {
                 Image(systemName: food.drinkable ? "cup.and.saucer.fill" : (food.isOwn ? "star" : "fork.knife"))
                     .font(.headline)
-                    .foregroundStyle(theme.accent)
+                    .foregroundStyle(.secondary)
                     .frame(width: 40, height: 40)
-                    .background(theme.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .background(Color(uiColor: .tertiarySystemFill), in: RoundedRectangle(cornerRadius: GPRadius.control, style: .continuous))
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(food.name).font(theme.font(.headline, weight: .semibold))
+                    Text(food.name).font(GPText.section.font)
                         .fixedSize(horizontal: false, vertical: true)
                     Text("+\(food.kcal.whole) kcal · +\(food.protein.whole) g \(T("macro.proteinShort"))")
-                        .font(.subheadline.monospacedDigit())
+                        .font(GPText.body.font.monospacedDigit())
                         .foregroundStyle(.secondary)
                 }
             }
             .accessibilityElement(children: .combine)
             if appetite == "hard", food.drinkable {
-                Text(T("nextcard.drinkHint")).font(.caption).foregroundStyle(.secondary)
+                Text(T("nextcard.drinkHint")).font(GPText.caption.font).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             // Gleich gewichtet nebeneinander: eintragen oder heute nichts vorschlagen (G-19, Gegenlesen Rang 3).
@@ -163,7 +163,7 @@ struct TodayNextStepCard: View {
                         Label(T("nextcard.other"), systemImage: "arrow.triangle.2.circlepath")
                             .frame(minHeight: 44)
                     }
-                    .font(.subheadline.weight(.semibold))
+                    .font(GPText.section.font)
                     .foregroundStyle(.primary)
                 }
                 Spacer(minLength: 8)
@@ -174,7 +174,7 @@ struct TodayNextStepCard: View {
             // Ruhig sagen, warum keine Idee kommt, und wie sie zurückkommt.
             HStack(spacing: 8) {
                 Text(ideasPaused ? T("ideas.paused") : T("ideas.skipped"))
-                    .font(.footnote).foregroundStyle(.secondary)
+                    .font(GPText.caption.font).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 8)
                 if !ideasPaused {
@@ -284,16 +284,16 @@ struct TodayNextStepCard: View {
     @ViewBuilder
     private var protectedContent: some View {
         heading(icon: "heart", title: T("protect.today.title"))
-        Text(T("protect.today.d")).font(.subheadline).foregroundStyle(.secondary)
+        Text(T("protect.today.d")).font(GPText.body.font).foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
         ForEach(protection.safetyTexts, id: \.self) { text in
-            Text(text).font(.subheadline)
+            Text(text).font(GPText.body.font)
                 .fixedSize(horizontal: false, vertical: true)
         }
         HStack(spacing: 8) {
             Button(T("safety.help")) { showHelp = true }
                 .buttonStyle(.bordered)
-                .tint(theme.accent)
+                .tint(Color.primary)
             Spacer(minLength: 8)
             photoLink
         }
@@ -304,7 +304,7 @@ struct TodayNextStepCard: View {
     @ViewBuilder
     private func doneContent(icon: String, title: String, detail: String) -> some View {
         heading(icon: icon, title: title)
-        Text(detail).font(.subheadline).foregroundStyle(.secondary)
+        Text(detail).font(GPText.body.font).foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
     }
 
@@ -312,13 +312,13 @@ struct TodayNextStepCard: View {
         HStack(spacing: 12) {
             Image(systemName: icon)
                 .font(.title3.weight(.semibold))
-                .foregroundStyle(theme.onAccent)
+                .foregroundStyle(.secondary)
                 .frame(width: 44, height: 44)
-                .background(theme.gradient, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .background(Color(uiColor: .tertiarySystemFill), in: RoundedRectangle(cornerRadius: GPRadius.control, style: .continuous))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(T("nextcard.label")).font(.caption.weight(.semibold)).foregroundStyle(theme.accent)
-                Text(title).font(theme.font(.headline, weight: .bold))
+                Text(T("nextcard.label")).font(GPText.caption.font).foregroundStyle(.secondary)
+                Text(title).font(GPText.section.font)
                     .fixedSize(horizontal: false, vertical: true)
                     .contentTransition(.numericText())
             }
@@ -341,7 +341,7 @@ struct TodayNextStepCard: View {
                 }
                 .frame(minHeight: 44)
             }
-            .font(.subheadline)
+            .font(GPText.body.font)
             .foregroundStyle(.secondary)
         }
     }
@@ -360,7 +360,7 @@ struct TodayNextStepCard: View {
         let left: Int = max(0, PremiumGate.cap(inTrial: inTrial) - used)
         if showsCap {
             Label(left > 0 ? T("nextcard.cap", left) : T("pay5.cap"), systemImage: "camera")
-                .font(.caption)
+                .font(GPText.caption.font)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 4)
@@ -374,7 +374,7 @@ struct TodayNextStepCard: View {
                     Label(T("nextcard.free", core.gate.freeScansLeft), systemImage: "camera")
                 }
             }
-            .font(.caption)
+            .font(GPText.caption.font)
             .foregroundStyle(.secondary)
             .padding(.horizontal, 4)
         }
@@ -401,19 +401,19 @@ struct UndoBanner: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            Image(systemName: "checkmark.circle.fill").foregroundStyle(theme.accent)
+            Image(systemName: "checkmark.circle.fill").foregroundStyle(.primary)
                 .accessibilityHidden(true)
             Text(text).font(.footnote.weight(.semibold))
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 8)
             Button(action: onUndo) {
-                Text(T("nextcard.undo")).font(.footnote.weight(.bold))
+                Text(T("nextcard.undo")).font(GPText.section.font)
                     .frame(minHeight: 44)
             }
-            .foregroundStyle(theme.accent)
+            .foregroundStyle(.primary)
         }
-        .padding(.horizontal, 14)
-        .background(theme.accent.opacity(0.1), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .padding(.horizontal, GPSpace.outer)
+        .background(Color(uiColor: .tertiarySystemFill), in: RoundedRectangle(cornerRadius: GPRadius.control, style: .continuous))
         .transition(.move(edge: .bottom).combined(with: .opacity))
     }
 }

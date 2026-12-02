@@ -35,7 +35,7 @@ struct InsightDetailView: View {
                     explainer
                 } else {
                     // Schutzfall: diese Seite gibt es nicht (keine Bilanz, kein Zielfortschritt).
-                    Card {
+                    Card(padding: GPSpace.outer) {
                         Text(T("weekly.protected")).font(.subheadline)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -102,7 +102,7 @@ struct InsightDetailView: View {
 
     /// Diagramm-Karte. Darüber steht der angetippte Wert oder, solange nichts gewählt ist, wie man ihn liest.
     private func chartCard<C: View>(readout: String? = nil, selectable: Bool = false, @ViewBuilder _ chart: () -> C) -> some View {
-        Card(padding: 14) {
+        Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 8) {
                 if selectable {
                     HStack(spacing: 6) {
@@ -195,9 +195,9 @@ struct InsightDetailView: View {
                 .font(.subheadline)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(16)
+        .padding(GPSpace.outer)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(theme.accent.opacity(0.1), in: RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
+        .background(Color.cardBackground, in: RoundedRectangle(cornerRadius: GPRadius.card, style: .continuous))
     }
 
     private func basisLine(_ days: Int) -> String {
@@ -328,17 +328,17 @@ struct InsightDetailView: View {
                             .foregroundStyle(Color.secondary.opacity(0.35))
                             .lineStyle(StrokeStyle(lineWidth: 1))
                         PointMark(x: .value("Tag", pickedTrend.date), y: .value(T("insight.legend.trend"), pickedTrend.kg))
-                            .foregroundStyle(theme.accent)
+                            .foregroundStyle(GPData.weight)
                             .symbolSize(70)
                     }
                     ForEach(Array(dots.enumerated()), id: \.offset) { _, w in
                         PointMark(x: .value("Tag", w.date), y: .value(T("insight.legend.scale"), w.kg))
-                            .foregroundStyle(theme.accent.opacity(0.4))
+                            .foregroundStyle(GPData.weight.opacity(0.4))
                             .symbolSize(30)
                     }
                     ForEach(Array(trend.enumerated()), id: \.offset) { _, p in
                         LineMark(x: .value("Tag", p.date), y: .value(T("insight.legend.trend"), p.kg), series: .value("s", "trend"))
-                            .foregroundStyle(theme.accent)
+                            .foregroundStyle(GPData.weight)
                             .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round))
                             .interpolationMethod(.catmullRom)
                     }
@@ -349,8 +349,8 @@ struct InsightDetailView: View {
             }
         }
         rangeBar
-        legend([(T("insight.legend.scale"), LegendSwatch(kind: .dot, color: theme.accent.opacity(0.5))),
-                (T("insight.legend.trend"), LegendSwatch(kind: .line, color: theme.accent))])
+        legend([(T("insight.legend.scale"), LegendSwatch(kind: .dot, color: GPData.weight.opacity(0.5))),
+                (T("insight.legend.trend"), LegendSwatch(kind: .line, color: GPData.weight))])
         if let since = data.settings.dataSince {
             Text(T("gx.exp.basisNote", since.formatted(.dateTime.day().month(.abbreviated).year())))
                 .font(.caption).foregroundStyle(.secondary)
@@ -365,8 +365,8 @@ struct InsightDetailView: View {
             Label(T("weight.list.open"), systemImage: "list.bullet")
                 .frame(minHeight: 44)
         }
-        .font(.system(.subheadline, weight: .semibold))
-        .foregroundStyle(theme.accent)
+        .font(GPText.section.font)
+        .foregroundStyle(.primary)
         settingsLink
     }
 
@@ -393,7 +393,7 @@ struct InsightDetailView: View {
                    lines: [T("insight.goal.kg", (gained >= 0 ? "+" : "") + gained.oneDecimal, plan.totalGain.oneDecimal),
                            T("insight.goal.basis")])
             if let progress {
-                ProgressView(value: progress).tint(theme.accent)
+                ProgressView(value: progress).tint(GPData.weight)
             }
             let pickedGoal = nearest(trend) { $0.date }
             let goalReadout: String? = pickedGoal.map { t in T("gx.sel.weight", dayLabel(t.date), t.kg.oneDecimal) }
@@ -408,14 +408,14 @@ struct InsightDetailView: View {
                                 .lineStyle(StrokeStyle(lineWidth: 1))
                         }
                         RuleMark(y: .value(T("insight.legend.goal"), plan.targetWeight))
-                            .foregroundStyle(theme.accentSecondary)
+                            .foregroundStyle(GPData.reference)
                             .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
                         RuleMark(y: .value(T("insight.legend.start"), plan.startWeight))
                             .foregroundStyle(Color.secondary.opacity(0.6))
                             .lineStyle(StrokeStyle(lineWidth: 1, dash: [2, 3]))
                         ForEach(Array(trend.enumerated()), id: \.offset) { _, p in
                             LineMark(x: .value("Tag", p.date), y: .value(T("insight.legend.trend"), p.kg), series: .value("s", "trend"))
-                                .foregroundStyle(theme.accent)
+                                .foregroundStyle(GPData.weight)
                                 .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round))
                                 .interpolationMethod(.catmullRom)
                         }
@@ -426,8 +426,8 @@ struct InsightDetailView: View {
                 }
             }
             rangeBar
-            legend([(T("insight.legend.trend"), LegendSwatch(kind: .line, color: theme.accent)),
-                    (T("insight.legend.goal"), LegendSwatch(kind: .dashed, color: theme.accentSecondary)),
+            legend([(T("insight.legend.trend"), LegendSwatch(kind: .line, color: GPData.weight)),
+                    (T("insight.legend.goal"), LegendSwatch(kind: .dashed, color: GPData.reference)),
                     (T("insight.legend.start"), LegendSwatch(kind: .dashed, color: .secondary))])
         }
     }
@@ -462,9 +462,9 @@ struct InsightDetailView: View {
                     }
                     ForEach(history, id: \.date) { p in
                         AreaMark(x: .value("Tag", p.date), yStart: .value("von", p.low), yEnd: .value("bis", p.high))
-                            .foregroundStyle(theme.accent.opacity(0.2))
+                            .foregroundStyle(GPNutrient.kcal.color.opacity(0.2))
                         LineMark(x: .value("Tag", p.date), y: .value("kcal", (p.low + p.high) / 2), series: .value("s", "mid"))
-                            .foregroundStyle(theme.accent)
+                            .foregroundStyle(GPNutrient.kcal.color)
                             .lineStyle(StrokeStyle(lineWidth: 2))
                     }
                 }
@@ -474,8 +474,8 @@ struct InsightDetailView: View {
             }
         }
         rangeBar
-        legend([(T("insight.legend.expRange"), LegendSwatch(kind: .band, color: theme.accent)),
-                (T("insight.legend.expMid"), LegendSwatch(kind: .line, color: theme.accent))])
+        legend([(T("insight.legend.expRange"), LegendSwatch(kind: .band, color: GPNutrient.kcal.color)),
+                (T("insight.legend.expMid"), LegendSwatch(kind: .line, color: GPNutrient.kcal.color))])
         Label(T("insight.exp.how"), systemImage: "function")
             .font(.caption).foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
@@ -487,7 +487,7 @@ struct InsightDetailView: View {
         NavigationLink {
             GoalFineTuneView(focus: .expenditure)
         } label: {
-            Card(padding: 14) {
+            Card(padding: GPSpace.outer) {
                 HStack {
                     PurposeRow(title: T("gx.exp.title"), purpose: T("gx.exp.row"), systemImage: "slider.horizontal.3")
                     Image(systemName: "chevron.right")
@@ -549,7 +549,7 @@ struct InsightDetailView: View {
                     }
                     ForEach(points, id: \.date) { p in
                         BarMark(x: .value("Tag", p.date, unit: barUnit), y: .value("kcal", p.value))
-                            .foregroundStyle(theme.accent.opacity(0.8))
+                            .foregroundStyle(GPNutrient.kcal.color.opacity(0.8))
                             .cornerRadius(3)
                     }
                     if versusGoals {
@@ -562,12 +562,12 @@ struct InsightDetailView: View {
                     } else if history.count >= 2 {
                         ForEach(history, id: \.date) { h in
                             LineMark(x: .value("Tag", h.date), y: .value("kcal", (h.low + h.high) / 2), series: .value("s", "exp"))
-                                .foregroundStyle(theme.accentSecondary)
+                                .foregroundStyle(GPData.reference)
                                 .lineStyle(StrokeStyle(lineWidth: 2))
                         }
                     } else if let e {
                         RuleMark(y: .value("kcal", e.mid))
-                            .foregroundStyle(theme.accentSecondary)
+                            .foregroundStyle(GPData.reference)
                             .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
                     }
                 }
@@ -576,10 +576,10 @@ struct InsightDetailView: View {
             }
         }
         rangeBar
-        legend([(T("insight.legend.intake"), LegendSwatch(kind: .bar, color: theme.accent)),
+        legend([(T("insight.legend.intake"), LegendSwatch(kind: .bar, color: GPNutrient.kcal.color)),
                 versusGoals ? (T("insight.legend.target"), LegendSwatch(kind: .dashed, color: .secondary))
-                            : (T("insight.exp.label"), LegendSwatch(kind: .line, color: theme.accentSecondary))])
-        Card {
+                            : (T("insight.exp.label"), LegendSwatch(kind: .line, color: GPData.reference))])
+        Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 10) {
                 Text(versusGoals ? T("insight.balance.table.goals") : T("insight.balance.table.exp"))
                     .font(theme.font(.headline, weight: .semibold))
@@ -650,8 +650,7 @@ struct InsightRangeBar: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                         .frame(maxWidth: .infinity, minHeight: 36)
-                        .background(selected ? theme.accent : Color.secondary.opacity(0.12), in: Capsule())
-                        .foregroundStyle(selected ? theme.onAccent : Color.primary)
+                        .gpChoice(selected)
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(selected ? .isSelected : [])

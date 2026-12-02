@@ -159,6 +159,7 @@ struct FunctionRoute: Identifiable, Equatable {
     static let dec5Keys: Set<String> = ["alcohol", "profileName", "steps", "ahead", "floor", "macroSplit", "dishFromPhoto"]
 
     private var textPrefix: String {
+        if key == DepthSetting.routeKey { return "depth6.idx." }
         if FunctionRoute.dec5Keys.contains(key) { return "dec5.idx." }
         return FunctionRoute.own4Keys.contains(key) ? "own4.idx." : "plan3.idx."
     }
@@ -212,6 +213,9 @@ struct FunctionRoute: Identifiable, Equatable {
         FunctionRoute(id: "34", key: "profileName", area: .display, editor: .profileName),
         // Eintragen (`AD-EIN`): Alkohol erfassen und anzeigen (33, entschieden 30.11.2026), Schalter nur hier (D-33).
         FunctionRoute(id: "33", key: "alcohol", area: .logging, editor: .logSettings, anchor: "alcohol"),
+        // Tiefensensor (Test), Entscheidung 2.12.2026: ab Werk aus, Schalter nur hier.
+        FunctionRoute(id: "E-T1", key: DepthSetting.routeKey, area: .logging, editor: .logSettings,
+                      anchor: DepthSetting.routeKey),
         // Deine Daten
         // F9: eigenes Datenblatt nach A 9 (`AD-DATEN`).
         FunctionRoute(id: "E-42", key: "dataSheet", area: .data, editor: .dataSheet),

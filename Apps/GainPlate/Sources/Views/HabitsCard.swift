@@ -15,7 +15,7 @@ struct HabitsCard: View {
     var body: some View {
         let showsWeigh = Protection.showsWeighHabit(plan: plan)
         VStack(alignment: .leading, spacing: 10) {
-            SectionHeader(T("habits.title"))
+            GPSectionTitle(T("habits.title"))
             ViewThatFits(in: .horizontal) {
                 HStack(alignment: .top, spacing: 12) { tiles(showsWeigh: showsWeigh) }
                 VStack(spacing: 12) { tiles(showsWeigh: showsWeigh) }
@@ -34,7 +34,7 @@ struct HabitsCard: View {
     private func tile(title: String, dates: [Date], color: Color) -> some View {
         let cells = HabitGrid.filled(dates: dates)
         let week = HabitGrid.thisWeek(dates: dates)
-        return Card(padding: 14) {
+        return Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 10) {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(title).font(theme.font(.subheadline, weight: .semibold))

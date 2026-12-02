@@ -37,14 +37,14 @@ struct WeekBudgetContent: View {
                     if showsPurpose { PurposeHeader(text: T("gx.budget.purpose")) }
                     if !Protection.allowsBudgetShift(plan: plan) {
                         GoalSafetyCard(plan: plan)
-                        Card {
+                        Card(padding: GPSpace.outer) {
                             Text(T("gx.budget.protected")).font(.subheadline)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     } else {
                         totalCard(plan)
                         if plan.style == .manual {
-                            Card {
+                            Card(padding: GPSpace.outer) {
                                 VStack(alignment: .leading, spacing: 8) {
                                     Text(T("gx.budget.manual")).font(.subheadline)
                                         .fixedSize(horizontal: false, vertical: true)
@@ -70,7 +70,7 @@ struct WeekBudgetContent: View {
         let average = week.total / 7
         let calendar = Calendar.current
         let logged = loggedThisWeek(week.days.map { $0.date })
-        return Card {
+        return Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(T("gx.budget.week")).font(.caption).foregroundStyle(.secondary)
@@ -133,7 +133,7 @@ struct WeekBudgetContent: View {
     private func shiftCard(_ plan: GainPlan) -> some View {
         let on = plan.weekShift != nil
         let trainingOn: Bool = TrainingBudget.extraActive(plan)
-        return Card {
+        return Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 12) {
                 Toggle(isOn: Binding(get: { on }, set: { value in setShift(value ? WeekBudget.zero() : nil) })) {
                     VStack(alignment: .leading, spacing: 2) {
@@ -187,7 +187,7 @@ struct WeekBudgetContent: View {
         let base = WeekBudget.dayBase(plan: plan)
         let limits = WeekBudget.limits(dayBase: base)
         let shifts = plan.weekShift ?? WeekBudget.zero()
-        return Card {
+        return Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(T("gx.budget.days")).font(theme.font(.headline, weight: .semibold))
                 ForEach(WeekBudget.order, id: \.self) { weekday in

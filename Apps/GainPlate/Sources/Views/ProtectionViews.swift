@@ -209,7 +209,7 @@ struct ProtectedPlaceholder: View {
     @State private var showHelp = false
 
     var body: some View {
-        Card(padding: 14) {
+        Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 8) {
                 Text(text)
                     .font(.subheadline)
@@ -270,8 +270,8 @@ struct FoodDaysCalmCard: View {
         let logged: Set<Date> = Set(meals.map { Calendar.current.startOfDay(for: $0.date) })
         let incomplete: Set<String> = DayCompleteness.incompleteDays(DayCompleteness.load())
         VStack(alignment: .leading, spacing: 10) {
-            SectionHeader(T("casc3.prog.food"))
-            Card(padding: 14) {
+            GPSectionTitle(T("casc3.prog.food"))
+            Card(padding: GPSpace.outer) {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(T("prot4.food.calm.d")).font(.caption).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)

@@ -268,7 +268,7 @@ struct DiaryView: View {
                         .foregroundStyle(.secondary)
                     Spacer(minLength: 0)
                 }
-                .foregroundStyle(status.isKnown ? theme.accent : Color.secondary)
+                .foregroundStyle(status.isKnown ? Color.primary : Color.secondary)
                 .frame(minHeight: 32)
                 .contentShape(Rectangle())
             }
@@ -287,7 +287,7 @@ struct DiaryView: View {
                     .buttonStyle(.bordered)
                     .tint(.secondary)
                 }
-                .font(.footnote)
+                .font(GPText.caption.font)
             }
         }
         .padding(.horizontal, 16)
@@ -437,7 +437,7 @@ struct DiaryView: View {
                                      onEat: { eat(occurrence) }, onSkip: { skip(occurrence) },
                                      onReopen: { reopen(occurrence) }, onEdit: { editPlan(occurrence) })
                     .id("planrow-" + slot.id)
-                    .listRowBackground(planHighlight == slot.id ? theme.accent.opacity(0.15) : nil)
+                    .listRowBackground(planHighlight == slot.id ? Color(uiColor: .tertiarySystemFill) : nil)
             }
         } header: {
             slotHeader(slot, meals: slotMeals)
@@ -496,7 +496,7 @@ struct DiaryView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .listRowBackground(isHighlighted ? theme.accent.opacity(0.15) : nil)
+            .listRowBackground(isHighlighted ? Color(uiColor: .tertiarySystemFill) : nil)
             .swipeActions(edge: .leading) {
                 if !meal.isDaySummary {
                     if DiaryMove.suggestsYesterday(meal.date) {
@@ -522,6 +522,16 @@ struct DiaryView: View {
                 if !meal.isDaySummary {
                     // „Heute wieder“: Kopie für heute mit wählbarer Menge; das Original bleibt.
                     Button { repeating = meal } label: { Label(T("plan3.repeat"), systemImage: "arrow.counterclockwise") }
+                    // Menge vom servierten Teller direkt ändern (Alles, ¾, Hälfte, ¼): Werte, Platz- und Tagessumme,
+                    // „Heute“ und Wochenblick rechnen mit, die erledigte Planzeile bleibt erledigt.
+                    Menu {
+                        ForEach(ServedShare.choices, id: \.self) { value in
+                            Button(ServedShare.title(value)) { setShare(value, of: meal) }
+                                .disabled(abs(ServedShare.nearest(meal.servedShare) - value) < 0.001)
+                        }
+                    } label: {
+                        Label(T("rob.diary.share"), systemImage: "chart.pie")
+                    }
                     Button { copy([meal]) } label: { Label(T("plan3.copy"), systemImage: "doc.on.doc") }
                     Button { startSelecting(with: meal) } label: { Label(T("plan3.select"), systemImage: "checkmark.circle") }
                     Button { moving = meal } label: { Label(T("diary.move"), systemImage: "clock.arrow.circlepath") }
@@ -554,7 +564,7 @@ struct DiaryView: View {
                     Text(meal.name).fixedSize(horizontal: false, vertical: true)
                     if !meal.isDaySummary {
                         let time = meal.date.formatted(date: .omitted, time: .shortened)
-                        Text(amount.isEmpty ? time : "\(time) · \(amount)").font(.caption).foregroundStyle(.secondary)
+                        Text(amount.isEmpty ? time : "\(time) · \(amount)").font(GPText.caption.font).foregroundStyle(.secondary)
                     }
                     if showOrigin { OriginLabel(meal: meal) }
                 }
@@ -679,6 +689,13 @@ struct DiaryView: View {
 
     private func moveToYesterday(_ meal: Meal) {
         withAnimation(.snappy) { meal.date = DiaryMove.toYesterday(meal.date) }
+        try? context.save()
+        Haptics.success()
+    }
+
+    /// Anteil vom servierten Teller aus dem Menü der Zeile: gleiche Rechnung wie in der Einzelansicht (`ServedShare`).
+    private func setShare(_ share: Double, of meal: Meal) {
+        withAnimation(.snappy) { ServedShare.apply(share, to: meal) }
         try? context.save()
         Haptics.success()
     }
@@ -813,7 +830,7 @@ struct DiaryView: View {
             let verdict = DayVerdict(meals: meals, kcalTarget: plan.kcalTarget(on: meals.first?.date ?? .now))
             VStack(alignment: .leading, spacing: 4) {
                 Label(verdict.text, systemImage: verdict.symbol)
-                    .foregroundStyle(verdict.reached ? AnyShapeStyle(theme.accent) : AnyShapeStyle(.secondary))
+                    .foregroundStyle(verdict.reached ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
                     .fontWeight(verdict.reached ? .semibold : .regular)
                 if meals.hasEstimates {
                     // Tagessumme mit Schätzungen: eine Zahl mit „ca.“ (Entscheidung Niels 2.12.2026).
@@ -826,7 +843,7 @@ struct DiaryView: View {
                     Text(T("diary.protein", totals.protein.whole, plan.proteinTarget(on: meals.first?.date ?? .now).whole))
                 }
             }
-            .font(.footnote)
+            .font(GPText.caption.font)
             .foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
         }
@@ -932,7 +949,7 @@ struct MealDetailView: View {
                             Text(item.name)
                             Spacer()
                             if showsNumbers {
-                                Text(itemText(item)).foregroundStyle(.secondary).font(.subheadline)
+                                Text(itemText(item)).foregroundStyle(.secondary).font(GPText.body.font)
                             }
                         }
                     }
@@ -1000,7 +1017,7 @@ struct MealDetailView: View {
             // Nur „sehr grob“ wird benannt, wenn das Eiweiß gröber ist als die Kalorien.
             if meal.proteinVeryRoughAlone {
                 Text(T("gp2.protein.rough"))
-                    .font(.footnote)
+                    .font(GPText.caption.font)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -1103,7 +1120,7 @@ struct OriginLabel: View {
 
     var body: some View {
         Label(meal.originShort, systemImage: meal.originSymbol)
-            .font(.caption)
+            .font(GPText.caption.font)
             .foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
     }
@@ -1121,7 +1138,7 @@ struct KcalValue: View {
         if EntryNumbers.inRows(plan: planStore.plan, fewNumbers: fewNumbers) {
             VStack(alignment: .trailing, spacing: 2) {
                 Text(meal.kcalText)
-                    .font(emphasized ? .subheadline.weight(.bold) : .subheadline)
+                    .font(emphasized ? GPText.section.font : GPText.body.font)
                     .monospacedDigit()
                     .foregroundStyle(emphasized ? .primary : .secondary)
                     .multilineTextAlignment(.trailing)
@@ -1141,7 +1158,7 @@ struct ProteinValue: View {
     var body: some View {
         if EntryNumbers.inRows(plan: planStore.plan, fewNumbers: fewNumbers) {
             Text("\(meal.proteinCompact) \(T("macro.proteinShort"))")
-                .font(.caption.weight(.semibold))
+                .font(GPText.caption.font)
                 .foregroundStyle(.secondary)
                 .monospacedDigit()
                 .accessibilityLabel(meal.proteinIsEstimate ? T("one.a11y.protein", ApproxDisplay.protein(meal.protein).whole) : "\(meal.protein.whole) g \(T("macro.proteinShort"))")

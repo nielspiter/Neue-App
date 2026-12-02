@@ -300,3 +300,22 @@ test("gainplate: Fassung 8 streicht die Portionsfrage bei „mittel“ und sicht
   const text = finalizeMeal({ ...base, items: [{ ...item }], confidence: "medium", amount_visible: true, main_uncertainty: "portion" }, { input: "text" }) as any;
   assert.equal(text.main_uncertainty, "portion");
 });
+
+test("8h: Gemini bekommt Zusatzregeln, Terra und andere @8 wortgleich", () => {
+  const terra = { provider: "openai", model: "gpt-terra" };
+  const gemini = { provider: "google", model: "gemini-3-flash-preview" };
+  for (const language of ["de", "en"]) {
+    assert.equal(recipe.system(language, terra), recipe.system(language));
+    assert.equal(recipe.system(language, { provider: "anthropic", model: "x" }), recipe.system(language));
+    const g = recipe.system(language, gemini);
+    assert.ok(g.startsWith(recipe.system(language)));
+    assert.match(g, /Protein sources are always their own items/);
+    assert.match(g, /take the larger one/);
+    assert.match(g, /Fat counted once/);
+    assert.match(g, /Same photo, same answer/);
+  }
+  assert.equal(recipe.versionFor(gemini), "8h");
+  assert.equal(recipe.versionFor({ provider: "openai", model: "google/gemini-3-flash-preview" }), "8h");
+  assert.equal(recipe.versionFor(terra), undefined);
+  assert.equal(recipe.version, "8");
+});

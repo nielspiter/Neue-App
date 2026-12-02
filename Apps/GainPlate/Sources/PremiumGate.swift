@@ -230,11 +230,11 @@ struct PremiumMark: View {
 
     var body: some View {
         Text(T("pay5.mark"))
-            .font(.caption2.weight(.semibold))
-            .foregroundStyle(theme.accent)
+            .font(GPText.caption.font)
+            .foregroundStyle(.secondary)
             .padding(.horizontal, 6)
             .padding(.vertical, 2)
-            .overlay(Capsule().stroke(theme.accent.opacity(0.5), lineWidth: 1))
+            .background(Color(uiColor: .tertiarySystemFill), in: RoundedRectangle(cornerRadius: GPRadius.tag, style: .continuous))
             .accessibilityLabel(T("pay5.mark.a11y"))
     }
 }
@@ -253,7 +253,7 @@ struct GiftCodeButton: View {
             VStack(alignment: .leading, spacing: 2) {
                 Label(T("pay5.code"), systemImage: "giftcard")
                 Text(T("pay5.code.d"))
-                    .font(.caption)
+                    .font(GPText.caption.font)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -272,6 +272,8 @@ struct PremiumExplainView: View {
     let feature: PremiumFeature
     /// „Von Hand eintragen“ (bei Foto und Text).
     var onManual: (() -> Void)? = nil
+    /// Weitere Wege ohne KI (Strichcode, Suche), gleich unter „Von Hand eintragen“.
+    var onWay: ((NoEstimateWay) -> Void)? = nil
 
     @State private var showPaywall = false
 
@@ -293,20 +295,20 @@ struct PremiumExplainView: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 8) {
                 Image(systemName: feature.symbol)
-                    .foregroundStyle(theme.accent)
+                    .foregroundStyle(.secondary)
                     .accessibilityHidden(true)
                 Text(feature.title)
-                    .font(theme.font(.title3, weight: .semibold))
+                    .font(GPText.title.font)
                 if hints { PremiumMark() }
             }
             if hints {
                 Text(feature.purpose)
-                    .font(.subheadline)
+                    .font(GPText.body.font)
                     .fixedSize(horizontal: false, vertical: true)
                 exampleBox
                 if let trialLine {
                     Text(trialLine)
-                        .font(.footnote)
+                        .font(GPText.caption.font)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -314,37 +316,41 @@ struct PremiumExplainView: View {
                     showPaywall = true
                 } label: {
                     Text(T("pay5.open"))
-                        .font(.body.weight(.semibold))
+                        .font(GPText.section.font)
                         .frame(maxWidth: .infinity, minHeight: 48)
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(theme.accent)
+                .buttonStyle(.primary)
                 if let onManual {
                     Button(action: onManual) {
                         Text(T("pay5.manual")).frame(maxWidth: .infinity, minHeight: 44)
                     }
                     .buttonStyle(.bordered)
                 }
+                if let onWay {
+                    NoEstimateWaysView(ways: [.barcode, .search], onWay: onWay)
+                }
                 GiftCodeButton()
                     .font(.footnote.weight(.semibold))
                 Text(T("pay5.free.short"))
-                    .font(.caption)
+                    .font(GPText.caption.font)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
                 // Schutzfall: kein Kaufhinweis, nur der Weg ohne KI.
                 Text(T("pay5.calm"))
-                    .font(.subheadline)
+                    .font(GPText.body.font)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 if let onManual {
                     Button(action: onManual) {
                         Text(T("pay5.manual"))
-                            .font(.body.weight(.semibold))
+                            .font(GPText.section.font)
                             .frame(maxWidth: .infinity, minHeight: 48)
                     }
-                    .buttonStyle(.borderedProminent)
-                    .tint(theme.accent)
+                    .buttonStyle(.primary)
+                }
+                if let onWay {
+                    NoEstimateWaysView(ways: [.barcode, .search], onWay: onWay)
                 }
             }
         }
@@ -357,7 +363,7 @@ struct PremiumExplainView: View {
     private var exampleBox: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(T("pay5.example"))
-                .font(.caption.weight(.semibold))
+                .font(GPText.caption.font)
                 .foregroundStyle(.secondary)
             HStack(alignment: .top, spacing: 12) {
                 if let image = exampleImage {
@@ -365,17 +371,17 @@ struct PremiumExplainView: View {
                         .resizable()
                         .scaledToFill()
                         .frame(width: 72, height: 72)
-                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .clipShape(RoundedRectangle(cornerRadius: GPRadius.control, style: .continuous))
                         .accessibilityHidden(true)
                 }
                 Text(feature.example)
-                    .font(.subheadline)
+                    .font(GPText.body.font)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(12)
+        .padding(GPSpace.outer)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(theme.accent.opacity(0.08), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .background(Color.cardBackground, in: RoundedRectangle(cornerRadius: GPRadius.card, style: .continuous))
     }
 }
 
@@ -384,12 +390,14 @@ struct PremiumExplainSheet: View {
     @Environment(\.dismiss) private var dismiss
     let feature: PremiumFeature
     var onManual: (() -> Void)? = nil
+    /// Strichcode und Suche als weitere Wege ohne KI (`NoEstimateWay`).
+    var onWay: ((NoEstimateWay) -> Void)? = nil
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                PremiumExplainView(feature: feature, onManual: manual)
-                    .padding(20)
+                PremiumExplainView(feature: feature, onManual: manual, onWay: way)
+                    .padding(GPSpace.outer)
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -407,6 +415,15 @@ struct PremiumExplainSheet: View {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { onManual() }
         }
     }
+
+    /// Erst das Blatt schließen, dann den Weg öffnen (sonst geht das zweite Blatt verloren).
+    private var way: ((NoEstimateWay) -> Void)? {
+        guard let onWay else { return nil }
+        return { (chosen: NoEstimateWay) in
+            dismiss()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { onWay(chosen) }
+        }
+    }
 }
 
 /// Faire Tagesgrenze erreicht: neutral, kein Zähler, kein Kaufhinweis.
@@ -414,39 +431,51 @@ struct DailyCapSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.theme) private var theme
     var onManual: (() -> Void)? = nil
+    /// Alle Wege ohne KI (von Hand, Strichcode, Suche) direkt auf dem Blatt; ersetzt dann die einzelne Taste.
+    var onWay: ((NoEstimateWay) -> Void)? = nil
 
     var body: some View {
         NavigationStack {
             VStack(alignment: .leading, spacing: 16) {
                 Image(systemName: "moon.stars")
-                    .font(.system(size: 40))
+                    .font(.largeTitle)
                     .foregroundStyle(.secondary)
                     .accessibilityHidden(true)
                 Text(T("pay5.cap"))
-                    .font(.body)
+                    .font(GPText.body.font)
                     .fixedSize(horizontal: false, vertical: true)
-                if let onManual {
+                if let onWay {
+                    NoEstimateWaysView { (chosen: NoEstimateWay) in
+                        dismiss()
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { onWay(chosen) }
+                    }
+                } else if let onManual {
                     Button {
                         dismiss()
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { onManual() }
                     } label: {
                         Text(T("pay5.manual"))
-                            .font(.body.weight(.semibold))
+                            .font(GPText.section.font)
                             .frame(maxWidth: .infinity, minHeight: 48)
                     }
-                    .buttonStyle(.borderedProminent)
-                    .tint(theme.accent)
+                    .buttonStyle(.primary)
                 }
                 Spacer(minLength: 0)
             }
-            .padding(20)
+            .padding(GPSpace.outer)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(T("common.close")) { dismiss() }
                 }
             }
         }
-        .presentationDetents([.medium])
+        // Mit drei Wegen braucht das Blatt etwas mehr Höhe.
+        .presentationDetents(detents)
+    }
+
+    private var detents: Set<PresentationDetent> {
+        if onWay == nil { return [.medium] }
+        return [.medium, .large]
     }
 }
 
@@ -462,7 +491,7 @@ struct PremiumLocked<Content: View>: View {
         } else {
             ScrollView {
                 PremiumExplainView(feature: feature)
-                    .padding(20)
+                    .padding(GPSpace.outer)
             }
             .navigationTitle(feature.title)
             .navigationBarTitleDisplayMode(.inline)
@@ -522,7 +551,7 @@ struct PremiumOverviewView: View {
             }
             Section {
                 Text(T("pay5.free.long"))
-                    .font(.subheadline)
+                    .font(GPText.body.font)
                     .fixedSize(horizontal: false, vertical: true)
             } header: {
                 Text(T("pay5.free.title"))
@@ -548,13 +577,13 @@ struct PremiumOverviewView: View {
     private func featureRow(_ feature: PremiumFeature) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Label(feature.title, systemImage: feature.symbol)
-                .font(.body.weight(.semibold))
+                .font(GPText.section.font)
             Text(feature.purpose)
-                .font(.footnote)
+                .font(GPText.caption.font)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             Text(feature.example)
-                .font(.footnote)
+                .font(GPText.caption.font)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.vertical, 2)

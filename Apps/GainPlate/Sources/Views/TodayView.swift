@@ -99,13 +99,15 @@ struct TodayView: View {
         NavigationStack {
             ScrollViewReader { reader in
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    if !ProfileName.clean(profileName).isEmpty {
-                        Text(T("dec5.name.greeting", ProfileName.clean(profileName)))
-                            .font(.title3.weight(.semibold))
-                            .fixedSize(horizontal: false, vertical: true)
+                VStack(alignment: .leading, spacing: GPSpace.section) {
+                    VStack(alignment: .leading, spacing: GPSpace.tight) {
+                        if !ProfileName.clean(profileName).isEmpty {
+                            Text(T("dec5.name.greeting", ProfileName.clean(profileName)))
+                                .font(GPText.title.font)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        PurposeHeader(text: T("casc3.today.purpose"))
                     }
-                    PurposeHeader(text: T("casc3.today.purpose"))
                     if router.showsNeutralNotice {
                         DeepLinkNoticeRow { router.showsNeutralNotice = false }
                     }
@@ -125,10 +127,11 @@ struct TodayView: View {
                     ForEach(shownSections) { section in
                         sectionView(section).id(section.rawValue)
                     }
-                    MedicalDisclaimer().padding(.top, 8)
+                    MedicalDisclaimer()
                 }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 24)
+                .padding(.horizontal, GPSpace.outer)
+                .padding(.top, GPSpace.tight)
+                .padding(.bottom, GPSpace.section)
             }
             .navigationDestination(isPresented: $showMyWeek) { MyWeekView() }
             .navigationDestination(isPresented: $showWeekPlan) { PremiumLocked(feature: .weekPlan) { WeekPlanView() } }
@@ -329,25 +332,8 @@ struct TodayView: View {
             action()
             Haptics.tap()
         } label: {
-            Card(padding: 14) {
-                HStack(spacing: 12) {
-                    Image(systemName: icon)
-                        .font(.body.weight(.medium))
-                        .foregroundStyle(.secondary)
-                        .frame(width: 26)
-                        .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(title).font(.subheadline.weight(.semibold))
-                        Text(detail).font(.caption).foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    Spacer(minLength: 8)
-                    Image(systemName: "chevron.right")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(.tertiary)
-                        .accessibilityHidden(true)
-                }
-            }
+            GPLinkRow(systemImage: icon, title: title, detail: detail)
+                .gpCard(vertical: GPSpace.row)
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
@@ -370,7 +356,7 @@ struct TodayView: View {
     private func sectionView(_ section: TodayLayout.Section) -> some View {
         switch section {
         case .meals:
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: GPSpace.row) {
                 mealsSection
                 // Wasser mit einem Tipp (E-33): nur eingeschaltet, nie im Schutzfall, nie eine Aufforderung.
                 WaterTodayRow()
@@ -389,11 +375,10 @@ struct TodayView: View {
             HabitsCard(meals: meals, plan: planStore.plan)
         case .balance:
             // Nur mit eingeschaltetem Bilanz-Modul (`shownSections`), nie im Schutzfall.
-            VStack(alignment: .leading, spacing: 10) {
-                SectionHeader(T("layout.page.balance"))
-                Card(padding: 16) {
-                    BalanceSummaryView(meals: meals, plan: planStore.plan)
-                }
+            VStack(alignment: .leading, spacing: GPSpace.tight) {
+                GPSectionTitle(T("layout.page.balance"))
+                BalanceSummaryView(meals: meals, plan: planStore.plan)
+                    .gpCard()
             }
         }
     }
@@ -403,25 +388,8 @@ struct TodayView: View {
         Button {
             showWeekPlan = true
         } label: {
-            Card(padding: 14) {
-                HStack(spacing: 12) {
-                    Image(systemName: "cart")
-                        .font(.body.weight(.medium))
-                        .foregroundStyle(.secondary)
-                        .frame(width: 26)
-                        .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(T("week.card.title")).font(.subheadline.weight(.semibold))
-                        Text(T("week.card.body")).font(.caption).foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    Spacer(minLength: 8)
-                    Image(systemName: "chevron.right")
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(.tertiary)
-                        .accessibilityHidden(true)
-                }
-            }
+            GPLinkRow(systemImage: "cart", title: T("week.card.title"), detail: T("week.card.body"))
+                .gpCard(vertical: GPSpace.row)
         }
         .buttonStyle(.plain)
     }
@@ -435,16 +403,16 @@ struct TodayView: View {
             NavigationLink {
                 MealDetailView(meal: last)
             } label: {
-                HStack(spacing: 12) {
+                HStack(spacing: GPSpace.row) {
                     Image(systemName: "checkmark.circle")
                         .foregroundStyle(.secondary)
                         .accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(MealSlot(date: last.date).title + " · " + last.name)
-                            .font(.subheadline.weight(.semibold))
+                            .font(GPText.section.font)
                             .foregroundStyle(.primary)
                             .lineLimit(2)
-                        Text(T("prot4.last.check")).font(.caption).foregroundStyle(.secondary)
+                        Text(T("prot4.last.check")).font(GPText.caption.font).foregroundStyle(.secondary)
                     }
                     Spacer(minLength: 8)
                     Image(systemName: "chevron.right")
@@ -452,9 +420,8 @@ struct TodayView: View {
                         .foregroundStyle(.tertiary)
                         .accessibilityHidden(true)
                 }
-                .padding(.horizontal, 14)
-                .frame(minHeight: 52)
-                .background(Color.secondary.opacity(0.08), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .frame(minHeight: PremiumMetrics.tapTarget)
+                .gpCard(vertical: GPSpace.row)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -468,14 +435,17 @@ struct TodayView: View {
     private var mealsSection: some View {
         let shown = TodayMealsPreview.latest(todayMeals, date: { $0.date })
         // Kein Zähler im Titel (D-30).
-        return VStack(alignment: .leading, spacing: 10) {
-            SectionHeader(T("today.meals"))
+        let firstID: UUID? = shown.first?.id
+        return VStack(alignment: .leading, spacing: GPSpace.tight) {
+            GPSectionTitle(T("today.meals"))
             if todayMeals.isEmpty {
-                Card {
-                    EmptyStateView(systemImage: "fork.knife", title: T("today.empty.title"), message: T("casc3.today.empty"))
-                }
+                EmptyStateView(systemImage: "fork.knife", title: T("today.empty.title"), message: T("casc3.today.empty"))
+                    .gpCard()
             } else {
+                // Gruppierte Liste (Etappe 2): eine ruhige Fläche, Zeilen mit Trennlinien statt einzelner Karten.
+                VStack(spacing: 0) {
                 ForEach(shown) { meal in
+                    if meal.id != firstID { GroupedDivider() }
                     NavigationLink {
                         MealDetailView(meal: meal)
                     } label: {
@@ -496,7 +466,10 @@ struct TodayView: View {
                         }
                     }
                 }
+                GroupedDivider()
                 allInDiaryButton(hidden: TodayMealsPreview.hiddenCount(total: todayMeals.count))
+                }
+                .background(Color.cardBackground, in: RoundedRectangle(cornerRadius: GPRadius.card, style: .continuous))
             }
         }
     }
@@ -507,17 +480,18 @@ struct TodayView: View {
             TabRouter.shared.requestedTab = TabRouter.diaryTab
             Haptics.tap()
         } label: {
-            HStack(spacing: 8) {
+            HStack(spacing: GPSpace.tight) {
                 Text(hidden > 0 ? T("casc3.meals.allMore", hidden) : T("casc3.meals.all"))
-                    .font(.subheadline.weight(.semibold))
-                Spacer(minLength: 8)
+                    .font(GPText.body.font)
+                Spacer(minLength: GPSpace.tight)
                 Image(systemName: "chevron.right")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(.tertiary)
             }
             .foregroundStyle(.primary)
-            .padding(.horizontal, 4)
-            .frame(minHeight: 44)
+            .padding(.horizontal, GPSpace.outer)
+            .padding(.vertical, GPSpace.row)
+            .frame(minHeight: PremiumMetrics.tapTarget)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -561,40 +535,46 @@ extension View {
     }
 }
 
-/// Zeile einer Mahlzeit mit Vorschaubild.
+/// Zeile einer Mahlzeit in der gruppierten Liste (Etappe 2): Bild links, Name, Uhrzeit und Herkunft in der Mitte,
+/// gezählter Wert rechts. Ohne eigene Karte; die Fläche gibt die Liste.
 struct MealRow: View {
-    @Environment(\.theme) private var theme
     @Environment(\.dynamicTypeSize) private var typeSize
     let meal: Meal
 
     var body: some View {
         // Große Schrift: Werte unter den Namen statt daneben, sonst bricht der Name Silbe für Silbe um.
-        let layout = typeSize >= .xxLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 14))
-        Card(padding: 12) {
-            layout {
-                HStack(spacing: 14) {
-                MealThumb(data: meal.photo)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(meal.name).font(theme.font(.headline, weight: .semibold))
+        let stacked: Bool = typeSize >= .xxLarge
+        let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: GPSpace.tight)) : AnyLayout(HStackLayout(spacing: GPSpace.row))
+        layout {
+            HStack(spacing: GPSpace.row) {
+                MealThumb(data: meal.photo, size: 48)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(meal.name).font(GPText.body.font)
+                        .foregroundStyle(.primary)
                         .fixedSize(horizontal: false, vertical: true)
                     Text(meal.date.formatted(date: .omitted, time: .shortened))
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(GPText.caption.font).foregroundStyle(.secondary)
                     OriginLabel(meal: meal)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                VStack(alignment: typeSize >= .xxLarge ? .leading : .trailing, spacing: 2) {
-                    KcalValue(meal: meal, emphasized: true)
-                    ProteinValue(meal: meal)
-                }
+            }
+            VStack(alignment: stacked ? .leading : .trailing, spacing: 2) {
+                KcalValue(meal: meal, emphasized: true)
+                ProteinValue(meal: meal)
             }
         }
+        .padding(.horizontal, GPSpace.outer)
+        .padding(.vertical, GPSpace.row)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        // Eigene Fläche, damit die Vorschau des Kontextmenüs nicht durchsichtig ist (gleiche Farbe wie die Liste).
+        .background(Color.cardBackground)
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 }
 
+/// Vorschaubild einer Mahlzeit: derselbe Ausschnitt wie im Ergebnis. Ohne Foto eine neutrale Fläche (kein Orange).
 struct MealThumb: View {
-    @Environment(\.theme) private var theme
     let data: Data?
     var size: CGFloat = 54
 
@@ -604,13 +584,12 @@ struct MealThumb: View {
                 Image(uiImage: image).resizable().scaledToFill()
             } else {
                 ZStack {
-                    theme.accent.opacity(0.12)
-                    Image(systemName: "fork.knife").foregroundStyle(theme.accent)
+                    Color(uiColor: .tertiarySystemFill)
+                    Image(systemName: "fork.knife").foregroundStyle(.secondary)
                 }
             }
         }
         .frame(width: size, height: size)
-        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: GPRadius.control, style: .continuous))
     }
 }
-

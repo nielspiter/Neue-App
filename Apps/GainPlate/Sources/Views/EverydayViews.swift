@@ -17,7 +17,7 @@ struct WaterCard: View {
 
     var body: some View {
         if waterOn {
-            Card {
+            Card(padding: GPSpace.outer) {
                 VStack(alignment: .leading, spacing: 12) {
                     BodyCardHeader(title: T("alltag.water.title"), systemImage: "drop", purpose: T("alltag.water.purpose"))
                     let state: GateState = GateState.current(plan: planStore.plan)
@@ -79,7 +79,7 @@ struct WaterTodayRow: View {
     var body: some View {
         let state: GateState = GateState.current(plan: planStore.plan)
         if waterOn && ProtectionGate.shows(.waterSteps, state) {
-            Card(padding: 14) {
+            Card(padding: GPSpace.outer) {
                 HStack(spacing: 12) {
                     Image(systemName: "drop").foregroundStyle(theme.accent)
                     VStack(alignment: .leading, spacing: 2) {
@@ -119,7 +119,7 @@ struct ManualStepsCard: View {
     @FocusState private var focused: Bool
 
     var body: some View {
-        Card {
+        Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 12) {
                 BodyCardHeader(title: T("bodyx.steps.title"), systemImage: "figure.walk", purpose: T("alltag.steps.purpose"))
                 let state: GateState = GateState.current(plan: planStore.plan)
@@ -184,7 +184,7 @@ struct EverydaySettingsCard: View {
 
     var body: some View {
         let state: GateState = GateState.current(plan: planStore.plan)
-        Card {
+        Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 12) {
                 BodyCardHeader(title: T("alltag.settings.title"), systemImage: "slider.horizontal.3",
                                purpose: T("alltag.settings.purpose"))

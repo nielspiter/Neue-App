@@ -14,6 +14,8 @@ struct TextEntrySection: View {
     /// Gericht aus Link (Entscheidung des Inhabers 2.12.2026): statt einer Beschreibung ein Link zu einem Rezept oder
     /// Gericht. Hinaus geht nur die bereinigte Adresse (`RecipeLink`), keine Tageswerte; der Vermittler öffnet sie nicht.
     var link: Bool = false
+    /// Wege ohne KI (von Hand, Strichcode, Suche): nach einem Fehler, bei der Tagesgrenze und ohne Zugang.
+    var onWay: ((NoEstimateWay) -> Void)? = nil
     let onAdd: (MealAnalysis, String) -> Void
 
     @State private var text = ""
@@ -58,13 +60,13 @@ struct TextEntrySection: View {
                 }
             if !core.hasAIConsent {
                 // Ein Satz vor dem Knopf, der Rest auf Wunsch (Urteil Runde 1, Punkt 8); nichts geht ohne Tipp hinaus.
-                Text(T("text.consent.short")).font(.footnote).foregroundStyle(.secondary)
+                Text(T("text.consent.short")).font(GPText.caption.font).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 DisclosureGroup(T("text.consent.more")) {
-                    Text(T("kern.consent.details")).font(.footnote).foregroundStyle(.secondary)
+                    Text(T("kern.consent.details")).font(GPText.caption.font).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                .font(.footnote)
+                .font(GPText.caption.font)
             }
             Button {
                 Task { await estimate() }
@@ -77,13 +79,24 @@ struct TextEntrySection: View {
             .disabled(!canEstimate || isLoading)
 
             if failed {
-                Text(T("text.error")).font(.footnote).foregroundStyle(.secondary)
+                // Kein Netz oder Zeitüberschreitung: nichts gezählt, nichts eingetragen; „Schätzen“ geht erneut.
+                Text(T("text.error")).font(GPText.caption.font).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(T("rob.error.notCounted")).font(GPText.caption.font).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let onWay {
+                    Button {
+                        onWay(.manual)
+                    } label: {
+                        Label(T("pay5.manual"), systemImage: NoEstimateWay.manual.symbol)
+                    }
+                }
             }
             if let result {
                 if result.isFood {
                     resultRow(result)
                 } else {
-                    Text((link ? T("rlink.notFood") : T("text.notFood"))).font(.footnote).foregroundStyle(.secondary)
+                    Text((link ? T("rlink.notFood") : T("text.notFood"))).font(GPText.caption.font).foregroundStyle(.secondary)
                 }
             }
         } header: {
@@ -101,51 +114,67 @@ struct TextEntrySection: View {
         }
         .sheet(isPresented: $showLimit) {
             PhotoLimitSheet(showsPurchase: CameraGate.showsPurchaseHint(plan: planStore.plan),
-                            onManual: {}, onPurchase: { showPaywall = true })
+                            onManual: { onWay?(.manual) }, onPurchase: { showPaywall = true })
         }
         .sheet(isPresented: $showPremium) {
-            PremiumExplainSheet(feature: .textEstimate)
+            PremiumExplainSheet(feature: .textEstimate, onManual: manualAction, onWay: onWay)
         }
         .sheet(isPresented: $showCap) {
-            DailyCapSheet()
+            DailyCapSheet(onWay: onWay)
         }
+    }
+
+    /// „Von Hand eintragen“ als eigener Weg; `nil`, wenn das Blatt keine Wege ohne KI kennt.
+    private var manualAction: (() -> Void)? {
+        guard let onWay else { return nil }
+        return { onWay(.manual) }
     }
 
     @ViewBuilder
     private func resultRow(_ r: MealAnalysis) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(r.mealName).font(theme.font(.headline, weight: .semibold))
+            Text(r.mealName).font(GPText.section.font)
             // Eine Zahl mit „ca.“ wie nach einem Foto (Entscheidung Niels 2.12.2026); die Spanne geht intern mit ins
             // Tagebuch. Keine Stufe, bei „niedrig“ der Hinweis „Sehr grobe Schätzung“.
             let plate: PlateSpan = MealEstimate.plateSpan(for: r)
             let kcalPart: String = ApproxDisplay.kcalText(MealEstimate.rounded(r.total.kcal))
             let proteinPart: String = ApproxDisplay.gramsText(r.total.protein)
             Text("\(kcalPart) · \(proteinPart) \(T("macro.proteinShort"))")
-                .font(.subheadline.weight(.semibold).monospacedDigit())
-            if ApproxDisplay.isVeryRough(plate.shown) {
+                .font(GPText.section.font.monospacedDigit())
+            // Absicherung K: unter 300 angezeigten kcal immer „Sehr grobe Schätzung“ und der Hinweis ohne „ein Viertel bis
+            // ein Drittel“; „Von Hand eintragen“ steht als Weg darunter, keine Pflichtfrage.
+            let shownKcal: Double = MealEstimate.rounded(r.total.kcal)
+            if ApproxDisplay.showsVeryRough(shown: plate.shown, kcal: shownKcal) {
                 Label(T("one.rough"), systemImage: "exclamationmark.circle")
-                    .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                    .font(GPText.caption.font).foregroundStyle(.secondary)
             }
             if !r.confidenceReason.isEmpty {
-                Text(r.confidenceReason).font(.caption).foregroundStyle(.secondary)
+                Text(r.confidenceReason).font(GPText.caption.font).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Text(ApproxDisplay.textHint).font(.caption).foregroundStyle(.secondary)
+            Text(ApproxDisplay.textHint(kcal: shownKcal)).font(GPText.caption.font).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             Label(T("origin.short.textEstimate"), systemImage: "sparkles")
-                .font(.caption).foregroundStyle(.secondary)
+                .font(GPText.caption.font).foregroundStyle(.secondary)
             if !r.items.isEmpty {
                 Text(r.items.map { "\($0.name) (\($0.grams.whole) g)" }.joined(separator: ", "))
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(GPText.caption.font).foregroundStyle(.secondary)
             }
             if !r.note.isEmpty {
-                Text(r.note).font(.caption).foregroundStyle(.secondary)
+                Text(r.note).font(GPText.caption.font).foregroundStyle(.secondary)
             }
-            Text((link ? T("rlink.check") : T("text.check"))).font(.caption).foregroundStyle(.secondary)
+            Text((link ? T("rlink.check") : T("text.check"))).font(GPText.caption.font).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
         Button(BookingLabel.confirm(booking, fallback: T("quick.add"))) { onAdd(r, trimmed) }
             .fontWeight(.semibold)
+        if r.isFood && ApproxDisplay.isSmallShown(MealEstimate.rounded(r.total.kcal)), let onWay {
+            Button {
+                onWay(.manual)
+            } label: {
+                Label(T("one.rough.amount"), systemImage: NoEstimateWay.manual.symbol)
+            }
+        }
     }
 
     private func estimate() async {
@@ -163,6 +192,9 @@ struct TextEntrySection: View {
         }
         if !core.hasAIConsent { core.giveAIConsent() }
         guard core.gate.canScan else { showLimit = true; return }
+        // Neuer Versuch: alter Fehler und altes Ergebnis weg, damit nie zwei Ergebnisse zum Eintragen dastehen.
+        failed = false
+        result = nil
         isLoading = true
         defer { isLoading = false }
         let message: String

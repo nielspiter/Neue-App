@@ -37,6 +37,7 @@ struct ProfileNameView: View {
 struct LogSettingsView: View {
     @AppStorage(NutrientPrefs.alcoholFieldKey) private var tracksAlcohol = false
     @AppStorage(NutrientPrefs.alcoholShownKey) private var showsAlcohol = true
+    @State private var depthEnabled = DepthSetting.isEnabled()
 
     var body: some View {
         SimpleSettingsPage(page: .logSettings) {
@@ -49,6 +50,26 @@ struct LogSettingsView: View {
                 Text(T("dec5.log.alcohol.d"))
             }
             .id("alcohol")
+            // Tiefensensor (Test), Entscheidung 2.12.2026: ab Werk aus, nur Teller-Fotos (`DepthSetting`).
+            Section {
+                Toggle(T("depth6.toggle"), isOn: $depthEnabled)
+                    .onChange(of: depthEnabled) { _, on in
+                        UserDefaults.standard.set(on, forKey: DepthSetting.storageKey)
+                    }
+            } header: {
+                Text(T("depth6.header"))
+            } footer: {
+                Text(T("depth6.footer") + " " + DepthSetting.factoryNote)
+            }
+            .id(DepthSetting.routeKey)
+            // Testprotokoll (nur Test-Fassung): je Foto mit oder ohne Tiefe, Schätzung und das gewogene Gewicht.
+            if DepthTestLog.isAvailable {
+                Section {
+                    NavigationLink(T("dlog.title")) { DepthTestLogView() }
+                } footer: {
+                    Text(T("dlog.footer"))
+                }
+            }
         }
     }
 }
@@ -62,6 +83,8 @@ struct PhotoModeSection: View {
     @Environment(CoreServices.self) private var core
     let date: Date
     let onBook: ([Meal], Bool) -> Void
+    /// Wege ohne KI (von Hand, Strichcode, Suche) auf der Tagesgrenze und der Premium-Erklärung.
+    var onWay: ((NoEstimateWay) -> Void)? = nil
 
     @State private var mode: PhotoMode?
     /// Ohne Test und ohne Premium: Erklärung der Funktion statt Kamera (zentrale Prüfung `PremiumGate`).
@@ -88,14 +111,20 @@ struct PhotoModeSection: View {
                           close: { shotMode = nil }, retake: {}, onBook: { _, _ in })
         }
         .sheet(item: $premiumInfo) { feature in
-            PremiumExplainSheet(feature: feature)
+            PremiumExplainSheet(feature: feature, onManual: manualAction, onWay: onWay)
         }
         .sheet(isPresented: $showCap) {
-            DailyCapSheet()
+            DailyCapSheet(onWay: onWay)
         }
         .task {
             if let shot = ScreenshotSupport.photoModeShot, shot != .recipe { shotMode = shot }
         }
+    }
+
+    /// „Von Hand eintragen“ als eigener Weg; `nil`, wenn das Blatt keine Wege ohne KI kennt.
+    private var manualAction: (() -> Void)? {
+        guard let onWay else { return nil }
+        return { onWay(.manual) }
     }
 
     /// Vor jedem KI-Aufruf: Premium und faire Tagesgrenze an der einen Stelle (`PremiumGate`), wie beim Teller-Foto.

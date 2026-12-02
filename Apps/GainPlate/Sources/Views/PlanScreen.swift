@@ -52,7 +52,8 @@ struct PlanScreen: View {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { reader.scrollTo(id, anchor: .top) }
                 }
             }
-            .tint(theme.accent)
+            // Links und Zeilen neutral; Orange nur an der einen Hauptaktion des Kopfs (Etappe 2).
+            .tint(Color.primary)
             .navigationTitle(T("tab.profile"))
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -65,7 +66,7 @@ struct PlanScreen: View {
                             Image(systemName: "gearshape")
                             Text(T("plan3.data.title"))
                         }
-                        .font(.subheadline.weight(.semibold))
+                        .font(GPText.section.font)
                     }
                     .accessibilityLabel(T("plan3.data.title"))
                     .accessibilityHint(T("plan3.data.purpose"))
@@ -109,9 +110,9 @@ struct PlanScreen: View {
     private func protectedHeadSection(_ plan: GainPlan) -> some View {
         Section {
             VStack(alignment: .leading, spacing: 12) {
-                Text(T("plan3.goal.group")).font(theme.font(.headline, weight: .semibold))
+                Text(T("plan3.goal.group")).font(GPText.section.font)
                 Text(PlanProtectionText.reason(Protection(plan: plan)))
-                    .font(.subheadline)
+                    .font(GPText.body.font)
                     .fixedSize(horizontal: false, vertical: true)
                 Button {
                     showHelp = true
@@ -178,14 +179,9 @@ struct PlanScreen: View {
         return Section {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text(T("plan3.goal.group")).font(theme.font(.headline, weight: .semibold))
+                    Text(T("plan3.goal.group")).font(GPText.section.font)
                     Spacer(minLength: 8)
-                    Text(state)
-                        .font(.footnote.weight(.semibold))
-                        .foregroundStyle(.secondary)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 4)
-                        .background(Color.secondary.opacity(0.12), in: Capsule())
+                    GPTag(text: state)
                 }
                 if numbers {
                     HStack(alignment: .top, spacing: 12) {
@@ -196,7 +192,7 @@ struct PlanScreen: View {
                 } else {
                     // Zahlenarm (V3): Ziel in Worten; im Schutzfall ohne Trend und ohne Wertung (`PlanPreviewRows`).
                     Text(T(wordsKey))
-                        .font(.subheadline)
+                        .font(GPText.body.font)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 mainAction(plan)
@@ -208,9 +204,9 @@ struct PlanScreen: View {
 
     private func headValue(_ title: String, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(title).font(.caption).foregroundStyle(.secondary)
+            Text(title).font(GPText.caption.font).foregroundStyle(.secondary)
             Text(value)
-                .font(.headline)
+                .font(GPText.section.font)
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
@@ -224,12 +220,12 @@ struct PlanScreen: View {
         let week = WeekBudget.week(of: .now, plan: plan)
         let days: [(date: Date, kcal: Double)] = week.days
         return VStack(alignment: .leading, spacing: 8) {
-            Text(T("plan3.head.week")).font(.subheadline.weight(.semibold))
+            Text(T("plan3.head.week")).font(GPText.section.font)
             Chart {
                 ForEach(Array(days.enumerated()), id: \.offset) { _, day in
                     let training: Bool = plan.isTrainingDay(day.date)
                     BarMark(x: .value("Tag", day.date, unit: .day), y: .value("kcal", day.kcal))
-                        .foregroundStyle(theme.accent.opacity(training ? 0.85 : 0.35))
+                        .foregroundStyle(GPNutrient.kcal.color.opacity(training ? 0.85 : 0.35))
                         .cornerRadius(4)
                 }
             }
@@ -241,14 +237,15 @@ struct PlanScreen: View {
             .chartYAxis(.hidden)
             .frame(height: 90)
             .accessibilityLabel(T("plan3.head.week.a11y", week.total.whole))
-            if !(plan.trainingWeekdays ?? []).isEmpty && (plan.trainingExtraKcal ?? 0) > 0 {
-                Text(T("plan3.head.week.training")).font(.caption).foregroundStyle(.secondary)
+            // Nur, wenn diese Woche wirklich dunklere Säulen hat (im Programm je Wochentag gibt es keinen Zuschlag).
+            if days.contains(where: { plan.isTrainingDay($0.date) }) {
+                Text(T("plan3.head.week.training")).font(GPText.caption.font).foregroundStyle(.secondary)
             }
             Button {
                 open(.dailyTargets)
             } label: {
                 Label(T("plan3.head.week.link"), systemImage: "arrow.right")
-                    .font(.subheadline.weight(.semibold))
+                    .font(GPText.section.font)
             }
             .buttonStyle(.borderless)
         }
@@ -268,21 +265,21 @@ struct PlanScreen: View {
         let dishes: [PlanDish] = index.map { week.days[$0].dishes } ?? []
         return Section {
             if dishes.isEmpty {
-                Text(T("plan3.today.none")).font(.subheadline).foregroundStyle(.secondary)
+                Text(T("plan3.today.none")).font(GPText.body.font).foregroundStyle(.secondary)
             } else {
                 ForEach(dishes) { dish in
                     LabeledContent(PlanText.slotTitle(dish.slot)) {
                         Text(PlanText.dishName(dish.id))
                             .multilineTextAlignment(.trailing)
                     }
-                    .font(.subheadline)
+                    .font(GPText.body.font)
                 }
             }
             Button {
                 open(.weekPlan)
             } label: {
                 Label(T("plan3.today.link"), systemImage: "arrow.right")
-                    .font(.subheadline.weight(.semibold))
+                    .font(GPText.section.font)
             }
             .buttonStyle(.borderless)
         } header: {
@@ -430,15 +427,15 @@ enum MealReminders {
         Reminders.cancel(ids)
         guard on else { return false }
         guard await Reminders.requestPermission() else { return false }
-        await Reminders.scheduleDaily(id: ids[0], hour: 13, minute: 0, title: "GainPlate",
+        await Reminders.scheduleDaily(id: ids[0], hour: 13, minute: 0, title: AppName.display,
                                       body: text(.lunch, plan: plan))
-        await Reminders.scheduleDaily(id: ids[1], hour: 19, minute: 30, title: "GainPlate",
+        await Reminders.scheduleDaily(id: ids[1], hour: 19, minute: 30, title: AppName.display,
                                       body: text(.dinner, plan: plan))
         return true
     }
 
     static func scheduleWeight(plan: GainPlan?) async {
-        await Reminders.scheduleWeekly(id: weightID, weekday: 2, hour: 8, title: "GainPlate",
+        await Reminders.scheduleWeekly(id: weightID, weekday: 2, hour: 8, title: AppName.display,
                                        body: text(.weight, plan: plan))
     }
 
@@ -483,10 +480,10 @@ struct WeekdayPicker: View {
                     Haptics.tick()
                 } label: {
                     Text(Calendar.current.veryShortWeekdaySymbols[day - 1])
-                        .font(.subheadline.weight(.semibold))
+                        .font(GPText.section.font)
                         .frame(maxWidth: .infinity, minHeight: 36)
-                        .background(on ? AnyShapeStyle(theme.accent) : AnyShapeStyle(theme.accent.opacity(0.1)), in: Circle())
-                        .foregroundStyle(on ? AnyShapeStyle(Color.white) : AnyShapeStyle(theme.accent))
+                        .background(on ? Color.primary : Color(uiColor: .tertiarySystemFill), in: Circle())
+                        .foregroundStyle(on ? Color(uiColor: .systemBackground) : Color.primary)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(Calendar.current.weekdaySymbols[day - 1])

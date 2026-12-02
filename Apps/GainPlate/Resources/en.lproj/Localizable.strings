@@ -640,7 +640,7 @@
 /* Ergebnis, Zustimmung, Abgleich (30.11.) */
 "kern.consent.who.title" = "Through our relay server to %@";
 "kern.consent.who.detail" = "Neither we nor the relay server store any of it. Under its terms, %@ does not use requests for training and may keep them briefly to detect abuse.";
-"kern.consent.details" = "Each estimate sends: the meal photo (at most 1280 pixels, without location or camera data) or your text (at most 200 characters) or, for a dish from a link, only the link address, rounded open kcal and protein, your optional description or correction, language and region, a fixed app key and a random device ID not linked to you (only to limit too many requests). Recipients: our relay server (Cloudflare, stores nothing), then the AI service. Purpose: this estimate only. Product and barcode search asks Open Food Facts separately, without photo and without device ID.";
+"kern.consent.details" = "Each estimate sends: the meal photo (at most 1280 pixels, without location or camera data) or your text (at most 200 characters) or, for a dish from a link, only the link address, rounded open kcal and protein, your optional description or correction, language and region, a fixed app key and a random device ID not linked to you (only to limit too many requests). Recipients: our relay server (Cloudflare, stores nothing), then the AI service. Purpose: this estimate only. Only if you have switched on the depth sensor (test), a plate photo also sends a short text about picture size and distance (e.g. “Bild zeigt ca. 38 × 29 cm, Kamera 41 cm entfernt”); the depth map itself is never sent. Product and barcode search asks Open Food Facts separately, without photo and without device ID.";
 "kern.consent.decline" = "No, log without photo";
 "kern.consent.fine" = "Without consent nothing is sent. You can still log: with search, barcode or your own numbers.";
 "kern.failure.notCounted" = "This attempt does not count as an estimate. After closing, log the meal right away by search or a kcal number; the time stays.";
@@ -651,6 +651,10 @@
 "weekly.basis" = "Period %1$@ to %2$@, %3$@ weigh-ins. The suggestion is based on the scale only. GainPlate does not know whether you ate your goal on those days.";
 "weekly.gaps" = "Too few days with entries for a suggestion.";
 "weekly.gaps.d" = "Usable days (meals logged, not marked as “not everything logged”): %1$@ of %2$@; GainPlate needs at least %3$@ for a suggestion. What was eaten on the other days is unknown. Your goal stays as it is.";
+"weekly.loss" = "No higher target this week";
+"weekly.loss.d" = "For several weeks the scale has shown about %@ kg less per week, although you want to gain or hold. So GainPlate will not raise your target on its own now. If you cannot explain the loss, please have it checked by a doctor.";
+"weekly.weighIns" = "Not enough weigh-ins yet";
+"weekly.weighIns.d" = "%@ weigh-ins are logged in the last four weeks. GainPlate needs at least %@ for a suggestion. Ideally weigh yourself once a week at the same time.";
 "chart.plan" = "Plan";
 "progress.chart.recent" = "Last 4 weeks: dots are your weigh-ins, the line is the smoothed trend.";
 "progress.chart.plan.d" = "Dashed: the plan as a straight line from start to goal. It is a calculation, not a forecast.";
@@ -2826,7 +2830,7 @@
 "own4.restore.notice.empty" = "Read in: backup without diary entries";
 "own4.data.intro" = "Your diary, your goals, weigh-ins and own dishes are kept on this iPhone. There are four ways out, each only when you act:";
 "own4.data.photo" = "Food photo or description for analysis";
-"own4.data.photo.d" = "Plate, menu, packages, recipe or a link to a dish (address only). Only after your consent, which is asked before the first send, whether you start with a photo or with describing.";
+"own4.data.photo.d" = "Plate, menu, packages, recipe or a link to a dish (address only). Only after your consent, which is asked before the first send, whether you start with a photo or with describing. With the depth sensor (test) switched on, a plate photo only adds a short text about picture size and distance; the depth map itself is never sent.";
 "own4.data.search" = "Product search and barcode";
 "own4.data.search.d" = "The search term or code goes to the product database (Open Food Facts), not your diary. If you correct a product's values, that is saved only here and not sent.";
 "own4.data.health" = "Apple Health";
@@ -2963,7 +2967,7 @@
 "dec5.page.profileName" = "Your name";
 "dec5.page.profileName.d" = "How GainPlate greets you on “Today”. Optional.";
 "dec5.page.logSettings" = "Logging";
-"dec5.page.logSettings.d" = "Which fields you see when logging.";
+"dec5.page.logSettings.d" = "Which fields you see when logging, plus photo test features.";
 "dec5.log.alcohol" = "Alcohol";
 "dec5.log.alcoholField" = "“Alcohol” field when logging";
 "dec5.log.alcoholShown" = "Show alcohol in the nutrient overview";
@@ -3055,12 +3059,17 @@
 
 /* Eine Zahl mit Circa-Hinweis (Entscheidung Niels 2.12.2026, Gegenprüfung G-15 Fassung d) */
 "one.ca" = "approx. %@";
+"today.kcalEaten" = "kcal";
+"one.ca.word" = "approx.";
 "one.kcal" = "approx. %@ kcal";
 "one.g" = "approx. %@ g";
 "one.protein" = "approx. %@ g protein";
-"one.hint" = "Approximate values: estimated from the photo, not weighed. Can be off by about a quarter to a third. You can adjust foods and grams.";
-"one.text.hint" = "Approximate values: estimated from your description, not weighed. Can be off by about a quarter to a third.";
+"one.hint" = "Approximate values: estimated from the photo, not weighed. Can be off by about a quarter to a third. For small portions the photo often estimates too high. You can adjust foods and grams.";
+"one.text.hint" = "Approximate values: estimated from your description, not weighed. Can be off by about a quarter to a third. For small portions the estimate is often too high.";
 "one.rough" = "Very rough estimate";
+"one.hint.small" = "Approximate values: estimated from the photo, not weighed. For small portions the photo often estimates too high. You can adjust foods and grams.";
+"one.text.hint.small" = "Approximate values: estimated from your description, not weighed. For small portions the estimate is often too high. If you know the amount, better enter it by hand.";
+"one.rough.amount" = "Enter amount yourself";
 /* gp2: review 2 Dec 2026 (approx. numbers without confidence level, protection case on entries) */
 "gp2.origin.photo" = "Photo estimate, logged";
 "gp2.origin.text" = "AI estimate from your description";
@@ -3187,3 +3196,46 @@
 "astra2.plan.protected.lowBMI" = "Your weight is clearly below the normal range right now. So GainPlate does not rate weight or pace here and does not suggest a new goal. Please talk about your goal with a doctor.";
 "astra2.plan.protected.ed" = "Because of what you said at the start, GainPlate does not rate weight or pace here and does not suggest a new goal. Please talk to your care team before changing your goal.";
 "astra2.shot.d.meal" = "Margherita pizza";
+
+/* Tiefensensor (Test), Entscheidung 2.12.2026: ab Werk aus (DepthSensor.swift) */
+"depth6.header" = "Depth sensor (test)";
+"depth6.toggle" = "Use depth sensor for plate photos";
+"depth6.footer" = "With the depth sensor on iPhones with LiDAR (Pro models from iPhone 12 Pro), the photo also measures distance and picture size to help estimate the portion. On other iPhones the switch changes nothing. Only a short text about size and distance is sent with the estimate; the depth map itself is never sent.";
+"depth6.default.off" = "Off by default, still in testing.";
+"depth6.default.on" = "On by default on iPhones with a depth sensor; you can turn it off here.";
+"dlog.title" = "Depth sensor test log";
+"dlog.footer" = "Test build only. Records for each plate photo the estimates with and without depth, plus the weight you weighed, plate size and iPhone model. No photos. Stays on this iPhone until you share the log yourself.";
+"dlog.empty" = "No plate photos in the log yet.";
+"dlog.weight" = "Weighed (g)";
+"dlog.withDepth" = "With depth";
+"dlog.withoutDepth" = "Without depth";
+"dlog.export" = "Share log (CSV)";
+"dlog.clear" = "Clear log";
+"dlog.components" = "Weighed parts, e.g. rice 180, chicken 140";
+"dlog.plate" = "Plate (cm)";
+"dlog.runs" = "%@ with depth, %@ without";
+"dlog.motif" = "Subject %@";
+"dlog.mode.d" = "Four estimates per plate photo: twice with depth, twice without. Costs four estimates instead of one and does not count toward the daily limit. Measures depth even when the switch above is off. Only for testing weighed plates.";
+"dlog.mode" = "Depth test mode";
+"depth6.idx.depthSensor" = "Depth sensor (test)";
+"depth6.idx.depthSensor.k" = "depth sensor LiDAR distance size portion test Pro";
+
+/* Robustness: small portions by tap, ways without AI on errors, daily limit and without access (Robustness.swift) */
+"rob.small.title" = "Less than it looks?";
+"rob.small.hint" = "Small plates are hard to judge from a photo. One tap adjusts the amount.";
+"rob.small.plate" = "Small plate (%@)";
+"rob.way.barcode" = "Scan barcode";
+"rob.way.search" = "Search foods";
+"rob.error.notCounted" = "Nothing was logged, and this attempt doesn't count toward the daily limit.";
+"rob.diary.share" = "How much did you eat?";
+"fb.question" = "Did the estimate fit?";
+"fb.good" = "It fit";
+"fb.bad" = "It did not fit";
+"fb.thanks.good" = "Thanks! Saved on this iPhone.";
+"fb.thanks.bad" = "Thanks! Saved on this iPhone. You can adjust foods and grams above.";
+"fb.summary.none" = "No feedback yet.";
+"fb.summary.title" = "%@: feedback on photo estimates (without dishes and photos)";
+"fb.summary.line" = "%@: %@ of %@ fit";
+"fb.summary.all" = "All";
+"fb.summary.small" = "Under 300 kcal";
+"fb.summary.large" = "From 300 kcal";

@@ -29,14 +29,36 @@ Stand 2026-11-29, am gebauten Stand 2ab76a46 (hebc7k) gegen den Code geprüft, s
 | Beschreibung zum Foto (freiwilliges Feld beim Fotografieren, z. B. „mit Butter gebraten“) als `description` | damit die KI Unsichtbares berücksichtigt | nur wenn der Nutzer vor dem Auswerten etwas einträgt | wie oben |
 | Ergänzung des Nutzers (Freitext aus „Stimmt was nicht?“) | damit die KI korrigiert | nur wenn der Nutzer etwas einträgt | wie oben |
 | Heute noch offene kcal und Eiweiß (gerundet) | nur für den Tipp, nicht für die Schätzung | bei jeder Auswertung des Tellers (nicht bei Speisekarte, Packungen, Rezept) | wie oben |
+| Bildgröße und Entfernung als kurzer Text `scene_size` (neu 2.12.2026, `Sources/DepthSensor.swift`), z. B. „Bild zeigt ca. 38 × 29 cm, Kamera 41 cm entfernt“; nie die Tiefenkarte selbst | genauerer Maßstab für die Portion (Vermittler: `sceneSizeText` in `proxy/src/recipes/gainplate.ts`) | nur wenn der Nutzer unter Plan › App und Daten › Eintragen den Schalter „Tiefensensor (Test)“ eingeschaltet hat (ab Werk aus), nur beim Teller-Foto (nicht Speisekarte, Packungen, Rezept, Text, Mediathek), nur auf iPhones mit LiDAR und nur bei verlässlicher Messung (`DepthReading.isReliable`) | wie oben |
 | Foto-Art `scan_kind` (`menu`, `products` oder `recipe`, neu 30.11., `Sources/PhotoModes.swift`); bei diesen drei Arten das Foto mit höchstens 2048 Pixeln (kleine Schrift), beim Rezept statt Foto auch ein Text (höchstens 600 Zeichen, `input = text`) | damit die KI eine Speisekarte, mehrere Packungen oder ein Rezept liest; gebucht wird nur, was der Nutzer einzeln bestätigt, ein Rezept wird vor dem Speichern geprüft | nur wenn der Nutzer unter „Foto/KI › Weitere Foto-Arten“ oder bei „Eigene Gerichte › Neu › Aus Foto oder Text“ auswertet; dieselbe Zustimmung wie beim Teller | wie oben |
 | Link zu einem Gericht (neu 2.12.2026, Entscheidung des Inhabers, `Sources/RecipeLink.swift`): nur die Adresse ohne den Teil nach „?“ und „#“ und ein kurzer Titel, falls mit eingefügt (zusammen höchstens 300 Zeichen), als `description`, dazu `scan_kind = recipe_link` und `input = text`; keine Tageswerte, kein Foto | Schätzung einer Portion aus dem Namen im Link (eine Zahl mit „ca.“); der Vermittler öffnet die Seite nicht und speichert nichts | nur wenn der Nutzer im Blatt „Schnell eintragen“ unter „Gericht aus Link“ auf Schätzen tippt; zählt wie eine Schätzung (Test/Premium, Tagesgrenze) | wie oben |
 | Tageswerte für die Uhr (neu 30.11., `Sources/WatchLink.swift`, `WatchShared/WatchSnapshot.swift`): heute gegessen mit „ca.“ (Entscheidung Niels 2.12.2026: eine Zahl mit Circa-Hinweis; die Spanne geht intern mit), Eiweiß, Tagesziel (nicht im Schutzfall), Namen, Uhrzeit und kcal der heutigen Einträge, bis zu 12 Favoriten (Name, kcal, Eiweiß), letzte eigene Wiegung (nicht bei Essstörung), gewählte Einheiten | damit die GainPlate-App auf der Apple Watch den Tag zeigt und eintragen kann | wenn sich die Werte ändern und nur, wenn eine gekoppelte Uhr mit der GainPlate-App da ist | nur an die eigene gekoppelte Apple Watch (WatchConnectivity von Apple, direkt zwischen iPhone und Uhr); kein Server, kein Vermittler, keine KI |
 | Suchbegriff (z. B. „Skyr“) oder Strichcode-Nummer, das Land als Filter (z. B. „en:germany“), dazu die App-Kennung „GainPlate/1.0 (iOS)“ | Nährwerte von der Packung nachschlagen | nur wenn der Nutzer im Blatt „Schnell eintragen“ sucht oder einen Strichcode scannt; kein Foto, keine Kennung des Geräts | direkt an Open Food Facts (gemeinnützige offene Datenbank, Frankreich); die Kamera liest den Strichcode auf dem iPhone |
 
-Nicht gesendet: Gewicht, Körpermaße, Körperfett, Zyklus-Tage, Schritte, Wasser, berichtigte Strichcode-Werte, Größe, Alter, Ziel, Tagebuch, Wochenplan, Einkaufsliste. Bewusst: die offenen kcal färben die Schätzung nicht, sie stehen nur im Tipp-Teil der Anweisung.
+KI-Dienst als Empfänger: heute nur OpenAI. Ein zweiter Dienst (geplant: Google Gemini für kleine Portionen, Entscheidung
+des Inhabers 2.12.2026, noch offen) wird an drei Stellen ergänzt: diese Tabelle (Spalte „An wen“), `GainPrivacy.aiServices`
+und die Texte in `GainPrivacy.keysNamingAIService` (DE und EN). `DepthTestLogTests` prüft, dass die Texte genau die Dienste
+der Liste nennen.
+
+Tiefensensor ab Werk (Entscheidung 2.12.2026, 16:16 UTC): `DepthSetting.defaultOnForDepthDevices` (heute `false`). Auf
+`true` gesetzt, nutzen iPhones mit LiDAR den Sensor ohne eigene Wahl; die Zeile `scene_size` oben gilt dann ab Werk auf
+diesen Geräten, und die Zustimmungstexte müssen „ab Werk an“ statt „eingeschaltet“ sagen.
+
+Testprotokoll Tiefensensor (nur TestFlight und Entwicklung, `Sources/DepthTestLog.swift`, Format mit dem Test-Strang
+abgestimmt): Mit dem Schalter „Testmodus Tiefe“ (ab Werk aus) schätzt die App je Teller-Foto viermal, zweimal mit und
+zweimal ohne `scene_size` (gleiches Foto, gleiche Daten wie oben, dazu der Schlüssel `test_run`, den der Vermittler
+nicht an die KI gibt). Gespeichert werden nur Zahlen und Texte (keine Fotos): Motiv-Nummer, Variante, Tiefen-Text,
+geschätzte Gramm und kcal, Rückfrage und Antwort, gewogene Gramm, Teller-cm, Bestandteile, iPhone-Modell. Bleibt auf dem
+iPhone, geht nur hinaus, wenn der Tester das CSV teilt; „Alle Daten löschen“ löscht es.
+
+Rückmeldung „Hat gepasst / Hat nicht gepasst“ (Entscheidung 2.12.2026, `Sources/EstimateFeedback.swift`): je Foto-Ergebnis
+ein Tipp, gespeichert nur auf dem iPhone (Datum, angezeigte ca.-Zahl, Rückfrage, Antwort; kein Gericht, kein Foto). Geht
+nirgends hin, solange nicht entschieden ist, wie (Vorschlag: Zusammenfassung, die der Nutzer selbst teilt).
+
+Nicht gesendet: Gewicht, Körpermaße, Körperfett, Zyklus-Tage, Schritte, Wasser, berichtigte Strichcode-Werte, die Tiefenkarte des Tiefensensors, Größe, Alter, Ziel, Tagebuch, Wochenplan, Einkaufsliste. Bewusst: die offenen kcal färben die Schätzung nicht, sie stehen nur im Tipp-Teil der Anweisung.
 
 Bleibt auf dem Gerät (neu 29.11.):
+- **Tiefenmessung (Tiefensensor, Test)** (neu 2.12.2026, `Sources/DepthSensor.swift`, Schalter `gain.depth.enabled`, ab Werk aus, kommt mit in die Sicherung): Der Kern misst beim Teller-Foto mit LiDAR die Entfernung (`DepthReading`, verkleinerte Tiefenkarte). Die Tiefenkarte wird nicht gespeichert und nie gesendet; gesendet wird nur der kurze Text `scene_size` (siehe Tabelle). „Alle Daten löschen“ schaltet den Sensor wieder aus.
 - **Berichtigte Strichcode-Werte** (neu 2.12.2026, `ProductCorrection.swift`, Modell `ProductCorrection`): eigene kcal und Nährwerte je 100 g zu einem Strichcode, nur SwiftData auf dem iPhone, mit Sicherung; nie gesendet, auch nicht an Open Food Facts. Beim nächsten Scan desselben Codes gelten sie, mit „Von dir berichtigt“ und „Werte der Datenbank nehmen“.
 - **Wasser und Schritte von Hand** (neu 2.12.2026, `Everyday.swift`): Gläser je Tag und Schritte je Tag in den App-Einstellungen („gain.water.*“, „gain.steps.*“), mit Sicherung; nie gesendet, nie in den Verbrauch gerechnet. Wasser, Trinkziel und Schrittziel ab Werk aus.
 - **Apple Health** (neu 30.11., `HealthSync.swift`, Profil → Körper → Apple Health): jede Art einzeln, ab Werk aus, Erlaubnis von Apple erst beim Einschalten. Kein Netz: HealthKit liegt auf dem iPhone; nichts davon geht an Vermittler oder KI.
@@ -60,7 +82,7 @@ Jede Stelle, an der Daten das iPhone verlassen, mit Fundstelle:
 | Weg | Fundstelle | Was genau | Im Datenblatt |
 | --- | --- | --- | --- |
 | Foto-Auswertung | `PhotoCore/AI/AnalysisClient.swift` `analyzeDetailed` (Körper `RequestBody`: app, locale, region, context, images) | Kopfzeilen Content-Type, X-App-Secret, X-Device-Id; höchstens 4 Bilder, GainPlate nutzt 1 (`extraShots` leer, `sendsFineDetail` aus → 1280 px, JPEG 0,72, `ImagePrep.uploadJPEG` ohne Metadaten) | ja |
-| Zusammenhang Foto | `Recipe.scanConfig` → `remaining_kcal`, `remaining_protein`; `ScanFlow.swift` → `description` (Feld zum Foto), `user_correction` („Stimmt was nicht?“), `user_question` (nur wenn die App Fragen anbietet; GainPlate ruft `ask` nicht auf) | genau diese Schlüssel | ja (Beschreibung zum Foto und App-Schlüssel heute ergänzt) |
+| Zusammenhang Foto | `Recipe.scanConfig` → `remaining_kcal`, `remaining_protein`, mit eingeschaltetem Tiefensensor (Test) dazu `scene_size` (`DepthSetting.context`, nur bei verlässlicher Messung); `ScanFlow.swift` → `description` (Feld zum Foto), `user_correction` („Stimmt was nicht?“), `user_question` (nur wenn die App Fragen anbietet; GainPlate ruft `ask` nicht auf) | genau diese Schlüssel | ja (Beschreibung zum Foto und App-Schlüssel heute ergänzt) |
 | Text-Schätzung | `TextEntrySection.estimate` → `analyze(text:)`: `input = text`, `description`, `remaining_kcal`, `remaining_protein`, kein Bild | höchstens 200 Zeichen | ja |
 | Weitere Foto-Arten (30.11.) | `Recipe.scanConfig(mode:)` und `RecipeImportView.estimate` → nur `scan_kind`, beim Text dazu `input = text` und `description`; Foto mit `sendsFineDetail` (2048 px) | keine Tageswerte, kein Gewicht, kein Ziel | ja (`DataSheetTests.testPhotoModesSendOnlyTheirKind`) |
 | Zustimmung | `AnalysisClient`: ohne Zustimmung wirft `consentMissing`, nichts geht hinaus; Text-Knopf „Einverstanden, schätzen“ erteilt sie ausdrücklich | — | ja |
