@@ -67,3 +67,4 @@
 | 2026-11-30 23:31 | Teller gainplate gainplate@2, gpt-6.2-astra (claude/project-thread-3eas0q) | 20 | 0.79 € |
 | 2026-12-01 00:21 | Teller gainplate gainplate@5, gpt-6.1-terra (claude/project-thread-3eas0q) | 120 | 0.76 € |
 | 2026-12-02 12:59 | Teller gainplate gainplate@7, gpt-6.1-terra (claude/project-thread-3eas0q) | 40 | 0.33 € |
+| 2026-12-02 13:48 | Teller gainplate gainplate@8, gpt-6.1-terra (claude/project-thread-3eas0q) | 120 | 1.06 € |
