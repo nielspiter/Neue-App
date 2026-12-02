@@ -134,12 +134,14 @@ jobs:
         env:
           APPS: ${{ needs.plan.outputs.apps }}
           AUSWAHL: ${{ inputs.auswahl }}
+          TEILE_OK: ${{ needs.shots.result }}
         run: |
           ls shots/*.png >/dev/null 2>&1 || { echo "::warning::Keine Fotos entstanden."; exit 0; }
           python3 -m venv "$RUNNER_TEMP/v" && "$RUNNER_TEMP/v/bin/pip" install -q pillow
           mkdir -p docs/screenshots
           # Alle Fotos neu: alte Bilder der App entfernen (falls Fotos weggefallen sind). Bei Auswahl nur ersetzen.
-          if [ -z "$AUSWAHL" ] || [ "$AUSWAHL" = "alle" ]; then
+          # Nur wenn alle Teile durchliefen; sonst nur ersetzen, damit keine Bilder verloren gehen.
+          if { [ -z "$AUSWAHL" ] || [ "$AUSWAHL" = "alle" ]; } && [ "$TEILE_OK" = "success" ]; then
             for app in $(echo "$APPS" | jq -r '.[]'); do rm -f "docs/screenshots/$app-"*.jpg; done
           fi
           "$RUNNER_TEMP/v/bin/python" - <<'PY'
