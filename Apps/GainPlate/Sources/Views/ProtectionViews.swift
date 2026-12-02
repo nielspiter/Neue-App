@@ -117,7 +117,7 @@ struct EDHelpPage: View {
                     VStack(spacing: 4) {
                         Button(T("prot4.end.button")) { askEnd = true }
                             .font(.footnote.weight(.semibold))
-                            .buttonStyle(.bordered)
+                            .buttonStyle(.bordered).tint(Color.primary)
                         Text(T("prot4.end.d"))
                             .font(.caption2)
                             .foregroundStyle(.secondary)

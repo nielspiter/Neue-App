@@ -4,8 +4,8 @@ import PhotoCore
 
 /// Rückmeldung zum Foto-Ergebnis (Entscheidung des Inhabers 2.12.2026, Fragebogen 3): unter jedem Ergebnis „Hat gepasst“
 /// oder „Hat nicht gepasst“, ein Tipp. Gespeichert wird nur auf dem iPhone: Datum, angezeigte ca.-Zahl, ob eine Frage
-/// offen war, und die Antwort. Kein Name des Gerichts, kein Foto. Nichts davon verlässt das iPhone von selbst; wie die
-/// Rückmeldung zu uns kommt, ist noch offen (Vorschlag: eine Zusammenfassung, die der Nutzer selbst teilt).
+/// offen war, und die Antwort. Kein Name des Gerichts, kein Foto. Nichts davon verlässt das iPhone von selbst; unter
+/// Hilfe › „Rückmeldungen zu Fotos teilen“ kann der Nutzer eine Zusammenfassung selbst teilen (Weg A).
 struct EstimateFeedbackEntry: Codable, Equatable {
     var date: Date
     var kcalShown: Double

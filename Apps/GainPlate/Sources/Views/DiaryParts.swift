@@ -429,7 +429,7 @@ struct DiaryTimelineView: View {
                 if !selecting && !meal.isDaySummary && DiaryMove.suggestsYesterday(meal.date) {
                     Button(T("diary.move.yesterdayShort")) { onYesterday(meal) }
                         .font(GPText.caption.font)
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.bordered).tint(Color.primary)
                         .controlSize(.mini)
                         .padding(.top, 2)
                 }

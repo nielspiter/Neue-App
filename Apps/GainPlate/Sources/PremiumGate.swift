@@ -324,7 +324,7 @@ struct PremiumExplainView: View {
                     Button(action: onManual) {
                         Text(T("pay5.manual")).frame(maxWidth: .infinity, minHeight: 44)
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.bordered).tint(Color.primary)
                 }
                 if let onWay {
                     NoEstimateWaysView(ways: [.barcode, .search], onWay: onWay)

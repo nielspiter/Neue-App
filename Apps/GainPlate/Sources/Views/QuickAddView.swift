@@ -927,7 +927,7 @@ struct LogScanTab: View {
                     Button(T("book4.cam.settings")) {
                         if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.bordered).tint(Color.primary)
                 }
                 .font(GPText.body.font)
             }

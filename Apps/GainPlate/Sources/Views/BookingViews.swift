@@ -217,7 +217,7 @@ struct CameraOffSheet: View {
                 } label: {
                     Text(T("book4.cam.settings")).frame(maxWidth: .infinity, minHeight: 44)
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.bordered).tint(Color.primary)
                 if let onLibrary {
                     Button {
                         dismiss()
@@ -225,7 +225,7 @@ struct CameraOffSheet: View {
                     } label: {
                         Text(T("book4.cam.library")).frame(maxWidth: .infinity, minHeight: 44)
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.bordered).tint(Color.primary)
                 }
                 Spacer(minLength: 0)
             }
@@ -278,7 +278,7 @@ struct PhotoLimitSheet: View {
                     } label: {
                         Text(T("book4.limit.subscription")).frame(maxWidth: .infinity, minHeight: 44)
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.bordered).tint(Color.primary)
                 }
                 Spacer(minLength: 0)
             }
@@ -539,13 +539,13 @@ struct PlannedOccurrenceRow: View {
                             .font(.subheadline)
                             .frame(minHeight: 36)
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.bordered).tint(Color.primary)
                 }
             } else if state == .skipped {
                 Button(action: onReopen) {
                     Text(T("book4.planned.reopen")).font(.subheadline)
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.bordered).tint(Color.primary)
             }
         }
         .padding(.vertical, 4)

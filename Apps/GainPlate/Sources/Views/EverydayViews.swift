@@ -50,7 +50,7 @@ struct WaterCard: View {
                             Image(systemName: "minus")
                                 .accessibilityLabel(T("alltag.water.remove"))
                         }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.bordered).tint(Color.primary)
                         .disabled(glasses == 0)
                     }
                 }
