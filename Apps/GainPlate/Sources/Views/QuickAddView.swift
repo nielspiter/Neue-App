@@ -43,6 +43,8 @@ enum LogTab: String, CaseIterable, Identifiable {
     static func initial(for start: QuickAddView.Start) -> LogTab {
         if let raw = UserDefaults.standard.string(forKey: "logTab"), let tab = LogTab(rawValue: raw) { return tab }
         if UserDefaults.standard.string(forKey: "scrollTo") == "dishes" { return .library }
+        // „Von Hand eintragen“ aus Tagesgrenze, Premium-Erklärung oder Fehler: gleich die eigenen Zahlen.
+        if start == .manual { return .quick }
         return start == .barcode ? .scan : .search
     }
 }
@@ -53,9 +55,10 @@ enum LogTab: String, CaseIterable, Identifiable {
 /// Gebucht wird nur über `Booking.commit` (Buchungsvertrag V1). Im Modus „für Planung auswählen“ bucht nichts:
 /// „Auswählen“ gibt die Wahl an den Planungs-Editor zurück.
 struct QuickAddView: View {
-    /// Womit das Blatt startet: alles, Suche mit Tastatur oder gleich die Strichcode-Kamera (Eingabefeld auf „Heute“).
+    /// Womit das Blatt startet: alles, Suche mit Tastatur, gleich die Strichcode-Kamera (Eingabefeld auf „Heute“) oder
+    /// die eigenen Zahlen (`manual`, Weg ohne KI nach Tagesgrenze, fehlendem Zugang oder Fehler, `NoEstimateWay`).
     enum Start: String, Identifiable {
-        case all, search, barcode
+        case all, search, barcode, manual
         var id: String { rawValue }
     }
 
@@ -346,12 +349,19 @@ struct QuickAddView: View {
         case .ai:
             LogAITab(date: date, remainingKcal: remainingKcal, remainingProtein: remainingProtein,
                      showsModes: !isPicking, onPhoto: startPhoto,
-                     onBook: { list, asPlate in insertConfirmed(list, asPlate: asPlate) }) { meal in insert(meal, close: true) }
+                     onBook: { list, asPlate in insertConfirmed(list, asPlate: asPlate) },
+                     onWay: { way in showWay(way) }) { meal in insert(meal, close: true) }
         case .quick:
             LogQuickTab(date: date) { meal in insert(meal, close: true) }
         case .library:
             LogLibraryTab(date: date) { meal, close in insert(meal, close: close) }
         }
+    }
+
+    /// Weg ohne KI (Tagesgrenze, kein Zugang, Fehler bei „Beschreiben“): im selben Blatt zum passenden Reiter.
+    private func showWay(_ way: NoEstimateWay) {
+        withAnimation(.easeInOut(duration: 0.2)) { tab = way.tab }
+        Haptics.tick()
     }
 
     /// Foto-Ablauf des Kerns: Blatt schließen, `RootView` öffnet danach die Kamera mit Tag und Platz dieses Entwurfs.
@@ -1016,6 +1026,8 @@ struct LogAITab: View {
     let onPhoto: () -> Void
     /// Bestätigte Treffer und ob sie eine Mahlzeit bilden.
     let onBook: ([Meal], Bool) -> Void
+    /// Wege ohne KI (von Hand, Strichcode, Suche), wenn keine Schätzung möglich ist.
+    var onWay: ((NoEstimateWay) -> Void)? = nil
     let onAdd: (Meal) -> Void
 
     var body: some View {
@@ -1039,13 +1051,14 @@ struct LogAITab: View {
                 Text(T("log.ai.photoTitle"))
             }
             if showsModes {
-                PhotoModeSection(date: date, onBook: onBook)
+                PhotoModeSection(date: date, onBook: onBook, onWay: onWay)
             }
-            TextEntrySection(remainingKcal: remainingKcal, remainingProtein: remainingProtein) { analysis, text in
+            TextEntrySection(remainingKcal: remainingKcal, remainingProtein: remainingProtein, onWay: onWay) { analysis, text in
                 addEstimate(analysis, text: text)
             }
             // Gericht aus Link (Entscheidung 2.12.2026): eine Portion, geschätzt aus dem Namen des Links, mit „ca.“.
-            TextEntrySection(remainingKcal: remainingKcal, remainingProtein: remainingProtein, link: true) { analysis, text in
+            TextEntrySection(remainingKcal: remainingKcal, remainingProtein: remainingProtein, link: true,
+                             onWay: onWay) { analysis, text in
                 addEstimate(analysis, text: text)
             }
         }

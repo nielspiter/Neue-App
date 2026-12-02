@@ -430,15 +430,15 @@ enum MealReminders {
         Reminders.cancel(ids)
         guard on else { return false }
         guard await Reminders.requestPermission() else { return false }
-        await Reminders.scheduleDaily(id: ids[0], hour: 13, minute: 0, title: "GainPlate",
+        await Reminders.scheduleDaily(id: ids[0], hour: 13, minute: 0, title: AppName.display,
                                       body: text(.lunch, plan: plan))
-        await Reminders.scheduleDaily(id: ids[1], hour: 19, minute: 30, title: "GainPlate",
+        await Reminders.scheduleDaily(id: ids[1], hour: 19, minute: 30, title: AppName.display,
                                       body: text(.dinner, plan: plan))
         return true
     }
 
     static func scheduleWeight(plan: GainPlan?) async {
-        await Reminders.scheduleWeekly(id: weightID, weekday: 2, hour: 8, title: "GainPlate",
+        await Reminders.scheduleWeekly(id: weightID, weekday: 2, hour: 8, title: AppName.display,
                                        body: text(.weight, plan: plan))
     }
 

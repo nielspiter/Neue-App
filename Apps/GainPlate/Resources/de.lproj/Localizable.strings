@@ -640,7 +640,7 @@
 /* Ergebnis, Zustimmung, Abgleich (30.11.) */
 "kern.consent.who.title" = "Über unseren Vermittler an %@";
 "kern.consent.who.detail" = "Wir und der Vermittler speichern nichts davon. Nach seinen Bedingungen nutzt %@ Anfragen nicht zum Training und kann sie kurz vorhalten, um Missbrauch zu erkennen.";
-"kern.consent.details" = "Pro Schätzung gehen hinaus: das Essensfoto (höchstens 1280 Pixel, ohne Ort und Kameradaten) oder dein Text (höchstens 200 Zeichen) oder beim Gericht aus Link nur die Adresse des Links, gerundete offene kcal und Eiweiß, deine freiwillige Beschreibung oder Ergänzung, Sprache und Region, ein fester App-Schlüssel und eine zufällige Geräte-Kennung ohne Bezug zu deiner Person (nur gegen zu viele Anfragen). Empfänger: unser Vermittler (Cloudflare, speichert nichts), dann der KI-Dienst. Zweck: nur diese Schätzung. Die Suche nach Produkten und Strichcodes fragt getrennt Open Food Facts, ohne Foto und ohne Geräte-Kennung.";
+"kern.consent.details" = "Pro Schätzung gehen hinaus: das Essensfoto (höchstens 1280 Pixel, ohne Ort und Kameradaten) oder dein Text (höchstens 200 Zeichen) oder beim Gericht aus Link nur die Adresse des Links, gerundete offene kcal und Eiweiß, deine freiwillige Beschreibung oder Ergänzung, Sprache und Region, ein fester App-Schlüssel und eine zufällige Geräte-Kennung ohne Bezug zu deiner Person (nur gegen zu viele Anfragen). Empfänger: unser Vermittler (Cloudflare, speichert nichts), dann der KI-Dienst. Zweck: nur diese Schätzung. Nur wenn du den Tiefensensor (Test) eingeschaltet hast, geht beim Teller-Foto zusätzlich ein kurzer Text zu Bildgröße und Entfernung mit (z. B. „Bild zeigt ca. 38 × 29 cm, Kamera 41 cm entfernt“); die Tiefendaten selbst bleiben auf dem iPhone. Die Suche nach Produkten und Strichcodes fragt getrennt Open Food Facts, ohne Foto und ohne Geräte-Kennung.";
 "kern.consent.decline" = "Nein, ohne Foto eintragen";
 "kern.consent.fine" = "Ohne Zustimmung geht nichts hinaus. Eintragen kannst du trotzdem: mit Suche, Strichcode oder eigenen Zahlen.";
 "kern.failure.notCounted" = "Dieser Versuch zählt nicht als Schätzung. Nach dem Schließen trägst du die Mahlzeit direkt per Suche oder kcal-Zahl ein, die Uhrzeit bleibt.";
@@ -2826,7 +2826,7 @@
 "own4.restore.notice.empty" = "Eingelesen: Sicherung ohne Tagebuch-Einträge";
 "own4.data.intro" = "Dein Tagebuch, deine Ziele, Wiegungen und eigenen Gerichte werden auf diesem iPhone geführt. Es gibt vier Wege nach außen, jeder nur auf deine Handlung:";
 "own4.data.photo" = "Essensfoto oder Beschreibung zur Auswertung";
-"own4.data.photo.d" = "Teller, Speisekarte, Packungen, Rezept oder ein Link zu einem Gericht (nur die Adresse). Erst nach deiner Zustimmung, die vor dem ersten Senden gefragt wird, egal ob du mit Foto oder mit Beschreiben beginnst.";
+"own4.data.photo.d" = "Teller, Speisekarte, Packungen, Rezept oder ein Link zu einem Gericht (nur die Adresse). Erst nach deiner Zustimmung, die vor dem ersten Senden gefragt wird, egal ob du mit Foto oder mit Beschreiben beginnst. Mit eingeschaltetem Tiefensensor (Test) geht beim Teller-Foto nur ein kurzer Text zu Bildgröße und Entfernung mit; die Tiefendaten bleiben auf dem iPhone.";
 "own4.data.search" = "Produktsuche und Strichcode";
 "own4.data.search.d" = "Der Suchbegriff bzw. Code geht an die Produktdatenbank (Open Food Facts), nicht dein Tagebuch. Wenn du Werte eines Produkts berichtigst, wird das nur hier gespeichert und nicht gesendet.";
 "own4.data.health" = "Apple Health";
@@ -2963,7 +2963,7 @@
 "dec5.page.profileName" = "Dein Name";
 "dec5.page.profileName.d" = "Wie GainPlate dich auf „Heute“ anspricht. Freiwillig.";
 "dec5.page.logSettings" = "Eintragen";
-"dec5.page.logSettings.d" = "Welche Felder du beim Eintragen siehst.";
+"dec5.page.logSettings.d" = "Welche Felder du beim Eintragen siehst, dazu Test-Funktionen fürs Foto.";
 "dec5.log.alcohol" = "Alkohol";
 "dec5.log.alcoholField" = "Feld „Alkohol“ beim Eintragen";
 "dec5.log.alcoholShown" = "Alkohol in der Nährstoff-Übersicht zeigen";
@@ -3187,3 +3187,19 @@
 "astra2.plan.protected.lowBMI" = "Dein Gewicht liegt gerade deutlich unter dem Normalbereich. Darum bewertet GainPlate hier weder Gewicht noch Tempo und schlägt kein neues Ziel vor. Bitte besprich dein Ziel mit einer Ärztin oder einem Arzt.";
 "astra2.plan.protected.ed" = "Wegen deiner Angaben beim Start bewertet GainPlate hier weder Gewicht noch Tempo und schlägt kein neues Ziel vor. Änderungen am Ziel sprich bitte vorher mit deinem Behandlungsteam ab.";
 "astra2.shot.d.meal" = "Pizza Margherita";
+
+/* Tiefensensor (Test), Entscheidung 2.12.2026: ab Werk aus (DepthSensor.swift) */
+"depth6.header" = "Tiefensensor (Test)";
+"depth6.toggle" = "Tiefensensor beim Teller-Foto nutzen";
+"depth6.footer" = "Mit dem Tiefensensor misst auf iPhones mit LiDAR (Pro-Modelle ab iPhone 12 Pro) das Foto auch Entfernung und Bildgröße, als Hilfe für die Schätzung der Portion. Auf anderen iPhones ändert der Schalter nichts. Mit der Auswertung geht nur ein kurzer Text zu Größe und Entfernung mit; die Tiefendaten bleiben auf dem iPhone. Ab Werk aus, noch im Test.";
+"depth6.idx.depthSensor" = "Tiefensensor (Test)";
+"depth6.idx.depthSensor.k" = "Tiefensensor LiDAR Entfernung Größe Portion Test Pro";
+
+/* Robustheit: kleine Portionen per Tipp, Wege ohne KI bei Fehler, Tagesgrenze und ohne Zugang (Robustness.swift) */
+"rob.small.title" = "Weniger als gedacht?";
+"rob.small.hint" = "Kleine Teller sind auf Fotos schwer zu schätzen. Ein Tipp passt die Menge an.";
+"rob.small.plate" = "Kleiner Teller (%@)";
+"rob.way.barcode" = "Strichcode scannen";
+"rob.way.search" = "Lebensmittel suchen";
+"rob.error.notCounted" = "Nichts wurde eingetragen, und der Versuch zählt nicht zur Tagesgrenze.";
+"rob.diary.share" = "Wie viel gegessen?";

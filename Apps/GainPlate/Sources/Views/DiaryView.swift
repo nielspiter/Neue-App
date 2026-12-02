@@ -522,6 +522,16 @@ struct DiaryView: View {
                 if !meal.isDaySummary {
                     // „Heute wieder“: Kopie für heute mit wählbarer Menge; das Original bleibt.
                     Button { repeating = meal } label: { Label(T("plan3.repeat"), systemImage: "arrow.counterclockwise") }
+                    // Menge vom servierten Teller direkt ändern (Alles, ¾, Hälfte, ¼): Werte, Platz- und Tagessumme,
+                    // „Heute“ und Wochenblick rechnen mit, die erledigte Planzeile bleibt erledigt.
+                    Menu {
+                        ForEach(ServedShare.choices, id: \.self) { value in
+                            Button(ServedShare.title(value)) { setShare(value, of: meal) }
+                                .disabled(abs(ServedShare.nearest(meal.servedShare) - value) < 0.001)
+                        }
+                    } label: {
+                        Label(T("rob.diary.share"), systemImage: "chart.pie")
+                    }
                     Button { copy([meal]) } label: { Label(T("plan3.copy"), systemImage: "doc.on.doc") }
                     Button { startSelecting(with: meal) } label: { Label(T("plan3.select"), systemImage: "checkmark.circle") }
                     Button { moving = meal } label: { Label(T("diary.move"), systemImage: "clock.arrow.circlepath") }
@@ -679,6 +689,13 @@ struct DiaryView: View {
 
     private func moveToYesterday(_ meal: Meal) {
         withAnimation(.snappy) { meal.date = DiaryMove.toYesterday(meal.date) }
+        try? context.save()
+        Haptics.success()
+    }
+
+    /// Anteil vom servierten Teller aus dem Menü der Zeile: gleiche Rechnung wie in der Einzelansicht (`ServedShare`).
+    private func setShare(_ share: Double, of meal: Meal) {
+        withAnimation(.snappy) { ServedShare.apply(share, to: meal) }
         try? context.save()
         Haptics.success()
     }

@@ -16,3 +16,11 @@ extension Double {
     /// Eine Nachkommastelle, z. B. "72,5".
     var oneDecimal: String { formatted(.number.precision(.fractionLength(0...1))) }
 }
+
+/// Sichtbarer App-Name aus der Info.plist (`CFBundleDisplayName`), damit ein neuer Name nur an einer Stelle steht
+/// (`tools/anzeigename.py`). Kennungen, Abo-IDs und Schlüssel behalten „gainplate“.
+enum AppName {
+    static var display: String {
+        (Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String) ?? "GainPlate"
+    }
+}
