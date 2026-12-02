@@ -74,3 +74,8 @@
 | 2026-12-02 13:52 | Teller gainplate unbekannt, anthropic/claude-haiku-5.5 (claude/project-thread-3eas0q) | 20 | 0.20 € |
 | 2026-12-02 13:52 | Teller gainplate unbekannt, google/gemma-4-31b-it:free (claude/project-thread-3eas0q) | 20 | 0.20 € |
 | 2026-12-02 13:57 | Teller gainplate gainplate@7, qwen/qwen3-vl-30b-a3b-instruct (claude/project-thread-3eas0q) | 20 | 0.02 € |
+| 2026-12-02 13:59 | Teller gainplate gainplate@7, anthropic/claude-haiku-5.5 (claude/project-thread-3eas0q) | 20 | 0.03 € |
+| 2026-12-02 13:59 | Teller gainplate gainplate@7, google/gemini-3.1-flash-lite (claude/project-thread-3eas0q) | 20 | 0.04 € |
+| 2026-12-02 13:59 | Teller gainplate gainplate@7, google/gemini-3-flash-preview (claude/project-thread-3eas0q) | 20 | 0.07 € |
+| 2026-12-02 14:00 | Teller gainplate gainplate@7, meta-llama/llama-4-maverick (claude/project-thread-3eas0q) | 20 | 0.03 € |
+| 2026-12-02 14:05 | Teller gainplate gainplate@7, google/gemma-4-31b-it:free (claude/project-thread-3eas0q) | 20 | 0.00 € |

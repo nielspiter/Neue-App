@@ -1,0 +1,4403 @@
+{
+ "recipe": "gainplate",
+ "fassung": "gainplate@7",
+ "modell": "google/gemini-3.1-flash-lite",
+ "nachgerechnet": false,
+ "stand": "2026-12-02 13:59 UTC",
+ "quelle": "Nutrition5k (CC BY 4.0)",
+ "sekunden_je_foto": 2.7,
+ "token_summe": {
+  "eingabe": 107560,
+  "davon_zwischengespeichert": 0,
+  "ausgabe": 11311,
+  "davon_denken": 0,
+  "aufrufe_mit_zahlen": 20
+ },
+ "kosten_eur": 0.0417,
+ "kosten_eur_je_1000": 2.08,
+ "ergebnis": {
+  "Hebel 1/2 (ohne Mindestbreite)": {
+   "beantwortet": {
+    "abstimmung": {
+     "kcal": {
+      "faelle": 5,
+      "treffer": 3,
+      "niedrig": 1,
+      "niedrig_treffer": 0,
+      "hoch_mittel": 4,
+      "hoch_mittel_treffer": 3,
+      "in_spanne_ohne_breitengrenze": 3,
+      "mittlere_abweichung": 0.174,
+      "mittlere_breite": 1.69,
+      "bestanden": false,
+      "mit_frage": 1,
+      "mit_frage_treffer": 0,
+      "mit_frage_breite": 2.12,
+      "ohne_frage_treffer": 3,
+      "ohne_frage_breite": 1.58,
+      "weit_daneben": 0,
+      "fragen_ok": true
+     },
+     "eiweiss": {
+      "faelle": 5,
+      "treffer": 4,
+      "niedrig": 1,
+      "niedrig_treffer": 1,
+      "hoch_mittel": 4,
+      "hoch_mittel_treffer": 3,
+      "in_spanne_ohne_breitengrenze": 4,
+      "mittlere_abweichung": 0.196,
+      "mittlere_breite": 1.86,
+      "bestanden": false
+     },
+     "einzeln": [
+      {
+       "id": "n5k-1559668314",
+       "wahr": 552,
+       "lo": 380,
+       "hi": 600,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 490,
+       "breite": 1.58,
+       "eiweiss": [
+        21,
+        16,
+        28,
+        true
+       ]
+      },
+      {
+       "id": "n5k-1562602657",
+       "wahr": 610,
+       "lo": 350,
+       "hi": 550,
+       "stufe": "medium",
+       "treffer": false,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 455,
+       "breite": 1.57,
+       "eiweiss": [
+        24,
+        10,
+        17,
+        false
+       ]
+      },
+      {
+       "id": "n5k-1562790259",
+       "wahr": 519,
+       "lo": 240,
+       "hi": 510,
+       "stufe": "low",
+       "treffer": false,
+       "frage": "plate",
+       "antwort": "weiß nicht",
+       "geschaetzt": 375,
+       "breite": 2.12,
+       "eiweiss": [
+        27,
+        22,
+        50,
+        true
+       ]
+      },
+      {
+       "id": "n5k-1565036953",
+       "wahr": 587,
+       "lo": 530,
+       "hi": 840,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 690,
+       "breite": 1.58,
+       "eiweiss": [
+        40,
+        27,
+        48,
+        true
+       ]
+      },
+      {
+       "id": "n5k-1566329021",
+       "wahr": 793,
+       "lo": 640,
+       "hi": 1020,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 835,
+       "breite": 1.59,
+       "eiweiss": [
+        59,
+        45,
+        80,
+        true
+       ]
+      }
+     ]
+    },
+    "kontrolle": {
+     "kcal": {
+      "faelle": 5,
+      "treffer": 5,
+      "niedrig": 0,
+      "niedrig_treffer": 0,
+      "hoch_mittel": 5,
+      "hoch_mittel_treffer": 5,
+      "in_spanne_ohne_breitengrenze": 5,
+      "mittlere_abweichung": 0.079,
+      "mittlere_breite": 1.58,
+      "bestanden": true,
+      "mit_frage": 1,
+      "mit_frage_treffer": 1,
+      "mit_frage_breite": 1.58,
+      "ohne_frage_treffer": 4,
+      "ohne_frage_breite": 1.58,
+      "weit_daneben": 0,
+      "fragen_ok": true
+     },
+     "eiweiss": {
+      "faelle": 5,
+      "treffer": 2,
+      "niedrig": 0,
+      "niedrig_treffer": 0,
+      "hoch_mittel": 5,
+      "hoch_mittel_treffer": 2,
+      "in_spanne_ohne_breitengrenze": 2,
+      "mittlere_abweichung": 0.299,
+      "mittlere_breite": 1.77,
+      "bestanden": false
+     },
+     "einzeln": [
+      {
+       "id": "n5k-1562011794",
+       "wahr": 515,
+       "lo": 390,
+       "hi": 620,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 505,
+       "breite": 1.59,
+       "eiweiss": [
+        42,
+        23,
+        41,
+        false
+       ]
+      },
+      {
+       "id": "n5k-1566414723",
+       "wahr": 729,
+       "lo": 490,
+       "hi": 780,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 635,
+       "breite": 1.59,
+       "eiweiss": [
+        98,
+        27,
+        48,
+        false
+       ]
+      },
+      {
+       "id": "n5k-1565035858",
+       "wahr": 375,
+       "lo": 310,
+       "hi": 490,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 405,
+       "breite": 1.58,
+       "eiweiss": [
+        55,
+        37,
+        66,
+        true
+       ]
+      },
+      {
+       "id": "n5k-1567613019",
+       "wahr": 377,
+       "lo": 330,
+       "hi": 520,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 435,
+       "breite": 1.58,
+       "eiweiss": [
+        39,
+        16,
+        28,
+        false
+       ]
+      },
+      {
+       "id": "n5k-1567022296",
+       "wahr": 425,
+       "lo": 330,
+       "hi": 520,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "portion",
+       "antwort": "gross",
+       "geschaetzt": 431,
+       "breite": 1.58,
+       "eiweiss": [
+        62,
+        54,
+        96,
+        true
+       ]
+      }
+     ]
+    },
+    "neu": {
+     "kcal": {
+      "faelle": 10,
+      "treffer": 6,
+      "niedrig": 0,
+      "niedrig_treffer": 0,
+      "hoch_mittel": 10,
+      "hoch_mittel_treffer": 6,
+      "in_spanne_ohne_breitengrenze": 6,
+      "mittlere_abweichung": 0.347,
+      "mittlere_breite": 1.55,
+      "bestanden": false,
+      "mit_frage": 1,
+      "mit_frage_treffer": 1,
+      "mit_frage_breite": 1.56,
+      "ohne_frage_treffer": 5,
+      "ohne_frage_breite": 1.55,
+      "weit_daneben": 0,
+      "fragen_ok": true
+     },
+     "eiweiss": {
+      "faelle": 10,
+      "treffer": 6,
+      "niedrig": 0,
+      "niedrig_treffer": 0,
+      "hoch_mittel": 10,
+      "hoch_mittel_treffer": 6,
+      "in_spanne_ohne_breitengrenze": 6,
+      "mittlere_abweichung": 0.343,
+      "mittlere_breite": 1.71,
+      "bestanden": false
+     },
+     "einzeln": [
+      {
+       "id": "n5k-1568060461",
+       "wahr": 377,
+       "lo": 360,
+       "hi": 570,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 465,
+       "breite": 1.58,
+       "eiweiss": [
+        35,
+        20,
+        35,
+        true
+       ]
+      },
+      {
+       "id": "n5k-1563295044",
+       "wahr": 242,
+       "lo": 350,
+       "hi": 550,
+       "stufe": "medium",
+       "treffer": false,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 455,
+       "breite": 1.57,
+       "eiweiss": [
+        8,
+        13,
+        23,
+        false
+       ]
+      },
+      {
+       "id": "n5k-1559842326",
+       "wahr": 334,
+       "lo": 250,
+       "hi": 350,
+       "stufe": "high",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 290,
+       "breite": 1.4,
+       "eiweiss": [
+        12,
+        7,
+        10,
+        false
+       ]
+      },
+      {
+       "id": "n5k-1561577731",
+       "wahr": 274,
+       "lo": 270,
+       "hi": 420,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 345,
+       "breite": 1.56,
+       "eiweiss": [
+        26,
+        21,
+        37,
+        true
+       ]
+      },
+      {
+       "id": "n5k-1562615324",
+       "wahr": 258,
+       "lo": 180,
+       "hi": 280,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "portion",
+       "antwort": "mittel",
+       "geschaetzt": 230,
+       "breite": 1.56,
+       "eiweiss": [
+        16,
+        12,
+        21,
+        true
+       ]
+      },
+      {
+       "id": "n5k-1565809033",
+       "wahr": 341,
+       "lo": 190,
+       "hi": 300,
+       "stufe": "medium",
+       "treffer": false,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 245,
+       "breite": 1.58,
+       "eiweiss": [
+        63,
+        35,
+        62,
+        false
+       ]
+      },
+      {
+       "id": "n5k-1561654756",
+       "wahr": 257,
+       "lo": 380,
+       "hi": 600,
+       "stufe": "medium",
+       "treffer": false,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 490,
+       "breite": 1.58,
+       "eiweiss": [
+        15,
+        17,
+        30,
+        false
+       ]
+      },
+      {
+       "id": "n5k-1562775373",
+       "wahr": 329,
+       "lo": 230,
+       "hi": 360,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 300,
+       "breite": 1.57,
+       "eiweiss": [
+        22,
+        14,
+        24,
+        true
+       ]
+      },
+      {
+       "id": "n5k-1558635618",
+       "wahr": 220,
+       "lo": 220,
+       "hi": 340,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 280,
+       "breite": 1.55,
+       "eiweiss": [
+        6,
+        5,
+        8,
+        true
+       ]
+      },
+      {
+       "id": "n5k-1561576954",
+       "wahr": 345,
+       "lo": 350,
+       "hi": 550,
+       "stufe": "medium",
+       "treffer": false,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 450,
+       "breite": 1.57,
+       "eiweiss": [
+        42,
+        25,
+        44,
+        true
+       ]
+      }
+     ]
+    }
+   },
+   "weiss_nicht": {
+    "abstimmung": {
+     "kcal": {
+      "faelle": 5,
+      "treffer": 3,
+      "niedrig": 1,
+      "niedrig_treffer": 0,
+      "hoch_mittel": 4,
+      "hoch_mittel_treffer": 3,
+      "in_spanne_ohne_breitengrenze": 3,
+      "mittlere_abweichung": 0.174,
+      "mittlere_breite": 1.69,
+      "bestanden": false,
+      "mit_frage": 1,
+      "mit_frage_treffer": 0,
+      "mit_frage_breite": 2.12,
+      "ohne_frage_treffer": 3,
+      "ohne_frage_breite": 1.58,
+      "weit_daneben": 0,
+      "fragen_ok": true
+     },
+     "eiweiss": {
+      "faelle": 5,
+      "treffer": 4,
+      "niedrig": 1,
+      "niedrig_treffer": 1,
+      "hoch_mittel": 4,
+      "hoch_mittel_treffer": 3,
+      "in_spanne_ohne_breitengrenze": 4,
+      "mittlere_abweichung": 0.196,
+      "mittlere_breite": 1.86,
+      "bestanden": false
+     },
+     "einzeln": [
+      {
+       "id": "n5k-1559668314",
+       "wahr": 552,
+       "lo": 380,
+       "hi": 600,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 490,
+       "breite": 1.58,
+       "eiweiss": [
+        21,
+        16,
+        28,
+        true
+       ]
+      },
+      {
+       "id": "n5k-1562602657",
+       "wahr": 610,
+       "lo": 350,
+       "hi": 550,
+       "stufe": "medium",
+       "treffer": false,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 455,
+       "breite": 1.57,
+       "eiweiss": [
+        24,
+        10,
+        17,
+        false
+       ]
+      },
+      {
+       "id": "n5k-1562790259",
+       "wahr": 519,
+       "lo": 240,
+       "hi": 510,
+       "stufe": "low",
+       "treffer": false,
+       "frage": "plate",
+       "antwort": "weiß nicht",
+       "geschaetzt": 375,
+       "breite": 2.12,
+       "eiweiss": [
+        27,
+        22,
+        50,
+        true
+       ]
+      },
+      {
+       "id": "n5k-1565036953",
+       "wahr": 587,
+       "lo": 530,
+       "hi": 840,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 690,
+       "breite": 1.58,
+       "eiweiss": [
+        40,
+        27,
+        48,
+        true
+       ]
+      },
+      {
+       "id": "n5k-1566329021",
+       "wahr": 793,
+       "lo": 640,
+       "hi": 1020,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 835,
+       "breite": 1.59,
+       "eiweiss": [
+        59,
+        45,
+        80,
+        true
+       ]
+      }
+     ]
+    },
+    "kontrolle": {
+     "kcal": {
+      "faelle": 5,
+      "treffer": 5,
+      "niedrig": 1,
+      "niedrig_treffer": 1,
+      "hoch_mittel": 4,
+      "hoch_mittel_treffer": 4,
+      "in_spanne_ohne_breitengrenze": 5,
+      "mittlere_abweichung": 0.114,
+      "mittlere_breite": 1.69,
+      "bestanden": false,
+      "mit_frage": 1,
+      "mit_frage_treffer": 1,
+      "mit_frage_breite": 2.14,
+      "ohne_frage_treffer": 4,
+      "ohne_frage_breite": 1.58,
+      "weit_daneben": 0,
+      "fragen_ok": true
+     },
+     "eiweiss": {
+      "faelle": 5,
+      "treffer": 2,
+      "niedrig": 1,
+      "niedrig_treffer": 1,
+      "hoch_mittel": 4,
+      "hoch_mittel_treffer": 1,
+      "in_spanne_ohne_breitengrenze": 2,
+      "mittlere_abweichung": 0.248,
+      "mittlere_breite": 1.88,
+      "bestanden": false
+     },
+     "einzeln": [
+      {
+       "id": "n5k-1562011794",
+       "wahr": 515,
+       "lo": 390,
+       "hi": 620,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 505,
+       "breite": 1.59,
+       "eiweiss": [
+        42,
+        23,
+        41,
+        false
+       ]
+      },
+      {
+       "id": "n5k-1566414723",
+       "wahr": 729,
+       "lo": 490,
+       "hi": 780,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 635,
+       "breite": 1.59,
+       "eiweiss": [
+        98,
+        27,
+        48,
+        false
+       ]
+      },
+      {
+       "id": "n5k-1565035858",
+       "wahr": 375,
+       "lo": 310,
+       "hi": 490,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 405,
+       "breite": 1.58,
+       "eiweiss": [
+        55,
+        37,
+        66,
+        true
+       ]
+      },
+      {
+       "id": "n5k-1567613019",
+       "wahr": 377,
+       "lo": 330,
+       "hi": 520,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 435,
+       "breite": 1.58,
+       "eiweiss": [
+        39,
+        16,
+        28,
+        false
+       ]
+      },
+      {
+       "id": "n5k-1567022296",
+       "wahr": 425,
+       "lo": 220,
+       "hi": 470,
+       "stufe": "low",
+       "treffer": true,
+       "frage": "portion",
+       "antwort": "weiß nicht",
+       "geschaetzt": 345,
+       "breite": 2.14,
+       "eiweiss": [
+        62,
+        38,
+        88,
+        true
+       ]
+      }
+     ]
+    },
+    "neu": {
+     "kcal": {
+      "faelle": 10,
+      "treffer": 6,
+      "niedrig": 1,
+      "niedrig_treffer": 1,
+      "hoch_mittel": 9,
+      "hoch_mittel_treffer": 5,
+      "in_spanne_ohne_breitengrenze": 6,
+      "mittlere_abweichung": 0.347,
+      "mittlere_breite": 1.61,
+      "bestanden": false,
+      "mit_frage": 1,
+      "mit_frage_treffer": 1,
+      "mit_frage_breite": 2.13,
+      "ohne_frage_treffer": 5,
+      "ohne_frage_breite": 1.55,
+      "weit_daneben": 0,
+      "fragen_ok": true
+     },
+     "eiweiss": {
+      "faelle": 10,
+      "treffer": 6,
+      "niedrig": 1,
+      "niedrig_treffer": 1,
+      "hoch_mittel": 9,
+      "hoch_mittel_treffer": 5,
+      "in_spanne_ohne_breitengrenze": 6,
+      "mittlere_abweichung": 0.343,
+      "mittlere_breite": 1.76,
+      "bestanden": false
+     },
+     "einzeln": [
+      {
+       "id": "n5k-1568060461",
+       "wahr": 377,
+       "lo": 360,
+       "hi": 570,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 465,
+       "breite": 1.58,
+       "eiweiss": [
+        35,
+        20,
+        35,
+        true
+       ]
+      },
+      {
+       "id": "n5k-1563295044",
+       "wahr": 242,
+       "lo": 350,
+       "hi": 550,
+       "stufe": "medium",
+       "treffer": false,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 455,
+       "breite": 1.57,
+       "eiweiss": [
+        8,
+        13,
+        23,
+        false
+       ]
+      },
+      {
+       "id": "n5k-1559842326",
+       "wahr": 334,
+       "lo": 250,
+       "hi": 350,
+       "stufe": "high",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 290,
+       "breite": 1.4,
+       "eiweiss": [
+        12,
+        7,
+        10,
+        false
+       ]
+      },
+      {
+       "id": "n5k-1561577731",
+       "wahr": 274,
+       "lo": 270,
+       "hi": 420,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 345,
+       "breite": 1.56,
+       "eiweiss": [
+        26,
+        21,
+        37,
+        true
+       ]
+      },
+      {
+       "id": "n5k-1562615324",
+       "wahr": 258,
+       "lo": 150,
+       "hi": 320,
+       "stufe": "low",
+       "treffer": true,
+       "frage": "portion",
+       "antwort": "weiß nicht",
+       "geschaetzt": 230,
+       "breite": 2.13,
+       "eiweiss": [
+        16,
+        11,
+        25,
+        true
+       ]
+      },
+      {
+       "id": "n5k-1565809033",
+       "wahr": 341,
+       "lo": 190,
+       "hi": 300,
+       "stufe": "medium",
+       "treffer": false,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 245,
+       "breite": 1.58,
+       "eiweiss": [
+        63,
+        35,
+        62,
+        false
+       ]
+      },
+      {
+       "id": "n5k-1561654756",
+       "wahr": 257,
+       "lo": 380,
+       "hi": 600,
+       "stufe": "medium",
+       "treffer": false,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 490,
+       "breite": 1.58,
+       "eiweiss": [
+        15,
+        17,
+        30,
+        false
+       ]
+      },
+      {
+       "id": "n5k-1562775373",
+       "wahr": 329,
+       "lo": 230,
+       "hi": 360,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 300,
+       "breite": 1.57,
+       "eiweiss": [
+        22,
+        14,
+        24,
+        true
+       ]
+      },
+      {
+       "id": "n5k-1558635618",
+       "wahr": 220,
+       "lo": 220,
+       "hi": 340,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 280,
+       "breite": 1.55,
+       "eiweiss": [
+        6,
+        5,
+        8,
+        true
+       ]
+      },
+      {
+       "id": "n5k-1561576954",
+       "wahr": 345,
+       "lo": 350,
+       "hi": 550,
+       "stufe": "medium",
+       "treffer": false,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 450,
+       "breite": 1.57,
+       "eiweiss": [
+        42,
+        25,
+        44,
+        true
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "Hebel 3 (Mindestbreite)": {
+   "beantwortet": {
+    "abstimmung": {
+     "kcal": {
+      "faelle": 5,
+      "treffer": 3,
+      "niedrig": 1,
+      "niedrig_treffer": 0,
+      "hoch_mittel": 4,
+      "hoch_mittel_treffer": 3,
+      "in_spanne_ohne_breitengrenze": 3,
+      "mittlere_abweichung": 0.174,
+      "mittlere_breite": 1.69,
+      "bestanden": false,
+      "mit_frage": 1,
+      "mit_frage_treffer": 0,
+      "mit_frage_breite": 2.12,
+      "ohne_frage_treffer": 3,
+      "ohne_frage_breite": 1.58,
+      "weit_daneben": 0,
+      "fragen_ok": true
+     },
+     "eiweiss": {
+      "faelle": 5,
+      "treffer": 4,
+      "niedrig": 1,
+      "niedrig_treffer": 1,
+      "hoch_mittel": 4,
+      "hoch_mittel_treffer": 3,
+      "in_spanne_ohne_breitengrenze": 4,
+      "mittlere_abweichung": 0.196,
+      "mittlere_breite": 1.86,
+      "bestanden": false
+     },
+     "einzeln": [
+      {
+       "id": "n5k-1559668314",
+       "wahr": 552,
+       "lo": 380,
+       "hi": 600,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 490,
+       "breite": 1.58,
+       "eiweiss": [
+        21,
+        16,
+        28,
+        true
+       ]
+      },
+      {
+       "id": "n5k-1562602657",
+       "wahr": 610,
+       "lo": 350,
+       "hi": 550,
+       "stufe": "medium",
+       "treffer": false,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 455,
+       "breite": 1.57,
+       "eiweiss": [
+        24,
+        10,
+        17,
+        false
+       ]
+      },
+      {
+       "id": "n5k-1562790259",
+       "wahr": 519,
+       "lo": 240,
+       "hi": 510,
+       "stufe": "low",
+       "treffer": false,
+       "frage": "plate",
+       "antwort": "weiß nicht",
+       "geschaetzt": 375,
+       "breite": 2.12,
+       "eiweiss": [
+        27,
+        22,
+        50,
+        true
+       ]
+      },
+      {
+       "id": "n5k-1565036953",
+       "wahr": 587,
+       "lo": 530,
+       "hi": 840,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 690,
+       "breite": 1.58,
+       "eiweiss": [
+        40,
+        27,
+        48,
+        true
+       ]
+      },
+      {
+       "id": "n5k-1566329021",
+       "wahr": 793,
+       "lo": 640,
+       "hi": 1020,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 835,
+       "breite": 1.59,
+       "eiweiss": [
+        59,
+        45,
+        80,
+        true
+       ]
+      }
+     ]
+    },
+    "kontrolle": {
+     "kcal": {
+      "faelle": 5,
+      "treffer": 5,
+      "niedrig": 0,
+      "niedrig_treffer": 0,
+      "hoch_mittel": 5,
+      "hoch_mittel_treffer": 5,
+      "in_spanne_ohne_breitengrenze": 5,
+      "mittlere_abweichung": 0.079,
+      "mittlere_breite": 1.58,
+      "bestanden": true,
+      "mit_frage": 1,
+      "mit_frage_treffer": 1,
+      "mit_frage_breite": 1.58,
+      "ohne_frage_treffer": 4,
+      "ohne_frage_breite": 1.58,
+      "weit_daneben": 0,
+      "fragen_ok": true
+     },
+     "eiweiss": {
+      "faelle": 5,
+      "treffer": 2,
+      "niedrig": 0,
+      "niedrig_treffer": 0,
+      "hoch_mittel": 5,
+      "hoch_mittel_treffer": 2,
+      "in_spanne_ohne_breitengrenze": 2,
+      "mittlere_abweichung": 0.299,
+      "mittlere_breite": 1.77,
+      "bestanden": false
+     },
+     "einzeln": [
+      {
+       "id": "n5k-1562011794",
+       "wahr": 515,
+       "lo": 390,
+       "hi": 620,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 505,
+       "breite": 1.59,
+       "eiweiss": [
+        42,
+        23,
+        41,
+        false
+       ]
+      },
+      {
+       "id": "n5k-1566414723",
+       "wahr": 729,
+       "lo": 490,
+       "hi": 780,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 635,
+       "breite": 1.59,
+       "eiweiss": [
+        98,
+        27,
+        48,
+        false
+       ]
+      },
+      {
+       "id": "n5k-1565035858",
+       "wahr": 375,
+       "lo": 310,
+       "hi": 490,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 405,
+       "breite": 1.58,
+       "eiweiss": [
+        55,
+        37,
+        66,
+        true
+       ]
+      },
+      {
+       "id": "n5k-1567613019",
+       "wahr": 377,
+       "lo": 330,
+       "hi": 520,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 435,
+       "breite": 1.58,
+       "eiweiss": [
+        39,
+        16,
+        28,
+        false
+       ]
+      },
+      {
+       "id": "n5k-1567022296",
+       "wahr": 425,
+       "lo": 330,
+       "hi": 520,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "portion",
+       "antwort": "gross",
+       "geschaetzt": 431,
+       "breite": 1.58,
+       "eiweiss": [
+        62,
+        54,
+        96,
+        true
+       ]
+      }
+     ]
+    },
+    "neu": {
+     "kcal": {
+      "faelle": 10,
+      "treffer": 6,
+      "niedrig": 2,
+      "niedrig_treffer": 1,
+      "hoch_mittel": 8,
+      "hoch_mittel_treffer": 5,
+      "in_spanne_ohne_breitengrenze": 6,
+      "mittlere_abweichung": 0.347,
+      "mittlere_breite": 1.68,
+      "bestanden": false,
+      "mit_frage": 1,
+      "mit_frage_treffer": 1,
+      "mit_frage_breite": 2.13,
+      "ohne_frage_treffer": 5,
+      "ohne_frage_breite": 1.63,
+      "weit_daneben": 0,
+      "fragen_ok": true
+     },
+     "eiweiss": {
+      "faelle": 10,
+      "treffer": 7,
+      "niedrig": 2,
+      "niedrig_treffer": 2,
+      "hoch_mittel": 8,
+      "hoch_mittel_treffer": 5,
+      "in_spanne_ohne_breitengrenze": 7,
+      "mittlere_abweichung": 0.343,
+      "mittlere_breite": 1.84,
+      "bestanden": false
+     },
+     "einzeln": [
+      {
+       "id": "n5k-1568060461",
+       "wahr": 377,
+       "lo": 360,
+       "hi": 570,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 465,
+       "breite": 1.58,
+       "eiweiss": [
+        35,
+        20,
+        35,
+        true
+       ]
+      },
+      {
+       "id": "n5k-1563295044",
+       "wahr": 242,
+       "lo": 350,
+       "hi": 550,
+       "stufe": "medium",
+       "treffer": false,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 455,
+       "breite": 1.57,
+       "eiweiss": [
+        8,
+        13,
+        23,
+        false
+       ]
+      },
+      {
+       "id": "n5k-1559842326",
+       "wahr": 334,
+       "lo": 220,
+       "hi": 350,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 290,
+       "breite": 1.59,
+       "eiweiss": [
+        12,
+        6,
+        10,
+        false
+       ]
+      },
+      {
+       "id": "n5k-1561577731",
+       "wahr": 274,
+       "lo": 270,
+       "hi": 420,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 345,
+       "breite": 1.56,
+       "eiweiss": [
+        26,
+        21,
+        37,
+        true
+       ]
+      },
+      {
+       "id": "n5k-1562615324",
+       "wahr": 258,
+       "lo": 150,
+       "hi": 320,
+       "stufe": "low",
+       "treffer": true,
+       "frage": "portion",
+       "antwort": "mittel",
+       "geschaetzt": 230,
+       "breite": 2.13,
+       "eiweiss": [
+        16,
+        11,
+        25,
+        true
+       ]
+      },
+      {
+       "id": "n5k-1565809033",
+       "wahr": 341,
+       "lo": 160,
+       "hi": 340,
+       "stufe": "low",
+       "treffer": false,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 245,
+       "breite": 2.12,
+       "eiweiss": [
+        63,
+        31,
+        71,
+        true
+       ]
+      },
+      {
+       "id": "n5k-1561654756",
+       "wahr": 257,
+       "lo": 380,
+       "hi": 600,
+       "stufe": "medium",
+       "treffer": false,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 490,
+       "breite": 1.58,
+       "eiweiss": [
+        15,
+        17,
+        30,
+        false
+       ]
+      },
+      {
+       "id": "n5k-1562775373",
+       "wahr": 329,
+       "lo": 230,
+       "hi": 360,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 300,
+       "breite": 1.57,
+       "eiweiss": [
+        22,
+        14,
+        25,
+        true
+       ]
+      },
+      {
+       "id": "n5k-1558635618",
+       "wahr": 220,
+       "lo": 220,
+       "hi": 340,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 280,
+       "breite": 1.55,
+       "eiweiss": [
+        6,
+        5,
+        8,
+        true
+       ]
+      },
+      {
+       "id": "n5k-1561576954",
+       "wahr": 345,
+       "lo": 350,
+       "hi": 550,
+       "stufe": "medium",
+       "treffer": false,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 450,
+       "breite": 1.57,
+       "eiweiss": [
+        42,
+        25,
+        44,
+        true
+       ]
+      }
+     ]
+    }
+   },
+   "weiss_nicht": {
+    "abstimmung": {
+     "kcal": {
+      "faelle": 5,
+      "treffer": 3,
+      "niedrig": 1,
+      "niedrig_treffer": 0,
+      "hoch_mittel": 4,
+      "hoch_mittel_treffer": 3,
+      "in_spanne_ohne_breitengrenze": 3,
+      "mittlere_abweichung": 0.174,
+      "mittlere_breite": 1.69,
+      "bestanden": false,
+      "mit_frage": 1,
+      "mit_frage_treffer": 0,
+      "mit_frage_breite": 2.12,
+      "ohne_frage_treffer": 3,
+      "ohne_frage_breite": 1.58,
+      "weit_daneben": 0,
+      "fragen_ok": true
+     },
+     "eiweiss": {
+      "faelle": 5,
+      "treffer": 4,
+      "niedrig": 1,
+      "niedrig_treffer": 1,
+      "hoch_mittel": 4,
+      "hoch_mittel_treffer": 3,
+      "in_spanne_ohne_breitengrenze": 4,
+      "mittlere_abweichung": 0.196,
+      "mittlere_breite": 1.86,
+      "bestanden": false
+     },
+     "einzeln": [
+      {
+       "id": "n5k-1559668314",
+       "wahr": 552,
+       "lo": 380,
+       "hi": 600,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 490,
+       "breite": 1.58,
+       "eiweiss": [
+        21,
+        16,
+        28,
+        true
+       ]
+      },
+      {
+       "id": "n5k-1562602657",
+       "wahr": 610,
+       "lo": 350,
+       "hi": 550,
+       "stufe": "medium",
+       "treffer": false,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 455,
+       "breite": 1.57,
+       "eiweiss": [
+        24,
+        10,
+        17,
+        false
+       ]
+      },
+      {
+       "id": "n5k-1562790259",
+       "wahr": 519,
+       "lo": 240,
+       "hi": 510,
+       "stufe": "low",
+       "treffer": false,
+       "frage": "plate",
+       "antwort": "weiß nicht",
+       "geschaetzt": 375,
+       "breite": 2.12,
+       "eiweiss": [
+        27,
+        22,
+        50,
+        true
+       ]
+      },
+      {
+       "id": "n5k-1565036953",
+       "wahr": 587,
+       "lo": 530,
+       "hi": 840,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 690,
+       "breite": 1.58,
+       "eiweiss": [
+        40,
+        27,
+        48,
+        true
+       ]
+      },
+      {
+       "id": "n5k-1566329021",
+       "wahr": 793,
+       "lo": 640,
+       "hi": 1020,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 835,
+       "breite": 1.59,
+       "eiweiss": [
+        59,
+        45,
+        80,
+        true
+       ]
+      }
+     ]
+    },
+    "kontrolle": {
+     "kcal": {
+      "faelle": 5,
+      "treffer": 5,
+      "niedrig": 1,
+      "niedrig_treffer": 1,
+      "hoch_mittel": 4,
+      "hoch_mittel_treffer": 4,
+      "in_spanne_ohne_breitengrenze": 5,
+      "mittlere_abweichung": 0.114,
+      "mittlere_breite": 1.69,
+      "bestanden": false,
+      "mit_frage": 1,
+      "mit_frage_treffer": 1,
+      "mit_frage_breite": 2.14,
+      "ohne_frage_treffer": 4,
+      "ohne_frage_breite": 1.58,
+      "weit_daneben": 0,
+      "fragen_ok": true
+     },
+     "eiweiss": {
+      "faelle": 5,
+      "treffer": 2,
+      "niedrig": 1,
+      "niedrig_treffer": 1,
+      "hoch_mittel": 4,
+      "hoch_mittel_treffer": 1,
+      "in_spanne_ohne_breitengrenze": 2,
+      "mittlere_abweichung": 0.248,
+      "mittlere_breite": 1.88,
+      "bestanden": false
+     },
+     "einzeln": [
+      {
+       "id": "n5k-1562011794",
+       "wahr": 515,
+       "lo": 390,
+       "hi": 620,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 505,
+       "breite": 1.59,
+       "eiweiss": [
+        42,
+        23,
+        41,
+        false
+       ]
+      },
+      {
+       "id": "n5k-1566414723",
+       "wahr": 729,
+       "lo": 490,
+       "hi": 780,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 635,
+       "breite": 1.59,
+       "eiweiss": [
+        98,
+        27,
+        48,
+        false
+       ]
+      },
+      {
+       "id": "n5k-1565035858",
+       "wahr": 375,
+       "lo": 310,
+       "hi": 490,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 405,
+       "breite": 1.58,
+       "eiweiss": [
+        55,
+        37,
+        66,
+        true
+       ]
+      },
+      {
+       "id": "n5k-1567613019",
+       "wahr": 377,
+       "lo": 330,
+       "hi": 520,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 435,
+       "breite": 1.58,
+       "eiweiss": [
+        39,
+        16,
+        28,
+        false
+       ]
+      },
+      {
+       "id": "n5k-1567022296",
+       "wahr": 425,
+       "lo": 220,
+       "hi": 470,
+       "stufe": "low",
+       "treffer": true,
+       "frage": "portion",
+       "antwort": "weiß nicht",
+       "geschaetzt": 345,
+       "breite": 2.14,
+       "eiweiss": [
+        62,
+        38,
+        88,
+        true
+       ]
+      }
+     ]
+    },
+    "neu": {
+     "kcal": {
+      "faelle": 10,
+      "treffer": 6,
+      "niedrig": 2,
+      "niedrig_treffer": 1,
+      "hoch_mittel": 8,
+      "hoch_mittel_treffer": 5,
+      "in_spanne_ohne_breitengrenze": 6,
+      "mittlere_abweichung": 0.347,
+      "mittlere_breite": 1.68,
+      "bestanden": false,
+      "mit_frage": 1,
+      "mit_frage_treffer": 1,
+      "mit_frage_breite": 2.13,
+      "ohne_frage_treffer": 5,
+      "ohne_frage_breite": 1.63,
+      "weit_daneben": 0,
+      "fragen_ok": true
+     },
+     "eiweiss": {
+      "faelle": 10,
+      "treffer": 7,
+      "niedrig": 2,
+      "niedrig_treffer": 2,
+      "hoch_mittel": 8,
+      "hoch_mittel_treffer": 5,
+      "in_spanne_ohne_breitengrenze": 7,
+      "mittlere_abweichung": 0.343,
+      "mittlere_breite": 1.84,
+      "bestanden": false
+     },
+     "einzeln": [
+      {
+       "id": "n5k-1568060461",
+       "wahr": 377,
+       "lo": 360,
+       "hi": 570,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 465,
+       "breite": 1.58,
+       "eiweiss": [
+        35,
+        20,
+        35,
+        true
+       ]
+      },
+      {
+       "id": "n5k-1563295044",
+       "wahr": 242,
+       "lo": 350,
+       "hi": 550,
+       "stufe": "medium",
+       "treffer": false,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 455,
+       "breite": 1.57,
+       "eiweiss": [
+        8,
+        13,
+        23,
+        false
+       ]
+      },
+      {
+       "id": "n5k-1559842326",
+       "wahr": 334,
+       "lo": 220,
+       "hi": 350,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 290,
+       "breite": 1.59,
+       "eiweiss": [
+        12,
+        6,
+        10,
+        false
+       ]
+      },
+      {
+       "id": "n5k-1561577731",
+       "wahr": 274,
+       "lo": 270,
+       "hi": 420,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 345,
+       "breite": 1.56,
+       "eiweiss": [
+        26,
+        21,
+        37,
+        true
+       ]
+      },
+      {
+       "id": "n5k-1562615324",
+       "wahr": 258,
+       "lo": 150,
+       "hi": 320,
+       "stufe": "low",
+       "treffer": true,
+       "frage": "portion",
+       "antwort": "weiß nicht",
+       "geschaetzt": 230,
+       "breite": 2.13,
+       "eiweiss": [
+        16,
+        11,
+        25,
+        true
+       ]
+      },
+      {
+       "id": "n5k-1565809033",
+       "wahr": 341,
+       "lo": 160,
+       "hi": 340,
+       "stufe": "low",
+       "treffer": false,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 245,
+       "breite": 2.12,
+       "eiweiss": [
+        63,
+        31,
+        71,
+        true
+       ]
+      },
+      {
+       "id": "n5k-1561654756",
+       "wahr": 257,
+       "lo": 380,
+       "hi": 600,
+       "stufe": "medium",
+       "treffer": false,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 490,
+       "breite": 1.58,
+       "eiweiss": [
+        15,
+        17,
+        30,
+        false
+       ]
+      },
+      {
+       "id": "n5k-1562775373",
+       "wahr": 329,
+       "lo": 230,
+       "hi": 360,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 300,
+       "breite": 1.57,
+       "eiweiss": [
+        22,
+        14,
+        25,
+        true
+       ]
+      },
+      {
+       "id": "n5k-1558635618",
+       "wahr": 220,
+       "lo": 220,
+       "hi": 340,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 280,
+       "breite": 1.55,
+       "eiweiss": [
+        6,
+        5,
+        8,
+        true
+       ]
+      },
+      {
+       "id": "n5k-1561576954",
+       "wahr": 345,
+       "lo": 350,
+       "hi": 550,
+       "stufe": "medium",
+       "treffer": false,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 450,
+       "breite": 1.57,
+       "eiweiss": [
+        42,
+        25,
+        44,
+        true
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "Hebel 4 (App-Stand 64397286)": {
+   "beantwortet": {
+    "abstimmung": {
+     "kcal": {
+      "faelle": 5,
+      "treffer": 3,
+      "niedrig": 1,
+      "niedrig_treffer": 0,
+      "hoch_mittel": 4,
+      "hoch_mittel_treffer": 3,
+      "in_spanne_ohne_breitengrenze": 3,
+      "mittlere_abweichung": 0.174,
+      "mittlere_breite": 1.69,
+      "bestanden": false,
+      "mit_frage": 1,
+      "mit_frage_treffer": 0,
+      "mit_frage_breite": 2.12,
+      "ohne_frage_treffer": 3,
+      "ohne_frage_breite": 1.58,
+      "weit_daneben": 0,
+      "fragen_ok": true
+     },
+     "eiweiss": {
+      "faelle": 5,
+      "treffer": 4,
+      "niedrig": 1,
+      "niedrig_treffer": 1,
+      "hoch_mittel": 4,
+      "hoch_mittel_treffer": 3,
+      "in_spanne_ohne_breitengrenze": 4,
+      "mittlere_abweichung": 0.196,
+      "mittlere_breite": 1.86,
+      "bestanden": false
+     },
+     "einzeln": [
+      {
+       "id": "n5k-1559668314",
+       "wahr": 552,
+       "lo": 380,
+       "hi": 600,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 490,
+       "breite": 1.58,
+       "eiweiss": [
+        21,
+        16,
+        28,
+        true
+       ]
+      },
+      {
+       "id": "n5k-1562602657",
+       "wahr": 610,
+       "lo": 350,
+       "hi": 550,
+       "stufe": "medium",
+       "treffer": false,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 455,
+       "breite": 1.57,
+       "eiweiss": [
+        24,
+        10,
+        17,
+        false
+       ]
+      },
+      {
+       "id": "n5k-1562790259",
+       "wahr": 519,
+       "lo": 240,
+       "hi": 510,
+       "stufe": "low",
+       "treffer": false,
+       "frage": "plate",
+       "antwort": "weiß nicht",
+       "geschaetzt": 375,
+       "breite": 2.12,
+       "eiweiss": [
+        27,
+        22,
+        50,
+        true
+       ]
+      },
+      {
+       "id": "n5k-1565036953",
+       "wahr": 587,
+       "lo": 530,
+       "hi": 840,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 690,
+       "breite": 1.58,
+       "eiweiss": [
+        40,
+        27,
+        48,
+        true
+       ]
+      },
+      {
+       "id": "n5k-1566329021",
+       "wahr": 793,
+       "lo": 640,
+       "hi": 1020,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 835,
+       "breite": 1.59,
+       "eiweiss": [
+        59,
+        45,
+        80,
+        true
+       ]
+      }
+     ]
+    },
+    "kontrolle": {
+     "kcal": {
+      "faelle": 5,
+      "treffer": 5,
+      "niedrig": 0,
+      "niedrig_treffer": 0,
+      "hoch_mittel": 5,
+      "hoch_mittel_treffer": 5,
+      "in_spanne_ohne_breitengrenze": 5,
+      "mittlere_abweichung": 0.079,
+      "mittlere_breite": 1.58,
+      "bestanden": true,
+      "mit_frage": 1,
+      "mit_frage_treffer": 1,
+      "mit_frage_breite": 1.58,
+      "ohne_frage_treffer": 4,
+      "ohne_frage_breite": 1.58,
+      "weit_daneben": 0,
+      "fragen_ok": true
+     },
+     "eiweiss": {
+      "faelle": 5,
+      "treffer": 2,
+      "niedrig": 0,
+      "niedrig_treffer": 0,
+      "hoch_mittel": 5,
+      "hoch_mittel_treffer": 2,
+      "in_spanne_ohne_breitengrenze": 2,
+      "mittlere_abweichung": 0.299,
+      "mittlere_breite": 1.77,
+      "bestanden": false
+     },
+     "einzeln": [
+      {
+       "id": "n5k-1562011794",
+       "wahr": 515,
+       "lo": 390,
+       "hi": 620,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 505,
+       "breite": 1.59,
+       "eiweiss": [
+        42,
+        23,
+        41,
+        false
+       ]
+      },
+      {
+       "id": "n5k-1566414723",
+       "wahr": 729,
+       "lo": 490,
+       "hi": 780,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 635,
+       "breite": 1.59,
+       "eiweiss": [
+        98,
+        27,
+        48,
+        false
+       ]
+      },
+      {
+       "id": "n5k-1565035858",
+       "wahr": 375,
+       "lo": 310,
+       "hi": 490,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 405,
+       "breite": 1.58,
+       "eiweiss": [
+        55,
+        37,
+        66,
+        true
+       ]
+      },
+      {
+       "id": "n5k-1567613019",
+       "wahr": 377,
+       "lo": 330,
+       "hi": 520,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 435,
+       "breite": 1.58,
+       "eiweiss": [
+        39,
+        16,
+        28,
+        false
+       ]
+      },
+      {
+       "id": "n5k-1567022296",
+       "wahr": 425,
+       "lo": 330,
+       "hi": 520,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "portion",
+       "antwort": "gross",
+       "geschaetzt": 431,
+       "breite": 1.58,
+       "eiweiss": [
+        62,
+        54,
+        96,
+        true
+       ]
+      }
+     ]
+    },
+    "neu": {
+     "kcal": {
+      "faelle": 10,
+      "treffer": 7,
+      "niedrig": 1,
+      "niedrig_treffer": 1,
+      "hoch_mittel": 9,
+      "hoch_mittel_treffer": 6,
+      "in_spanne_ohne_breitengrenze": 7,
+      "mittlere_abweichung": 0.329,
+      "mittlere_breite": 1.63,
+      "bestanden": false,
+      "mit_frage": 2,
+      "mit_frage_treffer": 2,
+      "mit_frage_breite": 1.86,
+      "ohne_frage_treffer": 5,
+      "ohne_frage_breite": 1.57,
+      "weit_daneben": 0,
+      "fragen_ok": true
+     },
+     "eiweiss": {
+      "faelle": 10,
+      "treffer": 7,
+      "niedrig": 1,
+      "niedrig_treffer": 1,
+      "hoch_mittel": 9,
+      "hoch_mittel_treffer": 6,
+      "in_spanne_ohne_breitengrenze": 7,
+      "mittlere_abweichung": 0.326,
+      "mittlere_breite": 1.79,
+      "bestanden": false
+     },
+     "einzeln": [
+      {
+       "id": "n5k-1568060461",
+       "wahr": 377,
+       "lo": 360,
+       "hi": 570,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 465,
+       "breite": 1.58,
+       "eiweiss": [
+        35,
+        20,
+        35,
+        true
+       ]
+      },
+      {
+       "id": "n5k-1563295044",
+       "wahr": 242,
+       "lo": 350,
+       "hi": 550,
+       "stufe": "medium",
+       "treffer": false,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 455,
+       "breite": 1.57,
+       "eiweiss": [
+        8,
+        13,
+        23,
+        false
+       ]
+      },
+      {
+       "id": "n5k-1559842326",
+       "wahr": 334,
+       "lo": 220,
+       "hi": 350,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 290,
+       "breite": 1.59,
+       "eiweiss": [
+        12,
+        6,
+        10,
+        false
+       ]
+      },
+      {
+       "id": "n5k-1561577731",
+       "wahr": 274,
+       "lo": 270,
+       "hi": 420,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 345,
+       "breite": 1.56,
+       "eiweiss": [
+        26,
+        21,
+        37,
+        true
+       ]
+      },
+      {
+       "id": "n5k-1562615324",
+       "wahr": 258,
+       "lo": 150,
+       "hi": 320,
+       "stufe": "low",
+       "treffer": true,
+       "frage": "portion",
+       "antwort": "mittel",
+       "geschaetzt": 230,
+       "breite": 2.13,
+       "eiweiss": [
+        16,
+        11,
+        25,
+        true
+       ]
+      },
+      {
+       "id": "n5k-1565809033",
+       "wahr": 341,
+       "lo": 240,
+       "hi": 380,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "portion",
+       "antwort": "gross",
+       "geschaetzt": 306,
+       "breite": 1.58,
+       "eiweiss": [
+        63,
+        43,
+        77,
+        true
+       ]
+      },
+      {
+       "id": "n5k-1561654756",
+       "wahr": 257,
+       "lo": 380,
+       "hi": 600,
+       "stufe": "medium",
+       "treffer": false,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 490,
+       "breite": 1.58,
+       "eiweiss": [
+        15,
+        17,
+        30,
+        false
+       ]
+      },
+      {
+       "id": "n5k-1562775373",
+       "wahr": 329,
+       "lo": 230,
+       "hi": 360,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 300,
+       "breite": 1.57,
+       "eiweiss": [
+        22,
+        14,
+        25,
+        true
+       ]
+      },
+      {
+       "id": "n5k-1558635618",
+       "wahr": 220,
+       "lo": 220,
+       "hi": 340,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 280,
+       "breite": 1.55,
+       "eiweiss": [
+        6,
+        5,
+        8,
+        true
+       ]
+      },
+      {
+       "id": "n5k-1561576954",
+       "wahr": 345,
+       "lo": 350,
+       "hi": 550,
+       "stufe": "medium",
+       "treffer": false,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 450,
+       "breite": 1.57,
+       "eiweiss": [
+        42,
+        25,
+        44,
+        true
+       ]
+      }
+     ]
+    }
+   },
+   "weiss_nicht": {
+    "abstimmung": {
+     "kcal": {
+      "faelle": 5,
+      "treffer": 3,
+      "niedrig": 1,
+      "niedrig_treffer": 0,
+      "hoch_mittel": 4,
+      "hoch_mittel_treffer": 3,
+      "in_spanne_ohne_breitengrenze": 3,
+      "mittlere_abweichung": 0.174,
+      "mittlere_breite": 1.69,
+      "bestanden": false,
+      "mit_frage": 1,
+      "mit_frage_treffer": 0,
+      "mit_frage_breite": 2.12,
+      "ohne_frage_treffer": 3,
+      "ohne_frage_breite": 1.58,
+      "weit_daneben": 0,
+      "fragen_ok": true
+     },
+     "eiweiss": {
+      "faelle": 5,
+      "treffer": 4,
+      "niedrig": 1,
+      "niedrig_treffer": 1,
+      "hoch_mittel": 4,
+      "hoch_mittel_treffer": 3,
+      "in_spanne_ohne_breitengrenze": 4,
+      "mittlere_abweichung": 0.196,
+      "mittlere_breite": 1.86,
+      "bestanden": false
+     },
+     "einzeln": [
+      {
+       "id": "n5k-1559668314",
+       "wahr": 552,
+       "lo": 380,
+       "hi": 600,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 490,
+       "breite": 1.58,
+       "eiweiss": [
+        21,
+        16,
+        28,
+        true
+       ]
+      },
+      {
+       "id": "n5k-1562602657",
+       "wahr": 610,
+       "lo": 350,
+       "hi": 550,
+       "stufe": "medium",
+       "treffer": false,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 455,
+       "breite": 1.57,
+       "eiweiss": [
+        24,
+        10,
+        17,
+        false
+       ]
+      },
+      {
+       "id": "n5k-1562790259",
+       "wahr": 519,
+       "lo": 240,
+       "hi": 510,
+       "stufe": "low",
+       "treffer": false,
+       "frage": "plate",
+       "antwort": "weiß nicht",
+       "geschaetzt": 375,
+       "breite": 2.12,
+       "eiweiss": [
+        27,
+        22,
+        50,
+        true
+       ]
+      },
+      {
+       "id": "n5k-1565036953",
+       "wahr": 587,
+       "lo": 530,
+       "hi": 840,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 690,
+       "breite": 1.58,
+       "eiweiss": [
+        40,
+        27,
+        48,
+        true
+       ]
+      },
+      {
+       "id": "n5k-1566329021",
+       "wahr": 793,
+       "lo": 640,
+       "hi": 1020,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 835,
+       "breite": 1.59,
+       "eiweiss": [
+        59,
+        45,
+        80,
+        true
+       ]
+      }
+     ]
+    },
+    "kontrolle": {
+     "kcal": {
+      "faelle": 5,
+      "treffer": 5,
+      "niedrig": 1,
+      "niedrig_treffer": 1,
+      "hoch_mittel": 4,
+      "hoch_mittel_treffer": 4,
+      "in_spanne_ohne_breitengrenze": 5,
+      "mittlere_abweichung": 0.114,
+      "mittlere_breite": 1.69,
+      "bestanden": false,
+      "mit_frage": 1,
+      "mit_frage_treffer": 1,
+      "mit_frage_breite": 2.14,
+      "ohne_frage_treffer": 4,
+      "ohne_frage_breite": 1.58,
+      "weit_daneben": 0,
+      "fragen_ok": true
+     },
+     "eiweiss": {
+      "faelle": 5,
+      "treffer": 2,
+      "niedrig": 1,
+      "niedrig_treffer": 1,
+      "hoch_mittel": 4,
+      "hoch_mittel_treffer": 1,
+      "in_spanne_ohne_breitengrenze": 2,
+      "mittlere_abweichung": 0.248,
+      "mittlere_breite": 1.88,
+      "bestanden": false
+     },
+     "einzeln": [
+      {
+       "id": "n5k-1562011794",
+       "wahr": 515,
+       "lo": 390,
+       "hi": 620,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 505,
+       "breite": 1.59,
+       "eiweiss": [
+        42,
+        23,
+        41,
+        false
+       ]
+      },
+      {
+       "id": "n5k-1566414723",
+       "wahr": 729,
+       "lo": 490,
+       "hi": 780,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 635,
+       "breite": 1.59,
+       "eiweiss": [
+        98,
+        27,
+        48,
+        false
+       ]
+      },
+      {
+       "id": "n5k-1565035858",
+       "wahr": 375,
+       "lo": 310,
+       "hi": 490,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 405,
+       "breite": 1.58,
+       "eiweiss": [
+        55,
+        37,
+        66,
+        true
+       ]
+      },
+      {
+       "id": "n5k-1567613019",
+       "wahr": 377,
+       "lo": 330,
+       "hi": 520,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 435,
+       "breite": 1.58,
+       "eiweiss": [
+        39,
+        16,
+        28,
+        false
+       ]
+      },
+      {
+       "id": "n5k-1567022296",
+       "wahr": 425,
+       "lo": 220,
+       "hi": 470,
+       "stufe": "low",
+       "treffer": true,
+       "frage": "portion",
+       "antwort": "weiß nicht",
+       "geschaetzt": 345,
+       "breite": 2.14,
+       "eiweiss": [
+        62,
+        38,
+        88,
+        true
+       ]
+      }
+     ]
+    },
+    "neu": {
+     "kcal": {
+      "faelle": 10,
+      "treffer": 6,
+      "niedrig": 2,
+      "niedrig_treffer": 1,
+      "hoch_mittel": 8,
+      "hoch_mittel_treffer": 5,
+      "in_spanne_ohne_breitengrenze": 6,
+      "mittlere_abweichung": 0.347,
+      "mittlere_breite": 1.68,
+      "bestanden": false,
+      "mit_frage": 2,
+      "mit_frage_treffer": 1,
+      "mit_frage_breite": 2.13,
+      "ohne_frage_treffer": 5,
+      "ohne_frage_breite": 1.57,
+      "weit_daneben": 0,
+      "fragen_ok": true
+     },
+     "eiweiss": {
+      "faelle": 10,
+      "treffer": 7,
+      "niedrig": 2,
+      "niedrig_treffer": 2,
+      "hoch_mittel": 8,
+      "hoch_mittel_treffer": 5,
+      "in_spanne_ohne_breitengrenze": 7,
+      "mittlere_abweichung": 0.343,
+      "mittlere_breite": 1.84,
+      "bestanden": false
+     },
+     "einzeln": [
+      {
+       "id": "n5k-1568060461",
+       "wahr": 377,
+       "lo": 360,
+       "hi": 570,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 465,
+       "breite": 1.58,
+       "eiweiss": [
+        35,
+        20,
+        35,
+        true
+       ]
+      },
+      {
+       "id": "n5k-1563295044",
+       "wahr": 242,
+       "lo": 350,
+       "hi": 550,
+       "stufe": "medium",
+       "treffer": false,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 455,
+       "breite": 1.57,
+       "eiweiss": [
+        8,
+        13,
+        23,
+        false
+       ]
+      },
+      {
+       "id": "n5k-1559842326",
+       "wahr": 334,
+       "lo": 220,
+       "hi": 350,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 290,
+       "breite": 1.59,
+       "eiweiss": [
+        12,
+        6,
+        10,
+        false
+       ]
+      },
+      {
+       "id": "n5k-1561577731",
+       "wahr": 274,
+       "lo": 270,
+       "hi": 420,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 345,
+       "breite": 1.56,
+       "eiweiss": [
+        26,
+        21,
+        37,
+        true
+       ]
+      },
+      {
+       "id": "n5k-1562615324",
+       "wahr": 258,
+       "lo": 150,
+       "hi": 320,
+       "stufe": "low",
+       "treffer": true,
+       "frage": "portion",
+       "antwort": "weiß nicht",
+       "geschaetzt": 230,
+       "breite": 2.13,
+       "eiweiss": [
+        16,
+        11,
+        25,
+        true
+       ]
+      },
+      {
+       "id": "n5k-1565809033",
+       "wahr": 341,
+       "lo": 160,
+       "hi": 340,
+       "stufe": "low",
+       "treffer": false,
+       "frage": "portion",
+       "antwort": "weiß nicht",
+       "geschaetzt": 245,
+       "breite": 2.12,
+       "eiweiss": [
+        63,
+        31,
+        71,
+        true
+       ]
+      },
+      {
+       "id": "n5k-1561654756",
+       "wahr": 257,
+       "lo": 380,
+       "hi": 600,
+       "stufe": "medium",
+       "treffer": false,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 490,
+       "breite": 1.58,
+       "eiweiss": [
+        15,
+        17,
+        30,
+        false
+       ]
+      },
+      {
+       "id": "n5k-1562775373",
+       "wahr": 329,
+       "lo": 230,
+       "hi": 360,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 300,
+       "breite": 1.57,
+       "eiweiss": [
+        22,
+        14,
+        25,
+        true
+       ]
+      },
+      {
+       "id": "n5k-1558635618",
+       "wahr": 220,
+       "lo": 220,
+       "hi": 340,
+       "stufe": "medium",
+       "treffer": true,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 280,
+       "breite": 1.55,
+       "eiweiss": [
+        6,
+        5,
+        8,
+        true
+       ]
+      },
+      {
+       "id": "n5k-1561576954",
+       "wahr": 345,
+       "lo": 350,
+       "hi": 550,
+       "stufe": "medium",
+       "treffer": false,
+       "frage": "none",
+       "antwort": null,
+       "geschaetzt": 450,
+       "breite": 1.57,
+       "eiweiss": [
+        42,
+        25,
+        44,
+        true
+       ]
+      }
+     ]
+    }
+   }
+  }
+ },
+ "g15_fassung_c": {
+  "wiederholungen": 1,
+  "teile": {
+   "kcal": {
+    "gesamt": {
+     "schaetzungen": 20,
+     "niedrig": 2,
+     "niedrig_anteil": 0.1,
+     "niedrig_enthalten": 0.5,
+     "hoch_mittel": 18,
+     "hm_treffer": 14,
+     "hm_anteil": 0.778,
+     "abweichung": 0.228,
+     "breite": 1.63,
+     "fragen_anteil": 0.2,
+     "weit_daneben": 0,
+     "fehlend": 0,
+     "weiss_nicht_weit_daneben": 0
+    },
+    "je_wiederholung": {
+     "1": {
+      "schaetzungen": 20,
+      "niedrig": 2,
+      "niedrig_anteil": 0.1,
+      "niedrig_enthalten": 0.5,
+      "hoch_mittel": 18,
+      "hm_treffer": 14,
+      "hm_anteil": 0.778,
+      "abweichung": 0.228,
+      "breite": 1.63,
+      "fragen_anteil": 0.2,
+      "weit_daneben": 0,
+      "fehlend": 0
+     }
+    },
+    "neu": {
+     "schaetzungen": 10,
+     "niedrig": 1,
+     "niedrig_anteil": 0.1,
+     "niedrig_enthalten": 1.0,
+     "hoch_mittel": 9,
+     "hm_treffer": 6,
+     "hm_anteil": 0.667,
+     "abweichung": 0.329,
+     "breite": 1.63,
+     "fragen_anteil": 0.2,
+     "weit_daneben": 0,
+     "fehlend": 0
+    },
+    "gruende": [
+     "niedrig enthält unter 85 %"
+    ],
+    "bestanden": false
+   },
+   "eiweiss": {
+    "gesamt": {
+     "schaetzungen": 20,
+     "niedrig": 2,
+     "niedrig_anteil": 0.1,
+     "niedrig_enthalten": 1.0,
+     "hoch_mittel": 18,
+     "hm_treffer": 11,
+     "hm_anteil": 0.611,
+     "abweichung": 0.287,
+     "breite": 1.8,
+     "fragen_anteil": 0.2,
+     "weit_daneben": 2,
+     "fehlend": 0
+    },
+    "je_wiederholung": {
+     "1": {
+      "schaetzungen": 20,
+      "niedrig": 2,
+      "niedrig_anteil": 0.1,
+      "niedrig_enthalten": 1.0,
+      "hoch_mittel": 18,
+      "hm_treffer": 11,
+      "hm_anteil": 0.611,
+      "abweichung": 0.287,
+      "breite": 1.8,
+      "fragen_anteil": 0.2,
+      "weit_daneben": 2,
+      "fehlend": 0
+     }
+    },
+    "neu": {
+     "schaetzungen": 10,
+     "niedrig": 1,
+     "niedrig_anteil": 0.1,
+     "niedrig_enthalten": 1.0,
+     "hoch_mittel": 9,
+     "hm_treffer": 6,
+     "hm_anteil": 0.667,
+     "abweichung": 0.326,
+     "breite": 1.79,
+     "fragen_anteil": 0.2,
+     "weit_daneben": 1,
+     "fehlend": 0
+    },
+    "gruende": [
+     "hoch/mittel unter 70 %"
+    ],
+    "bestanden": false
+   }
+  },
+  "zusatz": {
+   "menge_nicht_sichtbar": 0,
+   "fragen": {
+    "portion": 3,
+    "plate": 1,
+    "fat": 0
+   },
+   "eiweiss_je_stufe": {
+    "high": [
+     0,
+     0
+    ],
+    "medium": [
+     11,
+     18
+    ],
+    "low": [
+     2,
+     2
+    ]
+   }
+  },
+  "bestanden": false,
+  "verworfen": [
+   {
+    "id": "n5k-1568405306",
+    "grund": "großer Getreideanteil (Körner/Linsen) sichtbar, in der Liste kaum vorhanden; Lachs nicht erkennbar"
+   },
+   {
+    "id": "n5k-1566329049",
+    "grund": "gelber Reis sichtbar, kein Reis in der Liste"
+   },
+   {
+    "id": "n5k-1564775216",
+    "grund": "Rindfleisch-Stücke sichtbar, nicht in der Liste"
+   },
+   {
+    "id": "n5k-1561580431",
+    "grund": "Penne-Nudeln sichtbar, nicht in der Liste"
+   },
+   {
+    "id": "n5k-1564518542",
+    "grund": "Pizzastück sichtbar, nicht in der Liste"
+   },
+   {
+    "id": "n5k-1562007817",
+    "grund": "Quiche/Teigstück sichtbar, nicht in der Liste"
+   },
+   {
+    "id": "n5k-1568315040",
+    "grund": "Rindfleisch sichtbar, nicht in der Liste"
+   }
+  ]
+ },
+ "g15_fassung_d": {
+  "gewertet": "alle (Einstellen)",
+  "wiederholungen": 1,
+  "teile": {
+   "kcal": {
+    "gesamt": {
+     "schaetzungen": 20,
+     "fehlend": 0,
+     "abweichung": 0.229,
+     "drittel": 0.9,
+     "haelfte": 0.9,
+     "weit": 0,
+     "weit_anteil": 0.0,
+     "weit_ids": [],
+     "median_ratio": 1.063,
+     "fragen_anteil": 0.2
+    },
+    "klein": {
+     "schaetzungen": 5,
+     "fehlend": 0,
+     "abweichung": 0.492,
+     "drittel": 0.6,
+     "haelfte": 0.6,
+     "weit": 0,
+     "weit_anteil": 0.0,
+     "weit_ids": [],
+     "median_ratio": 1.277
+    },
+    "ab_300": {
+     "schaetzungen": 15,
+     "fehlend": 0,
+     "abweichung": 0.141,
+     "drittel": 1.0,
+     "haelfte": 1.0,
+     "weit": 0,
+     "weit_anteil": 0.0,
+     "weit_ids": [],
+     "median_ratio": 0.971
+    },
+    "je_wiederholung": {
+     "1": {
+      "schaetzungen": 20,
+      "fehlend": 0,
+      "abweichung": 0.229,
+      "drittel": 0.9,
+      "haelfte": 0.9,
+      "weit": 0,
+      "weit_anteil": 0.0,
+      "weit_ids": [],
+      "median_ratio": 1.063
+     }
+    },
+    "gruende": [
+     "kleine Portionen: Abweichung über 35 %",
+     "kleine Portionen: Median über 1,25"
+    ],
+    "bestanden": false
+   },
+   "eiweiss": {
+    "gesamt": {
+     "schaetzungen": 20,
+     "fehlend": 0,
+     "abweichung": 0.283,
+     "drittel": 0.75,
+     "haelfte": 0.85,
+     "weit": 2,
+     "weit_anteil": 0.1,
+     "weit_ids": [
+      "n5k-1563295044",
+      "n5k-1566414723"
+     ],
+     "median_ratio": 0.991
+    },
+    "klein": {
+     "schaetzungen": 5,
+     "fehlend": 0,
+     "abweichung": 0.527,
+     "drittel": 0.6,
+     "haelfte": 0.6,
+     "weit": 1,
+     "weit_anteil": 0.2,
+     "weit_ids": [
+      "n5k-1563295044"
+     ],
+     "median_ratio": 1.212
+    },
+    "ab_300": {
+     "schaetzungen": 15,
+     "fehlend": 0,
+     "abweichung": 0.202,
+     "drittel": 0.8,
+     "haelfte": 0.933,
+     "weit": 1,
+     "weit_anteil": 0.067,
+     "weit_ids": [
+      "n5k-1566414723"
+     ],
+     "median_ratio": 0.893
+    },
+    "je_wiederholung": {
+     "1": {
+      "schaetzungen": 20,
+      "fehlend": 0,
+      "abweichung": 0.283,
+      "drittel": 0.75,
+      "haelfte": 0.85,
+      "weit": 2,
+      "weit_anteil": 0.1,
+      "weit_ids": [
+       "n5k-1563295044",
+       "n5k-1566414723"
+      ],
+      "median_ratio": 0.991
+     }
+    },
+    "gruende": [],
+    "bestanden": true
+   }
+  },
+  "bestanden": false
+ },
+ "roh": [
+  {
+   "id": "n5k-1559668314",
+   "satz": "abstimmung",
+   "antwort": {
+    "is_food": true,
+    "meal_name": "Rührei mit Rösti und Salat",
+    "items": [
+     {
+      "name": "Rührei",
+      "grams": 150,
+      "household_measure": "3 Eier",
+      "kcal": 215,
+      "protein_g": 20,
+      "carbs_g": 2,
+      "fat_g": 14
+     },
+     {
+      "name": "Rösti",
+      "grams": 120,
+      "household_measure": "etwa 1/4 des Tellers",
+      "kcal": 175,
+      "protein_g": 2,
+      "carbs_g": 24,
+      "fat_g": 8
+     },
+     {
+      "name": "Gemischter Salat",
+      "grams": 40,
+      "household_measure": "eine kleine Handvoll",
+      "kcal": 10,
+      "protein_g": 1,
+      "carbs_g": 2,
+      "fat_g": 0
+     },
+     {
+      "name": "Speiseöl",
+      "grams": 10,
+      "household_measure": "2 Teelöffel",
+      "kcal": 90,
+      "protein_g": 0,
+      "carbs_g": 0,
+      "fat_g": 10
+     }
+    ],
+    "total": {
+     "kcal": 490,
+     "protein_g": 23,
+     "carbs_g": 28,
+     "fat_g": 32
+    },
+    "confidence": "medium",
+    "protein_confidence": "medium",
+    "confidence_reason": "Die Portionen sind gut erkennbar, aber die genaue Menge an Öl für die Zubereitung ist geschätzt.",
+    "amount_visible": true,
+    "mixed_dish": false,
+    "hidden_fat": "likely",
+    "main_uncertainty": "none",
+    "size_anchor": "Tellergröße",
+    "servings": 1,
+    "gain_tip": "Füge eine Scheibe Vollkornbrot mit etwas Butter hinzu: +150 kcal, +4 g Protein.",
+    "note": ""
+   },
+   "fassung": "gainplate@7",
+   "sekunden": 2.8,
+   "wdh": 1
+  },
+  {
+   "id": "n5k-1562602657",
+   "satz": "abstimmung",
+   "antwort": {
+    "is_food": true,
+    "meal_name": "Bratwurst mit Rösti und Rosenkohl",
+    "items": [
+     {
+      "name": "Bratwurst",
+      "grams": 60,
+      "household_measure": "4 Scheiben",
+      "kcal": 180,
+      "protein_g": 8,
+      "carbs_g": 1,
+      "fat_g": 16
+     },
+     {
+      "name": "Rösti",
+      "grams": 120,
+      "household_measure": "etwa 1/4 des Tellers",
+      "kcal": 175,
+      "protein_g": 2,
+      "carbs_g": 24,
+      "fat_g": 8
+     },
+     {
+      "name": "Rosenkohl",
+      "grams": 120,
+      "household_measure": "8 Stück",
+      "kcal": 55,
+      "protein_g": 4,
+      "carbs_g": 10,
+      "fat_g": 0
+     },
+     {
+      "name": "Speiseöl",
+      "grams": 10,
+      "household_measure": "1 Teelöffel",
+      "kcal": 45,
+      "protein_g": 0,
+      "carbs_g": 0,
+      "fat_g": 5
+     }
+    ],
+    "total": {
+     "kcal": 455,
+     "protein_g": 14,
+     "carbs_g": 35,
+     "fat_g": 29
+    },
+    "confidence": "medium",
+    "protein_confidence": "medium",
+    "confidence_reason": "Die Portionen sind gut erkennbar, aber die genaue Zubereitungsart und Fettmenge sind geschätzt.",
+    "amount_visible": true,
+    "mixed_dish": false,
+    "hidden_fat": "likely",
+    "main_uncertainty": "none",
+    "size_anchor": "Tellergröße",
+    "servings": 1,
+    "gain_tip": "Füge einen Klecks saure Sahne zum Rosenkohl hinzu: +50 kcal, +1 g Protein.",
+    "note": ""
+   },
+   "fassung": "gainplate@7",
+   "sekunden": 2.4,
+   "wdh": 1
+  },
+  {
+   "id": "n5k-1562790259",
+   "satz": "abstimmung",
+   "antwort": {
+    "is_food": true,
+    "meal_name": "Salat mit Hähnchen und Walnüssen",
+    "items": [
+     {
+      "name": "gebratenes Hähnchenbrustfilet",
+      "grams": 100,
+      "household_measure": "etwa 5 Stücke",
+      "kcal": 160,
+      "protein_g": 31,
+      "carbs_g": 0,
+      "fat_g": 4
+     },
+     {
+      "name": "Walnüsse",
+      "grams": 30,
+      "household_measure": "eine Handvoll",
+      "kcal": 205,
+      "protein_g": 4,
+      "carbs_g": 4,
+      "fat_g": 19
+     },
+     {
+      "name": "Rucola",
+      "grams": 30,
+      "household_measure": "eine Handvoll",
+      "kcal": 10,
+      "protein_g": 1,
+      "carbs_g": 1,
+      "fat_g": 0
+     }
+    ],
+    "total": {
+     "kcal": 375,
+     "protein_g": 36,
+     "carbs_g": 5,
+     "fat_g": 23
+    },
+    "confidence": "medium",
+    "protein_confidence": "medium",
+    "confidence_reason": "Die Portionsgrößen sind aufgrund der fehlenden Referenzobjekte geschätzt.",
+    "amount_visible": true,
+    "mixed_dish": false,
+    "hidden_fat": "unlikely",
+    "main_uncertainty": "plate",
+    "size_anchor": "",
+    "servings": 1,
+    "gain_tip": "Füge eine Portion Quinoa oder Vollkornbrot hinzu: +150 kcal, +5 g Protein.",
+    "note": "Da kein Referenzobjekt vorhanden ist, wurde von einem Standard-Speiseteller ausgegangen."
+   },
+   "fassung": "gainplate@7",
+   "sekunden": 2.6,
+   "wdh": 1
+  },
+  {
+   "id": "n5k-1565036953",
+   "satz": "abstimmung",
+   "antwort": {
+    "is_food": true,
+    "meal_name": "Gemischter Teller mit Salat, Fleisch, Blumenkohl und Pizza",
+    "items": [
+     {
+      "name": "Caesar Salat",
+      "grams": 120,
+      "household_measure": "etwa 1 kleine Schüssel",
+      "kcal": 180,
+      "protein_g": 4,
+      "carbs_g": 5,
+      "fat_g": 16
+     },
+     {
+      "name": "Gebratene Pilze",
+      "grams": 60,
+      "household_measure": "etwa 4 Stück",
+      "kcal": 45,
+      "protein_g": 2,
+      "carbs_g": 2,
+      "fat_g": 3
+     },
+     {
+      "name": "Gekochter Blumenkohl",
+      "grams": 60,
+      "household_measure": "etwa 4 Röschen",
+      "kcal": 15,
+      "protein_g": 1,
+      "carbs_g": 3,
+      "fat_g": 0
+     },
+     {
+      "name": "Hähnchenfleisch",
+      "grams": 40,
+      "household_measure": "2 Stücke",
+      "kcal": 60,
+      "protein_g": 10,
+      "carbs_g": 0,
+      "fat_g": 2
+     },
+     {
+      "name": "Rindfleisch",
+      "grams": 40,
+      "household_measure": "2 Scheiben",
+      "kcal": 75,
+      "protein_g": 10,
+      "carbs_g": 0,
+      "fat_g": 4
+     },
+     {
+      "name": "Pizza",
+      "grams": 120,
+      "household_measure": "2 kleine Stücke",
+      "kcal": 315,
+      "protein_g": 12,
+      "carbs_g": 35,
+      "fat_g": 14
+     }
+    ],
+    "total": {
+     "kcal": 690,
+     "protein_g": 39,
+     "carbs_g": 45,
+     "fat_g": 39
+    },
+    "confidence": "medium",
+    "protein_confidence": "medium",
+    "confidence_reason": "Die Portionen sind gut erkennbar, aber die genaue Zusammensetzung der Saucen und Fleischsorten ist geschätzt.",
+    "amount_visible": true,
+    "mixed_dish": false,
+    "hidden_fat": "likely",
+    "main_uncertainty": "none",
+    "size_anchor": "Tellerkante",
+    "servings": 1,
+    "gain_tip": "Trinke ein Glas Vollmilch dazu: +130 kcal, +7 g Protein.",
+    "note": ""
+   },
+   "fassung": "gainplate@7",
+   "sekunden": 2.9,
+   "wdh": 1
+  },
+  {
+   "id": "n5k-1566329021",
+   "satz": "abstimmung",
+   "antwort": {
+    "is_food": true,
+    "meal_name": "Mittagessen mit Steak, Hähnchen, Pizza, Rosenkohl und Reis",
+    "items": [
+     {
+      "name": "Rindersteak",
+      "grams": 100,
+      "household_measure": "5 Scheiben",
+      "kcal": 245,
+      "protein_g": 28,
+      "carbs_g": 0,
+      "fat_g": 15
+     },
+     {
+      "name": "Hähnchenbrust",
+      "grams": 80,
+      "household_measure": "1 Stück",
+      "kcal": 125,
+      "protein_g": 25,
+      "carbs_g": 0,
+      "fat_g": 3
+     },
+     {
+      "name": "Pizza",
+      "grams": 60,
+      "household_measure": "1 kleines Stück",
+      "kcal": 165,
+      "protein_g": 7,
+      "carbs_g": 18,
+      "fat_g": 7
+     },
+     {
+      "name": "Rosenkohl",
+      "grams": 90,
+      "household_measure": "6 Stück",
+      "kcal": 45,
+      "protein_g": 3,
+      "carbs_g": 8,
+      "fat_g": 0
+     },
+     {
+      "name": "Gewürzreis",
+      "grams": 120,
+      "household_measure": "etwa 1/4 Teller",
+      "kcal": 165,
+      "protein_g": 3,
+      "carbs_g": 34,
+      "fat_g": 2
+     },
+     {
+      "name": "Speiseöl",
+      "grams": 10,
+      "household_measure": "2 Teelöffel",
+      "kcal": 90,
+      "protein_g": 0,
+      "carbs_g": 0,
+      "fat_g": 10
+     }
+    ],
+    "total": {
+     "kcal": 835,
+     "protein_g": 66,
+     "carbs_g": 60,
+     "fat_g": 37
+    },
+    "confidence": "medium",
+    "protein_confidence": "medium",
+    "confidence_reason": "Die Portionsgrößen sind gut erkennbar, aber die genaue Zubereitungsart und Fettmenge sind geschätzt.",
+    "amount_visible": true,
+    "mixed_dish": false,
+    "hidden_fat": "likely",
+    "main_uncertainty": "none",
+    "size_anchor": "Tellergröße 26 cm",
+    "servings": 1,
+    "gain_tip": "Trinke ein Glas Vollmilch dazu: +130 kcal, +7 g Protein.",
+    "note": ""
+   },
+   "fassung": "gainplate@7",
+   "sekunden": 2.8,
+   "wdh": 1
+  },
+  {
+   "id": "n5k-1562011794",
+   "satz": "kontrolle",
+   "antwort": {
+    "is_food": true,
+    "meal_name": "Couscous mit Rosenkohl und Fleisch",
+    "items": [
+     {
+      "name": "Couscous",
+      "grams": 120,
+      "household_measure": "etwa 1/2 Tasse",
+      "kcal": 140,
+      "protein_g": 5,
+      "carbs_g": 28,
+      "fat_g": 1
+     },
+     {
+      "name": "Rosenkohl",
+      "grams": 100,
+      "household_measure": "etwa 7 Stück",
+      "kcal": 60,
+      "protein_g": 4,
+      "carbs_g": 9,
+      "fat_g": 1
+     },
+     {
+      "name": "Gebratenes Fleisch",
+      "grams": 100,
+      "household_measure": "etwa 5 Scheiben",
+      "kcal": 215,
+      "protein_g": 25,
+      "carbs_g": 0,
+      "fat_g": 13
+     },
+     {
+      "name": "Speiseöl",
+      "grams": 10,
+      "household_measure": "etwa 2 Teelöffel",
+      "kcal": 90,
+      "protein_g": 0,
+      "carbs_g": 0,
+      "fat_g": 10
+     }
+    ],
+    "total": {
+     "kcal": 505,
+     "protein_g": 34,
+     "carbs_g": 37,
+     "fat_g": 25
+    },
+    "confidence": "medium",
+    "protein_confidence": "medium",
+    "confidence_reason": "Die Fleischsorte ist nicht genau erkennbar, daher wurde ein Durchschnittswert für gebratenes Fleisch verwendet.",
+    "amount_visible": true,
+    "mixed_dish": false,
+    "hidden_fat": "likely",
+    "main_uncertainty": "none",
+    "size_anchor": "Tellerkante",
+    "servings": 1,
+    "gain_tip": "Füge einen Klecks griechischen Joghurt oder Tahini zum Couscous hinzu: +80 kcal, +3 g Protein.",
+    "note": ""
+   },
+   "fassung": "gainplate@7",
+   "sekunden": 2.6,
+   "wdh": 1
+  },
+  {
+   "id": "n5k-1566414723",
+   "satz": "kontrolle",
+   "antwort": {
+    "is_food": true,
+    "meal_name": "Gebratenes Hähnchen mit Kartoffeln und Gemüse",
+    "items": [
+     {
+      "name": "Hähnchenbrust, gewürfelt",
+      "grams": 100,
+      "household_measure": "etwa 100 g",
+      "kcal": 160,
+      "protein_g": 31,
+      "carbs_g": 0,
+      "fat_g": 4
+     },
+     {
+      "name": "Bratkartoffeln",
+      "grams": 120,
+      "household_measure": "4 Stücke",
+      "kcal": 165,
+      "protein_g": 3,
+      "carbs_g": 25,
+      "fat_g": 6
+     },
+     {
+      "name": "Gemüsepfanne mit Sahnesauce",
+      "grams": 150,
+      "household_measure": "etwa 150 g",
+      "kcal": 220,
+      "protein_g": 6,
+      "carbs_g": 8,
+      "fat_g": 18
+     },
+     {
+      "name": "Speiseöl zum Braten",
+      "grams": 10,
+      "household_measure": "2 Teelöffel",
+      "kcal": 90,
+      "protein_g": 0,
+      "carbs_g": 0,
+      "fat_g": 10
+     }
+    ],
+    "total": {
+     "kcal": 635,
+     "protein_g": 40,
+     "carbs_g": 33,
+     "fat_g": 38
+    },
+    "confidence": "medium",
+    "protein_confidence": "medium",
+    "confidence_reason": "Die genaue Zusammensetzung der cremigen Gemüsepfanne ist schwer zu erkennen.",
+    "amount_visible": true,
+    "mixed_dish": true,
+    "hidden_fat": "likely",
+    "main_uncertainty": "none",
+    "size_anchor": "Tellerkante",
+    "servings": 1,
+    "gain_tip": "Füge eine Handvoll geröstete Nüsse oder Samen über das Gemüse hinzu: +180 kcal, +6 g Protein.",
+    "note": ""
+   },
+   "fassung": "gainplate@7",
+   "sekunden": 2.5,
+   "wdh": 1
+  },
+  {
+   "id": "n5k-1565035858",
+   "satz": "kontrolle",
+   "antwort": {
+    "is_food": true,
+    "meal_name": "Hähnchen mit Gemüse und Wassermelone",
+    "items": [
+     {
+      "name": "gegrillte Hähnchenbrust",
+      "grams": 160,
+      "household_measure": "etwa 8 Scheiben",
+      "kcal": 255,
+      "protein_g": 50,
+      "carbs_g": 0,
+      "fat_g": 6
+     },
+     {
+      "name": "Blumenkohl, gekocht",
+      "grams": 120,
+      "household_measure": "8 Röschen",
+      "kcal": 30,
+      "protein_g": 2,
+      "carbs_g": 6,
+      "fat_g": 0
+     },
+     {
+      "name": "Wassermelone",
+      "grams": 100,
+      "household_measure": "5 Stücke",
+      "kcal": 35,
+      "protein_g": 1,
+      "carbs_g": 8,
+      "fat_g": 0
+     },
+     {
+      "name": "Kirschtomaten",
+      "grams": 90,
+      "household_measure": "6 Stück",
+      "kcal": 20,
+      "protein_g": 1,
+      "carbs_g": 4,
+      "fat_g": 0
+     },
+     {
+      "name": "grüne Paprika",
+      "grams": 40,
+      "household_measure": "etwa 1/4 Paprika",
+      "kcal": 10,
+      "protein_g": 0,
+      "carbs_g": 2,
+      "fat_g": 0
+     },
+     {
+      "name": "rote Zwiebel",
+      "grams": 20,
+      "household_measure": "einige Ringe",
+      "kcal": 10,
+      "protein_g": 0,
+      "carbs_g": 2,
+      "fat_g": 0
+     },
+     {
+      "name": "Olivenöl zum Braten",
+      "grams": 10,
+      "household_measure": "1 Teelöffel",
+      "kcal": 45,
+      "protein_g": 0,
+      "carbs_g": 0,
+      "fat_g": 5
+     }
+    ],
+    "total": {
+     "kcal": 405,
+     "protein_g": 54,
+     "carbs_g": 22,
+     "fat_g": 11
+    },
+    "confidence": "medium",
+    "protein_confidence": "medium",
+    "confidence_reason": "Die Portionen sind gut erkennbar, aber die genaue Menge an Öl ist geschätzt.",
+    "amount_visible": true,
+    "mixed_dish": false,
+    "hidden_fat": "likely",
+    "main_uncertainty": "none",
+    "size_anchor": "Teller",
+    "servings": 1,
+    "gain_tip": "Füge eine Portion Vollkornreis oder Quinoa hinzu: +200 kcal, +5 g Protein.",
+    "note": ""
+   },
+   "fassung": "gainplate@7",
+   "sekunden": 2.9,
+   "wdh": 1
+  },
+  {
+   "id": "n5k-1567613019",
+   "satz": "kontrolle",
+   "antwort": {
+    "is_food": true,
+    "meal_name": "Rührei mit Tomaten und gebratenen Süßkartoffeln",
+    "items": [
+     {
+      "name": "Rührei",
+      "grams": 150,
+      "household_measure": "etwa 3 Eier",
+      "kcal": 215,
+      "protein_g": 20,
+      "carbs_g": 2,
+      "fat_g": 14
+     },
+     {
+      "name": "Tomaten",
+      "grams": 100,
+      "household_measure": "etwa 1 mittelgroße Tomate",
+      "kcal": 20,
+      "protein_g": 1,
+      "carbs_g": 4,
+      "fat_g": 0
+     },
+     {
+      "name": "Süßkartoffeln gebraten",
+      "grams": 120,
+      "household_measure": "etwa 6 Stücke",
+      "kcal": 155,
+      "protein_g": 2,
+      "carbs_g": 25,
+      "fat_g": 5
+     },
+     {
+      "name": "Speiseöl",
+      "grams": 10,
+      "household_measure": "1 Teelöffel",
+      "kcal": 45,
+      "protein_g": 0,
+      "carbs_g": 0,
+      "fat_g": 5
+     }
+    ],
+    "total": {
+     "kcal": 435,
+     "protein_g": 23,
+     "carbs_g": 31,
+     "fat_g": 24
+    },
+    "confidence": "medium",
+    "protein_confidence": "medium",
+    "confidence_reason": "Die Portionen sind gut erkennbar, aber die genaue Menge an Öl beim Braten ist geschätzt.",
+    "amount_visible": true,
+    "mixed_dish": false,
+    "hidden_fat": "likely",
+    "main_uncertainty": "none",
+    "size_anchor": "Tellergröße",
+    "servings": 1,
+    "gain_tip": "Füge eine Scheibe Vollkornbrot mit etwas Avocado hinzu: +200 kcal, +3 g Protein.",
+    "note": ""
+   },
+   "fassung": "gainplate@7",
+   "sekunden": 2.3,
+   "wdh": 1
+  },
+  {
+   "id": "n5k-1567022296",
+   "satz": "kontrolle",
+   "antwort": {
+    "is_food": true,
+    "meal_name": "Hähnchen-Salat-Zubereitung",
+    "items": [
+     {
+      "name": "gebratenes Hähnchenbrustfilet",
+      "grams": 200,
+      "household_measure": "etwa 10 gehäufte Esslöffel",
+      "kcal": 310,
+      "protein_g": 62,
+      "carbs_g": 0,
+      "fat_g": 7
+     },
+     {
+      "name": "rote Zwiebeln",
+      "grams": 50,
+      "household_measure": "etwa 1/2 Zwiebel",
+      "kcal": 25,
+      "protein_g": 1,
+      "carbs_g": 5,
+      "fat_g": 0
+     },
+     {
+      "name": "Karotten",
+      "grams": 30,
+      "household_measure": "etwa 1/2 Karotte",
+      "kcal": 10,
+      "protein_g": 0,
+      "carbs_g": 3,
+      "fat_g": 0
+     }
+    ],
+    "total": {
+     "kcal": 345,
+     "protein_g": 63,
+     "carbs_g": 8,
+     "fat_g": 7
+    },
+    "confidence": "medium",
+    "protein_confidence": "medium",
+    "confidence_reason": "Die Zutaten sind gut erkennbar, aber die genaue Menge in der Schüssel ist schwer zu schätzen.",
+    "amount_visible": true,
+    "mixed_dish": false,
+    "hidden_fat": "unlikely",
+    "main_uncertainty": "portion",
+    "size_anchor": "Schüsselgröße geschätzt",
+    "servings": 1,
+    "gain_tip": "Füge eine Handvoll Nüsse oder etwas Olivenöl hinzu, um die Kalorien für den Muskelaufbau zu erhöhen.",
+    "note": "Es handelt sich um eine rohe oder vorbereitete Mischung, keine fertige Mahlzeit."
+   },
+   "fassung": "gainplate@7",
+   "sekunden": 2.6,
+   "wdh": 1
+  },
+  {
+   "id": "n5k-1568060461",
+   "satz": "neu",
+   "antwort": {
+    "is_food": true,
+    "meal_name": "Gebratenes Fleisch mit Reis und Salat",
+    "items": [
+     {
+      "name": "Gebratenes Fleisch mit Reis",
+      "grams": 200,
+      "household_measure": "etwa 1 Tasse",
+      "kcal": 340,
+      "protein_g": 28,
+      "carbs_g": 30,
+      "fat_g": 12
+     },
+     {
+      "name": "Gemischter Salat",
+      "grams": 120,
+      "household_measure": "etwa 1 Tasse",
+      "kcal": 35,
+      "protein_g": 1,
+      "carbs_g": 6,
+      "fat_g": 1
+     },
+     {
+      "name": "Speiseöl",
+      "grams": 10,
+      "household_measure": "2 Teelöffel",
+      "kcal": 90,
+      "protein_g": 0,
+      "carbs_g": 0,
+      "fat_g": 10
+     }
+    ],
+    "total": {
+     "kcal": 465,
+     "protein_g": 29,
+     "carbs_g": 36,
+     "fat_g": 23
+    },
+    "confidence": "medium",
+    "protein_confidence": "medium",
+    "confidence_reason": "Die genaue Zusammensetzung des Fleisch-Reis-Gerichts ist aufgrund der Vermischung schwer zu bestimmen.",
+    "amount_visible": true,
+    "mixed_dish": true,
+    "hidden_fat": "likely",
+    "main_uncertainty": "none",
+    "size_anchor": "Tellergröße",
+    "servings": 1,
+    "gain_tip": "Füge eine Handvoll Nüsse oder einen Klecks griechischen Joghurt zum Salat hinzu: +150 kcal, +5 g Protein.",
+    "note": ""
+   },
+   "fassung": "gainplate@7",
+   "sekunden": 2.5,
+   "wdh": 1
+  },
+  {
+   "id": "n5k-1563295044",
+   "satz": "neu",
+   "antwort": {
+    "is_food": true,
+    "meal_name": "Frühstück mit Speck, Kartoffeln und Ananas",
+    "items": [
+     {
+      "name": "gebratener Speck",
+      "grams": 40,
+      "household_measure": "5 Streifen",
+      "kcal": 175,
+      "protein_g": 15,
+      "carbs_g": 0,
+      "fat_g": 13
+     },
+     {
+      "name": "gebratene Kartoffelwürfel",
+      "grams": 120,
+      "household_measure": "etwa 6 gehäufte Esslöffel",
+      "kcal": 180,
+      "protein_g": 3,
+      "carbs_g": 24,
+      "fat_g": 8
+     },
+     {
+      "name": "Ananasstücke",
+      "grams": 100,
+      "household_measure": "etwa 7 Stücke",
+      "kcal": 55,
+      "protein_g": 1,
+      "carbs_g": 13,
+      "fat_g": 0
+     },
+     {
+      "name": "Speiseöl (zum Braten)",
+      "grams": 10,
+      "household_measure": "1 Teelöffel",
+      "kcal": 45,
+      "protein_g": 0,
+      "carbs_g": 0,
+      "fat_g": 5
+     }
+    ],
+    "total": {
+     "kcal": 455,
+     "protein_g": 19,
+     "carbs_g": 37,
+     "fat_g": 26
+    },
+    "confidence": "medium",
+    "protein_confidence": "medium",
+    "confidence_reason": "Die Portionen sind gut erkennbar, aber die genaue Menge an Öl beim Braten ist geschätzt.",
+    "amount_visible": true,
+    "mixed_dish": false,
+    "hidden_fat": "likely",
+    "main_uncertainty": "none",
+    "size_anchor": "Tellergröße geschätzt auf 26 cm",
+    "servings": 1,
+    "gain_tip": "Füge ein Spiegelei hinzu: +70 kcal, +6 g Protein.",
+    "note": ""
+   },
+   "fassung": "gainplate@7",
+   "sekunden": 2.8,
+   "wdh": 1
+  },
+  {
+   "id": "n5k-1559842326",
+   "satz": "neu",
+   "antwort": {
+    "is_food": true,
+    "meal_name": "Mandarine und Mandeln",
+    "items": [
+     {
+      "name": "Mandeln",
+      "grams": 40,
+      "household_measure": "etwa eine Handvoll",
+      "kcal": 245,
+      "protein_g": 8,
+      "carbs_g": 8,
+      "fat_g": 20
+     },
+     {
+      "name": "Mandarine",
+      "grams": 80,
+      "household_measure": "1 kleine Mandarine",
+      "kcal": 45,
+      "protein_g": 1,
+      "carbs_g": 10,
+      "fat_g": 0
+     }
+    ],
+    "total": {
+     "kcal": 290,
+     "protein_g": 9,
+     "carbs_g": 18,
+     "fat_g": 20
+    },
+    "confidence": "high",
+    "protein_confidence": "high",
+    "confidence_reason": "Die Lebensmittel sind klar erkennbar und die Mengen gut abschätzbar.",
+    "amount_visible": true,
+    "mixed_dish": false,
+    "hidden_fat": "unlikely",
+    "main_uncertainty": "none",
+    "size_anchor": "Mandarine als Größenreferenz",
+    "servings": 1,
+    "gain_tip": "Füge einen griechischen Joghurt hinzu: +100 kcal, +10 g Protein.",
+    "note": ""
+   },
+   "fassung": "gainplate@7",
+   "sekunden": 2.5,
+   "wdh": 1
+  },
+  {
+   "id": "n5k-1561577731",
+   "satz": "neu",
+   "antwort": {
+    "is_food": true,
+    "meal_name": "Schweinefilet mit Blumenkohl und Pilzen",
+    "items": [
+     {
+      "name": "Schweinefilet",
+      "grams": 120,
+      "household_measure": "6 Scheiben",
+      "kcal": 165,
+      "protein_g": 26,
+      "carbs_g": 0,
+      "fat_g": 7
+     },
+     {
+      "name": "Blumenkohl",
+      "grams": 150,
+      "household_measure": "10 Röschen",
+      "kcal": 45,
+      "protein_g": 3,
+      "carbs_g": 8,
+      "fat_g": 0
+     },
+     {
+      "name": "Gebratene Pilze",
+      "grams": 80,
+      "household_measure": "etwa 1/2 Tasse",
+      "kcal": 45,
+      "protein_g": 2,
+      "carbs_g": 3,
+      "fat_g": 3
+     },
+     {
+      "name": "Speiseöl",
+      "grams": 10,
+      "household_measure": "2 Teelöffel",
+      "kcal": 90,
+      "protein_g": 0,
+      "carbs_g": 0,
+      "fat_g": 10
+     }
+    ],
+    "total": {
+     "kcal": 345,
+     "protein_g": 31,
+     "carbs_g": 11,
+     "fat_g": 20
+    },
+    "confidence": "medium",
+    "protein_confidence": "medium",
+    "confidence_reason": "Die Portionsgrößen sind gut erkennbar, aber die genaue Zubereitungsart und Fettmenge sind geschätzt.",
+    "amount_visible": true,
+    "mixed_dish": false,
+    "hidden_fat": "likely",
+    "main_uncertainty": "none",
+    "size_anchor": "Tellerkante",
+    "servings": 1,
+    "gain_tip": "Füge eine Portion Kartoffeln oder Reis hinzu: +150 kcal, +3 g Protein.",
+    "note": ""
+   },
+   "fassung": "gainplate@7",
+   "sekunden": 4.2,
+   "wdh": 1
+  },
+  {
+   "id": "n5k-1562615324",
+   "satz": "neu",
+   "antwort": {
+    "is_food": true,
+    "meal_name": "Gebratenes Rindfleisch mit Roter Bete",
+    "items": [
+     {
+      "name": "Rindfleisch",
+      "grams": 60,
+      "household_measure": "3 Scheiben",
+      "kcal": 150,
+      "protein_g": 17,
+      "carbs_g": 0,
+      "fat_g": 9
+     },
+     {
+      "name": "Rote Bete",
+      "grams": 80,
+      "household_measure": "4 Stücke",
+      "kcal": 35,
+      "protein_g": 1,
+      "carbs_g": 8,
+      "fat_g": 0
+     },
+     {
+      "name": "Speiseöl",
+      "grams": 10,
+      "household_measure": "1 Teelöffel",
+      "kcal": 45,
+      "protein_g": 0,
+      "carbs_g": 0,
+      "fat_g": 5
+     }
+    ],
+    "total": {
+     "kcal": 230,
+     "protein_g": 18,
+     "carbs_g": 8,
+     "fat_g": 14
+    },
+    "confidence": "medium",
+    "protein_confidence": "medium",
+    "confidence_reason": "Die Portion ist klein und die genaue Art der Zubereitung ist nicht vollständig erkennbar.",
+    "amount_visible": true,
+    "mixed_dish": false,
+    "hidden_fat": "likely",
+    "main_uncertainty": "portion",
+    "size_anchor": "Tellergröße",
+    "servings": 1,
+    "gain_tip": "Füge eine große Portion Reis oder Kartoffeln hinzu: +200 kcal, +4 g Protein.",
+    "note": "Die Portion ist sehr klein für eine Hauptmahlzeit."
+   },
+   "fassung": "gainplate@7",
+   "sekunden": 2.4,
+   "wdh": 1
+  },
+  {
+   "id": "n5k-1565809033",
+   "satz": "neu",
+   "antwort": {
+    "is_food": true,
+    "meal_name": "Thunfischsalat",
+    "items": [
+     {
+      "name": "Thunfisch aus der Dose",
+      "grams": 200,
+      "household_measure": "etwa 1 Dose",
+      "kcal": 220,
+      "protein_g": 50,
+      "carbs_g": 0,
+      "fat_g": 2
+     },
+     {
+      "name": "Gemüse (Paprika, Zwiebel, Sellerie)",
+      "grams": 80,
+      "household_measure": "etwa 1 Tasse",
+      "kcal": 25,
+      "protein_g": 1,
+      "carbs_g": 5,
+      "fat_g": 0
+     }
+    ],
+    "total": {
+     "kcal": 245,
+     "protein_g": 51,
+     "carbs_g": 5,
+     "fat_g": 2
+    },
+    "confidence": "medium",
+    "protein_confidence": "medium",
+    "confidence_reason": "Die Hauptzutat Thunfisch ist gut erkennbar, die genaue Menge des Gemüses ist schwerer zu schätzen.",
+    "amount_visible": true,
+    "mixed_dish": true,
+    "hidden_fat": "unlikely",
+    "main_uncertainty": "none",
+    "size_anchor": "Schüsselgröße geschätzt",
+    "servings": 1,
+    "gain_tip": "Mische 2 Esslöffel Mayonnaise oder Olivenöl unter den Salat: +150 kcal, +17 g Fett.",
+    "note": "Die Schüsselgröße wurde auf 15 cm geschätzt."
+   },
+   "fassung": "gainplate@7",
+   "sekunden": 2.2,
+   "wdh": 1
+  },
+  {
+   "id": "n5k-1561654756",
+   "satz": "neu",
+   "antwort": {
+    "is_food": true,
+    "meal_name": "Rührei mit Rosenkohl und Kartoffeln",
+    "items": [
+     {
+      "name": "Rührei",
+      "grams": 150,
+      "household_measure": "3 Eier",
+      "kcal": 230,
+      "protein_g": 20,
+      "carbs_g": 2,
+      "fat_g": 16
+     },
+     {
+      "name": "Rosenkohl",
+      "grams": 60,
+      "household_measure": "4 Stück",
+      "kcal": 30,
+      "protein_g": 2,
+      "carbs_g": 5,
+      "fat_g": 0
+     },
+     {
+      "name": "Gebratene Kartoffeln",
+      "grams": 100,
+      "household_measure": "5 Stücke",
+      "kcal": 140,
+      "protein_g": 3,
+      "carbs_g": 18,
+      "fat_g": 6
+     },
+     {
+      "name": "Speiseöl",
+      "grams": 10,
+      "household_measure": "2 Teelöffel",
+      "kcal": 90,
+      "protein_g": 0,
+      "carbs_g": 0,
+      "fat_g": 10
+     }
+    ],
+    "total": {
+     "kcal": 490,
+     "protein_g": 25,
+     "carbs_g": 25,
+     "fat_g": 32
+    },
+    "confidence": "medium",
+    "protein_confidence": "medium",
+    "confidence_reason": "Die Portionen sind gut erkennbar, aber die genaue Menge an Öl beim Braten ist geschätzt.",
+    "amount_visible": true,
+    "mixed_dish": false,
+    "hidden_fat": "likely",
+    "main_uncertainty": "none",
+    "size_anchor": "Tellergröße",
+    "servings": 1,
+    "gain_tip": "Füge eine Scheibe Vollkornbrot mit Butter hinzu: +150 kcal, +3 g Protein.",
+    "note": ""
+   },
+   "fassung": "gainplate@7",
+   "sekunden": 2.6,
+   "wdh": 1
+  },
+  {
+   "id": "n5k-1562775373",
+   "satz": "neu",
+   "antwort": {
+    "is_food": true,
+    "meal_name": "Rührei mit Speck",
+    "items": [
+     {
+      "name": "Rührei",
+      "grams": 100,
+      "household_measure": "etwa 2 Eier",
+      "kcal": 155,
+      "protein_g": 13,
+      "carbs_g": 1,
+      "fat_g": 11
+     },
+     {
+      "name": "gebratener Speck",
+      "grams": 20,
+      "household_measure": "2 Streifen",
+      "kcal": 100,
+      "protein_g": 7,
+      "carbs_g": 0,
+      "fat_g": 8
+     },
+     {
+      "name": "Speiseöl",
+      "grams": 10,
+      "household_measure": "1 Teelöffel",
+      "kcal": 45,
+      "protein_g": 0,
+      "carbs_g": 0,
+      "fat_g": 5
+     }
+    ],
+    "total": {
+     "kcal": 300,
+     "protein_g": 20,
+     "carbs_g": 1,
+     "fat_g": 24
+    },
+    "confidence": "medium",
+    "protein_confidence": "medium",
+    "confidence_reason": "Die Portionen sind gut sichtbar, aber die genaue Menge an Öl oder Butter für das Rührei ist geschätzt.",
+    "amount_visible": true,
+    "mixed_dish": false,
+    "hidden_fat": "likely",
+    "main_uncertainty": "none",
+    "size_anchor": "Tellergröße",
+    "servings": 1,
+    "gain_tip": "Iss dazu zwei Scheiben Vollkornbrot: +200 kcal, +8 g Protein.",
+    "note": ""
+   },
+   "fassung": "gainplate@7",
+   "sekunden": 2.5,
+   "wdh": 1
+  },
+  {
+   "id": "n5k-1558635618",
+   "satz": "neu",
+   "antwort": {
+    "is_food": true,
+    "meal_name": "Gemischter Teller mit Reis, Blumenkohl, Mais und Apfel",
+    "items": [
+     {
+      "name": "gekochter Reis",
+      "grams": 60,
+      "household_measure": "etwa 1/4 Tasse",
+      "kcal": 75,
+      "protein_g": 2,
+      "carbs_g": 17,
+      "fat_g": 0
+     },
+     {
+      "name": "Blumenkohl",
+      "grams": 100,
+      "household_measure": "etwa 7 Röschen",
+      "kcal": 30,
+      "protein_g": 2,
+      "carbs_g": 5,
+      "fat_g": 0
+     },
+     {
+      "name": "Maiskolben",
+      "grams": 80,
+      "household_measure": "2 Scheiben",
+      "kcal": 90,
+      "protein_g": 3,
+      "carbs_g": 17,
+      "fat_g": 1
+     },
+     {
+      "name": "Apfel",
+      "grams": 150,
+      "household_measure": "1 ganzer Apfel",
+      "kcal": 85,
+      "protein_g": 0,
+      "carbs_g": 21,
+      "fat_g": 0
+     }
+    ],
+    "total": {
+     "kcal": 280,
+     "protein_g": 7,
+     "carbs_g": 60,
+     "fat_g": 1
+    },
+    "confidence": "medium",
+    "protein_confidence": "medium",
+    "confidence_reason": "Die Portionsgrößen sind gut erkennbar, aber die genaue Zubereitungsart ist nicht ersichtlich.",
+    "amount_visible": true,
+    "mixed_dish": false,
+    "hidden_fat": "unlikely",
+    "main_uncertainty": "none",
+    "size_anchor": "Tellergröße",
+    "servings": 1,
+    "gain_tip": "Füge eine Proteinquelle wie 100 g gegrilltes Hähnchenbrustfilet hinzu: +165 kcal, +31 g Protein.",
+    "note": ""
+   },
+   "fassung": "gainplate@7",
+   "sekunden": 2.4,
+   "wdh": 1
+  },
+  {
+   "id": "n5k-1561576954",
+   "satz": "neu",
+   "antwort": {
+    "is_food": true,
+    "meal_name": "Hähnchensalat mit Blattsalat und gebratenen Auberginen",
+    "items": [
+     {
+      "name": "Hähnchensalat mit Mayonnaise",
+      "grams": 180,
+      "household_measure": "etwa 1 Tasse",
+      "kcal": 360,
+      "protein_g": 35,
+      "carbs_g": 5,
+      "fat_g": 22
+     },
+     {
+      "name": "Gemischter Blattsalat",
+      "grams": 60,
+      "household_measure": "eine Handvoll",
+      "kcal": 10,
+      "protein_g": 1,
+      "carbs_g": 2,
+      "fat_g": 0
+     },
+     {
+      "name": "Gebratene Auberginenwürfel",
+      "grams": 80,
+      "household_measure": "etwa 4 Esslöffel",
+      "kcal": 80,
+      "protein_g": 1,
+      "carbs_g": 5,
+      "fat_g": 6
+     }
+    ],
+    "total": {
+     "kcal": 450,
+     "protein_g": 37,
+     "carbs_g": 12,
+     "fat_g": 28
+    },
+    "confidence": "medium",
+    "protein_confidence": "medium",
+    "confidence_reason": "Die Zutaten sind gut erkennbar, aber die genaue Zusammensetzung des Hähnchensalats ist geschätzt.",
+    "amount_visible": true,
+    "mixed_dish": true,
+    "hidden_fat": "likely",
+    "main_uncertainty": "none",
+    "size_anchor": "Tellergröße",
+    "servings": 1,
+    "gain_tip": "Iss dazu zwei Scheiben Vollkornbrot: +220 kcal, +8 g Protein.",
+    "note": ""
+   },
+   "fassung": "gainplate@7",
+   "sekunden": 2.6,
+   "wdh": 1
+  }
+ ]
+}
