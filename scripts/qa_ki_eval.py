@@ -461,21 +461,36 @@ def _gekappt(w, base, cap, step):
     return base[0], max(min(w[1], math.floor(base[0] * cap / step) * step), base[1])
 
 
-def teller_spanne(kcal, protein, stufe, mindestbreite=True):
-    """MealEstimate.plateSpan ab der Stufe nach Rückfrage: (kcal_lo, kcal_hi), (eiweiss_lo, eiweiss_hi), angezeigte Stufe."""
+STUFE_RANG = {"low": 0, "medium": 1, "high": 2}
+
+
+def eiweiss_stufe(kcal_stufe, eigene):
+    """MealEstimate.proteinTier (gainplate@6): eigene Eiweiß-Stufe der KI, nie höher als die der Kalorien."""
+    if eigene not in STUFE_RANG:
+        return kcal_stufe
+    return eigene if STUFE_RANG[eigene] < STUFE_RANG[kcal_stufe] else kcal_stufe
+
+
+def teller_spanne(kcal, protein, stufe, mindestbreite=True, eiweiss_eigen=None):
+    """MealEstimate.plateSpan ab der Stufe nach Rückfrage: (kcal_lo, kcal_hi), (eiweiss_lo, eiweiss_hi), angezeigte Stufe.
+    Die Eiweiß-Stufe steht danach in teller_spanne.letzte_eiweiss_stufe (eigene Stufe der KI, nie höher als Kalorien)."""
     t = stufe if stufe in KCAL_FAKTOR else "low"
     protein = protein or 0
     k = _faktor_spanne(kcal, t)
     if not mindestbreite:
-        return k, _faktor_spanne(protein, t, True), t
+        pt = eiweiss_stufe(t, eiweiss_eigen)
+        teller_spanne.letzte_eiweiss_stufe = pt
+        return k, _faktor_spanne(protein, pt, True), t
     w = _weiter(k, kcal, MINDEST_KCAL, 10)
     while kcal > 0 and t != "low" and not _passt(w, _kappe(t)):
         t = "medium" if t == "high" else "low"
         k = _faktor_spanne(kcal, t)
         w = _weiter(k, kcal, MINDEST_KCAL, 10)
     kc = _gekappt(w, k, _kappe(t), 10)
-    pr = _faktor_spanne(protein, t, True)
-    pc = _gekappt(_weiter(pr, protein, MINDEST_EIWEISS, 1), pr, _kappe(t, True), 1)
+    pt = eiweiss_stufe(t, eiweiss_eigen)
+    teller_spanne.letzte_eiweiss_stufe = pt
+    pr = _faktor_spanne(protein, pt, True)
+    pc = _gekappt(_weiter(pr, protein, MINDEST_EIWEISS, 1), pr, _kappe(pt, True), 1)
     return kc, pc, t
 
 
@@ -487,9 +502,9 @@ def teller_frage(result, stand=APP_STAND):
     if c == "high":
         return "none"
     mu = result.get("main_uncertainty")
-    q = {"portion": "portion", "fat": "fat", "none": "none"}.get(mu) if mu in ("portion", "fat", "none") else (
-        "none" if result.get("hidden_fat") == "unlikely" else "fat")
-    if q == "none" and c == "low":
+    q = mu if mu in ("portion", "plate", "fat", "none") else ("none" if result.get("hidden_fat") == "unlikely" else "fat")
+    # gainplate@6: Menge nicht zu sehen (amount_visible false) bekommt ebenfalls genau eine Frage (sonst die Portion).
+    if q == "none" and (c == "low" or result.get("amount_visible") is False):
         q = "portion"
     kcal = field(result, "total.kcal") or 0
     if q == "none" and stand.get("kleine_portionen") and kcal > 0:
@@ -518,6 +533,7 @@ def teller_nachstellen(case, result, beantworten=True, stand=APP_STAND):
             if isinstance(masse, (int, float)) and g > 0 and sichtbar:
                 antwort = "klein" if masse < PORTION_KLEIN * g else "gross" if masse > PORTION_GROSS * g else "mittel"
                 portion, zustand = PORTION_ANTWORT[antwort], "beantwortet"
+        # Tellergröße (gainplate@6): Nutrition5k nennt sie nicht, darum ehrlich „Weiß ich nicht“ (G15-HEBEL.md).
         elif beantworten and q == "fat" and isinstance(case.get("fett_kcal"), (int, float)):
             fett = fett_zuschlag(case["fett_kcal"])
             antwort, zustand = {0: "nein", 45: "etwas", 90: "viel"}[fett], "beantwortet"
@@ -525,8 +541,9 @@ def teller_nachstellen(case, result, beantworten=True, stand=APP_STAND):
     if q != "none" and zustand != "beantwortet" and stufe == "medium":
         stufe = "low"
     kcal, prot = kcal0 * portion + fett, prot0 * portion
-    (lo, hi), (plo, phi), shown = teller_spanne(kcal, prot, stufe, stand.get("mindestbreite", True))
-    return {"frage": q, "antwort": antwort, "zustand": zustand, "kcal": kcal, "eiweiss": prot, "fett": fett,
+    (lo, hi), (plo, phi), shown = teller_spanne(kcal, prot, stufe, stand.get("mindestbreite", True),
+                                                result.get("protein_confidence"))
+    return {"eiweiss_stufe": teller_spanne.letzte_eiweiss_stufe, "menge_sichtbar": result.get("amount_visible"), "frage": q, "antwort": antwort, "zustand": zustand, "kcal": kcal, "eiweiss": prot, "fett": fett,
             "portion": portion, "lo": lo, "hi": hi, "plo": plo, "phi": phi, "stufe": shown}
 
 
@@ -553,7 +570,7 @@ def bekannter_wert(case, result, stand=APP_STAND):
     out.update(frage=n["frage"], antwort=n["antwort"], zustand=n["zustand"], fett=n["fett"], portion=n["portion"])
     p_true = case.get("eiweiss_wahr")
     if isinstance(p_true, (int, float)) and p_true > 0 and isinstance(field(result, "total.protein_g"), (int, float)):
-        out["eiweiss"] = _wert_zeile(p_true, n["plo"], n["phi"], n["eiweiss"], n["stufe"], G15["eiweiss"])
+        out["eiweiss"] = _wert_zeile(p_true, n["plo"], n["phi"], n["eiweiss"], n["eiweiss_stufe"], G15["eiweiss"])
     if n["frage"] != "none":
         s = teller_nachstellen(case, result, False, stand)
         out["weiss_nicht"] = _wert_zeile(true, s["lo"], s["hi"], s["kcal"], s["stufe"], G15[out["teil"]])

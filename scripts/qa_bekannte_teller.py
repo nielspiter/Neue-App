@@ -50,10 +50,10 @@ def schaetzungen(rows, stand, beantworten):
             continue
         n = q.teller_nachstellen(c, res, beantworten, stand)
         k = q._wert_zeile(c["kcal_wahr"], n["lo"], n["hi"], n["kcal"], n["stufe"], q.G15["kcal"])
-        e = q._wert_zeile(c["eiweiss_wahr"], n["plo"], n["phi"], n["eiweiss"], n["stufe"], q.G15["eiweiss"]) if c["eiweiss_wahr"] else None
+        e = q._wert_zeile(c["eiweiss_wahr"], n["plo"], n["phi"], n["eiweiss"], n["eiweiss_stufe"], q.G15["eiweiss"]) if c["eiweiss_wahr"] else None
         roh = sum((i.get("kcal") or 0) for i in (res.get("items") or []) if isinstance(i, dict)) or q.field(res, "total.kcal")
         out.append({"id": r["id"], "satz": r["satz"], "wdh": r.get("wdh", 1), "kcal": k, "eiweiss": e, "frage": n["frage"],
-                    "roh_kcal": roh})
+                    "roh_kcal": roh, "menge_sichtbar": n["menge_sichtbar"]})
     return out
 
 
@@ -123,6 +123,14 @@ def fassung_c(rows, stand):
         res["streuung"] = {"teller": len(quot), "anteil_bis_1_3": round(gut, 3), "ueber_1_6": len(schlecht),
                            "groesster": round(max(quot.values()), 2), "median": round(statistics.median(quot.values()), 2),
                            "bestanden": gut >= FC["streuung_anteil"] - 1e-9 and not schlecht}
+    ok = [x for x in sch if not x.get("fehlt")]
+    # gainplate@6 (G15-HEBEL.md): Menge nicht sichtbar, Tellergrößen-Frage getrennt, Eiweiß-Treffer je Eiweiß-Stufe.
+    res["zusatz"] = {
+        "menge_nicht_sichtbar": sum(x.get("menge_sichtbar") is False for x in ok),
+        "fragen": {a: sum(x["frage"] == a for x in ok) for a in ("portion", "plate", "fat")},
+        "eiweiss_je_stufe": {st: [sum(x["eiweiss"]["treffer"] for x in ok if x.get("eiweiss") and x["eiweiss"]["stufe"] == st),
+                                  sum(1 for x in ok if x.get("eiweiss") and x["eiweiss"]["stufe"] == st)]
+                             for st in ("high", "medium", "low")}}
     res["bestanden"] = all(t["bestanden"] for t in res["teile"].values()) and res.get("streuung", {}).get("bestanden", False)
     return res
 
@@ -150,6 +158,12 @@ def fassung_c_md(fc):
                   f"{'bestanden' if s['bestanden'] else '**nicht bestanden**'}")
     else:
         md.append("- Streuung: nur eine Wiederholung, nicht bewertbar")
+    z = fc.get("zusatz")
+    if z:
+        md.append(f"- Zusatz: Menge laut KI nicht sichtbar bei {z['menge_nicht_sichtbar']} Schätzungen; Rückfragen Portion "
+                  f"{z['fragen']['portion']}, Tellergröße {z['fragen']['plate']} (immer „Weiß ich nicht“, Größe unbekannt), "
+                  f"Fett {z['fragen']['fat']}; Eiweiß-Treffer je Eiweiß-Stufe: "
+                  + ", ".join(f"{st} {v[0]} von {v[1]}" for st, v in z["eiweiss_je_stufe"].items()))
     md += ["", f"**Gesamt nach Fassung c: {'bestanden' if fc['bestanden'] else 'nicht bestanden'}**"]
     if fc.get("verworfen"):
         md += ["", "Beim Ziehen der 20 neuen Teller verworfen (vor jedem Lauf, Foto passt nicht zur Zutatenliste):", ""]
@@ -176,7 +190,7 @@ def auswerten(rows, stand, beantworten):
             k.update(frage=n["frage"], antwort=n["antwort"], zustand=n["zustand"])
             kc.append(k)
             if c["eiweiss_wahr"]:
-                ew.append(q._wert_zeile(c["eiweiss_wahr"], n["plo"], n["phi"], n["eiweiss"], n["stufe"], q.G15["eiweiss"]))
+                ew.append(q._wert_zeile(c["eiweiss_wahr"], n["plo"], n["phi"], n["eiweiss"], n["eiweiss_stufe"], q.G15["eiweiss"]))
             einzel.append({"id": r["id"], **{x: k[x] for x in ("wahr", "lo", "hi", "stufe", "treffer", "frage", "antwort")},
                            "geschaetzt": round(k["geschaetzt"]), "breite": round(k["breite"], 2),
                            "eiweiss": [round(ew[-1]["wahr"]), ew[-1]["lo"], ew[-1]["hi"], ew[-1]["treffer"]] if c["eiweiss_wahr"] else None})
