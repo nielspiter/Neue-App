@@ -1,2 +1,3 @@
-# Lauf 28 (Zweig 4juzhg, Strang „Blinde Flecken“): Arbeitsweise, blinde Flecken, Kaufgründe. Zweitmeinung zu Claude, unabhängig.
-frage-arbeitsweise-1: docs/qualitaet/gegenlesen/eingabe/arbeitsweise-auftrag.md
+# Lauf 29 (Zweig 4juzhg, Strang „Blinde Flecken“): einzige Erwiderungsrunde Arbeitsweise.
+# erledigt: frage-arbeitsweise-1: docs/qualitaet/gegenlesen/eingabe/arbeitsweise-auftrag.md
+frage-arbeitsweise-2: docs/qualitaet/gegenlesen/eingabe/arbeitsweise-auftrag-2.md docs/qualitaet/gegenlesen/eingabe/arbeitsweise-auftrag.md docs/qualitaet/gegenlesen/frage-arbeitsweise-1.md docs/qualitaet/gegenlesen/eingabe/arbeitsweise-claude-sicht.md
