@@ -15,7 +15,25 @@ export class OpenRouterProvider implements VisionProvider {
     this.model = model;
   }
 
+  /** Modelle, für die OpenRouter mit „require_parameters“ keinen Anbieter findet (404): danach ohne diese Bedingung. */
+  static ohneZwang = new Set<string>();
+
   async analyze(req: VisionRequest): Promise<string> {
+    try {
+      return await this.call(req, !OpenRouterProvider.ohneZwang.has(this.model));
+    } catch (err) {
+      if (err instanceof ProviderError && err.message === "openrouter_404" && !OpenRouterProvider.ohneZwang.has(this.model)) {
+        // Kein Anbieter erfüllt alle Parameter (oft das strenge JSON-Schema). Einmal ohne Zwang versuchen; ob die
+        // Antwort dem Schema folgt, zeigt die Auswertung (fehlende Felder zählen als Fehltreffer).
+        console.warn(`openrouter: ${this.model} ohne require_parameters`);
+        OpenRouterProvider.ohneZwang.add(this.model);
+        return this.call(req, false);
+      }
+      throw err;
+    }
+  }
+
+  private async call(req: VisionRequest, zwang: boolean): Promise<string> {
     const body = {
       model: this.model,
       messages: [
@@ -30,7 +48,7 @@ export class OpenRouterProvider implements VisionProvider {
       ],
       response_format: { type: "json_schema", json_schema: { name: req.schemaName, strict: true, schema: req.schema } },
       // Nur Anbieter nehmen, die das feste JSON-Format wirklich können (sonst kämen freie Texte zurück).
-      provider: { require_parameters: true, data_collection: process.env.QA_OR_DATENSAMMLUNG === "allow" || this.model.endsWith(":free") ? "allow" : "deny" },
+      provider: { require_parameters: zwang, data_collection: process.env.QA_OR_DATENSAMMLUNG === "allow" || this.model.endsWith(":free") ? "allow" : "deny" },
       ...(req.deterministic ? { temperature: 0 } : {}),
       usage: { include: true },
     };

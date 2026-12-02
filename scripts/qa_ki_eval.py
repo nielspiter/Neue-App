@@ -179,6 +179,8 @@ def analyze(app_id, image_b64, context):
     body = json.dumps({"app": app_id, "locale": "de", "region": "DE", "context": context,
                        "images": [image_b64] if image_b64 else []}).encode()
     headers = {"content-type": "application/json", "x-app-secret": os.environ.get("APP_SHARED_SECRET", ""), "x-device-id": "qa-ci"}
+    if os.environ.get("QA_OR_MODELL"):  # Modellvergleich: Modell je Aufruf an den lokalen Proxy (nur OpenRouter-Weg)
+        headers["x-qa-model"] = os.environ["QA_OR_MODELL"]
     url = os.environ["PROXY_URL"].rstrip("/") + "/v1/analyze"
     for attempt in range(4):
         try:

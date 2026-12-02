@@ -2,6 +2,7 @@
 // prüfen, die gerade im Repo stehen, und nicht die zuletzt veröffentlichte Fassung.
 // Aufruf: node --experimental-strip-types qa/testfotos/local_proxy.ts   (braucht OPENAI_API_KEY)
 import { createServer } from "node:http";
+import { AsyncLocalStorage } from "node:async_hooks";
 import { readFileSync } from "node:fs";
 import worker, { handleAnalyze, type Env } from "../../proxy/src/index.ts";
 import { OpenRouterProvider } from "./openrouter_provider.ts";
@@ -18,7 +19,13 @@ const env: Env = {
 };
 
 // Token-Zählung für die Kennzahl „Kosten je Auswertung“: Antworten des KI-Dienstes mitlesen (nur Zahlen, keine Inhalte).
-let lastUsage: { input: number; output: number; cached: number; reasoning: number; model: string; cost_usd?: number } | null = null;
+type Usage = { input: number; output: number; cached: number; reasoning: number; model: string; cost_usd?: number };
+// Je Anfrage eigene Zählung (mehrere Aufrufe laufen gleichzeitig, QA_PARALLEL).
+const perRequest = new AsyncLocalStorage<{ usage: Usage | null }>();
+const setUsage = (u: Usage) => {
+  const slot = perRequest.getStore();
+  if (slot) slot.usage = u;
+};
 const originalFetch = globalThis.fetch;
 globalThis.fetch = async (input: any, init?: any) => {
   const response = await originalFetch(input, init);
@@ -27,7 +34,7 @@ globalThis.fetch = async (input: any, init?: any) => {
     try {
       const u = (await response.clone().json())?.usage;
       if (u) {
-        lastUsage = {
+        setUsage({
           input: u.prompt_tokens ?? 0,
           output: u.completion_tokens ?? 0,
           cached: u.prompt_tokens_details?.cached_tokens ?? 0,
@@ -35,7 +42,7 @@ globalThis.fetch = async (input: any, init?: any) => {
           model: process.env.OPENAI_MODEL ?? "",
           // Abgerechneter Betrag in US-Dollar, falls OpenRouter ihn mitschickt (dann zählt er statt der Preisliste).
           ...(typeof u.cost === "number" ? { cost_usd: u.cost } : {}),
-        };
+        });
       }
     } catch {
       // keine JSON-Antwort, nichts zu zählen
@@ -45,14 +52,14 @@ globalThis.fetch = async (input: any, init?: any) => {
     try {
       const data = await response.clone().json();
       if (data?.usage) {
-        lastUsage = {
+        setUsage({
           input: data.usage.input_tokens ?? 0,
           output: data.usage.output_tokens ?? 0,
           // Zwischenspeicher-Rabatt und verdeckte Denk-Tokens, nur zum Ausweisen (Kosten je Foto)
           cached: data.usage.input_tokens_details?.cached_tokens ?? 0,
           reasoning: data.usage.output_tokens_details?.reasoning_tokens ?? 0,
           model: data.model ?? "",
-        };
+        });
       }
     } catch {
       // keine JSON-Antwort, nichts zu zählen
@@ -71,14 +78,19 @@ createServer(async (req, res) => {
     headers: req.headers as Record<string, string>,
     body: req.method === "GET" || req.method === "HEAD" ? undefined : body,
   });
-  lastUsage = null;
-  // Modellvergleich über OpenRouter (QA_ANBIETER=openrouter): gleiche Rezepte und Prüfungen, nur anderer Anbieter.
-  const response =
-    process.env.QA_ANBIETER === "openrouter" && req.url?.startsWith("/v1/analyze")
-      ? await handleAnalyze(request, env, new OpenRouterProvider(process.env.OPENROUTER_API_KEY ?? "", env.OPENAI_MODEL))
-      : await worker.fetch(request, env);
+  const slot: { usage: Usage | null } = { usage: null };
+  const response = await perRequest.run(slot, async () => {
+    // Modellvergleich über OpenRouter (QA_ANBIETER=openrouter): gleiche Rezepte und Prüfungen, nur anderer Anbieter.
+    // Modell je Aufruf aus dem Kopf x-qa-model (mehrere Modelle in einem Lauf), sonst OPENAI_MODEL.
+    if (process.env.QA_ANBIETER === "openrouter" && req.url?.startsWith("/v1/analyze")) {
+      const wanted = String(req.headers["x-qa-model"] ?? "");
+      const model = /^[A-Za-z0-9._:\/-]{3,100}$/.test(wanted) ? wanted : env.OPENAI_MODEL;
+      return handleAnalyze(request, env, new OpenRouterProvider(process.env.OPENROUTER_API_KEY ?? "", model));
+    }
+    return worker.fetch(request, env);
+  });
   const headers = Object.fromEntries(response.headers);
-  if (lastUsage) headers["x-qa-usage"] = JSON.stringify(lastUsage);
+  if (slot.usage) headers["x-qa-usage"] = JSON.stringify(slot.usage);
   res.writeHead(response.status, headers);
   res.end(Buffer.from(await response.arrayBuffer()));
 }).listen(port, "127.0.0.1", () => console.log(`Proxy lokal auf Port ${port} (${env.PROVIDER}, ${env.OPENAI_MODEL})`));

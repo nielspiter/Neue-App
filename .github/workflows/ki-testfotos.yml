@@ -30,7 +30,7 @@ on:
         required: false
         default: "einstellen"
       anbieter:
-        description: "openai (Standard) oder openrouter (Modellvergleich günstiger Modelle; braucht Secret OPENROUTER_API_KEY, Modell z. B. google/gemini-2.5-flash-lite)"
+        description: "openai (Standard) oder openrouter (Modellvergleich; Secret OPENROUTER_API_KEY; model = eine oder mehrere Kennungen mit Leerzeichen, z. B. google/gemini-2.5-flash-lite qwen/qwen3-vl-30b-a3b-instruct)"
         required: false
         default: "openai"
   push:
@@ -93,16 +93,27 @@ jobs:
           # Modell für diesen Lauf (Nr. 36 d: Abschlusstest mit dem Veröffentlichungs-Modell). Preise je 1 Mio. Tokens
           # in US-Dollar für die Kostenbremse (Quelle: scripts/qa_modellvergleich.py).
           if [ "$ANBIETER" = openrouter ]; then
-            # Modellvergleich (Niels 2.12.2026): nur von Hand, nur Teller, Modell muss bei OpenRouter Bilder und festes JSON können.
+            # Modellvergleich (Niels 2.12.2026): nur von Hand, nur Teller. `model` darf mehrere Kennungen (Leerzeichen,
+            # höchstens 8) enthalten; alle laufen in diesem einen Lauf nacheinander (keine Warteschlange je Modell).
+            # Jedes Modell muss bei OpenRouter Bilder und festes JSON können, sonst wird es übersprungen.
             [ "$INPUT" = teller ] || { echo "::error::openrouter nur mit recipes=teller"; exit 1; }
             [ -n "$OPENROUTER_API_KEY" ] || { echo "::error::Secret OPENROUTER_API_KEY fehlt"; exit 1; }
-            echo "$MODEL" | grep -Eq '^[A-Za-z0-9._:/-]{3,100}$' || { echo "::error::Modellname ungültig"; exit 1; }
-            preis=$(node --experimental-strip-types ../qa/testfotos/openrouter_provider.ts pruefen "$MODEL") || { echo "::error::$MODEL nicht nutzbar: $preis"; exit 1; }
-            pin=$(echo "$preis" | python3 -c "import json,sys;print(json.load(sys.stdin)['preis']['in'])")
-            pout=$(echo "$preis" | python3 -c "import json,sys;print(json.load(sys.stdin)['preis']['out'])")
-            export OPENAI_MODEL="$MODEL" QA_ANBIETER=openrouter
-            { echo "QA_MODELL=$MODEL"; echo "QA_PRICE_IN_PER_M=$pin"; echo "QA_PRICE_OUT_PER_M=$pout"; } >> "$GITHUB_ENV"
-            echo "Modell für diesen Lauf: $MODEL über OpenRouter (Listenpreis $pin / $pout USD je 1 Mio. Tokens)" | tee -a "$GITHUB_STEP_SUMMARY"
+            [ "$(echo $MODEL | wc -w)" -le 8 ] || { echo "::error::höchstens 8 Modelle je Lauf"; exit 1; }
+            liste=""
+            for m in $MODEL; do
+              echo "$m" | grep -Eq '^[A-Za-z0-9._:/-]{3,100}$' || { echo "::error::Modellname ungültig: $m"; exit 1; }
+              if preis=$(node --experimental-strip-types ../qa/testfotos/openrouter_provider.ts pruefen "$m"); then
+                pin=$(echo "$preis" | python3 -c "import json,sys;print(json.load(sys.stdin)['preis']['in'])")
+                pout=$(echo "$preis" | python3 -c "import json,sys;print(json.load(sys.stdin)['preis']['out'])")
+                liste="$liste $m|$pin|$pout"
+                echo "Modell $m über OpenRouter (Listenpreis $pin / $pout USD je 1 Mio. Tokens)" | tee -a "$GITHUB_STEP_SUMMARY"
+              else
+                echo "::warning::$m übersprungen: $preis"; echo "Übersprungen: $m ($preis)" >> "$GITHUB_STEP_SUMMARY"
+              fi
+            done
+            [ -n "$liste" ] || { echo "::error::kein nutzbares Modell"; exit 1; }
+            export QA_ANBIETER=openrouter OPENAI_MODEL="$(echo $MODEL | cut -d' ' -f1)"
+            echo "QA_OR_MODELLE=$liste" >> "$GITHUB_ENV"
           elif [ -n "$MODEL" ]; then
             echo "$MODEL" | grep -Eq '^[A-Za-z0-9._:-]{1,80}$' || { echo "::error::Modellname ungültig"; exit 1; }
             case "$MODEL" in
@@ -190,7 +201,18 @@ jobs:
             vergleich) muster='qa/testfotos/bekannte_teller_*.json'; export QA_TELLER_JEDER=2 ;;
             *) echo "::error::teller_satz muss einstellen oder wertung sein"; exit 1 ;;
           esac
-          for f in $muster; do python3 scripts/qa_bekannte_teller.py "$f"; done
+          if [ -n "${QA_OR_MODELLE:-}" ]; then
+            for eintrag in $QA_OR_MODELLE; do
+              IFS='|' read -r m pin pout <<< "$eintrag"
+              echo "== $m"
+              for f in $muster; do
+                OPENAI_MODEL="$m" QA_MODELL="$m" QA_OR_MODELL="$m" QA_PRICE_IN_PER_M="$pin" QA_PRICE_OUT_PER_M="$pout" \
+                  python3 scripts/qa_bekannte_teller.py "$f" || echo "::warning::$m: Fehler im Skript"
+              done
+            done
+          else
+            for f in $muster; do python3 scripts/qa_bekannte_teller.py "$f"; done
+          fi
           cat docs/qualitaet/teller/*.md >> "$GITHUB_STEP_SUMMARY"
       - name: Kennzahlen zusammenführen
         if: always()

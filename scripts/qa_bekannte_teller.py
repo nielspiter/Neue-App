@@ -285,28 +285,51 @@ def main():
     jeder = int(os.environ.get("QA_TELLER_JEDER") or 1)
     if jeder > 1 and not nach:
         spec["faelle"] = spec["faelle"][::jeder]
-    for wdh, case in [(w, c) for w in range(1, wdhn + 1) for c in spec["faelle"]]:
-        if old is not None:
+    auftraege = [(w, c) for w in range(1, wdhn + 1) for c in spec["faelle"]]
+    if old is not None:
+        for wdh, case in auftraege:
             o = old.get((case["id"], wdh), {})
             rows.append({"id": case["id"], "satz": case.get("satz", ""), "case": case, "antwort": o.get("antwort"),
                          "fassung": o.get("fassung"), "sekunden": o.get("sekunden"), "wdh": wdh, "wdhn": wdhn})
-            continue
-        started = time.time()
-        reply, usage = q.analyze(recipe, q.jpeg_base64(case["url"]), {})
-        s = time.time() - started
-        eur += q.cost_eur(usage)
-        if usage:  # Token je Aufruf für die Kostenaufteilung (Bild/Anweisung/Antwort, Zwischenspeicher)
-            tok["aufrufe_mit_zahlen"] += 1
-            tok["eingabe"] += usage.get("input", 0)
-            tok["davon_zwischengespeichert"] += usage.get("cached", 0)
-            tok["ausgabe"] += usage.get("output", 0)
-            tok["davon_denken"] += usage.get("reasoning", 0)
-        secs.append(s)
-        res = (reply or {}).get("result", reply) or {}
-        fassung = ((reply or {}).get("meta") or {}).get("recipe") or res.get("_recipe")
-        rows.append({"id": case["id"], "satz": case.get("satz", ""), "case": case, "antwort": res, "fassung": fassung,
-                     "sekunden": round(s, 1), "wdh": wdh, "wdhn": wdhn})
-        time.sleep(1)
+    else:
+        # Mehrere Aufrufe gleichzeitig (QA_PARALLEL, Standard 4): 120 Aufrufe in ca. 10 statt 40 Minuten.
+        # Reihenfolge der Ergebnisse bleibt wie in `auftraege`; Kosten und Token werden je Aufruf gezählt.
+        from concurrent.futures import ThreadPoolExecutor
+        parallel = max(1, min(int(os.environ.get("QA_PARALLEL") or 4), 8))
+        for c in spec["faelle"]:
+            q.jpeg_base64(c["url"])  # Fotos vorher laden (Zwischenspeicher), nicht in den Threads
+
+        def einer(auftrag):
+            wdh, case = auftrag
+            started = time.time()
+            reply, usage = q.analyze(recipe, q.jpeg_base64(case["url"]), {})
+            return wdh, case, reply, usage, time.time() - started
+
+        ergebnisse = []
+        with ThreadPoolExecutor(max_workers=parallel) as pool:
+            # Frühabbruch: Scheitern die ersten Aufrufe alle mit demselben nicht wiederholbaren Fehler (z. B. Modell
+            # beim Anbieter nicht erreichbar), wird der Rest nicht mehr geschickt.
+            erste = list(pool.map(einer, auftraege[:parallel]))
+            fehler = {str((r or {}).get("error"))[:120] for _, _, r, u, _ in erste if (r or {}).get("error") and not u}
+            ergebnisse += erste
+            if len(fehler) == 1 and all((r or {}).get("error") for _, _, r, _, _ in erste) and '"retryable":false' in next(iter(fehler)):
+                print(f"::error::Abbruch nach {len(erste)} Aufrufen, alle mit Fehler: {next(iter(fehler))}")
+            else:
+                ergebnisse += list(pool.map(einer, auftraege[parallel:]))
+        for wdh, case, reply, usage, s in ergebnisse:
+            fehlgeschlagen = bool((reply or {}).get("error")) and not usage
+            eur += 0.0 if fehlgeschlagen else q.cost_eur(usage)  # gescheiterte Aufrufe ohne Token kosten nichts
+            if usage:  # Token je Aufruf für die Kostenaufteilung (Bild/Anweisung/Antwort, Zwischenspeicher)
+                tok["aufrufe_mit_zahlen"] += 1
+                tok["eingabe"] += usage.get("input", 0)
+                tok["davon_zwischengespeichert"] += usage.get("cached", 0)
+                tok["ausgabe"] += usage.get("output", 0)
+                tok["davon_denken"] += usage.get("reasoning", 0)
+            secs.append(s)
+            res = (reply or {}).get("result", reply) or {}
+            fassung = ((reply or {}).get("meta") or {}).get("recipe") or res.get("_recipe")
+            rows.append({"id": case["id"], "satz": case.get("satz", ""), "case": case, "antwort": res, "fassung": fassung,
+                         "sekunden": round(s, 1), "wdh": wdh, "wdhn": wdhn})
     fassungen = sorted({r["fassung"] for r in rows if r.get("fassung")})
     fassung = fassungen[0] if len(fassungen) == 1 else ("+".join(fassungen) or "unbekannt")
     tag = re.sub(r"[^A-Za-z0-9]+", "-", fassung).strip("-")
