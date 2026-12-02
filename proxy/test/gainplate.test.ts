@@ -192,7 +192,6 @@ test("gainplate: Eiweiß-Sicherheit nie höher als die Kalorien", () => {
 });
 
 test("gainplate: Fassung 7 (kleine Portionen: erst Gramm, Stückgewichte, Selbstprüfung, gezielte Rückfrage)", () => {
-  assert.equal(recipe.version, "7");
   const text = recipe.system("de");
   assert.match(text, /Grams first, kcal last/);
   assert.match(text, /Size of the plate or bowl/);
@@ -202,8 +201,6 @@ test("gainplate: Fassung 7 (kleine Portionen: erst Gramm, Stückgewichte, Selbst
   assert.match(text, /Standard servings only for full servings/);
   assert.match(text, /Check small plates before you answer/);
   assert.match(text, /add cooking oil only for food that looks fried/);
-  assert.match(text, /at most about one plate in four/);
-  assert.match(text, /a small plate that is not "high" gets "portion"/);
   assert.match(text, /Unknown cooking oil on an ordinary plate is not a reason to ask/);
   assert.match(text, /is not a reason for "low"/);
   // Keine Korrekturzahl: die Regel für volle Teller bleibt.
@@ -252,4 +249,54 @@ test("gainplate: Gericht aus Link (recipe_link) schätzt eine Portion aus der Ad
   const low = finalizeMeal({ is_food: true, confidence: "low", main_uncertainty: "none", items: [{ ...item }], total: {} }, ctx) as any;
   assert.equal(low.confidence, "low");
   assert.equal(low.main_uncertainty, "none");
+});
+
+test("gainplate: Fassung 8 (Gewichtsprobe, Eiweiß nach Stückgröße, Portionsfrage nur bei unsichtbarer Menge)", () => {
+  assert.equal(recipe.version, "8");
+  const text = recipe.system("de");
+  // Gewichtsprobe in beide Richtungen, keine Korrekturzahl.
+  assert.match(text, /Weight check: add up the grams/);
+  assert.match(text, /about 480 g, over half of it about 240 g, over a quarter about 120 g/);
+  assert.match(text, /more than about 1\.3 times/);
+  assert.match(text, /less than about 0\.75 times/);
+  assert.match(text, /5\. Only then the nutrients/);
+  assert.match(text, /about 1 g per cubic centimetre/);
+  assert.match(text, /pork 27 g/);
+  assert.match(text, /List every visible protein source as its own item/);
+  assert.match(text, /hash browns, rösti or fried potato patties have about 200 kcal per 100 g/);
+  // Portionsfrage nur, wenn die Menge nicht zu sehen ist; kleine Teller fragt die App selbst.
+  assert.match(text, /"portion" only when the amount itself cannot be seen/);
+  assert.match(text, /is NOT a reason for "portion"/);
+  assert.match(text, /at most about one plate in five/);
+  assert.match(text, /also when it is a small plate/);
+  assert.doesNotMatch(text, /a small plate that is not "high" gets "portion"/);
+});
+
+test("gainplate: Fassung 8 streicht die Portionsfrage bei „mittel“ und sichtbarer Menge", () => {
+  const item = { name: "Rührei", grams: 100, protein_g: 10, carbs_g: 1, fat_g: 11 };
+  const base = { is_food: true, size_anchor: "Tellerrand", items: [{ ...item }], total: {} };
+  const visible = finalizeMeal({ ...base, items: [{ ...item }], confidence: "medium", amount_visible: true, main_uncertainty: "portion" }) as any;
+  assert.equal(visible.main_uncertainty, "none");
+  assert.equal(visible.confidence, "medium");
+  // Menge nicht zu sehen: Frage bleibt, Stufe „niedrig“.
+  const hidden = finalizeMeal({ ...base, items: [{ ...item }], confidence: "medium", amount_visible: false, main_uncertainty: "portion" }) as any;
+  assert.equal(hidden.main_uncertainty, "portion");
+  assert.equal(hidden.confidence, "low");
+  // „niedrig“ der KI behält die Frage.
+  const low = finalizeMeal({ ...base, items: [{ ...item }], confidence: "low", amount_visible: true, main_uncertainty: "portion" }) as any;
+  assert.equal(low.main_uncertainty, "portion");
+  // Fett- und Tellerfrage bleiben unberührt.
+  const fat = finalizeMeal({ ...base, items: [{ ...item }], confidence: "medium", amount_visible: true, main_uncertainty: "fat" }) as any;
+  assert.equal(fat.main_uncertainty, "fat");
+  const plate = finalizeMeal({ ...base, items: [{ ...item }], confidence: "medium", amount_visible: true, main_uncertainty: "plate" }) as any;
+  assert.equal(plate.main_uncertainty, "plate");
+  // „hoch“ ohne Größenbezug wird „mittel“ und verliert die Portionsfrage ebenfalls.
+  const noAnchor = finalizeMeal({ ...base, size_anchor: "", items: [{ ...item }], confidence: "high", amount_visible: true, main_uncertainty: "portion" }) as any;
+  assert.equal(noAnchor.confidence, "medium");
+  assert.equal(noAnchor.main_uncertainty, "none");
+  // Ältere Antworten ohne amount_visible und Text-Einträge: unverändert.
+  const older = finalizeMeal({ ...base, items: [{ ...item }], confidence: "medium", main_uncertainty: "portion" }) as any;
+  assert.equal(older.main_uncertainty, "portion");
+  const text = finalizeMeal({ ...base, items: [{ ...item }], confidence: "medium", amount_visible: true, main_uncertainty: "portion" }, { input: "text" }) as any;
+  assert.equal(text.main_uncertainty, "portion");
 });
