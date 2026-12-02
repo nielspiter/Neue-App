@@ -460,7 +460,12 @@ def frage(text, bilder=()):
             daten.pop("max_completion_tokens", None)
             daten["max_tokens"] = max_aus
             # Nachdenken höchstens 60 % der erlaubten Ausgabe, damit Platz für die Antwort bleibt.
-            daten["reasoning"] = {"max_tokens": int(max_aus * 0.6)}
+            # Beim letzten Versuch (ohne Denkstufe) keine Denk-Angabe: Amazon Ergo lieferte am 2.12. mit
+            # reasoning.max_tokens dreimal eine leere Antwort, mit reasoning.effort dagegen eine normale.
+            if stufe:
+                daten["reasoning"] = {"max_tokens": int(max_aus * 0.6)}
+            else:
+                daten.pop("reasoning", None)
             url, schluessel = "https://openrouter.ai/api/v1/chat/completions", os.environ["OPENROUTER_API_KEY"]
         else:
             url, schluessel = "https://api.openai.com/v1/chat/completions", os.environ["OPENAI_API_KEY"]
