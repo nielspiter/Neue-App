@@ -37,7 +37,7 @@ struct ProgressPhotosCard: View {
                                 .frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.bordered)
-                        .tint(theme.accent)
+                        .tint(Color.primary)
                     }
                 } else if let only = photos.first {
                     thumbnail(only, height: 220)
@@ -57,7 +57,7 @@ struct ProgressPhotosCard: View {
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered)
-                .tint(theme.accent)
+                .tint(Color.primary)
             }
         }
         .onChange(of: pickerItem) { _, item in
