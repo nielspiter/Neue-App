@@ -39,6 +39,8 @@ struct MealResultView: View {
     @State private var eaten: EatenShare = ScreenshotSupport.eatenShare ?? .all
     /// Zählt jedes „Menge ändern“, damit die Ansicht auch beim zweiten Tippen zum Portionsregler rollt.
     @State private var portionFocus = 0
+    /// Testprotokoll Tiefensensor: dieses Ergebnis ist schon festgehalten.
+    @State private var testLogged = false
     @State private var name: String = ""
     /// Bildschirmfotos: `-shotFat little` zeigt die Fettfrage schon beantwortet (Urteil Aufgaben-1, Aufgabe b).
     @State private var fat: HiddenFat? = ScreenshotSupport.fatShot
@@ -842,6 +844,16 @@ struct MealResultView: View {
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .background(.bar)
         .task(id: "\(portion)-\(eaten.rawValue)-\(fat?.rawValue ?? "")-\(excluded.count)-\(String(describing: questionState))") { renderShare() }
+        .onAppear(perform: recordTestLog)
+    }
+
+    /// Testprotokoll Tiefensensor (nur Test-Fassung): einmal je Ergebnis, nie für Beispiele oder Bildschirmfotos.
+    private func recordTestLog() {
+        let reading = DepthTestLog.takeReading()
+        guard !testLogged, DepthTestLog.isAvailable, !scan.isDemo, EstimateShots.sample == nil,
+              analysis.isFood else { return }
+        testLogged = true
+        DepthTestLog.append(DepthTestLog.entry(for: analysis, reading: reading))
     }
 
     /// „Gegessen statt serviert“ (G-17) direkt über „Eintragen“: Alles ist vorausgewählt (kein zusätzlicher Tipp nötig),

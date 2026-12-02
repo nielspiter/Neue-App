@@ -3194,7 +3194,18 @@
 /* Tiefensensor (Test), Entscheidung 2.12.2026: ab Werk aus (DepthSensor.swift) */
 "depth6.header" = "Depth sensor (test)";
 "depth6.toggle" = "Use depth sensor for plate photos";
-"depth6.footer" = "With the depth sensor on iPhones with LiDAR (Pro models from iPhone 12 Pro), the photo also measures distance and picture size to help estimate the portion. On other iPhones the switch changes nothing. Only a short text about size and distance is sent with the estimate; the depth map itself is never sent. Off by default, still in testing.";
+"depth6.footer" = "With the depth sensor on iPhones with LiDAR (Pro models from iPhone 12 Pro), the photo also measures distance and picture size to help estimate the portion. On other iPhones the switch changes nothing. Only a short text about size and distance is sent with the estimate; the depth map itself is never sent.";
+"depth6.default.off" = "Off by default, still in testing.";
+"depth6.default.on" = "On by default on iPhones with a depth sensor; you can turn it off here.";
+"dlog.title" = "Depth sensor test log";
+"dlog.footer" = "Test build only. Records for each plate photo: with or without depth, the depth text, the estimate and the weight you weighed. Stays on this iPhone until you share it yourself.";
+"dlog.empty" = "No plate photos in the log yet.";
+"dlog.weight" = "Weighed (g)";
+"dlog.withDepth" = "With depth";
+"dlog.withoutDepth" = "Without depth";
+"dlog.export" = "Share log (CSV)";
+"dlog.clear" = "Clear log";
+"dlog.estimate" = "%@ · %@ g estimated";
 "depth6.idx.depthSensor" = "Depth sensor (test)";
 "depth6.idx.depthSensor.k" = "depth sensor LiDAR distance size portion test Pro";
 

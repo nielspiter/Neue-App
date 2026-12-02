@@ -35,6 +35,19 @@ Stand 2026-11-29, am gebauten Stand 2ab76a46 (hebc7k) gegen den Code geprüft, s
 | Tageswerte für die Uhr (neu 30.11., `Sources/WatchLink.swift`, `WatchShared/WatchSnapshot.swift`): heute gegessen mit „ca.“ (Entscheidung Niels 2.12.2026: eine Zahl mit Circa-Hinweis; die Spanne geht intern mit), Eiweiß, Tagesziel (nicht im Schutzfall), Namen, Uhrzeit und kcal der heutigen Einträge, bis zu 12 Favoriten (Name, kcal, Eiweiß), letzte eigene Wiegung (nicht bei Essstörung), gewählte Einheiten | damit die GainPlate-App auf der Apple Watch den Tag zeigt und eintragen kann | wenn sich die Werte ändern und nur, wenn eine gekoppelte Uhr mit der GainPlate-App da ist | nur an die eigene gekoppelte Apple Watch (WatchConnectivity von Apple, direkt zwischen iPhone und Uhr); kein Server, kein Vermittler, keine KI |
 | Suchbegriff (z. B. „Skyr“) oder Strichcode-Nummer, das Land als Filter (z. B. „en:germany“), dazu die App-Kennung „GainPlate/1.0 (iOS)“ | Nährwerte von der Packung nachschlagen | nur wenn der Nutzer im Blatt „Schnell eintragen“ sucht oder einen Strichcode scannt; kein Foto, keine Kennung des Geräts | direkt an Open Food Facts (gemeinnützige offene Datenbank, Frankreich); die Kamera liest den Strichcode auf dem iPhone |
 
+KI-Dienst als Empfänger: heute nur OpenAI. Ein zweiter Dienst (geplant: Google Gemini für kleine Portionen, Entscheidung
+des Inhabers 2.12.2026, noch offen) wird an drei Stellen ergänzt: diese Tabelle (Spalte „An wen“), `GainPrivacy.aiServices`
+und die Texte in `GainPrivacy.keysNamingAIService` (DE und EN). `DepthTestLogTests` prüft, dass die Texte genau die Dienste
+der Liste nennen.
+
+Tiefensensor ab Werk (Entscheidung 2.12.2026, 16:16 UTC): `DepthSetting.defaultOnForDepthDevices` (heute `false`). Auf
+`true` gesetzt, nutzen iPhones mit LiDAR den Sensor ohne eigene Wahl; die Zeile `scene_size` oben gilt dann ab Werk auf
+diesen Geräten, und die Zustimmungstexte müssen „ab Werk an“ statt „eingeschaltet“ sagen.
+
+Testprotokoll Tiefensensor (nur TestFlight und Entwicklung, `Sources/DepthTestLog.swift`): je Teller-Foto mit oder ohne
+Tiefe, Tiefen-Text, Schätzung und das selbst gewogene Gewicht. Bleibt auf dem iPhone, geht nur hinaus, wenn der Tester es
+als CSV teilt; „Alle Daten löschen“ löscht es.
+
 Nicht gesendet: Gewicht, Körpermaße, Körperfett, Zyklus-Tage, Schritte, Wasser, berichtigte Strichcode-Werte, die Tiefenkarte des Tiefensensors, Größe, Alter, Ziel, Tagebuch, Wochenplan, Einkaufsliste. Bewusst: die offenen kcal färben die Schätzung nicht, sie stehen nur im Tipp-Teil der Anweisung.
 
 Bleibt auf dem Gerät (neu 29.11.):
