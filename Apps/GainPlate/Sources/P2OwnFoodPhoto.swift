@@ -68,13 +68,18 @@ struct OwnFoodPhotoSection: View {
 
     var body: some View {
         Section {
-            Button {
-                start()
-            } label: {
-                Label(T("p2.ai.button"), systemImage: "camera.viewfinder")
-            }
+            button
         } footer: {
             Text(T("p2.ai.footer"))
+        }
+    }
+
+    /// Knopf mit seinen Blättern (am Knopf, nicht am Abschnitt, damit jedes Blatt genau einmal erscheint).
+    private var button: some View {
+        Button {
+            start()
+        } label: {
+            Label(T("p2.ai.button"), systemImage: "camera.viewfinder")
         }
         .fullScreenCover(isPresented: $showScan) {
             ScanFlowView<MealAnalysis, OwnFoodPhotoResultView>(
