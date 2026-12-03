@@ -85,7 +85,7 @@ struct WeekBudgetContent: View {
                     ForEach(Array(week.days.enumerated()), id: \.offset) { _, day in
                         let isToday = calendar.isDateInToday(day.date)
                         BarMark(x: .value("Tag", day.date, unit: .day), y: .value("kcal", day.kcal))
-                            .foregroundStyle(theme.accent.opacity(isToday ? 0.9 : 0.45))
+                            .foregroundStyle(GPNutrient.kcal.color.opacity(isToday ? 0.9 : 0.45))
                             .cornerRadius(4)
                     }
                     RuleMark(y: .value("Schnitt", average))
