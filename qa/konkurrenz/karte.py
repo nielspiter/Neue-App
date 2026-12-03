@@ -166,6 +166,34 @@ def abgleich(karte, referenz, modell):
     return z, len(werte)
 
 
+def nische(n, tm, vm):
+    """Übersicht einer Nische: Web-Suche (OpenRouter-Websuche) + Übersichts-Videos, Ergebnis eine Konkurrenten-Liste."""
+    teile = []
+    for q in n.get("suche", []):
+        daten_modell = tm + ":online"
+        a, _ = ki(daten_modell, f"Suche im Web nach: „{q}“. Lies Übersichts- und Vergleichsseiten (Bestenlisten, "
+                                f"Tests). Liste JEDE dort genannte App mit: Name, Plattformen, Preis, wofür gelobt, was "
+                                f"kritisiert, Quelle (Link). Deutsch, Markdown-Tabelle, nichts erfinden.", 6000)
+        teile.append((f"Suche „{q}“", a))
+    for vid in n.get("youtube", []):
+        inhalt = [{"type": "text", "text": "Dieses Video vergleicht mehrere Apps. Liste JEDE gezeigte oder genannte App "
+                                           "mit Name, Minute, gezeigte Stärken/Schwächen, Preis falls genannt, und ob "
+                                           "Bildschirme der App gezeigt werden. Deutsch, Markdown-Tabelle."},
+                  {"type": "video_url", "video_url": {"url": f"https://www.youtube.com/watch?v={vid}"}}]
+        a, _ = ki(vm, inhalt, 8000)
+        teile.append((f"Video {vid}", a))
+    gesamt, _ = ki(tm, f"Führe diese Funde zur Nische „{n['name']}“ zu EINER Konkurrenten-Tabelle zusammen: | App | "
+                       f"wie oft genannt | Plattformen | Preis | Stärken | Schwächen | Quellen |, sortiert nach Häufigkeit. "
+                       f"Darunter: die 3–5 Apps, die als Vorlage am meisten lohnen, mit einem Satz Begründung. Deutsch, "
+                       f"nichts erfinden.\n\n" + "\n\n".join(f"# {t}\n{x}" for t, x in teile), 8000)
+    ordner = os.path.join(WURZEL, "konkurrenz", "nischen")
+    os.makedirs(ordner, exist_ok=True)
+    datei = re.sub(r"[^a-z0-9]+", "-", n["name"].lower()).strip("-")
+    open(os.path.join(ordner, f"{datei}.md"), "w").write(f"# Nische: {n['name']}\n\n{gesamt}\n\n---\n\n## Rohfunde\n\n"
+                                                        + "\n\n".join(f"### {t}\n\n{x}" for t, x in teile) + "\n")
+    return datei
+
+
 def main():
     global GRENZE
     auftrag = json.load(open(AUFTRAG))
@@ -173,6 +201,11 @@ def main():
     tm, vm = auftrag["text_modell"], auftrag["video_modell"]
     bericht = [f"# Lauf {datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC", f"Textmodell `{tm}`, Videomodell `{vm}`, "
                f"Grenze {GRENZE} $", ""]
+    for n in auftrag.get("nischen", []):
+        try:
+            bericht.append(f"- Nische {n['name']}: konkurrenz/nischen/{nische(n, tm, vm)}.md")
+        except Exception as e:  # noqa: BLE001
+            bericht.append(f"- Nische {n['name']} gescheitert: {str(e)[:200]}")
     for app in auftrag["apps"]:
         name = app["name"]
         ordner = os.path.join(WURZEL, "konkurrenz", re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-"))
