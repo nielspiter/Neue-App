@@ -13,11 +13,15 @@ enum PlanText {
         }
     }
 
-    /// Einkaufsübliche Einheiten: Milch in Litern, Eier in Stück (55 g), sonst g/kg.
+    /// Ein Ei in Gramm: USDA food_portion „1 large“ = 50 g (`Ingredients.json`, „egg.large“; Messlatte Nr. 38). Die
+    /// Zahl hinter `??` gilt nur, wenn die Datei nicht lesbar ist, und ist derselbe USDA-Wert.
+    static let eggGrams: Double = USDATables.portionGrams("egg.large") ?? 50
+
+    /// Einkaufsübliche Einheiten: Milch in Litern, Eier in Stück (`eggGrams`, 50 g), sonst g/kg.
     static func amountText(_ id: String, _ grams: Double, exact: Bool = false) -> String {
         switch id {
         case "milk": return exact ? "\(((grams / 10).rounded() * 10).whole) ml" : "\((grams / 1000).formatted(.number.precision(.fractionLength(0...1)))) l"
-        case "eggs": return T("week.eggs", max(Int((grams / 55).rounded(exact ? .toNearestOrAwayFromZero : .up)), 1))
+        case "eggs": return T("week.eggs", max(Int((grams / eggGrams).rounded(exact ? .toNearestOrAwayFromZero : .up)), 1))
         default: return exact ? "\(((grams / 5).rounded() * 5).whole) g" : amountText(grams)
         }
     }

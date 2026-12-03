@@ -13,7 +13,7 @@ struct PlanDish: Identifiable, Hashable {
     let slot: Slot
     let kcal: Double
     let protein: Double
-    /// Kohlenhydrate und Fett in Gramm, aus denselben Zutaten (BLS/USDA, gerundet); 4·Eiweiß + 4·KH + 9·Fett ≈ kcal.
+    /// Kohlenhydrate und Fett in Gramm, aus denselben Zutaten (USDA, `Resources/Ingredients.json`, gerundet).
     let carbs: Double
     let fat: Double
     let ingredients: [PlanIngredient]
@@ -26,169 +26,172 @@ struct PlanDish: Identifiable, Hashable {
     /// Passt zum Abnehmen: Eiweiß mindestens 20 % und Fett höchstens 40 % der Energie.
     var fitsLosing: Bool { kcal > 0 && protein * 4 / kcal >= 0.2 && fat * 9 / kcal <= 0.4 }
 
-    /// Feste Liste mit üblichen Nährwerten (BLS/USDA, gerundet) für eine Portion.
+    /// Feste Liste für eine Portion. Alle vier Werte sind aus den Zutaten-Gramm nachgerechnet (Messlatte Nr. 38):
+    /// Werte je 100 g aus `Resources/Ingredients.json` (USDA FoodData Central, SR Legacy 2018-04), erzeugt und geprüft mit
+    /// `tools/dish_values.py`; kcal der leichten Gerichte ganz, der übrigen auf 5 gerundet, Gramm-Werte ganz. Nie von Hand
+    /// ändern, sondern Gramm ändern und das Skript mit `--write` laufen lassen.
     static let all: [PlanDish] = [
-        PlanDish(id: "oatbowl", slot: .breakfast, kcal: 850, protein: 32, carbs: 101, fat: 33, ingredients: [
+        PlanDish(id: "oatbowl", slot: .breakfast, kcal: 850, protein: 30, carbs: 116, fat: 32, ingredients: [
             .init(id: "oats", grams: 100), .init(id: "milk", grams: 300), .init(id: "banana", grams: 120), .init(id: "peanutbutter", grams: 30)], easy: true),
-        PlanDish(id: "eggtoast", slot: .breakfast, kcal: 790, protein: 41, carbs: 55, fat: 41, ingredients: [
+        PlanDish(id: "eggtoast", slot: .breakfast, kcal: 770, protein: 46, carbs: 53, fat: 41, ingredients: [
             .init(id: "eggs", grams: 165), .init(id: "bread", grams: 120), .init(id: "cheese", grams: 40), .init(id: "oil", grams: 10)], easy: false),
-        PlanDish(id: "skyrbowl", slot: .breakfast, kcal: 670, protein: 42, carbs: 72, fat: 22, ingredients: [
+        PlanDish(id: "skyrbowl", slot: .breakfast, kcal: 685, protein: 39, carbs: 81, fat: 25, ingredients: [
             .init(id: "skyr", grams: 250), .init(id: "oats", grams: 60), .init(id: "berries", grams: 100), .init(id: "honey", grams: 20), .init(id: "nuts", grams: 30)], easy: true),
-        PlanDish(id: "chickenrice", slot: .lunch, kcal: 735, protein: 51, carbs: 84, fat: 19, ingredients: [
+        PlanDish(id: "chickenrice", slot: .lunch, kcal: 765, protein: 52, carbs: 90, fat: 21, ingredients: [
             .init(id: "chicken", grams: 180), .init(id: "rice", grams: 100), .init(id: "broccoli", grams: 150), .init(id: "oil", grams: 15)], easy: false),
-        PlanDish(id: "bolognese", slot: .lunch, kcal: 965, protein: 53, carbs: 100, fat: 39, ingredients: [
+        PlanDish(id: "bolognese", slot: .lunch, kcal: 835, protein: 53, carbs: 102, fat: 23, ingredients: [
             .init(id: "pasta", grams: 125), .init(id: "beef", grams: 150), .init(id: "tomatosauce", grams: 150), .init(id: "cheese", grams: 20)], easy: true),
-        PlanDish(id: "beanwrap", slot: .lunch, kcal: 910, protein: 36, carbs: 132, fat: 21, ingredients: [
+        PlanDish(id: "beanwrap", slot: .lunch, kcal: 905, protein: 36, carbs: 140, fat: 22, ingredients: [
             .init(id: "wraps", grams: 120), .init(id: "beans", grams: 150), .init(id: "cheese", grams: 40), .init(id: "rice", grams: 60)], easy: false),
-        PlanDish(id: "salmonpotato", slot: .dinner, kcal: 780, protein: 47, carbs: 66, fat: 34, ingredients: [
+        PlanDish(id: "salmonpotato", slot: .dinner, kcal: 785, protein: 48, carbs: 71, fat: 35, ingredients: [
             .init(id: "salmon", grams: 180), .init(id: "potatoes", grams: 350), .init(id: "broccoli", grams: 150), .init(id: "oil", grams: 10)], easy: false),
-        PlanDish(id: "chickenpasta", slot: .dinner, kcal: 765, protein: 52, carbs: 100, fat: 16, ingredients: [
+        PlanDish(id: "chickenpasta", slot: .dinner, kcal: 770, protein: 52, carbs: 101, fat: 16, ingredients: [
             .init(id: "pasta", grams: 125), .init(id: "chicken", grams: 150), .init(id: "tomatosauce", grams: 150), .init(id: "oil", grams: 10)], easy: true),
-        PlanDish(id: "potatoeggpan", slot: .dinner, kcal: 805, protein: 38, carbs: 61, fat: 43, ingredients: [
+        PlanDish(id: "potatoeggpan", slot: .dinner, kcal: 780, protein: 38, carbs: 63, fat: 42, ingredients: [
             .init(id: "potatoes", grams: 350), .init(id: "eggs", grams: 165), .init(id: "cheese", grams: 40), .init(id: "oil", grams: 15)], easy: true),
-        PlanDish(id: "shake", slot: .snack, kcal: 730, protein: 29, carbs: 77, fat: 33, ingredients: [
+        PlanDish(id: "shake", slot: .snack, kcal: 720, protein: 27, carbs: 87, fat: 32, ingredients: [
             .init(id: "milk", grams: 400), .init(id: "banana", grams: 120), .init(id: "oats", grams: 50), .init(id: "peanutbutter", grams: 30)], easy: true),
-        PlanDish(id: "yoghurtnuts", slot: .snack, kcal: 490, protein: 17, carbs: 31, fat: 31, ingredients: [
+        PlanDish(id: "yoghurtnuts", slot: .snack, kcal: 455, protein: 17, carbs: 37, fat: 29, ingredients: [
             .init(id: "yoghurt", grams: 250), .init(id: "nuts", grams: 40), .init(id: "honey", grams: 20)], easy: true),
-        PlanDish(id: "cheesebread", slot: .snack, kcal: 450, protein: 21, carbs: 45, fat: 17, ingredients: [
+        PlanDish(id: "cheesebread", slot: .snack, kcal: 430, protein: 25, carbs: 44, fat: 17, ingredients: [
             .init(id: "bread", grams: 100), .init(id: "cheese", grams: 50)], easy: false),
         // Frühstück
-        PlanDish(id: "semolinapudding", slot: .breakfast, kcal: 710, protein: 22, carbs: 101, fat: 23, ingredients: [
+        PlanDish(id: "semolinapudding", slot: .breakfast, kcal: 695, protein: 23, carbs: 102, fat: 22, ingredients: [
             .init(id: "milk", grams: 400), .init(id: "semolina", grams: 80), .init(id: "butter", grams: 10), .init(id: "honey", grams: 20), .init(id: "berries", grams: 100)], easy: true),
-        PlanDish(id: "pancakes", slot: .breakfast, kcal: 865, protein: 31, carbs: 106, fat: 34, ingredients: [
+        PlanDish(id: "pancakes", slot: .breakfast, kcal: 865, protein: 30, carbs: 111, fat: 33, ingredients: [
             .init(id: "flour", grams: 100), .init(id: "milk", grams: 200), .init(id: "eggs", grams: 110), .init(id: "oil", grams: 15), .init(id: "honey", grams: 30)], easy: false),
-        PlanDish(id: "quarkbowl", slot: .breakfast, kcal: 830, protein: 38, carbs: 69, fat: 43, ingredients: [
+        PlanDish(id: "quarkbowl", slot: .breakfast, kcal: 605, protein: 36, carbs: 88, fat: 14, ingredients: [
             .init(id: "quark", grams: 250), .init(id: "banana", grams: 120), .init(id: "oats", grams: 40), .init(id: "nuts", grams: 20), .init(id: "honey", grams: 15)], easy: true),
-        PlanDish(id: "avocadotoast", slot: .breakfast, kcal: 705, protein: 26, carbs: 64, fat: 38, ingredients: [
+        PlanDish(id: "avocadotoast", slot: .breakfast, kcal: 690, protein: 31, carbs: 61, fat: 37, ingredients: [
             .init(id: "bread", grams: 120), .init(id: "avocado", grams: 100), .init(id: "eggs", grams: 110), .init(id: "butter", grams: 10)], easy: false),
         // Mittag
-        PlanDish(id: "lentilstew", slot: .lunch, kcal: 850, protein: 36, carbs: 126, fat: 19, ingredients: [
+        PlanDish(id: "lentilstew", slot: .lunch, kcal: 870, protein: 38, carbs: 142, fat: 19, ingredients: [
             .init(id: "lentils", grams: 100), .init(id: "potatoes", grams: 250), .init(id: "carrots", grams: 100), .init(id: "oil", grams: 15), .init(id: "bread", grams: 60)], easy: true),
-        PlanDish(id: "cheesespaetzle", slot: .lunch, kcal: 810, protein: 34, carbs: 81, fat: 36, ingredients: [
+        PlanDish(id: "cheesespaetzle", slot: .lunch, kcal: 835, protein: 35, carbs: 91, fat: 37, ingredients: [
             .init(id: "spaetzle", grams: 125), .init(id: "cheese", grams: 70), .init(id: "butter", grams: 15)], easy: true),
-        PlanDish(id: "chiliconcarne", slot: .lunch, kcal: 950, protein: 48, carbs: 89, fat: 43, ingredients: [
+        PlanDish(id: "chiliconcarne", slot: .lunch, kcal: 830, protein: 49, carbs: 96, fat: 28, ingredients: [
             .init(id: "beef", grams: 150), .init(id: "beans", grams: 150), .init(id: "rice", grams: 70), .init(id: "tomatosauce", grams: 150), .init(id: "oil", grams: 10)], easy: false),
-        PlanDish(id: "tunapasta", slot: .lunch, kcal: 870, protein: 48, carbs: 100, fat: 29, ingredients: [
+        PlanDish(id: "tunapasta", slot: .lunch, kcal: 775, protein: 49, carbs: 102, fat: 19, ingredients: [
             .init(id: "pasta", grams: 125), .init(id: "tuna", grams: 100), .init(id: "tomatosauce", grams: 150), .init(id: "oil", grams: 10), .init(id: "cheese", grams: 20)], easy: true),
         // Abend
-        PlanDish(id: "fishmash", slot: .dinner, kcal: 825, protein: 27, carbs: 83, fat: 43, ingredients: [
+        PlanDish(id: "fishmash", slot: .dinner, kcal: 940, protein: 26, carbs: 90, fat: 54, ingredients: [
             .init(id: "fishfingers", grams: 150), .init(id: "potatoes", grams: 300), .init(id: "milk", grams: 100), .init(id: "butter", grams: 20), .init(id: "oil", grams: 10)], easy: true),
-        PlanDish(id: "spinachpotato", slot: .dinner, kcal: 790, protein: 28, carbs: 65, fat: 46, ingredients: [
+        PlanDish(id: "spinachpotato", slot: .dinner, kcal: 805, protein: 28, carbs: 71, fat: 48, ingredients: [
             .init(id: "potatoes", grams: 350), .init(id: "spinach", grams: 200), .init(id: "cream", grams: 50), .init(id: "eggs", grams: 110), .init(id: "butter", grams: 10), .init(id: "oil", grams: 10)], easy: true),
-        PlanDish(id: "chickpeacurry", slot: .dinner, kcal: 910, protein: 26, carbs: 100, fat: 43, ingredients: [
+        PlanDish(id: "chickpeacurry", slot: .dinner, kcal: 975, protein: 26, carbs: 118, fat: 48, ingredients: [
             .init(id: "chickpeas", grams: 200), .init(id: "coconutmilk", grams: 150), .init(id: "rice", grams: 80), .init(id: "spinach", grams: 100), .init(id: "oil", grams: 10)], easy: false),
-        PlanDish(id: "creamchicken", slot: .dinner, kcal: 860, protein: 43, carbs: 73, fat: 44, ingredients: [
+        PlanDish(id: "creamchicken", slot: .dinner, kcal: 935, protein: 43, carbs: 75, fat: 51, ingredients: [
             .init(id: "chicken", grams: 150), .init(id: "cream", grams: 100), .init(id: "rice", grams: 90), .init(id: "oil", grams: 10)], easy: true),
         // Zwischendurch
-        PlanDish(id: "ricepudding", slot: .snack, kcal: 605, protein: 17, carbs: 87, fat: 21, ingredients: [
+        PlanDish(id: "ricepudding", slot: .snack, kcal: 595, protein: 16, carbs: 89, fat: 20, ingredients: [
             .init(id: "puddingrice", grams: 70), .init(id: "milk", grams: 350), .init(id: "honey", grams: 20), .init(id: "butter", grams: 10)], easy: true),
-        PlanDish(id: "cocoashake", slot: .snack, kcal: 600, protein: 35, carbs: 60, fat: 23, ingredients: [
+        PlanDish(id: "cocoashake", slot: .snack, kcal: 585, protein: 32, carbs: 70, fat: 24, ingredients: [
             .init(id: "milk", grams: 300), .init(id: "skyr", grams: 150), .init(id: "banana", grams: 120), .init(id: "cocoa", grams: 10), .init(id: "peanutbutter", grams: 20), .init(id: "honey", grams: 15)], easy: true),
-        PlanDish(id: "smoothie", slot: .snack, kcal: 555, protein: 19, carbs: 63, fat: 23, ingredients: [
+        PlanDish(id: "smoothie", slot: .snack, kcal: 525, protein: 19, carbs: 69, fat: 22, ingredients: [
             .init(id: "yoghurt", grams: 250), .init(id: "berries", grams: 125), .init(id: "oats", grams: 40), .init(id: "nuts", grams: 20), .init(id: "honey", grams: 20)], easy: true),
-        PlanDish(id: "tunabread", slot: .snack, kcal: 515, protein: 30, carbs: 46, fat: 20, ingredients: [
+        PlanDish(id: "tunabread", slot: .snack, kcal: 485, protein: 35, carbs: 45, fat: 18, ingredients: [
             .init(id: "bread", grams: 100), .init(id: "tuna", grams: 80), .init(id: "creamcheese", grams: 40)], easy: false),
-        // Erweiterung auf 12 je Mahlzeit: einfache Alltagsgerichte (Werte aus denselben Zutaten, BLS/USDA gerundet).
-        PlanDish(id: "muesli", slot: .breakfast, kcal: 735, protein: 25, carbs: 93, fat: 27, ingredients: [
+        // Erweiterung auf 12 je Mahlzeit: einfache Alltagsgerichte (Werte aus denselben Zutaten, USDA gerundet).
+        PlanDish(id: "muesli", slot: .breakfast, kcal: 730, protein: 24, carbs: 106, fat: 26, ingredients: [
             .init(id: "oats", grams: 80), .init(id: "milk", grams: 300), .init(id: "apple", grams: 150), .init(id: "nuts", grams: 20), .init(id: "honey", grams: 15)], easy: false),
-        PlanDish(id: "rolljam", slot: .breakfast, kcal: 665, protein: 27, carbs: 91, fat: 19, ingredients: [
+        PlanDish(id: "rolljam", slot: .breakfast, kcal: 570, protein: 27, carbs: 101, fat: 6, ingredients: [
             .init(id: "rolls", grams: 120), .init(id: "quark", grams: 150), .init(id: "jam", grams: 40)], easy: false),
-        PlanDish(id: "hamegg", slot: .breakfast, kcal: 550, protein: 34, carbs: 46, fat: 24, ingredients: [
+        PlanDish(id: "hamegg", slot: .breakfast, kcal: 580, protein: 36, carbs: 46, fat: 27, ingredients: [
             .init(id: "bread", grams: 100), .init(id: "eggs", grams: 110), .init(id: "ham", grams: 60), .init(id: "butter", grams: 10)], easy: false),
-        PlanDish(id: "frenchtoast", slot: .breakfast, kcal: 720, protein: 28, carbs: 80, fat: 31, ingredients: [
+        PlanDish(id: "frenchtoast", slot: .breakfast, kcal: 705, protein: 33, carbs: 77, fat: 30, ingredients: [
             .init(id: "bread", grams: 120), .init(id: "eggs", grams: 110), .init(id: "milk", grams: 100), .init(id: "butter", grams: 15), .init(id: "berries", grams: 100), .init(id: "honey", grams: 15)], easy: true),
-        PlanDish(id: "pbtoast", slot: .breakfast, kcal: 680, protein: 22, carbs: 92, fat: 24, ingredients: [
+        PlanDish(id: "pbtoast", slot: .breakfast, kcal: 680, protein: 25, carbs: 96, fat: 25, ingredients: [
             .init(id: "bread", grams: 120), .init(id: "peanutbutter", grams: 40), .init(id: "banana", grams: 120), .init(id: "honey", grams: 10)], easy: false),
-        PlanDish(id: "potatosoup", slot: .lunch, kcal: 725, protein: 22, carbs: 69, fat: 40, ingredients: [
+        PlanDish(id: "potatosoup", slot: .lunch, kcal: 750, protein: 22, carbs: 73, fat: 42, ingredients: [
             .init(id: "potatoes", grams: 350), .init(id: "carrots", grams: 100), .init(id: "sausages", grams: 100), .init(id: "cream", grams: 50)], easy: true),
-        PlanDish(id: "friedrice", slot: .lunch, kcal: 760, protein: 29, carbs: 95, fat: 27, ingredients: [
+        PlanDish(id: "friedrice", slot: .lunch, kcal: 770, protein: 29, carbs: 101, fat: 27, ingredients: [
             .init(id: "rice", grams: 100), .init(id: "eggs", grams: 110), .init(id: "peas", grams: 150), .init(id: "oil", grams: 15)], easy: false),
-        PlanDish(id: "pestochicken", slot: .lunch, kcal: 865, protein: 49, carbs: 90, fat: 31, ingredients: [
+        PlanDish(id: "pestochicken", slot: .lunch, kcal: 870, protein: 52, carbs: 99, fat: 28, ingredients: [
             .init(id: "pasta", grams: 125), .init(id: "chicken", grams: 120), .init(id: "pesto", grams: 50), .init(id: "cheese", grams: 15)], easy: true),
-        PlanDish(id: "meatballs", slot: .lunch, kcal: 1025, protein: 47, carbs: 70, fat: 62, ingredients: [
+        PlanDish(id: "meatballs", slot: .lunch, kcal: 905, protein: 50, carbs: 71, fat: 47, ingredients: [
             .init(id: "beef", grams: 150), .init(id: "eggs", grams: 55), .init(id: "bread", grams: 30), .init(id: "potatoes", grams: 300), .init(id: "milk", grams: 100), .init(id: "butter", grams: 15), .init(id: "oil", grams: 10)], easy: true),
-        PlanDish(id: "pastabake", slot: .lunch, kcal: 1020, protein: 47, carbs: 91, fat: 50, ingredients: [
+        PlanDish(id: "pastabake", slot: .lunch, kcal: 1115, protein: 45, carbs: 100, fat: 59, ingredients: [
             .init(id: "pasta", grams: 125), .init(id: "ham", grams: 80), .init(id: "cream", grams: 100), .init(id: "cheese", grams: 50)], easy: true),
-        PlanDish(id: "omelette", slot: .dinner, kcal: 700, protein: 39, carbs: 46, fat: 39, ingredients: [
+        PlanDish(id: "omelette", slot: .dinner, kcal: 700, protein: 43, carbs: 45, fat: 38, ingredients: [
             .init(id: "eggs", grams: 165), .init(id: "cheese", grams: 40), .init(id: "butter", grams: 10), .init(id: "bread", grams: 100)], easy: true),
-        PlanDish(id: "pizzabread", slot: .dinner, kcal: 705, protein: 41, carbs: 74, fat: 25, ingredients: [
+        PlanDish(id: "pizzabread", slot: .dinner, kcal: 710, protein: 44, carbs: 72, fat: 27, ingredients: [
             .init(id: "bread", grams: 150), .init(id: "tomatosauce", grams: 80), .init(id: "ham", grams: 60), .init(id: "cheese", grams: 60)], easy: false),
-        PlanDish(id: "chickenwrap", slot: .dinner, kcal: 770, protein: 54, carbs: 65, fat: 31, ingredients: [
+        PlanDish(id: "chickenwrap", slot: .dinner, kcal: 760, protein: 53, carbs: 62, fat: 33, ingredients: [
             .init(id: "wraps", grams: 120), .init(id: "chicken", grams: 150), .init(id: "yoghurt", grams: 50), .init(id: "cheese", grams: 30), .init(id: "oil", grams: 10)], easy: false),
-        PlanDish(id: "gnocchitomato", slot: .dinner, kcal: 930, protein: 35, carbs: 109, fat: 38, ingredients: [
-            .init(id: "gnocchi", grams: 300), .init(id: "tomatosauce", grams: 150), .init(id: "mozzarella", grams: 125), .init(id: "oil", grams: 10)], easy: true),
-        PlanDish(id: "ricepan", slot: .dinner, kcal: 825, protein: 36, carbs: 78, fat: 40, ingredients: [
+        PlanDish(id: "gnocchitomato", slot: .dinner, kcal: 730, protein: 36, carbs: 63, fat: 38, ingredients: [
+            .init(id: "potatoes", grams: 300), .init(id: "tomatosauce", grams: 150), .init(id: "mozzarella", grams: 125), .init(id: "oil", grams: 10)], easy: true),
+        PlanDish(id: "ricepan", slot: .dinner, kcal: 720, protein: 38, carbs: 81, fat: 26, ingredients: [
             .init(id: "rice", grams: 90), .init(id: "beef", grams: 150), .init(id: "peppers", grams: 150), .init(id: "oil", grams: 10)], easy: false),
-        PlanDish(id: "bananabutter", slot: .snack, kcal: 465, protein: 13, carbs: 54, fat: 20, ingredients: [
+        PlanDish(id: "bananabutter", slot: .snack, kcal: 455, protein: 12, carbs: 64, fat: 21, ingredients: [
             .init(id: "banana", grams: 240), .init(id: "peanutbutter", grams: 40)], easy: true),
-        PlanDish(id: "trailmix", slot: .snack, kcal: 430, protein: 11, carbs: 32, fat: 28, ingredients: [
+        PlanDish(id: "trailmix", slot: .snack, kcal: 425, protein: 11, carbs: 43, fat: 27, ingredients: [
             .init(id: "nuts", grams: 50), .init(id: "raisins", grams: 40)], easy: false),
-        PlanDish(id: "hamroll", slot: .snack, kcal: 470, protein: 23, carbs: 63, fat: 12, ingredients: [
+        PlanDish(id: "hamroll", slot: .snack, kcal: 520, protein: 22, carbs: 65, fat: 19, ingredients: [
             .init(id: "rolls", grams: 120), .init(id: "butter", grams: 10), .init(id: "ham", grams: 60)], easy: false),
-        PlanDish(id: "berryquark", slot: .snack, kcal: 410, protein: 23, carbs: 26, fat: 23, ingredients: [
+        PlanDish(id: "berryquark", slot: .snack, kcal: 220, protein: 21, carbs: 33, fat: 1, ingredients: [
             .init(id: "quark", grams: 200), .init(id: "berries", grams: 100), .init(id: "honey", grams: 15)], easy: true),
-        PlanDish(id: "eggwrap", slot: .snack, kcal: 455, protein: 24, carbs: 32, fat: 26, ingredients: [
+        PlanDish(id: "eggwrap", slot: .snack, kcal: 450, protein: 24, carbs: 31, fat: 25, ingredients: [
             .init(id: "wraps", grams: 60), .init(id: "eggs", grams: 110), .init(id: "cheese", grams: 20), .init(id: "oil", grams: 5)], easy: false),
         // G-43 (2.12.2026): ohne Fleisch, Fisch, Milch und Ei; viele auch ohne Gluten und Nüsse.
-        PlanDish(id: "milletbowl", slot: .breakfast, kcal: 770, protein: 29, carbs: 106, fat: 25, ingredients: [
+        PlanDish(id: "milletbowl", slot: .breakfast, kcal: 765, protein: 28, carbs: 112, fat: 25, ingredients: [
             .init(id: "milletflakes", grams: 100), .init(id: "soydrink", grams: 300), .init(id: "banana", grams: 120), .init(id: "peanutbutter", grams: 30)], easy: true),
-        PlanDish(id: "tofuscramble", slot: .breakfast, kcal: 610, protein: 33, carbs: 48, fat: 31, ingredients: [
+        PlanDish(id: "tofuscramble", slot: .breakfast, kcal: 650, protein: 42, carbs: 57, fat: 33, ingredients: [
             .init(id: "tofu", grams: 200), .init(id: "potatoes", grams: 250), .init(id: "peppers", grams: 100), .init(id: "spinach", grams: 50), .init(id: "oil", grams: 15)], easy: false),
-        PlanDish(id: "soyyoghurtbowl", slot: .breakfast, kcal: 675, protein: 23, carbs: 83, fat: 26, ingredients: [
-            .init(id: "soyyoghurt", grams: 250), .init(id: "milletflakes", grams: 60), .init(id: "berries", grams: 100), .init(id: "nuts", grams: 30), .init(id: "raisins", grams: 30)], easy: true),
-        PlanDish(id: "ricepuddingsoy", slot: .breakfast, kcal: 595, protein: 21, carbs: 107, fat: 8, ingredients: [
+        PlanDish(id: "soyyoghurtbowl", slot: .breakfast, kcal: 615, protein: 21, carbs: 86, fat: 23, ingredients: [
+            .init(id: "soydrink", grams: 250), .init(id: "milletflakes", grams: 60), .init(id: "berries", grams: 100), .init(id: "nuts", grams: 30), .init(id: "raisins", grams: 30)], easy: true),
+        PlanDish(id: "ricepuddingsoy", slot: .breakfast, kcal: 570, protein: 18, carbs: 106, fat: 7, ingredients: [
             .init(id: "puddingrice", grams: 90), .init(id: "soydrink", grams: 400), .init(id: "berries", grams: 100), .init(id: "jam", grams: 30)], easy: true),
-        PlanDish(id: "lentilcurry", slot: .lunch, kcal: 980, protein: 35, carbs: 132, fat: 30, ingredients: [
+        PlanDish(id: "lentilcurry", slot: .lunch, kcal: 1025, protein: 37, carbs: 150, fat: 34, ingredients: [
             .init(id: "lentils", grams: 100), .init(id: "coconutmilk", grams: 100), .init(id: "rice", grams: 100), .init(id: "spinach", grams: 100), .init(id: "oil", grams: 10)], easy: true),
-        PlanDish(id: "tofuricebowl", slot: .lunch, kcal: 880, protein: 40, carbs: 105, fat: 31, ingredients: [
+        PlanDish(id: "tofuricebowl", slot: .lunch, kcal: 930, protein: 48, carbs: 115, fat: 34, ingredients: [
             .init(id: "tofu", grams: 200), .init(id: "rice", grams: 110), .init(id: "peas", grams: 100), .init(id: "carrots", grams: 80), .init(id: "oil", grams: 15)], easy: false),
-        PlanDish(id: "beanchili", slot: .lunch, kcal: 935, protein: 29, carbs: 131, fat: 28, ingredients: [
+        PlanDish(id: "beanchili", slot: .lunch, kcal: 965, protein: 31, carbs: 153, fat: 28, ingredients: [
             .init(id: "beans", grams: 250), .init(id: "rice", grams: 100), .init(id: "peppers", grams: 100), .init(id: "tomatosauce", grams: 150), .init(id: "oil", grams: 15), .init(id: "avocado", grams: 60)], easy: true),
-        PlanDish(id: "peanutrice", slot: .lunch, kcal: 870, protein: 36, carbs: 97, fat: 37, ingredients: [
+        PlanDish(id: "peanutrice", slot: .lunch, kcal: 910, protein: 41, carbs: 105, fat: 40, ingredients: [
             .init(id: "rice", grams: 110), .init(id: "tofu", grams: 150), .init(id: "peanutbutter", grams: 30), .init(id: "peppers", grams: 100), .init(id: "oil", grams: 10)], easy: false),
-        PlanDish(id: "chickpeapotato", slot: .dinner, kcal: 775, protein: 28, carbs: 97, fat: 28, ingredients: [
+        PlanDish(id: "chickpeapotato", slot: .dinner, kcal: 800, protein: 28, carbs: 119, fat: 27, ingredients: [
             .init(id: "chickpeas", grams: 250), .init(id: "potatoes", grams: 300), .init(id: "spinach", grams: 100), .init(id: "tomatosauce", grams: 100), .init(id: "oil", grams: 20)], easy: true),
-        PlanDish(id: "tofucurry", slot: .dinner, kcal: 810, protein: 36, carbs: 89, fat: 34, ingredients: [
+        PlanDish(id: "tofucurry", slot: .dinner, kcal: 875, protein: 45, carbs: 94, fat: 40, ingredients: [
             .init(id: "tofu", grams: 200), .init(id: "coconutmilk", grams: 100), .init(id: "rice", grams: 100), .init(id: "peppers", grams: 100)], easy: true),
-        PlanDish(id: "lentilshepherd", slot: .dinner, kcal: 850, protein: 34, carbs: 117, fat: 22, ingredients: [
+        PlanDish(id: "lentilshepherd", slot: .dinner, kcal: 865, protein: 34, carbs: 139, fat: 22, ingredients: [
             .init(id: "lentils", grams: 90), .init(id: "potatoes", grams: 350), .init(id: "carrots", grams: 100), .init(id: "peas", grams: 80), .init(id: "oil", grams: 20)], easy: true),
-        PlanDish(id: "beanavocadorice", slot: .dinner, kcal: 825, protein: 24, carbs: 112, fat: 27, ingredients: [
+        PlanDish(id: "beanavocadorice", slot: .dinner, kcal: 880, protein: 26, carbs: 136, fat: 28, ingredients: [
             .init(id: "beans", grams: 200), .init(id: "rice", grams: 100), .init(id: "avocado", grams: 100), .init(id: "peppers", grams: 80), .init(id: "oil", grams: 10)], easy: false),
-        PlanDish(id: "soyshake", slot: .snack, kcal: 485, protein: 24, carbs: 39, fat: 25, ingredients: [
+        PlanDish(id: "soyshake", slot: .snack, kcal: 440, protein: 22, carbs: 47, fat: 24, ingredients: [
             .init(id: "soydrink", grams: 400), .init(id: "banana", grams: 120), .init(id: "peanutbutter", grams: 30), .init(id: "cocoa", grams: 10)], easy: true),
-        PlanDish(id: "hummusveg", slot: .snack, kcal: 575, protein: 17, carbs: 60, fat: 27, ingredients: [
+        PlanDish(id: "hummusveg", slot: .snack, kcal: 560, protein: 17, carbs: 67, fat: 28, ingredients: [
             .init(id: "hummus", grams: 150), .init(id: "carrots", grams: 150), .init(id: "peppers", grams: 100), .init(id: "ricecakes", grams: 30)], easy: false),
-        PlanDish(id: "berrysoyyoghurt", slot: .snack, kcal: 425, protein: 18, carbs: 62, fat: 10, ingredients: [
-            .init(id: "soyyoghurt", grams: 300), .init(id: "berries", grams: 150), .init(id: "milletflakes", grams: 40), .init(id: "jam", grams: 20)], easy: true),
-        PlanDish(id: "bananaricecakes", slot: .snack, kcal: 500, protein: 14, carbs: 62, fat: 21, ingredients: [
+        PlanDish(id: "berrysoyyoghurt", slot: .snack, kcal: 355, protein: 14, carbs: 60, fat: 7, ingredients: [
+            .init(id: "soydrink", grams: 300), .init(id: "berries", grams: 150), .init(id: "milletflakes", grams: 40), .init(id: "jam", grams: 20)], easy: true),
+        PlanDish(id: "bananaricecakes", slot: .snack, kcal: 500, protein: 14, carbs: 68, fat: 22, ingredients: [
             .init(id: "ricecakes", grams: 40), .init(id: "peanutbutter", grams: 40), .init(id: "banana", grams: 120)], easy: false),
 
         // Abnehmen (3.12.2026): je Mahlzeit drei leichtere Gerichte, je eines ohne Fleisch und Fisch. Werte aus den
-        // Zutaten (je 100 g nach BLS/USDA, Tabelle in Tests/LeanWeekPlanTests.swift), gerundet.
-        PlanDish(id: "leanskyr", slot: .breakfast, kcal: 387, protein: 34, carbs: 51, fat: 4, ingredients: [
+        // Zutaten (je 100 g aus Resources/Ingredients.json, USDA), gerundet.
+        PlanDish(id: "leanskyr", slot: .breakfast, kcal: 405, protein: 31, carbs: 55, fat: 8, ingredients: [
             .init(id: "skyr", grams: 250), .init(id: "oats", grams: 40), .init(id: "berries", grams: 125), .init(id: "honey", grams: 10)], easy: true, lean: true),
-        PlanDish(id: "leaneggtoast", slot: .breakfast, kcal: 391, protein: 24, carbs: 42, fat: 13, ingredients: [
+        PlanDish(id: "leaneggtoast", slot: .breakfast, kcal: 400, protein: 26, carbs: 41, fat: 15, ingredients: [
             .init(id: "eggs", grams: 120), .init(id: "bread", grams: 80), .init(id: "tomatoes", grams: 150)], easy: false, lean: true),
-        PlanDish(id: "leantofutoast", slot: .breakfast, kcal: 400, protein: 27, carbs: 42, fat: 12, ingredients: [
-            .init(id: "tofu", grams: 150), .init(id: "bread", grams: 80), .init(id: "peppers", grams: 100)], easy: false, lean: true),
-        PlanDish(id: "leanchickenrice", slot: .lunch, kcal: 536, protein: 47, carbs: 65, fat: 8, ingredients: [
+        PlanDish(id: "leantofutoast", slot: .breakfast, kcal: 406, protein: 35, carbs: 38, fat: 16, ingredients: [
+            .init(id: "tofu", grams: 150), .init(id: "bread", grams: 65), .init(id: "peppers", grams: 100)], easy: false, lean: true),
+        PlanDish(id: "leanchickenrice", slot: .lunch, kcal: 589, protein: 45, carbs: 79, fat: 10, ingredients: [
             .init(id: "chicken", grams: 150), .init(id: "rice", grams: 70), .init(id: "broccoli", grams: 200), .init(id: "carrots", grams: 100), .init(id: "oil", grams: 5)], easy: false, lean: true),
-        PlanDish(id: "leantunasalad", slot: .lunch, kcal: 508, protein: 42, carbs: 63, fat: 8, ingredients: [
+        PlanDish(id: "leantunasalad", slot: .lunch, kcal: 533, protein: 43, carbs: 72, fat: 8, ingredients: [
             .init(id: "tuna", grams: 120), .init(id: "pasta", grams: 80), .init(id: "tomatoes", grams: 150), .init(id: "peppers", grams: 100), .init(id: "oil", grams: 5)], easy: false, lean: true),
-        PlanDish(id: "leanlentilsoup", slot: .lunch, kcal: 564, protein: 30, carbs: 92, fat: 7, ingredients: [
-            .init(id: "lentils", grams: 90), .init(id: "potatoes", grams: 200), .init(id: "carrots", grams: 150), .init(id: "tomatosauce", grams: 200), .init(id: "oil", grams: 5)], easy: true, lean: true),
-        PlanDish(id: "leansalmon", slot: .dinner, kcal: 501, protein: 36, carbs: 48, fat: 17, ingredients: [
+        PlanDish(id: "leanlentilsoup", slot: .lunch, kcal: 584, protein: 30, carbs: 107, fat: 7, ingredients: [
+            .init(id: "lentils", grams: 95), .init(id: "potatoes", grams: 125), .init(id: "carrots", grams: 150), .init(id: "tomatosauce", grams: 200), .init(id: "oil", grams: 5)], easy: true, lean: true),
+        PlanDish(id: "leansalmon", slot: .dinner, kcal: 551, protein: 36, carbs: 67, fat: 17, ingredients: [
             .init(id: "salmon", grams: 120), .init(id: "potatoes", grams: 250), .init(id: "broccoli", grams: 200), .init(id: "carrots", grams: 100)], easy: false, lean: true),
-        PlanDish(id: "leanchickenpan", slot: .dinner, kcal: 566, protein: 49, carbs: 71, fat: 8, ingredients: [
+        PlanDish(id: "leanchickenpan", slot: .dinner, kcal: 595, protein: 47, carbs: 79, fat: 11, ingredients: [
             .init(id: "chicken", grams: 150), .init(id: "rice", grams: 60), .init(id: "peppers", grams: 150), .init(id: "peas", grams: 100), .init(id: "tomatosauce", grams: 150), .init(id: "oil", grams: 5)], easy: false, lean: true),
-        PlanDish(id: "leanchickpea", slot: .dinner, kcal: 573, protein: 36, carbs: 74, fat: 13, ingredients: [
-            .init(id: "chickpeas", grams: 240), .init(id: "tomatosauce", grams: 200), .init(id: "spinach", grams: 150), .init(id: "rice", grams: 30), .init(id: "tofu", grams: 80)], easy: false, lean: true),
-        PlanDish(id: "leanquark", slot: .snack, kcal: 357, protein: 34, carbs: 45, fat: 3, ingredients: [
+        PlanDish(id: "leanchickpea", slot: .dinner, kcal: 584, protein: 38, carbs: 85, fat: 14, ingredients: [
+            .init(id: "chickpeas", grams: 240), .init(id: "tomatosauce", grams: 200), .init(id: "spinach", grams: 150), .init(id: "rice", grams: 15), .init(id: "tofu", grams: 80)], easy: false, lean: true),
+        PlanDish(id: "leanquark", slot: .snack, kcal: 372, protein: 30, carbs: 58, fat: 3, ingredients: [
             .init(id: "quark", grams: 250), .init(id: "apple", grams: 150), .init(id: "oats", grams: 30)], easy: true, lean: true),
-        PlanDish(id: "leanwrap", slot: .snack, kcal: 353, protein: 32, carbs: 40, fat: 6, ingredients: [
+        PlanDish(id: "leanwrap", slot: .snack, kcal: 367, protein: 30, carbs: 43, fat: 8, ingredients: [
             .init(id: "wraps", grams: 64), .init(id: "chicken", grams: 80), .init(id: "peppers", grams: 100), .init(id: "tomatoes", grams: 100), .init(id: "skyr", grams: 50)], easy: false, lean: true),
-        PlanDish(id: "leansoyoat", slot: .snack, kcal: 353, protein: 19, carbs: 41, fat: 10, ingredients: [
-            .init(id: "soyyoghurt", grams: 300), .init(id: "berries", grams: 150), .init(id: "oats", grams: 40)], easy: true, lean: true)
+        PlanDish(id: "leansoyoat", slot: .snack, kcal: 370, protein: 19, carbs: 52, fat: 10, ingredients: [
+            .init(id: "soydrink", grams: 400), .init(id: "berries", grams: 150), .init(id: "oats", grams: 50)], easy: true, lean: true)
     ] + leanMore
 }
 
@@ -384,7 +387,7 @@ extension PlanDish {
         "ricepudding": 30, "cocoashake": 3, "smoothie": 5, "tunabread": 5,
         "muesli": 3, "rolljam": 3, "hamegg": 10, "frenchtoast": 15, "pbtoast": 3, "potatosoup": 30, "friedrice": 20,
         "pestochicken": 15, "meatballs": 30, "pastabake": 30, "omelette": 10, "pizzabread": 15, "chickenwrap": 20,
-        "gnocchitomato": 15, "ricepan": 25, "bananabutter": 2, "trailmix": 1, "hamroll": 3, "berryquark": 3, "eggwrap": 8,
+        "gnocchitomato": 25, "ricepan": 25, "bananabutter": 2, "trailmix": 1, "hamroll": 3, "berryquark": 3, "eggwrap": 8,
         "milletbowl": 5, "tofuscramble": 20, "soyyoghurtbowl": 3, "ricepuddingsoy": 30, "lentilcurry": 25, "tofuricebowl": 20, "beanchili": 20, "peanutrice": 20, "chickpeapotato": 25, "tofucurry": 20, "lentilshepherd": 45, "beanavocadorice": 20, "soyshake": 3, "hummusveg": 5, "berrysoyyoghurt": 3, "bananaricecakes": 2,
         "leanskyr": 3, "leaneggtoast": 10, "leantofutoast": 15, "leanchickenrice": 25, "leantunasalad": 20,
         "leanlentilsoup": 30, "leansalmon": 35, "leanchickenpan": 25, "leanchickpea": 25, "leanquark": 3, "leanwrap": 10,
