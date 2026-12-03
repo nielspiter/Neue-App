@@ -1,11 +1,32 @@
+/** Wer wertet aus? Anbieter ("openai", "anthropic", "google") und Modell. */
+export interface ModelTarget {
+  provider: string;
+  model: string;
+}
+
 export interface AnalysisRecipe {
   /** Muss zur App-ID in der iOS-App passen (AppRecipe.id). */
   id: string;
   schemaName: string;
   schema: Record<string, unknown>;
-  system(language: string): string;
+  /**
+   * Feste Anweisung. `target` nennt Anbieter und Modell: Ein Rezept darf damit je Modell einen eigenen Text liefern
+   * (z. B. Zusatzregeln nur für ein Modell). Wer `target` nicht beachtet, gibt allen Modellen denselben Text.
+   */
+  system(language: string, target?: ModelTarget): string;
   /** Baut den Nutzertext aus dem (bereinigten) Kontext der App. */
-  userText(context: Record<string, string>, language: string): string;
+  userText(context: Record<string, string>, language: string, target?: ModelTarget): string;
+  /** Fassung je Modell, wenn sich der Text je Modell unterscheidet (z. B. "8g"). Ohne Angabe gilt `version`. */
+  versionFor?(target: ModelTarget): string | undefined;
+  /**
+   * Zweite Meinung: Trifft `wanted` auf das erste Ergebnis zu (z. B. Schätzung unter einer Schwelle), fragt der Proxy
+   * ein zweites Modell und nimmt dessen Ergebnis (oder was `choose` daraus macht). Ab Werk aus: Es läuft nur, wenn
+   * der Inhaber für dieses Rezept ein zweites Modell einträgt (Einstellung `SECOND_OPINION`). Kostet einen zweiten Aufruf.
+   */
+  secondOpinion?: {
+    wanted(first: unknown, context: Record<string, string>): boolean;
+    choose?(first: unknown, second: unknown, context: Record<string, string>): unknown;
+  };
   /** Fassung des Rezepts; bei jeder inhaltlichen Änderung hochzählen. Wird mit dem Ergebnis gemeldet. */
   version?: string;
   /**

@@ -50,6 +50,7 @@ struct HelpCenterView: View {
             }
             if query.isEmpty {
                 contactSection
+                feedbackSection
                 Section {
                     Button {
                         HelpTips.reset()
@@ -66,6 +67,22 @@ struct HelpCenterView: View {
         .searchable(text: $query, prompt: T("help3.search"))
         .navigationTitle(T("help3.title"))
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    /// Rückmeldungen zu Foto-Schätzungen selbst teilen (Weg A, Fragebogen 3): nur die Zusammenfassung ohne Gerichte und
+    /// Fotos, der Nutzer wählt selbst, wohin. Ohne Rückmeldung bleibt die Zeile weg.
+    @ViewBuilder
+    private var feedbackSection: some View {
+        let entries = EstimateFeedback.load()
+        if !entries.isEmpty {
+            Section {
+                ShareLink(item: EstimateFeedback.summary(entries)) {
+                    Label(T("fb.share"), systemImage: "square.and.arrow.up")
+                }
+            } footer: {
+                Text(T("fb.share.footer", String(entries.count)))
+            }
+        }
     }
 
     /// Wunsch und Fehler per E-Mail; ohne hinterlegte Adresse ausgegraut mit ehrlichem Hinweis.

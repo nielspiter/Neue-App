@@ -108,6 +108,15 @@ struct TodayView: View {
                         }
                         PurposeHeader(text: T("casc3.today.purpose"))
                     }
+                    // Abnehmen von selbst beendet (am Ziel oder an der Untergrenze): ruhige Meldung, keine Feier.
+                    LoseEndedCard()
+                    // Abnehmen: mehrere Tage unter der Untergrenze, ruhig und mit Hilfe (Auflage 6).
+                    if let plan = planStore.plan,
+                       LoseRules.showsUnderFloorHint(plan: plan, meals: meals, marks: DayCompleteness.load(),
+                                                     currentKg: weights.first?.kg ?? plan.startWeight) {
+                        UnderFloorHintCard(maintenanceKcal: GoalModes.maintenanceKcal(
+                            plan: plan, currentKg: weights.first?.kg ?? plan.startWeight))
+                    }
                     if router.showsNeutralNotice {
                         DeepLinkNoticeRow { router.showsNeutralNotice = false }
                     }
@@ -187,7 +196,8 @@ struct TodayView: View {
 
     /// Abgleich bereit: fällig und mit Ergebnis (gleiche Rechnung wie auf „Fortschritt“). Nie im Schutzfall.
     private var checkReady: Bool {
-        guard let plan = planStore.plan, Protection.allowsGoalSuggestion(plan: plan) else { return false }
+        guard let plan = planStore.plan, Protection.allowsGoalSuggestion(plan: plan),
+              FastLossRaiseNote.recent(plan: plan) == nil else { return false }
         let settings = checkSettings
         let list: [(date: Date, kg: Double)] = weights.map { (date: $0.date, kg: $0.kg) }
         let basis = ExpenditureSettings.decode(expSettingsData).weights(list)
@@ -349,7 +359,8 @@ struct TodayView: View {
                           // Serien sind offen (A 3) und erscheinen nicht.
                           streak: ProgressDefaults.showsStreak(enabled: streaksShown, plan: planStore.plan) ? streak : 0,
                           onScan: nil,
-                          protection: Protection(plan: planStore.plan))
+                          protection: Protection(plan: planStore.plan),
+                          withinBudget: (planStore.plan?.currentPhase ?? .gain) != .gain)
     }
 
     @ViewBuilder

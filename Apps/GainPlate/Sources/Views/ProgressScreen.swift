@@ -289,7 +289,7 @@ struct WeightEntrySheet: View {
                 Label(T("weight.health"), systemImage: "heart.text.square")
                     .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.bordered).tint(Color.primary)
             .disabled(readingHealth)
             if let healthNote {
                 Text(healthNote).font(GPText.caption.font).foregroundStyle(.secondary).multilineTextAlignment(.center)

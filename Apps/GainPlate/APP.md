@@ -52,8 +52,9 @@ geschätzte Gramm und kcal, Rückfrage und Antwort, gewogene Gramm, Teller-cm, B
 iPhone, geht nur hinaus, wenn der Tester das CSV teilt; „Alle Daten löschen“ löscht es.
 
 Rückmeldung „Hat gepasst / Hat nicht gepasst“ (Entscheidung 2.12.2026, `Sources/EstimateFeedback.swift`): je Foto-Ergebnis
-ein Tipp, gespeichert nur auf dem iPhone (Datum, angezeigte ca.-Zahl, Rückfrage, Antwort; kein Gericht, kein Foto). Geht
-nirgends hin, solange nicht entschieden ist, wie (Vorschlag: Zusammenfassung, die der Nutzer selbst teilt).
+ein Tipp, gespeichert nur auf dem iPhone (Datum, angezeigte ca.-Zahl, Rückfrage, Antwort; kein Gericht, kein Foto). Unter
+Hilfe › „Rückmeldungen zu Fotos teilen“ kann der Nutzer eine kurze Zusammenfassung (Anzahl gepasst, getrennt unter und
+ab 300 kcal) selbst teilen; von selbst geht nichts weg (Weg A, Empfehlung bis zur Entscheidung des Inhabers).
 
 Nicht gesendet: Gewicht, Körpermaße, Körperfett, Zyklus-Tage, Schritte, Wasser, berichtigte Strichcode-Werte, die Tiefenkarte des Tiefensensors, Größe, Alter, Ziel, Tagebuch, Wochenplan, Einkaufsliste. Bewusst: die offenen kcal färben die Schätzung nicht, sie stehen nur im Tipp-Teil der Anweisung.
 
@@ -129,3 +130,34 @@ VisionKit, Mengen-Blatt). Kostet keine KI-Auswertung und zählt nicht gegen das 
 Lizenz ODbL (Quelle steht unter der Suche und im Mengen-Blatt). Für den Inhaber vor dem Einreichen: In den App-Datenschutz-Angaben
 bei Apple ist „Suchverlauf“ nicht betroffen (nichts wird gespeichert oder verknüpft), Open Food Facts ist ein Drittanbieter, den
 die Datenschutzseite nennen sollte.
+
+Erinnerungen (2.12.2026, G-A20/G-A21, `Sources/ReminderTimes.swift`, `Sources/AppetiteTimes.swift`): Mittag, Abend und
+Wiege-Tag mit eigener Uhrzeit, Pause „bis morgen“ oder „eine Woche“. Auf dem Weg „wenig Appetit“ (nie im Schutzfall) fragt
+die Einzelansicht einer Mahlzeit freiwillig „Ging leicht / Ging schwer“; nach mindestens drei leichten Mahlzeiten im
+selben Zeitfenster (letzte vier Wochen) schlägt „Erinnerungen“ diese Zeit vor, übernommen nur auf Tipp. Alles nur lokal.
+
+Bericht fürs Arztgespräch (2.12.2026, G-A11, `Sources/DoctorReport.swift`): App und Daten › Export › „Bericht als PDF
+teilen“, Zeitraum 2 Wochen, 4 Wochen oder 3 Monate. Eine Seite: Gewicht (von–bis, Wiegungen, Veränderung je Woche ab
+7 Tagen Abstand), Essen getrennt nach „wenig gegessen“ (unter 75 % des Tagesziels), „selbst als unvollständig markiert“
+und „nichts eingetragen“; Schnitt kcal/Eiweiß nur mit Einwilligung im Schutzfall und zahlenarm. Keine Fotos, keine
+Gerichte; wird nur erstellt und geteilt, wenn die Person es antippt.
+
+Gerichte-Vielfalt (2.12.2026, G-43): 16 neue Gerichte ohne Fleisch, Fisch, Milch und Ei (Sojadrink, Tofu, Soja-Joghurt,
+Hirseflocken, Reiswaffeln, Hummus), Nährwerte aus üblichen Werten je 100 g gerechnet. Jetzt 64 Gerichte; nach jedem
+üblichen Ausschluss (vegetarisch, laktosefrei, glutenfrei, nussfrei, ohne Ei, pflanzlich) mindestens 4 je Mahlzeit
+(`Tests/DishVarietyTests.swift`). Vorher: laktosefrei 1 Frühstück, glutenfrei kein Frühstück.
+
+Abneigungen (2.12.2026, G-A19 Rest, `FoodDislikes` in `Sources/FoodExclusion.swift`): unter „Das esse ich nicht“ einzelne
+Zutaten abwählbar (z. B. Linsen). Der Wochenplan meidet sie, solange für den Platz noch ein Gericht bleibt; keine Mahlzeit
+fällt deswegen weg.
+
+Rest fotografieren (3.12.2026, G-A1, `Sources/LeftoverPhoto.swift`): in der Einzelansicht einer Foto-Schätzung. Das Rest-Foto
+geht wie jedes Tellerfoto zur Auswertung (Kontext `leftover`), zählt zur Tagesgrenze, nur mit Test/Premium. Der gegessene
+Anteil wird auf Alles/¾/½/¼ gesetzt und bleibt von Hand änderbar.
+
+**Alle drei Ziele (3.12.2026, Entscheidung des Inhabers):** Ziel ist eine Einstellung mit drei Wegen: Muskeln aufbauen
+(muscle/gain/both, wie bisher), Gewicht halten (`maintain`, im Fragebogen wählbar) und abnehmen (`lose`, Phase `GoalPhase.lose`,
+Regeln in `LoseRules`). Abnehmen: nie in einem Schutzfall, Zielgewicht nie unter BMI 18,5, Tempo höchstens 0,5 kg je Woche,
+Kalorienziel nie unter der Untergrenze (`KcalFloor`), keine Feier und kein „Iss mehr“ außerhalb des Aufbaus, „im Ziel“ heißt
+dort ±10 % ums Tagesziel, Ideen auf „Heute“ nur, was noch ins Budget passt. Im Fragebogen erst sichtbar, wenn Prüfer und
+Inhaber zugestimmt haben (`LoseRules.offered`). Tests: `AllGoalsTests`.

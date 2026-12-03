@@ -247,6 +247,7 @@ enum InsightMath {
     static func goalProgress(plan: GainPlan, trendKg: Double?) -> Double? {
         guard plan.totalGain > 0 else { return nil }
         let current = trendKg ?? plan.startWeight
-        return min(max((current - plan.startWeight) / plan.totalGain, 0), 1)
+        let moved: Double = plan.isLosing ? plan.startWeight - current : current - plan.startWeight
+        return min(max(moved / plan.totalGain, 0), 1)
     }
 }

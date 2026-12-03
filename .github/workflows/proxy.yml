@@ -22,6 +22,8 @@ jobs:
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      # Optional: erst nötig, wenn ein Rezept zu Google geleitet wird. Fehlt das Secret, passiert nichts.
+      GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
       APP_SHARED_SECRET: ${{ secrets.APP_SHARED_SECRET }}
     defaults:
       run:
@@ -51,7 +53,7 @@ jobs:
       - name: Schlüssel setzen
         if: steps.check.outputs.ready == 'true'
         run: |
-          for name in OPENAI_API_KEY ANTHROPIC_API_KEY APP_SHARED_SECRET; do
+          for name in OPENAI_API_KEY ANTHROPIC_API_KEY GOOGLE_API_KEY APP_SHARED_SECRET; do
             if [ -n "${!name}" ]; then
               printf '%s' "${!name}" | npx wrangler secret put "$name"
             fi

@@ -688,7 +688,17 @@ struct WeeklyCheckCard: View {
                 Text(T("weekly.actual", signed(check.actualPerWeek), signed(check.plannedPerWeek)))
                     .font(GPText.body.font)
                     .fixedSize(horizontal: false, vertical: true)
-                if checkSettings.isDue(lastHandled: weeklyHandled) || checkEarly {
+                if let note = FastLossRaiseNote.recent(plan: planStore.plan) {
+                    // Zu schnelle Abnahme: GainPlate hat selbst angehoben (Schutzregel), kein Knopf zum Überspringen.
+                    Label(T("all1.weekly.fastLoss"), systemImage: "stethoscope")
+                        .font(GPText.body.font)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(T("all1.weekly.raised", note.deltaKcal.whole, note.newTarget.whole))
+                        .font(GPText.section.font)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(T("all1.weekly.raised.change")).font(GPText.caption.font).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else if checkSettings.isDue(lastHandled: weeklyHandled) || checkEarly {
                     // Der Vorschlag, der das Ziel anpasst, gehört zu Premium. Die Woche selbst bleibt gratis.
                     if (check.kind == .raise || check.kind == .lower) && !PremiumGate.hasAccess(core) {
                         weeklyPremiumLine(check)
@@ -700,7 +710,7 @@ struct WeeklyCheckCard: View {
                     weeklyNextLine
                     // Früher prüfen (Nr. 138): zeigt den Abgleich schon vor dem gewählten Tag.
                     Button(T("gx.weekly.now")) { withAnimation(.snappy) { checkEarly = true } }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.bordered).tint(Color.primary)
                         .controlSize(.small)
                         .tint(Color.primary)
                 }
@@ -823,6 +833,12 @@ struct WeeklyCheckCard: View {
     }
 
     @ViewBuilder private func weeklyDecision(_ check: WeeklyCheck) -> some View {
+        // Abnehmen deutlich schneller als geplant (Auflage 2): ruhig, mit ärztlichem Rat, ohne Lob.
+        if check.fastLoss {
+            Label(T("all1.weekly.fastLoss"), systemImage: "stethoscope")
+                .font(GPText.body.font)
+                .fixedSize(horizontal: false, vertical: true)
+        }
         switch check.kind {
         case .protected:
             EmptyView()
@@ -909,7 +925,7 @@ struct WeeklyCheckCard: View {
                     weeklyHandled = Date().timeIntervalSince1970
                     checkEarly = false
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.bordered).tint(Color.primary)
             }
         }
     }
@@ -1088,9 +1104,9 @@ struct JourneySection: View {
             } else {
                 state = .upcoming
             }
-            let weeks = Int(((milestone.weight - plan.startWeight) / plan.weeklyGainKg).rounded(.up))
+            let weeks = plan.weeklyGainKg > 0 ? Int((abs(milestone.weight - plan.startWeight) / plan.weeklyGainKg).rounded(.up)) : 0
             let eta = Calendar.current.date(byAdding: .weekOfYear, value: weeks, to: plan.startDate) ?? plan.startDate
-            let toGo = max(milestone.weight - currentWeight, 0)
+            let toGo = plan.isLosing ? max(currentWeight - milestone.weight, 0) : max(milestone.weight - currentWeight, 0)
             let title = isGoal ? T("road.goal", milestone.weight.oneDecimal) : T("road.stage", index + 1, milestone.weight.oneDecimal)
             let detail: String
             if state == .done {
@@ -1257,7 +1273,7 @@ struct ProgressAreaView: View {
                             .fixedSize(horizontal: false, vertical: true)
                         Button(T("prot4.balance.on")) { balanceStored = true }
                             .font(GPText.section.font)
-                            .buttonStyle(.bordered)
+                            .buttonStyle(.bordered).tint(Color.primary)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }

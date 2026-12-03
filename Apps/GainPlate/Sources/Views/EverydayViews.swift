@@ -50,7 +50,7 @@ struct WaterCard: View {
                             Image(systemName: "minus")
                                 .accessibilityLabel(T("alltag.water.remove"))
                         }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.bordered).tint(Color.primary)
                         .disabled(glasses == 0)
                     }
                 }
@@ -99,7 +99,7 @@ struct WaterTodayRow: View {
                         Label(T("alltag.water.add"), systemImage: "plus")
                     }
                     .buttonStyle(.bordered)
-                    .tint(theme.accent)
+                    .tint(Color.primary)
                 }
             }
             .onAppear { glasses = EverydayLog.standard.glasses(on: .now) }

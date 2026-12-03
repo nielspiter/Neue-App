@@ -58,7 +58,9 @@ struct PlanRevealView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 Text(T("plan.title")).font(theme.font(.largeTitle, weight: .bold)).padding(.top, 24)
-                Text(T("plan.subtitle", plan.targetWeight.oneDecimal, plan.goalDate.formatted(.dateTime.month(.wide).year())))
+                // Halten: kein Zieldatum, das Ziel ist das jetzige Gewicht.
+                Text(plan.isMaintaining ? T("all1.plan.subtitle.hold", plan.targetWeight.oneDecimal)
+                     : T(plan.isLosing ? "all1.plan.subtitle.lose" : "plan.subtitle", plan.targetWeight.oneDecimal, plan.goalDate.formatted(.dateTime.month(.wide).year())))
                     .font(theme.font(.title3))
                     .foregroundStyle(.secondary)
 
@@ -88,9 +90,10 @@ struct PlanRevealView: View {
                     }
                 }
 
+                if !plan.isMaintaining {
                 Card(padding: GPSpace.outer) {
                     VStack(alignment: .leading, spacing: 10) {
-                        Text(T("plan.path", plan.weeklyGainKg.formatted(.number.precision(.fractionLength(0...2)))))
+                        Text(T(plan.isLosing ? "all1.plan.path.lose" : "plan.path", plan.weeklyGainKg.formatted(.number.precision(.fractionLength(0...2)))))
                             .font(.system(.subheadline, weight: .semibold))
                         Chart {
                             // Gerade Rechenlinie, kein erwarteter Körperverlauf: beschriftet als „Plan“ (Urteil Astra 2).
@@ -110,6 +113,7 @@ struct PlanRevealView: View {
                         .frame(height: 140)
                         Text(T("plan.weeks", plan.weeksToGoal)).font(.footnote).foregroundStyle(.secondary)
                     }
+                }
                 }
 
                 // Erster Start und jeder neue Plan („Plan neu erstellen“): Hinweis in jedem Schutzfall (G-14).

@@ -139,7 +139,8 @@ struct PlanScreen: View {
     private func headState(_ plan: GainPlan) -> PlanHeadState {
         PlanHeadState.make(protection: Protection(plan: plan).isActive, paused: checkSettings.isPaused(now: .now),
                            locked: plan.isGoalLocked, maintaining: plan.isMaintaining,
-                           defining: plan.isDefining && ProtectionGate.shows(.defineMode, gate))
+                           defining: plan.isDefining && ProtectionGate.shows(.defineMode, gate),
+                           losing: plan.isLosing)
     }
 
     /// Hauptaktion des Kopfs je Zustand: zunehmen/halten „Ziel ändern“, Pause „Pause beenden“, gesperrt
@@ -151,7 +152,7 @@ struct PlanScreen: View {
             case .protection: showHelp = true
             case .paused: endPause()
             case .locked, .defining: open(.goalMode)
-            case .gaining, .maintaining: open(.goalEditor)
+            case .gaining, .maintaining, .losing: open(.goalEditor)
             }
         } label: {
             Text(T(head.actionKey)).frame(maxWidth: .infinity)
@@ -168,13 +169,17 @@ struct PlanScreen: View {
     }
 
     private func headSection(_ plan: GainPlan) -> some View {
-        let state: String = GoalModeText.short(plan) ?? T("plan3.head.state.gain")
+        let state: String = GoalModeText.short(plan) ?? T(plan.goal.buildsMuscle ? "all1.head.state.build" : "plan3.head.state.gain")
         let pace: String = plan.weeklyGainKg.formatted(.number.precision(.fractionLength(0...2)))
+        // Richtung im Text: „+0,3“ beim Aufbau, „−0,4“ beim Abnehmen, „±0“ beim Halten.
+        let paceKey: String = plan.isLosing || plan.isDefining ? "all1.head.paceValue.lose"
+            : plan.isMaintaining ? "all1.head.paceValue.hold" : "plan3.head.paceValue"
+        let shownPace: String = plan.isDefining ? abs(plan.checkedPacePerWeek).formatted(.number.precision(.fractionLength(0...2))) : pace
         // Kein Fälligkeitsgefühl im Schutzfall: dort ohne Datum; zahlenarm ohne Datum (V3, Prognose).
-        let showsDate: Bool = ProtectionGate.showsNumbers(.forecast, gate) && plan.currentPhase == .gain && plan.weeksToGoal > 0
+        let showsDate: Bool = ProtectionGate.showsNumbers(.forecast, gate) && (plan.currentPhase == .gain || plan.isLosing) && plan.weeksToGoal > 0
         let numbers: Bool = PlanPreviewRows.headShowsNumbers(gate)
         let wordsKey: String = PlanPreviewRows.headWordsKey(state: gate, maintaining: plan.isMaintaining,
-                                                            defining: plan.isDefining)
+                                                            defining: plan.isDefining, losing: plan.isLosing)
         let date: String = plan.goalDate.formatted(.dateTime.month(.wide).year())
         return Section {
             VStack(alignment: .leading, spacing: 14) {
@@ -186,7 +191,7 @@ struct PlanScreen: View {
                 if numbers {
                     HStack(alignment: .top, spacing: 12) {
                         headValue(T("plan3.head.target"), Units.massText(plan.targetWeight))
-                        headValue(T("plan3.head.pace"), T("plan3.head.paceValue", pace))
+                        headValue(T("plan3.head.pace"), T(paceKey, shownPace))
                         if showsDate { headValue(T("plan3.head.date"), date) }
                     }
                 } else {
@@ -257,10 +262,11 @@ struct PlanScreen: View {
     /// „Heute essen“ aus dem Wochenplan (nie im Schutzfall: dort schlägt GainPlate kein Essen vor).
     private func todayFoodSection(_ plan: GainPlan) -> some View {
         let setup = PlanSetup(effort: effort, cheapOnly: cheapOnly, sameEveryDay: sameEveryDay, seed: seed)
-        let base = WeekPlan.make(kcalTarget: plan.kcalTarget, appetite: plan.appetite, setup: setup)
+        let base = WeekPlan.make(kcalTarget: plan.kcalTarget, appetite: plan.appetite, setup: setup, losing: plan.isLosing)
         let swaps: [String: String] = WeekPlan.swaps(from: swapsRaw, weekKey: base.key)
         let week = WeekPlan.make(kcalTarget: plan.kcalTarget, appetite: plan.appetite, swaps: swaps,
-                                 targetOn: { (date: Date) -> Double in plan.kcalTarget(on: date) }, setup: setup)
+                                 targetOn: { (date: Date) -> Double in plan.kcalTarget(on: date) }, setup: setup,
+                                 losing: plan.isLosing)
         let index: Int? = week.dayIndex(of: .now)
         let dishes: [PlanDish] = index.map { week.days[$0].dishes } ?? []
         return Section {
@@ -309,7 +315,7 @@ struct PlanScreen: View {
 
     private func goalGroup(_ plan: GainPlan) -> some View {
         // Vorschauzeile wie die Zielseite gefiltert (V3): ohne Zahlen im Schutzfall und zahlenarm.
-        let goalValue: String? = PlanPreviewRows.goalValue(targetKg: plan.targetWeight, weeklyGainKg: plan.weeklyGainKg,
+        let goalValue: String? = PlanPreviewRows.goalValue(targetKg: plan.targetWeight, weeklyGainKg: plan.displayPace,
                                                            state: gate)
         let trainingDays: Int = (plan.trainingWeekdays ?? []).count
         let trainingValue: String? = trainingText(plan, days: trainingDays)
@@ -420,23 +426,79 @@ extension ScreenshotSupport {
 enum MealReminders {
     static let ids = ["gain.lunch", "gain.dinner"]
     static let weightID = "gain.weight"
+    /// Einzelne Termine nach einer Pause: so viele Tage Essens-Erinnerungen und Wiege-Termine, bis die App wieder offen
+    /// war (zusammen unter Apples Grenze von 64 geplanten Mitteilungen).
+    static let afterPauseDays = 14
+    static let afterPauseMealIDs: [String] = (0..<(afterPauseDays * 2)).map { "gain.afterPause.meal.\($0)" }
+    static let afterPauseWeightIDs: [String] = (0..<2).map { "gain.afterPause.weight.\($0)" }
+
+    /// Mittag und Abend der ersten Tage nach dem Pausen-Ende (abwechselnd, in Tagesreihenfolge).
+    static func afterPauseDates(from end: Date, minutes: [Int], calendar: Calendar = .current) -> [Date] {
+        let first: Date = calendar.startOfDay(for: end)
+        var out: [Date] = []
+        for day in 0..<afterPauseDays {
+            guard let date = calendar.date(byAdding: .day, value: day, to: first) else { continue }
+            for value in minutes.prefix(2) {
+                if let at = calendar.date(bySettingHour: value / 60, minute: value % 60, second: 0, of: date), at >= end {
+                    out.append(at)
+                } else {
+                    out.append(.distantPast)
+                }
+            }
+        }
+        // Termine vor dem Pausen-Ende entfallen; die Plätze bleiben, damit Mittag und Abend zu ihren Texten passen.
+        return out
+    }
+
+    /// Die nächsten zwei Wiege-Termine ab dem Pausen-Ende.
+    static func afterPauseWeighDates(from end: Date, calendar: Calendar = .current) -> [Date] {
+        var out: [Date] = []
+        var search: Date = end
+        let parts = DateComponents(hour: ReminderTimes.weighHour(), minute: 0, weekday: ReminderTimes.weighDay())
+        while out.count < afterPauseWeightIDs.count,
+              let next = calendar.nextDate(after: search, matching: parts, matchingPolicy: .nextTime) {
+            out.append(next)
+            search = next
+        }
+        return out
+    }
 
     /// Gibt zurück, ob die Erinnerungen jetzt an sind (ohne Erlaubnis für Mitteilungen: aus).
     @discardableResult
     static func set(_ on: Bool, plan: GainPlan?) async -> Bool {
-        Reminders.cancel(ids)
+        Reminders.cancel(ids + afterPauseMealIDs)
         guard on else { return false }
         guard await Reminders.requestPermission() else { return false }
-        await Reminders.scheduleDaily(id: ids[0], hour: 13, minute: 0, title: AppName.display,
+        // Pause (G-A20): die Wahl bleibt an. Bis zum Ende der Pause kommt nichts; danach kommen die Erinnerungen von
+        // selbst wieder, auch wenn die App nicht geöffnet wird (einzelne Termine ab dem Pausen-Ende, beim nächsten
+        // Öffnen ersetzt durch die täglichen).
+        if let end = ReminderTimes.pausedUntil(), end > .now {
+            for (index, date) in afterPauseDates(from: end, minutes: [ReminderTimes.lunch(), ReminderTimes.dinner()]).enumerated() {
+                await Reminders.scheduleOnce(id: afterPauseMealIDs[index], at: date, title: AppName.display,
+                                             body: text(index % 2 == 0 ? .lunch : .dinner, plan: plan))
+            }
+            return true
+        }
+        let lunch = ReminderTimes.parts(ReminderTimes.lunch())
+        let dinner = ReminderTimes.parts(ReminderTimes.dinner())
+        await Reminders.scheduleDaily(id: ids[0], hour: lunch.hour, minute: lunch.minute, title: AppName.display,
                                       body: text(.lunch, plan: plan))
-        await Reminders.scheduleDaily(id: ids[1], hour: 19, minute: 30, title: AppName.display,
+        await Reminders.scheduleDaily(id: ids[1], hour: dinner.hour, minute: dinner.minute, title: AppName.display,
                                       body: text(.dinner, plan: plan))
         return true
     }
 
     static func scheduleWeight(plan: GainPlan?) async {
-        await Reminders.scheduleWeekly(id: weightID, weekday: 2, hour: 8, title: AppName.display,
-                                       body: text(.weight, plan: plan))
+        Reminders.cancel([weightID] + afterPauseWeightIDs)
+        if let end = ReminderTimes.pausedUntil(), end > .now {
+            for (index, date) in afterPauseWeighDates(from: end).enumerated() {
+                await Reminders.scheduleOnce(id: afterPauseWeightIDs[index], at: date, title: AppName.display,
+                                             body: text(.weight, plan: plan))
+            }
+            return
+        }
+        await Reminders.scheduleWeekly(id: weightID, weekday: ReminderTimes.weighDay(), hour: ReminderTimes.weighHour(),
+                                       title: AppName.display, body: text(.weight, plan: plan))
     }
 
     /// Text je Zustand (G-31): Schutzfall und Pause ruhig, wenig Appetit sanft, sonst gewohnt. Gleiche Regel wie
@@ -455,7 +517,7 @@ enum MealReminders {
         let gate: GateState = GateState.current(plan: plan, defaults: defaults)
         let meals: Bool = defaults.bool(forKey: ProtectionDefaults.mealRemindersKey)
         if ProtectionGate.mealReminderActive(stored: meals, gate) { await set(true, plan: plan) }
-        Reminders.cancel([weightID])
+        Reminders.cancel([weightID] + afterPauseWeightIDs)
         let weight: Bool = defaults.bool(forKey: ProtectionDefaults.weightReminderKey)
         if ProtectionGate.weighReminderActive(stored: weight, gate) {
             await scheduleWeight(plan: plan)

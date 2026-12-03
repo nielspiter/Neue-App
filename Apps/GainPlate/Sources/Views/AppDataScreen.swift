@@ -179,6 +179,8 @@ struct AppDataScreen: View {
          ExpenditureSettings.storageKey] + PlanSetup.Keys.all + HealthSettings.allKeys + Units.allKeys
         // Tagesnotizen, Hinweise und Darstellung des Tagebuchs (Welle 3).
         storedKeys += [DayNotes.storageKey]
+        // Alle Ziele (3.12.2026): Gesundheits-Abfrage vor dem Abnehmen.
+        storedKeys += [LoseHealthCheck.storageKey, LoseEndedNotice.storageKey, FastLossRaiseNote.storageKey]
         storedKeys += HelpTips.resettableKeys
         storedKeys += DiaryPrefs.allLayoutKeys
         storedKeys += ProtectionDefaults.allKeys
@@ -192,6 +194,8 @@ struct AppDataScreen: View {
         storedKeys += EverydaySettings.allKeys
         // Tiefensensor (Test) zurück auf den Wert ab Werk, Testprotokoll leer.
         storedKeys += [DepthSetting.storageKey, DepthTestLog.modeKey, EstimateFeedback.storageKey]
+        // Eigene Uhrzeiten und Pause der Erinnerungen.
+        storedKeys += ReminderTimes.allKeys + [AppetiteTimes.storageKey, FoodDislikes.storageKey]
         DepthTestLog.clear()
         RestoreNotice.clear()
         storedKeys.forEach { UserDefaults.standard.removeObject(forKey: $0) }
@@ -201,7 +205,7 @@ struct AppDataScreen: View {
         weightReminder = false
         exclusionsRaw = ""
         ideasPaused = false
-        Reminders.cancel(["gain.lunch", "gain.dinner", "gain.weight"])
+        Reminders.cancel(MealReminders.ids + [MealReminders.weightID] + MealReminders.afterPauseMealIDs + MealReminders.afterPauseWeightIDs)
     }
 }
 
@@ -255,6 +259,8 @@ struct SettingsDestination: View {
                 } footer: {
                     Text(T("export.footer"))
                 }
+                // Bericht fürs Arztgespräch (G-A11): eine Seite als PDF, nur auf Tipp.
+                DoctorReportSection(meals: meals, weights: weights)
             }
         case .backup: SimpleSettingsPage(page: .backup) { BackupSection() }
         case .goalEditor: GoalEditorView()
@@ -315,10 +321,19 @@ struct SimpleSettingsPage<Content: View>: View {
 }
 
 /// App und Daten › Erinnerungen und Mitteilungen: Mittag und Abend, Wiegen (vorher ein Abschnitt im Profil).
+/// Seit 2.12.2026 mit eigenen Uhrzeiten, Wiege-Tag und Pause (Soll G-A20).
 struct RemindersSettingsView: View {
     @Environment(PlanStore.self) private var planStore
     @AppStorage("gain.reminders.meals") private var mealReminders = false
     @AppStorage("gain.reminders.weight") private var weightReminder = false
+    @AppStorage(ReminderTimes.lunchKey) private var lunchMinutes = ReminderTimes.defaultLunch
+    @AppStorage(ReminderTimes.dinnerKey) private var dinnerMinutes = ReminderTimes.defaultDinner
+    @AppStorage(ReminderTimes.weighDayKey) private var weighDay = ReminderTimes.defaultWeighDay
+    @AppStorage(ReminderTimes.weighHourKey) private var weighHour = ReminderTimes.defaultWeighHour
+    @State private var pausedUntil: Date? = ReminderTimes.pausedUntil()
+    @State private var suggestions: [AppetiteTimes.Suggestion] = AppetiteTimes.suggestions()
+
+    private var paused: Bool { (pausedUntil ?? .distantPast) > .now }
 
     var body: some View {
         SimpleSettingsPage(page: .reminders) {
@@ -327,16 +342,102 @@ struct RemindersSettingsView: View {
                     .onChange(of: mealReminders) { _, on in
                         Task { await updateMealReminders(on) }
                     }
+                if mealReminders {
+                    DatePicker(T("rem6.lunch"), selection: timeBinding($lunchMinutes), displayedComponents: .hourAndMinute)
+                    DatePicker(T("rem6.dinner"), selection: timeBinding($dinnerMinutes), displayedComponents: .hourAndMinute)
+                }
                 // Schutzfall: keine Wiege-Mitteilungen (V3); die Wahl bleibt gespeichert.
                 if ProtectionGate.shows(.notifyWeigh, GateState.current(plan: planStore.plan)) {
                     Toggle(T("profile.rem.weight"), isOn: $weightReminder)
                         .onChange(of: weightReminder) { _, on in
                             Task { await updateWeightReminder(on) }
                         }
+                    if weightReminder {
+                        Picker(T("rem6.weighDay"), selection: $weighDay) {
+                            ForEach([2, 3, 4, 5, 6, 7, 1], id: \.self) { day in
+                                Text(Calendar.current.weekdaySymbols[day - 1]).tag(day)
+                            }
+                        }
+                        Picker(T("rem6.weighHour"), selection: $weighHour) {
+                            ForEach(5...22, id: \.self) { hour in
+                                Text(ReminderTimes.date(fromMinutes: hour * 60).formatted(date: .omitted, time: .shortened))
+                                    .tag(hour)
+                            }
+                        }
+                    }
                 }
             } footer: {
                 Text(T("profile.reminders.footer") + " " + T("prot4.rem.defaults"))
             }
+            .onChange(of: lunchMinutes) { _, _ in rescheduleMeals() }
+            .onChange(of: dinnerMinutes) { _, _ in rescheduleMeals() }
+            .onChange(of: weighDay) { _, _ in rescheduleWeight() }
+            .onChange(of: weighHour) { _, _ in rescheduleWeight() }
+            // Persönliche Appetit-Zeiten (G-A21): Vorschlag aus „ging leicht“, übernommen nur auf Tipp.
+            if mealReminders, AppetiteTimes.applies(CareStatus.current(plan: planStore.plan)), !suggestions.isEmpty {
+                Section {
+                    ForEach(suggestions) { suggestion in
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(T(suggestion.slot == .lunch ? "app6.suggest.lunch" : "app6.suggest.dinner",
+                                   ReminderTimes.date(fromMinutes: suggestion.minutes).formatted(date: .omitted, time: .shortened),
+                                   String(suggestion.count)))
+                                .fixedSize(horizontal: false, vertical: true)
+                            Button(T("app6.apply")) {
+                                if suggestion.slot == .lunch { lunchMinutes = suggestion.minutes } else { dinnerMinutes = suggestion.minutes }
+                                Haptics.success()
+                                suggestions = AppetiteTimes.suggestions()
+                            }
+                        }
+                    }
+                } header: {
+                    Text(T("app6.suggest.header"))
+                } footer: {
+                    Text(T("app6.suggest.footer"))
+                }
+            }
+            if mealReminders || weightReminder {
+                Section {
+                    if paused, let pausedUntil {
+                        Text(T("rem6.paused", pausedUntil.formatted(.dateTime.weekday(.wide).day().month(.wide).hour().minute())))
+                            .fixedSize(horizontal: false, vertical: true)
+                        Button(T("rem6.resume")) { setPause(nil) }
+                    } else {
+                        Button(T("rem6.pause.day")) { setPause(.untilTomorrow) }
+                        Button(T("rem6.pause.week")) { setPause(.week) }
+                    }
+                } header: {
+                    Text(T("rem6.pause"))
+                } footer: {
+                    Text(T("rem6.pause.footer"))
+                }
+            }
+        }
+    }
+
+    private func timeBinding(_ minutes: Binding<Int>) -> Binding<Date> {
+        Binding(get: { ReminderTimes.date(fromMinutes: minutes.wrappedValue) },
+                set: { minutes.wrappedValue = ReminderTimes.minutes(from: $0) })
+    }
+
+    private func setPause(_ length: ReminderTimes.PauseLength?) {
+        if let length { ReminderTimes.pause(length) } else { ReminderTimes.resume() }
+        withAnimation { pausedUntil = ReminderTimes.pausedUntil() }
+        Haptics.tick()
+        rescheduleMeals()
+        rescheduleWeight()
+    }
+
+    private func rescheduleMeals() {
+        guard mealReminders else { return }
+        Task { await MealReminders.set(true, plan: planStore.plan) }
+    }
+
+    private func rescheduleWeight() {
+        guard weightReminder else { return }
+        Task {
+            guard await Reminders.isAuthorized() else { return }
+            let gate = GateState.current(plan: planStore.plan)
+            if ProtectionGate.weighReminderActive(stored: true, gate) { await MealReminders.scheduleWeight(plan: planStore.plan) }
         }
     }
 
@@ -345,7 +446,7 @@ struct RemindersSettingsView: View {
     }
 
     private func updateWeightReminder(_ on: Bool) async {
-        Reminders.cancel([MealReminders.weightID])
+        Reminders.cancel([MealReminders.weightID] + MealReminders.afterPauseWeightIDs)
         guard on else { return }
         guard await Reminders.requestPermission() else {
             weightReminder = false

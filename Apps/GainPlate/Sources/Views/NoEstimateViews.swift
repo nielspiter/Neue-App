@@ -33,7 +33,7 @@ struct NoEstimateWaysView: View {
             } label: {
                 wayLabel(way)
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.bordered).tint(Color.primary)
         }
     }
 

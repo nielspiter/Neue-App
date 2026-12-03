@@ -95,7 +95,7 @@ struct HealthOfferCard: View {
                         .tint(theme.accent)
                         .disabled(working)
                         Button(T("bodyx.offer.no")) { dismissed = true }
-                            .buttonStyle(.bordered)
+                            .buttonStyle(.bordered).tint(Color.primary)
                     }
                 }
             }

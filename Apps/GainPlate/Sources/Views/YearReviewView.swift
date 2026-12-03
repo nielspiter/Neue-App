@@ -152,9 +152,9 @@ struct YearReviewView: View {
                         ForEach(groups) { g in
                             BarMark(x: .value("Zeit", g.start, unit: unit),
                                     yStart: .value("von", g.avgKcalLow), yEnd: .value("bis", g.avgKcalHigh))
-                                .foregroundStyle(theme.accent.opacity(0.2))
+                                .foregroundStyle(GPNutrient.kcal.color.opacity(0.2))
                             BarMark(x: .value("Zeit", g.start, unit: unit), y: .value("kcal", g.avgKcal), width: .ratio(0.35))
-                                .foregroundStyle(theme.accent.opacity(0.8))
+                                .foregroundStyle(GPNutrient.kcal.color.opacity(0.8))
                                 .cornerRadius(3)
                         }
                     }
@@ -175,11 +175,11 @@ struct YearReviewView: View {
                     Chart {
                         ForEach(Array(points.enumerated()), id: \.offset) { _, p in
                             LineMark(x: .value("Zeit", p.date, unit: unit), y: .value("kg", p.kg))
-                                .foregroundStyle(theme.accent)
+                                .foregroundStyle(GPData.weight)
                                 .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round))
                                 .interpolationMethod(.catmullRom)
                             PointMark(x: .value("Zeit", p.date, unit: unit), y: .value("kg", p.kg))
-                                .foregroundStyle(theme.accent)
+                                .foregroundStyle(GPData.weight)
                                 .symbolSize(20)
                         }
                     }

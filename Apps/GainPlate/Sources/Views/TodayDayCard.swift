@@ -157,6 +157,9 @@ struct TodayDayCard: View {
         }
     }
 
+    /// Außerhalb des Aufbaus ist das Tagesziel ein Budget: „ausgeschöpft“ statt „erreicht“.
+    private var budgetMode: Bool { (plan?.currentPhase ?? .gain) != .gain }
+
     @ViewBuilder
     private func ringCenter(totals: Nutrients, estimates: Bool) -> some View {
         if remainingMode {
@@ -167,9 +170,12 @@ struct TodayDayCard: View {
             case .open(let value):
                 ringNumber(value, estimates: estimates, caption: T("dash.kcalOpen"))
             case .likely:
-                doneCenter(icon: "checkmark.seal", text: T("dash.likely"))
+                // Halten, Definieren, Abnehmen: sachlich „ausgeschöpft“, kein Siegel, kein Lob, kein Vorwurf (Auflage 8).
+                budgetMode ? doneCenter(icon: "equal.circle", text: T("all1.dash.likelyFull"))
+                           : doneCenter(icon: "checkmark.seal", text: T("dash.likely"))
             case .reached:
-                doneCenter(icon: "checkmark.seal.fill", text: T("dash.reached"))
+                budgetMode ? doneCenter(icon: "equal.circle", text: T("all1.dash.full"))
+                           : doneCenter(icon: "checkmark.seal.fill", text: T("dash.reached"))
             }
         } else {
             // Ring zeigt, was gegessen ist; Schätzungen mit „ca.“, gerundet. Das Ziel steht in der Zeile daneben.

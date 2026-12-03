@@ -14,6 +14,14 @@ OPENAI_MODEL_STRONG = ""
 # Modell je Rezept (JSON), z. B. '{"correction":"gpt-5.4"}'. Leer = alle Rezepte nutzen das Standard-Modell oben.
 # Ein stärkeres Modell kostet mehr pro Auswertung: nur nach Entscheidung des Inhabers eintragen.
 MODELS = ""
+# Anderer Anbieter für eine App: Vorsatz davor, z. B. '{"gainplate":"google:gemini-…"}' (Anbieter: openai, anthropic, google).
+# Achtung Datenschutz: Das greift nur für App-Fassungen, die diesen Dienst in Zustimmung und Datenblatt nennen
+# (die App schickt ihre Dienste mit); ältere Fassungen bleiben beim Standard-Anbieter oben.
+# Zweite Meinung (JSON wie MODELS): Rezepte mit eigener Bedingung fragen dann zusätzlich dieses Modell.
+# Leer = aus. Kostet einen zweiten Aufruf, nur nach Entscheidung des Inhabers eintragen.
+SECOND_OPINION = ""
+# Standard-Modell bei Google (nur nötig, wenn "google:" ohne Modell eingetragen wird). Schlüssel: Secret GOOGLE_API_KEY.
+GOOGLE_MODEL = ""
 # "on" lässt den Zufall der KI wieder zu (nur für Vergleichsmessungen).
 RANDOMNESS = ""
 # Not-Schalter: App-Kennungen, deren Auswertung pausiert ist, mit Komma getrennt ("*" = alle). Leer = alles läuft.
@@ -26,4 +34,4 @@ namespace_id = "1001"
 simple = { limit = 30, period = 60 }
 
 # Geheimnisse (nie hier eintragen, sondern per `wrangler secret put`):
-#   OPENAI_API_KEY, ANTHROPIC_API_KEY (optional), APP_SHARED_SECRET
+#   OPENAI_API_KEY, ANTHROPIC_API_KEY (optional), GOOGLE_API_KEY (optional), APP_SHARED_SECRET

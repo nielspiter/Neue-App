@@ -61,12 +61,15 @@ struct DiaryExport: Transferable {
         formatter.timeZone = calendar.timeZone
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.dateFormat = "yyyy-MM-dd"
+        // Einmal nach Tag gruppieren: sonst durchsucht jeder Tag die ganze Geschichte (ein Jahr = viele Sekunden).
+        let mealsByDay: [Date: [Meal]] = Dictionary(grouping: meals) { calendar.startOfDay(for: $0.date) }
+        let weightsByDay: [Date: [WeightEntry]] = Dictionary(grouping: weights) { calendar.startOfDay(for: $0.date) }
         for day in days.sorted() {
-            let dayMeals = meals.filter { calendar.isDate($0.date, inSameDayAs: day) }
+            let dayMeals = mealsByDay[day] ?? []
             let total = dayMeals.totals
             let kcal = dayMeals.kcalSpan
             let protein = dayMeals.proteinSpan
-            let weight = weights.filter { calendar.isDate($0.date, inSameDayAs: day) }.max { $0.date < $1.date }
+            let weight = (weightsByDay[day] ?? []).max { $0.date < $1.date }
             // Gerundet wie in der App, mit „ca.“ (Prüfer 2.12.2026, Punkt 6); von/bis bleiben als Daten.
             let estimate: Bool = dayMeals.hasEstimates
             let kcalCell: String = ApproxDisplay.exportCell(total.kcal, estimate: estimate, isKcal: true)

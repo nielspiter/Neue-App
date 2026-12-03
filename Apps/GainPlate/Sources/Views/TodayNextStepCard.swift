@@ -25,6 +25,8 @@ struct TodayNextStepCard: View {
     var onScan: (() -> Void)? = nil
     /// Schutzfall aus dem Plan; `.none` zeigt die normale Karte.
     var protection: Protection = .none
+    /// Halten, Definieren, Abnehmen: Ideen nur, was noch ganz ins Tagesziel passt (Budget), statt aufzufüllen.
+    var withinBudget: Bool = false
 
     /// „Das esse ich nicht“ aus dem Profil: nie als Idee vorschlagen (G-A19).
     @AppStorage(FoodExclusion.storageKey) private var exclusionsRaw = ""
@@ -95,7 +97,8 @@ struct TodayNextStepCard: View {
                                      appetite: appetite,
                                      excluding: FoodExclusion.decode(exclusionsRaw))
         let ideas = TodayIdeas.shows(paused: ideasPaused, skippedDay: skippedDay, protection: protection)
-            ? TodayIdeas.pick(own: ownCandidates, list: list, remainingKcal: kcalTarget - totals.kcal)
+            ? TodayIdeas.pick(own: ownCandidates, list: list, remainingKcal: kcalTarget - totals.kcal,
+                              withinBudget: withinBudget)
             : []
         if let food = TodayIdeas.current(ideas, index: ideaIndex) {
             Divider()

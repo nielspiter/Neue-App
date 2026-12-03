@@ -46,10 +46,16 @@ enum Protection: Equatable {
 
     /// Nach Foto oder Text: „Teller aufwerten“ und der Tipp zum Zunehmen. Bei Essstörung nicht (kein „iss mehr“).
     /// Bei niedrigem BMI allein bleiben sie, weil Zunehmen dort ärztlich begleitet gewollt ist.
-    static func allowsEatMoreNudges(plan: GainPlan?) -> Bool { !Protection(plan: plan).hasEDCaution }
+    /// Seit 3.12.2026 (alle Ziele): nur beim Aufbau, nie beim Halten, Definieren oder Abnehmen.
+    static func allowsEatMoreNudges(plan: GainPlan?) -> Bool {
+        !Protection(plan: plan).hasEDCaution && (plan?.currentPhase ?? .gain) == .gain
+    }
 
     /// Feier „Ziel erreicht“ nach dem Eintragen. Bei Essstörung nicht: kein Lob für erreichte Kalorien.
-    static func allowsGoalCelebration(plan: GainPlan?) -> Bool { !Protection(plan: plan).hasEDCaution }
+    /// Beim Abnehmen nie (keine Belohnung rund ums Wenig-Essen, 3.12.2026).
+    static func allowsGoalCelebration(plan: GainPlan?) -> Bool {
+        !Protection(plan: plan).hasEDCaution && !(plan?.isLosing ?? false)
+    }
 
     /// „Serie: N Tage“ unter der ersten Karte auf „Heute“. In jedem Schutzfall nicht: kein Zähl-Druck (Prüfung 30.11.).
     /// Seit G-31 auch in der Pause nicht (gleiche Regel wie Abzeichen, `CareRules.showsStreak`).
@@ -109,7 +115,7 @@ enum Protection: Equatable {
     static func showsSafetyNote(plan: GainPlan?) -> Bool { Protection(plan: plan).isActive }
 
     /// Wie die Phase oben auf „Heute“ heißt: sonst „Aufbau · Woche 3“, in jedem Schutzfall neutral „Dein Plan · Woche 3“
-    /// (kein Druck-Wort wie Aufbau oder Bulk). Ein Halten-Ziel gibt es in GainPlate nicht; jeder Plan ist ein Aufbau-Plan.
+    /// (kein Druck-Wort wie Aufbau oder Bulk). Seit 3.12.2026 je Phase: Aufbau, Halten, Definieren, Abnehmen.
     enum PhaseWording: Equatable { case bulk, neutral }
 
     static func phaseWording(plan: GainPlan?) -> PhaseWording {
@@ -120,7 +126,14 @@ enum Protection: Equatable {
     static func phaseLabel(plan: GainPlan?, on date: Date, calendar: Calendar = .current) -> String? {
         guard let plan, let week = plan.week(on: date, calendar: calendar) else { return nil }
         switch phaseWording(plan: plan) {
-        case .bulk: return T("phase.bulk", week)
+        // Seit 3.12.2026 (alle Ziele): je Phase eigenes Wort, nie „Aufbau“ beim Halten oder Abnehmen.
+        case .bulk:
+            switch plan.currentPhase {
+            case .gain: return T("phase.bulk", week)
+            case .maintain: return T("all1.phase.maintain", week)
+            case .define: return T("all1.phase.define", week)
+            case .lose: return T("all1.phase.lose", week)
+            }
         // Schutzfall ohne Programmzähler (Gegenlesen Aufgaben-2, Abschnitt 3): nur „Dein Plan“.
         case .neutral: return T("astra2.phase.plan")
         }
