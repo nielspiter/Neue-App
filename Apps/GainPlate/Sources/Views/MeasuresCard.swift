@@ -203,30 +203,41 @@ struct TrackedMeasuresView: View {
     var body: some View {
         let chosen = Set(BodyMath.decodeTracked(trackedRaw))
         List {
-            Section {
-                ForEach(MeasureChange.Part.allCases) { part in
-                    Toggle(isOn: Binding(
-                        get: { chosen.contains(part) },
-                        set: { on in
-                            var next = chosen
-                            if on { next.insert(part) } else { next.remove(part) }
-                            // Mindestens eine Stelle bleibt gewählt.
-                            if !next.isEmpty { trackedRaw = BodyMath.encodeTracked(next) }
-                        }
-                    )) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(part.title)
-                            Text(part.howTo).font(.caption).foregroundStyle(.secondary)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
+            // Paket P6 (Nr. 32): 24 Stellen, nach Gruppe von oben nach unten.
+            ForEach(MeasureGroup.allCases) { group in
+                Section {
+                    ForEach(group.parts) { part in
+                        toggle(part, chosen: chosen)
+                    }
+                } header: {
+                    Text(group.title)
+                } footer: {
+                    if group == MeasureGroup.allCases.last {
+                        Text(T("bodyx.measure.choose.footer"))
                     }
                 }
-            } footer: {
-                Text(T("bodyx.measure.choose.footer"))
             }
         }
         .navigationTitle(T("bodyx.measure.choose"))
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func toggle(_ part: MeasureChange.Part, chosen: Set<MeasureChange.Part>) -> some View {
+        Toggle(isOn: Binding(
+            get: { chosen.contains(part) },
+            set: { on in
+                var next = chosen
+                if on { next.insert(part) } else { next.remove(part) }
+                // Mindestens eine Stelle bleibt gewählt.
+                if !next.isEmpty { trackedRaw = BodyMath.encodeTracked(next) }
+            }
+        )) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(part.title)
+                Text(part.howTo).font(.caption).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
     }
 }
 
@@ -265,7 +276,17 @@ struct MeasureEntrySheet: View {
                 }
                 Section {
                     Toggle(T("bodyx.measure.showAll"), isOn: $showAll.animation())
-                    if showAll { ForEach(others) { row($0) } }
+                }
+                // Paket P6 (Nr. 32): weitere Stellen nach Gruppe.
+                if showAll {
+                    ForEach(MeasureGroup.allCases) { group in
+                        let parts: [MeasureChange.Part] = others.filter { $0.group == group }
+                        if !parts.isEmpty {
+                            Section(group.title) {
+                                ForEach(parts) { row($0) }
+                            }
+                        }
+                    }
                 }
             }
             .navigationTitle(T("measure.add"))

@@ -3909,6 +3909,33 @@
 "p5.report.footer.calm" = "With “Fewer numbers” you only get a calm sentence without numbers.";
 /* Paket P5 Ende */
 /* Paket P6 Anfang (neue Texte nur zwischen diesen Zeilen) */
+"p6.angle.front" = "Front";
+"p6.angle.side" = "Side";
+"p6.angle.back" = "Back";
+"p6.photos.angle" = "Angle";
+"p6.photos.angle.count" = "%1$@ (%2$@)";
+"p6.photos.add" = "Add photo: %@";
+"p6.photos.none" = "No photo from the “%@” angle yet.";
+"p6.photos.hint" = "Photos are only compared within one angle. Same light and same distance make two photos easy to compare.";
+"p6.photos.a11y" = "Progress photo %1$@ from %2$@";
+"p6.site.upperArmLeft" = "Upper arm left, relaxed";
+"p6.site.upperArmRight" = "Upper arm right, relaxed";
+"p6.site.upperArmLeftFlexed" = "Upper arm left, flexed";
+"p6.site.upperArmRightFlexed" = "Upper arm right, flexed";
+"p6.site.underChest" = "Under the chest";
+"p6.site.upperAbdomen" = "Upper belly";
+"p6.site.lowerAbdomen" = "Lower belly";
+"p6.site.ankleLeft" = "Ankle left";
+"p6.site.ankleRight" = "Ankle right";
+"p6.how.underChest" = "Directly below the chest, tape level, after breathing out.";
+"p6.how.upperArmFlexed" = "Thickest point of the upper arm, arm bent and flexed.";
+"p6.how.upperAbdomen" = "Halfway between the bottom of the breastbone and the navel, belly relaxed.";
+"p6.how.lowerAbdomen" = "About a hand's width below the navel, belly relaxed.";
+"p6.how.ankle" = "Narrowest point just above the ankle bone, standing.";
+"p6.group.upperBody" = "Neck and chest";
+"p6.group.arms" = "Arms";
+"p6.group.middle" = "Belly and hips";
+"p6.group.legs" = "Legs";
 /* Paket P6 Ende */
 /* Paket P7 Anfang (neue Texte nur zwischen diesen Zeilen) */
 "p7.voice.fromWatch" = "Dictated on your Apple Watch. Check the text before you log it.";

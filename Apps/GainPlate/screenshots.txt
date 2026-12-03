@@ -253,6 +253,9 @@ p5-export -shotStage 2 -seedDemo YES -startTab profile -adPage export
 p5-wochenbericht -shotStage 2 -seedDemo YES -startTab profile -adPage reminders
 # Paket P5 Ende
 # Paket P6 Anfang
+# P6: Fortschrittsfotos je Winkel (Nr. 31) und weitere Messstellen (Nr. 32).
+p6-fotos-winkel -shotStage 2 -seedDemo YES -startTab progress -progressArea body -scrollTo photos -p6PhotoAngle side
+p6-masse-24 -shotStage 2 -seedDemo YES -startTab progress -progressArea body -scrollTo measures -p6Measures YES -gain.body.trackedMeasures chest,upperArmLeftFlexed,upperArmRightFlexed,lowerAbdomen,thighLeft,ankleLeft
 # Paket P6 Ende
 # Paket P7 Anfang
 p7-uhr-diktat -shotStage 2 -seedDemo YES -p7VoiceShot YES
