@@ -11,6 +11,7 @@ import PhotoCore
 struct P9SafetyAdjust: ViewModifier {
     @Environment(PlanStore.self) private var planStore
     @Query(sort: \WeightEntry.date) private var weights: [WeightEntry]
+    @AppStorage(LoseHealthCheck.storageKey) private var loseHealth: String = ""
 
     func body(content: Content) -> some View {
         let plan: GainPlan? = planStore.plan
@@ -23,7 +24,9 @@ struct P9SafetyAdjust: ViewModifier {
             Protection(plan: plan).isActive ? "1" : "0",
             String(plan?.kcalTarget ?? 0),
             // Von Hand gesetzte kcal je Wochentag: jede Änderung im manuellen Programm wird sofort geprüft.
-            String(plan.map { EffectProtection.handKcal($0).reduce(0, +) } ?? 0)
+            String(plan.map { EffectProtection.handKcal($0).reduce(0, +) } ?? 0),
+            // Antwort auf die Gesundheitsfrage (erst nach Freigabe des Abnehmens wichtig, `EffectProtection.handLeeway`).
+            loseHealth
         ]
         let key: String = parts.joined(separator: "|")
         return content.task(id: key) {

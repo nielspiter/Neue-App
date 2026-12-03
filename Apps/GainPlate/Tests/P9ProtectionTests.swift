@@ -453,6 +453,7 @@ final class P9ProtectionTests: XCTestCase {
         return p
     }
 
+    /// Nach Freigabe des Abnehmens: mehr als 10 Prozent unter dem Verbrauch nur in den Grenzen des Abnehmens.
     func testHandSetDeficitInGainIsCappedLikeLosing() throws {
         let gain = GainPlan.make(from: answers("gain", weight: 80, target: 88))
         let erhalt = GoalModes.maintenanceKcal(plan: gain, currentKg: 80)
@@ -460,11 +461,14 @@ final class P9ProtectionTests: XCTestCase {
         XCTAssertTrue(EffectProtection.handDeficit(plan, currentKg: 80))
         XCTAssertTrue(EffectProtection.actsLikeLosing(plan: plan, maintenanceKcal: erhalt), "nach Wirkung, nicht nach Namen")
         // BMI über 22: höchstens der Abstand für das größte Tempo beim Abnehmen.
-        let adjusted = try XCTUnwrap(EffectProtection.handAdjusted(plan, currentKg: 80, healthAnswer: LoseHealthCheck.none))
+        let adjusted = try XCTUnwrap(EffectProtection.handAdjusted(plan, currentKg: 80, healthAnswer: LoseHealthCheck.none,
+                                                                   released: true))
         XCTAssertEqual(adjusted.reason, .handCapped)
         let limit = erhalt - LoseRules.deficit(pace: LoseRules.maxPace)
         for day in try XCTUnwrap(adjusted.plan.dayTargets) { XCTAssertGreaterThanOrEqual(day.kcal, limit - 0.5) }
-        XCTAssertGreaterThanOrEqual(EffectProtection.manualKcalRange(plan: plan, dayKcal: erhalt - 800, currentKg: 80).lowerBound,
+        XCTAssertGreaterThanOrEqual(EffectProtection.manualKcalRange(plan: plan, dayKcal: erhalt - 800, currentKg: 80,
+                                                                     healthAnswer: LoseHealthCheck.none,
+                                                                     released: true).lowerBound,
                                     limit - 0.5)
         // Bremse über 0,5 % je Woche gilt auch für das von Hand gesetzte Ziel beim Aufbau.
         XCTAssertTrue(EffectProtection.brakes(plan: plan, perWeek: -0.5, spanDays: 21, currentKg: 80))
@@ -476,47 +480,57 @@ final class P9ProtectionTests: XCTestCase {
         let raised = try XCTUnwrap(EffectProtection.brakeRaised(plan, check: check))
         XCTAssertGreaterThan(try XCTUnwrap(raised.dayTargets?.first?.kcal), erhalt - 800)
         // Ohne Minus (manuell beim Verbrauch) bleibt alles, wie es ist.
-        XCTAssertNil(EffectProtection.handAdjusted(manual(gain, kcal: erhalt), currentKg: 80, healthAnswer: LoseHealthCheck.none))
+        XCTAssertNil(EffectProtection.handAdjusted(manual(gain, kcal: erhalt), currentKg: 80, healthAnswer: LoseHealthCheck.none,
+                                                   released: true))
     }
 
+    /// Nach Freigabe, unter BMI 20: weiter als der Spielraum ist nicht erlaubt, das Ziel liegt dann an dieser Grenze.
     func testHandSetDeficitWhileMaintainingIsNotAllowedBelowBMI20() throws {
         let hold = GainPlan.make(from: answers("maintain", weight: 64, height: 180))
         XCTAssertLessThan(GainPlan.bmi(weight: 64, heightCm: 180), LoseRules.startMinBMI)
         let erhalt = GoalModes.maintenanceKcal(plan: hold, currentKg: 64)
+        let leeway = EffectProtection.leewayKcal(maintenanceKcal: erhalt)
         let plan = manual(hold, kcal: erhalt - 400)
+        XCTAssertLessThan(erhalt - 400, leeway, "mehr als 10 Prozent darunter")
         XCTAssertTrue(EffectProtection.handDeficit(plan, currentKg: 64))
-        let adjusted = try XCTUnwrap(EffectProtection.handAdjusted(plan, currentKg: 64, healthAnswer: LoseHealthCheck.none))
+        let adjusted = try XCTUnwrap(EffectProtection.handAdjusted(plan, currentKg: 64, healthAnswer: LoseHealthCheck.none,
+                                                                   released: true))
         XCTAssertEqual(adjusted.reason, .handNotAllowed)
-        for day in try XCTUnwrap(adjusted.plan.dayTargets) { XCTAssertGreaterThanOrEqual(day.kcal, erhalt - 0.5) }
-        XCTAssertGreaterThanOrEqual(EffectProtection.manualKcalRange(plan: plan, dayKcal: erhalt - 400, currentKg: 64).lowerBound,
-                                    erhalt - 0.5)
+        for day in try XCTUnwrap(adjusted.plan.dayTargets) {
+            XCTAssertGreaterThanOrEqual(day.kcal, leeway - 0.5)
+            XCTAssertLessThan(day.kcal, erhalt)
+        }
+        XCTAssertGreaterThanOrEqual(EffectProtection.manualKcalRange(plan: plan, dayKcal: erhalt - 400, currentKg: 64,
+                                                                     healthAnswer: LoseHealthCheck.none,
+                                                                     released: true).lowerBound,
+                                    leeway - 0.5)
         // Kooperativ beim Halten: dasselbe für das Grundziel.
         var cooperative = hold
         cooperative.style = .cooperative
         cooperative.kcalTarget = erhalt - 400
-        let coop = try XCTUnwrap(EffectProtection.handAdjusted(cooperative, currentKg: 64, healthAnswer: LoseHealthCheck.none))
-        XCTAssertGreaterThanOrEqual(coop.plan.kcalTarget, erhalt - 0.5)
+        let coop = try XCTUnwrap(EffectProtection.handAdjusted(cooperative, currentKg: 64, healthAnswer: LoseHealthCheck.none,
+                                                               released: true))
+        XCTAssertGreaterThanOrEqual(coop.plan.kcalTarget, leeway - 0.5)
         XCTAssertEqual(coop.reason, .handNotAllowed)
     }
 
-    func testHandSetDeficitWhileDefiningIsSlowBelowBMI22AndEndsBelow185() throws {
+    /// Definieren bleibt bei seinen eigenen Grenzen: Die Regeln für von Hand gesetzte Ziele gelten nur beim Aufbau und Halten.
+    func testHandSetTargetWhileDefiningIsUntouched() throws {
         let gain = GainPlan.make(from: answers("gain", weight: 70, target: 76))
         let defining = GoalModes.startDefining(gain, maintenanceKcal: maintenance(gain))
         XCTAssertTrue(defining.isDefining)
-        XCTAssertLessThan(GainPlan.bmi(weight: 70, heightCm: 180), LoseRules.slowBelowBMI)
         let erhalt = GoalModes.maintenanceKcal(plan: defining, currentKg: 70)
         let plan = manual(defining, kcal: erhalt - 600)
-        // Unter BMI 22: höchstens der Abstand für 0,25 kg je Woche.
-        let capped = try XCTUnwrap(EffectProtection.handAdjusted(plan, currentKg: 70, healthAnswer: LoseHealthCheck.none))
-        XCTAssertEqual(capped.reason, .handCapped)
-        let slow = erhalt - LoseRules.deficit(pace: LoseRules.slowMaxPace)
-        for day in try XCTUnwrap(capped.plan.dayTargets) { XCTAssertGreaterThanOrEqual(day.kcal, slow - 0.5) }
-        // Unter BMI 18,5: das Minus endet von selbst (zurück auf den Verbrauch).
-        let ended = try XCTUnwrap(EffectProtection.handAdjusted(plan, currentKg: 58, healthAnswer: LoseHealthCheck.none))
-        XCTAssertEqual(ended.reason, .handEnded)
-        let erhaltLow = GoalModes.maintenanceKcal(plan: plan, currentKg: 58)
-        for day in try XCTUnwrap(ended.plan.dayTargets) { XCTAssertGreaterThanOrEqual(day.kcal, erhaltLow - 0.5) }
-        for reason in [SafetyNotice.Reason.handEnded, .handNotAllowed, .handCapped] {
+        XCTAssertFalse(EffectProtection.setsKcalByHand(plan))
+        XCTAssertFalse(EffectProtection.handDeficit(plan, currentKg: 70))
+        for released in [false, true] {
+            XCTAssertNil(EffectProtection.handAdjusted(plan, currentKg: 70, healthAnswer: LoseHealthCheck.none, released: released))
+            XCTAssertNil(EffectProtection.handAdjusted(plan, currentKg: 58, healthAnswer: nil, released: released))
+        }
+        // Die Untergrenze gilt trotzdem.
+        XCTAssertGreaterThanOrEqual(EffectProtection.manualKcalRange(plan: plan, dayKcal: erhalt - 600, currentKg: 70).lowerBound,
+                                    KcalFloor.kcal(plan: plan, currentKg: 70) - 0.5)
+        for reason in [SafetyNotice.Reason.handEnded, .handNotAllowed, .handCapped, .handLeeway] {
             XCTAssertNotEqual(T(SafetyNotice.textKey(reason)), SafetyNotice.textKey(reason))
         }
     }
@@ -541,37 +555,50 @@ final class P9ProtectionTests: XCTestCase {
         XCTAssertFalse(T(SafetyNotice.textKey(.targetBelowCurrent)).contains(where: \.isNumber))
     }
 
-    /// a) Von Hand unter dem Verbrauch nur wie vor dem Abnehmen: Gesundheitsfrage, Alter bis 65, nie im Schutzfall.
+    /// a) Nach Freigabe: weiter als der Spielraum nur wie vor dem Abnehmen: Gesundheitsfrage, Alter bis 65, nie im
+    /// Schutzfall. Ohne Freigabe nie.
     func testHandDeficitNeedsHealthCheckAgeAndNoProtection() throws {
         let gain = GainPlan.make(from: answers("gain", weight: 80, target: 88))
         let erhalt = GoalModes.maintenanceKcal(plan: gain, currentKg: 80)
+        let leeway = EffectProtection.leewayKcal(maintenanceKcal: erhalt)
         let plan = manual(gain, kcal: erhalt - 400)
-        // Mit „trifft nicht zu“ in den Grenzen des Abnehmens: bleibt.
-        XCTAssertTrue(EffectProtection.allowsHandDeficit(plan: plan, currentKg: 80, healthAnswer: LoseHealthCheck.none))
-        XCTAssertNil(EffectProtection.handAdjusted(plan, currentKg: 80, healthAnswer: LoseHealthCheck.none))
-        // Nicht beantwortet oder „trifft zu“: auf den Verbrauch, mit Grund.
+        XCTAssertLessThan(erhalt - 400, leeway)
+        // Freigegeben und „trifft nicht zu“: in den Grenzen des Abnehmens, bleibt.
+        XCTAssertTrue(EffectProtection.allowsHandDeficit(plan: plan, currentKg: 80, healthAnswer: LoseHealthCheck.none,
+                                                         released: true))
+        XCTAssertNil(EffectProtection.handAdjusted(plan, currentKg: 80, healthAnswer: LoseHealthCheck.none, released: true))
+        // Ohne Freigabe nie, auch mit Antwort.
+        XCTAssertFalse(EffectProtection.allowsHandDeficit(plan: plan, currentKg: 80, healthAnswer: LoseHealthCheck.none,
+                                                          released: false))
+        // Nicht beantwortet oder „trifft zu“: auf den Spielraum, mit Grund.
         for answer in [nil, LoseHealthCheck.applies] as [String?] {
-            XCTAssertFalse(EffectProtection.allowsHandDeficit(plan: plan, currentKg: 80, healthAnswer: answer))
-            let raised = try XCTUnwrap(EffectProtection.handAdjusted(plan, currentKg: 80, healthAnswer: answer))
+            XCTAssertFalse(EffectProtection.allowsHandDeficit(plan: plan, currentKg: 80, healthAnswer: answer, released: true))
+            let raised = try XCTUnwrap(EffectProtection.handAdjusted(plan, currentKg: 80, healthAnswer: answer, released: true))
             XCTAssertEqual(raised.reason, .handHealth)
-            for day in try XCTUnwrap(raised.plan.dayTargets) { XCTAssertGreaterThanOrEqual(day.kcal, erhalt - 0.5) }
+            for day in try XCTUnwrap(raised.plan.dayTargets) { XCTAssertGreaterThanOrEqual(day.kcal, leeway - 0.5) }
             XCTAssertGreaterThanOrEqual(EffectProtection.lowestHandKcal(plan: plan, currentKg: 80, maintenanceKcal: erhalt,
-                                                                        healthAnswer: answer), erhalt - 0.5)
+                                                                        healthAnswer: answer, released: true), leeway - 0.5)
         }
         // Über der Altersgrenze des Abnehmens: ebenso.
         var older = plan
         older.age = LoseRules.maxAge + 1
-        let aged = try XCTUnwrap(EffectProtection.handAdjusted(older, currentKg: 80, healthAnswer: LoseHealthCheck.none))
+        let aged = try XCTUnwrap(EffectProtection.handAdjusted(older, currentKg: 80, healthAnswer: LoseHealthCheck.none,
+                                                               released: true))
         XCTAssertEqual(aged.reason, .handHealth)
-        for day in try XCTUnwrap(aged.plan.dayTargets) { XCTAssertGreaterThanOrEqual(day.kcal, erhalt - 0.5) }
-        // Schutzfall: nie unter dem Verbrauch, auch nicht im Eingabebereich.
+        for day in try XCTUnwrap(aged.plan.dayTargets) { XCTAssertGreaterThanOrEqual(day.kcal, leeway - 0.5) }
+        // Schutzfall: nie unter dem Verbrauch, auch nicht im Eingabebereich, mit und ohne Freigabe.
         var protected = plan
         protected.edCaution = true
-        let safe = try XCTUnwrap(EffectProtection.handAdjusted(protected, currentKg: 80, healthAnswer: LoseHealthCheck.none))
-        XCTAssertEqual(safe.reason, .handProtected)
-        for day in try XCTUnwrap(safe.plan.dayTargets) { XCTAssertGreaterThanOrEqual(day.kcal, erhalt - 0.5) }
-        XCTAssertGreaterThanOrEqual(EffectProtection.manualKcalRange(plan: protected, dayKcal: erhalt - 400, currentKg: 80).lowerBound,
-                                    erhalt - 0.5)
+        for released in [false, true] {
+            let safe = try XCTUnwrap(EffectProtection.handAdjusted(protected, currentKg: 80, healthAnswer: LoseHealthCheck.none,
+                                                                   released: released))
+            XCTAssertEqual(safe.reason, .handProtected)
+            for day in try XCTUnwrap(safe.plan.dayTargets) { XCTAssertGreaterThanOrEqual(day.kcal, erhalt - 0.5) }
+            XCTAssertGreaterThanOrEqual(EffectProtection.manualKcalRange(plan: protected, dayKcal: erhalt - 400, currentKg: 80,
+                                                                         healthAnswer: LoseHealthCheck.none,
+                                                                         released: released).lowerBound,
+                                        erhalt - 0.5)
+        }
         for reason in [SafetyNotice.Reason.handHealth, .handProtected] {
             XCTAssertNotEqual(T(SafetyNotice.textKey(reason)), SafetyNotice.textKey(reason))
         }
@@ -602,5 +629,126 @@ final class P9ProtectionTests: XCTestCase {
             let raised = try XCTUnwrap(EffectProtection.brakeRaised(item.plan, check: check), "\(item.kind)")
             XCTAssertGreaterThan(raised.kcalTarget, item.plan.kcalTarget)
         }
+    }
+
+    // MARK: Nachtrag 3 (Entscheid des Prüfers): Spielraum von 10 Prozent für von Hand gesetzte Ziele
+
+    /// 1) Bis 10 Prozent unter dem Verbrauch zählt nicht als Abnehmen und wird nicht angehoben; Bremse und Untergrenze
+    /// gelten trotzdem.
+    func testLeewayUpTo10PercentIsNotLosingButBrakeAndFloorApply() throws {
+        XCTAssertEqual(EffectProtection.handLeeway, 0.10, accuracy: 0.0001)
+        let gain = GainPlan.make(from: answers("gain", weight: 80, target: 88))
+        let erhalt = GoalModes.maintenanceKcal(plan: gain, currentKg: 80)
+        let plan = manual(gain, kcal: (erhalt * 0.95).rounded())
+        XCTAssertTrue(EffectProtection.handBelowExpenditure(plan, currentKg: 80))
+        XCTAssertFalse(EffectProtection.handDeficit(plan, currentKg: 80))
+        XCTAssertFalse(EffectProtection.actsLikeLosing(plan: plan, maintenanceKcal: erhalt), "im Spielraum kein Abnehmen")
+        for released in [false, true] {
+            for answer in [nil, LoseHealthCheck.none, LoseHealthCheck.applies] as [String?] {
+                XCTAssertNil(EffectProtection.handAdjusted(plan, currentKg: 80, healthAnswer: answer, released: released))
+            }
+        }
+        var cooperative = gain
+        cooperative.style = .cooperative
+        cooperative.kcalTarget = (erhalt * 0.95).rounded()
+        XCTAssertNil(EffectProtection.handAdjusted(cooperative, currentKg: 80, healthAnswer: nil, released: false))
+        // Bremse über 0,5 % je Woche gilt auch im Spielraum.
+        XCTAssertTrue(EffectProtection.brakes(plan: plan, perWeek: -0.5, spanDays: 21, currentKg: 80))
+        let now = Date()
+        let check = try XCTUnwrap(WeeklyCheck.evaluate(plan: plan, weights: series(from: 80, perWeek: -0.5, now: now),
+                                                       mealDates: [], now: now))
+        XCTAssertTrue(check.fallingBrake)
+        XCTAssertNotNil(EffectProtection.brakeRaised(plan, check: check))
+        // Untergrenze gilt auch im Spielraum: Der Regler geht nie darunter.
+        let range = EffectProtection.manualKcalRange(plan: plan, dayKcal: plan.dayTarget(weekday: 2).kcal, currentKg: 80,
+                                                     healthAnswer: nil, released: false)
+        XCTAssertGreaterThanOrEqual(range.lowerBound, EffectProtection.lowestKcal(plan: plan, currentKg: 80) - 0.5)
+    }
+
+    /// 2) Abnehmen nicht freigegeben: Der Regler geht nie tiefer als Verbrauch × 0,9 (und nie unter die Untergrenze),
+    /// ohne Gesundheitsfrage; ein ruhiger Satz nennt den Grund.
+    func testStepperStopsAt10PercentWhileLosingIsNotReleased() throws {
+        XCTAssertFalse(LoseRules.released)
+        for (goal, kg) in [("gain", 80.0), ("maintain", 80.0), ("maintain", 64.0)] {
+            let base = GainPlan.make(from: answers(goal, weight: kg, target: goal == "gain" ? kg + 8 : nil))
+            let erhalt = GoalModes.maintenanceKcal(plan: base, currentKg: kg)
+            let plan = manual(base, kcal: erhalt)
+            for answer in [nil, LoseHealthCheck.none, LoseHealthCheck.applies] as [String?] {
+                XCTAssertFalse(EffectProtection.allowsHandDeficit(plan: plan, currentKg: kg, healthAnswer: answer, released: false))
+                let low = EffectProtection.manualKcalRange(plan: plan, dayKcal: erhalt, currentKg: kg,
+                                                           healthAnswer: answer, released: false).lowerBound
+                XCTAssertGreaterThanOrEqual(low, erhalt * 0.9 - 0.5, "\(goal) \(kg)")
+                XCTAssertGreaterThanOrEqual(low, KcalFloor.kcal(plan: plan, currentKg: kg) - 0.5, "\(goal) \(kg)")
+                XCTAssertLessThan(low, erhalt * 0.9 + ProgramRules.kcalStep, "\(goal) \(kg): bis knapp an den Spielraum")
+            }
+        }
+        for key in ["p9.program.leeway", "p9.program.protected"] { XCTAssertNotEqual(T(key), key) }
+    }
+
+    /// 3) Nach Freigabe: am Regler zuerst die Gesundheitsfrage, danach die Grenzen des Abnehmens.
+    func testAfterReleaseHealthQuestionThenLosingLimits() throws {
+        let gain = GainPlan.make(from: answers("gain", weight: 80, target: 88))
+        let erhalt = GoalModes.maintenanceKcal(plan: gain, currentKg: 80)
+        let leeway = EffectProtection.leewayKcal(maintenanceKcal: erhalt)
+        let plan = manual(gain, kcal: erhalt)
+        func low(_ answer: String?) -> Double {
+            EffectProtection.manualKcalRange(plan: plan, dayKcal: erhalt, currentKg: 80, healthAnswer: answer,
+                                             released: true).lowerBound
+        }
+        // Noch keine Antwort oder „trifft zu“: nur der Spielraum.
+        XCTAssertGreaterThanOrEqual(low(nil), leeway - 0.5)
+        XCTAssertGreaterThanOrEqual(low(LoseHealthCheck.applies), leeway - 0.5)
+        // „Trifft nicht zu“: die Grenzen des Abnehmens (Tempo, Untergrenze), tiefer als der Spielraum.
+        let losing = max(erhalt - LoseRules.deficit(pace: LoseRules.maxPace(weight: 80, heightCm: 180)),
+                         EffectProtection.lowestKcal(plan: plan, currentKg: 80))
+        XCTAssertLessThan(low(LoseHealthCheck.none), leeway)
+        XCTAssertGreaterThanOrEqual(low(LoseHealthCheck.none), losing - 0.5)
+        for key in ["p9.program.healthIntro", "p9.program.released", "all1.q.health.title", "all1.q.health.none",
+                    "all1.q.health.applies"] {
+            XCTAssertNotEqual(T(key), key)
+        }
+    }
+
+    /// 4) Bestehende Pläne mehr als 10 Prozent darunter: einmal auf den Spielraum angehoben, mit eigenem Grund, nie still.
+    func testExistingPlanBelowLeewayIsRaisedOnceWithReason() throws {
+        let gain = GainPlan.make(from: answers("gain", weight: 80, target: 88))
+        let erhalt = GoalModes.maintenanceKcal(plan: gain, currentKg: 80)
+        let leeway = EffectProtection.leewayKcal(maintenanceKcal: erhalt)
+        let plan = manual(gain, kcal: (erhalt * 0.85).rounded())
+        XCTAssertTrue(EffectProtection.handDeficit(plan, currentKg: 80))
+        let raised = try XCTUnwrap(EffectProtection.handAdjusted(plan, currentKg: 80, healthAnswer: LoseHealthCheck.none,
+                                                                 released: false))
+        XCTAssertEqual(raised.reason, .handLeeway)
+        for day in try XCTUnwrap(raised.plan.dayTargets) {
+            XCTAssertGreaterThanOrEqual(day.kcal, leeway - 0.5)
+            XCTAssertLessThan(day.kcal, leeway + 10, "nur bis an die Grenze, nicht auf den Verbrauch")
+        }
+        XCTAssertFalse(EffectProtection.handDeficit(raised.plan, currentKg: 80))
+        // Einmal: danach liegt der Plan im Spielraum und bleibt.
+        XCTAssertNil(EffectProtection.handAdjusted(raised.plan, currentKg: 80, healthAnswer: LoseHealthCheck.none, released: false))
+        // Kooperativ beim Halten: dasselbe für das Grundziel.
+        var hold = GainPlan.make(from: answers("maintain", weight: 80))
+        let erhaltHold = GoalModes.maintenanceKcal(plan: hold, currentKg: 80)
+        hold.style = .cooperative
+        hold.kcalTarget = (erhaltHold * 0.85).rounded()
+        let coop = try XCTUnwrap(EffectProtection.handAdjusted(hold, currentKg: 80, healthAnswer: nil, released: false))
+        XCTAssertEqual(coop.reason, .handLeeway)
+        XCTAssertGreaterThanOrEqual(coop.plan.kcalTarget, EffectProtection.leewayKcal(maintenanceKcal: erhaltHold) - 0.5)
+        // Der Grund hat einen eigenen Text, DE und EN, und wird angezeigt.
+        let app = Bundle(for: PlanStore.self)
+        var texts: [String] = []
+        for lang in ["de", "en"] {
+            let path = try XCTUnwrap(app.path(forResource: lang, ofType: "lproj"), lang)
+            let bundle = try XCTUnwrap(Bundle(path: path), lang)
+            let text = bundle.localizedString(forKey: SafetyNotice.textKey(.handLeeway), value: nil, table: nil)
+            XCTAssertNotEqual(text, SafetyNotice.textKey(.handLeeway), lang)
+            texts.append(text)
+        }
+        XCTAssertNotEqual(texts[0], texts[1])
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "P9LeewayNotice"))
+        defaults.removePersistentDomain(forName: "P9LeewayNotice")
+        SafetyNotice.save(raised.reason, defaults: defaults)
+        XCTAssertEqual(SafetyNotice.current(defaults: defaults), .handLeeway)
+        defaults.removePersistentDomain(forName: "P9LeewayNotice")
     }
 }
