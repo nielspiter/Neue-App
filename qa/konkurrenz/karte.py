@@ -17,6 +17,7 @@ import re
 import sys
 import time
 import urllib.parse
+import urllib.error
 import urllib.request
 from collections import deque
 from datetime import datetime, timezone
@@ -84,12 +85,17 @@ def ki(modell, inhalt, max_tokens=12000):
              "usage": {"include": True}, "temperature": 0.2}
     if "google/" in modell:
         daten["provider"] = {"order": ["google-ai-studio"], "allow_fallbacks": False}
+    else:
+        daten["reasoning"] = {"enabled": False}  # Nachdenken frisst sonst die Ausgabe-Grenze
     req = urllib.request.Request("https://openrouter.ai/api/v1/chat/completions", data=json.dumps(daten).encode(),
                                  headers={"Authorization": "Bearer " + os.environ["OPENROUTER_API_KEY"],
                                           "Content-Type": "application/json"})
     t0 = time.time()
-    with urllib.request.urlopen(req, timeout=900) as r:
-        d = json.loads(r.read())
+    try:
+        with urllib.request.urlopen(req, timeout=900) as r:
+            d = json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f"HTTP {e.code}: {e.read().decode('utf-8', 'replace')[:400]}") from None
     if d.get("error"):
         raise RuntimeError(str(d["error"])[:500])
     u = d.get("usage") or {}
@@ -131,14 +137,16 @@ Regeln: Nichts erfinden. Was nicht in den Quellen steht, gehört nicht in Abschn
 
 def karte_text(app, quellen, modell):
     return ki(modell, f"Erstelle eine Funktions- und Menükarte der App „{app['name']}“ NUR aus diesen Quellen.\n\n"
-                      f"{FORMAT}\n\n# QUELLEN\n\n{quellen}")
+                      f"{FORMAT}\n\n# QUELLEN\n\n{quellen}", max_tokens=16000)
 
 
 def karte_video(app, vid, modell):
     inhalt = [{"type": "text", "text": f"Dieses YouTube-Video zeigt die App „{app['name']}“. Sieh es vollständig an. "
                                        f"Beschreibe JEDEN gezeigten Bildschirm (Name, Weg dorthin, sichtbare Elemente, "
                                        f"Knöpfe, Reiter) und jeden gezeigten Ablauf. Beleg-Kürzel: V-{vid} mit Minute.\n\n"
-                                       + FORMAT},
+                                       + FORMAT + "\n## 7. Bildschirmliste\n(JEDER im Video sichtbare, "
+                                       "unterscheidbare Bildschirm genau einmal, nummeriert: Nr | Name | Weg dorthin | "
+                                       "Minute. Auch Auswahlblätter und Dialoge. Am Ende: Gesamtzahl.)"},
               {"type": "video_url", "video_url": {"url": f"https://www.youtube.com/watch?v={vid}"}}]
     return ki(modell, inhalt, max_tokens=16000)
 
@@ -155,6 +163,18 @@ def zusammen(app, teile, modell):
 
 
 def abgleich(karte, referenz, modell):
+    zeilen = [z for z in referenz.splitlines() if re.match(r"^\d+\. ", z)]
+    mitte = len(zeilen) // 2
+    gesamt, werte_alle = {"j": 0, "t": 0, "n": 0}, 0
+    for teil in (zeilen[:mitte], zeilen[mitte:]):
+        z, n = abgleich_teil(karte, "\n".join(teil), modell)
+        for k in gesamt:
+            gesamt[k] += z[k]
+        werte_alle += n
+    return gesamt, werte_alle
+
+
+def abgleich_teil(karte, referenz, modell):
     frage = ("Unten stehen eine REFERENZLISTE nummerierter Funktionen und eine KARTE. Prüfe für JEDE Nummer der "
              "Referenz, ob die Karte diese Funktion enthält: j (ja, klar enthalten), t (teilweise/ungenau), n (nein). "
              "Antworte NUR mit JSON: {\"1\":\"j\",\"2\":\"n\",...} für alle Nummern.\n\n# REFERENZ\n"
