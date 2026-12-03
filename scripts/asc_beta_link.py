@@ -76,11 +76,13 @@ def main():
     subs, _ = get_all(f"/v1/betaAppReviewSubmissions?filter[build]={b['id']}")
     zeig("Beta-Prüfung dieses Builds", subs[0]["attributes"].get("betaReviewState") if subs else "noch nicht eingereicht")
 
+    privacy_ok = False
     try:
         with urllib.request.urlopen(PRIVACY, timeout=20) as r:
             zeig("Datenschutzseite", f"HTTP {r.status}")
+            privacy_ok = r.status == 200
     except Exception as e:  # noqa: BLE001
-        zeig("Datenschutzseite", f"NICHT ERREICHBAR ({e})")
+        zeig("Datenschutzseite", f"NICHT ERREICHBAR ({e}), wird nicht eingetragen")
 
     if MODUS != "einreichen":
         print("\nNur geprüft, nichts geändert.")
@@ -90,12 +92,17 @@ def main():
     vor = os.environ.get("BETA_KONTAKT_VORNAME", "").strip()
     nach = os.environ.get("BETA_KONTAKT_NACHNAME", "").strip()
     tel = os.environ.get("BETA_KONTAKT_TELEFON", "").strip()
-    if not (mail and vor and nach and tel):
-        sys.exit("Kontaktdaten fehlen (Repo-Geheimnisse BETA_KONTAKT_*). Nichts geändert.")
-
-    # 1. Kontakt für die Prüfer
     rid = rd.get("data", {}).get("id")
-    s, d = call("PATCH", f"/v1/betaAppReviewDetails/{rid}", {"data": {"type": "betaAppReviewDetails", "id": rid, "attributes": {
+    if rda.get("contactEmail") and rda.get("contactPhone"):
+        # Kontakt hat der Inhaber selbst in App Store Connect eingetragen: übernehmen, nicht überschreiben.
+        mail = mail or rda.get("contactEmail")
+        vor, nach, tel = "", "", ""
+    elif not (mail and vor and nach and tel):
+        sys.exit("Kontaktdaten fehlen (in App Store Connect unter TestFlight > Testinformationen oder als "
+                 "Repo-Geheimnisse BETA_KONTAKT_*). Nichts geändert.")
+
+    # 1. Kontakt für die Prüfer (nur wenn noch keiner eingetragen ist)
+    s, d = (200, {}) if not tel else call("PATCH", f"/v1/betaAppReviewDetails/{rid}", {"data": {"type": "betaAppReviewDetails", "id": rid, "attributes": {
         "contactEmail": mail, "contactFirstName": vor, "contactLastName": nach, "contactPhone": tel,
         "demoAccountRequired": False,
         "notes": "No account needed. Photo estimates need a meal photo; the 14-day trial unlocks them."}}})
@@ -104,7 +111,9 @@ def main():
     # 2. Testinfos je Sprache
     have = {l["attributes"]["locale"]: l["id"] for l in locs}
     for loc, text in BESCHREIBUNG.items():
-        attrs = {"description": text, "feedbackEmail": mail, "privacyPolicyUrl": PRIVACY}
+        attrs = {"description": text, "feedbackEmail": mail}
+        if privacy_ok:
+            attrs["privacyPolicyUrl"] = PRIVACY
         if loc in have:
             s, d = call("PATCH", f"/v1/betaAppLocalizations/{have[loc]}",
                         {"data": {"type": "betaAppLocalizations", "id": have[loc], "attributes": attrs}})
