@@ -127,6 +127,8 @@ struct PlanRevealView: View {
             }
             .padding(.horizontal, 22)
             .padding(.bottom, 32)
+            // Paket P7 (Nr. 37): auf dem iPad eine lesbare Spalte statt der ganzen Breite.
+            .gpReadableWidth()
             .opacity(appeared ? 1 : 0)
         }
         .onAppear {
@@ -143,6 +145,7 @@ struct PlanRevealView: View {
                 .padding(.vertical, 10)
                 // Fester Fuß wächst bei großer Schrift nur begrenzt mit, damit er den Inhalt nicht verdeckt.
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                .gpReadableWidth()
                 .background(.bar)
         }
     }
