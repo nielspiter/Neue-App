@@ -335,6 +335,8 @@ struct WeightChartCard: View {
         }
         .chartXScale(domain: chartDomain)
         .chartYScale(domain: .automatic(includesZero: false))
+        // Paket P5 (Nr. 28): verschieben und zoomen.
+        .chartZoomPan(start: chartDomain.lowerBound, end: chartDomain.upperBound)
         .frame(height: 220)
     }
 }

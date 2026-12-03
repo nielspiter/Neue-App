@@ -170,6 +170,8 @@ struct AppDataScreen: View {
         GainWidgetValues.clear(GainWidget.store)
         GainWidget.clearExtras(GainWidget.store)
         WatchLink.clear()
+        // Paket P7: wartende Widget-Knöpfe, letzte Mahlzeit und Wasser im Widget.
+        WidgetActionStore.clear(WidgetActionStore.groupDefaults)
         // Auch Wochenplan-Tausch, Einkaufs-Häkchen, Wochen-Abgleich und die einmalige Erinnerungsfrage.
         // Dazu die Ausschlüsse und die Antworten „War gestern vollständig eingetragen?“.
         var storedKeys: [String] = ["gain.week.swaps", "gain.shopping.checked", "gain.reminders.asked", WeeklyCheck.storageKey,
@@ -200,6 +202,12 @@ struct AppDataScreen: View {
         storedKeys += ReminderTimes.allKeys + [AppetiteTimes.storageKey, FoodDislikes.storageKey]
         // Paket P4: Übertrag nicht gegessener kcal (Schalter und gespeicherte Überträge).
         storedKeys += RolloverSettings.allKeys
+        // Paket P8: Grundlagen gesehen, Health-Angebot nach dem Fragebogen gezeigt.
+        storedKeys += P8Start.allKeys
+        // P3 Nr. 18: Ziele je Mahlzeit (Schalter und beide Verteilungen).
+        storedKeys += MealGoals.allKeys
+        // Paket P5: Kacheln auf „Heute“ und Wochenbericht.
+        storedKeys += TodayTileConfig.allKeys + WeeklyDigest.allKeys
         DepthTestLog.clear()
         RestoreNotice.clear()
         storedKeys.forEach { UserDefaults.standard.removeObject(forKey: $0) }
@@ -209,7 +217,8 @@ struct AppDataScreen: View {
         weightReminder = false
         exclusionsRaw = ""
         ideasPaused = false
-        Reminders.cancel(MealReminders.ids + [MealReminders.weightID] + MealReminders.afterPauseMealIDs + MealReminders.afterPauseWeightIDs)
+        Reminders.cancel(MealReminders.ids + [MealReminders.weightID] + MealReminders.afterPauseMealIDs + MealReminders.afterPauseWeightIDs
+                         + [WeeklyDigest.notificationID])
     }
 }
 
@@ -377,6 +386,8 @@ struct RemindersSettingsView: View {
             .onChange(of: dinnerMinutes) { _, _ in rescheduleMeals() }
             .onChange(of: weighDay) { _, _ in rescheduleWeight() }
             .onChange(of: weighHour) { _, _ in rescheduleWeight() }
+            // Paket P5 (Nr. 30): Wochenbericht als Mitteilung, ab Werk aus.
+            WeeklyDigestSection()
             // Persönliche Appetit-Zeiten (G-A21): Vorschlag aus „ging leicht“, übernommen nur auf Tipp.
             if mealReminders, AppetiteTimes.applies(CareStatus.current(plan: planStore.plan)), !suggestions.isEmpty {
                 Section {

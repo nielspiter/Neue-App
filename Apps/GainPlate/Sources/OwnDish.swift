@@ -18,6 +18,8 @@ final class OwnDish {
     var link: String = ""
     /// „Verträglich“ (E-08): bei wenig Appetit zeigen Ideen dieses Gericht zuerst. Gepflegt in `PL-EIG`.
     var tolerable: Bool = false
+    /// Zubereitungsschritte als JSON (`[String]`, Reihenfolge = Reihenfolge der Schritte). Restliste Nr. 16 (Paket P3).
+    var stepsData: Data = Data()
 
     init(name: String, portions: Int, items: [MealItem], created: Date = .now) {
         self.name = name
@@ -29,6 +31,12 @@ final class OwnDish {
     var items: [MealItem] {
         get { (try? JSONDecoder().decode([MealItem].self, from: itemsData)) ?? [] }
         set { itemsData = (try? JSONEncoder().encode(newValue)) ?? Data() }
+    }
+
+    /// Zubereitungsschritte in ihrer Reihenfolge (leer = keine). Beim Setzen werden leere Schritte entfernt.
+    var steps: [String] {
+        get { OwnDishSteps.decode(stepsData) }
+        set { stepsData = OwnDishSteps.encode(newValue) }
     }
 
     var total: Nutrients { OwnDishMath.total(items) }
@@ -70,5 +78,43 @@ enum OwnDishMath {
                      carbs100: Double = 0, fat100: Double = 0) -> MealItem {
         let f = grams / 100
         return MealItem(name: name, grams: grams, kcal: kcal100 * f, protein: protein100 * f, carbs: carbs100 * f, fat: fat100 * f)
+    }
+}
+
+/// Zubereitungsschritte eigener Gerichte (Restliste Nr. 16, Vorbild MacroFactor): frei geschrieben, sortierbar.
+/// Reine Regeln ohne Ansicht, damit Tests sie festhalten. Nur auf dem iPhone, kommt mit der Sicherung mit.
+enum OwnDishSteps {
+    static let maxCount = 30
+    static let maxLength = 500
+
+    /// Leerzeichen am Rand weg, leere Schritte weg, höchstens `maxCount` Schritte mit je höchstens `maxLength` Zeichen.
+    static func clean(_ steps: [String]) -> [String] {
+        let trimmed: [String] = steps.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
+        return Array(trimmed.prefix(maxCount)).map { String($0.prefix(maxLength)) }
+    }
+
+    static func encode(_ steps: [String]) -> Data {
+        let list: [String] = clean(steps)
+        guard !list.isEmpty else { return Data() }
+        return (try? JSONEncoder().encode(list)) ?? Data()
+    }
+
+    static func decode(_ data: Data) -> [String] {
+        guard !data.isEmpty, let list = try? JSONDecoder().decode([String].self, from: data) else { return [] }
+        return clean(list)
+    }
+
+    /// Verschiebt Schritte wie `List.onMove` (gedrückt halten und ziehen).
+    static func moved(_ steps: [String], from source: IndexSet, to destination: Int) -> [String] {
+        FavoriteOrder.reordered(steps, from: source, to: destination)
+    }
+
+    /// Ein Schritt eine Stelle nach oben (-1) oder unten (+1); am Rand bleibt alles, wie es ist.
+    static func moving(_ steps: [String], at index: Int, by offset: Int) -> [String] {
+        let target: Int = index + offset
+        guard steps.indices.contains(index), steps.indices.contains(target) else { return steps }
+        var list: [String] = steps
+        list.swapAt(index, target)
+        return list
     }
 }

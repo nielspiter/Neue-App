@@ -314,6 +314,16 @@ struct ProgramScreen: View {
                     proteinRow(day: day, macros: macros)
                     Divider()
                     ratioRow(share: share, maxShare: maxShare, macros: macros, weight: weight)
+                    // Paket P8 (Nr. 45): Vorlagen setzen nur den Regler „Kohlenhydrate zu Fett“; nie im Schutzfall.
+                    // Beim Abnehmen unter BMI 22 ohne „Sehr wenig Kohlenhydrate“ (`DietPreset.offered`).
+                    let presets: [DietPreset] = DietPreset.offered(plan: plan, currentKg: currentWeight)
+                    if !presets.isEmpty {
+                        Divider()
+                        DietPresetRow(share: share, maxShare: maxShare, presets: presets) { preset in
+                            editDay { target in target.carbShare = preset.share(limitedTo: maxShare) }
+                            Haptics.tick()
+                        }
+                    }
                 }
                 .disabled(locked)
                 .opacity(locked ? 0.5 : 1)

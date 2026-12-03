@@ -336,12 +336,14 @@ struct OwnDishRecord: Codable {
     var symbol: String?
     var link: String?
     var tolerable: Bool?
+    /// Zubereitungsschritte (P3 Nr. 16); fehlt in älteren Sicherungen.
+    var stepsData: Data?
 
     init() {}
 
     init(_ d: OwnDish) {
         name = d.name; portions = d.portions; created = d.created; itemsData = d.itemsData; cookedGrams = d.cookedGrams
-        symbol = d.symbol; link = d.link; tolerable = d.tolerable
+        symbol = d.symbol; link = d.link; tolerable = d.tolerable; stepsData = d.stepsData
     }
 
     func model() -> OwnDish {
@@ -351,6 +353,7 @@ struct OwnDishRecord: Codable {
         d.symbol = symbol ?? ""
         d.link = link ?? ""
         d.tolerable = tolerable ?? false
+        d.stepsData = stepsData ?? Data()
         return d
     }
 }
