@@ -388,4 +388,136 @@ final class P9ProtectionTests: XCTestCase {
             XCTAssertNotEqual(T(key), key)
         }
     }
+
+    // MARK: Nachtrag 1: Aufbau mit fallendem Gewicht senkt das Ziel nie
+
+    func testGainWithFallingWeightNeverLowersTheTarget() throws {
+        let plan = GainPlan.make(from: answers("gain", weight: 65, target: 75))
+        let now = Date()
+        let falling = series(from: 65, perWeek: -0.5, now: now)
+        let base: GainPlan = plan
+        var manual = plan
+        manual.style = .manual
+        manual.dayTargets = (1...7).map { base.defaultDayTarget(weekday: $0) }
+        let cases: [(name: String, plan: GainPlan, settings: WeeklyCheckSettings)] = [
+            (name: "normal", plan: plan, settings: WeeklyCheckSettings()),
+            (name: "gesperrt", plan: GoalModes.setLocked(true, plan), settings: WeeklyCheckSettings()),
+            (name: "manuell", plan: manual, settings: WeeklyCheckSettings()),
+            (name: "pausiert", plan: plan, settings: WeeklyCheckSettings(pausedUntil: now.addingTimeInterval(7 * 86_400))),
+            (name: "Anpassung aus", plan: plan, settings: WeeklyCheckSettings(adjustsTarget: false))
+        ]
+        for item in cases {
+            let check = try XCTUnwrap(WeeklyCheck.evaluate(plan: item.plan, weights: falling, mealDates: mealDates(now),
+                                                           settings: item.settings, now: now), item.name)
+            XCTAssertGreaterThanOrEqual(check.deltaKcal, 0, item.name)
+            XCTAssertGreaterThanOrEqual(check.newTarget, check.oldTarget, item.name)
+            XCTAssertNotEqual(check.kind, .lower, item.name)
+            XCTAssertFalse(check.fallingBrake, "\(item.name): Aufbau behält den ruhigen Hinweis")
+            XCTAssertGreaterThanOrEqual(check.applied(to: item.plan).kcalTarget, item.plan.kcalTarget, item.name)
+        }
+        let normal = try XCTUnwrap(WeeklyCheck.evaluate(plan: plan, weights: falling, mealDates: mealDates(now), now: now))
+        XCTAssertEqual(normal.kind, .unclearLoss, "ruhiger Hinweis „abklären lassen“ bleibt")
+        XCTAssertNotEqual(T("weekly.loss.d", "0,5"), "weekly.loss.d")
+    }
+
+    // MARK: Nachtrag 3: Zielgewicht im Schutzfall still anheben, Meldung höchstens alle 30 Tage
+
+    func testBelowCurrentNoticeAtMostEvery30Days() {
+        let defaults = UserDefaults(suiteName: "p9-throttle-\(UUID().uuidString)")!
+        let start = Date()
+        XCTAssertTrue(SafetyNotice.note(.targetBelowCurrent, defaults: defaults, now: start), "beim ersten Mal")
+        XCTAssertEqual(SafetyNotice.current(defaults: defaults), .targetBelowCurrent)
+        defaults.removeObject(forKey: SafetyNotice.storageKey)
+        XCTAssertFalse(SafetyNotice.note(.targetBelowCurrent, defaults: defaults, now: start.addingTimeInterval(10 * 86_400)))
+        XCTAssertNil(SafetyNotice.current(defaults: defaults), "still angehoben, keine neue Meldung")
+        XCTAssertFalse(SafetyNotice.note(.targetBelowCurrent, defaults: defaults, now: start.addingTimeInterval(29 * 86_400)))
+        XCTAssertTrue(SafetyNotice.note(.targetBelowCurrent, defaults: defaults, now: start.addingTimeInterval(31 * 86_400)))
+        XCTAssertEqual(SafetyNotice.current(defaults: defaults), .targetBelowCurrent)
+        // Andere Gründe gelten immer.
+        XCTAssertTrue(SafetyNotice.note(.targetUnderBMI, defaults: defaults, now: start.addingTimeInterval(32 * 86_400)))
+        XCTAssertTrue(defaults.double(forKey: SafetyNotice.belowCurrentShownKey) > 0)
+    }
+
+    // MARK: Nachtrag 4: von Hand gesetztes Tagesziel unter dem Verbrauch wirkt wie Abnehmen
+
+    /// Manuelles Programm mit derselben kcal-Zahl an jedem Wochentag.
+    private func manual(_ plan: GainPlan, kcal: Double) -> GainPlan {
+        let base: GainPlan = plan
+        var p: GainPlan = plan
+        p.style = .manual
+        p.dayTargets = (1...7).map { weekday -> DayTarget in
+            var day: DayTarget = base.defaultDayTarget(weekday: weekday)
+            day.kcal = kcal
+            return day
+        }
+        return p
+    }
+
+    func testHandSetDeficitInGainIsCappedLikeLosing() throws {
+        let gain = GainPlan.make(from: answers("gain", weight: 80, target: 88))
+        let erhalt = GoalModes.maintenanceKcal(plan: gain, currentKg: 80)
+        let plan = manual(gain, kcal: erhalt - 800)
+        XCTAssertTrue(EffectProtection.handDeficit(plan, currentKg: 80))
+        XCTAssertTrue(EffectProtection.actsLikeLosing(plan: plan, maintenanceKcal: erhalt), "nach Wirkung, nicht nach Namen")
+        // BMI über 22: höchstens der Abstand für das größte Tempo beim Abnehmen.
+        let adjusted = try XCTUnwrap(EffectProtection.handAdjusted(plan, currentKg: 80))
+        XCTAssertEqual(adjusted.reason, .handCapped)
+        let limit = erhalt - LoseRules.deficit(pace: LoseRules.maxPace)
+        for day in try XCTUnwrap(adjusted.plan.dayTargets) { XCTAssertGreaterThanOrEqual(day.kcal, limit - 0.5) }
+        XCTAssertGreaterThanOrEqual(EffectProtection.manualKcalRange(plan: plan, dayKcal: erhalt - 800, currentKg: 80).lowerBound,
+                                    limit - 0.5)
+        // Bremse über 0,5 % je Woche gilt auch für das von Hand gesetzte Ziel beim Aufbau.
+        XCTAssertTrue(EffectProtection.brakes(plan: plan, perWeek: -0.5, spanDays: 21, currentKg: 80))
+        XCTAssertFalse(EffectProtection.brakes(plan: gain, perWeek: -0.5, spanDays: 21, currentKg: 80))
+        let now = Date()
+        let check = try XCTUnwrap(WeeklyCheck.evaluate(plan: plan, weights: series(from: 80, perWeek: -0.5, now: now),
+                                                       mealDates: [], now: now))
+        XCTAssertTrue(check.fallingBrake)
+        let raised = try XCTUnwrap(EffectProtection.brakeRaised(plan, check: check))
+        XCTAssertGreaterThan(try XCTUnwrap(raised.dayTargets?.first?.kcal), erhalt - 800)
+        // Ohne Minus (manuell beim Verbrauch) bleibt alles, wie es ist.
+        XCTAssertNil(EffectProtection.handAdjusted(manual(gain, kcal: erhalt), currentKg: 80))
+    }
+
+    func testHandSetDeficitWhileMaintainingIsNotAllowedBelowBMI20() throws {
+        let hold = GainPlan.make(from: answers("maintain", weight: 64, height: 180))
+        XCTAssertLessThan(GainPlan.bmi(weight: 64, heightCm: 180), LoseRules.startMinBMI)
+        let erhalt = GoalModes.maintenanceKcal(plan: hold, currentKg: 64)
+        let plan = manual(hold, kcal: erhalt - 400)
+        XCTAssertTrue(EffectProtection.handDeficit(plan, currentKg: 64))
+        let adjusted = try XCTUnwrap(EffectProtection.handAdjusted(plan, currentKg: 64))
+        XCTAssertEqual(adjusted.reason, .handNotAllowed)
+        for day in try XCTUnwrap(adjusted.plan.dayTargets) { XCTAssertGreaterThanOrEqual(day.kcal, erhalt - 0.5) }
+        XCTAssertGreaterThanOrEqual(EffectProtection.manualKcalRange(plan: plan, dayKcal: erhalt - 400, currentKg: 64).lowerBound,
+                                    erhalt - 0.5)
+        // Kooperativ beim Halten: dasselbe für das Grundziel.
+        var cooperative = hold
+        cooperative.style = .cooperative
+        cooperative.kcalTarget = erhalt - 400
+        let coop = try XCTUnwrap(EffectProtection.handAdjusted(cooperative, currentKg: 64))
+        XCTAssertGreaterThanOrEqual(coop.plan.kcalTarget, erhalt - 0.5)
+        XCTAssertEqual(coop.reason, .handNotAllowed)
+    }
+
+    func testHandSetDeficitWhileDefiningIsSlowBelowBMI22AndEndsBelow185() throws {
+        let gain = GainPlan.make(from: answers("gain", weight: 70, target: 76))
+        let defining = GoalModes.startDefining(gain, maintenanceKcal: maintenance(gain))
+        XCTAssertTrue(defining.isDefining)
+        XCTAssertLessThan(GainPlan.bmi(weight: 70, heightCm: 180), LoseRules.slowBelowBMI)
+        let erhalt = GoalModes.maintenanceKcal(plan: defining, currentKg: 70)
+        let plan = manual(defining, kcal: erhalt - 600)
+        // Unter BMI 22: höchstens der Abstand für 0,25 kg je Woche.
+        let capped = try XCTUnwrap(EffectProtection.handAdjusted(plan, currentKg: 70))
+        XCTAssertEqual(capped.reason, .handCapped)
+        let slow = erhalt - LoseRules.deficit(pace: LoseRules.slowMaxPace)
+        for day in try XCTUnwrap(capped.plan.dayTargets) { XCTAssertGreaterThanOrEqual(day.kcal, slow - 0.5) }
+        // Unter BMI 18,5: das Minus endet von selbst (zurück auf den Verbrauch).
+        let ended = try XCTUnwrap(EffectProtection.handAdjusted(plan, currentKg: 58))
+        XCTAssertEqual(ended.reason, .handEnded)
+        let erhaltLow = GoalModes.maintenanceKcal(plan: plan, currentKg: 58)
+        for day in try XCTUnwrap(ended.plan.dayTargets) { XCTAssertGreaterThanOrEqual(day.kcal, erhaltLow - 0.5) }
+        for reason in [SafetyNotice.Reason.handEnded, .handNotAllowed, .handCapped] {
+            XCTAssertNotEqual(T(SafetyNotice.textKey(reason)), SafetyNotice.textKey(reason))
+        }
+    }
 }

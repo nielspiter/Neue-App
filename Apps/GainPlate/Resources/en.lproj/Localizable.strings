@@ -4063,4 +4063,7 @@
 "p9.measure.empty" = "No measurements entered yet.";
 "p9.fat.purpose" = "Your body fat appears here when you enter it yourself.";
 "p9.fat.empty" = "No value entered yet.";
+"p9.notice.handEnded" = "Your weight trend is below a BMI of 18.5. That's why the daily target you set yourself is now back at your estimated expenditure, without eating below it. If you have questions, talk to your doctor.";
+"p9.notice.handNotAllowed" = "The daily target you set yourself was below your estimated expenditure. Below a BMI of 20, GainPlate does not set a target below your needs, so it is now at your expenditure.";
+"p9.notice.handCapped" = "The daily target you set yourself was further below your estimated expenditure than GainPlate allows when losing weight. That's why GainPlate has raised it to that limit.";
 /* Paket P9 Ende */

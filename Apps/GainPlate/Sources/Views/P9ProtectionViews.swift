@@ -31,7 +31,8 @@ struct P9SafetyAdjust: ViewModifier {
             // G-A12: Zielgewicht nach jeder Änderung prüfen.
             let checked: (plan: GainPlan, reason: SafetyNotice.Reason?) = TargetWeightGuard.validated(plan, currentKg: trend)
             if let reason = checked.reason {
-                SafetyNotice.save(reason)
+                // Im Schutzfall still anheben; die Meldung höchstens alle 30 Tage (`SafetyNotice.note`).
+                SafetyNotice.note(reason)
                 planStore.plan = checked.plan
                 return
             }
@@ -40,6 +41,12 @@ struct P9SafetyAdjust: ViewModifier {
             if let adjusted = EffectProtection.adjusted(plan, trendKg: trendKg) {
                 if let reason = EffectProtection.adjustNotice(old: plan, new: adjusted) { SafetyNotice.save(reason) }
                 planStore.plan = adjusted
+                return
+            }
+            // Von Hand gesetztes Tagesziel unter dem Verbrauch: dieselben Grenzen wie beim Abnehmen (nach Wirkung).
+            if let hand = EffectProtection.handAdjusted(plan, currentKg: trendKg) {
+                SafetyNotice.save(hand.reason)
+                planStore.plan = hand.plan
                 return
             }
             // G-A10: höchstens eine Anhebung je Woche (gemeinsam mit der Regel beim Abnehmen).

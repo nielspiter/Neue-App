@@ -38,6 +38,10 @@ enum EffectProtection {
     static func actsLikeLosing(plan: GainPlan, maintenanceKcal: Double?, perWeek: Double? = nil) -> Bool {
         if plan.checkedPacePerWeek < 0 { return true }
         if let maintenanceKcal, targetBelowExpenditure(kcal: plan.kcalTarget, maintenanceKcal: maintenanceKcal) { return true }
+        // Von Hand gesetzte Tagesziele (manuell je Wochentag, kooperativ) unter dem Verbrauch wirken genauso.
+        if let maintenanceKcal, handKcal(plan).contains(where: { targetBelowExpenditure(kcal: $0, maintenanceKcal: maintenanceKcal) }) {
+            return true
+        }
         return weightFalling(perWeek: perWeek)
     }
 
@@ -68,7 +72,11 @@ enum EffectProtection {
     static func manualKcalRange(plan: GainPlan, dayKcal: Double, currentKg: Double) -> ClosedRange<Double> {
         let maintenance: Double = GoalModes.maintenanceKcal(plan: plan, currentKg: currentKg)
         let protectedLow: Double = lowestKcalInProtection(plan: plan, currentKcal: dayKcal, maintenanceKcal: maintenance)
-        let raw: Double = max(lowestKcal(plan: plan, currentKg: currentKg), protectedLow)
+        var raw: Double = max(lowestKcal(plan: plan, currentKg: currentKg), protectedLow)
+        // Von Hand gesetzt: dieselben Grenzen wie beim Abnehmen (BMI 20, Tempo, Untergrenze).
+        if setsKcalByHand(plan) {
+            raw = max(raw, lowestHandKcal(plan: plan, currentKg: currentKg, maintenanceKcal: maintenance))
+        }
         let high: Double = ProgramRules.kcalRange.upperBound
         let low: Double = min((raw / ProgramRules.kcalStep).rounded(.up) * ProgramRules.kcalStep, high)
         return low...high
@@ -86,7 +94,9 @@ enum EffectProtection {
     /// schneller als `brakeShare`. Unter BMI 18,5 bremst GainPlate bei jedem Ziel außer Abnehmen schon bei einem
     /// spürbaren Abwärtstrend (Schutzregel wie beim Abnehmen).
     static func brakes(plan: GainPlan, perWeek: Double, spanDays: Double, currentKg: Double) -> Bool {
-        guard spanDays >= brakeMinDays, currentKg > 0, plan.checkedPacePerWeek <= 0 else { return false }
+        guard spanDays >= brakeMinDays, currentKg > 0 else { return false }
+        // Plan will nicht zunehmen, oder ein von Hand gesetztes Tagesziel liegt unter dem Verbrauch (wirkt wie Abnehmen).
+        guard plan.checkedPacePerWeek <= 0 || handDeficit(plan, currentKg: currentKg) else { return false }
         let underweight: Bool = !plan.isLosing && GainPlan.bmi(weight: currentKg, heightCm: plan.heightCm) < LoseRules.minBMI
         let limit: Double = underweight ? WeeklyCheck.tolerance : max(brakeShare(plan) * currentKg, WeeklyCheck.tolerance)
         return perWeek <= -limit
@@ -112,6 +122,73 @@ enum EffectProtection {
             }
         }
         return p
+    }
+
+    // Von Hand gesetztes Tagesziel (Paket P9, Nachtrag zu G-A9)
+
+    /// Setzt der Nutzer das Tagesziel selbst? Manuelles Programm (kcal je Wochentag) oder kooperatives Programm beim
+    /// Aufbau oder Halten. Abnehmen hat eigene Regeln (`LoseRules`), ein geführtes Definieren plant GainPlate selbst.
+    static func setsKcalByHand(_ plan: GainPlan) -> Bool {
+        guard !plan.isLosing else { return false }
+        switch plan.style {
+        case .manual: return true
+        case .cooperative: return plan.currentPhase == .gain || plan.currentPhase == .maintain
+        case .guided: return false
+        }
+    }
+
+    /// Von Hand gesetzte Tagesziele in kcal (manuell: je Wochentag); leer, wenn GainPlate das Ziel setzt.
+    static func handKcal(_ plan: GainPlan) -> [Double] {
+        guard setsKcalByHand(plan) else { return [] }
+        if plan.style == .manual { return (1...7).map { plan.dayTarget(weekday: $0).kcal } }
+        return [plan.kcalTarget]
+    }
+
+    /// Ein von Hand gesetztes Tagesziel liegt unter dem geschätzten Verbrauch: zählt nach Wirkung als Abnehmen.
+    static func handDeficit(_ plan: GainPlan, currentKg: Double) -> Bool {
+        let erhalt: Double = GoalModes.maintenanceKcal(plan: plan, currentKg: currentKg)
+        return handKcal(plan).contains { targetBelowExpenditure(kcal: $0, maintenanceKcal: erhalt) }
+    }
+
+    /// Niedrigstes von Hand gesetztes Tagesziel mit den Grenzen des Abnehmens: unter BMI 20 (`LoseRules.startMinBMI`)
+    /// kein Minus, unter BMI 22 höchstens der Abstand für 0,25 kg je Woche, sonst für 0,5 kg (`LoseRules.maxPace`);
+    /// nie unter der Untergrenze.
+    static func lowestHandKcal(plan: GainPlan, currentKg: Double, maintenanceKcal: Double) -> Double {
+        let kg: Double = currentKg > 0 ? currentKg : plan.startWeight
+        let wanted: Double
+        if GainPlan.bmi(weight: kg, heightCm: plan.heightCm) < LoseRules.startMinBMI {
+            wanted = maintenanceKcal
+        } else {
+            wanted = maintenanceKcal - LoseRules.deficit(pace: LoseRules.maxPace(weight: kg, heightCm: plan.heightCm))
+        }
+        return max(wanted, lowestKcal(plan: plan, currentKg: kg))
+    }
+
+    /// Hebt von Hand gesetzte Tagesziele auf diese Grenzen an und nennt den Grund (unter BMI 18,5 endet das Minus,
+    /// unter BMI 20 ist es nicht erlaubt, sonst gedeckelt). nil, wenn alles in den Grenzen liegt.
+    static func handAdjusted(_ plan: GainPlan, currentKg: Double) -> (plan: GainPlan, reason: SafetyNotice.Reason)? {
+        guard setsKcalByHand(plan), currentKg > 0 else { return nil }
+        let erhalt: Double = GoalModes.maintenanceKcal(plan: plan, currentKg: currentKg)
+        let raw: Double = lowestHandKcal(plan: plan, currentKg: currentKg, maintenanceKcal: erhalt)
+        let low: Double = min((raw / 10).rounded(.up) * 10, ProgramRules.kcalRange.upperBound)
+        var p: GainPlan = plan
+        if plan.style == .manual {
+            let days: [DayTarget] = (1...7).map { plan.dayTarget(weekday: $0) }
+            guard days.contains(where: { $0.kcal < low - 0.5 }) else { return nil }
+            p.dayTargets = days.map { day in
+                var next: DayTarget = day
+                if next.kcal < low - 0.5 { next.kcal = low }
+                return next
+            }
+        } else {
+            guard plan.kcalTarget < low - 0.5 else { return nil }
+            p.kcalTarget = low
+            p.carbsTarget = GoalModes.carbs(kcal: low, plan: plan)
+        }
+        let bmi: Double = GainPlan.bmi(weight: currentKg, heightCm: plan.heightCm)
+        let reason: SafetyNotice.Reason = bmi < LoseRules.minBMI ? .handEnded
+            : bmi < LoseRules.startMinBMI ? .handNotAllowed : .handCapped
+        return (p, reason)
     }
 
     // Ende
@@ -215,10 +292,34 @@ enum SafetyNotice {
         case defineEnded
         /// BMI unter 17,5: Schutzfall dazugekommen.
         case lowBMI
+        /// Von Hand gesetztes Tagesziel unter dem Verbrauch: unter BMI 18,5 endet das Minus …
+        case handEnded
+        /// … unter BMI 20 ist es nicht erlaubt …
+        case handNotAllowed
+        /// … sonst auf das Tempo des Abnehmens gedeckelt.
+        case handCapped
     }
+
+    /// Wann die Meldung „Zielgewicht nicht unter dem aktuellen Gewicht“ (Schutzfall) zuletzt gezeigt wurde.
+    static let belowCurrentShownKey = "gain.p9.notice.belowCurrentShown"
+    /// Im Schutzfall wird das Zielgewicht still angehoben; die Meldung kommt beim ersten Mal, dann höchstens alle 30 Tage.
+    static let belowCurrentInterval: TimeInterval = 30 * 86_400
 
     static func save(_ reason: Reason, defaults: UserDefaults = .standard) {
         defaults.set(reason.rawValue, forKey: storageKey)
+    }
+
+    /// Meldung merken; für `targetBelowCurrent` nur beim ersten Mal und dann höchstens alle 30 Tage.
+    /// `true`, wenn die Meldung gezeigt wird.
+    @discardableResult
+    static func note(_ reason: Reason, defaults: UserDefaults = .standard, now: Date = .now) -> Bool {
+        if reason == .targetBelowCurrent {
+            let last: Double = defaults.double(forKey: belowCurrentShownKey)
+            if last > 0 && now.timeIntervalSince1970 - last < belowCurrentInterval { return false }
+            defaults.set(now.timeIntervalSince1970, forKey: belowCurrentShownKey)
+        }
+        save(reason, defaults: defaults)
+        return true
     }
 
     static func current(defaults: UserDefaults = .standard) -> Reason? {
@@ -231,6 +332,9 @@ enum SafetyNotice {
         case .targetBelowCurrent: return "p9.notice.belowCurrent"
         case .defineEnded: return "p9.notice.defineEnded"
         case .lowBMI: return "p9.notice.lowBMI"
+        case .handEnded: return "p9.notice.handEnded"
+        case .handNotAllowed: return "p9.notice.handNotAllowed"
+        case .handCapped: return "p9.notice.handCapped"
         }
     }
 }
