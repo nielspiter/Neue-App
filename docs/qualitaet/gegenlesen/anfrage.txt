@@ -31,3 +31,5 @@
 # erledigt: frage-ausrichtung-1: docs/qualitaet/gegenlesen/eingabe/frage-ausrichtung-auftrag.md
 # Lauf 29: Ziele (Körperumbau), neun Zusatz-Funktionen, Vorbereitung USA, Auftrag des Inhabers 3.12. (Durchlauf 5), nur Text
 # erledigt: frage-ziele-usa-1: docs/qualitaet/gegenlesen/eingabe/frage-ziele-usa-auftrag.md
+# Lauf 30: Methode des Branchenreports (Strang „Erfolgreiche US-Apps für Europa finden“), Auftrag des Inhabers 3.12. 18:57 UTC laut Strang, nur Text
+branchenreport-methode-1: docs/qualitaet/gegenlesen/eingabe/branchenreport-methode.md
