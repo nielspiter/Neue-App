@@ -180,7 +180,7 @@ struct AppDataScreen: View {
         // Tagesnotizen, Hinweise und Darstellung des Tagebuchs (Welle 3).
         storedKeys += [DayNotes.storageKey]
         // Alle Ziele (3.12.2026): Gesundheits-Abfrage vor dem Abnehmen.
-        storedKeys += [LoseHealthCheck.storageKey]
+        storedKeys += [LoseHealthCheck.storageKey, LoseEndedNotice.storageKey]
         storedKeys += HelpTips.resettableKeys
         storedKeys += DiaryPrefs.allLayoutKeys
         storedKeys += ProtectionDefaults.allKeys

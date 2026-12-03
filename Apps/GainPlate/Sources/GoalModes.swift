@@ -89,7 +89,15 @@ enum LoseHealthCheck {
 enum LoseRules {
     /// Abnehmen im Fragebogen anbieten. Bis Prüfer und Inhaber zugestimmt haben aus (3.12.2026); die Regeln und
     /// Ansichten sind gebaut und getestet, bestehende Pläne bleiben unberührt.
-    static let offered = false
+    static var offered: Bool {
+        #if DEBUG
+        // Nur für Bildschirmfotos (`-shotLoseOffer YES`), damit Abfrage und Start-Karte belegt werden können.
+        if UserDefaults.standard.bool(forKey: "shotLoseOffer") { return true }
+        #endif
+        return released
+    }
+    /// Freigabe für alle: erst nach Zustimmung von Prüfer und Inhaber auf `true`.
+    static let released = false
     static let minBMI = 18.5
     /// Beginnen erst ab diesem BMI (Prüfer 3.12.2026, Auflage 4); darunter wird Halten angeboten.
     static let startMinBMI = 20.0
@@ -146,7 +154,7 @@ enum LoseRules {
     static func adjusted(_ plan: GainPlan, trendKg: Double, now: Date = .now) -> GainPlan? {
         guard plan.isLosing, trendKg > 0 else { return nil }
         let bmi: Double = GainPlan.bmi(weight: trendKg, heightCm: plan.heightCm)
-        if bmi < 17.5 || bmi < minBMI || trendKg <= plan.targetWeight + 0.05 {
+        if endReason(plan, trendKg: trendKg) != nil {
             var p: GainPlan = GoalModes.endLosing(plan, now: now)
             if bmi < 17.5 { p.lowBMI = true }
             return p
@@ -161,6 +169,15 @@ enum LoseRules {
         }
         p.weeklyGainKg = cap
         return p
+    }
+
+    /// Warum das Abnehmen von selbst endet (für die ruhige Meldung auf „Heute“): Untergrenze BMI 18,5 vor Zielgewicht.
+    enum EndReason: String { case goal, floor }
+
+    static func endReason(_ plan: GainPlan, trendKg: Double) -> EndReason? {
+        guard plan.isLosing, trendKg > 0 else { return nil }
+        if GainPlan.bmi(weight: trendKg, heightCm: plan.heightCm) < minBMI { return .floor }
+        return trendKg <= plan.targetWeight + 0.05 ? .goal : nil
     }
 
     /// Zielgewicht zum Abnehmen: unter dem aktuellen Gewicht (mindestens 1 kg), nie unter BMI 18,5.

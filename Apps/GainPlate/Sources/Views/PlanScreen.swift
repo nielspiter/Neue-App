@@ -262,10 +262,11 @@ struct PlanScreen: View {
     /// „Heute essen“ aus dem Wochenplan (nie im Schutzfall: dort schlägt GainPlate kein Essen vor).
     private func todayFoodSection(_ plan: GainPlan) -> some View {
         let setup = PlanSetup(effort: effort, cheapOnly: cheapOnly, sameEveryDay: sameEveryDay, seed: seed)
-        let base = WeekPlan.make(kcalTarget: plan.kcalTarget, appetite: plan.appetite, setup: setup)
+        let base = WeekPlan.make(kcalTarget: plan.kcalTarget, appetite: plan.appetite, setup: setup, losing: plan.isLosing)
         let swaps: [String: String] = WeekPlan.swaps(from: swapsRaw, weekKey: base.key)
         let week = WeekPlan.make(kcalTarget: plan.kcalTarget, appetite: plan.appetite, swaps: swaps,
-                                 targetOn: { (date: Date) -> Double in plan.kcalTarget(on: date) }, setup: setup)
+                                 targetOn: { (date: Date) -> Double in plan.kcalTarget(on: date) }, setup: setup,
+                                 losing: plan.isLosing)
         let index: Int? = week.dayIndex(of: .now)
         let dishes: [PlanDish] = index.map { week.days[$0].dishes } ?? []
         return Section {

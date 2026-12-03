@@ -108,6 +108,8 @@ struct TodayView: View {
                         }
                         PurposeHeader(text: T("casc3.today.purpose"))
                     }
+                    // Abnehmen von selbst beendet (am Ziel oder an der Untergrenze): ruhige Meldung, keine Feier.
+                    LoseEndedCard()
                     // Abnehmen: mehrere Tage unter der Untergrenze, ruhig und mit Hilfe (Auflage 6).
                     if let plan = planStore.plan,
                        LoseRules.showsUnderFloorHint(plan: plan, meals: meals, marks: DayCompleteness.load(),

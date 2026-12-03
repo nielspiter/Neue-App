@@ -39,8 +39,12 @@ struct WeekPlanView: View {
     }
 
     private var basePlan: WeekPlan {
-        WeekPlan.make(kcalTarget: planStore.plan?.kcalTarget ?? 2500, appetite: planStore.plan?.appetite, setup: setup)
+        WeekPlan.make(kcalTarget: planStore.plan?.kcalTarget ?? 2500, appetite: planStore.plan?.appetite, setup: setup,
+                      losing: losing)
     }
+
+    /// Abnehmen: leichtere Gerichte, Summe nie über dem Tagesziel.
+    private var losing: Bool { planStore.plan?.isLosing == true }
 
     private var swaps: [String: String] {
         WeekPlan.swaps(from: swapsRaw, weekKey: basePlan.key)
@@ -49,14 +53,15 @@ struct WeekPlanView: View {
     private var plan: WeekPlan {
         WeekPlan.make(kcalTarget: planStore.plan?.kcalTarget ?? 2500, appetite: planStore.plan?.appetite, swaps: swaps,
                       targetOn: planStore.plan.map { p in { (date: Date) -> Double in p.kcalTarget(on: date) } },
-                      setup: setup)
+                      setup: setup, losing: losing)
     }
 
     /// Eintragen ist ein Essens-Vorschlag: in Schutzfällen nie (G-14).
     private var canLog: Bool { Protection.allowsFoodSuggestions(plan: planStore.plan) }
 
     private func swap(_ dish: PlanDish, dayIndex: Int, plan: WeekPlan) {
-        guard let next = WeekPlan.alternative(to: dish.id, slot: dish.slot, appetite: planStore.plan?.appetite, setup: setup) else { return }
+        guard let next = WeekPlan.alternative(to: dish.id, slot: dish.slot, appetite: planStore.plan?.appetite, setup: setup,
+                                                losing: losing) else { return }
         var s = swaps
         s[WeekPlan.swapKey(day: dayIndex, slot: dish.slot)] = next.id
         swapsRaw = plan.key + "|" + s.map { "\($0.key)=\($0.value)" }.sorted().joined(separator: ";")
