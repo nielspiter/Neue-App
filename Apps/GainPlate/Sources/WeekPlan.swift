@@ -19,6 +19,12 @@ struct PlanDish: Identifiable, Hashable {
     let ingredients: [PlanIngredient]
     /// Leicht zu essen bei kleinem Appetit (flüssig, weich, wenig kauen).
     let easy: Bool
+    /// Leichtere Gerichte fürs Abnehmen (3.12.2026): sättigend, weniger dicht. Kommen nur beim Abnehmen in den Wochenplan,
+    /// in der Rezeptliste stehen sie für alle.
+    var lean: Bool = false
+
+    /// Passt zum Abnehmen: Eiweiß mindestens 20 % und Fett höchstens 40 % der Energie.
+    var fitsLosing: Bool { kcal > 0 && protein * 4 / kcal >= 0.2 && fat * 9 / kcal <= 0.4 }
 
     /// Feste Liste mit üblichen Nährwerten (BLS/USDA, gerundet) für eine Portion.
     static let all: [PlanDish] = [
@@ -157,6 +163,32 @@ struct PlanDish: Identifiable, Hashable {
         PlanDish(id: "bananaricecakes", slot: .snack, kcal: 500, protein: 14, carbs: 62, fat: 21, ingredients: [
             .init(id: "ricecakes", grams: 40), .init(id: "peanutbutter", grams: 40), .init(id: "banana", grams: 120)], easy: false),
 
+        // Abnehmen (3.12.2026): je Mahlzeit drei leichtere Gerichte, je eines ohne Fleisch und Fisch. Werte aus den
+        // Zutaten (je 100 g nach BLS/USDA, Tabelle in Tests/LeanWeekPlanTests.swift), gerundet.
+        PlanDish(id: "leanskyr", slot: .breakfast, kcal: 387, protein: 34, carbs: 51, fat: 4, ingredients: [
+            .init(id: "skyr", grams: 250), .init(id: "oats", grams: 40), .init(id: "berries", grams: 125), .init(id: "honey", grams: 10)], easy: true, lean: true),
+        PlanDish(id: "leaneggtoast", slot: .breakfast, kcal: 391, protein: 24, carbs: 42, fat: 13, ingredients: [
+            .init(id: "eggs", grams: 120), .init(id: "bread", grams: 80), .init(id: "tomatoes", grams: 150)], easy: false, lean: true),
+        PlanDish(id: "leantofutoast", slot: .breakfast, kcal: 400, protein: 27, carbs: 42, fat: 12, ingredients: [
+            .init(id: "tofu", grams: 150), .init(id: "bread", grams: 80), .init(id: "peppers", grams: 100)], easy: false, lean: true),
+        PlanDish(id: "leanchickenrice", slot: .lunch, kcal: 536, protein: 47, carbs: 65, fat: 8, ingredients: [
+            .init(id: "chicken", grams: 150), .init(id: "rice", grams: 70), .init(id: "broccoli", grams: 200), .init(id: "carrots", grams: 100), .init(id: "oil", grams: 5)], easy: false, lean: true),
+        PlanDish(id: "leantunasalad", slot: .lunch, kcal: 508, protein: 42, carbs: 63, fat: 8, ingredients: [
+            .init(id: "tuna", grams: 120), .init(id: "pasta", grams: 80), .init(id: "tomatoes", grams: 150), .init(id: "peppers", grams: 100), .init(id: "oil", grams: 5)], easy: false, lean: true),
+        PlanDish(id: "leanlentilsoup", slot: .lunch, kcal: 564, protein: 30, carbs: 92, fat: 7, ingredients: [
+            .init(id: "lentils", grams: 90), .init(id: "potatoes", grams: 200), .init(id: "carrots", grams: 150), .init(id: "tomatosauce", grams: 200), .init(id: "oil", grams: 5)], easy: true, lean: true),
+        PlanDish(id: "leansalmon", slot: .dinner, kcal: 501, protein: 36, carbs: 48, fat: 17, ingredients: [
+            .init(id: "salmon", grams: 120), .init(id: "potatoes", grams: 250), .init(id: "broccoli", grams: 200), .init(id: "carrots", grams: 100)], easy: false, lean: true),
+        PlanDish(id: "leanchickenpan", slot: .dinner, kcal: 566, protein: 49, carbs: 71, fat: 8, ingredients: [
+            .init(id: "chicken", grams: 150), .init(id: "rice", grams: 60), .init(id: "peppers", grams: 150), .init(id: "peas", grams: 100), .init(id: "tomatosauce", grams: 150), .init(id: "oil", grams: 5)], easy: false, lean: true),
+        PlanDish(id: "leanchickpea", slot: .dinner, kcal: 573, protein: 36, carbs: 74, fat: 13, ingredients: [
+            .init(id: "chickpeas", grams: 240), .init(id: "tomatosauce", grams: 200), .init(id: "spinach", grams: 150), .init(id: "rice", grams: 30), .init(id: "tofu", grams: 80)], easy: false, lean: true),
+        PlanDish(id: "leanquark", slot: .snack, kcal: 357, protein: 34, carbs: 45, fat: 3, ingredients: [
+            .init(id: "quark", grams: 250), .init(id: "apple", grams: 150), .init(id: "oats", grams: 30)], easy: true, lean: true),
+        PlanDish(id: "leanwrap", slot: .snack, kcal: 353, protein: 32, carbs: 40, fat: 6, ingredients: [
+            .init(id: "wraps", grams: 64), .init(id: "chicken", grams: 80), .init(id: "peppers", grams: 100), .init(id: "tomatoes", grams: 100), .init(id: "skyr", grams: 50)], easy: false, lean: true),
+        PlanDish(id: "leansoyoat", slot: .snack, kcal: 353, protein: 19, carbs: 41, fat: 10, ingredients: [
+            .init(id: "soyyoghurt", grams: 300), .init(id: "berries", grams: 150), .init(id: "oats", grams: 40)], easy: true, lean: true)
     ]
 }
 
@@ -197,11 +229,18 @@ struct WeekPlan: Equatable {
     /// übrig bleibt; dann kommt das Gericht, das am besten passt.
     static func options(slot: PlanDish.Slot, appetite: String?, setup: PlanSetup = PlanSetup(),
                         excluding: Set<FoodExclusion> = FoodExclusion.saved,
-                        disliked: Set<String> = FoodDislikes.saved) -> [PlanDish] {
+                        disliked: Set<String> = FoodDislikes.saved, losing: Bool = false) -> [PlanDish] {
         var options = PlanDish.all.filter { $0.slot == slot && !$0.isExcluded(by: excluding) }
         func narrow(_ keep: (PlanDish) -> Bool) {
             let kept = options.filter(keep)
             if !kept.isEmpty { options = kept }
+        }
+        // Abnehmen: nur die leichteren Gerichte, sonst die, die zum Abnehmen passen. Sonst nie die leichteren.
+        if losing {
+            narrow { $0.fitsLosing }
+            narrow { $0.lean }
+        } else {
+            narrow { !$0.lean }
         }
         // Abneigungen: meiden, solange ein Gericht bleibt (nie fällt deswegen ein Platz weg).
         narrow { !$0.containsDisliked(disliked) }
@@ -213,8 +252,8 @@ struct WeekPlan: Equatable {
 
     /// Nächstes Gericht für denselben Platz (ein Tipper „anderes Gericht“).
     static func alternative(to id: String, slot: PlanDish.Slot, appetite: String?, setup: PlanSetup = PlanSetup(),
-                            excluding: Set<FoodExclusion> = FoodExclusion.saved) -> PlanDish? {
-        let options = options(slot: slot, appetite: appetite, setup: setup, excluding: excluding)
+                            excluding: Set<FoodExclusion> = FoodExclusion.saved, losing: Bool = false) -> PlanDish? {
+        let options = options(slot: slot, appetite: appetite, setup: setup, excluding: excluding, losing: losing)
         guard options.count > 1 else { return nil }
         let i = options.firstIndex { $0.id == id } ?? -1
         return options[(i + 1) % options.count]
@@ -226,7 +265,7 @@ struct WeekPlan: Equatable {
     /// `swaps`: vom Nutzer getauschte Gerichte (Schlüssel `swapKey`, Wert Gericht-Kennung); der Faktor rechnet neu.
     static func make(kcalTarget: Double, appetite: String?, start: Date = .now, swaps: [String: String] = [:],
                      targetOn: ((Date) -> Double)? = nil, setup: PlanSetup = PlanSetup(),
-                     excluding: Set<FoodExclusion> = FoodExclusion.saved,
+                     excluding: Set<FoodExclusion> = FoodExclusion.saved, losing: Bool = false,
                      calendar: Calendar = Calendar(identifier: .iso8601)) -> WeekPlan {
         let monday = calendar.dateInterval(of: .weekOfYear, for: start)?.start ?? calendar.startOfDay(for: start)
         let week = calendar.component(.weekOfYear, from: monday)
@@ -240,17 +279,33 @@ struct WeekPlan: Equatable {
                    !swapped.isExcluded(by: excluding) {
                     return swapped
                 }
-                let options = options(slot: slot, appetite: small ? "hard" : appetite, setup: setup, excluding: excluding)
+                let options = options(slot: slot, appetite: small ? "hard" : appetite, setup: setup, excluding: excluding,
+                                      losing: losing)
                 guard !options.isEmpty else { return nil }
                 // Vorkochen: jeden Tag dasselbe; sonst wechseln die Gerichte täglich. `seed` = „Anderer Plan“.
                 let day = setup.sameEveryDay ? 0 : i
                 return options[(day + week + slot.rawValue + max(setup.seed, 0)) % options.count]
             }
-            let base = dishes.reduce(0) { $0 + $1.kcal }
             let target = targetOn?(date) ?? kcalTarget
+            if losing { return loseDay(date: date, dishes: dishes, target: target) }
+            let base = dishes.reduce(0) { $0 + $1.kcal }
             return Day(date: date, dishes: dishes, factor: factor(target: target, base: base), target: target)
         }
         return WeekPlan(weekStart: monday, days: days)
+    }
+
+    /// Abnehm-Tag: die Summe liegt nie über dem Tagesziel. Portionen nie unter 0,75; reicht das nicht, fällt zuerst
+    /// „Zwischendurch“ weg.
+    /// Die leichteren Gerichte sind kleiner; bei großen Menschen mit hohem Ziel darf die Portion bis aufs Doppelte gehen.
+    static let maxLoseFactor = 2.0
+
+    static func loseDay(date: Date, dishes: [PlanDish], target: Double) -> Day {
+        var list: [PlanDish] = dishes
+        func base() -> Double { list.reduce(0) { $0 + $1.kcal } }
+        if target > 0, base() * 0.75 > target, list.count > 1 { list.removeAll { $0.slot == .snack } }
+        guard base() > 0, target > 0 else { return Day(date: date, dishes: list, factor: 1, target: target) }
+        // Ungerundet: der Tag trifft das Ziel genau (nie darüber, nie unter der Untergrenze, die das Ziel schon einhält).
+        return Day(date: date, dishes: list, factor: min(max(target / base(), 0.75), maxLoseFactor), target: target)
     }
 
     static func factor(target: Double, base: Double) -> Double {
@@ -301,7 +356,8 @@ extension PlanDish {
         "shake", "cheesebread", "ricepudding", "cocoashake", "tunabread",
         "muesli", "rolljam", "hamegg", "frenchtoast", "pbtoast", "potatosoup", "friedrice", "meatballs", "pastabake",
         "omelette", "pizzabread", "gnocchitomato", "ricepan", "bananabutter", "hamroll", "berryquark", "eggwrap",
-        "milletbowl", "ricepuddingsoy", "lentilcurry", "beanchili", "chickpeapotato", "lentilshepherd", "beanavocadorice", "soyshake", "berrysoyyoghurt", "bananaricecakes"
+        "milletbowl", "ricepuddingsoy", "lentilcurry", "beanchili", "chickpeapotato", "lentilshepherd", "beanavocadorice", "soyshake", "berrysoyyoghurt", "bananaricecakes",
+        "leanskyr", "leaneggtoast", "leanlentilsoup", "leanquark", "leansoyoat"
     ]
 
     /// Ungefähre Zubereitungszeit in Minuten.
@@ -326,7 +382,10 @@ extension PlanDish {
         "muesli": 3, "rolljam": 3, "hamegg": 10, "frenchtoast": 15, "pbtoast": 3, "potatosoup": 30, "friedrice": 20,
         "pestochicken": 15, "meatballs": 30, "pastabake": 30, "omelette": 10, "pizzabread": 15, "chickenwrap": 20,
         "gnocchitomato": 15, "ricepan": 25, "bananabutter": 2, "trailmix": 1, "hamroll": 3, "berryquark": 3, "eggwrap": 8,
-        "milletbowl": 5, "tofuscramble": 20, "soyyoghurtbowl": 3, "ricepuddingsoy": 30, "lentilcurry": 25, "tofuricebowl": 20, "beanchili": 20, "peanutrice": 20, "chickpeapotato": 25, "tofucurry": 20, "lentilshepherd": 45, "beanavocadorice": 20, "soyshake": 3, "hummusveg": 5, "berrysoyyoghurt": 3, "bananaricecakes": 2
+        "milletbowl": 5, "tofuscramble": 20, "soyyoghurtbowl": 3, "ricepuddingsoy": 30, "lentilcurry": 25, "tofuricebowl": 20, "beanchili": 20, "peanutrice": 20, "chickpeapotato": 25, "tofucurry": 20, "lentilshepherd": 45, "beanavocadorice": 20, "soyshake": 3, "hummusveg": 5, "berrysoyyoghurt": 3, "bananaricecakes": 2,
+        "leanskyr": 3, "leaneggtoast": 10, "leantofutoast": 15, "leanchickenrice": 25, "leantunasalad": 20,
+        "leanlentilsoup": 30, "leansalmon": 35, "leanchickenpan": 25, "leanchickpea": 25, "leanquark": 3, "leanwrap": 10,
+        "leansoyoat": 3
     ]
 }
 
@@ -347,7 +406,7 @@ enum ShopArea: Int, CaseIterable {
 
     static func of(_ ingredient: String) -> ShopArea {
         switch ingredient {
-        case "banana", "berries", "broccoli", "potatoes", "avocado", "carrots", "apple", "peppers": return .produce
+        case "banana", "berries", "broccoli", "potatoes", "avocado", "carrots", "apple", "peppers", "tomatoes": return .produce
         case "bread", "wraps", "rolls": return .bakery
         case "milk", "cheese", "skyr", "yoghurt", "quark", "butter", "cream", "creamcheese", "eggs", "mozzarella", "gnocchi",
              "soydrink", "tofu", "soyyoghurt", "hummus": return .dairy
@@ -398,7 +457,10 @@ extension PlanDish {
         "muesli": 3, "rolljam": 3, "hamegg": 4, "frenchtoast": 4, "pbtoast": 3, "potatosoup": 5, "friedrice": 4,
         "pestochicken": 4, "meatballs": 5, "pastabake": 4, "omelette": 4, "pizzabread": 4, "chickenwrap": 4,
         "gnocchitomato": 4, "ricepan": 4, "bananabutter": 3, "trailmix": 3, "hamroll": 3, "berryquark": 3, "eggwrap": 4,
-        "milletbowl": 4, "tofuscramble": 4, "soyyoghurtbowl": 3, "ricepuddingsoy": 3, "lentilcurry": 4, "tofuricebowl": 4, "beanchili": 4, "peanutrice": 4, "chickpeapotato": 4, "tofucurry": 4, "lentilshepherd": 4, "beanavocadorice": 3, "soyshake": 3, "hummusveg": 3, "berrysoyyoghurt": 3, "bananaricecakes": 3
+        "milletbowl": 4, "tofuscramble": 4, "soyyoghurtbowl": 3, "ricepuddingsoy": 3, "lentilcurry": 4, "tofuricebowl": 4, "beanchili": 4, "peanutrice": 4, "chickpeapotato": 4, "tofucurry": 4, "lentilshepherd": 4, "beanavocadorice": 3, "soyshake": 3, "hummusveg": 3, "berrysoyyoghurt": 3, "bananaricecakes": 3,
+        "leanskyr": 3, "leaneggtoast": 3, "leantofutoast": 3, "leanchickenrice": 4, "leantunasalad": 3,
+        "leanlentilsoup": 4, "leansalmon": 4, "leanchickenpan": 4, "leanchickpea": 4, "leanquark": 3, "leanwrap": 3,
+        "leansoyoat": 3
     ]
 }
 

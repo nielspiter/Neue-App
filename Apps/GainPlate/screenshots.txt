@@ -229,3 +229,4 @@ light
 24k-abnehmen-sehr-wenig -shotStage 2 -seedDemo YES -seedLose underdays
 24l-abnehmen-ende-am-ziel -shotStage 2 -seedDemo YES -seedLose goal
 24m-abnehmen-zu-schnell -shotStage 2 -seedDemo YES -seedLose fast -startTab progress -scrollTo weekly
+24n-abnehmen-wochenplan -shotStage 2 -seedDemo YES -seedLose on -startTab profile -showWeekPlan YES

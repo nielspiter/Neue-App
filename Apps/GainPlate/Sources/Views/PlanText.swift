@@ -99,6 +99,18 @@ enum PlanText {
         case "hamroll": return T("dish.hamroll")
         case "berryquark": return T("dish.berryquark")
         case "eggwrap": return T("dish.eggwrap")
+        case "leanskyr": return T("dish.leanskyr")
+        case "leaneggtoast": return T("dish.leaneggtoast")
+        case "leantofutoast": return T("dish.leantofutoast")
+        case "leanchickenrice": return T("dish.leanchickenrice")
+        case "leantunasalad": return T("dish.leantunasalad")
+        case "leanlentilsoup": return T("dish.leanlentilsoup")
+        case "leansalmon": return T("dish.leansalmon")
+        case "leanchickenpan": return T("dish.leanchickenpan")
+        case "leanchickpea": return T("dish.leanchickpea")
+        case "leanquark": return T("dish.leanquark")
+        case "leanwrap": return T("dish.leanwrap")
+        case "leansoyoat": return T("dish.leansoyoat")
         default: return id
         }
     }
@@ -162,6 +174,7 @@ enum PlanText {
         case "milletflakes": return T("ing.milletflakes")
         case "ricecakes": return T("ing.ricecakes")
         case "hummus": return T("ing.hummus")
+        case "tomatoes": return T("ing.tomatoes")
         default: return id
         }
     }
