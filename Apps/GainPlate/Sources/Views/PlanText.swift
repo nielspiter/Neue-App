@@ -186,7 +186,8 @@ struct PlanMacroTile: View {
         VStack(spacing: 2) {
             Text(value)
                 .font(GPText.section.font.monospacedDigit())
-                .foregroundStyle(highlighted ? theme.accent : Color.primary)
+                .foregroundStyle(Color.primary)
+                .fontWeight(highlighted ? .bold : nil)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
             Text(label)

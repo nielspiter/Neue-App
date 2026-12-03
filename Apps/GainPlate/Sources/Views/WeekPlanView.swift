@@ -347,7 +347,7 @@ struct WeekPlanView: View {
                         logged = dish.id
                     } label: {
                         Image(systemName: logged == dish.id ? "checkmark.circle.fill" : "plus.circle.fill")
-                            .font(.title3).foregroundStyle(theme.accent)
+                            .font(.title3).foregroundStyle(Color.primary)
                             .frame(width: 44, height: 44)
                     }
                     .accessibilityLabel(T("week.log"))
@@ -368,7 +368,7 @@ struct WeekPlanView: View {
                     } label: {
                         Label(T("recipe.show"), systemImage: "list.number").font(.footnote.weight(.semibold))
                     }
-                    .foregroundStyle(theme.accent)
+                    .foregroundStyle(Color.primary)
                     .padding(.top, 4)
                 }
                 .padding(10)
