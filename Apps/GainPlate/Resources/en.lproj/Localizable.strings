@@ -3674,6 +3674,17 @@
 "step.leanturkeysandwich.1" = "Spread the cottage cheese on the bread.";
 "step.leanturkeysandwich.2" = "Top with turkey breast (cold cuts) and slices of tomato and cucumber.";
 "step.leanturkeysandwich.3" = "Season with pepper and close the sandwich.";
+/* P3 Nr. 16: Zubereitungsschritte in eigenen Gerichten */
+"p3.steps.title" = "Preparation";
+"p3.steps.placeholder" = "Describe the step";
+"p3.steps.add" = "Add step";
+"p3.steps.footer" = "Write the steps the way you cook. Swipe to delete a step.";
+"p3.steps.reorder" = "To reorder, press and hold a step and drag it. Swipe to delete a step.";
+"p3.steps.up" = "Move up";
+"p3.steps.down" = "Move down";
+"p3.shot.step1" = "Cook the rice as on the pack.";
+"p3.shot.step2" = "Fry the mince until crumbly, add the beans and spices.";
+"p3.shot.step3" = "Simmer for 10 minutes and serve with the rice.";
 /* Paket P3 Ende */
 /* Paket P4 Anfang (neue Texte nur zwischen diesen Zeilen) */
 /* Paket P4 Ende */

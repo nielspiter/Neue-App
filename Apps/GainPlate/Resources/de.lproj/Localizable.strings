@@ -3674,6 +3674,17 @@
 "step.leanturkeysandwich.1" = "Brot mit Hüttenkäse bestreichen.";
 "step.leanturkeysandwich.2" = "Mit Putenbrust (Aufschnitt), Tomaten- und Gurkenscheiben belegen.";
 "step.leanturkeysandwich.3" = "Mit Pfeffer würzen und zuklappen.";
+/* P3 Nr. 16: Zubereitungsschritte in eigenen Gerichten */
+"p3.steps.title" = "Zubereitung";
+"p3.steps.placeholder" = "Schritt beschreiben";
+"p3.steps.add" = "Schritt hinzufügen";
+"p3.steps.footer" = "Schreib die Schritte so, wie du kochst. Wischen löscht einen Schritt.";
+"p3.steps.reorder" = "Zum Sortieren einen Schritt gedrückt halten und ziehen. Wischen löscht einen Schritt.";
+"p3.steps.up" = "Nach oben";
+"p3.steps.down" = "Nach unten";
+"p3.shot.step1" = "Reis nach Packung kochen.";
+"p3.shot.step2" = "Hack krümelig braten, Bohnen und Gewürze dazugeben.";
+"p3.shot.step3" = "10 Minuten köcheln lassen und mit dem Reis servieren.";
 /* Paket P3 Ende */
 /* Paket P4 Anfang (neue Texte nur zwischen diesen Zeilen) */
 /* Paket P4 Ende */

@@ -138,6 +138,8 @@ struct OwnShareFile: Codable, Equatable {
     var cookedGrams: Double?
     var link: String?
     var ingredients: [Ingredient]?
+    /// Zubereitungsschritte eines Gerichts (P3 Nr. 16), in ihrer Reihenfolge.
+    var steps: [String]?
     var includesValues: Bool
 
     static func food(_ food: OwnFood, includeValues: Bool) -> OwnShareFile {
@@ -160,6 +162,7 @@ struct OwnShareFile: Codable, Equatable {
         file.portions = dish.portions
         file.cookedGrams = dish.cookedGrams > 0 ? dish.cookedGrams : nil
         file.link = dish.link.isEmpty ? nil : dish.link
+        file.steps = dish.steps.isEmpty ? nil : dish.steps
         file.ingredients = dish.items.map { item in
             var part = Ingredient(name: item.name, grams: item.grams)
             if includeValues {
@@ -208,6 +211,7 @@ struct OwnShareFile: Codable, Equatable {
                 lines.append(T("own4.share.p.ingredient", part.name, part.grams.whole))
             }
         }
+        for (index, step) in (steps ?? []).enumerated() { lines.append("\(index + 1). \(step)") }
         if let link { lines.append(link) }
         return lines
     }
