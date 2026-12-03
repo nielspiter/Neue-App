@@ -149,11 +149,14 @@ enum ScreenshotSupport {
         context.insert(BodyMeasure(date: calendar.date(byAdding: .day, value: -28, to: .now) ?? .now, arm: 31.5, chest: 92, waist: 76, thigh: 51))
         context.insert(BodyMeasure(date: calendar.date(byAdding: .day, value: -1, to: .now) ?? .now, arm: 33, chest: 95, waist: 77, thigh: 53.5))
         // Ein eigenes Gericht für „Meine Gerichte“ im Blatt „Schnell eintragen“.
-        context.insert(OwnDish(name: T("shot.dish"), portions: 4, items: [
+        let shotDish = OwnDish(name: T("shot.dish"), portions: 4, items: [
             OwnDishMath.item(name: T("shot.dish.rice"), grams: 300, kcal100: 350, protein100: 7),
             MealItem(name: T("shot.dish.mince"), grams: 500, kcal: 1250, protein: 100, carbs: 0, fat: 95),
             OwnDishMath.item(name: T("shot.dish.beans"), grams: 400, kcal100: 90, protein100: 6)
-        ]))
+        ])
+        // Zubereitung (P3 Nr. 16) für das Bild `p3-gericht-schritte`.
+        shotDish.steps = [T("p3.shot.step1"), T("p3.shot.step2"), T("p3.shot.step3")]
+        context.insert(shotDish)
         seedOwnFoods(context: context)
         // Fortschrittsfotos für den Vergleich: neutrale Beispielbilder ohne Person (Gegenprüfung 29.11.), deutlich beschriftet.
         for (offset, shade) in [(-28, 0.55), (-1, 0.75)] {

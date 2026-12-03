@@ -202,6 +202,8 @@ struct AppDataScreen: View {
         storedKeys += RolloverSettings.allKeys
         // Paket P8: Grundlagen gesehen, Health-Angebot nach dem Fragebogen gezeigt.
         storedKeys += P8Start.allKeys
+        // P3 Nr. 18: Ziele je Mahlzeit (Schalter und beide Verteilungen).
+        storedKeys += MealGoals.allKeys
         DepthTestLog.clear()
         RestoreNotice.clear()
         storedKeys.forEach { UserDefaults.standard.removeObject(forKey: $0) }

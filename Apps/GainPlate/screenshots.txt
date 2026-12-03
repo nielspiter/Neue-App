@@ -237,6 +237,9 @@ p1-heute-schmale-leiste -shotStage 2 -seedDemo YES -gain.p1.barStyle compact
 # Paket P2 Anfang
 # Paket P2 Ende
 # Paket P3 Anfang
+# P3: Zubereitungsschritte im eigenen Gericht (Nr. 16) und Ziele je Mahlzeit im Tagebuch (Nr. 18).
+p3-gericht-schritte -shotStage 2 -seedDemo YES -showQuickAdd YES -logTab library -libPart dishes -editDish YES -scrollTo steps
+p3-ziele-je-mahlzeit -shotStage 2 -seedDemo YES -startTab diary -gain.mealGoals.on YES
 # Paket P3 Ende
 # Paket P4 Anfang
 p4-tagebuch-bewegung -shotStage 2 -seedDemo YES -startTab diary -p4SeedExercise YES

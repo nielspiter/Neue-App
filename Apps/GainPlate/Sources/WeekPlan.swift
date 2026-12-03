@@ -189,7 +189,7 @@ struct PlanDish: Identifiable, Hashable {
             .init(id: "wraps", grams: 64), .init(id: "chicken", grams: 80), .init(id: "peppers", grams: 100), .init(id: "tomatoes", grams: 100), .init(id: "skyr", grams: 50)], easy: false, lean: true),
         PlanDish(id: "leansoyoat", slot: .snack, kcal: 353, protein: 19, carbs: 41, fat: 10, ingredients: [
             .init(id: "soyyoghurt", grams: 300), .init(id: "berries", grams: 150), .init(id: "oats", grams: 40)], easy: true, lean: true)
-    ]
+    ] + leanMore
 }
 
 struct WeekPlan: Equatable {
@@ -336,13 +336,14 @@ enum DishTag: String, CaseIterable {
     var title: String { T("tag.\(rawValue)") }
 
     static let ingredients: [DishTag: Set<String>] = [
-        .lactose: ["milk", "cheese", "skyr", "yoghurt", "quark", "butter", "cream", "creamcheese", "mozzarella", "pesto"],
+        .lactose: ["milk", "cheese", "skyr", "yoghurt", "quark", "butter", "cream", "creamcheese", "mozzarella", "pesto",
+                   "cottagecheese"],
         .gluten: ["oats", "bread", "pasta", "wraps", "semolina", "flour", "spaetzle", "fishfingers", "rolls", "gnocchi"],
         .nuts: ["nuts", "peanutbutter", "pesto"],
         .eggs: ["eggs", "spaetzle"],
-        .fish: ["salmon", "tuna", "fishfingers"]
+        .fish: ["salmon", "tuna", "fishfingers", "cod"]
     ]
-    static let meat: Set<String> = ["chicken", "beef", "ham", "sausages"]
+    static let meat: Set<String> = ["chicken", "beef", "ham", "sausages", "turkey"]
     static let meatAndFish: Set<String> = meat.union(ingredients[.fish] ?? [])
 }
 
@@ -350,7 +351,8 @@ extension PlanDish {
     /// Günstig: Grundzutaten, die es überall preiswert gibt (kein Lachs, keine Hähnchenbrust, keine Avocado).
     var cheap: Bool { Self.cheapIDs.contains(id) }
 
-    static let cheapIDs: Set<String> = [
+    static let cheapIDs: Set<String> = cheapBase.union(leanMoreCheapIDs)
+    private static let cheapBase: Set<String> = [
         "oatbowl", "eggtoast", "skyrbowl", "semolinapudding", "pancakes", "quarkbowl", "bolognese", "beanwrap", "lentilstew",
         "cheesespaetzle", "chiliconcarne", "tunapasta", "potatoeggpan", "fishmash", "spinachpotato", "chickpeacurry",
         "shake", "cheesebread", "ricepudding", "cocoashake", "tunabread",
@@ -373,7 +375,8 @@ extension PlanDish {
         return result
     }
 
-    static let minutesByID: [String: Int] = [
+    static let minutesByID: [String: Int] = minutesBase.merging(leanMoreMinutes) { old, _ in old }
+    private static let minutesBase: [String: Int] = [
         "oatbowl": 5, "eggtoast": 10, "skyrbowl": 3, "chickenrice": 25, "bolognese": 25, "beanwrap": 15,
         "salmonpotato": 30, "chickenpasta": 20, "potatoeggpan": 25, "shake": 3, "yoghurtnuts": 2, "cheesebread": 3,
         "semolinapudding": 10, "pancakes": 20, "quarkbowl": 3, "avocadotoast": 10, "lentilstew": 30, "cheesespaetzle": 20,
@@ -406,12 +409,13 @@ enum ShopArea: Int, CaseIterable {
 
     static func of(_ ingredient: String) -> ShopArea {
         switch ingredient {
-        case "banana", "berries", "broccoli", "potatoes", "avocado", "carrots", "apple", "peppers", "tomatoes": return .produce
+        case "banana", "berries", "broccoli", "potatoes", "avocado", "carrots", "apple", "peppers", "tomatoes",
+             "cucumber", "zucchini", "mushrooms", "onions": return .produce
         case "bread", "wraps", "rolls": return .bakery
         case "milk", "cheese", "skyr", "yoghurt", "quark", "butter", "cream", "creamcheese", "eggs", "mozzarella", "gnocchi",
-             "soydrink", "tofu", "soyyoghurt", "hummus": return .dairy
-        case "chicken", "beef", "salmon", "ham", "sausages": return .meatFish
-        case "fishfingers", "spinach", "peas": return .frozen
+             "soydrink", "tofu", "soyyoghurt", "hummus", "cottagecheese": return .dairy
+        case "chicken", "beef", "salmon", "ham", "sausages", "turkey": return .meatFish
+        case "fishfingers", "spinach", "peas", "cod": return .frozen
         default: return .pantry
         }
     }
@@ -448,7 +452,8 @@ extension PlanDish {
     var steps: [String] { stepKeys.map { T($0) } }
 
     /// Anzahl der Zubereitungsschritte je Gericht (3 bis 5).
-    static let stepCounts: [String: Int] = [
+    static let stepCounts: [String: Int] = stepCountsBase.merging(leanMoreStepCounts) { old, _ in old }
+    private static let stepCountsBase: [String: Int] = [
         "oatbowl": 4, "eggtoast": 4, "skyrbowl": 3, "chickenrice": 5, "bolognese": 4, "beanwrap": 4,
         "salmonpotato": 4, "chickenpasta": 4, "potatoeggpan": 4, "shake": 3, "yoghurtnuts": 3, "cheesebread": 3,
         "semolinapudding": 4, "pancakes": 4, "quarkbowl": 3, "avocadotoast": 4, "lentilstew": 5, "cheesespaetzle": 4,
