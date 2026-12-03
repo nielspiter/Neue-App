@@ -73,11 +73,14 @@ struct FoodLookupSection: View {
             case .offline: hint(T("food.offline"))
             case .idle, .loading: EmptyView()
             }
+            // Paket P2: Grundlebensmittel ohne Netz, beim Tippen, vor den Treffern aus Open Food Facts.
+            BasicFoodRows(query: query) { selected = $0 }
             ForEach(results.prefix(8)) { product in
                 Button {
                     selected = product
                 } label: {
                     HStack(alignment: .firstTextBaseline) {
+                        FoodIconView(symbol: FoodIcons.symbol(for: product), label: FoodIcons.label(for: product))
                         VStack(alignment: .leading, spacing: 2) {
                             Text(product.name).foregroundStyle(.primary).lineLimit(2)
                             if !product.brand.isEmpty {
@@ -252,7 +255,7 @@ struct PortionSheet: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 } footer: {
-                    Text(T("food.source"))
+                    Text(product.isBasicFood ? T("p2.basic.source") : T("food.source"))
                 }
                 // Paket P1: Haushaltsmaße und „nach Makros“ setzen die Menge darüber.
                 P1AmountTools(itemID: product.id, servingGrams: product.servingGrams, unitSymbol: product.unit.symbol,
@@ -267,6 +270,8 @@ struct PortionSheet: View {
                     .listRowBackground(Color.clear)
                 }
                 nutrientSection
+                // Paket P2: Herkunft (USDA) bzw. Nutri-Score und „Bei Open Food Facts ergänzen oder Fehler melden“.
+                P2ProductInfoSection(product: product)
                 if showsCorrection { correctionSection }
                 if !product.nutrients(in: .micro).isEmpty {
                     Section(T("nutr.micro")) {
@@ -358,7 +363,8 @@ struct PortionSheet: View {
         } header: {
             Text(T("nutr.title", product.amountText(g)))
         } footer: {
-            Text(fromLabel ? T("nutr.sourceLabel") : (product.extras.isEmpty ? T("nutr.sourceNone") : T("nutr.source")))
+            Text(product.isBasicFood ? T("p2.basic.nutrSource")
+                 : (fromLabel ? T("nutr.sourceLabel") : (product.extras.isEmpty ? T("nutr.sourceNone") : T("nutr.source"))))
         }
     }
 
