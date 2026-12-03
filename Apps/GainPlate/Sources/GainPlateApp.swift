@@ -25,15 +25,19 @@ struct GainPlateApp: App {
                 questions: Recipe.questions,
                 onAnswers: { answers in
                     LoseHealthCheck.save(answers["loseHealth"])
-                    planStore.plan = GainPlan.make(from: answers)
+                    // Paket P8 (Nr. 43): Trainingsart und Eiweiß-Vorliebe verfeinern den Plan.
+                    planStore.plan = P8Questionnaire.adjust(GainPlan.make(from: answers), answers: answers)
                 },
                 plan: { _, next in
-                    // Nach dem Plan sofort das erste Foto. Ohne Test und Premium zeigt `RootView.openScan` statt der Kamera
-                    // einmal die Erklärung mit Beispiel und „Von Hand eintragen“ (Bezahlmodell 30.11.2026, `PremiumGate`).
-                    PlanRevealView(onContinue: {
-                        if !core.purchases.hasAccess { core.wantsImmediateScan = true }
-                        next()
-                    })
+                    // Paket P8: vor dem Plan die Grundlagen (überspringbar) und einmal das Angebot „Apple Health verbinden“.
+                    P8StartSteps {
+                        // Nach dem Plan sofort das erste Foto. Ohne Test und Premium zeigt `RootView.openScan` statt der Kamera
+                        // einmal die Erklärung mit Beispiel und „Von Hand eintragen“ (Bezahlmodell 30.11.2026, `PremiumGate`).
+                        PlanRevealView(onContinue: {
+                            if !core.purchases.hasAccess { core.wantsImmediateScan = true }
+                            next()
+                        })
+                    }
                 },
                 main: {
                     RootView()

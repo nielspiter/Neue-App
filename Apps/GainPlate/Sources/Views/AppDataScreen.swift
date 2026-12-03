@@ -200,6 +200,8 @@ struct AppDataScreen: View {
         storedKeys += ReminderTimes.allKeys + [AppetiteTimes.storageKey, FoodDislikes.storageKey]
         // Paket P4: Übertrag nicht gegessener kcal (Schalter und gespeicherte Überträge).
         storedKeys += RolloverSettings.allKeys
+        // Paket P8: Grundlagen gesehen, Health-Angebot nach dem Fragebogen gezeigt.
+        storedKeys += P8Start.allKeys
         DepthTestLog.clear()
         RestoreNotice.clear()
         storedKeys.forEach { UserDefaults.standard.removeObject(forKey: $0) }
