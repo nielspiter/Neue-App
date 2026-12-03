@@ -9,18 +9,20 @@ struct RootView: View {
     @State private var tab = "home"
     @State private var showScan = false
     @State private var showBargain = false
+    /// Faire Obergrenze erreicht (`FairCap`): ruhiger Satz statt Kamera.
+    @State private var capReached: AnalysisStart?
 
     var body: some View {
         TabShell(
             tabs: [
                 ShellTab(id: "home", title: T("tab.stack"), systemImage: "square.stack.3d.up.fill") {
-                    StackView(onScan: { showScan = true })
+                    StackView(onScan: { openScan() })
                 },
                 ShellTab(id: "bargain", title: T("tab.bargain"), systemImage: "magnifyingglass") {
-                    BargainView(onCheck: { showBargain = true })
+                    BargainView(onCheck: { openScan(bargain: true) })
                 },
                 ShellTab(id: "earnings", title: T("tab.earnings"), systemImage: "banknote") {
-                    EarningsView(onScan: { showScan = true })
+                    EarningsView(onScan: { openScan() })
                 },
                 ShellTab(id: "profile", title: T("tab.profile"), systemImage: "person.crop.circle") {
                     ProfileScreen()
@@ -29,26 +31,38 @@ struct RootView: View {
             selection: $tab,
             scanLabel: T("scan.button"),
             scanTitle: T("scan.button"),
-            onScan: { showScan = true }
+            onScan: { openScan() }
         )
         .badgeCelebration(store: badges)
         .onAppear {
             if let start = ScreenshotSupport.startTab { tab = start }
             ScreenshotSupport.seedIfRequested(context: context, badges: badges)
+            if FairCap.shotReached { capReached = .dayCapReached }
+        }
+        // Testwoche oder Abo: für die faire Obergrenze (`FairCap`), nur aus StoreKit auf diesem iPhone.
+        .task(id: core.purchases.hasAccess) { await WiederwertTrial.refresh() }
+        .sheet(isPresented: Binding(get: { capReached != nil }, set: { if !$0 { capReached = nil } })) {
+            CapReachedSheet(start: capReached ?? .dayCapReached, onStack: {
+                capReached = nil
+                tab = "home"
+            })
         }
         .fullScreenCover(isPresented: $showScan) {
             ScanFlowView<ResaleAnalysis, ItemResultView>(
                 config: AppRecipe.scanConfig(answers: OnboardingStore.load()),
                 // W-14: Als Gratis-Teil zählt nur ein brauchbares, echtes Ergebnis. Bei Netz-, Guthaben- oder Dienstfehlern
                 // zeigt der Kern die Fehlerseite mit „Noch einmal“ und zählt nichts; diese Stelle wird dann nie erreicht.
-                countsAsScan: { Selling.countsAsFreeItem($0, isDemo: core.analysis.isDemo) },
+                // Faire Obergrenze: Dieselbe Stelle zählt jede gelungene Auswertung für dieses iPhone (`FairCap.noteResult`).
+                // Der Kern ruft sie auch nach einer Neubewertung mit Ergänzungen auf (zählt dann kein Gratis-Teil).
+                countsAsScan: { FairCap.noteResult($0, isDemo: core.analysis.isDemo, inTrial: WiederwertTrial.isInTrial) },
                 rejection: { ScanFailure.rejection($0, noItemBody: T("result.none.body")) },
                 onClose: { showScan = false }
             ) { scan in
                 ItemResultView(
                     image: scan.image, analysis: scan.output, isDemo: scan.isDemo,
-                    onRetake: scan.retake,
-                    canReanalyze: scan.canReanalyze,
+                    onRetake: { retake(scan.retake, close: scan.close) },
+                    // An der Grenze keine Neubewertung mehr (sie ist eine weitere Auswertung).
+                    canReanalyze: scan.canReanalyze && FairCap.start(core) == .allowed,
                     onCorrect: scan.reanalyze,
                     onDone: { saved in
                         if saved { tab = "home" }
@@ -60,13 +74,13 @@ struct RootView: View {
         .fullScreenCover(isPresented: $showBargain) {
             ScanFlowView<ResaleAnalysis, BargainResultView>(
                 config: AppRecipe.scanConfig(answers: OnboardingStore.load(), checkingOffer: true),
-                countsAsScan: { Selling.countsAsFreeItem($0, isDemo: core.analysis.isDemo) },
+                countsAsScan: { FairCap.noteResult($0, isDemo: core.analysis.isDemo, inTrial: WiederwertTrial.isInTrial) },
                 rejection: { ScanFailure.rejection($0, noItemBody: T("bargain.none.body")) },
                 onClose: { showBargain = false }
             ) { scan in
                 BargainResultView(
                     image: scan.image, analysis: scan.output, isDemo: scan.isDemo,
-                    onRetake: scan.retake,
+                    onRetake: { retake(scan.retake, close: scan.close) },
                     onDone: { scan.close() }
                 )
             }
@@ -76,8 +90,72 @@ struct RootView: View {
             guard wants else { return }
             core.wantsImmediateScan = false
             // Bildschirmfoto der Angebots-Prüfung (`-shotBargain YES`).
-            if UserDefaults.standard.bool(forKey: "shotBargain") { showBargain = true } else { showScan = true }
+            if UserDefaults.standard.bool(forKey: "shotBargain") { showBargain = true } else { openScan() }
         }
+    }
+
+    /// Jeder Weg zur Kamera: zuerst die faire Obergrenze (`FairCap`), danach der Ablauf des Kerns wie bisher
+    /// (Zustimmung, Gratis-Teile, Bezahlseite).
+    private func openScan(bargain: Bool = false) {
+        let start: AnalysisStart = FairCap.start(core)
+        guard start == .allowed else {
+            capReached = start
+            return
+        }
+        if bargain { showBargain = true } else { showScan = true }
+    }
+
+    /// „Neues Foto“ aus einem offenen Ergebnis: an der Grenze statt der Kamera erst den Ablauf schließen, dann den ruhigen
+    /// Satz zeigen (zwei Blätter gleichzeitig gehen verloren, darum kurz warten).
+    private func retake(_ retake: @escaping () -> Void, close: @escaping () -> Void) {
+        let start: AnalysisStart = FairCap.start(core)
+        guard start != .allowed else {
+            retake()
+            return
+        }
+        close()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { capReached = start }
+    }
+}
+
+/// Faire Obergrenze erreicht: Ergebnis und nächster Schritt, ruhig, ohne Zähler und ohne Kaufhinweis.
+/// Stapel, Fahrplan, Teilen und Export bleiben nutzbar.
+struct CapReachedSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.theme) private var theme
+    let start: AnalysisStart
+    let onStack: () -> Void
+
+    var body: some View {
+        NavigationStack {
+            VStack(alignment: .leading, spacing: 16) {
+                Image(systemName: "checkmark.circle")
+                    .font(.largeTitle)
+                    .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
+                Text(T("cap.title"))
+                    .font(theme.font(.headline, weight: .semibold))
+                Text(FairCap.reachedText(start))
+                    .font(theme.font(.body))
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(T("cap.stillWorks"))
+                    .font(theme.font(.footnote))
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Button(action: onStack) {
+                    Label(T("cap.toStack"), systemImage: "square.stack.3d.up.fill")
+                }
+                .buttonStyle(.primary)
+                Spacer(minLength: 0)
+            }
+            .padding(20)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(T("common.close")) { dismiss() }
+                }
+            }
+        }
+        .presentationDetents([.medium, .large])
     }
 }
 

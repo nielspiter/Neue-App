@@ -134,14 +134,19 @@ Abgleich mit der App:
   Beispielpreise erscheinen nur in Entwicklungs-Bauten mit dem Schalter `-showPaywall YES` (Bildschirmfotos), nie in der App aus
   dem App Store. Der Preis-Satz am Ende der Begrüßung nennt ebenfalls den geladenen Preis, sonst nur die Gratis-Teile.
 - Gratis-Teile und Testtage stehen getrennt (Astra 4, Nr. 8): Unterzeile „Ohne Abo erfasst du 3 Teile gratis, ohne Testzeit und
-  ohne Ablaufdatum. Mit Abo erfasst du beliebig viele Teile.“; Zeile mit Kalender „Mit Abo: 7 Testtage gratis. Erste Abbuchung am …“
+  ohne Ablaufdatum. Mit Abo erfasst du bis zu 25 Teile am Tag.“ (faire Obergrenze, siehe unten); Zeile mit Kalender „Mit Abo: 7 Testtage gratis. Erste Abbuchung am …“
   (Testtage aus dem Apple-Angebot); Zeile mit Geschenk „… auch nach den 3 Gratis-Teilen“. Gleiches im Preis-Satz der Begrüßung.
 - Gerechnet: 30,99 € im Jahr sind 2,58 € im Monat, also günstiger als 4,99 €. Das Schild „Günstiger pro Monat“ ist damit wahr.
 - Nicht in der App und nicht im Store-Text: Wochenabo, Rabatt, Zeitdruck.
+- Faire Obergrenze (vorläufig, Fragebogen 7.12.; Werte nur in `Sources/FairCap.swift`): mit Abo bis zu 25 Auswertungen am Tag und
+  150 im Monat, in der Testwoche bis zu 10 am Tag und 30 insgesamt. Gezählt wird nur auf dem iPhone, nur gelungene Auswertungen.
+  Kurz vor der Grenze steht im Stapel „Heute noch 5 Auswertungen“; an der Grenze öffnet sich statt der Kamera ein ruhiger Satz
+  („Heute sind 25 Teile ausgewertet. Morgen geht es weiter. Bis dahin: Preise festlegen und Teile teilen.“). Stapel, Fahrplan,
+  Teilen und Export gehen weiter. Bezahlseite: „bis %d/Tag“ in der Vergleichszeile.
 
 Für die Angaben in App Store Connect je Abo (Anzeigename und Beschreibung, falls noch leer; Vorschlag):
-- Jahresabo: „Wiederwert Premium (Jahr)“ / „Beliebig viele Teile erfassen“ · EN „Wiederwert Premium (yearly)“ / „Add as many items as you like“
-- Monatsabo: „Wiederwert Premium (Monat)“ / „Beliebig viele Teile erfassen“ · EN „Wiederwert Premium (monthly)“ / „Add as many items as you like“
+- Jahresabo: „Wiederwert Premium (Jahr)“ / „Bis zu 25 Teile am Tag erfassen“ · EN „Wiederwert Premium (yearly)“ / „Add up to 25 items a day“
+- Monatsabo: „Wiederwert Premium (Monat)“ / „Bis zu 25 Teile am Tag erfassen“ · EN „Wiederwert Premium (monthly)“ / „Add up to 25 items a day“
 
 ## Store-Bilder
 
@@ -206,7 +211,7 @@ Third parties: Wiederwert is independent and has no connection to, integration w
 
 Prices: The app shows a rough price guide only and says so. The user sets the price. The app makes no promise about sale prices or earnings.
 
-Subscriptions (auto-renewable, one group): wiederwert.premium.yearly, EUR 30.99 per year with a 7-day free trial for new subscribers; wiederwert.premium.monthly, EUR 4.99 per month, no trial. The paywall shows price, period, trial length, the date of the first charge, "Käufe wiederherstellen" (restore), terms of use and privacy policy. Restore and "Abo verwalten oder kündigen" (manage or cancel) are also under Profile. Premium only removes the limit of 3 items.
+Subscriptions (auto-renewable, one group): wiederwert.premium.yearly, EUR 30.99 per year with a 7-day free trial for new subscribers; wiederwert.premium.monthly, EUR 4.99 per month, no trial. The paywall shows price, period, trial length, the date of the first charge, "Käufe wiederherstellen" (restore), terms of use and privacy policy. Restore and "Abo verwalten oder kündigen" (manage or cancel) are also under Profile. Premium removes the limit of 3 items; to keep AI costs fair, subscribers can analyse up to 25 items a day and 150 a month (trial week: up to 10 a day, 30 in total). The paywall states this ("up to 25 items a day").
 
 The app does not verify authenticity; for often-faked brands it shows a checklist instead.
 
@@ -228,7 +233,7 @@ Fremde Plattformen: Wiederwert ist unabhängig und hat keine Verbindung, keine A
 
 Preise: Die App zeigt nur eine grobe Orientierung und sagt das auch. Den Preis legt der Nutzer fest. Die App verspricht keinen Verkaufspreis und keinen Erlös.
 
-Abos (verlängern sich automatisch, eine Gruppe): wiederwert.premium.yearly, 30,99 € pro Jahr mit 7 Tagen gratis für neue Abonnenten; wiederwert.premium.monthly, 4,99 € pro Monat, ohne Gratiszeit. Die Bezahlseite zeigt Preis, Zeitraum, Länge der Gratiszeit, den Tag der ersten Abbuchung, „Käufe wiederherstellen“, Nutzungsbedingungen und Datenschutz. „Käufe wiederherstellen“ und „Abo verwalten oder kündigen“ stehen auch im Profil. Premium hebt nur die Grenze von 3 Teilen auf.
+Abos (verlängern sich automatisch, eine Gruppe): wiederwert.premium.yearly, 30,99 € pro Jahr mit 7 Tagen gratis für neue Abonnenten; wiederwert.premium.monthly, 4,99 € pro Monat, ohne Gratiszeit. Die Bezahlseite zeigt Preis, Zeitraum, Länge der Gratiszeit, den Tag der ersten Abbuchung, „Käufe wiederherstellen“, Nutzungsbedingungen und Datenschutz. „Käufe wiederherstellen“ und „Abo verwalten oder kündigen“ stehen auch im Profil. Premium hebt die Grenze von 3 Teilen auf; mit Abo gehen bis zu 25 Teile am Tag und 150 im Monat (Testwoche: bis zu 10 am Tag, 30 insgesamt). Die Bezahlseite nennt das („bis zu 25 Teile am Tag“).
 
 Die App prüft keine Echtheit; bei oft gefälschten Marken zeigt sie stattdessen eine Prüfliste.
 

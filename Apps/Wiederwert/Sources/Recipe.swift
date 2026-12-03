@@ -86,9 +86,11 @@ enum AppRecipe {
 
     static let paywall = PaywallContent(
         headline: T("paywall.headline"),
-        subheadline: T("paywall.sub"),
+        // Ehrlich (faire Obergrenze, `FairCap`): mit Abo bis zu 25 Teile am Tag, nicht „beliebig viele“.
+        subheadline: T("paywall.sub", FairCap.subscriptionDaily),
         benefits: [
-            PaywallBenefit(systemImage: "tag.fill", text: T("paywall.b.scans"), freeValue: "3×", premiumValue: "∞"),
+            PaywallBenefit(systemImage: "tag.fill", text: T("paywall.b.scans"), freeValue: "3×",
+                           premiumValue: T("paywall.b.scans.cap", FairCap.subscriptionDaily)),
             PaywallBenefit(systemImage: "chart.bar.fill", text: T("paywall.b.markets"), freeValue: "✓"),
             PaywallBenefit(systemImage: "text.badge.checkmark", text: T("paywall.b.listing"), freeValue: "✓"),
             PaywallBenefit(systemImage: "shippingbox.fill", text: T("paywall.b.plan"), freeValue: "✓")

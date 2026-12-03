@@ -45,3 +45,6 @@ dark
 8-ergebnis-frage-preis-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotHandoverAsk YES
 8-angebot-vergleich-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotBargain YES -shotAsking 45 -shotCompare 38
 8-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
+# Faire Obergrenze (FairCap): Satz an der Tagesgrenze statt Kamera und Hinweis „Heute noch 5 Auswertungen“ im Stapel.
+8-grenze-erreicht -shotStage 2 -seedDemo YES -startTab home -shotCapReached YES
+8-grenze-hinweis -shotStage 2 -seedDemo YES -startTab home -shotCapHint YES

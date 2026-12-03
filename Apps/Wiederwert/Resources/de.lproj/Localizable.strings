@@ -145,7 +145,7 @@
 "profile.redo" = "Begrüßung neu starten";
 "profile.independent" = "Wiederwert ist unabhängig und nicht mit Vinted, Kleinanzeigen oder eBay verbunden. Die grobe Preisorientierung ist keine Vorhersage.";
 "paywall.headline" = "Schneller zum fertigen Inserat";
-"paywall.sub" = "Ohne Abo erfasst du 3 Teile gratis, ohne Testzeit und ohne Ablaufdatum. Mit Abo erfasst du beliebig viele Teile.";
+"paywall.sub" = "Ohne Abo erfasst du 3 Teile gratis, ohne Testzeit und ohne Ablaufdatum. Mit Abo erfasst du bis zu %d Teile am Tag.";
 "paywall.b.scans" = "Teile erfassen";
 "paywall.b.markets" = "Weg zu echten Verkaufspreisen";
 "paywall.b.listing" = "Fertiger Inseratstext";
@@ -604,3 +604,14 @@
 
 /* Agent M: Lehren aus GainPlate (Aktion bestätigt mit Ergebnis und nennt den nächsten Schritt) */
 "result.handedOver.done" = "Im Stapel abgelegt. Noch nicht online.";
+
+/* Agent N: faire Obergrenze für KI-Auswertungen (FairCap, vorläufig, Fragebogen 7.12.) */
+"paywall.b.scans.cap" = "bis %d/Tag";
+"cap.hint" = "Heute noch %d Auswertungen";
+"cap.hint.one" = "Heute noch 1 Auswertung";
+"cap.title" = "Faire Grenze erreicht";
+"cap.reached.day" = "Heute sind %d Teile ausgewertet. Morgen geht es weiter. Bis dahin: Preise festlegen und Teile teilen.";
+"cap.reached.month" = "Diesen Monat sind %d Teile ausgewertet. Am 1. des nächsten Monats geht es weiter. Bis dahin: Preise festlegen und Teile teilen.";
+"cap.reached.trial" = "In der Testwoche sind %d Teile ausgewertet. Mit dem Abo geht es nach der Testwoche weiter. Bis dahin: Preise festlegen und Teile teilen.";
+"cap.stillWorks" = "Stapel, Fahrplan, Teilen und Export gehen weiter wie immer. Gezählt wird nur auf diesem iPhone.";
+"cap.toStack" = "Zum Stapel";

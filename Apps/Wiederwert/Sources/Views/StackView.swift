@@ -168,6 +168,15 @@ struct StackView: View {
         return Money.format(total, currency: currency)
     }
 
+    /// „Heute noch 5 Auswertungen“: nur mit Abo oder Testwoche und nur kurz vor der Grenze (`FairCap.showsHint`).
+    private var capHint: String? {
+        if FairCap.shotHint { return FairCap.hintText(left: 5) }
+        let inTrial: Bool = WiederwertTrial.isInTrial
+        let usage: AnalysisUsage = AnalysisQuota.standard.usage()
+        guard FairCap.showsHint(hasAccess: core.purchases.hasAccess, inTrial: inTrial, usage: usage) else { return nil }
+        return FairCap.hintText(left: FairCap.left(inTrial: inTrial, usage: usage))
+    }
+
     /// Zeile, wenn gerade nichts zu tun ist.
     private var idleLine: String {
         count(.online) > 0 ? T("stack.next.sold") : T("stack.next.scan")
@@ -240,6 +249,12 @@ struct StackView: View {
             }
             if !core.purchases.hasAccess {
                 Label(T("stack.free", core.gate.freeScansLeft), systemImage: "tag")
+                    .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            // Faire Obergrenze (`FairCap`): erst kurz vor der Grenze ein kleiner, ruhiger Satz.
+            if let capHint {
+                Label(capHint, systemImage: "camera")
                     .font(theme.font(.footnote)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }

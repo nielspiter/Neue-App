@@ -145,7 +145,7 @@
 "profile.redo" = "Restart the introduction";
 "profile.independent" = "Wiederwert is independent and not affiliated with Vinted, Kleinanzeigen or eBay. The rough price guide is not a prediction.";
 "paywall.headline" = "Get to a ready listing faster";
-"paywall.sub" = "Without a subscription you add 3 items for free, with no trial period and no expiry. With a subscription you add as many items as you like.";
+"paywall.sub" = "Without a subscription you add 3 items for free, with no trial period and no expiry. With a subscription you add up to %d items a day.";
 "paywall.b.scans" = "Items added";
 "paywall.b.markets" = "A way to real sold prices";
 "paywall.b.listing" = "Ready-made listing text";
@@ -604,3 +604,14 @@
 
 /* Agent M: Lehren aus GainPlate (Aktion bestätigt mit Ergebnis und nennt den nächsten Schritt) */
 "result.handedOver.done" = "Saved to your pile. Not online yet.";
+
+/* Agent N: fair limit for AI analyses (FairCap, provisional, questionnaire 7.12.) */
+"paywall.b.scans.cap" = "up to %d/day";
+"cap.hint" = "%d analyses left today";
+"cap.hint.one" = "1 analysis left today";
+"cap.title" = "Fair limit reached";
+"cap.reached.day" = "%d items analysed today. You can continue tomorrow. Until then: set prices and share items.";
+"cap.reached.month" = "%d items analysed this month. You can continue on the 1st of next month. Until then: set prices and share items.";
+"cap.reached.trial" = "%d items analysed in the trial week. With the subscription you can continue after the trial week. Until then: set prices and share items.";
+"cap.stillWorks" = "Your stack, sell plan, sharing and export keep working as usual. Counting happens only on this iPhone.";
+"cap.toStack" = "Go to stack";
