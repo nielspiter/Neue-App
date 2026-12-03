@@ -13,6 +13,7 @@ struct SellPlanView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(CoreServices.self) private var core
     @Environment(BadgeStore.self) private var badges
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Bindable var item: ClosetItem
 
     @State private var soldPriceText = ""
@@ -32,7 +33,7 @@ struct SellPlanView: View {
                         RoadmapView(steps: steps(analysis))
                         stageContent(analysis)
                     }
-                    .padding(.horizontal, 20)
+                    .padding(.horizontal, 16)
                     .padding(.bottom, 24)
                 }
             } else {
@@ -84,28 +85,30 @@ struct SellPlanView: View {
         .overlay(alignment: .bottom) {
             if let copied {
                 Text(copied)
-                    .font(theme.font(.subheadline, weight: .semibold))
-                    .padding(.horizontal, 16).padding(.vertical, 10)
+                    .font(theme.font(.body, weight: .semibold))
+                    .padding(.horizontal, 16).padding(.vertical, 12)
+                    // Ohne Schatten (Leitfaden Frage 17): Eine feine Linie hebt die Meldung vom Inhalt ab.
                     .background(.regularMaterial, in: Capsule())
-                    .shadow(color: .black.opacity(0.15), radius: 10, y: 4)
-                    .padding(.bottom, 20)
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                    .overlay { Capsule().strokeBorder(Color.secondary.opacity(0.25), lineWidth: 1) }
+                    .padding(.bottom, 16)
+                    // „Bewegung reduzieren“ (Leitfaden Frage 24): kein Weg von unten, nur eine kurze Überblendung.
+                    .transition(reduceMotion ? AnyTransition.opacity : AnyTransition.move(edge: .bottom).combined(with: .opacity))
             }
         }
         // Leitfaden Stufe C: eigener räumlicher Übergang 0,28 Sekunden, ohne Nachfedern.
-        .animation(.easeInOut(duration: 0.28), value: copied)
+        .animation(Motion.spatialAnimation(reduceMotion: reduceMotion), value: copied)
     }
 
     // MARK: Kopf
 
     private func header(_ analysis: ResaleAnalysis) -> some View {
-        HStack(spacing: 14) {
+        HStack(spacing: 12) {
             ItemThumb(data: item.photo, size: 64)
             VStack(alignment: .leading, spacing: 4) {
-                Text(Selling.safeTitle(of: item)).font(theme.heading(.title3))
+                Text(Selling.safeTitle(of: item)).font(theme.font(.body, weight: .semibold))
                     .fixedSize(horizontal: false, vertical: true)
                 Text(headerDetail(analysis))
-                    .font(theme.font(.subheadline))
+                    .font(theme.font(.body))
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -166,7 +169,7 @@ struct SellPlanView: View {
         let estimate = Selling.estimate(for: analysis, marketplace: item.marketplace)
         let listing = estimate.listingPrice(for: item.strategy)
         func about(_ value: Double) -> String { T("result.orientation.range", Money.format(value, currency: estimate.currency)) }
-        return VStack(alignment: .leading, spacing: 14) {
+        return VStack(alignment: .leading, spacing: 12) {
             SectionHeader(T("plan.where"))
             // Untereinander statt nebeneinander: Name und „etwa …“ bleiben auch bei großer Schrift ganz lesbar (W-A17).
             VStack(spacing: 8) {
@@ -176,35 +179,42 @@ struct SellPlanView: View {
                         Haptics.tick()
                         withAnimation(Self.valueChange) { item.marketplace = quote.marketplace }
                     } label: {
+                        // Auswahl ohne gefüllte Akzentfläche (Leitfaden Frage 14): Haken und Rand zeigen die Wahl,
+                        // die vollflächige Farbe bleibt der Haupttaste vorbehalten.
                         HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                                .foregroundStyle(isSelected ? theme.accent : Color.secondary)
+                                .accessibilityHidden(true)
                             Text(Marketplaces.find(quote.marketplace)?.name ?? quote.marketplace.capitalized)
-                                .font(theme.font(.subheadline, weight: .semibold))
+                                .font(theme.font(.body, weight: .semibold))
                                 .multilineTextAlignment(.leading)
                             Spacer(minLength: 8)
                             if showPrice {
                                 Text(about(quote.typical))
-                                    .font(theme.font(.caption)).monospacedDigit()
-                                    .foregroundStyle(isSelected ? theme.onAccent.opacity(0.85) : .secondary)
+                                    .font(theme.font(.footnote)).monospacedDigit()
+                                    .foregroundStyle(.secondary)
                             }
                         }
-                        .foregroundStyle(isSelected ? theme.onAccent : .primary)
+                        .foregroundStyle(.primary)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.vertical, 10).padding(.horizontal, 14)
-                        .background(
-                            isSelected ? theme.actionFill : AnyShapeStyle(Color.secondary.opacity(0.1)),
-                            in: RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        )
+                        .padding(.vertical, 12).padding(.horizontal, 16)
+                        .frame(minHeight: PremiumMetrics.tapTarget)
+                        .background(Color.secondary.opacity(0.1), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                .strokeBorder(isSelected ? theme.accent : Color.clear, lineWidth: 2)
+                        }
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(isSelected ? .isSelected : [])
                 }
             }
             if showPrice {
-                Text(T("plan.where.origin")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                Text(T("plan.where.origin")).font(theme.font(.footnote)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 SectionHeader(T("plan.howFast"))
-                Card {
-                    VStack(alignment: .leading, spacing: 14) {
+                Card(padding: 16) {
+                    VStack(alignment: .leading, spacing: 12) {
                         // Nur die drei Wörter; die Zahl dazu steht einmal darunter, mit „etwa“.
                         Picker(T("plan.howFast"), selection: Binding(get: { item.strategy }, set: { item.strategy = $0 })) {
                             ForEach(PriceStrategy.allCases) { Text($0.title).tag($0) }
@@ -214,14 +224,14 @@ struct SellPlanView: View {
                             .fixedSize(horizontal: false, vertical: true)
                         Divider()
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(T("plan.listFor")).font(theme.font(.subheadline, weight: .semibold))
+                            Text(T("plan.listFor")).font(theme.font(.body, weight: .semibold))
                             Text(about(listing))
-                                .font(theme.heading(.title))
+                                .textRole(.figure)
                                 .monospacedDigit()
                                 // Eine geschätzte Zahl steht nie in Akzentfarbe (Leitfaden Stufe B, Messlatte Nr. 38).
                                 .foregroundStyle(.primary)
                                 .fixedSize(horizontal: false, vertical: true)
-                            Text(T("plan.listFor.origin")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                            Text(T("plan.listFor.origin")).font(theme.font(.footnote)).foregroundStyle(.secondary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         .accessibilityElement(children: .combine)
@@ -235,9 +245,9 @@ struct SellPlanView: View {
 
     /// Verweis zurück zum Teil im Stapel: Der Fahrplan wird nur von dort geöffnet, „zurück“ führt also genau dorthin.
     private func referenceCard(_ text: String, action: String) -> some View {
-        Card {
-            VStack(alignment: .leading, spacing: 10) {
-                Text(text).font(theme.font(.subheadline))
+        Card(padding: 16) {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(text).font(theme.font(.body))
                     .fixedSize(horizontal: false, vertical: true)
                 Button {
                     dismiss()
@@ -266,11 +276,11 @@ struct SellPlanView: View {
     private func listingStep(_ analysis: ResaleAnalysis) -> some View {
         // W-13: Was der Plattform im Inserat fehlt, wird benannt und nicht erfunden; der Verkäufer ergänzt es dort.
         let gaps = Selling.platformGaps(of: item, platform: platform, showPrice: showPrice)
-        return VStack(alignment: .leading, spacing: 14) {
+        return VStack(alignment: .leading, spacing: 12) {
             SectionHeader(T("plan.listing"))
             if !gaps.isEmpty {
                 Label(T("stackitem.gap.before", platform.name, Selling.gapText(gaps)), systemImage: "exclamationmark.circle")
-                    .font(theme.font(.caption)).foregroundStyle(Color.openText)
+                    .font(theme.font(.footnote)).foregroundStyle(Color.openText)
                     .fixedSize(horizontal: false, vertical: true)
             }
             referenceCard(T("plan.ref.share", platform.name), action: T("plan.ref.share.go"))
@@ -288,22 +298,22 @@ struct SellPlanView: View {
         let suggestion = Selling.priceDropSuggestion(askingPrice: item.askingPrice, floor: estimate.low)
         // Nur ein Betrag, der wirklich unter dem eigenen Preis liegt, darf als „senke auf etwa …“ erscheinen.
         let lower = Selling.priceDropTarget(askingPrice: item.askingPrice, floor: estimate.low)
-        return VStack(alignment: .leading, spacing: 14) {
-            Card {
+        return VStack(alignment: .leading, spacing: 12) {
+            Card(padding: 16) {
                 VStack(alignment: .leading, spacing: 8) {
                     Label(T("plan.waiting.days", days), systemImage: "clock")
-                        .font(theme.font(.headline, weight: .bold))
+                        .font(theme.font(.body, weight: .semibold))
                     if days > expected, showPrice, let lower {
                         Text(T("plan.waiting.slow", Money.format(lower, currency: estimate.currency)))
-                            .font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                            .font(theme.font(.body)).foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     } else if days > expected {
                         Text(T("plan.waiting.slow.noDrop"))
-                            .font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                            .font(theme.font(.body)).foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     } else {
                         Text(T("plan.waiting.normal", expected))
-                            .font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                            .font(theme.font(.body)).foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     // W-A2: Einstellpreis und Spielraum zum Handeln nur aus dem eigenen Preis. Ohne eigenen Preis steht
@@ -311,12 +321,12 @@ struct SellPlanView: View {
                     if showPrice, let haggle = Selling.haggleText(ownPrice: Selling.stackPrice(of: item)?.price, currency: estimate.currency) {
                         Divider()
                         Label(haggle, systemImage: "info.circle")
-                            .font(theme.font(.subheadline))
+                            .font(theme.font(.body))
                             .fixedSize(horizontal: false, vertical: true)
                     } else if showPrice, let range = Selling.orientationRangeText(analysis) {
                         Divider()
                         Label(T("plan.waiting.floor", range), systemImage: "info.circle")
-                            .font(theme.font(.subheadline))
+                            .font(theme.font(.body))
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -345,10 +355,10 @@ struct SellPlanView: View {
         let upper = max(1, (item.askingPrice - 1).rounded(.down))
         let start = min(max(suggestion.rounded(), 1), upper)
         let message = Selling.priceDropMessage(title: Selling.safeTitle(of: item), price: dropPrice, currency: currency)
-        return Card {
-            VStack(alignment: .leading, spacing: 10) {
+        return Card(padding: 16) {
+            VStack(alignment: .leading, spacing: 8) {
                 HStack {
-                    Text(label).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
+                    Text(label).font(theme.font(.footnote)).foregroundStyle(.secondary)
                     Spacer()
                     if let message {
                         Button {
@@ -357,7 +367,8 @@ struct SellPlanView: View {
                             showToast(T("plan.copied", label))
                         } label: {
                             Label(T("plan.copy"), systemImage: "doc.on.doc")
-                                .font(theme.font(.caption, weight: .semibold))
+                                .font(theme.font(.footnote))
+                                .tapTarget()
                         }
                         .tint(theme.accent)
                         .accessibilityLabel(T("plan.copy.a11y", label))
@@ -365,10 +376,10 @@ struct SellPlanView: View {
                 }
                 if !dropApplied {
                     Stepper(value: Binding(get: { dropPrice ?? start }, set: { dropPrice = min(max($0, 1), upper) }), in: 1...upper, step: 1) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(T("plan.drop.newPrice")).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(T("plan.drop.newPrice")).font(theme.font(.footnote)).foregroundStyle(.secondary)
                             Text(dropPrice.map { Money.format($0, currency: currency) } ?? T("plan.drop.suggestion", Money.format(start, currency: currency)))
-                                .font(theme.font(.headline, weight: .semibold)).monospacedDigit()
+                                .font(theme.font(.body, weight: .semibold)).monospacedDigit()
                                 .foregroundStyle(dropPrice == nil ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
                         }
                     }
@@ -381,25 +392,23 @@ struct SellPlanView: View {
                         .fixedSize(horizontal: false, vertical: true)
                     if dropApplied {
                         Label(T("plan.drop.applied", Money.format(price, currency: currency)), systemImage: "checkmark.circle.fill")
-                            .font(theme.font(.caption, weight: .semibold)).foregroundStyle(theme.accent)
+                            .font(theme.font(.footnote)).foregroundStyle(theme.accent)
                     } else {
-                        Button(T("plan.drop.apply", Money.format(price, currency: currency))) {
+                        TextButton(T("plan.drop.apply", Money.format(price, currency: currency))) {
                             Haptics.success()
                             item.askingPrice = price
                             item.priceOrigin = PriceOrigin.own.rawValue
                             dropApplied = true
                             save()
                         }
-                        .font(theme.font(.subheadline, weight: .semibold)).tint(theme.accent)
                     }
                 } else {
                     Text(T("plan.drop.hint")).font(theme.font(.footnote)).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
-                    Button(T("plan.drop.take", Money.format(start, currency: currency))) {
+                    TextButton(T("plan.drop.take", Money.format(start, currency: currency))) {
                         Haptics.tick()
                         dropPrice = start
                     }
-                    .font(theme.font(.subheadline, weight: .semibold)).tint(theme.accent)
                 }
             }
         }
@@ -415,17 +424,17 @@ struct SellPlanView: View {
 
     private var soldSheet: some View {
         NavigationStack {
-            VStack(alignment: .leading, spacing: 18) {
-                Text(T("sold.question")).font(theme.heading(.title2))
+            VStack(alignment: .leading, spacing: 16) {
+                Text(T("sold.question")).font(theme.heading(.largeTitle))
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(alignment: .firstTextBaseline) {
                     TextField("0", text: $soldPriceText)
                         .keyboardType(.decimalPad)
                         .accessibilityLabel(T("sold.question"))
-                        .font(.system(size: 52, weight: .heavy, design: theme.fontDesign))
+                        .textRole(.figure)
                         .monospacedDigit()
                     Text(Selling.symbol(for: item.analysis?.price.normalized.currency ?? "EUR"))
-                        .font(.system(size: 34, weight: .bold, design: theme.fontDesign)).foregroundStyle(.secondary)
+                        .textRole(.body).foregroundStyle(.secondary)
                 }
                 Text(T("sold.hint")).font(theme.font(.footnote)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -467,14 +476,14 @@ struct SellPlanView: View {
     // MARK: Schritt 4: Versand
 
     private var shippingStep: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Card {
-                VStack(alignment: .leading, spacing: 10) {
-                    Text(T("ship.title")).font(theme.font(.headline, weight: .bold))
+        VStack(alignment: .leading, spacing: 12) {
+            Card(padding: 16) {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(T("ship.title")).font(theme.font(.body, weight: .semibold))
                     ForEach([T("ship.t1"), T("ship.t2"), T("ship.t3"), T("ship.t4")], id: \.self) { tip in
-                        HStack(alignment: .top, spacing: 10) {
+                        HStack(alignment: .top, spacing: 8) {
                             Image(systemName: "checkmark.circle").foregroundStyle(theme.accent)
-                            Text(tip).font(theme.font(.subheadline))
+                            Text(tip).font(theme.font(.body))
                                 .fixedSize(horizontal: false, vertical: true)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                         }
@@ -496,10 +505,10 @@ struct SellPlanView: View {
     }
 
     private func doneCard(_ analysis: ResaleAnalysis) -> some View {
-        Card(padding: 20) {
+        Card(padding: 16) {
             VStack(alignment: .leading, spacing: 8) {
                 Label(T("done.title"), systemImage: "checkmark.seal.fill")
-                    .font(theme.heading(.title3))
+                    .font(theme.font(.body, weight: .semibold))
                 Text(T("done.body", Money.format(item.soldPrice, currency: analysis.price.normalized.currency)))
                     .font(theme.font(.body))
                     .fixedSize(horizontal: false, vertical: true)
@@ -547,8 +556,9 @@ struct ItemThumb: View {
                 }
             }
         }
-        .frame(width: size, height: size * 1.25)
-        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        // Leitfaden Frage 19: ein Ausschnitt für dasselbe Teil überall.
+        .frame(width: size, height: size * ItemPhoto.aspect)
+        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
         // Schmuckbild: Der Name des Teils steht daneben als Text (VoiceOver liest kein namenloses „Bild“).
         .accessibilityHidden(true)
     }

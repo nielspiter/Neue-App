@@ -10,18 +10,18 @@ struct AccuracyCard: View {
     var body: some View {
         let text = Selling.accuracyText(accuracy)
         Card(padding: 16) {
-            VStack(alignment: .leading, spacing: 6) {
-                Text(T("accuracy.title")).font(theme.heading(.headline))
+            VStack(alignment: .leading, spacing: 8) {
+                Text(T("accuracy.title")).font(theme.font(.body, weight: .semibold))
                 Text(text.headline)
                     .font(theme.font(.body, weight: .semibold))
                     .fixedSize(horizontal: false, vertical: true)
                 Text(text.detail)
-                    .font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                    .font(theme.font(.body)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(T("accuracy.source"))
-                    .font(theme.font(.caption)).foregroundStyle(.secondary)
+                    .font(theme.font(.footnote)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 2)
+                    .padding(.top, 4)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -37,9 +37,9 @@ struct EarningsCurveCard: View {
     var body: some View {
         Card(padding: 16) {
             VStack(alignment: .leading, spacing: 12) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(T("curve.title")).font(theme.heading(.headline))
-                    Text(T("curve.subtitle")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(T("curve.title")).font(theme.font(.body, weight: .semibold))
+                    Text(T("curve.subtitle")).font(theme.font(.footnote)).foregroundStyle(.secondary)
                 }
                 Chart(points) { point in
                     AreaMark(x: .value(T("curve.axis.date"), point.date), y: .value(T("curve.axis.sum"), point.total))
@@ -58,7 +58,7 @@ struct EarningsCurveCard: View {
                         AxisGridLine().foregroundStyle(Color.secondary.opacity(0.15))
                         AxisValueLabel {
                             if let amount = value.as(Double.self) {
-                                Text(Money.format(amount)).font(theme.font(.caption2)).foregroundStyle(.secondary)
+                                Text(Money.format(amount)).font(theme.font(.footnote)).foregroundStyle(.secondary)
                             }
                         }
                     }

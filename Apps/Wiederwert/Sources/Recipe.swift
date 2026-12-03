@@ -7,7 +7,15 @@ enum AppRecipe {
 
     /// Ruhig im Apple-Stil (Messlatte 3.2 Nr. 31): grauer Grund wie in den iOS-Einstellungen, gefüllte Karten ohne Schatten,
     /// eine einzige Akzentfarbe (Violett als Wiedererkennung), kein lauter Verlauf.
-    static let theme = Theme(
+    /// Strenge Gestaltung des Leitfadens (`system = .premium`, docs/design/PREMIUM_LEITFADEN.md): Haupttaste vollflächig
+    /// mit Radius 12 und ohne Federn, Nebentasten neutral statt hell-violett. Damit bleiben drei Radien (16, 12, 8).
+    static let theme: Theme = {
+        var theme = baseTheme
+        theme.system = .premium
+        return theme
+    }()
+
+    private static let baseTheme = Theme(
         accent: Color(hex: 0x5B3DF5),
         accentSecondary: Color(hex: 0x7B63F7),
         onAccent: .white,

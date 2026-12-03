@@ -632,3 +632,15 @@
 "result.close.body" = "Diese Bewertung zählt schon. Abgelegt findest du Inserat und Preis später im Stapel wieder.";
 "result.close.keep" = "Im Stapel ablegen";
 "result.close.discard" = "Verwerfen";
+
+/* Agent Q: Leitfaden-Fragen 5, 8, 10, 14 (Rückgängig, Sicherung beim Verlassen, noch einmal so ein Teil, „Als Nächstes“) */
+"result.undo" = "Rückgängig";
+"result.undo.hint" = "Nimmt dieses Teil wieder aus dem Stapel.";
+"result.undo.done" = "Wieder aus dem Stapel genommen.";
+"result.undo.counted" = "Die Auswertung bleibt gezählt.";
+"result.autosaved" = "Im Stapel gesichert (Stand „Angaben prüfen“), damit beim Verlassen der App nichts verloren geht.";
+"stack.nextUp" = "Als Nächstes";
+"repeat.button" = "Noch einmal so ein Teil";
+"repeat.hint" = "Öffnet die Kamera. Plattform, Versand und Verkaufstempo dieses Teils sind für das nächste Foto vorbelegt.";
+"repeat.applied" = "Übernommen von „%1$@“: %2$@, %3$@. Du kannst alles ändern.";
+"repeat.applied.noParcel" = "Übernommen von „%1$@“: %2$@. Du kannst alles ändern.";

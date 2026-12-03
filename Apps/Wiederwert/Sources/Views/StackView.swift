@@ -8,9 +8,12 @@ struct StackView: View {
     @AppStorage(Selling.showPriceKey) private var showPrice = true
     @Environment(\.theme) private var theme
     @Environment(CoreServices.self) private var core
+    @Environment(\.modelContext) private var context
     @Query(sort: \ClosetItem.createdAt, order: .reverse) private var items: [ClosetItem]
     let onScan: () -> Void
     @State private var search = ""
+    /// Langer Druck auf eine Zeile › „Teil löschen“: erst nach Rückfrage (Leitfaden Frage 5, Löschen am Ort des Eintrags).
+    @State private var deleteCandidate: ClosetItem?
 
     /// Saison-Hinweis angetippt: nur die passenden Teile zeigen.
     @State private var seasonOnly = false
@@ -50,18 +53,18 @@ struct StackView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
+                VStack(alignment: .leading, spacing: 16) {
                     hero
                     if let hint = seasonHint { seasonCard(hint) }
                     if showPrice, let item = stale.first, let lower = Selling.staleSuggestion(of: item) {
                         NavigationLink { StackItemView(item: item).id(item.id) } label: {
-                            Card(padding: 14) {
+                            Card(padding: 16) {
                                 HStack(spacing: 12) {
                                     ItemThumb(data: item.photo, size: 44)
-                                    VStack(alignment: .leading, spacing: 3) {
-                                        Text(T("stale.title")).font(theme.font(.caption, weight: .bold)).foregroundStyle(Color.openText)
+                                    VStack(alignment: .leading, spacing: 4) {
+                                        Text(T("stale.title")).font(theme.font(.footnote)).foregroundStyle(Color.openText)
                                         Text(T("stale.body", Selling.safeTitle(of: item), Money.format(lower, currency: item.analysis?.price.normalized.currency ?? "EUR")))
-                                            .font(theme.font(.subheadline)).multilineTextAlignment(.leading)
+                                            .font(theme.font(.body)).multilineTextAlignment(.leading)
                                             .fixedSize(horizontal: false, vertical: true)
                                     }
                                     Spacer(minLength: 0)
@@ -71,29 +74,36 @@ struct StackView: View {
                         .buttonStyle(.plain)
                     }
                     if items.isEmpty {
-                        Card {
+                        Card(padding: 16) {
                             VStack(alignment: .leading, spacing: 8) {
-                                Text(T("stack.empty.title")).font(theme.heading(.headline))
-                                Text(T("stack.empty.body")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                                Text(T("stack.empty.title")).font(theme.font(.body, weight: .semibold))
+                                Text(T("stack.empty.body")).font(theme.font(.body)).foregroundStyle(.secondary)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                         }
                     }
                     ForEach(sections) { section in
-                        VStack(alignment: .leading, spacing: 10) {
+                        VStack(alignment: .leading, spacing: 8) {
                             Label("\(section.title) · \(section.items.count)", systemImage: section.status.systemImage)
-                                .font(theme.font(.subheadline, weight: .bold))
+                                .font(theme.font(.body, weight: .semibold))
                                 // Farbe nur mit Bedeutung: Orange heißt „offen“, alles andere steht in ruhigem Schwarz.
                                 .foregroundStyle(section.status == .toCheck || section.atPlatform ? Color.openText : Color.primary)
                                 .fixedSize(horizontal: false, vertical: true)
                             ForEach(section.items) { item in
                                 NavigationLink { StackItemView(item: item).id(item.id) } label: { StackRow(item: item, showPrice: showPrice) }
                                     .buttonStyle(.plain)
+                                    .contextMenu {
+                                        Button(role: .destructive) {
+                                            deleteCandidate = item
+                                        } label: {
+                                            Label(T("plan.delete"), systemImage: "trash")
+                                        }
+                                    }
                             }
                         }
                     }
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, 16)
                 .padding(.bottom, 110)
             }
             .screenBackground()
@@ -119,6 +129,17 @@ struct StackView: View {
                 }
             }
             .searchable(text: $search, prompt: T("stack.search"))
+            .confirmationDialog(T("plan.delete.confirm"), isPresented: Binding(get: { deleteCandidate != nil }, set: { if !$0 { deleteCandidate = nil } }),
+                                titleVisibility: .visible) {
+                Button(T("plan.delete"), role: .destructive) {
+                    if let item = deleteCandidate {
+                        ResultDrafts.forget(item: item.id)
+                        context.delete(item)
+                        try? context.save()
+                    }
+                    deleteCandidate = nil
+                }
+            }
             .toolbar {
                 // Design-Prüfung Punkt 9, Astra 4: kein Symbol ohne Wort. Das Menü heißt sichtbar „Mehr“.
                 if !items.isEmpty {
@@ -149,10 +170,10 @@ struct StackView: View {
             HStack(spacing: 12) {
                 Image(systemName: hint.season.systemImage).font(.title3).foregroundStyle(theme.accent).frame(width: 28)
                     .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(hint.season.title).font(theme.font(.subheadline, weight: .semibold))
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(hint.season.title).font(theme.font(.body, weight: .semibold))
                     Text(seasonOnly ? T("season.showAll") : Selling.seasonText(hint))
-                        .font(theme.font(.caption)).foregroundStyle(.secondary)
+                        .font(theme.font(.footnote)).foregroundStyle(.secondary)
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -161,7 +182,7 @@ struct StackView: View {
                     .foregroundStyle(seasonOnly ? AnyShapeStyle(theme.accent) : AnyShapeStyle(.secondary))
                     .accessibilityHidden(true)
             }
-            .padding(14)
+            .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
             .cardSurface(selected: seasonOnly)
         }
@@ -196,7 +217,7 @@ struct StackView: View {
             // Astra 4, E9: eine Zeile, die sagt, wie viele Teile jetzt jemanden brauchen. Antippen öffnet das erste davon.
             if items.isEmpty {
                 Text(T("stack.hero.empty"))
-                    .font(theme.font(.subheadline, weight: .medium))
+                    .font(theme.font(.body))
                     .foregroundStyle(.secondary)
             } else if let first = needing.first {
                 Button {
@@ -205,7 +226,7 @@ struct StackView: View {
                 } label: {
                     HStack(spacing: 8) {
                         Text(needing.count == 1 ? T("stack.needs.one") : T("stack.needs.many", needing.count))
-                            .font(theme.font(.headline, weight: .semibold))
+                            .font(theme.font(.body, weight: .semibold))
                             .foregroundStyle(Color.openText)
                             .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
@@ -219,17 +240,17 @@ struct StackView: View {
                 .accessibilityHint(T("stack.needs.hint"))
             } else {
                 Text(idleLine)
-                    .font(theme.font(.subheadline, weight: .medium))
+                    .font(theme.font(.body))
                     .foregroundStyle(.secondary)
             }
             if !items.isEmpty {
                 HStack(spacing: 0) {
                     ForEach([StackStatus.toCheck, .ready, .online], id: \.self) { status in
-                        VStack(alignment: .leading, spacing: 2) {
+                        VStack(alignment: .leading, spacing: 4) {
                             Text("\(count(status))")
-                                .font(.system(size: 30, weight: .semibold, design: theme.fontDesign)).monospacedDigit()
+                                .textRole(.figure)
                                 .foregroundStyle(status == .toCheck && count(status) > 0 ? Color.openText : Color.primary)
-                            Text(status.title).font(theme.font(.caption)).foregroundStyle(.secondary)
+                            Text(status.title).font(theme.font(.footnote)).foregroundStyle(.secondary)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .accessibilityElement(children: .combine)
@@ -239,21 +260,21 @@ struct StackView: View {
             // W-13: eigener Zustand, bleibt offen, bis der Verkäufer „Ist online“ bestätigt (Messlatte Nr. 37).
             if atPlatform > 0 {
                 Text(atPlatform == 1 ? T("stack.atPlatform.one") : T("stack.atPlatform.many", atPlatform))
-                    .font(theme.font(.caption, weight: .semibold)).foregroundStyle(Color.openText)
+                    .font(theme.font(.footnote)).foregroundStyle(Color.openText)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if showPrice, let total = confirmedTotal {
                 Divider()
                 HStack(alignment: .firstTextBaseline) {
-                    Text(T("stack.total")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                    Text(T("stack.total")).font(theme.font(.body)).foregroundStyle(.secondary)
                     Spacer()
-                    Text(total).font(theme.font(.headline, weight: .semibold)).monospacedDigit()
+                    Text(total).font(theme.font(.body, weight: .semibold)).monospacedDigit()
                 }
                 .accessibilityElement(children: .combine)
                 // Nur Teile, deren Preis wirklich noch offen ist; „bewusst ohne Preis“ ist nicht offen.
                 let openPrices = items.filter { !$0.stage.isSold && Selling.priceUnconfirmed($0) }.count
                 if openPrices > 0 {
-                    Text(T("stack.total.open", openPrices)).font(theme.font(.caption)).foregroundStyle(.secondary)
+                    Text(T("stack.total.open", openPrices)).font(theme.font(.footnote)).foregroundStyle(.secondary)
                 }
             }
             if !core.purchases.hasAccess {
@@ -268,16 +289,17 @@ struct StackView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             // Ein einziger Weg zur Kamera: der Mittelknopf der Menüleiste. Nur der leere Stapel zeigt zusätzlich einen großen Knopf.
+            // Er ist neutral (Leitfaden Fragen 2 und 14): Die eine Akzent-Taste der Ansicht bleibt die Kamera in der Menüleiste.
             if items.isEmpty {
                 Button(action: onScan) {
-                    Label(T("stack.scan.first"), systemImage: "camera.fill")
+                    Label(T("stack.scan.first"), systemImage: "camera")
                 }
-                .buttonStyle(.primary)
+                .buttonStyle(.secondary)
                 Text(T("stack.hint")).font(theme.font(.footnote)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(20)
+        .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .cardSurface()
     }
@@ -292,14 +314,14 @@ private struct StackRow: View {
 
     var body: some View {
         Card(padding: 12) {
-            HStack(spacing: 14) {
+            HStack(spacing: 12) {
                 ItemThumb(data: item.photo, size: 48)
                 VStack(alignment: .leading, spacing: 4) {
                     // Nichts mit „…“ abschneiden (Checkliste Punkt 1): lieber eine zweite Zeile.
-                    Text(Selling.safeTitle(of: item)).font(theme.font(.headline, weight: .semibold)).lineLimit(2)
+                    Text(Selling.safeTitle(of: item)).font(theme.font(.body, weight: .semibold)).lineLimit(2)
                         .multilineTextAlignment(.leading)
                     // Genau eine nächste Aufgabe je Zeile; der Preis steht nur als Zusatz dahinter.
-                    Text(subtitle).font(theme.font(.caption, weight: nextTask?.needsYou == true ? .semibold : .regular))
+                    Text(subtitle).font(theme.font(.footnote))
                         .foregroundStyle(isOpen ? AnyShapeStyle(Color.openText) : AnyShapeStyle(.secondary))
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
@@ -341,6 +363,7 @@ struct StackItemView: View {
     @AppStorage(Selling.showPriceKey) private var showPrice = true
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
+    @Environment(CoreServices.self) private var core
     @AppStorage(Selling.lastPlatformKey) private var lastPlatform = ""
     @Bindable var item: ClosetItem
     @State private var confirmed: Set<String> = []
@@ -382,15 +405,15 @@ struct StackItemView: View {
     var body: some View {
         ScrollViewReader { reader in
         ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                HStack(spacing: 14) {
+            VStack(alignment: .leading, spacing: 16) {
+                HStack(spacing: 12) {
                     ItemThumb(data: item.photo, size: 72)
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(Selling.safeTitle(of: item)).font(theme.heading(.title3)).fixedSize(horizontal: false, vertical: true)
+                        Text(Selling.safeTitle(of: item)).font(theme.font(.body, weight: .semibold)).fixedSize(horizontal: false, vertical: true)
                         // Die eine nächste Aufgabe dieses Teils, wie in der Stapelzeile; beim Zustand „In Wiederwert fertig“
                         // mit der Angabe, die bei der Plattform noch fehlt (W-13).
                         Text(Selling.platformStateText(of: item, showPrice: showPrice) ?? nextTask?.title ?? Selling.stackTitle(of: item, showPrice: showPrice))
-                            .font(theme.font(.subheadline))
+                            .font(theme.font(.body))
                             .foregroundStyle(Selling.isOpenInStack(item, showPrice: showPrice) ? AnyShapeStyle(Color.openText) : AnyShapeStyle(.secondary))
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -419,19 +442,37 @@ struct StackItemView: View {
                         handoverSection(analysis)
                     }
                 }
-                // Nach Speichern oder Übergabe: gleich weiter zum nächsten offenen Teil oder zur Kamera.
-                if item.listingReadyAt != nil { NextUpCard(current: item) }
-                NavigationLink { SellPlanView(item: item) } label: {
-                    Label(T("stack.plan"), systemImage: "list.bullet.clipboard")
+                // Leitfaden Frage 14: eine Haupttaste (Teilen) und darunter eine ruhige Gruppe „Als Nächstes“ statt heller Tasten.
+                Card(padding: 16) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(T("stack.nextUp")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                            .accessibilityAddTraits(.isHeader)
+                        // Nach Speichern oder Übergabe: gleich weiter zum nächsten offenen Teil oder zur Kamera.
+                        if item.listingReadyAt != nil { NextUpCard(current: item, framed: false) }
+                        // Leitfaden Frage 10: Plattform, Versand und Tempo dieses Teils für das nächste Foto übernehmen.
+                        Button {
+                            Haptics.tick()
+                            RepeatStore.pending = RepeatTemplate.make(title: Selling.safeTitle(of: item), marketplace: platform.rawValue,
+                                                                     shipping: item.shippingSelection, strategy: item.strategy)
+                            core.wantsImmediateScan = true
+                        } label: {
+                            QuietRowLabel(title: T("repeat.button"), systemImage: "plus.square.on.square")
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityHint(T("repeat.hint"))
+                        NavigationLink { SellPlanView(item: item) } label: {
+                            QuietRowLabel(title: T("stack.plan"), systemImage: "list.bullet.clipboard")
+                        }
+                        .buttonStyle(.plain)
+                        // Kaskaden-Prinzip (Messlatte Nr. 41c): Die Tiefe kündigt ihren Inhalt an.
+                        Text(T("stack.plan.purpose")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
-                .buttonStyle(.secondary)
-                // Kaskaden-Prinzip (Messlatte Nr. 41c): Die Tiefe kündigt ihren Inhalt an.
-                Text(T("stack.plan.purpose")).font(theme.font(.caption)).foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, 16)
             // Luft am Ende, damit der letzte Knopf frei über der Menüleiste steht (Design-Prüfung Punkt 2).
-            .padding(.bottom, 32)
+            .padding(.bottom, 24)
         }
         .scrollDismissesKeyboard(.interactively)
         .onAppear {
@@ -488,33 +529,32 @@ struct StackItemView: View {
         let currency = analysis.price.normalized.currency
         let own = Selling.stackPrice(of: item)
         return Card(padding: 16) {
-            VStack(alignment: .leading, spacing: 10) {
-                Text(T("plan.listing.price")).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 8) {
+                Text(T("plan.listing.price")).font(theme.font(.footnote)).foregroundStyle(.secondary)
                 if let own, !editingPrice {
                     HStack(alignment: .firstTextBaseline) {
-                        VStack(alignment: .leading, spacing: 2) {
+                        VStack(alignment: .leading, spacing: 4) {
                             Text(Money.format(own.price, currency: currency))
-                                .font(theme.font(.title3, weight: .semibold)).monospacedDigit()
-                            Text(item.origin.label).font(theme.font(.caption)).foregroundStyle(.secondary)
+                                .textRole(.figure)
+                            Text(item.origin.label).font(theme.font(.footnote)).foregroundStyle(.secondary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         Spacer(minLength: 8)
-                        Button(T("stackitem.price.change")) {
+                        TextButton(T("stackitem.price.change")) {
                             priceText = ""
                             editingPrice = true
                         }
-                        .font(theme.font(.subheadline, weight: .semibold)).tint(theme.accent)
                         .accessibilityLabel(T("plan.listing.price") + ": " + T("stackitem.price.change"))
                     }
                     // W-A2: Einstellpreis und Spielraum zum Handeln, nur aus dem eigenen Preis.
                     if let haggle = Selling.haggleText(ownPrice: own.price, currency: currency) {
-                        Text(haggle).font(theme.font(.caption)).foregroundStyle(.secondary)
+                        Text(haggle).font(theme.font(.footnote)).foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 } else {
                     // Vor der Wahl keine einzelne Zahl: die Orientierung nur als Spanne mit „etwa“ und Herkunft (Nr. 38).
                     Text(openPriceLine(analysis))
-                        .font(theme.font(.subheadline, weight: .semibold))
+                        .font(theme.font(.body, weight: .semibold))
                         .foregroundStyle(Selling.priceUnconfirmed(item) ? AnyShapeStyle(Color.openText) : AnyShapeStyle(.primary))
                         .fixedSize(horizontal: false, vertical: true)
                     if let middle = Selling.orientationPrice(analysis) {
@@ -522,30 +562,29 @@ struct StackItemView: View {
                             setPrice(middle, origin: .chosen)
                         } label: {
                             Text(T("stackitem.price.choose", Money.format(middle, currency: currency)))
-                                .font(theme.font(.subheadline, weight: .semibold))
+                                .font(theme.font(.body, weight: .semibold))
                                 .multilineTextAlignment(.center)
-                                .frame(maxWidth: .infinity)
+                                .frame(maxWidth: .infinity, minHeight: 32)
                         }
                         .buttonStyle(.bordered)
                         .tint(theme.accent)
                     }
-                    HStack(spacing: 10) {
+                    HStack(spacing: 8) {
                         TextField(T("stackitem.price.own"), text: $priceText)
                             .keyboardType(.decimalPad)
                             .font(theme.font(.body, weight: .semibold))
                             .focused($priceFocused)
                             // Dasselbe ruhige Feld wie im Ergebnis, ohne Rahmen.
-                            .padding(.horizontal, 12).padding(.vertical, 9)
-                            .background(Color.secondary.opacity(0.08), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                            .padding(.horizontal, 12).padding(.vertical, 12)
+                            .background(Color.secondary.opacity(0.08), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                             .accessibilityLabel(T("stackitem.price.own"))
                         Text(Selling.symbol(for: currency)).font(theme.font(.body)).foregroundStyle(.secondary)
-                        Button(T("stackitem.price.apply")) {
+                        TextButton(T("stackitem.price.apply")) {
                             if let value = Selling.parsePrice(priceText) { setPrice(value, origin: .own) }
                         }
-                        .font(theme.font(.subheadline, weight: .semibold)).tint(theme.accent)
                         .disabled(Selling.parsePrice(priceText) == nil)
                     }
-                    Text(T("stackitem.price.optional", platform.name)).font(theme.font(.caption)).foregroundStyle(.secondary)
+                    Text(T("stackitem.price.optional", platform.name)).font(theme.font(.footnote)).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -581,11 +620,11 @@ struct StackItemView: View {
         let gaps = current?.gaps ?? []
         // W-13: übergeben, Preis nicht mehr offen, aber der gewählten Plattform fehlt noch eine Pflichtangabe.
         let waiting = item.listingReadyAt != nil && !(showPrice && Selling.priceUnconfirmed(item)) && !gaps.isEmpty
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 8) {
             // W-13: Was der Plattform fehlt, wird vor der Übergabe benannt und nicht erfunden.
             if !gaps.isEmpty, !waiting {
                 Label(T("stackitem.gap.before", platform.name, Selling.gapText(gaps)), systemImage: "exclamationmark.circle")
-                    .font(theme.font(.caption)).foregroundStyle(Color.openText)
+                    .font(theme.font(.footnote)).foregroundStyle(Color.openText)
                     .fixedSize(horizontal: false, vertical: true)
             }
             // W-A9: Gibt es ein freigestelltes Bild, wählt der Verkäufer, welches Foto übergeben wird. Das Original bleibt immer.
@@ -603,13 +642,13 @@ struct StackItemView: View {
             let flaws = Selling.flawsText(analysis)
             if !flaws.isEmpty {
                 Text(T("handover.flawPhoto", flaws, platform.name))
-                    .font(theme.font(.caption)).foregroundStyle(.secondary)
+                    .font(theme.font(.footnote)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             // Der Knopf direkt darunter bestätigt genau das, was hier steht (sichere Angaben, Zustand mit Mängeln).
             if !ready {
                 Text(T("result.handover.summary", Selling.bulkSummary(analysis)))
-                    .font(theme.font(.caption)).foregroundStyle(.secondary)
+                    .font(theme.font(.footnote)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Button {
@@ -626,27 +665,25 @@ struct StackItemView: View {
             // „Ist online“ setzt nur der Verkäufer selbst, nie die App nach dem Teilen.
             if item.listingReadyAt != nil {
                 Card(padding: 16) {
-                    VStack(alignment: .leading, spacing: 10) {
+                    VStack(alignment: .leading, spacing: 8) {
                         if !waiting {
-                            Text(T("online.title")).font(theme.font(.subheadline, weight: .semibold))
-                            Text(T("stackitem.online.body", platform.name)).font(theme.font(.caption)).foregroundStyle(.secondary)
+                            Text(T("online.title")).font(theme.font(.body, weight: .semibold))
+                            Text(T("stackitem.online.body", platform.name)).font(theme.font(.footnote)).foregroundStyle(.secondary)
                                 .fixedSize(horizontal: false, vertical: true)
                         } else {
                             // W-13: In Wiederwert fertig, die Übergabe aber noch nicht vollständig.
-                            Text(T("stackitem.atPlatform.title")).font(theme.font(.subheadline, weight: .semibold))
+                            Text(T("stackitem.atPlatform.title")).font(theme.font(.body, weight: .semibold))
                             Text(T("stackitem.atPlatform.body", platform.name, Selling.gapText(gaps)))
-                                .font(theme.font(.caption, weight: .semibold)).foregroundStyle(Color.openText)
+                                .font(theme.font(.footnote)).foregroundStyle(Color.openText)
                                 .fixedSize(horizontal: false, vertical: true)
-                            Text(T("stackitem.online.body", platform.name)).font(theme.font(.caption)).foregroundStyle(.secondary)
+                            Text(T("stackitem.online.body", platform.name)).font(theme.font(.footnote)).foregroundStyle(.secondary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
-                        Button {
+                        // Schlichter Textknopf: Die eine Akzent-Taste dieser Ansicht bleibt „Inserat teilen“.
+                        TextButton(T("online.yes"), systemImage: "megaphone") {
                             item.marketplace = platform.rawValue
                             markOnline(item, context: context)
-                        } label: {
-                            Label(T("online.yes"), systemImage: "megaphone.fill")
                         }
-                        .buttonStyle(.secondary)
                     }
                 }
             }
@@ -706,10 +743,10 @@ struct HandoverSteps: View {
 
     var body: some View {
         Card(padding: 16) {
-            VStack(alignment: .leading, spacing: 10) {
-                Text(T("steps.title", platform.name)).font(theme.font(.subheadline, weight: .semibold))
+            VStack(alignment: .leading, spacing: 8) {
+                Text(T("steps.title", platform.name)).font(theme.font(.body, weight: .semibold))
                     .fixedSize(horizontal: false, vertical: true)
-                Text(T(enabled ? "steps.body" : "steps.locked")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                Text(T(enabled ? "steps.body" : "steps.locked")).font(theme.font(.footnote)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 step("title", label: T("steps.copyTitle"), systemImage: "textformat") {
                     HandoverClipboard.copy(title, owner: owner)
@@ -785,24 +822,40 @@ struct NextUpCard: View {
     @Environment(CoreServices.self) private var core
     @Query(sort: \ClosetItem.createdAt, order: .reverse) private var items: [ClosetItem]
     let current: ClosetItem
+    /// Eigene Karte mit der Überschrift „Als Nächstes“. `false`: nur die Zeilen, für eine Gruppe des Aufrufers.
+    var framed = true
 
     var body: some View {
-        VStack(spacing: 10) {
-            if let next = Selling.nextOpen(items, after: current, showPrice: showPrice) {
-                NavigationLink { StackItemView(item: next).id(next.id) } label: {
-                    Label(T("stack.nextOpen"), systemImage: "arrow.right.circle")
+        if framed {
+            Card(padding: 16) {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(T("stack.nextUp")).font(.system(.footnote)).foregroundStyle(.secondary)
+                        .accessibilityAddTraits(.isHeader)
+                    rows
                 }
-                .buttonStyle(.secondary)
-                .accessibilityHint(Selling.safeTitle(of: next))
             }
-            Button {
-                // Derselbe Weg wie der Mittelknopf der Menüleiste: Die Kamera öffnet sich über der aktuellen Ansicht.
-                core.wantsImmediateScan = true
-            } label: {
-                Label(T("stack.keepScanning"), systemImage: "camera.fill")
-            }
-            .buttonStyle(.secondary)
+        } else {
+            rows
         }
+    }
+
+    /// Ruhige Zeilen statt heller Tasten (Leitfaden Frage 14).
+    @ViewBuilder
+    private var rows: some View {
+        if let next = Selling.nextOpen(items, after: current, showPrice: showPrice) {
+            NavigationLink { StackItemView(item: next).id(next.id) } label: {
+                QuietRowLabel(title: T("stack.nextOpen"), systemImage: "arrow.right.circle")
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(Selling.safeTitle(of: next))
+        }
+        Button {
+            // Derselbe Weg wie der Mittelknopf der Menüleiste: Die Kamera öffnet sich über der aktuellen Ansicht.
+            core.wantsImmediateScan = true
+        } label: {
+            QuietRowLabel(title: T("stack.keepScanning"), systemImage: "camera")
+        }
+        .buttonStyle(.plain)
     }
 }
 

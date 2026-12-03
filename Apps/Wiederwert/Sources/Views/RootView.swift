@@ -66,6 +66,7 @@ struct RootView: View {
                     // An der Grenze keine Neubewertung mehr (sie ist eine weitere Auswertung).
                     canReanalyze: scan.canReanalyze && FairCap.start(core) == .allowed,
                     onCorrect: scan.reanalyze,
+                    captureID: scan.captureID,
                     onDone: { saved in
                         if saved { tab = "home" }
                         scan.close()
@@ -87,6 +88,10 @@ struct RootView: View {
                 )
             }
         }
+        // „Noch einmal so ein Teil“ gilt für eine Runde: Mit dem Schließen der Kamera endet die Vorlage.
+        .onChange(of: showScan) { _, open in
+            if !open { RepeatStore.pending = nil }
+        }
         .reviewPrompt(core: core, isBusy: showScan || showBargain)
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
             guard wants else { return }
@@ -101,6 +106,7 @@ struct RootView: View {
     private func openScan(bargain: Bool = false) {
         let start: AnalysisStart = FairCap.start(core)
         guard start == .allowed else {
+            RepeatStore.pending = nil
             capReached = start
             return
         }
@@ -136,7 +142,8 @@ struct CapReachedSheet: View {
                     .foregroundStyle(.secondary)
                     .accessibilityHidden(true)
                 Text(T("cap.title"))
-                    .font(theme.font(.headline, weight: .semibold))
+                    .font(theme.heading(.largeTitle))
+                    .fixedSize(horizontal: false, vertical: true)
                 Text(FairCap.reachedText(start))
                     .font(theme.font(.body))
                     .fixedSize(horizontal: false, vertical: true)
@@ -150,7 +157,7 @@ struct CapReachedSheet: View {
                 .buttonStyle(.primary)
                 Spacer(minLength: 0)
             }
-            .padding(20)
+            .padding(16)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(T("common.close")) { dismiss() }

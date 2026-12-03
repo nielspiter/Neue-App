@@ -31,8 +31,8 @@ struct ListingCheckCard: View {
     private var selection: ShippingSelection { shipping?.wrappedValue ?? ShippingSelection() }
 
     var body: some View {
-        Card(padding: 18) {
-            VStack(alignment: .leading, spacing: 14) {
+        Card(padding: 16) {
+            VStack(alignment: .leading, spacing: 12) {
                 // Astra 4, E4: zuerst der Text, den man einstellt; die Prüfung der Angaben folgt darunter.
                 ListingDraftSection(
                     analysis: analysis,
@@ -52,14 +52,14 @@ struct ListingCheckCard: View {
                         // Offen bleibt offen (Nr. 37): nur die Spanne, die Zahl steht allein auf dem Knopf, der sie bestätigt.
                         VStack(alignment: .leading, spacing: 8) {
                             Label(T("check.price.orientation", Selling.orientationRangeText(analysis) ?? ""), systemImage: "exclamationmark.circle")
-                                .font(theme.font(.footnote, weight: .semibold)).foregroundStyle(Color.openText)
+                                .font(theme.font(.footnote)).foregroundStyle(Color.openText)
                                 .fixedSize(horizontal: false, vertical: true)
                             if let onConfirmPrice {
                                 Button(action: onConfirmPrice) {
                                     Text(T("price.step.useMid", Money.format(price, currency: analysis.price.normalized.currency)))
-                                        .font(theme.font(.subheadline, weight: .semibold))
+                                        .font(theme.font(.body, weight: .semibold))
                                         .lineLimit(2).multilineTextAlignment(.center)
-                                        .frame(maxWidth: .infinity)
+                                        .frame(maxWidth: .infinity, minHeight: 32)
                                 }
                                 .buttonStyle(.bordered)
                                 .tint(theme.accent)
@@ -75,7 +75,7 @@ struct ListingCheckCard: View {
                     }
                 } else if priceHint {
                     Label(T("check.priceHint"), systemImage: "eurosign.circle")
-                        .font(theme.font(.caption)).foregroundStyle(.secondary)
+                        .font(theme.font(.footnote)).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if let shipping {
@@ -101,13 +101,13 @@ struct KeepLinesView: View {
             VStack(alignment: .leading, spacing: 4) {
                 ForEach(lines) { line in
                     Text(line.platform.name + ": " + line.text)
-                        .font(theme.font(.footnote, weight: line.platform == platform ? .semibold : .regular))
+                        .font(theme.font(.footnote))
                         .foregroundStyle(line.platform == platform ? Color.primary : Color.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if let calculation = PriceStep.calculation(decision, platform: platform, selection: selection, currency: currency) {
                     Text(calculation)
-                        .font(theme.font(.caption)).foregroundStyle(.secondary)
+                        .font(theme.font(.footnote)).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -136,9 +136,9 @@ struct ListingDraftSection: View {
     private var allConfirmed: Bool { Selling.requiredFacts(analysis).allSatisfy { confirmed.contains($0.id) } }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 12) {
             Label(T("plan.listing"), systemImage: "doc.text")
-                .font(theme.heading(.headline))
+                .font(theme.font(.body, weight: .semibold))
             Picker(T("check.platform"), selection: $platform) {
                 ForEach(ListingPlatform.allCases) { Text($0.name).tag($0) }
             }
@@ -148,7 +148,7 @@ struct ListingDraftSection: View {
             copyBlock(label: T("plan.listing.title"), key: platform.rawValue + ".title", draft: draft.title, isTitle: true)
             copyBlock(label: T("plan.listing.text"), key: platform.rawValue + ".text", draft: draft.text, isTitle: false)
             if let copied {
-                Text(copied).font(theme.font(.footnote, weight: .semibold)).foregroundStyle(theme.accent)
+                Text(copied).font(theme.font(.footnote)).foregroundStyle(theme.accent)
             }
         }
     }
@@ -156,16 +156,17 @@ struct ListingDraftSection: View {
     private func copyBlock(label: String, key: String, draft: String, isTitle: Bool) -> some View {
         let text = edits[key] ?? draft
         let isEditing = editing == key
-        return VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 14) {
-                Text(label).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
+        return VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 12) {
+                Text(label).font(theme.font(.footnote)).foregroundStyle(.secondary)
                 Spacer()
                 Button {
                     Haptics.tick()
                     if isEditing { editing = nil } else { editing = key; if edits[key] == nil { edits[key] = draft } }
                 } label: {
                     Label(isEditing ? T("check.done") : T("check.edit"), systemImage: isEditing ? "checkmark" : "pencil")
-                        .font(theme.font(.caption, weight: .semibold))
+                        .font(theme.font(.footnote))
+                        .tapTarget()
                 }
                 .tint(theme.accent)
                 // VoiceOver: „Titel: Ändern“ statt zweimal nur „Ändern“.
@@ -181,7 +182,8 @@ struct ListingDraftSection: View {
                     }
                 } label: {
                     Label(T("plan.copy"), systemImage: "doc.on.doc")
-                        .font(theme.font(.caption, weight: .semibold))
+                        .font(theme.font(.footnote))
+                        .tapTarget()
                 }
                 .tint(theme.accent)
                 .disabled(!allConfirmed)
@@ -189,12 +191,12 @@ struct ListingDraftSection: View {
             }
             if isEditing {
                 TextEditor(text: Binding(get: { edits[key] ?? draft }, set: { edits[key] = $0 }))
-                    .font(theme.font(.subheadline))
+                    .font(theme.font(.body))
                     .accessibilityLabel(label)
                     .frame(minHeight: isTitle ? 60 : 160)
                     .scrollContentBackground(.hidden)
                     .padding(8)
-                    .background(Color.secondary.opacity(0.08), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .background(Color.secondary.opacity(0.08), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             } else if isTitle {
                 Text(text)
                     .font(theme.font(.body, weight: .semibold))
@@ -202,14 +204,15 @@ struct ListingDraftSection: View {
             } else {
                 // Die ersten drei Zeilen reichen als Blick aufs Inserat; der ganze Text auf Wunsch.
                 Text(text)
-                    .font(theme.font(.subheadline))
+                    .font(theme.font(.body))
                     .lineLimit(showAll ? nil : 3)
                     .fixedSize(horizontal: false, vertical: true)
                 Button {
                     showAll.toggle()
                 } label: {
                     Text(T(showAll ? "draft.less" : "draft.more"))
-                        .font(theme.font(.caption, weight: .semibold))
+                        .font(theme.font(.footnote))
+                        .tapTarget(alignment: .leading)
                 }
                 .tint(theme.accent)
             }
@@ -238,27 +241,27 @@ struct FactsCheckSection: View {
     private var infos: [CheckedFact] { facts.filter(\.isInfo) }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 12) {
             Label(T("check.title.short"), systemImage: "checklist")
-                .font(theme.heading(.headline))
+                .font(theme.font(.body, weight: .semibold))
             ForEach(visible) { fact in
                 toggleRow(fact)
             }
             if !proofs.isEmpty {
                 DisclosureGroup(isExpanded: $proofsOpen) {
-                    VStack(alignment: .leading, spacing: 14) {
+                    VStack(alignment: .leading, spacing: 12) {
                         ForEach(proofs) { fact in
                             toggleRow(fact)
                         }
                     }
-                    .padding(.top, 10)
+                    .padding(.top, 8)
                 } label: {
-                    HStack(alignment: .top, spacing: 10) {
+                    HStack(alignment: .top, spacing: 8) {
                         Image(systemName: proofs.allSatisfy { confirmed.contains($0.id) } ? "checkmark.circle.fill" : "circle")
                             .font(.title3)
                             .foregroundStyle(proofs.allSatisfy { confirmed.contains($0.id) } ? Color.green : Color.secondary)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(T("check.proofs")).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(T("check.proofs")).font(theme.font(.footnote)).foregroundStyle(.secondary)
                             Text(proofs.map(\.value).joined(separator: " · "))
                                 .font(theme.font(.body)).foregroundStyle(Color.primary)
                                 .multilineTextAlignment(.leading)
@@ -271,21 +274,22 @@ struct FactsCheckSection: View {
             if !infos.isEmpty {
                 // Fehlendes (z. B. Material) als kurze Nebenzeile: nichts zu bestätigen, kommt nicht ins Inserat.
                 Text(infos.map(\.value).joined(separator: " · "))
-                    .font(theme.font(.caption)).foregroundStyle(.secondary)
+                    .font(theme.font(.footnote)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if let missingTitle {
                 Button(action: onChange) {
-                    HStack(alignment: .top, spacing: 10) {
+                    HStack(alignment: .top, spacing: 8) {
                         Image(systemName: "plus.circle").font(.title3).foregroundStyle(theme.accent)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(missingTitle).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(missingTitle).font(theme.font(.footnote)).foregroundStyle(.secondary)
                             Text(T("check.missing.tap")).font(theme.font(.body)).foregroundStyle(theme.accent)
                                 .multilineTextAlignment(.leading)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         Spacer(minLength: 0)
                     }
+                    .frame(minHeight: PremiumMetrics.tapTarget)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -296,11 +300,12 @@ struct FactsCheckSection: View {
                     onChange()
                 } label: {
                     Label(T("check.change"), systemImage: "pencil")
-                        .font(theme.font(.subheadline, weight: .semibold))
+                        .font(theme.font(.body, weight: .semibold))
+                        .tapTarget(alignment: .leading)
                 }
                 .tint(theme.accent)
             }
-            Text(T("check.body.short")).font(theme.font(.caption)).foregroundStyle(.secondary)
+            Text(T("check.body.short")).font(theme.font(.footnote)).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -311,27 +316,28 @@ struct FactsCheckSection: View {
             Haptics.tick()
             if isOn { confirmed.remove(fact.id) } else { confirmed.insert(fact.id) }
         } label: {
-            HStack(alignment: .top, spacing: 10) {
+            HStack(alignment: .top, spacing: 8) {
                 Image(systemName: isOn ? "checkmark.circle.fill" : "circle")
                     .font(.title3)
                     .foregroundStyle(isOn ? Color.green : Color.secondary)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(fact.label).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(fact.label).font(theme.font(.footnote)).foregroundStyle(.secondary)
                     Text(fact.value).font(theme.font(.body)).multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
                     if let hint = fact.hint {
-                        Text(hint).font(theme.font(.caption)).foregroundStyle(.secondary)
+                        Text(hint).font(theme.font(.footnote)).foregroundStyle(.secondary)
                             .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     if fact.isUnsure && !isOn {
-                        Text(T("check.unsure")).font(theme.font(.caption, weight: .semibold)).foregroundStyle(Color.openText)
+                        Text(T("check.unsure")).font(theme.font(.footnote)).foregroundStyle(Color.openText)
                             .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 Spacer(minLength: 0)
             }
+            .frame(minHeight: PremiumMetrics.tapTarget)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

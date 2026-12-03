@@ -108,6 +108,20 @@ enum TaskShots {
     /// So früh, damit keine Ansicht ein Teil öffnet, das gleich darauf gelöscht wird.
     nonisolated static func prepareStart() {
         let defaults = UserDefaults.standard
+        // Belegbilder der leeren Zustände (`-shotEmpty YES`, ohne `-seedDemo`; Leitfaden Frage 25): Bestand und gemerkte
+        // Prüfungen leeren, damit Stapel, „Angebot prüfen“ und Einnahmen so aussehen wie beim ersten Start.
+        // Der Merker sorgt dafür, dass die nächste Aufnahme mit Beispielbestand wieder sauber beginnt.
+        if defaults.bool(forKey: "shotEmpty"), !defaults.bool(forKey: "seedDemo") {
+            if let container = try? ModelContainer(for: ClosetItem.self) {
+                let context = ModelContext(container)
+                let all: [ClosetItem] = (try? context.fetch(FetchDescriptor<ClosetItem>())) ?? []
+                for item in all { context.delete(item) }
+                try? context.save()
+            }
+            defaults.removeObject(forKey: Selling.bargainHistoryKey)
+            defaults.set(true, forKey: taskShotDirtyKey)
+            return
+        }
         guard defaults.bool(forKey: "seedDemo") else { return }
         let wanted: TaskScene? = TaskScene.named(sceneName)
         guard wanted != nil || defaults.bool(forKey: taskShotDirtyKey) else { return }

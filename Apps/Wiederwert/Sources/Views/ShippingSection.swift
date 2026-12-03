@@ -17,7 +17,7 @@ struct ShippingSection: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
                 Label(T("parcel.title"), systemImage: "shippingbox")
-                    .font(theme.font(.footnote, weight: .semibold))
+                    .font(theme.font(.footnote))
                 Spacer(minLength: 0)
                 Menu {
                     ForEach(ParcelSize.choices) { size in
@@ -37,7 +37,8 @@ struct ShippingSection: View {
                         Text(selection.size == .unset ? T("parcel.choose") : selection.size.title)
                         Image(systemName: "chevron.up.chevron.down").font(.caption2)
                     }
-                    .font(theme.font(.footnote, weight: .semibold))
+                    .font(theme.font(.footnote))
+                    .tapTarget(alignment: .trailing)
                 }
                 .tint(theme.accent)
                 .accessibilityLabel(T("parcel.title"))
@@ -47,18 +48,16 @@ struct ShippingSection: View {
                 if suggestion != .unset {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
                         Text(T("parcel.suggestion", suggestion.title))
-                            .font(theme.font(.caption)).foregroundStyle(.secondary)
+                            .font(theme.font(.footnote)).foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                         Spacer(minLength: 0)
-                        Button(T("parcel.suggestion.take")) {
+                        TextButton(T("parcel.suggestion.take"), strong: false) {
                             Haptics.tick()
                             selection.size = suggestion
                         }
-                        .font(theme.font(.caption, weight: .semibold))
-                        .tint(theme.accent)
                     }
                 } else {
-                    Text(T("parcel.unset.hint")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                    Text(T("parcel.unset.hint")).font(theme.font(.footnote)).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -83,11 +82,11 @@ struct ShippingNotes: View {
         let plan = Selling.shippingPlan(selection, platform: platform)
         VStack(alignment: .leading, spacing: 8) {
             if let note = Selling.shippingNote(plan, platform: platform) {
-                Text(note).font(theme.font(.caption)).foregroundStyle(.secondary)
+                Text(note).font(theme.font(.footnote)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if plan.postage != nil, let hermes = Selling.hermesNote(for: selection.size) {
-                Text(hermes).font(theme.font(.caption2)).foregroundStyle(.secondary)
+                Text(hermes).font(theme.font(.footnote)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }

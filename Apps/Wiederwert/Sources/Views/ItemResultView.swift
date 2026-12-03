@@ -25,6 +25,8 @@ struct ItemResultView: View {
     /// Noch erlaubte Neubewertungen mit geänderten Angaben (Kern: `ScanResult.reanalyze`).
     var canReanalyze: Bool = false
     var onCorrect: ([String: String]) -> Void = { _ in }
+    /// Kennung der Aufnahme aus dem Kern (`ScanResult.captureID`): bleibt bei einer Neubewertung derselben Fotos gleich.
+    var captureID: UUID? = nil
     /// Schließen; `true`, wenn das Teil gespeichert wurde.
     let onDone: (Bool) -> Void
 
@@ -34,6 +36,15 @@ struct ItemResultView: View {
     @State private var showCorrection = false
     /// Schließen vor dem Ablegen: nachfragen, statt eine schon gezählte Bewertung stillschweigend zu verwerfen.
     @State private var confirmClose = false
+    /// Stand vor dem Ablegen: Den stellt „Rückgängig“ wieder her (Leitfaden Frage 5).
+    @State private var beforeHandover: HandoverSnapshot?
+    /// Gerade rückgängig gemacht: Eine Zeile sagt, was geschehen ist.
+    @State private var undone = false
+    /// Beim Verlassen der App im Stapel gesichert (Leitfaden Frage 8): Eine Zeile sagt das.
+    @State private var autoSaved = false
+    /// „Noch einmal so ein Teil“ (Leitfaden Frage 10): Vorlage, deren Plattform und Versand hier vorbelegt wurden.
+    @State private var template: RepeatTemplate?
+    @State private var templateChecked = false
     /// Grobe Preis-Orientierung zeigen (abschaltbar: dann nur das geprüfte Inserat, Übergabe ohne Preis).
     @AppStorage(Selling.showPriceKey) private var showPrice = true
     @AppStorage(Selling.lastPlatformKey) private var lastPlatform = ""
@@ -150,9 +161,9 @@ struct ItemResultView: View {
             Spacer()
             Image(uiImage: image).resizable().scaledToFill()
                 .accessibilityHidden(true)
-                .frame(width: 150, height: 190)
+                .frame(width: 152, height: 152 * ItemPhoto.aspect)
                 .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
-            Text(T("result.none.title")).font(theme.heading(.title2)).multilineTextAlignment(.center)
+            Text(T("result.none.title")).font(theme.heading(.largeTitle)).multilineTextAlignment(.center)
             Text(analysis.note.isEmpty ? T("result.none.body") : analysis.note)
                 .font(theme.font(.body)).foregroundStyle(.secondary).multilineTextAlignment(.center)
             Text(T("result.none.free")).font(theme.font(.footnote)).foregroundStyle(.secondary)
@@ -160,17 +171,24 @@ struct ItemResultView: View {
             Spacer()
             Button(T("result.none.retake"), action: onRetake).buttonStyle(.primary)
         }
-        .padding(28)
+        .padding(24)
     }
 
     private var content: some View {
         ScrollViewReader { reader in
         ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading, spacing: 16) {
                 // Astra 4, E4: Foto und Name → Plattformreiter → Titel und erste Zeilen → offene Pflichtfrage → Preis → Rest.
                 header
+                if let template {
+                    Label(template.note, systemImage: "plus.square.on.square")
+                        .font(theme.font(.footnote)).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
                 if handedOver { openPlatformCard }
-                Card(padding: 18) {
+                if undone { undoneNote }
+                if autoSaved, !handedOver { autoSavedNote }
+                Card(padding: 16) {
                     ListingDraftSection(
                         analysis: current,
                         price: listingPrice,
@@ -189,7 +207,7 @@ struct ItemResultView: View {
                 .id("listing")
                 if sizeQuestionOpen { sizeQuestion.id("question") }
                 if showPrice { priceStep.id("price") }
-                Card(padding: 18) {
+                Card(padding: 16) {
                     FactsCheckSection(
                         analysis: current,
                         canCorrect: canReanalyze,
@@ -200,7 +218,7 @@ struct ItemResultView: View {
                 }
                 .id("facts")
                 if !shippingInPriceStep {
-                    Card(padding: 18) {
+                    Card(padding: 16) {
                         ShippingSection(selection: $shipping, suggestion: parcelSuggestion, platform: platform)
                     }
                 }
@@ -212,15 +230,15 @@ struct ItemResultView: View {
                     Button(action: onRetake) {
                         HStack(spacing: 12) {
                             Image(systemName: "viewfinder").font(.title3).foregroundStyle(.orange)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(T("result.closeUp.title")).font(theme.font(.subheadline, weight: .semibold))
-                                Text(T("result.closeUp.body")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(T("result.closeUp.title")).font(theme.font(.body, weight: .semibold))
+                                Text(T("result.closeUp.body")).font(theme.font(.footnote)).foregroundStyle(.secondary)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                             Spacer(minLength: 0)
                             Image(systemName: "camera.fill").font(.footnote.weight(.bold)).foregroundStyle(theme.accent)
                         }
-                        .padding(14)
+                        .padding(16)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .background(Color.orange.opacity(0.08), in: RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
                     }
@@ -233,7 +251,7 @@ struct ItemResultView: View {
                         .font(theme.font(.footnote)).foregroundStyle(.secondary)
                 }
                 if isDemo { DemoPill() }
-                Text(T("result.disclaimer")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                Text(T("result.disclaimer")).font(theme.font(.footnote)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 // Bei sehr großer Schrift stehen die Hinweise zum Knopf hier ungekürzt, damit die feste Leiste klein bleibt (W-A17).
                 if !handedOver, dynamicTypeSize.isAccessibilitySize { handoverNotes(compact: false) }
@@ -244,16 +262,16 @@ struct ItemResultView: View {
                         onRetake()
                     } label: {
                         Label(T("result.next"), systemImage: "camera")
-                            .font(theme.font(.subheadline, weight: .semibold))
-                            .frame(maxWidth: .infinity)
+                            .font(theme.font(.body, weight: .semibold))
+                            .frame(maxWidth: .infinity, minHeight: 32)
                     }
                     .buttonStyle(.bordered)
                     .tint(theme.accent)
                 }
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, 16)
             // Genug Luft, damit die letzte Karte ganz über der festen Leiste stehen kann (Design-Prüfung Punkt 2).
-            .padding(.bottom, 32)
+            .padding(.bottom, 24)
         }
         .onAppear {
             let defaults = UserDefaults.standard
@@ -308,7 +326,7 @@ struct ItemResultView: View {
         .safeAreaInset(edge: .bottom) {
             // Beim Tippen von Preis oder Größe verdeckt der feste Knopf nichts (Urteil 3, Punkt 7).
             if !priceFocused && !sizeFocused {
-            VStack(spacing: 6) {
+            VStack(spacing: 8) {
                 if handedOver {
                     // Übergeben: sofort das nächste Teil (Stapel).
                     Button {
@@ -330,8 +348,8 @@ struct ItemResultView: View {
                     .buttonStyle(.primary)
                 }
             }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 10)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
             .frame(maxWidth: .infinity)
             // Deckend mit feiner Trennlinie: kein Text scheint durch die Leiste (Design-Prüfung Punkt 2).
             .background(Color(uiColor: .systemBackground).ignoresSafeArea(edges: .bottom))
@@ -342,6 +360,17 @@ struct ItemResultView: View {
             platform = Selling.preselectedPlatform(lastUsed: lastPlatform, recommended: analysis.bestMarket)
             // Nur für Belegbilder (`-shotPlatform kleinanzeigen`): Plattform zeigen, ohne die zuletzt genutzte zu überschreiben.
             if let shot = UserDefaults.standard.string(forKey: "shotPlatform").flatMap(ListingPlatform.init(rawValue:)) { platform = shot }
+            // Leitfaden Frage 10: Plattform, Versand und Tempo des Vorbilds vorbelegen (einmal, alles bleibt änderbar).
+            if !templateChecked {
+                templateChecked = true
+                if let wanted = RepeatStore.pending, analysis.isUsable {
+                    platform = wanted.platform
+                    shipping = wanted.shipping(current: shipping)
+                    strategy = wanted.strategy
+                    template = wanted
+                }
+                dropStaleAutoSave()
+            }
             // W-12: Liegt noch ein Text des vorigen Teils in der Zwischenablage, wird sie geleert.
             HandoverClipboard.enter(owner: clipboardOwner)
         }
@@ -361,6 +390,17 @@ struct ItemResultView: View {
         }
         .onChange(of: scenePhase) { _, phase in
             if phase == .background, handedOver { leftAfterHandover = true }
+            // Leitfaden Frage 8: Verlässt der Verkäufer die App mit einem brauchbaren, noch nicht abgelegten Ergebnis,
+            // wird es im Stapel gesichert (Stand „Angaben prüfen“). So geht es nicht verloren, wenn das iPhone die App beendet.
+            if phase == .background,
+               ResultClose.shouldKeepOnBackground(usable: analysis.isUsable, isDemo: isDemo, saved: savedItem != nil,
+                                                  storable: Selling.mayStore(current), undone: undone) {
+                saveOnly()
+                if let savedItem {
+                    autoSaved = true
+                    ResultDrafts.noteAutoSaved(capture: captureID, item: savedItem.id)
+                }
+            }
             if phase == .active, leftAfterHandover, let savedItem, savedItem.stage < .listed {
                 leftAfterHandover = false
                 askOnline = true
@@ -414,14 +454,14 @@ struct ItemResultView: View {
         if !gaps.isEmpty {
             // In der festen Leiste die kurze Fassung, damit sie niedrig bleibt; ungekürzt derselbe Satz wie im Stapel.
             Text(T(compact ? "result.gap.short" : "stackitem.gap.before", platform.name, Selling.gapText(gaps)))
-                .font(theme.font(.caption)).foregroundStyle(Color.openText)
+                .font(theme.font(.footnote)).foregroundStyle(Color.openText)
                 .lineLimit(compact ? 2 : nil).minimumScaleFactor(compact ? 0.85 : 1)
                 .multilineTextAlignment(compact ? .center : .leading)
                 .fixedSize(horizontal: false, vertical: !compact)
         }
         if !requiredConfirmed {
             Text(T("result.handover.summary", handoverSummary))
-                .font(theme.font(.caption)).foregroundStyle(.secondary)
+                .font(theme.font(.footnote)).foregroundStyle(.secondary)
                 .lineLimit(compact ? 3 : nil)
                 .multilineTextAlignment(compact ? .center : .leading)
                 .fixedSize(horizontal: false, vertical: !compact)
@@ -430,30 +470,34 @@ struct ItemResultView: View {
 
     /// Nach der Übergabe: zur Plattform wechseln, falls das Teilen-Menü nicht alles übernimmt. Der Knopf sagt, was folgt (W-A18).
     private var openPlatformCard: some View {
-        Card(padding: 14) {
-            VStack(alignment: .leading, spacing: 6) {
+        Card(padding: 16) {
+            VStack(alignment: .leading, spacing: 8) {
                 // Lehre aus GainPlate: Jede Aktion bestätigt mit dem konkreten Ergebnis und nennt den nächsten Schritt.
-                Label(T("result.handedOver.done"), systemImage: "checkmark.circle")
-                    .font(theme.font(.subheadline, weight: .semibold))
-                    .fixedSize(horizontal: false, vertical: true)
+                // Signatur-Moment (Leitfaden Frage 23): Das Foto wandert als kleine Karte auf den Stapel.
+                HStack(alignment: .center, spacing: 12) {
+                    StackDropMark(image: listingImage)
+                    VStack(alignment: .leading, spacing: 0) {
+                        Label(T("result.handedOver.done"), systemImage: "checkmark.circle")
+                            .font(theme.font(.body, weight: .semibold))
+                            .fixedSize(horizontal: false, vertical: true)
+                        // Leitfaden Frage 5: genau dieses Teil wieder aus dem Stapel nehmen.
+                        if let savedItem, ResultUndo.allowed(stage: savedItem.stage) {
+                            TextButton(T("result.undo"), systemImage: "arrow.uturn.backward", strong: false) { undoHandover() }
+                                .accessibilityHint(T("result.undo.hint"))
+                        }
+                    }
+                    Spacer(minLength: 0)
+                }
                 // Nach einem Plattformwechsel ist der kopierte Text der alten Plattform weg (W-12): Das steht hier,
                 // mit dem Weg, den Text für die neue Plattform zu bekommen.
                 let textCopied = AfterShare.textStillCopied(copiedFor: sharedOwner, current: clipboardOwner)
                 if !textCopied {
                     Text(T("result.open.hint.switched", platform.name))
-                        .font(theme.font(.caption, weight: .semibold)).foregroundStyle(Color.openText)
+                        .font(theme.font(.footnote)).foregroundStyle(Color.openText)
                         .fixedSize(horizontal: false, vertical: true)
-                    Button {
-                        handOver()
-                    } label: {
-                        Label(T("result.handover", platform.name), systemImage: "square.and.arrow.up")
-                            .font(theme.font(.subheadline, weight: .semibold))
-                            .multilineTextAlignment(.leading)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .tint(theme.accent)
+                    TextButton(T("result.handover", platform.name), systemImage: "square.and.arrow.up") { handOver() }
                 }
-                Button {
+                TextButton(T("result.open.platform", platform.name), systemImage: "arrow.up.forward.app") {
                     Task {
                         // Die Plattform öffnet sich nur, wenn das Foto wirklich gesichert ist; sonst sagt die Karte, dass es fehlt.
                         let saved = await Handover.saveToPhotos([listingImage])
@@ -466,41 +510,29 @@ struct ItemResultView: View {
                             photoMissing = true
                         }
                     }
-                } label: {
-                    Label(T("result.open.platform", platform.name), systemImage: "arrow.up.forward.app")
-                        .font(theme.font(.subheadline, weight: .semibold))
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
                 }
-                .tint(theme.accent)
                 if photoMissing {
                     Text(T("result.photo.missing", platform.name))
-                        .font(theme.font(.caption, weight: .semibold)).foregroundStyle(Color.openText)
+                        .font(theme.font(.footnote)).foregroundStyle(Color.openText)
                         .fixedSize(horizontal: false, vertical: true)
-                    Button {
+                    TextButton(T("result.open.withoutPhoto", platform.name), systemImage: "arrow.up.forward.app") {
                         Task { await UIApplication.shared.open(platform.sellURL) }
-                    } label: {
-                        Label(T("result.open.withoutPhoto", platform.name), systemImage: "arrow.up.forward.app")
-                            .font(theme.font(.subheadline, weight: .semibold))
-                            .multilineTextAlignment(.leading)
-                            .fixedSize(horizontal: false, vertical: true)
                     }
-                    .tint(theme.accent)
                 } else {
-                    Text(T(AfterShare.hintKey(textCopied: textCopied), platform.name)).font(theme.font(.caption)).foregroundStyle(.secondary)
+                    Text(T(AfterShare.hintKey(textCopied: textCopied), platform.name)).font(theme.font(.footnote)).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 // W-13: In Wiederwert fertig, aber der Plattform fehlt noch eine Pflichtangabe. Online ist damit nichts.
                 if !gaps.isEmpty {
                     Text(T("stackitem.atPlatform.body", platform.name, Selling.gapText(gaps)))
-                        .font(theme.font(.caption, weight: .semibold)).foregroundStyle(Color.openText)
+                        .font(theme.font(.footnote)).foregroundStyle(Color.openText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 // W-A8: Der Mangel steht im Text; das Foto davon lädt der Verkäufer bei der Plattform selbst hoch.
                 let flaws = Selling.flawsText(current)
                 if !flaws.isEmpty {
                     Text(T("handover.flawPhoto", flaws, platform.name))
-                        .font(theme.font(.caption)).foregroundStyle(.secondary)
+                        .font(theme.font(.footnote)).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -562,6 +594,9 @@ struct ItemResultView: View {
     /// Fester Knopf: zählt als Bestätigung aller sicheren Angaben (der Knopf und die Zeile darüber nennen sie) und öffnet das Teilen-Menü.
     private func handOver() {
         Haptics.success()
+        // Stand vor dem ersten Ablegen merken: „Rückgängig“ stellt ihn wieder her.
+        if !handedOver { beforeHandover = HandoverSnapshot(decision: decision, confirmed: confirmed) }
+        undone = false
         // Ohne gewählten Preis sagt der Knopf „Inserat ohne Preis teilen“: Das ist dann die bewusste Wahl (Herkunft „none“),
         // das Teil hängt nicht in „zu prüfen“. Ein zweites Fenster gibt es nicht.
         if listingPrice == nil { decision = PriceStep.withoutPrice() }
@@ -576,7 +611,10 @@ struct ItemResultView: View {
             applyDecision()
         }
         // W-14: Ohne abgelegtes Teil (unbrauchbare Auswertung) gibt es keine Übergabe.
-        guard savedItem != nil else { return }
+        guard let stored = savedItem else { return }
+        // Bewusst abgelegt: keine bloße Sicherung mehr.
+        ResultDrafts.forget(item: stored.id)
+        autoSaved = false
         let text = Selling.applying(edits, to: Selling.listing(current, for: platform, price: listingPrice, shipping: Selling.shipping, confirmed: confirmed,
             parcelLine: Selling.parcelListingLine(Selling.shippingPlan(shipping, platform: platform), choice: Selling.shipping)), platform: platform)
         // W-12: Teilen-Inhalt und Zwischenablage jedes Mal neu aus diesem Teil, mit Vermerk, wem der Text gehört.
@@ -584,6 +622,56 @@ struct ItemResultView: View {
         sharedOwner = clipboardOwner
         photoMissing = false
         handedOver = true
+    }
+
+    /// Leitfaden Frage 5: „Rückgängig“ nimmt genau dieses Teil wieder aus dem Stapel und stellt die Ansicht auf den Stand
+    /// vor dem Ablegen. Die Auswertung selbst bleibt gezählt (Gratis-Teil und faire Grenze); das sagt die Zeile danach.
+    private func undoHandover() {
+        guard let item = savedItem, ResultUndo.allowed(stage: item.stage) else { return }
+        Haptics.tick()
+        ResultDrafts.forget(item: item.id)
+        savedItem = nil
+        context.delete(item)
+        try? context.save()
+        handedOver = false
+        leftAfterHandover = false
+        askOnline = false
+        shareItems = nil
+        sharedOwner = nil
+        photoMissing = false
+        autoSaved = false
+        if let snapshot = beforeHandover {
+            decision = snapshot.decision
+            confirmed = snapshot.confirmed
+        }
+        beforeHandover = nil
+        undone = true
+        // W-12: Der eben kopierte Text gehörte zum entfernten Teil.
+        HandoverClipboard.enter(owner: clipboardOwner)
+    }
+
+    private var undoneNote: some View {
+        Label(isDemo ? T("result.undo.done") : T("result.undo.done") + " " + T("result.undo.counted"), systemImage: "arrow.uturn.backward")
+            .font(theme.font(.footnote)).foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var autoSavedNote: some View {
+        Label(T("result.autosaved"), systemImage: "square.stack.3d.up")
+            .font(theme.font(.footnote)).foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Dieselbe Aufnahme wurde nach einer Sicherung neu bewertet: Das neue Ergebnis ersetzt die Sicherung, solange der
+    /// Verkäufer an ihr noch nichts getan hat. So entsteht kein zweites Teil.
+    private func dropStaleAutoSave() {
+        guard savedItem == nil, let id = ResultDrafts.autoSavedItem(for: captureID) else { return }
+        ResultDrafts.forget(item: id)
+        let all = (try? context.fetch(FetchDescriptor<ClosetItem>())) ?? []
+        guard let stale = all.first(where: { $0.id == id }),
+              ResultDrafts.replaceable(stage: stale.stage, listingReadyAt: stale.listingReadyAt) else { return }
+        context.delete(stale)
+        try? context.save()
     }
 
     private var header: some View {
@@ -595,7 +683,8 @@ struct ItemResultView: View {
             VStack(spacing: 8) {
                 Image(uiImage: listingImage)
                     .resizable().scaledToFill()
-                    .frame(width: 104, height: 138)
+                    // Leitfaden Frage 19: derselbe Ausschnitt wie in Liste, Fahrplan und Stapel-Karte, hier groß.
+                    .frame(width: StackDrop.photoWidth, height: StackDrop.photoWidth * ItemPhoto.aspect)
                     .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
                     .accessibilityLabel(T(useStudio && studioImage != nil ? "photo.choice.studio" : "photo.choice.original"))
                 // Als Knopf erkennbar und mit einem Wort, das sagt, was passiert (Design-Prüfung Punkt 15).
@@ -603,12 +692,13 @@ struct ItemResultView: View {
                     showStudio = true
                 } label: {
                     Label(T("result.studio"), systemImage: "wand.and.stars")
-                        .font(theme.font(.caption, weight: .semibold))
+                        .font(theme.font(.footnote))
                         .lineLimit(1)
                         .fixedSize(horizontal: true, vertical: false)
+                        // Leitfaden: Tippfläche mindestens 44 hoch (mit dem Rand der Taste).
+                        .frame(minHeight: 32)
                 }
                 .buttonStyle(.bordered)
-                .controlSize(.small)
                 .tint(theme.accent)
                 .accessibilityLabel(T("result.studio.a11y"))
                 if studioImage != nil {
@@ -618,7 +708,7 @@ struct ItemResultView: View {
                         Text(T("photo.choice.studio")).tag(true)
                     }
                     .pickerStyle(.menu)
-                    .font(theme.font(.caption))
+                    .font(theme.font(.footnote))
                     .tint(theme.accent)
                     .onChange(of: useStudio) { _, _ in applyStudio() }
                 }
@@ -634,10 +724,10 @@ struct ItemResultView: View {
             }
             VStack(alignment: .leading, spacing: 8) {
                 if !analysis.item.brand.isEmpty {
-                    HStack(spacing: 6) {
+                    HStack(spacing: 8) {
                         // Leitfaden Abschnitt 7: keine Großbuchstaben als Schmuck, Akzentfarbe nur für die Hauptaktion.
                         Text(analysis.item.brand)
-                            .font(theme.font(.subheadline, weight: .semibold))
+                            .font(theme.font(.body, weight: .semibold))
                             .foregroundStyle(.secondary)
                         if analysis.brandConfidence == "low" {
                             Image(systemName: "questionmark.circle").font(.caption).foregroundStyle(.secondary)
@@ -647,14 +737,14 @@ struct ItemResultView: View {
                 }
                 // Belegregel: Der Name nennt nur Belegtes oder vom Verkäufer Bestätigtes („Lederschuhe“ → „Schuhe“).
                 Text(Selling.safeTitle(current, confirmed: confirmed))
-                    .font(theme.heading(.title2))
+                    .font(theme.font(.body, weight: .semibold))
                     .fixedSize(horizontal: false, vertical: true)
-                FlowLayout(spacing: 6) {
+                FlowLayout(spacing: 8) {
                     ForEach(facts, id: \.self) { Chip($0) }
                 }
             }
         }
-        .padding(.top, 4)
+        .padding(.top, 8)
     }
 
     private var facts: [String] {
@@ -671,36 +761,34 @@ struct ItemResultView: View {
     /// Fehlende Größe direkt unter dem Inserat (Astra 4, E6): eintippen oder bewusst ohne weiter. Keine neue Auswertung.
     /// „Etikett fotografieren“ gibt es hier nicht: Ein weiteres Foto würde eine neue Auswertung auslösen.
     private var sizeQuestion: some View {
-        Card(padding: 18) {
-            VStack(alignment: .leading, spacing: 10) {
+        Card(padding: 16) {
+            VStack(alignment: .leading, spacing: 8) {
                 Label(T("result.labelHint.size"), systemImage: "ruler")
-                    .font(theme.heading(.headline))
+                    .font(theme.font(.body, weight: .semibold))
                 Text(T("check.missing.hint")).font(theme.font(.footnote)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
-                HStack(spacing: 10) {
+                HStack(spacing: 8) {
                     TextField("M, 38, W32/L34", text: $sizeText)
                         .font(theme.font(.body, weight: .semibold))
                         .autocorrectionDisabled()
                         .focused($sizeFocused)
                         .submitLabel(.done)
                         .onSubmit(applySize)
-                        .padding(.horizontal, 12).padding(.vertical, 9)
-                        .background(Color.secondary.opacity(0.08), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .padding(.horizontal, 12).padding(.vertical, 12)
+                        .background(Color.secondary.opacity(0.08), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                         .accessibilityLabel(T("check.size"))
-                    Button(T("size.question.add"), action: applySize)
+                    Button(action: applySize) {
+                        Text(T("size.question.add")).frame(minHeight: 32)
+                    }
                         .buttonStyle(.bordered)
                         .tint(theme.accent)
                         .disabled(sizeText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
-                Button {
+                TextButton(T("size.question.skip")) {
                     Haptics.tick()
                     sizeFocused = false
                     sizeSkipped = true
-                } label: {
-                    Text(T("size.question.skip"))
-                        .font(theme.font(.subheadline, weight: .semibold))
                 }
-                .tint(theme.accent)
             }
         }
     }
@@ -711,7 +799,7 @@ struct ItemResultView: View {
     /// Vor der Wahl steht nur die grobe Spanne als graue Hilfszeile; kein Einzelpreis, kein „Dir bleiben“, keine Summe.
     private var priceStep: some View {
         let currency = current.price.normalized.currency
-        return Card(padding: 18) {
+        return Card(padding: 16) {
             VStack(alignment: .leading, spacing: 12) {
                 if let decision, !PriceStep.isOpen(decision) {
                     chosenPrice(decision, currency: currency)
@@ -729,7 +817,7 @@ struct ItemResultView: View {
         let legacy = decision != nil
         let own = Selling.ownComparables(for: current, in: allItems)
         Label(T(legacy ? "price.step.open" : "price.step.title"), systemImage: legacy ? "exclamationmark.circle" : "tag")
-            .font(theme.heading(.headline))
+            .font(theme.font(.body, weight: .semibold))
             .foregroundStyle(legacy ? Color.openText : Color.primary)
         Text(PriceStep.helperLine(current)).font(theme.font(.footnote)).foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
@@ -742,15 +830,17 @@ struct ItemResultView: View {
             .buttonStyle(.bordered)
             .tint(theme.accent)
         }
-        HStack(spacing: 10) {
+        HStack(spacing: 8) {
             TextField(T("result.ownPrice.placeholder"), text: $ownPriceText)
                 .keyboardType(.decimalPad)
                 .font(theme.font(.body, weight: .semibold))
                 .focused($priceFocused)
-                .padding(.horizontal, 12).padding(.vertical, 9)
-                .background(Color.secondary.opacity(0.08), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-            Button(T("result.ownPrice.take")) {
+                .padding(.horizontal, 12).padding(.vertical, 12)
+                .background(Color.secondary.opacity(0.08), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            Button {
                 if let choice = PriceStep.ownPrice(ownPriceText) { setDecision(choice) }
+            } label: {
+                Text(T("result.ownPrice.take")).frame(minHeight: 32)
             }
             .buttonStyle(.bordered)
             .tint(theme.accent)
@@ -786,16 +876,16 @@ struct ItemResultView: View {
         .buttonStyle(.plain)
         if !own.isEmpty {
             Text(T("result.own", own.map { Money.format($0, currency: currency) }.joined(separator: ", ")))
-                .font(theme.font(.caption)).foregroundStyle(.secondary)
+                .font(theme.font(.footnote)).foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
 
     private func choiceLabel(_ title: String) -> some View {
         Text(title)
-            .font(theme.font(.subheadline, weight: .semibold))
+            .font(theme.font(.body, weight: .semibold))
             .lineLimit(2).multilineTextAlignment(.center)
-            .frame(maxWidth: .infinity)
+            .frame(maxWidth: .infinity, minHeight: 32)
     }
 
     /// Ruhige Zeile für die Möglichkeiten, die keinen Preis setzen („Verkäufe ansehen“, „Ohne Preis weiter“):
@@ -803,7 +893,7 @@ struct ItemResultView: View {
     private func quietChoice(_ title: String, systemImage: String) -> some View {
         HStack(spacing: 8) {
             Text(title)
-                .font(theme.font(.subheadline, weight: .semibold))
+                .font(theme.font(.body, weight: .semibold))
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
@@ -820,12 +910,12 @@ struct ItemResultView: View {
     @ViewBuilder
     private func chosenPrice(_ decision: PriceDecision, currency: String) -> some View {
         HStack(alignment: .firstTextBaseline) {
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: 4) {
                 Text(decision.origin.label).font(theme.font(.footnote)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 if decision.hasPrice {
                     Text(Money.format(decision.askingPrice, currency: currency))
-                        .font(.system(size: 26, weight: .bold, design: theme.fontDesign))
+                        .textRole(.figure)
                         // Leitfaden Stufe B: ein gewöhnlicher Wert steht nie in Akzentfarbe.
                         .foregroundStyle(.primary).monospacedDigit()
                         .lineLimit(1).minimumScaleFactor(0.7)
@@ -835,12 +925,10 @@ struct ItemResultView: View {
                 }
             }
             Spacer(minLength: 8)
-            Button(T("result.ownPrice.change")) {
+            TextButton(T("result.ownPrice.change")) {
                 ownPriceText = decision.hasPrice ? decision.askingPrice.formatted(.number.precision(.fractionLength(0...2))) : ""
                 self.decision = nil
             }
-            .font(theme.font(.subheadline, weight: .semibold))
-            .tint(theme.accent)
         }
         if decision.hasPrice {
             // W-A2: Einstellpreis und Spielraum zum Handeln, nur aus dem eigenen Preis gerechnet.
@@ -852,19 +940,19 @@ struct ItemResultView: View {
             // Rechnung, Porto mit Quelle und die anderen Plattformen stehen eine Ebene tiefer, mit angekündigtem Inhalt.
             if let keep = PriceStep.keepLine(decision, platform: platform, selection: shipping, currency: currency) {
                 Text(platform.name + ": " + keep.text)
-                    .font(theme.font(.subheadline, weight: .semibold))
+                    .font(theme.font(.body, weight: .semibold))
                     .fixedSize(horizontal: false, vertical: true)
             }
             ShippingSection(selection: $shipping, suggestion: parcelSuggestion, platform: platform, showsNotes: false)
             DisclosureGroup(isExpanded: $showCalculation) {
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: 8) {
                     KeepLinesView(decision: decision, platform: platform, selection: shipping, currency: currency)
                     ShippingNotes(selection: shipping, platform: platform)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.top, 8)
             } label: {
-                Text(T("result.calc.more")).font(theme.font(.footnote, weight: .semibold))
+                Text(T("result.calc.more")).font(theme.font(.footnote)).frame(minHeight: PremiumMetrics.tapTarget, alignment: .leading)
                     .multilineTextAlignment(.leading)
             }
             .tint(theme.accent)
@@ -878,12 +966,12 @@ struct ItemResultView: View {
                 Text(T("result.reliable.body")).font(theme.font(.footnote)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 ReasonRow(T("reason.price"), because: Selling.priceReason(of: analysis), systemImage: "text.magnifyingglass")
-                Text(Selling.priceSourceNote(of: analysis)).font(theme.font(.caption2)).foregroundStyle(.secondary)
+                Text(Selling.priceSourceNote(of: analysis)).font(theme.font(.footnote)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.top, 8)
         } label: {
-            Text(T("result.reliable.title")).font(theme.font(.footnote, weight: .semibold))
+            Text(T("result.reliable.title")).font(theme.font(.footnote)).frame(minHeight: PremiumMetrics.tapTarget, alignment: .leading)
         }
         .tint(theme.accent)
     }
@@ -923,6 +1011,7 @@ struct ItemResultView: View {
         context.insert(item)
         try? context.save()
         savedItem = item
+        undone = false
         applyDecision()
         applyShipping()
         let all = (try? context.fetch(FetchDescriptor<ClosetItem>())) ?? []
@@ -940,10 +1029,10 @@ struct ShareCard: View {
     var confirmed: Set<String> = []
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 12) {
             Image(uiImage: image).resizable().scaledToFill()
                 .frame(width: 320, height: 380).clipped()
-                .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
             // Die Karte wird geteilt: Marke und Name folgen der Belegregel.
             let brand = Selling.safeBrand(analysis, confirmed: confirmed)
             if !brand.isEmpty {
@@ -986,22 +1075,22 @@ struct FakeChecklist: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Label(T("result.fakes"), systemImage: "exclamationmark.shield.fill")
-                .font(theme.font(.footnote, weight: .medium))
+                .font(theme.font(.footnote))
                 .foregroundStyle(Color.openText)
                 .fixedSize(horizontal: false, vertical: true)
             DisclosureGroup(isExpanded: $open) {
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: 8) {
                     ForEach(1...5, id: \.self) { index in
                         Label(T("fakes.check.\(index)"), systemImage: "checkmark.circle")
                             .font(theme.font(.footnote))
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    Text(T("fakes.check.note")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                    Text(T("fakes.check.note")).font(theme.font(.footnote)).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                .padding(.top, 6)
+                .padding(.top, 8)
             } label: {
-                Text(T("fakes.check.title")).font(theme.font(.footnote, weight: .semibold))
+                Text(T("fakes.check.title")).font(theme.font(.footnote)).frame(minHeight: PremiumMetrics.tapTarget, alignment: .leading)
             }
             .tint(theme.accent)
         }
@@ -1016,10 +1105,10 @@ struct ConditionCard: View {
     let condition: Condition
 
     var body: some View {
-        Card {
-            VStack(alignment: .leading, spacing: 10) {
+        Card(padding: 16) {
+            VStack(alignment: .leading, spacing: 8) {
                 HStack {
-                    Text(T("result.condition")).font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.secondary)
+                    Text(T("result.condition")).font(theme.font(.body, weight: .semibold)).foregroundStyle(.secondary)
                     Spacer()
                     HStack(spacing: 4) {
                         ForEach(1...5, id: \.self) { index in
@@ -1030,14 +1119,14 @@ struct ConditionCard: View {
                     }
                     .accessibilityHidden(true)
                 }
-                Text(condition.title).font(theme.heading(.title3))
+                Text(condition.title).font(theme.font(.body, weight: .semibold))
                 if !condition.summary.isEmpty {
-                    Text(condition.summary).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                    Text(condition.summary).font(theme.font(.body)).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 ForEach(condition.flaws, id: \.self) { flaw in
                     Label(flaw, systemImage: "exclamationmark.triangle.fill")
-                        .font(theme.font(.subheadline))
+                        .font(theme.font(.body))
                         .foregroundStyle(Color.openText)
                 }
             }
@@ -1050,15 +1139,15 @@ struct TipsCard: View {
     let tips: [String]
 
     var body: some View {
-        Card {
-            VStack(alignment: .leading, spacing: 10) {
+        Card(padding: 16) {
+            VStack(alignment: .leading, spacing: 8) {
                 Label(T("result.tips"), systemImage: "lightbulb.fill")
-                    .font(theme.font(.subheadline, weight: .bold))
+                    .font(theme.font(.body, weight: .semibold))
                     .foregroundStyle(theme.accent)
                 ForEach(tips, id: \.self) { tip in
-                    HStack(alignment: .top, spacing: 10) {
+                    HStack(alignment: .top, spacing: 8) {
                         Image(systemName: "plus.circle.fill").foregroundStyle(theme.accent).font(.subheadline)
-                        Text(tip).font(theme.font(.subheadline)).fixedSize(horizontal: false, vertical: true)
+                        Text(tip).font(theme.font(.body)).fixedSize(horizontal: false, vertical: true)
                     }
                 }
             }
@@ -1087,14 +1176,14 @@ struct VerdictCard: View {
                 .foregroundStyle(tint)
                 .frame(width: 32)
             VStack(alignment: .leading, spacing: 4) {
-                Text(T("verdict.question")).font(theme.font(.caption, weight: .semibold)).foregroundStyle(.secondary)
-                Text(verdict.title).font(theme.heading(.headline))
-                Text(verdict.detail).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                Text(T("verdict.question")).font(theme.font(.footnote)).foregroundStyle(.secondary)
+                Text(verdict.title).font(theme.font(.body, weight: .semibold))
+                Text(verdict.detail).font(theme.font(.body)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
         }
-        .padding(14)
+        .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(tint.opacity(0.1), in: RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
         .accessibilityElement(children: .combine)
@@ -1112,5 +1201,12 @@ struct SafariView: UIViewControllerRepresentable {
 enum ResultClose {
     static func shouldAsk(usable: Bool, isDemo: Bool, saved: Bool, storable: Bool) -> Bool {
         usable && !isDemo && !saved && storable
+    }
+
+    /// Wann ein Ergebnis beim Wechsel in den Hintergrund im Stapel gesichert wird (Leitfaden Frage 8): unter derselben
+    /// Bedingung, unter der „Schließen“ nachfragt. Hat der Verkäufer das Ablegen gerade bewusst rückgängig gemacht,
+    /// legt die App es nicht von selbst wieder ab.
+    static func shouldKeepOnBackground(usable: Bool, isDemo: Bool, saved: Bool, storable: Bool, undone: Bool) -> Bool {
+        shouldAsk(usable: usable, isDemo: isDemo, saved: saved, storable: storable) && !undone
     }
 }

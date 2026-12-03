@@ -85,3 +85,13 @@ light
 14a-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -taskShot start
 14b-stapel-lesen -shotStage 2 -seedDemo YES -startTab home -taskShot start
 14c-profil-gratis-teile -shotStage 2 -seedDemo YES -startTab profile -taskShot start
+# Leere Zustände je Kernansicht (Leitfaden Frage 25). „-shotEmpty YES“ (ohne -seedDemo) leert Bestand und gemerkte Prüfungen
+# beim Start (Sources/TaskScreenshots.swift). Abruf nur dieser Bilder: [fotos:15].
+15a-stapel-leer -shotStage 2 -shotEmpty YES -startTab home
+15b-angebot-leer -shotStage 2 -shotEmpty YES -startTab bargain
+15c-einnahmen-leer -shotStage 2 -shotEmpty YES -startTab earnings
+# Fehlerseite und „ohne Netz“ (Leitfaden Frage 25) gehören dem Kern (ScanFlow, FailureView). Dafür fehlt noch ein Startschalter
+# im Kern (Kern-Wunsch, z. B. „-shotScanError offline | server“). Sobald es ihn gibt, hier ergänzen:
+# 15d-auswertung-ohne-netz -shotStage 2 -seedDemo YES -shotScan YES -shotScanError offline
+# 15e-auswertung-fehler -shotStage 2 -seedDemo YES -shotScan YES -shotScanError server
+# Signatur-Moment und „Rückgängig“ (Leitfaden Fragen 5 und 23) sind auf 10e-ergebnis-geteilt zu sehen (Karte auf dem Stapel, Textknopf).
