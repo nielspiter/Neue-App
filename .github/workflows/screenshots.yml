@@ -55,10 +55,25 @@ jobs:
           echo "apps=$apps" >> "$GITHUB_OUTPUT"
           echo "teile=$(seq 1 "$n" | jq -R "tonumber" | jq -cs .)" >> "$GITHUB_OUTPUT"
 
+  vorrang:
+    name: Vorrang GainPlate abwarten
+    needs: plan
+    if: needs.plan.outputs.apps != '[]' && !contains(needs.plan.outputs.apps, 'GainPlate') && github.ref_name != 'claude/project-thread-rszyxa'
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/warte_auf_vorrang.sh
+
   bauen:
     name: App für Fotos bauen
-    needs: plan
-    if: needs.plan.outputs.apps != '[]'
+    needs: [plan, vorrang]
+    if: always() && needs.plan.result == 'success' && needs.vorrang.result != 'failure' && needs.vorrang.result != 'cancelled' && needs.plan.outputs.apps != '[]'
     runs-on: macos-26
     strategy:
       fail-fast: false

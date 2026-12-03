@@ -164,6 +164,8 @@ public struct TabShell: View {
         }
         .padding(.horizontal, 8)
         .padding(.top, 6)
+        // iPad: Die Reiter bleiben in der Mitte beisammen, der Hintergrund reicht weiter über die ganze Breite.
+        .readableWidth(ReadableLayout.bar)
         .background {
             Rectangle()
                 .fill(.bar)
