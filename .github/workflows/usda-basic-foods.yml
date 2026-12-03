@@ -2,6 +2,11 @@
 name: USDA Grundlebensmittel (GainPlate)
 
 on:
+  # Einmal-Start: ein Push, der nur diese Datei ändert, startet den Lauf mit den Standard-Adressen
+  # (die Datei liegt nicht auf dem Standard-Zweig, daher geht „Run workflow“ dort nicht).
+  push:
+    branches: [claude/project-thread-hebc7k]
+    paths: [.github/workflows/usda-basic-foods.yml]
   workflow_dispatch:
     inputs:
       sr_legacy_url:
@@ -33,8 +38,8 @@ jobs:
 
       - name: USDA-Dateien laden und entpacken
         env:
-          SR_URL: ${{ inputs.sr_legacy_url }}
-          FF_URL: ${{ inputs.foundation_url }}
+          SR_URL: ${{ inputs.sr_legacy_url || 'https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_csv_2018-04.zip' }}
+          FF_URL: ${{ github.event_name == 'push' && 'https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_foundation_food_csv_2024-10-31.zip' || inputs.foundation_url }}
         run: |
           set -euo pipefail
           mkdir -p usda
@@ -57,7 +62,7 @@ jobs:
 
       - name: Tabellen erzeugen
         env:
-          ALLOW_MISSING: ${{ inputs.allow_missing }}
+          ALLOW_MISSING: ${{ github.event_name == 'push' && 'true' || inputs.allow_missing }}
         run: |
           set -euo pipefail
           mkdir -p out
