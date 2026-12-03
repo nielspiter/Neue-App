@@ -5,25 +5,22 @@ import PhotoCore
 enum Recipe {
     static let appID = "gainplate"
 
-    static let theme = Theme(
-        accent: Color(hex: 0xFF5A1F),
-        accentSecondary: Color(hex: 0xFFA41B),
+    /// Strenge Gestaltung (Etappe 2, `docs/design/PREMIUM_LEITFADEN.md`): Systemschrift, eine Akzentfarbe ohne Verlauf
+    /// und ohne Leuchten, Karten 16 ohne Schatten, Tasten 12, ruhige Menüleiste (aktiver Reiter dunkel, Foto-Knopf als
+    /// ruhige Taste in der Mitte), ruhiger Analyse-Moment und ruhige Bezahlseite (Preis, Abbuchungstag, was gratis bleibt).
+    /// Das Orange ist dunkler als früher (0xFF5A1F), damit weiße Schrift darauf 4,5:1 Kontrast hat. Weitere Regeln der
+    /// App (Nährwert-Farben, vier Textrollen, Raster): `Sources/Design/GPStyle.swift`.
+    static let theme = Theme.premium(
+        accent: Color(hex: GPColor.accentHex),
         onAccent: .white,
-        fontDesign: .rounded,
-        cornerRadius: 24,
         scanSymbol: "camera.fill",
-        surface: .filled,
-        buttonShape: .capsule,
-        buttonFill: .gradient,
-        backdrop: .grouped,
-        headingWeight: .bold,
         layout: LayoutVariants(
-            shell: .dock,
+            shell: .quiet,
             onboardingProgress: .bar,
             onboardingOptions: .rows,
             entry: .planThenMain,
-            paywall: .timeline,
-            discovery: .beam,
+            paywall: .calm,
+            discovery: .calm,
             captureFrame: .corners,
             roadmap: .timeline,
             consent: .cards,
@@ -33,13 +30,19 @@ enum Recipe {
 
     static let config = AppConfig(
         id: appID,
-        displayName: "GainPlate",
+        displayName: AppName.display,
         theme: theme,
-        freeScans: 3,
+        // Bezahlmodell 30.11.2026: keine Gratis-Schätzungen außerhalb des Tests (`PremiumGate.freeEstimates`). Ältere
+        // Kern-Stände heben 0 auf 1; GainPlate prüft Foto und Text deshalb selbst über `PremiumGate`.
+        freeScans: 0,
         subscriptions: SubscriptionConfig(
             yearlyID: "gainplate.premium.yearly",
             monthlyID: "gainplate.premium.monthly",
-            trialDays: 7
+            // 14 Tage Test (Entscheidung 30.11.2026); in App Store Connect als Einführungsangebot „2 Wochen gratis“.
+            trialDays: 14,
+            // Beispielpreise nur für Bildschirmfotos, gleich wie in docs/PREISE.md (5,99 € Monat, 30,99 € Jahr).
+            sampleYearlyPrice: 30.99,
+            sampleMonthlyPrice: 5.99
         ),
         legal: LegalLinks(
             privacy: URL(string: "https://nielspiter.github.io/Neue-App/gainplate/privacy.html")!,
@@ -50,45 +53,61 @@ enum Recipe {
         showsEatingDisorderHelp: true,
         showsMedicalDisclaimer: true,
         texts: [
+            // Zustimmung: genau sagen, was hinausgeht (Urteil Astra 2, Punkt 5). Schlüssel wie im Kern (`AIConsentView`).
             "consent.title": T("kern.consent.title"),
-            "consent.send.title": T("kern.consent.send.title"),
-            "consent.send.detail": T("kern.consent.send.detail"),
-            "consent.local.title": T("kern.consent.local.title"),
-            "consent.local.detail": T("kern.consent.local.detail"),
-            "consent.control.title": T("kern.consent.control.title"),
-            "consent.control.detail": T("kern.consent.control.detail"),
+            "consent.what.title": T("kern.consent.send.title"),
+            "consent.what.lead": T("kern.consent.send.detail"),
+            "consent.who.title": T("kern.consent.who.title"),
+            "consent.who.lead": T("kern.consent.who.detail"),
+            "consent.stays.title": T("kern.consent.local.title"),
+            "consent.stays.lead": T("kern.consent.local.detail"),
+            "consent.details.text": T("kern.consent.details"),
             "consent.agree": T("kern.consent.agree"),
+            // Ablehnen führt in GainPlate zu „Schnell eintragen“ (Suche, Strichcode, eigene Zahlen), siehe `RootView`.
+            "consent.decline": T("kern.consent.decline"),
+            "consent.fine": T("kern.consent.fine"),
+            // Nach einem Fehler: Hinweis auf den Weg ohne KI (der Kern zeigt Erneut versuchen, Neues Foto, Schließen).
+            "failure.notCounted": T("kern.failure.notCounted"),
             "capture.private": T("kern.capture.private")
         ]
     )
 
-    static func paywall(plan: GainPlan?) -> PaywallContent {
-        let headline: String
-        if let plan {
-            headline = T("paywall.headline.plan", plan.targetWeight.whole)
-        } else {
-            headline = T("paywall.headline")
-        }
-        return PaywallContent(
-            headline: headline,
-            subheadline: T("paywall.sub"),
-            // Nur, was das Abo wirklich freischaltet (Gegenprüfung 29.11.): unbegrenzte Schätzungen. Freies steht im Hinweis.
+    /// Immer dieselbe sachliche Überschrift: kein Körperziel als Verkaufsargument (Urteil Astra 2, Punkt 10).
+    /// Bezahlmodell 30.11.2026: zwei Versprechen („Bequemer erfassen“, „Besser planen“), nur Gebautes, ehrlich benannt.
+    static func paywall() -> PaywallContent {
+        PaywallContent(
+            headline: T("pay5.headline"),
+            subheadline: T("pay5.sub"),
+            // Speisekarte, Packungen und Rezept per Foto sind gebaut (`PhotoModes`, Entscheidung 30.11.2026) und gehen über
+            // dieselbe Prüfung `PremiumGate.estimateStart`.
             benefits: [
-                PaywallBenefit(systemImage: "camera.viewfinder", text: T("paywall.b.scans")),
-                PaywallBenefit(systemImage: "text.bubble", text: T("paywall.b.text")),
+                PaywallBenefit(systemImage: "camera.viewfinder", text: T("pay5.b.estimates", PremiumGate.dailyCap)),
+                PaywallBenefit(systemImage: "menucard", text: T("pay5.b.menu")),
                 PaywallBenefit(systemImage: "slider.horizontal.3", text: T("paywall.b.range")),
-                PaywallBenefit(systemImage: "lightbulb.fill", text: T("paywall.b.tips"))
+                PaywallBenefit(systemImage: "calendar", text: T("pay5.b.weekplan")),
+                PaywallBenefit(systemImage: "arrow.triangle.2.circlepath", text: T("pay5.b.weekly")),
+                PaywallBenefit(systemImage: "chart.xyaxis.line", text: T("pay5.b.insights"))
             ],
-            freeNote: T("paywall.free")
+            // G-20: was ohne Abo für immer gratis bleibt; keine Gratis-Schätzungen außerhalb des Tests.
+            freeNote: T("pay5.free.note")
         )
     }
 
-    static func scanConfig(remainingKcal: Double, remainingProtein: Double) -> ScanFlowConfig {
-        ScanFlowConfig(
+    /// Teller-Foto. `measuresDepth` folgt dem Schalter „Tiefensensor (Test)“ (`DepthSetting`, ab Werk aus); dann geht
+    /// zusätzlich nur der kurze Größen-Text `scene_size` mit, die Tiefenkarte bleibt auf dem iPhone.
+    static func scanConfig(remainingKcal: Double, remainingProtein: Double,
+                           measuresDepth: Bool = DepthSetting.isEnabled() || DepthTestLog.isRecording()) -> ScanFlowConfig {
+        let depthContext: (DepthReading) -> [String: String] = { (reading: DepthReading) -> [String: String] in
+            measuresDepth ? DepthSetting.context(for: reading) : [:]
+        }
+        return ScanFlowConfig(
             title: T("scan.title"),
-            tips: [T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3")],
+            // Ein fester Hinweis statt drei wechselnder: Größenbezug im Bild (G-15-Hebel 2), die KI nennt ihn als `size_anchor`.
+            tips: [T("scan.tip.anchor")],
             analyzingSteps: [T("scan.step.1"), T("scan.step.2"), T("scan.step.3"), T("scan.step.4")],
             descriptionPrompt: T("scan.describe"),
+            measuresDepth: measuresDepth,
+            depthContext: depthContext,
             context: { analysisContext(remainingKcal: remainingKcal, remainingProtein: remainingProtein) }
         )
     }
@@ -118,24 +137,48 @@ enum Recipe {
         Badge(id: "goal_reached", title: T("badge.goal_reached"), detail: T("badge.goal_reached.d"), systemImage: "star.circle.fill")
     ]
 
+    /// Ziele im Fragebogen: Muskeln aufbauen, zunehmen, beides, Gewicht halten und (nach Zustimmung) abnehmen.
+    static var goalOptions: [OnboardingOption] {
+        var options: [OnboardingOption] = [
+            OnboardingOption("muscle", title: T("q.goal.muscle"), subtitle: T("q.goal.muscle.sub"), systemImage: "dumbbell.fill"),
+            OnboardingOption("gain", title: T("q.goal.gain"), subtitle: T("q.goal.gain.sub"), systemImage: "arrow.up.right"),
+            OnboardingOption("both", title: T("q.goal.both"), subtitle: T("q.goal.both.sub"), systemImage: "sparkles"),
+            OnboardingOption("maintain", title: T("all1.q.goal.maintain"), subtitle: T("all1.q.goal.maintain.sub"),
+                             systemImage: "equal")
+        ]
+        if LoseRules.offered {
+            options.append(OnboardingOption("lose", title: T("all1.q.goal.lose"), subtitle: T("all1.q.goal.lose.sub"),
+                                            systemImage: "arrow.down.right"))
+        }
+        return options
+    }
+
     static var questions: [OnboardingQuestion] {
         [
             OnboardingQuestion(
                 id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
                 // Echtes Beispiel statt Symbol und Häkchenliste (Lehre 3): Foto, Spanne mit Grund, nächster Schritt.
                 kind: .showcase(imageName: "demo-scan", lines: [
-                    ShowcaseLine(T("q.welcome.l1"), detail: T("q.welcome.l1.d"), systemImage: "flame.fill"),
+                    // Eine Zahl mit „ca.“, gerundet wie überall, ohne Sicherheitsstufe (Prüfer 2.12.2026, Punkte 1 und 7).
+                    ShowcaseLine(WelcomeExample.line, detail: WelcomeExample.detail, systemImage: "flame.fill"),
                     ShowcaseLine(T("q.welcome.l2"), detail: T("q.welcome.l2.d"), systemImage: "target"),
                     ShowcaseLine(T("q.welcome.l3"), detail: T("q.welcome.l3.d"), systemImage: "barcode.viewfinder")
                 ], footnote: T("q.welcome.foot"))
             ),
             OnboardingQuestion(
                 id: "goal", title: T("q.goal.title"),
+                // Alle drei Wege (Entscheidung 3.12.2026): aufbauen, halten, abnehmen. „Abnehmen“ erst nach Zustimmung von
+                // Prüfer und Inhaber (`LoseRules.offered`).
+                kind: .choice(goalOptions)
+            ),
+            // Auflage 5 (Prüfer 3.12.2026): einmalige Abfrage vor dem Abnehmen; „trifft zu“ heißt Halten mit Hinweis.
+            OnboardingQuestion(
+                id: "loseHealth", title: T("all1.q.health.title"), subtitle: T("all1.q.health.sub"),
                 kind: .choice([
-                    OnboardingOption("muscle", title: T("q.goal.muscle"), subtitle: T("q.goal.muscle.sub"), systemImage: "dumbbell.fill"),
-                    OnboardingOption("gain", title: T("q.goal.gain"), subtitle: T("q.goal.gain.sub"), systemImage: "arrow.up.right"),
-                    OnboardingOption("both", title: T("q.goal.both"), subtitle: T("q.goal.both.sub"), systemImage: "sparkles")
-                ])
+                    OnboardingOption(LoseHealthCheck.none, title: T("all1.q.health.none")),
+                    OnboardingOption(LoseHealthCheck.applies, title: T("all1.q.health.applies"))
+                ]),
+                isVisible: { answers in answers["goal"] == "lose" }
             ),
             OnboardingQuestion(
                 id: "sex", title: T("q.sex.title"), subtitle: T("q.sex.sub"),
@@ -161,8 +204,12 @@ enum Recipe {
             OnboardingQuestion(
                 id: "target", title: T("q.target.title"), subtitle: T("q.target.sub"),
                 kind: .number(unit: "kg", range: 36...200, step: 0.5, defaultValue: { answers in
-                    (answers.double("weight") ?? 65) + 5
-                })
+                    let weight: Double = answers.double("weight") ?? 65
+                    guard answers["goal"] == "lose" else { return weight + 5 }
+                    return LoseRules.clampTarget(weight - 5, weight: weight, heightCm: answers.double("height") ?? 175)
+                }),
+                // Beim Halten ist das Wunschgewicht das jetzige.
+                isVisible: { answers in answers["goal"] != "maintain" }
             ),
             OnboardingQuestion(
                 id: "activity", title: T("q.activity.title"),
@@ -180,6 +227,18 @@ enum Recipe {
                     OnboardingOption("2", title: T("q.training.2")),
                     OnboardingOption("4", title: T("q.training.4")),
                     OnboardingOption("6", title: T("q.training.6"))
+                ])
+            ),
+            // Trainingserfahrung (Nr. 7, entschieden 30.11.2026): gefragt, weil die Antwort den Plan sichtbar ändert
+            // (Eiweiß je kg, beim Muskelaufbau Überschuss und Tempo; `TrainingExperience`). Der Plan nennt die Wirkung.
+            OnboardingQuestion(
+                id: "trainingExperience", title: T("dec5.q.exp.title"), subtitle: T("dec5.q.exp.sub"),
+                kind: .choice([
+                    OnboardingOption("none", title: T("dec5.q.exp.none"), subtitle: T("dec5.q.exp.none.sub")),
+                    OnboardingOption("new", title: T("dec5.q.exp.new"), subtitle: T("dec5.q.exp.new.sub")),
+                    OnboardingOption("some", title: T("dec5.q.exp.some"), subtitle: T("dec5.q.exp.some.sub")),
+                    OnboardingOption("experienced", title: T("dec5.q.exp.experienced"),
+                                     subtitle: T("dec5.q.exp.experienced.sub"))
                 ])
             ),
             OnboardingQuestion(

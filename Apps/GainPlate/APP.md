@@ -2,6 +2,19 @@
 
 Steckbrief: Ziel, Zielgruppe, Varianten und Stand stehen in `SOLL.md` und `docs/VARIANTEN.md`.
 
+## Anzeige der Schätzung
+
+- Entscheidung Niels 2.12.2026: eine Zahl mit Circa-Hinweis. Foto- und Text-Schätzungen stehen überall als eine Zahl mit „ca.“ (`Shared/ApproxDisplay.swift`, `Sources/ApproxText.swift`), ohne Spanne und ohne Stufe; der Hinweis „aus dem Foto geschätzt, nicht gewogen, etwa ein Viertel bis ein Drittel“ steht auf dem Ergebnis. Gespeichert bleibt die Spanne.
+
+## Abos (in App Store Connect angelegt, Lauf 46198174444)
+
+- `gainplate.premium.yearly` (30,99 €), 14 Tage gratis testen
+- `gainplate.premium.monthly` (5,99 €), 14 Tage gratis testen
+- Gratis-Test: alle Abos
+- Angebot „Gratis-Monat“ (1 Monat gratis) für beide Abos, nur für neue oder frühere Abonnenten, ersetzt den Test. Einlösbare Codes gibt es erst nach dem Start im App Store.
+- Bezahlmodell (Entscheidung 30.11.2026): ohne Abo für immer gratis, was keine KI braucht; Foto- und Text-Schätzung nur im Test und mit Premium (faire Grenze: im Test 5, im Abo 8 am Tag, nur auf dem iPhone gezählt; Festlegung 2.12.2026 zur Kostenbegrenzung, Hinweis erst ab der 4. bzw. 6.). Umsetzung: `Sources/PremiumGate.swift`.
+- kein Wochenabo. Die StoreKit-Testdatei (`scripts/qa_storekit.py`) liest die Preise aus diesen Zeilen.
+
 ## Datenblatt (Messlatte 3.0): was das iPhone verlässt
 
 Stand 2026-11-29, am gebauten Stand 2ab76a46 (hebc7k) gegen den Code geprüft, siehe unten.
@@ -15,15 +28,53 @@ Stand 2026-11-29, am gebauten Stand 2ab76a46 (hebc7k) gegen den Code geprüft, s
 | Beschreibung als Text (statt Foto, „Beschreiben statt fotografieren“, höchstens 200 Zeichen) und die Kennung `input = text` | Schätzung ohne Foto | nur wenn der Nutzer im Blatt „Schnell eintragen“ auf Schätzen tippt; dann geht kein Foto hinaus | wie oben |
 | Beschreibung zum Foto (freiwilliges Feld beim Fotografieren, z. B. „mit Butter gebraten“) als `description` | damit die KI Unsichtbares berücksichtigt | nur wenn der Nutzer vor dem Auswerten etwas einträgt | wie oben |
 | Ergänzung des Nutzers (Freitext aus „Stimmt was nicht?“) | damit die KI korrigiert | nur wenn der Nutzer etwas einträgt | wie oben |
-| Heute noch offene kcal und Eiweiß (gerundet) | nur für den Tipp, nicht für die Schätzung | bei jeder Auswertung | wie oben |
+| Heute noch offene kcal und Eiweiß (gerundet) | nur für den Tipp, nicht für die Schätzung | bei jeder Auswertung des Tellers (nicht bei Speisekarte, Packungen, Rezept) | wie oben |
+| Bildgröße und Entfernung als kurzer Text `scene_size` (neu 2.12.2026, `Sources/DepthSensor.swift`), z. B. „Bild zeigt ca. 38 × 29 cm, Kamera 41 cm entfernt“; nie die Tiefenkarte selbst | genauerer Maßstab für die Portion (Vermittler: `sceneSizeText` in `proxy/src/recipes/gainplate.ts`) | nur wenn der Nutzer unter Plan › App und Daten › Eintragen den Schalter „Tiefensensor (Test)“ eingeschaltet hat (ab Werk aus), nur beim Teller-Foto (nicht Speisekarte, Packungen, Rezept, Text, Mediathek), nur auf iPhones mit LiDAR und nur bei verlässlicher Messung (`DepthReading.isReliable`) | wie oben |
+| Foto-Art `scan_kind` (`menu`, `products` oder `recipe`, neu 30.11., `Sources/PhotoModes.swift`); bei diesen drei Arten das Foto mit höchstens 2048 Pixeln (kleine Schrift), beim Rezept statt Foto auch ein Text (höchstens 600 Zeichen, `input = text`) | damit die KI eine Speisekarte, mehrere Packungen oder ein Rezept liest; gebucht wird nur, was der Nutzer einzeln bestätigt, ein Rezept wird vor dem Speichern geprüft | nur wenn der Nutzer unter „Foto/KI › Weitere Foto-Arten“ oder bei „Eigene Gerichte › Neu › Aus Foto oder Text“ auswertet; dieselbe Zustimmung wie beim Teller | wie oben |
+| Link zu einem Gericht (neu 2.12.2026, Entscheidung des Inhabers, `Sources/RecipeLink.swift`): nur die Adresse ohne den Teil nach „?“ und „#“ und ein kurzer Titel, falls mit eingefügt (zusammen höchstens 300 Zeichen), als `description`, dazu `scan_kind = recipe_link` und `input = text`; keine Tageswerte, kein Foto | Schätzung einer Portion aus dem Namen im Link (eine Zahl mit „ca.“); der Vermittler öffnet die Seite nicht und speichert nichts | nur wenn der Nutzer im Blatt „Schnell eintragen“ unter „Gericht aus Link“ auf Schätzen tippt; zählt wie eine Schätzung (Test/Premium, Tagesgrenze) | wie oben |
+| Tageswerte für die Uhr (neu 30.11., `Sources/WatchLink.swift`, `WatchShared/WatchSnapshot.swift`): heute gegessen mit „ca.“ (Entscheidung Niels 2.12.2026: eine Zahl mit Circa-Hinweis; die Spanne geht intern mit), Eiweiß, Tagesziel (nicht im Schutzfall), Namen, Uhrzeit und kcal der heutigen Einträge, bis zu 12 Favoriten (Name, kcal, Eiweiß), letzte eigene Wiegung (nicht bei Essstörung), gewählte Einheiten | damit die GainPlate-App auf der Apple Watch den Tag zeigt und eintragen kann | wenn sich die Werte ändern und nur, wenn eine gekoppelte Uhr mit der GainPlate-App da ist | nur an die eigene gekoppelte Apple Watch (WatchConnectivity von Apple, direkt zwischen iPhone und Uhr); kein Server, kein Vermittler, keine KI |
 | Suchbegriff (z. B. „Skyr“) oder Strichcode-Nummer, das Land als Filter (z. B. „en:germany“), dazu die App-Kennung „GainPlate/1.0 (iOS)“ | Nährwerte von der Packung nachschlagen | nur wenn der Nutzer im Blatt „Schnell eintragen“ sucht oder einen Strichcode scannt; kein Foto, keine Kennung des Geräts | direkt an Open Food Facts (gemeinnützige offene Datenbank, Frankreich); die Kamera liest den Strichcode auf dem iPhone |
 
-Nicht gesendet: Gewicht, Körpermaße, Größe, Alter, Ziel, Tagebuch, Wochenplan, Einkaufsliste.
+KI-Dienst als Empfänger: heute nur OpenAI. Ein zweiter Dienst (geplant: Google Gemini für kleine Portionen, Entscheidung
+des Inhabers 2.12.2026, noch offen) wird an drei Stellen ergänzt: diese Tabelle (Spalte „An wen“), `GainPrivacy.aiServices`
+und die Texte in `GainPrivacy.keysNamingAIService` (DE und EN). `DepthTestLogTests` prüft, dass die Texte genau die Dienste
+der Liste nennen.
+
+Tiefensensor ab Werk (Entscheidung 2.12.2026, 16:16 UTC): `DepthSetting.defaultOnForDepthDevices` (heute `false`). Auf
+`true` gesetzt, nutzen iPhones mit LiDAR den Sensor ohne eigene Wahl; die Zeile `scene_size` oben gilt dann ab Werk auf
+diesen Geräten, und die Zustimmungstexte müssen „ab Werk an“ statt „eingeschaltet“ sagen.
+
+Testprotokoll Tiefensensor (nur TestFlight und Entwicklung, `Sources/DepthTestLog.swift`, Format mit dem Test-Strang
+abgestimmt): Mit dem Schalter „Testmodus Tiefe“ (ab Werk aus) schätzt die App je Teller-Foto viermal, zweimal mit und
+zweimal ohne `scene_size` (gleiches Foto, gleiche Daten wie oben, dazu der Schlüssel `test_run`, den der Vermittler
+nicht an die KI gibt). Gespeichert werden nur Zahlen und Texte (keine Fotos): Motiv-Nummer, Variante, Tiefen-Text,
+geschätzte Gramm und kcal, Rückfrage und Antwort, gewogene Gramm, Teller-cm, Bestandteile, iPhone-Modell. Bleibt auf dem
+iPhone, geht nur hinaus, wenn der Tester das CSV teilt; „Alle Daten löschen“ löscht es.
+
+Rückmeldung „Hat gepasst / Hat nicht gepasst“ (Entscheidung 2.12.2026, `Sources/EstimateFeedback.swift`): je Foto-Ergebnis
+ein Tipp, gespeichert nur auf dem iPhone (Datum, angezeigte ca.-Zahl, Rückfrage, Antwort; kein Gericht, kein Foto). Unter
+Hilfe › „Rückmeldungen zu Fotos teilen“ kann der Nutzer eine kurze Zusammenfassung (Anzahl gepasst, getrennt unter und
+ab 300 kcal) selbst teilen; von selbst geht nichts weg (Weg A, Empfehlung bis zur Entscheidung des Inhabers).
+
+Nicht gesendet: Gewicht, Körpermaße, Körperfett, Zyklus-Tage, Schritte, Wasser, berichtigte Strichcode-Werte, die Tiefenkarte des Tiefensensors, Größe, Alter, Ziel, Tagebuch, Wochenplan, Einkaufsliste. Bewusst: die offenen kcal färben die Schätzung nicht, sie stehen nur im Tipp-Teil der Anweisung.
 
 Bleibt auf dem Gerät (neu 29.11.):
-- **Gewicht aus Apple Health** (`PhotoCoreHealth`, `HealthReader.latestBodyMass`): nur lesen, nur Körpergewicht, nur wenn der Nutzer im Blatt „Gewicht eintragen“ auf „Aus Apple Health übernehmen“ tippt. Der Wert landet als normaler `WeightEntry` im Verlauf auf dem iPhone und geht nie an Vermittler oder KI (die Auswertung sendet kein Gewicht, siehe oben). Nichts wird in Health geschrieben. Text `NSHealthShareUsageDescription` in `project.yml` und `InfoPlist.strings`.
+- **Tiefenmessung (Tiefensensor, Test)** (neu 2.12.2026, `Sources/DepthSensor.swift`, Schalter `gain.depth.enabled`, ab Werk aus, kommt mit in die Sicherung): Der Kern misst beim Teller-Foto mit LiDAR die Entfernung (`DepthReading`, verkleinerte Tiefenkarte). Die Tiefenkarte wird nicht gespeichert und nie gesendet; gesendet wird nur der kurze Text `scene_size` (siehe Tabelle). „Alle Daten löschen“ schaltet den Sensor wieder aus.
+- **Berichtigte Strichcode-Werte** (neu 2.12.2026, `ProductCorrection.swift`, Modell `ProductCorrection`): eigene kcal und Nährwerte je 100 g zu einem Strichcode, nur SwiftData auf dem iPhone, mit Sicherung; nie gesendet, auch nicht an Open Food Facts. Beim nächsten Scan desselben Codes gelten sie, mit „Von dir berichtigt“ und „Werte der Datenbank nehmen“.
+- **Wasser und Schritte von Hand** (neu 2.12.2026, `Everyday.swift`): Gläser je Tag und Schritte je Tag in den App-Einstellungen („gain.water.*“, „gain.steps.*“), mit Sicherung; nie gesendet, nie in den Verbrauch gerechnet. Wasser, Trinkziel und Schrittziel ab Werk aus.
+- **Apple Health** (neu 30.11., `HealthSync.swift`, Profil → Körper → Apple Health): jede Art einzeln, ab Werk aus, Erlaubnis von Apple erst beim Einschalten. Kein Netz: HealthKit liegt auf dem iPhone; nichts davon geht an Vermittler oder KI.
+  - **Gelesen** (`NSHealthShareUsageDescription`): Schritte (`stepCount`, Tagessummen der letzten 30 Tage, nur angezeigt, nicht gespeichert, ändern nie ein Ziel); Körpergewicht (`bodyMass`) und Körperfett (`bodyFatPercentage`) der letzten 30 Tage, übernommen als `WeightEntry` bzw. `BodyFatEntry` mit Herkunft „health“, nur an Tagen ohne eigenen Eintrag. Von GainPlate selbst geschriebene Werte werden nicht zurückgelesen. Dazu weiter das einzelne Gewicht auf Tippen im Blatt „Gewicht eintragen“ (`PhotoCoreHealth`, `HealthReader.latestBodyMass`).
+  - **Geschrieben** (`NSHealthUpdateUsageDescription`): Tagessummen der letzten 14 Tage für Kalorien (`dietaryEnergyConsumed`), Eiweiß (`dietaryProtein`), Kohlenhydrate (`dietaryCarbohydrates`) und Fett (`dietaryFatTotal`), bei Schätzungen der gespeicherte Mittelwert der Spanne; eigene Wiegungen (`bodyMass`). Jeder Wert trägt eine feste Kennung (`HKMetadataKeySyncIdentifier`), Änderungen ersetzen ihn, gelöschte Tage und Wiegungen werden aus Health entfernt. Kein Foto, kein Name einer Mahlzeit, keine Körpermaße, kein Körperfett, keine Zyklus-Tage.
+  - Wann: beim Öffnen und Verlassen der App und auf „Jetzt abgleichen“, nur für eingeschaltete Arten. Einmaliges Angebot „Apple Health verbinden?“ im Fortschritt (nicht in Schutzfällen) schaltet nur das Lesen des Gewichts ein.
+- **Körperfett, Körpermaße (17 Stellen), Zyklus-Tage** (neu 30.11., `BodyData.swift`, Modelle `BodyFatEntry`, `BodyMeasure`, `CycleDay`): nur SwiftData auf dem iPhone, nie gesendet, nie aus Fotos geschätzt. Zyklus ist ab Werk aus, speichert nur Kalendertage, geht weder in Apple Health noch in den Export. „Alle Daten löschen“ entfernt alle drei, dazu Health-, Einheiten- und Maße-Einstellungen (nicht die Werte in Apple Health selbst).
+- **Einheiten** (neu 30.11., `Units.swift`): kg/lb, cm/in, kcal/kJ nur für Anzeige und Eingabe; gespeichert wird metrisch.
 - **Fortschrittsfotos** (`ProgressPhotos.swift`, Karte im Fortschritt): aus der Mediathek gewählt, ohne Ort und Kameradaten neu gerechnet (1280 px), als Datei im App-Ordner mit Dateischutz gespeichert; nie gesendet, nie ausgewertet. „Alle Daten löschen“ entfernt Einträge und Dateien (seit 29.11. auch Körpermaße und Widget-Zahlen; vorher blieben Körpermaße stehen).
-- **Widget „Noch x kcal“** (`Shared/WidgetValues.swift`, Ziel `GainPlateWidget`): Die App legt gerundet kcal-Ziel, heute gegessen (mit Spanne) und Eiweiß in der App-Gruppe `group.com.nielspiter.gainplate` ab (`PhotoCoreShared`); nur App und Widget lesen sie. Das Widget hat keinen Netzzugriff. Bewusst: die offenen kcal färben die Schätzung nicht, sie stehen nur im Tipp-Teil der Anweisung.
+- **Eigene Gerichte und Trainingstage** (30.11.): Zutaten, Portionen und Trainings-Wochentage liegen nur auf dem iPhone (SwiftData bzw. Plan in den App-Einstellungen). Zutaten aus der Suche nutzen den schon genannten Weg zu Open Food Facts; sonst wird nichts gesendet.
+- **Favoriten** (30.11., `Favorites.swift`, Modell `FavoriteMeal`): gemerkte Portion mit Werten, Spanne, Herkunft und ggf. Foto, nur auf dem iPhone (SwiftData). Ein Tipp unter „Oft gegessen“ trägt sie ohne KI und ohne Senden ein. „Alle Daten löschen“ entfernt auch die Favoriten.
+- **Nährwert-Etikett lesen** (30.11., `NutritionLabel.swift`, `LabelScanner`): Texterkennung von Apple (VisionKit) läuft auf dem iPhone; Kamerabild und gelesener Text werden nicht gesendet. Einträge tragen die eigene Herkunft „Vom Etikett gelesen, bitte Werte prüfen“.
+- **Widget „Noch x kcal“** (`Shared/WidgetValues.swift`, Ziel `GainPlateWidget`): Die App legt gerundet kcal-Ziel, heute gegessen (mit Spanne als Daten; angezeigt eine Zahl mit „ca.“, Entscheidung Niels 2.12.2026) und Eiweiß in der App-Gruppe `group.com.nielspiter.gainplate` ab (`PhotoCoreShared`); nur App und Widget lesen sie. Das Widget hat keinen Netzzugriff.
+- **Widgets „Dein Tag“ (einstellbar) und „Foto“** (neu 30.11., `Shared/WidgetExtras.swift`): dazu in derselben App-Gruppe die letzten sieben Tage (gegessen mit Spanne als Daten, angezeigt mit „ca.“; Tagesziel) und ein Schutz-Merker. Im Schutzfall zeigen die Widgets nur, was gegessen ist (kein Ziel, keine Restzahl, kein „Ziel erreicht“). „Foto“ öffnet nur die App (`gainplate://scan`). „Alle Daten löschen“ entfernt auch diese Werte.
+- **Apple Watch** (neu 30.11., Ziele `GainPlateWatch` und `GainPlateWatchWidget`): Die Uhr legt die Tageswerte vom iPhone in ihrer eigenen App-Gruppe ab (für die Komplikationen) und schickt Einträge (Schnellwert in kcal, Gewicht in kg, Favorit oder „Nochmal“ mit Portion) per WatchConnectivity ans iPhone; gespeichert werden sie dort als Mahlzeit (`Meal`, Herkunft „eigene Zahl“ bzw. wie das Original) oder Wiegung (`WeightEntry`). Wartende Uhr-Einträge liegen bis zum Speichern kurz in den App-Einstellungen des iPhones. Die Uhr hat keinen Netzzugriff, keine Kamera, keine KI.
 
 ### Prüfung am gebauten Stand (29.11., Code hebc7k 2ab76a46, ohne KI-Lauf)
 
@@ -32,8 +83,9 @@ Jede Stelle, an der Daten das iPhone verlassen, mit Fundstelle:
 | Weg | Fundstelle | Was genau | Im Datenblatt |
 | --- | --- | --- | --- |
 | Foto-Auswertung | `PhotoCore/AI/AnalysisClient.swift` `analyzeDetailed` (Körper `RequestBody`: app, locale, region, context, images) | Kopfzeilen Content-Type, X-App-Secret, X-Device-Id; höchstens 4 Bilder, GainPlate nutzt 1 (`extraShots` leer, `sendsFineDetail` aus → 1280 px, JPEG 0,72, `ImagePrep.uploadJPEG` ohne Metadaten) | ja |
-| Zusammenhang Foto | `Recipe.scanConfig` → `remaining_kcal`, `remaining_protein`; `ScanFlow.swift` → `description` (Feld zum Foto), `user_correction` („Stimmt was nicht?“), `user_question` (nur wenn die App Fragen anbietet; GainPlate ruft `ask` nicht auf) | genau diese Schlüssel | ja (Beschreibung zum Foto und App-Schlüssel heute ergänzt) |
+| Zusammenhang Foto | `Recipe.scanConfig` → `remaining_kcal`, `remaining_protein`, mit eingeschaltetem Tiefensensor (Test) dazu `scene_size` (`DepthSetting.context`, nur bei verlässlicher Messung); `ScanFlow.swift` → `description` (Feld zum Foto), `user_correction` („Stimmt was nicht?“), `user_question` (nur wenn die App Fragen anbietet; GainPlate ruft `ask` nicht auf) | genau diese Schlüssel | ja (Beschreibung zum Foto und App-Schlüssel heute ergänzt) |
 | Text-Schätzung | `TextEntrySection.estimate` → `analyze(text:)`: `input = text`, `description`, `remaining_kcal`, `remaining_protein`, kein Bild | höchstens 200 Zeichen | ja |
+| Weitere Foto-Arten (30.11.) | `Recipe.scanConfig(mode:)` und `RecipeImportView.estimate` → nur `scan_kind`, beim Text dazu `input = text` und `description`; Foto mit `sendsFineDetail` (2048 px) | keine Tageswerte, kein Gewicht, kein Ziel | ja (`DataSheetTests.testPhotoModesSendOnlyTheirKind`) |
 | Zustimmung | `AnalysisClient`: ohne Zustimmung wirft `consentMissing`, nichts geht hinaus; Text-Knopf „Einverstanden, schätzen“ erteilt sie ausdrücklich | — | ja |
 | Zwischenspeicher | `ResultCache`: gleiches Foto und gleiche Angaben → Ergebnis vom iPhone, nichts wird gesendet | bleibt auf dem Gerät | — |
 | Open Food Facts | `FoodDatabase.swift` `fetch`: GET mit User-Agent „GainPlate/1.0 (iOS)“, Suchbegriff bzw. Strichcode, Land als Filter (`tag_0`, z. B. „en:germany“), Sprache nur für die Namensauswahl auf dem iPhone | kein Foto, keine Geräte-Kennung | ja (Land als Filter heute ergänzt) |
@@ -78,3 +130,34 @@ VisionKit, Mengen-Blatt). Kostet keine KI-Auswertung und zählt nicht gegen das 
 Lizenz ODbL (Quelle steht unter der Suche und im Mengen-Blatt). Für den Inhaber vor dem Einreichen: In den App-Datenschutz-Angaben
 bei Apple ist „Suchverlauf“ nicht betroffen (nichts wird gespeichert oder verknüpft), Open Food Facts ist ein Drittanbieter, den
 die Datenschutzseite nennen sollte.
+
+Erinnerungen (2.12.2026, G-A20/G-A21, `Sources/ReminderTimes.swift`, `Sources/AppetiteTimes.swift`): Mittag, Abend und
+Wiege-Tag mit eigener Uhrzeit, Pause „bis morgen“ oder „eine Woche“. Auf dem Weg „wenig Appetit“ (nie im Schutzfall) fragt
+die Einzelansicht einer Mahlzeit freiwillig „Ging leicht / Ging schwer“; nach mindestens drei leichten Mahlzeiten im
+selben Zeitfenster (letzte vier Wochen) schlägt „Erinnerungen“ diese Zeit vor, übernommen nur auf Tipp. Alles nur lokal.
+
+Bericht fürs Arztgespräch (2.12.2026, G-A11, `Sources/DoctorReport.swift`): App und Daten › Export › „Bericht als PDF
+teilen“, Zeitraum 2 Wochen, 4 Wochen oder 3 Monate. Eine Seite: Gewicht (von–bis, Wiegungen, Veränderung je Woche ab
+7 Tagen Abstand), Essen getrennt nach „wenig gegessen“ (unter 75 % des Tagesziels), „selbst als unvollständig markiert“
+und „nichts eingetragen“; Schnitt kcal/Eiweiß nur mit Einwilligung im Schutzfall und zahlenarm. Keine Fotos, keine
+Gerichte; wird nur erstellt und geteilt, wenn die Person es antippt.
+
+Gerichte-Vielfalt (2.12.2026, G-43): 16 neue Gerichte ohne Fleisch, Fisch, Milch und Ei (Sojadrink, Tofu, Soja-Joghurt,
+Hirseflocken, Reiswaffeln, Hummus), Nährwerte aus üblichen Werten je 100 g gerechnet. Jetzt 64 Gerichte; nach jedem
+üblichen Ausschluss (vegetarisch, laktosefrei, glutenfrei, nussfrei, ohne Ei, pflanzlich) mindestens 4 je Mahlzeit
+(`Tests/DishVarietyTests.swift`). Vorher: laktosefrei 1 Frühstück, glutenfrei kein Frühstück.
+
+Abneigungen (2.12.2026, G-A19 Rest, `FoodDislikes` in `Sources/FoodExclusion.swift`): unter „Das esse ich nicht“ einzelne
+Zutaten abwählbar (z. B. Linsen). Der Wochenplan meidet sie, solange für den Platz noch ein Gericht bleibt; keine Mahlzeit
+fällt deswegen weg.
+
+Rest fotografieren (3.12.2026, G-A1, `Sources/LeftoverPhoto.swift`): in der Einzelansicht einer Foto-Schätzung. Das Rest-Foto
+geht wie jedes Tellerfoto zur Auswertung (Kontext `leftover`), zählt zur Tagesgrenze, nur mit Test/Premium. Der gegessene
+Anteil wird auf Alles/¾/½/¼ gesetzt und bleibt von Hand änderbar.
+
+**Alle drei Ziele (3.12.2026, Entscheidung des Inhabers):** Ziel ist eine Einstellung mit drei Wegen: Muskeln aufbauen
+(muscle/gain/both, wie bisher), Gewicht halten (`maintain`, im Fragebogen wählbar) und abnehmen (`lose`, Phase `GoalPhase.lose`,
+Regeln in `LoseRules`). Abnehmen: nie in einem Schutzfall, Zielgewicht nie unter BMI 18,5, Tempo höchstens 0,5 kg je Woche,
+Kalorienziel nie unter der Untergrenze (`KcalFloor`), keine Feier und kein „Iss mehr“ außerhalb des Aufbaus, „im Ziel“ heißt
+dort ±10 % ums Tagesziel, Ideen auf „Heute“ nur, was noch ins Budget passt. Im Fragebogen erst sichtbar, wenn Prüfer und
+Inhaber zugestimmt haben (`LoseRules.offered`). Tests: `AllGoalsTests`.

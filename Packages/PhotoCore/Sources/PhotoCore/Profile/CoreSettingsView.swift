@@ -61,10 +61,13 @@ public struct CoreSettingsView<AppSection: View>: View {
             } else {
                 switch theme.resolvedProfile {
                 case .list:
-                    HStack {
-                        Text(L("settings.freeLeft"))
-                        Spacer()
-                        Text("\(core.gate.freeScansLeft)").foregroundStyle(.secondary).monospacedDigit()
+                    // Ohne Gratis-Auswertungen (freeScans 0) gibt es keinen Zähler.
+                    if core.gate.freeScans > 0 {
+                        HStack {
+                            Text(L("settings.freeLeft"))
+                            Spacer()
+                            Text("\(core.gate.freeScansLeft)").foregroundStyle(.secondary).monospacedDigit()
+                        }
                     }
                     Button {
                         core.isPaywallPresented = true
@@ -109,6 +112,12 @@ public struct CoreSettingsView<AppSection: View>: View {
         let left = core.gate.freeScansLeft
         let total = max(core.gate.freeScans, 1)
         return VStack(alignment: .leading, spacing: 12) {
+            if core.gate.freeScans == 0 {
+                Text(L("settings.noFree"))
+                    .font(theme.font(.subheadline))
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            } else {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text("\(left)")
                     .font(theme.heading(.largeTitle))
@@ -121,6 +130,7 @@ public struct CoreSettingsView<AppSection: View>: View {
             }
             ProgressView(value: Double(min(left, total)), total: Double(total))
                 .tint(theme.accent)
+            }
             Button(L("settings.getPremium.card")) { core.isPaywallPresented = true }
                 .buttonStyle(.primary)
         }
@@ -139,7 +149,7 @@ public struct CoreSettingsView<AppSection: View>: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(L("settings.getPremium.banner"))
                         .font(theme.font(.headline, weight: .semibold))
-                    Text(L("settings.freeLeft.banner", core.gate.freeScansLeft))
+                    Text(core.gate.freeScans == 0 ? L("settings.noFree") : L("settings.freeLeft.banner", core.gate.freeScansLeft))
                         .font(theme.font(.footnote))
                         .opacity(0.9)
                 }

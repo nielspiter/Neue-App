@@ -21,14 +21,44 @@ final class Meal {
     /// Spanne der KI-Schätzung, wie im Ergebnis gezeigt (0/0 = keine gespeichert, dann aus der Stufe berechnet).
     var kcalLow: Double = 0
     var kcalHigh: Double = 0
+    /// Spanne des Eiweißes, gleich gebaut wie bei den Kalorien (0/0 = keine gespeichert, dann aus der Stufe berechnet).
+    /// Hat der Nutzer das Eiweiß selbst eingetragen, sind beide Enden gleich: dann gilt seine Zahl ohne Spanne.
+    var proteinLow: Double = 0
+    var proteinHigh: Double = 0
+    /// Eigene Sicherheitsstufe des Eiweißes ("low", "medium", "high"), wie im Ergebnis gezeigt. Leer = nicht gespeichert
+    /// (ältere Einträge): dann gilt die Stufe der Kalorien (`proteinLevel`).
+    var proteinConfidence: String = ""
     /// Der Nutzer hat die Kalorien selbst eingetragen oder geändert: dann gilt sein Wert, ohne Spanne.
     var confirmed: Bool = false
+    /// Tag nachträglich als Summe eingetragen (Tagebuch, „Tag als Summe eintragen“): eine Zeile statt einzelner Mahlzeiten.
+    /// Herkunft immer „eigener Wert“. Zählt im Wochen-Abgleich als eingetragener Tag; ob er vollständig ist, steht in
+    /// `DayCompleteness` (wie bei der Frage „War gestern vollständig eingetragen?“).
+    var isDaySummary: Bool = false
+    /// Summe eines bewusst niedrigen Tags (Fastentag): bekannt und vollständig, im Tagebuch neutral ohne „unter Ziel“.
+    var isFastingDay: Bool = false
+    /// Weitere Nährwerte für die gegessene Menge als JSON (`[String: Double]`, Schlüssel wie `NutrientSpec.key`), nur aus
+    /// der Datenbank, aus eigenen Gerichten mit solchen Zutaten oder eigener Eingabe. Leer = nicht bekannt (Foto, Text).
+    /// Zugriff über `micros` (Nutrients.swift).
+    var microsData: Data? = nil
+    /// Buchungsvertrag (Navigationskarte 4.1, V1, G-25): gegessene Menge und Einheit („g“, „ml“, „portion“) beim Buchen.
+    /// 0 = nicht gespeichert (ältere Einträge); dann gilt `amountGrams` aus den Posten.
+    var amount: Double = 0
+    var unit: String = ""
+    /// Anteil der servierten Menge, der gegessen wurde (1 = alles, 0,5 = etwa die Hälfte). 0 = nicht bekannt (ältere
+    /// Einträge). „Hälfte“ beim späteren Berichtigen bezieht sich immer hierauf.
+    var servedShare: Double = 0
+    /// Mahlzeitenplatz (`MealSlots`, E-38). Leer = aus der Uhrzeit (ältere Einträge).
+    var slotID: String = ""
+    /// Teller-Buchung (V1): alle Teile einer Buchung haben dieselbe Kennung; ein „Rückgängig“ nimmt sie zusammen zurück.
+    var plateID: String = ""
 
     init(date: Date = .now, name: String, kcal: Double, protein: Double, carbs: Double = 0, fat: Double = 0, confidence: String = "manual", photo: Data? = nil, items: [MealItem] = [],
-         origin: Origin? = nil, kcalLow: Double = 0, kcalHigh: Double = 0) {
+         origin: Origin? = nil, kcalLow: Double = 0, kcalHigh: Double = 0, proteinLow: Double = 0, proteinHigh: Double = 0) {
         self.source = origin?.rawValue ?? ""
         self.kcalLow = kcalLow
         self.kcalHigh = kcalHigh
+        self.proteinLow = proteinLow
+        self.proteinHigh = proteinHigh
         self.date = date
         self.name = name
         self.kcal = kcal
@@ -61,6 +91,10 @@ extension Meal {
         case list
         /// Eigene Zahl des Nutzers.
         case own
+        /// Eigenes Gericht aus Zutaten (Packungswerte oder eigene Zahlen), auf dem iPhone gerechnet.
+        case recipe
+        /// Vom Nährwert-Etikett per Texterkennung gelesen (auf dem iPhone); Lesefehler möglich, daher eigene Herkunft.
+        case label
     }
 
     var origin: Origin {
@@ -70,7 +104,7 @@ extension Meal {
         return photo != nil ? .photo : .text
     }
 
-    /// Schätzung der KI, die der Nutzer nicht selbst bestätigt hat: wird überall mit Spanne gezeigt.
+    /// Schätzung der KI, die der Nutzer nicht selbst bestätigt hat: wird überall mit „ca.“ gezeigt (Spanne nur intern).
     var isEstimate: Bool { (origin == .photo || origin == .text) && !confirmed }
 
     /// Spanne in kcal; bei sicheren Werten beide Enden gleich.
@@ -80,22 +114,115 @@ extension Meal {
         return MealEstimate.range(kcal: kcal, confidence: Confidence(confidence), mixedDish: false)
     }
 
-    /// „560–940 kcal“ bei einer Schätzung, sonst „750 kcal“.
+    /// „ca. 750 kcal“ bei einer Schätzung, sonst „750 kcal“ (Entscheidung Niels 2.12.2026: eine Zahl mit
+    /// Circa-Hinweis). Die Spanne bleibt gespeichert (`kcalSpan`) und zählt weiter für „erreicht“.
     var kcalText: String {
-        let span = kcalSpan
-        return isEstimate ? T("kcal.span", span.low.whole, span.high.whole) : "\(kcal.whole) kcal"
+        ApproxDisplay.kcalText(kcal, estimate: isEstimate)
     }
+
+    /// Spanne des Eiweißes in g, gleiche Regel wie bei den Kalorien; bei sicheren Werten beide Enden gleich.
+    /// Ältere Einträge ohne gespeicherte Spanne: aus der Stufe berechnet, wie `kcalSpan`.
+    var proteinSpan: (low: Double, high: Double) {
+        guard isEstimate else { return (protein, protein) }
+        if proteinHigh > 0, proteinHigh >= proteinLow { return (proteinLow, proteinHigh) }
+        return MealEstimate.proteinRange(protein: protein, confidence: Confidence(confidence), mixedDish: false)
+    }
+
+    /// Eiweiß ist geschätzt (Spanne hat zwei verschiedene Enden). Eigene Zahl des Nutzers: nein.
+    var proteinIsEstimate: Bool {
+        let span = proteinSpan
+        return span.high > span.low
+    }
+
+    /// „ca. 50 g“ bei einer Schätzung, sonst „52 g“ (für Einzelansicht und Teilen).
+    var proteinText: String {
+        ApproxDisplay.gramsText(protein, estimate: proteinIsEstimate)
+    }
+
+    /// Sicherheit des geschätzten Eiweißes: die gespeicherte eigene Stufe, nie höher als die der Kalorien; ohne
+    /// gespeicherte Stufe die der Kalorien (wie vor Rezept-Fassung 6).
+    var proteinLevel: Confidence {
+        let kcalLevel = Confidence(confidence)
+        guard !proteinConfidence.isEmpty else { return kcalLevel }
+        let own = Confidence(proteinConfidence)
+        return own.level <= kcalLevel.level ? own : kcalLevel
+    }
+
+    /// Für Zeilen: gleiche Form wie die Kalorien daneben, also „ca. 50 g“ bei einer Schätzung, sonst „52 g“.
+    var proteinCompact: String { proteinText }
 
     /// Kurze Herkunft für Zeilen und Tabelle, z. B. „KI-Schätzung vom Foto · mittel“.
     var originText: String {
         if confirmed { return T("origin.confirmed") }
         switch origin {
-        case .photo: return T("origin.photo", Confidence(confidence).title)
-        case .text: return T("origin.text", Confidence(confidence).title)
+        // Ohne Sicherheitsstufe (Prüfer 2.12.2026): nur „Sehr grobe Schätzung“ steht dabei, wenn sie zutrifft.
+        case .photo:
+            if let note = estimateLevelNote { return T("origin.photo", note) }
+            return T("gp2.origin.photo")
+        case .text:
+            if let note = estimateLevelNote { return T("origin.text", note) }
+            return T("gp2.origin.text")
         case .package: return T("origin.package")
         case .list: return T("origin.list")
         case .own: return T("origin.own")
+        case .recipe: return T("origin.recipe")
+        case .label: return T("origin.label")
         }
+    }
+
+    /// Herkunft eines einzelnen Werts (G-A7): Kalorien und Eiweiß können verschieden herkommen, z. B. Kalorien
+    /// selbst eingetragen, Eiweiß noch vom Foto geschätzt.
+    enum ValueOrigin: String {
+        case photoEstimate, textEstimate, package, label, list, own, confirmed, recipe
+
+        /// Kurz für Zeilen: „Foto-Schätzung“, „Etikett“, „Liste“, „eigener Wert“ …
+        var short: String { T("origin.short.\(rawValue)") }
+    }
+
+    private var baseValueOrigin: ValueOrigin {
+        switch origin {
+        case .photo: return .photoEstimate
+        case .text: return .textEstimate
+        case .package: return .package
+        case .label: return .label
+        case .list: return .list
+        case .own: return .own
+        case .recipe: return .recipe
+        }
+    }
+
+    /// Woher die Kalorienzahl kommt. Selbst geändert: bestätigt.
+    var kcalOrigin: ValueOrigin { confirmed ? .confirmed : baseValueOrigin }
+
+    /// Woher die Eiweißzahl kommt. Bestätigte Kalorien machen die ganze Mahlzeit fest (bestätigt); bei einer Schätzung
+    /// mit gleichen Enden der gespeicherten Spanne hat der Nutzer das Eiweiß selbst eingetragen (eigener Wert).
+    var proteinOrigin: ValueOrigin {
+        if confirmed { return .confirmed }
+        if (origin == .photo || origin == .text) && proteinHigh > 0 && proteinLow == proteinHigh { return .own }
+        return baseValueOrigin
+    }
+
+    /// Kurze Herkunft je Wert für Zeilen im Tagebuch und auf „Heute“: „Foto-Schätzung · mittel“, „Etikett“,
+    /// oder bei verschiedener Herkunft „kcal: eigener Wert · Eiweiß: Foto-Schätzung“.
+    var originShort: String {
+        let kcal = kcalOrigin
+        let protein = proteinOrigin
+        guard kcal == protein else { return T("origin.short.split", kcal.short, protein.short) }
+        if isEstimate, let note = estimateLevelNote { return T("origin.short.withLevel", kcal.short, note) }
+        return kcal.short
+    }
+
+    /// Zusatz zur Herkunft einer Schätzung: nur „Sehr grobe Schätzung“ bei niedriger Stufe, sonst nichts. „Recht
+    /// sicher“ und „Mittel sicher“ stehen an reinen Schätzungen nicht mehr (Prüfer 2.12.2026, Punkt 1).
+    var estimateLevelNote: String? {
+        guard isEstimate else { return nil }
+        return ApproxDisplay.levelNote(Confidence(confidence))
+    }
+
+    /// Eiweiß einer Schätzung ist sehr grob, die Kalorien aber nicht: eigene Zeile in der Einzelansicht.
+    var proteinVeryRoughAlone: Bool {
+        guard isEstimate, proteinIsEstimate else { return false }
+        return ApproxDisplay.isVeryRough(proteinLevel) && !ApproxDisplay.isVeryRough(Confidence(confidence))
     }
 
     var originSymbol: String {
@@ -105,6 +232,8 @@ extension Meal {
         case .package: return "barcode"
         case .list: return "function"
         case .own: return "person.fill"
+        case .recipe: return "frying.pan"
+        case .label: return "text.viewfinder"
         }
     }
 }
@@ -114,6 +243,9 @@ extension Meal {
 final class WeightEntry {
     var date: Date = Date()
     var kg: Double = 0
+    /// Herkunft: leer = selbst eingetragen, „health“ = aus Apple Health übernommen (`HealthSync`). Eigene Einträge
+    /// gehen vor: An einem Tag mit eigener Wiegung wird nichts übernommen.
+    var source: String = ""
 
     init(date: Date = .now, kg: Double) {
         self.date = date
@@ -136,14 +268,28 @@ struct MealAnalysis: Codable, Equatable {
     var hiddenFat: String
     /// Ein kurzer Grund für die Sicherheitsstufe ("Portion gut erkennbar, Soße verdeckt den Reis").
     var confidenceReason: String
+    /// Die eine Rückfrage laut KI: "portion", "plate", "fat" oder "none"; fehlt bei älteren Antworten (dann `nil`).
+    var mainUncertainty: String?
+    /// Größenbezug, an dem die KI die Menge gemessen hat (Gabel, Hand, Tellerrand, Verpackung); leer, wenn keiner.
+    var sizeAnchor: String?
+    /// Portionen eines Rezepts (80, Art „recipe“); beim Teller 1. Fehlt bei älteren Antworten (dann `nil`).
+    var servings: Double?
+    /// Eigene Sicherheit fürs Eiweiß (Rezept-Fassung 6), nie höher als `confidence`. Fehlt bei älteren Antworten.
+    var proteinConfidence: String?
+    /// Ist die Menge auf dem Foto zu sehen (Rezept-Fassung 6)? `false`: verdeckt, tiefe Schüssel, Tellergröße unklar.
+    var amountVisible: Bool?
 
     enum CodingKeys: String, CodingKey {
         case isFood = "is_food", mealName = "meal_name", items, total, confidence, gainTip = "gain_tip", note
         case mixedDish = "mixed_dish", hiddenFat = "hidden_fat", confidenceReason = "confidence_reason"
+        case mainUncertainty = "main_uncertainty", sizeAnchor = "size_anchor", servings
+        case proteinConfidence = "protein_confidence", amountVisible = "amount_visible"
     }
 
     init(isFood: Bool, mealName: String, items: [MealItem], total: Nutrients, confidence: String,
-         gainTip: String, note: String, mixedDish: Bool = false, hiddenFat: String = "possible", confidenceReason: String = "") {
+         gainTip: String, note: String, mixedDish: Bool = false, hiddenFat: String = "possible", confidenceReason: String = "",
+         mainUncertainty: String? = nil, sizeAnchor: String? = nil, servings: Double? = nil,
+         proteinConfidence: String? = nil, amountVisible: Bool? = nil) {
         self.isFood = isFood
         self.mealName = mealName
         self.items = items
@@ -154,6 +300,11 @@ struct MealAnalysis: Codable, Equatable {
         self.mixedDish = mixedDish
         self.hiddenFat = hiddenFat
         self.confidenceReason = confidenceReason
+        self.mainUncertainty = mainUncertainty
+        self.sizeAnchor = sizeAnchor
+        self.servings = servings
+        self.proteinConfidence = proteinConfidence
+        self.amountVisible = amountVisible
     }
 
     /// Neue Felder sind optional, damit ältere gespeicherte Antworten und das Demo-Ergebnis weiter lesbar sind.
@@ -169,6 +320,11 @@ struct MealAnalysis: Codable, Equatable {
         mixedDish = try c.decodeIfPresent(Bool.self, forKey: .mixedDish) ?? false
         hiddenFat = try c.decodeIfPresent(String.self, forKey: .hiddenFat) ?? "possible"
         confidenceReason = try c.decodeIfPresent(String.self, forKey: .confidenceReason) ?? ""
+        mainUncertainty = try c.decodeIfPresent(String.self, forKey: .mainUncertainty)
+        sizeAnchor = try c.decodeIfPresent(String.self, forKey: .sizeAnchor)
+        servings = try c.decodeIfPresent(Double.self, forKey: .servings)
+        proteinConfidence = try c.decodeIfPresent(String.self, forKey: .proteinConfidence)
+        amountVisible = try c.decodeIfPresent(Bool.self, forKey: .amountVisible)
     }
 }
 
@@ -180,9 +336,14 @@ struct MealItem: Codable, Equatable, Identifiable {
     var protein: Double
     var carbs: Double
     var fat: Double
+    /// Angenommene Menge in Alltagsworten („ca. 1 Tasse gekocht“); fehlt bei älteren Antworten und eigenen Einträgen.
+    var household: String? = nil
+    /// Weitere Nährwerte dieser Zutat für ihre Menge (nur aus der Datenbank); fehlt bei KI-Antworten und eigenen Zahlen.
+    var micros: [String: Double]? = nil
 
     enum CodingKeys: String, CodingKey {
-        case name, grams, kcal, protein = "protein_g", carbs = "carbs_g", fat = "fat_g"
+        case name, grams, kcal, protein = "protein_g", carbs = "carbs_g", fat = "fat_g", household = "household_measure"
+        case micros
     }
 }
 
@@ -218,8 +379,30 @@ extension Array where Element == Meal {
         }
     }
 
-    /// Mindestens eine unbestätigte KI-Schätzung dabei: Summen werden mit „≈“ und Spanne gezeigt.
+    /// Summe der Eiweiß-Spannen, gleiche Rechnung wie bei den Kalorien.
+    var proteinSpan: (low: Double, high: Double) {
+        reduce(into: (low: 0.0, high: 0.0)) { sum, meal in
+            let s = meal.proteinSpan
+            sum.low += s.low
+            sum.high += s.high
+        }
+    }
+
+    /// Mindestens ein geschätzter Eiweißwert dabei: Eiweiß-Summen mit „ca.“ zeigen.
+    var hasProteinEstimates: Bool { contains(where: \.proteinIsEstimate) }
+
+    /// Mindestens eine unbestätigte KI-Schätzung dabei: Summen werden mit „ca.“ gezeigt.
     var hasEstimates: Bool { contains(where: \.isEstimate) }
+
+    /// Summe der Kalorien als Text: mit einer Schätzung darin „ca. 1.850 kcal“ (gerundet), sonst die feste Zahl.
+    var kcalTotalText: String {
+        ApproxDisplay.kcalText(totals.kcal, estimate: hasEstimates)
+    }
+
+    /// Summe des Eiweißes als Text: mit einem geschätzten Eiweißwert darin „ca. 95 g“, sonst die feste Zahl.
+    var proteinTotalText: String {
+        ApproxDisplay.gramsText(totals.protein, estimate: hasProteinEstimates)
+    }
 
     func on(_ day: Date, calendar: Calendar = .current) -> [Meal] {
         filter { calendar.isDate($0.date, inSameDayAs: day) }
@@ -255,19 +438,37 @@ enum FrequentMeals {
 
 extension Array where Element == Meal {
     var frequent: [Meal] {
-        FrequentMeals.pick(names: map(\.name), dates: map(\.date)).map { self[$0] }
+        // Nachgetragene Tagessummen sind keine Gerichte zum Wiederholen.
+        let dishes = filter { !$0.isDaySummary }
+        return FrequentMeals.pick(names: dishes.map(\.name), dates: dishes.map(\.date)).map { dishes[$0] }
     }
 }
 
 /// Körpermaße in cm (Vorlage BULKR „Measurements“, MacroFactor): zeigt, wo das Zunehmen ankommt. 0 = nicht gemessen.
-/// Bleibt nur auf dem iPhone, geht nie an die KI.
+/// Bleibt nur auf dem iPhone, geht nie an die KI. Die ersten vier Felder gab es von Anfang an; die weiteren Stellen
+/// (Zeile 158 des Abgleichs) kamen am 30.11. dazu, alle mit 0 vorbelegt, damit ältere Messungen lesbar bleiben.
 @Model
 final class BodyMeasure {
     var date: Date = Date()
+    /// Oberarm ohne Seite (ältere Messungen und wer nur einen Arm misst).
     var arm: Double = 0
     var chest: Double = 0
     var waist: Double = 0
+    /// Oberschenkel ohne Seite (wie `arm`).
     var thigh: Double = 0
+    var neck: Double = 0
+    var shoulders: Double = 0
+    var abdomen: Double = 0
+    var hips: Double = 0
+    var upperArmLeft: Double = 0
+    var upperArmRight: Double = 0
+    var forearmLeft: Double = 0
+    var forearmRight: Double = 0
+    var wrist: Double = 0
+    var thighLeft: Double = 0
+    var thighRight: Double = 0
+    var calfLeft: Double = 0
+    var calfRight: Double = 0
 
     init(date: Date = .now, arm: Double = 0, chest: Double = 0, waist: Double = 0, thigh: Double = 0) {
         self.date = date
@@ -276,20 +477,64 @@ final class BodyMeasure {
         self.waist = waist
         self.thigh = thigh
     }
-}
 
-/// Veränderung eines Maßes zwischen erster und letzter Messung, auf 0,5 cm gerundet. Nil, wenn eines fehlt.
-enum MeasureChange {
-    enum Part: CaseIterable { case arm, chest, waist, thigh }
-
-    static func value(_ m: BodyMeasure, _ part: Part) -> Double {
+    /// Wert einer Stelle in cm (0 = nicht gemessen).
+    func value(_ part: MeasureChange.Part) -> Double {
         switch part {
-        case .arm: return m.arm
-        case .chest: return m.chest
-        case .waist: return m.waist
-        case .thigh: return m.thigh
+        case .arm: return arm
+        case .chest: return chest
+        case .waist: return waist
+        case .thigh: return thigh
+        case .neck: return neck
+        case .shoulders: return shoulders
+        case .abdomen: return abdomen
+        case .hips: return hips
+        case .upperArmLeft: return upperArmLeft
+        case .upperArmRight: return upperArmRight
+        case .forearmLeft: return forearmLeft
+        case .forearmRight: return forearmRight
+        case .wrist: return wrist
+        case .thighLeft: return thighLeft
+        case .thighRight: return thighRight
+        case .calfLeft: return calfLeft
+        case .calfRight: return calfRight
         }
     }
+
+    func set(_ part: MeasureChange.Part, _ cm: Double) {
+        switch part {
+        case .arm: arm = cm
+        case .chest: chest = cm
+        case .waist: waist = cm
+        case .thigh: thigh = cm
+        case .neck: neck = cm
+        case .shoulders: shoulders = cm
+        case .abdomen: abdomen = cm
+        case .hips: hips = cm
+        case .upperArmLeft: upperArmLeft = cm
+        case .upperArmRight: upperArmRight = cm
+        case .forearmLeft: forearmLeft = cm
+        case .forearmRight: forearmRight = cm
+        case .wrist: wrist = cm
+        case .thighLeft: thighLeft = cm
+        case .thighRight: thighRight = cm
+        case .calfLeft: calfLeft = cm
+        case .calfRight: calfRight = cm
+        }
+    }
+}
+
+/// Veränderung eines Maßes zwischen zwei Messungen, auf 0,5 cm gerundet. Nil, wenn eines fehlt.
+enum MeasureChange {
+    /// Alle Messstellen, von oben nach unten. Rohwerte sind fest (gespeichert in der Auswahl „verfolgte Maße“).
+    enum Part: String, CaseIterable, Identifiable {
+        case neck, shoulders, chest, arm, upperArmLeft, upperArmRight, forearmLeft, forearmRight, wrist,
+             waist, abdomen, hips, thigh, thighLeft, thighRight, calfLeft, calfRight
+
+        var id: String { rawValue }
+    }
+
+    static func value(_ m: BodyMeasure, _ part: Part) -> Double { m.value(part) }
 
     static func diff(first: Double, last: Double) -> Double? {
         guard first > 0, last > 0 else { return nil }

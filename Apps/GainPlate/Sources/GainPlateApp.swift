@@ -7,25 +7,29 @@ struct GainPlateApp: App {
     @State private var core: CoreServices
     @State private var planStore: PlanStore
     @State private var badges = BadgeStore(badges: Recipe.badges)
+    /// Schnellaktionen auf dem App-Symbol (QuickActions.swift).
+    @UIApplicationDelegateAdaptor(GainPlateAppDelegate.self) private var appDelegate
 
     init() {
         let demo = Bundle.main.url(forResource: "DemoMeal", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
         let store = PlanStore()
         _planStore = State(initialValue: store)
-        _core = State(initialValue: CoreServices(config: Recipe.config, paywall: Recipe.paywall(plan: store.plan), demoResult: demo))
+        _core = State(initialValue: CoreServices(config: Recipe.config, paywall: Recipe.paywall(), demoResult: demo))
     }
 
     var body: some Scene {
         WindowGroup {
+            // F9: „Willkommen“ (`S-START`) mit „Vorhandene Sicherung einlesen“ vor dem Fragebogen des Kerns.
+            FirstStartGate {
             CoreRoot(
                 questions: Recipe.questions,
                 onAnswers: { answers in
-                    let plan = GainPlan.make(from: answers)
-                    planStore.plan = plan
-                    core.paywall = Recipe.paywall(plan: plan)
+                    LoseHealthCheck.save(answers["loseHealth"])
+                    planStore.plan = GainPlan.make(from: answers)
                 },
                 plan: { _, next in
-                    // Nach dem Plan sofort das erste Foto: Ergebnis zuerst, Bezahlseite erst nach den Gratis-Fotos.
+                    // Nach dem Plan sofort das erste Foto. Ohne Test und Premium zeigt `RootView.openScan` statt der Kamera
+                    // einmal die Erklärung mit Beispiel und „Von Hand eintragen“ (Bezahlmodell 30.11.2026, `PremiumGate`).
                     PlanRevealView(onContinue: {
                         if !core.purchases.hasAccess { core.wantsImmediateScan = true }
                         next()
@@ -35,11 +39,15 @@ struct GainPlateApp: App {
                     RootView()
                 }
             )
+            }
             .environment(core)
             .environment(planStore)
             .environment(badges)
             .environment(\.theme, Recipe.theme)
+            // Design Etappe 2 „Orange nur für das Wichtigste“: Schalter in der ruhigen Systemfarbe statt im Orange.
+            .toggleStyle(SwitchToggleStyle(tint: Color(.systemGreen)))
         }
-        .modelContainer(for: [Meal.self, WeightEntry.self, BodyMeasure.self, ProgressPhoto.self])
+        // Eine Liste für Speicher und Sicherung (`GainPlateStore.modelTypes` in Backup.swift, G-28).
+        .modelContainer(for: GainPlateStore.modelTypes)
     }
 }

@@ -1,6 +1,6 @@
 /* Widget GainPlate */
-"widget.name" = "Noch bis zum Ziel";
-"widget.description" = "Zeigt, wie viele kcal dir heute noch fehlen.";
+"widget.name" = "Dein Tag";
+"widget.description" = "Noch offen, heute gegessen, Eiweiß oder die Woche: lange drücken und „Widget bearbeiten“ wählen.";
 "widget.setup" = "Öffne GainPlate und richte dein Tagesziel ein.";
 "widget.setup.short" = "GainPlate einrichten";
 "widget.inline" = "Noch %@ kcal";
@@ -9,3 +9,40 @@
 "widget.reached" = "Tagesziel erreicht";
 "widget.protein" = "Eiweiß: noch %@ g";
 "widget.protein.done" = "Eiweiß geschafft";
+
+/* Eiweiß-Spanne (30.11.) */
+"widget.protein.span" = "Eiweiß: noch %1$@–%2$@ g";
+"widget.protein.approx" = "Eiweiß: noch ca. %@ g";
+
+/* Einstellbare Widgets und Foto-Widget (Zeile 186, 30.11.) */
+"widget.focus.type" = "Anzeige";
+"widget.focus.remaining" = "Noch offen";
+"widget.focus.eaten" = "Heute gegessen";
+"widget.focus.protein" = "Eiweiß";
+"widget.focus.week" = "Woche";
+"widget.config.title" = "Dein Tag";
+"widget.config.description" = "Wähle, was das Widget zeigt.";
+"widget.config.focus" = "Anzeige";
+"widget.config.photo" = "Foto-Knopf";
+"widget.inline.eaten" = "%@ kcal gegessen";
+"widget.inline.protein.eaten" = "Eiweiß: %@ g gegessen";
+"widget.kcalEaten" = "kcal heute gegessen";
+"widget.ofTarget" = "Tagesziel %@ kcal";
+"widget.proteinEaten" = "Eiweiß heute";
+"widget.protein.eaten" = "Eiweiß: %@ g gegessen";
+"widget.week.title" = "Letzte 7 Tage";
+"widget.week.average" = "Schnitt %@ kcal";
+"widget.week.empty" = "Noch keine Einträge diese Woche";
+"widget.week.a11y" = "Gegessene kcal der letzten sieben Tage";
+"widget.photo.name" = "Foto";
+"widget.photo.description" = "Ein Tipp öffnet gleich die Kamera.";
+"widget.photo.button" = "Foto";
+"widget.photo.hint" = "Mahlzeit fotografieren";
+
+/* Schutz und Voreinstellungen (Navigationskarte 4.1, F5): Widget ohne Zahlen */
+"prot4.widget.neutral" = "Eintragen";
+"prot4.widget.neutral.short" = "GainPlate · Eintragen";
+
+/* Eine Zahl mit Circa-Hinweis (Entscheidung Niels 2.12.2026) */
+"widget.ca" = "ca. %@";
+"widget.estimates" = "Schätzungen dabei, Circa-Werte";

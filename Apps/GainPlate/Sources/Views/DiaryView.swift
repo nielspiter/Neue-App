@@ -2,115 +2,848 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Tagebuch: alle Tage mit Summen, darunter die Mahlzeiten.
+/// Tagebuch (`TB`): oben die Tagesleiste mit den vier Tageswerten und der Erfassungsstand in Worten, darunter der
+/// gewählte Tag nach Mahlzeitenplätzen (Frühstück, Mittag …) mit „+“ je Platz und den Planzeilen „Geplant: …“, oder
+/// wahlweise die Zeitleiste nach Stunden. Alle Tage als Liste stehen im Kalender (Umschalter „Tagesliste“).
+/// Navigationskarte 4.1, F6/F7: „+“ übergibt Tag und Platz; an künftigen Tagen öffnet es den Planungs-Editor.
 struct DiaryView: View {
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
     @Environment(PlanStore.self) private var planStore
     @Query(sort: \Meal.date, order: .reverse) private var meals: [Meal]
+    @Query(sort: \PlannedMeal.date) private var planned: [PlannedMeal]
+    @Query private var favorites: [FavoriteMeal]
     @Environment(\.dynamicTypeSize) private var typeSize
+    @AppStorage(DiaryPrefs.viewKey) private var viewMode = DiaryPrefs.meals
+    @AppStorage(DayNotes.storageKey) private var notesRaw = ""
+    @AppStorage(DiaryPrefs.showThumbsKey) private var showThumbs = true
+    @AppStorage(DiaryPrefs.showOriginKey) private var showOrigin = true
+    @AppStorage(DiaryPrefs.showProteinKey) private var showProtein = true
+    @AppStorage(MealSlots.storageKey) private var slotsRaw = ""
+    @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
     let onScan: () -> Void
 
-    private var days: [(day: Date, meals: [Meal])] {
-        let grouped = Dictionary(grouping: meals) { Calendar.current.startOfDay(for: $0.date) }
-        return grouped.keys.sorted(by: >).map { ($0, grouped[$0] ?? []) }
+    @State private var selectedDay = Calendar.current.startOfDay(for: .now)
+    @State private var showCalendar = false
+    @State private var showSettings = false
+    @State private var summaryDay: SheetDay?
+    @State private var moving: Meal?
+    @State private var editing: Meal?
+    /// Auswahl-Modus: `nil` = aus.
+    @State private var selection: Set<UUID>?
+    @State private var showPaste = false
+    @State private var repeating: Meal?
+    @State private var noteDay: NoteDay?
+    @State private var screenshotApplied = false
+    /// Mehrere ausgewählte Einträge auf einen anderen Tag oder eine andere Uhrzeit legen (G-27).
+    @State private var showMoveMany = false
+    /// „+“ an einem Platz (heute, frühere Tage) oder „Gegessen eintragen“ an einer Planzeile.
+    @State private var addTarget: AddTarget?
+    /// „+“ an einem künftigen Tag, „Mahlzeit einplanen“ oder eine Planzeile ändern.
+    @State private var planTarget: PlanEditorRoute?
+    /// Rückweg aus dem Planungs-Editor (G-44): Platz, dessen Planzeile kurz hervorgehoben ist.
+    @State private var planHighlight: String?
+    @State private var showStatus = false
+    @State private var showDayEdit = false
+    @State private var showNutrients = false
+    @State private var showFixedMeals = false
+    /// Plätze, die mehr als drei Einträge ganz zeigen („weitere anzeigen“).
+    @State private var expandedSlots: Set<String> = []
+    /// Nur Bildschirmfotos: zu dieser Zeile rollen (Aufgabe d, Abendzeile am Samstag).
+    @State private var scrollTarget: String?
+
+    /// Tag für das Notiz-Blatt (eigener Typ, damit `.sheet(item:)` ihn nimmt).
+    struct NoteDay: Identifiable {
+        let day: Date
+        var id: Date { day }
     }
+
+    /// Blatt „Eintragen“ mit Tag, Platz und gegebenenfalls Planposition.
+    struct AddTarget: Identifiable {
+        let id = UUID()
+        let day: Date
+        let slotID: String?
+        var planItemID: UUID? = nil
+        var planDay: Date? = nil
+        var portion: PortionDraft? = nil
+    }
+
+    /// Einträge pro Platz, bevor „weitere anzeigen“ kommt.
+    static let visiblePerSlot = 3
+
+    private var slots: [MealSlotDef] { MealSlots.decode(slotsRaw) }
+    private var mealIDs: Set<UUID> { Set(meals.map(\.id)) }
+    private var isSelecting: Bool { selection != nil }
+    private var isFutureDay: Bool { DiaryPlanning.isFutureDay(selectedDay) }
+    private var rawDayMeals: [Meal] { meals.on(selectedDay) }
+    private var dayMeals: [Meal] { DayStatusRules.visible(rawDayMeals) }
+    private var dayStatus: DayStatus {
+        DayStatusRules.status(dayMeals: rawDayMeals, mark: DayCompleteness.mark(for: selectedDay))
+    }
+    private var occurrences: [PlanOccurrence] {
+        DiaryPlanning.occurrences(on: selectedDay, items: planned, mealIDs: mealIDs)
+    }
+    private var showsPlanNumbers: Bool { Protection.showsPlannedSums(plan: planStore.plan) }
 
     var body: some View {
         NavigationStack {
-            Group {
-                if meals.isEmpty {
-                    EmptyStateView(systemImage: "book.closed.fill", title: T("diary.empty.title"), message: T("diary.empty.body"), actionTitle: T("next.scan"), action: onScan)
-                        .frame(maxHeight: .infinity)
-                } else {
-                    List {
-                        ForEach(days, id: \.day) { entry in
-                            Section {
-                                ForEach(entry.meals) { meal in
-                                    NavigationLink {
-                                        MealDetailView(meal: meal)
-                                    } label: {
-                                        // Große Schrift: Werte unter den Namen, damit nichts Silbe für Silbe umbricht.
-                                        let layout = typeSize >= .xxLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(spacing: 12))
-                                        layout {
-                                            HStack(spacing: 12) {
-                                                MealThumb(data: meal.photo, size: 44)
-                                                VStack(alignment: .leading, spacing: 2) {
-                                                    Text(meal.name).fixedSize(horizontal: false, vertical: true)
-                                                    Text(meal.date.formatted(date: .omitted, time: .shortened)).font(.caption).foregroundStyle(.secondary)
-                                                    OriginLabel(meal: meal)
-                                                }
-                                                .frame(maxWidth: .infinity, alignment: .leading)
-                                            }
-                                            KcalValue(meal: meal)
-                                        }
-                                    }
-                                    .swipeActions(edge: .leading) {
-                                        Button {
-                                            repeatMeal(meal, in: context)
-                                        } label: {
-                                            Label(T("meal.again"), systemImage: "arrow.counterclockwise")
-                                        }
-                                        .tint(theme.accent)
-                                    }
-                                }
-                                .onDelete { offsets in
-                                    for index in offsets { context.delete(entry.meals[index]) }
-                                }
-                            } header: {
-                                dayHeader(entry.day, meals: entry.meals)
-                            } footer: {
-                                dayFooter(entry.meals)
-                            }
-                        }
-                    }
+            VStack(spacing: 0) {
+                DiaryDayStrip(selectedDay: $selectedDay, meals: meals, plan: planStore.plan, planned: planned)
+                if !isFutureDay { statusLine }
+                if let note = DayNotes.note(for: selectedDay, in: notesRaw) {
+                    DayNoteLine(text: note) { noteDay = NoteDay(day: selectedDay) }
+                        .padding(.horizontal, 16)
+                        .padding(.bottom, 8)
                 }
+                Divider()
+                if !meals.isEmpty && !isSelecting && !isFutureDay {
+                    DiaryTipCard()
+                }
+                content
+                    .frame(maxHeight: .infinity)
             }
+            .safeAreaInset(edge: .bottom, spacing: 0) { bottomBar }
             .screenBackground()
             .navigationTitle(T("tab.diary"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { toolbarContent }
+            .sheet(isPresented: $showCalendar) {
+                DiaryCalendarSheet(day: $selectedDay, startInList: ScreenshotSupport.calendarList)
+                    .presentationDetents([.large])
+                    .presentationDragIndicator(.visible)
+            }
+            .sheet(isPresented: $showSettings) {
+                DiarySettingsSheet()
+            }
+            .sheet(item: $summaryDay) { target in
+                DaySummarySheet(day: target.day)
+            }
+            .sheet(item: $moving) { meal in
+                DiaryMoveSheet(meal: meal)
+            }
+            .sheet(item: $editing) { meal in
+                DiaryEditSheet(meal: meal)
+            }
+            .sheet(item: $repeating) { meal in
+                RepeatTodaySheet(meal: meal)
+            }
+            .sheet(item: $noteDay) { item in
+                DayNoteSheet(day: item.day)
+            }
+            .sheet(item: $addTarget) { target in
+                QuickAddView(day: target.day, slotID: target.slotID, planItemID: target.planItemID,
+                             planDay: target.planDay, initialPortion: target.portion)
+            }
+            .sheet(item: $planTarget) { target in
+                PlanMealEditor(route: target, existing: planned.first { $0.id == target.existingID }) { back in
+                    returnFromPlanEditor(back)
+                }
+            }
+            .sheet(isPresented: $showPaste) {
+                DiaryPasteSheet(initialDay: selectedDay)
+            }
+            .sheet(isPresented: $showMoveMany) {
+                DiaryMoveManySheet(meals: meals.filter { (selection ?? []).contains($0.id) }, initialDay: selectedDay) {
+                    withAnimation { selection = nil }
+                }
+            }
+            .sheet(isPresented: $showStatus) {
+                DayStatusSheet(day: selectedDay)
+            }
+            .sheet(isPresented: $showDayEdit) {
+                DayEditSheet(day: selectedDay,
+                             onSelect: { startSelecting() },
+                             onCopy: { copyDay(selectedDay) },
+                             onPaste: { showPaste = true },
+                             onNote: { noteDay = NoteDay(day: selectedDay) })
+            }
+            .sheet(isPresented: $showNutrients) {
+                NavigationStack {
+                    NutrientOverviewView(day: selectedDay)
+                        .toolbar {
+                            ToolbarItem(placement: .confirmationAction) {
+                                Button(T("common.close")) { showNutrients = false }
+                            }
+                        }
+                }
+            }
+            .sheet(isPresented: $showFixedMeals) {
+                NavigationStack {
+                    // Feste Mahlzeiten gehören zum Wochenplan (Premium „Besser planen“, `PremiumGate`).
+                    PremiumLocked(feature: .weekPlan) { FixedMealsView() }
+                        .toolbar {
+                            ToolbarItem(placement: .confirmationAction) {
+                                Button(T("common.close")) { showFixedMeals = false }
+                            }
+                        }
+                }
+            }
+            .onChange(of: meals.isEmpty, initial: true) { _, empty in
+                if !empty { applyScreenshotState() }
+            }
+            // „Ansehen“ in der Leiste und „Speichern“ in `TB-EIN`: zum Tag springen, Eintrag hervorheben oder öffnen.
+            .onChange(of: DiaryFocus.shared.requestedDay, initial: true) { _, day in
+                guard let day else { return }
+                DiaryFocus.shared.requestedDay = nil
+                withAnimation(.snappy) { selectedDay = Calendar.current.startOfDay(for: day) }
+            }
+            .onChange(of: DiaryFocus.shared.openEntryID, initial: true) { _, id in
+                guard let id else { return }
+                DiaryFocus.shared.openEntryID = nil
+                if let meal = meals.first(where: { $0.id == id }) {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { editing = meal }
+                }
+            }
+            .task(id: DiaryFocus.shared.highlighted) {
+                guard !DiaryFocus.shared.highlighted.isEmpty else { return }
+                // Nur Bildschirmfotos (`-holdBars YES`): die Hervorhebung bleibt stehen.
+                if ScreenshotSupport.holdsBars { return }
+                try? await Task.sleep(nanoseconds: 3_000_000_000)
+                guard !Task.isCancelled else { return }
+                withAnimation { DiaryFocus.shared.highlighted = [] }
+            }
         }
     }
 
-    /// Tag als Werkzeug: geplant (Ziel) gegen erreicht, mit Spanne, solange Schätzungen drin sind (Lehre 6 und 1).
-    private func dayHeader(_ day: Date, meals: [Meal]) -> some View {
-        let totals = meals.totals
-        let target = planStore.plan?.kcalTarget ?? 0
-        let approx = meals.hasEstimates ? "≈" : ""
-        return ViewThatFits(in: .horizontal) {
-            HStack {
-                Text(day.formatted(.dateTime.weekday(.abbreviated).day().month()))
-                Spacer()
-                Text(target > 0 ? T("diary.ofTarget", approx + totals.kcal.whole, target.whole) : "\(approx)\(totals.kcal.whole) kcal")
-                    .monospacedDigit()
+    // MARK: Kopf und Menü
+
+    @ToolbarContentBuilder
+    private var toolbarContent: some ToolbarContent {
+        ToolbarItemGroup(placement: .topBarTrailing) {
+            Button { showCalendar = true } label: {
+                Image(systemName: "calendar")
             }
-            VStack(alignment: .leading, spacing: 2) {
-                Text(day.formatted(.dateTime.weekday(.abbreviated).day().month()))
-                Text(target > 0 ? T("diary.ofTarget", approx + totals.kcal.whole, target.whole) : "\(approx)\(totals.kcal.whole) kcal")
-                    .monospacedDigit()
+            .accessibilityLabel(T("diary.calendar.title"))
+            Menu {
+                Section {
+                    menuButton(T("book4.menu.day"), T("book4.menu.day.d"), "square.and.pencil") { showDayEdit = true }
+                    if !isFutureDay {
+                        menuButton(T("book4.stand.title"), T("book4.menu.stand.d"), "checklist") { showStatus = true }
+                        menuButton(T("diary.summary.title"), T("book4.menu.sum.d"), "sum") { summaryDay = SheetDay(day: selectedDay) }
+                        menuButton(T("book4.menu.nutrients"), T("book4.menu.nutrients.d"), "list.bullet.rectangle") { showNutrients = true }
+                    }
+                }
+                Section {
+                    menuButton(T("book4.plan.title"), T("book4.menu.plan.d"), "calendar.badge.plus") {
+                        planTarget = .new(from: .diary, day: nextPlanDay, slotID: nil)
+                    }
+                    menuButton(T("book4.fest.title"), T("book4.menu.fest.d"), "repeat") { showFixedMeals = true }
+                }
+                Section {
+                    menuButton(T("book4.menu.layout"), T("book4.menu.layout.d"), "slider.horizontal.3") { showSettings = true }
+                }
+            } label: {
+                Image(systemName: "ellipsis.circle")
             }
+            .accessibilityLabel(T("diary.more"))
+        }
+    }
+
+    /// Menü-Eintrag mit Zeile „wozu“ darunter.
+    private func menuButton(_ title: String, _ detail: String, _ symbol: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Label {
+                Text(title)
+                Text(detail)
+            } icon: {
+                Image(systemName: symbol)
+            }
+        }
+    }
+
+    /// Erfassungsstand in Worten (nicht nur Farbe), antippbar (`TB-STAND`); bei einer Lücke „Nachtragen“ oder
+    /// „Unvollständig lassen“.
+    private var statusLine: some View {
+        let status = dayStatus
+        let gap = DayStatusRules.hasGap(status: status, day: selectedDay)
+        return VStack(alignment: .leading, spacing: 6) {
+            Button {
+                showStatus = true
+            } label: {
+                HStack(spacing: 6) {
+                    Label(status.title, systemImage: status.symbol)
+                        .font(.footnote.weight(.semibold))
+                    Image(systemName: "chevron.right")
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(.secondary)
+                    Spacer(minLength: 0)
+                }
+                .foregroundStyle(status.isKnown ? Color.primary : Color.secondary)
+                .frame(minHeight: 32)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(T("book4.stand.hint"))
+            if gap {
+                HStack(spacing: 8) {
+                    Button(T("book4.gap.add")) {
+                        addTarget = AddTarget(day: selectedDay, slotID: nil)
+                    }
+                    .buttonStyle(.bordered).tint(Color.primary)
+                    Button(T("book4.gap.leave")) {
+                        DayStatusRules.apply(.incomplete, day: selectedDay, dayMeals: rawDayMeals, context: context)
+                        Haptics.tick()
+                    }
+                    .buttonStyle(.bordered)
+                    .tint(.secondary)
+                }
+                .font(GPText.caption.font)
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.bottom, 6)
+    }
+
+    /// Unten: während der Auswahl die Auswahl-Leiste, sonst die Zwischenablage, solange etwas kopiert ist.
+    @ViewBuilder
+    private var bottomBar: some View {
+        if let selection {
+            DiarySelectionBar(count: selection.count,
+                              onCopy: { copySelection() },
+                              onMove: { showMoveMany = true },
+                              onDelete: { deleteSelection() },
+                              onDone: { withAnimation { self.selection = nil } })
+        } else {
+            VStack(spacing: 0) {
+                if !DiaryClipboard.shared.isEmpty {
+                    DiaryClipboardBar(label: DiaryClipboard.shared.label,
+                                      onPaste: { showPaste = true },
+                                      onClear: { withAnimation { DiaryClipboard.shared.clear() } })
+                }
+                // Suchen und Strichcode direkt im Tagebuch (G-25), für den gewählten Tag. Spätere Tage plant man vor.
+                if !isFutureDay {
+                    TodayQuickEntryBar(day: selectedDay)
+                        .background(.bar)
+                }
+            }
+        }
+    }
+
+    // MARK: Inhalt
+
+    @ViewBuilder
+    private var content: some View {
+        if viewMode == DiaryPrefs.timeline {
+            DiaryTimelineView(
+                day: selectedDay,
+                meals: meals,
+                onAdd: { hour in add(hour: hour) },
+                onEdit: { editing = $0 },
+                onMove: { moving = $0 },
+                onYesterday: { moveToYesterday($0) },
+                onDelete: { MealUndo.shared.delete($0, in: context) },
+                occurrences: occurrences,
+                showsPlanNumbers: showsPlanNumbers,
+                onEatPlanned: { eat($0) },
+                onSkipPlanned: { skip($0) },
+                onReopenPlanned: { reopen($0) },
+                onEditPlanned: { editPlan($0) },
+                selection: selection,
+                onToggle: { toggle($0) },
+                onCopy: { copy([$0]) },
+                onCopyHour: { hour in copyHour(hour) },
+                onRepeat: { repeating = $0 }
+            )
+        } else {
+            slotList
+        }
+    }
+
+    /// Der gewählte Tag nach Plätzen. Je Platz höchstens drei Einträge, dann „weitere anzeigen“.
+    private var slotList: some View {
+        let list = slots
+        let visible = dayMeals
+        let summaries = visible.filter(\.isDaySummary)
+        let regular = visible.filter { !$0.isDaySummary }.sorted { $0.date < $1.date }
+        let plans = occurrences
+        return ScrollViewReader { reader in
+        List {
+            if meals.isEmpty && planned.isEmpty {
+                Section {
+                    EmptyStateView(systemImage: "book.closed.fill", title: T("diary.empty.title"), message: T("diary.empty.body"),
+                                   actionTitle: T("next.scan"), action: onScan)
+                        .listRowBackground(Color.clear)
+                }
+            }
+            if !summaries.isEmpty {
+                Section {
+                    ForEach(summaries) { meal in row(meal) }
+                } header: {
+                    Text(T("book4.day.summary")).textCase(nil)
+                }
+            }
+            ForEach(list) { slot in
+                let slotMeals = regular.filter { MealSlots.resolvedID(slotID: $0.slotID, date: $0.date, in: list) == slot.id }
+                let slotPlans = plans.filter { MealSlots.resolvedID(slotID: $0.item.slotID, date: $0.item.date, in: list) == slot.id }
+                slotSection(slot, meals: slotMeals, plans: slotPlans)
+            }
+            if !regular.isEmpty {
+                Section {
+                    EmptyView()
+                } footer: {
+                    dayFooter(visible)
+                }
+            }
+        }
+        .listStyle(.insetGrouped)
+        // Solange „Eingetragen … · Rückgängig“ unten steht, bleibt darüber Platz: die Zeile liegt nie dahinter.
+        .contentMargins(.bottom, DiaryScrollRule.bottomMargin(undoBarShown: MealUndo.shared.pending != nil),
+                        for: .scrollContent)
+        .onChange(of: scrollTarget) { _, target in
+            guard let target else { return }
+            withAnimation { reader.scrollTo(target, anchor: .center) }
+        }
+        // Nach Buchen oder Berichtigen: die ganze Zeile ins Bild, im oberen Drittel (Gegenlesen Aufgaben-2, Rang 1).
+        .onChange(of: DiaryFocus.shared.highlighted, initial: true) { _, ids in
+            scrollToHighlighted(ids, reader: reader)
+        }
+        }
+    }
+
+    /// Rollt zur ersten hervorgehobenen Zeile des gewählten Tags; steht sie hinter „weitere anzeigen“, erst aufklappen.
+    private func scrollToHighlighted(_ ids: Set<UUID>, reader: ScrollViewProxy) {
+        guard !ids.isEmpty else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+            let visible: [Meal] = dayMeals.filter { !$0.isDaySummary }
+            guard let target = DiaryScrollRule.target(highlighted: ids, dayMeals: visible) else { return }
+            let slotID: String = MealSlots.resolvedID(slotID: target.slotID, date: target.date, in: slots)
+            let inSlot: [Meal] = visible.filter { MealSlots.resolvedID(slotID: $0.slotID, date: $0.date, in: slots) == slotID }
+            if DiaryScrollRule.needsExpand(target, slotMeals: inSlot, visiblePerSlot: Self.visiblePerSlot) {
+                expandedSlots.insert(slotID)
+            }
+            let anchor = UnitPoint(x: 0.5, y: DiaryScrollRule.anchorY)
+            withAnimation(.snappy) { reader.scrollTo(target.id, anchor: anchor) }
+        }
+    }
+
+    private func slotSection(_ slot: MealSlotDef, meals slotMeals: [Meal], plans: [PlanOccurrence]) -> some View {
+        let expanded = expandedSlots.contains(slot.id)
+        let shown = expanded ? slotMeals : Array(slotMeals.prefix(Self.visiblePerSlot))
+        let hidden = slotMeals.count - shown.count
+        return Section {
+            ForEach(shown) { meal in row(meal).id(meal.id) }
+                .onDelete { offsets in
+                    // Gelöscht, aber einige Sekunden „Rückgängig“ (G-18).
+                    MealUndo.shared.delete(offsets.map { shown[$0] }, in: context)
+                }
+            if hidden > 0 {
+                Button(T("book4.slot.more", hidden)) {
+                    withAnimation { _ = expandedSlots.insert(slot.id) }
+                }
+                .font(.footnote.weight(.semibold))
+            }
+            ForEach(plans) { occurrence in
+                PlannedOccurrenceRow(occurrence: occurrence, showsNumbers: showsPlanNumbers,
+                                     onEat: { eat(occurrence) }, onSkip: { skip(occurrence) },
+                                     onReopen: { reopen(occurrence) }, onEdit: { editPlan(occurrence) })
+                    .id("planrow-" + slot.id)
+                    .listRowBackground(planHighlight == slot.id ? Color(uiColor: .tertiarySystemFill) : nil)
+            }
+        } header: {
+            slotHeader(slot, meals: slotMeals)
+        }
+    }
+
+    private func slotHeader(_ slot: MealSlotDef, meals slotMeals: [Meal]) -> some View {
+        let title = MealSlots.title(slot)
+        return HStack(spacing: 8) {
+            Text(title)
+            if !slotMeals.isEmpty {
+                Text(slotMeals.kcalTotalText)
+                    .monospacedDigit()
+                    .foregroundStyle(.secondary)
+            }
+            Spacer()
+            Button {
+                add(slot: slot)
+            } label: {
+                Image(systemName: "plus")
+                    .font(.footnote.weight(.bold))
+                    .frame(width: 32, height: 32)
+                    .background(Circle().fill(Color.secondary.opacity(0.15)))
+                    .frame(width: 44, height: 44)
+            }
+            .buttonStyle(.plain)
+            .disabled(isSelecting)
+            .accessibilityLabel(isFutureDay ? T("book4.slot.plan.a11y", title) : T("book4.slot.add.a11y", title))
         }
         .font(.footnote.weight(.semibold))
         .foregroundStyle(.primary)
         .textCase(nil)
     }
 
-    /// Unter jedem Tag: erreicht oder wie viel fehlte, Eiweiß, und wie weit die Schätzungen den Tag offenlassen.
+    @ViewBuilder
+    private func row(_ meal: Meal) -> some View {
+        let isHighlighted = DiaryFocus.shared.highlighted.contains(meal.id)
+        if let selection {
+            Button {
+                toggle(meal)
+            } label: {
+                HStack(spacing: 8) {
+                    if !meal.isDaySummary { SelectionMark(isOn: selection.contains(meal.id)) }
+                    rowLabel(meal)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(meal.isDaySummary)
+            .accessibilityAddTraits(selection.contains(meal.id) ? .isSelected : [])
+        } else {
+            Button {
+                editing = meal
+            } label: {
+                rowLabel(meal)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .listRowBackground(isHighlighted ? Color(uiColor: .tertiarySystemFill) : nil)
+            .swipeActions(edge: .leading) {
+                if !meal.isDaySummary {
+                    if DiaryMove.suggestsYesterday(meal.date) {
+                        Button {
+                            moveToYesterday(meal)
+                        } label: {
+                            Label(T("diary.move.yesterdayShort"), systemImage: "arrow.uturn.backward")
+                        }
+                        .tint(.indigo)
+                    }
+                    Button {
+                        repeatMeal(meal, in: context)
+                    } label: {
+                        Label(T("meal.again"), systemImage: "arrow.counterclockwise")
+                    }
+                    .tint(theme.accent)
+                    // Portion merken: erscheint dann mit Stern unter „Oft gegessen“ auf „Heute“.
+                    favoriteButton(for: meal, favorites: favorites, in: context)
+                        .tint(.yellow)
+                }
+            }
+            .contextMenu {
+                if !meal.isDaySummary {
+                    // „Heute wieder“: Kopie für heute mit wählbarer Menge; das Original bleibt.
+                    Button { repeating = meal } label: { Label(T("plan3.repeat"), systemImage: "arrow.counterclockwise") }
+                    // Menge vom servierten Teller direkt ändern (Alles, ¾, Hälfte, ¼): Werte, Platz- und Tagessumme,
+                    // „Heute“ und Wochenblick rechnen mit, die erledigte Planzeile bleibt erledigt.
+                    Menu {
+                        ForEach(ServedShare.choices, id: \.self) { value in
+                            Button(ServedShare.title(value)) { setShare(value, of: meal) }
+                                .disabled(abs(ServedShare.nearest(meal.servedShare) - value) < 0.001)
+                        }
+                    } label: {
+                        Label(T("rob.diary.share"), systemImage: "chart.pie")
+                    }
+                    Button { copy([meal]) } label: { Label(T("plan3.copy"), systemImage: "doc.on.doc") }
+                    Button { startSelecting(with: meal) } label: { Label(T("plan3.select"), systemImage: "checkmark.circle") }
+                    Button { moving = meal } label: { Label(T("diary.move"), systemImage: "clock.arrow.circlepath") }
+                    if DiaryMove.suggestsYesterday(meal.date) {
+                        Button { moveToYesterday(meal) } label: { Label(T("diary.move.yesterday"), systemImage: "arrow.uturn.backward") }
+                    }
+                } else {
+                    Button { summaryDay = SheetDay(day: meal.date) } label: { Label(T("book4.conflict.adjustSum"), systemImage: "sum") }
+                }
+                Button(role: .destructive) { MealUndo.shared.delete(meal, in: context) } label: { Label(T("common.delete"), systemImage: "trash") }
+            }
+        }
+    }
+
+    private func rowLabel(_ meal: Meal) -> some View {
+        // Große Schrift: Werte unter den Namen, damit nichts Silbe für Silbe umbricht.
+        let layout = typeSize >= .xxLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(spacing: 12))
+        let amount = BookingAmount.text(meal)
+        return layout {
+            HStack(spacing: 12) {
+                if meal.isDaySummary {
+                    Image(systemName: "sum")
+                        .font(.title3)
+                        .foregroundStyle(.secondary)
+                        .frame(width: 44, height: 44)
+                } else if showThumbs {
+                    MealThumb(data: meal.photo, size: 44)
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(meal.name).fixedSize(horizontal: false, vertical: true)
+                    if !meal.isDaySummary {
+                        let time = meal.date.formatted(date: .omitted, time: .shortened)
+                        Text(amount.isEmpty ? time : "\(time) · \(amount)").font(GPText.caption.font).foregroundStyle(.secondary)
+                    }
+                    if showOrigin { OriginLabel(meal: meal) }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            VStack(alignment: typeSize >= .xxLarge ? .leading : .trailing, spacing: 2) {
+                KcalValue(meal: meal)
+                if showProtein { ProteinValue(meal: meal) }
+            }
+        }
+    }
+
+    // MARK: Eintragen und Planen
+
+    /// „+“ an einem Platz: heute und frühere Tage → Eintragen mit Tag und Platz; künftige Tage → Planungs-Editor.
+    private func add(slot: MealSlotDef) {
+        if isFutureDay {
+            planTarget = .new(from: .diary, day: selectedDay, slotID: slot.id)
+        } else {
+            addTarget = AddTarget(day: selectedDay, slotID: slot.id)
+        }
+    }
+
+    /// „+“ einer Stunde in der Zeitleiste: Platz dieser Stunde, Uhrzeit wird im Kopf gewählt.
+    private func add(hour: Int) {
+        let slot = MealSlots.slot(forHour: hour, in: slots)
+        add(slot: slot)
+    }
+
+    /// „Gegessen eintragen“: Eintragen mit Tag, Platz und Planposition; mit Werten gleich die Portion zum Bestätigen.
+    private func eat(_ occurrence: PlanOccurrence) {
+        let item = occurrence.item
+        let slotID = MealSlots.resolvedID(slotID: item.slotID, date: item.date, in: slots)
+        var target = AddTarget(day: occurrence.day, slotID: slotID, planItemID: item.id, planDay: occurrence.day)
+        if item.hasValues {
+            target.portion = PortionDraft(meal: item.values.makeMeal(at: occurrence.time))
+        }
+        addTarget = target
+    }
+
+    /// „Entfällt“: nur dieses Vorkommen, mit „Rückgängig“.
+    private func skip(_ occurrence: PlanOccurrence) {
+        let reopen = DiaryPlanning.skip(occurrence.item, day: occurrence.day, context: context)
+        MealUndo.shared.registerSkipped(occurrence.item.name, reopen: reopen)
+        Haptics.tick()
+    }
+
+    private func reopen(_ occurrence: PlanOccurrence) {
+        DiaryPlanning.reopen(occurrence.item, day: occurrence.day, context: context)
+        Haptics.tick()
+    }
+
+    private func editPlan(_ occurrence: PlanOccurrence) {
+        planTarget = .edit(from: .diary, occurrence: occurrence)
+    }
+
+    /// Rückweg nach „Speichern“ im Planungs-Editor (G-44): Tagebuch am gespeicherten Tag, die Planzeile des Platzes
+    /// sichtbar und einige Sekunden hervorgehoben. Abbrechen ruft dies nie auf (der Tag bleibt, wie er war).
+    private func returnFromPlanEditor(_ back: PlanEditorReturn) {
+        guard case .diary(let day, let slotID) = back else { return }
+        withAnimation(.snappy) { selectedDay = day }
+        planHighlight = slotID
+        scrollLater("planrow-" + slotID)
+        if ScreenshotSupport.holdsBars { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
+            withAnimation { if planHighlight == slotID { planHighlight = nil } }
+        }
+    }
+
+    /// Nächster Tag zum Einplanen: der gewählte, wenn er schon in der Zukunft liegt, sonst morgen.
+    private var nextPlanDay: Date {
+        if isFutureDay { return selectedDay }
+        return Calendar.current.date(byAdding: .day, value: 1, to: Calendar.current.startOfDay(for: .now)) ?? selectedDay
+    }
+
+    // MARK: Auswahl, Kopieren, Einfügen
+
+    private func startSelecting(with meal: Meal? = nil) {
+        let start: Set<UUID> = meal.map { Set([$0.id]) } ?? Set<UUID>()
+        withAnimation { selection = start }
+        Haptics.tick()
+    }
+
+    private func toggle(_ meal: Meal) {
+        guard var current = selection, !meal.isDaySummary else { return }
+        if current.contains(meal.id) { current.remove(meal.id) } else { current.insert(meal.id) }
+        selection = current
+        Haptics.tick()
+    }
+
+    private func copy(_ items: [Meal], label: String? = nil) {
+        let copyable = DiaryCopy.copyable(items)
+        guard !copyable.isEmpty else { return }
+        let text = label ?? (copyable.count == 1 ? copyable[0].name : T("plan3.clip.entries", copyable.count))
+        withAnimation { DiaryClipboard.shared.copy(copyable, label: text) }
+        Haptics.success()
+    }
+
+    private func copySelection() {
+        let ids = selection ?? []
+        copy(meals.filter { ids.contains($0.id) })
+        withAnimation { selection = nil }
+    }
+
+    private func deleteSelection() {
+        let ids = selection ?? []
+        let chosen = meals.filter { ids.contains($0.id) }
+        withAnimation { selection = nil }
+        guard !chosen.isEmpty else { return }
+        MealUndo.shared.delete(chosen, in: context)
+    }
+
+    private func copyHour(_ hour: Int) {
+        let label = DiaryTimeline.date(on: selectedDay, hour: hour).formatted(date: .omitted, time: .shortened)
+        copy(DiaryCopy.hour(hour, on: selectedDay, in: meals),
+             label: T("plan3.clip.hour", selectedDay.formatted(.dateTime.weekday(.abbreviated).day().month()), label))
+    }
+
+    private func copyDay(_ day: Date) {
+        copy(DiaryCopy.day(day, in: meals), label: T("plan3.clip.day", day.formatted(.dateTime.weekday(.abbreviated).day().month())))
+    }
+
+    private func moveToYesterday(_ meal: Meal) {
+        withAnimation(.snappy) { meal.date = DiaryMove.toYesterday(meal.date) }
+        try? context.save()
+        Haptics.success()
+    }
+
+    /// Anteil vom servierten Teller aus dem Menü der Zeile: gleiche Rechnung wie in der Einzelansicht (`ServedShare`).
+    private func setShare(_ share: Double, of meal: Meal) {
+        withAnimation(.snappy) { ServedShare.apply(share, to: meal) }
+        try? context.save()
+        Haptics.success()
+    }
+
+    /// Nur Bildschirmfotos (`-diaryPlanned YES`, `-diarySelect YES`, `-diaryPaste YES`, `-shotDiary …`); einmal, sobald
+    /// Einträge da sind.
+    private func applyScreenshotState() {
+        guard !screenshotApplied else { return }
+        screenshotApplied = true
+        if ScreenshotSupport.diaryShowsPlanned {
+            selectedDay = Calendar.current.date(byAdding: .day, value: 1, to: Calendar.current.startOfDay(for: .now)) ?? selectedDay
+        }
+        if ScreenshotSupport.diarySelects {
+            let today = DiaryCopy.day(.now, in: meals)
+            selection = Set(today.prefix(2).map(\.id))
+            if ScreenshotSupport.diaryMoves {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { showMoveMany = true }
+            }
+        }
+        if ScreenshotSupport.diaryPastes {
+            DiaryClipboard.shared.copy(DiaryCopy.day(.now, in: meals),
+                                       label: T("plan3.clip.day", Date.now.formatted(.dateTime.weekday(.abbreviated).day().month())))
+            showPaste = true
+        }
+        // `-openCalendar YES`: Kalender offen; seit Navigationskarte Fassung 3 nur noch im Tagebuch (D-24).
+        if ScreenshotSupport.opensCalendar {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { showCalendar = true }
+        }
+        applyBookingScreenshot()
+    }
+
+    /// Folgen zu den fünf Aufgaben (`-taskShot`, TaskScreenshots.swift): Tag, Blatt oder Eintrag wie nach dem Tipp.
+    private func applyTaskScreenshot(_ shot: String) {
+        let calendar = Calendar.current
+        let today: Date = calendar.startOfDay(for: .now)
+        // Aufgabe d: alle Bilder am selben Tag (Prüfer 2.12.2026).
+        let restaurantDay: Date = TaskDays.restaurantDay(now: .now, calendar: calendar)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+            switch shot {
+            case "a-plus", "a-portion":
+                // „+“ an Mittag von heute.
+                addTarget = AddTarget(day: today, slotID: "lunch")
+            case "a-detail":
+                editing = TaskShots.entryA(in: meals)
+            case "b-edit", "b-detail":
+                editing = TaskShots.entryB(in: meals)
+            case "d-editor":
+                // „Mahlzeit einplanen“ für den Abend: der Planungs-Editor mit „Restaurant“, am Tag der Folge.
+                selectedDay = restaurantDay
+                planTarget = .new(from: .diary, day: restaurantDay, slotID: "dinner", name: TaskShots.restaurantName)
+            case "d-planned", "d-day", "d-skip":
+                selectedDay = restaurantDay
+                scrollLater("planrow-dinner")
+            case "d-eat":
+                selectedDay = restaurantDay
+                let found: [PlanOccurrence] = DiaryPlanning.occurrences(on: restaurantDay, items: planned, mealIDs: mealIDs)
+                if let occurrence = found.first(where: { $0.item.name == TaskShots.restaurantName }) { eat(occurrence) }
+            case "d-booked":
+                selectedDay = restaurantDay
+            case "d-undone":
+                selectedDay = restaurantDay
+                scrollLater("planrow-dinner")
+            case "g-diary-editor":
+                // G-44: „+“ am Abend von morgen öffnet den einen Planungs-Editor (Einstieg Tagebuch).
+                let day: Date = TaskDays.planDay(now: .now, calendar: calendar)
+                selectedDay = day
+                planTarget = .new(from: .diary, day: day, slotID: "dinner", name: TaskShots.restaurantName)
+            case "g-diary-saved":
+                // Rückweg nach „Speichern“ aus dem Tagebuch: derselbe Tag, die Abendzeile markiert.
+                let day: Date = TaskDays.planDay(now: .now, calendar: calendar)
+                returnFromPlanEditor(.diary(day: day, slotID: "dinner"))
+            case "e-diary":
+                let day: Date = TaskShots.historicalDay
+                selectedDay = day
+                editing = meals.on(day).sorted { $0.date < $1.date }.first
+            default:
+                break
+            }
+        }
+    }
+
+    private func scrollLater(_ id: String) {
+        // Erst leeren: dieselbe Zeile ein zweites Mal ansteuern löst sonst kein Rollen aus.
+        scrollTarget = nil
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { scrollTarget = id }
+    }
+
+    /// Bilder 13a–13k (Navigationskarte 4.1, F6/F7): welches Blatt gleich offen ist.
+    private func applyBookingScreenshot() {
+        if let shot = ScreenshotSupport.taskShot { applyTaskScreenshot(shot) }
+        guard let target = ScreenshotSupport.diaryShot else { return }
+        let yesterday = Calendar.current.date(byAdding: .day, value: -1, to: Calendar.current.startOfDay(for: .now)) ?? selectedDay
+        let tomorrow = nextPlanDay
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+            switch target {
+            case "status":
+                selectedDay = yesterday
+                showStatus = true
+            case "dayEdit":
+                showDayEdit = true
+            case "planEditor":
+                planTarget = .new(from: .diary, day: tomorrow, slotID: "dinner", name: T("book4.shot.restaurant"))
+            case "editEntry":
+                editing = DayStatusRules.visible(meals.on(.now)).first { !$0.isDaySummary }
+            case "editPhoto":
+                // Bild 17c: eine Foto-Schätzung mit Eiweiß-Spanne und eigener Eiweiß-Stufe.
+                editing = DayStatusRules.visible(meals.on(.now)).first { $0.origin == .photo && $0.isEstimate }
+            case "layout":
+                showSettings = true
+            case "planRow":
+                selectedDay = yesterday
+            case "addSlot":
+                addTarget = AddTarget(day: yesterday, slotID: "dinner")
+            case "summary":
+                summaryDay = SheetDay(day: yesterday)
+            case "fixed":
+                showFixedMeals = true
+            case "tomorrow":
+                selectedDay = tomorrow
+            default:
+                break
+            }
+        }
+    }
+
+    /// Unter dem Tag: erreicht oder wie viel fehlte, Eiweiß, und wie weit die Schätzungen den Tag offenlassen.
     @ViewBuilder
     private func dayFooter(_ meals: [Meal]) -> some View {
         let totals = meals.totals
-        if let plan = planStore.plan {
-            let verdict = DayVerdict(meals: meals, kcalTarget: plan.kcalTarget)
+        // Zahlenarm und Schutzfall: keine Summen, kein Rest (Schutzmatrix V3, „Tagebuch: Summen“).
+        if let plan = planStore.plan, EntryNumbers.inRows(plan: plan, fewNumbers: fewNumbers) {
+            let verdict = DayVerdict(meals: meals, kcalTarget: plan.kcalTarget(on: meals.first?.date ?? .now))
             VStack(alignment: .leading, spacing: 4) {
                 Label(verdict.text, systemImage: verdict.symbol)
-                    .foregroundStyle(verdict.reached ? AnyShapeStyle(theme.accent) : AnyShapeStyle(.secondary))
+                    .foregroundStyle(verdict.reached ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
                     .fontWeight(verdict.reached ? .semibold : .regular)
                 if meals.hasEstimates {
-                    let span = meals.kcalSpan
-                    Text(T("diary.eaten", span.low.whole, span.high.whole, totals.kcal.whole))
+                    // Tagessumme mit Schätzungen: eine Zahl mit „ca.“ (Entscheidung Niels 2.12.2026).
+                    Text(T("one.diary.eaten", ApproxDisplay.kcal(totals.kcal).whole))
                 }
-                Text(T("diary.protein", totals.protein.whole, plan.proteinTarget.whole))
+                if meals.hasProteinEstimates {
+                    Text(T("one.diary.protein", ApproxDisplay.protein(totals.protein).whole,
+                           plan.proteinTarget(on: meals.first?.date ?? .now).whole))
+                } else {
+                    Text(T("diary.protein", totals.protein.whole, plan.proteinTarget(on: meals.first?.date ?? .now).whole))
+                }
             }
-            .font(.footnote)
+            .font(GPText.caption.font)
             .foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
         }
@@ -118,13 +851,69 @@ struct DiaryView: View {
 }
 
 /// Einzelne Mahlzeit ansehen und Werte korrigieren.
+/// „Wie ging diese Mahlzeit?“ in der Einzelansicht (G-A21). Ohne Antwort bleibt alles wie es ist.
+struct AppetiteAnswerSection: View {
+    let mealDate: Date
+    @State private var answer: Int = 0
+
+    var body: some View {
+        Section {
+            Picker(T("app6.question"), selection: $answer) {
+                Text(T("app6.none")).tag(0)
+                Text(T("app6.easy")).tag(1)
+                Text(T("app6.hard")).tag(2)
+            }
+            .pickerStyle(.segmented)
+            .onChange(of: answer) { _, value in
+                AppetiteTimes.set(value == 0 ? nil : value == 1, for: mealDate)
+                Haptics.tick()
+            }
+        } header: {
+            Text(T("app6.question"))
+        } footer: {
+            Text(T("app6.footer"))
+        }
+        .onAppear {
+            if let easy = AppetiteTimes.answer(for: mealDate) { answer = easy ? 1 : 2 }
+        }
+    }
+}
+
 struct MealDetailView: View {
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @Environment(PlanStore.self) private var planStore
+    @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
     @Bindable var meal: Meal
+    /// Anteil beim Öffnen: „Bisher: Hälfte vom servierten Teller“, damit eine Berichtigung ihren Bezug zeigt.
+    @State private var shareAtOpen: Double = 0
+
+    /// Schutzmatrix V3, Zeile „Eintrag“: im Schutzfall Name und Menge, keine Werte; zahlenarm „Werte auf Tippen“,
+    /// also hier in der geöffneten Ansicht sichtbar.
+    private var showsNumbers: Bool {
+        EntryNumbers.inDetail(plan: planStore.plan, fewNumbers: fewNumbers)
+    }
+
+    /// Geschätzte Energie für den ganzen servierten Teller (Foto-Schätzung mit Anteil). Bleibt bei jeder Berichtigung
+    /// des Anteils gleich, weil Werte und Anteil zusammen umgerechnet werden (`ServedShare.apply`).
+    private var servedPlateText: String? {
+        guard meal.isEstimate, meal.servedShare > 0, meal.servedShare < 0.99 else { return nil }
+        let whole: Double = meal.kcal / meal.servedShare
+        return ApproxDisplay.kcalText(whole, estimate: true)
+    }
+
+    /// Fußzeile des Anteils: vorher und jetzt, immer bezogen auf das, was serviert war.
+    private var shareFooter: String {
+        let now: Double = ServedShare.nearest(meal.servedShare)
+        guard shareAtOpen > 0 else { return T("book4.share.d") }
+        let before: Double = ServedShare.nearest(shareAtOpen)
+        if abs(before - now) < 0.001 { return T("astra1.share.before", ServedShare.title(before)) }
+        return T("astra1.share.change", ServedShare.title(before), ServedShare.title(now))
+    }
 
     var body: some View {
+        ScrollViewReader { proxy in
         Form {
             if let data = meal.photo, let image = UIImage(data: data) {
                 Section {
@@ -135,27 +924,59 @@ struct MealDetailView: View {
             }
             Section {
                 Label(meal.originText, systemImage: meal.originSymbol)
-                if meal.isEstimate {
-                    let span = meal.kcalSpan
-                    LabeledContent(T("detail.span"), value: T("kcal.span", span.low.whole, span.high.whole))
-                        .monospacedDigit()
+                if showsNumbers {
+                    originNumbers
                 }
             } header: {
                 Text(T("detail.origin"))
             } footer: {
-                Text(meal.isEstimate ? T("detail.origin.estimate") : T("detail.origin.fixed"))
+                Text(originFooter)
             }
             Section(T("detail.values")) {
                 TextField(T("result.name"), text: $meal.name)
-                // Eigene Kalorienzahl = vom Nutzer bestätigt: dann gilt sie ohne Spanne, überall.
-                numberRow(T("macro.kcal"), value: Binding(
-                    get: { meal.kcal },
-                    set: { meal.kcal = $0; meal.confirmed = true }
-                ), unit: "kcal")
-                numberRow(T("macro.protein"), value: $meal.protein, unit: "g")
-                numberRow(T("macro.carbs"), value: $meal.carbs, unit: "g")
-                numberRow(T("macro.fat"), value: $meal.fat, unit: "g")
-                DatePicker(T("detail.time"), selection: $meal.date)
+                if showsNumbers {
+                    valueRows
+                }
+            }
+            // Eine Bezugsgröße (Gegenlesen Aufgaben-2, Bild 19e): der Anteil vom servierten Teller. Andere Mengen
+            // (Gramm, relativ zum jetzigen Eintrag) stehen eingeklappt unter „Andere Menge“; gespeichert wird oben.
+            if !meal.isDaySummary {
+                // Anteil von serviert (V1, G-25): was davon gegessen wurde; Werte gehen mit.
+                Section {
+                    Picker(T("book4.share.title"), selection: Binding(
+                        get: { ServedShare.nearest(meal.servedShare) },
+                        set: { share in
+                            ServedShare.apply(share, to: meal)
+                            try? context.save()
+                        }
+                    )) {
+                        ForEach(ServedShare.choices, id: \.self) { value in
+                            Text(ServedShare.title(value)).tag(value)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                } header: {
+                    Text(T("astra2.share.header"))
+                } footer: {
+                    Text(shareFooter)
+                }
+                .id("share")
+            }
+            // „Rest fotografieren“ (G-A1): nur bei Foto-Schätzungen.
+            if !meal.isDaySummary && meal.origin == .photo && meal.photo != nil {
+                LeftoverPhotoSection(meal: meal)
+            }
+            // Tag und Uhrzeit (G-26, G-27); die Menge in Gramm steht unter „Andere Menge“.
+            MealWhenAmountSection(meal: meal, showsAmount: false)
+            // Persönliche Appetit-Zeiten (G-A21): freiwillig, nur auf dem Weg „wenig Appetit“, nie im Schutzfall.
+            if !meal.isDaySummary, AppetiteTimes.applies(CareStatus.current(plan: planStore.plan)) {
+                AppetiteAnswerSection(mealDate: meal.date)
+            }
+            if !meal.isDaySummary {
+                OtherAmountSection(meal: meal)
+            }
+            if showsNumbers {
+                MealNutrientsSection(meal: meal)
             }
             if !meal.items.isEmpty {
                 Section(T("result.items")) {
@@ -163,7 +984,9 @@ struct MealDetailView: View {
                         HStack {
                             Text(item.name)
                             Spacer()
-                            Text("\(item.grams.whole) g · \(item.kcal.whole) kcal").foregroundStyle(.secondary).font(.subheadline)
+                            if showsNumbers {
+                                Text(itemText(item)).foregroundStyle(.secondary).font(GPText.body.font)
+                            }
                         }
                     }
                 }
@@ -180,19 +1003,142 @@ struct MealDetailView: View {
             }
             Section {
                 Button(T("common.delete"), role: .destructive) {
-                    context.delete(meal)
+                    // Erst schließen, dann löschen; „Rückgängig“ steht danach einige Sekunden unten (G-18).
+                    let target = meal
                     dismiss()
+                    MealUndo.shared.delete(target, in: context)
                 }
             }
+        }
+        .onAppear {
+            if shareAtOpen == 0 { shareAtOpen = meal.servedShare }
+            // Nur Bildschirmfotos (`-shotDetail share`): gleich beim Anteil (Aufgabe b).
+            if ScreenshotSupport.detailAnchor == "share" {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { proxy.scrollTo("share", anchor: .center) }
+            }
+            // `-shotShare 0.75`: Anteil wie nach einem Tipp berichtigt (echte Änderung, Aufgabe b).
+            if let share = ScreenshotSupport.shareShot, abs(meal.servedShare - share) > 0.001 {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                    ServedShare.apply(share, to: meal)
+                    try? context.save()
+                }
+            }
+        }
         }
         .navigationTitle(meal.name)
         .navigationBarTitleDisplayMode(.inline)
     }
 
-    private func numberRow(_ title: String, value: Binding<Double>, unit: String) -> some View {
+    /// Fußzeile der Herkunft: im Schutzfall und zahlenarm ohne Hinweis auf eine eigene Kalorienzahl.
+    private var originFooter: String {
+        if !showsNumbers { return T("gp2.detail.calm") }
+        return meal.isEstimate ? T("detail.origin.estimate") : T("detail.origin.fixed")
+    }
+
+    /// Schätzwerte der Herkunft: eine Zahl mit „ca.“, ohne Sicherheitsstufe (Prüfer 2.12.2026, Punkt 1).
+    @ViewBuilder
+    private var originNumbers: some View {
+        if meal.isEstimate {
+            LabeledContent(T("detail.span"), value: meal.kcalText)
+                .monospacedDigit()
+        }
+        // Ursprüngliche Schätzung für den ganzen Teller bleibt sichtbar (Urteil Aufgaben-1, Aufgabe b).
+        if let servedPlateText {
+            LabeledContent(T("astra1.detail.servedPlate"), value: servedPlateText)
+                .monospacedDigit()
+        }
+        if meal.proteinIsEstimate {
+            LabeledContent(T("detail.proteinSpan"), value: meal.proteinText)
+                .monospacedDigit()
+            // Nur „sehr grob“ wird benannt, wenn das Eiweiß gröber ist als die Kalorien.
+            if meal.proteinVeryRoughAlone {
+                Text(T("gp2.protein.rough"))
+                    .font(GPText.caption.font)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    /// Felder unter „Werte“: bei einer Schätzung gerundet und mit „ca.“ (Prüfer 2.12.2026, Punkt 3). Erst eine
+    /// geänderte Zahl gilt als von dir bestätigt; Antippen allein ändert nichts.
+    @ViewBuilder
+    private var valueRows: some View {
+        // Eigene Kalorienzahl = vom Nutzer bestätigt: dann gilt sie ohne Spanne, überall.
+        numberRow(T("macro.kcal"), value: kcalBinding, unit: "kcal", approx: meal.isEstimate)
+        // Eigene Eiweißzahl gilt ohne Spanne: beide Enden auf den neuen Wert.
+        numberRow(T("macro.protein"), value: proteinBinding, unit: "g", approx: meal.proteinIsEstimate)
+        numberRow(T("macro.carbs"), value: carbsBinding, unit: "g", approx: meal.isEstimate)
+        numberRow(T("macro.fat"), value: fatBinding, unit: "g", approx: meal.isEstimate)
+    }
+
+    private var kcalBinding: Binding<Double> {
+        let meal: Meal = self.meal
+        return Binding<Double>(
+            get: { ApproxDisplay.fieldValue(meal.kcal, estimate: meal.isEstimate, isKcal: true) },
+            set: { (entered: Double) in
+                let shown: Double = ApproxDisplay.fieldValue(meal.kcal, estimate: meal.isEstimate, isKcal: true)
+                guard ApproxDisplay.fieldChanged(entered, shown: shown) else { return }
+                meal.kcal = entered
+                meal.confirmed = true
+            }
+        )
+    }
+
+    private var proteinBinding: Binding<Double> {
+        let meal: Meal = self.meal
+        return Binding<Double>(
+            get: { ApproxDisplay.fieldValue(meal.protein, estimate: meal.proteinIsEstimate, isKcal: false) },
+            set: { (entered: Double) in
+                let shown: Double = ApproxDisplay.fieldValue(meal.protein, estimate: meal.proteinIsEstimate, isKcal: false)
+                guard ApproxDisplay.fieldChanged(entered, shown: shown) else { return }
+                meal.protein = entered
+                meal.proteinLow = entered
+                meal.proteinHigh = entered
+            }
+        )
+    }
+
+    private var carbsBinding: Binding<Double> {
+        let meal: Meal = self.meal
+        return Binding<Double>(
+            get: { ApproxDisplay.fieldValue(meal.carbs, estimate: meal.isEstimate, isKcal: false) },
+            set: { (entered: Double) in
+                let shown: Double = ApproxDisplay.fieldValue(meal.carbs, estimate: meal.isEstimate, isKcal: false)
+                guard ApproxDisplay.fieldChanged(entered, shown: shown) else { return }
+                meal.carbs = entered
+            }
+        )
+    }
+
+    private var fatBinding: Binding<Double> {
+        let meal: Meal = self.meal
+        return Binding<Double>(
+            get: { ApproxDisplay.fieldValue(meal.fat, estimate: meal.isEstimate, isKcal: false) },
+            set: { (entered: Double) in
+                let shown: Double = ApproxDisplay.fieldValue(meal.fat, estimate: meal.isEstimate, isKcal: false)
+                guard ApproxDisplay.fieldChanged(entered, shown: shown) else { return }
+                meal.fat = entered
+            }
+        )
+    }
+
+    /// Posten: „ca. 120 g · ca. 300 kcal“ bei einer Schätzung, sonst die festen Zahlen.
+    private func itemText(_ item: MealItem) -> String {
+        if meal.isEstimate {
+            let grams: String = T("one.g", ApproxDisplay.amount(item.grams).whole)
+            return grams + " · " + ApproxDisplay.kcalText(item.kcal)
+        }
+        return "\(item.grams.whole) g · " + Units.energyText(item.kcal)
+    }
+
+    private func numberRow(_ title: String, value: Binding<Double>, unit: String, approx: Bool = false) -> some View {
         HStack {
             Text(title)
             Spacer()
+            if approx {
+                Text(T("gp2.ca")).foregroundStyle(.secondary)
+            }
             TextField("0", value: value, format: .number.precision(.fractionLength(0)))
                 .keyboardType(.numberPad)
                 .multilineTextAlignment(.trailing)
@@ -202,125 +1148,57 @@ struct MealDetailView: View {
     }
 }
 
-/// Schnell ohne Foto eintragen (z. B. Shake oder bekanntes Produkt).
-struct QuickAddView: View {
-    @Environment(\.modelContext) private var context
-    @Environment(\.dismiss) private var dismiss
-    @Environment(PlanStore.self) private var planStore
-    @Environment(BadgeStore.self) private var badges
-    @Query(sort: \Meal.date, order: .reverse) private var meals: [Meal]
-
-    @State private var name = ""
-    @State private var kcal: Double?
-    @State private var protein: Double?
-
-    private let presets: [(String, Double, Double)] = [
-        (T("quick.preset.shake"), 600, 35),
-        (T("quick.preset.milk"), 130, 7),
-        (T("quick.preset.nuts"), 180, 6),
-        (T("quick.preset.pbtoast"), 290, 11)
-    ]
-
-    var body: some View {
-        NavigationStack {
-            Form {
-                FoodLookupSection { product, grams in
-                    let a = product.amount(grams: grams)
-                    let item = MealItem(name: product.displayName, grams: grams, kcal: a.kcal, protein: a.protein, carbs: a.carbs, fat: a.fat)
-                    // Werte von der Packung: „high“, nicht geschätzt.
-                    insert(Meal(name: "\(product.name) (\(Int(grams)) g)", kcal: a.kcal, protein: a.protein,
-                                carbs: a.carbs, fat: a.fat, confidence: "high", items: [item], origin: .package))
-                }
-                TextEntrySection(
-                    remainingKcal: (planStore.plan?.kcalTarget ?? 2500) - meals.on(.now).totals.kcal,
-                    remainingProtein: (planStore.plan?.proteinTarget ?? 120) - meals.on(.now).totals.protein
-                ) { analysis, text in
-                    let t = analysis.total
-                    let span = MealEstimate.span(for: analysis)
-                    insert(Meal(name: analysis.mealName.isEmpty ? text : analysis.mealName, kcal: MealEstimate.rounded(t.kcal), protein: t.protein,
-                                carbs: t.carbs, fat: t.fat, confidence: span.shown.rawValue, items: analysis.items,
-                                origin: .text, kcalLow: span.low, kcalHigh: span.high))
-                }
-                Section(T("quick.presets")) {
-                    ForEach(presets, id: \.0) { preset in
-                        Button {
-                            insert(Meal(name: preset.0, kcal: preset.1, protein: preset.2, origin: .list))
-                        } label: {
-                            HStack {
-                                Text(preset.0)
-                                Spacer()
-                                Text("\(preset.1.whole) kcal · \(preset.2.whole) g").foregroundStyle(.secondary).font(.subheadline)
-                            }
-                        }
-                        .foregroundStyle(.primary)
-                    }
-                }
-                Section(T("quick.custom")) {
-                    TextField(T("result.name"), text: $name)
-                    TextField(T("macro.kcal"), value: $kcal, format: .number).keyboardType(.numberPad)
-                    TextField(T("quick.proteinG"), value: $protein, format: .number).keyboardType(.numberPad)
-                    Button(T("quick.add")) {
-                        add(name: name.isEmpty ? T("quick.defaultName") : name, kcal: kcal ?? 0, protein: protein ?? 0)
-                    }
-                    .disabled((kcal ?? 0) <= 0)
-                }
-            }
-            .navigationTitle(T("quick.title"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
-            }
-        }
-        // Ganz deckend: ohne halbe Höhe scheint „Heute“ nicht mehr durch (Urteil Runde 1, Punkt 8).
-        .presentationDetents([.large])
-        // Ruhiger, deckender Hintergrund statt durchscheinendem Glas (Gegenprüfung 3).
-        .presentationBackground(Color(uiColor: .systemGroupedBackground))
-    }
-
-    private func add(name: String, kcal: Double, protein: Double) {
-        insert(Meal(name: name, kcal: kcal, protein: protein, origin: .own))
-    }
-
-    private func insert(_ meal: Meal) {
-        context.insert(meal)
-        try? context.save()
-        Haptics.success()
-        Achievements.evaluate(context: context, badges: badges, plan: planStore.plan)
-        dismiss()
-    }
-}
-
-/// Herkunft einer Mahlzeit in einer Zeile, gleich im Tagebuch und auf „Heute“.
+/// Herkunft einer Mahlzeit in einer Zeile, gleich im Tagebuch und auf „Heute“: kurz und je Wert (G-A7), z. B.
+/// „Foto-Schätzung · mittel“, „Etikett“ oder „kcal: eigener Wert · Eiweiß: Foto-Schätzung“. Die lange Fassung steht
+/// in der Einzelansicht.
 struct OriginLabel: View {
     let meal: Meal
 
     var body: some View {
-        Label(meal.originText, systemImage: meal.originSymbol)
-            .font(.caption)
+        Label(meal.originShort, systemImage: meal.originSymbol)
+            .font(GPText.caption.font)
             .foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
     }
 }
 
-/// Kalorien einer Mahlzeit: Spanne bei einer Schätzung, sonst die feste Zahl.
+/// Kalorien einer Mahlzeit: „ca. 750 kcal“ bei einer Schätzung, sonst die feste Zahl.
+/// Zahlenarm und im Schutzfall ohne Zahl (Schutzmatrix V3, „Tagebuch“ und „Eintrag“: Name und Menge).
 struct KcalValue: View {
+    @Environment(PlanStore.self) private var planStore
+    @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
     let meal: Meal
     var emphasized = false
 
     var body: some View {
-        VStack(alignment: .trailing, spacing: 2) {
-            Text(meal.kcalText)
-                .font(emphasized ? .subheadline.weight(.bold) : .subheadline)
-                .monospacedDigit()
-                .foregroundStyle(emphasized ? .primary : .secondary)
-                .multilineTextAlignment(.trailing)
-            if meal.isEstimate {
-                Text(T("kcal.counted", meal.kcal.whole))
-                    .font(.caption2.monospacedDigit())
-                    .foregroundStyle(.secondary)
+        if EntryNumbers.inRows(plan: planStore.plan, fewNumbers: fewNumbers) {
+            VStack(alignment: .trailing, spacing: 2) {
+                Text(meal.kcalText)
+                    .font(emphasized ? GPText.section.font : GPText.body.font)
+                    .monospacedDigit()
+                    .foregroundStyle(emphasized ? .primary : .secondary)
+                    .multilineTextAlignment(.trailing)
             }
+            .fixedSize()
         }
-        .fixedSize()
+    }
+}
+
+/// Eiweiß einer Mahlzeit kurz: „ca. 50 g Eiweiß“ bei einer Schätzung, sonst die feste Zahl (Messlatte Nr. 37).
+/// Ruhig grau statt in der Akzentfarbe: eine unsichere Zahl soll nicht stärker leuchten als die Kalorien (Prüfung 30.11.).
+struct ProteinValue: View {
+    @Environment(PlanStore.self) private var planStore
+    @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
+    let meal: Meal
+
+    var body: some View {
+        if EntryNumbers.inRows(plan: planStore.plan, fewNumbers: fewNumbers) {
+            Text("\(meal.proteinCompact) \(T("macro.proteinShort"))")
+                .font(GPText.caption.font)
+                .foregroundStyle(.secondary)
+                .monospacedDigit()
+                .accessibilityLabel(meal.proteinIsEstimate ? T("one.a11y.protein", ApproxDisplay.protein(meal.protein).whole) : "\(meal.protein.whole) g \(T("macro.proteinShort"))")
+        }
     }
 }
 
@@ -341,9 +1219,9 @@ struct DayVerdict {
         } else if total >= kcalTarget {
             reached = false; text = T("diary.reachedLikely"); symbol = "checkmark.seal"
         } else if meals.hasEstimates {
-            // Eine Spanne, kein zweites „1.340“ mit anderer Bedeutung (Urteil Runde 1, Punkt 5).
-            let high = meals.kcalSpan.high
-            reached = false; text = T("diary.missingSpan", max(kcalTarget - high, 0).whole, (kcalTarget - low).whole); symbol = "circle.dashed"
+            // Eine Zahl mit „ca.“ statt einer Spanne (Entscheidung Niels 2.12.2026).
+            let open: Double = max(ApproxDisplay.kcal(kcalTarget - total), ApproxDisplay.kcalFineStep)
+            reached = false; text = T("one.diary.missing", open.whole); symbol = "circle.dashed"
         } else {
             reached = false; text = T("diary.missing", (kcalTarget - total).whole, Int((total / kcalTarget * 100).rounded())); symbol = "circle.dashed"
         }

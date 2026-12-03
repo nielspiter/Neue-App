@@ -2,7 +2,9 @@
 """Erzeugt eine StoreKit-Testdatei (.storekit) für eine App, damit die Bezahlseite im Simulator
 echte Preise, Zeiträume und Testphase zeigt. Nur für Tests; die echten Preise stehen in App Store Connect.
 Produkt-IDs und Testtage aus Sources/Recipe.swift, Preise aus APP.md (sonst 29,99 / 6,99 / 2,99 €).
-Aufruf: qa_storekit.py <AppOrdner> <ausgabe.storekit>
+Die Gratis-Tage gelten nur für das Jahresabo. Haben alle Abos den Test (wie in App Store Connect eingestellt),
+in APP.md die Zeile „Gratis-Test: alle Abos“ ergänzen oder `--trial-all` anhängen.
+Aufruf: qa_storekit.py <AppOrdner> <ausgabe.storekit> [--trial-all]
 """
 import json
 import re
@@ -19,6 +21,7 @@ period = {"yearly": "P1Y", "monthly": "P1M", "weekly": "P1W"}
 names = {"yearly": ("Jahresabo", "Yearly"), "monthly": ("Monatsabo", "Monthly"), "weekly": ("Wochenabo", "Weekly")}
 trial_period = {3: "P3D", 7: "P1W", 14: "P2W", 30: "P1M"}.get(trial)
 
+trial_all = "--trial-all" in sys.argv[3:] or re.search(r"Gratis-Test:\s*alle Abos", notes) is not None
 subs = []
 for n, (kind, pid) in enumerate((k, v) for k, v in ids.items() if v):
     m = re.search(re.escape(pid) + r"`?\s*\([^)\d]*(\d+,\d{2})\s*€", notes)
@@ -32,8 +35,8 @@ for n, (kind, pid) in enumerate((k, v) for k, v in ids.items() if v):
         "productID": pid, "recurringSubscriptionPeriod": period[kind], "referenceName": names[kind][1],
         "subscriptionGroupID": "21000001", "type": "RecurringSubscription", "winbackOffers": [],
     }
-    if kind == "yearly" and trial_period:
-        sub["introductoryOffer"] = {"internalID": "6500000001", "paymentMode": "free", "subscriptionPeriod": trial_period}
+    if (kind == "yearly" or trial_all) and trial_period:
+        sub["introductoryOffer"] = {"internalID": f"65000000{n + 1:02d}", "paymentMode": "free", "subscriptionPeriod": trial_period}
     subs.append(sub)
 
 config = {

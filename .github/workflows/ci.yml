@@ -48,7 +48,9 @@ jobs:
           echo "Zu bauen: $apps"
           echo "apps=$apps" >> "$GITHUB_OUTPUT"
           all=$(ls Apps/*/project.yml | wc -l | tr -d ' ')
-          [ "$(echo "$apps" | jq length)" = "$all" ] && echo "core=true" >> "$GITHUB_OUTPUT" || echo "core=false" >> "$GITHUB_OUTPUT"
+          # Ob der Kern betroffen ist, zeigt die ungefilterte Liste (scripts/aktive_apps.txt kürzt nur den App-Bau).
+          full=$(ALLE_APPS=1 scripts/changed_apps.sh "$BEFORE")
+          [ "$(echo "$full" | jq length)" = "$all" ] && echo "core=true" >> "$GITHUB_OUTPUT" || echo "core=false" >> "$GITHUB_OUTPUT"
 
   core:
     name: Kern-Tests
@@ -95,44 +97,25 @@ jobs:
           xcodebuild test -project ${{ matrix.app }}.xcodeproj -scheme ${{ matrix.app }} \
             -destination "id=$SIM" -derivedDataPath "$RUNNER_TEMP/dd-${{ matrix.app }}" \
             CODE_SIGNING_ALLOWED=NO | tail -n 120
-      # Bildschirmfotos im selben Lauf: nutzt den fertigen Bau (kein zweiter Mac-Server, keine zweite Wartezeit).
-      - name: Bildschirmfotos
-        if: github.event_name != 'pull_request'
-        continue-on-error: true
-        run: scripts/screenshots.sh "${{ matrix.app }}" shots
-      - uses: actions/upload-artifact@v4
-        if: github.event_name != 'pull_request'
-        continue-on-error: true
-        with:
-          if-no-files-found: ignore
-          name: screenshots-${{ matrix.app }}
-          path: shots/
-      - name: Verkleinert ins Repo legen (zum Ansehen im Browser)
-        if: github.event_name != 'pull_request'
-        env:
-          APP: ${{ matrix.app }}
+
+  # Bildschirmfotos laufen nicht im Prüf-Lauf (Bau 4–9 Min, Fotos 30–45 Min). Steht „[fotos]“ oder „[fotos:3s,4-]“
+  # in der Commit-Nachricht, stößt dieser kleine Job den eigenen Foto-Ablauf (screenshots.yml) an. Der verteilt
+  # die Fotos auf mehrere Macs und bricht einen älteren Foto-Lauf desselben Zweigs ab.
+  fotos:
+    name: Fotos anstoßen
+    needs: list-apps
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[fotos') && needs.list-apps.outputs.apps != '[]'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - env:
+          MSG: ${{ github.event.head_commit.message }}
+          APPS: ${{ needs.list-apps.outputs.apps }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          ls shots/*.png >/dev/null 2>&1 || { echo "::warning::Keine Bildschirmfotos für $APP entstanden."; exit 0; }
-          mkdir -p docs/screenshots
-          rm -f "docs/screenshots/$APP-"*.jpg
-          for f in shots/*.png; do
-            sips -s format jpeg -s formatOptions 60 -Z 900 "$f" --out "docs/screenshots/$(basename "${f%.png}").jpg" >/dev/null
-          done
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A docs/screenshots
-          git diff --cached --quiet && exit 0
-          git commit -m "Bildschirmfotos $APP aktualisiert [skip ci]"
-          for i in 1 2 3 4 5; do
-            git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
-            sleep $((i * 5))
-          done
-          echo "::warning::Bildschirmfotos konnten nicht hochgeladen werden (sie liegen als Download am Lauf)."
-      - name: Wächter Ergebnis-Fotos
-        if: github.event_name != 'pull_request'
-        run: |
-          # Ein Foto namens „ergebnis" zeigte noch den Analyse-Moment (siehe scripts/screenshots.sh).
-          if [ -s shots/ergebnis-fehlt.txt ]; then
-            echo "::error::Ergebnis-Foto ohne Ergebnis: $(tr '\n' ' ' < shots/ergebnis-fehlt.txt)"
-            exit 1
-          fi
+          auswahl=$(printf '%s' "$MSG" | grep -o '\[fotos:[^]]*\]' | head -1 | sed -E 's/^\[fotos:(.*)\]$/\1/' || true)
+          echo "Fotos für $APPS, Auswahl: ${auswahl:-alle}"
+          gh workflow run screenshots.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" \
+            -f auswahl="$auswahl" -f apps="$APPS"

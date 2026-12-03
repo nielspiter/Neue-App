@@ -1,35 +1,54 @@
 import SwiftUI
 import SwiftData
+import Charts
 import PhotoCore
 
-/// Körpermaße im Fortschritt: letzte Werte und Veränderung seit der ersten Messung, ohne rote Zahlen.
+/// Körpermaße im Fortschritt: die gewählten Stellen mit letztem Wert und Veränderung seit der ersten Messung, ohne rote
+/// Zahlen. Ein Tipp auf eine Stelle öffnet Kurve und Vergleich zweier Tage (Zeilen 158–162 des Abgleichs).
 struct MeasuresCard: View {
     @Environment(\.theme) private var theme
+    @Environment(PlanStore.self) private var planStore
     @Query(sort: \BodyMeasure.date) private var measures: [BodyMeasure]
+    @AppStorage(BodyMath.trackedKey) private var trackedRaw = ""
     @State private var showSheet = false
 
+    private var tracked: [MeasureChange.Part] { BodyMath.decodeTracked(trackedRaw) }
+    private var showsChanges: Bool { Protection.showsBodyChanges(plan: planStore.plan) }
+
     var body: some View {
-        Card {
+        Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 12) {
-                HStack {
-                    Label(T("measure.title"), systemImage: "ruler")
-                        .font(theme.font(.headline, weight: .semibold))
-                    Spacer()
-                    if let last = measures.last {
-                        Text(last.date.formatted(date: .abbreviated, time: .omitted))
-                            .font(.caption).foregroundStyle(.secondary)
-                    }
-                }
-                if let first = measures.first, let last = measures.last {
-                    LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
-                        ForEach(MeasureChange.Part.allCases, id: \.self) { part in
-                            tile(part, first: first, last: last)
-                        }
-                    }
-                } else {
+                BodyCardHeader(title: T("measure.title"), systemImage: "ruler", purpose: T("bodyx.measure.purpose"),
+                               trailing: measures.last?.date.formatted(date: .abbreviated, time: .omitted))
+                if measures.isEmpty {
                     Text(T("measure.empty")).font(.subheadline).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
+                } else {
+                    LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
+                        ForEach(tracked) { part in
+                            NavigationLink {
+                                MeasureDetailView(part: part)
+                            } label: {
+                                tile(part)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
                 }
+                HStack(spacing: 16) {
+                    NavigationLink {
+                        TrackedMeasuresView()
+                    } label: {
+                        Label(T("bodyx.measure.choose"), systemImage: "checklist")
+                    }
+                    NavigationLink {
+                        BodyDayView()
+                    } label: {
+                        Label(T("bodyx.day.title"), systemImage: "calendar")
+                    }
+                }
+                .font(.subheadline.weight(.semibold))
+                .tint(theme.accent)
                 Button {
                     showSheet = true
                 } label: {
@@ -37,74 +56,209 @@ struct MeasuresCard: View {
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered)
-                .tint(theme.accent)
+                .tint(Color.primary)
             }
         }
         .sheet(isPresented: $showSheet) {
-            MeasureEntrySheet(previous: measures.last)
+            MeasureEntrySheet(previous: measures.last, tracked: tracked)
         }
     }
 
+    /// Letzter gemessener Wert der Stelle (nicht unbedingt aus der letzten Messung) und Veränderung seit dem ersten.
     @ViewBuilder
-    private func tile(_ part: MeasureChange.Part, first: BodyMeasure, last: BodyMeasure) -> some View {
-        let value = MeasureChange.value(last, part)
-        let diff = MeasureChange.diff(first: MeasureChange.value(first, part), last: value)
+    private func tile(_ part: MeasureChange.Part) -> some View {
+        let series = BodyMath.series(measures.map { (date: $0.date, cm: $0.value(part)) })
+        let last = series.last?.cm ?? 0
+        let diff = MeasureChange.diff(first: series.first?.cm ?? 0, last: last)
         VStack(alignment: .leading, spacing: 2) {
-            Text(partTitle(part)).font(.caption).foregroundStyle(.secondary)
-            Text(value > 0 ? "\(value.oneDecimal) cm" : "–")
+            HStack {
+                Text(part.title).font(.caption).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8)
+                Spacer(minLength: 2)
+                Image(systemName: "chevron.right").font(.caption2.weight(.semibold)).foregroundStyle(.tertiary)
+            }
+            Text(last > 0 ? Units.lengthText(last) : "–")
                 .font(theme.font(.title3, weight: .bold)).monospacedDigit()
-            if let diff, measures.count > 1 {
+            if showsChanges, let diff, series.count > 1 {
                 Text(T("measure.since", diff >= 0 ? "+\(diff.oneDecimal)" : diff.oneDecimal))
-                    .font(.caption.monospacedDigit()).foregroundStyle(theme.accent)
+                    .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(10)
-        .background(theme.accent.opacity(0.06), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .background(Color.secondary.opacity(0.08), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
+}
 
-    private func partTitle(_ part: MeasureChange.Part) -> String {
-        switch part {
-        case .arm: return T("measure.arm")
-        case .chest: return T("measure.chest")
-        case .waist: return T("measure.waist")
-        case .thigh: return T("measure.thigh")
+/// Eine Messstelle im Verlauf (Zeilen 160 und 162): Kurve, Veränderung, zwei Tage frei wählbar vergleichen, alle Werte.
+struct MeasureDetailView: View {
+    @Environment(\.theme) private var theme
+    @Environment(\.modelContext) private var context
+    @Environment(PlanStore.self) private var planStore
+    @Query(sort: \BodyMeasure.date) private var measures: [BodyMeasure]
+    let part: MeasureChange.Part
+    @State private var fromDay: Date?
+    @State private var toDay: Date?
+
+    private var series: [(date: Date, cm: Double)] { BodyMath.series(measures.map { (date: $0.date, cm: $0.value(part)) }) }
+    private var showsChanges: Bool { Protection.showsBodyChanges(plan: planStore.plan) }
+
+    var body: some View {
+        let points = series
+        List {
+            Section {
+                Text(part.howTo).font(.subheadline).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if points.isEmpty {
+                Section { Text(T("bodyx.measure.none")).foregroundStyle(.secondary) }
+            } else {
+                if showsChanges, points.count >= 2 {
+                    Section {
+                        Chart {
+                            ForEach(Array(points.enumerated()), id: \.offset) { _, p in
+                                LineMark(x: .value("Tag", p.date), y: .value(Units.lengthSymbol, Units.displayLength(p.cm)))
+                                    .foregroundStyle(GPData.weight)
+                                    .interpolationMethod(.monotone)
+                                PointMark(x: .value("Tag", p.date), y: .value(Units.lengthSymbol, Units.displayLength(p.cm)))
+                                    .foregroundStyle(GPData.weight)
+                                    .symbolSize(24)
+                            }
+                        }
+                        .chartYScale(domain: .automatic(includesZero: false))
+                        .frame(height: 180)
+                        .padding(.vertical, 6)
+                    } header: {
+                        Text(T("bodyx.measure.curve"))
+                    }
+                    compareSection(points)
+                }
+                Section {
+                    ForEach(Array(points.reversed().enumerated()), id: \.offset) { _, p in
+                        LabeledContent(p.date.formatted(date: .abbreviated, time: .omitted), value: Units.lengthText(p.cm))
+                            .monospacedDigit()
+                    }
+                    .onDelete(perform: delete)
+                } header: {
+                    Text(T("bodyx.measure.all"))
+                } footer: {
+                    Text(T("bodyx.measure.deleteHint"))
+                }
+            }
         }
+        .navigationTitle(part.title)
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    /// Zwei Tage wählen (Vorgabe: erste und letzte Messung) und die Differenz sehen.
+    @ViewBuilder
+    private func compareSection(_ points: [(date: Date, cm: Double)]) -> some View {
+        let days = points.map(\.date)
+        let from = fromDay ?? days.first ?? .now
+        let to = toDay ?? days.last ?? .now
+        let a = BodyMath.value(on: from, in: points)
+        let b = BodyMath.value(on: to, in: points)
+        Section {
+            Picker(T("bodyx.compare.from"), selection: Binding(get: { from }, set: { fromDay = $0 })) {
+                ForEach(days, id: \.self) { Text($0.formatted(date: .abbreviated, time: .omitted)).tag($0) }
+            }
+            Picker(T("bodyx.compare.to"), selection: Binding(get: { to }, set: { toDay = $0 })) {
+                ForEach(days, id: \.self) { Text($0.formatted(date: .abbreviated, time: .omitted)).tag($0) }
+            }
+            if let a, let b, let diff = MeasureChange.diff(first: a.cm, last: b.cm) {
+                LabeledContent(T("bodyx.compare.diff"), value: Units.lengthText(diff, signed: true))
+                    .font(.body.weight(.semibold)).monospacedDigit()
+            }
+        } header: {
+            Text(T("bodyx.compare.title"))
+        }
+    }
+
+    /// Wischen löscht den Wert dieser Stelle an dem Tag (die übrigen Stellen der Messung bleiben).
+    private func delete(_ offsets: IndexSet) {
+        let reversed = Array(series.reversed())
+        for index in offsets {
+            let date = reversed[index].date
+            for measure in measures where measure.date == date {
+                measure.set(part, 0)
+                if measure.allValues.isEmpty { context.delete(measure) }
+            }
+        }
+        try? context.save()
+    }
+}
+
+/// Welche Maße verfolgt werden (Zeile 159). Gilt für Karte und Eintragen; gespeicherte Werte bleiben immer erhalten.
+struct TrackedMeasuresView: View {
+    @AppStorage(BodyMath.trackedKey) private var trackedRaw = ""
+
+    var body: some View {
+        let chosen = Set(BodyMath.decodeTracked(trackedRaw))
+        List {
+            Section {
+                ForEach(MeasureChange.Part.allCases) { part in
+                    Toggle(isOn: Binding(
+                        get: { chosen.contains(part) },
+                        set: { on in
+                            var next = chosen
+                            if on { next.insert(part) } else { next.remove(part) }
+                            // Mindestens eine Stelle bleibt gewählt.
+                            if !next.isEmpty { trackedRaw = BodyMath.encodeTracked(next) }
+                        }
+                    )) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(part.title)
+                            Text(part.howTo).font(.caption).foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                }
+            } footer: {
+                Text(T("bodyx.measure.choose.footer"))
+            }
+        }
+        .navigationTitle(T("bodyx.measure.choose"))
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 
 /// Maße eintragen, vorbelegt mit der letzten Messung. Leere Felder zählen als „nicht gemessen“.
+/// Eingabe in der gewählten Einheit (cm oder in), gespeichert in cm.
 struct MeasureEntrySheet: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
-    @State private var arm: Double?
-    @State private var chest: Double?
-    @State private var waist: Double?
-    @State private var thigh: Double?
+    let tracked: [MeasureChange.Part]
+    @State private var values: [MeasureChange.Part: Double]
+    @State private var showAll = false
     @State private var date = Date()
 
-    init(previous: BodyMeasure?) {
-        func v(_ x: Double?) -> Double? { (x ?? 0) > 0 ? x : nil }
-        _arm = State(initialValue: v(previous?.arm))
-        _chest = State(initialValue: v(previous?.chest))
-        _waist = State(initialValue: v(previous?.waist))
-        _thigh = State(initialValue: v(previous?.thigh))
+    init(previous: BodyMeasure?, tracked: [MeasureChange.Part]) {
+        self.tracked = tracked
+        var start: [MeasureChange.Part: Double] = [:]
+        if let previous {
+            for part in MeasureChange.Part.allCases where previous.value(part) > 0 {
+                start[part] = (Units.displayLength(previous.value(part)) * 10).rounded() / 10
+            }
+        }
+        _values = State(initialValue: start)
     }
 
-    private var hasAny: Bool { [arm, chest, waist, thigh].contains { ($0 ?? 0) > 0 } }
+    private var hasAny: Bool { values.values.contains { $0 > 0 } }
+    private var others: [MeasureChange.Part] { MeasureChange.Part.allCases.filter { !tracked.contains($0) } }
 
     var body: some View {
         NavigationStack {
             Form {
                 Section {
-                    row(T("measure.arm"), $arm)
-                    row(T("measure.chest"), $chest)
-                    row(T("measure.waist"), $waist)
-                    row(T("measure.thigh"), $thigh)
+                    ForEach(tracked) { row($0) }
                     DatePicker(T("weight.date"), selection: $date, in: ...Date(), displayedComponents: .date)
                 } footer: {
                     Text(T("measure.hint"))
+                }
+                Section {
+                    Toggle(T("bodyx.measure.showAll"), isOn: $showAll.animation())
+                    if showAll { ForEach(others) { row($0) } }
                 }
             }
             .navigationTitle(T("measure.add"))
@@ -112,34 +266,45 @@ struct MeasureEntrySheet: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(T("common.save")) {
-                        context.insert(BodyMeasure(date: date, arm: clean(arm), chest: clean(chest), waist: clean(waist), thigh: clean(thigh)))
-                        try? context.save()
-                        Haptics.success()
-                        dismiss()
-                    }
-                    .disabled(!hasAny)
+                    Button(T("common.save")) { save() }
+                        .disabled(!hasAny)
                 }
             }
         }
-        .presentationDetents([.medium, .large])
+        .presentationDetents([.large])
     }
 
-    private func row(_ title: String, _ value: Binding<Double?>) -> some View {
+    private func save() {
+        let entry = BodyMeasure(date: date)
+        // Nur sichtbare Felder zählen: verfolgte Stellen und, wenn aufgeklappt, die übrigen.
+        let visible = showAll ? MeasureChange.Part.allCases : tracked
+        for part in visible {
+            entry.set(part, clean(values[part]))
+        }
+        context.insert(entry)
+        try? context.save()
+        Haptics.success()
+        dismiss()
+    }
+
+    private func row(_ part: MeasureChange.Part) -> some View {
         HStack {
-            Text(title)
+            Text(part.title)
             Spacer()
-            TextField("0", value: value, format: .number.precision(.fractionLength(0...1)))
+            TextField("0", value: Binding(get: { values[part] }, set: { values[part] = $0 }),
+                      format: .number.precision(.fractionLength(0...1)))
                 .keyboardType(.decimalPad)
                 .multilineTextAlignment(.trailing)
                 .frame(width: 80)
-            Text("cm").foregroundStyle(.secondary)
+            Text(Units.lengthSymbol).foregroundStyle(.secondary)
         }
     }
 
     /// Nur sinnvolle Werte (10 bis 250 cm), sonst „nicht gemessen“.
     private func clean(_ v: Double?) -> Double {
-        guard let v, (10...250).contains(v) else { return 0 }
-        return (v * 10).rounded() / 10
+        guard let v else { return 0 }
+        let cm = Units.cm(fromDisplay: v)
+        guard (10...250).contains(cm) else { return 0 }
+        return (cm * 10).rounded() / 10
     }
 }

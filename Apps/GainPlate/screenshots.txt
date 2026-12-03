@@ -4,17 +4,67 @@
 4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
 4b-portion -shotStage 2 -seedDemo YES -shotScan YES -shotPortion 1.5
 4c-erinnerung -shotStage 2 -seedDemo YES -shotScan YES -shotReminderAsk YES
+4f-gegessen-haelfte -shotStage 2 -seedDemo YES -shotScan YES -shotEaten half
 3c-ohne-foto -shotStage 2 -seedDemo YES -showQuickAdd YES
+3h-meine-gerichte -shotStage 2 -seedDemo YES -showQuickAdd YES -scrollTo dishes
+3n-blatt-scannen -shotStage 2 -seedDemo YES -showQuickAdd YES -logTab scan
+3o-blatt-suchen -shotStage 2 -seedDemo YES -showQuickAdd YES -logTab search -foodSearch Skyr
+3p-blatt-ki -shotStage 2 -seedDemo YES -showQuickAdd YES -logTab ai
+3q-blatt-schnell -shotStage 2 -seedDemo YES -showQuickAdd YES -logTab quick
+3r-blatt-bibliothek -shotStage 2 -seedDemo YES -showQuickAdd YES -logTab library
+3s-naehrwerte -shotStage 2 -seedDemo YES -showQuickAdd YES -logTab search -foodSearch Haferflocken -logDetail YES
+7c-bibliothek-lebensmittel -shotStage 2 -seedDemo YES -showQuickAdd YES -logTab library -libPart foods
+7d-teller -shotStage 2 -seedDemo YES -showQuickAdd YES -logTab search -shotPlate YES
+7e-gericht-bearbeiten -shotStage 2 -seedDemo YES -showQuickAdd YES -logTab library -libPart dishes -editDish YES
 3d-mahlzeiten -shotStage 2 -seedDemo YES -scrollTo meals
 5-fortschritt -shotStage 2 -seedDemo YES -startTab progress
 6-profil -shotStage 2 -seedDemo YES -startTab profile
+6b-quellen -shotStage 2 -seedDemo YES -startTab profile -showSources YES
 2-plan -shotStage 1 -seedDemo YES
 3-start -shotStage 2 -seedDemo YES
 4-verlauf -shotStage 2 -seedDemo YES -startTab diary
-3e-wochenplan -shotStage 2 -seedDemo YES -showWeekPlan YES -weekOpenDish YES
-5b-koerpermasse -shotStage 2 -seedDemo YES -startTab progress -scrollTo measures
-5c-fortschrittsfotos -shotStage 2 -seedDemo YES -startTab progress -scrollTo photos
-3f-einkauf -shotStage 2 -seedDemo YES -showWeekPlan YES -weekTab 1
+4e-zeitleiste -shotStage 2 -seedDemo YES -startTab diary -gain.diary.view timeline
+3j-kalender -shotStage 2 -seedDemo YES -startTab diary -openCalendar YES
+3t-woche-kopf -shotStage 2 -seedDemo YES -openMyWeek YES
+3u-uebersicht-anpassen -shotStage 2 -seedDemo YES -openCustomize YES
+3v-gewohnheiten -shotStage 2 -seedDemo YES -startTab progress -progressArea everyday -scrollTo habits
+3w-ideen-heute-nicht -shotStage 2 -seedDemo YES -shotIdeasSkipped YES
+5b-koerpermasse -shotStage 2 -seedDemo YES -startTab progress -progressArea body -scrollTo measures
+5c-fortschrittsfotos -shotStage 2 -seedDemo YES -startTab progress -progressArea body -scrollTo photos
+5d-woche-monat -shotStage 2 -seedDemo YES -startTab progress -progressArea review
+3e-wochenplan -shotStage 2 -seedDemo YES -startTab profile -showWeekPlan YES -weekOpenDish YES
+5f-abgleich-zaehler -shotStage 2 -seedDemo YES -freshWeights YES -startTab progress -scrollTo weekly
+5g-einblicke -shotStage 2 -seedDemo YES -startTab progress -scrollTo food
+5h-gewichtstrend -shotStage 2 -seedDemo YES -startTab progress -openInsight weightTrend
+5i-energiebilanz -shotStage 2 -seedDemo YES -startTab progress -openInsight energyBalance
+5k-wiegungen -shotStage 2 -seedDemo YES -startTab progress -showWeighIns YES
+7a-naehrstoffe -shotStage 2 -seedDemo YES -startTab progress -openNutrients YES
+7b-naehrstoff-verlauf -shotStage 2 -seedDemo YES -startTab progress -openNutrients YES -openNutrient calcium
+11a-heute -shotStage 2 -seedDemo YES
+11b-meine-woche -shotStage 2 -seedDemo YES -openMyWeek YES
+11c-meine-woche-bilanz -shotStage 2 -seedDemo YES -openMyWeek YES -myWeekPage balance
+11d-heute-wiegen -shotStage 2 -seedDemo YES -todaySituation weighIn -scrollTo situation
+11e-fortschritt-gruppen -shotStage 2 -seedDemo YES -startTab progress -scrollTo groups
+11f-gewicht-detail -shotStage 2 -seedDemo YES -startTab progress -progressArea weight
+11g-abgleich-grundlage -shotStage 2 -seedDemo YES -startTab progress -scrollTo weekly -openWeighBasis YES
+11h-verbrauch-bilanz -shotStage 2 -seedDemo YES -startTab progress -progressArea energy
+11i-bewegung-gewohnheiten -shotStage 2 -seedDemo YES -startTab progress -progressArea everyday
+11j-weg-abzeichen -shotStage 2 -seedDemo YES -startTab progress -progressArea journey
+12a-heute-fuenf-sekunden -shotStage 2 -seedDemo YES
+12b-heute-schutz -shotStage 2 -seedDemo YES -seedED YES -todaySituation weighIn
+12c-heute-zahlenarm -shotStage 2 -seedDemo YES -gain.fewNumbers YES
+12d-fortschritt-fuenf-sekunden -shotStage 2 -seedDemo YES -startTab progress
+12e-fortschritt-schutz -shotStage 2 -seedDemo YES -seedED YES -startTab progress
+12f-fortschritt-zahlenarm -shotStage 2 -seedDemo YES -gain.fewNumbers YES -startTab progress
+12g-plan-schutz -shotStage 2 -seedDemo YES -seedED YES -startTab profile
+12h-plan-zahlenarm -shotStage 2 -seedDemo YES -gain.fewNumbers YES -startTab profile
+12i-zahlenarme-ansicht -shotStage 2 -seedDemo YES -openLink AD-ZAHL
+12j-gewicht-gespeichert -shotStage 2 -seedDemo YES -openLink FS-WIEG -weighSaved YES
+12k-abgleich-grundlage-nachweis -shotStage 2 -seedDemo YES -openLink FS-WIEG -weighSaved YES -weighBasis YES
+3f-einkauf -shotStage 2 -seedDemo YES -startTab profile -showWeekPlan YES -weekTab 1
+3k-rezepte -shotStage 2 -seedDemo YES -startTab profile -showWeekPlan YES -weekTab 2
+3l-rezept -shotStage 2 -seedDemo YES -startTab profile -showWeekPlan YES -weekTab 2 -weekRecipe chickenrice
+3m-plan-tag -shotStage 2 -seedDemo YES -startTab profile -showWeekPlan YES -weekTab 0 -weekDay 2
 1b-alter -shotStage 0 -shotQuestion 3
 7-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 9a-start-gross -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryXXXL
@@ -30,3 +80,153 @@ dark
 8d-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
 light
 2b-hilfe -shotStage 1 -seedDemo YES -seedED YES -scrollTo safety
+3i-heute-schutz -shotStage 2 -seedDemo YES -seedED YES
+11k-heute-schutz -shotStage 2 -seedDemo YES -seedED YES -todaySituation weighIn
+5e-abgleich-schutz -shotStage 2 -seedDemo YES -seedED YES -startTab progress
+5j-einblicke-schutz -shotStage 2 -seedDemo YES -seedED YES -startTab progress -scrollTo food
+6c-programm -shotStage 2 -seedDemo YES -startTab profile -showProgram YES -programStyle guided
+6d-programm-manuell -shotStage 2 -seedDemo YES -startTab profile -showProgram YES -programStyle manual
+7f-koerperfett-masse -shotStage 2 -seedDemo YES -startTab progress -progressArea body -scrollTo bodyfat
+7g-zyklus -shotStage 2 -seedDemo YES -startTab progress -progressArea body -scrollTo cycle -gain.cycle.enabled YES
+7h-apple-health -shotStage 2 -seedDemo YES -startTab profile -showHealth YES
+7i-ziel-tempo -shotStage 2 -seedDemo YES -startTab profile -showGoal YES
+7i-zielverlauf -shotStage 2 -seedDemo YES -startTab profile -showGoalHistory YES
+7j-wochenbudget -shotStage 2 -seedDemo YES -startTab profile -showBudget YES -budgetPreset weekend
+7j-abgleich-einstellungen -shotStage 2 -seedDemo YES -startTab profile -showCheckSettings YES
+7k-rueckblick -shotStage 2 -seedDemo YES -startTab progress -openReview YES -reviewSpan last12
+7k-wert-antippen -shotStage 2 -seedDemo YES -startTab progress -openInsight kcal -chartSelectDaysAgo 2
+8e-tagebuch-vorplanen -shotStage 2 -seedDemo YES -startTab diary -diaryPlanned YES -gain.diary.view timeline
+8f-tagebuch-auswahl -shotStage 2 -seedDemo YES -startTab diary -diarySelect YES
+8f-tagebuch-einfuegen -shotStage 2 -seedDemo YES -startTab diary -diaryPaste YES
+8g-hilfe -shotStage 2 -seedDemo YES -startTab profile -showHelpCenter YES
+9h-tagebuch-suchen-strichcode -shotStage 2 -seedDemo YES -startTab diary
+9i-tagebuch-verschieben -shotStage 2 -seedDemo YES -startTab diary -diarySelect YES -diaryMove YES
+9j-halten-sperre -shotStage 2 -seedDemo YES -startTab profile -showGoalMode YES
+9f-sicherung -shotStage 2 -seedDemo YES -startTab profile -showBackup YES
+9g-datenwege-vor-dem-foto -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
+10a-plan -shotStage 2 -seedDemo YES -startTab profile
+10b-app-und-daten -shotStage 2 -seedDemo YES -startTab profile -showAppData YES
+10c-einstellungen-suchen -shotStage 2 -seedDemo YES -startTab profile -settingsSearch Hand
+10d-feineinstellungen-ziel -shotStage 2 -seedDemo YES -startTab profile -showGoalFine YES
+10e-mein-essen -shotStage 2 -seedDemo YES -startTab profile -scrollTo food
+10f-das-esse-ich-nicht -shotStage 2 -seedDemo YES -startTab profile -showExclusions YES
+10g-meine-gerichte -shotStage 2 -seedDemo YES -startTab profile -showMyFoods YES
+10h-wochenplan-kein-gericht -shotStage 2 -seedDemo YES -startTab profile -showWeekPlan YES -weekTab 0 -gain.exclusions meat,fish,dairy,gluten,nuts,eggs
+10k-start-sicherung -shotStage 0 -shotWelcome YES
+13a-eintragen-fuer-platz -shotStage 2 -seedDemo YES -startTab diary -shotDiary addSlot
+13b-portion-fuer-mittag -shotStage 2 -seedDemo YES -showQuickAdd YES -logTab search -foodSearch Skyr -logDetail YES
+13c-ergebnis-fuer-heute -shotStage 2 -seedDemo YES -shotScan YES -shotEaten half
+13d-eintrag-anteil-berichtigen -shotStage 2 -seedDemo YES -startTab diary -shotDiary editEntry
+13e-erfassungsstand -shotStage 2 -seedDemo YES -startTab diary -shotDiary status
+13f-kalender-tagesliste -shotStage 2 -seedDemo YES -startTab diary -openCalendar YES -shotCalendarList YES
+13g-restaurant-einplanen -shotStage 2 -seedDemo YES -startTab diary -shotDiary planEditor
+13h-planzeile-gegessen-entfaellt -shotStage 2 -seedDemo YES -startTab diary -diaryPlanned YES -shotDiary planRow
+13i-tag-bearbeiten -shotStage 2 -seedDemo YES -startTab diary -shotDiary dayEdit
+13j-mahlzeitenplaetze -shotStage 2 -seedDemo YES -startTab diary -shotDiary layout
+13k-kamera-aus -shotStage 2 -seedDemo YES -shotCamOff YES
+13k-foto-kontingent -shotStage 2 -seedDemo YES -shotLimit YES
+14a-plan-mein-essen -shotStage 2 -seedDemo YES -startTab profile -scrollTo food
+14b-feste-mahlzeiten -shotStage 2 -seedDemo YES -startTab profile -showFixedMeals YES
+14c-heute-geplant-gegessen -shotStage 2 -seedDemo YES -diaryPlanned YES -todaySituation plannedMeal
+14d-weitere-naehrstoffziele -shotStage 2 -seedDemo YES -startTab profile -showTargets YES -targetsFocus more
+14e-zielverlauf-naehrstoff -shotStage 2 -seedDemo YES -startTab profile -showGoalHistoryFilter YES -historyFilter nutrients
+14f-eigene-gerichte -shotStage 2 -seedDemo YES -startTab profile -showMyFoods YES -ownFilter dishes
+14g-gericht-gesamtgewicht-quelle -shotStage 2 -seedDemo YES -startTab profile -showMyFoods YES -ownFilter dishes -editDish YES
+14h-gericht-als-datei-teilen -shotStage 2 -seedDemo YES -startTab profile -showMyFoods YES -ownFilter dishes -editDish YES -shotShare YES
+14i-willkommen -shotStage 0 -shotWelcome YES
+14j-sicherung-vorschau -shotStage 0 -shotWelcome YES -shotRestore preview
+14k-sicherung-eingelesen -shotStage 2 -seedDemo YES -startTab profile -shotRestore done
+14k-suche-fastentag -shotStage 2 -seedDemo YES -startTab profile -settingsSearch Fastentag
+16a-foto-knopf-premium -shotStage 2 -seedDemo YES -shotFree YES
+16b-foto-premium-erklaerung -shotStage 2 -seedDemo YES -shotFree YES -shotPremiumInfo photoEstimate
+16c-tagesgrenze-premium -shotStage 2 -seedDemo YES -shotDailyCap YES
+16d-bezahlseite-14-tage -shotStage 2 -seedDemo YES -shotFree YES -showPaywall YES
+16e-was-premium-enthaelt -shotStage 2 -seedDemo YES -shotFree YES -startTab profile -showAppData YES -shotPremiumOverview YES
+16f-wochenplan-premium -shotStage 2 -seedDemo YES -shotFree YES -showWeekPlan YES
+16g-suche-gutschein -shotStage 2 -seedDemo YES -shotFree YES -startTab profile -settingsSearch Gutschein
+16h-foto-schutzfall-ohne-kaufhinweis -shotStage 2 -seedDemo YES -seedED YES -shotFree YES -shotPremiumInfo photoEstimate
+15a-definieren -shotStage 2 -seedDemo YES -startTab profile -showGoalMode YES
+15b-untergrenze -shotStage 2 -seedDemo YES -startTab profile -planPage goalFine -planAnchor floor
+15c-schritte-vorausdenken -shotStage 2 -seedDemo YES -startTab profile -planPage goalFine -planAnchor expenditure
+15d-training-oben-drauf -shotStage 2 -seedDemo YES -startTab profile -planPage training
+15e-eintragen-alkohol -shotStage 2 -seedDemo YES -startTab profile -adPage logSettings
+15f-dein-name -shotStage 2 -seedDemo YES -startTab profile -adPage profileName -gain.profile.name Alex
+15g-heute-anrede -shotStage 2 -seedDemo YES -gain.profile.name Alex
+15h-speisekarte-bestaetigen -shotStage 2 -seedDemo YES -showQuickAdd YES -logTab ai -shotPhotoMode menu
+15i-packungen-bestaetigen -shotStage 2 -seedDemo YES -showQuickAdd YES -logTab ai -shotPhotoMode products
+15j-rezept-pruefen -shotStage 2 -seedDemo YES -startTab profile -showMyFoods YES -ownFilter dishes -shotRecipe YES
+15k-vorher-nachher -shotStage 2 -seedDemo YES -startTab progress -progressArea body -scrollTo photos -shotBeforeAfter YES
+17a-teller-groesse-rueckfrage -shotStage 2 -seedDemo YES -shotScan YES -shotEstimate plate
+17b-eiweiss-eigene-stufe -shotStage 2 -seedDemo YES -shotScan YES -shotEstimate protein
+17c-eintrag-eiweiss-stufe -shotStage 2 -seedDemo YES -startTab diary -shotDiary editPhoto
+17d-speisekarte-premium -shotStage 2 -seedDemo YES -shotFree YES -shotPremiumInfo menuPhoto
+17e-rezept-premium -shotStage 2 -seedDemo YES -shotFree YES -shotPremiumInfo recipeFromPhoto
+17f-vorher-nachher-zahlenarm -shotStage 2 -seedDemo YES -gain.fewNumbers YES -startTab progress -progressArea body -scrollTo photos -shotBeforeAfter YES
+# Urteil Aufgaben-1: je Aufgabe a–e eine ganze Folge mit denselben Daten (TaskScreenshots.swift, -taskShot).
+# a) Mittag mit „+“ und Strichcode eintragen, danach markiert im Tagebuch und Herkunft des Eintrags.
+18a-mittag-plus-scannen -shotStage 2 -seedDemo YES -startTab diary -logTab scan -taskShot a-plus
+18b-strichcode-portion-mittag -shotStage 2 -seedDemo YES -startTab diary -logTab scan -taskShot a-portion
+18c-eingetragen-markiert -shotStage 2 -seedDemo YES -startTab diary -holdBars YES -taskShot a-booked
+18d-eintrag-herkunft -shotStage 2 -seedDemo YES -startTab diary -taskShot a-detail
+# b) Foto vom halben Teller: Entwurf, eingetragen, abends berichtigt (Bezug: servierter Teller).
+19a-ergebnis-entwurf-haelfte -shotStage 2 -seedDemo YES -shotScan YES -shotEaten half -shotFat little -shotSlot lunch -taskShot b-draft
+19b-ergebnis-eingetragen -shotStage 2 -seedDemo YES -shotScan YES -shotEaten half -shotFat little -shotSlot lunch -shotBook YES -holdBars YES -taskShot b-book
+19c-heute-buchungsleiste -shotStage 2 -seedDemo YES -holdBars YES -taskShot b-bar
+19d-abends-berichtigen -shotStage 2 -seedDemo YES -startTab diary -shotDetail share -taskShot b-edit
+19e-anteil-dreiviertel -shotStage 2 -seedDemo YES -startTab diary -shotDetail share -shotShare 0.75 -taskShot b-edit
+19f-gespeichert-markiert -shotStage 2 -seedDemo YES -startTab diary -holdBars YES -taskShot b-saved
+19g-detail-foto-schaetzung -shotStage 2 -seedDemo YES -startTab diary -taskShot b-detail
+# c) Wiegung von vorgestern nachtragen, danach genau diese Wiegung mit Stand und Grundlage.
+20a-wiegen-vorgestern -shotStage 2 -seedDemo YES -taskShot c-edit
+20b-wiegen-gespeichert -shotStage 2 -seedDemo YES -taskShot c-saved
+20c-grundlage-diese-wiegung -shotStage 2 -seedDemo YES -taskShot c-basis
+20d-wochenabgleich -shotStage 2 -seedDemo YES -startTab progress -scrollTo weekly
+# d) Restaurant am Abend: alle Bilder am selben Tag (Prüfer 2.12.2026). Das ist heute, weil der Planungs-Editor keinen
+# früheren Tag erlaubt und sich ein künftiger Tag noch nicht abhaken lässt: mittags einplanen, abends abhaken.
+21a-abend-einplanen -shotStage 2 -seedDemo YES -startTab diary -taskShot d-editor
+21b-abendzeile-gegessen-entfaellt -shotStage 2 -seedDemo YES -startTab diary -taskShot d-planned
+21c-entfaellt-rueckgaengig -shotStage 2 -seedDemo YES -startTab diary -holdBars YES -taskShot d-skip
+21d-gegessen-eintragen -shotStage 2 -seedDemo YES -startTab diary -taskShot d-eat
+# Nachsehen 2.12.2026: Woche mit Schätzungen und der Schutzfall dort, wo Bilder fehlten (vor e, weil e alles ersetzt).
+23a-woche-schaetzungen-vorwoche -shotStage 2 -seedDemo YES -openMyWeek YES -myWeekDaysBack 5
+23b-woche-noch-offen-schaetzungen -shotStage 2 -seedDemo YES -openMyWeek YES -gain.today.showRemaining YES
+23c-tagebuch-schutz -shotStage 2 -seedDemo YES -seedED YES -startTab diary
+23d-plan-schutz-tagesziele -shotStage 2 -seedDemo YES -seedED YES -startTab profile -scrollTo goals
+23e-ziel-und-tempo-schutz -shotStage 2 -seedDemo YES -seedED YES -startTab profile -showGoal YES
+23f-eintrag-schutz -shotStage 2 -seedDemo YES -seedED YES -startTab diary -shotDiary editPhoto
+23g-export-schutz -shotStage 2 -seedDemo YES -seedED YES -openLink AD-EXP
+23h-erfassung-zaehler-schutz -shotStage 2 -seedDemo YES -seedED YES -showQuickAdd YES -logTab search
+# Gegenlesen Aufgaben-2 (astra2): ganze Methodenleiste mit Namen („Foto · Text“ statt „Foto/KI“, „Zahlen“ statt Blitz),
+# EIN Planungs-Editor mit Rückweg je Einstieg (Tagebuch und Plan › Feste Mahlzeiten, G-44), „Weiß ich nicht“ mit
+# Annahme, Wiegung außerhalb des Zeitraums, Restaurant bis zum einen gebuchten Eintrag und ausgeführtes Rückgängig,
+# Schutz-Kopf unter Plan mit einer Begründung und einer Hilfeaktion. 19a/19b zeigen jetzt Hauptzeile und Beleg.
+24a-methodenleiste-foto-text -shotStage 2 -seedDemo YES -startTab diary -showQuickAdd YES -logTab ai
+24b-methode-zahlen -shotStage 2 -seedDemo YES -startTab diary -showQuickAdd YES -logTab quick
+24c-planeditor-aus-tagebuch -shotStage 2 -seedDemo YES -startTab diary -taskShot g-diary-editor
+24d-tagebuch-nach-einplanen -shotStage 2 -seedDemo YES -startTab diary -holdBars YES -taskShot g-diary-saved
+24e-planeditor-aus-festen-mahlzeiten -shotStage 2 -seedDemo YES -startTab profile -showFixedMeals YES -taskShot g-fest-editor
+24f-feste-mahlzeiten-nach-speichern -shotStage 2 -seedDemo YES -startTab profile -showFixedMeals YES -holdBars YES -taskShot g-fest-saved
+24g-ergebnis-weiss-nicht-annahme -shotStage 2 -seedDemo YES -shotScan YES -shotEaten half -shotFat unknown -shotSlot lunch -taskShot b-draft
+24h-wiegung-ausserhalb-zeitraum -shotStage 2 -seedDemo YES -taskShot c-outside
+24i-restaurant-gegessen-gebucht -shotStage 2 -seedDemo YES -startTab diary -holdBars YES -taskShot d-booked
+24j-restaurant-rueckgaengig-ausgefuehrt -shotStage 2 -seedDemo YES -startTab diary -taskShot d-undone
+24k-plan-schutz-kopf -shotStage 2 -seedDemo YES -seedED YES -startTab profile
+# e) Leeres iPhone: Sicherung einlesen, danach Heute und ein früherer Eintrag (am Ende, weil es alles ersetzt).
+22a-leeres-iphone-willkommen -shotStage 0 -shotWelcome YES -taskShot e-empty
+22b-vorschau-ohne-ersetzen -shotStage 0 -shotWelcome YES -shotRestore preview -taskShot e-empty
+22c-heute-eingelesen -shotStage 2 -taskShot e-today
+22d-frueherer-eintrag -shotStage 2 -startTab diary -taskShot e-diary
+24a-abnehmen-heute-im-ziel -shotStage 2 -seedDemo YES -seedLose on
+24b-abnehmen-heute-darueber -shotStage 2 -seedDemo YES -seedLose over
+24c-abnehmen-heute-darunter -shotStage 2 -seedDemo YES -seedLose under
+24d-abnehmen-tagebuch -shotStage 2 -seedDemo YES -seedLose on -startTab diary
+24e-abnehmen-fortschritt -shotStage 2 -seedDemo YES -seedLose on -startTab progress
+24f-abnehmen-abgleich -shotStage 2 -seedDemo YES -seedLose on -startTab progress -scrollTo weekly
+24g-abnehmen-ziel-seite -shotStage 2 -seedDemo YES -seedLose on -startTab profile -showGoalMode YES
+24h-abnehmen-plan -shotStage 2 -seedDemo YES -seedLose on -startTab profile
+24i-abnehmen-foto-ergebnis -shotStage 2 -seedDemo YES -seedLose on -shotScan YES
+24j-abnehmen-abfrage-vor-start -shotStage 2 -seedDemo YES -seedLose maintain -shotLoseOffer YES -startTab profile -showGoalMode YES
+24k-abnehmen-sehr-wenig -shotStage 2 -seedDemo YES -seedLose underdays
+24l-abnehmen-ende-am-ziel -shotStage 2 -seedDemo YES -seedLose goal
+24m-abnehmen-zu-schnell -shotStage 2 -seedDemo YES -seedLose fast -startTab progress -scrollTo weekly
+24n-abnehmen-wochenplan -shotStage 2 -seedDemo YES -seedLose on -startTab profile -showWeekPlan YES
