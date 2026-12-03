@@ -3511,6 +3511,67 @@
 "light.soyyoghurt" = "Sojajoghurt mit Beeren";
 
 /* Paket P1 Anfang (neue Texte nur zwischen diesen Zeilen) */
+"p1.photo.extra1" = "Noch ein Foto?";
+"p1.photo.extra1.hint" = "Freiwillig: dieselbe Mahlzeit, z. B. die Packung oder eine andere Seite des Tellers.";
+"p1.photo.extra2" = "Noch ein Foto?";
+"p1.photo.extra2.hint" = "Freiwillig: z. B. die Soße, das Getränk oder das Etikett.";
+"p1.photo.extra3" = "Letztes Foto?";
+"p1.photo.extra3.hint" = "Freiwillig: noch etwas von derselben Mahlzeit. Danach auswerten.";
+"p1.grams.title" = "Menge ändern";
+"p1.grams.message" = "Wie viel Gramm waren es? Kalorien und Nährwerte dieser Zutat rechnen anteilig mit. 0 nimmt die Zutat heraus.";
+"p1.grams.placeholder" = "Gramm";
+"p1.grams.save" = "Übernehmen";
+"p1.grams.reset" = "Wie geschätzt";
+"p1.grams.a11y" = "Menge von %@ ändern, jetzt %@ g";
+"p1.unit.title" = "Haushaltsmaße";
+"p1.unit.footer" = "Näherungen: 1 EL etwa 15 g, 1 TL etwa 5 g, 1 Tasse etwa 240 ml, 1 Glas etwa 200 ml (1 ml zählt wie 1 g). Wiegen ist genauer. Eingetragen wird die Grammzahl. Gedrückt halten heftet eine Einheit an.";
+"p1.unit.count" = "Anzahl";
+"p1.unit.pieceWeight" = "1 Stück wiegt";
+"p1.unit.pieceMissing" = "Trag ein, wie viel ein Stück wiegt. Die App merkt es sich für dieses Lebensmittel.";
+"p1.unit.result" = "Das sind etwa %@ %@.";
+"p1.unit.more" = "Mehr";
+"p1.unit.less" = "Weniger";
+"p1.unit.pin" = "Anheften";
+"p1.unit.serving" = "Portion";
+"p1.unit.piece" = "Stück";
+"p1.unit.tablespoon" = "EL";
+"p1.unit.teaspoon" = "TL";
+"p1.unit.cup" = "Tasse";
+"p1.unit.glass" = "Glas";
+"p1.macro.title" = "Nach Nährwert";
+"p1.macro.pick" = "Nährwert";
+"p1.macro.want" = "Davon möchte ich";
+"p1.macro.result" = "Dafür brauchst du etwa %@ %@.";
+"p1.macro.none" = "Dieses Lebensmittel hat davon nichts, oder die Menge wäre zu groß.";
+"p1.macro.footer" = "Zum Beispiel 30 g Eiweiß: Die App rechnet die Menge aus den Werten je 100 g und setzt sie oben ein.";
+"p1.macro.protein" = "Eiweiß";
+"p1.macro.carbs" = "KH";
+"p1.macro.fat" = "Fett";
+"p1.macro.kcal" = "kcal";
+"p1.fav.add" = "Mit dieser Menge als Favorit merken";
+"p1.fav.saved" = "Gemerkt: %@";
+"p1.fav.footer" = "Dasselbe Gericht kann mehrmals Favorit sein, je Menge einmal. Die Menge steht im Namen.";
+"p1.set.flow" = "Ablauf";
+"p1.set.flow.d" = "„Erst auf den Teller“ sammelt im Blatt „Eintragen“ alles auf einem Teller und trägt es zusammen ein. Die schmale Leiste auf „Heute“ zeigt nur Symbole.";
+"p1.set.plateFirst" = "Erst auf den Teller sammeln";
+"p1.set.bar" = "Eingabeleiste";
+"p1.bar.full" = "Mit Text";
+"p1.bar.compact" = "Schmal";
+"p1.set.units" = "Haushaltsmaße";
+"p1.set.units.d" = "Diese zwei Einheiten stehen bei der Menge vorn, z. B. EL und Tasse.";
+"p1.set.unit1" = "Erste Einheit";
+"p1.set.unit2" = "Zweite Einheit";
+"p1.set.mic" = "Mikrofon-Knopf beim Beschreiben";
+"p1.set.mic.d" = "Die Sprache wird auf dem iPhone in Text umgewandelt, ohne Netz. Erst „Schätzen“ schickt den Text, wie getippter Text. Auf iPhones ohne Erkennung auf dem Gerät fehlt der Knopf.";
+"p1.set.photos.h" = "Foto";
+"p1.set.photos" = "Mehrere Fotos je Mahlzeit";
+"p1.set.photos.d" = "Nach dem Teller-Foto kannst du bis zu drei weitere Fotos derselben Mahlzeit aufnehmen, z. B. die Packung oder die Soße. Alle Fotos gehen dann zur Schätzung an den KI-Dienst. Ab Werk aus.";
+"p1.mic.start" = "Sprechen";
+"p1.mic.stop" = "Fertig";
+"p1.mic.hint" = "Wandelt deine Sprache auf dem iPhone in Text um.";
+"p1.mic.listening" = "Ich höre zu. Tippe auf „Fertig“, wenn du fertig bist.";
+"p1.mic.denied" = "Ohne Erlaubnis für Mikrofon und Spracherkennung geht es nicht. Du kannst sie in den Einstellungen des iPhones geben oder einfach tippen.";
+"p1.mic.unavailable" = "Die Spracherkennung ist gerade nicht bereit. Bitte tippe den Text.";
 /* Paket P1 Ende */
 /* Paket P2 Anfang (neue Texte nur zwischen diesen Zeilen) */
 /* Paket P2 Ende */

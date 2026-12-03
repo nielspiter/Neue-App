@@ -73,6 +73,9 @@ struct AmountSheet: View {
                 } footer: {
                     Text(footer)
                 }
+                // Paket P1: Haushaltsmaße und „nach Makros“ setzen die Menge darüber.
+                P1AmountTools(itemID: "own-" + title, servingGrams: nil, unitSymbol: unit, per100: values(100),
+                              grams: $amount)
                 Section {
                     LabeledContent(T("macro.kcal"), value: "\(current.kcal.whole) kcal")
                     LabeledContent(T("macro.protein"), value: "\(current.protein.oneDecimal) g")
@@ -410,6 +413,8 @@ struct OwnFoodEditor: View {
         protein = v.protein
         carbs = v.carbs
         fat = v.fat
+        // Paket P1: Portion laut Etikett übernehmen, wenn noch keine eingetragen ist.
+        if let serving = v.servingGrams, (servingGrams ?? 0) <= 0 { servingGrams = serving }
         source = "label"
         Haptics.success()
     }
