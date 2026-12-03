@@ -26,7 +26,9 @@ enum DietPreset: String, CaseIterable, Identifiable {
     /// Anteil, der gesetzt wird: höchstens so viel, dass Fett 0,6 g je kg behält.
     func share(limitedTo maxShare: Double) -> Double {
         let limit: Double = min(max(maxShare, 0), 1)
-        return (min(carbShare, limit) * 100).rounded() / 100
+        guard carbShare > limit else { return carbShare }
+        // Abrunden, damit der Regler nie über der Fett-Untergrenze steht.
+        return (limit * 100).rounded(.down) / 100
     }
 
     /// Wird die Vorlage an diesem Tag gekappt (Fett-Untergrenze)?

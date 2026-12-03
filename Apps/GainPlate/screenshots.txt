@@ -245,4 +245,8 @@ light
 # Paket P7 Anfang
 # Paket P7 Ende
 # Paket P8 Anfang
+p8-grundlagen -shotStage 1 -seedDemo YES -shotP8 lessons
+p8-health-angebot -shotStage 1 -seedDemo YES -shotP8 health
+p8-vorlagen -shotStage 2 -seedDemo YES -startTab profile -showProgram YES -programStyle cooperative
+p8-hilfe-suche -shotStage 2 -seedDemo YES -startTab profile -showHelpCenter YES -p8HelpQuery Protein
 # Paket P8 Ende

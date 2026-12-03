@@ -14,7 +14,7 @@ struct P8StartSteps<Content: View>: View {
     @AppStorage(P8Start.basicsSeenKey) private var basicsSeen = false
     @AppStorage(P8Start.healthAskedKey) private var healthAsked = false
     /// Einmal festgehalten: Nach „Verbinden“ ist Health eingeschaltet, die Seite soll trotzdem ihr Ergebnis zeigen.
-    @State private var healthOffered: Bool?
+    @State private var healthOffered: Bool? = nil
     @ViewBuilder let content: () -> Content
 
     private var offeredNow: Bool {
@@ -180,7 +180,7 @@ struct HealthStartOfferView: View {
     @AppStorage(HealthOfferCard.dismissedKey) private var offerDismissed = false
     let onDone: () -> Void
     @State private var working = false
-    @State private var imported: Int?
+    @State private var imported: Int? = nil
 
     var body: some View {
         ScrollView {
