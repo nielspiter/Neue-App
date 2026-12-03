@@ -468,8 +468,10 @@ struct DiaryView: View {
             (slotID: MealSlots.resolvedID(slotID: $0.slotID, date: $0.date, in: slots), kcal: $0.kcal, protein: $0.protein)
         }
         let eaten: MealGoal = MealGoals.eaten(entries)[group] ?? MealGoal(kcal: 0, protein: 0)
-        let key: String = group == .snack ? "p3.goal.line.snack" : "p3.goal.line"
-        return T(key, Units.energyText(eaten.kcal), Units.energyText(goal.kcal), eaten.protein.whole, goal.protein.whole)
+        let had: String = Units.energyText(eaten.kcal)
+        let target: String = Units.energyText(goal.kcal)
+        if group == .snack { return T("p3.goal.line.snack", had, target, eaten.protein.whole, goal.protein.whole) }
+        return T("p3.goal.line", had, target, eaten.protein.whole, goal.protein.whole)
     }
 
     private func slotHeader(_ slot: MealSlotDef, meals slotMeals: [Meal]) -> some View {
