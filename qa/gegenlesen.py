@@ -29,6 +29,7 @@ PREISE = {"gpt-6.2-astra": (8.0, 40.0), "gpt-6.2-sol": (2.0, 10.0)}
 # GEGENLESE_OHNE_BILDER=1 wenn das Modell keine Bilder liest, GEGENLESE_PREIS_IN/OUT = Listenpreis je 1 Mio. Token.
 # Nur eigene Bildschirmfotos gehen an neue Anbieter, keine fremden App-Bilder (*.enc, macrofactor-*, bulkr-*).
 OPENROUTER = os.environ.get("GEGENLESE_ANBIETER") == "openrouter"
+VERLORENE_KOSTEN = []  # abgerechnete Kosten leerer Antworten (OpenRouter)
 
 AUFTRAG = """Du bist ein unabhängiger, sehr kritischer Gutachter. Ein kleines Team baut rund 30 iPhone-Apps nach dem
 Muster "Foto rein, KI-Einschätzung raus" (Abo-Apps, ein gemeinsamer technischer Kern, deutscher Markt zuerst,
@@ -469,6 +470,10 @@ def frage(text, bilder=()):
                 daten["max_completion_tokens"] = min(max_aus, 30000)
             else:
                 daten["max_tokens"] = min(max_aus, 30000)
+                # Ohne Denk-Grenze verbrauchte Kimi am 3.12. mit Denkstufe „high“ die ganze erlaubte Ausgabe fürs
+                # Nachdenken (leere Antwort). Mit Grenze bei 60 % lief Kimi am 2.12. normal.
+                if stufe:
+                    daten["reasoning"] = {"max_tokens": int(min(max_aus, 30000) * 0.6)}
             url, schluessel = "https://openrouter.ai/api/v1/chat/completions", os.environ["OPENROUTER_API_KEY"]
         else:
             url, schluessel = "https://api.openai.com/v1/chat/completions", os.environ["OPENAI_API_KEY"]
@@ -476,7 +481,7 @@ def frage(text, bilder=()):
                                      headers={"Authorization": "Bearer " + schluessel,
                                               "Content-Type": "application/json"})
         try:
-            teile, usage = [], {}
+            teile, usage, ende, denk = [], {}, None, 0
             with urllib.request.urlopen(req, timeout=900) as r:
                 for roh in r:
                     zeile = roh.decode("utf-8", errors="replace").strip()
@@ -491,13 +496,19 @@ def frage(text, bilder=()):
                     if d.get("usage"):
                         usage = d["usage"]
                     for c in d.get("choices") or []:
+                        ende = c.get("finish_reason") or ende
+                        denk += len((c.get("delta") or {}).get("reasoning") or "")
                         t = (c.get("delta") or {}).get("content")
                         if t:
                             teile.append(t)
             antwort = "".join(teile)
             if not antwort.strip():
-                letzter = f"{modell} {stufe}: leere Antwort"
+                letzter = f"{modell} {stufe}: leere Antwort (Ende: {ende}, Nachdenken {denk} Zeichen, Token {usage.get('completion_tokens')}, Kosten {usage.get('cost')})"
                 print("Fehlversuch", letzter, file=sys.stderr)
+                if isinstance(usage.get("cost"), (int, float)):
+                    VERLORENE_KOSTEN.append(usage["cost"])  # auch leere Antworten kosten
+                if OPENROUTER:
+                    break  # nicht dreimal dasselbe bezahlen; Ursache erst ansehen
                 continue
             return modell + (f" (Denkstufe {stufe})" if stufe else ""), antwort, usage
         except urllib.error.HTTPError as e:
@@ -608,6 +619,10 @@ def main():
                     f"geschätzte Kosten: {kosten:.2f} $\n\nKritik eines zweiten KI-Modells, noch nicht geprüft. "
                     f"Was übernommen und was verworfen wurde, steht in docs/RUNDEN.md.\n\n{antwort}\n")
         print(f"{name}: fertig ({modell}, ca. {kosten:.2f} $)")
+    if VERLORENE_KOSTEN:
+        summe += sum(VERLORENE_KOSTEN)
+        n = max(n, 1)
+        print(f"Abgerechnet trotz leerer Antwort: {sum(VERLORENE_KOSTEN):.3f} $")
     if n:
         with open("docs/qualitaet/kosten.md", "a", encoding="utf-8") as f:
             f.write(f"| {heute} | Konzept-Gegenlesen | {n} | {summe:.2f} $ |\n")
