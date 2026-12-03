@@ -1,4 +1,4 @@
 "NSCameraUsageDescription" = "GainPlate takes photos of your food to estimate calories and protein, and reads barcodes on packaging.";
-"NSHealthShareUsageDescription" = "GainPlate reads only the types you switch on in Profile under Apple Health: steps, weight and body fat. Values are added to the history on this iPhone and are never sent to the AI.";
+"NSHealthShareUsageDescription" = "GainPlate reads only the types you switch on in Profile under Apple Health: steps, weight, body fat, workouts and nutrition from other apps. Values are added to the history on this iPhone and are never sent to the AI.";
 
 "NSHealthUpdateUsageDescription" = "GainPlate writes only what you switch on in Profile under Apple Health: daily totals of calories, protein, carbs and fat, and your own weigh-ins.";

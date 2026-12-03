@@ -30,7 +30,8 @@ targets:
       - WatchShared
     dependencies:
       - package: PhotoCore
-      # Kleine Ablage für das Widget (App-Gruppe) und Apple Health (HealthSync.swift: Schritte, Gewicht, Körperfett lesen;
+      # Kleine Ablage für das Widget (App-Gruppe) und Apple Health (HealthSync.swift: Schritte, Gewicht, Körperfett lesen,
+      # dazu Trainings und Ernährung aus anderen Apps (HealthImport.swift, Paket P4);
       # Ernährung und eigene Wiegungen schreiben, jede Art einzeln im Profil eingeschaltet).
       - package: PhotoCore
         product: PhotoCoreShared
@@ -65,7 +66,7 @@ targets:
               public.filename-extension: [gainplate-backup]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSCameraUsageDescription: "GainPlate fotografiert dein Essen, um Kalorien und Eiweiß zu schätzen, und liest Strichcodes von Verpackungen."
-        NSHealthShareUsageDescription: "GainPlate liest nur die Arten, die du im Profil unter Apple Health einschaltest: Schritte, Gewicht und Körperfett. Die Werte landen im Verlauf auf diesem iPhone und gehen nie an die KI."
+        NSHealthShareUsageDescription: "GainPlate liest nur die Arten, die du im Profil unter Apple Health einschaltest: Schritte, Gewicht, Körperfett, Trainings und Ernährung aus anderen Apps. Die Werte landen im Verlauf auf diesem iPhone und gehen nie an die KI."
         NSHealthUpdateUsageDescription: "GainPlate schreibt nur, was du im Profil unter Apple Health einschaltest: Tagessummen von Kalorien, Eiweiß, Kohlenhydraten und Fett sowie deine eigenen Wiegungen."
         ITSAppUsesNonExemptEncryption: false
         ProxyBaseURL: $(PROXY_BASE_URL)

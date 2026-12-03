@@ -21,10 +21,10 @@ enum HealthSettings {
     static let writtenWeights = "gain.health.writtenWeights"
     static let lastSync = "gain.health.lastSync"
 
-    static var allKeys: [String] { [readSteps, readWeight, readBodyFat, writeNutrition, writeWeight, writtenDays, writtenWeights, lastSync] }
+    static var allKeys: [String] { [readSteps, readWeight, readBodyFat, writeNutrition, writeWeight, writtenDays, writtenWeights, lastSync] + HealthImportSettings.allKeys }
 
     static func isOn(_ key: String) -> Bool { UserDefaults.standard.bool(forKey: key) }
-    static var anyOn: Bool { [readSteps, readWeight, readBodyFat, writeNutrition, writeWeight].contains { isOn($0) } }
+    static var anyOn: Bool { ([readSteps, readWeight, readBodyFat, writeNutrition, writeWeight] + HealthImportSettings.toggleKeys).contains { isOn($0) } }
 }
 
 /// Reine Regeln für den Abgleich, ohne HealthKit (für Tests).
@@ -113,6 +113,8 @@ enum HealthBridge {
         if HealthSettings.isOn(HealthSettings.readSteps), let t = quantity(.stepCount) { read.insert(t) }
         if HealthSettings.isOn(HealthSettings.readWeight), let t = quantity(.bodyMass) { read.insert(t) }
         if HealthSettings.isOn(HealthSettings.readBodyFat), let t = quantity(.bodyFatPercentage) { read.insert(t) }
+        // Paket P4: Trainings und Ernährung lesen (`HealthImport.swift`).
+        read.formUnion(HealthImportBridge.readTypes())
         if HealthSettings.isOn(HealthSettings.writeWeight), let t = quantity(.bodyMass) { share.insert(t) }
         if HealthSettings.isOn(HealthSettings.writeNutrition) {
             for id in nutritionIDs { if let t = quantity(id) { share.insert(t) } }
@@ -283,12 +285,16 @@ enum HealthSync {
             result.bodyFat = picked.count
         }
         try? context.save()
+        // Paket P4: Trainings und Ernährung aus anderen Apps übernehmen (nur wenn eingeschaltet).
+        await HealthImportSync.run(context: context)
 
         let defaults = UserDefaults.standard
         if HealthSettings.isOn(HealthSettings.writeNutrition) {
             let since = calendar.date(byAdding: .day, value: -(HealthMerge.writeDays - 1), to: calendar.startOfDay(for: .now)) ?? .now
             let meals = (try? context.fetch(FetchDescriptor<Meal>(predicate: #Predicate<Meal> { $0.date >= since }))) ?? []
-            let rows = meals.map { (date: $0.date, kcal: $0.kcal, protein: $0.protein, carbs: $0.carbs, fat: $0.fat) }
+            // Aus Health übernommene Tagessummen nie zurückschreiben (sonst stünden sie dort doppelt).
+            let rows = meals.filter { !HealthImport.isImportedNutrition($0) }
+                .map { (date: $0.date, kcal: $0.kcal, protein: $0.protein, carbs: $0.carbs, fat: $0.fat) }
             let current = HealthMerge.dayTotals(meals: rows, since: since)
             let written = (defaults.dictionary(forKey: HealthSettings.writtenDays) as? [String: String]) ?? [:]
             var window: Set<String> = []
