@@ -12,6 +12,9 @@ concurrency:
   # Auf dem Sammelzweig baut jeder Lauf nur die neu eingemischte App, deshalb dort nicht abbrechen.
   cancel-in-progress: ${{ github.ref != 'refs/heads/claude/project-thread-hebc7k' }}
 
+# Schalter „[mac]“ (Mac-Bauer, scripts/mac-bauer/): Nur wenn die Repo-Variable MAC_BAUER = an ist, überspringt ein Push
+# mit „[mac]“ in der Commit-Nachricht die Mac-Jobs hier; dann baut Niels' Mac und setzt den Status „mac-bau“.
+# Kommt binnen 10 Min kein Status, die CI per „Run workflow“ starten. Vor TestFlight und Einreichen immer ein Lauf hier (Xcode 26).
 jobs:
   checks:
     name: Übersetzungen und Proxy
@@ -55,7 +58,7 @@ jobs:
   core:
     name: Kern-Tests
     needs: list-apps
-    if: needs.list-apps.outputs.core == 'true'
+    if: needs.list-apps.outputs.core == 'true' && !(vars.MAC_BAUER == 'an' && github.event_name == 'push' && contains(github.event.head_commit.message, '[mac]'))
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
@@ -71,10 +74,26 @@ jobs:
           if xcodebuild -list 2>/dev/null | grep -q "PhotoCore-Package"; then SCHEME=PhotoCore-Package; fi
           xcodebuild test -scheme "$SCHEME" -destination "id=$SIM" -skipPackagePluginValidation | tail -n 80
 
+  vorrang:
+    name: Vorrang GainPlate abwarten
+    needs: list-apps
+    # Nur für Läufe ohne GainPlate (z. B. Wiederwert-Zweig): warten, bis auf rszyxa nichts mehr wartet oder läuft.
+    if: needs.list-apps.outputs.apps != '[]' && !contains(needs.list-apps.outputs.apps, 'GainPlate') && github.ref_name != 'claude/project-thread-rszyxa'
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/warte_auf_vorrang.sh
+
   apps:
     name: App bauen
-    needs: list-apps
-    if: needs.list-apps.outputs.apps != '[]'
+    needs: [list-apps, vorrang]
+    if: always() && needs.list-apps.result == 'success' && needs.vorrang.result != 'failure' && needs.vorrang.result != 'cancelled' && needs.list-apps.outputs.apps != '[]' && !(vars.MAC_BAUER == 'an' && github.event_name == 'push' && contains(github.event.head_commit.message, '[mac]'))
     runs-on: macos-26
     permissions:
       contents: write
