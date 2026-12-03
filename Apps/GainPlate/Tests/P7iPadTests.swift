@@ -43,12 +43,11 @@ final class P7iPadTests: XCTestCase {
 
     // MARK: Gerätearten
 
-    /// `TARGETED_DEVICE_FAMILY = "1,2"` schreibt Xcode als `UIDeviceFamily` in die Info.plist der App.
-    func testAppTargetsIPhoneAndIPad() throws {
+    /// iPad bleibt aus, bis die Kern-Seiten auf dem iPad passen (siehe project.yml); die App läuft immer auf dem iPhone.
+    func testAppTargetsIPhone() throws {
         guard let families = Bundle.main.object(forInfoDictionaryKey: "UIDeviceFamily") as? [Int] else {
             throw XCTSkip("Info.plist der Gastgeber-App nicht lesbar")
         }
         XCTAssertTrue(families.contains(1), "iPhone")
-        XCTAssertTrue(families.contains(2), "iPad")
     }
 }

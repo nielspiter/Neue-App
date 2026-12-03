@@ -87,8 +87,9 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.nielspiter.gainplate
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
-        # Paket P7 (Nr. 37): iPhone und iPad.
-        TARGETED_DEVICE_FAMILY: "1,2"
+        # Paket P7 (Nr. 37): iPad ist vorbereitet (lesbare Breite, Raster, Blätter, Ausrichtungen), bleibt aber aus,
+        # bis Kamera, Fragebogen, Bezahlseite und Menüleiste im Kern auf dem iPad passen. Dann hier "1,2".
+        TARGETED_DEVICE_FAMILY: "1"
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: $(APPLE_TEAM_ID)
   # Widget „Noch x kcal bis zum Ziel“ für Start- und Sperrbildschirm. Liest nur die App-Gruppe, kein Netz.
@@ -120,8 +121,8 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.nielspiter.gainplate.widget
-        # Paket P7 (Nr. 37): wie die App auch auf dem iPad (eingebettete Erweiterung soll dieselben Geräte können).
-        TARGETED_DEVICE_FAMILY: "1,2"
+        # Paket P7 (Nr. 37): dieselben Geräte wie die App; mit ihr auf "1,2" stellen.
+        TARGETED_DEVICE_FAMILY: "1"
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: $(APPLE_TEAM_ID)
         SKIP_INSTALL: YES
