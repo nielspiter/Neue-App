@@ -210,7 +210,7 @@ struct ItemResultView: View {
                     .fixedSize(horizontal: false, vertical: true)
                 // Bei sehr großer Schrift stehen die Hinweise zum Knopf hier ungekürzt, damit die feste Leiste klein bleibt (W-A17).
                 if !handedOver, dynamicTypeSize.isAccessibilitySize { handoverNotes(compact: false) }
-                // Urteil 3, Punkt 7: nur ein fester Knopf unten; „Ablegen und nächstes Teil“ steht am Ende der Seite.
+                // Urteil 3, Punkt 7: nur ein fester Knopf unten; „Im Stapel ablegen und nächstes Teil“ steht am Ende der Seite.
                 if !handedOver {
                     Button {
                         saveOnly()
@@ -397,6 +397,10 @@ struct ItemResultView: View {
     private var openPlatformCard: some View {
         Card(padding: 14) {
             VStack(alignment: .leading, spacing: 6) {
+                // Lehre aus GainPlate: Jede Aktion bestätigt mit dem konkreten Ergebnis und nennt den nächsten Schritt.
+                Label(T("result.handedOver.done"), systemImage: "checkmark.circle")
+                    .font(theme.font(.subheadline, weight: .semibold))
+                    .fixedSize(horizontal: false, vertical: true)
                 Button {
                     Task {
                         _ = await Handover.saveToPhotos([listingImage])
@@ -409,7 +413,7 @@ struct ItemResultView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .tint(theme.accent)
-                Text(T("result.open.hint")).font(theme.font(.caption)).foregroundStyle(.secondary)
+                Text(T("result.open.hint", platform.name)).font(theme.font(.caption)).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 // W-13: In Wiederwert fertig, aber der Plattform fehlt noch eine Pflichtangabe. Online ist damit nichts.
                 if !gaps.isEmpty {
@@ -483,7 +487,7 @@ struct ItemResultView: View {
     /// Fester Knopf: zählt als Bestätigung aller sicheren Angaben (der Knopf und die Zeile darüber nennen sie) und öffnet das Teilen-Menü.
     private func handOver() {
         Haptics.success()
-        // Ohne gewählten Preis sagt der Knopf „Ohne Preis übergeben“: Das ist dann die bewusste Wahl (Herkunft „none“),
+        // Ohne gewählten Preis sagt der Knopf „Inserat ohne Preis teilen“: Das ist dann die bewusste Wahl (Herkunft „none“),
         // das Teil hängt nicht in „zu prüfen“. Ein zweites Fenster gibt es nicht.
         if listingPrice == nil { decision = PriceStep.withoutPrice() }
         confirmed = Selling.bulkConfirm(current, alreadyConfirmed: confirmed)
@@ -554,10 +558,10 @@ struct ItemResultView: View {
             VStack(alignment: .leading, spacing: 8) {
                 if !analysis.item.brand.isEmpty {
                     HStack(spacing: 6) {
-                        Text(analysis.item.brand.uppercased())
-                            .font(theme.font(.caption, weight: .bold))
-                            .tracking(1.2)
-                            .foregroundStyle(theme.accent)
+                        // Leitfaden Abschnitt 7: keine Großbuchstaben als Schmuck, Akzentfarbe nur für die Hauptaktion.
+                        Text(analysis.item.brand)
+                            .font(theme.font(.subheadline, weight: .semibold))
+                            .foregroundStyle(.secondary)
                         if analysis.brandConfidence == "low" {
                             Image(systemName: "questionmark.circle").font(.caption).foregroundStyle(.secondary)
                                 .accessibilityLabel(T("result.brandUnsure"))
@@ -689,10 +693,9 @@ struct ItemResultView: View {
                 lastSearch = Selling.soldSearchQuery(current, confirmed: confirmed)
                 soldURL = url
             } label: {
-                choiceLabel(T("price.step.sold"))
+                quietChoice(T("price.step.sold"), systemImage: "arrow.up.forward.square")
             }
-            .buttonStyle(.bordered)
-            .tint(theme.accent)
+            .buttonStyle(.plain)
         }
         if let lastSearch {
             Text(T("result.soldProof.query", lastSearch)).font(theme.font(.footnote)).foregroundStyle(.secondary)
@@ -701,10 +704,9 @@ struct ItemResultView: View {
         Button {
             setDecision(PriceStep.withoutPrice())
         } label: {
-            choiceLabel(T("price.step.none"))
+            quietChoice(T("price.step.none"), systemImage: "arrow.right")
         }
-        .buttonStyle(.bordered)
-        .tint(theme.accent)
+        .buttonStyle(.plain)
         if !own.isEmpty {
             Text(T("result.own", own.map { Money.format($0, currency: currency) }.joined(separator: ", ")))
                 .font(theme.font(.caption)).foregroundStyle(.secondary)
@@ -719,6 +721,23 @@ struct ItemResultView: View {
             .frame(maxWidth: .infinity)
     }
 
+    /// Ruhige Zeile für die Möglichkeiten, die keinen Preis setzen („Verkäufe ansehen“, „Ohne Preis weiter“):
+    /// Text in Akzentfarbe ohne gefüllte Fläche, volle Breite und mindestens 44 hoch als Tippfläche.
+    private func quietChoice(_ title: String, systemImage: String) -> some View {
+        HStack(spacing: 8) {
+            Text(title)
+                .font(theme.font(.subheadline, weight: .semibold))
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+            Image(systemName: systemImage).font(.footnote.weight(.semibold))
+                .accessibilityHidden(true)
+        }
+        .foregroundStyle(theme.accent)
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+        .contentShape(Rectangle())
+    }
+
     /// Nach der Wahl: der eigene Preis mit Herkunft, „Dir bleiben“ für alle Plattformen mit demselben Preis und der Versand.
     /// Bei „ohne Preis“ nur die Wahl selbst, kein Betrag und kein Erlös.
     @ViewBuilder
@@ -730,7 +749,8 @@ struct ItemResultView: View {
                 if decision.hasPrice {
                     Text(Money.format(decision.askingPrice, currency: currency))
                         .font(.system(size: 26, weight: .bold, design: theme.fontDesign))
-                        .foregroundStyle(theme.accent).monospacedDigit()
+                        // Leitfaden Stufe B: ein gewöhnlicher Wert steht nie in Akzentfarbe.
+                        .foregroundStyle(.primary).monospacedDigit()
                         .lineLimit(1).minimumScaleFactor(0.7)
                 } else {
                     Text(T("price.step.none.set")).font(theme.font(.body, weight: .semibold))

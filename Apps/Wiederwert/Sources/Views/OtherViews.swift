@@ -97,7 +97,8 @@ struct EarningsView: View {
                                     CountUp(summary.earned, font: .system(size: 40, weight: .heavy, design: theme.fontDesign))
                                     Text("€").font(theme.font(.title3, weight: .bold))
                                 }
-                                .foregroundStyle(theme.accent)
+                                // Der Ring trägt das Violett; die Zahl selbst bleibt ruhig (Leitfaden Stufe B).
+                                .foregroundStyle(.primary)
                                 Text(summary.earned >= goal
                                      ? T("earn.goal.done", Money.format(goal))
                                      : T("earn.goal.left", Money.format(goal - summary.earned), Money.format(goal)))

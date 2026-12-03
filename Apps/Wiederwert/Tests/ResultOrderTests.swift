@@ -135,7 +135,7 @@ final class ResultOrderTests: XCTestCase {
         XCTAssertFalse(T("check.noMaterial").lowercased().contains("no label read"))
     }
 
-    /// Fester Knopf nennt, was folgt: ohne Preis ausdrücklich „Ohne Preis übergeben“.
+    /// Fester Knopf nennt, was folgt: ohne Preis ausdrücklich „Inserat ohne Preis teilen“ (der Tipp öffnet das Teilen-Menü).
     func testHandoverTitleNamesTheAction() {
         XCTAssertEqual(PriceStep.handoverTitle(hasPrice: false, needsConfirm: true), T("result.cta.noPrice"))
         XCTAssertEqual(PriceStep.handoverTitle(hasPrice: false, needsConfirm: false), T("result.cta.noPrice"))

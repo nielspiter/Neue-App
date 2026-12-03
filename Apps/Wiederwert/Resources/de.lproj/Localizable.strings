@@ -72,9 +72,9 @@
 "next.ship" = "Paket verschicken";
 "next.first.title" = "Fotografiere dein erstes Teil";
 "next.more.title" = "Alles erledigt. Was liegt noch im Schrank?";
-"next.first.body" = "Du siehst in wenigen Sekunden, was es einbringt und wo es sich am besten verkauft.";
+"next.first.body" = "Du bekommst einen Inseratsentwurf zum Prüfen und eine grobe Preis-Orientierung.";
 "items.empty.title" = "Noch keine Teile";
-"items.empty.body" = "Fotografiere ein Teil, um seinen Verkaufswert zu sehen.";
+"items.empty.body" = "Fotografiere ein Teil. Du bekommst einen Inseratsentwurf und eine grobe Preis-Orientierung.";
 "items.open" = "Offen";
 "items.sold" = "Abgeschlossen";
 "items.open.empty" = "Nichts mehr offen";
@@ -115,7 +115,7 @@
 "plan.copy" = "Kopieren";
 "plan.copy.a11y" = "%@ kopieren";
 "plan.copied" = "%@ kopiert";
-"plan.open" = "Zu %@ wechseln und einfügen";
+"plan.open" = "%@ öffnen";
 "plan.waiting.days" = "Im Verkauf seit %d Tag(en)";
 "plan.waiting.normal" = "Solche Teile brauchen meist etwa %d Tage. Bleib bei deinem Preis.";
 "plan.waiting.slow" = "Das dauert länger als üblich. Senke den Preis auf etwa %@ oder erneuere das Inserat mit besseren Fotos.";
@@ -128,7 +128,7 @@
 "ship.t2" = "Passenden Umschlag oder Karton nehmen, nicht zu groß";
 "ship.t3" = "Immer mit Sendungsnummer verschicken und den Beleg aufheben";
 "ship.t4" = "Dem Käufer kurz die Sendungsnummer schicken";
-"done.title" = "Geschafft";
+"done.title" = "Abgeschlossen";
 "done.body" = "Verkauft für %@ und verschickt.";
 "done.aboveEstimate" = "Mindestens so viel wie die Orientierung";
 "earn.earned" = "Bisher eingenommen";
@@ -138,7 +138,7 @@
 "earn.average" = "Ø pro Teil";
 "earn.open" = "Bestätigte Inseratspreise";
 "earn.more.title" = "Da geht noch mehr";
-"earn.more.body" = "Im Schnitt liegen in jedem Schrank viele ungetragene Teile. Bewerte das nächste.";
+"earn.more.body" = "Liegt noch etwas im Schrank? Fotografiere das nächste Teil.";
 "earn.badges" = "Abzeichen";
 "profile.selling" = "Verkaufen";
 "profile.goal" = "Sparziel";
@@ -189,7 +189,7 @@
 "confidence.reason.label" = "Marke am Etikett gut lesbar";
 "confidence.reason.nobrand" = "Keine Marke erkannt";
 "confidence.reason.brandunsure" = "Marke nicht sicher erkannt";
-"result.next" = "Ablegen und nächstes Teil";
+"result.next" = "Im Stapel ablegen und nächstes Teil";
 "reason.price" = "So kommt die Orientierung zustande";
 "reason.nobrand" = "keine Marke erkannt";
 "reason.brand" = "Marke %@";
@@ -233,11 +233,11 @@
 "stack.scan.next" = "Nächstes Teil fotografieren";
 "stack.hint" = "Ein Teil pro Foto. Danach gleich das nächste, die Angaben prüfst du später in Ruhe.";
 "stack.empty.title" = "Noch nichts im Stapel";
-"stack.empty.body" = "Leg die Sachen nebeneinander, fotografiere eins nach dem anderen und tippe nach jedem Teil auf „Ablegen und nächstes Teil“.";
+"stack.empty.body" = "Leg die Sachen nebeneinander, fotografiere eins nach dem anderen und tippe nach jedem Teil auf „Im Stapel ablegen und nächstes Teil“.";
 "stack.row.check" = "Angaben bestätigen";
 "stack.online" = "Ist online";
 "stack.plan" = "Verkauf weiter begleiten";
-"result.handover" = "An %@ übergeben";
+"result.handover" = "Inserat für %@ teilen";
 "result.next.only" = "Nächstes Teil fotografieren";
 "shipping.unset" = "Nicht angeben";
 "shipping.ship" = "Nur Versand";
@@ -249,7 +249,7 @@
 "profile.shipping" = "Versandart im Inserat";
 
 /* Verhandeln, Liste */
-"result.haggle" = "Stell für %1$@ ein. Faustregel zum Handeln: Angebote ab etwa %2$@ annehmen, das sind rund 10 %% unter deinem Preis. Wie weit du nachgibst, entscheidest du.";
+"result.haggle" = "Einstellpreis %1$@. Zum Handeln: Angebote ab etwa %2$@ annehmen, rund 10 %% darunter. Wie weit du nachgibst, entscheidest du.";
 "csv.title" = "Teil";
 "csv.brand" = "Marke";
 "csv.platform" = "Plattform";
@@ -291,7 +291,7 @@
 "week.listed" = "eingestellt";
 "week.sold" = "verkauft";
 "week.earned" = "eingenommen";
-"result.open.platform" = "Foto sichern, zu %@ wechseln und einfügen";
+"result.open.platform" = "Foto sichern und %@ öffnen";
 "common.done" = "Fertig";
 "tab.bargain" = "Angebot prüfen";
 "stack.total" = "Bestätigte Inseratspreise";
@@ -308,7 +308,7 @@
 "bargain.offer" = "Vorschlag fürs Gegenangebot";
 "bargain.margin" = "Bei Weiterverkauf, vor Kosten";
 "bargain.ask.seller" = "Beim Verkäufer nachfragen";
-"bargain.save" = "Prüfung merken";
+"bargain.save" = "Unter „Zuletzt geprüft“ merken";
 "bargain.next" = "Nächstes Angebot prüfen";
 "bargain.none.body" = "Auf dem Foto ist kein Teil zu erkennen, das sich schätzen lässt. Fotografiere das Teil oder die Anzeige ganz.";
 "bargain.disclaimer" = "KI-Schätzung aus dem Foto, kein Gutachten. Echtheit lässt sich per Foto nicht prüfen. Nur auf diesem iPhone gespeichert.";
@@ -323,7 +323,7 @@
 "result.studio" = "Freistellen";
 "check.kind" = "Art";
 "listing.f.kind" = "Art: %@";
-"result.open.hint" = "Der Text ist kopiert, das Foto liegt in Fotos ganz oben. In der App „Einfügen“ tippen.";
+"result.open.hint" = "Der Tipp sichert das Foto in Fotos und öffnet %@. Dort den kopierten Text einfügen.";
 "bargain.how" = "So geht's";
 "bargain.how.1" = "Teil fotografieren oder ein Bildschirmfoto der Anzeige wählen.";
 "bargain.how.2" = "Verlangten Preis eintippen (steht er im Bildschirmfoto, ist er schon da).";
@@ -388,7 +388,7 @@
 "result.ownPrice.useOrientation" = "Orientierung nehmen: %@";
 "result.ownPrice.useLastSale" = "Wie letzter Verkauf: %@";
 "check.unsure" = "Unsicher: kommt nur ins Inserat, wenn du es antippst";
-"result.handover.confirm" = "Angaben stimmen, an %@ übergeben";
+"result.handover.confirm" = "Angaben stimmen, Inserat für %@ teilen";
 "result.handover.summary" = "Du bestätigst: %@";
 "verdict.line.worthIt" = "Lohnt sich: eher einzeln einstellen";
 "verdict.line.bundle" = "Lohnt sich: eher nur im Paket";
@@ -508,7 +508,7 @@
 "proceeds.keep.beforeShipping" = "Dir bleiben %@ vor Versandkosten";
 "result.cta.confirmShare" = "Angaben bestätigen und teilen";
 "result.cta.share" = "Inserat teilen";
-"result.cta.noPrice" = "Ohne Preis übergeben";
+"result.cta.noPrice" = "Inserat ohne Preis teilen";
 "result.handover.summary.price" = "%1$@ · Preis %2$@";
 "size.question.add" = "Größe ergänzen";
 "size.question.skip" = "Ohne Größe weiter";
@@ -542,11 +542,11 @@
 "stackitem.price.open" = "Preis offen.";
 "stackitem.price.orientation" = "Grobe Orientierung: %@.";
 "stackitem.price.none" = "Ohne Preis weiter";
-"stackitem.handover.noPrice" = "Ohne Preis an %@ übergeben";
-"stackitem.handover.noPrice.confirm" = "Angaben stimmen, ohne Preis an %@ übergeben";
+"stackitem.handover.noPrice" = "Ohne Preis für %@ teilen";
+"stackitem.handover.noPrice.confirm" = "Angaben stimmen, ohne Preis für %@ teilen";
 "stackitem.online.body" = "Tippe erst, wenn dein Inserat bei %@ wirklich veröffentlicht ist.";
 "steps.title" = "Einzeln an %@ übergeben";
-"steps.body" = "Falls beim Teilen nicht alles ankommt: Kopiere Titel und Text einzeln und füge sie dort ein.";
+"steps.body" = "Falls beim Teilen nicht alles ankommt: Kopiere Titel und Text einzeln und füge sie bei der Plattform ein.";
 "steps.locked" = "Bestätige zuerst die Angaben. Danach kannst du Titel und Text kopieren.";
 "steps.copyTitle" = "Titel kopieren";
 "steps.copyText" = "Text kopieren";
@@ -601,3 +601,6 @@
 "plan.s1.own" = "Eigenen Preis eintippen oder ohne Preis weitermachen: am Teil im Stapel, in der Karte „Preis“.";
 "price.estimated" = "%@, nur geschätzt";
 "result.gap.short" = "Bei %1$@ fehlt dann noch: %2$@. Das ergänzt du dort selbst, Wiederwert erfindet nichts.";
+
+/* Agent M: Lehren aus GainPlate (Aktion bestätigt mit Ergebnis und nennt den nächsten Schritt) */
+"result.handedOver.done" = "Im Stapel abgelegt. Noch nicht online.";

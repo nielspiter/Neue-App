@@ -81,7 +81,8 @@ struct StackView: View {
                         VStack(alignment: .leading, spacing: 10) {
                             Label("\(section.title) · \(section.items.count)", systemImage: section.status.systemImage)
                                 .font(theme.font(.subheadline, weight: .bold))
-                                .foregroundStyle(section.status == .toCheck || section.atPlatform ? Color.openText : theme.accent)
+                                // Farbe nur mit Bedeutung: Orange heißt „offen“, alles andere steht in ruhigem Schwarz.
+                                .foregroundStyle(section.status == .toCheck || section.atPlatform ? Color.openText : Color.primary)
                                 .fixedSize(horizontal: false, vertical: true)
                             ForEach(section.items) { item in
                                 NavigationLink { StackItemView(item: item).id(item.id) } label: { StackRow(item: item, showPrice: showPrice) }
@@ -501,8 +502,11 @@ struct StackItemView: View {
                     HStack(spacing: 10) {
                         TextField(T("stackitem.price.own"), text: $priceText)
                             .keyboardType(.decimalPad)
-                            .textFieldStyle(.roundedBorder)
+                            .font(theme.font(.body, weight: .semibold))
                             .focused($priceFocused)
+                            // Dasselbe ruhige Feld wie im Ergebnis, ohne Rahmen.
+                            .padding(.horizontal, 12).padding(.vertical, 9)
+                            .background(Color.secondary.opacity(0.08), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                             .accessibilityLabel(T("stackitem.price.own"))
                         Text(Selling.symbol(for: currency)).font(theme.font(.body)).foregroundStyle(.secondary)
                         Button(T("stackitem.price.apply")) {
@@ -624,7 +628,7 @@ struct StackItemView: View {
         return T(ready ? "result.handover" : "result.handover.confirm", platform.name)
     }
 
-    /// „Angaben stimmen, an … übergeben“: zählt als Bestätigung aller sicheren Angaben (der Knopf nennt sie darüber).
+    /// „Angaben stimmen, Inserat für … teilen“: zählt als Bestätigung aller sicheren Angaben (der Knopf nennt sie darüber).
     private func handOver(_ analysis: ResaleAnalysis) {
         Haptics.success()
         let all = Selling.bulkConfirm(analysis, alreadyConfirmed: confirmed)

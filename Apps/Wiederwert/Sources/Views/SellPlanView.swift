@@ -16,7 +16,6 @@ struct SellPlanView: View {
     @State private var soldPriceText = ""
     @State private var showSoldSheet = false
     @State private var copied: String?
-    @State private var celebrate = false
     @State private var confirmDelete = false
     /// Neuer Preis für die Nachricht an Interessenten: `nil`, bis der Verkäufer ihn selbst eingestellt hat.
     @State private var dropPrice: Double?
@@ -37,7 +36,7 @@ struct SellPlanView: View {
             } else {
                 EmptyStateView(systemImage: "questionmark.circle", title: T("plan.broken.title"), message: T("plan.broken.body"))
             }
-            if celebrate { ConfettiView() }
+            // Kein Konfetti (Leitfaden Abschnitt 7): Der Verkauf wird mit Haptik und dem neuen Stand bestätigt.
         }
         .screenBackground()
         // W-12: Liegt noch ein kopierter Text eines anderen Teils in der Zwischenablage, wird sie beim Öffnen geleert.
@@ -208,7 +207,8 @@ struct SellPlanView: View {
                             Text(about(listing))
                                 .font(theme.heading(.title))
                                 .monospacedDigit()
-                                .foregroundStyle(theme.accent)
+                                // Eine geschätzte Zahl steht nie in Akzentfarbe (Leitfaden Stufe B, Messlatte Nr. 38).
+                                .foregroundStyle(.primary)
                                 .fixedSize(horizontal: false, vertical: true)
                             Text(T("plan.listFor.origin")).font(theme.font(.caption)).foregroundStyle(.secondary)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -537,7 +537,6 @@ struct SellPlanView: View {
             item.soldAt = .now
             item.stage = .sold
         }
-        celebrate = true
         core.notePositiveMoment()
         save()
     }
@@ -578,7 +577,6 @@ struct SellPlanView: View {
             VStack(alignment: .leading, spacing: 8) {
                 Label(T("done.title"), systemImage: "checkmark.seal.fill")
                     .font(theme.heading(.title3))
-                    .foregroundStyle(theme.accent)
                 Text(T("done.body", Money.format(item.soldPrice, currency: analysis.price.normalized.currency)))
                     .font(theme.font(.body))
                     .fixedSize(horizontal: false, vertical: true)

@@ -615,3 +615,5 @@ Fertig für den Einreich-Stand (laut gültiger Liste `stellungnahme-gainplate-wi
 Fehlt noch: Bau und Tests für df532d9e grün, Bildschirmfotos ansehen; W-11-Prüfskript über hebc7k; verdeckter Lauf am Einreich-Stand (zuletzt 26/28, 1 Sperrfehler Echtheitshinweis, seither behoben, ungemessen); Gerätetest W-12 durch den Inhaber; Prüfer, Nachurteil und Astra-Runde am Einreich-Stand; Ja des Inhabers.
 
 Erstes Update (fertig gebaut, nicht eingemischt): Patches in `/mnt/project-files/wiederwert-korb2/` (Eintippen und Strichcode, mehrere Teile pro Foto, Rückfrage mit Zusatzfoto; Neupreis gestrichen).
+
+Nachtrag 3.12.2026 (Lehren aus GainPlate): Stand je Lehre, Pflichtliste bis zur Einreichbereitschaft, erstes Update und Kostenrechnung stehen in `docs/qualitaet/wiederwert-luecken-2026-12-03.md`. Kleine Design- und Text-Lücken sind im Code behoben (Violett nur für Tasten, kein Konfetti, Knöpfe nennen das Teilen-Menü, Bestätigung „Im Stapel abgelegt. Noch nicht online.“), aber noch nicht gebaut und nicht fotografiert.

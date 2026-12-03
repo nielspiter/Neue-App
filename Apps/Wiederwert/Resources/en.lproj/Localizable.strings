@@ -72,9 +72,9 @@
 "next.ship" = "Ship the parcel";
 "next.first.title" = "Photograph your first item";
 "next.more.title" = "All done. What else is in your wardrobe?";
-"next.first.body" = "Within seconds you see what it sells for and where it sells best.";
+"next.first.body" = "You get a listing draft to check and a rough price guide.";
 "items.empty.title" = "No items yet";
-"items.empty.body" = "Photograph an item to see its resale value.";
+"items.empty.body" = "Photograph an item. You get a listing draft and a rough price guide.";
 "items.open" = "Open";
 "items.sold" = "Completed";
 "items.open.empty" = "Nothing open";
@@ -115,7 +115,7 @@
 "plan.copy" = "Copy";
 "plan.copy.a11y" = "Copy %@";
 "plan.copied" = "%@ copied";
-"plan.open" = "Switch to %@ and paste";
+"plan.open" = "Open %@";
 "plan.waiting.days" = "Listed for %d day(s)";
 "plan.waiting.normal" = "Items like this usually take about %d days. Stick to your price.";
 "plan.waiting.slow" = "This is taking longer than usual. Lower the price to about %@ or renew the listing with better photos.";
@@ -128,7 +128,7 @@
 "ship.t2" = "Use a fitting envelope or box, not too large";
 "ship.t3" = "Always ship with tracking and keep the receipt";
 "ship.t4" = "Send the buyer the tracking number";
-"done.title" = "Done";
+"done.title" = "Completed";
 "done.body" = "Sold for %@ and shipped.";
 "done.aboveEstimate" = "At least as much as the guide";
 "earn.earned" = "Received so far";
@@ -138,7 +138,7 @@
 "earn.average" = "Avg per item";
 "earn.open" = "Confirmed listing prices";
 "earn.more.title" = "There is more to earn";
-"earn.more.body" = "Most wardrobes hold many unworn items. Value the next one.";
+"earn.more.body" = "Anything left in the wardrobe? Photograph the next item.";
 "earn.badges" = "Badges";
 "profile.selling" = "Selling";
 "profile.goal" = "Savings goal";
@@ -189,7 +189,7 @@
 "confidence.reason.label" = "Brand clearly readable on the label";
 "confidence.reason.nobrand" = "No brand recognised";
 "confidence.reason.brandunsure" = "Brand not identified with certainty";
-"result.next" = "Save and next item";
+"result.next" = "Save to pile and next item";
 "reason.price" = "How the guide is worked out";
 "reason.nobrand" = "no brand recognised";
 "reason.brand" = "brand %@";
@@ -233,11 +233,11 @@
 "stack.scan.next" = "Photograph next item";
 "stack.hint" = "One item per photo. Go straight to the next one, you can check the details later.";
 "stack.empty.title" = "Nothing in your pile yet";
-"stack.empty.body" = "Lay things out, photograph them one after the other and tap “Save and next item” after each one.";
+"stack.empty.body" = "Lay things out, photograph them one after the other and tap “Save to pile and next item” after each one.";
 "stack.row.check" = "Confirm details";
 "stack.online" = "It is online";
 "stack.plan" = "Continue selling";
-"result.handover" = "Hand over to %@";
+"result.handover" = "Share listing for %@";
 "result.next.only" = "Photograph next item";
 "shipping.unset" = "Don’t say";
 "shipping.ship" = "Shipping only";
@@ -249,7 +249,7 @@
 "profile.shipping" = "Shipping in listing";
 
 /* Haggle, list */
-"result.haggle" = "List it for %1$@. Rule of thumb for haggling: accept offers from about %2$@, roughly 10 %% below your price. How far you go is up to you.";
+"result.haggle" = "Listing price %1$@. For haggling: accept offers from about %2$@, roughly 10 %% below. How far you go is up to you.";
 "csv.title" = "Item";
 "csv.brand" = "Brand";
 "csv.platform" = "Platform";
@@ -291,7 +291,7 @@
 "week.listed" = "listed";
 "week.sold" = "sold";
 "week.earned" = "earned";
-"result.open.platform" = "Save photo, switch to %@ and paste";
+"result.open.platform" = "Save photo and open %@";
 "common.done" = "Done";
 "tab.bargain" = "Check offer";
 "stack.total" = "Confirmed listing prices";
@@ -308,7 +308,7 @@
 "bargain.offer" = "Suggested counter-offer";
 "bargain.margin" = "If resold, before costs";
 "bargain.ask.seller" = "Ask the seller about";
-"bargain.save" = "Remember check";
+"bargain.save" = "Keep under “Recently checked”";
 "bargain.next" = "Check next offer";
 "bargain.none.body" = "No item that can be valued is visible. Photograph the whole item or listing.";
 "bargain.disclaimer" = "AI estimate from the photo, not an appraisal. Authenticity cannot be checked from a photo. Saved only on this iPhone.";
@@ -323,7 +323,7 @@
 "result.studio" = "Cut out";
 "check.kind" = "Item";
 "listing.f.kind" = "Item: %@";
-"result.open.hint" = "The text is copied and the photo is at the top of Photos. Tap “Paste” in the app.";
+"result.open.hint" = "This saves the photo to Photos and opens %@. Paste the copied text there.";
 "bargain.how" = "How it works";
 "bargain.how.1" = "Photograph the item or pick a screenshot of the listing.";
 "bargain.how.2" = "Type in the asking price (if it is in the screenshot, it is filled in).";
@@ -388,7 +388,7 @@
 "result.ownPrice.useOrientation" = "Use guide: %@";
 "result.ownPrice.useLastSale" = "Like last sale: %@";
 "check.unsure" = "Unsure: only goes into the listing if you tap it";
-"result.handover.confirm" = "Facts are right, hand to %@";
+"result.handover.confirm" = "Details are right, share listing for %@";
 "result.handover.summary" = "You confirm: %@";
 "verdict.line.worthIt" = "Worth listing: probably on its own";
 "verdict.line.bundle" = "Worth listing: probably only in a bundle";
@@ -508,7 +508,7 @@
 "proceeds.keep.beforeShipping" = "You keep %@ before shipping costs";
 "result.cta.confirmShare" = "Confirm details and share";
 "result.cta.share" = "Share listing";
-"result.cta.noPrice" = "Hand over without a price";
+"result.cta.noPrice" = "Share listing without a price";
 "result.handover.summary.price" = "%1$@ · price %2$@";
 "size.question.add" = "Add size";
 "size.question.skip" = "Continue without size";
@@ -542,11 +542,11 @@
 "stackitem.price.open" = "Price open.";
 "stackitem.price.orientation" = "Rough guide: %@.";
 "stackitem.price.none" = "Continue without a price";
-"stackitem.handover.noPrice" = "Hand over to %@ without a price";
-"stackitem.handover.noPrice.confirm" = "Details are right, hand over to %@ without a price";
+"stackitem.handover.noPrice" = "Share for %@ without a price";
+"stackitem.handover.noPrice.confirm" = "Details are right, share for %@ without a price";
 "stackitem.online.body" = "Tap only once your listing is really published on %@.";
 "steps.title" = "Hand over to %@ step by step";
-"steps.body" = "If sharing does not carry everything over: copy title and text one by one and paste them there.";
+"steps.body" = "If sharing does not carry everything over: copy title and text one by one and paste them on the platform.";
 "steps.locked" = "Confirm the details first. Then you can copy title and text.";
 "steps.copyTitle" = "Copy title";
 "steps.copyText" = "Copy text";
@@ -601,3 +601,6 @@
 "plan.s1.own" = "Type your own price or go on without one: on the item in your pile, in the “Price” card.";
 "price.estimated" = "%@, only an estimate";
 "result.gap.short" = "On %1$@ this will still be missing: %2$@. You add it there yourself, Wiederwert makes nothing up.";
+
+/* Agent M: Lehren aus GainPlate (Aktion bestätigt mit Ergebnis und nennt den nächsten Schritt) */
+"result.handedOver.done" = "Saved to your pile. Not online yet.";
