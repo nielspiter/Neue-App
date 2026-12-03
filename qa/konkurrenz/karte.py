@@ -136,8 +136,24 @@ Regeln: Nichts erfinden. Was nicht in den Quellen steht, gehört nicht in Abschn
 
 
 def karte_text(app, quellen, modell):
-    return ki(modell, f"Erstelle eine Funktions- und Menükarte der App „{app['name']}“ NUR aus diesen Quellen.\n\n"
-                      f"{FORMAT}\n\n# QUELLEN\n\n{quellen}", max_tokens=16000)
+    """In Paketen: je Paket nur Funktionszeilen (sonst kürzt das Modell), danach eine Karte mit allen Zeilen."""
+    pakete, rest = [], quellen
+    while rest:
+        schnitt = rest.rfind("\n## Q", 0, 30000) if len(rest) > 30000 else len(rest)
+        schnitt = schnitt if schnitt > 0 else min(len(rest), 30000)
+        pakete.append(rest[:schnitt])
+        rest = rest[schnitt:]
+    zeilen = []
+    for i, p in enumerate(pakete, 1):
+        a, _ = ki(modell, f"Liste JEDE einzelne Funktion, Einstellung, Option und jeden Bildschirm der App „{app['name']}“, "
+                          f"die in diesen Quellen vorkommen, als Tabellenzeilen | Bereich | Funktion (eigene Worte) | Wo in "
+                          f"der App | Beleg |. Lieber zu fein als zu grob: jede Option eine eigene Zeile. Nichts erfinden. "
+                          f"Deutsch. Nur die Tabelle.\n\n# QUELLEN (Paket {i}/{len(pakete)})\n\n{p}", 12000)
+        zeilen.append(a)
+    roh = "\n".join(zeilen)
+    return ki(modell, f"Erstelle eine Funktions- und Menükarte der App „{app['name']}“. Grundlage sind diese Funktionszeilen "
+                      f"aus Hilfe-Seiten und Store. Übernimm in Abschnitt 3 ALLE Zeilen, nur echte Doppelungen zusammenlegen. "
+                      f"\n\n{FORMAT}\n\n# FUNKTIONSZEILEN\n\n{roh}\n\n# STORE\n\n{quellen[:6000]}", max_tokens=30000)
 
 
 def karte_video(app, vid, modell):

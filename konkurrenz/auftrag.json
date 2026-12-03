@@ -1,5 +1,5 @@
 {
-  "max_usd": 1.0,
+  "max_usd": 0.5,
   "max_zeichen": 260000,
   "text_modell": "deepseek/deepseek-v4.1-flash",
   "video_modell": "google/gemini-3-flash-preview",
@@ -19,28 +19,10 @@
       "einzelseiten": [
         "https://macrofactor.com/macrofactor/"
       ],
-      "youtube": [
-        "mYJkKGd3Xbk",
-        "eFmWpNOxHQc"
-      ],
-      "gedaechtnis_test": true,
+      "youtube": [],
+      "gedaechtnis_test": false,
       "referenz": "konkurrenz/referenz/macrofactor.md"
     }
   ],
-  "nischen": [
-    {
-      "name": "Kalorienzähler mit Foto",
-      "suche": [
-        "best AI calorie counter app 2026 comparison",
-        "beste Kalorienzähler App 2026 Test Vergleich"
-      ]
-    },
-    {
-      "name": "Krafttraining nach Plan",
-      "suche": [
-        "best strength training app with workout plans 2026",
-        "beste Krafttraining App Trainingsplan 2026 Vergleich"
-      ]
-    }
-  ]
+  "nischen": []
 }
