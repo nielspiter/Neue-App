@@ -34,7 +34,8 @@ final class P1EntryTests: XCTestCase {
     func testHouseholdGrams() {
         XCTAssertEqual(HouseholdUnit.grams(quantity: 2, unit: .tablespoon, servingGrams: nil, pieceGrams: nil), 30)
         XCTAssertEqual(HouseholdUnit.grams(quantity: 1, unit: .teaspoon, servingGrams: nil, pieceGrams: nil), 5)
-        XCTAssertEqual(HouseholdUnit.grams(quantity: 1.5, unit: .cup, servingGrams: nil, pieceGrams: nil), 360)
+        // Tasse: USDA „1 cup“ Wasser = 237 g; 1,5 × 237 = 355,5 → 356.
+        XCTAssertEqual(HouseholdUnit.grams(quantity: 1.5, unit: .cup, servingGrams: nil, pieceGrams: nil), 356)
         XCTAssertEqual(HouseholdUnit.grams(quantity: 1, unit: .glass, servingGrams: nil, pieceGrams: nil), 200)
         XCTAssertEqual(HouseholdUnit.grams(quantity: 2, unit: .serving, servingGrams: 30, pieceGrams: nil), 60)
         XCTAssertEqual(HouseholdUnit.grams(quantity: 3, unit: .piece, servingGrams: nil, pieceGrams: 55), 165)
@@ -42,6 +43,24 @@ final class P1EntryTests: XCTestCase {
         XCTAssertNil(HouseholdUnit.grams(quantity: 1, unit: .serving, servingGrams: nil, pieceGrams: nil))
         XCTAssertNil(HouseholdUnit.grams(quantity: 0, unit: .cup, servingGrams: nil, pieceGrams: nil))
         XCTAssertNil(HouseholdUnit.grams(quantity: -1, unit: .cup, servingGrams: nil, pieceGrams: nil))
+    }
+
+    /// Messlatte Nr. 38: EL, Tasse und Ei kommen aus den USDA-Portionen in `Ingredients.json`, nicht aus dem Code.
+    func testHouseholdMeasuresComeFromTheUSDAPortions() throws {
+        let file = try XCTUnwrap(USDATables.file, "Ingredients.json fehlt im App-Bündel")
+        XCTAssertTrue(file.source.hasPrefix("USDA FoodData Central"), file.source)
+        XCTAssertEqual(try XCTUnwrap(USDATables.portionGrams("milk.tbsp")), 15, accuracy: 0.001)
+        XCTAssertEqual(try XCTUnwrap(USDATables.portionGrams("water.cup")), 237, accuracy: 0.001)
+        XCTAssertEqual(try XCTUnwrap(USDATables.portionGrams("egg.large")), 50, accuracy: 0.001)
+        XCTAssertEqual(HouseholdUnit.tablespoon.fixedGrams, USDATables.portionGrams("milk.tbsp"))
+        XCTAssertEqual(HouseholdUnit.cup.fixedGrams, USDATables.portionGrams("water.cup"))
+        XCTAssertEqual(HouseholdUnit.teaspoon.fixedGrams, 5, "21 CFR 101.9(b)(5)(viii): 1 tsp = 5 mL")
+        XCTAssertEqual(HouseholdUnit.glass.fixedGrams, 200, "Vorgabe, vom Nutzer änderbar")
+        for portion in file.portions { XCTAssertNotNil(portion.fdcId, portion.id) }
+        // Eier im Einkauf und im Rezept: 50 g je Stück.
+        XCTAssertEqual(PlanText.eggGrams, 50, accuracy: 0.001)
+        XCTAssertEqual(PlanText.amountText("eggs", 100, exact: true), T("week.eggs", 2))
+        XCTAssertEqual(PlanText.amountText("eggs", 110, exact: false), T("week.eggs", 3))
     }
 
     func testPieceWeightsRemembered() throws {

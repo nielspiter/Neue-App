@@ -305,7 +305,7 @@
 "week.tab.shopping" = "Shopping";
 "week.intro" = "Pick a day above. Portions fit your daily goal; today you can log a dish with one tap.";
 "week.log" = "Log today";
-"week.source" = "fixed GainPlate list, standard nutrition values (BLS/USDA), portions scaled to your daily goal";
+"week.source" = "fixed GainPlate list, nutrition values from the ingredients per USDA FoodData Central, portions scaled to your daily goal";
 "week.shopping.intro" = "Everything for the whole week, amounts added up. Ticks stay on this iPhone.";
 "week.shopping.footer" = "Amounts rounded up to 50 g. You may already have oil, spices and drinks.";
 "week.share" = "Share shopping list";
@@ -785,7 +785,7 @@
 "sources.own.title" = "Your own numbers";
 "sources.own.body" = "If you enter a calorie number yourself, it counts as confirmed by you and shows without “approx.”. GainPlate calculates your own dishes from package values and your amounts, without AI.";
 "sources.week.title" = "Week plan";
-"sources.week.body" = "The dishes come from a fixed GainPlate list. Nutrition values are typical averages from the German food database (BLS) and the USDA database, rounded. Portions are scaled to your daily goal.";
+"sources.week.body" = "The dishes come from a fixed GainPlate list. Nutrition values are calculated from the ingredient amounts with averages from the USDA database (FoodData Central), rounded. Portions are scaled to your daily goal.";
 "sources.goal.title" = "Daily goal (kcal)";
 "sources.goal.body" = "Resting energy use by the Mifflin-St Jeor formula (weight, height, age, sex), times an activity factor of 1.35 to 1.85 (plus 0.05 with 4 or more training days a week), plus a surplus per goal: 300 kcal (muscle), 375 kcal (both) or 450 kcal (weight). That plans 0.25 to 0.4 kg per week. GainPlate plans your target weight up to BMI 27 at most.";
 "sources.protein.title" = "Protein, fat, carbs";
@@ -885,7 +885,7 @@
 "dish.omelette" = "Cheese omelette with bread";
 "dish.pizzabread" = "Pizza bread with ham and cheese";
 "dish.chickenwrap" = "Chicken wraps with yoghurt sauce";
-"dish.gnocchitomato" = "Gnocchi with tomato sauce and mozzarella";
+"dish.gnocchitomato" = "Fried potatoes with tomato sauce and mozzarella";
 "dish.ricepan" = "Rice pan with mince and peppers";
 "dish.bananabutter" = "Banana with peanut butter";
 "dish.trailmix" = "Nuts and raisins";
@@ -1064,7 +1064,7 @@
 "step.chickenwrap.2" = "Heat the oil in a pan and fry the chicken for 6–8 minutes until cooked through.";
 "step.chickenwrap.3" = "Stir the yoghurt with salt and a little garlic.";
 "step.chickenwrap.4" = "Warm the wraps briefly, fill with sauce, chicken and cheese and roll them up.";
-"step.gnocchitomato.1" = "Heat the oil in a pan and fry the gnocchi for 5–6 minutes until golden.";
+"step.gnocchitomato.1" = "Cut the potatoes into thin slices and fry them in oil in a pan for 15–20 minutes until golden.";
 "step.gnocchitomato.2" = "Add the tomato sauce and bring to a short boil.";
 "step.gnocchitomato.3" = "Tear the mozzarella and spread it on top.";
 "step.gnocchitomato.4" = "Cover and wait 2–3 minutes until the mozzarella melts.";
@@ -3298,9 +3298,9 @@
 "step.tofuscramble.2" = "Heat the oil in a pan and fry the potatoes with the pepper for 8 minutes.";
 "step.tofuscramble.3" = "Crumble the tofu with a fork, add it and fry for 4 minutes; season with salt, pepper and a little turmeric.";
 "step.tofuscramble.4" = "Stir in the spinach until it wilts.";
-"dish.soyyoghurtbowl" = "Soy yoghurt with millet flakes, berries and nuts";
-"step.soyyoghurtbowl.1" = "Put the soy yoghurt in a bowl.";
-"step.soyyoghurtbowl.2" = "Top with millet flakes, berries and raisins.";
+"dish.soyyoghurtbowl" = "Millet flakes with soy drink, berries and nuts";
+"step.soyyoghurtbowl.1" = "Put the millet flakes in a bowl and pour the soy drink over them.";
+"step.soyyoghurtbowl.2" = "Top with berries and raisins.";
 "step.soyyoghurtbowl.3" = "Roughly chop the nuts and sprinkle them over.";
 "dish.ricepuddingsoy" = "Rice pudding with soy drink and berries";
 "step.ricepuddingsoy.1" = "Bring the pudding rice to a boil with the soy drink.";
@@ -3353,9 +3353,9 @@
 "step.hummusveg.1" = "Cut the carrots and pepper into sticks.";
 "step.hummusveg.2" = "Put the hummus in a bowl.";
 "step.hummusveg.3" = "Add the vegetables and rice cakes for dipping.";
-"dish.berrysoyyoghurt" = "Soy yoghurt with berries and millet flakes";
-"step.berrysoyyoghurt.1" = "Stir the jam into the soy yoghurt.";
-"step.berrysoyyoghurt.2" = "Top with berries and millet flakes.";
+"dish.berrysoyyoghurt" = "Millet flakes with soy drink and berries";
+"step.berrysoyyoghurt.1" = "Pour the soy drink over the millet flakes and let them soak briefly.";
+"step.berrysoyyoghurt.2" = "Top with berries and jam.";
 "step.berrysoyyoghurt.3" = "Eat right away or keep covered in the fridge.";
 "dish.bananaricecakes" = "Rice cakes with peanut butter and banana";
 "step.bananaricecakes.1" = "Spread the peanut butter on the rice cakes.";
@@ -3490,10 +3490,10 @@
 "step.leanwrap.1" = "Cut the chicken into strips and fry in a non-stick pan until cooked through.";
 "step.leanwrap.2" = "Cut the pepper and tomatoes into strips, stir the skyr with salt and herbs.";
 "step.leanwrap.3" = "Put everything on the wrap and roll it up.";
-"dish.leansoyoat" = "Soy yoghurt with berries and oats";
-"step.leansoyoat.1" = "Put the soy yoghurt in a bowl.";
+"dish.leansoyoat" = "Oats with soy drink and berries";
+"step.leansoyoat.1" = "Put the oats in a bowl and pour the soy drink over them.";
 "step.leansoyoat.2" = "Spread the berries on top (let frozen berries thaw briefly first).";
-"step.leansoyoat.3" = "Sprinkle the oats over.";
+"step.leansoyoat.3" = "Let them soak briefly and stir.";
 
 /* Alle drei Ziele (3.12.2026) */
 "all1.weekly.raised" = "That's why GainPlate has raised your daily target by %1$@ kcal to %2$@ kcal.";
@@ -3504,7 +3504,7 @@
 "light.skyr" = "Plain skyr (150 g)";
 "light.quark" = "Low-fat quark with berries";
 "light.cottage" = "Cottage cheese (200 g)";
-"light.eggs" = "Two boiled eggs";
+"light.eggs" = "Boiled eggs (120 g)";
 "light.tuna" = "Tuna with cucumber";
 "light.chicken" = "Sliced chicken breast with cucumber";
 "light.edamame" = "Edamame (150 g)";
@@ -3524,7 +3524,7 @@
 "p1.grams.reset" = "As estimated";
 "p1.grams.a11y" = "Change amount of %@, now %@ g";
 "p1.unit.title" = "Household measures";
-"p1.unit.footer" = "Approximations: 1 tbsp about 15 g, 1 tsp about 5 g, 1 cup about 240 ml, 1 glass about 200 ml (1 ml counts as 1 g). Weighing is more exact. The gram amount is logged. Press and hold to pin a unit.";
+"p1.unit.footer" = "Approximations: 1 tbsp about 15 g, 1 tsp about 5 g, 1 cup about 237 ml, 1 glass about 200 ml (1 ml counts as 1 g). Weighing is more exact. The gram amount is logged. Press and hold to pin a unit.";
 "p1.unit.count" = "Count";
 "p1.unit.pieceWeight" = "1 piece weighs";
 "p1.unit.pieceMissing" = "Enter how much one piece weighs. The app remembers it for this food.";
@@ -3756,7 +3756,7 @@
 "step.leanskyrshake.3" = "Blend until smooth and drink straight away.";
 "dish.leansoyshake" = "Soy and banana shake with oats";
 "step.leansoyshake.1" = "Break the banana into pieces.";
-"step.leansoyshake.2" = "Put it in a blender with the soy drink, soy yoghurt and oats.";
+"step.leansoyshake.2" = "Put it in a blender with the soy drink and oats.";
 "step.leansoyshake.3" = "Blend until smooth and drink straight away.";
 "dish.leaneggsbread" = "Two boiled eggs with bread and vegetables";
 "step.leaneggsbread.1" = "Boil the eggs for 8 to 10 minutes and cool them in cold water.";
@@ -3766,11 +3766,11 @@
 "step.leantunabread.1" = "Drain the tuna and stir it with the yoghurt, salt, pepper and a little lemon.";
 "step.leantunabread.2" = "Spread it on the bread.";
 "step.leantunabread.3" = "Slice the cucumber and tomatoes and eat them on the side.";
-"dish.leanchickpeasnack" = "Roasted chickpeas with vegetable sticks and soy dip";
+"dish.leanchickpeasnack" = "Roasted chickpeas with vegetable sticks and tofu dip";
 "step.leanchickpeasnack.1" = "Drain the chickpeas, pat them dry and season with paprika and salt.";
 "step.leanchickpeasnack.2" = "Roast at 200 °C for about 25 minutes until crisp.";
 "step.leanchickpeasnack.3" = "Cut the carrots and cucumber into sticks.";
-"step.leanchickpeasnack.4" = "Stir the soy yoghurt with salt and herbs and serve everything together.";
+"step.leanchickpeasnack.4" = "Blend the tofu with a little water, salt and herbs until smooth and serve everything together.";
 "dish.leanbeansalad" = "Bean salad with pepper, with bread";
 "step.leanbeansalad.1" = "Drain and rinse the beans.";
 "step.leanbeansalad.2" = "Finely dice the pepper, tomatoes and onion and mix with the beans.";
@@ -4147,3 +4147,6 @@
 "p9.program.healthIntro" = "Your daily target can be up to 10 percent below your estimated expenditure. Further below would be losing weight, so first one short question.";
 "p9.program.released" = "If your daily target is more than 10 percent below your estimated expenditure, the same limits as for losing weight apply.";
 /* Paket P9 Ende */
+/* Paket USDA Anfang (neue Texte nur zwischen diesen Zeilen) */
+"usda.p2.sourceLine" = "Source: %@";
+/* Paket USDA Ende */

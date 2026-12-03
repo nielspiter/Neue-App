@@ -76,6 +76,22 @@ jobs:
         run: |
           [ -f out/usda-report.md ] && cat out/usda-report.md >> "$GITHUB_STEP_SUMMARY" || true
 
+      # Abgleich (Prüfer-Bedingung 3.12.2026): Die im Repo liegenden Tabellen müssen Byte für Byte den hier erzeugten
+      # entsprechen, und die Gerichte im Swift-Code müssen sich aus der erzeugten Zutaten-Tabelle nachrechnen lassen.
+      # Weicht etwas ab, schlägt der Lauf fehl.
+      - name: Abgleich mit dem Repo
+        run: |
+          set -euo pipefail
+          fail=0
+          for f in BasicFoods.json Ingredients.json; do
+            a="out/$f"; b="Apps/GainPlate/Resources/$f"
+            echo "$f erzeugt $(sha256sum "$a" | cut -c1-64)  im Repo $(sha256sum "$b" | cut -c1-64)"
+            if cmp -s "$a" "$b"; then echo "GLEICH: $f"; else echo "ABWEICHUNG: $f"; diff <(python3 -m json.tool "$a") <(python3 -m json.tool "$b") | head -40 || true; fail=1; fi
+          done
+          cp out/Ingredients.json Apps/GainPlate/Resources/Ingredients.json
+          if python3 Apps/GainPlate/tools/dish_values.py; then echo "GLEICH: Gerichte"; else echo "ABWEICHUNG: Gerichte"; fail=1; fi
+          exit $fail
+
       # Bericht und Dateien auch ins Protokoll: Das Artefakt liegt auf einem Speicher-Host, den die Claude-Umgebung
       # nicht erreicht; das Protokoll schon. Dateien als gzip+base64 zwischen festen Markierungen, Bericht als Text.
       - name: Ergebnis ins Protokoll

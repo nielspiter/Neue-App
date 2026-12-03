@@ -94,7 +94,8 @@ struct P2ProductInfoSection: View {
     var body: some View {
         if product.isBasicFood {
             Section {
-                Label(T("p2.basic.sourceTitle"), systemImage: "books.vertical")
+                // Quelle samt Datenstand aus dem Kopf von BasicFoods.json (Messlatte Nr. 38).
+                Label(BasicFoods.sourceLine(), systemImage: "books.vertical")
                     .font(GPText.body.font)
             } footer: {
                 Text(T("p2.basic.sourceFooter"))

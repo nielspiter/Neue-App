@@ -62,12 +62,19 @@ enum HouseholdUnit: String, CaseIterable, Identifiable {
     /// Text-Schlüssel des Namens („EL“, „Tasse“ …).
     var titleKey: String { "p1.unit.\(rawValue)" }
 
-    /// Feste Menge je Einheit in Gramm bzw. ml; Portion und Stück hängen vom Produkt ab (nil).
+    /// Feste Menge je Einheit in Gramm bzw. ml; Portion und Stück hängen vom Produkt ab (nil). Messlatte Nr. 38:
+    /// - EL: USDA FoodData Central, food_portion „1 tbsp“ Vollmilch = 15 g (`Ingredients.json`, „milk.tbsp“).
+    /// - TL: 5 ml nach der US-Kennzeichnungsregel der FDA, 21 CFR 101.9(b)(5)(viii) (1 tsp = 5 mL); USDA führt in der
+    ///   Auswahl kein Teelöffel-Maß, deshalb bleibt die feste Zahl.
+    /// - Tasse: USDA food_portion „1 cup“ Leitungswasser = 237 g (`Ingredients.json`, „water.cup“).
+    /// - Glas: 200 ml ist keine amtliche Größe, nur eine Vorgabe. Die Mengen-Auswahl setzt damit nur die Grammzahl
+    ///   darüber; die kann der Nutzer danach frei ändern (`P1AmountTools`).
+    /// Die Zahlen hinter `??` gelten nur, wenn `Ingredients.json` nicht lesbar ist, und sind dieselben USDA-Werte.
     var fixedGrams: Double? {
         switch self {
-        case .tablespoon: return 15
+        case .tablespoon: return USDATables.portionGrams("milk.tbsp") ?? 15
         case .teaspoon: return 5
-        case .cup: return 240
+        case .cup: return USDATables.portionGrams("water.cup") ?? 237
         case .glass: return 200
         case .serving, .piece: return nil
         }
