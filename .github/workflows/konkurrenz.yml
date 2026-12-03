@@ -1,0 +1,50 @@
+# Konkurrenz-Karte: Funktions- und Menükarte fremder Apps aus öffentlichen Quellen mit günstigen Modellen
+# (Niels 3.12.2026). Start: konkurrenz/auftrag.json ändern und hochladen. Harte Kostengrenze: max_usd im Auftrag.
+name: Konkurrenz-Karte
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "claude/project-thread-b4tgu3"
+    paths:
+      - "konkurrenz/auftrag.json"
+
+concurrency:
+  group: konkurrenz-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  karte:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Modelle prüfen
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: |
+          curl -fsS "https://openrouter.ai/api/v1/models" | python3 -c "
+          import json,sys
+          a=json.load(open('konkurrenz/auftrag.json'))
+          d={m['id']:m for m in json.load(sys.stdin)['data']}
+          for k in ('text_modell','video_modell'):
+              m=d.get(a[k]); print(k, a[k], 'FEHLT' if not m else (m['pricing']['prompt'], m['pricing']['completion'], m['architecture'].get('input_modalities')))
+          print('Video-Modelle:', sorted(i for i,m in d.items() if 'video' in (m['architecture'].get('input_modalities') or [])))
+          "
+      - name: Karten erstellen
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: python3 qa/konkurrenz/karte.py
+      - name: Karten ins Repo legen
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add konkurrenz
+          git diff --cached --quiet && exit 0
+          git commit -m "Konkurrenz-Karte: Ergebnisse [skip ci]"
+          for i in 1 2 3; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break; sleep 5; done

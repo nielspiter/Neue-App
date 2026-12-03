@@ -1,0 +1,20 @@
+{
+  "max_usd": 1.0,
+  "max_zeichen": 260000,
+  "text_modell": "deepseek/deepseek-v4.1-flash",
+  "video_modell": "google/gemini-3-flash-preview",
+  "apps": [
+    {
+      "name": "MacroFactor",
+      "store_id": 1553503471,
+      "land": "us",
+      "seiten": [
+        {"start": "https://help.macrofactorapp.com/en/", "praefix": "https://help.macrofactorapp.com/en/", "nur_artikel": "/articles/", "max": 60}
+      ],
+      "einzelseiten": ["https://macrofactor.com/macrofactor/"],
+      "youtube": ["mYJkKGd3Xbk", "eFmWpNOxHQc"],
+      "gedaechtnis_test": true,
+      "referenz": "konkurrenz/referenz/macrofactor.md"
+    }
+  ]
+}
