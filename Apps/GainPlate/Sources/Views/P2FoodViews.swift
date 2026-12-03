@@ -25,7 +25,7 @@ struct BasicFoodSection: View {
     let onPick: (FoodProduct) -> Void
 
     var body: some View {
-        let hits: [BasicFood] = BasicFoods.search(query)
+        let hits: [BasicFood] = BasicFoods.isEnabled ? BasicFoods.search(query) : []
         if !hits.isEmpty {
             Section {
                 ForEach(hits) { food in
@@ -47,7 +47,7 @@ struct BasicFoodRows: View {
     let onPick: (FoodProduct) -> Void
 
     var body: some View {
-        ForEach(BasicFoods.search(query, limit: limit)) { food in
+        ForEach(BasicFoods.isEnabled ? BasicFoods.search(query, limit: limit) : []) { food in
             BasicFoodRow(food: food) { onPick(food.product()) }
         }
     }

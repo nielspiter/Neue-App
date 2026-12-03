@@ -235,7 +235,7 @@ p1-eintragen-einstellungen -shotStage 2 -seedDemo YES -startTab profile -adPage 
 p1-heute-schmale-leiste -shotStage 2 -seedDemo YES -gain.p1.barStyle compact
 # Paket P1 Ende
 # Paket P2 Anfang
-p2-suche-grundlebensmittel -shotStage 2 -seedDemo YES -showQuickAdd YES -logTab search -foodSearch Apfel
+p2-suche-grundlebensmittel -shotStage 2 -seedDemo YES -showQuickAdd YES -logTab search -foodSearch Apfel -p2BasicFoods YES
 p2-produkt-nutriscore-off -shotStage 2 -seedDemo YES -showQuickAdd YES -logTab search -foodSearch Haferflocken -logDetail YES
 # Paket P2 Ende
 # Paket P3 Anfang
