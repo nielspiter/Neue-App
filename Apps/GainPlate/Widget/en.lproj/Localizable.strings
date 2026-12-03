@@ -46,3 +46,20 @@
 /* Eine Zahl mit Circa-Hinweis (Entscheidung Niels 2.12.2026) */
 "widget.ca" = "approx. %@";
 "widget.estimates" = "Includes estimates, approximate values";
+
+/* Paket P7 */
+"p7.intent.repeat.title" = "Repeat last meal";
+"p7.intent.repeat.description" = "Logs the most recent meal again, at the current time.";
+"p7.intent.repeat.meal" = "Meal";
+"p7.intent.water.title" = "Glass of water";
+"p7.intent.water.description" = "Logs a glass of water.";
+"p7.widget.repeat" = "Again: %@";
+"p7.widget.repeat.done" = "Noted";
+"p7.widget.repeat.a11y" = "Log %@ again";
+"p7.widget.water" = "+1 glass · %d";
+"p7.widget.water.a11y" = "Log a glass of water, %d glasses today";
+"p7.widget.sampleMeal" = "Oats with skyr";
+"p7.widget.actions.name" = "Quick log";
+"p7.widget.actions.description" = "Repeat your last meal and add a glass of water with one tap.";
+"p7.widget.actions.empty" = "Log a meal in GainPlate. Then you can repeat it here with one tap.";
+"p7.widget.later" = "Goes into your diary as soon as you open GainPlate.";

@@ -46,3 +46,20 @@
 /* Eine Zahl mit Circa-Hinweis (Entscheidung Niels 2.12.2026) */
 "widget.ca" = "ca. %@";
 "widget.estimates" = "Schätzungen dabei, Circa-Werte";
+
+/* Paket P7 */
+"p7.intent.repeat.title" = "Letzte Mahlzeit nochmal";
+"p7.intent.repeat.description" = "Trägt die zuletzt eingetragene Mahlzeit noch einmal ein, mit jetziger Uhrzeit.";
+"p7.intent.repeat.meal" = "Mahlzeit";
+"p7.intent.water.title" = "Glas Wasser";
+"p7.intent.water.description" = "Trägt ein Glas Wasser ein.";
+"p7.widget.repeat" = "Nochmal: %@";
+"p7.widget.repeat.done" = "Vorgemerkt";
+"p7.widget.repeat.a11y" = "%@ noch einmal eintragen";
+"p7.widget.water" = "+1 Glas · %d";
+"p7.widget.water.a11y" = "Ein Glas Wasser eintragen, heute %d Gläser";
+"p7.widget.sampleMeal" = "Haferflocken mit Skyr";
+"p7.widget.actions.name" = "Schnell eintragen";
+"p7.widget.actions.description" = "Letzte Mahlzeit nochmal und ein Glas Wasser, mit einem Tipp.";
+"p7.widget.actions.empty" = "Trag in GainPlate eine Mahlzeit ein. Danach kannst du sie hier mit einem Tipp wiederholen.";
+"p7.widget.later" = "Landet im Tagebuch, sobald du GainPlate öffnest.";

@@ -9,11 +9,14 @@ import PhotoCoreShared
 /// - „Foto“: ein Tipp öffnet gleich die Kamera.
 /// Liest nur die kleine Ablage der App-Gruppe; kein Netz, kein Foto, keine Health-Daten.
 /// Schutzfall (Merker der App): nur, was gegessen ist; kein Ziel, keine Restzahl, kein „Ziel erreicht“.
+/// Paket P7: „Dein Tag“ auch groß, mit Knöpfen „Nochmal“ und „+1 Glas“; dazu das Widget „Schnell eintragen“
+/// (`Widget/WidgetIntents.swift`).
 @main
 struct GainPlateWidgetBundle: WidgetBundle {
     var body: some Widget {
         DayWidget()
         PhotoWidget()
+        ActionsWidget()
     }
 }
 
@@ -60,6 +63,8 @@ struct DayEntry: TimelineEntry {
     var numberFree: Bool = false
     /// Sperrbildschirm mit Zahlen, nur nach Wahl (V4). Ab Werk ohne Zahlen.
     var lockNumbers: Bool = false
+    /// Paket P7: Knöpfe „Nochmal“ und „+1 Glas“ (großes Widget).
+    var buttons: WidgetButtonsInfo = .none
 
     /// Im Schutzfall wird „Noch offen“ zu „Gegessen“ (keine Restzahl).
     var shownFocus: DayWidgetFocus { calm && focus == .remaining ? .eaten : focus }
@@ -78,14 +83,15 @@ struct DayEntry: TimelineEntry {
 
 struct DayProvider: AppIntentTimelineProvider {
     func placeholder(in context: Context) -> DayEntry {
-        DayEntry(date: .now, values: .sample, week: GainWidgetDay.sampleWeek, calm: false, focus: .remaining, photoButton: true)
+        DayEntry(date: .now, values: .sample, week: GainWidgetDay.sampleWeek, calm: false, focus: .remaining, photoButton: true,
+                 buttons: .sample)
     }
 
     func snapshot(for configuration: DayWidgetIntent, in context: Context) async -> DayEntry {
         let entry = makeEntry(configuration, now: .now)
         guard context.isPreview, entry.values == nil else { return entry }
         return DayEntry(date: .now, values: .sample, week: GainWidgetDay.sampleWeek, calm: false,
-                        focus: configuration.focus, photoButton: configuration.photoButton)
+                        focus: configuration.focus, photoButton: configuration.photoButton, buttons: .sample)
     }
 
     func timeline(for configuration: DayWidgetIntent, in context: Context) async -> Timeline<DayEntry> {
@@ -101,11 +107,16 @@ struct DayProvider: AppIntentTimelineProvider {
 
     private func makeEntry(_ configuration: DayWidgetIntent, now: Date) -> DayEntry {
         let store = GainWidget.store
-        return DayEntry(date: now, values: GainWidgetValues.read(from: store, now: now),
+        // Paket P7: Knöpfe, die noch auf die App warten, zählen schon mit (die Zahl stimmt gleich nach dem Tipp).
+        let pending: [WidgetAction] = WidgetActionStore.queue(WidgetActionStore.groupDefaults)
+        let values: GainWidgetValues? = GainWidgetValues.read(from: store, now: now)
+            .map { WidgetActionStore.valuesWithPending($0, pending: pending, now: now) }
+        return DayEntry(date: now, values: values,
                         week: GainWidget.readWeek(from: store, now: now), calm: GainWidget.readCalm(from: store),
                         focus: configuration.focus, photoButton: configuration.photoButton,
                         numberFree: GainWidget.readNumberFree(from: store),
-                        lockNumbers: GainWidget.readLockNumbers(from: store))
+                        lockNumbers: GainWidget.readLockNumbers(from: store),
+                        buttons: WidgetButtonsInfo.read(now: now))
     }
 }
 
@@ -136,7 +147,8 @@ struct DayWidget: Widget {
         }
         .configurationDisplayName(W("widget.name"))
         .description(W("widget.description"))
-        .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular, .accessoryInline, .accessoryCircular])
+        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge, .accessoryRectangular, .accessoryInline,
+                            .accessoryCircular])
     }
 }
 
@@ -175,6 +187,7 @@ struct DayWidgetView: View {
             case .accessoryCircular: circular(values)
             case .accessoryRectangular: rectangular(values)
             case .systemMedium: medium(values)
+            case .systemLarge: large(values)
             default: small(values, focus: entry.shownFocus)
             }
         } else {
@@ -213,6 +226,10 @@ struct DayWidgetView: View {
                 Spacer(minLength: 0)
                 Text(W("prot4.widget.neutral")).font(.headline)
                 Spacer(minLength: 0)
+                // Paket P7: auch ohne Zahlen eintragen (Knöpfe ohne Zahl zu Kalorien).
+                if family == .systemLarge, !entry.buttons.isEmpty {
+                    WidgetActionButtons(info: entry.buttons, vertical: true)
+                }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         }
@@ -395,6 +412,57 @@ struct DayWidgetView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        }
+    }
+
+    // MARK: Paket P7: großes Widget
+
+    /// Groß: oben die Hauptzahl wie eingestellt und daneben Eiweiß (oder Gegessen), darunter die Woche, unten die
+    /// Knöpfe „Nochmal“, „+1 Glas“ und „Foto“. Im Schutzfall wie überall ohne Ziel und ohne Restzahl.
+    private func large(_ v: GainWidgetValues) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            header
+            HStack(alignment: .top, spacing: 16) {
+                largeMain(v)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Group {
+                    if entry.shownFocus == .protein { eatenBlock(v) } else { proteinBlock(v) }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            Divider()
+            Text(W("widget.week.title")).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+            weekBlock(compact: false)
+            Spacer(minLength: 0)
+            HStack(spacing: 6) {
+                if !entry.buttons.isEmpty {
+                    WidgetActionButtons(info: entry.buttons)
+                }
+                Spacer(minLength: 0)
+                if entry.photoButton {
+                    Link(destination: GainWidget.Link.scan) {
+                        Image(systemName: "camera.fill")
+                            .font(.caption.weight(.semibold))
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 6)
+                            .background(Capsule().fill(Self.accent.opacity(0.14)))
+                            .foregroundStyle(Self.accent)
+                    }
+                    .accessibilityLabel(W("widget.photo.button"))
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+
+    @ViewBuilder
+    private func largeMain(_ v: GainWidgetValues) -> some View {
+        switch entry.shownFocus {
+        case .remaining: remainingBlock(v)
+        case .eaten: eatenBlock(v)
+        case .protein: proteinBlock(v)
+        case .week:
+            if entry.calm { eatenBlock(v) } else { remainingBlock(v) }
         }
     }
 
