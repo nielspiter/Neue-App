@@ -170,6 +170,8 @@ struct AppDataScreen: View {
         GainWidgetValues.clear(GainWidget.store)
         GainWidget.clearExtras(GainWidget.store)
         WatchLink.clear()
+        // Paket P7: wartende Widget-Knöpfe, letzte Mahlzeit und Wasser im Widget.
+        WidgetActionStore.clear(WidgetActionStore.groupDefaults)
         // Auch Wochenplan-Tausch, Einkaufs-Häkchen, Wochen-Abgleich und die einmalige Erinnerungsfrage.
         // Dazu die Ausschlüsse und die Antworten „War gestern vollständig eingetragen?“.
         var storedKeys: [String] = ["gain.week.swaps", "gain.shopping.checked", "gain.reminders.asked", WeeklyCheck.storageKey,

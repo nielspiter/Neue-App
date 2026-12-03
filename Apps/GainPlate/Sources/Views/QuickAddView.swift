@@ -108,8 +108,11 @@ struct QuickAddView: View {
         self.rescueDate = rescueDate
         self.onPick = onPick
         self.initialPortion = initialPortion
-        _tab = State(initialValue: rescueDate == nil ? LogTab.initial(for: start) : .search)
-        let chosenTime: Date? = rescueDate ?? time
+        // Paket P7: Diktat von der Uhr wartet → gleich „Foto · Text“, Uhrzeit des Diktats (nur beim freien Eintragen).
+        let voice: WatchVoiceNote? = (mode == .log && rescueDate == nil && day == nil && slotID == nil && time == nil
+                                      && planItemID == nil && initialPortion == nil) ? WatchVoiceInbox.peek() : nil
+        _tab = State(initialValue: rescueDate == nil ? (voice == nil ? LogTab.initial(for: start) : .ai) : .search)
+        let chosenTime: Date? = rescueDate ?? time ?? voice?.date
         let booking = BookingDraft(day: day, slotID: slotID, time: chosenTime, mode: mode, planItemID: planItemID, planDay: planDay)
         _draft = State(initialValue: booking)
     }

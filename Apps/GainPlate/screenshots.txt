@@ -255,6 +255,7 @@ p5-wochenbericht -shotStage 2 -seedDemo YES -startTab profile -adPage reminders
 # Paket P6 Anfang
 # Paket P6 Ende
 # Paket P7 Anfang
+p7-uhr-diktat -shotStage 2 -seedDemo YES -p7VoiceShot YES
 # Paket P7 Ende
 # Paket P8 Anfang
 p8-grundlagen -shotStage 1 -seedDemo YES -shotP8 lessons
