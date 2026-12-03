@@ -17,6 +17,12 @@ struct WatchHomeView: View {
                     }
                 }
                 Section {
+                    // Paket P7: Essen per Sprache (diktieren, das iPhone schätzt).
+                    NavigationLink {
+                        WatchVoiceView()
+                    } label: {
+                        WatchRow(title: WT("p7.watch.voice.title"), subtitle: WT("p7.watch.voice.why"), symbol: "mic")
+                    }
                     NavigationLink {
                         WatchQuickKcalView()
                     } label: {
@@ -36,6 +42,12 @@ struct WatchHomeView: View {
                         WatchWeightView()
                     } label: {
                         WatchRow(title: WT("watch.weight.title"), subtitle: WT("watch.weight.why"), symbol: "scalemass")
+                    }
+                }
+                // Paket P7: Wasser, nur wenn auf dem iPhone eingeschaltet (nie im Schutzfall).
+                if store.today?.waterOn == true {
+                    Section {
+                        WatchWaterRow()
                     }
                 }
                 if store.waiting > 0 {
@@ -114,12 +126,87 @@ struct WatchDayCard: View {
 
 /// Bestätigung nach dem Senden: ehrlich, dass das iPhone den Eintrag übernimmt.
 struct WatchSentView: View {
+    var hint: String = WT("watch.sent.hint")
+
     var body: some View {
         VStack(spacing: 6) {
             Image(systemName: "checkmark.circle.fill").font(.title).foregroundStyle(accent)
             Text(WT("watch.sent")).font(.headline)
-            Text(WT("watch.sent.hint")).font(.caption2).foregroundStyle(.secondary).multilineTextAlignment(.center)
+            Text(hint).font(.caption2).foregroundStyle(.secondary).multilineTextAlignment(.center)
         }
+    }
+}
+
+// MARK: - Paket P7: Essen per Sprache und Wasser
+
+/// Essen per Sprache: Die Uhr nimmt die Beschreibung auf (Diktat der Uhr, über das Eingabefeld), schickt nur den Text
+/// ans eigene iPhone, und GainPlate auf dem iPhone schätzt ihn wie eine getippte Beschreibung. Die Uhr selbst sendet
+/// nichts ins Netz.
+struct WatchVoiceView: View {
+    @EnvironmentObject private var store: WatchStore
+    @State private var text = ""
+    @State private var sent = false
+    @State private var notReady = false
+
+    private var canSend: Bool { !WatchEntry.cleanedText(text).isEmpty }
+
+    var body: some View {
+        Group {
+            if sent {
+                WatchSentView(hint: WT("p7.watch.voice.sent"))
+            } else {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(WT("p7.watch.voice.hint")).font(.caption2).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        TextField(WT("p7.watch.voice.placeholder"), text: $text)
+                            .onChange(of: text) { _, new in
+                                if new.count > WatchEntry.maxTextLength { text = String(new.prefix(WatchEntry.maxTextLength)) }
+                                notReady = false
+                            }
+                        if canSend {
+                            Text(text).font(.footnote).lineLimit(5)
+                        }
+                        Button(WT("p7.watch.voice.send")) {
+                            guard let entry = WatchEntry.voice(text) else { return }
+                            if store.send(entry) { sent = true } else { notReady = true }
+                        }
+                        .tint(accent)
+                        .disabled(!canSend)
+                        if notReady {
+                            Text(WT("p7.watch.notReady")).font(.caption2).foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        Text(WT("p7.watch.voice.privacy")).font(.caption2).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+        }
+        .navigationTitle(WT("p7.watch.voice.title"))
+    }
+}
+
+/// Wasser: heute in Gläsern und „+1 Glas“. Ohne Ziel und ohne Aufforderung, wie auf dem iPhone.
+struct WatchWaterRow: View {
+    @EnvironmentObject private var store: WatchStore
+    @State private var taps = 0
+
+    var body: some View {
+        Button {
+            if store.addGlass() { taps += 1 }
+        } label: {
+            HStack(spacing: 8) {
+                Image(systemName: "drop.fill").foregroundStyle(accent)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(WT("p7.watch.water.add")).font(.body)
+                    Text(WT("p7.watch.water.today", store.shownGlasses))
+                        .font(.caption2).foregroundStyle(.secondary).monospacedDigit()
+                }
+            }
+        }
+        .sensoryFeedback(.success, trigger: taps)
+        .accessibilityHint(WT("p7.watch.water.today", store.shownGlasses))
     }
 }
 
