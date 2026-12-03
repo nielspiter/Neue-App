@@ -1,609 +1,540 @@
 #!/usr/bin/env python3
-"""Erzeugt Apps/GainPlate/Resources/BasicFoods.json: Grundlebensmittel für die Suche ohne Netz (Paket P2, Nr. 10).
+"""Erzeugt Resources/BasicFoods.json und Resources/Ingredients.json von GainPlate aus der USDA-Quelldatei.
 
-Aufruf (aus dem Repo-Wurzelordner):  python3 Apps/GainPlate/tools/basic_foods.py
+So läuft es (README)
+--------------------
+1. Bei USDA FoodData Central (https://fdc.nal.usda.gov/download-datasets) die CSV-ZIP-Dateien laden, z. B.
+   FoodData_Central_sr_legacy_food_csv_2018-04.zip und FoodData_Central_foundation_food_csv_2024-10-31.zip.
+2. Jede ZIP in einen eigenen Ordner mit dem Namen der ZIP entpacken (der Ordnername nennt den Datenstand):
+       unzip FoodData_Central_sr_legacy_food_csv_2018-04.zip -d usda/FoodData_Central_sr_legacy_food_csv_2018-04
+3. Aus dem Repo-Wurzelordner:
+       python3 Apps/GainPlate/tools/basic_foods.py \\
+           --usda-dir usda/FoodData_Central_sr_legacy_food_csv_2018-04 \\
+           --usda-dir usda/FoodData_Central_foundation_food_csv_2024-10-31 \\
+           --report usda-report.md
+   Ohne `--out-dir` schreibt es nach Apps/GainPlate/Resources/. Der Lauf bricht ab, wenn eine USDA-Beschreibung aus
+   `basic_foods_selection.py` nicht genau so in food.csv steht (der Bericht nennt ähnliche Einträge). Mit
+   `--allow-missing` werden solche Einträge weggelassen statt abzubrechen.
+4. Den Bericht lesen (Atwater-Warnungen, weggelassene Einträge, 10 g Öl gegen 90 kcal), dann die beiden JSON-Dateien
+   ins Repo übernehmen. Der Workflow-Vorschlag `usda-basic-foods.workflow.yml.example` macht Schritt 1 bis 3 auf
+   einem GitHub-Rechner und lädt Dateien und Bericht als Artefakt hoch.
 
-Quelle der Zahlen: USDA FoodData Central (U.S. Department of Agriculture, Agricultural Research Service), vor allem
-die Tabellen „SR Legacy“ und „Foundation Foods“. Die Daten sind gemeinfrei (Public Domain, CC0); die Quelle wird in der
-App genannt. Bewusst NICHT verwendet: der Bundeslebensmittelschlüssel (BLS), der nicht frei nutzbar ist.
+Was das Skript tut
+------------------
+Es liest food.csv, nutrient.csv, food_nutrient.csv und (für Portionen) food_portion.csv im üblichen FDC-CSV-Aufbau,
+sucht jeden Eintrag der Auswahl über die genaue Beschreibung innerhalb des gewählten Datentyps (sr_legacy_food oder
+foundation_food) und übernimmt je 100 g: Energie (1008 kcal; bei Foundation Foods ohne 1008: 2048, sonst 2047, Atwater),
+Eiweiß 1003, Kohlenhydrate 1005, Fett 1004, Ballaststoffe 1079, Zucker 2000, gesättigte Fettsäuren 1258, Natrium 1093,
+Alkohol 1018. Jeder Eintrag bekommt `fdcId`, `dataType` und `source` (Datensatz und Datenstand aus dem Ordnernamen).
+Gerundet wird nur: kcal ganz, Gramm auf 0,1, Natrium ganz in mg. Fehlt ein Wert bei USDA, fehlt er in der Datei (nie
+geschätzt). Fehlt einer der vier Kernwerte (kcal, Eiweiß, Kohlenhydrate, Fett), zählt der Eintrag als nicht gefunden,
+weil die App ihn ohne diese Werte nicht lesen kann. Die Atwater-Probe und die übrigen Plausibilitätsproben stehen nur als
+Warnung im Bericht; das Skript ändert deswegen keinen Wert.
 
-Die Werte unten sind von Hand aus USDA-Werten übernommen und gerundet (kcal ganz, Gramm auf 0,1, Natrium ganz in mg),
-je 100 g essbarer Anteil. Aufgenommen wurde nur, was eindeutig einem USDA-Eintrag entspricht; bei unsicheren
-Nebenwerten steht None (fehlt in der App, wird nie geschätzt). Deutsche und englische Namen schreibt dieses Skript selbst.
+Hinweis zum Stand (3.12.2026): Die jetzige Resources/BasicFoods.json ist noch die alte, von Hand übertragene Tabelle
+ohne `fdcId`. Sie bleibt hinter dem Schalter `BasicFoods.sourceVerified = false` und muss durch die von diesem Skript
+erzeugte Datei ersetzt werden, bevor der Schalter umgelegt wird (Messlatte Nr. 38). Der Test
+`P2FoodDataTests.testEveryRowComesFromTheGeneratedUSDAFile` wacht darüber.
 
-Das Skript prüft jeden Eintrag, bevor es schreibt (beide Namen, eindeutige Kennung, Zucker ≤ Kohlenhydrate,
-Atwater-Probe: kcal ≈ 4 × Eiweiß + 4 × Kohlenhydrate + 9 × Fett (+ 7 × Alkohol), auf 15 % bzw. 8 kcal genau,
-wahlweise mit 2 kcal je Gramm Ballaststoff). Dieselbe Probe läuft in Tests/P2FoodDataTests.swift.
+Daten: USDA FoodData Central, U.S. Department of Agriculture, Agricultural Research Service; gemeinfrei (CC0).
 """
+import argparse
+import csv
+import difflib
+import importlib.util
 import json
 import pathlib
+import re
 import sys
 
-# Gruppen (für das Symbol in Listen, `Sources/P2FoodIcons.swift`):
-# fruit, veg, sides (Kartoffeln, Reis, Nudeln, Getreide gekocht), grain (Brot, Mehl, Flocken), dairy, cheese, egg,
-# meat, poultry, fish, legume, nuts, fat, sweet, sauce, drink
+HERE = pathlib.Path(__file__).resolve().parent
+DEFAULT_OUT = HERE.parent / "Resources"
 
-ROWS = []
+SR = "sr_legacy_food"
+FF = "foundation_food"
+DATASET_NAMES = {"sr_legacy_food": "SR Legacy", "foundation_food": "Foundation Foods"}
 
+# Nährstoff-Nummern (Spalte `id` in nutrient.csv, `nutrient_id` in food_nutrient.csv) und erwartete Einheit.
+N_KCAL, N_KCAL_ATWATER_SPECIFIC, N_KCAL_ATWATER_GENERAL = 1008, 2048, 2047
+NUTRIENTS = {
+    "protein": (1003, "G"), "carbs": (1005, "G"), "fat": (1004, "G"), "fiber": (1079, "G"), "sugar": (2000, "G"),
+    "satFat": (1258, "G"), "sodium": (1093, "MG"), "alcohol": (1018, "G"),
+}
+ENERGY_IDS = (N_KCAL, N_KCAL_ATWATER_SPECIFIC, N_KCAL_ATWATER_GENERAL)
+CORE = ("kcal", "protein", "carbs", "fat")
 
-def F(fid, group, de, en, kcal, p, c, f, fib=None, sug=None, sat=None, na=None, serving=None, ml=False, alc=None, kw=""):
-    ROWS.append(dict(id=fid, group=group, de=de, en=en, kcal=kcal, p=p, c=c, f=f, fib=fib, sug=sug, sat=sat, na=na,
-                     serving=serving, ml=ml, alc=alc, kw=kw))
+# Wert, den die App heute für 1 EL Öl annimmt (Sources/Estimate.swift, HiddenFat.extraKcal). Nur für den Vergleich im
+# Bericht; der Generator schreibt ihn nirgends hin.
+APP_OIL_KCAL_PER_TBSP = 90
+OIL_TOLERANCE = 0.05
 
-
-# --- Obst -----------------------------------------------------------------------------------------------------------
-F("apple", "fruit", "Apfel", "Apple", 52, 0.3, 13.8, 0.2, 2.4, 10.4, 0.0, 1, 180)
-F("banana", "fruit", "Banane", "Banana", 89, 1.1, 22.8, 0.3, 2.6, 12.2, 0.1, 1, 120)
-F("orange", "fruit", "Orange", "Orange", 47, 0.9, 11.8, 0.1, 2.4, 9.4, 0.0, 0, 130, kw="apfelsine")
-F("mandarin", "fruit", "Mandarine", "Mandarin orange", 53, 0.8, 13.3, 0.3, 1.8, 10.6, 0.0, 2, 75, kw="tangerine")
-F("clementine", "fruit", "Clementine", "Clementine", 47, 0.9, 12.0, 0.2, 1.7, 9.2, 0.0, 1, 75)
-F("pear", "fruit", "Birne", "Pear", 57, 0.4, 15.2, 0.1, 3.1, 9.8, 0.0, 1, 180)
-F("grapes", "fruit", "Weintrauben", "Grapes", 69, 0.7, 18.1, 0.2, 0.9, 15.5, 0.1, 2, kw="trauben")
-F("strawberries", "fruit", "Erdbeeren", "Strawberries", 32, 0.7, 7.7, 0.3, 2.0, 4.9, 0.0, 1)
-F("blueberries", "fruit", "Heidelbeeren", "Blueberries", 57, 0.7, 14.5, 0.3, 2.4, 10.0, 0.0, 1, kw="blaubeeren")
-F("raspberries", "fruit", "Himbeeren", "Raspberries", 52, 1.2, 11.9, 0.7, 6.5, 4.4, 0.0, 1)
-F("blackberries", "fruit", "Brombeeren", "Blackberries", 43, 1.4, 9.6, 0.5, 5.3, 4.9, 0.0, 1)
-F("redcurrants", "fruit", "Rote Johannisbeeren", "Red currants", 56, 1.4, 13.8, 0.2, 4.3, 7.4, 0.0, 1)
-F("gooseberries", "fruit", "Stachelbeeren", "Gooseberries", 44, 0.9, 10.2, 0.6, 4.3, None, 0.0, 1)
-F("cranberries", "fruit", "Cranberrys, frisch", "Cranberries, raw", 46, 0.5, 12.2, 0.1, 4.6, 4.0, 0.0, 2)
-F("mulberries", "fruit", "Maulbeeren", "Mulberries", 43, 1.4, 9.8, 0.4, 1.7, 8.1, 0.0, 10)
-F("cherries", "fruit", "Süßkirschen", "Sweet cherries", 63, 1.1, 16.0, 0.2, 2.1, 12.8, 0.0, 0, kw="kirschen")
-F("sourcherries", "fruit", "Sauerkirschen", "Sour cherries", 50, 1.0, 12.2, 0.3, 1.6, 8.5, 0.1, 3)
-F("peach", "fruit", "Pfirsich", "Peach", 39, 0.9, 9.5, 0.3, 1.5, 8.4, 0.0, 0, 150)
-F("nectarine", "fruit", "Nektarine", "Nectarine", 44, 1.1, 10.6, 0.3, 1.7, 7.9, 0.0, 0, 140)
-F("apricot", "fruit", "Aprikose", "Apricot", 48, 1.4, 11.1, 0.4, 2.0, 9.2, 0.0, 1, 35, kw="marille")
-F("plum", "fruit", "Pflaume", "Plum", 46, 0.7, 11.4, 0.3, 1.4, 9.9, 0.0, 0, 65, kw="zwetschge")
-F("kiwi", "fruit", "Kiwi", "Kiwi", 61, 1.1, 14.7, 0.5, 3.0, 9.0, 0.0, 3, 75)
-F("mango", "fruit", "Mango", "Mango", 60, 0.8, 15.0, 0.4, 1.6, 13.7, 0.1, 1)
-F("pineapple", "fruit", "Ananas", "Pineapple", 50, 0.5, 13.1, 0.1, 1.4, 9.9, 0.0, 1)
-F("watermelon", "fruit", "Wassermelone", "Watermelon", 30, 0.6, 7.6, 0.2, 0.4, 6.2, 0.0, 1)
-F("honeydew", "fruit", "Honigmelone", "Honeydew melon", 36, 0.5, 9.1, 0.1, 0.8, 8.1, 0.0, 18, kw="melone")
-F("cantaloupe", "fruit", "Cantaloupe-Melone", "Cantaloupe", 34, 0.8, 8.2, 0.2, 0.9, 7.9, 0.1, 16, kw="melone")
-F("grapefruit", "fruit", "Grapefruit", "Grapefruit", 42, 0.8, 10.7, 0.1, 1.6, 6.9, 0.0, 0)
-F("papaya", "fruit", "Papaya", "Papaya", 43, 0.5, 10.8, 0.3, 1.7, 7.8, 0.1, 8)
-F("pomegranate", "fruit", "Granatapfel", "Pomegranate", 83, 1.7, 18.7, 1.2, 4.0, 13.7, 0.1, 3)
-F("fig", "fruit", "Feige, frisch", "Fig, raw", 74, 0.8, 19.2, 0.3, 2.9, 16.3, 0.1, 1, 50)
-F("lychee", "fruit", "Litschi", "Lychee", 66, 0.8, 16.5, 0.4, 1.3, 15.2, 0.1, 1)
-F("passionfruit", "fruit", "Passionsfrucht", "Passion fruit", 97, 2.2, 23.4, 0.7, 10.4, 11.2, 0.1, 28, kw="maracuja")
-F("persimmon", "fruit", "Kaki", "Persimmon", 70, 0.6, 18.6, 0.2, 3.6, 12.5, 0.0, 1, 170)
-F("guava", "fruit", "Guave", "Guava", 68, 2.6, 14.3, 1.0, 5.4, 8.9, 0.3, 2)
-F("starfruit", "fruit", "Sternfrucht", "Star fruit", 31, 1.0, 6.7, 0.3, 2.8, 4.0, 0.0, 2, kw="karambole")
-F("jackfruit", "fruit", "Jackfrucht", "Jackfruit", 95, 1.7, 23.2, 0.6, 1.5, 19.1, 0.2, 2)
-F("kumquat", "fruit", "Kumquat", "Kumquat", 71, 1.9, 15.9, 0.9, 6.5, 9.4, 0.1, 10)
-F("rhubarb", "fruit", "Rhabarber", "Rhubarb", 21, 0.9, 4.5, 0.2, 1.8, 1.1, 0.1, 4)
-F("avocado", "fruit", "Avocado", "Avocado", 160, 2.0, 8.5, 14.7, 6.7, 0.7, 2.1, 7, 140)
-F("coconut", "fruit", "Kokosnuss, Fruchtfleisch", "Coconut meat, raw", 354, 3.3, 15.2, 33.5, 9.0, 6.2, 29.7, 20)
-F("dates", "fruit", "Datteln, getrocknet", "Dates, medjool", 277, 1.8, 75.0, 0.2, 6.7, 66.5, 0.0, 1, 24)
-F("driedfigs", "fruit", "Feigen, getrocknet", "Figs, dried", 249, 3.3, 63.9, 0.9, 9.8, 47.9, 0.1, 10)
-F("raisins", "fruit", "Rosinen", "Raisins", 299, 3.1, 79.2, 0.5, 3.7, 59.2, 0.1, 11, kw="sultaninen")
-F("driedapricots", "fruit", "Aprikosen, getrocknet", "Apricots, dried", 241, 3.4, 62.6, 0.5, 7.3, 53.4, 0.0, 10)
-F("prunes", "fruit", "Pflaumen, getrocknet", "Prunes (dried plums)", 240, 2.2, 63.9, 0.4, 7.1, 38.1, 0.1, 2, kw="trockenpflaumen")
-F("driedapple", "fruit", "Apfelringe, getrocknet", "Apples, dried", 243, 0.9, 65.9, 0.3, 8.7, 57.2, 0.1, 87)
-F("driedcranberries", "fruit", "Cranberrys, getrocknet, gesüßt", "Cranberries, dried, sweetened", 308, 0.1, 82.4, 1.1, 5.3, 65.0, 0.1, 5)
-F("bananachips", "fruit", "Bananenchips", "Banana chips", 519, 2.3, 58.4, 33.6, 7.7, 35.3, 29.0, 6)
-F("applesauce", "fruit", "Apfelmus, ungesüßt", "Applesauce, unsweetened", 42, 0.2, 11.3, 0.1, 1.1, 9.4, 0.0, 2)
-F("applesaucesweet", "fruit", "Apfelmus, gesüßt", "Applesauce, sweetened", 68, 0.2, 17.5, 0.2, 1.2, 14.9, 0.0, 2)
-F("pineapplecanned", "fruit", "Ananas aus der Dose, im Saft", "Pineapple, canned in juice", 60, 0.4, 15.7, 0.1, 0.8, None, 0.0, 1)
-F("mandarincanned", "fruit", "Mandarinen aus der Dose, im Saft", "Mandarin oranges, canned in juice", 37, 0.6, 9.6, 0.0, 0.7, 8.9, 0.0, 5)
-F("quince", "fruit", "Quitte", "Quince", 57, 0.4, 15.3, 0.1, 1.9, None, 0.0, 4)
-F("physalis", "fruit", "Physalis", "Groundcherries (physalis)", 53, 1.9, 11.2, 0.7, None, None, None, None, kw="andenbeere kapstachelbeere")
-F("strawberriesfrozen", "fruit", "Erdbeeren, tiefgekühlt, ungesüßt", "Strawberries, frozen, unsweetened", 35, 0.4, 9.1, 0.1, 2.1, 4.6, 0.0, 2)
-F("blueberriesfrozen", "fruit", "Heidelbeeren, tiefgekühlt, ungesüßt", "Blueberries, frozen, unsweetened", 51, 0.4, 12.2, 0.6, 2.7, 8.5, 0.0, 1, kw="blaubeeren")
-
-# --- Gemüse ---------------------------------------------------------------------------------------------------------
-F("tomato", "veg", "Tomate", "Tomato", 18, 0.9, 3.9, 0.2, 1.2, 2.6, 0.0, 5, 120, kw="paradeiser")
-F("cucumber", "veg", "Gurke", "Cucumber", 15, 0.7, 3.6, 0.1, 0.5, 1.7, 0.0, 2, kw="salatgurke")
-F("iceberg", "veg", "Eisbergsalat", "Iceberg lettuce", 14, 0.9, 3.0, 0.1, 1.2, 2.0, 0.0, 10, kw="salat")
-F("romaine", "veg", "Römersalat", "Romaine lettuce", 17, 1.2, 3.3, 0.3, 2.1, 1.2, 0.0, 8, kw="salat")
-F("arugula", "veg", "Rucola", "Arugula (rocket)", 25, 2.6, 3.7, 0.7, 1.6, 2.1, 0.1, 27, kw="rauke")
-F("spinach", "veg", "Spinat, roh", "Spinach, raw", 23, 2.9, 3.6, 0.4, 2.2, 0.4, 0.1, 79)
-F("spinachcooked", "veg", "Spinat, gekocht", "Spinach, cooked", 23, 3.0, 3.8, 0.3, 2.4, 0.4, 0.0, 70)
-F("kale", "veg", "Grünkohl, roh", "Kale, raw", 49, 4.3, 8.8, 0.9, 3.6, 2.3, 0.1, 38)
-F("kalecooked", "veg", "Grünkohl, gekocht", "Kale, cooked", 28, 1.9, 5.6, 0.4, 2.0, 1.3, 0.1, 23)
-F("broccoli", "veg", "Brokkoli, roh", "Broccoli, raw", 34, 2.8, 6.6, 0.4, 2.6, 1.7, 0.0, 33)
-F("broccolicooked", "veg", "Brokkoli, gekocht", "Broccoli, cooked", 35, 2.4, 7.2, 0.4, 3.3, 1.4, 0.1, 41)
-F("cauliflower", "veg", "Blumenkohl, roh", "Cauliflower, raw", 25, 1.9, 5.0, 0.3, 2.0, 1.9, 0.1, 30, kw="karfiol")
-F("cauliflowercooked", "veg", "Blumenkohl, gekocht", "Cauliflower, cooked", 23, 1.8, 4.1, 0.5, 2.3, 2.1, 0.1, 15, kw="karfiol")
-F("carrot", "veg", "Karotte, roh", "Carrot, raw", 41, 0.9, 9.6, 0.2, 2.8, 4.7, 0.0, 69, 60, kw="möhre mohrrübe")
-F("carrotcooked", "veg", "Karotten, gekocht", "Carrots, cooked", 35, 0.8, 8.2, 0.2, 3.0, 3.5, 0.0, 58, kw="möhren")
-F("redpepper", "veg", "Paprika, rot", "Bell pepper, red", 31, 1.0, 6.0, 0.3, 2.1, 4.2, 0.0, 4, 160)
-F("greenpepper", "veg", "Paprika, grün", "Bell pepper, green", 20, 0.9, 4.6, 0.2, 1.7, 2.4, 0.1, 3, 160)
-F("yellowpepper", "veg", "Paprika, gelb", "Bell pepper, yellow", 27, 1.0, 6.3, 0.2, 0.9, None, 0.0, 2, 160)
-F("chili", "veg", "Chilischote", "Chili pepper, red", 40, 1.9, 8.8, 0.4, 1.5, 5.3, 0.0, 9)
-F("zucchini", "veg", "Zucchini, roh", "Zucchini, raw", 17, 1.2, 3.1, 0.3, 1.0, 2.5, 0.1, 8)
-F("zucchinicooked", "veg", "Zucchini, gekocht", "Zucchini, cooked", 15, 1.1, 2.7, 0.4, 1.0, 1.7, 0.1, 3)
-F("eggplant", "veg", "Aubergine, roh", "Eggplant, raw", 25, 1.0, 5.9, 0.2, 3.0, 3.5, 0.0, 2)
-F("eggplantcooked", "veg", "Aubergine, gekocht", "Eggplant, cooked", 35, 0.8, 8.7, 0.2, 2.5, 3.2, 0.0, 1)
-F("onion", "veg", "Zwiebel, roh", "Onion, raw", 40, 1.1, 9.3, 0.1, 1.7, 4.2, 0.0, 4, 110)
-F("onioncooked", "veg", "Zwiebeln, gekocht", "Onions, cooked", 44, 1.4, 10.2, 0.2, 1.4, 4.7, 0.0, 3)
-F("springonion", "veg", "Frühlingszwiebel", "Spring onion (scallion)", 32, 1.8, 7.3, 0.2, 2.6, 2.3, 0.0, 16, kw="lauchzwiebel")
-F("garlic", "veg", "Knoblauch", "Garlic", 149, 6.4, 33.1, 0.5, 2.1, 1.0, 0.1, 17, 3)
-F("leek", "veg", "Lauch, roh", "Leek, raw", 61, 1.5, 14.2, 0.3, 1.8, 3.9, 0.0, 20, kw="porree")
-F("leekcooked", "veg", "Lauch, gekocht", "Leek, cooked", 31, 0.8, 7.6, 0.2, 1.0, 2.1, 0.0, 10, kw="porree")
-F("celery", "veg", "Staudensellerie", "Celery", 14, 0.7, 3.0, 0.2, 1.6, 1.3, 0.0, 80)
-F("celeriac", "veg", "Knollensellerie, roh", "Celeriac, raw", 42, 1.5, 9.2, 0.3, 1.8, 1.6, 0.1, 100)
-F("celeriaccooked", "veg", "Knollensellerie, gekocht", "Celeriac, cooked", 27, 1.0, 5.9, 0.2, 1.2, None, 0.0, 61)
-F("mushrooms", "veg", "Champignons, roh", "Mushrooms, white, raw", 22, 3.1, 3.3, 0.3, 1.0, 2.0, 0.0, 5, kw="pilze")
-F("mushroomscooked", "veg", "Champignons, gegart", "Mushrooms, white, cooked", 28, 2.2, 5.3, 0.5, 2.2, 2.3, 0.1, 2, kw="pilze")
-F("shiitake", "veg", "Shiitake, roh", "Shiitake mushrooms, raw", 34, 2.2, 6.8, 0.5, 2.5, 2.4, 0.1, 9, kw="pilze")
-F("portobello", "veg", "Portobello, roh", "Portobello mushrooms, raw", 22, 2.1, 3.9, 0.4, 1.3, 2.5, 0.1, 9, kw="pilze")
-F("oystermushroom", "veg", "Austernpilze, roh", "Oyster mushrooms, raw", 33, 3.3, 6.1, 0.4, 2.3, 1.1, 0.1, 18, kw="pilze")
-F("greenbeans", "veg", "Grüne Bohnen, roh", "Green beans, raw", 31, 1.8, 7.0, 0.2, 2.7, 3.3, 0.0, 6, kw="brechbohnen fisolen")
-F("greenbeanscooked", "veg", "Grüne Bohnen, gekocht", "Green beans, cooked", 35, 1.9, 7.9, 0.3, 3.2, 1.6, 0.1, 1, kw="brechbohnen fisolen")
-F("peas", "veg", "Erbsen, roh", "Green peas, raw", 81, 5.4, 14.5, 0.4, 5.1, 5.7, 0.1, 5)
-F("peascooked", "veg", "Erbsen, tiefgekühlt, gekocht", "Green peas, frozen, cooked", 78, 5.2, 14.3, 0.3, 4.5, None, 0.1, 72)
-F("snowpeas", "veg", "Zuckerschoten", "Snow peas", 42, 2.8, 7.6, 0.2, 2.6, 4.0, 0.0, 4, kw="kaiserschoten")
-F("corn", "veg", "Zuckermais, roh", "Sweet corn, raw", 86, 3.3, 18.7, 1.4, 2.0, 6.3, 0.3, 15, kw="mais")
-F("corncooked", "veg", "Zuckermais, gekocht", "Sweet corn, cooked", 96, 3.4, 21.0, 1.5, 2.4, 4.5, 0.2, 1, kw="mais maiskolben")
-F("asparagus", "veg", "Spargel, roh", "Asparagus, raw", 20, 2.2, 3.9, 0.1, 2.1, 1.9, 0.0, 2)
-F("asparaguscooked", "veg", "Spargel, gekocht", "Asparagus, cooked", 22, 2.4, 4.1, 0.2, 2.0, 1.3, 0.0, 14)
-F("brusselssprouts", "veg", "Rosenkohl, roh", "Brussels sprouts, raw", 43, 3.4, 9.0, 0.3, 3.8, 2.2, 0.1, 25, kw="kohlsprossen")
-F("brusselssproutscooked", "veg", "Rosenkohl, gekocht", "Brussels sprouts, cooked", 36, 2.6, 7.1, 0.5, 2.6, 1.7, 0.1, 21, kw="kohlsprossen")
-F("cabbage", "veg", "Weißkohl, roh", "Cabbage, raw", 25, 1.3, 5.8, 0.1, 2.5, 3.2, 0.0, 18, kw="weißkraut kraut")
-F("cabbagecooked", "veg", "Weißkohl, gekocht", "Cabbage, cooked", 23, 1.3, 5.5, 0.1, 1.9, 2.8, 0.0, 8, kw="weißkraut kraut")
-F("redcabbage", "veg", "Rotkohl, roh", "Red cabbage, raw", 31, 1.4, 7.4, 0.2, 2.1, 3.8, 0.0, 27, kw="blaukraut rotkraut")
-F("redcabbagecooked", "veg", "Rotkohl, gekocht", "Red cabbage, cooked", 29, 1.5, 6.9, 0.1, 2.6, 3.3, 0.0, 28, kw="blaukraut rotkraut")
-F("savoy", "veg", "Wirsing", "Savoy cabbage", 27, 2.0, 6.1, 0.1, 3.1, 2.3, 0.0, 28)
-F("chinesecabbage", "veg", "Chinakohl", "Napa cabbage", 16, 1.2, 3.2, 0.2, 1.2, 1.4, 0.0, 9)
-F("bokchoy", "veg", "Pak Choi", "Bok choy", 13, 1.5, 2.2, 0.2, 1.0, 1.2, 0.0, 65)
-F("sauerkraut", "veg", "Sauerkraut", "Sauerkraut", 19, 0.9, 4.3, 0.1, 2.9, 1.8, 0.0, 661)
-F("kimchi", "veg", "Kimchi", "Kimchi", 15, 1.1, 2.4, 0.5, 1.6, 1.1, 0.1, 498)
-F("kohlrabi", "veg", "Kohlrabi, roh", "Kohlrabi, raw", 27, 1.7, 6.2, 0.1, 3.6, 2.6, 0.0, 20)
-F("kohlrabicooked", "veg", "Kohlrabi, gekocht", "Kohlrabi, cooked", 29, 1.8, 6.7, 0.1, 1.1, 2.8, 0.0, 21)
-F("radish", "veg", "Radieschen", "Radish", 16, 0.7, 3.4, 0.1, 1.6, 1.9, 0.0, 39, kw="rettich")
-F("beetroot", "veg", "Rote Bete, roh", "Beetroot, raw", 43, 1.6, 9.6, 0.2, 2.8, 6.8, 0.0, 78, kw="rote rübe")
-F("beetrootcooked", "veg", "Rote Bete, gekocht", "Beetroot, cooked", 44, 1.7, 10.0, 0.2, 2.0, 8.0, 0.0, 77, kw="rote rübe")
-F("pumpkin", "veg", "Kürbis, roh", "Pumpkin, raw", 26, 1.0, 6.5, 0.1, 0.5, 2.8, 0.1, 1)
-F("pumpkincooked", "veg", "Kürbis, gekocht", "Pumpkin, cooked", 20, 0.7, 4.9, 0.1, 1.1, 2.1, 0.0, 1)
-F("butternut", "veg", "Butternusskürbis, roh", "Butternut squash, raw", 45, 1.0, 11.7, 0.1, 2.0, 2.2, 0.0, 4)
-F("fennel", "veg", "Fenchel", "Fennel", 31, 1.2, 7.3, 0.2, 3.1, 3.9, 0.1, 52)
-F("chard", "veg", "Mangold", "Swiss chard", 19, 1.8, 3.7, 0.2, 1.6, 1.1, 0.0, 213)
-F("parsnip", "veg", "Pastinake, roh", "Parsnip, raw", 75, 1.2, 18.0, 0.3, 4.9, 4.8, 0.1, 10)
-F("parsnipcooked", "veg", "Pastinaken, gekocht", "Parsnips, cooked", 71, 1.3, 17.0, 0.3, 3.6, 4.8, 0.1, 10)
-F("turnip", "veg", "Steckrübe / Speiserübe", "Turnip", 28, 0.9, 6.4, 0.1, 1.8, 3.8, 0.0, 67)
-F("endive", "veg", "Chicorée", "Belgian endive", 17, 0.9, 4.0, 0.1, 3.1, None, 0.0, 2)
-F("radicchio", "veg", "Radicchio", "Radicchio", 23, 1.4, 4.5, 0.3, 0.9, 0.6, 0.1, 22)
-F("watercress", "veg", "Brunnenkresse", "Watercress", 11, 2.3, 1.3, 0.1, 0.5, 0.2, 0.0, 41, kw="kresse")
-F("okra", "veg", "Okra", "Okra", 33, 1.9, 7.5, 0.2, 3.2, 1.5, 0.0, 7)
-F("ginger", "veg", "Ingwer", "Ginger root", 80, 1.8, 17.8, 0.8, 2.0, 1.7, 0.2, 13)
-F("parsley", "veg", "Petersilie", "Parsley", 36, 3.0, 6.3, 0.8, 3.3, 0.9, 0.1, 56)
-F("basil", "veg", "Basilikum", "Basil", 23, 3.2, 2.7, 0.6, 1.6, 0.3, 0.0, 4)
-F("chives", "veg", "Schnittlauch", "Chives", 30, 3.3, 4.4, 0.7, 2.5, 1.9, 0.1, 3)
-F("mungsprouts", "veg", "Mungbohnensprossen", "Mung bean sprouts", 30, 3.0, 5.9, 0.2, 1.8, 4.1, 0.0, 6, kw="sojasprossen")
-F("edamame", "veg", "Edamame", "Edamame", 121, 11.9, 8.9, 5.2, 5.2, 2.2, 0.6, 6)
-F("sundriedtomatoes", "veg", "Getrocknete Tomaten", "Sun-dried tomatoes", 258, 14.1, 55.8, 3.0, 12.3, 37.6, 0.4, 2095)
-F("sundriedtomatoesoil", "veg", "Getrocknete Tomaten in Öl, abgetropft", "Sun-dried tomatoes in oil, drained", 213, 5.1, 23.3, 14.1, 5.8, None, 1.9, 266)
-F("tomatopaste", "veg", "Tomatenmark", "Tomato paste", 82, 4.3, 18.9, 0.5, 4.1, 12.2, 0.1, 59)
-F("tomatosauce", "veg", "Tomatensoße aus der Dose", "Tomato sauce, canned", 24, 1.2, 5.3, 0.3, 1.5, None, 0.0, 474)
-F("mixedveg", "veg", "Gemüsemischung, tiefgekühlt, gekocht", "Mixed vegetables, frozen, cooked", 65, 2.9, 13.1, 0.2, 4.4, None, 0.0, 35)
-F("olivesgreen", "veg", "Oliven, grün", "Olives, green", 145, 1.0, 3.8, 15.3, 3.3, 0.5, 2.0, 1556)
-F("olivesblack", "veg", "Oliven, schwarz", "Olives, black", 115, 0.8, 6.3, 10.7, 3.2, 0.0, 1.4, 735)
-F("sweetpotato", "veg", "Süßkartoffel, roh", "Sweet potato, raw", 86, 1.6, 20.1, 0.1, 3.0, 4.2, 0.0, 55)
-F("sweetpotatobaked", "veg", "Süßkartoffel, gebacken", "Sweet potato, baked", 90, 2.0, 20.7, 0.2, 3.3, 6.5, 0.1, 36)
-F("sweetpotatoboiled", "veg", "Süßkartoffel, gekocht, geschält", "Sweet potato, boiled, peeled", 76, 1.4, 17.7, 0.1, 2.5, 5.7, 0.0, 27)
-F("cassava", "veg", "Maniok", "Cassava", 160, 1.4, 38.1, 0.3, 1.8, 1.7, 0.1, 14, kw="yuca")
-F("redpeppercooked", "veg", "Paprika, rot, gekocht", "Bell pepper, red, cooked", 28, 0.9, 6.7, 0.2, 1.2, 4.4, 0.0, 2)
-F("tomatocooked", "veg", "Tomaten, gekocht", "Tomatoes, cooked", 18, 1.0, 4.0, 0.1, 0.7, 2.5, 0.0, 11)
-F("shallot", "veg", "Schalotte", "Shallot", 72, 2.5, 16.8, 0.1, 3.2, 7.9, 0.0, 12)
-F("redleaf", "veg", "Lollo Rosso (roter Blattsalat)", "Red leaf lettuce", 13, 1.3, 2.3, 0.2, 0.9, 0.5, 0.0, 25, kw="salat")
-F("butterhead", "veg", "Kopfsalat", "Butterhead lettuce", 13, 1.4, 2.2, 0.2, 1.1, 0.9, 0.0, 5, kw="salat")
-F("jalapeno", "veg", "Jalapeño", "Jalapeño", 29, 0.9, 6.5, 0.4, 2.8, 4.1, 0.1, 3, kw="chili")
-F("cilantro", "veg", "Koriander, frisch", "Cilantro (coriander leaves)", 23, 2.1, 3.7, 0.5, 2.8, 0.9, 0.0, 46)
-F("dill", "veg", "Dill, frisch", "Dill, fresh", 43, 3.5, 7.0, 1.1, 2.1, None, 0.1, 61)
-F("mint", "veg", "Minze, frisch", "Spearmint, fresh", 44, 3.3, 8.4, 0.7, 6.8, None, 0.2, 30)
-F("broccolifrozen", "veg", "Brokkoli, tiefgekühlt, gekocht", "Broccoli, frozen, cooked", 28, 3.1, 5.4, 0.1, 3.0, 1.5, 0.0, 11)
-
-# --- Beilagen: Kartoffeln, Reis, Nudeln, Getreide ---------------------------------------------------------------------
-F("potatoboiled", "sides", "Kartoffeln, gekocht, geschält", "Potatoes, boiled, peeled", 86, 1.7, 20.0, 0.1, 1.8, 0.9, 0.0, 5, kw="salzkartoffeln erdäpfel")
-F("potatobaked", "sides", "Kartoffel, mit Schale gebacken", "Potato, baked, with skin", 93, 2.5, 21.2, 0.1, 2.2, 1.2, 0.0, 10, kw="ofenkartoffel erdapfel")
-F("potatoraw", "sides", "Kartoffel, roh", "Potato, raw", 77, 2.0, 17.5, 0.1, 2.2, 0.8, 0.0, 6, kw="erdapfel")
-F("mashedpotatoes", "sides", "Kartoffelpüree (mit Milch und Butter)", "Mashed potatoes (milk and butter)", 113, 1.9, 16.8, 4.2, 1.5, None, 2.6, 333, kw="kartoffelbrei stampf")
-F("fries", "sides", "Pommes frites", "French fries", 312, 3.4, 41.4, 14.7, 3.8, 0.3, 2.3, 210)
-F("ricecooked", "sides", "Reis, weiß, gekocht", "White rice, cooked", 130, 2.7, 28.2, 0.3, 0.4, 0.1, 0.1, 1, kw="basmati jasmin")
-F("riceraw", "sides", "Reis, weiß, ungekocht", "White rice, uncooked", 365, 7.1, 80.0, 0.7, 1.3, 0.1, 0.2, 5)
-F("brownricecooked", "sides", "Vollkornreis, gekocht", "Brown rice, cooked", 111, 2.6, 23.0, 0.9, 1.8, 0.4, 0.2, 5, kw="naturreis")
-F("brownriceraw", "sides", "Vollkornreis, ungekocht", "Brown rice, uncooked", 370, 7.9, 77.2, 2.9, 3.5, 0.9, 0.6, 7, kw="naturreis")
-F("wildricecooked", "sides", "Wildreis, gekocht", "Wild rice, cooked", 101, 4.0, 21.3, 0.3, 1.8, 0.7, 0.0, 3)
-F("pastacooked", "sides", "Nudeln, gekocht", "Pasta, cooked", 158, 5.8, 30.9, 0.9, 1.8, 0.6, 0.2, 1, kw="spaghetti penne teigwaren")
-F("pastadry", "sides", "Nudeln, ungekocht", "Pasta, dry", 371, 13.0, 74.7, 1.5, 3.2, 2.7, 0.3, 6, kw="spaghetti penne teigwaren")
-F("wwpastacooked", "sides", "Vollkornnudeln, gekocht", "Whole wheat pasta, cooked", 124, 5.3, 26.5, 0.5, 4.5, 0.8, 0.1, 3, kw="spaghetti")
-F("eggnoodlescooked", "sides", "Eiernudeln, gekocht", "Egg noodles, cooked", 138, 4.5, 25.2, 2.1, 1.2, 0.4, 0.4, 5, kw="spätzle bandnudeln")
-F("ricenoodlescooked", "sides", "Reisnudeln, gekocht", "Rice noodles, cooked", 108, 1.8, 24.0, 0.2, 1.0, 0.1, 0.0, 19, kw="glasnudeln")
-F("couscouscooked", "sides", "Couscous, gekocht", "Couscous, cooked", 112, 3.8, 23.2, 0.2, 1.4, 0.1, 0.0, 5)
-F("couscousdry", "sides", "Couscous, trocken", "Couscous, dry", 376, 12.8, 77.4, 0.6, 5.0, None, 0.1, 10)
-F("bulgurcooked", "sides", "Bulgur, gekocht", "Bulgur, cooked", 83, 3.1, 18.6, 0.2, 4.5, 0.1, 0.0, 5)
-F("bulgurdry", "sides", "Bulgur, trocken", "Bulgur, dry", 342, 12.3, 75.9, 1.3, 12.5, 0.4, 0.2, 17)
-F("quinoacooked", "sides", "Quinoa, gekocht", "Quinoa, cooked", 120, 4.4, 21.3, 1.9, 2.8, 0.9, 0.2, 7)
-F("quinoadry", "sides", "Quinoa, trocken", "Quinoa, dry", 368, 14.1, 64.2, 6.1, 7.0, None, 0.7, 5)
-F("milletcooked", "sides", "Hirse, gekocht", "Millet, cooked", 119, 3.5, 23.7, 1.0, 1.3, 0.1, 0.2, 2)
-F("milletdry", "sides", "Hirse, trocken", "Millet, dry", 378, 11.0, 72.9, 4.2, 8.5, None, 0.7, 5)
-F("barleycooked", "sides", "Graupen, gekocht", "Pearl barley, cooked", 123, 2.3, 28.2, 0.4, 3.8, 0.3, 0.1, 3, kw="gerste")
-F("buckwheatcooked", "sides", "Buchweizen, gekocht", "Buckwheat groats, cooked", 92, 3.4, 19.9, 0.6, 2.7, 0.9, 0.1, 4)
-F("amaranthcooked", "sides", "Amaranth, gekocht", "Amaranth, cooked", 102, 3.8, 18.7, 1.6, 2.1, None, 0.3, 6)
-F("speltcooked", "sides", "Dinkel, gekocht", "Spelt, cooked", 127, 5.5, 26.4, 0.9, 3.9, None, 0.1, 5)
-F("polentadry", "sides", "Maisgrieß (Polenta), trocken", "Cornmeal (polenta), dry", 370, 7.1, 79.5, 1.8, 3.9, 1.6, 0.2, 3)
-F("semolina", "sides", "Hartweizengrieß, trocken", "Semolina, dry", 360, 12.7, 72.8, 1.1, 3.9, None, 0.2, 1, kw="grieß")
-F("glassnoodles", "sides", "Glasnudeln, trocken", "Cellophane noodles, dry", 351, 0.2, 86.1, 0.1, 0.5, 0.0, 0.0, 10)
-F("sobacooked", "sides", "Soba-Nudeln, gekocht", "Soba noodles, cooked", 99, 5.1, 21.4, 0.1, None, None, 0.0, 60, kw="buchweizennudeln")
-F("potatosalad", "sides", "Kartoffelsalat mit Mayonnaise", "Potato salad with mayonnaise", 143, 2.7, 11.2, 8.2, 1.3, None, 1.4, 532)
-
-# --- Brot, Flocken, Mehl -----------------------------------------------------------------------------------------------
-F("oats", "grain", "Haferflocken", "Rolled oats", 379, 13.2, 67.7, 6.5, 10.1, 1.0, 1.1, 6, 40, kw="porridge")
-F("oatmeal", "grain", "Haferbrei mit Wasser", "Oatmeal, cooked with water", 71, 2.5, 12.0, 1.5, 1.7, 0.3, 0.3, 4, kw="porridge")
-F("granola", "grain", "Knuspermüsli (Granola)", "Granola", 489, 13.7, 53.9, 24.3, 8.9, 19.8, 4.1, 26, 50, kw="müsli")
-F("cornflakes", "grain", "Cornflakes", "Corn flakes", 357, 7.5, 84.1, 0.4, 3.3, 9.5, 0.1, 729, 30)
-F("wheatgerm", "grain", "Weizenkeime", "Wheat germ", 360, 23.2, 51.8, 9.7, 13.2, None, 1.7, 12)
-F("flour", "grain", "Weizenmehl (Type 405/550)", "Wheat flour, white", 364, 10.3, 76.3, 1.0, 2.7, 0.3, 0.2, 2, kw="mehl")
-F("wwflour", "grain", "Vollkornmehl (Weizen)", "Whole wheat flour", 340, 13.2, 72.0, 2.5, 10.7, 0.4, 0.4, 2, kw="mehl")
-F("cornstarch", "grain", "Speisestärke (Mais)", "Cornstarch", 381, 0.3, 91.3, 0.1, 0.9, 0.0, 0.0, 9, kw="maisstärke")
-F("breadcrumbs", "grain", "Paniermehl", "Breadcrumbs", 395, 13.4, 71.9, 5.3, 4.5, 6.2, 1.2, 732, kw="semmelbrösel")
-F("whitebread", "grain", "Weißbrot / Toastbrot", "White bread", 266, 7.6, 50.6, 3.3, 2.4, 5.3, 0.7, 490, 25, kw="toast")
-F("wwbread", "grain", "Vollkornbrot (Weizen)", "Whole wheat bread", 247, 13.0, 41.3, 3.4, 6.8, 5.6, 0.7, 450, 40)
-F("ryebread", "grain", "Roggenbrot", "Rye bread", 259, 8.5, 48.3, 3.3, 5.8, 3.9, 0.6, 603, 40, kw="schwarzbrot mischbrot")
-F("pumpernickel", "grain", "Pumpernickel", "Pumpernickel", 250, 8.7, 47.5, 3.1, 6.5, 0.5, 0.4, 596, 40)
-F("multigrainbread", "grain", "Mehrkornbrot", "Multigrain bread", 265, 13.4, 43.3, 4.2, 7.4, 6.0, 0.9, 381, 40)
-F("frenchbread", "grain", "Baguette", "French bread (baguette)", 272, 10.8, 51.9, 2.4, 2.2, None, 0.5, None, kw="ciabatta")
-F("roll", "grain", "Brötchen (Weizen)", "Bread roll (kaiser)", 293, 9.9, 52.7, 4.3, 2.3, None, 0.6, 543, 55, kw="semmel schrippe weckle")
-F("croissant", "grain", "Croissant", "Croissant", 406, 8.2, 45.8, 21.0, 2.6, 11.3, 11.7, None, 60, kw="hörnchen")
-F("pita", "grain", "Pitabrot", "Pita bread", 275, 9.1, 55.7, 1.2, 2.2, 1.3, 0.2, 536, 60, kw="fladenbrot")
-F("corntortilla", "grain", "Maistortilla", "Corn tortilla", 218, 5.7, 44.6, 2.9, 6.3, 0.9, 0.4, 45, 25)
-F("crispbread", "grain", "Knäckebrot (Roggen)", "Rye crispbread", 366, 7.9, 82.2, 1.3, 16.5, 1.1, 0.1, 26, 10)
-F("ricecakes", "grain", "Reiswaffeln", "Rice cakes", 387, 8.2, 81.5, 2.8, 4.2, 0.9, 0.6, 29, 8)
-F("pretzels", "grain", "Salzbrezeln (Gebäck)", "Pretzels, hard", 380, 10.3, 79.8, 2.9, 3.0, None, 0.6, None, kw="salzstangen")
-F("softpretzel", "grain", "Laugenbrezel", "Soft pretzel", 338, 8.2, 69.4, 3.1, 1.7, None, 0.7, None, 90, kw="breze brezn")
-F("pancakes", "grain", "Pfannkuchen", "Pancakes", 227, 6.4, 28.3, 9.7, None, None, 2.1, 439, kw="eierkuchen crêpe")
-
-# --- Milch und Milchprodukte ---------------------------------------------------------------------------------------------
-F("milkwhole", "dairy", "Vollmilch", "Whole milk", 61, 3.2, 4.8, 3.3, 0.0, 4.8, 1.9, 43, 200, ml=True, kw="milch")
-F("milk2", "dairy", "Milch, 2 % Fett", "Milk, 2 % fat", 50, 3.3, 4.8, 2.0, 0.0, 4.8, 1.3, 47, 200, ml=True, kw="milch fettarm")
-F("milk1", "dairy", "Milch, 1 % Fett", "Milk, 1 % fat", 42, 3.4, 5.0, 1.0, 0.0, 5.0, 0.6, 44, 200, ml=True, kw="milch fettarm")
-F("milkskim", "dairy", "Magermilch", "Skim milk", 34, 3.4, 5.0, 0.1, 0.0, 5.0, 0.1, 42, 200, ml=True, kw="milch entrahmt")
-F("goatmilk", "dairy", "Ziegenmilch", "Goat milk", 69, 3.6, 4.5, 4.1, 0.0, 4.5, 2.7, 50, 200, ml=True)
-F("buttermilk", "dairy", "Buttermilch", "Buttermilk", 40, 3.3, 4.8, 0.9, 0.0, 4.8, 0.5, 105, 200, ml=True)
-F("kefir", "dairy", "Kefir, fettarm", "Kefir, low fat", 41, 3.8, 4.5, 1.0, 0.0, 4.5, 0.6, 40, 200, ml=True)
-F("chocmilk", "dairy", "Kakao (Schokomilch)", "Chocolate milk", 83, 3.2, 10.3, 3.4, 0.8, 9.5, 2.1, 60, 250, ml=True, kw="kakaomilch")
-F("yogurtwhole", "dairy", "Joghurt natur, 3,5 %", "Plain yogurt, whole milk", 61, 3.5, 4.7, 3.3, 0.0, 4.7, 2.1, 46, 150, kw="jogurt")
-F("yogurtlow", "dairy", "Joghurt natur, fettarm", "Plain yogurt, low fat", 63, 5.3, 7.0, 1.6, 0.0, 7.0, 1.0, 70, 150, kw="jogurt")
-F("greekyogurt0", "dairy", "Griechischer Joghurt, 0 %", "Greek yogurt, nonfat", 59, 10.2, 3.6, 0.4, 0.0, 3.2, 0.1, 36, 150, kw="jogurt skyr")
-F("greekyogurt", "dairy", "Griechischer Joghurt, 10 %", "Greek yogurt, whole milk", 97, 9.0, 4.0, 5.0, 0.0, 4.0, 2.4, 35, 150, kw="jogurt")
-F("cottagecheese", "dairy", "Hüttenkäse", "Cottage cheese", 98, 11.1, 3.4, 4.3, 0.0, 2.7, 1.7, 364, 200, kw="körniger frischkäse")
-F("cottagecheese1", "dairy", "Hüttenkäse, mager", "Cottage cheese, 1 % fat", 72, 12.4, 2.7, 1.0, 0.0, 2.7, 0.6, 406, 200, kw="körniger frischkäse")
-F("cream", "dairy", "Schlagsahne", "Heavy cream", 340, 2.8, 2.8, 36.1, 0.0, 2.8, 23.0, 27, kw="sahne obers")
-F("halfhalf", "dairy", "Kaffeesahne", "Half and half", 131, 3.1, 4.3, 11.5, 0.0, 4.1, 7.2, 61, ml=True, kw="kondensmilch")
-F("sourcream", "dairy", "Saure Sahne / Schmand", "Sour cream", 198, 2.4, 4.6, 19.4, 0.0, 3.4, 10.1, 31, kw="sauerrahm")
-F("condensedmilk", "dairy", "Gezuckerte Kondensmilch", "Sweetened condensed milk", 321, 7.9, 54.4, 8.7, 0.0, 54.4, 5.5, 127)
-F("evaporatedmilk", "dairy", "Kondensmilch, ungesüßt", "Evaporated milk", 134, 6.8, 10.0, 7.6, 0.0, 10.0, 4.6, 106, ml=True, kw="dosenmilch")
-F("icecream", "dairy", "Vanilleeis", "Vanilla ice cream", 207, 3.5, 23.6, 11.0, 0.7, 21.2, 6.8, 80, 70, kw="eiscreme speiseeis")
-F("icecreamchoc", "dairy", "Schokoladeneis", "Chocolate ice cream", 216, 3.8, 28.2, 11.0, 1.2, 25.4, 6.8, 76, 70, kw="eiscreme speiseeis")
-F("soymilk", "dairy", "Sojadrink, ungesüßt", "Soy milk, unsweetened", 33, 2.9, 1.7, 1.6, 0.4, None, 0.2, None, 200, ml=True, kw="sojamilch")
-F("almondmilk", "dairy", "Mandeldrink, ungesüßt", "Almond milk, unsweetened", 15, 0.6, 0.6, 1.1, None, 0.0, 0.1, None, 200, ml=True, kw="mandelmilch")
-F("ricemilk", "dairy", "Reisdrink, ungesüßt", "Rice milk, unsweetened", 47, 0.3, 9.2, 1.0, 0.3, 5.3, 0.1, 39, 200, ml=True, kw="reismilch")
-F("whey", "dairy", "Molke", "Whey, liquid", 27, 0.9, 5.1, 0.4, 0.0, 5.1, 0.2, 54, 250, ml=True)
-F("milkpowder", "dairy", "Vollmilchpulver", "Dry whole milk", 496, 26.3, 38.4, 26.7, 0.0, 38.4, 16.7, 371, kw="milchpulver")
-F("skimmilkpowder", "dairy", "Magermilchpulver", "Nonfat dry milk", 362, 36.2, 52.0, 0.8, 0.0, 52.0, 0.5, 535, kw="milchpulver")
-
-# --- Käse -----------------------------------------------------------------------------------------------------------
-F("cheddar", "cheese", "Cheddar", "Cheddar", 403, 24.9, 1.3, 33.1, 0.0, 0.5, 21.1, 621, 30, kw="käse")
-F("gouda", "cheese", "Gouda", "Gouda", 356, 24.9, 2.2, 27.4, 0.0, 2.2, 17.6, 819, 30, kw="käse")
-F("edam", "cheese", "Edamer", "Edam", 357, 25.0, 1.4, 27.8, 0.0, 1.4, 17.6, 965, 30, kw="käse")
-F("emmental", "cheese", "Emmentaler", "Swiss cheese (Emmental)", 380, 27.0, 5.4, 27.8, 0.0, 1.3, 17.8, 192, 30, kw="käse")
-F("gruyere", "cheese", "Greyerzer", "Gruyère", 413, 29.8, 0.4, 32.3, 0.0, 0.4, 18.9, None, 30, kw="käse bergkäse")
-F("parmesan", "cheese", "Parmesan", "Parmesan", 392, 35.8, 3.2, 25.8, 0.0, 0.8, 16.4, 1602, 10, kw="käse")
-F("mozzarella", "cheese", "Mozzarella", "Mozzarella, whole milk", 300, 22.2, 2.2, 22.4, 0.0, 1.0, 13.2, 627, kw="käse")
-F("mozzarellalight", "cheese", "Mozzarella, teilentrahmt", "Mozzarella, part skim", 254, 24.3, 2.8, 15.9, 0.0, 1.1, 10.1, 619, kw="käse light")
-F("feta", "cheese", "Feta", "Feta", 264, 14.2, 4.1, 21.3, 0.0, 4.1, 14.9, 1116, kw="schafskäse käse")
-F("camembert", "cheese", "Camembert", "Camembert", 300, 19.8, 0.5, 24.3, 0.0, 0.5, 15.3, 842, kw="käse")
-F("brie", "cheese", "Brie", "Brie", 334, 20.8, 0.5, 27.7, 0.0, 0.5, 17.4, 629, kw="käse")
-F("creamcheese", "cheese", "Frischkäse", "Cream cheese", 342, 5.9, 4.1, 34.2, 0.0, 3.2, 19.3, 321, kw="käse")
-F("ricotta", "cheese", "Ricotta", "Ricotta, whole milk", 174, 11.3, 3.0, 13.0, 0.0, 0.3, 8.3, 84, kw="käse")
-F("ricottalight", "cheese", "Ricotta, teilentrahmt", "Ricotta, part skim", 138, 11.4, 5.1, 7.9, 0.0, 0.3, 4.9, 99, kw="käse")
-F("goatcheese", "cheese", "Ziegenfrischkäse", "Goat cheese, soft", 264, 18.5, 0.9, 21.1, 0.0, 0.9, 14.6, None, kw="käse")
-F("bluecheese", "cheese", "Blauschimmelkäse", "Blue cheese", 353, 21.4, 2.3, 28.7, 0.0, 0.5, 18.7, None, kw="käse gorgonzola")
-F("provolone", "cheese", "Provolone", "Provolone", 351, 25.6, 2.1, 26.6, 0.0, 0.6, 17.1, None, kw="käse")
-F("montereyjack", "cheese", "Monterey Jack", "Monterey Jack", 373, 24.5, 0.7, 30.3, 0.0, 0.5, 19.1, None, kw="käse")
-F("tilsit", "cheese", "Tilsiter", "Tilsit", 340, 24.4, 1.9, 26.0, 0.0, None, 16.8, 753, kw="käse")
-F("limburger", "cheese", "Limburger", "Limburger", 327, 20.1, 0.5, 27.3, 0.0, 0.5, 16.7, 800, kw="käse")
-F("muenster", "cheese", "Münsterkäse", "Muenster", 368, 23.4, 1.1, 30.0, 0.0, 1.1, 19.1, 628, kw="käse")
-F("pecorino", "cheese", "Pecorino", "Pecorino (Romano)", 387, 31.8, 3.6, 26.9, 0.0, 0.7, 17.1, 1433, kw="käse")
-F("fontina", "cheese", "Fontina", "Fontina", 389, 25.6, 1.6, 31.1, 0.0, 1.6, 19.2, 800, kw="käse")
-F("colby", "cheese", "Colby", "Colby", 394, 23.8, 2.6, 32.1, 0.0, 0.5, 20.2, 604, kw="käse")
-
-# --- Eier -----------------------------------------------------------------------------------------------------------
-F("egg", "egg", "Ei, roh", "Egg, raw", 143, 12.6, 0.7, 9.5, 0.0, 0.4, 3.1, 142, 50)
-F("eggboiled", "egg", "Ei, hart gekocht", "Egg, hard-boiled", 155, 12.6, 1.1, 10.6, 0.0, 1.1, 3.3, 124, 50, kw="frühstücksei")
-F("eggfried", "egg", "Spiegelei", "Egg, fried", 196, 13.6, 0.8, 14.8, 0.0, 0.4, 4.3, 207, 46)
-F("eggscrambled", "egg", "Rührei", "Scrambled eggs", 149, 10.0, 1.6, 11.0, 0.0, 1.4, 3.3, 145)
-F("eggwhite", "egg", "Eiweiß (Eiklar)", "Egg white", 52, 10.9, 0.7, 0.2, 0.0, 0.7, 0.0, 166, 33)
-F("eggyolk", "egg", "Eigelb", "Egg yolk", 322, 15.9, 3.6, 26.5, 0.0, 0.6, 9.6, 48, 17, kw="dotter")
-F("quailegg", "egg", "Wachtelei", "Quail egg", 158, 13.1, 0.4, 11.1, 0.0, 0.4, 3.6, 141, 9)
-
-# --- Fleisch und Wurst ---------------------------------------------------------------------------------------------------
-F("beefground20", "meat", "Rinderhack, roh (20 % Fett)", "Ground beef, raw (80 % lean)", 254, 17.2, 0.0, 20.0, 0.0, 0.0, 7.6, 66, kw="hackfleisch faschiertes")
-F("beefground10", "meat", "Rinderhack, roh (10 % Fett)", "Ground beef, raw (90 % lean)", 176, 20.0, 0.0, 10.0, 0.0, 0.0, 3.9, 66, kw="hackfleisch faschiertes tatar")
-F("beefground5", "meat", "Rinderhack, roh (5 % Fett)", "Ground beef, raw (95 % lean)", 137, 21.4, 0.0, 5.0, 0.0, 0.0, 2.3, 66, kw="hackfleisch faschiertes tatar")
-F("beefground15cooked", "meat", "Rinderhack, gebraten (15 % Fett)", "Ground beef, pan-browned (85 % lean)", 250, 25.9, 0.0, 15.4, 0.0, 0.0, 5.9, None, kw="hackfleisch faschiertes")
-F("beefjerky", "meat", "Beef Jerky (Trockenfleisch)", "Beef jerky", 410, 33.2, 11.0, 25.6, 1.8, 9.0, 10.9, 1785)
-F("cornedbeef", "meat", "Corned Beef (Dose)", "Corned beef, canned", 250, 27.1, 0.0, 14.9, 0.0, 0.0, 6.2, 1006)
-F("beefliver", "meat", "Rinderleber, roh", "Beef liver, raw", 135, 20.4, 3.9, 3.6, 0.0, 0.0, 1.2, 69, kw="leber")
-F("beeflivercooked", "meat", "Rinderleber, gebraten", "Beef liver, pan-fried", 175, 26.5, 5.2, 4.7, 0.0, 0.0, 1.6, 77, kw="leber")
-F("porktenderloin", "meat", "Schweinefilet, gebraten", "Pork tenderloin, roasted", 143, 26.2, 0.0, 3.5, 0.0, 0.0, 1.2, 57, kw="schweinelende")
-F("porkground", "meat", "Schweinehack, roh", "Ground pork, raw", 263, 16.9, 0.0, 21.2, 0.0, 0.0, 7.9, 56, kw="hackfleisch mett")
-F("porkgroundcooked", "meat", "Schweinehack, gebraten", "Ground pork, cooked", 297, 25.7, 0.0, 20.8, 0.0, 0.0, 7.7, 73, kw="hackfleisch")
-F("porkbelly", "meat", "Schweinebauch, roh", "Pork belly, raw", 518, 9.3, 0.0, 53.0, 0.0, 0.0, 19.3, 32, kw="wammerl")
-F("spareribs", "meat", "Spareribs, geschmort", "Pork spareribs, braised", 397, 29.1, 0.0, 30.3, 0.0, 0.0, 11.1, 93, kw="rippchen")
-F("bacon", "meat", "Bacon, gebraten", "Bacon, pan-fried", 541, 37.0, 1.4, 41.8, 0.0, 0.0, 13.7, 1717, kw="frühstücksspeck speck")
-F("ham", "meat", "Kochschinken", "Ham, sliced", 163, 16.6, 3.8, 8.6, 0.0, None, 2.9, None, 20, kw="schinken")
-F("salami", "meat", "Salami", "Salami, dry", 407, 22.6, 1.6, 33.7, 0.0, 1.0, 11.9, None, 10, kw="wurst aufschnitt")
-F("frankfurter", "meat", "Wiener Würstchen", "Frankfurter (beef and pork)", 305, 11.3, 1.7, 27.6, 0.0, None, 10.1, None, 50, kw="würstchen frankfurter wurst")
-F("bratwurst", "meat", "Bratwurst (Schwein), gebraten", "Bratwurst, pork, cooked", 333, 13.7, 2.9, 29.2, 0.0, 0.0, 10.4, 846, 100, kw="wurst")
-F("chorizo", "meat", "Chorizo", "Chorizo", 455, 24.1, 1.9, 38.3, 0.0, 0.0, 14.4, 1235, kw="wurst")
-F("liverwurst", "meat", "Leberwurst", "Liverwurst", 327, 13.5, 3.1, 28.5, 0.0, None, 10.6, None, kw="wurst aufstrich")
-F("mortadella", "meat", "Mortadella", "Mortadella", 311, 16.4, 3.1, 25.4, 0.0, None, 9.5, None, kw="wurst aufschnitt fleischwurst lyoner")
-F("lambground", "meat", "Lammhack, roh", "Ground lamb, raw", 282, 16.6, 0.0, 23.4, 0.0, 0.0, 10.2, 59, kw="lamm hackfleisch")
-F("rabbit", "meat", "Kaninchen, gebraten", "Rabbit, roasted", 197, 29.1, 0.0, 8.1, 0.0, 0.0, 2.4, 47, kw="hase")
-F("venison", "meat", "Hirsch / Reh, gebraten", "Venison, roasted", 158, 30.2, 0.0, 3.2, 0.0, 0.0, 1.3, 54, kw="wild")
-
-# --- Geflügel -------------------------------------------------------------------------------------------------------
-F("chickenbreast", "poultry", "Hähnchenbrust, roh", "Chicken breast, raw", 120, 22.5, 0.0, 2.6, 0.0, 0.0, 0.6, 45, kw="hühnerbrust huhn poulet")
-F("chickenbreastcooked", "poultry", "Hähnchenbrust, gebraten", "Chicken breast, cooked", 165, 31.0, 0.0, 3.6, 0.0, 0.0, 1.0, 74, 150, kw="hühnerbrust huhn poulet")
-F("chickenthigh", "poultry", "Hähnchenschenkel ohne Haut, roh", "Chicken thigh, skinless, raw", 121, 19.7, 0.0, 4.1, 0.0, 0.0, 1.0, None, kw="huhn keule")
-F("chickenthighcooked", "poultry", "Hähnchenschenkel ohne Haut, gebraten", "Chicken thigh, skinless, roasted", 209, 26.0, 0.0, 10.9, 0.0, 0.0, 3.0, 88, kw="huhn keule")
-F("drumstick", "poultry", "Hähnchenunterschenkel mit Haut, gebraten", "Chicken drumstick with skin, roasted", 216, 27.0, 0.0, 11.2, 0.0, 0.0, 3.1, 90, 75, kw="huhn keule")
-F("chickenwing", "poultry", "Chicken Wings, gebraten", "Chicken wings, roasted", 290, 26.9, 0.0, 19.5, 0.0, 0.0, 5.5, 82, kw="hähnchenflügel huhn")
-F("roastchicken", "poultry", "Brathähnchen mit Haut", "Roast chicken with skin", 239, 27.3, 0.0, 13.6, 0.0, 0.0, 3.8, 82, kw="grillhähnchen hendl huhn")
-F("chickenliver", "poultry", "Hühnerleber, gegart", "Chicken liver, cooked", 167, 24.5, 0.9, 6.5, 0.0, 0.0, 2.1, 76, kw="leber")
-F("turkeybreast", "poultry", "Putenbrust, gebraten", "Turkey breast, roasted", 135, 30.1, 0.0, 0.7, 0.0, 0.0, 0.2, None, kw="truthahn pute")
-F("turkeyground", "poultry", "Putenhack, roh", "Ground turkey, raw", 148, 17.5, 0.0, 8.3, 0.0, 0.0, 2.3, None, kw="truthahn pute hackfleisch")
-F("duck", "poultry", "Ente mit Haut, gebraten", "Duck with skin, roasted", 337, 19.0, 0.0, 28.4, 0.0, 0.0, 9.7, 59)
-F("goose", "poultry", "Gans mit Haut, gebraten", "Goose with skin, roasted", 305, 25.2, 0.0, 21.9, 0.0, 0.0, 6.9, 70)
-
-# --- Fisch und Meeresfrüchte -------------------------------------------------------------------------------------------
-F("salmon", "fish", "Lachs (Zucht), roh", "Salmon, farmed, raw", 208, 20.4, 0.0, 13.4, 0.0, 0.0, 3.1, 59)
-F("salmoncooked", "fish", "Lachs (Zucht), gegart", "Salmon, farmed, cooked", 206, 22.1, 0.0, 12.4, 0.0, 0.0, 2.5, 61, 125)
-F("salmonwild", "fish", "Wildlachs, roh", "Salmon, wild, raw", 142, 19.8, 0.0, 6.3, 0.0, 0.0, 1.0, 44)
-F("smokedsalmon", "fish", "Räucherlachs", "Smoked salmon", 117, 18.3, 0.0, 4.3, 0.0, 0.0, 0.9, None, kw="lachs")
-F("tunawater", "fish", "Thunfisch in Wasser (Dose), abgetropft", "Tuna, canned in water, drained", 116, 25.5, 0.0, 0.8, 0.0, 0.0, 0.2, None, kw="thun")
-F("tunaoil", "fish", "Thunfisch in Öl (Dose), abgetropft", "Tuna, canned in oil, drained", 198, 29.1, 0.0, 8.2, 0.0, 0.0, 1.5, None, kw="thun")
-F("tuna", "fish", "Thunfisch, roh", "Tuna, raw", 109, 24.4, 0.0, 0.5, 0.0, 0.0, 0.2, 45, kw="thun")
-F("cod", "fish", "Kabeljau, roh", "Cod, raw", 82, 17.8, 0.0, 0.7, 0.0, 0.0, 0.1, 54, kw="dorsch")
-F("codcooked", "fish", "Kabeljau, gegart", "Cod, cooked", 105, 22.8, 0.0, 0.9, 0.0, 0.0, 0.2, 78, kw="dorsch")
-F("haddock", "fish", "Schellfisch, gegart", "Haddock, cooked", 90, 20.0, 0.0, 0.6, 0.0, 0.0, 0.1, None)
-F("halibut", "fish", "Heilbutt, gegart", "Halibut, cooked", 111, 22.5, 0.0, 1.6, 0.0, 0.0, 0.3, 82)
-F("tilapia", "fish", "Tilapia, gegart", "Tilapia, cooked", 128, 26.2, 0.0, 2.7, 0.0, 0.0, 0.9, 56)
-F("trout", "fish", "Forelle, gegart", "Rainbow trout, cooked", 168, 23.8, 0.0, 7.4, 0.0, 0.0, 2.2, None)
-F("seabass", "fish", "Wolfsbarsch, gegart", "Sea bass, cooked", 124, 23.6, 0.0, 2.6, 0.0, 0.0, 0.7, 87, kw="dorade")
-F("swordfish", "fish", "Schwertfisch, gegart", "Swordfish, cooked", 172, 23.5, 0.0, 7.9, 0.0, 0.0, 2.2, None)
-F("carp", "fish", "Karpfen, gegart", "Carp, cooked", 162, 22.9, 0.0, 7.2, 0.0, 0.0, 1.4, 63)
-F("mackerel", "fish", "Makrele, roh", "Mackerel, raw", 205, 18.6, 0.0, 13.9, 0.0, 0.0, 3.3, 90)
-F("herring", "fish", "Hering, roh", "Herring, raw", 158, 18.0, 0.0, 9.0, 0.0, 0.0, 2.0, 90, kw="matjes")
-F("pickledherring", "fish", "Hering, eingelegt", "Herring, pickled", 262, 14.2, 9.6, 18.0, 0.0, None, 2.4, 870, kw="bismarckhering rollmops")
-F("kipper", "fish", "Bückling (geräucherter Hering)", "Kippered herring", 217, 24.6, 0.0, 12.4, 0.0, 0.0, 2.8, 918)
-F("sardines", "fish", "Sardinen in Öl, abgetropft", "Sardines in oil, drained", 208, 24.6, 0.0, 11.5, 0.0, 0.0, 1.5, 307)
-F("anchovies", "fish", "Sardellen in Öl", "Anchovies in oil", 210, 28.9, 0.0, 9.7, 0.0, 0.0, 2.2, 3668)
-F("fishsticks", "fish", "Fischstäbchen, gebacken", "Fish sticks, cooked", 277, 10.9, 22.4, 16.7, None, None, None, None, 28)
-F("shrimp", "fish", "Garnelen, roh", "Shrimp, raw", 85, 20.1, 0.0, 0.5, 0.0, 0.0, 0.1, None, kw="shrimps krabben scampi")
-F("shrimpcooked", "fish", "Garnelen, gegart", "Shrimp, cooked", 99, 24.0, 0.2, 0.3, 0.0, 0.0, 0.1, 111, kw="shrimps krabben scampi")
-F("mussels", "fish", "Miesmuscheln, gegart", "Mussels, cooked", 172, 23.8, 7.4, 4.5, 0.0, 0.0, 0.9, 369, kw="muscheln")
-F("clams", "fish", "Venusmuscheln, gegart", "Clams, cooked", 148, 25.6, 5.1, 2.0, 0.0, 0.0, 0.2, 112, kw="muscheln vongole")
-F("squid", "fish", "Tintenfisch (Kalmar), roh", "Squid, raw", 92, 15.6, 3.1, 1.4, 0.0, 0.0, 0.4, 44, kw="calamari")
-F("octopus", "fish", "Oktopus, gegart", "Octopus, cooked", 164, 29.8, 4.4, 2.1, 0.0, 0.0, 0.5, 460, kw="krake")
-F("lobster", "fish", "Hummer, gegart", "Lobster, cooked", 89, 19.0, 0.0, 0.9, 0.0, 0.0, 0.2, 486)
-F("crab", "fish", "Königskrabbe, gegart", "King crab, cooked", 97, 19.4, 0.0, 1.5, 0.0, 0.0, 0.1, 1072, kw="krabbe")
-F("pollock", "fish", "Seelachs (Köhler), gegart", "Pollock, Atlantic, cooked", 118, 24.9, 0.0, 1.3, 0.0, 0.0, 0.2, None, kw="köhler")
-F("walleye", "fish", "Zander, gegart", "Walleye (pike-perch), cooked", 119, 24.5, 0.0, 1.6, 0.0, 0.0, 0.3, 65)
-F("perch", "fish", "Flussbarsch, gegart", "Perch, cooked", 117, 24.9, 0.0, 1.2, 0.0, 0.0, 0.2, 79, kw="barsch")
-F("pike", "fish", "Hecht, gegart", "Northern pike, cooked", 113, 24.7, 0.0, 0.9, 0.0, 0.0, 0.2, 49)
-F("tunacooked", "fish", "Thunfischsteak, gegart", "Tuna steak, cooked", 130, 29.2, 0.0, 0.6, 0.0, 0.0, 0.2, 54, kw="thun")
-
-# --- Hülsenfrüchte und Soja -------------------------------------------------------------------------------------------
-F("lentilscooked", "legume", "Linsen, gekocht", "Lentils, cooked", 116, 9.0, 20.1, 0.4, 7.9, 1.8, 0.1, 2)
-F("lentilsdry", "legume", "Linsen, trocken", "Lentils, dry", 352, 24.6, 63.4, 1.1, 10.7, 2.0, 0.2, 6)
-F("redlentilsdry", "legume", "Rote Linsen, trocken", "Red lentils, dry", 358, 23.9, 63.1, 2.2, 10.8, None, 0.4, 7)
-F("chickpeascooked", "legume", "Kichererbsen, gekocht", "Chickpeas, cooked", 164, 8.9, 27.4, 2.6, 7.6, 4.8, 0.3, 7)
-F("chickpeascanned", "legume", "Kichererbsen (Dose), abgetropft", "Chickpeas, canned, drained", 139, 7.1, 22.5, 2.8, 7.6, None, 0.3, None)
-F("chickpeasdry", "legume", "Kichererbsen, trocken", "Chickpeas, dry", 378, 20.5, 63.0, 6.0, 12.2, 10.7, 0.6, 24)
-F("kidneybeans", "legume", "Kidneybohnen, gekocht", "Kidney beans, cooked", 127, 8.7, 22.8, 0.5, 6.4, 0.3, 0.1, 1, kw="bohnen")
-F("kidneybeansdry", "legume", "Kidneybohnen, trocken", "Kidney beans, dry", 333, 23.6, 60.0, 0.8, 24.9, 2.2, 0.1, 24, kw="bohnen")
-F("blackbeans", "legume", "Schwarze Bohnen, gekocht", "Black beans, cooked", 132, 8.9, 23.7, 0.5, 8.7, 0.3, 0.1, 1, kw="bohnen")
-F("whitebeans", "legume", "Weiße Bohnen, gekocht", "White beans (navy), cooked", 140, 8.2, 26.1, 0.6, 10.5, 0.4, 0.2, 0, kw="bohnen")
-F("pintobeans", "legume", "Wachtelbohnen (Pinto), gekocht", "Pinto beans, cooked", 143, 9.0, 26.2, 0.7, 9.0, 0.3, 0.1, 1, kw="bohnen")
-F("limabeans", "legume", "Limabohnen, gekocht", "Lima beans, cooked", 115, 7.8, 20.9, 0.4, 7.0, 2.9, 0.1, 2, kw="bohnen")
-F("favabeans", "legume", "Dicke Bohnen, gekocht", "Fava beans, cooked", 110, 7.6, 19.7, 0.4, 5.4, 1.8, 0.1, 5, kw="saubohnen ackerbohnen")
-F("mungbeans", "legume", "Mungbohnen, gekocht", "Mung beans, cooked", 105, 7.0, 19.2, 0.4, 7.6, 2.0, 0.1, 2, kw="bohnen")
-F("blackeyedpeas", "legume", "Augenbohnen, gekocht", "Black-eyed peas, cooked", 116, 7.7, 20.8, 0.5, 6.5, 3.3, 0.1, 4, kw="bohnen")
-F("splitpeas", "legume", "Schälerbsen, gekocht", "Split peas, cooked", 118, 8.3, 21.1, 0.4, 8.3, 2.9, 0.1, 2, kw="erbsen")
-F("bakedbeans", "legume", "Gebackene Bohnen in Tomatensoße", "Baked beans, canned", 94, 4.8, 21.1, 0.4, 4.1, 7.8, 0.1, 343, kw="bohnen")
-F("soybeans", "legume", "Sojabohnen, gekocht", "Soybeans, cooked", 173, 16.6, 9.9, 9.0, 6.0, 3.0, 1.3, 1)
-F("tofufirm", "legume", "Tofu, fest", "Tofu, firm", 144, 17.3, 2.8, 8.7, 2.3, None, 1.3, 14)
-F("tofu", "legume", "Tofu, natur", "Tofu, regular", 76, 8.1, 1.9, 4.8, 0.3, None, 0.7, 7, kw="seidentofu")
-F("tempeh", "legume", "Tempeh", "Tempeh", 192, 20.3, 7.6, 10.8, None, None, 2.2, 9)
-F("hummus", "legume", "Hummus", "Hummus", 166, 7.9, 14.3, 9.6, 6.0, 0.3, 1.4, 379, kw="humus")
-F("falafel", "legume", "Falafel", "Falafel", 333, 13.3, 31.8, 17.8, None, None, 2.4, 294, 17)
-F("lupins", "legume", "Lupinen, gekocht", "Lupins, cooked", 119, 15.6, 9.9, 2.9, 2.8, None, 0.3, 4)
-F("natto", "legume", "Natto", "Natto", 211, 19.4, 12.7, 11.0, 5.4, 4.9, 1.6, 7)
-F("miso", "legume", "Miso", "Miso", 198, 12.8, 25.4, 6.0, 5.4, 6.2, 1.0, 3728)
-F("chickpeaflour", "legume", "Kichererbsenmehl", "Chickpea flour (besan)", 387, 22.4, 57.8, 6.7, 10.8, 10.9, 0.7, 64)
-
-# --- Nüsse und Samen ------------------------------------------------------------------------------------------------
-F("almonds", "nuts", "Mandeln", "Almonds", 579, 21.2, 21.6, 49.9, 12.5, 4.4, 3.8, 1, 30)
-F("walnuts", "nuts", "Walnüsse", "Walnuts", 654, 15.2, 13.7, 65.2, 6.7, 2.6, 6.1, 2, 30)
-F("hazelnuts", "nuts", "Haselnüsse", "Hazelnuts", 628, 15.0, 16.7, 60.8, 9.7, 4.3, 4.5, 0, 30)
-F("cashews", "nuts", "Cashewkerne", "Cashews", 553, 18.2, 30.2, 43.9, 3.3, 5.9, 7.8, 12, 30)
-F("peanuts", "nuts", "Erdnüsse, ungeröstet", "Peanuts, raw", 567, 25.8, 16.1, 49.2, 8.5, 4.7, 6.3, 18, 30)
-F("peanutsroasted", "nuts", "Erdnüsse, geröstet und gesalzen", "Peanuts, dry-roasted, salted", 585, 24.4, 21.3, 49.7, 8.4, 4.2, 6.9, 813, 30)
-F("peanutbutter", "nuts", "Erdnussbutter", "Peanut butter", 588, 25.1, 20.0, 50.4, 6.0, 9.2, 10.3, 459, 15, kw="erdnussmus")
-F("almondbutter", "nuts", "Mandelmus", "Almond butter", 614, 21.0, 18.8, 55.5, 10.3, 4.4, 4.2, 7, 15, kw="mandelbutter")
-F("pistachios", "nuts", "Pistazien", "Pistachios", 560, 20.2, 27.2, 45.3, 10.6, 7.7, 5.9, 1, 30)
-F("macadamia", "nuts", "Macadamianüsse", "Macadamia nuts", 718, 7.9, 13.8, 75.8, 8.6, 4.6, 12.1, 5, 30)
-F("brazilnuts", "nuts", "Paranüsse", "Brazil nuts", 659, 14.3, 11.7, 67.1, 7.5, 2.3, 15.1, 3, 30)
-F("pecans", "nuts", "Pekannüsse", "Pecans", 691, 9.2, 13.9, 72.0, 9.6, 4.0, 6.2, 0, 30)
-F("pinenuts", "nuts", "Pinienkerne", "Pine nuts", 673, 13.7, 13.1, 68.4, 3.7, 3.6, 4.9, 2)
-F("chestnuts", "nuts", "Maronen, geröstet", "Chestnuts, roasted", 245, 3.2, 53.0, 2.2, 5.1, 10.6, 0.4, 2, kw="esskastanien kastanien")
-F("sunflowerseeds", "nuts", "Sonnenblumenkerne", "Sunflower seeds", 584, 20.8, 20.0, 51.5, 8.6, 2.6, 4.5, 9)
-F("pumpkinseeds", "nuts", "Kürbiskerne", "Pumpkin seeds", 559, 30.2, 10.7, 49.1, 6.0, 1.4, 8.7, 7)
-F("chia", "nuts", "Chiasamen", "Chia seeds", 486, 16.5, 42.1, 30.7, 34.4, None, 3.3, 16)
-F("flaxseed", "nuts", "Leinsamen", "Flaxseed", 534, 18.3, 28.9, 42.2, 27.3, 1.6, 3.7, 30)
-F("sesame", "nuts", "Sesam", "Sesame seeds", 573, 17.7, 23.4, 49.7, 11.8, 0.3, 7.0, 11)
-F("tahini", "nuts", "Tahini (Sesammus)", "Tahini", 595, 17.0, 21.2, 53.8, 9.3, 0.5, 7.5, 115)
-F("hempseeds", "nuts", "Hanfsamen, geschält", "Hemp seeds, hulled", 553, 31.6, 8.7, 48.8, 4.0, 1.5, 4.6, 5)
-F("coconutflakes", "nuts", "Kokosraspeln", "Desiccated coconut", 660, 6.9, 23.7, 64.5, 16.3, 7.4, 57.2, 37, kw="kokosflocken")
-F("trailmix", "nuts", "Studentenfutter", "Trail mix", 462, 13.8, 44.9, 29.4, None, None, 5.6, 229, 30)
-F("cashewbutter", "nuts", "Cashewmus", "Cashew butter", 587, 17.6, 27.6, 49.4, 2.0, None, 9.8, 15, 15)
-F("poppyseeds", "nuts", "Mohn", "Poppy seeds", 525, 18.0, 28.1, 41.6, 19.5, 3.0, 4.5, 26)
-
-# --- Fette und Öle --------------------------------------------------------------------------------------------------
-F("oliveoil", "fat", "Olivenöl", "Olive oil", 884, 0.0, 0.0, 100.0, 0.0, 0.0, 13.8, 2, 10, kw="öl")
-F("sunfloweroil", "fat", "Sonnenblumenöl", "Sunflower oil", 884, 0.0, 0.0, 100.0, 0.0, 0.0, 10.3, 0, 10, kw="öl")
-F("canolaoil", "fat", "Rapsöl", "Canola (rapeseed) oil", 884, 0.0, 0.0, 100.0, 0.0, 0.0, 7.4, 0, 10, kw="öl")
-F("sesameoil", "fat", "Sesamöl", "Sesame oil", 884, 0.0, 0.0, 100.0, 0.0, 0.0, 14.2, 0, 10, kw="öl")
-F("peanutoil", "fat", "Erdnussöl", "Peanut oil", 884, 0.0, 0.0, 100.0, 0.0, 0.0, 16.9, 0, 10, kw="öl")
-F("walnutoil", "fat", "Walnussöl", "Walnut oil", 884, 0.0, 0.0, 100.0, 0.0, 0.0, 9.1, 0, 10, kw="öl")
-F("linseedoil", "fat", "Leinöl", "Flaxseed oil", 884, 0.1, 0.0, 99.9, 0.0, 0.0, 9.0, 0, 10, kw="öl")
-F("coconutoil", "fat", "Kokosöl", "Coconut oil", 892, 0.0, 0.0, 99.1, 0.0, 0.0, 82.5, 0, 10, kw="kokosfett öl")
-F("butter", "fat", "Butter (ungesalzen)", "Butter, unsalted", 717, 0.9, 0.1, 81.1, 0.0, 0.1, 51.4, 11, 10)
-F("buttersalted", "fat", "Butter, gesalzen", "Butter, salted", 717, 0.9, 0.1, 81.1, 0.0, 0.1, 51.4, 643, 10)
-F("ghee", "fat", "Butterschmalz (Ghee)", "Ghee (butter oil)", 876, 0.3, 0.0, 99.5, 0.0, 0.0, 61.9, 2, 10)
-F("lard", "fat", "Schweineschmalz", "Lard", 902, 0.0, 0.0, 100.0, 0.0, 0.0, 39.2, 0, 10, kw="schmalz")
-F("margarine", "fat", "Margarine (80 % Fett)", "Margarine (80 % fat)", 717, 0.2, 0.7, 80.7, 0.0, 0.0, None, None, 10)
-F("mayonnaise", "fat", "Mayonnaise", "Mayonnaise", 680, 1.0, 0.6, 74.9, 0.0, 0.6, 11.7, 635, 15, kw="mayo")
-
-# --- Süßes und Knabberzeug -----------------------------------------------------------------------------------------
-F("sugar", "sweet", "Zucker", "Sugar", 387, 0.0, 100.0, 0.0, 0.0, 99.8, 0.0, 1, kw="haushaltszucker")
-F("brownsugar", "sweet", "Brauner Zucker", "Brown sugar", 380, 0.1, 98.1, 0.0, 0.0, 97.0, 0.0, 28)
-F("honey", "sweet", "Honig", "Honey", 304, 0.3, 82.4, 0.0, 0.2, 82.1, 0.0, 4, 20)
-F("maplesyrup", "sweet", "Ahornsirup", "Maple syrup", 260, 0.0, 67.0, 0.1, 0.0, 60.5, 0.0, 12, 20)
-F("agave", "sweet", "Agavendicksaft", "Agave syrup", 310, 0.1, 76.4, 0.5, 0.2, 68.0, 0.1, 4, 20)
-F("powderedsugar", "sweet", "Puderzucker", "Powdered sugar", 389, 0.0, 99.8, 0.0, 0.0, 97.8, 0.0, 2)
-F("jam", "sweet", "Konfitüre / Marmelade", "Jam", 278, 0.4, 68.9, 0.1, 1.1, 48.5, 0.0, 32, 20, kw="konfitüre gelee")
-F("nutspread", "sweet", "Nuss-Nougat-Creme", "Chocolate hazelnut spread", 541, 5.4, 62.2, 29.7, None, None, None, None, 15, kw="schokocreme")
-F("milkchocolate", "sweet", "Vollmilchschokolade", "Milk chocolate", 535, 7.7, 59.4, 29.7, 3.4, 51.5, 18.5, 79, kw="schokolade")
-F("darkchocolate70", "sweet", "Zartbitterschokolade (70–85 %)", "Dark chocolate (70–85 %)", 598, 7.8, 45.9, 42.6, 10.9, 24.0, 24.5, 20, kw="schokolade bitter")
-F("darkchocolate60", "sweet", "Zartbitterschokolade (60–69 %)", "Dark chocolate (60–69 %)", 579, 6.1, 52.4, 38.3, 8.0, 36.7, 22.0, 10, kw="schokolade bitter")
-F("whitechocolate", "sweet", "Weiße Schokolade", "White chocolate", 539, 5.9, 59.2, 32.1, 0.2, 59.0, 19.4, 90, kw="schokolade")
-F("gumdrops", "sweet", "Fruchtgummi", "Gumdrops", 396, 0.0, 98.9, 0.0, 0.1, None, 0.0, 44, kw="gummibärchen weingummi")
-F("hardcandy", "sweet", "Bonbons", "Hard candy", 394, 0.0, 98.0, 0.2, 0.0, None, 0.0, 38, kw="lutscher zuckerl")
-F("marshmallows", "sweet", "Marshmallows", "Marshmallows", 318, 1.8, 81.3, 0.2, 0.1, 57.6, 0.1, 80, kw="mäusespeck")
-F("buttercookies", "sweet", "Butterkekse", "Butter cookies", 467, 6.1, 68.9, 18.8, 0.7, None, 11.1, None, 5, kw="kekse plätzchen")
-F("oatmealcookies", "sweet", "Haferkekse", "Oatmeal cookies", 450, 6.2, 68.7, 18.1, 2.8, None, 4.5, None, 15, kw="kekse")
-F("granolabar", "sweet", "Müsliriegel", "Granola bar", 471, 10.1, 64.4, 19.8, 5.3, None, 2.4, 294, 25, kw="riegel")
-F("brownie", "sweet", "Brownie", "Brownie", 405, 4.8, 64.0, 16.3, 2.1, None, None, None, kw="kuchen")
-F("poundcake", "sweet", "Rührkuchen (Sandkuchen)", "Pound cake", 388, 5.5, 48.8, 20.0, 0.5, None, None, None, 60, kw="kuchen marmorkuchen")
-F("cheesecake", "sweet", "Käsekuchen", "Cheesecake", 321, 5.5, 25.5, 22.5, 0.4, 21.8, 9.9, 438, 100, kw="kuchen")
-F("applepie", "sweet", "Apfelkuchen (gedeckt)", "Apple pie", 237, 1.9, 34.0, 11.0, 1.6, 15.6, 3.8, 266, 120, kw="kuchen apfelstrudel")
-F("donut", "sweet", "Donut, glasiert", "Doughnut, glazed", 403, 6.4, 44.3, 22.8, 1.2, None, 5.8, None, 60, kw="krapfen berliner")
-F("popcornair", "sweet", "Popcorn, ohne Fett", "Popcorn, air-popped", 387, 12.9, 77.8, 4.5, 14.5, 0.9, 0.6, 8)
-F("popcornoil", "sweet", "Popcorn, in Öl", "Popcorn, oil-popped", 500, 9.0, 57.2, 28.1, 10.0, None, None, None)
-F("chips", "sweet", "Kartoffelchips", "Potato chips", 536, 7.0, 53.0, 34.6, 4.4, 0.3, None, 525, kw="chips")
-
-# --- Soßen und Würzen -----------------------------------------------------------------------------------------------
-F("ketchup", "sauce", "Ketchup", "Ketchup", 101, 1.0, 27.4, 0.1, 0.3, 21.3, 0.0, 907, 15)
-F("mustard", "sauce", "Senf", "Mustard", 60, 3.7, 5.8, 3.3, 4.0, 0.9, 0.2, 1104, 5)
-F("horseradish", "sauce", "Meerrettich (Glas)", "Horseradish, prepared", 48, 1.2, 11.3, 0.7, 3.3, 8.0, 0.1, 420, 5, kw="kren")
-F("soysauce", "sauce", "Sojasoße", "Soy sauce", 53, 8.1, 4.9, 0.6, 0.8, 0.4, 0.1, 5493, 15, ml=True)
-F("worcestershire", "sauce", "Worcestersoße", "Worcestershire sauce", 78, 0.0, 19.5, 0.0, 0.0, 10.0, 0.0, 980, 5, ml=True)
-F("bbqsauce", "sauce", "Barbecuesoße", "Barbecue sauce", 172, 0.8, 40.8, 0.6, 0.9, 33.2, 0.1, 1027, 15, kw="grillsoße")
-F("salsa", "sauce", "Salsa (Tomate)", "Salsa", 36, 1.5, 6.6, 0.2, 1.9, 4.0, 0.0, 711)
-F("coconutmilk", "sauce", "Kokosmilch (Dose)", "Coconut milk, canned", 197, 2.0, 2.8, 21.3, 0.0, None, 18.9, 13, ml=True)
-F("fishsauce", "sauce", "Fischsoße", "Fish sauce", 35, 5.1, 3.6, 0.0, 0.0, 3.6, 0.0, 7851, 5, ml=True)
-F("hoisin", "sauce", "Hoisinsoße", "Hoisin sauce", 220, 3.3, 44.1, 3.4, 2.8, 27.3, 0.6, 1615, 15)
-
-# --- Getränke -------------------------------------------------------------------------------------------------------
-F("water", "drink", "Wasser", "Water", 0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 4, 250, ml=True, kw="mineralwasser leitungswasser")
-F("coffee", "drink", "Kaffee, schwarz", "Coffee, black", 1, 0.1, 0.0, 0.0, 0.0, 0.0, 0.0, 2, 200, ml=True)
-F("espresso", "drink", "Espresso", "Espresso", 9, 0.1, 1.7, 0.2, 0.0, None, 0.1, 14, 30, ml=True)
-F("tea", "drink", "Tee, ungesüßt", "Tea, unsweetened", 1, 0.0, 0.3, 0.0, 0.0, 0.0, 0.0, 3, 250, ml=True)
-F("orangejuice", "drink", "Orangensaft", "Orange juice", 45, 0.7, 10.4, 0.2, 0.2, 8.4, 0.0, 1, 200, ml=True, kw="o-saft")
-F("applejuice", "drink", "Apfelsaft", "Apple juice", 46, 0.1, 11.3, 0.1, 0.2, 9.6, 0.0, 4, 200, ml=True)
-F("grapejuice", "drink", "Traubensaft", "Grape juice", 60, 0.4, 14.8, 0.1, 0.2, 14.2, 0.0, 5, 200, ml=True)
-F("pineapplejuice", "drink", "Ananassaft", "Pineapple juice", 53, 0.4, 12.9, 0.1, 0.2, 10.0, 0.0, 2, 200, ml=True)
-F("grapefruitjuice", "drink", "Grapefruitsaft", "Grapefruit juice", 39, 0.5, 9.2, 0.1, 0.1, None, 0.0, 1, 200, ml=True)
-F("carrotjuice", "drink", "Karottensaft", "Carrot juice", 40, 1.0, 9.3, 0.2, 0.8, 3.9, 0.0, 66, 200, ml=True, kw="möhrensaft")
-F("coconutwater", "drink", "Kokoswasser", "Coconut water", 19, 0.7, 3.7, 0.2, 1.1, 2.6, 0.2, 105, 250, ml=True)
-F("cola", "drink", "Cola", "Cola", 42, 0.0, 10.6, 0.0, 0.0, None, 0.0, 4, 330, ml=True, kw="limonade softdrink")
-F("lemonlime", "drink", "Zitronenlimonade", "Lemon-lime soda", 41, 0.1, 10.4, 0.0, 0.0, None, 0.0, 9, 330, ml=True, kw="limo")
-F("tonic", "drink", "Tonic Water", "Tonic water", 34, 0.0, 8.8, 0.0, 0.0, 8.8, 0.0, 12, 200, ml=True)
-F("tomatojuice", "drink", "Tomatensaft", "Tomato juice", 17, 0.9, 3.5, 0.3, 0.4, 2.6, 0.0, None, 200, ml=True)
-F("cranberryjuice", "drink", "Cranberry-Saftgetränk", "Cranberry juice cocktail", 54, 0.0, 13.5, 0.1, 0.0, 11.9, 0.0, 2, 200, ml=True)
-F("beer", "drink", "Bier", "Beer", 43, 0.5, 3.6, 0.0, 0.0, 0.0, 0.0, 4, 500, ml=True, alc=3.9, kw="pils")
-F("beerlight", "drink", "Leichtbier", "Light beer", 29, 0.2, 1.6, 0.0, 0.0, None, 0.0, 4, 500, ml=True, alc=2.8)
-F("redwine", "drink", "Rotwein", "Red wine", 85, 0.1, 2.6, 0.0, 0.0, 0.6, 0.0, 4, 150, ml=True, alc=10.6, kw="wein")
-F("whitewine", "drink", "Weißwein", "White wine", 82, 0.1, 2.6, 0.0, 0.0, 1.0, 0.0, 5, 150, ml=True, alc=10.3, kw="wein")
-F("spirits", "drink", "Spirituose (40 % vol)", "Spirits (40 % vol)", 231, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1, 20, ml=True, alc=33.4, kw="schnaps wodka korn")
-
-GROUPS = {"fruit", "veg", "sides", "grain", "dairy", "cheese", "egg", "meat", "poultry", "fish", "legume", "nuts",
-          "fat", "sweet", "sauce", "drink"}
+csv.field_size_limit(min(sys.maxsize, 2 ** 31 - 1))
 
 
-def atwater_ok(r):
-    """Atwater-Probe wie in Tests/P2FoodDataTests.swift: allgemein (4/4/9) oder mit 2 kcal je Gramm Ballaststoff."""
-    alc = 7 * (r["alc"] or 0)
-    fib = r["fib"] or 0
-    plain = 4 * r["p"] + 4 * r["c"] + 9 * r["f"] + alc
-    fibre = 4 * r["p"] + 4 * max(r["c"] - fib, 0) + 2 * fib + 9 * r["f"] + alc
-    tolerance = max(0.15 * r["kcal"], 8)
-    return min(abs(plain - r["kcal"]), abs(fibre - r["kcal"])) <= tolerance
+# --- Eingaben ---------------------------------------------------------------------------------------------------------
+
+def load_selection(path):
+    spec = importlib.util.spec_from_file_location("basic_foods_selection", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
-def check(rows):
+def find_csv_dir(root):
+    """Ordner mit food.csv: der angegebene selbst oder genau ein Unterordner (je nach ZIP-Aufbau)."""
+    root = pathlib.Path(root)
+    if (root / "food.csv").is_file():
+        return root
+    hits = sorted({p.parent for p in root.glob("*/food.csv")} | {p.parent for p in root.glob("*/*/food.csv")})
+    if len(hits) != 1:
+        sys.exit(f"Keine eindeutige food.csv unter {root} gefunden ({len(hits)} Treffer).")
+    return hits[0]
+
+
+def release_of(root, csv_dir):
+    """Datenstand aus dem Ordnernamen, z. B. FoodData_Central_sr_legacy_food_csv_2018-04 → (sr_legacy_food, 2018-04)."""
+    for name in (pathlib.Path(root).name, csv_dir.name, csv_dir.parent.name):
+        m = re.search(r"FoodData_Central_(?:([a-z_]+?)_)?csv_\s*(\d{4}-\d{2}(?:-\d{2})?)", name)
+        if m:
+            return (m.group(1) or "all"), m.group(2)
+    sys.exit(f"Datenstand nicht erkennbar: {root}. Den Ordner wie die ZIP-Datei benennen, "
+             "z. B. FoodData_Central_sr_legacy_food_csv_2018-04.")
+
+
+def read_csv(path):
+    with open(path, newline="", encoding="utf-8-sig") as handle:
+        yield from csv.DictReader(handle)
+
+
+class Dataset:
+    def __init__(self, root):
+        self.dir = find_csv_dir(root)
+        self.kind, self.release = release_of(root, self.dir)
+        self.foods = {}   # (data_type, description) → [fdc_id]
+        self.types = {}   # fdc_id → data_type
+        for row in read_csv(self.dir / "food.csv"):
+            dt = row.get("data_type", "")
+            if dt not in (SR, FF):
+                continue
+            fid = int(row["fdc_id"])
+            self.foods.setdefault((dt, row["description"]), []).append(fid)
+            self.types[fid] = dt
+
+    def label(self, data_type):
+        return f"{DATASET_NAMES.get(data_type, data_type)} {self.release}"
+
+
+def read_nutrient_units(datasets):
+    units = {}
+    for ds in datasets:
+        path = ds.dir / "nutrient.csv"
+        if not path.is_file():
+            sys.exit(f"nutrient.csv fehlt in {ds.dir}")
+        for row in read_csv(path):
+            try:
+                units[int(row["id"])] = (row.get("name", ""), row.get("unit_name", "").upper())
+            except (KeyError, ValueError):
+                continue
     problems = []
-    ids = set()
-    for r in rows:
-        name = r["id"]
-        if r["id"] in ids:
-            problems.append(f"{name}: Kennung doppelt")
-        ids.add(r["id"])
-        if not r["de"].strip() or not r["en"].strip():
-            problems.append(f"{name}: Name fehlt")
-        if r["group"] not in GROUPS:
-            problems.append(f"{name}: unbekannte Gruppe {r['group']}")
-        if r["p"] + r["c"] + r["f"] > 100.5:
-            problems.append(f"{name}: mehr als 100 g Nährstoffe je 100 g")
-        if r["sug"] is not None and r["sug"] > r["c"] + 0.05:
-            problems.append(f"{name}: Zucker größer als Kohlenhydrate")
-        if r["fib"] is not None and r["fib"] > r["c"] + 0.05:
-            problems.append(f"{name}: Ballaststoffe größer als Kohlenhydrate")
-        if r["sat"] is not None and r["sat"] > r["f"] + 0.05:
-            problems.append(f"{name}: gesättigte Fette größer als Fett")
-        if not atwater_ok(r):
-            problems.append(f"{name}: Atwater-Probe passt nicht ({r['kcal']} kcal)")
-    return problems
+    for nid, unit in [(N_KCAL, "KCAL")] + list(NUTRIENTS.values()):
+        if nid in units and units[nid][1] != unit:
+            problems.append(f"Nährstoff {nid}: Einheit {units[nid][1]} statt {unit}")
+    if N_KCAL not in units:
+        problems.append("Nährstoff 1008 (Energie, kcal) fehlt in nutrient.csv")
+    if problems:
+        sys.exit("nutrient.csv passt nicht zum erwarteten Aufbau:\n" + "\n".join(problems))
+    return units
 
 
-def entry(r):
-    out = {"id": r["id"], "group": r["group"], "de": r["de"], "en": r["en"], "kcal": r["kcal"],
-           "protein": round(r["p"], 1), "carbs": round(r["c"], 1), "fat": round(r["f"], 1)}
-    for key, src in (("fiber", "fib"), ("sugar", "sug"), ("satFat", "sat")):
-        if r[src] is not None:
-            out[key] = round(r[src], 1)
-    if r["na"] is not None:
-        out["sodium"] = int(round(r["na"]))
-    if r["serving"]:
-        out["serving"] = r["serving"]
-    if r["ml"]:
-        out["liquid"] = True
-    if r["alc"]:
-        out["alcohol"] = round(r["alc"], 1)
-    if r["kw"]:
-        out["keywords"] = r["kw"]
+def read_amounts(datasets, wanted):
+    wanted_nutrients = set(ENERGY_IDS) | {nid for nid, _ in NUTRIENTS.values()}
+    amounts = {}
+    for ds in datasets:
+        for row in read_csv(ds.dir / "food_nutrient.csv"):
+            try:
+                fid = int(row["fdc_id"])
+                nid = int(row["nutrient_id"])
+            except (KeyError, ValueError):
+                continue
+            if fid not in wanted or nid not in wanted_nutrients:
+                continue
+            text = (row.get("amount") or "").strip()
+            if text == "":
+                continue
+            amounts.setdefault(fid, {})[nid] = float(text)
+    return amounts
+
+
+def read_portions(datasets, wanted):
+    units = {}
+    portions = {}
+    for ds in datasets:
+        unit_path = ds.dir / "measure_unit.csv"
+        if unit_path.is_file():
+            for row in read_csv(unit_path):
+                units[row.get("id", "")] = (row.get("name") or "").strip().lower()
+        path = ds.dir / "food_portion.csv"
+        if not path.is_file():
+            continue
+        for row in read_csv(path):
+            try:
+                fid = int(row["fdc_id"])
+            except (KeyError, ValueError):
+                continue
+            if fid in wanted:
+                portions.setdefault(fid, []).append(row)
+    return portions, units
+
+
+# --- Zuordnung -----------------------------------------------------------------------------------------------------------
+
+class Resolver:
+    def __init__(self, datasets):
+        self.datasets = datasets
+        self.missing = []   # (Bereich, Kennung, Beschreibung, Grund, Vorschläge)
+
+    def resolve(self, area, key, description, data_type):
+        holders = [ds for ds in self.datasets if any(k[0] == data_type for k in ds.foods)]
+        if not holders:
+            self.missing.append((area, key, description, f"kein Datensatz vom Typ {data_type} geladen", []))
+            return None
+        hits = [(ds, fid) for ds in holders for fid in ds.foods.get((data_type, description), [])]
+        if len(hits) == 1:
+            return hits[0]
+        if len(hits) > 1:
+            ids = ", ".join(str(fid) for _, fid in hits)
+            self.missing.append((area, key, description, f"mehrdeutig ({ids})", []))
+            return None
+        pool = [d for ds in holders for (dt, d) in ds.foods if dt == data_type]
+        head = description.split(",")[0] + ","
+        close = sorted(d for d in pool if d.startswith(head))[:5]
+        close += [d for d in difflib.get_close_matches(description, pool, n=3, cutoff=0.6) if d not in close]
+        self.missing.append((area, key, description, f"nicht in {data_type}", close))
+        return None
+
+
+def values(fid, amounts):
+    """Werte je 100 g aus food_nutrient.csv, ungerundet. Fehlt ein Wert, fehlt der Schlüssel."""
+    raw = amounts.get(fid, {})
+    out = {}
+    for nid in ENERGY_IDS:
+        if nid in raw:
+            out["kcal"] = raw[nid]
+            out["kcalNutrient"] = nid
+            break
+    for key, (nid, _) in NUTRIENTS.items():
+        if nid in raw:
+            out[key] = raw[nid]
     return out
 
 
-def main() -> None:
-    rows = ROWS
-    problems = check(rows)
+def rounded(v):
+    out = {"kcal": int(round(v["kcal"])), "protein": round(v["protein"], 1), "carbs": round(v["carbs"], 1),
+           "fat": round(v["fat"], 1)}
+    for key in ("fiber", "sugar", "satFat"):
+        if key in v:
+            out[key] = round(v[key], 1)
+    if "sodium" in v:
+        out["sodium"] = int(round(v["sodium"]))
+    if v.get("alcohol", 0) > 0:
+        out["alcohol"] = round(v["alcohol"], 1)
+    return out
+
+
+def warnings_for(key, v):
+    """Plausibilitätsproben wie in Tests/P2FoodDataTests.swift. Nur Hinweise, nie eine Änderung."""
+    out = []
+    alc = 7 * v.get("alcohol", 0)
+    fib = v.get("fiber", 0)
+    plain = 4 * v["protein"] + 4 * v["carbs"] + 9 * v["fat"] + alc
+    fibre = 4 * v["protein"] + 4 * max(v["carbs"] - fib, 0) + 2 * fib + 9 * v["fat"] + alc
+    if min(abs(plain - v["kcal"]), abs(fibre - v["kcal"])) > max(0.15 * v["kcal"], 8):
+        out.append(f"{key}: Atwater-Probe passt nicht ({v['kcal']:.0f} kcal, Atwater {plain:.0f})")
+    if v["protein"] + v["carbs"] + v["fat"] > 100.5:
+        out.append(f"{key}: mehr als 100 g Nährstoffe je 100 g")
+    if not 0 <= v["kcal"] <= 900:
+        out.append(f"{key}: {v['kcal']:.0f} kcal außerhalb 0 bis 900")
+    for part, whole, text in (("sugar", "carbs", "Zucker"), ("fiber", "carbs", "Ballaststoffe"),
+                              ("satFat", "fat", "gesättigte Fette")):
+        if part in v and v[part] > v[whole] + 0.05:
+            out.append(f"{key}: {text} größer als {whole}")
+    return out
+
+
+def check_selection(sel):
+    problems = []
+    ids = set()
+    for r in sel.BASIC:
+        if r["id"] in ids:
+            problems.append(f"{r['id']}: Kennung doppelt")
+        ids.add(r["id"])
+        if not r["de"].strip() or not r["en"].strip():
+            problems.append(f"{r['id']}: Name fehlt")
+        if r["group"] not in sel.GROUPS:
+            problems.append(f"{r['id']}: unbekannte Gruppe {r['group']}")
+        if not r["usda"].strip():
+            problems.append(f"{r['id']}: USDA-Beschreibung fehlt")
+    for area, rows in (("Zutat", sel.INGREDIENTS), ("Portion", sel.PORTIONS), ("Vorschlag", sel.SUGGESTIONS)):
+        seen = set()
+        for r in rows:
+            if r["id"] in seen:
+                problems.append(f"{area} {r['id']}: Kennung doppelt")
+            seen.add(r["id"])
+    basic_ids = {r["id"] for r in sel.BASIC}
+    ing_ids = {r["id"] for r in sel.INGREDIENTS}
+    for s in sel.SUGGESTIONS:
+        for part in s["parts"]:
+            ref = part["ref"]
+            if ref.startswith("b:") and ref[2:] not in basic_ids:
+                problems.append(f"Vorschlag {s['id']}: {ref} unbekannt")
+            if ref.startswith("i:") and ref[2:] not in ing_ids:
+                problems.append(f"Vorschlag {s['id']}: {ref} unbekannt")
+            if not part["grams"] > 0:
+                problems.append(f"Vorschlag {s['id']}: Gramm fehlen")
     if problems:
-        sys.exit("Nicht geschrieben:\n" + "\n".join(problems))
-    data = {
-        "source": "USDA FoodData Central (SR Legacy, Foundation Foods), Public Domain",
-        "version": 1,
-        "foods": [entry(r) for r in rows],
-    }
-    target = pathlib.Path(__file__).resolve().parent.parent / "Resources" / "BasicFoods.json"
-    # Eine Zeile je Lebensmittel: gut lesbar in Git-Unterschieden, trotzdem klein.
-    lines = [json.dumps(e, ensure_ascii=False, separators=(",", ":")) for e in data["foods"]]
-    text = ('{"source":' + json.dumps(data["source"]) + ',"version":1,"foods":[\n' + ",\n".join(lines) + "\n]}\n")
-    target.write_text(text, encoding="utf-8")
-    print(f"{len(rows)} Lebensmittel geschrieben nach {target}")
+        sys.exit("Auswahl fehlerhaft, nichts geschrieben:\n" + "\n".join(problems))
+
+
+# --- Hauptteil -------------------------------------------------------------------------------------------------------------
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("--usda-dir", action="append", required=True,
+                        help="entpackter FoodData-Central-CSV-Ordner (mehrfach möglich, Name wie die ZIP-Datei)")
+    parser.add_argument("--report", help="Bericht als Markdown schreiben")
+    parser.add_argument("--out-dir", default=str(DEFAULT_OUT), help="Zielordner für die JSON-Dateien")
+    parser.add_argument("--selection", default=str(HERE / "basic_foods_selection.py"))
+    parser.add_argument("--allow-missing", action="store_true",
+                        help="nicht gefundene Einträge weglassen statt abzubrechen")
+    args = parser.parse_args(argv)
+
+    sel = load_selection(args.selection)
+    check_selection(sel)
+    datasets = [Dataset(d) for d in args.usda_dir]
+    read_nutrient_units(datasets)
+    resolver = Resolver(datasets)
+
+    lookup = resolver.resolve
+    basic_hits = {r["id"]: lookup("Grundlebensmittel", r["id"], r["usda"], r["dataType"]) for r in sel.BASIC}
+    ing_hits = {r["id"]: lookup("Zutat", r["id"], r["usda"], r["dataType"]) for r in sel.INGREDIENTS}
+    portion_hits = {r["id"]: lookup("Portion", r["id"], r["usda"], r["dataType"]) for r in sel.PORTIONS}
+    free_hits = {}
+    for s in sel.SUGGESTIONS:
+        for part in s["parts"]:
+            ref = part["ref"]
+            if not ref.startswith(("b:", "i:")) and ref not in free_hits:
+                free_hits[ref] = lookup("Vorschlag", s["id"], ref, SR)
+
+    wanted = {fid for hit in list(basic_hits.values()) + list(ing_hits.values()) + list(free_hits.values())
+              + list(portion_hits.values()) if hit for fid in [hit[1]]}
+    amounts = read_amounts(datasets, wanted)
+    portions_raw, unit_names = read_portions(datasets, {h[1] for h in portion_hits.values() if h})
+
+    warnings = []
+    core_missing = []
+    used_labels = set()
+
+    def build(area, key, hit):
+        if not hit:
+            return None
+        ds, fid = hit
+        v = values(fid, amounts)
+        lacking = [k for k in CORE if k not in v]
+        if lacking:
+            core_missing.append((area, key, fid, lacking))
+            resolver.missing.append((area, key, f"FDC {fid}", "Kernwert fehlt: " + ", ".join(lacking), []))
+            return None
+        warnings.extend(f"{area} " + w for w in warnings_for(key, v))
+        data_type = ds.types[fid]
+        used_labels.add(ds.label(data_type))
+        return ds, fid, data_type, v
+
+    # Grundlebensmittel
+    foods = []
+    for r in sel.BASIC:
+        built = build("Grundlebensmittel", r["id"], basic_hits[r["id"]])
+        if not built:
+            continue
+        ds, fid, data_type, v = built
+        out = {"id": r["id"], "group": r["group"], "de": r["de"], "en": r["en"]}
+        out.update(rounded(v))
+        if r["serving"]:
+            out["serving"] = r["serving"]
+        if r["ml"]:
+            out["liquid"] = True
+        if r["kw"]:
+            out["keywords"] = r["kw"]
+        out.update({"fdcId": fid, "dataType": data_type, "source": "USDA FoodData Central, " + ds.label(data_type)})
+        foods.append(out)
+
+    # Zutaten
+    per100 = {}
+    ingredients = []
+    for r in sel.INGREDIENTS:
+        built = build("Zutat", r["id"], ing_hits[r["id"]])
+        if not built:
+            continue
+        ds, fid, data_type, v = built
+        per100["i:" + r["id"]] = (fid, data_type, ds, v, r["usda"])
+        out = {"id": r["id"], "usda": r["usda"]}
+        out.update(rounded(v))
+        out.update({"fdcId": fid, "dataType": data_type, "source": "USDA FoodData Central, " + ds.label(data_type)})
+        if r["note"]:
+            out["note"] = r["note"]
+        ingredients.append(out)
+    for r in sel.BASIC:
+        hit = basic_hits[r["id"]]
+        if hit and all(k in values(hit[1], amounts) for k in CORE):
+            per100["b:" + r["id"]] = (hit[1], hit[0].types[hit[1]], hit[0], values(hit[1], amounts), r["usda"])
+
+    # Portionen aus food_portion.csv
+    portions = []
+    portion_notes = []
+    for r in sel.PORTIONS:
+        hit = portion_hits[r["id"]]
+        if not hit:
+            continue
+        ds, fid = hit
+        found = []
+        for row in portions_raw.get(fid, []):
+            unit = unit_names.get(row.get("measure_unit_id", ""), "")
+            texts = {(row.get("modifier") or "").strip().lower(), (row.get("portion_description") or "").strip().lower()}
+            if unit and unit != "undetermined":
+                texts |= {unit, (unit + " " + (row.get("modifier") or "")).strip().lower()}
+            if texts & set(r["matches"]):
+                amount = float(row.get("amount") or 1) or 1
+                found.append((int(row.get("seq_num") or 0), float(row["gram_weight"]) / amount, row))
+        if not found:
+            resolver.missing.append(("Portion", r["id"], f"FDC {fid}", f"kein Maß {r['matches']} in food_portion.csv",
+                                     [f"{(x.get('amount') or '')} {(x.get('modifier') or x.get('portion_description') or '')}"
+                                      f" = {x.get('gram_weight')} g" for x in portions_raw.get(fid, [])][:6]))
+            continue
+        found.sort(key=lambda t: t[0])
+        grams = round(found[0][1], 2)
+        if len({round(g, 2) for _, g, _ in found}) > 1:
+            portion_notes.append(f"{r['id']}: mehrere Maße passen, genommen das erste ({grams} g)")
+        data_type = ds.types[fid]
+        used_labels.add(ds.label(data_type))
+        portions.append({"id": r["id"], "measure": r["measure"], "grams": grams, "usda": r["usda"], "fdcId": fid,
+                         "dataType": data_type, "source": "USDA FoodData Central, " + ds.label(data_type)})
+
+    # Feste Vorschläge
+    for ref, hit in free_hits.items():
+        built = build("Vorschlag", ref, hit)
+        if built:
+            ds, fid, data_type, v = built
+            per100[ref] = (fid, data_type, ds, v, ref)
+    suggestions = []
+    suggestion_lines = []
+    oil_check = None
+    for s in sel.SUGGESTIONS:
+        parts, kcal, protein, complete = [], 0.0, 0.0, True
+        for part in s["parts"]:
+            entry = per100.get(part["ref"])
+            if not entry:
+                complete = False
+                continue
+            fid, data_type, ds, v, usda = entry
+            kcal += v["kcal"] * part["grams"] / 100
+            protein += v["protein"] * part["grams"] / 100
+            parts.append({"usda": usda, "fdcId": fid, "dataType": data_type, "grams": part["grams"]})
+        if not complete:
+            resolver.missing.append(("Vorschlag", s["id"], s["label"], "ein Bestandteil fehlt", []))
+            continue
+        suggestions.append({"id": s["id"], "list": s["where"], "label": s["label"], "kcal": int(round(kcal)),
+                            "protein": round(protein, 1), "parts": parts})
+        grams = " + ".join(f"{p['grams']:g} g {p['ref']}" for p in s["parts"])
+        suggestion_lines.append(f"| {s['id']} | {s['where']} | {grams} | {kcal:.0f} | {protein:.1f} |")
+        if s["id"] == sel.HIDDEN_FAT_SUGGESTION:
+            oil_check = kcal
+
+    # Abbruch bei fehlenden Einträgen
+    missing = resolver.missing
+    report = make_report(args, datasets, sel, foods, ingredients, portions, suggestions, missing, warnings,
+                         portion_notes, suggestion_lines, oil_check, used_labels)
+    if args.report:
+        pathlib.Path(args.report).write_text(report, encoding="utf-8")
+    if missing and not args.allow_missing:
+        print(report)
+        sys.exit(f"{len(missing)} Einträge nicht gefunden, nichts geschrieben (Bericht oben). "
+                 "Beschreibungen in basic_foods_selection.py korrigieren oder --allow-missing setzen.")
+
+    source = "USDA FoodData Central, " + "; ".join(sorted(used_labels))
+    out_dir = pathlib.Path(args.out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    write_lines(out_dir / "BasicFoods.json", {"source": source, "license": "Public Domain (CC0)", "version": 2},
+                [("foods", foods)])
+    write_lines(out_dir / "Ingredients.json", {"source": source, "license": "Public Domain (CC0)", "version": 1},
+                [("ingredients", ingredients), ("portions", portions), ("suggestions", suggestions)])
+    print(f"{len(foods)} Grundlebensmittel, {len(ingredients)} Zutaten, {len(portions)} Portionen, "
+          f"{len(suggestions)} Vorschläge geschrieben nach {out_dir} ({len(missing)} weggelassen, "
+          f"{len(warnings)} Warnungen)")
+    if oil_check is not None and abs(oil_check - APP_OIL_KCAL_PER_TBSP) > OIL_TOLERANCE * APP_OIL_KCAL_PER_TBSP:
+        print(f"ACHTUNG: 10 g Öl = {oil_check:.1f} kcal nach USDA, die App nimmt {APP_OIL_KCAL_PER_TBSP} an "
+              f"(mehr als {OIL_TOLERANCE:.0%} Abstand).")
+
+
+def write_lines(path, header, lists):
+    """Eine Zeile je Eintrag: gut lesbar in Git-Unterschieden, trotzdem klein."""
+    text = "{" + ",".join(json.dumps(k) + ":" + json.dumps(v, ensure_ascii=False) for k, v in header.items())
+    for name, rows in lists:
+        body = ",\n".join(json.dumps(e, ensure_ascii=False, separators=(",", ":")) for e in rows)
+        text += "," + json.dumps(name) + ":[\n" + body + ("\n" if rows else "") + "]"
+    path.write_text(text + "}\n", encoding="utf-8")
+
+
+def make_report(args, datasets, sel, foods, ingredients, portions, suggestions, missing, warnings, portion_notes,
+                suggestion_lines, oil_check, used_labels):
+    lines = ["# USDA-Erzeugung GainPlate (BasicFoods.json, Ingredients.json)", ""]
+    lines.append("Datensätze: " + ", ".join(f"`{ds.dir.name}` ({ds.kind}, {ds.release})" for ds in datasets))
+    lines.append("")
+    lines.append(f"- Grundlebensmittel: {len(foods)} von {len(sel.BASIC)}")
+    lines.append(f"- Zutaten: {len(ingredients)} von {len(sel.INGREDIENTS)}")
+    lines.append(f"- Portionen: {len(portions)} von {len(sel.PORTIONS)}")
+    lines.append(f"- Vorschläge: {len(suggestions)} von {len(sel.SUGGESTIONS)}")
+    lines.append(f"- Nicht gefunden: {len(missing)}" + (" (weggelassen, --allow-missing)" if args.allow_missing and missing
+                                                         else ""))
+    lines.append(f"- Warnungen (nur Hinweis, Werte unverändert): {len(warnings)}")
+    lines.append("")
+    lines.append("## 10 g Öl gegen die Annahme der App")
+    lines.append("")
+    if oil_check is None:
+        lines.append("Nicht berechnet: der Öl-Eintrag fehlt.")
+    else:
+        diff = (oil_check - APP_OIL_KCAL_PER_TBSP) / APP_OIL_KCAL_PER_TBSP
+        flag = "ABWEICHUNG über 5 %" if abs(diff) > OIL_TOLERANCE else "innerhalb 5 %"
+        lines.append(f"10 g Öl = {oil_check:.1f} kcal (USDA), App: {APP_OIL_KCAL_PER_TBSP} kcal, "
+                     f"Abstand {diff:+.1%}: {flag}.")
+        tbsp = next((p for p in portions if p["id"] == "oil.tbsp"), None)
+        if tbsp:
+            lines.append(f"1 EL Öl wiegt laut USDA {tbsp['grams']} g, also {oil_check / 10 * tbsp['grams']:.0f} kcal.")
+    lines.append("")
+    lines.append("## Nicht gefunden")
+    lines.append("")
+    if not missing:
+        lines.append("Keine.")
+    for area, key, desc, why, close in missing:
+        lines.append(f"- {area} `{key}`: „{desc}“, {why}")
+        for c in close:
+            lines.append(f"  - vorhanden: „{c}“")
+    lines.append("")
+    lines.append("## Warnungen")
+    lines.append("")
+    lines.extend(f"- {w}" for w in warnings) if warnings else lines.append("Keine.")
+    lines.extend(f"- Portion {n}" for n in portion_notes)
+    lines.append("")
+    lines.append("## Portionen")
+    lines.append("")
+    lines.extend(f"- {p['id']}: {p['measure']} = {p['grams']} g (FDC {p['fdcId']})" for p in portions)
+    lines.append("")
+    lines.append("## Feste Vorschläge (kcal und Eiweiß aus USDA, Gramm von Hand)")
+    lines.append("")
+    lines.append("| Kennung | Liste | Portion | kcal | Eiweiß g |")
+    lines.append("|---|---|---|---|---|")
+    lines.extend(suggestion_lines)
+    lines.append("")
+    lines.append("Quelle: USDA FoodData Central, " + "; ".join(sorted(used_labels)))
+    return "\n".join(lines) + "\n"
 
 
 if __name__ == "__main__":

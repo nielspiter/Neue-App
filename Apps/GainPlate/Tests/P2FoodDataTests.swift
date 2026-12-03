@@ -8,10 +8,13 @@ final class P2FoodDataTests: XCTestCase {
 
     /// Die Liste aus `Resources/BasicFoods.json` (über das App-Bündel, damit es auch ohne Gastgeber-App klappt).
     private func foods() throws -> [BasicFood] {
+        BasicFoods.decode(try foodsData())
+    }
+
+    private func foodsData() throws -> Data {
         let url = Bundle(for: PlanStore.self).url(forResource: BasicFoods.resourceName, withExtension: "json")
             ?? Bundle.main.url(forResource: BasicFoods.resourceName, withExtension: "json")
-        let data = try Data(contentsOf: try XCTUnwrap(url, "BasicFoods.json fehlt im App-Bündel"))
-        return BasicFoods.decode(data)
+        return try Data(contentsOf: try XCTUnwrap(url, "BasicFoods.json fehlt im App-Bündel"))
     }
 
     // MARK: Liste (Nr. 10)
@@ -55,6 +58,30 @@ final class P2FoodDataTests: XCTestCase {
             if let sat = f.satFat { XCTAssertLessThanOrEqual(sat, f.fat + 0.05, f.id) }
             if let serving = f.serving { XCTAssertGreaterThan(serving, 0, f.id) }
         }
+    }
+
+    /// Messlatte Nr. 38 (keine erfundenen Zahlen): Sobald ein Eintrag eine FDC-Nummer trägt, muss die ganze Datei aus
+    /// `tools/basic_foods.py` stammen, also jeder Eintrag FDC-Nummer und Datentyp haben und der Kopf USDA nennen. Eine
+    /// Mischung aus erzeugten und von Hand getippten Zeilen fällt so auf. Ohne erzeugte Datei darf der Schalter
+    /// `BasicFoods.sourceVerified` nicht an sein.
+    func testEveryRowComesFromTheGeneratedUSDAFile() throws {
+        let data = try foodsData()
+        let list = BasicFoods.decode(data)
+        XCTAssertFalse(list.isEmpty)
+        let generated = list.contains { $0.fdcId != nil }
+        if BasicFoods.sourceVerified {
+            XCTAssertTrue(generated, "Schalter an, aber BasicFoods.json ist nicht aus der USDA-Quelldatei erzeugt")
+        }
+        guard generated else { return }
+        for food in list {
+            XCTAssertNotNil(food.fdcId, "\(food.id): FDC-Nummer fehlt")
+            XCTAssertNotNil(food.dataType, "\(food.id): Datentyp fehlt")
+            if let type = food.dataType {
+                XCTAssertTrue(["sr_legacy_food", "foundation_food"].contains(type), "\(food.id): \(type)")
+            }
+        }
+        let source = try XCTUnwrap(BasicFoods.source(data), "Quelle im Kopf der Datei fehlt")
+        XCTAssertTrue(source.hasPrefix("USDA FoodData Central"), source)
     }
 
     // MARK: Suche ohne Netz
