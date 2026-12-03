@@ -544,3 +544,10 @@ Eigene Antworten: Aufwand späterer Änderungen an Symbol, Name, Store-Bildern; 
 - Lauf 47068859059: Kimi 0,08 $ mit vollständiger Antwort zur Ausrichtung, Ergo 0,088 $ leer.
 - Kostenliste neu: etwa 8,35 € von 15 €. Vom OpenRouter-Guthaben (5 $) sind etwa 3,5 $ verbraucht, Rest etwa 1,5 $.
 - Folge: Ergo wird bis zur Modell-Prüfung am 15.12. nicht mehr aufgerufen. Dort nur ein einziger Aufruf mit kleiner Ausgabe-Grenze. Das Skript zählt leere Antworten jetzt mit und wiederholt sie nicht (3eas0q ca895451).
+
+### 3.12. 10:40 UTC · Richtungswechsel: drei Ziele
+
+- Inhaber (10:26 UTC): Eine reine Zunehm-App überzeugt ihn nicht. GainPlate wird ein Kalorienzähler für Aufbauen, Halten und Abnehmen, als gleich gute und günstigere Alternative zu den großen Apps.
+- Gebaut (rszyxa 0818d96c): Halten wählbar, Abnehmen fertig, aber ausgeblendet. Prüfer-Urteil: einschalten ja, mit acht Auflagen; diese stehen als Pflichtpunkte G-A1 bis G-A8 in der Messlatte Nr. 42.
+- Fragebogen Durchlauf 5: Zeitpunkt für Abnehmen, Umfang bis zum Start, Länder, neuer Name (fünf neutrale Namen liegen vor), Rückmelde-Weg, Test-Link, Repo, Rechtsprüfung.
+- Offen von mir: Marktbericht und Funktionsvergleich für den allgemeinen Kalorienzähler neu, Soll-Konzept anpassen (nach der Analyse des Ausrichtungs-Strangs).

@@ -470,6 +470,25 @@ ist kein Grund, bestimmt aber die Reihenfolge. Abnahme: Navigationskarte mit Ebe
 Fünf-Sekunden-Prüfung der Ebene 1; drei zufällige Funktionen der Ebene 3 werden in höchstens drei Schritten oder über
 die Suche gefunden.
 
+**42. Drei Ziele in GainPlate und Pflichtpunkte für das Abnehmen (Richtung des Inhabers, 3.12.2026, 10:26 UTC).**
+GainPlate ist kein reiner Zunehm-Helfer mehr, sondern ein Kalorienzähler für drei Ziele: Muskeln aufbauen, Gewicht
+halten, abnehmen. Maßstab ist damit auch der Vergleich mit den allgemeinen Kalorienzählern (Cal AI, Yazio,
+MyFitnessPal, Fddb, Lifesum, MacroFactor): mindestens gleich gut im Kern, eigenständig im Aussehen (kein Nachbau
+einer einzelnen App, Mittelweg aus mehreren), ehrlicher bei Preis und Daten. Der Marktbericht und der
+Funktionsvergleich für GainPlate werden dafür neu geschrieben. Das Abnehmen bleibt ausgeblendet, bis der Prüfer
+diese Pflichtpunkte als belegt abgenommen hat (Urteil vom 3.12.2026, docs/qualitaet/gegenpruefung.md auf 2pechx):
+(G-A1) Abnehmen endet von selbst am Ziel oder wenn der BMI aus Wiegungen unter 18,5 fällt; unter 17,5 greift der
+Schutzfall. (G-A2) Nimmt jemand in zwei Wochen mehr als 1 % je Woche ab, hebt die App das Kalorienziel an und rät zu
+ärztlichem Rat; mit Test. (G-A3) Bei BMI unter 22 höchstens 0,25 kg je Woche. (G-A4) Abnehmen lässt sich erst ab
+BMI 20 starten, darunter gibt es Halten. (G-A5) Einmalige Abfrage vor dem Start (Schwangerschaft, Stillzeit, Diabetes
+mit Medikamenten, Herz, Niere, über 65) und ein dauerhafter Hinweis. (G-A6) Warnzeichen ohne Lob: drei erfasste Tage
+unter der Untergrenze in einer Woche geben einen ruhigen Hinweis mit Hilfe-Adressen; nie Grün, Serie oder Abzeichen
+für Tage unter dem Ziel. (G-A7) Im Schutzfall ist auch der Weg über „Halten“ widerspruchsfrei geregelt; wer mit BMI
+unter 17,5 abnehmen will, sieht die Schutz-Ansicht. (G-A8) Belegfotos des Abnehm-Modus: über dem Ziel kein Rot, unter
+dem Ziel kein Lob. Dazu gilt: keine Erfolgsversprechen in Store-Texten, Altersfreigabe und Apples Angaben für
+Gesundheits-Apps werden vor dem Einschalten neu geprüft, und die Rechtsprüfung dieses Teils wird dem Inhaber vor dem
+Einschalten vorgelegt.
+
 ## Erlebnis-Kennzahlen (ab Fassung 2.2, in 3.0 eingeschränkt)
 
 **Geändert in 3.0:** Die Erlebnis-Gesamtzahl ist kein Freigabe-Kriterium mehr und nur noch eine Übersicht. Freigaben
