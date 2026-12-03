@@ -3685,6 +3685,21 @@
 "p3.shot.step1" = "Cook the rice as on the pack.";
 "p3.shot.step2" = "Fry the mince until crumbly, add the beans and spices.";
 "p3.shot.step3" = "Simmer for 10 minutes and serve with the rice.";
+/* P3 Nr. 18: Ziele je Mahlzeit */
+"p3.goals.title" = "Targets per meal";
+"p3.goals.link.footer" = "Splits your daily target across breakfast, lunch, dinner and snacks. Off by default.";
+"p3.goals.toggle" = "Show a target per meal in the diary";
+"p3.goals.footer" = "The numbers come from your daily target for that day. They are a guide, not a must.";
+"p3.goals.fewNumbers" = "In the view with fewer numbers, the diary shows no targets per meal.";
+"p3.goals.kcal" = "Split calories";
+"p3.goals.protein" = "Split protein";
+"p3.goals.reset" = "Reset to 25 / 30 / 30 / 15 %";
+"p3.goals.snackNote" = "“Snacks” counts all other meals in the diary together, for example afternoon and late.";
+"p3.goals.sumOK" = "Together 100 %. Saved.";
+"p3.goals.sumLow" = "%@ %% still missing. Saved at exactly 100 %%.";
+"p3.goals.sumHigh" = "%@ %% too much in total. Saved at exactly 100 %%.";
+"p3.goal.line" = "%1$@ of %2$@ · %3$@ of %4$@ g protein";
+"p3.goal.line.snack" = "All snacks: %1$@ of %2$@ · %3$@ of %4$@ g protein";
 /* Paket P3 Ende */
 /* Paket P4 Anfang (neue Texte nur zwischen diesen Zeilen) */
 /* Paket P4 Ende */

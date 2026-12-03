@@ -21,6 +21,9 @@ struct DiaryView: View {
     @AppStorage(DiaryPrefs.showProteinKey) private var showProtein = true
     @AppStorage(MealSlots.storageKey) private var slotsRaw = ""
     @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
+    @AppStorage(MealGoals.enabledKey) private var mealGoalsOn = false
+    @AppStorage(MealGoals.kcalSharesKey) private var mealGoalsKcalRaw = ""
+    @AppStorage(MealGoals.proteinSharesKey) private var mealGoalsProteinRaw = ""
     let onScan: () -> Void
 
     @State private var selectedDay = Calendar.current.startOfDay(for: .now)
@@ -444,7 +447,45 @@ struct DiaryView: View {
         }
     }
 
+    /// Ziele je Mahlzeit (P3 Nr. 18) für den gewählten Tag; nil, wenn aus, ohne Plan oder ohne Zahlen (Schutzfall,
+    /// zahlenarme Ansicht).
+    private var mealGoals: [MealGoalGroup: MealGoal]? {
+        guard mealGoalsOn, let plan = planStore.plan,
+              MealGoals.isShown(enabled: mealGoalsOn, state: GateState.current(plan: plan)) else { return nil }
+        let day: DayMacros = plan.targets(on: selectedDay)
+        return MealGoals.goals(dayKcal: day.kcal, dayProtein: day.protein,
+                               kcalShares: MealGoals.decode(mealGoalsKcalRaw),
+                               proteinShares: MealGoals.decode(mealGoalsProteinRaw))
+    }
+
+    /// Zeile unter dem Platz-Namen: gegessen und Ziel der Mahlzeit. Zwischendurch zählt alle Plätze außer Frühstück,
+    /// Mittag und Abend zusammen.
+    private func mealGoalLine(_ slot: MealSlotDef) -> String? {
+        guard let goals = mealGoals else { return nil }
+        let group: MealGoalGroup = MealGoalGroup.of(slotID: slot.id)
+        guard let goal = goals[group].map(MealGoals.rounded) else { return nil }
+        let entries: [(slotID: String, kcal: Double, protein: Double)] = dayMeals.filter { !$0.isDaySummary }.map {
+            (slotID: MealSlots.resolvedID(slotID: $0.slotID, date: $0.date, in: slots), kcal: $0.kcal, protein: $0.protein)
+        }
+        let eaten: MealGoal = MealGoals.eaten(entries)[group] ?? MealGoal(kcal: 0, protein: 0)
+        let key: String = group == .snack ? "p3.goal.line.snack" : "p3.goal.line"
+        return T(key, Units.energyText(eaten.kcal), Units.energyText(goal.kcal), eaten.protein.whole, goal.protein.whole)
+    }
+
     private func slotHeader(_ slot: MealSlotDef, meals slotMeals: [Meal]) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            slotHeaderRow(slot, meals: slotMeals)
+            if let line = mealGoalLine(slot) {
+                Text(line)
+                    .font(GPText.caption.font)
+                    .monospacedDigit()
+                    .foregroundStyle(.secondary)
+                    .textCase(nil)
+            }
+        }
+    }
+
+    private func slotHeaderRow(_ slot: MealSlotDef, meals slotMeals: [Meal]) -> some View {
         let title = MealSlots.title(slot)
         return HStack(spacing: 8) {
             Text(title)

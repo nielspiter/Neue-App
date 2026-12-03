@@ -3685,6 +3685,21 @@
 "p3.shot.step1" = "Reis nach Packung kochen.";
 "p3.shot.step2" = "Hack krümelig braten, Bohnen und Gewürze dazugeben.";
 "p3.shot.step3" = "10 Minuten köcheln lassen und mit dem Reis servieren.";
+/* P3 Nr. 18: Ziele je Mahlzeit */
+"p3.goals.title" = "Ziele je Mahlzeit";
+"p3.goals.link.footer" = "Verteilt dein Tagesziel auf Frühstück, Mittag, Abend und Zwischendurch. Ab Werk aus.";
+"p3.goals.toggle" = "Ziel je Mahlzeit im Tagebuch zeigen";
+"p3.goals.footer" = "Die Zahlen kommen aus deinem Tagesziel des jeweiligen Tages. Sie sind eine Orientierung, keine Pflicht.";
+"p3.goals.fewNumbers" = "In der zahlenarmen Ansicht zeigt das Tagebuch keine Ziele je Mahlzeit.";
+"p3.goals.kcal" = "Kalorien verteilen";
+"p3.goals.protein" = "Eiweiß verteilen";
+"p3.goals.reset" = "Auf 25 / 30 / 30 / 15 % zurücksetzen";
+"p3.goals.snackNote" = "„Zwischendurch“ zählt alle weiteren Mahlzeiten im Tagebuch zusammen, zum Beispiel Nachmittag und Spät.";
+"p3.goals.sumOK" = "Zusammen 100 %. Gespeichert.";
+"p3.goals.sumLow" = "Zusammen fehlen noch %@ %%. Gespeichert wird bei genau 100 %%.";
+"p3.goals.sumHigh" = "Zusammen %@ %% zu viel. Gespeichert wird bei genau 100 %%.";
+"p3.goal.line" = "%1$@ von %2$@ · %3$@ von %4$@ g Eiweiß";
+"p3.goal.line.snack" = "Zwischendurch zusammen: %1$@ von %2$@ · %3$@ von %4$@ g Eiweiß";
 /* Paket P3 Ende */
 /* Paket P4 Anfang (neue Texte nur zwischen diesen Zeilen) */
 /* Paket P4 Ende */
