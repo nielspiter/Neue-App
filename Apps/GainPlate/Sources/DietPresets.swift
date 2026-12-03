@@ -42,6 +42,19 @@ enum DietPreset: String, CaseIterable, Identifiable {
     /// Vorlagen nur ohne Schutzfall.
     static func isOffered(plan: GainPlan?) -> Bool { !Protection(plan: plan).isActive }
 
+    /// Unter diesem BMI gibt es beim Abnehmen keine sehr kohlenhydratarme Vorlage (Anforderung 3.12.2026).
+    static let ketoMinBMIWhenLosing = 22.0
+
+    /// Angebotene Vorlagen: im Schutzfall keine; beim Abnehmen unter BMI 22 ohne „Sehr wenig Kohlenhydrate“.
+    /// `currentKg` ist das zuletzt gewogene Gewicht (sonst das Bezugsgewicht des Plans).
+    static func offered(plan: GainPlan?, currentKg: Double?) -> [DietPreset] {
+        guard let plan, isOffered(plan: plan) else { return [] }
+        let kg: Double = currentKg ?? plan.referenceWeightKg
+        let bmi: Double = GainPlan.bmi(weight: kg, heightCm: plan.heightCm)
+        if plan.isLosing && bmi < ketoMinBMIWhenLosing { return allCases.filter { $0 != .keto } }
+        return allCases
+    }
+
     var title: String {
         switch self {
         case .balanced: return T("p8.preset.balanced")

@@ -8,16 +8,18 @@ struct DietPresetRow: View {
     let share: Double
     /// Höchster Anteil, bei dem Fett noch 0,6 g je kg hat.
     let maxShare: Double
+    /// Angebotene Vorlagen (`DietPreset.offered`).
+    var presets: [DietPreset] = DietPreset.allCases
     let onPick: (DietPreset) -> Void
 
     private let columns: [GridItem] = [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)]
 
     var body: some View {
-        let chosen: DietPreset? = DietPreset.matching(share: share, maxShare: maxShare)
+        let chosen: DietPreset? = DietPreset.matching(share: share, maxShare: maxShare).flatMap { presets.contains($0) ? $0 : nil }
         VStack(alignment: .leading, spacing: 8) {
             Text(T("p8.preset.title")).font(.subheadline.weight(.semibold))
             LazyVGrid(columns: columns, alignment: .leading, spacing: 8) {
-                ForEach(DietPreset.allCases) { preset in
+                ForEach(presets) { preset in
                     tile(preset, selected: preset == chosen)
                 }
             }

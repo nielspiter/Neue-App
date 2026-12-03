@@ -3920,7 +3920,7 @@
 "p8.help.protein.body" = "Protein provides the building blocks for muscle. If you lift weights and want to build or keep muscle, you need more than average: a large review of many studies names about 1.6 g per kg of body weight a day, and some people benefit up to about 2.2 g (Morton and others, British Journal of Sports Medicine 2018). For adults in general, the German Nutrition Society names 0.8 g per kg. Depending on your training experience and your answer in the questionnaire, the app plans about 1.4 to 2.2 g per kg; in Program you can set 1.2 to 2.5 g. More protein replaces neither training nor enough energy.";
 "p8.help.protein.where" = "Plan › My goal › Daily targets and Program";
 "p8.help.macros.title" = "Carbs, fat and presets";
-"p8.help.macros.body" = "After protein, the remaining calories are split between carbs and fat. For your weight, the total of calories matters most; how you split them is largely a matter of taste (review: Hall and Guo, Gastroenterology 2017). By default the app plans 28 % of calories as fat and the rest as carbs. In Program (Cooperative or Manual) you move the ratio yourself or pick a preset: Balanced, Lower carb, Lower fat or Keto. The presets are only starting values for the split, not a diet recommendation and not a health promise. Fat always stays at least 0.6 g per kg of body weight. If you have a medical condition, discuss any way of eating with your doctor.";
+"p8.help.macros.body" = "After protein, the remaining calories are split between carbs and fat. For your weight, the total of calories matters most; how you split them is largely a matter of taste (review: Hall and Guo, Gastroenterology 2017). By default the app plans 28 % of calories as fat and the rest as carbs. In Program (Cooperative or Manual) you move the ratio yourself or pick a preset: Balanced, Lower carb, Lower fat or Very low carb (keto). The presets are only starting values for the split, not a diet recommendation and not a health promise. Fat always stays at least 0.6 g per kg of body weight. If you have a medical condition, discuss any way of eating with your doctor.";
 "p8.help.macros.where" = "Plan › My goal › Program: Cooperative or Manual";
 "p8.help.weightTrend.title" = "Why your weight differs every day";
 "p8.help.weightTrend.body" = "The scale shows more than muscle and fat: water, salt, stored carbs, gut contents and, for many women, the cycle shift your weight from day to day, sometimes noticeably. A single reading therefore says little. The app shows a calm trend from several weigh-ins, and only this trend goes into the weekly check. If a single day goes up or down, that is no reason to change anything.";
@@ -4016,11 +4016,11 @@
 "p8.preset.balanced" = "Balanced";
 "p8.preset.balanced.d" = "Close to the default split: more carbs than fat.";
 "p8.preset.lowerCarb" = "Lower carb";
-"p8.preset.lowerCarb.d" = "More fat, fewer carbs, for example if you want to eat less bread, rice and pasta.";
+"p8.preset.lowerCarb.d" = "Fewer carbs, more fat instead.";
 "p8.preset.lowFat" = "Lower fat";
-"p8.preset.lowFat.d" = "More carbs, less fat. Fat stays at least 0.6 g per kg of body weight.";
-"p8.preset.keto" = "Keto";
-"p8.preset.keto.d" = "Very few carbs, a lot of fat. How many grams that is for you is shown above at the slider. If you have a medical condition or take medication, discuss this with your doctor first.";
+"p8.preset.lowFat.d" = "Less fat, more carbs instead; fat stays at least 0.6 g per kg of body weight.";
+"p8.preset.keto" = "Very low carb (keto)";
+"p8.preset.keto.d" = "Very few carbs, a lot of fat instead; the grams are shown above at the slider.";
 "p8.preset.split" = "%1$@ : %2$@";
 "p8.preset.limited" = "On this day the carb share is a little smaller so that fat stays at least 0.6 g per kg.";
 "p8.preset.note" = "Presets only set the ratio of carbs to fat after protein; you can keep adjusting freely afterwards. They are not a diet recommendation. For your weight, the total of calories matters most.";

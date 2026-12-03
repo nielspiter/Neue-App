@@ -3920,7 +3920,7 @@
 "p8.help.protein.body" = "Eiweiß (Protein) liefert die Bausteine für Muskeln. Wer Krafttraining macht und Muskeln aufbauen oder halten will, braucht mehr als der Durchschnitt: Eine große Auswertung vieler Studien nennt etwa 1,6 g je kg Körpergewicht am Tag, manche profitieren bis etwa 2,2 g (Morton und andere, British Journal of Sports Medicine 2018). Für Erwachsene allgemein nennt die Deutsche Gesellschaft für Ernährung 0,8 g je kg. Die App plant je nach Trainingserfahrung und deiner Angabe im Fragebogen etwa 1,4 bis 2,2 g je kg; im Programm kannst du 1,2 bis 2,5 g einstellen. Mehr Eiweiß ersetzt weder Training noch genug Energie.";
 "p8.help.protein.where" = "Plan › Mein Ziel › Tagesziele und Programm";
 "p8.help.macros.title" = "Kohlenhydrate, Fett und Vorlagen";
-"p8.help.macros.body" = "Nach dem Eiweiß verteilen sich die übrigen Kalorien auf Kohlenhydrate und Fett. Für dein Gewicht zählt vor allem die Summe der Kalorien; wie du sie aufteilst, ist zu einem großen Teil Geschmackssache (Übersicht: Hall und Guo, Gastroenterology 2017). Ab Werk plant die App 28 % der Kalorien als Fett und den Rest als Kohlenhydrate. Im Programm (Kooperativ oder Manuell) schiebst du das Verhältnis selbst oder wählst eine Vorlage: Ausgewogen, Weniger Kohlenhydrate, Weniger Fett oder Keto. Die Vorlagen sind nur Startwerte für die Aufteilung, keine Diät-Empfehlung und kein Heilversprechen. Fett bleibt immer bei mindestens 0,6 g je kg Körpergewicht. Hast du eine Erkrankung, sprich eine Ernährungsform mit deiner Ärztin oder deinem Arzt ab.";
+"p8.help.macros.body" = "Nach dem Eiweiß verteilen sich die übrigen Kalorien auf Kohlenhydrate und Fett. Für dein Gewicht zählt vor allem die Summe der Kalorien; wie du sie aufteilst, ist zu einem großen Teil Geschmackssache (Übersicht: Hall und Guo, Gastroenterology 2017). Ab Werk plant die App 28 % der Kalorien als Fett und den Rest als Kohlenhydrate. Im Programm (Kooperativ oder Manuell) schiebst du das Verhältnis selbst oder wählst eine Vorlage: Ausgewogen, Weniger Kohlenhydrate, Weniger Fett oder Sehr wenig Kohlenhydrate (Keto). Die Vorlagen sind nur Startwerte für die Aufteilung, keine Diät-Empfehlung und kein Heilversprechen. Fett bleibt immer bei mindestens 0,6 g je kg Körpergewicht. Hast du eine Erkrankung, sprich eine Ernährungsform mit deiner Ärztin oder deinem Arzt ab.";
 "p8.help.macros.where" = "Plan › Mein Ziel › Programm: Kooperativ oder Manuell";
 "p8.help.weightTrend.title" = "Warum dein Gewicht jeden Tag anders ist";
 "p8.help.weightTrend.body" = "Die Waage zeigt mehr als Muskeln und Fett: Wasser, Salz, gespeicherte Kohlenhydrate, Darminhalt und bei vielen Frauen der Zyklus verschieben das Gewicht von Tag zu Tag, manchmal deutlich. Ein einzelner Wert sagt deshalb wenig. Die App zeigt einen ruhigen Trend aus mehreren Wiegungen, und nur dieser Trend geht in den Wochen-Abgleich ein. Steigt oder fällt ein einzelner Tag, ist das kein Grund, etwas zu ändern.";
@@ -4014,13 +4014,13 @@
 "p8.health.continue" = "Weiter zum Plan";
 "p8.preset.title" = "Vorlagen";
 "p8.preset.balanced" = "Ausgewogen";
-"p8.preset.balanced.d" = "Etwa wie die Aufteilung ab Werk: mehr Kohlenhydrate als Fett.";
+"p8.preset.balanced.d" = "Etwa die Aufteilung ab Werk: mehr Kohlenhydrate als Fett.";
 "p8.preset.lowerCarb" = "Weniger Kohlenhydrate";
-"p8.preset.lowerCarb.d" = "Mehr Fett, weniger Kohlenhydrate, etwa wenn du weniger Brot, Reis und Nudeln essen möchtest.";
+"p8.preset.lowerCarb.d" = "Weniger Kohlenhydrate, dafür mehr Fett.";
 "p8.preset.lowFat" = "Weniger Fett";
-"p8.preset.lowFat.d" = "Mehr Kohlenhydrate, weniger Fett. Fett bleibt mindestens bei 0,6 g je kg Körpergewicht.";
-"p8.preset.keto" = "Keto";
-"p8.preset.keto.d" = "Sehr wenig Kohlenhydrate, sehr viel Fett. Wie viele Gramm das bei dir sind, steht oben am Regler. Bei Erkrankungen oder Medikamenten sprich das vorher mit deiner Ärztin oder deinem Arzt ab.";
+"p8.preset.lowFat.d" = "Weniger Fett, dafür mehr Kohlenhydrate; Fett bleibt mindestens bei 0,6 g je kg Körpergewicht.";
+"p8.preset.keto" = "Sehr wenig Kohlenhydrate (Keto)";
+"p8.preset.keto.d" = "Sehr wenig Kohlenhydrate, dafür sehr viel Fett; die Gramm stehen oben am Regler.";
 "p8.preset.split" = "%1$@ : %2$@";
 "p8.preset.limited" = "An diesem Tag ist der Anteil der Kohlenhydrate etwas kleiner, damit Fett bei mindestens 0,6 g je kg bleibt.";
 "p8.preset.note" = "Vorlagen setzen nur das Verhältnis von Kohlenhydraten zu Fett nach dem Eiweiß; danach kannst du frei weiter schieben. Sie sind keine Diät-Empfehlung. Für dein Gewicht zählt vor allem die Summe der Kalorien.";

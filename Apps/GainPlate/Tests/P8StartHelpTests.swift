@@ -65,6 +65,34 @@ final class P8StartHelpTests: XCTestCase {
     func testPresetsNeverInProtection() {
         XCTAssertTrue(DietPreset.isOffered(plan: plan()))
         XCTAssertFalse(DietPreset.isOffered(plan: protectedPlan))
+        XCTAssertTrue(DietPreset.offered(plan: protectedPlan, currentKg: 70).isEmpty)
+    }
+
+    /// Anforderung 3.12.2026: beschreibende Namen, keine Gesundheitsaussagen, beim Abnehmen unter BMI 22 kein Keto.
+    func testVeryLowCarbPresetNotOfferedWhenLosingBelowBMI22() {
+        XCTAssertTrue(DietPreset.offered(plan: plan(), currentKg: 70).contains(.keto))
+        var losing: GainPlan = plan()
+        losing.currentPhase = .lose
+        // 70 kg bei 180 cm: BMI 21,6.
+        XCTAssertFalse(DietPreset.offered(plan: losing, currentKg: 70).contains(.keto))
+        // 90 kg bei 180 cm: BMI 27,8; wenn Vorlagen angeboten werden, dann alle vier.
+        if DietPreset.isOffered(plan: losing) {
+            XCTAssertEqual(DietPreset.offered(plan: losing, currentKg: 90), DietPreset.allCases)
+            XCTAssertTrue(DietPreset.offered(plan: losing, currentKg: 70).contains(.lowerCarb))
+        }
+    }
+
+    func testPresetTextsMakeNoHealthClaims() {
+        for language in ["de", "en"] {
+            let table = Self.table(language)
+            for preset in DietPreset.allCases {
+                let text = (table["p8.preset.\(preset.rawValue).d"] ?? "").lowercased()
+                XCTAssertFalse(text.isEmpty, preset.rawValue)
+                for word in ["arzt", "ärztin", "doctor", "gesund", "health", "krank", "medic", "abnehm", "lose weight"] {
+                    XCTAssertFalse(text.contains(word), "\(language) \(preset.rawValue): \(word)")
+                }
+            }
+        }
     }
 
     // MARK: Nr. 46 Hilfe
