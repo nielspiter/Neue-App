@@ -759,6 +759,6 @@ enum BackupArchive {
         let f = DateFormatter()
         f.locale = Locale(identifier: "en_US_POSIX")
         f.dateFormat = "yyyy-MM-dd"
-        return "GainPlate-\(f.string(from: now)).gainplate-backup"
+        return "\(AppName.display)-\(f.string(from: now)).gainplate-backup"
     }
 }

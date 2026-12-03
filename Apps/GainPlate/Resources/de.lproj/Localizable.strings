@@ -1127,7 +1127,7 @@
 "insight.about.weightTrend.title" = "Was ist der Gewichtstrend?";
 "insight.about.weightTrend" = "Das Gewicht auf der Waage schwankt von Tag zu Tag, oft um ein Kilo: Wasser, Salz, Uhrzeit, Verdauung. Der Gewichtstrend glättet diese Schwankungen und zeigt die Entwicklung dahinter. Die Punkte sind deine Wiegungen, die Linie ist der Trend. Für einen ruhigen Trend reicht es, mehrmals pro Woche zur gleichen Tageszeit zu wiegen.";
 "insight.about.energyBalance.title" = "Was ist die Energiebilanz?";
-"insight.about.energyBalance" = "Sie vergleicht, was du eingetragen hast, mit deinem geschätzten Energieverbrauch oder mit deinem Tagesziel. Zum Zunehmen braucht es im Schnitt einen kleinen Überschuss. Gezählt werden nur Tage mit Einträgen: Tage ohne Eintrag und als unvollständig markierte Tage zählen nicht, heute erst ab morgen. Liegt der Unterschied innerhalb der Unsicherheit, steht dort „Gleichgewicht“.";
+"insight.about.energyBalance" = "Sie vergleicht, was du eingetragen hast, mit deinem geschätzten Energieverbrauch oder mit deinem Tagesziel. Zum Aufbauen braucht es im Schnitt einen kleinen Überschuss, zum Halten etwa Gleichgewicht, zum Abnehmen ein kleines Minus. Gezählt werden nur Tage mit Einträgen: Tage ohne Eintrag und als unvollständig markierte Tage zählen nicht, heute erst ab morgen. Liegt der Unterschied innerhalb der Unsicherheit, steht dort „Gleichgewicht“.";
 "insight.about.goalProgress.title" = "Was ist der Zielfortschritt?";
 "insight.about.goalProgress" = "Wie viel deines Wegs vom Startgewicht zum Zielgewicht du schon geschafft hast. Gemessen wird am Gewichtstrend, nicht an einer einzelnen Wiegung, und der Wert ist grob gerundet, weil auch der Trend schwankt.";
 "insight.about.kcal.title" = "Über Kalorien";
@@ -1135,7 +1135,7 @@
 "insight.about.protein.title" = "Über Eiweiß";
 "insight.about.protein" = "Eiweiß liefert die Bausteine für Muskeln. Wer Muskeln aufbauen will, isst laut Studien meist etwa 1,6 bis 2,2 g pro kg Körpergewicht am Tag, verteilt auf mehrere Mahlzeiten. Gute Quellen sind Milchprodukte, Eier, Fleisch, Fisch, Hülsenfrüchte und Tofu.";
 "insight.about.carbs.title" = "Über Kohlenhydrate";
-"insight.about.carbs" = "Kohlenhydrate sind die wichtigste Energiequelle für Training und Alltag. Beim Zunehmen machen sie oft den größten Teil der Kalorien aus: Reis, Nudeln, Brot, Haferflocken, Kartoffeln und Obst. Werte aus Foto-Schätzungen sind gröber als Werte von der Packung.";
+"insight.about.carbs" = "Kohlenhydrate sind die wichtigste Energiequelle für Training und Alltag. Oft machen sie den größten Teil der Kalorien aus: Reis, Nudeln, Brot, Haferflocken, Kartoffeln und Obst. Werte aus Foto-Schätzungen sind gröber als Werte von der Packung.";
 "insight.about.fat.title" = "Über Fett";
 "insight.about.fat" = "Fett liefert viel Energie auf wenig Volumen: etwa 9 kcal pro Gramm statt 4 bei Eiweiß und Kohlenhydraten. Das hilft, wenn große Portionen schwerfallen (Nüsse, Öl, Käse, Avocado). Öl in der Pfanne sieht ein Foto schlecht, darum sind diese Werte oft grob.";
 "insight.range.value" = "%1$@–%2$@";
@@ -2007,7 +2007,7 @@
 "g27.move.day" = "Auf diesen Tag";
 "g27.move.timeHint" = "Gegessenes landet nie in der Zukunft. Spätere Tage planst du im Tagebuch vor.";
 "g29.title" = "Phase und Sperre";
-"g29.row" = "Weiter aufbauen, Gewicht halten oder kurz definieren, und ob der Abgleich deine Ziele ändern darf.";
+"g29.row" = "Deine Phase und ob der Abgleich deine Ziele ändern darf.";
 "g29.purpose" = "Hier legst du deine Phase fest und ob der Wochen-Abgleich deine Ziele ändern darf.";
 "g29.phase.title" = "Deine Phase";
 "g29.phase.now.gain" = "Gerade: aufbauen, mit Überschuss für dein Tempo.";
@@ -2284,8 +2284,8 @@
 "plan3.page.program.d" = "Wer die Zahlen festlegt: geführt, gemeinsam oder selbst.";
 "plan3.page.training" = "Trainingstage";
 "plan3.page.training.d" = "Mehr an Trainingstagen, oben drauf.";
-"plan3.page.goalMode" = "Aufbauen, halten, definieren, Sperre";
-"plan3.page.goalMode.d" = "Weiter aufbauen, halten, kurz definieren oder ein vereinbartes Ziel sperren.";
+"plan3.page.goalMode" = "Phase und Sperre";
+"plan3.page.goalMode.d" = "Deine Phase wählen oder ein vereinbartes Ziel sperren.";
 "plan3.page.goalHistory" = "Zielverlauf";
 "plan3.page.goalHistory.d" = "Alle früheren Ziele mit Datum.";
 "plan3.page.goalFine" = "Feineinstellungen zum Ziel";
@@ -2888,7 +2888,7 @@
 "pay5.f.weekPlan.ex" = "Montag Haferflocken mit Skyr, Dienstag Reis mit Lachs. Die Einkaufsliste rechnet alle Mengen der Woche zusammen.";
 "pay5.f.weeklyAdjust" = "Ziel an die Waage anpassen";
 "pay5.f.weeklyAdjust.d" = "Der Wochen-Abgleich vergleicht Waage und Essen und schlägt ein neues Tagesziel vor.";
-"pay5.f.weeklyAdjust.ex" = "Die Waage zeigt mehr Zunahme als geplant: Der Vorschlag senkt dein Tagesziel um 150 kcal. Du entscheidest, ob du ihn übernimmst.";
+"pay5.f.weeklyAdjust.ex" = "Die Waage zeigt eine andere Veränderung als geplant: Der Vorschlag passt dein Tagesziel um 150 kcal an. Du entscheidest, ob du ihn übernimmst.";
 "pay5.f.deepInsights" = "Tiefe Auswertungen";
 "pay5.f.deepInsights.d" = "Verläufe einzelner Nährwerte über Wochen und Monate.";
 "pay5.f.deepInsights.ex" = "Eiweiß im Schnitt der letzten 30 Tage, mit den Tagen über und unter deinem Ziel.";
@@ -3498,3 +3498,14 @@
 /* Alle drei Ziele (3.12.2026) */
 "all1.weekly.raised" = "Darum hat GainPlate dein Tagesziel um %1$@ kcal auf %2$@ kcal angehoben.";
 "all1.weekly.raised.change" = "Das ist eine Schutzregel beim Abnehmen. Ziel und Tempo kannst du jederzeit im Plan ansehen und ändern.";
+
+/* Alle drei Ziele (3.12.2026) */
+"all1.ideas.fits" = "Was passt heute noch?";
+"light.skyr" = "Skyr natur (150 g)";
+"light.quark" = "Magerquark mit Beeren";
+"light.cottage" = "Hüttenkäse (200 g)";
+"light.eggs" = "Zwei gekochte Eier";
+"light.tuna" = "Thunfisch mit Gurke";
+"light.chicken" = "Hähnchenbrust-Aufschnitt mit Gurke";
+"light.edamame" = "Edamame (150 g)";
+"light.soyyoghurt" = "Sojajoghurt mit Beeren";
