@@ -96,7 +96,6 @@ final class P2FoodDataTests: XCTestCase {
 
     /// Die Quellenzeile in der Mengen-Auswahl nennt Datensatz und Datenstand aus dem Kopf der Datei.
     func testSourceLineNamesTheUSDADataset() throws {
-        XCTAssertTrue(BasicFoods.sourceVerified, "Tabelle ist aus der USDA-Quelldatei erzeugt")
         let source = try XCTUnwrap(BasicFoods.source(try foodsData()))
         XCTAssertEqual(source, "USDA FoodData Central, SR Legacy 2018-04")
         XCTAssertEqual(BasicFoods.sourceName, source)

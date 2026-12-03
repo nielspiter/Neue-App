@@ -81,7 +81,8 @@ enum BasicFoods {
     /// USDA-Quelldatei erzeugt hat (FoodData Central, SR Legacy 2018-04, Lauf 47184051124): jeder Eintrag trägt
     /// FDC-Nummer, Datentyp und Quelle. `P2FoodDataTests.testEveryRowComesFromTheGeneratedUSDAFile` prüft, dass der
     /// Schalter nur mit einer so erzeugten Datei an ist. Ist eine Datei wieder von Hand bearbeitet: zurück auf false.
-    static let sourceVerified = true
+    /// Bleibt aus, bis der USDA-Lauf mit dem Schritt „Abgleich mit dem Repo“ grün ist (Prüfer-Bedingung 3.12.2026).
+    static let sourceVerified = false
     static var isEnabled: Bool {
         #if DEBUG
         if UserDefaults.standard.bool(forKey: "p2BasicFoods") { return true }
