@@ -370,7 +370,10 @@ struct BackupImportFlow: View {
             return
         }
         RestoreNotice.save(lastDay: preview.lastDay)
-        planStore.reloadFromStorage()
+        // Paket P9 (G-A12): Zielgewicht der Sicherung gegen die letzte eingelesene Wiegung prüfen.
+        let newest = FetchDescriptor<WeightEntry>(sortBy: [SortDescriptor(\WeightEntry.date, order: .reverse)])
+        let latestKg: Double? = (try? context.fetch(newest))?.first?.kg
+        planStore.reloadFromStorage(currentKg: latestKg)
         // Willkommen ist erledigt; mit Plan geht es direkt in die App (Heute), sonst weiter mit dem Fragebogen.
         UserDefaults.standard.set(true, forKey: FirstStart.chosenKey)
         if planStore.plan != nil {

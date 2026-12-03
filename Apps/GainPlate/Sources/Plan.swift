@@ -156,6 +156,9 @@ struct GainPlan: Codable, Equatable {
             let maxTarget = 27 * pow(height / 100, 2)
             target = min(target, max(maxTarget, weight + 1))
         }
+        // Paket P9 (G-A12): Eingabe zentral prüfen (nie unter BMI 18,5, im Schutzfall nie unter dem aktuellen Gewicht).
+        target = TargetWeightGuard.check(target, heightCm: height, currentKg: weight,
+                                         protected: bmi < EffectProtection.protectionBelowBMI || ed).kg
 
         let activity: Double
         switch answers["activity"] {
@@ -252,11 +255,19 @@ final class PlanStore {
 
     /// Nach dem Einlesen einer Sicherung (G-28): Plan neu aus der Ablage lesen. Kein Eintrag im Zielverlauf, der
     /// Verlauf kommt mit der Sicherung.
-    func reloadFromStorage() {
+    /// Paket P9 (G-A12): Das Zielgewicht aus der Sicherung wird zentral geprüft (`currentKg`: letzte eingelesene Wiegung,
+    /// sonst das Startgewicht).
+    func reloadFromStorage(currentKg: Double? = nil) {
         ready = false
         let loaded: GainPlan? = UserDefaults.standard.data(forKey: Self.key).flatMap { try? JSONDecoder().decode(GainPlan.self, from: $0) }
         // Auch eingelesene Einstellungen: im Schutzfall kein Definieren (V3).
-        plan = GoalModes.leavingDefineIfProtected(loaded)
+        var next: GainPlan? = GoalModes.leavingDefineIfProtected(loaded)
+        if let restored = next {
+            let checked = TargetWeightGuard.validated(restored, currentKg: currentKg)
+            if let reason = checked.reason { SafetyNotice.save(reason) }
+            next = checked.plan
+        }
+        plan = next
         previous = plan
         ready = true
     }

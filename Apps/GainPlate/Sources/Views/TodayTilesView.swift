@@ -272,7 +272,9 @@ struct TodayTilesSection: View {
 
         if current.tiles.contains(where: { $0.kind == .insight }),
            let start = calendar.date(byAdding: .day, value: -7, to: today) {
-            let intake: [IntakeDay] = IntakeDay.make(meals: meals.filter { $0.date >= start })
+            // Paket P9 (G-A11): markierte, unvollständige Tage zählen im Wochenschnitt nicht.
+            let intake: [IntakeDay] = IntakeDay.make(meals: meals.filter { $0.date >= start },
+                                                     incompleteDays: DayCompleteness.incompleteDays(DayCompleteness.load()))
             let avg: InsightAverage = InsightMath.average(intake, nutrient: .kcal, from: start, now: .now)
             input.weekAverageKcal = avg.value
             input.weekLoggedDays = avg.loggedDays

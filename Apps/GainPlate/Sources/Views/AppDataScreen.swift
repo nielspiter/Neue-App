@@ -183,6 +183,8 @@ struct AppDataScreen: View {
         storedKeys += [DayNotes.storageKey]
         // Alle Ziele (3.12.2026): Gesundheits-Abfrage vor dem Abnehmen.
         storedKeys += [LoseHealthCheck.storageKey, LoseEndedNotice.storageKey, FastLossRaiseNote.storageKey]
+        // Paket P9: ruhige Meldung, wenn eine Schutzregel etwas von selbst geändert hat.
+        storedKeys += [SafetyNotice.storageKey]
         storedKeys += HelpTips.resettableKeys
         // Paket P1: Einstellungen fürs Eintragen und gemerkte Stückgewichte.
         storedKeys += EntryPrefs.allKeys + [PieceWeights.storageKey]

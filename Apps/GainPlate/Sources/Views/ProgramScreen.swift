@@ -334,10 +334,12 @@ struct ProgramScreen: View {
     @ViewBuilder
     private func kcalRow(_ plan: GainPlan, day: DayTarget, macros: DayMacros) -> some View {
         if plan.style.userSetsKcal {
+            // Paket P9 (G-A9): Untergrenze und Sperre im Schutzfall gelten auch im manuellen Programm.
             Stepper(value: Binding(
                 get: { day.kcal },
                 set: { value in editDay { target in target.kcal = value } }
-            ), in: ProgramRules.kcalRange, step: ProgramRules.kcalStep) {
+            ), in: EffectProtection.manualKcalRange(plan: plan, dayKcal: day.kcal, currentKg: plan.referenceWeightKg),
+               step: ProgramRules.kcalStep) {
                 LabeledContent(T("macro.kcal"), value: "\(day.kcal.whole) kcal")
             }
         } else {

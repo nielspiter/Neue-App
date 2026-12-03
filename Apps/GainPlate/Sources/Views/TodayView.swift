@@ -112,6 +112,8 @@ struct TodayView: View {
                     }
                     // Abnehmen von selbst beendet (am Ziel oder an der Untergrenze): ruhige Meldung, keine Feier.
                     LoseEndedCard()
+                    // Paket P9: eine Schutzregel hat etwas von selbst geändert (Zielgewicht, Definieren, Schutzfall).
+                    SafetyNoticeCard()
                     // Abnehmen: mehrere Tage unter der Untergrenze, ruhig und mit Hilfe (Auflage 6).
                     if let plan = planStore.plan,
                        LoseRules.showsUnderFloorHint(plan: plan, meals: meals, marks: DayCompleteness.load(),

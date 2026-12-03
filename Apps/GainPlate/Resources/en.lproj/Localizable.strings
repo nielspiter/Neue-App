@@ -4049,3 +4049,20 @@
 "p8.q.protein.less" = "Rather less";
 "p8.q.protein.less.sub" = "If a lot of protein is hard for you";
 /* Paket P8 Ende */
+/* Paket P9 Anfang (neue Texte nur zwischen diesen Zeilen) */
+"p9.weekly.falling" = "For at least two weeks your weight has been going down faster than 0.5% of your weight per week, although losing weight is not your goal. That's why GainPlate raises your daily target. If you can't explain this, please talk to your doctor.";
+"p9.weekly.raised.change" = "This is a safety rule for all goals. It also applies when your goal is locked or the check is paused. You can view and change your daily target in Plan at any time.";
+"p9.weekly.protectedFalling" = "Your weight is going down noticeably right now. Please talk about this soon with your doctor or your care team.";
+"p9.notice.title" = "Safety rule applied";
+"p9.notice.underBMI" = "Your goal weight was below a BMI of 18.5. GainPlate has set it to the lowest healthy limit for your height.";
+"p9.notice.belowCurrent" = "Because of what you told us at the start, your goal weight does not go below your current weight. GainPlate has adjusted it.";
+"p9.notice.defineEnded" = "Your weight trend is below a BMI of 18.5. That's why defining has ended, and your plan is back to building, without eating below your needs.";
+"p9.notice.lowBMI" = "Your weight trend is below a BMI of 17.5. GainPlate therefore no longer suggests new targets. Please discuss changes with your doctor.";
+"p9.notice.change" = "You can view your goal and daily target in Plan at any time.";
+"p9.goal.underBMI" = "A goal weight below a BMI of 18.5 is not possible.";
+"p9.goal.belowCurrent" = "Because of what you told us at the start, the goal weight does not go below your current weight.";
+"p9.measure.purpose" = "Your measurements appear here when you enter them yourself.";
+"p9.measure.empty" = "No measurements entered yet.";
+"p9.fat.purpose" = "Your body fat appears here when you enter it yourself.";
+"p9.fat.empty" = "No value entered yet.";
+/* Paket P9 Ende */

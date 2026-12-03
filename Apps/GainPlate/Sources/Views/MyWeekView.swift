@@ -291,7 +291,8 @@ struct BalanceSummaryView: View {
     @State private var balanceDays = 7
 
     var body: some View {
-        let s = PeriodSummary.make(meals: meals, plan: plan, days: balanceDays)
+        let s = PeriodSummary.make(meals: meals, plan: plan, days: balanceDays,
+                                   incompleteDays: DayCompleteness.incompleteDays(DayCompleteness.load()))
         return VStack(alignment: .leading, spacing: 12) {
             Picker(T("dash.balance.range"), selection: $balanceDays) {
                 Text(T("period.week")).tag(7)

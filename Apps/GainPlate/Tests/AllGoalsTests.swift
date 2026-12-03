@@ -253,8 +253,13 @@ final class AllGoalsTests: XCTestCase {
         let calendar = Calendar.current
         let days = (1...3).map { calendar.date(byAdding: .day, value: -$0, to: calendar.startOfDay(for: now))!.addingTimeInterval(12 * 3600) }
         let meals = days.map { Meal(date: $0, name: "x", kcal: 600, protein: 30) }
-        XCTAssertTrue(LoseRules.showsUnderFloorHint(plan: plan, meals: meals, marks: [:], currentKg: 90, now: now))
-        let marks = [DayCompleteness.dayKey(days[0]): false]
+        // Paket P9 (G-A11): so wenig zählt nur, wenn der Tag als vollständig bestätigt ist, sonst ist er vermutlich lückenhaft.
+        XCTAssertFalse(LoseRules.showsUnderFloorHint(plan: plan, meals: meals, marks: [:], currentKg: 90, now: now))
+        var confirmed: [String: Bool] = [:]
+        for day in days { confirmed[DayCompleteness.dayKey(day)] = true }
+        XCTAssertTrue(LoseRules.showsUnderFloorHint(plan: plan, meals: meals, marks: confirmed, currentKg: 90, now: now))
+        var marks = confirmed
+        marks[DayCompleteness.dayKey(days[0])] = false
         XCTAssertFalse(LoseRules.showsUnderFloorHint(plan: plan, meals: meals, marks: marks, currentKg: 90, now: now),
                        "unvollständig markierte Tage zählen nicht")
     }

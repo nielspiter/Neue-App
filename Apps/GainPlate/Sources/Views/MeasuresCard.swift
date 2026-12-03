@@ -13,15 +13,19 @@ struct MeasuresCard: View {
     @State private var showSheet = false
 
     private var tracked: [MeasureChange.Part] { BodyMath.decodeTracked(trackedRaw) }
-    private var showsChanges: Bool { Protection.showsBodyChanges(plan: planStore.plan) }
+    // Paket P9 (G-A13): in jedem Schutzfall keine Veränderung, keine Kurve, kein Vergleich als Erfolg.
+    private var showsChanges: Bool { Protection.showsMeasureProgress(plan: planStore.plan) }
 
     var body: some View {
         Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 12) {
-                BodyCardHeader(title: T("measure.title"), systemImage: "ruler", purpose: T("bodyx.measure.purpose"),
+                // Paket P9 (G-A13): im Schutzfall keine Aufforderung zum Messen, nur ein neutraler Satz.
+                BodyCardHeader(title: T("measure.title"), systemImage: "ruler",
+                               purpose: Protection.promptsMeasuring(plan: planStore.plan) ? T("bodyx.measure.purpose") : T("p9.measure.purpose"),
                                trailing: measures.last?.date.formatted(date: .abbreviated, time: .omitted))
                 if measures.isEmpty {
-                    Text(T("measure.empty")).font(.subheadline).foregroundStyle(.secondary)
+                    Text(Protection.promptsMeasuring(plan: planStore.plan) ? T("measure.empty") : T("p9.measure.empty"))
+                        .font(.subheadline).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 } else {
                     LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
@@ -102,7 +106,8 @@ struct MeasureDetailView: View {
     @State private var toDay: Date?
 
     private var series: [(date: Date, cm: Double)] { BodyMath.series(measures.map { (date: $0.date, cm: $0.value(part)) }) }
-    private var showsChanges: Bool { Protection.showsBodyChanges(plan: planStore.plan) }
+    // Paket P9 (G-A13): in jedem Schutzfall keine Veränderung, keine Kurve, kein Vergleich als Erfolg.
+    private var showsChanges: Bool { Protection.showsMeasureProgress(plan: planStore.plan) }
 
     var body: some View {
         let points = series
