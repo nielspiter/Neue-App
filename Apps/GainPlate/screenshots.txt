@@ -230,3 +230,19 @@ light
 24l-abnehmen-ende-am-ziel -shotStage 2 -seedDemo YES -seedLose goal
 24m-abnehmen-zu-schnell -shotStage 2 -seedDemo YES -seedLose fast -startTab progress -scrollTo weekly
 24n-abnehmen-wochenplan -shotStage 2 -seedDemo YES -seedLose on -startTab profile -showWeekPlan YES
+# Paket P1 Anfang
+# Paket P1 Ende
+# Paket P2 Anfang
+# Paket P2 Ende
+# Paket P3 Anfang
+# Paket P3 Ende
+# Paket P4 Anfang
+# Paket P4 Ende
+# Paket P5 Anfang
+# Paket P5 Ende
+# Paket P6 Anfang
+# Paket P6 Ende
+# Paket P7 Anfang
+# Paket P7 Ende
+# Paket P8 Anfang
+# Paket P8 Ende
