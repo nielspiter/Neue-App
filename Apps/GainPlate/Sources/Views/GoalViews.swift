@@ -398,7 +398,7 @@ struct GoalHistoryView: View {
         }
         return HStack(alignment: .top, spacing: 12) {
             Image(systemName: "leaf")
-                .foregroundStyle(theme.accent)
+                .foregroundStyle(.secondary)
                 .frame(width: 24)
                 .padding(.top, 2)
             VStack(alignment: .leading, spacing: 3) {
@@ -420,7 +420,7 @@ struct GoalHistoryView: View {
     private func row(_ record: GoalRecord, calm: Bool) -> some View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: symbol(record.kind))
-                .foregroundStyle(theme.accent)
+                .foregroundStyle(.secondary)
                 .frame(width: 24)
                 .padding(.top, 2)
             VStack(alignment: .leading, spacing: 3) {

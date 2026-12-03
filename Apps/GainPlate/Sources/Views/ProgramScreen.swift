@@ -215,7 +215,7 @@ struct ProgramScreen: View {
             HStack(alignment: .top, spacing: 12) {
                 Image(systemName: style.symbol)
                     .font(.title3)
-                    .foregroundStyle(theme.accent)
+                    .foregroundStyle(.secondary)
                     .frame(width: 28)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(style.title).font(.body.weight(.semibold))
@@ -225,13 +225,13 @@ struct ProgramScreen: View {
                 Spacer(minLength: 8)
                 Image(systemName: chosen ? "checkmark.circle.fill" : "circle")
                     .font(.title3)
-                    .foregroundStyle(chosen ? theme.accent : Color.secondary)
+                    .foregroundStyle(chosen ? Color.primary : Color.secondary)
             }
             .padding(12)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .strokeBorder(chosen ? theme.accent : Color.secondary.opacity(0.25), lineWidth: chosen ? 2 : 1)
+                    .strokeBorder(chosen ? Color.primary : Color.secondary.opacity(0.25), lineWidth: chosen ? 2 : 1)
             )
             .contentShape(Rectangle())
         }
