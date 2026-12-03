@@ -271,6 +271,7 @@ p8-hilfe-suche -shotStage 2 -seedDemo YES -startTab profile -showHelpCenter YES 
 # Paket Halten Anfang (Store-Fotos für das Ziel Halten)
 25a-halten-heute -shotStage 2 -seedDemo YES -seedLose maintain
 25b-halten-plan -shotStage 2 -seedDemo YES -seedLose maintain -startTab profile
+# 25c war am 3.12. leer (App lief, Ansicht leer); Gegenprobe mit 5f/11g (Zunehmen, gleicher Sprung)
 25c-halten-abgleich -shotStage 2 -seedDemo YES -seedLose maintain -startTab progress -scrollTo weekly
 25d-halten-fortschritt -shotStage 2 -seedDemo YES -seedLose maintain -startTab progress
 25e-halten-wochenplan -shotStage 2 -seedDemo YES -seedLose maintain -startTab profile -showWeekPlan YES
