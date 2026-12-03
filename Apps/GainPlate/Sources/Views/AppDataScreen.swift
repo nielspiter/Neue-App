@@ -182,6 +182,8 @@ struct AppDataScreen: View {
         // Alle Ziele (3.12.2026): Gesundheits-Abfrage vor dem Abnehmen.
         storedKeys += [LoseHealthCheck.storageKey, LoseEndedNotice.storageKey, FastLossRaiseNote.storageKey]
         storedKeys += HelpTips.resettableKeys
+        // Paket P1: Einstellungen fürs Eintragen und gemerkte Stückgewichte.
+        storedKeys += EntryPrefs.allKeys + [PieceWeights.storageKey]
         storedKeys += DiaryPrefs.allLayoutKeys
         storedKeys += ProtectionDefaults.allKeys
         // F7–F9: Mahlzeitenplätze, Nährstoffziele mit Verlauf, angeheftete Nährstoffe, Wahl im Willkommen.

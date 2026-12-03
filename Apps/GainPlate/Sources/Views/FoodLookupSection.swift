@@ -254,6 +254,11 @@ struct PortionSheet: View {
                 } footer: {
                     Text(T("food.source"))
                 }
+                // Paket P1: Haushaltsmaße und „nach Makros“ setzen die Menge darüber.
+                P1AmountTools(itemID: product.id, servingGrams: product.servingGrams, unitSymbol: product.unit.symbol,
+                              per100: Nutrients(kcal: product.kcal100, protein: product.protein100,
+                                                carbs: product.carbs100, fat: product.fat100),
+                              grams: $grams)
                 Section {
                     HStack(spacing: 10) {
                         GPMacroTile(nutrient: .kcal, value: "\(Int(amount.kcal)) kcal")
@@ -518,7 +523,8 @@ struct LabelScanner: UIViewControllerRepresentable {
             }
             .sorted { abs($0.0 - $1.0) < 8 ? $0.1 < $1.1 : $0.0 < $1.0 }
             .flatMap { $0.2.components(separatedBy: .newlines) }
-            guard let values = NutritionLabel.parse(lines), values.protein != nil else { return }
+            // Paket P1: auch Werte je Portion und US-Etiketten, dazu Ballaststoffe, Zucker, Salz (`LabelReader`).
+            guard let values = LabelReader.read(lines), values.protein != nil else { return }
             done = true
             dataScanner.stopScanning()
             Haptics.success()
@@ -537,6 +543,7 @@ extension FoodProduct {
 
     static func fromLabel(_ v: NutritionLabel.Values) -> FoodProduct {
         FoodProduct(id: "label-\(UUID().uuidString)", name: T("label.product"), brand: "", kcal100: v.kcal,
-                    protein100: v.protein ?? 0, carbs100: v.carbs ?? 0, fat100: v.fat ?? 0, servingGrams: nil)
+                    protein100: v.protein ?? 0, carbs100: v.carbs ?? 0, fat100: v.fat ?? 0, servingGrams: v.servingGrams,
+                    extras: LabelReader.extras(v))
     }
 }

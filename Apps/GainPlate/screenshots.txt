@@ -231,6 +231,8 @@ light
 24m-abnehmen-zu-schnell -shotStage 2 -seedDemo YES -seedLose fast -startTab progress -scrollTo weekly
 24n-abnehmen-wochenplan -shotStage 2 -seedDemo YES -seedLose on -startTab profile -showWeekPlan YES
 # Paket P1 Anfang
+p1-eintragen-einstellungen -shotStage 2 -seedDemo YES -startTab profile -adPage logSettings
+p1-heute-schmale-leiste -shotStage 2 -seedDemo YES -gain.p1.barStyle compact
 # Paket P1 Ende
 # Paket P2 Anfang
 # Paket P2 Ende

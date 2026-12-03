@@ -3511,6 +3511,67 @@
 "light.soyyoghurt" = "Soy yoghurt with berries";
 
 /* Paket P1 Anfang (neue Texte nur zwischen diesen Zeilen) */
+"p1.photo.extra1" = "Another photo?";
+"p1.photo.extra1.hint" = "Optional: the same meal, e.g. the package or another side of the plate.";
+"p1.photo.extra2" = "Another photo?";
+"p1.photo.extra2.hint" = "Optional: e.g. the sauce, the drink or the label.";
+"p1.photo.extra3" = "Last photo?";
+"p1.photo.extra3.hint" = "Optional: one more part of the same meal. Then analyze.";
+"p1.grams.title" = "Change amount";
+"p1.grams.message" = "How many grams was it? Calories and nutrients of this item change in proportion. 0 removes the item.";
+"p1.grams.placeholder" = "Grams";
+"p1.grams.save" = "Apply";
+"p1.grams.reset" = "As estimated";
+"p1.grams.a11y" = "Change amount of %@, now %@ g";
+"p1.unit.title" = "Household measures";
+"p1.unit.footer" = "Approximations: 1 tbsp about 15 g, 1 tsp about 5 g, 1 cup about 240 ml, 1 glass about 200 ml (1 ml counts as 1 g). Weighing is more exact. The gram amount is logged. Press and hold to pin a unit.";
+"p1.unit.count" = "Count";
+"p1.unit.pieceWeight" = "1 piece weighs";
+"p1.unit.pieceMissing" = "Enter how much one piece weighs. The app remembers it for this food.";
+"p1.unit.result" = "That is about %@ %@.";
+"p1.unit.more" = "More";
+"p1.unit.less" = "Less";
+"p1.unit.pin" = "Pin";
+"p1.unit.serving" = "Serving";
+"p1.unit.piece" = "Piece";
+"p1.unit.tablespoon" = "tbsp";
+"p1.unit.teaspoon" = "tsp";
+"p1.unit.cup" = "Cup";
+"p1.unit.glass" = "Glass";
+"p1.macro.title" = "By nutrient";
+"p1.macro.pick" = "Nutrient";
+"p1.macro.want" = "I want";
+"p1.macro.result" = "You need about %@ %@ for that.";
+"p1.macro.none" = "This food has none of it, or the amount would be too large.";
+"p1.macro.footer" = "For example 30 g protein: the app works out the amount from the values per 100 g and fills it in above.";
+"p1.macro.protein" = "Protein";
+"p1.macro.carbs" = "Carbs";
+"p1.macro.fat" = "Fat";
+"p1.macro.kcal" = "kcal";
+"p1.fav.add" = "Save this amount as a favorite";
+"p1.fav.saved" = "Saved: %@";
+"p1.fav.footer" = "The same dish can be a favorite more than once, once per amount. The amount is part of the name.";
+"p1.set.flow" = "Flow";
+"p1.set.flow.d" = "“Plate first” collects everything on one plate in the log sheet and logs it together. The compact bar on Today shows icons only.";
+"p1.set.plateFirst" = "Collect on a plate first";
+"p1.set.bar" = "Entry bar";
+"p1.bar.full" = "With text";
+"p1.bar.compact" = "Compact";
+"p1.set.units" = "Household measures";
+"p1.set.units.d" = "These two units come first when you pick an amount, e.g. tbsp and cup.";
+"p1.set.unit1" = "First unit";
+"p1.set.unit2" = "Second unit";
+"p1.set.mic" = "Microphone button when describing";
+"p1.set.mic.d" = "Speech is turned into text on the iPhone, without the network. Only “Estimate” sends the text, like typed text. iPhones without on-device recognition do not show the button.";
+"p1.set.photos.h" = "Photo";
+"p1.set.photos" = "Several photos per meal";
+"p1.set.photos.d" = "After the plate photo you can take up to three more photos of the same meal, e.g. the package or the sauce. All photos then go to the AI service for the estimate. Off by default.";
+"p1.mic.start" = "Speak";
+"p1.mic.stop" = "Done";
+"p1.mic.hint" = "Turns your speech into text on the iPhone.";
+"p1.mic.listening" = "Listening. Tap “Done” when you are finished.";
+"p1.mic.denied" = "This needs permission for microphone and speech recognition. You can allow it in the iPhone Settings or just type.";
+"p1.mic.unavailable" = "Speech recognition is not ready right now. Please type the text.";
 /* Paket P1 Ende */
 /* Paket P2 Anfang (neue Texte nur zwischen diesen Zeilen) */
 /* Paket P2 Ende */
