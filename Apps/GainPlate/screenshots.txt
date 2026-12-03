@@ -275,3 +275,7 @@ p8-hilfe-suche -shotStage 2 -seedDemo YES -startTab profile -showHelpCenter YES 
 25d-halten-fortschritt -shotStage 2 -seedDemo YES -seedLose maintain -startTab progress
 25e-halten-wochenplan -shotStage 2 -seedDemo YES -seedLose maintain -startTab profile -showWeekPlan YES
 # Paket Halten Ende
+# Paket Fehlerseiten (Kern b6e190e7): nichts wird verschickt
+26a-fehler-ohne-netz -shotStage 2 -seedDemo YES -shotScan YES -shotOffline YES
+26b-fehler-dienst -shotStage 2 -seedDemo YES -shotScan YES -shotError YES
+# Paket Fehlerseiten Ende
