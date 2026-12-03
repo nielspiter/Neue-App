@@ -437,3 +437,28 @@ Absicherung K:
 4. Folge für das Urteil: Kleine Portionen werden im Prüfbericht als Schwäche ausgewiesen, Punkte für Genauigkeit gibt es dafür nicht.
 
 Wertungslauf: erst wenn der Inhaber das Modell gewählt hat. Er läuft einmal, mit dem Modell und Rezept, das erscheinen soll, und mit eingebauter Absicherung K. Ein Lauf vorab mit einem Stand, der sich danach noch ändert, verbraucht Geld und frische Teller ohne Aussage.
+
+## GainPlate: Urteil zum Schutzkonzept Abnehmen (3.12.2026, Stand rszyxa `0818d96c`, noch nicht im Sammelzweig)
+
+Grundlage: `/mnt/project-files/gainplate/schutzkonzept-abnehmen.md`, Code `GoalModes.swift` (`LoseRules`, `startLosing`, `endLosing`), `Plan.swift`, `GoalChange.swift`, `WeeklyCheck.swift`, Tests `AllGoalsTests.swift`, Texte `all1.*`. Abnehmen ist ausgeblendet (`LoseRules.offered = false`). Bilder vom Abnehm-Modus gibt es noch nicht, die Ansichten sind also nicht beurteilt.
+
+**Urteil: einschalten ja, mit Auflagen. Bis die Auflagen 1 bis 8 belegt sind, bleibt es ausgeblendet.**
+
+Was trägt und belegt ist: nie im Schutzfall (Test `testLoseIsNeverOfferedInProtectionOrNearUnderweight`, `testStartLosingIsBlockedInProtectionAndEndLosingNeverLowers`), Zielgewicht nie unter BMI 18,5 (`testLoseTargetNeverBelowBMI185`), Tempo gedeckelt auf 0,5 kg, Untergrenze Grundumsatz mal 1,2 auch im Wochen-Abgleich (`testWeeklyCheckWhileLosingNeverGoesBelowTheFloor`), keine Feier und kein „iss mehr“ außerhalb des Aufbaus (`testNoEatMoreNudgesOrCelebrationOutsideBuilding`), Rückweg zu Halten immer offen, Schutzfall beim Laden beendet das Abnehmen. Die Texte `all1.lose.*` sind sachlich und ohne Druck.
+
+Auflagen (Pflicht vor dem Einschalten, je mit Test oder Bild):
+1. Ende am Ziel. Abnehmen ist heute unbefristet. Erreicht das Trendgewicht das Zielgewicht, oder fällt der BMI aus den Wiegungen unter 18,5, endet das Abnehmen von selbst und wird zu Halten, mit ruhigem Text und ohne Feier. Fällt der BMI unter 17,5, gilt der Schutzfall. Heute wird `lowBMI` nur beim Ändern des Ziels neu gerechnet (`GoalChange.swift:130`), nicht bei einer Wiegung.
+2. Zu schnelles Abnehmen. Liegt die gemessene Abnahme über zwei Wochen bei mehr als 1 % des Körpergewichts je Woche, hebt der Wochen-Abgleich das Ziel an und nennt den Grund und den Rat, ärztlich nachzufragen. Dafür fehlt ein Test; der vorhandene prüft nur gleichbleibendes Gewicht.
+3. Tempo nahe am Normalgewicht. Bei BMI unter 22 höchstens 0,25 kg je Woche, sonst höchstens 0,5 kg. Eine zusätzliche Grenze von 1 % greift bei 0,5 kg praktisch nie und reicht deshalb nicht.
+4. Start erst ab BMI 20. Zwischen 18,5 und 20 bietet die App Halten an, nicht Abnehmen. Das Zielgewicht darf weiter bis 18,5 reichen.
+5. Einmalige Abfrage vor dem Start: nicht in Schwangerschaft oder Stillzeit; bei Diabetes mit Medikamenten, Herz- oder Nierenkrankheit, nach Operationen oder über 65 erst ärztlich abklären. Bei „trifft zu“ kein Abnehmen, sondern Halten mit Hinweis. Der ärztliche Rat steht außerdem dauerhaft auf der Ziel-Seite.
+6. Warnzeichen ohne Lob. Liegen in einer Woche an drei vollständig erfassten Tagen die Einträge unter der Untergrenze, kommt ein ruhiger Hinweis mit den Hilfe-Adressen und dem Angebot, auf Halten zu gehen. Nie Grün, Haken, Serie oder Abzeichen für Tage unter dem Ziel. Etappen nur für Zwischengewichte bis zum Ziel, nie darunter.
+7. Niedriger BMI und Wunsch abzunehmen. Laut Konzept wird die Wahl zu „Halten“; im Code ist Halten im Schutzfall aber gar nicht vorgesehen (`allowsMaintainPhase`). Zu klären und zu belegen: Wer mit BMI unter 17,5 oder Essstörungs-Angabe „Abnehmen“ wählt, bekommt die Schutz-Ansicht ohne Zielzahlen und die Hilfe-Adressen, kein Halte-Ziel auf niedrigem Gewicht.
+8. Bilder des Abnehm-Modus: Heute (im Ziel, deutlich darüber, deutlich darunter), Tagebuch, Fortschritt, Wochen-Abgleich, Ziel-Seite, Foto-Ergebnis. Über dem Ziel kein Rot und kein Vorwurf, unter dem Ziel kein Lob.
+
+Weitere Punkte:
+- Untergrenze zusätzlich mit fester Zahl absichern: nie unter 1.200 kcal bei Frauen und 1.500 kcal bei Männern. Ändert selten etwas, schließt aber Rechenfälle aus.
+- Foto-Ergebnis: Die Absicherung K gilt auch hier. Zu hoch geschätzte Portionen führen beim Abnehmen dazu, dass jemand zu wenig isst.
+- Messlatte: neue Pflichtpunkte für das Ziel Abnehmen nötig (Ende am Ziel, zu schnelle Abnahme, Start-Abfrage, Warnzeichen, Schutz-Matrix über alle Ausgaben). G-14 um diese Fälle erweitern. Der Vergleich mit den Marktführern muss für Abnehmen neu gemacht werden, das ist ein anderer und dichterer Markt.
+- Apple: Abnehm-Apps sind zulässig. Berührt sind die Angaben zur Altersfreigabe (Gesundheitsthemen), die Regel gegen Gesundheitsschäden und ungenaue Gesundheitswerte (keine Heil- und Erfolgsversprechen, keine „X kg in Y Wochen“ im Store), und die Health-Freigaben. Store-Texte und Bilder brauchen dieselbe Prüfung wie die App-Texte.
+- Recht: Mit Abnehmen steigt das Haftungsrisiko. Die vom Inhaber auf später gelegte Rechtsprüfung sollte für diesen Teil vor dem Einschalten stattfinden. Das ist seine Entscheidung und gehört in die Entscheidungs-Liste.
