@@ -594,3 +594,10 @@ Frage: Ziele (Körperumbau), neun Zusatz-Funktionen, USA. Ergebnis `docs/qualita
 - Nicht übernommen: „Umfang kürzen“ (Inhaber hat am 3.12. vollen Umfang bis zum Start entschieden) und Umbenennen
   von „aufbauen“ in „zunehmen“ (bleibt offen, kommt in die Text-Durchsicht).
 - Kosten-Buch: 8,35 € + 0,23 € = rund 8,60 € von 15 €.
+
+### 3.12. 19:15 UTC · Gegenlesen Lauf 30 (Astra, 0,11 $)
+
+Methode des Branchenreports (Strang „Erfolgreiche US-Apps für Europa finden“), im Auftrag des Inhabers laut Strang.
+Ergebnis `docs/qualitaet/gegenlesen/branchenreport-methode-1.md`, Kopie für den Strang unter
+`/mnt/project-files/branchenreport/astra-urteil.md`. Auswertung liegt beim Strang. Läuft über den OpenAI-Deckel
+(50 € im Monat), nicht über das GainPlate-Kosten-Buch.
