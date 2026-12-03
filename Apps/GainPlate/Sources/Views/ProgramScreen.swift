@@ -314,6 +314,14 @@ struct ProgramScreen: View {
                     proteinRow(day: day, macros: macros)
                     Divider()
                     ratioRow(share: share, maxShare: maxShare, macros: macros, weight: weight)
+                    // Paket P8 (Nr. 45): Vorlagen setzen nur den Regler „Kohlenhydrate zu Fett“; nie im Schutzfall.
+                    if DietPreset.isOffered(plan: plan) {
+                        Divider()
+                        DietPresetRow(share: share, maxShare: maxShare) { preset in
+                            editDay { target in target.carbShare = preset.share(limitedTo: maxShare) }
+                            Haptics.tick()
+                        }
+                    }
                 }
                 .disabled(locked)
                 .opacity(locked ? 0.5 : 1)

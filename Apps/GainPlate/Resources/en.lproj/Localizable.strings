@@ -3624,4 +3624,17 @@
 "p8.health.done" = "Weigh-ins taken over: %d";
 "p8.health.none" = "No weigh-ins taken over. Maybe Apple Health has none yet, or access is not allowed. You can change this under Plan › App and data › Apple Health.";
 "p8.health.continue" = "Continue to my plan";
+"p8.preset.title" = "Presets";
+"p8.preset.balanced" = "Balanced";
+"p8.preset.balanced.d" = "Close to the default split: more carbs than fat.";
+"p8.preset.lowerCarb" = "Lower carb";
+"p8.preset.lowerCarb.d" = "More fat, fewer carbs, for example if you want to eat less bread, rice and pasta.";
+"p8.preset.lowFat" = "Lower fat";
+"p8.preset.lowFat.d" = "More carbs, less fat. Fat stays at least 0.6 g per kg of body weight.";
+"p8.preset.keto" = "Keto";
+"p8.preset.keto.d" = "Very few carbs, a lot of fat. How many grams that is for you is shown above at the slider. If you have a medical condition or take medication, discuss this with your doctor first.";
+"p8.preset.split" = "%1$@ : %2$@";
+"p8.preset.limited" = "On this day the carb share is a little smaller so that fat stays at least 0.6 g per kg.";
+"p8.preset.note" = "Presets only set the ratio of carbs to fat after protein; you can keep adjusting freely afterwards. They are not a diet recommendation. For your weight, the total of calories matters most.";
+"p8.preset.a11y" = "%1$@, carbs %2$@, fat %3$@ out of 100";
 /* Paket P8 Ende */

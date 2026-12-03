@@ -3624,4 +3624,17 @@
 "p8.health.done" = "Übernommene Wiegungen: %d";
 "p8.health.none" = "Keine Wiegungen übernommen. Vielleicht gibt es in Apple Health noch keine, oder der Zugriff ist nicht erlaubt. Ändern kannst du das unter Plan › App und Daten › Apple Health.";
 "p8.health.continue" = "Weiter zum Plan";
+"p8.preset.title" = "Vorlagen";
+"p8.preset.balanced" = "Ausgewogen";
+"p8.preset.balanced.d" = "Etwa wie die Aufteilung ab Werk: mehr Kohlenhydrate als Fett.";
+"p8.preset.lowerCarb" = "Weniger Kohlenhydrate";
+"p8.preset.lowerCarb.d" = "Mehr Fett, weniger Kohlenhydrate, etwa wenn du weniger Brot, Reis und Nudeln essen möchtest.";
+"p8.preset.lowFat" = "Weniger Fett";
+"p8.preset.lowFat.d" = "Mehr Kohlenhydrate, weniger Fett. Fett bleibt mindestens bei 0,6 g je kg Körpergewicht.";
+"p8.preset.keto" = "Keto";
+"p8.preset.keto.d" = "Sehr wenig Kohlenhydrate, sehr viel Fett. Wie viele Gramm das bei dir sind, steht oben am Regler. Bei Erkrankungen oder Medikamenten sprich das vorher mit deiner Ärztin oder deinem Arzt ab.";
+"p8.preset.split" = "%1$@ : %2$@";
+"p8.preset.limited" = "An diesem Tag ist der Anteil der Kohlenhydrate etwas kleiner, damit Fett bei mindestens 0,6 g je kg bleibt.";
+"p8.preset.note" = "Vorlagen setzen nur das Verhältnis von Kohlenhydraten zu Fett nach dem Eiweiß; danach kannst du frei weiter schieben. Sie sind keine Diät-Empfehlung. Für dein Gewicht zählt vor allem die Summe der Kalorien.";
+"p8.preset.a11y" = "%1$@, Kohlenhydrate %2$@, Fett %3$@ von 100";
 /* Paket P8 Ende */
