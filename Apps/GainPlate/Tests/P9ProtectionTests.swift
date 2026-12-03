@@ -562,45 +562,69 @@ final class P9ProtectionTests: XCTestCase {
         let erhalt = GoalModes.maintenanceKcal(plan: gain, currentKg: 80)
         let leeway = EffectProtection.leewayKcal(maintenanceKcal: erhalt)
         let plan = manual(gain, kcal: erhalt - 400)
-        XCTAssertLessThan(erhalt - 400, leeway)
+        XCTAssertLessThan(erhalt - 400, leeway, "Ausgang: mehr als 10 Prozent unter dem Verbrauch")
         // Freigegeben und „trifft nicht zu“: in den Grenzen des Abnehmens, bleibt.
         XCTAssertTrue(EffectProtection.allowsHandDeficit(plan: plan, currentKg: 80, healthAnswer: LoseHealthCheck.none,
-                                                         released: true))
-        XCTAssertNil(EffectProtection.handAdjusted(plan, currentKg: 80, healthAnswer: LoseHealthCheck.none, released: true))
+                                                         released: true),
+                      "freigegeben, Antwort „trifft nicht zu“: Minus erlaubt")
+        XCTAssertNil(EffectProtection.handAdjusted(plan, currentKg: 80, healthAnswer: LoseHealthCheck.none, released: true),
+                     "freigegeben, Antwort „trifft nicht zu“: in den Grenzen des Abnehmens, keine Anhebung")
         // Ohne Freigabe nie, auch mit Antwort.
         XCTAssertFalse(EffectProtection.allowsHandDeficit(plan: plan, currentKg: 80, healthAnswer: LoseHealthCheck.none,
-                                                          released: false))
+                                                          released: false),
+                       "ohne Freigabe nie ein Minus über den Spielraum hinaus")
         // Nicht beantwortet oder „trifft zu“: auf den Spielraum, mit Grund.
         for answer in [nil, LoseHealthCheck.applies] as [String?] {
-            XCTAssertFalse(EffectProtection.allowsHandDeficit(plan: plan, currentKg: 80, healthAnswer: answer, released: true))
-            let raised = try XCTUnwrap(EffectProtection.handAdjusted(plan, currentKg: 80, healthAnswer: answer, released: true))
-            XCTAssertEqual(raised.reason, .handHealth)
-            for day in try XCTUnwrap(raised.plan.dayTargets) { XCTAssertGreaterThanOrEqual(day.kcal, leeway - 0.5) }
+            let name = answer ?? "keine Antwort"
+            XCTAssertFalse(EffectProtection.allowsHandDeficit(plan: plan, currentKg: 80, healthAnswer: answer, released: true),
+                           "\(name): Minus nicht erlaubt")
+            let raised = try XCTUnwrap(EffectProtection.handAdjusted(plan, currentKg: 80, healthAnswer: answer, released: true),
+                                       "\(name): Ziel wird angehoben")
+            XCTAssertEqual(raised.reason, .handHealth, "\(name): Grund Gesundheitsfrage")
+            for day in try XCTUnwrap(raised.plan.dayTargets, "\(name): Tagesziele") {
+                XCTAssertGreaterThanOrEqual(day.kcal, leeway - 0.5, "\(name): angehoben bis an den Spielraum")
+            }
             XCTAssertGreaterThanOrEqual(EffectProtection.lowestHandKcal(plan: plan, currentKg: 80, maintenanceKcal: erhalt,
-                                                                        healthAnswer: answer, released: true), leeway - 0.5)
+                                                                        healthAnswer: answer, released: true), leeway - 0.5,
+                                        "\(name): Untergrenze des Reglers am Spielraum")
         }
-        // Über der Altersgrenze des Abnehmens: ebenso.
-        var older = plan
-        older.age = LoseRules.maxAge + 1
+        // Über der Altersgrenze des Abnehmens: ebenso. Mit dem Alter sinkt der Verbrauch, darum hier mehr als 10 Prozent
+        // unter dem Verbrauch der älteren Person (sonst läge das Ziel im Spielraum und bliebe zu Recht).
+        var olderBase = gain
+        olderBase.age = LoseRules.maxAge + 1
+        let erhaltOlder = GoalModes.maintenanceKcal(plan: olderBase, currentKg: 80)
+        let leewayOlder = EffectProtection.leewayKcal(maintenanceKcal: erhaltOlder)
+        let older = manual(olderBase, kcal: (erhaltOlder * 0.85).rounded())
+        XCTAssertTrue(EffectProtection.handDeficit(older, currentKg: 80), "über 65: Ausgang mehr als 10 Prozent darunter")
+        XCTAssertFalse(EffectProtection.allowsHandDeficit(plan: older, currentKg: 80, healthAnswer: LoseHealthCheck.none,
+                                                          released: true),
+                       "über 65: Minus nicht erlaubt")
         let aged = try XCTUnwrap(EffectProtection.handAdjusted(older, currentKg: 80, healthAnswer: LoseHealthCheck.none,
-                                                               released: true))
-        XCTAssertEqual(aged.reason, .handHealth)
-        for day in try XCTUnwrap(aged.plan.dayTargets) { XCTAssertGreaterThanOrEqual(day.kcal, leeway - 0.5) }
+                                                               released: true),
+                                 "über 65: Ziel wird angehoben")
+        XCTAssertEqual(aged.reason, .handHealth, "über 65: Grund Gesundheitsfrage oder Alter")
+        for day in try XCTUnwrap(aged.plan.dayTargets, "über 65: Tagesziele") {
+            XCTAssertGreaterThanOrEqual(day.kcal, leewayOlder - 0.5, "über 65: angehoben bis an den Spielraum")
+        }
         // Schutzfall: nie unter dem Verbrauch, auch nicht im Eingabebereich, mit und ohne Freigabe.
         var protected = plan
         protected.edCaution = true
         for released in [false, true] {
+            let name = released ? "Schutzfall, freigegeben" : "Schutzfall, nicht freigegeben"
             let safe = try XCTUnwrap(EffectProtection.handAdjusted(protected, currentKg: 80, healthAnswer: LoseHealthCheck.none,
-                                                                   released: released))
-            XCTAssertEqual(safe.reason, .handProtected)
-            for day in try XCTUnwrap(safe.plan.dayTargets) { XCTAssertGreaterThanOrEqual(day.kcal, erhalt - 0.5) }
+                                                                   released: released),
+                                     "\(name): Ziel wird angehoben")
+            XCTAssertEqual(safe.reason, .handProtected, "\(name): Grund Schutzfall")
+            for day in try XCTUnwrap(safe.plan.dayTargets, "\(name): Tagesziele") {
+                XCTAssertGreaterThanOrEqual(day.kcal, erhalt - 0.5, "\(name): auf den Verbrauch")
+            }
             XCTAssertGreaterThanOrEqual(EffectProtection.manualKcalRange(plan: protected, dayKcal: erhalt - 400, currentKg: 80,
                                                                          healthAnswer: LoseHealthCheck.none,
                                                                          released: released).lowerBound,
-                                        erhalt - 0.5)
+                                        erhalt - 0.5, "\(name): Regler nie unter dem Verbrauch")
         }
         for reason in [SafetyNotice.Reason.handHealth, .handProtected] {
-            XCTAssertNotEqual(T(SafetyNotice.textKey(reason)), SafetyNotice.textKey(reason))
+            XCTAssertNotEqual(T(SafetyNotice.textKey(reason)), SafetyNotice.textKey(reason), "Text für \(reason) fehlt")
         }
     }
 
