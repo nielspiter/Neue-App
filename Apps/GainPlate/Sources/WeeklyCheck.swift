@@ -50,6 +50,9 @@ struct WeeklyCheck: Equatable {
     /// Abnehmen (Prüfer 3.12.2026, Auflage 2): gemessene Abnahme schneller als 1 % des Körpergewichts je Woche über
     /// mindestens zwei Wochen. Der Abgleich schlägt dann nie „weniger“ vor und nennt ärztlichen Rat.
     var fastLoss: Bool = false
+    /// Schutzregel (Prüfer 3.12.2026): bei zu schneller Abnahme hebt GainPlate das Ziel um so viel selbst an, ohne Knopf
+    /// (`LoseRules.fastLossRaised`). 0, wenn nicht zu schnell oder im Schutzfall.
+    var safetyRaiseKcal: Double = 0
 
     var suggestsChange: Bool { kind == .raise || kind == .lower }
 
@@ -125,6 +128,7 @@ struct WeeklyCheck: Equatable {
         let floor = KcalFloor.kcal(plan: plan, currentKg: last.kg)
         let target = max(plan.kcalTarget + delta, floor)
         delta = target - plan.kcalTarget
+        let safetyRaise: Double = fastLoss && Protection.allowsGoalSuggestion(plan: plan) ? max(delta - anticipated, 0) : 0
         var kind: Kind = delta > 0 ? .raise : delta < 0 ? .lower : .keep
 
         // Tagebuch im selben Zeitraum: Ohne genug eingetragene Tage weiß die App nicht, was gegessen wurde.
@@ -172,7 +176,7 @@ struct WeeklyCheck: Equatable {
                            newTarget: plan.kcalTarget + delta, oldTarget: plan.kcalTarget,
                            periodStart: first.date, periodEnd: now, periodDays: periodDays,
                            weighIns: recent.count, loggedDays: loggedDays, neededLoggedDays: needed,
-                           anticipatedKcal: shownAnticipation, fastLoss: fastLoss)
+                           anticipatedKcal: shownAnticipation, fastLoss: fastLoss, safetyRaiseKcal: safetyRaise)
     }
 
     /// Kalendertage mit mindestens einem Eintrag zwischen `start` und `end`, ohne die Tage in `excluding`

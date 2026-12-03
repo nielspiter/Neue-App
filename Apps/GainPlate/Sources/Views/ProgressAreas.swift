@@ -688,7 +688,17 @@ struct WeeklyCheckCard: View {
                 Text(T("weekly.actual", signed(check.actualPerWeek), signed(check.plannedPerWeek)))
                     .font(GPText.body.font)
                     .fixedSize(horizontal: false, vertical: true)
-                if checkSettings.isDue(lastHandled: weeklyHandled) || checkEarly {
+                if let note = FastLossRaiseNote.recent(plan: planStore.plan) {
+                    // Zu schnelle Abnahme: GainPlate hat selbst angehoben (Schutzregel), kein Knopf zum Überspringen.
+                    Label(T("all1.weekly.fastLoss"), systemImage: "stethoscope")
+                        .font(GPText.body.font)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(T("all1.weekly.raised", note.deltaKcal.whole, note.newTarget.whole))
+                        .font(GPText.section.font)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(T("all1.weekly.raised.change")).font(GPText.caption.font).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else if checkSettings.isDue(lastHandled: weeklyHandled) || checkEarly {
                     // Der Vorschlag, der das Ziel anpasst, gehört zu Premium. Die Woche selbst bleibt gratis.
                     if (check.kind == .raise || check.kind == .lower) && !PremiumGate.hasAccess(core) {
                         weeklyPremiumLine(check)

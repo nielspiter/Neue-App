@@ -3404,7 +3404,7 @@
 "all1.goal.capped" = "Das Zielgewicht wurde auf BMI 18,5 begrenzt, damit Abnehmen gesund bleibt.";
 
 /* Alle drei Ziele (3.12.2026) */
-"all1.weekly.fastLoss" = "Du nimmst gerade schneller ab als 1 % deines Gewichts pro Woche. Darum schlägt GainPlate mehr vor. Sprich bitte mit deiner Ärztin oder deinem Arzt, wenn das so bleibt.";
+"all1.weekly.fastLoss" = "Du nimmst gerade schneller ab als 1 % deines Gewichts pro Woche. Darum hebt GainPlate dein Tagesziel an. Sprich bitte mit deiner Ärztin oder deinem Arzt, wenn das so bleibt.";
 "all1.q.health.title" = "Trifft etwas davon auf dich zu?";
 "all1.q.health.sub" = "Schwangerschaft oder Stillzeit, Diabetes mit Medikamenten, eine Herz- oder Nierenerkrankung, eine Operation in den letzten Wochen.";
 "all1.q.health.none" = "Nichts davon";
@@ -3494,3 +3494,7 @@
 "step.leansoyoat.1" = "Sojajoghurt in eine Schale geben.";
 "step.leansoyoat.2" = "Beeren darauf verteilen (TK-Beeren vorher kurz antauen lassen).";
 "step.leansoyoat.3" = "Haferflocken darüberstreuen.";
+
+/* Alle drei Ziele (3.12.2026) */
+"all1.weekly.raised" = "Darum hat GainPlate dein Tagesziel um %1$@ kcal auf %2$@ kcal angehoben.";
+"all1.weekly.raised.change" = "Das ist eine Schutzregel beim Abnehmen. Ziel und Tempo kannst du jederzeit im Plan ansehen und ändern.";

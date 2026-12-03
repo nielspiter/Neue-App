@@ -3404,7 +3404,7 @@
 "all1.goal.capped" = "The goal weight was limited to BMI 18.5 so that losing weight stays healthy.";
 
 /* Alle drei Ziele (3.12.2026) */
-"all1.weekly.fastLoss" = "You're currently losing faster than 1% of your weight per week. That's why GainPlate suggests more. Please talk to your doctor if this continues.";
+"all1.weekly.fastLoss" = "You're currently losing faster than 1% of your weight per week. That's why GainPlate raises your daily target. Please talk to your doctor if this continues.";
 "all1.q.health.title" = "Does any of this apply to you?";
 "all1.q.health.sub" = "Pregnancy or breastfeeding, diabetes with medication, a heart or kidney condition, surgery in the last few weeks.";
 "all1.q.health.none" = "None of this";
@@ -3494,3 +3494,7 @@
 "step.leansoyoat.1" = "Put the soy yoghurt in a bowl.";
 "step.leansoyoat.2" = "Spread the berries on top (let frozen berries thaw briefly first).";
 "step.leansoyoat.3" = "Sprinkle the oats over.";
+
+/* Alle drei Ziele (3.12.2026) */
+"all1.weekly.raised" = "That's why GainPlate has raised your daily target by %1$@ kcal to %2$@ kcal.";
+"all1.weekly.raised.change" = "This is a safety rule while losing weight. You can view and change your goal and pace in Plan at any time.";
