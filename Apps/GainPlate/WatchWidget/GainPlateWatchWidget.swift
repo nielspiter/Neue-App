@@ -98,7 +98,7 @@ struct WatchComplicationView: View {
             }
         } else {
             switch family {
-            case .accessoryInline: Text("GainPlate")
+            case .accessoryInline: Text((Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String) ?? "GainPlate")
             default:
                 ZStack {
                     AccessoryWidgetBackground()

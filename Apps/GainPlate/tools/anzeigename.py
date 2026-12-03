@@ -31,6 +31,8 @@ def main() -> None:
     yml = root / "project.yml"
     text = yml.read_text(encoding="utf-8")
     out = re.sub(r"(CFBundleDisplayName:\s*)" + OLD + r"\b", lambda m: m.group(1) + new, text)
+    # Erklärtexte für Kamera und Health in project.yml (UsageDescription) und die Dateiart der Sicherung.
+    out = re.sub(r'((?:UsageDescription|UTTypeDescription):\s*"?)' + OLD, lambda m: m.group(1) + new, out)
     if out != text:
         yml.write_text(out, encoding="utf-8")
         changed += 1

@@ -309,4 +309,25 @@ final class AllGoalsTests: XCTestCase {
             XCTAssertFalse(T(key).contains("medical support"), key)
         }
     }
+
+    /// „Was passt heute noch?“: leichte, eiweißreiche Ideen, nie über dem Rest, Ausschlüsse beachtet.
+    func testWhatStillFitsUsesLightIdeasOnly() {
+        for remaining in stride(from: 80.0, through: 400, by: 20) {
+            let list = FillUpFood.budgetRanked(remainingKcal: remaining)
+            XCTAssertTrue(list.allSatisfy { $0.kcal <= remaining }, "\(remaining)")
+            XCTAssertTrue(list.allSatisfy { $0.protein / $0.kcal >= 0.05 })
+            XCTAssertTrue(list.allSatisfy { $0.id.hasPrefix("light.") })
+        }
+        XCTAssertTrue(FillUpFood.budgetRanked(remainingKcal: 60).isEmpty)
+        let plant = FillUpFood.budgetRanked(remainingKcal: 300, excluding: [.dairy, .eggs, .fish, .meat])
+        XCTAssertEqual(Set(plant.map(\.id)), ["light.edamame", "light.soyyoghurt"])
+        XCTAssertNotNil(FillUpFood.find("light.tuna"))
+        XCTAssertNotNil(FillUpFood.find("shake"))
+        let ideas = TodayIdeas.pick(own: [], list: FillUpFood.budgetRanked(remainingKcal: 200), remainingKcal: 200,
+                                    withinBudget: true)
+        XCTAssertFalse(ideas.isEmpty)
+        XCTAssertTrue(ideas.allSatisfy { $0.kcal <= 200 })
+        for food in FillUpFood.light { XCTAssertNotEqual(food.name, food.id, food.id) }
+        XCTAssertNotEqual(T("all1.ideas.fits"), "all1.ideas.fits")
+    }
 }

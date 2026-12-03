@@ -290,6 +290,7 @@ final class RobustnessTests: XCTestCase {
             ctx.insert(PlannedMeal(values: MealValues(meal), date: day))
             ctx.insert(ReplacedMeal(meal: meal, summaryID: nil, at: day))
             ctx.insert(ProductCorrection(barcode: "4000000000000", per100: Nutrients(kcal: 100, protein: 5, carbs: 10, fat: 2)))
+            ctx.insert(ExerciseEntry(date: day, kind: .walking, minutes: 30, intensity: .moderate, kcal: 120))
             try ctx.save()
         }
 
@@ -297,7 +298,7 @@ final class RobustnessTests: XCTestCase {
         let second = try ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema, url: url)])
         containers.append(second)
         let ctx = ModelContext(second)
-        XCTAssertEqual(GainPlateStore.modelTypes.count, 12,
+        XCTAssertEqual(GainPlateStore.modelTypes.count, 13,
                        "Neue Art: hier einfügen und prüfen, dass alle Felder Grundwerte haben (sonst verliert ein Update Daten)")
         var stored = 0
         for type in GainPlateStore.modelTypes {

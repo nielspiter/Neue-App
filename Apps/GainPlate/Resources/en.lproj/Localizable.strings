@@ -1127,7 +1127,7 @@
 "insight.about.weightTrend.title" = "What is the weight trend?";
 "insight.about.weightTrend" = "Scale weight moves from day to day, often by a kilo: water, salt, time of day, digestion. The weight trend smooths out these swings and shows the change behind them. The dots are your weigh-ins, the line is the trend. Weighing a few times a week at the same time of day is enough for a calm trend.";
 "insight.about.energyBalance.title" = "What is energy balance?";
-"insight.about.energyBalance" = "It compares what you logged with your estimated expenditure or with your daily goal. Gaining weight takes a small surplus on average. Only days with entries count: days without entries and days marked incomplete do not, and today only from tomorrow. If the difference is within the uncertainty, it says “Balanced”.";
+"insight.about.energyBalance" = "It compares what you logged with your estimated expenditure or with your daily goal. Building takes a small surplus on average, holding about balance, losing a small deficit. Only days with entries count: days without entries and days marked incomplete do not, and today only from tomorrow. If the difference is within the uncertainty, it says “Balanced”.";
 "insight.about.goalProgress.title" = "What is goal progress?";
 "insight.about.goalProgress" = "How much of the way from your start weight to your goal weight you have covered. It uses the weight trend, not a single weigh-in, and is roughly rounded because the trend moves too.";
 "insight.about.kcal.title" = "About calories";
@@ -1135,7 +1135,7 @@
 "insight.about.protein.title" = "About protein";
 "insight.about.protein" = "Protein provides the building blocks for muscle. According to studies, people building muscle usually eat about 1.6 to 2.2 g per kg of body weight a day, spread over several meals. Good sources are dairy, eggs, meat, fish, legumes and tofu.";
 "insight.about.carbs.title" = "About carbs";
-"insight.about.carbs" = "Carbohydrates are the main fuel for training and daily life. When gaining, they often make up most of the calories: rice, pasta, bread, oats, potatoes and fruit. Values from photo estimates are rougher than values from a package.";
+"insight.about.carbs" = "Carbohydrates are the main fuel for training and daily life. They often make up most of the calories: rice, pasta, bread, oats, potatoes and fruit. Values from photo estimates are rougher than values from a package.";
 "insight.about.fat.title" = "About fat";
 "insight.about.fat" = "Fat packs a lot of energy into little volume: about 9 kcal per gram instead of 4 for protein and carbs. That helps when big portions are hard (nuts, oil, cheese, avocado). A photo barely shows oil from the pan, so these values are often rough.";
 "insight.range.value" = "%1$@–%2$@";
@@ -2007,7 +2007,7 @@
 "g27.move.day" = "To this day";
 "g27.move.timeHint" = "Eaten food never lands in the future. Plan later days ahead in the diary.";
 "g29.title" = "Phase and lock";
-"g29.row" = "Keep building, hold your weight or define briefly, and whether the check-in may change your targets.";
+"g29.row" = "Your phase and whether the check-in may change your targets.";
 "g29.purpose" = "Choose your phase and whether the weekly check-in may change your targets.";
 "g29.phase.title" = "Your phase";
 "g29.phase.now.gain" = "Now: building, with a surplus for your pace.";
@@ -2284,8 +2284,8 @@
 "plan3.page.program.d" = "Who sets the numbers: guided, together or yourself.";
 "plan3.page.training" = "Training days";
 "plan3.page.training.d" = "More on training days, on top.";
-"plan3.page.goalMode" = "Build, maintain, define, lock";
-"plan3.page.goalMode.d" = "Keep building, maintain, define briefly or lock an agreed goal.";
+"plan3.page.goalMode" = "Phase and lock";
+"plan3.page.goalMode.d" = "Choose your phase or lock an agreed goal.";
 "plan3.page.goalHistory" = "Goal history";
 "plan3.page.goalHistory.d" = "All earlier goals with dates.";
 "plan3.page.goalFine" = "Goal fine-tuning";
@@ -2888,7 +2888,7 @@
 "pay5.f.weekPlan.ex" = "Monday oats with skyr, Tuesday rice with salmon. The shopping list adds up all amounts for the week.";
 "pay5.f.weeklyAdjust" = "Adjust the goal to the scale";
 "pay5.f.weeklyAdjust.d" = "The weekly check compares scale and food and suggests a new daily goal.";
-"pay5.f.weeklyAdjust.ex" = "The scale shows more gain than planned: the suggestion lowers your daily goal by 150 kcal. You decide whether to accept it.";
+"pay5.f.weeklyAdjust.ex" = "The scale shows a different change than planned: the suggestion adjusts your daily goal by 150 kcal. You decide whether to accept it.";
 "pay5.f.deepInsights" = "In-depth analyses";
 "pay5.f.deepInsights.d" = "Trends of single nutrients over weeks and months.";
 "pay5.f.deepInsights.ex" = "Average protein over the last 30 days, with the days above and below your goal.";
@@ -3498,3 +3498,134 @@
 /* Alle drei Ziele (3.12.2026) */
 "all1.weekly.raised" = "That's why GainPlate has raised your daily target by %1$@ kcal to %2$@ kcal.";
 "all1.weekly.raised.change" = "This is a safety rule while losing weight. You can view and change your goal and pace in Plan at any time.";
+
+/* Alle drei Ziele (3.12.2026) */
+"all1.ideas.fits" = "What still fits today?";
+"light.skyr" = "Plain skyr (150 g)";
+"light.quark" = "Low-fat quark with berries";
+"light.cottage" = "Cottage cheese (200 g)";
+"light.eggs" = "Two boiled eggs";
+"light.tuna" = "Tuna with cucumber";
+"light.chicken" = "Sliced chicken breast with cucumber";
+"light.edamame" = "Edamame (150 g)";
+"light.soyyoghurt" = "Soy yoghurt with berries";
+
+/* Paket P1 Anfang (neue Texte nur zwischen diesen Zeilen) */
+"p1.photo.extra1" = "Another photo?";
+"p1.photo.extra1.hint" = "Optional: the same meal, e.g. the package or another side of the plate.";
+"p1.photo.extra2" = "Another photo?";
+"p1.photo.extra2.hint" = "Optional: e.g. the sauce, the drink or the label.";
+"p1.photo.extra3" = "Last photo?";
+"p1.photo.extra3.hint" = "Optional: one more part of the same meal. Then analyze.";
+"p1.grams.title" = "Change amount";
+"p1.grams.message" = "How many grams was it? Calories and nutrients of this item change in proportion. 0 removes the item.";
+"p1.grams.placeholder" = "Grams";
+"p1.grams.save" = "Apply";
+"p1.grams.reset" = "As estimated";
+"p1.grams.a11y" = "Change amount of %@, now %@ g";
+"p1.unit.title" = "Household measures";
+"p1.unit.footer" = "Approximations: 1 tbsp about 15 g, 1 tsp about 5 g, 1 cup about 240 ml, 1 glass about 200 ml (1 ml counts as 1 g). Weighing is more exact. The gram amount is logged. Press and hold to pin a unit.";
+"p1.unit.count" = "Count";
+"p1.unit.pieceWeight" = "1 piece weighs";
+"p1.unit.pieceMissing" = "Enter how much one piece weighs. The app remembers it for this food.";
+"p1.unit.result" = "That is about %@ %@.";
+"p1.unit.more" = "More";
+"p1.unit.less" = "Less";
+"p1.unit.pin" = "Pin";
+"p1.unit.serving" = "Serving";
+"p1.unit.piece" = "Piece";
+"p1.unit.tablespoon" = "tbsp";
+"p1.unit.teaspoon" = "tsp";
+"p1.unit.cup" = "Cup";
+"p1.unit.glass" = "Glass";
+"p1.macro.title" = "By nutrient";
+"p1.macro.pick" = "Nutrient";
+"p1.macro.want" = "I want";
+"p1.macro.result" = "You need about %@ %@ for that.";
+"p1.macro.none" = "This food has none of it, or the amount would be too large.";
+"p1.macro.footer" = "For example 30 g protein: the app works out the amount from the values per 100 g and fills it in above.";
+"p1.macro.protein" = "Protein";
+"p1.macro.carbs" = "Carbs";
+"p1.macro.fat" = "Fat";
+"p1.macro.kcal" = "kcal";
+"p1.fav.add" = "Save this amount as a favorite";
+"p1.fav.saved" = "Saved: %@";
+"p1.fav.footer" = "The same dish can be a favorite more than once, once per amount. The amount is part of the name.";
+"p1.set.flow" = "Flow";
+"p1.set.flow.d" = "“Plate first” collects everything on one plate in the log sheet and logs it together. The compact bar on Today shows icons only.";
+"p1.set.plateFirst" = "Collect on a plate first";
+"p1.set.bar" = "Entry bar";
+"p1.bar.full" = "With text";
+"p1.bar.compact" = "Compact";
+"p1.set.units" = "Household measures";
+"p1.set.units.d" = "These two units come first when you pick an amount, e.g. tbsp and cup.";
+"p1.set.unit1" = "First unit";
+"p1.set.unit2" = "Second unit";
+"p1.set.mic" = "Microphone button when describing";
+"p1.set.mic.d" = "Speech is turned into text on the iPhone, without the network. Only “Estimate” sends the text, like typed text. iPhones without on-device recognition do not show the button.";
+"p1.set.photos.h" = "Photo";
+"p1.set.photos" = "Several photos per meal";
+"p1.set.photos.d" = "After the plate photo you can take up to three more photos of the same meal, e.g. the package or the sauce. All photos then go to the AI service for the estimate. Off by default.";
+"p1.mic.start" = "Speak";
+"p1.mic.stop" = "Done";
+"p1.mic.hint" = "Turns your speech into text on the iPhone.";
+"p1.mic.listening" = "Listening. Tap “Done” when you are finished.";
+"p1.mic.denied" = "This needs permission for microphone and speech recognition. You can allow it in the iPhone Settings or just type.";
+"p1.mic.unavailable" = "Speech recognition is not ready right now. Please type the text.";
+/* Paket P1 Ende */
+/* Paket P2 Anfang (neue Texte nur zwischen diesen Zeilen) */
+/* Paket P2 Ende */
+/* Paket P3 Anfang (neue Texte nur zwischen diesen Zeilen) */
+/* Paket P3 Ende */
+/* Paket P4 Anfang (neue Texte nur zwischen diesen Zeilen) */
+"p4.kind.walking" = "Walking";
+"p4.kind.running" = "Running";
+"p4.kind.cycling" = "Cycling";
+"p4.kind.swimming" = "Swimming";
+"p4.kind.strength" = "Strength training";
+"p4.kind.yoga" = "Yoga and stretching";
+"p4.kind.workout" = "Workout and circuit";
+"p4.kind.other" = "Other";
+"p4.intensity.light" = "Light";
+"p4.intensity.moderate" = "Moderate";
+"p4.intensity.vigorous" = "Vigorous";
+"p4.ex.title" = "Exercise";
+"p4.ex.add" = "Log exercise";
+"p4.ex.row.minutes" = "%d min";
+"p4.ex.kcal" = "approx. %d kcal";
+"p4.ex.fromHealth" = "Apple Health";
+"p4.ex.delete" = "Delete";
+"p4.ex.footer" = "Exercise does not change your daily target. The kcal are only a guide (Compendium of Physical Activities, Ainsworth et al. 2011).";
+"p4.ex.footer.noNumbers" = "Exercise does not change your daily target.";
+"p4.ex.sheet.title" = "Log exercise";
+"p4.ex.kind" = "Type";
+"p4.ex.duration" = "Duration";
+"p4.ex.minutesValue" = "%d minutes";
+"p4.ex.time" = "Time";
+"p4.ex.intensity" = "Intensity";
+"p4.ex.intensity.help" = "Light: you can talk easily. Moderate: you are a little out of breath. Vigorous: talking is hard.";
+"p4.ex.estimate" = "Estimated: approx. %d kcal";
+"p4.ex.estimate.note" = "Calculated as MET value × body weight × duration. Source of the MET values: Compendium of Physical Activities (Ainsworth et al., 2011). Real energy use differs from person to person. Your daily target stays the same.";
+"p4.ex.cancel" = "Cancel";
+"p4.ex.save" = "Save";
+"p4.rollover.title" = "Carry over to tomorrow";
+"p4.rollover.toggle" = "Carry over uneaten kcal";
+"p4.rollover.detail" = "If part of your daily target is left, it is added to the next day, at most %d kcal. A day above target takes nothing away from the next day.";
+"p4.rollover.rules" = "Only days that are well logged carry over. Off by default.";
+"p4.rollover.lose" = "There is no carry-over while losing weight.";
+"p4.rollover.today" = "Added today from yesterday: %d kcal";
+"p4.rollover.diary" = "Carried over from the day before: %d kcal (included in the daily target)";
+"p4.health.readWorkouts" = "Workouts";
+"p4.health.readWorkouts.d" = "Workouts from other apps and from Apple Watch appear in the diary under “Exercise”. They do not change your daily target.";
+"p4.health.readNutrition" = "Nutrition from other apps";
+"p4.health.readNutrition.d" = "Daily totals (kcal, protein, carbs, fat) from another app are added to the diary as a “day total”, only on days without your own entries. What this app writes to Health itself is not read back.";
+"p4.nutrition.entryName" = "From Apple Health";
+/* Paket P4 Ende */
+/* Paket P5 Anfang (neue Texte nur zwischen diesen Zeilen) */
+/* Paket P5 Ende */
+/* Paket P6 Anfang (neue Texte nur zwischen diesen Zeilen) */
+/* Paket P6 Ende */
+/* Paket P7 Anfang (neue Texte nur zwischen diesen Zeilen) */
+/* Paket P7 Ende */
+/* Paket P8 Anfang (neue Texte nur zwischen diesen Zeilen) */
+/* Paket P8 Ende */

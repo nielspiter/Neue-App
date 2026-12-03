@@ -182,6 +182,8 @@ struct AppDataScreen: View {
         // Alle Ziele (3.12.2026): Gesundheits-Abfrage vor dem Abnehmen.
         storedKeys += [LoseHealthCheck.storageKey, LoseEndedNotice.storageKey, FastLossRaiseNote.storageKey]
         storedKeys += HelpTips.resettableKeys
+        // Paket P1: Einstellungen fürs Eintragen und gemerkte Stückgewichte.
+        storedKeys += EntryPrefs.allKeys + [PieceWeights.storageKey]
         storedKeys += DiaryPrefs.allLayoutKeys
         storedKeys += ProtectionDefaults.allKeys
         // F7–F9: Mahlzeitenplätze, Nährstoffziele mit Verlauf, angeheftete Nährstoffe, Wahl im Willkommen.
@@ -196,6 +198,8 @@ struct AppDataScreen: View {
         storedKeys += [DepthSetting.storageKey, DepthTestLog.modeKey, EstimateFeedback.storageKey]
         // Eigene Uhrzeiten und Pause der Erinnerungen.
         storedKeys += ReminderTimes.allKeys + [AppetiteTimes.storageKey, FoodDislikes.storageKey]
+        // Paket P4: Übertrag nicht gegessener kcal (Schalter und gespeicherte Überträge).
+        storedKeys += RolloverSettings.allKeys
         DepthTestLog.clear()
         RestoreNotice.clear()
         storedKeys.forEach { UserDefaults.standard.removeObject(forKey: $0) }

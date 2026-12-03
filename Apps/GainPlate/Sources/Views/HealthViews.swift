@@ -119,6 +119,9 @@ struct HealthSettingsView: View {
     @AppStorage(HealthSettings.readSteps) private var readSteps = false
     @AppStorage(HealthSettings.readWeight) private var readWeight = false
     @AppStorage(HealthSettings.readBodyFat) private var readBodyFat = false
+    // Paket P4: Trainings und Ernährung aus anderen Apps lesen (`HealthImport.swift`).
+    @AppStorage(HealthImportSettings.readWorkouts) private var readWorkouts = false
+    @AppStorage(HealthImportSettings.readNutrition) private var readNutrition = false
     @AppStorage(HealthSettings.writeNutrition) private var writeNutrition = false
     @AppStorage(HealthSettings.writeWeight) private var writeWeight = false
     @AppStorage(HealthSettings.lastSync) private var lastSync: Double = 0
@@ -138,6 +141,8 @@ struct HealthSettingsView: View {
                 toggle(T("bodyx.health.readSteps"), T("bodyx.health.readSteps.d"), "figure.walk", $readSteps)
                 toggle(T("bodyx.health.readWeight"), T("bodyx.health.readWeight.d"), "scalemass", $readWeight)
                 toggle(T("bodyx.health.readBodyFat"), T("bodyx.health.readBodyFat.d"), "percent", $readBodyFat)
+                toggle(T("p4.health.readWorkouts"), T("p4.health.readWorkouts.d"), "figure.run", $readWorkouts)
+                toggle(T("p4.health.readNutrition"), T("p4.health.readNutrition.d"), "fork.knife.circle", $readNutrition)
             } header: {
                 Text(T("bodyx.health.read"))
             } footer: {

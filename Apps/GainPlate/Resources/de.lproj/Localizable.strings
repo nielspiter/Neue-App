@@ -1127,7 +1127,7 @@
 "insight.about.weightTrend.title" = "Was ist der Gewichtstrend?";
 "insight.about.weightTrend" = "Das Gewicht auf der Waage schwankt von Tag zu Tag, oft um ein Kilo: Wasser, Salz, Uhrzeit, Verdauung. Der Gewichtstrend glättet diese Schwankungen und zeigt die Entwicklung dahinter. Die Punkte sind deine Wiegungen, die Linie ist der Trend. Für einen ruhigen Trend reicht es, mehrmals pro Woche zur gleichen Tageszeit zu wiegen.";
 "insight.about.energyBalance.title" = "Was ist die Energiebilanz?";
-"insight.about.energyBalance" = "Sie vergleicht, was du eingetragen hast, mit deinem geschätzten Energieverbrauch oder mit deinem Tagesziel. Zum Zunehmen braucht es im Schnitt einen kleinen Überschuss. Gezählt werden nur Tage mit Einträgen: Tage ohne Eintrag und als unvollständig markierte Tage zählen nicht, heute erst ab morgen. Liegt der Unterschied innerhalb der Unsicherheit, steht dort „Gleichgewicht“.";
+"insight.about.energyBalance" = "Sie vergleicht, was du eingetragen hast, mit deinem geschätzten Energieverbrauch oder mit deinem Tagesziel. Zum Aufbauen braucht es im Schnitt einen kleinen Überschuss, zum Halten etwa Gleichgewicht, zum Abnehmen ein kleines Minus. Gezählt werden nur Tage mit Einträgen: Tage ohne Eintrag und als unvollständig markierte Tage zählen nicht, heute erst ab morgen. Liegt der Unterschied innerhalb der Unsicherheit, steht dort „Gleichgewicht“.";
 "insight.about.goalProgress.title" = "Was ist der Zielfortschritt?";
 "insight.about.goalProgress" = "Wie viel deines Wegs vom Startgewicht zum Zielgewicht du schon geschafft hast. Gemessen wird am Gewichtstrend, nicht an einer einzelnen Wiegung, und der Wert ist grob gerundet, weil auch der Trend schwankt.";
 "insight.about.kcal.title" = "Über Kalorien";
@@ -1135,7 +1135,7 @@
 "insight.about.protein.title" = "Über Eiweiß";
 "insight.about.protein" = "Eiweiß liefert die Bausteine für Muskeln. Wer Muskeln aufbauen will, isst laut Studien meist etwa 1,6 bis 2,2 g pro kg Körpergewicht am Tag, verteilt auf mehrere Mahlzeiten. Gute Quellen sind Milchprodukte, Eier, Fleisch, Fisch, Hülsenfrüchte und Tofu.";
 "insight.about.carbs.title" = "Über Kohlenhydrate";
-"insight.about.carbs" = "Kohlenhydrate sind die wichtigste Energiequelle für Training und Alltag. Beim Zunehmen machen sie oft den größten Teil der Kalorien aus: Reis, Nudeln, Brot, Haferflocken, Kartoffeln und Obst. Werte aus Foto-Schätzungen sind gröber als Werte von der Packung.";
+"insight.about.carbs" = "Kohlenhydrate sind die wichtigste Energiequelle für Training und Alltag. Oft machen sie den größten Teil der Kalorien aus: Reis, Nudeln, Brot, Haferflocken, Kartoffeln und Obst. Werte aus Foto-Schätzungen sind gröber als Werte von der Packung.";
 "insight.about.fat.title" = "Über Fett";
 "insight.about.fat" = "Fett liefert viel Energie auf wenig Volumen: etwa 9 kcal pro Gramm statt 4 bei Eiweiß und Kohlenhydraten. Das hilft, wenn große Portionen schwerfallen (Nüsse, Öl, Käse, Avocado). Öl in der Pfanne sieht ein Foto schlecht, darum sind diese Werte oft grob.";
 "insight.range.value" = "%1$@–%2$@";
@@ -2007,7 +2007,7 @@
 "g27.move.day" = "Auf diesen Tag";
 "g27.move.timeHint" = "Gegessenes landet nie in der Zukunft. Spätere Tage planst du im Tagebuch vor.";
 "g29.title" = "Phase und Sperre";
-"g29.row" = "Weiter aufbauen, Gewicht halten oder kurz definieren, und ob der Abgleich deine Ziele ändern darf.";
+"g29.row" = "Deine Phase und ob der Abgleich deine Ziele ändern darf.";
 "g29.purpose" = "Hier legst du deine Phase fest und ob der Wochen-Abgleich deine Ziele ändern darf.";
 "g29.phase.title" = "Deine Phase";
 "g29.phase.now.gain" = "Gerade: aufbauen, mit Überschuss für dein Tempo.";
@@ -2284,8 +2284,8 @@
 "plan3.page.program.d" = "Wer die Zahlen festlegt: geführt, gemeinsam oder selbst.";
 "plan3.page.training" = "Trainingstage";
 "plan3.page.training.d" = "Mehr an Trainingstagen, oben drauf.";
-"plan3.page.goalMode" = "Aufbauen, halten, definieren, Sperre";
-"plan3.page.goalMode.d" = "Weiter aufbauen, halten, kurz definieren oder ein vereinbartes Ziel sperren.";
+"plan3.page.goalMode" = "Phase und Sperre";
+"plan3.page.goalMode.d" = "Deine Phase wählen oder ein vereinbartes Ziel sperren.";
 "plan3.page.goalHistory" = "Zielverlauf";
 "plan3.page.goalHistory.d" = "Alle früheren Ziele mit Datum.";
 "plan3.page.goalFine" = "Feineinstellungen zum Ziel";
@@ -2888,7 +2888,7 @@
 "pay5.f.weekPlan.ex" = "Montag Haferflocken mit Skyr, Dienstag Reis mit Lachs. Die Einkaufsliste rechnet alle Mengen der Woche zusammen.";
 "pay5.f.weeklyAdjust" = "Ziel an die Waage anpassen";
 "pay5.f.weeklyAdjust.d" = "Der Wochen-Abgleich vergleicht Waage und Essen und schlägt ein neues Tagesziel vor.";
-"pay5.f.weeklyAdjust.ex" = "Die Waage zeigt mehr Zunahme als geplant: Der Vorschlag senkt dein Tagesziel um 150 kcal. Du entscheidest, ob du ihn übernimmst.";
+"pay5.f.weeklyAdjust.ex" = "Die Waage zeigt eine andere Veränderung als geplant: Der Vorschlag passt dein Tagesziel um 150 kcal an. Du entscheidest, ob du ihn übernimmst.";
 "pay5.f.deepInsights" = "Tiefe Auswertungen";
 "pay5.f.deepInsights.d" = "Verläufe einzelner Nährwerte über Wochen und Monate.";
 "pay5.f.deepInsights.ex" = "Eiweiß im Schnitt der letzten 30 Tage, mit den Tagen über und unter deinem Ziel.";
@@ -3498,3 +3498,134 @@
 /* Alle drei Ziele (3.12.2026) */
 "all1.weekly.raised" = "Darum hat GainPlate dein Tagesziel um %1$@ kcal auf %2$@ kcal angehoben.";
 "all1.weekly.raised.change" = "Das ist eine Schutzregel beim Abnehmen. Ziel und Tempo kannst du jederzeit im Plan ansehen und ändern.";
+
+/* Alle drei Ziele (3.12.2026) */
+"all1.ideas.fits" = "Was passt heute noch?";
+"light.skyr" = "Skyr natur (150 g)";
+"light.quark" = "Magerquark mit Beeren";
+"light.cottage" = "Hüttenkäse (200 g)";
+"light.eggs" = "Zwei gekochte Eier";
+"light.tuna" = "Thunfisch mit Gurke";
+"light.chicken" = "Hähnchenbrust-Aufschnitt mit Gurke";
+"light.edamame" = "Edamame (150 g)";
+"light.soyyoghurt" = "Sojajoghurt mit Beeren";
+
+/* Paket P1 Anfang (neue Texte nur zwischen diesen Zeilen) */
+"p1.photo.extra1" = "Noch ein Foto?";
+"p1.photo.extra1.hint" = "Freiwillig: dieselbe Mahlzeit, z. B. die Packung oder eine andere Seite des Tellers.";
+"p1.photo.extra2" = "Noch ein Foto?";
+"p1.photo.extra2.hint" = "Freiwillig: z. B. die Soße, das Getränk oder das Etikett.";
+"p1.photo.extra3" = "Letztes Foto?";
+"p1.photo.extra3.hint" = "Freiwillig: noch etwas von derselben Mahlzeit. Danach auswerten.";
+"p1.grams.title" = "Menge ändern";
+"p1.grams.message" = "Wie viel Gramm waren es? Kalorien und Nährwerte dieser Zutat rechnen anteilig mit. 0 nimmt die Zutat heraus.";
+"p1.grams.placeholder" = "Gramm";
+"p1.grams.save" = "Übernehmen";
+"p1.grams.reset" = "Wie geschätzt";
+"p1.grams.a11y" = "Menge von %@ ändern, jetzt %@ g";
+"p1.unit.title" = "Haushaltsmaße";
+"p1.unit.footer" = "Näherungen: 1 EL etwa 15 g, 1 TL etwa 5 g, 1 Tasse etwa 240 ml, 1 Glas etwa 200 ml (1 ml zählt wie 1 g). Wiegen ist genauer. Eingetragen wird die Grammzahl. Gedrückt halten heftet eine Einheit an.";
+"p1.unit.count" = "Anzahl";
+"p1.unit.pieceWeight" = "1 Stück wiegt";
+"p1.unit.pieceMissing" = "Trag ein, wie viel ein Stück wiegt. Die App merkt es sich für dieses Lebensmittel.";
+"p1.unit.result" = "Das sind etwa %@ %@.";
+"p1.unit.more" = "Mehr";
+"p1.unit.less" = "Weniger";
+"p1.unit.pin" = "Anheften";
+"p1.unit.serving" = "Portion";
+"p1.unit.piece" = "Stück";
+"p1.unit.tablespoon" = "EL";
+"p1.unit.teaspoon" = "TL";
+"p1.unit.cup" = "Tasse";
+"p1.unit.glass" = "Glas";
+"p1.macro.title" = "Nach Nährwert";
+"p1.macro.pick" = "Nährwert";
+"p1.macro.want" = "Davon möchte ich";
+"p1.macro.result" = "Dafür brauchst du etwa %@ %@.";
+"p1.macro.none" = "Dieses Lebensmittel hat davon nichts, oder die Menge wäre zu groß.";
+"p1.macro.footer" = "Zum Beispiel 30 g Eiweiß: Die App rechnet die Menge aus den Werten je 100 g und setzt sie oben ein.";
+"p1.macro.protein" = "Eiweiß";
+"p1.macro.carbs" = "KH";
+"p1.macro.fat" = "Fett";
+"p1.macro.kcal" = "kcal";
+"p1.fav.add" = "Mit dieser Menge als Favorit merken";
+"p1.fav.saved" = "Gemerkt: %@";
+"p1.fav.footer" = "Dasselbe Gericht kann mehrmals Favorit sein, je Menge einmal. Die Menge steht im Namen.";
+"p1.set.flow" = "Ablauf";
+"p1.set.flow.d" = "„Erst auf den Teller“ sammelt im Blatt „Eintragen“ alles auf einem Teller und trägt es zusammen ein. Die schmale Leiste auf „Heute“ zeigt nur Symbole.";
+"p1.set.plateFirst" = "Erst auf den Teller sammeln";
+"p1.set.bar" = "Eingabeleiste";
+"p1.bar.full" = "Mit Text";
+"p1.bar.compact" = "Schmal";
+"p1.set.units" = "Haushaltsmaße";
+"p1.set.units.d" = "Diese zwei Einheiten stehen bei der Menge vorn, z. B. EL und Tasse.";
+"p1.set.unit1" = "Erste Einheit";
+"p1.set.unit2" = "Zweite Einheit";
+"p1.set.mic" = "Mikrofon-Knopf beim Beschreiben";
+"p1.set.mic.d" = "Die Sprache wird auf dem iPhone in Text umgewandelt, ohne Netz. Erst „Schätzen“ schickt den Text, wie getippter Text. Auf iPhones ohne Erkennung auf dem Gerät fehlt der Knopf.";
+"p1.set.photos.h" = "Foto";
+"p1.set.photos" = "Mehrere Fotos je Mahlzeit";
+"p1.set.photos.d" = "Nach dem Teller-Foto kannst du bis zu drei weitere Fotos derselben Mahlzeit aufnehmen, z. B. die Packung oder die Soße. Alle Fotos gehen dann zur Schätzung an den KI-Dienst. Ab Werk aus.";
+"p1.mic.start" = "Sprechen";
+"p1.mic.stop" = "Fertig";
+"p1.mic.hint" = "Wandelt deine Sprache auf dem iPhone in Text um.";
+"p1.mic.listening" = "Ich höre zu. Tippe auf „Fertig“, wenn du fertig bist.";
+"p1.mic.denied" = "Ohne Erlaubnis für Mikrofon und Spracherkennung geht es nicht. Du kannst sie in den Einstellungen des iPhones geben oder einfach tippen.";
+"p1.mic.unavailable" = "Die Spracherkennung ist gerade nicht bereit. Bitte tippe den Text.";
+/* Paket P1 Ende */
+/* Paket P2 Anfang (neue Texte nur zwischen diesen Zeilen) */
+/* Paket P2 Ende */
+/* Paket P3 Anfang (neue Texte nur zwischen diesen Zeilen) */
+/* Paket P3 Ende */
+/* Paket P4 Anfang (neue Texte nur zwischen diesen Zeilen) */
+"p4.kind.walking" = "Gehen";
+"p4.kind.running" = "Laufen";
+"p4.kind.cycling" = "Radfahren";
+"p4.kind.swimming" = "Schwimmen";
+"p4.kind.strength" = "Krafttraining";
+"p4.kind.yoga" = "Yoga und Dehnen";
+"p4.kind.workout" = "Gymnastik und Zirkel";
+"p4.kind.other" = "Sonstiges";
+"p4.intensity.light" = "Leicht";
+"p4.intensity.moderate" = "Mittel";
+"p4.intensity.vigorous" = "Kräftig";
+"p4.ex.title" = "Bewegung";
+"p4.ex.add" = "Bewegung eintragen";
+"p4.ex.row.minutes" = "%d Min.";
+"p4.ex.kcal" = "ca. %d kcal";
+"p4.ex.fromHealth" = "Apple Health";
+"p4.ex.delete" = "Löschen";
+"p4.ex.footer" = "Bewegung ändert dein Tagesziel nicht. Die kcal sind nur ein Richtwert (Compendium of Physical Activities, Ainsworth u. a. 2011).";
+"p4.ex.footer.noNumbers" = "Bewegung ändert dein Tagesziel nicht.";
+"p4.ex.sheet.title" = "Bewegung eintragen";
+"p4.ex.kind" = "Art";
+"p4.ex.duration" = "Dauer";
+"p4.ex.minutesValue" = "%d Minuten";
+"p4.ex.time" = "Uhrzeit";
+"p4.ex.intensity" = "Stärke";
+"p4.ex.intensity.help" = "Leicht: Du kannst dich gut unterhalten. Mittel: Du bist etwas außer Atem. Kräftig: Sprechen fällt schwer.";
+"p4.ex.estimate" = "Geschätzt: ca. %d kcal";
+"p4.ex.estimate.note" = "Gerechnet als MET-Wert × Körpergewicht × Dauer. Quelle der MET-Werte: Compendium of Physical Activities (Ainsworth u. a., 2011). Der echte Verbrauch ist bei jedem anders. Dein Tagesziel bleibt gleich.";
+"p4.ex.cancel" = "Abbrechen";
+"p4.ex.save" = "Speichern";
+"p4.rollover.title" = "Übertrag auf morgen";
+"p4.rollover.toggle" = "Nicht gegessene kcal übertragen";
+"p4.rollover.detail" = "Bleibt von deinem Tagesziel etwas übrig, kommt es am nächsten Tag dazu, höchstens %d kcal. Ein Tag über dem Ziel nimmt am nächsten Tag nichts weg.";
+"p4.rollover.rules" = "Übertragen wird nur aus Tagen, die gut eingetragen sind. Ab Werk aus.";
+"p4.rollover.lose" = "Beim Abnehmen gibt es keinen Übertrag.";
+"p4.rollover.today" = "Heute vom Vortag dazu: %d kcal";
+"p4.rollover.diary" = "Vom Vortag übertragen: %d kcal (im Tagesziel enthalten)";
+"p4.health.readWorkouts" = "Trainings";
+"p4.health.readWorkouts.d" = "Trainings aus anderen Apps und von der Apple Watch erscheinen im Tagebuch unter „Bewegung“. Sie ändern dein Tagesziel nicht.";
+"p4.health.readNutrition" = "Ernährung aus anderen Apps";
+"p4.health.readNutrition.d" = "Tagessummen (kcal, Eiweiß, Kohlenhydrate, Fett) aus einer anderen App kommen als „Tag als Summe“ ins Tagebuch, nur an Tagen ohne eigene Einträge. Was diese App selbst nach Health schreibt, wird nicht zurückgelesen.";
+"p4.nutrition.entryName" = "Aus Apple Health";
+/* Paket P4 Ende */
+/* Paket P5 Anfang (neue Texte nur zwischen diesen Zeilen) */
+/* Paket P5 Ende */
+/* Paket P6 Anfang (neue Texte nur zwischen diesen Zeilen) */
+/* Paket P6 Ende */
+/* Paket P7 Anfang (neue Texte nur zwischen diesen Zeilen) */
+/* Paket P7 Ende */
+/* Paket P8 Anfang (neue Texte nur zwischen diesen Zeilen) */
+/* Paket P8 Ende */

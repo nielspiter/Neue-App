@@ -163,7 +163,19 @@ extension GainPlan {
     /// Geführt: Grundziele, an Trainingstagen gehen die zusätzlichen kcal in die Kohlenhydrate.
     /// Kooperativ: kcal von GainPlate (Grundziel plus Trainingstag), Eiweiß und Verhältnis vom Nutzer.
     /// Manuell: alles vom Nutzer, je Wochentag.
+    /// Dazu ein eingeschalteter Übertrag nicht gegessener kcal vom Vortag (Paket P4, `Rollover`): nur oben drauf,
+    /// höchstens 200 kcal, in die Kohlenhydrate; nie im Schutzfall und nie beim Abnehmen.
     func targets(on date: Date, calendar: Calendar = .current) -> DayMacros {
+        var day: DayMacros = baseTargets(on: date, calendar: calendar)
+        let rollover: Double = Rollover.extra(on: date, plan: self, calendar: calendar)
+        guard rollover > 0 else { return day }
+        day.kcal = Rollover.applied(base: day.kcal, extra: rollover)
+        day.carbs = max(day.carbs + (rollover / 4).rounded(), 0)
+        return day
+    }
+
+    /// Tagesziele ohne Übertrag vom Vortag (Grundlage für den Übertrag selbst, damit er nie weiterzählt).
+    func baseTargets(on date: Date, calendar: Calendar = .current) -> DayMacros {
         switch activeStyle(on: date, calendar: calendar) {
         case .guided:
             // Eigene Wochenverteilung (Summe der Woche bleibt gleich) plus Trainingstag-Zuschlag oben drauf.

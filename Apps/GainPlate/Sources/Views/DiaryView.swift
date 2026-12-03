@@ -377,6 +377,8 @@ struct DiaryView: View {
                 let slotPlans = plans.filter { MealSlots.resolvedID(slotID: $0.item.slotID, date: $0.item.date, in: list) == slot.id }
                 slotSection(slot, meals: slotMeals, plans: slotPlans)
             }
+            // Paket P4: Bewegung des Tages (nie im Schutzfall, ändert das Tagesziel nicht).
+            ExerciseDiarySection(day: selectedDay)
             if !regular.isEmpty {
                 Section {
                     EmptyView()
