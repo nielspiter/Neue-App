@@ -21,7 +21,9 @@ struct P9SafetyAdjust: ViewModifier {
             String(plan?.targetWeight ?? 0),
             String(plan?.heightCm ?? 0),
             Protection(plan: plan).isActive ? "1" : "0",
-            String(plan?.kcalTarget ?? 0)
+            String(plan?.kcalTarget ?? 0),
+            // Von Hand gesetzte kcal je Wochentag: jede Änderung im manuellen Programm wird sofort geprüft.
+            String(plan.map { EffectProtection.handKcal($0).reduce(0, +) } ?? 0)
         ]
         let key: String = parts.joined(separator: "|")
         return content.task(id: key) {
@@ -36,15 +38,16 @@ struct P9SafetyAdjust: ViewModifier {
                 planStore.plan = checked.plan
                 return
             }
-            guard !plan.isLosing, let trendKg = trend else { return }
+            guard !plan.isLosing else { return }
             // G-A9: Ende und Schutzfall nach Wirkung (BMI aus dem Trend).
-            if let adjusted = EffectProtection.adjusted(plan, trendKg: trendKg) {
+            if let trendKg = trend, let adjusted = EffectProtection.adjusted(plan, trendKg: trendKg) {
                 if let reason = EffectProtection.adjustNotice(old: plan, new: adjusted) { SafetyNotice.save(reason) }
                 planStore.plan = adjusted
                 return
             }
-            // Von Hand gesetztes Tagesziel unter dem Verbrauch: dieselben Grenzen wie beim Abnehmen (nach Wirkung).
-            if let hand = EffectProtection.handAdjusted(plan, currentKg: trendKg) {
+            // Von Hand gesetztes Tagesziel unter dem Verbrauch: dieselben Grenzen wie beim Abnehmen (Gesundheitsfrage,
+            // Alter, Schutzfall, BMI, Tempo), auch ohne Wiegung (dann mit dem Startgewicht).
+            if let hand = EffectProtection.handAdjusted(plan, currentKg: trend ?? plan.startWeight) {
                 SafetyNotice.save(hand.reason)
                 planStore.plan = hand.plan
                 return

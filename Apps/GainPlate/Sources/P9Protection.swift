@@ -150,13 +150,24 @@ enum EffectProtection {
         return handKcal(plan).contains { targetBelowExpenditure(kcal: $0, maintenanceKcal: erhalt) }
     }
 
-    /// Niedrigstes von Hand gesetztes Tagesziel mit den Grenzen des Abnehmens: unter BMI 20 (`LoseRules.startMinBMI`)
-    /// kein Minus, unter BMI 22 höchstens der Abstand für 0,25 kg je Woche, sonst für 0,5 kg (`LoseRules.maxPace`);
-    /// nie unter der Untergrenze.
-    static func lowestHandKcal(plan: GainPlan, currentKg: Double, maintenanceKcal: Double) -> Double {
+    /// Darf ein von Hand gesetztes Tagesziel überhaupt unter dem Verbrauch liegen? Dieselben Bedingungen wie vor dem
+    /// Abnehmen (G-A5, `LoseRules.allowed`): Gesundheitsfrage beantwortet und ohne Befund (`LoseHealthCheck`), Alter bis
+    /// `LoseRules.maxAge`, BMI ab `LoseRules.startMinBMI`, kein Schutzfall.
+    static func allowsHandDeficit(plan: GainPlan, currentKg: Double, healthAnswer: String?) -> Bool {
+        guard healthAnswer == LoseHealthCheck.none, !Protection(plan: plan).isActive else { return false }
+        let kg: Double = currentKg > 0 ? currentKg : plan.startWeight
+        return LoseRules.allowed(weight: kg, heightCm: plan.heightCm, lowBMI: plan.lowBMI, edCaution: plan.edCaution,
+                                 age: plan.age, healthFlag: healthAnswer == LoseHealthCheck.applies)
+    }
+
+    /// Niedrigstes von Hand gesetztes Tagesziel mit den Grenzen des Abnehmens: ohne Erlaubnis (`allowsHandDeficit`:
+    /// Gesundheitsfrage, Alter, BMI 20, Schutzfall) kein Minus, unter BMI 22 höchstens der Abstand für 0,25 kg je Woche,
+    /// sonst für 0,5 kg (`LoseRules.maxPace`); nie unter der Untergrenze.
+    static func lowestHandKcal(plan: GainPlan, currentKg: Double, maintenanceKcal: Double,
+                               healthAnswer: String? = LoseHealthCheck.answer()) -> Double {
         let kg: Double = currentKg > 0 ? currentKg : plan.startWeight
         let wanted: Double
-        if GainPlan.bmi(weight: kg, heightCm: plan.heightCm) < LoseRules.startMinBMI {
+        if !allowsHandDeficit(plan: plan, currentKg: kg, healthAnswer: healthAnswer) {
             wanted = maintenanceKcal
         } else {
             wanted = maintenanceKcal - LoseRules.deficit(pace: LoseRules.maxPace(weight: kg, heightCm: plan.heightCm))
@@ -166,10 +177,11 @@ enum EffectProtection {
 
     /// Hebt von Hand gesetzte Tagesziele auf diese Grenzen an und nennt den Grund (unter BMI 18,5 endet das Minus,
     /// unter BMI 20 ist es nicht erlaubt, sonst gedeckelt). nil, wenn alles in den Grenzen liegt.
-    static func handAdjusted(_ plan: GainPlan, currentKg: Double) -> (plan: GainPlan, reason: SafetyNotice.Reason)? {
+    static func handAdjusted(_ plan: GainPlan, currentKg: Double,
+                             healthAnswer: String? = LoseHealthCheck.answer()) -> (plan: GainPlan, reason: SafetyNotice.Reason)? {
         guard setsKcalByHand(plan), currentKg > 0 else { return nil }
         let erhalt: Double = GoalModes.maintenanceKcal(plan: plan, currentKg: currentKg)
-        let raw: Double = lowestHandKcal(plan: plan, currentKg: currentKg, maintenanceKcal: erhalt)
+        let raw: Double = lowestHandKcal(plan: plan, currentKg: currentKg, maintenanceKcal: erhalt, healthAnswer: healthAnswer)
         let low: Double = min((raw / 10).rounded(.up) * 10, ProgramRules.kcalRange.upperBound)
         var p: GainPlan = plan
         if plan.style == .manual {
@@ -186,8 +198,18 @@ enum EffectProtection {
             p.carbsTarget = GoalModes.carbs(kcal: low, plan: plan)
         }
         let bmi: Double = GainPlan.bmi(weight: currentKg, heightCm: plan.heightCm)
-        let reason: SafetyNotice.Reason = bmi < LoseRules.minBMI ? .handEnded
-            : bmi < LoseRules.startMinBMI ? .handNotAllowed : .handCapped
+        let reason: SafetyNotice.Reason
+        if bmi < LoseRules.minBMI {
+            reason = .handEnded
+        } else if Protection(plan: plan).isActive {
+            reason = .handProtected
+        } else if bmi < LoseRules.startMinBMI {
+            reason = .handNotAllowed
+        } else if !allowsHandDeficit(plan: plan, currentKg: currentKg, healthAnswer: healthAnswer) {
+            reason = .handHealth
+        } else {
+            reason = .handCapped
+        }
         return (p, reason)
     }
 
@@ -298,6 +320,10 @@ enum SafetyNotice {
         case handNotAllowed
         /// … sonst auf das Tempo des Abnehmens gedeckelt.
         case handCapped
+        /// … im Schutzfall nie unter dem Verbrauch …
+        case handProtected
+        /// … und ohne beantwortete Gesundheitsfrage, mit Befund oder über 65 Jahren auch nicht.
+        case handHealth
     }
 
     /// Wann die Meldung „Zielgewicht nicht unter dem aktuellen Gewicht“ (Schutzfall) zuletzt gezeigt wurde.
@@ -335,6 +361,8 @@ enum SafetyNotice {
         case .handEnded: return "p9.notice.handEnded"
         case .handNotAllowed: return "p9.notice.handNotAllowed"
         case .handCapped: return "p9.notice.handCapped"
+        case .handProtected: return "p9.notice.handProtected"
+        case .handHealth: return "p9.notice.handHealth"
         }
     }
 }
