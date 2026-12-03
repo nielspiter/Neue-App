@@ -62,6 +62,22 @@ final class ReminderTimesTests: XCTestCase {
         XCTAssertEqual(Set(ReminderTimes.allKeys).count, 5)
     }
 
+    func testRemindersComeBackAfterThePauseWithoutOpeningTheApp() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Europe/Vienna")!
+        let end = calendar.date(from: DateComponents(year: 2026, month: 12, day: 9, hour: 5))!
+        let dates = MealReminders.afterPauseDates(from: end, minutes: [13 * 60, 19 * 60 + 30], calendar: calendar)
+        XCTAssertEqual(dates.count, MealReminders.afterPauseMealIDs.count)
+        XCTAssertEqual(calendar.dateComponents([.day, .hour, .minute], from: dates[0]), DateComponents(day: 9, hour: 13, minute: 0))
+        XCTAssertEqual(calendar.dateComponents([.day, .hour, .minute], from: dates[1]), DateComponents(day: 9, hour: 19, minute: 30))
+        XCTAssertTrue(dates.allSatisfy { $0 == .distantPast || $0 >= end })
+        XCTAssertLessThanOrEqual(MealReminders.afterPauseMealIDs.count + MealReminders.afterPauseWeightIDs.count + 3, 64)
+        // Pause-Ende nach der Mittagszeit: Mittag am ersten Tag entfällt.
+        let late = calendar.date(from: DateComponents(year: 2026, month: 12, day: 9, hour: 15))!
+        XCTAssertEqual(MealReminders.afterPauseDates(from: late, minutes: [13 * 60, 19 * 60 + 30], calendar: calendar)[0], .distantPast)
+        XCTAssertEqual(MealReminders.afterPauseWeighDates(from: end, calendar: calendar).count, 2)
+    }
+
     func testTextsExistInBothLanguages() {
         for key in ["rem6.lunch", "rem6.dinner", "rem6.weighDay", "rem6.weighHour", "rem6.pause", "rem6.pause.day",
                     "rem6.pause.week", "rem6.resume", "rem6.paused", "rem6.pause.footer"] {

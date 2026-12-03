@@ -420,15 +420,59 @@ extension ScreenshotSupport {
 enum MealReminders {
     static let ids = ["gain.lunch", "gain.dinner"]
     static let weightID = "gain.weight"
+    /// Einzelne Termine nach einer Pause: so viele Tage Essens-Erinnerungen und Wiege-Termine, bis die App wieder offen
+    /// war (zusammen unter Apples Grenze von 64 geplanten Mitteilungen).
+    static let afterPauseDays = 14
+    static let afterPauseMealIDs: [String] = (0..<(afterPauseDays * 2)).map { "gain.afterPause.meal.\($0)" }
+    static let afterPauseWeightIDs: [String] = (0..<2).map { "gain.afterPause.weight.\($0)" }
+
+    /// Mittag und Abend der ersten Tage nach dem Pausen-Ende (abwechselnd, in Tagesreihenfolge).
+    static func afterPauseDates(from end: Date, minutes: [Int], calendar: Calendar = .current) -> [Date] {
+        let first: Date = calendar.startOfDay(for: end)
+        var out: [Date] = []
+        for day in 0..<afterPauseDays {
+            guard let date = calendar.date(byAdding: .day, value: day, to: first) else { continue }
+            for value in minutes.prefix(2) {
+                if let at = calendar.date(bySettingHour: value / 60, minute: value % 60, second: 0, of: date), at >= end {
+                    out.append(at)
+                } else {
+                    out.append(.distantPast)
+                }
+            }
+        }
+        // Termine vor dem Pausen-Ende entfallen; die Plätze bleiben, damit Mittag und Abend zu ihren Texten passen.
+        return out
+    }
+
+    /// Die nächsten zwei Wiege-Termine ab dem Pausen-Ende.
+    static func afterPauseWeighDates(from end: Date, calendar: Calendar = .current) -> [Date] {
+        var out: [Date] = []
+        var search: Date = end
+        let parts = DateComponents(hour: ReminderTimes.weighHour(), minute: 0, weekday: ReminderTimes.weighDay())
+        while out.count < afterPauseWeightIDs.count,
+              let next = calendar.nextDate(after: search, matching: parts, matchingPolicy: .nextTime) {
+            out.append(next)
+            search = next
+        }
+        return out
+    }
 
     /// Gibt zurück, ob die Erinnerungen jetzt an sind (ohne Erlaubnis für Mitteilungen: aus).
     @discardableResult
     static func set(_ on: Bool, plan: GainPlan?) async -> Bool {
-        Reminders.cancel(ids)
+        Reminders.cancel(ids + afterPauseMealIDs)
         guard on else { return false }
         guard await Reminders.requestPermission() else { return false }
-        // Pause (G-A20): die Wahl bleibt an, bis zum Ende der Pause wird nichts eingeplant.
-        guard !ReminderTimes.isPaused() else { return true }
+        // Pause (G-A20): die Wahl bleibt an. Bis zum Ende der Pause kommt nichts; danach kommen die Erinnerungen von
+        // selbst wieder, auch wenn die App nicht geöffnet wird (einzelne Termine ab dem Pausen-Ende, beim nächsten
+        // Öffnen ersetzt durch die täglichen).
+        if let end = ReminderTimes.pausedUntil(), end > .now {
+            for (index, date) in afterPauseDates(from: end, minutes: [ReminderTimes.lunch(), ReminderTimes.dinner()]).enumerated() {
+                await Reminders.scheduleOnce(id: afterPauseMealIDs[index], at: date, title: AppName.display,
+                                             body: text(index % 2 == 0 ? .lunch : .dinner, plan: plan))
+            }
+            return true
+        }
         let lunch = ReminderTimes.parts(ReminderTimes.lunch())
         let dinner = ReminderTimes.parts(ReminderTimes.dinner())
         await Reminders.scheduleDaily(id: ids[0], hour: lunch.hour, minute: lunch.minute, title: AppName.display,
@@ -439,8 +483,14 @@ enum MealReminders {
     }
 
     static func scheduleWeight(plan: GainPlan?) async {
-        Reminders.cancel([weightID])
-        guard !ReminderTimes.isPaused() else { return }
+        Reminders.cancel([weightID] + afterPauseWeightIDs)
+        if let end = ReminderTimes.pausedUntil(), end > .now {
+            for (index, date) in afterPauseWeighDates(from: end).enumerated() {
+                await Reminders.scheduleOnce(id: afterPauseWeightIDs[index], at: date, title: AppName.display,
+                                             body: text(.weight, plan: plan))
+            }
+            return
+        }
         await Reminders.scheduleWeekly(id: weightID, weekday: ReminderTimes.weighDay(), hour: ReminderTimes.weighHour(),
                                        title: AppName.display, body: text(.weight, plan: plan))
     }
@@ -461,7 +511,7 @@ enum MealReminders {
         let gate: GateState = GateState.current(plan: plan, defaults: defaults)
         let meals: Bool = defaults.bool(forKey: ProtectionDefaults.mealRemindersKey)
         if ProtectionGate.mealReminderActive(stored: meals, gate) { await set(true, plan: plan) }
-        Reminders.cancel([weightID])
+        Reminders.cancel([weightID] + afterPauseWeightIDs)
         let weight: Bool = defaults.bool(forKey: ProtectionDefaults.weightReminderKey)
         if ProtectionGate.weighReminderActive(stored: weight, gate) {
             await scheduleWeight(plan: plan)
