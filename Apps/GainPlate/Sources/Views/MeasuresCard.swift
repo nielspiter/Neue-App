@@ -119,10 +119,10 @@ struct MeasureDetailView: View {
                         Chart {
                             ForEach(Array(points.enumerated()), id: \.offset) { _, p in
                                 LineMark(x: .value("Tag", p.date), y: .value(Units.lengthSymbol, Units.displayLength(p.cm)))
-                                    .foregroundStyle(theme.accent)
+                                    .foregroundStyle(GPData.weight)
                                     .interpolationMethod(.monotone)
                                 PointMark(x: .value("Tag", p.date), y: .value(Units.lengthSymbol, Units.displayLength(p.cm)))
-                                    .foregroundStyle(theme.accent)
+                                    .foregroundStyle(GPData.weight)
                                     .symbolSize(24)
                             }
                         }

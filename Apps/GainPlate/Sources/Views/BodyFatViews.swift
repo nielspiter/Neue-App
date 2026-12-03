@@ -91,10 +91,10 @@ struct BodyFatCard: View {
         Chart {
             ForEach(entries) { entry in
                 LineMark(x: .value("Tag", entry.date), y: .value("%", entry.percent))
-                    .foregroundStyle(theme.accent)
+                    .foregroundStyle(GPData.weight)
                     .interpolationMethod(.monotone)
                 PointMark(x: .value("Tag", entry.date), y: .value("%", entry.percent))
-                    .foregroundStyle(theme.accent)
+                    .foregroundStyle(GPData.weight)
                     .symbolSize(24)
             }
         }
