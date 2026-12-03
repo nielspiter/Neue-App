@@ -532,3 +532,8 @@ Eigene Antworten: Aufwand späterer Änderungen an Symbol, Name, Store-Bildern; 
 - Zeit und Kosten zuerst: fünf Bau-Läufe in der Nacht, je 4 bis 11 Minuten, keine Wartezeiten, keine doppelten Läufe. Kein Zeitfresser. Keine bezahlten Läufe; Kostenliste unverändert etwa 6,95 € von 15 €.
 - Keine neue Abgabe im Fragebogen. Der Messlauf mit dem Google-Modell wartet auf den Schlüssel des Inhabers.
 - Erledigt: Übersicht Geschäftsanschrift und Gewerbe (Deutschland und Österreich nebeneinander) als Dokument, Link im Zeitplan. Offen: Anbieter und Preise für gemietete Anschriften vergleichen.
+
+### 3.12. 08:30 UTC · Gegenlesen Lauf 28: Grundausrichtung GainPlate
+
+- Auftrag des Inhabers (3.12. 08:14 UTC), Strang „GainPlate-Ausrichtung gegen Cal AI prüfen“. Astra, nur Text: 0,29 $. Dieselbe Frage an Kimi und Ergo (Lauf 47065526188, höchstens 0,17 $). Kostenliste: etwa 7,40 € von 15 €.
+- Auswertung und Empfehlung schreibt der Ausrichtungs-Strang; übernommen und verworfen wird hier nachgetragen.
