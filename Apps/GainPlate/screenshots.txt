@@ -237,6 +237,8 @@ light
 # Paket P3 Anfang
 # Paket P3 Ende
 # Paket P4 Anfang
+p4-tagebuch-bewegung -shotStage 2 -seedDemo YES -startTab diary -p4SeedExercise YES
+p4-apple-health-lesen -shotStage 2 -seedDemo YES -startTab profile -showHealth YES
 # Paket P4 Ende
 # Paket P5 Anfang
 # Paket P5 Ende
