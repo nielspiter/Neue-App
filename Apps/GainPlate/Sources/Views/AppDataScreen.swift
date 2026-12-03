@@ -203,7 +203,7 @@ struct AppDataScreen: View {
         weightReminder = false
         exclusionsRaw = ""
         ideasPaused = false
-        Reminders.cancel(["gain.lunch", "gain.dinner", "gain.weight"])
+        Reminders.cancel(MealReminders.ids + [MealReminders.weightID] + MealReminders.afterPauseMealIDs + MealReminders.afterPauseWeightIDs)
     }
 }
 
@@ -444,7 +444,7 @@ struct RemindersSettingsView: View {
     }
 
     private func updateWeightReminder(_ on: Bool) async {
-        Reminders.cancel([MealReminders.weightID])
+        Reminders.cancel([MealReminders.weightID] + MealReminders.afterPauseWeightIDs)
         guard on else { return }
         guard await Reminders.requestPermission() else {
             weightReminder = false
