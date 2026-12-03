@@ -46,7 +46,7 @@
 "plan.kosher" = "Hinweis zu koscher: Ob ein Produkt koscher ist, hängt auch von Herstellung und Aufsicht ab. Das steht nicht auf der Zutatenliste; Zutatenklar findet nur Zutaten, die nicht passen.";
 "privacy.title" = "Was mit deinen Daten passiert";
 "privacy.photo" = "Das Foto der Zutatenliste wird zum Lesen an einen KI-Dienst übertragen, von uns nicht gespeichert und nicht zum Training verwendet. Der KI-Dienst kann Anfragen kurz vorhalten.";
-"privacy.profile" = "Alles andere bleibt auf deinem iPhone: dein Profil, deine Prüfungen, dein Regal.";
+"privacy.profile" = "Nur auf deinem iPhone gespeichert und nie gesendet: dein Prüfprofil, deine Prüfungen, dein Regal. Gesendet wird nur das Foto der Zutatenliste und, wenn du nachfragst, deine Frage mit dem Zutatentext.";
 "plan.price.title" = "Was es kostet";
 "plan.price.both" = "%d Prüfungen sind gratis, das Lexikon ist immer frei. Danach %@ im Jahr oder %@ im Monat, jederzeit kündbar.";
 "plan.price.yearly" = "%d Prüfungen sind gratis, das Lexikon ist immer frei. Danach %@ im Jahr, jederzeit kündbar.";

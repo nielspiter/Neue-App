@@ -46,7 +46,7 @@
 "plan.kosher" = "Note on kosher: whether a product counts as kosher also depends on production and supervision. That is not on the ingredient list; Zutatenklar only finds ingredients that do not fit.";
 "privacy.title" = "What happens to your data";
 "privacy.photo" = "The photo of the ingredient list is sent to an AI service to be read. We do not store it and it is not used for training. The AI service may keep requests briefly.";
-"privacy.profile" = "Everything else stays on your iPhone: your profile, your checks, your shelf.";
+"privacy.profile" = "Stored only on your iPhone and never sent: your check profile, your checks, your shelf. Only the photo of the ingredient list is sent and, if you ask a follow-up, your question with the ingredient text.";
 "plan.price.title" = "What it costs";
 "plan.price.both" = "%d checks are free, the lexicon is always free. After that %@ per year or %@ per month, cancel any time.";
 "plan.price.yearly" = "%d checks are free, the lexicon is always free. After that %@ per year, cancel any time.";
