@@ -3637,4 +3637,25 @@
 "p8.preset.limited" = "An diesem Tag ist der Anteil der Kohlenhydrate etwas kleiner, damit Fett bei mindestens 0,6 g je kg bleibt.";
 "p8.preset.note" = "Vorlagen setzen nur das Verhältnis von Kohlenhydraten zu Fett nach dem Eiweiß; danach kannst du frei weiter schieben. Sie sind keine Diät-Empfehlung. Für dein Gewicht zählt vor allem die Summe der Kalorien.";
 "p8.preset.a11y" = "%1$@, Kohlenhydrate %2$@, Fett %3$@ von 100";
+"p8.q.activity.sub" = "Gemeint ist dein Alltag; nach Training fragen wir gleich extra. Schrittzahlen sind nur eine grobe Hilfe (Einteilung nach Tudor-Locke und Bassett 2004).";
+"p8.q.activity.low.sub" = "Viel Sitzen, meist unter 5.000 Schritte am Tag";
+"p8.q.activity.medium.sub" = "Etwa 5.000 bis 7.500 Schritte, ab und zu zu Fuß oder mit dem Rad";
+"p8.q.activity.high.sub" = "Etwa 7.500 bis 10.000 Schritte oder viel auf den Beinen";
+"p8.q.activity.veryHigh.sub" = "Über 10.000 Schritte, harte körperliche Arbeit oder Leistungssport";
+"p8.q.type.title" = "Was trainierst du vor allem?";
+"p8.q.type.sub" = "Bei vor allem Ausdauer plant die App etwas mehr Kohlenhydrate und etwas weniger Fett. Die Kalorien bleiben gleich.";
+"p8.q.type.strength" = "Kraft";
+"p8.q.type.strength.sub" = "Gewichte, Geräte, eigenes Körpergewicht";
+"p8.q.type.endurance" = "Ausdauer";
+"p8.q.type.endurance.sub" = "Laufen, Radfahren, Schwimmen";
+"p8.q.type.mixed" = "Beides etwa gleich";
+"p8.q.type.mixed.sub" = "Zum Beispiel Mannschaftssport oder Kurse";
+"p8.q.protein.title" = "Wie viel Eiweiß möchtest du essen?";
+"p8.q.protein.sub" = "Eher mehr oder eher weniger ändert dein Eiweißziel um 0,2 g je kg Körpergewicht; die Kalorien bleiben gleich. Im Programm kannst du es später frei einstellen.";
+"p8.q.protein.standard" = "Wie vorgeschlagen";
+"p8.q.protein.standard.sub" = "Passend zu deinem Training";
+"p8.q.protein.more" = "Eher mehr";
+"p8.q.protein.more.sub" = "Wenn du gern Milchprodukte, Fleisch, Fisch oder Hülsenfrüchte isst";
+"p8.q.protein.less" = "Eher weniger";
+"p8.q.protein.less.sub" = "Wenn dir viel Eiweiß schwerfällt";
 /* Paket P8 Ende */

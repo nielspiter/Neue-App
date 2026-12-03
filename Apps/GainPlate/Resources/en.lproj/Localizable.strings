@@ -3637,4 +3637,25 @@
 "p8.preset.limited" = "On this day the carb share is a little smaller so that fat stays at least 0.6 g per kg.";
 "p8.preset.note" = "Presets only set the ratio of carbs to fat after protein; you can keep adjusting freely afterwards. They are not a diet recommendation. For your weight, the total of calories matters most.";
 "p8.preset.a11y" = "%1$@, carbs %2$@, fat %3$@ out of 100";
+"p8.q.activity.sub" = "This means your everyday life; we ask about training next. Step counts are only a rough guide (classification by Tudor-Locke and Bassett 2004).";
+"p8.q.activity.low.sub" = "Lots of sitting, usually under 5,000 steps a day";
+"p8.q.activity.medium.sub" = "About 5,000 to 7,500 steps, walking or cycling now and then";
+"p8.q.activity.high.sub" = "About 7,500 to 10,000 steps or on your feet a lot";
+"p8.q.activity.veryHigh.sub" = "Over 10,000 steps, hard physical work or competitive sport";
+"p8.q.type.title" = "What do you mainly train?";
+"p8.q.type.sub" = "If you mainly do endurance, the app plans a little more carbs and a little less fat. The calories stay the same.";
+"p8.q.type.strength" = "Strength";
+"p8.q.type.strength.sub" = "Weights, machines, body weight";
+"p8.q.type.endurance" = "Endurance";
+"p8.q.type.endurance.sub" = "Running, cycling, swimming";
+"p8.q.type.mixed" = "Both about equally";
+"p8.q.type.mixed.sub" = "For example team sports or classes";
+"p8.q.protein.title" = "How much protein would you like to eat?";
+"p8.q.protein.sub" = "More or less changes your protein target by 0.2 g per kg of body weight; the calories stay the same. You can set it freely later in Program.";
+"p8.q.protein.standard" = "As suggested";
+"p8.q.protein.standard.sub" = "Matched to your training";
+"p8.q.protein.more" = "Rather more";
+"p8.q.protein.more.sub" = "If you like dairy, meat, fish or pulses";
+"p8.q.protein.less" = "Rather less";
+"p8.q.protein.less.sub" = "If a lot of protein is hard for you";
 /* Paket P8 Ende */
