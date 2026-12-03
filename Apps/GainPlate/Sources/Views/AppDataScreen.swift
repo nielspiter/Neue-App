@@ -48,6 +48,8 @@ struct AppDataScreen: View {
                 results
             }
         }
+        // Paket P7 (Nr. 37): Die Einstellungen des Kerns von hier aus in der lesbaren Spalte, ohne den Kern zu ändern.
+        .gpReadableWidth(groupedBackground: true)
         .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: T("plan3.search.prompt"))
         .navigationTitle(T("plan3.data.title"))
         .navigationBarTitleDisplayMode(.inline)
@@ -183,6 +185,8 @@ struct AppDataScreen: View {
         storedKeys += [DayNotes.storageKey]
         // Alle Ziele (3.12.2026): Gesundheits-Abfrage vor dem Abnehmen.
         storedKeys += [LoseHealthCheck.storageKey, LoseEndedNotice.storageKey, FastLossRaiseNote.storageKey]
+        // Paket P9: ruhige Meldung, wenn eine Schutzregel etwas von selbst geändert hat.
+        storedKeys += [SafetyNotice.storageKey, SafetyNotice.belowCurrentShownKey]
         storedKeys += HelpTips.resettableKeys
         // Paket P1: Einstellungen fürs Eintragen und gemerkte Stückgewichte.
         storedKeys += EntryPrefs.allKeys + [PieceWeights.storageKey]

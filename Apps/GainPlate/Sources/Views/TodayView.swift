@@ -112,6 +112,8 @@ struct TodayView: View {
                     }
                     // Abnehmen von selbst beendet (am Ziel oder an der Untergrenze): ruhige Meldung, keine Feier.
                     LoseEndedCard()
+                    // Paket P9: eine Schutzregel hat etwas von selbst geändert (Zielgewicht, Definieren, Schutzfall).
+                    SafetyNoticeCard()
                     // Abnehmen: mehrere Tage unter der Untergrenze, ruhig und mit Hilfe (Auflage 6).
                     if let plan = planStore.plan,
                        LoseRules.showsUnderFloorHint(plan: plan, meals: meals, marks: DayCompleteness.load(),
@@ -149,6 +151,8 @@ struct TodayView: View {
                 .padding(.horizontal, GPSpace.outer)
                 .padding(.top, GPSpace.tight)
                 .padding(.bottom, GPSpace.section)
+                // Paket P7 (Nr. 37): auf dem iPad eine lesbare Spalte statt der ganzen Breite.
+                .gpReadableWidth()
             }
             .navigationDestination(isPresented: $showMyWeek) { MyWeekView() }
             .navigationDestination(isPresented: $showWeekPlan) { PremiumLocked(feature: .weekPlan) { WeekPlanView() } }

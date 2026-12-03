@@ -46,6 +46,62 @@ final class LeanWeekPlanTests: XCTestCase {
         }
     }
 
+    /// Erzeugte Zutaten-Tabelle (`Resources/Ingredients.json` aus `tools/basic_foods.py`, USDA FoodData Central).
+    private struct IngredientFile: Decodable {
+        struct Row: Decodable {
+            let id: String
+            let kcal: Double
+            let protein: Double
+            let carbs: Double
+            let fat: Double
+            let fdcId: Int?
+        }
+        let source: String
+        let ingredients: [Row]
+    }
+
+    /// Messlatte Nr. 38: Sobald `Ingredients.json` aus der USDA-Quelldatei erzeugt ist (FDC-Nummern), muss jedes Gericht
+    /// (leicht und nicht leicht) aus dieser Tabelle nachrechenbar sein: kcal, Eiweiß, Kohlenhydrate und Fett je auf 2 %
+    /// genau (mindestens 0,5, weil die Gerichte ganze Zahlen tragen). Bis dahin wird der Test übersprungen.
+    func testEveryDishRecomputesFromTheUSDAIngredientFile() throws {
+        let url = Bundle(for: PlanStore.self).url(forResource: "Ingredients", withExtension: "json")
+            ?? Bundle.main.url(forResource: "Ingredients", withExtension: "json")
+        guard let url else {
+            throw XCTSkip("Resources/Ingredients.json fehlt noch: erst tools/basic_foods.py mit der USDA-Quelldatei laufen lassen.")
+        }
+        let file = try JSONDecoder().decode(IngredientFile.self, from: Data(contentsOf: url))
+        guard file.ingredients.contains(where: { $0.fdcId != nil }) else {
+            throw XCTSkip("Ingredients.json trägt noch keine FDC-Nummern: nicht aus der USDA-Quelldatei erzeugt.")
+        }
+        XCTAssertTrue(file.source.hasPrefix("USDA FoodData Central"), file.source)
+        var table: [String: IngredientFile.Row] = [:]
+        for row in file.ingredients {
+            XCTAssertNotNil(row.fdcId, "\(row.id): FDC-Nummer fehlt")
+            table[row.id] = row
+        }
+        for dish in PlanDish.all {
+            var sum = (kcal: 0.0, protein: 0.0, carbs: 0.0, fat: 0.0)
+            var complete = true
+            for ing in dish.ingredients {
+                guard let row = table[ing.id] else {
+                    XCTFail("\(dish.id): Zutat \(ing.id) fehlt in Ingredients.json")
+                    complete = false
+                    continue
+                }
+                sum.kcal += row.kcal * ing.grams / 100
+                sum.protein += row.protein * ing.grams / 100
+                sum.carbs += row.carbs * ing.grams / 100
+                sum.fat += row.fat * ing.grams / 100
+            }
+            guard complete else { continue }
+            func near(_ value: Double, _ computed: Double) -> Bool { abs(value - computed) <= max(0.02 * computed, 0.5) }
+            XCTAssertTrue(near(dish.kcal, sum.kcal), "\(dish.id): \(dish.kcal) kcal, USDA \(Int(sum.kcal.rounded()))")
+            XCTAssertTrue(near(dish.protein, sum.protein), "\(dish.id): Eiweiß \(dish.protein), USDA \(sum.protein)")
+            XCTAssertTrue(near(dish.carbs, sum.carbs), "\(dish.id): Kohlenhydrate \(dish.carbs), USDA \(sum.carbs)")
+            XCTAssertTrue(near(dish.fat, sum.fat), "\(dish.id): Fett \(dish.fat), USDA \(sum.fat)")
+        }
+    }
+
     /// P3 Nr. 17: je Mahlzeit elf leichtere Gerichte (vorher drei), je Mahlzeit mehrere ohne Fleisch und Fisch.
     func testElevenLighterDishesPerMealEachWithSomeWithoutMeatOrFish() {
         for slot in PlanDish.Slot.allCases {

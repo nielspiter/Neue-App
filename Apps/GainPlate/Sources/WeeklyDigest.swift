@@ -77,10 +77,12 @@ enum WeeklyDigest {
     }
 
     /// Zusammenfassung der Woche `from` ..< `to`. Tage ohne Eintrag zählen nicht (nie 0 kcal).
+    /// Paket P9 (G-A11): als „nicht alles eingetragen“ markierte Tage (`incompleteDays`) zählen ebenfalls nicht.
     static func summary(meals: [Meal], weights: [(date: Date, kg: Double)], plan: GainPlan?, from: Date, to: Date,
-                        calendar: Calendar = .current) -> Summary {
+                        incompleteDays: Set<String> = [], calendar: Calendar = .current) -> Summary {
         let inWeek: [Meal] = meals.filter { $0.date >= from && $0.date < to }
-        let byDay: [Date: [Meal]] = Dictionary(grouping: inWeek) { calendar.startOfDay(for: $0.date) }
+        let grouped: [Date: [Meal]] = Dictionary(grouping: inWeek) { calendar.startOfDay(for: $0.date) }
+        let byDay: [Date: [Meal]] = grouped.filter { !incompleteDays.contains(DayCompleteness.dayKey($0.key, calendar: calendar)) }
         let budget: Bool = (plan?.currentPhase ?? .gain) != .gain
         var kcal: Double = 0
         var inTarget: Int = 0
@@ -137,7 +139,9 @@ enum WeeklyDigest {
         guard let fire = nextFire(now: now, weekday: weekday(defaults), hour: hour(defaults),
                                   pausedUntil: ReminderTimes.pausedUntil(defaults)) else { return }
         let range = reportRange(fire: fire)
-        let s: Summary = summary(meals: meals, weights: weights, plan: plan, from: range.from, to: range.to)
+        let incomplete: Set<String> = DayCompleteness.incompleteDays(DayCompleteness.load(defaults: defaults))
+        let s: Summary = summary(meals: meals, weights: weights, plan: plan, from: range.from, to: range.to,
+                                 incompleteDays: incomplete)
         let text: String = body(s, state: GateState.current(plan: plan, defaults: defaults, now: now))
         let title: String = T("p5.report.title")
         Task {

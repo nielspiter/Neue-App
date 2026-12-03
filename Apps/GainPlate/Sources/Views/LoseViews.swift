@@ -8,15 +8,25 @@ extension LoseRules {
     /// Untergrenze sind. Ab `underFloorAlertDays` gibt es einen ruhigen Hinweis mit Hilfe und dem Angebot „Halten“.
     static let underFloorAlertDays = 3
 
+    /// Paket P9 (G-A11, fehlende Einträge sind nie null): Ein Tag mit sehr wenig eingetragen (unter der Hälfte des
+    /// Tagesziels, `DayCompleteness.askBelowShare`) ist vermutlich nur lückenhaft erfasst und zählt nur, wenn er als
+    /// vollständig bestätigt ist. `target` gibt das Tagesziel; ohne Angabe gilt diese Prüfung nicht.
     static func underFloorDays(meals: [Meal], marks: [String: Bool], floorKcal: Double, now: Date = .now,
-                               calendar: Calendar = .current) -> Int {
+                               calendar: Calendar = .current, target: ((Date) -> Double)? = nil) -> Int {
         let today: Date = calendar.startOfDay(for: now)
         guard let start = calendar.date(byAdding: .day, value: -7, to: today) else { return 0 }
         let byDay: [Date: [Meal]] = Dictionary(grouping: meals.filter { $0.date >= start && $0.date < today }) {
             calendar.startOfDay(for: $0.date)
         }
         return byDay.filter { day, list in
-            marks[DayCompleteness.dayKey(day, calendar: calendar)] != false && list.totals.kcal < floorKcal
+            let mark: Bool? = marks[DayCompleteness.dayKey(day, calendar: calendar)]
+            let kcal: Double = list.totals.kcal
+            guard mark != false, kcal < floorKcal else { return false }
+            if mark != true, let target {
+                let goal: Double = target(day)
+                if goal > 0 && kcal < goal * DayCompleteness.askBelowShare { return false }
+            }
+            return true
         }.count
     }
 
@@ -24,7 +34,8 @@ extension LoseRules {
                                     now: Date = .now) -> Bool {
         guard let plan, plan.isLosing else { return false }
         let floor: Double = KcalFloor.kcal(plan: plan, currentKg: currentKg)
-        return underFloorDays(meals: meals, marks: marks, floorKcal: floor, now: now) >= underFloorAlertDays
+        return underFloorDays(meals: meals, marks: marks, floorKcal: floor, now: now,
+                              target: { plan.kcalTarget(on: $0) }) >= underFloorAlertDays
     }
 }
 
@@ -76,6 +87,9 @@ struct FastLossRaiseNote: Codable, Equatable {
     let date: Date
     let deltaKcal: Double
     let newTarget: Double
+    /// Paket P9 (G-A10): `true`, wenn die Bremse bei einem anderen Ziel als Abnehmen angehoben hat (Halten, Definieren).
+    /// Ältere Einträge ohne Angabe stammen vom Abnehmen.
+    var holding: Bool? = nil
 
     /// Eine Woche lang gilt die Anhebung als frisch: keine zweite, und der Abgleich zeigt den Grund statt eines Knopfs.
     func isRecent(now: Date = .now) -> Bool { now.timeIntervalSince(date) < 7 * 86_400 }
@@ -89,11 +103,16 @@ struct FastLossRaiseNote: Codable, Equatable {
         if let data = try? JSONEncoder().encode(note) { defaults.set(data, forKey: storageKey) }
     }
 
-    /// Frische Anhebung beim laufenden Abnehmen, sonst nil.
+    /// Frische Anhebung beim laufenden Ziel, sonst nil: beim Abnehmen die Anhebung wegen zu schneller Abnahme, bei jedem
+    /// anderen Ziel die Bremse (Paket P9). Höchstens eine Anhebung je Woche, gleich aus welchem Grund.
     static func recent(plan: GainPlan?, now: Date = .now) -> FastLossRaiseNote? {
-        guard plan?.isLosing == true, let note = load(), note.isRecent(now: now) else { return nil }
-        return note
+        guard let plan, let note = load(), note.isRecent(now: now) else { return nil }
+        return plan.isLosing == !(note.holding ?? false) ? note : nil
     }
+
+    /// Text-Schlüssel für Grund und Erklärung.
+    var reasonKey: String { holding == true ? "p9.weekly.falling" : "all1.weekly.fastLoss" }
+    var changeKey: String { holding == true ? "p9.weekly.raised.change" : "all1.weekly.raised.change" }
 }
 
 extension View {

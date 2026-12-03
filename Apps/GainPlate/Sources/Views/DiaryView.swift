@@ -105,7 +105,9 @@ struct DiaryView: View {
                 content
                     .frame(maxHeight: .infinity)
             }
-            .safeAreaInset(edge: .bottom, spacing: 0) { bottomBar }
+            // Paket P7 (Nr. 37): auf dem iPad eine lesbare Spalte statt der ganzen Breite, die Leiste unten ebenso.
+            .gpReadableWidth()
+            .safeAreaInset(edge: .bottom, spacing: 0) { bottomBar.gpReadableWidth() }
             .screenBackground()
             .navigationTitle(T("tab.diary"))
             .navigationBarTitleDisplayMode(.inline)

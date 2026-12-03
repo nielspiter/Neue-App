@@ -201,6 +201,8 @@ struct RootView: View {
         .protectionRefresh()
         // Abnehmen: Ende am Ziel oder unter BMI 18,5, Tempo unter BMI 22 gedrosselt (Prüfer 3.12.2026).
         .loseAutoAdjust()
+        // Paket P9: Schutz für alle Ziele (Zielgewicht prüfen, Ende nach Wirkung, Bremse beim Halten).
+        .p9SafetyAdjust()
         // Apple Health (nur was im Profil eingeschaltet ist): beim Öffnen und beim Verlassen der App abgleichen,
         // damit Nachträge im Tagebuch und neue Wiegungen ankommen. Ohne Einschalten passiert nichts.
         .onChange(of: scenePhase, initial: true) { _, phase in

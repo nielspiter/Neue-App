@@ -135,6 +135,7 @@ extension ScreenshotSupport {
 struct InsightsSection: View {
     @Environment(\.theme) private var theme
     @Environment(PlanStore.self) private var planStore
+    @Environment(\.horizontalSizeClass) private var sizeClass
     @Query(sort: \Meal.date) private var meals: [Meal]
     @Query(sort: \WeightEntry.date) private var weights: [WeightEntry]
 
@@ -162,7 +163,9 @@ struct InsightsSection: View {
             if let title {
                 GPSectionTitle(title)
             }
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: GPSpace.row), GridItem(.flexible(), spacing: GPSpace.row)], spacing: GPSpace.row) {
+            // Paket P7 (Nr. 37): auf dem iPad (reguläre Breite) vier Kacheln nebeneinander, auf dem iPhone wie bisher zwei.
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: GPSpace.row),
+                                     count: GPReadable.columns(phone: 2, sizeClass: sizeClass)), spacing: GPSpace.row) {
                 ForEach(shownMetrics) { metric in
                     NavigationLink(value: metric) {
                         tile(metric, data)

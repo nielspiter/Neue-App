@@ -1,16 +1,79 @@
 import Foundation
 import SwiftData
 
-/// Fortschrittsfoto (Körper), nur auf dem iPhone. Das Bild liegt als Datei im App-Ordner, der Eintrag merkt sich Datum
-/// und Dateiname. Es geht nie zur Auswertung und wird nirgends hin gesendet.
+/// Fortschrittsfoto (Körper), nur auf dem iPhone. Das Bild liegt als Datei im App-Ordner, der Eintrag merkt sich Datum,
+/// Dateiname und Winkel. Es geht nie zur Auswertung und wird nirgends hin gesendet.
 @Model
 final class ProgressPhoto {
     var date: Date = Date()
     var fileName: String = ""
+    /// Paket P6 (Nr. 31): Winkel als Rohwert von `ProgressPhotoAngle`. Fotos von vor P6 haben keinen gespeicherten
+    /// Winkel; der Speicher setzt beim Öffnen die Vorgabe „front“ (vorne), unbekannte Werte lesen sich ebenfalls als vorne.
+    var angle: String = "front"
 
-    init(date: Date = .now, fileName: String) {
+    init(date: Date = .now, fileName: String, angle: ProgressPhotoAngle = .front) {
         self.date = date
         self.fileName = fileName
+        self.angle = angle.rawValue
+    }
+}
+
+/// Paket P6 (Nr. 31): aus welchem Winkel ein Fortschrittsfoto gemacht ist. Verglichen wird nur innerhalb eines Winkels.
+enum ProgressPhotoAngle: String, CaseIterable, Identifiable, Codable {
+    case front, side, back
+
+    var id: String { rawValue }
+
+    /// Gespeicherter Rohwert, rückwärtsverträglich: leer, fehlend oder unbekannt heißt „vorne“.
+    init(stored: String?) {
+        self = stored.flatMap { ProgressPhotoAngle(rawValue: $0) } ?? .front
+    }
+
+    var title: String {
+        switch self {
+        case .front: return T("p6.angle.front")
+        case .side: return T("p6.angle.side")
+        case .back: return T("p6.angle.back")
+        }
+    }
+}
+
+extension ProgressPhoto {
+    /// Winkel als Auswahl; liest alte oder unbekannte Werte als vorne.
+    var photoAngle: ProgressPhotoAngle {
+        get { ProgressPhotoAngle(stored: angle) }
+        set { angle = newValue.rawValue }
+    }
+}
+
+/// Paket P6 (Nr. 31): Galerie je Winkel. Reine Rechnungen, damit Tests sie ohne Ansicht prüfen.
+enum ProgressPhotoGallery {
+    /// Fotos eines Winkels, ältestes zuerst.
+    static func photos<Photo>(_ all: [Photo], angle: ProgressPhotoAngle, angleOf: (Photo) -> ProgressPhotoAngle,
+                              date: (Photo) -> Date) -> [Photo] {
+        all.filter { angleOf($0) == angle }.sorted { date($0) < date($1) }
+    }
+
+    /// Anzahl Fotos je Winkel (jeder Winkel kommt vor, auch mit 0).
+    static func counts<Photo>(_ all: [Photo], angleOf: (Photo) -> ProgressPhotoAngle) -> [ProgressPhotoAngle: Int] {
+        var out: [ProgressPhotoAngle: Int] = [:]
+        for angle in ProgressPhotoAngle.allCases { out[angle] = 0 }
+        for photo in all { out[angleOf(photo), default: 0] += 1 }
+        return out
+    }
+
+    /// Winkel, der ohne eigene Wahl gezeigt wird: vorne, wenn es dort Fotos gibt, sonst der erste Winkel mit Fotos.
+    static func defaultAngle<Photo>(_ all: [Photo], angleOf: (Photo) -> ProgressPhotoAngle) -> ProgressPhotoAngle {
+        let perAngle: [ProgressPhotoAngle: Int] = Self.counts(all, angleOf: angleOf)
+        return ProgressPhotoAngle.allCases.first { (perAngle[$0] ?? 0) > 0 } ?? .front
+    }
+
+    /// Erstes und neuestes Foto desselben Winkels für den Vergleich; `nil` bei weniger als zwei Fotos in diesem Winkel.
+    static func comparePair<Photo>(_ all: [Photo], angle: ProgressPhotoAngle, angleOf: (Photo) -> ProgressPhotoAngle,
+                                   date: (Photo) -> Date) -> (first: Photo, last: Photo)? {
+        let list = photos(all, angle: angle, angleOf: angleOf, date: date)
+        guard list.count > 1, let first = list.first, let last = list.last else { return nil }
+        return (first, last)
     }
 }
 

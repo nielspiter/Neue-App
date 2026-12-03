@@ -177,11 +177,12 @@ enum InsightMath {
     static let balanceTolerance = 100.0
 
     /// Schnitt eines Nährwerts vom Starttag bis gestern, nur über Tage mit Einträgen.
+    /// Paket P9 (G-A11): Tage, die als „nicht alles eingetragen“ markiert sind, zählen nicht (nie als „wenig gegessen“).
     static func average(_ intake: [IntakeDay], nutrient: InsightNutrient, from start: Date, now: Date = .now,
                         calendar: Calendar = .current) -> InsightAverage {
         let today = calendar.startOfDay(for: now)
         let first = calendar.startOfDay(for: start)
-        let days = intake.filter { $0.day >= first && $0.day < today }
+        let days = intake.filter { !$0.markedIncomplete && $0.day >= first && $0.day < today }
         guard !days.isEmpty else { return InsightAverage(value: 0, loggedDays: 0, hasEstimates: false) }
         let sum = days.reduce(0) { $0 + nutrient.value($1) }
         return InsightAverage(value: sum / Double(days.count), loggedDays: days.count,
@@ -200,7 +201,8 @@ enum InsightMath {
         if size == 7, let week = calendar.dateInterval(of: .weekOfYear, for: first) { first = week.start }
         let today = calendar.startOfDay(for: now)
         var buckets: [Int: (sum: Double, count: Int)] = [:]
-        for day in intake where day.day >= rangeStart && day.day <= today {
+        // Paket P9 (G-A11): als unvollständig markierte Tage bekommen keinen niedrigen Balken.
+        for day in intake where !day.markedIncomplete && day.day >= rangeStart && day.day <= today {
             let offset = calendar.dateComponents([.day], from: first, to: day.day).day ?? 0
             let key = offset / size
             let old = buckets[key] ?? (sum: 0, count: 0)
