@@ -3605,6 +3605,20 @@
 "p5.goalWeeks.last" = "Week of %@: ≈ %@ %% of the way";
 "p5.goalWeeks.change" = "(%@ points vs. the week before)";
 "p5.goalWeeks.note" = "Each week shows the trend at the end of the week, measured against the way from start to goal. Weeks without a weigh-in have no bar.";
+"p5.report.title" = "Your week";
+"p5.report.neutral" = "A new week begins. Feel free to open the app whenever you like.";
+"p5.report.empty" = "Nothing was logged last week. You can pick up again any time.";
+"p5.report.average" = "Last week: average %@ on %d logged days.";
+"p5.report.reached" = "Target reached on %d of %d days.";
+"p5.report.near" = "Close to target on %d of %d days.";
+"p5.report.trend" = "Trend: %@.";
+"p5.report.header" = "Weekly report";
+"p5.report.toggle" = "Weekly report as a notification";
+"p5.report.day" = "Day";
+"p5.report.hour" = "Time";
+"p5.report.denied" = "Notifications are turned off in the iPhone settings. You can allow them for the app there.";
+"p5.report.footer" = "Off by default. Once a week: average of the logged days, days on target and trend of the last week. Never between 10 pm and 7 am, not during a pause. Calculated on the iPhone, as of the last time you opened the app.";
+"p5.report.footer.calm" = "With “Fewer numbers” you only get a calm sentence without numbers.";
 /* Paket P5 Ende */
 /* Paket P6 Anfang (neue Texte nur zwischen diesen Zeilen) */
 /* Paket P6 Ende */

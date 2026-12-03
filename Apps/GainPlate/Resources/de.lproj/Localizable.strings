@@ -3605,6 +3605,20 @@
 "p5.goalWeeks.last" = "Woche ab %@: ≈ %@ %% des Weges";
 "p5.goalWeeks.change" = "(%@ Punkte zur Woche davor)";
 "p5.goalWeeks.note" = "Je Woche der Trend am Ende der Woche, gemessen am Weg vom Start zum Ziel. Wochen ohne Wiegung haben keinen Balken.";
+"p5.report.title" = "Deine Woche";
+"p5.report.neutral" = "Eine neue Woche beginnt. Schau gern in die App, wenn dir danach ist.";
+"p5.report.empty" = "Letzte Woche ist nichts eingetragen. Du kannst jederzeit weitermachen.";
+"p5.report.average" = "Letzte Woche: Schnitt %@ an %d Tagen mit Einträgen.";
+"p5.report.reached" = "Ziel erreicht an %d von %d Tagen.";
+"p5.report.near" = "Nah am Ziel an %d von %d Tagen.";
+"p5.report.trend" = "Trend: %@.";
+"p5.report.header" = "Wochenbericht";
+"p5.report.toggle" = "Wochenbericht als Mitteilung";
+"p5.report.day" = "Tag";
+"p5.report.hour" = "Uhrzeit";
+"p5.report.denied" = "Mitteilungen sind in den iPhone-Einstellungen aus. Dort kannst du sie für die App erlauben.";
+"p5.report.footer" = "Ab Werk aus. Einmal je Woche: Schnitt der eingetragenen Tage, Tage im Ziel und Trend der letzten Woche. Nie zwischen 22 und 7 Uhr, nicht während einer Pause. Gerechnet auf dem iPhone, mit dem Stand beim letzten Öffnen der App.";
+"p5.report.footer.calm" = "Mit der zahlenarmen Ansicht kommt nur ein ruhiger Satz ohne Zahlen.";
 /* Paket P5 Ende */
 /* Paket P6 Anfang (neue Texte nur zwischen diesen Zeilen) */
 /* Paket P6 Ende */

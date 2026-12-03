@@ -348,7 +348,7 @@ struct FullExportControls: View {
         })
     }
 
-    @MainActor private func build() {
+    private func build() {
         building = true
         let selected: ExportRange = range
         if kind == .detailed {

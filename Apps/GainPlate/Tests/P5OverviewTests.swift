@@ -261,6 +261,69 @@ final class P5OverviewTests: XCTestCase {
         XCTAssertEqual(ChartZoom(start: end, end: start).start, start)
     }
 
+    // MARK: Nr. 30 Wochenbericht
+
+    func testWeeklyReportIsOffByDefaultAndNeverInQuietHours() {
+        XCTAssertFalse(WeeklyDigest.enabledDefault)
+        let defaults = UserDefaults(suiteName: "p5.report.test") ?? .standard
+        defaults.removePersistentDomain(forName: "p5.report.test")
+        XCTAssertFalse(ProtectionDefaults.bool(WeeklyDigest.enabledKey, default: WeeklyDigest.enabledDefault, defaults: defaults))
+        defaults.set(23, forKey: WeeklyDigest.hourKey)
+        XCTAssertEqual(WeeklyDigest.hour(defaults), 21)
+        defaults.set(3, forKey: WeeklyDigest.hourKey)
+        XCTAssertEqual(WeeklyDigest.hour(defaults), 7)
+        for hour in 0..<24 {
+            XCTAssertEqual(WeeklyDigest.isQuiet(hour: hour), hour >= 22 || hour < 7)
+            XCTAssertFalse(WeeklyDigest.isQuiet(hour: WeeklyDigest.clampedHour(hour)))
+        }
+        defaults.removePersistentDomain(forName: "p5.report.test")
+    }
+
+    func testWeeklyReportNextFireRespectsPause() throws {
+        let now = day(2026, 11, 25, 10)       // Mittwoch
+        let next = try XCTUnwrap(WeeklyDigest.nextFire(now: now, weekday: 2, hour: 9, calendar: calendar))
+        XCTAssertEqual(next, day(2026, 11, 30, 9))
+        XCTAssertEqual(calendar.component(.hour, from: next), 9)
+        // Pause bis Dienstag nach dem Termin: erst die Woche danach.
+        let paused = try XCTUnwrap(WeeklyDigest.nextFire(now: now, weekday: 2, hour: 9, pausedUntil: day(2026, 12, 1, 5), calendar: calendar))
+        XCTAssertEqual(paused, day(2026, 12, 7, 9))
+        // Stunde in der Ruhezeit wird zur nächsten erlaubten.
+        let late = try XCTUnwrap(WeeklyDigest.nextFire(now: now, weekday: 2, hour: 23, calendar: calendar))
+        XCTAssertEqual(calendar.component(.hour, from: late), 21)
+        let range = WeeklyDigest.reportRange(fire: next, calendar: calendar)
+        XCTAssertEqual(range.from, day(2026, 11, 23, 0))
+        XCTAssertEqual(range.to, day(2026, 11, 30, 0))
+    }
+
+    func testWeeklyReportTextNumbersOnlyWhenAllowed() {
+        let p = plan()
+        let target: Double = p.kcalTarget(on: day(2026, 11, 24, 0), calendar: calendar)
+        let meals = [Meal(date: day(2026, 11, 24, 12), name: "A", kcal: target + 100, protein: 100),
+                     Meal(date: day(2026, 11, 25, 12), name: "B", kcal: 1000, protein: 50),
+                     Meal(date: day(2026, 11, 30, 12), name: "Nächste Woche", kcal: 9999, protein: 1)]
+        let weights: [(date: Date, kg: Double)] = [(date: day(2026, 11, 20, 7), kg: 65.0), (date: day(2026, 11, 28, 7), kg: 65.6)]
+        let s = WeeklyDigest.summary(meals: meals, weights: weights, plan: p, from: day(2026, 11, 23, 0), to: day(2026, 11, 30, 0),
+                                     calendar: calendar)
+        XCTAssertEqual(s.loggedDays, 2)
+        XCTAssertEqual(s.averageKcal, (target + 1100) / 2, accuracy: 0.1)
+        XCTAssertEqual(s.daysWithTarget, 2)
+        if !s.budget { XCTAssertEqual(s.daysInTarget, 1) }
+        XCTAssertNotNil(s.trendChangeKg)
+        XCTAssertGreaterThan(s.trendChangeKg ?? 0, 0)
+
+        let normal = WeeklyDigest.body(s, state: .normal)
+        XCTAssertTrue(normal.contains(where: \.isNumber))
+        for state in [GateState.protectionCase, GateState.fewNumbersOnly,
+                      GateState(protection: true, littleAppetite: true, fewNumbersChosen: true)] {
+            let calm = WeeklyDigest.body(s, state: state)
+            XCTAssertEqual(calm, T("p5.report.neutral"))
+            XCTAssertFalse(calm.contains(where: \.isNumber), "keine Zahl im Schutz und zahlenarm")
+        }
+        let empty = WeeklyDigest.summary(meals: [], weights: [], plan: p, from: day(2026, 11, 23, 0), to: day(2026, 11, 30, 0),
+                                         calendar: calendar)
+        XCTAssertEqual(WeeklyDigest.body(empty, state: .normal), T("p5.report.empty"))
+    }
+
     func testNutrientTileSaysUnknownNeverZero() {
         var input = TodayTileInput()
         input.nutrients["fiber"] = NutrientMath.total("fiber", entries: [NutrientEntry(date: .now, name: "Teller", kcal: 600)])

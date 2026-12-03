@@ -182,6 +182,8 @@ struct TodayView: View {
             }
             .screenBackground()
             .navigationTitle(T("tab.today"))
+            // Paket P5 (Nr. 30): Wochenbericht beim Verlassen der App neu planen (nur, wenn eingeschaltet).
+            .weeklyDigestRefresh(meals: meals, weights: weights, plan: planStore.plan)
         }
     }
 
