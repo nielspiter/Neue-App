@@ -567,3 +567,15 @@ Eigene Antworten: Aufwand späterer Änderungen an Symbol, Name, Store-Bildern; 
 - `Apps/GainPlate/SOLL.md`: neue Fassung 4 für alle Ziele (geht den Abschnitten 1 bis 5 vor).
 - Fragebogen Durchlauf 5 auf Fassung 23 (neun Fragen, neu: viertes Ziel), Zeitplan Fassung 10.
 - Kosten: keine neuen Ausgaben.
+
+### 3.12. 18:10 UTC · Runde
+
+- Inhaber 17:26 UTC: Start Anfang Januar mit vollem Umfang, mehr parallele Kräfte. Restliste des GainPlate-Strangs:
+  53 Punkte, 8 Pakete, rund 38 Agenten-Tage ohne neun Punkte mit Inhaber-Ja; 5 Agenten parallel, fertig etwa 17.12.
+- Engpass gemessen: Mac-Bau-Rechner (3 von 7 Jobs nach 15 Minuten ohne Start abgebrochen), nicht das Kontingent.
+- Durchlauf 5 abgegeben (17:32 UTC) und verteilt: drei Ziele ab Start, Rechtsprüfung ja (Abnehmen erst danach an),
+  öffentlicher Test-Link, Rückmeldung ohne Server, Körperumbau-Ziel nach Recherche, Deutschland zuerst und USA rasch.
+- Durchlauf 6 mit einer Frage (neun Zusatz-Funktionen), Antwort bis 8.12.
+- Lehre: Eine Frage, die nach der Abgabe entsteht, kommt in einen neuen Durchlauf (zum zweiten Mal bestätigt): vor
+  jedem Ändern des Bogens zuerst die Abgabe lesen.
+- Kosten: keine neuen Ausgaben.
