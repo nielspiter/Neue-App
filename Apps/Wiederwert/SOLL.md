@@ -617,3 +617,40 @@ Fehlt noch: Bau und Tests für df532d9e grün, Bildschirmfotos ansehen; W-11-Pr�
 Erstes Update (fertig gebaut, nicht eingemischt): Patches in `/mnt/project-files/wiederwert-korb2/` (Eintippen und Strichcode, mehrere Teile pro Foto, Rückfrage mit Zusatzfoto; Neupreis gestrichen).
 
 Nachtrag 3.12.2026 (Lehren aus GainPlate): Stand je Lehre, Pflichtliste bis zur Einreichbereitschaft, erstes Update und Kostenrechnung stehen in `docs/qualitaet/wiederwert-luecken-2026-12-03.md`. Kleine Design- und Text-Lücken sind im Code behoben (Violett nur für Tasten, kein Konfetti, Knöpfe nennen das Teilen-Menü, Bestätigung „Im Stapel abgelegt. Noch nicht online.“), aber noch nicht gebaut und nicht fotografiert.
+
+## Anhang: Marktrunde Dezember 2026 (3.12.2026)
+
+Bericht: `docs/branche/wiederwert-marktrunde-2026-12.md`. Store-Auftritt danach überarbeitet: `Apps/Wiederwert/STORE.md`.
+Dieser Anhang ändert das gültige Soll oben nicht; er trägt nach, was die Runde dafür bedeutet.
+
+**Bestätigt:** Das Hauptversprechen („vom Foto zum geprüften Inseratsentwurf“, kein Preisurteil, kein Einstellen) trifft genau
+die Stellen, an denen die Nutzer anderer Apps sich ärgern: falsche Preisschätzungen, ein „Einstellen“, das nicht ankommt,
+KI-Texte, die beschönigen oder erfinden, Abo-Fallen, Konto-Zwang.
+
+**Neue Gefahr:** Kleinanzeigen hat am 17.11.2026 einen eigenen Wert-Scanner mit Preisempfehlung und Anzeige aus dem Foto
+angekündigt; eBay bietet Privatverkäufern in Deutschland das Angebot aus der Kamera samt Preisvorschlag. Wer nur auf einer
+Plattform verkauft, braucht Wiederwert für das Inserat bald nicht mehr. Der Platz von Wiederwert ist das, was die Plattformen
+nicht tun: mehrere Plattformen aus einem Stapel, Abhaken statt Glauben, Arbeitsliste für viele Teile, Einnahmen, Angebot prüfen.
+
+**Stand je Ärgernis (Kurzform; ausführlich im Bericht, Abschnitt 2):**
+
+| Ärgernis im Markt | Wiederwert | Offen |
+| --- | --- | --- |
+| Abo-Falle, viele Stufen | zwei Preise, kein Wochenabo, 3 Teile gratis ohne Ablauf | Kauf am iPhone prüfen; Abbuchung nach dem Test bleibt groß sichtbar |
+| Falsche Preise | nur grobe Orientierung als Spanne | nie als Wert-App werben |
+| Einstellen scheitert | kein Einstellen versprochen | Gerätetest Übergabe (W-12) ist leer: wichtigster offener Schritt |
+| KI-Text erfindet oder beschönigt | Abhaken, Belegregel | verdeckter Lauf am Einreich-Stand; Maße bei Kleidung fehlen |
+| Konto, Spam, Daten | kein Konto, Bestand lokal | Übertragung der Fotos bleibt offen genannt |
+| Grenzen trotz Bezahlung | Grenze vor dem Kauf genannt | Monatsgrenze 150 fehlt auf der Bezahlseite |
+| Verlauf verschwindet | Stapel bleibt, Tabelle zum Teilen | keine Sicherung bei App-Löschung oder neuem iPhone |
+
+**Vorschläge fürs erste Update aus dieser Runde** (zusätzlich zur Liste in `docs/qualitaet/wiederwert-luecken-2026-12-03.md`,
+Abschnitt 4): freies Feld „Maße“ am Teil; Sicherung des Stapels; auf der Bezahlseite „geprüft“ statt „fertig“ und die
+Monatsgrenze nennen.
+
+**Preis (Vorschlag, Entscheidung im Fragebogen):** 39,99 € im Jahr mit 7 Tagen Test, 4,49 € im Monat; bisherige Annahme
+30,99 € und 4,99 €. Maßgeblicher Konkurrent und Rechnung im Bericht, Abschnitt 3. Bis zur Entscheidung bleibt in App und
+Rezept alles bei der bisherigen Annahme.
+
+**Nicht belegt in dieser Runde:** Reddit (nicht lesbar), eine eigene Vinted-Funktion „Inserat aus dem Foto“, die App Postfast,
+Erfahrungen mit dem neuen Kleinanzeigen-Scanner (zu neu).
