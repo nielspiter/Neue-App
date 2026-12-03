@@ -3494,3 +3494,7 @@
 "step.leansoyoat.1" = "Sojajoghurt in eine Schale geben.";
 "step.leansoyoat.2" = "Beeren darauf verteilen (TK-Beeren vorher kurz antauen lassen).";
 "step.leansoyoat.3" = "Haferflocken darüberstreuen.";
+
+/* Alle drei Ziele (3.12.2026) */
+"all1.weekly.raised" = "Darum hat GainPlate dein Tagesziel um %1$@ kcal auf %2$@ kcal angehoben.";
+"all1.weekly.raised.change" = "Das ist eine Schutzregel beim Abnehmen. Ziel und Tempo kannst du jederzeit im Plan ansehen und ändern.";

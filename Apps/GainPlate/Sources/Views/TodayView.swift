@@ -196,7 +196,8 @@ struct TodayView: View {
 
     /// Abgleich bereit: fällig und mit Ergebnis (gleiche Rechnung wie auf „Fortschritt“). Nie im Schutzfall.
     private var checkReady: Bool {
-        guard let plan = planStore.plan, Protection.allowsGoalSuggestion(plan: plan) else { return false }
+        guard let plan = planStore.plan, Protection.allowsGoalSuggestion(plan: plan),
+              FastLossRaiseNote.recent(plan: plan) == nil else { return false }
         let settings = checkSettings
         let list: [(date: Date, kg: Double)] = weights.map { (date: $0.date, kg: $0.kg) }
         let basis = ExpenditureSettings.decode(expSettingsData).weights(list)

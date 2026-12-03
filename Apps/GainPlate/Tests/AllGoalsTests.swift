@@ -208,6 +208,35 @@ final class AllGoalsTests: XCTestCase {
         XCTAssertEqual(check.kind, .raise)
     }
 
+    /// Schutzregel (Prüfer 3.12.2026): zu schnelle Abnahme hebt das Ziel selbst an, auch bei gesperrtem Ziel, ohne Knopf.
+    func testTooFastLossRaisesByItselfEvenWhenLocked() throws {
+        let plan = GainPlan.make(from: answers("lose", weight: 90, target: 80))
+        let now = Date()
+        let fast = stride(from: 21, through: 0, by: -3).map { d -> (date: Date, kg: Double) in
+            (date: now.addingTimeInterval(Double(-d) * 86_400), kg: 90 - 1.2 * Double(21 - d) / 7)
+        }
+        let locked = GoalModes.setLocked(true, plan)
+        let check = try XCTUnwrap(WeeklyCheck.evaluate(plan: locked, weights: fast, mealDates: [], now: now))
+        XCTAssertEqual(check.kind, .locked)
+        XCTAssertGreaterThanOrEqual(check.safetyRaiseKcal, 50)
+        let raised = try XCTUnwrap(LoseRules.fastLossRaised(locked, check: check))
+        XCTAssertEqual(raised.kcalTarget, locked.kcalTarget + check.safetyRaiseKcal, accuracy: 0.5)
+        XCTAssertTrue(raised.isLosing)
+        // Ruhige Abnahme: nichts anzuheben.
+        let calm = stride(from: 21, through: 0, by: -3).map { d -> (date: Date, kg: Double) in
+            (date: now.addingTimeInterval(Double(-d) * 86_400), kg: 90 - 0.4 * Double(21 - d) / 7)
+        }
+        let calmCheck = try XCTUnwrap(WeeklyCheck.evaluate(plan: plan, weights: calm, mealDates: [], now: now))
+        XCTAssertNil(LoseRules.fastLossRaised(plan, check: calmCheck))
+        // Höchstens einmal je Woche, danach zeigt der Abgleich den Grund statt eines Knopfs.
+        let defaults = UserDefaults(suiteName: "fast-raise-\(UUID().uuidString)")!
+        FastLossRaiseNote.save(FastLossRaiseNote(date: now, deltaKcal: 250, newTarget: 2600), defaults: defaults)
+        let note = try XCTUnwrap(FastLossRaiseNote.load(defaults: defaults))
+        XCTAssertTrue(note.isRecent(now: now.addingTimeInterval(6 * 86_400)))
+        XCTAssertFalse(note.isRecent(now: now.addingTimeInterval(8 * 86_400)))
+        XCTAssertNotEqual(T("all1.weekly.raised", "250", "2600"), "all1.weekly.raised")
+    }
+
     func testFixedFloorPerSex() {
         var plan = GainPlan.make(from: answers("lose", weight: 90, target: 80))
         plan.sex = .female

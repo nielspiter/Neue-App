@@ -38,11 +38,61 @@ struct LoseAutoAdjust: ViewModifier {
         let key: String = "\(weights.count)-\(weights.last?.date.timeIntervalSince1970 ?? 0)-\(planStore.plan?.isLosing == true)"
         return content.task(id: key) {
             guard let plan = planStore.plan, plan.isLosing,
-                  let trend = WeightTrend.smooth(weights.map { (date: $0.date, kg: $0.kg) }).last?.kg,
-                  let adjusted = LoseRules.adjusted(plan, trendKg: trend) else { return }
-            if let reason = LoseRules.endReason(plan, trendKg: trend) { LoseEndedNotice.save(reason) }
-            planStore.plan = adjusted
+                  let trend = WeightTrend.smooth(weights.map { (date: $0.date, kg: $0.kg) }).last?.kg else { return }
+            if let adjusted = LoseRules.adjusted(plan, trendKg: trend) {
+                if let reason = LoseRules.endReason(plan, trendKg: trend) { LoseEndedNotice.save(reason) }
+                planStore.plan = adjusted
+                return
+            }
+            // Zu schnelle Abnahme (Prüfer 3.12.2026): selbsttätig anheben, höchstens einmal je Woche, mit Grund.
+            guard FastLossRaiseNote.load().map({ !$0.isRecent() }) ?? true else { return }
+            let list: [(date: Date, kg: Double)] = weights.map { (date: $0.date, kg: $0.kg) }
+            guard let check = WeeklyCheck.evaluate(plan: plan, weights: ExpenditureSettings.load().weights(list),
+                                                   mealDates: []),
+                  let raised = LoseRules.fastLossRaised(plan, check: check) else { return }
+            FastLossRaiseNote.save(FastLossRaiseNote(date: .now, deltaKcal: raised.kcalTarget - plan.kcalTarget,
+                                                     newTarget: raised.kcalTarget))
+            planStore.plan = raised
         }
+    }
+}
+
+extension LoseRules {
+    /// Zu schnelle Abnahme: Plan mit angehobenem Ziel (Schutzregel, gilt auch bei gesperrtem Ziel, pausiertem Abgleich
+    /// und manuellem Programm; der Nutzer kann das Ziel danach im Plan ändern). nil, wenn nichts anzuheben ist.
+    static func fastLossRaised(_ plan: GainPlan, check: WeeklyCheck) -> GainPlan? {
+        guard plan.isLosing, check.fastLoss, check.safetyRaiseKcal > 0 else { return nil }
+        var p: GainPlan = plan
+        p.kcalTarget = min(plan.kcalTarget + check.safetyRaiseKcal, ProgramRules.kcalRange.upperBound)
+        guard p.kcalTarget > plan.kcalTarget else { return nil }
+        p.carbsTarget = GoalModes.carbs(kcal: p.kcalTarget, plan: plan)
+        return p
+    }
+}
+
+/// Wann und um wie viel GainPlate wegen zu schneller Abnahme angehoben hat (nur auf diesem iPhone).
+struct FastLossRaiseNote: Codable, Equatable {
+    static let storageKey = "gain.lose.fastRaise"
+    let date: Date
+    let deltaKcal: Double
+    let newTarget: Double
+
+    /// Eine Woche lang gilt die Anhebung als frisch: keine zweite, und der Abgleich zeigt den Grund statt eines Knopfs.
+    func isRecent(now: Date = .now) -> Bool { now.timeIntervalSince(date) < 7 * 86_400 }
+
+    static func load(defaults: UserDefaults = .standard) -> FastLossRaiseNote? {
+        guard let data = defaults.data(forKey: storageKey) else { return nil }
+        return try? JSONDecoder().decode(FastLossRaiseNote.self, from: data)
+    }
+
+    static func save(_ note: FastLossRaiseNote, defaults: UserDefaults = .standard) {
+        if let data = try? JSONEncoder().encode(note) { defaults.set(data, forKey: storageKey) }
+    }
+
+    /// Frische Anhebung beim laufenden Abnehmen, sonst nil.
+    static func recent(plan: GainPlan?, now: Date = .now) -> FastLossRaiseNote? {
+        guard plan?.isLosing == true, let note = load(), note.isRecent(now: now) else { return nil }
+        return note
     }
 }
 

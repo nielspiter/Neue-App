@@ -3494,3 +3494,7 @@
 "step.leansoyoat.1" = "Put the soy yoghurt in a bowl.";
 "step.leansoyoat.2" = "Spread the berries on top (let frozen berries thaw briefly first).";
 "step.leansoyoat.3" = "Sprinkle the oats over.";
+
+/* Alle drei Ziele (3.12.2026) */
+"all1.weekly.raised" = "That's why GainPlate has raised your daily target by %1$@ kcal to %2$@ kcal.";
+"all1.weekly.raised.change" = "This is a safety rule while losing weight. You can view and change your goal and pace in Plan at any time.";
