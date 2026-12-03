@@ -141,6 +141,9 @@ final class BackupTests: XCTestCase {
         // Eigene Berichtigung eines Strichcodes (2.12.2026): nur lokal, kommt mit der Sicherung mit.
         source.insert(ProductCorrection(barcode: "4000000000001", per100: Nutrients(kcal: 70, protein: 12, carbs: 4, fat: 0.5),
                                         updated: day))
+        // Paket P4: Bewegung, auch aus Apple Health übernommen.
+        source.insert(ExerciseEntry(date: day, kind: .running, minutes: 40, intensity: .vigorous, kcal: 520,
+                                    source: ExerciseEntry.healthSource, healthID: "W-1"))
         try source.save()
         sourceDefaults.set(Data("{\"plan\":1}".utf8), forKey: "gain.plan")
         sourceDefaults.set("kJ", forKey: "gain.units.energy")
@@ -180,6 +183,8 @@ final class BackupTests: XCTestCase {
         XCTAssertEqual(try target.fetchCount(FetchDescriptor<ReplacedMeal>()), 1)
         XCTAssertEqual(try target.fetchCount(FetchDescriptor<ProductCorrection>()), 1)
         XCTAssertEqual(try target.fetch(FetchDescriptor<ProductCorrection>()).first?.kcal100, 70)
+        XCTAssertEqual(try target.fetchCount(FetchDescriptor<ExerciseEntry>()), 1)
+        XCTAssertEqual(try target.fetch(FetchDescriptor<ExerciseEntry>()).first?.healthID, "W-1")
 
         // Derselbe Eintrag mit Menge, Einheit, Quelle, Spanne und allen bekannten Nährwerten.
         let restored = try XCTUnwrap(target.fetch(FetchDescriptor<Meal>()).first)

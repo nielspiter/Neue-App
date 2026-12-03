@@ -138,7 +138,7 @@ struct CaptureView: View {
     private var cameraLayer: some View {
         switch camera.status {
         case .ready:
-            CameraPreview(session: camera.session, onFocus: { camera.focus(at: $0) })
+            CameraPreview(session: camera.session, onLayer: { camera.attach(previewLayer: $0) }, onFocus: { camera.focus(at: $0) })
                 .ignoresSafeArea()
                 .gesture(
                     MagnificationGesture()

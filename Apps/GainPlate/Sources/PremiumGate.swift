@@ -471,6 +471,8 @@ struct DailyCapSheet: View {
         }
         // Mit drei Wegen braucht das Blatt etwas mehr Höhe.
         .presentationDetents(detents)
+        // Paket P7 (Nr. 37): auf dem iPad ein kompaktes Formular in der Mitte statt einer großen Seite.
+        .gpFormSheet()
     }
 
     private var detents: Set<PresentationDetent> {

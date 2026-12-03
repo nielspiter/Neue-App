@@ -92,10 +92,14 @@ struct TodayNextStepCard: View {
     private func openContent(totals: Nutrients, span: (low: Double, high: Double)) -> some View {
         // Eine Zeile statt Zahl plus Spanne darunter (Prüfung 30.11.): gerundet, nie genauer als die Schätzung.
         heading(icon: "fork.knife", title: remainingTitle(totals: totals, span: span))
-        let list = FillUpFood.ranked(remainingKcal: kcalTarget - totals.kcal,
-                                     remainingProtein: proteinTarget - totals.protein,
-                                     appetite: appetite,
-                                     excluding: FoodExclusion.decode(exclusionsRaw))
+        // Halten, Definieren, Abnehmen: „Was passt heute noch?“ aus leichten Ideen statt Auffüll-Ideen.
+        let list = withinBudget
+            ? FillUpFood.budgetRanked(remainingKcal: kcalTarget - totals.kcal,
+                                      excluding: FoodExclusion.decode(exclusionsRaw))
+            : FillUpFood.ranked(remainingKcal: kcalTarget - totals.kcal,
+                                remainingProtein: proteinTarget - totals.protein,
+                                appetite: appetite,
+                                excluding: FoodExclusion.decode(exclusionsRaw))
         let ideas = TodayIdeas.shows(paused: ideasPaused, skippedDay: skippedDay, protection: protection)
             ? TodayIdeas.pick(own: ownCandidates, list: list, remainingKcal: kcalTarget - totals.kcal,
                               withinBudget: withinBudget)
@@ -103,7 +107,7 @@ struct TodayNextStepCard: View {
         if let food = TodayIdeas.current(ideas, index: ideaIndex) {
             Divider()
             HStack {
-                Text(food.isOwn ? T("ideas.own") : T("nextcard.idea"))
+                Text(food.isOwn ? T("ideas.own") : T(withinBudget ? "all1.ideas.fits" : "nextcard.idea"))
                     .font(GPText.caption.font).foregroundStyle(.secondary)
                 Spacer(minLength: 8)
                 // Pause jederzeit erreichbar, ohne Umweg ins Profil (G-19).
@@ -249,7 +253,7 @@ struct TodayNextStepCard: View {
             let uuid = String(id.dropFirst(5))
             return allMeals.first { $0.id.uuidString == uuid }?.repeated()
         case .list(let id):
-            guard let food = FillUpFood.all.first(where: { $0.id == id }) else { return nil }
+            guard let food = FillUpFood.find(id) else { return nil }
             return Meal(name: food.name, kcal: food.kcal, protein: food.protein, origin: .list)
         }
     }

@@ -253,8 +253,13 @@ final class AllGoalsTests: XCTestCase {
         let calendar = Calendar.current
         let days = (1...3).map { calendar.date(byAdding: .day, value: -$0, to: calendar.startOfDay(for: now))!.addingTimeInterval(12 * 3600) }
         let meals = days.map { Meal(date: $0, name: "x", kcal: 600, protein: 30) }
-        XCTAssertTrue(LoseRules.showsUnderFloorHint(plan: plan, meals: meals, marks: [:], currentKg: 90, now: now))
-        let marks = [DayCompleteness.dayKey(days[0]): false]
+        // Paket P9 (G-A11): so wenig zählt nur, wenn der Tag als vollständig bestätigt ist, sonst ist er vermutlich lückenhaft.
+        XCTAssertFalse(LoseRules.showsUnderFloorHint(plan: plan, meals: meals, marks: [:], currentKg: 90, now: now))
+        var confirmed: [String: Bool] = [:]
+        for day in days { confirmed[DayCompleteness.dayKey(day)] = true }
+        XCTAssertTrue(LoseRules.showsUnderFloorHint(plan: plan, meals: meals, marks: confirmed, currentKg: 90, now: now))
+        var marks = confirmed
+        marks[DayCompleteness.dayKey(days[0])] = false
         XCTAssertFalse(LoseRules.showsUnderFloorHint(plan: plan, meals: meals, marks: marks, currentKg: 90, now: now),
                        "unvollständig markierte Tage zählen nicht")
     }
@@ -308,5 +313,30 @@ final class AllGoalsTests: XCTestCase {
             XCTAssertFalse(T(key).contains("Begleitung"), key)
             XCTAssertFalse(T(key).contains("medical support"), key)
         }
+    }
+
+    /// „Was passt heute noch?“: leichte, eiweißreiche Ideen, nie über dem Rest, Ausschlüsse beachtet.
+    func testWhatStillFitsUsesLightIdeasOnly() {
+        for remaining in stride(from: 80.0, through: 400, by: 20) {
+            let list = FillUpFood.budgetRanked(remainingKcal: remaining)
+            XCTAssertTrue(list.allSatisfy { $0.kcal <= remaining }, "\(remaining)")
+            XCTAssertTrue(list.allSatisfy { $0.protein / $0.kcal >= 0.05 })
+            XCTAssertTrue(list.allSatisfy { $0.id.hasPrefix("light.") })
+        }
+        XCTAssertTrue(FillUpFood.budgetRanked(remainingKcal: 60).isEmpty)
+        let plant = FillUpFood.budgetRanked(remainingKcal: 300, excluding: [.dairy, .eggs, .fish, .meat])
+        // „light.soyyoghurt“ ist entfallen (keine USDA-Werte für Sojajoghurt, Messlatte Nr. 38).
+        XCTAssertEqual(Set(plant.map(\.id)), ["light.edamame"])
+        XCTAssertNil(FillUpFood.find("light.soyyoghurt"))
+        // Alle sieben leichten Ideen kommen mit Werten aus Ingredients.json (keine fehlt still).
+        XCTAssertEqual(FillUpFood.light.map(\.id), FillUpFood.lightIDs.map { $0.id })
+        XCTAssertNotNil(FillUpFood.find("light.tuna"))
+        XCTAssertNotNil(FillUpFood.find("shake"))
+        let ideas = TodayIdeas.pick(own: [], list: FillUpFood.budgetRanked(remainingKcal: 200), remainingKcal: 200,
+                                    withinBudget: true)
+        XCTAssertFalse(ideas.isEmpty)
+        XCTAssertTrue(ideas.allSatisfy { $0.kcal <= 200 })
+        for food in FillUpFood.light { XCTAssertNotEqual(food.name, food.id, food.id) }
+        XCTAssertNotEqual(T("all1.ideas.fits"), "all1.ideas.fits")
     }
 }

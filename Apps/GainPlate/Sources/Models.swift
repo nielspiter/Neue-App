@@ -469,6 +469,14 @@ final class BodyMeasure {
     var thighRight: Double = 0
     var calfLeft: Double = 0
     var calfRight: Double = 0
+    // Paket P6 (Nr. 32): sieben weitere Stellen (zusammen 24, wie MacroFactor), mit 0 vorbelegt wie oben.
+    var underChest: Double = 0
+    var upperArmLeftFlexed: Double = 0
+    var upperArmRightFlexed: Double = 0
+    var upperAbdomen: Double = 0
+    var lowerAbdomen: Double = 0
+    var ankleLeft: Double = 0
+    var ankleRight: Double = 0
 
     init(date: Date = .now, arm: Double = 0, chest: Double = 0, waist: Double = 0, thigh: Double = 0) {
         self.date = date
@@ -498,6 +506,13 @@ final class BodyMeasure {
         case .thighRight: return thighRight
         case .calfLeft: return calfLeft
         case .calfRight: return calfRight
+        case .underChest: return underChest
+        case .upperArmLeftFlexed: return upperArmLeftFlexed
+        case .upperArmRightFlexed: return upperArmRightFlexed
+        case .upperAbdomen: return upperAbdomen
+        case .lowerAbdomen: return lowerAbdomen
+        case .ankleLeft: return ankleLeft
+        case .ankleRight: return ankleRight
         }
     }
 
@@ -520,16 +535,26 @@ final class BodyMeasure {
         case .thighRight: thighRight = cm
         case .calfLeft: calfLeft = cm
         case .calfRight: calfRight = cm
+        case .underChest: underChest = cm
+        case .upperArmLeftFlexed: upperArmLeftFlexed = cm
+        case .upperArmRightFlexed: upperArmRightFlexed = cm
+        case .upperAbdomen: upperAbdomen = cm
+        case .lowerAbdomen: lowerAbdomen = cm
+        case .ankleLeft: ankleLeft = cm
+        case .ankleRight: ankleRight = cm
         }
     }
 }
 
 /// Veränderung eines Maßes zwischen zwei Messungen, auf 0,5 cm gerundet. Nil, wenn eines fehlt.
 enum MeasureChange {
-    /// Alle Messstellen, von oben nach unten. Rohwerte sind fest (gespeichert in der Auswahl „verfolgte Maße“).
+    /// Alle Messstellen, von oben nach unten und nach Gruppe (`BodyData.swift`). Rohwerte sind fest (gespeichert in der
+    /// Auswahl „verfolgte Maße“); Paket P6 (Nr. 32) hat sieben Stellen eingereiht, zusammen 24.
     enum Part: String, CaseIterable, Identifiable {
-        case neck, shoulders, chest, arm, upperArmLeft, upperArmRight, forearmLeft, forearmRight, wrist,
-             waist, abdomen, hips, thigh, thighLeft, thighRight, calfLeft, calfRight
+        case neck, shoulders, chest, underChest,
+             arm, upperArmLeft, upperArmLeftFlexed, upperArmRight, upperArmRightFlexed, forearmLeft, forearmRight, wrist,
+             upperAbdomen, waist, abdomen, lowerAbdomen, hips,
+             thigh, thighLeft, thighRight, calfLeft, calfRight, ankleLeft, ankleRight
 
         var id: String { rawValue }
     }

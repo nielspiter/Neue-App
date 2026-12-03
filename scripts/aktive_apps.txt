@@ -2,3 +2,4 @@
 # Datei leeren oder löschen hebt die Pause auf.
 GainPlate
 Wiederwert
+Zutatenklar

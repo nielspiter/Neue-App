@@ -20,6 +20,14 @@ on:
         description: "Welche Apps (Name oder JSON-Liste). Leer = aktive Apps"
         required: false
         default: ""
+      nur_teile:
+        description: "Nur diese Teile machen (JSON-Liste, z. B. [2]); setzt der automatische zweite Versuch. Leer = alle"
+        required: false
+        default: ""
+      wiederholung:
+        description: "1 = dies ist schon der automatische zweite Versuch (dann kein weiterer)"
+        required: false
+        default: "0"
 
 concurrency:
   group: shots-${{ github.ref }}
@@ -35,6 +43,7 @@ jobs:
     outputs:
       apps: ${{ steps.p.outputs.apps }}
       teile: ${{ steps.p.outputs.teile }}
+      anzahl: ${{ steps.p.outputs.anzahl }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -44,6 +53,7 @@ jobs:
           APPS_IN: ${{ inputs.apps }}
           TEILE_IN: ${{ inputs.teile }}
           AUSWAHL: ${{ inputs.auswahl }}
+          NUR_TEILE: ${{ inputs.nur_teile }}
         run: |
           if [ -z "$APPS_IN" ]; then apps=$(scripts/changed_apps.sh "")
           elif [[ "$APPS_IN" == \[* ]]; then apps=$(echo "$APPS_IN" | jq -c .)
@@ -53,12 +63,34 @@ jobs:
           [ -n "$AUSWAHL" ] && [ "$AUSWAHL" != "alle" ] && n=1
           echo "Apps: $apps, Teile: $n, Auswahl: ${AUSWAHL:-alle}"
           echo "apps=$apps" >> "$GITHUB_OUTPUT"
-          echo "teile=$(seq 1 "$n" | jq -R "tonumber" | jq -cs .)" >> "$GITHUB_OUTPUT"
+          echo "anzahl=$n" >> "$GITHUB_OUTPUT"
+          teile=$(seq 1 "$n" | jq -R "tonumber" | jq -cs .)
+          # Zweiter Versuch: nur die Teile, die beim ersten Mal keinen Mac bekamen (Aufteilung bleibt gleich).
+          if [ -n "$NUR_TEILE" ]; then
+            teile=$(jq -cn --argjson a "$teile" --argjson b "$NUR_TEILE" '[$a[] | select(. as $x | $b | index($x))]')
+            [ "$teile" = "[]" ] && teile=$(seq 1 "$n" | jq -R "tonumber" | jq -cs .)
+          fi
+          echo "teile=$teile" >> "$GITHUB_OUTPUT"
+
+  vorrang:
+    name: Vorrang GainPlate abwarten
+    needs: plan
+    if: needs.plan.outputs.apps != '[]' && !contains(needs.plan.outputs.apps, 'GainPlate') && github.ref_name != 'claude/project-thread-rszyxa'
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/warte_auf_vorrang.sh
 
   bauen:
     name: App für Fotos bauen
-    needs: plan
-    if: needs.plan.outputs.apps != '[]'
+    needs: [plan, vorrang]
+    if: always() && needs.plan.result == 'success' && needs.vorrang.result != 'failure' && needs.vorrang.result != 'cancelled' && needs.plan.outputs.apps != '[]'
     runs-on: macos-26
     strategy:
       fail-fast: false
@@ -102,9 +134,9 @@ jobs:
       - name: Bildschirmfotos (Teil ${{ matrix.teil }})
         env:
           SHOT_FILTER: ${{ inputs.auswahl }}
-          TEILE: ${{ needs.plan.outputs.teile }}
+          ANZAHL: ${{ needs.plan.outputs.anzahl }}
         run: |
-          export SHOT_PART="${{ matrix.teil }}/$(echo "$TEILE" | jq length)"
+          export SHOT_PART="${{ matrix.teil }}/$ANZAHL"
           tar -C "$RUNNER_TEMP/app" -xzf "$RUNNER_TEMP/app/app.tgz"
           export SHOT_APP="$RUNNER_TEMP/app/${{ matrix.app }}.app"
           echo "Teil $SHOT_PART, Auswahl: ${SHOT_FILTER:-alle}"
@@ -135,13 +167,14 @@ jobs:
           APPS: ${{ needs.plan.outputs.apps }}
           AUSWAHL: ${{ inputs.auswahl }}
           TEILE_OK: ${{ needs.shots.result }}
+          NUR_TEILE: ${{ inputs.nur_teile }}
         run: |
           ls shots/*.png >/dev/null 2>&1 || { echo "::warning::Keine Fotos entstanden."; exit 0; }
           python3 -m venv "$RUNNER_TEMP/v" && "$RUNNER_TEMP/v/bin/pip" install -q pillow
           mkdir -p docs/screenshots
           # Alle Fotos neu: alte Bilder der App entfernen (falls Fotos weggefallen sind). Bei Auswahl nur ersetzen.
           # Nur wenn alle Teile durchliefen; sonst nur ersetzen, damit keine Bilder verloren gehen.
-          if { [ -z "$AUSWAHL" ] || [ "$AUSWAHL" = "alle" ]; } && [ "$TEILE_OK" = "success" ]; then
+          if { [ -z "$AUSWAHL" ] || [ "$AUSWAHL" = "alle" ]; } && [ "$TEILE_OK" = "success" ] && [ -z "$NUR_TEILE" ]; then
             for app in $(echo "$APPS" | jq -r '.[]'); do rm -f "docs/screenshots/$app-"*.jpg; done
           fi
           "$RUNNER_TEMP/v/bin/python" - <<'PY'
@@ -168,3 +201,38 @@ jobs:
           fehlt=$(cat shots/ergebnis-fehlt*.txt 2>/dev/null | tr '\n' ' ' || true)
           if [ -n "${fehlt// /}" ]; then echo "::error::Ergebnis-Foto ohne Ergebnis: $fehlt"; exit 1; fi
           [ "${{ needs.shots.result }}" = "success" ] || { echo "::error::Mindestens ein Foto-Teil ist fehlgeschlagen."; exit 1; }
+
+  # GitHub bricht Mac-Jobs ab, die 15 Min keinen Mac bekommen (seit 2.12.2026 beobachtet, „cancelled“ ohne Mac).
+  # Dann einmal automatisch neu starten, nur mit den betroffenen Teilen. Bei echten Fehlern (failure) nicht,
+  # ebenso nicht, wenn ein neuerer Lauf diesen abgelöst hat (dann ist der ganze Lauf „cancelled“).
+  nochmal:
+    name: Abgebrochene Teile einmal neu versuchen
+    needs: [plan, bauen, shots, sammeln]
+    if: ${{ !cancelled() && inputs.wiederholung != '1' && needs.plan.outputs.apps != '[]' && (needs.bauen.result == 'cancelled' || needs.shots.result == 'cancelled') }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.run_id }}
+          AUSWAHL: ${{ inputs.auswahl }}
+          ANZAHL: ${{ needs.plan.outputs.anzahl }}
+          BAU_OK: ${{ needs.bauen.result }}
+        run: |
+          jobs=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/jobs?per_page=100" --jq '.jobs')
+          if [ "$BAU_OK" = "cancelled" ]; then
+            # Bauen bekam keinen Mac: betroffene Apps komplett neu.
+            apps=$(echo "$jobs" | jq -c '[.[] | select(.name|startswith("App für Fotos bauen (")) | select(.conclusion=="cancelled") | .name | capture("\\((?<a>[^)]+)\\)").a] | unique')
+            nur=""
+          else
+            # Namen wie „Fotos (GainPlate, 2)“: App und Teil der abgebrochenen Jobs.
+            sel=$(echo "$jobs" | jq -c '[.[] | select(.name|startswith("Fotos (")) | select(.conclusion=="cancelled") | .name | capture("\\((?<a>[^,]+), (?<t>[0-9]+)\\)")]')
+            apps=$(echo "$sel" | jq -c '[.[].a] | unique')
+            nur=$(echo "$sel" | jq -c '[.[].t | tonumber] | unique')
+          fi
+          [ "$apps" = "[]" ] && { echo "Nichts neu zu versuchen."; exit 0; }
+          echo "Zweiter Versuch: Apps $apps, Teile ${nur:-alle}"
+          gh workflow run screenshots.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" \
+            -f auswahl="$AUSWAHL" -f teile="$ANZAHL" -f apps="$apps" -f nur_teile="$nur" -f wiederholung=1

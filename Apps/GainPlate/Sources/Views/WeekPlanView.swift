@@ -104,6 +104,8 @@ struct WeekPlanView: View {
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
+            // Paket P7 (Nr. 37): auf dem iPad eine lesbare Spalte statt der ganzen Breite.
+            .gpReadableWidth()
         }
         .screenBackground()
         .onAppear {

@@ -62,7 +62,7 @@ final class BodyHealthTests: XCTestCase {
         XCTAssertEqual(BodyMath.decodeTracked(""), BodyMath.defaultTracked)
         XCTAssertEqual(BodyMath.decodeTracked("calfLeft,neck,unknown"), [.neck, .calfLeft])
         XCTAssertEqual(BodyMath.encodeTracked([.waist, .neck]), "neck,waist")
-        XCTAssertEqual(MeasureChange.Part.allCases.count, 17)
+        XCTAssertEqual(MeasureChange.Part.allCases.count, 24) // Paket P6 (Nr. 32): 24 Stellen.
     }
 
     func testSeriesSkipsUnmeasuredAndValueOnDay() {

@@ -55,6 +55,7 @@ enum ScreenshotSupport {
     static func seedIfRequested(context: ModelContext, planStore: PlanStore, badges: BadgeStore) {
         guard UserDefaults.standard.bool(forKey: "seedDemo") else { return }
         seedBody(context: context)
+        seedP6Body(context: context)
         seedDiaryPlanning(context: context)
         // Bilder 7i–7k: Wochenbudget, Zielverlauf, Rückblick (läuft auch, wenn unten früh zurückgegeben wird).
         defer { seedGoalExtras(context: context, planStore: planStore) }
@@ -75,6 +76,8 @@ enum ScreenshotSupport {
         UserDefaults.standard.removeObject(forKey: loseSeededKey)
         UserDefaults.standard.removeObject(forKey: LoseEndedNotice.storageKey)
         UserDefaults.standard.removeObject(forKey: FastLossRaiseNote.storageKey)
+        UserDefaults.standard.removeObject(forKey: SafetyNotice.storageKey)
+        UserDefaults.standard.removeObject(forKey: SafetyNotice.belowCurrentShownKey)
         let year = Calendar.current.component(.year, from: .now) - 27
         let plan = GainPlan.make(
             from: OnboardingAnswers(values: [
@@ -149,11 +152,14 @@ enum ScreenshotSupport {
         context.insert(BodyMeasure(date: calendar.date(byAdding: .day, value: -28, to: .now) ?? .now, arm: 31.5, chest: 92, waist: 76, thigh: 51))
         context.insert(BodyMeasure(date: calendar.date(byAdding: .day, value: -1, to: .now) ?? .now, arm: 33, chest: 95, waist: 77, thigh: 53.5))
         // Ein eigenes Gericht für „Meine Gerichte“ im Blatt „Schnell eintragen“.
-        context.insert(OwnDish(name: T("shot.dish"), portions: 4, items: [
+        let shotDish = OwnDish(name: T("shot.dish"), portions: 4, items: [
             OwnDishMath.item(name: T("shot.dish.rice"), grams: 300, kcal100: 350, protein100: 7),
             MealItem(name: T("shot.dish.mince"), grams: 500, kcal: 1250, protein: 100, carbs: 0, fat: 95),
             OwnDishMath.item(name: T("shot.dish.beans"), grams: 400, kcal100: 90, protein100: 6)
-        ]))
+        ])
+        // Zubereitung (P3 Nr. 16) für das Bild `p3-gericht-schritte`.
+        shotDish.steps = [T("p3.shot.step1"), T("p3.shot.step2"), T("p3.shot.step3")]
+        context.insert(shotDish)
         seedOwnFoods(context: context)
         // Fortschrittsfotos für den Vergleich: neutrale Beispielbilder ohne Person (Gegenprüfung 29.11.), deutlich beschriftet.
         for (offset, shade) in [(-28, 0.55), (-1, 0.75)] {
@@ -196,6 +202,8 @@ enum ScreenshotSupport {
         defaults.set(true, forKey: loseSeededKey)
         defaults.removeObject(forKey: LoseEndedNotice.storageKey)
         defaults.removeObject(forKey: FastLossRaiseNote.storageKey)
+        defaults.removeObject(forKey: SafetyNotice.storageKey)
+        defaults.removeObject(forKey: SafetyNotice.belowCurrentShownKey)
         if maintain {
             defaults.removeObject(forKey: LoseHealthCheck.storageKey)
         } else {
@@ -302,6 +310,38 @@ enum ScreenshotSupport {
         try? context.save()
     }
 
+    /// Paket P6 (Bilder `p6-…`): `-p6PhotoAngle side|back` legt Beispielbilder von der Seite und von hinten an,
+    /// `-p6Measures YES` füllt die neuen Messstellen an den beiden Beispiel-Messungen. Ohne die Schalter ändert sich nichts.
+    private static func seedP6Body(context: ModelContext) {
+        let calendar = Calendar.current
+        func daysAgo(_ n: Int) -> Date { calendar.date(byAdding: .day, value: -n, to: .now) ?? .now }
+        if p6PhotoAngle != nil {
+            let photos: [ProgressPhoto] = (try? context.fetch(FetchDescriptor<ProgressPhoto>())) ?? []
+            for angle in [ProgressPhotoAngle.side, ProgressPhotoAngle.back] where !photos.contains(where: { $0.photoAngle == angle }) {
+                for (offset, shade) in [(28, 0.5), (1, 0.7)] {
+                    let label: String = T("photos.sample") + " · " + angle.title
+                    if let jpeg = neutralSample(shade: shade, label: label), let name = ProgressPhotoFiles.standard.save(jpeg) {
+                        context.insert(ProgressPhoto(date: daysAgo(offset), fileName: name, angle: angle))
+                    }
+                }
+            }
+        }
+        if UserDefaults.standard.bool(forKey: "p6Measures") {
+            let measures = (try? context.fetch(FetchDescriptor<BodyMeasure>(sortBy: [SortDescriptor(\.date)]))) ?? []
+            if measures.count >= 2, measures.allSatisfy({ $0.upperArmLeftFlexed == 0 }) {
+                let extra: [(MeasureChange.Part, Double, Double)] = [
+                    (.underChest, 88, 90), (.upperArmLeftFlexed, 34.5, 36), (.upperArmRightFlexed, 35, 36.5),
+                    (.upperAbdomen, 78, 79), (.lowerAbdomen, 80, 81.5), (.ankleLeft, 22, 22), (.ankleRight, 22, 22.5)
+                ]
+                for (part, first, last) in extra {
+                    measures[0].set(part, first)
+                    measures[measures.count - 1].set(part, last)
+                }
+            }
+        }
+        try? context.save()
+    }
+
     private static func calendar30DaysAgo() -> Date {
         Calendar.current.date(byAdding: .day, value: -30, to: .now) ?? .now
     }
@@ -343,4 +383,8 @@ extension ScreenshotSupport {
     nonisolated static var showsWeighSaved: Bool { UserDefaults.standard.bool(forKey: "weighSaved") }
     /// `-weighBasis YES`: danach gleich „Im Wochen-Abgleich ansehen“ (Bild 12k).
     nonisolated static var opensWeighSavedBasis: Bool { UserDefaults.standard.bool(forKey: "weighBasis") }
+    /// Paket P6: `-p6PhotoAngle side|back|front` zeigt die Fortschrittsfotos dieses Winkels (Bild `p6-fotos-winkel`).
+    nonisolated static var p6PhotoAngle: ProgressPhotoAngle? {
+        ProgressPhotoAngle(rawValue: UserDefaults.standard.string(forKey: "p6PhotoAngle") ?? "")
+    }
 }

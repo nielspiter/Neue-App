@@ -5,7 +5,7 @@ import UniformTypeIdentifiers
 /// Tagebuch und Gewicht als Tabelle (CSV) zum Mitnehmen, immer frei, auch ohne Abo (Messlatte A17).
 struct DiaryExport: Transferable {
     let csv: String
-    var fileName = "GainPlate.csv"
+    var fileName = "\(AppName.display).csv"
 
     /// Zeitraum der Tabelle (Vorlage MacroFactor „Datenexport“): letzte 7 oder 30 Tage oder alles.
     enum Period: String, CaseIterable, Identifiable {
@@ -47,7 +47,7 @@ struct DiaryExport: Transferable {
         let m = from.map { f in meals.filter { $0.date >= f } } ?? meals
         let w = from.map { f in weights.filter { $0.date >= f } } ?? weights
         var export = style == .quick ? daily(meals: m, weights: w, calendar: calendar) : make(meals: m, weights: w)
-        export.fileName = "GainPlate-\(style.rawValue)-\(period.rawValue).csv"
+        export.fileName = "\(AppName.display)-\(style.rawValue)-\(period.rawValue).csv"
         return export
     }
 
@@ -166,6 +166,8 @@ struct ExportOptions: View {
                 Label(T("export.button"), systemImage: "square.and.arrow.up")
             }
             .disabled(meals.isEmpty && weights.isEmpty)
+            // Paket P5 (Nr. 29): komplette Tabelle mit freiem Zeitraum, hinter derselben Zustimmung.
+            FullExportControls(meals: meals, weights: weights)
         }
     }
 }

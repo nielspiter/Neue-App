@@ -108,8 +108,11 @@ struct QuickAddView: View {
         self.rescueDate = rescueDate
         self.onPick = onPick
         self.initialPortion = initialPortion
-        _tab = State(initialValue: rescueDate == nil ? LogTab.initial(for: start) : .search)
-        let chosenTime: Date? = rescueDate ?? time
+        // Paket P7: Diktat von der Uhr wartet → gleich „Foto · Text“, Uhrzeit des Diktats (nur beim freien Eintragen).
+        let voice: WatchVoiceNote? = (mode == .log && rescueDate == nil && day == nil && slotID == nil && time == nil
+                                      && planItemID == nil && initialPortion == nil) ? WatchVoiceInbox.peek() : nil
+        _tab = State(initialValue: rescueDate == nil ? (voice == nil ? LogTab.initial(for: start) : .ai) : .search)
+        let chosenTime: Date? = rescueDate ?? time ?? voice?.date
         let booking = BookingDraft(day: day, slotID: slotID, time: chosenTime, mode: mode, planItemID: planItemID, planDay: planDay)
         _draft = State(initialValue: booking)
     }
@@ -184,6 +187,8 @@ struct QuickAddView: View {
                     plate.openRequested = false
                     showPlate = !plate.items.isEmpty
                 }
+                // Paket P1 Nr. 7: Einstellung „Erst auf den Teller sammeln“.
+                if EntryPrefs.plateFirst(), !isPicking, plate.items.isEmpty { plate.collecting = true }
                 if let initialPortion, !didOpenPortion {
                     didOpenPortion = true
                     portion = initialPortion
@@ -693,6 +698,8 @@ struct LogSearchTab: View {
                     }
                 }
             }
+            // Paket P2: Grundlebensmittel ohne Netz (USDA), beim Tippen, vor Open Food Facts.
+            BasicFoodSection(query: query) { selected = $0 }
             if !results.isEmpty {
                 Section {
                     ForEach(results.prefix(20)) { product in
@@ -748,12 +755,19 @@ struct ProductRow: View {
         let a = product.amount(grams: grams)
         HStack(spacing: 8) {
             Button(action: onOpen) {
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(product.name).foregroundStyle(.primary).lineLimit(2)
-                    MacroLine(kcal: a.kcal, protein: a.protein, fat: a.fat, carbs: a.carbs)
-                    Text(product.brand.isEmpty ? product.amountText(grams) : "\(product.brand) · \(product.amountText(grams))")
-                        .font(GPText.caption.font)
-                        .foregroundStyle(.secondary)
+                // Paket P2: Symbol je Lebensmittel und Nutri-Score (neutral, ohne Farbe).
+                HStack(spacing: 10) {
+                    FoodIconView(symbol: FoodIcons.symbol(for: product), label: FoodIcons.label(for: product))
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(product.name).foregroundStyle(.primary).lineLimit(2)
+                        MacroLine(kcal: a.kcal, protein: a.protein, fat: a.fat, carbs: a.carbs)
+                        HStack(spacing: 6) {
+                            Text(product.brand.isEmpty ? product.amountText(grams) : "\(product.brand) · \(product.amountText(grams))")
+                                .font(GPText.caption.font)
+                                .foregroundStyle(.secondary)
+                            NutriScoreBadge(grade: product.nutriScore)
+                        }
+                    }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(Rectangle())
@@ -1107,12 +1121,8 @@ struct LogQuickTab: View {
         NutrientPrefs.kcal(protein: protein ?? 0, carbs: carbs ?? 0, fat: fat ?? 0, alcohol: tracksAlcohol ? (alcohol ?? 0) : 0)
     }
 
-    private let presets: [(String, Double, Double)] = [
-        (T("quick.preset.shake"), 600, 35),
-        (T("quick.preset.milk"), 130, 7),
-        (T("quick.preset.nuts"), 180, 6),
-        (T("quick.preset.pbtoast"), 290, 11)
-    ]
+    /// Häufige Extras: kcal und Eiweiß aus `Resources/Ingredients.json` (USDA, Messlatte Nr. 38), siehe `QuickPresets`.
+    private let presets: [(String, Double, Double)] = QuickPresets.all
 
     var body: some View {
         Form {

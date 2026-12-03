@@ -28,6 +28,8 @@ struct TextEntrySection: View {
     /// Bezahlmodell 30.11.2026: Text-Schätzung nur im Test und mit Premium; faire Tagesgrenze (`PremiumGate`).
     @State private var showPremium = false
     @State private var showCap = false
+    /// Paket P7: Text kommt als Diktat von der Apple Watch.
+    @State private var fromWatch = false
     @FocusState private var focused: Bool
 
     static let maxLength = 200
@@ -58,6 +60,13 @@ struct TextEntrySection: View {
                     result = nil
                     failed = false
                 }
+            // Paket P1 Nr. 8: eigener Mikrofon-Knopf, Spracherkennung nur auf dem iPhone (`OnDeviceDictation`).
+            if !link { DictationButton(text: $text, limit: Self.maxLength) }
+            if fromWatch {
+                Label(T("p7.voice.fromWatch"), systemImage: "applewatch")
+                    .font(GPText.caption.font).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             if !core.hasAIConsent {
                 // Ein Satz vor dem Knopf, der Rest auf Wunsch (Urteil Runde 1, Punkt 8); nichts geht ohne Tipp hinaus.
                 Text(T("text.consent.short")).font(GPText.caption.font).foregroundStyle(.secondary)
@@ -112,6 +121,7 @@ struct TextEntrySection: View {
         .sheet(isPresented: $showPaywall) {
             PaywallView(content: core.paywall) { showPaywall = false }
         }
+        .task { await takeWatchText() }
         .sheet(isPresented: $showLimit) {
             PhotoLimitSheet(showsPurchase: CameraGate.showsPurchaseHint(plan: planStore.plan),
                             onManual: { onWay?(.manual) }, onPurchase: { showPaywall = true })
@@ -175,6 +185,20 @@ struct TextEntrySection: View {
                 Label(T("one.rough.amount"), systemImage: NoEstimateWay.manual.symbol)
             }
         }
+    }
+
+    /// Paket P7: wartendes Diktat von der Uhr ins Feld übernehmen. Mit schon gegebener Zustimmung zur KI gleich schätzen
+    /// (wie ein Tipp auf „Schätzen“, mit denselben Prüfungen); ohne Zustimmung wartet der Text auf den Tipp.
+    /// Eingetragen wird erst mit „Eintragen“, wie bei getipptem Text.
+    private func takeWatchText() async {
+        guard !link, booking?.mode != .pick, text.isEmpty, let note = WatchVoiceInbox.take() else { return }
+        text = String(note.text.prefix(Self.maxLength))
+        fromWatch = true
+        guard core.hasAIConsent, canEstimate, !P7Shots.voice else { return }
+        // Erst das Feld zeigen, dann schätzen (sonst setzt die Textänderung das Ergebnis zurück).
+        try? await Task.sleep(nanoseconds: 300_000_000)
+        guard !Task.isCancelled, !isLoading, result == nil else { return }
+        await estimate()
     }
 
     private func estimate() async {

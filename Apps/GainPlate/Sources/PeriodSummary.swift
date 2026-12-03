@@ -28,7 +28,10 @@ struct PeriodSummary: Equatable {
     var comparesWithTarget: Bool { loggedDays > 0 && loggedDays * 2 >= days }
 
     /// Heute zählt erst, wenn das Ziel schon erreicht ist; ein halber Tag würde den Durchschnitt sonst nach unten ziehen.
-    static func make(meals: [Meal], plan: GainPlan?, days: Int, now: Date = .now, calendar: Calendar = .current) -> PeriodSummary {
+    /// Paket P9 (G-A11): als „nicht alles eingetragen“ markierte Tage (`incompleteDays`) zählen nicht, weder im Schnitt
+    /// noch bei „im Ziel“.
+    static func make(meals: [Meal], plan: GainPlan?, days: Int, incompleteDays: Set<String> = [], now: Date = .now,
+                     calendar: Calendar = .current) -> PeriodSummary {
         let today = calendar.startOfDay(for: now)
         var logged = 0, reached = 0, likely = 0
         var kcal = 0.0, protein = 0.0, target = 0.0
@@ -39,7 +42,7 @@ struct PeriodSummary: Equatable {
         for offset in 0..<days {
             guard let day = calendar.date(byAdding: .day, value: -offset, to: today) else { continue }
             let dayMeals = byDay[calendar.startOfDay(for: day)] ?? []
-            guard !dayMeals.isEmpty else { continue }
+            guard !dayMeals.isEmpty, !incompleteDays.contains(DayCompleteness.dayKey(day, calendar: calendar)) else { continue }
             let dayTarget = plan?.kcalTarget(on: day, calendar: calendar) ?? 0
             let low = dayMeals.kcalSpan.low
             let total = dayMeals.totals.kcal
