@@ -60,6 +60,16 @@ enum QA {
     }
 }
 
+extension QA {
+    /// Für Bildschirmfotos der Fehlerseite, zusammen mit `-shotScan YES`: `-shotOffline YES` zeigt „ohne Netz",
+    /// `-shotError YES` einen Fehler des Dienstes. Es wird nichts verschickt. `nil` = normaler Ablauf.
+    static var shotFailure: AnalysisError? {
+        if UserDefaults.standard.bool(forKey: "shotOffline") { return .offline }
+        if UserDefaults.standard.bool(forKey: "shotError") { return .server(retryable: true) }
+        return nil
+    }
+}
+
 /// Kennzeichen für automatische Bildschirmfotos (`-shotScan YES`): Sobald das Ergebnis zu sehen ist, legt die App
 /// eine leere Datei in ihren temporären Ordner. `scripts/screenshots.sh` wartet darauf, statt auf Zeit zu vertrauen.
 /// Ohne das Startargument geschieht nichts.

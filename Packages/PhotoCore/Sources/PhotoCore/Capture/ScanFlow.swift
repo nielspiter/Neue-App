@@ -226,6 +226,8 @@ enum Corrections {
 public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.theme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
 
     let config: ScanFlowConfig
     let presetImages: [UIImage]
@@ -258,6 +260,12 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
     @State private var captureID = UUID()
     /// Entfernungs-Messung des Hauptfotos (`nil` = keine).
     @State private var depth: DepthReading?
+    /// Die App lag während der laufenden Auswertung im Hintergrund.
+    @State private var leftWhileAnalyzing = false
+    /// Diese Auswertung wurde nach einem Abbruch im Hintergrund schon einmal still wiederholt.
+    @State private var autoRetried = false
+    /// Fotos, deren Auswertung bei der Rückkehr in die App fortgesetzt wird.
+    @State private var resumeImages: [UIImage]?
 
     /// - Parameters:
     ///   - presetImages: schon vorhandene Fotos (z. B. Standbild aus einem Video, altes Foto aus dem Verlauf).
@@ -389,7 +397,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
                         captureID: captureID,
                         depth: depth
                     ))
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                    .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
                 case .rejected(let images, let rejection):
                     PhotoProblemView(
                         image: images[0], title: rejection.title ?? L("rejection.title"), message: rejection.tip,
@@ -408,11 +416,15 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
                 }
             }
         }
-        .animation(.spring(response: 0.5, dampingFraction: 0.85), value: phaseKey)
+        .animation(reduceMotion ? Motion.selectAnimation : .spring(response: 0.5, dampingFraction: 0.85), value: phaseKey)
         .environment(\.theme, core.config.theme)
         .onAppear {
             // Nur für automatische Bildschirmfotos (`-shotScan YES`): direkt ein Beispiel auswerten.
-            if isShotScan, case .capture = phase {
+            if isShotScan, case .capture = phase, let error = QA.shotFailure {
+                // `-shotError YES` / `-shotOffline YES`: die Fehlerseite fotografieren, ohne etwas zu verschicken.
+                phase = .failed([QA.shotPhoto ?? ImagePrep.placeholder(color: UIColor(core.config.theme.accent))], error)
+                ShotMarker.resultReady()
+            } else if isShotScan, case .capture = phase {
                 start([QA.shotPhoto ?? ImagePrep.placeholder(color: UIColor(core.config.theme.accent))], reanalysis: false)
             } else {
                 startPresetIfReady()
@@ -420,6 +432,17 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
         }
         .onChange(of: core.hasAIConsent) { _, _ in startPresetIfReady() }
         .onChange(of: core.gate.canScan) { _, _ in startPresetIfReady() }
+        .onChange(of: scenePhase) { _, new in
+            if new == .active {
+                // Zurück in der App: eine im Hintergrund abgebrochene Auswertung mit denselben Fotos fortsetzen.
+                if let images = resumeImages {
+                    resumeImages = nil
+                    start(images, reanalysis: isReanalysis, resumed: true)
+                }
+            } else if case .analyzing = phase {
+                leftWhileAnalyzing = true
+            }
+        }
         .onDisappear { task?.cancel() }
     }
 
@@ -504,10 +527,29 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
         start(images, reanalysis: true)
     }
 
-    private func start(_ images: [UIImage], reanalysis: Bool) {
+    /// Scheitern während der Auswertung. Lag die App dabei im Hintergrund, wird einmal still wiederholt
+    /// (sofort oder bei der Rückkehr); die Fotos bleiben erhalten. Sonst erscheint die Fehlerseite mit „Noch einmal".
+    private func analysisFailed(_ images: [UIImage], _ error: AnalysisError, reanalysis: Bool) {
+        if BackgroundResume.retries(error, wasInBackground: leftWhileAnalyzing, alreadyRetried: autoRetried) {
+            autoRetried = true
+            if scenePhase == .active {
+                start(images, reanalysis: reanalysis, resumed: true)
+            } else {
+                resumeImages = images
+            }
+            return
+        }
+        Haptics.warning()
+        fail(images, error)
+    }
+
+    private func start(_ images: [UIImage], reanalysis: Bool, resumed: Bool = false) {
         guard !images.isEmpty else { return }
         task?.cancel()
         isReanalysis = reanalysis
+        if !resumed { autoRetried = false }
+        leftWhileAnalyzing = scenePhase != .active
+        resumeImages = nil
         if !reanalysis {
             corrections = [:]
             question = nil
@@ -515,6 +557,9 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
         }
         phase = .analyzing(images)
         task = Task { @MainActor in
+            // Wechselt der Nutzer kurz die App, darf die Auswertung noch zu Ende laufen.
+            let grace = BackgroundGrace(name: "analysis")
+            defer { grace.end() }
             let started = Date()
             let jpegs = images.compactMap { ImagePrep.uploadJPEG($0, fine: config.sendsFineDetail) }
             guard jpegs.count == images.count else {
@@ -553,12 +598,10 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
                 return
             } catch let error as AnalysisError {
                 guard !Task.isCancelled else { return }
-                Haptics.warning()
-                fail(images, error)
+                analysisFailed(images, error, reanalysis: reanalysis)
             } catch {
                 guard !Task.isCancelled else { return }
-                Haptics.warning()
-                fail(images, .server(retryable: true))
+                analysisFailed(images, .server(retryable: true), reanalysis: reanalysis)
             }
         }
     }
@@ -663,5 +706,35 @@ struct PhotoProblemView: View {
         }
         .padding(28)
         .screenBackground()
+    }
+}
+
+/// Entscheidet, ob eine gescheiterte Auswertung still wiederholt wird, weil die App dabei im Hintergrund lag.
+enum BackgroundResume {
+    /// Nur Abbrüche der Verbindung, nur einmal je Auswertung. Alles andere zeigt die Fehlerseite.
+    static func retries(_ error: AnalysisError, wasInBackground: Bool, alreadyRetried: Bool) -> Bool {
+        guard wasInBackground, !alreadyRetried else { return false }
+        switch error {
+        case .offline, .server(retryable: true): return true
+        default: return false
+        }
+    }
+}
+
+/// Bittet iOS um etwas Zeit im Hintergrund, damit eine laufende Auswertung beim kurzen App-Wechsel nicht abbricht.
+@MainActor
+final class BackgroundGrace {
+    private var id = UIBackgroundTaskIdentifier.invalid
+
+    init(name: String) {
+        id = UIApplication.shared.beginBackgroundTask(withName: name) { [weak self] in
+            MainActor.assumeIsolated { self?.end() }
+        }
+    }
+
+    func end() {
+        guard id != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(id)
+        id = .invalid
     }
 }

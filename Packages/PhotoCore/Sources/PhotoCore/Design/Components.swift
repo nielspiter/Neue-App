@@ -3,17 +3,18 @@ import SwiftUI
 /// Runde Karte im Stil der jeweiligen App.
 public struct Card<Content: View>: View {
     @Environment(\.theme) private var theme
-    private let padding: CGFloat
+    private let padding: CGFloat?
     private let content: Content
 
-    public init(padding: CGFloat = 18, @ViewBuilder content: () -> Content) {
+    /// Ohne Angabe: Polster 18, bei strenger Gestaltung 16.
+    public init(padding: CGFloat? = nil, @ViewBuilder content: () -> Content) {
         self.padding = padding
         self.content = content()
     }
 
     public var body: some View {
         content
-            .padding(padding)
+            .padding(padding ?? (theme.system == .premium ? PremiumMetrics.outer : 18))
             .frame(maxWidth: .infinity, alignment: .leading)
             .cardSurface()
     }
@@ -148,20 +149,20 @@ public struct StatTile: View {
     }
 
     public var body: some View {
-        Card(padding: 14) {
+        Card(padding: theme.system == .premium ? PremiumMetrics.outer : 14) {
             VStack(alignment: .leading, spacing: 6) {
                 if let systemImage {
                     Image(systemName: systemImage)
                         .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(theme.accent)
+                        .foregroundStyle(theme.system == .premium ? AnyShapeStyle(.secondary) : AnyShapeStyle(theme.accent))
                 }
                 Text(value)
-                    .font(theme.font(.title2, weight: .bold))
+                    .font(theme.font(.title2, weight: .bold), premium: .figure)
                     .monospacedDigit()
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                 Text(label)
-                    .font(theme.font(.caption))
+                    .font(theme.font(.caption), premium: .note)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
@@ -174,6 +175,7 @@ public struct StatTile: View {
 /// Fortschrittsring, z. B. für Tagesziele.
 public struct ProgressRing: View {
     @Environment(\.theme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let progress: Double
     let lineWidth: CGFloat
     let color: Color?
@@ -194,8 +196,15 @@ public struct ProgressRing: View {
                     style: StrokeStyle(lineWidth: lineWidth, lineCap: .round)
                 )
                 .rotationEffect(.degrees(-90))
-                .animation(.spring(response: 0.8, dampingFraction: 0.8), value: progress)
+                .animation(fillAnimation, value: progress)
         }
+    }
+
+    /// „Bewegung reduzieren": der Ring springt ohne Bewegung auf den Wert. Streng: ohne Nachfedern.
+    private var fillAnimation: Animation? {
+        if reduceMotion { return nil }
+        if theme.system == .premium { return .easeOut(duration: 0.5) }
+        return .spring(response: 0.8, dampingFraction: 0.8)
     }
 }
 
@@ -212,10 +221,10 @@ public struct SectionHeader: View {
 
     public var body: some View {
         HStack(alignment: .firstTextBaseline) {
-            Text(title).font(theme.heading(.title3))
+            Text(title).font(theme.heading(.title3), premium: .bodyStrong)
             Spacer()
             if let trailing {
-                Text(trailing).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                Text(trailing).font(theme.font(.subheadline), premium: .note).foregroundStyle(.secondary)
             }
         }
         .padding(.top, 8)
@@ -224,6 +233,7 @@ public struct SectionHeader: View {
 
 /// Hinweis-Zeile mit Symbol (z. B. Sicherheit der Schätzung).
 public struct InfoPill: View {
+    @Environment(\.theme) private var theme
     let text: String
     let systemImage: String
     let tint: Color
@@ -236,11 +246,11 @@ public struct InfoPill: View {
 
     public var body: some View {
         Label(text, systemImage: systemImage)
-            .font(.footnote.weight(.medium))
+            .font(.footnote.weight(.medium), premium: .note)
             .foregroundStyle(tint)
             .padding(.horizontal, 12)
             .padding(.vertical, 7)
-            .background(tint.opacity(0.12), in: Capsule())
+            .background(theme.system == .premium ? AnyShapeStyle(Color(uiColor: .tertiarySystemFill)) : AnyShapeStyle(tint.opacity(0.12)), in: Capsule())
     }
 }
 
@@ -266,13 +276,13 @@ public struct EmptyStateView: View {
             Image(systemName: systemImage)
                 .font(.system(size: 44, weight: .semibold))
                 .foregroundStyle(theme.system == .premium ? AnyShapeStyle(.secondary) : AnyShapeStyle(theme.gradient))
-            Text(title).font(theme.font(.title3, weight: .bold)).multilineTextAlignment(.center)
-            Text(message).font(theme.font(.body)).foregroundStyle(.secondary).multilineTextAlignment(.center)
+            Text(title).font(theme.font(.title3, weight: .bold), premium: .bodyStrong).multilineTextAlignment(.center)
+            Text(message).font(theme.font(.body), premium: .body).foregroundStyle(.secondary).multilineTextAlignment(.center)
             if let actionTitle, let action {
                 Button(actionTitle, action: action).buttonStyle(.primary).padding(.top, 6)
             }
         }
-        .padding(28)
+        .padding(theme.system == .premium ? PremiumMetrics.section : 28)
         .frame(maxWidth: .infinity)
     }
 }
@@ -329,11 +339,11 @@ public struct Chip: View {
     public var body: some View {
         HStack(spacing: 6) {
             if let systemImage { Image(systemName: systemImage).font(.caption.weight(.semibold)) }
-            Text(text).font(theme.font(.subheadline))
+            Text(text).font(theme.font(.subheadline), premium: .note)
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 7)
-        .background(theme.accent.opacity(0.12), in: Capsule())
+        .background(theme.system == .premium ? AnyShapeStyle(Color(uiColor: .tertiarySystemFill)) : AnyShapeStyle(theme.accent.opacity(0.12)), in: Capsule())
     }
 }
 
