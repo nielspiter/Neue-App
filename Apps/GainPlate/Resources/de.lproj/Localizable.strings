@@ -4047,3 +4047,20 @@
 "p8.q.protein.less" = "Eher weniger";
 "p8.q.protein.less.sub" = "Wenn dir viel Eiweiß schwerfällt";
 /* Paket P8 Ende */
+/* Paket P9 Anfang (neue Texte nur zwischen diesen Zeilen) */
+"p9.weekly.falling" = "Dein Gewicht sinkt seit mindestens zwei Wochen schneller als 0,5 % deines Gewichts pro Woche, obwohl Abnehmen nicht dein Ziel ist. Darum hebt GainPlate dein Tagesziel an. Wenn du dir das nicht erklären kannst, sprich bitte mit deiner Ärztin oder deinem Arzt.";
+"p9.weekly.raised.change" = "Das ist eine Schutzregel für alle Ziele. Sie gilt auch, wenn dein Ziel gesperrt oder der Abgleich pausiert ist. Dein Tagesziel kannst du jederzeit im Plan ansehen und ändern.";
+"p9.weekly.protectedFalling" = "Dein Gewicht sinkt gerade deutlich. Bitte besprich das bald mit deiner Ärztin, deinem Arzt oder deinem Behandlungsteam.";
+"p9.notice.title" = "Schutzregel angewendet";
+"p9.notice.underBMI" = "Dein Zielgewicht lag unter einem BMI von 18,5. GainPlate hat es auf die niedrigste gesunde Grenze für deine Größe gesetzt.";
+"p9.notice.belowCurrent" = "Wegen deiner Angaben beim Start liegt dein Zielgewicht nicht unter deinem aktuellen Gewicht. GainPlate hat es darum angepasst.";
+"p9.notice.defineEnded" = "Dein Gewichtstrend liegt unter einem BMI von 18,5. Darum ist das Definieren beendet, und dein Plan ist wieder beim Aufbau, ohne Minus beim Essen.";
+"p9.notice.lowBMI" = "Dein Gewichtstrend liegt unter einem BMI von 17,5. GainPlate schlägt darum keine neuen Ziele mehr vor. Bitte besprich Änderungen mit deiner Ärztin oder deinem Arzt.";
+"p9.notice.change" = "Ziel und Tagesziel kannst du jederzeit im Plan ansehen.";
+"p9.goal.underBMI" = "Ein Zielgewicht unter einem BMI von 18,5 ist nicht möglich.";
+"p9.goal.belowCurrent" = "Wegen deiner Angaben beim Start liegt das Zielgewicht nicht unter deinem aktuellen Gewicht.";
+"p9.measure.purpose" = "Hier stehen deine Maße, wenn du sie selbst einträgst.";
+"p9.measure.empty" = "Noch keine Maße eingetragen.";
+"p9.fat.purpose" = "Hier steht dein Körperfett, wenn du es selbst einträgst.";
+"p9.fat.empty" = "Noch kein Wert eingetragen.";
+/* Paket P9 Ende */

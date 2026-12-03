@@ -75,6 +75,7 @@ enum ScreenshotSupport {
         UserDefaults.standard.removeObject(forKey: loseSeededKey)
         UserDefaults.standard.removeObject(forKey: LoseEndedNotice.storageKey)
         UserDefaults.standard.removeObject(forKey: FastLossRaiseNote.storageKey)
+        UserDefaults.standard.removeObject(forKey: SafetyNotice.storageKey)
         let year = Calendar.current.component(.year, from: .now) - 27
         let plan = GainPlan.make(
             from: OnboardingAnswers(values: [
@@ -199,6 +200,7 @@ enum ScreenshotSupport {
         defaults.set(true, forKey: loseSeededKey)
         defaults.removeObject(forKey: LoseEndedNotice.storageKey)
         defaults.removeObject(forKey: FastLossRaiseNote.storageKey)
+        defaults.removeObject(forKey: SafetyNotice.storageKey)
         if maintain {
             defaults.removeObject(forKey: LoseHealthCheck.storageKey)
         } else {
