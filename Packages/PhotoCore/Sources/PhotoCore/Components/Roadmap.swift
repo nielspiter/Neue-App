@@ -123,19 +123,19 @@ public struct RoadmapView: View {
                 if let currentIndex {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(L("roadmap.stepOf", currentIndex + 1, steps.count))
-                            .font(theme.font(.caption, weight: .semibold))
-                            .foregroundStyle(theme.accent)
+                            .font(theme.font(.caption, weight: .semibold), premium: .note)
+                            .foregroundStyle(theme.system == .premium ? AnyShapeStyle(.secondary) : AnyShapeStyle(theme.accent))
                         stepTexts(steps[currentIndex])
                     }
                     if currentIndex + 1 < steps.count {
                         Text(L("roadmap.then", steps[currentIndex + 1].title))
-                            .font(theme.font(.footnote))
+                            .font(theme.font(.footnote), premium: .note)
                             .foregroundStyle(.secondary)
                     }
                 } else {
                     Label(L("roadmap.allDone"), systemImage: "checkmark.seal.fill")
-                        .font(theme.font(.headline, weight: .bold))
-                        .foregroundStyle(theme.accent)
+                        .font(theme.font(.headline, weight: .bold), premium: .bodyStrong)
+                        .foregroundStyle(theme.system == .premium ? AnyShapeStyle(.primary) : AnyShapeStyle(theme.accent))
                 }
             }
         }
@@ -144,11 +144,12 @@ public struct RoadmapView: View {
     private func stepTexts(_ step: RoadmapStep) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(step.title)
-                .font(theme.font(step.state == .current ? .headline : .subheadline, weight: step.state == .current ? .bold : .semibold))
+                .font(theme.font(step.state == .current ? .headline : .subheadline, weight: step.state == .current ? .bold : .semibold),
+                      premium: step.state == .current ? .bodyStrong : .body)
                 .foregroundStyle(step.state == .upcoming ? .secondary : .primary)
                 .strikethrough(step.state == .done && (style ?? theme.layout.roadmap) == .cards, color: .secondary)
             Text(step.detail)
-                .font(theme.font(.footnote))
+                .font(theme.font(.footnote), premium: .note)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             if step.state == .current {
@@ -165,8 +166,8 @@ public struct RoadmapView: View {
             VStack(alignment: .leading, spacing: 14) {
                 HStack {
                     Text(L("roadmap.progress", Int(progress * 100)))
-                        .font(theme.font(.subheadline, weight: .semibold))
-                        .foregroundStyle(theme.accent)
+                        .font(theme.font(.subheadline, weight: .semibold), premium: .note)
+                        .foregroundStyle(theme.system == .premium ? AnyShapeStyle(.secondary) : AnyShapeStyle(theme.accent))
                     Spacer()
                 }
                 ProgressView(value: progress).tint(theme.accent)
@@ -192,10 +193,11 @@ public struct RoadmapView: View {
             }
             VStack(alignment: .leading, spacing: 4) {
                 Text(step.title)
-                    .font(theme.font(step.state == .current ? .headline : .subheadline, weight: step.state == .current ? .bold : .semibold))
+                    .font(theme.font(step.state == .current ? .headline : .subheadline, weight: step.state == .current ? .bold : .semibold),
+                      premium: step.state == .current ? .bodyStrong : .body)
                     .foregroundStyle(step.state == .upcoming ? .secondary : .primary)
                 Text(step.detail)
-                    .font(theme.font(.footnote))
+                    .font(theme.font(.footnote), premium: .note)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 if step.state == .current {
@@ -243,7 +245,7 @@ public struct RoadmapView: View {
                 .background(theme.accent, in: Circle())
         case .current:
             Circle()
-                .fill(theme.gradient)
+                .fill(theme.system == .premium ? AnyShapeStyle(theme.accent) : AnyShapeStyle(theme.gradient))
                 .frame(width: 26, height: 26)
                 .overlay {
                     if let symbol = step.systemImage {
@@ -252,7 +254,7 @@ public struct RoadmapView: View {
                         Circle().fill(.white).frame(width: 9, height: 9)
                     }
                 }
-                .shadow(color: theme.accent.opacity(0.5), radius: 6)
+                .accentGlow(theme, opacity: 0.5, radius: 6)
         case .upcoming:
             Circle()
                 .strokeBorder(Color.secondary.opacity(0.4), lineWidth: step.systemImage == nil ? 3 : 2)

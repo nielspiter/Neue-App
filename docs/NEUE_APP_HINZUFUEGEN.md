@@ -124,6 +124,7 @@ Diese Punkte gelten ohne Änderung an der App für alle Apps:
 - **Zustimmung (A21):** Vor der ersten Auswertung zeigt `ScanFlowView` einen Zustimmungs-Bildschirm, der den KI-Dienst
   beim Namen nennt (`AppConfig.aiService`, Standard OpenAI; muss zu `PROVIDER` im Proxy passen). Zurücknehmen im Profil.
   Extra-Satz für heikle Fotos: `ScanFlowConfig(consentNote:)`. Bildschirmfoto: `-shotScan YES -shotConsent YES`.
+  Fehlerseite fotografieren: `-shotScan YES -shotError YES` (Dienst-Fehler) oder `-shotScan YES -shotOffline YES` (ohne Netz).
 - **Bezahlen (A1 bis A4, A6):** in der Regel mindestens eine Gratis-Auswertung (`freeScans: 0` nur nach Entscheidung des Inhabers je App, z. B. GainPlate: Auswertungen nur im Gratis-Test oder mit Premium; Fragebogen, Kamera und Einstellungen zeigen dann keinen Gratis-Zähler, der Foto-Knopf führt zur Bezahlseite); bei `.planThenPaywall` kommt die Bezahlseite
   einmal nach dem ersten Ergebnis, kein zweites Angebot. Preis auf dem Kauf-Knopf, Abbuchungstag als Datum,
   Jahresabo vorausgewählt. Preis-Hinweis schon auf der letzten Fragebogen-Seite. Kündigen im Profil erklärt.
