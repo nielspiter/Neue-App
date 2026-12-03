@@ -3953,6 +3953,33 @@
 "p5.report.footer.calm" = "Mit der zahlenarmen Ansicht kommt nur ein ruhiger Satz ohne Zahlen.";
 /* Paket P5 Ende */
 /* Paket P6 Anfang (neue Texte nur zwischen diesen Zeilen) */
+"p6.angle.front" = "Vorne";
+"p6.angle.side" = "Seite";
+"p6.angle.back" = "Hinten";
+"p6.photos.angle" = "Winkel";
+"p6.photos.angle.count" = "%1$@ (%2$@)";
+"p6.photos.add" = "Foto hinzufügen: %@";
+"p6.photos.none" = "Aus dem Winkel „%@“ gibt es noch kein Foto.";
+"p6.photos.hint" = "Verglichen wird nur innerhalb eines Winkels. Gleiches Licht und gleicher Abstand machen zwei Fotos gut vergleichbar.";
+"p6.photos.a11y" = "Fortschrittsfoto %1$@ vom %2$@";
+"p6.site.upperArmLeft" = "Oberarm links, locker";
+"p6.site.upperArmRight" = "Oberarm rechts, locker";
+"p6.site.upperArmLeftFlexed" = "Oberarm links, angespannt";
+"p6.site.upperArmRightFlexed" = "Oberarm rechts, angespannt";
+"p6.site.underChest" = "Unter der Brust";
+"p6.site.upperAbdomen" = "Oberbauch";
+"p6.site.lowerAbdomen" = "Unterbauch";
+"p6.site.ankleLeft" = "Knöchel links";
+"p6.site.ankleRight" = "Knöchel rechts";
+"p6.how.underChest" = "Direkt unter der Brust, Band waagrecht, nach dem Ausatmen.";
+"p6.how.upperArmFlexed" = "Dickste Stelle des Oberarms, Arm angewinkelt und angespannt.";
+"p6.how.upperAbdomen" = "In der Mitte zwischen Brustbein-Ende und Bauchnabel, Bauch entspannt.";
+"p6.how.lowerAbdomen" = "Etwa eine Handbreit unter dem Bauchnabel, Bauch entspannt.";
+"p6.how.ankle" = "Schmalste Stelle direkt über dem Knöchel, im Stehen.";
+"p6.group.upperBody" = "Hals und Brust";
+"p6.group.arms" = "Arme";
+"p6.group.middle" = "Bauch und Hüfte";
+"p6.group.legs" = "Beine";
 /* Paket P6 Ende */
 /* Paket P7 Anfang (neue Texte nur zwischen diesen Zeilen) */
 "p7.voice.fromWatch" = "Von deiner Apple Watch diktiert. Prüfe den Text, bevor du einträgst.";

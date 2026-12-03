@@ -5,6 +5,8 @@ import PhotoCore
 
 /// Fortschrittsfotos im Fortschritt: erstes und letztes Foto nebeneinander, darunter alle Fotos.
 /// Die Waage schwankt; ein Foto alle zwei bis vier Wochen zeigt, wo das Zunehmen ankommt (Vorlagen: MacroFactor, BULKR).
+/// Paket P6 (Nr. 31): drei Winkel (vorne, Seite, hinten). Die Auswahl oben filtert die Galerie, der Vergleich und das
+/// Vorher-Nachher-Bild nehmen nur Fotos desselben Winkels, und ein neues Foto bekommt den gewählten Winkel.
 struct ProgressPhotosCard: View {
     @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
@@ -17,19 +19,32 @@ struct ProgressPhotosCard: View {
     @State private var pickerItem: PhotosPickerItem?
     @State private var opened: ProgressPhoto?
     @State private var saveFailed = false
+    /// Paket P6: selbst gewählter Winkel; ohne Wahl `ProgressPhotoGallery.defaultAngle`.
+    @State private var chosenAngle: ProgressPhotoAngle?
 
     private let files = ProgressPhotoFiles.standard
+
+    private var angle: ProgressPhotoAngle {
+        chosenAngle ?? ScreenshotSupport.p6PhotoAngle ?? ProgressPhotoGallery.defaultAngle(photos, angleOf: { $0.photoAngle })
+    }
+
+    /// Fotos des gewählten Winkels, ältestes zuerst.
+    private var shown: [ProgressPhoto] {
+        ProgressPhotoGallery.photos(photos, angle: angle, angleOf: { $0.photoAngle }, date: { $0.date })
+    }
 
     var body: some View {
         Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 12) {
                 Label(T("photos.title"), systemImage: "person.crop.rectangle.stack")
                     .font(theme.font(.headline, weight: .semibold))
-                if let first = photos.first, let last = photos.last, photos.count > 1 {
+                anglePicker
+                let list: [ProgressPhoto] = shown
+                if let first = list.first, let last = list.last, list.count > 1 {
                     compare(first, last)
-                    strip
+                    strip(list)
                     if BeforeAfter.allowed(GateState.current(plan: planStore.plan)),
-                       BeforeAfter.pair(photos, date: { $0.date }) != nil {
+                       BeforeAfter.pair(list, date: { $0.date }) != nil {
                         Button {
                             showsBeforeAfter = true
                         } label: {
@@ -39,12 +54,25 @@ struct ProgressPhotosCard: View {
                         .buttonStyle(.bordered)
                         .tint(Color.primary)
                     }
-                } else if let only = photos.first {
+                } else if let only = list.first {
                     thumbnail(only, height: 220)
-                    Text(T("photos.one")).font(.subheadline).foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
+                    // Paket P6: Aufforderung zum nächsten Foto nur ohne Schutzfall (wie P9 beim Messen).
+                    if Protection.promptsMeasuring(plan: planStore.plan) {
+                        Text(T("photos.one")).font(.subheadline).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                } else if photos.isEmpty {
+                    if Protection.promptsMeasuring(plan: planStore.plan) {
+                        Text(T("photos.empty")).font(.subheadline).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 } else {
-                    Text(T("photos.empty")).font(.subheadline).foregroundStyle(.secondary)
+                    Text(T("p6.photos.none", angle.title)).font(.subheadline).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                // Tipp für faire Vergleiche nur ohne Schutzfall (P9: dort keine Aufforderung zu Fotos oder Messen).
+                if Protection.promptsMeasuring(plan: planStore.plan) {
+                    Text(T("p6.photos.hint")).font(.caption).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Text(T("photos.private")).font(.caption).foregroundStyle(.secondary)
@@ -53,7 +81,7 @@ struct ProgressPhotosCard: View {
                     Text(T("photos.failed")).font(.caption).foregroundStyle(.secondary)
                 }
                 PhotosPicker(selection: $pickerItem, matching: .images) {
-                    Label(T("photos.add"), systemImage: "plus")
+                    Label(T("p6.photos.add", angle.title), systemImage: "plus")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered)
@@ -62,7 +90,9 @@ struct ProgressPhotosCard: View {
         }
         .onChange(of: pickerItem) { _, item in
             guard let item else { return }
-            Task { await add(item) }
+            // Der Winkel gilt, der beim Auswählen zu sehen war.
+            let target: ProgressPhotoAngle = angle
+            Task { await add(item, angle: target) }
         }
         .sheet(item: $opened) { photo in
             PhotoDetail(photo: photo, files: files)
@@ -72,12 +102,13 @@ struct ProgressPhotosCard: View {
             guard ScreenshotSupport.showsBeforeAfter else { return }
             try? await Task.sleep(nanoseconds: 800_000_000)
             if BeforeAfter.allowed(GateState.current(plan: planStore.plan)),
-               BeforeAfter.pair(photos, date: { $0.date }) != nil {
+               BeforeAfter.pair(shown, date: { $0.date }) != nil {
                 showsBeforeAfter = true
             }
         }
         .sheet(isPresented: $showsBeforeAfter) {
-            if let pair = BeforeAfter.pair(photos, date: { $0.date }) {
+            // Paket P6: Vorher und Nachher immer aus demselben Winkel.
+            if let pair = BeforeAfter.pair(shown, date: { $0.date }) {
                 let samples: [(date: Date, kg: Double)] = weights.map { (date: $0.date, kg: $0.kg) }
                 BeforeAfterSheet(before: pair.before, after: pair.after,
                                  beforeKg: ProgressPhotoCompare.weight(near: pair.before.date, in: samples),
@@ -119,10 +150,22 @@ struct ProgressPhotosCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private var strip: some View {
+    /// Paket P6: Winkel wählen; zeigt je Winkel, wie viele Fotos es gibt.
+    private var anglePicker: some View {
+        let counts: [ProgressPhotoAngle: Int] = ProgressPhotoGallery.counts(photos, angleOf: { $0.photoAngle })
+        return Picker(T("p6.photos.angle"), selection: Binding(get: { angle }, set: { chosenAngle = $0 })) {
+            ForEach(ProgressPhotoAngle.allCases) { option in
+                Text(T("p6.photos.angle.count", option.title, "\(counts[option] ?? 0)")).tag(option)
+            }
+        }
+        .pickerStyle(.segmented)
+        .accessibilityLabel(T("p6.photos.angle"))
+    }
+
+    private func strip(_ list: [ProgressPhoto]) -> some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                ForEach(photos.reversed()) { photo in
+                ForEach(list.reversed()) { photo in
                     thumbnail(photo, height: 72).frame(width: 54)
                 }
             }
@@ -146,10 +189,10 @@ struct ProgressPhotosCard: View {
             .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(T("photos.a11y", photo.date.formatted(date: .long, time: .omitted)))
+        .accessibilityLabel(T("p6.photos.a11y", photo.photoAngle.title, photo.date.formatted(date: .long, time: .omitted)))
     }
 
-    private func add(_ item: PhotosPickerItem) async {
+    private func add(_ item: PhotosPickerItem, angle: ProgressPhotoAngle) async {
         defer { pickerItem = nil }
         // Neu gerechnet wie beim Foto für die Auswertung: ohne Ort und Kameradaten, kleiner. Bleibt aber hier.
         guard let data = try? await item.loadTransferable(type: Data.self),
@@ -160,13 +203,14 @@ struct ProgressPhotosCard: View {
             return
         }
         saveFailed = false
-        context.insert(ProgressPhoto(date: .now, fileName: name))
+        context.insert(ProgressPhoto(date: .now, fileName: name, angle: angle))
+        chosenAngle = angle
         try? context.save()
         Haptics.success()
     }
 }
 
-/// Ein Foto groß, mit Datum und Löschen.
+/// Ein Foto groß, mit Datum, Winkel (Paket P6: nachträglich änderbar, etwa für ältere Fotos) und Löschen.
 private struct PhotoDetail: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
@@ -181,6 +225,16 @@ private struct PhotoDetail: View {
                     Image(uiImage: image).resizable().scaledToFit()
                         .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                 }
+                Picker(T("p6.photos.angle"), selection: Binding(get: { photo.photoAngle }, set: { value in
+                    photo.photoAngle = value
+                    try? context.save()
+                })) {
+                    ForEach(ProgressPhotoAngle.allCases) { option in
+                        Text(option.title).tag(option)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .accessibilityLabel(T("p6.photos.angle"))
                 Spacer(minLength: 0)
             }
             .padding(20)

@@ -158,8 +158,9 @@ extension MeasureChange.Part {
         case .shoulders: return T("bodyx.site.shoulders")
         case .chest: return T("measure.chest")
         case .arm: return T("measure.arm")
-        case .upperArmLeft: return T("bodyx.site.upperArmLeft")
-        case .upperArmRight: return T("bodyx.site.upperArmRight")
+        // Paket P6: mit „angespannt“ daneben heißen die Oberarme jetzt „locker“.
+        case .upperArmLeft: return T("p6.site.upperArmLeft")
+        case .upperArmRight: return T("p6.site.upperArmRight")
         case .forearmLeft: return T("bodyx.site.forearmLeft")
         case .forearmRight: return T("bodyx.site.forearmRight")
         case .wrist: return T("bodyx.site.wrist")
@@ -171,6 +172,13 @@ extension MeasureChange.Part {
         case .thighRight: return T("bodyx.site.thighRight")
         case .calfLeft: return T("bodyx.site.calfLeft")
         case .calfRight: return T("bodyx.site.calfRight")
+        case .underChest: return T("p6.site.underChest")
+        case .upperArmLeftFlexed: return T("p6.site.upperArmLeftFlexed")
+        case .upperArmRightFlexed: return T("p6.site.upperArmRightFlexed")
+        case .upperAbdomen: return T("p6.site.upperAbdomen")
+        case .lowerAbdomen: return T("p6.site.lowerAbdomen")
+        case .ankleLeft: return T("p6.site.ankleLeft")
+        case .ankleRight: return T("p6.site.ankleRight")
         }
     }
 
@@ -188,6 +196,50 @@ extension MeasureChange.Part {
         case .hips: return T("bodyx.how.hips")
         case .thigh, .thighLeft, .thighRight: return T("bodyx.how.thigh")
         case .calfLeft, .calfRight: return T("bodyx.how.calf")
+        case .underChest: return T("p6.how.underChest")
+        case .upperArmLeftFlexed, .upperArmRightFlexed: return T("p6.how.upperArmFlexed")
+        case .upperAbdomen: return T("p6.how.upperAbdomen")
+        case .lowerAbdomen: return T("p6.how.lowerAbdomen")
+        case .ankleLeft, .ankleRight: return T("p6.how.ankle")
+        }
+    }
+
+    /// Paket P6 (Nr. 32): Gruppe für die Auswahl und das Eintragen.
+    var group: MeasureGroup {
+        switch self {
+        case .neck, .shoulders, .chest, .underChest: return .upperBody
+        case .arm, .upperArmLeft, .upperArmLeftFlexed, .upperArmRight, .upperArmRightFlexed, .forearmLeft, .forearmRight,
+             .wrist: return .arms
+        case .upperAbdomen, .waist, .abdomen, .lowerAbdomen, .hips: return .middle
+        case .thigh, .thighLeft, .thighRight, .calfLeft, .calfRight, .ankleLeft, .ankleRight: return .legs
+        }
+    }
+}
+
+/// Paket P6 (Nr. 32): Gruppen der Messstellen, von oben nach unten.
+enum MeasureGroup: String, CaseIterable, Identifiable {
+    case upperBody, arms, middle, legs
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .upperBody: return T("p6.group.upperBody")
+        case .arms: return T("p6.group.arms")
+        case .middle: return T("p6.group.middle")
+        case .legs: return T("p6.group.legs")
+        }
+    }
+
+    /// Stellen dieser Gruppe in der festen Reihenfolge.
+    var parts: [MeasureChange.Part] { MeasureChange.Part.allCases.filter { $0.group == self } }
+
+    /// Stellen aus `list`, nach Gruppe geordnet; Gruppen ohne Stelle fehlen.
+    static func grouped(_ list: [MeasureChange.Part]) -> [(group: MeasureGroup, parts: [MeasureChange.Part])] {
+        allCases.compactMap { (group: MeasureGroup) -> (group: MeasureGroup, parts: [MeasureChange.Part])? in
+            let parts: [MeasureChange.Part] = list.filter { $0.group == group }
+            if parts.isEmpty { return nil }
+            return (group: group, parts: parts)
         }
     }
 }

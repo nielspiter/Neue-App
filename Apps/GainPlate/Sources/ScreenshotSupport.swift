@@ -55,6 +55,7 @@ enum ScreenshotSupport {
     static func seedIfRequested(context: ModelContext, planStore: PlanStore, badges: BadgeStore) {
         guard UserDefaults.standard.bool(forKey: "seedDemo") else { return }
         seedBody(context: context)
+        seedP6Body(context: context)
         seedDiaryPlanning(context: context)
         // Bilder 7i–7k: Wochenbudget, Zielverlauf, Rückblick (läuft auch, wenn unten früh zurückgegeben wird).
         defer { seedGoalExtras(context: context, planStore: planStore) }
@@ -309,6 +310,38 @@ enum ScreenshotSupport {
         try? context.save()
     }
 
+    /// Paket P6 (Bilder `p6-…`): `-p6PhotoAngle side|back` legt Beispielbilder von der Seite und von hinten an,
+    /// `-p6Measures YES` füllt die neuen Messstellen an den beiden Beispiel-Messungen. Ohne die Schalter ändert sich nichts.
+    private static func seedP6Body(context: ModelContext) {
+        let calendar = Calendar.current
+        func daysAgo(_ n: Int) -> Date { calendar.date(byAdding: .day, value: -n, to: .now) ?? .now }
+        if p6PhotoAngle != nil {
+            let photos: [ProgressPhoto] = (try? context.fetch(FetchDescriptor<ProgressPhoto>())) ?? []
+            for angle in [ProgressPhotoAngle.side, ProgressPhotoAngle.back] where !photos.contains(where: { $0.photoAngle == angle }) {
+                for (offset, shade) in [(28, 0.5), (1, 0.7)] {
+                    let label: String = T("photos.sample") + " · " + angle.title
+                    if let jpeg = neutralSample(shade: shade, label: label), let name = ProgressPhotoFiles.standard.save(jpeg) {
+                        context.insert(ProgressPhoto(date: daysAgo(offset), fileName: name, angle: angle))
+                    }
+                }
+            }
+        }
+        if UserDefaults.standard.bool(forKey: "p6Measures") {
+            let measures = (try? context.fetch(FetchDescriptor<BodyMeasure>(sortBy: [SortDescriptor(\.date)]))) ?? []
+            if measures.count >= 2, measures.allSatisfy({ $0.upperArmLeftFlexed == 0 }) {
+                let extra: [(MeasureChange.Part, Double, Double)] = [
+                    (.underChest, 88, 90), (.upperArmLeftFlexed, 34.5, 36), (.upperArmRightFlexed, 35, 36.5),
+                    (.upperAbdomen, 78, 79), (.lowerAbdomen, 80, 81.5), (.ankleLeft, 22, 22), (.ankleRight, 22, 22.5)
+                ]
+                for (part, first, last) in extra {
+                    measures[0].set(part, first)
+                    measures[measures.count - 1].set(part, last)
+                }
+            }
+        }
+        try? context.save()
+    }
+
     private static func calendar30DaysAgo() -> Date {
         Calendar.current.date(byAdding: .day, value: -30, to: .now) ?? .now
     }
@@ -350,4 +383,8 @@ extension ScreenshotSupport {
     nonisolated static var showsWeighSaved: Bool { UserDefaults.standard.bool(forKey: "weighSaved") }
     /// `-weighBasis YES`: danach gleich „Im Wochen-Abgleich ansehen“ (Bild 12k).
     nonisolated static var opensWeighSavedBasis: Bool { UserDefaults.standard.bool(forKey: "weighBasis") }
+    /// Paket P6: `-p6PhotoAngle side|back|front` zeigt die Fortschrittsfotos dieses Winkels (Bild `p6-fotos-winkel`).
+    nonisolated static var p6PhotoAngle: ProgressPhotoAngle? {
+        ProgressPhotoAngle(rawValue: UserDefaults.standard.string(forKey: "p6PhotoAngle") ?? "")
+    }
 }
