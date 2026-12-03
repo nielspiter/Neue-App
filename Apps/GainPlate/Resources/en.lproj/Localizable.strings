@@ -3367,3 +3367,5 @@
 "ing.milletflakes" = "Millet flakes";
 "ing.ricecakes" = "Rice cakes";
 "ing.hummus" = "Hummus";
+"dislike.header" = "Single ingredients you dislike";
+"dislike.footer" = "The week plan avoids dishes with these ingredients as long as another one fits. No meal is ever dropped because of this, and a dish you swapped in yourself stays.";

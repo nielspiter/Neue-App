@@ -3367,3 +3367,5 @@
 "ing.milletflakes" = "Hirseflocken";
 "ing.ricecakes" = "Reiswaffeln";
 "ing.hummus" = "Hummus";
+"dislike.header" = "Einzelne Zutaten, die du nicht magst";
+"dislike.footer" = "Der Wochenplan meidet Gerichte mit diesen Zutaten, solange noch ein anderes passt. Eine Mahlzeit fällt deswegen nie weg, und ein selbst getauschtes Gericht bleibt.";

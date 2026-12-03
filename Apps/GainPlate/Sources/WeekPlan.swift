@@ -196,12 +196,15 @@ struct WeekPlan: Equatable {
     /// `setup` („Plan anpassen“): Kochaufwand und Budget. Diese Wünsche gelten nur, solange danach noch ein Gericht
     /// übrig bleibt; dann kommt das Gericht, das am besten passt.
     static func options(slot: PlanDish.Slot, appetite: String?, setup: PlanSetup = PlanSetup(),
-                        excluding: Set<FoodExclusion> = FoodExclusion.saved) -> [PlanDish] {
+                        excluding: Set<FoodExclusion> = FoodExclusion.saved,
+                        disliked: Set<String> = FoodDislikes.saved) -> [PlanDish] {
         var options = PlanDish.all.filter { $0.slot == slot && !$0.isExcluded(by: excluding) }
         func narrow(_ keep: (PlanDish) -> Bool) {
             let kept = options.filter(keep)
             if !kept.isEmpty { options = kept }
         }
+        // Abneigungen: meiden, solange ein Gericht bleibt (nie fällt deswegen ein Platz weg).
+        narrow { !$0.containsDisliked(disliked) }
         if appetite == "hard" { narrow { $0.easy } }
         if let limit = setup.maxMinutes { narrow { $0.minutes <= limit } }
         if setup.cheapOnly { narrow { $0.cheap } }
