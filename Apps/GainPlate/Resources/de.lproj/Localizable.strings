@@ -3517,6 +3517,48 @@
 /* Paket P3 Anfang (neue Texte nur zwischen diesen Zeilen) */
 /* Paket P3 Ende */
 /* Paket P4 Anfang (neue Texte nur zwischen diesen Zeilen) */
+"p4.kind.walking" = "Gehen";
+"p4.kind.running" = "Laufen";
+"p4.kind.cycling" = "Radfahren";
+"p4.kind.swimming" = "Schwimmen";
+"p4.kind.strength" = "Krafttraining";
+"p4.kind.yoga" = "Yoga und Dehnen";
+"p4.kind.workout" = "Gymnastik und Zirkel";
+"p4.kind.other" = "Sonstiges";
+"p4.intensity.light" = "Leicht";
+"p4.intensity.moderate" = "Mittel";
+"p4.intensity.vigorous" = "Kräftig";
+"p4.ex.title" = "Bewegung";
+"p4.ex.add" = "Bewegung eintragen";
+"p4.ex.row.minutes" = "%d Min.";
+"p4.ex.kcal" = "ca. %d kcal";
+"p4.ex.fromHealth" = "Apple Health";
+"p4.ex.delete" = "Löschen";
+"p4.ex.footer" = "Bewegung ändert dein Tagesziel nicht. Die kcal sind nur ein Richtwert (Compendium of Physical Activities, Ainsworth u. a. 2011).";
+"p4.ex.footer.noNumbers" = "Bewegung ändert dein Tagesziel nicht.";
+"p4.ex.sheet.title" = "Bewegung eintragen";
+"p4.ex.kind" = "Art";
+"p4.ex.duration" = "Dauer";
+"p4.ex.minutesValue" = "%d Minuten";
+"p4.ex.time" = "Uhrzeit";
+"p4.ex.intensity" = "Stärke";
+"p4.ex.intensity.help" = "Leicht: Du kannst dich gut unterhalten. Mittel: Du bist etwas außer Atem. Kräftig: Sprechen fällt schwer.";
+"p4.ex.estimate" = "Geschätzt: ca. %d kcal";
+"p4.ex.estimate.note" = "Gerechnet als MET-Wert × Körpergewicht × Dauer. Quelle der MET-Werte: Compendium of Physical Activities (Ainsworth u. a., 2011). Der echte Verbrauch ist bei jedem anders. Dein Tagesziel bleibt gleich.";
+"p4.ex.cancel" = "Abbrechen";
+"p4.ex.save" = "Speichern";
+"p4.rollover.title" = "Übertrag auf morgen";
+"p4.rollover.toggle" = "Nicht gegessene kcal übertragen";
+"p4.rollover.detail" = "Bleibt von deinem Tagesziel etwas übrig, kommt es am nächsten Tag dazu, höchstens %d kcal. Ein Tag über dem Ziel nimmt am nächsten Tag nichts weg.";
+"p4.rollover.rules" = "Übertragen wird nur aus Tagen, die gut eingetragen sind. Ab Werk aus.";
+"p4.rollover.lose" = "Beim Abnehmen gibt es keinen Übertrag.";
+"p4.rollover.today" = "Heute vom Vortag dazu: %d kcal";
+"p4.rollover.diary" = "Vom Vortag übertragen: %d kcal (im Tagesziel enthalten)";
+"p4.health.readWorkouts" = "Trainings";
+"p4.health.readWorkouts.d" = "Trainings aus anderen Apps und von der Apple Watch erscheinen im Tagebuch unter „Bewegung“. Sie ändern dein Tagesziel nicht.";
+"p4.health.readNutrition" = "Ernährung aus anderen Apps";
+"p4.health.readNutrition.d" = "Tagessummen (kcal, Eiweiß, Kohlenhydrate, Fett) aus einer anderen App kommen als „Tag als Summe“ ins Tagebuch, nur an Tagen ohne eigene Einträge. Was diese App selbst nach Health schreibt, wird nicht zurückgelesen.";
+"p4.nutrition.entryName" = "Aus Apple Health";
 /* Paket P4 Ende */
 /* Paket P5 Anfang (neue Texte nur zwischen diesen Zeilen) */
 /* Paket P5 Ende */

@@ -3517,6 +3517,48 @@
 /* Paket P3 Anfang (neue Texte nur zwischen diesen Zeilen) */
 /* Paket P3 Ende */
 /* Paket P4 Anfang (neue Texte nur zwischen diesen Zeilen) */
+"p4.kind.walking" = "Walking";
+"p4.kind.running" = "Running";
+"p4.kind.cycling" = "Cycling";
+"p4.kind.swimming" = "Swimming";
+"p4.kind.strength" = "Strength training";
+"p4.kind.yoga" = "Yoga and stretching";
+"p4.kind.workout" = "Workout and circuit";
+"p4.kind.other" = "Other";
+"p4.intensity.light" = "Light";
+"p4.intensity.moderate" = "Moderate";
+"p4.intensity.vigorous" = "Vigorous";
+"p4.ex.title" = "Exercise";
+"p4.ex.add" = "Log exercise";
+"p4.ex.row.minutes" = "%d min";
+"p4.ex.kcal" = "approx. %d kcal";
+"p4.ex.fromHealth" = "Apple Health";
+"p4.ex.delete" = "Delete";
+"p4.ex.footer" = "Exercise does not change your daily target. The kcal are only a guide (Compendium of Physical Activities, Ainsworth et al. 2011).";
+"p4.ex.footer.noNumbers" = "Exercise does not change your daily target.";
+"p4.ex.sheet.title" = "Log exercise";
+"p4.ex.kind" = "Type";
+"p4.ex.duration" = "Duration";
+"p4.ex.minutesValue" = "%d minutes";
+"p4.ex.time" = "Time";
+"p4.ex.intensity" = "Intensity";
+"p4.ex.intensity.help" = "Light: you can talk easily. Moderate: you are a little out of breath. Vigorous: talking is hard.";
+"p4.ex.estimate" = "Estimated: approx. %d kcal";
+"p4.ex.estimate.note" = "Calculated as MET value × body weight × duration. Source of the MET values: Compendium of Physical Activities (Ainsworth et al., 2011). Real energy use differs from person to person. Your daily target stays the same.";
+"p4.ex.cancel" = "Cancel";
+"p4.ex.save" = "Save";
+"p4.rollover.title" = "Carry over to tomorrow";
+"p4.rollover.toggle" = "Carry over uneaten kcal";
+"p4.rollover.detail" = "If part of your daily target is left, it is added to the next day, at most %d kcal. A day above target takes nothing away from the next day.";
+"p4.rollover.rules" = "Only days that are well logged carry over. Off by default.";
+"p4.rollover.lose" = "There is no carry-over while losing weight.";
+"p4.rollover.today" = "Added today from yesterday: %d kcal";
+"p4.rollover.diary" = "Carried over from the day before: %d kcal (included in the daily target)";
+"p4.health.readWorkouts" = "Workouts";
+"p4.health.readWorkouts.d" = "Workouts from other apps and from Apple Watch appear in the diary under “Exercise”. They do not change your daily target.";
+"p4.health.readNutrition" = "Nutrition from other apps";
+"p4.health.readNutrition.d" = "Daily totals (kcal, protein, carbs, fat) from another app are added to the diary as a “day total”, only on days without your own entries. What this app writes to Health itself is not read back.";
+"p4.nutrition.entryName" = "From Apple Health";
 /* Paket P4 Ende */
 /* Paket P5 Anfang (neue Texte nur zwischen diesen Zeilen) */
 /* Paket P5 Ende */
