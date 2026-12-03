@@ -38,7 +38,7 @@
 "q.weight.title" = "What do you weigh today?";
 "q.weight.sub" = "A rough number is fine. You can change it anytime.";
 "q.target.title" = "Your goal weight";
-"q.target.sub" = "We plan healthily: at most a normal body weight, in small steps.";
+"q.target.sub" = "We plan healthily: within a normal body weight range, in small steps.";
 "q.activity.title" = "How active is your day?";
 "q.activity.low" = "Not very active";
 "q.activity.low.sub" = "Lots of sitting, little movement";
@@ -137,7 +137,7 @@
 /* Quick add */
 "quick.title" = "Quick add";
 "quick.presets" = "Common extras";
-"quick.preset.shake" = "Weight-gain shake (milk, banana, oats, peanut butter)";
+"quick.preset.shake" = "Banana oat shake (milk, banana, oats, peanut butter)";
 "quick.preset.milk" = "Glass of whole milk";
 "quick.preset.nuts" = "Handful of nuts";
 "quick.preset.pbtoast" = "Toast with peanut butter";
@@ -227,7 +227,7 @@
 "fill.smallAppetite" = "You get full quickly: drinks and snacks go down easier than a big meal.";
 "fill.add" = "Log %@";
 "fill.source" = "fixed GainPlate list, typical portions";
-"fill.shake" = "Weight-gain shake (milk, banana, oats, peanut butter)";
+"fill.shake" = "Banana oat shake (milk, banana, oats, peanut butter)";
 "fill.milk" = "Glass of whole milk";
 "fill.nuts" = "Handful of nuts";
 "fill.oil" = "1 tbsp olive oil over your food";
@@ -322,7 +322,7 @@
 "dish.salmonpotato" = "Salmon with potatoes and broccoli";
 "dish.chickenpasta" = "Chicken pasta with tomato sauce";
 "dish.potatoeggpan" = "Fried potatoes with egg and cheese";
-"dish.shake" = "Weight-gain shake";
+"dish.shake" = "Banana oat shake";
 "dish.yoghurtnuts" = "Yoghurt with nuts and honey";
 "dish.cheesebread" = "Cheese sandwich";
 "ing.oats" = "Rolled oats";
@@ -349,7 +349,7 @@
 "ing.potatoes" = "Potatoes";
 "ing.yoghurt" = "Whole-milk yoghurt";
 "measure.title" = "Body measurements";
-"measure.empty" = "Measure arm, chest, waist and thigh once a month. You will see where the weight goes, even when the scale jumps around.";
+"measure.empty" = "Measure arm, chest, waist and thigh once a month. You will see where your body changes, even when the scale jumps around.";
 "measure.add" = "Add measurements";
 "measure.since" = "%@ cm since your first measurement";
 "measure.arm" = "Upper arm";
@@ -425,7 +425,7 @@
 "text.consent.more" = "More details";
 /* Fortschrittsfotos */
 "photos.title" = "Progress photos";
-"photos.empty" = "One photo every two to four weeks, same light, same pose. The scale goes up and down; photos show where the gain lands.";
+"photos.empty" = "One photo every two to four weeks, same light, same pose. The scale goes up and down; photos show where your body changes.";
 "photos.one" = "Take the next photo in two to four weeks, then you will see both side by side.";
 "photos.private" = "Progress photos are never sent for plate analysis and never analysed. They are kept only in GainPlate; “Delete all data” under Plan › App and data removes them.";
 "photos.failed" = "The photo could not be saved. Please try again.";
@@ -1458,7 +1458,7 @@
 "bodyx.section" = "Body";
 "bodyx.fromHealth" = "from Apple Health";
 "bodyx.fat.title" = "Body fat";
-"bodyx.fat.purpose" = "Shows next to the scale whether your gain is more muscle or fat. Only values you measure.";
+"bodyx.fat.purpose" = "Shows next to the scale whether muscle or fat is changing. Only values you measure.";
 "bodyx.fat.value" = "%@ %%";
 "bodyx.fat.change" = "%@ percentage points since your first value";
 "bodyx.fat.empty" = "No value yet. Enter what your scale, a caliper or a DEXA scan shows; once a month is enough.";
@@ -1473,7 +1473,7 @@
 "bodyx.method.dexa" = "DEXA scan";
 "bodyx.method.tape" = "Tape formula";
 "bodyx.method.other" = "Other method";
-"bodyx.measure.purpose" = "Shows where your gain lands, even when the scale fluctuates. Tap a site for its curve and comparison.";
+"bodyx.measure.purpose" = "Shows where your body changes, even when the scale fluctuates. Tap a site for its curve and comparison.";
 "bodyx.measure.choose" = "Choose measurements";
 "bodyx.measure.row" = "Which sites you measure; the card in Progress shows exactly these.";
 "bodyx.measure.choose.footer" = "Your choice applies to the card in Progress and to logging. Values you already measured are always kept.";
@@ -2006,17 +2006,17 @@
 "g27.move.purpose" = "Puts the selected entries on another day. Values and source stay; they count on the new day. Day totals stay on their day.";
 "g27.move.day" = "To this day";
 "g27.move.timeHint" = "Eaten food never lands in the future. Plan later days ahead in the diary.";
-"g29.title" = "Gain, maintain, define";
-"g29.row" = "Keep gaining, hold your weight or define briefly, and whether the check-in may change your targets.";
-"g29.purpose" = "Choose whether GainPlate keeps you gaining, holds your weight or defines for a short time, and whether the weekly check-in may change your targets.";
-"g29.phase.title" = "Gain, maintain or define";
-"g29.phase.now.gain" = "Now: gaining, with a surplus for your pace.";
+"g29.title" = "Build, maintain, define";
+"g29.row" = "Keep building, hold your weight or define briefly, and whether the check-in may change your targets.";
+"g29.purpose" = "Choose whether you keep building, hold your weight or define for a short time, and whether the weekly check-in may change your targets.";
+"g29.phase.title" = "Build, maintain or define";
+"g29.phase.now.gain" = "Now: building, with a surplus for your pace.";
 "g29.phase.now.maintain" = "Now: maintaining. Your targets sit at your estimated expenditure, no surplus.";
 "g29.phase.preview" = "Daily target";
 "g29.phase.maintain" = "Maintain from now";
 "g29.phase.maintain.d" = "Your daily target moves to your estimated expenditure (≈, from scale and diary, otherwise from your answers). The weekly check-in then keeps your weight stable. Goal weight and pace stay saved.";
 "g29.phase.maintain.manual" = "In the manual program your numbers stay as they are. The weekly check-in then measures against a stable weight.";
-"g29.phase.resume" = "Keep gaining";
+"g29.phase.resume" = "Build again";
 "g29.phase.resume.d" = "Back to the surplus for your pace. If your expenditure shifted while maintaining, the surplus starts from the new value.";
 "g29.phase.protected" = "GainPlate doesn’t offer maintaining here, so your targets never drop without support. You can pause the check-in at any time.";
 "g29.lock" = "Lock goal";
@@ -2031,10 +2031,10 @@
 "g29.badge.maintain" = "Maintaining: aiming for a stable weight";
 "g29.badge.both" = "Maintaining, goal locked";
 "g29.weekly.locked" = "Your goal is locked. The check-in changes nothing; unlock it under Plan › Maintain and lock.";
-"g29.history.k.phase" = "Maintain or gain";
+"g29.history.k.phase" = "Phase";
 "g29.history.k.lock" = "Goal lock";
 "g29.history.maintainLine" = "Maintaining from here";
-"g29.history.gainLine" = "Gaining again from here";
+"g29.history.gainLine" = "Building again from here";
 "g29.history.lockedLine" = "Goal locked";
 "g29.history.unlockedLine" = "Lock removed";
 "g29.training.onTop" = "The extra comes on top; no other day gets less because of it. Redistributing is a separate control under Week budget.";
@@ -2284,8 +2284,8 @@
 "plan3.page.program.d" = "Who sets the numbers: guided, together or yourself.";
 "plan3.page.training" = "Training days";
 "plan3.page.training.d" = "More on training days, on top.";
-"plan3.page.goalMode" = "Gain, maintain, define, lock";
-"plan3.page.goalMode.d" = "Keep gaining, maintain, define briefly or lock an agreed goal.";
+"plan3.page.goalMode" = "Build, maintain, define, lock";
+"plan3.page.goalMode.d" = "Keep building, maintain, define briefly or lock an agreed goal.";
 "plan3.page.goalHistory" = "Goal history";
 "plan3.page.goalHistory.d" = "All earlier goals with dates.";
 "plan3.page.goalFine" = "Goal fine-tuning";
@@ -3375,3 +3375,30 @@
 "rest6.cap" = "Today’s photo estimates are used up. You can pick the share above yourself.";
 "rest6.failed" = "The leftovers could not be estimated. Please pick the share above yourself.";
 "rest6.done" = "Leftovers %@ kcal. Set to: %@. You can change the share above.";
+
+/* Alle drei Ziele (3.12.2026) */
+"all1.head.state.build" = "Build muscle";
+"all1.plan.words.lose" = "Your goal: lose weight slowly.";
+"all1.status.lose" = "Losing";
+"all1.status.loseLocked" = "Losing · locked";
+"all1.badge.lose" = "Losing: target below expenditure, with a floor";
+"all1.badge.loseLocked" = "Losing, goal locked";
+"all1.history.loseLine" = "Losing from here";
+"all1.phase.now.lose" = "Now: losing, with a limited gap below your estimated expenditure.";
+"all1.lose.back.d" = "You can stop at any time and hold your weight.";
+"all1.lose.hold" = "Hold weight";
+"all1.lose.title" = "Lose weight";
+"all1.lose.d" = "Daily target below your estimated expenditure, in small steps. Starts counting today, with a goal weight below your current one.";
+"all1.lose.limits" = "At most about 0.5 kg per week. The calorie target never goes below your floor, and the goal weight never below a normal body weight (BMI 18.5).";
+"all1.lose.notPossible" = "At your current weight, losing isn't offered here. Holding works any time.";
+"all1.lose.start" = "Start losing";
+"all1.q.goal.maintain" = "Maintain weight";
+"all1.q.goal.maintain.sub" = "Eat well and keep your weight stable";
+"all1.q.goal.lose" = "Lose weight";
+"all1.q.goal.lose.sub" = "Slowly and with a floor, never starving";
+
+/* Alle drei Ziele (3.12.2026) */
+"all1.goal.target.range" = "Possible: %1$@ to %2$@ kg (never below BMI 18.5). Today by trend: %3$@ kg.";
+"all1.goal.pace.fast" = "Faster than recommended: more than about 0.5 kg per week isn't possible here, so you eat enough and keep your muscle.";
+"all1.goal.kcal.d" = "Rule of thumb: losing 0.1 kg more per week is about 110 kcal less per day, never below your floor. Protein and fat stay; the difference goes into carbs. The weekly check-in tests later whether it fits.";
+"all1.goal.capped" = "The goal weight was limited to BMI 18.5 so that losing weight stays healthy.";

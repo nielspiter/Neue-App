@@ -139,7 +139,8 @@ struct PlanScreen: View {
     private func headState(_ plan: GainPlan) -> PlanHeadState {
         PlanHeadState.make(protection: Protection(plan: plan).isActive, paused: checkSettings.isPaused(now: .now),
                            locked: plan.isGoalLocked, maintaining: plan.isMaintaining,
-                           defining: plan.isDefining && ProtectionGate.shows(.defineMode, gate))
+                           defining: plan.isDefining && ProtectionGate.shows(.defineMode, gate),
+                           losing: plan.isLosing)
     }
 
     /// Hauptaktion des Kopfs je Zustand: zunehmen/halten „Ziel ändern“, Pause „Pause beenden“, gesperrt
@@ -151,7 +152,7 @@ struct PlanScreen: View {
             case .protection: showHelp = true
             case .paused: endPause()
             case .locked, .defining: open(.goalMode)
-            case .gaining, .maintaining: open(.goalEditor)
+            case .gaining, .maintaining, .losing: open(.goalEditor)
             }
         } label: {
             Text(T(head.actionKey)).frame(maxWidth: .infinity)
@@ -168,13 +169,13 @@ struct PlanScreen: View {
     }
 
     private func headSection(_ plan: GainPlan) -> some View {
-        let state: String = GoalModeText.short(plan) ?? T("plan3.head.state.gain")
-        let pace: String = plan.weeklyGainKg.formatted(.number.precision(.fractionLength(0...2)))
+        let state: String = GoalModeText.short(plan) ?? T(plan.goal.buildsMuscle ? "all1.head.state.build" : "plan3.head.state.gain")
+        let pace: String = plan.displayPace.formatted(.number.precision(.fractionLength(0...2)))
         // Kein Fälligkeitsgefühl im Schutzfall: dort ohne Datum; zahlenarm ohne Datum (V3, Prognose).
-        let showsDate: Bool = ProtectionGate.showsNumbers(.forecast, gate) && plan.currentPhase == .gain && plan.weeksToGoal > 0
+        let showsDate: Bool = ProtectionGate.showsNumbers(.forecast, gate) && (plan.currentPhase == .gain || plan.isLosing) && plan.weeksToGoal > 0
         let numbers: Bool = PlanPreviewRows.headShowsNumbers(gate)
         let wordsKey: String = PlanPreviewRows.headWordsKey(state: gate, maintaining: plan.isMaintaining,
-                                                            defining: plan.isDefining)
+                                                            defining: plan.isDefining, losing: plan.isLosing)
         let date: String = plan.goalDate.formatted(.dateTime.month(.wide).year())
         return Section {
             VStack(alignment: .leading, spacing: 14) {
@@ -309,7 +310,7 @@ struct PlanScreen: View {
 
     private func goalGroup(_ plan: GainPlan) -> some View {
         // Vorschauzeile wie die Zielseite gefiltert (V3): ohne Zahlen im Schutzfall und zahlenarm.
-        let goalValue: String? = PlanPreviewRows.goalValue(targetKg: plan.targetWeight, weeklyGainKg: plan.weeklyGainKg,
+        let goalValue: String? = PlanPreviewRows.goalValue(targetKg: plan.targetWeight, weeklyGainKg: plan.displayPace,
                                                            state: gate)
         let trainingDays: Int = (plan.trainingWeekdays ?? []).count
         let trainingValue: String? = trainingText(plan, days: trainingDays)

@@ -1088,9 +1088,9 @@ struct JourneySection: View {
             } else {
                 state = .upcoming
             }
-            let weeks = Int(((milestone.weight - plan.startWeight) / plan.weeklyGainKg).rounded(.up))
+            let weeks = plan.weeklyGainKg > 0 ? Int((abs(milestone.weight - plan.startWeight) / plan.weeklyGainKg).rounded(.up)) : 0
             let eta = Calendar.current.date(byAdding: .weekOfYear, value: weeks, to: plan.startDate) ?? plan.startDate
-            let toGo = max(milestone.weight - currentWeight, 0)
+            let toGo = plan.isLosing ? max(currentWeight - milestone.weight, 0) : max(milestone.weight - currentWeight, 0)
             let title = isGoal ? T("road.goal", milestone.weight.oneDecimal) : T("road.stage", index + 1, milestone.weight.oneDecimal)
             let detail: String
             if state == .done {

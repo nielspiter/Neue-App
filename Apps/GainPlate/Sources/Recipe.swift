@@ -137,6 +137,22 @@ enum Recipe {
         Badge(id: "goal_reached", title: T("badge.goal_reached"), detail: T("badge.goal_reached.d"), systemImage: "star.circle.fill")
     ]
 
+    /// Ziele im Fragebogen: Muskeln aufbauen, zunehmen, beides, Gewicht halten und (nach Zustimmung) abnehmen.
+    static var goalOptions: [OnboardingOption] {
+        var options: [OnboardingOption] = [
+            OnboardingOption("muscle", title: T("q.goal.muscle"), subtitle: T("q.goal.muscle.sub"), systemImage: "dumbbell.fill"),
+            OnboardingOption("gain", title: T("q.goal.gain"), subtitle: T("q.goal.gain.sub"), systemImage: "arrow.up.right"),
+            OnboardingOption("both", title: T("q.goal.both"), subtitle: T("q.goal.both.sub"), systemImage: "sparkles"),
+            OnboardingOption("maintain", title: T("all1.q.goal.maintain"), subtitle: T("all1.q.goal.maintain.sub"),
+                             systemImage: "equal")
+        ]
+        if LoseRules.offered {
+            options.append(OnboardingOption("lose", title: T("all1.q.goal.lose"), subtitle: T("all1.q.goal.lose.sub"),
+                                            systemImage: "arrow.down.right"))
+        }
+        return options
+    }
+
     static var questions: [OnboardingQuestion] {
         [
             OnboardingQuestion(
@@ -151,11 +167,9 @@ enum Recipe {
             ),
             OnboardingQuestion(
                 id: "goal", title: T("q.goal.title"),
-                kind: .choice([
-                    OnboardingOption("muscle", title: T("q.goal.muscle"), subtitle: T("q.goal.muscle.sub"), systemImage: "dumbbell.fill"),
-                    OnboardingOption("gain", title: T("q.goal.gain"), subtitle: T("q.goal.gain.sub"), systemImage: "arrow.up.right"),
-                    OnboardingOption("both", title: T("q.goal.both"), subtitle: T("q.goal.both.sub"), systemImage: "sparkles")
-                ])
+                // Alle drei Wege (Entscheidung 3.12.2026): aufbauen, halten, abnehmen. „Abnehmen“ erst nach Zustimmung von
+                // Prüfer und Inhaber (`LoseRules.offered`).
+                kind: .choice(goalOptions)
             ),
             OnboardingQuestion(
                 id: "sex", title: T("q.sex.title"), subtitle: T("q.sex.sub"),
@@ -181,8 +195,12 @@ enum Recipe {
             OnboardingQuestion(
                 id: "target", title: T("q.target.title"), subtitle: T("q.target.sub"),
                 kind: .number(unit: "kg", range: 36...200, step: 0.5, defaultValue: { answers in
-                    (answers.double("weight") ?? 65) + 5
-                })
+                    let weight: Double = answers.double("weight") ?? 65
+                    guard answers["goal"] == "lose" else { return weight + 5 }
+                    return LoseRules.clampTarget(weight - 5, weight: weight, heightCm: answers.double("height") ?? 175)
+                }),
+                // Beim Halten ist das Wunschgewicht das jetzige.
+                isVisible: { answers in answers["goal"] != "maintain" }
             ),
             OnboardingQuestion(
                 id: "activity", title: T("q.activity.title"),

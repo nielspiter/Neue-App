@@ -154,3 +154,10 @@ fällt deswegen weg.
 Rest fotografieren (3.12.2026, G-A1, `Sources/LeftoverPhoto.swift`): in der Einzelansicht einer Foto-Schätzung. Das Rest-Foto
 geht wie jedes Tellerfoto zur Auswertung (Kontext `leftover`), zählt zur Tagesgrenze, nur mit Test/Premium. Der gegessene
 Anteil wird auf Alles/¾/½/¼ gesetzt und bleibt von Hand änderbar.
+
+**Alle drei Ziele (3.12.2026, Entscheidung des Inhabers):** Ziel ist eine Einstellung mit drei Wegen: Muskeln aufbauen
+(muscle/gain/both, wie bisher), Gewicht halten (`maintain`, im Fragebogen wählbar) und abnehmen (`lose`, Phase `GoalPhase.lose`,
+Regeln in `LoseRules`). Abnehmen: nie in einem Schutzfall, Zielgewicht nie unter BMI 18,5, Tempo höchstens 0,5 kg je Woche,
+Kalorienziel nie unter der Untergrenze (`KcalFloor`), keine Feier und kein „Iss mehr“ außerhalb des Aufbaus, „im Ziel“ heißt
+dort ±10 % ums Tagesziel, Ideen auf „Heute“ nur, was noch ins Budget passt. Im Fragebogen erst sichtbar, wenn Prüfer und
+Inhaber zugestimmt haben (`LoseRules.offered`). Tests: `AllGoalsTests`.

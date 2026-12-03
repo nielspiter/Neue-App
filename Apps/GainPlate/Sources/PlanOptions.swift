@@ -33,7 +33,7 @@ enum TrainingExperience: String, CaseIterable, Identifiable {
 
     static func effect(_ experience: TrainingExperience?, goal: GainPlan.Goal) -> Effect {
         // Beim reinen Zunehmen („gain“) ändert die Erfahrung nur das Eiweiß.
-        let builds: Bool = goal != .gain
+        let builds: Bool = goal.buildsMuscle
         guard let experience else { return baseline }
         switch experience {
         case .noLifting:
@@ -51,7 +51,7 @@ enum TrainingExperience: String, CaseIterable, Identifiable {
     static func planNoteKey(_ raw: String?, goal: GainPlan.Goal) -> String? {
         guard let experience = TrainingExperience(rawValue: raw ?? "") else { return nil }
         guard effect(experience, goal: goal) != baseline else { return nil }
-        let builds: Bool = goal != .gain
+        let builds: Bool = goal.buildsMuscle
         switch experience {
         case .noLifting: return "dec5.exp.note.none"
         case .beginner: return builds ? "dec5.exp.note.new" : nil

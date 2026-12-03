@@ -349,7 +349,8 @@ struct TodayView: View {
                           // Serien sind offen (A 3) und erscheinen nicht.
                           streak: ProgressDefaults.showsStreak(enabled: streaksShown, plan: planStore.plan) ? streak : 0,
                           onScan: nil,
-                          protection: Protection(plan: planStore.plan))
+                          protection: Protection(plan: planStore.plan),
+                          withinBudget: (planStore.plan?.currentPhase ?? .gain) != .gain)
     }
 
     @ViewBuilder

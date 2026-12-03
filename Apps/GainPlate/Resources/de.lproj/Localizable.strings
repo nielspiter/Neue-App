@@ -38,7 +38,7 @@
 "q.weight.title" = "Was wiegst du heute?";
 "q.weight.sub" = "Ein ungefährer Wert reicht. Du kannst ihn jederzeit anpassen.";
 "q.target.title" = "Dein Wunschgewicht";
-"q.target.sub" = "Wir planen gesund: höchstens ein normales Körpergewicht und in kleinen Schritten.";
+"q.target.sub" = "Wir planen gesund: im Bereich eines normalen Körpergewichts und in kleinen Schritten.";
 "q.activity.title" = "Wie aktiv ist dein Alltag?";
 "q.activity.low" = "Wenig aktiv";
 "q.activity.low.sub" = "Viel Sitzen, wenig Bewegung";
@@ -137,7 +137,7 @@
 /* Schnell eintragen */
 "quick.title" = "Schnell eintragen";
 "quick.presets" = "Häufige Extras";
-"quick.preset.shake" = "Zunehm-Shake (Milch, Banane, Haferflocken, Erdnussbutter)";
+"quick.preset.shake" = "Bananen-Hafer-Shake (Milch, Banane, Haferflocken, Erdnussbutter)";
 "quick.preset.milk" = "Glas Vollmilch";
 "quick.preset.nuts" = "Handvoll Nüsse";
 "quick.preset.pbtoast" = "Toast mit Erdnussbutter";
@@ -227,7 +227,7 @@
 "fill.smallAppetite" = "Du wirst schnell satt: Getränke und Knabberzeug gehen leichter als eine große Mahlzeit.";
 "fill.add" = "%@ eintragen";
 "fill.source" = "feste GainPlate-Liste, übliche Portionen";
-"fill.shake" = "Zunehm-Shake (Milch, Banane, Haferflocken, Erdnussbutter)";
+"fill.shake" = "Bananen-Hafer-Shake (Milch, Banane, Haferflocken, Erdnussbutter)";
 "fill.milk" = "Glas Vollmilch";
 "fill.nuts" = "Handvoll Nüsse";
 "fill.oil" = "1 EL Olivenöl über das Essen";
@@ -322,7 +322,7 @@
 "dish.salmonpotato" = "Lachs mit Kartoffeln und Brokkoli";
 "dish.chickenpasta" = "Hähnchen-Nudeln mit Tomatensoße";
 "dish.potatoeggpan" = "Bratkartoffeln mit Ei und Käse";
-"dish.shake" = "Zunehm-Shake";
+"dish.shake" = "Bananen-Hafer-Shake";
 "dish.yoghurtnuts" = "Joghurt mit Nüssen und Honig";
 "dish.cheesebread" = "Käsebrot";
 "ing.oats" = "Haferflocken";
@@ -349,7 +349,7 @@
 "ing.potatoes" = "Kartoffeln";
 "ing.yoghurt" = "Vollmilchjoghurt";
 "measure.title" = "Körpermaße";
-"measure.empty" = "Miss einmal im Monat Arm, Brust, Taille und Oberschenkel. So siehst du, wo das Zunehmen ankommt, auch wenn die Waage schwankt.";
+"measure.empty" = "Miss einmal im Monat Arm, Brust, Taille und Oberschenkel. So siehst du, wo sich dein Körper verändert, auch wenn die Waage schwankt.";
 "measure.add" = "Maße eintragen";
 "measure.since" = "%@ cm seit der ersten Messung";
 "measure.arm" = "Oberarm";
@@ -425,7 +425,7 @@
 "text.consent.more" = "Mehr dazu";
 /* Fortschrittsfotos */
 "photos.title" = "Fortschrittsfotos";
-"photos.empty" = "Ein Foto alle zwei bis vier Wochen, gleiches Licht, gleiche Haltung. Die Waage schwankt, Fotos zeigen, wo das Zunehmen ankommt.";
+"photos.empty" = "Ein Foto alle zwei bis vier Wochen, gleiches Licht, gleiche Haltung. Die Waage schwankt, Fotos zeigen, wo sich dein Körper verändert.";
 "photos.one" = "Mach in zwei bis vier Wochen das nächste Foto, dann siehst du beide nebeneinander.";
 "photos.private" = "Fortschrittsfotos werden nicht zur Telleranalyse gesendet und nicht ausgewertet. Sie liegen nur in GainPlate; „Alle Daten löschen“ unter Plan › App und Daten entfernt sie.";
 "photos.failed" = "Das Foto konnte nicht gespeichert werden. Versuch es noch einmal.";
@@ -1458,7 +1458,7 @@
 "bodyx.section" = "Körper";
 "bodyx.fromHealth" = "aus Apple Health";
 "bodyx.fat.title" = "Körperfett";
-"bodyx.fat.purpose" = "Zeigt neben der Waage, ob das Zunehmen eher Muskeln oder Fett sind. Nur Werte, die du misst.";
+"bodyx.fat.purpose" = "Zeigt neben der Waage, ob sich eher Muskeln oder Fett verändern. Nur Werte, die du misst.";
 "bodyx.fat.value" = "%@ %%";
 "bodyx.fat.change" = "%@ Prozentpunkte seit dem ersten Wert";
 "bodyx.fat.empty" = "Noch kein Wert. Trag ein, was deine Waage, eine Zange oder ein DEXA-Termin zeigt; einmal im Monat genügt.";
@@ -1473,7 +1473,7 @@
 "bodyx.method.dexa" = "DEXA-Messung";
 "bodyx.method.tape" = "Maßband-Formel";
 "bodyx.method.other" = "Andere Methode";
-"bodyx.measure.purpose" = "Zeigt, wo das Zunehmen ankommt, auch wenn die Waage schwankt. Tippe eine Stelle für Kurve und Vergleich.";
+"bodyx.measure.purpose" = "Zeigt, wo sich dein Körper verändert, auch wenn die Waage schwankt. Tippe eine Stelle für Kurve und Vergleich.";
 "bodyx.measure.choose" = "Maße wählen";
 "bodyx.measure.row" = "Welche Stellen du misst; die Karte im Fortschritt zeigt genau diese.";
 "bodyx.measure.choose.footer" = "Die Auswahl gilt für die Karte im Fortschritt und fürs Eintragen. Bereits gemessene Werte bleiben immer erhalten.";
@@ -2006,17 +2006,17 @@
 "g27.move.purpose" = "Legt die ausgewählten Einträge auf einen anderen Tag. Werte und Herkunft bleiben; gezählt wird danach am neuen Tag. Tagessummen bleiben an ihrem Tag.";
 "g27.move.day" = "Auf diesen Tag";
 "g27.move.timeHint" = "Gegessenes landet nie in der Zukunft. Spätere Tage planst du im Tagebuch vor.";
-"g29.title" = "Zunehmen, halten, definieren";
-"g29.row" = "Weiter zunehmen, Gewicht halten oder kurz definieren, und ob der Abgleich deine Ziele ändern darf.";
-"g29.purpose" = "Hier legst du fest, ob GainPlate dich weiter zunehmen lässt, dein Gewicht hält oder für kurze Zeit definiert, und ob der Wochen-Abgleich deine Ziele ändern darf.";
-"g29.phase.title" = "Zunehmen, halten oder definieren";
-"g29.phase.now.gain" = "Gerade: zunehmen, mit Überschuss für dein Tempo.";
+"g29.title" = "Aufbauen, halten, definieren";
+"g29.row" = "Weiter aufbauen, Gewicht halten oder kurz definieren, und ob der Abgleich deine Ziele ändern darf.";
+"g29.purpose" = "Hier legst du fest, ob du weiter aufbaust, dein Gewicht hältst oder für kurze Zeit definierst, und ob der Wochen-Abgleich deine Ziele ändern darf.";
+"g29.phase.title" = "Aufbauen, halten oder definieren";
+"g29.phase.now.gain" = "Gerade: aufbauen, mit Überschuss für dein Tempo.";
 "g29.phase.now.maintain" = "Gerade: halten. Deine Ziele liegen beim geschätzten Verbrauch, ohne Überschuss.";
 "g29.phase.preview" = "Tagesziel";
 "g29.phase.maintain" = "Ab jetzt halten";
 "g29.phase.maintain.d" = "Das Tagesziel geht auf deinen geschätzten Verbrauch (≈, aus Waage und Tagebuch, sonst aus deinen Angaben). Der Wochen-Abgleich hält dann dein Gewicht stabil. Zielgewicht und Tempo bleiben gespeichert.";
 "g29.phase.maintain.manual" = "Im manuellen Programm bleiben deine Zahlen, wie sie sind. Der Wochen-Abgleich misst dann gegen ein stabiles Gewicht.";
-"g29.phase.resume" = "Weiter zunehmen";
+"g29.phase.resume" = "Wieder aufbauen";
 "g29.phase.resume.d" = "Zurück zum Überschuss für dein Tempo. Hat sich dein Verbrauch beim Halten verschoben, geht der Überschuss vom neuen Wert aus.";
 "g29.phase.protected" = "Halten bietet GainPlate hier nicht an, damit deine Ziele nicht ohne Begleitung sinken. Eine Pause des Abgleichs geht jederzeit.";
 "g29.lock" = "Ziel sperren";
@@ -2031,10 +2031,10 @@
 "g29.badge.maintain" = "Halten: Ziel ist ein stabiles Gewicht";
 "g29.badge.both" = "Halten, Ziel gesperrt";
 "g29.weekly.locked" = "Dein Ziel ist gesperrt. Der Abgleich ändert nichts; lösen kannst du die Sperre unter Plan › Halten und Sperre.";
-"g29.history.k.phase" = "Halten oder zunehmen";
+"g29.history.k.phase" = "Phase";
 "g29.history.k.lock" = "Ziel-Sperre";
 "g29.history.maintainLine" = "Ab hier halten";
-"g29.history.gainLine" = "Ab hier weiter zunehmen";
+"g29.history.gainLine" = "Ab hier wieder aufbauen";
 "g29.history.lockedLine" = "Ziel gesperrt";
 "g29.history.unlockedLine" = "Sperre gelöst";
 "g29.training.onTop" = "Der Zuschlag kommt oben drauf; kein anderer Tag bekommt deshalb weniger. Umverteilen ist ein eigener Regler unter Wochenbudget.";
@@ -2284,8 +2284,8 @@
 "plan3.page.program.d" = "Wer die Zahlen festlegt: geführt, gemeinsam oder selbst.";
 "plan3.page.training" = "Trainingstage";
 "plan3.page.training.d" = "Mehr an Trainingstagen, oben drauf.";
-"plan3.page.goalMode" = "Zunehmen, halten, definieren, Sperre";
-"plan3.page.goalMode.d" = "Weiter zunehmen, halten, kurz definieren oder ein vereinbartes Ziel sperren.";
+"plan3.page.goalMode" = "Aufbauen, halten, definieren, Sperre";
+"plan3.page.goalMode.d" = "Weiter aufbauen, halten, kurz definieren oder ein vereinbartes Ziel sperren.";
 "plan3.page.goalHistory" = "Zielverlauf";
 "plan3.page.goalHistory.d" = "Alle früheren Ziele mit Datum.";
 "plan3.page.goalFine" = "Feineinstellungen zum Ziel";
@@ -3375,3 +3375,30 @@
 "rest6.cap" = "Für heute sind die Foto-Schätzungen aufgebraucht. Den Anteil kannst du oben selbst wählen.";
 "rest6.failed" = "Der Rest ließ sich nicht schätzen. Wähle den Anteil oben selbst.";
 "rest6.done" = "Rest %@ kcal. Eingestellt: %@. Du kannst den Anteil oben ändern.";
+
+/* Alle drei Ziele (3.12.2026) */
+"all1.head.state.build" = "Muskeln aufbauen";
+"all1.plan.words.lose" = "Dein Ziel: langsam abnehmen.";
+"all1.status.lose" = "Abnehmen";
+"all1.status.loseLocked" = "Abnehmen · gesperrt";
+"all1.badge.lose" = "Abnehmen: Ziel unter dem Verbrauch, mit Untergrenze";
+"all1.badge.loseLocked" = "Abnehmen, Ziel gesperrt";
+"all1.history.loseLine" = "Ab hier abnehmen";
+"all1.phase.now.lose" = "Gerade: abnehmen, mit begrenztem Abstand unter deinem geschätzten Verbrauch.";
+"all1.lose.back.d" = "Du kannst jederzeit aufhören und dein Gewicht halten.";
+"all1.lose.hold" = "Gewicht halten";
+"all1.lose.title" = "Abnehmen";
+"all1.lose.d" = "Tagesziel unter deinem geschätzten Verbrauch, in kleinen Schritten. Zählt ab heute neu, mit einem Zielgewicht unter dem jetzigen.";
+"all1.lose.limits" = "Höchstens etwa 0,5 kg pro Woche. Das Kalorienziel geht nie unter deine Untergrenze und das Zielgewicht nie unter ein normales Körpergewicht (BMI 18,5).";
+"all1.lose.notPossible" = "Mit deinem jetzigen Gewicht ist Abnehmen hier nicht vorgesehen. Halten geht jederzeit.";
+"all1.lose.start" = "Abnehmen beginnen";
+"all1.q.goal.maintain" = "Gewicht halten";
+"all1.q.goal.maintain.sub" = "Gut essen und das Gewicht stabil halten";
+"all1.q.goal.lose" = "Abnehmen";
+"all1.q.goal.lose.sub" = "Langsam und mit Untergrenze, ohne zu hungern";
+
+/* Alle drei Ziele (3.12.2026) */
+"all1.goal.target.range" = "Möglich: %1$@ bis %2$@ kg (nie unter BMI 18,5). Heute laut Trend: %3$@ kg.";
+"all1.goal.pace.fast" = "Schneller als empfohlen: Mehr als etwa 0,5 kg pro Woche geht hier nicht, damit du genug isst und Muskeln behältst.";
+"all1.goal.kcal.d" = "Faustwert: 0,1 kg mehr Abnahme je Woche sind etwa 110 kcal weniger am Tag, nie unter deiner Untergrenze. Eiweiß und Fett bleiben, der Unterschied geht in die Kohlenhydrate. Der Wochen-Abgleich prüft später, ob es passt.";
+"all1.goal.capped" = "Das Zielgewicht wurde auf BMI 18,5 begrenzt, damit Abnehmen gesund bleibt.";

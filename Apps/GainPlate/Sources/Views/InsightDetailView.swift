@@ -388,6 +388,7 @@ struct InsightDetailView: View {
             let current = data.trend.last?.kg
             let progress = InsightMath.goalProgress(plan: plan, trendKg: current)
             let gained = (current ?? plan.startWeight) - plan.startWeight
+            // Beim Abnehmen steht der Weg nach unten als Minus (−2,5 von 6 kg).
             header(T("insight.goal.label"), progress.map { "≈ " + ($0 * 100).insightStep(5).whole } ?? InsightFormat.dash(),
                    unit: progress == nil ? "" : "%",
                    lines: [T("insight.goal.kg", (gained >= 0 ? "+" : "") + gained.oneDecimal, plan.totalGain.oneDecimal),
