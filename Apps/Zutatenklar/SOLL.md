@@ -127,6 +127,62 @@ Herstellerfrage mit Erinnerung; Tabelle mit Ablaufdatum; gelesenen Text berichti
 nie erneut gefragt. Gegen ChatGPT: dort neuer Chat, Foto, Frage und Ernährungsweise tippen, ohne festen Maßstab.
 Zeitmessung am Gerät steht aus.
 
+## M. Etappe Marktreife (Dezember 2026, Ziel einreichbereit 20.12.)
+
+Grundlage: Lehren aus GainPlate (`/mnt/project-files/lehren-aus-gainplate.md`), Premium-Leitfaden Fassung 2
+(`/mnt/project-files/design/PREMIUM_LEITFADEN.md`), Plan `/mnt/project-files/zutatenklar/plan-dezember.md`.
+Design-Maßstab: ruhig wie Cal AI, als Mittelweg aus mehreren Apps, nichts kopiert, eigener Akzent (Tintenblau).
+
+### M1. Kaskade (Messlatte 41): drei Ebenen, jede Funktion genau ein Stammplatz
+| Ebene | Ort | Funktionen (Stammplatz) |
+|---|---|---|
+| 1 täglich | Prüfen (Start) | Kamera als einzige farbige Taste; zuletzt geprüft (3 Zeilen); offene Herstellerfragen als eine Zeile mit Zahl |
+| 1 täglich | Ergebnis | Zustand je Ernährungsweise, markierte Zutatenliste (Signatur-Moment), ein nächster Schritt, „Nächstes Produkt“ |
+| 2 Bereiche | Regal | alle Prüfungen nach Zustand, Suche, Merken, Einkaufsliste, Teilen |
+| 2 Bereiche | Lexikon | E-Nummern und Zutaten, Filter „Für mich“, Stand der Tabelle |
+| 2 Bereiche | Profil | Prüfprofil (Ernährungsweisen, Strenge), Abo, Daten (Export, Löschen), Hilfe |
+| 3 Feinheiten | Profil › Prüfprofil › Strittige Punkte | Alkohol als Trägerstoff, Insekten, Meeresfrüchte (Voreinstellung „wie die Strenge“, daher für niemanden nötig) |
+Prüfung: Jede Funktion taucht in genau einer Zeile auf. Doppelte Stammplätze heute: Teilen (Ergebnis und Regal) bleibt
+als Aktion an beiden Orten, Stammplatz ist das Ergebnis.
+
+### M2. Wege ohne KI (größter Kostenhebel, Lehre 3)
+1. Wiedererkennen: schon geprüftes Produkt am Namen (gebaut). Ergänzen: „Erneut ansehen“ ohne neues Foto.
+2. Zutaten eintippen oder einfügen: Abgleich ganz auf dem Gerät, ohne KI (neu, klein, nutzt `ReadIngredient.typed`).
+3. Lexikon (gebaut, frei).
+4. Strichcode über eine freie Produktdatenbank, nur die Nummer wird gesendet (Entscheidung A, Empfehlung ja).
+   Grenze: Die Datenbank-Liste kann veraltet sein; Ergebnis dann „laut Datenbank“ (Nr. 38) und Hinweis „Packung prüfen“.
+
+### M3. Kosten je Nutzer und Monat gegen den Abopreis (Lehre 3)
+- Gemessene Grundlage bisher nur GainPlate: 0,64 Cent je Foto (ohne Zwischenspeicher-Rabatt). Für Zutatenklar wird
+  der Wert in der Messung (12.–16.12.) mit Aufteilung je Aufruf erhoben; bis dahin gilt diese Annahme, nicht als Zahl
+  der App.
+- Eine Prüfung hat 1 bis 3 Fotos. Annahme im Mittel 1,3 Fotos, also etwa 0,8 Cent je Prüfung.
+- Netto-Erlös Jahresabo 19,99 € nach Apples Anteil (15 % im Small Business Program): etwa 1,42 € je Monat.
+- Tagesgrenze so, dass ein Vielnutzer kein Minus macht: 5 Foto-Prüfungen am Tag × 30 × 0,8 Cent = 1,20 €. Alle Wege
+  ohne KI bleiben unbegrenzt. Vorschlag geht als Entscheidung D an den Fragebogen.
+- Ohne Abo nach dem Test: keine KI-Kosten. Frei bleiben Lexikon, Eintippen, Strichcode, Regal, Einkaufsliste, Export.
+  Heute: 10 Gratis-Prüfungen dauerhaft. Das widerspricht Lehre 3 und wird mit Entscheidung D ersetzt
+  (Empfehlung: 7 Tage Test mit KI, danach nur die freien Wege; großzügig bleibt die App über die freien Wege).
+
+### M4. Prüfsätze für die Foto-Messung (Lehre 2, festgelegt vor der Messung, danach eingefroren)
+Je Satz etwa 15 Zutatenlisten mit bekannter Antwort (Wahrheit = Zutatenliste von Hand abgeschrieben und gegen die
+Tabelle geprüft). Fotos selbst erstellt oder frei lizenziert, keine fremden Markenfotos im Repo.
+- **Einstellen** (darf zum Anpassen dienen): klare Listen, je eine mit Gelatine, E120, E471, Aroma mit Alkohol, Lab.
+- **Wertung** (frisch, nie nachstellen): dieselben Zutatenarten auf anderen Packungen.
+- **Verdeckt** (nur einmal vor der Freigabe): vom Prüfer gewählt.
+- Randfälle in jedem Satz: gewölbte oder spiegelnde Packung, Liste über zwei Seiten (zweites Foto), mehrsprachige
+  Liste, kleine Schrift, „kann Spuren enthalten“, Liste abgeschnitten.
+- Gezählt wird je Liste: alle Zutaten gelesen (ja/nein), jede kritische Zutat gefunden (ja/nein), Zustand richtig,
+  abgeschnittene Liste als „nicht vollständig gelesen“ erkannt. Jeder Satz dreimal, weil dasselbe Foto streut.
+- Budget: höchstens 5 €, festes Ende; vorher ein Aufruf zur Kostenhochrechnung (Lehre 3, 2.12.).
+
+### M5. Design-Runde (Premium-Leitfaden)
+- Signatur-Moment: die eigene Zutatenliste als Foto mit markierten Zutaten, darunter dieselben Markierungen als Text;
+  dasselbe Objekt erscheint klein im Regal.
+- Eine Akzentfarbe (Tintenblau) nur für die Hauptaktion; Ampelfarben nur für Zustände; Verlauf auf Haupttasten
+  entfernen (Verbotsliste: Verläufe). Gruppierte Listen statt Kartenstapel im Ergebnis prüfen.
+- Abnahme: 30 Fragen des Leitfadens, Sperrpunkte 4, 6, 7, 8, 29; Bildfolgen echter Aufgaben (Lehre 4).
+
 ## 0. Messlatte 3.0: Freigabetest, Anspruch, Tabellen
 
 ### Anspruch (eng und prüfbar)
