@@ -16,14 +16,20 @@ final class LeanWeekPlanTests: XCTestCase {
         "carrots": (25, 0.9, 4.8, 0.2), "oil": (900, 0, 0, 100), "tuna": (110, 25, 0, 0.8), "pasta": (355, 12.5, 70, 1.8),
         "lentils": (315, 24, 50, 1.5), "potatoes": (72, 2, 15, 0.1), "tomatosauce": (27, 1.4, 5, 0.2),
         "salmon": (200, 20, 0, 13), "peas": (75, 5.5, 12, 0.4), "chickpeas": (120, 7, 16, 2.5), "spinach": (20, 2.5, 1, 0.4),
-        "wraps": (305, 8.5, 50, 7.5), "soyyoghurt": (48, 4, 2.1, 2.3), "honey": (304, 0.3, 82, 0)
+        "wraps": (305, 8.5, 50, 7.5), "soyyoghurt": (48, 4, 2.1, 2.3), "honey": (304, 0.3, 82, 0),
+        // P3 Nr. 17 (weitere leichte Gerichte): Banane, Kidneybohnen abgetropft, Sojadrink ungesüßt, Vollmilchjoghurt,
+        // Gurke, Zucchini, Champignons, Zwiebeln, Putenbrust, Kabeljau/Seelachs, Hüttenkäse.
+        "banana": (89, 1.1, 20, 0.3), "beans": (105, 7.5, 15.5, 0.6), "soydrink": (39, 3.3, 2.5, 1.8),
+        "yoghurt": (61, 3.5, 4.7, 3.3), "cucumber": (12, 0.6, 1.8, 0.2), "zucchini": (19, 1.6, 2.1, 0.4),
+        "mushrooms": (22, 3.1, 3.3, 0.3), "onions": (28, 1.2, 4.9, 0.3), "turkey": (105, 24, 0, 1.0),
+        "cod": (77, 17.7, 0, 0.6), "cottagecheese": (98, 11.5, 3, 4.3)
     ]
 
     private var lean: [PlanDish] { PlanDish.all.filter(\.lean) }
     private let start = Date(timeIntervalSince1970: 1_800_000_000)
 
     func testLeanDishValuesComeFromTheIngredientTable() throws {
-        XCTAssertEqual(lean.count, 12)
+        XCTAssertEqual(lean.count, 44)
         for dish in lean {
             var sum = (kcal: 0.0, protein: 0.0, carbs: 0.0, fat: 0.0)
             for ing in dish.ingredients {
@@ -40,10 +46,11 @@ final class LeanWeekPlanTests: XCTestCase {
         }
     }
 
-    func testThreeLighterDishesPerMealEachWithOneWithoutMeatOrFish() {
+    /// P3 Nr. 17: je Mahlzeit elf leichtere Gerichte (vorher drei), je Mahlzeit mehrere ohne Fleisch und Fisch.
+    func testElevenLighterDishesPerMealEachWithSomeWithoutMeatOrFish() {
         for slot in PlanDish.Slot.allCases {
             let dishes = lean.filter { $0.slot == slot }
-            XCTAssertEqual(dishes.count, 3, "\(slot)")
+            XCTAssertEqual(dishes.count, 11, "\(slot)")
             XCTAssertTrue(dishes.contains { $0.tags.contains(.vegetarian) }, "\(slot)")
             for dish in dishes {
                 XCTAssertTrue(dish.fitsLosing, dish.id)

@@ -189,7 +189,7 @@ struct PlanDish: Identifiable, Hashable {
             .init(id: "wraps", grams: 64), .init(id: "chicken", grams: 80), .init(id: "peppers", grams: 100), .init(id: "tomatoes", grams: 100), .init(id: "skyr", grams: 50)], easy: false, lean: true),
         PlanDish(id: "leansoyoat", slot: .snack, kcal: 353, protein: 19, carbs: 41, fat: 10, ingredients: [
             .init(id: "soyyoghurt", grams: 300), .init(id: "berries", grams: 150), .init(id: "oats", grams: 40)], easy: true, lean: true)
-    ]
+    ] + leanMore
 }
 
 struct WeekPlan: Equatable {
@@ -336,13 +336,14 @@ enum DishTag: String, CaseIterable {
     var title: String { T("tag.\(rawValue)") }
 
     static let ingredients: [DishTag: Set<String>] = [
-        .lactose: ["milk", "cheese", "skyr", "yoghurt", "quark", "butter", "cream", "creamcheese", "mozzarella", "pesto"],
+        .lactose: ["milk", "cheese", "skyr", "yoghurt", "quark", "butter", "cream", "creamcheese", "mozzarella", "pesto",
+                   "cottagecheese"],
         .gluten: ["oats", "bread", "pasta", "wraps", "semolina", "flour", "spaetzle", "fishfingers", "rolls", "gnocchi"],
         .nuts: ["nuts", "peanutbutter", "pesto"],
         .eggs: ["eggs", "spaetzle"],
-        .fish: ["salmon", "tuna", "fishfingers"]
+        .fish: ["salmon", "tuna", "fishfingers", "cod"]
     ]
-    static let meat: Set<String> = ["chicken", "beef", "ham", "sausages"]
+    static let meat: Set<String> = ["chicken", "beef", "ham", "sausages", "turkey"]
     static let meatAndFish: Set<String> = meat.union(ingredients[.fish] ?? [])
 }
 
@@ -350,7 +351,7 @@ extension PlanDish {
     /// Günstig: Grundzutaten, die es überall preiswert gibt (kein Lachs, keine Hähnchenbrust, keine Avocado).
     var cheap: Bool { Self.cheapIDs.contains(id) }
 
-    static let cheapIDs: Set<String> = [
+    static let cheapIDs: Set<String> = Set([
         "oatbowl", "eggtoast", "skyrbowl", "semolinapudding", "pancakes", "quarkbowl", "bolognese", "beanwrap", "lentilstew",
         "cheesespaetzle", "chiliconcarne", "tunapasta", "potatoeggpan", "fishmash", "spinachpotato", "chickpeacurry",
         "shake", "cheesebread", "ricepudding", "cocoashake", "tunabread",
@@ -358,7 +359,7 @@ extension PlanDish {
         "omelette", "pizzabread", "gnocchitomato", "ricepan", "bananabutter", "hamroll", "berryquark", "eggwrap",
         "milletbowl", "ricepuddingsoy", "lentilcurry", "beanchili", "chickpeapotato", "lentilshepherd", "beanavocadorice", "soyshake", "berrysoyyoghurt", "bananaricecakes",
         "leanskyr", "leaneggtoast", "leanlentilsoup", "leanquark", "leansoyoat"
-    ]
+    ]).union(leanMoreCheapIDs)
 
     /// Ungefähre Zubereitungszeit in Minuten.
     var minutes: Int { Self.minutesByID[id] ?? 15 }
@@ -386,7 +387,7 @@ extension PlanDish {
         "leanskyr": 3, "leaneggtoast": 10, "leantofutoast": 15, "leanchickenrice": 25, "leantunasalad": 20,
         "leanlentilsoup": 30, "leansalmon": 35, "leanchickenpan": 25, "leanchickpea": 25, "leanquark": 3, "leanwrap": 10,
         "leansoyoat": 3
-    ]
+    ].merging(leanMoreMinutes) { old, _ in old }
 }
 
 /// Einkauf nach Ladenbereichen, in der üblichen Reihenfolge eines Supermarkts.
@@ -406,12 +407,13 @@ enum ShopArea: Int, CaseIterable {
 
     static func of(_ ingredient: String) -> ShopArea {
         switch ingredient {
-        case "banana", "berries", "broccoli", "potatoes", "avocado", "carrots", "apple", "peppers", "tomatoes": return .produce
+        case "banana", "berries", "broccoli", "potatoes", "avocado", "carrots", "apple", "peppers", "tomatoes",
+             "cucumber", "zucchini", "mushrooms", "onions": return .produce
         case "bread", "wraps", "rolls": return .bakery
         case "milk", "cheese", "skyr", "yoghurt", "quark", "butter", "cream", "creamcheese", "eggs", "mozzarella", "gnocchi",
-             "soydrink", "tofu", "soyyoghurt", "hummus": return .dairy
-        case "chicken", "beef", "salmon", "ham", "sausages": return .meatFish
-        case "fishfingers", "spinach", "peas": return .frozen
+             "soydrink", "tofu", "soyyoghurt", "hummus", "cottagecheese": return .dairy
+        case "chicken", "beef", "salmon", "ham", "sausages", "turkey": return .meatFish
+        case "fishfingers", "spinach", "peas", "cod": return .frozen
         default: return .pantry
         }
     }
@@ -461,7 +463,7 @@ extension PlanDish {
         "leanskyr": 3, "leaneggtoast": 3, "leantofutoast": 3, "leanchickenrice": 4, "leantunasalad": 3,
         "leanlentilsoup": 4, "leansalmon": 4, "leanchickenpan": 4, "leanchickpea": 4, "leanquark": 3, "leanwrap": 3,
         "leansoyoat": 3
-    ]
+    ].merging(leanMoreStepCounts) { old, _ in old }
 }
 
 /// Filter der Rezeptliste. Reine Regel ohne Ansicht, damit Tests sie festhalten.
