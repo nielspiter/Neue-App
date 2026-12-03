@@ -78,3 +78,16 @@ Apples Prüfung und aus den ersten echten Nutzern.
 - (2.12.) Eine Messung zählt nur über den Weg, den die App später nimmt. Ein Modell über einen Vermittler zu messen und dann direkt beim Anbieter zu nutzen, braucht einen eigenen Lauf.
 - (2.12.) Vor jedem Modell-Test erst EIN Aufruf je Modell und die Kosten daraus hochrechnen; Nachdenk-Token begrenzen. Ein Modell, das je Foto mehr als 1 Cent kostet, fliegt sofort raus, statt den ganzen Satz zu laufen.
 - (3.12.) Eine leere Antwort eines Modells kostet trotzdem, wenn es die Ausgabe fürs Nachdenken verbraucht. Leere Antworten nie wiederholen, Grund und abgerechnete Kosten protokollieren, und Kosten nie als „nahe 0“ melden, solange sie nicht abgelesen sind.
+
+## Lehre vom 3.12.2026: Parallele Agenten und Zahlen aus dem Gedächtnis
+
+- Wenn viele Agenten gleichzeitig Funktionen bauen, füllen sie Datentabellen gern „von Hand“ (Nährwerte, Gramm je
+  Löffel, Kalorien je Sportart). Das sind Scheinzahlen nach Messlatte Nr. 38, auch wenn sie plausibel sind.
+- Regel für jede App: Jede Tabelle mit Zahlen wird von einem Werkzeug aus einer benannten Quelldatei erzeugt
+  (Quelle, Kennnummer und Datenstand je Zeile), nie getippt. Ist die Quelle im Arbeitsraum gesperrt, läuft das
+  Werkzeug auf einem Linux-Rechner bei GitHub. Bis dahin bleibt die Funktion hinter einem Schalter aus.
+- Der Bau-Strang fragt jeden Agenten bei der Rückgabe ausdrücklich: „Welche Zahlen stammen nicht aus einer Datei?“
+- Schutz-Regeln hängen an der Wirkung, nicht am Namen einer Funktion: Ein von Hand gesetztes Ziel unter dem Verbrauch
+  ist Abnehmen, egal wie das Ziel heißt.
+- Fragen an den Inhaber werden je Strang gesammelt und höchstens einmal am Tag in den Fragebogen gegeben; wächst der
+  Bogen an einem Abend mehrfach, verliert er den Überblick.
