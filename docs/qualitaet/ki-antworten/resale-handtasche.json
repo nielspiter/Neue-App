@@ -8,96 +8,99 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "Hermès Handtasche aus Straußenleder",
+   "title": "Hermès Tasche",
    "brand": "Hermès",
-   "category": "Handtasche",
+   "category": "Tasche",
    "size": "",
-   "color": "grün",
-   "material": "vermutlich Straußenleder",
+   "color": "Grün",
+   "material": "vermutlich Leder",
    "audience": "women"
   },
   "brand_confidence": "medium",
   "item_group": "bag",
   "price_class": "luxury",
   "brand_clues": [
-   "Staubbeutel mit Hermès-Logo",
-   "typische Hermès-Schloss-/Beschlagoptik",
-   "H-Logo auf dem Staubbeutel"
+   "Staubbeutel mit H-Logo",
+   "typische Hermès-Form und Beschläge",
+   "Schloss mit Schlüssel",
+   "hochwertige Lederoptik"
   ],
   "material_basis": "visual",
   "tags_attached": false,
   "close_up": false,
   "luxury_suspected": true,
+  "known_model": "",
   "new_price": 0,
-  "notable": "Klassische Hermès-Optik mit exotischer Lederstruktur und Staubbeutel.",
+  "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Hermès-Handtaschen erzielen gebraucht hohe Preise; die sichtbaren Gebrauchsspuren und die nicht bestätigte Echtheit drücken den Wert etwas.",
+  "price_reason": "Die Tasche wirkt wie eine Hermès-Handtasche mit Staubbeutel und Schloss; der Zustand ist gebraucht, daher liegt der Second-Hand-Preis deutlich unter Neupreis, aber klar im Luxussegment.",
   "evidence": {
-   "kind": "Form, Henkel, Schloss und Staubbeutel",
-   "brand": "Staubbeutel-Logo und Beschlagoptik",
+   "kind": "Form und Tragegriff",
+   "brand": "Staubbeutel-Logo und Beschläge",
    "size": "",
-   "material": "Oberfläche und Struktur"
+   "material": "Oberfläche und Struktur",
+   "model": ""
   },
   "condition": {
    "grade": "good",
    "flaws": [
-    "leichte Gebrauchsspuren an Kanten und Oberfläche",
-    "kleine Druck-/Narbenstruktur sichtbar",
-    "Ecken und Trageriemen mit leichten Abriebspuren"
+    "sichtbare Gebrauchsspuren an Kanten und Oberfläche",
+    "leichte Abriebspuren am Leder",
+    "Trageriemen und Griffe mit Nutzungsspuren"
    ],
-   "summary": "Guter gebrauchter Zustand mit sichtbaren, aber nicht gravierenden Gebrauchsspuren; Echtheit sollte vor dem Verkauf geprüft werden."
+   "summary": "Gebrauchter Zustand mit sichtbaren Tragespuren; Authentizität sollte vor dem Verkauf von einem Service geprüft werden."
   },
   "price": {
-   "low": 360,
-   "typical": 600,
-   "high": 900,
+   "low": 660,
+   "typical": 1100,
+   "high": 1650,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 360,
-    "typical": 600,
-    "high": 900,
+    "low": 660,
+    "typical": 1100,
+    "high": 1650,
     "sell_days": 30,
-    "note": "Für Luxusmode möglich, aber Käufer erwarten gute Fotos und Echtheitsnachweise."
+    "note": "Für Luxus-Taschen möglich, aber Käufer erwarten dort oft starke Preisabschläge."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 310,
-    "typical": 510,
-    "high": 770,
+    "low": 560,
+    "typical": 940,
+    "high": 1400,
     "sell_days": 21,
-    "note": "Lokale Abholung und Verhandlung sind hier oft gut für teure Taschen."
+    "note": "Lokale Abholung und Verhandlung sind hier üblich, daher meist etwas niedriger."
    },
    {
     "marketplace": "ebay",
-    "low": 340,
-    "typical": 570,
-    "high": 860,
-    "sell_days": 45,
-    "note": "Geeignet für seltene Luxusartikel und überregionale Käuferschaft."
+    "low": 630,
+    "typical": 1050,
+    "high": 1570,
+    "sell_days": 35,
+    "note": "Für seltene Luxus-Taschen gut geeignet, wenn Fotos und Echtheitsnachweise überzeugend sind."
    }
   ],
   "best_market": "ebay",
   "listing": {
-   "title": "Hermès Handtasche grün Straußenleder",
-   "description": "Handtasche in grün mit Schulterriemen und Schloss. Der Zustand ist gebraucht mit leichten Abriebspuren an Kanten und Oberfläche. Der Staubbeutel ist vorhanden. Privatverkauf, Echtheit bitte vor dem Verkauf prüfen lassen.",
+   "title": "Hermès Tasche grün mit Schloss",
+   "description": "Elegante Tasche mit Schulterriemen und Schloss. Der Zustand ist gebraucht mit sichtbaren Tragespuren an Leder und Kanten. Der Staubbeutel ist vorhanden. Privatverkauf.",
    "hashtags": [
     "Hermès",
+    "Tasche",
+    "Luxustasche",
     "Handtasche",
-    "Straußenleder",
-    "Luxus",
-    "grün"
+    "Staubbeutel"
    ]
   },
   "tips": [
-   "Echtheitsprüfung oder Rechnung vorlegen, das steigert den Verkaufspreis deutlich.",
-   "Mehrere scharfe Fotos von Schloss, Nähten, Ecken und Innenraum machen.",
-   "Den Staubbeutel und alle Zubehörteile mit fotografieren und erwähnen."
+   "Echtheitsprüfung oder Kaufbeleg zeigen, das erhöht die Nachfrage deutlich.",
+   "Mehr Fotos von Innenraum, Beschlägen, Nähten und Serienmerkmalen ergänzen.",
+   "Die Tasche sauber und formstabil fotografieren, ideal mit gutem Licht."
   ],
-  "search_query": "Hermès Handtasche Ostrich",
-  "note": "Echtheit ist anhand des Fotos nicht sicher bestätigbar.",
+  "search_query": "Hermès Tasche Schloss",
+  "note": "Authentizität ist aus dem Foto nicht sicher belegbar, daher nur vorsichtig als Hermès geschätzt.",
   "price_source": "table"
  }
 }

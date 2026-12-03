@@ -12,7 +12,7 @@
    "brand": "",
    "category": "Mütze",
    "size": "",
-   "color": "Schwarz/Creme",
+   "color": "Schwarz/Weiß",
    "material": "",
    "audience": "unisex"
   },
@@ -20,29 +20,29 @@
   "item_group": "small_accessory",
   "price_class": "no_name",
   "brand_clues": [
-   "Etikett mit Aufdruck „SPORT“",
+   "Aufnäher mit 'SPORT'",
    "US-Flaggen-Detail am Label"
   ],
   "material_basis": "unknown",
   "tags_attached": true,
   "close_up": false,
   "luxury_suspected": false,
+  "known_model": "",
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Eine einfache Strickmütze ohne klar erkennbare Marke; der Zustand wirkt gut, aber das sichtbare Preisschild und der generische Look begrenzen den Wiederverkaufswert.",
+  "price_reason": "Eine einfache Strickmütze ohne erkennbare Marke erzielt gebraucht nur einen kleinen Betrag; der Zustand wirkt gut, der Preis bleibt daher niedrig.",
   "evidence": {
-   "kind": "Form und Bündchen einer Mütze",
-   "brand": "Etikett mit „SPORT“ vorne",
+   "kind": "Form und Aufschlag einer Mütze",
+   "brand": "Aufnäher mit 'SPORT' vorne",
    "size": "",
-   "material": ""
+   "material": "",
+   "model": ""
   },
   "condition": {
    "grade": "new_with_tags",
-   "flaws": [
-    "leichtes Fusseln/vereinzelte Fäden sichtbar"
-   ],
-   "summary": "Mit noch befestigtem Preisschild; insgesamt guter Eindruck, nur leichtes Fusseln sichtbar."
+   "flaws": [],
+   "summary": "Mit anhängendem Preisschild; keine klaren Gebrauchsspuren erkennbar."
   },
   "price": {
    "low": 3,
@@ -57,43 +57,43 @@
     "typical": 4,
     "high": 5,
     "sell_days": 14,
-    "note": "Passt gut zu günstiger Mode und Accessoires."
+    "note": "Passt gut zu Vinted, weil Mützen dort schnell an Privatkäufer gehen."
    },
    {
     "marketplace": "kleinanzeigen",
     "low": 2,
     "typical": 3,
     "high": 4,
-    "sell_days": 10,
-    "note": "Vor Ort oft nur mit kleinem Preis interessant."
+    "sell_days": 21,
+    "note": "Eher lokal und mit etwas Verhandlung, daher meist etwas niedriger."
    },
    {
     "marketplace": "ebay",
     "low": 3,
     "typical": 4,
     "high": 5,
-    "sell_days": 21,
-    "note": "Für Marken-/Vintage-Sucher möglich, aber ohne klare Marke eher schwächer."
+    "sell_days": 18,
+    "note": "Okay für Accessoires, aber ohne Marke meist weniger Nachfrage."
    }
   ],
   "best_market": "vinted",
   "listing": {
-   "title": "SPORT Mütze schwarz/creme",
-   "description": "Strickmütze mit Bommel in Schwarz und Creme. Mit noch befestigtem Preisschild. Leichtes Fusseln ist sichtbar. Privatverkauf.",
+   "title": "SPORT Mütze schwarz/weiß",
+   "description": "Strickmütze mit Umschlag und Bommel in Schwarz/Weiß. Das Preisschild ist noch dran. Keine sichtbaren Gebrauchsspuren auf dem Foto. Privatverkauf.",
    "hashtags": [
     "Mütze",
     "Strickmütze",
-    "Bommelmütze",
-    "Winteraccessoire"
+    "Winteraccessoire",
+    "unisex"
    ]
   },
   "tips": [
-   "Das Preisschild und das Etikett gut fotografieren.",
-   "Vor dem Einstellen vorsichtig entflusen.",
-   "Im Herbst/Winter anbieten, dann verkauft sie sich meist schneller."
+   "Das Preisschild und das Innenetikett mitfotografieren.",
+   "Vor dem Einstellen kurz entflusen und sauber drapieren.",
+   "Im Herbst/Winter anbieten, dann verkauft sie sich schneller."
   ],
   "search_query": "SPORT Mütze",
-  "note": "Die Marke ist nicht sicher lesbar; „SPORT“ wirkt eher wie ein generisches Label.",
+  "note": "Die Marke ist auf dem Foto nicht eindeutig erkennbar, daher nur als Aufnäher beschrieben.",
   "price_source": "table"
  }
 }

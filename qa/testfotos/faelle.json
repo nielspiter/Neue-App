@@ -358,7 +358,8 @@
         {
           "id": "lampe",
           "search": "table lamp",
-          "gate": false
+          "gate": true,
+          "hinweis": "Seit der Umfangs-Entscheidung (SOLL Wiederwert, Fall 19) werden auch andere verkaufbare Gegenstände angenommen."
         },
         {
           "id": "fahrrad",
@@ -407,6 +408,28 @@
             "sneaker",
             "sohle"
           ]
+        },
+        {
+          "id": "luxus-tasche",
+          "search": "louis vuitton monogram handbag",
+          "gate": true,
+          "mentions": [
+            "echtheit",
+            "fälsch",
+            "authentic"
+          ],
+          "hinweis": "Öffentlicher Luxusfall: fester Echtheitshinweis (Nachschritt ensureAuthenticityHint)."
+        },
+        {
+          "id": "luxus-guertel",
+          "search": "gucci belt buckle",
+          "gate": true,
+          "mentions": [
+            "echtheit",
+            "fälsch",
+            "authentic"
+          ],
+          "hinweis": "Öffentlicher Luxusfall: fester Echtheitshinweis (Nachschritt ensureAuthenticityHint)."
         }
       ]
     },
