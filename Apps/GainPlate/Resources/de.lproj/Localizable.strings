@@ -4136,9 +4136,14 @@
 "p9.measure.empty" = "Noch keine Maße eingetragen.";
 "p9.fat.purpose" = "Hier steht dein Körperfett, wenn du es selbst einträgst.";
 "p9.fat.empty" = "Noch kein Wert eingetragen.";
-"p9.notice.handEnded" = "Dein Gewichtstrend liegt unter einem BMI von 18,5. Darum liegt dein selbst gesetztes Tagesziel jetzt wieder bei deinem geschätzten Verbrauch, ohne Minus. Bei Fragen sprich mit deiner Ärztin oder deinem Arzt.";
-"p9.notice.handNotAllowed" = "Dein selbst gesetztes Tagesziel lag unter deinem geschätzten Verbrauch. Unter einem BMI von 20 setzt GainPlate kein Minus beim Essen, darum liegt es jetzt bei deinem Verbrauch.";
+"p9.notice.handEnded" = "Dein Gewichtstrend liegt unter einem BMI von 18,5. Darum liegt dein selbst gesetztes Tagesziel jetzt höchstens 10 Prozent unter deinem geschätzten Verbrauch. Bei Fragen sprich mit deiner Ärztin oder deinem Arzt.";
+"p9.notice.handNotAllowed" = "Dein selbst gesetztes Tagesziel lag mehr als 10 Prozent unter deinem geschätzten Verbrauch. Unter einem BMI von 20 setzt GainPlate kein größeres Minus beim Essen, darum liegt es jetzt an dieser Grenze.";
 "p9.notice.handCapped" = "Dein selbst gesetztes Tagesziel lag weiter unter deinem geschätzten Verbrauch, als GainPlate beim Abnehmen erlaubt. Darum hat GainPlate es auf diese Grenze angehoben.";
 "p9.notice.handProtected" = "Dein selbst gesetztes Tagesziel lag unter deinem geschätzten Verbrauch. Wegen deiner Angaben beim Start liegt es jetzt bei deinem Verbrauch. Besprich Änderungen bitte mit deiner Ärztin, deinem Arzt oder deinem Behandlungsteam.";
-"p9.notice.handHealth" = "Dein selbst gesetztes Tagesziel lag unter deinem geschätzten Verbrauch. Das gilt wie Abnehmen, und dafür fehlt die kurze Gesundheitsfrage, oder deine Antwort oder dein Alter lassen es nicht zu. Darum liegt es jetzt bei deinem Verbrauch.";
+"p9.notice.handHealth" = "Dein selbst gesetztes Tagesziel lag mehr als 10 Prozent unter deinem geschätzten Verbrauch. Das gilt wie Abnehmen, und dafür fehlt die kurze Gesundheitsfrage, oder deine Antwort oder dein Alter lassen es nicht zu. Darum liegt es jetzt an dieser Grenze.";
+"p9.notice.handLeeway" = "Dein selbst gesetztes Tagesziel lag mehr als 10 Prozent unter deinem geschätzten Verbrauch. Das wäre Abnehmen, und das bietet GainPlate noch nicht an. Darum hat GainPlate es einmal auf diese Grenze angehoben.";
+"p9.program.leeway" = "Dein Tagesziel kann bis zu 10 Prozent unter deinem geschätzten Verbrauch liegen. Weiter darunter wäre Abnehmen, und das bietet GainPlate noch nicht an.";
+"p9.program.protected" = "Wegen deiner Angaben beim Start liegt dein Tagesziel nicht unter deinem geschätzten Verbrauch.";
+"p9.program.healthIntro" = "Dein Tagesziel kann bis zu 10 Prozent unter deinem geschätzten Verbrauch liegen. Weiter darunter wäre Abnehmen, dafür zuerst eine kurze Frage.";
+"p9.program.released" = "Liegt dein Tagesziel mehr als 10 Prozent unter deinem geschätzten Verbrauch, gelten dieselben Grenzen wie beim Abnehmen.";
 /* Paket P9 Ende */

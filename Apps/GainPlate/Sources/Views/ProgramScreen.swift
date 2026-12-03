@@ -26,6 +26,8 @@ struct ProgramScreen: View {
     @Query(sort: \WeightEntry.date) private var weights: [WeightEntry]
     @State private var selectedWeekday = Calendar.current.component(.weekday, from: .now)
     @State private var showHelp = false
+    /// Paket P9: Gesundheitsfrage am Regler (erst nach Freigabe des Abnehmens, `EffectProtection.handLossReleased`).
+    @AppStorage(LoseHealthCheck.storageKey) private var loseHealth: String = ""
 
     /// Kalender-Wochentage (1 = Sonntag), Montag zuerst.
     private let order = [2, 3, 4, 5, 6, 7, 1]
@@ -336,13 +338,22 @@ struct ProgramScreen: View {
     @ViewBuilder
     private func kcalRow(_ plan: GainPlan, day: DayTarget, macros: DayMacros) -> some View {
         if plan.style.userSetsKcal {
-            // Paket P9 (G-A9): Untergrenze und Sperre im Schutzfall gelten auch im manuellen Programm.
-            Stepper(value: Binding(
-                get: { day.kcal },
-                set: { value in editDay { target in target.kcal = value } }
-            ), in: EffectProtection.manualKcalRange(plan: plan, dayKcal: day.kcal, currentKg: plan.referenceWeightKg),
-               step: ProgramRules.kcalStep) {
-                LabeledContent(T("macro.kcal"), value: "\(day.kcal.whole) kcal")
+            // Paket P9 (G-A9): Untergrenze, Sperre im Schutzfall und Spielraum (höchstens 10 Prozent unter dem Verbrauch,
+            // `EffectProtection.handLeeway`) gelten auch im manuellen Programm.
+            let released: Bool = EffectProtection.handLossReleased
+            let health: String? = loseHealth.isEmpty ? nil : loseHealth
+            VStack(alignment: .leading, spacing: 6) {
+                Stepper(value: Binding(
+                    get: { day.kcal },
+                    set: { value in editDay { target in target.kcal = value } }
+                ), in: EffectProtection.manualKcalRange(plan: plan, dayKcal: day.kcal, currentKg: plan.referenceWeightKg,
+                                                         healthAnswer: health, released: released),
+                   step: ProgramRules.kcalStep) {
+                    LabeledContent(T("macro.kcal"), value: "\(day.kcal.whole) kcal")
+                }
+                if EffectProtection.setsKcalByHand(plan) {
+                    handLimitNote(plan, released: released)
+                }
             }
         } else {
             VStack(alignment: .leading, spacing: 4) {
@@ -351,6 +362,41 @@ struct ProgramScreen: View {
                     .font(.footnote).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
+        }
+    }
+
+    /// Paket P9: ein ruhiger Satz am Regler, warum er nicht tiefer geht. Erst wenn Abnehmen freigegeben ist, einmal die
+    /// Gesundheitsfrage; danach gelten die Grenzen des Abnehmens.
+    @ViewBuilder
+    private func handLimitNote(_ plan: GainPlan, released: Bool) -> some View {
+        if Protection(plan: plan).isActive {
+            Text(T("p9.program.protected"))
+                .font(.footnote).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        } else if !released {
+            Text(T("p9.program.leeway"))
+                .font(.footnote).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        } else if loseHealth != LoseHealthCheck.none && loseHealth != LoseHealthCheck.applies {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(T("p9.program.healthIntro"))
+                    .font(.footnote).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(T("all1.q.health.title")).font(.subheadline.weight(.semibold))
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(T("all1.q.health.sub")).font(.footnote).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack {
+                    Button(T("all1.q.health.none")) { loseHealth = LoseHealthCheck.none }
+                    Button(T("all1.q.health.applies")) { loseHealth = LoseHealthCheck.applies }
+                }
+                .buttonStyle(.bordered)
+                .tint(Color.primary)
+            }
+        } else {
+            Text(T("p9.program.released"))
+                .font(.footnote).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
