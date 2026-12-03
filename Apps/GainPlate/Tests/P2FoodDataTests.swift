@@ -156,10 +156,10 @@ final class P2FoodDataTests: XCTestCase {
     // MARK: Open Food Facts ergänzen (Nr. 13)
 
     func testProductPageOnlyForRealBarcodes() throws {
-        let url = try XCTUnwrap(OpenFoodFacts.productPageURL(code: "4000000000001", language: "de"))
-        XCTAssertEqual(url.absoluteString, "https://world-de.openfoodfacts.org/product/4000000000001")
-        XCTAssertEqual(OpenFoodFacts.productPageURL(code: "4000000000001", language: "en")?.host, "world.openfoodfacts.org")
-        XCTAssertNil(OpenFoodFacts.productPageURL(code: "4000000000002"), "falsche Prüfziffer")
+        let url = try XCTUnwrap(OpenFoodFacts.productPageURL(code: "4000000000006", language: "de"))
+        XCTAssertEqual(url.absoluteString, "https://world-de.openfoodfacts.org/product/4000000000006")
+        XCTAssertEqual(OpenFoodFacts.productPageURL(code: "4000000000006", language: "en")?.absoluteString, "https://world.openfoodfacts.org/product/4000000000006")
+        XCTAssertNil(OpenFoodFacts.productPageURL(code: "4000000000001"), "falsche Prüfziffer")
         XCTAssertNil(OpenFoodFacts.productPageURL(code: "label-1"))
         let label = FoodProduct(id: "label-1", name: "Etikett", brand: "", kcal100: 100, protein100: 1, carbs100: 1,
                                 fat100: 1, servingGrams: nil)
