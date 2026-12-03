@@ -526,3 +526,9 @@ Eigene Antworten: Aufwand späterer Änderungen an Symbol, Name, Store-Bildern; 
 - Durchlauf 4 (Inhaber, 2.12. 18:37 UTC): Google-Konto ja, Test-Fassungen von selbst zu TestFlight (höchstens eine am Tag), Symbol Entwurf 2. Verteilt an Koordinator, Bau-Strang und GainPlate-Strang.
 - Gegenleser: Kimi taugt als günstige zweite Meinung, ersetzt Astra nicht. Ergo antwortet auf lange Aufgaben leer und bleibt bis zur Modell-Prüfung am 15.12. unbeurteilt. Mitleser im Gegenlese-Werkzeug übernommen (ab Werk aus).
 - Kein neuer Durchlauf in der Nacht; Durchlauf 5 frühestens am Abend des 3.12.
+
+### 3.12. 06:25 UTC · Runde
+
+- Zeit und Kosten zuerst: fünf Bau-Läufe in der Nacht, je 4 bis 11 Minuten, keine Wartezeiten, keine doppelten Läufe. Kein Zeitfresser. Keine bezahlten Läufe; Kostenliste unverändert etwa 6,95 € von 15 €.
+- Keine neue Abgabe im Fragebogen. Der Messlauf mit dem Google-Modell wartet auf den Schlüssel des Inhabers.
+- Erledigt: Übersicht Geschäftsanschrift und Gewerbe (Deutschland und Österreich nebeneinander) als Dokument, Link im Zeitplan. Offen: Anbieter und Preise für gemietete Anschriften vergleichen.
