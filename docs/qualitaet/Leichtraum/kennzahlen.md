@@ -1,6 +1,6 @@
 # Kennzahlen Leichtraum
 
-Stand: 2026-11-29 20:44 UTC. 2 von 18 gemessen, 0 unter der Schwelle.
+Stand: 2026-11-30 13:49 UTC. 2 von 18 gemessen, 0 unter der Schwelle.
 Quellen: Rundgang-Roboter (`qualitaet.yml`), KI-Testfotos (`ki-testfotos.yml`), Bildvergleich der Rundgang-Fotos.
 
 | Kennzahl | Wert | Schwelle | Stand | Hinweis |

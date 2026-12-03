@@ -5,49 +5,10 @@ import PhotoCore
 /// Wochenplan beim Abnehmen (Anforderung 3.12.2026): leichtere Gerichte, die Tagessumme liegt nie über dem Tagesziel und
 /// nie unter der Untergrenze, Portionen nie unter 0,75, zuerst fällt „Zwischendurch“ weg.
 final class LeanWeekPlanTests: XCTestCase {
-    /// Grundlage der neuen Gerichte: kcal, Eiweiß, Kohlenhydrate, Fett je 100 g (BLS 3.02 bzw. USDA FoodData Central,
-    /// gerundet; Getreide, Reis, Nudeln, Linsen roh; Kichererbsen und Thunfisch abgetropft aus der Dose; Tomatensoße als
-    /// passierte Tomaten; Quark mager; Skyr natur).
-    static let per100g: [String: (kcal: Double, protein: Double, carbs: Double, fat: Double)] = [
-        "oats": (372, 13.5, 58.7, 7.0), "skyr": (63, 11, 4, 0.2), "quark": (67, 12, 4, 0.3), "berries": (40, 0.8, 7.5, 0.4),
-        "apple": (52, 0.3, 11.4, 0.2), "eggs": (137, 12.9, 0.7, 9.3), "bread": (250, 8.5, 46, 2.0),
-        "tomatoes": (18, 0.9, 2.6, 0.2), "tofu": (120, 13, 1.5, 7), "peppers": (20, 1, 3, 0.3),
-        "chicken": (110, 23.5, 0, 1.2), "rice": (350, 7, 78, 0.6), "broccoli": (28, 2.8, 2.7, 0.4),
-        "carrots": (25, 0.9, 4.8, 0.2), "oil": (900, 0, 0, 100), "tuna": (110, 25, 0, 0.8), "pasta": (355, 12.5, 70, 1.8),
-        "lentils": (315, 24, 50, 1.5), "potatoes": (72, 2, 15, 0.1), "tomatosauce": (27, 1.4, 5, 0.2),
-        "salmon": (200, 20, 0, 13), "peas": (75, 5.5, 12, 0.4), "chickpeas": (120, 7, 16, 2.5), "spinach": (20, 2.5, 1, 0.4),
-        "wraps": (305, 8.5, 50, 7.5), "soyyoghurt": (48, 4, 2.1, 2.3), "honey": (304, 0.3, 82, 0),
-        // P3 Nr. 17 (weitere leichte Gerichte): Banane, Kidneybohnen abgetropft, Sojadrink ungesüßt, Vollmilchjoghurt,
-        // Gurke, Zucchini, Champignons, Zwiebeln, Putenbrust, Kabeljau/Seelachs, Hüttenkäse.
-        "banana": (89, 1.1, 20, 0.3), "beans": (105, 7.5, 15.5, 0.6), "soydrink": (39, 3.3, 2.5, 1.8),
-        "yoghurt": (61, 3.5, 4.7, 3.3), "cucumber": (12, 0.6, 1.8, 0.2), "zucchini": (19, 1.6, 2.1, 0.4),
-        "mushrooms": (22, 3.1, 3.3, 0.3), "onions": (28, 1.2, 4.9, 0.3), "turkey": (105, 24, 0, 1.0),
-        "cod": (77, 17.7, 0, 0.6), "cottagecheese": (98, 11.5, 3, 4.3)
-    ]
-
-    private var lean: [PlanDish] { PlanDish.all.filter(\.lean) }
-    private let start = Date(timeIntervalSince1970: 1_800_000_000)
-
-    func testLeanDishValuesComeFromTheIngredientTable() throws {
-        XCTAssertEqual(lean.count, 44)
-        for dish in lean {
-            var sum = (kcal: 0.0, protein: 0.0, carbs: 0.0, fat: 0.0)
-            for ing in dish.ingredients {
-                let row = try XCTUnwrap(Self.per100g[ing.id], "\(dish.id): \(ing.id)")
-                sum.kcal += row.kcal * ing.grams / 100
-                sum.protein += row.protein * ing.grams / 100
-                sum.carbs += row.carbs * ing.grams / 100
-                sum.fat += row.fat * ing.grams / 100
-            }
-            XCTAssertEqual(dish.kcal, sum.kcal, accuracy: 1, dish.id)
-            XCTAssertEqual(dish.protein, sum.protein, accuracy: 1, dish.id)
-            XCTAssertEqual(dish.carbs, sum.carbs, accuracy: 1, dish.id)
-            XCTAssertEqual(dish.fat, sum.fat, accuracy: 1, dish.id)
-        }
-    }
-
-    /// Erzeugte Zutaten-Tabelle (`Resources/Ingredients.json` aus `tools/basic_foods.py`, USDA FoodData Central).
-    private struct IngredientFile: Decodable {
+    /// Erzeugte Zutaten-Tabelle (`Resources/Ingredients.json` aus `tools/basic_foods.py`, USDA FoodData Central, je 100 g:
+    /// Getreide, Reis, Nudeln, Linsen roh; Kichererbsen, Bohnen und Thunfisch abgetropft aus der Dose). Ersetzt die
+    /// frühere, von Hand getippte Tabelle (Messlatte Nr. 38).
+    struct IngredientFile: Decodable {
         struct Row: Decodable {
             let id: String
             let kcal: Double
@@ -60,20 +21,49 @@ final class LeanWeekPlanTests: XCTestCase {
         let ingredients: [Row]
     }
 
-    /// Messlatte Nr. 38: Sobald `Ingredients.json` aus der USDA-Quelldatei erzeugt ist (FDC-Nummern), muss jedes Gericht
-    /// (leicht und nicht leicht) aus dieser Tabelle nachrechenbar sein: kcal, Eiweiß, Kohlenhydrate und Fett je auf 2 %
-    /// genau (mindestens 0,5, weil die Gerichte ganze Zahlen tragen). Bis dahin wird der Test übersprungen.
-    func testEveryDishRecomputesFromTheUSDAIngredientFile() throws {
+    static func ingredientFile() throws -> IngredientFile {
         let url = Bundle(for: PlanStore.self).url(forResource: "Ingredients", withExtension: "json")
             ?? Bundle.main.url(forResource: "Ingredients", withExtension: "json")
-        guard let url else {
-            throw XCTSkip("Resources/Ingredients.json fehlt noch: erst tools/basic_foods.py mit der USDA-Quelldatei laufen lassen.")
+        let found = try XCTUnwrap(url, "Resources/Ingredients.json fehlt im App-Bündel")
+        return try JSONDecoder().decode(IngredientFile.self, from: Data(contentsOf: found))
+    }
+
+    /// Werte je 100 g nach Kennung der Zutat.
+    static func per100g() throws -> [String: IngredientFile.Row] {
+        let rows = try ingredientFile().ingredients
+        return Dictionary(rows.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+    }
+
+    private var lean: [PlanDish] { PlanDish.all.filter(\.lean) }
+    private let start = Date(timeIntervalSince1970: 1_800_000_000)
+
+    func testLeanDishValuesComeFromTheIngredientTable() throws {
+        let table = try Self.per100g()
+        XCTAssertEqual(lean.count, 44)
+        for dish in lean {
+            var sum = (kcal: 0.0, protein: 0.0, carbs: 0.0, fat: 0.0)
+            for ing in dish.ingredients {
+                let row = try XCTUnwrap(table[ing.id], "\(dish.id): \(ing.id)")
+                sum.kcal += row.kcal * ing.grams / 100
+                sum.protein += row.protein * ing.grams / 100
+                sum.carbs += row.carbs * ing.grams / 100
+                sum.fat += row.fat * ing.grams / 100
+            }
+            XCTAssertEqual(dish.kcal, sum.kcal, accuracy: 1, dish.id)
+            XCTAssertEqual(dish.protein, sum.protein, accuracy: 1, dish.id)
+            XCTAssertEqual(dish.carbs, sum.carbs, accuracy: 1, dish.id)
+            XCTAssertEqual(dish.fat, sum.fat, accuracy: 1, dish.id)
         }
-        let file = try JSONDecoder().decode(IngredientFile.self, from: Data(contentsOf: url))
-        guard file.ingredients.contains(where: { $0.fdcId != nil }) else {
-            throw XCTSkip("Ingredients.json trägt noch keine FDC-Nummern: nicht aus der USDA-Quelldatei erzeugt.")
-        }
+    }
+
+    /// Messlatte Nr. 38: `Ingredients.json` ist aus der USDA-Quelldatei erzeugt (FDC-Nummern), und jedes Gericht
+    /// (leicht und nicht leicht) ist aus dieser Tabelle nachrechenbar: kcal, Eiweiß, Kohlenhydrate und Fett je auf 2 %
+    /// genau (mindestens 0,5, weil die Gerichte ganze Zahlen tragen). Nachrechnen und neu schreiben:
+    /// `tools/dish_values.py`. Läuft immer (kein Überspringen mehr): fehlt die Datei, schlägt der Test fehl.
+    func testEveryDishRecomputesFromTheUSDAIngredientFile() throws {
+        let file = try Self.ingredientFile()
         XCTAssertTrue(file.source.hasPrefix("USDA FoodData Central"), file.source)
+        XCTAssertFalse(file.ingredients.isEmpty)
         var table: [String: IngredientFile.Row] = [:]
         for row in file.ingredients {
             XCTAssertNotNil(row.fdcId, "\(row.id): FDC-Nummer fehlt")

@@ -77,10 +77,11 @@ enum BasicFoods {
     /// Kennung eines Grundlebensmittels als Produkt: „basic-apple“. Nie eine Strichcode-Nummer.
     static let idPrefix = "basic-"
 
-    /// Schalter (Anforderung 3.12.2026, Messlatte Nr. 38): Die Werte sind noch nicht aus der USDA-Quelldatei erzeugt,
-    /// deshalb bleibt die Liste in jedem TestFlight- und Store-Stand aus. Nur im Entwicklungsbau mit
-    /// `-p2BasicFoods YES` (Bildschirmfoto) sichtbar. Einschalten erst, wenn `tools/basic_foods.py` die Tabelle aus
-    /// FoodData Central erzeugt hat (FDC-Nummer und Datenstand je Eintrag).
+    /// Schalter (Anforderung 3.12.2026, Messlatte Nr. 38): An, seit `tools/basic_foods.py` die Tabelle aus der
+    /// USDA-Quelldatei erzeugt hat (FoodData Central, SR Legacy 2018-04, Lauf 47184051124): jeder Eintrag trägt
+    /// FDC-Nummer, Datentyp und Quelle. `P2FoodDataTests.testEveryRowComesFromTheGeneratedUSDAFile` prüft, dass der
+    /// Schalter nur mit einer so erzeugten Datei an ist. Ist eine Datei wieder von Hand bearbeitet: zurück auf false.
+    /// Bleibt aus, bis der USDA-Lauf mit dem Schritt „Abgleich mit dem Repo“ grün ist (Prüfer-Bedingung 3.12.2026).
     static let sourceVerified = false
     static var isEnabled: Bool {
         #if DEBUG
@@ -106,6 +107,21 @@ enum BasicFoods {
     /// Quellenangabe im Kopf der Datei („USDA FoodData Central, SR Legacy 2018-04“), nil wenn nicht lesbar.
     static func source(_ data: Data) -> String? {
         (try? JSONDecoder().decode(File.self, from: data))?.source
+    }
+
+    /// Quellenangabe aus dem Kopf von `BasicFoods.json` im App-Bündel, z. B. „USDA FoodData Central, SR Legacy
+    /// 2018-04“; nil, wenn die Datei fehlt oder nicht lesbar ist.
+    static let sourceName: String? = {
+        guard let url = Bundle.main.url(forResource: BasicFoods.resourceName, withExtension: "json"),
+              let data = try? Data(contentsOf: url) else { return nil }
+        return BasicFoods.source(data)
+    }()
+
+    /// Quellenzeile unter den Nährwerten eines Grundlebensmittels: „Quelle: USDA FoodData Central, SR Legacy 2018-04“,
+    /// gelesen aus dem Kopf der Datei. Ohne lesbaren Kopf der allgemeine Text („Quelle: USDA FoodData Central“).
+    static func sourceLine(_ name: String? = BasicFoods.sourceName) -> String {
+        guard let name, !name.isEmpty else { return T("p2.basic.sourceTitle") }
+        return T("usda.p2.sourceLine", name)
     }
 
     static func load(bundle: Bundle = .main) -> [BasicFood] {

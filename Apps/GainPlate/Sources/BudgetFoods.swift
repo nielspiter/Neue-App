@@ -2,18 +2,21 @@ import Foundation
 
 /// „Was passt heute noch?“ (Soll Fassung 4, eigenes Merkmal 3): beim Halten, Definieren und Abnehmen das Gegenstück zu
 /// den Auffüll-Ideen fürs Aufbauen. Leichte, eiweißreiche, sättigende Kleinigkeiten, die noch ganz ins Tagesziel passen.
-/// Nie eine Aufforderung, mehr zu essen. Werte je Portion aus üblichen Nährwerten (BLS/USDA, gerundet).
+/// Nie eine Aufforderung, mehr zu essen. kcal und Eiweiß je Portion kommen aus `Resources/Ingredients.json` (Vorschläge
+/// mit `list` „FillUpFood.light“, USDA FoodData Central, aus den Gramm der Zutaten gerechnet; Messlatte Nr. 38).
+/// Fehlt ein Vorschlag in der Datei, fehlt die Idee in der App (nie geschätzt).
 extension FillUpFood {
-    static let light: [FillUpFood] = [
-        FillUpFood(id: "light.skyr", name: T("light.skyr"), kcal: 95, protein: 17, easy: true),
-        FillUpFood(id: "light.quark", name: T("light.quark"), kcal: 175, protein: 25, easy: true),
-        FillUpFood(id: "light.cottage", name: T("light.cottage"), kcal: 200, protein: 24, easy: true),
-        FillUpFood(id: "light.eggs", name: T("light.eggs"), kcal: 150, protein: 14, easy: false),
-        FillUpFood(id: "light.tuna", name: T("light.tuna"), kcal: 160, protein: 33, easy: false),
-        FillUpFood(id: "light.chicken", name: T("light.chicken"), kcal: 105, protein: 21, easy: false),
-        FillUpFood(id: "light.edamame", name: T("light.edamame"), kcal: 180, protein: 17, easy: false),
-        FillUpFood(id: "light.soyyoghurt", name: T("light.soyyoghurt"), kcal: 160, protein: 11, easy: true)
+    /// Kennung, Text-Schlüssel (gleich der Kennung) und „leicht zu essen“; die Zahlen liefert `USDATables`.
+    /// „light.soyyoghurt“ ist entfallen: Sojajoghurt hat in der USDA-Quelldatei (SR Legacy) keinen Eintrag.
+    static let lightIDs: [(id: String, easy: Bool)] = [
+        ("light.skyr", true), ("light.quark", true), ("light.cottage", true), ("light.eggs", false),
+        ("light.tuna", false), ("light.chicken", false), ("light.edamame", false)
     ]
+
+    static let light: [FillUpFood] = lightIDs.compactMap { (entry) -> FillUpFood? in
+        guard let usda = USDATables.suggestion(entry.id) else { return nil }
+        return FillUpFood(id: entry.id, name: T(entry.id), kcal: usda.kcal, protein: usda.protein, easy: entry.easy)
+    }
 
     /// Was in den leichten Ideen steckt (für „Das esse ich nicht“).
     static let lightExclusions: [String: Set<FoodExclusion>] = [

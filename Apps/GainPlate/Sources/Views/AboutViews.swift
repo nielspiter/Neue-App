@@ -21,7 +21,7 @@ struct SourcesMethodsView: View {
                   SourceNote(.verified, source: T("sources.label.source")))
             entry(T("sources.own.title"), "pencil", T("sources.own.body"), nil)
             entry(T("sources.week.title"), "calendar", T("sources.week.body"),
-                  SourceNote(.calculated, source: "BLS / USDA"))
+                  SourceNote(.calculated, source: USDATables.source ?? "USDA FoodData Central"))
             entry(T("sources.goal.title"), "target", T("sources.goal.body"),
                   SourceNote(.calculated, source: T("plan.source")))
             entry(T("sources.protein.title"), "bolt.heart", T("sources.protein.body"), SourceNote(.calculated))

@@ -38,10 +38,14 @@ final class P2FoodDataTests: XCTestCase {
 
     /// Atwater-Probe wie in `tools/basic_foods.py`: kcal ≈ 4 × Eiweiß + 4 × Kohlenhydrate + 9 × Fett (+ 7 × Alkohol),
     /// allgemein oder mit 2 kcal je Gramm Ballaststoff, auf 15 % genau (bei sehr wenig kcal auf 8 kcal).
+    /// USDA rechnet kcal mit eigenen Faktoren je Lebensmittel (z. B. weniger je Gramm Kohlenhydrate, wenn ein großer Teil
+    /// Ballaststoff ist). Bekannte Ausnahme: Kakaopulver mit 37 g Ballaststoff, 228 kcal gegen Atwater 433 (Bericht
+    /// `tools/usda-report.md`). Darum gilt die Probe nicht für Lebensmittel mit mehr als 20 g Ballaststoff je 100 g.
     func testAtwaterWithinFifteenPercent() throws {
         for f in try foods() {
             let alcohol = 7 * (f.alcohol ?? 0)
             let fiber = f.fiber ?? 0
+            if fiber > 20 { continue }
             let plain = 4 * f.protein + 4 * f.carbs + 9 * f.fat + alcohol
             let withFiber = 4 * f.protein + 4 * max(f.carbs - fiber, 0) + 2 * fiber + 9 * f.fat + alcohol
             let off = min(abs(plain - f.kcal), abs(withFiber - f.kcal))
@@ -54,7 +58,12 @@ final class P2FoodDataTests: XCTestCase {
             // Reines Fett liegt bei USDA bis 902 kcal je 100 g (Schmalz).
             XCTAssertTrue((0...910).contains(f.kcal), f.id)
             XCTAssertLessThanOrEqual(f.protein + f.carbs + f.fat, 100.5, f.id)
-            if let sugar = f.sugar { XCTAssertLessThanOrEqual(sugar, f.carbs + 0.05, f.id) }
+            // Bei Milch und Sahne steht in der USDA-Quelldatei mehr Zucker als Kohlenhydrate (Kohlenhydrate „by
+            // difference“, Zucker gemessen; 8 Warnungen im Bericht, höchstens 0,6 g bei Buttermilch). Dort reicht:
+            // Zucker höchstens 1 g über den Kohlenhydraten. Sonst gilt die strenge Probe.
+            if let sugar = f.sugar {
+                XCTAssertLessThanOrEqual(sugar, f.carbs + (f.group == .dairy ? 1.0 : 0.05), f.id)
+            }
             if let fiber = f.fiber { XCTAssertLessThanOrEqual(fiber, f.carbs + 0.05, f.id) }
             if let sat = f.satFat { XCTAssertLessThanOrEqual(sat, f.fat + 0.05, f.id) }
             if let serving = f.serving { XCTAssertGreaterThan(serving, 0, f.id) }
@@ -83,6 +92,16 @@ final class P2FoodDataTests: XCTestCase {
         }
         let source = try XCTUnwrap(BasicFoods.source(data), "Quelle im Kopf der Datei fehlt")
         XCTAssertTrue(source.hasPrefix("USDA FoodData Central"), source)
+    }
+
+    /// Die Quellenzeile in der Mengen-Auswahl nennt Datensatz und Datenstand aus dem Kopf der Datei.
+    func testSourceLineNamesTheUSDADataset() throws {
+        let source = try XCTUnwrap(BasicFoods.source(try foodsData()))
+        XCTAssertEqual(source, "USDA FoodData Central, SR Legacy 2018-04")
+        XCTAssertEqual(BasicFoods.sourceName, source)
+        XCTAssertTrue(BasicFoods.sourceLine(source).contains("USDA FoodData Central, SR Legacy 2018-04"))
+        XCTAssertTrue(BasicFoods.sourceLine().contains("SR Legacy 2018-04"))
+        XCTAssertEqual(BasicFoods.sourceLine(nil), T("p2.basic.sourceTitle"))
     }
 
     // MARK: Suche ohne Netz
@@ -126,15 +145,19 @@ final class P2FoodDataTests: XCTestCase {
         XCTAssertEqual(product.unit, .grams)
         XCTAssertTrue(product.extras.contains { $0.spec.key == "fiber" })
         // Salz aus Natrium (× 2,5), Natrium in mg.
-        let milk = try XCTUnwrap(try foods().first { $0.id == "milkwhole" }).product(language: "en")
+        // Erwartete Werte aus der Datei selbst (Messlatte Nr. 38), nicht von Hand getippt.
+        let milkFood = try XCTUnwrap(try foods().first { $0.id == "milkwhole" })
+        let sodium = try XCTUnwrap(milkFood.sodium, "Vollmilch ohne Natrium")
+        let milk = milkFood.product(language: "en")
         XCTAssertEqual(milk.unit, .milliliters)
-        XCTAssertEqual(milk.extras.first { $0.spec.key == "sodium" }?.per100 ?? 0, 43, accuracy: 0.01)
-        XCTAssertEqual(milk.extras.first { $0.spec.key == "salt" }?.per100 ?? 0, 0.11, accuracy: 0.01)
+        XCTAssertEqual(milk.extras.first { $0.spec.key == "sodium" }?.per100 ?? -1, sodium, accuracy: 0.01)
+        XCTAssertEqual(milk.extras.first { $0.spec.key == "salt" }?.per100 ?? -1, (sodium * 2.5 / 1000 * 100).rounded() / 100,
+                       accuracy: 0.01)
         // Im Tagebuch: feste Liste, keine Packung.
         let meal = product.diaryMeal(amount: 180)
         XCTAssertEqual(meal.origin, .list)
         XCTAssertFalse(meal.isEstimate)
-        XCTAssertEqual(meal.kcal, 95, accuracy: 0.1)  // 52 × 1,8 = 93,6 → auf 5 gerundet
+        XCTAssertEqual(meal.kcal, (apple.kcal * 1.8 / 5).rounded() * 5, accuracy: 0.1)  // 52 × 1,8 = 93,6 → auf 5 gerundet
     }
 
     // MARK: Symbole (Nr. 11)

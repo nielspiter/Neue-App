@@ -5,6 +5,436 @@ import { PRICE_RULES, marketFor, marketQuotesSchema, priceEstimateSchema } from 
 const MARKETS = ["vinted", "kleinanzeigen", "ebay"] as const;
 
 /** Wiederverkaufswert für Kleidung, Schuhe und Accessoires: Marke, Zustand, Preis, Marktplatz, Inseratstext. */
+const squash = (text: string) => text.toLocaleLowerCase("de").replace(/[\s\-–]/g, "");
+
+/** Kürzt auf höchstens `max` Zeichen, möglichst an einer Wortgrenze. */
+function clip(text: string, max: number): string {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max);
+  const space = cut.lastIndexOf(" ");
+  return (space > max / 2 ? cut.slice(0, space) : cut).trim();
+}
+
+/**
+ * Nachschritt (Prüfer-Befund F-1): Das gängige Wort für die Art des Teils (item.category) steht immer
+ * im Titel des Teils und im Inserat-Titel, weil Käufer danach suchen. Fehlt es, wird es vorangestellt.
+ */
+export function ensureItemWord(raw: unknown): unknown {
+  const result = raw as { is_fashion_item?: boolean; item?: { title?: string; category?: string }; listing?: { title?: string } };
+  if (!result || typeof result !== "object" || result.is_fashion_item !== true) return raw;
+  const word = (result.item?.category ?? "").trim();
+  if (!word) return raw;
+  const withWord = (title: string | undefined, max: number) => {
+    const t = (title ?? "").trim();
+    if (!t) return word;
+    return squash(t).includes(squash(word)) ? t : clip(`${word} ${t}`, max);
+  };
+  const out = { ...result, item: { ...result.item, title: withWord(result.item?.title, 80) } };
+  if (result.listing) out.listing = { ...result.listing, title: withWord(result.listing.title, 60) };
+  return out;
+}
+
+
+/** Marken, die oft gefälscht werden (Nachschritt Echtheitshinweis). Kleinschreibung, ohne Sonderzeichen-Varianten. */
+const OFTEN_FAKED = [
+  "louis vuitton", "gucci", "chanel", "prada", "hermes", "hermès", "dior", "fendi", "balenciaga", "saint laurent", "ysl",
+  "bottega veneta", "celine", "céline", "givenchy", "burberry", "moncler", "canada goose", "versace", "valentino",
+  "michael kors", "rolex", "cartier", "ray-ban", "ray ban", "off-white", "stone island", "supreme", "goyard", "loewe",
+  "miu miu", "jordan", "yeezy",
+];
+
+const AUTH_WORDS = /echtheit|fälsch|faelsch|authentic|counterfeit|fake/i;
+
+/**
+ * Nachschritt (Prüfer-Befund 30.11.): Bei Luxusverdacht oder einer oft gefälschten Marke steht der Echtheitshinweis fest in
+ * note, unabhängig vom Wortlaut der KI. Sprache nach dem Inseratstext.
+ */
+export function ensureAuthenticityHint(raw: unknown): unknown {
+  const result = raw as {
+    is_fashion_item?: boolean; luxury_suspected?: boolean; price_class?: string; note?: string;
+    item?: { brand?: string; title?: string }; brand_clues?: string[]; listing?: { description?: string; title?: string };
+  };
+  if (!result || typeof result !== "object" || result.is_fashion_item !== true) return raw;
+  const brandText = [result.item?.brand, result.item?.title, ...(result.brand_clues ?? [])].join(" ").toLocaleLowerCase("de");
+  const risky = result.luxury_suspected === true || result.price_class === "luxury" || result.price_class === "designer"
+    || OFTEN_FAKED.some((name) => brandText.includes(name));
+  if (!risky) return raw;
+  const note = (result.note ?? "").trim();
+  if (AUTH_WORDS.test(note)) return raw;
+  const text = `${result.listing?.description ?? ""} ${result.listing?.title ?? ""}`;
+  const german = /\b(und|der|die|das|mit|nicht|Zustand|getragen|Privatverkauf)\b/.test(text) || !/[a-z]/i.test(text);
+  const hint = german
+    ? "Echtheit vor dem Verkauf von einem Prüfdienst bestätigen lassen; Fälschungen dürfen nicht verkauft werden."
+    : "Have authenticity confirmed by a checking service before selling; counterfeits must not be sold.";
+  return { ...result, note: note ? `${hint} ${note}` : hint };
+}
+
+// MARK: Belegregel (Astra 4, E2; Prüfzeile W-11). Reine Funktionen, Wort für Wort dieselbe Regel wie in der App
+// (Apps/Wiederwert/Sources/Selling.swift, Block „Agent H“). Gemeinsame Fälle: Apps/Wiederwert/Tests/export-faelle.json.
+// Wer hier eine Wortliste ändert, ändert sie auch dort (und umgekehrt); die gemeinsamen Fälle laufen in beiden Tests.
+
+/** Was an einem Teil als belegt oder vom Verkäufer bestätigt gilt. */
+export interface FactBacking { materials: Set<string>; brand: boolean; size: boolean }
+
+interface MaterialTerm { group: string; stems: string[]; suffixes?: string[]; prefixes?: string[]; exact?: string[] }
+
+/** Reihenfolge zählt: das genauere Material zuerst („Kunstleder“ vor „Leder“, „Baumwolle“ vor „Wolle“). */
+const MATERIAL_TERMS: MaterialTerm[] = [
+  { group: "fauxLeather", stems: ["kunstleder", "lederimitat", "veganleder", "pleather"], prefixes: ["kunstleder"] },
+  { group: "suede", stems: ["wildleder", "veloursleder", "rauleder", "rauhleder", "suede"], prefixes: ["wildleder", "veloursleder", "rauleder", "rauhleder"] },
+  { group: "nubuck", stems: ["nubukleder", "nubuk", "nubuck"], prefixes: ["nubuk"] },
+  { group: "leather", stems: ["leder", "leather", "lederne", "lederner", "ledernen", "ledernes", "ledernem"], suffixes: ["leder", "leather"], prefixes: ["leder"] },
+  { group: "cotton", stems: ["baumwolle", "cotton"], suffixes: ["baumwolle"], prefixes: ["baumwoll"] },
+  { group: "cashmere", stems: ["kaschmir", "cashmere"], prefixes: ["kaschmir", "cashmere"] },
+  { group: "merino", stems: ["merino"], prefixes: ["merino"] },
+  { group: "mohair", stems: ["mohair"], prefixes: ["mohair"] },
+  { group: "alpaca", stems: ["alpaka", "alpaca"], prefixes: ["alpaka"] },
+  { group: "angora", stems: ["angora"], prefixes: ["angora"] },
+  { group: "wool", stems: ["wolle", "wool", "woolen", "woollen", "wollene", "wollener", "wollenen", "wollenes", "wollenem"], suffixes: ["wolle", "wool"], prefixes: ["woll"] },
+  { group: "silk", stems: ["seide", "silk", "seidene", "seidener", "seidenen", "seidenes", "seidenem"], suffixes: ["seide", "silk"], prefixes: ["seiden"] },
+  { group: "down", stems: ["daune", "daunen"], suffixes: ["daune", "daunen"], prefixes: ["daunen"], exact: ["down"] },
+  { group: "fur", stems: ["pelz", "fur"], suffixes: ["pelz"], prefixes: ["pelz"] },
+  { group: "linen", stems: ["leinen", "linen", "leinene", "leinener", "leinenen", "leinenes"], prefixes: ["leinen"] },
+];
+/** Wörter, die wie ein Material anfangen, aber keins sind (Marken, Verben). */
+const MATERIAL_LOOKALIKES = new Set(["seidensticker", "woolrich", "woolworth", "woolworths", "wollten", "wolltest", "wolltet", "wollend", "lederer"]);
+/** Englisch „down“ ist nur vor diesen Wörtern die Daune. */
+const DOWN_FOLLOWERS = new Set(["jacket", "coat", "vest", "parka", "filled", "puffer", "feather", "feathers", "gilet"]);
+/** Verstärker vor einem Material, die mit ihm entfallen. */
+const MATERIAL_MODIFIERS = new Set([
+  "echt", "echte", "echtes", "echtem", "echter", "echten", "rein", "reine", "reines", "reinem", "reiner", "reinen", "pur", "pure",
+  "genuine", "real", "faux", "vegan", "veganes", "veganem", "weiches", "weichem", "feine", "feines", "feinem", "feiner",
+  "prozent", "percent", "vermutlich", "probably", "wohl",
+]);
+/** Bindewörter, die vor einem gestrichenen Material nicht allein stehen bleiben. */
+const DANGLING_CONNECTORS = new Set(["aus", "in", "mit", "und", "oder", "of", "from", "with", "and", "or", "made", "&", "+"]);
+/** Teile eines Kleidungsstücks: „Ledersohle“ belegt nur die Sohle. */
+const MATERIAL_PART_WORDS = [
+  "sohle", "sohlen", "futter", "kragen", "besatz", "besätze", "einsatz", "einsätze", "patch", "patches", "knopf", "knöpfe",
+  "riemen", "applikation", "applikationen", "detail", "details", "sole", "soles", "lining", "lined", "collar", "trim", "trims",
+  "strap", "straps", "label", "etikett", "aufnäher", "paspel", "bündchen", "cuffs",
+];
+/** Wörter, die das ganze Teil meinen („Obermaterial Leder, Sohle Gummi“). */
+const MATERIAL_WHOLE_WORDS = ["obermaterial", "oberstoff", "außen", "aussen", "hauptmaterial", "upper", "outer", "shell"];
+
+const count = (text: string) => [...text].length;
+const lettersOnlyWords = (text: string) => text.split(/[^\p{L}]+/u).filter(Boolean);
+/** Wie Swift `trimmingCharacters(in: CharacterSet.letters.inverted)`: Nicht-Buchstaben am Rand weg. */
+const lettersOf = (token: string) => token.replace(/^[^\p{L}\p{M}]+|[^\p{L}\p{M}]+$/gu, "");
+const capitalizedFirst = (text: string) => {
+  const [first, ...rest] = [...text];
+  return first === undefined ? text : first.toUpperCase() + rest.join("");
+};
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\\/-]/g, "\\$&");
+
+/** Die Felder der Antwort, die die Regel liest. */
+export interface EvidenceInput {
+  is_fashion_item?: boolean;
+  item?: { title?: string; brand?: string; category?: string; size?: string; material?: string };
+  brand_confidence?: string;
+  material_basis?: string | null;
+  evidence?: { kind?: string; brand?: string; size?: string; material?: string; model?: string } | null;
+  condition?: { grade?: string; flaws?: string[]; summary?: string };
+  listing?: { title?: string; description?: string; hashtags?: string[] };
+  search_query?: string;
+}
+
+/** Angabe vorhanden und nicht als „nicht erkennbar“ markiert. Fehlt die Fundstelle ganz (ältere Antwort), gilt sie als belegt. */
+export function isBacked(value: string | undefined, evidence: string | undefined | null): boolean {
+  if (!(value ?? "").trim()) return false;
+  if (evidence === undefined || evidence === null) return true;
+  return evidence.trim() !== "";
+}
+
+/** Material mit Grundlage: vom Etikett gelesen. „Nur vom Aussehen“ (material_basis "visual") reicht nicht. */
+export function materialHasBasis(a: EvidenceInput): boolean {
+  if (!isBacked(a.item?.material, a.evidence?.material)) return false;
+  return a.material_basis === undefined || a.material_basis === null || a.material_basis === "label";
+}
+
+/** Gruppe eines Material-Worts („schurwolle“ → "wool"); undefined, wenn es kein Material nennt. */
+function materialGroup(lower: string): string | undefined {
+  if (count(lower) < 3 || MATERIAL_LOOKALIKES.has(lower)) return undefined;
+  for (const term of MATERIAL_TERMS) {
+    if (term.stems.includes(lower) || (term.exact ?? []).includes(lower)) return term.group;
+    if ((term.suffixes ?? []).some((s) => lower.endsWith(s))) return term.group;
+    if ((term.prefixes ?? []).some((p) => lower.startsWith(p))) return term.group;
+  }
+  return undefined;
+}
+
+/** Materialgruppen, die ein Material-Text für das ganze Teil nennt. „Ledersohle“ oder „Futter: Seide“ zählen nicht. */
+export function materialGroups(material: string): Set<string> {
+  let text = ` ${material.toLowerCase()} `;
+  for (const connector of [" mit ", " with ", " und ", " and ", " sowie "]) text = text.split(connector).join(",");
+  const groups = new Set<string>();
+  for (const segment of text.split(/[,;/\n]/).filter(Boolean)) {
+    const words = lettersOnlyWords(segment);
+    const namesPart = words.some((word) => MATERIAL_PART_WORDS.some((p) => word.endsWith(p)));
+    const namesWhole = words.some((word) => MATERIAL_WHOLE_WORDS.some((w) => word.startsWith(w)));
+    if (namesPart && !namesWhole) continue;
+    for (const word of words) {
+      const group = materialGroup(word);
+      if (group) groups.add(group);
+    }
+  }
+  if (groups.has("suede") || groups.has("nubuck")) groups.add("leather");
+  return groups;
+}
+
+/** Was an diesem Teil belegt oder bestätigt ist. `confirmed`: Angaben, die der Verkäufer selbst bestätigt hat (im Vermittler leer). */
+export function backing(a: EvidenceInput, confirmed: ReadonlySet<string> = new Set()): FactBacking {
+  const item = a.item ?? {};
+  const has = (v?: string) => (v ?? "").trim() !== "";
+  const result: FactBacking = { materials: new Set(), brand: false, size: false };
+  result.brand = has(item.brand) && (confirmed.has("brand") || (isBacked(item.brand, a.evidence?.brand) && a.brand_confidence !== "low"));
+  result.size = has(item.size) && (confirmed.has("size") || isBacked(item.size, a.evidence?.size));
+  if (has(item.material) && (confirmed.has("material") || materialHasBasis(a))) result.materials = materialGroups(item.material ?? "");
+  return result;
+}
+
+type WordFix = { kind: "keep" } | { kind: "drop" } | { kind: "replace"; text: string };
+const KEEP: WordFix = { kind: "keep" };
+const DROP: WordFix = { kind: "drop" };
+
+/** Prüft ein einzelnes Wort. `next`: das folgende Wort, klein geschrieben. */
+function fixMaterial(word: string, backed: ReadonlySet<string>, next: string): WordFix {
+  const lower = word.toLowerCase();
+  if (count(lower) < 3 || MATERIAL_LOOKALIKES.has(lower)) return KEEP;
+  for (const term of MATERIAL_TERMS) {
+    if ((term.exact ?? []).includes(lower)) return backed.has(term.group) || !DOWN_FOLLOWERS.has(next) ? KEEP : DROP;
+    if (term.stems.includes(lower) || (term.suffixes ?? []).some((s) => lower.endsWith(s))) return backed.has(term.group) ? KEEP : DROP;
+    const prefix = (term.prefixes ?? []).find((p) => lower.startsWith(p) && count(lower) - count(p) >= 3);
+    if (prefix !== undefined) {
+      if (backed.has(term.group)) return KEEP;
+      // „Lederschuhe“ → „Schuhe“; der Rest wird noch einmal geprüft („Merinowolle“ → nichts).
+      const chars = [...word];
+      const rest = chars.slice(count(prefix)).join("");
+      const first = chars[0] ?? "";
+      const upper = first !== first.toLowerCase() && first === first.toUpperCase();
+      const inner = fixMaterial(rest, backed, next);
+      if (inner.kind === "drop") return DROP;
+      const text = inner.kind === "replace" ? inner.text : rest;
+      return { kind: "replace", text: upper ? capitalizedFirst(text) : text };
+    }
+  }
+  return KEEP;
+}
+
+function isModifier(token: string): boolean {
+  const word = lettersOf(token).toLowerCase();
+  if (!word) return token.includes("%") || /^\p{N}+$/u.test(token);
+  return MATERIAL_MODIFIERS.has(word);
+}
+
+/** Streicht unbelegte Materialwörter. `dropped`: ein ganzes Materialwort ist entfallen (im Satz bleibt eine Lücke). */
+function scrubMaterial(text: string, backed: ReadonlySet<string>, protectedWords: ReadonlySet<string>): { text: string; dropped: boolean } {
+  const tokens = text.split(/[ \n\t]+/).filter(Boolean);
+  const out: string[] = [];
+  let dropped = false;
+  tokens.forEach((token, index) => {
+    const next = index + 1 < tokens.length ? lettersOf(tokens[index + 1]).toLowerCase() : "";
+    const separator = token.includes("-") ? "-" : token.includes("/") ? "/" : undefined;
+    const parts = separator ? token.split(separator).filter(Boolean) : [token];
+    if (parts.length === 0) { out.push(token); return; }
+    const kept: string[] = [];
+    for (const part of parts) {
+      const word = lettersOf(part);
+      if (!word || protectedWords.has(word.toLowerCase())) { kept.push(part); continue; }
+      const fix = fixMaterial(word, backed, next);
+      if (fix.kind === "keep") kept.push(part);
+      else if (fix.kind === "replace") kept.push(part.split(word).join(fix.text));
+      else dropped = true;
+    }
+    if (kept.length === 0) {
+      // Verstärker und Bindewort davor mit streichen: „aus echtem Leder“, „100 % Wolle“.
+      while (out.length > 0 && isModifier(out[out.length - 1])) out.pop();
+      const last = out[out.length - 1]?.toLowerCase();
+      if (last !== undefined && DANGLING_CONNECTORS.has(last)) {
+        out.pop();
+        if ((last === "of" || last === "from") && out[out.length - 1]?.toLowerCase() === "made") out.pop();
+      }
+    } else {
+      out.push(kept.join(separator ?? ""));
+    }
+  });
+  return { text: out.join(" "), dropped };
+}
+
+/** Entfernt einen Begriff als ganzes Wort (Groß/Klein egal), z. B. eine unbelegte Marke. */
+function removing(phrase: string | undefined, text: string): string {
+  const needle = (phrase ?? "").trim();
+  if (count(needle) < 2) return text;
+  return text.replace(new RegExp(`(?<![\\p{L}\\p{N}])${escapeRegExp(needle)}(?![\\p{L}\\p{N}])`, "giu"), " ");
+}
+
+const EDGE = " ,;:-–/·|&+";
+function trimEdge(text: string): string {
+  let start = 0;
+  let end = text.length;
+  while (start < end && EDGE.includes(text[start])) start += 1;
+  while (end > start && EDGE.includes(text[end - 1])) end -= 1;
+  return text.slice(start, end);
+}
+
+/** Räumt nach dem Streichen auf: kein Bindewort oder Satzzeichen am Rand, großer Anfang. */
+function tidy(text: string): string {
+  const words = text.split(" ").filter(Boolean);
+  const loose = (w: string) => DANGLING_CONNECTORS.has(w.toLowerCase()) || trimEdge(w) === "";
+  while (words.length > 0 && loose(words[0])) words.shift();
+  while (words.length > 0 && loose(words[words.length - 1])) words.pop();
+  return capitalizedFirst(trimEdge(words.join(" ").split(" ,").join(",")));
+}
+
+/** Wörter, die wörtlich belegt sind, obwohl sie ein Material enthalten („Ledersohle“ aus Fundstelle oder Material-Angabe). */
+function literalWords(a: EvidenceInput, confirmed: ReadonlySet<string>): Set<string> {
+  const sources = [a.evidence?.kind ?? "", a.evidence?.material ?? ""];
+  if (confirmed.has("material") || materialHasBasis(a)) sources.push(a.item?.material ?? "");
+  const words = new Set<string>();
+  for (const source of sources) {
+    for (const word of lettersOnlyWords(source.toLowerCase())) {
+      const fix = fixMaterial(word, new Set(), "");
+      if (fix.kind === "replace" && MATERIAL_PART_WORDS.some((p) => fix.text.toLowerCase().endsWith(p))) words.add(word);
+    }
+  }
+  return words;
+}
+
+function protectedWordsOf(a: EvidenceInput, b: FactBacking, confirmed: ReadonlySet<string>): Set<string> {
+  const words = literalWords(a, confirmed);
+  if (b.brand) for (const word of lettersOnlyWords((a.item?.brand ?? "").toLowerCase())) words.add(word);
+  return words;
+}
+
+const SIZE_PHRASE = /(?<![\p{L}])(gr\.\s*|(größe|groesse|size)[:.]?\s+)[\p{L}\p{N}/]+/giu;
+
+/**
+ * Die zentrale Regel als reine Funktion: Text ohne unbelegtes Material, ohne unbelegte Marke, ohne unbelegte Größe.
+ * „Braune Lederschuhe“ ohne belegtes Obermaterial wird „Braune Schuhe“. Bleibt kein Buchstabe übrig, steht `fallback`
+ * (in der App sonst das Wort „Teil“; hier dann ein leerer Text, den die App so ersetzt).
+ */
+export function safeTitleText(
+  title: string,
+  opts: { brand?: string; size?: string; backing: FactBacking; protectedWords?: ReadonlySet<string>; fallback?: string },
+): string {
+  let text = title.trim();
+  if (!opts.backing.brand) text = removing(opts.brand, text);
+  if (!opts.backing.size) {
+    text = text.replace(SIZE_PHRASE, " ");
+    text = removing(opts.size, text);
+  }
+  const result = tidy(scrubMaterial(text, opts.backing.materials, opts.protectedWords ?? new Set()).text);
+  if (/\p{L}/u.test(result)) return result;
+  return (opts.fallback ?? "").trim();
+}
+
+/** Art des Teils ohne unbelegtes Material („Lederschuhe“ → „Schuhe“); ohne Art der gesäuberte Name. */
+export function safeKind(a: EvidenceInput, confirmed: ReadonlySet<string> = new Set()): string {
+  const b = backing(a, confirmed);
+  const source = (a.item?.category ?? "").trim() ? a.item?.category ?? "" : a.item?.title ?? "";
+  return safeTitleText(source, { brand: a.item?.brand, size: a.item?.size, backing: b, protectedWords: protectedWordsOf(a, b, confirmed) });
+}
+
+/** Titel nach der Belegregel. `title`: anderer Ausgangstext (Inserat-Titel, Suchbegriff); ohne Angabe der Name des Teils. */
+export function safeTitle(a: EvidenceInput, title?: string, confirmed: ReadonlySet<string> = new Set()): string {
+  const b = backing(a, confirmed);
+  return safeTitleText(title ?? a.item?.title ?? "", {
+    brand: a.item?.brand, size: a.item?.size, backing: b,
+    protectedWords: protectedWordsOf(a, b, confirmed), fallback: safeKind(a, confirmed),
+  });
+}
+
+function sentencesOf(text: string): string[] {
+  if (!text) return [];
+  return [...new Intl.Segmenter("de", { granularity: "sentence" }).segment(text)].map((s) => s.segment);
+}
+
+/** Beschreibung nach derselben Regel: Sätze mit unbelegter Marke oder unbelegtem Material entfallen, Zusammensetzungen werden gekürzt. */
+export function safeDescription(a: EvidenceInput, confirmed: ReadonlySet<string> = new Set()): string {
+  const b = backing(a, confirmed);
+  const protectedWords = protectedWordsOf(a, b, confirmed);
+  const brand = (a.item?.brand ?? "").trim();
+  const kept: string[] = [];
+  for (const sentence of sentencesOf((a.listing?.description ?? "").trim())) {
+    if (!b.brand && count(brand) >= 2 && removing(brand, sentence) !== sentence) continue;
+    const scrubbed = scrubMaterial(sentence, b.materials, protectedWords);
+    if (scrubbed.dropped) continue;
+    const text = capitalizedFirst(scrubbed.text);
+    if (text) kept.push(text);
+  }
+  return kept.join(" ");
+}
+
+/** Suchwörter ohne unbelegtes Material und ohne unbelegte Marke. */
+export function safeHashtags(a: EvidenceInput, confirmed: ReadonlySet<string> = new Set()): string[] {
+  const b = backing(a, confirmed);
+  const brand = (a.item?.brand ?? "").trim().toLowerCase().split(" ").join("");
+  return (a.listing?.hashtags ?? []).filter((tag) => {
+    const plain = tag.toLowerCase().split(" ").join("").split("#").join("");
+    if (!b.brand && brand && plain.includes(brand)) return false;
+    return fixMaterial(plain, b.materials, "").kind === "keep";
+  });
+}
+
+/** Behauptung, das Teil sei echt (nie aus einem Foto belegbar). Sätze mit Prüf-Hinweis („Echtheit prüfen lassen“) bleiben. */
+const AUTH_CLAIM = /(100\s*%\s*(original|echt|authentisch|authentic|genuine)|garantiert\s+(echt|original|authentisch)|echtheit\s+(ist\s+)?garantiert|originalware|\bkein(e)?\s+(fake|fälschung|replika|kopie|nachbau)|\bauthentisch(e[rsnm]?)?\b|\bauthentic\b|\bguaranteed\s+(authentic|genuine|original)|\bgenuine\s+(item|article|product|piece)|\bnot\s+a\s+(fake|replica|copy)|\bno\s+(fake|replica))/iu;
+const AUTH_ADVICE = /prüf|pruef|bestätig|bestaetig|confirm|check|verif/iu;
+
+/** Wahr, wenn der Satz das Teil als echt hinstellt. */
+export function claimsAuthenticity(sentence: string): boolean {
+  return AUTH_CLAIM.test(sentence) && !AUTH_ADVICE.test(sentence);
+}
+
+/** Deutsch oder Englisch nach dem Inseratstext (wie beim Echtheitshinweis). */
+function looksGerman(text: string): boolean {
+  return /\b(und|der|die|das|mit|nicht|Zustand|getragen|Privatverkauf)\b/.test(text) || !/[a-z]/i.test(text);
+}
+
+/** Steht der Mangel schon im Text? Wörtlich, oder mindestens die Hälfte seiner Wörter ab fünf Buchstaben. */
+export function mentionsFlaw(description: string, flaw: string): boolean {
+  const text = description.toLowerCase();
+  const needle = flaw.trim().toLowerCase();
+  if (!needle) return true;
+  if (text.includes(needle)) return true;
+  const words = lettersOnlyWords(needle).filter((w) => count(w) >= 5);
+  if (words.length === 0) return false;
+  return words.filter((w) => text.includes(w)).length * 2 >= words.length;
+}
+
+/**
+ * Nachschritt Belegregel (W-11): Kein Text, den Nutzer kopieren oder teilen, nennt ein unbelegtes Material, eine unbelegte
+ * Marke oder Größe oder stellt das Teil als echt hin. Wirkt auf item.title, item.category, listing.title,
+ * listing.description, listing.hashtags und search_query. item.brand, item.material, item.size und condition bleiben,
+ * wie sie sind (die App zeigt sie als „bitte bestätigen“). Mängel werden nie entfernt; fehlt ein sichtbarer Mangel in der
+ * Beschreibung, wird er als kurzer Satz angehängt.
+ */
+export function ensureEvidenceRule(raw: unknown): unknown {
+  const a = raw as EvidenceInput;
+  if (!a || typeof a !== "object" || a.is_fashion_item !== true || !a.item) return raw;
+  const category = (a.item.category ?? "").trim()
+    ? safeTitleText(a.item.category ?? "", { brand: a.item.brand, size: a.item.size, backing: backing(a), protectedWords: protectedWordsOf(a, backing(a), new Set()) })
+    : a.item.category;
+  const out: EvidenceInput = { ...a, item: { ...a.item, title: safeTitle(a), category } };
+  if (typeof a.search_query === "string" && a.search_query.trim()) out.search_query = safeTitle(a, a.search_query);
+  if (a.listing) {
+    const flaws = (a.condition?.flaws ?? []).map((f) => f.trim()).filter(Boolean);
+    const original = a.listing.description ?? "";
+    let description = sentencesOf(safeDescription(a)).filter((s) => !claimsAuthenticity(s)).map((s) => s.trim()).filter(Boolean).join(" ");
+    const missing = flaws.filter((flaw) => !mentionsFlaw(description, flaw));
+    if (missing.length > 0) {
+      const label = looksGerman(`${original} ${a.listing.title ?? ""}`) ? "Mängel" : "Flaws";
+      description = [description, `${label}: ${missing.join(", ").replace(/[.!?\s]+$/u, "")}.`].filter(Boolean).join(" ");
+    }
+    out.listing = {
+      ...a.listing,
+      title: (a.listing.title ?? "").trim() ? safeTitle(a, a.listing.title) : a.listing.title,
+      description,
+      hashtags: Array.isArray(a.listing.hashtags) ? safeHashtags(a) : a.listing.hashtags,
+    };
+  }
+  return out;
+}
+
 export const recipe: AnalysisRecipe = {
   id: "resale",
   schemaName: "resale_estimate",
@@ -53,7 +483,7 @@ You get one to four photos of ONE item: the main photo, and optionally the label
 Use everything you know as an expert: do not hold back knowledge because a field is narrow. Put anything useful that has no field into notable, tips or note.
 
 What to return:
-- is_fashion_item: true for clothing, shoes, bags and accessories, and also for any other second-hand item a private person could sell (toys, small electronics, home decor, books); then estimate it the same way. A close-up of fabric, a seam, a sole, a label or a flaw counts as a fashion item too: then report the visible flaw and estimate as well as you can with brand_confidence "low". Never accept people, animals, documents, food, weapons or medicine (is_fashion_item false). For electrical or electronic items always say in condition.summary that the function was not tested from the photo and never claim it works. A visible flaw is never a reason to reject or to answer "not assessable" (zero prices): holes, tears, stains, missing buttons, broken zips, pilling or worn soles go into condition.grade, flaws and a lower price, and the listing names them honestly. Dirt, stains or wear never make an item unsellable: a dirty toaster or a worn bicycle is still accepted, priced lower, and the dirt is listed as a flaw. False only if no sellable object is visible; then use empty strings, empty lists, zero prices, and explain in note.
+- is_fashion_item: true for clothing, shoes, bags and accessories, and also for any other second-hand item a private person could sell (toys, small electronics, home decor, books); then estimate it the same way. A close-up of fabric, a seam, a sole, a label or a flaw counts as a fashion item too: then report the visible flaw and estimate as well as you can with brand_confidence "low". Never accept people, animals, documents, food, weapons or medicine as the item (is_fashion_item false). A person wearing or holding the item (a model in a suit, sunglasses on a face, someone next to a bicycle) is fine: assess the worn or held item and never describe the person. Reject only when no sellable item is the subject (a portrait or selfie, a pet, a document). For electrical or electronic items always say in condition.summary that the function was not tested from the photo and never claim it works. A visible flaw is never a reason to reject or to answer "not assessable" (zero prices): holes, tears, stains, missing buttons, broken zips, pilling or worn soles go into condition.grade, flaws and a lower price, and the listing names them honestly. Dirt, stains or wear never make an item unsellable: a dirty toaster or a worn bicycle is still accepted, priced lower, and the dirt is listed as a flaw. False only if no sellable object is visible; then use empty strings, empty lists, zero prices, and explain in note.
 - item_group: the group of the item for the price table (tshirt_top, shirt_blouse, knitwear, jeans_trousers, dress_skirt, jacket_coat, vest for vests and gilets including down vests, blazer_suit, sportswear, sneakers_shoes, boots, bag, small_accessory, kids for children's clothing, kids_outerwear for children's jackets, coats and snowsuits, other for everything that is not clothing, shoes, bags or accessories). For other, anchor the price on these typical German second-hand sale prices (median, with the usual range): large furniture 150 (50–350, pick-up), small kitchen appliance 60 (36–90), microwave 40 (34–71), lamp 25 (15–38), city bike 110 (25–139), pram 116 (20–281), beginner acoustic guitar of a known brand 113 (85–124), building-block set 12 (10–55), mug or tableware 7 (3–13), paperback 4 (2–23).
 - price_class: the brand's price class: no_name (no brand visible), fast_fashion (e.g. H&M, Zara, Primark, Shein, C&A), mid (e.g. Levi's, Esprit, s.Oliver, Tommy Hilfiger, Nike, Adidas), premium (e.g. COS, Arket, Patagonia, The North Face, Ralph Lauren, Hugo Boss, and outdoor footwear brands such as Lowa, Meindl, Hanwag), designer (e.g. Acne Studios, Ganni, Isabel Marant, Vivienne Westwood), luxury (e.g. Gucci, Louis Vuitton, Chanel, Prada, Hermès). Choose by the brand you identified, never by look alone.
 - brand_clues: every visible hint at brand or price class beyond the item itself: dust bag, box, care label, logo hardware, authenticity card, receipt, hang tag, engraving, typical design features. Use them to identify the brand and the price class. If they point to a luxury or designer brand, set item.brand to that brand with brand_confidence at most "medium", set luxury_suspected true, price it as the genuine item would sell second-hand (never a cheap no-name range), and say in note that authenticity must be checked by a service before selling. Never declare it genuine.
@@ -68,20 +498,20 @@ What to return:
 - notable: one short sentence on what makes this item special (rare model, vintage era, sought-after collaboration), only if you can justify it from the photo; else empty.
 - item.material: as read from a care label or as printed on the item (e.g. "100 % Baumwolle"); if only judged from the look, "vermutlich …" with material_basis "visual"; empty if you cannot tell. item.size only if readable on a label, otherwise empty.
 - Name every item by the word a shop or a buyer would search for, never a vague description: e.g. "Krawatte", "Fliege", "Einstecktuch", "Hosenträger", "Manschettenknöpfe", "Krawattennadel", "Seidentuch", "Schal", "Mütze", "Handschuhe", "Gürtel", "Brosche", "Siegelring", "Armbanduhr", "Sonnenbrille", "Haarspange", "Clutch", "Bauchtasche", "Geldbörse", "Rucksack" (and their English equivalents). If unsure between two names, use the more common one and mention the other in notable.
-- item.category: the usual shop name of the item type in the answer language (e.g. "Jeans", "Seidentuch", "Chelsea Boots"); the seller confirms it in the app.
+- item.category: the usual shop name of the item type in the answer language (e.g. "Jeans", "Seidentuch", "Chelsea Boots"); the seller confirms it in the app. Never empty when is_fashion_item is true: also for a close-up, a detail, a label or a cut-off view, name the most likely item type with the common word a buyer searches for; if the exact type is not visible, use the broader correct word ("Oberteil", "Hose", "Schuhe", "Tasche", "Jacke"; English "top", "trousers", "shoes", "bag", "jacket") rather than a description like "Stoff" or "Detail".
 - item.title: short and searchable, using the usual shop name of the item type (e.g. "Seidentuch", "Gürtel", "Clutch", "Fliege", "Manschettenknöpfe", "Bauchtasche", "Pilotenbrille"), brand first if known (e.g. "Levi's 501 Jeans"). item.brand: empty string if neither the item nor brand_clues identify it; never guess a luxury brand from style alone without clues (see brand_clues).
 - brand_confidence: "high" only if a logo or label is clearly readable.
 - Leather and shoes: check toe caps, heels, soles, creases at the flex point, scuffs, cracks, colour loss at edges and handles; list each visible one as a flaw. Leather that shows creases or scuffs is never "new_with_tags" or "very_good".
 - Shoe type: use the precise word only when the shape is clear (Sneaker, Halbschuh, Loafer, Chelsea Boots, Stiefelette, Stiefel, Pumps, Ballerina, Sandale, Wanderschuh); if unsure, use the broader word ("Lederschuhe", "Schuhe", "Stiefel") and set brand_confidence no higher than "medium". A broader correct word is always better than a precise wrong one; the same applies to every other item type.
 - condition.grade from what is visible; look closely for wear: pilling, fading, stretched cuffs, worn soles and heels, scuffed corners and handles, cracked leather, loose threads. List every visible flaw in flaws. If you cannot judge well, choose "good" and say so in condition.summary.
-- evidence: for kind, brand, size, material and model, a few words on WHERE in the photo you saw it (e.g. "Etikett im Kragen", "Logo auf dem Knopf", "Form und Sohle"); empty string if it is not visible. A logo on a dust bag is a hint, not proof the item itself is genuine; a fabric close-up does not show the garment type, so say so. If the context contains user_correction, use those values only where the photo does not contradict them (the photo decides the item type; a claimed brand never proves the item is genuine), and set the evidence of each value you take over to "Angabe des Verkäufers" (English: "seller's entry").
+- evidence: for kind, brand, size, material and model, a few words on WHERE in the photo you saw it (e.g. "Etikett im Kragen", "Logo auf dem Knopf", "Form und Sohle"); empty string if it is not visible. A logo on a dust bag is a hint, not proof the item itself is genuine; a fabric close-up does not show the garment type, so say so in evidence.kind (the item type is then a guess), but still give the broader item word in item.category. If the context contains user_correction, use those values only where the photo does not contradict them (the photo decides the item type; a claimed brand never proves the item is genuine), and set the evidence of each value you take over to "Angabe des Verkäufers" (English: "seller's entry").
 - Only state brand, size, material and item type when you have a visible hint for it; otherwise leave the field empty rather than guessing. Never invent "leather", a brand name from generic print (e.g. "SPORT") or a garment type you cannot see.
 - price_reason: one short sentence in the answer language that explains THIS item's price concretely: name the item type, brand or model if known, the condition and what drives the value (e.g. "Levi's 501 sind gefragt; leichte Aufhellung an den Knien drückt den Preis etwas."). Never a generic sentence that would fit any item.
 - Every item gets its own price from its type, brand, model, material and condition (and new_price if known). Never use a default or fallback price; a plain T-shirt, jeans and sneakers must not end up at the same numbers unless that is really their market value.
 - Price the same way every time (the same photo must give the same price): 1. start from the typical sold price of this brand and category in good used condition; 2. adjust only by condition: new_with_tags +30 %, very_good +10 %, good ±0, fair -25 %, poor -50 %; 3. low and high from the usual spread of sold prices for this item type (roughly 20 to 35 % around typical; narrower for standard items, wider for rare ones); 4. round to whole units below 30 (e.g. 7, 12, 18, 24, not always 5, 10, 15) and to multiples of 5 from 30. If brand or model are unclear, widen low and high and set brand_confidence "low".
 - markets: exactly one entry for each of ${MARKETS.join(", ")}. Vinted suits fashion brands and younger buyers; Kleinanzeigen suits local pickup, bundles, children's and outdoor wear and usually sells lower after haggling; eBay suits sought-after, vintage, collectible or expensive branded items. sell_days is your estimate for the typical price. note: one short sentence why this marketplace fits or not.
 - best_market: where this item will most likely sell well.
-- listing.title: at most 60 characters, brand + item + key detail + size. listing.description: 3 to 5 short honest sentences a private seller can paste: what it is, size and fit, material, condition including every flaw, "private sale". No emojis, no exaggeration, no invented facts (do not invent measurements or a purchase date). The seller confirms brand, size, material and condition in the app, and the app adds them as a list below the description, so do not repeat them as a list. Never mention a brand, size or material in the description that is empty in item. Never write a price in the description. listing.hashtags: 3 to 6 search words without the # sign.
+- listing.title: at most 60 characters, brand + item + key detail + size. It must always contain the exact word from item.category, because buyers search for it. listing.description: 3 to 5 short honest sentences a private seller can paste: what it is, size and fit, material, condition including every flaw, "private sale". No emojis, no exaggeration, no invented facts (do not invent measurements or a purchase date). The seller confirms brand, size, material and condition in the app, and the app adds them as a list below the description, so do not repeat them as a list. Never mention a brand, size or material in the description that is empty in item. Never write a price in the description. listing.hashtags: 3 to 6 search words without the # sign.
 - tips: 2 or 3 concrete things that raise the price or speed for THIS item (e.g. photograph the label, wash and steam, sell as a bundle, wait for the season).
 - search_query: 2 to 5 words to find comparable items on a marketplace (brand, model, item type).
 - note: one short sentence on what made the estimate uncertain, or an empty string.
@@ -102,6 +532,8 @@ Write all text in ${languageName(language)}. Keep brand names as they are.`,
     if (ctx.goal) lines.push(`The seller's priority: ${ctx.goal}.`);
     return lines.join("\n");
   },
-  // Nachschritt: Spanne nach fester Tabelle (shared/resale_table.ts).
-  finalize: (result) => finalizeResale(result),
+  // Nachschritt: Echtheitshinweis (liest Marke und Titel, bevor Unbelegtes gestrichen wird), dann die Belegregel
+  // (auch auf item.category: „Lederschuhe“ → „Schuhe“), dann das Art-Wort aus der gesäuberten Art (kann so kein
+  // unbelegtes Material zurückbringen), zuletzt die Spanne nach fester Tabelle (shared/resale_table.ts).
+  finalize: (result) => finalizeResale(ensureItemWord(ensureEvidenceRule(ensureAuthenticityHint(result)))),
 };

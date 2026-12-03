@@ -1121,12 +1121,8 @@ struct LogQuickTab: View {
         NutrientPrefs.kcal(protein: protein ?? 0, carbs: carbs ?? 0, fat: fat ?? 0, alcohol: tracksAlcohol ? (alcohol ?? 0) : 0)
     }
 
-    private let presets: [(String, Double, Double)] = [
-        (T("quick.preset.shake"), 600, 35),
-        (T("quick.preset.milk"), 130, 7),
-        (T("quick.preset.nuts"), 180, 6),
-        (T("quick.preset.pbtoast"), 290, 11)
-    ]
+    /// Häufige Extras: kcal und Eiweiß aus `Resources/Ingredients.json` (USDA, Messlatte Nr. 38), siehe `QuickPresets`.
+    private let presets: [(String, Double, Double)] = QuickPresets.all
 
     var body: some View {
         Form {

@@ -305,7 +305,7 @@
 "week.tab.shopping" = "Einkauf";
 "week.intro" = "Wähle oben einen Tag. Die Portionen passen zu deinem Tagesziel; heute kannst du ein Gericht mit einem Tipp eintragen.";
 "week.log" = "Heute eintragen";
-"week.source" = "feste GainPlate-Liste, übliche Nährwerte (BLS/USDA), Portionen auf dein Tagesziel umgerechnet";
+"week.source" = "feste GainPlate-Liste, Nährwerte aus den Zutaten nach USDA FoodData Central, Portionen auf dein Tagesziel umgerechnet";
 "week.shopping.intro" = "Alles für die ganze Woche, Mengen zusammengerechnet. Abhaken bleibt auf diesem iPhone.";
 "week.shopping.footer" = "Mengen auf 50 g aufgerundet. Öl, Gewürze und Getränke hast du vielleicht schon.";
 "week.share" = "Einkaufsliste teilen";
@@ -785,7 +785,7 @@
 "sources.own.title" = "Eigene Zahlen";
 "sources.own.body" = "Trägst du selbst eine Kalorienzahl ein, gilt sie als von dir bestätigt und erscheint ohne „ca.“. Eigene Gerichte rechnet GainPlate aus Packungswerten und deinen Mengen, ohne KI.";
 "sources.week.title" = "Wochenplan";
-"sources.week.body" = "Die Gerichte stammen aus einer festen GainPlate-Liste. Die Nährwerte sind übliche Durchschnittswerte aus dem Bundeslebensmittelschlüssel (BLS) und der USDA-Datenbank, gerundet. Die Portionen werden auf dein Tagesziel umgerechnet.";
+"sources.week.body" = "Die Gerichte stammen aus einer festen GainPlate-Liste. Die Nährwerte sind aus den Zutaten-Mengen mit Durchschnittswerten der USDA-Datenbank (FoodData Central) gerechnet, gerundet. Die Portionen werden auf dein Tagesziel umgerechnet.";
 "sources.goal.title" = "Tagesziel (kcal)";
 "sources.goal.body" = "Grundumsatz nach der Mifflin-St-Jeor-Formel (Gewicht, Größe, Alter, Geschlecht), mal Aktivitätsfaktor 1,35 bis 1,85 (plus 0,05 ab 4 Trainingstagen pro Woche), plus ein Überschuss je Ziel: 300 kcal (Muskeln), 375 kcal (beides) oder 450 kcal (Gewicht). Geplant sind damit 0,25 bis 0,4 kg pro Woche. Das Zielgewicht plant GainPlate höchstens bis BMI 27.";
 "sources.protein.title" = "Eiweiß, Fett, Kohlenhydrate";
@@ -885,7 +885,7 @@
 "dish.omelette" = "Käse-Omelett mit Brot";
 "dish.pizzabread" = "Pizzabrot mit Schinken und Käse";
 "dish.chickenwrap" = "Hähnchen-Wraps mit Joghurtsoße";
-"dish.gnocchitomato" = "Gnocchi mit Tomatensoße und Mozzarella";
+"dish.gnocchitomato" = "Bratkartoffeln mit Tomatensoße und Mozzarella";
 "dish.ricepan" = "Reispfanne mit Hack und Paprika";
 "dish.bananabutter" = "Banane mit Erdnussbutter";
 "dish.trailmix" = "Nüsse mit Rosinen";
@@ -1064,7 +1064,7 @@
 "step.chickenwrap.2" = "Öl in einer Pfanne erhitzen und das Hähnchen 6–8 Minuten braten, bis es durch ist.";
 "step.chickenwrap.3" = "Joghurt mit Salz und etwas Knoblauch verrühren.";
 "step.chickenwrap.4" = "Wraps kurz erwärmen, mit Soße, Hähnchen und Käse füllen und einrollen.";
-"step.gnocchitomato.1" = "Öl in einer Pfanne erhitzen und die Gnocchi 5–6 Minuten goldbraun braten.";
+"step.gnocchitomato.1" = "Kartoffeln in dünne Scheiben schneiden und in Öl in einer Pfanne 15–20 Minuten goldbraun braten.";
 "step.gnocchitomato.2" = "Tomatensoße dazugeben und kurz aufkochen.";
 "step.gnocchitomato.3" = "Mozzarella zerzupfen und darauf verteilen.";
 "step.gnocchitomato.4" = "Deckel auflegen und 2–3 Minuten warten, bis der Mozzarella schmilzt.";
@@ -3298,9 +3298,9 @@
 "step.tofuscramble.2" = "Öl in einer Pfanne erhitzen und die Kartoffeln mit der Paprika 8 Minuten braten.";
 "step.tofuscramble.3" = "Tofu mit der Gabel zerdrücken, dazugeben und 4 Minuten mitbraten, mit Salz, Pfeffer und etwas Kurkuma würzen.";
 "step.tofuscramble.4" = "Spinat unterheben, bis er zusammenfällt.";
-"dish.soyyoghurtbowl" = "Soja-Joghurt mit Hirseflocken, Beeren und Nüssen";
-"step.soyyoghurtbowl.1" = "Soja-Joghurt in eine Schale geben.";
-"step.soyyoghurtbowl.2" = "Hirseflocken, Beeren und Rosinen darauf verteilen.";
+"dish.soyyoghurtbowl" = "Hirseflocken mit Sojadrink, Beeren und Nüssen";
+"step.soyyoghurtbowl.1" = "Hirseflocken in eine Schale geben und mit dem Sojadrink übergießen.";
+"step.soyyoghurtbowl.2" = "Beeren und Rosinen darauf verteilen.";
 "step.soyyoghurtbowl.3" = "Nüsse grob hacken und darüberstreuen.";
 "dish.ricepuddingsoy" = "Milchreis mit Sojadrink und Beeren";
 "step.ricepuddingsoy.1" = "Milchreis mit dem Sojadrink aufkochen.";
@@ -3353,9 +3353,9 @@
 "step.hummusveg.1" = "Möhren und Paprika in Streifen schneiden.";
 "step.hummusveg.2" = "Hummus in eine Schale geben.";
 "step.hummusveg.3" = "Gemüse und Reiswaffeln zum Dippen dazulegen.";
-"dish.berrysoyyoghurt" = "Soja-Joghurt mit Beeren und Hirseflocken";
-"step.berrysoyyoghurt.1" = "Soja-Joghurt mit der Marmelade verrühren.";
-"step.berrysoyyoghurt.2" = "Beeren und Hirseflocken darübergeben.";
+"dish.berrysoyyoghurt" = "Hirseflocken mit Sojadrink und Beeren";
+"step.berrysoyyoghurt.1" = "Hirseflocken mit dem Sojadrink übergießen und kurz quellen lassen.";
+"step.berrysoyyoghurt.2" = "Beeren und Marmelade darübergeben.";
 "step.berrysoyyoghurt.3" = "Sofort essen oder abgedeckt kühl stellen.";
 "dish.bananaricecakes" = "Reiswaffeln mit Erdnussbutter und Banane";
 "step.bananaricecakes.1" = "Reiswaffeln mit Erdnussbutter bestreichen.";
@@ -3490,10 +3490,10 @@
 "step.leanwrap.1" = "Hähnchen in Streifen schneiden und in einer beschichteten Pfanne braten, bis es innen durch ist.";
 "step.leanwrap.2" = "Paprika und Tomaten in Streifen schneiden, Skyr mit Salz und Kräutern verrühren.";
 "step.leanwrap.3" = "Alles auf den Wrap geben und einrollen.";
-"dish.leansoyoat" = "Sojajoghurt mit Beeren und Hafer";
-"step.leansoyoat.1" = "Sojajoghurt in eine Schale geben.";
+"dish.leansoyoat" = "Haferflocken mit Sojadrink und Beeren";
+"step.leansoyoat.1" = "Haferflocken in eine Schale geben und mit dem Sojadrink übergießen.";
 "step.leansoyoat.2" = "Beeren darauf verteilen (TK-Beeren vorher kurz antauen lassen).";
-"step.leansoyoat.3" = "Haferflocken darüberstreuen.";
+"step.leansoyoat.3" = "Kurz quellen lassen und umrühren.";
 
 /* Alle drei Ziele (3.12.2026) */
 "all1.weekly.raised" = "Darum hat GainPlate dein Tagesziel um %1$@ kcal auf %2$@ kcal angehoben.";
@@ -3504,7 +3504,7 @@
 "light.skyr" = "Skyr natur (150 g)";
 "light.quark" = "Magerquark mit Beeren";
 "light.cottage" = "Hüttenkäse (200 g)";
-"light.eggs" = "Zwei gekochte Eier";
+"light.eggs" = "Gekochte Eier (120 g)";
 "light.tuna" = "Thunfisch mit Gurke";
 "light.chicken" = "Hähnchenbrust-Aufschnitt mit Gurke";
 "light.edamame" = "Edamame (150 g)";
@@ -3524,7 +3524,7 @@
 "p1.grams.reset" = "Wie geschätzt";
 "p1.grams.a11y" = "Menge von %@ ändern, jetzt %@ g";
 "p1.unit.title" = "Haushaltsmaße";
-"p1.unit.footer" = "Näherungen: 1 EL etwa 15 g, 1 TL etwa 5 g, 1 Tasse etwa 240 ml, 1 Glas etwa 200 ml (1 ml zählt wie 1 g). Wiegen ist genauer. Eingetragen wird die Grammzahl. Gedrückt halten heftet eine Einheit an.";
+"p1.unit.footer" = "Näherungen: 1 EL etwa 15 g, 1 TL etwa 5 g, 1 Tasse etwa 237 ml, 1 Glas etwa 200 ml (1 ml zählt wie 1 g). Wiegen ist genauer. Eingetragen wird die Grammzahl. Gedrückt halten heftet eine Einheit an.";
 "p1.unit.count" = "Anzahl";
 "p1.unit.pieceWeight" = "1 Stück wiegt";
 "p1.unit.pieceMissing" = "Trag ein, wie viel ein Stück wiegt. Die App merkt es sich für dieses Lebensmittel.";
@@ -3756,7 +3756,7 @@
 "step.leanskyrshake.3" = "Fein pürieren und gleich trinken.";
 "dish.leansoyshake" = "Soja-Bananen-Shake mit Hafer";
 "step.leansoyshake.1" = "Banane in Stücke brechen.";
-"step.leansoyshake.2" = "Mit Sojadrink, Soja-Joghurt und Haferflocken in den Mixer geben.";
+"step.leansoyshake.2" = "Mit Sojadrink und Haferflocken in den Mixer geben.";
 "step.leansoyshake.3" = "Fein pürieren und gleich trinken.";
 "dish.leaneggsbread" = "Zwei gekochte Eier mit Brot und Gemüse";
 "step.leaneggsbread.1" = "Eier 8 bis 10 Minuten kochen und abschrecken.";
@@ -3766,11 +3766,11 @@
 "step.leantunabread.1" = "Thunfisch abtropfen lassen und mit dem Joghurt, Salz, Pfeffer und etwas Zitrone verrühren.";
 "step.leantunabread.2" = "Auf das Brot streichen.";
 "step.leantunabread.3" = "Gurke und Tomaten in Scheiben schneiden und dazu essen.";
-"dish.leanchickpeasnack" = "Geröstete Kichererbsen mit Gemüsesticks und Soja-Dip";
+"dish.leanchickpeasnack" = "Geröstete Kichererbsen mit Gemüsesticks und Tofu-Dip";
 "step.leanchickpeasnack.1" = "Kichererbsen abtropfen lassen, trocken tupfen und mit Paprikapulver und Salz würzen.";
 "step.leanchickpeasnack.2" = "Bei 200 °C etwa 25 Minuten im Ofen rösten, bis sie knusprig sind.";
 "step.leanchickpeasnack.3" = "Möhren und Gurke in Sticks schneiden.";
-"step.leanchickpeasnack.4" = "Soja-Joghurt mit Salz und Kräutern verrühren und alles zusammen servieren.";
+"step.leanchickpeasnack.4" = "Tofu mit etwas Wasser, Salz und Kräutern fein pürieren und alles zusammen servieren.";
 "dish.leanbeansalad" = "Bohnensalat mit Paprika, dazu Brot";
 "step.leanbeansalad.1" = "Bohnen abtropfen lassen und abspülen.";
 "step.leanbeansalad.2" = "Paprika, Tomaten und Zwiebel fein würfeln und mit den Bohnen mischen.";
@@ -4147,3 +4147,6 @@
 "p9.program.healthIntro" = "Dein Tagesziel kann bis zu 10 Prozent unter deinem geschätzten Verbrauch liegen. Weiter darunter wäre Abnehmen, dafür zuerst eine kurze Frage.";
 "p9.program.released" = "Liegt dein Tagesziel mehr als 10 Prozent unter deinem geschätzten Verbrauch, gelten dieselben Grenzen wie beim Abnehmen.";
 /* Paket P9 Ende */
+/* Paket USDA Anfang (neue Texte nur zwischen diesen Zeilen) */
+"usda.p2.sourceLine" = "Quelle: %@";
+/* Paket USDA Ende */

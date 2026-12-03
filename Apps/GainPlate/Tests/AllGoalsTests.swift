@@ -325,7 +325,11 @@ final class AllGoalsTests: XCTestCase {
         }
         XCTAssertTrue(FillUpFood.budgetRanked(remainingKcal: 60).isEmpty)
         let plant = FillUpFood.budgetRanked(remainingKcal: 300, excluding: [.dairy, .eggs, .fish, .meat])
-        XCTAssertEqual(Set(plant.map(\.id)), ["light.edamame", "light.soyyoghurt"])
+        // „light.soyyoghurt“ ist entfallen (keine USDA-Werte für Sojajoghurt, Messlatte Nr. 38).
+        XCTAssertEqual(Set(plant.map(\.id)), ["light.edamame"])
+        XCTAssertNil(FillUpFood.find("light.soyyoghurt"))
+        // Alle sieben leichten Ideen kommen mit Werten aus Ingredients.json (keine fehlt still).
+        XCTAssertEqual(FillUpFood.light.map(\.id), FillUpFood.lightIDs.map { $0.id })
         XCTAssertNotNil(FillUpFood.find("light.tuna"))
         XCTAssertNotNil(FillUpFood.find("shake"))
         let ideas = TodayIdeas.pick(own: [], list: FillUpFood.budgetRanked(remainingKcal: 200), remainingKcal: 200,

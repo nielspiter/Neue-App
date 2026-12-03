@@ -31,12 +31,15 @@ struct ResaleAnalysis: Codable, Equatable {
     var priceSource: String? = nil
     /// Bekannte Modellreihe, nur mit Fundstelle im Foto (evidence.model). Hebt den Preis nicht, dient der Suche nach Vergleichsverkäufen.
     var knownModel: String? = nil
+    /// Gruppe des Teils aus der Preistabelle (z. B. "jacket_coat"); dient nur dem Vorschlag der Paketgröße. `nil` = ältere Antwort.
+    var itemGroup: String? = nil
 
     enum CodingKeys: String, CodingKey {
         case isFashionItem = "is_fashion_item", item, brandConfidence = "brand_confidence", condition, price, markets
         case bestMarket = "best_market", listing, tips, searchQuery = "search_query", note
         case brandClues = "brand_clues", materialBasis = "material_basis", tagsAttached = "tags_attached", closeUp = "close_up"
         case luxurySuspected = "luxury_suspected", newPrice = "new_price", notable, askingPriceSeen = "asking_price_seen", priceReason = "price_reason", evidence, priceSource = "price_source", knownModel = "known_model"
+        case itemGroup = "item_group"
     }
 
     /// Echtheit prüfen lassen, bevor verkauft wird.
@@ -116,7 +119,10 @@ enum SaleStage: Int, CaseIterable, Comparable {
 
 /// Herkunft des Inseratspreises.
 enum PriceOrigin: String {
-    case own, orientation, lastSale
+    /// own: eingetippt; orientation: alt, ungeprüft übernommen (nur Altbestand/Belegbild, bleibt offen);
+    /// chosen: Mitte der Orientierung bewusst mit einem Tipp als eigenen Preis gesetzt (Astra 4, E5);
+    /// lastSale: wie ein eigener Verkauf; none: bewusst ohne Preis weiter (Teil hängt nicht in „zu prüfen“).
+    case own, orientation, chosen, lastSale, none
 
     /// Ein aus der Orientierung übernommener Preis ist nicht bestätigt.
     var isConfirmed: Bool { self != .orientation }
@@ -131,7 +137,12 @@ final class ClosetItem {
     var title: String = ""
     var brand: String = ""
     var analysisData: Data?
+    /// Das Originalfoto des Teils. Es bleibt immer gespeichert, auch wenn ein freigestelltes Bild dazukommt (W-A9).
     @Attribute(.externalStorage) var photo: Data?
+    /// Freigestelltes Bild aus dem Fotostudio: nur zusätzlich, nie anstelle des Originals.
+    @Attribute(.externalStorage) var studioPhoto: Data?
+    /// Der Verkäufer hat das freigestellte Bild für die Übergabe gewählt. Standard: das Original.
+    var useStudioPhoto: Bool = false
     var stageRaw: Int = 0
     var strategyRaw: String = "fair"
     /// Preis, zu dem das Teil inseriert wird.
@@ -147,9 +158,17 @@ final class ClosetItem {
     var shippedAt: Date?
     /// Zeitpunkt, an dem das vom Verkäufer bestätigte Inserat zum ersten Mal kopiert wurde (Pilot-Messung, nur lokal).
     var listingReadyAt: Date?
+    /// Paketgröße, die der Verkäufer gewählt hat (`ParcelSize`); leer = noch nicht gewählt.
+    var parcelSize: String = ""
+    /// „Versand inklusive“: Der Verkäufer trägt das Porto (nur Kleinanzeigen und eBay).
+    var shippingIncluded: Bool = false
+    /// Angaben, die der Verkäufer am Teil bestätigt hat (Kennungen wie "kind", "material"), mit Komma getrennt.
+    /// Nur damit darf eine unsichere Angabe (Material, Marke) im Titel und in der Stapelzeile stehen (Astra 4, E2).
+    var confirmedFactsRaw: String = ""
 
     init(analysis: ResaleAnalysis, photo: Data?, strategy: PriceStrategy) {
-        self.title = analysis.item.title
+        // Belegregel: Schon der gespeicherte Name nennt kein unbelegtes Material und keine unbelegte Marke.
+        self.title = Selling.safeTitle(analysis)
         self.brand = analysis.item.brand
         self.analysisData = try? JSONEncoder().encode(analysis)
         self.photo = photo
@@ -170,4 +189,15 @@ final class ClosetItem {
         get { PriceStrategy(rawValue: strategyRaw) ?? .fair }
         set { strategyRaw = newValue.rawValue }
     }
+
+    var confirmedFacts: Set<String> {
+        get { Set(confirmedFactsRaw.split(separator: ",").map(String.init)) }
+        set { confirmedFactsRaw = newValue.sorted().joined(separator: ",") }
+    }
+
+    /// Foto für die Übergabe: das Original, außer der Verkäufer hat das freigestellte Bild gewählt (und es gibt eines).
+    var handoverPhoto: Data? { useStudioPhoto ? (studioPhoto ?? photo) : photo }
+
+    /// Herkunft des Inseratspreises; leer (ältere Teile) zählt als eingetippt.
+    var origin: PriceOrigin { PriceOrigin(rawValue: priceOrigin) ?? .own }
 }
