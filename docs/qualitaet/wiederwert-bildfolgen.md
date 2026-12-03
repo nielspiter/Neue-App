@@ -112,3 +112,6 @@ Preis, Verkauf und Angebot).
 - Stimmen die Zahlen der Folge c (83 vorher, 109 nachher) und der Folge a (Summe um 30 € höher)?
 - Zeigt 13c vier Einträge mit dem neuen oben?
 - Bleiben die bisherigen Bilder 3-… bis 8-… gleich (kein Rest aus einer Folge)?
+
+## Stand 3.12. abends
+Bau mit Nach-dem-Teilen-Karte und Schließen-Nachfrage grün (CI 47174234725). Gezielter Fotolauf der Aufgaben-Zeilen 10–14 angestoßen.
