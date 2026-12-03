@@ -196,6 +196,8 @@ struct AppDataScreen: View {
         storedKeys += [DepthSetting.storageKey, DepthTestLog.modeKey, EstimateFeedback.storageKey]
         // Eigene Uhrzeiten und Pause der Erinnerungen.
         storedKeys += ReminderTimes.allKeys + [AppetiteTimes.storageKey, FoodDislikes.storageKey]
+        // Paket P8: Grundlagen gesehen, Health-Angebot nach dem Fragebogen gezeigt.
+        storedKeys += P8Start.allKeys
         DepthTestLog.clear()
         RestoreNotice.clear()
         storedKeys.forEach { UserDefaults.standard.removeObject(forKey: $0) }

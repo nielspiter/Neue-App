@@ -6,6 +6,10 @@ enum HelpCenter {
     /// Ein Artikel. Texte liegen in den Übersetzungen (`help3.<id>.title` / `.body`).
     enum Article: String, CaseIterable, Identifiable {
         case map, range, question, logging, diary, weekly, expenditure, protection, data, subscription, shortcuts
+        // Paket P8 (Nr. 46): weitere Artikel für alle drei Ziele; Texte und Sichtbarkeit in `HelpArticlesP8.swift`.
+        case energy, protein, macros, weightTrend, weighing, goalGain, goalMaintain, goalLose, loseSafety, appetite
+        case training, programStyles, weekBudget, barcode, ownFoods, weekPlan, health, reminders, backup, missedDays
+        case eatingOut
 
         var id: String { rawValue }
 
@@ -22,6 +26,7 @@ enum HelpCenter {
             case .data: return "lock.shield"
             case .subscription: return "creditcard"
             case .shortcuts: return "hand.tap"
+            default: return P8Help.symbol(self)
             }
         }
 
@@ -38,6 +43,7 @@ enum HelpCenter {
             case .data: return T("help3.data.title")
             case .subscription: return T("help3.subscription.title")
             case .shortcuts: return T("help3.shortcuts.title")
+            default: return P8Help.title(self)
             }
         }
 
@@ -54,6 +60,7 @@ enum HelpCenter {
             case .data: return T("help3.data.body")
             case .subscription: return T("help3.subscription.body")
             case .shortcuts: return T("help3.shortcuts.body")
+            default: return P8Help.body(self)
             }
         }
 
@@ -71,6 +78,7 @@ enum HelpCenter {
             case .data: return T("help3.data.where")
             case .subscription: return T("help3.subscription.where")
             case .shortcuts: return T("help3.shortcuts.where")
+            default: return P8Help.whereToFind(self)
             }
         }
     }
