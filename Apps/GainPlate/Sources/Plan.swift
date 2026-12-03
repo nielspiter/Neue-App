@@ -264,7 +264,7 @@ final class PlanStore {
         var next: GainPlan? = GoalModes.leavingDefineIfProtected(loaded)
         if let restored = next {
             let checked = TargetWeightGuard.validated(restored, currentKg: currentKg)
-            if let reason = checked.reason { SafetyNotice.save(reason) }
+            if let reason = checked.reason { SafetyNotice.note(reason) }
             next = checked.plan
         }
         plan = next
