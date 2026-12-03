@@ -34,19 +34,22 @@ public struct OnboardingFlow: View {
 
     public var body: some View {
         VStack(spacing: 0) {
-            header
+            // Auf dem iPad bleibt alles in einer lesbaren Spalte in der Mitte.
+            header.readableWidth()
             if blockedByAge, let minimumAge {
                 AgeBlockedView(minimumAge: minimumAge) {
                     withAnimation { blockedByAge = false }
                 }
+                .readableWidth()
             } else if let question = current {
                 QuestionPage(question: question, answers: $answers, onAutoAdvance: { next(from: question.id) })
+                    .readableWidth()
                     .id(question.id)
                     .transition(.asymmetric(
                         insertion: .move(edge: forward ? .trailing : .leading).combined(with: .opacity),
                         removal: .move(edge: forward ? .leading : .trailing).combined(with: .opacity)
                     ))
-                footer(for: question)
+                footer(for: question).readableWidth()
             }
         }
         .screenBackground()
@@ -539,7 +542,8 @@ struct ShowcaseContent: View {
     /// Zeilen und kleiner Satz auf üblichen iPhones ohne Scrollen über dem Weiter-Knopf Platz haben.
     private var imageHeight: CGFloat {
         let share: CGFloat = lines.count > 2 ? 0.18 : 0.22
-        return min(220, max(130, UIScreen.main.bounds.height * share))
+        // Fensterhöhe statt Bildschirmhöhe: stimmt auch in Split View auf dem iPad.
+        return min(220, max(130, ReadableLayout.windowHeight * share))
     }
 
     var body: some View {

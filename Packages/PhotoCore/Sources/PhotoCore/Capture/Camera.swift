@@ -24,6 +24,37 @@ final class CameraModel: NSObject, ObservableObject, AVCapturePhotoCaptureDelega
     private var zoomAtGestureStart: CGFloat = 1
     /// Nur vor dem ersten `start()` von außen setzen.
     var wantsFront = false
+
+    // Drehung (nur iPad): Auf dem iPhone laufen die Apps im Hochformat, dort bleibt alles wie bisher. Auf dem iPad
+    // folgen Vorschau und Foto der Lage des Geräts, sonst stünden sie im Querformat seitlich.
+    private let followsRotation = UITraitCollection.current.userInterfaceIdiom == .pad
+    private weak var previewLayer: AVCaptureVideoPreviewLayer?
+    private var rotation: AVCaptureDevice.RotationCoordinator?
+    private var rotationObservation: NSKeyValueObservation?
+
+    /// Die Vorschau meldet ihre Ebene an (Hauptfaden), damit die Drehung zur Anzeige passt.
+    func attach(previewLayer layer: AVCaptureVideoPreviewLayer) {
+        previewLayer = layer
+        guard followsRotation else { return }
+        queue.async { [weak self] in self?.updateRotation() }
+    }
+
+    /// Nach dem Einrichten und nach jedem Kamerawechsel aufrufen (Kamera-Warteschlange).
+    private func updateRotation() {
+        guard followsRotation, let device else { return }
+        DispatchQueue.main.async { [weak self] in
+            guard let self, let layer = self.previewLayer else { return }
+            let coordinator = AVCaptureDevice.RotationCoordinator(device: device, previewLayer: layer)
+            self.rotation = coordinator
+            self.rotationObservation = coordinator.observe(\.videoRotationAngleForHorizonLevelPreview, options: [.initial, .new]) { [weak layer] coordinator, _ in
+                let angle = coordinator.videoRotationAngleForHorizonLevelPreview
+                DispatchQueue.main.async {
+                    guard let connection = layer?.connection, connection.isVideoRotationAngleSupported(angle) else { return }
+                    connection.videoRotationAngle = angle
+                }
+            }
+        }
+    }
     /// Entfernung mitmessen (LiDAR hinten, TrueDepth vorn), wenn das Gerät es kann. Nur vor dem ersten `start()` setzen.
     var wantsDepth = false
 
@@ -91,6 +122,7 @@ final class CameraModel: NSObject, ObservableObject, AVCapturePhotoCaptureDelega
                 self.session.commitConfiguration()
                 self.device = device
                 self.configured = true
+                self.updateRotation()
                 let front = device.position == .front
                 DispatchQueue.main.async { self.isFront = front }
             }
@@ -119,6 +151,7 @@ final class CameraModel: NSObject, ObservableObject, AVCapturePhotoCaptureDelega
             }
             self.updateDepthDelivery()
             self.session.commitConfiguration()
+            self.updateRotation()
             self.zoomAtGestureStart = 1
             self.wantsFront = self.device?.position == .front
             let front = self.wantsFront
@@ -182,6 +215,11 @@ final class CameraModel: NSObject, ObservableObject, AVCapturePhotoCaptureDelega
             } else {
                 self.captureDepthSource = nil
             }
+            // iPad: Das Foto steht aufrecht, egal wie das Gerät gehalten wird.
+            if self.followsRotation, let angle = self.rotation?.videoRotationAngleForHorizonLevelCapture,
+               let connection = self.output.connection(with: .video), connection.isVideoRotationAngleSupported(angle) {
+                connection.videoRotationAngle = angle
+            }
             self.output.capturePhoto(with: settings, delegate: self)
         }
     }
@@ -201,6 +239,8 @@ final class CameraModel: NSObject, ObservableObject, AVCapturePhotoCaptureDelega
 /// Live-Bild der Kamera.
 struct CameraPreview: UIViewRepresentable {
     let session: AVCaptureSession
+    /// Meldet die Vorschau-Ebene, damit die Kamera sie auf dem iPad mitdrehen kann.
+    var onLayer: (AVCaptureVideoPreviewLayer) -> Void = { _ in }
     /// Tippen zum Scharfstellen: Punkt im Kamerabild (0...1).
     var onFocus: (CGPoint) -> Void = { _ in }
 
@@ -210,6 +250,7 @@ struct CameraPreview: UIViewRepresentable {
         let view = PreviewView()
         view.previewLayer.session = session
         view.previewLayer.videoGravity = .resizeAspectFill
+        onLayer(view.previewLayer)
         view.addGestureRecognizer(UITapGestureRecognizer(target: context.coordinator, action: #selector(Coordinator.tapped(_:))))
         return view
     }
