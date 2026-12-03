@@ -186,17 +186,23 @@ enum ScreenshotSupport {
         }
         let today: Date = calendar.startOfDay(for: .now)
         let end: Date = calendar.date(byAdding: .day, value: 1, to: today) ?? .now
-        let old = (try? context.fetch(FetchDescriptor<Meal>(predicate: #Predicate<Meal> { $0.date >= today && $0.date < end }))) ?? []
+        // Die letzten vier Wochen und heute neu: frühere Tage etwa im Ziel (sonst stünde der Hinweis „sehr wenig“ da).
+        let from: Date = calendar.date(byAdding: .day, value: -27, to: today) ?? today
+        let old = (try? context.fetch(FetchDescriptor<Meal>(predicate: #Predicate<Meal> { $0.date >= from && $0.date < end }))) ?? []
         old.forEach { context.delete($0) }
-        let share: Double = situation == "over" ? 1.2 : situation == "under" ? 0.55 : 0.97
-        let total: Double = plan.kcalTarget * share
         let parts: [(Int, String, Double, Double)] = [
-            (8, "Haferflocken mit Beeren", 0.25, 18), (13, "Hähnchen mit Reis und Gemüse", 0.4, 45),
-            (19, "Linsensuppe mit Brot", 0.35, 28)
+            (8, "Haferflocken mit Beeren", 0.25, 30), (13, "Hähnchen mit Reis und Gemüse", 0.4, 55),
+            (19, "Linsensuppe mit Brot", 0.35, 40)
         ]
-        for part in parts {
-            let date: Date = calendar.date(bySettingHour: part.0, minute: 10, second: 0, of: today) ?? today
-            context.insert(Meal(date: date, name: part.1, kcal: (total * part.2 / 10).rounded() * 10, protein: part.3))
+        for offset in 0...27 {
+            guard let day = calendar.date(byAdding: .day, value: -offset, to: today) else { continue }
+            let share: Double = offset > 0 ? [0.96, 1.03, 0.99, 0.94, 1.05, 0.98, 1.0][(offset - 1) % 7]
+                : situation == "over" ? 1.2 : situation == "under" ? 0.55 : 0.97
+            let total: Double = plan.kcalTarget * share
+            for part in parts {
+                let date: Date = calendar.date(bySettingHour: part.0, minute: 10, second: 0, of: day) ?? day
+                context.insert(Meal(date: date, name: part.1, kcal: (total * part.2 / 10).rounded() * 10, protein: part.3))
+            }
         }
         try? context.save()
     }

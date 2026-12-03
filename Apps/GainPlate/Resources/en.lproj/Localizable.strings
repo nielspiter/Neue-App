@@ -2006,10 +2006,10 @@
 "g27.move.purpose" = "Puts the selected entries on another day. Values and source stay; they count on the new day. Day totals stay on their day.";
 "g27.move.day" = "To this day";
 "g27.move.timeHint" = "Eaten food never lands in the future. Plan later days ahead in the diary.";
-"g29.title" = "Build, maintain, define";
+"g29.title" = "Phase and lock";
 "g29.row" = "Keep building, hold your weight or define briefly, and whether the check-in may change your targets.";
 "g29.purpose" = "Choose whether you keep building, hold your weight or define for a short time, and whether the weekly check-in may change your targets.";
-"g29.phase.title" = "Build, maintain or define";
+"g29.phase.title" = "Your phase";
 "g29.phase.now.gain" = "Now: building, with a surplus for your pace.";
 "g29.phase.now.maintain" = "Now: maintaining. Your targets sit at your estimated expenditure, no surplus.";
 "g29.phase.preview" = "Daily target";
@@ -3418,3 +3418,15 @@
 "all1.under.help" = "Help and support";
 "all1.dash.full" = "Daily target used";
 "all1.dash.likelyFull" = "About used";
+
+/* Alle drei Ziele (3.12.2026) */
+"all1.phase.maintain" = "Maintain · week %d";
+"all1.phase.define" = "Define · week %d";
+"all1.phase.lose" = "Losing · week %d";
+
+/* Alle drei Ziele (3.12.2026) */
+"all1.head.paceValue.lose" = "−%@ kg/week";
+"all1.head.paceValue.hold" = "±0 kg/week";
+"all1.plan.path.lose" = "Your chosen pace: about %@ kg less per week";
+"all1.plan.subtitle.lose" = "If your weight drops as planned, you would be at %1$@ kg around %2$@. This is a calculation, not a promise: bodies don't follow plans.";
+"all1.plan.subtitle.hold" = "Your goal: hold about %@ kg. Your daily target sits at your estimated expenditure.";

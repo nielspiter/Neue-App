@@ -2006,10 +2006,10 @@
 "g27.move.purpose" = "Legt die ausgewählten Einträge auf einen anderen Tag. Werte und Herkunft bleiben; gezählt wird danach am neuen Tag. Tagessummen bleiben an ihrem Tag.";
 "g27.move.day" = "Auf diesen Tag";
 "g27.move.timeHint" = "Gegessenes landet nie in der Zukunft. Spätere Tage planst du im Tagebuch vor.";
-"g29.title" = "Aufbauen, halten, definieren";
+"g29.title" = "Phase und Sperre";
 "g29.row" = "Weiter aufbauen, Gewicht halten oder kurz definieren, und ob der Abgleich deine Ziele ändern darf.";
 "g29.purpose" = "Hier legst du fest, ob du weiter aufbaust, dein Gewicht hältst oder für kurze Zeit definierst, und ob der Wochen-Abgleich deine Ziele ändern darf.";
-"g29.phase.title" = "Aufbauen, halten oder definieren";
+"g29.phase.title" = "Deine Phase";
 "g29.phase.now.gain" = "Gerade: aufbauen, mit Überschuss für dein Tempo.";
 "g29.phase.now.maintain" = "Gerade: halten. Deine Ziele liegen beim geschätzten Verbrauch, ohne Überschuss.";
 "g29.phase.preview" = "Tagesziel";
@@ -3418,3 +3418,15 @@
 "all1.under.help" = "Hilfe und Unterstützung";
 "all1.dash.full" = "Tagesziel ausgeschöpft";
 "all1.dash.likelyFull" = "Etwa ausgeschöpft";
+
+/* Alle drei Ziele (3.12.2026) */
+"all1.phase.maintain" = "Halten · Woche %d";
+"all1.phase.define" = "Definieren · Woche %d";
+"all1.phase.lose" = "Abnehmen · Woche %d";
+
+/* Alle drei Ziele (3.12.2026) */
+"all1.head.paceValue.lose" = "−%@ kg/Woche";
+"all1.head.paceValue.hold" = "±0 kg/Woche";
+"all1.plan.path.lose" = "Dein gewähltes Tempo: etwa %@ kg weniger pro Woche";
+"all1.plan.subtitle.lose" = "Wenn dein Gewicht so sinkt wie geplant, wärst du etwa im %2$@ bei %1$@ kg. Das ist eine Rechnung, keine Zusage: Körper halten sich nicht an Pläne.";
+"all1.plan.subtitle.hold" = "Dein Ziel: etwa %@ kg halten. Dein Tagesziel liegt bei deinem geschätzten Verbrauch.";
