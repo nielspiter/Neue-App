@@ -4099,7 +4099,7 @@
 "p9.weekly.protectedFalling" = "Dein Gewicht sinkt gerade deutlich. Bitte besprich das bald mit deiner Ärztin, deinem Arzt oder deinem Behandlungsteam.";
 "p9.notice.title" = "Schutzregel angewendet";
 "p9.notice.underBMI" = "Dein Zielgewicht lag unter einem BMI von 18,5. GainPlate hat es auf die niedrigste gesunde Grenze für deine Größe gesetzt.";
-"p9.notice.belowCurrent" = "Wegen deiner Angaben beim Start liegt dein Zielgewicht nicht unter deinem aktuellen Gewicht. GainPlate hat es darum angepasst.";
+"p9.notice.belowCurrent" = "GainPlate hat dein Zielgewicht geändert. Der Grund: Wegen deiner Angaben beim Start liegt dein Zielgewicht nie unter deinem aktuellen Gewicht.";
 "p9.notice.defineEnded" = "Dein Gewichtstrend liegt unter einem BMI von 18,5. Darum ist das Definieren beendet, und dein Plan ist wieder beim Aufbau, ohne Minus beim Essen.";
 "p9.notice.lowBMI" = "Dein Gewichtstrend liegt unter einem BMI von 17,5. GainPlate schlägt darum keine neuen Ziele mehr vor. Bitte besprich Änderungen mit deiner Ärztin oder deinem Arzt.";
 "p9.notice.change" = "Ziel und Tagesziel kannst du jederzeit im Plan ansehen.";
@@ -4112,4 +4112,6 @@
 "p9.notice.handEnded" = "Dein Gewichtstrend liegt unter einem BMI von 18,5. Darum liegt dein selbst gesetztes Tagesziel jetzt wieder bei deinem geschätzten Verbrauch, ohne Minus. Bei Fragen sprich mit deiner Ärztin oder deinem Arzt.";
 "p9.notice.handNotAllowed" = "Dein selbst gesetztes Tagesziel lag unter deinem geschätzten Verbrauch. Unter einem BMI von 20 setzt GainPlate kein Minus beim Essen, darum liegt es jetzt bei deinem Verbrauch.";
 "p9.notice.handCapped" = "Dein selbst gesetztes Tagesziel lag weiter unter deinem geschätzten Verbrauch, als GainPlate beim Abnehmen erlaubt. Darum hat GainPlate es auf diese Grenze angehoben.";
+"p9.notice.handProtected" = "Dein selbst gesetztes Tagesziel lag unter deinem geschätzten Verbrauch. Wegen deiner Angaben beim Start liegt es jetzt bei deinem Verbrauch. Besprich Änderungen bitte mit deiner Ärztin, deinem Arzt oder deinem Behandlungsteam.";
+"p9.notice.handHealth" = "Dein selbst gesetztes Tagesziel lag unter deinem geschätzten Verbrauch. Das gilt wie Abnehmen, und dafür fehlt die kurze Gesundheitsfrage, oder deine Antwort oder dein Alter lassen es nicht zu. Darum liegt es jetzt bei deinem Verbrauch.";
 /* Paket P9 Ende */

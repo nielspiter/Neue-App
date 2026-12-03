@@ -4099,7 +4099,7 @@
 "p9.weekly.protectedFalling" = "Your weight is going down noticeably right now. Please talk about this soon with your doctor or your care team.";
 "p9.notice.title" = "Safety rule applied";
 "p9.notice.underBMI" = "Your goal weight was below a BMI of 18.5. GainPlate has set it to the lowest healthy limit for your height.";
-"p9.notice.belowCurrent" = "Because of what you told us at the start, your goal weight does not go below your current weight. GainPlate has adjusted it.";
+"p9.notice.belowCurrent" = "GainPlate has changed your goal weight. The reason: because of what you told us at the start, your goal weight never goes below your current weight.";
 "p9.notice.defineEnded" = "Your weight trend is below a BMI of 18.5. That's why defining has ended, and your plan is back to building, without eating below your needs.";
 "p9.notice.lowBMI" = "Your weight trend is below a BMI of 17.5. GainPlate therefore no longer suggests new targets. Please discuss changes with your doctor.";
 "p9.notice.change" = "You can view your goal and daily target in Plan at any time.";
@@ -4112,4 +4112,6 @@
 "p9.notice.handEnded" = "Your weight trend is below a BMI of 18.5. That's why the daily target you set yourself is now back at your estimated expenditure, without eating below it. If you have questions, talk to your doctor.";
 "p9.notice.handNotAllowed" = "The daily target you set yourself was below your estimated expenditure. Below a BMI of 20, GainPlate does not set a target below your needs, so it is now at your expenditure.";
 "p9.notice.handCapped" = "The daily target you set yourself was further below your estimated expenditure than GainPlate allows when losing weight. That's why GainPlate has raised it to that limit.";
+"p9.notice.handProtected" = "The daily target you set yourself was below your estimated expenditure. Because of what you told us at the start, it is now at your expenditure. Please discuss changes with your doctor or your care team.";
+"p9.notice.handHealth" = "The daily target you set yourself was below your estimated expenditure. That counts as losing weight, and for that the short health question is missing, or your answer or your age does not allow it. That is why it is now at your expenditure.";
 /* Paket P9 Ende */
