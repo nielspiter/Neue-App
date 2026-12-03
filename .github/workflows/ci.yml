@@ -74,10 +74,26 @@ jobs:
           if xcodebuild -list 2>/dev/null | grep -q "PhotoCore-Package"; then SCHEME=PhotoCore-Package; fi
           xcodebuild test -scheme "$SCHEME" -destination "id=$SIM" -skipPackagePluginValidation | tail -n 80
 
+  vorrang:
+    name: Vorrang GainPlate abwarten
+    needs: list-apps
+    # Nur für Läufe ohne GainPlate (z. B. Wiederwert-Zweig): warten, bis auf rszyxa nichts mehr wartet oder läuft.
+    if: needs.list-apps.outputs.apps != '[]' && !contains(needs.list-apps.outputs.apps, 'GainPlate') && github.ref_name != 'claude/project-thread-rszyxa'
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/warte_auf_vorrang.sh
+
   apps:
     name: App bauen
-    needs: list-apps
-    if: needs.list-apps.outputs.apps != '[]' && !(vars.MAC_BAUER == 'an' && github.event_name == 'push' && contains(github.event.head_commit.message, '[mac]'))
+    needs: [list-apps, vorrang]
+    if: always() && needs.list-apps.result == 'success' && needs.vorrang.result != 'failure' && needs.vorrang.result != 'cancelled' && needs.list-apps.outputs.apps != '[]' && !(vars.MAC_BAUER == 'an' && github.event_name == 'push' && contains(github.event.head_commit.message, '[mac]'))
     runs-on: macos-26
     permissions:
       contents: write
