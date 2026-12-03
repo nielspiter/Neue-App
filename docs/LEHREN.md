@@ -77,3 +77,4 @@ Apples Prüfung und aus den ersten echten Nutzern.
 - (2.12.) Fragen, die nach einer Abgabe entstehen, nie in den abgegebenen Durchlauf nachschieben. Sie kommen in einen neuen, kurzen Durchlauf, sonst sieht der Inhaber sie nicht.
 - (2.12.) Eine Messung zählt nur über den Weg, den die App später nimmt. Ein Modell über einen Vermittler zu messen und dann direkt beim Anbieter zu nutzen, braucht einen eigenen Lauf.
 - (2.12.) Vor jedem Modell-Test erst EIN Aufruf je Modell und die Kosten daraus hochrechnen; Nachdenk-Token begrenzen. Ein Modell, das je Foto mehr als 1 Cent kostet, fliegt sofort raus, statt den ganzen Satz zu laufen.
+- (3.12.) Eine leere Antwort eines Modells kostet trotzdem, wenn es die Ausgabe fürs Nachdenken verbraucht. Leere Antworten nie wiederholen, Grund und abgerechnete Kosten protokollieren, und Kosten nie als „nahe 0“ melden, solange sie nicht abgelesen sind.

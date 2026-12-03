@@ -537,3 +537,10 @@ Eigene Antworten: Aufwand späterer Änderungen an Symbol, Name, Store-Bildern; 
 
 - Auftrag des Inhabers (3.12. 08:14 UTC), Strang „GainPlate-Ausrichtung gegen Cal AI prüfen“. Astra, nur Text: 0,29 $. Dieselbe Frage an Kimi und Ergo (Lauf 47065526188, höchstens 0,17 $). Kostenliste: etwa 7,40 € von 15 €.
 - Auswertung und Empfehlung schreibt der Ausrichtungs-Strang; übernommen und verworfen wird hier nachgetragen.
+
+### 3.12. 08:50 UTC · Kosten-Korrektur Mitleser (Ergo, Kimi)
+
+- Befund des Test-Strangs: Leere Antworten waren nicht kostenlos. Ergo verbraucht die ganze erlaubte Ausgabe fürs Nachdenken und liefert keinen Text (Ende „length“). Ungezählte Kosten, hochgerechnet und nicht nachgeprüft: etwa 1,0 $ (Ergo 2.12. sechs Versuche etwa 0,55 $, Lauf 47065526188 etwa 0,48 $).
+- Lauf 47068859059: Kimi 0,08 $ mit vollständiger Antwort zur Ausrichtung, Ergo 0,088 $ leer.
+- Kostenliste neu: etwa 8,35 € von 15 €. Vom OpenRouter-Guthaben (5 $) sind etwa 3,5 $ verbraucht, Rest etwa 1,5 $.
+- Folge: Ergo wird bis zur Modell-Prüfung am 15.12. nicht mehr aufgerufen. Dort nur ein einziger Aufruf mit kleiner Ausgabe-Grenze. Das Skript zählt leere Antworten jetzt mit und wiederholt sie nicht (3eas0q ca895451).
