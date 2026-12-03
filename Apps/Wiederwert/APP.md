@@ -9,40 +9,117 @@ Kleinanzeigen, eBay).
 |---|---|
 | Bundle-ID | `com.nielspiter.wiederwert` |
 | Proxy-ID | `resale` (`proxy/src/recipes/resale.ts`) |
-| Abos | `wiederwert.premium.yearly` (Vorschlag 29,99 €, 7 Tage gratis), `wiederwert.premium.monthly` (6,99 €) |
-| Gratis | 3 erfasste Teile |
+| Abos | `wiederwert.premium.yearly` (30,99 €, 7 Tage gratis), `wiederwert.premium.monthly` (4,99 €). Einzige Preisquelle: `STORE.md`, Abschnitt „Abo-Angaben“ (Annahme bis zur Bestätigung in App Store Connect). Die App zeigt Preis, Testzeit und ersten Abbuchungstag immer aus dem geladenen Apple-Angebot; die Beispielpreise in `Recipe.swift` erscheinen nur auf Bildschirmfotos aus dem Simulator |
+| Gratis | 3 erfasste Teile ohne Abo (kein Ablaufdatum); getrennt davon 7 Testtage beim Jahresabo, nur für neue Abonnenten |
+| Faire Obergrenze | Vorläufig, Fragebogen 7.12. (`Sources/FairCap.swift`, eine Stelle): Abo bis zu 25 KI-Auswertungen am Tag und 150 im Monat, Testwoche bis zu 10 am Tag und 30 insgesamt. Hinweis „Heute noch …“ erst ab 20 (Test ab 8). Gezählt nur auf dem iPhone (UserDefaults `wiederwert.cap.*`), nur gelungene Auswertungen inklusive Neubewertung und Angebots-Prüfung; Fehlschläge, abgelehnte Fotos und Beispiel-Ergebnisse nicht (W-14). An der Grenze keine Kamera, sondern ein Satz mit nächstem Schritt; Stapel, Fahrplan, Teilen, Export bleiben. Die 3 Gratis-Teile zählt weiter der Kern |
 | Aufbau | Menü klassisch, Fragebogen mit Zähler und mittig, direkt zur Kamera, Bezahlseite „Spotlight“, Analyse mit Ringen, Hochformat-Rahmen, Fahrplan als Stufen |
 | Farben | Violett `#5B3DF5`, Pink `#E0457B` |
 
 ## Eigener Nutzen
 - Bis zu drei Fotos: Teil, Etikett, Mängel.
-- Marke, Zustand und eine grobe Preis-Orientierung (ehrlich gekennzeichnet: im Test lag nur jedes zweite bis zehnte Teil in der Spanne).
+- Marke, Zustand und eine grobe Preis-Orientierung (ehrlich gekennzeichnet: „Nur grobe Orientierung. Vergleichsverkäufe können deutlich abweichen.“; im Profil abschaltbar, eigene Preise und Verkäufe bleiben dabei unverändert).
 - Hauptknopf „Verkaufte Artikel ansehen“: eBay-Suche nach verkauften Artikeln, gefüllt nur mit belegten Angaben. Danach eigener Preis (eintippen, „Orientierung nehmen“ oder „Wie letzter Verkauf“).
 - Geprüftes Inserat: nur belegte Angaben, abhaken, kopieren oder mit einem Knopf an die Plattform übergeben; „Dir bleiben“ nach Gebühren.
-- Stapel für mehrere Teile nacheinander, Angebotsprüfung mit eigenem Vergleichspreis.
-- Verkaufs-Fahrplan je Teil wie eine Paketverfolgung: Preis festlegen, einstellen, verkaufen, verschicken.
-- Einnahmen-Übersicht mit Sparziel; eigene Verkäufe („geschätzt → erzielt“) werden zum eigenen Richtwert.
+- Versandkosten nach Paketgröße: Die App schlägt aus der Art des Teils eine Größe vor, der Verkäufer wählt. Auf Vinted zahlt der Käufer (Erlös unverändert, die Größe steht im Inserat); bei Kleinanzeigen und eBay zahlt der Käufer das Porto zusätzlich oder, bei „Versand inklusive“, geht es vom Erlös ab. Die Rechnung nennt Paket, Quelle und Stand.
+- Stapel als Arbeitsliste: Kopfzeile „2 Teile brauchen dich“ öffnet das erste offene Teil, je Zeile genau eine nächste Aufgabe (Angaben prüfen, Preis festlegen, Übergeben, „Preis bei Vinted ergänzen“, Online stellen, Verkauf eintragen, Verschicken). Summe „Bestätigte Inseratspreise“: nur Preise, die der Verkäufer selbst gesetzt hat. Nach der Übergabe: „Nächstes offenes Teil“ und „Weiter fotografieren“.
+- Übergabe je Plattform am Teil: Teilen-Knopf, dazu einzeln „Titel kopieren“, „Text kopieren“, „Foto sichern“, „Vinted öffnen“ (Name der Plattform). „Ist online“ setzt nur der Verkäufer. „Inserat ohne Preis teilen“ (im Stapel „Ohne Preis für … teilen“) ist eine eigene Wahl; so ein Teil geht nicht zurück unter „Angaben prüfen“, sondern steht im Zustand „In Wiederwert fertig, Preis bei der Plattform ergänzen“ (siehe unten). Die Preisanzeige im Profil auszuschalten löscht keinen Preis.
+- Eine Belegregel für jede Ausgabe (`Selling.safeTitle`, `safeKind`, `safeBrand`, `safeDescription`, `safeHashtags`): Name des Teils, Stapelzeile, eBay-Suchbegriff, Tabelle (CSV) und alle Plattformtexte nennen kein Material, keine Marke und keine Größe ohne Beleg oder Bestätigung des Verkäufers. Beispiel: Schuhe mit belegter Ledersohle heißen „Braune Schuhe“, nicht „Lederschuhe“. Mängel bleiben in Vorschau, Bestätigungszeile und Tabelle.
+- Stapel für mehrere Teile nacheinander, Angebotsprüfung mit eigenem Vergleichspreis (ohne Vergleichspreis kein Urteil und kein Vorschlag, nur auf Wunsch ein „Verhandlungsbeispiel“).
+- Verkaufs-Fahrplan je Teil wie eine Paketverfolgung: Preis festlegen, einstellen, verkaufen, verschicken. Seit 3.12. (nicht gebaut): Preis festlegen und Teilen haben nur noch einen Platz, das Teil im Stapel; der Fahrplan zeigt in den ersten beiden Schritten einen Verweis dorthin („Am Teil festlegen“, „Am Teil teilen“) und übernimmt ab „online“ (Preis senken, Verkauf eintragen, Versand). Karte: `docs/qualitaet/wiederwert-navigationskarte.md`.
+- Einnahmen-Übersicht mit Sparziel; eigene Verkäufe („Für 28 € verkauft“, darunter klein die alte Orientierung) werden zum eigenen Richtwert.
+
+## Zustand „In Wiederwert fertig, bei der Plattform ergänzen“ (W-13)
+
+Fehlt im übergebenen Inserat eine Pflichtangabe der Plattform, nennt Wiederwert sie und erfindet sie nicht (`Selling.platformGaps`, `PlatformGap`, `StackTask.completeAtPlatform`).
+
+| Frage | Regel |
+| --- | --- |
+| Welche Angaben? | Preis (alle drei Plattformen); Größe bei Kleidung und Schuhen (Vinted und eBay; bei Kleinanzeigen freiwillig). Annahme Stand 11/2026, im Gerätetest unten gegenprüfen (`ListingPlatform.requiredFields`) |
+| Wann fehlt der Preis? | Wenn keiner im Inserat steht: bewusst ohne Preis übergeben (`PriceOrigin.none`) oder Preisanzeige im Profil aus |
+| Wann fehlt die Größe? | Wenn das Teil eine braucht (Gruppe der Auswertung: Kleidung, Schuhe, Kindersachen; nicht Taschen, Kleines, Sonstiges) und sie weder belegt noch vom Verkäufer bestätigt ist. Dann steht sie auch nicht im Text |
+| Wo steht das Teil? | Nach der Übergabe in einem eigenen Abschnitt „In Wiederwert fertig, bei der Plattform ergänzen“, vor „Inserat fertig“. Nicht unter „Angaben prüfen“ |
+| Was steht in der Zeile? | Die Aufgabe mit Namen: „Preis bei Vinted ergänzen“, „Größe bei eBay ergänzen“, „Preis und Größe bei Vinted ergänzen“. Keine Zahl |
+| Zählt die Übergabe als vollständig? | Nein (`Selling.handoverComplete`). Das Teil zählt bei „… brauchen dich“ mit, nicht in der Zahl „Inserat fertig“, und bleibt orange (Messlatte Nr. 37) |
+| Wann ist es online? | Nur wenn der Verkäufer „Ja, ist online“ antippt. Die App setzt das nie selbst |
+
+## Gescheiterte Auswertung (W-14)
+
+| Fall | Was der Nutzer sieht | Gratis-Teil | Im Stapel |
+| --- | --- | --- | --- |
+| Kein Netz, Dienst antwortet nicht, Guthaben leer, Auswertung pausiert | Fehlerseite des Kerns: Grund, „Es wurde nichts abgelegt und kein Gratis-Teil gezählt.“, Knopf „Noch einmal“ (dasselbe Foto), „Neues Foto machen“ | nicht gezählt | nichts |
+| Antwort nicht lesbar | wie oben | nicht gezählt | nichts |
+| Antwort kam, aber ohne brauchbares Inserat (kein Name, kein Text) | „Die Auswertung war unvollständig“ mit demselben Satz, „Neues Foto machen“ | nicht gezählt | nichts |
+| Kein verkaufbares Teil auf dem Foto | „Das konnten wir nicht bewerten“ | nicht gezählt | nichts |
+| Beispiel-Ergebnis (Auswertung nicht eingerichtet) | Ergebnis mit dem Beispiel-Hinweis des Kerns | nicht gezählt | nur wenn der Nutzer selbst ablegt |
+
+Gezählt wird im Kern erst nach einer brauchbaren Antwort (`ScanFlowView`, `countsAsScan`, `recordSuccessfulScan`); die App liefert die Regel dazu (`Selling.countsAsFreeItem`, `Selling.scanVerdict`, Test `HandoverTests`). Ein Teil entsteht nur auf der Ergebnisseite, und die gibt es ohne brauchbares Ergebnis nicht.
+
+## Gerätetest Übergabe (W-12, füllt der Inhaber am echten iPhone aus)
+
+So geht der Test: Für jede Plattform zwei verschiedene Teile direkt nacheinander übergeben (erst Teil 1 ganz, dann Teil 2), jeweils über „Inserat für … teilen“ (bis 3.12.2026 „An … übergeben“; der Tipp öffnet das Teilen-Menü des iPhones) und, falls etwas fehlt, über „Titel kopieren“, „Text kopieren“, „Foto sichern“. Danach im Entwurf der Plattform nachsehen und je Feld eines eintragen:
+
+- **richtig** = richtig angekommen, ohne Nacharbeit
+- **Hand** = von Hand eingefügt (kopiert und dort eingesetzt, oder Foto aus der Mediathek gewählt)
+- **offen** = nicht angekommen oder noch nicht geprüft
+
+Wichtig bei Teil 2: In keinem Feld darf etwas von Teil 1 stehen. Steht dort etwas vom ersten Teil, in der Spalte „Rest vom vorigen Teil?“ „ja“ eintragen und das Feld nennen; das ist ein Sperrfehler.
+
+| Plattform | Teil | Foto | Titel | Beschreibung | Preis | Rest vom vorigen Teil? | Datum, iOS, App-Stand |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Vinted | 1 | | | | | (entfällt) | |
+| Vinted | 2 | | | | | | |
+| Kleinanzeigen | 1 | | | | | (entfällt) | |
+| Kleinanzeigen | 2 | | | | | | |
+| eBay | 1 | | | | | (entfällt) | |
+| eBay | 2 | | | | | | |
+
+Zusätzlich je Plattform ankreuzen (für W-13): Verlangt die Plattform vor dem Veröffentlichen einen Preis? Vinted ☐ ja ☐ nein · Kleinanzeigen ☐ ja ☐ nein · eBay ☐ ja ☐ nein. Verlangt sie bei Kleidung eine Größe? Vinted ☐ ja ☐ nein · Kleinanzeigen ☐ ja ☐ nein · eBay ☐ ja ☐ nein.
+
+Noch ein Handgriff für die Zwischenablage: Bei Teil 1 „Titel kopieren“ antippen, zurück in den Stapel, Teil 2 öffnen, nichts kopieren, zur Plattform wechseln und dort „Einfügen“ versuchen. Erwartet: Es wird nichts eingefügt (nicht der Titel von Teil 1). Ergebnis: ☐ nichts eingefügt ☐ Titel von Teil 1 eingefügt (Sperrfehler).
+
+Was die App dafür tut: Der Teilen-Inhalt und jeder kopierte Text werden bei jedem Tipp neu aus genau diesem Teil gebaut (`Selling.handoverPayload`, Test `HandoverTests`). Öffnet der Verkäufer ein anderes Teil oder wechselt die Plattform, verwirft die App eigene Textänderungen und einen offenen Teilen-Inhalt des vorigen Teils und leert die Zwischenablage, falls darin noch ihr eigener Text vom vorigen Teil liegt (`HandoverClipboard`). Beworben wird nur, was diese Tabelle trägt (`STORE.md`, Regeln).
 
 ## Besonderheiten
 - Hinweis in der App: unabhängig, nicht mit Vinted, Kleinanzeigen oder eBay verbunden. Preise sind grobe Orientierung, keine Vorhersage.
 - Gebühren der Marktplätze stehen im Kern (`Marketplaces`, Stand 11/2026) und müssen vor dem Start geprüft werden.
 - Kein Mindestalter über die App-Store-Einstufung hinaus.
 
+## Porto-Tabelle (Stand 11/2026, vor dem Start prüfen)
+
+Hinterlegt in `Sources/Shipping.swift` (`Postage`). Privatkunden, online frankiert, Versand innerhalb Deutschlands. Nachgeschlagen am 30.11.2026. In der App steht neben jedem Porto „Quelle: dhl.de, Stand 11/2026“.
+
+| Wahl in der App | Paket | Grenzen | Preis | Quelle |
+| --- | --- | --- | --- | --- |
+| Päckchen S | DHL Päckchen S | bis 2 kg, 35 × 25 × 10 cm, ohne Sendungsverfolgung | 4,19 € (ab 1.1.2027: 4,49 €, in der App nach Datum umgestellt) | dhl.de, Seite „Paket und Päckchen deutschlandweit versenden“; Änderung laut Pressemitteilung DHL Group vom 13.11.2026 |
+| Päckchen M | DHL Päckchen M | bis 2 kg, 60 × 30 × 15 cm, ohne Sendungsverfolgung | 5,19 € | dhl.de |
+| Paket bis 5 kg | DHL Paket 5 kg | bis 5 kg, 120 × 60 × 60 cm, mit Sendungsverfolgung | 7,69 € | dhl.de |
+| (nicht wählbar, nur in der Tabelle) | DHL Paket 2 kg | bis 2 kg, 60 × 30 × 15 cm, mit Sendungsverfolgung | 6,19 € | dhl.de |
+| Vergleich zu Päckchen S | Hermes S-Paket, Haustür | längste plus kürzeste Seite bis 50 cm | 5,79 € | onlinemarktplatz.de (Bericht über die Preisliste seit 2.3.2026); nicht auf myhermes.de gegengelesen, bitte prüfen |
+| Vergleich zu Päckchen M | Hermes M-Paket, Haustür | längste plus kürzeste Seite bis 80 cm | 6,99 € | wie oben, bitte prüfen |
+| Abholung | – | – | kein Porto | – |
+
+Gerechnet wird nur mit den DHL-Werten; Hermes steht als Vergleichszeile darunter. Ohne gewählte Größe rechnet die App mit keinem Porto. Die Paketgröße ist ein Vorschlag nach Art des Teils (Schuhe, Strick, Hosen: Päckchen M; Jacken, Stiefel: Paket; Oberteile, Kleines: Päckchen S) und gilt erst, wenn der Verkäufer sie übernimmt. Gespeichert je Teil (`ClosetItem.parcelSize`, `shippingIncluded`), nur auf dem iPhone.
+
 ## Offene Punkte
 - Keine Live-Daten der Marktplätze (Entscheidung des Inhabers 29.11.: Orientierung plus Weg zu echten Verkäufen, kein eBay-Datenzugang).
-- Store-Text (Untertitel, Beschreibung) liegt nicht im Repo; beim Einreichen auf dieselbe Aussage stellen: Inserat, Stapel, Übergabe, Einnahmen, Weg zu echten Verkaufspreisen, kein „Preis aus dem Foto“.
+- Store-Text, Store-Bilder, Hinweise für die Apple-Prüfung und die Abo-Prüfliste liegen in `STORE.md` (Entwurf, Stand 30.11.2026).
 - Weitere Länder (eigene Marktplätze je Land) folgen über `Marketplaces` im Kern.
 
 ## Wünsche an den Kern
-- Keine.
+- Begrüßung: eigene Beschriftung für den Knopf der ersten Seite (heute fest „Weiter“). Wiederwert möchte dort „Erstes Teil fotografieren“ (Astra 4, Nr. 8); heute steht das erst auf der letzten Fragebogen-Seite (`finishTitle`).
+- Profil: Gratis-Zeile als ein Satz mit Zahl (z. B. „Noch %d Teile gratis erfassen“). Heute stehen Text (`settings.freeLeft`, ohne Platzhalter) und Zahl getrennt; Wiederwert setzt „Teile noch gratis erfassen“ mit der Zahl rechts.
+- Bezahlseite: Satz „was der gewählte Tarif zusätzlich ermöglicht“ je Tarif und eine eigene Zeile für die Gratis-Teile direkt über den Tarifen (heute nur Unterzeile und Hinweis unter den Tarifen).
+- W-14: Die Seite „Foto passt nicht“ (`ScanRejection`) kennt nur „Neues Foto machen“. Für eine unvollständige Antwort wäre ein zweiter Knopf „Noch einmal“ mit demselben Foto richtig (wie auf der Fehlerseite).
+- W-14: Der Kern zählt ein Beispiel-Ergebnis (Auswertung nicht eingerichtet) wie eine echte Auswertung, wenn die App es nicht ausschließt. Wiederwert schließt es über `countsAsScan` aus; besser wäre die Regel im Kern.
+- Zustimmung: eigene vierte Zeile für einen getrennten Vorgang (bei Wiederwert die eBay-Suche). Heute steht sie als Hinweis (`consentNote`) unter den drei Punkten.
 
 ## Datenblatt (Messlatte 3.0, Punkt 4)
 
-Gespeichert wird nur auf dem iPhone. Zur Auswertung werden Foto und die folgenden Angaben übertragen. Stand: 2026-11-28, Code-Stand Zweig `claude/project-thread-e4wcma`. Am gebauten Stand geprüft durch den Abfang-Test `Tests/DataSheetTests.swift` (Muster GainPlate): Jede Anfrage wird im Simulator abgefangen und Feld für Feld mit dieser Tabelle verglichen (Teil-Auswertung mit 3 Fotos, Angebot prüfen, Fragebogen-Angaben, Suchbegriff für verkaufte Artikel).
+Wortlaut in App, Store-Text und Datenschutzseite (B-3): „Dein Bestand wird nur auf dem iPhone gespeichert.“ Bestand heißt: Teile, Inserate, eigene Preise, Verkäufe, Prüfungen. Das gilt nicht pauschal für alles: Zur Auswertung gehen Fotos und die folgenden Angaben über den Vermittler an OpenAI. Getrennt davon die eBay-Suche: Nur beim Tipp auf „Verkaufte Artikel ansehen“ geht ein Suchbegriff an eBay. Vor der ersten Auswertung zeigt die Zustimmungs-Seite genau das (eigene Wortlaute in `Recipe.swift`, `texts:` und `consentNote`; Schlüssel `core.consent.*`, `consent.note.ebay`, `core.settings.privacy.*`). Bei „Nicht jetzt“ wird nichts gesendet (der Kern schließt den Ablauf und sperrt den Versand); Stapel, Fahrplan und Einnahmen bleiben nutzbar. Der Satz der Begrüßung (`q.welcome.b3`) bleibt wörtlich. Stand: 2026-11-28, Code-Stand Zweig `claude/project-thread-e4wcma`. Am gebauten Stand geprüft durch den Abfang-Test `Tests/DataSheetTests.swift` (Muster GainPlate): Jede Anfrage wird im Simulator abgefangen und Feld für Feld mit dieser Tabelle verglichen (Teil-Auswertung mit 3 Fotos, Angebot prüfen, Fragebogen-Angaben, Suchbegriff für verkaufte Artikel).
 
 | Angabe | Wann | An wen | Wofür |
 | --- | --- | --- | --- |
-| Fotos (1 bis 4, als JPEG neu gespeichert, ohne Ortsangaben) | bei „Auswerten“, erst nach der Zustimmung | Vermittler (Cloudflare Worker, speichert nichts) → KI-Dienst (OpenAI) | Auswertung |
+| Fotos (in Wiederwert 1 bis 3: das Teil und bis zu zwei Zusatzfotos; der Kern lässt höchstens 4 zu; als JPEG neu gespeichert, ohne Ortsangaben) | bei „Auswerten“, erst nach der Zustimmung | Vermittler (Cloudflare Worker, speichert nichts) → KI-Dienst (OpenAI) | Auswertung |
 | Sprache und Land des iPhones (z. B. „de“, „DE“) | mit jeder Auswertung | Vermittler → KI-Dienst | Sprache der Antwort, Währung und Marktplätze |
 | Optionaler Text des Nutzers zum Foto | nur wenn eingetippt | Vermittler → KI-Dienst | Auswertung |
 | Korrekturen des Nutzers (`user_correction`) | nur bei „neu bewerten“ | Vermittler → KI-Dienst | neue Auswertung derselben Fotos |
@@ -55,6 +132,10 @@ Gespeichert wird nur auf dem iPhone. Zur Auswertung werden Foto und die folgende
 
 Nicht übertragen: Name, Konto, gespeicherte Teile/Inserate/Karten, Verkaufspreise, Kaufpreise, Standort.
 
+Nur auf dem iPhone, ohne Übertragung durch Wiederwert: die Zwischenablage (Titel und Text beim Kopieren; liegt beim iPhone, die Ziel-App liest sie erst beim Einfügen), das Teilen-Menü (der Nutzer wählt das Ziel selbst) und „Foto sichern“ (Mediathek des iPhones).
+
+
+Seit 30.11. (Einreich-Stand, W-A): Das Originalfoto eines Teils bleibt immer gespeichert (`ClosetItem.photo`); ein freigestelltes Bild kommt nur dazu (`studioPhoto`) und geht nur in die Übergabe, wenn der Verkäufer es wählt (`useStudioPhoto`, `handoverPhoto`). Beides liegt nur auf dem iPhone. Die Ladenhüter-Erinnerung ist eine Mitteilung des iPhones und wird nur gesetzt, wenn der Schalter „An Ladenhüter erinnern“ im Profil an ist (Standard: aus, `Selling.staleReminderKey`); ohne den Schalter fragt die App dafür auch nicht nach der Erlaubnis für Mitteilungen. „Privatverkauf“ steht in jedem Inseratstext: Fehlt der Hinweis in der Beschreibung, hängt die App ihn an (`Selling.withPrivateSale`, gemeinsamer Fall in `Tests/export-faelle.json`, Nachbau `proxy/test/export_text.ts`). Einstellpreis und Spielraum zum Handeln kommen nur aus dem eigenen Preis (`Selling.haggleFloor`, rund 10 % darunter); aus der groben Orientierung wird keine Untergrenze mehr gebildet. Zahlen aus der Orientierung stehen im Fahrplan nur mit „etwa“ und dem Zusatz „nur geschätzt“. Datenschutzseite `docs/wiederwert/privacy.html` folgt diesem Datenblatt (Stand 30.11.2026; den Verantwortlichen trägt der Inhaber ein).
 
 ## Familien-Bausteine (Wiederwert ist Champion der Familie mit Kartenwert, Fundwert, Habgut; Stand 28.11.)
 

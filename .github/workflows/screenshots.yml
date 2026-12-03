@@ -118,7 +118,7 @@ jobs:
   shots:
     name: Fotos
     needs: [plan, bauen]
-    if: needs.plan.outputs.apps != '[]'
+    if: always() && needs.bauen.result == 'success' && needs.plan.outputs.apps != '[]'
     runs-on: macos-26
     strategy:
       fail-fast: false
