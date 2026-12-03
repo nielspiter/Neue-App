@@ -463,7 +463,12 @@ def frage(text, bilder=()):
             # Nachdenken zählt bei OpenRouter in max_tokens mit, die Kostengrenze hält also auch so. Denkstufe wie
             # früher über reasoning.effort (Amazon Ergo lieferte am 2.12. mit reasoning.max_tokens und mit max_tokens
             # über 30.000 leere Antworten); höchstens 30.000 Token wie beim Astra-Weg.
-            daten["max_tokens"] = min(max_aus, 30000)
+            if modell.startswith("amazon/"):
+                # Ergo antwortete am 2.12. nur mit max_completion_tokens (Nachmittag), mit max_tokens dreimal leer.
+                daten.pop("max_tokens", None)
+                daten["max_completion_tokens"] = min(max_aus, 30000)
+            else:
+                daten["max_tokens"] = min(max_aus, 30000)
             url, schluessel = "https://openrouter.ai/api/v1/chat/completions", os.environ["OPENROUTER_API_KEY"]
         else:
             url, schluessel = "https://api.openai.com/v1/chat/completions", os.environ["OPENAI_API_KEY"]
