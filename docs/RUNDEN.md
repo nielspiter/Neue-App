@@ -551,3 +551,9 @@ Eigene Antworten: Aufwand späterer Änderungen an Symbol, Name, Store-Bildern; 
 - Gebaut (rszyxa 0818d96c): Halten wählbar, Abnehmen fertig, aber ausgeblendet. Prüfer-Urteil: einschalten ja, mit acht Auflagen; diese stehen als Pflichtpunkte G-A1 bis G-A8 in der Messlatte Nr. 42.
 - Fragebogen Durchlauf 5: Zeitpunkt für Abnehmen, Umfang bis zum Start, Länder, neuer Name (fünf neutrale Namen liegen vor), Rückmelde-Weg, Test-Link, Repo, Rechtsprüfung.
 - Offen von mir: Marktbericht und Funktionsvergleich für den allgemeinen Kalorienzähler neu, Soll-Konzept anpassen (nach der Analyse des Ausrichtungs-Strangs).
+
+### 3.12. 12:25 UTC · Runde
+
+- Zeit und Kosten zuerst: Bau 9 bis 14 Minuten, Bildschirmfotos getrennt 16 bis 17 Minuten, keine Wartezeiten. Kein Zeitfresser. Keine neuen bezahlten Läufe; Kostenliste etwa 8,35 € von 15 €.
+- Durchlauf 5 noch ohne Abgabe. Neue Test-Fassung ist seit 08:09 UTC bei TestFlight. Das Cal-AI-Video ist noch nicht im Drive, Runde 2 des Gegenlesens wartet darauf.
+- Auftrag der Schleife an den neuen Stand angepasst (drei Ziele, ein Messlauf mit dem Google-Modell, Ergo-Sperre bis 15.12.).
