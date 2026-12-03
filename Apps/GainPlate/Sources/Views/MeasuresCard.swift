@@ -127,6 +127,8 @@ struct MeasureDetailView: View {
                             }
                         }
                         .chartYScale(domain: .automatic(includesZero: false))
+                        // Paket P5 (Nr. 28): verschieben und zoomen.
+                        .chartZoomPan(start: points.first?.date ?? .now, end: points.last?.date ?? .now)
                         .frame(height: 180)
                         .padding(.vertical, 6)
                     } header: {

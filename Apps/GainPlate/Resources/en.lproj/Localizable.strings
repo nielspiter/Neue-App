@@ -3598,6 +3598,13 @@
 "p5.tiles.add" = "Add";
 "p5.tiles.add.footer" = "Pinned nutrients come from the nutrient overview.";
 "p5.tiles.showAllToggle" = "Always show all tiles";
+"p5.zoom.all" = "All";
+"p5.zoom.in" = "Zoom in";
+"p5.zoom.out" = "Zoom out";
+"p5.goalWeeks.title" = "Progress per week";
+"p5.goalWeeks.last" = "Week of %@: ≈ %@ %% of the way";
+"p5.goalWeeks.change" = "(%@ points vs. the week before)";
+"p5.goalWeeks.note" = "Each week shows the trend at the end of the week, measured against the way from start to goal. Weeks without a weigh-in have no bar.";
 /* Paket P5 Ende */
 /* Paket P6 Anfang (neue Texte nur zwischen diesen Zeilen) */
 /* Paket P6 Ende */

@@ -196,6 +196,71 @@ final class P5OverviewTests: XCTestCase {
         XCTAssertEqual(TodayTileRules.modes(for: .weight, hasTarget: true), [.eaten])
     }
 
+    // MARK: Nr. 27 Zielfortschritt je Woche
+
+    func testGoalWeeksOneBarPerWeekWithWeighIn() {
+        var p = plan(weight: "65", target: "75")
+        let monday = day(2026, 11, 2, 0)
+        p.startDate = monday
+        let trend: [(date: Date, kg: Double)] = [
+            (date: day(2026, 11, 3), kg: 66), (date: day(2026, 11, 6), kg: 67),   // Woche 1: letzte 67 → 20 %
+            (date: day(2026, 11, 19), kg: 68)                                       // Woche 3: 30 %, Woche 2 ohne Wiegung
+        ]
+        let weeks = GoalWeekly.points(plan: p, trend: trend, from: monday, now: day(2026, 11, 25), calendar: calendar)
+        XCTAssertEqual(weeks.count, 2, "Woche ohne Wiegung bekommt keinen Balken")
+        XCTAssertEqual(weeks[0].weekStart, monday)
+        XCTAssertEqual(weeks[0].progress, 0.2, accuracy: 0.001)
+        XCTAssertNil(weeks[0].change)
+        XCTAssertEqual(weeks[1].progress, 0.3, accuracy: 0.001)
+        XCTAssertEqual(weeks[1].change ?? 0, 0.1, accuracy: 0.001)
+
+        // Abnehmen: der Weg nach unten zählt genauso.
+        var lose = plan(goal: "lose", weight: "90", target: "80")
+        lose.startDate = monday
+        let down = GoalWeekly.points(plan: lose, trend: [(date: day(2026, 11, 4), kg: 88)], from: monday,
+                                     now: day(2026, 11, 8), calendar: calendar)
+        if lose.isLosing {
+            XCTAssertEqual(down.first?.progress ?? 0, 0.2, accuracy: 0.001)
+        }
+        // Halten: kein Weg, kein Diagramm.
+        var hold = p
+        hold.targetWeight = hold.startWeight
+        XCTAssertTrue(GoalWeekly.points(plan: hold, trend: trend, from: monday, now: day(2026, 11, 25), calendar: calendar).isEmpty)
+    }
+
+    // MARK: Nr. 28 Verschieben und Zoomen
+
+    func testChartZoomClampsAndPans() {
+        let start = day(2026, 1, 1, 0)
+        let end = day(2026, 12, 31, 0)
+        let all = ChartZoom(start: start, end: end)
+        XCTAssertFalse(all.isZoomed)
+        XCTAssertTrue(all.canZoom)
+        XCTAssertTrue(all.canZoomIn)
+        XCTAssertFalse(all.canZoomOut)
+
+        let half = all.zoomed(by: 2)
+        XCTAssertEqual(half.visible, all.total / 2, accuracy: 1)
+        XCTAssertTrue(half.isZoomed)
+        // Nie kleiner als eine Woche, nie größer als alles.
+        XCTAssertEqual(all.zoomed(by: 10_000).visible, ChartZoom.minLength, accuracy: 1)
+        XCTAssertEqual(half.zoomed(by: 0.01).visible, all.total, accuracy: 1)
+        XCTAssertEqual(all.zoomed(by: .nan), all)
+        // Verschieben bleibt im Zeitraum.
+        XCTAssertEqual(half.clampedLeading(day(2025, 6, 1)), start)
+        XCTAssertEqual(half.clampedLeading(end), end.addingTimeInterval(-half.visible))
+        XCTAssertEqual(half.newestLeading, end.addingTimeInterval(-half.visible))
+        let mid = start.addingTimeInterval(all.total / 2)
+        XCTAssertEqual(half.leading(centeredOn: mid).timeIntervalSince(start), all.total / 4, accuracy: 1)
+
+        // Kurzer Zeitraum (10 Tage): kein Zoomen.
+        let short = ChartZoom(start: start, end: start.addingTimeInterval(10 * 86_400))
+        XCTAssertFalse(short.canZoom)
+        XCTAssertFalse(short.canZoomIn)
+        // Vertauschte Grenzen werden sortiert.
+        XCTAssertEqual(ChartZoom(start: end, end: start).start, start)
+    }
+
     func testNutrientTileSaysUnknownNeverZero() {
         var input = TodayTileInput()
         input.nutrients["fiber"] = NutrientMath.total("fiber", entries: [NutrientEntry(date: .now, name: "Teller", kcal: 600)])

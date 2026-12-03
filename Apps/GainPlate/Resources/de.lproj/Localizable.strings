@@ -3598,6 +3598,13 @@
 "p5.tiles.add" = "Hinzufügen";
 "p5.tiles.add.footer" = "Angeheftete Nährstoffe kommen aus der Nährstoff-Übersicht.";
 "p5.tiles.showAllToggle" = "Immer alle Kacheln zeigen";
+"p5.zoom.all" = "Alles";
+"p5.zoom.in" = "Hineinzoomen";
+"p5.zoom.out" = "Herauszoomen";
+"p5.goalWeeks.title" = "Fortschritt je Woche";
+"p5.goalWeeks.last" = "Woche ab %@: ≈ %@ %% des Weges";
+"p5.goalWeeks.change" = "(%@ Punkte zur Woche davor)";
+"p5.goalWeeks.note" = "Je Woche der Trend am Ende der Woche, gemessen am Weg vom Start zum Ziel. Wochen ohne Wiegung haben keinen Balken.";
 /* Paket P5 Ende */
 /* Paket P6 Anfang (neue Texte nur zwischen diesen Zeilen) */
 /* Paket P6 Ende */
