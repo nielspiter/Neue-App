@@ -40,7 +40,17 @@ enum ExportPart: String, CaseIterable, Identifiable {
     case food, weight, expenditure, targets, bodyFat, measures, nutrients
     var id: String { rawValue }
 
-    var title: String { T("p5.export.part.\(rawValue)") }
+    var title: String {
+        switch self {
+        case .food: return T("p5.export.part.food")
+        case .weight: return T("p5.export.part.weight")
+        case .expenditure: return T("p5.export.part.expenditure")
+        case .targets: return T("p5.export.part.targets")
+        case .bodyFat: return T("p5.export.part.bodyFat")
+        case .measures: return T("p5.export.part.measures")
+        case .nutrients: return T("p5.export.part.nutrients")
+        }
+    }
 }
 
 /// Alles, was die komplette Tabelle braucht, ohne SwiftData-Abfragen (die Tests bauen es frei).
@@ -278,7 +288,7 @@ struct FullExportControls: View {
     enum Kind: String, CaseIterable, Identifiable {
         case daily, detailed
         var id: String { rawValue }
-        var title: String { T("p5.export.kind.\(rawValue)") }
+        var title: String { self == .daily ? T("p5.export.kind.daily") : T("p5.export.kind.detailed") }
     }
 
     @State private var from: Date = Calendar.current.date(byAdding: .day, value: -29, to: Calendar.current.startOfDay(for: .now)) ?? .now

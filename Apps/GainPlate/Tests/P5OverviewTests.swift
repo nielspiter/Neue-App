@@ -97,4 +97,110 @@ final class P5OverviewTests: XCTestCase {
         XCTAssertNotNil(after.protein)
         XCTAssertNil(FullExport.targets(on: day(2026, 11, 5), plan: nil, records: [], calendar: calendar).kcal)
     }
+
+    // MARK: Nr. 25, 26 Kacheln
+
+    func testTileConfigEncodesDecodesAndRepairs() {
+        var config = TodayTileConfig.standard
+        config.add(TodayTile(.nutrient, nutrientKey: "fiber", mode: .percent))
+        config.add(TodayTile(.water))
+        config.add(TodayTile(.water))                         // doppelt: nicht noch einmal
+        config.setMode(.percent, for: TodayTileKind.protein.rawValue)
+        config.move(fromOffsets: IndexSet(integer: 4), toOffset: 0) // Ballaststoffe nach vorn
+        config.showAll = true
+        let decoded = TodayTileConfig.decode(config.encoded)
+        XCTAssertEqual(decoded, config)
+        XCTAssertEqual(decoded.tiles.first?.id, "nutrient.fiber")
+        XCTAssertEqual(decoded.tiles.count, 6)
+        XCTAssertTrue(decoded.showAll)
+
+        // Leer oder kaputt: Standard. Unbekannte Arten, Doppelte und unpassende Anzeigen: bereinigt.
+        XCTAssertEqual(TodayTileConfig.decode(""), .standard)
+        XCTAssertEqual(TodayTileConfig.decode("{kaputt"), .standard)
+        let old = #"{"tiles":[{"kind":"fasting"},{"kind":"weight","mode":"percent"},{"kind":"kcal","mode":"remaining"},{"kind":"kcal"},{"kind":"nutrient"}]}"#
+        let repaired = TodayTileConfig.decode(old)
+        XCTAssertEqual(repaired.tiles.map(\.id), ["weight", "kcal"])
+        XCTAssertEqual(repaired.tiles.first?.mode, .eaten, "Gewicht kennt nur eine Anzeige")
+        XCTAssertEqual(repaired.tiles.last?.mode, .remaining)
+        XCTAssertFalse(repaired.showAll)
+        // Bewusst leer bleibt leer.
+        XCTAssertEqual(TodayTileConfig.decode(TodayTileConfig(tiles: []).encoded).tiles, [])
+    }
+
+    func testTileRemoveRestoreAndShowAll() {
+        var config = TodayTileConfig.standard
+        config.add(TodayTile(.water))
+        config.add(TodayTile(.insight))
+        XCTAssertEqual(config.shown(.normal).count, TodayTileConfig.collapsedCount)
+        XCTAssertEqual(config.hiddenCount(.normal), 2)
+        config.showAll = true
+        XCTAssertEqual(config.shown(.normal).count, 6)
+        XCTAssertEqual(config.hiddenCount(.normal), 0)
+
+        let tile = config.tiles[1]
+        config.remove(id: tile.id)
+        XCTAssertFalse(config.contains(tile))
+        config.restore(tile, at: 1)
+        XCTAssertEqual(config.tiles[1], tile)
+        XCTAssertEqual(config.addable(pinned: ["fiber", "iron"]).map(\.id),
+                       ["carbs", "fat", "bodyFat", "nutrient.fiber", "nutrient.iron"])
+    }
+
+    func testProtectionHidesBodyTilesAndAllNumbers() {
+        var config = TodayTileConfig(tiles: TodayTileKind.allCases.filter { $0 != .nutrient }.map { TodayTile($0) }, showAll: true)
+        config.add(TodayTile(.nutrient, nutrientKey: "fiber"))
+        let shown = config.shown(.protectionCase).map(\.kind)
+        XCTAssertEqual(shown, [.kcal, .protein, .carbs, .fat], "kein Gewicht, Körperfett, Schritte, Wasser, Einblick, Nährstoff")
+
+        var input = TodayTileInput()
+        input.totals = Nutrients(kcal: 1200, protein: 60, carbs: 100, fat: 40)
+        input.hasEntries = true
+        input.hasPlan = true
+        input.targets = DayTargets(kcal: 2800, protein: 140, carbs: 300, fat: 90)
+        for state in [GateState.protectionCase, GateState.fewNumbersOnly] {
+            for mode in TodayTileMode.allCases {
+                let c = TodayTileRules.content(TodayTile(.kcal, mode: mode), input: input, state: state)
+                XCTAssertEqual(c.value, "", "keine Zahl, kein Rest, kein Prozent")
+                XCTAssertNil(c.fill)
+                XCTAssertFalse(c.detail.contains(where: \.isNumber))
+            }
+        }
+    }
+
+    func testTileModesEatenRemainingPercent() {
+        var input = TodayTileInput()
+        input.totals = Nutrients(kcal: 1400, protein: 70, carbs: 150, fat: 50)
+        input.kcalLow = 1400
+        input.kcalHigh = 1400
+        input.hasEntries = true
+        input.hasPlan = true
+        input.targets = DayTargets(kcal: 2800, protein: 140, carbs: 300, fat: 90)
+        let percent = TodayTileRules.content(TodayTile(.kcal, mode: .percent), input: input, state: .normal)
+        XCTAssertEqual(percent.value, "50 %")
+        XCTAssertEqual(percent.fill ?? 0, 0.5, accuracy: 0.001)
+        let open = TodayTileRules.content(TodayTile(.protein, mode: .remaining), input: input, state: .normal)
+        XCTAssertEqual(open.value, "70 g")
+        XCTAssertEqual(open.detail, T("p5.tile.open"))
+        // Über dem Ziel: nie eine Minuszahl.
+        input.totals.protein = 160
+        let reached = TodayTileRules.content(TodayTile(.protein, mode: .remaining), input: input, state: .normal)
+        XCTAssertEqual(reached.value, T("p5.tile.reached"))
+        // Ohne Plan: nur gegessen.
+        input.hasPlan = false
+        let noPlan = TodayTileRules.content(TodayTile(.kcal, mode: .percent), input: input, state: .normal)
+        XCTAssertEqual(noPlan.detail, T("p5.tile.eaten"))
+        XCTAssertNil(noPlan.fill)
+        // Tippen wechselt reihum.
+        let modes = TodayTileRules.modes(for: .kcal, hasTarget: true)
+        XCTAssertEqual(TodayTileRules.next(after: .percent, in: modes), .eaten)
+        XCTAssertEqual(TodayTileRules.modes(for: .weight, hasTarget: true), [.eaten])
+    }
+
+    func testNutrientTileSaysUnknownNeverZero() {
+        var input = TodayTileInput()
+        input.nutrients["fiber"] = NutrientMath.total("fiber", entries: [NutrientEntry(date: .now, name: "Teller", kcal: 600)])
+        let c = TodayTileRules.content(TodayTile(.nutrient, nutrientKey: "fiber", mode: .percent), input: input, state: .normal)
+        XCTAssertEqual(c.value, "–")
+        XCTAssertEqual(c.detail, T("p5.tile.nutrient.unknown"))
+    }
 }

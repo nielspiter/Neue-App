@@ -54,6 +54,17 @@ struct TodayCustomizeSheet: View {
                 Text(T("casc3.layout.sections.footer") + (Protection(plan: planStore.plan).isActive ? " " + T("layout.sections.footer.protect") : ""))
             }
 
+            // Paket P5 (Nr. 25, 26): Kacheln mit eigener Reihenfolge und Anzeige je Kachel.
+            Section {
+                NavigationLink {
+                    TodayTilesEditor(asSheet: false)
+                } label: {
+                    Label(T("p5.tiles.editTitle"), systemImage: "square.grid.2x2")
+                }
+            } footer: {
+                Text(T("p5.tiles.row"))
+            }
+
             // Seiten von „Meine Woche“: seit Fassung 4.1 nur die Woche (D-32); die eine Bilanz liegt in Fortschritt.
             Section {
                 Button(T("layout.reset")) {
