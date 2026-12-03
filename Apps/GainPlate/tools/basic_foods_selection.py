@@ -54,7 +54,8 @@ HIDDEN_FAT_SUGGESTION = "hiddenfat.oil10g"
 # === Zutaten der Wochenplan-Gerichte (Sources/WeekPlan.swift, Sources/WeekPlanDishesLight.swift) =====================
 # Roh bzw. wie eingekauft (Getreide, Reis, Nudeln, Linsen roh; Kichererbsen, Bohnen, Thunfisch abgetropft aus der Dose).
 I("oats", "Cereals, oats, regular and quick, not fortified, dry")
-I("skyr", "Yogurt, Greek, plain, nonfat", note="Ersatz: Skyr gibt es bei USDA nicht; griechischer Joghurt 0 % kommt am nächsten")
+I("skyr", "Yogurt, Greek, plain, lowfat",
+  note="Ersatz: Skyr gibt es bei USDA nicht; griechischer Joghurt natur, fettarm kommt am nächsten (0 % natur fehlt in SR Legacy)")
 I("quark", "Cheese, cottage, nonfat, uncreamed, dry, large or small curd",
   note="Ersatz: Magerquark gibt es bei USDA nicht; ungerahmter Hüttenkäse kommt am nächsten")
 I("berries", "Strawberries, raw", note="Beeren gemischt: Erdbeeren als Vertreter")
@@ -68,16 +69,17 @@ I("tofu", "Tofu, raw, firm, prepared with calcium sulfate")
 I("peppers", "Peppers, sweet, red, raw")
 I("chicken", "Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw")
 I("turkey", "Turkey, whole, breast, meat only, raw")
-I("beef", "Beef, ground, 85% lean meat / 15% fat, raw")
+I("beef", "Beef, ground, 90% lean meat / 10% fat, raw", note="Rinderhack: 85/15 fehlt in SR Legacy; 90/10 liegt am nächsten")
 I("ham", "Ham, sliced, regular (approximately 11% fat)")
-I("sausages", "Frankfurter, beef and pork")
+I("sausages", "Frankfurter, pork", note="Würstchen: Rind und Schwein gemischt fehlt in SR Legacy; Schwein kommt am nächsten")
 I("rice", "Rice, white, long-grain, regular, raw, enriched")
 I("puddingrice", "Rice, white, short-grain, enriched, uncooked", note="Milchreis: Rundkornreis roh")
 I("broccoli", "Broccoli, raw")
 I("carrots", "Carrots, raw")
 I("oil", "Oil, olive, salad or cooking")
 I("butter", "Butter, without salt")
-I("tuna", "Fish, tuna, light, canned in water, drained solids")
+I("tuna", "Fish, tuna, light, canned in water, without salt, drained solids",
+  note="Thunfisch hell in Wasser; mit Salz fehlt in SR Legacy, daher Natrium niedriger als im Handel")
 I("salmon", "Fish, salmon, Atlantic, farmed, raw")
 I("cod", "Fish, cod, Atlantic, raw")
 I("fishfingers", "Fish, fish sticks, frozen, prepared")
@@ -91,7 +93,6 @@ I("chickpeas", "Chickpeas (garbanzo beans, bengal gram), mature seeds, canned, d
 I("beans", "Beans, kidney, red, mature seeds, canned, drained solids")
 I("spinach", "Spinach, raw")
 I("wraps", "Tortillas, ready-to-bake or -fry, flour, shelf stable")
-I("soyyoghurt", "Yogurt, soy")
 I("soydrink", "Soymilk (all flavors), unsweetened, with added calcium, vitamins A and D")
 I("honey", "Honey")
 I("jam", "Jams and preserves")
@@ -108,28 +109,30 @@ I("mushrooms", "Mushrooms, white, raw")
 I("onions", "Onions, raw")
 I("avocado", "Avocados, raw, all commercial varieties")
 I("nuts", "Nuts, mixed nuts, dry roasted, with peanuts, without salt added")
-I("peanutbutter", "Peanut butter, smooth style, with salt")
+I("peanutbutter", "Peanut butter, smooth style, with salt (Includes foods for USDA's Food Distribution Program)")
 I("raisins", "Raisins, dark, seedless (Includes foods for USDA's Food Distribution Program)")
 I("cocoa", "Cocoa, dry powder, unsweetened")
 I("coconutmilk", "Nuts, coconut milk, canned (liquid expressed from grated meat and water)")
 I("flour", "Wheat flour, white, all-purpose, enriched, bleached")
 I("semolina", "Semolina, enriched")
 I("milletflakes", "Millet, raw", note="Ersatz: Hirseflocken gibt es bei USDA nicht; Hirse roh")
-I("ricecakes", "Snacks, rice cakes, brown rice, plain")
+I("ricecakes", "Snacks, rice cakes, brown rice, multigrain",
+  note="Ersatz: Reiswaffeln natur fehlen in SR Legacy; Mehrkorn-Reiswaffeln aus Naturreis kommen am nächsten")
 I("hummus", "Hummus, commercial")
 I("pesto", "Sauce, pesto, ready-to-serve, refrigerated")
 # Nicht zugeordnet: "gnocchi" (Kartoffel-Gnocchi gibt es in SR Legacy und Foundation Foods nicht). Bleibt bewusst offen;
 # der Test in Tests/LeanWeekPlanTests.swift meldet die Zutat, sobald Ingredients.json erzeugt ist.
+# Nicht zugeordnet: "soyyoghurt" (Lauf 2: „Yogurt, soy“ fehlt in SR Legacy, ähnliche Einträge sind nur Milch-Joghurts
+# von CHOBANI mit Frucht). Bleibt offen wie "gnocchi"; deshalb fehlt auch der Vorschlag „light.soyyoghurt“.
 
 
 # === Portionen aus food_portion.csv ======================================================================================
 P("egg.large", "Egg, whole, raw, fresh", "1 large", ["large"])
 P("oil.tbsp", "Oil, olive, salad or cooking", "1 tbsp", ["tbsp", "tablespoon"])
-P("water.tbsp", "Beverages, water, tap, drinking", "1 tbsp", ["tbsp", "tablespoon"])
-P("water.tsp", "Beverages, water, tap, drinking", "1 tsp", ["tsp", "teaspoon"])
-P("water.cup", "Beverages, water, tap, drinking", "1 cup", ["cup", "cup 8 fl oz", "cup (8 fl oz)"])
+# Wasser hat in food_portion.csv nur „1 fl oz“, „1 serving 8 fl oz“ (= 1 US-Becher) und „1 liter“ (Lauf 2): kein EL, kein TL.
+# Vollmilch hat dort keinen TL (Lauf 2). Diese Maße stehen deshalb nicht hier; Gramm werden nicht geschätzt.
+P("water.cup", "Beverages, water, tap, drinking", "1 cup", ["cup", "cup 8 fl oz", "cup (8 fl oz)", "serving 8 fl oz"])
 P("milk.tbsp", "Milk, whole, 3.25% milkfat, with added vitamin D", "1 tbsp", ["tbsp", "tablespoon"])
-P("milk.tsp", "Milk, whole, 3.25% milkfat, with added vitamin D", "1 tsp", ["tsp", "teaspoon"])
 P("milk.cup", "Milk, whole, 3.25% milkfat, with added vitamin D", "1 cup", ["cup"])
 
 
@@ -166,7 +169,6 @@ S("light.tuna", "FillUpFood.light", "Thunfisch mit Gurke", [("b:tunawater", 130)
 S("light.chicken", "FillUpFood.light", "Hähnchenbrust-Aufschnitt mit Gurke",
   [("Chicken breast, oven-roasted, fat-free, sliced", 100), ("b:cucumber", 150)])
 S("light.edamame", "FillUpFood.light", "Edamame (150 g)", [("b:edamame", 150)])
-S("light.soyyoghurt", "FillUpFood.light", "Sojajoghurt mit Beeren", [("i:soyyoghurt", 250), ("i:berries", 100)])
 
 S("boost.oil", "PlateBoost.all", "1 EL Olivenöl darüber (10 g wie HiddenFat)", [("b:oliveoil", 10)])
 S("boost.parmesan", "PlateBoost.all", "20 g Parmesan", [("b:parmesan", 20)])
@@ -300,7 +302,7 @@ B("asparaguscooked", "veg", "Spargel, gekocht", "Asparagus, cooked", "Asparagus,
 B("brusselssprouts", "veg", "Rosenkohl, roh", "Brussels sprouts, raw", "Brussels sprouts, raw", kw="kohlsprossen")
 B("brusselssproutscooked", "veg", "Rosenkohl, gekocht", "Brussels sprouts, cooked", "Brussels sprouts, cooked, boiled, drained, without salt", kw="kohlsprossen")
 B("cabbage", "veg", "Weißkohl, roh", "Cabbage, raw", "Cabbage, raw", kw="weißkraut kraut")
-B("cabbagecooked", "veg", "Weißkohl, gekocht", "Cabbage, cooked", "Cabbage, common, cooked, boiled, drained, without salt", kw="weißkraut kraut")
+B("cabbagecooked", "veg", "Weißkohl, gekocht", "Cabbage, cooked", "Cabbage, cooked, boiled, drained, without salt", kw="weißkraut kraut")
 B("redcabbage", "veg", "Rotkohl, roh", "Red cabbage, raw", "Cabbage, red, raw", kw="blaukraut rotkraut")
 B("redcabbagecooked", "veg", "Rotkohl, gekocht", "Red cabbage, cooked", "Cabbage, red, cooked, boiled, drained, without salt", kw="blaukraut rotkraut")
 B("savoy", "veg", "Wirsing", "Savoy cabbage", "Cabbage, savoy, raw")
@@ -333,7 +335,7 @@ B("mungsprouts", "veg", "Mungbohnensprossen", "Mung bean sprouts", "Mung beans, 
 B("edamame", "veg", "Edamame", "Edamame", "Edamame, frozen, prepared")
 B("sundriedtomatoes", "veg", "Getrocknete Tomaten", "Sun-dried tomatoes", "Tomatoes, sun-dried")
 B("sundriedtomatoesoil", "veg", "Getrocknete Tomaten in Öl, abgetropft", "Sun-dried tomatoes in oil, drained", "Tomatoes, sun-dried, packed in oil, drained")
-B("tomatopaste", "veg", "Tomatenmark", "Tomato paste", "Tomato products, canned, paste, without salt added")
+B("tomatopaste", "veg", "Tomatenmark", "Tomato paste", "Tomato products, canned, paste, without salt added (Includes foods for USDA's Food Distribution Program)")
 B("tomatosauce", "veg", "Tomatensoße aus der Dose", "Tomato sauce, canned", "Tomato products, canned, sauce")
 B("mixedveg", "veg", "Gemüsemischung, tiefgekühlt, gekocht", "Mixed vegetables, frozen, cooked", "Vegetables, mixed, frozen, cooked, boiled, drained, without salt")
 B("olivesgreen", "veg", "Oliven, grün", "Olives, green", "Olives, pickled, canned or bottled, green")
@@ -367,7 +369,7 @@ B("wildricecooked", "sides", "Wildreis, gekocht", "Wild rice, cooked", "Wild ric
 B("pastacooked", "sides", "Nudeln, gekocht", "Pasta, cooked", "Pasta, cooked, enriched, without added salt", kw="spaghetti penne teigwaren")
 B("pastadry", "sides", "Nudeln, ungekocht", "Pasta, dry", "Pasta, dry, enriched", kw="spaghetti penne teigwaren")
 B("wwpastacooked", "sides", "Vollkornnudeln, gekocht", "Whole wheat pasta, cooked", "Pasta, whole-wheat, cooked (Includes foods for USDA's Food Distribution Program)", kw="spaghetti")
-B("eggnoodlescooked", "sides", "Eiernudeln, gekocht", "Egg noodles, cooked", "Noodles, egg, cooked, enriched", kw="spätzle bandnudeln")
+B("eggnoodlescooked", "sides", "Eiernudeln, gekocht", "Egg noodles, cooked", "Noodles, egg, cooked, enriched, with added salt", kw="spätzle bandnudeln")
 B("ricenoodlescooked", "sides", "Reisnudeln, gekocht", "Rice noodles, cooked", "Rice noodles, cooked", kw="glasnudeln")
 B("couscouscooked", "sides", "Couscous, gekocht", "Couscous, cooked", "Couscous, cooked")
 B("couscousdry", "sides", "Couscous, trocken", "Couscous, dry", "Couscous, dry")
@@ -389,9 +391,9 @@ B("potatosalad", "sides", "Kartoffelsalat mit Mayonnaise", "Potato salad with ma
 
 # --- Brot, Flocken, Mehl -------------------------------------------------------------------------------------------------
 B("oats", "grain", "Haferflocken", "Rolled oats", "Cereals, oats, regular and quick, not fortified, dry", serving=40, kw="porridge")
-B("oatmeal", "grain", "Haferbrei mit Wasser", "Oatmeal, cooked with water", "Cereals, oats, regular and quick, unenriched, cooked with water (includes boiling and simmering), without salt", kw="porridge")
+B("oatmeal", "grain", "Haferbrei mit Wasser", "Oatmeal, cooked with water", "Cereals, oats, regular and quick, unenriched, cooked with water (includes boiling and microwaving), without salt", kw="porridge")
 B("granola", "grain", "Knuspermüsli (Granola)", "Granola", "Cereals ready-to-eat, granola, homemade", serving=50, kw="müsli")
-B("cornflakes", "grain", "Cornflakes", "Corn flakes", "Cereals ready-to-eat, KELLOGG, KELLOGG'S Corn Flakes", serving=30)
+B("cornflakes", "grain", "Cornflakes", "Corn flakes", "Cereals ready-to-eat, RALSTON Corn Flakes", serving=30)
 B("wheatgerm", "grain", "Weizenkeime", "Wheat germ", "Wheat germ, crude")
 B("flour", "grain", "Weizenmehl (Type 405/550)", "Wheat flour, white", "Wheat flour, white, all-purpose, enriched, bleached", kw="mehl")
 B("wwflour", "grain", "Vollkornmehl (Weizen)", "Whole wheat flour", "Wheat flour, whole-grain (Includes foods for USDA's Food Distribution Program)", kw="mehl")
@@ -408,7 +410,8 @@ B("croissant", "grain", "Croissant", "Croissant", "Croissants, butter", serving=
 B("pita", "grain", "Pitabrot", "Pita bread", "Bread, pita, white, enriched", serving=60, kw="fladenbrot")
 B("corntortilla", "grain", "Maistortilla", "Corn tortilla", "Tortillas, ready-to-bake or -fry, corn", serving=25)
 B("crispbread", "grain", "Knäckebrot (Roggen)", "Rye crispbread", "Crackers, rye, wafers, plain", serving=10)
-B("ricecakes", "grain", "Reiswaffeln", "Rice cakes", "Snacks, rice cakes, brown rice, plain", serving=8)
+# Reiswaffeln natur fehlen in SR Legacy (Lauf 2): Mehrkorn-Reiswaffeln aus Naturreis als nächster Eintrag.
+B("ricecakes", "grain", "Reiswaffeln", "Rice cakes", "Snacks, rice cakes, brown rice, multigrain", serving=8)
 B("pretzels", "grain", "Salzbrezeln (Gebäck)", "Pretzels, hard", "Snacks, pretzels, hard, plain, salted", kw="salzstangen")
 B("softpretzel", "grain", "Laugenbrezel", "Soft pretzel", "Pretzels, soft", serving=90, kw="breze brezn")
 B("pancakes", "grain", "Pfannkuchen", "Pancakes", "Pancakes, plain, prepared from recipe", kw="eierkuchen crêpe")
@@ -424,7 +427,8 @@ B("kefir", "dairy", "Kefir, fettarm", "Kefir, low fat", "Kefir, lowfat, plain, L
 B("chocmilk", "dairy", "Kakao (Schokomilch)", "Chocolate milk", "Milk, chocolate, fluid, commercial, whole, with added vitamin A and vitamin D", serving=250, ml=True, kw="kakaomilch")
 B("yogurtwhole", "dairy", "Joghurt natur, 3,5 %", "Plain yogurt, whole milk", "Yogurt, plain, whole milk", serving=150, kw="jogurt")
 B("yogurtlow", "dairy", "Joghurt natur, fettarm", "Plain yogurt, low fat", "Yogurt, plain, low fat", serving=150, kw="jogurt")
-B("greekyogurt0", "dairy", "Griechischer Joghurt, 0 %", "Greek yogurt, nonfat", "Yogurt, Greek, plain, nonfat", serving=150, kw="jogurt skyr")
+# Griechischer Joghurt natur 0 % fehlt in SR Legacy (Lauf 2); natur fettarm ist der nächste ungesüßte Eintrag.
+B("greekyogurt0", "dairy", "Griechischer Joghurt, fettarm", "Greek yogurt, low fat", "Yogurt, Greek, plain, lowfat", serving=150, kw="jogurt skyr")
 B("greekyogurt", "dairy", "Griechischer Joghurt, 10 %", "Greek yogurt, whole milk", "Yogurt, Greek, plain, whole milk", serving=150, kw="jogurt")
 B("cottagecheese", "dairy", "Hüttenkäse", "Cottage cheese", "Cheese, cottage, creamed, large or small curd", serving=200, kw="körniger frischkäse")
 B("cottagecheese1", "dairy", "Hüttenkäse, mager", "Cottage cheese, 1 % fat", "Cheese, cottage, lowfat, 1% milkfat", serving=200, kw="körniger frischkäse")
@@ -432,7 +436,7 @@ B("cream", "dairy", "Schlagsahne", "Heavy cream", "Cream, fluid, heavy whipping"
 B("halfhalf", "dairy", "Kaffeesahne", "Half and half", "Cream, fluid, half and half", ml=True, kw="kondensmilch")
 B("sourcream", "dairy", "Saure Sahne / Schmand", "Sour cream", "Cream, sour, cultured", kw="sauerrahm")
 B("condensedmilk", "dairy", "Gezuckerte Kondensmilch", "Sweetened condensed milk", "Milk, canned, condensed, sweetened")
-B("evaporatedmilk", "dairy", "Kondensmilch, ungesüßt", "Evaporated milk", "Milk, canned, evaporated, without added vitamin A", ml=True, kw="dosenmilch")
+B("evaporatedmilk", "dairy", "Kondensmilch, ungesüßt", "Evaporated milk", "Milk, canned, evaporated, with added vitamin D and without added vitamin A", ml=True, kw="dosenmilch")
 B("icecream", "dairy", "Vanilleeis", "Vanilla ice cream", "Ice creams, vanilla", serving=70, kw="eiscreme speiseeis")
 B("icecreamchoc", "dairy", "Schokoladeneis", "Chocolate ice cream", "Ice creams, chocolate", serving=70, kw="eiscreme speiseeis")
 B("soymilk", "dairy", "Sojadrink, ungesüßt", "Soy milk, unsweetened", "Soymilk (all flavors), unsweetened, with added calcium, vitamins A and D", serving=200, ml=True, kw="sojamilch")
@@ -443,7 +447,7 @@ B("milkpowder", "dairy", "Vollmilchpulver", "Dry whole milk", "Milk, dry, whole,
 B("skimmilkpowder", "dairy", "Magermilchpulver", "Nonfat dry milk", "Milk, dry, nonfat, regular, without added vitamin A and vitamin D", kw="milchpulver")
 
 # --- Käse ----------------------------------------------------------------------------------------------------------------
-B("cheddar", "cheese", "Cheddar", "Cheddar", "Cheese, cheddar", serving=30, kw="käse")
+# Cheddar entfernt: „Cheese, cheddar“ fehlt in SR Legacy (Lauf 2), kein ähnlicher Eintrag ist Cheddar.
 B("gouda", "cheese", "Gouda", "Gouda", "Cheese, gouda", serving=30, kw="käse")
 B("edam", "cheese", "Edamer", "Edam", "Cheese, edam", serving=30, kw="käse")
 B("emmental", "cheese", "Emmentaler", "Swiss cheese (Emmental)", "Cheese, swiss", serving=30, kw="käse")
@@ -491,12 +495,13 @@ B("porkground", "meat", "Schweinehack, roh", "Ground pork, raw", "Pork, fresh, g
 B("porkgroundcooked", "meat", "Schweinehack, gebraten", "Ground pork, cooked", "Pork, fresh, ground, cooked", kw="hackfleisch")
 B("porkbelly", "meat", "Schweinebauch, roh", "Pork belly, raw", "Pork, fresh, belly, raw", kw="wammerl")
 B("spareribs", "meat", "Spareribs, geschmort", "Pork spareribs, braised", "Pork, fresh, spareribs, separable lean and fat, cooked, braised", kw="rippchen")
-B("bacon", "meat", "Bacon, gebraten", "Bacon, pan-fried", "Pork, cured, bacon, cooked, pan-fried", kw="frühstücksspeck speck")
+B("bacon", "meat", "Bacon, gebraten", "Bacon, pan-fried", "Pork, cured, bacon, pre-sliced, cooked, pan-fried", kw="frühstücksspeck speck")
 B("ham", "meat", "Kochschinken", "Ham, sliced", "Ham, sliced, regular (approximately 11% fat)", serving=20, kw="schinken")
 B("salami", "meat", "Salami", "Salami, dry", "Salami, dry or hard, pork", serving=10, kw="wurst aufschnitt")
-B("frankfurter", "meat", "Wiener Würstchen", "Frankfurter (beef and pork)", "Frankfurter, beef and pork", serving=50, kw="würstchen frankfurter wurst")
+# Rind und Schwein gemischt fehlt in SR Legacy (Lauf 2): Schweine-Würstchen als nächster Eintrag.
+B("frankfurter", "meat", "Wiener Würstchen", "Frankfurter (pork)", "Frankfurter, pork", serving=50, kw="würstchen frankfurter wurst")
 B("bratwurst", "meat", "Bratwurst (Schwein), gebraten", "Bratwurst, pork, cooked", "Bratwurst, pork, cooked", serving=100, kw="wurst")
-B("chorizo", "meat", "Chorizo", "Chorizo", "Chorizo, pork and beef", kw="wurst")
+# Chorizo entfernt: „Chorizo, pork and beef“ fehlt in SR Legacy (Lauf 2), ähnliche Einträge sind andere Würste.
 B("liverwurst", "meat", "Leberwurst", "Liverwurst", "Braunschweiger (a liver sausage), pork", kw="wurst aufstrich")
 B("mortadella", "meat", "Mortadella", "Mortadella", "Mortadella, beef, pork", kw="wurst aufschnitt fleischwurst lyoner")
 B("lambground", "meat", "Lammhack, roh", "Ground lamb, raw", "Lamb, ground, raw", kw="lamm hackfleisch")
@@ -506,14 +511,15 @@ B("venison", "meat", "Hirsch / Reh, gebraten", "Venison, roasted", "Game meat, d
 # --- Geflügel ------------------------------------------------------------------------------------------------------------
 B("chickenbreast", "poultry", "Hähnchenbrust, roh", "Chicken breast, raw", "Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw", kw="hühnerbrust huhn poulet")
 B("chickenbreastcooked", "poultry", "Hähnchenbrust, gebraten", "Chicken breast, cooked", "Chicken, broilers or fryers, breast, meat only, cooked, roasted", serving=150, kw="hühnerbrust huhn poulet")
-B("chickenthigh", "poultry", "Hähnchenschenkel ohne Haut, roh", "Chicken thigh, skinless, raw", "Chicken, broilers or fryers, thigh, meat only, raw", kw="huhn keule")
+# Oberschenkel roh ohne Haut fehlt in SR Legacy (Lauf 2): ganzer Schenkel (Keule) roh, nur Fleisch.
+B("chickenthigh", "poultry", "Hähnchenschenkel ohne Haut, roh", "Chicken leg, skinless, raw", "Chicken, broilers or fryers, leg, meat only, raw", kw="huhn keule")
 B("chickenthighcooked", "poultry", "Hähnchenschenkel ohne Haut, gebraten", "Chicken thigh, skinless, roasted", "Chicken, broilers or fryers, thigh, meat only, cooked, roasted", kw="huhn keule")
 B("drumstick", "poultry", "Hähnchenunterschenkel mit Haut, gebraten", "Chicken drumstick with skin, roasted", "Chicken, broilers or fryers, drumstick, meat and skin, cooked, roasted", serving=75, kw="huhn keule")
 B("chickenwing", "poultry", "Chicken Wings, gebraten", "Chicken wings, roasted", "Chicken, broilers or fryers, wing, meat and skin, cooked, roasted", kw="hähnchenflügel huhn")
 B("roastchicken", "poultry", "Brathähnchen mit Haut", "Roast chicken with skin", "Chicken, broilers or fryers, meat and skin, cooked, roasted", kw="grillhähnchen hendl huhn")
 B("chickenliver", "poultry", "Hühnerleber, gegart", "Chicken liver, cooked", "Chicken, liver, all classes, cooked, simmered", kw="leber")
-B("turkeybreast", "poultry", "Putenbrust, gebraten", "Turkey breast, roasted", "Turkey, whole, breast, meat only, roasted", kw="truthahn pute")
-B("turkeyground", "poultry", "Putenhack, roh", "Ground turkey, raw", "Turkey, ground, raw", kw="truthahn pute hackfleisch")
+B("turkeybreast", "poultry", "Putenbrust, gebraten", "Turkey breast, roasted", "Turkey, whole, breast, meat only, cooked, roasted", kw="truthahn pute")
+B("turkeyground", "poultry", "Putenhack, roh", "Ground turkey, raw", "Turkey, Ground, raw", kw="truthahn pute hackfleisch")
 B("duck", "poultry", "Ente mit Haut, gebraten", "Duck with skin, roasted", "Duck, domesticated, meat and skin, cooked, roasted")
 B("goose", "poultry", "Gans mit Haut, gebraten", "Goose with skin, roasted", "Goose, domesticated, meat and skin, cooked, roasted")
 
@@ -522,7 +528,7 @@ B("salmon", "fish", "Lachs (Zucht), roh", "Salmon, farmed, raw", "Fish, salmon, 
 B("salmoncooked", "fish", "Lachs (Zucht), gegart", "Salmon, farmed, cooked", "Fish, salmon, Atlantic, farmed, cooked, dry heat", serving=125)
 B("salmonwild", "fish", "Wildlachs, roh", "Salmon, wild, raw", "Fish, salmon, Atlantic, wild, raw")
 B("smokedsalmon", "fish", "Räucherlachs", "Smoked salmon", "Fish, salmon, chinook, smoked", kw="lachs")
-B("tunawater", "fish", "Thunfisch in Wasser (Dose), abgetropft", "Tuna, canned in water, drained", "Fish, tuna, light, canned in water, drained solids", kw="thun")
+B("tunawater", "fish", "Thunfisch in Wasser (Dose), abgetropft", "Tuna, canned in water, drained", "Fish, tuna, light, canned in water, without salt, drained solids", kw="thun")
 B("tunaoil", "fish", "Thunfisch in Öl (Dose), abgetropft", "Tuna, canned in oil, drained", "Fish, tuna, light, canned in oil, drained solids", kw="thun")
 B("tuna", "fish", "Thunfisch, roh", "Tuna, raw", "Fish, tuna, fresh, yellowfin, raw", kw="thun")
 B("cod", "fish", "Kabeljau, roh", "Cod, raw", "Fish, cod, Atlantic, raw", kw="dorsch")
@@ -591,7 +597,7 @@ B("hazelnuts", "nuts", "Haselnüsse", "Hazelnuts", "Nuts, hazelnuts or filberts"
 B("cashews", "nuts", "Cashewkerne", "Cashews", "Nuts, cashew nuts, raw", serving=30)
 B("peanuts", "nuts", "Erdnüsse, ungeröstet", "Peanuts, raw", "Peanuts, all types, raw", serving=30)
 B("peanutsroasted", "nuts", "Erdnüsse, geröstet und gesalzen", "Peanuts, dry-roasted, salted", "Peanuts, all types, dry-roasted, with salt", serving=30)
-B("peanutbutter", "nuts", "Erdnussbutter", "Peanut butter", "Peanut butter, smooth style, with salt", serving=15, kw="erdnussmus")
+B("peanutbutter", "nuts", "Erdnussbutter", "Peanut butter", "Peanut butter, smooth style, with salt (Includes foods for USDA's Food Distribution Program)", serving=15, kw="erdnussmus")
 B("almondbutter", "nuts", "Mandelmus", "Almond butter", "Nuts, almond butter, plain, without salt added", serving=15, kw="mandelbutter")
 B("pistachios", "nuts", "Pistazien", "Pistachios", "Nuts, pistachio nuts, raw", serving=30)
 B("macadamia", "nuts", "Macadamianüsse", "Macadamia nuts", "Nuts, macadamia nuts, raw", serving=30)
@@ -646,13 +652,13 @@ B("marshmallows", "sweet", "Marshmallows", "Marshmallows", "Candies, marshmallow
 B("buttercookies", "sweet", "Butterkekse", "Butter cookies", "Cookies, butter, commercially prepared, enriched", serving=5, kw="kekse plätzchen")
 B("oatmealcookies", "sweet", "Haferkekse", "Oatmeal cookies", "Cookies, oatmeal, commercially prepared, regular", serving=15, kw="kekse")
 B("granolabar", "sweet", "Müsliriegel", "Granola bar", "Snacks, granola bars, hard, plain", serving=25, kw="riegel")
-B("brownie", "sweet", "Brownie", "Brownie", "Brownies, commercially prepared", kw="kuchen")
+B("brownie", "sweet", "Brownie", "Brownie", "Cookies, brownies, commercially prepared", kw="kuchen")
 B("poundcake", "sweet", "Rührkuchen (Sandkuchen)", "Pound cake", "Cake, pound, commercially prepared, butter (includes fresh and frozen)", serving=60, kw="kuchen marmorkuchen")
-B("cheesecake", "sweet", "Käsekuchen", "Cheesecake", "Cheesecake commercially prepared", serving=100, kw="kuchen")
+B("cheesecake", "sweet", "Käsekuchen", "Cheesecake", "Cake, cheesecake, commercially prepared", serving=100, kw="kuchen")
 B("applepie", "sweet", "Apfelkuchen (gedeckt)", "Apple pie", "Pie, apple, commercially prepared, enriched flour", serving=120, kw="kuchen apfelstrudel")
 B("donut", "sweet", "Donut, glasiert", "Doughnut, glazed", "Doughnuts, yeast-leavened, glazed, enriched (includes honey buns)", serving=60, kw="krapfen berliner")
 B("popcornair", "sweet", "Popcorn, ohne Fett", "Popcorn, air-popped", "Snacks, popcorn, air-popped")
-B("popcornoil", "sweet", "Popcorn, in Öl", "Popcorn, oil-popped", "Snacks, popcorn, oil-popped, white popcorn")
+B("popcornoil", "sweet", "Popcorn, in Öl", "Popcorn, oil-popped", "Snacks, popcorn, oil-popped, white popcorn, salt added")
 B("chips", "sweet", "Kartoffelchips", "Potato chips", "Snacks, potato chips, plain, salted", kw="chips")
 
 # --- Soßen und Würzen ----------------------------------------------------------------------------------------------------
@@ -672,7 +678,7 @@ B("water", "drink", "Wasser", "Water", "Beverages, water, tap, drinking", servin
 B("coffee", "drink", "Kaffee, schwarz", "Coffee, black", "Beverages, coffee, brewed, prepared with tap water", serving=200, ml=True)
 B("espresso", "drink", "Espresso", "Espresso", "Beverages, coffee, brewed, espresso, restaurant-prepared", serving=30, ml=True)
 B("tea", "drink", "Tee, ungesüßt", "Tea, unsweetened", "Beverages, tea, black, brewed, prepared with tap water", serving=250, ml=True)
-B("orangejuice", "drink", "Orangensaft", "Orange juice", "Orange juice, raw", serving=200, ml=True, kw="o-saft")
+B("orangejuice", "drink", "Orangensaft", "Orange juice", "Orange juice, chilled, includes from concentrate", serving=200, ml=True, kw="o-saft")
 B("applejuice", "drink", "Apfelsaft", "Apple juice", "Apple juice, canned or bottled, unsweetened, without added ascorbic acid", serving=200, ml=True)
 B("grapejuice", "drink", "Traubensaft", "Grape juice", "Grape juice, canned or bottled, unsweetened, without added ascorbic acid", serving=200, ml=True)
 B("pineapplejuice", "drink", "Ananassaft", "Pineapple juice", "Pineapple juice, canned or bottled, unsweetened, without added ascorbic acid", serving=200, ml=True)
