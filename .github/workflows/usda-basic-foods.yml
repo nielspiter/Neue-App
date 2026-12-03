@@ -1,4 +1,4 @@
-# Lauf 2 von 3 (Niels Ja 3.12. 19:13 UTC: bis zu drei Läufe)
+# Lauf 3 von 3 (Niels Ja 3.12. 19:13 UTC: bis zu drei Läufe)
 # hoch. Committet nichts: die Dateien werden nach dem Lesen des Berichts von Hand übernommen.
 name: USDA Grundlebensmittel (GainPlate)
 
@@ -63,7 +63,7 @@ jobs:
 
       - name: Tabellen erzeugen
         env:
-          ALLOW_MISSING: ${{ github.event_name == 'push' && 'true' || inputs.allow_missing }}
+          ALLOW_MISSING: ${{ github.event_name == 'push' && 'false' || inputs.allow_missing }}
         run: |
           set -euo pipefail
           mkdir -p out
