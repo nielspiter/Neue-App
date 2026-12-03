@@ -90,8 +90,7 @@ light
 15a-stapel-leer -shotStage 2 -shotEmpty YES -startTab home
 15b-angebot-leer -shotStage 2 -shotEmpty YES -startTab bargain
 15c-einnahmen-leer -shotStage 2 -shotEmpty YES -startTab earnings
-# Fehlerseite und „ohne Netz“ (Leitfaden Frage 25) gehören dem Kern (ScanFlow, FailureView). Dafür fehlt noch ein Startschalter
-# im Kern (Kern-Wunsch, z. B. „-shotScanError offline | server“). Sobald es ihn gibt, hier ergänzen:
-# 15d-auswertung-ohne-netz -shotStage 2 -seedDemo YES -shotScan YES -shotScanError offline
-# 15e-auswertung-fehler -shotStage 2 -seedDemo YES -shotScan YES -shotScanError server
+# Fehlerseite und „ohne Netz“ (Leitfaden Frage 25): Startschalter des Kerns (vw10q6 115c5cb3), verschicken nichts.
+15d-auswertung-ohne-netz -shotStage 2 -seedDemo YES -shotScan YES -shotOffline YES
+15e-auswertung-fehler -shotStage 2 -seedDemo YES -shotScan YES -shotError YES
 # Signatur-Moment und „Rückgängig“ (Leitfaden Fragen 5 und 23) sind auf 10e-ergebnis-geteilt zu sehen (Karte auf dem Stapel, Textknopf).
