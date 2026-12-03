@@ -99,6 +99,8 @@ struct BodyFatCard: View {
             }
         }
         .chartYScale(domain: .automatic(includesZero: false))
+        // Paket P5 (Nr. 28): verschieben und zoomen.
+        .chartZoomPan(start: entries.first?.date ?? .now, end: entries.last?.date ?? .now)
         .frame(height: 140)
         .accessibilityLabel(T("bodyx.fat.title"))
     }

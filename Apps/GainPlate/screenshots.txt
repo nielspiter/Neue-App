@@ -246,6 +246,11 @@ p4-tagebuch-bewegung -shotStage 2 -seedDemo YES -startTab diary -p4SeedExercise 
 p4-apple-health-lesen -shotStage 2 -seedDemo YES -startTab profile -showHealth YES
 # Paket P4 Ende
 # Paket P5 Anfang
+p5-kacheln -shotStage 2 -seedDemo YES -p5Tiles YES
+p5-kacheln-bearbeiten -shotStage 2 -seedDemo YES -p5Tiles YES -p5TilesEditor YES
+p5-zielfortschritt-woche -shotStage 2 -seedDemo YES -startTab progress -openInsight goalProgress
+p5-export -shotStage 2 -seedDemo YES -startTab profile -adPage export
+p5-wochenbericht -shotStage 2 -seedDemo YES -startTab profile -adPage reminders
 # Paket P5 Ende
 # Paket P6 Anfang
 # Paket P6 Ende
