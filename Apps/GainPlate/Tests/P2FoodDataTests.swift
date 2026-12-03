@@ -51,7 +51,8 @@ final class P2FoodDataTests: XCTestCase {
 
     func testValuesArePlausible() throws {
         for f in try foods() {
-            XCTAssertTrue((0...900).contains(f.kcal), f.id)
+            // Reines Fett liegt bei USDA bis 902 kcal je 100 g (Schmalz).
+            XCTAssertTrue((0...910).contains(f.kcal), f.id)
             XCTAssertLessThanOrEqual(f.protein + f.carbs + f.fat, 100.5, f.id)
             if let sugar = f.sugar { XCTAssertLessThanOrEqual(sugar, f.carbs + 0.05, f.id) }
             if let fiber = f.fiber { XCTAssertLessThanOrEqual(fiber, f.carbs + 0.05, f.id) }
