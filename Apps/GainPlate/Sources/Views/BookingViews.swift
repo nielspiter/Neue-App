@@ -110,7 +110,7 @@ struct BookingTargetSheet: View {
                                 Text(MealSlots.title(slot)).foregroundStyle(.primary)
                                 Spacer()
                                 if draft.slotID == slot.id {
-                                    Image(systemName: "checkmark").foregroundStyle(theme.accent)
+                                    Image(systemName: "checkmark").foregroundStyle(Color.primary)
                                 }
                             }
                             .contentShape(Rectangle())
@@ -371,7 +371,7 @@ struct DayStatusSheet: View {
             HStack {
                 Label(value.title, systemImage: value.symbol).foregroundStyle(.primary)
                 Spacer()
-                if current == value { Image(systemName: "checkmark").foregroundStyle(theme.accent) }
+                if current == value { Image(systemName: "checkmark").foregroundStyle(Color.primary) }
             }
             .contentShape(Rectangle())
         }
@@ -874,7 +874,7 @@ struct FixedMealsView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .listRowBackground(marked ? theme.accent.opacity(0.15) : nil)
+        .listRowBackground(marked ? Color.primary.opacity(0.08) : nil)
     }
 
     /// Rückweg (G-44): nach dem Speichern bleibt man in der Liste, die gespeicherte Zeile ist markiert.
@@ -1052,7 +1052,7 @@ struct DiaryCalendarSheet: View {
                 }
             }
             .frame(maxWidth: .infinity, minHeight: 52)
-            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(selected ? theme.accent.opacity(0.18) : Color.clear))
+            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(selected ? Color.primary.opacity(0.1) : Color.clear))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

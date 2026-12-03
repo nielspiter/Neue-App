@@ -207,9 +207,9 @@ struct RecipeDetailView: View {
                             HStack(alignment: .top, spacing: 12) {
                                 Text(verbatim: "\(index + 1)")
                                     .font(.footnote.weight(.bold).monospacedDigit())
-                                    .foregroundStyle(theme.onAccent)
+                                    .foregroundStyle(Color(uiColor: .systemBackground))
                                     .frame(width: 26, height: 26)
-                                    .background(theme.accent, in: Circle())
+                                    .background(Color.primary, in: Circle())
                                 Text(step).font(.subheadline)
                                     .fixedSize(horizontal: false, vertical: true)
                                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -244,7 +244,7 @@ struct RecipeDetailView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(PlanText.slotTitle(dish.slot)).font(.footnote.weight(.semibold)).foregroundStyle(theme.accent)
+            Text(PlanText.slotTitle(dish.slot)).font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
             Text(PlanText.dishName(dish.id)).font(theme.font(.title2, weight: .bold))
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
