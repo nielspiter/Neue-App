@@ -247,6 +247,7 @@ p4-apple-health-lesen -shotStage 2 -seedDemo YES -startTab profile -showHealth Y
 # Paket P6 Anfang
 # Paket P6 Ende
 # Paket P7 Anfang
+p7-uhr-diktat -shotStage 2 -seedDemo YES -p7VoiceShot YES
 # Paket P7 Ende
 # Paket P8 Anfang
 # Paket P8 Ende

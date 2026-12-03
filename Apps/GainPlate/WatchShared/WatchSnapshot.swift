@@ -34,11 +34,18 @@ struct WatchDaySnapshot: Codable, Equatable {
     var favorites: [WatchFavorite]
     /// Zahlenarm oder Schutzfall (Schutzprüfung der App, V3): die Uhr zeigt keine Kalorien und kein Gewicht.
     var numberFree: Bool = false
+    /// Paket P7: Wasser ist auf dem iPhone eingeschaltet und darf gezeigt werden (nie im Schutzfall).
+    var waterOn: Bool = false
+    /// Paket P7: heute eingetragene Gläser (Stand des iPhones).
+    var glasses: Int = 0
+    /// Paket P7: Kennungen der Uhr-Gläser, die das iPhone heute schon gezählt hat. Die Uhr zählt nur ihre übrigen
+    /// gesendeten Gläser dazu, damit nichts doppelt erscheint.
+    var countedWaterIDs: [String] = []
 
     init(day: Date, kcal: Double, kcalLow: Double, kcalHigh: Double, estimated: Bool, protein: Double, proteinLow: Double,
          proteinHigh: Double, kcalTarget: Double, proteinTarget: Double, calm: Bool, massUnit: String = "kg",
          energyUnit: String = "kcal", lastWeightKg: Double? = nil, meals: [WatchMeal] = [], favorites: [WatchFavorite] = [],
-         numberFree: Bool = false) {
+         numberFree: Bool = false, waterOn: Bool = false, glasses: Int = 0, countedWaterIDs: [String] = []) {
         self.day = day
         self.kcal = kcal
         self.kcalLow = kcalLow
@@ -56,11 +63,14 @@ struct WatchDaySnapshot: Codable, Equatable {
         self.meals = meals
         self.favorites = favorites
         self.numberFree = numberFree
+        self.waterOn = waterOn
+        self.glasses = glasses
+        self.countedWaterIDs = countedWaterIDs
     }
 
     private enum CodingKeys: String, CodingKey {
         case day, kcal, kcalLow, kcalHigh, estimated, protein, proteinLow, proteinHigh, kcalTarget, proteinTarget, calm,
-             massUnit, energyUnit, lastWeightKg, meals, favorites, numberFree
+             massUnit, energyUnit, lastWeightKg, meals, favorites, numberFree, waterOn, glasses, countedWaterIDs
     }
 
     /// Fehlende Felder (andere App-Version auf iPhone oder Uhr) mit sicheren Werten füllen; im Zweifel Schutzfall.
@@ -85,6 +95,10 @@ struct WatchDaySnapshot: Codable, Equatable {
         meals = (try? c.decodeIfPresent([WatchMeal].self, forKey: .meals)) ?? []
         favorites = (try? c.decodeIfPresent([WatchFavorite].self, forKey: .favorites)) ?? []
         numberFree = try c.decodeIfPresent(Bool.self, forKey: .numberFree) ?? false
+        // Paket P7: ältere iPhone-App ohne Wasser-Angaben → kein Wasser auf der Uhr.
+        waterOn = try c.decodeIfPresent(Bool.self, forKey: .waterOn) ?? false
+        glasses = max(try c.decodeIfPresent(Int.self, forKey: .glasses) ?? 0, 0)
+        countedWaterIDs = (try? c.decodeIfPresent([String].self, forKey: .countedWaterIDs)) ?? []
     }
 
     var hasRange: Bool { estimated && kcalHigh > kcalLow }
@@ -101,6 +115,8 @@ struct WatchDaySnapshot: Codable, Equatable {
         fresh.kcal = 0; fresh.kcalLow = 0; fresh.kcalHigh = 0; fresh.estimated = false
         fresh.protein = 0; fresh.proteinLow = 0; fresh.proteinHigh = 0
         fresh.meals = []
+        fresh.glasses = 0
+        fresh.countedWaterIDs = []
         return fresh
     }
 
@@ -157,7 +173,15 @@ struct WatchEntry: Codable, Equatable, Identifiable {
         case favorite
         /// Heutige Mahlzeit noch einmal, mit Portionsfaktor (`refID` = Kennung der Mahlzeit).
         case repeatMeal
+        /// Paket P7: ein Glas Wasser (`value` = Zahl der Gläser, 1).
+        case water
+        /// Paket P7: auf der Uhr diktierte Beschreibung einer Mahlzeit (`text`). Das iPhone schätzt sie wie eine
+        /// getippte Beschreibung, erst wenn GainPlate dort offen ist; die Uhr sendet nichts ins Netz.
+        case voiceText
     }
+
+    /// Längste Beschreibung, wie beim Beschreiben auf dem iPhone.
+    static let maxTextLength = 200
 
     var id: String
     var kind: Kind
@@ -167,14 +191,32 @@ struct WatchEntry: Codable, Equatable, Identifiable {
     /// Portion: 1 = wie gemerkt, 0,5 = halbe, 2 = doppelte.
     var factor: Double
     var date: Date
+    /// Paket P7: diktierter Text bei `voiceText`, sonst nil.
+    var text: String?
 
-    init(id: String = UUID().uuidString, kind: Kind, value: Double = 0, refID: String? = nil, factor: Double = 1, date: Date = Date()) {
+    init(id: String = UUID().uuidString, kind: Kind, value: Double = 0, refID: String? = nil, factor: Double = 1, date: Date = Date(),
+         text: String? = nil) {
         self.id = id
         self.kind = kind
         self.value = value
         self.refID = refID
         self.factor = factor
         self.date = date
+        self.text = text
+    }
+
+    /// Paket P7: Beschreibung von der Uhr, gekürzt und ohne Leerraum an den Enden. Leer bei zu kurzem Text.
+    static func cleanedText(_ raw: String) -> String {
+        let trimmed: String = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard trimmed.count >= 3 else { return "" }
+        return String(trimmed.prefix(maxTextLength))
+    }
+
+    /// Paket P7: Eintrag „Essen per Sprache“; nil, wenn der Text zu kurz ist.
+    static func voice(_ raw: String, date: Date = Date()) -> WatchEntry? {
+        let text: String = cleanedText(raw)
+        guard !text.isEmpty else { return nil }
+        return WatchEntry(kind: .voiceText, date: date, text: text)
     }
 
     var userInfo: [String: Any] { (try? JSONEncoder().encode(self)).map { [Self.userInfoKey: $0] } ?? [:] }
@@ -191,6 +233,10 @@ struct WatchEntry: Codable, Equatable, Identifiable {
         case .quickKcal: return value > 0 && value <= 5000
         case .weight: return value >= 25 && value <= 350
         case .favorite, .repeatMeal: return !(refID ?? "").isEmpty
+        case .water: return value >= 1 && value <= 5
+        case .voiceText:
+            let raw: String = text ?? ""
+            return !Self.cleanedText(raw).isEmpty && raw.count <= Self.maxTextLength * 2
         }
     }
 }
@@ -266,5 +312,25 @@ enum WatchFormat {
     static func kg(fromDisplay value: Double, unit: String) -> Double {
         let rounded = (value * 10).rounded() / 10
         return unit == "lb" ? rounded / poundsPerKg : rounded
+    }
+}
+
+// MARK: - Paket P7: Wasser auf der Uhr
+
+extension WatchDaySnapshot {
+    /// Höchstens so viele Gläser je Tag (gleiche Grenze wie auf dem iPhone).
+    static let maxGlasses = 40
+
+    /// Gläser, wie die Uhr sie zeigt: Stand des iPhones plus die heute von der Uhr gesendeten Gläser, die das iPhone
+    /// noch nicht gezählt hat (`countedWaterIDs`). So steht das Glas sofort da, auch wenn das iPhone gerade weit weg ist,
+    /// und nichts zählt doppelt.
+    func shownGlasses(sent: [WatchEntry], now: Date = Date(), calendar: Calendar = .current) -> Int {
+        let base: WatchDaySnapshot = current(now: now, calendar: calendar)
+        let counted: Set<String> = Set(base.countedWaterIDs)
+        let open: Int = sent.filter { entry in
+            entry.kind == .water && calendar.isDate(entry.date, inSameDayAs: now) && !counted.contains(entry.id)
+        }
+        .reduce(0) { $0 + max(Int($1.value.rounded()), 0) }
+        return min(base.glasses + open, Self.maxGlasses)
     }
 }

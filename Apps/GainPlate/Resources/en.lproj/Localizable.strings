@@ -3626,6 +3626,8 @@
 /* Paket P6 Anfang (neue Texte nur zwischen diesen Zeilen) */
 /* Paket P6 Ende */
 /* Paket P7 Anfang (neue Texte nur zwischen diesen Zeilen) */
+"p7.voice.fromWatch" = "Dictated on your Apple Watch. Check the text before you log it.";
+"p7.voice.shotText" = "Two slices of wholegrain bread with cream cheese and a glass of milk";
 /* Paket P7 Ende */
 /* Paket P8 Anfang (neue Texte nur zwischen diesen Zeilen) */
 /* Paket P8 Ende */
