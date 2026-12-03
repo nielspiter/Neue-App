@@ -184,6 +184,8 @@ struct QuickAddView: View {
                     plate.openRequested = false
                     showPlate = !plate.items.isEmpty
                 }
+                // Paket P1 Nr. 7: Einstellung „Erst auf den Teller sammeln“.
+                if EntryPrefs.plateFirst(), !isPicking, plate.items.isEmpty { plate.collecting = true }
                 if let initialPortion, !didOpenPortion {
                     didOpenPortion = true
                     portion = initialPortion

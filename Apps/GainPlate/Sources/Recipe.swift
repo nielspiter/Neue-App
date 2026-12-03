@@ -106,6 +106,11 @@ enum Recipe {
             tips: [T("scan.tip.anchor")],
             analyzingSteps: [T("scan.step.1"), T("scan.step.2"), T("scan.step.3"), T("scan.step.4")],
             descriptionPrompt: T("scan.describe"),
+            // Paket P1 Nr. 1: bis zu drei weitere Fotos derselben Mahlzeit (Packung, Soße, andere Seite), nur mit der
+            // Einstellung unter Plan › App und Daten › Eintragen (ab Werk aus, `EntryPrefs.extraPhotos`).
+            extraShots: EntryPrefs.extraPhotos()
+                ? MealExtraPhotos.textKeys.map { ExtraShot(title: T($0.title), hint: T($0.hint)) }
+                : [],
             measuresDepth: measuresDepth,
             depthContext: depthContext,
             context: { analysisContext(remainingKcal: remainingKcal, remainingProtein: remainingProtein) }

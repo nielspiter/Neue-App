@@ -13,8 +13,14 @@ struct TodayQuickEntryBar: View {
     /// In einer Liste mit eigenem Rand (Heute) statt fest über der Menüleiste (Tagebuch).
     var inline: Bool = false
     @State private var start: QuickAddView.Start?
+    /// Paket P1 Nr. 9: Stil der Leiste (`EntryBarStyle`), unter Plan › App und Daten › Eintragen.
+    @AppStorage(EntryPrefs.barStyleKey) private var barStyleRaw = EntryBarStyle.full.rawValue
 
     var body: some View {
+        Group {
+        if EntryBarStyle(rawValue: barStyleRaw) == .compact {
+            P1CompactEntryBar(showsOther: showsOther) { start = $0 }
+        } else {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 8) {
                 searchButton
@@ -44,6 +50,8 @@ struct TodayQuickEntryBar: View {
                     Spacer(minLength: 0)
                 }
             }
+        }
+        }
         }
         .padding(.horizontal, inline ? 0 : GPSpace.outer)
         .padding(.vertical, inline ? 0 : 8)

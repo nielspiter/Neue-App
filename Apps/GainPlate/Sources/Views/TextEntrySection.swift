@@ -58,6 +58,8 @@ struct TextEntrySection: View {
                     result = nil
                     failed = false
                 }
+            // Paket P1 Nr. 8: eigener Mikrofon-Knopf, Spracherkennung nur auf dem iPhone (`OnDeviceDictation`).
+            if !link { DictationButton(text: $text, limit: Self.maxLength) }
             if !core.hasAIConsent {
                 // Ein Satz vor dem Knopf, der Rest auf Wunsch (Urteil Runde 1, Punkt 8); nichts geht ohne Tipp hinaus.
                 Text(T("text.consent.short")).font(GPText.caption.font).foregroundStyle(.secondary)

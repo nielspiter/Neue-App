@@ -41,6 +41,8 @@ struct LogSettingsView: View {
 
     var body: some View {
         SimpleSettingsPage(page: .logSettings) {
+            // Paket P1: Ablauf, Haushaltsmaße, Mikrofon, mehrere Fotos.
+            P1EntrySettingsSections()
             Section {
                 Toggle(T("dec5.log.alcoholField"), isOn: $tracksAlcohol)
                 Toggle(T("dec5.log.alcoholShown"), isOn: $showsAlcohol)
