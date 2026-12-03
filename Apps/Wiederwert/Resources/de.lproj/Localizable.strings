@@ -290,7 +290,7 @@
 "week.added" = "erfasst";
 "week.listed" = "eingestellt";
 "week.sold" = "verkauft";
-"week.earned" = "eingenommen";
+"week.earned" = "Erlös";
 "result.open.platform" = "Foto sichern und %@ öffnen";
 "common.done" = "Fertig";
 "tab.bargain" = "Angebot prüfen";
