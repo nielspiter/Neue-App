@@ -521,6 +521,7 @@ struct DiaryDayPickerSheet: View {
 /// Einstellungen des Tagebuchs (Zahnrad).
 struct DiarySettingsSheet: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(PlanStore.self) private var planStore
     @AppStorage(DiaryPrefs.viewKey) private var viewMode = DiaryPrefs.meals
     @AppStorage(DiaryPrefs.startHourKey) private var startHour = DiaryPrefs.defaultStartHour
     @AppStorage(DiaryPrefs.endHourKey) private var endHour = DiaryPrefs.defaultEndHour
@@ -543,6 +544,18 @@ struct DiarySettingsSheet: View {
                 DiaryLayoutSettings()
                 // Mahlzeitenplätze umbenennen, verschieben, eigene anlegen (E-38).
                 MealSlotsSettings()
+                // Ziele je Mahlzeit (P3 Nr. 18): ab Werk aus, im Schutzfall nicht angeboten.
+                if !GateState.current(plan: planStore.plan).protection {
+                    Section {
+                        NavigationLink {
+                            MealGoalsView()
+                        } label: {
+                            Label(T("p3.goals.title"), systemImage: "target")
+                        }
+                    } footer: {
+                        Text(T("p3.goals.link.footer"))
+                    }
+                }
                 Section {
                     Stepper(value: $startHour, in: 0...max(endHour - 1, 0)) {
                         LabeledContent(T("diary.settings.from"), value: hourText(startHour))

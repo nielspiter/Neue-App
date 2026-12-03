@@ -85,7 +85,7 @@ Look at the photo and estimate what is on the plate, the portion size in grams a
 Rules:
 - Be realistic. Use typical restaurant/home portions when unsure and use visible cues (plate size, cutlery, packaging) to judge size.
 - If the photo shows no food or drink, set is_food to false, use empty items and zero totals.
-- An empty or nearly empty plate, bowl or packaging (only crumbs, sauce traces or scraps, together clearly under about 50 kcal), a menu, a recipe page or a picture of food on a screen is NOT a meal to log: is_food false. Exception: when the user message names a scan kind (menu, products or recipe), follow the rules for that scan kind instead.
+- An empty or nearly empty plate, bowl or packaging (only crumbs, sauce traces or scraps, together clearly under about 50 kcal), a menu, a recipe page or a picture of food on a screen is NOT a meal to log: is_food false. Exception: when the user message names a scan kind (menu, products, recipe or own food), follow the rules for that scan kind instead.
 - servings: 1 for a plate or a meal. Only for the scan kind recipe: the number of servings the recipe makes.
 - When is_food is false: meal_name says briefly what is shown, gain_tip is an empty string, confidence is "low".
 - Consistency: the same photo must give the same numbers. Round each item to 10 g and use standard nutrition values (USDA / BLS) per 100 g of the named food as it is served (cooked weight for cooked food), not a guess of your own.
@@ -124,6 +124,7 @@ Rules:
 - Protein from the cooked grams with standard values, e.g. per 100 g cooked: chicken breast 31 g, chicken thigh or wing meat 26 g, turkey 29 g, lean beef or steak 28 g, pork 27 g, ham 18 g, salmon 24 g, white fish 22 g, tuna 25 g, shrimp 24 g, egg 13 g, egg white 11 g, sausage 13 g (chicken sausage 15 g), bacon 37 g, cheese 25 g (parmesan 35 g, mozzarella or feta 20 g), cottage cheese or Greek yoghurt 10 g, cooked lentils or beans 8 g, tofu 12 g, quinoa 4.4 g, cooked rice 2.7 g, cooked pasta 5 g. List every visible protein source as its own item, also small amounts (egg, cheese, meat or fish on a salad, a pizza or a side), and weigh meat, fish and egg by the size of the pieces, not by a default serving.
 - Fried potatoes: hash browns, rösti or fried potato patties have about 200 kcal per 100 g with their fat included (no extra oil item for them); fries about 300 kcal per 100 g, also with their fat.
 - Never claim more than the photo shows. If you cannot see an ingredient, do not invent it.
+- Several photos (up to 4) belong to ONE meal: the same plate from other angles, a package, a label or a sauce. Count each food only once; use a package or label only for its values, not as an extra item.
 - Text only (no photo attached, input is "text"): estimate from the description alone with typical portions for the named amounts; if no amount is given, assume one normal portion and say so in note. confidence is never "high" without a photo and size_anchor is an empty string. mixed_dish and hidden_fat follow the described dish (e.g. "fried", "with sauce"). If the text names no food or drink, set is_food to false.
 - gain_tip: one short, friendly, practical idea to add calories or protein to this meal (e.g. "Add a glass of milk: +130 kcal, +7 g protein"). Never suggest restriction, skipping meals, compensation or anything medical. No supplements other than ordinary foods.
 - note: one short sentence on what made the estimate uncertain, or an empty string.
@@ -165,6 +166,15 @@ export const SCAN_KINDS: Record<string, string> = {
     "List each distinct product as its own item (at most 12): brand and product name as printed, one usual serving in grams (or the printed serving size) and its nutrients for that serving, using printed nutrition facts when they are readable.",
     "The user confirms each product separately. Set is_food to true when at least one product can be identified, otherwise false.",
     "size_anchor is \"packaging\" when a printed size was used, otherwise an empty string; servings is 1.",
+  ].join("\n"),
+  // Paket P2 (Nr. 14): eigenes Lebensmittel aus Fotos (Vorderseite und Nährwert-Etikett EINES Produkts). Die App
+  // rechnet den einen Posten auf 100 g um und zeigt die Werte zum Prüfen; gespeichert wird erst nach dem Prüfen.
+  own_food: [
+    "Scan kind: own food. The photos show ONE packaged food or drink product: usually the front of the package and its nutrition label, maybe also the ingredient list. All photos belong to this one product.",
+    "Return exactly one item: name is the brand and product name as printed on the front; grams is 100; the item's nutrients are per 100 g (per 100 ml for drinks) as printed on the nutrition label. If the label only gives values per serving, convert them to 100 g.",
+    "household_measure is the serving size printed on the package with its weight, e.g. \"1 bar (45 g)\" or \"1 glass (250 ml)\", or an empty string when none is printed.",
+    "If no nutrition label is readable, use typical values per 100 g for exactly this kind of product and set confidence to \"low\". meal_name is the product name.",
+    "Set is_food to false when no food or drink product can be identified. size_anchor is \"label\" when printed values were used, otherwise an empty string; servings is 1; main_uncertainty is \"none\"; gain_tip may be an empty string.",
   ].join("\n"),
   recipe: [
     "Scan kind: recipe. The photo or text shows a recipe (a recipe page, a card, a screenshot or a list of ingredients), not a plate.",
@@ -256,6 +266,11 @@ export function finalizeMeal(raw: unknown, ctx: Record<string, string> = {}): un
   }
   // Gericht aus Link: nur aus dem Namen geschätzt, keine Rückfrage, eine Portion.
   if (ctx.scan_kind === "recipe_link") r.main_uncertainty = "none";
+  // Eigenes Lebensmittel (Paket P2): genau ein Posten, keine Rückfrage; die App prüft die Werte mit dem Nutzer.
+  if (ctx.scan_kind === "own_food") {
+    items.splice(1);
+    r.main_uncertainty = "none";
+  }
   if (r.confidence === "high") r.main_uncertainty = "none";
   // Fassung 8: Portionsfrage der KI nur, wenn die Menge nicht zu sehen ist oder die KI „niedrig“ sagt. Bei „mittel“ und
   // sichtbarer Menge fällt sie weg (die App fragt bei kleinen Tellern selbst, PlateQuestion.pick includingSmallPortions).

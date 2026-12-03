@@ -13,87 +13,88 @@
    "category": "Jeans",
    "size": "",
    "color": "Blau",
-   "material": "vermutlich Baumwolle-Denim",
-   "audience": "unisex"
+   "material": "",
+   "audience": "unknown"
   },
   "brand_confidence": "low",
   "item_group": "jeans_trousers",
   "price_class": "no_name",
   "brand_clues": [],
-  "material_basis": "visual",
+  "material_basis": "unknown",
   "tags_attached": false,
   "close_up": false,
   "luxury_suspected": false,
+  "known_model": "",
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "No-Name-Jeans in deutlich getragener Optik; die starke Waschung und Abnutzung drücken den Wiederverkaufswert.",
+  "price_reason": "Diese Jeans wirkt wie ein No-Name-/ungebrandetes Modell in deutlich getragener Optik; solche Jeans verkaufen sich gebraucht meist nur günstig.",
   "evidence": {
    "kind": "Form und 5-Pocket-Schnitt",
    "brand": "",
    "size": "",
-   "material": "Optik von Denim"
+   "material": "",
+   "model": ""
   },
   "condition": {
    "grade": "good",
    "flaws": [
-    "starke Waschung",
-    "sichtbare Abriebspuren an den Oberschenkeln und Knien",
-    "ausgebleichte Stellen",
-    "leichte Kantenabnutzung am Saum"
+    "deutliche Aufhellungen an den Oberschenkeln und Knien",
+    "sichtbare Tragespuren am Saum",
+    "ausgewaschene Farbe"
    ],
-   "summary": "Gebraucht mit deutlichen Wasch- und Tragespuren, aber ohne klar erkennbare Löcher oder Risse."
+   "summary": "Gebraucht mit klaren Wasch- und Tragespuren, aber ohne erkennbare große Schäden."
   },
   "price": {
-   "low": 6,
-   "typical": 8,
-   "high": 10,
+   "low": 9,
+   "typical": 12,
+   "high": 16,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 6,
-    "typical": 8,
-    "high": 10,
-    "sell_days": 14,
-    "note": "Passt gut zu günstiger Mode und erreicht viele Käuferinnen und Käufer."
+    "low": 9,
+    "typical": 12,
+    "high": 16,
+    "sell_days": 21,
+    "note": "Passt gut zu Modekäufern, aber No-Name-Jeans brauchen einen niedrigen Preis."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 5,
-    "typical": 7,
-    "high": 9,
-    "sell_days": 21,
-    "note": "Lokal oft nur mit kleinem Preis interessant, besonders ohne Marke."
+    "low": 8,
+    "typical": 10,
+    "high": 13,
+    "sell_days": 14,
+    "note": "Lokal oft nur mit Rabatt verkäuflich, dafür schnell abholbar."
    },
    {
     "marketplace": "ebay",
-    "low": 6,
-    "typical": 8,
-    "high": 10,
-    "sell_days": 30,
-    "note": "Möglich, aber No-Name-Jeans verkaufen sich dort meist langsamer."
+    "low": 9,
+    "typical": 11,
+    "high": 15,
+    "sell_days": 28,
+    "note": "Weniger ideal ohne Marke; Versand lohnt sich nur bei passendem Preis."
    }
   ],
-  "best_market": "vinted",
+  "best_market": "kleinanzeigen",
   "listing": {
-   "title": "Jeans blau, 5-Pocket, Gr. ",
-   "description": "Blaue Jeans im klassischen 5-Pocket-Stil. Gebraucht mit deutlicher Waschung und sichtbaren Tragespuren. Keine erkennbaren Löcher oder Risse auf dem Foto. Privatverkauf.",
+   "title": "Jeans Blau, Used Look",
+   "description": "Verkauft wird eine Jeans in blauem Used Look. Der Zustand ist gebraucht mit deutlichen Aufhellungen und Tragespuren am Saum. Keine weiteren Angaben zu Marke, Größe oder Material erkennbar. Privatverkauf.",
    "hashtags": [
     "Jeans",
-    "blau",
-    "5Pocket",
-    "Denim",
-    "gebraucht"
+    "Blau",
+    "UsedLook",
+    "Hose",
+    "Denim"
    ]
   },
   "tips": [
-   "Sauber und gebügelt fotografieren, das verbessert den Eindruck deutlich.",
-   "Nahaufnahme von Bund, Innenetikett und Saum ergänzen.",
-   "Als günstige Basic-Jeans einstellen, um schneller zu verkaufen."
+   "Die Jeans vor dem Fotografieren waschen und glatt legen.",
+   "Ein Foto von Etikett und Bund erhöht das Vertrauen.",
+   "Mit anderen Kleidungsstücken zusammen einstellen, wenn du mehrere Teile hast."
   ],
-  "search_query": "Jeans blau 5-Pocket",
+  "search_query": "Jeans blau used",
   "note": "Marke und Größe sind auf dem Foto nicht lesbar.",
   "price_source": "table"
  }

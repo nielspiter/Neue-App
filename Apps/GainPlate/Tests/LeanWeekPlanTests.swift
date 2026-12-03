@@ -5,29 +5,45 @@ import PhotoCore
 /// Wochenplan beim Abnehmen (Anforderung 3.12.2026): leichtere Gerichte, die Tagessumme liegt nie über dem Tagesziel und
 /// nie unter der Untergrenze, Portionen nie unter 0,75, zuerst fällt „Zwischendurch“ weg.
 final class LeanWeekPlanTests: XCTestCase {
-    /// Grundlage der neuen Gerichte: kcal, Eiweiß, Kohlenhydrate, Fett je 100 g (BLS 3.02 bzw. USDA FoodData Central,
-    /// gerundet; Getreide, Reis, Nudeln, Linsen roh; Kichererbsen und Thunfisch abgetropft aus der Dose; Tomatensoße als
-    /// passierte Tomaten; Quark mager; Skyr natur).
-    static let per100g: [String: (kcal: Double, protein: Double, carbs: Double, fat: Double)] = [
-        "oats": (372, 13.5, 58.7, 7.0), "skyr": (63, 11, 4, 0.2), "quark": (67, 12, 4, 0.3), "berries": (40, 0.8, 7.5, 0.4),
-        "apple": (52, 0.3, 11.4, 0.2), "eggs": (137, 12.9, 0.7, 9.3), "bread": (250, 8.5, 46, 2.0),
-        "tomatoes": (18, 0.9, 2.6, 0.2), "tofu": (120, 13, 1.5, 7), "peppers": (20, 1, 3, 0.3),
-        "chicken": (110, 23.5, 0, 1.2), "rice": (350, 7, 78, 0.6), "broccoli": (28, 2.8, 2.7, 0.4),
-        "carrots": (25, 0.9, 4.8, 0.2), "oil": (900, 0, 0, 100), "tuna": (110, 25, 0, 0.8), "pasta": (355, 12.5, 70, 1.8),
-        "lentils": (315, 24, 50, 1.5), "potatoes": (72, 2, 15, 0.1), "tomatosauce": (27, 1.4, 5, 0.2),
-        "salmon": (200, 20, 0, 13), "peas": (75, 5.5, 12, 0.4), "chickpeas": (120, 7, 16, 2.5), "spinach": (20, 2.5, 1, 0.4),
-        "wraps": (305, 8.5, 50, 7.5), "soyyoghurt": (48, 4, 2.1, 2.3), "honey": (304, 0.3, 82, 0)
-    ]
+    /// Erzeugte Zutaten-Tabelle (`Resources/Ingredients.json` aus `tools/basic_foods.py`, USDA FoodData Central, je 100 g:
+    /// Getreide, Reis, Nudeln, Linsen roh; Kichererbsen, Bohnen und Thunfisch abgetropft aus der Dose). Ersetzt die
+    /// frühere, von Hand getippte Tabelle (Messlatte Nr. 38).
+    struct IngredientFile: Decodable {
+        struct Row: Decodable {
+            let id: String
+            let kcal: Double
+            let protein: Double
+            let carbs: Double
+            let fat: Double
+            let fdcId: Int?
+        }
+        let source: String
+        let ingredients: [Row]
+    }
+
+    static func ingredientFile() throws -> IngredientFile {
+        let url = Bundle(for: PlanStore.self).url(forResource: "Ingredients", withExtension: "json")
+            ?? Bundle.main.url(forResource: "Ingredients", withExtension: "json")
+        let found = try XCTUnwrap(url, "Resources/Ingredients.json fehlt im App-Bündel")
+        return try JSONDecoder().decode(IngredientFile.self, from: Data(contentsOf: found))
+    }
+
+    /// Werte je 100 g nach Kennung der Zutat.
+    static func per100g() throws -> [String: IngredientFile.Row] {
+        let rows = try ingredientFile().ingredients
+        return Dictionary(rows.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+    }
 
     private var lean: [PlanDish] { PlanDish.all.filter(\.lean) }
     private let start = Date(timeIntervalSince1970: 1_800_000_000)
 
     func testLeanDishValuesComeFromTheIngredientTable() throws {
-        XCTAssertEqual(lean.count, 12)
+        let table = try Self.per100g()
+        XCTAssertEqual(lean.count, 44)
         for dish in lean {
             var sum = (kcal: 0.0, protein: 0.0, carbs: 0.0, fat: 0.0)
             for ing in dish.ingredients {
-                let row = try XCTUnwrap(Self.per100g[ing.id], "\(dish.id): \(ing.id)")
+                let row = try XCTUnwrap(table[ing.id], "\(dish.id): \(ing.id)")
                 sum.kcal += row.kcal * ing.grams / 100
                 sum.protein += row.protein * ing.grams / 100
                 sum.carbs += row.carbs * ing.grams / 100
@@ -40,10 +56,47 @@ final class LeanWeekPlanTests: XCTestCase {
         }
     }
 
-    func testThreeLighterDishesPerMealEachWithOneWithoutMeatOrFish() {
+    /// Messlatte Nr. 38: `Ingredients.json` ist aus der USDA-Quelldatei erzeugt (FDC-Nummern), und jedes Gericht
+    /// (leicht und nicht leicht) ist aus dieser Tabelle nachrechenbar: kcal, Eiweiß, Kohlenhydrate und Fett je auf 2 %
+    /// genau (mindestens 0,5, weil die Gerichte ganze Zahlen tragen). Nachrechnen und neu schreiben:
+    /// `tools/dish_values.py`. Läuft immer (kein Überspringen mehr): fehlt die Datei, schlägt der Test fehl.
+    func testEveryDishRecomputesFromTheUSDAIngredientFile() throws {
+        let file = try Self.ingredientFile()
+        XCTAssertTrue(file.source.hasPrefix("USDA FoodData Central"), file.source)
+        XCTAssertFalse(file.ingredients.isEmpty)
+        var table: [String: IngredientFile.Row] = [:]
+        for row in file.ingredients {
+            XCTAssertNotNil(row.fdcId, "\(row.id): FDC-Nummer fehlt")
+            table[row.id] = row
+        }
+        for dish in PlanDish.all {
+            var sum = (kcal: 0.0, protein: 0.0, carbs: 0.0, fat: 0.0)
+            var complete = true
+            for ing in dish.ingredients {
+                guard let row = table[ing.id] else {
+                    XCTFail("\(dish.id): Zutat \(ing.id) fehlt in Ingredients.json")
+                    complete = false
+                    continue
+                }
+                sum.kcal += row.kcal * ing.grams / 100
+                sum.protein += row.protein * ing.grams / 100
+                sum.carbs += row.carbs * ing.grams / 100
+                sum.fat += row.fat * ing.grams / 100
+            }
+            guard complete else { continue }
+            func near(_ value: Double, _ computed: Double) -> Bool { abs(value - computed) <= max(0.02 * computed, 0.5) }
+            XCTAssertTrue(near(dish.kcal, sum.kcal), "\(dish.id): \(dish.kcal) kcal, USDA \(Int(sum.kcal.rounded()))")
+            XCTAssertTrue(near(dish.protein, sum.protein), "\(dish.id): Eiweiß \(dish.protein), USDA \(sum.protein)")
+            XCTAssertTrue(near(dish.carbs, sum.carbs), "\(dish.id): Kohlenhydrate \(dish.carbs), USDA \(sum.carbs)")
+            XCTAssertTrue(near(dish.fat, sum.fat), "\(dish.id): Fett \(dish.fat), USDA \(sum.fat)")
+        }
+    }
+
+    /// P3 Nr. 17: je Mahlzeit elf leichtere Gerichte (vorher drei), je Mahlzeit mehrere ohne Fleisch und Fisch.
+    func testElevenLighterDishesPerMealEachWithSomeWithoutMeatOrFish() {
         for slot in PlanDish.Slot.allCases {
             let dishes = lean.filter { $0.slot == slot }
-            XCTAssertEqual(dishes.count, 3, "\(slot)")
+            XCTAssertEqual(dishes.count, 11, "\(slot)")
             XCTAssertTrue(dishes.contains { $0.tags.contains(.vegetarian) }, "\(slot)")
             for dish in dishes {
                 XCTAssertTrue(dish.fitsLosing, dish.id)

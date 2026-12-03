@@ -43,6 +43,8 @@ struct WeekBudgetContent: View {
                         }
                     } else {
                         totalCard(plan)
+                        // Paket P4: nicht gegessene kcal auf den nächsten Tag (ab Werk aus).
+                        RolloverCard(plan: plan)
                         if plan.style == .manual {
                             Card(padding: GPSpace.outer) {
                                 VStack(alignment: .leading, spacing: 8) {

@@ -273,6 +273,8 @@ struct InsightDetailView: View {
                 }
                 .chartXScale(domain: start...data.axisEnd)
                 .chartXSelection(value: $selectedDate)
+                // Paket P5 (Nr. 28): verschieben und zoomen.
+                .chartZoomPan(start: start, end: data.axisEnd)
             }
         }
         rangeBar
@@ -346,6 +348,8 @@ struct InsightDetailView: View {
                 .chartXScale(domain: start...data.axisEnd)
                 .chartYScale(domain: .automatic(includesZero: false))
                 .chartXSelection(value: $selectedDate)
+                // Paket P5 (Nr. 28): verschieben und zoomen.
+                .chartZoomPan(start: start, end: data.axisEnd)
             }
         }
         rangeBar
@@ -424,13 +428,68 @@ struct InsightDetailView: View {
                     .chartXScale(domain: start...data.axisEnd)
                     .chartYScale(domain: .automatic(includesZero: false))
                     .chartXSelection(value: $selectedDate)
+                    // Paket P5 (Nr. 28): verschieben und zoomen.
+                    .chartZoomPan(start: start, end: data.axisEnd)
                 }
             }
             rangeBar
             legend([(T("insight.legend.trend"), LegendSwatch(kind: .line, color: GPData.weight)),
                     (T("insight.legend.goal"), LegendSwatch(kind: .dashed, color: GPData.reference)),
                     (T("insight.legend.start"), LegendSwatch(kind: .dashed, color: .secondary))])
+            // Paket P5 (Nr. 27): Zielfortschritt je Woche.
+            goalWeekCard(plan: plan, trend: data.trend, start: start, end: data.axisEnd, now: data.now)
         }
+    }
+
+    // MARK: Zielfortschritt je Woche (Paket P5, Nr. 27)
+
+    @ViewBuilder private func goalWeekCard(plan: GainPlan, trend: [(date: Date, kg: Double)], start: Date, end: Date,
+                                           now: Date) -> some View {
+        let weeks: [GoalWeekPoint] = GoalWeekly.points(plan: plan, trend: trend, from: start, now: now)
+        if let latest = weeks.last {
+            let first: Date = min(weeks.first?.weekStart ?? start, start)
+            Card(padding: GPSpace.outer) {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(T("p5.goalWeeks.title"))
+                        .font(theme.font(.headline, weight: .semibold))
+                    Text(goalWeekLine(latest))
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Chart {
+                        RuleMark(y: .value(T("insight.legend.goal"), 100.0))
+                            .foregroundStyle(GPData.reference)
+                            .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
+                        ForEach(weeks, id: \.weekStart) { w in
+                            BarMark(x: .value("Woche", w.weekStart, unit: .weekOfYear), y: .value("%", w.progress * 100))
+                                .foregroundStyle(GPData.weight.opacity(0.8))
+                                .cornerRadius(3)
+                        }
+                    }
+                    .chartYScale(domain: 0.0...100.0)
+                    .chartXScale(domain: first...end)
+                    .chartZoomPan(start: first, end: end)
+                    .frame(height: 190)
+                    .accessibilityLabel(T("p5.goalWeeks.title"))
+                    .accessibilityValue(goalWeekLine(latest))
+                    Text(T("p5.goalWeeks.note"))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+    }
+
+    /// „Woche ab 23. Nov.: ≈ 40 % des Weges (+5 Punkte zur Woche davor)“.
+    private func goalWeekLine(_ p: GoalWeekPoint) -> String {
+        let percent: String = (p.progress * 100).insightStep(5).whole
+        var text: String = T("p5.goalWeeks.last", p.weekStart.formatted(.dateTime.day().month(.abbreviated)), percent)
+        if let change = p.change {
+            let points: Double = (change * 100).rounded()
+            text += " " + T("p5.goalWeeks.change", (points > 0 ? "+" : "") + points.whole)
+        }
+        return text
     }
 
     // MARK: Energieverbrauch
@@ -472,6 +531,8 @@ struct InsightDetailView: View {
                 .chartXScale(domain: start...data.axisEnd)
                 .chartYScale(domain: .automatic(includesZero: false))
                 .chartXSelection(value: $selectedDate)
+                // Paket P5 (Nr. 28): verschieben und zoomen.
+                .chartZoomPan(start: start, end: data.axisEnd)
             }
         }
         rangeBar
@@ -574,6 +635,8 @@ struct InsightDetailView: View {
                 }
                 .chartXScale(domain: start...data.axisEnd)
                 .chartXSelection(value: $selectedDate)
+                // Paket P5 (Nr. 28): verschieben und zoomen.
+                .chartZoomPan(start: start, end: data.axisEnd)
             }
         }
         rangeBar

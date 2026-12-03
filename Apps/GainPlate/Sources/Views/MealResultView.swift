@@ -53,6 +53,11 @@ struct MealResultView: View {
     /// Antwort auf die Frage nach der Teller- oder Schüsselgröße (Rezept-Fassung 6).
     @State private var plateAnswer: PlateSizeAnswer?
     @State private var excluded: Set<Int> = []
+    /// Paket P1 Nr. 2: geänderte Grammzahl je Zutat (Index → Gramm je ganzer Portion, `ItemGrams`).
+    @State private var gramEdits: [Int: Double] = [:]
+    @State private var gramTarget: Int = -1
+    @State private var gramText = ""
+    @State private var showsGramEditor = false
     @State private var saved = false
     /// Gewählte Zugaben („Teller aufwerten“), werden beim Speichern als eigene Einträge angelegt.
     @State private var boosts: Set<String> = []
@@ -86,7 +91,7 @@ struct MealResultView: View {
 
     /// Posten, die der Nutzer nicht abgewählt hat.
     private var includedItems: [MealItem] {
-        analysis.items.enumerated().filter { !excluded.contains($0.offset) }.map(\.element)
+        ItemGrams.apply(gramEdits, to: analysis.items).enumerated().filter { !excluded.contains($0.offset) }.map(\.element)
     }
 
     /// Gezählte Menge je fotografierter Menge: Portion mal gegessener Anteil.
@@ -148,6 +153,7 @@ struct MealResultView: View {
             // Nach „Ergänzen und neu auswerten“: neue Posten, Auswahl und Rückfrage zurücksetzen (die Frage kann eine andere sein).
             name = new.mealName
             excluded = []
+            gramEdits = [:]
             questionState = .open
             fat = nil
             if portionAnswer != nil || plateAnswer != nil { portion = 1 }
@@ -194,6 +200,8 @@ struct MealResultView: View {
             }
             .padding(.horizontal, GPSpace.outer)
             .padding(.bottom, GPSpace.section)
+            // Paket P7 (Nr. 37): Ergebnis im Foto-Ablauf des Kerns auf dem iPad als lesbare Spalte (eigene Ansicht der App).
+            .gpReadableWidth()
         }
         .safeAreaInset(edge: .bottom) { actions }
         .onChange(of: portionFocus) { _, _ in
@@ -757,32 +765,49 @@ struct MealResultView: View {
                     Spacer()
                     Text(T("result.items.hint")).font(GPText.caption.font).foregroundStyle(.secondary)
                 }
-                ForEach(Array(analysis.items.enumerated()), id: \.offset) { index, item in
+                ForEach(Array(analysis.items.enumerated()), id: \.offset) { index, original in
                     let on = !excluded.contains(index)
-                    Button {
-                        Haptics.tick()
-                        if on { excluded.insert(index) } else { excluded.remove(index) }
-                    } label: {
-                        HStack(alignment: .top, spacing: 10) {
-                            Image(systemName: on ? "checkmark.circle.fill" : "circle")
-                                .foregroundStyle(on ? Color.primary : Color.secondary)
-                            VStack(alignment: .leading, spacing: 2) {
+                    let item: MealItem = gramEdits[index].map { ItemGrams.scaled(original, toGrams: $0) } ?? original
+                    HStack(alignment: .top, spacing: 10) {
+                        Button {
+                            Haptics.tick()
+                            if on { excluded.insert(index) } else { excluded.remove(index) }
+                        } label: {
+                            HStack(alignment: .top, spacing: 10) {
+                                Image(systemName: on ? "checkmark.circle.fill" : "circle")
+                                    .foregroundStyle(on ? Color.primary : Color.secondary)
                                 Text(item.name).font(GPText.body.font)
                                     .strikethrough(!on)
                                     .fixedSize(horizontal: false, vertical: true)
-                                Text("\((item.grams * amount).whole) g").font(GPText.caption.font).foregroundStyle(.secondary)
+                                Spacer(minLength: 0)
                             }
-                            Spacer()
-                            if showsNumbers {
-                                Text("\((item.kcal * amount).whole) kcal")
-                                    .font(GPText.body.font.monospacedDigit())
-                                    .foregroundStyle(on ? .primary : .secondary)
-                            }
+                            .contentShape(Rectangle())
                         }
-                        .contentShape(Rectangle())
+                        .buttonStyle(.plain)
+                        .accessibilityAddTraits(on ? .isSelected : [])
+                        // Paket P1 Nr. 2: Gramm je Zutat direkt ändern; Werte rechnen anteilig mit.
+                        Button {
+                            gramTarget = index
+                            gramText = String(Int((item.grams * amount).rounded()))
+                            showsGramEditor = true
+                        } label: {
+                            HStack(spacing: 4) {
+                                Text("\((item.grams * amount).whole) g")
+                                Image(systemName: "pencil").font(.caption2)
+                            }
+                            .font(GPText.caption.font.monospacedDigit())
+                            .foregroundStyle(gramEdits[index] != nil ? Color.primary : Color.secondary)
+                            .frame(minHeight: 32)
+                        }
+                        .buttonStyle(.borderless)
+                        .disabled(!on || original.grams <= 0)
+                        .accessibilityLabel(T("p1.grams.a11y", item.name, (item.grams * amount).whole))
+                        if showsNumbers {
+                            Text("\((item.kcal * amount).whole) kcal")
+                                .font(GPText.body.font.monospacedDigit())
+                                .foregroundStyle(on ? .primary : .secondary)
+                        }
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(on ? .isSelected : [])
                     Divider()
                 }
                 if scan.canReanalyze {
@@ -795,6 +820,34 @@ struct MealResultView: View {
                     .foregroundStyle(.primary)
                 }
             }
+        }
+        .alert(T("p1.grams.title"), isPresented: $showsGramEditor) {
+            TextField(T("p1.grams.placeholder"), text: $gramText)
+                .keyboardType(.decimalPad)
+            Button(T("p1.grams.save")) { saveGrams() }
+            if gramEdits[gramTarget] != nil {
+                Button(T("p1.grams.reset"), role: .destructive) { gramEdits[gramTarget] = nil }
+            }
+            Button(T("common.cancel"), role: .cancel) {}
+        } message: {
+            Text(T("p1.grams.message"))
+        }
+    }
+
+    /// Paket P1 Nr. 2: eingegebene Gramm (für die gezeigte Menge) auf die ganze Portion zurückrechnen; 0 g wählt ab.
+    private func saveGrams() {
+        guard analysis.items.indices.contains(gramTarget), let shown = ItemGrams.parse(gramText) else { return }
+        Haptics.tick()
+        if shown <= 0 {
+            excluded.insert(gramTarget)
+            return
+        }
+        guard let base = ItemGrams.baseGrams(shown: shown, amount: amount) else { return }
+        let original: MealItem = analysis.items[gramTarget]
+        if abs(base - original.grams) < 0.5 {
+            gramEdits[gramTarget] = nil
+        } else {
+            gramEdits[gramTarget] = base
         }
     }
 
@@ -848,8 +901,10 @@ struct MealResultView: View {
         .padding(.vertical, GPSpace.row)
         // Fester Fuß wächst bei großer Schrift nur begrenzt mit, damit er den Inhalt nicht verdeckt.
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        // Paket P7 (Nr. 37): Knöpfe in derselben lesbaren Spalte wie das Ergebnis, die Leiste selbst über die ganze Breite.
+        .gpReadableWidth()
         .background(.bar)
-        .task(id: "\(portion)-\(eaten.rawValue)-\(fat?.rawValue ?? "")-\(excluded.count)-\(String(describing: questionState))") { renderShare() }
+        .task(id: "\(portion)-\(eaten.rawValue)-\(fat?.rawValue ?? "")-\(excluded.count)-\(gramEdits.values.reduce(0, +))-\(String(describing: questionState))") { renderShare() }
         .onAppear(perform: recordTestLog)
     }
 

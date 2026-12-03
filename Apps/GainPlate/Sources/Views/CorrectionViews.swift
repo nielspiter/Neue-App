@@ -301,6 +301,8 @@ struct PortionConfirmSheet: View {
                     }
                     .monospacedDigit()
                 }
+                // Paket P1 Nr. 5: dieselbe Mahlzeit mit dieser Menge als weiteren Favoriten merken.
+                if share == .custom { P1FavoriteAmountButton(meal: preview, factor: chosen) }
             }
             .navigationTitle(T("g24.portion.title"))
             .navigationBarTitleDisplayMode(.inline)

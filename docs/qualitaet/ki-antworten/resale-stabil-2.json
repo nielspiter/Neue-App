@@ -11,7 +11,7 @@
   "item": {
    "title": "Lederjacke",
    "brand": "",
-   "category": "Lederjacke",
+   "category": "Jacke",
    "size": "",
    "color": "Schwarz",
    "material": "vermutlich Leder",
@@ -25,75 +25,77 @@
   "tags_attached": false,
   "close_up": true,
   "luxury_suspected": false,
+  "known_model": "",
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Eine schwarze Lederjacke ohne erkennbare Marke ist gebraucht gefragt, aber die sichtbaren Falten und der allgemeine Tragezustand drücken den Preis etwas.",
+  "price_reason": "Die Lederjacke wirkt gebraucht mit sichtbaren Falten und Abrieb an den Nähten; ohne erkennbare Marke liegt der Gebrauchtwert eher im unteren Bereich.",
   "evidence": {
-   "kind": "Form und Reißverschlüsse",
+   "kind": "Form und Reißverschlüsse einer Jacke",
    "brand": "",
    "size": "",
-   "material": "Oberfläche und Glanz"
+   "material": "optisch an der Oberfläche",
+   "model": ""
   },
   "condition": {
    "grade": "good",
    "flaws": [
-    "sichtbare Falten",
-    "leichte Gebrauchsspuren an der Oberfläche"
+    "sichtbare Falten und Tragespuren",
+    "leichte Abriebspuren an der Oberfläche"
    ],
-   "summary": "Gebrauchter Zustand mit sichtbaren Falten und leichten Tragespuren; nur der Detailausschnitt ist zu sehen."
+   "summary": "Der Zustand wirkt insgesamt gebraucht, aber noch ordentlich; die Funktion der Reißverschlüsse ist auf dem Foto nicht geprüft."
   },
   "price": {
-   "low": 11,
-   "typical": 14,
-   "high": 18,
+   "low": 26,
+   "typical": 35,
+   "high": 45,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 11,
-    "typical": 14,
-    "high": 18,
+    "low": 26,
+    "typical": 35,
+    "high": 45,
     "sell_days": 14,
-    "note": "Gut für Modeartikel ohne Marke, wenn die Jacke sauber und gut fotografiert ist."
+    "note": "Gut für Modeartikel ohne Marke, besonders wenn die Jacke sauber und gut fotografiert ist."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 9,
-    "typical": 12,
-    "high": 15,
-    "sell_days": 18,
-    "note": "Lokal oft etwas günstiger, aber für Abholung und Anprobe praktisch."
+    "low": 22,
+    "typical": 30,
+    "high": 40,
+    "sell_days": 10,
+    "note": "Lokale Abholung funktioniert bei Jacken oft schnell, der Preis liegt dort meist etwas niedriger."
    },
    {
     "marketplace": "ebay",
-    "low": 10,
-    "typical": 13,
-    "high": 17,
+    "low": 25,
+    "typical": 35,
+    "high": 45,
     "sell_days": 21,
-    "note": "Bundesweit sinnvoll, wenn die Jacke hochwertig wirkt und gute Fotos vorhanden sind."
+    "note": "Für eine unmarkierte Lederjacke möglich, aber ohne Marke meist langsamer als auf Vinted."
    }
   ],
   "best_market": "vinted",
   "listing": {
    "title": "Lederjacke schwarz",
-   "description": "Schwarze Lederjacke im gebrauchten Zustand. Der genaue Schnitt ist auf dem Foto nicht vollständig zu sehen. Sichtbar sind Falten und leichte Tragespuren an der Oberfläche. Privatverkauf.",
+   "description": "Schwarze Jacke im Leder-Look bzw. aus Leder, gebraucht mit sichtbaren Falten und leichten Abriebspuren. Die Reißverschlüsse sind auf dem Foto sichtbar, die Funktion wurde nicht geprüft. Privatverkauf.",
    "hashtags": [
     "Lederjacke",
     "schwarz",
     "Jacke",
     "Vintage",
-    "Biker"
+    "gebraucht"
    ]
   },
   "tips": [
-   "Ein Foto der gesamten Jacke und des Innenlabels ergänzt die Anzeige deutlich.",
-   "Die Jacke vor dem Fotografieren reinigen und glatt aufhängen.",
-   "Reißverschlüsse und Nähte separat zeigen, damit der Zustand besser einschätzbar ist."
+   "Die Jacke einmal reinigen und glatt aufhängen, das verbessert den Eindruck deutlich.",
+   "Nahaufnahmen von Etikett, Reißverschlüssen und eventuellen Markenhinweisen ergänzen.",
+   "Im Herbst und Winter einstellen, dann ist die Nachfrage meist höher."
   ],
   "search_query": "Lederjacke schwarz",
-  "note": "Nur ein Detailfoto ist sichtbar, daher sind Schnitt, Marke und Größe nicht erkennbar.",
+  "note": "Die Marke ist auf dem Foto nicht erkennbar, daher nur eine vorsichtige Schätzung.",
   "price_source": "table"
  },
  "fehler": null

@@ -6,11 +6,13 @@ import PhotoCore
 struct HelpCenterView: View {
     @Environment(\.theme) private var theme
     @Environment(\.openURL) private var openURL
+    @Environment(PlanStore.self) private var planStore
     @State private var query = ""
     @State private var tipsReset = false
 
     var body: some View {
-        let results = HelpCenter.search(query)
+        // Paket P8: Artikel für alle drei Ziele; Abnehmen und Schutzfall regelt `P8Help.isVisible`.
+        let results = HelpCenter.search(query, plan: planStore.plan)
         List {
             if query.isEmpty {
                 Section {
@@ -20,6 +22,7 @@ struct HelpCenterView: View {
                 } footer: {
                     Text(T("help3.mapSection.footer"))
                 }
+                BasicsHelpSection()
             }
             Section {
                 if results.isEmpty {
@@ -65,6 +68,10 @@ struct HelpCenterView: View {
             }
         }
         .searchable(text: $query, prompt: T("help3.search"))
+        .onAppear {
+            // Nur Bildschirmfotos (`-p8HelpQuery Eiweiß`): Suche schon ausgefüllt.
+            if query.isEmpty, let shot = P8Start.helpQueryShot { query = shot }
+        }
         .navigationTitle(T("help3.title"))
         .navigationBarTitleDisplayMode(.inline)
     }

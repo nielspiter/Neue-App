@@ -335,6 +335,8 @@ struct WeightChartCard: View {
         }
         .chartXScale(domain: chartDomain)
         .chartYScale(domain: .automatic(includesZero: false))
+        // Paket P5 (Nr. 28): verschieben und zoomen.
+        .chartZoomPan(start: chartDomain.lowerBound, end: chartDomain.upperBound)
         .frame(height: 220)
     }
 }
@@ -684,19 +686,27 @@ struct WeeklyCheckCard: View {
                 // Schutz geht vor: nur die neutrale Angabe oben, kein Vergleich mit dem Plan, kein Vorschlag.
                 Text(T("weekly.protected")).font(GPText.body.font)
                     .fixedSize(horizontal: false, vertical: true)
+                // Paket P9 (G-A10): Gewicht fällt deutlich. Im Schutzfall ändert GainPlate keine Zahl, nennt aber ruhig,
+                // mit wem man das bespricht.
+                if check.fastLoss || check.fallingBrake {
+                    Label(T("p9.weekly.protectedFalling"), systemImage: "stethoscope")
+                        .font(GPText.body.font)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             } else {
                 Text(T("weekly.actual", signed(check.actualPerWeek), signed(check.plannedPerWeek)))
                     .font(GPText.body.font)
                     .fixedSize(horizontal: false, vertical: true)
                 if let note = FastLossRaiseNote.recent(plan: planStore.plan) {
                     // Zu schnelle Abnahme: GainPlate hat selbst angehoben (Schutzregel), kein Knopf zum Überspringen.
-                    Label(T("all1.weekly.fastLoss"), systemImage: "stethoscope")
+                    // Paket P9 (G-A10): dasselbe beim Halten und Definieren, mit eigenem Grund.
+                    Label(T(note.reasonKey), systemImage: "stethoscope")
                         .font(GPText.body.font)
                         .fixedSize(horizontal: false, vertical: true)
                     Text(T("all1.weekly.raised", note.deltaKcal.whole, note.newTarget.whole))
                         .font(GPText.section.font)
                         .fixedSize(horizontal: false, vertical: true)
-                    Text(T("all1.weekly.raised.change")).font(GPText.caption.font).foregroundStyle(.secondary)
+                    Text(T(note.changeKey)).font(GPText.caption.font).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 } else if checkSettings.isDue(lastHandled: weeklyHandled) || checkEarly {
                     // Der Vorschlag, der das Ziel anpasst, gehört zu Premium. Die Woche selbst bleibt gratis.
@@ -836,6 +846,11 @@ struct WeeklyCheckCard: View {
         // Abnehmen deutlich schneller als geplant (Auflage 2): ruhig, mit ärztlichem Rat, ohne Lob.
         if check.fastLoss {
             Label(T("all1.weekly.fastLoss"), systemImage: "stethoscope")
+                .font(GPText.body.font)
+                .fixedSize(horizontal: false, vertical: true)
+        } else if check.fallingBrake {
+            // Paket P9 (G-A10): Bremse beim Halten oder Definieren.
+            Label(T("p9.weekly.falling"), systemImage: "stethoscope")
                 .font(GPText.body.font)
                 .fixedSize(horizontal: false, vertical: true)
         }

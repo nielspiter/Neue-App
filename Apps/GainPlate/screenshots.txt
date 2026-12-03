@@ -101,7 +101,7 @@ light
 8g-hilfe -shotStage 2 -seedDemo YES -startTab profile -showHelpCenter YES
 9h-tagebuch-suchen-strichcode -shotStage 2 -seedDemo YES -startTab diary
 9i-tagebuch-verschieben -shotStage 2 -seedDemo YES -startTab diary -diarySelect YES -diaryMove YES
-9j-halten-sperre -shotStage 2 -seedDemo YES -startTab profile -showGoalMode YES
+9j-halten-sperre -shotStage 2 -seedDemo YES -seedLose maintain -startTab profile -showGoalMode YES
 9f-sicherung -shotStage 2 -seedDemo YES -startTab profile -showBackup YES
 9g-datenwege-vor-dem-foto -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 10a-plan -shotStage 2 -seedDemo YES -startTab profile
@@ -230,3 +230,52 @@ light
 24l-abnehmen-ende-am-ziel -shotStage 2 -seedDemo YES -seedLose goal
 24m-abnehmen-zu-schnell -shotStage 2 -seedDemo YES -seedLose fast -startTab progress -scrollTo weekly
 24n-abnehmen-wochenplan -shotStage 2 -seedDemo YES -seedLose on -startTab profile -showWeekPlan YES
+# Paket P1 Anfang
+p1-eintragen-einstellungen -shotStage 2 -seedDemo YES -startTab profile -adPage logSettings
+p1-heute-schmale-leiste -shotStage 2 -seedDemo YES -gain.p1.barStyle compact
+# Paket P1 Ende
+# Paket P2 Anfang
+p2-suche-grundlebensmittel -shotStage 2 -seedDemo YES -showQuickAdd YES -logTab search -foodSearch Apfel -p2BasicFoods YES
+p2-produkt-nutriscore-off -shotStage 2 -seedDemo YES -showQuickAdd YES -logTab search -foodSearch Haferflocken -logDetail YES
+# Paket P2 Ende
+# Paket P3 Anfang
+# P3: Zubereitungsschritte im eigenen Gericht (Nr. 16) und Ziele je Mahlzeit im Tagebuch (Nr. 18).
+p3-gericht-schritte -shotStage 2 -seedDemo YES -showQuickAdd YES -logTab library -libPart dishes -editDish YES -scrollTo steps
+p3-ziele-je-mahlzeit -shotStage 2 -seedDemo YES -startTab diary -gain.mealGoals.on YES
+# Paket P3 Ende
+# Paket P4 Anfang
+p4-tagebuch-bewegung -shotStage 2 -seedDemo YES -startTab diary -p4SeedExercise YES
+p4-apple-health-lesen -shotStage 2 -seedDemo YES -startTab profile -showHealth YES
+# Paket P4 Ende
+# Paket P5 Anfang
+p5-kacheln -shotStage 2 -seedDemo YES -p5Tiles YES
+p5-kacheln-bearbeiten -shotStage 2 -seedDemo YES -p5Tiles YES -p5TilesEditor YES
+p5-zielfortschritt-woche -shotStage 2 -seedDemo YES -startTab progress -openInsight goalProgress
+p5-export -shotStage 2 -seedDemo YES -startTab profile -adPage export
+p5-wochenbericht -shotStage 2 -seedDemo YES -startTab profile -adPage reminders
+# Paket P5 Ende
+# Paket P6 Anfang
+# P6: Fortschrittsfotos je Winkel (Nr. 31) und weitere Messstellen (Nr. 32).
+p6-fotos-winkel -shotStage 2 -seedDemo YES -startTab progress -progressArea body -scrollTo photos -p6PhotoAngle side
+p6-masse-24 -shotStage 2 -seedDemo YES -startTab progress -progressArea body -scrollTo measures -p6Measures YES -gain.body.trackedMeasures chest,upperArmLeftFlexed,upperArmRightFlexed,lowerAbdomen,thighLeft,ankleLeft
+# Paket P6 Ende
+# Paket P7 Anfang
+p7-uhr-diktat -shotStage 2 -seedDemo YES -p7VoiceShot YES
+# Paket P7 Ende
+# Paket P8 Anfang
+p8-grundlagen -shotStage 1 -seedDemo YES -shotP8 lessons
+p8-health-angebot -shotStage 1 -seedDemo YES -shotP8 health
+p8-vorlagen -shotStage 2 -seedDemo YES -startTab profile -showProgram YES -programStyle cooperative
+p8-hilfe-suche -shotStage 2 -seedDemo YES -startTab profile -showHelpCenter YES -p8HelpQuery Protein
+# Paket P8 Ende
+# Paket Halten Anfang (Store-Fotos für das Ziel Halten)
+25a-halten-heute -shotStage 2 -seedDemo YES -seedLose maintain
+25b-halten-plan -shotStage 2 -seedDemo YES -seedLose maintain -startTab profile
+25c-halten-abgleich -shotStage 2 -seedDemo YES -seedLose maintain -startTab progress -scrollTo weekly
+25d-halten-fortschritt -shotStage 2 -seedDemo YES -seedLose maintain -startTab progress
+25e-halten-wochenplan -shotStage 2 -seedDemo YES -seedLose maintain -startTab profile -showWeekPlan YES
+# Paket Halten Ende
+# Paket Fehlerseiten (Kern b6e190e7): nichts wird verschickt
+26a-fehler-ohne-netz -shotStage 2 -seedDemo YES -shotScan YES -shotOffline YES
+26b-fehler-dienst -shotStage 2 -seedDemo YES -shotScan YES -shotError YES
+# Paket Fehlerseiten Ende

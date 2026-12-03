@@ -224,6 +224,7 @@ extension OwnDish {
         copy.symbol = symbol
         copy.link = link
         copy.tolerable = tolerable
+        copy.stepsData = stepsData
         return copy
     }
 }

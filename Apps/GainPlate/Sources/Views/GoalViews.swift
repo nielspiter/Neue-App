@@ -180,7 +180,7 @@ struct GoalEditorView: View {
     }
 
     private func targetCard(_ plan: GainPlan, current: Double, preview: GoalChange.Preview) -> some View {
-        let range = GoalLimits.targetRange(plan: plan, currentKg: current)
+        let range = GoalLimits.guardedTargetRange(plan: plan, currentKg: current)
         return Card(padding: GPSpace.outer) {
             VStack(alignment: .leading, spacing: 10) {
                 Text(T("gx.goal.target")).font(GPText.section.font).foregroundStyle(.secondary)
@@ -197,6 +197,12 @@ struct GoalEditorView: View {
                 Text(T(plan.isLosing ? "all1.goal.target.range" : "gx.goal.target.range", range.lowerBound.oneDecimal, range.upperBound.oneDecimal, current.oneDecimal))
                     .font(GPText.caption.font).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
+                // Paket P9 (G-A12): ruhig sagen, warum das Ziel nicht tiefer geht.
+                if let reason = preview.guardReason {
+                    Text(T(reason == .targetUnderBMI ? "p9.goal.underBMI" : "p9.goal.belowCurrent"))
+                        .font(GPText.caption.font).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
         }
     }

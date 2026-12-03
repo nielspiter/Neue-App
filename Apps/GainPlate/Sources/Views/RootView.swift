@@ -201,11 +201,18 @@ struct RootView: View {
         .protectionRefresh()
         // Abnehmen: Ende am Ziel oder unter BMI 18,5, Tempo unter BMI 22 gedrosselt (Prüfer 3.12.2026).
         .loseAutoAdjust()
+        // Paket P9: Schutz für alle Ziele (Zielgewicht prüfen, Ende nach Wirkung, Bremse beim Halten).
+        .p9SafetyAdjust()
         // Apple Health (nur was im Profil eingeschaltet ist): beim Öffnen und beim Verlassen der App abgleichen,
         // damit Nachträge im Tagebuch und neue Wiegungen ankommen. Ohne Einschalten passiert nichts.
         .onChange(of: scenePhase, initial: true) { _, phase in
             guard phase != .inactive, HealthSettings.anyOn else { return }
             Task { await HealthSync.run(context: context) }
+        }
+        // Paket P4: Übertrag nicht gegessener kcal für heute (nur wenn eingeschaltet; `Rollover.swift`).
+        .onChange(of: scenePhase, initial: true) { _, phase in
+            guard phase == .active else { return }
+            Rollover.refresh(context: context, plan: planStore.plan)
         }
         .onChange(of: scenePhase, initial: true) { _, phase in
             // Faire Tagesgrenze: Test (5) oder Abo (8), aus StoreKit auf diesem iPhone.
@@ -214,6 +221,8 @@ struct RootView: View {
         }
         .onAppear {
             ScreenshotSupport.seedIfRequested(context: context, planStore: planStore, badges: badges)
+            // Paket P4: Beispiel-Bewegung für Bildschirmfotos (`-p4SeedExercise YES`).
+            ExerciseDiarySection.seedForScreenshot(context: context)
             // Reste früherer Aufnahmen (Band „Eingelesen“, Restaurant von heute) nur dort, wo sie hingehören.
             TaskShots.clearLeftovers(context: context)
             // Folgen zu den fünf Aufgaben (`-taskShot`, TaskScreenshots.swift): Daten in den Zustand der Szene bringen.

@@ -106,6 +106,11 @@ enum Recipe {
             tips: [T("scan.tip.anchor")],
             analyzingSteps: [T("scan.step.1"), T("scan.step.2"), T("scan.step.3"), T("scan.step.4")],
             descriptionPrompt: T("scan.describe"),
+            // Paket P1 Nr. 1: bis zu drei weitere Fotos derselben Mahlzeit (Packung, Soße, andere Seite), nur mit der
+            // Einstellung unter Plan › App und Daten › Eintragen (ab Werk aus, `EntryPrefs.extraPhotos`).
+            extraShots: EntryPrefs.extraPhotos()
+                ? MealExtraPhotos.textKeys.map { ExtraShot(title: T($0.title), hint: T($0.hint)) }
+                : [],
             measuresDepth: measuresDepth,
             depthContext: depthContext,
             context: { analysisContext(remainingKcal: remainingKcal, remainingProtein: remainingProtein) }
@@ -211,13 +216,14 @@ enum Recipe {
                 // Beim Halten ist das Wunschgewicht das jetzige.
                 isVisible: { answers in answers["goal"] != "maintain" }
             ),
+            // Paket P8 (Nr. 43): Schrittzahlen als grobe Hilfe in den Untertiteln; die Faktoren bleiben (`P8Questionnaire`).
             OnboardingQuestion(
-                id: "activity", title: T("q.activity.title"),
+                id: "activity", title: T("q.activity.title"), subtitle: T("p8.q.activity.sub"),
                 kind: .choice([
-                    OnboardingOption("low", title: T("q.activity.low"), subtitle: T("q.activity.low.sub"), systemImage: "sofa.fill"),
-                    OnboardingOption("medium", title: T("q.activity.medium"), subtitle: T("q.activity.medium.sub"), systemImage: "figure.walk"),
-                    OnboardingOption("high", title: T("q.activity.high"), subtitle: T("q.activity.high.sub"), systemImage: "figure.run"),
-                    OnboardingOption("veryHigh", title: T("q.activity.veryHigh"), subtitle: T("q.activity.veryHigh.sub"), systemImage: "figure.strengthtraining.traditional")
+                    OnboardingOption("low", title: T("q.activity.low"), subtitle: T("p8.q.activity.low.sub"), systemImage: "sofa.fill"),
+                    OnboardingOption("medium", title: T("q.activity.medium"), subtitle: T("p8.q.activity.medium.sub"), systemImage: "figure.walk"),
+                    OnboardingOption("high", title: T("q.activity.high"), subtitle: T("p8.q.activity.high.sub"), systemImage: "figure.run"),
+                    OnboardingOption("veryHigh", title: T("q.activity.veryHigh"), subtitle: T("p8.q.activity.veryHigh.sub"), systemImage: "figure.strengthtraining.traditional")
                 ])
             ),
             OnboardingQuestion(
@@ -228,6 +234,20 @@ enum Recipe {
                     OnboardingOption("4", title: T("q.training.4")),
                     OnboardingOption("6", title: T("q.training.6"))
                 ])
+            ),
+            // Paket P8 (Nr. 43): Kraft oder Ausdauer, nur wenn trainiert wird; überspringbar (`P8Questionnaire`).
+            OnboardingQuestion(
+                id: P8Questionnaire.trainingTypeID, title: T("p8.q.type.title"), subtitle: T("p8.q.type.sub"),
+                kind: .choice([
+                    OnboardingOption(P8Questionnaire.TrainingType.strength.rawValue, title: T("p8.q.type.strength"),
+                                     subtitle: T("p8.q.type.strength.sub"), systemImage: "dumbbell.fill"),
+                    OnboardingOption(P8Questionnaire.TrainingType.endurance.rawValue, title: T("p8.q.type.endurance"),
+                                     subtitle: T("p8.q.type.endurance.sub"), systemImage: "figure.run"),
+                    OnboardingOption(P8Questionnaire.TrainingType.mixed.rawValue, title: T("p8.q.type.mixed"),
+                                     subtitle: T("p8.q.type.mixed.sub"), systemImage: "figure.mixed.cardio")
+                ]),
+                isSkippable: true,
+                isVisible: { answers in (answers["trainingDays"] ?? "0") != "0" }
             ),
             // Trainingserfahrung (Nr. 7, entschieden 30.11.2026): gefragt, weil die Antwort den Plan sichtbar ändert
             // (Eiweiß je kg, beim Muskelaufbau Überschuss und Tempo; `TrainingExperience`). Der Plan nennt die Wirkung.
@@ -240,6 +260,19 @@ enum Recipe {
                     OnboardingOption("experienced", title: T("dec5.q.exp.experienced"),
                                      subtitle: T("dec5.q.exp.experienced.sub"))
                 ])
+            ),
+            // Paket P8 (Nr. 43): Eiweiß-Vorliebe, ±0,2 g je kg bei gleichen Kalorien; überspringbar (`P8Questionnaire`).
+            OnboardingQuestion(
+                id: P8Questionnaire.proteinPreferenceID, title: T("p8.q.protein.title"), subtitle: T("p8.q.protein.sub"),
+                kind: .choice([
+                    OnboardingOption(P8Questionnaire.ProteinPreference.standard.rawValue, title: T("p8.q.protein.standard"),
+                                     subtitle: T("p8.q.protein.standard.sub")),
+                    OnboardingOption(P8Questionnaire.ProteinPreference.more.rawValue, title: T("p8.q.protein.more"),
+                                     subtitle: T("p8.q.protein.more.sub")),
+                    OnboardingOption(P8Questionnaire.ProteinPreference.less.rawValue, title: T("p8.q.protein.less"),
+                                     subtitle: T("p8.q.protein.less.sub"))
+                ]),
+                isSkippable: true
             ),
             OnboardingQuestion(
                 id: "appetite", title: T("q.appetite.title"),

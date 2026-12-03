@@ -270,7 +270,7 @@ struct NutrientOverviewView: View {
             let number: String = nutrient.value(of: totals).whole
             return (approx ? T("one.ca", number) : number) + " " + nutrient.unit
         }
-        let intake = IntakeDay.make(meals: scoped)
+        let intake = IntakeDay.make(meals: scoped, incompleteDays: DayCompleteness.incompleteDays(DayCompleteness.load()))
         let avg = InsightMath.average(intake, nutrient: nutrient, from: bounds.start, now: bounds.end)
         return InsightFormat.average(avg, nutrient) + " " + nutrient.unit
     }

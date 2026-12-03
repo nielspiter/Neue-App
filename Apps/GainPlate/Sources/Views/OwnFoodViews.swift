@@ -73,6 +73,9 @@ struct AmountSheet: View {
                 } footer: {
                     Text(footer)
                 }
+                // Paket P1: Haushaltsmaße und „nach Makros“ setzen die Menge darüber.
+                P1AmountTools(itemID: "own-" + title, servingGrams: nil, unitSymbol: unit, per100: values(100),
+                              grams: $amount)
                 Section {
                     LabeledContent(T("macro.kcal"), value: "\(current.kcal.whole) kcal")
                     LabeledContent(T("macro.protein"), value: "\(current.protein.oneDecimal) g")
@@ -193,6 +196,7 @@ extension OwnFood {
         switch source {
         case "label": return T("lib7.food.source.label")
         case "copy": return T("lib7.food.source.copy")
+        case OwnFoodPhoto.source: return T("p2.ai.sourceNote")
         default: return T("lib7.food.source.own")
         }
     }
@@ -289,6 +293,8 @@ struct OwnFoodEditor: View {
                     Text(T("lib7.food.scanLabel.footer"))
                 }
             }
+            // Paket P2 (Nr. 14): Werte per KI aus Fotos von Vorderseite und Etikett, danach hier prüfen.
+            OwnFoodPhotoSection { draft in applyPhoto(draft) }
             Section {
                 Picker(T("lib7.food.basis"), selection: $basis) {
                     Text(T("lib7.food.basis.per100", unit)).tag(Basis.per100)
@@ -410,7 +416,26 @@ struct OwnFoodEditor: View {
         protein = v.protein
         carbs = v.carbs
         fat = v.fat
+        // Paket P1: Portion laut Etikett übernehmen, wenn noch keine eingetragen ist.
+        if let serving = v.servingGrams, (servingGrams ?? 0) <= 0 { servingGrams = serving }
         source = "label"
+        Haptics.success()
+    }
+
+    /// Paket P2: Werte aus den Fotos übernehmen. Schon eingetippter Name und Marke bleiben stehen.
+    private func applyPhoto(_ d: OwnFoodDraft) {
+        basis = .per100
+        if name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { name = d.name }
+        kcal = d.per100.kcal
+        protein = d.per100.protein
+        carbs = d.per100.carbs
+        fat = d.per100.fat
+        if d.servingGrams > 0, (servingGrams ?? 0) <= 0 {
+            servingGrams = d.servingGrams
+            if servingName.isEmpty { servingName = d.servingName }
+        }
+        if d.isLiquid { isLiquid = true }
+        source = d.source
         Haptics.success()
     }
 

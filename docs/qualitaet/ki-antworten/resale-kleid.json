@@ -8,86 +8,88 @@
  "antwort": {
   "is_fashion_item": true,
   "item": {
-   "title": "Ärmelloses Kleid",
+   "title": "Gelbes Kleid",
    "brand": "",
    "category": "Kleid",
    "size": "",
    "color": "gelb",
-   "material": "vermutlich Baumwolle",
+   "material": "",
    "audience": "women"
   },
   "brand_confidence": "low",
   "item_group": "dress_skirt",
   "price_class": "no_name",
   "brand_clues": [],
-  "material_basis": "visual",
+  "material_basis": "unknown",
   "tags_attached": false,
   "close_up": false,
   "luxury_suspected": false,
+  "known_model": "",
   "new_price": 0,
   "notable": "",
   "asking_price_seen": 0,
-  "price_reason": "Ein schlichtes ärmelloses Kleid ohne erkennbare Marke erzielt gebraucht meist nur einen kleinen Betrag; die gute Optik stützt den Preis etwas.",
+  "price_reason": "Ein schlichtes, markenloses Kleid ohne erkennbare Besonderheiten erzielt gebraucht meist nur einen kleinen Betrag; die Farbe und der lockere Schnitt helfen etwas.",
   "evidence": {
    "kind": "Form und Schnitt",
    "brand": "",
    "size": "",
-   "material": "Optik des Stoffes"
+   "material": "",
+   "model": ""
   },
   "condition": {
    "grade": "good",
    "flaws": [],
-   "summary": "Guter gebrauchter Zustand, keine klar erkennbaren Mängel auf dem Foto."
+   "summary": "Gebrauchter, ordentlicher Zustand ohne klar erkennbare Mängel auf dem Foto."
   },
   "price": {
-   "low": 5,
-   "typical": 7,
-   "high": 9,
+   "low": 8,
+   "typical": 11,
+   "high": 14,
    "currency": "EUR"
   },
   "markets": [
    {
     "marketplace": "vinted",
-    "low": 5,
-    "typical": 7,
-    "high": 9,
-    "sell_days": 14,
-    "note": "Passt gut zu Vinted, weil einfache Damenmode dort häufig gekauft wird."
+    "low": 8,
+    "typical": 11,
+    "high": 14,
+    "sell_days": 18,
+    "note": "Passt gut zu Vinted, weil einfache Damenkleidung dort oft direkt verkauft wird."
    },
    {
     "marketplace": "kleinanzeigen",
-    "low": 4,
-    "typical": 6,
-    "high": 8,
-    "sell_days": 21,
-    "note": "Eher lokal und mit Verhandlung, daher meist etwas niedriger."
+    "low": 7,
+    "typical": 9,
+    "high": 12,
+    "sell_days": 25,
+    "note": "Vor Ort und für Abholung geeignet, aber bei No-Name-Kleidung meist etwas günstiger."
    },
    {
     "marketplace": "ebay",
-    "low": 5,
-    "typical": 7,
-    "high": 9,
-    "sell_days": 28,
-    "note": "Verkauf möglich, aber bei No-Name-Kleidung oft langsamer."
+    "low": 8,
+    "typical": 10,
+    "high": 14,
+    "sell_days": 30,
+    "note": "Möglich, aber ohne Marke und Besonderheit oft langsamer als auf Vinted."
    }
   ],
   "best_market": "vinted",
   "listing": {
-   "title": "Ärmelloses Kleid gelb",
-   "description": "Ärmelloses Kleid in gelb mit lockerem Schnitt. Der Zustand ist gebraucht und insgesamt gut. Keine klar erkennbaren Mängel auf dem Foto. Privatverkauf.",
+   "title": "Kleid gelb, locker fallend",
+   "description": "Schlichtes Kleid in gelber Farbe mit lockerem Fall. Der Zustand wirkt gebraucht, aber ordentlich. Keine erkennbaren Mängel auf dem Foto. Privatverkauf.",
    "hashtags": [
     "Kleid",
-    "ärmellos",
     "gelb",
-    "Sommerkleid"
+    "Sommerkleid",
+    "Damenmode"
    ]
   },
   "tips": [
-   "Ein Foto vom Etikett würde Größe und Material klarer machen.",
-   "Frisch gewaschen und glatt aufgehängt wirkt das Kleid attraktiver.",
-   "Im Frühling und Sommer lässt es sich meist schneller verkaufen."
+   "Ein Foto von Etikett und Materialangabe ergänzt die Anzeige sinnvoll.",
+   "Das Kleid glatt aufhängen und bei Tageslicht fotografieren.",
+   "Im Frühling und Sommer einstellen, dann verkauft es sich meist besser."
   ],
-  "search_query": "ärmelloses Kleid gelb",
+  "search_query": "gelbes Kleid locker",
   "note": "Marke, Größe und Material sind auf dem Foto nicht erkennbar.",
   "price_source": "table"
  }

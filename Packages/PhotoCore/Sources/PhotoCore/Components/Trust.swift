@@ -436,19 +436,19 @@ public struct CorrectionSheet: View {
                     ForEach(fields) { field in
                         VStack(alignment: .leading, spacing: 4) {
                             Text(field.label)
-                                .font(theme.font(.caption, weight: .semibold))
+                                .font(theme.font(.caption, weight: .semibold), premium: .note)
                                 .foregroundStyle(.secondary)
                             TextField(field.placeholder, text: Binding(
                                 get: { values[field.label] ?? "" },
                                 set: { values[field.label] = $0 }
                             ))
-                            .font(theme.font(.body))
+                            .font(theme.font(.body), premium: .body)
                         }
                     }
                     if allowsFreeText {
                         TextField(L("correction.free"), text: $freeText, axis: .vertical)
                             .lineLimit(2...4)
-                            .font(theme.font(.body))
+                            .font(theme.font(.body), premium: .body)
                     }
                 } footer: {
                     Text(L("correction.footer"))

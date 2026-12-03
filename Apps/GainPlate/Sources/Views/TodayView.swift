@@ -27,6 +27,8 @@ struct TodayView: View {
     /// Nur für Bildschirmfotos (`-openCustomize YES`); Stammplatz ist App und Daten › Darstellung (`TodayCustomizeEntry`).
     @State private var showCustomize = false
     @AppStorage(TodayLayout.storageKey) private var layoutRaw = ""
+    /// Paket P5: Kacheln auf „Heute“ (ab Werk aus).
+    @AppStorage(TodayTileConfig.enabledKey) private var tilesOn = false
     @AppStorage(WeeklyCheckSettings.storageKey) private var checkSettingsData = Data()
     @AppStorage(WeeklyCheck.storageKey) private var weeklyHandled: Double = 0
     @AppStorage(ExpenditureSettings.storageKey) private var expSettingsData = Data()
@@ -110,6 +112,8 @@ struct TodayView: View {
                     }
                     // Abnehmen von selbst beendet (am Ziel oder an der Untergrenze): ruhige Meldung, keine Feier.
                     LoseEndedCard()
+                    // Paket P9: eine Schutzregel hat etwas von selbst geändert (Zielgewicht, Definieren, Schutzfall).
+                    SafetyNoticeCard()
                     // Abnehmen: mehrere Tage unter der Untergrenze, ruhig und mit Hilfe (Auflage 6).
                     if let plan = planStore.plan,
                        LoseRules.showsUnderFloorHint(plan: plan, meals: meals, marks: DayCompleteness.load(),
@@ -127,6 +131,12 @@ struct TodayView: View {
                                  onOpenWeek: { showMyWeek = true },
                                  display: ProtectionGate.display(.todayDayCard, gate),
                                  protection: gate.protection)
+                    // Paket P5 (Nr. 25, 26): frei gestaltete Kacheln, ab Werk aus (`TodayTilesEditor`).
+                    if tilesOn || P5Shots.tiles {
+                        TodayTilesSection(meals: meals, todayMeals: todayMeals, weights: weights,
+                                          plan: planStore.plan, gate: gate)
+                            .id("p5tiles")
+                    }
                     TodayQuickEntryBar(showsOther: true, inline: true)
                     lastEntryRow.id("lastEntry")
                     if let situation {
@@ -141,6 +151,8 @@ struct TodayView: View {
                 .padding(.horizontal, GPSpace.outer)
                 .padding(.top, GPSpace.tight)
                 .padding(.bottom, GPSpace.section)
+                // Paket P7 (Nr. 37): auf dem iPad eine lesbare Spalte statt der ganzen Breite.
+                .gpReadableWidth()
             }
             .navigationDestination(isPresented: $showMyWeek) { MyWeekView() }
             .navigationDestination(isPresented: $showWeekPlan) { PremiumLocked(feature: .weekPlan) { WeekPlanView() } }
@@ -174,6 +186,8 @@ struct TodayView: View {
             }
             .screenBackground()
             .navigationTitle(T("tab.today"))
+            // Paket P5 (Nr. 30): Wochenbericht beim Verlassen der App neu planen (nur, wenn eingeschaltet).
+            .weeklyDigestRefresh(meals: meals, weights: weights, plan: planStore.plan)
         }
     }
 

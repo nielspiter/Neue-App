@@ -735,3 +735,18 @@ final class DepthReadingTests: XCTestCase {
         XCTAssertEqual(DepthReading.fieldOfView(base: 60, zoom: 0), 60)
     }
 }
+
+final class BackgroundResumeTests: XCTestCase {
+    func testRetriesOnlyConnectionLossAfterBackground() {
+        XCTAssertTrue(BackgroundResume.retries(.offline, wasInBackground: true, alreadyRetried: false))
+        XCTAssertTrue(BackgroundResume.retries(.server(retryable: true), wasInBackground: true, alreadyRetried: false))
+        XCTAssertFalse(BackgroundResume.retries(.offline, wasInBackground: false, alreadyRetried: false))
+        XCTAssertFalse(BackgroundResume.retries(.offline, wasInBackground: true, alreadyRetried: true))
+    }
+
+    func testOtherErrorsShowTheErrorPage() {
+        for error in [AnalysisError.rateLimited, .server(retryable: false), .unreadable, .paused, .consentMissing, .notConfigured] {
+            XCTAssertFalse(BackgroundResume.retries(error, wasInBackground: true, alreadyRetried: false))
+        }
+    }
+}

@@ -21,6 +21,9 @@ struct DiaryView: View {
     @AppStorage(DiaryPrefs.showProteinKey) private var showProtein = true
     @AppStorage(MealSlots.storageKey) private var slotsRaw = ""
     @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
+    @AppStorage(MealGoals.enabledKey) private var mealGoalsOn = false
+    @AppStorage(MealGoals.kcalSharesKey) private var mealGoalsKcalRaw = ""
+    @AppStorage(MealGoals.proteinSharesKey) private var mealGoalsProteinRaw = ""
     let onScan: () -> Void
 
     @State private var selectedDay = Calendar.current.startOfDay(for: .now)
@@ -102,7 +105,9 @@ struct DiaryView: View {
                 content
                     .frame(maxHeight: .infinity)
             }
-            .safeAreaInset(edge: .bottom, spacing: 0) { bottomBar }
+            // Paket P7 (Nr. 37): auf dem iPad eine lesbare Spalte statt der ganzen Breite, die Leiste unten ebenso.
+            .gpReadableWidth()
+            .safeAreaInset(edge: .bottom, spacing: 0) { bottomBar.gpReadableWidth() }
             .screenBackground()
             .navigationTitle(T("tab.diary"))
             .navigationBarTitleDisplayMode(.inline)
@@ -377,6 +382,8 @@ struct DiaryView: View {
                 let slotPlans = plans.filter { MealSlots.resolvedID(slotID: $0.item.slotID, date: $0.item.date, in: list) == slot.id }
                 slotSection(slot, meals: slotMeals, plans: slotPlans)
             }
+            // Paket P4: Bewegung des Tages (nie im Schutzfall, ändert das Tagesziel nicht).
+            ExerciseDiarySection(day: selectedDay)
             if !regular.isEmpty {
                 Section {
                     EmptyView()
@@ -444,7 +451,47 @@ struct DiaryView: View {
         }
     }
 
+    /// Ziele je Mahlzeit (P3 Nr. 18) für den gewählten Tag; nil, wenn aus, ohne Plan oder ohne Zahlen (Schutzfall,
+    /// zahlenarme Ansicht).
+    private var mealGoals: [MealGoalGroup: MealGoal]? {
+        guard mealGoalsOn, let plan = planStore.plan,
+              MealGoals.isShown(enabled: mealGoalsOn, state: GateState.current(plan: plan)) else { return nil }
+        let day: DayMacros = plan.targets(on: selectedDay)
+        return MealGoals.goals(dayKcal: day.kcal, dayProtein: day.protein,
+                               kcalShares: MealGoals.decode(mealGoalsKcalRaw),
+                               proteinShares: MealGoals.decode(mealGoalsProteinRaw))
+    }
+
+    /// Zeile unter dem Platz-Namen: gegessen und Ziel der Mahlzeit. Zwischendurch zählt alle Plätze außer Frühstück,
+    /// Mittag und Abend zusammen.
+    private func mealGoalLine(_ slot: MealSlotDef) -> String? {
+        guard let goals = mealGoals else { return nil }
+        let group: MealGoalGroup = MealGoalGroup.of(slotID: slot.id)
+        guard let goal = goals[group].map(MealGoals.rounded) else { return nil }
+        let entries: [(slotID: String, kcal: Double, protein: Double)] = dayMeals.filter { !$0.isDaySummary }.map {
+            (slotID: MealSlots.resolvedID(slotID: $0.slotID, date: $0.date, in: slots), kcal: $0.kcal, protein: $0.protein)
+        }
+        let eaten: MealGoal = MealGoals.eaten(entries)[group] ?? MealGoal(kcal: 0, protein: 0)
+        let had: String = Units.energyText(eaten.kcal)
+        let target: String = Units.energyText(goal.kcal)
+        if group == .snack { return T("p3.goal.line.snack", had, target, eaten.protein.whole, goal.protein.whole) }
+        return T("p3.goal.line", had, target, eaten.protein.whole, goal.protein.whole)
+    }
+
     private func slotHeader(_ slot: MealSlotDef, meals slotMeals: [Meal]) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            slotHeaderRow(slot, meals: slotMeals)
+            if let line = mealGoalLine(slot) {
+                Text(line)
+                    .font(GPText.caption.font)
+                    .monospacedDigit()
+                    .foregroundStyle(.secondary)
+                    .textCase(nil)
+            }
+        }
+    }
+
+    private func slotHeaderRow(_ slot: MealSlotDef, meals slotMeals: [Meal]) -> some View {
         let title = MealSlots.title(slot)
         return HStack(spacing: 8) {
             Text(title)
