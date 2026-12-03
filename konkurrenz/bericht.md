@@ -34,3 +34,17 @@ Gesammelt: Store-Eintrag, 61 Seiten, 142359 Zeichen, 2 Videos.
 
 **Kosten dieses Laufs: 0.053 $** (14 Aufrufe)
 
+# Lauf 2026-12-03 19:27 UTC
+Textmodell `deepseek/deepseek-v4.1-flash`, Videomodell `google/gemini-3-flash-preview`, Grenze 0.5 $
+
+## MacroFactor
+
+Gesammelt: Store-Eintrag, 61 Seiten, 142359 Zeichen, 0 Videos.
+
+| Karte | ja | teilweise | nein | geprüft |
+|---|---|---|---|---|
+| text | 66 | 65 | 71 | 202 |
+| gesamt | 95 | 9 | 98 | 202 |
+
+**Kosten dieses Laufs: 0.068 $** (10 Aufrufe)
+
