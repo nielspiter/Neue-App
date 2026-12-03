@@ -489,6 +489,19 @@ dem Ziel kein Lob. Dazu gilt: keine Erfolgsversprechen in Store-Texten, Altersfr
 Gesundheits-Apps werden vor dem Einschalten neu geprüft, und die Rechtsprüfung dieses Teils wird dem Inhaber vor dem
 Einschalten vorgelegt.
 
+**Ergänzung vom 3.12.2026 (Prüfer, 2pechx c3248663, nach Astra-Lauf 29), gilt für alle Ziele:**
+(G-A9) Schutz nach Wirkung: Jede Schutz-Regel hängt daran, ob das Tagesziel unter dem Verbrauch liegt oder das Gewicht
+sinkt, nicht am Namen des Ziels; ein Test je Ziel. (G-A10) Bremse auch beim Halten und beim Körperumbau: Sinkt der
+Trend über 14 Tage um mehr als 0,5 % des Gewichts je Woche, ohne dass Abnehmen gewählt ist, hebt die App das Ziel
+selbsttätig an und nennt den Grund; BMI unter 18,5 wie beim Abnehmen. (G-A11) Fehlende Einträge sind nie null: kein
+Lob, keine Warnung und keine Zieländerung aus Tagen ohne oder mit unvollständigen Einträgen. (G-A12) Das Zielgewicht
+wird bei jeder Änderung geprüft (Eingabe, Zielwechsel, Sicherung einlesen, geänderte Größe): nie unter BMI 18,5, im
+Schutzfall keines unter dem jetzigen Gewicht. (G-A13) Im Schutzfall keine Aufforderung zum Messen von Taille oder
+anderen Maßen, keine Maß-Verläufe als Erfolg, keine Vorher-Nachher-Bilder mit Wertung. (G-A14) Körperumbau, falls er
+kommt: rechnet wie Halten ohne eigenes Minus, kein Versprechen zu Fettverlust oder Muskelaufbau in Zahlen oder Zeit,
+Fortschritt nur als Verlauf mit dem Hinweis, dass Maße schwanken. Der Inhaber hat am 3.12. entschieden, dass das
+Abnehmen erst nach der Rechtsprüfung eingeschaltet wird.
+
 ## Erlebnis-Kennzahlen (ab Fassung 2.2, in 3.0 eingeschränkt)
 
 **Geändert in 3.0:** Die Erlebnis-Gesamtzahl ist kein Freigabe-Kriterium mehr und nur noch eine Übersicht. Freigaben
