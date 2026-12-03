@@ -1,4 +1,3 @@
-# Lauf 3 von 3 (Niels Ja 3.12. 19:13 UTC: bis zu drei Läufe)
 # hoch. Committet nichts: die Dateien werden nach dem Lesen des Berichts von Hand übernommen.
 name: USDA Grundlebensmittel (GainPlate)
 
@@ -71,6 +70,22 @@ jobs:
           [ "$ALLOW_MISSING" = "true" ] && extra="--allow-missing"
           python3 Apps/GainPlate/tools/basic_foods.py $USDA_ARGS --out-dir out --report out/usda-report.md $extra
           cp usda/checksums.txt out/
+
+      # Abgleich (Prüfer-Bedingung 3.12.2026): Die im Repo liegenden Tabellen müssen Byte für Byte den hier erzeugten
+      # entsprechen, und die Gerichte im Swift-Code müssen sich aus der erzeugten Zutaten-Tabelle nachrechnen lassen.
+      # Weicht etwas ab, schlägt der Lauf fehl.
+      - name: Abgleich mit dem Repo
+        run: |
+          set -euo pipefail
+          fail=0
+          for f in BasicFoods.json Ingredients.json; do
+            a="out/$f"; b="Apps/GainPlate/Resources/$f"
+            echo "$f erzeugt $(sha256sum "$a" | cut -c1-64)  im Repo $(sha256sum "$b" | cut -c1-64)"
+            if cmp -s "$a" "$b"; then echo "GLEICH: $f"; else echo "ABWEICHUNG: $f"; diff <(python3 -m json.tool "$a") <(python3 -m json.tool "$b") | head -40 || true; fail=1; fi
+          done
+          cp out/Ingredients.json Apps/GainPlate/Resources/Ingredients.json
+          if python3 Apps/GainPlate/tools/dish_values.py; then echo "GLEICH: Gerichte"; else echo "ABWEICHUNG: Gerichte"; fail=1; fi
+          exit $fail
 
       - name: Bericht in die Zusammenfassung
         if: always()
