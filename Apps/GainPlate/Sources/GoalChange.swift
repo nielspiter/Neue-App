@@ -78,6 +78,9 @@ enum GoalChange {
         var paceRecommended: Bool
         /// Ziel wurde an BMI 27 gekappt.
         var targetCapped: Bool
+        /// Paket P9 (G-A12): Das gewünschte Zielgewicht lag unter BMI 18,5 oder im Schutzfall unter dem aktuellen Gewicht
+        /// und wurde angehoben (ruhiger Satz unter dem Zielgewicht).
+        var guardReason: SafetyNotice.Reason? = nil
     }
 
     /// kcal-Unterschied am Tag für einen Tempo-Unterschied in kg je Woche (auf 10 gerundet).
@@ -87,8 +90,11 @@ enum GoalChange {
 
     static func preview(plan: GainPlan, targetWeight: Double, pace: Double, currentKg: Double,
                         now: Date = .now, calendar: Calendar = .current) -> Preview {
-        let targets = GoalLimits.targetRange(plan: plan, currentKg: currentKg)
+        // Paket P9 (G-A12): Bereich nach der zentralen Prüfung (nie unter BMI 18,5, im Schutzfall nie unter dem Gewicht).
+        let targets = GoalLimits.guardedTargetRange(plan: plan, currentKg: currentKg)
         let target = GoalLimits.clamp(targetWeight, to: targets)
+        let guardReason: SafetyNotice.Reason? = TargetWeightGuard.check(
+            targetWeight, heightCm: plan.heightCm, currentKg: currentKg, protected: Protection(plan: plan).isActive).reason
         let steppedPace = (pace / GoalLimits.paceStep).rounded() * GoalLimits.paceStep
         let newPace = GoalLimits.clamp((steppedPace * 100).rounded() / 100, to: GoalLimits.paceRange(plan: plan))
         var delta = 0.0
@@ -111,7 +117,8 @@ enum GoalChange {
                        weeks: weeks, goalDate: date,
                        paceRecommended: GoalLimits.recommendedPace(plan: plan).contains(newPace),
                        targetCapped: plan.isLosing ? targetWeight < targets.lowerBound - 0.01
-                                                   : targetWeight > targets.upperBound + 0.01)
+                                                   : targetWeight > targets.upperBound + 0.01,
+                       guardReason: guardReason)
     }
 
     /// Plan mit neuem Ziel und Tempo. `restart`: ab heute neu zählen (Startgewicht = aktuelles Gewicht, Woche 1).
@@ -135,6 +142,7 @@ enum GoalChange {
                 p.targetWeight = GoalLimits.targetRange(plan: p, currentKg: currentKg).lowerBound
             }
         }
-        return p
+        // Paket P9 (G-A12): bei jeder Zieländerung dieselbe zentrale Prüfung.
+        return TargetWeightGuard.validated(p, currentKg: currentKg).plan
     }
 }

@@ -3574,6 +3574,50 @@
 "p1.mic.unavailable" = "Speech recognition is not ready right now. Please type the text.";
 /* Paket P1 Ende */
 /* Paket P2 Anfang (neue Texte nur zwischen diesen Zeilen) */
+"p2.group.fruit" = "Fruit";
+"p2.group.veg" = "Vegetables";
+"p2.group.sides" = "Sides";
+"p2.group.grain" = "Bread and grains";
+"p2.group.dairy" = "Dairy";
+"p2.group.cheese" = "Cheese";
+"p2.group.egg" = "Eggs";
+"p2.group.meat" = "Meat and sausage";
+"p2.group.poultry" = "Poultry";
+"p2.group.fish" = "Fish and seafood";
+"p2.group.legume" = "Legumes and soy";
+"p2.group.nuts" = "Nuts and seeds";
+"p2.group.fat" = "Fats and oils";
+"p2.group.sweet" = "Sweets and snacks";
+"p2.group.sauce" = "Sauces and condiments";
+"p2.group.drink" = "Drinks";
+"p2.group.label" = "From the label";
+"p2.group.package" = "Package";
+"p2.basic.header" = "Basic foods (no internet needed)";
+"p2.basic.footer" = "Average values from USDA FoodData Central (U.S. Department of Agriculture, free to use), rounded. Searching this list runs on the iPhone, without internet.";
+"p2.basic.rowAmount" = "%@ · basic food";
+"p2.basic.source" = "Average values from USDA FoodData Central (free to use), rounded. Converted to your amount on the iPhone.";
+"p2.basic.nutrSource" = "Values from the basic food list (USDA FoodData Central), rounded. What is missing there is not shown. Salt is calculated from sodium.";
+"p2.basic.sourceTitle" = "Source: USDA FoodData Central";
+"p2.basic.sourceFooter" = "Average values for a typical food, not the values of a specific package. If the package has a nutrition label, the barcode is more precise.";
+"p2.nutriscore.title" = "Nutri-Score from Open Food Facts";
+"p2.nutriscore.a11y" = "Nutri-Score %@";
+"p2.nutriscore.short" = "Nutri-Score %@";
+"p2.nutriscore.footer" = "The Nutri-Score (A to E) rates the composition per 100 g, calculated by Open Food Facts. It says nothing about whether a food fits your goal.";
+"p2.off.button" = "Add to or report an error on Open Food Facts";
+"p2.off.footer" = "Opens this product's page on Open Food Facts in Safari. There you can add missing details or report an error, with your own Open Food Facts account. GainPlate has no server of its own for this.";
+"p2.ai.title" = "Food from photos";
+"p2.ai.tip" = "First the front of the package, then the nutrition label. Get close, keep the text readable, avoid glare.";
+"p2.ai.step1" = "Reading name and label …";
+"p2.ai.step2" = "Converting to 100 g …";
+"p2.ai.label.title" = "Now the nutrition label";
+"p2.ai.label.hint" = "Recommended: with the label the values are usually exact. Without it the AI uses typical values.";
+"p2.ai.per100" = "Per 100 %@";
+"p2.ai.check" = "Read from the photos by the AI. Please compare with the package. In the next step you can change everything; nothing is saved until you tap “Save”.";
+"p2.ai.take" = "Use and check";
+"p2.ai.button" = "Read from photos (AI)";
+"p2.ai.footer" = "Take photos of the front and the nutrition label. The photos go to the AI service for analysis, like a plate photo (in the trial or with Premium). You check the values before they are saved.";
+"p2.ai.none" = "No product recognised. Photograph the front of the package and then the nutrition label, close up and readable.";
+"p2.ai.sourceNote" = "Read from photos by the AI, please check";
 /* Paket P2 Ende */
 /* Paket P3 Anfang (neue Texte nur zwischen diesen Zeilen) */
 /* P3 Nr. 17: weitere leichte Gerichte (Wochenplan beim Abnehmen) */
@@ -3909,6 +3953,33 @@
 "p5.report.footer.calm" = "With “Fewer numbers” you only get a calm sentence without numbers.";
 /* Paket P5 Ende */
 /* Paket P6 Anfang (neue Texte nur zwischen diesen Zeilen) */
+"p6.angle.front" = "Front";
+"p6.angle.side" = "Side";
+"p6.angle.back" = "Back";
+"p6.photos.angle" = "Angle";
+"p6.photos.angle.count" = "%1$@ (%2$@)";
+"p6.photos.add" = "Add photo: %@";
+"p6.photos.none" = "No photo from the “%@” angle yet.";
+"p6.photos.hint" = "Photos are only compared within one angle. Same light and same distance make two photos easy to compare.";
+"p6.photos.a11y" = "Progress photo %1$@ from %2$@";
+"p6.site.upperArmLeft" = "Upper arm left, relaxed";
+"p6.site.upperArmRight" = "Upper arm right, relaxed";
+"p6.site.upperArmLeftFlexed" = "Upper arm left, flexed";
+"p6.site.upperArmRightFlexed" = "Upper arm right, flexed";
+"p6.site.underChest" = "Under the chest";
+"p6.site.upperAbdomen" = "Upper belly";
+"p6.site.lowerAbdomen" = "Lower belly";
+"p6.site.ankleLeft" = "Ankle left";
+"p6.site.ankleRight" = "Ankle right";
+"p6.how.underChest" = "Directly below the chest, tape level, after breathing out.";
+"p6.how.upperArmFlexed" = "Thickest point of the upper arm, arm bent and flexed.";
+"p6.how.upperAbdomen" = "Halfway between the bottom of the breastbone and the navel, belly relaxed.";
+"p6.how.lowerAbdomen" = "About a hand's width below the navel, belly relaxed.";
+"p6.how.ankle" = "Narrowest point just above the ankle bone, standing.";
+"p6.group.upperBody" = "Neck and chest";
+"p6.group.arms" = "Arms";
+"p6.group.middle" = "Belly and hips";
+"p6.group.legs" = "Legs";
 /* Paket P6 Ende */
 /* Paket P7 Anfang (neue Texte nur zwischen diesen Zeilen) */
 "p7.voice.fromWatch" = "Dictated on your Apple Watch. Check the text before you log it.";
@@ -4049,3 +4120,30 @@
 "p8.q.protein.less" = "Rather less";
 "p8.q.protein.less.sub" = "If a lot of protein is hard for you";
 /* Paket P8 Ende */
+/* Paket P9 Anfang (neue Texte nur zwischen diesen Zeilen) */
+"p9.weekly.falling" = "For at least two weeks your weight has been going down faster than 0.5% of your weight per week, although losing weight is not your goal. That's why GainPlate raises your daily target. If you can't explain this, please talk to your doctor.";
+"p9.weekly.raised.change" = "This is a safety rule for all goals. It also applies when your goal is locked or the check is paused. You can view and change your daily target in Plan at any time.";
+"p9.weekly.protectedFalling" = "Your weight is going down noticeably right now. Please talk about this soon with your doctor or your care team.";
+"p9.notice.title" = "Safety rule applied";
+"p9.notice.underBMI" = "Your goal weight was below a BMI of 18.5. GainPlate has set it to the lowest healthy limit for your height.";
+"p9.notice.belowCurrent" = "GainPlate has changed your goal weight. The reason: because of what you told us at the start, your goal weight never goes below your current weight.";
+"p9.notice.defineEnded" = "Your weight trend is below a BMI of 18.5. That's why defining has ended, and your plan is back to building, without eating below your needs.";
+"p9.notice.lowBMI" = "Your weight trend is below a BMI of 17.5. GainPlate therefore no longer suggests new targets. Please discuss changes with your doctor.";
+"p9.notice.change" = "You can view your goal and daily target in Plan at any time.";
+"p9.goal.underBMI" = "A goal weight below a BMI of 18.5 is not possible.";
+"p9.goal.belowCurrent" = "Because of what you told us at the start, the goal weight does not go below your current weight.";
+"p9.measure.purpose" = "Your measurements appear here when you enter them yourself.";
+"p9.measure.empty" = "No measurements entered yet.";
+"p9.fat.purpose" = "Your body fat appears here when you enter it yourself.";
+"p9.fat.empty" = "No value entered yet.";
+"p9.notice.handEnded" = "Your weight trend is below a BMI of 18.5. That is why the daily target you set yourself is now at most 10 percent below your estimated expenditure. If you have questions, talk to your doctor.";
+"p9.notice.handNotAllowed" = "The daily target you set yourself was more than 10 percent below your estimated expenditure. Below a BMI of 20, GainPlate does not set a bigger gap, so it is now at that limit.";
+"p9.notice.handCapped" = "The daily target you set yourself was further below your estimated expenditure than GainPlate allows when losing weight. That's why GainPlate has raised it to that limit.";
+"p9.notice.handProtected" = "The daily target you set yourself was below your estimated expenditure. Because of what you told us at the start, it is now at your expenditure. Please discuss changes with your doctor or your care team.";
+"p9.notice.handHealth" = "The daily target you set yourself was more than 10 percent below your estimated expenditure. That counts as losing weight, and for that the short health question is missing, or your answer or your age does not allow it. That is why it is now at that limit.";
+"p9.notice.handLeeway" = "The daily target you set yourself was more than 10 percent below your estimated expenditure. That would be losing weight, which GainPlate does not offer yet. That is why GainPlate raised it once to that limit.";
+"p9.program.leeway" = "Your daily target can be up to 10 percent below your estimated expenditure. Further below would be losing weight, which GainPlate does not offer yet.";
+"p9.program.protected" = "Because of what you told us at the start, your daily target stays at or above your estimated expenditure.";
+"p9.program.healthIntro" = "Your daily target can be up to 10 percent below your estimated expenditure. Further below would be losing weight, so first one short question.";
+"p9.program.released" = "If your daily target is more than 10 percent below your estimated expenditure, the same limits as for losing weight apply.";
+/* Paket P9 Ende */

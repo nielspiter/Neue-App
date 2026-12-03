@@ -293,6 +293,14 @@ struct BodyMeasureRecord: Codable {
     var thighRight: Double?
     var calfLeft: Double?
     var calfRight: Double?
+    // Paket P6 (Nr. 32): weitere Stellen; fehlen in älteren Sicherungen und gelten dann als „nicht gemessen“.
+    var underChest: Double?
+    var upperArmLeftFlexed: Double?
+    var upperArmRightFlexed: Double?
+    var upperAbdomen: Double?
+    var lowerAbdomen: Double?
+    var ankleLeft: Double?
+    var ankleRight: Double?
 
     init() {}
 
@@ -302,6 +310,8 @@ struct BodyMeasureRecord: Codable {
         abdomen = m.abdomen; hips = m.hips; upperArmLeft = m.upperArmLeft; upperArmRight = m.upperArmRight
         forearmLeft = m.forearmLeft; forearmRight = m.forearmRight; wrist = m.wrist; thighLeft = m.thighLeft
         thighRight = m.thighRight; calfLeft = m.calfLeft; calfRight = m.calfRight
+        underChest = m.underChest; upperArmLeftFlexed = m.upperArmLeftFlexed; upperArmRightFlexed = m.upperArmRightFlexed
+        upperAbdomen = m.upperAbdomen; lowerAbdomen = m.lowerAbdomen; ankleLeft = m.ankleLeft; ankleRight = m.ankleRight
     }
 
     func model() -> BodyMeasure {
@@ -311,6 +321,9 @@ struct BodyMeasureRecord: Codable {
         m.upperArmLeft = upperArmLeft ?? 0; m.upperArmRight = upperArmRight ?? 0
         m.forearmLeft = forearmLeft ?? 0; m.forearmRight = forearmRight ?? 0; m.wrist = wrist ?? 0
         m.thighLeft = thighLeft ?? 0; m.thighRight = thighRight ?? 0; m.calfLeft = calfLeft ?? 0; m.calfRight = calfRight ?? 0
+        m.underChest = underChest ?? 0; m.upperArmLeftFlexed = upperArmLeftFlexed ?? 0
+        m.upperArmRightFlexed = upperArmRightFlexed ?? 0; m.upperAbdomen = upperAbdomen ?? 0
+        m.lowerAbdomen = lowerAbdomen ?? 0; m.ankleLeft = ankleLeft ?? 0; m.ankleRight = ankleRight ?? 0
         return m
     }
 }
@@ -320,11 +333,17 @@ struct ProgressPhotoRecord: Codable {
     var date: Date?
     var fileName: String?
     var fileData: Data?
+    /// Paket P6 (Nr. 31): Winkel; fehlt in älteren Sicherungen und gilt dann als vorne.
+    var angle: String?
 
     init() {}
-    init(_ p: ProgressPhoto, files: ProgressPhotoFiles) { date = p.date; fileName = p.fileName; fileData = files.load(p.fileName) }
+    init(_ p: ProgressPhoto, files: ProgressPhotoFiles) {
+        date = p.date; fileName = p.fileName; fileData = files.load(p.fileName); angle = p.angle
+    }
 
-    func model() -> ProgressPhoto { ProgressPhoto(date: date ?? Date(), fileName: fileName ?? "") }
+    func model() -> ProgressPhoto {
+        ProgressPhoto(date: date ?? Date(), fileName: fileName ?? "", angle: ProgressPhotoAngle(stored: angle))
+    }
 }
 
 struct OwnDishRecord: Codable {

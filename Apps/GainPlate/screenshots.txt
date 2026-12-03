@@ -235,6 +235,8 @@ p1-eintragen-einstellungen -shotStage 2 -seedDemo YES -startTab profile -adPage 
 p1-heute-schmale-leiste -shotStage 2 -seedDemo YES -gain.p1.barStyle compact
 # Paket P1 Ende
 # Paket P2 Anfang
+p2-suche-grundlebensmittel -shotStage 2 -seedDemo YES -showQuickAdd YES -logTab search -foodSearch Apfel -p2BasicFoods YES
+p2-produkt-nutriscore-off -shotStage 2 -seedDemo YES -showQuickAdd YES -logTab search -foodSearch Haferflocken -logDetail YES
 # Paket P2 Ende
 # Paket P3 Anfang
 # P3: Zubereitungsschritte im eigenen Gericht (Nr. 16) und Ziele je Mahlzeit im Tagebuch (Nr. 18).
@@ -253,6 +255,9 @@ p5-export -shotStage 2 -seedDemo YES -startTab profile -adPage export
 p5-wochenbericht -shotStage 2 -seedDemo YES -startTab profile -adPage reminders
 # Paket P5 Ende
 # Paket P6 Anfang
+# P6: Fortschrittsfotos je Winkel (Nr. 31) und weitere Messstellen (Nr. 32).
+p6-fotos-winkel -shotStage 2 -seedDemo YES -startTab progress -progressArea body -scrollTo photos -p6PhotoAngle side
+p6-masse-24 -shotStage 2 -seedDemo YES -startTab progress -progressArea body -scrollTo measures -p6Measures YES -gain.body.trackedMeasures chest,upperArmLeftFlexed,upperArmRightFlexed,lowerAbdomen,thighLeft,ankleLeft
 # Paket P6 Ende
 # Paket P7 Anfang
 p7-uhr-diktat -shotStage 2 -seedDemo YES -p7VoiceShot YES

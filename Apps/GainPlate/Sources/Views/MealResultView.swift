@@ -200,6 +200,8 @@ struct MealResultView: View {
             }
             .padding(.horizontal, GPSpace.outer)
             .padding(.bottom, GPSpace.section)
+            // Paket P7 (Nr. 37): Ergebnis im Foto-Ablauf des Kerns auf dem iPad als lesbare Spalte (eigene Ansicht der App).
+            .gpReadableWidth()
         }
         .safeAreaInset(edge: .bottom) { actions }
         .onChange(of: portionFocus) { _, _ in
@@ -899,6 +901,8 @@ struct MealResultView: View {
         .padding(.vertical, GPSpace.row)
         // Fester Fuß wächst bei großer Schrift nur begrenzt mit, damit er den Inhalt nicht verdeckt.
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        // Paket P7 (Nr. 37): Knöpfe in derselben lesbaren Spalte wie das Ergebnis, die Leiste selbst über die ganze Breite.
+        .gpReadableWidth()
         .background(.bar)
         .task(id: "\(portion)-\(eaten.rawValue)-\(fat?.rawValue ?? "")-\(excluded.count)-\(gramEdits.values.reduce(0, +))-\(String(describing: questionState))") { renderShare() }
         .onAppear(perform: recordTestLog)

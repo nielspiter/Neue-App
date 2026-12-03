@@ -3574,6 +3574,50 @@
 "p1.mic.unavailable" = "Die Spracherkennung ist gerade nicht bereit. Bitte tippe den Text.";
 /* Paket P1 Ende */
 /* Paket P2 Anfang (neue Texte nur zwischen diesen Zeilen) */
+"p2.group.fruit" = "Obst";
+"p2.group.veg" = "Gemüse";
+"p2.group.sides" = "Beilagen";
+"p2.group.grain" = "Brot und Getreide";
+"p2.group.dairy" = "Milchprodukte";
+"p2.group.cheese" = "Käse";
+"p2.group.egg" = "Eier";
+"p2.group.meat" = "Fleisch und Wurst";
+"p2.group.poultry" = "Geflügel";
+"p2.group.fish" = "Fisch und Meeresfrüchte";
+"p2.group.legume" = "Hülsenfrüchte und Soja";
+"p2.group.nuts" = "Nüsse und Samen";
+"p2.group.fat" = "Fette und Öle";
+"p2.group.sweet" = "Süßes und Knabbereien";
+"p2.group.sauce" = "Soßen und Würzen";
+"p2.group.drink" = "Getränke";
+"p2.group.label" = "Vom Etikett";
+"p2.group.package" = "Packung";
+"p2.basic.header" = "Grundlebensmittel (ohne Internet)";
+"p2.basic.footer" = "Durchschnittswerte aus USDA FoodData Central (US-Landwirtschaftsministerium, frei nutzbar), gerundet. Die Suche in dieser Liste läuft auf dem iPhone, ohne Internet.";
+"p2.basic.rowAmount" = "%@ · Grundlebensmittel";
+"p2.basic.source" = "Durchschnittswerte aus USDA FoodData Central (frei nutzbar), gerundet. Auf dem iPhone auf die Menge umgerechnet.";
+"p2.basic.nutrSource" = "Werte aus der Liste der Grundlebensmittel (USDA FoodData Central), gerundet. Was dort fehlt, zeigen wir nicht. Salz ist aus Natrium gerechnet.";
+"p2.basic.sourceTitle" = "Quelle: USDA FoodData Central";
+"p2.basic.sourceFooter" = "Durchschnittswerte für ein typisches Lebensmittel, keine Angabe einer bestimmten Packung. Steht ein Nährwert-Etikett auf der Packung, ist der Strichcode genauer.";
+"p2.nutriscore.title" = "Nutri-Score laut Open Food Facts";
+"p2.nutriscore.a11y" = "Nutri-Score %@";
+"p2.nutriscore.short" = "Nutri-Score %@";
+"p2.nutriscore.footer" = "Der Nutri-Score (A bis E) bewertet die Zusammensetzung je 100 g, berechnet von Open Food Facts. Er sagt nichts darüber, ob ein Lebensmittel zu deinem Ziel passt.";
+"p2.off.button" = "Bei Open Food Facts ergänzen oder Fehler melden";
+"p2.off.footer" = "Öffnet die Seite dieses Produkts bei Open Food Facts in Safari. Dort kannst du fehlende Angaben ergänzen oder einen Fehler melden, mit einem eigenen Konto bei Open Food Facts. GainPlate hat dafür keinen eigenen Server.";
+"p2.ai.title" = "Lebensmittel aus Fotos";
+"p2.ai.tip" = "Zuerst die Vorderseite der Packung, danach das Nährwert-Etikett. Nah heran, Schrift gut lesbar, ohne Spiegelung.";
+"p2.ai.step1" = "Lese Name und Etikett …";
+"p2.ai.step2" = "Rechne auf 100 g um …";
+"p2.ai.label.title" = "Jetzt das Nährwert-Etikett";
+"p2.ai.label.hint" = "Empfohlen: Mit dem Etikett stimmen die Werte meist genau. Ohne Etikett nimmt die KI typische Werte.";
+"p2.ai.per100" = "Je 100 %@";
+"p2.ai.check" = "Von der KI aus den Fotos gelesen. Bitte mit der Packung vergleichen. Im nächsten Schritt kannst du alles ändern; gespeichert wird erst mit „Speichern“.";
+"p2.ai.take" = "Übernehmen und prüfen";
+"p2.ai.button" = "Aus Fotos lesen (KI)";
+"p2.ai.footer" = "Fotografiere Vorderseite und Nährwert-Etikett. Die Fotos gehen zur Auswertung an den KI-Dienst, wie beim Teller-Foto (im Test oder mit Premium). Du prüfst die Werte, bevor sie gespeichert werden.";
+"p2.ai.none" = "Kein Produkt erkannt. Fotografiere die Vorderseite der Packung und danach das Nährwert-Etikett, nah und gut lesbar.";
+"p2.ai.sourceNote" = "Von der KI aus Fotos gelesen, bitte prüfen";
 /* Paket P2 Ende */
 /* Paket P3 Anfang (neue Texte nur zwischen diesen Zeilen) */
 /* P3 Nr. 17: weitere leichte Gerichte (Wochenplan beim Abnehmen) */
@@ -3909,6 +3953,33 @@
 "p5.report.footer.calm" = "Mit der zahlenarmen Ansicht kommt nur ein ruhiger Satz ohne Zahlen.";
 /* Paket P5 Ende */
 /* Paket P6 Anfang (neue Texte nur zwischen diesen Zeilen) */
+"p6.angle.front" = "Vorne";
+"p6.angle.side" = "Seite";
+"p6.angle.back" = "Hinten";
+"p6.photos.angle" = "Winkel";
+"p6.photos.angle.count" = "%1$@ (%2$@)";
+"p6.photos.add" = "Foto hinzufügen: %@";
+"p6.photos.none" = "Aus dem Winkel „%@“ gibt es noch kein Foto.";
+"p6.photos.hint" = "Verglichen wird nur innerhalb eines Winkels. Gleiches Licht und gleicher Abstand machen zwei Fotos gut vergleichbar.";
+"p6.photos.a11y" = "Fortschrittsfoto %1$@ vom %2$@";
+"p6.site.upperArmLeft" = "Oberarm links, locker";
+"p6.site.upperArmRight" = "Oberarm rechts, locker";
+"p6.site.upperArmLeftFlexed" = "Oberarm links, angespannt";
+"p6.site.upperArmRightFlexed" = "Oberarm rechts, angespannt";
+"p6.site.underChest" = "Unter der Brust";
+"p6.site.upperAbdomen" = "Oberbauch";
+"p6.site.lowerAbdomen" = "Unterbauch";
+"p6.site.ankleLeft" = "Knöchel links";
+"p6.site.ankleRight" = "Knöchel rechts";
+"p6.how.underChest" = "Direkt unter der Brust, Band waagrecht, nach dem Ausatmen.";
+"p6.how.upperArmFlexed" = "Dickste Stelle des Oberarms, Arm angewinkelt und angespannt.";
+"p6.how.upperAbdomen" = "In der Mitte zwischen Brustbein-Ende und Bauchnabel, Bauch entspannt.";
+"p6.how.lowerAbdomen" = "Etwa eine Handbreit unter dem Bauchnabel, Bauch entspannt.";
+"p6.how.ankle" = "Schmalste Stelle direkt über dem Knöchel, im Stehen.";
+"p6.group.upperBody" = "Hals und Brust";
+"p6.group.arms" = "Arme";
+"p6.group.middle" = "Bauch und Hüfte";
+"p6.group.legs" = "Beine";
 /* Paket P6 Ende */
 /* Paket P7 Anfang (neue Texte nur zwischen diesen Zeilen) */
 "p7.voice.fromWatch" = "Von deiner Apple Watch diktiert. Prüfe den Text, bevor du einträgst.";
@@ -4049,3 +4120,30 @@
 "p8.q.protein.less" = "Eher weniger";
 "p8.q.protein.less.sub" = "Wenn dir viel Eiweiß schwerfällt";
 /* Paket P8 Ende */
+/* Paket P9 Anfang (neue Texte nur zwischen diesen Zeilen) */
+"p9.weekly.falling" = "Dein Gewicht sinkt seit mindestens zwei Wochen schneller als 0,5 % deines Gewichts pro Woche, obwohl Abnehmen nicht dein Ziel ist. Darum hebt GainPlate dein Tagesziel an. Wenn du dir das nicht erklären kannst, sprich bitte mit deiner Ärztin oder deinem Arzt.";
+"p9.weekly.raised.change" = "Das ist eine Schutzregel für alle Ziele. Sie gilt auch, wenn dein Ziel gesperrt oder der Abgleich pausiert ist. Dein Tagesziel kannst du jederzeit im Plan ansehen und ändern.";
+"p9.weekly.protectedFalling" = "Dein Gewicht sinkt gerade deutlich. Bitte besprich das bald mit deiner Ärztin, deinem Arzt oder deinem Behandlungsteam.";
+"p9.notice.title" = "Schutzregel angewendet";
+"p9.notice.underBMI" = "Dein Zielgewicht lag unter einem BMI von 18,5. GainPlate hat es auf die niedrigste gesunde Grenze für deine Größe gesetzt.";
+"p9.notice.belowCurrent" = "GainPlate hat dein Zielgewicht geändert. Der Grund: Wegen deiner Angaben beim Start liegt dein Zielgewicht nie unter deinem aktuellen Gewicht.";
+"p9.notice.defineEnded" = "Dein Gewichtstrend liegt unter einem BMI von 18,5. Darum ist das Definieren beendet, und dein Plan ist wieder beim Aufbau, ohne Minus beim Essen.";
+"p9.notice.lowBMI" = "Dein Gewichtstrend liegt unter einem BMI von 17,5. GainPlate schlägt darum keine neuen Ziele mehr vor. Bitte besprich Änderungen mit deiner Ärztin oder deinem Arzt.";
+"p9.notice.change" = "Ziel und Tagesziel kannst du jederzeit im Plan ansehen.";
+"p9.goal.underBMI" = "Ein Zielgewicht unter einem BMI von 18,5 ist nicht möglich.";
+"p9.goal.belowCurrent" = "Wegen deiner Angaben beim Start liegt das Zielgewicht nicht unter deinem aktuellen Gewicht.";
+"p9.measure.purpose" = "Hier stehen deine Maße, wenn du sie selbst einträgst.";
+"p9.measure.empty" = "Noch keine Maße eingetragen.";
+"p9.fat.purpose" = "Hier steht dein Körperfett, wenn du es selbst einträgst.";
+"p9.fat.empty" = "Noch kein Wert eingetragen.";
+"p9.notice.handEnded" = "Dein Gewichtstrend liegt unter einem BMI von 18,5. Darum liegt dein selbst gesetztes Tagesziel jetzt höchstens 10 Prozent unter deinem geschätzten Verbrauch. Bei Fragen sprich mit deiner Ärztin oder deinem Arzt.";
+"p9.notice.handNotAllowed" = "Dein selbst gesetztes Tagesziel lag mehr als 10 Prozent unter deinem geschätzten Verbrauch. Unter einem BMI von 20 setzt GainPlate kein größeres Minus beim Essen, darum liegt es jetzt an dieser Grenze.";
+"p9.notice.handCapped" = "Dein selbst gesetztes Tagesziel lag weiter unter deinem geschätzten Verbrauch, als GainPlate beim Abnehmen erlaubt. Darum hat GainPlate es auf diese Grenze angehoben.";
+"p9.notice.handProtected" = "Dein selbst gesetztes Tagesziel lag unter deinem geschätzten Verbrauch. Wegen deiner Angaben beim Start liegt es jetzt bei deinem Verbrauch. Besprich Änderungen bitte mit deiner Ärztin, deinem Arzt oder deinem Behandlungsteam.";
+"p9.notice.handHealth" = "Dein selbst gesetztes Tagesziel lag mehr als 10 Prozent unter deinem geschätzten Verbrauch. Das gilt wie Abnehmen, und dafür fehlt die kurze Gesundheitsfrage, oder deine Antwort oder dein Alter lassen es nicht zu. Darum liegt es jetzt an dieser Grenze.";
+"p9.notice.handLeeway" = "Dein selbst gesetztes Tagesziel lag mehr als 10 Prozent unter deinem geschätzten Verbrauch. Das wäre Abnehmen, und das bietet GainPlate noch nicht an. Darum hat GainPlate es einmal auf diese Grenze angehoben.";
+"p9.program.leeway" = "Dein Tagesziel kann bis zu 10 Prozent unter deinem geschätzten Verbrauch liegen. Weiter darunter wäre Abnehmen, und das bietet GainPlate noch nicht an.";
+"p9.program.protected" = "Wegen deiner Angaben beim Start liegt dein Tagesziel nicht unter deinem geschätzten Verbrauch.";
+"p9.program.healthIntro" = "Dein Tagesziel kann bis zu 10 Prozent unter deinem geschätzten Verbrauch liegen. Weiter darunter wäre Abnehmen, dafür zuerst eine kurze Frage.";
+"p9.program.released" = "Liegt dein Tagesziel mehr als 10 Prozent unter deinem geschätzten Verbrauch, gelten dieselben Grenzen wie beim Abnehmen.";
+/* Paket P9 Ende */

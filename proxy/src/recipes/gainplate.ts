@@ -85,7 +85,7 @@ Look at the photo and estimate what is on the plate, the portion size in grams a
 Rules:
 - Be realistic. Use typical restaurant/home portions when unsure and use visible cues (plate size, cutlery, packaging) to judge size.
 - If the photo shows no food or drink, set is_food to false, use empty items and zero totals.
-- An empty or nearly empty plate, bowl or packaging (only crumbs, sauce traces or scraps, together clearly under about 50 kcal), a menu, a recipe page or a picture of food on a screen is NOT a meal to log: is_food false. Exception: when the user message names a scan kind (menu, products or recipe), follow the rules for that scan kind instead.
+- An empty or nearly empty plate, bowl or packaging (only crumbs, sauce traces or scraps, together clearly under about 50 kcal), a menu, a recipe page or a picture of food on a screen is NOT a meal to log: is_food false. Exception: when the user message names a scan kind (menu, products, recipe or own food), follow the rules for that scan kind instead.
 - servings: 1 for a plate or a meal. Only for the scan kind recipe: the number of servings the recipe makes.
 - When is_food is false: meal_name says briefly what is shown, gain_tip is an empty string, confidence is "low".
 - Consistency: the same photo must give the same numbers. Round each item to 10 g and use standard nutrition values (USDA / BLS) per 100 g of the named food as it is served (cooked weight for cooked food), not a guess of your own.
@@ -166,6 +166,15 @@ export const SCAN_KINDS: Record<string, string> = {
     "List each distinct product as its own item (at most 12): brand and product name as printed, one usual serving in grams (or the printed serving size) and its nutrients for that serving, using printed nutrition facts when they are readable.",
     "The user confirms each product separately. Set is_food to true when at least one product can be identified, otherwise false.",
     "size_anchor is \"packaging\" when a printed size was used, otherwise an empty string; servings is 1.",
+  ].join("\n"),
+  // Paket P2 (Nr. 14): eigenes Lebensmittel aus Fotos (Vorderseite und Nährwert-Etikett EINES Produkts). Die App
+  // rechnet den einen Posten auf 100 g um und zeigt die Werte zum Prüfen; gespeichert wird erst nach dem Prüfen.
+  own_food: [
+    "Scan kind: own food. The photos show ONE packaged food or drink product: usually the front of the package and its nutrition label, maybe also the ingredient list. All photos belong to this one product.",
+    "Return exactly one item: name is the brand and product name as printed on the front; grams is 100; the item's nutrients are per 100 g (per 100 ml for drinks) as printed on the nutrition label. If the label only gives values per serving, convert them to 100 g.",
+    "household_measure is the serving size printed on the package with its weight, e.g. \"1 bar (45 g)\" or \"1 glass (250 ml)\", or an empty string when none is printed.",
+    "If no nutrition label is readable, use typical values per 100 g for exactly this kind of product and set confidence to \"low\". meal_name is the product name.",
+    "Set is_food to false when no food or drink product can be identified. size_anchor is \"label\" when printed values were used, otherwise an empty string; servings is 1; main_uncertainty is \"none\"; gain_tip may be an empty string.",
   ].join("\n"),
   recipe: [
     "Scan kind: recipe. The photo or text shows a recipe (a recipe page, a card, a screenshot or a list of ingredients), not a plate.",
@@ -257,6 +266,11 @@ export function finalizeMeal(raw: unknown, ctx: Record<string, string> = {}): un
   }
   // Gericht aus Link: nur aus dem Namen geschätzt, keine Rückfrage, eine Portion.
   if (ctx.scan_kind === "recipe_link") r.main_uncertainty = "none";
+  // Eigenes Lebensmittel (Paket P2): genau ein Posten, keine Rückfrage; die App prüft die Werte mit dem Nutzer.
+  if (ctx.scan_kind === "own_food") {
+    items.splice(1);
+    r.main_uncertainty = "none";
+  }
   if (r.confidence === "high") r.main_uncertainty = "none";
   // Fassung 8: Portionsfrage der KI nur, wenn die Menge nicht zu sehen ist oder die KI „niedrig“ sagt. Bei „mittel“ und
   // sichtbarer Menge fällt sie weg (die App fragt bei kleinen Tellern selbst, PlateQuestion.pick includingSmallPortions).

@@ -20,6 +20,7 @@ struct TodayTilesSection: View {
     let gate: GateState
 
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.horizontalSizeClass) private var sizeClass
     @Query(sort: \BodyFatEntry.date, order: .reverse) private var bodyFat: [BodyFatEntry]
     @AppStorage(TodayTileConfig.storageKey) private var raw = ""
     @AppStorage(EverydaySettings.waterOnKey) private var waterOn = EverydaySettings.waterOn
@@ -51,7 +52,8 @@ struct TodayTilesSection: View {
     }
 
     private var columns: [GridItem] {
-        let count: Int = typeSize >= .xxLarge ? 1 : 2
+        // Paket P7 (Nr. 37): auf dem iPad (reguläre Breite) vier Kacheln nebeneinander, auf dem iPhone wie bisher zwei.
+        let count: Int = GPReadable.columns(phone: 2, sizeClass: sizeClass, largeType: typeSize >= .xxLarge)
         return Array(repeating: GridItem(.flexible(), spacing: GPSpace.row), count: count)
     }
 
@@ -272,7 +274,9 @@ struct TodayTilesSection: View {
 
         if current.tiles.contains(where: { $0.kind == .insight }),
            let start = calendar.date(byAdding: .day, value: -7, to: today) {
-            let intake: [IntakeDay] = IntakeDay.make(meals: meals.filter { $0.date >= start })
+            // Paket P9 (G-A11): markierte, unvollständige Tage zählen im Wochenschnitt nicht.
+            let intake: [IntakeDay] = IntakeDay.make(meals: meals.filter { $0.date >= start },
+                                                     incompleteDays: DayCompleteness.incompleteDays(DayCompleteness.load()))
             let avg: InsightAverage = InsightMath.average(intake, nutrient: .kcal, from: start, now: .now)
             input.weekAverageKcal = avg.value
             input.weekLoggedDays = avg.loggedDays

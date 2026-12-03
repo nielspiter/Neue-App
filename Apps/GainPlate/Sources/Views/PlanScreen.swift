@@ -46,6 +46,8 @@ struct PlanScreen: View {
                         foodGroup
                     }
                 }
+                // Paket P7 (Nr. 37): auf dem iPad eine lesbare Spalte statt der ganzen Breite.
+                .gpReadableWidth(groupedBackground: true)
                 .onAppear {
                     // `-scrollTo food|goals` (Bild 23d: Gruppe „Mein Ziel“ mit „Tagesziele“ im Schutzfall).
                     guard let id = ScreenshotSupport.scrollTarget, id == "food" || id == "goals" else { return }
