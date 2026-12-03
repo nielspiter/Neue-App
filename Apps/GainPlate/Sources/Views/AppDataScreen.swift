@@ -48,6 +48,8 @@ struct AppDataScreen: View {
                 results
             }
         }
+        // Paket P7 (Nr. 37): Die Einstellungen des Kerns von hier aus in der lesbaren Spalte, ohne den Kern zu ändern.
+        .gpReadableWidth(groupedBackground: true)
         .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: T("plan3.search.prompt"))
         .navigationTitle(T("plan3.data.title"))
         .navigationBarTitleDisplayMode(.inline)

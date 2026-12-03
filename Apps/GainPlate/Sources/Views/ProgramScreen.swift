@@ -59,6 +59,8 @@ struct ProgramScreen: View {
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 12)
+                // Paket P7 (Nr. 37): auf dem iPad eine lesbare Spalte statt der ganzen Breite.
+                .gpReadableWidth()
             }
         }
         .background(Color(uiColor: .systemGroupedBackground))

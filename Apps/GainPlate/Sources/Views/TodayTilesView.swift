@@ -20,6 +20,7 @@ struct TodayTilesSection: View {
     let gate: GateState
 
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.horizontalSizeClass) private var sizeClass
     @Query(sort: \BodyFatEntry.date, order: .reverse) private var bodyFat: [BodyFatEntry]
     @AppStorage(TodayTileConfig.storageKey) private var raw = ""
     @AppStorage(EverydaySettings.waterOnKey) private var waterOn = EverydaySettings.waterOn
@@ -51,7 +52,8 @@ struct TodayTilesSection: View {
     }
 
     private var columns: [GridItem] {
-        let count: Int = typeSize >= .xxLarge ? 1 : 2
+        // Paket P7 (Nr. 37): auf dem iPad (reguläre Breite) vier Kacheln nebeneinander, auf dem iPhone wie bisher zwei.
+        let count: Int = GPReadable.columns(phone: 2, sizeClass: sizeClass, largeType: typeSize >= .xxLarge)
         return Array(repeating: GridItem(.flexible(), spacing: GPSpace.row), count: count)
     }
 

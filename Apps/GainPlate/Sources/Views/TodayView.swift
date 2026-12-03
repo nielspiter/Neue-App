@@ -151,6 +151,8 @@ struct TodayView: View {
                 .padding(.horizontal, GPSpace.outer)
                 .padding(.top, GPSpace.tight)
                 .padding(.bottom, GPSpace.section)
+                // Paket P7 (Nr. 37): auf dem iPad eine lesbare Spalte statt der ganzen Breite.
+                .gpReadableWidth()
             }
             .navigationDestination(isPresented: $showMyWeek) { MyWeekView() }
             .navigationDestination(isPresented: $showWeekPlan) { PremiumLocked(feature: .weekPlan) { WeekPlanView() } }

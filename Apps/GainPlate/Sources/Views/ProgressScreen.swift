@@ -40,6 +40,8 @@ struct ProgressScreen: View {
                     .padding(.horizontal, GPSpace.outer)
                     .padding(.top, GPSpace.tight)
                     .padding(.bottom, GPSpace.section)
+                    // Paket P7 (Nr. 37): auf dem iPad eine lesbare Spalte statt der ganzen Breite.
+                    .gpReadableWidth()
                 }
                 .onAppear {
                     applyScreenshotState()
@@ -165,6 +167,8 @@ struct WeightEntrySheet: View {
             }
         }
         .presentationDetents([.medium, .large])
+        // Paket P7 (Nr. 37): auf dem iPad ein kompaktes Formular in der Mitte statt einer großen Seite.
+        .gpFormSheet()
         // Deckende, ruhige Lesefläche (Gegenlesen Aufgaben-2, Bilder 20a/20c): nichts scheint durch.
         .presentationBackground(Color(uiColor: .systemGroupedBackground))
         .onAppear {

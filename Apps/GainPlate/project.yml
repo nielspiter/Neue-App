@@ -64,7 +64,15 @@ targets:
             UTTypeConformsTo: [public.data]
             UTTypeTagSpecification:
               public.filename-extension: [gainplate-backup]
+        # Paket P7 (Nr. 37): iPhone bleibt im Hochformat (Kamera, Wasserwaage und Foto-Ablauf des Kerns sind für
+        # Hochformat gebaut). Auf dem iPad alle vier Lagen: Pflicht für Split View und Stage Manager, ohne
+        # `UIRequiresFullScreen` (unter iPadOS 26 ohnehin veraltet) lehnt App Store Connect sonst den Upload ab.
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
         NSCameraUsageDescription: "GainPlate fotografiert dein Essen, um Kalorien und Eiweiß zu schätzen, und liest Strichcodes von Verpackungen."
         NSHealthShareUsageDescription: "GainPlate liest nur die Arten, die du im Profil unter Apple Health einschaltest: Schritte, Gewicht, Körperfett, Trainings und Ernährung aus anderen Apps. Die Werte landen im Verlauf auf diesem iPhone und gehen nie an die KI."
         NSHealthUpdateUsageDescription: "GainPlate schreibt nur, was du im Profil unter Apple Health einschaltest: Tagessummen von Kalorien, Eiweiß, Kohlenhydraten und Fett sowie deine eigenen Wiegungen."
@@ -79,7 +87,8 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.nielspiter.gainplate
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
-        TARGETED_DEVICE_FAMILY: "1"
+        # Paket P7 (Nr. 37): iPhone und iPad.
+        TARGETED_DEVICE_FAMILY: "1,2"
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: $(APPLE_TEAM_ID)
   # Widget „Noch x kcal bis zum Ziel“ für Start- und Sperrbildschirm. Liest nur die App-Gruppe, kein Netz.
@@ -111,7 +120,8 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.nielspiter.gainplate.widget
-        TARGETED_DEVICE_FAMILY: "1"
+        # Paket P7 (Nr. 37): wie die App auch auf dem iPad (eingebettete Erweiterung soll dieselben Geräte können).
+        TARGETED_DEVICE_FAMILY: "1,2"
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: $(APPLE_TEAM_ID)
         SKIP_INSTALL: YES
