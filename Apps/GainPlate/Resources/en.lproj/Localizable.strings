@@ -3574,6 +3574,50 @@
 "p1.mic.unavailable" = "Speech recognition is not ready right now. Please type the text.";
 /* Paket P1 Ende */
 /* Paket P2 Anfang (neue Texte nur zwischen diesen Zeilen) */
+"p2.group.fruit" = "Fruit";
+"p2.group.veg" = "Vegetables";
+"p2.group.sides" = "Sides";
+"p2.group.grain" = "Bread and grains";
+"p2.group.dairy" = "Dairy";
+"p2.group.cheese" = "Cheese";
+"p2.group.egg" = "Eggs";
+"p2.group.meat" = "Meat and sausage";
+"p2.group.poultry" = "Poultry";
+"p2.group.fish" = "Fish and seafood";
+"p2.group.legume" = "Legumes and soy";
+"p2.group.nuts" = "Nuts and seeds";
+"p2.group.fat" = "Fats and oils";
+"p2.group.sweet" = "Sweets and snacks";
+"p2.group.sauce" = "Sauces and condiments";
+"p2.group.drink" = "Drinks";
+"p2.group.label" = "From the label";
+"p2.group.package" = "Package";
+"p2.basic.header" = "Basic foods (no internet needed)";
+"p2.basic.footer" = "Average values from USDA FoodData Central (U.S. Department of Agriculture, free to use), rounded. Searching this list runs on the iPhone, without internet.";
+"p2.basic.rowAmount" = "%@ · basic food";
+"p2.basic.source" = "Average values from USDA FoodData Central (free to use), rounded. Converted to your amount on the iPhone.";
+"p2.basic.nutrSource" = "Values from the basic food list (USDA FoodData Central), rounded. What is missing there is not shown. Salt is calculated from sodium.";
+"p2.basic.sourceTitle" = "Source: USDA FoodData Central";
+"p2.basic.sourceFooter" = "Average values for a typical food, not the values of a specific package. If the package has a nutrition label, the barcode is more precise.";
+"p2.nutriscore.title" = "Nutri-Score from Open Food Facts";
+"p2.nutriscore.a11y" = "Nutri-Score %@";
+"p2.nutriscore.short" = "Nutri-Score %@";
+"p2.nutriscore.footer" = "The Nutri-Score (A to E) rates the composition per 100 g, calculated by Open Food Facts. It says nothing about whether a food fits your goal.";
+"p2.off.button" = "Add to or report an error on Open Food Facts";
+"p2.off.footer" = "Opens this product's page on Open Food Facts in Safari. There you can add missing details or report an error, with your own Open Food Facts account. GainPlate has no server of its own for this.";
+"p2.ai.title" = "Food from photos";
+"p2.ai.tip" = "First the front of the package, then the nutrition label. Get close, keep the text readable, avoid glare.";
+"p2.ai.step1" = "Reading name and label …";
+"p2.ai.step2" = "Converting to 100 g …";
+"p2.ai.label.title" = "Now the nutrition label";
+"p2.ai.label.hint" = "Recommended: with the label the values are usually exact. Without it the AI uses typical values.";
+"p2.ai.per100" = "Per 100 %@";
+"p2.ai.check" = "Read from the photos by the AI. Please compare with the package. In the next step you can change everything; nothing is saved until you tap “Save”.";
+"p2.ai.take" = "Use and check";
+"p2.ai.button" = "Read from photos (AI)";
+"p2.ai.footer" = "Take photos of the front and the nutrition label. The photos go to the AI service for analysis, like a plate photo (in the trial or with Premium). You check the values before they are saved.";
+"p2.ai.none" = "No product recognised. Photograph the front of the package and then the nutrition label, close up and readable.";
+"p2.ai.sourceNote" = "Read from photos by the AI, please check";
 /* Paket P2 Ende */
 /* Paket P3 Anfang (neue Texte nur zwischen diesen Zeilen) */
 /* Paket P3 Ende */

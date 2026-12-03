@@ -695,6 +695,8 @@ struct LogSearchTab: View {
                     }
                 }
             }
+            // Paket P2: Grundlebensmittel ohne Netz (USDA), beim Tippen, vor Open Food Facts.
+            BasicFoodSection(query: query) { selected = $0 }
             if !results.isEmpty {
                 Section {
                     ForEach(results.prefix(20)) { product in
@@ -750,12 +752,19 @@ struct ProductRow: View {
         let a = product.amount(grams: grams)
         HStack(spacing: 8) {
             Button(action: onOpen) {
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(product.name).foregroundStyle(.primary).lineLimit(2)
-                    MacroLine(kcal: a.kcal, protein: a.protein, fat: a.fat, carbs: a.carbs)
-                    Text(product.brand.isEmpty ? product.amountText(grams) : "\(product.brand) · \(product.amountText(grams))")
-                        .font(GPText.caption.font)
-                        .foregroundStyle(.secondary)
+                // Paket P2: Symbol je Lebensmittel und Nutri-Score (neutral, ohne Farbe).
+                HStack(spacing: 10) {
+                    FoodIconView(symbol: FoodIcons.symbol(for: product), label: FoodIcons.label(for: product))
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(product.name).foregroundStyle(.primary).lineLimit(2)
+                        MacroLine(kcal: a.kcal, protein: a.protein, fat: a.fat, carbs: a.carbs)
+                        HStack(spacing: 6) {
+                            Text(product.brand.isEmpty ? product.amountText(grams) : "\(product.brand) · \(product.amountText(grams))")
+                                .font(GPText.caption.font)
+                                .foregroundStyle(.secondary)
+                            NutriScoreBadge(grade: product.nutriScore)
+                        }
+                    }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(Rectangle())
